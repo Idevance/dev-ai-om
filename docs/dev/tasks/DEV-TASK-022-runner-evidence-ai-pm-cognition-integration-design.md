@@ -205,3 +205,10 @@ Two concurrency findings were recorded:
 Exact-head CI runs `47538727335` and `47538727340` were successful. They do not close the findings. The review was read-only GitHub source/contract inspection; no local tests, source edits, formal GitHub review event, merge or runtime operation was performed. PR #28 remains Draft. A fresh review is required after fixes on a new exact head.
 
 The SEM §14.2/§14.3 Owner decisions and §14.5 Data Channel validator extension remain open; the protocol remains DRAFT / NOT wire-frozen. DEV-TASK-022 remains In progress and conditional for design continuation only. This review does not authorize source implementation.
+
+
+## SEM R3 remediation follow-up — 2026-12-07
+
+Registered [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) to track the two exact-head R3 findings in SEM PR #28.
+
+DEV-TASK-023 is **Proposed / not implementation-authorized**. It assigns source ownership to `smark-sem` and defines the lock-order and per-Runner retention corrections, deterministic PostgreSQL regression tests, exact-head CI evidence and fresh independent review criteria. It does not authorize SEM source changes, Runner/AI-PM integration, protocol freeze, merge or deployment.
