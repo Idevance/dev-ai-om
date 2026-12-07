@@ -190,3 +190,18 @@ The refresh confirms identity-client progress on Linux and Windows feature branc
 SEM PR #28 R2 exact-head CI is green but R3 review is absent and the PR remains Draft. SEM PR #33 R6 exact-head contract validation is green but fresh independent review and IDL-OD-08 remain open. AI-PM real Run reconciliation remains unproven; no gate is closed by this refresh.
 
 DEV-TASK-022 remains In progress. This was a read-only source/CI/PR audit plus documentation update only; no source implementation or runtime operation was performed or authorized.
+
+
+## SEM Data Channel R3 review update — 2026-12-07
+
+Added [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md), reviewed against SEM PR #28 exact head `a62e728b2a810165597a652b5e84898d04159b14`.
+
+Disposition: **CHANGES_REQUIRED — not accepted for merge**.
+
+Two concurrency findings were recorded:
+- R3-01 (P1): claim and release acquire the execution/delivery rows in opposite order, creating a PostgreSQL deadlock window under concurrent claim/release.
+- R3-02 (P2): concurrent resource-report submissions for one Runner can exceed the configured keep-last-N retention bound because insert/prune is not serialized per Runner.
+
+Exact-head CI runs `47538727335` and `47538727340` were successful. They do not close the findings. The review was read-only GitHub source/contract inspection; no local tests, source edits, formal GitHub review event, merge or runtime operation was performed. PR #28 remains Draft. A fresh review is required after fixes on a new exact head.
+
+The SEM §14.2/§14.3 Owner decisions and §14.5 Data Channel validator extension remain open; the protocol remains DRAFT / NOT wire-frozen. DEV-TASK-022 remains In progress and conditional for design continuation only. This review does not authorize source implementation.
