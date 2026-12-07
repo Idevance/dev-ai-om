@@ -6,6 +6,7 @@
 - Status: **In progress**
 - Owner: AI-PM product documentation
 - Created: 2026-12-07
+- Latest audited source baseline: `ai-pm/master` `c966f7ca421691e0676ccd965f38b81b46a35fa5`
 
 ## Objective
 
@@ -13,7 +14,31 @@ Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM c
 
 This task continues the initial baseline in [AI-PM capability inventory](../../capabilities/ai-pm-capability-baseline.md) and uses the mandatory [Cognition Loading Policy](../../cognition/loading-policy.md).
 
-## Scope
+## Progress
+
+### Completed tranche — KB / PC / ProjC / Unified Retrieval
+
+Audit report: [Cognition Domains and Unified Retrieval — Current-State Audit](../../capabilities/audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md).
+
+- Re-verified current `ai-pm/master` HEAD as `c966f7ca421691e0676ccd965f38b81b46a35fa5`.
+- Read the current root `AGENTS.md`, `docs/README.md`, four-domain authority matrix, KB document-to-memory flow, PC/ProjC current-state audit and retrieval implementation/design records.
+- Traced KB document confirmation route → application service → migration guard/outbox → indexer.
+- Traced PC proposal/approval/publication code and lifecycle tests.
+- Traced ProjC analysis/formalization code, migrations 0025–0028 and model/formal-chain tests.
+- Traced unified retrieval REST → service → channels/traversal → tests.
+- Queried Actions for the exact source commit; no workflow runs were returned. No CI pass or test execution is claimed.
+- Updated the capability baseline with the observed implementation status and explicit gaps.
+
+Key findings:
+- KB document confirmation/publication is implemented with an interactive-human gate and transactional outbox; document-to-Memory extraction remains unwired.
+- KB Document and Memory remain project-bound despite the Team-shared target.
+- PC and ProjC core formalization paths are implemented but project-scoped.
+- ProjC relationship authoring production entry is not wired; `cognition_revision` immutability is asymmetric.
+- Unified Retrieval has a real endpoint, validation, PC entity channel, controlled traversal and evidence assembly; KB retrieval remains unavailable in the tested V1 path, and vector/embedding is gated.
+
+## Objective and scope
+
+Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
 
 Read-only inspection of the current `ai-pm/master` default branch, its migrations, application/API code, frontend, automated tests, CI and canonical product/architecture documents. Cover at minimum:
 
