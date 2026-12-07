@@ -353,4 +353,24 @@ Consequences for a future separately authorized implementation:
 - Server-side same-project, cycle, duplicate, task-state, authorization and audit checks remain authoritative. The UI refreshes graph and selected-task edges only after server confirmation.
 - This approval settles the product interaction decision only. It does **not** authorize AI-PM source/UI/API/test changes, PR creation, merge, deployment or release.
 
-D-019-03 (Readiness-page Mark Ready) and D-019-04 (Handoff Preview) remain open Owner decisions.
+D-019-03 (Readiness-page Mark Ready) and D-019-04 (Handoff Preview) are approved by Owner on 2026-12-07; see §9.2.
+
+
+### 9.2 Owner decisions recorded — D-019-03 and D-019-04 (2026-12-07)
+
+**D-019-03 — Approved:** Execution Readiness may expose a human-only Mark Ready action for explicitly selected eligible draft Tasks.
+
+- The UI must show each selected Task's readiness status and blockers before confirmation.
+- The user must explicitly confirm the formal `draft → ready` transition.
+- The confirmation must disclose that the established TaskReady event may enqueue execution.
+- The existing human-only API remains authoritative; readiness computation must never trigger the transition automatically.
+- Results (`ready`, `already_ready`, `skipped`) must be displayed separately and the UI must refresh authoritative Task/readiness state.
+
+**D-019-04 — Approved:** S04 may provide a read-only Handoff Preview for a selected Task.
+
+- The preview may call the existing GET eligibility/context endpoint.
+- It must be clearly labeled as preview/check eligibility, not “Start execution”.
+- It creates no Run, does not dispatch a Runner and causes no state mutation.
+- Actual Run creation/dispatch remains a separate S05 command and authorization boundary.
+
+Both approvals settle product interaction decisions only. They do **not** authorize AI-PM source/UI/API/test changes, PR creation, merge, deployment or release.
