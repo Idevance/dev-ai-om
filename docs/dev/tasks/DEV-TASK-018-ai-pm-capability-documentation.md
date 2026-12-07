@@ -80,6 +80,28 @@ Key findings:
 - The SEM submit/claim race fix requires exact PR/CI verification; this audit does not declare it closed.
 - Tests were inspected but not executed; no new CI or runtime success is claimed.
 
+### Completed tranche — MCP Security and SMARK-MCP Migration
+
+Audit report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md).
+
+- Rechecked AI-PM embedded MCP server, pm-api route mounting, 26 registered tools and stateless Streamable HTTP transport.
+- Traced human JWT authentication separately from Runner Client Registry cpk_ credential authentication.
+- Verified cpk_ credential hash storage, per-request active device/owner/tenant/revocation checks, no cache/fallback and AI-PM-owned permission vocabulary.
+- Traced the 12 per-tool permission mappings and the tool-level human membership / project executor authorization path.
+- Inspected the live MCP E2E specification and preserved its explicit NOT_IMPLEMENTED cases.
+- Inspected SMARK-MCP main at 4343c87 and current Draft PR #10 at b240a234.
+- Verified PR #10's exact-head GitHub Actions run 47776146667 completed successfully; scope is limited to the initial workspace fmt/clippy/tests.
+- Confirmed PR #10 contains only the initial gateway shell, health/readiness endpoints and CI; no MCP endpoint, auth edge, upstream adapter or business tools.
+- Updated capability baseline with separate AI-PM embedded MCP and SMARK-MCP implementation statuses.
+
+Key findings:
+- AI-PM /mcp is implemented; SMARK-MCP is a separate gateway product and must not be conflated with it.
+- Human JWT and Runner cpk_ are separate auth channels. PM permission-code enforcement is on the Client Registry channel; the human channel uses identity activation and tool-level membership/executor authorization.
+- SMARK-MCP architecture is frozen and Phase 2 has an authorized Draft shell branch; the shell is not yet a usable MCP gateway.
+- SMARK-MCP's source inventory pins AI-PM at 43c83d07, older than this audit's c966f7c baseline; refresh before Phase 3 migration decisions.
+- PR #10 CI success is not Phase 2 acceptance, security-gate completion or release readiness.
+- No source repository was modified by this documentation audit.
+
 ## Objective and scope
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
