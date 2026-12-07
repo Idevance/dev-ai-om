@@ -2,7 +2,7 @@
 
 - Design ID: `DESIGN-S04-UI-GOVERNANCE-01`
 - Related Task: [DEV-TASK-019](../dev/tasks/DEV-TASK-019-s04-task-plan-ui-governance-design.md)
-- Status: **Draft for Owner review — not approved for implementation**
+- Status: **Design decisions approved by Owner — awaiting independent review; not approved for implementation**
 - Date: 2026-12-07
 - AI-PM source baseline: `master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
 - Scope: S04 Task Breakdown, Dependency Graph, Timeline and Execution Readiness UI governance actions
@@ -22,7 +22,7 @@ Important correction from source reinspection:
 - Execution Readiness is a read model. There is no generic resolve/waive endpoint. Remediation must happen in the authoritative domain (task, requirement, design, repository binding, approval, etc.); waiver is not supported by the inspected API.
 - Task Plan handoff is a backend GET endpoint with eligibility checks, but no S04 frontend wrapper/button was found.
 
-Therefore the main implementation work is frontend command wiring and interaction design, not duplicating backend capabilities. Any proposed dependency editing UX remains subject to explicit product approval.
+Therefore the main implementation work is frontend command wiring and interaction design, not duplicating backend capabilities. Dependency editing UX follows the Owner-approved Inspector interaction recorded in §9.1.
 
 ## 2. Cognition and authority context loaded
 
@@ -337,7 +337,7 @@ All links below are pinned to the inspected AI-PM source baseline:
 
 ## 13. Approval boundary
 
-This document is a proposed design for Owner review. It does not authorize source implementation, migration, API changes, UI changes, test changes, PR creation, merge, deployment or release. Implementation requires explicit approval of the product decisions in §9 and a separate implementation authorization.
+This document records Owner-approved product interaction decisions and remains subject to independent design review. It does not authorize source implementation, migration, API changes, UI changes, test changes, PR creation, merge, deployment or release. A separate implementation authorization is required.
 
 
 ### 9.1 Owner decision recorded — D-019-01 (2026-12-07)
