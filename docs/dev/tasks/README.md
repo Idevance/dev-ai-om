@@ -27,5 +27,6 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | 依赖 DEV-TASK-012/013 |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | 已在 ai-pm master 合入；具体验收状态以对应执行报告和 CI 证据为准 |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | 源 PR #40 修复已完成；迁入本仓库，待独立复核 |
+| [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | 进行中；只读源码/测试/CI 盘点，文档写入 dev-ai-om |
 
 DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。其他 Task 的执行须遵守各自的授权边界。
