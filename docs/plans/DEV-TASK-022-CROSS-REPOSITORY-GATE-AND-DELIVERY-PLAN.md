@@ -226,3 +226,24 @@ The prior R3 review snapshot above is historical and is superseded for the R3 co
 - This refresh did not re-audit current Linux Runner, Windows Runner or AI-PM heads/PRs. The 2026-12-07 ledger entries for those repositories remain historical snapshots and must be refreshed before their gates are reconsidered.
 
 No PR merge, protocol freeze, Runner/AI-PM source change, enrollment, host operation, deployment or release was performed or authorized by this documentation update.
+
+
+## Cross-repository prerequisite refresh — 2026-12-08
+
+This is a live GitHub metadata/check-run refresh, not a source audit or runtime test. It updates the 2026-12-07 ledger only for the explicitly listed refs.
+
+| Repository | Default branch head | Current relevant branch/PR evidence | Gate consequence |
+|---|---|---|---|
+| `smark-sem` | `main` `4c4bce7038d1d67b49fdea13e74bf94ce85810a9` | PR #28 head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`, Open/Draft; R3 review PASS and exact-head CI/contract validation success. PRs #23/#24/#25/#26 remain Open/Draft. PR #33 R6 head `2bb425f42b3666a771bcd865e03bed9a40f77854`, Open/Draft; exact-head `validate-contracts` check success, but fresh independent review and IDL-OD-08 owner decision remain open. |
+| `smark-linux-runner` | `main` `0e135683adf4744a845b8d80a33857c07287e264` | No open PR. Identity feature branch `feat/linux-sem-identity-v1` at `f78dca33853ce7876f62606735aacaf55ad51083`; exact-head Linux check success. |
+| `smark-window-runner` | `main` `1203a07472177485f56e3d086225e2fc8f06b460` | No open PR. Identity feature branch `feat/windows-sem-identity-v1` at `c287991336beafe836723aff20bd82463b844080`; exact-head Windows build/test check success. |
+| `ai-pm` | `master` `c966f7ca421691e0676ccd965f38b81b46a35fa5` | PR #26 runner-retirement remains Open/Draft at `86c0d3b7e70eced314ebe71afd84711f5b5badcb`; PR #48 is also Open/Draft but is unrelated MCP permission work. Current master has no check runs on this exact SHA in the queried Checks API. |
+
+### Updated gate assessment
+
+- **G0 — Blocked.** R3 is no longer the blocker, but the SEM Data Channel contract stack remains Draft. SEM identity lifecycle PR #33 R6 still needs fresh independent review; IDL-OD-08 is unresolved; the PR #33 exact-head contract check does not replace source/security review or owner decision.
+- **G1 — R3 review sub-gate passed; full gate remains blocked.** PR #28 is still Draft/unmerged, and the upstream protocol/implementation review stack (#23/#24/#25/#26) remains Draft.
+- **G2-L/G2-W — Blocked.** Identity-only feature branches have exact-head CI success but are not Data Channel clients, are not merged and have no open PRs. Do not begin Data Channel client implementation until G0/G1 closure.
+- **G3+ — Blocked/not proven.** No new cross-platform Data Channel interop, real AI-PM Run reconciliation, Delivery/Review/Human Acceptance or cognition-ingestion evidence was found in this metadata refresh.
+
+The default-branch heads above are unchanged from the prior audit anchors. This refresh does not claim that the source trees or runtime environments were re-tested. The next upstream review item is SEM PR #33 R6 identity-lifecycle design review plus resolution of IDL-OD-08; afterward, refresh the SEM protocol stack before considering Runner Data Channel implementation.
