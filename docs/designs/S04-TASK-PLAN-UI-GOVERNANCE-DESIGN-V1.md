@@ -166,9 +166,9 @@ Proposed selected-node inspector can show:
 - Upstream prerequisites and their condition/satisfied state.
 - Downstream dependents.
 - “Open Task” navigation.
-- A “Manage dependencies” entry point only if the Owner approves dependency editing as part of the S04 graph experience.
+- A “Manage dependencies” entry point in the selected Task detail/Inspector (Owner-approved); the graph canvas itself stays read-only.
 
-If approved, add/remove interactions must:
+For the approved Inspector-based add/remove interactions:
 - Require explicit selection of the downstream Task and upstream Task.
 - Explain edge direction in plain language (“This task depends on…”).
 - Show condition selector with only supported values.
@@ -178,9 +178,7 @@ If approved, add/remove interactions must:
 - Refresh both the project graph and selected-task dependency detail after success.
 - Surface 404/409 conflicts (including cycle, duplicate, cross-project, not-pending) without local mutation.
 
-Default recommendation: keep the graph canvas itself read-only and provide edge management from a selected Task's detail/inspector, because dependency ownership is per Task and the existing commands are task-scoped. Do not enable graph drag-to-connect; it obscures edge direction and precondition semantics.
-
-This is a product decision, not a fact implied by the existence of the backend endpoints. Until approved, retain the existing read-only UI and do not expose the mutation wrappers.
+Approved product decision: keep the graph canvas itself read-only and provide edge management from a selected Task's detail/Inspector, because dependency ownership is per Task and the existing commands are task-scoped. Do not enable graph drag-to-connect; it obscures edge direction and precondition semantics. The UI remains unchanged until a separate implementation authorization is granted.
 
 ### 4.4 Execution Readiness — issue navigation and human Ready action
 
@@ -290,7 +288,7 @@ These are proposed tests, not executed results.
 | S04-UI-GOV-19 | Mutation succeeds but follow-up GET fails | UI preserves success result and indicates stale read model |
 | S04-UI-GOV-20 | Schedule change | Existing full tuple semantics preserved |
 
-If dependency editing is not approved, S04-UI-GOV-09 through S04-UI-GOV-12 are not V1 UI acceptance cases; backend regression coverage remains separate.
+D-019-01 is approved. S04-UI-GOV-09 through S04-UI-GOV-12 are proposed V1 UI acceptance cases for the Task Inspector implementation; backend regression coverage remains separate.
 
 ## 9. Product decisions required before implementation
 
