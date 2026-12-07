@@ -12,7 +12,7 @@
 | S01 Project initialization / command center | Core pages and real command-center read-model path exist | P0-01 onboarding (3 cases), P0-02 project/team (4 cases), CommandCenter component test | P0-01 tests inject a session; real form login case is explicitly blocked. CommandCenter component test uses fixture preview; release path is real API |
 | S02 Requirements / Knowledge authority | Requirements workspace, review and baseline routes connect to REST | P0-04 authority E2E (4 cases); S02 live checkpoint E2E; old fixture UI spec retired | Legacy `s02-ui.spec.ts` is intentionally skipped; live spec skips when checkpoint stack is unavailable |
 | S03 Design / ADR / analysis / ProjC | Design, ADR, analysis and readiness views/routes exist and are connected to real APIs | Design/ADR component tests; chain-01/02 full-stack E2E sources; ACP-09 historical report says 20/20 PASS | Historical ACP-09 is local-stack evidence from 2026-11-08, not a run against this audit's exact commit |
-| S04 Task Plan / decomposition / dependencies / readiness | Breakdown, graph, timeline and readiness pages exist | Component tests for breakdown, graph, timeline, readiness; P0-05 backend/service E2E covers plan materialization | Several UI pages are intentionally read-only because approval/materialize/ready/handoff write actions are not wired; no S04-specific current-head browser E2E was observed |
+| S04 Task Plan / decomposition / dependencies / readiness | Breakdown, graph, timeline and readiness pages exist | Component tests for breakdown, graph, timeline, readiness; P0-05 backend/service E2E covers plan materialization | Task Plan approval/materialize and mark-ready/handoff actions are not wired into S04 views. Dependency add/remove backend endpoints and task-scoped frontend wrappers do exist, but the project graph view does not use them. No S04-specific current-head browser E2E was observed |
 | S05 Execution / intervention / delivery review | Seven execution/collaboration pages are routed to real API read/write surfaces | Execution Center and Human Intervention component tests; P0-05 nine-case full-stack E2E; S05 historical event report | P0-05 uses a fake executor and service-level delivery submit; MCP delivery-result callback is explicitly NOT_IMPLEMENTED; no real SEM Runner E2E |
 
 ## 2. S01 — Project initialization and command center
@@ -112,10 +112,10 @@ Component tests exist for breakdown, dependency graph, timeline and readiness. T
 ### 5.2 UI gaps that must remain visible
 
 - Task Breakdown page explicitly does not wire plan approval or materialization commands; it is read-only.
-- Dependency Graph page is explicitly read-only because the backend has no dependency add/remove write endpoint.
+- Dependency Graph page is currently read-only in the UI. **Correction after source reinspection:** backend task-scoped GET/POST/DELETE dependency endpoints exist in `apps/pm-api/src/task_dependencies.rs`, and frontend wrappers exist in `ai-frontend/src/api/tasks.ts`; the project graph view does not wire them. The delete endpoint requires a non-empty `reason` query parameter, which the current frontend helper does not accept.
 - Execution Readiness page has no resolve/waive command and no S05 handoff button; it displays readiness facts and links to the task for remediation.
 - Timeline is the exception: it writes schedule changes; the backend remains the authority for dependency graph and scheduling facts.
-- P0-05 full-stack E2E exercises plan materialization and subsequent Task/Run flows at the service/API level, but it is not a browser E2E of the Task Plan screens.
+- P0-05 full-stack E2E exercises plan materialization and subsequent Task/Run flows at the service/API level, but it is not a browser E2E of the Task Plan screens. The Task Plan REST materialize and approval-request/decision routes exist; the S04 Task Plan view/API module does not expose the full command flow.
 
 Evidence:
 - [S04 backend report](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/scenarios/s04/S04-01-backend-implementation-report-v1.md)
@@ -177,3 +177,15 @@ Evidence:
 - Complete S04 UI command wiring or explicitly retain the read-only product contract until authorized; add browser E2E for plan approval/materialization/readiness handoff once connected.
 - Run S05 full UI E2E with actual delivery/review/human acceptance; then separately run real SEM + Linux/Windows Runner execution and callback loop.
 - Add exact-commit CI and full-dev deployment evidence before any release-readiness decision.
+
+
+### 5.3 Source-audit correction — dependency mutation API (2026-12-07)
+
+A follow-up source-level verification for DEV-TASK-019 found that the earlier statement “the backend has no dependency add/remove write endpoint” was incorrect. At the inspected source baseline `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`:
+
+- `apps/pm-api/src/task_dependencies.rs` exposes GET/POST/DELETE task-scoped dependency endpoints.
+- `ai-frontend/src/api/tasks.ts` contains `listTaskDependencies`, `addTaskDependency` and `removeTaskDependency` wrappers.
+- `DependencyGraphView.vue` only calls the project-level graph read API and still displays a read-only note; it does not wire the task-scoped mutation wrappers.
+- The DELETE route requires a non-empty `reason` query parameter, but the current `removeTaskDependency` wrapper has no reason argument. This is a frontend contract mismatch to fix before exposing removal.
+
+The corrected classification is **backend implemented + task-scoped frontend API wrapper present + S04 graph interaction not wired**. This correction supersedes the earlier inaccurate claim in §5.2 and the summary matrix. It does not itself approve exposing dependency editing in the product UI.
