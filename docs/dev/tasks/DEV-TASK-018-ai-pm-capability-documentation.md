@@ -128,6 +128,29 @@ Key findings:
 - LMMS internal 1.9.0 package resolution is proven by AI-PM Cargo.lock; do not equate internal Kellnr publication with a GitHub Release.
 - No local test, runtime deployment, or host execution was performed by this audit. Repository-reported deployment evidence is labeled as such.
 
+### Completed tranche — S01–S05 Frontend / E2E Traceability
+
+Audit report: [S01–S05 Scenario, Frontend and E2E Traceability — Current-State Audit](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md).
+
+- Mapped S01 project creation/onboarding/Command Center routes, real-data adapter and P0-01/P0-02 E2E coverage.
+- Confirmed Command Center uses the real `/command-center` read model in release builds; `VITE_USE_MOCK=1` is the explicit preview/test fixture mode.
+- Recorded P0-01 limitation: session-injected E2E is covered, but the actual login form case is explicitly blocked/not covered by that spec.
+- Mapped S02 Requirements workspace, review/baseline routes, P0-04 authority E2E and S02 live checkpoint E2E; marked old fixture UI E2E as retired/skipped.
+- Mapped S03 Design/ADR/analysis/readiness routes and component tests; inspected chain-01/02 E2E sources and historical ACP-09 local 20/20 report, preserving its environment/date and Runner limitation.
+- Mapped S04 Task Breakdown, dependency graph, timeline and readiness pages with component tests and backend endpoints.
+- Recorded S04 command gaps: Breakdown approval/materialization is not wired; graph is read-only; readiness has no resolve/waive or handoff action; Timeline does write schedule changes.
+- Mapped S05 execution/collaboration pages, real API wiring, execution contract and component tests.
+- Inspected P0-05 nine-case E2E; confirmed it uses a deterministic fake executor and service-level delivery submit, while MCP delivery-result callback is explicitly NOT_IMPLEMENTED.
+- Updated the capability baseline with the S01–S05 UX acceptance boundaries.
+
+Key findings:
+- Page existence and component tests do not equal full workflow acceptance.
+- S02 fixture UI tests are retired; the live checkpoint spec is conditional on a running local stack.
+- S03 ACP-09 historical 20/20 is useful local full-stack evidence but not current-head CI.
+- S04 UI remains read-only in key governance actions despite backend capabilities.
+- S05 mock-executor E2E does not prove real SEM/Runner delivery or process exit.
+- No tests were run during this audit; no AI-PM CI or current live-stack pass is claimed.
+
 ## Objective and scope
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
