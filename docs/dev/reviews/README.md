@@ -5,3 +5,4 @@
 ## Migration and integration reviews
 
 - [PR-40 Harness Task Dispatch integration review — 2026-12-07](PR-40-HARNESS-DISPATCH-INTEGRATION-REVIEW-2026-12-07.md) — 对 ai-pm PR #40 的文档内容、Task ID 冲突、迁移适配和剩余审查门进行记录。
+- [PR #37 独立复审报告（2026-12-07）](PR-37-SELF-MANAGED-DEVELOPMENT-INDEPENDENT-REVIEW-2026-12-07.md) — 对 AI-PM 自管理开发文档 PR #37 的历史审查记录；PASS_WITH_FOLLOW_UP，保留 7 项 P3 跟进及当时未验证项。
