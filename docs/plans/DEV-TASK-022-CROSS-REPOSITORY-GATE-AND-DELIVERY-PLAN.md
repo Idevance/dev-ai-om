@@ -165,3 +165,18 @@ Every gate closure must record:
 - This plan does not close any upstream gate and does not claim current implementation progress.
 - Next valid work item is an explicitly scoped, read-only refresh of live SEM/Runner/AI-PM PRs, default-branch heads and CI evidence, followed by a gate-by-gate evidence ledger. Any source implementation must wait for separate authorization.
 
+
+
+## Live evidence snapshot — 2026-12-07
+
+The live refresh is recorded in [DEV-TASK-022 Live Cross-Repository Gate Evidence Ledger](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md).
+
+Important delta from the historical audit:
+- Linux `feat/linux-sem-identity-v1` and Windows `feat/windows-sem-identity-v1` now contain SEM Runner Identity clients with successful exact-head CI. These are identity-only feature branches, not Data Channel clients, and neither is merged or has an open PR at snapshot time.
+- Windows feature-branch SEM integration documentation now explicitly supersedes WSS with the HTTP Data Channel direction. This does not resolve the default-branch documentation until that branch is integrated.
+- SEM PR #28 R2 has successful exact-head CI but remains Draft pending R3 independent review.
+- SEM PR #33 R6 has successful exact-head contract validation but remains Draft pending fresh independent review and IDL-OD-08.
+- All four relevant default-branch heads remain unchanged from the prior audit anchors.
+- AI-PM current master has no exact-head green CI evidence in this snapshot; PR #48 has a failing PA-08 run on its own head and is unrelated to the Runner integration gate.
+
+No implementation gate is marked passed by this snapshot.
