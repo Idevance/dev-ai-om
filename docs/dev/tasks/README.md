@@ -27,5 +27,27 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | 依赖 DEV-TASK-012/013 |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | 已在 ai-pm master 合入；具体验收状态以对应执行报告和 CI 证据为准 |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | 源 PR #40 修复已完成；迁入本仓库，待独立复核 |
+| [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | 进行中；只读源码/测试/CI 盘点，文档写入 dev-ai-om |
+| [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | In progress；设计草案完成，等待 Owner 审查及产品决策 |
+| [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
+| [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | Proposed；验证计划，依赖 SEM/Runner 前置门槛 |
+| [DEV-TASK-023 — SEM Data Channel R3 并发问题修复](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | IMPLEMENTATION + VALIDATION + REVIEW | R3 修复及 exact-head 独立复审通过；等待 SEM 协议/合并门槛，不代表可集成 |
 
 DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。其他 Task 的执行须遵守各自的授权边界。
+
+
+## Capability-audit follow-up boundaries (2026-12-07)
+
+- DEV-TASK-002 and DEV-TASK-003 remain the discovery owners for SEM Data Channel review/default-branch integration and Linux/Windows Runner host integration. Their current audit reconciliation is recorded in those task files; no implementation is authorized.
+- DEV-TASK-004 remains the Artifact integration discovery owner. Persisted delegation issuance is split into the design-only DEV-TASK-020; implementation requires a later explicit authorization.
+- DEV-TASK-019 is the S04 Task Plan UI governance design task. It does not authorize frontend/backend implementation.
+- DEV-TASK-021 defines real S05 SEM/Runner/Delivery/Review/Acceptance validation, but is not executable until its prerequisite gates and environment authorization are satisfied.
+- Task registration is not execution approval. Proposed tasks remain inactive until the Owner explicitly activates them.
+
+
+### DEV-TASK-019 design artifact
+
+- [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md) — draft for Owner review; not approved for implementation.
+
+
+DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-head 独立复审；协议冻结、PR 合并、Runner/AI-PM 集成仍分别受各自门槛与授权约束。

@@ -15,6 +15,14 @@ The initial migration imports the 51-file `docs/dev/` baseline from [luqizheng/a
 
 The separation is intentional: AI-PM's intended product behavior and development contracts can continue evolving even when the current implementation is incomplete. Code reality is evidence for feasibility and gap analysis, not an automatic limit on product intent.
 
+## Product cognition and feature development
+
+The repository now maintains the AI-PM cognition baseline:
+- [Cognition system index](docs/cognition/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
+- [AI-PM capability baseline](docs/capabilities/ai-pm-capability-baseline.md) — initial implemented/partial/design inventory with evidence limitations.
+- [Cognition loading policy](docs/cognition/loading-policy.md) — mandatory context loading for new feature work.
+- [Feature development workflow](docs/governance/feature-development-workflow.md) — cognition-first discovery through acceptance.
+
 ## Start here
 
 - [Development management index](docs/dev/README.md)

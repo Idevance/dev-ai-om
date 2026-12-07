@@ -88,3 +88,17 @@ Do not mark complete until both Runners have a reviewed host integration path, a
 
 - DEV-TASK-002 — SEM identity and Data Channel contract.
 - DEV-TASK-006 — MCP bootstrap and delegated Harness authorization boundary.
+
+
+## 2026-12-07 capability-audit reconciliation
+
+The S01–S05 and external-integration audits confirm:
+
+- Linux main contains a local process/cgroup supervision foundation; Windows main contains a .NET 10/WPF Supervisor with Job Object containment and telemetry.
+- Both default branches still gate SEM enrollment/Data Channel integration. Runner identity clients and Data Channel clients on non-main branches do not establish mainline host integration.
+- No evidence from this documentation audit proves a real SEM → Runner → Harness → process-exit → delivery/release round trip on either OS.
+- P0-05 AI-PM E2E uses a deterministic fake executor; it must not be presented as real Runner E2E.
+
+Detailed evidence: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md) and [S01–S05 Frontend and E2E Traceability Audit](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md).
+
+This Task remains discovery/validation planning only. No Runner source, daemon, host service, credentials, real machine or deployment was changed or operated.

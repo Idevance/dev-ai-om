@@ -89,3 +89,18 @@ Do not mark complete until Owner decisions, R3 review status, Data Channel wire-
 
 - DEV-TASK-003 — Runner bilateral compatibility and host integration.
 - DEV-TASK-006 — MCP delegated Harness identity and AI-PM business authorization boundary.
+
+
+## 2026-12-07 capability-audit reconciliation
+
+The AI-PM capability audit confirms the following cross-repository state at the observed source baseline:
+
+- AI-PM resolves SEM SDK/protocol 0.1.0 from internal Kellnr. `SemSdkAdapter` is wired into `ai-pm-worker` dispatch/sync/release. This establishes Platform-side SDK consumer integration, not a complete Runner execution path.
+- SEM main contains the signed Platform submit/get/release API, Inbox idempotency and Runner identity service.
+- Runner Data Channel V1 remains in Draft PR #24/#28 and is still subject to R3 independent review / cross-repository G1 gates. Do not count Draft branch code as default-branch capability.
+- Mutual-key-rotation work in SEM/Linux/Windows feature/design branches has not landed on all three default branches.
+- The real process/delivery/exit/release loop remains unproven.
+
+Detailed cross-repository audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+
+This reconciliation does not change this Task's read-only authorization. It does not authorize Data Channel implementation, protocol freeze, review approval, merge or deployment.

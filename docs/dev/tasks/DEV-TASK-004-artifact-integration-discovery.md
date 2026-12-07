@@ -63,3 +63,18 @@
 - AI-PM declared Artifact SDK and integration plan: [Cargo.toml](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/Cargo.toml), [Cargo.lock](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/Cargo.lock), [plan.md](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/plan.md).
 - AI-PM Artifact adapter call sites: [artifact_gateway.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/crates/pm-infrastructure/src/artifact_gateway.rs), [artifact_publisher.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/crates/pm-infrastructure/src/artifact_publisher.rs).
 - Artifact PR inventory and release-workflow risk remain to be revalidated directly against the current repository before implementation or release authorization.
+
+
+## 2026-12-07 capability-audit reconciliation
+
+The current cross-repository audit confirms:
+
+- AI-PM resolves Artifact SDK 0.1.0 from internal Kellnr; `pm-api` wires the `DelegatingArtifactPublisher` through environment configuration, exposes AI-PM JWKS and uses LMMS File Service for source/output object bytes.
+- Artifact Service main contains API/worker/SeeCode and immutable version infrastructure.
+- The current AI-PM signer path is pure signing and does not persist delegation issuance identifiers/JTI/expiry/revocation state. This is a concrete security-hardening design gap, not an already implemented ledger.
+- Artifact Service main's exact-head fmt job failed while build/test/clippy and Docker jobs passed; open Draft PR #30/#33 have no exact-head CI evidence in the audit.
+- Artifact ready, delivery submitted, review verdict and human acceptance remain separate lifecycle facts.
+
+Detailed evidence: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+
+This Task remains read-only discovery. The separate Artifact delegation persistence design task is planning-only and does not authorize implementation, signing-key changes, package publication or deployment.
