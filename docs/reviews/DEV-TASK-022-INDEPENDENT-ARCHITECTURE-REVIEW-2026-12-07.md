@@ -29,10 +29,10 @@ Security and lifecycle refinements are also required. The design was revised to 
 
 ### F-022-02 — Existing ProjC proposal path has no Runner-origin contract
 - Severity: **P1 — source/API/domain gap**
-- Evidence: AI-PM crates/pm-application/src/projc/proposal.rs defines a closed ORIGIN_KINDS allowlist: ai_agent, kb_memory, manual_input, requirement_change, conflict_resolution and repo_analysis. kb_pc_handlers.rs calls derive_projc_cognition and projc::propose_from_analysis; the analysis path uses repo_analysis.
+- Evidence: AI-PM crates/pm-application/src/projc/proposal.rs defines a closed ORIGIN_KINDS allowlist: ai_agent, kb_memory, manual_input, requirement_change, conflict_resolution and repo_analysis. The ProjC source_kind CHECK is also separately constrained; the audited baseline records product_cognition and repo_analysis. kb_pc_handlers.rs calls derive_projc_cognition and projc::propose_from_analysis; the analysis path uses repo_analysis.
 - Problem: reusing the formal ProjC lifecycle does not mean Runner evidence can be passed through propose_from_analysis or mislabeled repo_analysis. Runner evidence has a different issuer, scope, freshness and provenance.
 - Required disposition: design a distinct Runner-origin source/evidence/intake contract, including origin kind, actor semantics, idempotency, evidence linkage, audit, authorization and compatibility. Keep the existing human-governed ProjC approval/publication lifecycle.
-- Status: **Partially addressed**; the gap is now explicit, exact contract remains open.
+- Status: **Partially addressed**; the gap is now explicit, exact source_kind/origin_kind migration and intake contract remain open.
 
 ### F-022-03 — ProjC implements is not PC validation evidence
 - Severity: **P1 — domain semantics**
