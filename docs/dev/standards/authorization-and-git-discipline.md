@@ -1,10 +1,11 @@
 # Authorization and Git Operation Discipline
 
-- Status: **Active**
+- Status: **Approved — effective when merged into `dev-ai-om/main`**
 - Owner: AI-PM project owner
-- Authority: This document is the single authoritative operation-level authorization and Git discipline standard for AI-PM development work.
-- Applies to: Humans, AI Project Manager, Planners, Reviewers, external Agents/Harnesses, automation, CI, Runners and MCP integrations acting on AI-PM project repositories.
-- Scope: Authorization to perform repository and delivery operations. Product runtime authorization and domain access policies remain governed by their own authoritative documents.
+- Authority: `dev-ai-om` is the canonical governance source for operation-level authorization and Git operation discipline across the AI-PM project ecosystem.
+- Applies to: All AI-PM project repositories and their human contributors, AI Project Manager, Planners, Reviewers, external Agents/Harnesses, automation, CI, Runners and MCP integrations.
+- Scope: Authorization to perform repository and delivery operations across the AI-PM project ecosystem. Product runtime authorization and domain access policies remain governed by their own authoritative documents.
+- Effectivity: Owner approval is recorded by this status. This PR branch is the proposed integration; the standard becomes the active repository-governance baseline when this change is merged into `dev-ai-om/main`. Until then, consumers must not treat this unmerged branch as already integrated into their default branch.
 
 ## 1. Core principles
 
@@ -48,9 +49,15 @@ Unless an explicit human authorization covers the specific operation and target,
 | Query remote refs/status (for example `git ls-remote`) | Allowed when repository access is granted | No remote mutation |
 | `git fetch` | Allowed when repository access is granted | Updates local remote-tracking refs and FETCH_HEAD; disclose this local metadata change where relevant |
 | Create or switch local branch | Not authorized by default | Name and exact base/ref must be within task scope |
+| Delete local or remote branch | Not authorized by default | Explicitly name the branch and confirm it is not carrying unmerged/unpublished work; remote deletion is a remote ref mutation |
+| Create or delete a Git tag | Not authorized by default | Name the exact tag and target commit; pushing or deleting a remote tag is a separate Push/ref operation |
 | Modify/create/delete task-scoped files | Not authorized by default | Must be explicitly included in implementation authorization |
 | Stage files (`git add`) | Not authorized by default | Must not stage unrelated or user-owned changes |
 | Commit | Not authorized by default | Separate explicit authorization; exact repository/branch and intended change scope |
+| `git commit --amend` | Not authorized by default | Rewrites the existing commit; requires explicit authorization naming the commit and whether its ref has been published |
+| `git rebase` / interactive rebase | Not authorized by default | Rewrites commit history; requires explicit authorization naming the branch/range and confirming whether commits are shared |
+| `git cherry-pick` | Not authorized by default | Adds existing commits to the current branch and changes its history; must be explicitly included in the task scope |
+| `git revert` | Not authorized by default | Creates a new inverse commit; requires Commit authorization and explicit target commit(s)
 | Push branch/ref | Not authorized by default | Separate explicit authorization; exact remote and target branch/ref |
 | Create Pull Request | Not authorized by default | Separate explicit authorization; exact head, base, title/purpose and draft intent |
 | Ordinary PR metadata update (title/body/labels/assignees/reviewers) | Not authorized by default | Must specify the permitted metadata change; does not include state/base changes |
@@ -66,6 +73,7 @@ Unless an explicit human authorization covers the specific operation and target,
 | `git reset --hard` | Prohibited by default | Requires explicit authorization naming exact target and expected data loss |
 | `git clean -fd` / `git clean -fdx` | Prohibited by default | Requires explicit authorization naming exact paths and expected data loss |
 | Force Push / non-fast-forward ref rewrite | Prohibited by default | Requires explicit authorization naming exact remote/ref and recovery plan |
+| `git stash` / stash pop / apply / drop | Not authorized by default | Alters or temporarily relocates working-tree/index state; never stash, pop, apply or drop pre-existing user changes without explicit authorization and exact scope |
 | Delete branch/tag/repository or rewrite shared history | Prohibited by default | Requires explicit authorization naming exact target and impact |
 
 An authorization for a combined request covers only the operations explicitly named in that request. For example, authorization to implement and commit does not imply Push; authorization to Push does not imply PR creation; authorization to create a PR does not imply Ready or Merge.
@@ -83,7 +91,7 @@ Record and verify:
 - Remote name, target ref and current remote state for any operation that contacts or changes a remote.
 - Whether the intended operation is authorized by the applicable human decision.
 
-Do not overwrite, reset, clean, stash, stage or otherwise manipulate pre-existing user changes merely to make the task proceed. If the worktree is dirty or branch/base differs from the task boundary, stop unless the task explicitly defines a safe reconciliation procedure.
+Do not overwrite, reset, clean, stash, stage or otherwise manipulate pre-existing user changes merely to make the task proceed. Stash is not a neutral inspection operation: it changes working-tree/index state and creates or modifies stash refs. If the worktree is dirty or branch/base differs from the task boundary, stop unless the task explicitly defines a safe reconciliation procedure and the required operations are authorized.
 
 ### 4.2 Before modifying files
 
@@ -154,10 +162,12 @@ Never claim an operation succeeded until the authoritative remote/local state co
 
 ## 6. Relationship to other standards and policies
 
-- This document is the sole authority for operation-level authorization categories and Git operation discipline in this repository. Other documents may link to it and state task-specific allowed operations, but must not reproduce a competing matrix.
+- `dev-ai-om` is the canonical governance source for this standard across all AI-PM project repositories. Consumer repositories must link to this standard (preferably at a pinned commit for auditable tasks) rather than maintaining a competing or copied operation-level matrix.
+- A consumer repository may impose stricter local controls or additional approval gates for its own systems, but must not weaken, contradict or redefine this common authorization baseline. If a local rule appears to conflict, stop and resolve the conflict with the Owner; apply the stricter safe boundary in the meantime.
+- This standard governs development/repository operations regardless of which AI-PM project repository hosts the code or documents. Product runtime authorization, tenant/project data access and domain-specific approval workflows remain governed by their respective product/architecture authorities.
 - The Harness Task Dispatch Contract remains a separate dispatch-format standard with its own lifecycle status. This document does not activate, amend or supersede it.
-- Cognition loading and feature-development workflow documents retain their own lifecycle status. This document does not activate or amend them.
-- Product runtime authorization, tenant/project data access and domain-specific approval workflows remain governed by their respective product/architecture authorities; this document governs development and repository operations.
+- Cognition loading and feature-development workflow documents retain their own lifecycle status. This document does not activate or amend them; their Proposed status and separate Owner activation decisions are unaffected by this standard.
+- This standard does not activate any other Proposed document merely by referencing it, being referenced by it, or being merged.
 - Where a Task imposes stricter limits than this standard, follow the stricter Task boundary. A Task cannot weaken this standard without explicit Owner decision and corresponding policy change.
 
 ## 7. Required authorization record

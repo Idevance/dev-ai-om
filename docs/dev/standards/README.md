@@ -4,7 +4,7 @@ This directory contains standards governing AI-PM development and external execu
 
 | Standard | Status | Scope |
 |---|---|---|
-| [Authorization and Git Operation Discipline](authorization-and-git-discipline.md) | **Active** | Operation-level human authorization, Git safety checks, PR lifecycle boundaries, delegation and automation limits |
+| [Authorization and Git Operation Discipline](authorization-and-git-discipline.md) | **Approved — effective when merged into main** | Cross-repository operation-level human authorization, Git safety checks, PR lifecycle boundaries, delegation and automation limits |
 | [Harness Task Dispatch Contract](harness-task-dispatch-contract.md) | **Proposed — not yet effective** | Required structure and evidence for Tasks dispatched to external execution Harnesses |
 
 ## Status rules
