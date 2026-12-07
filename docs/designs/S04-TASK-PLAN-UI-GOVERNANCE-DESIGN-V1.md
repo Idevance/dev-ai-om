@@ -80,7 +80,7 @@ The mark-ready endpoint is not the same as Task Plan approval. It transitions el
 |---|---|---|---|
 | Project graph | `GET /v1/pm/projects/{project_id}/dependency-graph` | Connected | Keep as graph read model |
 | Per-task edges | `GET /v1/pm/tasks/{task_id}/dependencies` | API wrapper exists | Use for selected-task detail/edge state |
-| Add edge | `POST /v1/pm/tasks/{task_id}/dependencies` | API wrapper exists, graph view does not call it | Candidate UI action, subject to Owner decision |
+| Add edge | `POST /v1/pm/tasks/{task_id}/dependencies` | API wrapper exists, graph view does not call it | Owner-approved Task Inspector action |
 | Remove edge | `DELETE /v1/pm/tasks/{task_id}/dependencies/{depends_on_task_id}?reason=...` | API wrapper exists but current wrapper lacks reason parameter | Correct wrapper contract before UI wiring; removal reason mandatory |
 
 Add request fields:
@@ -306,7 +306,7 @@ D-019-01 is approved. S04-UI-GOV-09 through S04-UI-GOV-12 are proposed V1 UI acc
 1. **P0 — contract correctness:** verify exact DTOs/error payloads for submit, approval decision, materialize, mark-ready and handoff at the target source commit; fix the dependency remove frontend wrapper to require reason.
 2. **P1 — Task Plan governance:** wire submit/request approval/approval decision/materialize, with separate confirmations and read-after-write reconciliation.
 3. **P1 — readiness remediation:** deep-link blockers and add the Owner-approved explicit human Mark Ready selection/confirmation flow.
-4. **P2 — dependency editor:** only after D-019-01 approval; reuse existing wrappers and backend checks.
+4. **P2 — dependency editor:** under the D-019-01 Owner-approved interaction; reuse existing wrappers and backend checks.
 5. **P2 — handoff preview:** implement the Owner-approved read-only eligibility/context preview; ensure no Run is created.
 6. Add browser E2E cases and run them on exact implementation HEAD; separately record backend/API tests and current CI.
 
