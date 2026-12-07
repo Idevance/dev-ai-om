@@ -462,3 +462,22 @@ Additional exact-baseline clarifications:
 - `projc.register_source` currently inserts without a natural-key uniqueness constraint; the historical contract treats one source per analysis as a call convention. `projc.evidence` has an evidence-identity unique constraint. The V1.1 idempotency proposal must preserve this asymmetry and require a transactional source idempotency ledger/constraint before retryable Runner ingestion.
 - PC `register_evidence` already supports `evidence_type='test_result'` attached to a specific PC object revision. It does not provide dedicated Run/Delivery/attempt/verifier/environment pins. Extend this typed evidence path rather than inventing an unrelated second evidence store.
 
+
+
+## 19. Second independent review disposition — 2026-12-07
+
+Second review: [DEV-TASK-022 Second Independent Review](../reviews/DEV-TASK-022-SECOND-INDEPENDENT-REVIEW-2026-12-07.md).
+
+The review confirmed the V1.1 responsibility split but tightened four important contracts:
+- Current SEM Data Channel V1 covers identity-bound sessions, heartbeat/resource reports, pull delivery, receipts, process observations and release; it does **not** define arbitrary test/artifact evidence transport or a Runner-signed evidence envelope.
+- SEM `internal-http` is plaintext and explicitly not transport security. Do not describe current channel evidence as hardware-attested or production-secure.
+- PC already supports `test_result` evidence attached to a PC object revision; the missing part is a first-class Run/Delivery/attempt/verifier/environment traceability pin. ProjC `implements` remains unrelated to test validation.
+- ProjC has three seeded `object_type` values; relationship/conflict are separate aggregates. `source_kind` and `origin_kind` have separate allowlists; source registration is not row-level idempotent while evidence identity is.
+
+Current cross-repository gate snapshot:
+- SEM Data Channel PR #24 and R2 hardening PR #28 remain Draft; PR #28 requires R3 independent review before merge.
+- SEM R1 PR #25 and cross-repository G1 PR #26 remain Draft/CHANGES_REQUIRED.
+- SEM identity revoke/re-enrollment design PR #33 remains Draft and has separate open owner/review gates.
+- Linux and Windows Runner mainlines still do not contain SEM Data Channel clients. Windows README still says WSS while SEM's newer V1 direction is HTTP; this documentation mismatch must be reconciled before implementation.
+
+Disposition: **Conditional acceptance for continued design only; not design freeze or implementation-ready.** DEV-TASK-022 remains In progress. No source/protocol/Runner implementation or runtime action is authorized.
