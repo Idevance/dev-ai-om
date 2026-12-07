@@ -1,0 +1,167 @@
+# DEV-TASK-022 — Cross-Repository Gate and Delivery Plan
+
+- Plan ID: `PLAN-DEV-TASK-022-GATES-01`
+- Related task: [DEV-TASK-022](../dev/tasks/DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md)
+- Related design: [Runner Evidence → AI-PM Cognition Integration Design V1](RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md)
+- Status: **Planning baseline — dependency order only; no implementation authorization**
+- Date: 2026-12-07
+
+## 1. Purpose and disposition
+
+Turn the second independent review findings into an executable, repository-owned sequence of gates. This plan clarifies which repository must establish which contract before the next repository can safely depend on it.
+
+The current disposition remains:
+
+**Conditional acceptance for continued design only. Not design freeze. Not implementation-ready.**
+
+The plan is a dependency and acceptance baseline, not an instruction to begin source changes. Each implementation tranche, runner enrollment, credential operation, host execution, PR creation, merge, deployment or release requires separate explicit Owner authorization.
+
+## 2. Dependency graph
+
+```text
+SEM identity lifecycle + Data Channel contract
+                |
+                v
+SEM R3 independent review and protocol wire freeze
+                |
+       +--------+--------+
+       |                 |
+       v                 v
+Linux Runner client   Windows Runner client
+       |                 |
+       +--------+--------+
+                |
+                v
+Cross-platform SEM ↔ Runner interoperability
+                |
+                v
+AI-PM real Run reconciliation and Delivery loop
+                |
+        +-------+--------+
+        |                |
+        v                v
+Evidence transport   PC traceability extension
+(extension only      (only if existing pins are
+if required)          insufficient)
+        |                |
+        +-------+--------+
+                |
+                v
+ProjC source-intake idempotency and validation
+                |
+                v
+Quarantined/read-only cognition intake pilot
+                |
+                v
+Independent security + end-to-end review
+                |
+                v
+Separate Owner decision for any broader rollout
+```
+
+The graph is a logical dependency order. Parallel work is allowed only where the relevant contract is frozen and the work does not assume an unresolved upstream behavior.
+
+## 3. Gate register
+
+| Gate | Owning repository/domain | Required work | Entry criteria | Exit evidence | Blocks |
+|---|---|---|---|---|---|
+| G0 — Contract authority | SEM | Resolve identity lifecycle and Data Channel contract decisions; publish one authoritative protocol version and fixtures | Current SEM PR/review state refreshed; owner decisions recorded | Approved protocol specification, versioned schemas, canonicalization/signature rules, error/retry semantics, compatibility policy and test vectors | All Runner clients |
+| G1 — SEM R3 | SEM | Complete independent R3 review of Data Channel hardening PR #28 and close all blocking findings | PR #28 exact head and CI captured; R2 findings enumerated | R3 disposition accepted; required changes merged under SEM owner authority; exact-head CI green | Wire freeze and clients |
+| G2-L — Linux client | smark-linux-runner | Implement SEM enrollment/session/data-channel client against frozen contract; preserve Linux-specific supervision behavior | G0/G1 complete; Linux platform requirements and identity lifecycle approved | Exact-head CI; protocol fixture tests; enrollment/revocation tests; heartbeat, dispatch, receipt, process started/exited/uncertain tests; real Linux host evidence | Interop and AI-PM real Run |
+| G2-W — Windows client | smark-window-runner | Implement SEM enrollment/session/data-channel client against frozen contract; reconcile stale WSS documentation with approved transport; preserve Windows Job Object and service/session distinctions | G0/G1 complete; Windows transport and identity decisions approved | Exact-head CI; protocol fixture tests; enrollment/revocation tests; heartbeat, dispatch, receipt, process started/exited/uncertain tests; real Windows host evidence; docs match contract | Interop and AI-PM real Run |
+| G3 — Cross-platform interop | SEM + both Runner owners | Prove both platforms interoperate with the same frozen contract and fixtures | G2-L and G2-W accepted at exact commits | Cross-platform matrix, replay/sequence/fencing tests, reconnect/offline recovery, duplicate receipt behavior, platform-specific qualification | AI-PM real Run |
+| G4 — AI-PM real Run | ai-pm | Reconcile authenticated SEM/Runner events with server-owned Run/Task/revision bindings; exercise real process lifecycle and failure recovery | G3 complete; AI-PM adapter contract and test environment authorized | Real-host E2E (not fake executor); start/exit/uncertain; retries, late/duplicate events, fencing, cancellation/termination, reconciliation and audit evidence | Delivery/Acceptance validation |
+| G5 — Delivery/Review/Acceptance | ai-pm | Prove execution completion, delivery submission, review and human acceptance remain distinct and correctly linked | G4 accepted | E2E records and tests showing separate state transitions, evidence links, human-only acceptance, no process-exit auto-acceptance | Cognition ingestion |
+| G6-A — Evidence transport extension | SEM + Runner + ai-pm | Add bounded test/artifact evidence transport only if the product needs Runner-produced payloads beyond current process observations/receipts | G0 wire freeze; explicit evidence classes, size limits, storage/fetch ownership and threat model approved | Versioned envelope, integrity/authenticity claims, digest verification, fetch/retention policy, cross-platform fixtures and adversarial tests | Test/artifact evidence intake only |
+| G6-B — PC traceability | ai-pm PC | Extend current `test_result` attachment with immutable Run/Delivery/attempt/verifier-definition/environment pins if validation claims require them | G4/G5 evidence model stable; exact current PC schema/API re-audited | Migration/API contract, revision pin semantics, verifier identity/version, environment snapshot identity, negative tests and compatibility policy | PC validation association |
+| G7 — ProjC intake safety | ai-pm ProjC | Add transactional natural-key idempotency for source registration and explicitly designed Runner-origin source/proposal contracts | Runner source identity and evidence envelope frozen; G4 accepted; current ProjC schema re-audited | Unique/transactional source-intake identity; retry/concurrency tests; separate source_kind/origin_kind allowlist changes; audit/provenance; no direct publication | ProjC pilot |
+| G8 — Quarantined pilot | ai-pm + SEM | Accept a restricted, read-only/quarantined stream of eligible evidence into candidate ProjC records; no automatic publication or PC truth mutation | G4/G5/G7 complete; G6 gates complete when applicable; security review passed | End-to-end evidence lineage, deduplication, stale/revoked identity rejection, project-scope isolation, redaction, conflict handling, operator rollback/disable procedure | Broader rollout |
+| G9 — Independent closure | Independent reviewers + Owner | Review exact deployed/released versions, source, CI, security evidence and operational controls | G8 evidence package complete | Findings resolved; explicit Owner decision on scope and rollout | Any broader rollout |
+
+## 4. Current known blockers
+
+These are the blockers recorded by the 2026-12-07 second independent review. They must be refreshed against live repository heads before any tranche starts.
+
+1. **SEM PR #28 is still Draft and requires R3 independent review before merge.** SEM PR #24 Data Channel V1 is also Draft; R1 PR #25 and cross-repository G1 PR #26 remain review-gated.
+2. **SEM identity lifecycle is not closed.** PR #33 (revoke/re-enrollment design) remains Draft and has a separate fresh-review/Owner-decision dependency.
+3. **The Data Channel contract is not frozen.** Current V1 covers identity-bound sessions, heartbeat/resource reports, pull/long-poll dispatch, receipts, process observations and release instructions. It does not define arbitrary test/artifact transfer or a Runner-signed evidence envelope.
+4. **Transport security must not be overstated.** SEM internal-http is plaintext and is not transport security. A signed SEM receipt is not proof that a host observation is true.
+5. **Neither Runner mainline contains a SEM Data Channel client** at the audited snapshot.
+6. **Windows transport documentation is inconsistent.** Its README describes WSS while the newer SEM V1 direction is HTTP/transport-replaceable. Do not choose or implement transport from stale documentation; reconcile against the frozen SEM contract.
+7. **AI-PM real Run loop is not proven.** The audited S05 E2E uses a fake executor. Real process lifecycle, retries, late events and Delivery/Review/Acceptance still require real integration evidence.
+8. **ProjC source intake is not retry-idempotent at the database boundary.** `projc.register_source` lacks a natural-key uniqueness constraint/transactional intake ledger; evidence identity uniqueness does not repair source-registration duplication.
+9. **PC traceability is incomplete for the intended claim.** `test_result` can attach to a PC object revision, but the audited model has no dedicated Run/Delivery/attempt/verifier/environment pins.
+10. **ProjC and PC must remain separate.** Repository/module facts are ProjC candidates; product Feature/Scenario validation is a PC concern. A ProjC `implements` relationship is not test validation.
+
+## 5. Required contract decisions before implementation
+
+The following must be settled by the owning repository/Owner and reflected in versioned specifications before dependent implementation:
+
+- Runner identity lifecycle: enrollment authority, key custody, key epoch, rotation, revocation, re-enrollment and stale-session invalidation.
+- Protocol: canonical payload representation, schema/version negotiation, sequence and replay behavior, generation/fencing semantics, acknowledgement/receipt semantics, retry windows and compatibility guarantees.
+- Trust claims: distinguish channel authentication, Runner-origin integrity/attestation (if added), and SEM receipt signing. State exactly what each proves and does not prove.
+- Evidence payloads: define whether test/artifact content travels in the Data Channel or via a separate bounded artifact service; define digest, size, content-type, storage and retention controls.
+- Scope authorization: server-owned mapping of Runner identity to project/repository/Run grants; no client-supplied IDs accepted without server-side binding.
+- Shared-host privacy: project-authorized allowlists only; no broad process lists, environment dumps, home-directory scans or cross-project metadata.
+- Cross-platform semantics: common wire contract and fixtures, platform-specific supervisor/process containment details.
+- AI-PM Run binding: immutable Run/attempt/task/revision identity and late/duplicate event reconciliation.
+- PC validation claim: exact Feature/Scenario and object revision plus Run/Delivery/attempt/verifier/environment references where needed.
+- ProjC intake: distinct source_kind and proposal.origin_kind semantics, transactional source idempotency, provenance and human-only publication.
+
+## 6. Cross-platform acceptance matrix
+
+| Concern | Linux acceptance | Windows acceptance | Shared contract assertion |
+|---|---|---|---|
+| Identity | Enrollment, key rotation/revoke, stale key rejection | Same lifecycle, with Windows service identity/secret storage constraints documented | Same identity/key-epoch semantics |
+| Session | Connect, reconnect, expiry and recovery | Same, including service restart/session boundary behavior | Same state machine and error taxonomy |
+| Dispatch | Pull/long-poll, bounded grant, cancellation | Same, with Job Object lifecycle mapping | Same dispatch IDs, fencing and authorization |
+| Process lifecycle | Started, exited, uncertain; cgroup/systemd-specific evidence | Started, exited, uncertain; Job Object-specific evidence | Same normalized event meaning, preserve native detail |
+| Resource telemetry | SEM operational report | SEM operational report | Never promoted to ProjC merely because it is available |
+| Evidence integrity | Digest and signature/attestation behavior per approved contract | Same contract and fixtures | Identical verification outcomes for identical canonical payloads |
+| Retry/replay | Duplicate, out-of-order, replay, stale generation | Same | Deterministic idempotent/rejection semantics |
+| Failure recovery | Runner restart/offline buffer/partial upload | Service restart/offline buffer/partial upload | No silent loss or cross-run reassignment |
+| Privacy | Scoped repository roots and redaction | Scoped roots and redaction, Windows path/ACL handling | Deny-by-default; no shared-host cross-project leakage |
+
+## 7. Explicit sequencing rules
+
+- Do not start either Runner's protocol client against an unfrozen SEM draft. Local scaffolding may only be separately authorized and must not be represented as interoperable.
+- Linux and Windows may implement in parallel after G0/G1, but both must consume the same published schema and fixture version.
+- Do not begin AI-PM cognition ingestion as a shortcut around the real Run and Delivery loop.
+- Do not use SEM receipts as Runner truth attestation.
+- Do not treat host capacity/resource reports as ProjC facts or PC validation evidence.
+- Do not enable retrying source intake before transactional idempotency exists.
+- Do not create a PC validation relation by overloading ProjC relationships.
+- Do not enable a cognition pilot until cross-project isolation, revocation, replay, digest substitution and redaction tests pass.
+- A passed gate is recorded against exact repository commit(s), CI run(s), environment and evidence artifact references. A later HEAD does not inherit a prior gate automatically.
+
+## 8. Repository ownership and change inventory
+
+| Repository | Likely change area (proposal only) | Owner's proof obligation |
+|---|---|---|
+| `smark-sem` | Identity lifecycle, Data Channel schema/state machine, fixtures, security claims, optional evidence transport | Protocol authority, R3 closure, versioning and server-side verification |
+| `smark-linux-runner` | Enrollment/session client, event mapping, local buffering/retry, Linux-specific supervisor integration | Real Linux-host evidence and fixture conformance |
+| `smark-window-runner` | Enrollment/session client, transport-doc reconciliation, event mapping, local buffering/retry, Job Object integration | Real Windows-host evidence and fixture conformance |
+| `ai-pm` | Run reconciliation, Delivery evidence, optional PC traceability, ProjC intake/idempotency | Project-scope enforcement, transactional correctness, governance and audit |
+| `dev-ai-om` | Cognition contract, gate plan, task tracking, review records and product decisions | Accurate authority map; never substitute docs for source proof |
+
+## 9. Gate evidence record template
+
+Every gate closure must record:
+
+- Gate ID and disposition.
+- Repository and exact commit SHA(s).
+- Protocol/schema/fixture version.
+- CI workflow run IDs and conclusion at those exact heads.
+- Test environment and whether it was real-host, simulated or mocked.
+- Test cases, results and evidence artifact digests/locations.
+- Independent reviewer and review date.
+- Open findings, accepted limitations and expiry/revalidation triggers.
+- Explicit Owner authorization reference for implementation/runtime operations where applicable.
+
+## 10. Status and next action
+
+- DEV-TASK-022 remains **In progress**.
+- Design remains conditional for continued design only.
+- This plan does not close any upstream gate and does not claim current implementation progress.
+- Next valid work item is an explicitly scoped, read-only refresh of live SEM/Runner/AI-PM PRs, default-branch heads and CI evidence, followed by a gate-by-gate evidence ledger. Any source implementation must wait for separate authorization.
+
