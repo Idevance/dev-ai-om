@@ -170,3 +170,12 @@ Key corrections:
 - SEM PR #28 R2 remains Draft and requires R3 review; Runner Linux/Windows mainlines still lack SEM Data Channel clients; Windows transport documentation is stale (WSS vs SEM HTTP V1 direction).
 
 DEV-TASK-022 remains In progress. Implementation is blocked on upstream SEM/Runner gates and separate authorization.
+
+
+## Cross-repository gate plan — 2026-12-07
+
+Added [Cross-Repository Gate and Delivery Plan](../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md).
+
+The plan decomposes the remaining path into SEM contract/R3, Linux and Windows clients, cross-platform interoperability, AI-PM real Run reconciliation, Delivery/Review/Human Acceptance, conditional evidence-transport and PC traceability extensions, ProjC source idempotency, quarantined cognition intake and independent closure.
+
+It records entry criteria, exit evidence, repository ownership, cross-platform acceptance matrix and sequencing prohibitions. The current upstream blockers remain open; no gate is marked passed by this planning document. DEV-TASK-022 remains In progress and conditional for design continuation only. This update does not authorize source implementation, runner enrollment, credentials, host execution, PR creation, merge, deployment or release.
