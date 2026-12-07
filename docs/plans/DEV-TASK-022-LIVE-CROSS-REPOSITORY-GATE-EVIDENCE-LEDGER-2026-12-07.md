@@ -163,3 +163,32 @@ The latest queried master-branch workflow run was on an earlier SHA (`cfb75f6441
 - GitHub PR review/comment endpoints were empty for PRs #28 and #33 at query time. External review records, if any, were not independently available through these endpoints.
 - Feature branches are not default branches and are not accepted as merged product capability.
 - No source, configuration, secrets, credentials, runner enrollment, host execution, runtime data, PR state or deployment was changed during this refresh.
+
+
+## 10. SEM PR #28 R3 exact-head re-review refresh — 2026-12-08
+
+This section refreshes **only** the SEM PR #28 R3 evidence. Sections 2 and 4–6 above remain the historical 2026-12-07 snapshots for default branches, Linux/Windows Runner and AI-PM; they have not been revalidated by this update.
+
+### SEM PR #28
+
+- PR: [#28 — Runner Data Channel V1 R2 hardening](https://github.com/luqizheng/smark-sem/pull/28).
+- Branch: `fix/rdc-r1-hardening`.
+- Exact PR head: `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- PR state: Open / Draft / unmerged.
+- Exact-head CI [run 47859635196](https://github.com/luqizheng/smark-sem/actions/runs/47859635196): SUCCESS; Format, Test and Clippy succeeded.
+- Exact-head SEM Protocol Contract Validation [run 47859635294](https://github.com/luqizheng/smark-sem/actions/runs/47859635294): SUCCESS.
+- Fresh independent source review: R3-01 PASS and R3-02 PASS. Detailed evidence is recorded in the R3 review addendum.
+
+### Updated gate disposition
+
+| Gate | Updated disposition | Evidence / remaining condition |
+|---|---|---|
+| G0 — SEM contract authority | **Blocked** | Protocol remains DRAFT / not wire-frozen; §14.2, §14.3 and §14.5 remain open |
+| G1 — SEM R3 | **R3 review sub-gate passed; full gate blocked** | Both R3 findings independently pass at exact head; PR #28 remains Draft/unmerged and full owner-controlled gate exit is not met |
+| G2-L — Linux Data Channel client | **Blocked; historical identity-only progress** | No new Linux Runner refresh in this update |
+| G2-W — Windows Data Channel client | **Blocked; historical identity-only progress** | No new Windows Runner refresh in this update |
+| G3 onward | **Blocked / not proven** | No new cross-platform, AI-PM real Run, Delivery/Acceptance or cognition-intake evidence in this update |
+
+### Next cross-repository action
+
+Refresh live SEM protocol/identity PRs and owner decisions first; separately refresh Linux/Windows Runner branches and AI-PM current PR/default-branch/CI evidence before authorizing or accepting any downstream integration work. Do not infer downstream readiness from the R3 review pass.
