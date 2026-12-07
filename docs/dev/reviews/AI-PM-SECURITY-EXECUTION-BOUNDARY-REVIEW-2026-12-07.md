@@ -4,7 +4,7 @@
 - AI-PM 基线：`luqizheng/ai-pm` `master`，基线记录 `c966f7ca421691e0676ccd965f38b81b46a35fa5`
 - 治理仓库基线：`luqizheng/dev-ai-om` `main`，`620fd307e1831e2ad555418e71f8be8e08fdec90`
 - 复核日期：2026-12-07
-- 范围：MCP 身份与工具权限、正式人工确认边界、策略默认值、Run 租约与 generation fencing
+- 范围：MCP 身份与工具权限、KB 红线确认身份边界、策略默认值、Run 租约与 generation fencing
 - 结论：**CHANGES REQUIRED**。确认 2 项 P1 MCP 安全缺口和 1 项 P2 策略测试漂移；Run 进度与交付提交路径的 lease fencing 有正向证据。
 - 授权边界：本报告不授权修改 AI-PM 源码、数据库、迁移、权限策略或运行配置；不授权合并任何 PR。
 
@@ -20,26 +20,35 @@
 
 ## 2. 发现项
 
-### SEC-01 — MCP 暴露正式确认/否决能力，Client Credential 可借用 Owner 真人身份
+### SEC-01 — KB 红线确认/否决 MCP 工具缺少认证通道门，cpk / API Key 可冒用真人主体
 
 - 严重级别：**P1**
-- 状态：源码路径已确认；缺少针对 cpk/API-key 通道的负向集成测试证据。
-- [MCP server](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/server.rs) 注册 `pm_confirm_document_proposal` 与 `pm_veto_document_revision`；[MCP auth](https://github.com/luqizheng/ai-pm/blob/master/apps/pm-api/src/auth.rs) 将两者映射到 `PM_MCP_DOCUMENT_WRITE`。
+- 状态：源码路径已确认；初始审查的边界解释经权威文档交叉核对后修正。
+- [产品工具面权威文档](https://github.com/luqizheng/ai-pm/blob/master/docs/product/mcp-tool-face-channel-division-v1.md) §4–5 明确区分两类确认：
+  - **S02 需求正式确认**：MCP 无确认工具，只允许 REST/UI。
+  - **KB 红线文档确认/否决**：`pm_confirm_document_proposal` / `pm_veto_document_revision` 是有意保留的 MCP 人工操作，要求人类侧凭据。
+  因此，正确修复不是删除 KB 工具，而是阻止非交互式 Client/API Key 身份借用 Owner 的 human principal。
+- [MCP server](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/server.rs) 注册两项 KB 工具；[MCP auth](https://github.com/luqizheng/ai-pm/blob/master/apps/pm-api/src/auth.rs) 将其映射到 `PM_MCP_DOCUMENT_WRITE`。
 - [MCP tools](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/tools.rs) 使用 `caller.human.principal_id` 作为确认/否决人，并忽略请求体中的 `confirmed_by` / `vetoed_by`。
-- [require_human](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-application/src/requirement.rs) 只查询 `core.principal.kind='human'`，不检查认证通道；红线确认与 veto 服务都调用该门。
-- 证据链：`cpk_` 凭据验证成功后，鉴权层把凭据 owner principal 注入 `AuthedPrincipal`，并将 `principal.human_actor()`（`auth_mode=client_credential`）注入 MCP 上下文；工具再把该 principal ID 交给只检查 kind 的服务层真人门。因此，拥有 `PM_MCP_READ + PM_MCP_DOCUMENT_WRITE` 的 cpk 可走到正式确认/否决服务。
-- 目标冲突：A* 要求正式确认只经可信人工交互 REST/UI；MCP 不提供正式确认能力。REST `ensure_trusted_context` 不会自动保护 MCP。
-- 建议：从 MCP 注册面移除正式 confirm/veto 工具，或在共享服务授权上下文中强制可信交互通道；为 cpk owner-human + DOCUMENT_WRITE、普通 API Key、可信交互真人分别增加负向/正向集成测试。不得只依赖 UI 隐藏工具或客户端 actor 字段。
+- [require_human](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-application/src/requirement.rs) 只查询 `core.principal.kind='human'`，不检查认证通道。
+- 证据链：`cpk_` 凭据解析后将 Owner principal 注入 `HumanActor`，其 `auth_mode=client_credential`；LMMS API Key 的 `auth_mode=api_key`。两条通道均可借助 human principal 通过只检查 `kind='human'` 的服务层真人门。只依赖 `PM_MCP_DOCUMENT_WRITE` 不能证明请求来自交互式真人。
+- **修复边界**：保留 KB MCP 工具；HTTP 工具门要求 provider 为 LMMS 且 `auth_mode=interactive`；MCP function layer 再次检查 `CallerContext.human.auth_mode`。cpk、API Key、service/unknown 身份均拒绝；interactive human JWT 保留产品文档规定的人工侧入口。
+- **残余限制**：LMMS interactive login JWT 若被 Agent 复用，当前 token 模型仍无法区分 Agent 与浏览器真人会话。S02-I6-A 的 H-17 / step-up 票据是另一项更强的人类在场证明问题；本次修复不宣称解决该问题。
+- [实现 PR #48](https://github.com/luqizheng/ai-pm/pull/48) 已按上述修正方向建立 Draft，包含 cpk/API Key 拒绝、interactive JWT 允许及 function-layer guard 测试；最终 CI 与独立复审仍待完成。
 
-### SEC-02 — MCP 写工具权限映射不完整，未映射工具默认没有额外权限要求
+### SEC-02 — MCP 工具权限映射不完整，未映射工具默认没有额外权限要求
 
 - 严重级别：**P1**
-- 状态：映射缺口已由当前默认分支源码交叉比对确认；每个工具最终权限码仍须按现行权限决策逐项确认。
+- 状态：基线源码缺口已确认；权限类别已按现有 ACP / Runner / 产品工具契约细分。
 - [MCP tool registry](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/server.rs) 注册 26 个业务工具；[MCP permission gate](https://github.com/luqizheng/ai-pm/blob/master/apps/pm-api/src/auth.rs) 的 `MCP_TOOL_PERMISSIONS` 只有 12 条映射。
-- `required_tool_permission` 对未映射工具返回 `None`；Client Credential 仍须有 `PM_MCP_READ`，但不会被要求该写工具的额外权限。
-- 至少 8 个写工具没有 per-tool 映射：`pm_discovery_submit_findings`、`pm_submit_evidence`、`pm_discovery_submit_answers`、`pm_discovery_submit_proposal`、`pm_discovery_complete`、`pm_claim_task`、`pm_report_progress`、`pm_submit_result`。另 `pm_get_run_context` 无 per-tool 映射，虽为读取工具但需评估其敏感度。
-- 应用层成员检查、Run lease 等业务校验仍然存在，但不能替代工具级最小权限。尤其需评估 `pm_report_progress` / `pm_submit_result` 是否必须要求 `PM_MCP_AGENT_REPORT`，`pm_claim_task` 是否需命令/领取权限，Discovery 写工具应如何分类。
-- 建议：工具注册与权限分类建立穷尽对应；Client Credential 对未分类工具 fail-closed；明确 read-only、Agent report、command、document/Discovery write 分类。测试应枚举全部注册工具，断言全部显式分类，并验证仅有 READ 的 cpk 调用写工具时拒绝。不可简单把全部工具都标成写工具。
+- `required_tool_permission` 对未映射工具返回 `None`；Client Credential 虽仍须 `PM_MCP_READ`，但这些未映射工具不会再被要求额外能力码。
+- 基线中 14 个工具没有显式类别，其中包括 Discovery 写入（findings / answers / proposal / complete）、`pm_claim_task`、`pm_report_progress`、`pm_submit_result`、`pm_submit_evidence` 及只读工具。**未映射不等于这些工具都应该增加同一种写权限**：
+  - 原有四个执行面工具 `pm_claim_task` / `pm_get_run_context` / `pm_report_progress` / `pm_submit_result` 保留 ACP §1.6 的历史 `PM_MCP_READ` 语义。
+  - Runner 实施契约明确 `pm_submit_evidence` 随交付证据路径保留 `PM_MCP_READ`。
+  - KB 文档与 Discovery collection 写入需按产品权限分类；提案/文档写入使用 `PM_MCP_DOCUMENT_WRITE`。
+  - ACP interaction/consumption 与 command polling/ack 使用独立 `PM_MCP_AGENT_REPORT` / `PM_MCP_COMMAND`，不继承 READ。
+- 修复要求：每个实际注册工具都必须在矩阵中显式出现；只读/历史 READ 类、READ + DOCUMENT_WRITE、Agent Report、Command、interactive-human-only 分开表达；Client Credential 对未知工具 fail-closed。
+- [实现 PR #48](https://github.com/luqizheng/ai-pm/pull/48) 已增加 26 工具与实际 rmcp registry 的穷尽一致性测试、未知工具拒绝测试，以及 READ / DOCUMENT_WRITE / AGENT_REPORT / COMMAND 的组合测试。CI 与独立复审仍待完成。
 
 ## 3. 正向控制
 
@@ -68,7 +77,7 @@
 
 ## 5. 后续审查顺序
 
-1. 优先 SEC-01 / SEC-02：由实现任务修复，并补充 cpk / API Key / trusted-human 负向与正向测试。
+1. 复核 ai-pm PR #48：确认 KB MCP confirm/veto 保留但只允许 interactive human JWT；检查 cpk / API Key 负向测试与 CI。
 2. 检查跨项目/跨租户隔离：MCP CallerContext、成员校验、Discovery/evidence 写入查询、tenant/project 组合外键。
 3. 复核权限矩阵与身份来源：REST `ensure_trusted_context`、审批授权、MCP cpk 通道、LMMS JWT 通道之间的语义对称性。
 4. 清理 POL-02 测试 fixture 漂移。
@@ -76,6 +85,6 @@
 
 ## 6. 总体结论
 
-当前源码不能标记为安全边界复核通过。SEC-01 与 SEC-02 均需要修复或由权威决策明确重定边界，并以自动化负向测试证明 fail-closed。Run lease/generation 的进度与新交付提交路径已有正向源码证据；Policy Composition 默认拒绝已在核心实现中成立；DEF-02 的当前执行器路径有双层拒绝证据，但策略单元测试 fixture 尚未同步。
+当前基线源码不能标记为安全边界复核通过。SEC-01 的正确边界是 KB 红线确认工具保留，但 cpk / API Key 必须 fail-closed；S02 需求确认仍严格 REST/UI-only。SEC-02 要求全部 26 个注册工具具备显式权限类别。ai-pm PR #48 已按这两个边界实施并增加测试，但仍待 CI 与独立复审。Run lease/generation 的进度与新交付提交路径已有正向源码证据；Policy Composition 默认拒绝已在核心实现中成立；DEF-02 的当前执行器路径有双层拒绝证据，但策略单元测试 fixture 尚未同步。
 
 本报告仅记录代码事实、风险和建议，不修改 AI-PM 产品技术权威，不改变既有架构决策，也不构成实现、部署、权限授予或合并授权。
