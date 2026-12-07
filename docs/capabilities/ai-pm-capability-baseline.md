@@ -24,7 +24,7 @@ This inventory describes only the stated capability slice. An implemented core d
 | Run / Execution / Delivery | `PARTIALLY_IMPLEMENTED` (Platform control plane implemented) | Claim/lease/generation fencing, Run events, SEM submission port, delivery validation and manifest persistence exist. Local process executor is retired; external execution is handed to SEM. | Verify SEM submit/claim race fix against exact PR/CI, HIR terminate/continue, process-exit/orphan evidence, external Runner behavior and delivery/review/acceptance UX |
 | Artifact integration | `PARTIALLY_IMPLEMENTED` | Artifact Service architecture and AI-PM integration work exist. | Verify current external default branch, exact integration commit, end-to-end object/version/file flows and CI |
 | SEM integration | `PARTIALLY_IMPLEMENTED` | Submit/poll/release integration and Runner identity foundations are documented. | Verify SEM and Runner default branches, lifecycle, authority and end-to-end execution |
-| MCP integration | `PARTIALLY_IMPLEMENTED` | MCP authentication, Client Registry credentials and tool authorization mechanisms exist. | Verify all registered tool permissions and resolve current security review findings; inspect `smark-mcp` separately |
+| MCP integration | `PARTIALLY_IMPLEMENTED` (AI-PM embedded MCP implemented; SMARK-MCP gateway in Draft shell) | AI-PM `/mcp` has stateless Streamable HTTP, 26 tools, human JWT + Client Registry `cpk_` identity channels, per-tool permission gate and project membership/executor checks. SMARK-MCP architecture is frozen; PR #10 bootstraps only a health/readiness shell. | Refresh SMARK-MCP's pinned AI-PM tool inventory from current master; complete Phase 2 F-2/F-3 negative tests and F-4/F-5/F-6 acceptance; resolve upstream API gaps before Phase 3; preserve Runner/ACP coexistence |
 | UI scenarios / release readiness | `PARTIALLY_IMPLEMENTED` | S01–S05 scenarios and UI designs exist; release mock-data guard is present. | Map approved requirements and UX flows to frontend routes/components/tests; inspect live full-dev flows |
 
 ## Audited domain evidence
@@ -79,3 +79,10 @@ Third-tranche corrections:
 - Response Envelopes are a presentation contract with scenario-driven production; interaction feedback being recorded does not itself mutate the referenced business object.
 - AI-PM owns Run control-plane records and fencing, while actual process execution evidence belongs to SEM/Runner. The old local process executor is explicitly retired.
 - A queued Run accepted by SEM is not the same as a completed/accepted delivery. Submission, review and human acceptance remain separate stages.
+
+
+Fourth-tranche corrections:
+- AI-PM embedded `/mcp` remains an implemented control surface; it is not the same repository/product as SMARK-MCP.
+- Human LMMS JWT and Runner Client Registry `cpk_` credentials are separate authorization channels. PM permission-code middleware is enforced for cpk credentials; human JWTs rely on identity activation plus tool-level membership/executor authorization.
+- SMARK-MCP main contains frozen architecture documents. Its Draft PR #10 has a minimal Rust gateway shell and exact-head CI success, but no MCP protocol endpoint, authentication edge, upstream adapter or business tools. It is not yet a usable gateway.
+- SMARK-MCP's migration inventory pins an older AI-PM SHA `43c83d07`; refresh it against `c966f7c` before Phase 3 planning.
