@@ -81,7 +81,7 @@ AI-PM manifest declares cognivance-artifact-client 0.1 and digua_common_jwt / di
 | X-05 | Artifact delivery | Artifact ready/job complete is not equivalent to Task delivery or acceptance | Domain boundary; E2E evidence required |
 | X-06 | LMMS versions | AI-PM manifest says 1.9.0; lockfile, internal registry and deployed services not yet cross-checked | Partially verified |
 | X-07 | Artifact release | plan.md identifies a v* release workflow that may publish GHCR images and mutable latest; no release tag should be triggered during discovery | Requires workflow/config review |
-| X-08 | PR governance | SEM 9 Draft + Artifact 2 Draft + MCP 6 Draft; no Runner/LMMS Open PRs returned | GitHub inventory fact |
+| X-08 | PR governance | SEM 9 Draft + Artifact 2 Draft + MCP 1 Draft; no Runner/LMMS Open PRs returned (refreshed 2026-12-07) | GitHub inventory fact |
 
 ## 5. Current recommended order
 
