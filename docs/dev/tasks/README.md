@@ -28,7 +28,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | 已在 ai-pm master 合入；具体验收状态以对应执行报告和 CI 证据为准 |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | 源 PR #40 修复已完成；迁入本仓库，待独立复核 |
 | [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | 进行中；只读源码/测试/CI 盘点，文档写入 dev-ai-om |
-| [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
+| [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | In progress；设计草案完成，等待 Owner 审查及产品决策 |
 | [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
 | [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | Proposed；验证计划，依赖 SEM/Runner 前置门槛 |
 
@@ -42,3 +42,8 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 - DEV-TASK-019 is the S04 Task Plan UI governance design task. It does not authorize frontend/backend implementation.
 - DEV-TASK-021 defines real S05 SEM/Runner/Delivery/Review/Acceptance validation, but is not executable until its prerequisite gates and environment authorization are satisfied.
 - Task registration is not execution approval. Proposed tasks remain inactive until the Owner explicitly activates them.
+
+
+### DEV-TASK-019 design artifact
+
+- [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md) — draft for Owner review; not approved for implementation.
