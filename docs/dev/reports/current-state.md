@@ -8,11 +8,11 @@
 - Scope: Repository/documentation and known project-management state; not a full code, CI, runtime or security audit
 
 ## Verified repository facts
-1. Root AGENTS.md exists and, at the baseline commit, contains 8 rule groups. Rule 8 establishes that AI-PM manages and dispatches work to mature external Agent tools; it must not build a replacement coding Agent/Harness.
+1. Root https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md exists and, at the baseline commit, contains 8 rule groups. Rule 8 establishes that AI-PM manages and dispatches work to mature external Agent tools; it must not build a replacement coding Agent/Harness.
 2. .agents/skills/ exists and contains reusable skills, including design/UI-related skills. This is not the same as the proposed project-development Agent Role catalog.
-3. docs/README.md is the documentation index and points to existing product, architecture, governance, task, scenario, audit, implementation and acceptance materials.
-4. docs/architecture/engineering-lifecycle-policy.md is Active and states that AI-PM is pre-production, with no historical production data, customers or formally released version. It preserves engineering quality requirements and says the policy itself does not authorize destructive work.
-5. docs/tasks/ contains existing Task-domain specifications. These are product/system design materials, not an operational Task backlog for dogfooding AI-PM development.
+3. https://github.com/luqizheng/ai-pm/blob/master/docs/README.md is the documentation index and points to existing product, architecture, governance, task, scenario, audit, implementation and acceptance materials.
+4. https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/engineering-lifecycle-policy.md is Active and states that AI-PM is pre-production, with no historical production data, customers or formally released version. It preserves engineering quality requirements and says the policy itself does not authorize destructive work.
+5. https://github.com/luqizheng/ai-pm/tree/master/docs/tasks/ contains existing Task-domain specifications. These are product/system design materials, not an operational Task backlog for dogfooding AI-PM development.
 6. At this baseline, docs/dev/ did not exist. This change introduces it as the operational development-management record area.
 
 ## Existing domain and architecture facts to preserve
@@ -27,7 +27,7 @@ Discovery locations:
 - crates/pm-application/src/product.rs
 - crates/pm-application/src/work_item.rs
 - migrations/0051_pa05_work_item.sql
-- docs/architecture/smark-pm-architecture-decisions/PA-05-work-item-and-activity-feed.md
+- https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/smark-pm-architecture-decisions/PA-05-work-item-and-activity-feed.md
 
 These are discovery leads, not a claim that every implementation detail has been freshly re-audited in this report.
 
