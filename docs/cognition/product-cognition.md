@@ -1,0 +1,76 @@
+# Product Cognition (PC)
+
+- Status: **Existing domain model documented; cross-project product authority remains a separate decision**
+- Canonical implementation domain: `pc.*`
+- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/c966f7ca421691e0676ccd965f38b81b46a35fa5)
+
+## Purpose
+
+Product Cognition is the structured, governed representation of what a product is and how it behaves. It provides stable product semantics that agents and people can use to reason about product scope, capability coverage, consistency and change impact.
+
+**PC means Product Cognition.** It must not be used as shorthand for Project Cognition; that separate domain is ProjC.
+
+## Product knowledge represented
+
+The current PC object taxonomy includes (subject to the canonical object-type registry):
+
+- Product profile and product vision
+- Business domains and business capabilities
+- Feature modules and features
+- Actors and scenarios
+- Business processes
+- Pages and interactions
+- Domain objects and business rules
+- Product decisions
+
+These are structured cognition objects with typed relationships and versioned content, not merely tags or free-form descriptions.
+
+## Lifecycle and authority
+
+The recorded PC model separates identity, revision/proposal and published version concepts:
+
+- Cognition object: stable identity and lifecycle.
+- Cognition revision/document revision: versioned content.
+- Proposal and proposal members: candidate changes and review workflow.
+- Human decision/approval: formal governance gate.
+- Cognition version/version members: immutable published snapshot.
+- Relationship and evidence records: typed links and provenance.
+- Write-operation ledger: idempotency and controlled mutation support.
+
+AI can help produce draft objects and proposals. Formal decisions and publication are human-governed. A generated proposal or a successful analysis run is not itself published product truth.
+
+Canonical model reference: [PC domain model and lifecycle V1.1](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md).
+
+## Scope and cross-project caveat
+
+The current audit records PC cognition objects as project-scoped in the implementation: `project_id` is required and the audited PC tables do not carry `product_id`. Product–Project association is a separate product-level capability and must not be used to imply that the PC cognition store is already globally shared across all projects.
+
+The audit explicitly identifies the question of product-wide authority across multiple projects as a separate architecture decision. Do not silently resolve it in this summary.
+
+## Relationships to other domains
+
+- PC ↔ KB: product objects can be supported by requirements, designs, ADRs and knowledge references through governed typed relationships.
+- PC ↔ ProjC: product modules/features can be related to repository modules and technical implementation evidence.
+- PC ↔ Requirements/Design/ADR: these remain independently governed business domains; PC may express product semantics and link to their authoritative objects.
+- PC ↔ Product–Project association: association does not by itself change PC object ownership or publication authority.
+
+## Current capability status
+
+| Capability | Status | Qualification |
+|---|---|---|
+| Structured Product Cognition object taxonomy | `IMPLEMENTED` | Current source/domain audit identifies the PC object types |
+| Revision/proposal/approval/published-version lifecycle | `IMPLEMENTED` | Domain model and lifecycle audit evidence exists; verify current route/test evidence for each path |
+| Typed relationships and evidence | `IMPLEMENTED` | Domain model includes relationship/evidence records; not every proposed cross-domain edge is necessarily seeded |
+| Product-wide shared cognition across multiple Projects | `UNKNOWN` / decision pending | Current implementation audit says PC scope is project-only |
+| Automated product completeness/consistency analysis | `PARTIALLY_IMPLEMENTED` | Analysis/proposal mechanisms exist; do not infer all coverage checks or UX workflows are complete |
+
+## Required discipline
+
+Every new feature proposal should identify:
+1. Which PC objects, capabilities, actors, scenarios, processes or rules it changes.
+2. Whether the proposal changes product scope or only implementation detail.
+3. Which requirements, designs, ADRs and KB knowledge support it.
+4. Which existing PC objects may be impacted.
+5. Whether a human decision or publication is required.
+
+A feature discussion must not create a formal PC object or publish a cognition version without the relevant human approval path.
