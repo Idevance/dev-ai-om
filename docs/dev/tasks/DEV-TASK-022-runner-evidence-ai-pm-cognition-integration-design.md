@@ -179,3 +179,14 @@ Added [Cross-Repository Gate and Delivery Plan](../plans/DEV-TASK-022-CROSS-REPO
 The plan decomposes the remaining path into SEM contract/R3, Linux and Windows clients, cross-platform interoperability, AI-PM real Run reconciliation, Delivery/Review/Human Acceptance, conditional evidence-transport and PC traceability extensions, ProjC source idempotency, quarantined cognition intake and independent closure.
 
 It records entry criteria, exit evidence, repository ownership, cross-platform acceptance matrix and sequencing prohibitions. The current upstream blockers remain open; no gate is marked passed by this planning document. DEV-TASK-022 remains In progress and conditional for design continuation only. This update does not authorize source implementation, runner enrollment, credentials, host execution, PR creation, merge, deployment or release.
+
+
+## Live gate evidence refresh — 2026-12-07
+
+Added [Live Cross-Repository Gate Evidence Ledger](../plans/DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md).
+
+The refresh confirms identity-client progress on Linux and Windows feature branches with exact-head CI success, while both default branches remain unchanged and neither Runner repository has an open PR. These clients do not implement the SEM Data Channel (heartbeat/dispatch/telemetry); G2-L/G2-W remain blocked.
+
+SEM PR #28 R2 exact-head CI is green but R3 review is absent and the PR remains Draft. SEM PR #33 R6 exact-head contract validation is green but fresh independent review and IDL-OD-08 remain open. AI-PM real Run reconciliation remains unproven; no gate is closed by this refresh.
+
+DEV-TASK-022 remains In progress. This was a read-only source/CI/PR audit plus documentation update only; no source implementation or runtime operation was performed or authorized.
