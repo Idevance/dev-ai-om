@@ -17,9 +17,9 @@ This inventory describes only the stated capability slice. An implemented core d
 | PC — Product Cognition | `IMPLEMENTED` (core project-scoped lifecycle) | Structured product objects, revisions, proposals, approvals, version publication and tests exist. Product profile/vision singleton identities are created per project, not shared product-wide. | Map all product object types and approved product requirements to UI/API; resolve product-wide scope decision |
 | ProjC — Project Cognition | `IMPLEMENTED` (core project-scoped lifecycle) | Repository/tech_stack/repository_module analysis, evidence, proposal, human approval and formal publication chain exist. Relationship authoring production entry is not wired; cognition_revision immutability guard is asymmetric. | Verify/fix recorded integrity gaps in a separately authorized implementation task; map discovery UX |
 | Unified Retrieval | `PARTIALLY_IMPLEMENTED` | Single query endpoint, deterministic/LLM planning, validation, PC entity channel, controlled traversal, fusion and evidence assembly exist. KB retrieval is unavailable in the tested V1 path; vector/embedding remains gated. | Complete channel-by-channel API/service/migration/test trace and assess gated BM25/vector/Reranker work |
-| Requirements | `IMPLEMENTED` core domain / end-to-end status pending | Requirement and revision lifecycle, human confirmation/rejection and acceptance-criteria model are present in baseline. | Map S02 flows, source provenance, approvals, projections and frontend |
-| Design / ADR | `PARTIALLY_IMPLEMENTED` | Design Revisions, requirement/design associations and separate ADR governance are in the documented implementation baseline. | Verify routes, approval gates, relationship constraints and UX |
-| Tasks / Work Items / Planning | `IMPLEMENTED` core domain / `PARTIALLY_IMPLEMENTED` workflow | Task, dependencies, plans, Work Item registry/relations/activity and readiness concepts exist. | Validate planning, dependency semantics, human readiness gate and acceptance |
+| Requirements | `IMPLEMENTED` core domain | Unified lifecycle service, human confirmation, hash + CAS concurrency, project authorization, Finding/source traceability and requirement-level acceptance criteria. Real Requirements workspace is connected. | Close frontend gaps: some view-model fields remain placeholders and withdrawn/archived are not first-class UI states; verify Git/Markdown projection/reconciliation end to end |
+| Design / ADR / Baseline | `IMPLEMENTED` core domain and Readiness Gate | Migration 0010, unified design service, ADR service, review findings, human approvals, immutable revisions, five-condition gate and frozen implementation baseline; SC-01–SC-08 integration tests. | Complete route-by-route Design UI/E2E coverage audit; distinguish approved design from frozen baseline and task handoff |
+| Tasks / Task Plan / Work Items | `IMPLEMENTED` core services / `PARTIALLY_IMPLEMENTED` integrated UX | Task Plan revision/approval, AI decomposition, idempotent materialization into existing Tasks, dependency DAG, human-only ready transition, task read models and Work Item registry/activity are implemented. | Trace Task Plan UI, project-level dependency graph and A–F readiness UI; validate all planning-to-execution handoff paths |
 | AI Collaboration | `PARTIALLY_IMPLEMENTED` | Conversation/context anchoring and response/proposal mechanisms exist; four-zone workspace has a defined design contract. | Validate Sources/Results/Actions/History, context fidelity, object attachment and actual execution boundaries |
 | Run / Execution / Delivery | `PARTIALLY_IMPLEMENTED` | Run, lease/fencing, result submission and review/acceptance read models exist. | Validate interruption/recovery, human intervention, process exit reporting and real Runner execution |
 | Artifact integration | `PARTIALLY_IMPLEMENTED` | Artifact Service architecture and AI-PM integration work exist. | Verify current external default branch, exact integration commit, end-to-end object/version/file flows and CI |
@@ -28,6 +28,8 @@ This inventory describes only the stated capability slice. An implemented core d
 | UI scenarios / release readiness | `PARTIALLY_IMPLEMENTED` | S01–S05 scenarios and UI designs exist; release mock-data guard is present. | Map approved requirements and UX flows to frontend routes/components/tests; inspect live full-dev flows |
 
 ## Audited domain evidence
+
+The second completed audit tranche covers Requirements, Findings/Acceptance Criteria, Design/ADR/Implementation Baseline, Task Plan/AI decomposition, Task read models and Work Item registry. See the [Requirements, Design, ADR and Planning Current-State Audit](audits/REQUIREMENTS-DESIGN-PLANNING-CURRENT-STATE-2026-12-07.md) for source, migration, test and frontend evidence.
 
 The first completed audit tranche covers KB, PC, ProjC and unified retrieval. See the [detailed audit](audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md) for exact source files, migrations, test paths, limitations and CI observation.
 
@@ -61,3 +63,11 @@ For each capability, add:
 - Reviewer and acceptance evidence.
 
 Do not upgrade status based on design completion, schema presence or an unmerged PR alone.
+
+
+Important corrections from the second tranche:
+- Requirements is no longer a Placeholder: a real workspace is connected to REST; the old S02 placeholder observation is stale.
+- Requirement approval now uses a unified service, human/trusted-context gates, content-hash verification and CAS; old DEF-01/02/03 findings must not be repeated as current defects without fresh reproduction.
+- Design/ADR/Implementation Baseline is implemented as a distinct governed domain. Design approval, ADR acceptance and baseline freeze are separate actions.
+- Task Plan is an aggregate over existing Task records, not a second task system. AI decomposition produces draft revisions; human approval and human Task-ready transition remain hard gates.
+- Work Item is a registry/activity aggregation layer, not the authoritative Task/Run/Delivery record.
