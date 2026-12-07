@@ -36,6 +36,28 @@ Key findings:
 - ProjC relationship authoring production entry is not wired; `cognition_revision` immutability is asymmetric.
 - Unified Retrieval has a real endpoint, validation, PC entity channel, controlled traversal and evidence assembly; KB retrieval remains unavailable in the tested V1 path, and vector/embedding is gated.
 
+### Completed tranche — Requirements / Design / ADR / Planning / Work Items
+
+Audit report: [Requirements, Design, ADR and Planning — Current-State Audit](../../capabilities/audits/REQUIREMENTS-DESIGN-PLANNING-CURRENT-STATE-2026-12-07.md).
+
+- Reconfirmed source baseline `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`.
+- Traced Requirements unified service, REST adapter, project/tenant authorization, human confirmation, content hash and CAS checks, Finding/source traceability and requirement-level Acceptance Criteria.
+- Verified a real Requirements frontend workspace and connected API adapter; corrected the stale historical statement that the page was still a Placeholder.
+- Traced Design/ADR services, migration 0010, human-only approval/freeze, immutable revision contracts, five-condition Readiness Gate and frozen Implementation Baseline.
+- Inspected S03 integration tests SC-01–SC-08 and ADR detail component tests.
+- Traced Task Plan service and REST adapter, AI decomposition, plan approval, idempotent materialization into existing Task records and the human-only Task-ready transition.
+- Inspected task dependency concurrency tests, Task read-model tests, Work Item registry/activity tests and the backlog UI/API.
+- Updated the capability inventory with the second tranche and corrected old status labels.
+- Test sources were inspected but not executed; no CI pass or live runtime result is claimed.
+
+Key findings:
+- Requirement lifecycle is now unified and protected by human/trusted-context gates, reviewed-content hash and CAS. Historical DEF-01/02/03 findings must not be repeated as current defects without fresh reproduction.
+- Requirement acceptance criteria are a separate requirement-level governance model; generic params validation does not mean every criterion has an automatic verifier.
+- Design approval, ADR acceptance and Implementation Baseline freeze are distinct actions.
+- Task Plan is an aggregate above the existing Task domain, not a parallel Task system. AI decomposition yields drafts; human approval and human ready-transition remain hard gates.
+- Work Item is a registry/activity aggregation model, not the authoritative Task/Run/Delivery record.
+- Frontend completeness remains uneven: Requirement view-model placeholder fields and lifecycle presentation, Design route/E2E coverage, Task Plan UI and project-level dependency graph need further review.
+
 ## Objective and scope
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
