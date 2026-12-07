@@ -1,0 +1,55 @@
+# AI-PM Cognition System
+
+- Status: **Proposed baseline / documentation consolidation in progress**
+- Owner: AI-PM product governance
+- Implementation authority: [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm)
+- Last reviewed against: `ai-pm/master` at `c966f7ca421691e0676ccd965f38b81b46a35fa5` (2026-12-07 discovery baseline)
+
+This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains used by AI-PM. It is a curated product/architecture baseline, not a copy of source code and not a claim that every designed workflow is complete.
+
+## The three domains
+
+| Domain | Canonical short name | Purpose | Primary authority |
+|---|---|---|---|
+| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | `kb.*` domain and its service/lifecycle |
+| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | `pc.*` domain |
+| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | `projc.*` domain |
+
+**Terminology warning:** PC means Product Cognition, not Project Cognition. Project Cognition is ProjC. Do not collapse PC and ProjC or use the ambiguous abbreviation “PC” for a project.
+
+## Documents
+
+- [KB — Knowledge Base](kb.md)
+- [Product Cognition — PC](product-cognition.md)
+- [Project Cognition — ProjC](project-cognition.md)
+- [Cognition loading policy](loading-policy.md)
+- [Feature development workflow](../governance/feature-development-workflow.md)
+- [AI-PM implemented capability baseline](../capabilities/ai-pm-capability-baseline.md)
+
+## Cross-domain relationship
+
+- KB holds reusable knowledge and evidence. It is not a substitute for structured product or project cognition.
+- PC describes product semantics and product structure.
+- ProjC describes the technical/project environment and repository facts.
+- Requirements, Design, ADR, Tasks and execution records remain their own business domains. They may link to KB, PC and ProjC; they must not be silently reclassified as cognition objects.
+- Unified Retrieval is a cross-domain read/assembly capability. It does not merge ownership or formal confirmation authority.
+
+## Status vocabulary
+
+Use the following labels in all capability documentation:
+
+- `IMPLEMENTED`: current default-branch source and tests provide direct evidence for the stated behavior.
+- `PARTIALLY_IMPLEMENTED`: a meaningful subset exists; explicitly list missing paths or constraints.
+- `DESIGNED`: an approved or stable design exists, but implementation is not proven.
+- `PROPOSED`: an option or draft awaiting decision/approval.
+- `UNKNOWN`: evidence has not been inspected sufficiently.
+- `DEPRECATED`: explicitly retired; retain provenance and replacement.
+
+A merged document, schema table, route, PR description or passing isolated test is not by itself proof of end-to-end capability. Every implementation claim must identify its evidence and scope.
+
+## Authority and maintenance
+
+- This repository owns the product-level cognition contract, terminology, cross-domain boundaries, loading policy and feature workflow.
+- AI-PM source owns code, database migrations, API behavior, automated tests, CI and runtime facts.
+- Detailed legacy design records remain linked to their canonical source until a separately reviewed migration explicitly moves them. This directory summarizes and indexes; it must not silently fork those records.
+- Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
