@@ -80,11 +80,12 @@
 
 ## 5. 后续审查顺序
 
-1. 复核 ai-pm PR #48：确认 KB MCP confirm/veto 保留但只允许 interactive human JWT；检查 cpk / API Key 负向测试与 CI。
-2. 检查跨项目/跨租户隔离：MCP CallerContext、成员校验、Discovery/evidence 写入查询、tenant/project 组合外键。
-3. 复核权限矩阵与身份来源：REST `ensure_trusted_context`、审批授权、MCP cpk 通道、LMMS JWT 通道之间的语义对称性。
-4. 清理 POL-02 测试 fixture 漂移。
-5. 对 RUN-01 的幂等重放分支做权限可见性审查，并继续检查并发/失败恢复场景。
+1. 复核 ai-pm PR #48：确认 KB MCP/REST confirm/veto 仅接受 interactive human JWT；检查 cpk / API Key 负向测试与 CI。
+2. **单独复核 legacy supervision 入口**：当前 `routes.rs` 仍注册 `/api/v1/supervision/approvals/{id}/decision`、`/veto`、`/freeze`、`/unfreeze`。旧 S03 清单记录过 body.actor_id 自报与授权校验缺口；本轮尚未逐一重读当前 handler，不将旧记录直接标为当前已复现漏洞。需单独检查认证主体、项目成员、角色授权和租户隔离。
+3. 继续核验跨项目/跨租户隔离：MCP CallerContext、成员校验、Discovery/evidence 写入查询、tenant/project 组合外键。
+4. 复核权限矩阵与身份来源：REST `ensure_trusted_context`、审批授权、MCP cpk 通道、LMMS JWT 通道之间的语义对称性。
+5. 清理 POL-02 测试 fixture 漂移，并为正式确认命令保留 red-line / 非 AutoApply 回归。
+6. 对 RUN-01 的幂等重放分支做权限可见性审查，并继续检查并发/失败恢复场景。
 
 ## 6. 总体结论
 
