@@ -193,3 +193,14 @@ The exact-head read-only review is recorded in [SEM Data Channel V1 R3 Independe
 - §14.2/§14.3 Owner decisions and §14.5 validator extension remain open; Data Channel V1 remains DRAFT / NOT wire-frozen.
 
 G0/G1 remain blocked. Do not begin Runner Data Channel implementation, mark protocol frozen, or treat CI success as acceptance until both findings are fixed, exact-head regression tests and CI pass, a fresh review accepts the new head, and the outstanding Owner/contract gates are resolved.
+
+
+## SEM R3 remediation task registration — 2026-12-07
+
+Registered [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](../dev/tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) from the two findings in the exact-head R3 review.
+
+- R3-01: align claim/release execution↔delivery row lock ordering and add a deterministic real-PostgreSQL concurrency regression test.
+- R3-02: serialize per-Runner resource report insert/prune and add a concurrent keep-last-N PostgreSQL regression test.
+- Required proof: exact new PR head, targeted PostgreSQL tests, full CI and contract validation, followed by a fresh independent review.
+
+DEV-TASK-023 is Proposed and awaits explicit SEM Owner authorization/implementation assignment. G0/G1 remain blocked; this task registration does not change SEM source or authorize Runner Data Channel integration, protocol freeze, PR merge or deployment.
