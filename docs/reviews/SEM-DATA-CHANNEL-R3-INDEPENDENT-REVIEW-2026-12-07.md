@@ -136,3 +136,38 @@ Before another R3 review:
 5. Resolve Owner decisions and remaining contract-validator work before any wire-freeze or merge decision.
 
 No source, migration, protocol, Runner, AI-PM, host, credential, deployment, PR state or runtime data was changed by this review.
+
+
+## 8. Fresh independent re-review addendum — 2026-12-08
+
+- Exact target: [SEM PR #28](https://github.com/luqizheng/smark-sem/pull/28), head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- PR state at inspection: Open / Draft / unmerged; PR head matched the reviewed SHA.
+- Exact-head CI run `47859635196`: SUCCESS (Format, Test, Clippy).
+- Exact-head SEM Protocol Contract Validation run `47859635294`: SUCCESS.
+- Review method: read-only inspection of the exact-head source and PostgreSQL integration-test additions via GitHub; no local checkout or independent local test execution was performed.
+
+### R3-01 — PASS
+
+The claim path now acquires the execution row before the associated execution_delivery row; the release path follows the same execution → delivery order. Candidate selection uses `SKIP LOCKED`, followed by execution-row locking and state revalidation before the delivery mutation.
+
+The real-PostgreSQL regression tests inspected:
+
+- `claim_parks_on_execution_lock_without_holding_delivery_lock`: confirms Claim is blocked by an execution-row barrier and does not hold the delivery row while parked; then validates the release-wins serialization outcome.
+- `release_blocks_on_claim_execution_lock_not_delivery`: confirms Claim owns the execution lock, the real release path blocks behind Claim rather than the delivery barrier, and the claim-wins outcome preserves binding epoch and release handoff semantics.
+
+The tests use PostgreSQL lock state and `pg_blocking_pids`/NOWAIT probes as synchronization evidence, not timing-only sleeps.
+
+### R3-02 — PASS
+
+The resource-report transaction locks the owning Runner row before insert and retains that lock through pruning and commit. This gives per-Runner serialization without a global lock.
+
+The real-PostgreSQL regression tests inspected:
+
+- `concurrent_resource_reports_keep_last_n`: eight concurrent reports for one Runner converge to the configured keep-last-1 bound.
+- `resource_reports_are_isolated_across_runners`: Runner A is deliberately blocked on its own row lock while Runner B completes independently; both retain their own latest report.
+
+### Final disposition
+
+**R3-01 PASS; R3-02 PASS; R3 independent source review PASS at `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.**
+
+This supersedes the earlier CHANGES_REQUIRED disposition only for the two R3 concurrency findings at the new exact head. It does not close the separate protocol-owner decisions in §14.2/§14.3, the §14.5 validator-coverage item, or the §14.4 V1 reconciliation boundary. PR #28 remains Draft and unmerged; the protocol remains DRAFT / NOT wire-frozen. This addendum is not a GitHub PR review event, merge authorization, deployment approval or production-security certification.
