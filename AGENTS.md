@@ -1,0 +1,55 @@
+# AGENTS.md — dev-ai-om repository rules
+
+## 1. Repository purpose and authority
+
+This repository is the independent specification and development-governance home for AI-PM.
+
+- `docs/dev/` is authoritative for AI-PM's development Goal, Requirements, Plans, Work Items, Tasks, Agent Roles, development decisions, reviews, reports and evidence.
+- Product and formal architecture documents not yet migrated remain authoritative in `luqizheng/ai-pm`. Do not create competing copies here; link to their canonical locations until a separately approved migration moves them.
+- Source code, database migrations, tests, CI and runtime behavior remain authoritative in their implementation repositories.
+- A specification describes intended behavior. Current code may be incomplete or different; do not silently weaken the target specification to match code.
+
+## 2. Product and execution boundary
+
+AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
+
+- AI-PM manages Goals, context, requirements, task planning, dependencies, risks, authorization, scheduling, delivery integration, review and acceptance.
+- Professional engineering execution is delegated to mature external Agent tools through approved Runner/MCP integration.
+- Agent Role is a responsibility contract, not proof of an internal Agent service or execution engine.
+- Task types describe work and deliverables; they do not define internal Agent species.
+
+## 3. Human authority and approval
+
+Human owners define Goals and authorization, provide required professional judgment, approve high-impact or irreversible actions and formal architecture/security changes, and perform final acceptance.
+
+- Confidence, model output, repeated statements or task completion claims never create authority.
+- Do not expand Goal scope, grant permissions, make external commitments, perform destructive operations, release or accept final delivery without explicit authorization.
+- Agent submissions are candidate results/evidence, not automatically authoritative knowledge, decisions or accepted deliverables.
+
+## 4. Document lifecycle and status
+
+- Preserve each document's explicit status: Draft, Proposed, Approved, Active, Completed, Superseded or equivalent.
+- A file existing or being merged does not itself mean its contents are approved.
+- Distinguish facts, assumptions, proposals, decisions, unknowns and reported-but-unverified claims.
+- Record source baseline, owner, date, scope, dependencies and evidence for material decisions and reports.
+- Formal product/architecture decisions must follow the governance process in the implementation repository until those canonical documents are explicitly migrated.
+
+## 5. Task and change discipline
+
+Every executable Task must define objective, scope/non-goals, inputs, constraints, deliverables, acceptance criteria, dependencies, risks, authorization source, allowed tools/actions and evidence requirements.
+
+- Split work only when steps are independently dispatchable, owned, accepted or have their own lifecycle.
+- Parallel work requires explicit write boundaries, integration ownership and independent validation where appropriate.
+- Never treat a discovery/design task as implementation authorization.
+- Preserve stable Goal, Requirement, Work Item and Task identifiers.
+
+## 6. Cross-repository references
+
+- Prefer permanent links to exact commits, PRs, reviews and workflow runs for evidence.
+- For implementation references that intentionally track the current default branch, use canonical GitHub links and label them as moving references.
+- When source material is migrated, repair links and update indexes; do not leave broken relative paths to files that remain in another repository.
+- Do not duplicate source code or large logs merely to make a reference local.
+
+## 7. Current execution reality
+
+The full AI-PM management runtime is not assumed to be implemented. Where workflows are simulated with Markdown, Git, external Agent tools, MCP and human authorization, describe them as simulated/manual processes. Never present a target design as an available runtime capability.
