@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-019`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `DESIGN`
-- Status: **In progress — design draft written; awaiting Owner review and product decisions**
+- Status: **In progress — design decisions approved; awaiting independent review and design closure**
 - Priority: P1 (workflow completeness; not a product-severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
@@ -101,5 +101,14 @@ Design state: draft complete for review; no source code or tests changed or run.
 ## Owner decision update — 2026-12-07
 
 - **D-019-01 approved:** dependency edge management belongs in the selected Task detail/Inspector; the project Dependency Graph canvas remains read-only. See [§9.1 of the S04 governance design](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md#91-owner-decision-recorded--d-019-01-2026-12-07).
-- D-019-03 (Readiness-page Mark Ready) and D-019-04 (Handoff Preview) remain pending Owner decision.
+- **D-019-03 approved:** Execution Readiness may expose an explicit human-only Mark Ready action for selected eligible draft Tasks; confirmation must disclose the formal state transition and possible TaskReady execution enqueue.
+- **D-019-04 approved:** S04 may expose a read-only Handoff Preview using the existing GET eligibility/context endpoint; it must not create a Run or dispatch a Runner.
 - Approval is limited to the product interaction decision; no AI-PM implementation is authorized.
+
+
+## Owner decision update — 2026-12-07 (D-019-03 / D-019-04)
+
+- **D-019-03 approved:** Readiness-page Mark Ready is permitted as an explicit human-only command for selected eligible draft Tasks, with per-Task readiness/blocker display and a confirmation that discloses the formal transition and possible TaskReady enqueue.
+- **D-019-04 approved:** Handoff Preview is permitted as a read-only eligibility/context preview. It must not create a Run, dispatch a Runner or mutate execution state.
+- Together with D-019-01, the three recorded S04 product interaction decisions are now approved.
+- The design remains subject to independent review and closure. Approval is limited to product design; AI-PM implementation, source/API/UI/test changes, PR creation, merge, deployment and release remain unauthorized.
