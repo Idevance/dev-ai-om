@@ -204,3 +204,25 @@ Registered [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](../dev
 - Required proof: exact new PR head, targeted PostgreSQL tests, full CI and contract validation, followed by a fresh independent review.
 
 DEV-TASK-023 is Proposed and awaits explicit SEM Owner authorization/implementation assignment. G0/G1 remain blocked; this task registration does not change SEM source or authorize Runner Data Channel integration, protocol freeze, PR merge or deployment.
+
+
+## SEM R3 fresh independent review result — 2026-12-08
+
+The prior R3 review snapshot above is historical and is superseded for the R3 concurrency findings by the fresh exact-head review addendum in [SEM Data Channel V1 R3 Independent Source Review](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
+
+- SEM PR #28 exact head: `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; PR remains Open / Draft / unmerged.
+- Exact-head CI run `47859635196`: SUCCESS.
+- Exact-head SEM Protocol Contract Validation run `47859635294`: SUCCESS.
+- R3-01 claim/release lock-order finding: **independently reviewed PASS**.
+- R3-02 per-Runner resource retention finding: **independently reviewed PASS**.
+- DEV-TASK-023 R3 remediation and independent-review work: **complete**.
+
+### Gate interpretation
+
+- The **R3 technical-review sub-gate is satisfied** at the exact SEM PR #28 head above.
+- **G1 is not declared fully passed**: PR #28 remains unmerged, and the gate's owner-controlled integration/merge and complete exact-gate evidence criteria remain outstanding.
+- **G0 remains blocked**: Data Channel V1 is still not wire-frozen. The separate §14.2 freshness/admission policy, §14.3 session-revocation CLI decision and §14.5 contract-validator coverage remain open; §14.4 uncertain/unreachable reconciliation remains outside V1 as specified.
+- G2-L/G2-W Data Channel client implementation must remain gated on G0/G1 closure. Identity-only Runner feature branches are not Data Channel clients.
+- This refresh did not re-audit current Linux Runner, Windows Runner or AI-PM heads/PRs. The 2026-12-07 ledger entries for those repositories remain historical snapshots and must be refreshed before their gates are reconsidered.
+
+No PR merge, protocol freeze, Runner/AI-PM source change, enrollment, host operation, deployment or release was performed or authorized by this documentation update.
