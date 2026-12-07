@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-023`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **UPSTREAM PROTOCOL IMPLEMENTATION REMEDIATION + INDEPENDENT VALIDATION**
-- Status: **Proposed — awaiting SEM Owner authorization and implementation assignment**
+- Status: **R3 remediation implemented; exact-head independent review passed; protocol/merge gates remain open**
 - Priority: P1 (protocol correctness gate; not a product-severity classification)
 - Created: 2026-12-07
 - Owning repository: `luqizheng/smark-sem`
@@ -132,8 +132,28 @@ It does **not** authorize:
 
 Implementation requires explicit SEM Owner authorization and a named implementation assignment. A later exact-head independent review requires separate reviewer assignment/authority.
 
-## 8. Initial disposition
+## 8. R3 remediation and independent review result — 2026-12-08
 
-**Proposed / not implementation-authorized.**
+- Implementation authorization: explicit SEM Owner authorization was given in the project conversation before the client-side implementation run.
+- Implemented PR: [smark-sem PR #28](https://github.com/luqizheng/smark-sem/pull/28).
+- Exact reviewed head: `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- PR state at review: Open / Draft / unmerged; PR head matched the reviewed SHA.
+- Exact-head CI: run `47859635196` — SUCCESS (Format, Test, Clippy).
+- Exact-head SEM Protocol Contract Validation: run `47859635294` — SUCCESS.
+- Fresh independent source review: **PASS** for R3-01 and R3-02, recorded in the addendum to [SEM Data Channel R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
 
-G0/G1 remain blocked. Runner Data Channel integration must not begin on the assumption that the reviewed R2 branch is accepted or wire-frozen.
+### R3 dispositions
+
+- **R3-01 PASS:** Claim and Release now follow the execution-row → execution_delivery-row lock order. Deterministic real-PostgreSQL lock-barrier tests cover both valid serialization outcomes and verify lock ownership/blocker relationships.
+- **R3-02 PASS:** resource report insert/prune is serialized by the owning Runner row lock; concurrent same-Runner retention and different-Runner isolation tests use real PostgreSQL.
+- No blocking R3 implementation finding remains within the reviewed scope.
+
+### Remaining gates / limitations
+
+- PR #28 remains Draft and unmerged. R3 review acceptance is not a merge action.
+- G0 remains blocked pending SEM protocol-owner decisions and authoritative contract closure.
+- G1's R3 review sub-gate has passed, but the plan's full exit criteria (including SEM-owner-controlled integration/merge and exact gate evidence) are not satisfied merely by this review.
+- Data Channel V1 is **not wire-frozen**. Outstanding §14.2 freshness/admission policy, §14.3 revocation CLI decision, §14.5 contract-validator coverage and §14.4 reconciliation boundary remain separate.
+- No Runner Data Channel client integration, AI-PM integration, deployment or release is authorized by this task's R3 completion record.
+
+**Task disposition:** R3 remediation and its independent review are complete. Cross-repository integration remains gated; do not promote this result to protocol freeze, merge readiness or production acceptance.
