@@ -121,16 +121,22 @@ No code change in this task may silently decide these protocol-owner questions.
 
 ## 7. Scope and authorization boundary
 
-This task defines remediation requirements and acceptance evidence only.
+The original task definition was a remediation/acceptance specification and did not itself grant implementation authority. Before implementation, the SEM Owner explicitly authorized the narrowly scoped R3-01/R3-02 source changes and real-PostgreSQL regression tests on the existing SEM PR #28 branch.
 
-It does **not** authorize:
-- changes to SEM source, migrations, protocol schemas or fixtures;
-- changes to Linux or Windows Runner repositories;
-- changes to AI-PM source, APIs, migrations or cognition;
-- Runner enrollment, key issuance/rotation, host commands or production data changes;
-- PR creation, merge, rebase, protocol freeze, deployment or release.
+That authorization was limited to:
+- R3-01 Claim/Release lock-order correction and its PostgreSQL regression coverage.
+- R3-02 per-Runner resource-report retention serialization and its PostgreSQL regression coverage.
+- Relevant formatting, test, CI and contract-validation work required to verify those changes.
+- Ordinary commits/pushes to the existing PR #28 branch.
 
-Implementation requires explicit SEM Owner authorization and a named implementation assignment. A later exact-head independent review requires separate reviewer assignment/authority.
+It did **not** authorize:
+- PR merge/close, rebase/force-push, base-branch changes or protocol freeze;
+- Linux/Windows Runner client implementation or AI-PM integration;
+- Runner enrollment/key issuance, host commands or production data changes;
+- deployment, release or production acceptance.
+
+The implementation and independent review are now complete for the two R3 findings. Any downstream integration, protocol-owner decision, merge, deployment or release remains subject to its own explicit authorization and gate.
+
 
 ## 8. R3 remediation and independent review result — 2026-12-08
 
