@@ -79,19 +79,3 @@
 当前源码不能标记为安全边界复核通过。SEC-01 与 SEC-02 均需要修复或由权威决策明确重定边界，并以自动化负向测试证明 fail-closed。Run lease/generation 的进度与新交付提交路径已有正向源码证据；Policy Composition 默认拒绝已在核心实现中成立；DEF-02 的当前执行器路径有双层拒绝证据，但策略单元测试 fixture 尚未同步。
 
 本报告仅记录代码事实、风险和建议，不修改 AI-PM 产品技术权威，不改变既有架构决策，也不构成实现、部署、权限授予或合并授权。
-
-
-## 6. 补充核验：DEF-02 AutoApply 现状与测试夹具漂移
-
-在完成本报告初稿后，继续追踪了 `ApproveRequirementRevision` 执行链，补充更正如下：
-
-- 当前生产策略文件 `policies/ai-pm-ai-lead-v2.yaml` 已将 `approve_requirement_revision` 列入 `red_lines`，`crates/pm-application/src/policy_engine.rs` 内嵌的 `DEFAULT_POLICY_YAML` 也包含同一条规则。
-- 当前 `crates/pm-application/src/command_executor/executor.rs` 将 `ProjectCommand::ApproveRequirementRevision` 路由到 `refuse_requirement_confirmation`，即使 Human + RedlineApproval 到达执行器也拒绝；不是依赖策略名单单独保护。
-- `crates/pm-application/tests/command_executor.rs` 的 `approve_command_is_refused_via_executor` 集成测试覆盖两层：AI actor 触发 `RedLineBlocked`；Human + RedlineApproval 仍被拒绝，并断言 Requirement 指针、修订状态和审计均不变。
-- **但测试策略夹具存在漂移**：`crates/pm-application/tests/policy_engine.rs` 的 `POLICY_YAML` 未同步加入 `approve_requirement_revision`，其 `test_8_command_kind_unknown_to_policy_auto_applies` 仍断言该命令为 `AutoApply`。这与生产策略文件、内嵌默认策略和执行器拒绝测试不一致。
-
-结论修正：
-
-- 不将 DEF-02 记为当前已确认的运行时绕过漏洞；当前生产策略 + 执行器双层拒绝有源码与测试证据。
-- 新增 **POL-02 — P2：策略测试夹具与生产策略漂移**。应同步测试 fixture，并将测试改为断言正式确认命令始终是 red-line / 非 AutoApply；保留执行器拒绝测试作为第二道防线。
-- 本轮未执行测试，故以上是对源码与测试定义的静态核对，不声称当前 CI/本地测试通过。
