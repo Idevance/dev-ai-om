@@ -44,7 +44,7 @@ These are audit anchors only. Implementation planning must refresh exact HEADs, 
 
 AI-PM currently has a repository-analysis route through `derive_projc_cognition` and `projc::propose_from_analysis`. This proves a governed repository-analysis → ProjC proposal path exists at the audited baseline. It does not prove SEM or either Runner is currently a ProjC evidence producer.
 
-The design should reuse ProjC's source/evidence/proposal governance where semantically appropriate, but it must not silently route all Runner messages through the repository-analysis handler. Runner observations have different issuer, freshness, host scope and trust properties.
+The design may reuse ProjC's source/evidence/proposal governance only after a source-kind and intake contract is explicitly designed. At the audited source baseline, `projc::proposal.rs` has a closed `ORIGIN_KINDS` allowlist (`ai_agent`, `kb_memory`, `manual_input`, `requirement_change`, `conflict_resolution`, `repo_analysis`); the analysis handler creates `repo_analysis` proposals. There is no `runner_observation` origin in that baseline. Runner observations have different issuer, freshness, host scope and trust properties. Adding a Runner-origin path therefore requires an explicit ProjC domain/API/schema/audit/authorization change proposal, not merely calling `propose_from_analysis`.
 
 ## 3. Responsibility and trust boundaries
 
@@ -67,8 +67,8 @@ Do not use one undifferentiated “runner telemetry” object. At minimum distin
 | Evidence class | Example | Primary domain | Typical lifetime |
 |---|---|---|---|
 | Runner identity/attestation | enrolled Runner ID, platform, key epoch, supervisor version | SEM identity/audit | identity lifecycle |
-| Host inventory | OS build, architecture, CPU/RAM class, installed tool versions | ProjC candidate evidence (host-scoped) | short-lived; refresh/expiry |
-| Runner capability | supported isolation, process supervision, network/data-channel features | SEM/Runner capability registry; optionally ProjC infrastructure context | versioned by Runner release |
+| Host inventory | OS build, architecture, CPU/RAM class, installed tool versions | **SEM operational Runner/host inventory by default; not a ProjC object** | short-lived; refresh/expiry |
+| Runner capability | supported isolation, process supervision, network/data-channel features | **SEM/Runner capability registry by default; promote only a repository/project technical claim with independent scope evidence** | versioned by Runner release |
 | Repository observation | checkout URL/identity, observed commit, module/build manifest facts | ProjC candidate evidence | commit-anchored |
 | Run environment snapshot | selected toolchain versions, environment profile, container/image digest, resource limits | Run evidence; selected facts may inform ProjC | immutable per Run |
 | Process outcome | started/exited/timeout/cancelled/exit status | Run lifecycle | immutable per attempt |
@@ -111,6 +111,8 @@ Required logical fields:
 
 Requirements:
 - Canonical serialization and signature coverage must be specified; signatures cover all security-relevant fields and payload digest.
+- Distinguish Runner-to-SEM transport authentication, Runner-origin evidence attestation, and SEM receipt signature. A SEM receipt proves SEM accepted a particular payload; it does not independently prove the payload's host-side truth.
+- Specify key custody, rotation, revocation, signature algorithm agility and the exact bytes covered by each signature. If a Runner cannot securely protect a signing key, classify the result as authenticated transport plus supervisor-reported evidence, not hardware-backed attestation.
 - Large logs/reports travel as bounded, content-addressed artifacts, not unbounded inline JSON.
 - The server assigns `received_at`; the Runner cannot backdate receipt.
 - Clock skew is recorded and handled; `observed_at` is not sufficient anti-replay protection.
@@ -179,21 +181,20 @@ A technical claim should include:
 5. AI-PM reconciles evidence to its Run control-plane state. A process exit is one lifecycle fact; it does not imply Delivery or acceptance.
 6. Delivery submission packages declared outputs and test evidence under the existing Delivery contract.
 7. Review evaluates the submitted evidence; human Acceptance remains a separate decision.
-8. Where a test or validation is explicitly mapped to a PC Feature/Scenario, AI-PM may create a typed evidence association that states exactly what was exercised and under which Requirement/Design/ADR revision.
+8. A test or validation may be associated with a PC Feature/Scenario only after a PC-owned relationship/evidence contract is verified. The audited `ProjC implements` relation between `repository_module` and PC `feature_module` is an implementation mapping, **not** a test-validation evidence link. Existing PC evidence records do not by themselves prove that a Feature/Scenario-to-Run/Delivery validation association is implemented. Until that contract is verified or designed, keep the evidence in Run/Delivery and mark PC linkage as an open model gap.
 9. PC evidence association must not automatically create a new Feature/Scenario, mark a Feature complete, or publish a PC version. Any formal product cognition mutation uses the PC domain's own proposal/approval/publication lifecycle.
 
 ### 8.1 Validation strength vocabulary
 
-The design should use explicit claim levels rather than a single “verified” boolean:
+Do not model these as one linear confidence ladder. Separate at least four orthogonal dimensions: (a) execution outcome, (b) verification result, (c) review decision, and (d) human acceptance. Example values are:
 
-- `executed`: process/command ran; no correctness assertion.
-- `test_passed`: named test definition completed and passed; scope limited to that suite/revision/environment.
-- `requirement_checked`: evidence maps to a specific acceptance criterion and verifier.
-- `scenario_exercised`: a defined PC Scenario was exercised with recorded inputs/outputs.
-- `reviewed`: authorized reviewer assessed evidence.
-- `accepted`: human Acceptance decision recorded for a defined delivery/scope.
+- Execution outcome: `started`, `completed`, `failed`, `timed_out`, `cancelled` (Run lifecycle facts).
+- Verification result: `not_run`, `passed`, `failed`, `inconclusive`, each tied to a named test/acceptance-criterion verifier and exact source/environment pins.
+- Scenario coverage: `not_mapped`, `exercised`, `partially_exercised`; this means the scenario path was exercised, not that the product behavior is correct.
+- Review decision: `not_reviewed`, `approved`, `rejected`, `needs_changes`, owned by the Review domain.
+- Human Acceptance: `not_decided`, `accepted`, `rejected`, owned by the Acceptance domain and scoped to a delivery/revision.
 
-A higher level requires the lower-level evidence plus its own required checks. The label must never be inferred solely from exit code or Runner self-description.
+These dimensions are not a single ordered ladder: a Scenario may be exercised while its test fails; a delivery may be reviewed but not accepted. No dimension may be inferred solely from process exit code or Runner self-description.
 
 ## 9. Linux / Windows parity
 
@@ -267,7 +268,7 @@ This is a logical placement proposal; exact table/service boundaries require sou
 | Normalized technical claims | AI-PM evidence layer linked to ProjC | Must preserve raw digest and parser provenance |
 | ProjC source/evidence/proposal | ProjC domain | Existing human-governed formalization path |
 | Run/process/test results | AI-PM Run/Delivery and SEM event/receipt records | Distinct from cognition |
-| PC validation association | PC-owned typed evidence/relationship mechanism | Must be supported by actual PC schema/contract; do not invent direct cross-domain writes |
+| PC validation association | **Unverified; requires PC-owned contract** | The current `implements` relation is not validation evidence. Do not claim existing support; keep Run/Delivery evidence authoritative until a PC-owned typed model is approved |
 | Human review/acceptance | Review/Acceptance owning domain | Immutable actor and decision provenance |
 
 Do not create duplicate Runner identity registries in AI-PM if SEM owns identity. Do not store unbounded raw logs in relational rows. Keep artifact bytes in the designated artifact service with digest and authorization references.
@@ -329,7 +330,9 @@ Each phase requires its own explicit implementation authorization and repository
 ## 16. Open decisions and review gates
 
 The following require Owner or security/architecture review before implementation:
-- Whether Runner host inventory is project-visible ProjC evidence or remains SEM operational metadata with only selected claims promoted.
+- Whether Runner host inventory remains SEM operational metadata by default; only repository-scoped, independently supported technical claims may be proposed to ProjC.
+- Whether ProjC adds a first-class `runner_observation` source/origin path, including allowed actors, audit semantics, evidence linkage and migration strategy.
+- Whether PC requires a new typed Feature/Scenario validation-evidence model; existing `implements` links must not be reused as test evidence.
 - Exact evidence retention classes and artifact retention policy.
 - Which evidence classes may be collected unattended versus only under an explicit project-authorized collection request.
 - Whether PC validation association reuses existing typed relationship/evidence tables or requires a new PC-owned model.
