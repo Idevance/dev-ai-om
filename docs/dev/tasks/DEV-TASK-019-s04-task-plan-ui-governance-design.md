@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-019`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `DESIGN`
-- Status: **Proposed — planning only; awaiting Owner activation**
+- Status: **In progress — design draft written; awaiting Owner review and product decisions**
 - Priority: P1 (workflow completeness; not a product-severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
@@ -84,3 +84,15 @@ This Task record authorizes design/documentation planning only. It does not auth
 ## Initial status
 
 Proposed. No implementation agent assigned. No source changes performed.
+
+
+## Design progress — 2026-12-07
+
+- Loaded KB, PC and ProjC indexes plus the cognition loading policy and S01–S05 audit.
+- Re-inspected AI-PM Task Plan REST/service, Task Dependency REST/API wrappers, Task Readiness and mark-ready/handoff surfaces at `c966f7ca421691e0676ccd965f38b81b46a35fa5`.
+- Corrected the S01–S05 audit: task dependency add/remove endpoints exist; the graph page does not wire them. The frontend remove helper also omits the mandatory reason parameter.
+- Drafted [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md).
+- Design draft identifies separate governance stages: plan approval request, human approval decision, idempotent materialization, human Task Ready transition and read-only handoff eligibility preview.
+- Dependency editing, readiness-page Mark Ready and handoff preview are explicitly marked as Owner decisions; no product approval is inferred.
+
+Design state: draft complete for review; no source code or tests changed or run. Implementation remains unauthorized.
