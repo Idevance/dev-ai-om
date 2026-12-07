@@ -17,7 +17,7 @@ Status: Active for project-management practice; runtime automation is not implie
 3. Understand — establish facts, separate assumptions, identify unknowns and contradictions.
 4. Evaluate — assess feasibility, options, risks, impact, reversibility, confidence and authority.
 5. Plan — propose/update Requirements, Milestones, Plans, Work Items and Tasks.
-6. Authorize — ensure each action is covered by explicit Goal/Task authorization.
+6. Authorize — ensure each action is covered by explicit Goal/Task authorization; apply the operation-level matrix and Git pre/post-operation discipline in [Authorization and Git Operation Discipline](standards/authorization-and-git-discipline.md).
 7. Orchestrate — select external Agent/tool/Runner, assign bounded work and manage dependencies.
 8. Verify — inspect outputs and independent evidence; completion claims are not acceptance.
 9. Integrate — reconcile results, update records and preserve provenance.
@@ -28,11 +28,15 @@ Not every observation cycle needs a Task. Create a Task when there is a concrete
 ## 3. Adaptive autonomy and boundaries
 Autonomy adapts to action type, impact, reversibility, authority and confidence. Confidence is never authority. AI may discover and fix issues inside authorized Goal/Task scope, but may only recommend a new Goal or scope change. Human approval is required for formal architecture changes, security/permission boundary changes, destructive or irreversible operations, external commitments, releases and final acceptance. A Goal grants no unrestricted access to secrets, production systems, third-party accounts or destructive operations.
 
+Repository operations are subject to [Authorization and Git Operation Discipline](standards/authorization-and-git-discipline.md). Authorization is operation-specific: Commit, Push, PR creation, PR state/base changes, Merge, Deploy and Release are distinct operations. A short confirmation is interpreted in the context of the immediately preceding concrete request and covers only the operations explicitly listed there. Delegation, automation and retries do not expand authority.
+
 ## 4. Task decomposition
 Task creation is automatic within authorized scope; humans are not expected to manually decompose routine work. A Task may contain multiple steps. Split only when independently dispatchable/owned/accepted or it has its own lifecycle. Each Task defines objective, scope, inputs, constraints, deliverables, acceptance criteria, dependencies, risks, authorized tools/actions and evidence. Types: DISCOVERY, ANALYSIS, DESIGN, IMPLEMENTATION, VALIDATION, REVIEW, DOCUMENTATION, OPERATION. Type describes work contract, not internal Agent species.
 
 ## 5. Agent collaboration
 Role is a responsibility contract; Instance is an external execution tool/session; Assignment binds an instance to a bounded Task. One instance may perform multiple Roles; one Role may be fulfilled by multiple instances. Specialist engineering execution is delegated to mature external Agent tools per [ai-pm root AGENTS.md rule 8](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md). Parallel work requires coordinated write scopes, integration ownership and appropriate independent validation. Agent outputs are submissions, not authoritative facts.
+
+Delegated Agents, child Tasks, CI, Runners, MCP and Harnesses inherit the same operation-specific authorization boundary. None may infer additional authority from credentials, technical capability, review results or a failed operation.
 
 ## 6. Sources of truth
 Formal architecture: https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/. Product positioning/requirements: https://github.com/luqizheng/ai-pm/tree/master/docs/product/ and approved product documents. Development management: docs/dev/. Implementation: source and migrations. Verification: tests, CI, runtime evidence and independent reviews. Existing Goal, Requirement, Milestone, Work Item and Task semantics must be preserved.

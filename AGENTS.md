@@ -35,6 +35,7 @@ Human owners define Goals and authorization, provide required professional judgm
 - Confidence, model output, repeated statements or task completion claims never create authority.
 - Do not expand Goal scope, grant permissions, make external commitments, perform destructive operations, release or accept final delivery without explicit authorization.
 - Agent submissions are candidate results/evidence, not automatically authoritative knowledge, decisions or accepted deliverables.
+- **Repository-operation authorization and Git discipline are governed exclusively by [Authorization and Git Operation Discipline](docs/dev/standards/authorization-and-git-discipline.md).** Check its operation matrix and pre/post-operation requirements before acting. A Task or dispatch may communicate existing authorization but must not enlarge it; delegation, automation and retries cannot expand authority.
 
 ## 4. Document lifecycle and status
 
