@@ -1,0 +1,126 @@
+# DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design
+
+- Task ID: `DEV-TASK-022`
+- Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
+- Type: `ARCHITECTURE + INTEGRATION DESIGN`
+- Status: **In progress — design drafting**
+- Priority: P1 (cross-repository architecture; not a product-severity classification)
+- Created: 2026-12-07
+- Related repositories: `ai-pm`, `smark-sem`, `smark-linux-runner`, `smark-window-runner`
+- Related domains: ProjC, PC, Run/Execution, Delivery/Review/Acceptance, KB
+
+## Objective
+
+Define a governed, evidence-preserving integration that allows Linux and Windows Runners to contribute trustworthy project technical evidence to AI-PM, while keeping SEM execution lifecycle, AI-PM Run/Delivery records, ProjC technical cognition and PC product cognition distinct.
+
+The design must establish how:
+1. Runner identity, host/OS/toolchain/capability and execution-environment observations are captured and attributed to the correct project/repository.
+2. SEM preserves execution identity, environment snapshot, event/receipt provenance and delivery evidence.
+3. AI-PM turns eligible technical observations into ProjC candidate sources/evidence/proposals, without direct Runner writes to formal cognition.
+4. Verified execution outcomes can be associated with PC Feature/Scenario as evidence, without treating a successful process exit as proof of product correctness.
+5. Human governance, revocation, freshness, conflict handling, retention and audit work across the boundaries.
+
+## Source baseline and known facts
+
+The initial design baseline is the 2026-12-07 cross-repository audit recorded in:
+[SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+
+The audited source heads were:
+- `ai-pm/master`: `c966f7ca421691e0676ccd965f38b81b46a35fa5`
+- `smark-sem/main`: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`
+- `smark-linux-runner/main`: `0e135683adf4744a845b8d80a33857c07287e264`
+- `smark-window-runner/main`: `1203a07472177485f56e3d086225e2fc8f06b460`
+
+These are historical audit anchors, not claims about current HEAD. Re-fetch exact default-branch heads and relevant PRs before implementation.
+
+Known baseline qualifications:
+- AI-PM consumes SEM SDK/protocol and has dispatch/sync/release adapter wiring; this does not establish a complete real Runner delivery loop.
+- SEM Platform signed submit/get/release and Runner identity services exist, while Runner Data Channel V1 and associated cross-repository review gates were still Draft/review-gated at the audited heads.
+- Linux Runner has a local process/cgroup supervisor; SEM enrollment/data-channel integration remained gated.
+- Windows Runner has a .NET 10/WPF local supervisor and Job Object containment; SEM enrollment/WSS and AI-PM delegated-grant integration remained gated.
+- AI-PM already has a repository-analysis → ProjC proposal path (`derive_projc_cognition`); that path is not evidence of Runner-originated ingestion.
+- ProjC has `repository`, `tech_stack` and `repository_module` object types and a human-governed proposal/publication lifecycle.
+- PC is a separate product cognition domain. PC and ProjC are project-scoped in the audited implementation.
+- The audited S05 E2E uses a fake executor; it is not proof of real SEM → Runner → Delivery → human Acceptance.
+
+## Required cognition context
+
+Load and apply:
+- [Cognition Loading Policy](../../cognition/loading-policy.md)
+- [Project Cognition / ProjC](../../cognition/project-cognition.md)
+- [Product Cognition / PC](../../cognition/product-cognition.md)
+- [AI-PM capability inventory](../../capabilities/ai-pm-capability-baseline.md)
+- The current SEM/Runner integration audit and current AI-PM Run/Execution, ProjC and PC source evidence.
+
+Keep the domain meanings strict:
+- **ProjC**: repository identity, technology stack, repository modules and technical implementation facts.
+- **PC**: product capabilities, features, actors, scenarios, processes and business/product semantics.
+- **Run / Execution**: execution attempts, lifecycle, logs, events and process outcomes.
+- **Delivery / Review / Human Acceptance**: separate delivery and validation/acceptance stages.
+- **SEM**: execution coordination and Runner-facing protocol boundary.
+- **Runner**: execution host and source of signed/attributed observations, not a cognition authority.
+
+## Scope
+
+1. Define trust boundaries and responsibilities across Runner, SEM, AI-PM and cognition domains.
+2. Define identity and attribution: Runner identity, SEM enrollment, project binding, repository binding, run/task/revision binding and credential/grant lifecycle.
+3. Define a versioned evidence envelope with source identity, issuer, subject, observation time, ingestion time, nonce/sequence or replay protection, integrity/authentication, provenance, scope, confidence, expiry/freshness and redaction metadata.
+4. Separate host inventory/capability evidence, repository/module evidence, per-run environment snapshots, process outcomes, test results and product-validation evidence.
+5. Define how technical observations become ProjC source/evidence/proposal inputs using existing governed lifecycle; do not invent direct writes into published versions.
+6. Define how execution evidence may be linked to PC Feature/Scenario through explicit typed, traceable relationships and validation claims; do not auto-create or publish PC truth.
+7. Define Linux and Windows parity requirements and platform-specific fields without assuming identical collection mechanisms.
+8. Define freshness, drift, revocation, host reassignment, project/repository reassignment, duplicate/replay, partial upload, offline buffering, conflicting observations and deletion/retention behavior.
+9. Define security/privacy controls for secrets, environment variables, paths, usernames, IPs, source contents, test output and artifact references.
+10. Define observability, audit events, failure states and recovery/reconciliation.
+11. Produce phased rollout and acceptance criteria that do not depend on unapproved implementation.
+12. Identify the required source/API/schema changes per repository as proposals only, with explicit owners and dependency order.
+
+## Non-goals
+
+- No direct Runner → PC or Runner → ProjC database writes.
+- No automatic formal cognition approval/publication.
+- No assumption that Runner capability inventory proves a repository uses that technology.
+- No assumption that process exit code 0 proves a Task, Feature or Scenario is correct.
+- No replacement of AI-PM Run, Delivery, Review or Human Acceptance domains.
+- No merging SEM and AI-PM responsibilities.
+- No implementation source/configuration/migration/test changes.
+- No runner enrollment, credential issuance, host commands, deployment, release or production data changes.
+- No PR merge or rebase.
+
+## Deliverables
+
+1. Cross-repository context and current-state evidence matrix.
+2. Trust-boundary and responsibility architecture.
+3. Evidence taxonomy and versioned envelope proposal.
+4. Identity/authorization/attribution and anti-replay model.
+5. Runner → SEM → AI-PM ingestion and reconciliation sequence.
+6. ProjC technical evidence/proposal lifecycle mapping.
+7. PC Feature/Scenario evidence-linking and validation-strength model.
+8. Linux/Windows capability parity matrix.
+9. Threat model, privacy/redaction, retention and revocation policy.
+10. Failure/retry/idempotency/concurrency behavior.
+11. Phased implementation plan with repository-specific change inventory.
+12. End-to-end acceptance matrix, including negative and adversarial cases.
+13. Open Owner decisions and explicit implementation authorization boundary.
+
+## Acceptance criteria
+
+- Every evidence class has a named producer, authority, consumer, subject scope and lifecycle.
+- Runner identity and project/repository/run attribution are authenticated and cannot be supplied as arbitrary client claims.
+- Evidence is integrity-protected, replay-resistant, traceable to an immutable execution/source anchor and safely deduplicated.
+- Host capability, repository fact, per-run environment and product validation are not conflated.
+- ProjC candidates preserve source, evidence, observed commit and freshness; formal publication remains human-governed.
+- PC links express a bounded validation claim, identify the exact Feature/Scenario and requirement/revision under test, and preserve test/evidence provenance.
+- Process success, test pass, delivery submission, review and human acceptance remain distinct outcomes.
+- Linux and Windows behavior is comparable at the contract level, with explicit platform-specific qualification.
+- Secrets and sensitive host data are excluded or redacted by default.
+- Reassignment, revocation, expiry, stale observations, replay, duplicate and conflicting evidence have defined outcomes.
+- No implementation is described as complete based solely on a design, Draft PR or fake-executor test.
+
+## Authorization boundary
+
+This task authorizes architecture/design documentation and read-only source/contract inspection only. It does not authorize implementation in `ai-pm`, `smark-sem`, either Runner repository or other repositories. It does not authorize schema/API/protocol changes, credentials, runner enrollment, host execution, tests, PR creation, merge, deployment or release. Each implementation tranche requires separate explicit Owner authorization.
+
+## Initial status
+
+Design task registered. No implementation agent assigned. No source changes performed.
