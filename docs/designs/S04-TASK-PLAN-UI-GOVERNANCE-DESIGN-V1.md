@@ -296,7 +296,7 @@ If dependency editing is not approved, S04-UI-GOV-09 through S04-UI-GOV-12 are n
 
 | Decision | Recommendation | Status |
 |---|---|---|
-| D-019-01: expose dependency edge editing in S04 UI? | Yes, task-scoped editor/inspector; keep graph canvas itself read-only | **Owner decision required** |
+| D-019-01: expose dependency edge editing in S04 UI? | Yes, task-scoped editor/inspector; keep graph canvas itself read-only | **Approved by Owner — 2026-12-07** |
 | D-019-02: allow materialization by any project-visible human after approval, or require a specific role? | Preserve existing backend authorization; do not invent a new role gate in UI | Confirm API behavior before implementation |
 | D-019-03: expose Mark Ready on Execution Readiness page? | Yes, separate human-only action after explicit Task selection and server confirmation | **Owner decision required** |
 | D-019-04: expose handoff preview in S04? | Yes as read-only eligibility/context preview; no Run dispatch | **Owner decision required** |
@@ -340,3 +340,19 @@ All links below are pinned to the inspected AI-PM source baseline:
 ## 13. Approval boundary
 
 This document is a proposed design for Owner review. It does not authorize source implementation, migration, API changes, UI changes, test changes, PR creation, merge, deployment or release. Implementation requires explicit approval of the product decisions in §9 and a separate implementation authorization.
+
+
+### 9.1 Owner decision recorded — D-019-01 (2026-12-07)
+
+**Approved:** expose dependency edge management through the selected Task's detail/Inspector; keep the project Dependency Graph canvas read-only.
+
+Consequences for a future separately authorized implementation:
+
+- The graph canvas remains a derived project-wide read model; no drag-to-connect or direct canvas mutation.
+- The Inspector is task-scoped and makes edge direction explicit: “This task depends on…”.
+- Add uses the existing task-scoped POST endpoint and supported condition vocabulary; `deliverable_approved` requires a deliverable reference.
+- Remove uses the existing task-scoped DELETE endpoint and requires a non-empty reason. The frontend API wrapper mismatch must be corrected before exposing the action.
+- Server-side same-project, cycle, duplicate, task-state, authorization and audit checks remain authoritative. The UI refreshes graph and selected-task edges only after server confirmation.
+- This approval settles the product interaction decision only. It does **not** authorize AI-PM source/UI/API/test changes, PR creation, merge, deployment or release.
+
+D-019-03 (Readiness-page Mark Ready) and D-019-04 (Handoff Preview) remain open Owner decisions.
