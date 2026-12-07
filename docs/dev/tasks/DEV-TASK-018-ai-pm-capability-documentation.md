@@ -58,6 +58,28 @@ Key findings:
 - Work Item is a registry/activity aggregation model, not the authoritative Task/Run/Delivery record.
 - Frontend completeness remains uneven: Requirement view-model placeholder fields and lifecycle presentation, Design route/E2E coverage, Task Plan UI and project-level dependency graph need further review.
 
+### Completed tranche — AI Collaboration and Run/Execution
+
+Audit report: [AI Collaboration and Run/Execution — Current-State Audit](../../capabilities/audits/AI-COLLABORATION-RUN-EXECUTION-CURRENT-STATE-2026-12-07.md).
+
+- Traced principal-owned project conversations, the unified chat/interview send endpoint and handoff undo.
+- Traced assistant reply worker and provider resolution. Confirmed `AI_PM_CONVERSATION_REPLY` defaults off; no provider/error means skip with warning rather than fake success.
+- Traced thread-level context anchors separately from object-level context items, lifecycle/ownership controls and server-side context injection.
+- Traced eight-type Response Envelope validation, scenario-driven envelope production and terminal interaction writeback/idempotency.
+- Traced Run claim/lease token hashing, generation fencing, Task Revision pinning, Run events and REST read surfaces.
+- Traced SEM dispatch submission/idempotency integration, worker port wiring and the current delivery submission validation pipeline.
+- Inspected conversation/context/interactions, run-context, run-dispatch, run-events, run-start-gates, Runner lifecycle and delivery E2E test artifacts.
+- Updated capability baseline with feature-flag, authority and external execution boundaries.
+
+Key findings:
+- Conversation storage is implemented; live assistant reply is feature-flagged and requires a configured provider.
+- Context anchor and object context item are distinct layers; content is re-read server-side, not copied into context rows.
+- An interaction marked recorded/accepted is not a business mutation; the target domain's own command remains authoritative.
+- AI-PM is the Run control plane; process execution is handed to SEM/Runner. The previous local process executor is retired.
+- Run submission to SEM, process completion, delivery submission, review and human acceptance are separate lifecycle stages.
+- The SEM submit/claim race fix requires exact PR/CI verification; this audit does not declare it closed.
+- Tests were inspected but not executed; no new CI or runtime success is claimed.
+
 ## Objective and scope
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
