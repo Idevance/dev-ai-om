@@ -20,21 +20,24 @@
 
 ## 2. 发现项
 
-### SEC-01 — KB 红线确认/否决 MCP 工具缺少认证通道门，cpk / API Key 可冒用真人主体
+### SEC-01 — KB 红线确认/否决适配器缺少认证通道门，cpk / API Key 可冒用真人主体
 
 - 严重级别：**P1**
-- 状态：源码路径已确认；初始审查的边界解释经权威文档交叉核对后修正。
-- [产品工具面权威文档](https://github.com/luqizheng/ai-pm/blob/master/docs/product/mcp-tool-face-channel-division-v1.md) §4–5 明确区分两类确认：
+- 状态：源码路径已确认；初始审查的边界解释经权威文档交叉核对后修正，并扩大到 REST 与 MCP 两个公开适配器。
+- [产品工具面权威文档](https://github.com/luqizheng/ai-pm/blob/master/docs/product/mcp-tool-face-channel-division-v1.md) §4–5 区分两类确认：
   - **S02 需求正式确认**：MCP 无确认工具，只允许 REST/UI。
-  - **KB 红线文档确认/否决**：`pm_confirm_document_proposal` / `pm_veto_document_revision` 是有意保留的 MCP 人工操作，要求人类侧凭据。
-  因此，正确修复不是删除 KB 工具，而是阻止非交互式 Client/API Key 身份借用 Owner 的 human principal。
+  - **KB 红线文档确认/否决**：`pm_confirm_document_proposal` / `pm_veto_document_revision` 是有意保留的人工操作；产品契约允许通过 MCP 人类侧凭据执行。
+  因此，正确修复不是删除 KB 工具，而是保证所有公开适配器只接受可信交互式真人认证，并使用认证主体作为审计 Actor。
 - [MCP server](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/server.rs) 注册两项 KB 工具；[MCP auth](https://github.com/luqizheng/ai-pm/blob/master/apps/pm-api/src/auth.rs) 将其映射到 `PM_MCP_DOCUMENT_WRITE`。
-- [MCP tools](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/tools.rs) 使用 `caller.human.principal_id` 作为确认/否决人，并忽略请求体中的 `confirmed_by` / `vetoed_by`。
-- [require_human](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-application/src/requirement.rs) 只查询 `core.principal.kind='human'`，不检查认证通道。
-- 证据链：`cpk_` 凭据解析后将 Owner principal 注入 `HumanActor`，其 `auth_mode=client_credential`；LMMS API Key 的 `auth_mode=api_key`。两条通道均可借助 human principal 通过只检查 `kind='human'` 的服务层真人门。只依赖 `PM_MCP_DOCUMENT_WRITE` 不能证明请求来自交互式真人。
-- **修复边界**：保留 KB MCP 工具；HTTP 工具门要求 provider 为 LMMS 且 `auth_mode=interactive`；MCP function layer 再次检查 `CallerContext.human.auth_mode`。cpk、API Key、service/unknown 身份均拒绝；interactive human JWT 保留产品文档规定的人工侧入口。
-- **残余限制**：LMMS interactive login JWT 若被 Agent 复用，当前 token 模型仍无法区分 Agent 与浏览器真人会话。S02-I6-A 的 H-17 / step-up 票据是另一项更强的人类在场证明问题；本次修复不宣称解决该问题。
-- [实现 PR #48](https://github.com/luqizheng/ai-pm/pull/48) 已按上述修正方向建立 Draft，包含 cpk/API Key 拒绝、interactive JWT 允许及 function-layer guard 测试；最终 CI 与独立复审仍待完成。
+- [MCP tools](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-mcp/src/tools.rs) 使用 `caller.human.principal_id` 作为确认/否决人；但工具层只依赖 [require_human](https://github.com/luqizheng/ai-pm/blob/master/crates/pm-application/src/requirement.rs) 的 `principal.kind='human'` 检查，不检查认证通道。
+- **MCP 冒用路径**：`cpk_` 凭据验证后将 Owner principal 注入 `HumanActor`，`auth_mode=client_credential`；LMMS API Key 的 `auth_mode=api_key`。两者在缺少通道门时都能借 human principal 通过服务层真人检查。
+- **REST 冒用路径更直接**：[documents.rs](https://github.com/luqizheng/ai-pm/blob/master/apps/pm-api/src/documents.rs) 的 `confirm_redline_handler` / `veto_revision_handler` 没有检查 `AuthedPrincipal.auth_mode`，且将请求体的 `confirmed_by` / `vetoed_by` 直接传入 Application Service。API Key 可进入 REST；调用者还能自报审计 Actor。cpk 则由 bearer 层限制为仅 /mcp。
+- **修复边界**：
+  - MCP：HTTP 工具门要求 provider 为 LMMS 且 `auth_mode=interactive`；MCP function layer 再次检查 `CallerContext.human.auth_mode`。
+  - REST：confirm/veto handler 要求 `AuthedPrincipal.auth_mode=interactive`；忽略请求体 actor 字段并使用 `principal.principal_id`。
+  - cpk、API Key、service/unknown 身份均拒绝；interactive human JWT 保留产品文档规定的 KB 人工入口。
+- **残余限制**：LMMS interactive login JWT 若被 Agent 复用，当前 token 模型仍无法区分 Agent 与浏览器真人会话。S02-I6-A 的 H-17 / step-up 票据是更强的人类在场证明问题；本次修复不宣称解决该问题。
+- [实现 PR #48](https://github.com/luqizheng/ai-pm/pull/48) 已按上述方向覆盖 MCP + REST 两个适配器，并增加 cpk/API Key 拒绝、interactive JWT 允许及 body actor 不再作为审计主体的代码修正；最终 CI 与独立复审仍待完成。
 
 ### SEC-02 — MCP 工具权限映射不完整，未映射工具默认没有额外权限要求
 
