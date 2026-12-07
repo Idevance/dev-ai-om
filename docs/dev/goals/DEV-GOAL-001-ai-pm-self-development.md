@@ -36,10 +36,10 @@ These are proposed development records derived from owner discussion. They do no
 ## Success and acceptance
 最终成功条件由 Planner 调查产品定位、已确认架构、当前代码、测试和实际运行状态后提出可验证的分阶段验收方案，并由人类确认。
 
-初始管理体系阶段验收：AGENTS.md 引用开发管理模式；docs/dev/ 具有索引、Operating Model、Goal、Agent Role、现状报告和证据入口；不复制/覆盖正式架构决策；现状报告区分事实、推断和未知项；不创建未经分析的实现 Task，不修改业务代码。
+初始管理体系阶段验收：[AGENTS.md](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md) 引用开发管理模式；docs/dev/ 具有索引、Operating Model、Goal、Agent Role、现状报告和证据入口；不复制/覆盖正式架构决策；现状报告区分事实、推断和未知项；不创建未经分析的实现 Task，不修改业务代码。
 
 ## Constraints
-产品长期适用范围为 any；AI 自主程度为 adaptive；第一性对象为 Goal。近期重心遵循已确认的 AI-PM 产品定位和软件开发管理首期范围，不因长期愿景无限扩张。人类负责 Goal、授权、专业判断、关键确认和最终验收；AI 管理工作，外部成熟 Agent 执行专业工作。置信度不能替代授权；任务完成声明不能替代验证证据。正式架构以 docs/architecture/ 有效决策为准。
+产品长期适用范围为 any；AI 自主程度为 adaptive；第一性对象为 Goal。近期重心遵循已确认的 AI-PM 产品定位和软件开发管理首期范围，不因长期愿景无限扩张。人类负责 Goal、授权、专业判断、关键确认和最终验收；AI 管理工作，外部成熟 Agent 执行专业工作。置信度不能替代授权；任务完成声明不能替代验证证据。正式架构以 https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ 有效决策为准。
 
 ## Open items for Planner
 - 建立当前产品能力与已批准目标架构的覆盖矩阵。

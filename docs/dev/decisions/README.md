@@ -2,7 +2,7 @@
 
 记录 AI-PM 自身开发过程中的执行与管理决策，例如计划排序、任务拆分、资源分配、风险响应和工作流调整。
 
-凡涉及正式产品语义、领域模型或系统架构的决策，必须走既有架构治理流程并写入 docs/architecture/；本目录只记录过程引用和执行影响，不另立平行架构权威。
+凡涉及正式产品语义、领域模型或系统架构的决策，必须走既有架构治理流程并写入 https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/；本目录只记录过程引用和执行影响，不另立平行架构权威。
 
 ## Owner-confirmed working directions (formal approval pending)
 
