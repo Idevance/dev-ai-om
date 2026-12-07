@@ -96,3 +96,10 @@ Proposed. No implementation agent assigned. No source changes performed.
 - Dependency editing, readiness-page Mark Ready and handoff preview are explicitly marked as Owner decisions; no product approval is inferred.
 
 Design state: draft complete for review; no source code or tests changed or run. Implementation remains unauthorized.
+
+
+## Owner decision update — 2026-12-07
+
+- **D-019-01 approved:** dependency edge management belongs in the selected Task detail/Inspector; the project Dependency Graph canvas remains read-only. See [§9.1 of the S04 governance design](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md#91-owner-decision-recorded--d-019-01-2026-12-07).
+- D-019-03 (Readiness-page Mark Ready) and D-019-04 (Handoff Preview) remain pending Owner decision.
+- Approval is limited to the product interaction decision; no AI-PM implementation is authorized.
