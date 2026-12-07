@@ -124,3 +124,20 @@ This task authorizes architecture/design documentation and read-only source/cont
 ## Initial status
 
 Design task registered. No implementation agent assigned. No source changes performed.
+
+
+## Independent review update — 2026-12-07
+
+Independent architecture review completed: [DEV-TASK-022 Independent Architecture Review](../../reviews/DEV-TASK-022-INDEPENDENT-ARCHITECTURE-REVIEW-2026-12-07.md).
+
+Disposition: **Conditional acceptance for continued design only; not design freeze and not implementation-ready.**
+
+Key findings:
+- Host inventory remains SEM/Runner operational metadata by default; it is not a current ProjC object type.
+- ProjC needs an explicit Runner-origin source/proposal contract; the existing origin allowlist and repo_analysis path cannot be reused by mislabeling.
+- PC Feature/Scenario validation evidence association is unverified; ProjC implements is not a test-validation relation.
+- Separate transport authentication, Runner attestation and SEM receipt signing.
+- Execution, verification, scenario coverage, review and acceptance are orthogonal dimensions.
+- Resolve multi-layer idempotency, cryptographic profile and shared-host collection/privacy policy before implementation.
+
+The design V1 has been revised for the first set of corrections. DEV-TASK-022 remains In progress pending V1.1 and a second review. This review authorizes documentation only.
