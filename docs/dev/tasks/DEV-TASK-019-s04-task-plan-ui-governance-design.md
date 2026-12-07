@@ -18,7 +18,7 @@ Design the missing S04 Task Plan UI governance actions so that users can deliber
 - Task Plan backend supports revision, AI decomposition, human approval and idempotent materialization into existing Task records.
 - Human-only Task ready transition is a separate governance action.
 - Task Breakdown UI is currently read-only for approval/materialization.
-- Dependency Graph UI is read-only because the backend does not expose dependency add/remove write endpoints.
+- Dependency Graph UI is currently read-only. Follow-up source verification found task-scoped dependency GET/POST/DELETE endpoints and frontend wrappers; the project graph view does not wire them, and the remove wrapper omits the backend-mandatory reason parameter.
 - Execution Readiness UI presents A–F readiness facts but does not expose resolve/waive or S05 handoff actions.
 - Timeline is different: schedule changes are written through the task schedule endpoint.
 - P0-05 covers plan materialization at service/API level; it is not browser acceptance for the S04 planning screens.
