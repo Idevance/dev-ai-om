@@ -180,3 +180,16 @@ Important delta from the historical audit:
 - AI-PM current master has no exact-head green CI evidence in this snapshot; PR #48 has a failing PA-08 run on its own head and is unrelated to the Runner integration gate.
 
 No implementation gate is marked passed by this snapshot.
+
+
+## SEM Data Channel R3 review snapshot — 2026-12-07
+
+The exact-head read-only review is recorded in [SEM Data Channel V1 R3 Independent Source Review](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
+
+- Target: SEM PR #28, head `a62e728b2a810165597a652b5e84898d04159b14`, base PR #24 head `22a363a923d971adcde70854ae37a0d2041ed050`.
+- Exact-head CI: `47538727335` and contract validation `47538727340` both SUCCESS.
+- R3 disposition: **CHANGES_REQUIRED**. R3-01 identifies a claim/release execution↔delivery row-lock order inversion that can deadlock. R3-02 identifies a concurrent resource-report insert/prune race that can exceed keep-last-N.
+- PR #28 remains Open/Draft/unmerged. This review is not a GitHub review event or approval.
+- §14.2/§14.3 Owner decisions and §14.5 validator extension remain open; Data Channel V1 remains DRAFT / NOT wire-frozen.
+
+G0/G1 remain blocked. Do not begin Runner Data Channel implementation, mark protocol frozen, or treat CI success as acceptance until both findings are fixed, exact-head regression tests and CI pass, a fresh review accepts the new head, and the outstanding Owner/contract gates are resolved.
