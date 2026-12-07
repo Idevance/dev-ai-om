@@ -154,3 +154,19 @@ Added Section 18 to the design draft:
 - exact-head real Linux/Windows Runner and AI-PM E2E dependency gates.
 
 This is still a proposed design. Exact current source constraints, schema, actor semantics and protocol compatibility require re-audit before implementation. A second independent review remains required.
+
+
+## Second independent review update — 2026-12-07
+
+Completed [DEV-TASK-022 Second Independent Review](../../reviews/DEV-TASK-022-SECOND-INDEPENDENT-REVIEW-2026-12-07.md).
+
+Disposition: **Conditional acceptance for continued design only; not design freeze or implementation-ready.**
+
+Key corrections:
+- SEM Data Channel V1 does not transport arbitrary test/artifact evidence and does not define a Runner-signed evidence envelope; internal HTTP is not transport security.
+- PC `test_result` evidence can attach to a PC object revision, but no dedicated Run/Delivery/attempt/verifier/environment pins exist.
+- ProjC's three seeded object types are distinct from its relationship/conflict aggregates; source_kind and origin_kind are separate constraints.
+- ProjC source registration lacks row-level natural-key idempotency.
+- SEM PR #28 R2 remains Draft and requires R3 review; Runner Linux/Windows mainlines still lack SEM Data Channel clients; Windows transport documentation is stale (WSS vs SEM HTTP V1 direction).
+
+DEV-TASK-022 remains In progress. Implementation is blocked on upstream SEM/Runner gates and separate authorization.
