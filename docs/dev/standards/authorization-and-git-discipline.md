@@ -57,6 +57,7 @@ Unless an explicit human authorization covers the specific operation and target,
 | `git commit --amend` | Not authorized by default | Rewrites the existing commit; requires explicit authorization naming the commit and whether its ref has been published |
 | `git rebase` / interactive rebase | Not authorized by default | Rewrites commit history; requires explicit authorization naming the branch/range and confirming whether commits are shared |
 | `git cherry-pick` | Not authorized by default | Adds existing commits to the current branch and changes its history; must be explicitly included in the task scope |
+| `git merge` (local branch merge) | Not authorized by default | Names the source commit/branch and target branch, states the merge policy (fast-forward or merge commit), and requires explicit authorization; does not authorize Push or PR Merge |
 | `git revert` | Not authorized by default | Creates a new inverse commit; requires Commit authorization and explicit target commit(s) |
 | Push branch/ref | Not authorized by default | Separate explicit authorization; exact remote and target branch/ref |
 | Create Pull Request | Not authorized by default | Separate explicit authorization; exact head, base, title/purpose and draft intent |
