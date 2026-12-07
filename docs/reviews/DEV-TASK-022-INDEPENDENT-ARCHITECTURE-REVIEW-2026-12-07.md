@@ -37,8 +37,8 @@ Security and lifecycle refinements are also required. The design was revised to 
 ### F-022-03 — ProjC implements is not PC validation evidence
 - Severity: **P1 — domain semantics**
 - Evidence: Project Cognition documents implements as a cross-domain relation from repository_module to PC feature_module. Product Cognition separately documents PC evidence and relationship records.
-- Problem: implementation mapping does not prove a Feature or Scenario was executed, tested, reviewed or accepted. Existing PC evidence records do not establish a Feature/Scenario-to-Run/Delivery validation association, its revision pins or lifecycle.
-- Required disposition: keep Run/Delivery evidence authoritative until a PC-owned validation-evidence contract is verified or designed. Do not reuse implements for test results. Any future link must pin exact PC object/revision, requirement criterion, test definition, commit, Run attempt, environment and immutable evidence digest.
+- Problem: implementation mapping does not prove a Feature or Scenario was executed, tested, reviewed or accepted. PC already supports typed `test_result` evidence attached to a specific PC object revision, but the evidence row has no dedicated Run ID, Delivery/attempt ID, verifier-definition revision or environment snapshot pin. A basic Feature-revision evidence attachment exists; a strongly traceable Feature/Scenario-to-Run/Delivery association is not established.
+- Required disposition: keep Run/Delivery as the authoritative execution record. Use the existing PC `test_result` attachment only within its supported scope; do not imply it creates a full Run/Delivery traceability link. Do not reuse `implements` for test results. A future extension should pin exact PC object/revision, requirement criterion, test definition, commit, Run attempt, Delivery, environment and immutable evidence digest.
 - Status: **Addressed as an explicit model gap/open decision**.
 
 ### F-022-04 — Separate transport authentication, Runner attestation and SEM receipt
