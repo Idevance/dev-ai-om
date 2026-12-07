@@ -352,3 +352,109 @@ This document is a design proposal only. It does not authorize code, schema, pro
 - PC is Product Cognition, not Project Cognition.
 - Run success, test pass, Delivery submission, Review and Human Acceptance are distinct states.
 - Evidence can support a cognition proposal; evidence is not itself a published cognition fact.
+
+
+## 18. V1.1 refinement — ownership, intake contract and integrity gates
+
+This section makes the next design revision more concrete. It is still a proposal and does not describe implemented APIs or approved schema changes.
+
+### 18.1 Source-of-truth ownership matrix
+
+| Fact | Authoritative owner | Project-visible? | Cognition treatment |
+|---|---|---|---|
+| Runner identity, enrollment, key epoch, supervisor health | SEM | Only authorized operational metadata | Never a PC/ProjC fact by itself |
+| Host inventory (OS build, CPU/RAM, installed tools, host identifiers) | SEM/Runner operational registry | No by default; shared-host data is especially restricted | Do not create ProjC objects from host inventory |
+| Runner capability (cgroup, Job Object, isolation, transport support) | SEM/Runner release capability contract | Operational capability only | ProjC promotion only if a project architecture decision explicitly adopts that capability and records independent evidence |
+| Repository identity and observed commit | AI-PM repository binding + repository source | Yes, within project authorization | ProjC repository source/evidence |
+| Repository tech-stack declaration | Repository manifests/build files at exact commit | Yes, within project authorization | ProjC tech_stack candidate, with path/commit/digest and parser provenance |
+| Repository module/build graph | Repository source at exact commit | Yes, within project authorization | ProjC repository_module candidate only when discovery evidence supports module boundaries |
+| Per-Run environment snapshot | AI-PM Run context, corroborated by Runner/SEM receipt | Run participants under authorization | Immutable Run evidence; never overwrite general project tech_stack |
+| Process and test results | Run/Delivery evidence | Run/Delivery authorization | Not cognition truth by default |
+| Feature/Scenario validation claim | PC-owned contract plus Run/Delivery evidence | Project-authorized product context | No PC association until the PC-owned model is verified/approved |
+| Review and Human Acceptance | Existing Review/Acceptance domains | Authorized project participants | Never inferred from Runner result |
+
+### 18.2 ProjC Runner-origin intake contract proposal
+
+Current-source facts at the audited AI-PM baseline:
+- ProjC object types are limited to repository, tech_stack and repository_module.
+- `projc.proposal.origin_kind` has a six-value allowlist ending in `repo_analysis`.
+- `projc.source.source_kind` is separately constrained; the audited baseline records product_cognition and repo_analysis source kinds.
+- The current repository-analysis worker calls `derive_projc_cognition` and `projc::propose_from_analysis`; this is not a generic Runner evidence intake API.
+
+Proposed future contract, subject to schema/API review:
+1. Add an explicitly named Runner-origin source kind and proposal origin kind (candidate name: `runner_observation`); do not overload `repo_analysis`.
+2. Add a dedicated application entry point that accepts only verified evidence references and a server-resolved project/repository binding. It must not accept arbitrary Runner-supplied project IDs as authority.
+3. Preserve the SEM receipt ID, Runner issuer/key epoch, evidence ID/digest, repository identity, commit SHA, collector/parser version and observation time in source/evidence provenance.
+4. Use a service principal representing the verified ingestion service for audit attribution. Preserve the Runner issuer as evidence provenance; do not impersonate a human actor or allow the service principal to approve/publish.
+5. Map only repository-scoped claims to the existing three ProjC object types. Host inventory remains outside ProjC.
+6. Reuse the existing ProjC proposal/decision/publication lifecycle only after a human-governed proposal is created. Formal approval and publication remain human-only.
+7. Before implementation, inspect the actual `source_kind` CHECK, `origin_kind` CHECK, source/evidence API signatures, actor authorization and audit requirements at the then-current AI-PM HEAD. A migration must be explicit and backward-compatible with existing rows.
+
+### 18.3 Multi-layer idempotency matrix proposal
+
+Idempotency must be enforced at each persistence boundary; an upstream deduplication key is not sufficient.
+
+| Layer | Candidate stable key | Duplicate behavior | Integrity conflict |
+|---|---|---|---|
+| Runner event | (runner identity, key epoch, sequence, dispatch generation) | Return prior acknowledgement | Same sequence with changed digest → quarantine |
+| SEM receipt | SEM receipt ID + payload digest | Return prior receipt | Same receipt ID with changed payload → reject/security audit |
+| AI-PM raw evidence | evidence ID, issuer and digest | Reuse immutable raw evidence | Same evidence ID with changed digest → quarantine |
+| Normalized claim | (evidence ID, normalizer version, claim key) | Reuse deterministic normalized claim | Different output for same parser/version → nondeterminism incident |
+| ProjC source | (project, repository, source kind, evidence digest, source anchor) | Reuse source only if exact identity and provenance match | Same logical source with changed provenance → new version or conflict, never silent overwrite |
+| ProjC evidence | Existing ProjC evidence identity constraints plus raw evidence reference | Reuse matching evidence | Mismatch → conflict/quarantine |
+| ProjC proposal | (project, origin, source/evidence set, target version, proposal fingerprint) | Return/reconcile existing pending or terminal proposal | Changed member set or target version → distinct proposal or explicit supersession decision |
+| PC validation association | (project, PC object/revision, Run attempt, verifier definition, evidence digest) | Reuse exact association | Changed revision/verifier/evidence → distinct association |
+
+These keys are design candidates, not claims about current indexes. In particular, the historical audit noted ProjC source registration lacks row-level natural-key deduplication; the current schema must be rechecked and a database constraint or transactional ledger designed before relying on retry safety.
+
+### 18.4 Cryptographic trust profile proposal
+
+Keep three separate proofs:
+- **Channel authentication**: the peer currently connected to SEM controls an enrolled credential.
+- **Runner-origin integrity**: the evidence bytes were produced/endorsed under the Runner's enrolled key epoch.
+- **SEM receipt integrity**: SEM accepted a particular payload digest, identity, dispatch binding and receipt time.
+
+Candidate requirements:
+- Per-Runner unique credentials; no shared fleet secret.
+- Key epoch bound to enrollment record; rotation and revocation invalidate future submissions from old epochs.
+- Canonical serialization and digest/signature algorithm are versioned and covered by test vectors.
+- Signature covers evidence ID, issuer, key epoch, sequence, evidence class, subject/scope, source anchor, observed time, payload digest and artifact digests.
+- SEM receipt separately signs receipt ID, accepted payload digest, authenticated Runner identity, dispatch/run binding, server receipt time and validation result.
+- Key custody must be explicit. OS-protected local keys provide identity/integrity but not proof that a compromised host reports truth. Hardware-backed attestation is an optional stronger tier only if TPM/secure-enclave measurements and verifier policy are actually implemented and independently validated.
+- No hardware-attestation claim is permitted merely because the Runner is Linux or Windows.
+- Algorithm selection (for example, a modern asymmetric signature plus SHA-256-class digest) remains an architecture/security decision after checking existing SEM protocol constraints; do not silently add a parallel crypto stack.
+
+### 18.5 Collection authorization and shared-host privacy
+
+Separate two collection classes:
+
+**A. SEM operational health**
+- Purpose: Runner online/health, supervisor version, supported protocol and capacity/load signals.
+- Authorization: SEM enrollment and operational policy.
+- Scope: Runner/host operational registry only.
+- Project visibility: denied by default.
+
+**B. Project-authorized repository/run evidence**
+- Purpose: repository manifest/module observation or evidence for a specific Run.
+- Authorization: project membership and repository binding checked by AI-PM; a bounded SEM dispatch/collection grant identifies exact project, repository, commit, Run (if applicable), allowed collectors and expiry.
+- Scope: allowlisted repository roots and declared evidence classes only.
+- Shared host: no broad host inventory, other-project paths, process lists, environment dumps or tenant metadata.
+- Reassignment: new project binding requires fresh authorization; prior evidence remains under original immutable scope.
+- Defaults: no arbitrary environment variables, secrets, home-directory scans, full process command lines, or unbounded logs. Redaction occurs before upload and is checked again server-side.
+- Collection failures or denied fields are recorded as omissions; collectors must not silently broaden scope to “make the scan complete”.
+
+### 18.6 Dependency gate checklist
+
+No cognition-ingestion implementation may start until all applicable gates are independently verified at exact commits:
+
+1. SEM Runner identity enrollment, key rotation/revocation and authorization are merged/released and tested.
+2. Linux Runner Data Channel integration is merged/released, exact-head CI green, and real-host event/receipt tests pass.
+3. Windows Runner WSS/data-channel integration is merged/released, exact-head CI green, including service/interactive-session behavior where supported.
+4. Both platforms produce equivalent contract-level evidence with explicit platform-specific qualifiers.
+5. SEM validates sequence/replay, generation fencing, payload integrity, artifact digest and terminal receipt.
+6. AI-PM reconciles a real Runner Run end-to-end without mock executor, including retries, late events and process exit.
+7. Delivery submission, Review and Human Acceptance remain separate and have real integration evidence.
+8. Security tests cover cross-project binding, revoked key, replay, altered digest, shared-host scope, secret redaction and artifact substitution.
+9. Only after gates 1–8 pass may a read-only/quarantined ProjC evidence intake pilot be considered.
+
+The audit baseline's Draft PRs and mock-executor E2E do not satisfy these gates. Current PR state, exact HEAD and CI must be refreshed when the phase is actually authorized.
