@@ -14,9 +14,9 @@
 | Runner | 2 | 0 | Windows local supervisor reports implementation complete; SEM integration gated. Linux process core exists, but cgroup/daemon/dispatch work remains | DEV-TASK-003 |
 | Artifact | 1 | 2 (both Draft) | Service/API/SDK and AI-PM integration foundations exist; release and delivery acceptance need verification | DEV-TASK-004 |
 | LMMS | 1 | 0 | Mature multi-service platform; AI-PM declares 1.9.0 dependencies, but actual locked/published/deployed alignment unknown | DEV-TASK-005 |
-| MCP | 1 | 6 (all Draft) | V1 architecture/security design only; README says no implementation code | DEV-TASK-006 |
+| MCP | 1 | 1 (Draft) | V1 architecture/security design only; README says no implementation code | DEV-TASK-006 |
 
-Total: 5 managed Projects, 6 GitHub repositories, 17 Open PRs observed. Runner is intentionally one Project with two platform repositories. Open PR counts are a point-in-time GitHub search result, not a branch inventory or approval judgment.
+Total: 5 managed Projects, 6 GitHub repositories, 12 Open PRs observed (SEM 9, Artifact 2, MCP 1; LMMS and both Runner repositories 0). This inventory was refreshed on 2026-12-07 after the initial discovery: MCP decreased from 6 Open Draft PRs to 1 Open Draft PR (#10), so the total decreased from 17 to 12. Runner is intentionally one Project with two platform repositories. Open PR counts are a point-in-time GitHub search result, not a branch inventory or approval judgment.
 
 ## 2. Cross-project dependency map
 
