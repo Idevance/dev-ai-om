@@ -9,11 +9,11 @@
 | 内容 | 权威来源 |
 |---|---|
 | 项目目标、范围和管理状态 | 本目录对应 Goal / Plan / Task；授权以人类明确决定为准 |
-| 正式产品和架构决策 | https://github.com/luqizheng/ai-pm/tree/master/docs/product/、https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ 及正式索引 |
+| 正式产品和架构决策 | [ai-pm product documents](https://github.com/luqizheng/ai-pm/tree/master/docs/product/)、[ai-pm architecture documents](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) 及正式索引 |
 | 代码实现事实 | 源代码 |
 | 自动化验证事实 | 测试、CI、运行证据 |
-| Agent 角色职责 | docs/dev/agents/roles/ |
-| Agent 实际分配 | docs/dev/agents/assignments/ 和对应 Task |
+| Agent 角色职责 | [agents/roles/](agents/roles/) |
+| Agent 实际分配 | [agents/assignments/](agents/assignments/) 和对应 Task |
 
 ## 目录职责
 | 目录 | 用途 |
@@ -24,8 +24,9 @@
 | plans/ | 阶段计划、依赖、顺序、资源与调整 |
 | work-items/ | Work Item 索引及关系；不是 Task 容器 |
 | tasks/ | Task 契约、执行步骤、状态、交付与验证链接 |
-| agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
-| decisions/ | 开发管理/执行决策；正式架构决策仍写入 https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ |
+| standards/ | AI-PM 开发管理与外部 Harness 派发标准 |
+| standards/ | AI-PM 开发管理与外部 Harness 派发标准 |\n| agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
+| decisions/ | 开发管理/执行决策；正式架构决策仍写入 [ai-pm docs/architecture/](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) |
 | reviews/ | 独立审查、验证和验收记录 |
 | reports/ | 项目状态、风险、进展和管理质量报告 |
 | evidence/ | 可核验的执行证据索引 |

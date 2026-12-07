@@ -6,7 +6,7 @@ This repository is the independent home for AI-PM's product intent, development 
 
 ## Current scope
 
-The initial migration imports the complete `docs/dev/` tree from [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm), preserving its directory structure, identifiers and document history.
+The initial migration imports the 51-file `docs/dev/` baseline from [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm) master and incorporates the five-file documentation change set from source [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40), with Task ID and lifecycle references adapted for this repository.
 
 - Development-management authority: `docs/dev/` in this repository.
 - Product and formal architecture documents not yet migrated: remain authoritative in [ai-pm](https://github.com/luqizheng/ai-pm) until a separately reviewed migration moves them.
