@@ -191,7 +191,7 @@ Keep readiness as a computed checklist. Each issue should identify:
 Do not add “Resolve” or “Waive” buttons to the readiness row. Resolution must be performed in the owning domain:
 - Task definition / acceptance criteria → Task detail edit.
 - Requirement/design/ADR traceability → relevant Requirements/Design/ADR page.
-- Dependency issue → selected Task dependency management (if approved).
+- Dependency issue → selected Task dependency management (Owner-approved Inspector interaction).
 - Repository/engineering preparation → repository binding/configuration owner.
 - Approval issue → relevant human approval surface.
 
@@ -253,10 +253,10 @@ The handoff GET does not itself create a Run or prove a Runner is available. Run
 | Task Breakdown | `TaskBreakdownView.vue` | Add plan governance panel, approval timeline, materialization confirmation and materialized Task links |
 | Task Plan API | `api/task-plans.ts` | Add typed submit/request-approval/decide/materialize/handoff wrappers after DTOs are confirmed |
 | Approval shared API | Existing shared approval API | Reuse; do not fork decision logic |
-| Dependency Graph | `DependencyGraphView.vue` | Keep graph read-only; optionally add selected-task dependency inspector after Owner decision |
-| Task detail | Task detail view | Preferred home for task-scoped dependency editor if approved |
+| Dependency Graph | `DependencyGraphView.vue` | Keep graph read-only; add selected-task dependency inspector per D-019-01 |
+| Task detail | Task detail view | Preferred home for the Owner-approved task-scoped dependency editor |
 | Task API | `api/tasks.ts` | Add mandatory reason argument to `removeTaskDependency`; preserve typed condition union |
-| Execution Readiness | `ExecutionReadinessView.vue` | Add deep links to authoritative remediation; optional human Mark Ready selection/action |
+| Execution Readiness | `ExecutionReadinessView.vue` | Add deep links to authoritative remediation and the Owner-approved human Mark Ready selection/action |
 | Task API | `api/tasks.ts` | Reuse existing `markTasksReady`; do not duplicate endpoint wrapper |
 | Handoff | Task Breakdown / readiness detail | Add typed GET wrapper and preview only; no Run creation |
 | Timeline | Existing `TimelineView.vue` | No governance redesign; retain existing schedule write semantics |
