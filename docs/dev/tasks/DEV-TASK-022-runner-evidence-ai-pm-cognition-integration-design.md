@@ -141,3 +141,16 @@ Key findings:
 - Resolve multi-layer idempotency, cryptographic profile and shared-host collection/privacy policy before implementation.
 
 The design V1 has been revised for the first set of corrections. DEV-TASK-022 remains In progress pending V1.1 and a second review. This review authorizes documentation only.
+
+
+## V1.1 design refinement update — 2026-12-07
+
+Added Section 18 to the design draft:
+- source-of-truth ownership matrix;
+- explicit ProjC Runner-origin source_kind and origin_kind proposal;
+- multi-layer idempotency matrix;
+- distinct channel authentication / Runner-origin integrity / SEM receipt trust claims;
+- shared-host collection authorization and privacy policy;
+- exact-head real Linux/Windows Runner and AI-PM E2E dependency gates.
+
+This is still a proposed design. Exact current source constraints, schema, actor semantics and protocol compatibility require re-audit before implementation. A second independent review remains required.
