@@ -16,6 +16,7 @@ AI-PM is a project-management, coordination and work-orchestration platform. It 
 - AI-PM manages Goals, context, requirements, task planning, dependencies, risks, authorization, scheduling, delivery integration, review and acceptance.
 - Professional engineering execution is delegated to mature external Agent tools through approved Runner/MCP integration.
 - Agent Role is a responsibility contract, not proof of an internal Agent service or execution engine.
+- The canonical role taxonomy and role names are maintained in `docs/dev/agents/role-catalog.md`. This repository-level policy defines cross-role boundaries; it is not a second role catalog. When older source documents use different role labels, use the role catalog as the canonical operational naming and preserve the source label only as provenance.
 - Task types describe work and deliverables; they do not define internal Agent species.
 
 ## 3. Human authority and approval
