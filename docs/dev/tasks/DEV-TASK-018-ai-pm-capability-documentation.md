@@ -102,6 +102,32 @@ Key findings:
 - PR #10 CI success is not Phase 2 acceptance, security-gate completion or release readiness.
 - No source repository was modified by this documentation audit.
 
+### Completed tranche — SEM / Artifact / Runner / LMMS integrations
+
+Audit report: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+
+- Rechecked AI-PM, SEM, Artifact Service, Linux Runner, Windows Runner and LMMS default-branch HEADs.
+- Verified AI-PM manifest + lockfile resolve SEM SDK/protocol 0.1.0, Artifact SDK 0.1.0 and LMMS crates 1.9.0 from internal Kellnr.
+- Traced `SemSdkAdapter` → `SemExecutionPort` → `ai-pm-worker` dispatch/sync/release wiring; confirmed internal HTTP is an explicit deployment mode and missing config disables dispatch.
+- Traced SEM main signed Platform API (submit/get/release), Inbox idempotency, ETag and response signing, private database and Runner identity service.
+- Inspected SEM Runner Data Channel PR #24 and R2 PR #28, exact-head CI, R1 review #25 and cross-repository review #26; preserved their Draft/review-gated status.
+- Traced AI-PM Artifact SDK adapter, pm-api env wiring, JWKS endpoint, file-service object flow and SeeCode generation trigger.
+- Identified the explicit Artifact delegation issuance persistence gap: current AI-PM adapter uses pure signing and does not persist delegation ID/JTI/expiry records.
+- Inspected Artifact main CI job outcomes and open Draft PR #30/#33; main fmt failed while build/test/clippy and Docker jobs passed; no exact-head Actions runs were returned for #30/#33.
+- Audited Linux main process core and Windows main .NET 10/WPF supervisor; distinguished local process supervision from unmerged SEM data-channel/identity client integration.
+- Reconciled mutual-key-rotation PRs #34/#17/#9: they were merged into non-main feature/design branches, not the three default branches.
+- Verified LMMS v1.9.0 tag and release notes, AI-PM lockfile package source/version and current LMMS main CI. GitHub Releases API still reports v1.8.0 as latest published release.
+- Updated the capability baseline with separate consumer SDK, service, Runner and LMMS integration statuses.
+
+Key findings:
+- AI-PM ↔ SEM SDK integration is real at the Platform submit/sync/release control-plane level, but Runner Data Channel V1 is still Draft PR-only; a complete default-branch end-to-end execution path is not yet established.
+- SEM main contains the signed Platform API and Runner identity service; Runner delivery/poll/receipt/observation work is not merged.
+- AI-PM ↔ Artifact SDK/API wiring exists, but the current pure signer lacks a persisted delegation issuance/revocation record path and remains a production hardening gap.
+- Artifact main exact-head CI failed the fmt job; clippy/build/test and Docker jobs passed. Open PR #30/#33 have no exact-head CI evidence.
+- Linux and Windows main branches have meaningful local process supervisors; their READMEs still gate SEM enrollment/data-channel integration.
+- LMMS internal 1.9.0 package resolution is proven by AI-PM Cargo.lock; do not equate internal Kellnr publication with a GitHub Release.
+- No local test, runtime deployment, or host execution was performed by this audit. Repository-reported deployment evidence is labeled as such.
+
 ## Objective and scope
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
