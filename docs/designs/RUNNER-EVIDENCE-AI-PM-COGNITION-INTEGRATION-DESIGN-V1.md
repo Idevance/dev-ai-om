@@ -44,7 +44,7 @@ These are audit anchors only. Implementation planning must refresh exact HEADs, 
 
 AI-PM currently has a repository-analysis route through `derive_projc_cognition` and `projc::propose_from_analysis`. This proves a governed repository-analysis → ProjC proposal path exists at the audited baseline. It does not prove SEM or either Runner is currently a ProjC evidence producer.
 
-The design may reuse ProjC's source/evidence/proposal governance only after a source-kind and intake contract is explicitly designed. At the audited source baseline, `projc::proposal.rs` has a closed `ORIGIN_KINDS` allowlist (`ai_agent`, `kb_memory`, `manual_input`, `requirement_change`, `conflict_resolution`, `repo_analysis`); the analysis handler creates `repo_analysis` proposals. There is no `runner_observation` origin in that baseline. Runner observations have different issuer, freshness, host scope and trust properties. Adding a Runner-origin path therefore requires an explicit ProjC domain/API/schema/audit/authorization change proposal, not merely calling `propose_from_analysis`.
+The design may reuse ProjC's source/evidence/proposal governance only after a source-kind and intake contract is explicitly designed. At the audited source baseline, `projc::proposal.rs` has a closed `ORIGIN_KINDS` allowlist (`ai_agent`, `kb_memory`, `manual_input`, `requirement_change`, `conflict_resolution`, `repo_analysis`); `projc.source.source_kind` has its own broader CHECK allowlist (including `product_cognition` and `repo_analysis`, alongside KB/requirement/manual/external source kinds). The analysis handler creates `repo_analysis` proposals. There is no `runner_observation` origin in that baseline. Runner observations have different issuer, freshness, host scope and trust properties. Adding a Runner-origin path therefore requires an explicit ProjC domain/API/schema/audit/authorization change proposal, not merely calling `propose_from_analysis`.
 
 ## 3. Responsibility and trust boundaries
 
@@ -112,7 +112,7 @@ Required logical fields:
 Requirements:
 - Canonical serialization and signature coverage must be specified; signatures cover all security-relevant fields and payload digest.
 - Distinguish Runner-to-SEM transport authentication, Runner-origin evidence attestation, and SEM receipt signature. A SEM receipt proves SEM accepted a particular payload; it does not independently prove the payload's host-side truth.
-- Specify key custody, rotation, revocation, signature algorithm agility and the exact bytes covered by each signature. If a Runner cannot securely protect a signing key, classify the result as authenticated transport plus supervisor-reported evidence, not hardware-backed attestation.
+- Align with the actual SEM Data Channel V1 contract before inventing a new signature layer: the draft reuses enrolled Runner identity plus key-version-bound PoP data sessions and SEM Service Identity signing, but does not define a separate Runner-signed evidence envelope. It also explicitly remains internal HTTP (not transport security) and excludes evidence-fetch endpoints. Distinguish authenticated channel/session, SEM durable receipt, and truth of the host observation. A SEM receipt proves acceptance of a payload, not correctness of the observation. Any additional Runner-signed evidence envelope, hardware attestation, or artifact-fetch channel is a new protocol extension requiring separate design and approval; do not silently add a parallel crypto stack.
 - Large logs/reports travel as bounded, content-addressed artifacts, not unbounded inline JSON.
 - The server assigns `received_at`; the Runner cannot backdate receipt.
 - Clock skew is recorded and handled; `observed_at` is not sufficient anti-replay protection.
@@ -181,7 +181,7 @@ A technical claim should include:
 5. AI-PM reconciles evidence to its Run control-plane state. A process exit is one lifecycle fact; it does not imply Delivery or acceptance.
 6. Delivery submission packages declared outputs and test evidence under the existing Delivery contract.
 7. Review evaluates the submitted evidence; human Acceptance remains a separate decision.
-8. A test or validation may be associated with a PC Feature/Scenario only after a PC-owned relationship/evidence contract is verified. The audited `ProjC implements` relation between `repository_module` and PC `feature_module` is an implementation mapping, **not** a test-validation evidence link. Existing PC evidence records do not by themselves prove that a Feature/Scenario-to-Run/Delivery validation association is implemented. Until that contract is verified or designed, keep the evidence in Run/Delivery and mark PC linkage as an open model gap.
+8. A test or validation may be associated with a PC Feature/Scenario only after a PC-owned relationship/evidence contract is verified. The audited `ProjC implements` relation between `repository_module` and PC `feature_module` is an implementation mapping, **not** a test-validation relation. However, PC already has a typed `pc.evidence` mechanism: `register_evidence` can attach `test_result` evidence to a specific PC object revision (including a Feature object revision) with commit/file locator and immutable evidence hash. What is not established is a first-class, strongly pinned Feature/Scenario-to-Run/Delivery association: the current evidence contract has no dedicated Run ID, delivery/attempt ID, verifier-definition revision, or environment snapshot fields. Therefore preserve Run/Delivery as the execution record and treat PC `test_result` as a governed evidence attachment, not proof that a complete Run-to-Scenario traceability contract exists.
 9. PC evidence association must not automatically create a new Feature/Scenario, mark a Feature complete, or publish a PC version. Any formal product cognition mutation uses the PC domain's own proposal/approval/publication lifecycle.
 
 ### 8.1 Validation strength vocabulary
@@ -414,15 +414,12 @@ Keep three separate proofs:
 - **Runner-origin integrity**: the evidence bytes were produced/endorsed under the Runner's enrolled key epoch.
 - **SEM receipt integrity**: SEM accepted a particular payload digest, identity, dispatch binding and receipt time.
 
-Candidate requirements:
-- Per-Runner unique credentials; no shared fleet secret.
-- Key epoch bound to enrollment record; rotation and revocation invalidate future submissions from old epochs.
-- Canonical serialization and digest/signature algorithm are versioned and covered by test vectors.
-- Signature covers evidence ID, issuer, key epoch, sequence, evidence class, subject/scope, source anchor, observed time, payload digest and artifact digests.
-- SEM receipt separately signs receipt ID, accepted payload digest, authenticated Runner identity, dispatch/run binding, server receipt time and validation result.
-- Key custody must be explicit. OS-protected local keys provide identity/integrity but not proof that a compromised host reports truth. Hardware-backed attestation is an optional stronger tier only if TPM/secure-enclave measurements and verifier policy are actually implemented and independently validated.
-- No hardware-attestation claim is permitted merely because the Runner is Linux or Windows.
-- Algorithm selection (for example, a modern asymmetric signature plus SHA-256-class digest) remains an architecture/security decision after checking existing SEM protocol constraints; do not silently add a parallel crypto stack.
+V1 trust profile must align with the actual SEM Data Channel V1 contract:
+- Use SEM's enrolled per-Runner credential and key-version-bound PoP session as the V1 channel identity; never create a second Runner identity store in AI-PM.
+- Treat the SEM receipt as durable acceptance/reconciliation evidence, not as cryptographic proof that the host's report is true.
+- The current Data Channel draft does not specify a Runner-signed payload envelope, artifact-fetch endpoint, or hardware attestation. These are explicit V2/extension candidates, not V1 assumptions.
+- Internal HTTP mode is plaintext on the controlled network segment and is expressly not transport security. Keep the deployment limitation visible; do not describe the channel as production-secure or mutually encrypted.
+- If an evidence-envelope extension is later approved, define key custody, key epoch, rotation/revocation, canonical serialization, digest/signature coverage, test vectors and compromise assumptions in SEM protocol authority first. Hardware attestation is a separate optional tier and must never be inferred from OS type.
 
 ### 18.5 Collection authorization and shared-host privacy
 
@@ -458,3 +455,10 @@ No cognition-ingestion implementation may start until all applicable gates are i
 9. Only after gates 1–8 pass may a read-only/quarantined ProjC evidence intake pilot be considered.
 
 The audit baseline's Draft PRs and mock-executor E2E do not satisfy these gates. Current PR state, exact HEAD and CI must be refreshed when the phase is actually authorized.
+
+Additional exact-baseline clarifications:
+- ProjC currently seeds three `object_type` values (`repository`, `tech_stack`, `repository_module`). Relationship and conflict are separate aggregates, not extra `object_type` values.
+- `projc.source.source_kind` has a nine-value allowlist in migration 0025; `projc.proposal.origin_kind` has a separate six-value allowlist. A Runner intake would need to extend the appropriate checks independently.
+- `projc.register_source` currently inserts without a natural-key uniqueness constraint; the historical contract treats one source per analysis as a call convention. `projc.evidence` has an evidence-identity unique constraint. The V1.1 idempotency proposal must preserve this asymmetry and require a transactional source idempotency ledger/constraint before retryable Runner ingestion.
+- PC `register_evidence` already supports `evidence_type='test_result'` attached to a specific PC object revision. It does not provide dedicated Run/Delivery/attempt/verifier/environment pins. Extend this typed evidence path rather than inventing an unrelated second evidence store.
+
