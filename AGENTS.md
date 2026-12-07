@@ -9,6 +9,15 @@ This repository is the independent specification and development-governance home
 - Source code, database migrations, tests, CI and runtime behavior remain authoritative in their implementation repositories.
 - A specification describes intended behavior. Current code may be incomplete or different; do not silently weaken the target specification to match code.
 
+## 1.1 Cognition-first context loading
+
+- Before any new feature discovery, analysis, design, planning, implementation dispatch or review, read `docs/cognition/README.md` and `docs/cognition/loading-policy.md`.
+- Load the relevant KB, Project Cognition (ProjC) and Product Cognition (PC) context before proposing a solution. Load all three domain indexes; retrieve only the relevant objects/documents for the task.
+- **Terminology is strict:** PC = Product Cognition; ProjC = Project Cognition. Never use PC to mean Project Cognition.
+- Also load related Requirements, Design Revisions, ADRs, Tasks, risks and open review reports.
+- Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
+- Follow `docs/governance/feature-development-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
+
 ## 2. Product and execution boundary
 
 AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
