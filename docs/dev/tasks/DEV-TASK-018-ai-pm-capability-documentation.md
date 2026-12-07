@@ -234,3 +234,17 @@ User explicitly authorized execution of the documentation and cognition-foundati
 - Treat an unmerged PR as current implementation.
 - Promote drafts/proposals to approved decisions.
 - Make destructive, security-sensitive or release actions.
+
+
+## Gap decomposition — 2026-12-07
+
+The source-backed audit tranches and S01–S05 traceability report have identified distinct follow-up work. Existing discovery ownership is retained; no duplicate SEM/Runner/Artifact discovery tasks were created.
+
+- [DEV-TASK-002 — SEM integration discovery](DEV-TASK-002-sem-integration-discovery.md): SEM Data Channel R3 review, G1 gates and default-branch status.
+- [DEV-TASK-003 — Runner integration discovery](DEV-TASK-003-runner-integration-discovery.md): Linux/Windows host integration and real process lifecycle evidence.
+- [DEV-TASK-004 — Artifact integration discovery](DEV-TASK-004-artifact-integration-discovery.md): Artifact API, SDK, grant and delivery chain discovery.
+- [DEV-TASK-019 — S04 Task Plan UI governance design](DEV-TASK-019-s04-task-plan-ui-governance-design.md): design-only decomposition of missing UI governance commands.
+- [DEV-TASK-020 — Artifact delegation issuance ledger design](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md): design-only durable grant issuance/revocation/audit contract.
+- [DEV-TASK-021 — S05 real Runner delivery and human Acceptance validation](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md): validation planning for the real SEM/Runner → Delivery → Review → human Acceptance chain.
+
+These follow-up records are not implementation authorization. DEV-TASK-018 remains **In progress** pending independent review of the documentation inventory and reproducibility of its principal evidence claims. No source tests, host execution or live acceptance were performed in this documentation tranche.
