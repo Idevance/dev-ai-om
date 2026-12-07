@@ -296,8 +296,8 @@ D-019-01 is approved. S04-UI-GOV-09 through S04-UI-GOV-12 are proposed V1 UI acc
 |---|---|---|
 | D-019-01: expose dependency edge editing in S04 UI? | Yes, task-scoped editor/inspector; keep graph canvas itself read-only | **Approved by Owner — 2026-12-07** |
 | D-019-02: allow materialization by any project-visible human after approval, or require a specific role? | Preserve existing backend authorization; do not invent a new role gate in UI | Confirm API behavior before implementation |
-| D-019-03: expose Mark Ready on Execution Readiness page? | Yes, separate human-only action after explicit Task selection and server confirmation | **Owner decision required** |
-| D-019-04: expose handoff preview in S04? | Yes as read-only eligibility/context preview; no Run dispatch | **Owner decision required** |
+| D-019-03: expose Mark Ready on Execution Readiness page? | Yes, separate human-only action after explicit Task selection and server confirmation | **Approved by Owner — 2026-12-07** |
+| D-019-04: expose handoff preview in S04? | Yes as read-only eligibility/context preview; no Run dispatch | **Approved by Owner — 2026-12-07** |
 | D-019-05: expose plan supersede in V1? | No; keep out until lifecycle/replacement UX has a separately approved requirement | Proposed default |
 | D-019-06: allow readiness waiver? | No generic waiver; no backend capability or approved policy observed | Not proposed |
 
@@ -305,9 +305,9 @@ D-019-01 is approved. S04-UI-GOV-09 through S04-UI-GOV-12 are proposed V1 UI acc
 
 1. **P0 — contract correctness:** verify exact DTOs/error payloads for submit, approval decision, materialize, mark-ready and handoff at the target source commit; fix the dependency remove frontend wrapper to require reason.
 2. **P1 — Task Plan governance:** wire submit/request approval/approval decision/materialize, with separate confirmations and read-after-write reconciliation.
-3. **P1 — readiness remediation:** deep-link blockers and add explicit human Mark Ready selection only after D-019-03 approval.
+3. **P1 — readiness remediation:** deep-link blockers and add the Owner-approved explicit human Mark Ready selection/confirmation flow.
 4. **P2 — dependency editor:** only after D-019-01 approval; reuse existing wrappers and backend checks.
-5. **P2 — handoff preview:** only after D-019-04 approval; ensure no Run is created.
+5. **P2 — handoff preview:** implement the Owner-approved read-only eligibility/context preview; ensure no Run is created.
 6. Add browser E2E cases and run them on exact implementation HEAD; separately record backend/API tests and current CI.
 
 ## 11. Known limits and unresolved evidence
