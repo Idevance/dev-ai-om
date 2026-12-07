@@ -31,7 +31,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | In progress；设计草案完成，等待 Owner 审查及产品决策 |
 | [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
 | [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | Proposed；验证计划，依赖 SEM/Runner 前置门槛 |
-| [DEV-TASK-023 — SEM Data Channel R3 并发问题修复](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | IMPLEMENTATION + VALIDATION + REVIEW | Proposed；等待 SEM Owner 授权，当前不允许实现 |
+| [DEV-TASK-023 — SEM Data Channel R3 并发问题修复](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | IMPLEMENTATION + VALIDATION + REVIEW | R3 修复及 exact-head 独立复审通过；等待 SEM 协议/合并门槛，不代表可集成 |
 
 DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。其他 Task 的执行须遵守各自的授权边界。
 
@@ -50,4 +50,4 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 - [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md) — draft for Owner review; not approved for implementation.
 
 
-DEV-TASK-023 是 SEM 仓库的上游协议并发修复任务；当前只登记修复要求和验收证据，不构成对 `smark-sem` 源码、迁移、协议或 PR 的实现授权。
+DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-head 独立复审；协议冻结、PR 合并、Runner/AI-PM 集成仍分别受各自门槛与授权约束。
