@@ -219,3 +219,17 @@ Validation-01 defines positive/negative scenarios for Project creation, no-repos
 - Re-audit current ai-pm default branch and migrations before any implementation proposal; the runtime inventory's migration 0059 / commit `7fc02cc7` is environment evidence, not the current implementation baseline.
 - Owner decisions D-01–D-06 are recorded in Design-01. No decision is implied by the draft.
 - No implementation Task is created or activated.
+
+
+## 15. Follow-on implementation Task proposal — DEV-TASK-028 (2026-12-08)
+
+Created [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md).
+
+- Status: **Proposed / inactive**; not implementation authorization.
+- Scope: additive S01 Command Center observability for PC identity / per-Repository ProjC / source-backed KB, plus explicit durable recovery for verify-to-intake submission failures before intake acceptance.
+- Compatibility: preserve existing eight InitItem keys, three required items, seven states, required-item semantics and `not_determinable` completion.
+- Safety: no automatic Repository binding, no blank KB/ProjC objects, no Legacy dual-write, no publication bypass.
+- Hard gate: if existing durable mechanisms cannot represent pre-acceptance intake failure, submit a focused persistence/migration design for Owner approval before applying a migration.
+- Activation dependencies: Owner accepts or explicitly defers D-01–D-06; PR #28 and stacked PR #29 are merged in order; current ai-pm source/migration baseline is re-audited.
+
+DEV-TASK-028 remains inactive. No implementation, source edits, migrations, database writes, Repository analysis or deployment were performed.
