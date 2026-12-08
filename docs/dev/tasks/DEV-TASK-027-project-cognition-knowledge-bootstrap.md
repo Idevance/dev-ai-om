@@ -166,3 +166,8 @@ The Owner's original question concerns the current Project portfolio, not only f
 - KB reconciliation only for real source-backed documents; no empty Memory/Document creation.
 
 No live inventory query, backfill write, ProjC re-analysis or KB publication is included in the current authorization.
+
+
+### Runtime inventory boundary
+
+The `Idevance/dev-ai-om` repository is the development-management/documentation home; its existence does not establish a corresponding AI-PM runtime `core.project`. The inventory must discover runtime Project IDs from the target AI-PM instance and must not infer them from GitHub repository registrations.
