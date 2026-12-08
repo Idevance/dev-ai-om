@@ -40,7 +40,7 @@ Rules:
 
 Suggested transitions: `Proposed → Ready → In Progress → In Review → Completed`; `In Progress ↔ Blocked`. `Cancelled` and `Superseded` are terminal. A return from `In Review` to `In Progress` must record the review findings.
 
-## Task Register
+## Operational status board\n\nSee [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.\n\n## Task Register
 
 以下按 Task ID 升序排列。状态描述的是记录当前状态，不自动授予执行、合并、部署、发布或验收权限。
 
@@ -72,7 +72,7 @@ Suggested transitions: `Proposed → Ready → In Progress → In Review → Com
 | [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In Progress · Authorized (audit only)；WorkPackage Persistence Specification V1.0 独立审查已完成，V1.1 已获 Owner 批准为实施设计基线；Domain Object Inventory 独立复审、Outbox 运行时验证和最终 source/API 对账仍待完成 |
 | [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 | [DEV-TASK-029 — Migrate AI-PM Service Contracts to crates.io Registry Dependencies](DEV-TASK-029-ai-pm-crates-io-contract-migration.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Blocked / Paused by Owner**；SEM 与 Artifact crates.io 发布工作流在发布前失败，等待修复及 Owner 明确恢复授权 |
-| [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Ready · Authorized**；修复 audit SSE、Task update、docproc Team/Tenant 越权边界，并验证 fixture/bootstrap 安全 |
+| [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Ready · Authorized**；follow-up 分支已创建但尚无安全修复提交，等待本地编码执行正式接手 |
 | [DEV-TASK-031 — Domain Object Target Model Closure](DEV-TASK-031-domain-object-target-model-closure.md) | ANALYSIS + DESIGN + DOCUMENTATION + REVIEW | Proposed · Not Authorized；依赖 DEV-TASK-027、030 收口，形成统一领域对象基线 |
 | [DEV-TASK-032 — WorkPackage Implementation Readiness Design](DEV-TASK-032-workpackage-implementation-readiness-design.md) | ANALYSIS + DESIGN + VALIDATION + REVIEW | Proposed · Not Authorized；依赖 DEV-TASK-031，整合 DEV-PLAN-002–006 并形成可实施包 |
 | [DEV-TASK-033 — Product Cognition Product-Scope Design Closure](DEV-TASK-033-product-cognition-product-scope-design.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed · Not Authorized；依赖 DEV-TASK-031，闭合 PC Product-scope 目标设计 |
