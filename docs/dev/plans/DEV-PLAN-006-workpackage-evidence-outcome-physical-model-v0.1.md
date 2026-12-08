@@ -88,7 +88,7 @@ Proposed fields:
 Constraints and behavior:
 - Composite FK to the exact evidence row, including tenant, project, WorkPackage, WorkPackage Revision and criterion.
 - Append-only: UPDATE/DELETE rejected by trigger and service boundary.
-- Unique source event identity within the evidence/source domain; unique operation identity for retries.
+- Unique `(tenant_id, project_id, evidence_id, source_domain, source_event_key)` for externally generated invalidations; unique `(tenant_id, project_id, operation_id)` for manual/system retries. The same source event may invalidate multiple distinct evidence rows, but cannot invalidate the same evidence row twice.
 - Duplicate delivery of the same source event returns the original invalidation record.
 - Reinstatement never removes invalidation. If a source becomes eligible again, record a new evidence row pinned to the new exact source revision/hash.
 - An invalidation only affects future evaluations. It never edits an earlier evaluation or Milestone acceptance snapshot.
@@ -96,6 +96,8 @@ Constraints and behavior:
 **Important access distinction:** loss of the current requester's permission to read a source is not, by itself, a global evidence invalidation. The adapter must not create an invalidation event merely because one actor receives access denied. It returns a non-disclosing authorization/visibility result and the evaluation cannot use content the actor is not allowed to inspect. A durable invalidation requires an authoritative source-domain withdrawal/retraction or an audited human decision.
 
 A newer source revision also does not automatically invalidate an older pinned revision. It is invalid only if the source domain explicitly declares the old revision invalid or the criterion's declared verification rule requires the latest revision.
+
+Evidence recording uses the same non-disclosing rule: if the actor cannot read the source under its own domain policy, reject the request without storing a guessed or caller-asserted source reference.
 
 ### 3.3 `delivery.work_package_outcome_evaluation`
 
@@ -219,7 +221,7 @@ Adapter result categories:
 - `eligible`: exact source object/revision exists, is visible to the evaluating actor, has an authoritative state accepted by the criterion, and its content hash/authority reference is captured.
 - `ineligible`: exact source is definitively withdrawn/retracted, invalid, hash-mismatched or otherwise disallowed by its own authority policy; return a stable reason without leaking inaccessible source content.
 - `temporarily_unavailable`: source could not be reliably checked; evaluation becomes indeterminate and is retryable.
-- Requester-specific access denial is a separate non-disclosing authorization result; it must not be persisted as global source invalidation.
+- Requester-specific access denial is a non-disclosing authorization failure: reject the evaluation request without persisting an evaluation result or revealing source existence/content. It must not be persisted as global source invalidation.
 
 Initial candidate adapters, subject to exact source-contract verification:
 - Repository commit/tree reference (immutable commit SHA and content/tree hash).
@@ -237,7 +239,7 @@ Within one transaction, under a WorkPackage row lock:
 1. Check the expected WorkPackage revision and active Project Member authorization.
 2. Resolve the exact immutable WorkPackage Revision and its criterion set.
 3. Validate the criterion manifest hash and supported verification contract versions.
-4. Revalidate every candidate evidence reference through its owning source adapter. A temporarily unavailable adapter makes the evaluation indeterminate; do not continue as if evidence were absent.
+4. Revalidate every candidate evidence reference through its owning source adapter. A temporarily unavailable adapter makes the evaluation indeterminate; do not continue as if evidence were absent. Requester-specific access denial aborts the command without persisting an evaluation or disclosing source details.
 5. Determine each criterion result using its declared typed operator. No free-form LLM judgement can directly produce a passed verdict.
 6. Persist the evaluation header, one result per criterion and exact evidence mappings.
 7. Canonicalize the snapshot: sort by criterion key/ID, then evidence ID; normalize typed values, operator version and source revision/hash; exclude timestamps and non-semantic display text from the content hash.
@@ -263,7 +265,7 @@ Stable replay:
 
 ## 8. Milestone acceptance relationship
 
-Keep `delivery.milestone_acceptance_evidence` separate from WorkPackage Outcome evidence mappings.
+Keep `delivery.milestone_acceptance_evidence` separate from WorkPackage Outcome evidence mappings. It is a separate acceptance snapshot, but it must use the same typed opaque source identity envelope (`evidence_domain`, `evidence_type`, `source_object_key`, `source_revision_key`, optional locator/hash/authority reference and adapter version). Do not retain a UUID-only generic external evidence target in this table either.
 
 A Milestone acceptance may cite:
 - a passed WorkPackage outcome evaluation (exact evaluation ID and snapshot hash);
@@ -293,7 +295,8 @@ The read model must distinguish historical evaluation from current lifecycle sta
 | `work_package_evidence` | Keep; replace UUID-only external source keys with canonical opaque source object/revision keys and pin authority/hash/adapter version |
 | `work_package_outcome_criterion` | Add typed verification projection fields |
 | `work_package` | Add current evaluation pointer |
-| Other 11 WorkPackage/Requirement/Milestone tables | No Evidence/Outcome semantic change |
+| `milestone_acceptance_evidence` | Retain its separate immutable acceptance mapping; use the same typed opaque source identity envelope for external evidence references |
+| Other 10 WorkPackage/Requirement/Milestone tables | No Evidence/Outcome semantic change |
 
 Four proposed additional tables:
 - `work_package_evidence_invalidation`
@@ -322,7 +325,7 @@ This is a proposed expansion from 14 to 18 tables. It is not approved by DEV-PLA
 |---|---|
 | Evidence identity | Exact source revision/hash pinned; mutable URL alone rejected; cross-tenant/project source denied |
 | Invalidation | Append-only; duplicate source event idempotent; same evidence may have multiple distinct invalidation events; reinstatement requires new evidence row |
-| Access | Requester access denial does not create global invalidation; source-domain visibility is never widened |
+| Access | Requester access denial aborts without a stored evaluation or global invalidation; source-domain visibility is never widened |
 | Criteria | Unknown operator rejected; unsupported version rejected; changed criterion requires new WP revision |
 | Evaluation | Missing required evidence fails; temporary adapter outage yields indeterminate; all required criteria pass before achievement |
 | Determinism | Input ordering does not change hash; same inputs/version produce same snapshot hash; changed source hash changes result |
