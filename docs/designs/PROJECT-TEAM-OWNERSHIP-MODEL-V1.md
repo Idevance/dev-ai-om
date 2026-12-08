@@ -30,12 +30,23 @@ A single owning Team is preferred over a team_project membership table because V
 
 ## 3. Target schema shape
 
-Illustrative target shape only; not executable migration SQL:
+The following is a target shape, not executable migration SQL. It reflects the actual baseline: `core.project` already has `UNIQUE(tenant_id,id)`, while `core.team` and `core.product` do not. Do not add a duplicate Project unique constraint.
 
 ```sql
+-- Composite anchors (Team and Product currently lack these).
 ALTER TABLE core.team
   ADD CONSTRAINT uq_team_tenant_id UNIQUE (tenant_id, id);
 
+ALTER TABLE core.product
+  ADD CONSTRAINT uq_product_tenant_id UNIQUE (tenant_id, id);
+
+-- Enforce Product's Team and Tenant as one relationship.
+ALTER TABLE core.product
+  ADD CONSTRAINT fk_product_team_tenant
+  FOREIGN KEY (tenant_id, team_id)
+  REFERENCES core.team (tenant_id, id);
+
+-- Project already has UNIQUE (tenant_id, id).
 ALTER TABLE core.project
   ADD COLUMN team_id uuid;
 
@@ -44,30 +55,43 @@ ALTER TABLE core.project
   FOREIGN KEY (tenant_id, team_id)
   REFERENCES core.team (tenant_id, id);
 
+-- Team membership and Product–Project links must not mix tenants.
+ALTER TABLE core.team_member
+  ADD CONSTRAINT fk_team_member_team_tenant
+  FOREIGN KEY (tenant_id, team_id)
+  REFERENCES core.team (tenant_id, id);
+
+ALTER TABLE core.product_project_link
+  ADD CONSTRAINT fk_product_project_link_product_tenant
+  FOREIGN KEY (tenant_id, product_id)
+  REFERENCES core.product (tenant_id, id),
+  ADD CONSTRAINT fk_product_project_link_project_tenant
+  FOREIGN KEY (tenant_id, project_id)
+  REFERENCES core.project (tenant_id, id);
+
 CREATE INDEX idx_project_team
   ON core.project (team_id, status);
 ```
 
-After existing Project ownership is reconciled and backfilled, make team_id NOT NULL for all active Projects. The exact constraint/index design must be reconciled with existing unique constraints, migration ordering and current schema before implementation.
+The exact migration must first inspect existing constraints, remove/replace redundant single-column FKs where appropriate, validate current rows, and avoid duplicating equivalent constraints. The dry-run ownership report is separate from a same-Tenant integrity report; both are required before DDL.
 
-The composite Tenant/Team foreign key prevents a Project from pointing at a Team in another Tenant. Runtime authorization must still check the authenticated human's current Team membership and active principal state.
+After ownership reconciliation and backfill, make `team_id` NOT NULL for every Project row, including closed/deleted historical Projects, so historical ownership remains unambiguous. The composite Tenant/Team FK prevents cross-Tenant ownership; runtime authorization must still check current human Team membership and active principal state.
 
 ## 4. Project lifecycle and ownership
 
 ### 4.1 Creation
 
-- Project creation must occur in an explicit Team context.
+- Project creation must occur in an explicit Team context; a user who belongs to multiple Teams must select one.
 - The server derives Tenant from authentication and validates that the human creator is a current member of the selected Team.
-- The server writes tenant_id and team_id together.
-- The Project's team_id is the canonical ownership boundary; it must not be accepted as an unchecked client assertion.
-- Project Member owner/member records may continue to record responsibility and assignment, but do not define ordinary human read visibility.
-
-Whether Project creation remains Team Owner-only or is opened to all Team Members must be reconciled with the existing Project creation contract before implementation. Recommendation: allow any active human Team Member to create a Project; create a responsibility owner record for traceability, not as an ACL.
+- The server writes tenant_id and team_id together; the client cannot assert an unchecked Team/Tenant pair.
+- Recommendation: any active human Team Member may create a Project. The creator is written as the initial Project `owner` for responsibility and lifecycle traceability, not as a read ACL.
+- Project Member rows remain useful for responsibility, assignment and reporting, but do not define ordinary human read visibility.
+- Agent assignments remain in `ai.project_agent_member`; do not recreate Agent membership as human Team ACL rows.
 
 ### 4.2 Ownership transfer
 
-- Team ownership transfer is a protected administrative operation.
-- It must validate both source and destination Team/Tenant membership and preserve audit history.
+- Team ownership transfer is a protected administrative operation. It is not part of ordinary collaboration.
+- It must validate source and destination Team/Tenant membership and preserve audit history. The source Team Owner initiates; the destination Team Owner must confirm before the transfer commits.
 - Transfer does not rewrite Product–Project links, PC/ProjC ownership or historical evidence.
 - A Project transfer can change which Team can read its current Project/ProjC data. The operation must be explicit, audited and transactionally consistent.
 - V1 does not support multiple owning Teams or automatic cross-Team sharing.
@@ -115,27 +139,30 @@ For each existing Project:
 
 Membership and principal state are checked server-side on each request. Formal confirmation rechecks membership inside the transaction so removal cannot race through a stale authorization check.
 
-## 7. Product–Project relationship rules
+## 7. Product, Product creation and Product–Project relationship rules
 
-- A Product may link to multiple Projects.
-- A Project may link to multiple Products.
+- A Product may link to multiple Projects within its owning Team.
+- A Project may link to multiple Products within its owning Team.
+- New links must be same-Tenant and same-Team; V1 does not create cross-Team associations.
+- Recommendation: any active human Team Member may create or withdraw a same-Team Product–Project link. Remove the old Product Owner ∩ Project Owner dual-authorization ceremony; keep membership, tenant, lifecycle and audit checks.
+- Product creation should likewise be available to any active human Team Member; the creator becomes initial Product Owner for lifecycle responsibility. Product Owner remains responsible for protected lifecycle actions.
 - Product–Project link does not determine Project owning Team.
-- A Project linked to a Product in another Team does not expose the Project or its ProjC to that Product's Team.
+- Existing links whose Product Team differs from the Project's proposed owning Team are data conflicts to reconcile; they do not expose either side to the other Team.
 - A user belonging to both Teams may see both domains and their explicit relationship.
 - A new Project-originated implementation/evidence assertion must be made by a human authorized in the Project's owning Team and must reference an active Product–Project link. The Product endpoint remains Product-owned.
 - If cross-Team product implementation visibility becomes a real requirement, design a dedicated, explicit sharing contract later; do not silently turn the link into an ACL.
 
 ## 8. Required tests
 
-1. Project creation requires an explicit Team context.
-2. Team Member can create a Project if that creation policy is adopted.
+1. Project creation requires an explicit Team context, including when the caller belongs to multiple Teams.
+2. Any active human Team Member can create a Project; creator becomes responsibility owner.
 3. Project.team_id must reference a Team in the same Tenant.
 4. Human Team Member can read a Project without a Project Member row.
 5. Same-Tenant human in another Team cannot read the Project.
 6. Human belonging to both Teams can read both independently.
 7. Project owner Team transfer is audited and changes visibility atomically.
 8. Project archive preserves ownership; deleted Project remains hidden.
-9. Product–Project link does not grant access to a different Team's Project.
+9. Product–Project links require the same owning Team and do not act as ACLs; a cross-Team legacy link is flagged for reconciliation.
 10. Agent assigned to Project A cannot read sibling Project B.
 11. Team removal during a formal write serializes correctly; removed user cannot commit a later write.
 12. Ambiguous backfill mappings fail closed and require explicit reconciliation.
@@ -150,3 +177,16 @@ This design does not authorize:
 - deployment or runtime permission changes.
 
 A later implementation task must include current source re-audit, dry-run mapping evidence, migration plan, rollback strategy and tests.
+
+
+## 10. Owner direction update — Team-wide collaboration (2026-12-08)
+
+The Team-wide baseline supersedes earlier Product/Project membership gates and the P4-02 dual-owner permission intersection for ordinary same-Team collaboration. The target rules are:
+
+- Team Member is sufficient for ordinary read and collaboration across all Team-owned Products and Projects.
+- Team Member may create Projects and Products. The creator becomes the initial responsibility/lifecycle owner; this does not create a separate read grant.
+- Team Member may create/withdraw a Product–Project association when both aggregates belong to the same Team and Tenant. Keep the active/withdrawn history model and require an active link for new Project-originated implementation/evidence assertions.
+- Cross-Team Product–Project links are not supported in V1. Existing cross-Team links must be reported and explicitly reconciled, not used to infer ownership.
+- Product/Project lifecycle transitions, Team membership administration and Team ownership transfer remain protected operations.
+
+This update is target policy only. It does not authorize migration, backfill, source changes or live permission changes.
