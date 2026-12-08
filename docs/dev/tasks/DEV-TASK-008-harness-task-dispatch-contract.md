@@ -112,3 +112,8 @@
 ## Migration Note — 2026-12-07
 
 The original documentation implementation was prepared on [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40), source branch HEAD `30528fe039c7c1414b8a018dd6ad6717bd3b94b8`. It is being integrated into the canonical development-management repository through [dev-ai-om PR #1](https://github.com/luqizheng/dev-ai-om/pull/1). The source PR is retained as provenance and is not the activation gate; the standard remains Proposed until the target PR is merged and the project owner explicitly confirms activation.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Review** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
