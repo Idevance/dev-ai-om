@@ -12,6 +12,7 @@
 - Prerequisite design: [DEV-TASK-027 Design-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md)
 - Prerequisite validation: [DEV-TASK-027 Validation-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-VALIDATION-01.md)
 - Independent review: [DEV-TASK-027 REVIEW-01](../reports/DEV-TASK-027-REVIEW-01-independent-design-review-2026-12-08.md)
+- Current-source re-audit and implementation plan: [DEV-TASK-028 source re-audit](../reports/DEV-TASK-028-current-source-reaudit-and-implementation-plan-2026-12-08.md)
 
 ## 1. Objective
 
@@ -23,7 +24,7 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
 
 ### A. Command Center read-model observability
 
-1. Re-audit the exact AI-PM default branch, migrations, frontend callers and current Command Center contracts at Task activation time.
+1. Re-audit the exact AI-PM default branch, migrations, frontend callers and current Command Center contracts at Task activation time. Initial re-audit completed at source baseline `3354921c992171343e7c285043942ee856327588`; see the linked report. Repeat against the actual implementation checkout before source edits.
 2. Extend the existing read-only Command Center projection with optional/additive indicators for:
    - PC Profile/Vision identity baseline (skeleton presence versus published content maturity);
    - ProjC technical cognition per Repository, anchored to the effective selected/confirmed commit;
@@ -49,12 +50,12 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
 
 1. Trace current verify, version-confirmation and manual-analysis paths, including existing `repo_verify`, `repo_confirm` and `repo_analyze` idempotency key families.
 2. Identify the exact failure window where verification is committed but intake submission fails before an `intake_record` / task is accepted.
-3. Inspect existing durable operation, audit, outbox and intake mechanisms before proposing persistence.
+3. Inspect existing durable operation, audit, outbox and intake mechanisms before proposing persistence. Initial re-audit found `governance.audit_log.after_data` as a candidate no-migration failure locator; validate schema/trigger/write behavior before implementation.
 4. Provide an explicit same-Repository/same-commit retry operation. Re-running Verify at the same HEAD is not sufficient under the current same-HEAD guard.
 5. Preserve the failed commit anchor and distinguish it from a newer observed HEAD or selected/confirmed commit.
 6. Retry must reuse the logical identity for the failed pre-acceptance submission; deliberate manual re-analysis remains a separate trigger with existing semantics.
 7. Ensure retry is tenant/project/repository scoped, authorized and auditable; it must not bypass the open-report guard, human commit-adoption decision or ProjC publication gate.
-8. If existing durable mechanisms cannot represent the pre-acceptance failure, produce a focused schema/operation design and stop for Owner approval before applying a new migration. Do not silently invent a new ledger/table.
+8. Initial recommendation: record the exact failed commit and `repo_verify` key in append-only `governance.audit_log.after_data`, then retry through an explicit route using the same key. This is a design candidate, not yet implemented or fully validated. If audit persistence cannot meet the required guarantees, produce a focused schema/operation design and stop for Owner approval before applying a new migration. Do not silently invent a new ledger/table.
 9. Correct misleading retry documentation/comments as part of implementation if behavior changes.
 
 ## 3. Non-goals
@@ -83,10 +84,10 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
 
 ## 5. Deliverables
 
-1. Current-source and frontend caller re-audit with exact commit/migration baseline.
+1. Current-source and frontend caller re-audit with exact commit/migration baseline — first pass recorded in the linked DEV-TASK-028 re-audit report.
 2. Command Center API/read-model mapping for PC, per-Repository ProjC and source-backed KB indicators.
 3. Frontend presentation and i18n changes, if needed, without breaking existing InitItem consumers.
-4. Durable intake-submission failure/retry design; if an existing ledger cannot support it, a separate migration proposal for Owner approval.
+4. Durable intake-submission failure/retry design; initial no-migration audit-log approach recorded in the linked report; if validation shows existing persistence is insufficient, a separate migration proposal for Owner approval.
 5. Explicit same-commit retry command/service and audit trail, if approved.
 6. Unit, integration, API authorization, migration (if any), frontend and E2E tests.
 7. Updated capability documentation and exact-head validation report.
