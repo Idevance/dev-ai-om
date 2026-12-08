@@ -14,7 +14,7 @@
 
 ## 1. Objective
 
-Complete the current-state trace and produce a reviewable target contract for Project creation/bootstrap across:
+Complete the current-state trace and produce a reviewable target contract for both existing-Project reconciliation and new Project creation/bootstrap across:
 - PC — Product Cognition.
 - ProjC — Project Cognition.
 - KB — Knowledge Base.
@@ -32,7 +32,8 @@ The goal is to extend existing domain capabilities correctly, not create duplica
 6. Inventory active legacy `ai.project_knowledge` readers/writers, UI routes and context-injection paths; define a safe reconciliation boundary.
 7. Define idempotency, retry, transaction/failure semantics, tenant/project isolation, human approval and initialization progress/read-model behavior.
 8. Produce a target bootstrap sequence, API/application boundaries, lifecycle and E2E acceptance matrix.
-9. Update dev-ai-om capability evidence and indexes only after the relevant evidence is verified.
+9. Design a read-only inventory and dry-run reconciliation plan for existing Projects, including safe use of the existing idempotent PC singleton backfill helper.
+10. Update dev-ai-om capability evidence and indexes only after the relevant evidence is verified.
 
 ## 3. Non-goals
 
@@ -73,6 +74,7 @@ Observed implementation baseline: ai-pm commit `3354921c992171343e7c285043942ee8
 
 - Every asserted current behavior cites exact source, migration or test evidence and commit.
 - PC, ProjC and KB remain separate authority domains; no duplicate schema/object proposal is introduced without a demonstrated gap and approved design.
+- Existing Projects can be inventoried without writes; PC skeleton gaps can be identified and safely backfilled only under explicit project-scoped authorization.
 - Project creation without repositories has a defined valid state and does not fabricate repository/tech-stack facts.
 - Repository connection produces evidence-pinned ProjC candidates only through the governed path.
 - KB initialization does not manufacture empty Documents/Memories or bypass confirmation/publication.
@@ -107,6 +109,7 @@ Not authorized:
 
 ## 9. Execution plan
 
+0. **AUDIT-00 — Existing Project inventory:** define read-only inventory fields, classify PC/ProjC/KB/legacy cognition states and produce a dry-run backfill matrix; no live writes.
 1. **AUDIT-01 — Project creation call graph:** production REST entry `POST /v1/pm/projects` and both owned bootstrap variants traced; transaction side effects and post-commit description write recorded. Further UI caller verification remains.
 2. **AUDIT-02 — ProjC path:** repository create/bind → verify (HEAD advanced) or manual analyze → snapshot intake → KB Document/Revision draft → PC/ProjC source/evidence → ProjC object drafts → `propose_from_analysis` → report-close publication traced. Cold-start Project Import is a separate pipeline and does not imply ProjC population.
 3. **AUDIT-03 — KB path:** source/document/revision → confirmation/publication → indexing/retrieval; Memory proposal/review and missing extraction path.
@@ -132,6 +135,7 @@ Completed evidence:
 Still open:
 - Verify frontend project-creation and repository-verification callers plus post-create initialization UI/read-model integration.
 - Complete retry/failure and multi-repository behavior trace, including verify's retained-success behavior when snapshot intake submission fails.
+- Design a read-only inventory and dry-run reconciliation for current Projects; the existing `pc::ensure_product_singletons` helper is idempotent but has no public bulk-backfill API evidenced in this audit.
 - Enumerate all legacy cognition reads/writes and establish a non-breaking migration/retirement plan.
 - Resolve product-wide PC ownership and Team-wide KB Document/Memory ownership as explicit separate architecture decisions.
 - Produce target bootstrap sequence and failure/idempotency/E2E contract, then obtain independent review.
@@ -150,3 +154,15 @@ The production path is now traced through:
 - Cold-start `/imports` is a distinct workflow and must not be conflated with the ProjC snapshot path.
 
 See §10 of the linked audit for source references and precise qualifications.
+
+
+### Existing-project scope refinement
+
+The Owner's original question concerns the current Project portfolio, not only future Project creation. DEV-TASK-027 therefore includes:
+- A read-only inventory of existing Projects and their PC Profile/Vision, ProjC repository/evidence/version, KB Document/Memory and legacy cognition state.
+- A dry-run classification of missing, current, stale, conflicting and unknown data.
+- A proposed idempotent PC skeleton backfill using the existing `pc::ensure_product_singletons` helper where appropriate.
+- Per-repository ProjC refresh only from verified commit-pinned snapshots.
+- KB reconciliation only for real source-backed documents; no empty Memory/Document creation.
+
+No live inventory query, backfill write, ProjC re-analysis or KB publication is included in the current authorization.
