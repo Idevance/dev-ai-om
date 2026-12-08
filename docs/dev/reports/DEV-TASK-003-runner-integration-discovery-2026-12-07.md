@@ -3,7 +3,7 @@
 - Goal: DEV-GOAL-001
 - Task: DEV-TASK-003
 - Observed: 2026-12-07
-- Status: Initial investigation complete; host integration and real E2E remain blocked
+- Status: Discovery evidence refreshed; host integration and real E2E remain downstream blockers
 - Repositories: luqizheng/smark-window-runner, luqizheng/smark-linux-runner, luqizheng/smark-sem
 - Coverage: default branch HEADs, selected feature branches, README/plan/architecture docs, source tree and review artifacts. Not a fresh-clone build or real machine execution test.
 
@@ -113,3 +113,26 @@ Existing identity fixtures, mock tests, local machine tests and SEM server-side 
 ## 9. Authorization and limitations
 
 Read-only investigation only. No Runner source, branches, PRs, CI or deployments were changed. Reported test counts are attributed to repository reports; this investigation did not reproduce the builds/tests or access physical Windows/Linux machines. This report does not certify security, production readiness or end-to-end execution.
+
+## 2026-12-08 discovery evidence refresh
+
+The current default-branch anchors were rechecked and remain:
+
+- Windows Runner main: `1203a07472177485f56e3d086225e2fc8f06b460`.
+- Linux Runner main: `0e135683adf4744a845b8d80a33857c07287e264`.
+- SEM main: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`.
+- Windows identity R2 branch: `da5e49b4f38572e6824af274d584396508597ea0` (not merged; no PR).
+- Linux identity R2 branch: `7d90146a6a59dfe15725462db3d51c875b648891` (not merged; no PR).
+- SEM PR #28 Data Channel server implementation remains Open / Draft / unmerged at exact head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; its R3 concurrency review and exact-head CI passed, but this does not create Runner clients.
+
+The source/test evidence remains deliberately separated by OS:
+
+- Windows main contains the .NET 10/WPF Supervisor, Job Object containment, durable journal and resource telemetry. The README reports 232 tests; this discovery did not execute them. Representative source-level tests are linked in the [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md).
+- Linux main contains the local process/cgroup supervision foundation and launch-before-exec work. Main exact-head Actions run [47534706206](https://github.com/luqizheng/smark-linux-runner/actions/runs/47534706206) succeeded; the earlier identity R2 branch run [47535796118](https://github.com/luqizheng/smark-linux-runner/actions/runs/47535796118) is branch-only evidence and does not prove daemon integration.
+- Neither OS has a Data Channel client or an operational SEM identity host/daemon integration path on main. Neither has a real SEM → Runner → Harness process lifecycle E2E.
+
+### Discovery completion boundary — Owner-approved 2026-12-08
+
+The Owner approved the distinction between **Discovery Complete** and **Integration Accepted**. For this read-only Task, Discovery Complete requires exact main/proposal branch baselines, OS-by-OS evidence for identity/Data Channel/host wiring/process supervision/cancellation/recovery/execution ownership, compatibility and test/CI/review references, and explicit unknowns for single-Computer exclusivity, process exit, uncertainty/quarantine and restart recovery.
+
+Reviewed host/daemon integration, ratified Data Channel clients, verified single-executor/process lifecycle behavior and real success/failure/recovery E2E belong to separately authorized downstream implementation/validation work. They are not prerequisites for closing a completed discovery. This addendum does not change Task status or authorize any integration action.
