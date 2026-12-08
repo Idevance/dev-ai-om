@@ -1,6 +1,6 @@
 # DEV-PLAN-003 — WorkPackage Executable DDL Package (Design Candidate 0.2)
 
-- Status: **PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE**
+- Status: **HISTORICAL PROPOSED TECHNICAL PACKAGE — SUPERSEDED BY V0.3 — NOT EXECUTABLE DDL**
 - Version: 0.2
 - Date: 2026-12-08
 - Parent baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved domain/persistence design
@@ -9,6 +9,8 @@
 - Source evidence baseline (rechecked): [Idevance/ai-pm master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Repository workflow: `dev-ai-om/mainline-only`
 - Scope: consolidate the executable-DDL design contracts, key graph, deferred invariants, transaction protocols, migration ordering and test gates.
+
+> **Historical-use notice:** This document records the original 14-table technical proposal. Its table inventory and earlier Evidence/Outcome model are superseded by Owner-approved DEV-PLAN-006 V0.2 and current DEV-PLAN-004 V0.4 / DEV-PLAN-003 V0.3. Do not use the 14-table inventory as the current implementation input. Individual source findings may be reused only after revalidation against the exact current source and the current approved design chain.
 - Authority: this is a technical proposal derived from the approved V1.1 logical model. It does not amend V1.1, authorize implementation, reserve a migration number, or authorize a production operation.
 
 > **Important:** SQL fragments in this package are constraint patterns / pseudocode, not a runnable migration. Exact current catalog definitions, FK target keys, migration directory contents, SQLx runner behavior and staging operational budgets must be revalidated against the exact implementation HEAD before this package can be frozen.
