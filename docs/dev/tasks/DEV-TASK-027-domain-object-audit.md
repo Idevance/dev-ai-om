@@ -413,7 +413,7 @@ Deliverable: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specificati
 ### Independent review of the persistence specification
 
 - [DEV-REVIEW-001 — WorkPackage persistence specification independent review](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md) reviewed V1.0 and recorded five P1 plus two P2 findings.
-- DEV-PLAN-002 V1.1 incorporates the specification-level corrections; it remains Proposed pending Owner approval and is not implementation authorization.
+- DEV-PLAN-002 V1.1 incorporates the specification-level corrections and was approved by the Owner as the implementation design baseline on 2026-12-08. This is not implementation authorization.
 - This review covers the persistence/migration specification only. It does **not** close DEV-TASK-027's separate independent review of the Domain Object Inventory / Sharing Analysis, nor the Outbox runtime replay/unknown-version and final source/API reconciliation criteria.
 
 **Status remains Proposed technical specification.** This document is not approved for implementation. DEV-TASK-027 remains In progress because independent review, runtime Outbox replay/unknown-version validation and final source/API reconciliation remain open. DEV-TASK-028 remains Proposed/inactive. No AI-PM source, schema, migration, database, API/MCP/UI, runtime configuration or PR was changed.
