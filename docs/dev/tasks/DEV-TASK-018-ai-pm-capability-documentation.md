@@ -258,3 +258,14 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Reconciled that DEV-TASK-001–006 and the DEV-TASK-018 audit tranches already cover current-state discovery; no duplicate discovery Task is required.
 - Identified the remaining cross-ecosystem gap: reconstruct the pre-`dev-ai-om` historical evolution from commit histories, tags/releases, canonical documents and cross-repository dependency transitions. Current-state snapshots alone are insufficient for AI-PM Ecosystem Baseline V1.0.
 - This refresh did not execute source tests, change implementation repositories, modify PRs, or verify deployed runtime behavior.
+
+
+### 2026-12-08 — Pre-dev-ai-om historical reconstruction (initial tranche)
+
+- Extended the ecosystem inventory with a selected commit-based chronology across all seven implementation repositories.
+- Confirmed from AI-PM README and history that the current `ai-pm` repository was formerly `smark-pm`; its repository history was retained. The sampled history reaches the initial platform workspace scaffold on 2026-10-29.
+- Confirmed LMMS history predates the current AI-PM integration and includes service/SDK evolution from at least 2026-07.
+- Identified the late-November standalone splits for SEM and Artifact Service, and the early-December dedicated Linux Runner, Windows Runner and SMARK-MCP repositories.
+- Identified the 2026-12-02 four-repository preview integration as a historical topology that predates the Runner/MCP split; it is not evidence that the later seven-repository topology is E2E complete.
+- Preserved exact commit links for initial bootstraps, migration consolidation, PA-07 baseline, Cognivance rebrand, Artifact SDK work, Runner platform pivot and SMARK-MCP architecture freeze.
+- Remaining work: inspect the source documents/migrations behind each milestone, validate merge ancestry and dispositions of pre-split execution paths, and distinguish historical local/runtime reports from current reproducible evidence.
