@@ -57,7 +57,7 @@ Loaded for this task:
 - [Cognition / Retrieval audit](../../capabilities/audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md)
 - [Project Bootstrap current-state audit](../../capabilities/audits/PROJECT-COGNITION-BOOTSTRAP-CURRENT-STATE-2026-12-08.md)
 
-Observed implementation baseline: ai-pm commit `3354921c992171343e7c285043942ee856327588`. The exact code paths inspected are linked in the audit report. Product/architecture design records not migrated to dev-ai-om remain authoritative in ai-pm.
+Observed implementation baseline: ai-pm commit `3354921c992171343e7c285043942ee856327588`. The exact production create route, bootstrap transaction, ProjC repository-analysis consumer and legacy project-knowledge read/write path are now traced in the audit report. Product/architecture design records not migrated to dev-ai-om remain authoritative in ai-pm.
 
 ## 5. Deliverables
 
@@ -107,10 +107,10 @@ Not authorized:
 
 ## 9. Execution plan
 
-1. **AUDIT-01 — Project creation call graph:** enumerate REST/UI entry points, bootstrap variants, transaction boundary and initialization side effects.
-2. **AUDIT-02 — ProjC path:** repository binding/import/discovery → source/evidence → draft/proposal → human approval/publication.
+1. **AUDIT-01 — Project creation call graph:** production REST entry `POST /v1/pm/projects` and both owned bootstrap variants traced; transaction side effects and post-commit description write recorded. Further UI caller verification remains.
+2. **AUDIT-02 — ProjC path:** repository snapshot analysis → KB-document source pins in PC/ProjC → ProjC object/evidence drafts → `propose_from_analysis` → report-close publication traced. Repository binding/import trigger and retry boundaries remain to verify.
 3. **AUDIT-03 — KB path:** source/document/revision → confirmation/publication → indexing/retrieval; Memory proposal/review and missing extraction path.
-4. **AUDIT-04 — Legacy path:** enumerate `ai.project_knowledge` readers/writers and context/UI dependencies.
+4. **AUDIT-04 — Legacy path:** primary writer (`repo_cognition.rs`), REST decision gate, knowledge read endpoint, CognitionPage and AI context-injection dependency identified. Full reader/writer enumeration and retirement/transition constraints remain.
 5. **DESIGN-01 — Target contract:** sequence, ownership, idempotency, failure/retry, authorization and read model.
 6. **VALIDATION-01 — Acceptance matrix:** empty project, connected repositories, multiple repositories, retry, cross-project denial, human gates and legacy coexistence.
 7. **REVIEW-01 — Independent review:** review exact documentation commit and evidence references; resolve findings before implementation planning.
@@ -118,3 +118,22 @@ Not authorized:
 ## 10. Status
 
 Active for discovery, analysis and design. Implementation is explicitly out of scope and requires a separate Task plus explicit Owner activation.
+
+
+## 11. Progress update — 2026-12-08
+
+Completed evidence:
+- Production project-create route `POST /v1/pm/projects` and owned bootstrap call graph.
+- Same-transaction PC Profile/Vision identity initialization.
+- ProjC repository-analysis derivation, source/evidence registration, proposal creation and formal publication boundary.
+- Legacy `ai.cognition_run` / `ai.cognition_item` / `ai.project_knowledge` path, including the current human decision-context gate and its continued REST/UI/context-injection consumers.
+- KB Document publication/indexing and separate Memory proposal/review lifecycle, with no automatic document-to-memory extraction established by the audited path.
+
+Still open:
+- Verify frontend project-creation callers and post-create initialization UI/read-model integration.
+- Trace repository binding/import/discovery triggers, retries and multi-repository behavior.
+- Enumerate all legacy cognition reads/writes and establish a non-breaking migration/retirement plan.
+- Resolve product-wide PC ownership and Team-wide KB Document/Memory ownership as explicit separate architecture decisions.
+- Produce target bootstrap sequence and failure/idempotency/E2E contract, then obtain independent review.
+
+The current PR contains documentation and task registration only. No ai-pm source, schema or runtime changes were made.
