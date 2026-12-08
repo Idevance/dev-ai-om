@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-025`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Proposed — inactive pending ADR approval, package-name resolution and explicit Owner activation**
+- Status: **Proposed — inactive pending ADR approval and explicit Owner activation**
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
@@ -18,13 +18,9 @@ The Artifact Service server and service-owned contract crate remain in the Artif
 
 ## 2. Mandatory package-name resolution
 
-The Owner discussion used the name `idevance-artifact-sdk`, while the current AI-PM PR #49 and Artifact Service PR #36 identify the consumer crate as `idevance-artifact-client` and the separate contract crate as `idevance-artifact-contract`.
+The Owner confirmed on 2026-12-08 that `idevance-artifact-client` is the correct client SDK package name. Current AI-PM PR #49 and Artifact Service PR #36 use `idevance-artifact-client` for the client crate and `idevance-artifact-contract` for the separate contract crate.
 
-Before any move or rename:
-1. Inspect the exact package names and paths on Artifact Service PR #36 and AI-PM PR #49.
-2. Confirm whether `idevance-artifact-client` is the intended client SDK and whether the Owner intends to rename it to `idevance-artifact-sdk`.
-3. Record the resolved package name and compatibility impact in the Task execution report.
-4. Do not rename a published package, Cargo package, Rust library target or public import path without explicit Owner approval.
+Package identity is resolved: use `idevance-artifact-client` as the Cargo package name. Do not use `idevance-artifact-sdk` and do not rename the Cargo package, Rust library target or public import path.
 
 ## 3. Scope
 
@@ -40,7 +36,7 @@ Before any move or rename:
 
 - Do not move Artifact Service server code or its contract source.
 - Do not change Artifact API semantics or data model.
-- Do not silently rename the client package.
+- Preserve the confirmed package name `idevance-artifact-client`; do not rename it.
 - Do not publish crates, create tags/releases, deploy or modify production.
 - Do not merge PRs automatically or modify unrelated registry policy.
 
@@ -57,12 +53,12 @@ Before any move or rename:
 - AI-PM consumers resolve it through a local path dependency.
 - No obsolete temporary Git patch remains for this SDK.
 - The service-owned contract dependency remains correctly sourced.
-- Package name and public Rust API compatibility are preserved or changed only under explicit Owner approval.
+- The package name remains `idevance-artifact-client`; public Rust API compatibility is preserved unless a separate explicit Owner approval authorizes a change.
 - Relevant Cargo checks/tests/Clippy and exact-head CI pass, or inherited failures are separately evidenced and classified.
 - No Artifact Service implementation, Digua registry policy, release or deployment scope is changed.
 
 ## 7. Dependencies and authorization
 
-- Dependencies: ADR-IDE-001 approval; package-name resolution in §2.
+- Dependency: ADR-IDE-001 approval. Package-name resolution is complete: `idevance-artifact-client`.
 - This Task is Proposed and inactive. Its creation does not authorize source edits, commits, pushes, PR creation, merge, publication or deployment.
 - Implementation requires explicit Owner activation and must follow the repository's Git authorization discipline.
