@@ -15,7 +15,7 @@ This directory contains evidence-backed candidate content for the AI-PM project.
 |---|---|---|---|
 | PC | [AI-PM product profile and vision](pc-product-profile-and-vision.md) | `product_profile`, `product_vision`; proposed `business_capability` map | Draft candidate |
 | ProjC | [AI-PM repository cognition](projc-repository.md) | `repository`; technology and module candidates | Draft candidate |
-| KB | [AI-PM orchestration and execution boundary](kb-orchestration-boundary.md) | Existing KB document/revision model | Draft candidate |
+| KB | [AI-PM orchestration and execution boundary](kb-orchestration-boundary.md) | `kb.document` with `doc_type=knowledge` | Draft candidate |
 
 ## Scope and authority constraints
 
@@ -38,6 +38,6 @@ This directory contains evidence-backed candidate content for the AI-PM project.
 
 - Verify every candidate claim against the linked source and exact commit.
 - Resolve the project-scoped versus product-wide PC authority question through the appropriate product/architecture decision; do not silently reinterpret the current schema.
-- Confirm the intended KB category against the actual KB taxonomy before formal ingestion.
+- Use the existing `knowledge` document type; confirm the final document identity and publication path before formal ingestion.
 - Review ProjC module boundaries from source paths, public interfaces, owned data and tests before creating individual `repository_module` objects.
 - Only after human confirmation should the appropriate domain service/API create and publish formal records.
