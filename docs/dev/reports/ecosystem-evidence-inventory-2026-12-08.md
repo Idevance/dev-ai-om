@@ -121,6 +121,48 @@ The next historical pass must:
 
 Do not use the date `dev-ai-om` was created as the start of the product's history. The source repositories and their earlier documents/commits are the primary historical evidence.
 
+### 7.1 Selected historical chronology
+
+The following milestones are based on Git commit history and current repository documentation. They establish a defensible chronology, not a complete audit of every historical change.
+
+#### AI-PM / original smark-pm platform
+
+- **2026-10-29 — original platform workspace:** commit [`daed051c1c058d0537b31e11d284f12904a8e520`](https://github.com/luqizheng/ai-pm/commit/daed051c1c058d0537b31e11d284f12904a8e520) scaffolds the `ai-pm-platform` workspace and core schema migration. The same day's follow-up adds idempotent inbound event ingestion.
+- **2026-11-08 — migration consolidation:** [`0e1c2dbd97f8a47151892d0b4e5bc9fff6c96046`](https://github.com/luqizheng/ai-pm/commit/0e1c2dbd97f8a47151892d0b4e5bc9fff6c96046) squashes migrations 0001–0065 into `0001_baseline.sql`. This is an important schema-history boundary: later migration numbers restart and must not be mistaken for the original chronology.
+- **2026-11-13 — documentation organization:** [`7996b4c23b`](https://github.com/luqizheng/ai-pm/commit/7996b4c23b) reorganizes `docs/` into topical and scenario structures. The current docs index reports a substantial prior corpus (architecture, audits, product scenarios, acceptance and runbooks); its counts are historical snapshot values, not current inventory.
+- **2026-11-20 — PA-07 architecture baseline:** [`ecb1ce2ef74544a02c60bee6f872126a9e4bd7c5`](https://github.com/luqizheng/ai-pm/commit/ecb1ce2ef74544a02c60bee6f872126a9e4bd7c5) records the PA-07 V1.0 architecture baseline and implementation specification, including Task execution orchestration, dependency DAG, review/consultation states and fail-closed human-decision boundaries.
+- **2026-11-21–25 — Artifact architecture and split preparation:** the AI-PM architecture decision index records ART-00 audit, ART-01 API/data-model contract and ART-02 verification work during this period. These are pre-`dev-ai-om` source-repository architecture records, not new work created by the development-management repository.
+- **2026-11-29 — Cognivance rebrand:** [`fe6bf54e0315bff3213bdbf713da7f33a0cf8d56`](https://github.com/luqizheng/ai-pm/commit/fe6bf54e0315bff3213bdbf713da7f33a0cf8d56) changes the platform's user-visible brand. The current README explicitly says the repository was formerly named `smark-pm` and that repository identity/history/tags were retained. Therefore the old platform history belongs to the current `ai-pm` repository lineage.
+- **2026-12-02 — four-repository preview integration:** [`9018b816bcabf01c08ac789f014cffb7e8a29b09`](https://github.com/luqizheng/ai-pm/commit/9018b816bcabf01c08ac789f014cffb7e8a29b09) records SEM and Artifact preview integration, JWKS/output proxy and full-dev Compose wiring.
+- **2026-12-02 — LMMS 1.9.0 adoption:** [`0faba2c06b35759408e493399c09678ff9a1908a`](https://github.com/luqizheng/ai-pm/commit/0faba2c06b35759408e493399c09678ff9a1908a) records the integration changes for LMMS 1.9.0 and MCP permission decoupling.
+- **2026-12-06–07 — development governance extraction:** the source history records the creation and subsequent move of `docs/dev/` governance to `dev-ai-om`; the source repository then archives legacy development-governance references and points to the new documentation authority. This is a governance-location change, not the start of AI-PM development.
+
+#### LMMS platform services
+
+- LMMS commit history sampled from the current default branch reaches back to at least **2026-07-01**; this predates the current AI-PM and standalone integration repositories.
+- **2026-10-30 — server-only framework direction:** [`c846b5ee824a4a8b4b8d6fd765e96a9d126e7c5f`](https://github.com/luqizheng/lmms/commit/c846b5ee824a4a8b4b8d6fd765e96a9d126e7c5f) removes the embedded frontend/CMS-sync direction and consolidates the server-only framework and SDK distribution model.
+- **2026-11-09 — Token Service bootstrap:** commit [`8e688213fe`](https://github.com/luqizheng/lmms/commit/8e688213fe) records persisted bootstrap-token and admin Web UI work.
+- **2026-11-23 — internal registry distribution:** [`4e03172649`](https://github.com/luqizheng/lmms/commit/4e03172649) switches publish targets to internal registries for v1.8.1.
+- **2026-12-02 — 1.9.0 release work:** [`3ea205994bfe2981c15f26433d45dd517faafb6a`](https://github.com/luqizheng/lmms/commit/3ea205994bfe2981c15f26433d45dd517faafb6a) records the v1.9.0 version, changelog and release notes. The GitHub Releases API queried in this refresh still listed v1.8.0 as the latest published Release object. Keep source tag/release notes, package registry publication and GitHub Release object as distinct evidence until reconciled.
+
+#### Standalone execution and artifact services
+
+- **2026-11-24 — Artifact Service repository bootstrap:** [`bf033fdacaa3ea35bfbcc905b53b8c6079ed0344`](https://github.com/luqizheng/smark-artifact-service/commit/bf033fdacaa3ea35bfbcc905b53b8c6079ed0344) records the independent Artifact Service skeleton. Its history then adds API/worker, SeeCode, immutable versions, file-service integration and SDK support.
+- **2026-11-29 — Artifact SDK and branding convergence:** [`9678ae29057c919803196d95c6194c1507daf49e`](https://github.com/luqizheng/smark-artifact-service/commit/9678ae29057c919803196d95c6194c1507daf49e) records the DelegatingClient SDK rewrite; [`db30041937a3a65c7c2eb211c5b1c1765f478c4b`](https://github.com/luqizheng/smark-artifact-service/commit/db30041937a3a65c7c2eb211c5b1c1765f478c4b) merges the SDK work and internal publishing script.
+- **2026-11-25 — SEM standalone repository bootstrap:** [`fdbc2c33ebf26f06dcdaa0f872f84ab1eb0184c3`](https://github.com/luqizheng/smark-sem/commit/fdbc2c33ebf26f06dcdaa0f872f84ab1eb0184c3) initializes the standalone SEM repository. By 2026-11-29, the repository history records the Rust SDK draft and the Runner identity enrollment V1 work; early December adds trust-anchor, migration-role and protocol hardening. Current main still separates the Platform API/identity slice from the unmerged Runner Data Channel PRs.
+- **2026-12-03 — Runner repository split:** Linux Runner bootstrap [`82a15d8da42b6968922bfad332aded63c56dd106`](https://github.com/luqizheng/smark-linux-runner/commit/82a15d8da42b6968922bfad332aded63c56dd106) and Windows Runner bootstrap [`fc3a3aaab3976751ef1a828f7fcdecff97abfe41`](https://github.com/luqizheng/smark-window-runner/commit/fc3a3aaab3976751ef1a828f7fcdecff97abfe41) establish separate OS-specific repositories. Linux work centers on process core, cgroup/launch barriers and a minimal launcher. Windows history records a Rust-to-C#/.NET 10 WPF pivot [`5acd3e96909e9dace3b8f57c2146f1c54561ecc5`](https://github.com/luqizheng/smark-window-runner/commit/5acd3e96909e9dace3b8f57c2146f1c54561ecc5), followed by Supervisor, Job Object, journal and operator UI work. These local process capabilities are distinct from SEM enrollment/Data Channel integration.
+- **2026-12-04 — SMARK-MCP repository bootstrap:** [`1c8f25f60ae69282914d91e6aa86309612726b5c`](https://github.com/luqizheng/smark-mcp/commit/1c8f25f60ae69282914d91e6aa86309612726b5c) initializes the dedicated gateway repository. Its V1 architecture set is consolidated, then frozen in [`320bc522d5e42088038a33df2fb4c1295f5aff78`](https://github.com/luqizheng/smark-mcp/commit/320bc522d5e42088038a33df2fb4c1295f5aff78) on 2026-12-05. The current main README says no gateway implementation code is present; PR #10's Draft shell must not be mistaken for a usable MCP gateway.
+
+#### Historical interpretation
+
+This chronology shows that the ecosystem was not born as seven independent projects at once:
+- AI-PM (originally smark-pm) and LMMS carried earlier platform and service history.
+- Artifact Service and SEM were separated into standalone repositories in late November, with AI-PM acting as the business/control-plane integrator.
+- Windows/Linux Runner and SMARK-MCP were split into dedicated repositories in early December, each with separate technical authority.
+- The four-repository preview integration on 2026-12-02 predates the Runner/MCP repository split and must be treated as a historical integration topology, not as proof that the later seven-repository target is end-to-end complete.
+
+Remaining historical work includes inspecting the actual source documents and migration history behind each milestone, checking merge ancestry rather than relying only on commit subjects, and identifying the older pre-split Runner/SEM/Artifact code paths and their disposition.
+
 ## 8. Next work sequence
 
 1. Continue DEV-TASK-001 and DEV-TASK-018 by reconstructing AI-PM's pre-`dev-ai-om` product and implementation history, then reconcile the current capability map.
