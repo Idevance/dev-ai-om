@@ -486,7 +486,7 @@ The following is the source-defined baseline. "Missing" means the exact referenc
 |---|---|---|
 | `core.project` | PK(id); UNIQUE(tenant_id,id) | None for project scope FK |
 | `core.principal` | PK(id); `kind`, `is_active` columns | No project composite key; use principal id plus race-safe active-human guard |
-| `ai.project_document` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); UNIQUE(project_id,doc_key); UNIQUE(project_id,canonical_path) | UNIQUE(tenant_id,project_id,id) |
+| `ai.project_document` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); UNIQUE(project_id,doc_key); UNIQUE(project_id,canonical_path) | UNIQUE(tenant_id,project_id,id); UNIQUE(tenant_id,project_id,id,doc_key) for WorkPackage root document pin |
 | `ai.document_revision` | PK(id); UNIQUE(tenant_id,id); UNIQUE(document_id,id); UNIQUE(document_id,revision_no); FKs to document by (project_id,document_id) and project by (tenant_id,project_id) | UNIQUE(tenant_id,project_id,document_id,id); add the exact same-document composite FK after the parent anchor exists |
 | `delivery.requirement` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); current revision FK (id,current_revision_id) → (requirement_id,id) | UNIQUE(tenant_id,project_id,id) |
 | `delivery.requirement_revision` | PK(id); UNIQUE(requirement_id,id); UNIQUE(requirement_id,version); UNIQUE(tenant_id,id); FK to Requirement by (project_id,requirement_id) | UNIQUE(tenant_id,project_id,requirement_id,id); same-scope FK to Requirement |
@@ -706,3 +706,13 @@ This is an additional P1 anchor dependency for the trusted acceptance approval r
 ## 12.19 Table-level physical blueprint
 
 The table-by-table physical contract and deferred-trigger requirements have been expanded in [DEV-PLAN-004 V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md). That document covers all 14 approved logical tables, exact composite FK targets, owner/Task/DAG/acceptance commit-time invariants and M0–M6 order. It is a proposed blueprint, not executable SQL or implementation authorization.
+
+
+### 12.20 Existing Task acceptance records are not Milestone acceptance
+
+Exact-head source review identified:
+- `delivery.task_acceptance_criterion`: criteria owned by a Task;
+- `delivery.acceptance_criterion_verdict`: criterion verdicts scoped to a `review_run`;
+- `governance.review_approval`: approval of a Task's Review/Delivery snapshot, with Task + review run + delivery run + manifest hash anchors.
+
+These are Task delivery-review semantics, not Milestone acceptance baselines. They must not be reused as Milestone acceptance criteria, evidence or approval records. No Milestone-specific acceptance aggregate was identified in the inspected source. DEV-PLAN-004 keeps the Milestone acceptance tables separate.
