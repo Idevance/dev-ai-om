@@ -89,7 +89,7 @@ Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5` and mapped the
 
 ### Registry-source discrepancy
 
-At the same AI-PM source SHA, root Cargo.toml declares the Digua packages at 1.9.0 with `registry = "kellnr"`; Cargo.lock resolves 1.9.0 from the internal sparse Kellnr source; and `.cargo/config.toml` defines that internal registry. The adjacent Cargo.toml comment calls these “public crates.io releases”, while PA08-01 claims crates.io 1.7.0 and no Kellnr registry. Those prose statements conflict with the executable manifest/lock/config at c966f7c and are recorded as stale/inconsistent pending documentation reconciliation. Do not infer current registry availability from the lockfile.
+At the same AI-PM source SHA, root [Cargo.toml](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.toml#L80-L92) declares the Digua packages at 1.9.0 with `registry = "kellnr"`; [Cargo.lock](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock#L630-L680) resolves 1.9.0 from the internal sparse Kellnr source; and [`.cargo/config.toml`](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/.cargo/config.toml#L5-L14) defines that internal registry. The adjacent Cargo.toml comment calls these “public crates.io releases”, while PA08-01 claims crates.io 1.7.0 and no Kellnr registry. Those prose statements conflict with the executable manifest/lock/config at c966f7c and are recorded as stale/inconsistent pending documentation reconciliation. Do not infer current registry availability from the lockfile.
 
 ### Test boundary
 
