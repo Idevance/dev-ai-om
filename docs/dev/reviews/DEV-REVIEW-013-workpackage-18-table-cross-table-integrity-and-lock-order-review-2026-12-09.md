@@ -8,7 +8,7 @@
 - DEV-PLAN-003 V0.3, final reviewed blob: `8d2f0e13e0687e5345cbff2220f3c1e81ee838a8`
   - DEV-PLAN-003 V0.3, updated in this review at commit `c143fae8ff7a6ea975116949b9a4c414089333a6`
   - DEV-PLAN-005 V0.5 and DEV-PLAN-006 V0.2 as owner-approved semantic/service baselines
-  - DEV-DECISION-003 §§17, 23–30, including §30 required-criterion rule
+  - DEV-DECISION-003 §§17, 23–31, including the WorkPackage §30 and Milestone §31 required-criterion rules
   - Team-wide Collaboration target documents and Cognition context indexes, including KB, PC and ProjC
 - Source baseline: no new AI-PM source-head claim is made in this review. The WorkPackage blueprint's earlier source snapshot is historical evidence only; the parallel TEAM-COLLAB-GREENFIELD-001 implementation and the current database audit remain external dependencies.
 - Method: static inspection of all 18 table contracts, composite FK anchors, root/current-pointer cycles, lock/write-path inventory, immutability requirements, trigger event contracts, authorization integration boundaries and adversarial test coverage. No PostgreSQL instance, SQL, migration, live catalog, staging environment or source code was accessed or changed.
@@ -71,13 +71,13 @@ This review is not independent and proves no PostgreSQL runtime behavior. Exact 
 
 **Residual gate:** The executable FK inventory must enumerate every actor FK and verify that service authorization/active-human checks are performed under the appropriate authorization-scope lock.
 
-### F-07 — Milestone zero-required-criterion semantics are not Owner-decided — P2, Owner decision required before final acceptance contract freeze
+### F-07 — Milestone zero-required-criterion semantics — P2, CLOSED BY OWNER DECISION
 
-**Risk:** The Milestone acceptance guard requires evidence for every required criterion. If a baseline has zero required criteria, acceptance could be vacuously satisfied with no evidence. DEV-DECISION-003 §30 explicitly applies the non-empty required-criterion rule to WorkPackage Revisions only; it does not automatically extend to Milestone Acceptance baselines.
+**Risk:** A Milestone acceptance baseline with zero required criteria could otherwise be approved and formally accepted vacuously, with no required evidence.
 
-**Correction:** DEV-PLAN-004 §6.7 explicitly leaves the Milestone minimum-cardinality rule open and does not silently impose WorkPackage §30 on Milestones.
+**Owner decision:** DEV-DECISION-003 §31 (2026-12-09) confirms that every formal Milestone Acceptance Revision must contain at least one `required = true` criterion. Empty required sets are invalid and cannot be approved or accepted vacuously. This is a separate rule from §30, which remains scoped to WorkPackage Revisions.
 
-**Owner decision needed:** Decide whether every approved Milestone Acceptance Revision must contain at least one required criterion, or whether a zero-required baseline is a valid acceptance contract. This decision affects Markdown validation, baseline approval guard, deferred acceptance guard and adversarial tests. No implementation should infer the answer.
+**Required design follow-up:** DEV-PLAN-004 §6.7 now requires Git/Markdown validation, a baseline-approval guard and a deferred acceptance guard to enforce the non-empty required set, including concurrent/direct-SQL paths. Exact runnable SQL and adversarial tests remain DDL gates.
 
 ### F-09 — WorkPackage Revision sequence could admit orphan or regressing current pointers — P1, design correction recorded
 
@@ -127,7 +127,7 @@ This review is not independent and proves no PostgreSQL runtime behavior. Exact 
 
 ## 5. Authority and non-actions
 
-- DEV-DECISION-003 §30 remains the authority for the required-criterion semantic rule.
+- DEV-DECISION-003 §30 remains the authority for WorkPackage required-criterion semantics; §31 is the separate authority for Milestone Acceptance Revision required-criterion semantics.
 - DEV-PLAN-004 V0.4 remains a proposed physical blueprint; this review does not approve executable DDL.
 - DEV-PLAN-005 V0.5 remains the Owner-approved application-service design baseline.
 - DEV-PLAN-006 V0.2 remains the Owner-approved 14→18 physical-model direction.
