@@ -4,7 +4,7 @@
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control)
 - Status: **Discovery/integration completion distinction Owner-approved; M0 assessment pending independent review**
 - Observation date: 2026-12-08
-- Repository baseline: `dev-ai-om/main` at `aa2bebdf50bd6ac72f67797aafae310937d62704` (PR #16 merge; this assessment's evidence packet is extended by follow-up PR #17)
+- Repository baseline: `dev-ai-om/main` at `93f5d0a4b536044e7af01d075ead2ff993b7bc0a` (PR #18 merge; this assessment's evidence packet is extended by follow-up PR #19)
 - Inputs:
   - [Ecosystem Evidence Inventory](ecosystem-evidence-inventory-2026-12-08.md)
   - [M0 Baseline Refresh](M0-baseline-refresh-2026-12-08.md)
@@ -35,6 +35,7 @@ The following baseline deliverables are present:
 - PR #14 is merged at `72e9d9621be969ae24d3cff24195d405cf007f56`; it added the first claim-to-source/test/CI matrix, risk disposition and Owner-approved discovery/integration Task boundary revisions. Its exact-head workflow query returned no runs/statuses.
 - PR #15 is merged at `387bffbb3cd6f96f00aaea53ad39f2cbc2686179`; it adds LMMS/Artifact SDK call-site, registry-provenance conflict and test-boundary evidence. Its exact-head workflow query returned no runs/statuses.
 - PR #16 is merged at `aa2bebdf50bd6ac72f67797aafae310937d62704`; it adds the 26-tool MCP REST/API parity matrix, cpk_ permission coverage question and Runner command transport target/current-code distinction. Its exact-head workflow query returned no runs/statuses.
+- PR #18 is merged at `93f5d0a4b536044e7af01d075ead2ff993b7bc0a`; it adds D-13, the Task Dependency removal reason mismatch, and clarifies A–F readiness vs S04 handoff. Its exact-head workflow query returned no runs/statuses.
 - [DEV-GOAL-001 Milestone Register](../milestones/DEV-GOAL-001-milestones.md) defines candidate M0–M8 outcomes and preserves the Proposed state.
 
 The 2026-12-08 baseline refresh recorded these exact default-branch anchors:
