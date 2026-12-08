@@ -48,12 +48,12 @@ A deferred trigger attached only to `delivery.task` does not run when an existin
 
 **Problem**
 
-A partial unique index enforces *at most one* current owner; it does not ensure *at least one* owner for every active Requirement/WorkPackage. A parent can become active without an owner, or an assignment can be deleted, unless both mutation sides are guarded. The human-principal rule also cannot be enforced by a simple FK to `core.principal(id)`.
+A partial unique index enforces *at most one* current owner; it does not ensure *at least one* owner for every Requirement/WorkPackage. The Owner-confirmed Domain Model V1.0 says each object has one current Accountable Owner; the persistence design must not create an ownerless draft exception by default. The human-principal rule also cannot be enforced by a simple FK to `core.principal(id)`.
 
 **Required specification correction**
 
 - Define the eligible active lifecycle states that require an Accountable Owner.
-- Add deferred checks covering both parent activation/status changes and responsibility assignment INSERT/UPDATE/DELETE.
+- Add deferred checks covering parent INSERT/status changes and responsibility assignment INSERT/UPDATE/DELETE; require one current owner from object creation throughout its lifecycle unless the Owner separately changes the domain decision.
 - Lock the parent row while replacing an owner; validate exactly one current owner at commit.
 - Enforce `core.principal.kind = 'human'` and `is_active = true` at the database boundary (trigger or constrained write function), not only in a best-effort UI check.
 - Test owner deletion, owner replacement, concurrent replacement, non-human/inactive principal, and activation without an owner.
@@ -129,11 +129,11 @@ Name the classification and reason columns (or an equivalent append-only classif
 
 **Problem**
 
-The producer list is a useful rollout checklist, but it currently presents repository-import materialization as a confirmed current writer without naming its exact source symbol and transaction boundary. The inspected source confirms distinct REST/Discovery, command-executor and TaskPlan paths; REST and Discovery share a service, while TaskPlan has a direct SQL insertion path.
+The producer list must distinguish Task-originating workflows from independent SQL writers. Current source evidence shows `project_import::propose_import` writes proposal/approval records and emits `CreateTasks` commands; it does not directly write `delivery.task`. The approved import therefore converges on the existing batch command-executor writer. REST and Discovery share `pm_write::create_task`, while TaskPlan has a direct SQL insertion path.
 
 **Required specification correction**
 
-Add a producer matrix with exact source symbol, whether it creates a Task or only a proposal, transaction owner, assignment insertion point and test location. Mark repository-import and future MCP writers as conditional until their independent Task-write path is proven on the exact implementation HEAD. Do not count the same shared service twice as two independent persistence funnels.
+Add a producer matrix with exact source symbol, whether it creates a Task or only a proposal, transaction owner, assignment insertion point and test location. Carry WorkPackage identity through the import proposal into the approved `CreateTasks` command; do not treat import as an independent SQL writer. Do not count REST and Discovery's shared service twice. Keep future MCP writers conditional until an independent Task-write path exists.
 
 ## Review of the principal design choices
 
