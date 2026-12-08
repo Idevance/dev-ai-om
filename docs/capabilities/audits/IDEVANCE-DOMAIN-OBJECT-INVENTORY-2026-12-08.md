@@ -214,6 +214,16 @@ The default-branch inventory above is intentionally separated from branch-only p
 
 The open PR list is a moving snapshot as of 2026-12-08. PR titles/bodies are not implementation evidence. Branches based on old baselines must be rebased/reconciled and reviewed before their proposed semantics are treated as current. In particular, DM-01's Product Function is a distinct proposed business object; it must not be silently conflated with Product, Requirement, Goal, Project Milestone or Work Item.
 
+### 3.4.1 AI-PM integration adapters — explicit mapping, not shared domain ownership
+
+The current `pm-infrastructure` source confirms the intended adapter pattern:
+
+- `sem_sdk_adapter.rs` implements the application `SemExecutionPort` using the SEM SDK. It performs wire DTO conversion and SDK error classification; retry decisions remain with the AI-PM dispatch/outbox caller.
+- `artifact_gateway.rs` assembles the Artifact client and signing material. Its module comment explicitly leaves business authorization to the application layer.
+- `artifact_publisher.rs` implements the Visualization `ArtifactPublisher` port, constructs Artifact `Grant` values from verified AI-PM context, converts DTOs and maps errors. Artifact protocol/delegation details remain in the client SDK.
+
+At the audited AI-PM master SHA, these adapters still import historical `cognivance-*` SDK crate names. The in-flight AI-PM #49 and SEM/Artifact #36 PRs update the public package names; that package migration does not require moving AI-PM domain types into the SDKs.
+
 ## 5. SEM inventory
 
 Inspected SEM default branch `main` at `4c4bce7...`.
