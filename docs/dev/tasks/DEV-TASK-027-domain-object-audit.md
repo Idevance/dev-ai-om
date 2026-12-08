@@ -380,6 +380,7 @@ No code or runtime configuration was changed. The WorkPackage event family must 
 - [x] Identified a persisted-version enforcement gap: known event types with unsupported `schema_version` currently reach their registered handler because dispatch does not validate against the runtime/wire event version.
 - [x] Traced persisted `integration.outbox_event.schema_version` through `claim` into `ClaimedOutboxEvent`; `OutboxWorker::dispatch_once` routes by `event_type` only and does not compare persisted `schema_version` with `EventSpec.event_version` / the wire catalog.
 - [x] Inspected Outbox worker/handler integration fixtures: they use version 1 only; no unsupported/unknown-version dispatch test was found.
+- [x] Traced Outbox claim error handling: `outbox::claim` converts SQL errors to `None`, and `dispatch_once` treats that as idle; a database failure is therefore not surfaced through the worker's dispatch-error warning path.
 - [ ] Runtime replay, unsupported-version, dead-letter and end-to-end idempotency behavior still requires explicit integration evidence; static source inspection is not represented as a passing runtime test.
 
 ### PR reconciliation — refreshed current master
