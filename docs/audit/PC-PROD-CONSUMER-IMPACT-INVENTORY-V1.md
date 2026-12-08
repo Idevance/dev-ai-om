@@ -12,7 +12,7 @@
 
 ## 1. Executive findings
 
-The Product-scope change affects more than the PC write services. Static search across all 18 PC table names and project-scope predicates identified **50 source/test/script paths** with direct PC references or project-scoped PC context. Targeted review of 22 principal production modules confirms the following high-impact findings.
+The Product-scope change affects more than the PC write services. Static search across all 18 PC table names and project-scope predicates identified **50 source/test/script paths**: 22 production modules/examples, two cross-domain contract files and 26 tests/scripts. Targeted review of the production paths confirms the following high-impact findings.
 
 ### 1.1 Product Cognition and Project Cognition share an ambiguous physical target mapping
 
@@ -93,8 +93,8 @@ The Product migration must define Product-scoped indexing/retrieval and an event
 | `crates/pm-application/src/visualization/resolver.rs` | PC object lookup returns `project_id`; visibility is Project Member-based | PC visibility must use Product membership; ProjC visibility remains Project membership |
 | `crates/pm-application/src/outbox.rs` | PC version-published event uses Project-oriented outbox envelope | Add Product aggregate identity to the event contract/envelope; preserve Project origin as optional metadata |
 | `crates/kb-pc-contracts/src/domain_ref.rs` | Four-tuple `DomainRef` identifies domain/type/id/revision but not Product ownership context | Keep stable reference shape if desired, but resolution/authorization must load Product owner and validate caller Product scope |
-| `crates/kb-pc-contracts/src/events.rs` | PC event catalog publishes version/proposal refs without explicit Product scope field | Add Product reference/owner identity to Product-scoped PC event contract under versioned additive change |
 | `apps/pm-api/src/knowledge_services.rs` | KB service endpoints require Project context; creates ProductCognition DomainRefs for cross-domain references | Keep KB APIs Project-scoped where appropriate; do not assume PC DomainRef authorization is covered by Project visibility |
+| `crates/pm-application/examples/retrieval_eval.rs` | Retrieval evaluation harness uses PC/Project context and indexed cognition fixtures | Update evaluation datasets and expected scopes to distinguish Product PC from Project ProjC |
 
 ## 3. Test, script and fixture impact
 
@@ -129,7 +129,7 @@ The following 26 paths were returned by static code search for PC table referenc
 | `scripts/checkpoint1-e2e.sh` | End-to-end acceptance flow |
 | `scripts/reconciliation/write_operation_consistency.sql` | Write-operation consistency reconciliation |
 
-Additional cross-domain contract files:
+Additional cross-domain contract files (included in the 50-path inventory count):
 - `crates/kb-pc-contracts/src/domain_ref.rs`
 - `crates/kb-pc-contracts/src/events.rs`
 
