@@ -390,3 +390,39 @@ There is no single existing Task creation funnel. The current application servic
 6. Keep legacy Tasks nullable and expose unassigned legacy rows as migration debt, not silently auto-assign them.
 
 No producer, command, API or database implementation was changed in this audit.
+
+
+## 20. Outbox wire-contract compatibility findings — field-level pass (2026-12-08)
+
+### 20.1 Runtime catalog is not equivalent to complete producer coverage
+
+The 36-entry runtime catalog and 21 registered handlers establish that a consumer is wired; they do **not** prove every event has a fully implemented business producer. A source cross-check found:
+
+- Real producers confirmed: Intake receipt/routing; repository-snapshot KB analysis and cognition signal; KB Memory approval; KB document revision publication; PC analysis NO_CHANGE result; PC analysis proposal; PC/ProjC cognition version publication; ProjC proposal; processing failure. The non-repository KB and no-document PC paths intentionally retain Phase 3 stub behavior.
+- `PC_DECISION_SUBMITTED` has an Intake producer but its consumer is explicitly `PcDecisionSubmittedStub`, which emits a placeholder PC proposal ref. This is an acknowledged stub path, not a complete Product Decision domain flow.
+- `PC_CONFLICT_DETECTED` and `PC_EVIDENCE_REQUESTED` have registered handlers and wire contracts, but no first-party business producer implementation was found in the inspected source references. The runtime catalog labels both producers as PC stubs. Keep them as registered-but-no-real-producer capabilities until proven otherwise; do not claim the whole 16-event family has production coverage.
+- Runtime catalog producer labels for `KB_ANALYSIS_COMPLETED`, `KB_COGNITION_SIGNAL_EMITTED`, `KB_MEMORY_APPROVED` and `PC_CHANGE_PROPOSED` are stale relative to current producer implementations (respectively `kb_pc_analysis.rs`, `kb_pc_analysis.rs`, `kb_service/memory.rs`, and `pc/proposal.rs` plus the decision stub). Update catalog metadata during a future implementation PR.
+
+### 20.2 Concrete payload schema drift: task_ref omitted from wire contracts
+
+The runtime consumers call `task_id_of(event)`, which requires `payload.task_ref.target_id`, for at least these result events:
+
+- `kb.analysis.completed` → `KbAnalysisCompletedHandler`
+- `pc.analysis.completed` → `PcAnalysisCompletedHandler`
+- `pc.change_proposed` → `PcChangeProposedHandler`
+- `projc.change_proposed` → `ProjChangeProposedHandler`
+- `pc.conflict.detected` → `PcConflictDetectedHandler`
+
+Current producers inspected include `kb_pc_analysis.rs`, `pc/proposal.rs` and `projc/proposal.rs`, which do include `task_ref` in those payloads. However, the corresponding `kb-pc-contracts::events::CATALOG` field declarations omit `task_ref` for those result event contracts. The consumer requirement is therefore real but not fully represented in the declared wire schema. This is a contract defect to fix additively before relying on schema-generated clients or external consumers.
+
+The `OutboxAppend` port accepts arbitrary event type/payload and `PgOutboxAppend` only performs the transactional insert plus tenant/idempotency-key deduplication. It does not validate the declared payload field set or check `event_is_enabled`. Producers must apply the runtime event gate; DomainRef validation is explicitly called by selected producers (e.g. KB Memory/Document), not enforced uniformly by the generic append adapter. The event contract catalog is therefore partly documentation/test authority, not a universal runtime schema validator.
+
+### 20.3 Versioning and test implications
+
+- All 16 cross-service contracts currently declare `event_version=1`; runtime `EventSpec` also declares 1. `OutboxEvent` has no version field; `integration.outbox_event.schema_version` defaults to 1 and the generic append adapter relies on that DB default. This is consistent for the current all-v1 catalog but must be made explicit before a v2 event is introduced.
+- Existing contract tests assert catalog count/version/name syntax and DomainRef validation. Intake integration tests exercise event-family flow, but the inspected tests do not prove all producer payloads exactly satisfy each declared field schema or that every consumer-required field is declared.
+- Outbox is at-least-once with transactionally appended rows and tenant-scoped idempotency; handler code must remain idempotent. The KB Memory consumer currently deduplicates notification by memory identity rather than memory revision identity, a previously recorded behavior gap; do not copy that pattern for WorkPackage event consumers.
+
+### 20.4 WorkPackage event design gate
+
+Before introducing WorkPackage events, define one contract source of truth that captures required producer and consumer fields (including consumer-only routing refs), validate the payload at the producer boundary, explicitly write the event version, and test: producer payload contract, consumer required-field contract, duplicate delivery, retry/replay, unknown version, and same-transaction rollback. Event names must not be enabled until real producer and consumer implementations both exist. This does not change the confirmed Domain Model V1.0 baseline; it adds an implementation quality gate.
