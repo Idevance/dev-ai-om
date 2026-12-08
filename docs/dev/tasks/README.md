@@ -39,6 +39,13 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 | [DEV-TASK-029 — Migrate AI-PM Service Contracts to crates.io Registry Dependencies](DEV-TASK-029-ai-pm-crates-io-contract-migration.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Blocked / Paused by Owner**；SEM 与 Artifact crates.io 发布工作流在发布前失败，等待修复及 Owner 明确恢复授权 |
 | [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Active / Authorized**；修复 audit SSE、Task update、docproc Team/Tenant 越权边界，并验证 fixture/bootstrap 安全 |
+| [DEV-TASK-031 — Domain Object Target Model Closure](DEV-TASK-031-domain-object-target-model-closure.md) | ANALYSIS + DESIGN + DOCUMENTATION + REVIEW | Proposed / inactive；依赖 DEV-TASK-027、030 收口，形成统一领域对象基线 |
+| [DEV-TASK-032 — WorkPackage Implementation Readiness Design](DEV-TASK-032-workpackage-implementation-readiness-design.md) | ANALYSIS + DESIGN + VALIDATION + REVIEW | Proposed / inactive；依赖 DEV-TASK-031，整合 DEV-PLAN-002–006 并形成可实施包 |
+| [DEV-TASK-033 — Product Cognition Product-Scope Design Closure](DEV-TASK-033-product-cognition-product-scope-design.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed / inactive；依赖 DEV-TASK-031，闭合 PC Product-scope 目标设计 |
+| [DEV-TASK-034 — Project Cognition Domain and Bootstrap Design](DEV-TASK-034-project-cognition-domain-and-bootstrap-design.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed / inactive；依赖 DEV-TASK-031/027；不激活 DEV-TASK-028 |
+| [DEV-TASK-035 — Knowledge Base Authority and Team-Sharing Design](DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed / inactive；依赖 DEV-TASK-031/030/027，闭合 KB 权威与 Team sharing |
+| [DEV-TASK-036 — Cross-Repository Integration Contracts Design](DEV-TASK-036-cross-repository-integration-contracts-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | Proposed / inactive；刷新 ai-pm/SEM/Runner/Artifact/MCP 协议与集成基线 |
+| [DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | Proposed / inactive；依赖 Domain Object、WorkPackage 与跨仓契约基线 |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
