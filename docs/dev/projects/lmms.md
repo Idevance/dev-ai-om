@@ -1,26 +1,31 @@
 # Project: LMMS
 
+- Product: Idevance
 - Project key: `lmms`
-- Repository: [luqizheng/lmms](https://github.com/luqizheng/lmms)
-- Initial default branch: `main` (GitHub 元数据已核验)
-- Relationship: AI-PM 的 LMMS SDK / 服务集成项目
+- Repository: [Idevance/infra](https://github.com/Idevance/infra)
+- Default branch: `main`
+- Reviewed source pin carried forward: `5bfb5ada154feba07b3cd55aba4e191e56e7e508`
 
 ## Purpose
 
-为 AI-PM 提供 LMMS 能力与 SDK 接入。AI-PM 应直接消费正式发布的 LMMS SDK/API，而不是依赖未发布分支或复制实现。
+LMMS owns model-management and shared platform services used across Idevance, including token/JWT, IAM, notification, audit and file-service capabilities.
 
-## Integration Boundaries
+## Integration boundaries
 
-- LMMS 的服务与 SDK 契约以仓库正式版本、发布包和兼容性说明为准。
-- AI-PM 的锁定依赖版本、适配层和运行部署版本必须可追溯。
-- 版本升级需要检查 API 兼容、测试覆盖和部署一致性；不得仅凭仓库 HEAD 推断实际使用版本。
-- AI-PM 当前 Cargo.toml 已声明 digua_common_jwt / digua_common_consul / digua_file_sdk 1.9.0，registry=kellnr；AI-PM plan.md 记录 1.9.0 集成，但部分 SDK 发布/部署步骤仍待完成。Cargo.toml 声明不等于锁定、registry 可用或部署版本。
+- AI-PM and other Projects consume published SDK/API contracts; they do not silently copy LMMS service implementations.
+- Token/JWT service owns its service identity/key publication contract; it does not replace AI-PM business authorization.
+- File Service owns file-byte storage and access; Artifact owns artifact metadata and immutable artifact semantics.
+- Repository HEAD, SDK registry availability and deployed service versions are separate evidence dimensions.
 
-## Current Status
+## Current status
 
-`Discovery in progress`. LMMS 当前 README 提供 Rust SDK 和 File Service / token-service 等服务入口；其 ai-context 快照最后核验日期为 2026-10-30，可能落后于 1.9.0 集成记录。AI-PM manifest 与 Cargo.lock 均已核实为 1.9.0，且 lockfile 来源为内部 Kellnr；cognivance-sem-sdk/protocol 与 cognivance-artifact-client 也已锁定 0.1.0。实际 registry 可用性和部署镜像/服务版本仍待核验。当前无 Open PR。详见 DEV-TASK-005。
+The current main pin is the latest source baseline carried forward from the prior LMMS review. That review identified a Rust microservices workspace with API Gateway, Token, IAM, Notification, Audit and File Service capabilities, plus shared JWT/Consul/database/authz/telemetry crates. File Service supports local and S3-compatible backends. Four workflows associated with the audited source pin were successful.
 
-## Evidence / Follow-up
+This 2026-12-08 consolidation revalidated repository mapping (`Idevance/infra`) and default branch but did not repeat the full LMMS source/CI/deployment audit. The repository-facing name remains `infra`; this is a Project/repository identity alignment item, not evidence of a service defect.
 
-- DEV-GOAL-001 / DEV-TASK-005
-- 关键待核验：manifest vs Cargo.lock vs Kellnr vs deployed version、实际调用点、File Service 和 service-jwt/bootstrap 契约、LMMS 安全审计 follow-ups。
+## Follow-up
+
+- Revalidate deployed service versions against AI-PM and Artifact consumers.
+- Verify Kellnr SDK availability, Cargo.lock resolution and published compatibility.
+- Review File Service and token-service/JWKS integration end to end.
+- Decide whether/when to align the repository name and README identity with the LMMS Project.
