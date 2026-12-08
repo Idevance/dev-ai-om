@@ -119,3 +119,8 @@ Do not mark complete until the deliverables and acceptance criteria above are me
 - Key blockers: AI-PM PR #48 exact-head PA-08 failed on private Kellnr registry access/public-registry portability; SEM PR #28 remains Draft/unmerged despite successful exact-head CI and documented R3 review PASS; Artifact PR #34 is green but Draft with COMMENTED (not APPROVED) review disposition; SMARK-MCP PR #10 is a readiness shell only.
 - DEV-TASK-001–006 remain Active. This refresh does not satisfy their full acceptance criteria or close M0; no new executable Task or Milestone activation is created.
 - Read-only scope preserved: no implementation repositories, PR lifecycle states, permissions, secrets, releases or deployments were changed.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
