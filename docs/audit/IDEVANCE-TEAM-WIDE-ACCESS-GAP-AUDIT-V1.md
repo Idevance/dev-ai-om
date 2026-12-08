@@ -32,7 +32,7 @@ All source references below are pinned to the inspected commit, not a claim abou
 - core.team_member roles are owner and member; Team Owner and Team Member are the Team-level membership facts.
 - core.product has a required team_id.
 - Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member.
-- core.product_project_link is many-to-many and carries tenant consistency, but does not make Project ownership a Team-owned concept.
+- core.product_project_link is many-to-many and stores tenant_id, but the inspected migration's individual foreign keys do not by themselves prove composite same-Tenant Product/Project ownership consistency. This must be rechecked across all constraints/triggers before implementation. It does not make Project ownership a Team-owned concept.
 - Product application service comments state that Product creation is Team Owner-only and Product Owner/Member roles govern Product lifecycle/management semantics.
 
 Source:
