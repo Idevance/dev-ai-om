@@ -156,3 +156,8 @@ Source anchors:
 - [D-15 main/state/ready wiring](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/apps/artifact-api/src/main.rs#L44-L49)
 
 This remains a read-only Discovery Task. No implementation, PR merge, Task status change, Milestone activation, release or deployment is included.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
