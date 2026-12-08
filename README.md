@@ -36,6 +36,10 @@ The repository now maintains the AI-PM cognition baseline:
 
 A file's presence does not imply approval. Respect each document's explicit status, owner confirmation, decision gates and authorization boundary. Proposed or Draft content must not be treated as an approved product or architecture contract.
 
+## Repository workflow
+
+This repository is mainline-only: all changes are committed directly and sequentially to `main`. Do not create branches or pull requests here. This rule is specific to `dev-ai-om`; implementation repositories follow their own approved workflows. Direct-to-main commits do not bypass document approval, Task activation or Owner authorization gates.
+
 ## Change discipline
 
 1. Update product/development specifications here, not in arbitrary implementation branches.
