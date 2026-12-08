@@ -5,7 +5,7 @@
 
 ## Reports
 
-- [Ecosystem Evidence Inventory and Baseline Refresh (2026-12-08)](ecosystem-evidence-inventory-2026-12-08.md) — refreshed exact default-branch SHAs, open Draft PRs and selected exact-head CI; identifies the remaining pre-dev-ai-om historical reconstruction gap.
+- [Ecosystem Evidence Inventory and Baseline Refresh (2026-12-08)](ecosystem-evidence-inventory-2026-12-08.md) — pre-dev-ai-om chronology, legacy Runner migration, SEM Data Channel status, Artifact public-release gates, LMMS 1.9.0 publication qualification and exact-head CI refresh.
 
 - [AI-PM Current State Baseline（2026-12-06）](current-state.md) — DEV-GOAL-001 初始仓库与管理状态基线；历史快照，覆盖范围和未验证项见正文。
 
