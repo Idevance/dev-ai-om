@@ -126,6 +126,7 @@ A stable `doc_key` alone is not sufficient to prove that every WorkPackage revis
 | `document_revision_id` | uuid | NOT NULL, exact Git-backed revision |
 | `change_reason` | text | NOT NULL, non-empty |
 | `authored_by` | uuid | NOT NULL |
+| `criteria_sealed_at` | timestamptz | NULL only while the revision is being assembled inside its creating transaction; must be set exactly once before commit |
 | `created_at` | timestamptz | NOT NULL |
 
 Keys and FKs:
@@ -135,7 +136,11 @@ Keys and FKs:
 - FK `(tenant_id,project_id,document_id) → ai.project_document(tenant_id,project_id,id)`.
 - FK `(tenant_id,project_id,document_id,document_revision_id) → ai.document_revision(tenant_id,project_id,document_id,id)`.
 
-The document must have `doc_type='work_package'` after the coordinated document-type rollout. The exact Git commit and content hash remain stored in `ai.document_revision`; do not duplicate them as competing mutable fields. UPDATE/DELETE of the revision pin is forbidden; corrections append a new revision.
+The document must have `doc_type='work_package'` after the coordinated document-type rollout. The exact Git commit and content hash remain stored in `ai.document_revision`; do not duplicate them as competing mutable fields.
+
+**Criterion-set sealing invariant (added for DEV-DECISION-003 §30):** `criteria_sealed_at` is a one-way seal marker. A new revision is inserted unsealed, its complete criterion set is inserted in the same transaction, and the revision is sealed before commit. The only permitted UPDATE to a revision row is `criteria_sealed_at: NULL → transaction timestamp`; all identity, document pin, revision number, author, reason and creation fields are immutable from INSERT. The deferred final-state guard rejects commit unless the revision is sealed and has at least one required criterion. A criterion may be inserted only while its parent revision is unsealed. Criterion UPDATE/DELETE is always rejected; changing a criterion requires a new WorkPackage Revision. No committed unsealed revision is valid.
+
+The seal marker is database lifecycle metadata, not WorkPackage content authority. Markdown + Git remains authoritative for the criterion definitions and required flags; the relational rows are the integrity-enforced projection.
 
 ### 3.3 `delivery.work_package_outcome_criterion` — immutable revision-scoped criterion
 
@@ -589,7 +594,7 @@ This is a physical contract, not runnable SQL. Exact database role names and gra
 | Invalidate evidence | WorkPackage root → evidence row | INSERT one invalidation row | Single `invalidate_work_package_evidence` function; trigger verifies parent/evidence lock protocol; direct table DML revoked |
 | Evaluate outcome | WorkPackage root → candidate evidence rows in ascending UUID order | INSERT evaluation header/results/mappings; conditionally update root status/pointer | Single transaction-borrowing `evaluate_work_package_outcome_in_tx` function after external preflight; no remote calls in function |
 | Reopen | WorkPackage root | UPDATE root status/pointer/revision/audit only | Existing guarded domain command path; clear pointer and require reason; no history deletion |
-| Revise criteria | WorkPackage root → current revision | INSERT new immutable revision and criterion rows; update current revision pointer | Existing revision command path; never mutate prior criteria/evaluations; deferred final-state guard requires at least one required criterion per revision |
+| Create/seal revision criteria | WorkPackage root → exact revision | INSERT new revision and its full criterion set; set one-way seal marker; update current revision pointer | One transaction; BEFORE triggers acquire root then revision locks; criterion INSERT allowed only while unsealed; criterion UPDATE/DELETE rejected; deferred final-state guard requires sealed revision and ≥1 required criterion |
 | Milestone acceptance | Milestone root → acceptance baseline/criterion rows | INSERT acceptance and frozen evidence rows; update Milestone state/revision | `SignAcceptance` only, same PostgreSQL transaction; trusted approval identity and active-human Team membership enforced at service boundary |
 
 Database enforcement:
@@ -598,7 +603,7 @@ Database enforcement:
 3. A BEFORE INSERT trigger on invalidation obtains/validates WorkPackage-root then evidence-row locks in that order, preventing a future alternate writer from bypassing serialization. It rejects an INSERT if the evidence row is outside the exact tenant/project/revision/criterion tuple.
 4. Evaluation obtains the WorkPackage root lock first and locks all evidence rows by ascending UUID. It queries invalidations only after all evidence locks have been acquired. READ COMMITTED is required for the post-lock statement to see a concurrent invalidation committed while waiting.
 5. Evidence, invalidation, evaluation header, evaluation criterion, evaluation evidence and Milestone acceptance evidence rows reject UPDATE and DELETE. No administrative bypass is exposed to ordinary app roles; controlled repair requires a separately audited migration/maintenance procedure.
-6. A deferred minimum-required-criterion guard is installed on WorkPackage revision INSERT and outcome-criterion INSERT/UPDATE/DELETE. It validates both OLD and NEW affected revision identities at commit, locks the WorkPackage root then the exact revision using the shared order in §3.19, and rejects any persisted immutable revision whose final criterion set contains zero rows with `required = true`. The Markdown/Git revision validator must enforce the same rule before the revision is admitted as current. The deferred outcome guard additionally rechecks that the exact evaluated revision has at least one required criterion; status `outcome_achieved` iff the current pointer is non-NULL; pointer references a `passed` evaluation for the exact current revision; every required criterion has one passed result; and the evaluation contains the complete criterion set for that revision. For all other statuses, pointer is NULL and `outcome_achieved_at` is NULL.
+6. Required-Criterion enforcement uses two distinct trigger layers; the deferred trigger is not treated as a concurrency lock. BEFORE ROW triggers on WorkPackage Revision INSERT and Outcome Criterion INSERT acquire `work_package` root `FOR UPDATE` first, then the exact Revision row `FOR UPDATE`; all revision/criterion writers use this root→revision order. Revision INSERT creates an unsealed revision; Criterion INSERT is allowed only while `criteria_sealed_at IS NULL`. A BEFORE UPDATE trigger on Revision permits only the one-way NULL→non-NULL seal-marker transition and rejects all other revision mutation; BEFORE UPDATE/DELETE on Criterion always rejects. The revision command inserts the revision, all criterion rows, seals it and advances the root pointer in one transaction. DEFERRABLE INITIALLY DEFERRED constraint triggers on Revision INSERT/seal and Criterion INSERT validate final transaction state at commit: the revision exists, is sealed, and has at least one `required=true` criterion. Thus an empty or unsealed revision cannot commit, and post-seal criterion changes are impossible through application roles or direct table DML. The Markdown/Git validator enforces the same rule before the revision is admitted. The deferred outcome guard independently rechecks that the exact evaluated/current revision is sealed and has ≥1 required criterion; status `outcome_achieved` iff the current pointer is non-NULL; pointer references a `passed` evaluation for the exact current revision; every required criterion has one passed result; and the evaluation contains the complete criterion set for that revision. For all other statuses, pointer is NULL and `outcome_achieved_at` is NULL. The BEFORE triggers provide serialization; deferred triggers provide commit-time final-state validation.
 7. Root status/pointer/time/revision changes and audit record are one transaction. The evaluation function may not commit independently; it borrows the caller transaction. A failure rolls back the evaluation and root transition together.
 8. All source adapters run before opening the PostgreSQL transaction. Receipt payloads are internal trusted values, never accepted from client JSON. Persist normalized receipt fields and a canonical receipt hash; do not persist an opaque unverified receipt blob as authority.
 9. Invalidation does not auto-clear a current evaluation pointer or rewrite WorkPackage status. A later explicit Reopen is required under DEV-DECISION-003 §24.
@@ -727,6 +732,60 @@ A transition to `outcome_achieved` must be driven only by a persisted immutable 
 - validation receipts match the persisted source revision/hash and were fresh at commit.
 
 The evaluation rows, current evaluation pointer, `outcome_achieved_at`, WorkPackage status/revision and audit entry commit atomically. Reopen clears the pointer and timestamp but preserves every historical evaluation/evidence row. WorkPackage does not gain a formal accepted state.
+
+### 6.7 Required Outcome Criterion cardinality and serialization (DEV-DECISION-003 §30)
+
+This section makes the §3.19 summary executable as a precise trigger contract. PostgreSQL CHECK constraints cannot enforce a cross-row minimum. A deferred constraint trigger alone is insufficient for concurrency safety because its execution occurs at commit, after the transaction's earlier writes. The design therefore separates pre-write serialization from deferred final-state validation.
+
+**A. Revision assembly and one-way seal**
+1. Add nullable `criteria_sealed_at timestamptz` to `delivery.work_package_revision`. NULL means the revision is transaction-locally being assembled; non-NULL means its criterion set is immutable. A deferred guard makes it impossible to commit NULL.
+2. The revision command runs one transaction: lock the WorkPackage root; insert the new revision unsealed; insert every criterion projection; set `criteria_sealed_at` once; update `current_revision_id` and optimistic revision; write audit. No partially assembled revision is visible as committed state.
+3. A revision BEFORE UPDATE trigger compares OLD and NEW and permits only `OLD.criteria_sealed_at IS NULL AND NEW.criteria_sealed_at IS NOT NULL`, with every other column byte/value-equivalent. It rejects a second seal, clearing the seal, or any content/identity mutation. Revision DELETE is rejected.
+4. Criterion BEFORE INSERT is the only allowed criterion mutation path. Criterion BEFORE UPDATE and BEFORE DELETE always raise an integrity exception. A changed/removed criterion requires a new WorkPackage Revision; no in-place edits or deletes are allowed.
+5. Criterion INSERT rejects a sealed parent revision. It must match the exact tenant/project/WorkPackage/revision tuple. The trigger must not infer identity from caller-supplied project context.
+
+**B. Mandatory pre-write lock protocol**
+1. A BEFORE INSERT trigger on `work_package_revision` obtains `SELECT ... FROM delivery.work_package WHERE tenant_id/project_id/id match FOR UPDATE` before revision insertion. Root existence and scope are mandatory.
+2. A BEFORE INSERT trigger on `work_package_outcome_criterion` obtains the same WorkPackage root `FOR UPDATE`, then the exact `work_package_revision` row `FOR UPDATE`, in that order. It verifies the revision remains unsealed before allowing insertion.
+3. The revision seal UPDATE trigger follows the same root→revision order. The revision-creation service already holds the root lock; reacquisition is transaction-local and harmless.
+4. All criterion/revision writers, including maintenance functions, must follow this lock order. Direct table DML by application roles is revoked; defensive triggers remain installed so privileged-but-non-owner SQL writers cannot bypass the protocol. Superuser/trigger-disable operations are outside the application threat model and require separately controlled maintenance.
+5. There is no OLD/NEW cross-revision move: criterion UPDATE is prohibited. A replacement criterion is represented only in a new revision. This avoids multi-root lock ordering and prevents identity transfer between revisions.
+6. Evaluation uses READ COMMITTED and locks WorkPackage root `FOR UPDATE`, then exact current Revision `FOR UPDATE`, before reading the required criterion set and inserting the immutable evaluation. All revision/criterion writers acquire the root first, so evaluation cannot race a criterion writer. The required-count read occurs in a statement after acquiring the root lock; do not use REPEATABLE READ/SERIALIZABLE snapshots established before waiting on that lock without a separately proven protocol.
+
+**C. Deferred final-state guards**
+1. Install `DEFERRABLE INITIALLY DEFERRED` constraint triggers for Revision AFTER INSERT and AFTER UPDATE OF `criteria_sealed_at`, and Criterion AFTER INSERT. Their shared validator resolves the exact revision identity from NEW and queries the transaction's final state.
+2. At commit, require: parent WorkPackage exists; revision exists and is sealed; criterion set contains at least one row with `required IS TRUE`; all criterion rows belong to that exact revision; and the WorkPackage current pointer does not reference an unsealed revision.
+3. A new revision and its full criteria must be created/sealed in one transaction. An insert without a required criterion fails at commit. An unsealed revision fails at commit. A criterion insert after sealing fails immediately.
+4. Criterion UPDATE/DELETE do not need deferred OLD/NEW cardinality validation because the immediate immutability trigger rejects them. Any future exception to immutability requires a new reviewed lock/trigger design, including OLD and NEW identities.
+5. The Git/Markdown validator must reject an immutable WorkPackage Revision with zero required criteria before the revision command is called. This is an earlier quality gate, not a replacement for database enforcement.
+
+**D. Evaluation defense in depth**
+1. Before evaluation rows are written, recheck that the exact requested revision is sealed and has at least one required criterion.
+2. The deferred evaluation guard repeats the check for the exact evaluation revision and independently verifies complete criterion-result coverage, exactly one result per criterion, all required results passed for overall `passed`, and no empty required set.
+3. A failed check aborts the whole transaction; it must never produce `outcome_achieved`, a passed evaluation or a current evaluation pointer.
+4. The root status/pointer deferred guard also checks the current revision's required-criterion cardinality. This prevents a direct root UPDATE from bypassing evaluation-level validation.
+
+**E. Required concurrency and adversarial tests**
+- T1 creates revision R unsealed, inserts one required criterion, seals R and commits; T2 concurrently attempts to insert another criterion for R. T2 waits on root lock, then observes sealed R and fails.
+- T1 creates R with only optional criteria and attempts to seal/commit; commit fails. A concurrent T2 attempting to add a required criterion cannot rescue T1's invalid transaction; after T1 rollback, T2 must fail because R does not exist.
+- T1 inserts a required criterion while holding root lock; T2 attempts to seal or evaluate the same revision and blocks until T1 commits/rolls back. Final validation sees one serialized final state.
+- Two transactions concurrently create successor revisions for the same WorkPackage. Root lock serializes them; optimistic expected-revision/CAS permits at most one successor to become current.
+- Direct SQL attempts to UPDATE/DELETE a criterion, change `required`, move a criterion to another revision, unseal a revision, reseal it, or change any immutable revision field all fail.
+- Direct SQL attempts to insert a criterion after seal fail; attempts to commit an unsealed/zero-required revision fail.
+- Evaluation racing revision creation/criterion assembly is serialized by root lock; it evaluates only the exact sealed current revision.
+- Evaluation with zero required criteria, even if optional criteria all pass, fails before writes and again at deferred commit.
+- Root-pointer mutation to an unsealed revision or a revision with zero required criteria fails at commit.
+- Run each race in both commit/rollback order where applicable; assert final rows, root pointer/status, evaluation count and audit rows, not merely returned SQLSTATE.
+
+**F. Trigger and function inventory (names are proposed identifiers, not frozen SQL names)**
+- `delivery.guard_work_package_revision_insert()`: BEFORE INSERT root-first lock and scope check.
+- `delivery.guard_work_package_revision_seal()`: BEFORE UPDATE/DELETE immutable-field comparison and one-way seal enforcement; root-first lock on permitted seal.
+- `delivery.guard_work_package_criterion_insert()`: BEFORE INSERT root→revision locks, unsealed check and exact scope check.
+- `delivery.reject_work_package_criterion_mutation()`: BEFORE UPDATE/DELETE unconditional rejection.
+- `delivery.validate_work_package_revision_criteria_final()`: deferred commit-time sealed + minimum-required check for affected revision.
+- `delivery.validate_work_package_outcome_final()`: deferred evaluation/status/pointer recheck including non-empty required set.
+
+These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigger names, SQLSTATEs, SECURITY DEFINER ownership, grants and SQLx migration packaging require exact-head DDL work and independent PostgreSQL review. This section is a trigger/function contract, not runnable SQL or implementation authorization.
 
 ### 6.6 Milestone acceptance guard
 
@@ -968,6 +1027,12 @@ DEV-PLAN-004 V0.3 superseded V0.2 as the consolidated 18-table design index. Thi
 - KB, PC and ProjC are separate authority domains. Evidence adapters must use each source domain's own visibility and authority contract. Team-wide human visibility does not expand Agent scope. A PC/ProjC relationship or KB index alone does not make evidence authoritative.
 - Exact runtime database role names, live catalog, applied migration checksums, RLS policies, grants, deployed triggers, duplicate data and SQLx migration rehearsal were not available from repository source inspection. These remain M0 gates.
 - No migration number is reserved. No SQL was executed, no source file changed, no implementation Task was created or activated.
+
+### 15.8 Team-wide Collaboration integration dependency
+
+WorkPackage rows remain Project-owned and carry `tenant_id, project_id`; this design does not add a second Team ownership column to the 18 WorkPackage tables. Human read/collaboration authorization resolves the Project's single owning Team through the canonical Project→Team relation and requires active human membership in that Team. Project Member and Product Member rows are responsibility/assignment metadata, not ordinary WorkPackage read gates. Agent/Runner/service identities do not inherit human Team-wide visibility and remain restricted to explicit Project assignment/binding and tool capability. Tenant isolation remains strict.
+
+The separate `TEAM-COLLAB-GREENFIELD-001` implementation is changing the Project/Team schema, composite FK anchors, authorization services and migration baseline. Therefore, the exact Project FK target tuple, migration ordering, database role grants and service authorization integration in this blueprint are provisional until that implementation is merged and its exact-head schema/API contracts are revalidated. Do not add `team_id` redundantly to WorkPackage rows or derive Project ownership from Product–Project links. This dependency does not change WorkPackage business semantics or §30.
 
 ## 16. V0.4 disposition
 
