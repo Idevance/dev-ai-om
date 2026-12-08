@@ -1,7 +1,9 @@
 # DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit
 
 - Task ID: `DEV-TASK-027`
-- Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
+- Goal: [DEV-GOAL-001 — 持续开发与完善 AI-PM](../goals/DEV-GOAL-001-ai-pm-self-development.md)
+- Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control) — contributing Task; M0 remains Proposed and is not activated by this Task
+- Work Item: **Not created** — this is currently one cohesive, independently trackable audit Task. Work Item is not a Task parent/container; create one only if a real cross-Task relationship/activity registration need emerges.
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
 - Status: **In progress**
 - Owner: AI-PM architecture / domain governance
@@ -49,6 +51,21 @@ The cognition documents were consulted as existing architecture context. Their c
 - [AI-PM / SEM / Artifact Domain Object Inventory](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md)
 - [Cross-Repository Domain Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
 
+## Dogfooding objective — validate the development-management method
+
+This Task is also a controlled trial of the dev-ai-om operating model. The work must use the existing Goal / Milestone / Task semantics rather than inventing a parallel hierarchy.
+
+Record at closeout:
+- Traceability: Goal → M0 → Task → evidence/report → independent review → human acceptance.
+- Context loading: exact cognition documents and source revisions actually consulted; stale or missing context disclosed.
+- Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.
+- Execution quality: source evidence coverage, cross-repository consistency, change-scope compliance and reproducibility.
+- Governance quality: whether human decision points were raised only where necessary and no approval was inferred.
+- Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
+- Gaps: workflow steps that required unsupported runtime behavior and were therefore simulated manually.
+
+Do not create a Work Item merely to complete a diagram. If additional independently dispatchable Tasks emerge, reassess whether a Work Item is useful and register typed relationships only when the domain object exists.
+
 ## Acceptance criteria
 
 - [x] Current default-branch SHAs recorded for all three repositories.
@@ -60,6 +77,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis.
 - [ ] Independent review of the inventory and sharing recommendations.
 - [ ] Final extraction/no-extraction decision package.
+- [ ] Dogfooding closeout records method effectiveness, friction, governance gaps and concrete improvements to dev-ai-om.
 
 ## Allowed actions
 
@@ -76,6 +94,16 @@ Do not modify implementation repositories, create or change domain crates, chang
 - SEM owns Runner/computer/session-side identity and execution protocol concepts; Platform business entities remain outside SEM.
 - Artifact owns artifact/job/version/reference lifecycle concepts and intentionally does not interpret AI-PM business-owner semantics.
 - A generic cross-repository business Domain SDK is not justified by the evidence so far.
+
+## Method trial — initial operating decisions
+
+- Goal: DEV-GOAL-001 (already Active under human initiation).
+- Milestone: M0 (Proposed; this Task contributes evidence but does not activate the Milestone).
+- Work Item: none for now; one cohesive Task does not justify an extra grouping record.
+- Task: DEV-TASK-027 (In progress; authorized discovery/analysis/documentation only).
+- Execution mode: AI Planner / AI Project Manager responsibilities are simulated in this conversation; no claim of AI-PM runtime orchestration.
+- Review: independent review is a separate acceptance step; the authoring agent's self-check is not independent review.
+- Human gate: final acceptance and any future architecture/extraction decision remain with the Goal Owner.
 
 ## Status discipline
 
