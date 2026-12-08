@@ -81,23 +81,40 @@ Each item must include at least:
 
 The initial item set should be capability-oriented, not a four-KPI dashboard:
 
-| Init item | Derived from | Initial state after Project create |
+The current S01 Command Center already exposes eight InitItems: `project_basics`, `project_goal`, `repository_access`, `code_analysis`, `project_cognition`, `baseline`, `dev_environment` and `human_actions`. Preserve these keys and their existing meanings. In particular:
+
+- `project_cognition` currently describes Discovery sessions/findings; it is **not** PC or ProjC.
+- `code_analysis` currently derives from `integration.repo_import`; it is **not** the repository-snapshot → KB/ProjC intake chain.
+- `repository_access` with zero repositories currently derives to `not_started`; `code_analysis` with zero repositories derives to `not_applicable`. Preserve these established meanings.
+
+Any new cognition observability is additive and optional (`required=false`); it must not change the current three required items (`project_basics`, `project_goal`, `human_actions`) or the `completion = not_determinable` contract.
+
+| Proposed optional item / projection | Authoritative source | Derivation rule |
 |---|---|---|
-| PC baseline | PC Profile/Vision identities and published revisions | `completed` for identity baseline when both skeletons exist; content maturity is a separate fact |
-| Repository discovery | Project-repository bindings and user intent | `undetermined` until the Project's repository scope is known; `not_started` when connection is intended but not yet done; `not_applicable` only after an explicit no-repository decision |
-| ProjC per Repository | Repository verification, analysis anchor, ProjC evidence/revisions/publications | Derived independently per Repository; no Repository means `not_applicable` for technical ProjC generation |
-| KB source curation | Source associations, Documents/Revisions and Memory lifecycle | `undetermined` until KB/source need is known; no source is not a failure and must not trigger placeholder creation |
-| Legacy cognition | Legacy runs/items/knowledge and active route state | Report separately as legacy compatibility state; do not mix with PC/ProjC completion |
+| `product_cognition_identity` | PC Profile/Vision singleton identities, revisions and published versions | Both skeletons exist → identity baseline completed, with detail explicitly saying content/release maturity is not implied; missing/partial → blocked or undetermined according to evidence |
+| `repository_access` (existing item) | Project-repository bindings and repository status | Preserve current S01 derivation. Zero bindings remains `not_started`, not an inferred no-repository decision |
+| `repository_cognition` (new optional per-Repository projection) | Repository observed HEAD, user-selected commit, intake/report, ProjC proposal/publication and evidence | Derive separately per Repository; no Repository is `not_applicable` only when scope is explicitly excluded; otherwise remain undetermined/not-started |
+| `kb_source_curation` (optional, only if the product establishes a source-curation intent) | KB source, Document/Revision and Memory lifecycle | No source is not a failure; absent source-intent evidence remains undetermined and creates no placeholder |
+| Legacy cognition | Legacy runs/items/knowledge and active route state | Keep outside initialization completion. Surface only as compatibility context or a risk/action when relevant; never count it as PC/ProjC/KB progress |
+
+The S01 status vocabulary is **seven-state**: `not_started`, `in_progress`, `waiting_for_human`, `completed`, `blocked`, `not_applicable`, `undetermined`. The `waiting_for_human` state is essential: a new observed Repository HEAD awaiting the user's adoption decision, or a pending cognition Proposal, must not be flattened into `in_progress` or `blocked`.
+
+Do not infer a durable "no Repository required" decision from an empty binding table. The current implementation does not expose a distinct persisted Repository-scope decision in the audited read model. Until a source for that decision is identified or explicitly designed, empty binding means discovery is not started/undetermined; it does not mean Owner-declared `not_applicable`.
+
+The current `InitItem` wire shape is `key/title/status/required/source_state/detail`. Reuse that shape initially. Use the existing Command Center `human_action_summary` and `risk_summary` blocks for actionable links and detailed source records. Do not claim InitItem already carries source IDs, permission metadata or action links. If richer fields are necessary, specify a backward-compatible API/frontend contract and update both sides together.
 
 Important: the overall Project must not receive a misleading binary `initialized` flag. Initialization is a set of domain-specific states with conditional applicability. A project with no code repository may be fully valid.
 
-Status semantics must reuse the existing S01 InitItem status vocabulary:
-- `not_started`: applicable and not yet begun;
-- `in_progress`: an authorized workflow is running;
-- `completed`: the specific item’s stated outcome is satisfied, not necessarily the whole domain;
-- `blocked`: a required step failed or awaits a specific intervention;
-- `not_applicable`: Owner/project scope explicitly excludes the capability;
-- `undetermined`: applicability or required source intent has not yet been established.
+Status semantics must reuse the existing S01 seven-state vocabulary, including `waiting_for_human`:
+- `not_started`: applicable and not yet begun (zero Repository bindings currently use this for `repository_access`);
+- `in_progress`: the system is actively processing an authorized workflow;
+- `waiting_for_human`: the next required action is genuinely owned by a human (for example, adopting a newly observed Repository commit or deciding a Proposal);
+- `completed`: this specific item's outcome is satisfied, not the whole Project or cognition domain;
+- `blocked`: an external prerequisite or failure prevents progress and there is no currently actionable human approval to perform;
+- `not_applicable`: authoritative scope evidence explicitly excludes the capability;
+- `undetermined`: applicability or required source intent has not been established.
+
+Keep the existing S01 three-item `required_items` set and its `not_determinable` overall completion result unless a separately approved Project-type/initialization-requirement contract changes them.
 
 Do not infer `not_applicable` solely from an empty table.
 
@@ -119,11 +136,12 @@ Per-Repository state derivation:
 |---|---|---|
 | No Repository binding | `not_applicable` if scope explicitly excludes repositories; otherwise repository discovery remains undetermined/not_started | Do not create empty technical objects |
 | Bound, not verified | `not_started` or `in_progress` according to active verify operation | Do not analyze without a verified commit anchor |
-| Verified, no snapshot intake | `blocked` if intake failed; otherwise `not_started` / queued | Preserve verified HEAD and expose next action |
+| Verified, no snapshot intake | `blocked` if a durable submission failure exists; otherwise `not_started` / queued | Preserve observed and selected commit separately; expose an explicit retry only when the failed operation is identifiable |
 | Snapshot/analysis in progress | `in_progress` | Idempotent operation per Repository + commit + mode |
 | Draft candidates / pending Proposal | `in_progress` (awaiting human decision) | Do not report formal cognition as published |
 | Published against current verified commit | `completed` for that Repository's current analyzed snapshot | Preserve publication and provenance |
-| Verified HEAD advances beyond published analysis commit | `blocked` or stale/refresh-needed presentation | Keep prior publication as historical; never silently rewrite it |
+| Observed HEAD advances but has not been selected/confirmed | `waiting_for_human` on Repository adoption; keep the prior selected-commit cognition as the current accepted baseline | Do not silently analyze/publish against an unadopted commit |
+| Selected/confirmed analysis anchor advances beyond published analysis commit | stale/refresh-needed; `in_progress` only after a refresh is actually accepted | Keep prior publication historical; never silently rewrite it |
 
 A Project with multiple Repositories is complete only at the per-Repository level for the selected scope. One Repository's publication cannot certify another Repository.
 
@@ -135,10 +153,14 @@ Required contract:
 
 - Verification success and analysis-intake acceptance are distinct facts.
 - The exact verified commit SHA must be persisted/retained as the retry anchor.
-- An intake failure must produce a durable, queryable failure/blocked state; a log line alone is insufficient.
-- Retry must be idempotent for the same Repository, commit SHA and analysis mode.
+- An intake submission failure must produce a durable, queryable failure/blocked state; the current implementation only emits a warning after the Repository verification transaction commits.
+- The current outbox is downstream of successful intake acceptance; it cannot by itself record a failure that occurs before an intake row/task is accepted.
+- The current verify path submits only when observed HEAD differs from the previously stored HEAD. Re-running verify at the same HEAD therefore does **not** reliably retry a failed submission, despite the function comment suggesting it does. A retry must be an explicit operation that can re-submit the same failed Repository/commit.
+- Retry identity must preserve existing key semantics rather than assume a new `Repository + commit + mode` key: verify uses `repo_verify:{repository}:{commit}`; confirmation uses `repo_confirm:{repository}:{commit}`; manual analysis uses `repo_analyze:{repository}:{commit}:{trigger_token}`. Mode and incremental anchor are carried in the intake source payload, not currently part of these key formats.
+- A retry must reuse the same logical submission identity for the failed pre-acceptance attempt, while a deliberate new manual analysis remains a new trigger. The design must define how a failed attempt is durably located and resumed without duplicating accepted intakes.
 - Retrying an old commit must not overwrite or masquerade as analysis of a newer verified HEAD.
 - A successful retry must transition the read model from blocked to queued/in-progress.
+- The retry command must not be implemented as "call verify again" unless the current same-HEAD guard is changed or an explicit retry path bypasses that guard safely.
 - Failures must be scoped to the Repository and tenant; no cross-project retry.
 - No retry may bypass the existing analysis-open-report guard or formal human publication gate.
 
@@ -180,8 +202,10 @@ Target contract:
 | Project + PC skeleton creation | Project create idempotency key where supported; singleton uniqueness by Project + object type/key | Same DB transaction; all-or-nothing |
 | PC skeleton ensure for an existing Project | Project ID + required singleton key | Existing `ON CONFLICT DO NOTHING` helper; caller must authorize exact Project/tenant |
 | Repository bind | Project ID + canonical Repository identity | Unique binding; repeated bind returns existing binding or explicit conflict |
-| Repository verification | Repository ID + observed remote HEAD / verification operation | Retain verification result independently from downstream intake |
-| Snapshot intake | Repository ID + commit SHA + analysis mode | One accepted logical intake per key; retries return/reuse operation result |
+| Repository verification | Repository ID + observed remote HEAD / verification operation | Retain observed HEAD independently from the user-selected analysis baseline and downstream intake |
+| Verify-triggered intake | Existing `repo_verify:{repository}:{commit}` | Same-key replay; pre-acceptance submission failure currently has no durable operation row and needs an explicit retry locator |
+| Confirm-triggered intake | Existing `repo_confirm:{repository}:{commit}` | Same-key replay; preserve separate confirmation semantics |
+| Manual analysis | Existing `repo_analyze:{repository}:{commit}:{trigger_token}` | Explicit trigger token deduplicates a user retry/double-submit; new trigger is a deliberate new analysis; mode is payload metadata today |
 | ProjC candidate generation | Repository ID + commit SHA + analysis run | Candidate generation must not mutate a published revision |
 | Proposal / publication | Existing Proposal / Approval / Publication identities and CAS/version rules | Human-gated; duplicate submission must not duplicate publication |
 | KB Document revision | Document ID + source revision/content identity | Existing immutable revision and confirmation semantics |
