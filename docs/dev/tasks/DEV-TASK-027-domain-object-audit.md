@@ -302,3 +302,27 @@ Milestone currently has only id/project/name/planned_at/status/revision/tenant. 
 - [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
 
 No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 remains documentation-only and unmerged.
+
+
+## Task creation producer inventory — completed (2026-12-08)
+
+The confirmed “new delivery Task requires exactly one Primary WorkPackage” invariant affects multiple current writers. Source inventory:
+
+| Producer | Current path | Current gap |
+|---|---|---|
+| Human REST | `POST /v1/pm/tasks` → `pm_write::create_task` | No WorkPackage field; nullable milestone/assignee |
+| AI Discovery decomposition | `discovery_writeback` → `pm_write::create_task` | Creates draft Tasks without creating/linking WorkPackage |
+| AI Planner single command | `ProjectCommand::CreateTask` → command executor direct INSERT | Command payload has no WorkPackage |
+| AI cold-start batch | `ProjectCommand::CreateTasks` → command executor batch INSERT | Resolves Requirement/Milestone/Assignee only; no package mapping |
+| Repository import | `project_import::propose_import` → approved `CreateTasks` command | Needs package grouping and stable package keys in proposal/apply |
+| Approved TaskPlan | `task_plan::materialize_plan` direct transactional INSERT | TaskPlan revision has no WorkPackage binding |
+| MCP | No `pm_create_task` tool found in current tool registry search | No independent MCP task creation writer identified; future tool must use same invariant |
+
+**Important:** there is no single Task creation funnel. REST/Discovery share `pm_write::create_task`, but command executor single/batch and TaskPlan materialization write Task rows independently. Therefore a shared transaction-safe Primary WorkPackage assignment mechanism is needed across all producers. REST-only validation would leave bypasses.
+
+Rollout must be additive: nullable typed assignment first; upgrade TaskPlan, Discovery, command batch/single, repository import and REST producers; explicitly classify administrative Tasks; validate all new delivery Task paths; observe missing assignments; then enable hard app/DB enforcement. Do not guess/backfill WorkPackage ownership for legacy Tasks. MCP remains an execution/reporting interface, not a second planning authority.
+
+- [x] Enumerate REST, Discovery, ProjectCommand single/batch, repository import and TaskPlan materialization writers.
+- [x] Check current MCP tool search for a separate task-create writer; none found.
+- [ ] Complete Outbox payload/version/replay/integration audit.
+- [ ] Produce detailed implementation sequence, migration/backfill/rollback and acceptance-test plan.
