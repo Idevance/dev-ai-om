@@ -507,7 +507,7 @@ Do not treat `UNIQUE(tenant_id,id)` plus `UNIQUE(project_id,id)` as equivalent t
 4. Existing `core.project` already has the needed `(tenant_id,id)` anchor; do not add it again.
 5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
 6. Design/ADR migration 0010 creates typed tables but does not establish the full composite FK graph. V0.2 therefore requires explicit additive constraints; it must not assume the current Design schema already provides them.
-7. `core.work_item.ck_work_item_target` currently permits `task / requirement / adr` only. WorkPackage registry support requires the coordinated SQL + Rust registry rollout described in §8.
+7. `core.work_item.ck_work_item_target` and Rust `TARGET_TYPES` currently permit six types: `task / requirement / adr / issue / risk / blocker` (0051 + 0052 and `work_item.rs`). WorkPackage registry support requires extending both the SQL CHECK and Rust registry/title/status mapping in one coordinated rollout described in §8.
 
 ### Design document authority correction
 
@@ -530,3 +530,33 @@ The source DDL findings above are sufficiently concrete to update the key plan, 
 - DAG serialization implementation and write-path closure;
 - SQLx 0.8.6 non-transactional marker proof or an alternative migration deployment strategy;
 - staging rehearsal and independent review of runnable SQL and recovery procedure.
+
+
+### 12.13 Milestone acceptance — exact existing approval identity and replay gap
+
+The current approval flow provides a concrete approval identity:
+- `CommandSource::RedlineApproval { approval_id }` is passed by `supervision::decide_approval` to the command executor.
+- `audit_source(ctx)` persists this as `governance.audit_log.source_kind = 'redline_approval'` and `source_ref = approval_id`.
+- `governance.approval_request` is keyed by `id`, has `UNIQUE(tenant_id,id)`, `UNIQUE(proposal_id)`, and an FK `(tenant_id,proposal_id) → ai.change_proposal(tenant_id,id)`. It does not currently expose `UNIQUE(tenant_id,project_id,id)`.
+- `ProjectCommand::SignAcceptance` carries project, milestone and expected revision but no approval ID; the stable approval ID is available through `ExecutionContext.source`.
+
+Therefore the acceptance row should persist the trusted `approval_id` obtained from the `RedlineApproval` execution context, not accept an independent caller-provided id. Add an exact `UNIQUE(tenant_id,project_id,id)` anchor to `governance.approval_request` if the acceptance FK is required to prove same-project scope. At execution, require the source variant to be `RedlineApproval`, validate that approval request is already approved and belongs to the same tenant/project, and insert the immutable acceptance with the approval ID in the same PostgreSQL transaction as Milestone state/audit changes.
+
+Current gap:
+- `PgCommandExecutor::sign_acceptance` currently locks the Milestone, checks expected revision, sets status to accepted and writes audit; it does not persist an acceptance record, criteria/evidence snapshot or approval ID.
+- `supervision::decide_approval` transitions the approval request from pending to approved before executing the command. A repeated decision currently returns `AlreadyDecided`, even if the original acceptance command succeeded. Thus a unique key on acceptance alone is not sufficient to satisfy the approved baseline's "duplicate delivery returns the prior immutable acceptance before stale revision guard" requirement.
+- The approval decision path must recognize an already-executed approved request with a corresponding immutable acceptance and return that prior acceptance/receipt. It must not rerun the stale revision check. If approval is approved but no acceptance exists because execution failed, the existing failed proposal state must remain distinguishable and must not be treated as a successful acceptance.
+
+This is a required application-service + database transaction contract, not merely a DDL unique constraint.
+
+### 12.14 Task producer exact-head inventory
+
+The current source confirms four independent Task creation writers:
+1. `pm_write::create_task` in `crates/pm-application/src/pm_write/task.rs` — direct INSERT; used by human REST and AI Discovery through the same service.
+2. `PgCommandExecutor::create_task` in `command_executor/executor.rs` — single-task command writer.
+3. `PgCommandExecutor::create_tasks` in `command_executor/executor.rs` — cold-start batch command writer.
+4. `task_plan::materialize_plan` — direct SQL writer; currently materializes approved PlanTaskDrafts with plan revision/key and criteria, but has no Primary WorkPackage identity in its approved task payload.
+
+Repository Import's approved apply path is a proposal producer that converges on `CreateTasks`; it is not a fifth independent Task SQL writer. Discovery converges on `pm_write::create_task`; it is not a separate writer.
+
+The producer rollout gate must test all four actual writers, plus the two upstream producer integrations (Discovery and Repository Import) to prove they preserve the required identity through their shared writer. TaskPlan must pin `primary_work_package_id` in the approved revision content/hash and insert Task + Primary assignment in the same transaction.
