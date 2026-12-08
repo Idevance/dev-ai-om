@@ -169,30 +169,16 @@ No new executable Task is created by this report. No Milestone is activated.
 - Goal/Plan/Milestone activation and all formal approvals remain human-owned.
 
 
-## Artifact Service PR lifecycle refresh — 2026-12-08
+## Artifact Service PR lifecycle refresh — 2026-12-08 (post-merge update)
 
-Following the initial baseline refresh, Artifact Service PR lifecycle facts changed:
+The Artifact Service main branch advanced after the previous snapshot. Current main is `3bca62db75b037e2095e2faa6a4bbba1d2910332`.
 
-| PR | Current exact head / merge | Exact-head validation | Disposition |
+| PR | Current state | Exact-head validation | Disposition |
 |---|---|---|---|
-| [#33 heartbeat lifecycle fix](https://github.com/luqizheng/smark-artifact-service/pull/33) | Merged at d7c5421ba3947a7dc968057ab59a6fb3ca10493a; PR head cbd1738d42675ab59a428660cb071e1710dfa3b3 | [CI 47871439328](https://github.com/luqizheng/smark-artifact-service/actions/runs/47871439328), 3/3 jobs passed | Merged; deployment/runtime not inferred |
-| [#30 AS-SIMPLIFY-01](https://github.com/luqizheng/smark-artifact-service/pull/30) | Current head 4a169e249ffcc759e95690929dadfb52da455c2a; synchronized with main d7c5421ba3947a7dc968057ab59a6fb3ca10493a; 16 ahead / 0 behind | Previous head 50e1e5e CI [47639438333](https://github.com/luqizheng/smark-artifact-service/actions/runs/47639438333) passed; no run/status observed for current head | Draft; exact-current-head CI required before Ready/Merge |
-| [#34 public distribution migration](https://github.com/luqizheng/smark-artifact-service/pull/34) | Draft at 87bf83d46cb4bb3cfcb2e757416d697fb2b7cb87 | [CI 47981184404](https://github.com/luqizheng/smark-artifact-service/actions/runs/47981184404) passed | Reviews COMMENTED only; no publication performed; release authorization remains separate |
+| [#33 heartbeat lifecycle fix](https://github.com/luqizheng/smark-artifact-service/pull/33) | Merged at `d7c5421ba3947a7dc968057ab59a6fb3ca10493a`; PR head `cbd1738d42675ab59a428660cb071e1710dfa3b3` | [CI 47871439328](https://github.com/luqizheng/smark-artifact-service/actions/runs/47871439328), 3/3 jobs passed | Merged; no deployment/runtime claim |
+| [#30 AS-SIMPLIFY-01](https://github.com/luqizheng/smark-artifact-service/pull/30) | Merged at `3bca62db75b037e2095e2faa6a4bbba1d2910332`; PR head `4a169e249ffcc759e95690929dadfb52da455c2a` | [CI 47985856373](https://github.com/luqizheng/smark-artifact-service/actions/runs/47985856373), 3/3 jobs passed | Merged; dedicated transactional idempotency ports and `artifact.idempotency_record` remain |
+| [#34 public distribution migration](https://github.com/luqizheng/smark-artifact-service/pull/34) | Draft at `87bf83d46cb4bb3cfcb2e757416d697fb2b7cb87` | [CI 47981184404](https://github.com/luqizheng/smark-artifact-service/actions/runs/47981184404) passed | Not merged or published; submitted reviews are COMMENTED, not APPROVED; publication remains separately authorized |
 
-PR #33 is a Worker task-lifecycle fix only; it does not prove a deployed Worker restart/lease-recovery scenario. PR #30 removes only the unused generic IdempotencyStore port/adapter/DI wiring; the dedicated transactional create ports and artifact.idempotency_record table remain. PR #34 is a software-distribution proposal, not an Artifact runtime acceptance or release.
+PR #33 is a Worker task-lifecycle fix only; it does not prove deployed Worker restart/lease-recovery behavior. PR #30 removes only the unused generic `IdempotencyStore` port/adapter/DI wiring; no SQL migration or public API/SDK contract changed. PR #34 remains a software-distribution proposal, not Artifact runtime acceptance or release.
 
-The refreshed state does not close DEV-TASK-004: Grant/API tenant-scoping, cross-service partial-commit/orphan recovery, Delivery/Review/Acceptance provenance and live runtime facts remain open. No secrets, repository Environment settings, package permissions, deployed services or production data were inspected.
-
-
-## Artifact API / delegation / object-plane evidence addendum — 2026-12-08
-
-A focused source pass against Artifact Service main `d7c5421ba3947a7dc968057ab59a6fb3ca10493a` refined DEV-TASK-004:
-
-- **Tenant/action gate present:** Bearer delegation verification supplies tenant authority; `X-Project-Id` supplies only the project locator for scoped routes; service methods enforce exact tenant/project/action before reads or writes; repository operations are passed the tenant/project tuple. Create-artifact uses DTO project_id but the same signed-scope equality check applies.
-- **Write request binding present:** all wired write handlers use method + instantiated path + raw body facts and reject query strings under v1. Application service methods enforce caller_request_id and recomputed request_hash before side effects; artifact_id binding is checked where supplied. operation_id is currently exact-checked only for cancellation.
-- **Critical gap — revocation:** a revocation checker port and a fail-closed checker type exist, but neither is injected into AppState/ArtifactService and the configured AI-PM verifier does not query jti revocation. With an issuer configured, write requests are not subject to the documented online revocation check. Empty issuer configuration still denies all business APIs. Deployed issuer posture is Unknown. This must be resolved before production issuer/write enablement.
-- **Object-plane limitation:** the LMMS adapter uses caller-preuploaded source objects, then downloads/re-hashes at commit. LMMS has no upload-intent, checksum attestation or finalize; finalize is a no-op. Cross-service atomicity and caller-object orphan recovery are not established.
-- **Audit durability limitation:** allowed audit write failures are logged but do not fail the business operation; atomic audit/business commit is not established.
-- **Idempotency distinction:** dedicated Artifact/GenerationJob transactional create ports remain authoritative; generic IdempotencyStore removal does not remove the database table or the dedicated transactional mechanisms. Unkeyed Artifact creation without Idempotency-Key remains non-idempotent.
-
-No live issuer configuration, production token, database row, file-service instance or deployed runtime was inspected. No implementation, permission or deployment changes were made.
+The refreshed state does not close DEV-TASK-004 or M0. Grant/API contract reconciliation, online JTI revocation (owned by DEV-TASK-020), LMMS object protocol limitations, cross-service partial-commit/orphan recovery, D-15 readiness reporting and Delivery/Review/Acceptance provenance remain open. No package, tag, GitHub Release, deployment, secret or production runtime action was performed.
