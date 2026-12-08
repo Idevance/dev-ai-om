@@ -472,21 +472,6 @@ ALTER TABLE governance.approval_request
   FOREIGN KEY (tenant_id, project_id, proposal_id)
   REFERENCES ai.change_proposal (tenant_id, project_id, id);
 
-ALTER TABLE design.design
-  ADD CONSTRAINT uq_design_tenant_project_id
-  UNIQUE (tenant_id, project_id, id);
-
-ALTER TABLE design.design_revision
-  ADD CONSTRAINT uq_design_revision_tenant_project_design_id
-  UNIQUE (tenant_id, project_id, design_id, id);
-
-ALTER TABLE design.adr
-  ADD CONSTRAINT uq_adr_tenant_project_id
-  UNIQUE (tenant_id, project_id, id);
-
-ALTER TABLE design.adr_revision
-  ADD CONSTRAINT uq_adr_revision_tenant_project_adr_id
-  UNIQUE (tenant_id, project_id, adr_id, id);
 ```
 
 This is an anchor inventory, not a ready-to-run migration. Existing duplicates, constraint names, index build strategy, validation order and catalog drift must be checked first. Each referenced tuple must exactly match the referenced unique key. Design/ADR same-scope anchors are excluded because the WorkPackage model has no direct typed relation to those aggregates.
