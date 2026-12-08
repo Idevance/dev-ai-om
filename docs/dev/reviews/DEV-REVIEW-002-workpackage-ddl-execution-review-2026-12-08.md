@@ -463,7 +463,17 @@ This exposes a cross-domain authority mismatch against the governing Markdown + 
 
 Before F-11 can close, the design must select one canonical Git-backed document identity/revision adapter for Design / WorkPackage specifications, define how Design Revision metadata pins that immutable document revision (commit SHA + content hash + path/doc key), and define the migration/compatibility boundary with the legacy `ai.project_document` adapter and KB/PC/ProjC target states. The existing `design.design_revision` JSONB body must not remain a second editable authority if Git is selected as canonical.
 
-**Disposition:** OPEN — requires a cross-domain document-authority design decision and exact physical adapter selection. This is not safely resolvable by WorkPackage-only DDL.
+**Preferred resolution proposed for Owner decision:**
+1. Keep `design.design` / `design.design_revision` as the canonical business identity and lifecycle for technical design documents; keep `design.adr` / `design.adr_revision` as the canonical decision objects.
+2. Make Markdown in the project's canonical Git document repository the sole authoritative body. Add immutable Git reference metadata to the typed revision records (document key/path, commit SHA, content hash); do not create a second generic document table under WorkPackage.
+3. Treat `design.design_revision.content` JSONB only as a derived/structured projection during compatibility transition, never as a second independently editable body authority. The migration plan must define how current JSONB bodies are reconciled with the Git revision before enforcement.
+4. Give `delivery.work_package_revision` its own typed Git document reference using the same repository adapter/protocol. It remains a WorkPackage revision, not a Design object.
+5. KB indexes and retrieves these documents and stores explicit source/evidence references; PC and ProjC link relevant product/project cognition to the typed Design/ADR/WorkPackage revision identities. None of those cognition domains becomes the owner of the Design/WorkPackage business lifecycle.
+6. The Git repository adapter may be shared infrastructure, but document ownership, revision identity, approval and lifecycle remain in their respective business domains. Do not make the legacy `ai.project_document` row a new shared business authority.
+
+This design preserves the user's Markdown + Git body-authority principle while keeping Design, WorkPackage, KB, PC and ProjC ownership separate. It also avoids making WorkPackage DDL depend on the not-yet-Git-backed `kb.document_revision`, `pc.document_revision` or `projc.document_revision` tables.
+
+**Disposition:** OPEN — this is the recommended resolution, but the Owner must confirm the cross-domain contract before F-11 can be closed and before the executable DDL is frozen. This is not safely resolvable by WorkPackage-only DDL.
 
 ### 9.6 Migration execution and operational gate
 
