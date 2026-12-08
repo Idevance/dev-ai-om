@@ -1,6 +1,9 @@
 # DEV-TASK-008 — 建立 Harness Task 派发契约标准
 
-- Status: Documentation implemented on source PR #40 branch; migrated into dev-ai-om PR #1; pending independent review and owner activation confirmation
+- Status: **In Review**
+- Authorization: **Authorized** — documentation-standard authoring and migration only; no product/runtime implementation, PR merge, deployment or release
+- Last Updated: `2026-12-09`
+- Execution Links: [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md); [source implementation PR #40](https://github.com/Idevance/ai-pm/pull/40); historical migration provenance is recorded below
 - Goal: DEV-GOAL-001
 - Task Type: DOCUMENTATION
 - Owner: AI Project Manager (documentation coordination)
