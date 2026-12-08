@@ -1,6 +1,6 @@
 # Product Cognition (PC)
 
-- Status: **Existing domain model documented; cross-project product authority remains a separate decision**
+- Status: **PC Product-scope boundary approved; current implementation remains Project-scoped pending detailed design and migration approval**
 - Canonical implementation domain: `pc.*`
 - Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/c966f7ca421691e0676ccd965f38b81b46a35fa5)
 
@@ -41,11 +41,15 @@ AI can help produce draft objects and proposals. Formal decisions and publicatio
 
 Canonical model reference: [PC domain model and lifecycle V1.1](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md).
 
-## Scope and cross-project caveat
+## Scope and cross-project boundary
 
-The current audit records PC cognition objects as project-scoped in the implementation: `project_id` is required and the audited PC tables do not carry `product_id`. Product–Project association is a separate product-level capability and must not be used to imply that the PC cognition store is already globally shared across all projects.
+**Owner decision PC-PROD-01 (2026-12-08):** PC's canonical ownership scope is Product-scoped by `product_id`, referencing the existing `core.product` aggregate. ProjC remains Project-scoped by `project_id`; KB remains independent.
 
-The audit explicitly identifies the question of product-wide authority across multiple projects as a separate architecture decision. Do not silently resolve it in this summary.
+This is an approved target architecture boundary, not a statement that the current implementation has already changed. The inspected PC implementation and PC-01B V1.2 schema remain Project-scoped: `project_id` is required and the current PC tables do not carry `product_id`. Until a separately approved implementation/migration is completed, runtime behavior must be described as Project-scoped.
+
+A Product may have multiple associated Projects. Product Cognition must have one canonical Product-level semantic identity rather than per-Project copies. Project-specific repository facts remain in ProjC and may reference Product PC objects through explicit, versioned, evidence-bearing relationships. A Product–Project association alone does not prove implementation.
+
+See [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) and [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md).
 
 ## Relationships to other domains
 
@@ -61,7 +65,7 @@ The audit explicitly identifies the question of product-wide authority across mu
 | Structured Product Cognition object taxonomy | `IMPLEMENTED` | Current source/domain audit identifies the PC object types |
 | Revision/proposal/approval/published-version lifecycle | `IMPLEMENTED` | Domain model and lifecycle audit evidence exists; verify current route/test evidence for each path |
 | Typed relationships and evidence | `IMPLEMENTED` | Domain model includes relationship/evidence records; not every proposed cross-domain edge is necessarily seeded |
-| Product-wide shared cognition across multiple Projects | `UNKNOWN` / decision pending | Current implementation audit says PC scope is project-only |
+| Product-wide shared cognition across multiple Projects | `PROPOSED` | Target scope approved; detailed model and implementation/migration remain pending |
 | Automated product completeness/consistency analysis | `PARTIALLY_IMPLEMENTED` | Analysis/proposal mechanisms exist; do not infer all coverage checks or UX workflows are complete |
 
 ## Required discipline
