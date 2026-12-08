@@ -1047,10 +1047,10 @@ The Milestone root is locked before its exact current Acceptance Revision. Crite
 | Scope and FK | Cross-tenant/project WorkPackage, Requirement, Task, Milestone, Design, ADR and document revision references rejected |
 | Revision pinning | Current pointer cannot reference another aggregate's revision; WorkPackage revision cannot pin another document's revision |
 | Git authority | Missing doc type, wrong commit/hash, Git success + DB failure retry, stale base revision and reconciliation |
-| Owner | Root without Owner fails at commit; two Owners fail; inactive/non-human Owner fails; deactivation race fails; multi-object replacement deadlock tests; overlapping historical intervals fail |
-| Requirement realization | Revision from another Requirement fails; re-baseline closes old row and pins new approved revision; no silent auto-repin |
-| DAG | Self-edge, two-node/long cycle, concurrent opposite edges, valid multi-parent, close/reopen and retries |
-| Milestone contribution | Cross-project edge fails; multiple contributors valid; contribution never mutates acceptance |
+| Owner | Root without Owner fails at commit; two Owners fail; inactive/non-human Owner fails; deactivation race fails; multi-object replacement deadlock tests; overlapping historical intervals fail; duplicate overlapping Contributor/Reviewer intervals fail |
+| Requirement realization | Revision from another Requirement fails; re-baseline closes old row and pins new approved revision; no silent auto-repin; endpoint UPDATE/DELETE rejected; overlapping valid-time intervals rejected |
+| DAG | Self-edge, two-node/long cycle, concurrent opposite edges, valid multi-parent, endpoint UPDATE rejected, close/reopen and retries, overlapping historical intervals rejected |
+| Milestone contribution | Cross-project edge fails; multiple contributors valid; contribution never mutates acceptance; endpoint UPDATE rejected; overlapping valid-time intervals rejected |
 | Task classification | Delivery without assignment fails; administrative with assignment fails; admin without reason fails; legacy new insert fails |
 | Task producer | REST, Planner single, cold-start batch, TaskPlan; Discovery and Repository Import integration; assignment is atomic and idempotent |
 | Task compensation | Assignment + Task removed only through dedicated transaction; ordinary delete restricted |
