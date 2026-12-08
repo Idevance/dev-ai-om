@@ -6,6 +6,7 @@
 - Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved design baseline
 - Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md)
 - Implementation gap analysis: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
+- Application Service Contract: [DEV-PLAN-005 V0.1](DEV-PLAN-005-workpackage-application-service-contract-v0.1.md) — proposed; not approved
 - Exact source inspected: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Source migration blob evidence:
   - `0001_baseline.sql`: `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`
@@ -631,3 +632,10 @@ The table blueprint must be implemented as an extension of existing AI-PM capabi
 - The current Milestone UI read model is minimal. WorkPackage and evidence-based Milestone acceptance UI are not implemented.
 
 See [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md) for the complete evidence-backed matrix.
+
+
+## 10. Application Service dependency
+
+The table blueprint must not be implemented as direct table-oriented CRUD. Its write paths depend on the proposed [DEV-PLAN-005 V0.1 — WorkPackage Application Service Contract](DEV-PLAN-005-workpackage-application-service-contract-v0.1.md), which defines Git/DB saga boundaries, Owner principal-first locking, Requirement re-baseline, the WorkPackage DAG lock, Task producer integration, evidence validation and the protected Milestone `SignAcceptance` extension.
+
+DEV-PLAN-005 is proposed and not approved. This link does not approve either document or authorize implementation. Executable DDL must be checked against the final service transaction contract after the open gates in DEV-PLAN-005 §9 are resolved.
