@@ -4,7 +4,7 @@
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control)
 - Status: **Discovery/integration completion distinction Owner-approved; M0 assessment pending independent review**
 - Observation date: 2026-12-08
-- Repository baseline: `dev-ai-om/main` at `72e9d9621be969ae24d3cff24195d405cf007f56` (PR #14 merge; this assessment's evidence packet is extended by follow-up PR #15)
+- Repository baseline: `dev-ai-om/main` at `387bffbb3cd6f96f00aaea53ad39f2cbc2686179` (PR #15 merge; this assessment's evidence packet is extended by follow-up PR #16)
 - Inputs:
   - [Ecosystem Evidence Inventory](ecosystem-evidence-inventory-2026-12-08.md)
   - [M0 Baseline Refresh](M0-baseline-refresh-2026-12-08.md)
@@ -33,6 +33,7 @@ The following baseline deliverables are present:
 - [AI-PM Ecosystem Baseline V1.0](../../capabilities/ai-pm-ecosystem-baseline-v1.0-draft.md) establishes the capability/status baseline and cross-repository ownership.
 - [M0 Baseline Refresh](M0-baseline-refresh-2026-12-08.md) refreshes the seven implementation-repository default-branch anchors and selected PR/CI/review observations.
 - PR #14 is merged at `72e9d9621be969ae24d3cff24195d405cf007f56`; it added the first claim-to-source/test/CI matrix, risk disposition and Owner-approved discovery/integration Task boundary revisions. Its exact-head workflow query returned no runs/statuses.
+- PR #15 is merged at `387bffbb3cd6f96f00aaea53ad39f2cbc2686179`; it adds LMMS/Artifact SDK call-site, registry-provenance conflict and test-boundary evidence. Its exact-head workflow query returned no runs/statuses.
 - [DEV-GOAL-001 Milestone Register](../milestones/DEV-GOAL-001-milestones.md) defines candidate M0–M8 outcomes and preserves the Proposed state.
 
 The 2026-12-08 baseline refresh recorded these exact default-branch anchors:
