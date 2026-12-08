@@ -248,3 +248,95 @@ The source-backed audit tranches and S01–S05 traceability report have identifi
 - [DEV-TASK-021 — S05 real Runner delivery and human Acceptance validation](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md): validation planning for the real SEM/Runner → Delivery → Review → human Acceptance chain.
 
 These follow-up records are not implementation authorization. DEV-TASK-018 remains **In progress** pending independent review of the documentation inventory and reproducibility of its principal evidence claims. No source tests, host execution or live acceptance were performed in this documentation tranche.
+
+
+### 2026-12-08 — Ecosystem evidence inventory refresh
+
+- Added [Ecosystem Evidence Inventory and Baseline Refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md).
+- Rechecked exact default-branch HEADs for AI-PM, SMARK-SEM, Artifact Service, Linux Runner, Windows Runner, SMARK-MCP and LMMS; all seven SHAs match the 2026-12-07 source baseline used by the existing integration audit.
+- Refreshed open Draft PR inventory and selected exact-head CI observations. AI-PM PR #48 has failed checks; Artifact Service PR #34 was still running at observation; SEM PR #28/#35 and SMARK-MCP PR #10 have successful selected CI checks but remain Draft.
+- Reconciled that DEV-TASK-001–006 and the DEV-TASK-018 audit tranches already cover current-state discovery; no duplicate discovery Task is required.
+- Identified the remaining cross-ecosystem gap: reconstruct the pre-`dev-ai-om` historical evolution from commit histories, tags/releases, canonical documents and cross-repository dependency transitions. Current-state snapshots alone are insufficient for AI-PM Ecosystem Baseline V1.0.
+- This refresh did not execute source tests, change implementation repositories, modify PRs, or verify deployed runtime behavior.
+
+
+### 2026-12-08 — Pre-dev-ai-om historical reconstruction (initial tranche)
+
+- Extended the ecosystem inventory with a selected commit-based chronology across all seven implementation repositories.
+- Confirmed from AI-PM README and history that the current `ai-pm` repository was formerly `smark-pm`; its repository history was retained. The sampled history reaches the initial platform workspace scaffold on 2026-10-29.
+- Confirmed LMMS history predates the current AI-PM integration and includes service/SDK evolution from at least 2026-07.
+- Identified the late-November standalone splits for SEM and Artifact Service, and the early-December dedicated Linux Runner, Windows Runner and SMARK-MCP repositories.
+- Identified the 2026-12-02 four-repository preview integration as a historical topology that predates the Runner/MCP split; it is not evidence that the later seven-repository topology is E2E complete.
+- Preserved exact commit links for initial bootstraps, migration consolidation, PA-07 baseline, Cognivance rebrand, Artifact SDK work, Runner platform pivot and SMARK-MCP architecture freeze.
+- Remaining work: inspect the source documents/migrations behind each milestone, validate merge ancestry and dispositions of pre-split execution paths, and distinguish historical local/runtime reports from current reproducible evidence.
+
+
+### 2026-12-08 — Legacy Runner transition reconciliation
+
+- A current-default-branch search confirms `apps/ai-pm-runner` and its build/package/distribution surfaces remain in `ai-pm/master @ c966f7c`.
+- AI-PM `plan.md` still documents `AI_PM_RUN_DISPATCH=off` using the legacy `ai-pm-runner`/MCP path for preview execution, while `AI_PM_RUN_DISPATCH=on` exercises only the Platform↔SEM submit/poll/release path in the documented topology.
+- AI-PM PR #26 proposes deleting the in-repo Runner app after migration to standalone Windows/Linux repositories, but remains Draft and its exact-head check run has six failed checks and one skipped check.
+- Corrected the ecosystem inventory to distinguish the retired worker-local process executor from the still-present standalone `ai-pm-runner` application and the later Windows/Linux Runner projects. These are separate components and must not be conflated.
+- The claimed migration is not accepted by PR existence; the real SEM Data Channel clients/host wiring and exactly-one-executor E2E remain open gates.
+
+- Traced the pre-split AI-PM Runner path to its origin: `apps/ai-pm-runner` was introduced on 2026-11-07 as an MCP self-claiming client/process adapter, hardened on 2026-11-08 and further updated with lease-generation/orphan-recovery fencing on 2026-11-22. Prebuilt Runner distribution/onboarding was added on 2026-12-03. This historical lineage must be mapped to the standalone Windows/Linux Runner successors before the removal proposal can be accepted.
+
+- Inspected the exact-head CI failure logs for AI-PM PR #48. The public-registry job asserts that `digua_*` crates resolve from crates.io while the lockfile points to internal Kellnr; Windows mirror-lock, Linux doctest metadata and test-archive jobs fail due to CI inability to connect/transfer from `192.168.2.12:16444`. No assertion failure was established by these sampled logs. PR #48 remains Draft and checks remain failed; this is root-cause classification, not an acceptance or waiver.
+
+- Sampled AI-PM PR #26 failure logs as well: unit, integration and Linux test-archive jobs could not fetch the private Kellnr `cognivance-artifact-client` dependency; the public-registry job failed its registry-source assertion. This does not establish a code assertion failure, but the full failed-check set remains unresolved and the retirement proposal stays unaccepted.
+
+- Reconciled the intended successor map: Linux Runner's plan explicitly designates the old AI-PM Runner process engine as its reuse foundation while replacing the AI-PM self-claim/MCP/CPK control plane with SEM; Windows Runner is a separate C#/.NET 10 WPF Supervisor; SEM's Runner Data Channel remains Draft; SMARK-MCP remains a separate gateway shell. This is a staged refactor, not a completed one-for-one repository move.
+- Flagged protocol-document drift: Windows Runner's SEM integration document still specifies WSS, while SEM main defers persistent WSS to SEM 2.0 and the later HTTP Data Channel V1 is still Draft. Linux separately gates identity and dispatch. No bilateral Runner protocol is yet proven integrated on all default branches.
+
+- Follow-up check for Artifact Service PR #34 head `f87e0eddd1` confirmed fmt, PostgreSQL 16 build/test/clippy and Docker/compose all succeeded. The PR remains Draft; green CI is not merge/release/deployment acceptance.
+
+
+### 2026-12-08 — Execution-channel and release evidence reconciliation
+
+- Refreshed SEM Runner Data Channel branch evidence: PR #28 current head `1e29520cfd` has 3/3 exact-head checks successful and R3 independent source review PASS (see the later 2026-12-08 status correction below). It remains Draft; protocol-owner/wire-freeze/merge gates remain. Its server-side live-socket evidence does not include a Windows/Linux Data Channel client; both Runner default branches still lack Data Channel consumption and host/daemon wiring.
+- Clarified the authority split: SEM main has Runner Identity HTTP and Platform↔SEM signed control API, but identity is not execution delivery. Persistent WSS is deferred; HTTP Data Channel V1 is the active Draft protocol direction.
+- Refreshed Artifact Service PR #34: current head `f87e0eddd1` has all 3 exact-head checks successful, but remains Draft and no publication was executed. Environment protection rules, CRATES secret, GHCR permission/visibility and package/tag protections were not changed and remain external unknowns.
+- Confirmed Artifact main still uses the internal Kellnr/Harbor distribution path and remains DEV / CONTROLLED INTEGRATION ONLY. Public distribution is proposed in PR #34, not current main behavior.
+- Reconfirmed AI-PM Artifact publisher uses a pure RS256 signer without persisted `delegation_id → jti/exp` issuance/revocation ledger; DEV-TASK-020 already owns that design work.
+- Reconciled the explicit internal HTTP opt-in in AI-PM full-dev Compose: `ARTIFACT_ALLOW_INTERNAL_HTTP=true` permits the internal pm-api JWKS URL and LMMS File Service traffic. This is a controlled private-network posture, not TLS.
+- Confirmed LMMS v1.9.0 tag/release notes and AI-PM Cargo.lock's internal 1.9.0 package resolution. GitHub Releases API still exposes v1.8.0 as latest and has no v1.9.0 Release object; container publication and deployed runtime version remain unverified.
+- AI-PM full-dev image pins and deployment plan are configuration evidence only. The plan's target-host deployment and five-chain E2E acceptance remain unchecked; no runtime claim is made.
+- Corrected the Artifact PR #34 row in the inventory: all three checks on the current Draft head are green; review and release gates remain open.
+
+
+### 2026-12-08 — Pre-split architecture and repository-boundary lineage
+
+- Read AI-PM PA-07 final implementation acceptance (2026-11-22): 12 VERIFIED, 5 PARTIAL, 3 NOT_IMPLEMENTED; accepted as APPROVED_WITH_LIMITATIONS, with internal-runner CI pending. This confirms the platform's Task/Run and legacy Runner history predates SEM's standalone repository.
+- Read AI-PM ART-00/ART-01/ART-02 (2026-11-24): Artifact Service was proposed after a source audit of existing Visualization, DocProc, SeeCode, File Service and RustFS assets. The architecture deliberately preserved AI-PM-owned VizSpec/business approvals and identified delegation + file upload lifecycle as pre-implementation blockers.
+- Read SEM `docs/migration/REPOSITORY-MIGRATION.md`: the initial SEM extraction copied 23 architecture docs and 6 deployment-audit docs from AI-PM; no independent SEM runtime implementation was identified to move as-is. Platform Worker, Run executor, MCP claim/reacquire/command paths and Platform migrations remained AI-PM-owned.
+- Added this code-disposition evidence to the ecosystem chronology. Repository creation is not treated as the start of capability history, and repository separation is not treated as proof of runtime migration.
+
+
+### 2026-12-08 — SEM R3 review status correction
+
+- Read the current main-branch DEV-TASK-023 and the addendum to `docs/reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md`.
+- Confirmed the exact PR #28 head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` passed the fresh independent R3 source review for R3-01 lock-order/deadlock and R3-02 per-Runner retention concurrency.
+- Exact-head CI run `47859635196` and contract validation run `47859635294` both succeeded.
+- Corrected the ecosystem report: R3 concurrency review is complete; PR #28 remains Draft/unmerged and protocol-owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), protocol freeze and merge authorization remain open.
+- The documentation-side independent review is not a submitted GitHub PR review event; the GitHub reviews endpoint being empty does not negate the separate exact-head review artifact.
+- Runner Data Channel clients and host/daemon wiring remain absent from both Runner default branches. R3 PASS does not establish real Runner-to-Harness E2E.
+
+
+### 2026-12-08 — Embedded MCP / SMARK-MCP migration lineage
+
+- Re-read SMARK-MCP's pinned AI-PM source inventory and V1 architecture/roadmap. The legacy AI-PM `pm-mcp` exposes 26 tools but is not a portable gateway: handlers hold PgPool, direct SQL and `pm-application` coupling.
+- Ten legacy Run/Runner ACP tools lacked REST/service API faces at the inventory's pinned AI-PM SHA `43c83d07`; Phase 3 requires upstream API work, not handler copying.
+- SMARK-MCP main remains architecture/design; PR #10 is a Draft health/readiness shell without MCP route, auth edge, upstream adapter or business tools.
+- Coexistence remains explicit: AI-PM `/mcp` continues to serve desktop Agents and Runner until a later migration review. Refreshed the ecosystem chronology to preserve this extraction boundary.
+
+
+### 2026-12-08 — MCP task reconciliation and final repository-ref check
+
+- Reconciled DEV-TASK-006's Evidence report pointer to the existing MCP security/migration audit; the Task remains Active because upstream API, source inventory refresh and real result-delivery gates remain.
+- Rechecked all seven implementation repositories' default branch refs at 09:15 +08. All seven SHAs still match the 2026-12-07 source-audit anchors; no default-branch movement was observed.
+
+
+### 2026-12-08 — Capability baseline cross-repository refresh
+
+- Updated `docs/capabilities/ai-pm-capability-baseline.md` with the current SEM R3 PASS / remaining protocol gates, Artifact PR #34 release posture, Artifact pure-signer gap, LMMS v1.9.0 publication qualification and SMARK-MCP coexistence boundary.
+- Kept overall capability baseline in progress; no integration or production readiness status was promoted based on Draft PRs, image pins or source tags.

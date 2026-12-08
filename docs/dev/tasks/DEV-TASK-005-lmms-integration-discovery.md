@@ -7,7 +7,7 @@
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
 - Agent Role: AI Project Manager / AI Planner
-- Evidence report: pending
+- Evidence report: [SEM / Artifact / Runner / LMMS integration audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
 
 ## Objective
 
@@ -63,3 +63,14 @@
 - Resolved package versions and registry source: [Cargo.lock at observed master baseline](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/Cargo.lock).
 - AI-PM File Service / JWT integration call sites: [apps/pm-api/src/files.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/apps/pm-api/src/files.rs), [apps/pm-api/src/auth.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/apps/pm-api/src/auth.rs).
 - These source links establish code and lockfile declarations only; they do not establish registry availability or deployed service/image versions.
+
+
+## 2026-12-08 version and publication refresh
+
+- Rechecked LMMS `v1.9.0` annotated tag; it dereferences to merge commit `26256dfe9e8fc1020576b057ac2a8f0c5f0a7d6a`, which merges release PR #71. The v1.9.0 changelog/release notes are present.
+- Rechecked AI-PM `Cargo.lock`: `digua_file_sdk 1.9.0` resolves from the internal Kellnr sparse registry; the existing integration audit also records `digua_common_jwt` and `digua_common_consul` at 1.9.0 from the same source.
+- GitHub Releases API still lists v1.8.0 as the latest published Release object; `GET /releases/tags/v1.9.0` returns 404. This does not negate the Git tag or internal registry resolution; it means the public GitHub Release object is a separate, currently absent artifact.
+- AI-PM full-dev `.image.env` references LMMS 1.9.0 service images, but a configuration reference does not prove that image tags exist in Harbor or are deployed. The AI-PM integration plan still has deployment and five-chain E2E acceptance unchecked.
+- No credentials were inspected, no SDK was published, and no runtime service was queried.
+
+The task remains Active pending authoritative registry/image inventory and runtime version evidence. No package, release or deployment was changed.

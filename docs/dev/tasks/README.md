@@ -13,7 +13,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | Task | 类型 | 当前状态 |
 |---|---|---|
 | [DEV-TASK-001 — AI-PM 当前状态与差距调查](DEV-TASK-001-current-state-discovery.md) | DISCOVERY | 当前进行中 |
-| [DEV-TASK-002 — SEM 集成现状调查](DEV-TASK-002-sem-integration-discovery.md) | DISCOVERY | 初步调查报告已完成，R3/Owner gates 待处理 |
+| [DEV-TASK-002 — SEM 集成现状调查](DEV-TASK-002-sem-integration-discovery.md) | DISCOVERY | 初步调查报告已完成；Data Channel R3 独立复审通过，协议 Owner / wire-freeze / merge gates 待处理 |
 | [DEV-TASK-003 — Windows / Linux Runner 集成现状调查](DEV-TASK-003-runner-integration-discovery.md) | DISCOVERY | 初步调查报告已完成，Runner host/Data Channel E2E 待处理 |
 | [DEV-TASK-004 — Artifact 集成与交付链调查](DEV-TASK-004-artifact-integration-discovery.md) | DISCOVERY | 进行中 |
 | [DEV-TASK-005 — LMMS SDK / 服务集成调查](DEV-TASK-005-lmms-integration-discovery.md) | DISCOVERY | 进行中 |
