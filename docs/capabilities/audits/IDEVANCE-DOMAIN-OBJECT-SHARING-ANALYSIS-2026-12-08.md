@@ -151,3 +151,9 @@ Recommendation:
 - Keep WorkObjectEntry as the optional common registration/Activity projection for WorkPackage, without duplicating authoritative aggregate fields.
 - Keep typed WorkPackage relationships in Delivery-owned tables/contracts. PA-05 generic relation edges can remain useful for generic navigation but should not become the only source of truth for decomposition, requirement realization or milestone contribution.
 - Do not rename the physical `core.work_item` table as part of this conceptual clarification.
+## 3.9 Open design proposals that affect the future boundary
+
+- Product Function PR #36 proposes an independent Product-domain capability catalog. It is not a WorkPackage: Function describes what a Product provides; WorkPackage describes a specific outcome-oriented body of work; Requirement describes conditions/constraints; Task is executable work. The PR currently calls the PA-05 registry “Work Item”; align to WorkObjectEntry before merging.
+- PDO-01 PR #23 proposes Planner + TaskPlan revisions + existing delivery Tasks and explicitly avoids a second Task/TaskExecution/Task DAG. WorkPackage should be a durable outcome/coordination aggregate above execution, while TaskPlan remains a versioned plan proposal/plan state and Task remains the dispatchable execution unit. Do not put all planner revisions or run data inside WorkPackage.
+- External Agent orchestration PR #29 separates Task, Run, Harness Session and project Conversation. WorkPackage does not replace any of these execution/session concepts.
+- Keep the Product Function proposal and WorkPackage model distinct. A WorkPackage may be associated with multiple Product Functions if a use case requires it, but this is a typed domain relationship requiring its own authority/cardinality decision, not an implied parent-child relation.
