@@ -6,13 +6,13 @@
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
 - Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
-- Source baseline: AI-PM \`1e85c77d75cf145838f1068f3c1850fe07261f3d\`
+- Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 > **Decision boundary:** This document defines a proposed request/context and reference-resolution contract. It does not authorize API, schema, service, retrieval, UI, event or authorization changes. PC-PROD-01 approves Product ownership only; PC-PROD-14 and the cross-domain context policy remain pending.
 
 ## 1. Problem statement
 
-AI-PM currently has several Project-bound services that also read or write Product Cognition using \`project_id\`. That was consistent with the old Project-scoped PC model. It is not safe after PC becomes Product-scoped because:
+AI-PM currently has several Project-bound services that also read or write Product Cognition using `project_id`. That was consistent with the old Project-scoped PC model. It is not safe after PC becomes Product-scoped because:
 
 - one Product can link to many Projects;
 - one Project can link to many Products;
@@ -26,23 +26,23 @@ The target contract must preserve the existing Project-bound execution model whi
 
 ### 2.1 DomainRef
 
-The existing \`kb-pc-contracts::DomainRef\` is a four-tuple:
+The existing `kb-pc-contracts::DomainRef` is a four-tuple:
 
-- \`target_domain\`
-- \`target_type\`
-- \`target_id\`
-- \`target_revision_id\`
+- `target_domain`
+- `target_type`
+- `target_id`
+- `target_revision_id`
 
 This is a stable cross-domain identity/reference shape. It does not embed Product or Project ownership. The resolver must therefore load the target record and establish its actual owner scope before authorizing access.
 
 ### 2.2 Current target-resolution collision
 
-At the pinned source baseline, \`crates/pm-application/src/reference_targets.rs\` maps:
+At the pinned source baseline, `crates/pm-application/src/reference_targets.rs` maps:
 
-- \`TargetDomain::ProductCognition\` → \`pc.cognition_object\`;
-- \`TargetDomain::ProjectCognition\` → \`ai.cognition_item\` only for type \`cognition_item\`, otherwise \`pc.cognition_object\`;
-- \`pc.source.source_kind='project_cognition'\` similarly falls back to \`pc.cognition_object\`;
-- \`pc.source.source_kind='product_cognition'\` → \`pc.cognition_object\`.
+- `TargetDomain::ProductCognition` → `pc.cognition_object`;
+- `TargetDomain::ProjectCognition` → `ai.cognition_item` only for type `cognition_item`, otherwise `pc.cognition_object`;
+- `pc.source.source_kind='project_cognition'` similarly falls back to `pc.cognition_object`;
+- `pc.source.source_kind='product_cognition'` → `pc.cognition_object`.
 
 This is ambiguous: the same physical PC object table currently represents both Product Cognition and some Project Cognition references. The Product-scoped model must eliminate this fallback.
 
@@ -50,12 +50,12 @@ This is ambiguous: the same physical PC object table currently represents both P
 
 The pinned migrations establish:
 
-- \`projc.cognition_object\` and its revisions/documents/versions/proposals/evidence are Project-scoped.
-- \`projc.relationship\` and \`projc.relationship_revision\` are Project-scoped.
-- \`projc.relationship_type.implements\` describes a ProjC \`repository_module\` implementing a PC \`feature_module\`.
-- The \`implements\` assertion's confirmation authority is ProjC / Project authority, even though its target endpoint is Product PC.
+- `projc.cognition_object` and its revisions/documents/versions/proposals/evidence are Project-scoped.
+- `projc.relationship` and `projc.relationship_revision` are Project-scoped.
+- `projc.relationship_type.implements` describes a ProjC `repository_module` implementing a PC `feature_module`.
+- The `implements` assertion's confirmation authority is ProjC / Project authority, even though its target endpoint is Product PC.
 
-Therefore the target resolver should map Project Cognition to ProjC for current formal objects, while retaining explicitly typed legacy \`ai.cognition_item\` references only where historical compatibility is required. It must not route Project Cognition to Product PC.
+Therefore the target resolver should map Project Cognition to ProjC for current formal objects, while retaining explicitly typed legacy `ai.cognition_item` references only where historical compatibility is required. It must not route Project Cognition to Product PC.
 
 ## 3. Recommended context contract
 
@@ -65,20 +65,20 @@ A command/query context must keep these fields separate:
 
 | Field | Meaning | Authority |
 |---|---|---|
-| \`tenant_id\` | Authenticated tenant boundary | Authenticated principal/context |
-| \`product_id\` | Selected Product whose PC is being read or changed | Explicit Product context; validated against \`core.product\` |
-| \`project_id\` | Selected Project execution/repository context | Project-bound workspace/session |
-| \`origin_project_id\` | Project that produced a particular source/evidence observation | Source/evidence provenance; nullable |
+| `tenant_id` | Authenticated tenant boundary | Authenticated principal/context |
+| `product_id` | Selected Product whose PC is being read or changed | Explicit Product context; validated against `core.product` |
+| `project_id` | Selected Project execution/repository context | Project-bound workspace/session |
+| `origin_project_id` | Project that produced a particular source/evidence observation | Source/evidence provenance; nullable |
 
-\`product_id\` must never be substituted into a field named \`project_id\`, and \`project_id\` must not be treated as a Product alias.
+`product_id` must never be substituted into a field named `project_id`, and `project_id` must not be treated as a Product alias.
 
 ### 3.2 Project-bound AI session
 
 Preserve the AI Collaboration Workspace rule that a V1 conversation is bound to a Project. Add an optional selected Product context:
 
 - A Project-bound session may have no Product selected.
-- If the session invokes Product PC retrieval, proposal creation, approval, publication or a Product PC tool, it must have a selected \`product_id\`.
-- The UI may preselect a Product only when there is exactly one active Product link that the current human is also a Product Member of. The request must still carry the resolved \`product_id\`; the server does not authorize from a UI inference.
+- If the session invokes Product PC retrieval, proposal creation, approval, publication or a Product PC tool, it must have a selected `product_id`.
+- The UI may preselect a Product only when there is exactly one active Product link that the current human is also a Product Member of. The request must still carry the resolved `product_id`; the server does not authorize from a UI inference.
 - If multiple accessible Products are linked to the Project, require explicit Product selection.
 - If no Product is linked, Product PC actions are unavailable from that Project context; Project/ProjC workflows continue.
 - If the Project is linked to a Product but the human is not a Product Member, the Product PC remains inaccessible. Project membership is not a substitute.
@@ -88,20 +88,20 @@ Preserve the AI Collaboration Workspace rule that a V1 conversation is bound to 
 
 For a Product PC operation, the server must:
 
-1. Resolve \`tenant_id\` from trusted authentication context.
-2. Load \`core.product\` by \`product_id\` and tenant; fail closed if absent or tenant-mismatched.
+1. Resolve `tenant_id` from trusted authentication context.
+2. Load `core.product` by `product_id` and tenant; fail closed if absent or tenant-mismatched.
 3. Validate current human Product membership for approval/publication; apply the broader read policy separately.
 4. Validate Product lifecycle state for the requested action.
-5. If \`project_id\` is supplied as the active Project context, verify the Project exists in the tenant. If the operation claims Project-specific implementation/source provenance, validate the relevant Product–Project association under the policy below.
+5. If `project_id` is supplied as the active Project context, verify the Project exists in the tenant. If the operation claims Project-specific implementation/source provenance, validate the relevant Product–Project association under the policy below.
 6. Keep the Product owner and origin Project distinct in every query, audit record, outbox event and reference-resolution result.
 
-The application service must accept \`product_id\` as a required parameter for Product PC operations. It must not derive a Product from an arbitrary Project link.
+The application service must accept `product_id` as a required parameter for Product PC operations. It must not derive a Product from an arbitrary Project link.
 
 ## 4. Product–Project association policy
 
 ### 4.1 Association is a routing/context relationship, not semantic ownership
 
-An active \`core.product_project_link\` may support:
+An active `core.product_project_link` may support:
 
 - choosing a Product context for a Project-bound UI;
 - navigating from a Product to its contributing Projects;
@@ -135,23 +135,23 @@ Proposed resolution matrix:
 
 | DomainRef target domain | Current formal target | Owner scope | Authorization boundary |
 |---|---|---|---|
-| \`product_cognition\` | \`pc.cognition_object\` | Product (\`product_id\`) | Product read/approval policy |
-| \`project_cognition\` | \`projc.cognition_object\` | Project (\`project_id\`) | Project/ProjC policy |
-| legacy \`project_cognition/cognition_item\` | \`ai.cognition_item\` | Project | Explicit legacy compatibility policy only |
-| \`knowledge_base\` | KB-owned target tables | KB ownership policy | KB policy |
-| \`requirement\` | \`delivery.requirement\` / revision | Project | Requirement policy |
-| \`project_goal\` | Project Goal document/aggregate | Project | Project policy |
-| \`design\` / \`adr\` | Design domain | Project or Design's canonical owner | Design policy |
+| `product_cognition` | `pc.cognition_object` | Product (`product_id`) | Product read/approval policy |
+| `project_cognition` | `projc.cognition_object` | Project (`project_id`) | Project/ProjC policy |
+| legacy `project_cognition/cognition_item` | `ai.cognition_item` | Project | Explicit legacy compatibility policy only |
+| `knowledge_base` | KB-owned target tables | KB ownership policy | KB policy |
+| `requirement` | `delivery.requirement` / revision | Project | Requirement policy |
+| `project_goal` | Project Goal document/aggregate | Project | Project policy |
+| `design` / `adr` | Design domain | Project or Design's canonical owner | Design policy |
 
-No \`project_cognition\` target may fall back to \`pc.cognition_object\`.
+No `project_cognition` target may fall back to `pc.cognition_object`.
 
 ### 5.2 Resolver output
 
 The resolver should return a typed target result, not only a table name:
 
 - target domain/type/ID/revision;
-- owner kind (\`product\`, \`project\`, \`team\`, or explicitly external);
-- owner ID (\`product_id\` or \`project_id\`);
+- owner kind (`product`, `project`, `team`, or explicitly external);
+- owner ID (`product_id` or `project_id`);
 - tenant ID;
 - lifecycle/publication status;
 - authority domain;
@@ -161,10 +161,10 @@ The resolver must reject owner-kind mismatches, cross-tenant references and wron
 
 ### 5.3 PC ↔ ProjC implementation relationship
 
-The \`implements\` relationship remains ProjC-owned:
+The `implements` relationship remains ProjC-owned:
 
-- source endpoint: Project-scoped ProjC \`repository_module\`;
-- target endpoint: Product-scoped PC \`feature_module\`;
+- source endpoint: Project-scoped ProjC `repository_module`;
+- target endpoint: Product-scoped PC `feature_module`;
 - relationship authority: ProjC / Project;
 - Product semantic authority: PC / Product;
 - evidence: repository, commit, code locator, test/build result and exact target PC revision;
@@ -176,8 +176,8 @@ A ProjC approver confirms the factual implementation assertion. That confirmatio
 
 ### 6.1 Separate scope filters
 
-- PC retrieval: \`tenant_id + product_id\`.
-- ProjC retrieval: \`tenant_id + project_id\`.
+- PC retrieval: `tenant_id + product_id`.
+- ProjC retrieval: `tenant_id + project_id`.
 - KB retrieval: follows KB's own current ownership policy; do not force it into Product scope.
 - Project execution/Requirements/Tasks/Analysis: remain Project-scoped.
 
@@ -219,7 +219,7 @@ Event schema changes must follow the event contract's additive/versioning policy
 
 ### 7.2 API shape
 
-Product PC routes/commands should use Product identity in the path or request context. A Project-origin operation may additionally carry \`origin_project_id\`. Do not retain a required \`project_id\` solely because the old PC route used it as the owner key.
+Product PC routes/commands should use Product identity in the path or request context. A Project-origin operation may additionally carry `origin_project_id`. Do not retain a required `project_id` solely because the old PC route used it as the owner key.
 
 The exact route layout is deferred to the API design. This document only establishes the owner/context semantics.
 
@@ -234,9 +234,9 @@ At minimum, add or adapt tests for:
 5. Caller is Product Member of Product A but not Product B: A succeeds, B denied.
 6. Project Member of Project A cannot read Product PC solely through Project A's Product link.
 7. Product Member cannot read ProjC from an unlinked/inaccessible Project.
-8. Product PC reference resolves only to \`pc.cognition_object\`.
-9. Project Cognition reference resolves to ProjC or explicit legacy \`ai.cognition_item\`, never PC.
-10. A ProjC \`implements\` edge cannot change Product PC or bypass Product approval.
+8. Product PC reference resolves only to `pc.cognition_object`.
+9. Project Cognition reference resolves to ProjC or explicit legacy `ai.cognition_item`, never PC.
+10. A ProjC `implements` edge cannot change Product PC or bypass Product approval.
 11. A withdrawn Product–Project link blocks new implementation assertions but preserves historical evidence.
 12. Cross-tenant Product/Project/DomainRef references fail closed.
 13. Product-addressed outbox events identify Product and retain optional Project origin.
@@ -249,7 +249,7 @@ At minimum, add or adapt tests for:
 | PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Yes; UI may preselect only a unique accessible Product, API always receives Product ID | **Pending Owner decision** |
 | PC-PROD-15B | May Project membership grant Product PC read access? | No; Product membership is separate | **Pending Owner decision** |
 | PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit Product selection; never fan out | **Pending Owner decision** |
-| PC-PROD-15D | What should \`project_cognition\` resolve to? | \`projc.cognition_object\`; legacy \`ai.cognition_item\` explicit only; never \`pc.cognition_object\` | **Proposed correction; confirm with ProjC contract** |
+| PC-PROD-15D | What should `project_cognition` resolve to? | `projc.cognition_object`; legacy `ai.cognition_item` explicit only; never `pc.cognition_object` | **Proposed correction; confirm with ProjC contract** |
 | PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed event aggregate; Project is optional origin | **Pending event-contract design** |
 | PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No; it is required for Project-originated contribution assertions, not for Product-owned PC access by Product Members | **Pending Owner decision** |
 
@@ -257,7 +257,7 @@ At minimum, add or adapt tests for:
 
 This proposal does not authorize:
 
-- Changing \`reference_targets.rs\`, DomainRef, APIs, retrieval, AI context, visualization or outbox code.
+- Changing `reference_targets.rs`, DomainRef, APIs, retrieval, AI context, visualization or outbox code.
 - Changing Product–Project links or Product membership.
 - Running a database query or data inventory.
 - Migrating historical PC data or rewriting ProjC references.
