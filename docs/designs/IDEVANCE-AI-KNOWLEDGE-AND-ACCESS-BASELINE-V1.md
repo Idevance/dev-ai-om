@@ -67,7 +67,8 @@ Recommended V1 direction: **Team-wide collaboration by default**. In this archit
 - An active human member of a Team can discover and read all Products, Projects and ordinary collaboration knowledge owned by that Team.
 - The same member can participate in ordinary collaborative work across those Products and Projects without separate Product membership, Project membership or document-level grants. Both Team Owner and Team Member have equal ordinary collaboration rights.
 - Product/Project membership records remain useful for responsibility, assignment, reporting and aggregate lifecycle semantics, but do not grant or restrict ordinary Team-member access. Product Owner may retain Product lifecycle responsibilities; this is not a general knowledge-access role.
-- Product–Project links express business association and implementation contribution; they are not required as read permissions.
+- Product–Project links express business association and implementation contribution; they are not read permissions.
+- Each Project must have one explicit owning Team in the target model. The inspected source does not currently store Project.team_id, so the Team-wide Project access policy requires an ownership-model change before implementation. Do not infer Project ownership from Product–Project links.
 - Do not introduce per-document, per-cognition-object, per-relationship or per-repository grants in V1.
 - Users should not need to understand PC, ProjC or KB boundaries to ask questions.
 
@@ -110,7 +111,7 @@ V1 should not add object-level ACLs, per-document sharing grants, per-edge/refer
 4. Build unified retrieval/context that traverses typed references while preserving provenance and temporal state.
 5. Make answers explainable: sources, revisions, relationships and decision history must be inspectable.
 6. Prefer tenant-wide collaboration and a small set of protected actions over fine-grained RBAC.
-7. Before implementation, inspect the current tenant membership model and authorization checks; do not assume this target policy is already implemented.
+7. Before implementation, inspect the current Team membership model, Project ownership relation and authorization checks; do not assume this target policy is already implemented.
 
 ## 6. Acceptance scenarios
 
@@ -127,7 +128,7 @@ Answers must be grounded in source records and show uncertainty when evidence is
 
 ## 7. Scope and limits
 
-This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, Team-wide authorization or ADR rationale retrieval are already implemented. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
+This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, Team-wide authorization or ADR rationale retrieval are already implemented. In particular, Project-to-Team ownership is not present in the inspected source baseline and must be designed before Team-wide Project visibility can be implemented. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
 
 
 ## 8. Owner direction update — Team-wide collaboration
@@ -135,6 +136,7 @@ This document establishes target product and architecture direction only. It doe
 On 2026-12-08, the Owner delegated detailed architecture and permission choices to the recommended design and reiterated that permissions must be as permissive and low-friction as practical for a small team. This section is the governing target policy for PC, ProjC, KB and ordinary Project collaboration, and supersedes narrower Product-member-only or Project-member-only access proposals.
 
 - **Access boundary:** active human membership in the owning Team, together with an active principal and active Team, is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
+- **Project ownership prerequisite:** every Project has exactly one owning Team in V1. The current core.project table lacks team_id; the target model should add it with same-Tenant integrity. Product–Project links remain semantic associations and do not determine access.
 - **No per-Product/per-Project read grant:** Product Member and Project Member rows are not required for ordinary read or ordinary collaboration access. They remain available for responsibility, assignment and ownership semantics.
 - **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
 - **Human confirmation:** any active human Team Member may confirm/publish ordinary PC and KB knowledge changes. One confirmation is enough. The same human may author and confirm a proposal; no second-person ceremony is required in V1.
