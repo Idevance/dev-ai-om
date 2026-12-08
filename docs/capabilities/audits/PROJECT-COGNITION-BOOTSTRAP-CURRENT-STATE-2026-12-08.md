@@ -55,7 +55,7 @@ Do not create fabricated repository or technology objects when no repository has
 Sources:
 - [KB document confirmation service](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/kb_service/document.rs)
 - [KB service API router](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/kb_memory_api.rs)
-- [Current KB cognition baseline](../README.md)
+- [KB cognition baseline](../../cognition/kb.md)
 
 KB already has a governed Document Revision publication path and a separate Memory proposal/review lifecycle. The prior current-state audit records that Document publication triggers indexing/notification but does not automatically create a Memory proposal. The KB model also records a target/implementation mismatch: Document and Memory still require a single `project_id` despite the Team-shared target.
 
