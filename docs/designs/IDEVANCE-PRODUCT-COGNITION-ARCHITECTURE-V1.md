@@ -255,10 +255,10 @@ Any implementation requires a separate approved design, exact migration plan, au
 
 ### PC-PROD-14A–14C — Product Cognition V1 approval authority
 
-- **Decision:** APPROVED by Owner on 2026-12-08.
-- **Rule:** Any active human Product Member (`owner` or `member`) may approve/reject Product PC proposals and publish approved Product versions; one human approval is sufficient for V1.
-- **Boundary:** Project-only roles and AI/service principals do not receive Product PC approval/publication authority.
-- **Remaining questions:** PC-PROD-14D–14F remain open. This policy decision does not authorize implementation, schema/API changes, migration or runtime publication.
+- **Historical decision:** APPROVED by Owner on 2026-12-08 under the earlier Product-Member-only policy.
+- **Original rule:** Active human Product Members could approve/reject and publish; one human approval was sufficient.
+- **Supersession:** The Team-wide collaboration baseline now allows any active human Team Member in the owning Team to confirm and publish ordinary Product PC, including self-confirmation.
+- **Retained boundary:** AI/service principals cannot perform human confirmation. Product lifecycle and audit controls remain. No runtime permission change is authorized.
 
 
 ## 12. Owner direction update — Team-wide collaboration
