@@ -1,14 +1,15 @@
 # Product Cognition Context and Reference Contract V1
 
 - Status: **Cross-domain context design proposal — not Owner-approved**
-- Version: V1.0-draft
+- Version: V1.1-draft
+- Source baseline: AI-PM master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d
 - Prepared: 2026-12-08
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
 - Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> **Decision boundary:** This document defines a proposed request/context and reference-resolution contract. It does not authorize API, schema, service, retrieval, UI, event or authorization changes. PC-PROD-01 approves Product ownership. PC-PROD-14A–14C approval authority is approved; PC-PROD-14D–14F and the cross-domain context policy remain open.
+> **Decision boundary:** This document defines the proposed request/context and reference-resolution contract against the pinned AI-PM source baseline. PC-PROD-01 and PC-PROD-14A–14C are approved. PC-PROD-15A–15F below are Owner decisions proposed for closure; this document does not authorize API, schema, service, retrieval, UI, event or authorization changes.
 
 ## 1. Problem statement
 
@@ -244,14 +245,58 @@ At minimum, add or adapt tests for:
 
 ## 9. Owner decisions required
 
+The following is the recommended V1 policy package. These are proposals for Owner approval, not implementation instructions.
+
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Yes; UI may preselect only a unique accessible Product, API always receives Product ID | **Pending Owner decision** |
-| PC-PROD-15B | May Project membership grant Product PC read access? | No; Product membership is separate | **Pending Owner decision** |
-| PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit Product selection; never fan out | **Pending Owner decision** |
-| PC-PROD-15D | What should `project_cognition` resolve to? | `projc.cognition_object`; legacy `ai.cognition_item` explicit only; never `pc.cognition_object` | **Proposed correction; confirm with ProjC contract** |
-| PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed event aggregate; Project is optional origin | **Pending event-contract design** |
-| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No; it is required for Project-originated contribution assertions, not for Product-owned PC access by Product Members | **Pending Owner decision** |
+| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect only one uniquely linked active Product for which the human is an active Product Member; server validates it | **Pending Owner decision** |
+| PC-PROD-15B | May Project membership grant Product PC read access? | No. Product PC reads require Product-scoped read entitlement; V1 default is active human Product Member. Project membership/link alone grants nothing | **Pending Owner decision** |
+| PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among accessible linked Products; never select first, merge, or fan out. If exactly one linked active Product is accessible, UI may preselect it | **Pending Owner decision** |
+| PC-PROD-15D | What should project_cognition resolve to? | projc.cognition_object; legacy ai.cognition_item explicit and type-restricted only; never fall back to pc.cognition_object | **Verified domain boundary; Owner confirmation requested** |
+| PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **Event contract proposed; Owner confirmation requested** |
+| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Product Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **Pending Owner decision** |
+
+### 9.1 Recommended policy semantics
+
+**Context selection**
+- Keep V1 AI Collaboration Workspace conversations Project-bound.
+- Product selection is a separate context dimension, not a replacement for the bound Project.
+- Only Product PC operations require a selected Product. Ordinary Project tasks, Requirements, delivery and ProjC operations remain usable without one.
+- A UI default is a convenience only. Every Product PC API/service call carries product_id, and the server derives tenant and principal from trusted authentication.
+
+**Read and write authorization**
+- V1 Product PC read access is limited to active human Product Members. Product Owner and Product Member have equal ordinary PC read/decision authority; lifecycle/Owner-succession authority remains governed by the Product aggregate.
+- Project membership, Project Lead role, repository access and Product–Project association do not grant Product PC read access.
+- Product membership does not grant access to linked Projects or their ProjC.
+- Approval/publication additionally obey the approved PC-PROD-14A–14C rules and the still-open lifecycle/self-approval details PC-PROD-14D–14F.
+- AI retrieval must execute under the caller's validated Product entitlement; an agent's service identity must not broaden the human's visibility.
+
+**Multiple Product associations**
+- A Project linked to multiple Products never causes implicit fan-out, cross-Product merging or “first link wins”.
+- The user explicitly chooses one accessible Product for a Product PC operation.
+- If exactly one active linked Product is accessible to the current human, the UI may preselect it; server validation remains mandatory.
+- If zero Products are accessible, Product PC is unavailable from that Project session. If multiple are accessible, selection is required.
+- A Product PC result set is always filtered to one tenant_id + product_id; sibling Product records are never included.
+
+**Domain reference resolution**
+- product_cognition resolves only to Product-owned pc.cognition_object records.
+- project_cognition resolves to Project-owned projc.cognition_object records.
+- The historical ai.cognition_item path is a separate explicit legacy target, permitted only for the exact legacy target type and compatibility route. It is not a general fallback.
+- Unknown domain/type combinations, wrong owner kinds, tenant mismatch, revision mismatch and missing targets fail closed. Resolver output includes typed owner kind/ID, tenant, lifecycle/publication status and authority domain.
+- A ProjC implements edge is a Project-owned assertion from repository_module to Product PC feature_module. It cannot mutate or approve the Product endpoint.
+
+**Product–Project link semantics**
+- A Product–Project link is an association and a routing/context hint, not a grant, ownership transfer or proof that all Project facts belong to the Product.
+- Product PC read access is Product-owned and does not require an active Project link.
+- New Project-originated evidence or implements assertions require an active Product–Project link at assertion time.
+- Link withdrawal blocks new contribution assertions through that link; it does not erase previously published Product cognition or historical evidence. Current coverage may be marked stale/inactive.
+- Historical evidence migration must preserve source time and link history where available; a current link must not be projected backward as historical proof.
+
+**Event identity**
+- Product PC events are addressed to the Product aggregate: tenant, Product ID and cognition aggregate identity are required.
+- origin_project_id is optional and describes where an action or evidence originated; it is never used as the Product aggregate owner.
+- Event payloads carry typed/versioned DomainRefs for affected Product PC objects, revisions, proposals and versions.
+- Consumers must authorize against the Product aggregate, not infer Product ownership from the origin Project. Event schema evolution remains additive/versioned and requires consumer inventory before implementation.
 
 ## 10. Explicit non-authorization
 
@@ -263,4 +308,4 @@ This proposal does not authorize:
 - Migrating historical PC data or rewriting ProjC references.
 - Publishing Product Cognition or approving implementation relationships.
 
-The next safe step is to reconcile PC-PROD-14 (Product approval authority) and PC-PROD-15 (Product context/reference/visibility policy), then prepare a physical/API design. No source or runtime change should begin before those decisions are approved.
+The Product approval authority boundary PC-PROD-14A–14C is approved. The remaining Owner decision is to approve or amend the PC-PROD-15A–15F recommendations above. After that, the next design stage is the physical/API/event contract, still without implementation authorization.
