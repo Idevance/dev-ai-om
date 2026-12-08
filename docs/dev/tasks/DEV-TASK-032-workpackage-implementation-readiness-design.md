@@ -1,6 +1,6 @@
 # DEV-TASK-032 — WorkPackage Implementation Readiness Design
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: ANALYSIS + DESIGN + VALIDATION + REVIEW
 - Goal: DEV-GOAL-001
 - Priority: P0 after DEV-TASK-031
