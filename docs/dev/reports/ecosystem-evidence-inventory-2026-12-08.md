@@ -59,7 +59,7 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 
 | Repository / PR | Head | Observed result | Interpretation |
 |---|---|---|---|
-| AI-PM #48 | `312618729a` | 5 checks: 3 failed, 1 skipped, 1 failed archive job (all failed conclusions) | Draft PR is not green; inspect failing job logs/root causes before review or merge |
+| AI-PM #48 | `312618729a` | 5 checks: 4 failed, 1 skipped; one registry-portability assertion and three Kellnr registry fetch/network failures | Draft PR is not green. Logs show the public-registry check expects crates.io while locked digua_* dependencies resolve from private Kellnr; Windows mirror-lock, Linux doctest metadata and test archive jobs also fail because CI cannot reach 192.168.2.12:16444. These are registry/policy availability failures, not demonstrated assertion failures |
 | AI-PM #26 | `86c0d3b7e7` | 7 checks: 6 failed, 1 skipped | Proposed Runner retirement is not green; do not treat the deletion as integrated or accepted |
 | SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and independent review/Owner gates remain |
 | SMARK-SEM #35 | `f774051066` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and review/Owner gates remain |
@@ -68,6 +68,9 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 | SMARK-MCP #10 | `b240a2347d` | 2 Rust checks succeeded | Shell CI only; no MCP transport, auth, upstream adapter or business-tool acceptance implied |
 
 Do not infer a PR's overall merge readiness from selected successful jobs. Preserve Draft state, independent review and explicit Owner gates.
+
+
+- **AI-PM PR #48 failure-log sample:** the exact-head workflow run `47831850029` was inspected. `public-registry-build` fails because its script requires the `digua_*` packages to resolve from crates.io while the lockfile uses the internal Kellnr registry. Windows mirror-lock, Linux doctest metadata and Linux test-archive jobs fail after repeated connection/transfer timeouts to `192.168.2.12:16444`. No test assertion failure was established by these sampled logs. This classifies the observed failures as registry portability/configuration and CI network reachability issues; it does not make the PR green or waive the failed checks.
 
 ## 5. Existing evidence already available
 
