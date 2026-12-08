@@ -1,6 +1,9 @@
 # DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race
 
-- Status: VALIDATED (2026-12-07, local PostgreSQL evidence at HEAD `e9563beb`; CI shards blocked by pre-existing internal-registry baseline — see delivery report §5)
+- Status: **In Review** — validation evidence recorded; final Task acceptance is not evidenced by the historical validation label
+- Authorization: **Authorized** — bounded SEM submit/Run-claim race fix and regression validation in `Idevance/ai-pm`; no unrelated protocol/schema/deployment scope
+- Last Updated: `2026-12-09`
+- Execution Links: [AI-PM PR #38](https://github.com/Idevance/ai-pm/pull/38) (closed, not merged; reproduction predecessor); delivery report and exact implementation evidence are linked below
 - Goal: DEV-GOAL-001
 - Task Type: IMPLEMENTATION
 - Repository: luqizheng/ai-pm
