@@ -183,9 +183,7 @@ The target authorization model must explicitly define:
 - Whether Team Owner has any exceptional recovery authority, distinct from Product Owner authority.
 - How a Product decision may affect one or more linked Projects without granting authority over their execution state.
 
-**Recommendation for discussion:** Product Owner is the final authority for Product-level PC publication; delegated approvers may act only through explicit Product-scoped grants. Project Lead remains authoritative for Project execution and Project-owned records. Do not infer Product approval from Project Lead status.
-
-This is not yet an approved permission policy.
+**Governance design update:** The initial Product-Owner-final-authority recommendation has been reconsidered against the existing Product membership contract. That contract reserves lifecycle/Owner-succession decisions to Product Owner while granting ordinary Product management and business decisions to Product Members (Owner and Member as peers). The current proposal therefore recommends that any active Product Member (including Owner) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates. Project Lead status and `core.approver_grant` do not transfer to Product PC. This remains a proposal, not an approved permission policy. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md).
 
 ## 7. Alternatives considered
 
@@ -201,7 +199,7 @@ This is not yet an approved permission policy.
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC (`product_id`), ProjC Project-scoped (`project_id`), KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Who formally approves Product Cognition publication? | Product Owner plus explicit Product-scoped delegated approvers | **Design pending** |
+| PC-PROD-02 | Who formally approves Product Cognition publication? | Any active Product Member (Owner or Member); one human approval in V1 | **Design proposal pending Owner decision (PC-PROD-14)** |
 | PC-PROD-03 | Can one Project contribute to multiple Products? | Preserve the current many-to-many Product–Project association; require explicit links and evidence | **Current schema supports association; product policy pending** |
 | PC-PROD-04 | Should Product Feature Module remain distinct from Repository Module? | Yes; keep PC and ProjC types distinct | **Recommended** |
 | PC-PROD-05 | How should Product-level PC relate to Project Goal and project-specific Requirements? | Cross-domain references with explicit revision/evidence and no authority transfer | **Design pending** |
