@@ -120,6 +120,39 @@ This crate is already the correct place for the existing KB/PC service boundary.
 
 The current `docs/cognition/README.md`, `kb.md`, `project-cognition.md` and `product-cognition.md` still cite AI-PM source baseline `c966f7ca421691e0676ccd965f38b81b46a35fa5` (2026-12-07). The inspected `ai-pm/master` HEAD is now `3354921c992171343e7c285043942ee856327588` (2026-12-08). This makes the source anchors stale; it does not by itself prove the documented domain boundaries are wrong. Refresh those documents only after the remaining migration/lifecycle reconciliation confirms which claims still hold.
 
+## 4.1 Migration-chain reconciliation (static source review)
+
+All 62 migration files present at the audited AI-PM HEAD (`0001`–`0062`) were enumerated and inspected for schema creation, table creation and major table alterations. This is a static migration review; no live PostgreSQL catalog was queried.
+
+- `0001_baseline.sql` declares 128 tables across 10 initial schemas: `ai`, `core`, `delivery`, `devenv`, `discovery`, `governance`, `integration`, `kb`, `pc`, `source`.
+- Later migrations add six schemas: `design` (0010), `plan` (0011), `platform` (0012), `docproc` (0016), `viz` (0020), and `projc` (0025). The resulting static schema vocabulary is 16 schemas; this is not a live-catalog count.
+- Domain-bearing additions include:
+  - Design/ADR/approval/baseline: `design.*` (0010).
+  - Task Plan and immutable revisions: `plan.task_plan`, `plan.task_plan_revision` (0011).
+  - Document processing: `docproc.document`, `document_version`, `processing_job`, `artifact`, `source_mapping` (0016).
+  - Visualization artifact/approval/render/slot: `viz.*` (0020), with Artifact Service reference integration extended in 0061.
+  - Project Cognition formal domain: `projc.*` (0025–0037), including objects, documents/revisions, proposals, approvals, sources, evidence, relationships, conflicts and write operations.
+  - Organization/product/team membership and AI agent registry: `core.*` (0038–0041).
+  - Task revisions, dependency conditions, run-start snapshots/gates and product acceptance: `delivery.*` (0042–0045).
+  - Human consultation: `governance.human_consultation` (0046).
+  - Work Item registry/relations/activity/read state: `core.work_item*` (0051); Issue/Risk/Blocker entities (0052).
+  - Workspace reclamation and cleanup ledgers: `delivery.workspace_reclamation*` and cleanup fencing (0054–0057).
+  - External commit adoption and clarification: `integration.external_commit*` (0058).
+  - SEM dispatch fields on Run and visualization Artifact Service reference (0060–0061).
+  - Project lifecycle deletion state (0062).
+
+The scan establishes the migration lineage and major table families. It does **not** yet provide a complete per-column, CHECK/trigger, FK, Rust-type and write-entry-point reconciliation for every table. The existing four-domain registry covers the older 0001–0024 baseline and is dated 2026-11-15; it must be refreshed against the current chain rather than treated as a current exhaustive register.
+
+## 4.2 Development Milestones vs Project Milestones vs Work Items
+
+These are three distinct concepts and must not be conflated:
+
+1. **dev-ai-om Goal Milestone (M0–M8):** a project-development planning outcome under `DEV-GOAL-001`, documented in `docs/dev/milestones/`. M0 is a candidate milestone and remains Proposed.
+2. **AI-PM Project Milestone:** a business entity in `delivery.milestone` (created in the 0001 baseline), scoped to a project and carrying `name`, `planned_at`, `status` and `revision`. `pm-domain::MilestoneId` is currently a UUID type alias; `MilestoneDraft` is an import/command payload. It is not the same object as dev-ai-om M0.
+3. **AI-PM Work Item registry:** migration 0051 defines `core.work_item`, `core.work_item_relation`, `core.work_item_activity` and `core.work_item_read_state`. The registry attaches independent domain objects; it does not replace their tables or lifecycles. Migration 0052 expands supported targets to Issue/Risk/Blocker. `pm-application/src/work_item.rs` registers Task, Requirement, ADR, Issue, Risk and Blocker, maps their statuses explicitly, and keeps Timeline append-only. It is not a Task-parent/container model.
+
+The dev-ai-om `DEV-WI-*` Markdown records are development-management references, not proof of persisted runtime Work Item rows. A DEV-WI should not be created merely to make a Goal/Milestone/Task diagram look hierarchical. For this audit, Goal → M0 → DEV-TASK-027 is sufficient; no DEV-WI is warranted unless a real cross-Task relationship/activity aggregation need emerges.
+
 ## 5. SEM inventory
 
 Inspected SEM default branch `main` at `4c4bce7...`.
