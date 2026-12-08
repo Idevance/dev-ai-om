@@ -3,16 +3,16 @@
 - Task ID: `DEV-TASK-024`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Proposed — inactive pending ADR approval and explicit Owner activation**
+- Status: **Completed — implementation merged on 2026-12-08**
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
 - Related ADR: [ADR-IDE-001 — AI-PM Repository, SDK and Frontend Boundaries](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/smark-pm-architecture-decisions/ADR-IDE-001-ai-pm-repository-boundaries-v1.0.md)
-- Related upstream: [SEM PR #36](https://github.com/Idevance/sem/pull/36), [AI-PM PR #49](https://github.com/Idevance/ai-pm/pull/49)
+- Related upstream: [SEM PR #36](https://github.com/Idevance/sem/pull/36) (merged), [AI-PM PR #53](https://github.com/Idevance/ai-pm/pull/53) (merged)
 
 ## 1. Objective
 
-After ADR-IDE-001 is approved and this Task is explicitly activated, move the AI-PM-consumed `idevance-sem-sdk` client crate into the AI-PM Cargo Workspace so SDK and consumer changes can be developed, tested and debugged together.
+The completed migration moved the AI-PM-consumed `idevance-sem-sdk` client crate into the AI-PM Cargo Workspace so the SDK and its consumers can be developed, tested and debugged together.
 
 The SEM server and service-owned protocol crate remain in the SEM repository.
 
@@ -37,8 +37,8 @@ The SEM server and service-owned protocol crate remain in the SEM repository.
 
 ## 4. Inputs and constraints
 
-- ADR-IDE-001 must be approved before implementation.
-- The current AI-PM PR #49 is an integration baseline, not proof that its changes are merged.
+- ADR-IDE-001 was approved on 2026-12-08 before implementation.
+- AI-PM PR #53 and SEM PR #36 are merged; exact completion evidence is recorded below.
 - The exact source revision must be pinned and recorded before migration.
 - Keep the SDK independent from `pm-api` and application-layer internals.
 - Run the repository's documented Cargo format, check, test and Clippy commands as applicable.
@@ -64,4 +64,12 @@ The SEM server and service-owned protocol crate remain in the SEM repository.
 
 - Dependency: ADR-IDE-001 approval.
 - This Task record is Proposed and inactive. Its creation does not authorize source edits, commits, pushes, PR creation, merge, publication or deployment.
-- Implementation requires explicit Owner activation and must follow the repository's Git authorization discipline.
+- Owner explicitly activated this Task on 2026-12-08. Implementation and merge were separately authorized and completed within the stated scope.
+
+## 8. Completion evidence
+
+- AI-PM implementation PR [#53](https://github.com/Idevance/ai-pm/pull/53) merged on 2026-12-08; merge commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- SEM upstream naming PR [#36](https://github.com/Idevance/sem/pull/36) merged; merge commit `b90688614d74bcdec557cb1b5a76d4d979237001`.
+- SDK crate `idevance-sem-sdk` is now a separately testable crate under `ai-pm/crates/`; service-owned `idevance-sem-protocol` remains in SEM.
+- AI-PM PA-07 #333 and PA-08 #399 passed on implementation HEAD `b71209a0ebfa63a0f59ef624b278075686666af8` (10/10 jobs).
+- Follow-up: publish the service-owned protocol crate and retire the duplicate SEM SDK source; tracked separately.
