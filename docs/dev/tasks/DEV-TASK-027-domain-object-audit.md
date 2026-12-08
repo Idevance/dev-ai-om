@@ -164,3 +164,9 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Inspect directly relevant AI-PM proposals #23 (PDO-01), #29 (external Agent orchestration), #36 (Product Function) and #48 (trusted-human/MCP permissions) at diff level.
 - [ ] Full branch-vs-master source reconciliation for the relevant PRs remains open and must be repeated before implementation.
 - [ ] Update Product Function PR #36 terminology to WorkObjectEntry before its merge, or explicitly record the owner decision in that PR.
+### REST / MCP contract sweep
+
+- [x] Inspect current REST route surfaces for Requirement, Milestone, WorkObjectEntry and Activity/Feed.
+- [x] Inspect MCP tool registration and Task context read model for WorkPackage exposure.
+- [ ] Full request/response DTO and event schema compatibility comparison remains open.
+- [ ] Decide whether Task context needs a read-only WorkPackage summary; do not add MCP mutation authority without a separate permission decision.
