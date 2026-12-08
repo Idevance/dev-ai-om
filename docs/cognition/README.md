@@ -21,7 +21,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 - [KB — Knowledge Base](kb.md)
 - [Product Cognition — PC](product-cognition.md)
-- [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — proposed Product/PC/ProjC/KB cross-project model; not yet Owner-approved.
+- [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
 - [Project Cognition — ProjC](project-cognition.md)
 - [Cognition Authoring Standard](authoring-standard.md) — proposed common rules for authoring, evidence, provenance, relationships and review
 - Templates:
