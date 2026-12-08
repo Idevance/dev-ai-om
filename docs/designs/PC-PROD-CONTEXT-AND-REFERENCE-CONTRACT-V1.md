@@ -229,12 +229,12 @@ The exact route layout is deferred to the API design. This document only establi
 At minimum, add or adapt tests for:
 
 1. Project linked to zero Products: no Product PC context.
-2. Project linked to exactly one Product, caller is Product Member: unique Product context may be preselected.
-3. Project linked to one Product, caller is only Project Member: Product PC denied.
-4. Project linked to multiple Products: no implicit Product selection or fan-out.
-5. Caller is Product Member of Product A but not Product B: A succeeds, B denied.
-6. Project Member of Project A cannot read Product PC solely through Project A's Product link.
-7. Product Member cannot read ProjC from an unlinked/inaccessible Project.
+2. Project linked to exactly one same-Team Product: unique Product context may be preselected for a Team Member, regardless of Product/Project Member rows.
+3. Team Member who is not a Project Member can read the Project's Product PC when the Product belongs to the same Team.
+4. Project linked to multiple same-Team Products: no implicit Product selection or fan-out.
+5. Team Member of Product A's owning Team can read Product A PC without Product Member status; a member of another Team cannot.
+6. Project Member status alone does not grant Product PC access when the caller is not a member of the Product's owning Team.
+7. Team Member of a Project's owning Team can read its ProjC without Project Member status; a person outside that Team cannot.
 8. Product PC reference resolves only to `pc.cognition_object`.
 9. Project Cognition reference resolves to ProjC or explicit legacy `ai.cognition_item`, never PC.
 10. A ProjC `implements` edge cannot change Product PC or bypass Product approval.
