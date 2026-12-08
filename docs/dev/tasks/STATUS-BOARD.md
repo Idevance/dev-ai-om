@@ -1,0 +1,57 @@
+# Task Status Board
+
+- Last Updated: `2026-12-09`
+- Purpose: concise operational view of active work, blockers and dispatch readiness.
+- Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
+- Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
+
+## Active execution
+
+| Task | Status | Authorization | Execution / evidence | Next gate |
+|---|---|---|---|---|
+| [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; domain inventory review and Outbox/runtime/API evidence remain open | Complete Requirement Owner + Milestone consumer audit; DTO matrix; Outbox replay/unknown-version evidence; independent review |
+| [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; PR open, unmerged | Complete implementation evidence; resolve security follow-up; exact-head independent review; Owner merge authorization |
+ 
+## Ready / authorized, not yet executing
+
+| Task | Status | Authorization | Start condition |
+|---|---|---|---|
+| [DEV-TASK-030 — Team Collaboration Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | **Ready** | Authorized | Security-fix implementation has not started. Follow-up branch exists at the #55 base head but has no security-fix commits. Begin only when the local coding execution is explicitly handed this Task and exact base is rechecked. |
+
+## Blocked / paused
+
+| Task | Status | Reason | Resume condition |
+|---|---|---|---|
+| [DEV-TASK-029 — crates.io Contract Migration](DEV-TASK-029-ai-pm-crates-io-contract-migration.md) | **Blocked** | Paused by Owner; SEM and Artifact crates.io publication workflows failed before release | Fix publication workflows and obtain explicit Owner authorization to resume |
+
+## Proposed / inactive design portfolio
+
+All following Tasks are **Proposed / Not Authorized**. Their registration is not dispatch authorization.
+
+| Task | Dependency / dispatch gate |
+|---|---|
+| [DEV-TASK-031 — Domain Object Target Model Closure](DEV-TASK-031-domain-object-target-model-closure.md) | Wait for DEV-TASK-027 and DEV-TASK-030 acceptance |
+| [DEV-TASK-032 — WorkPackage Implementation Readiness](DEV-TASK-032-workpackage-implementation-readiness-design.md) | DEV-TASK-031 + DEV-TASK-027 |
+| [DEV-TASK-033 — Product Cognition Product-Scope Design](DEV-TASK-033-product-cognition-product-scope-design.md) | DEV-TASK-031 |
+| [DEV-TASK-034 — Project Cognition Domain and Bootstrap Design](DEV-TASK-034-project-cognition-domain-and-bootstrap-design.md) | DEV-TASK-031 + DEV-TASK-027; does not activate DEV-TASK-028 |
+| [DEV-TASK-035 — KB Authority and Team-Sharing Design](DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md) | DEV-TASK-031 + DEV-TASK-030 + DEV-TASK-027 |
+| [DEV-TASK-036 — Cross-Repository Integration Contracts](DEV-TASK-036-cross-repository-integration-contracts-design.md) | Refresh DEV-TASK-002/003/004/006 baselines and reconcile Domain Object boundaries |
+| [DEV-TASK-037 — AI Collaboration and Task Execution Workflow](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DEV-TASK-031 + DEV-TASK-032 + DEV-TASK-036 |
+| [DEV-TASK-028 — Project Cognition Bootstrap / Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | Remains inactive until its explicit reactivation gate is met |
+
+## Recently completed
+
+| Task | Status | Evidence |
+|---|---|---|
+| [DEV-TASK-024 — SEM SDK Workspace Consolidation](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | **Completed** | AI-PM PR #53 and SEM PR #36 merged; PA-07/PA-08 passed |
+| [DEV-TASK-025 — Artifact SDK Workspace Consolidation](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | **Completed** | AI-PM PR #53 and Artifact Service PR #36 merged; PA-07/PA-08 passed |
+
+## Operating rules
+
+1. Every Task must carry explicit `Status`, `Authorization`, `Last Updated`, `Execution Links`, and a dated status log.
+2. Status transitions must be recorded in the Task file first, then reflected here and in `README.md`.
+3. `In Progress` means authorized work is actually being performed; a created branch or open PR alone does not prove active Task execution.
+4. `In Review` means a deliverable is submitted for a defined review/acceptance gate; it is not synonymous with an open PR.
+5. `Completed` requires acceptance evidence, not merely merged code or green CI.
+6. Never infer an exact SHA from an old snapshot. Refresh the linked PR/branch before any code write.
+7. Keep implementation, security remediation and independent review as separately trackable Tasks when they have distinct owners or acceptance gates.
