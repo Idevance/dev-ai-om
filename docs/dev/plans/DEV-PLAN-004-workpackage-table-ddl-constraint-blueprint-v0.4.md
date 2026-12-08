@@ -228,6 +228,8 @@ Keys/FKs:
 
 Re-baseline closes the old row and inserts a new row in one transaction. Requirement revision changes never silently update this relation.
 
+The relation's endpoint identity (`work_package_id`, `requirement_id`, `requirement_revision_id`) and `valid_from` are immutable after INSERT. The only permitted UPDATE is a one-way `valid_to: NULL → non-NULL` close; DELETE is rejected. Re-targeting always closes the old relation and inserts a new relation. The close operation locks WorkPackage and Requirement roots in the global stable root order before updating the relation row.
+
 ### 3.6 `delivery.work_package_decomposition` — project-local DAG edge
 
 | Column | Type | Rule |
@@ -256,7 +258,7 @@ Cycle guard contract:
 3. The cycle check and edge mutation happen in the same transaction.
 4. All writes are routed through one privileged DB function or a trigger-enforced protocol; direct alternate writers cannot skip the lock.
 5. Concurrent opposite-edge and longer-cycle tests must prove serialization. Hash collisions may over-serialize projects but must never weaken correctness.
-6. The active edge predicate is consistently `valid_to IS NULL`; history is retained.
+6. The active edge predicate is consistently `valid_to IS NULL`; history is retained. Endpoint identity and `valid_from` are immutable; the only permitted UPDATE is one-way closure of `valid_to`, under the same project advisory lock. Changing an endpoint is close-old + insert-new, never UPDATE of endpoint columns.
 
 ### 3.7 `delivery.work_package_milestone` — `contributes_to`
 
@@ -277,7 +279,7 @@ Keys/FKs:
 - Partial UNIQUE active pair `(tenant_id,project_id,work_package_id,milestone_id) WHERE valid_to IS NULL`.
 - CHECK valid interval.
 
-No trigger may translate this relation into Milestone status or acceptance. Many WorkPackages may contribute to one Milestone.
+No trigger may translate this relation into Milestone status or acceptance. Many WorkPackages may contribute to one Milestone. Endpoint identity and `valid_from` are immutable; only one-way `valid_to` closure is permitted. Retargeting closes the old edge and inserts a new one while locking WorkPackage and Milestone roots in global order.
 
 ### 3.8 `delivery.work_package_task` — unique Primary WorkPackage
 
@@ -333,7 +335,7 @@ Same structure as Requirement responsibility, with `work_package_id` replacing `
 - Principal deactivation or kind change is rejected while any current Owner assignment exists, unless all affected objects receive valid replacement Owners in the same transaction.
 - Contributor and Domain Reviewer never satisfy the Owner invariant.
 - No Owner is inferred from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer.
-- Assignment history is not updated/deleted. Reassignment closes the old row and inserts a new row.
+- Assignment history is not updated/deleted. Reassignment closes the old row and inserts a new row. The only permitted assignment UPDATE is one-way `valid_to: NULL → non-NULL`; all identity, principal, role, assigned_by, valid_from and reason fields are immutable, and DELETE is rejected.
 - Overlapping historical Accountable intervals are rejected. Parent-level serialization and an overlap check are mandatory; partial unique current index alone is insufficient.
 
 #### Required lock order
@@ -594,16 +596,19 @@ The per-feature lock orders above are subordinate to one global order. A transac
 
 1. **Coordination locks**, when needed, before any row lock: acquire session-scoped project/document Git-coordination locks before opening the PostgreSQL transaction; acquire transaction-scoped DAG/project advisory locks as the first statements inside the transaction. If multiple coordination locks are needed, acquire them in a fixed namespace/key order. No remote Git or source-adapter call occurs while a PostgreSQL transaction/row lock is held.
 2. **Principal rows**, for every actor/owner/assignee/approver identity whose eligibility or FK identity is part of the command, sorted by principal UUID. Acquire the strongest required row-lock mode up front; do not later upgrade a previously acquired weaker lock after aggregate locks. Owner eligibility/handover uses the explicit principal serialization required by §3.10.
-3. **Aggregate roots**, sorted by stable typed key (schema/domain, tenant_id, project_id, aggregate_type, aggregate_id). This includes WorkPackage, Requirement, Task and Milestone roots touched by one transaction. When only one WorkPackage is touched, this reduces to the WorkPackage root.
-4. **Revision/baseline rows**, sorted by aggregate type and UUID: WorkPackage Revision, Requirement Revision, Milestone Acceptance Revision and their immutable criterion rows where row locks are needed.
-5. **Evidence rows**, ascending UUID, after the WorkPackage root and exact Revision have been locked.
-6. **Append-only child/event rows** and audit/outbox writes last. Deferred validators perform read-only final-state checks and must not introduce a new lock at commit.
+3. **Authorization-scope rows**, including active Team membership and explicit Agent/Runner Project assignment/binding rows, sorted by stable typed key. The human command holds a lock mode that conflicts with membership revocation for the duration of the local transaction; Agent commands lock and validate only their explicit assignment/binding. Exact table names and lock modes depend on the merged TEAM-COLLAB-GREENFIELD-001 schema and must be reconciled at exact-head review.
+4. **Aggregate roots**, sorted by stable typed key (schema/domain, tenant_id, project_id, aggregate_type, aggregate_id). This includes Tenant/Team/Project, WorkPackage, Requirement, Task, Milestone, Product and trusted Approval roots touched by one transaction. When only one WorkPackage is touched, this reduces to the WorkPackage root.
+5. **Revision/baseline rows**, sorted by aggregate type and UUID: WorkPackage Revision, Requirement Revision, Milestone Acceptance Revision and their immutable criterion rows where row locks are needed.
+6. **Evidence rows**, ascending UUID, after the WorkPackage root and exact Revision have been locked.
+7. **Append-only child/event rows** and audit/outbox writes last. Deferred validators perform read-only final-state checks and must not introduce a new lock at commit.
 
 **Why the global order is necessary:** Owner handover locks Principal rows before the WorkPackage/Requirement root (§3.10). Other operations also write actor FKs such as recorded_by, evaluated_by, authored_by or accepted_by. If one path locks a WorkPackage root and then waits on a Principal row while an Owner handover holds that Principal and waits on the root, PostgreSQL can deadlock. Therefore every command must identify and lock all relevant principal identities before acquiring aggregate roots. The transaction must not discover a new actor/owner requiring a stronger lock after step 3; it must abort and retry from the beginning if that occurs.
 
 The same rule applies across multiple aggregates: sort and acquire all root locks before locking any revision/evidence/child row. For example, a transaction touching a Requirement and WorkPackage locks both roots in the canonical typed-key order before either revision or responsibility row. A transaction that cannot know its full lock set in advance must split into a preflight phase and a single deterministic local transaction, or use a separately reviewed retry protocol.
 
 **No hidden late locks:** deferred constraint-trigger functions may SELECT final state but may not issue SELECT ... FOR UPDATE, take advisory locks, call remote adapters, or invoke command functions that acquire locks. Any trigger that must serialize a write does so in a BEFORE trigger or through the command function before the row mutation. Foreign-key checks still acquire their normal internal key-share locks; the global order must account for referenced parent rows and must not add explicit reverse-order locks in trigger code.
+
+**Actor and authorization identity checks:** the common actor-FK convention in §2.1 applies to every `created_by`, `updated_by`, `recorded_by`, `assigned_by`, `authored_by`, `accepted_by`, `evaluated_by` and equivalent actor column, including responsibility assignment actors. Where a field is a principal identity, it must have an explicit FK to `core.principal(id)`; omission from an individual table's short FK list is not permission to omit the FK. A principal FK proves identity existence only, not tenant/team membership or active-human eligibility. The service must validate the correct Tenant/Team membership or explicit Agent assignment under the authorization-scope lock in step 3. This must be reconciled with the Team-collaboration schema before DDL freeze.
 
 This is a design-level deadlock prevention contract. Exact row-lock modes, principal sets, advisory-lock namespaces and all cross-aggregate command paths require source-level inventory and two-session deadlock tests before executable DDL freeze.
 | Write path | Required lock order | Allowed mutation | Required enforcement |
@@ -981,6 +986,8 @@ The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sig
 8. Commit all effects atomically.
 
 Approval decision replay must return the previously persisted acceptance receipt for successful prior execution. An approved approval request without an acceptance remains an execution failure, not success.
+
+The Milestone root is locked before its exact current Acceptance Revision. Criterion INSERT and baseline approval/supersession must use the same Milestone-root → Acceptance-Revision lock order. Criterion INSERT is allowed only while the baseline is draft; approval seals the criterion set in the same transaction as the baseline status/pointer transition. The baseline transition command explicitly locks both rows before UPDATE; its BEFORE UPDATE guard validates the one-way lifecycle transition but acquires no reverse-order locks. Criterion UPDATE/DELETE and baseline content mutation are rejected. This prevents a concurrent criterion INSERT from racing baseline approval and appearing after the approved baseline was evaluated.
 
 ## 7. Migration ordering and deployment gates
 
