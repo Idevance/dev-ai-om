@@ -930,12 +930,19 @@ For the post-seal case, the test harness should execute the actual BEFORE trigge
 
 For each case assert persisted rows, current_revision_id, WorkPackage revision counter, evaluation count, status/current evaluation pointer, and audit rows. Also assert the expected SQLSTATE category (23514 for final-state invariant, 23503 for missing scoped parent, 42501 for privilege denial, 40001 only if an intentionally serializable variant is separately tested). A test that only asserts an exception without verifying the final database state is insufficient.
 
-The test suite must additionally execute as the ordinary application role (not table owner/superuser) and prove:
-- direct Revision UPDATE/DELETE and Criterion UPDATE/DELETE are denied;
-- direct Criterion INSERT is subject to the same trigger lock/seal checks;
-- direct Revision INSERT cannot commit unsealed or without a required criterion;
-- the app role cannot SET ROLE to the sealer owner or invoke an ungranted maintenance function;
+The test suite must distinguish the production application role from a deliberately constrained trigger-probe role; neither may be table owner or superuser.
+
+As the ordinary application role, prove:
+- direct Revision INSERT/UPDATE/DELETE and Criterion INSERT/UPDATE/DELETE are denied by privileges (42501); approved command functions remain callable only through granted EXECUTE;
+- the app role cannot SET ROLE to the sealer/function owner or invoke an ungranted maintenance function;
 - SECURITY DEFINER functions use a fixed safe search_path and cannot resolve attacker-controlled objects.
+
+As a temporary non-owner trigger-probe role in the disposable test database, grant only the minimum INSERT privilege needed to exercise defensive BEFORE/constraint triggers (no UPDATE/DELETE, ownership, role membership or trigger-disable rights). Prove:
+- Criterion INSERT against a sealed Revision blocks on the root lock when appropriate, then fails the trigger check after the competing transaction commits;
+- Revision INSERT cannot commit unsealed or without a required criterion;
+- malformed cross-scope INSERTs fail composite FKs/trigger validation.
+
+The trigger-probe role is test-only and is not a production grant recommendation. This split proves both layers independently: ordinary app roles cannot bypass command functions, while database-side defensive triggers still reject a constrained SQL writer that has narrowly scoped INSERT rights.
 
 No test is run or database touched by this documentation change. These are required candidate-DDL integration tests.
 
