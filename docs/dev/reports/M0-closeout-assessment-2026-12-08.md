@@ -53,7 +53,7 @@ These are point-in-time source anchors, not runtime deployment attestations. The
 | M0 exit criterion | Assessment | Evidence / remaining work |
 |---|---|---|
 | Seven-repository baseline and evidence inventory are indexed | **Substantially met** | PR #10/#11 baseline documents and the 2026-12-08 refresh are merged and indexed. Keep the exact commit anchors and observation date attached to claims. |
-| Material implementation claims point to exact source commits, PR states and verification evidence | **Partially met** | The baseline and refresh provide many exact anchors and selected PR/CI states. A consolidated claim-to-source-file/test matrix for all material capability claims is not yet complete. |
+| Material implementation claims point to exact source commits, PR states and verification evidence | **Partially met** | The baseline and refresh provide many exact anchors and selected PR/CI states. An initial claim-to-source/test/CI matrix is now recorded in [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md). It covers the main AI-PM domains and cross-repository integration claims, but AI Collaboration, Work Item/read-model paths and SMARK-MCP tool-level parity remain incomplete; no tests were rerun. |
 | Draft PR code, design-only work and unknown runtime/deployment facts are not promoted to implementation | **Met for the current baseline documents** | The refresh distinguishes main from Draft PRs, and records runtime/deployment facts as unknown where they were not inspected. Continue applying this rule in follow-up evidence. |
 | Open Tasks and PRs are reconciled before selecting implementation work | **Partially met** | The PR inventory is refreshed and DEV-TASK-002/#003 now separate discovery from integration acceptance. DEV-TASK-001–006 remain Active pending evidence-based closure/reconciliation; the remaining Task evidence and dependency dispositions are incomplete. |
 
@@ -103,9 +103,9 @@ The second outcome must not be a prerequisite for closing a read-only discovery 
 
 ## 5. Evidence gaps to finish before M0 Owner review
 
-The following is the minimum remaining evidence work recommended for a defensible M0 closeout:
+The following is the minimum remaining evidence work recommended for a defensible M0 closeout. The initial [Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md) has been added; the items below are residual work, not a claim that the matrix is fully closed:
 
-1. **Capability claim matrix:** for each material capability in the ecosystem baseline, record owning repository, exact source commit, source file/API, relevant test(s), exact workflow/PR/review evidence, status classification and unresolved limitation.
+1. **Capability claim matrix:** an initial matrix now exists in [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md). Complete the remaining AI Collaboration, Work Item/read-model and SMARK-MCP tool-level traces; refresh moving HEADs before implementation decisions and keep test-source inspection distinct from executed results.
 2. **Task 001 risk/dependency reconciliation:** tie each material risk to a current source or review record, affected repository/Task/Milestone, and whether it is a blocker, follow-up or unknown.
 3. **SEM contract evidence index:** consolidate the current protocol sections, validator coverage, reconciliation boundary, Owner decisions and R3 review evidence; do not make a wire-freeze decision.
 4. **Runner OS parity matrix:** list Windows and Linux separately for identity client, Data Channel client, host/daemon wiring, process supervision, cancellation, recovery and real-machine evidence.
