@@ -41,7 +41,7 @@ Normalize existing Task records to the controlled lifecycle model introduced in 
 ## 5. Acceptance criteria
 
 - Every Task has exactly one canonical lifecycle Status and Authorization value.
-- Every Task has a Last Updated date and useful Execution Links (or an explicit `None` with reason).
+- Every Task has a Last Updated date, useful Execution Links (or an explicit `None` with reason), and a dated Status log.
 - `In Progress` is used only when evidence shows active execution and authorization.
 - `Completed` is used only with acceptance evidence; merged PR/green CI alone is insufficient.
 - Status and Authorization remain independent.
@@ -68,12 +68,14 @@ Owner instruction “好的，请继续” authorizes this bounded documentation
 - Mapped the old `Active` values for DEV-TASK-001–006 to **In Progress / Authorized** because their task records document ongoing discovery and unresolved acceptance work. DEV-TASK-007 was normalized without changing its test-only scope.
 - Classified DEV-TASK-008, 016, 017, 019 and 023 as **In Review** where deliverables/evidence exist but the Task's own review or acceptance gate remains open. Task 022 remains **In Progress** because the conditional design findings require further design work.
 - Kept inactive portfolio Tasks Proposed / Not Authorized; DEV-TASK-029 is Blocked / Suspended; completed SDK consolidation Tasks 024/025 remain Completed / Authorized.
-- Created [TASK-TEMPLATE.md](TASK-TEMPLATE.md), added lifecycle rules and template guidance to this README, registered DEV-TASK-022, and reconciled the Task Register.
+- Created [TASK-TEMPLATE.md](TASK-TEMPLATE.md), added lifecycle and Authorization transition rules to this README, registered DEV-TASK-022, and reconciled the Task Register.
+- Added a dated Status log to every registered Task that lacked one; existing status logs in DEV-TASK-030 and DEV-TASK-038 were retained. DEV-TASK-039's own duplicate status-log heading was consolidated.
 - Updated [STATUS-BOARD.md](STATUS-BOARD.md) with a distinct In Review queue. The board remains a concise operational view; individual Task files remain authoritative.
 - DEV-TASK-009 and DEV-TASK-015 have references in historical records but no corresponding Task file was found in the current Task register/search results. No placeholder Task was invented. Confirm whether these IDs were intentionally retired or their records are stored elsewhere before further registration.
 
 ### 2026-12-09 — Remaining validation
 
-- Recheck every Task file for canonical field presence and allowed values.
-- Verify README / STATUS-BOARD consistency against individual Task files.
-- Confirm the missing-ID observations and inspect any unindexed Task files before closing this Task.
+- Field-presence checks were run across every Task linked from the canonical register: Status, Authorization, Last Updated, Execution Links and Status log are present.
+- Canonical Status values were normalized to the eight-value enum; Authorization values were normalized to the four-value enum. Inactive Proposed Tasks use `Not Authorized`; the Owner-paused Task 029 uses `Suspended`.
+- README Task Register and STATUS-BOARD were reconciled against individual Task records, including a dedicated In Review queue.
+- GitHub code search found references to DEV-TASK-009 and DEV-TASK-015 only inside later Task records; no corresponding Task file exists on current main. No placeholders were invented. These IDs remain an Owner-confirmation exception before closure.
