@@ -17,23 +17,25 @@
 3. The inventory consists of **two platform-level type dictionaries and 16 tenant-owned operational tables**. The operational tables are Project-scoped in the current model; the dictionaries are global.
 4. Product scoping must cover identity, revision, relationship, version/member, proposal/member, approval, conflict scope, document body, source/evidence and idempotency ledger together.
 5. `project_id` must not simply disappear from every record. It remains important as **origin/implementation provenance** for evidence and cross-domain links produced by a particular Project. It must be distinguished from the canonical owner key.
-6. A second taxonomy discrepancy exists: PC-01B describes 14 object types and 17 relationship-type seeds, while the dated audit inventory reports 18 object-type rows and 20 relationship-type rows. Reconcile the additional entries before type dictionaries are carried into a Product-scoped model.
+6. The taxonomy counts are reconcilable: 18 object-type rows = 14 canonical semantic types + 4 retained snapshot types; 20 relationship-type rows = 17 PC-authority types + 3 KB-authority types. These are not count mismatches, but the Product/ProjC/KB authority split must be preserved.
 7. Historical migration cannot safely assign every Project-scoped record to every Product linked to that Project. Assignment requires semantic ownership evidence and a time-aware Product–Project association review.
 
 ## 2. Static source basis and evidence quality
 
 Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 
-- `migrations/0001_baseline.sql` — PC table definitions and initial constraints.
-- `migrations/0007_relationship_owner_domain_seeds.sql` — adds `owner_domain` to `pc.relationship_type` and constrains it to `pc|kb`.
-- `migrations/0009_pc_revision_fts.sql` — adds derived PostgreSQL full-text search data/indexes and related trigger behavior for PC document revisions.
-- `migrations/0029_cognition_revision_no_unique.sql` — adds a revision-number uniqueness constraint.
+- `migrations/0001_baseline.sql` — terminal schema snapshot produced by the 2026-11-09 squash of the old migration chain 0001–0065 (schema/data dump equivalence was recorded as zero diff); the post-squash migration chain starts again at 0002.
+- `docs/reference/ai-pm-migration-ledger.md` — authority for the squash boundary and post-baseline migration numbering.
+- `migrations/0007_relationship_owner_domain_seeds.sql` — post-baseline addition of `owner_domain` to `pc.relationship_type`, constrained to `pc|kb`.
+- `migrations/0009_pc_revision_fts.sql` — post-baseline derived PostgreSQL full-text search column/index and document-revision guard replacement.
+- `migrations/0029_cognition_revision_no_unique.sql`, `0031_proposal_expire_columns.sql`, `0032_write_operation_request_fingerprint.sql`, `0033_pc_propose_identity_command.sql`, `0034_proposal_transition_guard.sql` — post-baseline PC constraint/state/ledger evolution.
+- `docs/acceptance/kp1-pc01b-acceptance-record-v1.md` and `crates/pm-infrastructure/tests/migration_0064.rs` — evidence that the historical PC formal-model migration was absorbed into the baseline and its DDL assertions remain in tests.
 - `docs/architecture/product-cognition/pc-01b/` — PC-01B V1.2 logical DDL, isolation matrix, lifecycle, append-only and publication constraints.
 - `docs/audit/kb-analysis-pc-2026-11-15/01_database_inventory.md` and `04_pc_domain_audit.md` — dated schema/runtime audit evidence.
 - `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md` — dated row-count evidence.
 - Static code search across PC application services and consumers.
 
-**Evidence distinction:** migration files and DDL documents describe schema history/design; dated audit files describe a specific past environment and time. Neither establishes current production row counts or current runtime state. The complete migration chain must be statically reconciled before final physical DDL; this document does not claim that a single historical baseline file alone is the final schema.
+**Evidence distinction:** `0001_baseline.sql` is a squashed terminal snapshot of the pre-2026-11-09 chain, not the old incremental `0001` migration. The effective schema at the pinned source baseline is that snapshot plus post-squash migrations in the current chain. DDL documents and dated audit files describe design/schema history and a specific past environment/time; they do not establish current production row counts or current runtime state.
 
 ## 3. Table inventory and target treatment
 
@@ -41,8 +43,8 @@ Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 
 | Current table | Current scope | Product-scope treatment |
 |---|---|---|
-| `pc.object_type` | Platform/global; no tenant or project owner | Remain global. Reconcile the 14-vs-18 type catalogue before carrying seeds forward. |
-| `pc.relationship_type` | Platform/global; includes `owner_domain` classification | Remain global only for genuinely global relation semantics. Reconcile 17-vs-20 seeds and the `owner_domain=pc|kb` behavior. Project implementation relations must remain ProjC-authoritative. |
+| `pc.object_type` | Platform/global; no tenant or project owner | Remain global. The 18 rows are 14 canonical semantic types plus four retained `snapshot` types (`repository`, `tech_stack`, `delivery_activity`, `module`). The four snapshot types are Project/repository facts and must not be promoted into Product PC. |
+| `pc.relationship_type` | Platform/global; includes `owner_domain` classification | Remain global only for genuinely global relation semantics. The 20 rows comprise 17 PC-authority and 3 KB-authority relation types (`owner_domain` distinguishes `pc|kb`). Project implementation relations remain ProjC-authoritative and must not be moved into the PC registry. |
 
 ### 3.2 PC identity, revision and body (4)
 
@@ -51,7 +53,7 @@ Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 | `pc.cognition_object` | `tenant_id, project_id` | Add canonical `product_id`; re-key stable identity, object-key uniqueness, current-revision and supersession references by Product. Product Profile/Vision singleton uniqueness becomes Product-wide. |
 | `pc.cognition_revision` | `tenant_id, project_id, object_id` | Add `product_id`; preserve append-only revision chain and content hash; re-key object and document composite FKs by Product. |
 | `pc.document` | `tenant_id, project_id` | PC-owned body identity becomes Product-scoped. Preserve document key/path identity and map each source document explicitly. |
-| `pc.document_revision` | `tenant_id, project_id, document_id` | Product-scope revision history; preserve source content/hash/commit provenance. Search vectors/FTS are derived and should be rebuilt, not treated as migrated authority. |
+| `pc.document_revision` | `tenant_id, project_id, document_id` | Product-scope revision history. At the pinned source baseline, `content` in PostgreSQL is the actual body authority and `git_commit_sha` is recorded as always NULL (PCGIT is not wired); preserve exact content and content hash, do not invent Git provenance. Search vectors/FTS are derived and should be rebuilt. |
 
 ### 3.3 Relationships and version snapshots (4)
 
@@ -121,34 +123,32 @@ Recommended design direction (not approved physical schema):
 
 ### 6.1 Object taxonomy
 
-PC-01B §3.3 describes 14 semantic object types:
+PC-01B §3.3 defines 14 canonical semantic object types: `product_profile`, `product_vision`, `business_domain`, `business_capability`, `feature_module`, `feature`, `actor`, `scenario`, `business_process`, `page`, `interaction`, `domain_object`, `business_rule`, `product_decision`.
 
-`product_profile`, `product_vision`, `business_domain`, `business_capability`, `feature_module`, `feature`, `actor`, `scenario`, `business_process`, `page`, `interaction`, `domain_object`, `business_rule`, `product_decision`.
-
-The dated 2026-11-15 database inventory reports 18 `pc.object_type` rows. Static source search also finds Project/repository-oriented object usage (e.g. repository/module/tech_stack/delivery_activity) in later AI-PM analysis paths. These entries must be classified before dictionary seeding:
-- Product semantics → PC Product type only after semantic confirmation.
-- Repository/technology/module observations → ProjC, not PC Product objects.
-- Unknown or deprecated types → manual review/exclusion; do not silently coerce.
+The dated 2026-11-15 inventory's 18 rows are explained by the KP-1 acceptance record: the 14 canonical types plus four retained `layer='snapshot'` types (`repository`, `tech_stack`, `delivery_activity`, `module`). The latter exist to support repository-analysis snapshots and are not Product semantics. They must be classified as Project/ProjC-owned or retired from the Product-scoped PC registry; do not copy them into Product PC simply because they are in the current dictionary.
 
 ### 6.2 Relationship taxonomy
 
-PC-01B describes 17 relationship-type seeds; the dated inventory reports 20 rows. In addition, `owner_domain` was added to the relationship type registry and is constrained to `pc|kb`. Reconcile:
-- which relationship types describe Product semantics;
-- which are KB/source/evidence support relations;
-- which are ProjC implementation relations and therefore belong to ProjC authority;
-- which entries are historical/deprecated or implementation-only.
-
-Do not migrate a relationship solely because both endpoints can be represented as UUIDs.
+PC-01B's 17 PC-authority relation types plus three KB-authority relation types explain the 20 rows in the dated inventory. Migration 0007 introduced `owner_domain` to make this authority distinction explicit (`pc` or `kb`). The Product-scoped PC target must retain only PC-authority relations; KB-authority relations remain KB-owned, while ProjC implementation relations remain ProjC-owned. Do not migrate a relation solely because both endpoints can be represented as UUIDs.
 
 ## 7. Known source/documentation discrepancies and follow-up
 
 | ID | Finding | Why it matters | Required resolution |
 |---|---|---|---|
 | SCHEMA-01 | PC-01B overview says "15 → 17" tables and §14.2 says 17 new tables, while the named inventory and dated audit enumerate 18 PC tables | Physical table count and migration completeness could be understated | Reconcile all PC CREATE/ALTER/VIEW statements across the full migration chain and update the canonical inventory |
-| SCHEMA-02 | PC-01B taxonomy says 14 object types / 17 relationship types; dated audit reports 18 / 20 dictionary rows | Product dictionary could import Project/KB implementation types into the wrong authority | Enumerate seed migrations and compare every key with service constants and ProjC/KB registries |
 | SCHEMA-03 | `project_id` currently represents PC ownership, but some evidence/relationship facts are inherently Project-originated | Blind replacement would erase provenance or cause false Product ownership | Split owner Product and origin/implementation Project in the logical and physical model |
 | SCHEMA-04 | Initial baseline DDL and later PC-01B V1.2 design describe different points in schema evolution | Treating `0001_baseline.sql` as the sole current physical truth can miss later changes | Reconstruct final schema from ordered migrations and compare with dated catalog artifacts before physical design approval |
 | SCHEMA-05 | Product–Project links are many-to-many and withdrawable/relinkable | Current link does not prove historical ownership at the time a PC record was created | Require time-aware link evidence and semantic owner review for every assignment |
+| SCHEMA-06 | PCGIT is not implemented at the pinned source baseline: `pc.document_revision.content` is PostgreSQL-authoritative and `git_commit_sha` is always NULL | A migration cannot assume Git commit provenance or use a nonexistent PC Git history as the source of truth | Preserve database content/hash as source evidence; mark Git provenance unavailable unless a concrete populated anchor is found in the separately authorized inventory |
+
+### 7.1 PC body authority and PCGIT status
+
+The 2026-11-15 storage-authority audit and KP-1 acceptance record explicitly state that `pc.document_revision.content` is the current PC body authority; `git_commit_sha` remains NULL and the PCGIT write path is not connected. The `pc.write_operation` schema includes commit-oriented commands/state fields, but the audited implementation uses it for publication idempotency and does not reach `git_committed`. Therefore:
+
+- The legacy source of truth for PC Markdown is PostgreSQL content plus its recorded `content_hash`, not a PC Git repository.
+- The migration backup requirement must include the exact PostgreSQL PC body/revision state. Do not require or assume a PC Git repository as a source artifact.
+- A source Git SHA may be retained only where a concrete, populated source/evidence reference exists; otherwise record the provenance field as unavailable, not fabricated.
+- Product-scoped PC may later implement Git authority as a separate design/implementation decision; it must not be backdated into imported legacy history.
 
 ## 8. Proposed next design steps (no runtime access)
 
