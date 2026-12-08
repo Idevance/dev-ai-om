@@ -107,4 +107,4 @@ These are not blockers to accepting the design direction, but must be resolved o
 
 **Design-01 / Validation-01 are acceptable as reviewed drafts after the corrections committed alongside this report.** No implementation authorization is implied. D-01–D-06 remain Owner decisions; the runtime inventory remains limited to one development/acceptance environment.
 
-Recommended next step: Owner review of the six decision records, then a separate implementation Task only for the approved slice. The first implementation slice should be read-only initialization observability plus repository intake failure recovery design/implementation, not a broad rewrite of PC, ProjC or KB.
+Recommended next step: Owner review of the six decision records, then activate the Proposed [DEV-TASK-028](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) only for the approved slice. The first implementation slice is read-only initialization observability plus explicit repository intake failure recovery, not a broad rewrite of PC, ProjC or KB.
