@@ -252,7 +252,7 @@ The design is ready for Owner review only when:
 | PC-PROD-13C | Unassigned/shared records | Keep unmigrated until explicit Product-by-Product human mapping | **Recommended** |
 | PC-PROD-13D | Product version construction | New curated Product version; never synthesize historical Product snapshots | **Recommended** |
 | PC-PROD-13E | Legacy retention | Keep legacy records read-only until consumer cutover and retention review | **Recommended** |
-| PC-PROD-14 | Product approval authority and legacy Q-PC-08 reconciliation | Product-scoped authority; Project Lead does not automatically inherit Product approval rights | **Pending detailed design** |
+| PC-PROD-14 | Product approval authority and legacy Q-PC-08 reconciliation | Active Product Member authority proposed; Project Lead does not inherit Product approval rights | **Pending Owner decision** |
 
 ## 12. Explicit non-authorization
 
