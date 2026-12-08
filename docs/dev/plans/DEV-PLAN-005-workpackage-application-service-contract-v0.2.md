@@ -198,18 +198,22 @@ Recommended default:
 
 This is a proposed business rule, not yet Owner-confirmed. The exact status transition vocabulary and authority grant remain open until the Owner approves the rule.
 
-## 7. Owner replacement authorization — Owner decision required
+## 7. Owner replacement authorization — Owner decision resolved
 
-The exactly-one-current-active-human Owner invariant is confirmed and non-negotiable. Responsibility is not itself a permission grant.
+**Status: CONFIRMED BY PROJECT OWNER — DEV-DECISION-003 §25.**
 
-Technical options:
-- **A — Existing project governance authority:** only a human holding the existing project-level management/ownership permission may replace the Owner. The current Accountable Owner may request/propose a change but does not gain an implicit permission merely by being Owner.
-- **B — Current Owner or project governance authority:** the current Accountable Owner may also replace their own assignment, while project governance authority remains a recovery/override path.
-- **C — Dedicated new grant:** introduce a separate explicit WorkPackage Owner-management grant, with grant lifecycle and recovery policy.
+Idevance targets small teams with substantial shared product/project context. Ordinary collaboration must use a low-friction authorization model rather than enterprise-style role/grant administration.
 
-Recommendation: **B**, provided the current Accountable Owner is an active human and the operation is interactive, audited, revision-guarded and atomic; existing project governance authority remains the recovery path if the Owner is unavailable or inactive. This preserves accountability without making the responsibility label an unrestricted permission. The exact existing project permission must be mapped at exact implementation HEAD; do not invent a grant string in this document.
+For Requirement and WorkPackage Accountable Owner assignments:
+- Any active human member of the same project may create or replace the current Accountable Owner.
+- Project membership is sufficient authorization. No dedicated Owner-management grant, current-Owner veto, project-lead-only permission or additional approval workflow is required.
+- A reason is optional. Audit/history must record actor, timestamp, aggregate, previous Owner and new Owner.
+- Replacement remains atomic and concurrency/revision guarded. The exactly-one-current-active-human Owner invariant is unchanged.
+- Tenant/project isolation and active membership checks remain mandatory. AI/service principals cannot be assigned as human Owners.
 
-No Owner authorization rule is assumed final until the Project Owner chooses an option.
+General principle: broad permissions for active project members are the default for ordinary collaborative project operations. Add extra grants or approval steps only for a concrete protected business boundary. This decision does not silently remove existing protected Milestone acceptance/red-line approval gates; those require separate explicit review.
+
+No dedicated Owner-management permission string should be introduced for this operation.
 
 ## 8. Task classification and TaskPlan integration
 
@@ -272,7 +276,7 @@ Contract:
 | Verification operators | **Open technical contract** | Define criterion schema/operators and source adapter conformance |
 | Milestone baseline approval | **Proposed resolution** | Owner approval of using generic red-line proposal pipeline; exact command contract review |
 | Milestone reopen/reaccept | **Proposed business rule; Owner decision required** | Confirm rule in §6.4 |
-| Owner replacement permission | **Owner decision required** | Select §7 option A/B/C |
+| Owner replacement permission | **Closed by Owner** | Any active human project member may replace Owner; no dedicated grant or approval; audit + atomic invariant (§7 / DEV-DECISION-003 §25) |
 | GitDocumentPort | **Proposed technical resolution** | Exact API/ledger extension and failure rehearsal |
 | Task classification | **Semantics resolved technically** | New orthogonal field; audit all producers and policy behavior |
 | REST/MCP/UI | **Deferred** | Design after service contract approval; shared service only |
@@ -301,7 +305,7 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 
 ## 13. Rollout dependencies
 
-1. Owner resolves §6.4 and §7.
+1. Owner resolves §6.4; §7 is resolved by DEV-DECISION-003 §25.
 2. Owner approves this Application Service Contract as a design baseline.
 3. Independently review the approved service contract against current exact-head source and domain decisions.
 4. Finalize GitDocumentPort and TaskCreationService contracts.
