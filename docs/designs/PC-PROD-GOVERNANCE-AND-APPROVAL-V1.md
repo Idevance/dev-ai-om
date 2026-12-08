@@ -190,6 +190,8 @@ The same Product authority rule applies to Product-level conflict resolution if 
 | PC-PROD-14E | May non-members receive delegated Product PC approval rights? | No in V1; revisit only with a Product-scoped grant design | **Pending Owner decision** |
 | PC-PROD-14F | Which Product lifecycle states permit PC draft/submit/approve/publish? | Reuse canonical Product state gate; no PC-specific lifecycle | **Pending lifecycle cross-check** |
 
+Implementation impact companion: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md), including the ProductCognition/ProjectCognition target collision and Project-to-Product context selection requirement.
+
 ## 10. Explicit non-authorization
 
 This proposal does not authorize:
