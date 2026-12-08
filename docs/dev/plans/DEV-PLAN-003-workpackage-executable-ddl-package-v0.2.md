@@ -387,7 +387,7 @@ No destructive down migration. Recovery is forward repair / compensating record 
 ## 10. Index and migration-runner strategy
 
 - Ordinary DDL, FK additions, triggers and check constraints use transactional migrations where supported.
-- Large-table indexes may use `CREATE INDEX CONCURRENTLY` only after SQLx 0.8.6 parser/runner support for the `-- no-transaction` marker is verified in the exact build and staging rehearsal; isolate each concurrent index operation in its own migration. If not verified, use an explicitly operator-run migration stage with a supported mechanism.
+- SQLx 0.8.6 supports PostgreSQL non-transactional migrations with a `-- no-transaction` marker (feature documented in the SQLx 0.8 release notes). The parser recognizes the marker only when it begins at byte zero (`sql.starts_with`); therefore it must be the very first bytes in the migration file, with no BOM, blank line or preceding comment. Isolate each `CREATE INDEX CONCURRENTLY` operation in its own migration file. The exact embedded binary and staging deployment still require a rehearsal.
 - Before retrying a failed concurrent build, inspect and drop only the invalid index created by that migration; never blindly drop an index with a valid constraint dependency.
 - Validate FKs with `NOT VALID` then `VALIDATE CONSTRAINT` when appropriate and after checking lock behavior.
 - Confirm exact SQLx version and migration embedding behavior from current Cargo.lock/build before using the marker.
@@ -577,3 +577,12 @@ Required protocol:
 4. The lock order must be identical across `repo_platform_ops`, team onboarding and responsibility services. Prefer principal row lock before aggregate lock, but validate against all existing paths and deadlock tests before freezing.
 5. Move the current pool-level deactivation update to a transaction/service boundary that can enforce this protocol; a trigger that merely reads principal state without taking the shared row lock is insufficient.
 
+
+
+### 12.16 SQLx 0.8.6 non-transactional migration capability verified
+
+The source dependency is pinned to SQLx 0.8.6. The SQLx 0.8 release notes document the PostgreSQL `-- no-transaction` migration marker; the 0.8.6 release notes confirm the dependency version in use. The parser uses a starts-with check, so the marker must be at byte zero. References:
+- [SQLx CHANGELOG (0.8.6 and no-transaction feature history)](https://github.com/transact-rs/sqlx/blob/main/CHANGELOG.md)
+- [SQLx migration source parser](https://github.com/transact-rs/sqlx/blob/main/sqlx-core/src/migrate/source.rs)
+
+This closes the capability question, not the operational rehearsal. The actual migration file must put the marker on line 1, isolate one concurrent index statement per file, and be included in the rebuilt embedded binary. Staging must rehearse execution, failure recovery and invalid-index cleanup.
