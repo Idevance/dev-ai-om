@@ -449,3 +449,44 @@ Compared against current AI-PM master `3354921c992171343e7c285043942ee856327588`
 PR #48 latest observed workflow run fails: Linux tests/doctests and Windows mirror-lock cannot reach the private Kellnr registry at `192.168.2.12:16444` to resolve `cognivance-artifact-client`; public-registry verification separately fails the Digua crates.io lockfile check. The logs do not isolate the specific Digua crate entry. Treat this as a dependency/registry CI blocker; do not describe PR #48 as green or merge-ready.
 
 All four PRs remain unmerged in the observed metadata. No branch was rebased or modified in this audit.
+
+
+### 8.14 Complete migration-chain scan — Requirement ownership conclusion
+
+Current master is pinned at `3354921c992171343e7c285043942ee856327588`. Its recursive tree contains 4,258 entries and 62 SQL migrations. All 62 migrations were retrieved and searched for ownership/responsibility/assignment and Requirement/Milestone/Task structures; the baseline table definitions, relevant FK/unique constraints, and current Requirement request/read DTOs were inspected.
+
+**Result: no first-class Requirement Owner exists in the complete current migration chain or inspected current Requirement API/application contracts.**
+
+| Table / contract | Ownership-like fields | Meaning |
+|---|---|---|
+| `delivery.requirement` | `created_by`, `updated_by` | Authorship / last updater only |
+| `delivery.requirement_revision` | `created_by`, legacy `approved_by` | Revision author / legacy approval attribution |
+| `delivery.requirement_confirmation` | `human_principal_id`, `action`, `confirmed_at` | Human revision confirmer/rejecter |
+| `delivery.requirement_acceptance_criterion` | `created_by`, `verdict_by`, `verdict_at` | Criterion author and verdict actor |
+| `CreateRequirementRequest` | no owner field | Create contract has code/title/description/type/priority/markdown/basis finding IDs |
+| `RequirementEntry` | no owner field | Read DTO has lifecycle/revision/timestamps, no responsibility |
+
+The migration chain has no `requirement_responsibility`, `accountable_owner`, or generic responsibility-assignment table. Existing owner-like models are Project membership role `owner`, revocable project Approver grants, Team/Product membership role `owner` (both allow multiple owners), Device `owner_principal_id`, Task `assignee_id`, revision confirmer and PC relationship `owner_domain`. Each has different semantics and must not be repurposed as Requirement accountability.
+
+### 8.15 Delivery model constraints confirmed by schema scan
+
+- `delivery.milestone`: only `id/project_id/name/planned_at/status/revision/tenant_id`; no milestone acceptance criteria/evidence relation exists in the migration chain.
+- `delivery.task.milestone_id`: nullable, composite same-project FK to `delivery.milestone(project_id,id)`; one Task can reference at most one Milestone.
+- `delivery.task.assignee_id`: nullable execution assignee, not package owner.
+- `delivery.task_requirement`: PK `(task_id,revision_id)`, composite project FKs and revision FK; execution-basis traceability, not WorkPackage coverage.
+- `delivery.task_dependency`: separate Task execution graph; do not reuse for WorkPackage decomposition.
+- `core.work_item` and `core.work_item_relation`: generic PA-05 registry/Activity projection; not a Delivery aggregate or typed graph with WorkPackage invariants.
+
+The confirmed V1.0 rule that new delivery Tasks require one Primary WorkPackage cannot be enforced as an immediate non-null column because legacy rows and current Task create contracts have no package ID. Roll out additively: nullable typed relation first; deploy WorkPackage creation and all AI-PM/REST/MCP/internal producers; classify administrative tasks; then enforce the new-delivery hard gate and DB uniqueness. Historical and administrative Tasks remain unassigned.
+
+### 8.16 Design-to-implementation constraints
+
+1. New Delivery-owned WorkPackage aggregate and typed relation/assignment tables; never overload `core.work_item`.
+2. Tenant/project composite FK anchors and auditable revisions/actors/reasons.
+3. Transactionally enforced one current Accountable Owner per Requirement/WorkPackage; multi Contributor/Reviewer history retained.
+4. Project-scoped serialization/locking for WorkPackage DAG cycle prevention; stable-identity deduplication for progress aggregation.
+5. At most one Primary WorkPackage per Task; new delivery Task hard gate only after all producers are upgraded; historical/admin exceptions remain explicit.
+6. Milestone gets revisioned acceptance criteria/evidence; preserve protected human `SignAcceptance`.
+7. Derived progress read model; no manual percentage authority.
+
+This completes the migration-chain evidence for the Requirement Owner gap. It does not authorize implementation. Remaining work is producer inventory, exact index/constraint design, Outbox replay/payload contract validation and sequenced rollout/rollback/test planning.
