@@ -113,7 +113,7 @@ Where an FK crosses into a global principal table, reference `core.principal(id)
 `requirement_responsibility` and `work_package_responsibility` remain separate typed tables. Minimum fields:
 
 - `id, tenant_id, project_id, aggregate_id, principal_id`
-- `responsibility_type` in `accountable_owner / contributor / domain_reviewer`
+- `role` in `accountable_owner / contributor / domain_reviewer`
 - `valid_from, valid_to, assigned_by, assignment_reason, created_at`
 
 A current row is `valid_to IS NULL`. Preserve every historical row.
@@ -123,7 +123,7 @@ A current row is `valid_to IS NULL`. Preserve every historical row.
 ```sql
 CREATE UNIQUE INDEX ..._one_current_owner
 ON ... (tenant_id, project_id, aggregate_id)
-WHERE responsibility_type = 'accountable_owner'
+WHERE role = 'accountable_owner'
   AND valid_to IS NULL;
 ```
 
@@ -144,7 +144,7 @@ The deferred check should re-read the parent by its complete scope key and count
 A FK to `core.principal` proves existence only. Assignment must serialize against principal deactivation or kind changes:
 
 1. Lock the principal row `FOR KEY SHARE` / `FOR UPDATE` according to the final lock-order analysis.
-2. Verify `active = true` and `kind = 'human'`.
+2. Verify `is_active = true` and `kind = 'human'`.
 3. Lock the owning Requirement/WorkPackage root.
 4. Close the previous Owner interval and insert the replacement in one transaction.
 5. A principal deactivation/kind-change path must lock the same principal row and reject while any current Owner assignment exists, unless it atomically replaces all affected Owners first.
@@ -505,7 +505,7 @@ Do not treat `UNIQUE(tenant_id,id)` plus `UNIQUE(project_id,id)` as equivalent t
 2. Add exact revision anchors before Requirement revision pins, WorkPackage revision pins, Design/ADR revision references and Milestone acceptance pins.
 3. For `delivery.requirement_revision`, preserve the existing `(requirement_id,id)` key and add the tenant/project-scoped anchor; do not replace existing constraints.
 4. Existing `core.project` already has the needed `(tenant_id,id)` anchor; do not add it again.
-5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
+5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
 6. Design/ADR migration 0010 creates typed tables but does not establish the full composite FK graph. V0.2 therefore requires explicit additive constraints; it must not assume the current Design schema already provides them.
 7. `core.work_item.ck_work_item_target` and Rust `TARGET_TYPES` currently permit six types: `task / requirement / adr / issue / risk / blocker` (0051 + 0052 and `work_item.rs`). WorkPackage registry support requires extending both the SQL CHECK and Rust registry/title/status mapping in one coordinated rollout described in §8.
 
@@ -586,3 +586,65 @@ The source dependency is pinned to SQLx 0.8.6. The SQLx 0.8 release notes docume
 - [SQLx migration source parser](https://github.com/transact-rs/sqlx/blob/main/sqlx-core/src/migrate/source.rs)
 
 This closes the capability question, not the operational rehearsal. The actual migration file must put the marker on line 1, isolate one concurrent index statement per file, and be included in the rebuilt embedded binary. Staging must rehearse execution, failure recovery and invalid-index cleanup.
+
+
+### 12.17 Exact unique-anchor DDL skeleton (source-derived, not executable)
+
+The following is the proposed anchor layer derived from the source inventory. It is intentionally separated from the complete migration: duplicate checks, table-size/lock planning, constraint names and live catalog drift must be validated first.
+
+```sql
+-- Existing core.project already has UNIQUE (tenant_id, id); do not recreate it.
+
+ALTER TABLE ai.project_document
+  ADD CONSTRAINT uq_project_document_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE ai.document_revision
+  ADD CONSTRAINT uq_document_revision_tenant_project_document_id
+  UNIQUE (tenant_id, project_id, document_id, id);
+
+ALTER TABLE delivery.requirement
+  ADD CONSTRAINT uq_requirement_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE delivery.requirement_revision
+  ADD CONSTRAINT uq_requirement_revision_tenant_project_requirement_id
+  UNIQUE (tenant_id, project_id, requirement_id, id);
+
+ALTER TABLE delivery.task
+  ADD CONSTRAINT uq_task_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE delivery.milestone
+  ADD CONSTRAINT uq_milestone_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE governance.approval_request
+  ADD CONSTRAINT uq_approval_request_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+-- design.design / design.adr and their revision tables require equivalent
+-- tenant/project/aggregate/revision anchors after exact 0010 DDL validation.
+```
+
+For the current-revision pointers and cross-domain pins, the intended target tuple is:
+
+```sql
+-- Requirement current revision
+FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
+  REFERENCES delivery.requirement_revision
+    (tenant_id, project_id, requirement_id, id)
+  DEFERRABLE INITIALLY DEFERRED;
+
+-- WorkPackage realizes a pinned Requirement revision
+FOREIGN KEY (tenant_id, project_id, requirement_id, requirement_revision_id)
+  REFERENCES delivery.requirement_revision
+    (tenant_id, project_id, requirement_id, id);
+
+-- Typed Design revision pins one Git revision of its own document
+FOREIGN KEY (tenant_id, project_id, document_id, document_revision_id)
+  REFERENCES ai.document_revision
+    (tenant_id, project_id, document_id, id);
+```
+
+These fragments do not include all 14-table constraints and are not a migration. They document the exact target-key tuples needed by the next DDL review. PostgreSQL's FK target tuple must exactly match a declared unique/primary key; separate partial tuples are not sufficient.
