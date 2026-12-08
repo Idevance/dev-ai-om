@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-018`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `DISCOVERY + DOCUMENTATION`
-- Status: **In progress**
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only source/test/CI capability audit and documentation in `dev-ai-om`; no product source changes, permission changes, merge, deployment or release
+- Last Updated: `2026-12-09`
+- Execution Links: [AI-PM capability baseline](../../capabilities/ai-pm-capability-baseline.md); cognition context indexes and source evidence are linked from the baseline
 - Owner: AI-PM product documentation
 - Created: 2026-12-07
 - Latest audited source baseline: `ai-pm/master` `c966f7ca421691e0676ccd965f38b81b46a35fa5`
