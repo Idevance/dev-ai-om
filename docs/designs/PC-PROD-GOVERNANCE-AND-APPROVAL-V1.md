@@ -1,6 +1,6 @@
 # Product-scoped PC Governance and Approval V1
 
-- Status: **V1 approval authority approved in principle; detailed lifecycle and separation-of-duties rules remain open**
+- Status: **Historical Product-member approval rule superseded by Team-wide collaboration baseline; implementation remains pending**
 - Version: V1.0-draft
 - Prepared: 2026-12-08
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
@@ -8,7 +8,7 @@
 - Migration impact: [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md)
 - Implementation authority: `Idevance/ai-pm`
 
- > **Decision boundary:** PC-PROD-01 approved Product-scoped PC ownership. Owner approved PC-PROD-14A–14C on 2026-12-08: any active Product Member (Owner or Member) may approve/reject and publish Product PC, and one human approval is sufficient for V1. PC-PROD-14D–14F remain open. This records governance policy only; it does not change authorization code, schema, APIs, approval records or publication behavior.
+ > **Decision boundary:** PC-PROD-01 approved Product-scoped PC ownership. Owner initially approved PC-PROD-14A–14C on 2026-12-08. The later Team-wide collaboration baseline supersedes the Product-Member qualification: any active human Team Member of the Product's owning Team may approve/reject and publish ordinary Product PC; one human confirmation is sufficient, and author self-confirmation is allowed. AI/service principals remain barred. Product lifecycle gates remain applicable. This records governance policy only; it does not change authorization code, schema, APIs, approval records or publication behavior.
 
 ## 1. Purpose
 
@@ -99,20 +99,20 @@ Therefore, Q-PC-08 must be superseded for Product-scoped PC. Project Lead and Pr
 A principal is eligible to approve or reject a Product PC proposal only when all conditions hold:
 
 - `core.principal.kind = 'human'` and the principal is active.
-- The principal has a current `core.product_member` row for the exact `product_id`.
+- The principal is an active human member of the Team that owns the Product (`core.team_member` + active principal/Team). A `core.product_member` row is not required for ordinary Product PC governance.
 - The Product belongs to the same tenant as the authenticated principal/context.
 - The Product lifecycle state permits formal Product changes.
 - The action is performed through a trusted human interaction context; API key / agent / service contexts remain denied.
 
-Both `role='owner'` and `role='member'` qualify. No role hierarchy is added for ordinary PC decisions.
+Both Team Owner and Team Member qualify equally for ordinary PC decisions. Product Owner/Member rows remain responsibility and lifecycle metadata, not an additional PC permission gate.
 
 ### 5.2 Approval and publication
 
 - Approve/reject: any eligible Product Member may decide a submitted proposal.
 - Publish: any eligible Product Member may execute the publication transaction after the proposal has an approved decision and all hash/version/closure checks pass.
-- The approver and publisher may be different eligible Product Members.
+- The approver and publisher may be the same or different eligible Team Members.
 - One approved decision is sufficient in V1; no multi-approver quorum is introduced.
-- Product membership is rechecked at the time of each formal action. A removed Member cannot perform a later action.
+- Owning-Team membership and active Team/principal state are rechecked at the time of each formal action. A person removed from the Team cannot perform a later action.
 - A completed approval remains a historical fact if the approver is later removed or changes role.
 - Existing proposal hash, expected-version CAS, approval immutability, pending uniqueness, conflict freeze and publication transaction safeguards remain mandatory.
 
@@ -134,7 +134,7 @@ The Product aggregate's lifecycle/state gate must be evaluated independently fro
 
 ### 5.5 Delegation and non-member reviewers
 
-V1 does not add a Product PC Approver grant table.
+V1 does not add a Product PC Approver grant table or require Product Member membership. Any active human Team Member in the owning Team is eligible; no external delegated-reviewer grant is needed.
 
 If a future Product needs an external domain expert who is not a Product Member, the Owner must explicitly decide whether to:
 - add that person as a Product Member; or
@@ -147,7 +147,7 @@ Do not reuse `core.approver_grant`: it is Project-scoped and its current members
 Recommended disposition:
 
 - Retire the literal rule “Project Lead OR Project Approver may approve PC” for Product-scoped PC.
-- Replace it with “active Product Member (Owner or Member) + human principal + trusted interaction context”.
+- Replace it with “active human Team Member of the Product's owning Team + trusted human interaction context”.
 - Preserve the existing Q-PC-08 rule for any remaining Project-scoped domain that still explicitly uses `core.approver_grant`; do not globally rewrite Project governance.
 - Project Lead continues to approve Project-owned ProjC assertions only if and when ProjC's own approved governance policy grants that authority.
 - A Project Lead who is also a Product Member may approve Product PC in the capacity of Product Member, not because they are Project Lead.
@@ -183,12 +183,12 @@ The same Product authority rule applies to Product-level conflict resolution if 
 
 | ID | Question | Recommendation | Status |
 |---|---|---|---|
-| PC-PROD-14A | Who may approve/reject Product PC? | Any active Product Member, Owner and Member equal | **APPROVED 2026-12-08** |
-| PC-PROD-14B | Who may publish an approved Product version? | Any active Product Member; membership rechecked at publication | **APPROVED 2026-12-08** |
-| PC-PROD-14C | Is one human approval sufficient? | Yes for V1; no quorum | **APPROVED 2026-12-08** |
-| PC-PROD-14D | May a proposal author approve their own proposal if they are an eligible Product Member? | Preserve current PC behavior for V1 unless Owner wants separation of duties | **Pending Owner decision** |
-| PC-PROD-14E | May non-members receive delegated Product PC approval rights? | No in V1; revisit only with a Product-scoped grant design | **Pending Owner decision** |
-| PC-PROD-14F | Which Product lifecycle states permit PC draft/submit/approve/publish? | Reuse canonical Product state gate; no PC-specific lifecycle | **Pending lifecycle cross-check** |
+| PC-PROD-14A | Who may approve/reject Product PC? | Any active human Team Member in the Product's owning Team | **SUPERSEDED by Team-wide baseline 2026-12-08** |
+| PC-PROD-14B | Who may publish an approved Product version? | Any active human Team Member in the Product's owning Team; Team membership rechecked at publication | **SUPERSEDED by Team-wide baseline 2026-12-08** |
+| PC-PROD-14C | Is one human approval sufficient? | Yes for V1; no quorum | **RETAINED and broadened by Team-wide baseline 2026-12-08** |
+| PC-PROD-14D | May a proposal author approve their own proposal? | Yes, if they are an active human Team Member in the owning Team; no second-person ceremony in V1 | **CLOSED by Team-wide baseline 2026-12-08** |
+| PC-PROD-14E | May Product non-members approve? | Any active Team Member qualifies; people outside the owning Team do not. No delegated grant system | **CLOSED by Team-wide baseline 2026-12-08** |
+| PC-PROD-14F | Which Product lifecycle states permit PC draft/submit/approve/publish? | Reuse canonical Product lifecycle; no PC-specific lifecycle | **Design cross-check remains** |
 
 Implementation impact companion: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md), including the ProductCognition/ProjectCognition target collision and Project-to-Product context selection requirement.
 
@@ -215,3 +215,20 @@ This proposal does not authorize:
 - Running database inventory or executing migration.
 
 PC-PROD-14A–14C are approved as recorded above. The remaining governance questions are PC-PROD-14D (self-approval), PC-PROD-14E (non-member delegated reviewers) and PC-PROD-14F (exact Product lifecycle states). Implementation remains separately unauthorized.
+
+
+## 12. Owner direction update — Team-wide PC governance
+
+**Target policy accepted 2026-12-08:** The Owner delegated detailed permission design to the recommended low-friction model. The later [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) supersedes the earlier Product-Member-only gate.
+
+- Any active human member of the Product's owning Team may draft, submit, approve/reject and publish ordinary Product PC changes.
+- Product membership is not required for these ordinary PC actions. Product Owner/Member remains useful for Product responsibility and lifecycle semantics, not routine knowledge access.
+- One human confirmation is sufficient. The same human may author and confirm a proposal.
+- No Product-scoped approver grants, delegated reviewer grants, approval quorum or second-person approval is introduced in V1.
+- AI/service principals may create candidate drafts/proposals within their assigned execution scope but may not approve, reject or publish as a human.
+- Current Product lifecycle constraints, immutable approval facts, version/hash/CAS controls, transaction locks and audit history remain mandatory.
+- Current source still uses the old Project Lead / Project Approver gate. This document records target policy only; implementation requires a separate source-backed task and tests.
+
+### Decision history and supersession
+
+The original PC-PROD-14A–14C decision (active Product Member approval) remains part of the historical record. It is superseded as the target permission rule by Team-wide collaboration. PC-PROD-14D is resolved in favor of author self-confirmation. PC-PROD-14E is resolved by Team membership as the sole ordinary collaboration boundary. PC-PROD-14F remains a lifecycle compatibility check, not an Owner policy choice.
