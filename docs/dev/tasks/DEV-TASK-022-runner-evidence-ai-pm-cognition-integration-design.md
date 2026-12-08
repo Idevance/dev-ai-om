@@ -212,3 +212,24 @@ The SEM §14.2/§14.3 Owner decisions and §14.5 Data Channel validator extensio
 Registered [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) to track the two exact-head R3 findings in SEM PR #28.
 
 DEV-TASK-023 is **Proposed / not implementation-authorized**. It assigns source ownership to `smark-sem` and defines the lock-order and per-Runner retention corrections, deterministic PostgreSQL regression tests, exact-head CI evidence and fresh independent review criteria. It does not authorize SEM source changes, Runner/AI-PM integration, protocol freeze, merge or deployment.
+
+
+## 2026-12-08 upstream gate status correction — SEM R3
+
+The 2026-12-07 review sections above are preserved as historical snapshots. Their statement that SEM PR #28 still requires an R3 review is superseded by the fresh exact-head review completed on 2026-12-08:
+
+- PR #28 exact head: `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- R3-01 Claim/Release lock-order and deadlock regression: PASS.
+- R3-02 per-Runner resource-report retention serialization: PASS.
+- Exact-head CI run `47859635196`: SUCCESS.
+- Exact-head contract validation run `47859635294`: SUCCESS.
+- Review evidence: [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md), 2026-12-08 addendum; implementation/acceptance record: [DEV-TASK-023](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
+
+This closes the two R3 concurrency findings only. It does **not** close:
+- SEM protocol-owner decisions and contract closure (§14.2, §14.3, §14.5);
+- the explicit V1 uncertain/unreachable reconciliation boundary (§14.4);
+- protocol wire-freeze or SEM PR #28 merge approval;
+- Linux/Windows Runner Data Channel client implementation and host/daemon wiring;
+- real cross-platform Runner → Harness execution and AI-PM Run/Delivery/Review/Acceptance E2E.
+
+The architecture design may now treat the R3 concurrency remediation as passed evidence, but must continue to treat Data Channel V1 as Draft/not wire-frozen and must not begin Runner-client implementation without the remaining upstream gates and separate Owner authorization.
