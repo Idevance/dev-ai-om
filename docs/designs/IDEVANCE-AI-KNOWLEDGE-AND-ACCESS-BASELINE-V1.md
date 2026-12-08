@@ -86,7 +86,7 @@ Broad collaboration is not unrestricted global access:
 - Tenant isolation is mandatory.
 - Team isolation is the default collaboration boundary: Team Members see Team-owned Products and Projects, not other Teams' data merely because they share a Tenant.
 - Authentication identity is trusted and checked server-side.
-- AI retrieval and tools must not use a service identity to widen the human's tenant visibility.
+- AI retrieval and tools must not use a service identity to widen the human's Team or Tenant visibility.
 - External sharing, secrets, credentials and protected integration settings remain separately controlled.
 - Destructive and formal actions are auditable.
 
@@ -100,8 +100,8 @@ V1 should not add object-level ACLs, per-document sharing grants, per-edge/refer
 - Product context is a separate optional dimension. Product PC operations carry an explicit Product identity, and the server validates that the caller is an active human member of the Product's owning Team; Product membership is not required.
 - If one Product is clearly in context, the UI may preselect it. If multiple Products are relevant, ask the user or clearly explain the selected scope; never silently merge unrelated Product facts.
 - Cross-domain references resolve to their true owning domain: Product Cognition to PC, Project Cognition to ProjC, and documents/evidence to KB or their source domain.
-- A Product–Project association helps discover relevant context, but is not ownership, proof of implementation or a tenant access grant.
-- Wrong-tenant references and unknown domain/type combinations fail closed.
+- A Product–Project association helps discover relevant context, but is not ownership, proof of implementation or a Team/Tenant access grant.
+- Wrong-Team or wrong-Tenant references and unknown domain/type combinations fail closed.
 
 ## 5. Implementation principles
 
@@ -135,7 +135,7 @@ This document establishes target product and architecture direction only. It doe
 
 On 2026-12-08, the Owner delegated detailed architecture and permission choices to the recommended design and reiterated that permissions must be as permissive and low-friction as practical for a small team. This section is the governing target policy for PC, ProjC, KB and ordinary Project collaboration, and supersedes narrower Product-member-only or Project-member-only access proposals.
 
-- **Access boundary:** active human membership in the owning Team (a current core.team_member row plus an active human principal), is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
+- **Access boundary:** active human membership in the owning Team (a current core.team_member row plus an active human principal) is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
 - **Project ownership prerequisite:** every Project has exactly one owning Team in V1. The current core.project table lacks team_id; the target model should add it with same-Tenant integrity. Product–Project links remain semantic associations and do not determine access.
 - **No per-Product/per-Project read grant:** Product Member and Project Member rows are not required for ordinary read or ordinary collaboration access. They remain available for responsibility, assignment and ownership semantics.
 - **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
