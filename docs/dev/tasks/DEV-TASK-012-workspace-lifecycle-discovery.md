@@ -56,3 +56,8 @@ Determine how repositories, clones, branches, workspaces, Git Worktrees, Task ex
 ## Stop conditions
 
 Stop if read access is unavailable, a destructive test would be needed, or any action would mutate a target repository or workspace.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
