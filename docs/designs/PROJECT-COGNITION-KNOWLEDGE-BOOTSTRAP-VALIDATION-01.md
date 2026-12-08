@@ -100,7 +100,11 @@
 
 | ID | Scenario | Expected result | Evidence / test assertion |
 |---|---|---|---|
-| UI-01 | Newly created Project with PC skeleton only | PC identity baseline visible; ProjC/KB applicability remains undetermined or not applicable according to explicit scope | No universal initialized badge |
+| UI-01 | Newly created Project with PC skeleton only | Optional PC identity-baseline indicator visible; explicitly says no published PC content implied; current three required InitItems and `not_determinable` completion remain unchanged | No universal initialized badge |
+| UI-11 | S01 status semantics are derived | All seven states, including `waiting_for_human`, are preserved | Human action is not flattened into in-progress/blocked |
+| UI-12 | Add PC/ProjC/KB observability | Existing eight InitItem keys and three required keys remain stable; new items are optional and additive | `project_cognition` remains Discovery; `code_analysis` remains repo_import |
+| UI-13 | Empty Repository binding list | `repository_access=not_started`; ProjC is not declared not-applicable without authoritative no-repository scope | Empty table is not interpreted as Owner intent |
+| UI-14 | Observed HEAD differs from selected commit | Adoption is `waiting_for_human`; existing published cognition remains anchored to accepted commit | No silent adoption or analysis of unconfirmed HEAD |
 | UI-02 | No Repository selected yet | Repository scope shown as undetermined/not_started, not as error | Reason and next action visible |
 | UI-03 | Explicit no-repository decision | ProjC technical item is not_applicable | No fabricated work |
 | UI-04 | Repository intake failure | Human attention/risk item shown with reason and retry action | Action permission checked |
