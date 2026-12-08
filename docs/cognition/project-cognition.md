@@ -2,7 +2,7 @@
 
 - Status: **Existing technical cognition domain documented; known model constraints recorded**
 - Canonical implementation domain: `projc.*`
-- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/c966f7ca421691e0676ccd965f38b81b46a35fa5)
+- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 
 ## Purpose
 
@@ -44,6 +44,12 @@ The cited code evidence package records:
 - The formal model and source review should continue to track that integrity gap; this summary does not claim it has since been repaired.
 
 These are source-baseline observations, not timeless guarantees. Re-check migrations and code before relying on them for a new implementation.
+
+## Product Cognition boundary
+
+ProjC remains Project-scoped. A Project repository module may assert that it implements a Product Cognition feature module through an explicit, evidence-bearing implements relationship. The assertion is owned and confirmed by ProjC/Project; it does not approve or mutate the Product PC endpoint. A Product–Project association is required for new Project-originated contribution assertions but does not grant Project Members access to Product PC.
+
+The target context/reference policy is documented in [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). Its PC-PROD-15A–15F recommendations remain pending Owner decision.
 
 ## Relationships to other domains
 
