@@ -467,13 +467,20 @@ Before F-11 can close, the design must select one canonical Git-backed document 
 
 ### 9.6 Migration execution and operational gate
 
-Current source confirms that `apps/pm-api/src/main.rs` executes `sqlx::migrate!("../../migrations").run(&pool)` during API startup, and the workspace pins SQLx 0.8. Thus migrations are startup-coupled and fail-fast rather than a separately operated deployment step.
+Current source confirms that `apps/pm-api/src/main.rs` executes `sqlx::migrate!("../../migrations").run(&pool)` during API startup, and the workspace dependency is SQLx 0.8. Thus migrations are startup-coupled and fail-fast rather than a separately operated deployment step.
 
-`CREATE INDEX CONCURRENTLY` cannot run inside a transaction block. Before choosing it, verify the exact SQLx 0.8 migration parser/runtime behavior for non-transactional migrations, and prove startup/retry behavior on a disposable PostgreSQL instance. If this cannot be safely guaranteed, use a separately operated maintenance-window index build or another explicitly staged strategy; do not silently put a concurrent index statement into the default transactional migration path.
+SQLx 0.8 supports PostgreSQL non-transactional migrations using the exact file-prefix marker `-- no-transaction` (the marker must be the first bytes of the migration file). This permits `CREATE INDEX CONCURRENTLY` in a dedicated non-transactional migration; it does not make concurrent index creation safe to combine with unrelated transactional DDL. Use one concurrent-index statement per such migration file, and define recovery for an interrupted/invalid index before retry. The feature was introduced in SQLx 0.8.0 and is PostgreSQL-specific; see the [SQLx 0.8 changelog](https://github.com/transact-rs/sqlx/blob/main/CHANGELOG.md) and [migration source parser](https://github.com/transact-rs/sqlx/blob/main/sqlx-core/src/migrate/source.rs).
 
-The exact production lock budget, table sizes, index build duration, FK validation duration and live schema drift remain unverified because this review has not inspected a live database.
+Recommended strategy:
+1. Keep ordinary additive schema, constraints and trigger migrations transactional.
+2. Put each large-table concurrent index build in its own `-- no-transaction` migration, with an explicit operational runbook to inspect `pg_index.indisvalid`, drop an invalid index concurrently, and retry safely.
+3. Keep the migration runner's default advisory locking enabled; do not permit parallel application startups to race migrations.
+4. Ensure the binary is rebuilt with the new migration embedded before deployment; `sqlx::migrate!` resolves migration files at compile time.
+5. Keep production lock budgets, table sizes, index build duration, FK validation duration and live schema drift as pre-deployment evidence gates.
 
-**Disposition:** OPEN — migration strategy and operational budgets must be evidenced before DDL freeze.
+The non-transactional mechanism is supported by the selected SQLx major version; however, the production rollout window and lock/IO budgets remain unverified because this review has not inspected a live database.
+
+**Disposition:** PARTIALLY RESOLVED — the technical mechanism is identified; operational budgets, migration retry rehearsal and live schema compatibility remain OPEN.
 
 ### 9.7 Updated gate summary
 
@@ -491,6 +498,6 @@ The exact production lock budget, table sizes, index build duration, FK validati
 | F-12 reopen/re-accept idempotency | Design-level lifecycle resolution specified; exact approval FK remains to verify |
 | F-13 temporal overlap | Parent lock + database overlap guard remains mandatory |
 | F-14 outcome evidence guard | Single guarded transition boundary remains mandatory |
-| Migration strategy | OPEN — SQLx non-transactional behavior and production lock budgets unverified |
+| Migration strategy | PARTIALLY RESOLVED — SQLx 0.8 `-- no-transaction` identified; production lock/IO budgets and retry rehearsal remain open |
 
-**Disposition remains: NOT READY FOR EXECUTABLE DDL FREEZE.** F-03/F-04/F-05/F-12 now have concrete review-level resolutions, but F-11 and migration operations remain blocking. No source code, SQL migration, live database or implementation Task was changed or created by this addendum.
+**Disposition remains: NOT READY FOR EXECUTABLE DDL FREEZE.** F-03/F-04/F-05/F-12 now have concrete review-level resolutions, but F-11 and migration operational evidence remain blocking. No source code, SQL migration, live database or implementation Task was changed or created by this addendum.
