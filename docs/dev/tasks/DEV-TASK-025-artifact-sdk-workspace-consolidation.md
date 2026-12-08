@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-025`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Proposed — inactive pending ADR approval and explicit Owner activation**
+- Status: **Active — Owner activated on 2026-12-08**
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
@@ -59,6 +59,7 @@ Package identity is resolved: use `idevance-artifact-client` as the Cargo packag
 
 ## 7. Dependencies and authorization
 
-- Dependency: ADR-IDE-001 approval. Package-name resolution is complete: `idevance-artifact-client`.
-- This Task is Proposed and inactive. Its creation does not authorize source edits, commits, pushes, PR creation, merge, publication or deployment.
-- Implementation requires explicit Owner activation and must follow the repository's Git authorization discipline.
+- Dependency: ADR-IDE-001 approved on 2026-12-08. Package-name resolution is complete: `idevance-artifact-client`. Owner explicitly activated this Task on 2026-12-08.
+- Implementation is authorized within this Task's stated scope: source edits, local validation, commits, pushes and creation/update of an implementation PR.
+- PR merge, crates.io publication, Git tags, GitHub Releases, container publication, deployment and production rollout are not authorized and require separate Owner approval.
+- Follow the repository's Git authorization discipline and record exact source/head SHAs and validation evidence.
