@@ -116,3 +116,34 @@ Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5`:
 ### Remaining discovery gaps
 
 The adapter call-site map is now recorded in the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3. Remaining work is a focused contract/authority map for Artifact metadata/version/file-byte APIs, Grant authorization and tenant scoping, retry/idempotency/hash/immutability behavior, cross-service orphan/partial-commit recovery, and the downstream Delivery/Review/Acceptance provenance chain. The durable delegation issuance/revocation ledger remains separately owned by DEV-TASK-020. No source implementation, migration, signing-key change, package publication, deployment or human acceptance is authorized by this discovery addendum.
+
+
+## 2026-12-08 Artifact delegation and cross-service lifecycle refresh
+
+Rechecked Artifact Service `main@972fd726c57ce314221af6f554cd957a37169ef0` and AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5`. This source refresh supersedes older WP-03/WP-04 prose where it conflicts with later mainline code.
+
+### Delegation security
+
+- Artifact V10 operation binding is wired in current main: `operation_binding.rs` recomputes request_hash v1 and validates caller/artifact binding; the nine write service methods call `enforce_write_binding`. WP-04 test evidence records mutation-sensitivity coverage. The older WP-03 statement that V10 has zero production call sites is stale.
+- The `cognivance-artifact-client` source computes canonical request_hash v1 and signs per-operation claims. AI-PM locks package 0.1.0 from internal Kellnr and uses `DelegatingClient`; the actual registry archive/source correspondence is not independently verified.
+- AI-PM source does have RS256 signer/JWKS route wiring. It constructs `DelegatingClient` directly with pure `Rs256Signer`; no durable issuance ledger persists delegation_id/JTI/expiry for revocation.
+- Artifact defines a `DelegationRevocationChecker` port and fail-closed implementation, but current AppState does not contain it and the Auth extractor invokes only `DelegationVerifier`. V11 online revocation is therefore **not wired**. AI-PM has no persistent revocation ledger or internal revocation lookup endpoint in the audited source.
+- Artifact's issuer allowlist defaults empty; the default verifier is `ClosedDelegationVerifier`, so an unconfigured production service rejects all requests. If an issuer is configured, current request auth still has no online revocation check.
+- The operation-id binding syntax is exact for W9 cancel; W1–W8 operation-id behavior remains the WP-04 D1 contract decision. Do not mark V10 as incomplete, but do not mark the whole delegation security closure complete.
+
+### Route/configuration and idempotency
+
+- Artifact main calls `storage_from_config(config.file_service.as_ref())`. W3/W4 use a real FileServiceStorage only when File Service URL, Token Service URL and bootstrap file are all configured; if all are absent, the Version path stays 503 `PROTOCOL_BLOCKED`. Runtime config is unknown.
+- Current main wires `PgKeyedGenerationJobCreator` and migration 0006 marks SeeCode available; the generation-request API can create/resolve keyed jobs. The route comment still states that Worker execution is separately configuration-gated and production gate remains closed. This is not live generation E2E.
+- AI-PM's Artifact client sends an `Idempotency-Key` for W3 `create_version_session`. The current Artifact W3 route accepts no HeaderMap/idempotency key and calls the version insert directly. The client/server idempotency contract therefore does not match; repeated W3 requests can create multiple pending version sessions.
+- The older WP-04 route-idempotency matrix says W3/W4 storage is unconditionally blocked and W8 generation is not wired. Current main shows storage is configuration-dependent and W8 keyed job creation is wired; the matrix needs a current-source refresh. Do not use the old matrix as current mainline truth.
+
+### Cross-service partial-commit risks
+
+- AI-PM `create_draft` invokes Artifact Service create-artifact, File Service source upload and Artifact version-session creation before inserting the local visualization artifact row. If a later external step or the local insert fails, earlier external artifacts/objects/version sessions are not compensated.
+- AI-PM `publish_version` performs remote commit-version then set-current-version before committing the local approval/artifact transaction. There is no distributed transaction or outbox/reconciliation path.
+- Artifact commit rejects a version that is no longer Pending. If remote commit succeeds but its response is lost or set-current/local commit subsequently fails, a retry can conflict while the remote version remains READY and local approval remains pending. Failure-injection/reconciliation evidence is absent.
+
+### Remaining discovery work
+
+The source/API map is now materially complete for current main. Remaining work is to review V11 issuance/revocation ownership, ratify W1–W8 operation-id semantics, reconcile the W3 idempotency contract, design cross-service compensation/reconciliation, and prove File Service/Artifact/Worker behavior in an authorized environment. DEV-TASK-004 remains Active. This addendum changes no implementation, signing key, permission, package, migration, deployment, release or acceptance state.
