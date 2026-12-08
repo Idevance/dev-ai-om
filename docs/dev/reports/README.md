@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [DEV-TASK-027 — 现存 Project 的 PC / ProjC / KB 只读盘点（2026-12-08）](DEV-TASK-027-existing-project-inventory-2026-12-08.md) — 运行库（uiux-r1-0 栈 aipm，migration 59）只读盘点：唯一 Project R10AUD 为 PC skeleton_only / 无仓库 / ProjC no_repository / KB no_source / Legacy none；无孤儿、跨租户或重复数据异常；仅建议不执行。
+
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
 - [DEV-TASK-006 — MCP Tool / REST API Parity Matrix (2026-12-08)](DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md) — all 26 AI-PM MCP tools mapped against current REST routes; records partial/no API counterparts, cpk_ permission coverage questions, human-only exclusions and Runner command transport target gaps.
