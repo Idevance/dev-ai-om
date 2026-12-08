@@ -349,3 +349,48 @@ Findings:
 - [ ] Update stale runtime producer metadata and wire schemas in a separately authorized implementation change.
 
 No code or runtime configuration was changed. The WorkPackage event family must not be enabled until producer and consumer both exist, the full contract is declared and validated, event version is explicit, and replay/rollback tests pass.
+
+
+## Refreshed source baseline, Outbox matrix and implementation readiness — 2026-12-08
+
+### Source baseline refresh
+
+- [x] Refresh AI-PM `master` after the prior audit; current source baseline is `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- [x] Re-read the mandatory dev-ai-om cognition context: KB, PC (Product Cognition) and ProjC (Project Cognition), plus the loading policy.
+- [x] Re-check `AGENTS.md`, `README.md`, this Task and the current audit index before writing to dev-ai-om main.
+- [x] Reconcile PR #23/#29/#36/#48 against the refreshed source commit; the previous comparison numbers based on `3354921c...` are superseded by the new report.
+- [x] Record the detailed event matrix and implementation readiness plan in [IDEVANCE Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md).
+
+### Outbox audit — current-source result
+
+- [x] Wire contract: 16 events, all v1.
+- [x] Runtime registry: 36 event types; 21 handler-backed; 15 intentionally unhandled/disabled (8 Requirement, 5 Design/ADR/Baseline, ReviewCompleted and KnowledgeBaseWriteRequested).
+- [x] All 16 KB/PC/ProjC wire events have runtime handlers registered; registration is not treated as proof of a complete business flow.
+- [x] Identified no first-party producer for `pc.conflict.detected` and `pc.evidence_requested`.
+- [x] Identified `pc.decision.submitted` as an Intake-produced event whose consumer remains `PcDecisionSubmittedStub`, emitting a placeholder proposal reference.
+- [x] Identified the current `kb.document_revision.published` handler as notification/trace behavior, not the intended retrieval-index consumer.
+- [x] Identified five contracts whose consumer requires `task_ref` but whose wire field declaration omits it: `kb.analysis.completed`, `pc.analysis.completed`, `pc.change_proposed`, `pc.conflict.detected`, `projc.change_proposed`.
+- [x] Identified additional undeclared producer fields: `source_ref` on real PC/ProjC proposal events and `error_detail` on `processing.failed`.
+- [x] Confirmed `PgOutboxAppend` is transactional and tenant/idempotency-key deduplicated but does not universally validate schema, enablement or DomainRefs.
+- [ ] Independent runtime replay/unknown-version/dead-letter/idempotency validation remains open; source-level inspection is not represented as integration-test proof.
+
+### PR reconciliation — refreshed current master
+
+| PR | Head SHA | Ahead / behind | Result |
+|---|---|---:|---|
+| #23 | `df81405646b060a7a17acbb95d14537317e0a7a9` | 21 / 104 | Draft; docs-only; rebase and reconcile |
+| #29 | `85197ccecbc3360702590412ab6ef2f33af27c14` | 23 / 100 | Draft; docs-only; rebase and reconcile |
+| #36 | `c35191165a7923ceacaf8c2b5bff1d20437e74e2` | 5 / 98 | Draft; docs-only; change PA-05 terminology to WorkObjectEntry and reconcile |
+| #48 | `312618729a42d47b5115846f6b236496263b6050` | 39 / 2 | Draft; code/tests/docs; four failing checks and one skipped; no merge |
+
+No PR branch was rebased, changed, approved or merged.
+
+### Implementation-readiness plan
+
+- [x] Define additive-first WorkPackage schema/relation/responsibility/Milestone sequencing.
+- [x] Define staged Task producer migration across REST, Discovery, ProjectCommand single/batch, repository import and TaskPlan.
+- [x] Define historical/admin Task exceptions and no-guess backfill rule.
+- [x] Define observe-before-enforce rollout, rollback posture and acceptance-test gates.
+- [ ] Final independent review of this audit and runtime replay/integration evidence remain open.
+
+No AI-PM implementation, database, migration, API/MCP/UI, runtime configuration or PR state was changed. The implementation sequence is a readiness recommendation, not implementation authorization. DEV-TASK-028 remains Proposed/inactive.
