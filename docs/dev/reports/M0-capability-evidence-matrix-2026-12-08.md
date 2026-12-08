@@ -101,7 +101,7 @@ The source-level call-site map below was rechecked against AI-PM `master@c966f7c
 At the same AI-PM commit, the executable dependency evidence is consistent with internal Kellnr resolution:
 
 - Root [Cargo.toml](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.toml#L80-L92) declares the three Digua packages as version 1.9.0 with `registry = "kellnr"`, and `cognivance-artifact-client` 0.1 from Kellnr.
-- [Cargo.lock](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock#L630-L680) resolves Digua 1.9.0 and Artifact client 0.1.0 from the sparse internal Kellnr source.
+- [Cargo.lock Digua entries](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock#L630-L680) resolve Digua 1.9.0 from the sparse internal Kellnr source; the [Artifact client entry](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock#L345-L365) resolves 0.1.0 from the same source.
 - [`.cargo/config.toml`](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/.cargo/config.toml#L5-L14) explicitly defines the internal Kellnr index and notes that Digua crates from 1.8.1 onward are internal while crates.io remains at 1.7.0.
 - However, the adjacent root Cargo.toml comment labels the LMMS crates as a “public crates.io release”, and [PA08-01 Registry portability](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/pa-08-implementation/PA08-IMPLEMENTATION-PLAN.md#L38-L48) claims 1.7.0 crates.io resolution and removal of the Kellnr registry. Those documentation claims conflict with the manifest, lockfile and .cargo config at this exact source baseline.
 
