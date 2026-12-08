@@ -36,6 +36,7 @@ These are proposed development records derived from owner discussion. They do no
 ## Milestones and plan
 - [DEV-GOAL-001 Milestone Register](../milestones/DEV-GOAL-001-milestones.md) — M0–M8 candidate sequence, Proposed.
 - [DEV-PLAN-001 — AI-PM Ecosystem Development Plan](../plans/DEV-PLAN-001-ai-pm-ecosystem-development-plan.md) — Draft 0.1, Proposed pending Owner review and approval.
+- [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](../tasks/DEV-TASK-027-domain-object-audit.md) — contributes supplementary evidence to M0; does not activate M0 or authorize implementation changes.
 
 The plan converts the merged seven-repository baseline into a dependency-oriented proposal. It does not activate Milestones or authorize implementation Tasks, PR merges, protocol freeze, deployment, release or final acceptance.
 
