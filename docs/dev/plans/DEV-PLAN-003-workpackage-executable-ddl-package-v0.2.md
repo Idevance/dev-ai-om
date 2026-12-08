@@ -443,16 +443,18 @@ The package cannot be marked executable until all items below are evidenced agai
 **Disposition: PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
 
 
-### 12.11 Migration directory / ledger reconciliation
+### 12.11 Migration directory / ledger reconciliation — resolved source-tree question
 
-The source inspection surfaced a migration-history discrepancy that must be resolved before freezing any migration package:
+The earlier concern that `migrations/0006_knowledge_documents.sql` was missing and that `0010_design_domain.sql` might be a historical file is withdrawn.
 
-- `docs/reference/ai-pm-migration-ledger.md` says the pre-squash historical chain was consolidated into `migrations/0001_baseline.sql` and the post-squash chain restarts at 0002.
-- The GitHub contents API lookup at the recorded source baseline returned `migrations/0001_baseline.sql` and `migrations/0010_design_domain.sql`, while `migrations/0006_knowledge_documents.sql` was not found.
-- The ledger also records 0010 as a historical applied migration folded into the baseline.
+At the exact source baseline:
+- `migrations/0001_baseline.sql` is the consolidated pre-squash schema/data baseline and includes the earlier Knowledge document tables.
+- The active post-baseline migration directory contains `0002` through `0062` (62 SQL files total including 0001).
+- Current `0006` is `0006_kb_revision_confirm_columns.sql`; `0006_knowledge_documents.sql` is a historical filename folded into 0001.
+- `0010_design_domain.sql` is present in the active post-baseline directory.
+- `apps/pm-api/src/main.rs` invokes `sqlx::migrate!("../../migrations").run(&pool)`; the migration directory is embedded at build time.
 
-This does not prove that SQLx executes both files, nor that 0010 is currently part of the embedded migration directory. Before implementation, inspect the complete `migrations/` tree at the exact source HEAD, `sqlx::migrate!()` / `Migrator::new` path, build-time embedding and `_sqlx_migrations` behavior. Reconcile the ledger, physical files and runtime migrator as a P0 preflight item. Do not assign a new migration number or author a migration until this discrepancy is explained.
-
+The source-tree/migrator question is resolved; it is not an open P0 false-positive. The actual target database's `_sqlx_migrations`, checksums, deployed catalog drift and migration state remain unknown and must be checked during M0 preflight. Migration numbers must still be reconciled against the directory and ledger at implementation time.
 
 ## 12.12 Exact-head compatibility findings (V0.2)
 
