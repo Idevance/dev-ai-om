@@ -8,6 +8,7 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — pinned read-only source audit; documentation writes in `dev-ai-om` only
 - Last Updated: `2026-12-09`
+- Execution Links: [WorkPackage plans DEV-PLAN-002–006](../plans/); [current source-writer/lock audit DEV-REVIEW-014](../reviews/DEV-REVIEW-014-workpackage-current-source-writer-and-lock-inventory-2026-12-09.md); exact source baselines are pinned below
 - Owner: AI-PM architecture / domain governance
 - Created: 2026-12-08
 - Source baselines:
