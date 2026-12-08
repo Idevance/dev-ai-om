@@ -164,3 +164,32 @@ Source references:
 - [KB/ProjC analysis handlers](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-infrastructure/src/kb_pc_handlers.rs)
 
 This confirms that a project with no repository can legitimately have no ProjC technical objects yet. The missing product capability is not “create empty ProjC rows”; it is to make the initialization state, repository-evidence trigger, failure/retry and completion/read-model behavior explicit and observable.
+
+
+## 11. Existing Project reconciliation (important for the current portfolio)
+
+The user request covers existing Projects as well as future Project creation. The implementation has a useful, explicit PC backfill primitive:
+
+- `pc::ensure_product_singletons(pool, project_id, actor)` is documented in `crates/pm-application/src/pc/object.rs` as the independent-transaction entry for **existing-project skeleton backfill**.
+- It delegates to the same `ensure_product_singletons_in` used by Project creation, is re-entrant, uses `ON CONFLICT DO NOTHING`, and returns the number of newly created identities.
+- This means a missing PC Profile/Vision identity pair can be repaired without creating duplicate identities. It does not fill their content or publish a PC version; those remain governed cognition work.
+- The audit did not find evidence of a public bulk-backfill API or a portfolio-wide reconciliation job. Any operational caller must enforce tenant/project visibility and the correct trusted-human/authorization boundary; the service helper itself is not proof of an externally safe endpoint.
+
+Recommended existing-Project reconciliation, subject to design review:
+
+| Existing Project condition | Action |
+|---|---|
+| PC Profile/Vision skeletons already exist | Preserve; do not recreate or rewrite |
+| PC skeleton missing | Use the existing idempotent helper under an explicitly authorized, project-scoped operation |
+| Repository bound, verified and already analyzed at current commit | Preserve existing KB/ProjC revisions; verify evidence and proposal/publication state |
+| Repository bound but never analyzed / ProjC evidence stale | Verify the repository and trigger snapshot analysis using the current commit anchor; do not synthesize facts from repository metadata alone |
+| Repository not verified or no usable commit anchor | Keep ProjC technical cognition pending/unknown; request verification rather than fabricating facts |
+| KB Documents exist | Preserve their revisions and publication state; do not duplicate them |
+| No source-backed KB content exists | Do not create blank Memory or placeholder Document rows; identify real source documents that should be ingested |
+| Legacy `ai.project_knowledge` exists | Preserve reads/history during transition; reconcile mapping and authority before any migration or retirement |
+
+For multiple repositories, reconciliation must operate per repository and pin each snapshot to its own verified commit. Project-level ProjC publication and cross-repository relationship completeness must be checked separately; one repository's analysis does not certify the whole Project.
+
+This audit cannot enumerate the user's live AI-PM Projects or their current database rows because no runtime/database access was performed. The follow-on design/validation must provide a read-only inventory first, then a dry-run reconciliation plan, before any backfill writes are authorized.
+
+Source: [idempotent existing-project PC singleton helper](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/pc/object.rs).
