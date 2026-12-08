@@ -1,6 +1,6 @@
 # Product Cognition Context and Reference Contract V1
 
-- Status: **Context/reference design baseline; access policy superseded by Team-wide collaboration baseline**
+- Status: **Target context/reference baseline adopted by Owner delegation; implementation remains separate**
 - Version: V1.1-draft
 - Source baseline: AI-PM master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d
 - Prepared: 2026-12-08
@@ -249,12 +249,12 @@ The following is the recommended V1 policy package. These are proposals for Owne
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect one uniquely linked active Product within the same Team; server validates it | **Recommended target; no permission approval needed** |
+| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect one uniquely linked active Product within the same Team; server validates it | **TARGET BASELINE — Owner delegation 2026-12-08** |
 | PC-PROD-15B | What grants ordinary Product PC read access? | Active human membership in the Product's owning Team; no Product Member or Project Member grant required | **SUPERSEDED by Team-wide baseline 2026-12-08** |
-| PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among accessible linked Products; never select first, merge, or fan out. If exactly one linked active Product is accessible, UI may preselect it | **Pending Owner decision** |
-| PC-PROD-15D | What should project_cognition resolve to? | projc.cognition_object; legacy ai.cognition_item explicit and type-restricted only; never fall back to pc.cognition_object | **Verified domain boundary; Owner confirmation requested** |
-| PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **Event contract proposed; Owner confirmation requested** |
-| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Team Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **Superseded/clarified by Team-wide baseline 2026-12-08** |
+| PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among same-Team linked Products; never select first, merge, or fan out. If exactly one linked active Product is in the same Team context, UI may preselect it | **TARGET BASELINE — Owner delegation 2026-12-08** |
+| PC-PROD-15D | What should project_cognition resolve to? | projc.cognition_object; legacy ai.cognition_item explicit and type-restricted only; never fall back to pc.cognition_object | **TARGET BASELINE — Owner delegation 2026-12-08** |
+| PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **TARGET BASELINE — Owner delegation 2026-12-08; event schema design still required** |
+| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Team Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **TARGET BASELINE — Owner delegation 2026-12-08** |
 
 ### 9.1 Recommended policy semantics
 
@@ -327,3 +327,17 @@ The [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-A
 ### Superseded proposal items
 
 PC-PROD-15B's Product-Member-only read restriction is superseded. The prior Product-Member qualification in 15A/15F is replaced by owning-Team membership. PC-PROD-15C multi-Product explicit selection, 15D typed domain resolution, 15E Product-addressed events and the association/evidence semantics of 15F remain valid target design constraints.
+
+
+## 12. Owner direction record — PC-PROD-15 context/reference baseline
+
+On 2026-12-08, the Owner delegated the detailed context/reference design to the recommended approach. The target policy is therefore adopted for design purposes:
+
+- 15A: explicit Product identity for Product PC operations; Project-only operations remain usable without Product selection.
+- 15B: Team-wide access baseline governs visibility; Product Member/Project Member are not ordinary read grants.
+- 15C: multi-Product Projects require explicit Product selection; no first-link-wins, fan-out or cross-Product merge.
+- 15D: Product Cognition resolves only to Product-owned PC; Project Cognition resolves to Project-owned ProjC; explicit typed legacy compatibility only, no fallback.
+- 15E: Product PC events are Product-addressed; origin Project is provenance only.
+- 15F: Product–Project links are association/provenance, not access grants; active link is required for new Project-originated implementation/evidence assertions, not for Team Members to read Product PC.
+
+This is a target design baseline only. It does not authorize API/schema/event changes, database inventory, migration, source implementation, publication or deployment.
