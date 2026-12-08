@@ -137,7 +137,7 @@ No AI-PM source code, SQL migration or database was changed. No implementation T
 
 ### 11.1 Approval identity
 
-The current approval channel provides a stable `approval_id` through `CommandSource::RedlineApproval`. The audit writer stores it as `source_kind='redline_approval'` and `source_ref=approval_id`. The approval request table has `UNIQUE(tenant_id,id)`, but no exact `UNIQUE(tenant_id,project_id,id)` anchor.
+The current approval channel provides a stable `approval_id` through `CommandSource::RedlineApproval`. The audit writer stores it as `source_kind='redline_approval'` and `source_ref=approval_id`. The approval request table has `UNIQUE(tenant_id,id)`, but no exact `UNIQUE(tenant_id,project_id,id)` anchor. Its current FK to the proposal is only `(tenant_id,proposal_id) → ai.change_proposal(tenant_id,id)`, so it does not enforce that `approval_request.project_id` matches the linked proposal's project.
 
 The `SignAcceptance` command itself does not carry approval_id; it is available in `ExecutionContext.source`. The acceptance writer should derive it only from that trusted source, validate the approval row's approved status and same project, and store it in the immutable acceptance. Add a project-scoped approval-request unique anchor if the acceptance FK must enforce tenant/project identity.
 
@@ -181,3 +181,11 @@ The production source search found:
 SQLx 0.8.6 supports PostgreSQL `-- no-transaction` migration files. The parser requires the marker at byte zero, so it must be the first bytes in the file. This closes the feature-capability question. The remaining operational gate is to rehearse the exact embedded binary, one concurrent-index statement per migration file, failure recovery and invalid-index cleanup on staging.
 
 **Finding F-11 (P2 — staging operational rehearsal):** Feature support is confirmed; execution and recovery are not yet rehearsed.
+
+
+### 11.6 Approval request / proposal project mismatch
+
+The exact baseline DDL shows that `governance.approval_request` stores `tenant_id` and `project_id`, but only references `ai.change_proposal` through `(tenant_id,proposal_id)`. The linked proposal itself is tenant/project scoped, but the FK does not include project_id. The approval service loads the execution project from the proposal row, not from the approval_request row.
+
+**Finding F-12 (P1 — trusted approval scope):** Before an acceptance record references an approval request by tenant/project/approval ID, add `UNIQUE(tenant_id,project_id,id)` anchors to both `ai.change_proposal` and `governance.approval_request`, then add `FOREIGN KEY (tenant_id,project_id,proposal_id)` from approval_request to the same-project proposal key. Retain existing constraints for compatibility and test mismatched project pairs.
+
