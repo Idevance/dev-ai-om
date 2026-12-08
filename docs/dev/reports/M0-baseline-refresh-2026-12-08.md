@@ -182,3 +182,17 @@ Following the initial baseline refresh, Artifact Service PR lifecycle facts chan
 PR #33 is a Worker task-lifecycle fix only; it does not prove a deployed Worker restart/lease-recovery scenario. PR #30 removes only the unused generic IdempotencyStore port/adapter/DI wiring; the dedicated transactional create ports and artifact.idempotency_record table remain. PR #34 is a software-distribution proposal, not an Artifact runtime acceptance or release.
 
 The refreshed state does not close DEV-TASK-004: Grant/API tenant-scoping, cross-service partial-commit/orphan recovery, Delivery/Review/Acceptance provenance and live runtime facts remain open. No secrets, repository Environment settings, package permissions, deployed services or production data were inspected.
+
+
+## Artifact API / delegation / object-plane evidence addendum — 2026-12-08
+
+A focused source pass against Artifact Service main `d7c5421ba3947a7dc968057ab59a6fb3ca10493a` refined DEV-TASK-004:
+
+- **Tenant/action gate present:** Bearer delegation verification supplies tenant authority; `X-Project-Id` supplies only the project locator for scoped routes; service methods enforce exact tenant/project/action before reads or writes; repository operations are passed the tenant/project tuple. Create-artifact uses DTO project_id but the same signed-scope equality check applies.
+- **Write request binding present:** all wired write handlers use method + instantiated path + raw body facts and reject query strings under v1. Application service methods enforce caller_request_id and recomputed request_hash before side effects; artifact_id binding is checked where supplied. operation_id is currently exact-checked only for cancellation.
+- **Critical gap — revocation:** a revocation checker port and a fail-closed checker type exist, but neither is injected into AppState/ArtifactService and the configured AI-PM verifier does not query jti revocation. With an issuer configured, write requests are not subject to the documented online revocation check. Empty issuer configuration still denies all business APIs. Deployed issuer posture is Unknown. This must be resolved before production issuer/write enablement.
+- **Object-plane limitation:** the LMMS adapter uses caller-preuploaded source objects, then downloads/re-hashes at commit. LMMS has no upload-intent, checksum attestation or finalize; finalize is a no-op. Cross-service atomicity and caller-object orphan recovery are not established.
+- **Audit durability limitation:** allowed audit write failures are logged but do not fail the business operation; atomic audit/business commit is not established.
+- **Idempotency distinction:** dedicated Artifact/GenerationJob transactional create ports remain authoritative; generic IdempotencyStore removal does not remove the database table or the dedicated transactional mechanisms. Unkeyed Artifact creation without Idempotency-Key remains non-idempotent.
+
+No live issuer configuration, production token, database row, file-service instance or deployed runtime was inspected. No implementation, permission or deployment changes were made.
