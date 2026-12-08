@@ -60,6 +60,7 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 | Repository / PR | Head | Observed result | Interpretation |
 |---|---|---|---|
 | AI-PM #48 | `312618729a` | 5 checks: 3 failed, 1 skipped, 1 failed archive job (all failed conclusions) | Draft PR is not green; inspect failing job logs/root causes before review or merge |
+| AI-PM #26 | `86c0d3b7e7` | 7 checks: 6 failed, 1 skipped | Proposed Runner retirement is not green; do not treat the deletion as integrated or accepted |
 | SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and independent review/Owner gates remain |
 | SMARK-SEM #35 | `f774051066` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and review/Owner gates remain |
 | Artifact Service #33 | `cbd1738d42` | fmt, build/test/clippy and Docker/compose succeeded | CI success for this exact head; does not establish merge or integration |
@@ -92,11 +93,11 @@ The following is a summary of the existing source-level audit. Status applies on
 
 | Area | Current status | Verified slice | Main unresolved boundary |
 |---|---|---|---|
-| AI-PM management/product core | Mixed: core domains implemented; integrated UX/runtime partial | Requirements, Design/ADR, Task Plan, Work Item, conversation/context, Run control-plane paths exist in source | Feature-flagged reply generation, S04 command wiring, real Runner execution and final acceptance |
+| AI-PM management/product core | Mixed: core domains implemented; integrated UX/runtime partial | Requirements, Design/ADR, Task Plan, Work Item, conversation/context and Run control-plane paths exist in source | Feature-flagged reply generation, S04 command wiring, real Runner execution and final acceptance; standalone `apps/ai-pm-runner` still exists on main |
 | KB | PARTIALLY_IMPLEMENTED | Human-gated document publication and indexing; Memory lifecycle paths | Document-to-Memory extraction not wired; Document/Memory remain project-bound; retrieval path gaps |
 | PC | IMPLEMENTED (core, project-scoped) | Structured objects and governed revision/proposal/approval/publication paths | Product-wide shared authority is not established |
 | ProjC | IMPLEMENTED (core, project-scoped) | Repository/tech-stack/module analysis and formalization paths | Relationship authoring path and revision immutability gap recorded; recheck before relying |
-| AI-PM ↔ SEM | PARTIALLY_IMPLEMENTED | SDK consumer, submit/sync/release control-plane wiring | SEM Runner Data Channel remains PR-only; no proven real Runner/Harness E2E |
+| AI-PM ↔ SEM | PARTIALLY_IMPLEMENTED | SDK consumer, submit/sync/release control-plane wiring | SEM Runner Data Channel remains PR-only; no proven real Runner/Harness E2E; legacy `ai-pm-runner` fallback remains on main and its retirement PR #26 is Draft with failed checks |
 | SEM service | PARTIALLY_IMPLEMENTED | Signed Platform API, Inbox idempotency, Runner identity service | Data Channel V1 and complete bilateral execution path not merged |
 | Windows/Linux Runner | PARTIALLY_IMPLEMENTED | Local process supervision foundations exist on both OSes | Identity/Data Channel client and host/daemon integration are not established on default branches |
 | Artifact | PARTIALLY_IMPLEMENTED | API/worker, immutable versions, SDK and AI-PM adapter integration | Durable delegation issuance/revocation ledger and full delivery-review-human acceptance trace |
@@ -152,6 +153,22 @@ The following milestones are based on Git commit history and current repository 
 - **2026-11-25 — SEM standalone repository bootstrap:** [`fdbc2c33ebf26f06dcdaa0f872f84ab1eb0184c3`](https://github.com/luqizheng/smark-sem/commit/fdbc2c33ebf26f06dcdaa0f872f84ab1eb0184c3) initializes the standalone SEM repository. By 2026-11-29, the repository history records the Rust SDK draft and the Runner identity enrollment V1 work; early December adds trust-anchor, migration-role and protocol hardening. Current main still separates the Platform API/identity slice from the unmerged Runner Data Channel PRs.
 - **2026-12-03 — Runner repository split:** Linux Runner bootstrap [`82a15d8da42b6968922bfad332aded63c56dd106`](https://github.com/luqizheng/smark-linux-runner/commit/82a15d8da42b6968922bfad332aded63c56dd106) and Windows Runner bootstrap [`fc3a3aaab3976751ef1a828f7fcdecff97abfe41`](https://github.com/luqizheng/smark-window-runner/commit/fc3a3aaab3976751ef1a828f7fcdecff97abfe41) establish separate OS-specific repositories. Linux work centers on process core, cgroup/launch barriers and a minimal launcher. Windows history records a Rust-to-C#/.NET 10 WPF pivot [`5acd3e96909e9dace3b8f57c2146f1c54561ecc5`](https://github.com/luqizheng/smark-window-runner/commit/5acd3e96909e9dace3b8f57c2146f1c54561ecc5), followed by Supervisor, Job Object, journal and operator UI work. These local process capabilities are distinct from SEM enrollment/Data Channel integration.
 - **2026-12-04 — SMARK-MCP repository bootstrap:** [`1c8f25f60ae69282914d91e6aa86309612726b5c`](https://github.com/luqizheng/smark-mcp/commit/1c8f25f60ae69282914d91e6aa86309612726b5c) initializes the dedicated gateway repository. Its V1 architecture set is consolidated, then frozen in [`320bc522d5e42088038a33df2fb4c1295f5aff78`](https://github.com/luqizheng/smark-mcp/commit/320bc522d5e42088038a33df2fb4c1295f5aff78) on 2026-12-05. The current main README says no gateway implementation code is present; PR #10's Draft shell must not be mistaken for a usable MCP gateway.
+
+### 7.2 Legacy AI-PM Runner and retirement boundary
+
+A source search on `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5` confirms that the standalone `apps/ai-pm-runner` application is still present in the default branch. The current tree also contains its build/package/distribution surfaces, including `scripts/build-runners.sh`, the Windows cross-build stage in `Dockerfile`, and `apps/pm-api/src/runner_package.rs`.
+
+The current `plan.md` explicitly describes the preview fallback:
+- `AI_PM_RUN_DISPATCH=off` uses `ai-pm-runner` / MCP for real task execution during the preview.
+- `AI_PM_RUN_DISPATCH=on` exercises AI-PM ↔ SEM submit/poll/release, while the plan notes that the then-current SEM service does not yet provide the Runner execution engine.
+
+PR [AI-PM #26](https://github.com/luqizheng/ai-pm/pull/26), head [`86c0d3b7e70eced314ebe71afd84711f5b5badcb`](https://github.com/luqizheng/ai-pm/commit/86c0d3b7e70eced314ebe71afd84711f5b5badcb), proposes deleting the in-repo Runner application and its build/distribution integration after migration to the standalone Windows/Linux repositories. It remains Open/Draft. Its exact-head check run returned six failed checks and one skipped check. Therefore:
+- The retirement is **PROPOSED / PR-only**, not a current default-branch fact.
+- The claim that the standalone Runner implementation has been fully migrated and can safely be removed is not established by the PR title/body alone.
+- The new Windows/Linux repositories have local Supervisor/process foundations, but their SEM identity/Data Channel client and host wiring are not proven on default branches by the current Runner audit.
+- Until a separately accepted transition establishes one execution authority, do not assume the legacy AI-PM Runner and the SEM/Runner path are mutually exclusive or that either path has complete production E2E evidence.
+
+This is a critical historical and integration boundary: distinguish the retired worker-local executor, the still-present standalone `ai-pm-runner` client/application, and the later standalone Windows/Linux Runner projects. They are not the same component.
 
 #### Historical interpretation
 
