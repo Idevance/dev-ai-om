@@ -575,3 +575,19 @@ The Owner approves the rule that every immutable WorkPackage Revision must defin
 6. The rule does not require every criterion to be required; optional criteria remain supported.
 
 This decision closes the semantic ambiguity identified in DEV-PLAN-004 V0.4 §9.11 and DEV-REVIEW-012. It approves the business invariant only. Exact PostgreSQL trigger/function SQL, executable DDL freeze, migration numbering, source implementation, implementation Task creation/activation, database operations, merge, release and deployment remain separately gated and are not authorized by this decision.
+
+
+## 31. Owner decision — require at least one required Milestone acceptance criterion (2026-12-09)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Owner confirms that every formal Milestone Acceptance Revision must define **at least one criterion with `required = true`**.
+
+1. A Milestone Acceptance Revision with zero required criteria is invalid and must not be approved as a formal acceptance baseline.
+2. A formal Milestone Acceptance must be evaluated against the exact approved baseline. Every required criterion must have valid evidence attached to that Acceptance; optional criteria may also be recorded but cannot compensate for a missing required criterion or missing required evidence.
+3. An empty required-criterion set must never be interpreted as a successful or vacuously satisfied acceptance contract.
+4. The rule applies independently to each Milestone Acceptance Revision. Criteria from an earlier, superseded or different baseline cannot satisfy the current baseline.
+5. Enforce the rule at the authoritative Markdown/Git baseline validation boundary and again in the database baseline-approval and deferred acceptance guards. The database must reject approval/acceptance of a baseline whose final criterion set contains no `required = true` row, including concurrent or direct-SQL write paths. Application pre-checks alone are insufficient.
+6. Optional criteria remain supported. This rule does not require every criterion to be required.
+
+This is a separate Milestone business invariant. It does not retroactively broaden DEV-DECISION-003 §30, which governs immutable WorkPackage Revisions only. This decision confirms business semantics; exact PostgreSQL trigger/function SQL, executable DDL freeze, migration numbering, source implementation, implementation Task creation/activation, database operations, merge, release and deployment remain separately gated and are not authorized by this decision.
