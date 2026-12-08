@@ -2,7 +2,7 @@
 
 - Status: **PC Product-scope boundary approved; current implementation remains Project-scoped pending detailed design and migration approval**
 - Canonical implementation domain: `pc.*`
-- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/c966f7ca421691e0676ccd965f38b81b46a35fa5)
+- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 
 ## Purpose
 
@@ -50,6 +50,12 @@ This is an approved target architecture boundary, not a statement that the curre
 A Product may have multiple associated Projects. Product Cognition must have one canonical Product-level semantic identity rather than per-Project copies. Project-specific repository facts remain in ProjC and may reference Product PC objects through explicit, versioned, evidence-bearing relationships. A Product–Project association alone does not prove implementation.
 
 See [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) and [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md).
+
+## Governance update
+
+**Owner decision PC-PROD-14A–14C (2026-12-08):** Any active human Product Member (owner or member) may approve/reject Product Cognition proposals and publish approved Product versions; one human approval is sufficient for V1. Project-only roles and AI/service principals do not receive this authority. Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates remain open. This is a governance policy decision; current runtime authorization remains unchanged until separately implemented.
+
+**PC-PROD-15 context proposal:** Product PC access is Product-scoped and must not be inferred from Project membership or a Product–Project link. See [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md); its 15A–15F policy package is still awaiting Owner decision.
 
 ## Relationships to other domains
 
