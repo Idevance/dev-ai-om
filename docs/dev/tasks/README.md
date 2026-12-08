@@ -35,7 +35,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
-| [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；源码/Outbox 审计与 WorkPackage Migration Specification V1.0 草案已形成；独立复审及运行时验证仍待完成 |
+| [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；WorkPackage Persistence Specification V1.0 独立审查已完成并形成 V1.1 Proposed 修订；Domain Object Inventory 独立复审、Outbox 运行时验证和最终 source/API 对账仍待完成 |
 | [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
