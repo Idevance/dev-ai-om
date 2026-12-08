@@ -98,12 +98,13 @@ The following is the planning baseline from the current `dev-ai-om` Task Registe
 
 | Work | Current record | Mode | Gate / conflict rule |
 |---|---|---|---|
-| Team-wide collaboration security closure | DEV-TASK-030; ai-pm PR #55 is the parent implementation | **Active / authorized** | Sole writer for the Team authorization, audit SSE, Task update, and docproc security surfaces. Keep PR #55 history unchanged. No merge, deployment, shared DB mutation, reset, or release under this Task. |
+| Team-wide collaboration parent implementation | DEV-TASK-038; ai-pm PR #55 (`feat/team-wide-collaboration-greenfield`) | **In Progress / authorized; implementation submitted, PR unmerged** | Preserve PR #55 history. Reconcile exact-head evidence and independent review; no merge, deployment, shared DB mutation, reset, or release under this Task. |
+| Team collaboration security follow-up | DEV-TASK-030; ai-pm issue #56 and isolated branch `fix/team-collab-security-boundary-closure` based on PR #55 HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a` | **Ready / authorized; not yet executing** | Own only F1–F3 and V1–V2 security closure surfaces. Start after explicit execution handoff and exact-base revalidation; do not rewrite PR #55 history. No merge, deployment, shared DB mutation, reset, or release under this Task. |
 | Domain Object and Outbox audit completion | DEV-TASK-027 | **In progress; audit only** | Pin source SHA; read-only against ai-pm. Finish exact source/API/event reconciliation, Outbox runtime replay/unknown-version evidence, and the remaining independent inventory review. Do not implement schema/API changes. |
 | SEM Data Channel integration gate | DEV-TASK-023 / SEM PR #28 | R3 remediation/review recorded complete; integration gates remain | Keep stacked PR/base semantics. Resolve protocol Owner, wire-freeze, and merge/integration gates as separate work; do not treat R3 PASS as merge authorization. |
 | Runner revocation and re-enrollment | SEM PR #35 | Draft / gated | Keep isolated. Client acceptance, independent security review, and execution-fencing boundary remain separate gates. No opportunistic edits in the Data Channel branch. |
 
-Batch 0 parallelism is limited to DEV-TASK-030 implementation and DEV-TASK-027 pinned, read-only audit. They must not share documentation files or source write access. SEM work is independent but remains gated; do not create cross-repository coupling merely to increase concurrency.
+Batch 0 currently has DEV-TASK-038's submitted parent implementation and DEV-TASK-027's pinned, read-only audit. DEV-TASK-030 is separately Ready / Authorized but has not started; it may begin only after explicit execution handoff and exact-base revalidation. Keep its follow-up branch isolated from PR #55 and its documentation writes separate from DEV-TASK-027. SEM work is independent but remains gated; do not create cross-repository coupling merely to increase concurrency.
 
 ## 5. Next design batch — prepare before broad implementation
 
@@ -128,7 +129,7 @@ These are sequencing proposals, not active implementation Tasks.
 
 ### Batch 1 — Core domain and persistence
 
-- Implement finalized Team/Project ownership and security closure after DEV-TASK-030 exact-head review and the separately authorized merge decision.
+- Complete DEV-TASK-038's exact-head review and DEV-TASK-030's security closure before recommending merge of the Team-wide collaboration implementation; merge remains a separate Owner-authorized action.
 - Implement Domain Object / WorkPackage persistence only after the complete model and implementation package pass independent review and the Owner activates the implementation Tasks.
 - Keep migration numbering under one integration owner. Do not let PC, ProjC, Team, and WorkPackage branches allocate overlapping migration ranges independently.
 
@@ -184,7 +185,7 @@ A batch is complete only when:
 
 ## 9. Immediate next action
 
-Continue DEV-TASK-030 within its existing authorization and finish DEV-TASK-027 as a pinned read-only audit. Do not start Domain Object, WorkPackage, PC, ProjC, or KB implementation yet. In parallel, prepare the next design package outlines from the existing audits and approved decisions; consolidate them into executable Task contracts only after the Domain Object and Team security baselines are stable.
+Continue DEV-TASK-027 as a pinned read-only audit and reconcile DEV-TASK-038's submitted PR #55 against exact-head review evidence. DEV-TASK-030 remains Ready / Authorized, not In Progress; begin its isolated security implementation only after explicit execution handoff and exact-base revalidation. Do not start Domain Object, WorkPackage, PC, ProjC, or KB implementation yet. Prepare later design packages from existing audits and approved decisions; consolidate them into executable Task contracts only after the Domain Object and Team security baselines are stable.
 
 ## 10. Owner decision boundaries
 
