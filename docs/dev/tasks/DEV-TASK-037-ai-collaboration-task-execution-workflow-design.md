@@ -64,3 +64,7 @@ This Task owns collaboration workflow design only. It consumes but does not edit
 ## Authorization boundary
 
 Design only. Implementation, migrations, UI/API changes, PR, merge, deployment and release require separate explicit authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
