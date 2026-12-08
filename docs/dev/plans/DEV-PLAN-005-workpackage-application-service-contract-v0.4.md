@@ -11,7 +11,7 @@
 - Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> V0.3 incorporates the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
+> V0.4 incorporates the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
 
 ## 1. Purpose and authority
 
@@ -279,13 +279,12 @@ Contract:
 
 ## 11. Remaining gates before executable DDL freeze
 
-| Gate | Status after V0.3 | Required closure |
+| Gate | Status after V0.4 | Required closure |
 |---|---|---|
 | Outcome reopen semantics | **Closed by Owner** | DEV-DECISION-003 §24 |
 | Evidence invalidation semantics | **Business rule closed; physical design open** | Approve invalidation event representation and source-adapter registry |
 | Deterministic outcome snapshot | **Open physical design** | Reconcile typed immutable evaluation snapshot with approved 14-table model |
 | Verification operators | **Open technical contract** | Define criterion schema/operators and source adapter conformance |
-| Milestone baseline approval | **Proposed resolution** | Owner approval of using generic red-line proposal pipeline; exact command contract review |
 | Milestone baseline approval / acceptance / reopen / reaccept | **Business authorization closed by Owner** | Any active human Project Member; one human confirmation; reopen reason mandatory; immutable history (§6.4 / DEV-DECISION-003 §27). Exact command and transition mechanics remain technical gates |
 | Ordinary project authorization | **Closed by Owner** | Broad read/write for active human project members; no per-object ACL/grant matrix; Agent operations inherit sponsoring member scope (§7 / DEV-DECISION-003 §26) |
 | Owner replacement permission | **Closed by Owner** | Any active human project member may replace Owner; no dedicated grant or approval; audit + atomic invariant (§7 / DEV-DECISION-003 §25) |
