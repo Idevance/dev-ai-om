@@ -31,13 +31,14 @@ The sequence is dependency-oriented, not a rigid waterfall. Independent design, 
 
 **Outcome:** one traceable, conservative view of capabilities, exact repository baselines, cross-repository ownership, open PR proposals, critical gaps and approval boundaries.
 
-**Evidence available:** Ecosystem Evidence Inventory PR #10 and AI-PM Ecosystem Baseline V1.0 PR #11 are merged. The baseline preserves IMPLEMENTED, PARTIALLY_IMPLEMENTED, DESIGNED, PROPOSED and UNKNOWN distinctions and records that real end-to-end acceptance is not yet proven.
+**Evidence available:** Ecosystem Evidence Inventory PR #10 and AI-PM Ecosystem Baseline V1.0 PR #11 are merged. The cross-repository domain-object inventory is being added as a supplementary M0 evidence artifact under [DEV-TASK-027](../tasks/DEV-TASK-027-domain-object-audit.md); its first-pass report is submitted in [dev-ai-om PR #27](https://github.com/Idevance/dev-ai-om/pull/27). The baseline preserves IMPLEMENTED, PARTIALLY_IMPLEMENTED, DESIGNED, PROPOSED and UNKNOWN distinctions and records that real end-to-end acceptance is not yet proven.
 
 **Exit criteria:**
 - Seven-repository baseline and evidence inventory are indexed.
 - Material implementation claims point to exact source commits, PR states and verification evidence.
 - Draft PR code, design-only work and unknown runtime/deployment facts are not promoted to implementation.
 - Open Tasks and PRs are reconciled before selecting implementation work.
+- Domain ownership and cross-repository contract boundaries are evidenced well enough to avoid duplicate or falsely shared business models; remaining gaps are explicit.
 
 Remaining work includes refreshing moving repository HEADs before each implementation decision and reconciling outstanding discovery Tasks. The baseline-document deliverable exists; M0 remains Proposed pending Owner review.
 
