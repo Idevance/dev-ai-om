@@ -57,3 +57,8 @@ Prevent Model A and Model B from claiming a delivery Run after SEM dispatch has 
 ## Stop conditions
 
 Stop and report if the implementation requires schema/protocol changes, cannot preserve the existing lock order, changes unrelated claim semantics, or exposes an unresolved ambiguity in cancellation/acceptance ownership. Do not expand scope without human approval.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Review** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
