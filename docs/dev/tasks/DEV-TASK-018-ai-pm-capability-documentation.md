@@ -328,3 +328,9 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Ten legacy Run/Runner ACP tools lacked REST/service API faces at the inventory's pinned AI-PM SHA `43c83d07`; Phase 3 requires upstream API work, not handler copying.
 - SMARK-MCP main remains architecture/design; PR #10 is a Draft health/readiness shell without MCP route, auth edge, upstream adapter or business tools.
 - Coexistence remains explicit: AI-PM `/mcp` continues to serve desktop Agents and Runner until a later migration review. Refreshed the ecosystem chronology to preserve this extraction boundary.
+
+
+### 2026-12-08 — MCP task reconciliation and final repository-ref check
+
+- Reconciled DEV-TASK-006's Evidence report pointer to the existing MCP security/migration audit; the Task remains Active because upstream API, source inventory refresh and real result-delivery gates remain.
+- Rechecked all seven implementation repositories' default branch refs at 09:15 +08. All seven SHAs still match the 2026-12-07 source-audit anchors; no default-branch movement was observed.
