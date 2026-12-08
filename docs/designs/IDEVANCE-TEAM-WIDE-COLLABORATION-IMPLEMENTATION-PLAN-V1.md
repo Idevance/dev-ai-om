@@ -62,7 +62,7 @@ Human Team-wide access does not apply to Agents:
 
 ### 3.1 Required target change
 
-The inspected core.project schema has no team_id. Add one canonical owning Team relation in the target model:
+The inspected core.project schema has no team_id. It already has `UNIQUE(tenant_id,id)`. Add one canonical owning Team relation in the target model. Also add missing composite tenant-integrity anchors/FKs: `core.team` and `core.product` lack `UNIQUE(tenant_id,id)`; Product→Team, TeamMember→Team and ProductProjectLink→Product/Project currently use separate single-column FKs and do not enforce same-Tenant pairing.
 
 - core.project.team_id is required for active Projects.
 - Team and Project must share the same tenant.
@@ -99,9 +99,11 @@ Exit: source audit is current and all authorization consumers are classified.
 
 ### Phase 1 — Project ownership model
 
-- Design the team_id column, composite tenant constraints and indexes.
+- Add Team/Product composite unique anchors and same-Tenant FKs for Product, TeamMember and Product–Project link; reuse Project's existing `UNIQUE(tenant_id,id)`.
+- Design the Project team_id column, composite tenant FK and indexes.
 - Define create/transfer/archive semantics.
-- Produce a dry-run ownership mapping for all existing Projects.
+- Produce a dry-run ownership mapping for all existing Projects using [PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql](../audit/PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql); this report is prepared but has not been executed.
+- Produce a separate same-Tenant integrity report for existing Team/Product/Link rows.
 - Resolve ambiguous/unlinked Projects before migration.
 - Add DB integrity tests and migration rollback strategy.
 
@@ -167,6 +169,8 @@ Exit: acceptance scenarios in the AI Knowledge and Access Baseline pass end-to-e
 - Prove Agent/Runner cannot inherit Team-wide human access.
 - Keep device/project binding and task/run authorization explicit.
 - Remove routine human Project/Product membership prompts from knowledge navigation.
+- Allow any active human Team Member to create Projects and Products; creator becomes initial responsibility/lifecycle owner.
+- Allow any active human Team Member to create/withdraw same-Team Product–Project links; preserve audit/history and prohibit cross-Team links in V1.
 - Keep membership UI for ownership, responsibility and task assignment.
 - Keep Team Owner controls for Team administration and protected operations.
 
