@@ -7,6 +7,8 @@
 - Task Type: DISCOVERY
 - Target: luqizheng/ai-pm
 - Authorization: **Not Authorized** — registered but not dispatched; read-only discovery scope may be activated separately
+- Last Updated: `2026-12-09`
+- Execution Links: None — not yet dispatched; no execution artifact exists
 
 ## Objective
 
