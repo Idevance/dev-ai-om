@@ -1,6 +1,6 @@
 # DEV-TASK-035 — Knowledge Base Authority and Team-Sharing Design
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
 - Goal: DEV-GOAL-001
 - Priority: P1
