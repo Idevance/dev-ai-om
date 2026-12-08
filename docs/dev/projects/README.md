@@ -22,6 +22,11 @@
 
 `Idevance/dev-ai-om` 是 Idevance 产品认知、项目边界和研发治理文档仓库，不是第六个 Project，也不承载 AI-PM 运行时代码。
 
+## Current audit reports
+
+- [Five-Project repository/PR/CI status — 2026-12-08](../../audits/2026-12-08-five-project-repository-status.md)
+- [Runner source audit — 2026-12-08](../../audits/2026-12-08-runner-source-audit.md)
+
 ## Repository registry
 
 | Repository | Project/component | Default branch | Audit pin (2026-12-08) |
