@@ -97,9 +97,9 @@ It does not permit `work_package`. WorkPackage cannot safely register a typed do
 
 ## 7. WorkObjectEntry compatibility
 
-Migration 0051 defines `core.work_item.ck_work_item_target` with `task / requirement / adr`. It does not include `work_package`. The Rust registry must be inspected and updated in the same rollout. Registration must remain disabled until SQL and Rust accept the same target set.
+Migration 0051 initially defined `task / requirement / adr`; migration 0052 extends the SQL CHECK to `task / requirement / adr / issue / risk / blocker`. The Rust `TARGET_TYPES` array and `target_title` mapping in `work_item.rs` also contain those same six values. Thus the current SQL/Rust registries are in parity; neither includes `work_package`.
 
-**Finding F-06 (P1 — registry target parity):** Add WorkPackage to both SQL CHECK and Rust target registry, then update all consumers and tests before any WorkPackage registry row is emitted.
+**Finding F-06 (P1 — WorkPackage registry extension):** Extend both SQL CHECK and Rust `TARGET_TYPES` / `target_title` / status mapping to include WorkPackage, then update all consumers and tests before any WorkPackage registry row is emitted. This is a future extension requirement, not a current SQL/Rust parity defect.
 
 ## 8. Principal eligibility
 
@@ -133,3 +133,33 @@ These remain mandatory freeze gates, not assumptions.
 No AI-PM source code, SQL migration or database was changed. No implementation Task was created or activated.
 
 **Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
+
+
+## 11. Additional exact-head findings — acceptance replay and Task producer closure
+
+### 11.1 Approval identity
+
+The current approval channel provides a stable `approval_id` through `CommandSource::RedlineApproval`. The audit writer stores it as `source_kind='redline_approval'` and `source_ref=approval_id`. The approval request table has `UNIQUE(tenant_id,id)`, but no exact `UNIQUE(tenant_id,project_id,id)` anchor.
+
+The `SignAcceptance` command itself does not carry approval_id; it is available in `ExecutionContext.source`. The acceptance writer should derive it only from that trusted source, validate the approval row's approved status and same project, and store it in the immutable acceptance. Add a project-scoped approval-request unique anchor if the acceptance FK must enforce tenant/project identity.
+
+### 11.2 Current acceptance replay behavior
+
+The current `sign_acceptance` handler only locks the Milestone, applies the expected-revision check, updates status and writes an audit record. It does not create an acceptance aggregate or persist criteria/evidence/approval identity.
+
+The supervision flow marks `approval_request` approved before command execution. On a repeated decision, it returns `AlreadyDecided` before re-executing. Therefore acceptance idempotency cannot be solved only by a unique `approval_id` column: the approval decision service must return the already-persisted immutable acceptance/receipt for a previously successful approval before the stale revision guard. Approved-but-execution-failed must remain a distinct failure case.
+
+**Finding F-08 (P1 — acceptance idempotency across supervision):** Design the acceptance record, trusted approval FK, transaction and decision-service replay branch as one end-to-end idempotency protocol.
+
+### 11.3 Task producer inventory
+
+Four direct Task SQL writers were confirmed:
+- `pm_write::create_task` (human REST and AI Discovery share this path);
+- `PgCommandExecutor::create_task`;
+- `PgCommandExecutor::create_tasks`;
+- `task_plan::materialize_plan` (direct SQL).
+
+Repository Import converges on the batch command writer; Discovery converges on `pm_write::create_task`. They are upstream integrations, not additional direct writers. TaskPlan's approved revision currently has no Primary WorkPackage identity.
+
+**Finding F-09 (P1 — producer rollout):** Upgrade all four direct writers and verify both upstream producer integrations. TaskPlan must hash-pin the Primary WorkPackage identity and atomically materialize Task + assignment.
+
