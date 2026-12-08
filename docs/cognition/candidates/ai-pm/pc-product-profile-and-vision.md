@@ -18,7 +18,7 @@
 | Display name | Cognivance — AI-PM |
 | Definition | An AI-native project and product management platform that helps people govern product/project intent and coordinate engineering work with AI assistance. |
 | Product category | AI-assisted project management, engineering coordination and knowledge management platform |
-| Primary users | Human project/product owners, project members, reviewers and authorized external Agent tools |
+| Primary users | Human product/project owners, project leads, project members and reviewers; external Agent tools are authorized integrations, not human user roles |
 | Status | Draft candidate; not published |
 | Authority scope | Current PC implementation binds the object to a Project, not to a global Product entity. |
 
