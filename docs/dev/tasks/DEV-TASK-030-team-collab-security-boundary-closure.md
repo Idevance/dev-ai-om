@@ -3,7 +3,7 @@
 - Status: **Ready** — authorization granted and the isolated follow-up branch exists, but no security-fix implementation commit is recorded yet.
 - Authorization: **Authorized** — bounded implementation, validation and task-scoped documentation; merge/deploy/shared-database operations excluded
 - Last Updated: `2026-12-09`
-- Execution links:
+- Execution Links:
   - Parent implementation PR [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55): **In Progress** (separate parent implementation; not the completion status of this security-closure Task)
   - Follow-up security-closure branch: `fix/team-collab-security-boundary-closure` (created from #55 head `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; no security-fix commits recorded as of this update)
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
