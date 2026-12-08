@@ -1,6 +1,9 @@
 # DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery
 
-- Status: **Proposed — inactive; deferred until Domain Object / WorkPackage model adjustment is completed**
+- Status: **Proposed**
+- Authorization: **Not Authorized** — inactive until Domain Object / WorkPackage model adjustment is accepted and the Owner explicitly reactivates this Task
+- Last Updated: `2026-12-09`
+- Execution Links: None — implementation has not been activated; linked PRs are historical/proposal provenance only
 - Goal: [DEV-GOAL-001](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Type: DESIGN + IMPLEMENTATION + VALIDATION
 - Priority: P1
