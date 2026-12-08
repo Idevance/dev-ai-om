@@ -99,6 +99,8 @@ After ownership reconciliation and backfill, make `team_id` NOT NULL for every P
 ### 4.3 Archive and deletion
 
 - Archiving a Project does not remove team_id or historical ownership.
+- Close/delete are Team Owner-protected operations on the owning Team. A Product Owner of a linked Product does not gain Project close/delete authority through the association.
+- Ordinary name/description edits are available to any active human Team Member of the owning Team.
 - A deleted Project is not visible through ordinary reads, regardless of Team membership.
 - Team deletion/ownership lifecycle must not orphan Projects; Team deletion should be blocked while owned Projects or Products remain, or require an explicit transfer/archive workflow.
 
