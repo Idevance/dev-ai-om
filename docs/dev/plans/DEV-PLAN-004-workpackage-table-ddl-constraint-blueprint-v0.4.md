@@ -589,7 +589,7 @@ This is a physical contract, not runnable SQL. Exact database role names and gra
 | Invalidate evidence | WorkPackage root → evidence row | INSERT one invalidation row | Single `invalidate_work_package_evidence` function; trigger verifies parent/evidence lock protocol; direct table DML revoked |
 | Evaluate outcome | WorkPackage root → candidate evidence rows in ascending UUID order | INSERT evaluation header/results/mappings; conditionally update root status/pointer | Single transaction-borrowing `evaluate_work_package_outcome_in_tx` function after external preflight; no remote calls in function |
 | Reopen | WorkPackage root | UPDATE root status/pointer/revision/audit only | Existing guarded domain command path; clear pointer and require reason; no history deletion |
-| Revise criteria | WorkPackage root → current revision | INSERT new immutable revision and criterion rows; update current revision pointer | Existing revision command path; never mutate prior criteria/evaluations |
+| Revise criteria | WorkPackage root → current revision | INSERT new immutable revision and criterion rows; update current revision pointer | Existing revision command path; never mutate prior criteria/evaluations; deferred final-state guard requires at least one required criterion per revision |
 | Milestone acceptance | Milestone root → acceptance baseline/criterion rows | INSERT acceptance and frozen evidence rows; update Milestone state/revision | `SignAcceptance` only, same PostgreSQL transaction; trusted approval identity and active-human Team membership enforced at service boundary |
 
 Database enforcement:
@@ -598,7 +598,7 @@ Database enforcement:
 3. A BEFORE INSERT trigger on invalidation obtains/validates WorkPackage-root then evidence-row locks in that order, preventing a future alternate writer from bypassing serialization. It rejects an INSERT if the evidence row is outside the exact tenant/project/revision/criterion tuple.
 4. Evaluation obtains the WorkPackage root lock first and locks all evidence rows by ascending UUID. It queries invalidations only after all evidence locks have been acquired. READ COMMITTED is required for the post-lock statement to see a concurrent invalidation committed while waiting.
 5. Evidence, invalidation, evaluation header, evaluation criterion, evaluation evidence and Milestone acceptance evidence rows reject UPDATE and DELETE. No administrative bypass is exposed to ordinary app roles; controlled repair requires a separately audited migration/maintenance procedure.
-6. The deferred outcome guard checks at commit: status `outcome_achieved` iff the current pointer is non-NULL; pointer references a `passed` evaluation for the exact current revision; every required criterion has one passed result; and the evaluation contains the complete criterion set for that revision. For all other statuses, pointer is NULL and `outcome_achieved_at` is NULL.
+6. A deferred minimum-required-criterion guard is installed on WorkPackage revision INSERT and outcome-criterion INSERT/UPDATE/DELETE. It validates both OLD and NEW affected revision identities at commit, locks the WorkPackage root then the exact revision using the shared order in §3.19, and rejects any persisted immutable revision whose final criterion set contains zero rows with `required = true`. The Markdown/Git revision validator must enforce the same rule before the revision is admitted as current. The deferred outcome guard additionally rechecks that the exact evaluated revision has at least one required criterion; status `outcome_achieved` iff the current pointer is non-NULL; pointer references a `passed` evaluation for the exact current revision; every required criterion has one passed result; and the evaluation contains the complete criterion set for that revision. For all other statuses, pointer is NULL and `outcome_achieved_at` is NULL.
 7. Root status/pointer/time/revision changes and audit record are one transaction. The evaluation function may not commit independently; it borrows the caller transaction. A failure rolls back the evaluation and root transition together.
 8. All source adapters run before opening the PostgreSQL transaction. Receipt payloads are internal trusted values, never accepted from client JSON. Persist normalized receipt fields and a canonical receipt hash; do not persist an opaque unverified receipt blob as authority.
 9. Invalidation does not auto-clear a current evaluation pointer or rewrite WorkPackage status. A later explicit Reopen is required under DEV-DECISION-003 §24.
@@ -674,7 +674,7 @@ This is an anchor inventory, not a ready-to-run migration. Existing duplicates, 
 
 ## 6. Deferred constraint and trigger contracts
 
-PostgreSQL `CHECK` constraints cannot express cross-row cardinality. The following invariants require deferred constraint triggers or a single privileged transactional write function plus defensive triggers.
+PostgreSQL `CHECK` constraints cannot express cross-row cardinality. The following invariants require deferred constraint triggers or a single privileged transactional write function plus defensive triggers. Per DEV-DECISION-003 §30, every immutable WorkPackage Revision must have at least one required Outcome Criterion; the Git/Markdown validator and deferred database guards must both enforce it.
 
 ### 6.1 Exactly-one Owner
 
@@ -718,6 +718,7 @@ Use a transaction-scoped project advisory lock derived from both tenant and proj
 ### 6.5 WorkPackage outcome transition guard
 
 A transition to `outcome_achieved` must be driven only by a persisted immutable `work_package_outcome_evaluation` with `result='passed'` for the exact current WorkPackage Revision. The deferred guard verifies:
+- the exact current WorkPackage Revision contains at least one `required = true` criterion (empty required set is invalid, never vacuously passed);
 - current revision pointer and evaluation revision are identical;
 - the evaluation criterion rows cover the exact criterion set for that revision;
 - every required criterion has exactly one `passed` result;
