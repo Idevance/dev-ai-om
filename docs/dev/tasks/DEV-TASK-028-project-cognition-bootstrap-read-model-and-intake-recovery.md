@@ -4,7 +4,7 @@
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Work Item: [DEV-WI-003](../work-items/DEV-WI-003-project-cognition-knowledge-bootstrap.md)
 - Type: **DESIGN + IMPLEMENTATION + VALIDATION**
-- Status: **Proposed — inactive pending Owner approval and explicit activation**
+- Status: **Active — Owner approved 2026-12-08; phased execution**
 - Priority: P1
 - Created: 2026-12-08
 - Owning repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
@@ -123,29 +123,36 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
 - Record exact branch/head SHA, CI run IDs and test outcomes.
 - No claim of success without exact-head evidence.
 
-## 7. Dependencies and Owner decision gates
+## 7. Owner decisions and execution gates
 
-The following are recommended defaults for this Task; they are not silently approved:
+The Owner explicitly confirmed the following decisions on 2026-12-08. These are binding constraints for this Task:
 
 | Decision | Recommended handling in this Task |
 |---|---|
-| Product-wide PC ownership | Defer; preserve current project-scoped PC |
-| R10AUD Repository binding | No automatic binding; outside this Task |
-| Requirements/Tasks as KB sources | No bulk copying; curate only through separate explicit action |
-| Legacy cognition write path | Preserve existing route and reads; no new dual-write; deprecation decision separate |
-| Team-shared KB ownership | Defer as separate architecture work |
-| Durable intake failure persistence | Reuse existing mechanisms if they genuinely cover pre-acceptance failure; otherwise submit migration design for Owner approval before applying it |
+| Product-wide PC ownership | **Confirmed:** defer; preserve current project-scoped PC |
+| R10AUD Repository binding | **Confirmed:** no automatic binding; outside this Task |
+| Requirements/Tasks as KB sources | **Confirmed:** no bulk copying; curate only through separate explicit action |
+| Legacy cognition write path | **Confirmed:** preserve existing route and reads; no new dual-write; deprecation decision separate |
+| Team-shared KB ownership | **Confirmed:** defer as separate architecture work |
+| Durable intake failure persistence | **Confirmed:** reuse existing mechanisms if they genuinely cover pre-acceptance failure; otherwise submit migration design for Owner approval before applying it |
 
-Owner must approve or explicitly defer these gates before Task activation.
+All six Owner decisions are resolved for this Task. D-06 remains a hard implementation gate: a new persistence schema/migration requires a separate Owner approval before implementation.
+
+### Phased execution gate
+
+- Task activation is effective immediately for exact-source re-audit, implementation planning, and work that does not depend on changing the documentation base.
+- PR #28 and stacked PR #29 remain subject to their own merge order and authorization. Before source implementation begins, the approved design/validation/review content must be present on the documentation base (by merging the PRs in order or an equivalent Owner-approved integration).
+- The current AUDIT-00 runtime snapshot is not a substitute for re-auditing the live AI-PM default branch and applied migrations.
 
 ## 8. Authorization
 
-**This Task is Proposed and inactive.** Creating this Task record does not authorize:
-- source edits or migrations;
-- database writes or backfills;
-- Repository verification/analysis;
-- PC/ProjC/KB object creation or publication;
-- PR creation/merge;
-- deployment, release or publication.
+**This Task is Active as of 2026-12-08 by explicit Owner confirmation.** The approved scope authorizes work within the Task contract, subject to the phased execution gate in §7.
 
-Execution requires explicit Owner activation and a confirmed implementation scope. Any newly required schema/persistence change must receive its own explicit approval gate before migration work.
+Activation does not authorize:
+- production data backfill or bulk data mutation;
+- Repository verification/analysis against user projects or production data;
+- PC/ProjC/KB object creation or publication outside isolated tests;
+- a new database migration or persistence schema without separate Owner approval;
+- merging PR #28 / #29, deployment, release or package publication.
+
+Read-model and recovery implementation must remain tenant/project scoped, auditable, idempotent and backward-compatible. Any scope expansion requires a new explicit Owner decision.
