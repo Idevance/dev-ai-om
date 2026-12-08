@@ -76,3 +76,8 @@ Owner instruction “好的，请继续” authorizes this bounded documentation
 - Recheck every Task file for canonical field presence and allowed values.
 - Verify README / STATUS-BOARD consistency against individual Task files.
 - Confirm the missing-ID observations and inspect any unindexed Task files before closing this Task.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
