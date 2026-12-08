@@ -253,7 +253,7 @@ Keys/FKs:
 Multiple parents per child are allowed. No unique constraint may restrict child to one parent.
 
 Cycle guard contract:
-1. Every edge insert, endpoint update or closure obtains the same transaction-scoped advisory lock derived from tenant + project.
+1. Every edge insert or closure obtains the same transaction-scoped advisory lock derived from tenant + project. Endpoint UPDATE is forbidden; a retarget is close-old + insert-new.
 2. Under the lock, adding parent → child is rejected if recursive traversal from child following active outgoing edges reaches parent.
 3. The cycle check and edge mutation happen in the same transaction.
 4. All writes are routed through one privileged DB function or a trigger-enforced protocol; direct alternate writers cannot skip the lock.
@@ -335,7 +335,7 @@ Same structure as Requirement responsibility, with `work_package_id` replacing `
 - Principal deactivation or kind change is rejected while any current Owner assignment exists, unless all affected objects receive valid replacement Owners in the same transaction.
 - Contributor and Domain Reviewer never satisfy the Owner invariant.
 - No Owner is inferred from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer.
-- Assignment history is not updated/deleted. Reassignment closes the old row and inserts a new row. The only permitted assignment UPDATE is one-way `valid_to: NULL → non-NULL`; all identity, principal, role, assigned_by, valid_from and reason fields are immutable, and DELETE is rejected.
+- Assignment history is append-only except for one permitted close operation: reassignment sets `valid_to` once from NULL to non-NULL and inserts a new row. All identity, principal, role, assigned_by, valid_from and reason fields are immutable; DELETE is rejected.
 - Overlapping historical Accountable intervals are rejected. Parent-level serialization and an overlap check are mandatory; partial unique current index alone is insufficient.
 
 #### Required lock order
@@ -619,6 +619,12 @@ This is a design-level deadlock prevention contract. Exact row-lock modes, princ
 | Reopen | WorkPackage root | UPDATE root status/pointer/revision/audit only | Existing guarded domain command path; clear pointer and require reason; no history deletion |
 | Create/seal revision criteria | WorkPackage root → exact revision | INSERT new revision and its full criterion set; set one-way seal marker; update current revision pointer | One transaction; BEFORE triggers acquire root then revision locks; criterion INSERT allowed only while unsealed; criterion UPDATE/DELETE rejected; deferred final-state guard requires sealed revision and ≥1 required criterion |
 | Milestone acceptance | Milestone root → acceptance baseline/criterion rows | INSERT acceptance and frozen evidence rows; update Milestone state/revision | `SignAcceptance` only, same PostgreSQL transaction; trusted approval identity and active-human Team membership enforced at service boundary |
+| Requirement realization | Principal/authorization scope → WorkPackage + Requirement roots (stable order) → exact Requirement Revision | INSERT relation; close prior current relation | One command; endpoint identity immutable; only one-way valid_to closure; deferred/partial-unique current-link invariant |
+| WorkPackage decomposition | Coordination lock → actor/authorization rows → project roots as needed | INSERT edge; close edge | One project-scoped advisory lock serializes reachability check + mutation; endpoints immutable; cycle check in same transaction |
+| Milestone contribution | Principal/authorization scope → WorkPackage + Milestone roots (stable order) | INSERT contribution; close prior contribution | Endpoint identity immutable; one-way valid_to closure; never changes Milestone acceptance/status |
+| Owner responsibility | Principal rows sorted UUID → Requirement/WorkPackage roots sorted typed key | INSERT assignment; close prior assignment | Exactly-one current Owner deferred guard; active-human check; no direct history mutation/deletion except one-way close |
+| Milestone baseline/criteria | Principal/authorization scope → Milestone root → exact Acceptance Revision | INSERT draft baseline/criteria; approve/seal or supersede baseline | Criterion INSERT only while draft; baseline transition and pointer change serialized by same root→revision lock order; criterion rows immutable |
+
 
 Database enforcement:
 1. Revoke application-role direct INSERT/UPDATE/DELETE on the four new tables, evidence table, and Milestone acceptance evidence table. Grant EXECUTE only on approved command functions. Read access follows the existing source-domain policy and Team-wide human visibility baseline; Agent access remains explicitly Project-bound.
@@ -975,7 +981,7 @@ These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigge
 
 ### 6.7 Milestone acceptance guard
 
-The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. It must:
+The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. Before locking the Milestone root, it acquires all actor and trusted-approval/authorization identity locks in the global order; then it locks Milestone root → exact Acceptance Revision → selected criterion/evidence rows. It must:
 1. Require trusted `RedlineApproval` execution source and active human actor.
 2. Return an existing acceptance for the same approval ID before stale revision validation.
 3. Lock Milestone and validate expected revision.
@@ -1030,6 +1036,7 @@ The Milestone root is locked before its exact current Acceptance Revision. Crite
 | Outcome evidence | Missing criterion evidence, evidence from another revision, draft/speculative source, hash mismatch and retraction all block outcome |
 | Acceptance | Legacy baseline cannot accept; stale revision fails; missing criterion evidence fails; wrong approval project fails; AI/service actor fails |
 | Acceptance replay | Same approval returns same acceptance before stale revision check; approved-but-no-acceptance remains failed; new approval after reopen yields new acceptance number |
+| Acceptance baseline concurrency | Criterion INSERT racing baseline approval; criterion insert after approval rejected; baseline content/criterion UPDATE/DELETE rejected; competing baseline revisions serialize on Milestone root |
 | WorkObjectEntry | SQL CHECK and Rust registry parity; no WorkPackage registry write before both deployed |
 | Migration ops | Concurrent-index failure/retry, FK validation lock rehearsal, startup migration isolation, backup/restore and forward-repair drill |
 
