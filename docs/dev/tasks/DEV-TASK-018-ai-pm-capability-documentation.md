@@ -302,3 +302,11 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Confirmed LMMS v1.9.0 tag/release notes and AI-PM Cargo.lock's internal 1.9.0 package resolution. GitHub Releases API still exposes v1.8.0 as latest and has no v1.9.0 Release object; container publication and deployed runtime version remain unverified.
 - AI-PM full-dev image pins and deployment plan are configuration evidence only. The plan's target-host deployment and five-chain E2E acceptance remain unchecked; no runtime claim is made.
 - Corrected the Artifact PR #34 row in the inventory: all three checks on the current Draft head are green; review and release gates remain open.
+
+
+### 2026-12-08 — Pre-split architecture and repository-boundary lineage
+
+- Read AI-PM PA-07 final implementation acceptance (2026-11-22): 12 VERIFIED, 5 PARTIAL, 3 NOT_IMPLEMENTED; accepted as APPROVED_WITH_LIMITATIONS, with internal-runner CI pending. This confirms the platform's Task/Run and legacy Runner history predates SEM's standalone repository.
+- Read AI-PM ART-00/ART-01/ART-02 (2026-11-24): Artifact Service was proposed after a source audit of existing Visualization, DocProc, SeeCode, File Service and RustFS assets. The architecture deliberately preserved AI-PM-owned VizSpec/business approvals and identified delegation + file upload lifecycle as pre-implementation blockers.
+- Read SEM `docs/migration/REPOSITORY-MIGRATION.md`: the initial SEM extraction copied 23 architecture docs and 6 deployment-audit docs from AI-PM; no independent SEM runtime implementation was identified to move as-is. Platform Worker, Run executor, MCP claim/reacquire/command paths and Platform migrations remained AI-PM-owned.
+- Added this code-disposition evidence to the ecosystem chronology. Repository creation is not treated as the start of capability history, and repository separation is not treated as proof of runtime migration.
