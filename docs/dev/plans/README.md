@@ -10,4 +10,5 @@
 
 本计划不自动激活 Milestone 或授权实现、合并、部署和发布。
 
-- [DEV-PLAN-004 — WorkPackage Table DDL and Constraint Blueprint V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md) — Proposed 14-table physical contract, composite FK targets, deferred constraints, concurrency protocols and M0–M6 order; not approved and not executable DDL.
+- [DEV-PLAN-004 — WorkPackage Table DDL and Constraint Blueprint V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — Gap-aligned proposed 14-table physical contract; reuses current Requirement/Task/TaskPlan/Milestone/Knowledge capabilities, separates Task and Milestone acceptance, adds the draft-capable Git adapter requirement, and removes out-of-scope Design/ADR anchors. Not approved and not executable DDL.
+- [DEV-PLAN-004 V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md) — Superseded by V0.2; retained for history.
