@@ -6,7 +6,9 @@
 - Priority: P1
 - Repository: Idevance/dev-ai-om; source audit Idevance/ai-pm
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-032 WorkPackage contract stable; DEV-TASK-036 integration contracts stable; existing AI Collaboration Workspace decisions
-- Authorization: read-only source audit and design documentation only
+- Authorization: **Not Authorized** — proposed discovery/design Task; read-only source audit and design documentation only after activation
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on DEV-TASK-031/032/036 design baselines
 
 ## Objective
 
