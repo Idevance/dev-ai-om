@@ -588,6 +588,24 @@ Keys and constraints:
 
 This is a physical contract, not runnable SQL. Exact database role names and grants are finalized only after M0 exact-head/runtime-role inspection.
 
+**Global cross-table lock order (applies to all 18 tables and existing parent aggregates)**
+
+The per-feature lock orders above are subordinate to one global order. A transaction that writes more than one WorkPackage-related table MUST acquire locks in this order; it must never acquire a later class and then request an earlier class:
+
+1. **Coordination locks**, when needed, before opening the PostgreSQL transaction: project/document Git-coordination advisory lock; DAG project advisory lock. If both are needed, acquire them in a fixed namespace/key order. No remote Git or source-adapter call occurs while a PostgreSQL transaction/row lock is held.
+2. **Principal rows**, for every actor/owner/assignee/approver identity whose eligibility or FK identity is part of the command, sorted by principal UUID. Acquire the strongest required row-lock mode up front; do not later upgrade a previously acquired weaker lock after aggregate locks. Owner eligibility/handover uses the explicit principal serialization required by §3.10.
+3. **Aggregate roots**, sorted by stable typed key (schema/domain, tenant_id, project_id, aggregate_type, aggregate_id). This includes WorkPackage, Requirement, Task and Milestone roots touched by one transaction. When only one WorkPackage is touched, this reduces to the WorkPackage root.
+4. **Revision/baseline rows**, sorted by aggregate type and UUID: WorkPackage Revision, Requirement Revision, Milestone Acceptance Revision and their immutable criterion rows where row locks are needed.
+5. **Evidence rows**, ascending UUID, after the WorkPackage root and exact Revision have been locked.
+6. **Append-only child/event rows** and audit/outbox writes last. Deferred validators perform read-only final-state checks and must not introduce a new lock at commit.
+
+**Why the global order is necessary:** Owner handover locks Principal rows before the WorkPackage/Requirement root (§3.10). Other operations also write actor FKs such as recorded_by, evaluated_by, authored_by or accepted_by. If one path locks a WorkPackage root and then waits on a Principal row while an Owner handover holds that Principal and waits on the root, PostgreSQL can deadlock. Therefore every command must identify and lock all relevant principal identities before acquiring aggregate roots. The transaction must not discover a new actor/owner requiring a stronger lock after step 3; it must abort and retry from the beginning if that occurs.
+
+The same rule applies across multiple aggregates: sort and acquire all root locks before locking any revision/evidence/child row. For example, a transaction touching a Requirement and WorkPackage locks both roots in the canonical typed-key order before either revision or responsibility row. A transaction that cannot know its full lock set in advance must split into a preflight phase and a single deterministic local transaction, or use a separately reviewed retry protocol.
+
+**No hidden late locks:** deferred constraint-trigger functions may SELECT final state but may not issue SELECT ... FOR UPDATE, take advisory locks, call remote adapters, or invoke command functions that acquire locks. Any trigger that must serialize a write does so in a BEFORE trigger or through the command function before the row mutation. Foreign-key checks still acquire their normal internal key-share locks; the global order must account for referenced parent rows and must not add explicit reverse-order locks in trigger code.
+
+This is a design-level deadlock prevention contract. Exact row-lock modes, principal sets, advisory-lock namespaces and all cross-aggregate command paths require source-level inventory and two-session deadlock tests before executable DDL freeze.
 | Write path | Required lock order | Allowed mutation | Required enforcement |
 |---|---|---|---|
 | Record evidence | WorkPackage root → exact revision/criterion validation | INSERT one evidence row | Single `record_work_package_evidence` function; direct table DML revoked |
