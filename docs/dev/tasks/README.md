@@ -35,7 +35,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
-| [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](DEV-TASK-027-project-cognition-knowledge-bootstrap.md) | DISCOVERY + ANALYSIS + DESIGN | **Active**；AUDIT-00 完成，DESIGN-01 / VALIDATION-01 草案完成，REVIEW-01 待独立审查；实现未授权 |
+| [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](DEV-TASK-027-project-cognition-knowledge-bootstrap.md) | DISCOVERY + ANALYSIS + DESIGN | **Active**；AUDIT-00 / DESIGN-01 / VALIDATION-01 / REVIEW-01 完成（设计草案通过审查，Owner 决策未定）；实现未授权 |
 
 DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。DEV-TASK-027 已获授权开展只读调查、分析和设计，以及在 dev-ai-om 中记录文档；不包含实现授权。其他 Task 的执行须遵守各自的授权边界。
 
