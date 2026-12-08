@@ -55,11 +55,16 @@ ALTER TABLE core.project
   FOREIGN KEY (tenant_id, team_id)
   REFERENCES core.team (tenant_id, id);
 
--- Team membership and Product–Project links must not mix tenants.
+-- Team and Product membership rows must not mix tenants.
 ALTER TABLE core.team_member
   ADD CONSTRAINT fk_team_member_team_tenant
   FOREIGN KEY (tenant_id, team_id)
   REFERENCES core.team (tenant_id, id);
+
+ALTER TABLE core.product_member
+  ADD CONSTRAINT fk_product_member_product_tenant
+  FOREIGN KEY (tenant_id, product_id)
+  REFERENCES core.product (tenant_id, id);
 
 ALTER TABLE core.product_project_link
   ADD CONSTRAINT fk_product_project_link_product_tenant
@@ -73,7 +78,7 @@ CREATE INDEX idx_project_team
   ON core.project (team_id, status);
 ```
 
-The exact migration must first inspect existing constraints, remove/replace redundant single-column FKs where appropriate, validate current rows, and avoid duplicating equivalent constraints. The dry-run ownership report is separate from a same-Tenant integrity report; both are required before DDL.
+The exact migration must first inspect existing constraints, remove/replace redundant single-column FKs where appropriate, validate current rows, and avoid duplicating equivalent constraints. `core.project_member` already has a composite `(tenant_id, project_id)` reference in the current baseline and should be verified/reused rather than duplicated. The dry-run ownership report is separate from a same-Tenant integrity report; both are required before DDL.
 
 After ownership reconciliation and backfill, make `team_id` NOT NULL for every Project row, including closed/deleted historical Projects, so historical ownership remains unambiguous. The composite Tenant/Team FK prevents cross-Tenant ownership; runtime authorization must still check current human Team membership and active principal state.
 
