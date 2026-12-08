@@ -384,3 +384,10 @@ Current route and tool registration was inspected at the same AI-PM master HEAD:
 | Task → Requirement | M:N revision-pinned | Existing `task_requirement` remains execution-basis traceability; not package-level coverage |
 
 These are design recommendations, not current schema facts or migration instructions.
+### 8.9 Serialized contract and execution-context evidence
+
+- `crates/pm-domain/src/command.rs`: `ProjectCommand` is Serde tagged as `{kind, data}`. Existing Task/Requirement/Milestone commands do not include WorkPackage operations. `SignAcceptance` is explicitly red-line/irreversible.
+- `crates/pm-application/src/read.rs::TaskContextRow`: serialized Task context fields are `task_id`, `title`, `status`, `revision`, optional `requirement`, optional `milestone`. Query selects one most-recent linked Requirement revision and joins the legacy `task.milestone_id`; no WorkPackage field or WorkPackage list is present.
+- Important nuance: `delivery.task_requirement` permits multiple pinned revision rows per Task (physical PK `(task_id, revision_id)`), while the Task context query chooses only the latest linked revision by created_at/version. This can hide additional explicit execution-basis links. New WorkPackage context must not repeat this lossy projection; expose explicit pinned identities/revisions or a deterministic, documented singular baseline.
+- `crates/pm-application/src/work_item.rs::WorkItemDetailRow` serializes the WorkObjectEntry registry fields (`id`, `tenant_id`, `target_type`, `target_id`, `title`, `status`, `project_id`, timestamps), plus `RelationViewRow` and Activity. This confirms the old REST resource is a registry contract, not a WorkPackage aggregate DTO.
+- `ProjectCommand` changes, TaskContext additions and REST response additions are public serialized-contract changes even when additive. They require serde compatibility tests, API snapshot/contract tests, MCP tool schema tests and a consumer sweep. No WorkPackage event contract exists in the inspected source; do not use `task_run_event` or PA-05 Activity as a substitute for domain events.
