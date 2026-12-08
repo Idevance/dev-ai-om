@@ -2,7 +2,7 @@
 
 - Work Item ID: `DEV-WI-003`
 - Goal: `DEV-GOAL-001`
-- Status: **Active — discovery/design work authorized; implementation not authorized**
+- Status: **Active — discovery/design complete; DEV-TASK-028 implementation authorized within its explicit gates**
 - Created: 2026-12-08
 - Related domains: Project / PC / ProjC / KB / Analysis / Retrieval
 - Owning implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
@@ -28,8 +28,8 @@ See [Project Cognition Bootstrap Current-State Audit](../../capabilities/audits/
 ## Linked Tasks
 
 - [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](../tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md) — AUDIT-00 / DESIGN-01 / VALIDATION-01 / REVIEW-01 complete; Owner decisions pending.
-- [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Proposed, inactive; requires Owner approval and explicit activation.
+- [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Active by Owner confirmation on 2026-12-08; phased execution, with documentation-base and migration approval gates.
 
 ## Work Item semantics
 
-This Work Item is a cross-task relationship/activity record. It is not a Task parent container, a new runtime entity, a new database object or an implementation authorization. Follow-on implementation, migration and E2E work must receive their own Task contracts and authorization.
+This Work Item is a cross-task relationship/activity record. It is not a Task parent container, a new runtime entity, a new database object or an implementation authorization. Follow-on implementation and E2E work must follow the active DEV-TASK-028 contract. New schema/migration work remains separately gated by explicit Owner approval.
