@@ -188,3 +188,10 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Identify Task→Requirement multiple pinned revision vs TaskContext latest-only projection mismatch.
 - [ ] Enumerate every event producer/consumer and outbox payload schema before implementation.
 - [ ] Contract tests and full consumer sweep remain open.
+### Outbox/event catalog audit — first pass
+
+- [x] Inspect OutboxAppend transaction and idempotency contract.
+- [x] Inspect runtime event catalog and fail-closed behavior.
+- [x] Verify Requirement event family is registered but not currently enabled/handled.
+- [x] Verify no WorkPackage event family is currently registered.
+- [ ] Trace all current producer/consumer handlers and event payload versions for complete cross-domain impact remains open.
