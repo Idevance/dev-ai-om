@@ -73,10 +73,6 @@ Owns typed WorkPackage responsibility assignments:
 
 Requirement responsibility remains a sibling typed service/table, not a polymorphic owner API.
 
-### 3.9 RequirementResponsibilityService integration
-
-Requirement remains owned by its existing Requirement service. That service must add `replace_accountable_owner` and make initial Owner assignment mandatory in `create_requirement`: lock the active-human principal first, then insert the Requirement root, initial Requirement Revision and Owner assignment in one transaction. The Requirement and WorkPackage responsibility tables remain separately typed; no shared polymorphic owner table is introduced.
-
 ### 3.3 WorkPackageRequirementService
 
 Owns the WorkPackage `realizes` relation:
@@ -129,6 +125,10 @@ A shared adapter boundary for typed business aggregates that use Git-backed Mark
 - never silently publish a draft.
 
 The existing `ai.document_revision.status` CHECK already permits `draft / published / rejected / rolled_back`; therefore the WorkPackage adapter should reuse `draft` unless a separate lifecycle decision proves another value is needed. The current `knowledge::create_document` implementation hardcodes `published`, which is the actual compatibility gap. The adapter must reuse the existing Knowledge write coordinator's project serialization, idempotency and base-revision conflict discipline. It must not create a second independent Git ledger.
+
+### 3.9 RequirementResponsibilityService integration
+
+Requirement remains owned by its existing Requirement service. That service must add `replace_accountable_owner` and make initial Owner assignment mandatory in `create_requirement`: lock the active-human principal first, then insert the Requirement root, initial Requirement Revision and Owner assignment in one transaction. The Requirement and WorkPackage responsibility tables remain separately typed; no shared polymorphic owner table is introduced.
 
 ## 4. Command contracts
 
