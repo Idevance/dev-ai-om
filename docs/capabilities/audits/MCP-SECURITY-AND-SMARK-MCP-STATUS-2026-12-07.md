@@ -138,3 +138,24 @@ Rechecked AI-PM master at c966f7ca421691e0676ccd965f38b81b46a35fa5:
 ### Disposition
 
 The current source evidence supports the embedded AI-PM MCP implementation and its authorization model, but does not establish a portable SMARK-MCP gateway or migration readiness. Keep AI-PM /mcp as the current live path during coexistence. No flag-day migration, permission change, credential issuance, protocol freeze, PR merge or deployment is authorized by this audit addendum.
+
+
+## 2026-12-08 per-tool REST/API parity and permission coverage
+
+The detailed current-source matrix is maintained in [DEV-TASK-006 Tool / REST API Parity Matrix](../../dev/reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md). It maps all 26 registered tools at AI-PM `c966f7c` to current REST endpoints and distinguishes exact/close, partial and absent counterparts.
+
+Key corrections to aggregate gap statements:
+
+- AI-PM does have Run read-model endpoints and a command-list read endpoint. Those are not equivalent to Run claim, lease-gated execution context, lease renewal, result submission, command delivery claim or ACK. G-1 therefore remains open for the Run execution write/lease contracts, not “no Run REST at all”.
+- Discovery REST covers session detail/status, findings, questions and answers. It does not provide a matching evidence-attach route, a single aggregated discovery-context endpoint or the full discovery-proposal mirror behavior.
+- `pm_submit_technical_design` uses the generic `POST /api/v1/events` ingestion service; `pm_get_submission_status` has no matching status REST route.
+- Knowledge proposal REST exists; direct `pm_submit_document` remains a direct Git-backed write and is not a gateway migration target. Confirm/veto routes are human-only and must remain excluded from the SMARK-MCP catalog.
+- Current Runner command tools still use Platform MCP/application services. The SEM WSS command/ACK protocol is the target contract; current code-contract mapping says migration has not happened. Do not replace this with REST polling.
+
+### Permission policy coverage finding
+
+The current cpk_ middleware has 12 explicit extra tool→permission mappings beyond base PM_MCP_READ. The parity matrix identifies eight additional mutating/state-transition tools that have no extra per-tool permission mapping: five Discovery writes and three Run lifecycle writes. They have additional project membership, executor, lease or application-service checks. This is a policy-coverage question requiring Owner/security ratification, not a confirmed vulnerability. No permission mapping was changed.
+
+The LMMS human JWT channel bypasses PM_MCP permission-code comparison by design and relies on identity/activation plus tool-level membership/executor/service checks. The cpk_ permission map alone does not establish full authorization for the human channel.
+
+Human-only confirm/veto and direct document-write remain hard SMARK-MCP catalog exclusions. No tool, permission, credential, protocol, deployment or migration change is authorized by this audit update.

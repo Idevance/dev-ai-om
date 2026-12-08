@@ -7,7 +7,7 @@
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
 - Agent Role: AI Project Manager / AI Planner
-- Evidence report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
+- Evidence report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md) + [2026-12-08 Tool / REST API Parity Matrix](../reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md)
 
 ## Objective
 
@@ -75,7 +75,34 @@
 - Reconciled this Task with the existing 2026-12-07 MCP security/migration audit; the audit already covers AI-PM embedded MCP auth, human JWT vs cpk_ channel, tool-level authorization, human approval boundaries, E2E limitations, SMARK-MCP architecture and Phase 2 shell.
 - Rechecked SMARK-MCP main README and V1 source inventory: AI-PM `pm-mcp` is a database/application-coupled implementation with 26 tools, not a portable gateway crate. Ten Run/Runner ACP tools lacked upstream REST/service faces at the inventory's pinned AI-PM source SHA.
 - Rechecked SMARK-MCP PR #10: it remains a Draft health/readiness shell; no MCP route, auth edge, upstream AI-PM adapter or business tool surface is present on main.
+- Rechecked the current AI-PM 26-tool inventory against the REST route assembly; see the new per-tool parity report linked above.
 - Preserved the coexistence rule: AI-PM `/mcp` continues to serve desktop Agents and Runner until a later migration review. No flag-day switch is authorized.
 - Refreshed the ecosystem report with the historical extraction boundary and the need to refresh the 2026-12-05 tool inventory pin against current AI-PM before Phase 3 migration decisions.
 
 Task remains Active. Upstream API gaps, source-inventory refresh, tool-by-tool authorization evidence and actual result delivery/Acceptance validation remain open. No MCP source, permission, credential, PR state or deployment was changed.
+
+
+## 2026-12-08 per-tool API / permission parity refresh
+
+The new [DEV-TASK-006 Tool / REST API Parity Matrix](../reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md) rechecks all 26 tools at AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5` against the current REST route assembly. It supersedes the old inventory's aggregate “ten Run/Runner tools lack upstream faces” shorthand with per-tool full/partial/no-counterpart findings.
+
+Key current findings:
+
+- Run read models and command listing REST endpoints exist, but they are not equivalent to lease-gated Run claim/context/progress/result submission or command delivery claim/ACK.
+- `pm_submit_technical_design` shares the generic `POST /api/v1/events` ingestion service; `pm_get_submission_status` has no matching REST status endpoint.
+- Task detail/list APIs are partial counterparts; MCP ready-task filtering and queued Run selection are not the same list contract.
+- Knowledge proposal REST exists; direct `pm_submit_document` is not propose-first and must not be migrated. Confirm/veto routes are trusted-human-only and must be excluded from the gateway catalog.
+- Discovery session/finding/question/status REST routes cover several operations, but no evidence-attach endpoint or single aggregate context endpoint was found; proposal mirroring is only partially represented.
+- The complete 26-tool matrix records exact API routes and partial/no-counterpart behavior.
+
+### Permission coverage question
+
+At the c966f7c source baseline, the cpk_ middleware requires base `PM_MCP_READ` for all tools and applies 12 explicit extra permission mappings. Eight additional tools mutate or advance state while having no extra per-tool permission mapping: five Discovery writes (`pm_discovery_submit_findings`, `pm_submit_evidence`, `pm_discovery_submit_answers`, `pm_discovery_submit_proposal`, `pm_discovery_complete`) and three Run lifecycle writes (`pm_claim_task`, `pm_report_progress`, `pm_submit_result`). They do have additional project membership, executor, lease or application-service checks. This is a policy-coverage question, not a proven vulnerability; Owner/security review must ratify whether base-read plus those operation guards is intended or whether additional permission codes are required. No permission mapping was changed.
+
+Human JWT calls do not pass through the PM_MCP permission-code comparison; they rely on JWT signature, tenant/principal resolution, active-principal enforcement and tool-level membership/executor/service checks. The cpk_ permission matrix is therefore not a complete proof for the human channel.
+
+### Runner command transport target vs current code
+
+Current AI-PM MCP still implements `pm_poll_commands` and `pm_ack_command` over Platform database/application services. The SEM protocol contract defines the target as authenticated Runner↔SEM WSS command delivery/ACK, while the current code-contract mapping acknowledges that migration has not happened. Do not solve this by creating replacement REST polling endpoints; preserve Platform command business-state authority and move transport only through the separately approved SEM contract.
+
+Task remains Active. No MCP server/tool implementation, permission change, credential issuance, PR lifecycle change, deployment or migration was performed by this source/API discovery.
