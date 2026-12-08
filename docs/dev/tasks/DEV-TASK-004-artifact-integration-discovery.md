@@ -92,3 +92,27 @@ This Task remains read-only discovery. The separate Artifact delegation persiste
 - Artifact readiness, task delivery, review and human acceptance remain separate states; no full business acceptance chain was established by this refresh.
 
 The task remains Active pending independent review and reproducible integration/acceptance evidence. No source, release, deployment or authorization state was changed.
+
+
+## 2026-12-08 Artifact SDK / File Service call-site and test refresh
+
+Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5`:
+
+- `cognivance-artifact-client 0.1.0` is declared in root Cargo.toml from Kellnr and locked at 0.1.0 from the internal sparse Kellnr source.
+- `crates/pm-infrastructure/src/artifact_gateway.rs` constructs `DelegatingClient` with `Rs256Signer`; the module explicitly says this signer has no durable issuance record.
+- `crates/pm-infrastructure/src/artifact_publisher.rs` implements the application ArtifactPublisher port. It creates Artifact/version sessions, commits and selects versions, requests SeeCode generation, reads source/output objects through the injected FileServiceStore and maps SDK errors.
+- `apps/pm-api/src/routes.rs` wires `DelegatingArtifactPublisher::from_env()`, exposes the AI-PM JWKS route and attaches `FileProxy` / `FileServiceStore` from environment. Missing Artifact configuration fails closed; the object store is enabled only when the LMMS bootstrap-file configuration is present.
+- Business authorization claims (AI-PM tenant UUID, project UUID and principal subject) are passed into the Artifact Grant. The LMMS numeric tenant identifier is a separate trace/routing value; it must not be substituted for the AI-PM tenant UUID.
+- The source-object path uses File Service for file bytes; Artifact Service owns metadata and immutable versions. Artifact ready, AI-PM local approval state, Task Delivery, Review and human Acceptance remain separate lifecycle facts.
+
+### Test evidence boundary
+
+- `crates/pm-infrastructure/tests/artifact_publisher.rs` exercises the Artifact adapter's HTTP contract with WireMock and a test object-store substitute; it is not a live Artifact Service or File Service test.
+- `crates/pm-application/tests/viz_artifact_service.rs` tests local lifecycle/approval behavior with MockPublisher.
+- `apps/pm-api/tests/artifacts.rs` covers the AI-PM artifact-list/read model, not the external Artifact API or File Service.
+- `crates/pm-application/tests/docproc_pipeline.rs` uses MemoryStore, not the production FileServiceStore adapter.
+- No test in this source pass proves the full AI-PM → Artifact Service → LMMS File Service → Delivery → Review → human Acceptance chain.
+
+### Remaining discovery gaps
+
+The adapter call-site map is now recorded in the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3. Remaining work is a focused contract/authority map for Artifact metadata/version/file-byte APIs, Grant authorization and tenant scoping, retry/idempotency/hash/immutability behavior, cross-service orphan/partial-commit recovery, and the downstream Delivery/Review/Acceptance provenance chain. The durable delegation issuance/revocation ledger remains separately owned by DEV-TASK-020. No source implementation, migration, signing-key change, package publication, deployment or human acceptance is authorized by this discovery addendum.
