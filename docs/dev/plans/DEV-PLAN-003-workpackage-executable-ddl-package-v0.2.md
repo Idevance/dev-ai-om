@@ -623,8 +623,24 @@ ALTER TABLE governance.approval_request
   ADD CONSTRAINT uq_approval_request_tenant_project_id
   UNIQUE (tenant_id, project_id, id);
 
--- design.design / design.adr and their revision tables require equivalent
--- tenant/project/aggregate/revision anchors after exact 0010 DDL validation.
+ALTER TABLE design.design
+  ADD CONSTRAINT uq_design_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE design.design_revision
+  ADD CONSTRAINT uq_design_revision_tenant_project_design_id
+  UNIQUE (tenant_id, project_id, design_id, id);
+
+ALTER TABLE design.adr
+  ADD CONSTRAINT uq_adr_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE design.adr_revision
+  ADD CONSTRAINT uq_adr_revision_tenant_project_adr_id
+  UNIQUE (tenant_id, project_id, adr_id, id);
+
+-- The 0010 migration has no same-scope root/revision FK graph. Add it
+-- explicitly after both unique anchors exist.
 ```
 
 For the current-revision pointers and cross-domain pins, the intended target tuple is:
@@ -640,6 +656,18 @@ FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
 FOREIGN KEY (tenant_id, project_id, requirement_id, requirement_revision_id)
   REFERENCES delivery.requirement_revision
     (tenant_id, project_id, requirement_id, id);
+
+-- Design root pins one revision belonging to that Design
+FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
+  REFERENCES design.design_revision
+    (tenant_id, project_id, design_id, id)
+  DEFERRABLE INITIALLY DEFERRED;
+
+-- ADR root pins one revision belonging to that ADR
+FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
+  REFERENCES design.adr_revision
+    (tenant_id, project_id, adr_id, id)
+  DEFERRABLE INITIALLY DEFERRED;
 
 -- Typed Design revision pins one Git revision of its own document
 FOREIGN KEY (tenant_id, project_id, document_id, document_revision_id)
