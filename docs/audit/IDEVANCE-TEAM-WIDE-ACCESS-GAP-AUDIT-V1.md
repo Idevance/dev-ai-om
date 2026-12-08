@@ -29,11 +29,13 @@ All source references below are pinned to the inspected commit, not a claim abou
 ### 2.1 Team and Product membership
 
 - Migration 0038_org_model_phase1.sql creates core.team, core.team_member, core.product and core.product_project_link.
-- core.team_member roles are owner and member; Team Owner and Team Member are the Team-level membership facts.
-- core.product has a required team_id.
+- core.team_member roles are owner and member; Team Owner and Team Member are the Team-level membership facts. `core.team_member` currently has separate FKs to Team and Tenant, not a composite `(tenant_id, team_id)` FK.
+- core.team` has a primary key on `id` but no `UNIQUE(tenant_id,id)` in migration 0038.
+- `core.product` has required `team_id` and `tenant_id`, but its Team and Tenant are separate FKs; it has no composite `(tenant_id,id)` unique key or composite `(tenant_id,team_id)` FK to Team.
+- `core.project` already has `UNIQUE(tenant_id,id)` in the squashed baseline, so this prerequisite is already satisfied for Project references.
 - Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member.
 - core.product_project_link is many-to-many and stores tenant_id, but the inspected migration's individual foreign keys do not by themselves prove composite same-Tenant Product/Project ownership consistency. This must be rechecked across all constraints/triggers before implementation. It does not make Project ownership a Team-owned concept.
-- Product application service comments state that Product creation is Team Owner-only and Product Owner/Member roles govern Product lifecycle/management semantics.
+- Product application service comments state that Product creation is Team Owner-only; Product list/profile still restrict ordinary Team Members to Product Member rows. This is a direct gap against Team-wide read/collaboration. Product Owner/Member roles can remain lifecycle/responsibility metadata, not routine read gates.
 
 Source:
 - [0038 organization model](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
@@ -42,11 +44,12 @@ Source:
 
 ### 2.2 Project ownership and visibility
 
-- The inspected core.project baseline columns include tenant_id, customer_id, code, name, status and revision/timestamps; there is no team_id.
-- core.project_member stores human and Agent project roles.
+- The inspected core.project baseline columns include tenant_id, customer_id, code, name, status and revision/timestamps; there is no team_id. It already has `UNIQUE(tenant_id,id)`.
+- `core.project_member` retains a legacy role CHECK that includes Agent role strings, but current bootstrap writes only the human owner row there and writes Agent execution assignments to `ai.project_agent_member`.
 - apps/pm-api/src/support.rs::project_visible checks visibility by joining core.project to core.project_member; a same-Tenant person who is not a Project Member receives not-found semantics.
 - crates/pm-application/src/project_member.rs requires a human target to be a member of a Team in the Tenant before granting Project membership. This validates eligibility to be granted; it does not automatically make all Team Members members of every Project.
 - Consequently, Team membership is currently a prerequisite to be granted Project membership, but it is not itself the Project visibility rule.
+- `bootstrap_inner` currently creates a Project from `tenant_id` without a Team context, inserts the caller as Project `owner`, and provisions Agent assignments separately. Target creation must require an explicit Team context and validate the creator's Team membership.
 
 Source:
 - [0001 baseline project schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
@@ -104,8 +107,11 @@ Source:
 | Area | Current source behavior | Target policy | Gap |
 |---|---|---|---|
 | Team membership | core.team_member is authoritative Team membership; Owner/Member | Both roles have equal ordinary collaboration | Small policy alignment |
-| Product read | Product Member is a separate membership relation; PC currently Project-scoped | Owning-Team human member can read Product PC | Product membership must not be read ACL |
+| Product read | Product list/profile restrict Team Members to Product Member rows; Team Owner has broader list access | Owning-Team human member can read all Team Products | Remove Product Member as ordinary read gate |
+| Product create | Team Owner-only; creator may nominate first Product Owner | Any active human Team Member can create; creator becomes initial Product Owner | Simplify Team Owner-only ceremony while retaining lifecycle owner |
+| Product–Project link | Current P4-02 design requires Product-side and Project-side write authority intersection | Any active human Team Member of the shared owning Team can create/withdraw a same-Team association | Supersede dual-owner permission intersection; preserve same-Team integrity and association history |
 | Project ownership | core.project has no team_id; visibility via Project Member | One owning Team; Team Members can read all its Projects | **Missing Team→Project ownership relation** |
+| Tenant integrity | Team/Product/Link relations use separate single-column FKs; Project already has UNIQUE(tenant_id,id) | Composite FKs enforce Team/Product/Project/Link same-Tenant identity | Add Team/Product composite unique keys and composite FKs; reconcile existing violations first |
 | Project read | core.project_member required | Owning-Team membership sufficient | Replace routine Project Member visibility gate |
 | PC approval/publication | Human + Project Lead or Project Approver | Human Team Member; one confirmation; self-confirmation allowed | Replace Project-scoped A3 gate with owning-Team membership |
 | ProjC approval/publication | Human + Project Lead or Project Approver | Human Team Member of owning Project Team; one confirmation | Replace Project-scoped A3 gate |
@@ -120,7 +126,7 @@ Source:
 ### 4.1 Team as the ordinary human collaboration boundary
 
 - Every Project has exactly one owning Team in V1. The current Team schema has no Team lifecycle/status column; membership validity is represented by the current team_member row and principal.is_active.
-- Every Product already has one owning Team.
+- Every Product already has one owning Team, but current schema does not enforce `product.tenant_id = team.tenant_id` with a composite FK.
 - PC inherits its Product's Team access boundary.
 - ProjC inherits its Project's Team access boundary.
 - KB Source/Document/Memory target Team ownership; Project associations are usage/provenance, not ACLs.
@@ -158,7 +164,7 @@ Do not add object-level ACLs, per-document grants, per-edge permissions or per-P
 
 ## 5. Implementation sequence recommendation
 
-1. **Ownership foundation:** define and implement Project owning Team (core.project.team_id) with tenant integrity and a one-time mapping/backfill plan. Determine how project creation, transfer and archive interact with Team ownership.
+1. **Ownership foundation:** define Project owning Team (core.project.team_id), same-Tenant composite keys/FKs for Team/Product/Project/Link, and a one-time mapping/backfill plan. Determine how project creation, transfer and archive interact with Team ownership. A read-only mapping query has been prepared at [PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql](PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql); it has not been run.
 2. **Shared authorization helper:** establish one Team membership check for active human access, based on core.team_member plus active principal and tenant/Team ownership validation. Do not rely on stale token role claims.
 3. **Human read paths:** update Project visibility, Project lists, PC/ProjC reads, KB document/memory reads and cross-domain retrieval to use owning-Team membership.
 4. **Formal knowledge paths:** update PC approval/publication, ProjC approval/publication, KB document confirmation and memory review to use the same Team human gate. Preserve human-only interaction, lifecycle and concurrency controls.
@@ -166,10 +172,20 @@ Do not add object-level ACLs, per-document grants, per-edge permissions or per-P
 6. **UI simplification:** remove routine Product/Project membership prompts from ordinary human knowledge navigation; keep membership views for ownership/responsibility.
 7. **Regression and security tests:** Team Member reads another Project in same Team; outsider in same Tenant but different Team cannot read; inactive principal/team denied; Agent cannot inherit Team visibility; cross-Tenant reference denied; any Team Member can confirm; AI cannot confirm; author self-confirm works; CAS/race protections remain.
 
-## 6. Non-goals and limits
+## 6. Newly verified implementation details
+
+- `core.project` already has `UNIQUE(tenant_id,id)` in `migrations/0001_baseline.sql`; do not add a duplicate constraint.
+- `core.team` and `core.product` currently lack `UNIQUE(tenant_id,id)` composite anchors.
+- `core.product` uses separate FKs for `team_id` and `tenant_id`; `core.team_member` similarly uses separate Team/Tenant FKs.
+- `core.product_project_link` uses separate Product/Project/Tenant FKs. Migration 0047 records active-link history through `withdrawn_at`; dry-run ownership evidence must ignore withdrawn rows.
+- Product listing/profile is currently narrower than the Team-wide policy: Product Members only for ordinary Team Members; Team Owner has a broader list path. This must be changed along with Project visibility.
+- `bootstrap_inner` accepts `tenant_id`, not `team_id`; it writes the caller as Project owner and uses `ai.project_agent_member` for Agent assignments. The new Team owner must be explicit at creation time.
+- P4-02 previously froze a dual-sided Product Owner/Project Owner permission intersection for link changes. The new Team-wide collaboration direction supersedes that authorization rule for ordinary same-Team association changes; keep same-Team validation, active-link lifecycle, immutable history and audit.
+
+## 7. Non-goals and limits
 
 - This is a static source audit and target policy proposal. No live database was queried.
-- No migration, backfill, schema change, API/code change, runtime permission change or deployment is authorized by this audit.
+- No migration, backfill, schema change, API/code change, runtime permission change or deployment is authorized by this audit. The SQL report is prepared but not executed.
 - The inspected source SHA is the pinned baseline for all findings. Re-inspect the default branch before implementation.
 - This audit does not define cross-Team sharing. V1 is one owning Team per Project and Product.
 - Product lifecycle ownership remains distinct from ordinary PC knowledge confirmation.
