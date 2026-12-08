@@ -2,7 +2,10 @@
 
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY
-- Status: Active
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only MCP/AI-PM security, API parity and delivery-chain discovery; no tool implementation, permission changes, credential issuance, merge or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: [MCP security/current-state audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md); [Tool/REST API parity matrix](../reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md)
 - Priority: P0 (security/integration planning prerequisite)
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
