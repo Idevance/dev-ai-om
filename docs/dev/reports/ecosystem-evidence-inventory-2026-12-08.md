@@ -260,6 +260,50 @@ The same AI-PM Compose file pins image references in `.image.env` (LMMS 1.9.0, S
 
 Therefore, distinguish **source tag + release notes**, **internal crate publication/consumer resolution**, **GitHub Release object**, **container image publication**, and **deployed service version**. The first two have evidence; the latter three are not established by this refresh.
 
+
+### 7.5 Pre-split architecture and code-disposition evidence
+
+#### AI-PM execution orchestration preceded the SEM repository
+
+AI-PM's PA-07 implementation acceptance report is dated 2026-11-22 and pins its verification to the then-current source baseline around `6ed0f1a`. It did not claim that every planned item was complete:
+- 12 implementation items were VERIFIED;
+- 5 were PARTIAL (including Runner main-loop unit coverage, centralized Run guards, lifecycle/E2E scenarios and credential TTL);
+- 3 were NOT_IMPLEMENTED (workspace/mirror cleanup, submit transaction shortening and observability);
+- the report's new CI workflow was awaiting an internal runner; the workspace test run had 1907 passing and 2 failures separately classified as environment/flaky and individually rerun green.
+
+This establishes that the original platform already had a substantial Task/Run orchestration and legacy Runner execution implementation before the standalone SEM repository was extracted. It also establishes that PA-07's acceptance was APPROVED_WITH_LIMITATIONS, not a claim that every execution/runtime feature was production-complete.
+
+#### Artifact Service began as a boundary audit and contract, not a service move
+
+The original AI-PM repository contains three dated documents on 2026-11-24:
+- ART-00 audited the existing Visualization Artifact, Document Processing, SeeCode, File Service and RustFS capabilities and concluded that no independent general-purpose Artifact Web Service yet existed. It recommended a new repository while retaining AI-PM-owned VizSpec, business approval and relation semantics.
+- ART-01 defined the independent service/API/data-model/delegation contract; the document explicitly says it is an implementation contract, not proof of service, database, SDK or production IAM implementation.
+- ART-02 rechecked the preconditions and identified two blocking gaps: project/action-scoped Artifact delegation was not available as a proven reusable capability, and file-service upload-intent/checksum-attestation/finalize semantics were not established. It advised no production migration or production traffic until these were resolved.
+
+The standalone Artifact repository bootstrap on 2026-11-24 therefore followed an explicit source audit and architecture contract. It was not a mechanical move of all Visualization code; the current boundary keeps business visualization semantics in AI-PM and generic Artifact metadata/generation in the separate service.
+
+#### SEM repository extraction initially moved documents, not runtime ownership code
+
+The current SEM repository's `docs/migration/REPOSITORY-MIGRATION.md` records:
+- source repository `ai-pm`, destination `smark-sem`, and a controlled repository-boundary extraction;
+- the first pass copied 23 SEM architecture documents and 6 SEM-01 deployment-audit documents from AI-PM;
+- at that extraction point, **no independent SEM runtime implementation was identified to move as-is**;
+- Platform Worker, Run executor, MCP claim/reacquire/command paths, Platform database access and Platform migrations remained in AI-PM because they contained Platform authority;
+- the migration record explicitly prohibited mechanically moving `apps/ai-pm-worker`, `crates/pm-application`, `crates/pm-infrastructure` or Platform migrations into SEM.
+
+Later SEM service code was built in the new repository, but the initial split was a documentation/ownership boundary migration, not proof that the old AI-PM runtime had already been replaced. This distinction explains why the legacy Runner and Platform dispatch paths must be tracked separately through the subsequent transition.
+
+#### Historical conclusion
+
+The evidence-backed lineage is now clearer:
+1. AI-PM first established business Task/Run and legacy Runner execution, with PA-07 accepted under explicit limitations.
+2. Artifact Service was split only after a dated audit and API/delegation contract identified the need for independent metadata/generation infrastructure and reuse of LMMS File Service.
+3. SEM was extracted first as a documented ownership boundary; no old Platform runtime code was moved wholesale.
+4. The independent SEM and Artifact implementations were built afterward and integrated back through SDK/API contracts.
+5. Windows/Linux Runner repositories were split later, while the SEM Data Channel client/host wiring remained incomplete.
+
+This chronology must be preserved in the eventual Ecosystem Baseline V1.0; otherwise the baseline would incorrectly imply that repository creation dates are capability start dates or that repository separation equals runtime migration.
+
 ## 8. Next work sequence
 
 1. Continue DEV-TASK-001 and DEV-TASK-018 by reconstructing AI-PM's pre-`dev-ai-om` product and implementation history, then reconcile the current capability map.
