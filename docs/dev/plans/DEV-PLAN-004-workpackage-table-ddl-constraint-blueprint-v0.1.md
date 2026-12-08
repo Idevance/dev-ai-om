@@ -64,7 +64,7 @@ The migration foundation must add these exact unique tuples before referencing F
 
 | Existing table | Required anchor |
 |---|---|
-| `ai.project_document` | UNIQUE (tenant_id, project_id, id) |
+| `ai.project_document` | UNIQUE (tenant_id, project_id, id); UNIQUE (tenant_id, project_id, id, doc_key) |
 | `ai.document_revision` | UNIQUE (tenant_id, project_id, document_id, id) |
 | `delivery.requirement` | UNIQUE (tenant_id, project_id, id) |
 | `delivery.requirement_revision` | UNIQUE (tenant_id, project_id, requirement_id, id) |
@@ -96,15 +96,17 @@ A revision number is unique within its aggregate. It is not required to equal a 
 | `code` | text | NOT NULL, stable project-local key |
 | `status` | text | CHECK: draft, planned, in_progress, outcome_achieved, cancelled, superseded |
 | `revision` | bigint | NOT NULL DEFAULT 1, optimistic concurrency |
-| `doc_key` | text | NOT NULL, immutable canonical document key |
+| `doc_key` | text | NOT NULL, immutable canonical document key, must equal the linked project_document.doc_key |
+| `document_id` | uuid | NOT NULL, stable canonical ai.project_document identity |
 | `current_revision_id` | uuid | NOT NULL; deferred same-aggregate FK. Generate revision UUID before inserting the root, then insert root + revision in one transaction |
 | `outcome_achieved_at` | timestamptz | nullable; set only by evidence-guarded transition |
 | `created_by, updated_by` | uuid | principal actor references |
 | `created_at, updated_at` | timestamptz | NOT NULL |
 
 Required keys:
-- PK `(id)`; UNIQUE `(tenant_id,id)`; UNIQUE `(tenant_id,project_id,id)`; UNIQUE `(tenant_id,project_id,code)`; UNIQUE `(tenant_id,project_id,doc_key)`.
+- PK `(id)`; UNIQUE `(tenant_id,id)`; UNIQUE `(tenant_id,project_id,id)`; UNIQUE `(tenant_id,project_id,code)`; UNIQUE `(tenant_id,project_id,doc_key)`; UNIQUE `(tenant_id,project_id,id,document_id)`.
 - FK `(tenant_id,project_id) → core.project(tenant_id,id)`.
+- FK `(tenant_id,project_id,document_id,doc_key) → ai.project_document(tenant_id,project_id,id,doc_key)`.
 - Deferred FK `(tenant_id,project_id,id,current_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
 - Index `(tenant_id,project_id,status,updated_at DESC)`.
 
@@ -127,7 +129,7 @@ The root must be inserted with its Accountable Owner and initial revision in one
 Keys and FKs:
 - UNIQUE `(tenant_id,project_id,work_package_id,revision_no)`.
 - UNIQUE `(tenant_id,project_id,work_package_id,id)`.
-- FK `(tenant_id,project_id,work_package_id) → work_package(tenant_id,project_id,id)`.
+- FK `(tenant_id,project_id,work_package_id,document_id) → work_package(tenant_id,project_id,id,document_id)` — every revision of one WorkPackage uses its one canonical document.
 - FK `(tenant_id,project_id,document_id) → ai.project_document(tenant_id,project_id,id)`.
 - FK `(tenant_id,project_id,document_id,document_revision_id) → ai.document_revision(tenant_id,project_id,document_id,id)`.
 
@@ -625,3 +627,8 @@ If any item changes a confirmed domain semantic, stop and request Owner decision
 - No live DB catalog, data, tests or staging environment was inspected.
 
 **Disposition: PROPOSED TABLE DDL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
+
+
+### 12.1 WorkPackage-to-document identity is pinned at the aggregate root
+
+A stable `doc_key` alone is not enough to enforce that every WorkPackage revision refers to the same canonical Git document. V0.1 now pins `document_id` on `delivery.work_package`, adds the composite FK including `doc_key` to `ai.project_document`, and requires each WorkPackage revision to reference that same root document identity. This prevents a later revision from silently switching the aggregate to another document. The additional `ai.project_document(tenant_id,project_id,id,doc_key)` unique anchor must be added before the FK.
