@@ -183,7 +183,7 @@ The target authorization model must explicitly define:
 - Whether Team Owner has any exceptional recovery authority, distinct from Product Owner authority.
 - How a Product decision may affect one or more linked Projects without granting authority over their execution state.
 
-**Governance design update:** The initial Product-Owner-final-authority recommendation has been reconsidered against the existing Product membership contract. That contract reserves lifecycle/Owner-succession decisions to Product Owner while granting ordinary Product management and business decisions to Product Members (Owner and Member as peers). The current proposal therefore recommends that any active Product Member (including Owner) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates. Project Lead status and `core.approver_grant` do not transfer to Product PC. This remains a proposal, not an approved permission policy. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md), [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md).
+**Governance decision update (PC-PROD-14A–14C):** Owner approved on 2026-12-08 that any active human Product Member (Owner or Member) may approve/reject a Product PC proposal and publish an approved Product version; one human approval is sufficient for V1. Project Lead status and Project-scoped `core.approver_grant` do not transfer to Product PC. AI/service principals remain barred from formal approval and publication. Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates remain open. This records policy approval only; no implementation is authorized. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md), [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md).
 
 ## 7. Alternatives considered
 
@@ -199,7 +199,7 @@ The target authorization model must explicitly define:
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC (`product_id`), ProjC Project-scoped (`project_id`), KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Who formally approves Product Cognition publication? | Any active Product Member (Owner or Member); one human approval in V1 | **Design proposal pending Owner decision (PC-PROD-14)** |
+| PC-PROD-02 | Who formally approves Product Cognition publication? | Any active Product Member (Owner or Member); one human approval in V1 | **APPROVED 2026-12-08 (PC-PROD-14A–14C)** |
 | PC-PROD-03 | Can one Project contribute to multiple Products? | Preserve the current many-to-many Product–Project association; require explicit links and evidence | **Current schema supports association; product policy pending** |
 | PC-PROD-04 | Should Product Feature Module remain distinct from Repository Module? | Yes; keep PC and ProjC types distinct | **Recommended** |
 | PC-PROD-05 | How should Product-level PC relate to Project Goal and project-specific Requirements? | Cross-domain references with explicit revision/evidence and no authority transfer | **Design pending** |
@@ -223,7 +223,7 @@ Any implementation requires a separate approved design, exact migration plan, au
 
 1. ~~Owner confirms or changes PC-PROD-01.~~ **Completed:** Owner approved Product-scoped PC (`product_id`), Project-scoped ProjC (`project_id`) and independent KB on 2026-12-08.
 2. Reconcile PC-01B V1.2 with the existing Core Product aggregate and define the Product-scoped PC identity/revision/version model.
-3. Define Product-level PC approval authority and its relation to Product Owner/Member and delegated approvers.
+3. Close the remaining Product PC governance details: proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates.
 4. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
 5. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
 6. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
@@ -249,3 +249,11 @@ Any implementation requires a separate approved design, exact migration plan, au
 - **Not authorized:** runtime database inventory/access, DDL/DML, migration, backfill, dual-write, compatibility deployment, Product publication or consumer cutover.
 - **Design artifact:** [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md).
 - **Approval limit:** The Owner approved reconsideration and plan preparation only. The strategy itself is recommended, not approved for execution.
+
+
+### PC-PROD-14A–14C — Product Cognition V1 approval authority
+
+- **Decision:** APPROVED by Owner on 2026-12-08.
+- **Rule:** Any active human Product Member (`owner` or `member`) may approve/reject Product PC proposals and publish approved Product versions; one human approval is sufficient for V1.
+- **Boundary:** Project-only roles and AI/service principals do not receive Product PC approval/publication authority.
+- **Remaining questions:** PC-PROD-14D–14F remain open. This policy decision does not authorize implementation, schema/API changes, migration or runtime publication.
