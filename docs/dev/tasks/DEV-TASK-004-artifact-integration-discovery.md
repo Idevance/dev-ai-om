@@ -2,7 +2,10 @@
 
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY
-- Status: Active
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only Artifact/LMMS/AI-PM integration discovery and documentation; no implementation, signing-key changes, publication, merge or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: [Artifact/LMMS/Runner integration audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md); [ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
 - Priority: P1 (integration planning prerequisite)
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
