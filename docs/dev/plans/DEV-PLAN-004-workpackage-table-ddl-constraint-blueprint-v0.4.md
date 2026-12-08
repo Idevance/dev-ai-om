@@ -797,8 +797,9 @@ Approval decision replay must return the previously persisted acceptance receipt
 8. SQLx embedded migration release strategy and staging rehearsal evidence.
 9. Reopen/reaccept lifecycle mechanics for Milestones, including whether accepted status can transition back and under what human authority.
 10. Exact WorkPackage doc_key generation format and doc_type consumer rollout.
+11. **Owner decision required — minimum required outcome criteria:** current rules require a result row for every criterion and require every required criterion to pass, but do not prohibit a revision with zero required criteria. Such a revision could pass vacuously. Recommendation: require at least one required criterion per WorkPackage revision and reject an evaluation with zero required criteria. Do not encode this as settled semantics until the Owner confirms.
 
-If any item changes a confirmed domain semantic, stop and request Owner decision. Otherwise resolve during implementation-task technical review.
+If any item changes a confirmed domain semantic, stop and request Owner decision. In particular, item 11 is a semantic gate and must be resolved before executable DDL freeze. Other items may be resolved during implementation-task technical review.
 
 ## 10. Authority and readiness
 
