@@ -53,9 +53,9 @@ See [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COG
 
 ## Governance update
 
-**Owner decision PC-PROD-14A–14C (2026-12-08):** Any active human Product Member (owner or member) may approve/reject Product Cognition proposals and publish approved Product versions; one human approval is sufficient for V1. Project-only roles and AI/service principals do not receive this authority. Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates remain open. This is a governance policy decision; current runtime authorization remains unchanged until separately implemented.
+**Team-wide governance baseline (2026-12-08):** Any active human member of the Product's owning Team may read, collaborate on, approve/reject and publish ordinary Product Cognition changes. One human confirmation is sufficient; the same person may author and confirm. Product Member membership is not required. AI/service principals may prepare proposals but cannot formally confirm or publish. Product lifecycle and protected operations retain their own controls. This is the target policy; current runtime authorization remains unchanged until separately implemented.
 
-**PC-PROD-15 context proposal:** Product PC access is Product-scoped and must not be inferred from Project membership or a Product–Project link. See [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md); its 15A–15F policy package is still awaiting Owner decision.
+**Context/reference contract:** Product PC ownership remains Product-scoped, while ordinary read/collaboration access follows the owning Team. Product–Project links are not permission grants. See [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md).
 
 ## Relationships to other domains
 
@@ -84,3 +84,8 @@ Every new feature proposal should identify:
 5. Whether a human decision or publication is required.
 
 A feature discussion must not create a formal PC object or publish a cognition version without the relevant human approval path.
+
+
+## Team-wide access target
+
+All active human members of the Product's owning Team may read and collaborate on Product Cognition without Product Member or Project Member grants. Team Owner and Team Member have equal ordinary knowledge rights. Product membership remains useful for Product responsibility and lifecycle semantics, but is not a read ACL or routine PC approval gate. The existing runtime PC gate remains Project Lead / Project Approver at the inspected source baseline and must be migrated separately.
