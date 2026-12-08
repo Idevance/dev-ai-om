@@ -105,3 +105,8 @@ Do not claim any of these validations passed.
 - Do not publish client SDK crates.
 - Do not merge AI-PM #54, deploy services, publish containers or perform production rollout without separate authorization.
 - Resume only after explicit Owner instruction.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Blocked** with Authorization **Suspended**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
