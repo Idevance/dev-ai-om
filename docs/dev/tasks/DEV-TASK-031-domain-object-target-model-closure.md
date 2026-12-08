@@ -1,6 +1,6 @@
 # DEV-TASK-031 — Domain Object Target Model Closure
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: ANALYSIS + DESIGN + DOCUMENTATION + REVIEW
 - Goal: DEV-GOAL-001
 - Priority: P0 for downstream design; not implementation priority
