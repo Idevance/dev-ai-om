@@ -205,6 +205,7 @@ The approval decision is immutable and anchored to the proposal hash and expecte
 
 Recommended policy for detailed design:
 
+- Current implementation fact: `core.product_member` has only `owner` and `member` roles; a Team Member does not automatically become a Product Member. Product membership is explicitly granted per Product.
 - Product Owner is the final authority for formal Product Cognition publication.
 - Product-scoped delegated approvers may approve only within explicit grants and defined governance levels.
 - Product Member may draft and submit proposals; membership alone does not imply approval authority.
