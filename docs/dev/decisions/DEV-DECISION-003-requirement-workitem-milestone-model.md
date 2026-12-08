@@ -7,7 +7,7 @@
 
 ## 1. Problem
 
-The term WorkItem was previously used for two different concepts; this decision separates them:
+The term WorkPackage was previously used for two different concepts; this decision separates them:
 
 1. **WorkPackage** (new product/domain concept): a durable outcome-oriented work aggregate with scope and acceptance conditions. AI-PM continuously organizes and adjusts its work graph, including Tasks, dependencies, human-input requests, risks, decisions and evidence.
 2. **WorkObjectEntry** (conceptual name for the existing `core.work_item` implementation): a registry/activity entry for selected existing domain objects, keyed by `target_type + target_id`. It is not a work aggregate and is not a Task parent. The physical table name `core.work_item` remains unchanged for compatibility pending a separate migration decision.
@@ -41,10 +41,10 @@ These concepts must not be conflated. Existing implementation is evidence of a p
 
 A WorkPackage is a durable work aggregate with an intended delivery outcome. It organizes the work graph needed to achieve that outcome and exposes its overall delivery state.
 
-- A WorkPackage may link to multiple Requirements; a Requirement may link to multiple WorkItems.
-- A WorkItem may organize other WorkItems. The organization relation is many-to-many-capable, not a mandatory single-parent tree.
+- A WorkPackage may link to multiple Requirements; a Requirement may link to multiple WorkPackages.
+- A WorkPackage may organize other WorkPackages. The organization relation is many-to-many-capable, not a mandatory single-parent tree.
 - Each child WorkPackage retains its own outcome, lifecycle, Tasks and acceptance conditions.
-- A WorkItem may have Tasks, dependencies, human-input requests, risks, decisions, blockers and evidence.
+- A WorkPackage may have Tasks, dependencies, human-input requests, risks, decisions, blockers and evidence.
 - AI-PM continuously maintains the work graph. The graph may change as discovery and execution produce new evidence.
 - WorkPackage status and progress are derived from required outcomes, work state, blockers and evidence; do not equate completion with completed-Task count.
 - WorkPackage is not a replacement for Requirement, Task, Milestone, ADR, Issue, Risk or Blocker.
@@ -53,11 +53,11 @@ A WorkPackage is a durable work aggregate with an intended delivery outcome. It 
 
 A Milestone represents a meaningful outcome checkpoint or acceptance boundary, not merely a date or a grouping of Tasks.
 
-- A Milestone may be associated with multiple WorkItems; a WorkItem may contribute to multiple Milestones.
+- A Milestone may be associated with multiple WorkPackages; a WorkPackage may contribute to multiple Milestones.
 - A Milestone has its own outcome/acceptance criteria and, where appropriate, an acceptance authority.
 - Tasks may contribute evidence to a Milestone, but Task-to-Milestone links should not force exclusive ownership.
 - A Milestone is optional. Create one when a meaningful checkpoint, staged acceptance, external deadline or governance boundary exists.
-- A Milestone is not inherently a WorkItem. If a Milestone itself requires a substantial independently managed body of work, that work may be represented by a WorkItem linked to the Milestone.
+- A Milestone is not inherently a WorkPackage. If a Milestone itself requires a substantial independently managed body of work, that work may be represented by a WorkPackage linked to the Milestone.
 - Milestone completion must be supported by evidence and required acceptance, not inferred solely from dates or task counts.
 
 ## 3. Relationship model
@@ -99,8 +99,8 @@ A single person may hold multiple roles, but the responsibilities remain distinc
 
 ## 6. Current implementation evidence and gaps (ai-pm/master @ 3354921c)
 
-- PA-05 and migration 0051 implement `core.work_item` as a registry for selected target objects, not as the WorkItem aggregate described above.
-- `core.work_item_relation` has six current relation types: `implements`, `supports`, `affects`, `blocks`, `derived_from`, `references`. None explicitly captures WorkItem decomposition or contribution to a Milestone.
+- PA-05 and migration 0051 implement `core.work_item` as a registry for selected target objects, not as the WorkPackage aggregate described above.
+- `core.work_item_relation` has six current relation types: `implements`, `supports`, `affects`, `blocks`, `derived_from`, `references`. None explicitly captures WorkPackage decomposition or contribution to a Milestone.
 - The inspected architecture DDL defines `delivery.milestone(id, project_id, name, planned_at, status, revision)` with project-scoped uniqueness. `delivery.task.milestone_id` is nullable and protected by a same-project composite FK. Thus the current schema permits each Task to reference at most one Milestone; it does not model a Task contributing to several Milestones.
 - The inspected baseline DDL for `delivery.requirement` contains identity/title/lifecycle/current-revision fields but no Requirement Owner column. The current `RequirementEntry`/`RequirementRow` and `CreateRequirementRequest` also expose no owner field. Requirement revision confirmation records a human confirmer; lifecycle governance currently refers to project Lead / explicit Approver. No first-class Requirement Owner was observed in these inspected paths. Continue searching for an external ownership relation before declaring the absence exhaustive.
 - Existing Requirement confirmation authority and Requirement Owner are different concepts. A Project Owner/Lead, revision confirmer or Approver must not be silently treated as the Requirement Owner.
@@ -132,3 +132,13 @@ The owner-approved terminology direction is:
 - Do not model WorkPackage as a subtype of WorkObjectEntry or place WorkPackage's Tasks, acceptance criteria, owner or lifecycle inside the registry row.
 
 Relationship vocabulary must distinguish at least: WorkPackage decomposition/organization, WorkPackage-to-Requirement realization, WorkPackage contribution to Milestone, Task execution under WorkPackage, and generic WorkObjectEntry relationships. Reuse of existing PA-05 relation types must be justified semantically; do not overload `implements` or `supports` merely to avoid schema evolution.
+
+## 10. Implementation-boundary recommendation (audit finding)
+
+1. **WorkPackage is a new Delivery aggregate**, not a rename or extension of `core.work_item`. It needs an identity, project scope, outcome, scope/boundary, lifecycle/revision, delivery ownership, and a defined acceptance/evidence contract. Exact columns and state machine remain a design deliverable, not an approved migration.
+2. **WorkObjectEntry remains a cross-domain registry/projection.** Keep the physical table and PA-05 behavior compatible. If WorkPackage needs Activity/Feed participation, register it with a new explicit target type only after the registry contract and target validation are updated. Do not use the registry row as the aggregate root.
+3. **Keep authoritative typed relationships in the owning domain.** WorkPackage-to-Requirement (including the exact Requirement revision/baseline), WorkPackage-to-WorkPackage, WorkPackage-to-Milestone and Task-to-WorkPackage need explicit semantics and integrity. PA-05 generic relationships may supplement navigation/reference, but should not be overloaded to represent decomposition or acceptance contribution.
+4. **Task is execution, not a second delivery aggregate.** Default one primary WorkPackage per Task is a reasonable initial invariant; if shared execution is a real use case, model it explicitly rather than silently permitting ambiguous ownership. Keep Task's independent execution contract and revision snapshots.
+5. **Milestone remains a checkpoint/acceptance boundary.** Current Milestone is too thin to implement the owner-confirmed concept without additive schema and evidence design. Preserve the current red-line human acceptance gate; do not infer acceptance from WorkPackage or Task status.
+6. **Requirement Owner needs a separate responsibility assignment model.** Do not reuse `created_by`, `updated_by`, `human_principal_id`, Project Lead or Approver as a shortcut. Determine whether a direct accountable-owner field plus contributor/reviewer assignments is sufficient, or whether a typed responsibility relation is needed.
+7. Progress should be a derived read model over outcome criteria, Task results, blockers, linked evidence and acceptance decisions. Store snapshots only for reproducibility/cache if necessary; do not make a mutable percentage authoritative.
