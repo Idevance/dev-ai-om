@@ -1,6 +1,6 @@
 # Product Cognition Context and Reference Contract V1
 
-- Status: **Cross-domain context design proposal — not Owner-approved**
+- Status: **Context/reference design baseline; access policy superseded by Team-wide collaboration baseline**
 - Version: V1.1-draft
 - Source baseline: AI-PM master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d
 - Prepared: 2026-12-08
@@ -9,7 +9,7 @@
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> **Decision boundary:** This document defines the proposed request/context and reference-resolution contract against the pinned AI-PM source baseline. PC-PROD-01 and PC-PROD-14A–14C are approved. PC-PROD-15A–15F below are Owner decisions proposed for closure; this document does not authorize API, schema, service, retrieval, UI, event or authorization changes.
+> **Decision boundary:** This document defines the proposed request/context and reference-resolution contract against the pinned AI-PM source baseline. PC-PROD-01 and the historical PC-PROD-14A–14C decision are recorded. The later Team-wide collaboration baseline supersedes Product-Member-only access. PC-PROD-15A–15F below are design recommendations; the Team-wide access rule is now the target policy; this document does not authorize API, schema, service, retrieval, UI, event or authorization changes.
 
 ## 1. Problem statement
 
@@ -79,10 +79,10 @@ Preserve the AI Collaboration Workspace rule that a V1 conversation is bound to 
 
 - A Project-bound session may have no Product selected.
 - If the session invokes Product PC retrieval, proposal creation, approval, publication or a Product PC tool, it must have a selected `product_id`.
-- The UI may preselect a Product only when there is exactly one active Product link that the current human is also a Product Member of. The request must still carry the resolved `product_id`; the server does not authorize from a UI inference.
+- The UI may preselect a Product only when there is exactly one active Product link in the bound Project and it belongs to the same Team context. The request must still carry the resolved `product_id`; the server validates Team membership and does not authorize from a UI inference.
 - If multiple accessible Products are linked to the Project, require explicit Product selection.
 - If no Product is linked, Product PC actions are unavailable from that Project context; Project/ProjC workflows continue.
-- If the Project is linked to a Product but the human is not a Product Member, the Product PC remains inaccessible. Project membership is not a substitute.
+- If the Project is linked to a Product and the caller is an active human member of the Product's owning Team, Product PC is accessible. Product membership and Project membership are not required as additional gates.
 - A Product workspace not anchored to a Project may be supported separately; it does not weaken the rule for Project-bound conversations.
 
 ### 3.3 Server-side validation
@@ -91,7 +91,7 @@ For a Product PC operation, the server must:
 
 1. Resolve `tenant_id` from trusted authentication context.
 2. Load `core.product` by `product_id` and tenant; fail closed if absent or tenant-mismatched.
-3. Validate current human Product membership for approval/publication; apply the broader read policy separately.
+3. Validate active human membership in the Product's owning Team for ordinary read/collaboration and formal human confirmation. Product membership is not required. Apply the Product lifecycle gate to lifecycle-sensitive operations.
 4. Validate Product lifecycle state for the requested action.
 5. If `project_id` is supplied as the active Project context, verify the Project exists in the tenant. If the operation claims Project-specific implementation/source provenance, validate the relevant Product–Project association under the policy below.
 6. Keep the Product owner and origin Project distinct in every query, audit record, outbox event and reference-resolution result.
@@ -177,12 +177,12 @@ A ProjC approver confirms the factual implementation assertion. That confirmatio
 
 ### 6.1 Separate scope filters
 
-- PC retrieval: `tenant_id + product_id`.
-- ProjC retrieval: `tenant_id + project_id`.
-- KB retrieval: follows KB's own current ownership policy; do not force it into Product scope.
+- PC retrieval: `tenant_id + product_id`, with active human membership in the Product's owning Team.
+- ProjC retrieval: `tenant_id + project_id`, with active human membership in the Project's owning Team.
+- KB retrieval: follows KB ownership (target Team scope) and the owning Team's active human membership; current project-bound storage limitations remain an implementation gap.
 - Project execution/Requirements/Tasks/Analysis: remain Project-scoped.
 
-Cross-domain traversal must preserve both scopes and each hop's authority. A Project-to-Product link may make a Product candidate discoverable, but Product membership/visibility must still be checked.
+Cross-domain traversal must preserve both scopes and each hop's authority. A Project-to-Product link may make a Product candidate discoverable, but owning-Team membership/visibility must still be checked.
 
 ### 6.2 AI context assembly
 
@@ -198,8 +198,8 @@ If the selected Product is missing or inaccessible, omit Product PC and return a
 
 ### 6.3 Visualization and visibility
 
-- Product PC nodes are visible according to Product visibility/membership policy.
-- ProjC nodes are visible according to Project visibility/membership policy.
+- Product PC nodes are visible to active human members of the Product's owning Team; Product Member status is not required.
+- ProjC nodes are visible to active human members of the Project's owning Team; Project Member status is not required.
 - A visualization edge crossing Product↔Project domains must validate both endpoints independently.
 - Product membership does not grant access to all linked Projects; Project membership does not grant access to Product PC.
 - Cross-domain visualization must not leak endpoint existence when either side is inaccessible.
@@ -249,12 +249,12 @@ The following is the recommended V1 policy package. These are proposals for Owne
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect only one uniquely linked active Product for which the human is an active Product Member; server validates it | **Pending Owner decision** |
-| PC-PROD-15B | May Project membership grant Product PC read access? | No. Product PC reads require Product-scoped read entitlement; V1 default is active human Product Member. Project membership/link alone grants nothing | **Pending Owner decision** |
+| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect one uniquely linked active Product within the same Team; server validates it | **Recommended target; no permission approval needed** |
+| PC-PROD-15B | What grants ordinary Product PC read access? | Active human membership in the Product's owning Team; no Product Member or Project Member grant required | **SUPERSEDED by Team-wide baseline 2026-12-08** |
 | PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among accessible linked Products; never select first, merge, or fan out. If exactly one linked active Product is accessible, UI may preselect it | **Pending Owner decision** |
 | PC-PROD-15D | What should project_cognition resolve to? | projc.cognition_object; legacy ai.cognition_item explicit and type-restricted only; never fall back to pc.cognition_object | **Verified domain boundary; Owner confirmation requested** |
 | PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **Event contract proposed; Owner confirmation requested** |
-| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Product Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **Pending Owner decision** |
+| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Team Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **Superseded/clarified by Team-wide baseline 2026-12-08** |
 
 ### 9.1 Recommended policy semantics
 
@@ -265,17 +265,17 @@ The following is the recommended V1 policy package. These are proposals for Owne
 - A UI default is a convenience only. Every Product PC API/service call carries product_id, and the server derives tenant and principal from trusted authentication.
 
 **Read and write authorization**
-- V1 Product PC read access is limited to active human Product Members. Product Owner and Product Member have equal ordinary PC read/decision authority; lifecycle/Owner-succession authority remains governed by the Product aggregate.
-- Project membership, Project Lead role, repository access and Product–Project association do not grant Product PC read access.
-- Product membership does not grant access to linked Projects or their ProjC.
-- Approval/publication additionally obey the approved PC-PROD-14A–14C rules and the still-open lifecycle/self-approval details PC-PROD-14D–14F.
-- AI retrieval must execute under the caller's validated Product entitlement; an agent's service identity must not broaden the human's visibility.
+- V1 Product PC read and ordinary collaboration access is available to active human members of the Product's owning Team. Product Member and Project Member rows are not required.
+- Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
+- Product/Project membership roles do not grant or restrict ordinary Team-member visibility; they remain responsibility/assignment/lifecycle metadata.
+- Any active human Team Member may approve/reject and publish ordinary Product PC proposals; one human confirmation is sufficient, including author self-confirmation.
+- AI retrieval must execute under the caller's validated Team/tenant context; an agent's service identity must not broaden visibility. Agent execution remains separately bound to its Project assignment.
 
 **Multiple Product associations**
 - A Project linked to multiple Products never causes implicit fan-out, cross-Product merging or “first link wins”.
 - The user explicitly chooses one accessible Product for a Product PC operation.
 - If exactly one active linked Product is accessible to the current human, the UI may preselect it; server validation remains mandatory.
-- If zero Products are accessible, Product PC is unavailable from that Project session. If multiple are accessible, selection is required.
+- If zero same-Team Products are linked, Product PC is unavailable from that Project session. If multiple same-Team Products are linked, selection is required.
 - A Product PC result set is always filtered to one tenant_id + product_id; sibling Product records are never included.
 
 **Domain reference resolution**
@@ -309,3 +309,21 @@ This proposal does not authorize:
 - Publishing Product Cognition or approving implementation relationships.
 
 The Product approval authority boundary PC-PROD-14A–14C is approved. The remaining Owner decision is to approve or amend the PC-PROD-15A–15F recommendations above. After that, the next design stage is the physical/API/event contract, still without implementation authorization.
+
+
+## 11. Owner direction update — Team-wide context and access
+
+The [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) is the governing target access policy.
+
+- Team is the ordinary collaboration boundary. An active human Team Member can read and collaborate across all Products and Projects owned by that Team.
+- Product Member and Project Member membership are not prerequisites for ordinary PC/ProjC/KB reads or ordinary human collaboration.
+- PC operations still require an explicit product_id so that the semantic owner is unambiguous. The server validates that the caller belongs to the Product's owning Team.
+- A Project-bound AI session may preselect a Product only when exactly one active linked Product belongs to the same Team. Multiple Products require explicit selection; no fan-out or implicit merge.
+- Product PC approval/publication is available to any active human Team Member of the owning Team. One human confirmation is enough; author self-confirmation is allowed. AI/service principals cannot perform formal human confirmation.
+- Product–Project links remain association/provenance, not read grants or ownership. An active link is required for new Project-originated implementation/evidence assertions, not for Team Members to read Product PC.
+- ProjC remains Project-owned. Team Members of that Project's owning Team can read it; Project roles do not create a second access barrier.
+- KB's target owner scope is Team. Existing kb.document / kb.memory project-bound persistence and project-member visibility are implementation gaps to be addressed in the source audit.
+
+### Superseded proposal items
+
+PC-PROD-15B's Product-Member-only read restriction is superseded. The prior Product-Member qualification in 15A/15F is replaced by owning-Team membership. PC-PROD-15C multi-Product explicit selection, 15D typed domain resolution, 15E Product-addressed events and the association/evidence semantics of 15F remain valid target design constraints.
