@@ -387,7 +387,7 @@ No destructive down migration. Recovery is forward repair / compensating record 
 ## 10. Index and migration-runner strategy
 
 - Ordinary DDL, FK additions, triggers and check constraints use transactional migrations where supported.
-- Large-table indexes may use `CREATE INDEX CONCURRENTLY` only in a dedicated SQLx non-transactional migration (SQLx `-- no-transaction` marker), one concurrent index operation per migration.
+- Large-table indexes may use `CREATE INDEX CONCURRENTLY` only after SQLx 0.8.6 parser/runner support for the `-- no-transaction` marker is verified in the exact build and staging rehearsal; isolate each concurrent index operation in its own migration. If not verified, use an explicitly operator-run migration stage with a supported mechanism.
 - Before retrying a failed concurrent build, inspect and drop only the invalid index created by that migration; never blindly drop an index with a valid constraint dependency.
 - Validate FKs with `NOT VALID` then `VALIDATE CONSTRAINT` when appropriate and after checking lock behavior.
 - Confirm exact SQLx version and migration embedding behavior from current Cargo.lock/build before using the marker.
@@ -560,3 +560,20 @@ The current source confirms four independent Task creation writers:
 Repository Import's approved apply path is a proposal producer that converges on `CreateTasks`; it is not a fifth independent Task SQL writer. Discovery converges on `pm_write::create_task`; it is not a separate writer.
 
 The producer rollout gate must test all four actual writers, plus the two upstream producer integrations (Discovery and Repository Import) to prove they preserve the required identity through their shared writer. TaskPlan must pin `primary_work_package_id` in the approved revision content/hash and insert Task + Primary assignment in the same transaction.
+
+
+### 12.15 Principal activation / deactivation writer inventory
+
+The source search identified these production principal-state paths:
+- `crates/pm-infrastructure/src/repo_platform_ops.rs::set_principal_active` updates `core.principal.is_active` directly through the pool. It excludes `kind='service'` and checks tenant membership, but it currently has no explicit transaction/row-lock protocol with Requirement/WorkPackage Owner assignments.
+- `crates/pm-application/src/team_onboarding.rs` sets `is_active=true` in team creation, invitation acceptance and invitation-link redemption transactions.
+- Authentication provisioning inserts new `core.principal` rows with `kind='human'` and an initial active flag; it does not convert an existing principal's kind in the inspected production path.
+- No production `UPDATE core.principal SET kind=...` writer was found in the source search. A frontend E2E helper does mutate kind for test setup; database guards must still protect against direct SQL/test/admin changes.
+
+Required protocol:
+1. Every active-state or kind mutation must acquire the same principal-row lock used by Owner assignment.
+2. A transition from active-human to inactive or non-human must fail while the principal owns any current Requirement or WorkPackage, unless the transaction atomically replaces all such Owners.
+3. Owner assignment must lock the principal row, verify `is_active=true AND kind='human'`, then serialize with the aggregate root before inserting/replacing the responsibility.
+4. The lock order must be identical across `repo_platform_ops`, team onboarding and responsibility services. Prefer principal row lock before aggregate lock, but validate against all existing paths and deadlock tests before freezing.
+5. Move the current pool-level deactivation update to a transaction/service boundary that can enforce this protocol; a trigger that merely reads principal state without taking the shared row lock is insufficient.
+
