@@ -1,6 +1,6 @@
 # DEV-PLAN-005 — WorkPackage Application Service Contract V0.5
 
-- Status: **PROPOSED APPLICATION CONTRACT — NOT APPROVED — NOT IMPLEMENTATION AUTHORIZATION**
+- Status: **APPROVED APPLICATION-SERVICE DESIGN BASELINE — NOT IMPLEMENTATION AUTHORIZATION**
 - Version: 0.5
 - Date: 2026-12-08
 - Supersedes: [DEV-PLAN-005 V0.4](DEV-PLAN-005-workpackage-application-service-contract-v0.4.md), V0.3, V0.2 and V0.1 (retained for history)
@@ -11,7 +11,7 @@
 - Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> V0.5 incorporates the independent review corrections and the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
+> V0.5 incorporates the independent review corrections and the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is an Owner-approved application-service design baseline. It is not executable DDL, source implementation, migration authorization or Task activation.
 
 ## 1. Purpose and authority
 
@@ -19,10 +19,10 @@ This contract defines application-service boundaries and transactional behavior 
 
 Authority order:
 
-1. DEV-DECISION-003 §§17 and 23–27 — confirmed business rules.
+1. DEV-DECISION-003 §§17 and 23–28 — confirmed business rules and V0.5 service-contract approval.
 2. DEV-PLAN-002 V1.1 — approved logical persistence baseline.
-3. DEV-PLAN-005 — proposed application-service contract, pending Owner approval.
-4. DEV-PLAN-004 / 003 — proposed physical implementation designs.
+3. DEV-PLAN-005 V0.5 — Owner-approved application-service design baseline.
+4. DEV-PLAN-004 / 003 — proposed physical implementation designs; not approved.
 5. Current source — evidence of implementation reality, not authority to weaken target behavior.
 
 The contract does not authorize source changes, SQL, migrations, API/MCP/UI/Outbox changes, production operations, implementation Task creation/activation, merge, release or deployment.
@@ -349,7 +349,7 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 
 - DEV-PLAN-002 V1.1 remains the Owner-approved logical persistence baseline.
 - DEV-PLAN-003 V0.2 and DEV-PLAN-004 V0.2 remain proposed technical designs.
-- This DEV-PLAN-005 V0.5 is proposed and **not approved**.
+- This DEV-PLAN-005 V0.5 is **Owner-approved as an application-service design baseline** under DEV-DECISION-003 §28. It does not approve DEV-PLAN-004, executable DDL, source implementation, migration or deployment.
 - The Owner-approved outcome reopening decision is recorded in DEV-DECISION-003 §24. Broad project-member collaboration and Owner replacement authorization are recorded in §§25–26. Milestone baseline approval, acceptance and reopening authorization are recorded in §27.
 - No source code, SQL, database schema, migration, REST/MCP/UI/Outbox runtime, production database or deployment was changed.
 - No migration number was allocated.
