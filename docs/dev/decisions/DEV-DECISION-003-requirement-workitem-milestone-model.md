@@ -478,3 +478,22 @@ The Project Owner approved the proposed default rule for `outcome_achieved`:
 6. Reopen does not itself assert that the prior outcome was false; it records that work is explicitly resumed under the stated reason. The read model must show the previous achieved outcome and the later reopen as separate history.
 
 This decision closes the business-semantics question for reopening an achieved WorkPackage. It does not yet define the complete lifecycle transition graph, exact evidence invalidation schema, permission grant names, or cancellation/supersession preconditions. Those remain technical contract gates. It does not approve DEV-PLAN-005, executable DDL, source changes, migrations, API/MCP/UI/Outbox changes, or implementation.
+
+
+## 25. Owner decision — broad project-member authorization for responsibility changes (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Project Owner clarified that Idevance targets small teams whose members share substantial product and project context, including through offline communication. Permission design must therefore favor low-friction collaboration and must not impose enterprise-style role/grant administration for ordinary project work.
+
+For Requirement and WorkPackage Accountable Owner assignment:
+
+1. Any active human member of the same project may create or replace the Accountable Owner assignment. Project membership is the authorization boundary; no dedicated Owner-management grant is required.
+2. The current Accountable Owner does not have an exclusive veto or approval right over replacement. A separate project-lead/manager approval is not required.
+3. No additional approval workflow or mandatory reason field is required for this ordinary responsibility change. The system still records actor, time, target aggregate, previous Owner and new Owner in the audit/history record; a reason may be supplied but is optional.
+4. The assignment replacement remains atomic and revision/concurrency guarded. The exactly-one-current-active-human Owner invariant in §23 is unchanged.
+5. Only an active human project member qualifies under this rule. Tenant/project isolation and membership validity are still enforced. This rule does not grant project access to non-members or turn an AI agent/service principal into a human Owner.
+
+General authorization design principle: default to broad permissions for active project members for ordinary collaborative project operations; introduce extra grants, approval steps or role complexity only where a specific protected business boundary or explicit safety requirement justifies it. Existing hard gates for protected Milestone acceptance and other explicitly protected approvals are not silently removed by this decision; any broader change to those gates requires a separate explicit decision.
+
+This decision resolves the Owner replacement authorization question in DEV-PLAN-005 §7. It does not authorize source/schema/migration/API/MCP/UI/Outbox implementation or deployment.
