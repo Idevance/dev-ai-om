@@ -56,3 +56,23 @@ Owner instruction “好的，请继续” authorizes this bounded documentation
 ## 7. Status log
 
 - 2026-12-09: Created after the Task lifecycle audit identified legacy status values, missing metadata, a stale conflicting state in DEV-TASK-030, and duplicated status views. Documentation-only normalization started.
+
+
+## 8. Execution log
+
+### 2026-12-09 — Lifecycle metadata normalization
+
+- Added canonical Status / Authorization / Last Updated / Execution Links fields to legacy Task records DEV-TASK-001–008, DEV-TASK-010–014, DEV-TASK-016–022, and DEV-TASK-023–037 where absent or non-canonical.
+- DEV-TASK-038 already carried the required lifecycle fields; DEV-TASK-030 already carried them and its stale §11 `In Progress` sentence was explicitly marked as a superseded historical snapshot. Its canonical state remains **Ready / Authorized**.
+- Mapped the old `Active` values for DEV-TASK-001–006 to **In Progress / Authorized** because their task records document ongoing discovery and unresolved acceptance work. DEV-TASK-007 was normalized without changing its test-only scope.
+- Classified DEV-TASK-008, 016, 017, 019 and 023 as **In Review** where deliverables/evidence exist but the Task's own review or acceptance gate remains open. Task 022 remains **In Progress** because the conditional design findings require further design work.
+- Kept inactive portfolio Tasks Proposed / Not Authorized; DEV-TASK-029 is Blocked / Suspended; completed SDK consolidation Tasks 024/025 remain Completed / Authorized.
+- Created [TASK-TEMPLATE.md](TASK-TEMPLATE.md), added lifecycle rules and template guidance to this README, registered DEV-TASK-022, and reconciled the Task Register.
+- Updated [STATUS-BOARD.md](STATUS-BOARD.md) with a distinct In Review queue. The board remains a concise operational view; individual Task files remain authoritative.
+- DEV-TASK-009 and DEV-TASK-015 have references in historical records but no corresponding Task file was found in the current Task register/search results. No placeholder Task was invented. Confirm whether these IDs were intentionally retired or their records are stored elsewhere before further registration.
+
+### 2026-12-09 — Remaining validation
+
+- Recheck every Task file for canonical field presence and allowed values.
+- Verify README / STATUS-BOARD consistency against individual Task files.
+- Confirm the missing-ID observations and inspect any unindexed Task files before closing this Task.
