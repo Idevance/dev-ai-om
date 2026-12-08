@@ -74,23 +74,23 @@ Therefore, Q-PC-08 must be superseded for Product-scoped PC. Project Lead and Pr
 
 ## 3. Governance principles
 
-1. **Authority follows the owning aggregate.** Product Cognition approval is authorized by Product membership, not Project membership.
-2. **Membership is explicit.** Only a current Product Member (including Product Owner) can act as a Product PC approver under the recommended V1 model.
-3. **Owner and Member role semantics remain consistent.** Product Owner's special authority remains lifecycle and Owner-succession authority; ordinary Product business decisions remain available to Product Members.
-4. **Human-only formalization.** Agent and service principals may draft/submit within their capabilities but may not approve, reject or publish.
-5. **No implicit cross-domain authority.** Project Lead, Project Approver, Team Owner and repository maintainer roles do not confer Product PC authority.
-6. **Approval is not publication.** Product approval is a human decision fact; publication remains a separate guarded transaction that creates a Product cognition version.
-7. **Fail closed.** Missing Product, inactive membership, non-human principal, invalid Product lifecycle state or unresolved authorization must reject formal actions.
-8. **Historical decisions remain immutable.** The actor, Product, proposal hash, expected Product version, decision, reason and timestamp must remain auditable.
+1. **Authority follows the owning aggregate.** Product Cognition is owned by Product; ordinary human access and confirmation follow the Product's owning Team.
+2. **Team membership is sufficient.** Any active human Team Member in the owning Team may perform ordinary PC confirmation; Product Member and Project Member rows are not required.
+3. **Low-friction confirmation.** One human confirmation is sufficient, including author self-confirmation; no additional grant or quorum is required in V1.
+4. **Human-only formalization.** Agent and service principals may draft/submit within their capabilities but may not approve, reject or publish as a human.
+5. **No implicit cross-Team authority.** Team membership does not grant access to another Team's Product; Project/Product associations do not transfer Team membership.
+6. **Approval is not publication.** The human decision remains an immutable fact; publication is a separate guarded transaction that creates a Product cognition version.
+7. **Fail closed.** Missing Product, inactive human/Team membership, wrong tenant, invalid Product lifecycle state or unresolved authorization must reject formal actions.
+8. **Historical decisions remain immutable.** Actor, Team, Product, proposal hash, expected Product version, decision, reason and timestamp remain auditable.
 
 ## 4. Authority options
 
 | Option | Rule | Advantages | Costs / risks | Assessment |
 |---|---|---|---|---|
-| A. Product Member authority | Any active Product Member (Owner or Member) may approve/reject and publish; human-only | Matches existing Product role semantics; simple; no new grant model; avoids Project authority leakage | A Member can approve high-impact Product cognition changes; relies on explicit membership governance | **Recommended V1** |
-| B. Product Owner only | Only Product Owner may approve/reject and publish | Strong central control | Conflicts with current rule that Members hold ordinary business-decision authority; may bottleneck Product work; requires Owner availability | Not recommended as default |
-| C. Product Member + explicit PC Approver grant | Members may propose; Product Owner and explicit Product-scoped PC Approvers may approve | Fine-grained delegation, including non-members if explicitly allowed | Adds a new grant aggregate, grant/revoke lifecycle, audit, membership qualification, expiry/revocation and race semantics | Possible later extension |
-| D. Risk/governance-level quorum | L1 can be approved by one Member; selected L2/high-risk types require Owner or multiple approvers | Stronger governance for high-impact changes | More complex quorum, abstention, revocation, proposal freeze and partial-decision state machine; current schema assumes one approval row | Future option; not V1 |
+| A. Owning-Team human authority | Any active human Team Member may approve/reject and publish; one confirmation; author may confirm | Simplest rule; no Product membership check or extra grants; fits small-team collaboration | Any Team Member can formalize ordinary Product knowledge; relies on Team membership and immutable audit | **Recommended target V1** |
+| B. Product Owner only | Only Product Owner may approve/reject and publish | Strong central control | Creates bottleneck and unnecessary permission ceremony for ordinary knowledge | Not recommended |
+| C. Product Member + explicit PC Approver grant | Product Members may propose; Product-scoped PC Approvers may approve | Fine-grained delegation | Adds grant lifecycle and administrative burden | Rejected for V1 |
+| D. Risk/governance-level quorum | Selected types require Owner or multiple approvers | Stronger governance | Adds quorum state machine and approval bottlenecks | Rejected for V1 absent concrete risk |
 
 ## 5. Recommended V1 authority model
 
@@ -108,8 +108,8 @@ Both Team Owner and Team Member qualify equally for ordinary PC decisions. Produ
 
 ### 5.2 Approval and publication
 
-- Approve/reject: any eligible Product Member may decide a submitted proposal.
-- Publish: any eligible Product Member may execute the publication transaction after the proposal has an approved decision and all hash/version/closure checks pass.
+- Approve/reject: any eligible human Team Member may decide a submitted proposal.
+- Publish: any eligible human Team Member may execute the publication transaction after the proposal has an approved decision and all hash/version/closure checks pass.
 - The approver and publisher may be the same or different eligible Team Members.
 - One approved decision is sufficient in V1; no multi-approver quorum is introduced.
 - Owning-Team membership and active Team/principal state are rechecked at the time of each formal action. A person removed from the Team cannot perform a later action.
@@ -120,7 +120,7 @@ Both Team Owner and Team Member qualify equally for ordinary PC decisions. Produ
 
 The Product aggregate's lifecycle/state gate must be evaluated independently from membership:
 
-- A principal may be a valid Product Member and still be blocked if the Product is not in a state that accepts new formal cognition decisions.
+- A principal may be a valid Team Member and still be blocked if the Product is not in a state that accepts new formal cognition decisions.
 - The Product PC service must not infer Product state from the state of any linked Project.
 - Historical PC reads remain available subject to normal visibility rules.
 - Exact allowed Product states for draft, submit, approve, reject and publish must match the canonical Product lifecycle contract; do not invent a second PC-specific lifecycle.
@@ -128,7 +128,7 @@ The Product aggregate's lifecycle/state gate must be evaluated independently fro
 ### 5.4 AI and service principals
 
 - AI may create draft cognition objects/revisions and submit proposals only through explicitly authorized capabilities.
-- AI cannot approve, reject, publish, resolve a formal Product cognition conflict or impersonate a Product Member.
+- AI cannot approve, reject, publish, resolve a formal Product cognition conflict or impersonate a human Team Member.
 - Service principals cannot substitute for human approval.
 - An AI-generated proposal must retain its agent/source provenance even after a human approves it.
 
@@ -136,9 +136,7 @@ The Product aggregate's lifecycle/state gate must be evaluated independently fro
 
 V1 does not add a Product PC Approver grant table or require Product Member membership. Any active human Team Member in the owning Team is eligible; no external delegated-reviewer grant is needed.
 
-If a future Product needs an external domain expert who is not a Product Member, the Owner must explicitly decide whether to:
-- add that person as a Product Member; or
-- introduce a Product-scoped, narrowly scoped PC approval grant.
+A person outside the owning Team does not receive access by Product association. Cross-Team collaboration is out of V1; do not add a special reviewer grant to bypass the Team boundary.
 
 Do not reuse `core.approver_grant`: it is Project-scoped and its current membership qualification is tied to `core.project_member`.
 
@@ -162,7 +160,7 @@ The target approval record should be Product-anchored and retain at least:
 - an auditable authority basis (for V1: `product_member`) and role snapshot at decision time;
 - trusted interaction/client/authentication context through the existing audit mechanism.
 
-The role snapshot is historical audit metadata, not an authorization cache. Current membership must be rechecked for every new formal action.
+The Team membership snapshot is historical audit metadata, not an authorization cache. Current membership must be rechecked for every new formal action.
 
 The same Product authority rule applies to Product-level conflict resolution if conflict resolution changes formal Product cognition. A conflict record may be Project-originated, but its Product-level resolution is governed by Product membership. Project-origin-only conflicts remain within their owning Project domain.
 
