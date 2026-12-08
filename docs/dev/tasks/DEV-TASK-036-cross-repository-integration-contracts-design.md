@@ -6,7 +6,9 @@
 - Priority: P1
 - Repositories: ai-pm, sem, artifact-service, Runner client/daemon and MCP integration; design authority dev-ai-om
 - Dependencies: DEV-TASK-002/003/004/006 refreshed against current default branches; SEM PR #28 protocol gates and Runner PR #35 acceptance state revalidated; DEV-TASK-031 domain boundaries accepted
-- Authorization: read-only audits and design documentation only
+- Authorization: **Not Authorized** — proposed discovery/design Task; read-only audits and design documentation only after activation
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on refreshed DEV-TASK-002/003/004/006 baselines and DEV-TASK-031 acceptance
 
 ## Objective
 
