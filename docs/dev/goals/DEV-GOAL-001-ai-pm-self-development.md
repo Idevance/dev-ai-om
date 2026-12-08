@@ -1,10 +1,11 @@
 # DEV-GOAL-001 — 持续开发与完善 AI-PM
 
-- Status: Active (project-level development Goal; detailed plan pending)
+- Status: Active (project-level development Goal; Milestones and detailed plan proposed)
 - Trigger: Human-directed project dogfooding decision, 2026-12-06
 - Owner: Human goal owner; AI management responsibility is simulated until runtime capabilities exist
 - Repository: luqizheng/ai-pm
-- Baseline commit: 07f8197bbd47608716669591f9dc2c56bd635efd
+- Historical trigger baseline: 07f8197bbd47608716669591f9dc2c56bd635efd
+- Current ecosystem planning baseline: [AI-PM Ecosystem Baseline V1.0](../../capabilities/ai-pm-ecosystem-baseline-v1.0-draft.md), merged to dev-ai-om/main at 31a3f72720077ddc770d6b3cbddced0519b71a60
 
 ## Goal
 持续开发和完善 AI-PM，使其成为符合已确认产品定位的 AI-native 项目管理与工作编排平台：人类管理目标并掌握授权和最终结果，AI-PM 理解目标、管理工作、组织协作并推进项目，成熟外部 Agent 完成专业执行。AI-PM 自身开发也采用其计划实现的 Goal-driven、Human-triggered / AI-driven 管理方式，以本项目作为首个 dogfooding 项目。
@@ -27,11 +28,16 @@ Out of scope unless separately authorized: 擅自改变已确认产品目标或�
 正式架构决策变更、权限/安全边界变化、破坏性或不可逆操作、生产环境操作、外部承诺、发布和最终验收仍需人类明确审批。
 
 ## Current proposed requirements and work
-
 - [DEV-REQ-001 — Conversation-to-Work Intelligence](../requirements/DEV-REQ-001-conversation-to-work-intelligence.md) → [DEV-WI-001](../work-items/DEV-WI-001-conversation-to-work-intelligence.md)
 - [DEV-REQ-002 — Repository and Task Workspace Lifecycle](../requirements/DEV-REQ-002-repository-workspace-lifecycle.md) → [DEV-WI-002](../work-items/DEV-WI-002-repository-workspace-lifecycle.md)
 
 These are proposed development records derived from owner discussion. They do not represent approved runtime architecture or implementation authorization. Related discovery/design Tasks are indexed in docs/dev/tasks/README.md.
+
+## Milestones and plan
+- [DEV-GOAL-001 Milestone Register](../milestones/DEV-GOAL-001-milestones.md) — M0–M8 candidate sequence, Proposed.
+- [DEV-PLAN-001 — AI-PM Ecosystem Development Plan](../plans/DEV-PLAN-001-ai-pm-ecosystem-development-plan.md) — Draft 0.1, Proposed pending Owner review and approval.
+
+The plan converts the merged seven-repository baseline into a dependency-oriented proposal. It does not activate Milestones or authorize implementation Tasks, PR merges, protocol freeze, deployment, release or final acceptance.
 
 ## Success and acceptance
 最终成功条件由 Planner 调查产品定位、已确认架构、当前代码、测试和实际运行状态后提出可验证的分阶段验收方案，并由人类确认。
@@ -41,13 +47,7 @@ These are proposed development records derived from owner discussion. They do no
 ## Constraints
 产品长期适用范围为 any；AI 自主程度为 adaptive；第一性对象为 Goal。近期重心遵循已确认的 AI-PM 产品定位和软件开发管理首期范围，不因长期愿景无限扩张。人类负责 Goal、授权、专业判断、关键确认和最终验收；AI 管理工作，外部成熟 Agent 执行专业工作。置信度不能替代授权；任务完成声明不能替代验证证据。正式架构以 https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ 有效决策为准。
 
-## Open items for Planner
-- 建立当前产品能力与已批准目标架构的覆盖矩阵。
-- 调查实现、CI、运行环境和 PR 状态，区分已实现、部分实现、设计中、未开始及阻断。
-- 识别最高价值和最高风险工作，而非按目录或文档数量排序。
-- 提出分阶段 Milestones / Requirements / Plans，标注依赖、风险、估算依据和需人类决策项。
-- 确认后续阶段可验证的成功标准。
-
 Change history:
 - 2026-12-06 — 首个 dogfooding Goal 建立；初始授权限于开发管理文档和项目调查/规划。
 - 2026-12-07 — 登记 DEV-REQ-001/002、DEV-WI-001/002、DEV-TASK-010–014 和两项 owner-discussed working directions；均保持 Proposed / approval pending。
+- 2026-12-08 — 合并七仓库 Ecosystem Baseline V1.0；新增 M0–M8 Milestone proposal 与 DEV-PLAN-001 Draft 0.1，均等待 Owner 审查/批准。
