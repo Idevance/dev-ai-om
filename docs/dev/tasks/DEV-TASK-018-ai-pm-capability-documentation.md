@@ -287,3 +287,5 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 - Reconciled the intended successor map: Linux Runner's plan explicitly designates the old AI-PM Runner process engine as its reuse foundation while replacing the AI-PM self-claim/MCP/CPK control plane with SEM; Windows Runner is a separate C#/.NET 10 WPF Supervisor; SEM's Runner Data Channel remains Draft; SMARK-MCP remains a separate gateway shell. This is a staged refactor, not a completed one-for-one repository move.
 - Flagged protocol-document drift: Windows Runner's SEM integration document still specifies WSS, while SEM main defers persistent WSS to SEM 2.0 and the later HTTP Data Channel V1 is still Draft. Linux separately gates identity and dispatch. No bilateral Runner protocol is yet proven integrated on all default branches.
+
+- Follow-up check for Artifact Service PR #34 head `f87e0eddd1` confirmed fmt, PostgreSQL 16 build/test/clippy and Docker/compose all succeeded. The PR remains Draft; green CI is not merge/release/deployment acceptance.
