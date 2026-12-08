@@ -13,7 +13,7 @@
 The current implementation is materially narrower than the Owner's desired low-friction collaboration model.
 
 The recommended target is **Team-wide human collaboration**:
-- Any active human Team Member may read and ordinarily collaborate across the Team's Products, Projects, PC, ProjC and KB assets.
+- Any human principal with a current Team Member row and active principal may read and ordinarily collaborate across the Team's Products, Projects, PC, ProjC and KB assets.
 - Product Member and Project Member records remain useful for ownership, responsibility, assignment and reporting, but are not routine read ACLs or knowledge-confirmation prerequisites.
 - One active human Team Member may confirm/publish ordinary PC and KB knowledge; author self-confirmation is allowed.
 - AI/Agent/Service principals may prepare drafts/proposals within their explicit execution scope, but cannot perform formal human confirmation.
@@ -119,7 +119,7 @@ Source:
 
 ### 4.1 Team as the ordinary human collaboration boundary
 
-- Every Project has exactly one owning Team in V1.
+- Every Project has exactly one owning Team in V1. The current Team schema has no Team lifecycle/status column; membership validity is represented by the current team_member row and principal.is_active.
 - Every Product already has one owning Team.
 - PC inherits its Product's Team access boundary.
 - ProjC inherits its Project's Team access boundary.
@@ -128,7 +128,7 @@ Source:
 - Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights.
 - Product Member and Project Member records remain for responsibility, assignment, reporting and aggregate-specific lifecycle semantics, not ordinary read ACLs.
 
-**Project-Team ownership recommendation:** add a required team_id to core.project (with same-Tenant composite integrity) as the canonical owning Team. Do not infer Project ownership from whichever Product link happens to be traversed. A Product–Project link remains a business association and does not itself grant access. Cross-Team sharing is out of V1; it can be added later only for a demonstrated need.
+**Project-Team ownership recommendation:** add a required team_id to core.project (with same-Tenant composite integrity) as the canonical owning Team. The current project schema has no such field. Existing Projects need a one-time ownership reconciliation before backfill: use linked Products only when all linked Product owners resolve to the same Team; otherwise do not guess and require an explicit Owner mapping. Do not infer Project ownership from whichever Product link happens to be traversed. A Product–Project link remains a business association and does not itself grant access. Cross-Team sharing is out of V1; it can be added later only for a demonstrated need.
 
 ### 4.2 Ordinary knowledge confirmation
 
