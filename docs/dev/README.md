@@ -19,6 +19,7 @@
 | 目录 | 用途 |
 |---|---|
 | goals/ | 人类触发的工作委托及目标边界 |
+| milestones/ | Goal 级阶段性交付点、状态和验收边界 |
 | projects/ | DEV-GOAL-001 管理的关联项目与 Git 仓库登记（SEM、Runner、Artifact、LMMS、MCP） |
 | requirements/ | 达成 Goal 的条件、能力、约束和验收条件 |
 | plans/ | 阶段计划、依赖、顺序、资源与调整 |
