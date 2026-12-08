@@ -676,7 +676,7 @@ This is an anchor inventory, not a ready-to-run migration. Existing duplicates, 
 
 PostgreSQL `CHECK` constraints cannot express cross-row cardinality. The following invariants require deferred constraint triggers or a single privileged transactional write function plus defensive triggers.
 
-### 5.1 Exactly-one Owner
+### 6.1 Exactly-one Owner
 
 Install deferred constraint triggers on:
 - `delivery.requirement` INSERT/DELETE (and lifecycle changes if they affect persistence eligibility);
@@ -692,13 +692,13 @@ At commit, validate every affected typed object:
 
 For responsibility UPDATE, validate both OLD and NEW parent identities. For root INSERT, validate the newly inserted root. Root deletion is normally blocked by RESTRICT FKs and is not a supported lifecycle operation.
 
-### 5.2 Principal eligibility serialization
+### 6.2 Principal eligibility serialization
 
 Principal lifecycle triggers must reject deactivation or non-human kind change while current Owner assignments exist. The responsibility service and principal lifecycle service must use the shared principal-first lock order in §3.10. The existing `repo_platform_ops::set_principal_active` direct pool update must be moved behind this transaction boundary before Owner enforcement.
 
 Do not rely on an eligibility SELECT without a row lock. Direct SQL must not bypass the principal trigger.
 
-### 5.3 Task Primary assignment final-state guard
+### 6.3 Task Primary assignment final-state guard
 
 Install deferred constraint triggers on both:
 - `delivery.task` INSERT/UPDATE of classification;
@@ -711,11 +711,11 @@ For assignment UPDATE/DELETE validate both OLD and NEW task IDs. At commit, lock
 
 The Task row lock serializes final-state validation. Task and assignment must be inserted in one transaction. Task deletion remains RESTRICTed or must use a narrowly scoped compensation function that deletes the assignment and Task atomically after verifying no other durable references.
 
-### 5.4 DAG cycle guard
+### 6.4 DAG cycle guard
 
 Use a transaction-scoped project advisory lock derived from both tenant and project UUIDs. The database trigger/write function acquires the lock before recursive reachability check and mutation. All edge writers must use the same lock namespace. An application-only recursive query is not sufficient.
 
-### 5.5 WorkPackage outcome transition guard
+### 6.5 WorkPackage outcome transition guard
 
 A transition to `outcome_achieved` must lock the WorkPackage root and verify:
 - current revision pointer identifies the active baseline;
@@ -726,7 +726,7 @@ A transition to `outcome_achieved` must lock the WorkPackage root and verify:
 
 The transition and root revision CAS happen in one transaction. WorkPackage does not gain a formal accepted state.
 
-### 5.6 Milestone acceptance guard
+### 6.6 Milestone acceptance guard
 
 The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. It must:
 1. Require trusted `RedlineApproval` execution source and active human actor.
@@ -789,7 +789,7 @@ Approval decision replay must return the previously persisted acceptance receipt
 1. Exact source-domain evidence adapter contract for each evidence_domain/evidence_type.
 2. **Resolved by DEV-PLAN-006 V0.2:** evidence invalidation uses a dedicated append-only `work_package_evidence_invalidation` table; do not collapse it into mutable evidence-row status or a generic event log.
 3. Keep WorkPackage Outcome, Task delivery-review verdicts and Milestone acceptance as separate aggregates/tables. Inspect all existing tables before final DDL to ensure no existing Task verdict or generic approval table is reused with conflicting semantics.
-4. Exact DB function/trigger split and privilege model, including direct DML permissions.
+4. Function/trigger responsibilities and lock order are specified in §3.19; exact runtime role names, grants and ownership must be verified during M0 preflight.
 5. Whether all root/document identity writes can share the existing Git document coordination service without creating a second document store.
 6. Exact advisory lock key derivation and concurrency benchmark.
 7. Actual target DB catalog, data duplicates, table sizes, lock budget and RLS behavior.
@@ -851,30 +851,15 @@ The WorkPackage model now contains the original 14 logical tables plus these fou
 
 The four additions are not generic workflow tables. They respectively preserve append-only evidence invalidation events, immutable evaluation headers, per-criterion results and exact criterion/evidence mappings. DEV-PLAN-006 V0.2 is the semantic authority for their complete field and lifecycle contract. This V0.3 translates that contract into physical keys, FKs, indexes, triggers and migration ordering.
 
-### 13.2 Extension of `delivery.work_package_evidence` — opaque source identity
+### 13.2 Extension of `delivery.work_package_evidence` — consolidated in §3.4
 
-The UUID-only polymorphic source target sketched in §3.4 is superseded. The evidence row must carry:
-- `evidence_domain`, `evidence_type`;
-- canonical opaque `source_object_key` and required `source_revision_key` (text, not assumed UUID);
-- optional `source_locator` (display/navigation only; never identity or authority);
-- source content/manifest hash where required by source type;
-- source authority state/reference;
-- adapter contract version and validation timestamp;
-- trusted recorder, recorded timestamp, operation ID and rationale.
-
-The row remains scoped by tenant, project, WorkPackage, exact WorkPackage Revision and outcome criterion. No generic polymorphic FK is attempted. A trusted source adapter must prove source identity, scope, authority and visibility before recording. Changed source revision/hash creates a new evidence row. Evidence rows are immutable; same operation ID with the same payload returns the original row and a changed payload rejects.
+The complete column/type/key/FK/index/immutability definition is now consolidated in §3.4. This normative overlay confirms that external source identity uses opaque typed `source_object_key` and `source_revision_key` text fields; there is no UUID-only polymorphic target and no generic cross-domain FK.
 
 Source keys are canonical adapter-owned opaque identifiers. Repository commit SHA, Artifact version key, Knowledge revision key and human-confirmation operation identity need not share a UUID format. A URL/locator alone, caller-asserted source reference or LLM summary is not qualifying evidence.
 
-### 13.3 Extension of `delivery.milestone_acceptance_evidence`
+### 13.3 Extension of `delivery.milestone_acceptance_evidence` — consolidated in §3.14
 
-The UUID-only generic `evidence_id/evidence_revision_id` source representation in §3.14 is superseded for heterogeneous external sources. Keep Milestone acceptance evidence as a separate, immutable acceptance snapshot, but use the same typed opaque identity envelope as §10.2:
-- `evidence_domain`, `evidence_type`;
-- `source_object_key`, `source_revision_key`;
-- optional locator, content hash, authority reference/state and adapter contract version;
-- trusted recorder and recorded timestamp.
-
-The Milestone acceptance row and criterion FKs remain anchored to the exact accepted baseline. WorkPackage evaluation evidence tables are not reused. A Milestone may cite a passed WorkPackage outcome evaluation as one source reference, but its own acceptance snapshot is independently frozen. Task delivery-review verdict tables are not reused.
+The complete Milestone evidence source identity and physical key contract is consolidated in §3.14. It remains a separate immutable acceptance snapshot, uses typed opaque source object/revision keys, and does not reuse WorkPackage evaluation rows or Task delivery-review verdict tables.
 
 ### 13.4 Outcome evaluation and lifecycle constraints
 
