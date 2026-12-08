@@ -127,7 +127,7 @@ For each existing Project:
 ### 5.2 Backfill controls
 
 - Produce a report with project_id, current Tenant, current Project Owner, active Product links, candidate Team(s), evidence and ambiguity reason.
-- No DDL/DML until every active Project has an approved owning-Team mapping.
+- No DDL/DML until every Project row, including closed/deleted historical Projects, has an approved owning-Team mapping.
 - Backfill must be idempotent, auditable and transactionally safe.
 - Validate that each assigned Team belongs to the same Tenant.
 - Preserve Project Member rows and historical Project ownership records; do not reinterpret them as Team membership.
