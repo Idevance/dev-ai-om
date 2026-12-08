@@ -4,7 +4,7 @@
 
 每个 Task 至少说明：Task ID、关联 Goal / Requirements / Work Items、一级类型、目标、范围/非目标、输入上下文、来源及约束、交付物、验收条件、依赖、风险、影响和可逆性、授权来源、允许工具/操作、禁止事项、Agent Assignment、执行状态、验证证据和审查结果。
 
-Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的 Proposed 任务，均未激活。
+Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。
 
 ## Task Register
 
@@ -35,9 +35,9 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
+| [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](DEV-TASK-027-project-cognition-knowledge-bootstrap.md) | DISCOVERY + ANALYSIS + DESIGN | **Active**；仅审计/分析/设计，禁止修改 ai-pm 源码或数据库 |
 
-DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。其他 Task 的执行须遵守各自的授权边界。
-
+DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。DEV-TASK-027 已获授权开展只读调查、分析和设计，以及在 dev-ai-om 中记录文档；不包含实现授权。其他 Task 的执行须遵守各自的授权边界。
 
 ## Capability-audit follow-up boundaries (2026-12-07)
 
@@ -45,12 +45,11 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 - DEV-TASK-004 remains the Artifact integration discovery owner. Persisted delegation issuance is split into the design-only DEV-TASK-020; implementation requires a later explicit authorization.
 - DEV-TASK-019 is the S04 Task Plan UI governance design task. It does not authorize frontend/backend implementation.
 - DEV-TASK-021 defines real S05 SEM/Runner/Delivery/Review/Acceptance validation, but is not executable until its prerequisite gates and environment authorization are satisfied.
-- Task registration is not execution approval. Proposed tasks remain inactive until the Owner explicitly activates them.
-
+- DEV-TASK-027 is the Project Cognition / KB bootstrap discovery-design task. It reuses existing PC/ProjC/KB domains and does not authorize source or schema changes.
+- Task registration is not execution approval. Proposed tasks remain inactive until the Owner explicitly activates them; Task-specific explicit activation and scope take precedence.
 
 ### DEV-TASK-019 design artifact
 
 - [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md) — draft for Owner review; not approved for implementation.
-
 
 DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-head 独立复审；协议冻结、PR 合并、Runner/AI-PM 集成仍分别受各自门槛与授权约束。
