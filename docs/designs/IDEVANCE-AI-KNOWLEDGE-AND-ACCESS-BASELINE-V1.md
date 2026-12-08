@@ -69,12 +69,14 @@ Recommended V1 direction: **Team-wide collaboration by default**. In this archit
 - Product/Project membership records remain useful for responsibility, assignment, reporting and aggregate lifecycle semantics, but do not grant or restrict ordinary Team-member access. Product Owner may retain Product lifecycle responsibilities; this is not a general knowledge-access role.
 - Product–Project links express business association and implementation contribution; they are not read permissions.
 - Each Project must have one explicit owning Team in the target model. The inspected source does not currently store Project.team_id, so the Team-wide Project access policy requires an ownership-model change before implementation. Do not infer Project ownership from Product–Project links.
+- Any active human Team Member may create a Project or Product in the selected Team. The creator becomes the initial responsibility/lifecycle owner; this is not an access grant.
+- Product–Project associations may be created or withdrawn by any active human Team Member when both aggregates belong to the same Team and Tenant. Cross-Team links are not supported in V1; links do not grant access.
 - Do not introduce per-document, per-cognition-object, per-relationship or per-repository grants in V1.
 - Users should not need to understand PC, ProjC or KB boundaries to ask questions.
 
 ### 3.2 Small number of protected operations
 
-Keep explicit authorization for meaningful boundaries, such as Team membership/administration, Team or Tenant ownership transfer, tenant deletion, credentials/integration/security configuration, destructive or irreversible operations, and external sharing. Team Owner handles Team administration and protected Team operations; ordinary Team Members collaborate equally.
+Keep explicit authorization for meaningful boundaries, such as Team membership/administration, Team or Tenant ownership transfer, tenant deletion, credentials/integration/security configuration, destructive or irreversible operations, and external sharing. Team Owner handles Team administration and protected Team operations, including Project close/delete and Project ownership transfer; Product Owner handles Product lifecycle transitions. Any Team Member may perform ordinary Project metadata edits and ordinary same-Team Product–Project association changes.
 
 For ordinary Product/Project knowledge changes, prefer simple human accountability and auditable history over elaborate role matrices. Formal AI-generated proposals must remain attributable; AI/service principals must not impersonate a human decision.
 
@@ -85,6 +87,7 @@ The target is any active human Team Member in the owning Team. One human confirm
 Broad collaboration is not unrestricted global access:
 - Tenant isolation is mandatory.
 - Team isolation is the default collaboration boundary: Team Members see Team-owned Products and Projects, not other Teams' data merely because they share a Tenant.
+- Composite database constraints must prevent Team, Product, Project and Product–Project link rows from mixing Tenant identities. The inspected source has some separate single-column FKs; these need integrity review and composite constraints.
 - Authentication identity is trusted and checked server-side.
 - AI retrieval and tools must not use a service identity to widen the human's Team or Tenant visibility.
 - External sharing, secrets, credentials and protected integration settings remain separately controlled.
@@ -128,7 +131,7 @@ Answers must be grounded in source records and show uncertainty when evidence is
 
 ## 7. Scope and limits
 
-This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, Team-wide authorization or ADR rationale retrieval are already implemented. In particular, Project-to-Team ownership is not present in the inspected source baseline and must be designed before Team-wide Project visibility can be implemented. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
+This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, Team-wide authorization or ADR rationale retrieval are already implemented. In particular, Project-to-Team ownership is not present in the inspected source baseline and must be designed before Team-wide Project visibility can be implemented. Product list/profile, Product creation, Project visibility, Project lifecycle and Product–Project link operations also require alignment with this target. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
 
 
 ## 8. Owner direction update — Team-wide collaboration
@@ -137,14 +140,28 @@ On 2026-12-08, the Owner delegated detailed architecture and permission choices 
 
 - **Access boundary:** active human membership in the owning Team (a current core.team_member row plus an active human principal) is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
 - **Project ownership prerequisite:** every Project has exactly one owning Team in V1. The current core.project table lacks team_id; the target model should add it with same-Tenant integrity. Product–Project links remain semantic associations and do not determine access.
+- **Creation and ordinary collaboration:** any active human Team Member may create a Product or Project in an explicit Team context; the creator becomes initial Product/Project responsibility owner. Any Team Member may maintain same-Team Product–Project links. Product/Project Member rows are not required for routine reads or collaboration.
 - **No per-Product/per-Project read grant:** Product Member and Project Member rows are not required for ordinary read or ordinary collaboration access. They remain available for responsibility, assignment and ownership semantics.
-- **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
+- **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration, Project close/delete and protected ownership-transfer authority. Product Owner retains Product lifecycle authority. Ordinary Project metadata edits are available to all Team Members.
 - **Human confirmation:** any active human Team Member may confirm/publish ordinary PC and KB knowledge changes. One confirmation is enough. The same human may author and confirm a proposal; no second-person ceremony is required in V1.
 - **AI boundary:** AI and service principals may prepare drafts/proposals within their execution scope, but cannot impersonate a human or perform formal human confirmation/publication.
 - **Project context:** human Team Members can access Projects owned by their Team without Project Member grants. Agent/Runner execution remains scoped to explicit Project assignment/binding and cannot use Team-wide human visibility to expand its own access.
-- **Security:** tenant isolation, Team isolation, authentication checks, credential protection, auditability and protected-operation controls remain mandatory.
+- **Security:** tenant isolation, Team isolation, same-Tenant composite FK integrity, authentication checks, credential protection, auditability and protected-operation controls remain mandatory.
 - **Implementation truth:** this is a target policy, not current behavior. Current AI-PM handlers still contain Project Member and Product Member gates; those must be inventoried and changed through a separate implementation plan.
 
 ### Supersession
 
 This policy supersedes the earlier PC-PROD-14A–14C Product-Member-only approval rule and PC-PROD-15B Product-Member-only read rule as target policy. Their historical approval records remain in the decision log for provenance; they must not be treated as the current target access model.
+
+
+## 9. Source findings incorporated into the target
+
+The source audit verified the following prerequisites and gaps:
+
+- `core.project` already has `UNIQUE(tenant_id,id)`; `core.team` and `core.product` do not have the corresponding composite unique anchors.
+- `core.product` and `core.team_member` currently use separate Team/Tenant foreign keys. `core.product_project_link` uses separate Product/Project/Tenant foreign keys. Composite same-Tenant constraints must be added after a read-only integrity report.
+- Product list/profile currently require Product Member for ordinary Team Members; Product creation is Team Owner-only. Both conflict with the Team-wide target.
+- Project creation currently has no Team context; Project visibility requires Project Member. Project close/delete and basic-info updates currently use linked Product Owner as lifecycle manager. Target Project close/delete authority moves to the owning Team Owner; Product–Project association is not an authority edge.
+- Existing Product–Project links have `withdrawn_at` history. Only active links are evidence for proposed Project ownership; historical rows remain preserved and tenant-consistent.
+
+The ownership and integrity SQL reports are prepared in `docs/audit/` but have not been executed. No live database inventory, migration or source implementation is authorized by this baseline.
