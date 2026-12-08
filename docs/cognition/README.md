@@ -22,6 +22,11 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [KB — Knowledge Base](kb.md)
 - [Product Cognition — PC](product-cognition.md)
 - [Project Cognition — ProjC](project-cognition.md)
+- [Cognition Authoring Standard](authoring-standard.md) — proposed common rules for authoring, evidence, provenance, relationships and review
+- Templates:
+  - [PC object template](templates/pc-object-template.md)
+  - [ProjC object template](templates/projc-object-template.md)
+  - [KB document template](templates/kb-document-template.md)
 - [Cognition loading policy](loading-policy.md)
 - [Feature development workflow](../governance/feature-development-workflow.md)
 - [AI-PM implemented capability baseline](../capabilities/ai-pm-capability-baseline.md)
