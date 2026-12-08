@@ -108,3 +108,25 @@ Do not modify implementation repositories, create or change domain crates, chang
 ## Status discipline
 
 This task is an active audit, not implementation authorization. The first inventory and sharing analysis are written as preliminary evidence-backed findings. Remaining schema reconciliation and independent review must be completed before treating the audit as closed.
+
+
+## Additional scope — AI-native Requirement / WorkItem / Milestone model (2026-12-08)
+
+Owner-confirmed product principles are recorded in [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md). This is a domain-model reassessment, not implementation authorization.
+
+Audit the following before recommending schema/API changes:
+
+- Distinguish the product WorkItem aggregate (outcome-oriented, AI-maintained work graph) from the existing `core.work_item` registry/activity entry.
+- Trace `delivery.milestone` table constraints, state transitions, commands/write paths, permission checks, audit, Task linkage and all consumers.
+- Verify Requirement Owner representation separately from creator, Project Owner/Lead, Approver, Contributor and Task assignee across schema, application, REST/MCP, UI and authorization.
+- Assess Requirement-to-WorkItem, WorkItem-to-WorkItem, WorkItem-to-Milestone and Task-to-Milestone relationship semantics, cardinality, direction, cycle/integrity rules and lifecycle effects.
+- Assess evidence-based WorkItem progress and Milestone acceptance; do not assume completed Task count or manually maintained percentage is authoritative.
+- Recommend compatibility and migration strategy, including whether current registry remains, is conceptually renamed, is extended, or a distinct WorkItem aggregate is introduced.
+
+Acceptance additions:
+
+- [ ] Requirement Owner and confirmation authority are distinguished with complete source evidence.
+- [ ] Milestone schema/state/write-path/consumer trace is complete.
+- [ ] Existing Work Item registry and proposed WorkItem aggregate are explicitly reconciled.
+- [ ] Relationship vocabulary/cardinality and progress/acceptance derivation are recommended with evidence.
+- [ ] DEV-DECISION-003 is updated with audit findings and unresolved decisions before implementation authorization.
