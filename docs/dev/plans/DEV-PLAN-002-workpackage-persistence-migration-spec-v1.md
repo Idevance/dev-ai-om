@@ -1,4 +1,4 @@
-# DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0
+# DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1
 
 - Status: **Proposed technical specification — independently reviewed; not approved for implementation**
 - Version: **1.1**
@@ -296,17 +296,17 @@ Constraints and write protocol:
 
 - Object FK includes `tenant_id, project_id`.
 - Principal FK references the existing `core.principal`; role eligibility is checked by the write service/trigger.
-- Exactly one *current* Accountable Owner is required for each active Requirement and each active WorkPackage after the responsibility rollout gate. Use a partial unique index on the typed table: `UNIQUE (tenant_id, project_id, requirement_id) WHERE role='accountable_owner' AND valid_to IS NULL` (equivalent WorkPackage index).
-- At most one current Accountable Owner is permitted; the service must also ensure there is no gap when changing owners for an active object. A deferred constraint trigger or one transaction that closes the prior assignment and inserts the replacement is required.
+- Exactly one *current* Accountable Owner is required for every persisted Requirement and every WorkPackage from initial creation throughout its lifecycle. Do not introduce ownerless draft objects as a default exception. Use a partial unique index on the typed table: `UNIQUE (tenant_id, project_id, requirement_id) WHERE role='accountable_owner' AND valid_to IS NULL` (equivalent WorkPackage index).
+- The partial unique index enforces at most one owner, not at least one. A deferred database check must enforce exactly one current owner. It must run for parent INSERT/status changes and responsibility assignment INSERT/UPDATE/DELETE; lock the parent row and validate the final transaction state at commit.
 - Contributor and Domain Reviewer may have multiple current assignments. Prevent duplicate current assignment of the same principal/role with a partial unique index.
 - Accountable Owner must resolve to an active `core.principal` with `kind = 'human'` and `is_active = true`. A simple FK to `core.principal(id)` does not enforce this eligibility; use a database trigger or constrained write function. Do not substitute Project Owner, Approver Grant, Task Assignee, revision confirmer or Milestone Acceptance Authority.
 - The existence invariant is separate from the partial unique index: the index enforces at most one current owner, while a deferred database check must enforce exactly one owner for every Requirement/WorkPackage in a lifecycle state that requires ownership.
-- The deferred check must run for parent INSERT/activation/status changes and responsibility assignment INSERT/UPDATE/DELETE. Lock the parent row, close the prior assignment and insert its replacement in one transaction, then validate the final state at commit.
-- A WorkPackage receives its Accountable Owner in the same transaction as creation; a Requirement receives its owner before it becomes an active confirmed Requirement. Define the exact lifecycle states exempt from owner presence, if any, rather than leaving “active” implicit.
+- Lock the parent row while replacing an owner; close the prior assignment and insert its replacement in one transaction, then validate exactly one current owner at commit. Enforce active human principal eligibility in the database boundary.
+- A WorkPackage and Requirement receive their Accountable Owner in the same transaction as creation. Terminal lifecycle transitions do not silently clear the current owner; any ownerless terminal-state exception requires a separate Owner decision.
 - Do not update/delete historical assignment rows.
 - Preserve `valid_from/valid_to` for historical reporting. Prevent overlapping Accountable intervals through the same parent-row lock and a database guard; the partial unique index alone only protects the current row.
 
-For newly created active objects, the service must create the Accountable Owner in the same transaction as object activation. Draft creation may be ownerless only if the product lifecycle explicitly permits it; this must not become a loophole for an active Requirement or WorkPackage.
+For every newly created object, the service must create the Accountable Owner in the same transaction as object creation. No draft-stage ownerless exception is implied.
 
 ### 4.10 Milestone acceptance baseline and evidence
 
@@ -407,7 +407,7 @@ One transaction-safe Primary WorkPackage assignment service must be used by ever
 | Planner single `ProjectCommand::CreateTask` | `PgCommandExecutor::create_task` | Carry and validate the stable WorkPackage identity; insert assignment in the command transaction |
 | Cold-start batch `ProjectCommand::CreateTasks` | `PgCommandExecutor::create_tasks` | Each draft carries its own WorkPackage identity; Task and assignment commit atomically |
 | Approved TaskPlan materialization | `task_plan::materialize_plan` (direct SQL Task INSERT; separate transaction path) | Approved TaskPlan revision must carry the stable WorkPackage identity per task; insert assignment in this transaction |
-| Repository import | Exact current writer not established by this review | Treat as conditional until the concrete Task-writing symbol, transaction and tests are verified on the implementation HEAD; if it only proposes/imports metadata, it is not a Task producer |
+| Repository import | `project_import::propose_import` writes proposal/approval records and emits `CreateTasks`; approved apply converges on `PgCommandExecutor::create_tasks` | Carry stable WorkPackage identity through the import proposal into the approved command; this is an origin workflow, not an independent SQL Task writer |
 | Future MCP writer | No independent Task writer established in the inspected inventory | Conditional future path; must call the same assignment service before it can create delivery Tasks |
 
 The current TaskPlan draft contract (`PlanTaskDraft`) does not include a WorkPackage identity. Add a stable `primary_work_package_id` (or an equivalent immutable typed reference) to each approved plan task, include it in the revision content hash, and validate same-tenant/project ownership and eligible WorkPackage lifecycle during materialization. Do not derive it from Requirement, Milestone, Task title or repository.
