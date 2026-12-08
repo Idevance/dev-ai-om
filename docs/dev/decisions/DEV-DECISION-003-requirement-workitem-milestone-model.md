@@ -514,3 +514,23 @@ For ordinary operations within a Project:
 6. Additional approval gates are reserved for a short, explicit list of protected business boundaries, including formal Milestone baseline approval and Milestone acceptance, plus separately designated irreversible/security-sensitive operations. Ordinary CRUD and collaboration must not inherit these gates by default.
 
 This decision establishes the authorization design principle and ordinary project-member rights. It does not by itself remove the existing protected Milestone approval/acceptance path, decide the exact eligible approver set for those protected operations, or authorize source/schema/API/MCP/UI implementation or deployment.
+
+## 27. Owner decision — low-friction Milestone approval, acceptance and reopening (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Owner confirms that Milestone governance must follow the same small-team, low-friction collaboration model as ordinary project work, while retaining a clear human confirmation record for formal acceptance.
+
+For Milestone acceptance governance:
+
+1. **Acceptance baseline approval:** any active human Project Member may approve a proposed, immutable Milestone acceptance baseline. One human approval is sufficient; no special approver role, separate grant, second approver or quorum is required.
+2. **Formal Milestone acceptance:** any active human Project Member may confirm that the Milestone's current approved baseline has been met, provided the required evidence checks pass. One human confirmation is sufficient.
+3. **Milestone reopening:** any active human Project Member may reopen an accepted Milestone. A reason is mandatory and must be recorded with actor, timestamp and the prior acceptance reference. No second approver or dedicated reopen permission is required.
+4. **Reacceptance:** after reopening, any active human Project Member may perform a new formal acceptance when the current approved baseline and evidence checks pass. Each acceptance is a new immutable acceptance record with a new sequence number and approval/operation identity.
+5. **History:** previous baseline approvals, acceptance records, evidence snapshots and reopen events remain immutable and visible. Reopening does not erase or retroactively invalidate a prior acceptance.
+6. **AI boundary:** AI Agents may prepare baseline proposals, evidence summaries and recommendations, but cannot impersonate a human Project Member or perform the human confirmation for baseline approval, formal acceptance or reopening.
+7. **Authorization simplicity:** project membership is sufficient. Do not introduce dedicated approver/reopener grants, role tiers, dual-control workflows or routine permission requests for these operations.
+
+The protected approval transport may continue to provide a trusted, auditable operation identity and idempotency. That transport must not be confused with a separate authorization role hierarchy: the eligible human set is any active human Project Member.
+
+This decision confirms the business authorization and cardinality rule. It does not authorize source/schema/API/MCP/UI implementation, database migration, production operation or deployment.
