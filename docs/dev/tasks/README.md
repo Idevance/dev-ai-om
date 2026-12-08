@@ -1,10 +1,44 @@
 # Tasks
 
-本目录保存 AI-PM 自身开发 Task 的执行契约和状态记录。
+本目录保存 AI-PM 自身开发 Task 的执行契约和状态记录。Task 状态采用下方的受控生命周期字段；状态登记不自动授予执行、合并、部署、发布或验收权限。
 
 每个 Task 至少说明：Task ID、关联 Goal / Requirements / Work Items、一级类型、目标、范围/非目标、输入上下文、来源及约束、交付物、验收条件、依赖、风险、影响和可逆性、授权来源、允许工具/操作、禁止事项、Agent Assignment、执行状态、验证证据和审查结果。
 
 Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的任务；DEV-TASK-024/025 已激活并于 2026-12-08 完成，DEV-TASK-026 保持 Proposed / inactive。
+
+
+## Task status model
+
+Task status is a controlled lifecycle field, not free-form prose. Every Task record must carry the following independent fields:
+
+- **Status**: `Proposed`, `Ready`, `In Progress`, `Blocked`, `In Review`, `Completed`, `Cancelled`, or `Superseded`.
+- **Authorization**: `Not Authorized`, `Authorized`, `Suspended`, or `Revoked`. Authorization is always scope-bound and must link to its source (Owner decision, approved plan, or other explicit authority).
+- **Last Updated**: ISO date of the latest meaningful status/evidence change.
+- **Execution Links**: relevant repository, PR/issue, branch and exact commit SHA; record each artifact's own status separately from the Task status.
+
+Status meanings:
+
+| Status | Meaning |
+|---|---|
+| Proposed | Registered for consideration; not ready for execution. |
+| Ready | Preconditions/design are satisfied, but execution has not started. |
+| In Progress | Authorized work is actively being performed. |
+| Blocked | Work cannot safely proceed; record the blocking dependency or decision. |
+| In Review | Deliverable is submitted and awaiting required review/acceptance. |
+| Completed | Acceptance criteria are met and required acceptance is recorded. |
+| Cancelled | Owner or governing authority stopped the Task. |
+| Superseded | Replaced by another Task; link the successor. |
+
+Rules:
+
+1. Status and Authorization are orthogonal. `Authorized` does not mean `In Progress`; `In Progress` must never be used without the required authorization.
+2. `Completed` requires evidence and acceptance; code merged or CI green alone is not sufficient unless the Task's acceptance contract says so.
+3. A PR/branch can be `In Progress` while its Task is `Ready`, `Blocked`, or `In Review`. Do not conflate artifact state with Task state.
+4. Update the Task file and this register when a meaningful transition occurs. Record date, prior state, new state, reason, evidence and actor in the Task's status log.
+5. Proposed design Tasks remain `Not Authorized` unless separately activated. Registration, dependency satisfaction, or a PR existing does not grant execution/merge/release authority.
+6. Keep legacy detailed progress notes as evidence, but the controlled Status and Authorization fields are canonical.
+
+Suggested transitions: `Proposed → Ready → In Progress → In Review → Completed`; `In Progress ↔ Blocked`. `Cancelled` and `Superseded` are terminal. A return from `In Review` to `In Progress` must record the review findings.
 
 ## Task Register
 
