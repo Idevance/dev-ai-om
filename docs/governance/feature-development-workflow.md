@@ -1,7 +1,7 @@
 # Cognition-First Feature Development Workflow
 
 - Status: **Proposed operating standard**
-- Scope: AI-PM product feature discovery through acceptance.
+- Scope: AI-PM product feature discovery through implementation, verification, acceptance and (where authorized) release.
 
 ## Workflow
 
@@ -68,12 +68,22 @@ External Agent dispatch must carry the cognition context packet, exact source re
 
 Implementation occurs in the appropriate source repository. Validate with relevant unit/integration tests, migrations, CI and runtime evidence. Keep source-code authority in that repository. Update the product capability status only after evidence is observed.
 
-### 7. Closeout and cognition feedback
+### 7. Delivery review and human acceptance
 
-After accepted delivery:
-- Update capability inventory and affected PC/ProjC links.
+Keep implementation completion, delivery submission, review outcome and human acceptance distinct. A successful build, merged PR, SEM submission or automated review does not by itself constitute final acceptance. Record the accepted scope, evidence, limitations and residual risks.
+
+### 8. Release and distribution (when applicable and explicitly authorized)
+
+When a deliverable is intended for external or internal distribution, follow [Release & Distribution Governance](release-and-distribution-governance.md). Identify the exact source commit, version, artifacts, channels, visibility, verification and human authorization before publication.
+
+Track Git tags, registry packages, container images, GitHub Release objects and deployed service versions as independent facts. A release is not implied by delivery acceptance, and publication does not imply deployment or business acceptance. Partial publication must be recorded explicitly.
+
+### 9. Closeout and cognition feedback
+
+After accepted delivery and any applicable release:
+- Update capability inventory and affected PC/ProjC links using exact implementation and release evidence.
 - Add or update KB knowledge only through its formal confirmation lifecycle.
-- Record decisions, deviations and evidence.
+- Record decisions, deviations, release references and evidence.
 - Mark incomplete work and residual risks honestly.
 - Preserve historical context; do not rewrite prior baselines.
 
