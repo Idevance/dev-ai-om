@@ -1,0 +1,223 @@
+# Product-scoped PC Legacy Data Migration Plan V1
+
+- Status: **Proposed migration strategy — design only; not approved for execution**
+- Version: V1.0-draft
+- Parent: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
+- Architecture: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
+- Documentation authority: `Idevance/dev-ai-om`
+- Implementation authority: `Idevance/ai-pm`
+- Prepared: 2026-12-08
+- Owner decision: PC-PROD-13 option B — reopen historical migration design; no migration execution authorized
+
+> **Hard boundary:** This document authorizes design and planning only. It does not authorize production or development database reads, data export, data writes, SQL migrations, backfills, dual writes, compatibility deployment, publication, or cutover. The PC-01A §6.7 zero-history-migration decision remains in force until the Owner explicitly approves a superseding decision.
+
+## 1. Purpose and context
+
+The Owner approved PC's canonical ownership as Product-scoped (`product_id`), while ProjC remains Project-scoped (`project_id`) and KB remains independent. The current PC implementation and PC-01B design are Project-scoped. PC-01A §6.7 previously prohibited historical migration, conversion, backfill, compatibility and dual-write design.
+
+On 2026-12-08, the Owner selected PC-PROD-13 option B: **reconsider the migration boundary and design a migration plan first**. This reopens the design question; it does not repeal the existing prohibition or authorize execution.
+
+The goal is to preserve valid historical cognition and its provenance where safely possible, while creating one canonical Product-owned cognition model without silently combining conflicting project interpretations.
+
+## 2. Verified constraints and unknowns
+
+### 2.1 Constraints
+
+1. Product identity comes only from `core.product`; Project association comes from `core.product_project_link`.
+2. A Product can be associated with multiple Projects. Association alone does not prove that every PC record in a Project belongs to that Product.
+3. A Project may be associated with multiple Products; therefore a Project-only PC record cannot be assigned to a Product by guessing.
+4. ProjC facts remain Project-owned. A Product PC migration must not absorb repository modules, technology stacks or technical observations into PC.
+5. PC history is append-only and versioned. Object identity, Object Revision, Relationship Revision, Cognition Version, Proposal and Approval history must remain distinguishable.
+6. Historical Project-level versions are not automatically equivalent to a Product-wide version. A migration must not claim that records from several Projects were historically one coherent Product snapshot.
+7. KB remains an independent source/evidence domain. Migrating a PC reference must not duplicate or re-own KB documents.
+8. Existing human approval and publication gates remain mandatory. Migration tooling or AI must not approve or publish imported content.
+
+### 2.2 Unknowns requiring read-only inventory before any execution proposal
+
+- Whether production contains PC objects, revisions, versions, proposals, approvals, documents, sources, evidence and relationships, and their actual counts/statuses.
+- Which Projects are currently linked to which Products, including association lifecycle and effective dates.
+- Whether any Project has multiple Product links and whether the relevant PC records are Product-specific, shared, or Project-local.
+- Whether existing records contain orphaned references, duplicate semantic objects, stale endpoint references or tenant inconsistencies.
+- Whether PC Git documents and PostgreSQL metadata are fully reconciled, including commit SHA/content hash continuity.
+- Whether any existing PC records are already consumed by Requirements, retrieval, AI agents, UI, external integrations or reports.
+- Whether any existing PC data is synthetic/test data versus owner-confirmed business cognition.
+
+No production data assumptions may be inferred from schema presence or source code alone.
+
+## 3. Migration strategy alternatives
+
+| Strategy | Description | Advantages | Risks / costs | Assessment |
+|---|---|---|---|---|
+| A. Preserve legacy, clean Product start | Leave all Project-scoped PC history untouched; create new Product PC with no imported history | Lowest data risk; honors current baseline | Re-author important cognition; historical context remains fragmented | Safe fallback |
+| B. Controlled in-place conversion | Re-key existing PC records from `project_id` to `product_id` | Less duplicate storage; can preserve identities | Ambiguous multi-Product ownership; high FK and version semantics risk; hard rollback | Not recommended |
+| C. Staged import into new Product PC with provenance | Keep legacy PC immutable/read-only; create new Product-scoped records as explicitly marked imported candidates, retaining source Project/object/revision/version provenance; human reconcile and publish | Preserves legacy source; avoids destructive rewrite; supports conflict resolution and audit | Requires mapping, duplicate resolution, review workload and a temporary dual-read/reference period | **Recommended for detailed design** |
+
+### 3.1 Recommended direction: staged, provenance-preserving import
+
+Use Strategy C as the planning baseline, subject to detailed design and Owner approval. Do not mutate the source Project-scoped PC rows or their Git history. Create new Product-scoped identities and revisions in the target model only after mapping and conflict decisions have been approved.
+
+The target import must preserve provenance at field/claim level where feasible, not merely store a single source Project pointer. Imported content starts as an untrusted migration candidate; it is not automatically formal Product cognition.
+
+If a record cannot be assigned unambiguously to one Product, leave it unmigrated and report it for human disposition. Do not duplicate it into every linked Product.
+
+## 4. Ownership mapping and classification
+
+Every source object must receive exactly one disposition:
+
+- `product_candidate`: clear evidence that it expresses Product-level meaning for exactly one Product.
+- `project_local`: describes a Project's own plan, implementation, architecture or repository context; retain in its owning Project domain (usually ProjC or the relevant Project domain).
+- `shared_candidate`: potentially applies to more than one Product; requires explicit Product-by-Product human decisions and separate target identities if approved.
+- `unassigned`: no reliable Product association or evidence; preserve in legacy and do not import.
+- `excluded`: test, duplicate, invalid, superseded or out-of-scope content; retain an auditable exclusion reason.
+
+### 4.1 Product assignment rules
+
+A source record may be assigned to a Product only when all applicable conditions hold:
+
+1. Its source Project has an active or historically valid Product–Project association at the relevant time, or an explicit human-approved mapping exists.
+2. The record's semantic content describes the Product rather than merely the Project.
+3. No conflicting Product assignment is implied by another link or by the record's evidence.
+4. Its tenant matches the target Product tenant.
+5. The source identity and revision chain are internally consistent.
+
+A current Product–Project link must not be projected backwards as proof that the Product owned every historical PC record in that Project at the time the record was created.
+
+### 4.2 Object type classification
+
+Use the Product-scoped taxonomy proposed in the Product-scoped PC Data Model. In particular:
+
+- Product Vision, Business Domain, Business Capability, Product Feature Module, Feature, Actor, Scenario, Business Process, Business Rule and Product Decision are Product candidates when their content is truly Product-semantic.
+- `page`, `interaction` and `domain_object` require semantic review. Customer-facing Product UX/business concepts may qualify; internal project tooling, code-level UI behavior, database tables and programming-language structs do not automatically qualify.
+- Repository Module, Technology Stack, repository facts and implementation observations remain ProjC-owned. They may become evidence or endpoints of a governed PC↔ProjC relationship, not migrated PC objects.
+
+## 5. Identity, revision and version preservation
+
+### 5.1 Stable identities
+
+Do not reuse a legacy Project-scoped object ID as the new Product-scoped object ID by default. The target should receive a new Product-owned identity and store an immutable migration-origin mapping:
+
+- source domain and source table/type
+- source tenant ID and source Project ID
+- source object ID and stable object key
+- source revision IDs and revision numbers
+- source cognition version IDs and version numbers
+- source Git document key/path, commit SHA and content hash
+- target Product ID and target object ID
+- migration batch ID, mapping decision, reviewer and decision timestamp
+
+The exact physical representation belongs to the later schema design. The mapping must be unique and auditable.
+
+### 5.2 Revisions
+
+For every imported revision, preserve the original source revision identity and ordering as provenance. Do not rewrite historical timestamps or claim the imported target revision was authored at the original time. The target revision should record an import event/time and point to the source revision.
+
+Where the target's content differs after normalization, record both source content hash and target content hash plus a deterministic transformation version. Any semantic edit becomes a new target revision, not a rewrite of the imported source snapshot.
+
+### 5.3 Cognition Versions
+
+Do not combine several Project cognition versions into one purported historical Product version. A target Product version assembled from imported candidates is a **newly curated Product snapshot**, created at the actual approval/publication time. It may cite several legacy Project versions as sources, but must not backdate or impersonate them.
+
+### 5.4 Proposals and approvals
+
+Legacy proposal/approval records remain immutable source history. They do not automatically count as Product-level approvals because their authority and scope were Project-scoped. Target Product publication requires a new Product-scoped proposal and eligible human approval under the newly approved Product authorization model.
+
+## 6. Relationship and evidence migration
+
+1. Migrate a PC↔PC relationship only when both endpoints are accepted into the same target Product and the relationship meaning remains valid.
+2. Preserve relationship identity/revision provenance and original endpoint IDs.
+3. If only one endpoint is imported, retain the relationship as an unresolved migration candidate; do not publish a dangling edge.
+4. PC↔ProjC implementation relationships must reference the actual Project-owned ProjC endpoint and retain ProjC as the authority for the implementation assertion.
+5. Evidence from a repository must retain Project, repository, commit and locator provenance. A commit reference is evidence, not proof of Product ownership.
+6. KB evidence remains KB-owned and is referenced through stable KB identifiers/revisions. Do not copy KB body content into PC as a substitute for a KB reference.
+7. A relationship whose endpoints map to different Products is excluded from ordinary Product-internal relationships unless a separately governed cross-Product relationship type is approved.
+
+## 7. Conflict resolution and human review
+
+The migration must never silently merge two source objects because their names or text are similar.
+
+For each Product candidate, perform:
+
+1. Exact identity and provenance checks.
+2. Semantic duplicate detection (candidate generation only; AI cannot decide).
+3. Contradiction detection across source Projects and revisions.
+4. Dependency and relationship endpoint closure checks.
+5. Evidence freshness and source validity checks.
+6. Human decision: accept as one Product concept, keep separate concepts, rewrite as a new concept with explicit lineage, or reject/exclude.
+
+For high-impact objects (Product Vision, Business Domain, Business Capability, Product Feature Module, Business Rule and Product Decision), require explicit Product authority approval. Lower-risk objects still require the publication gate defined by the Product governance policy. No AI self-approval.
+
+## 8. Proposed migration phases
+
+| Phase | Work | Output / exit gate | Execution status |
+|---|---|---|---|
+| M0 — Policy reconciliation | Explicitly supersede or retain PC-01A §6.7; approve target strategy, authority and no-auto-publication rules | Owner decision record | **Not approved** |
+| M1 — Read-only inventory design/run | Define exact queries, scope, privacy, consistency snapshot and evidence capture; after separate authorization, run read-only inventory | Signed source inventory and data-quality report | **Not started; no access authorized here** |
+| M2 — Mapping and classification | Map Projects to Products; classify objects, revisions, versions, documents, relations and evidence | Reviewed mapping ledger; unresolved set | **Not started** |
+| M3 — Conflict and target design | Resolve duplicates/conflicts; finalize source-to-target identity mapping and transformation rules | Approved mapping specification and physical/API design | **Not started** |
+| M4 — Dry-run import | Run deterministic import in isolated non-production environment using a frozen snapshot | Dry-run report, reconciliation metrics, rollback proof | **Not started** |
+| M5 — Human review and publication | Product authorities review candidate objects and proposals; publish only through normal PC gates | Approved Product cognition versions | **Not started** |
+| M6 — Consumer cutover | Migrate consumers to Product-scoped reads; maintain explicit legacy references during a bounded transition | Consumer acceptance and cutover sign-off | **Not started** |
+| M7 — Legacy retirement decision | Decide whether legacy PC remains read-only archival or is retired after retention review | Separate Owner decision | **Not started** |
+
+No phase is authorized by this document. M1 itself requires a separate read-only inventory authorization. M4–M7 require explicit execution approvals.
+
+## 9. Safety, rollback and integrity requirements
+
+Before any future dry run or execution, the implementation plan must provide:
+
+- Immutable, verified backup of source PostgreSQL state and PC Git repository refs/objects.
+- Frozen source snapshot and deterministic migration batch identifier.
+- Idempotent import operations with resumability and duplicate-run protection.
+- No source-row updates/deletes and no source Git history rewrite.
+- Target isolation and tenant-scoped composite integrity constraints.
+- Full dry-run report before any production write.
+- Reconciliation counts by table/type/status/tenant/Project/Product.
+- Hash verification for every imported document/revision.
+- Referential closure verification for relationships, version members, proposals and evidence.
+- Retrieval parity and consumer regression tests.
+- Rollback plan that removes or quarantines only target import artifacts and never rewrites source history.
+- Audit trail of every mapping, exception, reviewer and approval.
+- Explicit stop conditions for ambiguity, tenant mismatch, missing Git objects, hash mismatch, orphan endpoints, unexpected count drift or unapproved target writes.
+
+## 10. Acceptance criteria for the migration design
+
+The design is ready for Owner review only when:
+
+1. The current physical schema and every PC-related consumer have been inventoried from a pinned source baseline.
+2. The production data inventory method is defined separately from execution authorization.
+3. Project-to-Product mapping rules cover many-to-many associations and historical link validity.
+4. Every PC object type has an explicit disposition rule.
+5. Stable identity, revision, version, relationship, evidence and document provenance are preserved.
+6. Product-wide versions are not fabricated from Project-level snapshots.
+7. Conflict detection and human adjudication workflows are specified.
+8. Product authorization and approval quorum are decided.
+9. Import is deterministic, idempotent, testable and reversible without source mutation.
+10. A consumer cutover and legacy retention plan is complete.
+11. PC-01A §6.7 is explicitly superseded by an Owner decision before any migration execution.
+12. Separate implementation and execution tasks are approved.
+
+## 11. Owner decisions required later
+
+| ID | Decision | Current recommendation | Status |
+|---|---|---|---|
+| PC-PROD-13A | Whether to supersede PC-01A §6.7 for a controlled historical import | Permit only a staged, provenance-preserving import after detailed approval | **Pending Owner approval** |
+| PC-PROD-13B | Target migration strategy | Strategy C; immutable legacy source + Product-scoped imported candidates | **Recommended, not approved** |
+| PC-PROD-13C | Unassigned/shared records | Keep unmigrated until explicit Product-by-Product human mapping | **Recommended** |
+| PC-PROD-13D | Product version construction | New curated Product version; never synthesize historical Product snapshots | **Recommended** |
+| PC-PROD-13E | Legacy retention | Keep legacy records read-only until consumer cutover and retention review | **Recommended** |
+| PC-PROD-14 | Product approval authority and legacy Q-PC-08 reconciliation | Product-scoped authority; Project Lead does not automatically inherit Product approval rights | **Pending detailed design** |
+
+## 12. Explicit non-authorization
+
+This plan does not authorize:
+
+- Production or development database access or inventory execution.
+- Any SQL migration, DDL, DML, backfill, conversion or import.
+- Any dual-write, compatibility API, view or deployment.
+- Any change to AI-PM code, API, retrieval or authorization.
+- Any Product–Project link change.
+- Any Product cognition approval or publication.
+- Any modification or deletion of legacy PC data or Git history.
+- Any cutover, release or deployment.
+
+The next safe work item is to complete the logical mapping and consumer inventory **from source code and schema only**, then present a separate request for read-only runtime inventory authorization. No migration execution should begin until PC-PROD-13A and the detailed migration design are explicitly approved by the Owner.
