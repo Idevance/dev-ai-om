@@ -6,7 +6,9 @@
 - Priority: P1
 - Repository: Idevance/dev-ai-om; source audit Idevance/ai-pm
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-027 closed; DEV-TASK-028 remains inactive until Owner reactivation
-- Authorization: design only; no source implementation or schema change
+- Authorization: **Not Authorized** — proposed design Task; no source implementation or schema change, and does not activate DEV-TASK-028
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on DEV-TASK-031 and DEV-TASK-027 closure
 
 ## Objective
 
