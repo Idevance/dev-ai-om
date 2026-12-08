@@ -56,7 +56,7 @@ All new project-owned tables use:
 
 Project-owned tables reference `core.project(tenant_id,id)`. Relations between project-owned aggregates carry both `tenant_id` and `project_id` on the relation row and include them in every endpoint FK.
 
-All durable FKs default to `ON DELETE RESTRICT`. No `ON DELETE CASCADE` is permitted for the 14 tables. Physical project deletion is outside this model.
+All durable FKs default to `ON DELETE RESTRICT`. No `ON DELETE CASCADE` is permitted for the 14 tables. Actor columns (`created_by`, `updated_by`, `recorded_by`, `assigned_by`, `authored_by`, `accepted_by`) reference `core.principal(id)` unless a more specific existing actor contract is documented. Physical project deletion is outside this model.
 
 ### 2.2 Exact unique target anchors
 
@@ -97,7 +97,7 @@ A revision number is unique within its aggregate. It is not required to equal a 
 | `status` | text | CHECK: draft, planned, in_progress, outcome_achieved, cancelled, superseded |
 | `revision` | bigint | NOT NULL DEFAULT 1, optimistic concurrency |
 | `doc_key` | text | NOT NULL, immutable canonical document key |
-| `current_revision_id` | uuid | nullable only inside initial creation transaction; deferred same-aggregate FK |
+| `current_revision_id` | uuid | NOT NULL; deferred same-aggregate FK. Generate revision UUID before inserting the root, then insert root + revision in one transaction |
 | `outcome_achieved_at` | timestamptz | nullable; set only by evidence-guarded transition |
 | `created_by, updated_by` | uuid | principal actor references |
 | `created_at, updated_at` | timestamptz | NOT NULL |
@@ -108,7 +108,7 @@ Required keys:
 - Deferred FK `(tenant_id,project_id,id,current_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
 - Index `(tenant_id,project_id,status,updated_at DESC)`.
 
-The root must be inserted with its Accountable Owner and initial revision in one transaction. It must not commit with a NULL current revision or no Owner.
+The root must be inserted with its Accountable Owner and initial revision in one transaction. Generate the first revision UUID in the application/service before the root INSERT so `current_revision_id` is non-NULL from the first statement. The transaction must not commit with a missing revision or Owner.
 
 ### 3.2 `delivery.work_package_revision` — immutable Git-pinned revision
 
@@ -345,7 +345,7 @@ Keys/FKs:
 - CHECK status includes `legacy_unconfigured` for migration backfill.
 - Immutable baseline content; lifecycle status changes only through guarded audited transitions.
 
-Add `delivery.milestone.current_acceptance_revision_id` with a deferred composite FK to the exact Milestone acceptance revision. Creating/approving/superseding a baseline and changing the pointer must advance the Milestone optimistic `revision` in the same transaction.
+Add `delivery.milestone.current_acceptance_revision_id` with a deferred composite FK to the exact Milestone acceptance revision. It may be nullable only during additive M1; after every existing Milestone has a `legacy_unconfigured` baseline pointer, make it NOT NULL. Creating/approving/superseding a baseline and changing the pointer must advance the Milestone optimistic `revision` in the same transaction.
 
 ### 3.12 `delivery.milestone_acceptance_criterion` — baseline-scoped criteria
 
