@@ -25,7 +25,7 @@
 | plans/ | 阶段计划、依赖、顺序、资源与调整 |
 | work-items/ | Work Item 索引及关系；不是 Task 容器 |
 | tasks/ | Task 契约、执行步骤、状态、交付与验证链接 |
-| standards/ | AI-PM 开发管理与外部 Harness 派发标准 |
+| standards/ | [开发标准索引](standards/README.md)，包括 Cognivance Rust SDK 命名规范和外部 Harness 派发标准 |
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
 | decisions/ | 开发管理/执行决策；正式架构决策仍写入 [ai-pm docs/architecture/](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) |
 | reviews/ | 独立审查、验证和验收记录 |
