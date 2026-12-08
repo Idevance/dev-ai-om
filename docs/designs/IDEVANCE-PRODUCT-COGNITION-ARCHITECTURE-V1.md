@@ -241,3 +241,13 @@ Any implementation requires a separate approved design, exact migration plan, au
 - **Boundary:** ProjC remains Project-scoped by `project_id`; KB remains an independent knowledge/evidence domain.
 - **Rationale:** Product semantics must have one canonical identity across multiple associated Projects. A Project is an implementation/execution context, not the identity of the Product.
 - **Approval limit:** This decision approves the domain ownership boundary only. It does not approve detailed table design, migration strategy, API changes, authorization policy, data conversion, publication or implementation.
+
+
+### PC-PROD-13 — Historical PC migration design reopened
+
+- **Decision:** Owner selected option B on 2026-12-08: reopen the historical migration question and prepare a migration plan before deciding whether to execute.
+- **Scope:** Design/planning only. This does not supersede PC-01A §6.7, which remains effective until a separate explicit Owner approval.
+- **Proposed strategy:** staged, provenance-preserving import into new Product-scoped candidate objects; preserve legacy Project-scoped records and Git history unchanged; resolve ambiguity and conflicts through human review; publish only through normal Product Cognition governance.
+- **Not authorized:** runtime database inventory/access, DDL/DML, migration, backfill, dual-write, compatibility deployment, Product publication or consumer cutover.
+- **Design artifact:** [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md).
+- **Approval limit:** The Owner approved reconsideration and plan preparation only. The strategy itself is recommended, not approved for execution.
