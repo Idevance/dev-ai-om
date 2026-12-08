@@ -75,6 +75,12 @@ Do not use these names interchangeably:
 
 For the current audit, use Goal → M0 → DEV-TASK-027. Do not create a DEV-WI unless multiple independently managed objects create a real typed relationship/activity aggregation need. This avoids adding a redundant planning layer.
 
+## 3.7 Branch-only Product Function proposal
+
+AI-PM PR #36 (DM-01) proposes Product Function as a stable Product capability object, distinct from Goal, Requirement, Milestone, Work Item and Task. Its proposal distinguishes catalog Grouping from business Decomposition (shared-child DAG), and explicitly says the object does not yet have a database/API/UI implementation contract.
+
+This proposal is not on current `master`; it is based on an old commit and diverges substantially from current master. Treat it as a design candidate requiring rebase/current-baseline reconciliation, not as an implemented object or a reason to create a generic Domain SDK. If adopted, Product Function remains an AI-PM/Product-domain object. Its relationship to PC Product Cognition and Work Item registration requires explicit design; do not infer that it is a PC CognitionObject or automatically a Work Item target.
+
 ## 4. Recommended target structure
 
 ```text
