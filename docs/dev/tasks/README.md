@@ -36,7 +36,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](DEV-TASK-027-project-cognition-knowledge-bootstrap.md) | DISCOVERY + ANALYSIS + DESIGN | **Active**；AUDIT-00 / DESIGN-01 / VALIDATION-01 / REVIEW-01 完成；Owner 决策待处理 |
-| [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | **Proposed / inactive**；等待 Owner 审批与显式激活，不授权源码或数据库修改 |
+| [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | **Active（2026-12-08 Owner 已确认）**；分阶段执行，设计文档进入 documentation base 后方可开始源码实现；新迁移须单独审批 |
 
 DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。DEV-TASK-027 已获授权开展只读调查、分析和设计，以及在 dev-ai-om 中记录文档；不包含实现授权。其他 Task 的执行须遵守各自的授权边界。
 
@@ -46,7 +46,8 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 - DEV-TASK-004 remains the Artifact integration discovery owner. Persisted delegation issuance is split into the design-only DEV-TASK-020; implementation requires a later explicit authorization.
 - DEV-TASK-019 is the S04 Task Plan UI governance design task. It does not authorize frontend/backend implementation.
 - DEV-TASK-021 defines real S05 SEM/Runner/Delivery/Review/Acceptance validation, but is not executable until its prerequisite gates and environment authorization are satisfied.
-- DEV-TASK-027 is the Project Cognition / KB bootstrap discovery-design task. It reuses existing PC/ProjC/KB domains and does not authorize source or schema changes.
+- DEV-TASK-027 is the Project Cognition / KB bootstrap discovery-design task. Its six Owner decisions are recorded in DEV-TASK-028; it does not independently authorize implementation.
+- DEV-TASK-028 is Active by explicit Owner confirmation (2026-12-08). Exact-source re-audit and implementation planning may proceed; source implementation is gated on the approved design/validation/review content being present on the documentation base. New persistence schema/migrations require separate Owner approval.
 - Task registration is not execution approval. Proposed tasks remain inactive until the Owner explicitly activates them; Task-specific explicit activation and scope take precedence.
 
 ### DEV-TASK-019 design artifact
