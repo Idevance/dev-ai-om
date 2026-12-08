@@ -1,12 +1,12 @@
 # DEV-TASK-011 — Design the Conversation-to-Work Intelligence Model
 
-- Status: Proposed; dependent on DEV-TASK-010 and owner review
+- Status: **Proposed**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-001
 - Work Item: DEV-WI-001
 - Task Type: DESIGN
 - Target: luqizheng/ai-pm
-- Authorization: design proposal only; formal product/domain approval remains human-controlled
+- Authorization: **Not Authorized** — registered design proposal only; activation and formal product/domain approval remain human-controlled
 
 ## Objective
 
