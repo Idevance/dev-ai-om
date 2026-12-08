@@ -224,9 +224,10 @@ Any implementation requires a separate approved design, exact migration plan, au
 1. ~~Owner confirms or changes PC-PROD-01.~~ **Completed:** Owner approved Product-scoped PC (`product_id`), Project-scoped ProjC (`project_id`) and independent KB on 2026-12-08.
 2. Reconcile PC-01B V1.2 with the existing Core Product aggregate and define the Product-scoped PC identity/revision/version model.
 3. Close the remaining Product PC governance details: proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates.
-4. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
-5. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
-6. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
+4. Close PC-PROD-15 context/reference policy: explicit Product context for PC operations, independent Product/Project access, no implicit multi-Product fan-out, ProjC-only resolution for project_cognition, Product-addressed events and association-only Product–Project links.
+5. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
+6. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
+7. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
 
 
 
