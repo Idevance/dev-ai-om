@@ -196,12 +196,11 @@ Implementation impact companion: [PC-PROD Consumer Impact Inventory V1](../audit
 
 ### PC-PROD-14A–14C — Product Cognition V1 approval authority
 
-- **Decision:** APPROVED by Owner on 2026-12-08.
-- **Approvers:** Any active human Product Member of the exact Product, including both `owner` and `member` roles, may approve or reject a submitted Product PC proposal.
-- **Publishers:** Any active human Product Member of the exact Product may publish an already-approved Product version, with membership and Product lifecycle rechecked at publication.
-- **Quorum:** One human approval is sufficient for V1; no multi-member quorum is required.
-- **Authority boundary:** Project Lead, Project Approver, Team Owner, repository maintainer, AI Agent and service principal do not gain Product PC approval/publication authority through those roles or identities. AI/service principals remain unable to approve, reject or publish.
-- **Approval limit:** This does not decide proposal-author self-approval (14D), non-member delegated reviewers (14E), or exact Product lifecycle states (14F). It does not authorize implementation, schema/API changes, migration, publication of any live data or runtime permission changes.
+- **Historical decision:** APPROVED by Owner on 2026-12-08 under the earlier Product-Member-only policy.
+- **Original rule:** Any active human Product Member of the exact Product could approve/reject and publish; one human approval was sufficient.
+- **Supersession:** The later Team-wide collaboration baseline supersedes the Product Member qualification. The current target is any active human Team Member in the owning Team; author self-confirmation is allowed.
+- **Retained invariant:** AI/service principals cannot approve, reject or publish as a human. Product lifecycle, immutable decision facts, concurrency and audit safeguards remain.
+- **Historical scope:** This records the original decision and its replacement; it does not authorize runtime permission changes.
 
 ## 11. Explicit non-authorization
 
@@ -214,7 +213,7 @@ This proposal does not authorize:
 - Publishing Product Cognition or creating live Product Cognition data.
 - Running database inventory or executing migration.
 
-PC-PROD-14A–14C are approved as recorded above. The remaining governance questions are PC-PROD-14D (self-approval), PC-PROD-14E (non-member delegated reviewers) and PC-PROD-14F (exact Product lifecycle states). Implementation remains separately unauthorized.
+Historical PC-PROD-14A–14C approval is superseded as the target access rule by §12. PC-PROD-14D self-confirmation and 14E delegated-reviewer complexity are resolved by the Team-wide baseline; 14F remains a canonical Product lifecycle compatibility check. Implementation remains separately unauthorized.
 
 
 ## 12. Owner direction update — Team-wide PC governance
