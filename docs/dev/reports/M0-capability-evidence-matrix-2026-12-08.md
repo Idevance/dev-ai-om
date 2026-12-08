@@ -66,6 +66,25 @@ This subsection rechecked the AI-PM route and MCP implementation files at the pi
 
 The four key source files — server.rs, tools.rs, caller.rs and pm-api/tests/mcp_permission.rs — have identical Git blob SHAs at the SMARK-MCP inventory's old AI-PM pin 43c83d0 and the current c966f7c baseline. This supports the 26-tool registration and core tool/identity behavior classifications. It does **not** prove that every REST endpoint inventory entry in the old SMARK-MCP document is still current; the endpoint map above is refreshed from the current routes.rs and auth.rs.
 
+### 3.2 Artifact / LMMS package provenance and runtime boundary
+
+The AI-PM manifest and lockfile at c966f7c establish the following package provenance:
+
+| Package | Manifest declaration | Lockfile resolution | What this proves |
+|---|---|---|---|
+| digua_common_jwt | 1.9.0, registry = kellnr | 1.9.0, sparse internal Kellnr URL | The dependency graph resolves this SDK version from the internal registry. |
+| digua_common_consul | 1.9.0, registry = kellnr | 1.9.0, sparse internal Kellnr URL | The dependency graph resolves this SDK version from the internal registry. |
+| digua_file_sdk | 1.9.0, registry = kellnr | 1.9.0, sparse internal Kellnr URL | The dependency graph resolves this SDK version from the internal registry. |
+| cognivance-artifact-client | 0.1.0, registry = kellnr | 0.1.0, sparse internal Kellnr URL | The Artifact client version is locked from the internal registry. |
+
+Evidence: [AI-PM Cargo.toml](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.toml), [Cargo.lock](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock), [LMMS v1.9.0 source release notes](https://github.com/luqizheng/lmms/blob/5bfb5ada154feba07b3cd55aba4e191e56e7e508/docs/releases/v1.9.0-release-notes.md), and [AI-PM full-dev image pins](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/infrastructure/full-dev/.image.env).
+
+The LMMS v1.9.0 Git tag/changelog and internal package resolution are separate from the GitHub Release object and deployment. The GitHub Releases API observation recorded in DEV-TASK-005 still reports v1.8.0 as latest and no v1.9.0 Release object. The full-dev image file references LMMS 1.9.0 tags, but a configuration reference does not prove those tags exist in Harbor or are deployed.
+
+The AI-PM full-dev Compose configuration explicitly sets ARTIFACT_ALLOW_INTERNAL_HTTP=true for internal JWKS/File Service URLs. This is plaintext HTTP, not TLS; it is only a controlled private-network posture. The Artifact public release workflow remains manually gated by the release-public Environment, required reviewers, CRATES secret and GHCR/package permissions; their effective repository settings were not inspected and remain Unknown.
+
+No package was published, no image was pushed, no release was created, and no runtime service or credential was inspected by this evidence pass.
+
 ## 4. Evidence gaps remaining for M0
 
 The matrix makes the following limitations explicit; they are not reasons to overstate implementation:
