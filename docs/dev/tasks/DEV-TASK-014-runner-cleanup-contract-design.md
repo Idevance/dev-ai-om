@@ -64,3 +64,8 @@ Depends on DEV-TASK-012 and DEV-TASK-013. Stop if the design requires changing e
 ## Follow-up
 
 Implementation and protocol adoption require separate owner-approved Tasks after design review.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
