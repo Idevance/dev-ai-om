@@ -533,3 +533,19 @@ Implementation may begin only after the approved design's executable DDL/FK deta
 - This is **not** authorization to modify AI-PM production code, database schema, migrations, REST/MCP contracts, UI or Outbox runtime; it does not authorize a production migration, merge, deployment or release.
 - No implementation Task has been created or activated by this approval. A separately scoped Task and explicit activation are required before implementation work begins.
 - The Owner-confirmed business/domain decisions in DEV-DECISION-003 §17 remain unchanged. Where the approved persistence specification makes an invariant explicit (including exactly one current Accountable Owner from object creation), implementation must preserve it; any conflict with the confirmed domain baseline must be raised rather than silently weakened.
+
+
+## 13. Owner clarification — Accountable Owner cardinality (2026-12-08)
+
+The Project Owner explicitly selected **exactly one current Accountable Owner from object creation** after DEV-PLAN-002 V1.1 approval. This is recorded as a formal clarification to the Domain Model V1.0 baseline in [DEV-DECISION-003 §23](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#23-owner-clarification--exactly-one-current-accountable-owner-2026-12-08).
+
+Implementation consequences already required by this specification's §4.9 and §6:
+
+- Aggregate creation and its initial active-human Accountable Owner assignment must commit in one transaction.
+- A partial unique index enforces at most one current Accountable Owner; a deferred existence check enforces at least one at commit.
+- Owner replacement is atomic and preserves closed assignment history.
+- A current Owner principal must remain active and `kind = 'human'`; deactivation/type conversion requires atomic Owner replacement first.
+- Backfill/enforcement cannot proceed until every persisted Requirement and WorkPackage has an evidence-backed or human-confirmed eligible Owner.
+
+This clarification resolves the cardinality ambiguity; it does not waive the remaining executable DDL review, exact-head compatibility, test, or authorization gates. DEV-PLAN-002 remains an approved design baseline, not an implementation authorization.
+
