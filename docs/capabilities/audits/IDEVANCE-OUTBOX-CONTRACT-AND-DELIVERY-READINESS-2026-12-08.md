@@ -72,7 +72,26 @@ Decide whether each is a supported optional/required contract field or should be
 
 ## 4. Test and operational readiness
 
-Existing tests cover the 16-entry wire catalog/version syntax, DomainRef reference-shape validation and selected Intake/KB/PC integration flows. The inspected test set does not establish a complete matrix proving every producer payload matches the declared contract and every consumer-required field is declared. Unknown-version handling, replay behavior across handler retries, and end-to-end idempotency for all 16 event types remain to be independently demonstrated.
+Existing tests cover the 16-entry wire catalog/version syntax, DomainRef reference-shape validation and selected Intake/KB/PC integration flows. The inspected test set does not establish a complete matrix proving every producer payload matches the declared contract and every consumer-required field is declared.
+
+### 4.1 Persisted event-version enforcement gap
+
+A follow-up source trace at the same pinned AI-PM baseline (`1e85c77d75cf145838f1068f3c1850fe07261f3d`) found a concrete runtime gap:
+
+- `integration.outbox_event.schema_version` is persisted with default `1`.
+- `pm-infrastructure::outbox::claim` selects and returns `schema_version` in `ClaimedOutboxEvent`.
+- `pm-application::outbox::EventSpec` declares `event_version`; the KB/PC wire catalog is the documented wire authority.
+- `OutboxWorker::dispatch_once` routes only by `event_type` and calls the registered handler without comparing the persisted `schema_version` to the runtime/wire catalog version.
+- The inspected Outbox worker/handler integration tests only construct version-1 fixtures. `crates/pm-infrastructure/tests/outbox_worker.rs` has no unknown-version case; its only `schema_version` references are the v1 fixture and copying the value into another event. The handler integration fixtures are likewise v1-only.
+- Consequently, an event with a known `event_type` but an unsupported `schema_version` currently reaches the current handler as if it were supported. An unknown `event_type` is dead-lettered, but that is a different check and does not protect version compatibility.
+
+This is a **source-proven version-enforcement gap**, not a demonstrated production failure: all currently declared wire/runtime event versions are v1. It becomes operationally significant as soon as a producer writes a later version or a worker is deployed without support for that version. The runtime must fail closed for unsupported versions before invoking a handler, preserve the original event/payload for diagnosis, and expose a deterministic operational outcome. The precise policy (dead-letter versus a distinct unsupported-version state) should be settled in the implementation design; do not silently deliver or reinterpret an unsupported payload.
+
+No runtime replay or unknown-version experiment was run as part of this read-only audit. The absence of a guard is established by the pinned dispatch code path; end-to-end behavior and recovery semantics still require tests.
+
+### 4.2 Remaining test and operational evidence
+
+Replay behavior across handler retries, and end-to-end idempotency for all 16 event types remain to be independently demonstrated. The source audit does not claim these integration/runtime tests passed.
 
 Before a new event family (including WorkPackage events) is enabled, require:
 
