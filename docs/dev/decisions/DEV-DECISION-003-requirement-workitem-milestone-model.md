@@ -1,4 +1,4 @@
-# DEV-DECISION-003 — Requirement, WorkItem and Milestone Model
+# DEV-DECISION-003 — Requirement, WorkPackage and Milestone Model
 
 - Status: **Working architecture baseline — owner-confirmed concepts; implementation mapping pending audit**
 - Date: 2026-12-08
@@ -7,10 +7,10 @@
 
 ## 1. Problem
 
-The term WorkItem currently refers to two different concepts:
+The term WorkItem was previously used for two different concepts; this decision separates them:
 
-1. The product/domain concept discussed here: a durable work aggregate with an outcome, scope and acceptance conditions. AI-PM continuously organizes and adjusts its work graph, including Tasks, dependencies, human-input requests, risks, decisions and evidence.
-2. The existing `core.work_item` implementation: a registry/activity entry for selected existing domain objects, keyed by `target_type + target_id`. It is not a work aggregate and is not a Task parent.
+1. **WorkPackage** (new product/domain concept): a durable outcome-oriented work aggregate with scope and acceptance conditions. AI-PM continuously organizes and adjusts its work graph, including Tasks, dependencies, human-input requests, risks, decisions and evidence.
+2. **WorkObjectEntry** (conceptual name for the existing `core.work_item` implementation): a registry/activity entry for selected existing domain objects, keyed by `target_type + target_id`. It is not a work aggregate and is not a Task parent. The physical table name `core.work_item` remains unchanged for compatibility pending a separate migration decision.
 
 These concepts must not be conflated. Existing implementation is evidence of a prior technical decision, not proof that the product concept is invalid.
 
@@ -35,19 +35,19 @@ These concepts must not be conflated. Existing implementation is evidence of a p
 - One Requirement has one accountable Requirement Owner. Multiple Contributors and Domain Reviewers may participate.
 - Material changes to business goal, scope, priority, constraints or acceptance baseline require the Requirement Owner's confirmation.
 - Requirement Owner is not implicitly the Project Owner, Task assignee, AI-PM or a generic approver.
-- A Requirement may exist without a WorkItem. Internal technical work may exist without a Requirement.
+- A Requirement may exist without a WorkPackage. Internal technical work may exist without a Requirement.
 
-### 2.3 WorkItem (product concept)
+### 2.3 WorkPackage (new product concept)
 
-A WorkItem is a durable work aggregate with an intended delivery outcome. It organizes the work graph needed to achieve that outcome and exposes its overall delivery state.
+A WorkPackage is a durable work aggregate with an intended delivery outcome. It organizes the work graph needed to achieve that outcome and exposes its overall delivery state.
 
-- A WorkItem may link to multiple Requirements; a Requirement may link to multiple WorkItems.
+- A WorkPackage may link to multiple Requirements; a Requirement may link to multiple WorkItems.
 - A WorkItem may organize other WorkItems. The organization relation is many-to-many-capable, not a mandatory single-parent tree.
-- Each child WorkItem retains its own outcome, lifecycle, Tasks and acceptance conditions.
+- Each child WorkPackage retains its own outcome, lifecycle, Tasks and acceptance conditions.
 - A WorkItem may have Tasks, dependencies, human-input requests, risks, decisions, blockers and evidence.
 - AI-PM continuously maintains the work graph. The graph may change as discovery and execution produce new evidence.
-- WorkItem status and progress are derived from required outcomes, work state, blockers and evidence; do not equate completion with completed-Task count.
-- WorkItem is not a replacement for Requirement, Task, Milestone, ADR, Issue, Risk or Blocker.
+- WorkPackage status and progress are derived from required outcomes, work state, blockers and evidence; do not equate completion with completed-Task count.
+- WorkPackage is not a replacement for Requirement, Task, Milestone, ADR, Issue, Risk or Blocker.
 
 ### 2.4 Milestone
 
@@ -66,10 +66,10 @@ Use typed graph relationships rather than a fixed hierarchy:
 
 | From | To | Cardinality | Meaning |
 |---|---|---|---|
-| Requirement | WorkItem | many-to-many | work realizes/contributes to requirement |
-| WorkItem | WorkItem | many-to-many | work organizes/decomposes into related work |
-| WorkItem | Milestone | many-to-many | work contributes to a checkpoint outcome |
-| Task | WorkItem | many-to-one as default; exceptions require explicit modeling | task is an execution unit of work |
+| Requirement | WorkPackage | many-to-many | work realizes/contributes to requirement |
+| WorkPackage | WorkPackage | many-to-many | work organizes/decomposes into related work |
+| WorkPackage | Milestone | many-to-many | work contributes to a checkpoint outcome |
+| Task | WorkPackage | many-to-one as default; exceptions require explicit modeling | task is an execution unit of work |
 | Task | Milestone | optional many-to-many | task output contributes evidence to a checkpoint |
 | Requirement | Milestone | optional many-to-many | checkpoint verifies a requirement outcome |
 
@@ -82,7 +82,7 @@ Do not introduce all relation types blindly. Exact vocabulary, direction, cardin
 | Requirement Owner | business meaning, material requirement changes and confirmed requirement baseline |
 | Contributor | supplies information, samples, analysis and recommendations |
 | Domain Reviewer | confirms facts within an assigned business/technical domain |
-| WorkItem Delivery Owner | accountable for coordinating the work outcome; may be human or governed role assignment |
+| WorkPackage Delivery Owner | accountable for coordinating the work outcome; may be human or governed role assignment |
 | Task Assignee | executes a specific Task; may be human or Agent/Harness |
 | Milestone Acceptance Authority | confirms checkpoint outcome when formal acceptance is required |
 | AI-PM | analyzes, plans, coordinates, tracks evidence and proposes changes; cannot assume human business authority |
@@ -93,8 +93,8 @@ A single person may hold multiple roles, but the responsibilities remain distinc
 
 - Preserve immutable original input and revision history.
 - Keep evolving AI analysis distinct from confirmed requirement baseline.
-- A WorkItem records the Requirement revision/baseline it was planned against.
-- When a confirmed Requirement baseline changes, AI-PM identifies affected WorkItems, Tasks, Milestones and evidence, then proposes impact/replanning.
+- A WorkPackage records the Requirement revision/baseline it was planned against.
+- When a confirmed Requirement baseline changes, AI-PM identifies affected WorkPackages, Tasks, Milestones and evidence, then proposes impact/replanning.
 - Do not silently rewrite the basis of in-flight or completed work.
 
 ## 6. Current implementation evidence and gaps (ai-pm/master @ 3354921c)
@@ -111,7 +111,7 @@ A single person may hold multiple roles, but the responsibilities remain distinc
 DEV-TASK-027 must:
 1. Complete the Milestone schema, state transition, command/write-path, permission, audit and consumer trace.
 2. Complete Requirement owner/approver/creator/assignee distinction across DB, API, MCP, UI and authorization.
-3. Reconcile current `core.work_item` registry against the proposed WorkItem aggregate; assess whether to retain, rename conceptually, extend or introduce a separate aggregate.
+3. Reconcile current `core.work_item` registry against the proposed WorkPackage aggregate; assess whether to retain, rename conceptually, extend or introduce a separate aggregate.
 4. Define relation vocabulary and integrity rules only after use cases are mapped.
 5. Assess derived progress and acceptance evidence without introducing a manually maintained percentage as authority.
 6. Compare migration compatibility and data migration implications; no implementation changes are authorized by this decision note.
@@ -119,3 +119,16 @@ DEV-TASK-027 must:
 ## 8. Decision status
 
 The product-level principles in Sections 2–5 reflect owner-confirmed discussion as of 2026-12-08. The concrete database model, API contracts, migration strategy, UI and implementation mapping remain **proposed pending DEV-TASK-027 evidence and a separate implementation authorization**.
+
+
+## 9. Naming decision — WorkPackage and WorkObjectEntry
+
+The owner-approved terminology direction is:
+
+- **WorkPackage**: the new outcome-oriented aggregate that AI-PM continuously plans and coordinates. It owns the work graph and delivery-level view; it does not replace Requirement, Task or Milestone.
+- **WorkObjectEntry**: the conceptual name for the existing `core.work_item` registry row. It provides a common registration/reference and Activity/relationship entry point for selected domain objects. It does not own their business state or lifecycle.
+- **Physical compatibility**: keep the existing `core.work_item` table and PA-05 API semantics unchanged until a separately authorized compatibility/migration decision. WorkObjectEntry is initially a domain-language clarification, not a table rename.
+- A WorkPackage may itself have a WorkObjectEntry so it can participate in common discovery, relationships and Activity. The entry is a reference/projection, not a second copy of WorkPackage state.
+- Do not model WorkPackage as a subtype of WorkObjectEntry or place WorkPackage's Tasks, acceptance criteria, owner or lifecycle inside the registry row.
+
+Relationship vocabulary must distinguish at least: WorkPackage decomposition/organization, WorkPackage-to-Requirement realization, WorkPackage contribution to Milestone, Task execution under WorkPackage, and generic WorkObjectEntry relationships. Reuse of existing PA-05 relation types must be justified semantically; do not overload `implements` or `supports` merely to avoid schema evolution.
