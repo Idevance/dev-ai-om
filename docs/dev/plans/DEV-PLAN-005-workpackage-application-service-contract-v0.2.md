@@ -1,0 +1,324 @@
+# DEV-PLAN-005 — WorkPackage Application Service Contract V0.2
+
+- Status: **PROPOSED APPLICATION CONTRACT — NOT APPROVED — NOT IMPLEMENTATION AUTHORIZATION**
+- Version: 0.2
+- Date: 2026-12-08
+- Supersedes: [DEV-PLAN-005 V0.1](DEV-PLAN-005-workpackage-application-service-contract-v0.1.md) (retained as history)
+- Logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved
+- Physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not executable
+- Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md) — proposed
+- Domain decisions: [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md), especially §§17, 23 and 24
+- Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
+- AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
+
+> V0.2 incorporates the Owner-confirmed outcome reopening rule and a fresh exact-head inspection of the Task, TaskPlan, Knowledge write coordinator, command executor, approval flow and design approval services. It proposes service-level resolutions for technical gates while preserving unresolved Owner decisions explicitly. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
+
+## 1. Purpose and authority
+
+This contract defines application-service boundaries and transactional behavior for the approved WorkPackage domain model. It extends existing Requirement, Task, TaskPlan, Knowledge, Milestone, approval and WorkObject capabilities; it must not create parallel implementations of those domains.
+
+Authority order:
+
+1. DEV-DECISION-003 §§17, 23 and 24 — confirmed business rules.
+2. DEV-PLAN-002 V1.1 — approved logical persistence baseline.
+3. DEV-PLAN-005 — proposed application-service contract, pending Owner approval.
+4. DEV-PLAN-004 / 003 — proposed physical implementation designs.
+5. Current source — evidence of implementation reality, not authority to weaken target behavior.
+
+The contract does not authorize source changes, SQL, migrations, API/MCP/UI/Outbox changes, production operations, implementation Task creation/activation, merge, release or deployment.
+
+## 2. Exact source baseline and verified compatibility facts
+
+All source facts below were inspected on `master` at `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+
+| Source | Blob SHA | Verified fact and impact |
+|---|---|---|
+| `crates/pm-application/src/command_executor/executor.rs` | `35e80e932c3970ed4b6dc899bff981586ce22ced` | `sign_acceptance` currently locks Milestone, checks expected revision, updates status and writes audit. It does not yet persist acceptance identity/evidence or evaluate a baseline. |
+| `crates/pm-domain/src/command.rs` | `18d32f9f5dff61e16a9a5dabb739258b4d50e504` | `ProjectCommand::SignAcceptance` is a red-line command. |
+| `crates/pm-application/src/command_executor/mod.rs` | `fabcabea48524774f2142651b481310cb5af35b6` | Trusted `CommandSource::RedlineApproval { approval_id }` is part of `ExecutionContext`; the ID is not caller command data. |
+| `crates/pm-application/src/supervision/approval.rs` | `4b142b024a77dbf6367726ed4432fc3595ed5966` | Existing generic proposal approval executes approved commands through `RedlineApproval`; execution failure is surfaced and recorded. |
+| `crates/pm-application/src/knowledge_write_coordinator.rs` | `a71c1a57f9d157faafb3fc1680ae0ea01c4a571b` | Existing project-scoped session advisory lock, operation ledger, idempotent replay and base-revision helper can be reused. |
+| `crates/pm-application/src/knowledge.rs` | `(source file inspected at exact baseline)` | `create_document` writes Git before DB finalization under the project lock and operation ledger, but hardcodes initial `ai.document_revision.status='published'`. |
+| `crates/pm-application/src/task_plan.rs` | `2f97f26628025cc7e4198e79628eb57c2a31bd3f` | `PlanTaskDraft` currently has no classification or Primary WorkPackage field; `materialize_plan` directly inserts `delivery.task`. |
+| `crates/pm-application/src/pm_write/task.rs` | `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` | REST/Discovery shared Task writer directly creates Task, revision, acceptance criteria, audit and WorkObject in one transaction. |
+| `crates/pm-application/src/ai_team_policies.rs` | `5fc9556e46e2e5cc915f4d1e1c5c575ba5ea6331` | `task_type` is a policy layer in the organization → project → task_type → task composition. |
+| `crates/pm-application/src/run_dispatch/claim.rs` | `a6761b5ba2392e36949b1c5b281e4e10c977f77b` | Task `task_type` is read into dispatch policy composition. |
+| `crates/pm-application/src/review/decide.rs` | `cd8ccb9646112077edd26de5657b18617bf06094` | Review/dispatch reads Task `task_type`; it is not a safe alias for delivery/admin classification. |
+| `migrations/0001_baseline.sql` | `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566` | `delivery.task.task_type` is an existing nullable field; it is semantically used by execution policy and must remain independent. |
+| `crates/pm-application/src/design/approval.rs` | `dfaf1aef4828511a90db9dd90a075bf3dfc817e6` | `design.design_approval` serves design revision, ADR acceptance and implementation baseline freeze; it is not Milestone acceptance-baseline approval. |
+
+The source inspection confirms that the WorkPackage implementation must be an extension of existing service paths, not table-only CRUD.
+
+## 3. Service boundaries
+
+| Service / port | Owns |
+|---|---|
+| `RequirementService` + `RequirementResponsibilityService` | Requirement creation/revisions/confirmation and typed Requirement Owner assignments |
+| `WorkPackageService` | WorkPackage aggregate, immutable revision pins, lifecycle transitions and detail reads |
+| `WorkPackageResponsibilityService` | Accountable Owner, Contributor and Domain Reviewer assignments/history |
+| `WorkPackageRequirementService` | Exact approved Requirement revision `realizes` links and explicit re-baseline |
+| `WorkPackageGraphService` | Project-local DAG edge creation/removal and cycle serialization |
+| `WorkPackageMilestoneService` | `contributes_to` relation only; never accepts a Milestone |
+| `WorkPackageEvidenceService` | Criterion-scoped evidence validation, append-only evidence invalidation and outcome evaluation |
+| `TaskCreationService` integration | One shared Task + classification + Primary WorkPackage transaction used by every Task writer |
+| `TaskPlanService` integration | Approved plan payload carries classification and Primary WorkPackage identity in the content hash |
+| `MilestoneAcceptanceService` extension | Baseline proposal/approval, evidence evaluation, protected SignAcceptance, reopen and reaccept history |
+| `GitDocumentPort` | Shared Git-backed Markdown identity/revision write coordination with draft/published lifecycle parameter |
+| Existing `WorkObject` projection | Registration/activity projection only; never a second aggregate or lifecycle authority |
+
+No WorkPackage service may create Tasks through direct SQL. MCP and REST must call these same services; they are adapters, not independent writers.
+
+## 4. Commands and transaction contracts
+
+All mutations carry trusted tenant/project/actor context, authorization source, expected aggregate revision where relevant, and stable idempotency/operation identity when retries can repeat side effects.
+
+| Command | Preconditions | Atomic result |
+|---|---|---|
+| Create Requirement | Project active; caller authorized; initial Owner is active human | Requirement root + initial revision + exactly one typed Owner + audit in one transaction |
+| Create WorkPackage Draft | Project active; caller authorized; code/doc_key unused; initial Owner active human | Git-backed canonical document identity + draft document revision + WP root/revision + exactly one Owner + WorkObject registration/activity + audit |
+| Create WorkPackage Revision | Expected WP revision and exact document base match; WP writable; reason present | Git candidate + immutable document/WP revision pins + criteria snapshot + current pointer/revision + audit |
+| Replace Accountable Owner | Expected WP revision; replacement is active human; authorization passes | Close old interval + insert new interval + update aggregate revision + audit; no committed ownerless state |
+| Add/close Contributor or Domain Reviewer | Role-specific eligibility and permission pass | Append/close typed assignment + audit; cannot satisfy Owner invariant |
+| Link Requirement | Exact approved Requirement revision, same tenant/project | Append `realizes` pin + audit; no Requirement mutation |
+| Re-baseline Requirement | Explicit request, approved target revision, impact rationale | Close prior current relation + insert new exact pin + audit |
+| Add/close decomposition edge | Same project; not self-edge; graph lock; no cycle | Append/close DAG edge + audit |
+| Add/close Milestone contribution | Same tenant/project; both aggregates valid | Append/close `contributes_to` + audit; no acceptance/status mutation |
+| Create delivery Task | Explicit `delivery` classification + exactly one Primary WP | Task + Task Revision + acceptance criteria + assignment + audit + WorkObject activity in one transaction |
+| Create administrative Task | Explicit `administrative` classification + non-empty reason; no WP | Task + Task Revision + reason + audit in one transaction |
+| Record evidence | Exact WP revision + criterion + typed source ref + source revision/hash | Append-only evidence row + audit; no implicit outcome transition |
+| Mark outcome achieved | All required criteria on current WP revision have qualifying evidence | Immutable evaluation snapshot + `outcome_achieved` transition + audit |
+| Reopen WorkPackage | Explicit authorized Reopen + mandatory reason | Append reopen audit/event; retain prior achieved evaluation/evidence; move to permitted active state |
+| Propose Milestone baseline | New immutable baseline revision + criteria + content hash | Draft/proposed baseline and proposal record; no current approved pointer change |
+| Approve Milestone baseline | Human red-line approval of exact baseline hash | Approved baseline + current baseline pointer + Milestone revision + audit |
+| Sign Milestone Acceptance | Existing protected command via trusted RedlineApproval; current baseline approved; evidence complete | Immutable acceptance + criterion evidence pins + status/revision + audit in one transaction |
+| Reopen Milestone | Separate human red-line approval, mandatory reason | Retain all prior acceptances; change current Milestone lifecycle under revision guard; audit |
+| Reaccept Milestone | New approval ID; current approved baseline; evidence complete | Next immutable acceptance number + new evidence snapshot + status/revision + audit |
+
+### 4.1 No implicit inference
+
+Never infer:
+- Owner from Project Owner/Lead, creator, Task Assignee, Approver Grant holder or revision confirmer;
+- Primary WP from Task title, Requirement link, Milestone pointer, repository, TaskPlan proximity or shared code;
+- administrative classification from a missing WorkPackage;
+- Requirement approval from its current pointer alone;
+- evidence authority from a URL, title or AI confidence;
+- Milestone acceptance from WorkPackage outcome or contribution.
+
+## 5. Evidence and outcome contract
+
+### 5.1 Evidence is immutable and criterion-scoped
+
+Each WorkPackage evidence row identifies exactly one WorkPackage Revision and one criterion within that revision. The same source document/commit/test report may be independently referenced by multiple criteria, but each criterion association is a separate evidence row with its own rationale and validation. One evidence row must never be ambiguously reused across multiple criteria.
+
+At record time and immediately before outcome evaluation, the source adapter validates:
+- source domain/type and object identity;
+- tenant/project visibility and current caller access;
+- exact source revision identity;
+- content hash when the source is mutable;
+- source-domain authority state (draft/speculative/rejected sources cannot satisfy required outcomes);
+- source-specific revocation/retraction signals.
+
+A URL or copied excerpt is not evidence authority. Evidence from KB, PC or ProjC remains subject to the owning domain's access and authority rules.
+
+### 5.2 Invalidation is append-only
+
+**Owner-confirmed business rule (DEV-DECISION-003 §24):** evidence invalidation must not update/delete the original evidence row or silently erase a prior `outcome_achieved`.
+
+Proposed technical contract:
+- Add an append-only typed invalidation/retraction record referencing the exact evidence row.
+- Record invalidation kind, source-domain event/reference, reason, actor, timestamp and operation/idempotency identity.
+- Invalidation kinds should be a controlled registry, initially covering source-retracted, source-revision-superseded, content-hash-mismatch, source-access-revoked and authority-status-withdrawn. The registry is technical vocabulary and must be validated against actual source adapters before freeze.
+- A repeated delivery of the same source invalidation event is idempotent. A new source state does not mutate an earlier invalidation record.
+- Reinstatement does not erase invalidation; record a new validation/evidence row pinned to the new source state if it is again eligible.
+- Invalidation makes that evidence ineligible for future outcome evaluations. It does not rewrite historical evaluations or acceptance records.
+- If a currently achieved WorkPackage needs work resumed, the authorized explicit Reopen operation is still required.
+
+The exact table/row shape is a DDL gate. Candidate design: a dedicated `work_package_evidence_invalidation` table with one append-only row per invalidation event, rather than nullable mutable `invalidated_at` columns on evidence.
+
+### 5.3 Deterministic outcome evaluation
+
+Proposed evaluation behavior:
+1. Lock the WorkPackage and pin the exact current WP Revision.
+2. Load the required criteria from that revision.
+3. Revalidate every candidate evidence reference through its source adapter.
+4. Select a deterministic qualifying evidence set for every required criterion; tie-break only by explicit source authority, exact revision, and stable evidence ID—not arrival order or model ranking.
+5. Persist an immutable evaluation snapshot identifying the WP revision, criteria-set hash, evaluator contract version, selected evidence IDs/source revision IDs/content hashes and evaluation timestamp.
+6. Transition the WorkPackage to `outcome_achieved` only if all required criteria pass; the transition and evaluation snapshot commit atomically.
+
+A later invalidation does not modify the snapshot. A later successful re-achievement after explicit Reopen creates a new evaluation snapshot.
+
+**Physical modeling gate:** DEV-PLAN-004 currently has criterion-scoped evidence but no normalized immutable outcome-evaluation snapshot. The DDL design must either add a typed evaluation record plus its evidence-set relation, or provide an equally strong normalized immutable representation. An unstructured audit JSON payload alone is not accepted as the long-term domain read model. This is a proposed extension to the 14-table physical blueprint and must be reconciled with DEV-PLAN-002 before DDL freeze; it is not silently treated as approved.
+
+### 5.4 Evaluation operators
+
+Do not reuse Requirement acceptance or Task acceptance verdict tables as WorkPackage outcome criteria. Each criterion must declare a typed verification contract. Candidate verification families include human-confirmed fact, automated test/result, artifact presence/hash, review verdict and quantitative threshold. Exact operator parameters and evidence reuse policy remain technical contract gates and must be validated against real evidence source adapters.
+
+## 6. Milestone acceptance contract
+
+### 6.1 Acceptance baseline is not an implementation baseline
+
+The existing `design.design_approval` supports design revision approval, ADR acceptance and implementation baseline freeze. It is not the authority for a Milestone's business acceptance criteria. Do not reuse it.
+
+The Milestone acceptance baseline is a separate immutable, revision-pinned definition of what constitutes acceptance for that Milestone. Criteria are immutable after approval. A changed acceptance scope requires a new baseline revision and explicit approval; prior acceptance history remains pinned to its prior baseline.
+
+### 6.2 Baseline approval path
+
+Recommended integration:
+- Represent baseline proposal through the existing generic `ai.change_proposal` + `governance.approval_request` red-line approval pipeline.
+- Add a typed red-line command that approves the exact proposed Milestone baseline revision/hash. The trusted approval identity is taken only from `ExecutionContext.source = RedlineApproval { approval_id }`.
+- Baseline approval, status transition, current baseline pointer, Milestone revision increment and audit commit in one transaction.
+- A baseline revision cannot be edited after proposal; changes create a new revision.
+- Do not use `design.design_approval`, `review_approval`, Task acceptance or Requirement acceptance for this operation.
+
+This reuses the existing human approval transport without conflating the owning business domains. Exact command registration and authorization policy remain subject to service-contract approval and implementation review.
+
+### 6.3 SignAcceptance extension
+
+The existing `ProjectCommand::SignAcceptance` / `PgCommandExecutor::sign_acceptance` remains the only formal Milestone acceptance write path.
+
+Required transaction order:
+1. Require a human actor and trusted `RedlineApproval` source.
+2. Extract trusted `approval_id`; reject any non-redline invocation.
+3. Look up an existing acceptance by that approval ID **before** expected-revision validation. If found, return the exact original immutable acceptance.
+4. If the approval was approved but no acceptance exists, return the recorded execution failure; do not fabricate success or blindly replay a different command.
+5. Lock the Milestone and validate expected revision/current approved acceptance baseline.
+6. Revalidate every required criterion and freeze exact evidence/source revision/hash pins.
+7. Insert immutable acceptance and criterion-scoped evidence; update Milestone status/revision; append audit; commit.
+8. A reacceptance requires a new trusted approval ID and next acceptance number.
+
+### 6.4 Milestone reopen/reaccept — recommended rule
+
+Recommended default:
+- An accepted Milestone cannot be directly changed back to an active status.
+- Reopen is a distinct human red-line command through the same trusted approval pipeline, with mandatory reason and audit.
+- All previous acceptance records and their evidence remain immutable and visible.
+- If the acceptance scope is unchanged, a later acceptance may use the same still-approved baseline but must use a new approval ID and acceptance number.
+- If acceptance scope changes, create and approve a new baseline revision before reacceptance.
+- Reopen does not erase or invalidate the historical acceptance; it records a later lifecycle event.
+
+This is a proposed business rule, not yet Owner-confirmed. The exact status transition vocabulary and authority grant remain open until the Owner approves the rule.
+
+## 7. Owner replacement authorization — Owner decision required
+
+The exactly-one-current-active-human Owner invariant is confirmed and non-negotiable. Responsibility is not itself a permission grant.
+
+Technical options:
+- **A — Existing project governance authority:** only a human holding the existing project-level management/ownership permission may replace the Owner. The current Accountable Owner may request/propose a change but does not gain an implicit permission merely by being Owner.
+- **B — Current Owner or project governance authority:** the current Accountable Owner may also replace their own assignment, while project governance authority remains a recovery/override path.
+- **C — Dedicated new grant:** introduce a separate explicit WorkPackage Owner-management grant, with grant lifecycle and recovery policy.
+
+Recommendation: **B**, provided the current Accountable Owner is an active human and the operation is interactive, audited, revision-guarded and atomic; existing project governance authority remains the recovery path if the Owner is unavailable or inactive. This preserves accountability without making the responsibility label an unrestricted permission. The exact existing project permission must be mapped at exact implementation HEAD; do not invent a grant string in this document.
+
+No Owner authorization rule is assumed final until the Project Owner chooses an option.
+
+## 8. Task classification and TaskPlan integration
+
+The existing `delivery.task.task_type` must remain unchanged: it is consumed by policy composition and run dispatch. It is not equivalent to delivery/admin classification.
+
+Add a separate typed classification field with exactly:
+- `delivery` — new delivery Task; exactly one Primary WorkPackage;
+- `administrative` — explicitly non-delivery Task; no Primary WorkPackage and a non-empty administrative reason;
+- `legacy_unclassified` — migration-only label for existing tasks whose classification cannot be grounded.
+
+Rules:
+- New Task producers must explicitly submit classification; `legacy_unclassified` is forbidden for new rows.
+- Keep `task_type` orthogonal and preserve all current execution policy behavior.
+- TaskPlan `PlanTaskDraft` gains classification, `primary_work_package_id` for delivery, and administrative reason for administrative.
+- All three fields are included in the approved TaskPlan revision content/hash.
+- Materialization validates WorkPackage tenant/project/lifecycle and atomically inserts Task + Primary WP assignment.
+- Existing Task writers must converge on one shared transactional TaskCreationService: REST/Discovery `pm_write::create_task`; Planner single `PgCommandExecutor::create_task`; cold-start batch/Repository Import `PgCommandExecutor::create_tasks`; TaskPlan `materialize_plan`.
+- Backfill is evidence-only; no inference from `task_type`, title, Requirement, Milestone, repo or TaskPlan proximity.
+
+## 9. GitDocumentPort contract
+
+Reuse the existing project-level Knowledge write coordinator, not a second lock or Git ledger.
+
+Required port operations:
+- `create_draft_document(project, doc_type, doc_key, markdown, operation_id)`;
+- `append_draft_revision(document_id, expected_base_revision_id, markdown, change_reason, operation_id)`;
+- `read_exact_revision(document_id, document_revision_id)`;
+- `reconcile_operation(project_id, operation_id)`.
+
+Contract:
+- Same project-scoped advisory lock and operation ledger as current Knowledge writes.
+- New WorkPackage document initial revision is `draft`, never auto-published.
+- WorkPackage updates require a non-null exact base revision; no last-writer-wins omission.
+- Git commit SHA, content hash, canonical path, document ID and document revision ID are returned as one typed result.
+- PostgreSQL finalization writes the exact document/revision pin plus WorkPackage aggregate/revision/Owner/audit in one DB transaction.
+- Git success + DB failure is reconciled with the same operation ID; never create a duplicate document or publish as a workaround.
+- Refactor the existing `knowledge::create_document` hardcoded initial `published` behavior into a shared status-aware adapter while preserving existing Knowledge call semantics.
+- Extend the existing write-operation ledger with typed command identities/payload hashes as required; retries with a different payload hash are rejected.
+- Do not add a second project lock. The current coordinator uses a session-level advisory lock held by a dedicated detached connection; implementation must preserve its connection-lifecycle discipline.
+
+## 10. Authorization, audit, idempotency and Outbox
+
+- Every mutation validates tenant/project access and relevant policy before mutation, then re-checks security-sensitive state inside the transaction.
+- Accountable Owner does not automatically grant write or approval permission.
+- Contributor/Domain Reviewer assignment does not automatically grant write permission.
+- AI/Agent may prepare drafts/revisions/evidence only within current policy; may not approve its own protected proposal or sign Milestone acceptance.
+- Evidence source expansion is deny-by-default and must honor source-domain visibility and authority.
+- Successful mutation + audit commit atomically.
+- Stable operation IDs are bound to payload hashes; mismatched retries reject.
+- Milestone baseline approval, SignAcceptance and Milestone Reopen use trusted approval IDs from execution context, not caller-supplied IDs.
+- Do not invent WorkPackage Outbox event names or enable event gates until real producer and consumer implementations and wire payload schemas both exist. Outbox event design remains a separate integration gate; no event is required merely to make synchronous service transactions correct.
+
+## 11. Remaining gates before executable DDL freeze
+
+| Gate | Status after V0.2 | Required closure |
+|---|---|---|
+| Outcome reopen semantics | **Closed by Owner** | DEV-DECISION-003 §24 |
+| Evidence invalidation semantics | **Business rule closed; physical design open** | Approve invalidation event representation and source-adapter registry |
+| Deterministic outcome snapshot | **Open physical design** | Reconcile typed immutable evaluation snapshot with approved 14-table model |
+| Verification operators | **Open technical contract** | Define criterion schema/operators and source adapter conformance |
+| Milestone baseline approval | **Proposed resolution** | Owner approval of using generic red-line proposal pipeline; exact command contract review |
+| Milestone reopen/reaccept | **Proposed business rule; Owner decision required** | Confirm rule in §6.4 |
+| Owner replacement permission | **Owner decision required** | Select §7 option A/B/C |
+| GitDocumentPort | **Proposed technical resolution** | Exact API/ledger extension and failure rehearsal |
+| Task classification | **Semantics resolved technically** | New orthogonal field; audit all producers and policy behavior |
+| REST/MCP/UI | **Deferred** | Design after service contract approval; shared service only |
+| Outbox | **Deferred** | Only if required; event contract and consumers must be real |
+| Live DB catalog | **Open operational gate** | Target DB catalog, RLS, triggers, SQLx ledger and data shape |
+| Lock/failure rehearsal | **Open validation gate** | Principal-first lock, graph lock, Git/DB saga, producer concurrency |
+
+Any change to confirmed domain semantics returns to the Owner. Technical details may be resolved by implementation owner and independent review without weakening approved invariants.
+
+## 12. Required adversarial tests
+
+| Area | Required scenarios |
+|---|---|
+| Owner | Exactly one active human from creation; concurrent replacement; unauthorized replacement; principal disable/type-change race; no overlapping intervals |
+| Git | Draft not published; exact base required; stale base conflict; Git success/DB failure reconciliation; idempotent replay; payload mismatch rejection |
+| Revision | Immutable WP/document pins; stale WP revision; criteria manifest hash tied to revision |
+| Evidence | Cross-tenant/project denied; wrong revision/criterion denied; draft/speculative source denied; hash drift; source revocation; duplicate invalidation; invalidation does not rewrite prior evaluation |
+| Outcome | Missing criterion blocks; deterministic evidence selection; evaluation snapshot immutable; Reopen reason/audit; Reopen does not delete prior outcome; re-achievement creates new evaluation |
+| DAG | Self-edge/cycle rejected; multi-parent accepted; concurrent opposite-edge race serialized |
+| Task | All writers enforce classification; delivery exactly one Primary WP; admin zero WP + reason; legacy forbidden on new Task |
+| TaskPlan | Approved hash includes classification/WP/reason; changed/missing/inactive WP rejected; partial materialization idempotent |
+| Milestone | Baseline draft cannot accept; approval hash pin; wrong baseline/evidence rejected; SignAcceptance approval replay before stale guard; AI/service denied; reopen retains history; reaccept increments acceptance number |
+| Security | Tenant/project isolation and source-domain read expansion deny-by-default |
+| Audit | Every successful mutation audited in same transaction; failures roll back business state |
+| Projection | WorkObject derived from authoritative aggregate; no duplicate progress for multi-parent graph |
+
+## 13. Rollout dependencies
+
+1. Owner resolves §6.4 and §7.
+2. Owner approves this Application Service Contract as a design baseline.
+3. Independently review the approved service contract against current exact-head source and domain decisions.
+4. Finalize GitDocumentPort and TaskCreationService contracts.
+5. Reconcile outcome evaluation/invalidation physical representation with DEV-PLAN-002 and DEV-PLAN-004.
+6. Finalize DEV-PLAN-004 physical blueprint and exact composite FK/trigger design.
+7. Independently review executable SQL and inspect live target DB catalog.
+8. Only after separate explicit Owner implementation authorization, create and activate implementation Task.
+9. Additive schema/read projections → service rollout → all Task producers → evidence-based backfill → deferred enforcement → staging rehearsal.
+10. Production migration/deployment remains separately authorized.
+
+## 14. Authority and implementation boundary
+
+- DEV-PLAN-002 V1.1 remains the Owner-approved logical persistence baseline.
+- DEV-PLAN-003 V0.2 and DEV-PLAN-004 V0.2 remain proposed technical designs.
+- This DEV-PLAN-005 V0.2 is proposed and **not approved**.
+- The Owner-approved outcome reopening decision is recorded in DEV-DECISION-003 §24.
+- No source code, SQL, database schema, migration, REST/MCP/UI/Outbox runtime, production database or deployment was changed.
+- No migration number was allocated.
+- No implementation Task was created or activated.
+- Approval of this contract will still not itself authorize implementation; implementation requires a separately scoped and explicitly activated Task.
