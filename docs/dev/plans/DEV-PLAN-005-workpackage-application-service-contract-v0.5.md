@@ -184,7 +184,7 @@ Required transaction order:
 1. Require a human actor and trusted `RedlineApproval` source.
 2. Extract trusted `approval_id`; reject any non-redline invocation.
 3. Look up an existing acceptance by that approval ID **before** expected-revision validation. If found, return the exact original immutable acceptance.
-4. If the same approval ID has a recorded incomplete execution but no acceptance, consult its durable execution state: resume only when the state is explicitly retryable and the command hash matches; otherwise return the recorded terminal failure. Never fabricate success or replay a different command.
+4. Because approval and acceptance commit in one transaction, no acceptance record means the approval decision did not commit. Retry the same approval ID and exact command payload; do not allocate a new approval ID for a rolled-back transaction.
 5. Lock the Milestone and validate expected revision/current approved acceptance baseline.
 6. Revalidate every required criterion and freeze exact evidence/source revision/hash pins.
 7. Insert immutable acceptance and criterion-scoped evidence; update Milestone status/revision; append audit; commit.
