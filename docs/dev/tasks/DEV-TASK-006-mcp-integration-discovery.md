@@ -7,7 +7,7 @@
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
 - Agent Role: AI Project Manager / AI Planner
-- Evidence report: pending
+- Evidence report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
 
 ## Objective
 
@@ -68,3 +68,14 @@
 - AI-PM authentication and principal verification: [apps/pm-api/src/auth.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/apps/pm-api/src/auth.rs), [apps/pm-api/src/routes.rs](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/apps/pm-api/src/routes.rs).
 - AI-PM MCP route integration is visible in the [routes module](https://github.com/luqizheng/ai-pm/blob/07f8197bbd47608716669591f9dc2c56bd635efd/apps/pm-api/src/routes.rs); current tool-by-tool authorization and human-only approval isolation still require the planned dedicated audit.
 - Repository design documents and PR proposals must not be treated as implementation or security certification.
+
+
+## 2026-12-08 evidence reconciliation
+
+- Reconciled this Task with the existing 2026-12-07 MCP security/migration audit; the audit already covers AI-PM embedded MCP auth, human JWT vs cpk_ channel, tool-level authorization, human approval boundaries, E2E limitations, SMARK-MCP architecture and Phase 2 shell.
+- Rechecked SMARK-MCP main README and V1 source inventory: AI-PM `pm-mcp` is a database/application-coupled implementation with 26 tools, not a portable gateway crate. Ten Run/Runner ACP tools lacked upstream REST/service faces at the inventory's pinned AI-PM source SHA.
+- Rechecked SMARK-MCP PR #10: it remains a Draft health/readiness shell; no MCP route, auth edge, upstream AI-PM adapter or business tool surface is present on main.
+- Preserved the coexistence rule: AI-PM `/mcp` continues to serve desktop Agents and Runner until a later migration review. No flag-day switch is authorized.
+- Refreshed the ecosystem report with the historical extraction boundary and the need to refresh the 2026-12-05 tool inventory pin against current AI-PM before Phase 3 migration decisions.
+
+Task remains Active. Upstream API gaps, source-inventory refresh, tool-by-tool authorization evidence and actual result delivery/Acceptance validation remain open. No MCP source, permission, credential, PR state or deployment was changed.
