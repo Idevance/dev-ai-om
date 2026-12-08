@@ -5,8 +5,8 @@
 - Date: 2026-12-08
 - Supersedes: [DEV-PLAN-005 V0.4](DEV-PLAN-005-workpackage-application-service-contract-v0.4.md), V0.3, V0.2 and V0.1 (retained for history)
 - Logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved
-- Physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not executable
-- Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md) — proposed
+- Physical blueprint: [DEV-PLAN-004 V0.4](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.4.md) — proposed 18-table physical contract, not executable DDL
+- Technical integration package: [DEV-PLAN-003 V0.3](DEV-PLAN-003-workpackage-18-table-technical-implementation-package-v0.3.md) — proposed, not executable DDL
 - Domain decisions: [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md), especially §§17 and 23–28
 - Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
@@ -149,7 +149,7 @@ Proposed evaluation behavior:
 
 A later invalidation does not modify the snapshot. A later successful re-achievement after explicit Reopen creates a new evaluation snapshot.
 
-**Physical modeling gate:** DEV-PLAN-004 currently has criterion-scoped evidence but no normalized immutable outcome-evaluation snapshot. The DDL design must either add a typed evaluation record plus its evidence-set relation, or provide an equally strong normalized immutable representation. An unstructured audit JSON payload alone is not accepted as the long-term domain read model. This is a proposed extension to the 14-table physical blueprint and must be reconciled with DEV-PLAN-002 before DDL freeze; it is not silently treated as approved.
+**Physical modeling disposition (updated after §29 approval):** DEV-PLAN-006 V0.2 is the Owner-approved 14→18 table expansion. DEV-PLAN-004 V0.4 now defines the four additional invalidation/evaluation tables and the normalized immutable outcome snapshot, including criterion/evidence mappings and current-evaluation pointer semantics. This closes the earlier 14-table physical-model gap at the design level only; it does not approve executable DDL. The current detailed physical contract is DEV-PLAN-004 V0.4, subject to independent PostgreSQL review and live M0 preflight.
 
 ### 5.4 Evaluation operators
 
@@ -300,9 +300,9 @@ Contract:
 | Gate | Status after V0.5 | Required closure |
 |---|---|---|
 | Outcome reopen semantics | **Closed by Owner** | DEV-DECISION-003 §24 |
-| Evidence invalidation semantics | **Business rule closed; physical design open** | Approve invalidation event representation and source-adapter registry |
-| Deterministic outcome snapshot | **Open physical design** | Reconcile typed immutable evaluation snapshot with approved 14-table model |
-| Verification operators | **Open technical contract** | Define criterion schema/operators and source adapter conformance |
+| Evidence invalidation semantics | **Business and logical model closed; physical blueprint proposed** | DEV-PLAN-006 V0.2 + DEV-PLAN-004 V0.4; independent DDL review and source-adapter conformance remain |
+| Deterministic outcome snapshot | **Physical design specified; not DDL-frozen** | DEV-PLAN-004 V0.4 §§3.15–3.18 and §6; independent PostgreSQL review, exact trigger SQL and hash conformance remain |
+| Verification operators | **Physical projection specified; adapter contracts open** | DEV-PLAN-004 V0.4 §3.3 / §13.7; define and test each enabled source adapter and operator contract |
 | Milestone baseline approval / acceptance / reopen / reaccept | **Business authorization closed by Owner; service recovery contract proposed** | Any active human Project Member; one human confirmation; reopen reason mandatory; immutable history; exact-project membership check and approval-ID retry semantics (§6.4–6.5 / DEV-DECISION-003 §27) |
 | Ordinary project authorization | **Closed by Owner; service mapping clarified** | Broad read/write for active human project members; exact-project membership check; sponsor HumanActor authorization and explicit dual audit attribution; no per-object ACL/grant matrix (§7 / DEV-DECISION-003 §26) |
 | Owner replacement permission | **Closed by Owner** | Any active human project member may replace Owner; no dedicated grant or approval; audit + atomic invariant (§7 / DEV-DECISION-003 §25) |
@@ -348,8 +348,8 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 ## 14. Authority and implementation boundary
 
 - DEV-PLAN-002 V1.1 remains the Owner-approved logical persistence baseline.
-- DEV-PLAN-003 V0.2 and DEV-PLAN-004 V0.2 remain proposed technical designs.
-- This DEV-PLAN-005 V0.5 is **Owner-approved as an application-service design baseline** under DEV-DECISION-003 §28. It does not approve DEV-PLAN-004, executable DDL, source implementation, migration or deployment.
+- DEV-PLAN-003 V0.2 is historical 14-table context; DEV-PLAN-003 V0.3 is the current proposed 18-table technical integration package. DEV-PLAN-004 V0.4 is the current proposed 18-table physical blueprint.
+- This DEV-PLAN-005 V0.5 is **Owner-approved as an application-service design baseline** under DEV-DECISION-003 §28. It does not approve executable DDL, source implementation, migration or deployment. DEV-PLAN-004 V0.4 and DEV-PLAN-003 V0.3 remain proposals and require independent PostgreSQL review.
 - The Owner-approved outcome reopening decision is recorded in DEV-DECISION-003 §24. Broad project-member collaboration and Owner replacement authorization are recorded in §§25–26. Milestone baseline approval, acceptance and reopening authorization are recorded in §27.
 - No source code, SQL, database schema, migration, REST/MCP/UI/Outbox runtime, production database or deployment was changed.
 - No migration number was allocated.
