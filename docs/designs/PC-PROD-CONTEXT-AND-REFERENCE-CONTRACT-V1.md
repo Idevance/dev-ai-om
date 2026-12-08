@@ -8,7 +8,7 @@
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> **Decision boundary:** This document defines a proposed request/context and reference-resolution contract. It does not authorize API, schema, service, retrieval, UI, event or authorization changes. PC-PROD-01 approves Product ownership only; PC-PROD-14 and the cross-domain context policy remain pending.
+> **Decision boundary:** This document defines a proposed request/context and reference-resolution contract. It does not authorize API, schema, service, retrieval, UI, event or authorization changes. PC-PROD-01 approves Product ownership. PC-PROD-14A–14C approval authority is approved; PC-PROD-14D–14F and the cross-domain context policy remain open.
 
 ## 1. Problem statement
 
