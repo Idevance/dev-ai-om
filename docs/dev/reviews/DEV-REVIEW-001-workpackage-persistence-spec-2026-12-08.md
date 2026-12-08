@@ -72,7 +72,7 @@ A partial unique index enforces *at most one* current owner; it does not ensure 
 - Define the eligible active lifecycle states that require an Accountable Owner.
 - Add deferred checks covering parent INSERT/status changes and responsibility assignment INSERT/UPDATE/DELETE; require one current owner from object creation throughout its lifecycle unless the Owner separately changes the domain decision.
 - Lock the parent row while replacing an owner; validate exactly one current owner at commit.
-- Enforce `core.principal.kind = 'human'` and `is_active = true` at the database boundary (trigger or constrained write function), not only in a best-effort UI check.
+- Enforce `core.principal.kind = 'human'` and `is_active = true` at the database boundary (trigger or constrained write function), not only in a best-effort UI check. Also prevent a currently assigned Owner principal from being deactivated or changed to a non-human kind until a valid replacement is committed.
 - Test owner deletion, owner replacement, concurrent replacement, non-human/inactive principal, and activation without an owner.
 
 ### F-03 — P1: Milestone acceptance extension must be integrated with the actual SignAcceptance implementation
