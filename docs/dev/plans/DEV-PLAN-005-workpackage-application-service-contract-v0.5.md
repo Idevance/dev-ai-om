@@ -3,7 +3,7 @@
 - Status: **PROPOSED APPLICATION CONTRACT — NOT APPROVED — NOT IMPLEMENTATION AUTHORIZATION**
 - Version: 0.5
 - Date: 2026-12-08
-- Supersedes: [DEV-PLAN-005 V0.3](DEV-PLAN-005-workpackage-application-service-contract-v0.3.md), V0.2 and V0.1 (retained as history)
+- Supersedes: [DEV-PLAN-005 V0.4](DEV-PLAN-005-workpackage-application-service-contract-v0.4.md), V0.3, V0.2 and V0.1 (retained for history)
 - Logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved
 - Physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not executable
 - Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md) — proposed
