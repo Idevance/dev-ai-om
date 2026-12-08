@@ -64,7 +64,7 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 | SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and independent review/Owner gates remain |
 | SMARK-SEM #35 | `f774051066` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and review/Owner gates remain |
 | Artifact Service #33 | `cbd1738d42` | fmt, build/test/clippy and Docker/compose succeeded | CI success for this exact head; does not establish merge or integration |
-| Artifact Service #34 | `f87e0eddd1` | fmt, build/test/clippy and Docker/compose all succeeded on follow-up exact-head check (completed 2026-12-08 00:11–00:15Z) | Recheck exact head after jobs finish; do not label green yet |
+| Artifact Service #34 | `f87e0eddd1` | 3/3 exact-head checks succeeded: fmt, PostgreSQL 16 build/test/clippy, Docker/Compose (2026-12-08 00:11–00:15Z) | CI green on this Draft head; independent review and external release gates remain open |
 | SMARK-MCP #10 | `b240a2347d` | 2 Rust checks succeeded | Shell CI only; no MCP transport, auth, upstream adapter or business-tool acceptance implied |
 
 Do not infer a PR's overall merge readiness from selected successful jobs. Preserve Draft state, independent review and explicit Owner gates.
@@ -213,6 +213,53 @@ This chronology shows that the ecosystem was not born as seven independent proje
 
 Remaining historical work includes inspecting the actual source documents and migration history behind each milestone, checking merge ancestry rather than relying only on commit subjects, and identifying the older pre-split Runner/SEM/Artifact code paths and their disposition.
 
+
+### 7.4 Execution-channel, Artifact release and LMMS publication refresh (2026-12-08)
+
+#### SEM identity is not Runner execution delivery
+
+The current SEM main README describes two separate capabilities:
+- Platform↔SEM signed HTTP control API and Runner Identity HTTP channel are implemented/tested on main (identity is infrastructure authentication only).
+- Runner Data Channel V1 (session, heartbeat/resource, pull/long-poll claim, receipt, observation and release handout) is not merged to main; persistent WSS is deferred to SEM 2.0 and is not the active V1 direction.
+
+Current branch evidence:
+- SEM PR #23 (protocol draft) is Open/Draft, base main, head `d7301648cf`.
+- SEM PR #24 (initial Data Channel implementation) is Open/Draft, base `docs/runner-data-channel-v1`, head `22a363a923`; exact-head contract + Rust checks succeeded.
+- SEM PR #28 (R2 hardening) is Open/Draft, base `feat/runner-data-channel-v1`, current head `1e29520cfd`; exact-head contract validation and both Rust checks succeeded on 2026-12-07. PR body explicitly says do not merge before R3 independent review. The PR reviews endpoint returned no submitted reviews at this observation.
+- The R2 branch reports 21 Data/Platform integration tests and dual-socket live evidence. The final acceptance report explicitly says these are SEM server-side tests/live sockets; neither Windows nor Linux Runner has a Data Channel consumer. Therefore this is not Runner-to-SEM-to-Harness E2E.
+- SEM PR #35 (Runner revoke/re-enrollment implementation) is also Open/Draft at `f774051066`, with three exact-head checks successful. It remains a separate identity lifecycle review, not a Data Channel client.
+
+The accurate status is: **Runner identity service exists on SEM main; Runner Data Channel server exists only in an unmerged review branch; Data Channel clients and host/daemon wiring are absent from both Runner default branches.** The HTTP V1 protocol is the active draft direction; the Windows main WSS integration note is stale draft material, not a competing approved implementation.
+
+#### Artifact Service release transition
+
+Artifact Service main README and release plan still describe the internal distribution path (Kellnr SDK + internal Harbor images) and service status as DEV / CONTROLLED INTEGRATION ONLY. Open Draft PR #34 proposes a public release path:
+- manual `workflow_dispatch` only, using an existing reviewed tag and verifying that tag is an ancestor of main;
+- publish `artifact-contract` then `cognivance-artifact-client` to crates.io;
+- publish fixed version and commit-SHA image tags to GHCR, then create a GitHub Release;
+- bind the publish job to the `release-public` Environment;
+- check crate ownership and immutable archive checksums before publication.
+
+The PR head `f87e0eddd14f8b7fd09de617b2c14caf67b17e1d` has 3/3 exact-head CI checks successful (fmt, PostgreSQL 16 build/test/clippy, Docker/Compose). It remains Open/Draft and its body says independent review is pending. No crate, image, tag or GitHub Release was published.
+
+Critical external gate: the PR body explicitly says no Environment protection settings, repository permissions or secrets were changed. Its workflow binding to `release-public` does not prove that the Environment exists or has required reviewers / allowed refs configured. The branch's plan correctly lists Environment reviewers, `CRATES` secret, GHCR write permission/package visibility and package/tag protection as external prerequisites. These settings remain UNKNOWN until an authorized settings audit is performed.
+
+#### Artifact integration and internal transport posture
+
+Current AI-PM main's Artifact gateway and publisher source still assemble the SDK with the pure `Rs256Signer`; source comments explicitly say there is no persisted `delegation_id → jti/exp` issuance record and production should inject a persistent `DelegationSigner`. DEV-TASK-020 already owns the durable issuance/revocation ledger design; do not create a duplicate task.
+
+The AI-PM full-dev Compose file explicitly sets `ARTIFACT_ALLOW_INTERNAL_HTTP=true` and configures Artifact API to fetch AI-PM JWKS from `http://pm-api:8090/.well-known/jwks.json`, while also using internal HTTP for LMMS File Service. Artifact Service config rejects remote plaintext JWKS by default but allows it under this explicit opt-in. This is a controlled private-network posture, not TLS protection; it must not be generalized to untrusted networks or production internet traffic.
+
+The same AI-PM Compose file pins image references in `.image.env` (LMMS 1.9.0, SEM 0.2.1, Artifact API 0.1.1, Artifact Worker 0.1.2, and AI-PM service tags). These strings prove repository deployment configuration intent only. They do not prove that images exist in Harbor, that a host pulled them, or that the stack is currently running. AI-PM `plan.md` still has the 192.168.2.145 deployment and five-chain end-to-end acceptance items unchecked. Runtime deployment and end-to-end status remain UNKNOWN in this refresh.
+
+#### LMMS 1.9.0 publication qualification
+
+- LMMS `v1.9.0` annotated Git tag exists and dereferences to the release merge commit `26256dfe9e8fc1020576b057ac2a8f0c5f0a7d6a`; changelog/release notes record the 1.9.0 release line.
+- AI-PM `Cargo.lock` resolves `digua_file_sdk` 1.9.0 from the internal Kellnr sparse registry, and the existing integration audit records the same for `digua_common_jwt` and `digua_common_consul`.
+- GitHub Releases API returns v1.8.0 as the latest Release object; lookup of a GitHub Release by tag `v1.9.0` returns 404.
+
+Therefore, distinguish **source tag + release notes**, **internal crate publication/consumer resolution**, **GitHub Release object**, **container image publication**, and **deployed service version**. The first two have evidence; the latter three are not established by this refresh.
+
 ## 8. Next work sequence
 
 1. Continue DEV-TASK-001 and DEV-TASK-018 by reconstructing AI-PM's pre-`dev-ai-om` product and implementation history, then reconcile the current capability map.
@@ -230,9 +277,10 @@ No implementation, merge, release, deployment, permission change or final accept
 - No check-runs returned for AI-PM, Windows Runner or SMARK-MCP current default-branch SHAs; this is not a passing CI result.
 - Artifact Service main has a failed fmt check; the remaining two observed jobs succeeded.
 - AI-PM PR #48 has failed checks; its root causes have not been inspected in this inventory.
-- Artifact Service PR #34 was initially observed in progress; a follow-up exact-head query confirmed all three checks succeeded.
+- Artifact Service PR #34 exact head `f87e0eddd1` completed all three checks successfully; PR remains Draft.
 - Existing 2026-12-07 audit reports remain historical snapshots; this refresh only updates default-branch SHA/PR/check inventory, not every source-level claim.
 
 ## 10. Change history
 
 - 2026-12-08 — Refreshed exact default-branch HEADs, open Draft PR inventory and selected exact-head CI. Reconciled existing discovery ownership and identified historical reconstruction as the remaining cross-ecosystem baseline gap.
+- 2026-12-08 — Added execution-channel, Artifact public-release and LMMS 1.9.0 publication qualification; corrected Artifact PR #34 exact-head CI interpretation.
