@@ -180,6 +180,26 @@ PR [AI-PM #26](https://github.com/luqizheng/ai-pm/pull/26), head [`86c0d3b7e70ec
 
 This is a critical historical and integration boundary: distinguish the retired worker-local executor, the still-present standalone `ai-pm-runner` client/application, and the later standalone Windows/Linux Runner projects. They are not the same component.
 
+### 7.3 Legacy Runner to standalone Runner successor map
+
+Current repository documentation provides an explicit intended migration path, but the implementation evidence shows that the transition is incomplete:
+
+| Layer | Historical / intended role | Current evidence | Transition status |
+|---|---|---|---|
+| AI-PM `apps/ai-pm-runner` | MCP self-claiming client, Agent process adapter, workspace prep, lease/heartbeat/recovery and result submission | Still present on AI-PM main; build and install/distribution surfaces remain; plan.md uses it when `AI_PM_RUN_DISPATCH=off` | IMPLEMENTED legacy path; retirement only PROPOSED in PR #26 |
+| Linux Runner | Reuse/refactor the existing AI-PM Runner process engine; replace AI-PM self-claim/MCP/CPK control plane with SEM protocol | Linux plan explicitly names AI-PM Runner as the source foundation; process core/profile/cgroup work exists, but SEM identity client is paused and SEM dispatch is blocked on protocol | PARTIALLY_IMPLEMENTED; successor integration not complete |
+| Windows Runner | Standalone Windows Desktop Agent and local Supervisor | C#/.NET 10 + WPF, Job Object, journal, workspace and operator UI exist; SEM identity/Data Channel client and host wiring are gated | PARTIALLY_IMPLEMENTED; successor integration not complete |
+| SEM | Own Runner identity, dispatch/delivery, infrastructure binding and process observations | Main has Platform HTTP API and Runner identity service; Runner Data Channel V1 work remains in Draft PRs #23/#24/#28 | PARTIALLY_IMPLEMENTED; server/client bilateral channel not merged |
+| SMARK-MCP | Dedicated remote MCP gateway for external Agents | Architecture baseline/freeze exists; main README says no gateway implementation; PR #10 is only a Draft health/readiness shell | DESIGNED / shell-only; it does not replace AI-PM embedded `/mcp` today |
+
+Important protocol-version issue:
+- Windows Runner's `docs/architecture/SEM-INTEGRATION.md` still describes a WSS client and WSS-based delivery/session responsibilities.
+- Current SEM main README says persistent WSS is deferred to SEM 2.0, while the later HTTP Runner Data Channel V1 direction is present only in Draft PR #23/#24/#28.
+- Linux plan records that identity HTTP and dispatch are separate gates; its SEM identity client is paused and dispatch is blocked on the separate execution protocol.
+- Therefore, neither old WSS documentation nor an unmerged HTTP protocol branch should be treated as the currently ratified, implemented bilateral contract.
+
+The safe interpretation is **process-supervision code was being extracted/reworked while its control plane and delivery protocol were still changing**. This is not a completed one-for-one repository move. The exact reuse matrix, behavior parity, and retirement acceptance must be independently reconciled before PR #26 can remove the old path.
+
 #### Historical interpretation
 
 This chronology shows that the ecosystem was not born as seven independent projects at once:
