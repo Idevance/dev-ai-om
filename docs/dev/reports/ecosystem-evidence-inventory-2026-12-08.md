@@ -225,8 +225,9 @@ The current SEM main README describes two separate capabilities:
 Current branch evidence:
 - SEM PR #23 (protocol draft) is Open/Draft, base main, head `d7301648cf`.
 - SEM PR #24 (initial Data Channel implementation) is Open/Draft, base `docs/runner-data-channel-v1`, head `22a363a923`; exact-head contract + Rust checks succeeded.
-- SEM PR #28 (R2 hardening) is Open/Draft, base `feat/runner-data-channel-v1`, current head `1e29520cfd`; exact-head contract validation and both Rust checks succeeded on 2026-12-07. PR body explicitly says do not merge before R3 independent review. The PR reviews endpoint returned no submitted reviews at this observation.
-- The R2 branch reports 21 Data/Platform integration tests and dual-socket live evidence. The final acceptance report explicitly says these are SEM server-side tests/live sockets; neither Windows nor Linux Runner has a Data Channel consumer. Therefore this is not Runner-to-SEM-to-Harness E2E.
+- SEM PR #28 (R2 hardening) is Open/Draft, base `feat/runner-data-channel-v1`, current head `1e29520cfd`; exact-head checks are green. DEV-TASK-023 and the 2026-12-08 addendum to the independent source review record **R3-01 PASS and R3-02 PASS** at this exact head; CI run `47859635196` and contract validation run `47859635294` both succeeded. The review was recorded as a documentation-side independent review, not a GitHub review event (the GitHub reviews endpoint remains empty).
+- R3 review completion supersedes the earlier CHANGES_REQUIRED result for those two concurrency findings only. PR #28 remains Draft/unmerged and Data Channel V1 remains not wire-frozen: §14.2/§14.3 Owner decisions, §14.5 contract-validator coverage and §14.4 reconciliation boundary remain separate gates. No merge authorization follows from R3 PASS.
+- The R2/R3 branch reports 21 Data/Platform integration tests and dual-socket live evidence. The final acceptance report explicitly says these are SEM server-side tests/live sockets; neither Windows nor Linux Runner has a Data Channel consumer. Therefore this is not Runner-to-SEM-to-Harness E2E.
 - SEM PR #35 (Runner revoke/re-enrollment implementation) is also Open/Draft at `f774051066`, with three exact-head checks successful. It remains a separate identity lifecycle review, not a Data Channel client.
 
 The accurate status is: **Runner identity service exists on SEM main; Runner Data Channel server exists only in an unmerged review branch; Data Channel clients and host/daemon wiring are absent from both Runner default branches.** The HTTP V1 protocol is the active draft direction; the Windows main WSS integration note is stale draft material, not a competing approved implementation.
@@ -328,3 +329,4 @@ No implementation, merge, release, deployment, permission change or final accept
 
 - 2026-12-08 — Refreshed exact default-branch HEADs, open Draft PR inventory and selected exact-head CI. Reconciled existing discovery ownership and identified historical reconstruction as the remaining cross-ecosystem baseline gap.
 - 2026-12-08 — Added execution-channel, Artifact public-release and LMMS 1.9.0 publication qualification; corrected Artifact PR #34 exact-head CI interpretation.
+- 2026-12-08 — Reconciled DEV-TASK-023 and the R3 independent-review addendum: R3 concurrency review passed at SEM PR #28 head `1e29520cfd`; separate protocol-owner/merge gates remain.
