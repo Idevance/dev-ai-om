@@ -488,6 +488,17 @@ This design preserves the user's Markdown + Git body-authority principle while k
 - `ai.document_revision.status` must not be interpreted as Design/ADR/WorkPackage approval or publication status. The typed domain's own revision and approval state is authoritative.
 - No FK from WorkPackage to KB/PC/ProjC document tables. Those domains index or cite the typed business revision via explicit domain references and evidence links.
 
+**Exact-head key verification against the checked-in 2026-11-15 schema inventory (to be revalidated against the implementation head before DDL freeze):**
+- `ai.project_document` currently has `UNIQUE(tenant_id,id)` and `UNIQUE(project_id,id)`, but no `UNIQUE(tenant_id,project_id,id)`.
+- `ai.document_revision` currently has `UNIQUE(tenant_id,id)`, `UNIQUE(document_id,id)`, and `UNIQUE(document_id,revision_no)`, but no `UNIQUE(tenant_id,project_id,document_id,id)`.
+- Its existing document FK is only `(project_id,document_id) → ai.project_document(project_id,id)`; tenant equality is not part of that FK.
+- `ai.project_document.doc_type` currently allows only `requirement`, `decision`, `architecture`, and `knowledge`.
+- `design.design` currently has project-local unique code but no composite identity anchor; `design.design_revision` has only `UNIQUE(design_id,version)` and no tenant/project/design/revision composite anchor in the inventory.
+
+Therefore, the typed WorkPackage/Design revision FK proposal is **not yet executable**. Before adding typed references, the DDL package must add/verify the composite unique anchors on both Git ledger tables, strengthen the Git ledger's document FK to include tenant and project, and add the required tenant/project/aggregate/revision anchors to Design and WorkPackage. Do not assume UUID-only or project-only keys provide tenant isolation.
+
+For WorkPackage documents, either add an explicit `work_package` value to the `doc_type` CHECK or keep a deliberately generic descriptive category with no business semantics; the former is clearer. This CHECK change must be coordinated with all current document writers/readers and tests. For Design and ADR, existing `architecture` and `decision` values can remain descriptive labels.
+
 This is a compatibility-first adapter selection, not a declaration that `ai.project_document` is the desired forever-facing domain API. It avoids a new generic document store and avoids introducing a cross-domain Content Service, which the current knowledge-processing architecture explicitly defers. A future extraction/rename of the Git artifact ledger requires its own design and migration; it must preserve the same immutable reference contract.
 
 **Important authority nuance:** the user-facing `dev-ai-om` repository remains the current Git authority for its own governance documents. A document is not automatically registered in an AI-PM project's `ai.project_document` ledger merely because it exists in dev-ai-om. Registration/import must explicitly bind it to the intended AI-PM Project and preserve the source repository/commit provenance. Do not copy or mirror it into a second editable authority.
