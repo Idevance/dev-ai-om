@@ -121,8 +121,8 @@ The following status is limited to the stated capability slice on the exact defa
 | SMARK-MCP architecture | `DESIGNED` | V1 architecture, capability catalog, upstream contracts, threat model and roadmap exist. | Design does not constitute an operational gateway or migration authorization. |
 | SMARK-MCP gateway shell | `PROPOSED` | Draft PR #10 contains a workspace/health/readiness shell and CI. | No MCP route, auth edge, upstream adapter or business tools on main. |
 | KB | `PARTIALLY_IMPLEMENTED` | Human-gated Document revision confirmation/publication, Memory review structures and indexing paths exist. | Document-to-Memory extraction is not wired; Document/Memory remain project-bound; KB retrieval unavailable in the tested V1 path. |
-| PC | `IMPLEMENTED` (core project-scoped lifecycle) | Structured objects, revisions, proposals, human approvals, published versions, typed relationships and evidence exist. | Product-wide shared authority is not implemented/decided; not all cross-domain edges are seeded. |
-| ProjC | `IMPLEMENTED` (core project-scoped lifecycle) | Repository/tech-stack/module objects, evidence and human-governed proposal/publication exist. | Relationship authoring path not fully wired; revision immutability guard asymmetry remains in the audited source baseline. |
+| PC | `IMPLEMENTED` | Structured objects, revisions, proposals, human approvals, published versions, typed relationships and evidence exist. | Product-wide shared authority is not implemented/decided; not all cross-domain edges are seeded. |
+| ProjC | `IMPLEMENTED` | Repository/tech-stack/module objects, evidence and human-governed proposal/publication exist. | Relationship authoring path not fully wired; revision immutability guard asymmetry remains in the audited source baseline. |
 | Unified Retrieval | `PARTIALLY_IMPLEMENTED` | REST query endpoint, planner/validator, PC channel, controlled traversal, fusion and evidence assembly exist. | KB retrieval unavailable in tested V1; vector/embedding remains gated. |
 
 Detailed source/test/migration evidence is in the [AI-PM capability baseline](ai-pm-capability-baseline.md) and the domain audits linked in §9.
