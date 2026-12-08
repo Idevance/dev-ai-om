@@ -428,7 +428,7 @@ The `OutboxAppend` port accepts arbitrary event type/payload and `PgOutboxAppend
 Before introducing WorkPackage events, define one contract source of truth that captures required producer and consumer fields (including consumer-only routing refs), validate the payload at the producer boundary, explicitly write the event version, and test: producer payload contract, consumer required-field contract, duplicate delivery, retry/replay, unknown version, and same-transaction rollback. Event names must not be enabled until real producer and consumer implementations both exist. This does not change the confirmed Domain Model V1.0 baseline; it adds an implementation quality gate.
 
 
-## 21. Companion persistence and migration specification — Proposed
+## 21. Companion persistence and migration specification — Approved design baseline
 
 The Owner-confirmed Domain Model V1.0 rules in §17 have been translated into a technical persistence proposal:
 
@@ -436,4 +436,9 @@ The Owner-confirmed Domain Model V1.0 rules in §17 have been translated into a 
 
 DEV-PLAN-002 specifies the proposed WorkPackage aggregate/revision model, typed relations, responsibility history, Task Primary WorkPackage enforcement, Milestone acceptance revisions/evidence, additive migration stages, backfill, rollout gates, rollback and test requirements.
 
-**Status and authority:** DEV-PLAN-002 V1.0 received independent review in [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md); V1.1 incorporates specification-level corrections and remains Proposed pending Owner approval. It does not amend or weaken §17, authorize schema/code changes, activate an implementation Task, or authorize production migration. If technical review finds a conflict with §17, return an explicit decision request; do not silently alter the confirmed domain rules.
+**Status and authority:** The Project Owner approved DEV-PLAN-002 V1.1 as the WorkPackage persistence and migration implementation design baseline on 2026-12-08, following the independent review in [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md). This approval does not amend or weaken §17, authorize schema/code/API/MCP/UI/Outbox changes, activate an implementation Task, or authorize production migration. The next stage is executable DDL/FK and exact-head compatibility review. A separately scoped implementation Task must be created and explicitly activated before implementation. If technical review finds a conflict with §17, return an explicit decision request; do not silently alter the confirmed domain rules.
+
+
+## 22. Owner approval of DEV-PLAN-002 V1.1 — 2026-12-08
+
+The Project Owner explicitly approved [DEV-PLAN-002 V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) as the implementation design baseline. This records approval of the persistence/migration design, not permission to implement or deploy it. The existing Domain Model V1.0 decisions in §17 remain the business authority. No AI-PM implementation Task is activated by this approval.
