@@ -150,10 +150,13 @@ This authorization does **not** include PR merge, production access, shared data
 - Companion documentation PR [`dev-ai-om#30`](https://github.com/Idevance/dev-ai-om/pull/30) was squash-merged into `main` at `a63c9a48ef126489bb3a7be1226b8646770000e2`. The repository had **zero open PRs** immediately after the merge.
 - The merge records TEAM-COLLAB-GREENFIELD-001 design/implementation facts, but does not merge or authorize `ai-pm#55`. The source implementation remains unmerged pending completion and independent review of this security-closure task.
 - Independent review findings F1–F3 and V1–V2 are already specified in §§2–3 above; the migration-0063 disposable-database precondition and no-reset/no-shared-DB-mutation boundary are specified in §4. These are the authoritative task scope; do not create duplicate competing task documents.
-- **Current task state:** **In Progress** — Owner explicitly reported that the `ai-pm` modifications are underway. This status records the current execution state, not completion or test evidence. Keep this Task distinct from parent PR #55 status.
+- **Historical state snapshot (superseded):** At the time this session note was written, the Owner had reported that `ai-pm` modifications were underway. This was a historical observation and is not the canonical state of this separate security-closure Task. The later Status log below is authoritative: **Ready / Authorized** until security-fix implementation itself begins. Keep this Task distinct from parent PR #55 status.
 - Documentation changes for this Task must be committed directly to `dev-ai-om/main`. Update the task and implementation report in place as evidence arrives; do not open a documentation PR.
 
 
 ## Status log
 
 - 2026-12-09: Status reconciled to **Ready / Authorized**. Follow-up branch exists at the authorized #55 base, but no security-fix implementation commit is recorded; #55 remains the active parent implementation and is not evidence that this security-closure Task has started.
+
+
+- 2026-12-09: Clarification: the earlier §11 `In Progress` sentence is retained as a historical snapshot only. The canonical Task state remains **Ready / Authorized** because no security-fix implementation commit is recorded; parent PR #55 progress is not inherited by this Task.
