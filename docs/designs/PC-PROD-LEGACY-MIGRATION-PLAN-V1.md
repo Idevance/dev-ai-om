@@ -93,6 +93,8 @@ Detailed physical dependency and table treatment: [PC-PROD Table Migration Mappi
 
 Source consumer impact: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md). It identifies the Project-bound service, retrieval, AI-context, visibility and event-contract paths that must be Product-aware.
 
+Cross-domain request and reference resolution: [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). It proposes explicit Product context, split PC/ProjC target resolution, independent Product/Project visibility and Product-addressed events.
+
 ## 3. Migration strategy alternatives
 
 | Strategy | Description | Advantages | Risks / costs | Assessment |
