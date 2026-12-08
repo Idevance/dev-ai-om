@@ -83,7 +83,7 @@
 
 ## Completion
 
-Do not mark complete until Owner decisions, R3 review status, Data Channel wire-freeze conditions and bilateral Runner E2E requirements are fully reconciled.
+Do not mark complete until Owner decisions, Data Channel wire-freeze conditions, bilateral Runner clients/host wiring and real Runner E2E requirements are fully reconciled. R3 concurrency review is now passed (see 2026-12-08 addendum).
 
 ## Dependencies
 
@@ -97,10 +97,24 @@ The AI-PM capability audit confirms the following cross-repository state at the 
 
 - AI-PM resolves SEM SDK/protocol 0.1.0 from internal Kellnr. `SemSdkAdapter` is wired into `ai-pm-worker` dispatch/sync/release. This establishes Platform-side SDK consumer integration, not a complete Runner execution path.
 - SEM main contains the signed Platform submit/get/release API, Inbox idempotency and Runner identity service.
-- Runner Data Channel V1 remains in Draft PR #24/#28 and is still subject to R3 independent review / cross-repository G1 gates. Do not count Draft branch code as default-branch capability.
+- Runner Data Channel V1 remains in Draft PR #24/#28 and is not wire-frozen. R3 concurrency review passed at PR #28 head `1e29520cfd`; protocol Owner decisions and cross-repository G1/Runner client gates remain. Do not count Draft branch code as default-branch capability.
 - Mutual-key-rotation work in SEM/Linux/Windows feature/design branches has not landed on all three default branches.
 - The real process/delivery/exit/release loop remains unproven.
 
 Detailed cross-repository audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
 
 This reconciliation does not change this Task's read-only authorization. It does not authorize Data Channel implementation, protocol freeze, review approval, merge or deployment.
+
+
+## 2026-12-08 R3 review status update
+
+The 2026-12-07 investigation details above are retained as historical observations. The subsequent exact-head R3 remediation and independent review are now complete:
+
+- SEM PR #28 exact head: `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` (Open / Draft / unmerged).
+- R3-01 Claim/Release lock-order/deadlock finding: PASS.
+- R3-02 per-Runner resource-report retention concurrency finding: PASS.
+- Exact-head CI run `47859635196`: SUCCESS; protocol contract validation run `47859635294`: SUCCESS.
+- Independent review addendum: [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
+- Implementation record: [DEV-TASK-023](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
+
+Remaining gates: protocol Owner decisions (§14.2/§14.3), contract-validator coverage (§14.5), reconciliation boundary (§14.4), wire-freeze, PR merge authorization, and actual Linux/Windows Data Channel clients plus host/daemon wiring. No real Runner-to-Harness E2E is established.
