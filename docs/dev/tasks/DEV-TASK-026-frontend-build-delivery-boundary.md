@@ -69,3 +69,8 @@ This is a repository-internal separation, not a frontend repository extraction.
 - Dependency: ADR-IDE-001 approval.
 - This Task is Proposed and inactive. Its creation does not authorize source edits, commits, pushes, PR creation, merge, deployment or release.
 - Implementation requires explicit Owner activation and must follow the repository's Git authorization discipline.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
