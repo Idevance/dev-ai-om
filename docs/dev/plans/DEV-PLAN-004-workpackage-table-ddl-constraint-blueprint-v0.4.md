@@ -899,6 +899,46 @@ The validator must be NULL-safe and fail closed on missing parents. It does not 
 - The deferred function performs ordinary reads under the committing transaction; all relevant writes have already been serialized by root-first BEFORE triggers and the seal function. It must not attempt to acquire root/revision locks late in the transaction.
 - Constraint triggers do not replace the ordinary composite FKs, immutable-row triggers, command-function privilege boundary or Git/Markdown validation.
 
+**H. MVCC snapshot requirement for trigger functions**
+
+The lock protocol depends on a fresh post-wait read. Every BEFORE-trigger function that locks the WorkPackage root and then checks the Revision seal MUST be declared VOLATILE explicitly (never STABLE or IMMUTABLE). In PL/pgSQL, perform the root SELECT ... FOR UPDATE and the subsequent Revision/seal SELECT as separate SPI SQL commands. Do not combine the lock and seal check into one SQL statement/CTE: a single statement snapshot cannot be assumed to include a concurrent transaction that committed while the row-lock operation was waiting.
+
+At READ COMMITTED, SELECT FOR UPDATE waits for a concurrent updater/locker and returns the updated row version if the row still matches; a subsequent command gets a new command snapshot. VOLATILE functions obtain a fresh snapshot for each query they execute through SPI, whereas STABLE/IMMUTABLE functions use the calling query snapshot. Therefore:
+- Revision/criterion command transactions must use READ COMMITTED.
+- Root-lock trigger functions are explicitly VOLATILE.
+- The root lock and post-lock seal read are separate SQL commands.
+- The seal function itself is VOLATILE and performs root lock, Revision lock, and UPDATE as separate commands.
+- A transaction running REPEATABLE READ/SERIALIZABLE is rejected by the command boundary unless a separately reviewed retry/snapshot protocol is designed; do not silently run this protocol under a pre-existing transaction snapshot.
+- Evaluation's post-lock criterion/invalidation reads also occur in separate commands after acquiring root/evidence locks, consistent with §3.19.
+
+This is a PostgreSQL MVCC requirement, not an optimization. References: [PostgreSQL 17 transaction isolation](https://www.postgresql.org/docs/17/transaction-iso.html), [PostgreSQL 17 SPI visibility rules](https://www.postgresql.org/docs/17/spi-visibility.html), [PostgreSQL 17 explicit row locking](https://www.postgresql.org/docs/17/explicit-locking.html). Reconfirm the supported PostgreSQL major version at exact-head M0; the cited semantics must be checked against that deployed/tested major.
+
+**I. Two-session integration-test protocol**
+
+These tests must run against a disposable PostgreSQL database initialized from the candidate migrations, with a fixture created through the approved test setup. Use two independent pool connections (A and B), each at READ COMMITTED. A test barrier controls ordering; use a bounded timeout to prove B blocks, not merely that it eventually errors.
+
+| Case | Session A | Session B | Required assertion |
+|---|---|---|---|
+| Post-seal criterion insert | Begin; create unsealed Revision R; insert one required Criterion; call seal function; update root current pointer; hold transaction | Begin; attempt Criterion INSERT for R; verify it blocks on root lock | After A commits, B resumes and fails because R is sealed; no B criterion row exists |
+| Empty required set | Begin; create R; insert zero required criteria (optional rows may exist); seal; commit | Concurrently attempt to insert a required criterion for R while A is open | A commit fails deferred validation; B cannot rescue A; after A rollback B fails because R does not exist |
+| Criterion insertion wins | Begin; create R; insert required Criterion; hold root lock before seal | Begin; attempt seal/evaluation through command path | B blocks; after A seals/commits, B observes sealed R and cannot append; evaluation can read only the sealed committed set |
+| Evaluation vs successor revision | Begin; acquire root and current Revision locks for evaluation; hold before criterion read | Begin; create successor Revision for same WorkPackage | Successor waits; evaluation snapshots old sealed revision; after evaluation commits, successor proceeds under expected-revision CAS |
+| Competing successors | Begin; create successor R2 and hold root | Begin; attempt another successor using same expected root revision | B blocks; after A commits, B's CAS fails; only one successor becomes current |
+| Rollback release | A obtains root lock then rolls back before sealing | B waits to insert criterion or create successor | B proceeds after rollback; no partial R or criterion rows from A remain |
+
+For the post-seal case, the test harness should execute the actual BEFORE trigger path with two connections. The expected sequence is: A's revision/criterion triggers acquire root; B's criterion trigger waits on the same root; A seals and commits; B's root SELECT FOR UPDATE returns after the wait; the VOLATILE trigger's next SPI command reads the now-committed sealed Revision and raises the expected integrity error. Assert the observed wait using pg_stat_activity/pg_locks or a test-side barrier plus timeout; do not use arbitrary sleeps as the sole proof.
+
+For each case assert persisted rows, current_revision_id, WorkPackage revision counter, evaluation count, status/current evaluation pointer, and audit rows. Also assert the expected SQLSTATE category (23514 for final-state invariant, 23503 for missing scoped parent, 42501 for privilege denial, 40001 only if an intentionally serializable variant is separately tested). A test that only asserts an exception without verifying the final database state is insufficient.
+
+The test suite must additionally execute as the ordinary application role (not table owner/superuser) and prove:
+- direct Revision UPDATE/DELETE and Criterion UPDATE/DELETE are denied;
+- direct Criterion INSERT is subject to the same trigger lock/seal checks;
+- direct Revision INSERT cannot commit unsealed or without a required criterion;
+- the app role cannot SET ROLE to the sealer owner or invoke an ungranted maintenance function;
+- SECURITY DEFINER functions use a fixed safe search_path and cannot resolve attacker-controlled objects.
+
+No test is run or database touched by this documentation change. These are required candidate-DDL integration tests.
+
 This control-flow contract is deliberately more specific than a generic checklist but still is not executable SQL: exact identifiers, trigger DDL, role names, function ownership, SQLx migration layout and PostgreSQL-version compatibility must be generated/reviewed against the eventual merged Team-collaboration schema and exact ai-pm source head.
 
 These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigger names, SQLSTATEs, SECURITY DEFINER ownership, grants and SQLx migration packaging require exact-head DDL work and independent PostgreSQL review. This section is a trigger/function contract, not runnable SQL or implementation authorization.
