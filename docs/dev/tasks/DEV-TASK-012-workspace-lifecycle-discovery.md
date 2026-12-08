@@ -7,6 +7,8 @@
 - Task Type: DISCOVERY
 - Targets: luqizheng/ai-pm, luqizheng/smark-sem, luqizheng/smark-window-runner, luqizheng/smark-linux-runner, luqizheng/smark-mcp
 - Authorization: **Not Authorized** — registered but not dispatched; read-only discovery scope only after activation
+- Last Updated: `2026-12-09`
+- Execution Links: None — not yet dispatched; no execution artifact exists
 
 ## Objective
 
