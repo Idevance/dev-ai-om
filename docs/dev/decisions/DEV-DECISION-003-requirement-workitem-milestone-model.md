@@ -497,3 +497,20 @@ For Requirement and WorkPackage Accountable Owner assignment:
 General authorization design principle: default to broad permissions for active project members for ordinary collaborative project operations; introduce extra grants, approval steps or role complexity only where a specific protected business boundary or explicit safety requirement justifies it. Existing hard gates for protected Milestone acceptance and other explicitly protected approvals are not silently removed by this decision; any broader change to those gates requires a separate explicit decision.
 
 This decision resolves the Owner replacement authorization question in DEV-PLAN-005 §7. It does not authorize source/schema/migration/API/MCP/UI/Outbox implementation or deployment.
+
+## 26. Owner decision — low-friction project-member collaboration authorization (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Project Owner confirmed that Idevance is intended for small, highly collaborative teams. Members share substantial product and project context, including through offline communication. Ordinary project work must therefore be broadly accessible without enterprise-style role matrices, per-object ACLs, dedicated grants or routine permission requests.
+
+For ordinary operations within a Project:
+
+1. Any active human Project Member has broad read/write access to ordinary project-scoped business objects and workflows, including creating/editing Requirements, WorkPackages and Tasks; managing ordinary relationships and responsibility assignments; recording evidence; and preparing/revising drafts.
+2. Project membership is the default authorization boundary. Owner, Contributor, Domain Reviewer and Task Assignee are accountability/participation labels, not access-control tiers. They do not restrict the ordinary rights of other active Project Members.
+3. No per-object ACL, Owner-only edit restriction, Contributor-only read restriction, reviewer-specific grant, dedicated Owner-management grant or routine permission-request workflow should be introduced absent a concrete security or protected-business requirement.
+4. AI Agents performing ordinary project operations act through the sponsoring active human Project Member's project-scoped authorization context. The Agent cannot exceed that member's tenant/project scope. Audit attribution preserves both Agent identity and sponsoring human identity. Agents cannot be assigned as human Accountable Owners or perform human-only protected approvals.
+5. Tenant isolation, active project membership, principal validity, auditability and source-domain visibility remain mandatory. Membership in one Project does not imply access to another Project or to independently governed Product/KB scopes.
+6. Additional approval gates are reserved for a short, explicit list of protected business boundaries, including formal Milestone baseline approval and Milestone acceptance, plus separately designated irreversible/security-sensitive operations. Ordinary CRUD and collaboration must not inherit these gates by default.
+
+This decision establishes the authorization design principle and ordinary project-member rights. It does not by itself remove the existing protected Milestone approval/acceptance path, decide the exact eligible approver set for those protected operations, or authorize source/schema/API/MCP/UI implementation or deployment.
