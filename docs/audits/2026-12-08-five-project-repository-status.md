@@ -91,7 +91,7 @@ The Organization/repository mapping is now Idevance, and the SDK migration PRs u
 
 | Repository | Current default-branch evidence | Residual |
 |---|---|---|
-| AI-PM | README heading and product description still say Cognivance; main Cargo dependencies still use historical `cognivance-sem-*` and `cognivance-artifact-client` names | AI-PM consumer migration exists on `fix/idevance-sdk-dependencies`, 4 commits ahead / 0 behind, not yet a PR |
+| AI-PM | Default `master` still contains the pre-migration README/dependency names; the Idevance README and consumer migration are in open PR #49 (current head `3fb3d979`). |
 | SEM | README still uses Cognivance brand and former personal-account repository paths; main workspace still references historical SDK crate names | PR #36 renames SDK crates, but its scope explicitly leaves brand prose and the TypeScript package `@cognivance-sem/ops-client` unchanged |
 | Artifact | README still uses Cognivance brand/former repository paths; main Cargo repository metadata and SDK names remain historical | PR #36 updates SDK package/import/repository metadata; it intentionally leaves compose project name, OpenAPI title and historical docs for a separate branding pass |
 | Runner / Windows | README title remains `smark-window-runner` | Product-facing repository documentation needs Idevance identity alignment |
