@@ -1,12 +1,12 @@
 # DEV-TASK-013 — Design Repository and Task Workspace Lifecycle
 
-- Status: Proposed; dependent on DEV-TASK-012 and owner review
+- Status: **Proposed**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
 - Task Type: DESIGN
 - Target: luqizheng/ai-pm architecture/development docs
-- Authorization: design proposal only; no implementation or cross-project contract change
+- Authorization: **Not Authorized** — registered design proposal only; no implementation or cross-project contract change
 
 ## Objective
 
