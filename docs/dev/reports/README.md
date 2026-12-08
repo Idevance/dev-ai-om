@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [Ecosystem Evidence Inventory and Baseline Refresh (2026-12-08)](ecosystem-evidence-inventory-2026-12-08.md) — refreshed exact default-branch SHAs, open Draft PRs and selected exact-head CI; identifies the remaining pre-dev-ai-om historical reconstruction gap.
+
 - [AI-PM Current State Baseline（2026-12-06）](current-state.md) — DEV-GOAL-001 初始仓库与管理状态基线；历史快照，覆盖范围和未验证项见正文。
 
 - [MERGE-FIX-DEV-TASK-016 — PR #42 合并冲突处理报告（2026-12-07）](MERGE-FIX-DEV-TASK-016-pr42-conflict-resolution-2026-12-07.md) — master(PR#43) 复现测试与 PR#42 修复语义同文件冲突的裁决记录；唯一冲突文件 sem_dispatch.rs 取已审查侧，F-02 四谓词/受理绑定/retry 语义与 6/6+33/33 测试核验。
