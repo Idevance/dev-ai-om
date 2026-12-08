@@ -189,3 +189,10 @@ The exact baseline DDL shows that `governance.approval_request` stores `tenant_i
 
 
 **Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
+
+
+## 12. Existing Task acceptance is not Milestone acceptance
+
+The source contains `delivery.task_acceptance_criterion` (Task-scoped criteria), `delivery.acceptance_criterion_verdict` (criterion + review_run verdict history), and `governance.review_approval` (Task/review/delivery snapshot approval). These belong to the Task delivery-review workflow. They are not Milestone acceptance baselines and must not be reused for Milestone acceptance.
+
+The exact inspected source did not identify a Milestone-specific acceptance aggregate. DEV-PLAN-004 therefore defines separate Milestone acceptance revision, criterion, decision and criterion-scoped evidence tables. This is not duplication: the two acceptance concepts have different aggregate roots, evidence authority and approval semantics.
