@@ -23,6 +23,10 @@ The repository now maintains the AI-PM cognition baseline:
 - [Cognition loading policy](docs/cognition/loading-policy.md) — mandatory context loading for new feature work.
 - [Feature development workflow](docs/governance/feature-development-workflow.md) — cognition-first discovery through acceptance.
 
+## Development standards
+
+- [Development standards index](docs/dev/standards/README.md) — includes the approved Cognivance Rust SDK naming convention and the Harness task dispatch contract.
+
 ## Start here
 
 - [Development management index](docs/dev/README.md)
