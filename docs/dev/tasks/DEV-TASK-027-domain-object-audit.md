@@ -377,7 +377,10 @@ No code or runtime configuration was changed. The WorkPackage event family must 
 - [x] Identified five contracts whose consumer requires `task_ref` but whose wire field declaration omits it: `kb.analysis.completed`, `pc.analysis.completed`, `pc.change_proposed`, `pc.conflict.detected`, `projc.change_proposed`.
 - [x] Identified additional undeclared producer fields: `source_ref` on real PC/ProjC proposal events and `error_detail` on `processing.failed`.
 - [x] Confirmed `PgOutboxAppend` is transactional and tenant/idempotency-key deduplicated but does not universally validate schema, enablement or DomainRefs.
-- [ ] Independent runtime replay/unknown-version/dead-letter/idempotency validation remains open; source-level inspection is not represented as integration-test proof.
+- [x] Identified a persisted-version enforcement gap: known event types with unsupported `schema_version` currently reach their registered handler because dispatch does not validate against the runtime/wire event version.
+- [x] Traced persisted `integration.outbox_event.schema_version` through `claim` into `ClaimedOutboxEvent`; `OutboxWorker::dispatch_once` routes by `event_type` only and does not compare persisted `schema_version` with `EventSpec.event_version` / the wire catalog.
+- [x] Inspected Outbox worker/handler integration fixtures: they use version 1 only; no unsupported/unknown-version dispatch test was found.
+- [ ] Runtime replay, unsupported-version, dead-letter and end-to-end idempotency behavior still requires explicit integration evidence; static source inspection is not represented as a passing runtime test.
 
 ### PR reconciliation — refreshed current master
 
