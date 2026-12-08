@@ -1,6 +1,11 @@
 # DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure
 
-- Status: **Active / Authorized for implementation and validation**
+- Status: **Ready**
+- Authorization: **Authorized** — bounded implementation, validation and task-scoped documentation; merge/deploy/shared-database operations excluded
+- Last Updated: `2026-12-09`
+- Execution links:
+  - Parent implementation PR [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55): **In Progress** (separate parent implementation; not the completion status of this security-closure Task)
+  - Follow-up security-closure branch: `fix/team-collab-security-boundary-closure` (created from the then-current #55 head; no security-fix commits recorded yet)
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
 - Goal: close the security findings discovered during independent review of `Idevance/ai-pm#55` before either the implementation or companion documentation PR is merged.
 - Parent work: TEAM-COLLAB-GREENFIELD-001; `Idevance/ai-pm#55`; `Idevance/dev-ai-om#30`.
@@ -135,4 +140,5 @@ This authorization does **not** include PR merge, production access, shared data
 
 ## 10. Status log
 
-- 2026-12-09: Activated from the independent review findings of TEAM-COLLAB-GREENFIELD-001. Source PR #55 remains open and unchanged; no merge/deploy/database mutation authorized.
+- 2026-12-09: Task activated and authorized for the bounded security-closure scope. Lifecycle status is **Ready** because the follow-up security implementation has not yet begun. Parent implementation PR #55 is separately **In Progress**; its state must not be copied onto this Task. Follow-up branch exists from the then-current #55 head. No merge/deploy/database mutation authorized.
+
