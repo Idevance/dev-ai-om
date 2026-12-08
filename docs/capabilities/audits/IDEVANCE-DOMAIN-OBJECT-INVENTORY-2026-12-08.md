@@ -70,7 +70,7 @@ The application crate is database-backed and imports `PgPool`/SQLx. Many of its 
 | Design / ADR: `design/*` | Design, DesignRevision, ADR, ADRRevision, Approval, Readiness, Implementation Baseline, ReviewFinding | Separate design/decision lifecycles; do not flatten into PC |
 | Discovery: `discovery/*` | DiscoverySession, DiscoveryFinding, evidence, questions, proposals, messages, rounds and slots | Discovery evidence and human verification; distinct from generic `pm_domain::Finding` |
 | Analysis / intake | AnalysisReport, AnalysisRun integration, Intake, Signal, RepoImport and proposal flows | Analysis is distributed across `ai`, `integration`, `discovery` and `delivery`; not one self-contained crate |
-| Delivery / execution | Task, TaskRevision, TaskDependency, TaskRun, RunEvent, WorkItem, DeliveryManifest, Review, Acceptance, TaskProduct and repository binding | Platform owns work orchestration and acceptance; external execution is not the same domain |
+| Delivery / execution | Task, TaskRevision, TaskDependency, TaskRun, RunEvent, WorkObjectEntry (`core.work_item`), DeliveryManifest, Review, Acceptance, TaskProduct and repository binding | Platform owns work orchestration and acceptance; external execution is not the same domain |
 | Project / organization | ProjectGoal, Project, Product, Team, ProjectMember, repository, repository access, identity and governance | Platform/product/project-scoped models; scope and authorization are material |
 | AI collaboration | Conversation, Interaction, ContextAnchor/ContextItem, ResponseEnvelope, AI Role, Team LLM policy/catalog | Application workflow and transport/read models; not portable by default |
 | Runtime / integration | DeviceCredential, DevEnvBinding, OutboxEvent, ArtifactGateway, SEM dispatch, external commit adoption | Infrastructure/application boundary; exclude from general domain SDK |
@@ -336,3 +336,15 @@ This section was added after a targeted source read at the current AI-PM default
 - `crates/pm-application/src/approver.rs`
 - `crates/pm-application/src/command_executor/executor.rs` (`sign_acceptance`)
 - `crates/pm-domain/src/command.rs`, `crates/pm-ai/src/orchestrator.rs`
+### 8.6 Open pull-request impact sweep (2026-12-08)
+
+Open PRs were enumerated in AI-PM, SEM and Artifact Service. The following AI-PM PRs are directly relevant to the eventual WorkPackage/domain design and must be reconciled before implementation:
+
+- [AI-PM PR #36 — Product Function as a domain object](https://github.com/Idevance/ai-pm/pull/36): branch-only domain decision, not present on master. It correctly distinguishes Product Function from Requirement, Goal, Milestone, Task and the PA-05 registry, but uses the legacy label “Work Item” for the registry concept. Before merge, align that wording to WorkObjectEntry and assess Product Function ↔ WorkPackage relationships without treating Function as a WorkPackage.
+- [AI-PM PR #23 — PDO-01 continuous Planner and task-level Agent collaboration](https://github.com/Idevance/ai-pm/pull/23): proposes reusing `delivery.task`, `task_run`, `task_run_event`, `task_dependency` and `plan.task_plan(_revision)`; it explicitly rejects a duplicate Task/TaskExecution/Task DAG/Work Session model. WorkPackage must complement this plan/execution architecture, not duplicate Task or TaskPlan. The PR remains Draft and requires reconciliation against current master before adoption.
+- [AI-PM PR #29 — external AI agent orchestration architecture](https://github.com/Idevance/ai-pm/pull/29): reinforces the distinction between Task, Run, Harness Session and project Conversation and rejects a duplicate Work Session store. This is compatible with WorkPackage as an outcome aggregate, provided Task/Run remain execution anchors.
+- [AI-PM PR #48 — trusted-human and explicit MCP tool permissions](https://github.com/Idevance/ai-pm/pull/48): authorization changes are adjacent to Requirement Owner/Approver semantics; no WorkPackage schema decision should bypass its human-principal and tool-permission gates.
+
+Other open AI-PM PRs #49, #52 and #53 concern public SDK naming, repository boundaries and SDK workspace consolidation; no WorkPackage entity or schema change was observed in the inspected diffs. SEM PR #36 and Artifact Service PR #36 concern public client SDK naming/contracts, not Platform business entities. The open SEM/Artifact PR inventory therefore does not currently imply shared WorkPackage domain types.
+
+This was a title/diff-level impact sweep of open PRs, not a full independent review of every PR. Recheck branch heads and diffs immediately before any future implementation or merge.
