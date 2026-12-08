@@ -2,7 +2,7 @@
 
 - Goal: [DEV-GOAL-001](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control)
-- Status: **Assessment proposal — pending Owner review**
+- Status: **Owner-approved assessment approach; evidence closeout in progress**
 - Observation date: 2026-12-08
 - Repository baseline: `dev-ai-om/main` at `2ee64a2f144851f49a6771af2edf016a737b1d09` (PR #13 merge)
 - Inputs:
@@ -16,14 +16,14 @@
 
 **M0 is not yet ready to be declared complete.** The evidence baseline deliverables exist and have been merged, and the 2026-12-08 refresh records the seven implementation-repository anchors, selected Open/Draft PR heads, CI observations and major integration blockers. However, the outstanding discovery Tasks have not been reconciled to a consistent definition of discovery completion, and some material capability claims still depend on source/test evidence or runtime facts that are explicitly unknown.
 
-This assessment recommends a bounded closeout path:
+The Owner approved the two-stage completion definition on 2026-12-08. The bounded closeout path is:
 
 1. Separate *discovery completion* from *downstream integration acceptance* in the affected Task contracts.
 2. Finish only the remaining evidence reconciliation needed to make each discovery conclusion traceable and bounded.
 3. Carry implementation, protocol, deployment and E2E gaps into their owning later Milestones; do not make M0 wait for those later outcomes.
 4. Present a final M0 decision packet to the Owner. M0 remains Proposed until the Owner decides whether to accept its exit criteria and activate the next work.
 
-This document is a proposal. It does not amend existing Task contracts or change any status.
+The Owner-approved Task-contract edits in this PR implement the Discovery Complete / Integration Accepted distinction for DEV-TASK-002 and DEV-TASK-003. This does not change either Task status.
 
 ## 2. Evidence baseline already established
 
@@ -84,7 +84,7 @@ The current Task Register lists DEV-TASK-001 through DEV-TASK-006 as Active. The
 | DEV-TASK-005 — LMMS integration discovery | v1.9.0 tag/changelog and internal Kellnr lock resolution are recorded; GitHub Release object and deployed image/runtime remain unverified. | **Not ready to close.** Complete the package-by-package source/version matrix and identify which registry/image/runtime facts are verifiable without credentials or production access. Preserve unknowns where no authoritative evidence exists. | SDK upgrades, package publication, service deployment and runtime rollout are not discovery work and remain separately authorized. |
 | DEV-TASK-006 — MCP integration discovery | Embedded AI-PM MCP and SMARK-MCP Phase 2 shell are distinguished; upstream REST/auth/tool parity and result-return gaps are recorded. | **Not ready to close.** Refresh the pinned AI-PM tool inventory against the current AI-PM HEAD and complete tool-by-tool upstream API, authorization, human-only approval, audit attribution and result-delivery evidence. | Gateway implementation and coexistence migration belong to M6; no flag-day migration is implied. |
 
-### 4.1 Recommended Task-contract correction
+### 4.1 Owner-approved Task-contract correction
 
 For DEV-TASK-002 and DEV-TASK-003, revise the completion language in a separate Owner-reviewed change to distinguish two independent outcomes:
 
@@ -99,7 +99,7 @@ For DEV-TASK-002 and DEV-TASK-003, revise the completion language in a separate 
 - Required protocol, cross-platform, runtime and failure/recovery acceptance evidence passes.
 - Independent review and human acceptance gates are satisfied.
 
-The second outcome must not be a prerequisite for closing a read-only discovery Task. This correction is a proposal only; this report does not change the Task contracts or statuses.
+The second outcome must not be a prerequisite for closing a read-only discovery Task. The Owner approved this distinction on 2026-12-08; this PR applies it to the two affected Task contracts. Both Task statuses remain Active until their Discovery Complete evidence is satisfied.
 
 ## 5. Evidence gaps to finish before M0 Owner review
 
@@ -119,7 +119,7 @@ This list is intentionally evidence-focused. It does not authorize implementatio
 
 | Step | Output | Can proceed under existing discovery/documentation scope? |
 |---|---|---|
-| A. Normalize discovery vs integration completion language for #002/#003 | Proposed Task-contract patch | Prepare recommendation; applying authoritative Task changes should be Owner-reviewed. |
+| A. Normalize discovery vs integration completion language for #002/#003 | Owner-approved Task-contract patch | In progress in this PR; status changes are not included. |
 | B. Complete capability claim and risk/dependency matrices | Evidence appendix / updated discovery report | Yes, as read-only investigation and documentation, within existing Task scope. |
 | C. Complete the SEM, Runner, Artifact/LMMS and MCP evidence indexes | Evidence appendices with explicit unknowns | Yes, read-only; no external settings/secrets/runtime access. |
 | D. Independent review of the consolidated M0 packet | Review record with findings | Prepare after A–C; review must be against the exact final commit. |
@@ -130,11 +130,14 @@ This list is intentionally evidence-focused. It does not authorize implementatio
 
 After the evidence work in §5 and independent review, the Owner will need to decide:
 
-1. **Task semantics:** approve the two-stage distinction between Discovery Complete and Integration Accepted, and authorize corresponding edits to DEV-TASK-002/#003 (and any other affected contracts).
+1. **Task semantics — DECIDED:** Owner approved the two-stage distinction between Discovery Complete and Integration Accepted on 2026-12-08 and authorized applying it to DEV-TASK-002/#003. This approval does not close either Task.
 2. **M0 exit:** accept or reject M0 against the revised, evidence-backed exit criteria. M0 remains Proposed until this decision is recorded.
 3. **Next milestone:** select whether to activate M1, M2, or another bounded preparation activity. No candidate Milestone is activated by this report.
 
-No decision is requested on protocol wire-freeze, PR merge, security/permission changes, deployment, release or final acceptance here; those require their own decision packets and explicit scope.
+2. **M0 exit:** still pending. This report does not accept M0 or activate a successor Milestone.
+3. **Next milestone:** still pending; no candidate Milestone is activated.
+
+No decision is requested on protocol wire-freeze, implementation PR merge, security/permission changes, deployment, release or final acceptance here; those require their own decision packets and explicit scope.
 
 ## 8. Authority, limitations and non-actions
 
