@@ -142,3 +142,13 @@ This authorization does **not** include PR merge, production access, shared data
 
 - 2026-12-09: Task activated and authorized for the bounded security-closure scope. Lifecycle status is **Ready** because the follow-up security implementation has not yet begun. Parent implementation PR #55 is separately **In Progress**; its state must not be copied onto this Task. Follow-up branch exists from the then-current #55 head. No merge/deploy/database mutation authorized.
 
+
+
+## 11. 2026-12-09 session closeout and documentation workflow
+
+- Owner confirmed the documentation-repository workflow: **all existing `dev-ai-om` PRs should be merged after content/CI checks; future documentation work is committed directly to `main`, without documentation branches or PRs.** This is a `dev-ai-om`-specific rule; it does not silently change the separate `ai-pm` source-code workflow.
+- Companion documentation PR [`dev-ai-om#30`](https://github.com/Idevance/dev-ai-om/pull/30) was squash-merged into `main` at `a63c9a48ef126489bb3a7be1226b8646770000e2`. The repository had **zero open PRs** immediately after the merge.
+- The merge records TEAM-COLLAB-GREENFIELD-001 design/implementation facts, but does not merge or authorize `ai-pm#55`. The source implementation remains unmerged pending completion and independent review of this security-closure task.
+- Independent review findings F1–F3 and V1–V2 are already specified in §§2–3 above; the migration-0063 disposable-database precondition and no-reset/no-shared-DB-mutation boundary are specified in §4. These are the authoritative task scope; do not create duplicate competing task documents.
+- **Current task state:** implementation is being executed in `ai-pm` (Owner reported that the `ai-pm` modifications are underway). Keep this Task distinct from parent PR #55 status. Update this status only when verified against the actual source branch/commits; do not infer completion from a running local session.
+- Documentation changes for this Task must be committed directly to `dev-ai-om/main`. Update the task and implementation report in place as evidence arrives; do not open a documentation PR.
