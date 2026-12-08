@@ -289,3 +289,16 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Flagged protocol-document drift: Windows Runner's SEM integration document still specifies WSS, while SEM main defers persistent WSS to SEM 2.0 and the later HTTP Data Channel V1 is still Draft. Linux separately gates identity and dispatch. No bilateral Runner protocol is yet proven integrated on all default branches.
 
 - Follow-up check for Artifact Service PR #34 head `f87e0eddd1` confirmed fmt, PostgreSQL 16 build/test/clippy and Docker/compose all succeeded. The PR remains Draft; green CI is not merge/release/deployment acceptance.
+
+
+### 2026-12-08 — Execution-channel and release evidence reconciliation
+
+- Refreshed SEM Runner Data Channel branch evidence: PR #28 current head `1e29520cfd` has 3/3 exact-head checks successful but remains Draft and explicitly requires R3 independent review before merge. Its server-side live-socket evidence does not include a Windows/Linux Data Channel client; both Runner default branches still lack Data Channel consumption and host/daemon wiring.
+- Clarified the authority split: SEM main has Runner Identity HTTP and Platform↔SEM signed control API, but identity is not execution delivery. Persistent WSS is deferred; HTTP Data Channel V1 is the active Draft protocol direction.
+- Refreshed Artifact Service PR #34: current head `f87e0eddd1` has all 3 exact-head checks successful, but remains Draft and no publication was executed. Environment protection rules, CRATES secret, GHCR permission/visibility and package/tag protections were not changed and remain external unknowns.
+- Confirmed Artifact main still uses the internal Kellnr/Harbor distribution path and remains DEV / CONTROLLED INTEGRATION ONLY. Public distribution is proposed in PR #34, not current main behavior.
+- Reconfirmed AI-PM Artifact publisher uses a pure RS256 signer without persisted `delegation_id → jti/exp` issuance/revocation ledger; DEV-TASK-020 already owns that design work.
+- Reconciled the explicit internal HTTP opt-in in AI-PM full-dev Compose: `ARTIFACT_ALLOW_INTERNAL_HTTP=true` permits the internal pm-api JWKS URL and LMMS File Service traffic. This is a controlled private-network posture, not TLS.
+- Confirmed LMMS v1.9.0 tag/release notes and AI-PM Cargo.lock's internal 1.9.0 package resolution. GitHub Releases API still exposes v1.8.0 as latest and has no v1.9.0 Release object; container publication and deployed runtime version remain unverified.
+- AI-PM full-dev image pins and deployment plan are configuration evidence only. The plan's target-host deployment and five-chain E2E acceptance remain unchecked; no runtime claim is made.
+- Corrected the Artifact PR #34 row in the inventory: all three checks on the current Draft head are green; review and release gates remain open.
