@@ -116,6 +116,10 @@ This crate is already the correct place for the existing KB/PC service boundary.
 - `migrations/0037_projc_foreign_keys.sql` adds ProjC referential integrity constraints.
 - The historical object/relationship/lifecycle registries under `docs/architecture/four-domain/` are valuable design/audit evidence, but their headers identify a 2026-11-15 baseline. They are not a substitute for current migration reconciliation.
 
+## 4.1 Existing cognition-document baseline freshness
+
+The current `docs/cognition/README.md`, `kb.md`, `project-cognition.md` and `product-cognition.md` still cite AI-PM source baseline `c966f7ca421691e0676ccd965f38b81b46a35fa5` (2026-12-07). The inspected `ai-pm/master` HEAD is now `3354921c992171343e7c285043942ee856327588` (2026-12-08). This makes the source anchors stale; it does not by itself prove the documented domain boundaries are wrong. Refresh those documents only after the remaining migration/lifecycle reconciliation confirms which claims still hold.
+
 ## 5. SEM inventory
 
 Inspected SEM default branch `main` at `4c4bce7...`.
