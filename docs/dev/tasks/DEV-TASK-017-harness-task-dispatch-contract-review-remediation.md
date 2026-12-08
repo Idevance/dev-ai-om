@@ -126,3 +126,8 @@ Stop and request human direction if the existing PR branch has moved unexpectedl
 ## Migration Note — 2026-12-07
 
 The source remediation was completed on [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40), whose final source branch HEAD is `30528fe039c7c1414b8a018dd6ad6717bd3b94b8`. Because current ai-pm master already assigns `DEV-TASK-010` to Conversation-to-Work Discovery, this remediation record is renumbered to `DEV-TASK-017` in the canonical repository to avoid a duplicate Task ID. The original source filename/ID collision is retained only as migration provenance. The migrated record is included in [dev-ai-om PR #1](https://github.com/luqizheng/dev-ai-om/pull/1); this does not merge or activate source PR #40.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Review** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
