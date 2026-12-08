@@ -5,7 +5,9 @@
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control) — contributing Task; M0 remains Proposed and is not activated by this Task
 - WorkPackage: **Not created** — this is one cohesive audit Task with no separate outcome-oriented work aggregate to coordinate. This does not imply that WorkPackages cannot organize Tasks; see DEV-DECISION-003.
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
-- Status: **In progress**
+- Status: **In Progress**
+- Authorization: **Authorized** — pinned read-only source audit; documentation writes in `dev-ai-om` only
+- Last Updated: `2026-12-09`
 - Owner: AI-PM architecture / domain governance
 - Created: 2026-12-08
 - Source baselines:
@@ -110,6 +112,9 @@ Do not modify implementation repositories, create or change domain crates, chang
 - Human gate: final acceptance and any future architecture/extraction decision remain with the Goal Owner.
 
 ## Status discipline
+
+Canonical lifecycle status: **In Progress**. Authorization: **Authorized** for the bounded read-only audit and `dev-ai-om` documentation scope only. This does not authorize implementation-repository changes.
+
 
 This task is an active audit, not implementation authorization. The first inventory and sharing analysis are written as preliminary evidence-backed findings. Remaining schema reconciliation and independent review must be completed before treating the audit as closed.
 
