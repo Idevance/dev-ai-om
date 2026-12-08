@@ -326,3 +326,26 @@ Rollout must be additive: nullable typed assignment first; upgrade TaskPlan, Dis
 - [x] Check current MCP tool search for a separate task-create writer; none found.
 - [ ] Complete Outbox payload/version/replay/integration audit.
 - [ ] Produce detailed implementation sequence, migration/backfill/rollback and acceptance-test plan.
+
+
+## Outbox wire-contract audit — field-level findings (2026-12-08)
+
+The 16-event `kb-pc-contracts::events::CATALOG` and 21 runtime handlers were cross-checked against current producers and consumer code. **Handler registration does not equal complete producer coverage.**
+
+Findings:
+
+1. `PC_DECISION_SUBMITTED` has a real Intake producer but its consumer is explicitly `PcDecisionSubmittedStub`, which emits a placeholder proposal ref. It is not a complete Product Decision domain flow.
+2. `PC_CONFLICT_DETECTED` and `PC_EVIDENCE_REQUESTED` have registered handlers/contracts, but no first-party business producer implementation was found in inspected source references; runtime metadata calls them PC stubs.
+3. Runtime catalog producer metadata is stale for KB Analysis Completed / Cognition Signal, KB Memory Approved and PC Change Proposed: actual producers are in `kb_pc_analysis.rs`, `kb_service/memory.rs`, and `pc/proposal.rs` (with an additional PC decision stub).
+4. Consumer helper `task_id_of(event)` requires `payload.task_ref.target_id` for `kb.analysis.completed`, `pc.analysis.completed`, `pc.change_proposed`, `projc.change_proposed` and `pc.conflict.detected`. Inspected producers include task_ref, but the corresponding wire contract field lists omit task_ref. This is a concrete contract schema defect.
+5. `PgOutboxAppend` performs transactional insert and tenant/idempotency-key deduplication; it does not validate event schema or call `event_is_enabled`. Runtime gating and selected DomainRef validation are producer-side responsibilities, not a universal adapter guarantee.
+6. All 16 wire events are v1; runtime EventSpec also says v1. `OutboxEvent` does not carry version and DB `schema_version` defaults to 1. This is consistent today but future versioning must be explicit.
+7. Existing tests cover catalog count/version syntax, DomainRef validation and selected end-to-end event flows; they do not prove all producer payloads match declared fields or that every consumer-required field is declared.
+
+- [x] Identify the difference between handler registration and real producer coverage.
+- [x] Identify a concrete consumer-required field missing from wire declarations (`task_ref`).
+- [x] Inspect generic Outbox append/version mechanics.
+- [ ] Complete every event's exact payload-vs-contract matrix and replay/unknown-version tests.
+- [ ] Update stale runtime producer metadata and wire schemas in a separately authorized implementation change.
+
+No code or runtime configuration was changed. The WorkPackage event family must not be enabled until producer and consumer both exist, the full contract is declared and validated, event version is explicit, and replay/rollback tests pass.
