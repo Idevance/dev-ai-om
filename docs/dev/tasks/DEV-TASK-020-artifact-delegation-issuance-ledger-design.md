@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-020`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `DESIGN`
-- Status: **Proposed — planning only; awaiting Owner activation**
+- Status: **Proposed**
+- Authorization: **Not Authorized** — design proposal registered; no implementation, migration, key operation, grant issuance, PR, publication or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: None — design Task has not been activated or dispatched
 - Priority: P0 (authorization/audit hardening prerequisite; not a severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
