@@ -494,21 +494,21 @@ The following is the source-defined baseline. "Missing" means the exact referenc
 | `delivery.milestone` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); FK to Project by (tenant_id,project_id) | UNIQUE(tenant_id,project_id,id) |
 | `ai.change_proposal` | PK(id); UNIQUE(tenant_id,id); project_id and tenant_id scope FKs | UNIQUE(tenant_id,project_id,id) before same-project approval FK |
 | `governance.approval_request` | PK(id); UNIQUE(proposal_id); UNIQUE(tenant_id,id); FK (tenant_id,proposal_id) → change_proposal(tenant_id,id) | UNIQUE(tenant_id,project_id,id) plus same-project composite FK to change_proposal |
-| `design.design` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | UNIQUE(tenant_id,project_id,id); explicit same-scope FK from revision/root pointers |
-| `design.design_revision` | PK(id); UNIQUE(design_id,version); JSONB content; no typed same-scope unique anchor in 0010 | UNIQUE(tenant_id,project_id,design_id,id); FK to Design; root current_revision composite FK |
-| `design.adr` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | UNIQUE(tenant_id,project_id,id); explicit same-scope revision FK |
-| `design.adr_revision` | PK(id); UNIQUE(adr_id,version); JSONB content; no typed same-scope unique anchor in 0010 | UNIQUE(tenant_id,project_id,adr_id,id); FK to ADR; root current_revision composite FK |
+| `design.design` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | Excluded from this WorkPackage migration; no direct typed FK in the 14-table graph |
+| `design.design_revision` | PK(id); UNIQUE(design_id,version); JSONB content; no typed same-scope unique anchor in 0010 | Excluded from this WorkPackage migration; separate Design/Git authority follow-up |
+| `design.adr` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | Excluded from this WorkPackage migration; no direct typed FK in the 14-table graph |
+| `design.adr_revision` | PK(id); UNIQUE(adr_id,version); JSONB content; no typed same-scope unique anchor in 0010 | Excluded from this WorkPackage migration; separate Design/ADR follow-up |
 
 Do not treat `UNIQUE(tenant_id,id)` plus `UNIQUE(project_id,id)` as equivalent to `UNIQUE(tenant_id,project_id,id)`. PostgreSQL composite FK validation requires a unique/primary key on the exact referenced column tuple. The extra anchors are intentional, not redundant from the FK engine's perspective.
 
 ### Consequences for the proposed 14-table graph
 
 1. Add exact root anchors before any new relation FK.
-2. Add exact revision anchors before Requirement revision pins, WorkPackage revision pins, Design/ADR revision references and Milestone acceptance pins.
+2. Add exact revision anchors before Requirement revision pins, WorkPackage revision pins and Milestone acceptance pins.
 3. For `delivery.requirement_revision`, preserve the existing `(requirement_id,id)` key and add the tenant/project-scoped anchor; do not replace existing constraints.
 4. Existing `core.project` already has the needed `(tenant_id,id)` anchor; do not add it again.
 5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
-6. Design/ADR migration 0010 creates typed tables but does not establish the full composite FK graph. V0.2 therefore requires explicit additive constraints; it must not assume the current Design schema already provides them.
+6. Design/ADR migration 0010 creates typed tables but does not establish the full composite FK graph. No Design/ADR typed relation is part of the 14-table WorkPackage model, so those anchors are excluded from this migration package and remain a separate follow-up.
 7. `core.work_item.ck_work_item_target` and Rust `TARGET_TYPES` currently permit six types: `task / requirement / adr / issue / risk / blocker` (0051 + 0052 and `work_item.rs`). WorkPackage registry support requires extending both the SQL CHECK and Rust registry/title/status mapping in one coordinated rollout described in §8.
 
 ### Design document authority correction
