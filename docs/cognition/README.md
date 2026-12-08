@@ -3,7 +3,7 @@
 - Status: **Proposed baseline / documentation consolidation in progress**
 - Owner: AI-PM product governance
 - Implementation authority: [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm)
-- Last reviewed against: `ai-pm/master` at `c966f7ca421691e0676ccd965f38b81b46a35fa5` (2026-12-07 discovery baseline)
+- Last reviewed against: \`ai-pm/master\` at \`c966f7ca421691e0676ccd965f38b81b46a35fa5\` (2026-12-07 discovery baseline)
 
 This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains used by AI-PM. It is a curated product/architecture baseline, not a copy of source code and not a claim that every designed workflow is complete.
 
@@ -11,9 +11,9 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 | Domain | Canonical short name | Purpose | Primary authority |
 |---|---|---|---|
-| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | `kb.*` domain and its service/lifecycle |
-| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | `pc.*` domain |
-| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | `projc.*` domain |
+| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | \`kb.*\` domain and its service/lifecycle |
+| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | \`pc.*\` domain |
+| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | \`projc.*\` domain |
 
 **Terminology warning:** PC means Product Cognition, not Project Cognition. Project Cognition is ProjC. Do not collapse PC and ProjC or use the ambiguous abbreviation “PC” for a project.
 
@@ -23,7 +23,8 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Product Cognition — PC](product-cognition.md)
 - [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
 - [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md) — proposed logical data model for Product-owned PC objects, revisions, versions, proposals, evidence and PC↔ProjC relationships; detailed decisions remain pending.
-- [PC-PROD Legacy Migration Plan V1](../designs/PC-PROD-LEGACY-MIGRATION-PLAN-V1.md) — proposed historical PC migration strategy; design only, no inventory or migration execution authorized.
+- [PC-PROD Legacy Migration Plan V1](../designs/PC-PROD-LEGACY-MIGRATION-PLAN-V1.md) — proposed historical PC migration strategy; design only, no runtime inventory or migration execution authorized.
+- [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) — repository-only table/constraint inventory, ownership implications and schema/taxonomy discrepancies; no database access.
 - [Project Cognition — ProjC](project-cognition.md)
 - [Cognition Authoring Standard](authoring-standard.md) — proposed common rules for authoring, evidence, provenance, relationships and review
 - Templates:
@@ -46,12 +47,12 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 Use the following labels in all capability documentation:
 
-- `IMPLEMENTED`: current default-branch source and tests provide direct evidence for the stated behavior.
-- `PARTIALLY_IMPLEMENTED`: a meaningful subset exists; explicitly list missing paths or constraints.
-- `DESIGNED`: an approved or stable design exists, but implementation is not proven.
-- `PROPOSED`: an option or draft awaiting decision/approval.
-- `UNKNOWN`: evidence has not been inspected sufficiently.
-- `DEPRECATED`: explicitly retired; retain provenance and replacement.
+- \`IMPLEMENTED\`: current default-branch source and tests provide direct evidence for the stated behavior.
+- \`PARTIALLY_IMPLEMENTED\`: a meaningful subset exists; explicitly list missing paths or constraints.
+- \`DESIGNED\`: an approved or stable design exists, but implementation is not proven.
+- \`PROPOSED\`: an option or draft awaiting decision/approval.
+- \`UNKNOWN\`: evidence has not been inspected sufficiently.
+- \`DEPRECATED\`: explicitly retired; retain provenance and replacement.
 
 A merged document, schema table, route, PR description or passing isolated test is not by itself proof of end-to-end capability. Every implementation claim must identify its evidence and scope.
 
