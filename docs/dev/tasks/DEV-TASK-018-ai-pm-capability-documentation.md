@@ -334,3 +334,9 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 - Reconciled DEV-TASK-006's Evidence report pointer to the existing MCP security/migration audit; the Task remains Active because upstream API, source inventory refresh and real result-delivery gates remain.
 - Rechecked all seven implementation repositories' default branch refs at 09:15 +08. All seven SHAs still match the 2026-12-07 source-audit anchors; no default-branch movement was observed.
+
+
+### 2026-12-08 — Capability baseline cross-repository refresh
+
+- Updated `docs/capabilities/ai-pm-capability-baseline.md` with the current SEM R3 PASS / remaining protocol gates, Artifact PR #34 release posture, Artifact pure-signer gap, LMMS v1.9.0 publication qualification and SMARK-MCP coexistence boundary.
+- Kept overall capability baseline in progress; no integration or production readiness status was promoted based on Draft PRs, image pins or source tags.
