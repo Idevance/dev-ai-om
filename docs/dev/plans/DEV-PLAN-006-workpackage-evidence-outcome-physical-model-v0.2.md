@@ -12,7 +12,7 @@
 - Scope: physical modeling of criterion-scoped evidence, append-only invalidation, deterministic WorkPackage outcome evaluation and immutable evaluation evidence snapshots.
 - Non-scope: executable SQL, migration number, source implementation, REST/MCP/UI/Outbox changes, live database operations or deployment.
 
-> This document records the Owner-approved additive extension to the original 14-table baseline in DEV-PLAN-002 V1.1. DEV-DECISION-003 §29 approves the 14→18 inventory direction and this physical-model direction. It does not approve executable DDL, implementation or deployment.
+> This document records the Owner-approved additive extension to the original 14-table baseline in DEV-PLAN-002 V1.1. DEV-DECISION-003 §29 approves the 14→18 inventory direction and this physical-model direction. DEV-DECISION-003 §30 additionally requires at least one required Outcome Criterion per immutable WorkPackage Revision. It does not approve executable DDL, implementation or deployment.
 
 ## 1. Executive decision
 
