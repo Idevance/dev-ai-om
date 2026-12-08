@@ -35,6 +35,20 @@ Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 - `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md` — dated row-count evidence.
 - Static code search across PC application services and consumers.
 
+### 2.1 Post-squash PC DDL changes found
+
+| Migration | Verified change | Product-scope impact |
+|---|---|---|
+| `0007_relationship_owner_domain_seeds.sql` | Adds `owner_domain` (`pc|kb`) and eight relation seeds; the resulting 20-entry catalogue is 17 PC-authority + 3 KB-authority types | Preserve authority ownership; do not import KB-owned relation types into Product PC |
+| `0009_pc_revision_fts.sql` | Adds `pc.document_revision.search_tsv`, GIN index and a trigger that permits derived FTS updates while keeping body columns immutable | Rebuild this derived index after Product-scope cutover |
+| `0029_cognition_revision_no_unique.sql` | Adds `(object_id, revision_no)` uniqueness for PC and ProjC cognition revisions | Re-key the PC uniqueness constraint by Product while retaining object-local revision numbering |
+| `0031_proposal_expire_columns.sql` | Adds `expired_at` and `expired_reason` to PC/ProjC proposals | Preserve historical proposal terminal facts |
+| `0032_write_operation_request_fingerprint.sql` | Adds `request_fingerprint` and expands the write-operation command CHECK | Product-scope idempotency ledger must retain request fingerprint and command compatibility semantics |
+| `0033_pc_propose_identity_command.sql` | Adds `pc_propose_identity` to the PC write-operation command CHECK | Preserve identity-bootstrap idempotency semantics if the command remains in target design |
+| `0034_proposal_transition_guard.sql` | Adds database trigger/function enforcing the PC proposal transition allowlist | Recreate the state guard under Product ownership; do not weaken transitions during import |
+
+The old PC formal-model migration (`0064_pc_formal_model.sql`) is not a current incremental migration file: its schema was absorbed into the 2026-11-09 `0001_baseline.sql` squash. `migration_0064.rs` remains as fresh-schema DDL assertions, not as an active migration-chain step.
+
 **Evidence distinction:** `0001_baseline.sql` is a squashed terminal snapshot of the pre-2026-11-09 chain, not the old incremental `0001` migration. The effective schema at the pinned source baseline is that snapshot plus post-squash migrations in the current chain. DDL documents and dated audit files describe design/schema history and a specific past environment/time; they do not establish current production row counts or current runtime state.
 
 ## 3. Table inventory and target treatment
@@ -85,6 +99,12 @@ Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 ### 3.6 Derived view (1)
 
 - `pc.v_revision_versioned` derives whether a revision is present in a published version. Rebuild it against Product-scoped keys; it is not an independent migration source.
+
+### 3.7 Physical-schema mismatch: evidence subject nullability
+
+The PC-01B logical DDL declares both `object_revision_id` and `relationship_revision_id` nullable, with an XOR CHECK so Evidence may attach to either kind of revision. However, the squashed physical baseline and the dated `inv_columns.tsv` both report `pc.evidence.object_revision_id` as **NOT NULL**, while `relationship_revision_id` is nullable. The XOR CHECK therefore makes relationship-only Evidence impossible in that physical schema, despite the logical design and service shape exposing that branch.
+
+This is a schema/design mismatch, not a runtime-data claim. Before Product physical DDL is approved, decide whether relationship-revision Evidence is a required supported capability. If yes, target schema must explicitly allow the intended XOR shape and tests must prove both branches; if no, narrow the logical contract and service API. Do not assume the old physical database already supports the full logical contract.
 
 ## 4. Current relational invariants that must survive
 
@@ -137,9 +157,10 @@ PC-01B's 17 PC-authority relation types plus three KB-authority relation types e
 |---|---|---|---|
 | SCHEMA-01 | PC-01B overview says "15 → 17" tables and §14.2 says 17 new tables, while the named inventory and dated audit enumerate 18 PC tables | Physical table count and migration completeness could be understated | Reconcile all PC CREATE/ALTER/VIEW statements across the full migration chain and update the canonical inventory |
 | SCHEMA-03 | `project_id` currently represents PC ownership, but some evidence/relationship facts are inherently Project-originated | Blind replacement would erase provenance or cause false Product ownership | Split owner Product and origin/implementation Project in the logical and physical model |
-| SCHEMA-04 | Initial baseline DDL and later PC-01B V1.2 design describe different points in schema evolution | Treating `0001_baseline.sql` as the sole current physical truth can miss later changes | Reconstruct final schema from ordered migrations and compare with dated catalog artifacts before physical design approval |
+| SCHEMA-04 | The 2026-11-09 `0001_baseline.sql` is a squashed terminal snapshot, followed by a new post-squash migration chain from 0002 | Reading only the old migration numbers or treating the baseline as the entire current schema can miss post-squash changes | Reconstruct effective schema as baseline plus all post-squash migrations and compare with PC-01B and dated catalog artifacts |
 | SCHEMA-05 | Product–Project links are many-to-many and withdrawable/relinkable | Current link does not prove historical ownership at the time a PC record was created | Require time-aware link evidence and semantic owner review for every assignment |
 | SCHEMA-06 | PCGIT is not implemented at the pinned source baseline: `pc.document_revision.content` is PostgreSQL-authoritative and `git_commit_sha` is always NULL | A migration cannot assume Git commit provenance or use a nonexistent PC Git history as the source of truth | Preserve database content/hash as source evidence; mark Git provenance unavailable unless a concrete populated anchor is found in the separately authorized inventory |
+| SCHEMA-07 | `pc.evidence.object_revision_id` is NOT NULL in the physical baseline/catalog, while PC-01B's logical DDL declares it nullable for an object-revision XOR relationship-revision subject | Relationship-revision-only Evidence cannot be inserted under the physical schema despite the logical/service contract | Resolve whether relationship Evidence is a required capability; align target DDL, service validation and tests before migration design is frozen |
 
 ### 7.1 PC body authority and PCGIT status
 
