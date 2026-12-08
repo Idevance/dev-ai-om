@@ -27,7 +27,8 @@ See [Project Cognition Bootstrap Current-State Audit](../../capabilities/audits/
 
 ## Linked Tasks
 
-- [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](../tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md)
+- [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](../tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md) — AUDIT-00 / DESIGN-01 / VALIDATION-01 / REVIEW-01 complete; Owner decisions pending.
+- [DEV-TASK-028 — Implement Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Proposed, inactive; requires Owner approval and explicit activation.
 
 ## Work Item semantics
 
