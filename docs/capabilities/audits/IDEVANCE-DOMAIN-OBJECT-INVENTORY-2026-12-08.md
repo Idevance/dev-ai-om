@@ -358,3 +358,29 @@ Current route and tool registration was inspected at the same AI-PM master HEAD:
 - MCP: `crates/pm-mcp/src/server.rs` registers task execution, task context, discovery, evidence, document and run/lease tools. No WorkPackage or WorkObjectEntry tool is registered. `pm_get_task_context` returns Task fields plus latest linked Requirement revision and Milestone; its read query joins `delivery.task_requirement` and `delivery.milestone`, but has no WorkPackage context.
 - Therefore, current external execution clients are Task-centric. A future WorkPackage should be managed by AI-PM's native application/domain command path. Consider exposing a minimal read-only WorkPackage summary in Task context where needed; do not expose WorkPackage mutation to Harness/MCP by default. That would require a separate permission and contract decision.
 - Preserve `/v1/pm/work-items/{item_id}` as a compatibility route if the physical registry remains; a future clearer alias can be considered separately. Do not let the legacy route name dictate the new aggregate name.
+### 8.8 Relationship and responsibility audit (source-backed, 2026-12-08)
+
+**Requirement ↔ Task:** `delivery.task_requirement` is a revision-pinned join. `pm_write::link_task_requirement` validates same-project ownership and requires the target revision state to be `approved`; it inserts idempotently on `(task_id, revision_id)`. The current physical PK `(task_id, revision_id)` differs from the documented S02 target `(task_id, requirement_id)`; the implementation comment explicitly records this as deferred S02-I4 work. The relation is therefore strong execution-basis provenance, but is not a WorkPackage-level coverage model.
+
+**Task dependency:** `delivery.task_dependency` is a separate directed execution graph. It enforces same-project endpoints with composite FKs, forbids self-edges, detects cycles, and serializes graph mutations/terminal transitions with a project-scoped advisory lock. It has explicit dependency conditions (`completed`, `accepted`, `deliverable_approved`) and drives downstream Task readiness. Do not reuse this edge table for WorkPackage decomposition or Milestone contribution.
+
+**Task acceptance:** `delivery.task_acceptance_criterion` is Task-scoped and consumed by Task review. **Requirement acceptance:** `delivery.requirement_acceptance_criterion` is Requirement-scoped, with verdict and verification-kind fields; existing design notes explicitly reject repurposing Task acceptance criteria for Requirement acceptance. These are already distinct acceptance layers.
+
+**Milestone:** `delivery.task.milestone_id` is nullable, same-project FK and at most one Milestone per Task. The current Milestone sign-off only changes `status` to `accepted` under row lock + expected-revision guard and writes audit before/after status/revision. It does not receive a structured acceptance-evidence payload. A future WorkPackage↔Milestone M:N contribution model must therefore be additive and keep the old Task field as a compatibility projection until a migration plan is approved.
+
+**PA-05 relation table:** `core.work_item_relation` is generic, references WorkObjectEntry IDs and offers `implements`, `supports`, `affects`, `blocks`, `derived_from`, `references`. It has no revision-pinned Requirement realization, WorkPackage decomposition DAG, Task primary membership or Milestone contribution contract. It remains a discovery/navigation layer only.
+
+**Requirement Owner search:** repository code search for `requirement_owner`, `accountable_owner`, `responsibility_assignment`, `owner_id requirement` and related terms found no first-class Requirement accountable-owner contract. Search results include Artifact Service's generic `artifact_reference.owner_type/owner_id`, but that is an external artifact association and is not Requirement responsibility. Existing Requirement creator/updater, revision confirmer, Project Owner/Lead and Approver remain distinct facts/roles. The search was repository code-search based; a final schema-wide scan of every ownership/assignment table and API contract remains required before declaring the absence exhaustive.
+
+**Recommended V1 cardinality and semantics:**
+
+| Relationship | Cardinality | Direction / rule |
+|---|---:|---|
+| WorkPackage → Requirement | M:N | WorkPackage `realizes` Requirement, pinned to an approved Requirement revision; explicit re-baseline only |
+| WorkPackage → WorkPackage | M:N directed | `decomposes_into` DAG; multiple parents allowed provisionally; no cycles |
+| WorkPackage → Milestone | M:N | `contributes_to`; Milestone aggregates checkpoint contributions; acceptance remains separate |
+| WorkPackage → Task | 1:N primary | Each Task has at most one primary WorkPackage; legacy/unassigned Tasks remain valid |
+| Task → Task | M:N directed | Existing `task_dependency` only; execution dependency graph |
+| Task → Requirement | M:N revision-pinned | Existing `task_requirement` remains execution-basis traceability; not package-level coverage |
+
+These are design recommendations, not current schema facts or migration instructions.
