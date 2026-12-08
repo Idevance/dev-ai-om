@@ -132,8 +132,6 @@ These remain mandatory freeze gates, not assumptions.
 
 No AI-PM source code, SQL migration or database was changed. No implementation Task was created or activated.
 
-**Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
-
 
 ## 11. Additional exact-head findings — acceptance replay and Task producer closure
 
@@ -163,3 +161,16 @@ Repository Import converges on the batch command writer; Discovery converges on 
 
 **Finding F-09 (P1 — producer rollout):** Upgrade all four direct writers and verify both upstream producer integrations. TaskPlan must hash-pin the Primary WorkPackage identity and atomically materialize Task + assignment.
 
+
+
+### 11.4 Principal lifecycle writers and Owner eligibility race
+
+The production source search found:
+- `repo_platform_ops::set_principal_active` is the active/inactive mutation path. It updates the principal directly through the pool, without a shared transaction/lock protocol with Owner assignments.
+- `team_onboarding.rs` reactivates principals in three onboarding/invitation flows.
+- Auth provisioning inserts principals with `kind='human'` and initial activation state.
+- No production principal-kind update writer was found; an E2E helper mutates kind for test setup.
+
+**Finding F-10 (P1 — Owner eligibility concurrency):** The exact writer inventory is now identified, but current deactivation is not serialized with future Owner assignments. Add a shared principal-row lock protocol and enforce that active-human Owners cannot be deactivated or converted to a non-human principal without atomic Owner replacement. The onboarding reactivation paths must use the same documented lock order. Database-level guards must also protect direct SQL updates.
+
+**Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
