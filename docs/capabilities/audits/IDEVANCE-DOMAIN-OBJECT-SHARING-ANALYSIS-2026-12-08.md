@@ -66,6 +66,15 @@ Artifact domain is intentionally pure and independent of database/HTTP/AI-PM cra
 
 The current Artifact `OwnerType` vocabulary and AI-PM `DomainRef` vocabulary should be reconciled by the integration adapter if needed; they should not be forced into one enum.
 
+### 3.6 Development Milestone / Project Milestone / Work Item semantics
+
+Do not use these names interchangeably:
+- dev-ai-om M0–M8 are Goal-level development milestones.
+- AI-PM `delivery.milestone` is a project-scoped business object used by project Tasks.
+- AI-PM `core.work_item` is a registry/relationship/activity layer for independent domain objects, not a parent Task container. The dev-ai-om `DEV-WI-*` files are planning references and do not themselves create runtime Work Item records.
+
+For the current audit, use Goal → M0 → DEV-TASK-027. Do not create a DEV-WI unless multiple independently managed objects create a real typed relationship/activity aggregation need. This avoids adding a redundant planning layer.
+
 ## 4. Recommended target structure
 
 ```text
