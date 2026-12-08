@@ -343,3 +343,8 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 - Updated `docs/capabilities/ai-pm-capability-baseline.md` with the current SEM R3 PASS / remaining protocol gates, Artifact PR #34 release posture, Artifact pure-signer gap, LMMS v1.9.0 publication qualification and SMARK-MCP coexistence boundary.
 - Kept overall capability baseline in progress; no integration or production readiness status was promoted based on Draft PRs, image pins or source tags.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
