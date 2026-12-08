@@ -180,3 +180,11 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [ ] Exhaustive scan of all ownership/assignment tables, public DTOs and event schemas remains open.
 - [ ] Human decision still needed on WorkPackage formal acceptance semantics, child package sharing policy and responsibility-table shape.
 - [ ] No AI-PM implementation, schema migration, API change or PR merge is authorized by this recommendation.
+### Serialized contract audit — first pass
+
+- [x] Inspect ProjectCommand serialized shape and existing Task/Requirement/Milestone command variants.
+- [x] Inspect TaskContextRow serialization and its SQL projection.
+- [x] Inspect WorkObjectEntry REST detail DTO and legacy route compatibility boundary.
+- [x] Identify Task→Requirement multiple pinned revision vs TaskContext latest-only projection mismatch.
+- [ ] Enumerate every event producer/consumer and outbox payload schema before implementation.
+- [ ] Contract tests and full consumer sweep remain open.
