@@ -985,6 +985,16 @@ These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigge
 
 ### 6.7 Milestone acceptance guard
 
+The following database-side trigger contract is required in addition to the SignAcceptance application command:
+
+- BEFORE INSERT on `milestone_acceptance_criterion`: SECURITY DEFINER guard locks Milestone root → exact Acceptance Revision in separate VOLATILE SQL commands, verifies the revision belongs to that Milestone and remains draft, then allows the criterion insert.
+- Draft criterion UPDATE/DELETE is available only through the privileged baseline-edit command. That command locks Milestone root → Acceptance Revision before issuing child-row DML. The row trigger validates draft state and trusted command owner but does not acquire parent locks after PostgreSQL has locked the criterion row.
+- BEFORE UPDATE/DELETE on `milestone_acceptance_revision`: permit only reviewed lifecycle transitions (draft→approved, approved→superseded, and explicitly defined migration-only legacy transition); reject all baseline content/identity mutation and DELETE. The transition command locks Milestone root → Acceptance Revision before UPDATE; the trigger takes no locks.
+- AFTER INSERT/UPDATE deferred guards validate current baseline pointer/status consistency. AFTER INSERT on Acceptance and Acceptance Evidence plus Milestone status/pointer UPDATE queue the final acceptance validator described below.
+- The acceptance validator reads final transaction state without acquiring new locks. It validates exact Milestone/baseline/acceptance identity, active-human actor provenance (membership authorization remains service-side under the authorization-scope lock), and required-criterion evidence coverage. It must not infer acceptance from WorkPackage Outcome or Task review.
+
+The row-locking trigger functions use the reviewed SECURITY DEFINER least-privilege owner model in §6.6; they must not run SELECT FOR UPDATE under the ordinary application/probe role. Exact function/trigger SQL and role grants remain part of executable-DDL review.
+
 The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. Before locking the Milestone root, it acquires all actor and trusted-approval/authorization identity locks in the global order; then it locks Milestone root → exact Acceptance Revision → selected criterion/evidence rows. It must:
 1. Require trusted `RedlineApproval` execution source and active human actor.
 2. Return an existing acceptance for the same approval ID before stale revision validation.
