@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-027`
 - Goal: [DEV-GOAL-001 — 持续开发与完善 AI-PM](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control) — contributing Task; M0 remains Proposed and is not activated by this Task
-- Work Item: **Not created** — this is currently one cohesive, independently trackable audit Task. Work Item is not a Task parent/container; create one only if a real cross-Task relationship/activity registration need emerges.
+- WorkItem: **Not created** — this is one cohesive audit Task with no separate outcome-oriented work aggregate to coordinate. This does not imply that WorkItems cannot organize Tasks; see DEV-DECISION-003.
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
 - Status: **In progress**
 - Owner: AI-PM architecture / domain governance
@@ -64,7 +64,7 @@ Record at closeout:
 - Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
 - Gaps: workflow steps that required unsupported runtime behavior and were therefore simulated manually.
 
-Do not create a Work Item merely to complete a diagram. If additional independently dispatchable Tasks emerge, reassess whether a Work Item is useful and register typed relationships only when the domain object exists.
+Do not create a WorkItem merely to complete a diagram. Create one when there is a distinct delivery outcome requiring ongoing coordination across Tasks, human inputs, dependencies, risks and evidence.
 
 ## Acceptance criteria
 
@@ -99,7 +99,7 @@ Do not modify implementation repositories, create or change domain crates, chang
 
 - Goal: DEV-GOAL-001 (already Active under human initiation).
 - Milestone: M0 (Proposed; this Task contributes evidence but does not activate the Milestone).
-- Work Item: none for now; one cohesive Task does not justify an extra grouping record. AI-PM `delivery.milestone` and `core.work_item` have distinct runtime meanings and are not substitutes for dev-ai-om Goal Milestone / Task.
+- WorkItem: none for this audit; one cohesive Task does not require a separate outcome aggregate. The existing AI-PM `core.work_item` registry and `delivery.milestone` remain distinct from the proposed product WorkItem aggregate and dev-ai-om Goal Milestone.
 - Task: DEV-TASK-027 (In progress; authorized discovery/analysis/documentation only).
 - Execution mode: AI Planner / AI Project Manager responsibilities are simulated in this conversation; no claim of AI-PM runtime orchestration.
 - Review: independent review is a separate acceptance step; the authoring agent's self-check is not independent review.
