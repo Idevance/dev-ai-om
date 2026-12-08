@@ -1,12 +1,12 @@
 # DEV-TASK-010 — Investigate Current Conversation-to-Work Capabilities
 
-- Status: Proposed; not yet dispatched
+- Status: **Proposed**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-001
 - Work Item: DEV-WI-001
 - Task Type: DISCOVERY
 - Target: luqizheng/ai-pm
-- Authorization: DEV-GOAL-001 permits investigation/planning; read-only scope only
+- Authorization: **Not Authorized** — registered but not dispatched; read-only discovery scope may be activated separately
 
 ## Objective
 
