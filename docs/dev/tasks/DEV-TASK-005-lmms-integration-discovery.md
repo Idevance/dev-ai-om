@@ -101,3 +101,8 @@ At the same AI-PM source SHA, root [Cargo.toml](https://github.com/luqizheng/ai-
 - No live Token Service, Consul, File Service, Kellnr, Harbor or deployed runtime was queried. No secrets or bootstrap-file contents were read.
 
 The call-site/source map is substantially complete for the current AI-PM source baseline. Remaining discovery gaps are authoritative registry availability without secret exposure, the exact Token Service seed/audience contract as published in LMMS v1.9.0, Consul deployment registration/health behavior, and deployed image/service versions. Keep this Task Active until those boundaries and unknowns receive focused review; this addendum does not authorize package publication, credential operations or deployment.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
