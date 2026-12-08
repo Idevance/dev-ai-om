@@ -144,3 +144,17 @@ The owner approved the terminology direction for audit purposes:
 - WorkObjectEntry: conceptual name for the existing `core.work_item` registry/activity entry.
 - Keep physical `core.work_item` schema and PA-05 behavior unchanged pending explicit implementation/migration authorization.
 - Audit whether a WorkPackage can be represented by a WorkObjectEntry reference without duplicating state or lifecycle.
+
+## Targeted audit progress — WorkPackage / WorkObjectEntry / Requirement / Milestone
+
+Inspected current `Idevance/ai-pm` `master` HEAD: `3354921c992171343e7c285043942ee856327588` (verified via GitHub default-branch commit listing on 2026-12-08).
+
+- [x] PA-05 registry DDL, target allowlist, relation vocabulary, Activity/read-state separation and Rust registration/status mapping inspected.
+- [x] Milestone base DDL, Task FK/cardinality, UI read contract, SignAcceptance command and executor transaction/row-lock/revision/audit path inspected.
+- [x] Requirement base row, RequirementEntry/CreateRequirementRequest, confirmation record, acceptance criteria and Lead/Approver governance path inspected.
+- [ ] Exhaustive all-consumer trace across REST/MCP/UI, migrations/triggers and tests remains open.
+- [ ] Exhaustive external Requirement ownership relation search remains open; no owner field found in inspected core schema/application paths.
+- [ ] Final relationship integrity rules, cycle prevention and revision pinning need a dedicated design recommendation.
+- [ ] Public API/MCP/event contract impact and open PR sweep remain open.
+
+Current evidence supports a separate WorkPackage aggregate and a non-owning WorkObjectEntry registry/projection. This is a recommendation only; no AI-PM implementation or migration is authorized.
