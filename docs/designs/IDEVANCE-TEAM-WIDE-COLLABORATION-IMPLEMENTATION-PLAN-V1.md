@@ -1,10 +1,32 @@
 # Idevance Team-wide Collaboration Implementation Plan V1
 
-- Status: **Recommended implementation plan; design only**
+- Status: **已实施（Greenfield 直接实施，2026-12-09）；本节顶部状态段为实施事实，正文保留原设计**
 - Prepared: 2026-12-08
+- Implemented: 2026-12-09（`Idevance/ai-pm` 分支 `feat/team-wide-collaboration-greenfield`，基线 `master@1e85c77d`）
+- 实施报告: [TEAM-COLLAB Greenfield Implementation Report 2026-12-09](../reviews/TEAM-COLLAB-GREENFIELD-IMPLEMENTATION-REPORT-2026-12-09.md)
 - Policy baseline: [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md)
 - Source audit: [Team-wide Access Gap Audit V1](../audit/IDEVANCE-TEAM-WIDE-ACCESS-GAP-AUDIT-V1.md)
 - Implementation authority: Idevance/ai-pm
+
+## 0. Implementation record（2026-12-09，Greenfield 直接实施）
+
+> 2026-12-09 Owner 以 TEAM-COLLAB-GREENFIELD-001 任务书将本计划从 design-only 转为直接实施。
+> Greenfield 规则：无历史生产数据——不做历史归属推断、不做数据回填、不做双写、
+> 不保留旧权限兼容层/过渡开关；直接重构领域模型、数据库结构与 API 契约。
+
+| Phase | 状态 | 实施事实 |
+|---|---|---|
+| Phase 0 源码与 schema 对账 | 已完成 | 阶段 A 源码审计以 `master@1e85c77d` 复核（DB/服务端授权矩阵/前端三路盘点）；`core.project` 确无 `team_id`，`core.team/product` 确无复合锚 |
+| Phase 1 Project ownership model | 已实施 | 迁移 `0063_team_project_ownership.sql`：`team_id NOT NULL` + 同租户复合外键 + Team/Product 复合锚 + 索引；**无回填**（Greenfield 直接 NOT NULL，原 §3.2 存量对账流程废止） |
+| Phase 2 共享 Team 授权原语 | 已实施 | `pm-application/src/authz.rs`：`CallerScope` + `project_visibility_predicate` + `ensure_active_human_team_member` / `is_project_team_owner`；约 40 处内联可见性 SQL 统一替换 |
+| Phase 3 人类读可见性 | 已实施 | Project 列表/详情/任务/Run/验收/客户/知识/检索全链 Team 口径（交互人类=owning Team 有效成员；api_key/client_credential/service=显式 project_member 行，Agent/Service 不继承） |
+| Phase 4 人类知识写/确认 | 已实施 | `approver.rs::ensure_governance_authorized` 统一改为 owning Team 有效人类成员（requirement/interaction/PC/ProjC 一处换闸全生效）；一名确认、作者自认允许；`core.approver_grant` 删表（迁移 0064）+ REST 面删除 |
+| Phase 5 KB Team 化存储迁移 | **未实施** | KB document/memory 保持项目绑定存储；读/确认已随 Project owning Team 放开。Team-owned 存储迁移仍为独立任务（本批不静默重解释 project_id） |
+| Phase 6 AI 上下文与检索 | 已实施（授权面） | `retrieval/validator.rs` 按调用通道分流：AI 检索使用当前人类身份的 Team/Tenant 范围；跨域遍历边界不变 |
+| Phase 7 Agent 隔离与 UI 简化 | 已实施 | MCP `ensure_member/authorize` 按通道分流（cpk 设备凭据保持显式成员行）；前端 Project 创建必选 Team、Product 创建放开给全体成员（创建者即 Owner）、Approver/Member 读取门槛表述移除 |
+
+验收矩阵（§5）逐项落点见实施报告 §3/§4/§7；测试证据以实施报告 §7 为准。
+**合并状态：未合并**——分支与 PR 待 Owner 评审授权。
 
 ## 1. Objective
 

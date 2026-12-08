@@ -1,11 +1,34 @@
 # Project Team Ownership Model V1
 
-- Status: **Recommended target model; design only**
+- Status: **已实施（Greenfield 路径，2026-12-09）；§5 存量对账/回填流程随 Greenfield 废止，正文保留为设计存档**
 - Prepared: 2026-12-08
+- Implemented: 2026-12-09（迁移 `0063_team_project_ownership.sql` + `pm-application/src/authz.rs` 统一授权原语；分支 `feat/team-wide-collaboration-greenfield`）
 - Parent: [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md)
 - Audit: [Team-wide Access Gap Audit V1](../audit/IDEVANCE-TEAM-WIDE-ACCESS-GAP-AUDIT-V1.md)
 - Implementation plan: [Team-wide Collaboration Implementation Plan V1](IDEVANCE-TEAM-WIDE-COLLABORATION-IMPLEMENTATION-PLAN-V1.md)
+- Implementation report: [TEAM-COLLAB Greenfield Implementation Report 2026-12-09](../reviews/TEAM-COLLAB-GREENFIELD-IMPLEMENTATION-REPORT-2026-12-09.md)
 - Implementation authority: Idevance/ai-pm
+
+## 0. Greenfield implementation record（2026-12-09）
+
+**Owner 任务书 TEAM-COLLAB-GREENFIELD-001 裁决：项目无历史生产数据，§5「Existing
+Project reconciliation and backfill」整体废止**——不做事前只读盘点/候选映射/回填
+DDL，`core.project.team_id` 以 `NOT NULL` 直接落地（迁移 0063），空库可完整初始化
+（sqlx::test 全量隐式验证）。其余模型要点与 §2/§3/§4/§6/§7 一致：
+
+- `team_id NOT NULL` + `(tenant_id, team_id) → core.team(tenant_id, id)` 复合外键
+  （比设计稿的「先可空回填再 NOT NULL」更直接；跨租户归属被 DB 拒绝）。
+- Team/Product 补 `(tenant_id, id)` 复合锚；Product/TeamMember/ProductMember/
+  ProductProjectLink 补同租户复合外键；既有单列 FK（CASCADE）保留。
+- 创建（§4.1）：`bootstrap` 校验「调用者是 owning Team 有效人类成员」；创建者写
+  `project_member(owner)` 责任记录；多 Team 用户须显式选 Team（REST `team_id`
+  必填；前端创建页 Team 下拉）。
+- close/delete/reopen（§4.3）：owning Team Owner（`is_project_team_owner`）；
+  普通元数据编辑 = Team 任意成员；归档不改 `team_id`。
+- Project Team 转移（§4.2）：**API 未实现**——字段与受保护语义已预留，独立任务
+  落地两阶段确认协议。
+- §8 验收测试 1~11 已落 `apps/pm-api/tests/team_project_ownership.rs`；
+  测试 12（ambiguous backfill）随 §5 废止不再适用。
 
 ## 1. Problem
 

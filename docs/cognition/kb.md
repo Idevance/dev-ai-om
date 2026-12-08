@@ -31,7 +31,7 @@ The governing rule is **AI may prepare candidate knowledge; it may not make it f
 - **Target policy:** any active human member of the owning Team may confirm a Document Revision or review a Memory; one human confirmation is sufficient, and the author may confirm their own candidate.
 - AI/Agent/Service principals may prepare or ingest candidates but cannot perform formal human confirmation.
 - Team Owner and Team Member have equal ordinary knowledge confirmation rights; Team Owner-only controls are reserved for Team administration and protected operations.
-- **Current implementation gap:** the inspected Document Revision confirmation handler still requires interactive human context plus Project membership; Memory review and related routes must be separately audited before claiming the Team-wide rule is implemented.
+- **Implemented (2026-12-09, branch-level, unmerged):** the confirmation gate no longer requires Project membership — any active human member of the Project's owning Team may confirm (`ensure_governance_authorized` unified gate; interactive human context required; CAS/pending-revision/audit preserved). KB Document/Memory *storage* remains project-bound; Team-owned storage migration is still an implementation gap, not an implemented capability.
 - Published revisions and their events drive downstream indexing.
 - Retrieval must exclude drafts from formal answers unless a separately authorized draft-inspection mode explicitly says otherwise.
 - Evidence must retain domain, object identity, revision, authority status and provenance.
@@ -68,12 +68,12 @@ Canonical design references:
 | Capability | Status | Qualification |
 |---|---|---|
 | KB source/document/memory domain model | `IMPLEMENTED` | Domain/schema/service structures exist; exact feature completeness must be tied to current tests |
-| Human-gated document revision confirmation | `PARTIALLY_IMPLEMENTED` | Human confirmation exists, but current handler requires Project membership; target Team-wide confirmation is not implemented |
-| Human-gated memory review | `PARTIALLY_IMPLEMENTED` | Review/CAS path exists; Team-wide human membership authorization requires source audit and tests |
+| Human-gated document revision confirmation | `IMPLEMENTED` (branch-level) | Owning-Team human confirmation implemented on `feat/team-wide-collaboration-greenfield` (2026-12-09); interactive-human + CAS safeguards preserved; **not merged** |
+| Human-gated memory review | `IMPLEMENTED` (branch-level) | Route visibility now Team-wide for interactive humans; human-only review, CAS, pending-revision checks preserved; **not merged** |
 | Published-revision indexing pipeline | `PARTIALLY_IMPLEMENTED` | Retrieval taskbook records the event/index pipeline work; refresh exact default-branch CI evidence before stronger claim |
-| Team-level multi-project Document/Memory association | `PARTIALLY_IMPLEMENTED` | Target decision exists; observed document/memory schema remains single-project bound |
+| Team-level multi-project Document/Memory association | `PARTIALLY_IMPLEMENTED` | Read/collaboration access now follows the Project owning Team; the Team-owned *storage* migration (Source/Document/Memory脱离单项目绑定) remains pending |
 | Vector/embedding retrieval | `PROPOSED` / gated | Do not claim available until gate is explicitly cleared |
-| Unified authority/version/evidence-aware retrieval | `PARTIALLY_IMPLEMENTED` | Design and implementation work packages exist; validate each path and end-to-end behavior independently |
+| Unified authority/version/evidence-aware retrieval | `PARTIALLY_IMPLEMENTED` | Design and implementation work packages exist; retrieval validator now enforces the Team boundary per caller channel (2026-12-09); validate each path and end-to-end behavior independently |
 
 ## Non-goals and invariants
 
@@ -86,6 +86,6 @@ Canonical design references:
 
 ## Team-wide access target
 
-Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL. The current Document/Memory schema still requires a single project_id, and current document handlers enforce Project visibility; these are implementation gaps, not reasons to retain Project-level permission complexity in the target design.
+Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL.
 
-The future model should support Team-owned Source, Document and Memory records with optional Project associations. Do not claim that the current schema or APIs already provide this. Keep draft/published authority states, revision immutability, evidence provenance, CAS and human confirmation safeguards.
+**Implemented access path (2026-12-09):** KB Document/Memory visibility and confirmation follow the bound Project's owning Team (`CallerScope` predicates + unified governance gate on `feat/team-wide-collaboration-greenfield`). The *storage* migration — Team-owned Source/Document/Memory with optional Project associations — remains a designed target, not an implemented schema; do not describe it as available. Keep draft/published authority states, revision immutability, evidence provenance, CAS and human confirmation safeguards.
