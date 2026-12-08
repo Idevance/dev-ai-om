@@ -1,45 +1,49 @@
 # dev-ai-om
 
-**AI-PM product definition and development operating model**
+**Idevance product cognition and development operating model**
 
-This repository is the independent home for AI-PM's product intent, development governance, requirements, plans, task contracts, agent-role boundaries, decisions and supporting evidence. It is deliberately separate from the implementation repository so specifications do not fragment across feature branches.
+This repository is the documentation and governance home for the Idevance product family. It maintains product intent, project boundaries, cognition contracts, development governance, requirements, plans, task contracts, agent-role boundaries, decisions and supporting evidence.
 
-## Current scope
+It is **not** a sixth Idevance Project and is not the AI-PM implementation repository.
 
-The initial migration imports the 51-file `docs/dev/` baseline from [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm) master and incorporates the five-file documentation change set from source [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40), with Task ID and lifecycle references adapted for this repository.
+## Idevance product structure
 
-- Development-management authority: `docs/dev/` in this repository.
-- Product and formal architecture documents not yet migrated: remain authoritative in [ai-pm](https://github.com/luqizheng/ai-pm) until a separately reviewed migration moves them.
-- Implementation authority: source code, migrations, tests and CI in [ai-pm](https://github.com/luqizheng/ai-pm).
-- Linked-project implementation authority: each project's own repository and approved release.
+Idevance is the Product. Its five Projects are:
 
-The separation is intentional: AI-PM's intended product behavior and development contracts can continue evolving even when the current implementation is incomplete. Code reality is evidence for feasibility and gap analysis, not an automatic limit on product intent.
+1. AI-PM — product/project governance, requirements, planning, AI coordination, delivery and cognition governance.
+2. SEM — execution orchestration, Runner identity/session coordination, dispatch and infrastructure delivery.
+3. Runner — host/process supervision and external Agent process lifecycle evidence (Windows and Linux repositories).
+4. Artifact — artifact metadata, immutable versions, delegation and artifact lifecycle.
+5. LMMS — shared model-management and platform services, including token/JWT and file-service capabilities.
 
-## Product cognition and feature development
+The `mcp` repository is an integration/communication component, not a sixth Project. MCP is a communication interface, not an execution runtime.
 
-The repository now maintains the AI-PM cognition baseline:
-- [Cognition system index](docs/cognition/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
-- [AI-PM capability baseline](docs/capabilities/ai-pm-capability-baseline.md) — initial implemented/partial/design inventory with evidence limitations.
-- [Cognition loading policy](docs/cognition/loading-policy.md) — mandatory context loading for new feature work.
-- [Feature development workflow](docs/governance/feature-development-workflow.md) — cognition-first discovery through acceptance.
+## Authority and repository map
+
+- Product intent, product cognition and development governance: this repository.
+- AI-PM implementation, database migrations, APIs, tests and CI: [Idevance/ai-pm](https://github.com/Idevance/ai-pm).
+- SEM implementation and protocol: [Idevance/sem](https://github.com/Idevance/sem).
+- Runner implementations: [Idevance/window-runner](https://github.com/Idevance/window-runner) and [Idevance/linux-runner](https://github.com/Idevance/linux-runner).
+- Artifact implementation: [Idevance/artifact-service](https://github.com/Idevance/artifact-service).
+- LMMS/platform implementation: [Idevance/infra](https://github.com/Idevance/infra).
+- MCP integration: [Idevance/mcp](https://github.com/Idevance/mcp).
+
+Markdown + Git in this repository are authoritative for product/development knowledge maintained here. Source repositories remain authoritative for implementation facts, migrations, tests, CI and releases. Audit reports pin exact source commits and distinguish implemented behavior from design, proposals and unknowns.
 
 ## Start here
 
+- [Cognition system index](docs/cognition/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
 - [Development management index](docs/dev/README.md)
 - [Operating model](docs/dev/operating-model.md)
-- [Current Goal](docs/dev/goals/DEV-GOAL-001-ai-pm-self-development.md)
-- [Managed projects](docs/dev/projects/README.md)
-- [Task index](docs/dev/tasks/README.md)
-- [Migration record](MIGRATION-2026-12-07.md)
-
-## Document status
-
-A file's presence does not imply approval. Respect each document's explicit status, owner confirmation, decision gates and authorization boundary. Proposed or Draft content must not be treated as an approved product or architecture contract.
+- [Managed Idevance Projects](docs/dev/projects/README.md)
+- [AI-PM capability baseline](docs/capabilities/ai-pm-capability-baseline.md)
+- [Feature development workflow](docs/governance/feature-development-workflow.md)
+- [Runner source audit — 2026-12-08](docs/audits/2026-12-08-runner-source-audit.md)
 
 ## Change discipline
 
-1. Update product/development specifications here, not in arbitrary implementation branches.
-2. Keep implementation facts and test evidence in the implementation repositories; link to exact commits, PRs and CI runs.
-3. Preserve identifiers and provenance. Do not silently rewrite historical decisions or reports.
-4. Resolve cross-document links and update indexes when moving or renaming documents.
-5. Human approval remains mandatory for formal architecture decisions, permission/security boundary changes, destructive or irreversible actions, releases and final acceptance.
+1. Read the relevant cognition and existing decisions before proposing a new feature.
+2. Keep product intent and development specifications here; keep implementation facts in their source repositories.
+3. Pin claims to exact commits, PRs, tests and CI runs.
+4. Preserve identifiers and historical provenance; record brand/repository migrations explicitly.
+5. A document's presence does not imply approval. Human approval remains mandatory for formal architecture decisions, permission/security boundary changes, destructive or irreversible actions, releases and final acceptance.
