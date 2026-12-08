@@ -7,7 +7,9 @@
 - Management repository: Idevance/dev-ai-om
 - Source repository: Idevance/ai-pm
 - Dependencies: DEV-TASK-027 complete and independently reviewed; DEV-TASK-030 security closure accepted and Team model incorporated
-- Authorization: design-first Task registration only; no source implementation, migration, API change, PR, merge, deployment or release
+- Authorization: **Not Authorized** — proposed design Task; registration only, no source implementation, migration, API change, PR, merge, deployment or release
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on DEV-TASK-027 and DEV-TASK-030 acceptance
 
 ## Objective
 
