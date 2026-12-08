@@ -4,7 +4,7 @@
 - Version: 0.4
 - Date: 2026-12-08
 - Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — original 14-table baseline, additively extended by [DEV-PLAN-006 V0.2](DEV-PLAN-006-workpackage-evidence-outcome-physical-model-v0.2.md), Owner-approved under DEV-DECISION-003 §29
-- Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md)
+- Technical integration package: [DEV-PLAN-003 V0.3](DEV-PLAN-003-workpackage-18-table-technical-implementation-package-v0.3.md) — proposed, not executable DDL
 - Implementation gap analysis: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - Application Service Contract: [DEV-PLAN-005 V0.5](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) — Owner-approved under DEV-DECISION-003 §28
 - Exact source inspected: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
@@ -803,7 +803,7 @@ If any item changes a confirmed domain semantic, stop and request Owner decision
 ## 10. Authority and readiness
 
 - DEV-PLAN-002 V1.1 remains the original 14-table baseline; DEV-PLAN-006 V0.2 is the approved additive 14→18 extension.
-- DEV-PLAN-003 V0.2 remains a historical 14-table proposed technical package and must be reconciled/superseded before executable DDL freeze.
+- DEV-PLAN-003 V0.2 is retained as historical 14-table technical proposal; DEV-PLAN-003 V0.3 is the current 18-table technical integration package and remains proposed, not executable DDL.
 - This DEV-PLAN-004 V0.4 is a proposed full 18-table physical blueprint only.
 - No migration number is reserved.
 - No implementation Task is created or activated.
@@ -943,7 +943,7 @@ Add to §7:
 - DEV-PLAN-006 V0.2 is the Owner-approved additive logical/physical-model direction expanding the inventory to 18 tables under DEV-DECISION-003 §29.
 - DEV-PLAN-005 V0.5 is the Owner-approved application-service design baseline under DEV-DECISION-003 §28.
 - DEV-PLAN-004 V0.4 consolidates the 18-table physical blueprint but remains proposed and not executable DDL.
-- DEV-PLAN-003 V0.2 remains proposed; it must be reconciled with this V0.4 before any executable DDL package is frozen.
+- DEV-PLAN-003 V0.3 is the current consolidated 18-table technical integration package; it must remain consistent with this V0.4 and pass independent PostgreSQL review before executable DDL freeze.
 - No migration number is reserved. No implementation Task is created or activated. No source code, SQL or database was changed or executed.
 - Independent PostgreSQL DDL/constraint review, exact-head source compatibility review, live catalog preflight and implementation authorization remain separate gates.
 
@@ -975,4 +975,4 @@ V0.4 consolidates all 18 table contracts, exact opaque evidence identity, four a
 
 ## 17. Supersession
 
-This V0.4 supersedes [DEV-PLAN-004 V0.3](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.3.md) as the current detailed 18-table physical blueprint. V0.3 remains historical context.
+This V0.4 supersedes [DEV-PLAN-004 V0.3](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.3.md) as the current detailed 18-table physical blueprint. V0.3 remains historical context. The matching technical integration package is [DEV-PLAN-003 V0.3](DEV-PLAN-003-workpackage-18-table-technical-implementation-package-v0.3.md); it is a separate, non-executable companion document.
