@@ -6,7 +6,9 @@
 - Priority: P0 after DEV-TASK-031
 - Repository: Idevance/dev-ai-om; Idevance/ai-pm is read-only source audit
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-027 closed; current Team ownership/security baseline accepted
-- Authorization: design only; no implementation, DDL, migration, PR, merge or deployment
+- Authorization: **Not Authorized** — proposed design/validation Task; no implementation, DDL, migration, PR, merge or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on DEV-TASK-031 and DEV-TASK-027 closure
 
 ## Objective
 
