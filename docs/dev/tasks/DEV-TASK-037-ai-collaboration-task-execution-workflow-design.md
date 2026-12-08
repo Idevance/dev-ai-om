@@ -1,6 +1,6 @@
 # DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW
 - Goal: DEV-GOAL-001
 - Priority: P1
