@@ -394,3 +394,20 @@ No PR branch was rebased, changed, approved or merged.
 - [ ] Final independent review of this audit and runtime replay/integration evidence remain open.
 
 No AI-PM implementation, database, migration, API/MCP/UI, runtime configuration or PR state was changed. The implementation sequence is a readiness recommendation, not implementation authorization. DEV-TASK-028 remains Proposed/inactive.
+
+
+## WorkPackage persistence and migration specification — 2026-12-08
+
+- [x] Translate the Owner-confirmed Domain Model V1.0 rules in DEV-DECISION-003 §17 into a proposed relational persistence model.
+- [x] Specify WorkPackage aggregate identity, immutable Git-pinned revisions, outcome criteria and evidence references.
+- [x] Specify Requirement `realizes` links pinned to approved Requirement revisions and explicit re-baseline history.
+- [x] Specify multi-parent `decomposes_into` DAG constraints and transaction-safe project-scoped cycle prevention.
+- [x] Specify `contributes_to` Milestone links and revision-pinned Milestone acceptance/evidence while preserving human-only SignAcceptance.
+- [x] Specify typed Requirement / WorkPackage responsibility assignment histories and current Accountable Owner constraints.
+- [x] Specify Primary WorkPackage Task assignment, explicit administrative exception, legacy Task treatment and deferred hard gate.
+- [x] Specify all known Task producer rollout paths, additive migration stages, no-guess backfill, enforcement, rollback and acceptance tests.
+- [x] Record implementation-time revalidation points and unresolved technical choices rather than inventing final decisions.
+
+Deliverable: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md).
+
+**Status remains Proposed technical specification.** This document is not approved for implementation. DEV-TASK-027 remains In progress because independent review, runtime Outbox replay/unknown-version validation and final source/API reconciliation remain open. DEV-TASK-028 remains Proposed/inactive. No AI-PM source, schema, migration, database, API/MCP/UI, runtime configuration or PR was changed.
