@@ -236,3 +236,8 @@ This closes the two R3 concurrency findings only. It does **not** close:
 - real cross-platform Runner → Harness execution and AI-PM Run/Delivery/Review/Acceptance E2E.
 
 The architecture design may now treat the R3 concurrency remediation as passed evidence, but must continue to treat Data Channel V1 as Draft/not wire-frozen and must not begin Runner-client implementation without the remaining upstream gates and separate Owner authorization.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
