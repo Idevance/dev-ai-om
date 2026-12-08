@@ -12,7 +12,7 @@
 
 ## 1. Objective
 
-After ADR-IDE-001 is approved, the Artifact client crate identity is resolved, and this Task is explicitly activated, move the AI-PM-consumed Artifact client SDK crate into the AI-PM Cargo Workspace so SDK and consumer changes can be developed, tested and debugged together.
+After ADR-IDE-001 is approved and this Task is explicitly activated, move the AI-PM-consumed `idevance-artifact-client` crate into the AI-PM Cargo Workspace so SDK and consumer changes can be developed, tested and debugged together.
 
 The Artifact Service server and service-owned contract crate remain in the Artifact Service repository.
 
