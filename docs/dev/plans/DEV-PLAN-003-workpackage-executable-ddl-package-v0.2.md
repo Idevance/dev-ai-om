@@ -492,6 +492,8 @@ The following is the source-defined baseline. "Missing" means the exact referenc
 | `delivery.requirement_revision` | PK(id); UNIQUE(requirement_id,id); UNIQUE(requirement_id,version); UNIQUE(tenant_id,id); FK to Requirement by (project_id,requirement_id) | UNIQUE(tenant_id,project_id,requirement_id,id); same-scope FK to Requirement |
 | `delivery.task` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); FK to Project by (tenant_id,project_id) | UNIQUE(tenant_id,project_id,id) |
 | `delivery.milestone` | PK(id); UNIQUE(project_id,id); UNIQUE(tenant_id,id); FK to Project by (tenant_id,project_id) | UNIQUE(tenant_id,project_id,id) |
+| `ai.change_proposal` | PK(id); UNIQUE(tenant_id,id); project_id and tenant_id scope FKs | UNIQUE(tenant_id,project_id,id) before same-project approval FK |
+| `governance.approval_request` | PK(id); UNIQUE(proposal_id); UNIQUE(tenant_id,id); FK (tenant_id,proposal_id) → change_proposal(tenant_id,id) | UNIQUE(tenant_id,project_id,id) plus same-project composite FK to change_proposal |
 | `design.design` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | UNIQUE(tenant_id,project_id,id); explicit same-scope FK from revision/root pointers |
 | `design.design_revision` | PK(id); UNIQUE(design_id,version); JSONB content; no typed same-scope unique anchor in 0010 | UNIQUE(tenant_id,project_id,design_id,id); FK to Design; root current_revision composite FK |
 | `design.adr` | PK(id); UNIQUE(tenant_id,project_id,code); current_revision_id column | UNIQUE(tenant_id,project_id,id); explicit same-scope revision FK |
@@ -619,9 +621,18 @@ ALTER TABLE delivery.milestone
   ADD CONSTRAINT uq_milestone_tenant_project_id
   UNIQUE (tenant_id, project_id, id);
 
+ALTER TABLE ai.change_proposal
+  ADD CONSTRAINT uq_change_proposal_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
 ALTER TABLE governance.approval_request
   ADD CONSTRAINT uq_approval_request_tenant_project_id
   UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE governance.approval_request
+  ADD CONSTRAINT fk_approval_request_tenant_project_proposal
+  FOREIGN KEY (tenant_id, project_id, proposal_id)
+  REFERENCES ai.change_proposal (tenant_id, project_id, id);
 
 ALTER TABLE design.design
   ADD CONSTRAINT uq_design_tenant_project_id
@@ -676,3 +687,17 @@ FOREIGN KEY (tenant_id, project_id, document_id, document_revision_id)
 ```
 
 These fragments do not include all 14-table constraints and are not a migration. They document the exact target-key tuples needed by the next DDL review. PostgreSQL's FK target tuple must exactly match a declared unique/primary key; separate partial tuples are not sufficient.
+
+
+### 12.18 Approval-request project scope anchor
+
+The exact baseline DDL shows `governance.approval_request` has `project_id` and `tenant_id`, but its current proposal FK is only `(tenant_id, proposal_id) → ai.change_proposal(tenant_id,id)`. It does not prove that the duplicated `approval_request.project_id` matches the linked proposal's project.
+
+Before using `approval_id` as a same-project Milestone acceptance FK:
+- add `UNIQUE(tenant_id,project_id,id)` to `ai.change_proposal`;
+- add `UNIQUE(tenant_id,project_id,id)` to `governance.approval_request`;
+- add a composite FK `(tenant_id,project_id,proposal_id) → ai.change_proposal(tenant_id,project_id,id)`;
+- retain existing simple/tenant FKs where other code depends on them;
+- add a regression test proving mismatched approval-request project and proposal project cannot be committed.
+
+This is an additional P1 anchor dependency for the trusted acceptance approval reference.
