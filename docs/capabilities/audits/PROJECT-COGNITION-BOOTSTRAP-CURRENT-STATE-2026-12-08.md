@@ -145,3 +145,22 @@ Additional source references:
 - [Legacy knowledge injection tests](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/tests/ai_context_injection.rs)
 
 These findings refine, rather than reverse, the initial conclusion: PC is partially bootstrapped; ProjC is derived after repository analysis; KB uses separate source/document/memory lifecycles; and the legacy project-knowledge path remains live with a human decision gate but without ProjC formal publication semantics.
+
+
+## 10. Repository binding and ProjC trigger clarification
+
+The repository lifecycle adds an important qualification to the bootstrap gap:
+
+- `POST /v1/pm/projects/{project_id}/repositories` creates/binds a repository record; it does not itself create ProjC cognition.
+- `POST /v1/pm/repositories/{repository_id}/verify` verifies the remote. When verification succeeds and the observed HEAD has advanced relative to the previous stored HEAD, it submits a full repository-snapshot intake. The verify result is retained even if intake submission fails (the failure is logged); this is a recoverable gap the target workflow must expose.
+- `POST /v1/pm/repositories/{repository_id}/analyze` is a manual analysis trigger. It requires a verified repository and a usable selected/observed commit anchor, supports full/incremental mode and idempotency keys, and rejects while an open analysis report exists.
+- The snapshot intake is consumed by the KB/PC analysis handlers. For `repository_snapshot`, KB Document/Revision draft content is created from the pinned repository snapshot; a cognition signal then drives ProjC derivation and a pending human-governed proposal. The ProjC facts therefore arise from a real repository snapshot and commit anchor, not from the Project create request.
+- The cold-start `POST /v1/pm/projects/{project_id}/imports` flow is a separate workflow. Existing audit evidence says it creates Requirements/Tasks/Milestones and proposals through its own import pipeline; it must not be assumed to populate ProjC.
+
+Source references:
+- [Repository routes](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/pm_repositories.rs)
+- [Repository verification and manual analysis services](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/repository/repo.rs)
+- [Cold-start import routes](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/pm_imports.rs)
+- [KB/ProjC analysis handlers](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-infrastructure/src/kb_pc_handlers.rs)
+
+This confirms that a project with no repository can legitimately have no ProjC technical objects yet. The missing product capability is not “create empty ProjC rows”; it is to make the initialization state, repository-evidence trigger, failure/retry and completion/read-model behavior explicit and observable.
