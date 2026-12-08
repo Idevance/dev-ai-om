@@ -31,7 +31,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Feature development workflow](../governance/feature-development-workflow.md)
 - [AI-PM implemented capability baseline](../capabilities/ai-pm-capability-baseline.md)
 
-## Project-specific cognition candidates
+## Product and project cognition candidates
 
 - [Cognivance candidate set](candidates/cognivance/README.md) — Cognivance Product-level PC candidates, AI-PM Project ProjC repository candidate and Cognivance-wide KB knowledge candidate. The set identifies five Projects (SEM, Artifact, Runner, AI-PM, LMMS); only AI-PM currently has a repository candidate in this initial slice. These are documentation candidates only, not formal cognition objects or published revisions.
 
