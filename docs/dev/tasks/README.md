@@ -40,6 +40,14 @@ Rules:
 
 Suggested transitions: `Proposed → Ready → In Progress → In Review → Completed`; `In Progress ↔ Blocked`. `Cancelled` and `Superseded` are terminal. A return from `In Review` to `In Progress` must record the review findings.
 
+## Creating and maintaining Tasks
+
+- Start from [TASK-TEMPLATE.md](TASK-TEMPLATE.md); do not invent new status labels or combine Status with Authorization.
+- Every Task must include `Status`, `Authorization`, `Last Updated`, `Execution Links`, and a dated status log. If there is no execution artifact, write `None` with the reason.
+- Proposed Tasks default to `Not Authorized`. Activation must cite an explicit Owner decision or other authority and state the exact scope; design approval does not authorize implementation.
+- Use `In Review` when the Task deliverable is submitted for a defined review/acceptance gate. Keep PR/branch state in Execution Links, not as a substitute for Task Status.
+- When migrating legacy records, preserve historical notes and identify superseded snapshots explicitly. Do not infer a transition solely from a branch or PR existing.
+
 ## Operational status board
 
 See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.
@@ -69,6 +77,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | **In Review · Authorized** — design decisions approved; independent review/design closure pending; implementation not authorized |
 | [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | **Proposed · Not Authorized** — design only, awaiting activation |
 | [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | **Proposed · Not Authorized** — validation plan only; prerequisites/activation pending |
+| [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | ARCHITECTURE + INTEGRATION DESIGN | **In Progress · Authorized** — design revision only; two independent reviews conditional; implementation not authorized |
 | [DEV-TASK-023 — SEM Data Channel R3 并发问题修复](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | IMPLEMENTATION + VALIDATION + REVIEW | **In Review · Authorized** — R3 remediation/review complete; protocol and merge gates remain separate |
 | [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | **Completed · Authorized**；AI-PM PR #53 与 SEM PR #36 已合并，PA-07/PA-08 通过 |
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | **Completed · Authorized**；AI-PM PR #53 与 Artifact Service PR #36 已合并，PA-07/PA-08 通过 |
