@@ -141,3 +141,13 @@ The SDK package names/renames currently in progress are outside this audit's wri
 5. Independently review this audit and verify whether any duplicated technical mechanism justifies a small internal helper or a versioned protocol contract.
 
 Until these steps are complete, the correct decision is **no new shared Domain SDK; continue the existing SDK splits with explicit adapters and keep domain ownership local**.
+
+## 3.8 WorkPackage versus WorkObjectEntry (targeted 2026-12-08 audit)
+
+The product-level WorkPackage concept must not be confused with PA-05's existing `core.work_item` registry. The latter is conceptually **WorkObjectEntry**: it indexes independently owned domain objects for normalized cross-domain status, relations, Activity and per-user read state. Its unique identity is `(tenant_id, target_type, target_id)`; current target types are Task, Requirement, ADR, Issue, Risk and Blocker.
+
+Recommendation:
+- Add WorkPackage as a distinct AI-PM Delivery aggregate if the product needs an outcome-oriented coordination object.
+- Keep WorkObjectEntry as the optional common registration/Activity projection for WorkPackage, without duplicating authoritative aggregate fields.
+- Keep typed WorkPackage relationships in Delivery-owned tables/contracts. PA-05 generic relation edges can remain useful for generic navigation but should not become the only source of truth for decomposition, requirement realization or milestone contribution.
+- Do not rename the physical `core.work_item` table as part of this conceptual clarification.
