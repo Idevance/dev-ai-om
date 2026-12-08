@@ -74,8 +74,8 @@ Do not create a Work Item merely to complete a diagram. If additional independen
 - [x] SEM and Artifact domain ownership boundaries and representative model types inspected.
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
 - [x] Enumerate and statically inspect all 62 migration files (0001–0062); record newly introduced schemas and major domain table families.\n- [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
-- [ ] Complete public API / SDK DTO and event-contract duplication analysis.
-- [ ] Independent review of the inventory and sharing recommendations.
+- [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
+- [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.\n- [x] Check all relative Markdown links in the seven changed documents against the branch tree; no broken relative targets found.\n- [ ] Independent review of the inventory and sharing recommendations.
 - [ ] Final extraction/no-extraction decision package.
 - [ ] Dogfooding closeout records method effectiveness, friction, governance gaps and concrete improvements to dev-ai-om.
 
