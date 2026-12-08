@@ -56,6 +56,6 @@ The local Windows and Linux implementation evidence does not establish SEM-to-Ru
 5. Cross-platform delivery replay, duplicate, disconnect/restart, cancellation, uncertainty and release tests.
 6. AI-PM delegated grant integration without conflating SEM Runner identity and business authorization.
 
-Detailed evidence: [Runner source audit — 2026-12-08](../../audits/2026-12-08-runner-source-audit.md).
+Detailed evidence: [Runner source audit — 2026-12-08](../../../audits/2026-12-08-runner-source-audit.md).
 
 No ProjC object or relationship has been created or published by this document.
