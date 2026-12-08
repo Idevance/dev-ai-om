@@ -128,7 +128,7 @@ A shared adapter boundary for typed business aggregates that use Git-backed Mark
 - reconcile Git-committed / PostgreSQL-unrecorded operations;
 - never silently publish a draft.
 
-The adapter must reuse the existing Knowledge write coordinator's project serialization, idempotency and base-revision conflict discipline. It must not create a second independent Git ledger.
+The existing `ai.document_revision.status` CHECK already permits `draft / published / rejected / rolled_back`; therefore the WorkPackage adapter should reuse `draft` unless a separate lifecycle decision proves another value is needed. The current `knowledge::create_document` implementation hardcodes `published`, which is the actual compatibility gap. The adapter must reuse the existing Knowledge write coordinator's project serialization, idempotency and base-revision conflict discipline. It must not create a second independent Git ledger.
 
 ## 4. Command contracts
 
@@ -168,7 +168,7 @@ Git and PostgreSQL cannot participate in one atomic transaction. Creation must t
 
 1. Validate request shape, project access and caller authorization.
 2. Resolve/lock the active-human Owner principal **before** inserting or locking the WorkPackage aggregate; reserve a stable operation_id and deterministic document key.
-3. Through GitDocumentPort, create the Markdown file and candidate Git commit under the existing project-level Knowledge write coordinator. Do not publish.
+3. Through GitDocumentPort, create the Markdown file and candidate Git commit under the existing project-level Knowledge write coordinator. Record the document revision as `draft` (already permitted by the current schema); do not publish.
 4. In one PostgreSQL transaction: re-check Project active state and operation claim; insert `ai.project_document` identity and draft `ai.document_revision`; insert WorkPackage root and initial immutable WorkPackage Revision pin; insert the initial Accountable Owner assignment; register WorkObjectEntry and initial activity; append audit; complete operation ledger.
 5. Commit. A deferred existence check verifies exactly one current Accountable Owner and a valid current revision.
 6. If Git succeeds but PostgreSQL fails, retry with the same operation_id and reconcile the same commit; never create a second document or publish it as a workaround.
