@@ -35,7 +35,7 @@ All source references below are pinned to the inspected commit, not a claim abou
 - `core.project` already has `UNIQUE(tenant_id,id)` in the squashed baseline, so this prerequisite is already satisfied for Project references.
 - Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member.
 - core.product_project_link is many-to-many and stores tenant_id, but the inspected migration's individual foreign keys do not by themselves prove composite same-Tenant Product/Project ownership consistency. This must be rechecked across all constraints/triggers before implementation. It does not make Project ownership a Team-owned concept.
-- Product application service comments state that Product creation is Team Owner-only; Product list/profile still restrict ordinary Team Members to Product Member rows. This is a direct gap against Team-wide read/collaboration. Product Owner/Member roles can remain lifecycle/responsibility metadata, not routine read gates.
+- Product application service comments state that Product creation is Team Owner-only; Product list/profile still restrict ordinary Team Members to Product Member rows. This is a direct gap against Team-wide read/collaboration. Target: any active human Team Member may create a Product and becomes its initial Product Owner; Product Owner/Member remain lifecycle/responsibility metadata, not routine read gates.
 
 Source:
 - [0038 organization model](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
@@ -49,7 +49,7 @@ Source:
 - apps/pm-api/src/support.rs::project_visible checks visibility by joining core.project to core.project_member; a same-Tenant person who is not a Project Member receives not-found semantics.
 - crates/pm-application/src/project_member.rs requires a human target to be a member of a Team in the Tenant before granting Project membership. This validates eligibility to be granted; it does not automatically make all Team Members members of every Project.
 - Consequently, Team membership is currently a prerequisite to be granted Project membership, but it is not itself the Project visibility rule.
-- `bootstrap_inner` currently creates a Project from `tenant_id` without a Team context, inserts the caller as Project `owner`, and provisions Agent assignments separately. Target creation must require an explicit Team context and validate the creator's Team membership.
+- `bootstrap_inner` currently creates a Project from `tenant_id` without a Team context, inserts the caller as Project `owner`, and provisions Agent assignments separately. Target creation must require an explicit Team context and validate the creator's Team membership. Any Team Member may create; the creator remains the responsibility owner, not the read ACL.
 
 Source:
 - [0001 baseline project schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
@@ -110,6 +110,7 @@ Source:
 | Product read | Product list/profile restrict Team Members to Product Member rows; Team Owner has broader list access | Owning-Team human member can read all Team Products | Remove Product Member as ordinary read gate |
 | Product create | Team Owner-only; creator may nominate first Product Owner | Any active human Team Member can create; creator becomes initial Product Owner | Simplify Team Owner-only ceremony while retaining lifecycle owner |
 | Product–Project link | Current P4-02 design requires Product-side and Project-side write authority intersection | Any active human Team Member of the shared owning Team can create/withdraw a same-Team association | Supersede dual-owner permission intersection; preserve same-Team integrity and association history |
+| Project lifecycle | Close/delete/basic info changes are gated by linked Product Owner under DR-PA-05 | Team Owner for close/delete; any Team Member for ordinary name/description edits | Move Project lifecycle authority to its owning Team; Product link is not an authority edge |
 | Project ownership | core.project has no team_id; visibility via Project Member | One owning Team; Team Members can read all its Projects | **Missing Team→Project ownership relation** |
 | Tenant integrity | Team/Product/Link relations use separate single-column FKs; Project already has UNIQUE(tenant_id,id) | Composite FKs enforce Team/Product/Project/Link same-Tenant identity | Add Team/Product composite unique keys and composite FKs; reconcile existing violations first |
 | Project read | core.project_member required | Owning-Team membership sufficient | Replace routine Project Member visibility gate |
@@ -181,6 +182,7 @@ Do not add object-level ACLs, per-document grants, per-edge permissions or per-P
 - Product listing/profile is currently narrower than the Team-wide policy: Product Members only for ordinary Team Members; Team Owner has a broader list path. This must be changed along with Project visibility.
 - `bootstrap_inner` accepts `tenant_id`, not `team_id`; it writes the caller as Project owner and uses `ai.project_agent_member` for Agent assignments. The new Team owner must be explicit at creation time.
 - P4-02 previously froze a dual-sided Product Owner/Project Owner permission intersection for link changes. The new Team-wide collaboration direction supersedes that authorization rule for ordinary same-Team association changes; keep same-Team validation, active-link lifecycle, immutable history and audit.
+- Existing Project close/delete and basic-info update guards use Product Owners of linked Products (`is_project_lifecycle_manager`). Target: Team Owner is the protected Project lifecycle authority; any Team Member may edit ordinary Project metadata. A Product–Project link must not transfer Project lifecycle authority.
 
 ## 7. Non-goals and limits
 
