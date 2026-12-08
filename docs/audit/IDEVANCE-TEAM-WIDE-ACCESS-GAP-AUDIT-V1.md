@@ -30,7 +30,7 @@ All source references below are pinned to the inspected commit, not a claim abou
 
 - Migration 0038_org_model_phase1.sql creates core.team, core.team_member, core.product and core.product_project_link.
 - core.team_member roles are owner and member; Team Owner and Team Member are the Team-level membership facts. `core.team_member` currently has separate FKs to Team and Tenant, not a composite `(tenant_id, team_id)` FK.
-- core.team` has a primary key on `id` but no `UNIQUE(tenant_id,id)` in migration 0038.
+- `core.team` has a primary key on `id` but no `UNIQUE(tenant_id,id)` in migration 0038.
 - `core.product` has required `team_id` and `tenant_id`, but its Team and Tenant are separate FKs; it has no composite `(tenant_id,id)` unique key or composite `(tenant_id,team_id)` FK to Team.
 - `core.project` already has `UNIQUE(tenant_id,id)` in the squashed baseline, so this prerequisite is already satisfied for Project references.
 - Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member. The table also has separate Product/Tenant FKs, not a composite same-Tenant FK.
