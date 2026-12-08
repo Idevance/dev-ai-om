@@ -169,21 +169,22 @@ KB may supply documents, memories and evidence to PC/ProjC. It does not decide w
 
 **R5 — Do not use an anchor Project as a workaround.** A synthetic or designated Project used only to host Product-wide PC would conflate Product and Project identity, distort Project reporting and create misleading Project Goal/Repository relationships.
 
-**R6 — Preserve independent authority.** Product membership does not automatically grant Project membership; Project membership does not automatically grant Product decision authority. Cross-domain references do not transfer confirmation or publication authority.
+**R6 — Separate ownership from collaboration access.** PC remains Product-owned and ProjC remains Project-owned, but ordinary human read/collaboration access follows the owning Team. Product Member and Project Member rows are not routine ACLs. Cross-domain references do not transfer semantic ownership or implementation-confirmation authority.
 
 ## 6. Governance implications requiring design closure
 
 The current PC design uses Project-scoped authorization (Project Lead / authorized approver). A Product-scoped PC cannot simply keep that rule unchanged.
 
-The target authorization model must explicitly define:
+The target authorization model follows the Team-wide collaboration baseline:
 
-- Which Product roles may draft and submit PC proposals.
-- Who may approve Product Vision, Business Capability and Product Decision changes.
-- Whether Product Member can approve ordinary PC changes, or only Product Owner / delegated approvers can.
-- Whether Team Owner has any exceptional recovery authority, distinct from Product Owner authority.
-- How a Product decision may affect one or more linked Projects without granting authority over their execution state.
+- Any active human Team Member in the owning Team may read and collaborate on Product PC and ProjC without separate Product/Project membership grants.
+- Any active human Team Member may approve/reject and publish ordinary Product PC changes; one confirmation is sufficient and author self-confirmation is allowed.
+- AI/service principals may prepare drafts/proposals but cannot perform human confirmation or publication.
+- Team Owner retains Team administration and protected-operation authority; Product Owner retains Product lifecycle responsibilities. Neither role creates a general knowledge-access boundary.
+- Product/Project membership rows remain responsibility, assignment and lifecycle metadata, not ordinary read ACLs.
+- Human Team-wide visibility does not widen Agent/Runner execution scope, which remains bound to explicit Project assignments.
 
-**Governance decision update (PC-PROD-14A–14C):** Owner approved on 2026-12-08 that any active human Product Member (Owner or Member) may approve/reject a Product PC proposal and publish an approved Product version; one human approval is sufficient for V1. Project Lead status and Project-scoped `core.approver_grant` do not transfer to Product PC. AI/service principals remain barred from formal approval and publication. Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates remain open. This records policy approval only; no implementation is authorized. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md), [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md).
+**Governance decision update (2026-12-08):** The earlier PC-PROD-14A–14C Product-Member-only approval rule is superseded by the Team-wide baseline. Any active human member of the Product's owning Team may approve/reject and publish ordinary Product PC; one human confirmation is sufficient and author self-confirmation is allowed. Project Lead / Project Approver and Product Member status are not additional permission gates. AI/service principals remain barred from formal confirmation and publication. Product lifecycle constraints remain applicable. This records target policy only; no implementation is authorized. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md), [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md).
 
 ## 7. Alternatives considered
 
@@ -199,7 +200,7 @@ The target authorization model must explicitly define:
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC (`product_id`), ProjC Project-scoped (`project_id`), KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Who formally approves Product Cognition publication? | Any active Product Member (Owner or Member); one human approval in V1 | **APPROVED 2026-12-08 (PC-PROD-14A–14C)** |
+| PC-PROD-02 | Who formally approves Product Cognition publication? | Any active human Team Member in the Product's owning Team; one confirmation, author may confirm | **TEAM-WIDE BASELINE 2026-12-08; supersedes PC-PROD-14A–14C** |
 | PC-PROD-03 | Can one Project contribute to multiple Products? | Preserve the current many-to-many Product–Project association; require explicit links and evidence | **Current schema supports association; product policy pending** |
 | PC-PROD-04 | Should Product Feature Module remain distinct from Repository Module? | Yes; keep PC and ProjC types distinct | **Recommended** |
 | PC-PROD-05 | How should Product-level PC relate to Project Goal and project-specific Requirements? | Cross-domain references with explicit revision/evidence and no authority transfer | **Design pending** |
@@ -258,3 +259,16 @@ Any implementation requires a separate approved design, exact migration plan, au
 - **Rule:** Any active human Product Member (`owner` or `member`) may approve/reject Product PC proposals and publish approved Product versions; one human approval is sufficient for V1.
 - **Boundary:** Project-only roles and AI/service principals do not receive Product PC approval/publication authority.
 - **Remaining questions:** PC-PROD-14D–14F remain open. This policy decision does not authorize implementation, schema/API changes, migration or runtime publication.
+
+
+## 12. Owner direction update — Team-wide collaboration
+
+The [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) is the governing target permission model.
+
+- Team membership is the normal human collaboration boundary. Active human Team Members may read and collaborate across all Products and Projects owned by their Team.
+- Product Member and Project Member rows are not required for ordinary read, cognition retrieval or knowledge collaboration.
+- Product PC approval/publication is available to any active human Team Member in the owning Team. One confirmation is sufficient; author self-confirmation is allowed.
+- AI/service principals cannot formally confirm or publish. Their retrieval and writes remain restricted to explicit execution scope and tool capability.
+- Team Owner handles Team administration and protected operations; Product Owner retains Product lifecycle responsibilities. Ordinary knowledge access and confirmation are not role-gated between Team Owner and Team Member.
+- Tenant and Team isolation remain mandatory. Cross-Team access is not implied by common Tenant membership.
+- This supersedes the earlier Product-Member-only approval and read assumptions in PC-PROD-14/15. Current source remains Project-scoped and retains Project Lead/Approver gates; no runtime permission change is claimed.
