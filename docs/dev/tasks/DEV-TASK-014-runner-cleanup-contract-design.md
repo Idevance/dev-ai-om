@@ -7,6 +7,8 @@
 - Task Type: DESIGN
 - Targets: AI-PM ↔ Runner contract (SEM coordination where evidence requires)
 - Authorization: **Not Authorized** — registered protocol/design proposal only; no code change or protocol freeze
+- Last Updated: `2026-12-09`
+- Execution Links: None — prerequisite discovery/design tasks have not been dispatched
 
 ## Objective
 
