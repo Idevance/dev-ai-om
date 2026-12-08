@@ -170,3 +170,13 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Inspect MCP tool registration and Task context read model for WorkPackage exposure.
 - [ ] Full request/response DTO and event schema compatibility comparison remains open.
 - [ ] Decide whether Task context needs a read-only WorkPackage summary; do not add MCP mutation authority without a separate permission decision.
+### Relationship model audit — first-pass recommendation complete
+
+- [x] Compare Task→Requirement revision pinning and identify the current PK deviation from S02 target.
+- [x] Inspect Task dependency graph semantics, cycle prevention, project lock and conditional readiness.
+- [x] Distinguish Task, Requirement and Milestone acceptance layers.
+- [x] Define proposed WorkPackage↔Requirement / WorkPackage / Milestone / Task cardinalities and relationship semantics.
+- [x] Record Requirement Owner search result and distinguish creator, confirmer, Project Owner/Lead and Approver.
+- [ ] Exhaustive scan of all ownership/assignment tables, public DTOs and event schemas remains open.
+- [ ] Human decision still needed on WorkPackage formal acceptance semantics, child package sharing policy and responsibility-table shape.
+- [ ] No AI-PM implementation, schema migration, API change or PR merge is authorized by this recommendation.
