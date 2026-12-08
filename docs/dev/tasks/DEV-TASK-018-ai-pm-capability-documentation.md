@@ -269,3 +269,12 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Identified the 2026-12-02 four-repository preview integration as a historical topology that predates the Runner/MCP split; it is not evidence that the later seven-repository topology is E2E complete.
 - Preserved exact commit links for initial bootstraps, migration consolidation, PA-07 baseline, Cognivance rebrand, Artifact SDK work, Runner platform pivot and SMARK-MCP architecture freeze.
 - Remaining work: inspect the source documents/migrations behind each milestone, validate merge ancestry and dispositions of pre-split execution paths, and distinguish historical local/runtime reports from current reproducible evidence.
+
+
+### 2026-12-08 — Legacy Runner transition reconciliation
+
+- A current-default-branch search confirms `apps/ai-pm-runner` and its build/package/distribution surfaces remain in `ai-pm/master @ c966f7c`.
+- AI-PM `plan.md` still documents `AI_PM_RUN_DISPATCH=off` using the legacy `ai-pm-runner`/MCP path for preview execution, while `AI_PM_RUN_DISPATCH=on` exercises only the Platform↔SEM submit/poll/release path in the documented topology.
+- AI-PM PR #26 proposes deleting the in-repo Runner app after migration to standalone Windows/Linux repositories, but remains Draft and its exact-head check run has six failed checks and one skipped check.
+- Corrected the ecosystem inventory to distinguish the retired worker-local process executor from the still-present standalone `ai-pm-runner` application and the later Windows/Linux Runner projects. These are separate components and must not be conflated.
+- The claimed migration is not accepted by PR existence; the real SEM Data Channel clients/host wiring and exactly-one-executor E2E remain open gates.
