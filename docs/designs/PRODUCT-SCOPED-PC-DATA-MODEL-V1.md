@@ -205,29 +205,26 @@ The approval decision is immutable and anchored to the proposal hash and expecte
 
 ### 7.2 Approval policy — proposed, not yet approved
 
-Recommended policy for detailed design:
+Recommended policy for Owner decision (see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
 
-- Current implementation fact: `core.product_member` has only `owner` and `member` roles; a Team Member does not automatically become a Product Member. Product membership is explicitly granted per Product.
-- The current membership schema does not enforce exactly one Product Owner; multiple owners are structurally possible. Approval quorum (any eligible Owner vs all Owners, and whether it varies by governance level) must be decided explicitly.
-- Product Owner is the final authority for formal Product Cognition publication.
-- Product-scoped delegated approvers may approve only within explicit grants and defined governance levels.
-- Product Member may draft and submit proposals; membership alone does not imply approval authority.
-- Project Lead may confirm Project execution and ProjC implementation facts, but does not thereby gain Product Cognition approval authority.
-- Team Owner recovery/override authority, if any, must be separately defined and audited.
-- AI agents may analyze, draft, collect evidence and submit proposals where permitted. They cannot approve their own proposals or pass the human approval gate.
-- Protected approvals and publication remain human-only hard gates.
+- `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
+- Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
+- Therefore, the current recommendation is that any active Product Member (Owner or Member) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates.
+- Project Lead and Project Approver do not gain Product PC authority from their Project role or a Product–Project link.
+- Team Owner recovery/initial-appointment authority does not automatically grant Product PC approval rights.
+- AI agents may draft and submit proposals where permitted; they cannot approve, reject or publish.
+- V1 proposes one eligible human Product Member approval, with no quorum or separate Product PC grant table.
 
-The inspected Product membership schema has no delegate/approver role or Product-scoped approval-grant entity. The existing `core.approver_grant` is Project-scoped. Do not simply reuse it without an explicit scope model. Either extend the grant contract with a Product scope or introduce a Product-scoped grant model; this is a detailed authorization decision still pending.
+This is a proposal, not an approved authorization policy. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
 
 ### 7.3 Approval matrix to close
 
 | Action | Proposed authority | Status |
 |---|---|---|
-| Create/edit draft proposal | Product Member or authorized agent under human delegation | Proposed |
-| Submit proposal | Product Member / authorized proposer | Proposed |
-| Approve L1 Product changes | Product Owner or explicit Product-scoped delegate | Proposed |
-| Approve L2 protected changes (Vision, Business Rule, Business Process, Product Decision, lifecycle merge/deprecation) | Product Owner or explicitly authorized L2 delegate; human only | Proposed |
-| Publish Product Cognition version | Human approval gate; publisher service executes only after approval | Proposed |
+| Create/edit draft proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
+| Submit proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
+| Approve/reject Product PC proposal (L1/L2) | Any active Product Member (Owner or Member), human only | Proposed; Owner decision required |
+| Publish Product Cognition version | Any active Product Member after approved proposal; human/trusted interaction gate | Proposed; Owner decision required |
 | Confirm ProjC `implements` fact | ProjC confirmation authority | Existing domain boundary; Product policy must not override it |
 
 ## 8. KB and evidence integration
@@ -286,7 +283,7 @@ Recommended transition sequence:
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Canonical PC scope | Product `product_id`; ProjC `project_id`; KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Product PC approval authority | Product Owner + explicit Product-scoped delegated approvers | Design pending |
+| PC-PROD-02 | Product PC approval authority | Any active Product Member (Owner or Member); one human approval in V1 | **Proposal pending Owner decision (PC-PROD-14)** |
 | PC-PROD-03 | Multi-Product Project policy | Keep explicit many-to-many links; define cross-Product semantic isolation | Policy pending |
 | PC-PROD-04 | Product Feature Module vs Repository Module | Keep distinct PC and ProjC types | Recommended; detailed contract pending |
 | PC-PROD-05 | Product PC to Project Goal/Requirement | Explicit versioned references/evidence; no authority transfer | Design pending |
@@ -294,11 +291,11 @@ Recommended transition sequence:
 | PC-PROD-07 | `page` / `interaction` / `domain_object` taxonomy | Keep Product-semantic defaults; clarify boundary with engineering/project-local artifacts | Design pending |
 | PC-PROD-08 | PCGIT Product namespace | Stable Product-key namespacing | Design pending |
 | PC-PROD-09 | Legacy Project-scoped PC transition | Inventory first; no blind migration or publication | Design pending |
-| PC-PROD-10 | Product-scoped approver grant model | Extend existing grant with explicit scope or create Product grant | Design pending |
+| PC-PROD-10 | Product-scoped approver grant model | No separate grant in V1; revisit only if non-member reviewers are required | **Not needed for recommended V1; Owner decision pending** |
 | PC-PROD-11 | Product version and external ProjC coverage snapshot | PC version owns PC objects/edges; ProjC references remain independently versioned | Design pending |
-| PC-PROD-12 | Product Owner approval quorum | Decide whether one eligible Product Owner or all Product Owners must approve; account for multiple owners allowed by current membership schema | Design pending |
+| PC-PROD-12 | Product PC approval quorum | One eligible Product Member approval in V1; no multi-member quorum | **Proposal pending Owner decision (PC-PROD-14)** |
 | PC-PROD-13 | Legacy PC migration policy | Reopened for design by Owner; staged provenance-preserving import is proposed, but PC-01A §6.7 remains effective until separately superseded | **Design in progress; execution prohibited** |
-| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Project Lead/approver equality cannot be inherited automatically; define Product authority and any narrowly scoped Project exception | **Blocking design decision** |
+| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Replace Project Lead/Approver authority with active Product Member authority; see PC-PROD-14A–F | **Blocking Owner decision** |
 
 ## 12. Non-goals and implementation gate
 
