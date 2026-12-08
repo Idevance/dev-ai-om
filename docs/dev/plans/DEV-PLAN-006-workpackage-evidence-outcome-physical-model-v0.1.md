@@ -22,7 +22,7 @@ Use the existing 14-table WorkPackage logical model as the foundation and add **
 3. `delivery.work_package_outcome_evaluation_criterion` — immutable result for each criterion evaluated against one exact WorkPackage revision.
 4. `delivery.work_package_outcome_evaluation_evidence` — exact evidence rows considered as support for a criterion result.
 
-Keep the existing `delivery.work_package_evidence` as the immutable evidence-reference record. Do not add a second generic evidence registry, generic workflow engine, per-source table family, or separate outcome approval system.
+Keep the existing `delivery.work_package_evidence` as the immutable evidence-reference record, but normalize its external source identity as opaque typed keys (not a UUID-only polymorphic target). Do not add a second generic evidence registry, generic workflow engine, per-source table family, or separate outcome approval system.
 
 The proposed physical scope is therefore **18 WorkPackage-related tables** (14 from V1.1 + 4 proposed additions). This is not yet an approved logical-model expansion.
 
@@ -43,7 +43,31 @@ Task completion, Task review verdict, WorkPackage Outcome and Milestone Acceptan
 
 ## 3. Proposed physical additions
 
-### 3.1 `delivery.work_package_evidence_invalidation`
+### 3.1 Existing `delivery.work_package_evidence` — exact source-reference contract
+
+The existing evidence row is the durable assertion that a particular criterion is supported by one exact source revision. The current DEV-PLAN-004 V0.2 sketch uses `evidence_id UUID` and nullable `evidence_revision_id UUID`; that is too restrictive for heterogeneous sources such as Git commit SHAs and external version keys. Replace that generic UUID assumption with:
+
+| Field | Purpose |
+|---|---|
+| `evidence_domain` | Controlled adapter namespace, e.g. repository, task_delivery, artifact, knowledge, human_confirmation |
+| `evidence_type` | Type within that adapter namespace |
+| `source_object_key` | Canonical opaque stable key for the source object; text, not assumed UUID |
+| `source_revision_key` | Required canonical opaque key for the exact immutable source revision/operation |
+| `source_locator` | Optional display/navigation locator; never authority by itself |
+| `source_content_hash` | Exact source content/manifest hash when the source exposes content bytes or a canonical manifest |
+| `source_authority_state` | Authority state observed from the owning source domain at validation time |
+| `source_authority_ref` | Optional stable source-domain authority record/reference |
+| `adapter_contract_version` | Version of the adapter contract used to validate this evidence |
+| `validated_at` | Time the source adapter validated the exact reference |
+| `recorded_by, recorded_at` | Trusted actor and time the evidence row was recorded |
+| `operation_id` | Idempotency identity for recording the evidence row |
+| `rationale` | Why this source supports the exact criterion |
+
+The row also carries `tenant_id, project_id, work_package_id, work_package_revision_id, outcome_criterion_id` and its own UUID primary key. The source object/revision keys are adapter-resolved identifiers; no generic polymorphic FK is attempted. The adapter must prove scope and authority before insertion. `source_content_hash` is mandatory for mutable/content-bearing source types and may be null only for source types whose immutable identity itself is the verifiable evidence anchor. The optional locator is not used for identity, deduplication or authority.
+
+Append-only and immutable after insertion. Re-recording a changed source revision creates a new evidence row. Same operation ID + same payload returns the original row; payload mismatch rejects.
+
+### 3.2 `delivery.work_package_evidence_invalidation`
 
 One row represents one invalidation event against one exact `work_package_evidence.id`.
 
@@ -73,7 +97,7 @@ Constraints and behavior:
 
 A newer source revision also does not automatically invalidate an older pinned revision. It is invalid only if the source domain explicitly declares the old revision invalid or the criterion's declared verification rule requires the latest revision.
 
-### 3.2 `delivery.work_package_outcome_evaluation`
+### 3.3 `delivery.work_package_outcome_evaluation`
 
 One row represents one explicit evaluation request against one exact WorkPackage Revision. Persist passed, failed and indeterminate evaluations so the LLM can explain both why a package achieved its outcome and what remains unproven.
 
@@ -103,7 +127,7 @@ Rules:
 - `indeterminate` means evaluation could not reach a reliable verdict, for example a source adapter was temporarily unavailable. It must not be converted into success or silently treated as a definitive failure.
 - Evaluation is explicit/command-driven, not run on every read or polling request.
 
-### 3.3 `delivery.work_package_outcome_evaluation_criterion`
+### 3.4 `delivery.work_package_outcome_evaluation_criterion`
 
 One row records the result of evaluating one criterion in one evaluation.
 
@@ -129,7 +153,7 @@ Constraints:
 - Evaluation `passed` requires every required criterion result to be `passed`.
 - No update/delete after insertion.
 
-### 3.4 `delivery.work_package_outcome_evaluation_evidence`
+### 3.5 `delivery.work_package_outcome_evaluation_evidence`
 
 One row maps one criterion result to one exact evidence row used or considered for that result.
 
@@ -266,7 +290,7 @@ The read model must distinguish historical evaluation from current lifecycle sta
 
 | Existing approved V1.1 object | V0.1 proposal |
 |---|---|
-| `work_package_evidence` | Keep; clarify immutable source snapshot fields |
+| `work_package_evidence` | Keep; replace UUID-only external source keys with canonical opaque source object/revision keys and pin authority/hash/adapter version |
 | `work_package_outcome_criterion` | Add typed verification projection fields |
 | `work_package` | Add current evaluation pointer |
 | Other 11 WorkPackage/Requirement/Milestone tables | No Evidence/Outcome semantic change |
@@ -282,7 +306,7 @@ This is a proposed expansion from 14 to 18 tables. It is not approved by DEV-PLA
 ## 11. Open technical gates
 
 1. Validate exact composite FK anchors against the current migration chain and live target catalog.
-2. Confirm the precise source identity/hash contracts for repository, Task run/review, Artifact Service and Knowledge revisions.
+2. Confirm the precise source identity/hash contracts for repository, Task run/review, Artifact Service and Knowledge revisions; the V0.1 opaque-key contract supersedes the UUID-only placeholder in DEV-PLAN-004 V0.2.
 3. Define JSONB verification-config schemas and versioning for the six initial operator kinds.
 4. Decide whether all evaluation attempts or only explicit user/service-triggered evaluations are persisted; V0.1 recommends all explicit command invocations, never background polling.
 5. Define retention/index strategy for append-only evidence/evaluation history and idempotency keys.
