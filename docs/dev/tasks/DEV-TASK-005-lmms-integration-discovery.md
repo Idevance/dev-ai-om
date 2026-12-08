@@ -74,3 +74,27 @@
 - No credentials were inspected, no SDK was published, and no runtime service was queried.
 
 The task remains Active pending authoritative registry/image inventory and runtime version evidence. No package, release or deployment was changed.
+
+
+## 2026-12-08 SDK call-site and registry-source refresh
+
+Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5` and mapped the actual consumers:
+
+- `digua_common_jwt 1.9.0`: `apps/pm-api/src/main.rs` constructs JWKSCache; `apps/pm-api/src/auth.rs` verifies inbound tokens; `apps/pm-api/src/files.rs` and `crates/pm-infrastructure/src/docproc_store.rs` use ServiceJwtCache for outbound File Service service-JWTs.
+- `digua_common_consul 1.9.0`: `apps/pm-api/src/main.rs` calls `consul_guard()`, waits for shutdown and deregisters. The source comment says unset `SERVICE_NAME` is a no-op; no live Consul registration was observed.
+- `digua_file_sdk 1.9.0`: `apps/pm-api/src/files.rs` implements upload/list/info/download/presign; delete uses direct reqwest because no SDK delete method exists. `docproc_store.rs` implements ArtifactStore put/get/presign using FileClient.
+- Tenant boundary: outgoing File Service token is minted with `get_for_tenant("file-service", tid, false)`, where `tid` comes from the authenticated LMMS tenant claim (dev-off maps to seeded tenant 1). User attribution is overwritten from the authenticated AI-PM principal; client-supplied tenant identity is not accepted in upload metadata.
+- Bootstrap: `crates/pm-infrastructure/src/bootstrap_token.rs` reads the owner-specific token from `SERVICE_BOOTSTRAP_FILE`. Missing/unreadable/malformed configuration is fail-closed; FileProxy/FileServiceStore is disabled rather than silently falling back.
+- `cognivance-artifact-client 0.1.0` call sites are also mapped because Artifact publishing depends on the same file/token path; see DEV-TASK-004 and the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3.
+
+### Registry-source discrepancy
+
+At the same AI-PM source SHA, root [Cargo.toml](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.toml#L80-L92) declares the Digua packages at 1.9.0 with `registry = "kellnr"`; [Cargo.lock](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/Cargo.lock#L630-L680) resolves 1.9.0 from the internal sparse Kellnr source; and [`.cargo/config.toml`](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/.cargo/config.toml#L5-L14) defines that internal registry. The adjacent Cargo.toml comment calls these “public crates.io releases”, while PA08-01 claims crates.io 1.7.0 and no Kellnr registry. Those prose statements conflict with the executable manifest/lock/config at c966f7c and are recorded as stale/inconsistent pending documentation reconciliation. Do not infer current registry availability from the lockfile.
+
+### Test boundary
+
+- `apps/pm-api/src/files.rs` contains WireMock unit tests for per-tenant service-JWT upload, caller user_id attribution override and rejection of non-numeric tenant keys.
+- `crates/pm-application/tests/docproc_pipeline.rs` uses MemoryStore; it validates the document-processing pipeline but not the real FileServiceStore/LMMS service.
+- No live Token Service, Consul, File Service, Kellnr, Harbor or deployed runtime was queried. No secrets or bootstrap-file contents were read.
+
+The call-site/source map is substantially complete for the current AI-PM source baseline. Remaining discovery gaps are authoritative registry availability without secret exposure, the exact Token Service seed/audience contract as published in LMMS v1.9.0, Consul deployment registration/health behavior, and deployed image/service versions. Keep this Task Active until those boundaries and unknowns receive focused review; this addendum does not authorize package publication, credential operations or deployment.
