@@ -209,7 +209,7 @@ Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governan
 
 - `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
 - Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
-- Therefore, the current recommendation is that any active Product Member (Owner or Member) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates.
+- Therefore, the Owner-approved V1 rule is that any active human Product Member (Owner or Member) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates.
 - Project Lead and Project Approver do not gain Product PC authority from their Project role or a Product–Project link.
 - Team Owner recovery/initial-appointment authority does not automatically grant Product PC approval rights.
 - AI agents may draft and submit proposals where permitted; they cannot approve, reject or publish.
@@ -217,7 +217,7 @@ Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governan
 - One human approval is sufficient for V1; no multi-member quorum is required.
 - AI/service principals and Project-only roles cannot approve, reject or publish Product PC.
 
-This is a proposal, not an approved authorization policy. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
+The authority boundary above is Owner-approved (PC-PROD-14A–14C). Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle states remain open. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
 
 ### 7.3 Approval matrix to close
 
@@ -225,8 +225,8 @@ This is a proposal, not an approved authorization policy. The existing `core.app
 |---|---|---|
 | Create/edit draft proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
 | Submit proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
-| Approve/reject Product PC proposal (L1/L2) | Any active Product Member (Owner or Member), human only | Proposed; Owner decision required |
-| Publish Product Cognition version | Any active Product Member after approved proposal; human/trusted interaction gate | Proposed; Owner decision required |
+| Approve/reject Product PC proposal (L1/L2) | Any active Product Member (Owner or Member), human only | **Approved 2026-12-08; self-approval detail remains open** |
+| Publish Product Cognition version | Any active Product Member after approved proposal; human/trusted interaction gate | **Approved 2026-12-08** |
 | Confirm ProjC `implements` fact | ProjC confirmation authority | Existing domain boundary; Product policy must not override it |
 
 ## 8. KB and evidence integration
