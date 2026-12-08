@@ -35,7 +35,8 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
 | [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
-| [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；首轮源码盘点、责任模型、Task producer 与 Outbox 审计已形成；实现就绪度对账仍待完成 |\n| [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
+| [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；源码/Outbox 审计与 WorkPackage Migration Specification V1.0 草案已形成；独立复审及运行时验证仍待完成 |
+| [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
@@ -57,3 +58,7 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 
 
 DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-head 独立复审；协议冻结、PR 合并、Runner/AI-PM 集成仍分别受各自门槛与授权约束。
+
+### DEV-TASK-027 design artifact
+
+- [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Proposed technical specification; independent review and Owner approval required before implementation.
