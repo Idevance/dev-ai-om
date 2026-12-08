@@ -47,9 +47,9 @@ These are source-baseline observations, not timeless guarantees. Re-check migrat
 
 ## Product Cognition boundary
 
-ProjC remains Project-scoped. A Project repository module may assert that it implements a Product Cognition feature module through an explicit, evidence-bearing implements relationship. The assertion is owned and confirmed by ProjC/Project; it does not approve or mutate the Product PC endpoint. A Product–Project association is required for new Project-originated contribution assertions but does not grant Project Members access to Product PC.
+ProjC remains Project-scoped. A Project repository module may assert that it implements a Product Cognition feature module through an explicit, evidence-bearing implements relationship. The assertion is owned and confirmed by ProjC/Project; it does not approve or mutate the Product PC endpoint. A Product–Project association is required for new Project-originated contribution assertions but does not grant or restrict ordinary human read access. Active human members of the owning Team can read ProjC and linked Product PC under the Team-wide access baseline; Project Member rows remain responsibility/assignment metadata.
 
-The target context/reference policy is documented in [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). Its PC-PROD-15A–15F recommendations remain pending Owner decision.
+The target context/reference policy is documented in [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md), governed by [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md). Team Members of the Project's owning Team can read ProjC without Project Member grants; Agent access remains bound to explicit Project assignment.
 
 ## Relationships to other domains
 
@@ -67,3 +67,8 @@ Before designing a change that touches code or architecture:
 4. Check dependencies and existing implementation boundaries.
 5. Link the impacted PC features, Requirements, Designs and ADRs.
 6. Mark any uninspected repository/module facts as unknown.
+
+
+## Team-wide access target
+
+ProjC remains Project-owned data, but ordinary human read/collaboration access follows the owning Team. Any active human Team Member may read a Project's ProjC and related implementation evidence without a Project Member grant. Project roles remain useful for responsibility, task assignment and project lifecycle semantics, not as a second routine knowledge ACL. AI/Runner identities remain restricted to explicit Project bindings and capabilities.
