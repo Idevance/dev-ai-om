@@ -21,7 +21,8 @@ The repository now maintains the AI-PM cognition baseline:
 - [Cognition system index](docs/cognition/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
 - [AI-PM capability baseline](docs/capabilities/ai-pm-capability-baseline.md) — initial implemented/partial/design inventory with evidence limitations.
 - [Cognition loading policy](docs/cognition/loading-policy.md) — mandatory context loading for new feature work.
-- [Feature development workflow](docs/governance/feature-development-workflow.md) — cognition-first discovery through acceptance.
+- [Development governance index](docs/governance/README.md) — proposed operating standards, including release and distribution governance.
+- [Feature development workflow](docs/governance/feature-development-workflow.md) — cognition-first discovery through implementation, acceptance and authorized release.
 
 ## Start here
 
