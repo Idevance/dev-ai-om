@@ -85,6 +85,39 @@ Representative source paths:
 - `crates/pm-application/src/kb_service/{document,memory,source,indexer,retrieval}.rs`
 - `crates/pm-application/src/delivery/*`, `run_dispatch/*`, `review/*`, `task_*.rs`, `work_item.rs`
 
+### 3.2.1 Representative concrete Rust types from application modules
+
+The following names were confirmed by reading the corresponding source files. They are intentionally classified by role; many are request/view/receipt DTOs, not persistent entities.
+
+| Domain | Source module | Concrete type examples | Classification note |
+|---|---|---|---|
+| Requirements | `requirement.rs`, `requirement_acceptance.rs`, `requirement_traceability.rs` | `RequirementEntry`, `RevisionView`, `ConfirmationView`, `CreateRequirementRequest`, `DraftRevisionRequest`, `CriterionView`, `SourceInputEntry`, `MaterializeBasisOutcome` | Mix of read models, command DTOs and traceability outcomes; authoritative lifecycle is backed by `delivery.requirement*` tables |
+| Discovery | `discovery/session.rs`, `finding.rs`, `proposal.rs`, `question.rs` | `DiscoverySessionView`, `DiscoveryFindingView`, `NewFinding`, `EvidenceInput`, `DiscoveryProposalView`, `DiscoveryQuestionView`, `DiscoveryAnswerView` | Session/finding/proposal/question/answer workflow views and inputs; not interchangeable with `pm_domain::Finding` |
+| Design | `design/adr.rs`, `approval.rs`, `baseline.rs`, `readiness.rs` | `AdrDetail`, `ApprovalDecisionRow`, `GateCondition`, `GateReport` | Application-facing views and readiness reports over Design/ADR/approval/baseline domain tables |
+| PC | `pc/object.rs`, `proposal.rs`, `publish.rs`, `relationship.rs`, `evidence.rs` | `UpsertObjectDraft`, `ObjectUpsertReceipt`, `CreateProposalInput`, `ProposalReceipt`, `DecisionInput`, `PublishVersionInput`, `PublishReceipt`, `PcEndpoint`, `EvidenceInput` | PC-owned write DTOs, receipts, endpoint/evidence inputs; not generic cross-domain entities |
+| ProjC | `projc/object.rs`, `proposal.rs`, `publish.rs`, `relationship.rs`, `evidence.rs`, `conflict.rs` | `UpsertObjectDraft`, `ObjectUpsertReceipt`, `CreateProposalInput`, `DecisionInput`, `PublishVersionInput`, `ProjcEndpoint`, `ConflictInput`, `ResolveInput` | Similar shape to PC but distinct ProjC authority, registry and schema |
+| KB | `kb_service/document.rs`, `memory.rs`, `source.rs` | `KbDocumentRow`, `KbRevisionRow`, `KbDocumentDetail`, `MemoryContent`, `ProposalReceipt`, `ReviewOutcome`, `MemoryDetail`, `RegisterSourceRequest`, `RegisteredSource` | DB rows/views and governed write/review DTOs; KB owns formal revision/publication semantics |
+| Task planning | `task_plan.rs` | `TaskPlanEntry`, `TaskPlanRevisionView`, `PlanTaskDraft`, `PlanDetail`, `MaterializedTask`, `CreatePlanRequest`, `HandoffRequest`, `PlanProgress` | Plan aggregate/revision plus transport and read models; approved plans materialize independent `delivery.task` records |
+| Delivery risk / issue | `issue_risk.rs` | `IssueRow`, `RiskRow`, `BlockerRow` | Persistence/read row representations over independent Issue/Risk/Blocker objects |
+| Project Goal | `project_goal.rs` | `OfficialGoal` | Read snapshot of the latest published `ai.project_document` with `doc_key='project-goal'`; not a separate Goal table |
+| Delivery manifest | `delivery/manifest.rs` | `DeliveryManifest`, `ManifestEntry`, `ManifestRow`, `TaskDeliveryRollup` | Delivery evidence/manifest and read aggregation; not a generic artifact entity |
+
+The source tree contains 232 Rust files under `pm-application/src`; the table above covers the major domain-bearing module families, not every helper/private row type in all 232 files.
+
+### 3.2.2 `pm-domain` public model surface (module-level enumeration)
+
+The inspected crate exposes these principal families:
+- IDs: `ProjectId`, `TaskId`, `MilestoneId`, `RequirementId`, `RevisionId`, `PrincipalId`, `EventId`, `RunId`, `ProposalId`, `AuditId` (all currently UUID aliases, not distinct Rust newtypes).
+- Task / Run: `TaskStatus`, `LegacyMapping`, `RunOutcome`, `FailureCategory`, `FailureRecord`, `RetryPolicy`, `OutcomeVerdict`, `RetryCounters`, transition input/error types.
+- Planning / commands: `TaskPlanStatus`, `TaskPlanRevisionState`, `ProjectCommand`, `Reversibility`.
+- Governance / organization: `TeamRole`, `ProjectMemberRole`, `RepoAccess`, `PolicyDecision`, `WaitingReason`, `WaitingContext`.
+- Proposal / analysis: `Confidence`, `RiskLevel`, `Proposal`, `Finding`, `AnalysisResult`.
+- Import contracts: `EvidenceKind`, `AssigneeRole`, `Evidence`, `DraftProfile`, `MilestoneDraft`, `RequirementDraft`, `TaskDraft`, `DocumentDraft`, `RiskDraft`, `UnknownDraft`, `RepoCoverage`, `DraftCoverage`, `ProjectDraft`, `OrgChart`.
+- Design / document processing: `DesignRevisionState`, `AdrStatus`, `AdrRevisionState`, `ProcessingType`, `JobStatus`, `ArtifactType`, `MappingType`.
+- Visualization: `VizView`, `VizLens`, `VizNode`, `VizEdge`, `VizMeta`, `Provenance`, `VizSpec`, `SpecLimits`, `Nature`, `SourceRef`, `DerivedTrace`, `RelationDefinition`, `NodeKindDefinition`, `RelationRegistry`, validation codes/errors.
+
+This confirms `pm-domain` is a meaningful Platform-owned model crate, but the UUID aliases and import/request/output types do not by themselves form a stable external Domain SDK. The `MilestoneId` alias and `MilestoneDraft` refer to AI-PM project milestone operations, not dev-ai-om M0–M8.
+
 ### 3.3 `kb-pc-contracts` — existing cross-service contract surface
 
 Manifest and source modules: `crates/kb-pc-contracts`.
