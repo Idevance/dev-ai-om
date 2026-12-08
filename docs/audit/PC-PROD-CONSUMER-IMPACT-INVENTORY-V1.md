@@ -98,7 +98,7 @@ The Product migration must define Product-scoped indexing/retrieval and an event
 
 ## 3. Test, script and fixture impact
 
-The following 25 paths were returned by static code search for PC table references and/or Project-scoped PC predicates. Each must be classified as a target regression, compatibility, migration or unrelated-domain test during implementation planning.
+The following 26 paths were returned by static code search for PC table references and/or Project-scoped PC predicates. Each must be classified as a target regression, compatibility, migration or unrelated-domain test during implementation planning.
 
 | Path | Test / role |
 |---|---|
