@@ -109,3 +109,8 @@ Human JWT calls do not pass through the PM_MCP permission-code comparison; they 
 Current AI-PM MCP still implements `pm_poll_commands` and `pm_ack_command` over Platform database/application services. The SEM protocol contract defines the target as authenticated Runner↔SEM WSS command delivery/ACK, while the current code-contract mapping acknowledges that migration has not happened. Do not solve this by creating replacement REST polling endpoints; preserve Platform command business-state authority and move transport only through the separately approved SEM contract.
 
 Task remains Active. No MCP server/tool implementation, permission change, credential issuance, PR lifecycle change, deployment or migration was performed by this source/API discovery.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
