@@ -115,4 +115,41 @@ Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5`:
 
 ### Remaining discovery gaps
 
-The adapter call-site map is now recorded in the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3. Remaining work is a focused contract/authority map for Artifact metadata/version/file-byte APIs, Grant authorization and tenant scoping, retry/idempotency/hash/immutability behavior, cross-service orphan/partial-commit recovery, and the downstream Delivery/Review/Acceptance provenance chain. The durable delegation issuance/revocation ledger remains separately owned by DEV-TASK-020. No source implementation, migration, signing-key change, package publication, deployment or human acceptance is authorized by this discovery addendum.
+The adapter call-site map is now recorded in the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3 and the focused Artifact source trace below. The remaining discovery work is now narrower: reconcile the Grant contract's D1/D4 operation-binding decisions, verify the cross-service partial-commit/orphan recovery contract and Delivery/Review/Acceptance provenance, and obtain independent review. The durable delegation issuance/revocation ledger remains separately owned by DEV-TASK-020; online jti revocation is not wired by the Artifact WP-04 implementation. D-15 is a concrete Artifact `/v1/ready` reporting defect: the actual storage adapter remains fail-closed, but readiness reports the wrong mode. No source implementation, migration, signing-key change, package publication, deployment or human acceptance is authorized by this discovery addendum.
+
+
+## 2026-12-08 Artifact API / Grant / version contract trace
+
+Rechecked Artifact Service `main@972fd726c57ce314221af6f554cd957a37169ef0` source and integration tests.
+
+### Grant authorization and tenant isolation
+
+- `Authed` verifies the Bearer delegation; `Scoped` derives tenant UUID from the verified token and project UUID from `X-Project-Id`. Request-body tenant is not trusted.
+- Application write methods call `Delegation::require(action, scope)`; repository queries consistently bind tenant + project. Cross-project and cross-tenant tests include non-disclosure behavior (cross-scope lookups return not found where specified).
+- `enforce_write_binding` is now a real service-layer call on all nine write operations, after action/scope authorization and before side effects. It recomputes the frozen v1 fingerprint over method, instantiated path, caller and body; it does not trust a caller-supplied hash header.
+- Bound `artifact_id` claims are checked when present. Missing artifact_id is not rejected (D4). `operation_id` is checked only for `generation_job:{job_id}` on cancel; other operation grammars remain unresolved (D1). These are explicit design boundaries, not evidence of complete four-axis binding.
+
+### Idempotency, version immutability and storage
+
+- Artifact create supports (a) durable `artifact_key`, (b) `Idempotency-Key` + request-hash replay, or (c) unkeyed/no-key direct insert, which is intentionally non-idempotent and can create duplicates on retry.
+- Generation Job create has scoped `caller_request_id` resolution plus optional Idempotency-Key. The caller ID is a scoped idempotency/binding key, not a general token replay defense.
+- Version-session create has no equivalent idempotent-create contract established by this source pass. Version commit only accepts Pending and duplicate commit returns 409 after Ready becomes terminal.
+- Commit re-inspects the File Service object, recomputes SHA-256, rejects mismatch and empty content, invokes the current no-op finalize adapter, then records output metadata and transitions Pending→Ready in a PostgreSQL transaction. Tests cover upload→commit→set-current, hash mismatch, duplicate commit and storage unavailability.
+- Object storage and PostgreSQL do not share a distributed transaction. The exact recovery/compensation guarantee for failures between external object operations and DB commit remains unproven; no cross-service orphan-cleanup E2E was identified.
+
+### Explicitly open security / runtime boundaries
+
+- V10 request binding is implemented. V11 online jti revocation is explicitly outside WP-LMMS-DELEGATION-04 and remains a DEV-TASK-020 blocker; do not report it as active. Empty trusted-issuer configuration remains deny-all; configured JWKS verification does not itself create a durable issuance/revocation ledger.
+- **D-15:** `main.rs` obtains the real `storage_mode` from `storage_from_config`, but `app_state_with_storage` accepts only the storage adapter and hardcodes `file_service_adapter`. `/v1/ready` reports `AppState.storage_mode`. With missing or invalid File Service configuration, the actual adapter is `ProtocolBlockedStorage` but readiness falsely says `file_service_adapter`. The adapter still returns 503 for Version operations; the defect is the readiness claim and startup log/readiness disagreement. No source fix was made.
+- Artifact `/v1/ready` only checks DB reachability plus the storage-mode label; it does not establish AI-PM ↔ Artifact ↔ LMMS live round-trip readiness.
+- Artifact ready, AI-PM local approval, Task Delivery, Review verdict and human Acceptance are distinct records. The current source/test evidence does not prove their end-to-end provenance chain.
+
+Source anchors:
+- [Artifact auth/scope extractor](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/apps/artifact-api/src/auth.rs)
+- [Service operation binding](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/crates/artifact-application/src/service/operation_binding.rs)
+- [Route/idempotency matrix](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/docs/security/WP-LMMS-DELEGATION-04/ROUTE-IDEMPOTENCY-MATRIX.md)
+- [Version commit/hash validation](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/crates/artifact-application/src/service/artifact.rs#L572-L650)
+- [Artifact integration tests](https://github.com/luqizheng/smark-artifact-service/tree/972fd726c57ce314221af6f554cd957a37169ef0/tests/tests)
+- [D-15 main/state/ready wiring](https://github.com/luqizheng/smark-artifact-service/blob/972fd726c57ce314221af6f554cd957a37169ef0/apps/artifact-api/src/main.rs#L44-L49)
+
+This remains a read-only Discovery Task. No implementation, PR merge, Task status change, Milestone activation, release or deployment is included.
