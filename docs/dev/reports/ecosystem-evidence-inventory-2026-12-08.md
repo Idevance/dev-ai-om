@@ -305,6 +305,19 @@ The evidence-backed lineage is now clearer:
 
 This chronology must be preserved in the eventual Ecosystem Baseline V1.0; otherwise the baseline would incorrectly imply that repository creation dates are capability start dates or that repository separation equals runtime migration.
 
+
+### 7.6 Embedded MCP to remote SMARK-MCP gateway lineage
+
+AI-PM's embedded MCP is an earlier platform capability, not code that originated in the new gateway repository:
+- The SMARK-MCP source inventory inspected AI-PM at `43c83d0771f799df4e433d074bfcb9f5b7f22678` on 2026-12-05 and classified 26 registered tools.
+- The inventory records that `pm-mcp` is not a portable gateway crate: its function layer holds AI-PM `PgPool`, performs direct SQL against platform schemas and calls `pm-application` services. Moving it verbatim would move business logic and database authority.
+- Ten tools in the legacy inventory belong to Run execution / Runner ACP lifecycle and had no REST/service API face at that pinned source baseline. SMARK-MCP Phase 3 therefore depends on upstream AI-PM API work; copying tool handlers into the gateway is explicitly not an acceptable shortcut.
+- The current AI-PM capability audit at `c966f7ca` is newer than the SMARK-MCP inventory pin. The one documented MCP-scope diff between the inventory pin and its inspection tree was only a four-line error-mapping arm, but the full inventory must still be refreshed against the current source before any Phase 3 migration decision.
+- SMARK-MCP main contains the V1 architecture/security design set. Its Phase 2 PR #10 is a Draft health/readiness shell only; it does not yet expose an MCP Streamable HTTP route, auth edge, upstream AI-PM adapter or business tools.
+- The coexistence rule is deliberate: AI-PM `/mcp` continues serving desktop Agents and the Runner until a later migration review. Runner ACP is not automatically migrated into SMARK-MCP V1.
+
+This establishes a second independent extraction pattern: the new gateway is not a copy of AI-PM's MCP crate. It is a future remote protocol boundary that requires upstream service contracts and a reviewed capability redesign.
+
 ## 8. Next work sequence
 
 1. Continue DEV-TASK-001 and DEV-TASK-018 by reconstructing AI-PM's pre-`dev-ai-om` product and implementation history, then reconcile the current capability map.
