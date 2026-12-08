@@ -203,9 +203,9 @@ Keep the PC-specific proposal/approval aggregate from PC-01B. A proposal is anch
 
 The approval decision is immutable and anchored to the proposal hash and expected Product version. A stale proposal must be rejected or rebased; it must not publish over a newer Product version.
 
-### 7.2 Approval policy — proposed, not yet approved
+### 7.2 Approval policy — Owner-approved V1 authority boundary
 
-Recommended policy for Owner decision (see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
+Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
 
 - `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
 - Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
@@ -213,7 +213,9 @@ Recommended policy for Owner decision (see [Product-scoped PC Governance and App
 - Project Lead and Project Approver do not gain Product PC authority from their Project role or a Product–Project link.
 - Team Owner recovery/initial-appointment authority does not automatically grant Product PC approval rights.
 - AI agents may draft and submit proposals where permitted; they cannot approve, reject or publish.
-- V1 proposes one eligible human Product Member approval, with no quorum or separate Product PC grant table.
+- Any active human Product Member (`owner` or `member`) may approve/reject a submitted Product PC proposal and publish an approved Product version; membership and Product lifecycle are rechecked at each formal action.
+- One human approval is sufficient for V1; no multi-member quorum is required.
+- AI/service principals and Project-only roles cannot approve, reject or publish Product PC.
 
 This is a proposal, not an approved authorization policy. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
 
@@ -283,7 +285,7 @@ Recommended transition sequence:
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Canonical PC scope | Product `product_id`; ProjC `project_id`; KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Product PC approval authority | Any active Product Member (Owner or Member); one human approval in V1 | **Proposal pending Owner decision (PC-PROD-14)** |
+| PC-PROD-02 | Product PC approval authority | Any active Product Member (Owner or Member); one human approval in V1 | **APPROVED 2026-12-08 (PC-PROD-14A–14C)** |
 | PC-PROD-03 | Multi-Product Project policy | Keep explicit many-to-many links; define cross-Product semantic isolation | Policy pending |
 | PC-PROD-04 | Product Feature Module vs Repository Module | Keep distinct PC and ProjC types | Recommended; detailed contract pending |
 | PC-PROD-05 | Product PC to Project Goal/Requirement | Explicit versioned references/evidence; no authority transfer | Design pending |
@@ -293,9 +295,9 @@ Recommended transition sequence:
 | PC-PROD-09 | Legacy Project-scoped PC transition | Inventory first; no blind migration or publication | Design pending |
 | PC-PROD-10 | Product-scoped approver grant model | No separate grant in V1; revisit only if non-member reviewers are required | **Not needed for recommended V1; Owner decision pending** |
 | PC-PROD-11 | Product version and external ProjC coverage snapshot | PC version owns PC objects/edges; ProjC references remain independently versioned | Design pending |
-| PC-PROD-12 | Product PC approval quorum | One eligible Product Member approval in V1; no multi-member quorum | **Proposal pending Owner decision (PC-PROD-14)** |
+| PC-PROD-12 | Product PC approval quorum | One eligible Product Member approval in V1; no multi-member quorum | **APPROVED 2026-12-08 (PC-PROD-14C)** |
 | PC-PROD-13 | Legacy PC migration policy | Reopened for design by Owner; staged provenance-preserving import is proposed, but PC-01A §6.7 remains effective until separately superseded | **Design in progress; execution prohibited** |
-| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Replace Project Lead/Approver authority with active Product Member authority; see PC-PROD-14A–F | **Blocking Owner decision** |
+| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Replace Project Lead/Approver authority with active Product Member authority; see PC-PROD-14A–F | **Partially approved: 14A–14C approved 2026-12-08; 14D–14F remain open** |
 
 ## 12. Non-goals and implementation gate
 
