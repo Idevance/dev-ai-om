@@ -64,7 +64,7 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 | SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and independent review/Owner gates remain |
 | SMARK-SEM #35 | `f774051066` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and review/Owner gates remain |
 | Artifact Service #33 | `cbd1738d42` | fmt, build/test/clippy and Docker/compose succeeded | CI success for this exact head; does not establish merge or integration |
-| Artifact Service #34 | `f87e0eddd1` | fmt succeeded; build/test/clippy and Docker/compose were still in progress at observation | Recheck exact head after jobs finish; do not label green yet |
+| Artifact Service #34 | `f87e0eddd1` | fmt, build/test/clippy and Docker/compose all succeeded on follow-up exact-head check (completed 2026-12-08 00:11–00:15Z) | Recheck exact head after jobs finish; do not label green yet |
 | SMARK-MCP #10 | `b240a2347d` | 2 Rust checks succeeded | Shell CI only; no MCP transport, auth, upstream adapter or business-tool acceptance implied |
 
 Do not infer a PR's overall merge readiness from selected successful jobs. Preserve Draft state, independent review and explicit Owner gates.
@@ -74,6 +74,9 @@ Do not infer a PR's overall merge readiness from selected successful jobs. Prese
 
 
 - **AI-PM PR #26 failure-log sample:** the exact-head workflow run `47342814593` / `47342814615` was sampled. Unit, integration and Linux test-archive jobs show repeated inability to fetch `cognivance-artifact-client` from internal Kellnr (`192.168.2.12:16444)); the public-registry job also fails its registry-source assertion. This sample does not establish a code assertion failure, but the full set of six failed checks is still unresolved and PR #26 remains unaccepted.
+
+
+- **Artifact Service PR #34 follow-up:** the exact head `f87e0eddd1` completed all three checks successfully after the initial inventory query: fmt, PostgreSQL 16 build/test/clippy and Docker/compose. PR #34 remains Open/Draft; CI green does not imply merge, release or deployment acceptance.
 
 ## 5. Existing evidence already available
 
@@ -227,7 +230,7 @@ No implementation, merge, release, deployment, permission change or final accept
 - No check-runs returned for AI-PM, Windows Runner or SMARK-MCP current default-branch SHAs; this is not a passing CI result.
 - Artifact Service main has a failed fmt check; the remaining two observed jobs succeeded.
 - AI-PM PR #48 has failed checks; its root causes have not been inspected in this inventory.
-- Artifact Service PR #34 checks were still running at observation time.
+- Artifact Service PR #34 was initially observed in progress; a follow-up exact-head query confirmed all three checks succeeded.
 - Existing 2026-12-07 audit reports remain historical snapshots; this refresh only updates default-branch SHA/PR/check inventory, not every source-level claim.
 
 ## 10. Change history
