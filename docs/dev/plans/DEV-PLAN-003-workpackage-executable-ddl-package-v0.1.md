@@ -441,3 +441,14 @@ The package cannot be marked executable until all items below are evidenced agai
 - No SQL was executed; no live database was inspected; no tests were run.
 
 **Disposition: PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
+
+
+### 12.11 Migration directory / ledger reconciliation
+
+The source inspection surfaced a migration-history discrepancy that must be resolved before freezing any migration package:
+
+- `docs/reference/ai-pm-migration-ledger.md` says the pre-squash historical chain was consolidated into `migrations/0001_baseline.sql` and the post-squash chain restarts at 0002.
+- The GitHub contents API lookup at the recorded source baseline returned `migrations/0001_baseline.sql` and `migrations/0010_design_domain.sql`, while `migrations/0006_knowledge_documents.sql` was not found.
+- The ledger also records 0010 as a historical applied migration folded into the baseline.
+
+This does not prove that SQLx executes both files, nor that 0010 is currently part of the embedded migration directory. Before implementation, inspect the complete `migrations/` tree at the exact source HEAD, `sqlx::migrate!()` / `Migrator::new` path, build-time embedding and `_sqlx_migrations` behavior. Reconcile the ledger, physical files and runtime migrator as a P0 preflight item. Do not assign a new migration number or author a migration until this discrepancy is explained.
