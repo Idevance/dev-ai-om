@@ -23,9 +23,9 @@ Supporting repository: [Idevance/mcp](https://github.com/Idevance/mcp) is an int
 
 | Project / repo | Open PR | Scope / state | CI evidence observed |
 |---|---|---|---|
-| AI-PM | No open PR returned | Branch `fix/idevance-sdk-dependencies` exists; compare reports 4 commits ahead of `master`, 0 behind. It changes Cargo dependencies/lockfile and consumers to `idevance-*` packages, with temporary `[patch.crates-io]` source bridges until the SDKs are published. No PR has been opened for this branch in the current snapshot. | No CI run verified for this unsubmitted branch. |
+| AI-PM | [#49](https://github.com/Idevance/ai-pm/pull/49) | Open, non-Draft, mergeable. Current PR head `3fb3d979c174d454055cb62e4051a435fc12fee2`; five PR commits include `0648bd65` (Artifact consumer switch), `d3e7f6ef` (pre-existing RawTask test-constructor compile fix), `f623fae4` (SEM + Artifact SDK consumer consolidation), merge commit `5dcd6846`, and README alignment. Temporary `[patch.crates-io]` bridges pin public SEM/Artifact Git sources until crates.io publication. | PA-07/PA-08 remain red on GitHub-hosted runners due private Kellnr reachability / pre-existing registry portability mismatch. Local Windows `cargo check --workspace --all-targets` passed; `cargo test --workspace --no-fail-fast` passed 227/229 targets, with two failures reproduced on clean `master` and documented as pre-existing environment/path issues. |
 | SEM | [#36](https://github.com/Idevance/sem/pull/36) | Open, non-Draft; renames public Rust SDK crates to `idevance-sem-protocol` and `idevance-sem-sdk`. Other Runner Data Channel and identity PRs remain Draft (#9, #20, #22–#26, #28, #33, #35). | PR #36: SEM Protocol Contract Validation, SDKs and CI workflows all completed successfully. Main source pin also has two successful CI runs. |
-| Artifact | [#36](https://github.com/Idevance/artifact-service/pull/36) | Open, non-Draft; renames public SDK crates to `idevance-artifact-contract` and `idevance-artifact-client`. [#35](https://github.com/Idevance/artifact-service/pull/35) is open, non-Draft, correcting readiness reporting of actual storage mode. PR #34's public distribution migration is merged. | PR #36: svg browser differential and CI workflows completed successfully. PR #35: one CI run succeeded and one was cancelled; do not describe all runs as green. Main source pin has a successful CI run. |
+| Artifact | [#36](https://github.com/Idevance/artifact-service/pull/36) | Open, non-Draft, mergeable; head `4adc89dab33e5b460d36ba7c3ea416008b4aabd2`. Renames public SDK crates to `idevance-artifact-contract` and `idevance-artifact-client`. [#35](https://github.com/Idevance/artifact-service/pull/35) is open, non-Draft, correcting readiness reporting of actual storage mode. PR #34's public distribution migration is merged. | PR #36 current-head GitHub CI: 4/4 checks green (fmt; clippy/build/test with PostgreSQL 16; Docker images + Compose; Chromium/Firefox/WebKit SVG differential). Local Windows validation: fmt/check/clippy passed; workspace tests 402 passed / 0 failed; joint SDK package archives generated. Merge awaits owner action. |
 | Runner / Windows | No open PR returned | REWRITE-01 local Desktop Agent/Supervisor implementation is reported complete; SEM and AI-PM integration gates remain. | No latest-HEAD CI run/status was returned in this snapshot; 232 tests are reported by the repository implementation disposition, not newly verified as latest-HEAD CI. |
 | Runner / Linux | No open PR returned | LNX-07 launch-before-exec and cgroup v2 containment implementation has real-kernel acceptance evidence; systemd service-level acceptance and SEM integration remain open. | One successful Linux process core workflow on audited main SHA; report records four real-kernel cgroup v2 acceptance tests passing. |
 | LMMS | No open PR returned | Repository identity remains `Idevance/infra`; Project-facing LMMS identity alignment remains a documentation/repository naming item. | Four workflows on the audited main SHA succeeded: OpenAPI Generation Validation, Database Dialect Matrix, Logic Tests (no infra), Core Rust Crate Tests. |
@@ -38,15 +38,15 @@ The product rename has moved the public Rust SDK target prefix from the historic
 
 | Project | Historical package names | Target package names | Current implementation state |
 |---|---|---|---|
-| SEM | `cognivance-sem-protocol`, `cognivance-sem-sdk` | `idevance-sem-protocol`, `idevance-sem-sdk` | SEM PR #36 open; CI successful |
-| Artifact | `artifact-contract`, `cognivance-artifact-client` | `idevance-artifact-contract`, `idevance-artifact-client` | Artifact PR #36 open; CI successful |
-| AI-PM consumers | Old SEM/Artifact imports and dependency names | `idevance-sem-*`, `idevance-artifact-client` | Branch `fix/idevance-sdk-dependencies` is 4 commits ahead / 0 behind; not yet a PR |
+| SEM | `cognivance-sem-protocol`, `cognivance-sem-sdk` | `idevance-sem-protocol`, `idevance-sem-sdk` | SEM PR #36 open; its SDK rename branch is the public Git source pinned by AI-PM #49. PR description records local validation; current PR workflow evidence should be checked before merge. |
+| Artifact | `artifact-contract`, `cognivance-artifact-client` | `idevance-artifact-contract`, `idevance-artifact-client` | Artifact PR #36 open; 4/4 current-head CI checks green; local Windows workspace tests 402/402 passed. |
+| AI-PM consumers | Old SEM/Artifact imports and dependency names | `idevance-sem-*`, `idevance-artifact-client` | Unified PR #49 is open/non-Draft. The PR includes the three public SDK consumer switches and temporary Git source bridges, plus the `RawTask` test helper fix. Current PR head is `3fb3d979`; `d3e7f6ef` is included as a PR commit, not the branch tip. |
 
-These are independent repository changes. Do not merge consumers ahead of the corresponding package changes without the temporary source patch/registry plan. Do not publish crates or create releases merely because rename PR CI is green. The npm package `@cognivance-sem/ops-client` is not a Rust SDK and remains outside the current Rust crate rename scope documented by SEM PR #36.
+These are coordinated repository changes. AI-PM #49 currently pins both upstream SDK PR heads through temporary `[patch.crates-io]` entries, so local compilation can resolve the new names before crates.io publication. After SEM and Artifact packages are published and registry availability is verified, remove the temporary Git patch entries and return consumers to pure crates.io resolution. Do not publish crates or create releases merely because rename PR CI is green. The npm package `@cognivance-sem/ops-client` is not a Rust SDK and remains outside the current Rust crate rename scope documented by SEM PR #36.
 
-## 4. AI-PM CI blocker — LMMS Digua registry policy
+## 4. AI-PM CI and local validation — LMMS Digua registry policy
 
-At AI-PM PR #49 head `3fb3d979c174d454055cb62e4051a435fc12fee2`, both PA-07 and PA-08 completed with failure:
+At AI-PM PR #49 head `3fb3d979c174d454055cb62e4051a435fc12fee2`, PA-07 and PA-08 completed with failure. The owner-provided 2026-12-08 local validation report additionally records six failed GitHub-hosted jobs, each compared against pre-existing signatures from earlier runs (including PR #48); the two named workflow runs below are the workflow-level records independently visible in the current API snapshot:
 
 - PA-07: [run 48007560993](https://github.com/Idevance/ai-pm/actions/runs/48007560993)
 - PA-08: [run 48007560906](https://github.com/Idevance/ai-pm/actions/runs/48007560906)
@@ -56,6 +56,7 @@ The failures are not caused by the Idevance SDK package rename itself:
 1. Cargo on GitHub-hosted Linux and Windows runners cannot reach the private Kellnr endpoint `192.168.2.12:16444`; `digua_common_jwt` resolution fails before compilation/tests can run.
 2. PA-08 also has a deterministic policy mismatch: `pa08-registry-portability.yml` asserts that `digua_common_jwt`, `digua_common_consul`, `digua_file_sdk` and `digua_http_client` resolve from crates.io, while the current workspace manifest and `.cargo/config.toml` explicitly configure the 1.9.0 Digua dependencies to use the private `kellnr` registry.
 3. The PA-07 workflow comment says PA08-01 migrated Digua dependencies to public crates.io, but the current manifests and lockfile do not reflect that migration.
+4. The local Windows validation reported `cargo check --workspace --all-targets` passed and 227/229 workspace test targets passed. The two failed targets (`kb-pc-contracts#guard_ai_container_users` due workspace-root path resolution and `pm-api#e2e_flow` due unreachable internal GitLab at `192.168.2.16:22`) were reproduced on clean `master@c966f7ca`, so they are not attributed to the SDK migration. PostgreSQL test-container `max_locks_per_transaction=1024` was required to avoid parallel `sqlx::test` lock exhaustion.
 
 The same PA-08 failure is present on earlier `master` push runs (including commits `cfb75f6` and `8e8e22a`); PA-07 also has earlier failed push runs. This is a pre-existing CI/registry-policy problem, not introduced by PR #49.
 
@@ -66,7 +67,7 @@ Two valid directions exist:
 - **Keep Digua private on Kellnr (recommended for now):** preserve LMMS package visibility and update the CI contract so registry-dependent builds run on a network-capable self-hosted runner; public-registry validation should cover only the public Idevance SDK packages.
 - **Publish Digua 1.9.x publicly:** coordinate LMMS package publication, consumer manifests/lockfiles, release ownership and compatibility first; then update PA-07/PA-08 acceptance to match. This is a separate public package release decision, not a branding migration.
 
-Do not silently publish Digua crates or claim PR #49 CI is green. AI-PM #49 remains blocked on this registry-policy decision and the pre-existing CI infrastructure mismatch.
+Do not silently publish Digua crates or claim PR #49 GitHub Actions are green. The SDK rename itself has passed local `cargo check`; the remaining GitHub-hosted workflow failures are documented pre-existing Kellnr/registry-policy failures, and two local workspace test-target failures were reproduced on clean master. AI-PM #49 is reviewable but should not be represented as having fully green CI or a fully green local workspace test suite.
 
 ## 5. Public brand-alignment PRs
 
@@ -119,7 +120,8 @@ This boundary is a recommendation, not a completed architecture decision. The pr
 ## 8. Next work
 
 1. Complete independent review and merge decisions for SEM #36 and Artifact #36; then publish the new package identities under the separately approved release process.
-2. Open/review the AI-PM consumer dependency branch after confirming both SDK publication/registry readiness and the temporary `[patch.crates-io]` removal plan.
+2. Review and merge AI-PM #49 only with the temporary `[patch.crates-io]` bridge understood; remove the bridge only after both upstream SDK crates are published and registry availability is verified.
+3. Decide how to resolve the pre-existing Digua/Kellnr CI policy mismatch: keep Digua private and provide network-capable CI, or separately approve a public Digua release. Do not mix that choice into the Idevance SDK rename.
 3. Revalidate Artifact #35 and its readiness behavior before claiming the readiness report gap is closed.
 4. Continue SEM Runner Data Channel/identity contract reviews, then implement and test Windows/Linux clients against the ratified contracts.
 5. Complete Linux systemd `Delegate=yes` service acceptance and Windows real-machine operator click-through evidence.
