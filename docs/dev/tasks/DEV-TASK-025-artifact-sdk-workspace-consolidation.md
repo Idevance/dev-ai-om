@@ -72,3 +72,8 @@ Package identity is resolved: use `idevance-artifact-client` as the Cargo packag
 - SDK crate `idevance-artifact-client` is now a separately testable crate under `ai-pm/crates/`; service-owned `idevance-artifact-contract` remains in Artifact Service.
 - AI-PM PA-07 #333 and PA-08 #399 passed on implementation HEAD `b71209a0ebfa63a0f59ef624b278075686666af8` (10/10 jobs).
 - Follow-up: publish the service-owned Artifact contract crate and retire the duplicate client SDK source; tracked separately.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Completed** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
