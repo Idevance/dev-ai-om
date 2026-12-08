@@ -14,7 +14,7 @@
 
 ## 1. Executive assessment
 
-**M0 is not yet ready to be declared complete.** The evidence baseline deliverables exist and have been merged, and the 2026-12-08 refresh records the seven implementation-repository anchors, selected Open/Draft PR heads, CI observations and major integration blockers. However, the outstanding discovery Tasks have not been reconciled to a consistent definition of discovery completion, and some material capability claims still depend on source/test evidence or runtime facts that are explicitly unknown.
+**M0 is not yet ready to be declared complete.** The evidence baseline deliverables exist and have been merged, and the 2026-12-08 refresh records the seven implementation-repository anchors, selected Open/Draft PR heads, CI observations and major integration blockers. However, the outstanding discovery Tasks have not yet been fully reconciled against their evidence and closure criteria, and some material capability claims still depend on source/test evidence or runtime facts that are explicitly unknown. The Owner-approved distinction between discovery and downstream integration has now been applied to DEV-TASK-002 and DEV-TASK-003.
 
 The Owner approved the two-stage completion definition on 2026-12-08. The bounded closeout path is:
 
@@ -55,7 +55,7 @@ These are point-in-time source anchors, not runtime deployment attestations. The
 | Seven-repository baseline and evidence inventory are indexed | **Substantially met** | PR #10/#11 baseline documents and the 2026-12-08 refresh are merged and indexed. Keep the exact commit anchors and observation date attached to claims. |
 | Material implementation claims point to exact source commits, PR states and verification evidence | **Partially met** | The baseline and refresh provide many exact anchors and selected PR/CI states. A consolidated claim-to-source-file/test matrix for all material capability claims is not yet complete. |
 | Draft PR code, design-only work and unknown runtime/deployment facts are not promoted to implementation | **Met for the current baseline documents** | The refresh distinguishes main from Draft PRs, and records runtime/deployment facts as unknown where they were not inspected. Continue applying this rule in follow-up evidence. |
-| Open Tasks and PRs are reconciled before selecting implementation work | **Partially met** | The PR inventory is refreshed, but DEV-TASK-001–006 remain Active and the distinction between discovery outputs and downstream integration gates is inconsistent. |
+| Open Tasks and PRs are reconciled before selecting implementation work | **Partially met** | The PR inventory is refreshed and DEV-TASK-002/#003 now separate discovery from integration acceptance. DEV-TASK-001–006 remain Active pending evidence-based closure/reconciliation; the remaining Task evidence and dependency dispositions are incomplete. |
 
 ### 3.1 What M0 must not require
 
@@ -126,16 +126,14 @@ This list is intentionally evidence-focused. It does not authorize implementatio
 | E. Owner decides M0 exit and next milestone activation | Explicit decision record | **Owner decision required.** |
 | F. Start implementation Tasks under M1–M8 | Separately bounded Task authorization | **Not authorized by this assessment.** |
 
-## 7. Owner decision required
+## 7. Remaining Owner decisions
 
-After the evidence work in §5 and independent review, the Owner will need to decide:
+After the evidence work in §5 and independent review, the remaining Owner decisions are:
 
 1. **Task semantics — DECIDED:** Owner approved the two-stage distinction between Discovery Complete and Integration Accepted on 2026-12-08 and authorized applying it to DEV-TASK-002/#003. This approval does not close either Task.
 2. **M0 exit:** accept or reject M0 against the revised, evidence-backed exit criteria. M0 remains Proposed until this decision is recorded.
 3. **Next milestone:** select whether to activate M1, M2, or another bounded preparation activity. No candidate Milestone is activated by this report.
 
-2. **M0 exit:** still pending. This report does not accept M0 or activate a successor Milestone.
-3. **Next milestone:** still pending; no candidate Milestone is activated.
 
 No decision is requested on protocol wire-freeze, implementation PR merge, security/permission changes, deployment, release or final acceptance here; those require their own decision packets and explicit scope.
 
