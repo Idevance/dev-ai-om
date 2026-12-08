@@ -72,3 +72,8 @@ Before designing a change that touches code or architecture:
 ## Team-wide access target
 
 ProjC remains Project-owned data, but ordinary human read/collaboration access follows the owning Team. Any active human Team Member may read a Project's ProjC and related implementation evidence without a Project Member grant. Project roles remain useful for responsibility, task assignment and project lifecycle semantics, not as a second routine knowledge ACL. AI/Runner identities remain restricted to explicit Project bindings and capabilities.
+
+
+## Team-wide confirmation target
+
+Any active human Team Member of the Project's owning Team may create, review, confirm and publish ordinary ProjC knowledge changes, including author self-confirmation. Project Lead and Project Approver are not additional gates for ordinary ProjC formalization. Product Cognition remains a separate Product-owned endpoint: confirming a ProjC `implements` assertion records the Project's implementation fact but does not approve or modify the referenced Product PC object. AI/Agent/Service principals may propose but cannot perform the human confirmation. Preserve revision immutability, source/evidence provenance, CAS, audit and publication lifecycle checks. This is the target policy; the current runtime Project Lead/Approver authorization remains an implementation gap.
