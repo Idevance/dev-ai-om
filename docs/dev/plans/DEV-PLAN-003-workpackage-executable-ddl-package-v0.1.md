@@ -443,12 +443,6 @@ The package cannot be marked executable until all items below are evidenced agai
 **Disposition: PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
 
 
-### 12.11 Migration directory / ledger reconciliation
+### 12.11 Migration directory / ledger reconciliation (superseded by V0.2)
 
-The source inspection surfaced a migration-history discrepancy that must be resolved before freezing any migration package:
-
-- `docs/reference/ai-pm-migration-ledger.md` says the pre-squash historical chain was consolidated into `migrations/0001_baseline.sql` and the post-squash chain restarts at 0002.
-- The GitHub contents API lookup at the recorded source baseline returned `migrations/0001_baseline.sql` and `migrations/0010_design_domain.sql`, while `migrations/0006_knowledge_documents.sql` was not found.
-- The ledger also records 0010 as a historical applied migration folded into the baseline.
-
-This does not prove that SQLx executes both files, nor that 0010 is currently part of the embedded migration directory. Before implementation, inspect the complete `migrations/` tree at the exact source HEAD, `sqlx::migrate!()` / `Migrator::new` path, build-time embedding and `_sqlx_migrations` behavior. Reconcile the ledger, physical files and runtime migrator as a P0 preflight item. Do not assign a new migration number or author a migration until this discrepancy is explained.
+The V0.1 concern about a possible duplicate `0010_design_domain.sql` and missing 0006 file was a false positive caused by an incorrect 0006 filename lookup and failure to distinguish the historical pre-baseline chain from the active post-baseline chain. V0.2 and DEV-REVIEW-004 establish that `0001_baseline.sql` is the consolidated baseline and `0002` through `0062` are the active post-baseline sequence; `0010_design_domain.sql` is a valid post-baseline S03 migration. Do not use the earlier discrepancy as an open blocker.
