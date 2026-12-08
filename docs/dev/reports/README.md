@@ -7,6 +7,8 @@
 
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
+- [DEV-TASK-006 — MCP Tool / REST API Parity Matrix (2026-12-08)](DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md) — all 26 AI-PM MCP tools mapped against current REST routes; records partial/no API counterparts, cpk_ permission coverage questions, human-only exclusions and Runner command transport target gaps.
+
 - [M0 Closeout Assessment — 2026-12-08](M0-closeout-assessment-2026-12-08.md) — evidence-based M0 exit assessment, discovery/integration boundary analysis for DEV-TASK-001–006, Owner-approved discovery/integration completion distinction, remaining evidence gaps and M0 decision gates.
 
 - [M0 Baseline Refresh — 2026-12-08](M0-baseline-refresh-2026-12-08.md) — current seven-repository source anchors, open PR inventory, exact-head CI/review observations, M0 exit gaps and gated next steps.
