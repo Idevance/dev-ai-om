@@ -1,38 +1,49 @@
-# 项目：Runner
+# Project: Runner
 
+- Product: Idevance
 - Project key: `runner`
 - Repositories:
-  - Windows: [luqizheng/smark-window-runner](https://github.com/luqizheng/smark-window-runner)
-  - Linux: [luqizheng/smark-linux-runner](https://github.com/luqizheng/smark-linux-runner)
-- Initial default branches: `main`（GitHub 元数据已核验）
-- Relationship: SEM 管理下的跨平台执行端项目
+  - Windows: [Idevance/window-runner](https://github.com/Idevance/window-runner)
+  - Linux: [Idevance/linux-runner](https://github.com/Idevance/linux-runner)
+- Relationship: one cross-platform Project with two platform implementations
 
-## 项目边界
+## Project boundary
 
-Runner 是一个统一管理项目，Windows 与 Linux 是两个独立执行端仓库，不应误登记为两个业务 Project。它们仍需分别跟踪代码、PR、CI、版本和平台特定能力。
+Runner is one Idevance Project. Windows and Linux are separate implementation repositories, not separate business Projects.
 
-## 目标
+## Responsibility
 
-在受控执行环境中承接 SEM 授权的执行工作，并向 SEM 提供可核验的执行状态、进程生命周期和结果证据。
+Runner owns host-local Agent process launch, supervision, containment, lifecycle evidence, local durable execution journal and host resource telemetry. It does not own AI-PM business Task/Run authorization, SEM infrastructure dispatch authority, or specialist coding Agent behavior.
 
-## 集成边界
+## Integration boundary
 
-- Runner 不拥有 AI-PM 的 Task / Run 业务状态或授权决策。
-- Runner 只能执行来自受信任 SEM 路径的授权请求；执行身份、租约/代际、取消和恢复必须有明确契约。
-- Windows 与 Linux 实现可以不同，但协议语义、状态和安全边界必须一致。
-- 不得仅凭本地 Supervisor 测试或 README 声明推断 SEM 端到端链路已完成。
+- AI-PM owns business Task/Run, authorization, progress, delivery, review and acceptance.
+- SEM owns Runner identity/enrollment, sessions, dispatch/delivery coordination, infrastructure reservations and release protocol.
+- Runner owns host-local process execution and evidence.
+- Codex, OpenCode, Claude Code and other Harnesses are external Agent capabilities launched/supervised by Runner.
+- MCP is a communication interface, not an execution runtime.
 
-## 当前状态
+## Current status — 2026-12-08
 
-截至 2026-12-07，本次直接核对两个仓库的 `main/README.md`，并检索了 Open PR：
+The platform implementations are at different maturity levels. See the source-pinned [Runner Source Audit](../audits/2026-12-08-runner-source-audit.md).
 
-- **Windows**：README 声明 REWRITE-01 已完成，当前实现为 C# / .NET 10 + WPF Desktop Agent，包含本地 Supervisor、Windows Job Object、执行日志、托盘 UI 和资源遥测；README 报告 232 项确定性/真实机器测试通过。SEM enrollment / WSS 与 AI-PM delegated-grant 集成仍受冻结契约约束，README 明确尚无协议客户端。不得把本地 REWRITE-01 完成等同于 SEM 端到端接入完成。
-- **Linux**：README 描述独立 Rust process core 正在开发，具备 argv 启动、受限 stdout/stderr 捕获、字节安全脱敏、退出观察和 PID starttime 身份证据。该 process core 本身尚非 production-ready；执行槽释放仍要求验证 systemd scope/cgroup 为空并完成重启协调。SEM enrollment / key rotation 属于外部依赖，dispatch 集成等待正式协议/SDK。
-- **PR 检索**：本次对两个仓库分别执行 Open PR 检索，均未返回 Open PR。该结果是本次检索快照，不代表不存在未推送分支或其他未公开工作。
+- **Windows** — `main @ 1203a07472177485f56e3d086225e2fc8f06b460`. REWRITE-01 local Desktop Agent / Supervisor implementation is reported complete: C#/.NET 10 + WPF, Windows Job Objects, two-phase launch, per-execution workspace, stdout/stderr capture, MCP bootstrap descriptor, JSONL journal, tray/operator UI and resource telemetry. The implementation disposition reports 89 Core + 143 Windows tests passing. This is not independent review or latest-HEAD CI proof. SEM enrollment/WSS and AI-PM delegated-grant integration remain gated; interactive real-machine click-through evidence and independent review are pending in the disposition.
+- **Linux** — `main @ 59380b34a1fdeb2d187099718250fb8d8927a37e`. Rust process supervision now includes launch-before-exec, verified per-execution cgroup v2 containment, durable journal, restart reconciliation and two-phase terminal cleanup. The 2026-12-08 report records four real-kernel cgroup v2 acceptance tests passing and one successful GitHub Actions workflow on the audited commit. The report is marked READY_FOR_INDEPENDENT_REVIEW, not approved. systemd `Delegate=yes` service-level acceptance remains unexecuted; SEM identity/dispatch and provider E2E remain gated.
+- **Open PR snapshot** — no open PRs were returned for either Runner repository at audit time. This is a time-bounded metadata result.
 
-以上是 README 与 PR 元数据级核验，不是源码审查、独立测试或生产就绪认证。后续状态变化应重新核对默认分支和对应证据。
+## Integration gates
 
-## 证据与后续工作
+1. SEM Runner identity and execution Data Channel contracts must be ratified and implemented; Runner must not invent a parallel identity or dispatch protocol.
+2. SEM must own durable Computer identity and single-execution reservation/fencing.
+3. Windows must implement the approved SEM client and secure local identity storage.
+4. Linux must package/deploy a systemd-managed daemon and pass actual delegated-cgroup service acceptance.
+5. Both platforms must pass delivery replay, duplicate, disconnect/restart, cancellation, uncertainty and release tests.
+6. AI-PM delegated grant integration must preserve the distinction between SEM Runner identity and AI-PM business authorization.
 
-- DEV-GOAL-001 / DEV-TASK-003
-- 当前 gates：SEM Data Channel / enrollment / key lifecycle 契约冻结；Windows SEM 协议客户端与 AI-PM delegated-grant 集成；Linux daemon、launch-before-exec、systemd/cgroup 生命周期与重启恢复；双端执行取消、退出、uncertain 和单机唯一执行权 E2E。
+## Evidence
+
+- [Runner source audit — 2026-12-08](../audits/2026-12-08-runner-source-audit.md)
+- [Windows README](https://github.com/Idevance/window-runner/blob/main/README.md)
+- [Windows REWRITE-01 disposition](https://github.com/Idevance/window-runner/blob/main/docs/architecture/REWRITE-01-DISPOSITION.md)
+- [Linux README](https://github.com/Idevance/linux-runner/blob/main/README.md)
+- [Linux LNX-07 real cgroup v2 acceptance report](https://github.com/Idevance/linux-runner/blob/main/docs/architecture/LNX-07-REAL-CGROUP-ACCEPTANCE-REPORT.md)
