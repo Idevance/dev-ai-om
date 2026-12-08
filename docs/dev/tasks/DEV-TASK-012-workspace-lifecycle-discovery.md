@@ -1,12 +1,12 @@
 # DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle
 
-- Status: Proposed; not yet dispatched
+- Status: **Proposed**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
 - Task Type: DISCOVERY
 - Targets: luqizheng/ai-pm, luqizheng/smark-sem, luqizheng/smark-window-runner, luqizheng/smark-linux-runner, luqizheng/smark-mcp
-- Authorization: read-only discovery only; no cross-repository writes
+- Authorization: **Not Authorized** — registered but not dispatched; read-only discovery scope only after activation
 
 ## Objective
 
