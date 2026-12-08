@@ -4,7 +4,7 @@
 
 每个 Task 至少说明：Task ID、关联 Goal / Requirements / Work Items、一级类型、目标、范围/非目标、输入上下文、来源及约束、交付物、验收条件、依赖、风险、影响和可逆性、授权来源、允许工具/操作、禁止事项、Agent Assignment、执行状态、验证证据和审查结果。
 
-Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的 Proposed 任务，均未激活。
+Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的任务；DEV-TASK-024/025 已于 2026-12-08 激活，DEV-TASK-026 保持 Proposed / inactive。
 
 ## Task Register
 
