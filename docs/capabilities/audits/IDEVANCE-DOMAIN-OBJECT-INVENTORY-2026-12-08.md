@@ -133,6 +133,19 @@ Manifest and source modules: `crates/kb-pc-contracts`.
 
 This crate is already the correct place for the existing KB/PC service boundary. It should not be renamed or generalized into a universal Domain SDK without a separate architecture decision.
 
+### 3.3.1 REST, MCP and AI orchestration models
+
+These are additional model-bearing surfaces, but they should not be conflated with domain entities:
+
+| Surface | Observed source footprint | Representative models / modules | Classification |
+|---|---|---|---|
+| REST API | 69 Rust source modules under `apps/pm-api/src` | Task transition, discovery session/finding/question/answer, cognition decision, retrieval query, Issue/Risk/Blocker request bodies; many endpoints reuse `pm-application` request/view types | Transport adapters and endpoint DTOs |
+| MCP | 4 Rust modules under `crates/pm-mcp/src` | Tool argument types such as `SubmitTechnicalDesignArgs`, `TaskContextArgs`, `SubmitResultArgs`, `DiscoveryFindingInput`, `DiscoveryQuestionInput`, `DiscoveryAnswerInput`, `ReportProgressArgs` | Tool schemas / transport inputs; not domain aggregates |
+| AI orchestration | 30 Rust source files under `crates/pm-ai/src` | Conversation, chat context, discovery context/orchestrator, analysis, repository, snapshot, retrieval planner, plan decomposition and writeback models | AI orchestration/context models; authoritative business writes still route through owning application domains |
+| KB/PC contracts | 7 Rust source modules under `crates/kb-pc-contracts/src` | `DomainRef`, `EventEnvelope`, `EventContract`, `KbServicePort`, `PcServicePort`, `RetrievalPlan`, `RetrievalEvidence` | Existing explicit cross-service contracts, scoped to AI-PM cognition/service boundaries |
+
+This is a module-level and representative-type inspection, not yet a complete serialized-schema comparison of every REST route, MCP tool, event payload and SDK DTO. That compatibility analysis remains open.
+
 ### 3.4 Other AI-PM layers
 
 - `pm-ai`: model, context, conversation, discovery orchestration, retrieval planning and writeback models. These are AI application/orchestration contracts, not the authoritative domain model.
