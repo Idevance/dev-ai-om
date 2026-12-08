@@ -2,7 +2,7 @@
 
 - Status: **Baseline consolidated; implementation details require continuing evidence refresh**
 - Canonical implementation domain: `kb.*`
-- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/c966f7ca421691e0676ccd965f38b81b46a35fa5)
+- Source baseline: [AI-PM current source](https://github.com/Idevance/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 
 ## Purpose
 
@@ -28,13 +28,15 @@ The architecture baseline describes KB document revision content and PC document
 The governing rule is **AI may prepare candidate knowledge; it may not make it formally authoritative by itself**.
 
 - Draft ingestion/analysis is distinct from confirmation and publication.
-- Document revision confirmation requires the designated human confirmation path.
-- Memory review uses its own human review and concurrency/CAS controls.
+- **Target policy:** any active human member of the owning Team may confirm a Document Revision or review a Memory; one human confirmation is sufficient, and the author may confirm their own candidate.
+- AI/Agent/Service principals may prepare or ingest candidates but cannot perform formal human confirmation.
+- Team Owner and Team Member have equal ordinary knowledge confirmation rights; Team Owner-only controls are reserved for Team administration and protected operations.
+- **Current implementation gap:** the inspected Document Revision confirmation handler still requires interactive human context plus Project membership; Memory review and related routes must be separately audited before claiming the Team-wide rule is implemented.
 - Published revisions and their events drive downstream indexing.
 - Retrieval must exclude drafts from formal answers unless a separately authorized draft-inspection mode explicitly says otherwise.
 - Evidence must retain domain, object identity, revision, authority status and provenance.
 
-The code/domain audit records the KB document confirmation path and memory review path as human-gated. See the [domain-model audit](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/ia-2026-11-16/P3-D04-01-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E6%8A%A5-v1.1.md).
+The code/domain audit records the KB document confirmation path and memory review path as human-gated. The target Team-wide rule above supersedes the current Project-member-only confirmation gate, but does not change runtime behavior. See the [domain-model audit](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/ia-2026-11-16/P3-D04-01-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E6%8A%A5-v1.1.md).
 
 ## Ownership scope: target vs observed implementation
 
@@ -51,7 +53,7 @@ The unified Retrieval design covers:
 1. Intent-aware query planning and deterministic policy validation.
 2. PC-only, KB-only, combined PC+KB and cross-domain retrieval modes.
 3. Structured entity/relationship retrieval, keyword/BM25, PageIndex navigation and gated vector retrieval.
-4. Controlled multi-hop traversal with tenant/project boundaries, registered relationship types, cycle detection and hop/candidate/time budgets.
+4. Controlled multi-hop traversal with tenant/Team boundaries, registered relationship types, cycle detection and hop/candidate/time budgets.
 5. RRF fusion, deduplication and reranking.
 6. Authority-aware and version-aware context assembly with evidence references.
 
@@ -66,8 +68,8 @@ Canonical design references:
 | Capability | Status | Qualification |
 |---|---|---|
 | KB source/document/memory domain model | `IMPLEMENTED` | Domain/schema/service structures exist; exact feature completeness must be tied to current tests |
-| Human-gated document revision confirmation | `IMPLEMENTED` | Domain audit identifies the service confirmation path; do not infer all UI flows complete |
-| Human-gated memory review | `IMPLEMENTED` | Review/CAS path is recorded in domain audit |
+| Human-gated document revision confirmation | `PARTIALLY_IMPLEMENTED` | Human confirmation exists, but current handler requires Project membership; target Team-wide confirmation is not implemented |
+| Human-gated memory review | `PARTIALLY_IMPLEMENTED` | Review/CAS path exists; Team-wide human membership authorization requires source audit and tests |
 | Published-revision indexing pipeline | `PARTIALLY_IMPLEMENTED` | Retrieval taskbook records the event/index pipeline work; refresh exact default-branch CI evidence before stronger claim |
 | Team-level multi-project Document/Memory association | `PARTIALLY_IMPLEMENTED` | Target decision exists; observed document/memory schema remains single-project bound |
 | Vector/embedding retrieval | `PROPOSED` / gated | Do not claim available until gate is explicitly cleared |
@@ -80,3 +82,10 @@ Canonical design references:
 - Do not allow AI/worker output to bypass human confirmation.
 - Do not confuse project association with authorization or ownership.
 - Do not merge PC and ProjC ownership into KB.
+
+
+## Team-wide access target
+
+Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL. The current Document/Memory schema still requires a single project_id, and current document handlers enforce Project visibility; these are implementation gaps, not reasons to retain Project-level permission complexity in the target design.
+
+The future model should support Team-owned Source, Document and Memory records with optional Project associations. Do not claim that the current schema or APIs already provide this. Keep draft/published authority states, revision immutability, evidence provenance, CAS and human confirmation safeguards.
