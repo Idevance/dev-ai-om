@@ -46,7 +46,7 @@ Sources:
 
 The domain is separate from PC and has its own object, revision, proposal, approval, publication, evidence and relationship mechanisms. Its initial object dictionary is technical: `repository`, `tech_stack`, and `repository_module`. Its formal chain is governed and project-scoped.
 
-The inspected Project bootstrap calls the PC singleton initializer but does not call a ProjC initializer. The ProjC formal-chain test constructs project fixtures and exercises ProjC services; it is not evidence of ProjC initialization during the production project-create flow.
+The production create route is `POST /v1/pm/projects` in [`apps/pm-api/src/pm_lists.rs`](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/pm_lists.rs). It calls `bootstrap_project_owned` or `bootstrap_project_for_customer_owned`, which both enter `bootstrap_inner`. That transaction calls the PC singleton initializer but has no ProjC initialization call. The ProjC formal-chain test constructs project fixtures and exercises ProjC services; it is not evidence of ProjC initialization during the production project-create flow.
 
 Do not create fabricated repository or technology objects when no repository has been connected or inspected. The correct bootstrap boundary may be a pending discovery state, with candidate ProjC facts created only after repository evidence exists. This is a design recommendation to validate, not an approved implementation contract.
 
@@ -67,7 +67,7 @@ The inspected project bootstrap does not call KB document or memory services and
 
 ### 2.4 Legacy cognition coexistence
 
-The current source audit records `ai.project_knowledge` as still actively read and written by legacy project cognition/context flows, including the project cognition REST/UI surface. The ProjC domain is not a reason to silently remove that path.
+The current source audit records `ai.project_knowledge` as still actively read and written by the legacy project-cognition/context flow, including `GET /v1/pm/projects/{project_id}/cognition/knowledge`, the CognitionPage UI and AI context injection. The API decision route currently calls `require_human_decision_context` before a confirm/reject action; the confirmed item is still inserted into `ai.project_knowledge` by `repo_cognition.rs`. This is a human-gated legacy knowledge path, but it does not publish a ProjC cognition version or become PC/ProjC formal authority. The ProjC domain is not a reason to silently remove that path.
 
 The bootstrap work must explicitly determine:
 - Which existing user-visible workflows still depend on `ai.project_knowledge`.
@@ -125,3 +125,23 @@ The following responsibilities are the recommended target, subject to architectu
 ## 8. Next step
 
 See [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](../../dev/tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md). The task is active for discovery/analysis/design only. A separate implementation Task and explicit authorization will be required after the target contract and open decisions are reviewed.
+
+
+## 9. Additional production call-graph evidence
+
+The route-level trace was extended after the initial report:
+
+- Project creation: `POST /v1/pm/projects` → `create_project_handler` in `apps/pm-api/src/pm_lists.rs` → `bootstrap_project_owned` / `bootstrap_project_for_customer_owned` → `bootstrap_inner`. The project, owner membership, AI configuration, skill bindings, AI roles and PC Profile/Vision skeletons are created in the bootstrap transaction. The optional project description is written after bootstrap returns; its write result is currently ignored by the handler.
+- ProjC production derivation: repository snapshot analysis in `crates/pm-infrastructure/src/kb_pc_analysis.rs` registers a KB-document source in PC and ProjC, upserts evidence-backed `repository` / `tech_stack` / `repository_module` drafts, and the `kb_pc_handlers.rs` consumer calls `projc::propose_from_analysis`. Approved ProjC proposals are published through the analysis-report close path. This is a repository-analysis-triggered path, not a Project-create hook.
+- Legacy project cognition: `POST /v1/pm/projects/{project_id}/cognition/runs` creates `ai.cognition_run` / `ai.cognition_item` candidates from structured project/repository facts. The human decision route requires `require_human_decision_context`; confirmation writes `ai.project_knowledge`. The knowledge endpoint, CognitionPage and AI context injection continue to read that legacy store. This path is not a ProjC publish operation.
+- KB: document ingest and publication are separate KB service paths. The KB document publication consumer indexes the published revision; the existing audit does not find a document-published → Memory-proposal creation step. A repository-analysis document may serve as evidence input to ProjC, but that does not make the KB document itself a ProjC object.
+
+Additional source references:
+- [Project create route](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/pm_lists.rs)
+- [Repository cognition analysis](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-infrastructure/src/kb_pc_analysis.rs)
+- [Analysis event handler / ProjC proposal creation](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-infrastructure/src/kb_pc_handlers.rs)
+- [Legacy project cognition REST route](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/pm_cognition.rs)
+- [Legacy project cognition repository](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-infrastructure/src/repo_cognition.rs)
+- [Legacy knowledge injection tests](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/tests/ai_context_injection.rs)
+
+These findings refine, rather than reverse, the initial conclusion: PC is partially bootstrapped; ProjC is derived after repository analysis; KB uses separate source/document/memory lifecycles; and the legacy project-knowledge path remains live with a human decision gate but without ProjC formal publication semantics.
