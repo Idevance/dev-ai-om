@@ -473,7 +473,23 @@ Before F-11 can close, the design must select one canonical Git-backed document 
 
 This design preserves the user's Markdown + Git body-authority principle while keeping Design, WorkPackage, KB, PC and ProjC ownership separate. It also avoids making WorkPackage DDL depend on the not-yet-Git-backed `kb.document_revision`, `pc.document_revision` or `projc.document_revision` tables.
 
-**Disposition:** OPEN — this is the recommended resolution, but the Owner must confirm the cross-domain contract before F-11 can be closed and before the executable DDL is frozen. This is not safely resolvable by WorkPackage-only DDL.
+**Owner direction:** confirmed in the current review conversation on 2026-12-08. The business-ownership contract in items 1–6 above is now the governing architecture direction. This confirmation does not approve a particular migration or authorize implementation.
+
+**Physical adapter recommendation after exact source review:**
+- Reuse the existing `ai.project_document` / `ai.document_revision` pair strictly as the current Git artifact locator/commit ledger, not as the business identity, lifecycle, approval authority, or editable body store for Design, ADR, or WorkPackage.
+- Typed business identity and lifecycle remain in `design.design`, `design.adr`, and `delivery.work_package`; their typed Revision rows own their own business version and approval state.
+- Each typed Revision pins the immutable Git artifact revision using both `document_id` and `document_revision_id`. The pair must be validated within the same `tenant_id, project_id`; the referenced Git ledger row supplies `git_commit_sha` and `content_hash`, while the parent document supplies `doc_key` and `canonical_path`.
+- Add or verify a unique composite anchor on `ai.document_revision(tenant_id, project_id, document_id, id)`; add a corresponding FK to `ai.project_document(tenant_id, project_id, id)` if the current physical schema does not already guarantee it. A bare revision UUID or application-only join is insufficient.
+- Add a typed aggregate-to-document identity anchor on each business aggregate, then require every Revision to reference that same document identity. For example, Design identity → one document identity; Design Revision → that document plus one exact Git document revision. Apply the same pattern to WorkPackage. ADR follows its own identity/revision tables.
+- Extend the legacy `doc_type` allowlist only if needed for a WorkPackage document classification; do not overload `architecture` or `knowledge` to imply WorkPackage lifecycle. The doc type remains descriptive metadata, never the typed business discriminator.
+- `ai.document_revision.status` must not be interpreted as Design/ADR/WorkPackage approval or publication status. The typed domain's own revision and approval state is authoritative.
+- No FK from WorkPackage to KB/PC/ProjC document tables. Those domains index or cite the typed business revision via explicit domain references and evidence links.
+
+This is a compatibility-first adapter selection, not a declaration that `ai.project_document` is the desired forever-facing domain API. It avoids a new generic document store and avoids introducing a cross-domain Content Service, which the current knowledge-processing architecture explicitly defers. A future extraction/rename of the Git artifact ledger requires its own design and migration; it must preserve the same immutable reference contract.
+
+**Important authority nuance:** the user-facing `dev-ai-om` repository remains the current Git authority for its own governance documents. A document is not automatically registered in an AI-PM project's `ai.project_document` ledger merely because it exists in dev-ai-om. Registration/import must explicitly bind it to the intended AI-PM Project and preserve the source repository/commit provenance. Do not copy or mirror it into a second editable authority.
+
+**Disposition:** ARCHITECTURE DIRECTION CONFIRMED; PHYSICAL ADAPTER RECOMMENDATION IDENTIFIED. F-11 remains technically open only for exact-head DDL key verification, doc_type compatibility, and a precise external-source/import provenance contract. This is not implementation authorization.
 
 ### 9.6 Migration execution and operational gate
 
@@ -504,10 +520,10 @@ The non-transactional mechanism is supported by the selected SQLx major version;
 | F-08 Task Primary assignment | Both-side deferred checks and all producer rollout remain mandatory |
 | F-09 Owner eligibility | Race-safe active-human guard + deferred exactly-one check remain mandatory |
 | F-10 TaskPlan identity | WorkPackage identity must be hashed and materialized atomically |
-| F-11 canonical document adapter | OPEN — cross-domain authority and physical adapter not selected |
+| F-11 canonical document adapter | Owner-confirmed business ownership; reuse `ai.document_revision` as Git artifact locator/commit ledger is recommended; exact composite keys and external-source provenance remain open |
 | F-12 reopen/re-accept idempotency | Design-level lifecycle resolution specified; exact approval FK remains to verify |
 | F-13 temporal overlap | Parent lock + database overlap guard remains mandatory |
 | F-14 outcome evidence guard | Single guarded transition boundary remains mandatory |
 | Migration strategy | PARTIALLY RESOLVED — SQLx 0.8 `-- no-transaction` identified; production lock/IO budgets and retry rehearsal remain open |
 
-**Disposition remains: NOT READY FOR EXECUTABLE DDL FREEZE.** F-03/F-04/F-05/F-12 now have concrete review-level resolutions, but F-11 and migration operational evidence remain blocking. No source code, SQL migration, live database or implementation Task was changed or created by this addendum.
+**Disposition remains: NOT READY FOR EXECUTABLE DDL FREEZE.** F-03/F-04/F-05/F-12 now have concrete review-level resolutions, but F-11 physical compatibility details and migration operational evidence remain blocking. No source code, SQL migration, live database or implementation Task was changed or created by this addendum.
