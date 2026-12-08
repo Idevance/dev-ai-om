@@ -300,7 +300,7 @@ Constraints and write protocol:
 - The partial unique index enforces at most one owner, not at least one. A deferred database check must enforce exactly one current owner. It must run for parent INSERT/status changes and responsibility assignment INSERT/UPDATE/DELETE; lock the parent row and validate the final transaction state at commit.
 - Contributor and Domain Reviewer may have multiple current assignments. Prevent duplicate current assignment of the same principal/role with a partial unique index.
 - Accountable Owner must resolve to an active `core.principal` with `kind = 'human'` and `is_active = true`. A simple FK to `core.principal(id)` does not enforce this eligibility; use a database trigger or constrained write function. Do not substitute Project Owner, Approver Grant, Task Assignee, revision confirmer or Milestone Acceptance Authority.
-- The existence invariant is separate from the partial unique index: the index enforces at most one current owner, while a deferred database check must enforce exactly one owner for every Requirement/WorkPackage in a lifecycle state that requires ownership.
+- The existence invariant is separate from the partial unique index: the index enforces at most one current owner, while a deferred database check enforces exactly one owner for every persisted Requirement and WorkPackage; no draft-stage or active-state exemption is implied.
 - Lock the parent row while replacing an owner; close the prior assignment and insert its replacement in one transaction, then validate exactly one current owner at commit. Enforce active human principal eligibility in the database boundary.
 - A WorkPackage and Requirement receive their Accountable Owner in the same transaction as creation. Terminal lifecycle transitions do not silently clear the current owner; any ownerless terminal-state exception requires a separate Owner decision.
 - Do not update/delete historical assignment rows.
@@ -425,6 +425,8 @@ Producer requirements:
 ### M4 — evidence-based backfill and observation
 
 - Backfill only when source records or explicit human decisions establish the package mapping.
+- Backfill Requirement/WorkPackage Accountable Owners only from an explicit authoritative assignment or human confirmation; never infer from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer.
+- Do not enable M5 Owner enforcement until every persisted Requirement/WorkPackage has exactly one eligible current owner.
 - Do not infer a WorkPackage from Task title, Task type, Requirement execution-basis link, Milestone pointer, Task dependency, TaskPlan proximity or shared repository alone.
 - Ambiguous historical Tasks remain `legacy_unclassified` and unassigned.
 - Record a reproducible backfill manifest: source query, selected IDs, mapping reason, actor/approval, row counts and checksums.
@@ -435,10 +437,10 @@ Producer requirements:
 
 Only after all M3 producers are deployed and M4 reports are clean for the new-write population:
 
-- Set new Task classification default to `delivery`; require explicit `administrative` for exceptions.
-- Reject new `legacy_unclassified` Task inserts.
+- Set `work_classification` NOT NULL with new-insert default `delivery`; require explicit `administrative` plus non-empty reason for exceptions.
+- Reject new `legacy_unclassified` Task inserts; retain that value only on pre-enforcement legacy rows.
 - Enable deferred constraint trigger enforcing exactly one Primary WorkPackage for delivery Tasks and none for administrative Tasks.
-- Require current Accountable Owner for every active Requirement and WorkPackage.
+- Require exactly one current Accountable Owner for every persisted Requirement and WorkPackage; do not activate enforcement until existing Requirements have an evidence-backed/human-confirmed owner assignment.
 - Make DAG cycle prevention mandatory at the database boundary.
 - Keep historical unassigned Tasks readable and executable under an explicit legacy policy; do not bulk assign them merely to satisfy a constraint.
 
@@ -477,7 +479,7 @@ Global rules:
 | Revision immutability | UPDATE/DELETE of historical revision/criteria/evidence rejected |
 | Requirement realization | Only approved revision accepted; re-baseline preserves old link; no auto-repin |
 | DAG | Self-edge, direct/indirect cycle, concurrent opposite-edge race rejected; multiple parents accepted |
-| Responsibility | Exactly one current Accountable Owner where required; parent and assignment mutations checked at commit; concurrent owner replacement serialized; active human principal enforced; history retained |
+| Responsibility | Exactly one current Accountable Owner for every persisted Requirement/WorkPackage; parent and assignment mutations checked at commit; concurrent owner replacement serialized; active human principal enforced; history retained |
 | Task assignment | Duplicate Primary assignment rejected; delivery Task without package rejected after M5; admin exception requires reason; legacy rows remain unmodified; deferred checks cover both Task and assignment mutations |
 | Producer coverage | Tests for shared REST/Discovery funnel, command single/batch, TaskPlan materialization, and any repository-import/MCP writer only after its independent path is verified |
 | Milestone | Multiple package contributions; revision-pinned criteria; criterion-scoped evidence; stale baseline/revision rejected; existing SignAcceptance transaction extended; approval-identity idempotency; human-only red line preserved |
