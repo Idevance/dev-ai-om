@@ -7,7 +7,7 @@
 - Logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved
 - Physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not executable
 - Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md) — proposed
-- Domain decisions: [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md), especially §§17, 23, 24, 25, 26 and 27
+- Domain decisions: [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md), especially §§17 and 23–28
 - Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
