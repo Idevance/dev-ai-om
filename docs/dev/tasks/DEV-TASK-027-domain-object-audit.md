@@ -58,7 +58,8 @@ This Task is also a controlled trial of the dev-ai-om operating model. The work 
 Record at closeout:
 - Traceability: Goal → M0 → Task → evidence/report → independent review → human acceptance.
 - Context loading: exact cognition documents and source revisions actually consulted; stale or missing context disclosed.
-- Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.\n- Semantic precision: whether dev-ai-om Goal Milestone, AI-PM project Milestone and Work Item registry were kept distinct.
+- Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.
+- Semantic precision: whether dev-ai-om Goal Milestone, AI-PM project Milestone and Work Item registry were kept distinct.
 - Execution quality: source evidence coverage, cross-repository consistency, change-scope compliance and reproducibility.
 - Governance quality: whether human decision points were raised only where necessary and no approval was inferred.
 - Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
@@ -73,9 +74,12 @@ Do not create a WorkItem merely to complete a diagram. Create one when there is 
 - [x] Existing KB / PC / ProjC authority boundaries and key lifecycle rules inspected.
 - [x] SEM and Artifact domain ownership boundaries and representative model types inspected.
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
-- [x] Enumerate and statically inspect all 62 migration files (0001–0062); record newly introduced schemas and major domain table families.\n- [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
+- [x] Enumerate and statically inspect all 62 migration files (0001–0062); record newly introduced schemas and major domain table families.
+- [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
-- [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.\n- [x] Check all relative Markdown links in the seven changed documents against the branch tree; no broken relative targets found.\n- [ ] Independent review of the inventory and sharing recommendations.
+- [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
+- [x] Check all relative Markdown links in the seven changed documents against the branch tree; no broken relative targets found.
+- [ ] Independent review of the inventory and sharing recommendations.
 - [ ] Final extraction/no-extraction decision package.
 - [ ] Dogfooding closeout records method effectiveness, friction, governance gaps and concrete improvements to dev-ai-om.
 
@@ -99,7 +103,7 @@ Do not modify implementation repositories, create or change domain crates, chang
 
 - Goal: DEV-GOAL-001 (already Active under human initiation).
 - Milestone: M0 (Proposed; this Task contributes evidence but does not activate the Milestone).
-- WorkItem: none for this audit; one cohesive Task does not require a separate outcome aggregate. The existing AI-PM `core.work_item` registry and `delivery.milestone` remain distinct from the proposed product WorkItem aggregate and dev-ai-om Goal Milestone.
+- WorkItem: none for this audit; one cohesive Task does not require a separate outcome aggregate. The existing AI-PM `core.work_item` registry (WorkObjectEntry) and `delivery.milestone` remain distinct from the proposed product WorkPackage aggregate and dev-ai-om Goal Milestone.
 - Task: DEV-TASK-027 (In progress; authorized discovery/analysis/documentation only).
 - Execution mode: AI Planner / AI Project Manager responsibilities are simulated in this conversation; no claim of AI-PM runtime orchestration.
 - Review: independent review is a separate acceptance step; the authoring agent's self-check is not independent review.
@@ -116,7 +120,7 @@ Owner-confirmed product principles are recorded in [DEV-DECISION-003](../decisio
 
 Audit the following before recommending schema/API changes:
 
-- Distinguish the product WorkItem aggregate (outcome-oriented, AI-maintained work graph) from the existing `core.work_item` registry/activity entry.
+- Distinguish the product WorkPackage aggregate (outcome-oriented, AI-maintained work graph) from the existing `core.work_item` registry/activity entry, conceptually named WorkObjectEntry.
 - Trace `delivery.milestone` table constraints, state transitions, commands/write paths, permission checks, audit, Task linkage and all consumers.
 - Verify Requirement Owner representation separately from creator, Project Owner/Lead, Approver, Contributor and Task assignee across schema, application, REST/MCP, UI and authorization.
 - Assess Requirement-to-WorkItem, WorkItem-to-WorkItem, WorkItem-to-Milestone and Task-to-Milestone relationship semantics, cardinality, direction, cycle/integrity rules and lifecycle effects.
@@ -130,3 +134,13 @@ Acceptance additions:
 - [ ] Existing Work Item registry and proposed WorkItem aggregate are explicitly reconciled.
 - [ ] Relationship vocabulary/cardinality and progress/acceptance derivation are recommended with evidence.
 - [ ] DEV-DECISION-003 is updated with audit findings and unresolved decisions before implementation authorization.
+
+
+### Naming clarification — WorkPackage / WorkObjectEntry
+
+The owner approved the terminology direction for audit purposes:
+
+- WorkPackage: the new outcome-oriented delivery aggregate.
+- WorkObjectEntry: conceptual name for the existing `core.work_item` registry/activity entry.
+- Keep physical `core.work_item` schema and PA-05 behavior unchanged pending explicit implementation/migration authorization.
+- Audit whether a WorkPackage can be represented by a WorkObjectEntry reference without duplicating state or lifecycle.
