@@ -248,3 +248,13 @@ The source-backed audit tranches and S01–S05 traceability report have identifi
 - [DEV-TASK-021 — S05 real Runner delivery and human Acceptance validation](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md): validation planning for the real SEM/Runner → Delivery → Review → human Acceptance chain.
 
 These follow-up records are not implementation authorization. DEV-TASK-018 remains **In progress** pending independent review of the documentation inventory and reproducibility of its principal evidence claims. No source tests, host execution or live acceptance were performed in this documentation tranche.
+
+
+### 2026-12-08 — Ecosystem evidence inventory refresh
+
+- Added [Ecosystem Evidence Inventory and Baseline Refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md).
+- Rechecked exact default-branch HEADs for AI-PM, SMARK-SEM, Artifact Service, Linux Runner, Windows Runner, SMARK-MCP and LMMS; all seven SHAs match the 2026-12-07 source baseline used by the existing integration audit.
+- Refreshed open Draft PR inventory and selected exact-head CI observations. AI-PM PR #48 has failed checks; Artifact Service PR #34 was still running at observation; SEM PR #28/#35 and SMARK-MCP PR #10 have successful selected CI checks but remain Draft.
+- Reconciled that DEV-TASK-001–006 and the DEV-TASK-018 audit tranches already cover current-state discovery; no duplicate discovery Task is required.
+- Identified the remaining cross-ecosystem gap: reconstruct the pre-`dev-ai-om` historical evolution from commit histories, tags/releases, canonical documents and cross-repository dependency transitions. Current-state snapshots alone are insufficient for AI-PM Ecosystem Baseline V1.0.
+- This refresh did not execute source tests, change implementation repositories, modify PRs, or verify deployed runtime behavior.
