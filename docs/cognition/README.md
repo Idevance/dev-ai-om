@@ -31,6 +31,10 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Feature development workflow](../governance/feature-development-workflow.md)
 - [AI-PM implemented capability baseline](../capabilities/ai-pm-capability-baseline.md)
 
+## Project-specific cognition candidates
+
+- [AI-PM candidate set](candidates/ai-pm/README.md) — draft PC Product Profile/Vision, ProjC repository and KB orchestration-boundary knowledge. These are documentation candidates only, not formal cognition objects or published revisions.
+
 ## Cross-domain relationship
 
 - KB holds reusable knowledge and evidence. It is not a substitute for structured product or project cognition.
