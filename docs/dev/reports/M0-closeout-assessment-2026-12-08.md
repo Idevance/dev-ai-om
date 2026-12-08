@@ -2,7 +2,7 @@
 
 - Goal: [DEV-GOAL-001](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control)
-- Status: **Owner-approved assessment approach; evidence closeout in progress**
+- Status: **Discovery/integration completion distinction Owner-approved; M0 assessment pending independent review**
 - Observation date: 2026-12-08
 - Repository baseline: `dev-ai-om/main` at `2ee64a2f144851f49a6771af2edf016a737b1d09` (PR #13 merge)
 - Inputs:
