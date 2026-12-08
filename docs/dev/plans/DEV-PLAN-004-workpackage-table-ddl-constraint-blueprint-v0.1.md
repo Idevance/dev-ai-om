@@ -384,12 +384,13 @@ Keys/FKs:
 - UNIQUE `(tenant_id,project_id,milestone_id,acceptance_no)`.
 - UNIQUE `(tenant_id,project_id,approval_id)` — one immutable result per trusted approval.
 - UNIQUE `(tenant_id,project_id,milestone_id,id)`.
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_revision_id,id)` — target key for criterion-scoped evidence FK.
 - FK Milestone `(tenant_id,project_id,milestone_id)`.
 - FK exact baseline `(tenant_id,project_id,milestone_id,acceptance_revision_id)`.
 - FK trusted approval `(tenant_id,project_id,approval_id) → governance.approval_request(tenant_id,project_id,id)`.
 - FK actor `accepted_by → core.principal(id)`; database guard verifies active human at decision time.
 
-The acceptance record is immutable. The Milestone status transition, row revision increment, acceptance row, selected evidence rows and audit entry commit in one transaction.
+The acceptance record is immutable. The composite unique anchor including `acceptance_revision_id` is mandatory for the evidence table's same-baseline FK. The Milestone status transition, row revision increment, acceptance row, selected evidence rows and audit entry commit in one transaction.
 
 Idempotency behavior:
 - The trusted approval identity comes only from `ExecutionContext.source = RedlineApproval { approval_id }`; never accept an arbitrary caller-supplied approval ID.
