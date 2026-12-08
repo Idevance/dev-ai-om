@@ -39,7 +39,7 @@ The goal is to preserve valid historical cognition and its provenance where safe
 - Which Projects are currently linked to which Products, including association lifecycle and effective dates.
 - Whether any Project has multiple Product links and whether the relevant PC records are Product-specific, shared, or Project-local.
 - Whether existing records contain orphaned references, duplicate semantic objects, stale endpoint references or tenant inconsistencies.
-- Whether PC Git documents and PostgreSQL metadata are fully reconciled, including commit SHA/content hash continuity.
+- Whether PC document/revision content and content hashes are internally consistent; the pinned source audit reports `git_commit_sha` as always NULL, so PC Git provenance is not available in the current implementation.
 - Whether any existing PC records are already consumed by Requirements, retrieval, AI agents, UI, external integrations or reports.
 - Whether any existing PC data is synthetic/test data versus owner-confirmed business cognition.
 
@@ -77,9 +77,16 @@ The review identified three design-critical issues:
 
 1. Product ownership migration must re-key the complete PC relational graph, not just cognition objects and revisions.
 2. The target model must separate canonical \`product_id\` ownership from Project-origin provenance. In particular, evidence and PC↔ProjC implementation links may refer to a specific Project even when their subject is Product-owned.
-3. PC-01B's table-count statements (17 vs the 18 named tables) and taxonomy counts (14/17 vs 18/20 rows in the dated inventory) require migration-by-migration reconciliation before physical design approval.
+3. PC-01B's table-count statements (17 vs the 18 named tables) require migration-by-migration reconciliation. The taxonomy counts are explained: 18 object types = 14 canonical + 4 snapshot; 20 relationship types = 17 PC-authority + 3 KB-authority. The four snapshot types must be excluded from Product semantics, and KB-owned relations must remain outside PC authority.
+4. PCGIT is not wired at the pinned source baseline: PostgreSQL `pc.document_revision.content` is the body authority and `git_commit_sha` is NULL. Historical import must preserve database content/hash and must not invent Git commits.
 
 See [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) for the table-by-table treatment, invariant inventory and discrepancy register. This remains static evidence only; no runtime database was accessed.
+
+### 2.6 PC body authority and migration baseline
+
+The pinned AI-PM source identifies `migrations/0001_baseline.sql` as a 2026-11-09 squash snapshot of the old migration chain 0001–0065; the post-squash chain restarts at 0002. The old PC formal-model migration was absorbed into that baseline, and its fresh-schema DDL assertions remain in `crates/pm-infrastructure/tests/migration_0064.rs`.
+
+The PC body-authority audit is also material: at the pinned source baseline, `pc.document_revision.content` in PostgreSQL is authoritative, `git_commit_sha` is always NULL, and PCGIT is not wired. Consequently, legacy PC migration must preserve the exact PostgreSQL body/revision content and hash. It must not assume a PC Git repository or synthesize historical commit provenance. See the [static schema inventory](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md).
 
 ## 3. Migration strategy alternatives
 
@@ -138,7 +145,7 @@ Do not reuse a legacy Project-scoped object ID as the new Product-scoped object 
 - source object ID and stable object key
 - source revision IDs and revision numbers
 - source cognition version IDs and version numbers
-- source Git document key/path, commit SHA and content hash
+- source PC document key/path, document/revision IDs and content hash; source Git SHA only if a populated evidence anchor actually exists (the current PC write path leaves `git_commit_sha` NULL)
 - target Product ID and target object ID
 - migration batch ID, mapping decision, reviewer and decision timestamp
 
@@ -202,7 +209,7 @@ No phase is authorized by this document. M1 itself requires a separate read-only
 
 Before any future dry run or execution, the implementation plan must provide:
 
-- Immutable, verified backup of source PostgreSQL state and PC Git repository refs/objects.
+- Immutable, verified backup of source PostgreSQL state, including exact PC document/revision content and hashes. Preserve any separately verified Git evidence references, but do not assume PC-owned Git history exists (PCGIT is not wired at the pinned baseline).
 - Frozen source snapshot and deterministic migration batch identifier.
 - Idempotent import operations with resumability and duplicate-run protection.
 - No source-row updates/deletes and no source Git history rewrite.
@@ -214,7 +221,7 @@ Before any future dry run or execution, the implementation plan must provide:
 - Retrieval parity and consumer regression tests.
 - Rollback plan that removes or quarantines only target import artifacts and never rewrites source history.
 - Audit trail of every mapping, exception, reviewer and approval.
-- Explicit stop conditions for ambiguity, tenant mismatch, missing Git objects, hash mismatch, orphan endpoints, unexpected count drift or unapproved target writes.
+- Explicit stop conditions for ambiguity, tenant mismatch, missing source document/revision content, hash mismatch, or missing externally referenced Git objects where a populated Git evidence anchor exists, orphan endpoints, unexpected count drift or unapproved target writes.
 
 ## 10. Acceptance criteria for the migration design
 
