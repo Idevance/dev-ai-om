@@ -278,3 +278,5 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - AI-PM PR #26 proposes deleting the in-repo Runner app after migration to standalone Windows/Linux repositories, but remains Draft and its exact-head check run has six failed checks and one skipped check.
 - Corrected the ecosystem inventory to distinguish the retired worker-local process executor from the still-present standalone `ai-pm-runner` application and the later Windows/Linux Runner projects. These are separate components and must not be conflated.
 - The claimed migration is not accepted by PR existence; the real SEM Data Channel clients/host wiring and exactly-one-executor E2E remain open gates.
+
+- Traced the pre-split AI-PM Runner path to its origin: `apps/ai-pm-runner` was introduced on 2026-11-07 as an MCP self-claiming client/process adapter, hardened on 2026-11-08 and further updated with lease-generation/orphan-recovery fencing on 2026-11-22. Prebuilt Runner distribution/onboarding was added on 2026-12-03. This historical lineage must be mapped to the standalone Windows/Linux Runner successors before the removal proposal can be accepted.
