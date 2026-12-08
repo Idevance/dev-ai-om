@@ -442,3 +442,25 @@ DEV-PLAN-002 specifies the proposed WorkPackage aggregate/revision model, typed 
 ## 22. Owner approval of DEV-PLAN-002 V1.1 — 2026-12-08
 
 The Project Owner explicitly approved [DEV-PLAN-002 V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) as the implementation design baseline. This records approval of the persistence/migration design, not permission to implement or deploy it. The existing Domain Model V1.0 decisions in §17 remain the business authority. No AI-PM implementation Task is activated by this approval.
+
+
+## 23. Owner clarification — exactly one current Accountable Owner (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Project Owner explicitly selected option **A** in the WorkPackage executable-DDL review on 2026-12-08:
+
+> Every persisted Requirement and WorkPackage must have exactly one current Accountable Owner from object creation. An ownerless persisted Requirement or WorkPackage is not permitted.
+
+This clarifies and strengthens the cardinality sentence in §17.1 item 3:
+
+- “At most one” remains the upper-bound rule, enforced by a partial unique constraint/index over the current Accountable Owner assignment.
+- “At least one” is also mandatory, enforced by a deferred database existence check over the parent aggregate and responsibility-assignment mutations.
+- Object creation and creation of its initial Accountable Owner assignment must commit in the same transaction. A transaction may create the aggregate and its initial responsibility row in either order, but it must not commit an ownerless aggregate.
+- Replacing an Owner must close the previous current assignment and insert the replacement in one transaction. The transaction must not expose an ownerless committed intermediate state.
+- The current Accountable Owner must be an active `core.principal` with `kind = 'human'`. A principal cannot be deactivated or converted to a non-human kind while it remains a current Accountable Owner; replacement must occur atomically first.
+- Contributor and Domain Reviewer assignments remain multi-valued and do not satisfy the Accountable Owner invariant.
+- Project Owner/Lead, object creator, Task Assignee, Approver Grant holder and revision confirmer must not be inferred as the Accountable Owner.
+
+This clarification resolves the cardinality conflict identified by DEV-REVIEW-002 F-01. It does not authorize source/schema/migration/API/MCP/UI/Outbox implementation, production migration, PR merge, deployment or release. The exact deferred-trigger and transaction design remains subject to executable DDL review and implementation tests.
+
