@@ -173,8 +173,6 @@ The production source search found:
 
 **Finding F-10 (P1 — Owner eligibility concurrency):** The exact writer inventory is now identified, but current deactivation is not serialized with future Owner assignments. Add a shared principal-row lock protocol and enforce that active-human Owners cannot be deactivated or converted to a non-human principal without atomic Owner replacement. The onboarding reactivation paths must use the same documented lock order. Database-level guards must also protect direct SQL updates.
 
-**Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
-
 
 ### 11.5 SQLx non-transactional migration capability
 
@@ -189,3 +187,5 @@ The exact baseline DDL shows that `governance.approval_request` stores `tenant_i
 
 **Finding F-12 (P1 — trusted approval scope):** Before an acceptance record references an approval request by tenant/project/approval ID, add `UNIQUE(tenant_id,project_id,id)` anchors to both `ai.change_proposal` and `governance.approval_request`, then add `FOREIGN KEY (tenant_id,project_id,proposal_id)` from approval_request to the same-project proposal key. Retain existing constraints for compatibility and test mismatched project pairs.
 
+
+**Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
