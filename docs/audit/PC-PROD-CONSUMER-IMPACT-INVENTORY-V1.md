@@ -92,7 +92,6 @@ The Product migration must define Product-scoped indexing/retrieval and an event
 | `crates/pm-ai/src/discovery_writeback.rs` | Discovery writeback carries Project ID and writes/reads PC object context | Product-targeted writeback must require explicit Product selection; no implicit first-linked Product |
 | `crates/pm-application/src/visualization/resolver.rs` | PC object lookup returns `project_id`; visibility is Project Member-based | PC visibility must use Product membership; ProjC visibility remains Project membership |
 | `crates/pm-application/src/outbox.rs` | PC version-published event uses Project-oriented outbox envelope | Add Product aggregate identity to the event contract/envelope; preserve Project origin as optional metadata |
-| `crates/kb-pc-contracts/src/domain_ref.rs` | Four-tuple `DomainRef` identifies domain/type/id/revision but not Product ownership context | Keep stable reference shape if desired, but resolution/authorization must load Product owner and validate caller Product scope |
 | `apps/pm-api/src/knowledge_services.rs` | KB service endpoints require Project context; creates ProductCognition DomainRefs for cross-domain references | Keep KB APIs Project-scoped where appropriate; do not assume PC DomainRef authorization is covered by Project visibility |
 | `crates/pm-application/examples/retrieval_eval.rs` | Retrieval evaluation harness uses PC/Project context and indexed cognition fixtures | Update evaluation datasets and expected scopes to distinguish Product PC from Project ProjC |
 
