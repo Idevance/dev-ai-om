@@ -72,6 +72,9 @@ Do not infer a PR's overall merge readiness from selected successful jobs. Prese
 
 - **AI-PM PR #48 failure-log sample:** the exact-head workflow run `47831850029` was inspected. `public-registry-build` fails because its script requires the `digua_*` packages to resolve from crates.io while the lockfile uses the internal Kellnr registry. Windows mirror-lock, Linux doctest metadata and Linux test-archive jobs fail after repeated connection/transfer timeouts to `192.168.2.12:16444`. No test assertion failure was established by these sampled logs. This classifies the observed failures as registry portability/configuration and CI network reachability issues; it does not make the PR green or waive the failed checks.
 
+
+- **AI-PM PR #26 failure-log sample:** the exact-head workflow run `47342814593` / `47342814615` was sampled. Unit, integration and Linux test-archive jobs show repeated inability to fetch `cognivance-artifact-client` from internal Kellnr (`192.168.2.12:16444)); the public-registry job also fails its registry-source assertion. This sample does not establish a code assertion failure, but the full set of six failed checks is still unresolved and PR #26 remains unaccepted.
+
 ## 5. Existing evidence already available
 
 The following reports are present and should be treated as the existing audit corpus, not recreated:
