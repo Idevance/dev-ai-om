@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [Idevance Domain Object Inventory and Cross-Repository Sharing Analysis (2026-12-08)](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md) — first-pass inventory across AI-PM, SEM and Artifact, with a companion sharing recommendation and explicit evidence limits.
+
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
 - [DEV-TASK-006 — MCP Tool / REST API Parity Matrix (2026-12-08)](DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md) — all 26 AI-PM MCP tools mapped against current REST routes; records partial/no API counterparts, cpk_ permission coverage questions, human-only exclusions and Runner command transport target gaps.
