@@ -10,7 +10,7 @@
 
 ## Outcome
 
-Define and validate a safe, idempotent Project Bootstrap contract so a newly created AI-PM Project has the correct product cognition baseline, evidence-aware Project Cognition path and project-scoped knowledge capability—without duplicating or conflating PC, ProjC and KB.
+Define and validate a safe, idempotent cognition/knowledge initialization contract for both existing and newly created AI-PM Projects: preserve or backfill PC baselines, derive ProjC from verified repository evidence, and reconcile source-backed KB content—without duplicating or conflating PC, ProjC and KB.
 
 ## Domain boundaries
 
@@ -21,7 +21,7 @@ Define and validate a safe, idempotent Project Bootstrap contract so a newly cre
 
 ## Current known gap
 
-Project bootstrap already creates PC Profile/Vision identity skeletons. It does not currently invoke ProjC or KB initialization. ProjC is populated through repository-analysis workflows; KB has its own Document/Memory lifecycles. Legacy `ai.project_knowledge` remains active and requires explicit reconciliation.
+Project bootstrap already creates PC Profile/Vision identity skeletons. Existing Projects have an idempotent PC skeleton backfill helper. ProjC is populated through verified repository-snapshot analysis, not the Project create call. KB has its own Document/Memory lifecycles. Legacy `ai.project_knowledge` remains active and requires explicit reconciliation. Existing-project inventory and dry-run backfill are in scope; live writes are not yet authorized.
 
 See [Project Cognition Bootstrap Current-State Audit](../../capabilities/audits/PROJECT-COGNITION-BOOTSTRAP-CURRENT-STATE-2026-12-08.md).
 
