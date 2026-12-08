@@ -1,6 +1,6 @@
 # Harness Task Dispatch Contract
 
-- Status: Proposed — not yet effective; becomes Active only after this standard is merged into dev-ai-om and the project owner explicitly confirms activation. Migration/integration PR: [dev-ai-om#1](https://github.com/luqizheng/dev-ai-om/pull/1).
+- Status: Proposed — not yet effective; becomes Active only after this standard is merged into dev-ai-om and the project owner explicitly confirms activation. Migration/integration PR: [dev-ai-om#1](https://github.com/Idevance/dev-ai-om/pull/1).
 - Applies to: Tasks delegated to external execution Harnesses such as Codex, Claude Code, Trae, DSH or OpenCode
 - Authority: A dispatch document communicates an existing Task and its authorization; it does not create or enlarge authorization by itself.
 
@@ -301,5 +301,5 @@ PASS / BLOCKED / FAILED / SCOPE_VIOLATION
 
 ## 7. Change history
 
-- 2026-12-07 — Initial standard distilled from the Harness dispatch structure used for DEV-TASK-007; the source links are pinned to the exact PR #38 head commit; see [the Task record](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/tasks/DEV-TASK-007-sem-submit-claim-race-validation.md), [the evidence report](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md) and [PR #38](https://github.com/luqizheng/ai-pm/pull/38).
+- 2026-12-07 — Initial standard distilled from the Harness dispatch structure used for DEV-TASK-007; the source links are pinned to the exact PR #38 head commit; see [the Task record](https://github.com/Idevance/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/tasks/DEV-TASK-007-sem-submit-claim-race-validation.md), [the evidence report](https://github.com/Idevance/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md) and [PR #38](https://github.com/Idevance/ai-pm/pull/38).
 - 2026-12-07 — Independent review remediation: added explicit risk/impact/reversibility requirements; aligned the reusable template with the delivery-report minimum; corrected lifecycle status and source provenance.
