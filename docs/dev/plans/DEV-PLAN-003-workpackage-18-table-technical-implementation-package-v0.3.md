@@ -72,7 +72,7 @@ Tables 15–18 are the four Owner-approved additions in DEV-PLAN-006 V0.2. They 
 
 DEV-PLAN-004 V0.4 §§2–3 is the single table-by-table physical contract for all 18 tables. It defines columns, PostgreSQL types, nullability, PK/unique anchors, composite FK tuples, checks, indexes and append-only requirements. Do not copy older 14-table fragments from V0.2 or infer missing columns from an overlay.
 
-DEV-PLAN-004 V0.4 §§4–6 defines canonical serialization, cross-domain FK anchors, deferred constraints, trigger obligations and lock contracts. Any executable migration must be generated from a single reconciled version of those contracts and pass an independent PostgreSQL review.
+DEV-PLAN-004 V0.4 §§4–6 defines canonical serialization, cross-domain FK anchors, deferred constraints, trigger obligations and lock contracts. Its §3.2/§3.19/§6.6 now specifies one-way Revision criterion sealing, BEFORE-trigger root→revision serialization, immutable Criterion rows, deferred final-state validation and independent evaluation-time rechecks for DEV-DECISION-003 §30. Treat these as the current proposed physical contract. Any executable migration must be generated from a single reconciled version of those contracts and pass an independent PostgreSQL review.
 
 ### 2.2 Existing relation anchors to preflight
 
@@ -148,7 +148,7 @@ The following are database invariants, not merely application pre-checks:
 | Active human Owner | Principal-first row lock; principal deactivation/kind-change writers serialized against assignment |
 | Task classification | Deferred final-state checks on both Task and assignment writes; new legacy-unclassified inserts rejected |
 | DAG acyclicity | One project-scoped transaction advisory lock shared by all edge writers before recursive reachability |
-| Outcome achieved | Deferred exact-current-revision evaluation pointer/result/evidence guard |
+| Outcome achieved | Deferred exact-current-revision evaluation pointer/result/evidence guard; current revision must be sealed and have ≥1 required criterion |
 | Evidence invalidation | Append-only row, root-first then evidence-row lock order shared with evaluation |
 | Milestone acceptance | Trusted human and exact Project membership check, one transaction with protected approval and immutable acceptance |
 | Immutability | DB trigger/privilege and service boundary; application-only conventions are insufficient |
@@ -241,7 +241,7 @@ Before executable DDL freeze:
 3. Produce one normalized, exact DDL specification (or migration candidate) with deterministic constraint/index/trigger names and complete trigger SQL.
 4. Complete source-adapter and canonical-hash conformance specifications.
 5. Complete M0 live-catalog/migration-ledger preflight and staging migration rehearsal.
-6. Complete exact deferred-trigger/function SQL and adversarial concurrency tests for the §30 minimum-required-criterion invariant.
+6. Convert the proposed §30 trigger contract into exact PostgreSQL DDL/function bodies and execute adversarial concurrency/direct-SQL tests (including two-session lock races); the current blueprint is not runnable SQL and does not close this gate.
 7. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
 
 This document does not authorize migration number allocation, implementation Task creation/activation, source changes, SQL/migration execution, database writes, API/MCP/UI/Outbox changes, merge, release or deployment.
