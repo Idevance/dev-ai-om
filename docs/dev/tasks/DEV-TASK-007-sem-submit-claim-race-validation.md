@@ -2,7 +2,10 @@
 
 - Goal: DEV-GOAL-001
 - Type: VALIDATION
-- Status: In Progress — test-only implementation committed; CI/runtime evidence pending
+- Status: **In Progress**
+- Authorization: **Authorized** — test-only validation in `crates/pm-application/tests/sem_dispatch.rs`; no production code, schema, migration, protocol, merge, deployment or release changes
+- Last Updated: `2026-12-09`
+- Execution Links: [test implementation commit](https://github.com/Idevance/ai-pm/commit/fe12f6737cefabb588a36a17e88ff015d8706c2b); [validation evidence report](../reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md)
 - Priority: P1
 - Created: 2026-12-07
 - Base: `master @ 1efa1822ed5d886ec256ebcc72da36d712efa2e7`
