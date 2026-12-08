@@ -1,6 +1,6 @@
 # DEV-TASK-034 — Project Cognition Domain and Bootstrap Design
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
 - Goal: DEV-GOAL-001
 - Priority: P1
