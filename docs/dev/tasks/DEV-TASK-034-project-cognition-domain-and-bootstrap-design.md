@@ -64,3 +64,7 @@ This Task owns ProjC design artifacts. Do not modify PC or KB canonical design f
 ## Authorization boundary
 
 Design only. Implementation, migrations, API/UX changes, PR, merge, deployment and release require separate explicit authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
