@@ -203,3 +203,50 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Recommend one primary WorkPackage per delivery Task; legacy/administrative Tasks may remain unassigned.
 - [x] Recommend Milestone-owned revisioned acceptance criteria/evidence while preserving human red-line sign-off.
 - [ ] Owner confirmation of these defaults remains pending; they are design recommendations, not implementation authorization.
+
+## Targeted audit progress — Requirement responsibility, Outbox and PR reconciliation (2026-12-08)
+
+### Requirement Owner search — second pass
+
+- Re-ran repository-wide indexed searches for `requirement_owner`, `accountable_owner`, `responsibility_assignment`, `owner_principal_id`, `owner_id` and Requirement/Owner combinations against AI-PM master.
+- No Requirement-specific accountable-owner field, assignment table/API DTO or application contract was returned by the searches. The `owner_principal_id` hits are for Product, Device and Project/initialization ownership; Artifact Service `owner_type/owner_id` is an external artifact reference, not Requirement responsibility.
+- Requirement create/read DTOs and the inspected Requirement application model still expose creator/updater and revision-confirmation actor, not a distinct Requirement Owner. Project Owner/Lead and Approver remain governance roles, not substitutes for Requirement ownership.
+- **Boundary:** this is a broad code-search and API/application-path cross-check, not yet a literal exhaustive scan of every migration/table/trigger and every assignment-like relation. Do not state that no possible legacy or indirect owner relation exists until that final schema-wide pass is completed.
+
+### Outbox producer/consumer trace — source-level registration complete
+
+- Runtime catalog at master `3354921c992171343e7c285043942ee856327588`: 36 registered event types; 21 declare a real handler and 15 are explicitly unhandled/disabled.
+- The 15 disabled entries are: `ReviewCompleted`, `KnowledgeBaseWriteRequested`; eight Requirement events (`RequirementCreated`, `RequirementRevisionSubmitted`, `RequirementConfirmed`, `RequirementRevisionRejected`, `RequirementSuperseded`, `RequirementWithdrawn`, `RequirementArchived`, `RequirementBasisChanged`); and five Design/ADR/Baseline events (`DesignRevisionSubmitted`, `DesignApproved`, `AdrAccepted`, `AdrSuperseded`, `BaselineFrozen`). Registration is not proof of production: `has_handler=false` prevents production even if an environment switch is set.
+- Active producer families traced: TaskReady from guarded Task-ready/dependency-unlock transitions; DeliverySubmitted from the delivery submission transaction; RunCompleted from Run terminal handling; Document Processing completion/failure; IntakeReceived and KB/PC dispatch from Intake; PC/ProjC proposal and publish events; KB memory approval and KB document revision publication; KB/PC/ProjC analysis result and failure events. Review event emission is guarded by `event_is_enabled`, so the currently unhandled Review events are not emitted.
+- Active consumer assembly: `outbox_handlers::register_all_handlers` registers the Platform Task/Delivery/Run/Docproc handlers and delegates KB/PC/ProjC handlers to `register_kb_pc_handlers`. The 21 registered handler event types are checked against the runtime catalog at startup; both `pm-worker` and `ai-pm-worker` use the same assembly because they share one outbox table. A mismatch fails fast rather than letting a zero-handler worker consume and dead-letter another worker's events.
+- Cross-service wire contract authority is `kb-pc-contracts::events::CATALOG` (16 event contracts, version 1 and payload-field declarations); `pm-application::outbox::CATALOG` is the runtime handler/enablement registry. Outbox delivery is at-least-once, tenant/idempotency-key deduplicated, transactionally appended with the business write, retried/dead-lettered by the worker. Handlers must be idempotent.
+- No WorkPackage event family exists. The eight Requirement events are also not active. A future WorkPackage event family must be designed and registered with a real consumer path before it is emitted.
+- Remaining: full field-by-field payload compatibility and replay/consumer contract tests for every event family; this source-level pass does not replace runtime integration validation.
+
+### Relevant AI-PM PR reconciliation against current master
+
+Comparison base: current AI-PM master `3354921c992171343e7c285043942ee856327588`.
+
+| PR | Branch head | Ahead / behind master | Diff category | Audit disposition |
+|---|---|---:|---|---|
+| #23 PDO-01 Planner | `df81405646b060a7a17acbb95d14537317e0a7a9` | 21 / 103 | 10 documentation files only | Not implemented; heavily behind master; rebase and current-source reconciliation required before merge |
+| #29 external Agent orchestration | `85197ccecbc3360702590412ab6ef2f33af27c14` | 23 / 99 | 4 documentation files only | Architecture proposal only; heavily behind master; rebase/reconciliation required |
+| #36 Product Function | `c35191165a7923ceacaf8c2b5bff1d20437e74e2` | 5 / 97 | 2 documentation files only | Proposal only; heavily behind master; PA-05 wording should say WorkObjectEntry before merge |
+| #48 trusted-human / MCP permissions | `312618729a42d47b5115846f6b236496263b6050` | 39 / 1 | 9 files, code/tests + S03 documentation | Relevant permission correction, not a Requirement Owner implementation; do not merge while CI is failing |
+
+PR #48 currently fails its latest observed workflow run. Linux test archive and Linux doctests fail while Cargo cannot reach the private Kellnr registry at `192.168.2.12:16444` to resolve `cognivance-artifact-client`; Windows mirror-lock fails for the same registry connectivity reason. The public-registry verification job separately fails its check that the listed Digua crates resolve from crates.io. The logs do not isolate which individual Digua lockfile entry fails that check. These are dependency/registry validation blockers, not evidence of a failure in the trusted-human code itself; they still prevent treating the PR as CI-green.
+
+PR #48 adds an explicit `interactive` auth-mode guard to KB red-line confirm/veto on MCP and REST, and corrects the Requirement approval policy fixture to require `project_owner`. It explicitly preserves S02 Requirement Confirmation as REST/UI-only. This is an important approval/auth boundary, but `project_owner` is not a first-class Requirement Owner and does not close the ownership gap.
+
+### Updated completion status
+
+- [x] Source-level Outbox runtime catalog and shared handler assembly enumerated.
+- [x] Active producer families and disabled Requirement/Design/Review event families identified.
+- [x] Relevant AI-PM PR branches compared with current master and categorized by code/documentation scope.
+- [x] PR #48 latest CI failure causes inspected from job logs.
+- [ ] Exhaustive migration/table/trigger scan for all Requirement ownership and assignment representations.
+- [ ] Field-by-field payload contract and replay/integration test audit for all Outbox events.
+- [ ] PR #23/#29/#36 rebase and current-master semantic reconciliation; PR #48 registry/lockfile repair and green CI.
+- [ ] Final independent review and Owner decision on the proposed WorkPackage relationship/responsibility defaults.
+
+No AI-PM code, migration, runtime configuration, or PR state was changed. PR #27 remains documentation-only and unmerged.
