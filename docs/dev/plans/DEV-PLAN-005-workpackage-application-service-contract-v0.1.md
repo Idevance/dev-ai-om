@@ -73,6 +73,10 @@ Owns typed WorkPackage responsibility assignments:
 
 Requirement responsibility remains a sibling typed service/table, not a polymorphic owner API.
 
+### 3.9 RequirementResponsibilityService integration
+
+Requirement remains owned by its existing Requirement service. That service must add `replace_accountable_owner` and make initial Owner assignment mandatory in `create_requirement`: lock the active-human principal first, then insert the Requirement root, initial Requirement Revision and Owner assignment in one transaction. The Requirement and WorkPackage responsibility tables remain separately typed; no shared polymorphic owner table is introduced.
+
 ### 3.3 WorkPackageRequirementService
 
 Owns the WorkPackage `realizes` relation:
@@ -132,6 +136,7 @@ All mutating commands carry a trusted execution context, target tenant/project, 
 
 | Command | Required input | Preconditions | Atomic result |
 |---|---|---|---|
+| Create Requirement | existing Requirement payload + mandatory initial Owner principal | Project active; caller authorized; Owner active human; Requirement code unused | Requirement root + initial Requirement Revision + exactly one typed Requirement Owner + WorkObject registration/activity + audit in one transaction |
 | Create WorkPackage Draft | project, code/title, Markdown, initial Owner principal, operation_id | Project active; caller authorized; Owner active human; code/doc_key unused | Canonical document identity + draft document revision + WorkPackage root + WorkPackage revision + exactly one Owner + WorkObject registration/activity + audit |
 | Create WorkPackage Revision | WP id, expected WP revision, Markdown, change reason, operation_id, base document revision | WP writable; expected revision matches; caller authorized; base is current canonical document revision | Git candidate revision + immutable WP revision pin + current pointer/row revision update + audit |
 | Replace Accountable Owner | WP id, expected WP revision, new human principal, reason | New principal active human; caller authorized; target WP exists in project | Close old assignment + insert new assignment + aggregate revision/audit; no committed ownerless state |
@@ -183,7 +188,7 @@ A WorkPackage business revision number and Git document revision number are inde
 
 ### 5.3 Responsibility lock order
 
-For Owner assignment and principal eligibility mutations:
+For both Requirement and WorkPackage Owner assignment and principal eligibility mutations:
 
 1. Lock all affected principal rows in ascending principal UUID order.
 2. Validate the incoming Owner is active and `kind='human'`.
@@ -192,7 +197,7 @@ For Owner assignment and principal eligibility mutations:
 5. Update aggregate revision/audit and commit.
 6. Deferred checks validate exactly one current Owner at commit.
 
-The initial create flow locks the Owner principal before inserting the root. Principal deactivation/type-change paths must use the same principal-first protocol and reject a change while the principal remains a current Owner. The existing direct principal-active update path must be brought behind this owner-aware transaction boundary before enforcement.
+The initial Requirement and WorkPackage create flows lock the Owner principal before inserting the aggregate root. Requirement's existing `create_requirement` transaction must be extended so its root, initial revision and initial Owner commit together. Principal deactivation/type-change paths must use the same principal-first protocol and reject a change while the principal remains a current Owner. The existing direct principal-active update path must be brought behind this owner-aware transaction boundary before enforcement.
 
 Contributor/Reviewer changes must not weaken the Accountable Owner invariant. Deferred final-state checks must not introduce a reverse aggregate→principal lock order.
 
