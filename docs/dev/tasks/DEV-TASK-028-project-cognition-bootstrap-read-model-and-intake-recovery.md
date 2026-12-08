@@ -111,3 +111,8 @@ The previous six bootstrap boundary choices remain the working constraints for t
 ## 9. Change history
 
 - 2026-12-08 — Registered on `dev-ai-om/main` by Owner direction. Deferred pending completion of the Domain Object / WorkPackage model adjustment. The repository workflow is mainline-only; no feature branch or pull request is to be created for this repository.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
