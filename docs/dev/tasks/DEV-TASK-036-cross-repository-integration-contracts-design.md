@@ -60,3 +60,7 @@ Read-only across implementation repositories. All design changes land in dev-ai-
 ## Authorization boundary
 
 Discovery/design only. Source implementation, protocol freeze, SDK release, PR merge, credentials, deployment and production operations require separate authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
