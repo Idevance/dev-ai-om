@@ -117,7 +117,7 @@ This was repository source inspection only. It did not establish:
 - exact approval identity FK and full SignAcceptance implementation contract;
 - all current Task producer paths and whether every producer can supply Primary WorkPackage identity;
 - DAG writer closure and lock protocol;
-- SQLx 0.8.6 non-transactional migration marker behavior in the actual build/runtime and its retry procedure;
+- staging rehearsal of SQLx 0.8.6 non-transactional migrations, embedded binary freshness, single-statement concurrent-index files and invalid-index retry procedure;
 - staging performance, lock durations, backup/restore or recovery behavior.
 
 These remain mandatory freeze gates, not assumptions.
@@ -174,3 +174,10 @@ The production source search found:
 **Finding F-10 (P1 — Owner eligibility concurrency):** The exact writer inventory is now identified, but current deactivation is not serialized with future Owner assignments. Add a shared principal-row lock protocol and enforce that active-human Owners cannot be deactivated or converted to a non-human principal without atomic Owner replacement. The onboarding reactivation paths must use the same documented lock order. Database-level guards must also protect direct SQL updates.
 
 **Final disposition: PARTIAL PASS — NOT READY FOR EXECUTABLE DDL FREEZE.**
+
+
+### 11.5 SQLx non-transactional migration capability
+
+SQLx 0.8.6 supports PostgreSQL `-- no-transaction` migration files. The parser requires the marker at byte zero, so it must be the first bytes in the file. This closes the feature-capability question. The remaining operational gate is to rehearse the exact embedded binary, one concurrent-index statement per migration file, failure recovery and invalid-index cleanup on staging.
+
+**Finding F-11 (P2 — staging operational rehearsal):** Feature support is confirmed; execution and recovery are not yet rehearsed.
