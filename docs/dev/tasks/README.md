@@ -38,6 +38,7 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；WorkPackage Persistence Specification V1.0 独立审查已完成，V1.1 已获 Owner 批准为实施设计基线；Domain Object Inventory 独立复审、Outbox 运行时验证和最终 source/API 对账仍待完成 |
 | [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 | [DEV-TASK-029 — Migrate AI-PM Service Contracts to crates.io Registry Dependencies](DEV-TASK-029-ai-pm-crates-io-contract-migration.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Blocked / Paused by Owner**；SEM 与 Artifact crates.io 发布工作流在发布前失败，等待修复及 Owner 明确恢复授权 |
+| [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Active / Authorized**；修复 audit SSE、Task update、docproc Team/Tenant 越权边界，并验证 fixture/bootstrap 安全 |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
@@ -63,3 +64,5 @@ DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-
 ### DEV-TASK-027 design artifact
 
 - [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Proposed technical specification; independent review and Owner approval required before implementation.
+
+DEV-TASK-030 已由 Owner 于 2026-12-09 授权激活；实现必须从 ai-pm#55 当前 head 分支继续，不得改写既有 PR 历史。PR 合并、生产/共享数据库操作、清库、部署与发布均不在本 Task 授权内。
