@@ -85,7 +85,7 @@ Rechecked AI-PM `master@c966f7ca421691e0676ccd965f38b81b46a35fa5` and mapped the
 - `digua_file_sdk 1.9.0`: `apps/pm-api/src/files.rs` implements upload/list/info/download/presign; delete uses direct reqwest because no SDK delete method exists. `docproc_store.rs` implements ArtifactStore put/get/presign using FileClient.
 - Tenant boundary: outgoing File Service token is minted with `get_for_tenant("file-service", tid, false)`, where `tid` comes from the authenticated LMMS tenant claim (dev-off maps to seeded tenant 1). User attribution is overwritten from the authenticated AI-PM principal; client-supplied tenant identity is not accepted in upload metadata.
 - Bootstrap: `crates/pm-infrastructure/src/bootstrap_token.rs` reads the owner-specific token from `SERVICE_BOOTSTRAP_FILE`. Missing/unreadable/malformed configuration is fail-closed; FileProxy/FileServiceStore is disabled rather than silently falling back.
-- `cognivance-artifact-client 0.1.0` call sites are also mapped because Artifact publishing depends on the same file/token path; see DEV-TASK-004 and M0 Capability Evidence Matrix §3.3.
+- `cognivance-artifact-client 0.1.0` call sites are also mapped because Artifact publishing depends on the same file/token path; see DEV-TASK-004 and the [M0 Capability Evidence Matrix](../reports/M0-capability-evidence-matrix-2026-12-08.md) §3.3.
 
 ### Registry-source discrepancy
 
