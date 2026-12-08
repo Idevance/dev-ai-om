@@ -229,7 +229,7 @@ Existing tasks are not backfilled by inference. Backfill decisions require expli
 
 The service evaluates the current WorkPackage Revision only. Every required outcome criterion must have at least one qualifying evidence record; the evidence must point to that same WorkPackage Revision and criterion. Source adapters re-check source visibility, exact revision, hash and authority status immediately before transition.
 
-The transition records a deterministic evidence set/version and audit. It does not create a formal acceptance record. Evidence invalidation and reopening behavior remain explicit open design gates in §9; no automatic rollback of an achieved status is assumed.
+The transition records a deterministic evidence set/version and audit. It does not create a formal acceptance record. Under the Owner-confirmed rule in DEV-DECISION-003 §24, later evidence invalidation is append-only: record the invalidation/retraction reason, actor/time and source provenance without deleting or rewriting the original evidence. It does not silently erase the historical `outcome_achieved`; resumption requires an explicit authorized Reopen operation. The precise persistence shape for invalidation and source-authority freshness adapter remain technical gates in §9.
 
 ### 5.8 Milestone acceptance
 
@@ -302,7 +302,7 @@ All read models must enforce tenant/project visibility at the source query and o
 The following items are deliberately not silently decided here:
 
 1. **WorkPackage outcome reopening semantics — business rule resolved by Owner (2026-12-08):** `outcome_achieved` is evidence-backed for the current WorkPackage Revision; no direct status rollback is allowed. Reopening requires an explicit authorized operation, reason and audit record. If evidence becomes invalid, preserve the historical outcome and evidence, record the invalidation/retraction, and require explicit reopening before resuming work. If scope changes, create a new immutable WorkPackage Revision; never rewrite the revision that achieved the prior outcome. The exact full lifecycle transition graph and cancellation/supersession preconditions remain technical design work.
-2. **Evidence validity/invalidation:** source adapter registry, authority freshness rules, append-only retraction representation, and behavior if evidence is later revoked.
+2. **Evidence validity/invalidation — business semantics partly resolved:** preserve evidence immutably and append a provenance-bearing invalidation/retraction record; never silently erase a prior outcome. Still define the source adapter registry, authority freshness rules, exact invalidation persistence shape and whether evidence may satisfy multiple criteria.
 3. **Outcome evaluation:** exact verification kinds/operators and whether evidence may satisfy more than one criterion; deterministic evidence-set identity/hash.
 4. **Milestone acceptance baseline governance:** exact command/proposal type and which existing approval mechanism approves a new acceptance baseline. The final acceptance itself remains the existing SignAcceptance red line.
 5. **Milestone reopen/reaccept:** exact authorized reopen path and acceptance numbering behavior, consistent with immutable historical acceptance.
@@ -328,7 +328,7 @@ Any open gate that changes confirmed domain meaning must return to the Owner as 
 | Task writers | REST, Discovery, Planner single, cold-start batch, Repository Import convergence and TaskPlan materialization all enforce identical classification/assignment semantics |
 | TaskPlan | WorkPackage identity included in approved revision hash; materialization retries idempotently; missing/changed/inactive WP rejected |
 | Milestone | contribution does not accept; stale baseline rejected; wrong criterion/evidence pin rejected; approval replay before stale-revision check returns same acceptance; AI/service cannot sign |
-| Outcome | missing required criterion blocks; evidence from wrong WP revision/criterion blocks; inaccessible/draft/speculative source blocks; invalidated evidence follows explicit policy |
+| Outcome | missing required criterion blocks; evidence from wrong WP revision/criterion blocks; inaccessible/draft/speculative source blocks; invalidation is append-only and never erases historical outcome; explicit Reopen required before resumption |
 | Security | cross-tenant/project IDs, KB/PC/ProjC source references and read expansions cannot leak data |
 | Audit | every successful mutation and acceptance is transactionally audited; failure rolls back all business writes |
 | Projection | WorkObject is consistent but never overrides aggregate state; derived progress deduplicates multi-parent children |
