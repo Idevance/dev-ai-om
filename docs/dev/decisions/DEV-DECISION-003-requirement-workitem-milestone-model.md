@@ -280,3 +280,29 @@ These PR comparisons are compatibility evidence only. No PR was rebased, modifie
 3. Reconcile PR #23/#29/#36 with current master before any merge decision; resolve PR #48 registry/lockfile failures and revalidate its latest head.
 4. Keep all relationship cardinalities and responsibility persistence in §§13–15 as recommendations until the Owner explicitly confirms the remaining design defaults.
 5. No schema, migration, REST/MCP command, UI, Outbox event or runtime implementation is authorized by this design audit.
+
+
+## 17. Owner decision — Domain Model V1.0 baseline confirmed (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.** The five recommended defaults in §§13–15 are now the approved Domain Model V1.0 design baseline. They are no longer unresolved alternatives. This approval is for the domain model and design constraints; it is not authorization to change AI-PM production code, database schema, migrations, REST/MCP contracts, UI, Outbox runtime or merge any implementation PR.
+
+### 17.1 Confirmed defaults
+
+1. **WorkPackage outcome vs formal acceptance:** keep `outcome_achieved` distinct from formal `accepted`. Do not require a separate formal acceptance for every WorkPackage by default; introduce it only where a contract or explicit business boundary requires it.
+2. **WorkPackage decomposition:** allow a directed M:N `decomposes_into` DAG, including multiple parents for a child. Reject self-edges and cycles. Progress/read-model aggregation deduplicates children by stable WorkPackage identity.
+3. **Responsibility model:** use separate typed `requirement_responsibility` and `work_package_responsibility` assignments. Each Requirement and WorkPackage has at most one current Accountable Owner; multiple Contributors and Domain Reviewers are allowed. Preserve assignment history and auditable changes.
+4. **Task primary assignment:** every newly created delivery Task must have exactly one Primary WorkPackage. Existing/legacy Tasks and administrative Tasks may remain unassigned. This does not change Task execution ownership: Task Assignee remains the person/Agent/Harness responsible for execution.
+5. **Milestone acceptance:** Milestone owns its own revisioned acceptance criteria and evidence. Formal Milestone acceptance remains a protected human decision through the existing SignAcceptance governance boundary.
+
+### 17.2 Consequences for subsequent design
+
+- Requirement Owner, WorkPackage Delivery Owner, Project Owner/Lead, Task Assignee and Milestone Acceptance Authority are distinct responsibility/authority concepts. No implicit role substitution is allowed.
+- Typed responsibility records are the approved direction; polymorphic `object_type/object_id` ownership tables are not the V1.0 design.
+- WorkPackage decomposition and Milestone contribution are domain relationships, not Task dependency edges.
+- Requirement-to-WorkPackage links remain pinned to an approved Requirement revision. Re-baselining is explicit and auditable.
+- The existing PA-05 `core.work_item` remains WorkObjectEntry registry/activity projection, not the WorkPackage aggregate.
+- Implementation must preserve current Task, TaskRun, TaskPlan, Task Dependency and Harness Session boundaries.
+
+### 17.3 Approval scope and remaining verification
+
+This Owner decision establishes the V1.0 domain design baseline. It does **not** authorize schema/migration/API/MCP/UI/Outbox code changes, production rollout, or merge of any PR. Before implementation planning is finalized, complete the remaining exhaustive schema/migration/trigger scan for Requirement ownership and assignment patterns, field-level Outbox contract/replay audit, and current-master semantic reconciliation of related PR proposals. Any technical constraint that makes a confirmed rule unsafe or impossible must be raised as a new explicit decision request rather than silently weakening the baseline.
