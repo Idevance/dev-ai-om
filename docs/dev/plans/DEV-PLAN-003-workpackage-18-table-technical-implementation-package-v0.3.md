@@ -236,7 +236,7 @@ Repository migrations and source code cannot substitute for these live-state fac
 **Current disposition: PROPOSED CONSOLIDATED 18-TABLE TECHNICAL PACKAGE — NOT EXECUTABLE DDL — NOT DDL FREEZE.**
 
 Before executable DDL freeze:
-1. Obtain the Owner decision recorded in DEV-REVIEW-013 F-07 on whether a Milestone Acceptance Revision may have zero required criteria; do not infer WorkPackage §30 semantics for Milestones.
+1. Apply the Owner-confirmed Milestone criterion rule in DEV-DECISION-003 §31: every formal Acceptance Revision must contain at least one required criterion. The baseline approval and deferred acceptance guards, Markdown/Git validation and adversarial tests must enforce it; this is separate from WorkPackage §30.
 2. Complete an independent PostgreSQL review of DEV-PLAN-004 V0.4 and this package.
 3. Resolve every P1 finding and material P2 finding with exact contract changes.
 4. Produce one normalized, exact DDL specification (or migration candidate) with deterministic constraint/index/trigger names and complete trigger SQL.
