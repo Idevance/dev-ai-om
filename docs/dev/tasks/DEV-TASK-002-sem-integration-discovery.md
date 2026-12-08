@@ -136,3 +136,8 @@ The 2026-12-07 investigation details above are retained as historical observatio
 - Implementation record: [DEV-TASK-023](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
 
 Remaining gates: protocol Owner decisions (§14.2/§14.3), contract-validator coverage (§14.5), reconciliation boundary (§14.4), wire-freeze, PR merge authorization, and actual Linux/Windows Data Channel clients plus host/daemon wiring. No real Runner-to-Harness E2E is established.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
