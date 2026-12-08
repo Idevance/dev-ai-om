@@ -398,3 +398,99 @@ The implementation design must also settle:
 - After the remaining technical gates are resolved and executable DDL is frozen, a separately scoped implementation Task must be created and explicitly activated by the Owner before implementation begins.
 
 **Final disposition: NOT READY FOR EXECUTABLE DDL FREEZE. F-01 OWNER DECISION RESOLVED; TECHNICAL DDL FINDINGS REMAIN OPEN.**
+
+
+## 9. Technical disposition addendum — 2026-12-08
+
+> This addendum refines the technical recommendations after inspecting the current `Idevance/ai-pm/master` at `1e85c77d75cf145838f1068f3c1850fe07261f3d`. It is a review recommendation, not an Owner decision, executable DDL approval, or implementation authorization.
+
+### 9.1 F-03 — criterion-scoped acceptance evidence: recommended resolution
+
+Make criterion identity mandatory on every acceptance-evidence association. The logical row must carry the full scope needed to prove that the evidence belongs to the same tenant, project, Milestone, acceptance revision, and criterion. Add a composite FK to the corresponding `milestone_acceptance_criterion` anchor, and a composite FK to the acceptance record. A criterion may have multiple evidence rows; one evidence item may support multiple criteria only through separate explicit association rows.
+
+The acceptance transaction must verify that every required criterion in the pinned approved baseline has at least one admissible evidence association. A generic Milestone-level evidence pointer is insufficient. The immutable acceptance snapshot records the exact criterion/evidence pairs used for the verdict.
+
+**Disposition:** design-level defect has a concrete resolution; carry the composite-key shape into the executable DDL package and integration tests.
+
+### 9.2 F-04 — `legacy_unconfigured` baseline: recommended resolution
+
+Keep `legacy_unconfigured` as an explicit baseline status. Do not coerce it to `draft`: an unconfigured historical Milestone is not equivalent to a newly authored baseline awaiting review.
+
+The allowed status domain should include at least `legacy_unconfigured`, `draft`, `approved`, and `superseded`. The `SignAcceptance` guard must require the exact current baseline to be `approved`; `legacy_unconfigured` can never satisfy acceptance readiness. Transition out of the legacy state requires explicit criteria authoring and the normal human approval path.
+
+**Disposition:** design-level defect has a concrete resolution; include CHECK constraints and negative acceptance tests in the executable DDL package.
+
+### 9.3 F-05 — Task compensation: recommended resolution
+
+Preserve RESTRICT semantics for ordinary domain deletion. Do not add a broad cascade from Task to WorkPackage assignment.
+
+For the existing explicit `CompensationSpec::Delete { table: Task }` path, extend the compensation transaction to:
+1. lock and capture any Primary WorkPackage assignment for the target Task;
+2. delete that assignment through the compensation-only path;
+3. delete the Task (allowing its existing Task revision cleanup behavior);
+4. write one rollback audit record whose before/after payload explicitly includes the removed assignment and deleted Task.
+
+All steps must occur in the same transaction. The deferred assignment constraint must evaluate final state and ignore the compensated-away Task because it no longer exists. Ordinary deletion remains blocked by RESTRICT. Add a PostgreSQL integration test for Task + assignment compensation, including audit contents and rollback atomicity.
+
+**Disposition:** preferred resolution selected by this review; implement only under the separately activated WorkPackage implementation Task.
+
+### 9.4 F-12 — Milestone reopen/re-accept idempotency: recommended resolution
+
+Use the trusted approval identity as the delivery idempotency key, with a unique constraint on `approval_id`. The acceptance command must look up an already completed acceptance by `approval_id` before checking `expected_revision`; a redelivery returns the original result.
+
+A single approved acceptance baseline revision can produce at most one formal acceptance. Reopening a Milestone and seeking a later acceptance requires a new acceptance-baseline revision, explicitly approved through the existing human-only gate. The new acceptance has a new approval identity and references that new baseline. Never mutate or reuse the old immutable acceptance record.
+
+**Disposition:** lifecycle semantics are sufficiently specified for DDL drafting; confirm the precise FK target for the trusted approval record during exact-head DDL review.
+
+### 9.5 F-11 — canonical document adapter: refined, still OPEN
+
+The source inspection confirms that the AI-PM `design` domain already exists:
+- `design.design` is the Technical Design identity;
+- `design.design_revision` is its revision;
+- `design.adr` / `design.adr_revision` own ADR identity and decision revisions;
+- `design.design_approval` owns design/ADR approval semantics;
+- `design.implementation_baseline` owns the frozen implementation snapshot.
+
+Therefore, a design specification must remain a Design / Design Revision business object; it must not be reclassified as a WorkPackage, PC object, or ProjC object. WorkPackages and Tasks should pin the relevant Design Revision and ADR revisions as execution basis. KB may index and retrieve the design material; PC and ProjC may link product/project cognition to it.
+
+However, the current physical content adapters are not interchangeable:
+- `design.design_revision.content` is JSONB and has no Git commit reference in the current DDL;
+- legacy `ai.project_document` / `ai.document_revision` is Git-backed, but is a shared compatibility container used by multiple Platform/knowledge paths;
+- current `kb.document_revision` and `projc.document_revision` store Markdown content in PostgreSQL; their Git-backed forms are target-state designs, not implemented facts;
+- PC's current document revision is likewise PostgreSQL-backed, with PCGIT recorded as a deferred target.
+
+This exposes a cross-domain authority mismatch against the governing Markdown + Git body-authority principle. Do not solve it by adding another generic document table to WorkPackage, by pointing WorkPackage at PC/ProjC document tables, or by treating the current KB table as Git-backed.
+
+Before F-11 can close, the design must select one canonical Git-backed document identity/revision adapter for Design / WorkPackage specifications, define how Design Revision metadata pins that immutable document revision (commit SHA + content hash + path/doc key), and define the migration/compatibility boundary with the legacy `ai.project_document` adapter and KB/PC/ProjC target states. The existing `design.design_revision` JSONB body must not remain a second editable authority if Git is selected as canonical.
+
+**Disposition:** OPEN — requires a cross-domain document-authority design decision and exact physical adapter selection. This is not safely resolvable by WorkPackage-only DDL.
+
+### 9.6 Migration execution and operational gate
+
+Current source confirms that `apps/pm-api/src/main.rs` executes `sqlx::migrate!("../../migrations").run(&pool)` during API startup, and the workspace pins SQLx 0.8. Thus migrations are startup-coupled and fail-fast rather than a separately operated deployment step.
+
+`CREATE INDEX CONCURRENTLY` cannot run inside a transaction block. Before choosing it, verify the exact SQLx 0.8 migration parser/runtime behavior for non-transactional migrations, and prove startup/retry behavior on a disposable PostgreSQL instance. If this cannot be safely guaranteed, use a separately operated maintenance-window index build or another explicitly staged strategy; do not silently put a concurrent index statement into the default transactional migration path.
+
+The exact production lock budget, table sizes, index build duration, FK validation duration and live schema drift remain unverified because this review has not inspected a live database.
+
+**Disposition:** OPEN — migration strategy and operational budgets must be evidenced before DDL freeze.
+
+### 9.7 Updated gate summary
+
+| Finding | Updated disposition |
+|---|---|
+| F-01 Owner cardinality | RESOLVED BY OWNER — exactly one active human Accountable Owner from creation |
+| F-03 criterion-scoped evidence | Design-level resolution specified; carry into executable DDL |
+| F-04 legacy baseline state | Design-level resolution specified; carry into executable DDL |
+| F-05 Task compensation | Preferred transaction-level resolution specified; implementation test required |
+| F-07 DAG serialization | Database project-lock + recursive cycle guard remains mandatory |
+| F-08 Task Primary assignment | Both-side deferred checks and all producer rollout remain mandatory |
+| F-09 Owner eligibility | Race-safe active-human guard + deferred exactly-one check remain mandatory |
+| F-10 TaskPlan identity | WorkPackage identity must be hashed and materialized atomically |
+| F-11 canonical document adapter | OPEN — cross-domain authority and physical adapter not selected |
+| F-12 reopen/re-accept idempotency | Design-level lifecycle resolution specified; exact approval FK remains to verify |
+| F-13 temporal overlap | Parent lock + database overlap guard remains mandatory |
+| F-14 outcome evidence guard | Single guarded transition boundary remains mandatory |
+| Migration strategy | OPEN — SQLx non-transactional behavior and production lock budgets unverified |
+
+**Disposition remains: NOT READY FOR EXECUTABLE DDL FREEZE.** F-03/F-04/F-05/F-12 now have concrete review-level resolutions, but F-11 and migration operations remain blocking. No source code, SQL migration, live database or implementation Task was changed or created by this addendum.
