@@ -164,7 +164,7 @@ Add a producer matrix with exact source symbol, whether it creates a Task or onl
 
 1. DEV-PLAN-002 V1.0: **NOT READY FOR IMPLEMENTATION APPROVAL**.
 2. Apply the corrections in F-01 through F-07 to a revised proposed specification.
-3. Re-review the revised specification against the exact source HEAD before any implementation Task is activated.
+3. V1.1 was subsequently approved by the Owner as the implementation design baseline on 2026-12-08. Before implementation, complete executable DDL/FK and exact-head compatibility review, then create and explicitly activate a separately scoped implementation Task.
 4. Keep DEV-TASK-028 Proposed/inactive.
 5. No AI-PM source, schema, migration, API, MCP, UI or Outbox runtime change is authorized by this review.
 
