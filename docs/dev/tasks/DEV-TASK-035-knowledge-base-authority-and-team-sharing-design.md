@@ -64,3 +64,7 @@ KB owns its canonical design artifacts. Shared cross-domain semantics are propos
 ## Authorization boundary
 
 Design only. Source changes, migration, PR, merge, deployment, release and data operations require separate authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
