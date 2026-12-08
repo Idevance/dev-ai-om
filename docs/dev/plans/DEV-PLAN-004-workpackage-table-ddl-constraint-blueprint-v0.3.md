@@ -76,7 +76,7 @@ The migration foundation must add these exact unique tuples before referencing F
 | `ai.change_proposal` | UNIQUE (tenant_id, project_id, id) |
 | `governance.approval_request` | UNIQUE (tenant_id, project_id, id) |
 
-Do not add a duplicate project anchor to `core.project`; `UNIQUE(tenant_id,id)` already exists. Do not assume that two different two-column unique keys imply a three-column unique key. Design/ADR anchors are intentionally excluded from this WorkPackage migration foundation: no table in the 14-table graph references them through a typed FK. Evidence-domain references are validated by their source adapter. Reintroduce those anchors only with an approved typed relation and explicit scope change.
+Do not add a duplicate project anchor to `core.project`; `UNIQUE(tenant_id,id)` already exists. Do not assume that two different two-column unique keys imply a three-column unique key. Design/ADR anchors are intentionally excluded from this WorkPackage migration foundation: no WorkPackage table references them through a typed FK. Evidence-domain references are validated by their source adapter. Reintroduce those anchors only with an approved typed relation and explicit scope change.
 
 ### 2.3 Revision and current-pointer convention
 
@@ -427,7 +427,7 @@ This adds the criterion identity absent from the earlier V0.1 logical sketch; it
 
 ## 4. Required cross-domain FK foundation
 
-The following anchors are additive prerequisites and must be installed before the 14 tables' referencing constraints:
+The following anchors are additive prerequisites and must be installed before the 18 tables' referencing constraints:
 
 ```sql
 -- Existing core.project UNIQUE (tenant_id,id) is reused.
@@ -591,9 +591,9 @@ Approval decision replay must return the previously persisted acceptance receipt
 
 ## 8. Open implementation-time decisions (not Owner questions unless semantics change)
 
-1. Exact source-domain evidence registry and adapter contract for each evidence_domain/evidence_type.
-2. Whether evidence invalidation is represented as append-only retraction rows in the same table or a dedicated evidence-event table.
-3. Whether existing Milestone verdict/acceptance schema can be extended without parallel semantics; inspect all current tables before authoring final DDL.
+1. Exact source-domain evidence adapter contract for each evidence_domain/evidence_type.
+2. **Resolved by DEV-PLAN-006 V0.2:** evidence invalidation uses a dedicated append-only `work_package_evidence_invalidation` table; do not collapse it into mutable evidence-row status or a generic event log.
+3. Keep WorkPackage Outcome, Task delivery-review verdicts and Milestone acceptance as separate aggregates/tables. Inspect all existing tables before final DDL to ensure no existing Task verdict or generic approval table is reused with conflicting semantics.
 4. Exact DB function/trigger split and privilege model, including direct DML permissions.
 5. Whether all root/document identity writes can share the existing Git document coordination service without creating a second document store.
 6. Exact advisory lock key derivation and concurrency benchmark.
@@ -607,14 +607,14 @@ If any item changes a confirmed domain semantic, stop and request Owner decision
 ## 9. Authority and readiness
 
 - DEV-PLAN-002 V1.1 remains the original 14-table baseline; DEV-PLAN-006 V0.2 is the approved additive 14→18 extension.
-- DEV-PLAN-003 V0.2 remains a proposed technical package.
+- DEV-PLAN-003 V0.2 remains a historical 14-table proposed technical package and must be reconciled/superseded before executable DDL freeze.
 - This DEV-PLAN-004 V0.3 is a proposed consolidated table/constraint blueprint only.
 - No migration number is reserved.
 - No implementation Task is created or activated.
 - No AI-PM source code, SQL or database was changed.
 - No live DB catalog, data, tests or staging environment was inspected.
 
-**Disposition: PROPOSED TABLE DDL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
+**Disposition: PROPOSED 18-TABLE TABLE DDL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
 
 
 ## 9. Current implementation alignment (DEV-REVIEW-005)
