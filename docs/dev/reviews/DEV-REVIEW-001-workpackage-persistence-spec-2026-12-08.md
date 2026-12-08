@@ -10,6 +10,23 @@
 - Scope: persistence model, migration sequencing, PostgreSQL invariants, Task producer coverage, Milestone acceptance integration and WorkObjectEntry compatibility.
 - Method: inspected the current migration tree and relevant SQL/Rust source files; cross-checked the proposed specification and its authority boundaries. No source writes, database execution, migration rehearsal or test execution was performed.
 
+## Context loaded and evidence provenance
+
+- Repository policy: `AGENTS.md` and `docs/governance/feature-development-workflow.md` from `dev-ai-om/main @ 8b42abe87645006485325af7352e46b180db83f3`.
+- Cognition context: `docs/cognition/README.md`, `loading-policy.md`, `kb.md`, `project-cognition.md`, `product-cognition.md` and `authoring-standard.md`. These documents cite an older AI-PM context baseline (`c966f7ca421691e0676ccd965f38b81b46a35fa5`); they were used only for domain-boundary orientation, not as evidence of current code behavior.
+- Domain decision and existing producer inventory: `docs/dev/decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md` §17 and §19–20, read at the same `dev-ai-om/main` baseline. The Owner-confirmed model remains authoritative; this review does not reopen it.
+- Current implementation evidence was re-read at `ai-pm/master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d`. The current migration chain consists of the squashed `0001_baseline.sql` plus follow-up migrations `0002`–`0062`.
+
+### Source evidence index
+
+- [Migration baseline](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql) — Requirement, Task, Milestone, principal and existing key/FK definitions.
+- [WorkObjectEntry migration](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0051_pa05_work_item.sql) — current `core.work_item` target-type CHECK.
+- [Task command executor](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/command_executor/executor.rs) — single/batch command paths and `sign_acceptance` transaction.
+- [TaskPlan materialization](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/task_plan.rs) — direct Task INSERT and current `PlanTaskDraft` contract.
+- [Shared Task creation service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/pm_write/task.rs) — REST/Discovery shared create path.
+- [Repository import proposal](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_import/proposal.rs) — proposal/approval creation; no direct `delivery.*` writes, approved Task creation converges on `CreateTasks`.
+- [SignAcceptance red-line tests](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/tests/command_executor.rs) — AI actor rejection and trusted human approval path.
+
 ## Executive conclusion
 
 **DEV-PLAN-002 V1.0 is not ready to be approved as an implementation specification.** The overall domain decomposition is coherent and the proposed additive-first rollout is directionally sound, but several database invariants could be bypassed, and two existing implementation boundaries are not fully accounted for.
