@@ -19,7 +19,7 @@ This contract defines application-service boundaries and transactional behavior 
 
 Authority order:
 
-1. DEV-DECISION-003 §§17, 23 and 24 — confirmed business rules.
+1. DEV-DECISION-003 §§17, 23, 24, 25 and 26 — confirmed business rules.
 2. DEV-PLAN-002 V1.1 — approved logical persistence baseline.
 3. DEV-PLAN-005 — proposed application-service contract, pending Owner approval.
 4. DEV-PLAN-004 / 003 — proposed physical implementation designs.
@@ -278,7 +278,7 @@ Contract:
 
 ## 11. Remaining gates before executable DDL freeze
 
-| Gate | Status after V0.2 | Required closure |
+| Gate | Status after V0.3 | Required closure |
 |---|---|---|
 | Outcome reopen semantics | **Closed by Owner** | DEV-DECISION-003 §24 |
 | Evidence invalidation semantics | **Business rule closed; physical design open** | Approve invalidation event representation and source-adapter registry |
@@ -331,7 +331,7 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 
 - DEV-PLAN-002 V1.1 remains the Owner-approved logical persistence baseline.
 - DEV-PLAN-003 V0.2 and DEV-PLAN-004 V0.2 remain proposed technical designs.
-- This DEV-PLAN-005 V0.2 is proposed and **not approved**.
+- This DEV-PLAN-005 V0.3 is proposed and **not approved**.
 - The Owner-approved outcome reopening decision is recorded in DEV-DECISION-003 §24. Broad project-member collaboration authorization is recorded in DEV-DECISION-003 §25–26.
 - No source code, SQL, database schema, migration, REST/MCP/UI/Outbox runtime, production database or deployment was changed.
 - No migration number was allocated.
