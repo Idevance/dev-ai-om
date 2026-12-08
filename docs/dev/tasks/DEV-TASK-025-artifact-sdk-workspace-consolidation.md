@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-025`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Completed — implementation merged on 2026-12-08**
+- Status: **Completed**
+- Authorization: **Authorized** — bounded SDK workspace consolidation; implementation and merge were explicitly authorized and completed; no further publication/deployment authority is implied
+- Last Updated: `2026-12-09`
+- Execution Links: [AI-PM PR #53](https://github.com/Idevance/ai-pm/pull/53) (merged); [Artifact Service PR #36](https://github.com/Idevance/artifact-service/pull/36) (merged); final merge commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
