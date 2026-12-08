@@ -44,7 +44,23 @@ The product rename has moved the public Rust SDK target prefix from the historic
 
 These are independent repository changes. Do not merge consumers ahead of the corresponding package changes without the temporary source patch/registry plan. Do not publish crates or create releases merely because rename PR CI is green. The npm package `@cognivance-sem/ops-client` is not a Rust SDK and remains outside the current Rust crate rename scope documented by SEM PR #36.
 
-## 4. Brand migration residuals
+## 4. Public brand-alignment PRs
+
+The public-facing README updates are isolated from internal technical identifiers and are proposed through separate PRs:
+
+| Repository | PR | Change |
+|---|---|---|
+| AI-PM | [#49](https://github.com/Idevance/ai-pm/pull/49) | Public Idevance identity, five-Project hierarchy and SDK consumer dependency switch |
+| SEM | [#36](https://github.com/Idevance/sem/pull/36) | Idevance SEM public README identity, included with Rust SDK rename |
+| Artifact | [#36](https://github.com/Idevance/artifact-service/pull/36) | Idevance Artifact Service public README identity, included with Rust SDK rename |
+| Runner / Windows | [#11](https://github.com/Idevance/window-runner/pull/11) | Windows Runner public README identity |
+| Runner / Linux | [#20](https://github.com/Idevance/linux-runner/pull/20) | Linux Runner public README identity |
+| LMMS | [#72](https://github.com/Idevance/infra/pull/72) | LMMS Project public README identity |
+| MCP integration | [#11](https://github.com/Idevance/mcp/pull/11) | Idevance MCP supporting-integration identity; not a sixth Project |
+
+These PRs do not rename internal package scopes, Compose project names, service IDs, namespaces, database objects, deployment resources or historical document paths. README-only changes are not a release or deployment.
+
+## 5. Brand migration residuals
 
 The Organization/repository mapping is now Idevance, and the SDK migration PRs use the `idevance-` prefix. Product-facing source documentation is not yet fully aligned:
 
@@ -67,7 +83,7 @@ These are observed documentation/metadata facts, not a statement that every inte
 
 This boundary is a recommendation, not a completed architecture decision. The product owner must confirm whether the Idevance rebrand is documentation/public SDK only or also includes internal technical identifiers.
 
-## 5. Important distinctions
+## 6. Important distinctions
 
 - A source pin identifies what was inspected; it is not a release version.
 - An open PR is not merged implementation, even when its CI is green.
@@ -76,7 +92,7 @@ This boundary is a recommendation, not a completed architecture decision. The pr
 - The current source pins do not establish that the deployed service versions match the repositories.
 - Product-level PC and product-wide KB ownership remain architecture gaps in the inspected AI-PM implementation.
 
-## 6. Next work
+## 7. Next work
 
 1. Complete independent review and merge decisions for SEM #36 and Artifact #36; then publish the new package identities under the separately approved release process.
 2. Open/review the AI-PM consumer dependency branch after confirming both SDK publication/registry readiness and the temporary `[patch.crates-io]` removal plan.
