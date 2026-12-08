@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-021`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `VALIDATION`
-- Status: **Proposed — validation plan only; awaiting Owner activation and prerequisite gates**
+- Status: **Proposed**
+- Authorization: **Not Authorized** — validation planning only; actual host execution, credential use, environment mutation, Runner installation, deployment or production-like testing requires separate authorization
+- Last Updated: `2026-12-09`
+- Execution Links: None — validation has not been dispatched or executed
 - Priority: P0 (end-to-end execution acceptance prerequisite; not a severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
