@@ -126,3 +126,12 @@ This update does not change the overall baseline status: the full capability inv
 ## Related cross-repository baseline
 
 See [AI-PM Ecosystem Baseline V1.0 — Draft](ai-pm-ecosystem-baseline-v1.0-draft.md) for the seven-repository authority map, historical lineage, current integration status, execution/delivery chain, critical gates and candidate milestone order. This remains a draft pending independent review and Owner approval.
+
+
+## Project Bootstrap audit — 2026-12-08
+
+The [Project Cognition Bootstrap Current-State Audit](audits/PROJECT-COGNITION-BOOTSTRAP-CURRENT-STATE-2026-12-08.md) traces the current create-project behavior at ai-pm commit `3354921c992171343e7c285043942ee856327588`.
+
+Key qualification: Project bootstrap already creates PC Profile/Vision identity skeletons in the core transaction. It does not invoke ProjC or KB initialization. ProjC is populated through repository-analysis workflows; KB Document and Memory lifecycles remain separate. Legacy `ai.project_knowledge` is still active and must be reconciled before any migration or dual-write.
+
+DEV-TASK-027 is Active for discovery, analysis and design only. No source/schema/data changes are authorized.
