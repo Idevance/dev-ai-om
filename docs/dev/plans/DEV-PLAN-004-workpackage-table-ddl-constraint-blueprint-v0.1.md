@@ -437,6 +437,10 @@ ALTER TABLE ai.project_document
   ADD CONSTRAINT uq_project_document_tenant_project_id
   UNIQUE (tenant_id, project_id, id);
 
+ALTER TABLE ai.project_document
+  ADD CONSTRAINT uq_project_document_tenant_project_id_doc_key
+  UNIQUE (tenant_id, project_id, id, doc_key);
+
 ALTER TABLE ai.document_revision
   ADD CONSTRAINT uq_document_revision_tenant_project_document_id
   UNIQUE (tenant_id, project_id, document_id, id);
