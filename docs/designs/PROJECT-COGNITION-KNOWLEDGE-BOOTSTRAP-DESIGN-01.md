@@ -123,12 +123,13 @@ Do not infer `not_applicable` solely from an empty table.
 Each Repository is an independent technical-evidence stream.
 
 1. Bind Repository to Project after project-scoped authorization.
-2. Verify the remote and capture the exact observed HEAD.
-3. If HEAD advances, create or enqueue a snapshot-intake operation pinned to that commit.
-4. Create source/evidence and candidate KB Document/Revision and ProjC objects through the existing analysis path.
-5. Keep generated objects as drafts/candidates.
-6. Create a ProjC Proposal through the existing governed path.
-7. Publish only after the existing human approval/publication gate succeeds.
+2. Verify the remote and capture the exact **observed** HEAD.
+3. Preserve the distinction between observed remote HEAD and the user's **selected/confirmed analysis commit** (`selected_commit`). Existing analysis code prefers `selected_commit ?? head_commit_sha`; a newly observed commit is not automatically the accepted project baseline.
+4. A newly observed HEAD that requires adoption must surface as `waiting_for_human` and use the existing repository-version confirmation flow. Only analyze against the effective accepted anchor defined by the current Repository contract.
+5. Submit the snapshot-intake operation pinned to that exact effective commit, then create source/evidence and candidate KB Document/Revision and ProjC objects through the existing analysis path.
+6. Keep generated objects as drafts/candidates.
+7. Create a ProjC Proposal through the existing governed path.
+8. Publish only after the existing human approval/publication gate succeeds.
 
 Per-Repository state derivation:
 
@@ -137,9 +138,10 @@ Per-Repository state derivation:
 | No Repository binding | `not_applicable` if scope explicitly excludes repositories; otherwise repository discovery remains undetermined/not_started | Do not create empty technical objects |
 | Bound, not verified | `not_started` or `in_progress` according to active verify operation | Do not analyze without a verified commit anchor |
 | Verified, no snapshot intake | `blocked` if a durable submission failure exists; otherwise `not_started` / queued | Preserve observed and selected commit separately; expose an explicit retry only when the failed operation is identifiable |
-| Snapshot/analysis in progress | `in_progress` | Idempotent operation per Repository + commit + mode |
-| Draft candidates / pending Proposal | `in_progress` (awaiting human decision) | Do not report formal cognition as published |
-| Published against current verified commit | `completed` for that Repository's current analyzed snapshot | Preserve publication and provenance |
+| Snapshot/analysis in progress | `in_progress` | Derive from accepted intake/report state; preserve existing verify/confirm/manual-analysis idempotency key families |
+| Draft candidates without a submitted Proposal | `in_progress` only while analysis is still running; otherwise show the actual draft state without claiming publication | A draft is not a formal cognition publication |
+| Pending Proposal requiring a human decision | `waiting_for_human` | Do not report formal cognition as published |
+| Published against the current selected/confirmed analysis anchor | `completed` for that Repository's accepted analyzed snapshot | Preserve publication and provenance |
 | Observed HEAD advances but has not been selected/confirmed | `waiting_for_human` on Repository adoption; keep the prior selected-commit cognition as the current accepted baseline | Do not silently analyze/publish against an unadopted commit |
 | Selected/confirmed analysis anchor advances beyond published analysis commit | stale/refresh-needed; `in_progress` only after a refresh is actually accepted | Keep prior publication historical; never silently rewrite it |
 
