@@ -121,7 +121,7 @@ The following exact-head observations supersede earlier PR #28 status statements
 - R3-01 claim/release lock-order and deadlock review: PASS.
 - R3-02 per-Runner resource-report retention concurrency review: PASS.
 - Exact-head CI run [47859635196](https://github.com/luqizheng/smark-sem/actions/runs/47859635196) and contract validation run [47859635294](https://github.com/luqizheng/smark-sem/actions/runs/47859635294) succeeded.
-- Independent review evidence is recorded in [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md) and implementation record [DEV-TASK-023](../tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
+- Independent review evidence is recorded in [SEM Data Channel V1 R3 Independent Source Review](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md) and implementation record [DEV-TASK-023](../tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
 - These results establish R3 review/CI on the exact PR head only. PR #28 remains Draft/unmerged; protocol Owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), wire-freeze and merge remain open. Linux/Windows Data Channel clients and host/daemon wiring remain absent; real Runner-to-Harness E2E remains unproven.
 
 ### Discovery completion boundary — Owner-approved 2026-12-08
