@@ -92,7 +92,7 @@ The following reports are present and should be treated as the existing audit co
 - DEV-TASK-001 through DEV-TASK-006 — discovery contracts and execution notes.
 
 Important task-register reconciliation:
-- DEV-TASK-004/005/006 still contain `Evidence report: pending` in their task headers, while DEV-TASK-018 and the capability audit directory now contain relevant completed audit tranches. Their task metadata and completion criteria have not yet been reconciled with those reports.
+- DEV-TASK-004/005 now link to the shared Artifact/LMMS audit and the 2026-12-08 evidence refresh; their tasks remain Active pending independent review and authoritative registry/runtime evidence. DEV-TASK-006 still has `Evidence report: pending` and requires its task metadata to be reconciled with the existing MCP audit.
 - DEV-TASK-002/003 retain explicit open protocol, host integration and real E2E gates; their audit reports do not close those gates.
 - DEV-TASK-018 remains In progress and its own acceptance criteria require independent review and reproducibility. It is not complete merely because the tranche reports exist.
 
