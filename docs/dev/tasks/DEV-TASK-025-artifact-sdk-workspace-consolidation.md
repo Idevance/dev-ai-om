@@ -3,22 +3,22 @@
 - Task ID: `DEV-TASK-025`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Proposed — inactive pending ADR approval and explicit Owner activation**
+- Status: **Completed — implementation merged on 2026-12-08**
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
 - Related ADR: [ADR-IDE-001 — AI-PM Repository, SDK and Frontend Boundaries](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/smark-pm-architecture-decisions/ADR-IDE-001-ai-pm-repository-boundaries-v1.0.md)
-- Related upstream: [Artifact Service PR #36](https://github.com/Idevance/artifact-service/pull/36), [AI-PM PR #49](https://github.com/Idevance/ai-pm/pull/49)
+- Related upstream: [Artifact Service PR #36](https://github.com/Idevance/artifact-service/pull/36) (merged), [AI-PM PR #53](https://github.com/Idevance/ai-pm/pull/53) (merged)
 
 ## 1. Objective
 
-After ADR-IDE-001 is approved and this Task is explicitly activated, move the AI-PM-consumed `idevance-artifact-client` crate into the AI-PM Cargo Workspace so SDK and consumer changes can be developed, tested and debugged together.
+The completed migration moved the AI-PM-consumed `idevance-artifact-client` crate into the AI-PM Cargo Workspace so the SDK and its consumers can be developed, tested and debugged together.
 
 The Artifact Service server and service-owned contract crate remain in the Artifact Service repository.
 
 ## 2. Mandatory package-name resolution
 
-The Owner confirmed on 2026-12-08 that `idevance-artifact-client` is the correct client SDK package name. Current AI-PM PR #49 and Artifact Service PR #36 use `idevance-artifact-client` for the client crate and `idevance-artifact-contract` for the separate contract crate.
+The Owner confirmed on 2026-12-08 that `idevance-artifact-client` is the correct client SDK package name. AI-PM PR #53 and Artifact Service PR #36 use `idevance-artifact-client` for the client crate and `idevance-artifact-contract` for the separate contract crate.
 
 Package identity is resolved: use `idevance-artifact-client` as the Cargo package name. Do not use `idevance-artifact-sdk` and do not rename the Cargo package, Rust library target or public import path.
 
@@ -59,6 +59,13 @@ Package identity is resolved: use `idevance-artifact-client` as the Cargo packag
 
 ## 7. Dependencies and authorization
 
-- Dependency: ADR-IDE-001 approval. Package-name resolution is complete: `idevance-artifact-client`.
-- This Task is Proposed and inactive. Its creation does not authorize source edits, commits, pushes, PR creation, merge, publication or deployment.
-- Implementation requires explicit Owner activation and must follow the repository's Git authorization discipline.
+- Dependency: ADR-IDE-001 was approved on 2026-12-08. Package-name resolution is complete: `idevance-artifact-client`.
+- Owner explicitly activated this Task on 2026-12-08. Implementation and merge were separately authorized and completed within the stated scope.
+
+## 8. Completion evidence
+
+- AI-PM implementation PR [#53](https://github.com/Idevance/ai-pm/pull/53) merged on 2026-12-08; merge commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- Artifact Service upstream naming PR [#36](https://github.com/Idevance/artifact-service/pull/36) merged; merge commit `c276c3cc6535230a626a849a64178e6d5e8f814f`.
+- SDK crate `idevance-artifact-client` is now a separately testable crate under `ai-pm/crates/`; service-owned `idevance-artifact-contract` remains in Artifact Service.
+- AI-PM PA-07 #333 and PA-08 #399 passed on implementation HEAD `b71209a0ebfa63a0f59ef624b278075686666af8` (10/10 jobs).
+- Follow-up: publish the service-owned Artifact contract crate and retire the duplicate client SDK source; tracked separately.
