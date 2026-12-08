@@ -7,6 +7,7 @@
 ## Owner-confirmed working directions (formal approval pending)
 
 - [DEV-DECISION-001 — Conversation as a Source of Governed Work](DEV-DECISION-001-conversation-to-work-intelligence.md) — Conversation 是工作上下文来源，不是 Task；AI-PM 应识别带来源的类型化候选对象。
-- [DEV-DECISION-002 — Repository Reuse, Task Worktree Isolation and Authorized Cleanup](DEV-DECISION-002-repository-workspace-lifecycle.md) — 复用 Repository Clone、Task 独立 Worktree；AI-PM 授权回收，Runner 执行并验证。\n- [DEV-DECISION-003 — Requirement, WorkItem and Milestone Model](DEV-DECISION-003-requirement-workitem-milestone-model.md) — Owner-confirmed AI-native work model; distinguishes the product WorkItem aggregate from the existing `core.work_item` registry. Implementation mapping remains under DEV-TASK-027 audit.
+- [DEV-DECISION-002 — Repository Reuse, Task Worktree Isolation and Authorized Cleanup](DEV-DECISION-002-repository-workspace-lifecycle.md) — 复用 Repository Clone、Task 独立 Worktree；AI-PM 授权回收，Runner 执行并验证。
+- [DEV-DECISION-003 — Requirement, WorkPackage and Milestone Model](DEV-DECISION-003-requirement-workitem-milestone-model.md) — Owner-confirmed AI-native work model; distinguishes the product WorkPackage aggregate from the existing `core.work_item` registry (WorkObjectEntry). Implementation mapping remains under DEV-TASK-027 audit.
 
 这些记录是开发管理层的工作方向，不替代正式产品/架构审批，也不授权实现或破坏性操作。
