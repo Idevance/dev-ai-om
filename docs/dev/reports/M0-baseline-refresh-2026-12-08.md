@@ -167,3 +167,18 @@ No new executable Task is created by this report. No Milestone is activated.
 - No secrets or credential values were read. No repository settings, Actions secrets, Environments, package permissions, production services or deployed images were inspected.
 - No code, schema, migration, runtime configuration, permission, PR state, release, tag, package or deployment was changed.
 - Goal/Plan/Milestone activation and all formal approvals remain human-owned.
+
+
+## Artifact Service PR lifecycle refresh — 2026-12-08
+
+Following the initial baseline refresh, Artifact Service PR lifecycle facts changed:
+
+| PR | Current exact head / merge | Exact-head validation | Disposition |
+|---|---|---|---|
+| [#33 heartbeat lifecycle fix](https://github.com/luqizheng/smark-artifact-service/pull/33) | Merged at d7c5421ba3947a7dc968057ab59a6fb3ca10493a; PR head cbd1738d42675ab59a428660cb071e1710dfa3b3 | [CI 47871439328](https://github.com/luqizheng/smark-artifact-service/actions/runs/47871439328), 3/3 jobs passed | Merged; deployment/runtime not inferred |
+| [#30 AS-SIMPLIFY-01](https://github.com/luqizheng/smark-artifact-service/pull/30) | Current head 4a169e249ffcc759e95690929dadfb52da455c2a; synchronized with main d7c5421ba3947a7dc968057ab59a6fb3ca10493a; 16 ahead / 0 behind | Previous head 50e1e5e CI [47639438333](https://github.com/luqizheng/smark-artifact-service/actions/runs/47639438333) passed; no run/status observed for current head | Draft; exact-current-head CI required before Ready/Merge |
+| [#34 public distribution migration](https://github.com/luqizheng/smark-artifact-service/pull/34) | Draft at 87bf83d46cb4bb3cfcb2e757416d697fb2b7cb87 | [CI 47981184404](https://github.com/luqizheng/smark-artifact-service/actions/runs/47981184404) passed | Reviews COMMENTED only; no publication performed; release authorization remains separate |
+
+PR #33 is a Worker task-lifecycle fix only; it does not prove a deployed Worker restart/lease-recovery scenario. PR #30 removes only the unused generic IdempotencyStore port/adapter/DI wiring; the dedicated transactional create ports and artifact.idempotency_record table remain. PR #34 is a software-distribution proposal, not an Artifact runtime acceptance or release.
+
+The refreshed state does not close DEV-TASK-004: Grant/API tenant-scoping, cross-service partial-commit/orphan recovery, Delivery/Review/Acceptance provenance and live runtime facts remain open. No secrets, repository Environment settings, package permissions, deployed services or production data were inspected.
