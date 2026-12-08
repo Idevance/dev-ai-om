@@ -59,3 +59,7 @@ PC owns its schema/API design. It may define references to Product/Project/ProjC
 ## Authorization boundary
 
 Registration and design only. Implementation, migration, PR, merge, deployment and release require separate Owner activation/authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
