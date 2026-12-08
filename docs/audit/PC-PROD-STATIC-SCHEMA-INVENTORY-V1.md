@@ -10,6 +10,8 @@
 
 > **Authorization boundary:** This is a static review of repository migrations, design DDL, source references and dated audit artifacts only. No database was queried. It authorizes no runtime inventory, export, DDL/DML, backfill, migration, dual-write, deployment, publication or cutover. PC-01A §6.7 remains effective until separately superseded by the Owner.
 
+Related detailed mapping: [PC-PROD Table Migration Mapping V1](PC-PROD-TABLE-MIGRATION-MAPPING-V1.md) — per-table disposition, all 39 PC-internal FK edges, external FK families, and target constraint/trigger requirements.
+
 ## 1. Executive findings
 
 1. The Project-to-Product scope transition is a **whole-domain ownership migration**, not a `project_id` → `product_id` column rename.
