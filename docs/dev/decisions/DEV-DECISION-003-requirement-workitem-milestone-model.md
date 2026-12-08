@@ -426,3 +426,14 @@ The `OutboxAppend` port accepts arbitrary event type/payload and `PgOutboxAppend
 ### 20.4 WorkPackage event design gate
 
 Before introducing WorkPackage events, define one contract source of truth that captures required producer and consumer fields (including consumer-only routing refs), validate the payload at the producer boundary, explicitly write the event version, and test: producer payload contract, consumer required-field contract, duplicate delivery, retry/replay, unknown version, and same-transaction rollback. Event names must not be enabled until real producer and consumer implementations both exist. This does not change the confirmed Domain Model V1.0 baseline; it adds an implementation quality gate.
+
+
+## 19. Companion persistence and migration specification — Proposed
+
+The Owner-confirmed Domain Model V1.0 rules in §17 have been translated into a technical persistence proposal:
+
+- [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md).
+
+DEV-PLAN-002 specifies the proposed WorkPackage aggregate/revision model, typed relations, responsibility history, Task Primary WorkPackage enforcement, Milestone acceptance revisions/evidence, additive migration stages, backfill, rollout gates, rollback and test requirements.
+
+**Status and authority:** DEV-PLAN-002 is Proposed and requires independent review and Owner approval before implementation. It does not amend or weaken §17, authorize schema/code changes, activate an implementation Task, or authorize production migration. If technical review finds a conflict with §17, return an explicit decision request; do not silently alter the confirmed domain rules.
