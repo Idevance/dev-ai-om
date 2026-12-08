@@ -171,3 +171,49 @@ No live inventory query, backfill write, ProjC re-analysis or KB publication is 
 ### Runtime inventory boundary
 
 The `Idevance/dev-ai-om` repository is the development-management/documentation home; its existence does not establish a corresponding AI-PM runtime `core.project`. The inventory must discover runtime Project IDs from the target AI-PM instance and must not infer them from GitHub repository registrations.
+
+
+## 12. AUDIT-00 completion — runtime inventory (2026-12-08)
+
+**Completed; read-only guarantee verified.** The report is [DEV-TASK-027 Existing Project Inventory](../reports/DEV-TASK-027-existing-project-inventory-2026-12-08.md).
+
+- Target: local Docker stack `ai-pm-uiux-r1-0`, PostgreSQL 16.16, database `aipm`, non-production development/acceptance environment.
+- Runtime connection was matched against the running `pm-api` container's `DATABASE_URL`; alternative candidate databases/test containers were excluded.
+- Read-only guarantee: session `default_transaction_read_only=on` plus explicit read-only transactions; a CREATE TABLE write probe was rejected. No DML/DDL, Verify, Analyze, publication or other data-changing operation was performed.
+- Inventory: one real runtime Project, `R10AUD` (`e66bea60-ca25-4a15-b16d-1b6e1b4b2d2c`).
+- PC: two Profile/Vision identity skeletons, zero revisions/versions/proposals/evidence.
+- Repository/ProjC: zero Repository bindings and zero ProjC rows; valid `no_repository` state.
+- KB: zero Documents/Revisions/Memories/Sources/Indexes; valid `no_source` state.
+- Legacy: zero rows in cognition_run/item/project_knowledge, while source routes and consumers remain active.
+- Data quality: no observed orphan, duplicate singleton, cross-tenant mismatch or dangling evidence.
+- Classification: R10AUD = `partially_initialized` as an inventory label, not a failure or repair target. **Zero Projects require data repair in this inspected environment.**
+- Limits: only one local development/acceptance environment and one Project; runtime commit `7fc02cc7` is 161 commits behind the source-audit baseline; do not generalize to other environments.
+
+No reconciliation/backfill Task is warranted from this evidence. R10AUD must not be automatically bound to a Repository or seeded with KB content.
+
+## 13. DESIGN-01 / VALIDATION-01 completion — draft artifacts (2026-12-08)
+
+Drafts created:
+
+- [Project Cognition and Knowledge Bootstrap Contract — Design-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md)
+- [Project Cognition and Knowledge Bootstrap — Validation-01 Matrix](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-VALIDATION-01.md)
+
+Design direction:
+- Preserve the existing same-transaction Project + PC Profile/Vision skeleton bootstrap.
+- Treat PC skeleton as identity baseline, not populated/published product cognition.
+- Derive ProjC independently per Repository from verified, commit-pinned snapshots; no Repository is a valid state.
+- Keep KB source-driven; no empty Document/Memory and no automatic duplication of Requirements/Tasks.
+- Reuse S01 InitItem/read-model conventions; do not add a duplicate universal initialization entity or a misleading Project-wide initialized flag.
+- Make verify-success/intake-failure durably observable and idempotently retryable; first reuse existing operation/outbox mechanisms, and design new persistence only if a proven gap remains.
+- No bootstrap dual-write to Legacy; preserve existing reads pending an explicit Owner decision on the active legacy write route.
+- Keep product-wide PC and Team-shared KB ownership decisions outside this bootstrap change.
+
+Validation-01 defines positive/negative scenarios for Project creation, no-repository projects, multi-repository analysis, intake retry, ProjC human gates, KB lifecycle, Legacy coexistence, S01 read model and existing-project reconciliation. These are acceptance requirements, **not test results**.
+
+## 14. Remaining work and decision gates
+
+- **REVIEW-01 remains open.** Independent review must inspect the exact design/validation commit and source/runtime evidence, identify P0/P1 contradictions, and verify the proposed read-model and retry boundaries.
+- Frontend Project-create / Repository-verification caller trace and exact S01 InitItem source mapping still require verification against the current ai-pm default branch.
+- Re-audit current ai-pm default branch and migrations before any implementation proposal; the runtime inventory's migration 0059 / commit `7fc02cc7` is environment evidence, not the current implementation baseline.
+- Owner decisions D-01–D-06 are recorded in Design-01. No decision is implied by the draft.
+- No implementation Task is created or activated. No ai-pm source/schema/runtime changes are authorized.
