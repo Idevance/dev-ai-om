@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-039`
 - Type: `DOCUMENTATION + VALIDATION`
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — documentation-only normalization in `Idevance/dev-ai-om`; no source, database, PR lifecycle, merge, deployment or release actions
 - Last Updated: `2026-12-09`
 - Execution Links:
@@ -56,7 +56,7 @@ Owner instruction “好的，请继续” authorizes this bounded documentation
 ## 7. Status log
 
 - 2026-12-09: Created after the Task lifecycle audit identified legacy status values, missing metadata, a stale conflicting state in DEV-TASK-030, and duplicated status views. Documentation-only normalization started.
-- 2026-12-09: Status remains **In Progress / Authorized** while final inventory, metadata validation and index reconciliation are completed. No additional execution authority is granted.
+- 2026-12-09: Transitioned **In Progress → In Review** after metadata/status validation and index reconciliation. Only Owner confirmation of the DEV-TASK-009 / DEV-TASK-015 missing-record exception remains before closure. Authorization remains documentation-only; no additional execution authority is granted.
 
 
 ## 8. Execution log
