@@ -7,7 +7,7 @@
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
 - Agent Role: AI Project Manager / AI Planner
-- Evidence report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
+- Evidence report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md) + [2026-12-08 Tool / REST API Parity Matrix](../reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md)
 
 ## Objective
 
