@@ -6,13 +6,13 @@
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
 - Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - Migration impact: [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md)
-- Implementation authority: \`Idevance/ai-pm\`
+- Implementation authority: `Idevance/ai-pm`
 
 > **Decision boundary:** PC-PROD-01 approved Product-scoped PC ownership only. This document proposes the Product-level approval authority; it does not change authorization code, schema, APIs, approval records or publication behavior. PC-PROD-14 remains pending Owner approval.
 
 ## 1. Purpose
 
-PC is moving from Project ownership to Product ownership. Its formal approval gate must therefore stop deriving authority from a Project Lead or Project-scoped \`core.approver_grant\`.
+PC is moving from Project ownership to Product ownership. Its formal approval gate must therefore stop deriving authority from a Project Lead or Project-scoped `core.approver_grant`.
 
 The target governance contract must answer:
 
@@ -28,35 +28,35 @@ The target governance contract must answer:
 
 At the pinned AI-PM source baseline:
 
-- \`core.product_member\` is the Product membership authority, with \`role ∈ {owner, member}\`.
+- `core.product_member` is the Product membership authority, with `role ∈ {owner, member}`.
 - Product Owner and Product Member are two Product-local roles; Team membership does not automatically grant Product membership.
 - Product Owner controls Product lifecycle decisions and protected Owner succession/recovery rules.
 - Product Member has ordinary Product management and business-decision authority; Owner and Member are peers for those ordinary decisions.
 - Product Member cannot appoint or demote a Product Owner through the ordinary membership path.
 - Team Owner has a narrowly defined recovery/initial-appointment role; Team Owner status does not automatically make the person a Product Member or Product Cognition approver.
 
-These semantics are stated in \`crates/pm-application/src/product.rs\` and the PA Product access contract. They are the starting point for PC governance; PC must not invent a conflicting role hierarchy without an explicit Product-domain decision.
+These semantics are stated in `crates/pm-application/src/product.rs` and the PA Product access contract. They are the starting point for PC governance; PC must not invent a conflicting role hierarchy without an explicit Product-domain decision.
 
 ### 2.2 Existing PC approval semantics
 
 At the same source baseline:
 
-- \`pc.proposal\` / \`pc.approval\` form the PC-specific proposal and approval model.
+- `pc.proposal` / `pc.approval` form the PC-specific proposal and approval model.
 - Draft/submit may be initiated by AI or other permitted proposal producers; formal approval/rejection and publication require a human principal.
-- The current authorization helper requires a human principal plus either Project Lead (\`core.project_member.role='owner'\`) or an active row in \`core.approver_grant\`.
+- The current authorization helper requires a human principal plus either Project Lead (`core.project_member.role='owner'`) or an active row in `core.approver_grant`.
 - Project Lead and explicitly granted Project Approver have equal confirmation authority.
 - The same formal authorization gate is used for approval/rejection and publication.
 - The current code does not make governance level L2 an Owner-only approval role; the same formal authorization gate applies.
 - The current approval fact is hash/version anchored and immutable after decision. Proposal/approval state transitions and publication use row locks/CAS and database guards.
 
-Relevant source evidence at \`1e85c77d75cf145838f1068f3c1850fe07261f3d\`:
-- \`migrations/0040_product_membership.sql\`
-- \`crates/pm-application/src/product.rs\`
-- \`crates/pm-application/src/pc/mod.rs\`
-- \`crates/pm-application/src/pc/proposal.rs\`
-- \`crates/pm-application/src/pc/publish.rs\`
-- \`crates/pm-application/src/approver.rs\`
-- \`docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md\` (Q-PC-08)
+Relevant source evidence at `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
+- `migrations/0040_product_membership.sql`
+- `crates/pm-application/src/product.rs`
+- `crates/pm-application/src/pc/mod.rs`
+- `crates/pm-application/src/pc/proposal.rs`
+- `crates/pm-application/src/pc/publish.rs`
+- `crates/pm-application/src/approver.rs`
+- `docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md` (Q-PC-08)
 
 ### 2.3 Scope incompatibility
 
@@ -67,7 +67,7 @@ It cannot be carried forward literally because:
 1. A Product can have several linked Projects, each with a different Project Lead.
 2. A Project can contribute to more than one Product.
 3. Project Lead authority governs Project execution and Project-owned facts; it does not establish Product decision authority.
-4. \`core.approver_grant\` is keyed by \`project_id\`, and its grantee qualification is Project membership.
+4. `core.approver_grant` is keyed by `project_id`, and its grantee qualification is Project membership.
 5. Product membership is a separate aggregate and is not implied by a Product–Project link.
 
 Therefore, Q-PC-08 must be superseded for Product-scoped PC. Project Lead and Project Approver do not receive Product PC approval authority by virtue of their Project role.
@@ -98,13 +98,13 @@ Therefore, Q-PC-08 must be superseded for Product-scoped PC. Project Lead and Pr
 
 A principal is eligible to approve or reject a Product PC proposal only when all conditions hold:
 
-- \`core.principal.kind = 'human'\` and the principal is active.
-- The principal has a current \`core.product_member\` row for the exact \`product_id\`.
+- `core.principal.kind = 'human'` and the principal is active.
+- The principal has a current `core.product_member` row for the exact `product_id`.
 - The Product belongs to the same tenant as the authenticated principal/context.
 - The Product lifecycle state permits formal Product changes.
 - The action is performed through a trusted human interaction context; API key / agent / service contexts remain denied.
 
-Both \`role='owner'\` and \`role='member'\` qualify. No role hierarchy is added for ordinary PC decisions.
+Both `role='owner'` and `role='member'` qualify. No role hierarchy is added for ordinary PC decisions.
 
 ### 5.2 Approval and publication
 
@@ -140,7 +140,7 @@ If a future Product needs an external domain expert who is not a Product Member,
 - add that person as a Product Member; or
 - introduce a Product-scoped, narrowly scoped PC approval grant.
 
-Do not reuse \`core.approver_grant\`: it is Project-scoped and its current membership qualification is tied to \`core.project_member\`.
+Do not reuse `core.approver_grant`: it is Project-scoped and its current membership qualification is tied to `core.project_member`.
 
 ## 6. What happens to Q-PC-08
 
@@ -148,7 +148,7 @@ Recommended disposition:
 
 - Retire the literal rule “Project Lead OR Project Approver may approve PC” for Product-scoped PC.
 - Replace it with “active Product Member (Owner or Member) + human principal + trusted interaction context”.
-- Preserve the existing Q-PC-08 rule for any remaining Project-scoped domain that still explicitly uses \`core.approver_grant\`; do not globally rewrite Project governance.
+- Preserve the existing Q-PC-08 rule for any remaining Project-scoped domain that still explicitly uses `core.approver_grant`; do not globally rewrite Project governance.
 - Project Lead continues to approve Project-owned ProjC assertions only if and when ProjC's own approved governance policy grants that authority.
 - A Project Lead who is also a Product Member may approve Product PC in the capacity of Product Member, not because they are Project Lead.
 
@@ -156,10 +156,10 @@ Recommended disposition:
 
 The target approval record should be Product-anchored and retain at least:
 
-- \`tenant_id\`, \`product_id\`, \`proposal_id\`;
+- `tenant_id`, `product_id`, `proposal_id`;
 - proposal content hash and expected Product version number;
-- decision status, \`decided_by\`, \`decided_at\`, decision reason;
-- an auditable authority basis (for V1: \`product_member\`) and role snapshot at decision time;
+- decision status, `decided_by`, `decided_at`, decision reason;
+- an auditable authority basis (for V1: `product_member`) and role snapshot at decision time;
 - trusted interaction/client/authentication context through the existing audit mechanism.
 
 The role snapshot is historical audit metadata, not an authorization cache. Current membership must be rechecked for every new formal action.
@@ -168,9 +168,9 @@ The same Product authority rule applies to Product-level conflict resolution if 
 
 ## 8. Security and concurrency requirements
 
-1. Check \`principal.kind='human'\` from the database, not a caller-supplied claim.
+1. Check `principal.kind='human'` from the database, not a caller-supplied claim.
 2. Resolve Product tenant and lock/validate Product lifecycle in the same transaction as the decision.
-3. Check active \`core.product_member\` membership for the exact Product in the same transaction; do not authorize from a linked Project.
+3. Check active `core.product_member` membership for the exact Product in the same transaction; do not authorize from a linked Project.
 4. Lock the proposal and pending approval row; re-compute proposal hash and compare proposal/approval/member-set hashes.
 5. Enforce expected Product version CAS and one pending approval per proposal.
 6. Record decision and audit in one transaction.
@@ -194,7 +194,7 @@ The same Product authority rule applies to Product-level conflict resolution if 
 
 This proposal does not authorize:
 
-- Changing \`ensure_formal_authorized\` or any AI-PM source code.
+- Changing `ensure_formal_authorized` or any AI-PM source code.
 - Adding Product PC approval-grant tables or changing Product membership.
 - Changing PC proposal/approval schema, API, routes or UI.
 - Migrating historical approvals or treating Project approvals as Product approvals.
