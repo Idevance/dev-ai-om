@@ -1,0 +1,232 @@
+# Idevance Product Cognition Architecture V1
+
+- Status: **Proposed architecture baseline — not yet Owner-approved**
+- Version: V1.0-draft
+- Scope: Product / Product Cognition (PC) / Project Cognition (ProjC) / Knowledge Base (KB) boundaries across Idevance
+- Documentation authority: `Idevance/dev-ai-om`
+- Implementation authority: `Idevance/ai-pm`
+- Source baseline: AI-PM `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
+- Prepared: 2026-12-08
+
+> This document is a proposed cross-domain architecture. It records verified current implementation facts and recommends a target boundary. It does not approve a schema change, migration, API change, product decision or implementation task.
+
+## 1. Executive summary
+
+Idevance is modeled as one Product with five managed Projects:
+
+1. AI-PM
+2. SEM
+3. Artifact
+4. Runner (one Project containing the Windows and Linux Runner repositories)
+5. LMMS
+
+The current AI-PM implementation already has a first-class Product aggregate and Product–Project association. We must not create a second Product identity model.
+
+The architecture gap is elsewhere:
+
+- `core.product` represents Product identity, Team ownership, membership and lifecycle.
+- `core.product_project_link` associates a Product with one or more Projects.
+- PC contains product-semantic object types such as Product Profile, Product Vision, Business Domain, Business Capability and Feature Module, but the current PC persistence model is still Project-scoped: its objects, revisions, documents, versions and proposals require `project_id` and do not carry `product_id`.
+- ProjC is correctly Project-scoped and represents repository/technical facts.
+- Consequently, current PC cannot yet represent one canonical Product Cognition shared by multiple Projects without duplication or an artificial anchor Project.
+
+**Recommendation:** retain `core.product` as Product identity; make PC's semantic authority Product-scoped; keep ProjC Project/repository-scoped; connect them through explicit, evidence-bearing relationships. This is a target design recommendation, not a claim about current implementation.
+
+## 2. Verified current implementation
+
+### 2.1 Product identity and Product–Project association
+
+AI-PM already implements:
+
+- `core.product`: Product identity, with `tenant_id`, `team_id`, name and description (migration `0038_org_model_phase1.sql`).
+- `core.product_member`: Product Owner/Member membership (migration `0040_product_membership.sql`).
+- `core.product_project_link`: Product–Project association, with tenant consistency and a unique active Product/Project pair (migration `0038_org_model_phase1.sql`).
+- Link withdrawal is historical/soft-delete based: `withdrawn_by` and `withdrawn_at`; a withdrawn pair may be linked again as a new row (migration `0047_product_link_withdraw.sql`).
+- Product has a stable business key in addition to its internal ID (migration `0049_product_key.sql`).
+- The application service exposes Product creation, membership and Product–Project link operations in `crates/pm-application/src/product.rs`.
+
+This is sufficient as the identity/association foundation for one Idevance Product and its five Projects. The existence of these tables does not prove that a corresponding Product row has already been created in a live database; runtime data was not inspected.
+
+### 2.2 PC is currently Project-scoped
+
+The current PC type registry includes Product Profile, Product Vision, Business Domain, Business Capability, Feature Module, Feature, Actor, Scenario, Business Process, Page, Interaction, Domain Object, Business Rule and Product Decision.
+
+However, the current schema is Project-scoped:
+
+- `pc.cognition_object.project_id` is required.
+- `pc.cognition_revision.project_id` is required.
+- `pc.cognition_version.project_id` is required.
+- PC documents, proposals, relationships, evidence and write-operation records also use the Project scope.
+- Object identity and singleton constraints are keyed within a Project; Product Profile and Product Vision are therefore currently modeled as per-Project singletons, not one Product-wide singleton.
+- `crates/pm-application/src/pc/object.rs` resolves the tenant through `core.project` and upserts objects using `project_id`.
+
+The PC-01B V1.2 design explicitly describes Project-level composite keys and Project-scoped isolation. It is the current PC design baseline, but it predates the Product aggregate introduced in the organization model and does not integrate `product_id` into PC persistence.
+
+### 2.3 ProjC is Project-scoped
+
+ProjC has its own schema and independent authority. Its core object types include:
+
+- `repository`
+- `tech_stack`
+- `repository_module`
+
+ProjC objects and relationships require `project_id`. The ProjC formal-chain migration defines an `implements` relationship from a ProjC `repository_module` to an external PC `feature_module`; the relationship's confirmation authority remains ProjC (`owner_domain='project_cognition'`).
+
+This is the correct conceptual separation:
+
+- PC Feature Module: product-semantic module/capability structure.
+- ProjC Repository Module: technical module/component in a specific repository.
+
+They must not be collapsed or renamed into one object type.
+
+### 2.4 KB remains an independent knowledge domain
+
+KB owns source-backed knowledge documents, revisions, memories and retrieval evidence. It does not own Product identity, Project identity or Product capability semantics.
+
+The current KB design records a known implementation gap: Document and Memory still require a single `project_id`, although the intended ownership model includes Team-level shared assets. This issue is related to, but separate from, the Product Cognition scope decision.
+
+### 2.5 Source references
+
+All source links below are pinned to the AI-PM source baseline recorded in this document:
+
+- [Product / Team / Product–Project model — migration 0038](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
+- [Product membership — migration 0040](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0040_product_membership.sql)
+- [Product–Project link withdrawal — migration 0047](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0047_product_link_withdraw.sql)
+- [Product stable key — migration 0049](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0049_product_key.sql)
+- [PC schema and object taxonomy — baseline migration](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
+- [PC object upsert service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/pc/object.rs)
+- [Product application service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/product.rs)
+- [ProjC domain service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/projc/mod.rs)
+- [ProjC bootstrap schema — migration 0025](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0025_projc_domain_bootstrap.sql)
+- [ProjC formal relationships — migration 0026](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0026_projc_formal_chain.sql)
+- [PC-01B V1.2 overview and decisions](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3/docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md)
+- [PC-01B V1.2 core tables](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3/docs/architecture/product-cognition/pc-01b/pc-01b-02-core-tables-object-relationship-v1.1.md)
+
+## 3. Target domain boundaries
+
+| Concept | Owning domain | Scope | Responsibility |
+|---|---|---|---|
+| Product identity | Core Product (`core.product`) | Team / Tenant | Stable Product identity, key, membership and lifecycle |
+| Product–Project membership | Core Product link | Product ↔ Project | Which Projects belong to or contribute to a Product |
+| Product Cognition | PC | Product | Product profile, vision, domains, capabilities, feature modules, actors, scenarios, processes, rules and decisions |
+| Project Cognition | ProjC | Project | Repository identity, technology stack, repository modules and technical evidence |
+| Knowledge assets | KB | Team/Project association according to KB ownership policy | Reusable documents, memories, revisions and retrieval evidence |
+| Project execution management | Project / Goal / Requirement / Task / WorkPackage / Milestone / Run / Delivery | Project or its own aggregate | Project planning, execution, delivery and acceptance |
+
+Product identity and Product Cognition are related but not the same aggregate. `core.product` must not become a free-form capability document, and PC must not become a second Product identity table.
+
+## 4. Recommended target relationship model
+
+### 4.1 Product and Projects
+
+- One Product may link to multiple Projects.
+- A Project may be linked to more than one Product when a repository/project genuinely contributes to multiple products; the active link is explicit and auditable.
+- A Product–Project link records association only. It does not prove that the Project implements any particular Product capability.
+- The Idevance Product is intended to associate the five Projects listed in §1. Runner remains one Project with two platform repositories.
+
+### 4.2 Product capabilities and implementation
+
+The recommended semantic chain is:
+
+```text
+Product (core.product)
+  └── Product Cognition (PC, product-scoped)
+        ├── Product Vision
+        ├── Business Domains
+        ├── Business Capabilities
+        ├── Product Feature Modules
+        └── Product Features / Rules / Decisions
+                  ▲
+                  │ ProjC implements relationship with evidence
+                  │
+Project (core.project)
+  └── ProjC (project-scoped)
+        └── Repository
+              └── Repository Modules
+```
+
+- A Product Capability belongs to PC, not ProjC.
+- A Repository Module belongs to ProjC, not PC.
+- A Product Feature Module is product-semantic structure; a Repository Module is code structure.
+- One Product Capability may be realized by several Product Feature Modules and several Projects.
+- One Project may contribute to several Product Capabilities.
+- Each implementation link must identify the exact ProjC repository module, the PC target, the source revision/evidence and the relationship revision.
+- The existing ProjC `implements` relationship is a useful starting point, but its target must resolve to a Product-scoped PC object rather than a duplicate Project-scoped PC object.
+
+### 4.3 KB as evidence and knowledge service
+
+KB may supply documents, memories and evidence to PC/ProjC. It does not decide whether a capability exists, whether a repository implements it, or whether a Product decision is approved. KB confirmation/publication remains governed by the KB lifecycle; PC approval/publication remains governed by PC.
+
+## 5. Recommended architecture direction
+
+**R1 — Reuse the existing Product aggregate.** Do not add another Product identity or a Product Registry in PC.
+
+**R2 — Move Product-semantic PC authority to Product scope.** Product Profile/Vision and all Product capability objects should have one canonical Product identity. The target PC identity, revision, relationship, proposal and published-version model must be scoped to `product_id` (plus `tenant_id`), not copied once per linked Project.
+
+**R3 — Keep ProjC Project-scoped.** ProjC continues to represent the technical facts of a particular Project and its repositories. Do not add Product semantics to ProjC.
+
+**R4 — Use explicit cross-domain relationships.** PC describes intended Product semantics; ProjC describes observed technical implementation. The relationship between them must preserve endpoint identity, revision, source evidence, confirmation authority and lifecycle.
+
+**R5 — Do not use an anchor Project as a workaround.** A synthetic or designated Project used only to host Product-wide PC would conflate Product and Project identity, distort Project reporting and create misleading Project Goal/Repository relationships.
+
+**R6 — Preserve independent authority.** Product membership does not automatically grant Project membership; Project membership does not automatically grant Product decision authority. Cross-domain references do not transfer confirmation or publication authority.
+
+## 6. Governance implications requiring design closure
+
+The current PC design uses Project-scoped authorization (Project Lead / authorized approver). A Product-scoped PC cannot simply keep that rule unchanged.
+
+The target authorization model must explicitly define:
+
+- Which Product roles may draft and submit PC proposals.
+- Who may approve Product Vision, Business Capability and Product Decision changes.
+- Whether Product Member can approve ordinary PC changes, or only Product Owner / delegated approvers can.
+- Whether Team Owner has any exceptional recovery authority, distinct from Product Owner authority.
+- How a Product decision may affect one or more linked Projects without granting authority over their execution state.
+
+**Recommendation for discussion:** Product Owner is the final authority for Product-level PC publication; delegated approvers may act only through explicit Product-scoped grants. Project Lead remains authoritative for Project execution and Project-owned records. Do not infer Product approval from Project Lead status.
+
+This is not yet an approved permission policy.
+
+## 7. Alternatives considered
+
+| Option | Description | Assessment |
+|---|---|---|
+| A. Product-scoped PC | Use `core.product` as identity; PC objects/revisions/versions are Product-scoped; ProjC remains Project-scoped | **Recommended** — matches Product Cognition semantics and supports cross-Project capability realization |
+| B. Keep PC Project-scoped | Each linked Project owns its own Product Profile/Vision/Capability copies | Not recommended — duplicates Product truth, creates drift and makes one Product-wide decision ambiguous |
+| C. Synthetic anchor Project | Store all Product PC objects under one designated Project and let other Projects reference it | Not recommended — confuses Product and Project identity and produces misleading project-level semantics |
+| D. Markdown-only Product Cognition | Keep Product-wide cognition in Git documents while retaining project-scoped PC database objects | Temporary documentation bridge only — creates two different authority/retrieval paths unless explicitly designed as a transitional contract |
+
+## 8. Open decisions
+
+| ID | Decision | Recommendation | Status |
+|---|---|---|---|
+| PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC, ProjC Project-scoped | **Owner confirmation required** |
+| PC-PROD-02 | Who formally approves Product Cognition publication? | Product Owner plus explicit Product-scoped delegated approvers | **Design pending** |
+| PC-PROD-03 | Can one Project contribute to multiple Products? | Preserve the current many-to-many Product–Project association; require explicit links and evidence | **Current schema supports association; product policy pending** |
+| PC-PROD-04 | Should Product Feature Module remain distinct from Repository Module? | Yes; keep PC and ProjC types distinct | **Recommended** |
+| PC-PROD-05 | How should Product-level PC relate to Project Goal and project-specific Requirements? | Cross-domain references with explicit revision/evidence and no authority transfer | **Design pending** |
+| PC-PROD-06 | What is the future ownership scope for shared KB Documents and Memories? | Separate KB decision; do not solve it by changing PC scope | **Out of scope for this decision** |
+
+## 9. Non-goals and safety boundaries
+
+This proposal does not:
+
+- Change `core.product`, `core.product_project_link` or any existing Product lifecycle behavior.
+- Change PC/ProjC migrations, API routes, application services or authorization checks.
+- Create or modify live Product/Project rows or Product–Project links.
+- Publish a PC cognition version or KB revision.
+- Convert Project-scoped PC records into Product-scoped records.
+- Change Task, WorkPackage, Milestone, Run, Delivery, Review or Acceptance semantics.
+- Authorize implementation, migration, PR creation, merge, release or deployment.
+
+Any implementation requires a separate approved design, exact migration plan, authorization review and Owner activation.
+
+## 10. Next work
+
+1. Owner confirms or changes PC-PROD-01.
+2. Reconcile PC-01B V1.2 with the existing Core Product aggregate and decide the Product-scoped PC identity/revision/version model.
+3. Define Product-level PC approval authority and its relation to Product Owner/Member and delegated approvers.
+4. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
+5. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
+6. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
+
