@@ -228,7 +228,7 @@ Keys/FKs:
 
 Re-baseline closes the old row and inserts a new row in one transaction. Requirement revision changes never silently update this relation.
 
-The relation's endpoint identity (`work_package_id`, `requirement_id`, `requirement_revision_id`) and `valid_from` are immutable after INSERT. The only permitted UPDATE is a one-way `valid_to: NULL → non-NULL` close; DELETE is rejected. Re-targeting always closes the old relation and inserts a new relation. The close operation locks WorkPackage and Requirement roots in the global stable root order before updating the relation row.
+The relation's endpoint identity (`work_package_id`, `requirement_id`, `requirement_revision_id`) and `valid_from` are immutable after INSERT. The only permitted UPDATE is a one-way `valid_to: NULL → non-NULL` close; DELETE is rejected. Re-targeting always closes the old relation and inserts a new relation. The close operation locks WorkPackage and Requirement roots in the global stable root order before updating the relation row. Valid-time intervals use inclusive `valid_from` and exclusive `valid_to`; for the same WorkPackage/Requirement pair, any historical/current interval overlap is rejected under the two-root lock, not merely duplicate active rows.
 
 ### 3.6 `delivery.work_package_decomposition` — project-local DAG edge
 
@@ -258,7 +258,7 @@ Cycle guard contract:
 3. The cycle check and edge mutation happen in the same transaction.
 4. All writes are routed through one privileged DB function or a trigger-enforced protocol; direct alternate writers cannot skip the lock.
 5. Concurrent opposite-edge and longer-cycle tests must prove serialization. Hash collisions may over-serialize projects but must never weaken correctness.
-6. The active edge predicate is consistently `valid_to IS NULL`; history is retained. Endpoint identity and `valid_from` are immutable; the only permitted UPDATE is one-way closure of `valid_to`, under the same project advisory lock. Changing an endpoint is close-old + insert-new, never UPDATE of endpoint columns.
+6. The active edge predicate is consistently `valid_to IS NULL`; history is retained. Endpoint identity and `valid_from` are immutable; the only permitted UPDATE is one-way closure of `valid_to`, under the same project advisory lock. Changing an endpoint is close-old + insert-new, never UPDATE of endpoint columns. Valid-time intervals use inclusive `valid_from` and exclusive `valid_to`; overlapping intervals for the same directed edge are rejected while holding the project advisory lock. Cycle detection remains over the active graph (`valid_to IS NULL`), not historical snapshots.
 
 ### 3.7 `delivery.work_package_milestone` — `contributes_to`
 
@@ -279,7 +279,7 @@ Keys/FKs:
 - Partial UNIQUE active pair `(tenant_id,project_id,work_package_id,milestone_id) WHERE valid_to IS NULL`.
 - CHECK valid interval.
 
-No trigger may translate this relation into Milestone status or acceptance. Many WorkPackages may contribute to one Milestone. Endpoint identity and `valid_from` are immutable; only one-way `valid_to` closure is permitted. Retargeting closes the old edge and inserts a new one while locking WorkPackage and Milestone roots in global order.
+No trigger may translate this relation into Milestone status or acceptance. Many WorkPackages may contribute to one Milestone. Endpoint identity and `valid_from` are immutable; only one-way `valid_to` closure is permitted. Retargeting closes the old edge and inserts a new one while locking WorkPackage and Milestone roots in global order. Valid-time intervals use inclusive `valid_from` and exclusive `valid_to`; overlapping intervals for the same WorkPackage/Milestone pair are rejected under the two-root lock.
 
 ### 3.8 `delivery.work_package_task` — unique Primary WorkPackage
 
@@ -336,7 +336,7 @@ Same structure as Requirement responsibility, with `work_package_id` replacing `
 - Contributor and Domain Reviewer never satisfy the Owner invariant.
 - No Owner is inferred from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer.
 - Assignment history is append-only except for one permitted close operation: reassignment sets `valid_to` once from NULL to non-NULL and inserts a new row. All identity, principal, role, assigned_by, valid_from and reason fields are immutable; DELETE is rejected.
-- Overlapping historical Accountable intervals are rejected. Parent-level serialization and an overlap check are mandatory; partial unique current index alone is insufficient.
+- Overlapping historical Accountable intervals are rejected. Parent-level serialization and an overlap check are mandatory; partial unique current index alone is insufficient. For all responsibility roles, duplicate overlapping intervals for the same object/principal/role are rejected; interval endpoints use inclusive valid_from and exclusive valid_to.
 
 #### Required lock order
 
