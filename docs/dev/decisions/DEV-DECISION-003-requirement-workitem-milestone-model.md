@@ -545,3 +545,18 @@ This approval confirms the service boundaries and transactional rules in V0.5, i
 
 This approval does **not** approve executable DDL, DEV-PLAN-004, any additional physical tables/columns beyond the already approved logical baseline, AI-PM source implementation, migration execution, implementation Task creation/activation, production operation, merge, release or deployment. The Evidence/Outcome physical representation remains a technical proposal to be reviewed separately against DEV-PLAN-002 V1.1.
 
+## 29. Owner decision — approve WorkPackage Evidence / Outcome physical model V0.2 (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Owner approves [DEV-PLAN-006 V0.2 — WorkPackage Evidence and Outcome Physical Model](../plans/DEV-PLAN-006-workpackage-evidence-outcome-physical-model-v0.2.md), including the proposed expansion of the WorkPackage logical persistence inventory from **14 to 18 tables**.
+
+The approval includes:
+1. Append-only `work_package_evidence_invalidation` records, preserving the original evidence row and all historical evaluation snapshots.
+2. Immutable `work_package_outcome_evaluation`, `work_package_outcome_evaluation_criterion` and `work_package_outcome_evaluation_evidence` records.
+3. Typed opaque external source identity using `evidence_domain`, `evidence_type`, `source_object_key` and `source_revision_key`, with source hash/authority/adapter provenance as applicable; no UUID-only generic polymorphic evidence target.
+4. Typed criterion verification projections pinned to the Git-authoritative WorkPackage Revision.
+5. Two-phase evaluation: source-adapter validation receipts are obtained outside PostgreSQL transactions; the local transaction performs revision checks, shared WorkPackage→evidence locking, invalidation serialization, immutable evaluation persistence, lifecycle transition and audit atomically.
+6. Separate Milestone acceptance evidence snapshots using the same typed opaque source identity envelope, without reusing WorkPackage evaluation tables or Task review verdict tables.
+
+This decision approves the **logical inventory expansion and physical-model direction only**. It does not approve executable DDL freeze, migration numbering, AI-PM source implementation, implementation Task creation/activation, live database operations, production migration, merge, release or deployment. DEV-PLAN-004 must be updated and independently reviewed before any implementation authorization is considered.
