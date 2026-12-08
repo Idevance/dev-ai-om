@@ -1,6 +1,6 @@
 # Idevance Product Cognition Architecture V1
 
-- Status: **Proposed architecture baseline — not yet Owner-approved**
+- Status: **Architecture direction partially approved — detailed model and governance remain in progress**
 - Version: V1.0-draft
 - Scope: Product / Product Cognition (PC) / Project Cognition (ProjC) / Knowledge Base (KB) boundaries across Idevance
 - Documentation authority: `Idevance/dev-ai-om`
@@ -8,7 +8,7 @@
 - Source baseline: AI-PM `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 - Prepared: 2026-12-08
 
-> This document is a proposed cross-domain architecture. It records verified current implementation facts and recommends a target boundary. It does not approve a schema change, migration, API change, product decision or implementation task.
+> This document records verified current implementation facts and the approved PC/Product scope boundary, while retaining proposed details that still require design closure. Approval of PC-PROD-01 does not approve a schema change, migration, API change, permission policy or implementation task.
 
 ## 1. Executive summary
 
@@ -200,7 +200,7 @@ This is not yet an approved permission policy.
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC, ProjC Project-scoped | **Owner confirmation required** |
+| PC-PROD-01 | Should PC's canonical scope be Product rather than Project? | Yes; Product-scoped PC (`product_id`), ProjC Project-scoped (`project_id`), KB independent | **APPROVED — Owner, 2026-12-08** |
 | PC-PROD-02 | Who formally approves Product Cognition publication? | Product Owner plus explicit Product-scoped delegated approvers | **Design pending** |
 | PC-PROD-03 | Can one Project contribute to multiple Products? | Preserve the current many-to-many Product–Project association; require explicit links and evidence | **Current schema supports association; product policy pending** |
 | PC-PROD-04 | Should Product Feature Module remain distinct from Repository Module? | Yes; keep PC and ProjC types distinct | **Recommended** |
@@ -223,10 +223,21 @@ Any implementation requires a separate approved design, exact migration plan, au
 
 ## 10. Next work
 
-1. Owner confirms or changes PC-PROD-01.
-2. Reconcile PC-01B V1.2 with the existing Core Product aggregate and decide the Product-scoped PC identity/revision/version model.
+1. ~~Owner confirms or changes PC-PROD-01.~~ **Completed:** Owner approved Product-scoped PC (`product_id`), Project-scoped ProjC (`project_id`) and independent KB on 2026-12-08.
+2. Reconcile PC-01B V1.2 with the existing Core Product aggregate and define the Product-scoped PC identity/revision/version model.
 3. Define Product-level PC approval authority and its relation to Product Owner/Member and delegated approvers.
 4. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
 5. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
 6. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
 
+
+
+## 11. Owner decision log
+
+### PC-PROD-01 — Canonical PC ownership scope
+
+- **Decision:** APPROVED by Owner on 2026-12-08.
+- **Decision:** Product Cognition's canonical ownership scope is `product_id`, referencing the existing `core.product` aggregate.
+- **Boundary:** ProjC remains Project-scoped by `project_id`; KB remains an independent knowledge/evidence domain.
+- **Rationale:** Product semantics must have one canonical identity across multiple associated Projects. A Project is an implementation/execution context, not the identity of the Product.
+- **Approval limit:** This decision approves the domain ownership boundary only. It does not approve detailed table design, migration strategy, API changes, authorization policy, data conversion, publication or implementation.
