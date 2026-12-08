@@ -11,7 +11,7 @@
 - Implementation gap evidence: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
 - AI-PM source baseline inspected: `Idevance/ai-pm/master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
-> V0.4 incorporates the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
+ > V0.5 incorporates the independent review corrections and the Owner-confirmed low-friction project collaboration principle. Ordinary project operations use active human project membership as the sole authorization boundary; specialized grants and approval steps are reserved for explicitly protected business decisions. AI agents act through a sponsoring human member's project-scoped authorization context and cannot impersonate a human for ownership or protected approvals. Milestone baseline approval, formal acceptance and reopening eligibility are now Owner-confirmed as any active human Project Member, with one human confirmation and immutable history. This is not an approved contract, executable DDL, source implementation, migration authorization or Task activation.
 
 ## 1. Purpose and authority
 
@@ -184,7 +184,7 @@ Required transaction order:
 1. Require a human actor and trusted `RedlineApproval` source.
 2. Extract trusted `approval_id`; reject any non-redline invocation.
 3. Look up an existing acceptance by that approval ID **before** expected-revision validation. If found, return the exact original immutable acceptance.
-4. If the approval was approved but no acceptance exists, return the recorded execution failure; do not fabricate success or blindly replay a different command.
+4. If the same approval ID has a recorded incomplete execution but no acceptance, consult its durable execution state: resume only when the state is explicitly retryable and the command hash matches; otherwise return the recorded terminal failure. Never fabricate success or replay a different command.
 5. Lock the Milestone and validate expected revision/current approved acceptance baseline.
 6. Revalidate every required criterion and freeze exact evidence/source revision/hash pins.
 7. Insert immutable acceptance and criterion-scoped evidence; update Milestone status/revision; append audit; commit.
@@ -327,9 +327,9 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 | DAG | Self-edge/cycle rejected; multi-parent accepted; concurrent opposite-edge race serialized |
 | Task | All writers enforce classification; delivery exactly one Primary WP; admin zero WP + reason; legacy forbidden on new Task |
 | TaskPlan | Approved hash includes classification/WP/reason; changed/missing/inactive WP rejected; partial materialization idempotent |
-| Milestone | Baseline draft cannot accept; approval hash pin; wrong baseline/evidence rejected; SignAcceptance approval replay before stale guard; AI/service denied; reopen retains history; reaccept increments acceptance number |
-| Security | Tenant/project isolation and source-domain read expansion deny-by-default |
-| Audit | Every successful mutation audited in same transaction; failures roll back business state |
+| Milestone | Baseline draft cannot accept; approval hash pin; wrong baseline/evidence rejected; member-only decision; same-approval retry/replay before stale guard; failure does not consume approval; AI/service denied; reopen retains history; reaccept increments acceptance number |
+| Security | Tenant/project isolation; active human Project Member succeeds without a role grant; same-tenant non-member denied; AI/service cannot perform protected confirmation; source-domain read expansion remains constrained |
+| Audit | Every successful mutation audited in same transaction; failures roll back business state; Agent execution principal and sponsoring human principal both queryably attributed |
 | Projection | WorkObject derived from authoritative aggregate; no duplicate progress for multi-parent graph |
 
 ## 13. Rollout dependencies
