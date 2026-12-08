@@ -6,7 +6,7 @@
 - Authorization: **Authorized** — implementation, validation and task-scoped documentation already explicitly authorized by Owner; merge, deployment, release and shared/production database operations excluded
 - Last Updated: `2026-12-09`
 - Goal: implement Greenfield Project-Team ownership and Team-wide human collaboration in `Idevance/ai-pm`.
-- Execution links:
+- Execution Links:
   - Implementation PR: [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55) — **Open / not merged / non-Draft**
   - Branch: `feat/team-wide-collaboration-greenfield`
   - Exact PR head: `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`
