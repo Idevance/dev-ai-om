@@ -1,16 +1,16 @@
 # DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1
 
-- Status: **Proposed technical specification — independently reviewed; not approved for implementation**
+- Status: **APPROVED DESIGN BASELINE — Owner-approved V1.1; implementation authorization remains separate**
 - Version: **1.1**
 - Date: 2026-12-08
 - Goal: [DEV-GOAL-001 — AI-PM self-development](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Domain decision baseline: [DEV-DECISION-003 §17 — Domain Model V1.0 confirmed](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#17-owner-decision--domain-model-v10-baseline-confirmed-2026-12-08)
 - Readiness evidence: [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - AI-PM source evidence baseline: [`1e85c77d75cf145838f1068f3c1850fe07261f3d`](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
-- Independent review: [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md) — V1.0 not ready; V1.1 incorporates specification-level corrections; Owner approval remains pending.
+- Independent review: [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md) — V1.0 not ready; V1.1 incorporates the required specification-level corrections and was approved by the Project Owner on 2026-12-08.
 - dev-ai-om context baseline: `main @ 1d625e667be585c5e6c29f72ee6063733e7c079a`
 
-> This document translates the already-confirmed Domain Model V1.0 into a proposed persistence and rollout design. It does not create a new business decision, approve a schema, authorize implementation, or authorize a production migration.
+> This document translates the already-confirmed Domain Model V1.0 into the Owner-approved persistence and rollout design baseline. Approval establishes the technical design baseline only; it does not authorize AI-PM code/schema/migration/API/MCP/UI/Outbox changes, activate an implementation Task, or authorize production migration.
 
 ## 1. Purpose and design constraints
 
@@ -55,7 +55,7 @@ Additional architecture constraints:
 | `delivery.milestone_acceptance` | Immutable formal acceptance decision pinned to a criteria revision | Append-only |
 | `delivery.milestone_acceptance_evidence` | Evidence supporting a formal Milestone acceptance | Append-only |
 
-The inventory is the proposed V1.0 logical model. Exact physical decomposition may be simplified only if every invariant, history requirement and traceability guarantee remains intact and the simplification is separately reviewed.
+The inventory is the approved V1.1 logical model. Exact physical decomposition may be simplified only if every invariant, history requirement and traceability guarantee remains intact and the simplification is separately reviewed.
 
 ### 2.2 Relationship map
 
@@ -513,7 +513,7 @@ This is a Proposed technical specification. It does not:
 - approve any PR or release;
 - supersede DEV-DECISION-003 §17.
 
-Implementation may begin only after the independent review findings are dispositioned, any required Owner decision is recorded, the revised specification is explicitly approved by the Owner, and a separately scoped implementation Task is explicitly activated.
+Implementation may begin only after the approved design's executable DDL/FK details and exact-head compatibility are reviewed, all required technical decisions are resolved, and a separately scoped implementation Task is explicitly activated by the Owner. This approval alone does not activate such a Task.
 
 
 ## 11. Independent review disposition — 2026-12-08
@@ -524,3 +524,12 @@ Implementation may begin only after the independent review findings are disposit
 - These amendments are design requirements only. No AI-PM implementation, database, migration, API, MCP, UI or Outbox runtime change has been made.
 - Remaining implementation-time gates include exact DDL/FK target validation, executable concurrency tests, Milestone evidence-intake transport selection, and exact-head producer/source reconciliation.
 - Status remains **Proposed technical specification — not approved for implementation** pending Owner approval.
+
+
+## 12. Owner approval record — 2026-12-08
+
+- The Project Owner explicitly approved DEV-PLAN-002 V1.1 as the WorkPackage persistence and migration **implementation design baseline** on 2026-12-08.
+- Approval incorporates the independent-review disposition in DEV-REVIEW-001 and confirms V1.1 as the baseline for subsequent detailed DDL review and implementation planning.
+- This is **not** authorization to modify AI-PM production code, database schema, migrations, REST/MCP contracts, UI or Outbox runtime; it does not authorize a production migration, merge, deployment or release.
+- No implementation Task has been created or activated by this approval. A separately scoped Task and explicit activation are required before implementation work begins.
+- The Owner-confirmed business/domain decisions in DEV-DECISION-003 §17 remain unchanged. Where the approved persistence specification makes an invariant explicit (including exactly one current Accountable Owner from object creation), implementation must preserve it; any conflict with the confirmed domain baseline must be raised rather than silently weakened.
