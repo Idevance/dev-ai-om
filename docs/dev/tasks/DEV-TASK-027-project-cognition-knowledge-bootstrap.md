@@ -108,7 +108,7 @@ Not authorized:
 ## 9. Execution plan
 
 1. **AUDIT-01 — Project creation call graph:** production REST entry `POST /v1/pm/projects` and both owned bootstrap variants traced; transaction side effects and post-commit description write recorded. Further UI caller verification remains.
-2. **AUDIT-02 — ProjC path:** repository snapshot analysis → KB-document source pins in PC/ProjC → ProjC object/evidence drafts → `propose_from_analysis` → report-close publication traced. Repository binding/import trigger and retry boundaries remain to verify.
+2. **AUDIT-02 — ProjC path:** repository create/bind → verify (HEAD advanced) or manual analyze → snapshot intake → KB Document/Revision draft → PC/ProjC source/evidence → ProjC object drafts → `propose_from_analysis` → report-close publication traced. Cold-start Project Import is a separate pipeline and does not imply ProjC population.
 3. **AUDIT-03 — KB path:** source/document/revision → confirmation/publication → indexing/retrieval; Memory proposal/review and missing extraction path.
 4. **AUDIT-04 — Legacy path:** primary writer (`repo_cognition.rs`), REST decision gate, knowledge read endpoint, CognitionPage and AI context-injection dependency identified. Full reader/writer enumeration and retirement/transition constraints remain.
 5. **DESIGN-01 — Target contract:** sequence, ownership, idempotency, failure/retry, authorization and read model.
@@ -130,10 +130,23 @@ Completed evidence:
 - KB Document publication/indexing and separate Memory proposal/review lifecycle, with no automatic document-to-memory extraction established by the audited path.
 
 Still open:
-- Verify frontend project-creation callers and post-create initialization UI/read-model integration.
-- Trace repository binding/import/discovery triggers, retries and multi-repository behavior.
+- Verify frontend project-creation and repository-verification callers plus post-create initialization UI/read-model integration.
+- Complete retry/failure and multi-repository behavior trace, including verify's retained-success behavior when snapshot intake submission fails.
 - Enumerate all legacy cognition reads/writes and establish a non-breaking migration/retirement plan.
 - Resolve product-wide PC ownership and Team-wide KB Document/Memory ownership as explicit separate architecture decisions.
 - Produce target bootstrap sequence and failure/idempotency/E2E contract, then obtain independent review.
 
 The current PR contains documentation and task registration only. No ai-pm source, schema or runtime changes were made.
+
+
+### Audit evidence refinement — repository-triggered initialization
+
+The production path is now traced through:
+- `POST /v1/pm/projects` → owned bootstrap variants → same-transaction PC Profile/Vision skeletons.
+- `POST /v1/pm/projects/{project_id}/repositories` → repository binding only.
+- `POST /v1/pm/repositories/{repository_id}/verify` → when verified HEAD advances, submits repository snapshot intake; intake submission failure is logged without rolling back the verification result.
+- Manual `POST /v1/pm/repositories/{repository_id}/analyze` → verified repository + commit anchor + idempotency/open-report checks → snapshot intake.
+- Snapshot intake → KB Document/Revision draft → ProjC source/evidence/object drafts → pending ProjC proposal → report-close formal publication.
+- Cold-start `/imports` is a distinct workflow and must not be conflated with the ProjC snapshot path.
+
+See §10 of the linked audit for source references and precise qualifications.
