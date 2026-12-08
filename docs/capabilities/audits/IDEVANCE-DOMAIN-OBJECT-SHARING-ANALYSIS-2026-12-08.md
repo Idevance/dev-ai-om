@@ -58,6 +58,10 @@ Potential future extraction: private `pm-application` helpers for deterministic 
 
 SEM's source states Platform Project/Task/Run/Lease/Generation/HIR entities do not live in SEM. `ComputerId`, `RunnerId`, `KeyVersion`, `RunnerStatus` and identity facts are SEM-owned. The Platform↔SEM protocol SDK should remain a wire-contract package, not become a home for Platform business entities.
 
+### 3.4.1 SEM SDK contract boundary
+
+The inspected SEM rename PR exports a canonical wire protocol crate and a client/signing crate. Its types are execution request/release envelopes, Runner requirements, response snapshots and cryptographic transport helpers. The protocol source itself marks the inspected baseline DRAFT. These are not candidates for a shared business Domain SDK; AI-PM remains the owner of Task/Run business semantics and adapts them to the SEM protocol.
+
 ### 3.5 Artifact
 
 **Keep Artifact domain and API contract independent.**
@@ -80,6 +84,10 @@ For the current audit, use Goal → M0 → DEV-TASK-027. Do not create a DEV-WI 
 AI-PM PR #36 (DM-01) proposes Product Function as a stable Product capability object, distinct from Goal, Requirement, Milestone, Work Item and Task. Its proposal distinguishes catalog Grouping from business Decomposition (shared-child DAG), and explicitly says the object does not yet have a database/API/UI implementation contract.
 
 This proposal is not on current `master`; it is based on an old commit and diverges substantially from current master. Treat it as a design candidate requiring rebase/current-baseline reconciliation, not as an implemented object or a reason to create a generic Domain SDK. If adopted, Product Function remains an AI-PM/Product-domain object. Its relationship to PC Product Cognition and Work Item registration requires explicit design; do not infer that it is a PC CognitionObject or automatically a Work Item target.
+
+### 3.5.1 Artifact client contract boundary
+
+The inspected Artifact rename PR exports an Artifact API client, Artifact contract DTOs/errors, delegation Grant/Action/claims and signing helpers. Its crate documentation explicitly excludes AI-PM internal dependencies. This is a clean service-client boundary; it does not justify exporting AI-PM domain entities through the Artifact client.
 
 ## 4. Recommended target structure
 
