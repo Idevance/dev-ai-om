@@ -397,3 +397,55 @@ These are design recommendations, not current schema facts or migration instruct
 - The same module owns the runtime `CATALOG` with `event_type`, `event_version`, `has_handler`, `enabled_by_default` and producer. Unregistered events fail closed; registered events without handlers cannot be produced.
 - Requirement events (`RequirementCreated`, `RequirementRevisionSubmitted`, `RequirementConfirmed`, `RequirementRevisionRejected`, `RequirementSuperseded`, `RequirementWithdrawn`, `RequirementArchived`, `RequirementBasisChanged`) are present in the catalog but disabled because no real handlers exist. This is a useful precedent for staged contract registration, not evidence that those events currently flow.
 - No WorkPackage event type is registered in the current catalog. Future events must be appended transactionally with aggregate revision and idempotency key, and must not be confused with PA-05 Activity or TaskRun telemetry.
+
+### 8.11 Outbox producer/consumer registration trace (2026-12-08)
+
+The current master runtime catalog at `3354921c992171343e7c285043942ee856327588` contains **36 event types: 21 handled and 15 deliberately disabled**.
+
+| Runtime family | Registered types | Current handling / producer boundary |
+|---|---:|---|
+| Platform Task/Delivery/Run | 5 catalog entries including 2 disabled | Active: `TaskReady`, `DeliverySubmitted`, `RunCompleted`; disabled: `ReviewCompleted`, `KnowledgeBaseWriteRequested`. Producers are guarded Task transitions/dependency unlock, delivery submission and Run completion; review emission checks `event_is_enabled`. |
+| Document Processing | 2 | `DocprocJobCompleted` / `DocprocJobFailed`; both settle through `DocprocSettleHandler`. |
+| Requirement | 8 | All registered with `has_handler=false`, `enabled_by_default=false`; no active producer/consumer flow. |
+| Design / ADR / Baseline | 5 | All registered with `has_handler=false`, `enabled_by_default=false`; no active producer/consumer flow. |
+| KB / PC / ProjC / Intake / processing | 16 | All 16 have handlers and version-1 wire contracts in `kb-pc-contracts::events::CATALOG`; includes IntakeReceived, KB analysis/signal/memory/document events, PC analysis/decision/proposal/conflict/evidence/publish events, ProjC proposal/publish events and ProcessingFailed. |
+
+**Producer source families inspected:**
+- Task readiness and dependency unlock: `command_executor` guarded state transition and `task_dependency` unlock path → `TaskReady`.
+- Delivery and execution: `delivery/mod.rs` → `DeliverySubmitted`; `run_executor.rs` → `RunCompleted`.
+- Document Processing: `docproc_worker.rs` → completion/failure settlement.
+- Intake and routing: `intake/mod.rs` → `INTAKE_RECEIVED`; `intake/task.rs` selects the dispatch event by task type; `intake/signal.rs` → `PC_ANALYZE_REQUESTED`.
+- Cognition: `pc/proposal.rs` / `pc/publish.rs`; `projc/proposal.rs` / `projc/publish.rs`; KB `memory.rs` / `document.rs`; `kb_pc_analysis.rs` and related handlers produce analysis result/signal/failure events.
+
+**Consumer registration:** `outbox_handlers::register_all_handlers` installs TaskReady, DeliverySubmitted, RunCompleted and both Docproc handlers, then delegates to `register_kb_pc_handlers` for the 16 KB/PC/ProjC/Intake/processing handlers. Both `pm-worker` and `ai-pm-worker` use this same assembly and call `assert_catalog_consistent()`; startup fails if the actual registration set differs from all catalog entries marked handled. The shared table must not be consumed by a worker with an incomplete handler set.
+
+**Contract and delivery mechanics:**
+- Cross-service wire contract and payload-field declarations: `crates/kb-pc-contracts/src/events.rs` (16 contracts, version 1).
+- Runtime production/handler enablement: `crates/pm-application/src/outbox.rs` (36 entries; unregistered or unhandled types cannot be produced).
+- Append occurs in the business transaction; idempotency is tenant-scoped; delivery is at-least-once; worker retries and dead-letters; handlers must be idempotent.
+- No WorkPackage event family exists. The Requirement event names are placeholders only; neither their registration nor the presence of the Requirement domain means they are flowing.
+
+This pass enumerates producer families and the full runtime handler registration set. It does not yet complete field-by-field payload compatibility, replay and integration-test review for every event; those remain pre-implementation gates.
+
+### 8.12 Requirement Owner — expanded code/API search result
+
+A second repository-wide indexed search covered `requirement_owner`, `accountable_owner`, `responsibility_assignment`, `owner_principal_id`, `owner_id` and Requirement/Owner combinations. No Requirement-specific accountable-owner field, typed assignment relation or REST/MCP DTO contract was returned. Concrete `owner_principal_id` hits belong to Product, Device and Project/initialization ownership. Artifact Service `owner_type/owner_id` belongs to generic Artifact references and is not Requirement responsibility.
+
+The inspected Requirement application/API paths continue to distinguish creator/updater and revision confirmer from Project Owner/Lead and Approver. PR #48 adds a `project_owner` red-line for Requirement revision approval, but this is confirmation authority, not Requirement accountability.
+
+**Qualification:** indexed code search plus inspected application/API paths are not yet a literal exhaustive scan of every migration, table, trigger and assignment-like relation. Record the finding as “no first-class Requirement Owner contract found in inspected paths”; retain the schema-wide verification task before making an absolute absence claim or finalizing storage.
+
+### 8.13 Relevant open PR branch reconciliation
+
+Compared against current AI-PM master `3354921c992171343e7c285043942ee856327588`:
+
+| PR | Head | Ahead / behind | Scope and current consequence |
+|---|---|---:|---|
+| [#23 Planner](https://github.com/Idevance/ai-pm/pull/23) | `df81405646b060a7a17acbb95d14537317e0a7a9` | 21 / 103 | Documentation only; candidate Planner architecture, substantially behind master; rebase/reconcile before merge. |
+| [#29 Agent orchestration](https://github.com/Idevance/ai-pm/pull/29) | `85197ccecbc3360702590412ab6ef2f33af27c14` | 23 / 99 | Documentation only; candidate execution/session boundary, substantially behind master. |
+| [#36 Product Function](https://github.com/Idevance/ai-pm/pull/36) | `c35191165a7923ceacaf8c2b5bff1d20437e74e2` | 5 / 97 | Documentation only; proposal only; update PA-05 terminology to WorkObjectEntry before merge. |
+| [#48 trusted-human/MCP](https://github.com/Idevance/ai-pm/pull/48) | `312618729a42d47b5115846f6b236496263b6050` | 39 / 1 | Code/tests/docs; adds interactive-human auth gates for KB confirm/veto and red-lines Requirement approval as `project_owner`; does not implement Requirement Owner. |
+
+PR #48 latest observed workflow run fails: Linux tests/doctests and Windows mirror-lock cannot reach the private Kellnr registry at `192.168.2.12:16444` to resolve `cognivance-artifact-client`; public-registry verification separately fails the Digua crates.io lockfile check. The logs do not isolate the specific Digua crate entry. Treat this as a dependency/registry CI blocker; do not describe PR #48 as green or merge-ready.
+
+All four PRs remain unmerged in the observed metadata. No branch was rebased or modified in this audit.
