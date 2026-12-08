@@ -23,6 +23,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Product Cognition — PC](product-cognition.md)
 - [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
 - [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md) — proposed logical data model for Product-owned PC objects, revisions, versions, proposals, evidence and PC↔ProjC relationships; detailed decisions remain pending.
+- [Product-scoped PC Governance and Approval V1](../designs/PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md) — proposed Product Member approval authority, Q-PC-08 replacement and human-only publication gates; pending Owner decision.
 - [PC-PROD Legacy Migration Plan V1](../designs/PC-PROD-LEGACY-MIGRATION-PLAN-V1.md) — proposed historical PC migration strategy; design only, no runtime inventory or migration execution authorized.
 - [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) — repository-only table/constraint inventory, ownership implications and schema/taxonomy discrepancies; no database access.
 - [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md) — per-table migration disposition, 79-FK dependency graph and target constraint/trigger requirements; design only.
