@@ -44,6 +44,30 @@ The goal is to preserve valid historical cognition and its provenance where safe
 
 No production data assumptions may be inferred from schema presence or source code alone.
 
+### 2.3 Source-code consumer inventory (static search, pinned source baseline)
+
+A static search of AI-PM source at `1e85c77d75cf145838f1068f3c1850fe07261f3d` confirms that changing the PC owner key is not isolated to the PC write service. The following consumer families must be included in any future cutover matrix:
+
+| Consumer family | Source evidence | Migration impact |
+|---|---|---|
+| PC object/revision/relationship/evidence/proposal services | `crates/pm-application/src/pc/{object,relationship,evidence,proposal,publish}.rs` | All tenant/project predicates, endpoint validation, CAS, proposal membership and publication transactions require Product-scope redesign |
+| Capability projection / AI context | `crates/pm-ai/src/capability_projection.rs`, `crates/pm-ai/src/discovery_context.rs` | Context assembly and project-scoped filters must become Product-aware without leaking across Products |
+| Retrieval channels and traversal | `crates/pm-application/src/retrieval/{channels,traversal}.rs` | Query anchors, filtering, traversal and evidence provenance need Product scope |
+| KB indexing of PC content | `crates/pm-application/src/kb_service/indexer.rs` | Indexing predicates and re-index/reconciliation semantics must follow Product-owned PC |
+| Repository/KB/PC cross-query | `crates/pm-infrastructure/src/repo_kb_pc_query.rs` | Evidence lookup must preserve source Project while resolving target Product PC |
+| Identity and analysis report projection | `crates/pm-application/src/identity.rs`, `crates/pm-application/src/analysis_report.rs` | Analysis report → PC revision/object joins and Project-local report boundaries need explicit mapping |
+| Reference target validation | `crates/pm-application/src/reference_targets.rs` | Domain target resolution must distinguish Product-owned PC from Project-owned ProjC |
+| Visualization and UI-facing projections | `crates/pm-application/src/visualization/resolver.rs`, `crates/pm-ai/src/capability_projection.rs` | Existing project context and visualization ownership assumptions must be updated |
+| Tests, E2E and scripts | PC application tests, `scripts/checkpoint1-e2e.sh`, acceptance fixtures | Fixtures, tenant isolation tests, migration idempotency and consumer contract tests must be revised |
+
+This is a source search inventory, not an exhaustive proof that every consumer has been found. Before physical design, run a complete symbol/table/reference search at a newly pinned AI-PM commit and have each owning module reviewed.
+
+### 2.4 Historical runtime evidence — not current production state
+
+The repository contains a dated audit artifact, `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md`, which reported zero rows at that audit snapshot for core formal PC tables (including cognition objects/revisions/versions, proposals, approvals, evidence and relationships), while reporting one `pc.source` row. A separate checkpoint acceptance record documents eight draft PC objects and eight draft revisions in its test/acceptance context.
+
+These are **historical, context-specific observations**. They do not establish current production counts, do not establish that the current runtime database matches the audit database, and do not authorize reading any database now. Any execution proposal must obtain a fresh, separately authorized, environment-identified read-only inventory and distinguish production, staging, development and test data.
+
 ## 3. Migration strategy alternatives
 
 | Strategy | Description | Advantages | Risks / costs | Assessment |
