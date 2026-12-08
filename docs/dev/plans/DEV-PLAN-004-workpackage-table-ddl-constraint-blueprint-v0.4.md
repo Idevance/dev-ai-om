@@ -893,6 +893,8 @@ SELECT criteria_sealed_at
 
 The trigger's current_user check is valid only when the seal function is SECURITY DEFINER and owned by the dedicated non-login sealer role; the application login must not be a member of that role and must have no direct column UPDATE privilege. The trigger runs under the effective definer identity during the function's UPDATE. If deployment chooses a different privilege arrangement, it must supply an equally strong non-forgeable proof of invocation; a caller-settable custom GUC is not an authorization proof. Do not grant table ownership to the application role.
 
+**Trigger execution privilege requirement:** every BEFORE trigger function that performs `SELECT ... FOR UPDATE` on WorkPackage root/Revision must itself be `SECURITY DEFINER` (or use an equivalently reviewed privilege arrangement), because ordinary application and trigger-probe roles intentionally lack table UPDATE privilege. Its owner is a dedicated non-login least-privilege role with only the SELECT/UPDATE privileges needed to lock the exact root/revision rows; it is not a table owner and cannot perform unrelated writes. Use a fixed safe `search_path`, schema-qualify every relation/function, revoke EXECUTE on callable helper functions from PUBLIC, and do not grant role membership to application/probe roles. The seal function and seal guard must use a compatible dedicated owner identity so the guard can distinguish the trusted seal operation without a caller-settable GUC. Deferred read-only validators may use a separate SELECT-only non-login owner. Exact role split and grants are an M0 artifact; no runtime role names are frozen here.
+
 **Deferred validator control flow**
 
 ~~~sql
@@ -966,7 +968,7 @@ As the ordinary application role, prove:
 - the app role cannot SET ROLE to the sealer/function owner or invoke an ungranted maintenance function;
 - SECURITY DEFINER functions use a fixed safe search_path and cannot resolve attacker-controlled objects.
 
-As a temporary non-owner trigger-probe role in the disposable test database, grant only the minimum INSERT privilege needed to exercise defensive BEFORE/constraint triggers (no UPDATE/DELETE, ownership, role membership or trigger-disable rights). Prove:
+As a temporary non-owner trigger-probe role in the disposable test database, grant only the minimum INSERT privilege needed to exercise defensive BEFORE/constraint triggers (no UPDATE/DELETE, ownership, role membership or trigger-disable rights). Trigger functions must execute with their reviewed definer privileges, not probe-role privileges. Prove:
 - Criterion INSERT against a sealed Revision blocks on the root lock when appropriate, then fails the trigger check after the competing transaction commits;
 - Revision INSERT cannot commit unsealed or without a required criterion;
 - malformed cross-scope INSERTs fail composite FKs/trigger validation.
