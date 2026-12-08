@@ -273,7 +273,7 @@ Recommended transition sequence:
 2. **Classify:** identify records as Product-semantic, Project-specific, duplicate, obsolete, conflicting or unresolvable.
 3. **Map:** assign a legacy record to a Product only when Product–Project association and semantic ownership are unambiguous and supported by evidence.
 4. **Reconcile:** conflicting duplicates and ambiguous multi-Product ownership require human decisions. No AI auto-merge.
-5. **Plan:** choose one explicit strategy: preserve legacy records read-only and create clean Product-scoped cognition; perform a controlled in-place scope migration; or use a staged compatibility period. The selected option must respect the existing PC-01A/01B no-legacy-domain-migration constraints and receive separate approval.
+5. **Plan:** historical migration design has been reopened by Owner decision PC-PROD-13 option B on 2026-12-08. See [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md). The proposed direction is staged, provenance-preserving import into new Product-scoped candidates while leaving legacy Project-scoped rows and Git history immutable. This does **not** supersede PC-01A §6.7 or authorize inventory execution, migration, backfill, dual-write, publication or cutover. Superseding the zero-history-migration rule requires a separate explicit Owner approval.
 6. **Execute:** only after an approved migration plan, backups, dry run, rollback plan, data invariants and acceptance tests exist.
 7. **Verify:** prove object/revision/version counts, document hash continuity, relationship endpoint closure, proposal/approval history, tenant isolation and retrieval parity.
 
@@ -295,6 +295,8 @@ Recommended transition sequence:
 | PC-PROD-10 | Product-scoped approver grant model | Extend existing grant with explicit scope or create Product grant | Design pending |
 | PC-PROD-11 | Product version and external ProjC coverage snapshot | PC version owns PC objects/edges; ProjC references remain independently versioned | Design pending |
 | PC-PROD-12 | Product Owner approval quorum | Decide whether one eligible Product Owner or all Product Owners must approve; account for multiple owners allowed by current membership schema | Design pending |
+| PC-PROD-13 | Legacy PC migration policy | Reopened for design by Owner; staged provenance-preserving import is proposed, but PC-01A §6.7 remains effective until separately superseded | **Design in progress; execution prohibited** |
+| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Project Lead/approver equality cannot be inherited automatically; define Product authority and any narrowly scoped Project exception | **Blocking design decision** |
 
 ## 12. Non-goals and implementation gate
 
@@ -326,3 +328,8 @@ This model is informed by the existing AI-PM implementation and PC-01B V1.2 desi
 - [Product link withdrawal — migration 0047](https://github.com/Idevance/ai-pm/blob/master/migrations/0047_product_link_withdraw.sql)
 - [Product stable key — migration 0049](https://github.com/Idevance/ai-pm/blob/master/migrations/0049_product_key.sql)
 
+
+
+## 14. PC-PROD-13 migration design addendum
+
+Owner selected PC-PROD-13 option B on 2026-12-08: reconsider historical migration and prepare a plan, without executing it. The detailed proposal is maintained separately in [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md). The recommended planning baseline is Strategy C: immutable legacy Project-scoped source plus provenance-preserving Product-scoped import candidates, followed by explicit human reconciliation and normal Product publication governance. This is a recommendation only. PC-01A §6.7 remains binding until an explicit Owner decision supersedes it. No runtime inventory, database access, schema/code changes, migration, backfill, dual-write, publication or cutover is authorized.
