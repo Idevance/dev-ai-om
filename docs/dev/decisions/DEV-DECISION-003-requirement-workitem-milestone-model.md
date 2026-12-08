@@ -534,3 +534,14 @@ For Milestone acceptance governance:
 The protected approval transport may continue to provide a trusted, auditable operation identity and idempotency. That transport must not be confused with a separate authorization role hierarchy: the eligible human set is any active human Project Member.
 
 This decision confirms the business authorization and cardinality rule. It does not authorize source/schema/API/MCP/UI implementation, database migration, production operation or deployment.
+
+## 28. Owner decision — approve WorkPackage Application Service Contract V0.5 (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Owner approves [DEV-PLAN-005 V0.5 — WorkPackage Application Service Contract](../plans/DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) as the application-service design baseline, taking account of DEV-REVIEW-006 and DEV-REVIEW-007.
+
+This approval confirms the service boundaries and transactional rules in V0.5, including low-friction active-human Project Member authorization, Agent sponsor attribution, evidence adapter outcomes, deterministic outcome evaluation, and atomic/idempotent protected Milestone operations.
+
+This approval does **not** approve executable DDL, DEV-PLAN-004, any additional physical tables/columns beyond the already approved logical baseline, AI-PM source implementation, migration execution, implementation Task creation/activation, production operation, merge, release or deployment. The Evidence/Outcome physical representation remains a technical proposal to be reviewed separately against DEV-PLAN-002 V1.1.
+
