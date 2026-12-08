@@ -8,7 +8,7 @@
 - Physical contract: [DEV-PLAN-004 V0.4](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.4.md) — proposed full 18-table physical blueprint; not executable DDL.
 - Application-service contract: [DEV-PLAN-005 V0.5](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) — Owner-approved design baseline under DEV-DECISION-003 §28.
 - Source baseline inspected: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d).
-- Related reviews: DEV-REVIEW-005 through DEV-REVIEW-011; DEV-REVIEW-011 is author-side and explicitly not independent.
+- Related reviews: DEV-REVIEW-005 through DEV-REVIEW-013; DEV-REVIEW-011, DEV-REVIEW-012 and DEV-REVIEW-013 are author-side and explicitly not independent.
 - Scope: consolidate the 18-table WorkPackage implementation dependencies, write-path integration, migration order, verification and pre-DDL freeze gates.
 
 > This document is a technical integration package. It is not a migration file, executable SQL, a live-database report, a DDL freeze, or permission to change AI-PM source, database, API, MCP, UI, Outbox, production data or deployment.
@@ -236,12 +236,13 @@ Repository migrations and source code cannot substitute for these live-state fac
 **Current disposition: PROPOSED CONSOLIDATED 18-TABLE TECHNICAL PACKAGE — NOT EXECUTABLE DDL — NOT DDL FREEZE.**
 
 Before executable DDL freeze:
-1. Complete an independent PostgreSQL review of DEV-PLAN-004 V0.4 and this package.
-2. Resolve every P1 finding and material P2 finding with exact contract changes.
-3. Produce one normalized, exact DDL specification (or migration candidate) with deterministic constraint/index/trigger names and complete trigger SQL.
-4. Complete source-adapter and canonical-hash conformance specifications.
-5. Complete M0 live-catalog/migration-ledger preflight and staging migration rehearsal.
-6. Convert the proposed §30 trigger contract into exact PostgreSQL DDL/function bodies and execute adversarial concurrency/direct-SQL tests (including the §6.6.H–I VOLATILE/SPI-snapshot and two-session lock protocol); the current blueprint is not runnable SQL and does not close this gate.
-7. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
+1. Obtain the Owner decision recorded in DEV-REVIEW-013 F-07 on whether a Milestone Acceptance Revision may have zero required criteria; do not infer WorkPackage §30 semantics for Milestones.
+2. Complete an independent PostgreSQL review of DEV-PLAN-004 V0.4 and this package.
+3. Resolve every P1 finding and material P2 finding with exact contract changes.
+4. Produce one normalized, exact DDL specification (or migration candidate) with deterministic constraint/index/trigger names and complete trigger SQL.
+5. Complete source-adapter and canonical-hash conformance specifications.
+6. Complete M0 live-catalog/migration-ledger preflight and staging migration rehearsal.
+7. Convert the proposed §30 and Milestone baseline trigger contracts into exact PostgreSQL DDL/function bodies and execute adversarial concurrency/direct-SQL/deadlock tests (including the §6.6.H–I VOLATILE/SPI-snapshot and two-session lock protocol); the current blueprint is not runnable SQL and does not close this gate.
+8. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
 
 This document does not authorize migration number allocation, implementation Task creation/activation, source changes, SQL/migration execution, database writes, API/MCP/UI/Outbox changes, merge, release or deployment.
