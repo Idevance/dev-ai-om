@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Proposed / inactive implementation Task; Owner approval and explicit activation required.
+
 - [DEV-TASK-027 — REVIEW-01 Independent Design Review](DEV-TASK-027-REVIEW-01-independent-design-review-2026-12-08.md) — reviewed Design-01 / Validation-01 against AI-PM master; identified and incorporated S01 seven-state, InitItem semantics, commit-adoption and intake retry corrections; no unresolved P0/P1 design contradiction.
 
 - [DEV-TASK-027 — Project Cognition / Knowledge Bootstrap Design-01 and Validation-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md) — target bootstrap contract and E2E acceptance matrix drafts; Owner decisions and independent review remain open.
