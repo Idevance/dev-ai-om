@@ -206,6 +206,7 @@ The approval decision is immutable and anchored to the proposal hash and expecte
 Recommended policy for detailed design:
 
 - Current implementation fact: `core.product_member` has only `owner` and `member` roles; a Team Member does not automatically become a Product Member. Product membership is explicitly granted per Product.
+- The current membership schema does not enforce exactly one Product Owner; multiple owners are structurally possible. Approval quorum (any eligible Owner vs all Owners, and whether it varies by governance level) must be decided explicitly.
 - Product Owner is the final authority for formal Product Cognition publication.
 - Product-scoped delegated approvers may approve only within explicit grants and defined governance levels.
 - Product Member may draft and submit proposals; membership alone does not imply approval authority.
@@ -293,6 +294,7 @@ Recommended transition sequence:
 | PC-PROD-09 | Legacy Project-scoped PC transition | Inventory first; no blind migration or publication | Design pending |
 | PC-PROD-10 | Product-scoped approver grant model | Extend existing grant with explicit scope or create Product grant | Design pending |
 | PC-PROD-11 | Product version and external ProjC coverage snapshot | PC version owns PC objects/edges; ProjC references remain independently versioned | Design pending |
+| PC-PROD-12 | Product Owner approval quorum | Decide whether one eligible Product Owner or all Product Owners must approve; account for multiple owners allowed by current membership schema | Design pending |
 
 ## 12. Non-goals and implementation gate
 
