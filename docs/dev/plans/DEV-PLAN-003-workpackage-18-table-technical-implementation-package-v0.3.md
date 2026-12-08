@@ -62,7 +62,7 @@ Tables 15–18 are the four Owner-approved additions in DEV-PLAN-006 V0.2. They 
 - WorkPackage decomposition is a project-local DAG; multiple parents are allowed; self-edge and cycles are rejected.
 - WorkPackage-to-Milestone means `contributes_to`; it never accepts a Milestone.
 - Every newly created delivery Task has exactly one Primary WorkPackage; an administrative Task has none and requires a reason. Historical unclassified Tasks are not inferred or silently backfilled.
-- WorkPackage `outcome_achieved` requires a persisted immutable passed evaluation for the exact current revision. Reopen is explicit and audited; prior evaluations/evidence are retained.
+- WorkPackage `outcome_achieved` requires a persisted immutable passed evaluation for the exact current revision. Reopen is explicit and audited; prior evaluations/evidence are retained. **Open semantic gate:** the current model does not yet define whether a revision may contain zero required criteria; without a minimum, an empty required set could pass vacuously. DEV-PLAN-004 V0.4 §9.11 records the Owner decision required; do not freeze DDL until resolved.
 - Milestone formal acceptance remains the protected `ProjectCommand::SignAcceptance` path, human-only and immutable. Task review, WorkPackage Outcome and Milestone Acceptance remain separate.
 - Same-tenant and same-project references require composite FK enforcement. No destructive cascade is introduced.
 
@@ -241,6 +241,7 @@ Before executable DDL freeze:
 3. Produce one normalized, exact DDL specification (or migration candidate) with deterministic constraint/index/trigger names and complete trigger SQL.
 4. Complete source-adapter and canonical-hash conformance specifications.
 5. Complete M0 live-catalog/migration-ledger preflight and staging migration rehearsal.
-6. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
+6. Resolve the minimum-required-criterion semantic question recorded in DEV-PLAN-004 V0.4 §9.11.
+7. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
 
 This document does not authorize migration number allocation, implementation Task creation/activation, source changes, SQL/migration execution, database writes, API/MCP/UI/Outbox changes, merge, release or deployment.
