@@ -5,6 +5,7 @@
 ## DEV-GOAL-001
 - [DEV-PLAN-001 — AI-PM Ecosystem Development Plan](DEV-PLAN-001-ai-pm-ecosystem-development-plan.md) — Proposed，依赖七仓库生态基线，等待 Owner 审查/批准。
 - [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner 已批准的实施设计基线 V1.1；不等于实施、生产迁移或部署授权。
+- [DEV-PLAN-003 — WorkPackage Executable DDL Package V0.1](DEV-PLAN-003-workpackage-executable-ddl-package-v0.1.md) — Proposed technical package；收敛复合键、延迟约束、事务协议、Migration 顺序与测试门槛，尚未批准且不是可执行 DDL Freeze。
 - 对应 [Milestone Register](../milestones/DEV-GOAL-001-milestones.md)。
 
 本计划不自动激活 Milestone 或授权实现、合并、部署和发布。
