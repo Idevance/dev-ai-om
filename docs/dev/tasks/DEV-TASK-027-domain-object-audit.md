@@ -162,7 +162,7 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 
 - [x] Enumerate open PRs in AI-PM, SEM and Artifact Service.
 - [x] Inspect directly relevant AI-PM proposals #23 (PDO-01), #29 (external Agent orchestration), #36 (Product Function) and #48 (trusted-human/MCP permissions) at diff level.
-- [ ] Full branch-vs-master source reconciliation for the relevant PRs remains open and must be repeated before implementation.
+- [x] Compare relevant PR branch heads against current master and classify code/documentation scope; full semantic rebase/reconciliation remains open before implementation.
 - [ ] Update Product Function PR #36 terminology to WorkObjectEntry before its merge, or explicitly record the owner decision in that PR.
 ### REST / MCP contract sweep
 
@@ -186,7 +186,7 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Inspect TaskContextRow serialization and its SQL projection.
 - [x] Inspect WorkObjectEntry REST detail DTO and legacy route compatibility boundary.
 - [x] Identify Task→Requirement multiple pinned revision vs TaskContext latest-only projection mismatch.
-- [ ] Enumerate every event producer/consumer and outbox payload schema before implementation.
+- [x] Enumerate the runtime event catalog, all active handler registrations and producer families; field-by-field payload compatibility remains open.
 - [ ] Contract tests and full consumer sweep remain open.
 ### Outbox/event catalog audit — first pass
 
@@ -194,7 +194,7 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Inspect runtime event catalog and fail-closed behavior.
 - [x] Verify Requirement event family is registered but not currently enabled/handled.
 - [x] Verify no WorkPackage event family is currently registered.
-- [ ] Trace all current producer/consumer handlers and event payload versions for complete cross-domain impact remains open.
+- [x] Trace current producer families, runtime catalog and consumer handler registration; [ ] full payload/replay/integration contract audit remains open.
 ### Recommended defaults recorded
 
 - [x] Propose WorkPackage `outcome_achieved` separately from optional formal human `accepted` decision; Milestone remains the normal formal phase acceptance boundary.
