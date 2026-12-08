@@ -5,7 +5,8 @@
 
 ## Reports
 
-- [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Proposed / inactive implementation Task; Owner approval and explicit activation required.
+- [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](../tasks/DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) — Active by Owner confirmation (2026-12-08); phased execution and separate migration approval gate.
+- [DEV-TASK-028 — Current Source Re-audit and Implementation Plan](DEV-TASK-028-current-source-reaudit-and-implementation-plan-2026-12-08.md) — exact AI-PM master baseline 3354921c; Command Center additive-block plan; pre-acceptance intake failure analysis and existing audit-log reuse proposal; no source/migration/test changes.
 
 - [DEV-TASK-027 — REVIEW-01 Independent Design Review](DEV-TASK-027-REVIEW-01-independent-design-review-2026-12-08.md) — reviewed Design-01 / Validation-01 against AI-PM master; identified and incorporated S01 seven-state, InitItem semantics, commit-adoption and intake retry corrections; no unresolved P0/P1 design contradiction.
 
