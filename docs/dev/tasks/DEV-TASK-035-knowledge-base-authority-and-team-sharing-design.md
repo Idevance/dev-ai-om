@@ -6,7 +6,9 @@
 - Priority: P1
 - Repository: Idevance/dev-ai-om; source audit Idevance/ai-pm
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-030 security baseline accepted; DEV-TASK-027 closed
-- Authorization: design only; no source/schema/migration changes
+- Authorization: **Not Authorized** — proposed design Task only; no source/schema/migration changes
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent on DEV-TASK-031, DEV-TASK-030 and DEV-TASK-027 acceptance
 
 ## Objective
 
