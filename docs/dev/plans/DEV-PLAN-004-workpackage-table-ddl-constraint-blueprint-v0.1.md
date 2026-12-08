@@ -1,10 +1,11 @@
 # DEV-PLAN-004 — WorkPackage Table DDL and Constraint Blueprint V0.1
 
-- Status: **PROPOSED TECHNICAL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE**
-- Version: 0.1
+- Status: **SUPERSEDED BY V0.2 — RETAINED FOR HISTORY — NOT APPROVED — NOT EXECUTABLE**
+- Version: 0.1 (superseded)
 - Date: 2026-12-08
 - Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved design baseline
 - Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md)
+- Superseding version: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md)
 - Exact source inspected: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Source migration blob evidence:
   - `0001_baseline.sql`: `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`
