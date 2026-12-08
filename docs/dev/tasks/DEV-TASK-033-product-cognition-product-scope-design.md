@@ -1,6 +1,6 @@
 # DEV-TASK-033 — Product Cognition Product-Scope Design Closure
 
-- Status: **Proposed / inactive**
+- Status: **Proposed**
 - Type: ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
 - Goal: DEV-GOAL-001
 - Priority: P1
