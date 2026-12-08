@@ -1,12 +1,12 @@
 # DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol
 
-- Status: Proposed; dependent on DEV-TASK-012 and DEV-TASK-013
+- Status: **Proposed**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
 - Task Type: DESIGN
 - Targets: AI-PM ↔ Runner contract (SEM coordination where evidence requires)
-- Authorization: protocol/design proposal only; no code or protocol freeze
+- Authorization: **Not Authorized** — registered protocol/design proposal only; no code change or protocol freeze
 
 ## Objective
 
