@@ -2,7 +2,10 @@
 
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY
-- Status: Active
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only SEM/AI-PM/Runner discovery and documentation; no implementation, protocol freeze, merge, release or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: [SEM integration evidence report](../reports/DEV-TASK-002-sem-integration-discovery-2026-12-07.md); [R3 independent review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md); related SEM PRs remain separately governed
 - Priority: P0 (integration planning prerequisite; not a product-severity classification)
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only investigation
