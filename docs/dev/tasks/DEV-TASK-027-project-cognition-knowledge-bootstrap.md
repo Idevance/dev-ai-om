@@ -212,8 +212,10 @@ Validation-01 defines positive/negative scenarios for Project creation, no-repos
 
 ## 14. Remaining work and decision gates
 
-- **REVIEW-01 remains open.** Independent review must inspect the exact design/validation commit and source/runtime evidence, identify P0/P1 contradictions, and verify the proposed read-model and retry boundaries.
-- Frontend Project-create / Repository-verification caller trace and exact S01 InitItem source mapping still require verification against the current ai-pm default branch.
+- **REVIEW-01 completed with corrections incorporated.** See [Independent Design Review](../reports/DEV-TASK-027-REVIEW-01-independent-design-review-2026-12-08.md). No unresolved P0/P1 design contradiction remains in the revised draft.
+- Review corrections preserve S01's eight existing InitItem keys, three required keys, seven-state vocabulary and `not_determinable` completion semantics; separate existing Discovery cognition from PC/ProjC; distinguish `repo_import` code analysis from repository snapshot cognition; and clarify observed HEAD vs selected/confirmed commit.
+- Review also confirmed that current verify-to-intake submission failure is log-only and cannot be reliably retried by repeating verify at the same HEAD; a durable same-commit retry contract remains an implementation prerequisite.
+- Exact frontend caller/UI mapping and durable retry storage/operation design remain follow-on implementation discovery items; no source/schema/runtime changes are authorized.
 - Re-audit current ai-pm default branch and migrations before any implementation proposal; the runtime inventory's migration 0059 / commit `7fc02cc7` is environment evidence, not the current implementation baseline.
 - Owner decisions D-01–D-06 are recorded in Design-01. No decision is implied by the draft.
-- No implementation Task is created or activated. No ai-pm source/schema/runtime changes are authorized.
+- No implementation Task is created or activated.
