@@ -395,6 +395,6 @@ The implementation design must also settle:
 - This report does not authorize AI-PM source edits, SQL migrations, database writes, API/MCP/UI/Outbox changes, PR merge, deployment or release.
 - No implementation Task is created or activated by this review.
 - No live database was inspected and no DDL or test was executed.
-- A separately scoped implementation Task must be created and explicitly activated after the remaining technical gates are resolved, executable DDL is frozen, and the Owner explicitly activates a separately scoped implementation Task.
+- After the remaining technical gates are resolved and executable DDL is frozen, a separately scoped implementation Task must be created and explicitly activated by the Owner before implementation begins.
 
 **Final disposition: NOT READY FOR EXECUTABLE DDL FREEZE. F-01 OWNER DECISION RESOLVED; TECHNICAL DDL FINDINGS REMAIN OPEN.**
