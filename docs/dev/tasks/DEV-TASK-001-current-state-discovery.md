@@ -107,3 +107,12 @@ Do not mark complete until the deliverables and acceptance criteria above are me
 - Human approved the bounded test-only scope. Added deterministic PostgreSQL integration cases for Model A and Model B using oneshot-gated SEM submit mock in `crates/pm-application/tests/sem_dispatch.rs`.
 - Tests inspect request-id persistence, competing claim lease ownership/generation/expiry, Task/Run state, claim audit/event, and missing SEM acceptance audit/event after the mock returns acceptance.
 - Test implementation commit: `fe12f6737cefabb588a36a17e88ff015d8706c2b`. Runtime/CI result is still pending; no production logic was changed.
+
+
+### 2026-12-08 — M0 ecosystem baseline refresh
+- Rechecked the current default-branch anchors for AI-PM, SEM, Artifact Service, Linux Runner, Windows Runner, SMARK-MCP and LMMS; all seven implementation anchors remain unchanged from the 2026-12-08 Ecosystem Baseline V1.0. Confirmed the Windows repository's canonical name is `smark-window-runner`.
+- Rechecked `dev-ai-om/main` after PR #12; current HEAD is `b09dd8c4fbfdfafc5085c931c7caab04edde93c7`.
+- Reconciled current Open/Draft PR inventories across the seven implementation repositories and dev-ai-om; captured selected exact PR heads, workflow results and review states in [M0 Baseline Refresh — 2026-12-08](../reports/M0-baseline-refresh-2026-12-08.md).
+- Key blockers: AI-PM PR #48 exact-head PA-08 failed on private Kellnr registry access/public-registry portability; SEM PR #28 remains Draft/unmerged despite successful exact-head CI and documented R3 review PASS; Artifact PR #34 is green but Draft with COMMENTED (not APPROVED) review disposition; SMARK-MCP PR #10 is a readiness shell only.
+- DEV-TASK-001–006 remain Active. This refresh does not satisfy their full acceptance criteria or close M0; no new executable Task or Milestone activation is created.
+- Read-only scope preserved: no implementation repositories, PR lifecycle states, permissions, secrets, releases or deployments were changed.
