@@ -7,7 +7,7 @@
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only
 - Agent Role: AI Project Manager / AI Planner
-- Evidence report: pending
+- Evidence report: [SEM / Artifact / Runner / LMMS integration audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md) + [2026-12-08 ecosystem evidence refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md)
 
 ## Objective
 
@@ -78,3 +78,17 @@ The current cross-repository audit confirms:
 Detailed evidence: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
 
 This Task remains read-only discovery. The separate Artifact delegation persistence design task is planning-only and does not authorize implementation, signing-key changes, package publication or deployment.
+
+
+## 2026-12-08 release and integration refresh
+
+- Rechecked Artifact Service main README, release plan, AI-PM SDK integration guide, current source config and delegation verifier.
+- Rechecked AI-PM main `artifact_gateway.rs` / `artifact_publisher.rs`: current assembly remains pure RS256 signing without durable `delegation_id → jti/exp` issuance/revocation persistence. DEV-TASK-020 already owns the design gap.
+- Confirmed Artifact main distribution remains internal Kellnr + Harbor and current service qualification remains DEV / CONTROLLED INTEGRATION ONLY.
+- Rechecked Artifact PR #34 at head `f87e0eddd14f8b7fd09de617b2c14caf67b17e1d`: all three exact-head CI checks passed; PR is still Draft and no package/image/tag/Release was published.
+- PR #34's public release workflow is manual-dispatch and requires the external `release-public` Environment, required reviewers/allowed refs, `CRATES` secret and GHCR permissions/package protection. The PR explicitly did not change these repository settings; their effective configuration remains UNKNOWN.
+- Reconciled AI-PM full-dev Compose: `ARTIFACT_ALLOW_INTERNAL_HTTP=true` explicitly permits internal plaintext JWKS and LMMS File Service URLs. This is not TLS and must remain a controlled private-network-only posture.
+- AI-PM `.image.env` pins Harbor image tags, but the current `plan.md` still leaves target-host deployment and five-chain E2E acceptance unchecked. Image references are not proof of registry presence or runtime deployment.
+- Artifact readiness, task delivery, review and human acceptance remain separate states; no full business acceptance chain was established by this refresh.
+
+The task remains Active pending independent review and reproducible integration/acceptance evidence. No source, release, deployment or authorization state was changed.
