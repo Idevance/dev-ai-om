@@ -86,3 +86,8 @@
 - Each case checks persisted `sem_request_id`, queued/unmarked state before claim, claim lease acquisition and owner/generation/expiry while submit is blocked, Task and Run state, SEM acceptance after release, zero-row Platform acceptance bookkeeping, claim audit/event, and absence of SEM submitted audit/event.
 - Test implementation commit: `fe12f6737cefabb588a36a17e88ff015d8706c2b`.
 - GitHub Actions workflow runs and commit statuses were not yet visible at the time of this update; runtime test outcome remains pending.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
