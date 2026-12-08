@@ -3,7 +3,7 @@
 - Status: **Proposed execution schedule**
 - Parent: DEV-PLAN-007
 - Created: 2026-12-09
-- Scope: DEV-TASK-027, 030–037
+- Scope: DEV-TASK-027, 030–038
 - Authority: Owner direction to prepare a large, dependency-checked Task portfolio before the next implementation batch
 - This plan registers and sequences design work. It does not activate Proposed Tasks or authorize implementation/merge/release.
 
@@ -15,7 +15,8 @@ Translate the design-first operating plan into a concrete task graph. Existing a
 
 ```mermaid
 flowchart TD
-  T030[DEV-TASK-030 Team security closure]
+  T038[DEV-TASK-038 Team-wide collaboration parent implementation]
+  T030[DEV-TASK-030 Team collaboration security follow-up]
   T027[DEV-TASK-027 Domain and Outbox audit closure]
   T031[DEV-TASK-031 Domain Object target model]
   T032[DEV-TASK-032 WorkPackage readiness]
@@ -24,6 +25,7 @@ flowchart TD
   T035[DEV-TASK-035 KB authority and sharing design]
   T036[DEV-TASK-036 Cross-repository contracts]
   T037[DEV-TASK-037 AI Collaboration workflow]
+  T038 --> T030
   T030 --> T031
   T027 --> T031
   T031 --> T032
@@ -44,10 +46,11 @@ flowchart TD
 
 | Task | Mode | Write scope | Exit gate |
 |---|---|---|---|
-| DEV-TASK-030 | Active / authorized implementation | ai-pm security surfaces and its task-scoped evidence; continue from the exact authorized PR #55 head | F1–F3, V1–V2 tests; exact-head independent review; no P0/P1 open |
-| DEV-TASK-027 | Active audit; read-only in implementation repos | dev-ai-om audit documents only; source repositories pinned/read-only | schema/type/write-path/authority reconciliation; REST/MCP/event DTO matrix; Outbox runtime replay/unknown-version evidence; independent inventory review |
+| DEV-TASK-038 | In Progress / authorized parent implementation | ai-pm PR #55 on `feat/team-wide-collaboration-greenfield`; preserve its existing history | Exact-head implementation evidence and independent review; security follow-up must be accepted before merge recommendation |
+| DEV-TASK-030 | Ready / Authorized; not yet executing | Isolated ai-pm follow-up branch `fix/team-collab-security-boundary-closure`, based on PR #55 HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a` | Start only after explicit execution handoff and exact-base revalidation; close F1–F3, V1–V2; exact-head independent review; no P0/P1 open |
+| DEV-TASK-027 | In Progress / Authorized audit; read-only in implementation repos | dev-ai-om audit documents only; source repositories pinned/read-only | schema/type/write-path/authority reconciliation; REST/MCP/event DTO matrix; Outbox runtime replay/unknown-version evidence; independent inventory review |
 
-These two may proceed concurrently only with separate file ownership. DEV-TASK-030 must not edit DEV-TASK-027's audit files. DEV-TASK-027 must pin the source SHA it audits and disclose any drift from the Team security branch.
+DEV-TASK-038's parent implementation record and DEV-TASK-027's pinned read-only audit are the current Batch A work. DEV-TASK-030 is Ready / Authorized but not executing; start it only after explicit handoff and exact-base revalidation. Its source edits must stay on the isolated follow-up branch, and it must not edit DEV-TASK-027's audit files. DEV-TASK-027 must pin the source SHA it audits and disclose drift from the Team security branch.
 
 ### Batch B — Canonical domain model
 
@@ -83,7 +86,8 @@ This Task consumes frozen domain and protocol contracts. It must not create a du
 
 | Conflict domain | Single owner | Other Tasks |
 |---|---|---|
-| Team auth/security source implementation | DEV-TASK-030 | Read-only unless explicitly assigned |
+| Team-wide collaboration parent implementation | DEV-TASK-038 | Preserve PR #55 history; follow-up changes stay isolated |
+| Team security follow-up (F1–F3, V1–V2) | DEV-TASK-030 | Separate authorized branch; no edits to PR #55 history |
 | Domain Object semantic baseline | DEV-TASK-031 | Submit change proposals; no concurrent canonical edits |
 | WorkPackage physical model and migration plan | DEV-TASK-032 | Consume frozen design; no independent migration allocation |
 | PC canonical design | DEV-TASK-033 | ProjC/KB may reference typed contracts only |
@@ -114,6 +118,6 @@ All implementation migrations across Team, WorkPackage, PC, ProjC and KB remain 
 
 ## 7. Current dispatch recommendation
 
-Continue only the already-active DEV-TASK-030 and DEV-TASK-027. Prepare DEV-TASK-036 as a read-only baseline refresh if it can be performed without editing the active audit's files; otherwise wait for DEV-TASK-027 to close. Keep DEV-TASK-031–037 Proposed/inactive until their predecessors are accepted and the Owner activates the relevant design batch.
+Continue reconciling DEV-TASK-038's submitted PR #55 and DEV-TASK-027's pinned read-only audit. DEV-TASK-030 remains Ready / Authorized, not yet executing; start its isolated security work only after explicit execution handoff and exact-base revalidation. Prepare DEV-TASK-036 as a read-only baseline refresh only if it does not overlap DEV-TASK-027's audit files. Keep DEV-TASK-031–037 Proposed / Not Authorized until their predecessors are accepted and the Owner activates the relevant design batch.
 
 The immediate objective is a high-quality, conflict-free Task portfolio—not maximum simultaneous coding activity.
