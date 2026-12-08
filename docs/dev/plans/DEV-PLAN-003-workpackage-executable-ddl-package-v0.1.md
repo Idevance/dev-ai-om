@@ -1,0 +1,443 @@
+# DEV-PLAN-003 — WorkPackage Executable DDL Package (Design Candidate 0.1)
+
+- Status: **PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE**
+- Version: 0.1
+- Date: 2026-12-08
+- Parent baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved domain/persistence design
+- Domain decisions: [DEV-DECISION-003 §17 and §23](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md)
+- Reviews: [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md), [DEV-REVIEW-002](../reviews/DEV-REVIEW-002-workpackage-ddl-execution-review-2026-12-08.md), [DEV-REVIEW-003](../reviews/DEV-REVIEW-003-workpackage-ddl-follow-up-2026-12-08.md)
+- Source evidence baseline: [Idevance/ai-pm commit 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
+- Repository workflow: `dev-ai-om/mainline-only`
+- Scope: consolidate the executable-DDL design contracts, key graph, deferred invariants, transaction protocols, migration ordering and test gates.
+- Authority: this is a technical proposal derived from the approved V1.1 logical model. It does not amend V1.1, authorize implementation, reserve a migration number, or authorize a production operation.
+
+> **Important:** SQL fragments in this package are constraint patterns / pseudocode, not a runnable migration. Exact current catalog definitions, FK target keys, migration directory contents, SQLx runner behavior and staging operational budgets must be revalidated against the exact implementation HEAD before this package can be frozen.
+
+## 1. Executive architecture
+
+### 1.1 Business ownership and document authority
+
+- `delivery.work_package` is a delivery aggregate; `design.design` / `design.design_revision` are the technical-design business domain; Requirement and ADR retain their own business identities and lifecycle.
+- Markdown in Git is the authoritative body. PostgreSQL stores typed identity, lifecycle, revision references, responsibility, approval, audit and provenance.
+- Reuse the existing AI-PM Git-backed document ledger and KnowledgeWriteCoordinator. Do not create a second generic document store.
+- Each typed aggregate has one stable Git document identity. Each typed revision pins exactly one immutable Git document revision using `document_id + document_revision_id`.
+- KB indexes and retrieves the content; PC means Product Cognition; ProjC means Project Cognition. They may link cognition/evidence to typed business revisions, but they do not own Design / Requirement / WorkPackage lifecycle or become competing body stores.
+- External source documents (including documents in `dev-ai-om`) require explicit import provenance and target-project binding. Import does not silently transfer source authority.
+
+### 1.2 WorkPackage V1.1 logical table inventory
+
+The approved logical inventory remains exactly these 14 tables:
+
+1. `delivery.work_package`
+2. `delivery.work_package_revision`
+3. `delivery.work_package_outcome_criterion`
+4. `delivery.work_package_evidence`
+5. `delivery.work_package_requirement`
+6. `delivery.work_package_decomposition`
+7. `delivery.work_package_milestone`
+8. `delivery.work_package_task`
+9. `delivery.requirement_responsibility`
+10. `delivery.work_package_responsibility`
+11. `delivery.milestone_acceptance_revision`
+12. `delivery.milestone_acceptance_criterion`
+13. `delivery.milestone_acceptance`
+14. `delivery.milestone_acceptance_evidence`
+
+Do not merge typed responsibility tables or typed business relationships into a generic polymorphic relation table. A future physical consolidation requires a separate proof that all scope, type, history and cardinality invariants remain database-enforced.
+
+## 2. Common key and FK design
+
+### 2.1 Scope key convention
+
+Every new project-owned table carries `tenant_id` and `project_id`. Each aggregate root must expose exact referenced unique keys, even where its UUID primary key is globally unique:
+
+```sql
+-- On each project-owned aggregate root (illustrative):
+PRIMARY KEY (id),
+UNIQUE (tenant_id, id),
+UNIQUE (tenant_id, project_id, id)
+```
+
+The project anchor is:
+
+```sql
+FOREIGN KEY (tenant_id, project_id)
+  REFERENCES core.project (tenant_id, id)
+  ON DELETE RESTRICT
+```
+
+Before using this exact anchor, the migration author MUST verify that the current `core.project` definition exposes `UNIQUE (tenant_id, id)`. If it does not, add the unique anchor only after proving there are no duplicate/null pairs. Do not substitute a project-only FK.
+
+For every relationship between two project-owned objects, carry and constrain the full tuple `(tenant_id, project_id, source_id, target_id)`. A plain UUID FK is insufficient.
+
+### 2.2 Revision ownership key convention
+
+Each revision table exposes:
+
+```sql
+UNIQUE (tenant_id, project_id, aggregate_id, id)
+UNIQUE (tenant_id, project_id, aggregate_id, revision_no)
+FOREIGN KEY (tenant_id, project_id, aggregate_id)
+  REFERENCES owning_aggregate (tenant_id, project_id, id)
+  ON DELETE RESTRICT
+```
+
+An aggregate current-revision pointer must reference the same aggregate:
+
+```sql
+FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
+  REFERENCES aggregate_revision
+    (tenant_id, project_id, aggregate_id, id)
+  DEFERRABLE INITIALLY DEFERRED
+```
+
+The exact column order and target unique index must match PostgreSQL's FK requirements. Circular root↔revision references are installed after both tables exist; initial aggregate creation and first revision insertion occur in one transaction.
+
+### 2.3 Cross-domain revision pins
+
+A WorkPackage realization row pins an approved Requirement revision. A typed design revision pins its Git document revision. A Milestone acceptance pins its exact acceptance-baseline revision. These FKs must include the owning aggregate identity, not just a revision UUID.
+
+Where an FK crosses into a global principal table, reference `core.principal(id)`; enforce human/active eligibility in a race-safe database/service protocol described below.
+
+### 2.4 Delete policy
+
+- Durable domain relations use `ON DELETE RESTRICT`.
+- No broad cascade from Task, Milestone, Requirement, Design or WorkPackage.
+- Aggregate lifecycle uses state transitions, not physical deletion.
+- Cascades are permitted only for truly owned ephemeral rows if the owning lifecycle and evidence retention policy explicitly require it; none is assumed by this package.
+
+## 3. Responsibility and exactly-one Owner invariants
+
+### 3.1 Typed tables
+
+`requirement_responsibility` and `work_package_responsibility` remain separate typed tables. Minimum fields:
+
+- `id, tenant_id, project_id, aggregate_id, principal_id`
+- `responsibility_type` in `accountable_owner / contributor / domain_reviewer`
+- `valid_from, valid_to, assigned_by, assignment_reason, created_at`
+
+A current row is `valid_to IS NULL`. Preserve every historical row.
+
+### 3.2 At-most-one and no-overlap
+
+```sql
+CREATE UNIQUE INDEX ..._one_current_owner
+ON ... (tenant_id, project_id, aggregate_id)
+WHERE responsibility_type = 'accountable_owner'
+  AND valid_to IS NULL;
+```
+
+For all responsibility types, prevent overlapping validity periods for the same aggregate/principal/type with a PostgreSQL exclusion constraint over a `tstzrange(valid_from, valid_to, '[)')` (GiST; use `btree_gist` where required), or an equivalent trigger protected by a parent-row lock. Exact extension availability must be checked in the target PostgreSQL environment. Do not rely on an unlocked application pre-check.
+
+### 3.3 At-least-one at commit
+
+A deferred constraint trigger must validate the final transaction state for both:
+- INSERT/UPDATE of Requirement or WorkPackage aggregate root;
+- INSERT/UPDATE/DELETE of the corresponding responsibility rows.
+
+At COMMIT, exactly one current `accountable_owner` must exist. This intentionally rejects ownerless drafts. Aggregate creation and its initial active-human Owner assignment are one transaction.
+
+The deferred check should re-read the parent by its complete scope key and count current Owner rows. It must be safe for parent deletion/lifecycle changes; hard delete remains RESTRICT/soft-state.
+
+### 3.4 Race-safe human eligibility
+
+A FK to `core.principal` proves existence only. Assignment must serialize against principal deactivation or kind changes:
+
+1. Lock the principal row `FOR KEY SHARE` / `FOR UPDATE` according to the final lock-order analysis.
+2. Verify `active = true` and `kind = 'human'`.
+3. Lock the owning Requirement/WorkPackage root.
+4. Close the previous Owner interval and insert the replacement in one transaction.
+5. A principal deactivation/kind-change path must lock the same principal row and reject while any current Owner assignment exists, unless it atomically replaces all affected Owners first.
+
+Define one global lock order (principal before aggregate, or aggregate before principal) and use it in every assignment and principal-administration writer to avoid deadlocks. The final choice must be proven against existing identity/admin transaction paths.
+
+## 4. WorkPackage-specific constraints
+
+### 4.1 Revision and current pointer
+
+- Revision rows are append-only and pin the exact Git artifact revision.
+- A new revision does not silently replace the current revision; the root pointer advances by compare-and-swap after the new revision is committed/validated.
+- The root's current revision must belong to that same WorkPackage, tenant and project.
+- A revision's Markdown body is never duplicated as independently editable JSONB.
+
+### 4.2 Outcome criteria and evidence
+
+Each criterion is owned by one exact WorkPackage revision. Evidence references that exact tuple plus criterion identity. Require:
+- same tenant/project/WorkPackage;
+- same pinned WorkPackage revision;
+- criterion belongs to that revision;
+- evidence identity and source revision are present where the source domain supports revision identity;
+- immutable evidence append and explicit retraction/supersession rather than overwrite.
+
+The transition to `outcome_achieved` must be a single guarded command/DB function boundary that locks the WorkPackage, verifies the expected current revision and every required criterion has admissible evidence, then changes state and writes audit in the same transaction. Do not permit direct status UPDATE from generic CRUD paths.
+
+### 4.3 Requirement realization
+
+`work_package_requirement` means `realizes`. It pins one approved Requirement revision and preserves the original baseline when the Requirement later changes. Re-baselining is an explicit new relation version/event, never an implicit pointer rewrite.
+
+### 4.4 Decomposition DAG
+
+The decomposition relation allows multiple parents but forbids self-edges and cycles. A unique edge key prevents duplicate parent-child links. All graph writers use one project-scoped serialization primitive:
+
+- transaction acquires `pg_advisory_xact_lock` derived from tenant+project, or locks a dedicated `delivery.work_package_graph_lock` row;
+- after lock, recursive reachability checks whether proposed child already reaches proposed parent;
+- insert/update occurs while lock is held;
+- trigger or single stored write function rejects writes that bypass the serialization protocol.
+
+The advisory-lock key derivation must be collision-safe enough for the chosen key width and documented. A dedicated lock row avoids hash collision ambiguity and is the safer default if the table is acceptable. Concurrency tests must prove two opposing edges cannot both commit.
+
+## 5. Task Primary WorkPackage invariant
+
+### 5.1 Classification
+
+Task classification is explicit:
+- `delivery`: exactly one Primary WorkPackage;
+- `administrative`: no WorkPackage, with a non-empty reason;
+- `legacy_unclassified`: historical row pending evidence-based classification; not eligible for new Task creation.
+
+Do not infer WorkPackage from title, Requirement links, Milestone pointer, TaskPlan proximity or repository association.
+
+### 5.2 Assignment uniqueness and deferred cross-table checks
+
+`delivery.work_package_task` carries the full tenant/project/Task/WorkPackage identity and enforces:
+- one row per Task (unique tenant/project/task);
+- one Primary WorkPackage relation only;
+- FK to same-scope Task and WorkPackage;
+- no assignment to an administrative Task.
+
+Deferred constraint triggers on BOTH `delivery.task` and `delivery.work_package_task` validate final transaction state:
+- delivery Task has exactly one assignment;
+- administrative Task has zero assignments and a reason;
+- legacy_unclassified is allowed only for historical rows and cannot be created by normal application write APIs;
+- deleting a Task as part of approved compensation does not require a surviving assignment at commit.
+
+The deferred check must run after all writes in the transaction and must treat a missing Task as valid only for a transaction that is actually deleting it; it must not turn an ordinary assignment delete into a way to leave a live delivery Task unassigned.
+
+### 5.3 Producer rollout
+
+No hard enforcement until every real Task writer supplies classification and Primary WorkPackage identity:
+- REST `pm_write::create_task`;
+- AI Discovery shared funnel;
+- Planner single and batch command executor;
+- TaskPlan materialization direct SQL writer;
+- Repository Import approved apply through batch command executor;
+- any future MCP writer.
+
+TaskPlan's approved revision content hash must include the stable `primary_work_package_id` for each delivery plan task. Materialization validates scope/lifecycle and inserts Task + assignment in the same transaction. No post-creation best-effort assignment.
+
+### 5.4 Compensation
+
+Keep ordinary Task assignment FK `ON DELETE RESTRICT`. Specialize the compensation-only delete path:
+1. lock and verify the Task and compensation audit identity;
+2. capture assignment in rollback audit evidence;
+3. delete the Primary WorkPackage assignment;
+4. delete the Task;
+5. write compensation audit in the same transaction.
+
+The deferred trigger evaluates final state; a deleted Task is not required to retain an assignment. Ordinary domain deletion remains blocked by RESTRICT. Tests cover idempotency, missing assignment, rollback atomicity, audit contents and interaction with concurrent Task updates.
+
+## 6. Milestone acceptance aggregate
+
+### 6.1 Baseline and criteria
+
+- `milestone_acceptance_revision` is append-only and scoped to one Milestone.
+- `milestone_acceptance_criterion` belongs to one exact baseline revision; key and ordinal are unique within that revision.
+- Baseline status `legacy_unconfigured` is explicit, may represent historical Milestones, and is never acceptable for a new acceptance.
+- Baseline lifecycle distinguishes at least `draft / pending_confirmation / approved / superseded / legacy_unconfigured`; exact transition constraints must match the existing Milestone lifecycle and approval service.
+
+### 6.2 Immutable acceptance and evidence
+
+Acceptance rows pin:
+- exact tenant/project/Milestone;
+- exact approved acceptance-baseline revision;
+- trusted human approver and approval identity;
+- accepted timestamp and immutable verdict/snapshot.
+
+Evidence rows pin:
+- exact acceptance identity;
+- exact baseline revision;
+- exact criterion identity;
+- typed evidence source identity/revision and content hash.
+
+Composite FKs must prove criterion belongs to the pinned baseline and baseline belongs to the same Milestone. Evidence rows must not be generic Milestone-level pointers.
+
+### 6.3 Idempotency and re-acceptance
+
+- Unique `approval_id` is the idempotency key for the formal acceptance command.
+- Duplicate delivery is recognized and returns the existing immutable acceptance BEFORE stale expected-revision checks.
+- Reopen does not mutate or delete an old acceptance record.
+- Re-acceptance requires a new approved baseline revision and a new approval identity; each acceptance is an immutable event/snapshot.
+- Existing `ProjectCommand::SignAcceptance` / `PgCommandExecutor::sign_acceptance` remains the only formal acceptance entry. No direct status-setting bypass is introduced.
+
+The exact FK target for `approval_id` must be taken from the current trusted approval schema after exact-head inspection; do not invent a table or use a caller-supplied UUID without FK/authorization validation.
+
+## 7. Canonical Git document integration
+
+### 7.1 Existing infrastructure to reuse
+
+The current source baseline contains:
+- `ai.project_document` and `ai.document_revision` document identity/revision ledger;
+- Git Commit SHA and content-hash fields on the document revision ledger;
+- `pm-application::knowledge` Git read/write and coordination path;
+- typed Design and ADR tables under `design`.
+
+The current Design revision write path still writes `design.design_revision.content` JSONB. This is a compatibility gap; the target architecture remains Git-authoritative.
+
+### 7.2 Required typed references
+
+For each Design / ADR / WorkPackage aggregate:
+- one stable `ai.project_document` identity;
+- every typed Revision pins `document_id + document_revision_id`;
+- FK proves the Git document revision belongs to that exact document, tenant and project;
+- Git ledger provides commit SHA, path, content hash; typed revision does not independently writable-copy those values.
+
+The generic Git ledger is an artifact locator and revision ledger, not the typed business lifecycle owner.
+
+### 7.3 Non-atomic Git and PostgreSQL coordination
+
+Git and PostgreSQL cannot share one atomic transaction. The application service must use:
+- idempotent operation ID;
+- expected base document revision / commit;
+- write-ahead operation intent or durable pending state;
+- retry and reconciliation for Git-success/DB-failure;
+- compensating/orphan detection for DB-success/indexing failure;
+- exact hash verification before marking the typed revision complete.
+
+Do not claim a Git commit and SQL row are atomically committed. The coordinator must define the recoverable state machine and observability for partial failure.
+
+### 7.4 Historical JSONB migration
+
+Do not drop current Design JSONB content immediately:
+1. Add document identity/revision references and exact composite anchors.
+2. Route new Design writes through the canonical Git coordinator.
+3. Deterministically serialize each historical JSONB revision to Markdown using a versioned serializer.
+4. Preserve original JSONB and original hash as migration provenance; compute a separate Git blob hash.
+5. Verify every migrated document revision by exact commit/path/blob hash.
+6. Mark unresolved revisions explicitly and block read cutover/enforcement for them.
+7. Switch reads to pinned Git revisions only after complete reconciliation.
+8. Retire independent JSONB writes; retain JSONB only as a clearly named, rebuildable structured projection if still required.
+
+### 7.5 External source provenance
+
+When registering a document from `dev-ai-om` or another repository, record source repository identity, source path, source commit SHA, source content hash, import operation ID, target AI-PM project and resulting canonical document/revision IDs. Source authority remains external unless an explicit ownership transfer is approved.
+
+## 8. WorkObjectEntry registry
+
+`core.work_item` remains a registry/activity projection. If WorkPackage is registered:
+- add `work_package` to the SQL `ck_work_item_target` constraint;
+- add `work_package` to Rust target registry and title mapping;
+- update read-model, authorization, event and test consumers;
+- deploy SQL and Rust support compatibly before any registration writer emits the new target.
+
+Do not register WorkPackage while SQL CHECK and Rust registry disagree. The registry entry is not a substitute for `delivery.work_package`.
+
+## 9. Migration package and rollout order
+
+Migration numbers are not reserved by this design. Before implementation, read the current migration ledger and directory and select the next number only at implementation time.
+
+### M0 — Preflight and exact-head freeze
+- verify exact `ai-pm/master` HEAD, source tree and all relevant migrations;
+- inspect live/staging catalog, duplicate keys, nulls, FK targets, principal eligibility, Task producer inventory and existing Design document data;
+- define data counts and immutable evidence snapshots;
+- verify backup/restore and feature-flag controls.
+
+### M1 — Additive schema and key anchors
+- add required composite unique anchors;
+- add 14 tables and indexes;
+- add nullable Task classification and typed references;
+- add document identity/revision reference columns;
+- add triggers/functions disabled or not yet enforcing new producer invariants;
+- add baseline status support including `legacy_unconfigured`.
+
+### M2 — Application services
+- implement shared Responsibility assignment service;
+- implement DAG graph-lock service;
+- implement Git document adapter integration for Design / WorkPackage;
+- implement Milestone acceptance transaction extension;
+- implement WorkPackage evidence/outcome transition;
+- implement compensation-specific Task deletion.
+
+### M3 — Task producer rollout
+- upgrade every Task producer;
+- TaskPlan hash/materialization change;
+- administrative Task reason support;
+- instrument missing assignment and invalid classifications.
+
+### M4 — Evidence-based backfill
+- backfill only from explicit source records or human decisions;
+- classify unknown history as `legacy_unclassified`;
+- never infer Owner from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer;
+- never infer WorkPackage from title, Requirement, Milestone or repository proximity;
+- reconcile Design JSONB history to Git artifact pins with per-row provenance.
+
+### M5 — Enforcement
+- enable deferred exactly-one Owner constraints;
+- enable DAG cycle guard and temporal overlap guard;
+- enable Task Primary WorkPackage deferred checks only after every producer is upgraded and observed;
+- enable criterion/evidence acceptance guards;
+- prevent direct bypass writes.
+
+### M6 — Stabilization
+- verify metrics, audit, dead-letter/retry, restore and replay behavior;
+- remove temporary dual-write/read compatibility only after reconciliation;
+- preserve a forward-only repair path.
+
+No destructive down migration. Recovery is forward repair / compensating record / feature flag. M5 enforcement rollback requires an explicit safety review and must not erase historical assignments or evidence.
+
+## 10. Index and migration-runner strategy
+
+- Ordinary DDL, FK additions, triggers and check constraints use transactional migrations where supported.
+- Large-table indexes may use `CREATE INDEX CONCURRENTLY` only in a dedicated SQLx non-transactional migration (SQLx `-- no-transaction` marker), one concurrent index operation per migration.
+- Before retrying a failed concurrent build, inspect and drop only the invalid index created by that migration; never blindly drop an index with a valid constraint dependency.
+- Validate FKs with `NOT VALID` then `VALIDATE CONSTRAINT` when appropriate and after checking lock behavior.
+- Confirm exact SQLx version and migration embedding behavior from current Cargo.lock/build before using the marker.
+- Stage on a production-sized restored copy and record index duration, lock waits, IO, replication lag, FK validation time, API startup behavior and recovery time.
+- Because current PM API startup invokes embedded migrations, do not let an ordinary application binary rollout unexpectedly trigger an unreviewed long-running production migration. Migration deployment must have an explicit operator-controlled stage.
+
+## 11. Required integration test matrix
+
+| Invariant | Minimum adversarial tests |
+|---|---|
+| Tenant/project FKs | cross-tenant and cross-project insert/update rejected for every relationship |
+| Revision ownership | current pointer cannot reference another aggregate's revision |
+| Owner exactly one | ownerless creation fails at commit; two current Owners fail; atomic handover succeeds; history preserved |
+| Owner eligibility | non-human/inactive assignment fails; concurrent deactivation vs assignment serializes safely |
+| Temporal responsibility | overlapping intervals fail; adjacent half-open intervals succeed |
+| DAG | self-edge rejected; cycle rejected; multi-parent accepted; concurrent opposite edges cannot both commit |
+| Outcome | required evidence missing blocks outcome; stale revision conflicts; retraction does not erase history |
+| Task assignment | delivery Task without assignment fails; two assignments fail; admin with assignment fails; legacy cannot be newly created |
+| Task producers | each producer creates Task + assignment atomically; TaskPlan hash changes when package ID changes |
+| Compensation | compensation deletes assignment + Task atomically; ordinary deletion restricted; failed compensation leaves both intact |
+| Milestone acceptance | missing criterion evidence fails; cross-baseline evidence fails; legacy_unconfigured fails; stale baseline fails |
+| Acceptance idempotency | duplicate approval returns same acceptance; new approval on new baseline creates new immutable record |
+| Git document adapter | concurrent base revision conflict; Git-success/DB-failure retry; DB/index failure reconciliation; hash mismatch blocks completion |
+| Historical reconciliation | every Design JSONB revision either maps to exact Git blob or remains explicitly unresolved |
+| WorkObjectEntry | SQL CHECK and Rust registry parity; no writer before both deployed |
+| Migration operations | failed concurrent index retry; FK validation lock rehearsal; restore and forward-repair drill |
+
+## 12. Exact-head blockers before executable freeze
+
+The package cannot be marked executable until all items below are evidenced against one exact current source HEAD and a staging catalog:
+
+1. **Schema/key inventory:** exact `core.project`, `delivery.requirement`, `delivery.requirement_revision`, `delivery.task`, `delivery.milestone`, `core.principal`, `ai.project_document`, `ai.document_revision`, `design.design`, `design.design_revision` DDL and existing indexes/constraints.
+2. **FK anchors:** all target unique keys exist or have a migration-safe additive path; no guessed target keys.
+3. **Tenant model:** verify current tenant/project anchor semantics; older source documents are not authoritative where the squashed baseline differs.
+4. **Owner principal locking:** exact `core.principal` active/kind columns and all deactivation/type-change writers; prove lock order.
+5. **Approval identity:** exact trusted approval table/key and existing `SignAcceptance` flow.
+6. **Task producers:** exact current writer inventory and whether any new writer appeared since baseline.
+7. **Migration runtime:** exact SQLx version, embedded migration directory and startup invocation; staging rehearsal.
+8. **Existing data:** actual staging/live catalog and data checks; no production database has been inspected in this design phase.
+9. **DDL review:** independent review of complete executable SQL, triggers and rollback/recovery runbook.
+10. **Authorization:** separate implementation Task created and explicitly activated by Owner. This package itself is not that authorization.
+
+## 13. Decision and authority boundary
+
+- DEV-PLAN-002 V1.1 remains the Owner-approved logical persistence baseline.
+- DEV-PLAN-003 V0.1 is a technical design candidate for review only.
+- It does not revise the V1.1 domain model or make any new product/architecture decision on the Owner's behalf.
+- It does not authorize source code, SQL, migration, API, MCP, UI, Outbox, deployment, release or PR changes.
+- No migration number is reserved.
+- No implementation Task is created or activated.
+- No SQL was executed; no live database was inspected; no tests were run.
+
+**Disposition: PROPOSED TECHNICAL PACKAGE — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
