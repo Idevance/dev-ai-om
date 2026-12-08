@@ -44,7 +44,31 @@ The product rename has moved the public Rust SDK target prefix from the historic
 
 These are independent repository changes. Do not merge consumers ahead of the corresponding package changes without the temporary source patch/registry plan. Do not publish crates or create releases merely because rename PR CI is green. The npm package `@cognivance-sem/ops-client` is not a Rust SDK and remains outside the current Rust crate rename scope documented by SEM PR #36.
 
-## 4. Public brand-alignment PRs
+## 4. AI-PM CI blocker — LMMS Digua registry policy
+
+At AI-PM PR #49 head `3fb3d979c174d454055cb62e4051a435fc12fee2`, both PA-07 and PA-08 completed with failure:
+
+- PA-07: [run 48007560993](https://github.com/Idevance/ai-pm/actions/runs/48007560993)
+- PA-08: [run 48007560906](https://github.com/Idevance/ai-pm/actions/runs/48007560906)
+
+The failures are not caused by the Idevance SDK package rename itself:
+
+1. Cargo on GitHub-hosted Linux and Windows runners cannot reach the private Kellnr endpoint `192.168.2.12:16444`; `digua_common_jwt` resolution fails before compilation/tests can run.
+2. PA-08 also has a deterministic policy mismatch: `pa08-registry-portability.yml` asserts that `digua_common_jwt`, `digua_common_consul`, `digua_file_sdk` and `digua_http_client` resolve from crates.io, while the current workspace manifest and `.cargo/config.toml` explicitly configure the 1.9.0 Digua dependencies to use the private `kellnr` registry.
+3. The PA-07 workflow comment says PA08-01 migrated Digua dependencies to public crates.io, but the current manifests and lockfile do not reflect that migration.
+
+The same PA-08 failure is present on earlier `master` push runs (including commits `cfb75f6` and `8e8e22a`); PA-07 also has earlier failed push runs. This is a pre-existing CI/registry-policy problem, not introduced by PR #49.
+
+### Separate owner decision required
+
+Two valid directions exist:
+
+- **Keep Digua private on Kellnr (recommended for now):** preserve LMMS package visibility and update the CI contract so registry-dependent builds run on a network-capable self-hosted runner; public-registry validation should cover only the public Idevance SDK packages.
+- **Publish Digua 1.9.x publicly:** coordinate LMMS package publication, consumer manifests/lockfiles, release ownership and compatibility first; then update PA-07/PA-08 acceptance to match. This is a separate public package release decision, not a branding migration.
+
+Do not silently publish Digua crates or claim PR #49 CI is green. AI-PM #49 remains blocked on this registry-policy decision and the pre-existing CI infrastructure mismatch.
+
+## 5. Public brand-alignment PRs
 
 The public-facing README updates are isolated from internal technical identifiers and are proposed through separate PRs:
 
@@ -60,7 +84,7 @@ The public-facing README updates are isolated from internal technical identifier
 
 These PRs do not rename internal package scopes, Compose project names, service IDs, namespaces, database objects, deployment resources or historical document paths. README-only changes are not a release or deployment.
 
-## 5. Brand migration residuals
+## 6. Brand migration residuals
 
 The Organization/repository mapping is now Idevance, and the SDK migration PRs use the `idevance-` prefix. Product-facing source documentation is not yet fully aligned:
 
@@ -83,7 +107,7 @@ These are observed documentation/metadata facts, not a statement that every inte
 
 This boundary is a recommendation, not a completed architecture decision. The product owner must confirm whether the Idevance rebrand is documentation/public SDK only or also includes internal technical identifiers.
 
-## 6. Important distinctions
+## 7. Important distinctions
 
 - A source pin identifies what was inspected; it is not a release version.
 - An open PR is not merged implementation, even when its CI is green.
@@ -92,7 +116,7 @@ This boundary is a recommendation, not a completed architecture decision. The pr
 - The current source pins do not establish that the deployed service versions match the repositories.
 - Product-level PC and product-wide KB ownership remain architecture gaps in the inspected AI-PM implementation.
 
-## 7. Next work
+## 8. Next work
 
 1. Complete independent review and merge decisions for SEM #36 and Artifact #36; then publish the new package identities under the separately approved release process.
 2. Open/review the AI-PM consumer dependency branch after confirming both SDK publication/registry readiness and the temporary `[patch.crates-io]` removal plan.
