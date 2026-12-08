@@ -293,7 +293,7 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 ### 2026-12-08 — Execution-channel and release evidence reconciliation
 
-- Refreshed SEM Runner Data Channel branch evidence: PR #28 current head `1e29520cfd` has 3/3 exact-head checks successful but remains Draft and explicitly requires R3 independent review before merge. Its server-side live-socket evidence does not include a Windows/Linux Data Channel client; both Runner default branches still lack Data Channel consumption and host/daemon wiring.
+- Refreshed SEM Runner Data Channel branch evidence: PR #28 current head `1e29520cfd` has 3/3 exact-head checks successful and R3 independent source review PASS (see the later 2026-12-08 status correction below). It remains Draft; protocol-owner/wire-freeze/merge gates remain. Its server-side live-socket evidence does not include a Windows/Linux Data Channel client; both Runner default branches still lack Data Channel consumption and host/daemon wiring.
 - Clarified the authority split: SEM main has Runner Identity HTTP and Platform↔SEM signed control API, but identity is not execution delivery. Persistent WSS is deferred; HTTP Data Channel V1 is the active Draft protocol direction.
 - Refreshed Artifact Service PR #34: current head `f87e0eddd1` has all 3 exact-head checks successful, but remains Draft and no publication was executed. Environment protection rules, CRATES secret, GHCR permission/visibility and package/tag protections were not changed and remain external unknowns.
 - Confirmed Artifact main still uses the internal Kellnr/Harbor distribution path and remains DEV / CONTROLLED INTEGRATION ONLY. Public distribution is proposed in PR #34, not current main behavior.
