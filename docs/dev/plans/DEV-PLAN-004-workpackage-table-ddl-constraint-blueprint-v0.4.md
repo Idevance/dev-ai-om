@@ -785,6 +785,122 @@ This section makes the §3.19 summary executable as a precise trigger contract. 
 - `delivery.validate_work_package_revision_criteria_final()`: deferred commit-time sealed + minimum-required check for affected revision.
 - `delivery.validate_work_package_outcome_final()`: deferred evaluation/status/pointer recheck including non-empty required set.
 
+**G. Trigger attachment map and PL/pgSQL control-flow contract (reviewable pseudocode; not migration SQL)**
+
+The following attachment map removes ambiguity about which row events invoke which guard. Constraint triggers are row-level AFTER triggers and are DEFERRABLE INITIALLY DEFERRED; their functions inspect final transaction state and do not acquire new locks.
+
+| Table | Timing/event | Function | Purpose |
+|---|---|---|---|
+| work_package_revision | BEFORE INSERT | guard_work_package_revision_insert | Lock exact root before the new revision row can be inserted; verify root tuple |
+| work_package_revision | BEFORE UPDATE OR DELETE | guard_work_package_revision_seal | Permit only trusted one-way seal UPDATE; reject all other UPDATE/DELETE; take no locks |
+| work_package_revision | AFTER INSERT OR UPDATE, deferred | validate_work_package_revision_criteria_final | Validate final sealed + minimum-required state; UPDATE event validates seal transition |
+| work_package_outcome_criterion | BEFORE INSERT | guard_work_package_criterion_insert | Lock root then exact revision; require unsealed revision and matching tuple |
+| work_package_outcome_criterion | BEFORE UPDATE OR DELETE | reject_work_package_criterion_mutation | Reject all criterion mutation |
+| work_package_outcome_criterion | AFTER INSERT, deferred | validate_work_package_revision_criteria_final | Validate final sealed + minimum-required state |
+| work_package_outcome_evaluation | AFTER INSERT, deferred | validate_work_package_outcome_final | Validate evaluation header, criterion coverage, required pass and current revision |
+| work_package_outcome_evaluation_criterion | AFTER INSERT, deferred | validate_work_package_outcome_final | Validate exact criterion result set and aggregation |
+| work_package_outcome_evaluation_evidence | AFTER INSERT, deferred | validate_work_package_outcome_final | Validate evidence mapping scope and receipt snapshot |
+| work_package | AFTER INSERT OR UPDATE, deferred | validate_work_package_outcome_final | Validate status/current evaluation pointer/current revision relationship |
+
+The evaluation validator is shared by the three evaluation child/header tables and root. It MUST branch on TG_TABLE_NAME/TG_OP to resolve the affected WorkPackage/evaluation identity; it must not assume every trigger row exposes the same column names. For an evaluation child event, resolve the parent evaluation by the exact tenant/project/work_package/evaluation tuple. For a root event, validate the root's current pointer and status. Repeated invocations at commit are acceptable; correctness is preferred over fragile event coalescing.
+
+**Pre-write lock function pseudocode**
+
+~~~sql
+-- Pseudocode only: table/column tuple names follow §§3.1–3.3.
+PERFORM 1
+  FROM delivery.work_package wp
+ WHERE wp.tenant_id = NEW.tenant_id
+   AND wp.project_id = NEW.project_id
+   AND wp.id = NEW.work_package_id
+ FOR UPDATE;
+IF NOT FOUND THEN
+  RAISE EXCEPTION USING ERRCODE = '23503',
+    MESSAGE = 'work package root does not exist in the supplied scope';
+END IF;
+
+-- Criterion INSERT only, after the root lock above:
+PERFORM 1
+  FROM delivery.work_package_revision r
+ WHERE r.tenant_id = NEW.tenant_id
+   AND r.project_id = NEW.project_id
+   AND r.work_package_id = NEW.work_package_id
+   AND r.id = NEW.work_package_revision_id
+ FOR UPDATE;
+IF NOT FOUND THEN
+  RAISE EXCEPTION USING ERRCODE = '23503',
+    MESSAGE = 'work package revision does not exist in the supplied scope';
+END IF;
+-- Then read criteria_sealed_at; reject when it IS NOT NULL.
+~~~
+
+The revision INSERT trigger performs only the root-lock portion because the Revision row does not exist yet. The criterion INSERT trigger performs both root and revision locks. Neither function may lock the Revision before the root.
+
+**Seal function control flow**
+
+~~~sql
+-- Pseudocode only. Function owner/role names are deployment placeholders.
+-- SECURITY DEFINER, fixed safe search_path, schema-qualified relations,
+-- EXECUTE revoked from PUBLIC; grant only to the WorkPackage command role.
+SELECT 1 FROM delivery.work_package
+ WHERE tenant_id = p_tenant_id
+   AND project_id = p_project_id
+   AND id = p_work_package_id
+ FOR UPDATE;
+
+SELECT criteria_sealed_at
+  FROM delivery.work_package_revision
+ WHERE tenant_id = p_tenant_id
+   AND project_id = p_project_id
+   AND work_package_id = p_work_package_id
+   AND id = p_revision_id
+ FOR UPDATE;
+
+-- Reject missing/already-sealed revision.
+-- UPDATE only criteria_sealed_at = transaction_timestamp().
+-- The BEFORE UPDATE trigger verifies current_user is the dedicated
+-- non-login sealer function owner and every other column is unchanged.
+~~~
+
+The trigger's current_user check is valid only when the seal function is SECURITY DEFINER and owned by the dedicated non-login sealer role; the application login must not be a member of that role and must have no direct column UPDATE privilege. The trigger runs under the effective definer identity during the function's UPDATE. If deployment chooses a different privilege arrangement, it must supply an equally strong non-forgeable proof of invocation; a caller-settable custom GUC is not an authorization proof. Do not grant table ownership to the application role.
+
+**Deferred validator control flow**
+
+~~~sql
+-- Pseudocode only; no FOR UPDATE at deferred/commit time.
+-- Resolve (tenant_id, project_id, work_package_id, revision_id) from NEW.
+SELECT criteria_sealed_at INTO v_sealed_at
+  FROM delivery.work_package_revision
+ WHERE exact_scope_and_revision_identity;
+
+IF NOT FOUND OR v_sealed_at IS NULL THEN
+  RAISE EXCEPTION USING ERRCODE = '23514',
+    MESSAGE = 'work package revision criteria are not sealed';
+END IF;
+
+SELECT count(*) INTO v_required_count
+  FROM delivery.work_package_outcome_criterion
+ WHERE exact_scope_and_revision_identity
+   AND required IS TRUE;
+
+IF v_required_count < 1 THEN
+  RAISE EXCEPTION USING ERRCODE = '23514',
+    MESSAGE = 'work package revision requires at least one required outcome criterion';
+END IF;
+~~~
+
+The validator must be NULL-safe and fail closed on missing parents. It does not silently skip a row because an endpoint was deleted; FK RESTRICT and explicit existence checks must make that a transaction failure. Use SQLSTATE 23514 for violated domain CHECK-like invariants and 23503 for missing scoped parents; exact message text is diagnostic, not an API contract.
+
+**Trigger queue and commit behavior**
+- The deferred Revision INSERT event and the later seal UPDATE event may both invoke the same validator. Both observe the final sealed row and full final criterion set; duplicate validation is harmless.
+- Each Criterion INSERT queues its own deferred event. Each invocation checks the same final set. This is intentionally simple and avoids maintaining a mutable counter that could drift.
+- A zero-row criterion set cannot queue a Criterion event, but Revision INSERT always queues the deferred Revision event, so the empty-set case is still rejected.
+- If the creating transaction rolls back, no deferred check commits and no revision/criterion rows remain.
+- The deferred function performs ordinary reads under the committing transaction; all relevant writes have already been serialized by root-first BEFORE triggers and the seal function. It must not attempt to acquire root/revision locks late in the transaction.
+- Constraint triggers do not replace the ordinary composite FKs, immutable-row triggers, command-function privilege boundary or Git/Markdown validation.
+
+This control-flow contract is deliberately more specific than a generic checklist but still is not executable SQL: exact identifiers, trigger DDL, role names, function ownership, SQLx migration layout and PostgreSQL-version compatibility must be generated/reviewed against the eventual merged Team-collaboration schema and exact ai-pm source head.
+
 These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigger names, SQLSTATEs, SECURITY DEFINER ownership, grants and SQLx migration packaging require exact-head DDL work and independent PostgreSQL review. This section is a trigger/function contract, not runnable SQL or implementation authorization.
 
 ### 6.7 Milestone acceptance guard
