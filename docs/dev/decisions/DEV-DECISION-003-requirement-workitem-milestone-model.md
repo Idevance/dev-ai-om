@@ -360,3 +360,33 @@ No generic responsibility assignment table was found. This supports the confirme
 ### 18.6 Status
 
 The complete 62-migration scan closes the Requirement Owner schema-absence question for the current master baseline. The five Owner-confirmed Domain Model V1.0 defaults remain authoritative. Remaining implementation-readiness work is API/command producer inventory for staged Task enforcement, detailed constraint/index design, event payload/replay audit and implementation sequencing. This is still design/audit work; no code or database change is authorized.
+
+
+## 19. Task creation producer inventory — Primary WorkPackage enforcement impact (2026-12-08)
+
+The confirmed rule applies to **new delivery Tasks**, not every generic/administrative Task. The current master source has several distinct production write paths; they must be migrated together. A database-only constraint or REST-only update would leave bypasses.
+
+| Producer | Current write path | Current behavior | Required V1.0 adaptation |
+|---|---|---|---|
+| Human REST create | `POST /v1/pm/tasks` → `pm_write::create_task` | Human-only REST gate; nullable milestone/assignee; no WorkPackage ID | Require a Primary WorkPackage for delivery intent; allow explicitly classified administrative Task without one. |
+| AI Discovery decomposition | `pm-ai::discovery_writeback` → `pm_write::create_task` | AI may create draft Tasks in approved scope; currently no WorkPackage aggregate is created/linked in this path | Orchestrator must create/reuse a WorkPackage from the accepted outcome/Requirement context and attach each delivery Task before commit. Human remains the only actor who moves Task to ready. |
+| AI Planner single command | `ProjectCommand::CreateTask` → `PgCommandExecutor::create_task` | Direct command insertion of one draft Task | Command payload must carry a valid WorkPackage ID or a typed administrative classification; validate same tenant/project in the transaction. |
+| AI cold-start batch | `ProjectCommand::CreateTasks` → `PgCommandExecutor::create_tasks` | Resolves optional Requirement/Milestone/Assignee references and inserts batch Tasks; unresolved refs become findings | Each delivery TaskDraft must resolve to one Primary WorkPackage; batch must create/reuse WorkPackages first or carry stable package keys resolved inside the same transaction. |
+| Repository import proposal | `project_import::propose_import` emits `CreateTasks` commands | Proposal/approval pipeline, then the same batch command executor | Import proposal must include delivery package grouping and stable package references; no task can silently remain unassigned after approved apply. |
+| Approved TaskPlan materialization | `task_plan::materialize_plan` | AI can mechanically materialize approved TaskPlan revisions; inserts Task rows directly in one transaction | TaskPlan revision must bind to a WorkPackage or contain an explicit package key for each delivery Task; materialization validates and writes the primary assignment atomically. |
+| MCP | Current MCP tool surface has no `pm_create_task` tool; MCP is primarily Task context/execution/reporting | No independent Task creation writer identified in the MCP tool registry search | Keep MCP execution tools from inventing package-less delivery Tasks; if future create-task tool is introduced, it must obey the same domain command and Primary WorkPackage guard. |
+
+### 19.1 Critical sequencing consequence
+
+There is no single existing Task creation funnel. The current application service `pm_write::create_task` is used by REST and Discovery, while ProjectCommand handlers and TaskPlan materialization contain their own transactional INSERT paths. Therefore the implementation must first centralize or share a transaction-safe WorkPackage assignment validator/writer, then wire every producer to it. A REST-only validation or nullable column alone does not satisfy the confirmed invariant.
+
+### 19.2 Recommended rollout gates
+
+1. Add WorkPackage aggregate and nullable typed Primary Task assignment with same-tenant/project composite constraints; do not backfill legacy Tasks by guessing package membership.
+2. Add explicit WorkPackage binding to TaskPlan revisions and command DTOs; update discovery decomposition, single/batch commands, import proposal apply and human REST create.
+3. Classify the small set of legitimate administrative Tasks explicitly; absence of WorkPackage must not become an undocumented generic bypass.
+4. Run producer-level contract tests asserting: delivery Task without package rejected; package from another project/tenant rejected; duplicate primary assignment rejected; admin Task exception accepted only with explicit classification; retries remain idempotent.
+5. Instrument and observe newly created delivery Tasks for missing Primary WorkPackage; only after every producer is deployed and clean should the DB/app hard gate be enabled.
+6. Keep legacy Tasks nullable and expose unassigned legacy rows as migration debt, not silently auto-assign them.
+
+No producer, command, API or database implementation was changed in this audit.
