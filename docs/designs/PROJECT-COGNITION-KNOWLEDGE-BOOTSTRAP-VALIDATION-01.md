@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-027](../dev/tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md)
 - Design: [Design-01 Contract](PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md)
-- Status: **Acceptance matrix draft; not implementation authorization**
+- Status: **Revised acceptance matrix draft; Owner decisions D-01–D-06 confirmed 2026-12-08; not implementation authorization**
 - Date: 2026-12-08
 
 ## 1. Validation principles
@@ -47,10 +47,15 @@
 | REPO-02 | Verify fails/unreachable | No snapshot analysis starts | Status and failure reason visible |
 | REPO-03 | Verify succeeds, HEAD unchanged | No duplicate intake for same commit | Stable operation key |
 | REPO-04 | Verify succeeds, HEAD advances | Snapshot intake is created for exact HEAD SHA | Evidence pins repository + commit |
-| REPO-05 | Verify succeeds but intake submission fails | Verified HEAD retained; durable blocked/retryable state visible | Failure survives process restart; no log-only state |
-| REPO-06 | Retry same Repository + commit + mode | Same logical intake reused; no duplicate report/candidates | Idempotency test |
-| REPO-07 | New HEAD appears while old intake is blocked | Old failure remains anchored to old SHA; new commit has independent operation | No SHA substitution |
-| REPO-08 | Retry old commit after newer HEAD exists | Retry does not mark newer HEAD analyzed | Explicit commit provenance |
+| REPO-05 | Verify succeeds but intake submission fails | Verified HEAD retained; append-only failure audit records exact Repository ID, commit SHA, original `repo_verify` idempotency key and bounded error category in `after_data` | Failure locator survives process restart; verify the audit row is tenant/project scoped and append-only; no log-only claim |
+| REPO-05a | Failure audit append itself fails (e.g. database unavailable) | System does not claim durable failure capture; error is separately logged and the limitation is observable | Inject audit-write failure; no false-positive retry marker; define safe recovery for current selected/confirmed anchor |
+| REPO-05b | New observed HEAD is not selected/confirmed | No snapshot analysis may start against the unadopted observed SHA | Verify must not auto-submit unadopted HEAD; assert `waiting_for_human` and no intake row |
+
+| REPO-06 | Retry same Repository + failed commit | Retry resolves the durable failure record and re-submits with the exact original `repo_verify:{repo}:{commit}` key | Same logical intake is accepted/replayed; no duplicate intake/task/report |
+| REPO-06a | Matching `repo_confirm` intake already accepted for the same Repository + commit | Failure is treated as satisfied; no second intake is created | Cross-key-family deduplication test; preserve key-family semantics |
+| REPO-07 | New observed HEAD appears while an old commit failure is unresolved | Old failure remains anchored to old SHA; new observed commit is a separate unadopted state | No SHA substitution; adoption remains human-controlled |
+| REPO-08 | Retry old commit after newer HEAD exists | Retry uses the old SHA only if it is still the selected/confirmed anchor; otherwise returns human-adoption-required | Explicit commit provenance and no silent adoption |
+| REPO-08a | An open analysis report exists for the Repository | Retry is blocked with the existing report-open conflict semantics | Retry cannot bypass the open-report guard |
 | REPO-09 | Two Repositories in one Project | Independent status and analysis per Repository | One successful repo cannot complete the other |
 | REPO-10 | Analysis attempted before verification/commit anchor | Rejected | No source/evidence/object rows created |
 | REPO-11 | Concurrent analyze requests for same key | One logical operation; deterministic conflict/reuse response | Idempotency and open-report guard |
@@ -107,7 +112,11 @@
 | UI-14 | Observed HEAD differs from selected commit | Adoption is `waiting_for_human`; existing published cognition remains anchored to accepted commit | No silent adoption or analysis of unconfirmed HEAD |
 | UI-02 | No Repository selected yet | Repository scope shown as undetermined/not_started, not as error | Reason and next action visible |
 | UI-03 | Explicit no-repository decision | ProjC technical item is not_applicable | No fabricated work |
-| UI-04 | Repository intake failure | Human attention/risk item shown with reason and retry action | Action permission checked |
+| UI-04 | Repository intake failure | Risk block shows a retry action only when a durable unmatched failure record exists; action resolves exact failed SHA | Action permission checked; no action for unrecorded or non-retryable failure |
+| UI-04a | Add PC/ProjC/KB observability | New `cognition_knowledge_summary` block is additive and independently degradable; all six existing blocks remain unchanged | API compatibility test; new block failure does not degrade existing blocks |
+| UI-04b | New Command Center block unavailable or absent during rollout | Existing Command Center renders normally without the optional block | Frontend fallback/type compatibility test |
+| UI-04c | PC skeleton-only Project | Summary distinguishes Profile/Vision identity skeletons from revisions and published versions | No “PC published/complete” false positive |
+| UI-04d | KB Document published but no Memory exists | Summary reports Document and Memory lifecycle separately | No automatic Memory inference |
 | UI-05 | Pending Proposal | Appears under human attention, not completed | Deep link to authoritative proposal |
 | UI-06 | Several repositories have mixed states | Per-repository states shown independently | Aggregate cannot hide pending/failed repo |
 | UI-07 | Settled Project | Initialization details can collapse while unresolved risks remain visible | Existing Command Center hierarchy |
@@ -140,12 +149,12 @@ Before an implementation Task can be accepted, map each test ID to:
 
 At minimum, implementation validation must include:
 - Project create transaction + PC singleton integration tests;
-- Repository verify/intake failure injection and retry/restart tests;
+- Repository verify/intake failure injection, append-only audit persistence, audit-write failure, exact-commit retry/restart, cross-key-family deduplication and selected-commit gate tests;
 - multi-Repository freshness and per-Repository read-model tests;
 - ProjC proposal/approval/publication and agent self-approval denial;
 - KB Document/Memory human-gate and no-auto-memory tests;
 - Legacy no-dual-write/context-dedup tests;
 - cross-tenant and cross-project negative tests;
-- S01 Command Center E2E for pending work, current execution and risk display.
+- S01 Command Center E2E for pending work, current execution and risk display, plus optional new-block degradation and backward compatibility.
 
 No test result is asserted by this design document. All cases remain acceptance requirements until executed on an authorized implementation branch.
