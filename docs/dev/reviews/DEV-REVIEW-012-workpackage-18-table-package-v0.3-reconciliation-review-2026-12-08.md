@@ -18,7 +18,7 @@
 
 The previous 14-table technical package is now explicitly historical. DEV-PLAN-003 V0.3 is the current 18-table technical integration package and points to DEV-PLAN-004 V0.4 as the single physical table contract. The service and semantic dependencies are aligned to Owner-approved DEV-PLAN-005 V0.5 and DEV-PLAN-006 V0.2.
 
-This is a document consistency result only. It does not validate PostgreSQL syntax, trigger correctness, concurrency behavior, live catalog compatibility or runtime grants. The pass is qualified by one newly surfaced semantic blocker: zero required WorkPackage criteria could allow a vacuous passed evaluation.
+This is a document consistency result only. It does not validate PostgreSQL syntax, trigger correctness, concurrency behavior, live catalog compatibility or runtime grants. The original review identified a semantic blocker: zero required WorkPackage criteria could allow a vacuous passed evaluation. The Owner resolved this in DEV-DECISION-003 §30 on 2026-12-09; the semantic question is closed, while physical trigger implementation and tests remain open.
 
 ## 2. Reconciliation checks
 
@@ -34,15 +34,15 @@ This is a document consistency result only. It does not validate PostgreSQL synt
 | Task producer integration | **PASS AT PACKAGE LEVEL** | REST/Discovery, Planner single/batch, TaskPlan and Repository Import are covered |
 | Historical package disposition | **PASS** | V0.2 is marked historical and the plan index points to V0.3 |
 | Implementation boundary | **PASS** | No migration number, implementation Task, source change or DB operation authorized |
-| Required-criterion cardinality | **P1 — OWNER DECISION REQUIRED** | V0.4 does not yet prohibit zero required criteria; see §3 below |
+| Required-criterion cardinality | **CLOSED BY OWNER DECISION §30** | Every immutable Revision requires at least one required criterion; deferred DB enforcement and adversarial tests remain |
 
 ## 3. Remaining blockers before executable DDL freeze
 
-### P1 — Required WorkPackage criterion cardinality (Owner decision)
+### P1 — Required WorkPackage criterion cardinality — semantic decision closed; physical enforcement open
 
-The current evaluation contract requires one result row for every criterion and requires all required criteria to pass. It does not state that a WorkPackage revision must contain at least one required criterion. If the required set is empty, a passed evaluation may be vacuously valid and permit `outcome_achieved` without substantive evidence.
+The Owner confirmed DEV-DECISION-003 §30 (2026-12-09): every immutable WorkPackage Revision must contain at least one `required = true` Outcome Criterion. Empty required sets are invalid and cannot be evaluated or pass vacuously; optional criteria remain supported.
 
-Recommendation: require at least one required outcome criterion per WorkPackage revision and reject an evaluation when the exact revision has zero required criteria. This is a business-semantic rule, not a detail the author may silently decide. It is now recorded as DEV-PLAN-004 V0.4 §9.11 and blocks executable DDL freeze until the Owner confirms or chooses another explicit rule.
+DEV-PLAN-004 V0.4 now records the rule and requires matching Git/Markdown validation plus deferred database final-state and evaluation guards. This closes the business-semantic question. Exact trigger/function SQL, shared locking for criterion writers, and adversarial concurrent/direct-SQL tests remain part of the executable-DDL gate.
 
 ### P1 — Exact executable PostgreSQL definition
 
@@ -74,7 +74,7 @@ Define source-specific identity, authority, visibility, receipt age/expiry and s
 ## 4. Corrections applied during reconciliation
 
 1. Created DEV-PLAN-003 V0.3 as the current 18-table technical integration package.
-2. Added an explicit Owner decision gate for minimum required outcome criteria after identifying a possible vacuous-pass path.
+2. Recorded the Owner-confirmed §30 minimum-required-criterion rule and specified deferred database enforcement; the remaining work is physical SQL and tests.
 3. Marked DEV-PLAN-003 V0.2 as historical 14-table context.
 4. Removed a duplicated opening block from DEV-PLAN-004 V0.4; it now has one ordered 18-table section.
 5. Updated DEV-PLAN-004 V0.4, DEV-PLAN-005 V0.5 and DEV-PLAN-006 V0.2 references to the current package/blueprint chain.
@@ -89,4 +89,4 @@ Define source-specific identity, authority, visibility, receipt age/expiry and s
 - No PR, merge, release or deployment was performed.
 - This review does not approve executable DDL or implementation.
 
-**Disposition: PASS AS RECONCILED 18-TABLE TECHNICAL PACKAGE WITH ONE P1 OWNER SEMANTIC GATE / NOT READY FOR EXECUTABLE DDL FREEZE.**
+**Disposition: PASS AS RECONCILED 18-TABLE TECHNICAL PACKAGE; REQUIRED-CRITERION SEMANTICS OWNER-CONFIRMED; PHYSICAL ENFORCEMENT AND INDEPENDENT REVIEW REMAIN / NOT READY FOR EXECUTABLE DDL FREEZE.**
