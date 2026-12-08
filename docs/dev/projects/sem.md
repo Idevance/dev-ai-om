@@ -4,7 +4,7 @@
 - Project key: `sem`
 - Repository: [Idevance/sem](https://github.com/Idevance/sem)
 - Default branch: `main`
-- Reviewed source pin carried forward: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`
+- Current main pin: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`
 
 ## Purpose
 
@@ -18,16 +18,29 @@ SEM owns execution orchestration and infrastructure-side coordination: Runner id
 - Artifact owns artifact metadata and immutable artifact lifecycle.
 - MCP is a communication interface, not an execution runtime.
 
-## Current status
+## Current status — 2026-12-08
 
-This page carries forward the most recent SEM source review pin. The 2026-12-08 Idevance-wide consolidation has revalidated repository identity and default branch, but has not repeated the full SEM source/PR/CI review. Do not interpret the pin as a new CI or runtime verification.
+The main branch has signed Platform↔SEM HTTP APIs, inbox idempotency, ETag reads, signed responses and Runner identity/enrollment work. These HTTP APIs do not by themselves establish a live Runner execution channel.
 
-The previously reviewed baseline established signed Platform↔SEM HTTP APIs, inbox idempotency, ETag reads, signed responses and Runner identity/enrollment work, while the live Runner Data Channel/WSS and Windows/Linux client integration remained incomplete. The next audit must refresh all PR lifecycle and CI evidence against the current default branch.
+Current Runner-related open PR snapshot:
+
+| PR | State | Scope |
+|---|---|---|
+| [#36](https://github.com/Idevance/sem/pull/36) | Open, non-Draft; CI successful | Rename public SDK crates to `idevance-sem-protocol` and `idevance-sem-sdk` |
+| [#35](https://github.com/Idevance/sem/pull/35) | Draft | Runner identity revocation + same-Computer re-enrollment implementation |
+| [#33](https://github.com/Idevance/sem/pull/33) | Draft | Runner identity invalidation design |
+| [#28](https://github.com/Idevance/sem/pull/28) | Draft | Runner Data Channel R2 hardening |
+| [#25](https://github.com/Idevance/sem/pull/25) | Draft | Runner Data Channel independent source review |
+| [#24](https://github.com/Idevance/sem/pull/24) | Draft | Runner Data Channel V1 implementation |
+| [#23](https://github.com/Idevance/sem/pull/23) | Draft | Runner Data Channel V1 protocol draft |
+| [#9](https://github.com/Idevance/sem/pull/9) | Draft | Single execution per Computer policy |
+
+PR #36's SEM Protocol Contract Validation, SDKs and CI workflows completed successfully on its head commit. It is still open and is not merged or published. The other listed PRs remain proposals/implementation work, not a ratified, end-to-end production Runner channel.
 
 ## Follow-up
 
-- Ratify Runner identity and Data Channel contracts.
-- Implement durable Computer identity and single-execution reservation/fencing.
-- Complete independent review and merge gates for Runner-related protocol work.
-- Prove Windows and Linux clients against shared contract fixtures and real E2E.
+- Independently review and merge SDK rename #36, then publish under the explicit release process.
+- Complete Data Channel and identity protocol reviews, including single-Computer slot and revoke/re-enrollment semantics.
+- Implement Windows/Linux clients against ratified schemas and shared fixtures.
+- Prove durable delivery, replay, fencing, cancellation, release and uncertainty behavior in real E2E.
 - Preserve the distinction between identity protocol and execution dispatch protocol.
