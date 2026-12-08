@@ -2,7 +2,10 @@
 
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY
-- Status: Active
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only Windows/Linux Runner and SEM integration discovery; no source changes, merge, release or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: [Runner integration evidence report](../reports/DEV-TASK-003-runner-integration-discovery-2026-12-07.md); source repository and PR evidence are linked in the report
 - Priority: P0 (integration planning prerequisite; not a product-severity classification)
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only investigation
