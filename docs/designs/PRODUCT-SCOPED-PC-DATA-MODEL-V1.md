@@ -104,7 +104,8 @@ This is a logical mapping, not a literal instruction to rename columns. The deta
 - `product_id` references `core.product.id`.
 - Every tenant-owned PC row also carries `tenant_id` for explicit tenant isolation and audit filtering.
 - The database must enforce that `tenant_id` matches the referenced Product's tenant. Do not rely only on application filtering.
-- Before writing DDL, verify whether `core.product` has a usable unique key on `(tenant_id, id)`. If not, add a non-breaking candidate key or equivalent constraint as part of the separately approved Core/Product migration.
+- The inspected Product migration `0038_org_model_phase1.sql` defines `core.product.id` as its primary key and `tenant_id` separately; it does not add a `(tenant_id, id)` candidate key in that migration. The Product audit baseline expects this composite-key pattern for tenant-safe references, so the physical design must verify the complete current migration chain and add the candidate key if still absent.
+- Do not rely on independent `tenant_id` and `product_id` foreign keys alone: the database must prove they identify the same Product tenant.
 - Do not copy `team_id` into every PC row unless a demonstrated query or integrity need requires it; derive Team ownership from `core.product`.
 - Product deletion/archival behavior must not cascade-delete published cognition history. Product lifecycle and PC retention need an explicit FK/delete policy.
 
@@ -212,7 +213,7 @@ Recommended policy for detailed design:
 - AI agents may analyze, draft, collect evidence and submit proposals where permitted. They cannot approve their own proposals or pass the human approval gate.
 - Protected approvals and publication remain human-only hard gates.
 
-Do not simply reuse Project-scoped `core.approver_grant` without verifying its scope model. Either extend it with an explicit Product scope or introduce a Product-scoped grant model; this is a detailed authorization decision still pending.
+The inspected Product membership schema has no delegate/approver role or Product-scoped approval-grant entity. The existing `core.approver_grant` is Project-scoped. Do not simply reuse it without an explicit scope model. Either extend the grant contract with a Product scope or introduce a Product-scoped grant model; this is a detailed authorization decision still pending.
 
 ### 7.3 Approval matrix to close
 
