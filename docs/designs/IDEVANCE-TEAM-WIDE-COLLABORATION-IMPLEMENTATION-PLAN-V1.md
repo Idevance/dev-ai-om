@@ -45,7 +45,7 @@ No Project Member or Product Member grant is required for ordinary human read or
 ### 2.3 Formal knowledge confirmation
 
 - Any active human Team Member of the owning Team may approve/reject and publish ordinary PC changes.
-- Any active human Team Member of the owning Team may confirm KB Document Revisions and review KB Memories.
+- Any active human Team Member of the owning Team may confirm ProjC revisions/publications, KB Document Revisions and review KB Memories.
 - One human confirmation is sufficient; author self-confirmation is allowed.
 - A trusted interactive human context is required for formal confirmation. An API key, Agent, Runner or Service identity cannot impersonate a human.
 - Preserve immutable decisions, actor/time/reason, proposal/content hashes, expected-version checks, CAS, locks, lifecycle gates and audit/outbox transactions.
@@ -141,7 +141,7 @@ Exit: a human Team Member can read all Team-owned Products/Projects/knowledge, a
 - Preserve formal human interaction context, lifecycle rules, proposal/version hashes, CAS, locking and audit.
 - Keep Product lifecycle and Team protected operations under their existing owners.
 
-Exit: one human Team Member can complete ordinary PC/KB knowledge publication without Product/Project grants; Agent/Service cannot confirm.
+Exit: one human Team Member can complete ordinary PC/ProjC/KB knowledge publication without Product/Project grants; Agent/Service cannot confirm.
 
 ### Phase 5 — KB Team ownership and Project associations
 
@@ -195,7 +195,7 @@ Exit: ordinary human collaboration is simple while Agent scope and protected act
 | Principal from another Tenant reads data | Deny |
 | Inactive human principal attempts read/write | Deny |
 | Agent assigned to Project A tries to enumerate Project B in same Team | Deny |
-| Agent attempts formal PC/KB confirmation | Deny |
+| Agent attempts formal PC/ProjC/KB confirmation | Deny |
 | Team Member is removed during a concurrent confirmation | Serialize; removed member cannot commit a later confirmation |
 | Project has ambiguous Product-Team backfill candidates | No automatic mapping; require explicit reconciliation |
 
