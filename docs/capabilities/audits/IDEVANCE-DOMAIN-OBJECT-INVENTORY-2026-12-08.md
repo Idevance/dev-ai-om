@@ -505,3 +505,16 @@ The 16-event wire catalog and 21 runtime handlers were checked against producer/
 **Generic append limitation:** `PgOutboxAppend` inserts into `integration.outbox_event` in the caller's transaction and deduplicates by tenant/idempotency key. It does not validate the payload schema or call `event_is_enabled`; producer call sites own those gates. DomainRef validation is invoked explicitly by selected KB producers, not by every append. `OutboxEvent` has no version field; DB `schema_version` defaults to 1, consistent with all current v1 contracts but not sufficient for a future versioned rollout without code changes.
 
 Tests cover catalog size/version syntax, DomainRef validation and selected intake/KB/PC flows. A full producer payload vs declared field matrix, consumer required-field contract tests, unknown-version behavior and replay coverage remain open. WorkPackage event rollout must include those gates and must not enable a contract before both real producer and consumer exist.
+
+
+## 8.18 Refreshed AI-PM source and PR comparison (2026-12-08)
+
+This section supersedes the earlier PR ahead/behind figures in §8.13, which were calculated against the older AI-PM master `3354921c992171343e7c285043942ee856327588`.
+
+- Refreshed AI-PM `master`: `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- PR #23: head `df81405646b060a7a17acbb95d14537317e0a7a9`, 21 ahead / 104 behind; 10 documentation-only files.
+- PR #29: head `85197ccecbc3360702590412ab6ef2f33af27c14`, 23 ahead / 100 behind; 4 documentation-only files.
+- PR #36: head `c35191165a7923ceacaf8c2b5bff1d20437e74e2`, 5 ahead / 98 behind; 2 documentation-only files.
+- PR #48: head `312618729a42d47b5115846f6b236496263b6050`, 39 ahead / 2 behind; 9 files spanning code, tests and S03 documentation. Its latest observed check-runs have four failures and one skipped job; keep open and do not merge until registry/lockfile issues are repaired and CI is green.
+
+All four PRs remain open and Draft. No branch was rebased or modified. See the dedicated [Outbox Contract and Delivery Readiness Audit](IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md) for the current Outbox field matrix, contract drift, handler/producer distinctions and staged WorkPackage implementation plan.
