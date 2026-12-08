@@ -28,7 +28,7 @@ This register replaces the former Cognivance-branded candidate hierarchy. It is 
 | PC | Idevance Product Profile, Product Vision and capability map | Proposed documentation candidate; current AI-PM PC implementation has no first-class Product identity/`product_id` |
 | ProjC | AI-PM repository | Existing candidate; source pin `c966f7ca421691e0676ccd965f38b81b46a35fa5` |
 | ProjC | SEM repository | Candidate scope identified; refresh detailed source evidence before authoring object-level facts |
-| ProjC | Runner project, Windows + Linux repositories | Source audit completed for this documentation slice; see [Runner source audit](../../../../audits/2026-12-08-runner-source-audit.md) |
+| ProjC | Runner project, Windows + Linux repositories | Source audit completed for this documentation slice; see [Runner source audit](../../../audits/2026-12-08-runner-source-audit.md) |
 | ProjC | Artifact repository | Existing source baseline pin `7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4`; detailed refresh still required |
 | ProjC | LMMS repository | Existing source baseline pin `5bfb5ada154feba07b3cd55aba4e191e56e7e508`; detailed refresh still required |
 | KB | Product-wide architecture and responsibility knowledge | Proposed shared scope; current KB Document/Memory implementation is project-bound in the inspected AI-PM source baseline |
