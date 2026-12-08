@@ -89,7 +89,13 @@ This is a **source-proven version-enforcement gap**, not a demonstrated producti
 
 No runtime replay or unknown-version experiment was run as part of this read-only audit. The absence of a guard is established by the pinned dispatch code path; end-to-end behavior and recovery semantics still require tests.
 
-### 4.2 Remaining test and operational evidence
+### 4.2 Claim database errors are collapsed into idle
+
+`pm-infrastructure::outbox::claim` currently returns `Option<ClaimedOutboxEvent>` and converts the SQL query result with `.fetch_optional(pool).await.ok()?`. Any database error therefore becomes `None`, exactly the same value as an empty queue. `OutboxWorker::dispatch_once` interprets `None` as `DispatchOutcome::Idle`; the worker loop sleeps and continues without emitting its normal dispatch-error warning.
+
+This is a source-proven observability and failure-classification defect: a transient database outage can look like an idle queue instead of a failed claim. The recommended correction is to return `Result<Option<ClaimedOutboxEvent>, sqlx::Error>` and let `dispatch_once` propagate the error to the existing warning/backoff path, with a test that injects or otherwise provokes a claim query error. No runtime failure injection was performed in this audit.
+
+### 4.3 Remaining test and operational evidence
 
 Replay behavior across handler retries, and end-to-end idempotency for all 16 event types remain to be independently demonstrated. The source audit does not claim these integration/runtime tests passed.
 
