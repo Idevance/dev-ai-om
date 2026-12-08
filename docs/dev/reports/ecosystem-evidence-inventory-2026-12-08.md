@@ -61,7 +61,7 @@ PR titles and heads are recorded as inventory, not as a statement that the PR ch
 |---|---|---|---|
 | AI-PM #48 | `312618729a` | 5 checks: 4 failed, 1 skipped; one registry-portability assertion and three Kellnr registry fetch/network failures | Draft PR is not green. Logs show the public-registry check expects crates.io while locked digua_* dependencies resolve from private Kellnr; Windows mirror-lock, Linux doctest metadata and test archive jobs also fail because CI cannot reach 192.168.2.12:16444. These are registry/policy availability failures, not demonstrated assertion failures |
 | AI-PM #26 | `86c0d3b7e7` | 7 checks: 6 failed, 1 skipped | Proposed Runner retirement is not green; do not treat the deletion as integrated or accepted |
-| SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and independent review/Owner gates remain |
+| SMARK-SEM #28 | `1e29520cfd` | validate-contracts + 2 Rust checks succeeded; R3 independent source review PASS at this exact head | PR remains Draft/unmerged; protocol Owner decisions, wire-freeze and merge gates remain |
 | SMARK-SEM #35 | `f774051066` | validate-contracts + 2 Rust checks succeeded | CI success only; PR remains Draft and review/Owner gates remain |
 | Artifact Service #33 | `cbd1738d42` | fmt, build/test/clippy and Docker/compose succeeded | CI success for this exact head; does not establish merge or integration |
 | Artifact Service #34 | `f87e0eddd1` | 3/3 exact-head checks succeeded: fmt, PostgreSQL 16 build/test/clippy, Docker/Compose (2026-12-08 00:11–00:15Z) | CI green on this Draft head; independent review and external release gates remain open |
