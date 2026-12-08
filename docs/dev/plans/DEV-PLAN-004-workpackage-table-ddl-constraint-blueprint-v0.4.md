@@ -38,7 +38,7 @@
 - `ai.document_revision` stores `git_commit_sha`, `content_hash`, `status`, `created_by`, and tenant/project/document identity. Its current unique keys do not provide the full four-column WorkPackage FK anchor.
 - Requirement, Requirement Revision, Task and Milestone lack the exact composite anchors needed by the proposed graph.
 - Existing Requirement acceptance criteria, Task acceptance criteria/verdicts, TaskPlan and Task dependency models are distinct existing capabilities; WorkPackage must compose them without duplicating their aggregate ownership.
-- Design/ADR roots and JSONB revisions exist, but no direct WorkPackage→Design/ADR relation is in the approved 14-table graph. Their same-scope key hardening is not part of this WorkPackage migration unless a typed relation is separately approved.
+- Design/ADR roots and JSONB revisions exist, but no direct WorkPackage→Design/ADR relation is in the original 14-table graph as additively extended by DEV-PLAN-006 V0.2. Their same-scope key hardening is not part of this WorkPackage migration unless a typed relation is separately approved.
 - `governance.approval_request` has a tenant-scoped proposal FK but does not enforce that its own `project_id` matches the proposal's project.
 - WorkObjectEntry's SQL/Rust target set currently contains six values: `task / requirement / adr / issue / risk / blocker`; WorkPackage is not yet included.
 
