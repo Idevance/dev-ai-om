@@ -10,7 +10,7 @@
 
 - [DEV-TASK-027 — REVIEW-01 Independent Design Review](DEV-TASK-027-REVIEW-01-independent-design-review-2026-12-08.md) — reviewed Design-01 / Validation-01 against AI-PM master; identified and incorporated S01 seven-state, InitItem semantics, commit-adoption and intake retry corrections; no unresolved P0/P1 design contradiction.
 
-- [DEV-TASK-027 — Project Cognition / Knowledge Bootstrap Design-01 and Validation-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md) — target bootstrap contract and E2E acceptance matrix drafts; Owner decisions and independent review remain open.
+- [DEV-TASK-027 — Project Cognition / Knowledge Bootstrap Design-01 and Validation-01](../../designs/PROJECT-COGNITION-KNOWLEDGE-BOOTSTRAP-DESIGN-01.md) — target bootstrap contract and E2E acceptance matrix drafts; D-01–D-06 confirmed, overall design approval remains open.
 
 - [DEV-TASK-027 — 现存 Project 的 PC / ProjC / KB 只读盘点（2026-12-08）](DEV-TASK-027-existing-project-inventory-2026-12-08.md) — 运行库（uiux-r1-0 栈 aipm，migration 59）只读盘点：唯一 Project R10AUD 为 PC skeleton_only / 无仓库 / ProjC no_repository / KB no_source / Legacy none；无孤儿、跨租户或重复数据异常；仅建议不执行。
 
