@@ -70,6 +70,23 @@ This review is not independent and proves no PostgreSQL runtime behavior. Exact 
 
 **Residual gate:** The executable FK inventory must enumerate every actor FK and verify that service authorization/active-human checks are performed under the appropriate authorization-scope lock.
 
+### F-07 — Milestone zero-required-criterion semantics are not Owner-decided — P2, Owner decision required before final acceptance contract freeze
+
+**Risk:** The Milestone acceptance guard requires evidence for every required criterion. If a baseline has zero required criteria, acceptance could be vacuously satisfied with no evidence. DEV-DECISION-003 §30 explicitly applies the non-empty required-criterion rule to WorkPackage Revisions only; it does not automatically extend to Milestone Acceptance baselines.
+
+**Correction:** DEV-PLAN-004 §6.7 explicitly leaves the Milestone minimum-cardinality rule open and does not silently impose WorkPackage §30 on Milestones.
+
+**Owner decision needed:** Decide whether every approved Milestone Acceptance Revision must contain at least one required criterion, or whether a zero-required baseline is a valid acceptance contract. This decision affects Markdown validation, baseline approval guard, deferred acceptance guard and adversarial tests. No implementation should infer the answer.
+
+### F-08 — Temporal relation history needs interval-overlap enforcement — P1, design correction recorded
+
+**Risk:** Partial unique indexes prevent duplicate active relations but do not prevent overlapping historical valid-time intervals, which can make the relationship history ambiguous.
+
+**Correction:** DEV-PLAN-004 §§3.5–3.10 now define immutable endpoints and one-way closure; Requirement realization, decomposition and Milestone contribution reject overlapping intervals for the same relation identity. Responsibility intervals reject overlapping duplicate object/principal/role assignments. Each check is serialized by its aggregate-root or project advisory lock.
+
+**Residual gate:** Implement the overlap guards and test backdated, overlapping, touching-boundary and concurrent close/reinsert cases. Valid-time intervals are inclusive at valid_from and exclusive at valid_to.
+
+
 ## 3. Cross-table graph audit
 
 | Area | Static result | Remaining proof |
