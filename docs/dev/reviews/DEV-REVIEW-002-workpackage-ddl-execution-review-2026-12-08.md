@@ -488,12 +488,12 @@ This design preserves the user's Markdown + Git body-authority principle while k
 - `ai.document_revision.status` must not be interpreted as Design/ADR/WorkPackage approval or publication status. The typed domain's own revision and approval state is authoritative.
 - No FK from WorkPackage to KB/PC/ProjC document tables. Those domains index or cite the typed business revision via explicit domain references and evidence links.
 
-**Exact-head key verification against the checked-in 2026-11-15 schema inventory (to be revalidated against the implementation head before DDL freeze):**
-- `ai.project_document` currently has `UNIQUE(tenant_id,id)` and `UNIQUE(project_id,id)`, but no `UNIQUE(tenant_id,project_id,id)`.
-- `ai.document_revision` currently has `UNIQUE(tenant_id,id)`, `UNIQUE(document_id,id)`, and `UNIQUE(document_id,revision_no)`, but no `UNIQUE(tenant_id,project_id,document_id,id)`.
-- Its existing document FK is only `(project_id,document_id) → ai.project_document(project_id,id)`; tenant equality is not part of that FK.
+**Physical key verification against current `master` migration source:** the inspection read `migrations/0001_baseline.sql` from AI-PM master (blob SHA `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`) and `migrations/0010_design_domain.sql` (blob SHA `6345eb367ef317da333754f1dba8fd5c268383a9`), with the schema inventory used as corroboration:
+- `ai.project_document` has `UNIQUE(tenant_id,id)` and `UNIQUE(project_id,id)`, but no `UNIQUE(tenant_id,project_id,id)`.
+- `ai.document_revision` has `UNIQUE(tenant_id,id)`, `UNIQUE(document_id,id)`, and `UNIQUE(document_id,revision_no)`, but no `UNIQUE(tenant_id,project_id,document_id,id)`.
+- Its existing document FK is `(project_id,document_id) → ai.project_document(project_id,id)`; its tenant/project FK separately targets `core.project(tenant_id,id)`. The proposed direct typed FK still requires the exact four-column unique anchor.
 - `ai.project_document.doc_type` currently allows only `requirement`, `decision`, `architecture`, and `knowledge`.
-- `design.design` currently has project-local unique code but no composite identity anchor; `design.design_revision` has only `UNIQUE(design_id,version)` and no tenant/project/design/revision composite anchor in the inventory.
+- `design.design` has project-local unique code but no `(tenant_id,project_id,id)` identity anchor; `design.design_revision` has only `UNIQUE(design_id,version)`, with no tenant/project/design/revision composite anchor. The migration does not declare a same-project FK from the revision to its Design identity.
 
 Therefore, the typed WorkPackage/Design revision FK proposal is **not yet executable**. Before adding typed references, the DDL package must add/verify the composite unique anchors on both Git ledger tables, strengthen the Git ledger's document FK to include tenant and project, and add the required tenant/project/aggregate/revision anchors to Design and WorkPackage. Do not assume UUID-only or project-only keys provide tenant isolation.
 
