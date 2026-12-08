@@ -89,6 +89,8 @@ The pinned AI-PM source identifies `migrations/0001_baseline.sql` as a 2026-11-0
 
 The PC body-authority audit is also material: at the pinned source baseline, `pc.document_revision.content` in PostgreSQL is authoritative, `git_commit_sha` is always NULL, and PCGIT is not wired. Consequently, legacy PC migration must preserve the exact PostgreSQL body/revision content and hash. It must not assume a PC Git repository or synthesize historical commit provenance. See the [static schema inventory](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md).
 
+Detailed physical dependency and table treatment: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md). It records the 18-table disposition, 79-FK dependency graph, unique constraints, trigger invariants and proposed target build order.
+
 ## 3. Migration strategy alternatives
 
 | Strategy | Description | Advantages | Risks / costs | Assessment |
