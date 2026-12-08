@@ -14,9 +14,9 @@
 
 ## 1. Executive conclusion
 
-**DEV-PLAN-002 V1.1 is a coherent approved design baseline, but it is not yet an executable DDL package.** The current source HEAD is unchanged from the approved specification's source baseline, so the review did not discover source drift. It did, however, identify DDL-level gaps and one material authority conflict that must be resolved before the physical schema can be finalized.
+**DEV-PLAN-002 V1.1 is a coherent approved design baseline, but it is not yet an executable DDL package.** The current source HEAD is unchanged from the approved specification's source baseline. The review identified DDL-level gaps and an Owner-cardinality conflict; the latter was explicitly resolved by the Project Owner's 2026-12-08 selection of exactly one current Accountable Owner, now recorded in DEV-DECISION-003 §23.
 
-Disposition: **NOT READY FOR EXECUTABLE DDL FREEZE — OWNER DECISION + DDL CORRECTIONS REQUIRED.**
+Disposition: **NOT READY FOR EXECUTABLE DDL FREEZE — TECHNICAL DDL CORRECTIONS REQUIRED.**
 
 The Domain Model V1.0 decisions are not reopened. In particular, the WorkPackage DAG, typed Requirement/WorkPackage responsibilities, Primary WorkPackage rule for new delivery Tasks, Milestone-owned acceptance and human-only SignAcceptance boundary remain the governing direction.
 
@@ -68,25 +68,25 @@ The cognition documents cite an older source context baseline and were used for 
 
 ## 3. Findings
 
-### F-01 — P1: Accountable Owner cardinality differs between the confirmed decision and approved persistence specification
+### F-01 — P1 — RESOLVED BY OWNER: Accountable Owner cardinality
 
-**Evidence**
+**Evidence and resolution**
 
-- DEV-DECISION-003 §17.1 says each Requirement and WorkPackage has **at most one** current Accountable Owner.
-- DEV-PLAN-002 V1.1 §4.9 strengthens this to **exactly one** current Accountable Owner from object creation, with no ownerless draft exception.
-- DEV-PLAN-002 §12 records Owner approval of V1.1, while DEV-DECISION-003 §21 explicitly says a conflict with §17 must be returned to the Owner rather than silently changed.
+- DEV-DECISION-003 §17.1 originally stated the upper bound: at most one current Accountable Owner.
+- DEV-PLAN-002 V1.1 §4.9 specified exactly one current Accountable Owner from object creation.
+- On 2026-12-08, the Project Owner explicitly selected option A: **exactly one current Accountable Owner from creation**. The clarification is recorded in DEV-DECISION-003 §23 and is now the controlling domain decision.
 
-**Impact**
+**Final invariant**
 
-These are different database invariants. “At most one” is enforced by a partial unique index. “Exactly one” additionally requires a deferred existence check covering parent insertion and responsibility assignment changes. It also changes object-creation contracts and the M4 backfill/enforcement gate.
+- Partial unique index/constraint: at most one current Accountable Owner.
+- Deferred existence check: at least one current Accountable Owner at transaction commit.
+- Aggregate creation and initial Owner assignment must commit atomically.
+- Owner replacement closes the old assignment and inserts the new one in one transaction.
+- Current Owner must be an active human principal; principal deactivation/type conversion is blocked until replacement.
 
-**Required action**
+**Disposition**
 
-Obtain an explicit Owner ruling that either:
-1. amends/refines §17 to require exactly one current Accountable Owner from creation; or
-2. retains the at-most-one rule and revises the persistence specification to allow an object without a current Owner.
-
-Do not finalize the deferred owner-existence trigger until this is resolved. The active-human eligibility rule is a separate constraint and remains required if an Owner exists.
+The authority conflict is resolved. The database implementation mechanics remain part of the DDL work and must be covered by deferred-trigger, parent-row serialization, owner-replacement race and principal-deactivation race tests. No further Owner choice is required for this invariant.
 
 ### F-02 — P1: Existing FK target keys do not satisfy the new tenant/project composite references
 
@@ -263,7 +263,7 @@ The current `core.principal` has `kind` values `human / dev_agent / ai_pm / serv
 - Use a consistent lock order and test assignment-vs-deactivation races.
 - Preserve closed assignment rows; replace an Owner by closing the old assignment and inserting the new one in one transaction.
 
-The deferred “at least one Owner” existence trigger remains blocked by F-01 until the Owner resolves the cardinality conflict. If the ruling is “exactly one,” the deferred check must cover parent INSERT/status changes and assignment INSERT/UPDATE/DELETE, with parent-row serialization and final-state counting.
+The Owner has confirmed exactly one current Owner (DEV-DECISION-003 §23). The deferred check is therefore required: cover parent INSERT/status changes and assignment INSERT/UPDATE/DELETE, with parent-row serialization and final-state counting.
 
 ### F-10 — P1: TaskPlan identity must be part of the approved revision content and materialization transaction
 
@@ -331,7 +331,7 @@ The following is the minimum physical-key map to carry into executable DDL:
 | `work_package_decomposition` | Two composite WorkPackage FKs + DB-enforced project DAG lock/cycle guard |
 | `work_package_milestone` | Composite FKs to WorkPackage and Milestone |
 | `work_package_task` | Task-side unique/PK assignment + composite FKs to Task and WorkPackage |
-| Typed responsibility tables | Composite object FK, principal FK, partial unique current Owner index, principal eligibility guard, and (only if confirmed) deferred exactly-one check |
+| Typed responsibility tables | Composite object FK, principal FK, partial unique current Owner index, active-human principal eligibility guard, and mandatory deferred exactly-one check |
 | Milestone acceptance tables | Composite Milestone/revision/criterion/acceptance anchors; criterion-scoped evidence FK; approval-identity uniqueness |
 
 All new project-owned relation rows must carry both `tenant_id` and `project_id`. Do not rely on an application-only project filter where a composite FK can enforce the boundary.
@@ -344,7 +344,7 @@ Retain DEV-PLAN-002's M0–M6 sequence. The executable DDL package should refine
 2. **M1 — Additive foundation:** add unique target anchors to existing tables; create the 14 logical WorkPackage/relationship/responsibility/acceptance tables; add compatible nullable Task classification columns; add new FKs and checks. No Primary WorkPackage hard gate yet.
 3. **M2 — Services:** implement WorkPackage root/revision, evidence, responsibility, DAG and Milestone acceptance services; decide the document adapter and WorkObjectEntry registration slice.
 4. **M3 — Producer rollout:** update REST/Discovery shared service, Planner single/batch commands, TaskPlan materialization and Repository Import proposal propagation. Keep each Task and assignment in one transaction. Preserve the MCP no-writer finding unless a new writer is introduced.
-5. **M4 — Evidence-based backfill/observation:** no inferred historical WorkPackage or Owner mappings. Produce a reproducible manifest and read-only invariant report. Owner backfill gate depends on the F-01 ruling.
+5. **M4 — Evidence-based backfill/observation:** no inferred historical WorkPackage or Owner mappings. Produce a reproducible manifest and read-only invariant report. Owner backfill gate is governed by DEV-DECISION-003 §23: every persisted Requirement/WorkPackage must have exactly one evidence-backed or human-confirmed eligible Owner before enforcement.
 6. **M5 — Enforcement:** only after all producers are deployed and observed clean, set new Task classification defaults, reject new legacy classification, activate deferred Task-assignment checks, DAG guard and the Owner rule selected by the Owner.
 7. **M6 — Stabilization:** preserve history; remove compatibility paths only in separately reviewed changes.
 
@@ -374,11 +374,9 @@ At minimum, the implementation Task must require PostgreSQL integration tests fo
 
 ## 7. Open gates and required Owner action
 
-### Owner decision required
+### Owner decision status
 
-Resolve F-01: does every persisted Requirement and WorkPackage require **exactly one** current Accountable Owner from creation, or does the confirmed Domain Model V1.0 rule remain **at most one**?
-
-This review does not choose between those alternatives.
+F-01 is resolved. The Project Owner selected **exactly one current Accountable Owner from creation**; see DEV-DECISION-003 §23. This rule is now the governing design invariant.
 
 ### Technical gates
 
@@ -397,6 +395,6 @@ The implementation design must also settle:
 - This report does not authorize AI-PM source edits, SQL migrations, database writes, API/MCP/UI/Outbox changes, PR merge, deployment or release.
 - No implementation Task is created or activated by this review.
 - No live database was inspected and no DDL or test was executed.
-- A separately scoped implementation Task must be created and explicitly activated after the Owner decision and executable DDL freeze.
+- A separately scoped implementation Task must be created and explicitly activated after the remaining technical gates are resolved, executable DDL is frozen, and the Owner explicitly activates a separately scoped implementation Task.
 
-**Final disposition: NOT READY FOR EXECUTABLE DDL FREEZE.**
+**Final disposition: NOT READY FOR EXECUTABLE DDL FREEZE. F-01 OWNER DECISION RESOLVED; TECHNICAL DDL FINDINGS REMAIN OPEN.**
