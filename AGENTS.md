@@ -18,6 +18,15 @@ This repository is the independent specification and development-governance home
 - Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
 - Follow `docs/governance/feature-development-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
 
+## 1.2 Mainline-only repository workflow
+
+- This repository is maintained directly on its default branch, `main`.
+- Do not create feature branches, task branches, release branches or pull requests in this repository.
+- Make documentation/governance changes as small, sequential commits directly to `main`; inspect the current mainline content and latest commit before every write.
+- Do not batch parallel writes to the same file. After each commit, verify the resulting mainline content and continue from the new HEAD.
+- This rule applies only to `dev-ai-om`; implementation repositories retain their own approved source-control workflows.
+- Mainline-only does not weaken approval gates: a commit or merged document does not itself approve a proposal, activate a Task, authorize implementation, or grant permission for destructive/irreversible actions.
+
 ## 2. Product and execution boundary
 
 AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
