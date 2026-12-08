@@ -25,6 +25,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md) — proposed logical data model for Product-owned PC objects, revisions, versions, proposals, evidence and PC↔ProjC relationships; detailed decisions remain pending.
 - [PC-PROD Legacy Migration Plan V1](../designs/PC-PROD-LEGACY-MIGRATION-PLAN-V1.md) — proposed historical PC migration strategy; design only, no runtime inventory or migration execution authorized.
 - [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) — repository-only table/constraint inventory, ownership implications and schema/taxonomy discrepancies; no database access.
+- [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md) — per-table migration disposition, 79-FK dependency graph and target constraint/trigger requirements; design only.
 - [Project Cognition — ProjC](project-cognition.md)
 - [Cognition Authoring Standard](authoring-standard.md) — proposed common rules for authoring, evidence, provenance, relationships and review
 - Templates:
