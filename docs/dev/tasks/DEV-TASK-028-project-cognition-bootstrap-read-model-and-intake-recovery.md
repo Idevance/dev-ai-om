@@ -16,7 +16,7 @@
 
 ## 1. Objective
 
-After Owner approval and explicit activation, make Project Cognition bootstrap state observable in the existing S01 Command Center and provide a safe, explicit recovery path for Repository snapshot-intake submission failures that occur before an intake is accepted.
+Under the Owner-activated DEV-TASK-028, make Project Cognition bootstrap state observable through an additive Command Center summary and provide a safe, explicit recovery path for Repository snapshot-intake submission failures that occur before an intake is accepted.
 
 This Task extends existing Project / PC / ProjC / KB capabilities. It does not create a second cognition model, automatically populate cognition, or redefine Project initialization completion.
 
@@ -39,7 +39,7 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
    - `dev_environment`
    - `human_actions`
 4. Preserve the existing three required items, seven-state vocabulary (including `waiting_for_human`), and `completion = not_determinable` behavior.
-5. New cognition indicators must be optional and additive; no new generic initialization table or universal `initialized` flag.
+5. New cognition indicators must be optional and additive; expose detailed PC / per-Repository ProjC / KB state through a separate independently degradable `cognition_knowledge_summary` block while preserving the existing six blocks and InitItem contract. No new generic initialization table or universal `initialized` flag.
 6. Use existing `human_action_summary` and `risk_summary` blocks for actionable links and risk detail. Do not claim current InitItem has source IDs or action links unless a backward-compatible API/frontend contract is explicitly added.
 7. Keep the read model pure: no writes, queue submissions, Verify, Analyze, proposal creation, publication or repair side effects.
 8. Do not infer an Owner decision that a Project has no Repository requirement from an empty Repository binding list. Until a durable scope source exists, preserve `not_started` / `undetermined`.
@@ -73,7 +73,7 @@ This Task extends existing Project / PC / ProjC / KB capabilities. It does not c
 
 ## 4. Inputs and constraints
 
-- DEV-TASK-027 Design-01 / Validation-01 / REVIEW-01 must be accepted by the Owner.
+- DEV-TASK-027 Design-01 / Validation-01 / REVIEW-01 are revised drafts; overall design acceptance and documentation-base integration remain gates before source implementation.
 - PR #28 and stacked PR #29 must be merged in the correct order before implementation begins, or their final approved content must otherwise be present on the documentation base.
 - Re-audit AI-PM `master` and applied migrations at activation time; AUDIT-00 runtime commit `7fc02cc7` / migration 0059 is environment evidence, not the current source baseline.
 - Existing Command Center is a six-block read model; preserve block-level availability semantics and tenant predicates.
