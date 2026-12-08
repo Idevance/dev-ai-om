@@ -1,6 +1,6 @@
 # Cognition Loading Policy
 
-- Status: **Proposed repository operating rule**
+- Status: **Owner-directed repository operating rule**
 - Applies to: all AI-assisted feature discovery, analysis, design, planning, implementation dispatch and review performed from this repository.
 
 ## Mandatory context loading
