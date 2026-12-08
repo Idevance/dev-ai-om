@@ -310,3 +310,13 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Read AI-PM ART-00/ART-01/ART-02 (2026-11-24): Artifact Service was proposed after a source audit of existing Visualization, DocProc, SeeCode, File Service and RustFS assets. The architecture deliberately preserved AI-PM-owned VizSpec/business approvals and identified delegation + file upload lifecycle as pre-implementation blockers.
 - Read SEM `docs/migration/REPOSITORY-MIGRATION.md`: the initial SEM extraction copied 23 architecture docs and 6 deployment-audit docs from AI-PM; no independent SEM runtime implementation was identified to move as-is. Platform Worker, Run executor, MCP claim/reacquire/command paths and Platform migrations remained AI-PM-owned.
 - Added this code-disposition evidence to the ecosystem chronology. Repository creation is not treated as the start of capability history, and repository separation is not treated as proof of runtime migration.
+
+
+### 2026-12-08 — SEM R3 review status correction
+
+- Read the current main-branch DEV-TASK-023 and the addendum to `docs/reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md`.
+- Confirmed the exact PR #28 head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` passed the fresh independent R3 source review for R3-01 lock-order/deadlock and R3-02 per-Runner retention concurrency.
+- Exact-head CI run `47859635196` and contract validation run `47859635294` both succeeded.
+- Corrected the ecosystem report: R3 concurrency review is complete; PR #28 remains Draft/unmerged and protocol-owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), protocol freeze and merge authorization remain open.
+- The documentation-side independent review is not a submitted GitHub PR review event; the GitHub reviews endpoint being empty does not negate the separate exact-head review artifact.
+- Runner Data Channel clients and host/daemon wiring remain absent from both Runner default branches. R3 PASS does not establish real Runner-to-Harness E2E.
