@@ -32,7 +32,8 @@ Status meanings:
 Rules:
 
 1. Status and Authorization are orthogonal. `Authorized` does not mean `In Progress`; `In Progress` must never be used without the required authorization.
-2. `Completed` requires evidence and acceptance; code merged or CI green alone is not sufficient unless the Task's acceptance contract says so.
+2. Authorization transitions are separately governed: `Not Authorized → Authorized` requires explicit authority and scope; `Authorized → Suspended/Revoked` requires an explicit stop/revocation decision; `Suspended → Authorized` requires an explicit resume decision. Never infer authorization from a status, PR, branch or dependency becoming ready.
+3. `Completed` requires evidence and acceptance; code merged or CI green alone is not sufficient unless the Task's acceptance contract says so.
 3. A PR/branch can be `In Progress` while its Task is `Ready`, `Blocked`, or `In Review`. Do not conflate artifact state with Task state.
 4. Update the Task file and this register when a meaningful transition occurs. Record date, prior state, new state, reason, evidence and actor in the Task's status log.
 5. Proposed design Tasks remain `Not Authorized` unless separately activated. Registration, dependency satisfaction, or a PR existing does not grant execution/merge/release authority.
