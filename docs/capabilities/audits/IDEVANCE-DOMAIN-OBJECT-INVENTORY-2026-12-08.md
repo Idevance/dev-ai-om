@@ -226,6 +226,16 @@ Inspected SEM default branch `main` at `4c4bce7...`.
 
 SEM explicitly documents that Platform business entities such as Project, Task, Run, Lease, Generation and HIR do not live in `sem-domain`; SEM stores Platform IDs as references and owns execution-side concepts. Do not move AI-PM Task/Run or Project entities into SEM, and do not merge SEM Runner identity with Platform user/device/project identity.
 
+## 5.1 SEM SDK public surface — protocol/client, not Platform domain
+
+The current SEM SDK rename PR #36 branch was inspected at `2708cf7bfc09503f381e795d5b768ddf32cab98d`:
+- `idevance-sem-protocol` contains canonical wire models such as `PlatformRequestEnvelope`, `ExecutionRequest`, `Prompt`, `RunnerRequirements`, release request variants, binding fences and acceptance/response envelopes.
+- `idevance-sem-sdk` exposes `SemClient`, request/config/error types, protocol re-exports and signing/verifying helpers.
+- The protocol crate states that these are wire-level Platform↔SEM models and that the inspected protocol baseline is still DRAFT / not ratified.
+- No AI-PM Task, Requirement, Project, Product, Goal or cognition business entity is exported as a SEM-owned domain object.
+
+This supports keeping SEM SDK as a transport/client contract. The SDK rename changes package identity, not the bounded-context ownership model.
+
 ## 6. Artifact inventory
 
 Inspected Artifact default branch `main` at `7bcbf0c...`.
@@ -238,6 +248,16 @@ Inspected Artifact default branch `main` at `7bcbf0c...`.
 | `artifact-infrastructure` | PostgreSQL/storage/delegation adapters | Infrastructure |
 
 Artifact domain crate documentation explicitly states it contains pure domain rules and does not depend on database, HTTP or AI-PM business crates. Its `ArtifactReference` deliberately stores owner type/id as an external business reference; Artifact does not resolve the referenced AI-PM entity or infer access rights from it. AI-PM remains responsible for validating the business meaning.
+
+### 6.1 Artifact SDK public surface — API contract/client/delegation, not AI-PM domain
+
+The Artifact SDK rename PR #36 branch was inspected at `4adc89dab33e5b460d36ba7c3ea416008b4aabd2`:
+- `idevance-artifact-client` exposes `ArtifactClient`, `DelegatingClient`, request/response and write-binding types, delegation Grant/Action/claims, signer/JWK helpers and an explicit re-export of `idevance-artifact-contract`.
+- The contract crate provides API DTOs and the error envelope aligned with Artifact's OpenAPI contract.
+- The client documentation explicitly states it does not depend on AI-PM or Artifact Service internal crates; it depends on the Artifact contract and public libraries.
+- Artifact business-owner references remain opaque Artifact-side references; no AI-PM Requirement/Task/PC/ProjC type is imported into the client.
+
+This is the intended boundary: the client transmits Artifact-owned contracts and delegation semantics; AI-PM retains business authorization and maps its own references at the adapter boundary.
 
 ## 7. Naming collisions that are not semantic equivalence
 
