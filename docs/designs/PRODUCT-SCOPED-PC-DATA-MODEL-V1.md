@@ -10,7 +10,7 @@
 
 > This document translates the approved Product ownership boundary into a proposed logical model. It is not a physical DDL, migration, API contract or implementation authorization. Existing PC-01B V1.2 design decisions are retained where compatible, but their Project-scoped assumptions must be re-evaluated.
 
-Companion design inputs: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md), [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md) and [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md). All are design artifacts and none authorizes implementation.
+Companion design inputs: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md), [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md), [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md) and [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). All are design artifacts and none authorizes implementation.
 
 ## 1. Purpose and approved boundary
 
