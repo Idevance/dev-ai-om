@@ -623,7 +623,7 @@ This is a design-level deadlock prevention contract. Exact row-lock modes, princ
 | WorkPackage decomposition | Coordination lock → actor/authorization rows → project roots as needed | INSERT edge; close edge | One project-scoped advisory lock serializes reachability check + mutation; endpoints immutable; cycle check in same transaction |
 | Milestone contribution | Principal/authorization scope → WorkPackage + Milestone roots (stable order) | INSERT contribution; close prior contribution | Endpoint identity immutable; one-way valid_to closure; never changes Milestone acceptance/status |
 | Owner responsibility | Principal rows sorted UUID → Requirement/WorkPackage roots sorted typed key | INSERT assignment; close prior assignment | Exactly-one current Owner deferred guard; active-human check; no direct history mutation/deletion except one-way close |
-| Milestone baseline/criteria | Principal/authorization scope → Milestone root → exact Acceptance Revision | INSERT draft baseline/criteria; approve/seal or supersede baseline | Criterion INSERT only while draft; baseline transition and pointer change serialized by same root→revision lock order; criterion rows immutable |
+| Milestone baseline/criteria | Principal/authorization scope → Milestone root → exact Acceptance Revision | INSERT draft baseline/criteria; edit draft criteria only through guarded command; approve/seal or supersede baseline | All draft criterion mutations serialize on root→revision; direct table DML revoked; approved baseline/criteria immutable |
 
 
 Database enforcement:
@@ -1038,7 +1038,7 @@ The Milestone root is locked before its exact current Acceptance Revision. Crite
 | Outcome evidence | Missing criterion evidence, evidence from another revision, draft/speculative source, hash mismatch and retraction all block outcome |
 | Acceptance | Legacy baseline cannot accept; stale revision fails; missing criterion evidence fails; wrong approval project fails; AI/service actor fails |
 | Acceptance replay | Same approval returns same acceptance before stale revision check; approved-but-no-acceptance remains failed; new approval after reopen yields new acceptance number |
-| Acceptance baseline concurrency | Criterion INSERT racing baseline approval; criterion insert after approval rejected; baseline content/criterion UPDATE/DELETE rejected; competing baseline revisions serialize on Milestone root |
+| Acceptance baseline concurrency | Criterion INSERT/edit/delete racing baseline approval; post-approval criterion mutation rejected; direct DML denied; competing baseline revisions serialize on Milestone root |
 | WorkObjectEntry | SQL CHECK and Rust registry parity; no WorkPackage registry write before both deployed |
 | Migration ops | Concurrent-index failure/retry, FK validation lock rehearsal, startup migration isolation, backup/restore and forward-repair drill |
 
