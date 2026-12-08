@@ -7,7 +7,7 @@
 
 ## 1. Problem
 
-The term WorkPackage was previously used for two different concepts; this decision separates them:
+The term WorkItem was previously used for two different concepts; this decision separates them:
 
 1. **WorkPackage** (new product/domain concept): a durable outcome-oriented work aggregate with scope and acceptance conditions. AI-PM continuously organizes and adjusts its work graph, including Tasks, dependencies, human-input requests, risks, decisions and evidence.
 2. **WorkObjectEntry** (conceptual name for the existing `core.work_item` implementation): a registry/activity entry for selected existing domain objects, keyed by `target_type + target_id`. It is not a work aggregate and is not a Task parent. The physical table name `core.work_item` remains unchanged for compatibility pending a separate migration decision.
@@ -113,7 +113,7 @@ A single person may hold multiple roles, but the responsibilities remain distinc
 DEV-TASK-027 must:
 1. Complete the Milestone schema, state transition, command/write-path, permission, audit and consumer trace.
 2. Complete Requirement owner/approver/creator/assignee distinction across DB, API, MCP, UI and authorization.
-3. Reconcile current `core.work_item` registry against the proposed WorkPackage aggregate; assess whether to retain, rename conceptually, extend or introduce a separate aggregate.
+3. Preserve the current `core.work_item` registry as WorkObjectEntry and assess the separate WorkPackage aggregate boundary, compatibility and relationship model.
 4. Define relation vocabulary and integrity rules only after use cases are mapped.
 5. Assess derived progress and acceptance evidence without introducing a manually maintained percentage as authority.
 6. Compare migration compatibility and data migration implications; no implementation changes are authorized by this decision note.
@@ -144,3 +144,17 @@ Relationship vocabulary must distinguish at least: WorkPackage decomposition/org
 5. **Milestone remains a checkpoint/acceptance boundary.** Current Milestone is too thin to implement the owner-confirmed concept without additive schema and evidence design. Preserve the current red-line human acceptance gate; do not infer acceptance from WorkPackage or Task status.
 6. **Requirement Owner needs a separate responsibility assignment model.** Do not reuse `created_by`, `updated_by`, `human_principal_id`, Project Lead or Approver as a shortcut. Determine whether a direct accountable-owner field plus contributor/reviewer assignments is sufficient, or whether a typed responsibility relation is needed.
 7. Progress should be a derived read model over outcome criteria, Task results, blockers, linked evidence and acceptance decisions. Store snapshots only for reproducibility/cache if necessary; do not make a mutable percentage authoritative.
+## 11. Distinguish adjacent planning and product concepts
+
+| Concept | Answers | Does not replace |
+|---|---|---|
+| Project Goal / Project Goal document | What long-term project outcome and direction are intended? | WorkPackage delivery coordination or Requirement detail |
+| Requirement | What business/product conditions, constraints and acceptance criteria must be satisfied? | WorkPackage or Task |
+| Product Function | What durable capability does the Product provide or plan to provide? | A specific delivery effort or execution Task |
+| WorkPackage | What outcome-oriented body of work is being coordinated, and what work graph is needed to deliver it? | Goal, Requirement, Product Function, Task, TaskPlan or Milestone |
+| TaskPlan / Plan Revision | What is the current proposed/approved plan for organizing execution? | Durable delivery outcome identity or Task execution |
+| Task | What independently dispatchable execution contract is assigned to a human or Harness? | The broader WorkPackage outcome |
+| Milestone | What checkpoint or acceptance boundary marks meaningful progress? | A work container or Task group |
+| WorkObjectEntry | How is an independently owned domain object registered for cross-domain discovery, normalized status and Activity? | The object's authoritative domain state/lifecycle |
+
+WorkPackage should have a stable identity across plan revisions and Task changes. TaskPlan revisions may add/remove/reorder Tasks without changing the WorkPackage identity. WorkPackage must not duplicate TaskPlan revision history, Task execution/run data or Product Function identity.
