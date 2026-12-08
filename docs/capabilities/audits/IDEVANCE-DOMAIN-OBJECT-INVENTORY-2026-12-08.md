@@ -1,0 +1,160 @@
+# Idevance Domain Object Inventory — AI-PM, SEM and Artifact
+
+- Audit: `IDEVANCE-DOMAIN-AUDIT-01` / `DEV-TASK-027`
+- Observation date: 2026-12-08
+- Status: **First-pass source inventory — further schema/API reconciliation pending**
+- No implementation changes made.
+- No tests or CI jobs executed as part of this audit.
+
+## 1. Source baselines and method
+
+| Repository | Default branch | Exact inspected HEAD |
+|---|---|---|
+| [Idevance/ai-pm](https://github.com/Idevance/ai-pm) | `master` | [`3354921c992171343e7c285043942ee856327588`](https://github.com/Idevance/ai-pm/commit/3354921c992171343e7c285043942ee856327588) |
+| [Idevance/sem](https://github.com/Idevance/sem) | `main` | [`4c4bce7038d1d67b49fdea13e74bf94ce85810a9`](https://github.com/Idevance/sem/commit/4c4bce7038d1d67b49fdea13e74bf94ce85810a9) |
+| [Idevance/artifact-service](https://github.com/Idevance/artifact-service) | `main` | [`7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4`](https://github.com/Idevance/artifact-service/commit/7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4) |
+
+Method: inspect recursive repository trees, crate manifests, representative domain/application/contract source files, existing cognition and four-domain architecture documents, and selected database migrations. This is not yet a symbol-by-symbol enumeration of every public type, nor a full table/API/test reconciliation.
+
+AI-PM tree contains 4,258 entries and 62 migration files at this baseline. Migration `0001_baseline.sql` alone declares 128 tables in 10 schemas; later migrations add further schemas/tables (including `design` and `projc`). The 128/10 figures describe the baseline migration only, not the current final database inventory.
+
+## 2. Executive conclusion
+
+AI-PM already contains a substantial domain model. It is distributed across several layers rather than concentrated in `pm-domain`:
+
+- `pm-domain`: reusable in-process domain types and pure lifecycle rules for a subset of Platform concepts.
+- `pm-application`: the majority of implemented business-domain services, write models, lifecycle orchestration, DB-backed domain logic and read models.
+- `kb-pc-contracts`: deliberately shared KB/PC service contracts, references, event catalogue and retrieval contracts.
+- `pm-ai`: AI orchestration/context/analysis data models, not a general business-domain layer.
+- `pm-infrastructure`: persistence, workers, adapters and integration implementations.
+- `apps/pm-api` and `crates/pm-mcp`: transport-facing request/response and tool models.
+
+Consequently, “move all domain objects to a shared SDK” would be a category error. A type's location does not establish that it is portable, stable, domain-neutral or suitable for an external wire contract.
+
+## 3. AI-PM inventory
+
+### 3.1 `pm-domain` — explicit domain crate
+
+Manifest: `crates/pm-domain/Cargo.toml`; module registry: `crates/pm-domain/src/lib.rs`.
+
+| Module | Existing model families / responsibilities | Initial classification |
+|---|---|---|
+| `ids` | Typed IDs used by Platform task/command concepts | Value Objects; Platform-owned |
+| `task`, `task_transition` | Task lifecycle, legacy status mapping, transition validation | State machine / domain rules |
+| `task_run` | Run outcome, failure category/record, retry policy/counters | Value Objects / lifecycle policy |
+| `plan` | Task Plan aggregate status and planning rules | Aggregate rules |
+| `command` | ProjectCommand variants and reversibility | Command contract; Platform-specific |
+| `proposal` | AI Proposal, Finding, AnalysisResult, Confidence, RiskLevel | Analysis output models; not the same as Discovery Finding |
+| `design` | DesignRevisionState, AdrStatus, AdrRevisionState and transition rules | State machines |
+| `team`, `project_member` | TeamRole, ProjectMemberRole | Authorization/domain vocabulary; Platform-specific |
+| `repo_access` | Repository access level | Platform policy value |
+| `waiting` | WaitingReason and WaitingContext | Task workflow value objects |
+| `import` | DocumentDraft, EvidenceKind, AssigneeRole and import payloads | Import command/value models |
+| `docproc` | ProcessingType and document-processing rules | Document-processing domain values |
+| `ai_role` | AI role category and seed/catalog constants | AI-PM product vocabulary |
+| `policy` | PolicyDecision | Platform authorization/execution policy |
+| `visualization/*` | VizSpec/VizView, Nature, Budget, SourceRef, relation registry and validation | Visualization domain contract; product-specific |
+
+Important qualification: `pm-domain` is not a clean, dependency-free public domain SDK today. Its manifest declares `sqlx`; code search found a persistence error coupling in `pm-domain/src/error.rs` (`CommandError::Db(sqlx::Error)`). This is limited coupling in the inspected evidence, not proof that every module depends on SQLx. The crate also depends on serde/serde_json, UUID, chrono, sha2 and thiserror.
+
+### 3.2 `pm-application` — extensive business domains
+
+The application crate is database-backed and imports `PgPool`/SQLx. Many of its public structs are command inputs, query views, receipts or DB projections, not pure entities. They must be classified individually before extraction.
+
+| Domain / module family | Existing object families evidenced in source | Ownership / caution |
+|---|---|---|
+| KB: `kb_service/*` | Source, Document, DocumentRevision, Memory, MemoryRevision, MemoryReference, proposal/review/current-version views, indexing state | KB authority; revision and human review lifecycle must remain KB-owned |
+| PC: `pc/*` | CognitionObject, CognitionRevision, Document/DocumentRevision, Proposal/ProposalMember, Approval, Version/VersionMember, Source, Evidence, Relationship, write-operation receipt | Product Cognition; formal decision/publication is human-governed |
+| ProjC: `projc/*` | CognitionObject, CognitionRevision, Document/DocumentRevision, Proposal/ProposalMember, Approval, Version/VersionMember, Source, Evidence, Relationship, Conflict | Project Cognition; separate schema, dictionary and authority from PC |
+| Requirements: `requirement*` | Requirement, revisions, acceptance criteria, confirmation, traceability and read projections | Requirement domain; formal confirmation and CAS semantics are not generic |
+| Design / ADR: `design/*` | Design, DesignRevision, ADR, ADRRevision, Approval, Readiness, Implementation Baseline, ReviewFinding | Separate design/decision lifecycles; do not flatten into PC |
+| Discovery: `discovery/*` | DiscoverySession, DiscoveryFinding, evidence, questions, proposals, messages, rounds and slots | Discovery evidence and human verification; distinct from generic `pm_domain::Finding` |
+| Analysis / intake | AnalysisReport, AnalysisRun integration, Intake, Signal, RepoImport and proposal flows | Analysis is distributed across `ai`, `integration`, `discovery` and `delivery`; not one self-contained crate |
+| Delivery / execution | Task, TaskRevision, TaskDependency, TaskRun, RunEvent, WorkItem, DeliveryManifest, Review, Acceptance, TaskProduct and repository binding | Platform owns work orchestration and acceptance; external execution is not the same domain |
+| Project / organization | ProjectGoal, Project, Product, Team, ProjectMember, repository, repository access, identity and governance | Platform/product/project-scoped models; scope and authorization are material |
+| AI collaboration | Conversation, Interaction, ContextAnchor/ContextItem, ResponseEnvelope, AI Role, Team LLM policy/catalog | Application workflow and transport/read models; not portable by default |
+| Runtime / integration | DeviceCredential, DevEnvBinding, OutboxEvent, ArtifactGateway, SEM dispatch, external commit adoption | Infrastructure/application boundary; exclude from general domain SDK |
+| Visualization | VisualizationArtifact, graph projections, registry and conformance reports | Derived projections are not authoritative business entities |
+
+Representative source paths:
+- `crates/pm-application/src/pc/{object,proposal,publish,relationship,evidence}.rs`
+- `crates/pm-application/src/projc/{object,proposal,publish,relationship,evidence,conflict}.rs`
+- `crates/pm-application/src/requirement.rs`, `requirement_acceptance.rs`, `requirement_traceability.rs`
+- `crates/pm-application/src/design/{adr,approval,baseline,finding,readiness,technical}.rs`
+- `crates/pm-application/src/discovery/{session,finding,question,proposal,orchestrator_round}.rs`
+- `crates/pm-application/src/kb_service/{document,memory,source,indexer,retrieval}.rs`
+- `crates/pm-application/src/delivery/*`, `run_dispatch/*`, `review/*`, `task_*.rs`, `work_item.rs`
+
+### 3.3 `kb-pc-contracts` — existing cross-service contract surface
+
+Manifest and source modules: `crates/kb-pc-contracts`.
+
+| Module | Contract surface | Assessment |
+|---|---|---|
+| `domain_ref` | Four-part `DomainRef`: target domain/type/id/revision | Existing cross-service reference contract; AI-PM cognition/Platform domain registry semantics |
+| `registry` | Domain names, owning service and channel state | Governance/ownership registry; not a generic global domain registry |
+| `envelope` | Event envelope | Cross-service wire contract |
+| `events` | Event type/version/producer/consumer/payload catalogue | Strong contract candidate, but KB/PC/ProjC event semantics remain domain-owned |
+| `ports` | KB and PC service ports | Service boundary interfaces |
+| `retrieval` | Retrieval caller, plan, channel, validation, evidence, traversal and port contracts | AI-PM retrieval contract; includes authorization facts and domain-specific channel vocabulary |
+
+This crate is already the correct place for the existing KB/PC service boundary. It should not be renamed or generalized into a universal Domain SDK without a separate architecture decision.
+
+### 3.4 Other AI-PM layers
+
+- `pm-ai`: model, context, conversation, discovery orchestration, retrieval planning and writeback models. These are AI application/orchestration contracts, not the authoritative domain model.
+- `pm-infrastructure`: SQL-backed repositories, outbox handlers/workers, SEM adapters and Artifact gateway/publisher. These are adapters/infrastructure, not domain objects.
+- `pm-api` / `pm-mcp`: REST and MCP request/response/tool schemas. These are transport contracts and must not be mistaken for domain entities.
+
+## 4. Database and architecture evidence
+
+- AI-PM has 62 migration files at the inspected tree baseline.
+- `migrations/0001_baseline.sql` declares 128 tables across 10 initial schemas: `ai`, `core`, `delivery`, `devenv`, `discovery`, `governance`, `integration`, `kb`, `pc`, `source`.
+- `migrations/0010_design_domain.sql` introduces the Design domain.
+- `migrations/0025_projc_domain_bootstrap.sql` establishes the independent `projc.*` domain; its comments explicitly say PC mechanisms are reused but PC business tables/authority are not.
+- `migrations/0026_projc_formal_chain.sql` adds ProjC relationship, conflict and formal-chain structures.
+- `migrations/0037_projc_foreign_keys.sql` adds ProjC referential integrity constraints.
+- The historical object/relationship/lifecycle registries under `docs/architecture/four-domain/` are valuable design/audit evidence, but their headers identify a 2026-11-15 baseline. They are not a substitute for current migration reconciliation.
+
+## 5. SEM inventory
+
+Inspected SEM default branch `main` at `4c4bce7...`.
+
+| Layer | Model families | Ownership |
+|---|---|---|
+| `sem-domain` | ComputerId, RunnerId, ConnectionId, DispatchOperationId, KeyVersion, ComputerStatus, RunnerStatus, KeyStatus, ChallengePurpose, EnrollmentFact, ChallengeFact, SupervisionMode, ProcessObservationKind | SEM-owned computer/Runner/session/process identity and lifecycle |
+| `sem-protocol` | CanonicalAuthority, Runner request/enrollment/authentication/key-rotation DTOs, identity assertions and signed transcript fields | SEM Runner HTTP protocol |
+| `sem-protocol` SDK package | PlatformRequestEnvelope, ExecutionRequest, Prompt, RunnerRequirements, release/binding/acceptance/snapshot/event/error wire types | Platform↔SEM wire contract; SDK re-exports protocol types |
+
+SEM explicitly documents that Platform business entities such as Project, Task, Run, Lease, Generation and HIR do not live in `sem-domain`; SEM stores Platform IDs as references and owns execution-side concepts. Do not move AI-PM Task/Run or Project entities into SEM, and do not merge SEM Runner identity with Platform user/device/project identity.
+
+## 6. Artifact inventory
+
+Inspected Artifact default branch `main` at `7bcbf0c...`.
+
+| Layer | Model families | Ownership |
+|---|---|---|
+| `artifact-domain` | Artifact, ArtifactType, LifecycleState, ArtifactVersion, VersionState, GenerationJob, JobState, GenerationJobAttempt, AttemptState, GeneratorDescriptor/Status, ArtifactReference, OwnerType, RelationType, Actor/ActorType, TenantScope, Action/Delegation, AuditEvent/Outcome | Artifact Service owns artifact/version/job/attempt/generator/reference lifecycle |
+| `artifact-contract` | Create/update/list Artifact DTOs, version/output/reference/job request and response DTOs, readiness/generator DTOs | Artifact API contract, distinct from domain entities |
+| `artifact-application` | Ports and application services for creation, worker, delegation, idempotency and operation binding | Application services, not shared domain |
+| `artifact-infrastructure` | PostgreSQL/storage/delegation adapters | Infrastructure |
+
+Artifact domain crate documentation explicitly states it contains pure domain rules and does not depend on database, HTTP or AI-PM business crates. Its `ArtifactReference` deliberately stores owner type/id as an external business reference; Artifact does not resolve the referenced AI-PM entity or infer access rights from it. AI-PM remains responsible for validating the business meaning.
+
+## 7. Naming collisions that are not semantic equivalence
+
+- `pm_domain::Finding` is a generic AI skill analysis observation; `discovery::DiscoveryFindingView` has a verification/evidence/human-decision lifecycle. Same noun, different domain contract.
+- PC and ProjC each define `UpsertObjectDraft` and `ObjectUpsertReceipt` in separate modules. The shapes/mechanism are similar, but their owning domains, dictionaries, schemas, sources and confirmation authority remain separate.
+- Platform `TaskStatus`, SEM `RunnerStatus`, Artifact `JobState` and Artifact `LifecycleState` are unrelated state machines.
+- Artifact `OwnerType::Knowledge` and AI-PM `DomainRef`'s `knowledge_base` domain are not interchangeable: one is an Artifact-side owner category, the other is a typed cross-domain reference contract.
+
+## 8. Evidence limits and next audit tranche
+
+This first pass has not yet:
+1. Enumerated every public struct/enum/trait across all AI-PM modules.
+2. Mapped every current migration table/column/check/trigger to its Rust type and lifecycle.
+3. Reconciled all REST/MCP DTOs and event payloads against the three repositories' SDK contracts.
+4. Compared open PR branches against default-branch domain types.
+5. Executed tests, CI or database catalog queries.
+
+The audit must not claim final object counts or a fully complete type registry until those steps are complete. See the companion [Cross-Repository Domain Sharing Analysis](IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md).
