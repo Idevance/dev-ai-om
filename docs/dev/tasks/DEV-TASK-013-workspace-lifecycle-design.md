@@ -66,3 +66,8 @@ Depends on DEV-TASK-012. Stop if current approved architecture conflicts with th
 ## Follow-up
 
 Any implementation must be separately planned and authorized after design review.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
