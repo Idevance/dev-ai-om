@@ -11,6 +11,7 @@
 |---|---|---|---|---|
 | [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; domain inventory review and Outbox/runtime/API evidence remain open | Complete Requirement Owner + Milestone consumer audit; DTO matrix; Outbox replay/unknown-version evidence; independent review |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; PR open, unmerged | Complete implementation evidence; resolve security follow-up; exact-head independent review; Owner merge authorization |
+| [DEV-TASK-039 — Task Lifecycle Normalization](DEV-TASK-039-task-lifecycle-normalization.md) | **In Progress** | Authorized (dev-ai-om documentation only) | Normalizing legacy Task lifecycle metadata; DEV-TASK-001–008 and 018 updated; DEV-TASK-030 state conflict clarified | Finish remaining Task inventory, template/validation guidance, and reconcile register/board |
  
 ## Ready / authorized, not yet executing
 
