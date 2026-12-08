@@ -128,7 +128,7 @@ Each Repository is an independent technical-evidence stream.
 4. A newly observed HEAD that requires adoption must surface as `waiting_for_human` and use the existing repository-version confirmation flow. Only analyze against the effective accepted anchor defined by the current Repository contract.
 5. **Source mismatch to resolve:** current `verify_repository` also auto-submits an intake when observed HEAD advances, before it consults `selected_commit`. The target contract above requires the accepted/selected anchor. Implementation must reconcile this behavior so an unadopted observed HEAD is not silently analyzed; do not preserve the current auto-submit behavior merely because it exists.
 6. Submit the snapshot-intake operation pinned to that exact effective commit, then create source/evidence and candidate KB Document/Revision and ProjC objects through the existing analysis path.
-6. Keep generated objects as drafts/candidates.
+7. Keep generated objects as drafts/candidates.
 8. Create a ProjC Proposal through the existing governed path.
 9. Publish only after the existing human approval/publication gate succeeds.
 
