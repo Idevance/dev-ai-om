@@ -9,3 +9,5 @@
 - 对应 [Milestone Register](../milestones/DEV-GOAL-001-milestones.md)。
 
 本计划不自动激活 Milestone 或授权实现、合并、部署和发布。
+
+- [DEV-PLAN-004 — WorkPackage Table DDL and Constraint Blueprint V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md) — Proposed 14-table physical contract, composite FK targets, deferred constraints, concurrency protocols and M0–M6 order; not approved and not executable DDL.
