@@ -286,3 +286,53 @@ This first pass has not yet:
 5. Executed tests, CI or database catalog queries.
 
 The audit must not claim final object counts or a fully complete type registry until those steps are complete. See the companion [Cross-Repository Domain Sharing Analysis](IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md).
+
+## 8. Focused audit — WorkPackage, WorkObjectEntry, Requirement and Milestone
+
+This section was added after a targeted source read at the current AI-PM default-branch HEAD `3354921c992171343e7c285043942ee856327588` (2026-12-08). It supplements the first-pass inventory; no AI-PM source was modified and no tests were run.
+
+### 8.1 WorkObjectEntry evidence (legacy physical table: `core.work_item`)
+
+- `migrations/0051_pa05_work_item.sql`: registry row has `id`, `tenant_id`, `target_type`, `target_id`, optional `project_id`, `title`, normalized `status`, creator/timestamps; unique key is `(tenant_id, target_type, target_id)`.
+- `migrations/0052_issue_risk_blocker.sql` expands the allowed target types from Task/Requirement/ADR to include Issue/Risk/Blocker.
+- `core.work_item_relation` references registry IDs, enforces no self-edge and a unique source/target/type tuple. Allowed relation types are six generic semantics; no explicit decomposition or Milestone-contribution type exists.
+- `core.work_item_activity` is append-oriented Timeline; `core.work_item_read_state` is per-principal read/notified state. Execution logs remain elsewhere.
+- `crates/pm-application/src/work_item.rs` explicitly describes the registry boundary and maps independent domain statuses to cross-domain status. `ensure_work_item` is idempotent by target key; status is synchronized by domain-specific write paths.
+- The registry is therefore a cross-domain registration/Activity projection, not a parent container or aggregate root.
+
+### 8.2 Milestone evidence
+
+- Baseline DDL: `delivery.milestone` has only identity/project/name/planned date/status/revision/tenant. The current UI read contract `ai-frontend/src/api/workspace-view.ts::Milestone` exposes id/project/name/planned_at/status/revision.
+- `delivery.task.milestone_id` is nullable and references `delivery.milestone(project_id,id)`; current cardinality is zero-or-one Milestone per Task.
+- `ProjectCommand::SignAcceptance` is a Milestone-level command with expected revision. `PgCommandExecutor::sign_acceptance` uses row lock + revision guard, writes `accepted` and audit atomically. It has no structured evidence payload.
+- The AI orchestrator validates that the target Milestone belongs to the active project. Policy routes the acceptance command through pre-confirmation; the executor rejects non-human red-line actors. The inspected acceptance path is a protected human sign-off, not a generic Task/WorkPackage status transition.
+- No complete all-consumer sweep is claimed yet; additional API/MCP/UI consumers and migration constraints remain in the overall task.
+
+### 8.3 Requirement ownership and acceptance evidence
+
+- Baseline Requirement row includes `created_by`/`updated_by`, not a dedicated accountable owner.
+- `RequirementEntry` and `CreateRequirementRequest` do not expose an owner field. Requirement confirmation rows store `human_principal_id`; this records a specific confirmation act, not durable ownership.
+- `ensure_governance_authorized` allows project Lead or an active explicit Approver grant to confirm/govern requirements. Neither role automatically becomes the Requirement Owner.
+- `delivery.requirement_acceptance_criterion` already stores structured statements, verification kind, params and verdict metadata. Requirement acceptance criteria therefore have a native owner domain and should be referenced by revision rather than copied.
+
+### 8.4 Proposed ownership split
+
+| Concern | Authoritative owner |
+|---|---|
+| Requirement meaning, baseline and accountable owner | Requirement domain |
+| Task execution contract, assignee, run and execution evidence | Task/Delivery execution domain |
+| WorkPackage outcome, work graph and delivery coordination | WorkPackage aggregate |
+| Milestone checkpoint and formal acceptance decision | Milestone domain + authorized human acceptance |
+| Cross-domain registration, normalized status projection, Activity/read state | WorkObjectEntry / PA-05 |
+| Detailed tool/process logs | Task Run / Execution Logs |
+
+### 8.5 Source evidence index
+
+- `migrations/0051_pa05_work_item.sql`, `migrations/0052_issue_risk_blocker.sql`
+- `docs/architecture/smark-pm-architecture-decisions/PA-05-work-item-and-activity-feed.md`
+- `crates/pm-application/src/work_item.rs`
+- `migrations/0001_baseline.sql` (Requirement, RequirementAcceptanceCriterion, RequirementConfirmation, Milestone, Task)
+- `crates/pm-application/src/requirement.rs`
+- `crates/pm-application/src/approver.rs`
+- `crates/pm-application/src/command_executor/executor.rs` (`sign_acceptance`)
+- `crates/pm-domain/src/command.rs`, `crates/pm-ai/src/orchestrator.rs`
