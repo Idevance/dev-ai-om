@@ -1,0 +1,402 @@
+# DEV-REVIEW-002 — WorkPackage Executable DDL and PostgreSQL Constraint Review
+
+- Review date: 2026-12-08
+- Review type: read-only executable-DDL / PostgreSQL integrity review
+- Reviewed design: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md)
+- Domain authority: [DEV-DECISION-003 §17 — Domain Model V1.0](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#17-owner-decision--domain-model-v10-baseline-confirmed-2026-12-08)
+- Prior specification review: [DEV-REVIEW-001](DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md)
+- Source repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Exact source baseline: [`1e85c77d75cf145838f1068f3c1850fe07261f3d`](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d) (`master`)
+- Source tree: `80bde5890d476e05685a0ca53e7c1a3a454558a2`
+- Documentation repository baseline: `Idevance/dev-ai-om main @ 08d327910bbfb5939d1f48afabaaf9428020530d`
+- Scope: physical key/FK targets, PostgreSQL constraint mechanics, concurrency, deferred invariants, Task producer compatibility, TaskPlan hash binding, Milestone acceptance persistence, WorkObjectEntry registration, migration lock/rollback posture.
+- Method: inspected current source branch metadata/tree, relevant baseline and follow-up migrations, Task producer code, TaskPlan materialization, command execution/compensation, WorkObjectEntry code, and the approved design/decision/review documents. No source write, migration execution, live database inspection, or test execution was performed.
+
+## 1. Executive conclusion
+
+**DEV-PLAN-002 V1.1 is a coherent approved design baseline, but it is not yet an executable DDL package.** The current source HEAD is unchanged from the approved specification's source baseline, so the review did not discover source drift. It did, however, identify DDL-level gaps and one material authority conflict that must be resolved before the physical schema can be finalized.
+
+Disposition: **NOT READY FOR EXECUTABLE DDL FREEZE — OWNER DECISION + DDL CORRECTIONS REQUIRED.**
+
+The Domain Model V1.0 decisions are not reopened. In particular, the WorkPackage DAG, typed Requirement/WorkPackage responsibilities, Primary WorkPackage rule for new delivery Tasks, Milestone-owned acceptance and human-only SignAcceptance boundary remain the governing direction.
+
+This report is not a production migration, does not authorize implementation, and does not activate an implementation Task.
+
+## 2. Baseline verification and context provenance
+
+### 2.1 Exact-head verification
+
+The current `ai-pm/master` branch endpoint resolves to:
+
+`1e85c77d75cf145838f1068f3c1850fe07261f3d`
+
+This is exactly the source SHA recorded by DEV-PLAN-002 V1.1 and DEV-REVIEW-001. The recursive source tree contains 4,284 entries and the migration chain remains `migrations/0001_baseline.sql` plus `migrations/0002` through `migrations/0062_project_lifecycle_deleted.sql`. No WorkPackage table or WorkPackage-specific migration exists in this source tree.
+
+The latest `dev-ai-om/main` HEAD at review start was `08d327910bbfb5939d1f48afabaaf9428020530d`.
+
+### 2.2 Governance and cognition context loaded
+
+Read from `dev-ai-om/main`:
+
+- `AGENTS.md` — repository authority, cognition-first loading, mainline-only workflow, approval boundary.
+- `docs/governance/feature-development-workflow.md`.
+- `docs/cognition/README.md`, `loading-policy.md`, `kb.md`, `project-cognition.md`, `product-cognition.md`, and `authoring-standard.md`.
+- DEV-PLAN-002 V1.1, DEV-DECISION-003 §17–22, DEV-REVIEW-001, and the Plans/Reviews indexes.
+
+Cognition context establishes the boundaries relevant to this review:
+
+- KB owns reusable knowledge documents/revisions and retrieval evidence; published revision authority must be retained.
+- PC means Product Cognition; ProjC means Project Cognition. Their formal publication/confirmation authority remains human-governed.
+- WorkPackage evidence may reference KB/PC/ProjC, but must not take over those domains' content or confirmation authority.
+- Cross-project and cross-tenant reads/writes remain deny-by-default.
+
+The cognition documents cite an older source context baseline and were used for domain boundaries only. Current code claims below use the exact `ai-pm` HEAD above.
+
+### 2.3 Primary source evidence
+
+- [Baseline schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
+- [TaskPlan domain migration](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0011_task_plan_domain.sql)
+- [WorkObjectEntry migration](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0051_pa05_work_item.sql)
+- [WorkObjectEntry target expansion](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0052_issue_risk_blocker.sql)
+- [Task command executor](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/command_executor/executor.rs)
+- [Task compensation path](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/command_executor/compensation.rs)
+- [Execution context and command source](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/command_executor/mod.rs)
+- [TaskPlan materialization](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/task_plan.rs)
+- [Shared Task creation service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/pm_write/task.rs)
+- [WorkObjectEntry application registry](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/work_item.rs)
+- [Repository import proposal path](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_import/proposal.rs)
+
+## 3. Findings
+
+### F-01 — P1: Accountable Owner cardinality differs between the confirmed decision and approved persistence specification
+
+**Evidence**
+
+- DEV-DECISION-003 §17.1 says each Requirement and WorkPackage has **at most one** current Accountable Owner.
+- DEV-PLAN-002 V1.1 §4.9 strengthens this to **exactly one** current Accountable Owner from object creation, with no ownerless draft exception.
+- DEV-PLAN-002 §12 records Owner approval of V1.1, while DEV-DECISION-003 §21 explicitly says a conflict with §17 must be returned to the Owner rather than silently changed.
+
+**Impact**
+
+These are different database invariants. “At most one” is enforced by a partial unique index. “Exactly one” additionally requires a deferred existence check covering parent insertion and responsibility assignment changes. It also changes object-creation contracts and the M4 backfill/enforcement gate.
+
+**Required action**
+
+Obtain an explicit Owner ruling that either:
+1. amends/refines §17 to require exactly one current Accountable Owner from creation; or
+2. retains the at-most-one rule and revises the persistence specification to allow an object without a current Owner.
+
+Do not finalize the deferred owner-existence trigger until this is resolved. The active-human eligibility rule is a separate constraint and remains required if an Owner exists.
+
+### F-02 — P1: Existing FK target keys do not satisfy the new tenant/project composite references
+
+**Evidence**
+
+The current baseline provides:
+
+- `core.project`: `UNIQUE (tenant_id, id)` — sufficient for the project-scope FK.
+- `delivery.requirement`: separate `UNIQUE (tenant_id, id)` and `UNIQUE (project_id, id)`, but no `UNIQUE (tenant_id, project_id, id)`.
+- `delivery.requirement_revision`: `UNIQUE (tenant_id, id)` and `UNIQUE (requirement_id, id)`, but no four-column target including tenant, project and owning Requirement.
+- `delivery.task`: separate tenant/id and project/id unique keys, but no tenant/project/id target.
+- `delivery.milestone`: separate tenant/id and project/id unique keys, but no tenant/project/id target.
+
+A primary key on `id` does not let a composite FK reference an arbitrary subset of that primary key plus other columns; PostgreSQL requires a matching unique/primary-key target for the referenced column list.
+
+**Required DDL pattern**
+
+Create exact unique anchors on existing referenced tables before adding the new FKs. Since `id` is already globally unique, these indexes should not find duplicate triples, but building them on populated tables still has operational lock/IO implications.
+
+Illustrative pattern (names and migration numbers are placeholders; this is not an executable migration):
+
+```sql
+-- Each CREATE INDEX CONCURRENTLY must run outside a transaction block.
+CREATE UNIQUE INDEX CONCURRENTLY uq_requirement_tenant_project_id_idx
+    ON delivery.requirement (tenant_id, project_id, id);
+
+ALTER TABLE delivery.requirement
+    ADD CONSTRAINT uq_requirement_tenant_project_id
+    UNIQUE USING INDEX uq_requirement_tenant_project_id_idx;
+
+CREATE UNIQUE INDEX CONCURRENTLY uq_requirement_revision_scope_id_idx
+    ON delivery.requirement_revision
+       (tenant_id, project_id, requirement_id, id);
+
+CREATE UNIQUE INDEX CONCURRENTLY uq_task_tenant_project_id_idx
+    ON delivery.task (tenant_id, project_id, id);
+
+CREATE UNIQUE INDEX CONCURRENTLY uq_milestone_tenant_project_id_idx
+    ON delivery.milestone (tenant_id, project_id, id);
+```
+
+Attach corresponding unique constraints using the created indexes. New WorkPackage tables should declare their exact composite unique keys inline. Add cross-table FKs with `NOT VALID` only where existing-row validation could be disruptive, then run `VALIDATE CONSTRAINT` before enforcement. Do not leave any new FK permanently unvalidated.
+
+The implementation migration runner's non-transactional migration support must be verified before choosing `CREATE INDEX CONCURRENTLY`; otherwise use an explicitly planned maintenance window and document the blocking behavior.
+
+### F-03 — P1: Milestone acceptance evidence has no criterion identity, despite requiring criterion-scoped evidence
+
+**Evidence**
+
+DEV-PLAN-002 §4.10 requires SignAcceptance to verify that every required acceptance criterion has valid criterion-scoped evidence. However, the proposed `milestone_acceptance_evidence` columns include the acceptance record and evidence reference but no `acceptance_criterion_id`.
+
+**Impact**
+
+The proposed table can prove that an acceptance record has evidence rows, but cannot prove which required criterion each evidence row satisfies. A query cannot reliably detect a required criterion with no evidence or distinguish evidence that was attached to the wrong criterion.
+
+**Required correction**
+
+Add a criterion identity to the evidence mapping, or introduce a dedicated acceptance-criterion/evidence join table. The FK must prove that the criterion belongs to the exact `acceptance_revision_id` frozen by the acceptance record. A robust composite target shape is:
+
+- acceptance: `(tenant_id, project_id, milestone_id, acceptance_revision_id, id)`;
+- criterion: `(tenant_id, project_id, milestone_id, acceptance_revision_id, id)`;
+- evidence row: both `acceptance_id` and `acceptance_criterion_id`, with composite FKs to the same Milestone and acceptance revision.
+
+The SignAcceptance transaction must evaluate evidence per required criterion and freeze the selected evidence set atomically.
+
+### F-04 — P1: `legacy_unconfigured` acceptance baseline conflicts with the proposed status CHECK
+
+**Evidence**
+
+DEV-PLAN-002 §4.10 says existing Milestones receive an initial `legacy_unconfigured` acceptance revision during backfill. The same section lists `baseline_status` as only `draft / approved / superseded`.
+
+**Impact**
+
+A backfill inserting `legacy_unconfigured` rows would violate the proposed CHECK constraint.
+
+**Required correction**
+
+Either include `legacy_unconfigured` explicitly in the status domain and ensure it can never satisfy the “approved current baseline” check, or model the legacy-unconfigured condition with a separate explicit field/state that is consistent across DDL, read model and SignAcceptance guard. Do not backfill it as `draft` unless that semantic change is explicitly accepted.
+
+### F-05 — P1: Task compensation currently hard-deletes Task rows; a RESTRICT Primary assignment FK would break compensation
+
+**Evidence**
+
+- `PgCommandExecutor::create_task` creates a Task and records `CompensationSpec::Delete { table: Task, target_id }`.
+- `command_executor/compensation.rs` executes the compensation as `DELETE FROM delivery.task WHERE id = $1`.
+- The current Task revision snapshot is removed through its existing Task FK cascade.
+- DEV-PLAN-002 §3.1 generally prefers `ON DELETE RESTRICT` for durable domain relations.
+
+**Impact**
+
+If `delivery.work_package_task` references `delivery.task` with RESTRICT, compensating a newly created Task that already has a Primary WorkPackage assignment will fail. If it cascades without an explicit exception, the relation may be silently removed by a Task hard-delete path.
+
+**Required correction**
+
+Specify the compensation behavior before selecting the FK action. Acceptable patterns include:
+- extend the Task compensation transaction to explicitly remove the Primary assignment under a documented compensation-only path, with the compensation audit capturing the relation removal; or
+- define a narrowly scoped cascade exception for this ephemeral Task-to-WorkPackage association, and prove that ordinary domain deletion remains prohibited.
+
+Add a test that creates a Task plus assignment, executes compensation, and verifies the Task, Task revision, assignment and audit state are consistent. The deferred Task-assignment trigger must treat a compensated-away Task as absent, not as a delivery Task missing its assignment.
+
+### F-06 — P1: WorkObjectEntry requires a seventh target type in both SQL and Rust
+
+**Evidence**
+
+- Migration 0051 initially allowed `task / requirement / adr`.
+- Migration 0052 subsequently expanded `core.work_item.ck_work_item_target` to six types: `task / requirement / adr / issue / risk / blocker`.
+- Current `work_item::TARGET_TYPES` and `target_title` likewise support those six types.
+- Neither the current SQL CHECK nor the Rust registry includes `work_package`.
+
+**Correction to prior review context**
+
+The current constraint is not still the original three-value constraint from 0051; migration 0052 already expanded it to six. The WorkPackage registration extension must therefore preserve all six existing values and add `work_package` as the seventh.
+
+**Required action**
+
+If registration is in the first implementation slice:
+- add a forward migration replacing the current six-value CHECK with the seven-value CHECK;
+- add `work_package` to `TARGET_TYPES`;
+- add a WorkPackage title resolver to `target_title`;
+- ensure registry entry/activity creation shares the WorkPackage creation transaction.
+
+If registration is deferred, defer all SQL and Rust registration changes together. Do not add only the CHECK.
+
+### F-07 — P1: DAG acyclicity needs one database-enforced project serialization protocol
+
+**Evidence**
+
+DEV-PLAN-002 §4.6 correctly rejects application-only recursive checks because concurrent transactions can jointly create a cycle.
+
+**Executable PostgreSQL design recommendation**
+
+Use one project-scoped transaction lock shared by every active-edge INSERT/endpoint UPDATE/closure path. A dedicated `delivery.work_package_graph_lock(tenant_id, project_id)` row locked `FOR UPDATE` is the most explicit operational option. A transaction-scoped advisory lock keyed deterministically from tenant/project is also safe; hash collisions can cause harmless extra contention, not a missed lock for the same project.
+
+After acquiring the lock, for proposed edge `parent → child`, recursively traverse active outgoing edges starting at `child`. Reject if `parent` is reachable. Use `UNION` (deduplicating visited nodes) rather than an unbounded `UNION ALL`. For UPDATE, exclude the old edge from the reachability query or, preferably, disallow endpoint mutation and model a change as closing the old edge plus inserting a new edge.
+
+The guard must be a database trigger or a single privileged write function used by every writer. Keep the composite tenant/project FKs as the first isolation boundary. Add concurrent opposite-edge and longer-cycle integration tests against PostgreSQL; a unit test of the recursive query alone is insufficient.
+
+### F-08 — P1: Deferred Primary WorkPackage enforcement must validate both sides and all producer paths
+
+**Evidence**
+
+DEV-PLAN-002 §4.8 and DEV-REVIEW-001 F-01 correctly require deferred constraint triggers on both `delivery.task` and `delivery.work_package_task`.
+
+**Required implementation contract**
+
+- Task INSERT/classification UPDATE schedules a final-state check at transaction commit.
+- Assignment INSERT/UPDATE/DELETE schedules checks for every affected Task ID, including both OLD and NEW IDs when an endpoint changes.
+- The deferred function queries final transaction state; it does not trust the event's OLD/NEW snapshot as the final assignment count.
+- Delivery Task: exactly one assignment. Administrative Task: zero assignments and a non-empty reason. Legacy-unclassified: pre-enforcement rows only; reject new inserts after producer rollout.
+- Keep a task-side unique constraint/primary key on the assignment table to enforce “at most one” immediately.
+- Serialize validation against the Task row or a single documented equivalent protocol. Multi-Task writers should lock Task rows in deterministic order before inserting assignments to reduce deadlock risk.
+
+The known writer inventory remains:
+1. Human REST and AI Discovery share `pm_write::create_task`.
+2. Planner single `ProjectCommand::CreateTask` uses `PgCommandExecutor::create_task`.
+3. Cold-start batch `ProjectCommand::CreateTasks` uses `PgCommandExecutor::create_tasks`.
+4. Approved TaskPlan materialization is a separate direct SQL writer.
+5. Repository import writes proposals/approval records and converges on `CreateTasks`; it is not an independent SQL Task writer.
+6. No independent MCP Task-creation writer was identified.
+
+Do not enable the deferred trigger until every producer is upgraded and the M4 observation report is clean for new delivery Tasks.
+
+### F-09 — P1: Owner eligibility needs a race-safe principal guard, not only a partial unique index
+
+**Evidence**
+
+The current `core.principal` has `kind` values `human / dev_agent / ai_pm / service` and an `is_active` flag. A normal FK to `core.principal(id)` does not prove that a current Accountable Owner is an active human.
+
+**Required DDL/service protocol**
+
+- Retain a partial unique index for at-most-one current Accountable Owner.
+- On Owner assignment, lock the parent Requirement/WorkPackage row and read the principal `FOR SHARE`; require `kind='human' AND is_active=true` before inserting the current assignment.
+- Add a database guard for changes to `core.principal.kind/is_active` that rejects deactivation or conversion while the principal remains a current Accountable Owner.
+- Use a consistent lock order and test assignment-vs-deactivation races.
+- Preserve closed assignment rows; replace an Owner by closing the old assignment and inserting the new one in one transaction.
+
+The deferred “at least one Owner” existence trigger remains blocked by F-01 until the Owner resolves the cardinality conflict. If the ruling is “exactly one,” the deferred check must cover parent INSERT/status changes and assignment INSERT/UPDATE/DELETE, with parent-row serialization and final-state counting.
+
+### F-10 — P1: TaskPlan identity must be part of the approved revision content and materialization transaction
+
+**Evidence**
+
+- Current `PlanTaskDraft` has key/title/description/acceptance criteria/dependencies/repository IDs/priority/change, but no WorkPackage identity.
+- `task_plan` computes `content_hash_of(&content)` from the serialized revision content.
+- `materialize_plan` directly inserts `delivery.task` and is a separate transactional Task writer.
+
+**Required action**
+
+Add a stable `primary_work_package_id` (or equivalent typed immutable reference) to every approved delivery TaskPlan entry. It must be serialized into the revision content before `content_hash_of` is computed, so approval pins the exact package identity. During materialization validate tenant, project and WorkPackage lifecycle, then insert the Task and Primary assignment in the same transaction. Repeated materialization must remain idempotent and must not silently rebind an existing Task to a different package.
+
+### F-11 — P2: WorkPackage Markdown/Git document adapter is not yet physically selected
+
+DEV-PLAN-002 correctly forbids a competing SQL body store and requires reuse of the canonical Markdown/Git document identity. It does not yet select the physical reference shape or exact FK target.
+
+Before final DDL, select the existing canonical document/repository adapter and prove:
+- repository identity is tenant/project scoped;
+- document path/doc_key identity is stable;
+- revision pins carry immutable commit SHA and content hash;
+- the reference survives repository rename/move or documents how such changes create a new revision;
+- no second generic document store is introduced.
+
+This is an implementation-time technical gate already acknowledged by DEV-PLAN-002 §9; it is not permission to invent a parallel store.
+
+### F-12 — P2: Milestone acceptance idempotency can reuse the trusted approval identity, but the transaction must check it before the revision guard
+
+**Evidence**
+
+`ExecutionContext` already carries `CommandSource::RedlineApproval { approval_id }`. Current `sign_acceptance` does not use that identity; it only locks the Milestone, checks expected revision, sets `status='accepted'`, increments revision and writes audit.
+
+**Required action**
+
+Persist the trusted `approval_id` on the immutable acceptance record with a unique constraint and a same-tenant/project reference to the approval request. On redelivery, look up the acceptance by approval identity before applying the expected-revision check; return the original acceptance result when the same approval has already succeeded. For a first delivery, lock the Milestone, verify the current approved acceptance revision and criterion evidence, then persist acceptance, evidence, status/revision and audit in one transaction. Preserve the existing human-only red-line guard.
+
+A separate lifecycle/reopening rule is still needed to define whether the same acceptance baseline can be accepted again after a Milestone is reopened. Do not guess a uniqueness key that silently prevents a legitimate future lifecycle.
+
+### F-13 — P2: Temporal relationship history needs explicit non-overlap rules
+
+The partial unique indexes proposed for current Requirement realization and current Accountable Owner rows prevent duplicate current rows, but they do not by themselves prevent overlapping historical validity intervals.
+
+Use a parent-row lock plus database trigger/write function to reject overlapping intervals for the same typed relationship/role. An exclusion constraint using range types and `btree_gist` is another option only if extension availability and migration ownership are verified. Prefer immutable history: close the old row and insert a new row; do not rewrite the old target revision/principal.
+
+### F-14 — P2: WorkPackage outcome transition needs an explicit evidence guard boundary
+
+The approved model defines `outcome_achieved` by required criteria and valid evidence. The table contract says the timestamp is set by a guarded transition, but the physical enforcement boundary is not fully specified.
+
+Define one transition service/database function that locks the WorkPackage, pins the current revision, verifies all required criteria and acceptable evidence/authority, then updates status and timestamp with revision CAS and audit. Prevent alternate direct status writes from bypassing this guard. Do not treat a percentage or child Task completion count as authoritative outcome evidence.
+
+## 4. Recommended physical constraint map
+
+The following is the minimum physical-key map to carry into executable DDL:
+
+| Object / relation | Required target key or invariant |
+|---|---|
+| `core.project` | Existing `(tenant_id, id)` |
+| `delivery.requirement` | Add `(tenant_id, project_id, id)` unique anchor |
+| `delivery.requirement_revision` | Add `(tenant_id, project_id, requirement_id, id)` unique anchor |
+| `delivery.task` | Add `(tenant_id, project_id, id)` unique anchor |
+| `delivery.milestone` | Add `(tenant_id, project_id, id)` unique anchor |
+| `delivery.work_package` | PK `id`; unique `(tenant_id, id)`, `(tenant_id, project_id, id)`, and project-local code |
+| `delivery.work_package_revision` | Unique `(tenant_id, project_id, work_package_id, id)` and `(tenant_id, project_id, work_package_id, revision_no)` |
+| `work_package_requirement` | Composite FKs to WorkPackage and Requirement; revision FK includes the owning Requirement |
+| `work_package_decomposition` | Two composite WorkPackage FKs + DB-enforced project DAG lock/cycle guard |
+| `work_package_milestone` | Composite FKs to WorkPackage and Milestone |
+| `work_package_task` | Task-side unique/PK assignment + composite FKs to Task and WorkPackage |
+| Typed responsibility tables | Composite object FK, principal FK, partial unique current Owner index, principal eligibility guard, and (only if confirmed) deferred exactly-one check |
+| Milestone acceptance tables | Composite Milestone/revision/criterion/acceptance anchors; criterion-scoped evidence FK; approval-identity uniqueness |
+
+All new project-owned relation rows must carry both `tenant_id` and `project_id`. Do not rely on an application-only project filter where a composite FK can enforce the boundary.
+
+## 5. Migration and operational sequence
+
+Retain DEV-PLAN-002's M0–M6 sequence. The executable DDL package should refine it as follows:
+
+1. **M0 — Preflight:** re-read exact `master` and migration head immediately before implementation; inspect the deployed database for drift (this review did not inspect a live DB); verify SQLx migration transaction behavior, extensions, existing indexes, triggers, RLS and lock budgets.
+2. **M1 — Additive foundation:** add unique target anchors to existing tables; create the 14 logical WorkPackage/relationship/responsibility/acceptance tables; add compatible nullable Task classification columns; add new FKs and checks. No Primary WorkPackage hard gate yet.
+3. **M2 — Services:** implement WorkPackage root/revision, evidence, responsibility, DAG and Milestone acceptance services; decide the document adapter and WorkObjectEntry registration slice.
+4. **M3 — Producer rollout:** update REST/Discovery shared service, Planner single/batch commands, TaskPlan materialization and Repository Import proposal propagation. Keep each Task and assignment in one transaction. Preserve the MCP no-writer finding unless a new writer is introduced.
+5. **M4 — Evidence-based backfill/observation:** no inferred historical WorkPackage or Owner mappings. Produce a reproducible manifest and read-only invariant report. Owner backfill gate depends on the F-01 ruling.
+6. **M5 — Enforcement:** only after all producers are deployed and observed clean, set new Task classification defaults, reject new legacy classification, activate deferred Task-assignment checks, DAG guard and the Owner rule selected by the Owner.
+7. **M6 — Stabilization:** preserve history; remove compatibility paths only in separately reviewed changes.
+
+Operational notes:
+- `CREATE INDEX CONCURRENTLY` cannot run inside a transaction block. Verify the migration framework's explicit non-transactional migration support before using it.
+- For existing populated tables, create unique target indexes before adding FKs that reference them. Add new FKs as `NOT VALID` only where needed to reduce initial validation impact, then validate before enforcement.
+- Measure index build IO, lock acquisition time, FK validation duration and trigger overhead on a production-like copy.
+- No destructive down migration; use forward repair, feature gates and compensating records.
+- Backups and restore rehearsal are mandatory before production rollout.
+
+## 6. Required test evidence before DDL freeze
+
+At minimum, the implementation Task must require PostgreSQL integration tests for:
+
+- cross-tenant and cross-project FK rejection for every relation;
+- current-revision pointers that reference another aggregate's revision;
+- approved Requirement revision pinning and explicit re-baseline;
+- concurrent opposite-edge DAG insertion, longer cycles and valid multi-parent graphs;
+- Task assignment insertion/deletion/reassignment with deferred checks on both tables;
+- legacy Task retention, explicit administrative reason, and rejection of new legacy-classified Tasks;
+- Owner replacement races, non-human/inactive principals and principal deactivation/type-change races;
+- Milestone criterion-to-evidence coverage, stale baseline/revision, missing evidence, duplicate approval delivery and atomic rollback;
+- TaskPlan hash changes when the WorkPackage identity changes;
+- Task compensation after Task+assignment creation;
+- WorkObjectEntry seven-value CHECK/application allowlist alignment if registration is included;
+- backup/restore, migration retry and non-transactional index-build recovery.
+
+## 7. Open gates and required Owner action
+
+### Owner decision required
+
+Resolve F-01: does every persisted Requirement and WorkPackage require **exactly one** current Accountable Owner from creation, or does the confirmed Domain Model V1.0 rule remain **at most one**?
+
+This review does not choose between those alternatives.
+
+### Technical gates
+
+The implementation design must also settle:
+- the canonical WorkPackage Markdown/Git document adapter;
+- criterion-scoped Milestone acceptance evidence storage;
+- the legacy-unconfigured Milestone baseline representation;
+- Task compensation cleanup/cascade behavior;
+- Milestone reopen/re-accept uniqueness semantics;
+- the exact non-transactional migration strategy and production lock budget.
+
+## 8. Authorization and status
+
+- DEV-PLAN-002 V1.1 remains the **Owner-approved design baseline**.
+- DEV-REVIEW-002 is a DDL compatibility review, not a replacement domain decision.
+- This report does not authorize AI-PM source edits, SQL migrations, database writes, API/MCP/UI/Outbox changes, PR merge, deployment or release.
+- No implementation Task is created or activated by this review.
+- No live database was inspected and no DDL or test was executed.
+- A separately scoped implementation Task must be created and explicitly activated after the Owner decision and executable DDL freeze.
+
+**Final disposition: NOT READY FOR EXECUTABLE DDL FREEZE.**
