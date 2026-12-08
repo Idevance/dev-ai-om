@@ -38,7 +38,7 @@ For ordinary read, discovery, collaboration and knowledge changes, the server ch
 3. a current Team Member row exists for the object's owning Team;
 4. the object and owning Team satisfy lifecycle/tenant integrity constraints.
 
-Team Owner and Team Member are equal for ordinary knowledge collaboration and confirmation. Team Owner retains Team membership administration and protected Team operations. Product Owner retains Product lifecycle responsibilities; Product Member remains responsibility metadata, not an access gate.
+Team Owner and Team Member are equal for ordinary knowledge collaboration and confirmation. Team Owner retains Team membership administration and protected Team operations, including Project close/delete for Projects owned by that Team. Product Owner retains Product lifecycle responsibilities; Product Member remains responsibility metadata, not an access gate. A Product–Project link does not transfer Project lifecycle authority.
 
 No Project Member or Product Member grant is required for ordinary human read or collaboration. No per-object ACL, per-document grant, per-edge permission, Product approver grant, Project approver grant or quorum is introduced for ordinary PC/KB confirmation.
 
@@ -67,6 +67,7 @@ The inspected core.project schema has no team_id. It already has `UNIQUE(tenant_
 - core.project.team_id is required for active Projects.
 - Team and Project must share the same tenant.
 - Ownership is assigned at Project creation and changed only through an explicit protected ownership-transfer operation.
+- Any Team Member may edit ordinary Project name/description; only an owning-Team Owner may close/delete a Project.
 - Project Member rows continue to identify responsibility/assignment; they do not determine read visibility.
 - Project archive/deletion does not erase its owning-Team provenance.
 
@@ -122,6 +123,7 @@ Exit: common authorization contract and tests, with no consumer migrated yet.
 ### Phase 3 — Human read visibility
 
 - Project list/detail/visibility use owning-Team membership for human callers.
+- Project ordinary metadata edits use owning-Team membership; close/delete use owning-Team Owner, not linked Product Owner.
 - PC read uses Product owner Team.
 - ProjC read uses Project owner Team.
 - KB document/memory read uses KB owner Team.
@@ -172,7 +174,8 @@ Exit: acceptance scenarios in the AI Knowledge and Access Baseline pass end-to-e
 - Allow any active human Team Member to create Projects and Products; creator becomes initial responsibility/lifecycle owner.
 - Allow any active human Team Member to create/withdraw same-Team Product–Project links; preserve audit/history and prohibit cross-Team links in V1.
 - Keep membership UI for ownership, responsibility and task assignment.
-- Keep Team Owner controls for Team administration and protected operations.
+- Keep Team Owner controls for Team administration, Project close/delete and protected ownership transfer.
+- Keep Product Owner controls for Product lifecycle transitions.
 
 Exit: ordinary human collaboration is simple while Agent scope and protected actions remain enforced.
 
@@ -184,6 +187,9 @@ Exit: ordinary human collaboration is simple while Agent scope and protected act
 | Human Team Member reads Product PC owned by same Team, without Product Member row | Allow |
 | Human Team Member reads ProjC of a Project owned by same Team, without Project Member row | Allow |
 | Human Team Member confirms own PC proposal | Allow; immutable human decision recorded |
+| Human Team Member edits Project name/description | Allow |
+| Human Team Member closes/deletes Project | Deny; owning-Team Owner required |
+| Product Owner of linked Product closes Project in another owning Team | Deny; link is not authority |
 | Human Team Member confirms KB Document Revision / reviews KB Memory | Allow; audit and CAS preserved |
 | Active human from another Team in same Tenant reads private Team data | Deny |
 | Principal from another Tenant reads data | Deny |
