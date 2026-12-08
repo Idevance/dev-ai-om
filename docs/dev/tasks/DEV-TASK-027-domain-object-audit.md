@@ -274,3 +274,31 @@ This is design-baseline approval only. No production implementation, migration, 
 - [ ] Present only genuine technical conflicts or new business choices to the Owner; do not reopen the five confirmed defaults without concrete evidence.
 
 No AI-PM code or database was changed. PR #27 remains a documentation-only, unmerged audit PR.
+
+
+## Exhaustive migration and responsibility scan — completed (2026-12-08)
+
+- [x] Pin current AI-PM master: `3354921c992171343e7c285043942ee856327588`.
+- [x] Enumerate the complete recursive repository tree (4,258 entries) and all 62 SQL migrations.
+- [x] Retrieve/search all 62 migration files for Requirement/Milestone/WorkItem/owner/responsibility/assignment/assignee/principal/approval/confirmation/acceptance structures.
+- [x] Inspect baseline table definitions and relevant primary/unique/FK constraints for Requirement, Requirement Revision/Confirmation/Criteria, Task, Task Requirement, Task Dependency, Milestone, project membership and approval grants.
+- [x] Inspect current `CreateRequirementRequest`, `RequirementEntry` and REST route module; no Requirement Owner field, command or read DTO exists.
+- [x] Identify and distinguish existing Project/Team/Product membership owners, project Approver grants, Device owner, Task assignee, revision confirmer and `relationship_type.owner_domain` authority.
+
+### Confirmed schema findings
+
+The full migration chain contains no Requirement Owner field, no typed Requirement responsibility table and no generic responsibility-assignment table. Requirement stores `created_by/updated_by`; revisions store `created_by/approved_by`; confirmation rows store `human_principal_id`; these are not ongoing accountability. The current create/read DTOs likewise expose no Requirement Owner contract.
+
+Milestone currently has only id/project/name/planned_at/status/revision/tenant. Task has nullable `milestone_id` and nullable `assignee_id`; no WorkPackage reference exists. `task_requirement` is revision-pinned execution traceability; `task_dependency` remains the execution graph. PA-05 `core.work_item` remains a generic registry/activity projection.
+
+### Implementation readiness consequences
+
+- [x] The confirmed Domain Model V1.0 baseline is recorded in `DEV-DECISION-003` §17.
+- [x] Typed responsibility tables are justified; do not overload Project Owner, Approver Grant, Task Assignee, Product/Team membership or PA-05 generic relations.
+- [x] WorkPackage and relationship schema must be additive and project/tenant scoped.
+- [x] New delivery Task → Primary WorkPackage enforcement requires a staged rollout because existing Task rows and creation DTOs have no WorkPackage field. Historical and administrative Task paths remain nullable; all new delivery producers must be upgraded before hard enforcement.
+- [ ] Complete API/REST/MCP/internal Task creation producer inventory and classify administrative vs delivery Task creation.
+- [ ] Finish field-level Outbox payload/replay/integration audit.
+- [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
+
+No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 remains documentation-only and unmerged.
