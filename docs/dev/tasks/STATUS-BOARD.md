@@ -12,7 +12,19 @@
 | [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; domain inventory review and Outbox/runtime/API evidence remain open | Complete Requirement Owner + Milestone consumer audit; DTO matrix; Outbox replay/unknown-version evidence; independent review |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; PR open, unmerged | Complete implementation evidence; resolve security follow-up; exact-head independent review; Owner merge authorization |
 | [DEV-TASK-039 — Task Lifecycle Normalization](DEV-TASK-039-task-lifecycle-normalization.md) | **In Progress** | Authorized (dev-ai-om documentation only) | Normalizing legacy Task lifecycle metadata; DEV-TASK-001–008 and 018 updated; DEV-TASK-030 state conflict clarified | Finish remaining Task inventory, template/validation guidance, and reconcile register/board |
- 
+
+
+## In Review
+
+| Task | Status | Authorization | Review / acceptance gate |
+|---|---|---|---|
+| [DEV-TASK-008 — Harness Task Dispatch Contract](DEV-TASK-008-harness-task-dispatch-contract.md) | **In Review** | Authorized (documentation only) | Independent review of migrated standard; standard itself remains Proposed until explicit activation |
+| [DEV-TASK-016 — SEM Submit / Run Claim Concurrency Fix](DEV-TASK-016-sem-submit-claim-race-fix.md) | **In Review** | Authorized (bounded source fix/validation) | Validation evidence recorded; final Task acceptance pending |
+| [DEV-TASK-017 — Harness Dispatch Contract Review Remediation](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | **In Review** | Authorized (documentation only) | Independent review of migrated remediation record |
+| [DEV-TASK-019 — S04 Task Plan UI Governance Design](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | **In Review** | Authorized (design only) | Independent design review and closure; no implementation authority |
+| [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | V1.1 design revision remains open after conditional independent reviews |
+| [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | **In Review** | Authorized (R3 remediation/validation only) | R3 exact-head review passed; protocol/merge gates remain external |
+
 ## Ready / authorized, not yet executing
 
 | Task | Status | Authorization | Start condition |
