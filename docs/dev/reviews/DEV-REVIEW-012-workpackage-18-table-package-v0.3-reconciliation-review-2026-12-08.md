@@ -42,13 +42,13 @@ This is a document consistency result only. It does not validate PostgreSQL synt
 
 The Owner confirmed DEV-DECISION-003 §30 (2026-12-09): every immutable WorkPackage Revision must contain at least one `required = true` Outcome Criterion. Empty required sets are invalid and cannot be evaluated or pass vacuously; optional criteria remain supported.
 
-DEV-PLAN-004 V0.4 now records the rule and requires matching Git/Markdown validation plus deferred database final-state and evaluation guards. This closes the business-semantic question. Exact trigger/function SQL, shared locking for criterion writers, and adversarial concurrent/direct-SQL tests remain part of the executable-DDL gate.
+DEV-PLAN-004 V0.4 now specifies a proposed two-layer physical contract: BEFORE triggers serialize revision/criterion writes with WorkPackage-root → exact-revision locks; a one-way `criteria_sealed_at` marker prevents post-creation criterion mutation; immutable criterion rows reject UPDATE/DELETE; deferred commit-time guards require a sealed revision with at least one required criterion; and evaluation rechecks the same invariant before writes and at commit. Git/Markdown validation remains an earlier matching gate. This resolves the design-level lock/seal protocol, but does not prove PostgreSQL syntax or behavior. Exact PL/pgSQL bodies, actual trigger event definitions, two-session concurrency execution and direct-SQL adversarial tests remain open.
 
 ### P1 — Exact executable PostgreSQL definition
 
 V0.4 defines the physical contract but does not contain a single reconciled executable DDL set. Required before freeze:
 - exact CREATE/ALTER TABLE and deterministic constraint/index names;
-- exact deferred constraint-trigger event coverage and function bodies;
+- exact runnable PL/pgSQL trigger/function bodies and supported PostgreSQL event syntax (the V0.4 contract is not executable SQL);
 - exact lock/immutability trigger implementations and privilege boundaries;
 - proof that every writer uses the required transaction/lock protocol;
 - successful syntax/application against the target PostgreSQL major version.
@@ -89,4 +89,4 @@ Define source-specific identity, authority, visibility, receipt age/expiry and s
 - No PR, merge, release or deployment was performed.
 - This review does not approve executable DDL or implementation.
 
-**Disposition: PASS AS RECONCILED 18-TABLE TECHNICAL PACKAGE; REQUIRED-CRITERION SEMANTICS OWNER-CONFIRMED; PHYSICAL ENFORCEMENT AND INDEPENDENT REVIEW REMAIN / NOT READY FOR EXECUTABLE DDL FREEZE.**
+**Disposition: PASS AS RECONCILED 18-TABLE TECHNICAL PACKAGE; REQUIRED-CRITERION SEMANTICS OWNER-CONFIRMED; PROPOSED SEAL/LOCK/DEFERRED-GUARD CONTRACT DOCUMENTED; EXECUTABLE SQL, CONCURRENCY PROOF AND INDEPENDENT REVIEW REMAIN OPEN / NOT READY FOR EXECUTABLE DDL FREEZE.**
