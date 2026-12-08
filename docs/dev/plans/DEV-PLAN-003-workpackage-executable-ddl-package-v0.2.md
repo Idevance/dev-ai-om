@@ -507,7 +507,7 @@ Do not treat `UNIQUE(tenant_id,id)` plus `UNIQUE(project_id,id)` as equivalent t
 2. Add exact revision anchors before Requirement revision pins, WorkPackage revision pins, Design/ADR revision references and Milestone acceptance pins.
 3. For `delivery.requirement_revision`, preserve the existing `(requirement_id,id)` key and add the tenant/project-scoped anchor; do not replace existing constraints.
 4. Existing `core.project` already has the needed `(tenant_id,id)` anchor; do not add it again.
-5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
+5. `core.principal` is global rather than tenant/project-owned. The Owner eligibility guard must check `is_active = true` and `kind = 'human'`, serialize with principal updates, and retain the simple FK to `core.principal(id)`.
 6. Design/ADR migration 0010 creates typed tables but does not establish the full composite FK graph. V0.2 therefore requires explicit additive constraints; it must not assume the current Design schema already provides them.
 7. `core.work_item.ck_work_item_target` and Rust `TARGET_TYPES` currently permit six types: `task / requirement / adr / issue / risk / blocker` (0051 + 0052 and `work_item.rs`). WorkPackage registry support requires extending both the SQL CHECK and Rust registry/title/status mapping in one coordinated rollout described in §8.
 
@@ -634,24 +634,6 @@ ALTER TABLE governance.approval_request
   FOREIGN KEY (tenant_id, project_id, proposal_id)
   REFERENCES ai.change_proposal (tenant_id, project_id, id);
 
-ALTER TABLE design.design
-  ADD CONSTRAINT uq_design_tenant_project_id
-  UNIQUE (tenant_id, project_id, id);
-
-ALTER TABLE design.design_revision
-  ADD CONSTRAINT uq_design_revision_tenant_project_design_id
-  UNIQUE (tenant_id, project_id, design_id, id);
-
-ALTER TABLE design.adr
-  ADD CONSTRAINT uq_adr_tenant_project_id
-  UNIQUE (tenant_id, project_id, id);
-
-ALTER TABLE design.adr_revision
-  ADD CONSTRAINT uq_adr_revision_tenant_project_adr_id
-  UNIQUE (tenant_id, project_id, adr_id, id);
-
--- The 0010 migration has no same-scope root/revision FK graph. Add it
--- explicitly after both unique anchors exist.
 ```
 
 For the current-revision pointers and cross-domain pins, the intended target tuple is:
@@ -667,18 +649,6 @@ FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
 FOREIGN KEY (tenant_id, project_id, requirement_id, requirement_revision_id)
   REFERENCES delivery.requirement_revision
     (tenant_id, project_id, requirement_id, id);
-
--- Design root pins one revision belonging to that Design
-FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
-  REFERENCES design.design_revision
-    (tenant_id, project_id, design_id, id)
-  DEFERRABLE INITIALLY DEFERRED;
-
--- ADR root pins one revision belonging to that ADR
-FOREIGN KEY (tenant_id, project_id, id, current_revision_id)
-  REFERENCES design.adr_revision
-    (tenant_id, project_id, adr_id, id)
-  DEFERRABLE INITIALLY DEFERRED;
 
 -- Typed Design revision pins one Git revision of its own document
 FOREIGN KEY (tenant_id, project_id, document_id, document_revision_id)
@@ -705,7 +675,7 @@ This is an additional P1 anchor dependency for the trusted acceptance approval r
 
 ## 12.19 Table-level physical blueprint
 
-The table-by-table physical contract and deferred-trigger requirements have been expanded in [DEV-PLAN-004 V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md). That document covers all 14 approved logical tables, exact composite FK targets, owner/Task/DAG/acceptance commit-time invariants and M0–M6 order. It is a proposed blueprint, not executable SQL or implementation authorization.
+The table-by-table physical contract and deferred-trigger requirements have been expanded in [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md). That document covers all 14 approved logical tables, exact composite FK targets, owner/Task/DAG/acceptance commit-time invariants and M0–M6 order. It is a proposed blueprint, not executable SQL or implementation authorization.
 
 
 ### 12.20 Existing Task acceptance records are not Milestone acceptance
@@ -716,3 +686,12 @@ Exact-head source review identified:
 - `governance.review_approval`: approval of a Task's Review/Delivery snapshot, with Task + review run + delivery run + manifest hash anchors.
 
 These are Task delivery-review semantics, not Milestone acceptance baselines. They must not be reused as Milestone acceptance criteria, evidence or approval records. No Milestone-specific acceptance aggregate was identified in the inspected source. DEV-PLAN-004 keeps the Milestone acceptance tables separate.
+
+
+### 12.21 Current implementation gap analysis and scope alignment
+
+[DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md) provides the source-based Current Implementation vs Target Design matrix at this same exact source HEAD. It confirms the existing Requirement, Task, TaskPlan, Milestone, Design/ADR, Git document ledger, acceptance and WorkObject capabilities that must be reused or extended.
+
+The WorkPackage 14-table FK graph has no direct typed Design/ADR relation. Design/ADR unique-anchor DDL and current-pointer FK fragments are therefore excluded from this WorkPackage package; retain the JSONB-to-Git document authority issue as a separate domain migration concern. See [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) for the revised table blueprint.
+
+The existing `knowledge::create_document` path writes its initial revision as `published`. It must not be called unchanged to create a draft WorkPackage. The shared document adapter must support a draft/candidate Git-backed revision and explicit lifecycle coordination before executable DDL freeze.
