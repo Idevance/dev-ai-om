@@ -33,7 +33,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 ## Project-specific cognition candidates
 
-- [AI-PM candidate set](candidates/ai-pm/README.md) — draft PC Product Profile/Vision, ProjC repository and KB orchestration-boundary knowledge. These are documentation candidates only, not formal cognition objects or published revisions.
+- [Cognivance candidate set](candidates/cognivance/README.md) — Cognivance Product-level PC candidates, AI-PM Project ProjC repository candidate and Cognivance-wide KB knowledge candidate. The set identifies five Projects (SEM, Artifact, Runner, AI-PM, LMMS); only AI-PM currently has a repository candidate in this initial slice. These are documentation candidates only, not formal cognition objects or published revisions.
 
 ## Cross-domain relationship
 
