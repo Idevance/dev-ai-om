@@ -1,0 +1,1049 @@
+# DEV-PLAN-004 — WorkPackage Table DDL and Constraint Blueprint V0.4
+
+- Status: **PROPOSED FULL PHYSICAL BLUEPRINT — 18 TABLES — NOT APPROVED AS EXECUTABLE DDL — NOT IMPLEMENTATION AUTHORIZATION**
+- Version: 0.4
+- Date: 2026-12-08
+- Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — original 14-table baseline, additively extended by [DEV-PLAN-006 V0.2](DEV-PLAN-006-workpackage-evidence-outcome-physical-model-v0.2.md), Owner-approved under DEV-DECISION-003 §29
+- Technical package: [DEV-PLAN-003 V0.2](DEV-PLAN-003-workpackage-executable-ddl-package-v0.2.md)
+- Implementation gap analysis: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md)
+- Application Service Contract: [DEV-PLAN-005 V0.5](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) — Owner-approved under DEV-DECISION-003 §28
+- Exact source inspected: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
+- Source migration blob evidence:
+  - `0001_baseline.sql`: `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`
+  - `0010_design_domain.sql`: `6345eb367ef317da333754f1dba8fd5c268383a9`
+  - `0051_pa05_work_item.sql`: `448622a7f0c20d7db038f84a3916e746edd33c20`
+  - `0052_issue_risk_blocker.sql`: `d24fc6b9f070cbe2851387286ec0129943f298ce`
+- Scope: table-by-table physical contract, exact key tuples, trigger obligations, and migration ordering for the 18-table WorkPackage model (14 original tables plus four approved Evidence/Outcome additions).
+
+> This is a physical-schema design blueprint, not runnable migration SQL. It does not constitute executable DDL freeze, reserve a migration number, authorize implementation, or authorize a database operation. Every SQL fragment is a constraint pattern; exact types, constraint names, lock plans, SQL functions and runner behavior require final exact-head and staging validation.
+
+## 1. Design rules and source facts
+
+### 1.1 Non-negotiable rules inherited from DEV-PLAN-002 V1.1
+
+1. WorkPackage content authority is Markdown + Git. PostgreSQL stores typed identity, lifecycle, immutable revision references, assignments, evidence, relations and audit.
+2. Every persisted Requirement and WorkPackage has exactly one current Accountable Owner from creation through terminal lifecycle. No ownerless draft exception.
+3. New delivery Tasks have exactly one Primary WorkPackage; administrative Tasks have none and require an explicit reason. Historical unclassified Tasks remain explicitly legacy.
+4. WorkPackage decomposition is a project-local DAG with multiple parents allowed.
+5. WorkPackage-to-Milestone is `contributes_to`; it does not accept a Milestone.
+6. Milestone acceptance remains the single protected `SignAcceptance` path, human-only, immutable and idempotent.
+7. Same-tenant and same-project relations are enforced by composite foreign keys, not application filters alone.
+8. Historical rows and evidence are retained. No destructive cascade is introduced.
+
+### 1.2 Exact source facts at the inspected commit
+
+- `core.project` has `UNIQUE (tenant_id,id)`; that is the project-scope FK anchor.
+- `core.principal` is global, has `kind` and `is_active`, and its kind CHECK permits `human / dev_agent / ai_pm / service`.
+- `ai.project_document.doc_type` currently permits `requirement / decision / architecture / knowledge`; WorkPackage needs an additive value and consumer rollout.
+- `ai.document_revision` stores `git_commit_sha`, `content_hash`, `status`, `created_by`, and tenant/project/document identity. Its current unique keys do not provide the full four-column WorkPackage FK anchor.
+- Requirement, Requirement Revision, Task and Milestone lack the exact composite anchors needed by the proposed graph.
+- Existing Requirement acceptance criteria, Task acceptance criteria/verdicts, TaskPlan and Task dependency models are distinct existing capabilities; WorkPackage must compose them without duplicating their aggregate ownership.
+- Design/ADR roots and JSONB revisions exist, but no direct WorkPackage→Design/ADR relation is in the approved 14-table graph. Their same-scope key hardening is not part of this WorkPackage migration unless a typed relation is separately approved.
+- `governance.approval_request` has a tenant-scoped proposal FK but does not enforce that its own `project_id` matches the proposal's project.
+- WorkObjectEntry's SQL/Rust target set currently contains six values: `task / requirement / adr / issue / risk / blocker`; WorkPackage is not yet included.
+
+The source inventory is not a live database catalog. Catalog drift, duplicate data and existing deployed constraints remain unknown until M0 preflight.
+
+## 2. Shared physical conventions
+
+### 2.1 Common columns
+
+All new project-owned tables use:
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK, generated by `gen_random_uuid()`, except the Task assignment table whose task identity is the PK |
+| `tenant_id` | uuid | NOT NULL |
+| `project_id` | uuid | NOT NULL |
+| `created_at` | timestamptz | NOT NULL DEFAULT now(), unless a domain-specific event timestamp is used |
+
+Project-owned tables reference `core.project(tenant_id,id)`. Relations between project-owned aggregates carry both `tenant_id` and `project_id` on the relation row and include them in every endpoint FK.
+
+All durable FKs default to `ON DELETE RESTRICT`. No `ON DELETE CASCADE` is permitted for the 18 tables. Actor columns (`created_by`, `updated_by`, `recorded_by`, `assigned_by`, `authored_by`, `accepted_by`) reference `core.principal(id)` unless a more specific existing actor contract is documented. Physical project deletion is outside this model.
+
+### 2.2 Exact unique target anchors
+
+The migration foundation must add these exact unique tuples before referencing FKs:
+
+| Existing table | Required anchor |
+|---|---|
+| `ai.project_document` | UNIQUE (tenant_id, project_id, id); UNIQUE (tenant_id, project_id, id, doc_key) |
+| `ai.document_revision` | UNIQUE (tenant_id, project_id, document_id, id) |
+| `delivery.requirement` | UNIQUE (tenant_id, project_id, id) |
+| `delivery.requirement_revision` | UNIQUE (tenant_id, project_id, requirement_id, id) |
+| `delivery.task` | UNIQUE (tenant_id, project_id, id) |
+| `delivery.milestone` | UNIQUE (tenant_id, project_id, id) |
+| `ai.change_proposal` | UNIQUE (tenant_id, project_id, id) |
+| `governance.approval_request` | UNIQUE (tenant_id, project_id, id) |
+
+Do not add a duplicate project anchor to `core.project`; `UNIQUE(tenant_id,id)` already exists. Do not assume that two different two-column unique keys imply a three-column unique key. Design/ADR anchors are intentionally excluded from this WorkPackage migration foundation: no WorkPackage table references them through a typed FK. Evidence-domain references are validated by their source adapter. Reintroduce those anchors only with an approved typed relation and explicit scope change.
+
+### 2.3 Revision and current-pointer convention
+
+Every aggregate current pointer must identify a revision belonging to that same aggregate and project. Use a deferred composite FK from root to revision, and a matching FK from revision to root. The circular pair is initially deferred so aggregate root + first revision + current pointer can be created in one transaction.
+
+A revision number is unique within its aggregate. It is not required to equal a Git document revision number; business revision and document revision are separate counters with an exact pinned identity pair.
+
+## 3. Eighteen table contracts
+
+### 3.1 `delivery.work_package` — aggregate root
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL, project scope |
+| `code` | text | NOT NULL, stable project-local key |
+| `status` | text | CHECK: draft, planned, in_progress, outcome_achieved, cancelled, superseded |
+| `revision` | bigint | NOT NULL DEFAULT 1, optimistic concurrency |
+| `doc_key` | text | NOT NULL, immutable canonical document key, must equal the linked project_document.doc_key |
+| `document_id` | uuid | NOT NULL, stable canonical ai.project_document identity |
+| `current_revision_id` | uuid | NOT NULL; deferred same-aggregate FK. Generate revision UUID before inserting the root, then insert root + revision in one transaction |
+| `current_outcome_evaluation_id` | uuid | NULL unless status is `outcome_achieved`; deferred composite FK to a passed evaluation for this exact current revision |
+| `outcome_achieved_at` | timestamptz | nullable; set only by evidence-guarded transition |
+| `created_by, updated_by` | uuid | principal actor references |
+| `created_at, updated_at` | timestamptz | NOT NULL |
+
+Required keys:
+- PK `(id)`; UNIQUE `(tenant_id,id)`; UNIQUE `(tenant_id,project_id,id)`; UNIQUE `(tenant_id,project_id,code)`; UNIQUE `(tenant_id,project_id,doc_key)`; UNIQUE `(tenant_id,project_id,id,document_id)`.
+- FK `(tenant_id,project_id) → core.project(tenant_id,id)`.
+- FK `(tenant_id,project_id,document_id,doc_key) → ai.project_document(tenant_id,project_id,id,doc_key)`.
+- Deferred FK `(tenant_id,project_id,id,current_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
+- Deferred FK `(tenant_id,project_id,id,current_revision_id,current_outcome_evaluation_id) → work_package_outcome_evaluation(tenant_id,project_id,work_package_id,work_package_revision_id,id)`; the nullable pointer is NULL outside `outcome_achieved`.
+- Index `(tenant_id,project_id,status,updated_at DESC)`.
+
+A stable `doc_key` alone is not sufficient to prove that every WorkPackage revision uses the same canonical Git document. The root pins both `document_id` and `doc_key` through a composite FK to `ai.project_document`; each WorkPackage revision references that same root `document_id`.\n\nThe root must be inserted with its Accountable Owner and initial revision in one transaction. Generate the first revision UUID in the application/service before the root INSERT so `current_revision_id` is non-NULL from the first statement. The transaction must not commit with a missing revision or Owner.
+
+### 3.2 `delivery.work_package_revision` — immutable Git-pinned revision
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id` | uuid | NOT NULL |
+| `revision_no` | integer | NOT NULL, > 0 |
+| `document_id` | uuid | NOT NULL, canonical `ai.project_document` identity |
+| `document_revision_id` | uuid | NOT NULL, exact Git-backed revision |
+| `change_reason` | text | NOT NULL, non-empty |
+| `authored_by` | uuid | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys and FKs:
+- UNIQUE `(tenant_id,project_id,work_package_id,revision_no)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,id)`.
+- FK `(tenant_id,project_id,work_package_id,document_id) → work_package(tenant_id,project_id,id,document_id)` — every revision of one WorkPackage uses its one canonical document.
+- FK `(tenant_id,project_id,document_id) → ai.project_document(tenant_id,project_id,id)`.
+- FK `(tenant_id,project_id,document_id,document_revision_id) → ai.document_revision(tenant_id,project_id,document_id,id)`.
+
+The document must have `doc_type='work_package'` after the coordinated document-type rollout. The exact Git commit and content hash remain stored in `ai.document_revision`; do not duplicate them as competing mutable fields. UPDATE/DELETE of the revision pin is forbidden; corrections append a new revision.
+
+### 3.3 `delivery.work_package_outcome_criterion` — immutable revision-scoped criterion
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL |
+| `criterion_key` | text | NOT NULL, stable within revision |
+| `ordinal` | integer | NOT NULL, >= 0 |
+| `required` | boolean | NOT NULL DEFAULT true |
+| `criterion_ref` | text | NOT NULL, reference to criterion definition in pinned Markdown |
+| `verification_kind` | text | NOT NULL; one of the six versioned operators defined in DEV-PLAN-006 |
+| `verification_config` | jsonb | NOT NULL DEFAULT `{}`; JSON object validated against the selected operator contract; projection only |
+| `verification_contract_version` | text | NOT NULL, non-empty |
+| `criterion_definition_hash` | text | NOT NULL, SHA-256 hex of canonical criterion definition in pinned Markdown |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys:
+- UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,work_package_revision_id,criterion_key)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,id)`.
+- FK to exact WorkPackage revision by `(tenant_id,project_id,work_package_id,work_package_revision_id)`.
+- CHECK non-empty criterion_key and criterion_ref; `verification_kind` in `human_confirmation / automated_check / artifact_integrity / review_verdict / numeric_threshold / source_authority`; `verification_config` JSON object; non-empty contract version; `criterion_definition_hash` matches lowercase 64-character SHA-256 hex.
+
+Criterion semantics are immutable for a given WorkPackage revision. A changed criterion requires a new WorkPackage revision and new criterion rows.
+
+### 3.4 `delivery.work_package_evidence` — criterion-scoped outcome evidence
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL |
+| `outcome_criterion_id` | uuid | NOT NULL |
+| `evidence_domain` | text | NOT NULL, controlled domain registry |
+| `evidence_type` | text | NOT NULL, domain-specific type |
+| `evidence_id` | uuid | NOT NULL |
+| `evidence_revision_id` | uuid | nullable only for source types without revisions |
+| `evidence_uri` | text | optional locator |
+| `content_hash` | text | optional but required for externally mutable content |
+| `authority_status` | text | observed authority snapshot, not a replacement for source authority |
+| `recorded_by, recorded_at` | actor/time | NOT NULL |
+| `rationale` | text | NOT NULL |
+
+Keys:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK to exact WorkPackage revision.
+- FK to criterion using the full tuple `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id)`.
+- Index by `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,recorded_at)`.
+
+The evidence target is intentionally a typed external reference, not a polymorphic FK to every domain. A source adapter must validate access, revision identity, content hash and authority at record time. Draft/speculative evidence cannot satisfy a required outcome criterion. Evidence rows are append-only; invalidation requires a separately audited retraction/superseding record. Whether invalidation is a new row in this table or a dedicated event table is an unresolved physical simplification gate; no in-place destructive edit is allowed.
+
+### 3.5 `delivery.work_package_requirement` — `realizes`
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id` | uuid | NOT NULL |
+| `requirement_id, requirement_revision_id` | uuid | NOT NULL |
+| `valid_from` | timestamptz | NOT NULL |
+| `valid_to` | timestamptz | nullable; current iff NULL |
+| `recorded_by` | uuid | NOT NULL |
+| `change_reason` | text | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK WorkPackage `(tenant_id,project_id,work_package_id)`.
+- FK Requirement `(tenant_id,project_id,requirement_id)`.
+- FK exact Requirement revision `(tenant_id,project_id,requirement_id,requirement_revision_id)`.
+- Partial UNIQUE current link `(tenant_id,project_id,work_package_id,requirement_id) WHERE valid_to IS NULL`.
+- CHECK `valid_to IS NULL OR valid_to > valid_from`.
+
+Re-baseline closes the old row and inserts a new row in one transaction. Requirement revision changes never silently update this relation.
+
+### 3.6 `delivery.work_package_decomposition` — project-local DAG edge
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `parent_work_package_id, child_work_package_id` | uuid | NOT NULL |
+| `valid_from` | timestamptz | NOT NULL |
+| `valid_to` | timestamptz | nullable; current iff NULL |
+| `recorded_by` | uuid | NOT NULL |
+| `change_reason` | text | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK both endpoints to WorkPackage by exact `(tenant_id,project_id,id)`.
+- CHECK parent != child.
+- Partial UNIQUE active directed edge `(tenant_id,project_id,parent_work_package_id,child_work_package_id) WHERE valid_to IS NULL`.
+- CHECK valid interval.
+
+Multiple parents per child are allowed. No unique constraint may restrict child to one parent.
+
+Cycle guard contract:
+1. Every edge insert, endpoint update or closure obtains the same transaction-scoped advisory lock derived from tenant + project.
+2. Under the lock, adding parent → child is rejected if recursive traversal from child following active outgoing edges reaches parent.
+3. The cycle check and edge mutation happen in the same transaction.
+4. All writes are routed through one privileged DB function or a trigger-enforced protocol; direct alternate writers cannot skip the lock.
+5. Concurrent opposite-edge and longer-cycle tests must prove serialization. Hash collisions may over-serialize projects but must never weaken correctness.
+6. The active edge predicate is consistently `valid_to IS NULL`; history is retained.
+
+### 3.7 `delivery.work_package_milestone` — `contributes_to`
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, milestone_id` | uuid | NOT NULL |
+| `contribution_ref` | text | optional typed reference |
+| `valid_from, valid_to` | timestamptz | valid-time interval |
+| `recorded_by` | uuid | NOT NULL |
+| `change_reason` | text | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK WorkPackage and Milestone using tenant/project composite keys.
+- Partial UNIQUE active pair `(tenant_id,project_id,work_package_id,milestone_id) WHERE valid_to IS NULL`.
+- CHECK valid interval.
+
+No trigger may translate this relation into Milestone status or acceptance. Many WorkPackages may contribute to one Milestone.
+
+### 3.8 `delivery.work_package_task` — unique Primary WorkPackage
+
+| Column | Type | Rule |
+|---|---|---|
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `task_id` | uuid | NOT NULL |
+| `work_package_id` | uuid | NOT NULL |
+| `assigned_by` | uuid | NOT NULL |
+| `assigned_at` | timestamptz | NOT NULL |
+| `reason` | text | NOT NULL |
+
+Keys/FKs:
+- PK `(tenant_id,project_id,task_id)` — exactly one possible Primary assignment per Task.
+- FK Task `(tenant_id,project_id,task_id) → delivery.task(tenant_id,project_id,id)`.
+- FK WorkPackage `(tenant_id,project_id,work_package_id) → delivery.work_package(tenant_id,project_id,id)`.
+- Index `(tenant_id,project_id,work_package_id,assigned_at)`.
+
+Do not add secondary/contributor Task assignments in V1.
+
+### 3.9 `delivery.requirement_responsibility` — typed Requirement responsibility history
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `requirement_id` | uuid | NOT NULL |
+| `principal_id` | uuid | NOT NULL, FK core.principal(id) |
+| `role` | text | accountable_owner / contributor / domain_reviewer |
+| `valid_from, valid_to` | timestamptz | valid-time interval |
+| `assigned_by` | uuid | NOT NULL |
+| `change_reason` | text | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK Requirement `(tenant_id,project_id,requirement_id)`.
+- FK Principal `(principal_id) → core.principal(id)`.
+- Partial UNIQUE current Accountable Owner `(tenant_id,project_id,requirement_id) WHERE role='accountable_owner' AND valid_to IS NULL`.
+- Partial UNIQUE current duplicate role assignment `(tenant_id,project_id,requirement_id,principal_id,role) WHERE valid_to IS NULL`.
+- CHECK role enum text and valid interval.
+
+### 3.10 `delivery.work_package_responsibility` — typed WorkPackage responsibility history
+
+Same structure as Requirement responsibility, with `work_package_id` replacing `requirement_id`; all keys and partial indexes are typed to WorkPackage identity. Do not introduce a polymorphic responsibility table.
+
+#### Shared Owner invariants for 3.9 and 3.10
+
+- The partial unique index enforces at most one current Owner.
+- Deferred database validation enforces at least one current Owner for every committed Requirement and WorkPackage.
+- The aggregate root insert and initial Owner insert are one transaction; commit with no current Owner is rejected.
+- Owner principal must be `is_active=true AND kind='human'`.
+- Principal deactivation or kind change is rejected while any current Owner assignment exists, unless all affected objects receive valid replacement Owners in the same transaction.
+- Contributor and Domain Reviewer never satisfy the Owner invariant.
+- No Owner is inferred from Project Owner, creator, Task Assignee, Approver Grant or revision confirmer.
+- Assignment history is not updated/deleted. Reassignment closes the old row and inserts a new row.
+- Overlapping historical Accountable intervals are rejected. Parent-level serialization and an overlap check are mandatory; partial unique current index alone is insufficient.
+
+#### Required lock order
+
+For any Owner create/replace operation:
+1. Lock all involved principal rows in stable UUID order (`FOR UPDATE`).
+2. Verify every new Owner is active human.
+3. Lock the Requirement/WorkPackage aggregate root.
+4. Close the old assignment and insert the new assignment.
+5. Deferred commit check confirms exactly one current Owner and no interval overlap.
+
+Principal active/kind mutation follows the same order: lock principal first, then inspect/lock affected aggregate roots in stable order. If a principal owns multiple objects, all relevant object locks are acquired in deterministic order. Any alternative lock order must be proven with deadlock tests before freeze.
+
+### 3.11 `delivery.milestone_acceptance_revision` — versioned acceptance baseline
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `milestone_id` | uuid | NOT NULL |
+| `acceptance_revision_no` | integer | NOT NULL, > 0 |
+| `baseline_status` | text | draft / approved / superseded / legacy_unconfigured |
+| `change_reason` | text | NOT NULL |
+| `created_by` | uuid | NOT NULL |
+| `created_at` | timestamptz | NOT NULL |
+| `content_hash` | text | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_revision_no)`.
+- UNIQUE `(tenant_id,project_id,milestone_id,id)`.
+- FK Milestone `(tenant_id,project_id,milestone_id)`.
+- CHECK status includes `legacy_unconfigured` for migration backfill.
+- Immutable baseline content; lifecycle status changes only through guarded audited transitions.
+
+Add `delivery.milestone.current_acceptance_revision_id` with a deferred composite FK to the exact Milestone acceptance revision. It may be nullable only during additive M1; after every existing Milestone has a `legacy_unconfigured` baseline pointer, make it NOT NULL. Creating/approving/superseding a baseline and changing the pointer must advance the Milestone optimistic `revision` in the same transaction.
+
+### 3.12 `delivery.milestone_acceptance_criterion` — baseline-scoped criteria
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `milestone_id, acceptance_revision_id` | uuid | NOT NULL |
+| `criterion_key` | text | NOT NULL |
+| `ordinal` | integer | NOT NULL, >= 0 |
+| `required` | boolean | NOT NULL DEFAULT true |
+| `criterion_ref` | text | NOT NULL, reference to baseline definition |
+| `created_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_revision_id,criterion_key)`.
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_revision_id,id)`.
+- FK to exact acceptance revision.
+- Criteria are immutable after baseline approval.
+
+### 3.13 `delivery.milestone_acceptance` — immutable acceptance decision
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `milestone_id, acceptance_revision_id` | uuid | NOT NULL |
+| `acceptance_no` | integer | NOT NULL, monotonically allocated per Milestone |
+| `approval_id` | uuid | NOT NULL, trusted RedlineApproval identity |
+| `accepted_by` | uuid | NOT NULL, human principal |
+| `accepted_at` | timestamptz | NOT NULL |
+| `expected_milestone_revision` | bigint | NOT NULL |
+| `decision_reason` | text | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_no)`.
+- UNIQUE `(tenant_id,project_id,approval_id)` — one immutable result per trusted approval.
+- UNIQUE `(tenant_id,project_id,milestone_id,id)`.
+- UNIQUE `(tenant_id,project_id,milestone_id,acceptance_revision_id,id)` — target key for criterion-scoped evidence FK.
+- FK Milestone `(tenant_id,project_id,milestone_id)`.
+- FK exact baseline `(tenant_id,project_id,milestone_id,acceptance_revision_id)`.
+- FK trusted approval `(tenant_id,project_id,approval_id) → governance.approval_request(tenant_id,project_id,id)`.
+- FK actor `accepted_by → core.principal(id)`; database guard verifies active human at decision time.
+
+The acceptance record is immutable. The composite unique anchor including `acceptance_revision_id` is mandatory for the evidence table's same-baseline FK. The Milestone status transition, row revision increment, acceptance row, selected evidence rows and audit entry commit in one transaction.
+
+Idempotency behavior:
+- The trusted approval identity comes only from `ExecutionContext.source = RedlineApproval { approval_id }`; never accept an arbitrary caller-supplied approval ID.
+- Before checking stale `expected_milestone_revision`, look up an existing acceptance by the same approval ID and return that exact prior result.
+- If approval is marked approved but no acceptance exists, report the recorded execution failure; do not fabricate success and do not silently re-run the acceptance command.
+- Reacceptance after a separately authorized reopen uses a new `acceptance_no` and a new approval ID. The same approval ID can never create a second result.
+
+### 3.14 `delivery.milestone_acceptance_evidence` — criterion-scoped frozen evidence
+
+| Column | Type | Rule |
+|---|---|---|
+| `id` | uuid | PK |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `milestone_id, acceptance_revision_id` | uuid | NOT NULL |
+| `milestone_acceptance_id` | uuid | NOT NULL |
+| `acceptance_criterion_id` | uuid | NOT NULL |
+| `evidence_domain, evidence_type` | text | NOT NULL |
+| `evidence_id` | uuid | NOT NULL |
+| `evidence_revision_id` | uuid | nullable only for non-revisioned sources |
+| `evidence_uri` | text | optional |
+| `content_hash` | text | required for externally mutable evidence |
+| `recorded_by` | uuid | NOT NULL |
+| `recorded_at` | timestamptz | NOT NULL |
+
+Keys/FKs:
+- UNIQUE `(tenant_id,project_id,id)`.
+- FK to acceptance `(tenant_id,project_id,milestone_id,acceptance_revision_id,milestone_acceptance_id)`.
+- FK to criterion `(tenant_id,project_id,milestone_id,acceptance_revision_id,acceptance_criterion_id)`.
+- Evidence references are validated by the source adapter and frozen in the acceptance transaction.
+- No acceptance evidence row can refer to a criterion from another baseline.
+
+This adds the criterion identity absent from the earlier V0.1 logical sketch; it is required to prove every required criterion has evidence.
+
+### 3.4 `delivery.work_package_evidence` — immutable criterion-scoped source reference
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL; exact aggregate revision |
+| `outcome_criterion_id` | uuid | NOT NULL; criterion in that exact revision |
+| `evidence_domain` | text | NOT NULL; lowercase adapter namespace token |
+| `evidence_type` | text | NOT NULL; lowercase type token within domain |
+| `source_object_key` | text | NOT NULL; canonical opaque source object key, not assumed UUID |
+| `source_revision_key` | text | NOT NULL; canonical opaque immutable revision/operation key |
+| `source_locator` | text | NULL; display/navigation only, never identity or authority |
+| `source_content_hash` | text | NULL only when adapter contract declares immutable identity sufficient; otherwise required |
+| `source_authority_state` | text | NOT NULL; source-domain authority state captured at validation |
+| `source_authority_ref` | text | NULL; stable source-domain authority record key |
+| `adapter_contract_version` | text | NOT NULL |
+| `validated_at` | timestamptz | NOT NULL; trusted adapter validation time |
+| `recorded_by` | uuid | NOT NULL, FK core.principal(id) |
+| `recorded_at` | timestamptz | NOT NULL DEFAULT now() |
+| `operation_id` | uuid | NOT NULL; project-scoped idempotency key |
+| `request_payload_hash` | text | NOT NULL; lowercase SHA-256 hex |
+| `rationale` | text | NOT NULL, non-empty |
+
+Keys and constraints:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,id)` — exact target for invalidation/evaluation-evidence FKs.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,evidence_domain,evidence_type,source_object_key,source_revision_key)` — one exact source revision per criterion; changed source revision is a new row.
+- UNIQUE `(tenant_id,project_id,operation_id)`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id) → work_package_outcome_criterion(tenant_id,project_id,work_package_id,work_package_revision_id,id)`.
+- FK `recorded_by → core.principal(id)`.
+- CHECK all source identity tokens are non-empty and trimmed; keys are opaque text and are never cast to UUID. CHECK hash is NULL or lowercase 64-character SHA-256 hex. CHECK request payload hash is lowercase 64-character SHA-256 hex.
+- Index `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,recorded_at DESC,id)`.
+- Index `(tenant_id,project_id,evidence_domain,evidence_type,source_object_key,source_revision_key)` for source-reference lookup.
+
+Immutability and semantics:
+- Append-only. UPDATE/DELETE is rejected by a table trigger and by the privilege boundary in §3.19.
+- Source adapters validate source identity, visibility, scope, revision, hash and authority before insertion. Caller-supplied identifiers or a URL alone never qualify.
+- A duplicate operation ID with the same payload hash returns the original row; a different payload hash rejects. The idempotency lookup happens before any stale revision check.
+- Reinstatement or changed source state requires a new evidence row pinned to the new source revision/operation. Never mutate an old row.
+- No generic polymorphic FK is attempted. `source_locator` is not identity or authority.
+
+### 3.14 `delivery.milestone_acceptance_evidence` — criterion-scoped immutable source snapshot
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `milestone_id, acceptance_revision_id` | uuid | NOT NULL |
+| `milestone_acceptance_id` | uuid | NOT NULL |
+| `acceptance_criterion_id` | uuid | NOT NULL |
+| `evidence_domain, evidence_type` | text | NOT NULL; adapter namespace and type |
+| `source_object_key, source_revision_key` | text | NOT NULL; canonical opaque keys, never UUID-coerced |
+| `source_locator` | text | NULL; navigation only |
+| `source_content_hash` | text | NULL only when immutable source identity is sufficient |
+| `source_authority_state` | text | NOT NULL |
+| `source_authority_ref` | text | NULL |
+| `adapter_contract_version` | text | NOT NULL |
+| `validated_at, receipt_expires_at` | timestamptz | NOT NULL; receipt must be fresh at acceptance commit |
+| `validation_receipt_hash` | text | NOT NULL; SHA-256 hex of trusted canonical receipt |
+| `recorded_by` | uuid | NOT NULL, FK core.principal(id) |
+| `recorded_at` | timestamptz | NOT NULL DEFAULT now() |
+
+Keys and FKs:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,milestone_acceptance_id,acceptance_criterion_id,evidence_domain,evidence_type,source_object_key,source_revision_key)`.
+- FK acceptance `(tenant_id,project_id,milestone_id,acceptance_revision_id,milestone_acceptance_id) → milestone_acceptance(tenant_id,project_id,milestone_id,acceptance_revision_id,id)`.
+- FK criterion `(tenant_id,project_id,milestone_id,acceptance_revision_id,acceptance_criterion_id) → milestone_acceptance_criterion(tenant_id,project_id,milestone_id,acceptance_revision_id,id)`.
+- FK `recorded_by → core.principal(id)`.
+- CHECK source identity tokens and authority state are non-empty; hash values are NULL or lowercase 64-character SHA-256; receipt hash is lowercase 64-character SHA-256; receipt expiry is after validation time.
+- Index `(tenant_id,project_id,milestone_acceptance_id,acceptance_criterion_id)`.
+
+The accepted snapshot remains separate from WorkPackage evaluation. It may cite a passed WorkPackage evaluation using its UUID as `source_object_key` and the immutable `snapshot_hash` as `source_revision_key`; it never reuses WorkPackage evaluation-evidence rows or Task delivery-review verdict tables. UPDATE/DELETE is rejected.
+
+### 3.15 `delivery.work_package_evidence_invalidation` — append-only invalidation event
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL |
+| `outcome_criterion_id, evidence_id` | uuid | NOT NULL; exact evidence/criterion identity |
+| `invalidation_kind` | text | NOT NULL; controlled vocabulary below |
+| `source_domain` | text | NOT NULL; source that emitted the authoritative invalidation |
+| `source_event_key` | text | NULL for human-originated events; otherwise canonical opaque event key |
+| `reason` | text | NOT NULL, non-empty |
+| `source_event_hash` | text | NULL or SHA-256 hex of canonical source event payload |
+| `recorded_by` | uuid | NOT NULL, FK core.principal(id) |
+| `recorded_at` | timestamptz | NOT NULL DEFAULT now() |
+| `operation_id` | uuid | NOT NULL; idempotency key |
+| `request_payload_hash` | text | NOT NULL; SHA-256 hex |
+
+Keys and constraints:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,evidence_id,id)`.
+- UNIQUE `(tenant_id,project_id,operation_id)`.
+- Partial UNIQUE `(tenant_id,project_id,evidence_id,source_domain,source_event_key) WHERE source_event_key IS NOT NULL`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,evidence_id) → work_package_evidence(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,id)`.
+- FK `recorded_by → core.principal(id)`.
+- CHECK `invalidation_kind IN ('source_retracted','authority_withdrawn','content_hash_mismatch','source_revision_declared_invalid','human_invalidated')`.
+- CHECK source_domain and reason are non-empty; hash fields are NULL or lowercase 64-character SHA-256 hex.
+- Index `(tenant_id,project_id,work_package_id,evidence_id,recorded_at DESC)`.
+
+Write protocol:
+- INSERT only through `delivery.invalidate_work_package_evidence(...)` (function contract in §3.19). That function locks WorkPackage root first, then target evidence row, then inserts the event. UPDATE/DELETE is rejected.
+- Requester-specific access denial is not a global invalidation. It aborts the requesting operation without creating an invalidation event.
+- Duplicate source event for the same evidence returns the original row. The same source event may invalidate different evidence rows.
+- Invalidation never rewrites prior evaluation or Milestone acceptance snapshots. A new evidence row is required for any later reinstatement.
+
+### 3.16 `delivery.work_package_outcome_evaluation` — immutable evaluation header
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL; exact evaluated revision |
+| `evaluation_no` | bigint | NOT NULL, > 0; allocated under WorkPackage root lock |
+| `result` | text | NOT NULL: passed / failed / indeterminate |
+| `criteria_manifest_hash` | text | NOT NULL; SHA-256 hex |
+| `evaluator_contract_version` | text | NOT NULL |
+| `evidence_set_hash` | text | NOT NULL; SHA-256 hex |
+| `snapshot_hash` | text | NOT NULL; SHA-256 hex |
+| `evaluated_by` | uuid | NOT NULL, FK core.principal(id); Agent audit must also retain sponsor identity in audit context |
+| `evaluated_at` | timestamptz | NOT NULL |
+| `operation_id` | uuid | NOT NULL; project-scoped idempotency key |
+| `request_payload_hash` | text | NOT NULL; SHA-256 hex |
+| `summary` | text | NULL; explanatory only, not authoritative |
+
+Keys and constraints:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,id)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,id)` — exact current-evaluation pointer target.
+- UNIQUE `(tenant_id,project_id,work_package_id,evaluation_no)`.
+- UNIQUE `(tenant_id,project_id,operation_id)`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
+- FK `evaluated_by → core.principal(id)`.
+- CHECK result in `passed / failed / indeterminate`; positive evaluation number; non-empty contract version; all hashes lowercase 64-character SHA-256 hex.
+- Index `(tenant_id,project_id,work_package_id,evaluated_at DESC,evaluation_no DESC)`.
+- Index `(tenant_id,project_id,work_package_revision_id,result)`.
+
+Immutability:
+- Header is INSERT-only. The evaluation function inserts it only after all Phase A receipts are available and Phase B has locked/validated local rows.
+- Every explicit evaluation attempt is persisted only if Phase B can atomically persist a complete snapshot. Requester access denial aborts without a stored evaluation. Temporary source outage may persist an `indeterminate` evaluation. Database/transaction failure persists nothing.
+- Same operation ID + same payload hash returns the original evaluation; same ID + different hash rejects. Replay lookup precedes expected-revision validation.
+
+### 3.17 `delivery.work_package_outcome_evaluation_criterion` — immutable per-criterion result
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL |
+| `evaluation_id, outcome_criterion_id` | uuid | NOT NULL |
+| `criterion_key_snapshot` | text | NOT NULL; exact key from immutable criterion row |
+| `criterion_definition_hash` | text | NOT NULL; copied exact definition hash |
+| `required_snapshot` | boolean | NOT NULL |
+| `verification_kind` | text | NOT NULL; exact operator kind |
+| `verification_contract_version` | text | NOT NULL |
+| `verdict` | text | NOT NULL: passed / failed / indeterminate / not_evaluated |
+| `input_hash` | text | NOT NULL; SHA-256 hex of canonical typed operator inputs |
+| `reason_code` | text | NULL only for passed; stable machine-readable result |
+| `result_summary` | text | NULL; explanatory display text |
+| `created_at` | timestamptz | NOT NULL DEFAULT now() |
+
+Keys and constraints:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,evaluation_id,outcome_criterion_id)`.
+- UNIQUE `(tenant_id,project_id,work_package_id,work_package_revision_id,evaluation_id,id,outcome_criterion_id)` — exact mapping target.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,evaluation_id) → work_package_outcome_evaluation(tenant_id,project_id,work_package_id,work_package_revision_id,id)`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id) → work_package_outcome_criterion(tenant_id,project_id,work_package_id,work_package_revision_id,id)`.
+- CHECK verdict in declared set; required snapshots cannot be `not_evaluated`; failed/indeterminate/not_evaluated requires non-empty reason_code; hashes are lowercase 64-character SHA-256 hex.
+- Index `(tenant_id,project_id,evaluation_id,verdict)`.
+- One row is required for every criterion in the evaluated revision. Overall `passed` requires all required criterion rows to be `passed`; optional `not_evaluated` does not block pass. An overall `failed` requires at least one required `failed`; overall `indeterminate` applies when no definitive failure exists but at least one required criterion is indeterminate.
+- INSERT-only; no UPDATE/DELETE. The parent evaluation trigger/deferred guard validates result aggregation and exact criterion-set coverage at commit.
+
+### 3.18 `delivery.work_package_outcome_evaluation_evidence` — immutable criterion/evidence snapshot mapping
+
+| Column | PostgreSQL type | Rule |
+|---|---|---|
+| `id` | uuid | PK, DEFAULT gen_random_uuid() |
+| `tenant_id, project_id` | uuid | NOT NULL |
+| `work_package_id, work_package_revision_id` | uuid | NOT NULL |
+| `evaluation_id, evaluation_criterion_id, outcome_criterion_id, evidence_id` | uuid | NOT NULL; all endpoints same aggregate/revision/criterion |
+| `disposition` | text | NOT NULL: supporting / rejected |
+| `reason_code` | text | required for rejected; stable reason |
+| `observed_source_revision_key` | text | NOT NULL; exact source revision returned by adapter |
+| `observed_content_hash` | text | NULL only when adapter contract says source identity is sufficient |
+| `observed_authority_state` | text | NOT NULL |
+| `observed_authority_ref` | text | NULL |
+| `adapter_contract_version` | text | NOT NULL |
+| `validated_at` | timestamptz | NOT NULL |
+| `receipt_expires_at` | timestamptz | NOT NULL; Phase B rejects expired receipts |
+| `validation_receipt_hash` | text | NOT NULL; SHA-256 of trusted canonical receipt |
+| `created_at` | timestamptz | NOT NULL DEFAULT now() |
+
+Keys and constraints:
+- PK `(id)`; UNIQUE `(tenant_id,project_id,id)`.
+- UNIQUE `(tenant_id,project_id,evaluation_criterion_id,evidence_id)`; one disposition per exact evidence/result pair.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,evaluation_id,evaluation_criterion_id,outcome_criterion_id) → work_package_outcome_evaluation_criterion(tenant_id,project_id,work_package_id,work_package_revision_id,evaluation_id,id,outcome_criterion_id)`.
+- FK `(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,evidence_id) → work_package_evidence(tenant_id,project_id,work_package_id,work_package_revision_id,outcome_criterion_id,id)`.
+- CHECK disposition in `supporting / rejected`; rejected requires non-empty reason_code; hashes lowercase 64-character SHA-256 hex; expiry is after validation time.
+- Index `(tenant_id,project_id,evaluation_id,evaluation_criterion_id)`.
+- Index `(tenant_id,project_id,evidence_id,evaluation_id)`.
+- Evidence mappings are INSERT-only. The evidence-set hash includes supporting mappings only; rejected mappings remain to explain failure but never support achievement.
+- A trigger/deferred guard checks that `observed_source_revision_key` equals the evidence row's `source_revision_key`, the observed hash matches the persisted hash when required, and the validation receipt has not expired at commit. A later invalidation is a separate event and does not rewrite this snapshot.
+
+### 3.19 Required database write-path, trigger and privilege contracts
+
+This is a physical contract, not runnable SQL. Exact database role names and grants are finalized only after M0 exact-head/runtime-role inspection.
+
+| Write path | Required lock order | Allowed mutation | Required enforcement |
+|---|---|---|---|
+| Record evidence | WorkPackage root → exact revision/criterion validation | INSERT one evidence row | Single `record_work_package_evidence` function; direct table DML revoked |
+| Invalidate evidence | WorkPackage root → evidence row | INSERT one invalidation row | Single `invalidate_work_package_evidence` function; trigger verifies parent/evidence lock protocol; direct table DML revoked |
+| Evaluate outcome | WorkPackage root → candidate evidence rows in ascending UUID order | INSERT evaluation header/results/mappings; conditionally update root status/pointer | Single transaction-borrowing `evaluate_work_package_outcome_in_tx` function after external preflight; no remote calls in function |
+| Reopen | WorkPackage root | UPDATE root status/pointer/revision/audit only | Existing guarded domain command path; clear pointer and require reason; no history deletion |
+| Revise criteria | WorkPackage root → current revision | INSERT new immutable revision and criterion rows; update current revision pointer | Existing revision command path; never mutate prior criteria/evaluations |
+| Milestone acceptance | Milestone root → acceptance baseline/criterion rows | INSERT acceptance and frozen evidence rows; update Milestone state/revision | `SignAcceptance` only, same PostgreSQL transaction; trusted approval identity and active-human Team membership enforced at service boundary |
+
+Database enforcement:
+1. Revoke application-role direct INSERT/UPDATE/DELETE on the four new tables, evidence table, and Milestone acceptance evidence table. Grant EXECUTE only on approved command functions. Read access follows the existing source-domain policy and Team-wide human visibility baseline; Agent access remains explicitly Project-bound.
+2. Functions use a fixed safe `search_path`, schema-qualified objects, no dynamic SQL from request values, and a narrowly scoped owner role. SECURITY DEFINER is used only where required to enforce the privilege boundary; the runtime role matrix is a required M0 artifact.
+3. A BEFORE INSERT trigger on invalidation obtains/validates WorkPackage-root then evidence-row locks in that order, preventing a future alternate writer from bypassing serialization. It rejects an INSERT if the evidence row is outside the exact tenant/project/revision/criterion tuple.
+4. Evaluation obtains the WorkPackage root lock first and locks all evidence rows by ascending UUID. It queries invalidations only after all evidence locks have been acquired. READ COMMITTED is required for the post-lock statement to see a concurrent invalidation committed while waiting.
+5. Evidence, invalidation, evaluation header, evaluation criterion, evaluation evidence and Milestone acceptance evidence rows reject UPDATE and DELETE. No administrative bypass is exposed to ordinary app roles; controlled repair requires a separately audited migration/maintenance procedure.
+6. The deferred outcome guard checks at commit: status `outcome_achieved` iff the current pointer is non-NULL; pointer references a `passed` evaluation for the exact current revision; every required criterion has one passed result; and the evaluation contains the complete criterion set for that revision. For all other statuses, pointer is NULL and `outcome_achieved_at` is NULL.
+7. Root status/pointer/time/revision changes and audit record are one transaction. The evaluation function may not commit independently; it borrows the caller transaction. A failure rolls back the evaluation and root transition together.
+8. All source adapters run before opening the PostgreSQL transaction. Receipt payloads are internal trusted values, never accepted from client JSON. Persist normalized receipt fields and a canonical receipt hash; do not persist an opaque unverified receipt blob as authority.
+9. Invalidation does not auto-clear a current evaluation pointer or rewrite WorkPackage status. A later explicit Reopen is required under DEV-DECISION-003 §24.
+10. Record-evidence and invalidate-evidence paths must use the same root-first serialization rule. Evaluation/revision/reopen paths must follow the lock order in this section. No alternate SQL writer may be introduced without extending this writer inventory and concurrency tests.
+
+## 4.1 Canonical serialization and hash contract
+
+All hash values are lowercase hexadecimal SHA-256 (64 characters). Canonicalization version is `idevance-canonical-json-v1`:
+1. Build a typed JSON object from normalized database values and immutable source receipts; never hash raw request JSON.
+2. Normalize all Unicode string values to NFC before serialization. Use RFC 8785 JSON Canonicalization Scheme for object-key ordering, escaping and scalar serialization after normalization.
+3. Represent exact decimal quantities as normalized decimal strings with an explicit unit; do not use binary floating-point for business threshold inputs.
+4. Sort criterion arrays by `criterion_key` (then immutable criterion UUID as tie-breaker); sort evidence mappings by evidence UUID; sort any other set-valued array by its stable typed key.
+5. Include semantic fields only: WorkPackage revision ID, criterion definition hashes, required flags, operator kinds/versions/config hashes, verdicts/reason codes, evidence typed identity, observed source revision/hash/authority, adapter version and receipt hash.
+6. Exclude evaluated/recorded timestamps, generated row UUIDs, actor display names, source locators, summaries and other non-semantic display text from semantic hashes. Operation IDs are included only in the request payload hash, not the outcome snapshot hash.
+7. Domain-separate each digest with a UTF-8 prefix followed by NUL: `idevance.wp.criteria-manifest.v1`, `idevance.wp.evidence-set.v1`, `idevance.wp.evaluation-snapshot.v1`, `idevance.wp.operation-payload.v1`, `idevance.wp.validation-receipt.v1`. Hash = SHA-256(prefix || 0x00 || canonical_bytes).
+8. `criteria_manifest_hash` covers all criteria and verification contracts in the exact WorkPackage revision. `evidence_set_hash` covers only supporting mappings plus the observed receipt snapshot. `snapshot_hash` covers the manifest hash, overall result, per-criterion snapshots and supporting evidence-set hash. Rejected evidence is retained in normalized rows and contributes to the failed evaluation's full snapshot hash, but never to the supporting evidence-set hash.
+
+The canonicalization version and hash prefixes are immutable contract identifiers. Any semantic change requires a new version and conformance fixtures.
+
+## 5. Required cross-domain FK foundation
+
+The following anchors are additive prerequisites and must be installed before the 18 tables' referencing constraints:
+
+```sql
+-- Existing core.project UNIQUE (tenant_id,id) is reused.
+
+ALTER TABLE ai.project_document
+  ADD CONSTRAINT uq_project_document_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE ai.project_document
+  ADD CONSTRAINT uq_project_document_tenant_project_id_doc_key
+  UNIQUE (tenant_id, project_id, id, doc_key);
+
+ALTER TABLE ai.document_revision
+  ADD CONSTRAINT uq_document_revision_tenant_project_document_id
+  UNIQUE (tenant_id, project_id, document_id, id);
+
+ALTER TABLE delivery.requirement
+  ADD CONSTRAINT uq_requirement_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE delivery.requirement_revision
+  ADD CONSTRAINT uq_requirement_revision_tenant_project_requirement_id
+  UNIQUE (tenant_id, project_id, requirement_id, id);
+
+ALTER TABLE delivery.task
+  ADD CONSTRAINT uq_task_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE delivery.milestone
+  ADD CONSTRAINT uq_milestone_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE ai.change_proposal
+  ADD CONSTRAINT uq_change_proposal_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE governance.approval_request
+  ADD CONSTRAINT uq_approval_request_tenant_project_id
+  UNIQUE (tenant_id, project_id, id);
+
+ALTER TABLE governance.approval_request
+  ADD CONSTRAINT fk_approval_request_tenant_project_proposal
+  FOREIGN KEY (tenant_id, project_id, proposal_id)
+  REFERENCES ai.change_proposal (tenant_id, project_id, id);
+
+```
+
+This is an anchor inventory, not a ready-to-run migration. Existing duplicates, constraint names, index build strategy, validation order and catalog drift must be checked first. Each referenced tuple must exactly match the referenced unique key. Design/ADR same-scope anchors are excluded because the WorkPackage model has no direct typed relation to those aggregates.
+
+## 5. Deferred constraint and trigger contracts
+
+PostgreSQL `CHECK` constraints cannot express cross-row cardinality. The following invariants require deferred constraint triggers or a single privileged transactional write function plus defensive triggers.
+
+### 5.1 Exactly-one Owner
+
+Install deferred constraint triggers on:
+- `delivery.requirement` INSERT/DELETE (and lifecycle changes if they affect persistence eligibility);
+- `delivery.requirement_responsibility` INSERT/UPDATE/DELETE;
+- `delivery.work_package` INSERT/DELETE;
+- `delivery.work_package_responsibility` INSERT/UPDATE/DELETE.
+
+At commit, validate every affected typed object:
+- object exists (unless it was intentionally removed by a separately authorized transaction);
+- exactly one current `accountable_owner` row exists;
+- Owner principal is active and human;
+- no overlapping Accountable Owner intervals exist.
+
+For responsibility UPDATE, validate both OLD and NEW parent identities. For root INSERT, validate the newly inserted root. Root deletion is normally blocked by RESTRICT FKs and is not a supported lifecycle operation.
+
+### 5.2 Principal eligibility serialization
+
+Principal lifecycle triggers must reject deactivation or non-human kind change while current Owner assignments exist. The responsibility service and principal lifecycle service must use the shared principal-first lock order in §3.10. The existing `repo_platform_ops::set_principal_active` direct pool update must be moved behind this transaction boundary before Owner enforcement.
+
+Do not rely on an eligibility SELECT without a row lock. Direct SQL must not bypass the principal trigger.
+
+### 5.3 Task Primary assignment final-state guard
+
+Install deferred constraint triggers on both:
+- `delivery.task` INSERT/UPDATE of classification;
+- `delivery.work_package_task` INSERT/UPDATE/DELETE.
+
+For assignment UPDATE/DELETE validate both OLD and NEW task IDs. At commit, lock each affected Task row and query final transaction state:
+- `delivery`: exactly one assignment;
+- `administrative`: zero assignments and non-empty reason;
+- `legacy_unclassified`: permitted only for pre-enforcement existing rows; new inserts are rejected by a separate immediate guard.
+
+The Task row lock serializes final-state validation. Task and assignment must be inserted in one transaction. Task deletion remains RESTRICTed or must use a narrowly scoped compensation function that deletes the assignment and Task atomically after verifying no other durable references.
+
+### 5.4 DAG cycle guard
+
+Use a transaction-scoped project advisory lock derived from both tenant and project UUIDs. The database trigger/write function acquires the lock before recursive reachability check and mutation. All edge writers must use the same lock namespace. An application-only recursive query is not sufficient.
+
+### 5.5 WorkPackage outcome transition guard
+
+A transition to `outcome_achieved` must lock the WorkPackage root and verify:
+- current revision pointer identifies the active baseline;
+- every required criterion in that exact revision has at least one valid, non-retracted evidence row;
+- evidence belongs to the same criterion and revision;
+- evidence authority/hash checks passed;
+- no required criterion is unresolved.
+
+The transition and root revision CAS happen in one transaction. WorkPackage does not gain a formal accepted state.
+
+### 5.6 Milestone acceptance guard
+
+The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. It must:
+1. Require trusted `RedlineApproval` execution source and active human actor.
+2. Return an existing acceptance for the same approval ID before stale revision validation.
+3. Lock Milestone and validate expected revision.
+4. Verify current acceptance baseline is `approved`, not `legacy_unconfigured`, draft or superseded.
+5. Verify each required criterion in the exact baseline has selected valid evidence.
+6. Insert immutable acceptance and criterion-scoped evidence.
+7. Update Milestone status/revision and audit row.
+8. Commit all effects atomically.
+
+Approval decision replay must return the previously persisted acceptance receipt for successful prior execution. An approved approval request without an acceptance remains an execution failure, not success.
+
+## 7. Migration ordering and deployment gates
+
+| Stage | Schema / application action | Enforcement |
+|---|---|---|
+| M0 Preflight | Refresh exact source HEAD; inspect live catalog/data; audit triggers/RLS and migration runtime | No writes |
+| M1A Key foundation | Add root/revision unique anchors and approval project-scope FK; validate existing rows | No new WorkPackage writes |
+| M1B Domain tables | Create all 18 tables, baseline/current-evaluation pointer columns, typed document type compatibility | No Task/Owner hard enforcement yet |
+| M1C Trigger primitives | Install immutable revision/evidence guards and deferred Owner/DAG/Task validation in disabled/compatibility mode | Feature flags off |
+| M2 Services | Add transaction services, Git document adapter, read compatibility and SignAcceptance extension | New domain writes behind flags |
+| M3 Producers | Upgrade all Task producers; TaskPlan hash includes Primary WorkPackage; REST/Planner/Discovery/Import integration | Observe-only invariant reports |
+| M4 Backfill | Evidence-backed owner and Task mapping; legacy classification; DAG integrity report | No inferred assignments |
+| M5 Enforcement | Enable deferred Owner exactly-one, Task exactly-one/zero, DAG guard and outcome/acceptance gates | New-write hard enforcement |
+| M6 Stabilize | Observe, reconcile, verify backup/restore, remove transitional fallbacks only by separate review | No destructive cleanup |
+
+### Migration operation notes
+
+- Migration numbers are assigned only after exact-head M0 and must be sequentially reconciled with the active directory/ledger.
+- SQLx 0.8.6 uses the embedded migration set; the PM API currently invokes migrations at startup. Production release must provide a controlled migration stage rather than relying on ordinary rolling restart.
+- For `CREATE INDEX CONCURRENTLY`, SQLx `-- no-transaction` must be byte zero. Use one concurrent index statement per migration file; staging must rehearse failed-index cleanup/retry.
+- Add FK constraints as `NOT VALID` only when the exact constraint supports it; validate after backfill and before enforcement.
+- Do not put `CREATE INDEX CONCURRENTLY` inside a transaction.
+- No destructive down migration after data writes. Recovery is forward repair / compensating records.
+- Do not enable WorkPackage WorkObjectEntry registration until SQL CHECK and Rust registry both include `work_package`.
+
+## 7. Adversarial acceptance test matrix
+
+| Area | Required cases |
+|---|---|
+| Scope and FK | Cross-tenant/project WorkPackage, Requirement, Task, Milestone, Design, ADR and document revision references rejected |
+| Revision pinning | Current pointer cannot reference another aggregate's revision; WorkPackage revision cannot pin another document's revision |
+| Git authority | Missing doc type, wrong commit/hash, Git success + DB failure retry, stale base revision and reconciliation |
+| Owner | Root without Owner fails at commit; two Owners fail; inactive/non-human Owner fails; deactivation race fails; multi-object replacement deadlock tests; overlapping historical intervals fail |
+| Requirement realization | Revision from another Requirement fails; re-baseline closes old row and pins new approved revision; no silent auto-repin |
+| DAG | Self-edge, two-node/long cycle, concurrent opposite edges, valid multi-parent, close/reopen and retries |
+| Milestone contribution | Cross-project edge fails; multiple contributors valid; contribution never mutates acceptance |
+| Task classification | Delivery without assignment fails; administrative with assignment fails; admin without reason fails; legacy new insert fails |
+| Task producer | REST, Planner single, cold-start batch, TaskPlan; Discovery and Repository Import integration; assignment is atomic and idempotent |
+| Task compensation | Assignment + Task removed only through dedicated transaction; ordinary delete restricted |
+| Outcome evidence | Missing criterion evidence, evidence from another revision, draft/speculative source, hash mismatch and retraction all block outcome |
+| Acceptance | Legacy baseline cannot accept; stale revision fails; missing criterion evidence fails; wrong approval project fails; AI/service actor fails |
+| Acceptance replay | Same approval returns same acceptance before stale revision check; approved-but-no-acceptance remains failed; new approval after reopen yields new acceptance number |
+| WorkObjectEntry | SQL CHECK and Rust registry parity; no WorkPackage registry write before both deployed |
+| Migration ops | Concurrent-index failure/retry, FK validation lock rehearsal, startup migration isolation, backup/restore and forward-repair drill |
+
+## 8. Open implementation-time decisions (not Owner questions unless semantics change)
+
+1. Exact source-domain evidence adapter contract for each evidence_domain/evidence_type.
+2. **Resolved by DEV-PLAN-006 V0.2:** evidence invalidation uses a dedicated append-only `work_package_evidence_invalidation` table; do not collapse it into mutable evidence-row status or a generic event log.
+3. Keep WorkPackage Outcome, Task delivery-review verdicts and Milestone acceptance as separate aggregates/tables. Inspect all existing tables before final DDL to ensure no existing Task verdict or generic approval table is reused with conflicting semantics.
+4. Exact DB function/trigger split and privilege model, including direct DML permissions.
+5. Whether all root/document identity writes can share the existing Git document coordination service without creating a second document store.
+6. Exact advisory lock key derivation and concurrency benchmark.
+7. Actual target DB catalog, data duplicates, table sizes, lock budget and RLS behavior.
+8. SQLx embedded migration release strategy and staging rehearsal evidence.
+9. Reopen/reaccept lifecycle mechanics for Milestones, including whether accepted status can transition back and under what human authority.
+10. Exact WorkPackage doc_key generation format and doc_type consumer rollout.
+
+If any item changes a confirmed domain semantic, stop and request Owner decision. Otherwise resolve during implementation-task technical review.
+
+## 9. Authority and readiness
+
+- DEV-PLAN-002 V1.1 remains the original 14-table baseline; DEV-PLAN-006 V0.2 is the approved additive 14→18 extension.
+- DEV-PLAN-003 V0.2 remains a historical 14-table proposed technical package and must be reconciled/superseded before executable DDL freeze.
+- This DEV-PLAN-004 V0.3 is a proposed consolidated table/constraint blueprint only.
+- No migration number is reserved.
+- No implementation Task is created or activated.
+- No AI-PM source code, SQL or database was changed.
+- No live DB catalog, data, tests or staging environment was inspected.
+
+**Disposition: PROPOSED 18-TABLE TABLE DDL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
+
+
+## 9. Current implementation alignment (DEV-REVIEW-005)
+
+The table blueprint must be implemented as an extension of existing AI-PM capabilities, not a parallel system:
+
+- Reuse Requirement's existing `requirement_acceptance_criterion`; WorkPackage realizes a pinned Requirement revision and does not duplicate Requirement acceptance criteria.
+- Keep Task acceptance criteria/verdicts scoped to Task delivery review. Keep Milestone acceptance as its own aggregate and extend the protected `SignAcceptance` path.
+- Keep `delivery.task_requirement` as Task execution-basis traceability. It is not the WorkPackage `realizes` relation.
+- Keep `delivery.task_dependency` as Task execution ordering. WorkPackage decomposition is a separate DAG with its own serialization protocol.
+- Task creation compatibility must cover the four actual SQL writers: REST/Discovery shared writer, Planner single command writer, cold-start batch writer, and TaskPlan materialization. Repository Import converges on the batch writer.
+- Add `work_package` to both `ai.project_document.doc_type` and `knowledge::DOC_TYPES`; the existing Knowledge create path publishes immediately and must be extended to support draft/candidate lifecycle.
+- Extend both SQL `core.work_item` target CHECK and Rust `TARGET_TYPES` / title / status mapping. WorkObjectEntry remains a projection, not the WorkPackage aggregate.
+- REST, MCP, frontend and Outbox contracts are separate application rollout work. MCP must call shared Application Services; no independent MCP writer is allowed.
+- The current Milestone UI read model is minimal. WorkPackage and evidence-based Milestone acceptance UI are not implemented.
+
+See [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md) for the complete evidence-backed matrix.
+
+
+## 10. Application Service dependency
+
+The table blueprint must not be implemented as direct table-oriented CRUD. Its write paths depend on the proposed [DEV-PLAN-005 V0.5 — WorkPackage Application Service Contract](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md), which defines Git/DB saga boundaries, broad low-friction project-member authorization, Agent sponsor-context delegation, Owner principal-first locking, Requirement re-baseline, the WorkPackage DAG lock, Task producer integration, evidence validation and the protected Milestone `SignAcceptance` extension.
+
+DEV-PLAN-005 V0.5 is proposed and not approved. Following DEV-REVIEW-006, it adds exact-project membership enforcement for Milestone decisions, recoverable approval-ID execution, explicit Agent sponsor authorization/audit attribution, typed baseline commands and typed evidence-adapter results. It preserves the Owner-confirmed broad project-member collaboration and Milestone one-human approval rules. Exact audit storage, transaction implementation, evidence physical modeling, constraints and operational gates remain open. This link does not approve either document or authorize implementation. Executable DDL must be checked against the final approved service transaction contract after the open gates in DEV-PLAN-005 §11 are resolved.
+
+
+## 11. DEV-PLAN-006 V0.2 approved Evidence / Outcome overlay — normative
+
+This section incorporates the Owner-approved logical and physical-model direction from DEV-PLAN-006 V0.2 and supersedes conflicting V0.2-era statements in §§1–9. The 14 original table definitions remain in force except where this section explicitly extends or replaces them.
+
+### 10.1 Approved 18-table inventory
+
+The WorkPackage model now contains the original 14 logical tables plus these four approved additions:
+
+15. `delivery.work_package_evidence_invalidation`
+16. `delivery.work_package_outcome_evaluation`
+17. `delivery.work_package_outcome_evaluation_criterion`
+18. `delivery.work_package_outcome_evaluation_evidence`
+
+The four additions are not generic workflow tables. They respectively preserve append-only evidence invalidation events, immutable evaluation headers, per-criterion results and exact criterion/evidence mappings. DEV-PLAN-006 V0.2 is the semantic authority for their complete field and lifecycle contract. This V0.3 translates that contract into physical keys, FKs, indexes, triggers and migration ordering.
+
+### 10.2 Extension of `delivery.work_package_evidence` — opaque source identity
+
+The UUID-only polymorphic source target sketched in §3.4 is superseded. The evidence row must carry:
+- `evidence_domain`, `evidence_type`;
+- canonical opaque `source_object_key` and required `source_revision_key` (text, not assumed UUID);
+- optional `source_locator` (display/navigation only; never identity or authority);
+- source content/manifest hash where required by source type;
+- source authority state/reference;
+- adapter contract version and validation timestamp;
+- trusted recorder, recorded timestamp, operation ID and rationale.
+
+The row remains scoped by tenant, project, WorkPackage, exact WorkPackage Revision and outcome criterion. No generic polymorphic FK is attempted. A trusted source adapter must prove source identity, scope, authority and visibility before recording. Changed source revision/hash creates a new evidence row. Evidence rows are immutable; same operation ID with the same payload returns the original row and a changed payload rejects.
+
+Source keys are canonical adapter-owned opaque identifiers. Repository commit SHA, Artifact version key, Knowledge revision key and human-confirmation operation identity need not share a UUID format. A URL/locator alone, caller-asserted source reference or LLM summary is not qualifying evidence.
+
+### 10.3 Extension of `delivery.milestone_acceptance_evidence`
+
+The UUID-only generic `evidence_id/evidence_revision_id` source representation in §3.14 is superseded for heterogeneous external sources. Keep Milestone acceptance evidence as a separate, immutable acceptance snapshot, but use the same typed opaque identity envelope as §10.2:
+- `evidence_domain`, `evidence_type`;
+- `source_object_key`, `source_revision_key`;
+- optional locator, content hash, authority reference/state and adapter contract version;
+- trusted recorder and recorded timestamp.
+
+The Milestone acceptance row and criterion FKs remain anchored to the exact accepted baseline. WorkPackage evaluation evidence tables are not reused. A Milestone may cite a passed WorkPackage outcome evaluation as one source reference, but its own acceptance snapshot is independently frozen. Task delivery-review verdict tables are not reused.
+
+### 10.4 Outcome evaluation and lifecycle constraints
+
+The transition guard in §5.5 is superseded by this contract:
+- A WorkPackage may enter `outcome_achieved` only when an immutable `work_package_outcome_evaluation` for the current exact WorkPackage Revision has overall result `passed`.
+- Every required criterion in that revision has exactly one result row in the evaluation and has verdict `passed`.
+- Every supporting evidence mapping references an exact evidence row for the same tenant/project/WorkPackage/Revision/criterion.
+- No evidence row with a committed invalidation event may be used in a new evaluation.
+- The WorkPackage current-evaluation pointer must reference that passed evaluation and the current revision. Status, pointer, `outcome_achieved_at`, root revision/CAS and audit change atomically.
+- An explicit Reopen clears the current pointer and changes lifecycle state with a mandatory reason/audit, but never deletes or mutates prior evaluation/evidence history. Re-achievement creates a new evaluation.
+- Invalidation is append-only and does not retroactively mutate a historical evaluation or acceptance snapshot.
+
+### 10.5 Two-phase evaluation transaction protocol
+
+No remote or cross-service adapter call is permitted while a PostgreSQL transaction or WorkPackage/evidence row lock is held.
+
+**Preflight outside the transaction:**
+1. Authorize the human/Agent sponsor for the Project and source-domain reads.
+2. Resolve exact WorkPackage Revision, criterion manifest and candidate evidence references.
+3. Obtain trusted adapter validation receipts binding domain/type, opaque object/revision keys, content hash where applicable, authority state/reference, adapter version, validation time and maximum-age/expiry policy.
+4. Requester-specific access denial aborts without persisting an evaluation or revealing source existence/content. Temporary adapter outage yields an indeterminate result, not a false missing-evidence verdict.
+5. Expired receipts require a fresh preflight; no remote refresh occurs under database locks.
+
+**Local PostgreSQL transaction:**
+1. Check idempotency replay before stale-revision validation.
+2. Lock WorkPackage root and validate expected current revision/criterion manifest.
+3. Lock candidate evidence rows in stable ascending UUID order.
+4. Reconcile receipts with persisted opaque keys/hash and freshness policy.
+5. Query invalidation rows after acquiring evidence locks.
+6. Persist evaluation header, one criterion result per criterion, exact evidence mappings and canonical hashes.
+7. Only an overall passed evaluation can set `outcome_achieved` and the current evaluation pointer.
+8. Persist status/pointer/revision/audit atomically; rollback all effects on failure.
+
+Evaluation and invalidation share the lock order WorkPackage root → evidence rows in ascending UUID order. Invalidation writers lock the WorkPackage root, then the target evidence row, before appending an invalidation. Under READ COMMITTED, the post-lock invalidation query observes an invalidation committed while the evaluator waited. If evaluation commits first, a later invalidation is a later event and cannot rewrite that evaluation. All writers must follow this lock order; bypass writers are prohibited.
+
+### 10.6 Physical constraints and index obligations
+
+The following are required before DDL freeze; exact names and SQL must be produced after exact-head/catalog preflight:
+- Composite scope anchors for all four new tables, including tenant/project/WorkPackage/revision identity.
+- Composite FK from invalidation to the exact evidence row, proving same scope and criterion.
+- Composite FK from evaluation to exact WorkPackage Revision; unique evaluation number per WorkPackage and unique operation ID per project.
+- Composite FK from criterion result to its evaluation and exact criterion in the same revision; unique criterion result per evaluation.
+- Composite FK from evaluation-evidence mapping to criterion result and exact evidence/criterion in the same revision; unique mapping per evaluation/criterion/evidence/disposition.
+- Composite current-evaluation FK from WorkPackage to its own evaluation, plus deferred invariant proving current pointer references a passed evaluation for the current revision whenever status is `outcome_achieved`.
+- Append-only UPDATE/DELETE rejection for evidence, invalidation, evaluation header, criterion result, evaluation-evidence mapping and Milestone acceptance evidence.
+- Unique external source event identity per exact evidence/source event; unique operation IDs for evidence, invalidation and evaluation writes.
+- Indexes for current evaluation lookup, criterion result lookup, evidence history, invalidation lookup and idempotency lookup. Avoid speculative over-indexing; provide EXPLAIN-backed query paths during implementation review.
+- No cascading deletion of evidence or evaluation history.
+
+### 10.7 Verification operator projection
+
+The structured verification projection on `work_package_outcome_criterion` must be pinned to the Git-authoritative WorkPackage Revision and its canonical criterion definition hash. The proposed fields are `verification_kind`, validated `verification_config` JSONB, `verification_contract_version` and `criterion_definition_hash`.
+
+The initial operator family is deliberately small: `human_confirmation`, `automated_check`, `artifact_integrity`, `review_verdict`, `numeric_threshold` and `source_authority`. Unknown operator kinds or unsupported contract versions fail closed. JSONB is a validated machine-readable projection, not a competing source of criterion prose. Any semantic criterion/operator change requires a new WorkPackage Revision.
+
+### 10.8 Migration sequence changes
+
+The original M0 preflight remains mandatory. M1B now creates all 18 tables, including the four additions and the extended evidence source identity envelope. Add the current evaluation pointer and deferred status/revision/evaluation consistency guard before enabling outcome writes. M1C must install immutability and invalidation/evaluation lock-order primitives in compatibility mode. M2 must implement source adapters and preflight receipts outside DB transactions, plus the local atomic evaluation service. M5 enforcement must require a passed current-revision evaluation before `outcome_achieved`.
+
+Migration numbers remain unallocated until exact-head M0. No live catalog or migration ledger was inspected for this document.
+
+### 10.9 Required additional tests
+
+Add to §7:
+- Opaque Git SHA / Artifact version / Knowledge revision / human operation keys accepted without UUID coercion.
+- URL-only, caller-asserted, cross-tenant/project and inaccessible source references rejected.
+- Source adapter calls are provably outside DB transactions and locks.
+- Receipt expiry, adapter temporary outage and requester-specific access denial produce distinct outcomes.
+- Evaluation/invalidation concurrent races in both commit orders; lock-order deadlock tests.
+- Same operation ID/same payload replay; same ID/different payload rejection for evidence, invalidation and evaluation.
+- Evidence invalidation never mutates an old evaluation or Milestone acceptance snapshot.
+- Required criterion without a passed result blocks outcome; indeterminate never produces achievement.
+- Current evaluation pointer cannot reference another WorkPackage, revision or non-passed evaluation.
+- Reopen clears current pointer but retains history; re-achievement creates a new immutable evaluation.
+- Milestone acceptance external source identity uses opaque typed keys and remains independent from WorkPackage evaluation rows.
+
+### 10.10 Readiness and authority
+
+- DEV-PLAN-002 V1.1 is the original approved 14-table baseline.
+- DEV-PLAN-006 V0.2 is the Owner-approved additive logical/physical-model direction expanding the inventory to 18 tables under DEV-DECISION-003 §29.
+- DEV-PLAN-005 V0.5 is the Owner-approved application-service design baseline under DEV-DECISION-003 §28.
+- DEV-PLAN-004 V0.3 consolidates the 18-table physical blueprint but remains proposed and not executable DDL.
+- DEV-PLAN-003 V0.2 remains proposed; it must be reconciled with this V0.3 before any executable DDL package is frozen.
+- No migration number is reserved. No implementation Task is created or activated. No source code, SQL or database was changed or executed.
+- Independent PostgreSQL DDL/constraint review, exact-head source compatibility review, live catalog preflight and implementation authorization remain separate gates.
+
+**Disposition: PROPOSED 18-TABLE PHYSICAL BLUEPRINT — NOT APPROVED AS EXECUTABLE DDL — NOT IMPLEMENTATION AUTHORIZATION.**
+
+## 11. Supersession
+
+This V0.3 supersedes [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) as the current consolidated physical blueprint. V0.2 remains available for historical review context.
+
+
+## 12. Exact-head evidence and known limits
+
+- AI-PM default-branch commit rechecked for this V0.4: `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- `migrations/0001_baseline.sql` blob: `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- `migrations/0010_design_domain.sql` blob: `6345eb367ef317da333754f1dba8fd5c268383a9`.
+- `migrations/0051_pa05_work_item.sql` blob: `448622a7f0c20d7db038f84a3916e746edd33c20`.
+- `migrations/0052_issue_risk_blocker.sql` blob: `d24fc6b9f070cbe2851387286ec0129943f298ce`.
+- Current migration directory at that commit contains baseline `0001` plus `0002`–`0062`; the source tree reports 62 migration files. This is repository content, not proof of a live database's applied migration ledger.
+- `core.work_item` is a registry/projection and currently has a CHECK target set of task/requirement/adr; WorkPackage requires a coordinated seventh target value in SQL and Rust. It does not own WorkPackage lifecycle.
+- KB, PC and ProjC are separate authority domains. Evidence adapters must use each source domain's own visibility and authority contract. Team-wide human visibility does not expand Agent scope. No evidence source is made authoritative by a PC/ProjC relationship or a KB index alone.
+- Exact runtime database role names, live catalog, applied migration checksums, RLS policies, grants, deployed triggers, duplicate data and SQLx migration rehearsal were not available from repository source inspection. These remain M0 gates.
+- No migration number is reserved. No SQL was executed, no source file changed, no implementation Task was created or activated.
+
+## 13. V0.4 disposition
+
+**PROPOSED FULL 18-TABLE PHYSICAL BLUEPRINT — NOT APPROVED AS EXECUTABLE DDL — NOT IMPLEMENTATION AUTHORIZATION.**
+
+V0.4 consolidates all 18 table contracts, the exact opaque evidence identity envelope, the four additional table definitions, current-evaluation pointer semantics, canonical hashing, source receipt persistence, lock order and database privilege/write-path obligations. It supersedes V0.3 as the current detailed proposal. It is still not runnable migration SQL: exact constraint/trigger SQL, live catalog compatibility, role grants, migration operation budgets and SQLx failure/retry rehearsal remain to be reviewed.
+
+## 14. Supersession
+
+This V0.4 supersedes [DEV-PLAN-004 V0.3](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.3.md) as the current detailed 18-table physical blueprint. V0.3 remains historical context.
