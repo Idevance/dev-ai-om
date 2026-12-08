@@ -79,6 +79,7 @@ The review identified three design-critical issues:
 2. The target model must separate canonical `product_id` ownership from Project-origin provenance. In particular, evidence and PC↔ProjC implementation links may refer to a specific Project even when their subject is Product-owned.
 3. PC-01B's table-count statements (17 vs the 18 named tables) require migration-by-migration reconciliation. The taxonomy counts are explained: 18 object types = 14 canonical + 4 snapshot; 20 relationship types = 17 PC-authority + 3 KB-authority. The four snapshot types must be excluded from Product semantics, and KB-owned relations must remain outside PC authority.
 4. PCGIT is not wired at the pinned source baseline: PostgreSQL `pc.document_revision.content` is the body authority and `git_commit_sha` is NULL. Historical import must preserve database content/hash and must not invent Git commits.
+5. The physical baseline/catalog marks `pc.evidence.object_revision_id` NOT NULL, while PC-01B's logical DDL permits relationship-revision-only Evidence through an XOR. This mismatch must be resolved before physical target design; do not assume both evidence subject branches are supported today.
 
 See [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) for the table-by-table treatment, invariant inventory and discrepancy register. This remains static evidence only; no runtime database was accessed.
 
@@ -227,7 +228,7 @@ Before any future dry run or execution, the implementation plan must provide:
 
 The design is ready for Owner review only when:
 
-1. The current physical schema and every PC-related consumer have been inventoried from a pinned source baseline.
+1. The current physical schema and every PC-related consumer have been inventoried from a pinned source baseline, including reconciliation of known schema/design mismatches such as Evidence subject nullability.
 2. The production data inventory method is defined separately from execution authorization.
 3. Project-to-Product mapping rules cover many-to-many associations and historical link validity.
 4. Every PC object type has an explicit disposition rule.
