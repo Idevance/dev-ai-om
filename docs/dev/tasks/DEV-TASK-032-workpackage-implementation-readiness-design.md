@@ -64,3 +64,7 @@ This Task owns the WorkPackage physical design package. Other Tasks may consume 
 ## Authorization boundary
 
 Design only. DDL execution, source implementation, migration, PR creation, merge, production operations, deployment and release require separate authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
