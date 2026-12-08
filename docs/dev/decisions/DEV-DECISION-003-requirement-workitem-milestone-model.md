@@ -560,3 +560,18 @@ The approval includes:
 6. Separate Milestone acceptance evidence snapshots using the same typed opaque source identity envelope, without reusing WorkPackage evaluation tables or Task review verdict tables.
 
 This decision approves the **logical inventory expansion and physical-model direction only**. It does not approve executable DDL freeze, migration numbering, AI-PM source implementation, implementation Task creation/activation, live database operations, production migration, merge, release or deployment. DEV-PLAN-004 must be updated and independently reviewed before any implementation authorization is considered.
+
+## 30. Owner decision — require at least one required WorkPackage outcome criterion (2026-12-09)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Owner approves the rule that every immutable WorkPackage Revision must define **at least one required Outcome Criterion**.
+
+1. A WorkPackage Revision with zero required Outcome Criteria is invalid and must not be eligible for outcome evaluation or transition to `outcome_achieved`.
+2. An evaluation must cover every criterion defined by the exact pinned WorkPackage Revision. Every required criterion must pass; optional criteria may be recorded as passed, failed or not applicable according to their verification contract, but cannot compensate for a failed required criterion.
+3. An empty required-criterion set must never be interpreted as a successful/vacuously passed evaluation.
+4. The invariant applies independently to each immutable WorkPackage Revision. A new Revision must itself contain at least one required criterion; criteria from an earlier Revision cannot satisfy it.
+5. Enforce this at the authoritative Git/Markdown revision validation boundary and again in the database evaluation/transition guard. A deferred database constraint/trigger must reject persistence of a WorkPackage Revision whose final criterion set contains no `required = true` row, including concurrent or direct-SQL write paths. Application pre-checks alone are insufficient.
+6. The rule does not require every criterion to be required; optional criteria remain supported.
+
+This decision closes the semantic ambiguity identified in DEV-PLAN-004 V0.4 §9.11 and DEV-REVIEW-012. It approves the business invariant only. Exact PostgreSQL trigger/function SQL, executable DDL freeze, migration numbering, source implementation, implementation Task creation/activation, database operations, merge, release and deployment remain separately gated and are not authorized by this decision.
