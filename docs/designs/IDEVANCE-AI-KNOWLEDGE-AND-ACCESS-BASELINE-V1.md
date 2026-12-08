@@ -1,7 +1,7 @@
 # Idevance AI Knowledge and Access Baseline V1
 
 - Status: **Owner direction accepted; target architecture baseline**
-- Version: V1.0
+- Version: V1.1
 - Date: 2026-12-08
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
@@ -62,27 +62,28 @@ For material factual answers, AI should identify relevant records; cite source d
 
 ### 3.1 Default access model
 
-Recommended V1 direction: **tenant-wide collaboration by default**.
+Recommended V1 direction: **Team-wide collaboration by default**. In this architecture, Team is the normal collaboration boundary; Tenant remains the hard security/isolation boundary.
 
-- An active human member of a tenant can discover and read that tenant's Products, Projects and ordinary collaboration knowledge.
-- The same member can participate in ordinary collaborative work across those Products and Projects without separate Product membership, Project membership or document-level grants.
-- Product/Project membership records remain useful for responsibility, ownership, assignment, reporting and lifecycle semantics, but should not routinely block reading and collaboration.
+- An active human member of a Team can discover and read all Products, Projects and ordinary collaboration knowledge owned by that Team.
+- The same member can participate in ordinary collaborative work across those Products and Projects without separate Product membership, Project membership or document-level grants. Both Team Owner and Team Member have equal ordinary collaboration rights.
+- Product/Project membership records remain useful for responsibility, assignment, reporting and aggregate lifecycle semantics, but do not grant or restrict ordinary Team-member access. Product Owner may retain Product lifecycle responsibilities; this is not a general knowledge-access role.
 - Product–Project links express business association and implementation contribution; they are not required as read permissions.
 - Do not introduce per-document, per-cognition-object, per-relationship or per-repository grants in V1.
 - Users should not need to understand PC, ProjC or KB boundaries to ask questions.
 
 ### 3.2 Small number of protected operations
 
-Keep explicit authorization for meaningful boundaries, such as tenant membership/administration, tenant deletion or ownership transfer, credentials/integration/security configuration, destructive or irreversible operations, and external sharing.
+Keep explicit authorization for meaningful boundaries, such as Team membership/administration, Team or Tenant ownership transfer, tenant deletion, credentials/integration/security configuration, destructive or irreversible operations, and external sharing. Team Owner handles Team administration and protected Team operations; ordinary Team Members collaborate equally.
 
 For ordinary Product/Project knowledge changes, prefer simple human accountability and auditable history over elaborate role matrices. Formal AI-generated proposals must remain attributable; AI/service principals must not impersonate a human decision.
 
-The target is the broadest practical human approval set consistent with the owning aggregate. Do not add a per-Product approver-grant subsystem in V1. If Product Member-only approval creates recurring administrative friction, prefer a tenant-member-based human approval rule over adding more roles, subject to source and lifecycle compatibility checks before implementation.
+The target is any active human Team Member in the owning Team. One human confirmation is sufficient for ordinary PC/KB formalization, including when the confirmer authored the proposal. No Product-member gate, Project Lead gate, per-Product approver grant, delegated reviewer grant or multi-person quorum is required. Product/Project-specific lifecycle transitions and destructive/security-sensitive actions retain their own aggregate rules. AI/service principals may prepare drafts and proposals but cannot perform the human confirmation.
 
 ### 3.3 Non-negotiable security boundary
 
-Broad collaboration is not cross-tenant access:
+Broad collaboration is not unrestricted global access:
 - Tenant isolation is mandatory.
+- Team isolation is the default collaboration boundary: Team Members see Team-owned Products and Projects, not other Teams' data merely because they share a Tenant.
 - Authentication identity is trusted and checked server-side.
 - AI retrieval and tools must not use a service identity to widen the human's tenant visibility.
 - External sharing, secrets, credentials and protected integration settings remain separately controlled.
@@ -95,7 +96,7 @@ V1 should not add object-level ACLs, per-document sharing grants, per-edge/refer
 ## 4. Context and reference behavior
 
 - A Project-bound AI session retains its Project context.
-- Product context is a separate optional dimension. Product PC operations carry an explicit Product identity, but selecting a Product must not require proving Product membership when the caller is already an active member of the same tenant.
+- Product context is a separate optional dimension. Product PC operations carry an explicit Product identity, and the server validates that the caller is an active human member of the Product's owning Team; Product membership is not required.
 - If one Product is clearly in context, the UI may preselect it. If multiple Products are relevant, ask the user or clearly explain the selected scope; never silently merge unrelated Product facts.
 - Cross-domain references resolve to their true owning domain: Product Cognition to PC, Project Cognition to ProjC, and documents/evidence to KB or their source domain.
 - A Product–Project association helps discover relevant context, but is not ownership, proof of implementation or a tenant access grant.
@@ -126,4 +127,22 @@ Answers must be grounded in source records and show uncertainty when evidence is
 
 ## 7. Scope and limits
 
-This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, tenant-wide authorization or ADR rationale retrieval are already implemented. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
+This document establishes target product and architecture direction only. It does not claim that structured contract/invoice records, unified retrieval, Team-wide authorization or ADR rationale retrieval are already implemented. It does not authorize database changes, migration, permission-code changes, publication or deployment. Those require implementation tasks based on a fresh source audit.
+
+
+## 8. Owner direction update — Team-wide collaboration
+
+On 2026-12-08, the Owner delegated detailed architecture and permission choices to the recommended design and reiterated that permissions must be as permissive and low-friction as practical for a small team. This section is the governing target policy for PC, ProjC, KB and ordinary Project collaboration, and supersedes narrower Product-member-only or Project-member-only access proposals.
+
+- **Access boundary:** active human membership in the owning Team, together with an active principal and active Team, is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
+- **No per-Product/per-Project read grant:** Product Member and Project Member rows are not required for ordinary read or ordinary collaboration access. They remain available for responsibility, assignment and ownership semantics.
+- **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
+- **Human confirmation:** any active human Team Member may confirm/publish ordinary PC and KB knowledge changes. One confirmation is enough. The same human may author and confirm a proposal; no second-person ceremony is required in V1.
+- **AI boundary:** AI and service principals may prepare drafts/proposals within their execution scope, but cannot impersonate a human or perform formal human confirmation/publication.
+- **Project context:** human Team Members can access Projects owned by their Team without Project Member grants. Agent/Runner execution remains scoped to explicit Project assignment/binding and cannot use Team-wide human visibility to expand its own access.
+- **Security:** tenant isolation, Team isolation, authentication checks, credential protection, auditability and protected-operation controls remain mandatory.
+- **Implementation truth:** this is a target policy, not current behavior. Current AI-PM handlers still contain Project Member and Product Member gates; those must be inventoried and changed through a separate implementation plan.
+
+### Supersession
+
+This policy supersedes the earlier PC-PROD-14A–14C Product-Member-only approval rule and PC-PROD-15B Product-Member-only read rule as target policy. Their historical approval records remain in the decision log for provenance; they must not be treated as the current target access model.
