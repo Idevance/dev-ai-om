@@ -78,6 +78,15 @@ This review is not independent and proves no PostgreSQL runtime behavior. Exact 
 
 **Owner decision needed:** Decide whether every approved Milestone Acceptance Revision must contain at least one required criterion, or whether a zero-required baseline is a valid acceptance contract. This decision affects Markdown validation, baseline approval guard, deferred acceptance guard and adversarial tests. No implementation should infer the answer.
 
+### F-09 — WorkPackage Revision sequence could admit orphan or regressing current pointers — P1, design correction recorded
+
+**Risk:** A sealed Revision with a valid required criterion set could still be inserted without becoming current, or a direct root-pointer update could point back to an older Revision. That would leave durable but unreachable revisions and make the current pointer non-monotonic.
+
+**Correction:** DEV-PLAN-004 §6.6.A/C now requires the BEFORE INSERT guard to allocate exactly the next contiguous revision number under the WorkPackage root lock. The deferred Revision INSERT validator requires the newly inserted Revision to become current in the same transaction; the root deferred guard requires current_revision_id to identify the highest revision_no, preventing pointer regression and orphan successor revisions.
+
+**Residual gate:** Candidate DDL must implement the checks without violating initial root+first-revision circular FK insertion; two-session tests must prove contiguous allocation and CAS behavior.
+
+
 ### F-08 — Temporal relation history needs interval-overlap enforcement — P1, design correction recorded
 
 **Risk:** Partial unique indexes prevent duplicate active relations but do not prevent overlapping historical valid-time intervals, which can make the relationship history ambiguous.
