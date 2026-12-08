@@ -115,3 +115,8 @@ Design state: draft complete for review; no source code or tests changed or run.
 - **D-019-04 approved:** Handoff Preview is permitted as a read-only eligibility/context preview. It must not create a Run, dispatch a Runner or mutate execution state.
 - Together with D-019-01, the three recorded S04 product interaction decisions are now approved.
 - The design remains subject to independent review and closure. Approval is limited to product design; AI-PM implementation, source/API/UI/test changes, PR creation, merge, deployment and release remain unauthorized.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Review** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
