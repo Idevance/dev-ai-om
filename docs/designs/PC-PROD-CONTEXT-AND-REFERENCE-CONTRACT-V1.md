@@ -113,7 +113,7 @@ It does not prove:
 
 - every PC object in that Project belongs to the Product;
 - the Project implements every Product capability;
-- every Project Member may read or approve Product PC;
+- Project Member status alone does not establish Product PC read or approval authority;
 - a Project-local fact should be copied into Product PC.
 
 ### 4.2 Link validity and historical provenance
