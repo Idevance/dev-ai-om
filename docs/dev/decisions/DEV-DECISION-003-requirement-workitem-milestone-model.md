@@ -165,3 +165,52 @@ WorkPackage should have a stable identity across plan revisions and Task changes
 - External MCP/Harness tools remain Task-centric. A WorkPackage summary may be included in a Task's read-only execution context if it materially improves execution, but Harness must not gain WorkPackage mutation authority by implication.
 - No WorkPackage type belongs in the SEM or Artifact SDKs. They remain execution-protocol and artifact-service contracts, respectively. WorkPackage is AI-PM-owned business domain state.
 - Milestone's existing REST list and command paths are not a complete resource API; any future richer outcome/evidence model must add read/write contracts deliberately rather than treating the current list DTO as the full entity.
+## 13. Proposed relationship model V1 (audit recommendation; not an implementation authorization)
+
+### 13.1 Canonical relationship semantics
+
+| From | To | Cardinality | Canonical meaning | Authority / constraints |
+|---|---|---:|---|---|
+| WorkPackage | Requirement | M:N | `realizes` / addresses a Requirement outcome | Pin the exact approved Requirement revision that formed the delivery basis; one Requirement may require several WorkPackages and one WorkPackage may address several Requirements. A new Requirement revision does not silently rewrite the pin; AI-PM performs impact analysis and proposes an explicit re-baseline. |
+| WorkPackage | WorkPackage | M:N directed | `decomposes_into` | A directed acyclic graph (DAG), not a strict tree: a child may have multiple parent packages when independently justified. Reject self-edge and cycles; parent progress is derived from its own outcome plus child evidence, never copied from child status. |
+| WorkPackage | Milestone | M:N | `contributes_to` a checkpoint | A Milestone may collect outcomes from several WorkPackages; a WorkPackage may contribute to several Milestones. The edge records contribution scope/requiredness, not Task scheduling dependency. Milestone acceptance remains its own protected decision. |
+| WorkPackage | Task | 1:N primary assignment | `contains` / execution member | A Task has at most one primary WorkPackage to prevent ambiguous delivery ownership and double-counted progress. A WorkPackage has zero or many Tasks. Do not add multi-package Task membership in V1 unless a concrete shared-execution case justifies explicit secondary contribution semantics. |
+| Task | Task | M:N directed | `depends_on` | Remains exclusively `delivery.task_dependency`: execution ordering, condition evaluation, cycle prevention and unlock propagation. It is not a WorkPackage decomposition edge. |
+| Task | Requirement | M:N revision-pinned execution basis | `implements` / execution basis | Keep the existing Task-to-approved-Requirement-revision link for exact execution traceability. It does not replace WorkPackage-level Requirement coverage. |
+
+### 13.2 Direction, identity and revision rules
+
+1. Keep relationship rows as first-class, typed Delivery-owned records. Every edge has stable identity, tenant/project scope, actor/source, reason, created/updated timestamps, revision or lifecycle, and audit provenance. Do not store these semantics only as PA-05 registry edges.
+2. WorkPackage-to-Requirement edges must pin `requirement_id` and `requirement_revision_id` (and validate that the revision belongs to that Requirement and project). The pinned revision is the execution/coverage basis, not a live pointer. Re-baselining is an explicit audited operation.
+3. WorkPackage decomposition edges are directed and acyclic. Use a project-scoped graph lock for concurrent edge writes, following the proven Task Dependency lock discipline; a recursive query alone without concurrency serialization is insufficient to guarantee acyclicity.
+4. WorkPackage-to-Milestone edges express contribution, not containment. Preserve the current `delivery.task.milestone_id` field and read contract during compatibility transition; do not infer a unique WorkPackage/Milestone mapping from it. Any eventual deprecation requires consumer inventory, deterministic backfill, and compatibility window.
+5. WorkPackage-to-Task primary assignment is unique per Task. A Task without a WorkPackage remains valid for legacy/administrative execution; a WorkPackage without Tasks is valid while discovery, human input, or planning is in progress.
+6. Cross-project and cross-tenant edges are forbidden and must be guaranteed by composite foreign keys, not only application checks. Cross-domain links to PC/ProjC/KB use their owning domain's relationship/evidence contracts, not direct foreign keys into those schemas.
+
+### 13.3 Three separate acceptance layers
+
+- **Requirement acceptance criteria** define whether the requested business/product outcome is satisfied. They remain Requirement-owned and are already represented by `delivery.requirement_acceptance_criterion`; WorkPackage references the relevant Requirement revision and does not copy these criteria.
+- **Task acceptance criteria** define whether one executable Task has delivered its contract. They remain Task-owned (`delivery.task_acceptance_criterion`) and are evaluated through Task review.
+- **Milestone acceptance criteria** define whether a checkpoint has been reached across its contributing WorkPackages. The current Milestone schema does not yet provide structured criteria/evidence. A future additive model should attach criteria and evidence to the Milestone/checkpoint, then require an authorized human sign-off for the protected `accepted` transition.
+
+Acceptance must not cascade: a Task passing review does not automatically accept a WorkPackage; a WorkPackage reaching its outcome does not automatically accept a Milestone; a Milestone being accepted does not rewrite Requirement acceptance. These decisions may consume each other's evidence, but retain distinct authority and audit records.
+
+### 13.4 Requirement and WorkPackage responsibility
+
+- Requirement: exactly one accountable human Requirement Owner for the current active responsibility assignment; zero or more Contributors and Domain Reviewers. Ownership transfer is explicit, effective-dated/audited and does not change revision authorship or confirmation history.
+- WorkPackage: one Delivery Owner accountable for delivery coordination; zero or more Contributors. This role is distinct from Requirement Owner, Project Owner/Lead, Task Assignee and Milestone Acceptance Authority.
+- Task: existing Assignee remains the execution responsibility for that Task; may be a human or permitted execution principal according to current policy.
+- Milestone: acceptance authority is determined by the protected human approval policy, not inferred from WorkPackage Owner or Requirement Owner.
+- AI-PM is the planner/coordinator and can propose/maintain assignments only within authority rules. It cannot become the accountable business owner merely because it created or decomposed an object.
+
+### 13.5 Progress and derived state
+
+WorkPackage progress is a derived read model, not a manually edited percentage. Inputs include its outcome/acceptance criteria, primary Tasks and their reviewed evidence, child WorkPackages, blockers, unresolved human inputs, pinned Requirement revisions and accepted Milestone contributions. The model must distinguish at least: not started, active, blocked, awaiting human input/decision, in review, outcome achieved, accepted/closed and cancelled. Exact lifecycle values and aggregation rules require a separate state-machine design. Child status is evidence, not a value blindly inherited by the parent.
+
+### 13.6 Open design points before implementation
+
+- Whether a WorkPackage can be formally accepted independently of a Milestone, or only marked outcome-achieved and then accepted by a human through a dedicated decision.
+- Whether a WorkPackage decomposition child may be shared across parents in all cases, or whether some WorkPackage types require exclusive ownership. Proposed V1 permits multiple parents but counts child evidence only once in project-level rollups.
+- Whether WorkPackage-to-Milestone contribution edges need a `required | optional | informational` contribution kind and milestone-specific outcome criteria.
+- Whether Task primary assignment should be mandatory for all new executable Tasks after migration, while allowing legacy unassigned Tasks.
+- Whether responsibility assignments are stored as direct owner columns plus assignment tables, or one typed responsibility table. The contract must preserve one accountable Requirement Owner while supporting contributors/reviewers and history.
