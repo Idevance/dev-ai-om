@@ -110,7 +110,7 @@ V1 should not add object-level ACLs, per-document sharing grants, per-edge/refer
 3. Keep business records (contract, invoice, payment, customer/supplier) in their owning domain; KB stores documents/evidence and is not a substitute for structured business relationships.
 4. Build unified retrieval/context that traverses typed references while preserving provenance and temporal state.
 5. Make answers explainable: sources, revisions, relationships and decision history must be inspectable.
-6. Prefer tenant-wide collaboration and a small set of protected actions over fine-grained RBAC.
+6. Prefer Team-wide collaboration and a small set of protected actions over fine-grained RBAC.
 7. Before implementation, inspect the current Team membership model, Project ownership relation and authorization checks; do not assume this target policy is already implemented.
 
 ## 6. Acceptance scenarios
