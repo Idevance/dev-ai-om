@@ -35,7 +35,7 @@
 | [mcp](https://github.com/Idevance/mcp) | Supporting integration | `main` | Not included in this five-Project audit pin set |
 | [dev-ai-om](https://github.com/Idevance/dev-ai-om) | Product/development documentation | `main` | Base for this documentation change |
 
-The five Project pins above identify the source baselines used for the current cognition discovery. They do not claim all five repositories received an equally deep source audit in this update. Runner received a fresh source/documentation audit recorded in [the Runner audit report](../../../audits/2026-12-08-runner-source-audit.md); the other four pins carry forward the most recent reviewed baselines and must be refreshed when their source changes.
+The five Project pins above identify the source baselines used for the current cognition discovery. They do not claim all five repositories received an equally deep source audit in this update. Runner received a fresh source/documentation audit recorded in [the Runner audit report](../../audits/2026-12-08-runner-source-audit.md); the other four pins carry forward the most recent reviewed baselines and must be refreshed when their source changes.
 
 ## Maintenance rules
 
