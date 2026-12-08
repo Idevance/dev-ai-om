@@ -53,7 +53,9 @@ See [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COG
 
 ## Governance update
 
-**Team-wide governance baseline (2026-12-08):** Any active human member of the Product's owning Team may read, collaborate on, approve/reject and publish ordinary Product Cognition changes. One human confirmation is sufficient; the same person may author and confirm. Product Member membership is not required. AI/service principals may prepare proposals but cannot formally confirm or publish. Product lifecycle and protected operations retain their own controls. This is the target policy; current runtime authorization remains unchanged until separately implemented.
+**Team-wide governance baseline (2026-12-08):** Any active human member of the Product's owning Team may read, collaborate on, approve/reject and publish ordinary Product Cognition changes. One human confirmation is sufficient; the same person may author and confirm. Product Member membership is not required. AI/service principals may prepare proposals but cannot formally confirm or publish. Product lifecycle and protected operations retain their own controls.
+
+**Implemented (2026-12-09, branch-level, unmerged):** PC formal authorization (`ensure_formal_authorized`) no longer requires Project Lead or an Approver Grant — any active human member of the Project's owning Team passes the gate (`ensure_governance_authorized` rewrite on `feat/team-wide-collaboration-greenfield`), and PC reads follow the Project's owning Team via the unified `CallerScope` visibility predicates. PC storage remains Project-scoped (`project_id`), per PC-PROD-01's staged plan; the Product-scoped *data model* migration is still pending and must not be described as implemented.
 
 **Context/reference contract:** Product PC ownership remains Product-scoped, while ordinary read/collaboration access follows the owning Team. Product–Project links are not permission grants. See [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md).
 
@@ -88,4 +90,6 @@ A feature discussion must not create a formal PC object or publish a cognition v
 
 ## Team-wide access target
 
-All active human members of the Product's owning Team may read and collaborate on Product Cognition without Product Member or Project Member grants. Team Owner and Team Member have equal ordinary knowledge rights. Product membership remains useful for Product responsibility and lifecycle semantics, but is not a read ACL or routine PC approval gate. The existing runtime PC gate remains Project Lead / Project Approver at the inspected source baseline and must be migrated separately.
+All active human members of the Product's owning Team may read and collaborate on Product Cognition without Product Member or Project Member grants. Team Owner and Team Member have equal ordinary knowledge rights. Product membership remains useful for Product responsibility and lifecycle semantics, but is not a read ACL or routine PC approval gate.
+
+**Implemented (2026-12-09, branch-level, unmerged):** the runtime Project Lead / Approver gate has been replaced by owning-Team human membership for PC reads and formal confirmation. Because PC storage is still Project-scoped, "Product's owning Team" currently resolves through the bound Project's `team_id`; after the Product-scoped PC data model migration lands, the same gate resolves through `core.product.team_id`.

@@ -1,8 +1,8 @@
 # Idevance AI Knowledge and Access Baseline V1
 
 - Status: **Owner direction accepted; target architecture baseline**
-- Version: V1.1
-- Date: 2026-12-08
+- Version: V1.2
+- Date: 2026-12-09（V1.1 → V1.2：Greenfield 实施记录并入 §10）
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
 
@@ -166,3 +166,31 @@ The source audit verified the following prerequisites and gaps:
 - Existing Product–Project links have `withdrawn_at` history. Only active links are evidence for proposed Project ownership; historical rows remain preserved and tenant-consistent.
 
 The ownership and integrity SQL reports are prepared in `docs/audit/` but have not been executed. No live database inventory, migration or source implementation is authorized by this baseline.
+
+
+## 10. Greenfield implementation record — Team-wide collaboration（2026-12-09）
+
+Owner 任务书 TEAM-COLLAB-GREENFIELD-001 将 §8 目标策略按 Greenfield 原则直接实施
+（`Idevance/ai-pm` 分支 `feat/team-wide-collaboration-greenfield`，基于
+`master@1e85c77d`；**未合并**）。实施原则与结果：
+
+- **直接重构，无兼容**：无历史生产数据——不做归属推断/回填/双写/旧权限兼容层/
+  过渡开关。`core.project.team_id NOT NULL` 直接落地（迁移 0063），Team/Product
+  复合锚与全链同租户复合外键同步建立；旧 `core.approver_grant` 授权面删表退役
+  （迁移 0064）。
+- **统一服务端执法点**：可见性 = `CallerScope`（`interactive`/`off` 交互人类 →
+  owning Team 有效成员；`api_key`/`client_credential`/`service` → 显式
+  `project_member` 行）。全站列表/详情/知识/检索/AI 调用面共用同一 SQL 谓词。
+- **正式确认降门槛**：`ensure_governance_authorized` 统一为 owning Team 有效
+  人类成员；一名确认、作者自认允许；AI/服务/设备凭据主体与 API Key 通道恒拒。
+- **受保护面保持窄**：Team 行政、Project close/delete/reopen（owning Team
+  Owner）、Product 生命周期（Product Owner）、凭据/集成配置、成员管理。
+- **AI 边界不变**：Agent/Runner/Service 不继承 Team-wide 可见性；MCP 工具层与
+  检索验证器按调用通道分流；设备绑定/显式 Project 指派原样保留。
+- **遗留**（详见实施报告 §9）：Project Team 转移 API 未实现（预留）；KB
+  Team 化存储迁移与 PC Product-scoped 落库为独立后续迁移（可见性/确认已先按
+  owning Team 放开）；三个既有租户级守卫缺口（update_task / audit SSE /
+  docproc 读取）登记待独立安全收口。
+
+状态词汇：本节所列为 **IMPLEMENTED（分支级，未合并）**；测试证据见
+[TEAM-COLLAB Greenfield Implementation Report 2026-12-09](../reviews/TEAM-COLLAB-GREENFIELD-IMPLEMENTATION-REPORT-2026-12-09.md) §7。
