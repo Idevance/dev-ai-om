@@ -83,7 +83,22 @@
 
 ## Completion
 
-Do not mark complete until Owner decisions, Data Channel wire-freeze conditions, bilateral Runner clients/host wiring and real Runner E2E requirements are fully reconciled. R3 concurrency review is now passed (see 2026-12-08 addendum).
+### Discovery Complete
+
+This discovery Task may be closed when all of the following are satisfied:
+
+- In-scope SEM default-branch and relevant proposed-branch baselines are pinned to exact commits.
+- Platform↔SEM and SEM↔Runner contract authority, version, endpoint/DTO and lifecycle boundaries are documented with source references.
+- Relevant implementation, tests, exact-head CI and independent review evidence are recorded, distinguishing default-branch facts from Draft-PR facts.
+- Protocol gaps, validator coverage, reconciliation boundaries, risks, dependencies, unknowns and required Owner decisions are explicitly indexed.
+- The evidence report states what is not implemented or not proven, including the absence of a real Runner-to-Harness E2E path.
+- No implementation, wire-freeze, merge, deployment or runtime acceptance is implied.
+
+### Integration Accepted (downstream outcome; not this discovery Task's closure gate)
+
+Integration is accepted only through separately authorized implementation/validation work when the required protocol Owner decisions, contract validation and reconciliation gates, wire-freeze, bilateral Runner clients/host wiring, independent review, and real end-to-end evidence have passed. These outcomes are tracked by their owning later Tasks/Milestones and must not block closure of a completed read-only discovery.
+
+R3 concurrency review is recorded as passed in the 2026-12-08 addendum. This Task remains Active until the Discovery Complete criteria above are evidenced and reviewed.
 
 ## Dependencies
 
