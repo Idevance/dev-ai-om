@@ -235,3 +235,48 @@ WorkPackage progress is a derived read model, not a manually edited percentage. 
 3. **Responsibility persistence:** prefer typed Delivery responsibility-assignment tables over one polymorphic `(object_type, object_id)` table. Requirement and WorkPackage assignments have different domain invariants and should retain real FKs. Each table should preserve assignment history and enforce at most one current `accountable_owner` per object (partial unique index or equivalent transactional guard); Contributors and Reviewers are many-valued roles. The existing Product `owner_principal_id` is a useful single-owner precedent, but does not provide the complete Requirement responsibility model.
 4. **Task primary membership:** permit legacy and administrative Tasks without a WorkPackage. For a Task created as part of a WorkPackage delivery, require one primary WorkPackage association. V1 should not allow one Task to have multiple primary packages.
 5. **Milestone acceptance evidence:** add a separate, revisioned checkpoint-criteria/evidence model. Keep evidence references immutable or append-only and preserve the existing human red-line SignAcceptance gate; do not let a passing WorkPackage or Task automatically set Milestone to accepted.
+
+## 16. Source revalidation — Requirement responsibility, Outbox and related PRs (2026-12-08)
+
+This section records an additional read-only pass against AI-PM master `3354921c992171343e7c285043942ee856327588`. It does not approve implementation or change the proposed relationship model in §§13–15.
+
+### 16.1 Requirement Owner is still a distinct missing contract
+
+Repository-wide indexed searches for `requirement_owner`, `accountable_owner`, `responsibility_assignment`, `owner_principal_id`, `owner_id` and Requirement/Owner combinations returned no Requirement-specific accountable-owner field or assignment contract. The concrete `owner_principal_id` hits correspond to Product, Device and Project/initialization ownership. Artifact Service `owner_type/owner_id` is a generic artifact reference, not a Requirement responsibility assignment. The inspected Requirement DTO/application paths expose creator/updater and revision-confirmation actor, not a current accountable Requirement Owner.
+
+This supports the design gap stated above, but the search is not yet a literal exhaustive scan of every migration, trigger, relation table and legacy assignment representation. Therefore the correct finding is **no first-class Requirement Owner contract found in the inspected schema/application/API paths**, not an absolute claim that no indirect or legacy representation exists anywhere.
+
+PR #48's correction that `approve_requirement_revision` is a red-line requiring `project_owner` is an approval-authority safeguard. It does not create a Requirement Owner. Requirement accountability and the authority to confirm a revision must remain separate roles.
+
+### 16.2 Outbox runtime and wire-contract trace
+
+The runtime `pm-application::outbox::CATALOG` contains 36 event types: 21 with handlers and 15 deliberately disabled because no handler exists. The disabled set comprises two Review events, eight Requirement events and five Design/ADR/Baseline events. In particular, the eight Requirement event names are registry placeholders, not active event flows; `has_handler=false` makes them non-producible regardless of environment configuration. No WorkPackage event family is registered.
+
+The 21 active event registrations are assembled by `pm-infrastructure::outbox_handlers::register_all_handlers` plus `register_kb_pc_handlers`. The former wires TaskReady, DeliverySubmitted, RunCompleted and two Document Processing event types; the latter wires 16 KB/PC/ProjC/Intake/processing event types. Both `pm-worker` and `ai-pm-worker` call the same assembly and assert catalog consistency at startup because they share the same outbox table.
+
+Producer paths inspected include Task readiness/dependency unlock, delivery submission, Run completion, Document Processing settlement, Intake receipt/dispatch, PC and ProjC proposal/publication, KB memory approval and KB document revision publication, plus KB/PC/ProjC result/failure events. Review event emission checks `event_is_enabled` and therefore does not emit the currently disabled Review event names. Cross-service wire declarations live in `kb-pc-contracts::events::CATALOG` (16 versioned event contracts); the application catalog is the runtime handler/enablement registry. Transactional append, tenant-scoped idempotency, at-least-once delivery, retry/dead-letter and idempotent consumer requirements remain the governing mechanics.
+
+This is a source-level producer/consumer registration trace. Full field-by-field payload compatibility, replay behavior and integration tests remain implementation gates. The event model does not change the conclusion that WorkPackage needs its own future typed events and that PA-05 Activity / TaskRun telemetry are not substitutes.
+
+### 16.3 Open PR branch comparison
+
+All comparisons below use current master `3354921c992171343e7c285043942ee856327588` as the base:
+
+| PR | Head | Ahead / behind | Change scope | Consequence |
+|---|---|---:|---|---|
+| #23 Planner | `df81405646b060a7a17acbb95d14537317e0a7a9` | 21 / 103 | Documentation only | Candidate architecture, not implementation; must rebase and reconcile with current master |
+| #29 Agent orchestration | `85197ccecbc3360702590412ab6ef2f33af27c14` | 23 / 99 | Documentation only | Candidate architecture, not implementation; must rebase and reconcile |
+| #36 Product Function | `c35191165a7923ceacaf8c2b5bff1d20437e74e2` | 5 / 97 | Documentation only | Candidate Product capability model; terminology should identify PA-05 as WorkObjectEntry |
+| #48 trusted-human/MCP | `312618729a42d47b5115846f6b236496263b6050` | 39 / 1 | Code/tests/docs | Relevant security correction; currently not CI-green |
+
+PR #48 latest observed workflow run fails because Linux and Windows jobs cannot resolve the legacy `cognivance-artifact-client` dependency from the private Kellnr registry (`192.168.2.12:16444` unreachable). The public-registry job also fails its Digua crates.io lockfile verification. This indicates dependency source/lockfile convergence work is required; it does not prove a source defect in the auth changes, but CI must be green before merge. No review submission was present in the queried review list.
+
+These PR comparisons are compatibility evidence only. No PR was rebased, modified, approved or merged by this audit.
+
+### 16.4 Implementation gates retained
+
+1. Finish a literal migration/schema/trigger and assignment-table scan for Requirement ownership before finalizing its persistence shape.
+2. Complete event payload compatibility and replay/integration coverage before adding WorkPackage events.
+3. Reconcile PR #23/#29/#36 with current master before any merge decision; resolve PR #48 registry/lockfile failures and revalidate its latest head.
+4. Keep all relationship cardinalities and responsibility persistence in §§13–15 as recommendations until the Owner explicitly confirms the remaining design defaults.
+5. No schema, migration, REST/MCP command, UI, Outbox event or runtime implementation is authorized by this design audit.
