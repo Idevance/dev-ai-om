@@ -320,3 +320,11 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 - Corrected the ecosystem report: R3 concurrency review is complete; PR #28 remains Draft/unmerged and protocol-owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), protocol freeze and merge authorization remain open.
 - The documentation-side independent review is not a submitted GitHub PR review event; the GitHub reviews endpoint being empty does not negate the separate exact-head review artifact.
 - Runner Data Channel clients and host/daemon wiring remain absent from both Runner default branches. R3 PASS does not establish real Runner-to-Harness E2E.
+
+
+### 2026-12-08 — Embedded MCP / SMARK-MCP migration lineage
+
+- Re-read SMARK-MCP's pinned AI-PM source inventory and V1 architecture/roadmap. The legacy AI-PM `pm-mcp` exposes 26 tools but is not a portable gateway: handlers hold PgPool, direct SQL and `pm-application` coupling.
+- Ten legacy Run/Runner ACP tools lacked REST/service API faces at the inventory's pinned AI-PM SHA `43c83d07`; Phase 3 requires upstream API work, not handler copying.
+- SMARK-MCP main remains architecture/design; PR #10 is a Draft health/readiness shell without MCP route, auth edge, upstream adapter or business tools.
+- Coexistence remains explicit: AI-PM `/mcp` continues to serve desktop Agents and Runner until a later migration review. Refreshed the ecosystem chronology to preserve this extraction boundary.
