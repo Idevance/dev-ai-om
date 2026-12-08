@@ -118,7 +118,7 @@ It does not prove:
 
 ### 4.2 Link validity and historical provenance
 
-For a new Project-originated implementation/evidence assertion, require an active Product–Project link at the assertion time unless an explicit Owner-approved exception exists.
+For a new Project-originated implementation/evidence assertion, require an active Product–Project link at the assertion time. In V1, Product and Project must belong to the same Team and Tenant. Any active human Team Member of that owning Team may create or withdraw the association; Product Owner ∩ Project Owner dual-authorization is superseded by the Team-wide collaboration baseline. The link remains auditable and historical; it is not an access grant.
 
 For historical imported evidence:
 - preserve the source Project and source event time;
@@ -287,6 +287,8 @@ The following is the recommended V1 policy package. These are proposals for Owne
 
 **Product–Project link semantics**
 - A Product–Project link is an association and a routing/context hint, not a grant, ownership transfer or proof that all Project facts belong to the Product.
+- Product and Project must share the same owning Team in V1. A cross-Team legacy link is a reconciliation conflict, not an authorization bridge.
+- Any active human Team Member of the shared owning Team may create or withdraw the link. The earlier P4-02 dual-owner write-authorization intersection is superseded for ordinary association maintenance; Team/Tenant integrity, Product lifecycle, active-link state, immutable history and audit remain.
 - Product PC read access is Product-owned and does not require an active Project link.
 - New Project-originated evidence or implements assertions require an active Product–Project link at assertion time.
 - Link withdrawal blocks new contribution assertions through that link; it does not erase previously published Product cognition or historical evidence. Current coverage may be marked stale/inactive.
@@ -308,7 +310,7 @@ This proposal does not authorize:
 - Migrating historical PC data or rewriting ProjC references.
 - Publishing Product Cognition or approving implementation relationships.
 
-The Product approval authority boundary PC-PROD-14A–14C is approved. The remaining Owner decision is to approve or amend the PC-PROD-15A–15F recommendations above. After that, the next design stage is the physical/API/event contract, still without implementation authorization.
+The historical Product approval authority decision PC-PROD-14A–14C was approved under the earlier Product-Member-only model and is superseded as a target access rule by the Team-wide baseline. The PC-PROD-15A–15F context/reference recommendations have been adopted for target design under Owner delegation. The next design stage is the physical/API/event contract, still without implementation authorization.
 
 
 ## 11. Owner direction update — Team-wide context and access
@@ -340,4 +342,4 @@ On 2026-12-08, the Owner delegated the detailed context/reference design to the 
 - 15E: Product PC events are Product-addressed; origin Project is provenance only.
 - 15F: Product–Project links are association/provenance, not access grants; active link is required for new Project-originated implementation/evidence assertions, not for Team Members to read Product PC.
 
-This is a target design baseline only. It does not authorize API/schema/event changes, database inventory, migration, source implementation, publication or deployment.
+This is a target design baseline only. It supersedes the earlier P4-02 dual-owner write-authorization intersection for ordinary same-Team link maintenance, but retains the same-Team boundary and immutable link history. It does not authorize API/schema/event changes, database inventory, migration, source implementation, publication or deployment.
