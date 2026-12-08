@@ -4,7 +4,8 @@
 - Review type: author-side static design review and cross-document reconciliation
 - Independence: **NOT INDEPENDENT** — performed by the design author; does not satisfy the independent PostgreSQL review gate
 - Reviewed baseline:
-  - DEV-PLAN-004 V0.4, latest reviewed blob at the time of review: `91ac2d80ce02e8f8d77165f8862c91cc1675c3dd` before the final trigger-privilege amendment; latest amendments are recorded in the following commits: `e39a7cd`, `233333c`, `0ac48fc`, `4ecf197`, `6b9ff65`
+  - DEV-PLAN-004 V0.4, final reviewed blob for this static pass: `54c846bd30a68f95956621c4d2153b6433ab515c` (mainline commit through `65c7c489f4c56463d717489741bbf099d30b6ec5`)
+- DEV-PLAN-003 V0.3, final reviewed blob: `8d2f0e13e0687e5345cbff2220f3c1e81ee838a8`
   - DEV-PLAN-003 V0.3, updated in this review at commit `c143fae8ff7a6ea975116949b9a4c414089333a6`
   - DEV-PLAN-005 V0.5 and DEV-PLAN-006 V0.2 as owner-approved semantic/service baselines
   - DEV-DECISION-003 §§17, 23–30, including §30 required-criterion rule
