@@ -301,7 +301,7 @@ All read models must enforce tenant/project visibility at the source query and o
 
 The following items are deliberately not silently decided here:
 
-1. **WorkPackage lifecycle transition graph:** exact permitted transitions, especially reopening from `outcome_achieved`, cancellation and supersession preconditions.
+1. **WorkPackage outcome reopening semantics — business rule resolved by Owner (2026-12-08):** `outcome_achieved` is evidence-backed for the current WorkPackage Revision; no direct status rollback is allowed. Reopening requires an explicit authorized operation, reason and audit record. If evidence becomes invalid, preserve the historical outcome and evidence, record the invalidation/retraction, and require explicit reopening before resuming work. If scope changes, create a new immutable WorkPackage Revision; never rewrite the revision that achieved the prior outcome. The exact full lifecycle transition graph and cancellation/supersession preconditions remain technical design work.
 2. **Evidence validity/invalidation:** source adapter registry, authority freshness rules, append-only retraction representation, and behavior if evidence is later revoked.
 3. **Outcome evaluation:** exact verification kinds/operators and whether evidence may satisfy more than one criterion; deterministic evidence-set identity/hash.
 4. **Milestone acceptance baseline governance:** exact command/proposal type and which existing approval mechanism approves a new acceptance baseline. The final acceptance itself remains the existing SignAcceptance red line.
