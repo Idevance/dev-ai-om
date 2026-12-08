@@ -306,10 +306,16 @@ The current `delivery.milestone` row already has a revision used by optimistic c
 
 Add:
 
+**Extend `delivery.milestone`**
+- Add nullable `current_acceptance_revision_id` with a composite FK to a revision belonging to the same Milestone.
+- Update this pointer with the Milestone optimistic revision/CAS in the same transaction that creates a new acceptance baseline.
+- Existing Milestones receive an initial `legacy_unconfigured` acceptance revision during backfill; this is not an accepted baseline and cannot be used to sign acceptance until required criteria are explicitly authored and approved.
+
 **`delivery.milestone_acceptance_revision`**
 - `id, tenant_id, project_id, milestone_id, acceptance_revision_no`
-- `change_reason, created_by, created_at, content_hash`
-- immutable; unique per Milestone and revision number.
+- `baseline_status` (`draft / approved / superseded`), `change_reason, created_by, created_at, content_hash`
+- immutable content; lifecycle metadata may transition only through a guarded, audited approval/supersession operation.
+- unique per Milestone and revision number; the Milestone current pointer must reference a baseline in an eligible status.
 
 **`delivery.milestone_acceptance_criterion`**
 - `id, tenant_id, project_id, milestone_id, acceptance_revision_id`
