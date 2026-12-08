@@ -7,6 +7,8 @@
 - Task Type: DESIGN
 - Target: luqizheng/ai-pm architecture/development docs
 - Authorization: **Not Authorized** — registered design proposal only; no implementation or cross-project contract change
+- Last Updated: `2026-12-09`
+- Execution Links: None — dependent discovery task has not been dispatched
 
 ## Objective
 
