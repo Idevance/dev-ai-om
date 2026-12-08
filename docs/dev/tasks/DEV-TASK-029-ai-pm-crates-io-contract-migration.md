@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-029`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION + VALIDATION + DOCUMENTATION**
-- Status: **Blocked / Paused by Owner (2026-12-08); not authorized to resume**
+- Status: **Blocked**
+- Authorization: **Suspended** — paused by Owner on 2026-12-08; resumption requires a new explicit Owner authorization
+- Last Updated: `2026-12-09`
+- Execution Links: [AI-PM issue #54](https://github.com/Idevance/ai-pm/issues/54); branch `deps/ai-pm-54-registry-contracts` at last recorded commit `c77c4cad86336b70aab8ad51696435ae122bc6f5`
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
 - Upstream repositories: `Idevance/sem`, `Idevance/artifact-service`
