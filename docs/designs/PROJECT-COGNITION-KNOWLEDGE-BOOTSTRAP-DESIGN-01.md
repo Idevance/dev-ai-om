@@ -299,13 +299,13 @@ No additional product decision is implied beyond the six confirmations above. Th
 
 ## 11. Implementation gates
 
-A follow-on implementation Task may be proposed only after:
+Source implementation under the active DEV-TASK-028 may begin only after:
 
-- Owner accepts the bootstrap contract and resolves or explicitly defers D-01–D-06.
-- Current ai-pm default branch and migrations are re-audited; runtime commit/migration drift is not treated as code truth.
-- The no-migration audit-log retry design is validated against the implementation checkout, or a focused schema/operation proposal is submitted for separate Owner approval if it is insufficient.
-- Read-model derivation is mapped to actual S01 InitItem sources and tested for tenant isolation.
-- Legacy route policy is explicit enough to avoid accidental new data accumulation or dual authority.
+- The revised Design-01 / Validation-01 and independent review content are accepted and present on the documentation base (PR #28 and stacked PR #29 handled in order, or equivalent Owner-approved integration).
+- The implementation checkout is re-audited against its exact HEAD and applied migration state.
+- The no-migration audit-log retry design is validated against the implementation checkout, including audit schema, trigger/RLS and write authorization; if insufficient, a focused schema/operation proposal receives separate Owner approval before any migration work.
+- Read-model derivation is mapped to actual PC/ProjC/KB source records and tested for tenant/project isolation.
+- The current Verify auto-intake behavior is reconciled with the human selected/confirmed commit contract.
 - Independent review has no unresolved P0/P1 finding.
 
-Implementation remains gated by the documentation-base condition in DEV-TASK-028. This draft itself does not authorize source edits, migrations or runtime writes.
+The six Owner decisions D-01–D-06 are already confirmed and are not reopened by these technical gates. This draft itself does not authorize source edits, migrations or runtime writes.
