@@ -1,9 +1,9 @@
 # DEV-PLAN-006 — WorkPackage Evidence and Outcome Physical Model V0.2
 
-- Status: **PROPOSED PHYSICAL MODEL — NOT APPROVED — NOT EXECUTABLE DDL**
+- Status: **OWNER-APPROVED PHYSICAL-MODEL DIRECTION — NOT EXECUTABLE DDL — NOT IMPLEMENTATION AUTHORIZATION**
 - Version: 0.2
 - Date: 2026-12-08
-- Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Owner-approved
+- Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — superseded for WorkPackage inventory count by this approved 18-table extension
 - Application-service authority: [DEV-PLAN-005 V0.5](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) — Owner-approved under [DEV-DECISION-003 §28](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md)
 - Existing physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not approved
 - Source evidence: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
@@ -318,7 +318,7 @@ Four proposed additional tables:
 - `work_package_outcome_evaluation_criterion`
 - `work_package_outcome_evaluation_evidence`
 
-This is a proposed expansion from 14 to 18 tables. It is not approved by DEV-PLAN-002 V1.1 or DEV-PLAN-005 V0.5. The Owner must separately approve the logical inventory change before these additions are frozen into DEV-PLAN-004 or implemented.
+This is the Owner-approved expansion from 14 to 18 WorkPackage-related tables under DEV-DECISION-003 §29. DEV-PLAN-002 V1.1 remains the historical 14-table baseline; DEV-PLAN-006 V0.2 is its approved additive extension. The detailed DDL/constraint blueprint must be consolidated into DEV-PLAN-004 and independently reviewed before executable DDL freeze or implementation.
 
 ## 11. Open technical gates
 
@@ -356,9 +356,11 @@ This is a proposed expansion from 14 to 18 tables. It is not approved by DEV-PLA
 
 ## 14. Approval and implementation boundary
 
+- Owner approval: DEV-DECISION-003 §29, confirming the 14→18 logical inventory expansion and V0.2 physical-model direction.
+
 - DEV-PLAN-005 V0.5 is Owner-approved as an application-service design baseline under DEV-DECISION-003 §28.
-- DEV-PLAN-002 V1.1 remains the approved 14-table logical persistence baseline.
-- This DEV-PLAN-006 V0.2 is **proposed only** and does not amend that baseline.
+- DEV-PLAN-002 V1.1 remains the original approved 14-table logical baseline.
+- DEV-PLAN-006 V0.2 is Owner-approved under DEV-DECISION-003 §29 as the additive 14→18 table physical-model direction.
 - DEV-PLAN-004 V0.2 remains proposed and not approved.
 - No source code, SQL, migration, API, MCP, UI or Outbox runtime was changed.
 - No migration number was allocated.
