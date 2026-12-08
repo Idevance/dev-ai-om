@@ -44,7 +44,30 @@ The product rename has moved the public Rust SDK target prefix from the historic
 
 These are independent repository changes. Do not merge consumers ahead of the corresponding package changes without the temporary source patch/registry plan. Do not publish crates or create releases merely because rename PR CI is green. The npm package `@cognivance-sem/ops-client` is not a Rust SDK and remains outside the current Rust crate rename scope documented by SEM PR #36.
 
-## 4. Important distinctions
+## 4. Brand migration residuals
+
+The Organization/repository mapping is now Idevance, and the SDK migration PRs use the `idevance-` prefix. Product-facing source documentation is not yet fully aligned:
+
+| Repository | Current default-branch evidence | Residual |
+|---|---|---|
+| AI-PM | README heading and product description still say Cognivance; main Cargo dependencies still use historical `cognivance-sem-*` and `cognivance-artifact-client` names | AI-PM consumer migration exists on `fix/idevance-sdk-dependencies`, 4 commits ahead / 0 behind, not yet a PR |
+| SEM | README still uses Cognivance brand and former personal-account repository paths; main workspace still references historical SDK crate names | PR #36 renames SDK crates, but its scope explicitly leaves brand prose and the TypeScript package `@cognivance-sem/ops-client` unchanged |
+| Artifact | README still uses Cognivance brand/former repository paths; main Cargo repository metadata and SDK names remain historical | PR #36 updates SDK package/import/repository metadata; it intentionally leaves compose project name, OpenAPI title and historical docs for a separate branding pass |
+| Runner / Windows | README title remains `smark-window-runner` | Product-facing repository documentation needs Idevance identity alignment |
+| Runner / Linux | README title remains `smark-linux-runner` and refers to the Cognivance ecosystem | Product-facing repository documentation needs Idevance identity alignment |
+| LMMS | Repository is `infra`; README still describes generic “Coder Micro Services” | Project identity and README alignment remain open |
+
+These are observed documentation/metadata facts, not a statement that every internal identifier must be renamed.
+
+### Recommended migration boundary
+
+- **Align now:** public README/product descriptions, organization/repository links, published Rust SDK package names/imports, external integration documentation and release-facing package metadata.
+- **Preserve unless separately approved:** internal service IDs, database schemas/table names, Docker Compose project names, private workspace crate names, historical migration IDs, npm package scopes and deployment resource names where renaming creates compatibility or operational risk.
+- **Require an explicit impact review:** any identifier used by deployed consumers, persistent data, automation, DNS, package registries or operator runbooks.
+
+This boundary is a recommendation, not a completed architecture decision. The product owner must confirm whether the Idevance rebrand is documentation/public SDK only or also includes internal technical identifiers.
+
+## 5. Important distinctions
 
 - A source pin identifies what was inspected; it is not a release version.
 - An open PR is not merged implementation, even when its CI is green.
@@ -53,7 +76,7 @@ These are independent repository changes. Do not merge consumers ahead of the co
 - The current source pins do not establish that the deployed service versions match the repositories.
 - Product-level PC and product-wide KB ownership remain architecture gaps in the inspected AI-PM implementation.
 
-## 5. Next work
+## 6. Next work
 
 1. Complete independent review and merge decisions for SEM #36 and Artifact #36; then publish the new package identities under the separately approved release process.
 2. Open/review the AI-PM consumer dependency branch after confirming both SDK publication/registry readiness and the temporary `[patch.crates-io]` removal plan.
