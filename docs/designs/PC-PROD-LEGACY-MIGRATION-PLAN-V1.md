@@ -91,6 +91,8 @@ The PC body-authority audit is also material: at the pinned source baseline, `pc
 
 Detailed physical dependency and table treatment: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md). It records the 18-table disposition, 79-FK dependency graph, unique constraints, trigger invariants and proposed target build order.
 
+Source consumer impact: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md). It identifies the Project-bound service, retrieval, AI-context, visibility and event-contract paths that must be Product-aware.
+
 ## 3. Migration strategy alternatives
 
 | Strategy | Description | Advantages | Risks / costs | Assessment |
