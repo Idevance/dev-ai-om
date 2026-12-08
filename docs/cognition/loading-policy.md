@@ -36,7 +36,10 @@ For each feature, assemble a compact context packet:
 - For reusable knowledge, use KB published revisions; draft/proposal content must be labeled as non-authoritative.
 - If sources conflict, report the conflict. Do not silently choose the most convenient version.
 - Never treat a model-generated summary, unmerged PR, Draft document or speculative relationship as approved truth.
-- Enforce project/tenant access policy before retrieving any data. Cross-project data is deny-by-default unless explicitly authorized by the applicable policy.
+- For human users, enforce tenant and owning-Team boundaries before retrieval. An active human Team Member may retrieve relevant data across Projects owned by that Team without separate Project Member grants.
+- Product Member and Project Member rows are not ordinary read ACLs. They remain responsibility/assignment metadata.
+- AI Agents and service principals do not inherit the human's Team-wide visibility. Their retrieval and tool access remain limited to explicit Project assignment/binding and approved execution capabilities.
+- Cross-Team and cross-Tenant retrieval is denied by default. A Product–Project link is a semantic association, not an access grant.
 
 ## Minimum consistency checks before proposing a feature
 
@@ -48,6 +51,13 @@ For each feature, assemble a compact context packet:
 - Are there open PRs, branches or known implementation gaps that conflict?
 - Does the proposal alter product scope, data authority, security, permissions or lifecycle?
 - What human decisions/approvals are required?
+
+## Human and Agent access distinction
+
+- Human collaboration scope: all Products and Projects owned by the active Team membership, subject to tenant isolation.
+- Agent execution scope: explicit Project binding/assignment; no automatic expansion to all Team Projects.
+- Formal PC/KB confirmation: active human Team Member only; AI/service principals may propose but may not confirm or publish.
+- Protected Team/Tenant administration, credentials, destructive operations and external sharing retain their dedicated controls.
 
 ## Fail-closed behavior
 
