@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [M0 Baseline Refresh — 2026-12-08](M0-baseline-refresh-2026-12-08.md) — current seven-repository source anchors, open PR inventory, exact-head CI/review observations, M0 exit gaps and gated next steps.
+
 - [Ecosystem Evidence Inventory and Baseline Refresh (2026-12-08)](ecosystem-evidence-inventory-2026-12-08.md) — pre-dev-ai-om chronology, PA-07/Artifact/SEM code-disposition history, legacy Runner and embedded MCP migration boundaries, SEM R3 review status, Artifact public-release gates, LMMS 1.9.0 publication qualification and exact-head CI refresh.
 
 - [AI-PM Current State Baseline（2026-12-06）](current-state.md) — DEV-GOAL-001 初始仓库与管理状态基线；历史快照，覆盖范围和未验证项见正文。
