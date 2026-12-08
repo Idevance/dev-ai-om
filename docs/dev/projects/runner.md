@@ -25,7 +25,7 @@ Runner owns host-local Agent process launch, supervision, containment, lifecycle
 
 ## Current status — 2026-12-08
 
-The platform implementations are at different maturity levels. See the source-pinned [Runner Source Audit](../audits/2026-12-08-runner-source-audit.md).
+The platform implementations are at different maturity levels. See the source-pinned [Runner Source Audit](../../audits/2026-12-08-runner-source-audit.md).
 
 - **Windows** — `main @ 1203a07472177485f56e3d086225e2fc8f06b460`. REWRITE-01 local Desktop Agent / Supervisor implementation is reported complete: C#/.NET 10 + WPF, Windows Job Objects, two-phase launch, per-execution workspace, stdout/stderr capture, MCP bootstrap descriptor, JSONL journal, tray/operator UI and resource telemetry. The implementation disposition reports 89 Core + 143 Windows tests passing. This is not independent review or latest-HEAD CI proof. SEM enrollment/WSS and AI-PM delegated-grant integration remain gated; interactive real-machine click-through evidence and independent review are pending in the disposition.
 - **Linux** — `main @ 59380b34a1fdeb2d187099718250fb8d8927a37e`. Rust process supervision now includes launch-before-exec, verified per-execution cgroup v2 containment, durable journal, restart reconciliation and two-phase terminal cleanup. The 2026-12-08 report records four real-kernel cgroup v2 acceptance tests passing and one successful GitHub Actions workflow on the audited commit. The report is marked READY_FOR_INDEPENDENT_REVIEW, not approved. systemd `Delegate=yes` service-level acceptance remains unexecuted; SEM identity/dispatch and provider E2E remain gated.
@@ -42,7 +42,7 @@ The platform implementations are at different maturity levels. See the source-pi
 
 ## Evidence
 
-- [Runner source audit — 2026-12-08](../audits/2026-12-08-runner-source-audit.md)
+- [Runner source audit — 2026-12-08](../../audits/2026-12-08-runner-source-audit.md)
 - [Windows README](https://github.com/Idevance/window-runner/blob/main/README.md)
 - [Windows REWRITE-01 disposition](https://github.com/Idevance/window-runner/blob/main/docs/architecture/REWRITE-01-DISPOSITION.md)
 - [Linux README](https://github.com/Idevance/linux-runner/blob/main/README.md)
