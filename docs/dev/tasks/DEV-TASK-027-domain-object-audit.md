@@ -195,3 +195,11 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Verify Requirement event family is registered but not currently enabled/handled.
 - [x] Verify no WorkPackage event family is currently registered.
 - [ ] Trace all current producer/consumer handlers and event payload versions for complete cross-domain impact remains open.
+### Recommended defaults recorded
+
+- [x] Propose WorkPackage `outcome_achieved` separately from optional formal human `accepted` decision; Milestone remains the normal formal phase acceptance boundary.
+- [x] Recommend DAG child-package sharing with deduplicated evidence aggregation.
+- [x] Recommend typed Requirement / WorkPackage responsibility-assignment tables with one active accountable Owner and historical assignments.
+- [x] Recommend one primary WorkPackage per delivery Task; legacy/administrative Tasks may remain unassigned.
+- [x] Recommend Milestone-owned revisioned acceptance criteria/evidence while preserving human red-line sign-off.
+- [ ] Owner confirmation of these defaults remains pending; they are design recommendations, not implementation authorization.
