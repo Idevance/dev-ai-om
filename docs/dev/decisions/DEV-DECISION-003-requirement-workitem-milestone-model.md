@@ -306,3 +306,57 @@ These PR comparisons are compatibility evidence only. No PR was rebased, modifie
 ### 17.3 Approval scope and remaining verification
 
 This Owner decision establishes the V1.0 domain design baseline. It does **not** authorize schema/migration/API/MCP/UI/Outbox code changes, production rollout, or merge of any PR. Before implementation planning is finalized, complete the remaining exhaustive schema/migration/trigger scan for Requirement ownership and assignment patterns, field-level Outbox contract/replay audit, and current-master semantic reconciliation of related PR proposals. Any technical constraint that makes a confirmed rule unsafe or impossible must be raised as a new explicit decision request rather than silently weakening the baseline.
+
+
+## 18. Exhaustive migration/schema responsibility scan — evidence and implementation implications (2026-12-08)
+
+### 18.1 Scan scope and source pin
+
+The current AI-PM `master` ref was re-read and pinned to `3354921c992171343e7c285043942ee856327588`. Its recursive Git tree contains 4,258 entries and **62 SQL migration files** (`0001_baseline.sql` through `0062_project_lifecycle_deleted.sql`). All 62 migration files were retrieved and searched for Requirement, Milestone, WorkPackage/WorkItem, owner, responsibility, assignment, assignee, principal, approval, confirmation and acceptance-criterion structures. The baseline table definitions, relevant constraints/FKs, and current Requirement request/read DTOs were also inspected.
+
+### 18.2 Definitive Requirement ownership result
+
+The baseline `delivery.requirement` columns include `created_by` and `updated_by`, but no accountable/owner principal. `delivery.requirement_revision` includes `created_by` and legacy `approved_by`; `delivery.requirement_confirmation` records `human_principal_id`, revision, action, reason and confirmation time. `delivery.requirement_acceptance_criterion` includes criterion verdict actor/time and creator. These are authorship, revision authorship, confirmation authority and criterion verdict facts; none represents a current Requirement Owner.
+
+Current `CreateRequirementRequest` accepts code/title/description/type/priority/markdown and proposal-level finding IDs, but no owner. `RequirementEntry` exposes identity, lifecycle, revision and timestamps, but no owner. Searches of the current application/API source found no Requirement-specific responsibility command or read contract.
+
+No migration in the 62-file chain creates a Requirement Owner or Requirement responsibility-assignment table. No relevant trigger or FK encodes such ownership. This closes the earlier qualification: **the inspected complete migration chain and current Requirement API/application DTOs contain no first-class Requirement Owner persistence or contract.**
+
+### 18.3 Existing owner-like structures — not reusable as Requirement ownership
+
+| Existing structure | Semantics | Why it is not Requirement responsibility |
+|---|---|---|
+| `core.project_member` role `owner` | Project governance membership | Project-level, not Requirement-level; multiple membership rows are allowed. |
+| `core.approver_grant` | Project-scoped approval permission grant | Authorization to approve, not business accountability; revocable grant. |
+| `core.team_member` role `owner` | Team membership; composite key (team, principal) | Organizational ownership; permits multiple owners. |
+| `core.product_member` role `owner` | Product membership; composite key (product, principal) | Product ownership; permits multiple owners. |
+| `devenv.device.owner_principal_id` | One device owner principal | Device lifecycle/security ownership; not a reusable domain assignment model. |
+| `delivery.task.assignee_id` | Task execution assignee | Execution responsibility, not Requirement or WorkPackage accountability. |
+| `requirement_confirmation.human_principal_id` / `requirement_revision.approved_by` | Revision confirmation actor / legacy approval column | Decision evidence, not ongoing responsibility. |
+| `pc.relationship_type.owner_domain` | Domain authority allowed to confirm a relationship type | Domain-level relationship governance; not object ownership. |
+
+No generic responsibility assignment table was found. This supports the confirmed decision to introduce typed `requirement_responsibility` and `work_package_responsibility` records rather than overloading any existing structure.
+
+### 18.4 Related existing constraints and gaps
+
+- `delivery.task.milestone_id` is nullable and references `delivery.milestone(project_id,id)`; a Task can point to at most one Milestone. This is not a Milestone↔WorkPackage contribution relation.
+- `delivery.task_requirement` is revision-pinned and keyed by `(task_id, revision_id)`; it is Task execution-basis traceability, not WorkPackage Requirement coverage. Its project-scoped FK structure is a useful precedent, but its key shape should not be copied blindly.
+- `delivery.task_dependency` is a separate Task execution graph. Its cycle/ordering semantics must not be reused as WorkPackage decomposition or Milestone contribution.
+- Requirement and Task have separate acceptance-criterion tables. Milestone has no dedicated acceptance-criterion/evidence table in the migration chain; its current row is limited to identity/project/name/planned_at/status/revision/tenant.
+- `core.work_item` / `core.work_item_relation` are PA-05 registry and generic Activity/relationship projection. They are not typed Delivery aggregates. Their generic relation rows do not provide the confirmed WorkPackage constraints (typed revision pins, same-project composite ownership, DAG cycle control, role cardinality, effective-dated responsibility).
+- Existing task creation/read/command DTOs do not carry a WorkPackage identifier. The confirmed “new delivery Task must have one Primary WorkPackage” rule therefore requires a staged contract transition; it cannot be made a NOT NULL column immediately while historical Task rows and existing producers remain.
+
+### 18.5 Implementation constraints derived from the confirmed baseline
+
+1. Add Delivery-owned WorkPackage aggregate and typed relationship/assignment records additively; do not mutate `core.work_item` into the aggregate.
+2. Use project- and tenant-scoped composite FK/unique anchors for typed links, following the stronger existing Delivery patterns. Cross-domain KB/PC/ProjC links remain through domain contracts/evidence, not cross-schema business FKs.
+3. Enforce one current Accountable Owner per Requirement/WorkPackage with a transactional guard and partial uniqueness (or equivalent safe temporal model); preserve assignment history, actor, reason and effective interval. Contributors and Reviewers remain multi-valued.
+4. Enforce WorkPackage decomposition DAG acyclicity transactionally under project-scoped serialization/locking; reject self-edge and cycles. Deduplicate child WorkPackages by stable identity in all aggregate progress queries.
+5. Enforce at most one Primary WorkPackage per Task with a unique task-side constraint. New delivery Task creation must provide a valid same-project Primary WorkPackage after the new aggregate and API flow are deployed. Keep historical/administrative Task rows nullable and explicitly classify administrative creation paths.
+6. Do not enforce the new Task requirement at the DB column level until backfill/classification and all Task creation producers are reconciled. Recommended rollout: schema additive + nullable relation; WorkPackage creation/read path; AI-PM planner creates package before or atomically with delivery Tasks; update REST/MCP and all internal producers; observe and repair unassigned new delivery Tasks; then enforce application-level hard gate and DB constraint only for classified delivery Tasks.
+7. Add revisioned Milestone acceptance criteria/evidence and protected human acceptance command; preserve existing `SignAcceptance` revision guard and audit semantics.
+8. Progress remains a derived read model; do not add a mutable manually maintained percentage as authority.
+
+### 18.6 Status
+
+The complete 62-migration scan closes the Requirement Owner schema-absence question for the current master baseline. The five Owner-confirmed Domain Model V1.0 defaults remain authoritative. Remaining implementation-readiness work is API/command producer inventory for staged Task enforcement, detailed constraint/index design, event payload/replay audit and implementation sequencing. This is still design/audit work; no code or database change is authorized.
