@@ -3,7 +3,7 @@
 - Goal: DEV-GOAL-001
 - Task: DEV-TASK-002
 - Observed: 2026-12-07
-- Status: Initial investigation complete; independent review and owner gates remain open
+- Status: Discovery evidence refreshed; R3 review passed; protocol Owner gates and integration acceptance remain open
 - Repositories: luqizheng/smark-sem, luqizheng/ai-pm
 - Coverage: default-branch README, selected architecture/protocol files, PR metadata/diffs/reviews/CI and AI-PM source. Not a fresh-clone build, penetration test or production deployment audit.
 
@@ -111,3 +111,23 @@ Classification: P1 risk candidate, not yet a reproduced defect. Required next ac
 ## 9. Authorization and limitations
 
 This report is read-only. No source code, migration, protocol schema, Runner branch, PR, release or deployment was changed. It is not an independent security review, production-readiness approval, wire-freeze or end-to-end acceptance.
+
+## 2026-12-08 discovery evidence refresh
+
+The following exact-head observations supersede earlier PR #28 status statements above where they conflict:
+
+- SEM main remains at `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`.
+- SEM PR #28 exact head is `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` (Open / Draft / unmerged).
+- R3-01 claim/release lock-order and deadlock review: PASS.
+- R3-02 per-Runner resource-report retention concurrency review: PASS.
+- Exact-head CI run [47859635196](https://github.com/luqizheng/smark-sem/actions/runs/47859635196) and contract validation run [47859635294](https://github.com/luqizheng/smark-sem/actions/runs/47859635294) succeeded.
+- Independent review evidence is recorded in [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md) and implementation record [DEV-TASK-023](../tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
+- These results establish R3 review/CI on the exact PR head only. PR #28 remains Draft/unmerged; protocol Owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), wire-freeze and merge remain open. Linux/Windows Data Channel clients and host/daemon wiring remain absent; real Runner-to-Harness E2E remains unproven.
+
+### Discovery completion boundary — Owner-approved 2026-12-08
+
+The Owner approved the distinction between **Discovery Complete** and **Integration Accepted**. For this read-only Task, Discovery Complete requires pinned branch baselines, documented Platform↔SEM and SEM↔Runner authority/version/endpoint/lifecycle boundaries, source/test/exact-head CI/review evidence, and explicit protocol gaps, validator/reconciliation coverage, risks, dependencies, unknowns and Owner decisions.
+
+Protocol wire-freeze, implementation PR merge, bilateral Runner clients/host wiring, deployment and real E2E belong to separately authorized downstream integration work. They are not prerequisites for closing a completed discovery. This addendum does not change Task status or authorize any integration action.
+
+See the [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md) for the cross-repository source/test/CI evidence consolidation.

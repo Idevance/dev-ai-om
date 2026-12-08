@@ -294,3 +294,36 @@ The following links provide direct access to the GitHub objects underlying the P
 - PR #34/#33 CI failures: [PR #34](https://github.com/luqizheng/ai-pm/pull/34), [PR #33](https://github.com/luqizheng/ai-pm/pull/33), [PR #27](https://github.com/luqizheng/ai-pm/pull/27), [PR #26](https://github.com/luqizheng/ai-pm/pull/26), [PR #24](https://github.com/luqizheng/ai-pm/pull/24). Workflow details and exact job conclusions must be re-queried before remediation; this index does not certify their current status.
 
 A source link identifies the evidence location, not the conclusion by itself. All reported risks remain at the confidence level stated in the relevant section; in particular, the SEM submit/claim race is a candidate until reproduced deterministically.
+
+
+## 2026-12-08 M0 evidence and risk-disposition refresh
+
+This addendum supplements the 2026-12-06 initial discovery snapshot; it does not rewrite historical observations. The current seven-repository default-branch refs were re-read on 2026-12-08 and still resolve to the same SHAs recorded in the [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md). The matrix now links material AI-PM domain claims and cross-repository claims to exact source files, test sources, PRs and workflow observations. Test source inspection is not a test execution result.
+
+### Risk disposition
+
+| Initial risk | 2026-12-08 evidence-backed disposition | Owning downstream area / remaining uncertainty |
+|---|---|---|
+| D-01 PR governance / integration graph | [M0 Baseline Refresh](M0-baseline-refresh-2026-12-08.md) reconciles selected Open/Draft PRs, exact heads, workflow results and review dispositions across seven implementation repositories. The seven default-branch refs were rechecked and unchanged. | M0 baseline is substantially established; a full non-PR branch/worktree inventory and final disposition of every open PR remain outside this snapshot. |
+| D-02 PC Markdown-template conflict | AI-PM PR #33 and #34 remain competing/overlapping Draft proposals against an older base, with failed exact-head CI in the baseline refresh. Neither is accepted as main implementation. | M1 / PC governance: reconcile schema migration numbering, template contract and validation path before selecting an implementation. |
+| D-03 CI health | Current evidence distinguishes mainline from Draft PR checks: AI-PM PR #48 PA-08 failed; SEM PR #28 exact-head R3 checks passed but remain Draft; Artifact PR #34 checks passed but remains Draft with COMMENTED review; Artifact main fmt failed; empty CI queries are not green. | M0 records the evidence. Root-cause remediation and CI portability work belong to owning repository Tasks/Milestones. |
+| D-04 Execution authority / exactly-one-executor | SEM PR #28 R3 review and exact-head CI are positive branch evidence only. Both Runner main branches still lack Data Channel clients and host/daemon wiring. AI-PM → SEM → Runner → Harness → receipt/reconciliation E2E remains unproven. | M2/M3/M4. The AI-PM submit/claim race candidate remains a separate deterministic test/reconciliation item; do not certify exactly-one-executor yet. |
+| D-05 MCP authorization / human-only approval | AI-PM master registers 26 tools. The current cpk channel requires PM_MCP_READ plus mapped per-tool permissions; human JWT uses activation/membership checks. The source inventory classifies two MCP confirm/veto tools as human-only exposure defects; trusted REST/UI remains the intended formal approval path. | M1/M6: remove the defect from any gateway catalog and prove tool-level permission, audit attribution and human-only boundaries. SMARK-MCP is still design plus a Draft shell, not a migrated gateway. |
+| D-06 Delegated execution grant | AI-PM Artifact signer currently performs RS256 signing without a durable issuance/revocation ledger binding delegation ID to JTI/expiry. DEV-TASK-020 owns the design gap; no production ledger is claimed. | M5/M8: design, authorize and implement persistent issuance/revocation only under a separately approved Task. |
+| D-07 Delivery / provenance | Artifact Service main has immutable version and API/worker foundations; AI-PM has Artifact adapters and Delivery/Review read models. Artifact readiness, Task delivery, review verdict and human acceptance are separate facts; the complete business chain is not proven. | M5: non-Git delivery, delegation lifecycle, artifact-to-delivery provenance and human acceptance E2E remain. |
+| D-08 Planner / AI Collaboration | Task Plan decomposition and conversation/context/envelope source/test paths exist. The conversation reply producer is default-off; generic free-text-to-card conversion and provider-enabled end-to-end conversation execution are not established. | M1: prove bounded context, permissions, producer flag and outcome-driven replanning in a real environment. |
+| D-09 Runtime / deployment | Source configuration references do not prove deployed images or services. AI-PM full-dev Compose allows internal HTTP for JWKS/File Service when ARTIFACT_ALLOW_INTERNAL_HTTP=true; this is not TLS. | M8: registry image presence, target-host deployment, TLS/network posture, migrations and live user journeys remain Unknown pending authorized runtime evidence. |
+| D-10 LMMS version alignment | LMMS v1.9.0 source tag/changelog and AI-PM internal Kellnr lock resolution are evidenced. GitHub Release v1.9.0 object and deployed service/image version remain unverified. | M5/M8: reconcile source tag, registry package, Harbor image and runtime inventory without reading secret values. |
+| D-11 Cognition / retrieval authority | KB, PC and ProjC are distinct; core project-scoped lifecycle paths exist. Unified retrieval is partial, KB retrieval path is incomplete in the audited V1 path, vector/embedding remains gated, and Runner-origin evidence ingestion is not implemented. | M7: complete evidence ingestion and retrieval integration only through their domain authority and human publication gates. |
+| D-12 UI scenario coverage | S01–S05 routes/views and selected E2E/component tests are mapped; S04 command wiring, S05 real Runner E2E and some MCP delivery-result paths remain gaps. | M1/M5/M6: close scenario-level UX and real integration tests separately from backend source existence. |
+
+### M0 discovery status
+
+The [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md) is an initial consolidated evidence map, not a final acceptance record. It explicitly records:
+- exact default-branch SHAs and selected exact-head PR/CI evidence;
+- source and test file paths for AI-PM domains and external integration boundaries;
+- Draft/branch-only work separately from default-branch implementation;
+- unexecuted test sources, absent CI results, and unknown deployment/runtime facts;
+- remaining AI Collaboration permission/runtime, Work Item/read-model UI, SMARK-MCP upstream API parity, Runner real-host E2E and independent review gaps.
+
+The discovery Task remains Active. It should not be closed until its acceptance criteria are reviewed against this addendum, the capability matrix and the current PR inventory. No implementation, PR lifecycle, permission, release, deployment, Task status or Milestone status was changed by this addendum.

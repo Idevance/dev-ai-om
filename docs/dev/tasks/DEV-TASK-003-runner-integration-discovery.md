@@ -82,7 +82,23 @@
 
 ## Completion
 
-Do not mark complete until both Runners have a reviewed host integration path, a ratified Data Channel client, and real end-to-end failure/recovery evidence.
+### Discovery Complete
+
+This discovery Task may be closed when all of the following are satisfied:
+
+- Windows and Linux default branches and all relevant identity/Data Channel proposal branches are pinned to exact commits.
+- Each OS has an evidence-backed status for identity client, Data Channel client, host/daemon wiring, process supervision, cancellation, recovery and execution ownership.
+- Shared protocol/fixture compatibility and transport/origin parity claims are tied to exact source files, tests, workflow runs and independent review evidence.
+- Unit, mock, SEM test-harness, real-machine and end-to-end evidence are clearly distinguished.
+- Single-Computer execution exclusivity, process exit, uncertain/quarantine and restart recovery are either evidenced or explicitly recorded as unproven.
+- Cross-platform gaps, risks, dependencies, unknowns and required Owner decisions are indexed in the evidence report.
+- No missing implementation or runtime proof is presented as completed capability.
+
+### Integration Accepted (downstream outcome; not this discovery Task's closure gate)
+
+Integration is accepted only through separately authorized implementation/validation work when both OSes have reviewed host/daemon integration, compatible ratified Data Channel clients, verified single-executor/process lifecycle behavior, and real end-to-end success plus failure/recovery evidence. These outcomes belong to later implementation/validation Tasks and Milestones; they must not block closure of a completed read-only discovery.
+
+This Task remains Active until the Discovery Complete criteria above are evidenced and reviewed.
 
 ## Dependencies
 
