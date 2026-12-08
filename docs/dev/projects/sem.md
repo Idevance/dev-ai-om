@@ -1,26 +1,33 @@
 # Project: SEM
 
+- Product: Idevance
 - Project key: `sem`
-- Repository: [luqizheng/smark-sem](https://github.com/luqizheng/smark-sem)
-- Initial default branch: `main` (GitHub 元数据已核验)
-- Relationship: AI-PM 的执行管理与基础设施集成项目
+- Repository: [Idevance/sem](https://github.com/Idevance/sem)
+- Default branch: `main`
+- Reviewed source pin carried forward: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`
 
 ## Purpose
 
-提供独立的执行基础设施与执行消息/调度能力。SEM 与 AI-PM 之间的责任边界、协议版本、执行权威和 Runner 管理必须以双方当前正式契约为准。
+SEM owns execution orchestration and infrastructure-side coordination: Runner identity/session, dispatch/delivery coordination, infrastructure reservation and release protocol.
 
-## Integration Boundaries
+## Integration boundaries
 
-- AI-PM 保持 Goal、Requirement、Task、Run、授权、交付和验收等业务权威。
-- SEM 负责其正式契约范围内的基础设施派发与执行协调，不得产生第二套 Task/Run 业务状态权威。
-- Runner 具体执行能力与 SEM 协议必须双边核对；不能将协议草案或旧 WSS 目标视为当前实现。
-- 执行切换必须证明单一执行权、fencing、取消、恢复和失败隔离。
+- AI-PM retains Product/Project, Goal, Requirement, Task, Run, business authorization, Delivery, Review and human Acceptance authority.
+- SEM must not create a second AI-PM business Task/Run authority.
+- Runner owns host-local process supervision; SEM owns infrastructure dispatch and execution coordination.
+- Artifact owns artifact metadata and immutable artifact lifecycle.
+- MCP is a communication interface, not an execution runtime.
 
-## Current Status
+## Current status
 
-`Discovery in progress`. SEM main @ 4c4bce7 描述架构迁移中，身份 HTTP 通道已实现/测试但不构成生产安全声明。Runner Data Channel V1 已批准 HTTP 方向，但 PR #23/#24/#28 仍为 Open/Draft；PR #28 R2 CI 通过，尚无独立 R3 review，且未 wire-freeze。R2 联合报告明确 Windows/Linux Data Channel 客户端不存在。TLS/mTLS 不在 V1 范围；内部 HTTP 风险需按协议记录。详见 DEV-TASK-002。
+This page carries forward the most recent SEM source review pin. The 2026-12-08 Idevance-wide consolidation has revalidated repository identity and default branch, but has not repeated the full SEM source/PR/CI review. Do not interpret the pin as a new CI or runtime verification.
 
-## Evidence / Follow-up
+The previously reviewed baseline established signed Platform↔SEM HTTP APIs, inbox idempotency, ETag reads, signed responses and Runner identity/enrollment work, while the live Runner Data Channel/WSS and Windows/Linux client integration remained incomplete. The next audit must refresh all PR lifecycle and CI evidence against the current default branch.
 
-- DEV-GOAL-001 / DEV-TASK-002
-- 当前 gates：PR #28 R3 独立复审；Data Channel §14 Owner items；PR #9 单机槽位语义；PR #33 revoke/re-enrollment R6 与 IDL-OD-08；Windows/Linux 客户端和真实 E2E；AI-PM submit/claim 并发竞态复现。
+## Follow-up
+
+- Ratify Runner identity and Data Channel contracts.
+- Implement durable Computer identity and single-execution reservation/fencing.
+- Complete independent review and merge gates for Runner-related protocol work.
+- Prove Windows and Linux clients against shared contract fixtures and real E2E.
+- Preserve the distinction between identity protocol and execution dispatch protocol.
