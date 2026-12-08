@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-027`
 - Goal: [DEV-GOAL-001 — 持续开发与完善 AI-PM](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Milestone: [M0 — Evidence baseline and governance control](../milestones/DEV-GOAL-001-milestones.md#m0--evidence-baseline-and-governance-control) — contributing Task; M0 remains Proposed and is not activated by this Task
-- WorkItem: **Not created** — this is one cohesive audit Task with no separate outcome-oriented work aggregate to coordinate. This does not imply that WorkItems cannot organize Tasks; see DEV-DECISION-003.
+- WorkPackage: **Not created** — this is one cohesive audit Task with no separate outcome-oriented work aggregate to coordinate. This does not imply that WorkPackages cannot organize Tasks; see DEV-DECISION-003.
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
 - Status: **In progress**
 - Owner: AI-PM architecture / domain governance
@@ -65,7 +65,7 @@ Record at closeout:
 - Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
 - Gaps: workflow steps that required unsupported runtime behavior and were therefore simulated manually.
 
-Do not create a WorkItem merely to complete a diagram. Create one when there is a distinct delivery outcome requiring ongoing coordination across Tasks, human inputs, dependencies, risks and evidence.
+Do not create a WorkPackage merely to complete a diagram. Create one when there is a distinct delivery outcome requiring ongoing coordination across Tasks, human inputs, dependencies, risks and evidence.
 
 ## Acceptance criteria
 
@@ -103,7 +103,7 @@ Do not modify implementation repositories, create or change domain crates, chang
 
 - Goal: DEV-GOAL-001 (already Active under human initiation).
 - Milestone: M0 (Proposed; this Task contributes evidence but does not activate the Milestone).
-- WorkItem: none for this audit; one cohesive Task does not require a separate outcome aggregate. The existing AI-PM `core.work_item` registry (WorkObjectEntry) and `delivery.milestone` remain distinct from the proposed product WorkPackage aggregate and dev-ai-om Goal Milestone.
+- WorkPackage: none for this audit; one cohesive Task does not require a separate outcome aggregate. The existing AI-PM `core.work_item` registry (WorkObjectEntry) and `delivery.milestone` remain distinct from the proposed product WorkPackage aggregate and dev-ai-om Goal Milestone.
 - Task: DEV-TASK-027 (In progress; authorized discovery/analysis/documentation only).
 - Execution mode: AI Planner / AI Project Manager responsibilities are simulated in this conversation; no claim of AI-PM runtime orchestration.
 - Review: independent review is a separate acceptance step; the authoring agent's self-check is not independent review.
@@ -114,7 +114,7 @@ Do not modify implementation repositories, create or change domain crates, chang
 This task is an active audit, not implementation authorization. The first inventory and sharing analysis are written as preliminary evidence-backed findings. Remaining schema reconciliation and independent review must be completed before treating the audit as closed.
 
 
-## Additional scope — AI-native Requirement / WorkItem / Milestone model (2026-12-08)
+## Additional scope — AI-native Requirement / WorkPackage / Milestone model (2026-12-08)
 
 Owner-confirmed product principles are recorded in [DEV-DECISION-003](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md). This is a domain-model reassessment, not implementation authorization.
 
@@ -123,15 +123,15 @@ Audit the following before recommending schema/API changes:
 - Distinguish the product WorkPackage aggregate (outcome-oriented, AI-maintained work graph) from the existing `core.work_item` registry/activity entry, conceptually named WorkObjectEntry.
 - Trace `delivery.milestone` table constraints, state transitions, commands/write paths, permission checks, audit, Task linkage and all consumers.
 - Verify Requirement Owner representation separately from creator, Project Owner/Lead, Approver, Contributor and Task assignee across schema, application, REST/MCP, UI and authorization.
-- Assess Requirement-to-WorkItem, WorkItem-to-WorkItem, WorkItem-to-Milestone and Task-to-Milestone relationship semantics, cardinality, direction, cycle/integrity rules and lifecycle effects.
-- Assess evidence-based WorkItem progress and Milestone acceptance; do not assume completed Task count or manually maintained percentage is authoritative.
-- Recommend compatibility and migration strategy, including whether current registry remains, is conceptually renamed, is extended, or a distinct WorkItem aggregate is introduced.
+- Assess Requirement-to-WorkPackage, WorkPackage-to-WorkPackage, WorkPackage-to-Milestone and Task-to-Milestone relationship semantics, cardinality, direction, cycle/integrity rules and lifecycle effects.
+- Assess evidence-based WorkPackage progress and Milestone acceptance; do not assume completed Task count or manually maintained percentage is authoritative.
+- Recommend compatibility and migration strategy, including whether current registry remains, is conceptually renamed, is extended, or a distinct WorkPackage aggregate is introduced.
 
 Acceptance additions:
 
 - [ ] Requirement Owner and confirmation authority are distinguished with complete source evidence.
 - [ ] Milestone schema/state/write-path/consumer trace is complete.
-- [ ] Existing Work Item registry and proposed WorkItem aggregate are explicitly reconciled.
+- [ ] Existing Work Item registry and proposed WorkPackage aggregate are explicitly reconciled.
 - [ ] Relationship vocabulary/cardinality and progress/acceptance derivation are recommended with evidence.
 - [ ] DEV-DECISION-003 is updated with audit findings and unresolved decisions before implementation authorization.
 
@@ -158,3 +158,9 @@ Inspected current `Idevance/ai-pm` `master` HEAD: `3354921c992171343e7c285043942
 - [ ] Public API/MCP/event contract impact and open PR sweep remain open.
 
 Current evidence supports a separate WorkPackage aggregate and a non-owning WorkObjectEntry registry/projection. This is a recommendation only; no AI-PM implementation or migration is authorized.
+### Open PR impact sweep
+
+- [x] Enumerate open PRs in AI-PM, SEM and Artifact Service.
+- [x] Inspect directly relevant AI-PM proposals #23 (PDO-01), #29 (external Agent orchestration), #36 (Product Function) and #48 (trusted-human/MCP permissions) at diff level.
+- [ ] Full branch-vs-master source reconciliation for the relevant PRs remains open and must be repeated before implementation.
+- [ ] Update Product Function PR #36 terminology to WorkObjectEntry before its merge, or explicitly record the owner decision in that PR.
