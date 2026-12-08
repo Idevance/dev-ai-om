@@ -121,7 +121,7 @@ The current default-branch anchors were rechecked and remain:
 - Windows Runner main: `1203a07472177485f56e3d086225e2fc8f06b460`.
 - Linux Runner main: `0e135683adf4744a845b8d80a33857c07287e264`.
 - SEM main: `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`.
-- Windows identity R2 branch: `adc5174b4fe42fb3c7c63629fae1ea6aec9af507` (not merged; no PR; latest commit adds cross-device enrollment-code support to a live-test fixture).
+- Windows identity R2 branch: `adc5174b4fe42fb3c7c63629fae1ea6aec9af507` (not merged; no PR; latest commit adds cross-device enrollment-code support to a live-test fixture). Neither the Windows nor Linux identity R2 branch has a submitted PR or independent review record in the checked GitHub evidence.
 - Linux identity R2 branch: `7d90146a6a59dfe15725462db3d51c875b648891` (not merged; no PR).
 - SEM PR #28 Data Channel server implementation remains Open / Draft / unmerged at exact head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; its R3 concurrency review and exact-head CI passed, but this does not create Runner clients.
 
