@@ -86,6 +86,7 @@ The target is any active human Team Member in the owning Team. One human confirm
 
 Broad collaboration is not unrestricted global access:
 - Tenant isolation is mandatory.
+- A Team currently has no separate active/suspended lifecycle flag; membership is the current core.team_member row plus active human principal. Removing the membership row revokes ordinary Team access.
 - Team isolation is the default collaboration boundary: Team Members see Team-owned Products and Projects, not other Teams' data merely because they share a Tenant.
 - Composite database constraints must prevent Team, Product, Project and Product–Project link rows from mixing Tenant identities. The inspected source has some separate single-column FKs; these need integrity review and composite constraints.
 - Authentication identity is trusted and checked server-side.
