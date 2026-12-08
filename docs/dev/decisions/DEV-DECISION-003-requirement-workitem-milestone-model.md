@@ -543,7 +543,7 @@ The Owner approves [DEV-PLAN-005 V0.5 — WorkPackage Application Service Contra
 
 This approval confirms the service boundaries and transactional rules in V0.5, including low-friction active-human Project Member authorization, Agent sponsor attribution, evidence adapter outcomes, deterministic outcome evaluation, and atomic/idempotent protected Milestone operations.
 
-This approval does **not** approve executable DDL, DEV-PLAN-004, any additional physical tables/columns beyond the already approved logical baseline, AI-PM source implementation, migration execution, implementation Task creation/activation, production operation, merge, release or deployment. The Evidence/Outcome physical representation remains a technical proposal to be reviewed separately against DEV-PLAN-002 V1.1.
+This approval, as recorded at the time in §28, did **not** approve executable DDL, DEV-PLAN-004, additional physical tables beyond the then-current logical baseline, AI-PM source implementation, migration execution, implementation Task creation/activation, production operation, merge, release or deployment. The subsequent Owner decision in §29 explicitly approves the 14→18 logical inventory expansion and DEV-PLAN-006 V0.2 physical-model direction. The non-authorization of executable DDL, source implementation, migration and deployment remains unchanged.
 
 ## 29. Owner decision — approve WorkPackage Evidence / Outcome physical model V0.2 (2026-12-08)
 
