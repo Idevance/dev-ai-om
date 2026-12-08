@@ -15,7 +15,7 @@ The current implementation is materially narrower than the Owner's desired low-f
 The recommended target is **Team-wide human collaboration**:
 - Any human principal with a current Team Member row and active principal may read and ordinarily collaborate across the Team's Products, Projects, PC, ProjC and KB assets.
 - Product Member and Project Member records remain useful for ownership, responsibility, assignment and reporting, but are not routine read ACLs or knowledge-confirmation prerequisites.
-- One active human Team Member may confirm/publish ordinary PC and KB knowledge; author self-confirmation is allowed.
+- One active human Team Member may confirm/publish ordinary PC, ProjC and KB knowledge; author self-confirmation is allowed.
 - AI/Agent/Service principals may prepare drafts/proposals within their explicit execution scope, but cannot perform formal human confirmation.
 - Team Owner retains Team administration and protected-operation authority; Team Owner and Team Member are peers for ordinary knowledge collaboration.
 - Tenant and Team isolation remain mandatory. Agent execution does not inherit human Team-wide visibility.
@@ -33,7 +33,7 @@ All source references below are pinned to the inspected commit, not a claim abou
 - core.team` has a primary key on `id` but no `UNIQUE(tenant_id,id)` in migration 0038.
 - `core.product` has required `team_id` and `tenant_id`, but its Team and Tenant are separate FKs; it has no composite `(tenant_id,id)` unique key or composite `(tenant_id,team_id)` FK to Team.
 - `core.project` already has `UNIQUE(tenant_id,id)` in the squashed baseline, so this prerequisite is already satisfied for Project references.
-- Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member.
+- Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member. The table also has separate Product/Tenant FKs, not a composite same-Tenant FK.
 - core.product_project_link is many-to-many and stores tenant_id, but the inspected migration's individual foreign keys do not by themselves prove composite same-Tenant Product/Project ownership consistency. This must be rechecked across all constraints/triggers before implementation. It does not make Project ownership a Team-owned concept.
 - Product application service comments state that Product creation is Team Owner-only; Product list/profile still restrict ordinary Team Members to Product Member rows. This is a direct gap against Team-wide read/collaboration. Target: any active human Team Member may create a Product and becomes its initial Product Owner; Product Owner/Member remain lifecycle/responsibility metadata, not routine read gates.
 
@@ -140,7 +140,7 @@ Source:
 ### 4.2 Ordinary knowledge confirmation
 
 - Any active human Team Member in the owning Team may approve/reject and publish ordinary PC changes.
-- Any active human Team Member in the owning Team may confirm KB Document Revisions and review KB Memories.
+- Any active human Team Member in the owning Team may confirm ProjC revisions/publications, KB Document Revisions and review KB Memories.
 - One human confirmation is sufficient.
 - The same human may author and confirm a proposal; no second-person approval is required in V1.
 - No Product-specific approver grant, Project approver grant, delegated reviewer grant or quorum is required for these ordinary knowledge actions.
@@ -171,7 +171,7 @@ Do not add object-level ACLs, per-document grants, per-edge permissions or per-P
 4. **Formal knowledge paths:** update PC approval/publication, ProjC approval/publication, KB document confirmation and memory review to use the same Team human gate. Preserve human-only interaction, lifecycle and concurrency controls.
 5. **Agent isolation:** prove Agent/Runner retrieval and writes remain limited to explicit Project assignment, even though human Team Members can see all Team Projects.
 6. **UI simplification:** remove routine Product/Project membership prompts from ordinary human knowledge navigation; keep membership views for ownership/responsibility.
-7. **Regression and security tests:** Team Member reads another Project in same Team; outsider in same Tenant but different Team cannot read; inactive principal/team denied; Agent cannot inherit Team visibility; cross-Tenant reference denied; any Team Member can confirm; AI cannot confirm; author self-confirm works; CAS/race protections remain.
+7. **Regression and security tests:** Team Member reads another Project in same Team; outsider in same Tenant but different Team cannot read; inactive principal or missing/revoked Team Member row denied; Agent cannot inherit Team visibility; cross-Tenant reference denied; any Team Member can confirm; AI cannot confirm; author self-confirm works; CAS/race protections remain.
 
 ## 6. Newly verified implementation details
 
