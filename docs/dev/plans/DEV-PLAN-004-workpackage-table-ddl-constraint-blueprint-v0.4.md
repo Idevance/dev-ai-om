@@ -733,7 +733,7 @@ A transition to `outcome_achieved` must be driven only by a persisted immutable 
 
 The evaluation rows, current evaluation pointer, `outcome_achieved_at`, WorkPackage status/revision and audit entry commit atomically. Reopen clears the pointer and timestamp but preserves every historical evaluation/evidence row. WorkPackage does not gain a formal accepted state.
 
-### 6.7 Required Outcome Criterion cardinality and serialization (DEV-DECISION-003 §30)
+### 6.6 Required Outcome Criterion cardinality and serialization (DEV-DECISION-003 §30)
 
 This section makes the §3.19 summary executable as a precise trigger contract. PostgreSQL CHECK constraints cannot enforce a cross-row minimum. A deferred constraint trigger alone is insufficient for concurrency safety because its execution occurs at commit, after the transaction's earlier writes. The design therefore separates pre-write serialization from deferred final-state validation.
 
@@ -753,7 +753,7 @@ This section makes the §3.19 summary executable as a precise trigger contract. 
 6. Evaluation uses READ COMMITTED and locks WorkPackage root `FOR UPDATE`, then exact current Revision `FOR UPDATE`, before reading the required criterion set and inserting the immutable evaluation. All revision/criterion writers acquire the root first, so evaluation cannot race a criterion writer. The required-count read occurs in a statement after acquiring the root lock; do not use REPEATABLE READ/SERIALIZABLE snapshots established before waiting on that lock without a separately proven protocol.
 
 **C. Deferred final-state guards**
-1. Install `DEFERRABLE INITIALLY DEFERRED` constraint triggers for Revision AFTER INSERT and AFTER UPDATE OF `criteria_sealed_at`, and Criterion AFTER INSERT. Their shared validator resolves the exact revision identity from NEW and queries the transaction's final state.
+1. Install `DEFERRABLE INITIALLY DEFERRED` constraint triggers for Revision AFTER INSERT and AFTER UPDATE, and Criterion AFTER INSERT; the validator is a no-op for Revision UPDATE events that do not change the seal marker. Their shared validator resolves the exact revision identity from NEW and queries the transaction's final state.
 2. At commit, require: parent WorkPackage exists; revision exists and is sealed; criterion set contains at least one row with `required IS TRUE`; all criterion rows belong to that exact revision; and the WorkPackage current pointer does not reference an unsealed revision.
 3. A new revision and its full criteria must be created/sealed in one transaction. An insert without a required criterion fails at commit. An unsealed revision fails at commit. A criterion insert after sealing fails immediately.
 4. Criterion UPDATE/DELETE do not need deferred OLD/NEW cardinality validation because the immediate immutability trigger rejects them. Any future exception to immutability requires a new reviewed lock/trigger design, including OLD and NEW identities.
@@ -787,7 +787,7 @@ This section makes the §3.19 summary executable as a precise trigger contract. 
 
 These names are design placeholders. Exact PL/pgSQL bodies, event syntax, trigger names, SQLSTATEs, SECURITY DEFINER ownership, grants and SQLx migration packaging require exact-head DDL work and independent PostgreSQL review. This section is a trigger/function contract, not runnable SQL or implementation authorization.
 
-### 6.6 Milestone acceptance guard
+### 6.7 Milestone acceptance guard
 
 The only writer of Milestone `status='accepted'` remains `PgCommandExecutor::sign_acceptance`, extended in place. It must:
 1. Require trusted `RedlineApproval` execution source and active human actor.
