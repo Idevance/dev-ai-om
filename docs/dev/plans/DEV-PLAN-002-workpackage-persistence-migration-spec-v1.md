@@ -1,12 +1,13 @@
 # DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0
 
-- Status: **Proposed technical specification — not approved for implementation**
-- Version: **1.0**
+- Status: **Proposed technical specification — independently reviewed; not approved for implementation**
+- Version: **1.1**
 - Date: 2026-12-08
 - Goal: [DEV-GOAL-001 — AI-PM self-development](../goals/DEV-GOAL-001-ai-pm-self-development.md)
 - Domain decision baseline: [DEV-DECISION-003 §17 — Domain Model V1.0 confirmed](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#17-owner-decision--domain-model-v10-baseline-confirmed-2026-12-08)
 - Readiness evidence: [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - AI-PM source evidence baseline: [`1e85c77d75cf145838f1068f3c1850fe07261f3d`](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
+- Independent review: [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md) — V1.0 not ready; V1.1 incorporates specification-level corrections; Owner approval remains pending.
 - dev-ai-om context baseline: `main @ 1d625e667be585c5e6c29f72ee6063733e7c079a`
 
 > This document translates the already-confirmed Domain Model V1.0 into a proposed persistence and rollout design. It does not create a new business decision, approve a schema, authorize implementation, or authorize a production migration.
@@ -267,13 +268,17 @@ Add a controlled classification to `delivery.task` during the staged rollout:
 
 Do not infer administrative classification from Task title, type label or missing Requirement link. A human-governed command/service must explicitly classify the Task and record the reason.
 
-After all Task producers are upgraded, add a deferred constraint trigger on Task insert/classification change that checks at transaction commit:
+Persist the classification explicitly on `delivery.task` (for example, `work_classification` plus `work_classification_reason`); do not overload the existing nullable `task_type` field. The reason is required for `administrative` and must be retained in the audit history when classification changes.
 
+After all Task producers are upgraded, add deferred constraint triggers on **both** `delivery.task` and `delivery.work_package_task`:
+
+- Task INSERT or classification UPDATE schedules validation of that Task at transaction commit.
+- Assignment INSERT/UPDATE/DELETE schedules validation of every affected Task ID (both OLD and NEW endpoints where applicable) at transaction commit.
 - `delivery` → exactly one `work_package_task` row;
-- `administrative` → zero assignment rows and non-empty reason;
-- `legacy_unclassified` → only pre-existing rows; new inserts are rejected.
+- `administrative` → zero assignment rows and non-empty classification reason;
+- `legacy_unclassified` → only rows that existed before enforcement; all new Task INSERTs using this value are rejected.
 
-The trigger is activated only in the enforcement phase, not during the compatibility window. This allows Task and its assignment to be inserted atomically in one transaction.
+The deferred checks must serialize against the Task row (or use one documented equivalent lock protocol) and query the final transaction state. A trigger on the Task table alone is insufficient because assignment-row deletion or reassignment would bypass it. The trigger is activated only in the enforcement phase, not during the compatibility window. This allows Task and its assignment to be inserted atomically in one transaction.
 
 ### 4.9 Typed responsibility assignments
 
@@ -294,8 +299,11 @@ Constraints and write protocol:
 - Exactly one *current* Accountable Owner is required for each active Requirement and each active WorkPackage after the responsibility rollout gate. Use a partial unique index on the typed table: `UNIQUE (tenant_id, project_id, requirement_id) WHERE role='accountable_owner' AND valid_to IS NULL` (equivalent WorkPackage index).
 - At most one current Accountable Owner is permitted; the service must also ensure there is no gap when changing owners for an active object. A deferred constraint trigger or one transaction that closes the prior assignment and inserts the replacement is required.
 - Contributor and Domain Reviewer may have multiple current assignments. Prevent duplicate current assignment of the same principal/role with a partial unique index.
-- Accountable Owner must resolve to an eligible human principal. Do not substitute Project Owner, Approver Grant, Task Assignee, revision confirmer or Milestone Acceptance Authority.
-- Change assignment by closing the current row and inserting a new row in one transaction while locking the parent Requirement/WorkPackage row. Do not update/delete historical assignment rows.
+- Accountable Owner must resolve to an active `core.principal` with `kind = 'human'` and `is_active = true`. A simple FK to `core.principal(id)` does not enforce this eligibility; use a database trigger or constrained write function. Do not substitute Project Owner, Approver Grant, Task Assignee, revision confirmer or Milestone Acceptance Authority.
+- The existence invariant is separate from the partial unique index: the index enforces at most one current owner, while a deferred database check must enforce exactly one owner for every Requirement/WorkPackage in a lifecycle state that requires ownership.
+- The deferred check must run for parent INSERT/activation/status changes and responsibility assignment INSERT/UPDATE/DELETE. Lock the parent row, close the prior assignment and insert its replacement in one transaction, then validate the final state at commit.
+- A WorkPackage receives its Accountable Owner in the same transaction as creation; a Requirement receives its owner before it becomes an active confirmed Requirement. Define the exact lifecycle states exempt from owner presence, if any, rather than leaving “active” implicit.
+- Do not update/delete historical assignment rows.
 - Preserve `valid_from/valid_to` for historical reporting. Prevent overlapping Accountable intervals through the same parent-row lock and a database guard; the partial unique index alone only protects the current row.
 
 For newly created active objects, the service must create the Accountable Owner in the same transaction as object activation. Draft creation may be ownerless only if the product lifecycle explicitly permits it; this must not become a loophole for an active Requirement or WorkPackage.
@@ -332,14 +340,16 @@ Add:
 - `id, tenant_id, project_id, milestone_acceptance_id, evidence_domain, evidence_type, evidence_id, evidence_revision_id, evidence_uri, content_hash, recorded_by, recorded_at`
 - append-only typed evidence references.
 
-Acceptance transaction:
+Acceptance integration with the existing command:
 
-1. Lock the Milestone row and verify expected optimistic revision.
-2. Verify the acceptance revision is the current approved acceptance baseline.
-3. Verify all required criteria have valid evidence and required human/domain review.
-4. Verify the actor is a human authorized by the existing SignAcceptance policy.
-5. Insert immutable acceptance + evidence rows, update Milestone accepted status/revision and audit row atomically.
-6. Reject AI/service self-approval and stale revision submissions.
+- The existing `ProjectCommand::SignAcceptance` / `PgCommandExecutor::sign_acceptance` transaction remains the **single formal acceptance write path**. Do not add a second route that can set Milestone status to accepted.
+- Current implementation only locks the Milestone, checks `expected_revision`, updates `status = 'accepted'` and writes an audit row; it does not yet inspect criteria/evidence or persist an acceptance record. The implementation must extend this exact transaction.
+- Under the Milestone row lock, verify the expected Milestone revision, that `current_acceptance_revision_id` still points to the approved baseline, and that every required criterion has valid criterion-scoped evidence and required human/domain review.
+- Persist `accepted_by` from the trusted human execution context, `accepted_at`, the exact acceptance revision and the selected immutable evidence set in the same transaction as the status/revision update and audit row.
+- A baseline creation/approval/supersession that changes `current_acceptance_revision_id` must also advance the Milestone optimistic revision in the same transaction. A previously prepared approval then fails its expected-revision guard rather than signing a different baseline.
+- Bind idempotency to the trusted `CommandSource::RedlineApproval` approval identity (persist it with a unique constraint). Redelivery of the same approval returns the original acceptance result; it must not create a second acceptance record.
+- Preserve the existing human-only red-line gate. AI/service actors cannot sign acceptance, even if they can prepare evidence or propose a baseline.
+- Before executable DDL, specify how criterion-scoped evidence is made available to the command: either pre-registered candidate evidence pinned to the acceptance revision, or exact evidence references included in the trusted red-line proposal. The final acceptance record must freeze the exact selected evidence set; this transport choice is an implementation-time design gate, not permission to bypass evidence verification.
 
 Do not make a WorkPackage completion automatically accept any Milestone. A Milestone may collect contributions from multiple WorkPackages and is accepted independently.
 
@@ -383,20 +393,24 @@ Requirements:
 - Add revision-pinned Requirement realization and explicit re-baseline command.
 - Add DAG mutation service and database cycle guard.
 - Extend Milestone acceptance baseline/evidence and preserve SignAcceptance human-only hard gate.
-- Add optional WorkObjectEntry registration for WorkPackage in the same transaction as aggregate creation, without duplicating lifecycle state.
+- If WorkObjectEntry registration is included in this implementation slice, extend `core.work_item.ck_work_item_target` (currently permits only `task / requirement / adr`) to include `work_package`. Preserve the existing `(tenant_id, target_type, target_id)` unique identity and create the registry entry/activity in the same transaction as WorkPackage creation. If that additive CHECK migration is deferred, explicitly defer WorkObjectEntry registration too; do not attempt a write that the current CHECK rejects.
 - Existing Task, TaskRun, TaskPlan, Task dependency and MCP execution contracts remain backward-compatible.
 
 ### M3 — Task producer rollout (all known producers)
 
 One transaction-safe Primary WorkPackage assignment service must be used by every delivery Task creation path identified in the audit:
 
-1. Human REST `POST /v1/pm/tasks` → `pm_write::create_task`.
-2. AI Discovery decomposition → `discovery_writeback`.
-3. AI Planner single `ProjectCommand::CreateTask` → command executor.
-4. AI cold-start batch `ProjectCommand::CreateTasks` → command executor.
-5. Repository import proposal/materialization → import command path.
-6. Approved TaskPlan materialization → `task_plan::materialize_plan`.
-7. Future MCP Task creation, if introduced, must use the same service; current MCP inventory had no independent Task writer.
+| Path | Current persistence funnel | Required WorkPackage handling |
+|---|---|---|
+| Human REST `POST /v1/pm/tasks` | `create_task_handler → pm_write::create_task` | Accept/validate Primary WorkPackage and insert assignment in the same transaction |
+| AI Discovery decomposition | `DiscoveryWriteBack → pm_write::create_task` (shared funnel with REST; do not count as a second SQL writer) | Resolve a grounded WorkPackage before the shared create call; never infer from title |
+| Planner single `ProjectCommand::CreateTask` | `PgCommandExecutor::create_task` | Carry and validate the stable WorkPackage identity; insert assignment in the command transaction |
+| Cold-start batch `ProjectCommand::CreateTasks` | `PgCommandExecutor::create_tasks` | Each draft carries its own WorkPackage identity; Task and assignment commit atomically |
+| Approved TaskPlan materialization | `task_plan::materialize_plan` (direct SQL Task INSERT; separate transaction path) | Approved TaskPlan revision must carry the stable WorkPackage identity per task; insert assignment in this transaction |
+| Repository import | Exact current writer not established by this review | Treat as conditional until the concrete Task-writing symbol, transaction and tests are verified on the implementation HEAD; if it only proposes/imports metadata, it is not a Task producer |
+| Future MCP writer | No independent Task writer established in the inspected inventory | Conditional future path; must call the same assignment service before it can create delivery Tasks |
+
+The current TaskPlan draft contract (`PlanTaskDraft`) does not include a WorkPackage identity. Add a stable `primary_work_package_id` (or an equivalent immutable typed reference) to each approved plan task, include it in the revision content hash, and validate same-tenant/project ownership and eligible WorkPackage lifecycle during materialization. Do not derive it from Requirement, Milestone, Task title or repository.
 
 Producer requirements:
 
@@ -463,10 +477,10 @@ Global rules:
 | Revision immutability | UPDATE/DELETE of historical revision/criteria/evidence rejected |
 | Requirement realization | Only approved revision accepted; re-baseline preserves old link; no auto-repin |
 | DAG | Self-edge, direct/indirect cycle, concurrent opposite-edge race rejected; multiple parents accepted |
-| Responsibility | One current Accountable Owner; concurrent owner replacement serialized; history retained; role eligibility enforced |
-| Task assignment | Duplicate Primary assignment rejected; delivery Task without package rejected after M5; admin exception requires reason; legacy rows remain unmodified |
-| Producer coverage | Tests for REST, Discovery, command single/batch, repository import, TaskPlan materialization and future MCP writer |
-| Milestone | Multiple package contributions; revision-pinned criteria; evidence required; stale revision rejected; human-only SignAcceptance preserved |
+| Responsibility | Exactly one current Accountable Owner where required; parent and assignment mutations checked at commit; concurrent owner replacement serialized; active human principal enforced; history retained |
+| Task assignment | Duplicate Primary assignment rejected; delivery Task without package rejected after M5; admin exception requires reason; legacy rows remain unmodified; deferred checks cover both Task and assignment mutations |
+| Producer coverage | Tests for shared REST/Discovery funnel, command single/batch, TaskPlan materialization, and any repository-import/MCP writer only after its independent path is verified |
+| Milestone | Multiple package contributions; revision-pinned criteria; criterion-scoped evidence; stale baseline/revision rejected; existing SignAcceptance transaction extended; approval-identity idempotency; human-only red line preserved |
 | Progress | Child deduplication with multiple parents; no blind status inheritance; Requirement not auto-satisfied |
 | Retry/idempotency | All producer paths and relation creation safely retry without duplicates |
 | Security | Authorization checked on reads and writes; evidence references cannot leak cross-project KB/PC/ProjC content |
@@ -483,6 +497,7 @@ These items need an implementation-time technical review or a separate Owner dec
 5. Whether an existing Milestone criterion/verdict table can be safely generalized or must remain separate from the new revision-pinned acceptance model.
 6. Exact lock implementation (advisory lock vs project graph-lock row), selected after concurrency test and DB operations review.
 7. Exact SQL migration numbering and whether index creation needs a non-transactional migration.
+8. The evidence intake transport for Milestone acceptance (criterion-scoped candidate evidence vs evidence references bound into the trusted red-line proposal); the selected design must freeze the exact evidence set at acceptance.
 
 These are not permission to weaken the confirmed V1.0 invariants. Any conflict with a confirmed rule must be returned to the Owner as an explicit decision request.
 
@@ -496,4 +511,14 @@ This is a Proposed technical specification. It does not:
 - approve any PR or release;
 - supersede DEV-DECISION-003 §17.
 
-Implementation may begin only after independent review of this specification, any required Owner decision, and explicit activation of a separately scoped implementation Task.
+Implementation may begin only after the independent review findings are dispositioned, any required Owner decision is recorded, the revised specification is explicitly approved by the Owner, and a separately scoped implementation Task is explicitly activated.
+
+
+## 11. Independent review disposition — 2026-12-08
+
+- [DEV-REVIEW-001](../reviews/DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md) reviewed V1.0 against `ai-pm/master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- V1.0 was **not ready for implementation approval**: five P1 and two P2 findings were recorded.
+- V1.1 incorporates the specification-level corrections for Task assignment trigger coverage, Accountable Owner existence/eligibility, SignAcceptance integration and idempotency, WorkObjectEntry CHECK compatibility, TaskPlan WorkPackage identity, and producer inventory provenance.
+- These amendments are design requirements only. No AI-PM implementation, database, migration, API, MCP, UI or Outbox runtime change has been made.
+- Remaining implementation-time gates include exact DDL/FK target validation, executable concurrency tests, Milestone evidence-intake transport selection, and exact-head producer/source reconciliation.
+- Status remains **Proposed technical specification — not approved for implementation** pending Owner approval.
