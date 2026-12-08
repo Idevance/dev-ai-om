@@ -158,3 +158,10 @@ Relationship vocabulary must distinguish at least: WorkPackage decomposition/org
 | WorkObjectEntry | How is an independently owned domain object registered for cross-domain discovery, normalized status and Activity? | The object's authoritative domain state/lifecycle |
 
 WorkPackage should have a stable identity across plan revisions and Task changes. TaskPlan revisions may add/remove/reorder Tasks without changing the WorkPackage identity. WorkPackage must not duplicate TaskPlan revision history, Task execution/run data or Product Function identity.
+## 12. REST, MCP and SDK boundary recommendation
+
+- The existing REST `/v1/pm/work-items/{item_id}` resource is a read surface for WorkObjectEntry/PA-05, not a WorkPackage API. Keep it backward compatible while the registry concept is clarified.
+- WorkPackage should be owned by AI-PM's native application layer. Its create/update/replan operations should use explicit project-scoped commands with revision checks, authorization, audit and event/outbox semantics.
+- External MCP/Harness tools remain Task-centric. A WorkPackage summary may be included in a Task's read-only execution context if it materially improves execution, but Harness must not gain WorkPackage mutation authority by implication.
+- No WorkPackage type belongs in the SEM or Artifact SDKs. They remain execution-protocol and artifact-service contracts, respectively. WorkPackage is AI-PM-owned business domain state.
+- Milestone's existing REST list and command paths are not a complete resource API; any future richer outcome/evidence model must add read/write contracts deliberately rather than treating the current list DTO as the full entity.
