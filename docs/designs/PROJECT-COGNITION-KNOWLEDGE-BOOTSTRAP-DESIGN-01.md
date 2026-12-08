@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-027](../dev/tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md)
 - Work Item: [DEV-WI-003](../dev/work-items/DEV-WI-003-project-cognition-knowledge-bootstrap.md)
-- Status: **Design draft; not Owner-approved; implementation not authorized**
+- Status: **Revised design draft; Owner decisions D-01–D-06 confirmed 2026-12-08; overall design approval and implementation remain gated**
 - Date: 2026-12-08
 - Inputs:
   - [Current-state source audit](../capabilities/audits/PROJECT-COGNITION-BOOTSTRAP-CURRENT-STATE-2026-12-08.md)
@@ -87,7 +87,7 @@ The current S01 Command Center already exposes eight InitItems: `project_basics`
 - `code_analysis` currently derives from `integration.repo_import`; it is **not** the repository-snapshot → KB/ProjC intake chain.
 - `repository_access` with zero repositories currently derives to `not_started`; `code_analysis` with zero repositories derives to `not_applicable`. Preserve these established meanings.
 
-Any new cognition observability is additive and optional (`required=false`); it must not change the current three required items (`project_basics`, `project_goal`, `human_actions`) or the `completion = not_determinable` contract.
+Any new cognition observability is additive and optional; it must not change the current three required items (`project_basics`, `project_goal`, `human_actions`) or the `completion = not_determinable` contract. Because per-Repository detail and PC/KB maturity cannot be represented safely by the current `InitItem` shape, expose them through a separate, independently degradable Command Center block, tentatively `cognition_knowledge_summary`. Keep the existing six blocks unchanged; make the new frontend block optional during rollout. Do not add per-Repository records as fake InitItems.
 
 | Proposed optional item / projection | Authoritative source | Derivation rule |
 |---|---|---|
@@ -101,7 +101,7 @@ The S01 status vocabulary is **seven-state**: `not_started`, `in_progress`, `wai
 
 Do not infer a durable "no Repository required" decision from an empty binding table. The current implementation does not expose a distinct persisted Repository-scope decision in the audited read model. Until a source for that decision is identified or explicitly designed, empty binding means discovery is not started/undetermined; it does not mean Owner-declared `not_applicable`.
 
-The current `InitItem` wire shape is `key/title/status/required/source_state/detail`. Reuse that shape initially. Use the existing Command Center `human_action_summary` and `risk_summary` blocks for actionable links and detailed source records. Do not claim InitItem already carries source IDs, permission metadata or action links. If richer fields are necessary, specify a backward-compatible API/frontend contract and update both sides together.
+The current `InitItem` wire shape is `key/title/status/required/source_state/detail`. Preserve it unchanged. The new `cognition_knowledge_summary` block carries detailed read-only domain state: PC Profile/Vision identity maturity; per-Repository ProjC observed/selected/analysis anchors and lifecycle; and source-backed KB Document/Revision and Memory lifecycle. Each block retains `status/as_of/error/data` availability semantics and tenant/project-scoped queries. Use existing `human_action_summary` and `risk_summary` blocks for actionable links and risk detail. Do not claim InitItem already carries source IDs, permission metadata or action links.
 
 Important: the overall Project must not receive a misleading binary `initialized` flag. Initialization is a set of domain-specific states with conditional applicability. A project with no code repository may be fully valid.
 
@@ -126,10 +126,11 @@ Each Repository is an independent technical-evidence stream.
 2. Verify the remote and capture the exact **observed** HEAD.
 3. Preserve the distinction between observed remote HEAD and the user's **selected/confirmed analysis commit** (`selected_commit`). Existing analysis code prefers `selected_commit ?? head_commit_sha`; a newly observed commit is not automatically the accepted project baseline.
 4. A newly observed HEAD that requires adoption must surface as `waiting_for_human` and use the existing repository-version confirmation flow. Only analyze against the effective accepted anchor defined by the current Repository contract.
-5. Submit the snapshot-intake operation pinned to that exact effective commit, then create source/evidence and candidate KB Document/Revision and ProjC objects through the existing analysis path.
+5. **Source mismatch to resolve:** current `verify_repository` also auto-submits an intake when observed HEAD advances, before it consults `selected_commit`. The target contract above requires the accepted/selected anchor. Implementation must reconcile this behavior so an unadopted observed HEAD is not silently analyzed; do not preserve the current auto-submit behavior merely because it exists.
+6. Submit the snapshot-intake operation pinned to that exact effective commit, then create source/evidence and candidate KB Document/Revision and ProjC objects through the existing analysis path.
 6. Keep generated objects as drafts/candidates.
-7. Create a ProjC Proposal through the existing governed path.
-8. Publish only after the existing human approval/publication gate succeeds.
+8. Create a ProjC Proposal through the existing governed path.
+9. Publish only after the existing human approval/publication gate succeeds.
 
 Per-Repository state derivation:
 
@@ -155,18 +156,18 @@ Required contract:
 
 - Verification success and analysis-intake acceptance are distinct facts.
 - The exact verified commit SHA must be persisted/retained as the retry anchor.
-- An intake submission failure must produce a durable, queryable failure/blocked state; the current implementation only emits a warning after the Repository verification transaction commits.
+- An intake submission failure must produce a durable, queryable failure/blocked state. The current implementation only emits a warning after the Repository verification transaction commits. The current-source re-audit identifies the existing append-only `governance.audit_log.after_data` as a candidate failure locator: write a separate failure audit event containing the exact Repository ID, commit SHA, idempotency key and bounded/sanitized error category; on retry acceptance, append a matching resolution event. The Repository-local audit helper currently omits `after_data`, so a payload-bearing helper and schema/trigger/authorization verification are required. This is a reuse candidate, not yet proven implementation.
 - The current outbox is downstream of successful intake acceptance; it cannot by itself record a failure that occurs before an intake row/task is accepted.
 - The current verify path submits only when observed HEAD differs from the previously stored HEAD. Re-running verify at the same HEAD therefore does **not** reliably retry a failed submission, despite the function comment suggesting it does. A retry must be an explicit operation that can re-submit the same failed Repository/commit.
 - Retry identity must preserve existing key semantics rather than assume a new `Repository + commit + mode` key: verify uses `repo_verify:{repository}:{commit}`; confirmation uses `repo_confirm:{repository}:{commit}`; manual analysis uses `repo_analyze:{repository}:{commit}:{trigger_token}`. Mode and incremental anchor are carried in the intake source payload, not currently part of these key formats.
-- A retry must reuse the same logical submission identity for the failed pre-acceptance attempt, while a deliberate new manual analysis remains a new trigger. The design must define how a failed attempt is durably located and resumed without duplicating accepted intakes.
+- A retry must reuse the same logical submission identity for the failed pre-acceptance attempt, while a deliberate new manual analysis remains a new trigger. The design must define how a failed attempt is durably located and resumed without duplicating accepted intakes. The proposed retry route resolves the exact failed commit from the unmatched audit event and resubmits with the original `repo_verify:{repository}:{commit}` key. If a matching `repo_confirm` intake already exists, treat the commit as accepted rather than creating a duplicate. If the audit append itself fails (for example, PostgreSQL is unavailable), do not claim durable failure capture; preserve a separately safe retry path for the current selected/confirmed anchor after recovery. Guaranteed capture during database outage would require an external durable mechanism and separate approval.
 - Retrying an old commit must not overwrite or masquerade as analysis of a newer verified HEAD.
 - A successful retry must transition the read model from blocked to queued/in-progress.
 - The retry command must not be implemented as "call verify again" unless the current same-HEAD guard is changed or an explicit retry path bypasses that guard safely.
 - Failures must be scoped to the Repository and tenant; no cross-project retry.
 - No retry may bypass the existing analysis-open-report guard or formal human publication gate.
 
-Implementation design should first inspect existing outbox, operation-ledger, report and idempotency mechanisms. Prefer reusing an existing durable mechanism if its semantics fit. Add a new persisted operation record only if a documented gap remains and an explicit schema design is approved. Do not choose a table shape in this contract.
+Implementation design should first inspect existing outbox, operation-ledger, report, audit and idempotency mechanisms. Prefer reusing an existing durable mechanism if its semantics fit. The audit-log approach above is the current no-migration candidate, but must be verified against the implementation checkout. Add a new persisted operation record only if a documented gap remains and an explicit schema design is approved. Do not choose a table shape in this contract.
 
 ### 3.5 Phase D — KB source curation
 
@@ -205,7 +206,7 @@ Target contract:
 | PC skeleton ensure for an existing Project | Project ID + required singleton key | Existing `ON CONFLICT DO NOTHING` helper; caller must authorize exact Project/tenant |
 | Repository bind | Project ID + canonical Repository identity | Unique binding; repeated bind returns existing binding or explicit conflict |
 | Repository verification | Repository ID + observed remote HEAD / verification operation | Retain observed HEAD independently from the user-selected analysis baseline and downstream intake |
-| Verify-triggered intake | Existing `repo_verify:{repository}:{commit}` | Same-key replay; pre-acceptance submission failure currently has no durable operation row and needs an explicit retry locator |
+| Verify-triggered intake | Existing `repo_verify:{repository}:{commit}` | Same-key replay; proposed failure locator is append-only `governance.audit_log.after_data`; explicit retry replays the exact commit and original key |
 | Confirm-triggered intake | Existing `repo_confirm:{repository}:{commit}` | Same-key replay; preserve separate confirmation semantics |
 | Manual analysis | Existing `repo_analyze:{repository}:{commit}:{trigger_token}` | Explicit trigger token deduplicates a user retry/double-submit; new trigger is a deliberate new analysis; mode is payload metadata today |
 | ProjC candidate generation | Repository ID + commit SHA + analysis run | Candidate generation must not mutate a published revision |
@@ -281,18 +282,20 @@ No route names are mandated by this design. Preserve the current domain service 
 
 The read model must not mutate data or trigger analysis. Commands must be explicit, permission-checked and auditable.
 
-## 10. Open Owner decisions
+## 10. Owner decisions (confirmed 2026-12-08)
 
-| ID | Decision | Recommendation | Why approval is needed |
+The Owner confirmed the following handling for DEV-TASK-028. The design remains a draft overall; these decisions do not by themselves approve every implementation detail.
+
+| ID | Decision | Confirmed handling | Why approval was needed |
 |---|---|---|---|
-| D-01 | Product-wide PC vs current project-scoped PC | Keep current project-scoped behavior for this Task; defer shared product authority | Changes ownership and cross-project governance |
-| D-02 | Whether R10AUD should bind a Repository | Do not bind automatically; let Project Owner decide | The project may be an audit/management project with no codebase |
-| D-03 | Whether Requirements/Tasks should be curated into KB | Do not bulk-copy; curate only selected durable source material | Avoid duplicate authority and unclear ownership |
-| D-04 | Legacy cognition write route policy | No new bootstrap dual-write; separately decide deprecation vs isolated retention | Route is active although current audited DB has zero Legacy rows |
-| D-05 | Whether KB Document/Memory Team-shared ownership gap is in this feature | Keep out of bootstrap scope; track separately | It is a broader KB ownership model change |
-| D-06 | Whether a durable intake operation record is needed | Reuse existing outbox/operation mechanisms if sufficient; otherwise design separately | Requires migration and recovery semantics |
+| D-01 | Product-wide PC vs current project-scoped PC | **Confirmed:** keep current project-scoped behavior; defer shared product authority | Changes ownership and cross-project governance |
+| D-02 | Whether R10AUD should bind a Repository | **Confirmed:** do not bind automatically; let Project Owner decide | The project may be an audit/management project with no codebase |
+| D-03 | Whether Requirements/Tasks should be curated into KB | **Confirmed:** do not bulk-copy; curate only selected durable source material through a separate explicit curation action | Avoid duplicate authority and unclear ownership |
+| D-04 | Legacy cognition write route policy | **Confirmed:** preserve compatibility reads/writes; no new dual-write; deprecation remains a separate decision | Route is active although current audited DB has zero Legacy rows |
+| D-05 | Whether KB Document/Memory Team-shared ownership gap is in this feature | **Confirmed:** keep out of bootstrap scope; track separately | It is a broader KB ownership model change |
+| D-06 | Whether a durable intake operation record is needed | **Confirmed:** first reuse and validate existing persistence (audit log is the current candidate); if insufficient, submit a separate migration design for approval before implementation | Requires migration and recovery semantics |
 
-No decision above is silently approved by this draft.
+No additional product decision is implied beyond the six confirmations above. The precise audit-log reuse behavior and any schema fallback remain subject to technical validation and the existing approval gate.
 
 ## 11. Implementation gates
 
@@ -300,9 +303,9 @@ A follow-on implementation Task may be proposed only after:
 
 - Owner accepts the bootstrap contract and resolves or explicitly defers D-01–D-06.
 - Current ai-pm default branch and migrations are re-audited; runtime commit/migration drift is not treated as code truth.
-- A specific source/schema design exists for durable verify-to-intake failure/retry if existing infrastructure is insufficient.
+- The no-migration audit-log retry design is validated against the implementation checkout, or a focused schema/operation proposal is submitted for separate Owner approval if it is insufficient.
 - Read-model derivation is mapped to actual S01 InitItem sources and tested for tenant isolation.
 - Legacy route policy is explicit enough to avoid accidental new data accumulation or dual authority.
 - Independent review has no unresolved P0/P1 finding.
 
-Implementation remains unauthorized by this document.
+Implementation remains gated by the documentation-base condition in DEV-TASK-028. This draft itself does not authorize source edits, migrations or runtime writes.
