@@ -40,20 +40,24 @@ Rules:
 
 Suggested transitions: `Proposed → Ready → In Progress → In Review → Completed`; `In Progress ↔ Blocked`. `Cancelled` and `Superseded` are terminal. A return from `In Review` to `In Progress` must record the review findings.
 
-## Operational status board\n\nSee [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.\n\n## Task Register
+## Operational status board
+
+See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.
+
+## Task Register
 
 以下按 Task ID 升序排列。状态描述的是记录当前状态，不自动授予执行、合并、部署、发布或验收权限。
 
 | Task | 类型 | 当前状态 |
 |---|---|---|
-| [DEV-TASK-001 — AI-PM 当前状态与差距调查](DEV-TASK-001-current-state-discovery.md) | DISCOVERY | 当前进行中 |
-| [DEV-TASK-002 — SEM 集成现状调查](DEV-TASK-002-sem-integration-discovery.md) | DISCOVERY | 初步调查报告已完成；Data Channel R3 独立复审通过，协议 Owner / wire-freeze / merge gates 待处理 |
-| [DEV-TASK-003 — Windows / Linux Runner 集成现状调查](DEV-TASK-003-runner-integration-discovery.md) | DISCOVERY | 初步调查报告已完成，Runner host/Data Channel E2E 待处理 |
-| [DEV-TASK-004 — Artifact 集成与交付链调查](DEV-TASK-004-artifact-integration-discovery.md) | DISCOVERY | 进行中 |
-| [DEV-TASK-005 — LMMS SDK / 服务集成调查](DEV-TASK-005-lmms-integration-discovery.md) | DISCOVERY | 进行中 |
-| [DEV-TASK-006 — MCP 接入、安全与结果交付调查](DEV-TASK-006-mcp-integration-discovery.md) | DISCOVERY | 进行中 |
-| [DEV-TASK-007 — SEM submit / Run claim 并发竞态确定性复现](DEV-TASK-007-sem-submit-claim-race-validation.md) | VALIDATION | test-only 验证记录；CI/runtime 结果与生产修复边界见 Task/报告 |
-| [DEV-TASK-008 — 建立 Harness Task 派发契约标准](DEV-TASK-008-harness-task-dispatch-contract.md) | DOCUMENTATION | 标准已起草并迁移；待独立审查及负责人明确激活 |
+| [DEV-TASK-001 — AI-PM 当前状态与差距调查](DEV-TASK-001-current-state-discovery.md) | DISCOVERY | **In Progress · Authorized** — read-only discovery |
+| [DEV-TASK-002 — SEM 集成现状调查](DEV-TASK-002-sem-integration-discovery.md) | DISCOVERY | **In Progress · Authorized** — discovery reconciliation and remaining integration gates |
+| [DEV-TASK-003 — Windows / Linux Runner 集成现状调查](DEV-TASK-003-runner-integration-discovery.md) | DISCOVERY | **In Progress · Authorized** — host/Data Channel E2E evidence remains open |
+| [DEV-TASK-004 — Artifact 集成与交付链调查](DEV-TASK-004-artifact-integration-discovery.md) | DISCOVERY | **In Progress · Authorized** — remaining cross-service/acceptance evidence |
+| [DEV-TASK-005 — LMMS SDK / 服务集成调查](DEV-TASK-005-lmms-integration-discovery.md) | DISCOVERY | **In Progress · Authorized** — remaining registry/runtime evidence |
+| [DEV-TASK-006 — MCP 接入、安全与结果交付调查](DEV-TASK-006-mcp-integration-discovery.md) | DISCOVERY | **In Progress · Authorized** — API parity and delivery/security evidence remain |
+| [DEV-TASK-007 — SEM submit / Run claim 并发竞态确定性复现](DEV-TASK-007-sem-submit-claim-race-validation.md) | VALIDATION | **In Progress · Authorized** — test-only commit exists; runtime/CI evidence pending |
+| [DEV-TASK-008 — 建立 Harness Task 派发契约标准](DEV-TASK-008-harness-task-dispatch-contract.md) | DOCUMENTATION | **In Review · Authorized** — standard document awaits independent review; standard activation remains separate |
 | [DEV-TASK-010 — Investigate Current Conversation-to-Work Capabilities](DEV-TASK-010-conversation-to-work-discovery.md) | DISCOVERY | 只读调查现有能力与差距 |
 | [DEV-TASK-011 — Design the Conversation-to-Work Intelligence Model](DEV-TASK-011-conversation-to-work-design.md) | DESIGN | 依赖 DEV-TASK-010，形成待审批设计 |
 | [DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle](DEV-TASK-012-workspace-lifecycle-discovery.md) | DISCOVERY | 跨相关仓库只读调查 |
@@ -61,7 +65,7 @@ Suggested transitions: `Proposed → Ready → In Progress → In Review → Com
 | [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | 依赖 DEV-TASK-012/013 |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | 已在 ai-pm master 合入；具体验收状态以对应执行报告和 CI 证据为准 |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | 源 PR #40 修复已完成；迁入本仓库，待独立复核 |
-| [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | 进行中；只读源码/测试/CI 盘点，文档写入 dev-ai-om |
+| [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | **In Progress · Authorized** — read-only source/test/CI audit and documentation |
 | [DEV-TASK-019 — S04 Task Plan UI 治理操作设计](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | DESIGN | In progress；设计草案完成，等待 Owner 审查及产品决策 |
 | [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
 | [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | Proposed；验证计划，依赖 SEM/Runner 前置门槛 |
@@ -80,11 +84,12 @@ Suggested transitions: `Proposed → Ready → In Progress → In Review → Com
 | [DEV-TASK-035 — Knowledge Base Authority and Team-Sharing Design](DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed · Not Authorized；依赖 DEV-TASK-031/030/027，闭合 KB 权威与 Team sharing |
 | [DEV-TASK-036 — Cross-Repository Integration Contracts Design](DEV-TASK-036-cross-repository-integration-contracts-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | Proposed · Not Authorized；刷新 ai-pm/SEM/Runner/Artifact/MCP 协议与集成基线 |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | Proposed · Not Authorized；依赖 Domain Object、WorkPackage 与跨仓契约基线 |
-| [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership & Team-wide Collaboration](DEV-TASK-038-team-collab-greenfield-implementation.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized**；ai-pm#55 正在执行，精确 HEAD 与验收门槛见 Task；合并仍需独立审查及 Owner 授权 |
+| [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership & Team-wide Collaboration](DEV-TASK-038-team-collab-greenfield-implementation.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized**；ai-pm#55 仍为 Open / unmerged，精确 HEAD 以实时 PR 为准；合并仍需独立审查及 Owner 授权 |
+| [DEV-TASK-039 — Normalize Task Lifecycle Records and Status Views](DEV-TASK-039-task-lifecycle-normalization.md) | DOCUMENTATION + VALIDATION | **In Progress · Authorized** — normalize legacy Task metadata and reconcile status views |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
-DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008/017 是文档标准及其审查修复记录；标准保持 Proposed，未获负责人明确激活前不得作为生效强制标准。其他 Task 的执行须遵守各自的授权边界。
+DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合并、发布或部署。DEV-TASK-008 的 Task 状态为 In Review；其标准文档自身仍为 Proposed，未获负责人明确激活前不得作为生效强制标准。DEV-TASK-017 是审查发现修复记录，状态以其 Task 文件为准。其他 Task 的执行须遵守各自的授权边界。
 
 
 ## Capability-audit follow-up boundaries (2026-12-07)
