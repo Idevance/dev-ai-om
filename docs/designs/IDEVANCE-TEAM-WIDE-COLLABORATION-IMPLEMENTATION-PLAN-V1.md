@@ -100,7 +100,7 @@ Exit: source audit is current and all authorization consumers are classified.
 
 ### Phase 1 — Project ownership model
 
-- Add Team/Product composite unique anchors and same-Tenant FKs for Product, TeamMember and Product–Project link; reuse Project's existing `UNIQUE(tenant_id,id)`.
+- Add Team/Product composite unique anchors and same-Tenant FKs for Product, TeamMember, ProductMember and Product–Project link; reuse Project's existing `UNIQUE(tenant_id,id)` and existing ProjectMember composite FK.
 - Design the Project team_id column, composite tenant FK and indexes.
 - Define create/transfer/archive semantics.
 - Produce a dry-run ownership mapping for all existing Projects using [PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql](../audit/PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql); this report is prepared but has not been executed.
