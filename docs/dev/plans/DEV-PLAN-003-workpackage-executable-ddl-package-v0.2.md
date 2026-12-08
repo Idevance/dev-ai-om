@@ -701,3 +701,8 @@ Before using `approval_id` as a same-project Milestone acceptance FK:
 - add a regression test proving mismatched approval-request project and proposal project cannot be committed.
 
 This is an additional P1 anchor dependency for the trusted acceptance approval reference.
+
+
+## 12.19 Table-level physical blueprint
+
+The table-by-table physical contract and deferred-trigger requirements have been expanded in [DEV-PLAN-004 V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md). That document covers all 14 approved logical tables, exact composite FK targets, owner/Task/DAG/acceptance commit-time invariants and M0–M6 order. It is a proposed blueprint, not executable SQL or implementation authorization.
