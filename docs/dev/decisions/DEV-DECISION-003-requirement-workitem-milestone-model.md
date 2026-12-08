@@ -464,3 +464,17 @@ This clarifies and strengthens the cardinality sentence in §17.1 item 3:
 
 This clarification resolves the cardinality conflict identified by DEV-REVIEW-002 F-01. It does not authorize source/schema/migration/API/MCP/UI/Outbox implementation, production migration, PR merge, deployment or release. The exact deferred-trigger and transaction design remains subject to executable DDL review and implementation tests.
 
+## 24. Owner decision — WorkPackage outcome reopening semantics (2026-12-08)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+The Project Owner approved the proposed default rule for `outcome_achieved`:
+
+1. `outcome_achieved` means the required outcomes for the current immutable WorkPackage Revision have been achieved with qualifying evidence.
+2. The status cannot be directly changed back to `in_progress` or another active state.
+3. Resuming work requires an explicit, authorized Reopen operation with a mandatory reason and an audit record. The operation must preserve the prior achieved outcome, its exact WorkPackage Revision pin and its evidence history.
+4. If evidence is later found invalid or withdrawn, append an evidence invalidation/retraction record with provenance and reason. Do not delete or rewrite the historical evidence or silently erase the achieved outcome. Reopening is an explicit subsequent operation.
+5. If the WorkPackage scope or expected result changes, create a new immutable WorkPackage Revision. Never edit the Revision that previously achieved the outcome; the new Revision has its own outcome criteria and evidence evaluation.
+6. Reopen does not itself assert that the prior outcome was false; it records that work is explicitly resumed under the stated reason. The read model must show the previous achieved outcome and the later reopen as separate history.
+
+This decision closes the business-semantics question for reopening an achieved WorkPackage. It does not yet define the complete lifecycle transition graph, exact evidence invalidation schema, permission grant names, or cancellation/supersession preconditions. Those remain technical contract gates. It does not approve DEV-PLAN-005, executable DDL, source changes, migrations, API/MCP/UI/Outbox changes, or implementation.
