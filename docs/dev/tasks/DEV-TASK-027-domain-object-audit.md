@@ -58,7 +58,7 @@ This Task is also a controlled trial of the dev-ai-om operating model. The work 
 Record at closeout:
 - Traceability: Goal → M0 → Task → evidence/report → independent review → human acceptance.
 - Context loading: exact cognition documents and source revisions actually consulted; stale or missing context disclosed.
-- Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.
+- Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.\n- Semantic precision: whether dev-ai-om Goal Milestone, AI-PM project Milestone and Work Item registry were kept distinct.
 - Execution quality: source evidence coverage, cross-repository consistency, change-scope compliance and reproducibility.
 - Governance quality: whether human decision points were raised only where necessary and no approval was inferred.
 - Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
@@ -73,7 +73,7 @@ Do not create a Work Item merely to complete a diagram. If additional independen
 - [x] Existing KB / PC / ProjC authority boundaries and key lifecycle rules inspected.
 - [x] SEM and Artifact domain ownership boundaries and representative model types inspected.
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
-- [ ] Complete migration/schema-to-object reconciliation for all current migrations.
+- [x] Enumerate and statically inspect all 62 migration files (0001–0062); record newly introduced schemas and major domain table families.\n- [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis.
 - [ ] Independent review of the inventory and sharing recommendations.
 - [ ] Final extraction/no-extraction decision package.
@@ -99,7 +99,7 @@ Do not modify implementation repositories, create or change domain crates, chang
 
 - Goal: DEV-GOAL-001 (already Active under human initiation).
 - Milestone: M0 (Proposed; this Task contributes evidence but does not activate the Milestone).
-- Work Item: none for now; one cohesive Task does not justify an extra grouping record.
+- Work Item: none for now; one cohesive Task does not justify an extra grouping record. AI-PM `delivery.milestone` and `core.work_item` have distinct runtime meanings and are not substitutes for dev-ai-om Goal Milestone / Task.
 - Task: DEV-TASK-027 (In progress; authorized discovery/analysis/documentation only).
 - Execution mode: AI Planner / AI Project Manager responsibilities are simulated in this conversation; no claim of AI-PM runtime orchestration.
 - Review: independent review is a separate acceptance step; the authoring agent's self-check is not independent review.
