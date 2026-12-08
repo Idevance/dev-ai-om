@@ -4,7 +4,7 @@
 
 每个 Task 至少说明：Task ID、关联 Goal / Requirements / Work Items、一级类型、目标、范围/非目标、输入上下文、来源及约束、交付物、验收条件、依赖、风险、影响和可逆性、授权来源、允许工具/操作、禁止事项、Agent Assignment、执行状态、验证证据和审查结果。
 
-Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的 Proposed 任务，均未激活。
+Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION、REVIEW、DOCUMENTATION、OPERATION。Task 可含多个步骤；只有可独立分派/负责/验收或有独立生命周期时才拆分。Task 自动创建仅限明确授权范围；不预先生成未获明确要求的实现 Task。本次 DEV-TASK-024–026 是 Owner 于 2026-12-08 明确要求登记的任务；DEV-TASK-024/025 已激活并于 2026-12-08 完成，DEV-TASK-026 保持 Proposed / inactive。
 
 ## Task Register
 
@@ -32,9 +32,9 @@ Task 一级类型：DISCOVERY、ANALYSIS、DESIGN、IMPLEMENTATION、VALIDATION�
 | [DEV-TASK-020 — Artifact 委托签发台账安全设计](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md) | DESIGN | Proposed；仅设计，等待 Owner 激活 |
 | [DEV-TASK-021 — S05 真实 Runner 交付与人工验收验证](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) | VALIDATION | Proposed；验证计划，依赖 SEM/Runner 前置门槛 |
 | [DEV-TASK-023 — SEM Data Channel R3 并发问题修复](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | IMPLEMENTATION + VALIDATION + REVIEW | R3 修复及 exact-head 独立复审通过；等待 SEM 协议/合并门槛，不代表可集成 |
-| [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
-| [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | Proposed；Artifact crate 名称已确认 `idevance-artifact-client`；依赖 ADR-IDE-001 批准及 Owner 激活 |
-| [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；依赖 ADR-IDE-001 批准及 Owner 激活 |
+| [DEV-TASK-024 — Consolidate SEM Client SDK into AI-PM Workspace](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | IMPLEMENTATION | **Completed**；AI-PM PR #53 与 SEM PR #36 已合并，PA-07/PA-08 通过 |
+| [DEV-TASK-025 — Consolidate Artifact Client SDK into AI-PM Workspace](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | IMPLEMENTATION | **Completed**；AI-PM PR #53 与 Artifact Service PR #36 已合并，PA-07/PA-08 通过 |
+| [DEV-TASK-026 — Isolate AI-PM Frontend Build and Delivery Boundary](DEV-TASK-026-frontend-build-delivery-boundary.md) | IMPLEMENTATION | Proposed；Owner 明确暂不激活 |
 | [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | DISCOVERY + ANALYSIS + DOCUMENTATION | In progress；WorkPackage Persistence Specification V1.0 独立审查已完成，V1.1 已获 Owner 批准为实施设计基线；Domain Object Inventory 独立复审、Outbox 运行时验证和最终 source/API 对账仍待完成 |
 | [DEV-TASK-028 — Project Cognition Bootstrap Read Model and Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | DESIGN + IMPLEMENTATION + VALIDATION | Proposed / inactive；等待 Domain Object / WorkPackage 模型调整完成及 Owner 重新激活 |
 
