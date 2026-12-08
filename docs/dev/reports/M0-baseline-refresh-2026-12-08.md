@@ -4,6 +4,7 @@
 - Milestone: M0 — Evidence baseline and governance control
 - Status: **Draft evidence snapshot; M0 remains Proposed**
 - Observation date: 2026-12-08
+- PR inventory cutoff: the repository/PR/CI snapshot was captured before this report's PR #13 was created; PR #13 is intentionally not included in its own source inventory.
 - Scope: seven implementation repositories plus the `dev-ai-om` governance repository
 - Method: GitHub metadata, default-branch commit search, open-PR metadata, exact-head Actions runs/statuses, selected workflow logs and existing task/report records
 - Authorization: read-only repository investigation and documentation; no implementation, PR lifecycle mutation, protocol freeze, deployment or release
@@ -43,7 +44,7 @@ The repository inventory confirms the Windows repository's canonical name is `sm
 
 ## 3. Open PR inventory
 
-All PRs below were returned as Open. The listed PRs were Draft at observation time.
+All PRs below were returned as Open. The listed PRs were Draft at observation time. This inventory is a point-in-time snapshot taken before this report was submitted as PR #13; later PR activity is not included.
 
 | Repository | Open Draft PRs | Material notes |
 |---|---|---|
