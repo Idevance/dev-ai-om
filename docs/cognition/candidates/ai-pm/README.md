@@ -32,7 +32,7 @@ This directory contains evidence-backed candidate content for the AI-PM project.
 - Platform/external-Agent boundary: [AGENTS.md §8](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/AGENTS.md).
 - PC object taxonomy and lifecycle: [PC-01B domain model](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md).
 - ProjC object types and formal chain: [migration 0025](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/migrations/0025_projc_domain_bootstrap.sql) and [migration 0026](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/migrations/0026_projc_formal_chain.sql).
-- Current implementation qualifications: [AI-PM capability baseline](../../../../capabilities/ai-pm-capability-baseline.md) and [Cognition / Retrieval audit](../../../../capabilities/audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md).
+- Current implementation qualifications: [AI-PM capability baseline](../../../capabilities/ai-pm-capability-baseline.md) and [Cognition / Retrieval audit](../../../capabilities/audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md).
 
 ## Review and next actions
 
