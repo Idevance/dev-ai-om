@@ -11,7 +11,7 @@ Define and eventually deliver safe, reproducible and resource-aware Git Reposito
 
 ## Work boundaries
 
-This Work Item groups related discovery and design work. It is not a Task parent/container and does not authorize implementation in AI-PM, SEM, Runner or MCP repositories.
+This WorkPackage groups related discovery and design work and may organize multiple independently tracked Tasks. It does not authorize implementation in AI-PM, SEM, Runner or MCP repositories.
 
 ## Initial Tasks
 
@@ -25,3 +25,6 @@ This Work Item groups related discovery and design work. It is not a Task parent
 - Repository, Worktree and Task relationships and lifecycle transitions are documented.
 - Cleanup eligibility, authorization, Runner enforcement, reporting and failure handling are specified.
 - Human owner confirms any formal architecture or cross-project contract changes before implementation.
+
+
+> Terminology: this record represents a **WorkPackage** under DEV-DECISION-003. The legacy `DEV-WI-*` identifier is retained to avoid breaking existing references; it does not mean this record represents the old `core.work_item` registry entry (WorkObjectEntry).
