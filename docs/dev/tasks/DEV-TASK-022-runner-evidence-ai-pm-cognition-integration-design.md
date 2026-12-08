@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-022`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: `ARCHITECTURE + INTEGRATION DESIGN`
-- Status: **In progress — design drafting**
+- Status: **In Progress**
+- Authorization: **Authorized** — design/documentation revision only; source implementation, protocol freeze, PR merge, deployment and release are not authorized
+- Last Updated: `2026-12-09`
+- Execution Links: [Runner Evidence → AI-PM Cognition Integration Design V1](../../designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md); [first independent review](../../reviews/DEV-TASK-022-INDEPENDENT-ARCHITECTURE-REVIEW-2026-12-07.md); [second independent review](../../reviews/DEV-TASK-022-SECOND-INDEPENDENT-REVIEW-2026-12-07.md); [cross-repository gate plan](../../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md)
 - Priority: P1 (cross-repository architecture; not a product-severity classification)
 - Created: 2026-12-07
 - Related repositories: `ai-pm`, `smark-sem`, `smark-linux-runner`, `smark-window-runner`
