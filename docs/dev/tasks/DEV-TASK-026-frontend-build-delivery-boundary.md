@@ -3,7 +3,10 @@
 - Task ID: `DEV-TASK-026`
 - Goal: `DEV-GOAL-001` — AI-PM self-development and product baseline
 - Type: **IMPLEMENTATION**
-- Status: **Proposed — inactive pending ADR approval and explicit Owner activation**
+- Status: **Proposed**
+- Authorization: **Not Authorized** — inactive pending ADR approval and explicit Owner activation; no source edits, commits, PR, merge, deployment or release
+- Last Updated: `2026-12-09`
+- Execution Links: None — implementation has not been activated or dispatched
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
