@@ -1,6 +1,6 @@
 # TEAM-COLLAB Greenfield 实施报告（2026-12-09）
 
-- Status: **已实施；测试验证中（本报告随验证结果更新）**
+- Status: **已实施、已本地验证；未合并（PR #55 待 Owner 评审授权）**
 - Task: TEAM-COLLAB-GREENFIELD-001 — Project-Team Ownership & Team-wide Collaboration 直接实施
 - Implementation authority: `Idevance/ai-pm`（分支 `feat/team-wide-collaboration-greenfield`，基线 `master@1e85c77d75cf145838f1068f3c1850fe07261f3d`）
 - Documentation authority: `Idevance/dev-ai-om`（分支 `docs/team-wide-collaboration-greenfield`，基线 `main@2b69ca52ab1e587bbc3ffa5880ba78753de97fa3`）
@@ -133,7 +133,27 @@
 
 ## 7. 测试证据
 
-（本节在自动化验证完成后回填最终数字与命令输出。）
+环境：一次性本地容器 `aipm-teamwide-test-pg`（postgres:16，端口 16437，调优 max_locks/fsync 与 PA-08 CI 同口径）；与既有运行栈完全隔离，未触碰任何既有数据库。
+
+| 项 | 命令 | 结果 |
+|---|---|---|
+| pm-api 全部测试目标（除 e2e_flow 网络例） | `cargo test -p pm-api [全部 --test 目标] -- --test-threads 2` | **505 passed / 0 failed（API-EXIT=0）** |
+| pm-application 全部测试目标（除 q10_*） | `cargo test -p pm-application [全部 --test 目标] -- --test-threads 2` | 670 passed / 1 failed（traceability 边界例，随后修复并单测 2/2 绿） |
+| pm-infrastructure + pm-mcp | `cargo test -p pm-infrastructure -p pm-mcp` | 13 passed / 1 failed（core_schema 计数 22→21 已随 0064 更新并复测绿） |
+| `q10_*`（单独跑，AGENTS 规则 6） | `cargo test -p pm-application --test q10_race_closure --test q10_r3_snapshot_check --test q10_classify_matrix -- --test-threads 1` | **18/18 绿**（14+2+2） |
+| 专项验收（新增） | `cargo test -p pm-api --test team_project_ownership` | **9/9 绿**（Team 必填/跨租户双层拒绝/Team-wide 可见性/显式通道隔离/治理闸/Owner 落位/同 Team Link/owned bootstrap 资格） |
+| 前端类型检查 | `pnpm typecheck` | 绿（exit 0） |
+| 前端单测 | `pnpm test:unit` | **1440/1440 绿** |
+| 前端 lint | `pnpm lint` | 0 错误（含既有 25 文件格式漂移收口） |
+| 前端生产构建 + release guard | `pnpm build` | 绿（mock 门禁通过） |
+| 空库初始化 | sqlx::test 每用例独立空库全量重放迁移 0001–0065 | 全链通过（含 0063/0064/0065） |
+
+环境性失败（非本次改动引入，master 基线同环境同样失败）：`e2e_flow` 3 例依赖内网 GitLab（192.168.2.16 SSH 不可达）。
+
+测试迁移过程中的语义修订（均记录于对应提交）：
+- 旧「同租户非成员即 404」边界例改写为**跨 Team** 边界（visibility/acceptance/command_center/project_members/pm_cognition/pm_traceability/intake/pa07_reads/run_events/project_delivery）。
+- 治理闸例改写为 Team 口径：普通项目成员（owning Team 成员）**可确认**；AI/服务/Team 外真人 403（pc_proposal/projc_formal_chain/pm_requirement/acp_comm_face）。
+- 夹具锚收口：0065 `fixture_team_id(tenant)` 惰性锚 + 各 JWT 夹具主体补 fixture-team 成员行；`principal_identity` 计数排除 dev-off 锚；`bootstrap_read` 计数同步；`bootstrap_read` synthetic 路径对新租户惰性回退。
 
 - 专项验收：`apps/pm-api/tests/team_project_ownership.rs`（新建，覆盖任务书阶段 F 矩阵：Team 必填/跨租户拒绝/DB 复合外键/Team-wide 可见性/显式通道隔离/治理确认/Team Member 建 Product/同 Team Link/owned bootstrap 资格）。
 - 全量回归：`cargo test -p pm-api -p pm-application -p pm-infrastructure -p pm-mcp --no-fail-fast -- --skip q10`（AGENTS.md 规则 6）。
