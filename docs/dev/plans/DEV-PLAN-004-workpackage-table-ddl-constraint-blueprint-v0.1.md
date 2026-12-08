@@ -110,7 +110,7 @@ Required keys:
 - Deferred FK `(tenant_id,project_id,id,current_revision_id) → work_package_revision(tenant_id,project_id,work_package_id,id)`.
 - Index `(tenant_id,project_id,status,updated_at DESC)`.
 
-The root must be inserted with its Accountable Owner and initial revision in one transaction. Generate the first revision UUID in the application/service before the root INSERT so `current_revision_id` is non-NULL from the first statement. The transaction must not commit with a missing revision or Owner.
+A stable `doc_key` alone is not sufficient to prove that every WorkPackage revision uses the same canonical Git document. The root pins both `document_id` and `doc_key` through a composite FK to `ai.project_document`; each WorkPackage revision references that same root `document_id`.\n\nThe root must be inserted with its Accountable Owner and initial revision in one transaction. Generate the first revision UUID in the application/service before the root INSERT so `current_revision_id` is non-NULL from the first statement. The transaction must not commit with a missing revision or Owner.
 
 ### 3.2 `delivery.work_package_revision` — immutable Git-pinned revision
 
@@ -627,8 +627,3 @@ If any item changes a confirmed domain semantic, stop and request Owner decision
 - No live DB catalog, data, tests or staging environment was inspected.
 
 **Disposition: PROPOSED TABLE DDL BLUEPRINT — NOT APPROVED — NOT EXECUTABLE DDL FREEZE.**
-
-
-### 12.1 WorkPackage-to-document identity is pinned at the aggregate root
-
-A stable `doc_key` alone is not enough to enforce that every WorkPackage revision refers to the same canonical Git document. V0.1 now pins `document_id` on `delivery.work_package`, adds the composite FK including `doc_key` to `ai.project_document`, and requires each WorkPackage revision to reference that same root document identity. This prevents a later revision from silently switching the aggregate to another document. The additional `ai.project_document(tenant_id,project_id,id,doc_key)` unique anchor must be added before the FK.
