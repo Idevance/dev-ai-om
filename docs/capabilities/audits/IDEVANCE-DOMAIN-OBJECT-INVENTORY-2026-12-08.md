@@ -199,6 +199,21 @@ These are three distinct concepts and must not be conflated:
 
 The dev-ai-om `DEV-WI-*` Markdown records are development-management references, not proof of persisted runtime Work Item rows. A DEV-WI should not be created merely to make a Goal/Milestone/Task diagram look hierarchical. For this audit, Goal → M0 → DEV-TASK-027 is sufficient; no DEV-WI is warranted unless a real cross-Task relationship/activity aggregation need emerges.
 
+## 4.3 Relevant open-PR overlay — not part of default-branch implementation
+
+The default-branch inventory above is intentionally separated from branch-only proposals. A targeted check of current open PRs found:
+
+| Repository / PR | Branch HEAD | Proposed change | Audit treatment |
+|---|---|---|---|
+| ai-pm #36 — DM-01 Product Function | `c35191165a7923ceacaf8c2b5bff1d20437e74e2` | Documents Product Function as a long-lived Product capability object, with distinct Grouping and DAG Decomposition semantics | Design proposal only; not present on master. PR base is `07f8197b`, and comparison with current master is diverged (5 commits ahead / 97 behind). Record Product Function as a proposed/decision-track object, not implemented code. |
+| ai-pm #33 — PC Markdown templates | `f1e01847962b34a195535ef2c46fede0010a81ae` | PC template assets/registry, identity prompt alignment and migration `0063_pc_markdown_templates.sql` | Branch-only proposal; no main-branch implementation evidence. Base `07f8197b`, diverged (16 ahead / 97 behind). |
+| ai-pm #34 — PC template minimum implementation | `d45f88c73a358136730a2b92b559304bf47161e2` | PC templates, validation and migration `0063_pc_doc_template_keys.sql` | Separate branch-only proposal; base `07f8197b`, diverged (2 ahead / 97 behind). It overlaps #33 but uses a different migration filename and implementation approach; do not assume both are mergeable or cumulative. |
+| ai-pm #52 — ADR-IDE-001 approval record | `db73533c1da7ac7ec6bb954ff347239a9033dc29` | Records approval of SDK repository boundaries and authorization limited to DEV-TASK-024/025 | Governance/SDK boundary proposal, not a new domain model; open at inspection time. |
+| ai-pm #49 — SDK dependency switch | `0ee2de57cdd7f7316ba1e9534e97ab6f54a52770` | Switches AI-PM consumers to public Idevance SDK package names | SDK integration branch; does not justify shared business Domain SDK. |
+| sem #36 / artifact-service #36 | SEM `2708cf7bfc09503f381e795d5b768ddf32cab98d`; Artifact `4adc89dab33e5b460d36ba7c3ea416008b4aabd2` | Rename public SDK packages to `idevance-sem-*` and `idevance-artifact-*` | Package identity changes; PR descriptions state API/runtime semantics are unchanged. Keep these tracks independent from domain extraction. |
+
+The open PR list is a moving snapshot as of 2026-12-08. PR titles/bodies are not implementation evidence. Branches based on old baselines must be rebased/reconciled and reviewed before their proposed semantics are treated as current. In particular, DM-01's Product Function is a distinct proposed business object; it must not be silently conflated with Product, Requirement, Goal, Project Milestone or Work Item.
+
 ## 5. SEM inventory
 
 Inspected SEM default branch `main` at `4c4bce7...`.
