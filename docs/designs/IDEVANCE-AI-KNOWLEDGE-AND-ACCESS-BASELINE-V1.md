@@ -135,7 +135,7 @@ This document establishes target product and architecture direction only. It doe
 
 On 2026-12-08, the Owner delegated detailed architecture and permission choices to the recommended design and reiterated that permissions must be as permissive and low-friction as practical for a small team. This section is the governing target policy for PC, ProjC, KB and ordinary Project collaboration, and supersedes narrower Product-member-only or Project-member-only access proposals.
 
-- **Access boundary:** active human membership in the owning Team, together with an active principal and active Team, is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
+- **Access boundary:** active human membership in the owning Team (a current core.team_member row plus an active human principal), is sufficient for ordinary access to Team-owned Products, Projects, PC, ProjC, KB and related collaboration records.
 - **Project ownership prerequisite:** every Project has exactly one owning Team in V1. The current core.project table lacks team_id; the target model should add it with same-Tenant integrity. Product–Project links remain semantic associations and do not determine access.
 - **No per-Product/per-Project read grant:** Product Member and Project Member rows are not required for ordinary read or ordinary collaboration access. They remain available for responsibility, assignment and ownership semantics.
 - **Equal ordinary collaboration:** Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
