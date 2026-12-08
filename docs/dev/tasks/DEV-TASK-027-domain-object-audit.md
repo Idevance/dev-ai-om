@@ -427,3 +427,8 @@ Deliverable: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specificati
 - This review covers the persistence/migration specification only. It does **not** close DEV-TASK-027's separate independent review of the Domain Object Inventory / Sharing Analysis, nor the Outbox runtime replay/unknown-version and final source/API reconciliation criteria.
 
 **Status remains Proposed technical specification.** This document is not approved for implementation. DEV-TASK-027 remains In progress because independent review, runtime Outbox replay/unknown-version validation and final source/API reconciliation remain open. DEV-TASK-028 remains Proposed/inactive. No AI-PM source, schema, migration, database, API/MCP/UI, runtime configuration or PR was changed.
+
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
