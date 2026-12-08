@@ -250,3 +250,27 @@ PR #48 adds an explicit `interactive` auth-mode guard to KB red-line confirm/vet
 - [ ] Final independent review and Owner decision on the proposed WorkPackage relationship/responsibility defaults.
 
 No AI-PM code, migration, runtime configuration, or PR state was changed. PR #27 remains documentation-only and unmerged.
+
+
+## Owner decision and next audit phase (2026-12-08)
+
+The Project Owner has confirmed the five Domain Model V1.0 defaults recorded in `DEV-DECISION-003` §17:
+
+1. WorkPackage outcome achievement is separate from optional formal acceptance.
+2. WorkPackage decomposition is a multi-parent directed DAG; progress aggregation deduplicates stable child identities.
+3. Requirement and WorkPackage use separate typed responsibility assignments, one current Accountable Owner each, multiple Contributors/Reviewers, with history.
+4. Newly created delivery Tasks require exactly one Primary WorkPackage; legacy and administrative Tasks may remain unassigned.
+5. Milestone has revisioned acceptance criteria/evidence and protected human SignAcceptance.
+
+This is design-baseline approval only. No production implementation, migration, API/MCP/UI/Outbox change or PR merge is authorized by this confirmation.
+
+### Next phase — implementation-readiness verification
+
+- [ ] Exhaustively inspect all AI-PM migrations and schema definitions for Requirement ownership/responsibility fields, assignment tables, principal references, triggers, policies and legacy relations; report exact evidence and any indirect representation.
+- [ ] Inspect all WorkPackage-adjacent schema constraints and transaction boundaries needed for M:N relationships, DAG cycle prevention, Task primary assignment, responsibility history and Milestone criteria/evidence revisioning.
+- [ ] Complete Outbox payload field/version compatibility, replay/idempotency and integration-test coverage review before proposing WorkPackage events.
+- [ ] Reconcile PR #23/#29/#36 documentation against current master semantics; do not merge stale proposals without rebasing/review.
+- [ ] Produce a sequenced implementation plan with additive-first migration strategy, compatibility/read-model/API/MCP boundaries, backfill rules, rollback strategy and acceptance tests.
+- [ ] Present only genuine technical conflicts or new business choices to the Owner; do not reopen the five confirmed defaults without concrete evidence.
+
+No AI-PM code or database was changed. PR #27 remains a documentation-only, unmerged audit PR.
