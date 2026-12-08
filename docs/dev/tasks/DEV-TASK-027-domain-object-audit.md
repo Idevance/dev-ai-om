@@ -89,7 +89,7 @@ Read repository trees, source files, migrations, architecture documents, tests, 
 
 ## Forbidden actions
 
-Do not modify implementation repositories, create or change domain crates, change SDK dependencies, publish packages, change APIs/wire formats, alter database schemas, or merge PRs as part of this task.
+Do not modify implementation repositories, create or change domain crates, change SDK dependencies, publish packages, change APIs/wire formats, or alter database schemas as part of this task. The documentation-only PR #27 merge is separately authorized by the Owner and does not authorize any implementation change.
 
 ## Initial findings
 
@@ -249,7 +249,7 @@ PR #48 adds an explicit `interactive` auth-mode guard to KB red-line confirm/vet
 - [ ] PR #23/#29/#36 rebase and current-master semantic reconciliation; PR #48 registry/lockfile repair and green CI.
 - [ ] Final independent review and Owner decision on the proposed WorkPackage relationship/responsibility defaults.
 
-No AI-PM code, migration, runtime configuration, or PR state was changed. PR #27 remains documentation-only and unmerged.
+No AI-PM code, migration, runtime configuration, or PR state was changed. PR #27 is a documentation-only audit change; its merge is separately authorized by the Owner and does not authorize implementation.
 
 
 ## Owner decision and next audit phase (2026-12-08)
@@ -273,7 +273,7 @@ This is design-baseline approval only. No production implementation, migration, 
 - [ ] Produce a sequenced implementation plan with additive-first migration strategy, compatibility/read-model/API/MCP boundaries, backfill rules, rollback strategy and acceptance tests.
 - [ ] Present only genuine technical conflicts or new business choices to the Owner; do not reopen the five confirmed defaults without concrete evidence.
 
-No AI-PM code or database was changed. PR #27 remains a documentation-only, unmerged audit PR.
+No AI-PM code or database was changed. PR #27 contains documentation-only audit results; its merge is separately authorized by the Owner and does not authorize implementation.
 
 
 ## Exhaustive migration and responsibility scan — completed (2026-12-08)
@@ -301,7 +301,7 @@ Milestone currently has only id/project/name/planned_at/status/revision/tenant. 
 - [ ] Finish field-level Outbox payload/replay/integration audit.
 - [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
 
-No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 remains documentation-only and unmerged.
+No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 is a documentation-only audit change; its merge is separately authorized by the Owner and does not authorize implementation.
 
 
 ## Task creation producer inventory — completed (2026-12-08)
