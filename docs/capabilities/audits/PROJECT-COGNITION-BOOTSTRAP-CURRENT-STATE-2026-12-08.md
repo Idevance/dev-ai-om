@@ -1,0 +1,127 @@
+# Project Cognition Bootstrap — Current-State Audit
+
+- Observation date: 2026-12-08
+- Status: **Discovery complete; target contract not yet approved**
+- Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Inspected source baseline: [`3354921c992171343e7c285043942ee856327588`](https://github.com/Idevance/ai-pm/commit/3354921c992171343e7c285043942ee856327588)
+- Documentation repository: [Idevance/dev-ai-om](https://github.com/Idevance/dev-ai-om)
+- Scope: Project creation/bootstrap and its existing PC, ProjC and KB initialization behavior
+- Method: read-only inspection of current source, migration, service modules, tests and the current dev-ai-om cognition baseline. No source changes, database access, runtime test execution or CI run was performed.
+
+## 1. Executive conclusion
+
+AI-PM already initializes part of Product Cognition during project creation, but does not yet provide a complete, explicit Project Cognition + Knowledge Base bootstrap contract.
+
+| Domain | Current observed behavior | Conclusion |
+|---|---|---|
+| PC — Product Cognition | Project bootstrap creates `product_profile` and `product_vision` singleton identity skeletons in the same transaction as the project. | Existing behavior; retain and clarify its project-scoped semantics. |
+| ProjC — Project Cognition | Independent `projc.*` domain and formal proposal/approval/publication chain exist. The object dictionary contains `repository`, `tech_stack`, `repository_module`. Repository analysis is the evidenced candidate-generation path. | No evidence that project creation itself initializes ProjC objects or a ProjC bootstrap record. |
+| KB — Knowledge Base | KB Document / Document Revision / Memory services and publication/review paths exist. Current Document and Memory records are project-bound. | No evidence of a dedicated KB-space root or a project-create hook that initializes KB content. Do not invent empty Documents or Memories. |
+| Legacy project knowledge | `ai.project_knowledge` remains an active read/write path for project cognition/context. | Must be reconciled with the ProjC target; do not silently dual-write, bulk-copy or delete it. |
+
+**Recommendation:** extend the existing Project Bootstrap orchestration only after defining the cross-domain contract. Do not create duplicate domain tables or move existing cognition data as part of the bootstrap feature.
+
+## 2. Source evidence
+
+### 2.1 Project bootstrap and PC
+
+Source: [`crates/pm-application/src/bootstrap.rs`](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/bootstrap.rs)
+
+The `bootstrap_inner` transaction currently:
+1. Resolves the customer and inserts `core.project`.
+2. Creates project owner/membership and AI project configuration.
+3. Binds project skills and AI roles.
+4. Calls `pc::ensure_product_singletons_in(...)` before committing the same transaction.
+
+The source comment explicitly identifies these as PC Profile / Vision singleton skeletons in `identity` state, without revisions or version members. This is consistent with the `pc_proposal.rs` integration-test contract, which asserts project creation creates the two singleton identities and that the operation is re-entrant.
+
+Important qualification: these are **project-scoped PC identities**, not proof of a product-wide shared PC catalog. The current cognition documentation records that the audited PC schema requires `project_id` and that product-wide PC authority across multiple projects remains a separate architecture decision.
+
+### 2.2 Project Cognition
+
+Sources:
+- [ProjC migration 0025](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/migrations/0025_projc_domain_bootstrap.sql)
+- [ProjC application module](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/projc/mod.rs)
+- [ProjC formal-chain integration tests](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/tests/projc_formal_chain.rs)
+
+The domain is separate from PC and has its own object, revision, proposal, approval, publication, evidence and relationship mechanisms. Its initial object dictionary is technical: `repository`, `tech_stack`, and `repository_module`. Its formal chain is governed and project-scoped.
+
+The inspected Project bootstrap calls the PC singleton initializer but does not call a ProjC initializer. The ProjC formal-chain test constructs project fixtures and exercises ProjC services; it is not evidence of ProjC initialization during the production project-create flow.
+
+Do not create fabricated repository or technology objects when no repository has been connected or inspected. The correct bootstrap boundary may be a pending discovery state, with candidate ProjC facts created only after repository evidence exists. This is a design recommendation to validate, not an approved implementation contract.
+
+### 2.3 Knowledge Base
+
+Sources:
+- [KB document confirmation service](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/kb_service/document.rs)
+- [KB service API router](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/apps/pm-api/src/kb_memory_api.rs)
+- [Current KB cognition baseline](../README.md)
+
+KB already has a governed Document Revision publication path and a separate Memory proposal/review lifecycle. The prior current-state audit records that Document publication triggers indexing/notification but does not automatically create a Memory proposal. The KB model also records a target/implementation mismatch: Document and Memory still require a single `project_id` despite the Team-shared target.
+
+The inspected project bootstrap does not call KB document or memory services and does not establish a dedicated KB-space root. Therefore:
+- Do not create empty Memory records just to make a Project appear initialized.
+- Do not treat an index, retrieval projection or blank placeholder as authoritative knowledge.
+- Initialize only the project-scoped KB access/association capability that the approved model actually supports.
+- Create a Document only when there is a real source/body and a defined owner/revision lifecycle.
+
+### 2.4 Legacy cognition coexistence
+
+The current source audit records `ai.project_knowledge` as still actively read and written by legacy project cognition/context flows, including the project cognition REST/UI surface. The ProjC domain is not a reason to silently remove that path.
+
+The bootstrap work must explicitly determine:
+- Which existing user-visible workflows still depend on `ai.project_knowledge`.
+- Whether and how legacy records map to ProjC object identities/revisions/evidence.
+- Whether the replacement path is already implemented or remains design-only.
+- How context retrieval avoids duplicate or contradictory injection during any transition.
+
+No migration, backfill, dual-write or deletion is authorized by this audit.
+
+## 3. Target responsibilities
+
+The following responsibilities are the recommended target, subject to architecture review:
+
+- **PC:** product semantics and product decisions. Preserve the existing Profile/Vision bootstrap behavior unless the product-wide ownership decision changes it.
+- **ProjC:** facts about this project's repositories, technology stack and repository modules. Populate from inspected repository evidence, not guesses or project-name inference.
+- **KB:** source-backed documents and reusable knowledge with their own revisions and human confirmation. It is not a bucket for PC/ProjC objects or all project-management records.
+- **Project / Goal / Requirement / Design / ADR / Task:** remain their own authoritative business domains. Cognition may reference them; it must not absorb their identity or lifecycle.
+
+## 4. Proposed bootstrap contract to validate
+
+1. Project creation remains atomic for core project identity, membership, AI configuration and existing PC Profile/Vision identity skeletons.
+2. ProjC bootstrap is evidence-aware and may initially be empty/pending when no repository is connected. It must not fabricate repository facts.
+3. KB bootstrap does not manufacture blank documents or memories. It establishes only the project-scoped access/association path supported by the current KB model.
+4. Existing project Goal and other source documents are ingested only through explicit source, revision and authority rules; draft/candidate content remains non-authoritative until the relevant human gate.
+5. All initialization operations are idempotent and tenant/project isolated.
+6. Failure semantics are explicit: either all required core initialization commits atomically, or optional asynchronous cognition discovery is represented as a recoverable initialization item with retry/evidence. Do not leave ambiguous partial state.
+7. AI may analyze and prepare candidates; it cannot approve or publish PC, ProjC or KB formal content.
+8. Product-wide PC sharing, Team-wide KB Document/Memory ownership and legacy `ai.project_knowledge` retirement remain separate decisions/gaps, not implicit consequences of this feature.
+
+## 5. Open decisions for the design task
+
+- Is ProjC's initial state represented by a bootstrap/session record, or simply by absence of formal objects plus an initialization item in the existing project read model?
+- Should repository binding trigger ProjC discovery automatically, and what is the idempotency key / source-commit pin?
+- Which exact project-creation inputs become KB Documents (for example, a confirmed Project Goal), and which remain Project/Requirement domain objects linked by reference?
+- Does PC Profile/Vision remain project-scoped for now, or is a product-level PC ownership model required before any cross-project linking?
+- What is the migration/reconciliation strategy for `ai.project_knowledge` and the existing cognition UI/context injection path?
+- Which existing initialization status/read model should display ProjC/KB progress without inventing a new status entity?
+
+## 6. Validation required before implementation
+
+- Trace every production Project create route to the exact bootstrap function and transaction boundary.
+- Trace repository binding/import/discovery to ProjC candidate creation and evidence pinning.
+- Trace KB document ingestion, revision publication, indexing and Memory proposal/review separately.
+- Inspect current main-branch migrations and tests for tenant/project isolation, idempotency, retries and failure rollback.
+- Reconcile legacy `ai.project_knowledge` callers and ensure no accidental dual authority.
+- Add end-to-end tests for: project without repository; project with one or multiple repositories; retry after partial/async discovery; cross-project access denial; human confirmation/publication; no duplicate initialization.
+
+## 7. Evidence limitations
+
+- This is a read-only source inspection, not a runtime/database audit.
+- Source files and tests were inspected at the exact commit linked above. The combined GitHub commit-status query returned no status entries; this report does not claim CI passed.
+- No project was created in a live environment during this audit.
+- This report does not approve a new schema, migration, product-wide PC model, KB ownership change, legacy data migration or implementation.
+
+## 8. Next step
+
+See [DEV-TASK-027 — Define Project Cognition and Knowledge Bootstrap Contract](../../dev/tasks/DEV-TASK-027-project-cognition-knowledge-bootstrap.md). The task is active for discovery/analysis/design only. A separate implementation Task and explicit authorization will be required after the target contract and open decisions are reviewed.
