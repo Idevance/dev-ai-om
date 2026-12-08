@@ -5,6 +5,7 @@
 - Observation date: 2026-12-08
 - Purpose: turn the capability baseline into a traceable claim → exact source baseline → implementation/test evidence → CI/PR disposition matrix.
 - Rule: source/test files were inspected in the referenced audits; this matrix does not claim that tests were re-executed. A source link is not deployment proof. Draft PR evidence is never promoted to default-branch implementation.
+- Follow-up HEAD check: all seven implementation-repository default-branch refs were re-read after this evidence consolidation on 2026-12-08; all seven still resolve to the exact SHAs listed below. This confirms the snapshot anchors remain current at this check, not that runtime deployments match them.
 
 ## 1. Repository baselines and validation summary
 
