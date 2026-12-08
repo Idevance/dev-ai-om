@@ -193,3 +193,8 @@ For multiple repositories, reconciliation must operate per repository and pin ea
 This audit cannot enumerate the user's live AI-PM Projects or their current database rows because no runtime/database access was performed. The follow-on design/validation must provide a read-only inventory first, then a dry-run reconciliation plan, before any backfill writes are authorized.
 
 Source: [idempotent existing-project PC singleton helper](https://github.com/Idevance/ai-pm/blob/3354921c992171343e7c285043942ee856327588/crates/pm-application/src/pc/object.rs).
+
+
+## 12. Scope note: documentation repository vs runtime Project
+
+`Idevance/dev-ai-om` is the independent AI-PM product-definition and development-governance repository. Its presence in the development-management registry does not prove that a matching runtime `core.project` exists in an AI-PM deployment. Do not include it in a runtime Project backfill set unless the read-only runtime inventory confirms the corresponding Project identity and repository binding.
