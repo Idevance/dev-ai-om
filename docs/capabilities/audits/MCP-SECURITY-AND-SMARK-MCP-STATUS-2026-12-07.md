@@ -113,3 +113,28 @@ Evidence:
 4. Keep Runner/ACP on AI-PM /mcp unless a separately approved migration changes that boundary; the frozen V1 plan explicitly preserves coexistence.
 5. Keep requirement/design formal approval in trusted human REST/UI; do not expose an agent bypass through gateway tool catalog.
 6. Treat PR #10 as a shell proposal until merged; do not count it as main-branch implementation.
+
+
+## 2026-12-08 source and upstream API refresh
+
+### AI-PM embedded MCP at current master
+
+Rechecked AI-PM master at c966f7ca421691e0676ccd965f38b81b46a35fa5:
+
+- The current server registers 26 tools. The registered names and classifications are mapped in the source inventory; class counts are A=10 pure desktop-Agent, A/B=4 dual-use lease-bound desktop/Runner, B=7 Runner/SEM ACP, D=2 human-only confirm/veto defects, E=3 legacy intake/direct-write. Class C has no members.
+- The core source files server.rs, tools.rs, caller.rs and pm-api/tests/mcp_permission.rs have identical Git blob SHAs at the source inventory's older AI-PM pin 43c83d0771f799df4e433d074bfcb9f5b7f22678 and current c966f7c. This validates that the 26-tool registration and core tool/caller/permission implementation analyzed in the inventory did not change between those two source anchors.
+- Current routes.rs and auth.rs were rechecked at c966f7c. Run claim/context/progress/result operations still call run_dispatch, run_context and delivery from the MCP tool layer; no corresponding Run submission REST routes were identified in the current route assembly (G-1).
+- cpk_ credentials are still resolved inside AI-PM bearer authentication and are accepted only on /mcp; no standalone gateway identity introspection endpoint was identified (G-2).
+- The current per-tool gate maps 12 tools to DOCUMENT_WRITE, AGENT_REPORT or COMMAND in addition to PM_MCP_READ for cpk credentials. PM_MCP_TASK_UPDATE remains unassigned. Human JWTs do not carry PM_* permission claims; principal activation and tool-level membership/executor checks remain the authorization path.
+- The two MCP confirm/veto tools remain a known human-only boundary defect in the embedded tool surface. They must not be migrated or exposed by SMARK-MCP; trusted REST/UI is the formal human approval path.
+- Source/test references include tools.rs (6 DB tests), contract.rs (6 DB tests), caller_ctx.rs (7 DB tests), discovery.rs (6 DB tests), mcp_permission.rs (11 DB tests), mcp_hosts.rs (3 DB tests), and P0-06 MCP E2E (10 Playwright cases in source). These counts are source-level inventory only; this audit did not execute the tests.
+
+### SMARK-MCP current branch and gateway readiness
+
+- SMARK-MCP main remains at 4343c87d5008f749d8bb6e38d16f67862f226a40 and contains the frozen architecture/design set, not a complete gateway implementation.
+- PR #10 remains Open / Draft at head b240a2347d8f05c1b0de1b208fab41d529ab8828. Exact-head CI run [47776146667](https://github.com/luqizheng/smark-mcp/actions/runs/47776146667) succeeded, but the branch is only the Rust workspace/health/readiness shell; it has no MCP protocol endpoint, authentication edge, upstream AI-PM adapters or business tool surface.
+- The source inventory's old 43c83d0 pin remains adequate for the four unchanged core MCP source files, but its complete upstream REST/API table was revalidated against c966f7c only for the G-1/G-2 route/auth boundaries above. Per-tool API parity, audit attribution and result-return mapping remain open.
+
+### Disposition
+
+The current source evidence supports the embedded AI-PM MCP implementation and its authorization model, but does not establish a portable SMARK-MCP gateway or migration readiness. Keep AI-PM /mcp as the current live path during coexistence. No flag-day migration, permission change, credential issuance, protocol freeze, PR merge or deployment is authorized by this audit addendum.
