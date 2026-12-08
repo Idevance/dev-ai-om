@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-AI-PM is the project-management, coordination and results-governance platform. It is not a replacement coding Agent or engineering Harness. Specialized engineering work is performed by configured external Agent tools; Runner supervises tool/process execution; SEM owns execution orchestration and delivery of execution work; AI-PM retains project/task authority, Run control-plane records, review workflow and human acceptance.
+AI-PM is the project-management, coordination and results-governance platform. It is not a replacement coding Agent or engineering Harness. Specialized engineering work is performed by configured external Agent tools; Runner supervises tool/process execution; SEM owns execution orchestration and the Platform↔Runner dispatch/receipt channel; AI-PM retains project/task authority, Run control-plane records, business Delivery submission, review workflow and human acceptance.
 
 The lifecycle must remain explicit:
 
@@ -47,7 +47,7 @@ The central question is: which component owns each business decision, execution 
 
 ### 3.4 SEM responsibility
 
-- SEM owns execution orchestration and the Platform↔Runner execution contract.
+- SEM owns execution orchestration and the Platform↔Runner dispatch/receipt contract; AI-PM owns the business Delivery, Review and human Acceptance lifecycle.
 - AI-PM consumes the SEM SDK/protocol for Platform-side submit/sync/release integration.
 - The inspected baseline does not establish a complete default-branch SEM Data Channel path to Linux and Windows Runner clients. A successful SEM PR-head CI run is branch evidence, not mainline integration.
 
