@@ -59,7 +59,7 @@ Record at closeout:
 - Traceability: Goal → M0 → Task → evidence/report → independent review → human acceptance.
 - Context loading: exact cognition documents and source revisions actually consulted; stale or missing context disclosed.
 - Planning quality: whether scope, non-goals, authorization, dependencies, risks and acceptance criteria were sufficient to proceed without repeated owner intervention.
-- Semantic precision: whether dev-ai-om Goal Milestone, AI-PM project Milestone and Work Item registry were kept distinct.
+- Semantic precision: whether dev-ai-om Goal Milestone, AI-PM project Milestone, WorkPackage aggregate and WorkObjectEntry registry were kept distinct.
 - Execution quality: source evidence coverage, cross-repository consistency, change-scope compliance and reproducibility.
 - Governance quality: whether human decision points were raised only where necessary and no approval was inferred.
 - Overhead: unnecessary records, duplicated documentation, manual coordination and avoidable tool calls.
@@ -131,9 +131,9 @@ Acceptance additions:
 
 - [ ] Requirement Owner and confirmation authority are distinguished with complete source evidence.
 - [ ] Milestone schema/state/write-path/consumer trace is complete.
-- [ ] Existing Work Item registry and proposed WorkPackage aggregate are explicitly reconciled.
+- [x] Existing WorkObjectEntry registry and proposed WorkPackage aggregate are explicitly reconciled at the conceptual/implementation-boundary level; detailed schema/API design remains open.
 - [ ] Relationship vocabulary/cardinality and progress/acceptance derivation are recommended with evidence.
-- [ ] DEV-DECISION-003 is updated with audit findings and unresolved decisions before implementation authorization.
+- [x] DEV-DECISION-003 is updated with source-backed findings and explicit unresolved decisions; this does not authorize implementation.
 
 
 ### Naming clarification — WorkPackage / WorkObjectEntry
