@@ -73,3 +73,7 @@ One design owner controls this canonical model. Other domain audits may run read
 ## Authorization boundary
 
 Registration only. Activation, implementation, migrations, API/event changes, PR creation, merge, deployment and release require separate explicit authorization.
+
+## Status log
+
+- 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
