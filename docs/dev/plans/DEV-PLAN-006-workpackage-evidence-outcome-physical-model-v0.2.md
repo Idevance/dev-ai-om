@@ -5,13 +5,14 @@
 - Date: 2026-12-08
 - Parent logical baseline: [DEV-PLAN-002 V1.1](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — superseded for WorkPackage inventory count by this approved 18-table extension
 - Application-service authority: [DEV-PLAN-005 V0.5](DEV-PLAN-005-workpackage-application-service-contract-v0.5.md) — Owner-approved under [DEV-DECISION-003 §28](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md)
-- Existing physical blueprint: [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — proposed, not approved
+- Consolidated physical blueprint: [DEV-PLAN-004 V0.4](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.4.md) — proposed full 18-table contract, not executable DDL
+- Technical integration package: [DEV-PLAN-003 V0.3](DEV-PLAN-003-workpackage-18-table-technical-implementation-package-v0.3.md) — proposed, not executable DDL
 - Source evidence: [Idevance/ai-pm @ 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Related review: [DEV-REVIEW-005](../reviews/DEV-REVIEW-005-workpackage-current-implementation-gap-analysis-2026-12-08.md), [DEV-REVIEW-006](../reviews/DEV-REVIEW-006-workpackage-application-service-contract-review-2026-12-08.md), [DEV-REVIEW-007](../reviews/DEV-REVIEW-007-workpackage-application-service-contract-v0.5-follow-up-2026-12-08.md)
 - Scope: physical modeling of criterion-scoped evidence, append-only invalidation, deterministic WorkPackage outcome evaluation and immutable evaluation evidence snapshots.
 - Non-scope: executable SQL, migration number, source implementation, REST/MCP/UI/Outbox changes, live database operations or deployment.
 
-> This document is a technical proposal. It does not amend the Owner-approved 14-table logical model in DEV-PLAN-002 V1.1. It proposes the minimum additive physical objects needed to make evidence invalidation and outcome evaluation queryable and immutable. Any change to the approved logical inventory requires a separate Owner decision before DDL freeze.
+> This document records the Owner-approved additive extension to the original 14-table baseline in DEV-PLAN-002 V1.1. DEV-DECISION-003 §29 approves the 14→18 inventory direction and this physical-model direction. It does not approve executable DDL, implementation or deployment.
 
 ## 1. Executive decision
 
@@ -24,7 +25,7 @@ Use the existing 14-table WorkPackage logical model as the foundation and add **
 
 Keep the existing `delivery.work_package_evidence` as the immutable evidence-reference record, but normalize its external source identity as opaque typed keys (not a UUID-only polymorphic target). Do not add a second generic evidence registry, generic workflow engine, per-source table family, or separate outcome approval system.
 
-The proposed physical scope is therefore **18 WorkPackage-related tables** (14 from V1.1 + 4 proposed additions). This is not yet an approved logical-model expansion.
+The approved physical-model scope is therefore **18 WorkPackage-related tables** (14 original tables + 4 approved additions). Exact DDL remains proposed and must pass independent PostgreSQL review.
 
 ## 2. Terms and lifecycle
 
@@ -45,7 +46,7 @@ Task completion, Task review verdict, WorkPackage Outcome and Milestone Acceptan
 
 ### 3.1 Existing `delivery.work_package_evidence` — exact source-reference contract
 
-The existing evidence row is the durable assertion that a particular criterion is supported by one exact source revision. The current DEV-PLAN-004 V0.2 sketch uses `evidence_id UUID` and nullable `evidence_revision_id UUID`; that is too restrictive for heterogeneous sources such as Git commit SHAs and external version keys. Replace that generic UUID assumption with:
+The existing evidence row is the durable assertion that a particular criterion is supported by one exact source revision. The historical DEV-PLAN-004 V0.2 sketch used `evidence_id UUID` and nullable `evidence_revision_id UUID`; that is too restrictive for heterogeneous sources such as Git commit SHAs and external version keys. The current consolidated physical contract in DEV-PLAN-004 V0.4 §3.4 replaces that generic UUID assumption with:
 
 | Field | Purpose |
 |---|---|
@@ -312,7 +313,7 @@ The read model must distinguish historical evaluation from current lifecycle sta
 | `milestone_acceptance_evidence` | Retain its separate immutable acceptance mapping; use the same typed opaque source identity envelope for external evidence references |
 | Other 10 WorkPackage/Requirement/Milestone tables | No Evidence/Outcome semantic change |
 
-Four proposed additional tables:
+Four approved additional tables:
 - `work_package_evidence_invalidation`
 - `work_package_outcome_evaluation`
 - `work_package_outcome_evaluation_criterion`
@@ -329,8 +330,8 @@ This is the Owner-approved expansion from 14 to 18 WorkPackage-related tables un
 5. Define retention/index strategy for append-only evidence/evaluation history and idempotency keys.
 6. Specify the deferred pointer/status/revision invariant for `current_outcome_evaluation_id`.
 7. Verify that source access denial is non-disclosing and never converted into global evidence invalidation.
-8. Reconcile the four-table proposal with DEV-PLAN-002 V1.1 and update DEV-PLAN-004 only after Owner approval of the logical inventory expansion.
-9. Produce executable DDL pseudocode and an independent PostgreSQL constraint/transaction review.
+8. Keep the four-table approved extension aligned with DEV-PLAN-004 V0.4 and DEV-PLAN-003 V0.3; resolve any conflict before DDL freeze.
+9. Produce exact executable DDL and obtain an independent PostgreSQL constraint/transaction review.
 10. Confirm no overlap with existing KB evidence, PC/ProjC provenance, Artifact Service version ledger or Task review tables.
 
 ## 12. Test matrix
@@ -361,7 +362,7 @@ This is the Owner-approved expansion from 14 to 18 WorkPackage-related tables un
 - DEV-PLAN-005 V0.5 is Owner-approved as an application-service design baseline under DEV-DECISION-003 §28.
 - DEV-PLAN-002 V1.1 remains the original approved 14-table logical baseline.
 - DEV-PLAN-006 V0.2 is Owner-approved under DEV-DECISION-003 §29 as the additive 14→18 table physical-model direction.
-- DEV-PLAN-004 V0.2 remains proposed and not approved.
+- DEV-PLAN-004 V0.4 is the current proposed consolidated physical blueprint; DEV-PLAN-003 V0.3 is the current proposed technical integration package. Neither is executable DDL or implementation authorization.
 - No source code, SQL, migration, API, MCP, UI or Outbox runtime was changed.
 - No migration number was allocated.
 - No implementation Task was created or activated.
