@@ -1,6 +1,9 @@
 # DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现
 
-- Status: Source-branch remediation completed on ai-pm PR #40; migrated into dev-ai-om PR #1; pending independent review of the migrated record and integration
+- Status: **In Review**
+- Authorization: **Authorized** — documentation-only remediation and migration; no product/runtime implementation, merge or deployment
+- Last Updated: `2026-12-09`
+- Execution Links: [ai-pm PR #40](https://github.com/Idevance/ai-pm/pull/40); [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md)
 - Goal: DEV-GOAL-001
 - Task Type: DOCUMENTATION
 - Owner: AI Project Manager
