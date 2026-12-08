@@ -3,6 +3,7 @@
 - Status: **Draft knowledge candidate — awaiting taxonomy and human review**
 - Domain: Knowledge Base (KB)
 - Scope: AI-PM / Cognivance project
+- Existing KB document type: `knowledge` (from `kb.document.doc_type` CHECK)
 - Audience: Product owners, project leads, architecture reviewers, implementation Agents and integration maintainers
 - Intended use: Prevent confusion between project management, AI coordination, external Agent execution, Runner supervision, SEM orchestration and delivery acceptance.
 - Source baseline: [ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5](https://github.com/luqizheng/ai-pm/commit/c966f7ca421691e0676ccd965f38b81b46a35fa5)
@@ -84,7 +85,7 @@ These inferences are based on the source and architecture references below. They
 - SEM Data Channel server/client and Linux/Windows Runner integration are not established across the respective default branches in the audited baseline.
 - Artifact delegation issuance/revocation persistence remains a documented hardening gap.
 - Assistant reply generation is feature-flagged off by default in the inspected source baseline.
-- The exact KB category, final document identity and formal publication path must be confirmed against the current KB taxonomy and service contract.
+- The KB document type is `knowledge` in the inspected schema. Final document identity and formal publication still require the existing KB service and human confirmation path.
 - This candidate does not certify deployment, production readiness, security acceptance or complete end-to-end execution.
 
 ## 7. Sources and method
