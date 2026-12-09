@@ -383,7 +383,7 @@ No code or runtime configuration was changed. The WorkPackage event family must 
 - [x] Traced persisted `integration.outbox_event.schema_version` through `claim` into `ClaimedOutboxEvent`; `OutboxWorker::dispatch_once` routes by `event_type` only and does not compare persisted `schema_version` with `EventSpec.event_version` / the wire catalog.
 - [x] Inspected Outbox worker/handler integration fixtures: they use version 1 only; no unsupported/unknown-version dispatch test was found.
 - [x] Traced Outbox claim error handling: `outbox::claim` converts SQL errors to `None`, and `dispatch_once` treats that as idle; a database failure is therefore not surfaced through the worker's dispatch-error warning path.
-- [ ] Runtime replay, unsupported-version, dead-letter and end-to-end idempotency behavior still requires explicit integration evidence; static source inspection is not represented as a passing runtime test.
+- [x] Runtime replay, unsupported-version, dead-letter and end-to-end idempotency evidence collected by execution (2026-12-09): 32/32 existing integration tests pass at the pinned baseline; unsupported-version coverage confirmed absent (negative finding); see "Outbox runtime evidence collection" below and [REPORT-DEV-TASK-027-OUTBOX-RUNTIME-EVIDENCE-2026-12-09](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md).
 
 ### PR reconciliation — refreshed current master
 
@@ -430,9 +430,27 @@ Deliverable: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specificati
 **Status remains Proposed technical specification.** This document is not approved for implementation. DEV-TASK-027 remains In progress because independent review, runtime Outbox replay/unknown-version validation and final source/API reconciliation remain open. DEV-TASK-028 remains Proposed/inactive. No AI-PM source, schema, migration, database, API/MCP/UI, runtime configuration or PR was changed.
 
 
+## Outbox runtime evidence collection — 2026-12-09
+
+Executed under the execution handoff authorizing read-only test execution against an isolated disposable test database. Full detail in [REPORT-DEV-TASK-027-OUTBOX-RUNTIME-EVIDENCE-2026-12-09](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md).
+
+- [x] Source pinned exactly: detached `git worktree` at `Idevance/ai-pm` `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`; worktree clean before/after; zero source, migration or configuration changes.
+- [x] Isolation confirmed: dedicated local test container `aipm-teamwide-test-pg` (`127.0.0.1:16437`) only; per-test ephemeral `_sqlx_test_*` databases dropped automatically; runtime stack container never touched; no DML outside ephemeral test databases. One-time repair disclosed in the report: the container's `template1` held a stale 66-version migration history from earlier newer-master runs (caused `VersionMissing(63)` on every test); recreated from pristine `template0` and verified vanilla before the valid run.
+- [x] Commands and results (test names verified against executed output, not file-name expectations — note `tests/outbox_worker.rs` holds the 6-test T-061 assembly/RunCompleted suite and `tests/outbox_handlers.rs` the 13-test TaskReady suite at this baseline):
+  - `cargo test -p pm-infrastructure --test outbox_worker` → 6 passed / 0 failed (E-04 sequential idempotency, E-15 fail-fast ×2, E-17 concurrent idempotency, E-20 failure rollback, E-23 assembly == catalog).
+  - `cargo test -p pm-infrastructure --test outbox_handlers` → 13 passed / 0 failed (TaskReady duplicate/concurrent consumption, stale/malformed events, end-to-end `dispatch_once`, redelivery-after-claim, replay-after-terminal-run, archived-project suppression, auto-assign, no-executor waiting).
+  - `cargo test -p pm-application --test outbox_ops` → 6 passed / 0 failed (dead-letter listing scoping, replay requeue E-06/E-09, replay rejection E-07/E-08, post-replay idempotency E-21, stats).
+  - `cargo test -p pm-infrastructure --test outbox` (supplementary) → 7 passed / 0 failed (append visibility/dedup, claim lease + attempts, lease-expiry reclaim, complete/fail, retry exhaustion → `DeadLettered`).
+  - Total: **32 passed, 0 failed, 0 ignored**.
+- [x] Known implementation gaps re-confirmed at `1e85c77d` and left unfixed per task instruction: `OutboxWorker::dispatch_once` routes by `event_type` only and never compares persisted `schema_version` with `EventSpec.event_version` (`outbox_worker.rs:113-148`, `outbox.rs:157`, `pm-application/src/outbox.rs:93`); `outbox::claim` converts SQL errors to `None` → `Idle` (`outbox.rs:164`, `outbox_worker.rs:114-116`).
+- [x] Unsupported-version finding recorded as a **negative result**: no test at the baseline constructs any outbox event with `schema_version` ≠ 1; no runtime coverage exists and no pass is claimed.
+- [x] Remaining coverage notes: no worker-level end-to-end test drives `dispatch_once` into the no-handler dead-letter branch (path exists in source; mechanics tested at `outbox`/`outbox_ops` level); other producer families not exercised by these suites (registration consistency covered by E-23).
+- Task remains **In Progress**; independent review, field-by-field payload contract matrix, and final extraction/no-extraction decision package remain open. This evidence collection authorizes no implementation change.
+
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+- 2026-12-09: Outbox runtime evidence collected by execution at pinned baseline `1e85c77d` (report committed `a36b22e`, task-record update follows this log entry): 32/32 integration tests pass; dead-letter replay, replay rejection, duplicate/concurrent idempotency, retry-exhaustion dead-letter and catalog/handler consistency all evidenced; unsupported-version coverage confirmed absent; two known implementation gaps confirmed unchanged. No AI-PM source, migration, schema, runtime configuration or PR state was changed.
 
 
 ### 2026-12-09 cross-repository baseline refresh
