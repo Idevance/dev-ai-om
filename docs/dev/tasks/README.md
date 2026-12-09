@@ -41,6 +41,18 @@ Rules:
 
 Suggested transitions: `Proposed → Ready → In Progress → In Review → Completed`; `In Progress ↔ Blocked`. `Cancelled` and `Superseded` are terminal. A return from `In Review` to `In Progress` must record the review findings.
 
+## Task result and evidence archive
+
+Task execution outputs are separate from Task contracts. In this repository, durable Task-specific reports and evidence are stored at the repository root under `result/<TASK-ID>/`, for example `result/DEV-TASK-030/`.
+
+- Archive substantial implementation reports, independent security/audit reviews, test and CI summaries, validation evidence, investigation reports and other durable deliverables there.
+- Each populated directory must contain `README.md` as an artifact index. Record artifact purpose, creation date, provenance (repository, branch, exact commit SHA or run/review identifier), verification status and links.
+- Keep the Task file concise: record the outcome, acceptance mapping and relative links to result artifacts. Do not paste long reports into Task definitions or the status board.
+- Executor write access to `result/<TASK-ID>/` must be explicitly granted in that Task's handoff. Otherwise the coordinator/designated documentation maintainer archives reviewed submissions. This does not grant permission to edit Task definitions or governance records.
+- Do not archive secrets, credentials, personal data, unredacted sensitive logs, caches, build output or temporary files. Large logs/binaries may use approved durable external storage with link, provenance and checksum recorded in the index.
+
+This convention is specific to `dev-ai-om`; implementation repositories are not required to adopt this directory structure.
+
 ## Creating and maintaining Tasks
 
 - Start from [TASK-TEMPLATE.md](TASK-TEMPLATE.md); do not invent new status labels or combine Status with Authorization.
