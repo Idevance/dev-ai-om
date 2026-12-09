@@ -74,3 +74,12 @@ Design only. Source changes, migration, PR, merge, deployment, release and data 
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### Markdown authority and Front Matter clarification (Owner input, 2026-12-09)
+
+The Owner reconfirmed that Markdown + Git is the sole KB content authority and PostgreSQL is an auxiliary query/projection layer. Canonical Markdown documents should carry compact, versioned Front Matter so an LLM/service can identify document identity, type, ownership scope, associations and semantic metadata before reading the body. The database may project this metadata, hashes, Git commit/blob references, revision lookup, workflow projections and rebuildable retrieval indexes; it must not become a second content authority or silently override Markdown.
+
+Design must distinguish canonical Front Matter fields from derived DB columns and operational workflow state; define projection rebuild/reconciliation and Git/DB failure recovery; keep authorization enforcement in services (Front Matter references are not ACL grants); and preserve binary originals in Source/Artifact storage. The current `kb.document_revision.content` PostgreSQL carrier is an acknowledged deviation from the target, not an approved change of authority. Git migration remains outside the Phase 3 critical path, but the target is not abandoned and PG/Git dual-primary writes remain prohibited.
+
+An illustrative Front Matter example and the detailed authority reconciliation are recorded in [IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09](../../capabilities/audits/IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md). This clarification does not activate the Task or authorize implementation.
