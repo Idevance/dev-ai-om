@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-044`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Review**
-- Authorization: **Authorized** — read-only endpoint investigation and design only, based on Owner instruction “推进”; source Fix, test changes and PR actions are not authorized
+- Status: **Accepted**
+- Authorization: **Design accepted by Owner** — DEV-TASK-044 remediation may proceed only through separately registered and activated child Tasks; this parent remains analysis/design/review/documentation
 - Last Updated: `2026-12-09`
 - Priority: **P1** (potential privilege-boundary violation; blocks PR #55 acceptance until disposition)
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-043
@@ -97,7 +97,7 @@ This is a design direction for review, not authorization to implement. It must b
 
 ## Design proposal V1 — channel-aware Team authority
 
-**Status: coordinator proposal; ready for Owner review; not Owner-approved.** The proposal deliberately separates ordinary collaboration from formal human decisions. It does not prescribe calling `require_human_decision_context` for every endpoint.
+**Status: Owner-approved on 2026-12-09.** The proposal deliberately separates ordinary collaboration from formal human decisions. It does not prescribe calling `require_human_decision_context` for every endpoint.
 
 ### 1. Normative rule
 
@@ -136,11 +136,11 @@ For the REST endpoints in this Task, the concrete machine-token case is `api_key
 - For writes to existing resources, perform tenant/resource resolution and hidden-resource visibility checks before role/channel details where needed to preserve 404 anti-enumeration. For new Team-scoped creates, validate Team tenant, then reject ExplicitGrant before creating any rows; response code should follow the existing create contract and must not leak cross-tenant Team existence.
 - Do not alter protected decision semantics. This Task concerns Team-wide collaboration/administrative operations, not the separate human-confirmation gate.
 
-### 4. Product Owner semantics requiring Owner confirmation
+### 4. Product Owner semantics — Owner decision
 
 The current Product service uses `product_member.role='owner'` to authorize Product lifecycle and certain membership operations. The PR narrative describes Product/Project Member rows as responsibility/assignment records rather than ordinary visibility grants. These statements can coexist if Product Owner remains a narrowly defined human lifecycle/administrative authority, but that must be explicit.
 
-Proposal: preserve the current Product Owner / Team Owner role policy for these specific Product administration operations, while requiring TrustedHuman. Do not treat the Product Owner row as a read grant or as authority for machine channels. If Owner intends Product Owner to be responsibility-only with no administrative authority, that is a separate business-rule decision and must be resolved before Fix.
+**Owner decision (2026-12-09):** retain Product Owner's narrow authority for Product lifecycle and Product membership administration, but only for TrustedHuman callers. Product Owner is not a read grant and does not authorize machine channels.
 
 ### 5. Regression strategy
 
@@ -151,7 +151,7 @@ Use the same active human principal and owning-Team membership with separate sig
 - Cross-tenant / other-Team callers: remain hidden as 404.
 - Machine Project Member: may continue to use only Project-scoped explicit-grant endpoints; must not see Team-wide Product lists, Product roster, all Product-linked tasks, or Project lifecycle.
 - For every denied write, assert zero Project/Product/member/link/lifecycle/audit side effects.
-- Add both REST end-to-end tests and application-service tests proving scope cannot be omitted or defaulted to TrustedHuman.
+- Add both REST end-to-end tests and application-service tests proving scope cannot be omitted or defaulted to TrustedHuman. Use REST `api_key`, `service` and `unknown` tokens for the Team/Product/Project cases; CPK `client_credential` is MCP-only and is not a REST test case.
 
 ### 6. Migration and compatibility
 
@@ -171,15 +171,27 @@ Use the same active human principal and owning-Team membership with separate sig
 
 - [x] Initial Team/Team Onboarding/Team LLM/Product/Project endpoint inventory completed for the confirmed call sites; final review must reconcile remaining handlers.
 - [ ] Machine credential owner impersonation paths reproduced or conclusively ruled out with source-level reasoning and tests.
-- [x] Design proposal preserves TrustedHuman vs ExplicitGrant semantics; awaiting Owner confirmation of Product Owner administrative authority and error mapping.
+- [x] Design proposal preserves TrustedHuman vs ExplicitGrant semantics.\n- [x] Owner confirmed Product Owner retains narrow Product lifecycle/member administration, restricted to TrustedHuman.\n- [x] Owner confirmed Project Member Owner is responsibility-only; project administration belongs to owning-Team Owner (see DEV-TASK-045).
 - [ ] Independent design review completed.
 - [ ] Owner accepts the design before any Fix task is created/activated.
 - [ ] No production code changes under this Task.
 
+## Independent design review — 2026-12-09
+
+**Result: PASS WITH IMPLEMENTATION GATES.** The typed caller-scope design matches the existing `CallerScope` model and preserves the distinction between ordinary collaboration and protected human decisions. The Owner's Product Owner decision resolves the role-policy ambiguity without turning Product Owner into a visibility grant. The regression matrix correctly compares the same human principal across signed REST channels and requires zero side effects on denied writes.
+
+Implementation gates:
+- Complete a handler-by-handler inventory and distinguish read, write, create, and lifecycle behavior; the current inventory is a confirmed-path baseline, not proof every route has been enumerated.
+- Preserve 404 anti-enumeration for cross-tenant/hidden resources; do not indiscriminately convert every ExplicitGrant denial to 403.
+- Ensure application-service signatures require a typed scope/context; do not make it optional or default to TrustedHuman.
+- Preserve Product Owner's narrow lifecycle/member authority for interactive callers; do not let Product Owner grant Product reads or machine access.
+- Do not test REST CPK `client_credential`; use `api_key`, `service`, and `unknown`. Keep MCP CPK behavior unchanged.
+- Validate every create/write path before side effects and assert zero mutation/audit rows on denial.
+
 ## Boundaries
 
-No source/test/migration changes, permission changes, PR review submission, approval, merge, deployment or release. Any remediation must be separately registered after design acceptance. PR #55 remains open and unmerged.
+No source/test changes are included in this parent design Task. Implementation is split into child Tasks and must not begin until those child Tasks are explicitly activated. PR #55 remains open and unmerged.
 
 ## Status log
 
-- 2026-12-09: P1 finding identified during DEV-TASK-043 exact-head review. Registration only; no Fix authorized.
+- 2026-12-09: P1 finding identified during DEV-TASK-043 exact-head review.\n- 2026-12-09: Owner approved the role boundary: Product Owner retains narrow Product lifecycle/member administration for TrustedHuman only; Project Member Owner is responsibility-only.\n- 2026-12-09: Design Proposal V1 independently reviewed PASS WITH IMPLEMENTATION GATES. Child Fix/Test/Review Tasks to be registered separately; no source changes made.
