@@ -208,3 +208,9 @@ Prefer event-driven invalidation through typed evidence dependencies, with on-de
 
 See [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) for the proposed source reference contract, freshness evaluation, refresh sequence, authorization-first context assembly and failure behavior.
 
+### Freshness source contract audit
+
+The source-level contract matrix is recorded in [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md). Key rule: current-context correctness comes from direct reads of each owning domain's source token; Outbox events are only early invalidation hints where producer, payload and consumer coverage is proven.
+
+The audit also records implementation gaps that must not be mistaken for completed capabilities: current KB Memory still uses the legacy six-value taxonomy and Project scope, its body is PostgreSQL-backed, PC is project-scoped in the inspected implementation, and cross-domain reference resolution remains partial. These gaps do not change the approved conceptual direction; they require separately authorized implementation work.
+
