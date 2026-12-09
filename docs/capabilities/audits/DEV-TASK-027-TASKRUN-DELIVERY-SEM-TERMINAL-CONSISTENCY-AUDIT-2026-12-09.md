@@ -230,3 +230,19 @@ The terminal SEM release sweep may still release the failed execution because th
 DEV-TASK-038-SECURITY-05 reports a branch-level change at `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b` (PR #55, unmerged at report time): MCP now distinguishes interactive-human requests from client-credential/CPK requests for protected confirm/veto operations, while ordinary proposal/document submission remains available to machine callers. The report also states that CPK principal resolution can identify the credential owner, but does not make the request an interactive human action; caller-supplied actor fields are ignored as identity evidence.
 
 This is relevant to Delivery actor attribution but does not answer it. The DEV-TASK-027 audit must still inspect the pinned baseline's accepted MCP Delivery submission path and determine which actor is persisted, whether channel provenance survives beyond request context, and whether submission is cleanly separated from review/human acceptance. Do not treat DEV-TASK-038's branch tests as tests of the pinned baseline, and do not infer that the unmerged branch behavior is available in production.
+
+## Delivery actor attribution — pinned-baseline static trace
+
+**Baseline:** `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+
+The source trace establishes the following:
+
+1. In `apps/pm-api/src/auth.rs`, a valid CPK request is represented as a `HumanActor` with `principal_id = owner_principal_id`, `identity_id = None`, `client = "cpk"`, and `auth_mode = "client_credential"`. The server also injects a `ClientChannel` and validated `DeviceClaim` for the device.
+2. `pm-mcp/src/caller.rs::authorize` checks Project membership using the caller principal, but sets `AuditActor.principal_id` to the Project executor principal (`dev_agent`). It copies the caller's `identity_id`, `client`, `auth_mode` and claimed device ID. The `ClientChannel` itself is not copied into `AuditActor`.
+3. `pm-mcp/src/tools.rs::submit_result_with` passes this actor into `SubmitResultRequest.caller`.
+4. `pm-application/src/delivery/mod.rs::persist_accepted` calls `audit_delivery` in the same transaction as commit rows, Run integration facts, Task transition and DeliverySubmitted Outbox append. The rejected path also calls `audit_delivery`.
+5. `audit_delivery` persists `actor_id`, `actor_identity_id`, `actor_client`, `actor_auth_mode` and `claimed_device_id` in `governance.audit_log`.
+
+**Conclusion (static):** CPK Delivery audit rows attribute the action to the Project's `dev_agent` execution principal, identify the machine channel through `client="cpk"` and `auth_mode="client_credential"`, and record the stable device ID. They do not directly persist the CPK owner's principal ID; `actor_identity_id` is NULL for CPK. Interactive requests retain the authenticated identity ID and auth mode alongside the same Project executor actor.
+
+This is not an observed loss of all attribution: the machine channel and device are durably recorded. The unresolved semantic question is whether the Delivery audit contract requires the credential owner's principal to be historically durable, or whether executor principal + client/channel + device ID is the intended attribution model. Do not classify this as a defect until that contract is decided and independently reviewed. This is static source evidence, not runtime database evidence.
