@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-044`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — read-only endpoint investigation and design only, based on Owner instruction “推进”; source Fix, test changes and PR actions are not authorized
 - Last Updated: `2026-12-09`
 - Priority: **P1** (potential privilege-boundary violation; blocks PR #55 acceptance until disposition)
@@ -96,7 +96,7 @@ This is a design direction for review, not authorization to implement. It must b
 
 ## Design proposal V1 — channel-aware Team authority
 
-**Status: coordinator proposal; not Owner-approved.** The proposal deliberately separates ordinary collaboration from formal human decisions. It does not prescribe calling `require_human_decision_context` for every endpoint.
+**Status: coordinator proposal; ready for Owner review; not Owner-approved.** The proposal deliberately separates ordinary collaboration from formal human decisions. It does not prescribe calling `require_human_decision_context` for every endpoint.
 
 ### 1. Normative rule
 
