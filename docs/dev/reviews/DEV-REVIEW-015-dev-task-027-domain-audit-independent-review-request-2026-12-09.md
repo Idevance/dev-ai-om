@@ -293,3 +293,16 @@ Required independent checks:
 7. Keep this bounded to business actor attribution and decision authority; do not expand into a general security review.
 
 Required disposition: PASS / PARTIAL / FAIL / NOT VERIFIED for actor attribution and protected-decision channel separation. No source fix, cherry-pick, migration, PR merge, release or deployment is authorized by this review request.
+
+### Delivery actor attribution — exact expected semantics
+
+The author's static trace at the pinned baseline reports that a CPK Delivery audit row persists:
+- `actor_id`: Project `dev_agent` execution principal;
+- `actor_identity_id`: NULL for CPK (the CPK `HumanActor.identity_id` is NULL);
+- `actor_client`: `cpk`;
+- `actor_auth_mode`: `client_credential`;
+- `claimed_device_id`: validated device ID.
+
+For an interactive JWT, `actor_id` remains the Project execution principal while `actor_identity_id` and `actor_auth_mode` identify the authenticated human identity/channel. The credential owner's principal ID for a CPK is not directly written to this Delivery audit row. The accepted Delivery audit is written in the same transaction as the Delivery facts and Outbox append.
+
+Independently verify these claims against the exact baseline and answer the semantic question: is executor principal + credential channel + stable device ID the intended durable actor-attribution contract, or must the credential owner's principal ID also be preserved historically? If the latter is required, report the missing fact as a bounded finding and identify the correct source of truth; do not prescribe a schema change without evidence. Also verify whether the device ID can be resolved to a stable historical owner rather than only its current owner. Do not treat this as a generic security issue.
