@@ -10,7 +10,7 @@
 ## 1. Method and boundaries observed
 
 - Implementation repositories: read-only GitHub REST API (repo metadata, branches via `git ls-remote` over SSH, PR objects, PR files, review/comment endpoints, workflow runs, job steps, file contents at pinned SHAs) and public registry APIs. No local checkout of any implementation repository was mutated; no build, test, enrollment, host command, PR creation, merge, release or deployment was performed.
-- dev-ai-om: five sequential documentation commits to `main` (mainline-only workflow), each verified before the next write. No DEV-TASK-027 or DEV-TASK-030 artifacts were touched.
+- dev-ai-om: seven sequential documentation commits to `main` (mainline-only workflow); the final two commits updated the report's commit index after rebasing. No DEV-TASK-027 or DEV-TASK-030 artifacts were touched.
 - Source claim discipline: every material source claim below is pinned to an exact SHA, PR number and workflow-run ID queried on 2026-12-09. CI success is never treated as review acceptance, protocol freeze or end-to-end proof.
 
 ## 2. Exact default-branch SHAs (deliverable: refresh)
@@ -81,6 +81,7 @@ No gate passed. Updated disposition table: Ledger §12.6. Headline: G0 blocked (
 | `2359781` | Task-file refresh section + status log, gate-plan §"Live refresh — 2026-12-09", STATUS-BOARD row update |
 | `8f39f3c` | This execution report |
 | `789c566` | Report commit index completed after rebase onto `8cdb605` |
+| `161784b` | Final report-index correction after rebase; records the result-archive routing boundary |
 
 Note on archiving: AGENTS.md §6 (task result archive, added upstream at `3fd87d7`…`8cdb605` during this execution) reserves `result/<TASK-ID>/` writes to handoffs that explicitly authorize that exact path; this handoff does not. This report therefore remains in `docs/dev/reports/` (an established reports location), and archiving a copy under `result/DEV-TASK-022/` with the required README index is left to the Project Control Session / documentation maintainer.
 
