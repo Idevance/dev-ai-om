@@ -47,10 +47,10 @@ flowchart TD
 | Task | Mode | Write scope | Exit gate |
 |---|---|---|---|
 | DEV-TASK-038 | In Progress / authorized parent implementation | ai-pm PR #55 on `feat/team-wide-collaboration-greenfield`; preserve its existing history | Exact-head implementation evidence and independent review; security follow-up must be accepted before merge recommendation |
-| DEV-TASK-030 | Ready / Authorized; not yet executing | Isolated ai-pm follow-up branch `fix/team-collab-security-boundary-closure`, based on PR #55 HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a` | Start only after explicit execution handoff and exact-base revalidation; close F1–F3, V1–V2; exact-head independent review; no P0/P1 open |
+| DEV-TASK-030 | In Review / Authorized | ai-pm PR #57 `fix/team-collab-security-boundary-closure`, exact HEAD `55bc74783afd0b83216860ce86623d8f46313900`, based on PR #55 HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a` | Independent exact-head review; no unresolved P0/P1; Owner acceptance and separate merge authorization |
 | DEV-TASK-027 | In Progress / Authorized audit; read-only in implementation repos | dev-ai-om audit documents only; source repositories pinned/read-only | schema/type/write-path/authority reconciliation; REST/MCP/event DTO matrix; Outbox runtime replay/unknown-version evidence; independent inventory review |
 
-DEV-TASK-038's parent implementation record and DEV-TASK-027's pinned read-only audit are the current Batch A work. DEV-TASK-030 is Ready / Authorized but not executing; start it only after explicit handoff and exact-base revalidation. Its source edits must stay on the isolated follow-up branch, and it must not edit DEV-TASK-027's audit files. DEV-TASK-027 must pin the source SHA it audits and disclose drift from the Team security branch.
+DEV-TASK-038's parent implementation record and DEV-TASK-027's pinned read-only audit are the current Batch A work. DEV-TASK-030 implementation and local validation have been submitted on the isolated follow-up branch and are now In Review / Authorized. Its source edits remain isolated from PR #55 history; the next gate is independent exact-head review, and it must not edit DEV-TASK-027's audit files. DEV-TASK-027 must pin the source SHA it audits and disclose drift from the Team security branch.
 
 ### Batch B — Canonical domain model
 
@@ -118,6 +118,6 @@ All implementation migrations across Team, WorkPackage, PC, ProjC and KB remain 
 
 ## 7. Current dispatch recommendation
 
-Continue reconciling DEV-TASK-038's submitted PR #55 and DEV-TASK-027's pinned read-only audit. DEV-TASK-030 remains Ready / Authorized, not yet executing; start its isolated security work only after explicit execution handoff and exact-base revalidation. Prepare DEV-TASK-036 as a read-only baseline refresh only if it does not overlap DEV-TASK-027's audit files. Keep DEV-TASK-031–037 Proposed / Not Authorized until their predecessors are accepted and the Owner activates the relevant design batch.
+Continue reconciling DEV-TASK-038's submitted PR #55 and DEV-TASK-027's pinned read-only audit. DEV-TASK-030 is In Review / Authorized on PR #57; proceed with independent exact-head review before any merge recommendation. Prepare DEV-TASK-036 as a read-only baseline refresh only if it does not overlap DEV-TASK-027's audit files. Keep DEV-TASK-031–037 Proposed / Not Authorized until their predecessors are accepted and the Owner activates the relevant design batch.
 
 The immediate objective is a high-quality, conflict-free Task portfolio—not maximum simultaneous coding activity.
