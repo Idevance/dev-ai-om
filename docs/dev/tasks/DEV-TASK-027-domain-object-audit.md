@@ -626,3 +626,14 @@ Important: IRBA-01 is a high-priority authorization guard gap supported by stati
 - [x] Record evidence and limits in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md).
 - [ ] Independent reviewer to verify the cancellation/release gap and event-ledger coverage; no external SEM orphan is claimed without runtime evidence.
 - [ ] Any implementation correction requires a separate bounded implementation task/authorization; DEV-TASK-027 remains read-only.
+
+## TaskPlan partial-materialization audit tranche (2026-12-09)
+
+Pinned source: `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+
+- [x] Reconcile TaskPlan materialization with the approved revision's dependency graph.
+- [x] Identify a partial-materialization gap: when a selected Task depends on a key that is neither already materialized nor included in the selected subset, `materialize_plan` silently skips the dependency edge rather than rejecting the selection or including prerequisite closure.
+- [x] Record the issue as DESIGN-DB-06 in [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md).
+- [x] Add independent review criterion to [DEV-REVIEW-015](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
+- [ ] Independent reviewer to reproduce dependent-only partial materialization and verify whether the missing persisted edge can bypass `prepare_handoff`'s dependency check.
+- [ ] No AI-PM source, migration, test, PR, runtime or deployment changes authorized or performed.
