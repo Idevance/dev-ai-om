@@ -16,7 +16,7 @@ Consolidate KB content authority, revision/publication governance, retrieval evi
 
 ## Scope
 
-1. Reconcile docs/cognition/kb.md, KB architecture and retrieval baselines, current kb schema/services and current source/tests.
+1. Reconcile docs/cognition/kb.md, KB architecture and retrieval baselines, current kb schema/services and current source/tests. Treat `kb.*` as an existing implemented domain; focus on legacy/new system convergence, Team-owned storage and content-authority migration, review integration and retrieval gaps rather than creating another knowledge store. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as initial evidence and refresh at activation.
 2. Preserve Markdown + Git as authoritative requirement/knowledge body where designated; PostgreSQL stores identifiers, lifecycle state, version references, approval state, audit and events; PageIndex/search/vector indexes are rebuildable derived projections.
 3. Define KB Source, Document, Revision and Memory ownership, lifecycle, provenance, immutable revision and publication authority.
 4. Distinguish target Team-owned assets with optional Project associations from current schema where Document/Memory remain single-Project-bound.
