@@ -324,3 +324,9 @@ At the pinned baseline, independently verify the control-flow interaction betwee
 The expected business result is that retryable SEM infrastructure failures participate in the normal retry/exhaustion decision. A SEM observation row must not by itself mean that the Failure Judge has already made that decision. Record actual database state before/after each invocation and identify whether the Task remains running without an active Run. Use only a disposable database; do not touch shared/dev/prod databases.
 
 Disposition must distinguish static trace from runtime reproduction. No implementation is authorized by this review request.
+
+### Runtime test — accepted MCP Delivery must close execution Run, not approve Task
+
+Independently exercise the real MCP `pm_submit_result` path for a valid result against a running SEM-backed Delivery Run. Under the owner-confirmed boundary, MCP acceptance is an execution-result acceptance; AI-PM must persist the accepted Delivery and close the corresponding execution Run, while the Task remains `submitted` and awaits the independent review/human-acceptance lifecycle. Verify Run terminal status/outcome/finished_at, Delivery commit rows, audit and Outbox atomicity, and SEM release compensation. Explicitly verify that this does not mark the Task `completed` or imply review approval.
+
+Then exercise reviewer changes-requested → Task Ready → new Delivery Run creation and confirm the old accepted Run no longer blocks the active-run uniqueness guard. Include a rejected MCP submission control and record its intended state separately. Use only disposable PostgreSQL. Report process exit, MCP acceptance, Run terminalization, and human review as separate facts. No implementation is authorized by this review request.
