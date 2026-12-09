@@ -4,7 +4,7 @@
 - Goal: `DEV-GOAL-001`
 - Type: `REVIEW + VALIDATION + DOCUMENTATION`
 - Status: **Proposed**
-- Authorization: **Not Authorized** — registration only
+- Authorization: **Authorized** — read-only independent review and disposable-database validation only; no source changes or PR actions
 - Last Updated: `2026-12-09`
 - Owner: AI-PM architecture / domain governance
 - Execution Links: None — not yet dispatched
@@ -59,9 +59,9 @@ Obtain an independent, evidence-based verdict on the author-executed RUNTIME-02 
 
 ## 8. Authorization boundary
 
-- Authorized actions: None until separately activated. On activation, read-only source review and disposable-database validation only.
+- Authorized actions: Read-only source review and disposable-database validation on isolated disposable infrastructure; inspect existing report and exact pinned baseline.
 - Prohibited actions: source modification, migrations, shared/production DB access, PR lifecycle actions, merge, release and deployment.
-- Authorization source: None; Proposed / Not Authorized.
+- Authorization source: Owner instruction “go” in the conversation dated 2026-12-09; scope limited to FOLLOWUP-01.
 - Stop conditions: any need for a semantic Owner decision or expanded implementation scope.
 
 ## 9. Execution and evidence
@@ -72,7 +72,8 @@ Obtain an independent, evidence-based verdict on the author-executed RUNTIME-02 
 
 ## 10. Status log
 
-- 2026-12-09: Created as **Proposed / Not Authorized**. Registration does not dispatch a reviewer.
+- 2026-12-09: Created as **Proposed / Not Authorized**. Registration did not dispatch a reviewer.
+- 2026-12-09: Authorization changed to **Authorized** by Owner instruction “go”; read-only review/isolated validation only. Execution has not yet started; independent reviewer must not be the RUNTIME-02 author.
 
 ## 11. Completion / closure
 
