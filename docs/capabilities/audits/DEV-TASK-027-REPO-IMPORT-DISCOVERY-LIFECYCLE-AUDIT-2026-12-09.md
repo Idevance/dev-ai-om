@@ -14,7 +14,7 @@
 3. **Multi-repository partial failure is handled correctly in the current source.** run_import_job continues after a repository clone/collection failure, records that Attempt as failed, preserves successful repository results and only fails the whole import if all repositories fail. This supersedes the older code-facts statement that the first failed repository aborted the import.
 4. **Discovery Finding confirmation follows the accepted F3 rule.** A direct human statement of kind user_confirmed is inserted as CONFIRMED; an Agent-relayed user_confirmed statement remains PENDING; all other kinds start PENDING. The external contract cannot supply verification_status. Dedicated tests exist for human-direct, Agent-relayed and caller-supplied-state rejection.
 5. **Discovery orchestration serializes concurrent rounds.** apply_orchestrator_round locks the session row, checks the expected last message by monotonic seq and commits findings/questions/answers/status/message updates in one transaction. The AI target-state allowlist prevents the orchestrator from deciding formal completion itself.
-6. **Import cancellation is only partially protected.** set_stage and fail_import avoid overwriting terminal cancelled state, and the existing cancelled_import_is_not_resurrected_by_the_worker test cancels before the worker starts. However the final draft_ready update, propose_import's proposed update and advance_import_after_decision's rejected/applied updates are unconditional. A cancellation that races after the worker's initial status read or during proposal/approval processing can still be overwritten. The current test does not exercise that in-flight race.
+6. **Import cancellation is only partially protected across both Import and Job state.** set_stage and fail_import avoid overwriting terminal cancelled state, but the final draft_ready update, propose_import's proposed update and advance_import_after_decision's rejected/applied updates are unconditional. In addition, cancel_import marks the matching integration.job cancelled, while an already-running Worker later calls job_queue::complete or job_queue::fail; both queue updates are unconditional by job ID and can overwrite cancelled with completed, queued or failed. The existing cancelled_import_is_not_resurrected_by_the_worker test cancels before run_import_job starts and does not cover either in-flight race.
 7. **Some Integration references are tenant-bound but not project-bound.** repo_import.analysis_run_id is FK-bound by tenant only; job.event_id is FK-bound by tenant only while job.project_id is separately project-bound; repo_analysis_report project/repository/tenant FKs are separate. Same-tenant cross-project references are therefore not all excluded by DB composite keys, although normal service writers carry the matching project context.
 
 ## 2. Schema integrity matrix
@@ -110,7 +110,8 @@ The tests import_creates_four_proposals_without_delivery_writes, approvals_execu
 - set_stage updates only when current status is not cancelled/failed/rejected/applied/proposed.
 - fail_import uses the same terminal-state exclusion.
 - run_import_job checks cancelled before beginning.
-- Test cancelled_import_is_not_resurrected_by_the_worker cancels the Import before calling run_import_job; it proves the early-return path.
+- Test cancelled_import_is_not_resurrected_by_the_worker cancels the Import before calling run_import_job; it proves the early-return path, not cancellation after the Worker has claimed the Job or entered model/repository work.
+- cancel_import also updates the associated integration.job to cancelled in the same transaction (by inbound-event idempotency key). This is useful queue cleanup, but it does not stop an already-running Worker.
 
 ### Uncovered write paths
 
@@ -119,6 +120,7 @@ The tests import_creates_four_proposals_without_delivery_writes, approvals_execu
    This update does not require the current status to remain in-progress.
 2. propose_import reads draft_ready before building proposal rows, then later updates Import status to proposed with WHERE id=$1 only. It does not recheck that cancellation did not occur after the initial read.
 3. advance_import_after_decision sets rejected/applied based on proposal statuses with WHERE id=$1 only. cancel_import permits proposed status, so a late approval callback can potentially overwrite cancelled.
+4. The Worker completion path calls job_queue::complete after run_import_job returns Ok; the failure path calls job_queue::fail. Both functions update integration.job with WHERE id=$1 only, without requiring status='running' or matching lease_owner. If cancel_import has already set the Job to cancelled while the Worker is in flight, completion can overwrite it to completed and failure can overwrite it to queued/failed. This is a separate queue-state race from the RepoImport status race.
 
 ### Race scenario
 
@@ -127,12 +129,13 @@ The tests import_creates_four_proposals_without_delivery_writes, approvals_execu
 - Worker finishes analysis and executes the unconditional draft_ready update, changing cancelled back to draft_ready.
 - Similar read-then-write windows exist between propose_import's initial state check and final proposed update, and between cancel and advance_import_after_decision.
 
-**Assessment:** The earlier stage-write regression was partially fixed, but terminal cancellation is not protected across every lifecycle writer. Existing test coverage does not exercise cancellation after the worker has passed its initial status check. This is a source-level race candidate requiring an adversarial synchronization test.
+**Assessment:** The earlier stage-write regression was partially fixed, but terminal cancellation is not protected across every lifecycle writer or across the linked Job lifecycle. Two independently persisted state machines can therefore disagree after a cancellation race. This is a source-level race candidate requiring an adversarial synchronization test; no runtime reproduction is claimed.
 
 Recommended correction candidates, subject to separate authorization:
 - Lock the RepoImport row and recheck its current state inside the same transaction before draft version insertion and status update.
 - Make every transition conditional on an allowed source-state set (e.g. WHERE status='draft_ready' or WHERE status='proposed') and verify rows_affected.
 - Ensure cancellation and finalization use one shared row-lock/state-transition primitive.
+- Make Job completion/failure conditional on the expected running state and lease owner (or another explicit execution-generation token), and treat a previously cancelled Job as terminal; test cancel-after-claim followed by both successful and failed Worker exits.
 - Add deterministic barrier/fault-injection tests for cancellation during clone, during model draft, during proposal creation, and during approval callback; assert cancelled remains terminal and no post-cancel proposal/Delivery side effects occur.
 
 ## 6. Other scope-integrity gaps
@@ -151,6 +154,8 @@ Pinned to AI-PM 1e85c77d75cf145838f1068f3c1850fe07261f3d:
 - [RepoImport lifecycle and worker](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_import/lifecycle.rs)
 - [RepoImport proposal producer](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_import/proposal.rs)
 - [RepoImport post-approval advancement](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_import/advance.rs)
+- [Job queue claim / complete / fail](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-infrastructure/src/job_queue.rs)
+- [RepoImport Worker completion / failure path](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/ai-pm-worker/src/main.rs)
 - [Discovery finding and evidence service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/discovery/finding.rs)
 - [Discovery proposal service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/discovery/proposal.rs)
 - [Discovery orchestration round transaction](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/discovery/orchestrator_round.rs)
