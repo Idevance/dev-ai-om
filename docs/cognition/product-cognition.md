@@ -100,3 +100,16 @@ A feature discussion must not create a formal PC object or publish a cognition v
 All active human members of the Product's owning Team may read and collaborate on Product Cognition without Product Member or Project Member grants. Team Owner and Team Member have equal ordinary knowledge rights. Product membership remains useful for Product responsibility and lifecycle semantics, but is not a read ACL or routine PC approval gate.
 
 **Implemented (2026-12-09, branch-level, unmerged):** the runtime Project Lead / Approver gate has been replaced by owning-Team human membership for PC reads and formal confirmation. Because PC storage is still Project-scoped, "Product's owning Team" currently resolves through the bound Project's `team_id`; after the Product-scoped PC data model migration lands, the same gate resolves through `core.product.team_id`.
+
+
+## External execution product boundary
+
+The Owner-confirmed Idevance product boundary (2026-12-09) is recorded in [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). Product semantics:
+
+- SEM manages Runner and the SEM-side execution lifecycle.
+- Runner starts and supervises the external Harness process.
+- Harness obtains Task/context and submits its result through MCP.
+- MCP is the Task/result business-facing decision boundary and decides whether the submitted result is accepted under the AI-PM Delivery contract.
+- AI-PM persists the accepted Delivery and governs Task lifecycle, review and any human acceptance.
+
+This is a product responsibility contract, not a claim that every integration path is already implemented. Process exit, MCP-accepted submission and human review/acceptance are distinct events. SEM must not become the authority for Delivery acceptance.
