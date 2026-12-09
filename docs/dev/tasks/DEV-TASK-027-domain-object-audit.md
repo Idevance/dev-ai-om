@@ -556,3 +556,14 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [x] Record Markdown + Git authority mismatch for Design/ADR/Baseline/TaskPlan JSONB content in [DEV-TASK-027 Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md).
 - [ ] Independent reviewer must reproduce or refute the baseline bypass and split-transaction failure window; add adversarial/fault-injection evidence before closure.
 - [ ] Complete remaining domain-table reconciliation and REST/frontend/SDK contract parity.
+
+
+### 2026-12-09 Team / Product / Project ownership and authorization tranche
+
+- [x] Reconcile Team, TeamMember, Product, ProductMember and ProductProjectLink schema, lifecycle and service write paths.
+- [x] Verify Product membership is separate from Team membership under accepted DR-PA-01; verify ProductProjectLink soft withdrawal and Team Owner OR Product Owner write authority.
+- [x] Compare accepted DR-PA-04/05/06 with current source and record the implementation mismatch in [DEV-TASK-027 Team / Product / Project Ownership and Authorization Boundary Audit](../../capabilities/audits/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md).
+- [x] Confirm active source still seeds core.project_member owner rows, exposes Project human membership grant/revoke/transfer, and uses core.project_member for REST/MCP/retrieval visibility despite DR-PA-04 ACCEPTED.
+- [ ] Independently review P1 decision/implementation mismatch: Project human roles remain active and OPEN-6 shared Project access qualification is not fail-closed.
+- [ ] Do not infer Product Member → Project read/KB access; OPEN-6 must be resolved by an authorized product decision before any implementation.
+- [ ] Complete tenant-composite FK / one-Team-per-Tenant / Owner invariants review and adversarial tests in a separately authorized task.
