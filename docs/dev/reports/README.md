@@ -14,6 +14,7 @@
 - [DEV-TASK-027 Active Migration Inventory (2026-12-09)](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md) — fetch-verified 62 active migration files at the pinned baseline: squash baseline 0001 + incremental 0002–0062; identifies the migration-ledger §0.2 gap.
 - [DEV-TASK-027 Design / ADR / TaskPlan Schema Integrity and Authority Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md) — 12 Design/Plan tables lack DB PK/FK; records application guards, TaskPlan baseline-gate bypass candidate and split-transaction risk.
 - [DEV-TASK-027 Team / Product / Project Ownership and Authorization Boundary Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md) — confirms accepted DR-PA-04 mismatch: legacy Project human roles and project_member visibility remain active; OPEN-6 is unresolved.
+- [DEV-TASK-027 Repository Import / Discovery Domain Integrity and Lifecycle Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md) — verifies proposal-only import boundary, partial repo failure and F3; records in-flight cancellation race candidate.
 
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
