@@ -41,6 +41,7 @@ Do not accept the task merely because the reports are internally consistent or l
 - [Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md)
 - [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md)
 - [Team / Product / Project Ownership and Authorization Boundary Audit](../../capabilities/audits/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md)
+- [Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md)
 - [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
 
@@ -105,6 +106,8 @@ Do not accept the task merely because the reports are internally consistent or l
 11. Independently verify accepted DR-PA-04 versus source: migration 0041 retains owner/member, bootstrap seeds owner, Project Members REST API still grants/revokes/transfers, and REST/MCP/retrieval visibility still depends on core.project_member.
 12. Verify OPEN-6 remains unresolved and that no implementation may infer Product Member → Project read or KB access. Assess whether the current legacy project_member visibility path violates the accepted fail-closed boundary.
 13. Verify Team/Product/Project tenant-composite FK gaps, one-Team-per-Tenant service-only invariant, Owner protections, and ProductProjectLink soft-withdraw/authorization semantics.
+14. Verify RepoImport/Discovery composite FK coverage, proposal-only Delivery boundary, multi-repository partial failure behavior, F3 human-direct versus Agent-relayed Finding semantics, and orchestrator session locking.
+15. Reproduce or refute the RepoImport cancellation race: cancel_import allows draft_ready/proposed; final draft_ready, propose_import proposed, and advance_import_after_decision applied/rejected updates do not all guard the current cancelled state. Distinguish the existing cancel-before-worker-start test from an in-flight cancellation test.
 
 ### F. Overall conclusions and extraction decision
 
@@ -120,6 +123,7 @@ Do not accept the task merely because the reports are internally consistent or l
 - The 12 Design/Plan tables introduced by migrations 0010/0011 have UUID id columns but no database PK/FK constraints; validate this against the pinned source.
 - The TaskPlan public create/approve/materialize path may bypass the frozen-baseline gate enforced by the AI decomposition path; this is a candidate finding awaiting independent reproduction.
 - TaskPlan approval state mutation and approval-row finalization occur in separate transactions; assess the failure window.
+- RepoImport cancellation is only partially protected: set_stage/fail_import guard cancelled, but later unconditional status writers may resurrect it after an in-flight cancel.
 - Accepted DR-PA-04 abolishes Project human owner/member roles, but the pinned source still seeds and authorizes those rows; OPEN-6 remains unresolved.
 - No explicit administrative Task producer/classification field exists.
 - Task creation is not a single writer funnel.
