@@ -30,6 +30,7 @@ Out of scope unless separately authorized: 擅自改变已确认产品目标或�
 ## Current proposed requirements and work
 - [DEV-REQ-001 — Conversation-to-Work Intelligence](../requirements/DEV-REQ-001-conversation-to-work-intelligence.md) → [DEV-WI-001](../work-items/DEV-WI-001-conversation-to-work-intelligence.md)
 - [DEV-REQ-002 — Repository and Task Workspace Lifecycle](../requirements/DEV-REQ-002-repository-workspace-lifecycle.md) → [DEV-WI-002](../work-items/DEV-WI-002-repository-workspace-lifecycle.md)
+- [DEV-REQ-003 — AI Collaboration and External Execution Workflow](../requirements/DEV-REQ-003-ai-collaboration-external-execution-workflow.md) → [DEV-TASK-037](../tasks/DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) (design dependency-gated; WorkPackage mapping awaits stable contract)
 
 These are proposed development records derived from owner discussion. They do not represent approved runtime architecture or implementation authorization. Related discovery/design Tasks are indexed in docs/dev/tasks/README.md.
 
@@ -52,3 +53,4 @@ Change history:
 - 2026-12-06 — 首个 dogfooding Goal 建立；初始授权限于开发管理文档和项目调查/规划。
 - 2026-12-07 — 登记 DEV-REQ-001/002、DEV-WI-001/002、DEV-TASK-010–014 和两项 owner-discussed working directions；均保持 Proposed / approval pending。
 - 2026-12-08 — 合并七仓库 Ecosystem Baseline V1.0；新增 M0–M8 Milestone proposal 与 DEV-PLAN-001 Draft 0.1，均等待 Owner 审查/批准。
+- 2026-12-09 — 新增 Proposed DEV-REQ-003，记录外部 Harness 执行、专业能力人工回退和 Runner 只观察原则；关联 DEV-TASK-037，未改变其依赖或授权。
