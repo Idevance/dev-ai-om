@@ -3,7 +3,7 @@
 本目录是 AI-PM 自身开发项目的操作记录区，记录目标、规划、工作组织、Agent 分工、执行状态、审查和证据；不是产品运行时数据，也不是正式架构决策库。
 
 ## 管理方式
-本项目采用 Human-triggered、AI-driven 模式：人类触发 Goal 并定义授权；AI 先理解现状、调查未知项、分析可行性，再形成 Requirements、Plans、Work Items 和 Tasks；AI 在授权范围内组织外部成熟 Agent，跟踪风险、依赖、交付和验证。AI 不得启动新 Goal 或擅自扩大范围。Agent 输出首先是候选成果/证据，不自动成为正式需求、架构决策或已验收交付。完整约定见 operating-model.md。
+本项目采用 Human-triggered、AI-driven 模式：人类触发 Goal 并定义授权；AI 先理解现状、调查未知项、分析可行性，再形成 Requirements、Plans、Work Items 和 Tasks；AI 在授权范围内组织外部成熟 Agent，跟踪风险、依赖、交付和验证。AI 不得启动新 Goal 或擅自扩大范围。Agent 输出首先是候选成果/证据，不自动成为正式需求、架构决策或已验收交付。完整约定见 operating-model.md；跨 Session 的人工协调、Task 交接和结果回收按 [DEV-PLAN-009](plans/DEV-PLAN-009-project-control-session-and-multi-session-execution-v1.md) 及其 [交接/结果回收模板](standards/project-control-session-templates.md) 执行。
 
 ## 权威来源
 | 内容 | 权威来源 |
@@ -25,7 +25,7 @@
 | plans/ | 阶段计划、依赖、顺序、资源与调整 |
 | work-items/ | Work Item 索引及关系；不是 Task 容器 |
 | tasks/ | Task 契约、执行步骤、状态、交付与验证链接 |
-| standards/ | AI-PM 开发管理与外部 Harness 派发标准 |
+| standards/ | AI-PM 开发管理、Project Control Session 手工交接/结果回收模板与外部 Harness 派发标准；参见 [Project Control Session Templates](standards/project-control-session-templates.md) |
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
 | decisions/ | 开发管理/执行决策；正式架构决策仍写入 [ai-pm docs/architecture/](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) |
 | reviews/ | 独立审查、验证和验收记录 |
