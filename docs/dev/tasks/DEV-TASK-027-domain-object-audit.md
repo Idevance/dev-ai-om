@@ -614,3 +614,15 @@ Important: IRBA-01 is a high-priority authorization guard gap supported by stati
 
 - [x] Extend DEV-REVIEW-015 independent hostile-review package to include the new Issue/Risk/Blocker/Task Revision/Goal tranche and TaskRun/Delivery/Issue-Risk authorization tranche.
 - [x] Add a mandatory adversarial review criterion for same-Tenant non-member human attempts to mutate another Project's Issue/Risk/Blocker; independent runtime reproduction remains pending.
+
+
+### 2026-12-09 SEM reservation / cancellation / Run event tranche
+
+- [x] Reconcile the SEM submit/Model A-B claim race against DEV-TASK-016 and the pinned source baseline. Confirm PR #42 merge `cfb75f6` is an ancestor of `1e85c77d`, and all four `sem_request_id IS NULL` claim fences are present; do not reopen the already-fixed race.
+- [x] Verify DEV-TASK-016's recorded local PostgreSQL evidence (6/6 SEM dispatch + 33/33 Run dispatch, negative control); preserve the limitation that GitHub Actions PostgreSQL shards were skipped due to baseline CI infrastructure failures.
+- [x] Trace the reserved-but-unconfirmed SEM state through submit, Run cancellation, REST response and terminal release sweep.
+- [x] Identify unresolved cancellation gap: queued Run with non-null `sem_request_id` but null `executor_kind` is excluded by `cancel_run`'s cancellability predicate; ambiguous remote acceptance can therefore remain outside terminal SEM release compensation.
+- [x] Compare SEM `sync_round` status transitions with the eight-event Run event ledger and tests; identify missing `run_claimed` / `run_started` / `run_finished` event writes/assertions on the SEM synchronization path.
+- [x] Record evidence and limits in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md).
+- [ ] Independent reviewer to verify the cancellation/release gap and event-ledger coverage; no external SEM orphan is claimed without runtime evidence.
+- [ ] Any implementation correction requires a separate bounded implementation task/authorization; DEV-TASK-027 remains read-only.
