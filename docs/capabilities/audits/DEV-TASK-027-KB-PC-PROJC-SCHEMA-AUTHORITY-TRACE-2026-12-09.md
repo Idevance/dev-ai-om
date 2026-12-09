@@ -14,7 +14,7 @@
 3. **KB Source is already tenant/Team-level and many-to-many associated to Projects.** KB Document and Memory remain project-bound in the current schema, which is a known gap against the approved Team-owned reusable-asset target.
 4. **KB, PC and ProjC content bodies are still persisted in PostgreSQL.** This is a known implementation-to-target gap: Markdown + Git is the intended sole content authority; PostgreSQL must remain auxiliary projection/state/index infrastructure.
 5. **Some KB cross-row scope invariants are application-enforced rather than fully composite-FK-enforced.** Examples include DocumentRevision tenant binding to Document, MemoryRef project binding to its Memory revision, and derived index row scope. Current service paths validate their context, but direct SQL does not receive the same full structural guarantee.
-6. **The migration ledger and task's former migration-count statement need reconciliation.** The source contains a squashed 0001_baseline.sql and post-baseline migration files including 0025_projc_domain_bootstrap.sql and 0037_projc_foreign_keys.sql; the migration ledger's current-directory table only enumerates through 0022, while the old task text says “62 migrations 0001–0062”. Neither old statement is an accurate current migration-directory inventory. Use the exact source tree and sqlx::migrate! input as authority, then reconcile the ledger.
+6. **The active migration count is 62, but the ledger is incomplete.** The exact source tree contains 0001_baseline.sql plus 61 numbered post-baseline migrations 0002–0062. The 0001 file is a squash of the historical old chain 0001–0065, not the old 0001 migration. The migration ledger's current-directory table only enumerates through 0022 and must be reconciled with active files 0023–0062. See the exact [Active Migration Inventory](DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md).
 
 ## 2. KB schema / ownership / write-path matrix
 
@@ -119,11 +119,11 @@ ProjC document_revision.content is PostgreSQL text and the current object writer
 
 At the pinned source baseline:
 - migrations/0001_baseline.sql identifies itself as the squash of the old migration chain 0001–0065.
-- The current source also contains post-baseline migration files including 0025_projc_domain_bootstrap.sql, 0030_projc_mirror_guards.sql, 0034_proposal_transition_guard.sql, 0035_projc_version_delete_guard.sql, 0036_projc_pk_business_unique.sql, and 0037_projc_foreign_keys.sql.
-- docs/reference/ai-pm-migration-ledger.md §0.2 lists the current-directory table through 0022 but does not list the above ProjC migrations.
-- The older DEV-TASK-027 checklist's “62 migration files 0001–0062” predates the squash/reset and must not be repeated as the current migration inventory.
+- There are 61 post-baseline migration files numbered 0002–0062, all fetched successfully at the pinned source SHA; together with 0001_baseline.sql this is 62 active migration files.
+- docs/reference/ai-pm-migration-ledger.md §0.2 lists the current-directory table through 0022 but does not list active files 0023–0062.
+- The historical old-chain count (64 files across 0001–0065 with a gap) and current active directory count (62 files: one squash baseline plus 61 increments) are distinct and must not be conflated.
 
-This report does not claim to have independently enumerated every current post-baseline migration file. The exact directory enumeration and ledger reconciliation remain an open task item. The migration source itself, not the old 62-file count or an incomplete ledger table, must be the basis of the next exhaustive pass.
+The exact file list and verification limits are recorded in [DEV-TASK-027 Active Migration Inventory](DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md). The remaining work is ledger documentation reconciliation, not file enumeration.
 
 ## 7. Evidence links
 
