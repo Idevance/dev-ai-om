@@ -193,3 +193,18 @@ The short-horizon meaning does not by itself establish a fixed TTL or automatic 
 - Whether additional Memory types are justified beyond the initial current-state-context focus.
 
 No code/schema migration or Task activation is authorized by this semantic clarification.
+
+### Freshness and context assembly baseline
+
+The governing distinction is that a **Context Package** is an ephemeral per-operation assembly, while a **KB Memory** is a persistent, human-published short-horizon snapshot. Context assembly does not automatically create a Memory.
+
+Memory revision lifecycle and freshness are independent:
+- Revision lifecycle: Candidate / Current Published / Superseded / Withdrawn.
+- Freshness assessment: Fresh / Stale / Unknown / Expired.
+
+A Current Published Memory can be Stale or Unknown if its supporting Task/Delivery, ProjC, PC, Requirement, Design/ADR or KB evidence has changed or cannot be checked. Source domains remain authoritative; a stale Memory must never be silently presented as current.
+
+Prefer event-driven invalidation through typed evidence dependencies, with on-demand version checks and periodic reconciliation as fallbacks. A stale marker does not edit a Memory or publish a replacement. Refresh creates a candidate revision only when useful content materially changes; the existing human confirmation/publication gate remains mandatory. No universal TTL is selected.
+
+See [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) for the proposed source reference contract, freshness evaluation, refresh sequence, authorization-first context assembly and failure behavior.
+
