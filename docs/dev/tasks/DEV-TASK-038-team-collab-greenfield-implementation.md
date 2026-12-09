@@ -133,3 +133,10 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - Current acceptance gates still open: whole-PR independent exact-head review; Owner acceptance of DEV-TASK-030; final DEV-TASK-038 acceptance; explicit Owner authorization to merge PR #55.
 - No source changes, PR approval, merge, deployment, release or shared/production database operation was performed during this reconciliation.
 
+
+
+### Additional exact-head review gate — 2026-12-09
+
+- DEV-TASK-044 (P1) identified REST API-key/service/unknown channel paths that may inherit Team-wide authority because handlers rely on `AuthedPrincipal.is_admin` or pass only `principal_id` into Team/Product/Project services. Design Proposal V1 is ready for Owner review; no Fix authorized.
+- DEV-TASK-045 (P2) records the Tenant-wide Team Owner lookup in Project manager helpers. V1 onboarding currently enforces one Team per Tenant, so no current cross-Team exploit is established; future multi-Team scope and Project Member Owner authority require design clarification.
+- PR #55 final acceptance is blocked pending DEV-TASK-044 disposition and completion of DEV-TASK-043. DEV-TASK-041/042 remain proposed, separate design questions.
