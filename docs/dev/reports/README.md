@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [DEV-TASK-027 TaskRun / Delivery / Issue-Risk Authorization Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-ISSUERISK-AUTHORIZATION-AUDIT-2026-12-09.md) — TaskRun/RunRepository/Commit ownership constraints, delivery read guards and Issue/Risk/Blocker ID-transition Project-membership authorization gap.
+
 - [DEV-TASK-027 Issue / Risk / Blocker / Task Revision / Goal Schema Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-ISSUE-RISK-BLOCKER-TASK-REVISION-GOAL-SCHEMA-AUDIT-2026-12-09.md) — bounded migration/Rust trace for delivery issue-risk-blocker, Task Revision ownership/immutability, Work Item relation tenant integrity and Project Goal authority.
 
 - [Idevance Domain Object Inventory and Cross-Repository Sharing Analysis (2026-12-08)](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md) — first-pass inventory across AI-PM, SEM and Artifact, with a companion sharing recommendation and explicit evidence limits.
