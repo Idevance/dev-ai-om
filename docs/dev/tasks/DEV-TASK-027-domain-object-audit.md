@@ -305,7 +305,7 @@ Milestone currently has only id/project/name/planned_at/status/revision/tenant. 
 - [x] WorkPackage and relationship schema must be additive and project/tenant scoped.
 - [x] New delivery Task → Primary WorkPackage enforcement requires a staged rollout because existing Task rows and creation DTOs have no WorkPackage field. Historical and administrative Task paths remain nullable; all new delivery producers must be upgraded before hard enforcement.
 - [x] Complete API/REST/MCP/internal Task creation producer inventory and classify administrative vs delivery Task creation; no explicit administrative producer or exception discriminator exists in the pinned baseline.
-- [ ] Finish field-level Outbox payload/replay/integration audit.
+- [x] Complete source-level field-by-field producer payload vs wire contract comparison for all 16 events; record `pc.decision.submitted` declared/actual payload mismatch and all undeclared producer/consumer fields.\n- [ ] Complete runtime replay/idempotency coverage for every producer/consumer flow, unsupported-version rejection test, and worker-level no-handler dead-letter test.
 - [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
 
 No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 is a documentation-only audit change; its merge is separately authorized by the Owner and does not authorize implementation.
@@ -486,3 +486,15 @@ Audit conclusion: Requirement Accountable Owner is absent as a first-class conce
 - [ ] Complete independent review of the full audit package and final extraction/no-extraction decision package.
 
 Key finding: Task creation is not a single funnel. The shared `pm_write::create_task` covers REST and Discovery only; command single/batch and TaskPlan materialization directly insert `delivery.task`. A future Primary WorkPackage invariant must cover all writers through one shared transaction-safe application boundary or equivalent enforced port. No implementation change is authorized.
+
+
+### 2026-12-09 Outbox producer payload matrix correction
+
+- [x] Trace all 16 declared wire event types from `kb-pc-contracts::events::CATALOG` to actual producer JSON construction and registered consumer field access.
+- [x] Record the complete matrix in [DEV-TASK-027 Outbox Producer Payload vs Wire Contract Matrix](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md).
+- [x] Confirm an additional mismatch missed by the prior summary: `pc.decision.submitted` declares `decision`, but the generic Intake dispatcher actually emits `intake_ref/task_ref/source_ref`; the stub consumer ignores decision semantics and emits a placeholder proposal.
+- [x] Confirm `task_ref` undeclared on KB/PC completion and PC/ProjC proposal events; `source_ref` undeclared on real PC/ProjC proposals; `error_detail` undeclared but consumed on `processing.failed`; optional `request_id` is consumed by `pc.evidence_requested` but absent from the declared schema.
+- [ ] Runtime producer-payload schema tests, all-flow replay/idempotency tests, unsupported-version rejection, and no-handler worker-level dead-letter test remain open.
+- [ ] Separately authorized implementation correction of wire schema/producer/consumer mismatches remains out of scope.
+
+The source-level payload matrix is now complete; the Outbox runtime and implementation-correction gates are not. The 32/32 existing tests do not prove all event payloads match their wire declarations.
