@@ -141,3 +141,11 @@ Remaining gates: protocol Owner decisions (§14.2/§14.3), contract-validator co
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### 2026-12-09 live evidence refresh
+
+- Refreshed SEM `main` to `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`.
+- Revalidated PR #28: Open/Draft/unmerged at exact head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; R3 CI and contract validation remain successful; GitHub PR review list is empty, with independent R3 review retained as a separate report.
+- Remaining protocol decisions, validator/reconciliation gates and Runner client/host integration are unchanged.
+- See the updated linked discovery report for exact evidence. Status remains **In Progress / Authorized**; no protocol freeze, merge or integration was authorized.
