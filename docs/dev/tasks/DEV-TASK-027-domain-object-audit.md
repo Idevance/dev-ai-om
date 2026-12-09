@@ -579,3 +579,17 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [ ] Independently reproduce the in-flight RepoImport cancellation race candidate: final draft_ready, proposed and post-approval applied/rejected updates are not all guarded against a concurrent cancelled state.
 - [ ] Add deterministic race tests only after separate implementation authorization; current cancellation test covers cancel-before-worker-start, not cancellation after worker passes initial status check.
 - [ ] Reconcile remaining Integration same-tenant cross-Project FK gaps (repo_import.analysis_run_id, job.event_id/project, repo_analysis_report repository/project).
+
+
+### 2026-12-09 Issue / Risk / Blocker / Task Revision / Project Goal schema tranche
+
+- [x] Cross-check migrations 0043–0062 for later repairs to the named Task Revision ownership FKs, Work Item relation tenant integrity and Issue/Risk/Blocker constraints; no such repair was found in this bounded migration range.
+- [x] Trace Task Revision migration, snapshot writer, current pointer, Run pointer and history reader; record DB-vs-application guarantees.
+- [x] Trace Issue/Risk/Blocker table CHECK/FK/index definitions and the named application create/transition/list paths.
+- [x] Reconfirm Work Item relation endpoint tenant equality is not enforced by composite FK in migration 0051; named helper does not independently compare endpoint tenants. Full caller/writer enumeration remains open.
+- [x] Trace Project Goal representation to `ai.project_document` + published `ai.document_revision`, with proposal/human-confirmation lifecycle tests.
+- [x] Record bounded findings and limitations in [DEV-TASK-027 Issue / Risk / Blocker / Task Revision / Goal Schema Audit](../../capabilities/audits/DEV-TASK-027-ISSUE-RISK-BLOCKER-TASK-REVISION-GOAL-SCHEMA-AUDIT-2026-12-09.md).
+- [ ] Enumerate every direct SQL writer/caller for Task Revision and Work Item relation; inspect full Issue/Risk/Blocker API authorization and adversarial tenant/project tests.
+- [ ] Continue remaining domain-table/schema reconciliation, API-wide frontend parity, runtime Outbox contract coverage and independent review.
+
+The findings distinguish schema-level missing invariants from application-path validation. No cross-tenant exploit was demonstrated, and no implementation correction is authorized. DEV-TASK-027 remains In Progress.
