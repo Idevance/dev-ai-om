@@ -114,3 +114,11 @@ Task remains Active. No MCP server/tool implementation, permission change, crede
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### 2026-12-09 live evidence refresh
+
+- AI-PM `master`: `1e85c77d75cf145838f1068f3c1850fe07261f3d`; the six key REST/MCP route, permission and tool files checked against prior baseline `c966f7c` are byte-identical.
+- Standalone `Idevance/mcp` `main`: `4343c87d5008f749d8bb6e38d16f67862f226a40`; PR #10 remains Open/Draft at `b240a2347d8f05c1b0de1b208fab41d529ab8828`, limited to Gateway Shell and health/readiness.
+- Tool/API parity and permission findings remain source-applicable; Gateway business tools/upstream adapters and full result delivery remain absent.
+- See the updated linked MCP parity report. Status remains **In Progress / Authorized**; no source, permission, credential or deployment change was made.
