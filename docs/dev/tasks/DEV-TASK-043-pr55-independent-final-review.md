@@ -77,3 +77,8 @@ This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No F
 - [ ] Tenant isolation / read and write path sampling across all changed REST modules.
 - [ ] Final findings and acceptance recommendation.
 
+
+
+### Migration rollout gate
+
+0063's `team_id NOT NULL` addition has no backfill and fails on existing Project rows. 0064 drops `core.approver_grant` and would discard any existing grants. CI uses fresh temporary databases; it does not prove any existing deployment database is empty. No database was inspected or modified. Treat empty-table / authorized rebuild-or-migration confirmation as a deployment gate, not as evidence of CI failure.
