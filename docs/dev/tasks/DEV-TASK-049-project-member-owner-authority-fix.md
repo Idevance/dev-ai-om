@@ -3,10 +3,12 @@
 - Task ID: `DEV-TASK-049`
 - Parent: DEV-TASK-045
 - Type: IMPLEMENTATION + TEST
-- Status: **Proposed**
-- Authorization: **Not Activated** — Owner approved the role boundary; explicit activation required before source changes
+- Status: **Ready**
+- Authorization: **Authorized** — Owner explicitly activated DEV-TASK-046/047/049 on 2026-12-09; implementation sequencing and overlap review required
+- Last Updated: 2026-12-09
+- Execution Links: ai-pm PR #55; baseline must be refreshed before source changes
 - Priority: P2
-- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`
+- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc` (historical; refresh required)
 
 ## Owner-approved rule
 
@@ -32,8 +34,12 @@ A human `project_member.role='owner'` row is responsibility/assignment data only
 
 ## Dependencies
 
-DEV-TASK-045 Owner decision and design; DEV-TASK-044 channel boundary must be applied to relevant routes; explicit child activation.
+DEV-TASK-045 Owner decision and design; DEV-TASK-044 channel boundary must be applied to relevant routes; explicit child activation (satisfied 2026-12-09). Coordinate with DEV-TASK-046 to avoid overlapping authorization-helper changes.
 
 ## Execution boundaries
 
-No work until Owner activates this child Task. No PR approval/merge/deployment authorization.
+Authorized for bounded implementation, tests, and documentation updates under this Task only. No PR approval/merge/deployment authorization.
+
+## Status log
+
+- 2026-12-09 — Proposed / Not Activated → Ready / Authorized. Owner explicitly instructed activation. Source changes are sequenced after DEV-TASK-046 inventory/overlap analysis to avoid conflicting edits to shared authorization paths.
