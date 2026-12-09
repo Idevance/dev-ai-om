@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-040`
 - Goal: `DEV-GOAL-001`
 - Type: ANALYSIS + DESIGN + DOCUMENTATION
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — documentation/design only; no repository creation, source changes, schema changes, data movement or deployment
 - Last Updated: `2026-12-09`
 - Owner: AI-PM coordinator / architecture
-- Execution Links: `Idevance/dev-ai-om`, branch `docs/kb-independent-service-boundary-v1`
+- Execution Links: [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), branch `docs/kb-independent-service-boundary-v1`, HEAD `e1c30633c6effa355ab9b30b45d348456a9cc2aa`
 - Result Directory: `result/DEV-TASK-040/`
 - Related Requirements / Work Items / Milestones / WorkPackages: KB independent product boundary; DEV-TASK-035; DEV-PLAN-010
 - Source baseline: dev-ai-om main `ab74e25dd49b9293fe4303752f405fa9a1654a4f`; ai-pm inspected source baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`
@@ -75,11 +75,12 @@ Produce an architecture baseline and staged execution plan for extracting KB fro
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-09 | Coordinator | Read current KB architecture, Team access decision, implementation audits and Task register | Source baselines listed above |
-| 2026-12-09 | Coordinator | Drafted architecture, plan and downstream Task portfolio | Branch `docs/kb-independent-service-boundary-v1` |
+| 2026-12-09 | Coordinator | Drafted architecture, plan and downstream Task portfolio; opened for review | [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), HEAD `e1c30633c6effa355ab9b30b45d348456a9cc2aa` |
 
 ## 10. Status log
 
-- 2026-12-09: Created **In Progress / Authorized** for bounded documentation/design work only. Downstream implementation Tasks remain Proposed / Not Authorized.
+- 2026-12-09: Created **In Progress / Authorized** for bounded documentation/design work only.
+- 2026-12-09: Transitioned **In Progress → In Review** after opening PR #31. Authorization remains documentation/design only; downstream implementation Tasks remain Proposed / Not Authorized.
 
 ## 11. Completion / closure
 
