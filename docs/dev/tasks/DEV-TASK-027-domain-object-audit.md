@@ -500,3 +500,13 @@ Key finding: Task creation is not a single funnel. The shared `pm_write::create_
 - [ ] Separately authorized implementation correction of wire schema/producer/consumer mismatches remains out of scope.
 
 The source-level payload matrix is now complete; the Outbox runtime and implementation-correction gates are not. The 32/32 existing tests do not prove all event payloads match their wire declarations.
+
+
+### 2026-12-09 bounded frontend DTO parity check
+
+- [x] Compare Rust Task/Requirement/Milestone/TaskPlan DTOs with frontend TypeScript API types and request helpers at the pinned baseline.
+- [x] Record the concrete omissions in the Task Producer and Transport Contract Matrix: Task create frontend type omits backend-supported `ai_role_version_id`, `implementation_baseline_id`, `acceptance_criteria`, `goal`, `deliverables`; Task read type omits `ai_role_version_id`; Requirement revision/confirmation frontend views omit `content`, `basis_finding_ids`, and `identity_id`; Milestone and TaskPlan draft fields align in the bounded comparison.
+- [x] Record stale frontend `createTask` documentation claiming `backlog` while backend creates `draft`.
+- [ ] Exhaustive API-wide REST response/frontend parity across all 69 pm-api source modules remains open; this bounded comparison does not close it.
+
+These are DTO/type-surface gaps, not evidence that the optional backend fields fail at runtime. No frontend or backend source was modified.
