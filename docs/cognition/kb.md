@@ -218,3 +218,14 @@ The audit also records implementation gaps that must not be mistaken for complet
 ## Reusable execution architecture knowledge
 
 The responsibility boundary for external Task execution is recorded in [Idevance Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). This is a reusable KB architecture record: SEM manages Runner; Runner starts/supervises Harness; Harness obtains Task/context and submits results through MCP; MCP decides whether a result submission is accepted under the AI-PM Delivery contract. Keep process exit, accepted Delivery submission and human review/acceptance as distinct facts. PC owns the product meaning and ProjC owns AI-PM's implementation-specific technical evidence; KB preserves the cross-product explanation and provenance.
+
+## MCP caller identity and human-decision channel
+
+**Related implementation evidence (2026-12-09; DEV-TASK-038-SECURITY-05, PR #55, unmerged):** The MCP request path carries an authenticated caller context derived by the server from the Bearer credential and principal resolution. A credential owner's principal identity must not be interpreted as proof that the current operation was initiated through an interactive human channel. In particular, a CPK used by a Runner/Harness remains a machine credential even when it resolves to the credential owner's principal.
+
+KB governance operations must preserve the distinction between:
+- machine-authored candidate work (for example, proposing or submitting ordinary knowledge changes); and
+- protected human decisions (for example, confirming or vetoing a governed revision), which require an authenticated interactive-human decision channel.
+
+The DEV-TASK-038 branch adds an MCP-side channel gate aligned with the REST human-decision boundary. Its reported tests cover owner/agent CPK denial for protected decisions, interactive-human success, forged actor parameters, and continued ordinary MCP document proposal/submission. This is **branch-level evidence only**: PR #55 was reported open and unmerged at the time of recording. Do not claim the pinned DEV-TASK-027 baseline contains this fix until the commit is merged and re-verified on the target baseline.
+
