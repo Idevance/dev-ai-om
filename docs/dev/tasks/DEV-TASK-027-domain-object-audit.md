@@ -567,3 +567,15 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [ ] Independently review P1 decision/implementation mismatch: Project human roles remain active and OPEN-6 shared Project access qualification is not fail-closed.
 - [ ] Do not infer Product Member → Project read/KB access; OPEN-6 must be resolved by an authorized product decision before any implementation.
 - [ ] Complete tenant-composite FK / one-Team-per-Tenant / Owner invariants review and adversarial tests in a separately authorized task.
+
+
+### 2026-12-09 Repository Import / Discovery integrity and lifecycle tranche
+
+- [x] Reconcile Integration RepoImport/Source/Attempt/DraftVersion and Discovery Session/Message/Finding/Question/Answer/Proposal/Evidence schema constraints and composite scope FKs.
+- [x] Verify RepoImport proposal boundary: propose_import writes AI proposals + governance approvals only; Delivery rows remain zero until human-approved command execution.
+- [x] Verify partial multi-repository failure behavior continues with successful sources retained; correct older first-failure-aborts statement.
+- [x] Verify Discovery F3 semantics: direct human user_confirmed → CONFIRMED; Agent-relayed user_confirmed → PENDING; caller cannot supply verification_status.
+- [x] Record current state and lifecycle evidence in [DEV-TASK-027 Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md).
+- [ ] Independently reproduce the in-flight RepoImport cancellation race candidate: final draft_ready, proposed and post-approval applied/rejected updates are not all guarded against a concurrent cancelled state.
+- [ ] Add deterministic race tests only after separate implementation authorization; current cancellation test covers cancel-before-worker-start, not cancellation after worker passes initial status check.
+- [ ] Reconcile remaining Integration same-tenant cross-Project FK gaps (repo_import.analysis_run_id, job.event_id/project, repo_analysis_report repository/project).
