@@ -126,3 +126,11 @@ This Task remains discovery/validation planning only. No Runner source, daemon, 
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### 2026-12-09 live evidence refresh
+
+- Windows Runner `main`: `1203a07472177485f56e3d086225e2fc8f06b460`.
+- Linux Runner `main`: `59380b34a1fdeb2d187099718250fb8d8927a37e`; PR #19 LNX-07 real cgroup acceptance is merged; exact merge-commit CI run `47988729595` succeeded.
+- LNX-07 mainline evidence is updated; SEM Data Channel client, host/daemon integration and real end-to-end lifecycle remain unproven on both OSes.
+- See the updated linked discovery report. Status remains **In Progress / Authorized**; no Runner implementation or environment operation was performed.
