@@ -15,11 +15,12 @@
 
 
 
-| [DEV-TASK-040 — KB Independent Service and Repository Boundary Design](DEV-TASK-040-kb-independent-service-repository-design.md) | **In Progress** | Authorized (documentation/design only) | [Boundary V1](../../designs/KB-INDEPENDENT-SERVICE-AND-REPOSITORY-BOUNDARY-V1.md); [DEV-PLAN-010](../plans/DEV-PLAN-010-kb-service-and-repository-separation-v1.md); branch `docs/kb-independent-service-boundary-v1` | Independent review and Owner acceptance; no implementation authority |
+
 
 ## In Review
 
 | Task | Status | Authorization | Review / acceptance gate |
+| [DEV-TASK-040 — KB Independent Service and Repository Boundary Design](DEV-TASK-040-kb-independent-service-repository-design.md) | **In Review** | Authorized (documentation/design only) | [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), HEAD `e1c30633c6effa355ab9b30b45d348456a9cc2aa`; independent review and Owner acceptance pending |
 |---|---|---|---|
 | [DEV-TASK-008 — Harness Task Dispatch Contract](DEV-TASK-008-harness-task-dispatch-contract.md) | **In Review** | Authorized (documentation only) | Independent review of migrated standard; standard itself remains Proposed until explicit activation |
 | [DEV-TASK-016 — SEM Submit / Run Claim Concurrency Fix](DEV-TASK-016-sem-submit-claim-race-fix.md) | **In Review** | Authorized (bounded source fix/validation) | Validation evidence recorded; final Task acceptance pending |
