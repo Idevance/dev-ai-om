@@ -263,3 +263,16 @@ The audit now also traces `ChangesRequested → Ready` and `TaskReadyHandler`: t
 5. If skipped, verify whether a later event/retry can recover without manual SQL intervention.
 
 Do not treat this as runtime-proven from the static source trace.
+
+
+## 12. SEM failure evidence and Failure Judge retry interaction (DLV-SEM-03)
+
+Independently verify the candidate that SEM terminal failures are pre-recorded in `task_run_failure` and then skipped by the D5 Failure Judge:
+
+1. Drive `DeliveryFailed` and `StartFailed` separately through a deterministic SEM port.
+2. Confirm `apply_sem_sync_action::MarkFailed` writes a terminal failed Delivery Run and a `task_run_failure(retryable=true)` row.
+3. Run `judge_delivery_failures` and verify whether its existing-failure-row idempotency check skips the candidate before retry/exhaustion logic.
+4. Compare against a failed Delivery Run with no pre-existing failure row; confirm the normal retry path creates `attempt_no+1` and links `supersedes_run_id`.
+5. Inspect Task status, attempt counters, audit, Run events, Outbox and SEM release state after both paths.
+6. Enumerate all production workers/paths that might independently retry SEM failures. Do not infer that release compensation also retries the Task.
+7. Report DLV-SEM-03 PASS / PARTIAL / FAIL / NOT VERIFIED, with runtime evidence. No source fix or migration is authorized.
