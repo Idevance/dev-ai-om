@@ -277,3 +277,20 @@ The source trace is now specific enough to define a deterministic regression tes
 **Expected business behavior:** an infrastructure failure reported by SEM must enter the same retry/exhaustion decision process as other retryable Delivery failures. The presence of the SEM observation row must not be mistaken for proof that the Failure Judge has already made its business decision. A fix, if confirmed, should distinguish infrastructure observation from judge disposition or make the SEM failure path explicitly invoke the shared retry decision; the independent reviewer should not prescribe a schema change before checking existing event/evidence contracts.
 
 **Current status:** P1 candidate, static source trace confirmed; runtime reproduction and independent review pending. No source changes authorized.
+
+## Runtime reproduction specification — accepted MCP Delivery terminalization
+
+The owner-confirmed execution boundary distinguishes (1) Harness process exit, (2) MCP accepted/rejected result submission, and (3) AI-PM review/human acceptance. These are separate facts. Under that contract, an accepted Delivery submission is an execution result accepted by MCP and persisted by AI-PM; it should close the corresponding execution Run without implying that the Task has passed review or human acceptance.
+
+**Required disposable-PostgreSQL integration scenario:**
+1. Create a valid Project, Task, and active SEM-backed Delivery Run in `running` state with the corresponding `executor_kind='sem'` and SEM request identity.
+2. Submit a valid result through the actual MCP `pm_submit_result` tool path, not by directly calling the application persistence helper.
+3. Verify one atomic accepted outcome: Delivery repository-commit facts are persisted; Task transitions to `submitted`; `DeliverySubmitted` Outbox/audit facts are written; the matching Run reaches the documented successful terminal state with `finished_at` and terminal outcome recorded.
+4. Verify the accepted result does **not** transition the Task to `completed`, create a human approval, or imply review acceptance.
+5. Verify the SEM execution is released/compensated after the AI-PM Run reaches terminal state, including retry behavior if the first release request fails.
+6. Run the rework path: reviewer requests changes; Task returns to Ready; a new Delivery Run can be created without the old accepted Run blocking the active-run uniqueness guard. Verify the old Run remains terminal and the new attempt links to it as appropriate.
+7. Include an MCP rejected-submission control and document its intended Run/Task state separately; do not treat rejection as human review.
+
+**Static source observation remains:** the pinned baseline's accepted persistence updates Run integration fields but does not set Run `status='succeeded'`, `outcome='succeeded'`, or `finished_at`; the SEM sync action set has no success action; terminal release compensation scans only terminal Runs. Runtime testing must establish the resulting persisted state and whether another supported writer closes it. If no such writer exists, classify the business lifecycle gap. The expected distinction is Run execution success vs Task review/human acceptance—not a conflation of the two.
+
+Static trace confirmed; runtime reproduction and independent review pending. No source change authorized.
