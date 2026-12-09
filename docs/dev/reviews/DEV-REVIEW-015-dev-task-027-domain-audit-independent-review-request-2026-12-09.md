@@ -1,0 +1,134 @@
+# DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request
+
+- Date prepared: 2026-12-09
+- Review type requested: **Independent hostile source / migration / contract evidence review**
+- Status: **REQUEST PACKAGE ONLY — NOT A REVIEW RESULT — NOT TASK ACCEPTANCE**
+- Target source repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Exact source baseline: [`1e85c77d75cf145838f1068f3c1850fe07261f3d`](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
+- Documentation repository: [Idevance/dev-ai-om](https://github.com/Idevance/dev-ai-om)
+- Scope: review the evidence and conclusions of DEV-TASK-027; do not implement or modify source.
+
+## 1. Independence requirement
+
+The reviewer must not be the author of the audited reports and must independently inspect the pinned source baseline. An author-side consistency check, including the existing DEV-REVIEW-005 / DEV-REVIEW-014 analyses, does **not** satisfy this review request.
+
+The reviewer should produce a separate review record with:
+- exact source and documentation commit baselines;
+- files/queries/commands independently inspected;
+- finding ID, severity, exact evidence, impact, and required correction;
+- explicit pass/fail/partial verdict for every review criterion below;
+- a statement that no source, database, migration, PR, release or deployment was modified.
+
+Do not accept the task merely because the reports are internally consistent or links resolve.
+
+## 2. Documents under review
+
+### 2.1 Main task and baseline evidence
+
+- [DEV-TASK-027 canonical task record](../tasks/DEV-TASK-027-domain-object-audit.md)
+- [Domain Object Inventory and Cross-Repository Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md)
+- [Domain Object Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
+- [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md)
+- [WorkPackage Persistence Specification V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md)
+
+### 2.2 New 2026-12-09 source audit tranches
+
+- [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md)
+- [Task Producer and Transport Contract Matrix](../../capabilities/audits/DEV-TASK-027-TASK-PRODUCER-AND-TRANSPORT-CONTRACT-MATRIX-2026-12-09.md)
+- [Outbox Producer Payload vs Wire Contract Matrix](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md)
+- [Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md)
+- [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
+- [Outbox runtime evidence report](../../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
+
+### 2.3 Existing review records — scope distinction
+
+- DEV-REVIEW-001 is an independent review of WorkPackage Persistence Specification V1.0, not this entire source audit.
+- DEV-REVIEW-006 reviews the WorkPackage Application Service Contract, not all current implementation evidence.
+- DEV-REVIEW-005 and DEV-REVIEW-014 are explicitly author-side analyses, not independent reviews.
+- Other DEV-REVIEW-001…014 records may contain relevant design findings, but do not substitute for this exact DEV-TASK-027 review.
+
+## 3. Required independent checks
+
+### A. Source baseline and reproducibility
+
+1. Verify the exact source commit exists and is the commit cited by every new report.
+2. Re-fetch all cited source files at that SHA; do not substitute current `master` or a PR branch.
+3. Confirm all relevant migration files from `0001_baseline.sql` through `0062` were considered where a report claims chain-wide absence.
+4. Confirm source inspection and runtime evidence are clearly separated.
+
+### B. Requirement Owner and Milestone
+
+1. Independently verify whether any Requirement Owner/responsibility representation exists in all migrations, schema tables, Rust models, REST DTOs, MCP tools and UI.
+2. Challenge the distinction between creator/editor/approver/confirmer/Task assignee and Accountable Owner.
+3. Verify Milestone's columns, FKs, status handling, Task relation and `SignAcceptance` path.
+4. Verify the Task context projection's latest Requirement revision semantics and its limitations.
+
+### C. Task producers and transport contracts
+
+1. Reproduce the four physical Task-row creation implementations and distinguish them from the five upstream business producer paths.
+2. Verify REST and Discovery share `pm_write::create_task`; command single/batch and TaskPlan materialization are separate writers.
+3. Verify Repository Import emits a proposal/command and does not itself insert Task rows.
+4. Verify no MCP Task-create tool exists at the pinned server/tool registry.
+5. Verify administrative Task classification is absent and the audit does not infer it from actor/assignee/links.
+6. Independently compare backend Rust DTOs, REST routes, ProjectCommand, TaskDraft, PlanTaskDraft, MCP tool args and frontend TypeScript types. Confirm whether frontend omissions are intentional projections or actionable parity gaps.
+7. Confirm the absence of a public AI-PM Domain SDK from the pinned Cargo workspace, without confusing SEM/Artifact SDK clients or internal `kb-pc-contracts` with one.
+
+### D. Outbox wire contracts and runtime
+
+1. Compare all 16 `EventContract.payload_fields` entries with actual producer JSON and consumer field reads.
+2. Specifically verify the `pc.decision.submitted` mismatch: declared `decision` vs generic Intake producer's `source_ref`.
+3. Verify undeclared `task_ref`, `source_ref`, `error_detail`, and optional `request_id` claims against exact producer/consumer source.
+4. Verify `pc.conflict.detected` and `pc.evidence_requested` producer absence and registered consumer behavior.
+5. Reproduce the 32/32 existing integration test count at the exact source baseline if the report provides sufficient raw logs/commands; otherwise classify it as report-only evidence.
+6. Verify disposable database isolation and that the application/runtime development database was not modified.
+7. Preserve the negative result: unsupported-version test coverage is absent. Do not convert this into a pass.
+8. Verify the two known defects remain present: dispatch does not validate persisted schema_version; claim SQL errors are mapped to Idle.
+9. Assess whether replay/idempotency tests actually cover all event families or only selected paths.
+
+### E. Schema, FK, CHECK, trigger and application guard trace
+
+1. Independently verify all schema claims for Requirement, Requirement Revision, Confirmation, Requirement Acceptance Criterion, Milestone, Task, Task Requirement, Task Dependency, Task Revision and Work Item.
+2. Verify whether Requirement Acceptance Criterion has FKs to Requirement and `established_in_revision_id`; verify Task Revision ownership FKs and pointer/run same-Task constraints.
+3. Verify whether Task Revision immutability is trigger-enforced or only application no-write-path/test enforced.
+4. Verify Task Requirement PK cardinality and whether multiple revisions of one Requirement can be linked to one Task.
+5. Verify Task Dependency's DB constraints vs application advisory lock / cycle detection.
+6. Verify Work Item relation endpoint tenant validation in both DB and application helper; do not assume caller context proves same-tenant endpoints.
+7. Confirm the report's bounded scope; it must not be described as a full 16-schema / 200+ table reconciliation.
+
+### F. Overall conclusions and extraction decision
+
+1. Determine which findings are fully supported, partially supported, stale, duplicated or overstated.
+2. Identify any source facts that contradict the proposed WorkPackage model or the current extraction plan.
+3. State whether DEV-TASK-027 is ready to close. A pass requires all task-defined audit deliverables, not only the new tranches.
+4. Do not authorize DEV-TASK-031, implementation, migrations, PR merge, release or deployment. Those are separate gates.
+
+## 4. Mandatory negative/known findings to preserve
+
+- No first-class Requirement Accountable Owner exists at the pinned baseline.
+- WorkPackage is not an implemented aggregate in AI-PM at the pinned baseline.
+- No explicit administrative Task producer/classification field exists.
+- Task creation is not a single writer funnel.
+- MCP is not a Task planning/creation writer at this baseline.
+- The 16-event wire catalog does not fully match actual producer/consumer payloads.
+- `pc.decision.submitted` currently lacks its declared `decision` field.
+- Unsupported Outbox schema-version rejection coverage is absent.
+- Two Outbox implementation defects remain unchanged.
+- Core schema audit is bounded, not exhaustive.
+- DEV-TASK-027 remains In Progress until independent review and all remaining task gates are resolved.
+
+## 5. Review output template
+
+The independent reviewer should create a new record under `docs/dev/reviews/` with:
+
+1. Review metadata and exact baselines.
+2. Independence declaration.
+3. Reproduction methodology and files inspected.
+4. A table of criteria A–F with PASS / PARTIAL / FAIL / NOT VERIFIED.
+5. Findings ordered by severity, each with exact source evidence.
+6. Explicit corrections to any inaccurate audit claims.
+7. Task closure recommendation: READY / NOT READY.
+8. Explicit statement: no implementation/merge/release/deployment authorization is granted.
+
+## 6. Current gate
+
+This document is only a prepared review request. **No independent review has been performed by this document.** DEV-TASK-027 remains In Progress. The independent reviewer must be assigned/selected separately; the task owner retains final acceptance authority.
