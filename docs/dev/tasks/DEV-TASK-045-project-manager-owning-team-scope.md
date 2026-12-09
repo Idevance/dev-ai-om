@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-045`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — read-only investigation and design only, based on Owner instruction “推进”; no source Fix or PR action authorized
 - Last Updated: `2026-12-09`
 - Priority: **P2** (authorization model consistency / future multi-Team boundary; no current V1 cross-Team exploit established)
@@ -51,21 +51,27 @@ Ensure Project-specific administrative authority is derived from the owning Team
 7. Define transaction/locking and membership-revocation behavior for manager decisions; do not silently combine concurrency redesign with scope correction.
 8. If multi-Team Tenants are in scope, specify negative tests proving Team A Owner cannot manage Team B Project in the same Tenant, while Team B Owner can.
 
-## Design proposal direction
+## Design proposal V1
 
-- Project manager authority should be resolved against the target Project row and its owning `team_id`, even if the current V1 onboarding constraint makes multiple Teams per Tenant unreachable.
-- Use a target-project-scoped primitive (for example, an updated `is_project_team_owner`) rather than a Tenant-wide Team Owner lookup.
-- Do not treat a Tenant-level or any-Team `is_admin` flag as a Project-specific authorization bypass.
-- Treat Project Member roles as responsibility data unless the Owner explicitly approves a narrowly scoped administrative capability for a named operation.
-- Ensure the same channel distinction as DEV-TASK-044: a machine/API-key token must not inherit the owning Team Owner's authority solely through the resolved human principal.
-- No source or test changes until design is reviewed and Owner accepts the business rule.
+**Status: coordinator proposal; ready for Owner review; not Owner-approved.**
+
+1. V1 currently enforces one Team per Tenant in `team_onboarding::create_team`; the Tenant-wide Team Owner lookup is therefore equivalent to the owning Team under the supported V1 onboarding path. Keep this as a documented V1 invariant, but do not rely on it silently.
+2. Prefer target-Project scoping in `is_project_manager` / `is_manager` by joining `core.project.team_id` to `core.team_member.team_id`. This is future-safe and prevents a later multi-Team implementation from inheriting Tenant-wide manager authority.
+3. Do not use a Tenant-level or any-Team `is_admin` flag as a Project-specific authorization bypass once multi-Team Tenants are supported; use a target-Project owning-Team Owner check.
+4. The Project Member Owner fallback remains the unresolved business rule. Existing P4-PA decisions say human Project Member roles are deprecated and responsibility-only; the current helper still treats `ProjectMemberRole::is_manager()` as an authorization source. Recommendation: remove Project Member Owner as a general manager grant for AI Role / execution-policy / Team LLM project settings; owning-Team Owner should administer those Project settings. Keep Project Member rows as responsibility/assignment records and explicit machine Project grants only where separately intended.
+5. The same channel distinction as DEV-TASK-044 applies: API-key/service/unknown tokens must not inherit owning-Team Owner or Project Manager authority solely through the resolved human principal.
+6. No source or test changes until the design and Project Member authority rule are accepted.
+
+## Owner decision requested
+
+**Project Member Owner authority:** should the human `project_member.role='owner'` row continue to grant project-specific management rights (AI Role / execution policy / Team LLM policy / member management), or should it be responsibility-only, with those settings administered by the owning Team Owner? Recommendation: responsibility-only, consistent with the P4-PA decision and the approved Team-owned Project model.
 
 ## Acceptance criteria
 
-- [ ] All manager/admin callsites enumerated.
 - [x] Current V1 onboarding enforces one Team per Tenant; SQL helper is not future-safe if this constraint changes.
-- [ ] Project Member Owner authority explicitly resolved by Owner.
-- [ ] `principal.is_admin` scope and Team membership derivation reconciled.
+- [x] Manager helper and principal.is_admin callsites identified in AI Role / AI Policy / Team LLM handlers.
+- [ ] Project Member Owner authority accepted by Owner.
+- [ ] `principal.is_admin` scope and Team membership derivation reconciled for future multi-Team support.
 - [ ] Design independently reviewed.
 - [ ] Owner accepts design before any Fix task is created/activated.
 
@@ -76,4 +82,4 @@ No source/test/migration changes, PR approval, merge, deployment or release. PR 
 ## Status log
 
 - 2026-12-09: Tenant-wide manager lookup identified during DEV-TASK-043 review; downgraded from P1 to P2 after confirming the supported V1 onboarding flow permits only one Team per Tenant. Schema still permits multiple Teams and the helper remains future-unsafe.
-- 2026-12-09: Owner instruction “推进” interpreted narrowly as authorization for read-only investigation/design. No Fix authorized.
+- 2026-12-09: Owner instruction “推进” interpreted narrowly as authorization for read-only investigation/design. No Fix authorized.\n- 2026-12-09: Design Proposal V1 completed. Current V1 single-Team constraint is documented; recommended Project Member Owner becomes responsibility-only and project administration uses owning-Team Owner. Awaiting Owner decision.
