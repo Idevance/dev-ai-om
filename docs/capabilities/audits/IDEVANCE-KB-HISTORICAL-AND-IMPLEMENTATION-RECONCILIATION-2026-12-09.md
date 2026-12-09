@@ -16,7 +16,7 @@
 3. **P3-KB-02 visibility is separate from ownership.** The historical ledger leaves visibility pending. Expert feedback recommends Default Deny + permission intersection; Project Association is explicitly not an authorization source. Treat this as a recommendation unless a formal decision record confirms approval.
 4. **Extraction is not a complete KB domain object today.** Current implementation borrows docproc processing jobs/artifacts for document parsing. It does not implement the full traceable Knowledge Extraction process from a pinned Document Revision through candidate Memory generation and human review.
 5. **The historical architecture is a hybrid, not “llm_wiki as the database.”** It combines llm_wiki-inspired ingest/index/lint operations, PageIndex-style hierarchical retrieval and AI-PM's human-governed immutable revision/publication model.
-6. **Two knowledge/document stacks with different body authorities coexist.** Legacy ai.project_document / ai.document_revision is Git-backed; new kb.document_revision.content is PostgreSQL-backed. They must not be silently treated as one canonical store or dual-written.
+6. **Two knowledge/document stacks with different physical content carriers coexist, but this does not establish two authorities.** Legacy ai.project_document / ai.document_revision is Git-backed; new kb.document_revision.content is PostgreSQL-backed. The historical target is Markdown + Git as the sole content authority, with PostgreSQL as a derived query/operational projection. The current kb.* PostgreSQL body is an acknowledged deviation from that target, not a newly approved authority.
 7. No storage-engine, partitioning, archival-tier, retention or vector-activation decision is made here. These require corpus/workload evidence and existing cross-domain dependency gates.
 
 ## 2. Historical decision reconstruction
@@ -107,7 +107,7 @@ Observed schema and write paths:
 - Both docproc ingestion and direct ingestion require a Project context and call Project writability checks.
 - Human confirmation publishes a draft revision under a human gate; published events drive indexing.
 
-Assessment: Document identity and Revision lifecycle exist, but Team-owned multi-Project Document is not implemented. The current canonical body authority for this new KB stack is PostgreSQL, not Git.
+Assessment: Document identity and Revision lifecycle exist, but Team-owned multi-Project Document is not implemented. The current kb.* implementation physically carries Markdown content in PostgreSQL; historical decisions explicitly classify this as an acknowledged deviation from the intended Markdown + Git single-authority model. Do not describe PostgreSQL as the approved knowledge authority.
 
 Code: [document.rs](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/document.rs); schema: [0001_baseline.sql](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql).
 
@@ -149,9 +149,9 @@ Code: [retrieval/service.rs](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf
 
 ### 4.6 Legacy Git-backed knowledge stack
 
-Legacy ai.project_document / ai.document_revision stores Git commit/hash references rather than the new KB stack's Markdown body. It serves existing project documents such as requirements, decisions and architecture records. The new kb.* stack stores kb.document_revision.content in PostgreSQL and has no Git writeback in the inspected service.
+Legacy ai.project_document / ai.document_revision stores Git commit/hash references and serves existing project documents such as requirements, decisions and architecture records. The new kb.* stack stores kb.document_revision.content in PostgreSQL and has no Git writeback in the inspected service.
 
-The older target DDL draft proposed Git-backed KB content, but it is explicitly a draft and predates the current PostgreSQL-content implementation. It cannot override current source behavior or be treated as an approved migration plan. The later Phase 3 ledger says not to misrepresent the target as an existing constraint and not to force Git migration into the Phase 3 critical path. Any future authority convergence must choose one canonical body authority per object and must not introduce PostgreSQL/Git dual-primary writes.
+**Authority clarification from the historical Phase 3 ledger:** the original target principle is Markdown + Git as the sole authority for Document/Memory content. PostgreSQL content storage is a known, acknowledged implementation deviation (KB-02), not a decision that PostgreSQL has become the authority. P3-D02.2 records that Git migration is not on the Phase 3 critical path; this does not abandon the target, and it prohibits PG/Git dual-primary writes. Therefore, distinguish physical carrier (current PG content column), logical authority (Markdown + Git revision history), and query projection (database/index). The older target DDL is useful historical evidence but is not itself an approved migration plan.
 
 References:
 - [KB domain audit](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md)
@@ -167,7 +167,7 @@ References:
 | Memory ownership | Team/Tenant | Required single project_id | GAP |
 | Project association | Usage/context, not owner or ACL | Source association exists; Document/Memory association implicit in ownership columns | GAP |
 | Visibility | Default Deny + permission intersection (expert proposal; formal status must be checked) | Project-scoped service and retrieval checks; separate Team-wide storage/ACL policy incomplete on this baseline | NOT RECONCILED |
-| Document Revision | Immutable versioned content, current/history distinction | Revision lifecycle and PG content exist | IMPLEMENTED WITH AUTHORITY DIVERGENCE |
+| Document Revision | Markdown + Git sole content authority; immutable version history | Revision lifecycle exists; current kb.* content is physically in PG | IMPLEMENTED WITH KNOWN AUTHORITY DEVIATION |
 | Knowledge Extraction | Separate traceable process, pins Document Revision | docproc parse Artifact bridge only | GAP |
 | Memory | Independently reviewed reusable knowledge | Pending review + human review + formal versioning | PARTIAL |
 | Memory ↔ Document provenance | Explicit Extraction path with pinned Document Revision | memory_ref KB target limited to source | GAP |
@@ -208,3 +208,73 @@ References:
 This report is preparatory, read-only evidence reconciliation for future DEV-TASK-035 activation. It does not activate DEV-TASK-035 or alter its Proposed / Not Authorized state; authorize schema/code changes, migration, backfill, data movement, PR, merge, deployment or release; formally approve P3-KB-02 or unapproved storage/retention/vector decisions; or supersede canonical AI-PM architecture/decision records.
 
 The formal design Task remains blocked by its recorded dependencies: DEV-TASK-031 accepted, DEV-TASK-030 security baseline accepted and DEV-TASK-027 closed.
+
+
+## 9. Owner clarification: Markdown Front Matter and database projection
+
+On 2026-12-09, the Owner reiterated the original design principle: **Markdown is the sole authority; the database is auxiliary for querying.** The Owner further clarified the intended document access pattern: canonical Markdown files carry metadata in their header (Front Matter), so an LLM/system can identify a document's identity and context from the Markdown header and read the Markdown content when needed, rather than requiring every knowledge document/body to become a database-resident authoritative record.
+
+This clarification is consistent with the historical Phase 3 ledger:
+- Original target: Markdown + Git as the sole content authority for Document and Memory.
+- Current implementation: PostgreSQL physically stores kb.document_revision.content; this is a known/acknowledged deviation, not a change of authority.
+- P3-D02.2: Git migration is not in the Phase 3 critical path; it does not abandon the target and prohibits PG/Git dual-primary writes.
+
+### 9.1 Proposed authority and projection split (design input; not yet frozen)
+
+| Concern | Proposed authoritative representation | Database role |
+|---|---|---|
+| Document identity and semantic metadata | Markdown Front Matter | Parsed/searchable projection |
+| Document body | Markdown file | Content hash, revision lookup, section index |
+| Revision history | Git commit/tree/blob history plus stable document/revision identifiers in Markdown | Fast revision lookup and status projection |
+| Relationships and citations | Explicit IDs/references in Front Matter or canonical Markdown links, according to a future schema | Relationship lookup and integrity checks |
+| Current publication/review workflow | Canonical Markdown revision/state record under the approved Git workflow; exact placement remains to be designed | Transactional workflow coordination, audit/event delivery and query projection; must not silently override canonical content state |
+| Search/index | Derived and rebuildable | Primary purpose: filtering, ranking, retrieval acceleration and navigation |
+
+Important distinction: “Database is auxiliary” does not mean “database is unnecessary.” It means the DB cannot independently redefine canonical document content or silently become a second source of truth. It may hold parsed metadata, hashes, Git commit/blob identifiers, current pointers, processing state, permissions/cache and derived indexes, provided the authority and rebuild/reconciliation rules are explicit.
+
+### 9.2 Front Matter candidate
+
+A future canonical Markdown file could carry a compact, versioned header such as:
+
+```yaml
+---
+kb_schema: "1"
+id: "kbdoc_..."
+kind: "document"
+tenant: "tenant_..."
+title: "OAuth 2.0 Integration Guide"
+status: "published"
+revision: 7
+created_at: "2026-12-01T10:00:00Z"
+updated_at: "2026-12-09T08:30:00Z"
+source_refs:
+  - "kbsource_..."
+project_refs:
+  - "project_..."
+product_refs:
+  - "product_..."
+tags:
+  - identity
+  - oauth
+---
+```
+
+This is illustrative only. Field names, identifiers, mutable status semantics, revision numbering and relationship cardinality are not approved. In particular:
+- Keep the header small and machine-parseable; do not duplicate the entire database row into YAML.
+- Stable identity and semantic metadata can live in Front Matter; high-churn execution telemetry and large ACL matrices should not automatically be embedded there.
+- Project/Product references express association/applicability, not asset ownership and not authorization.
+- Access control must be enforced by the service before returning content; an LLM reading a header is not an authorization mechanism.
+- The database projection must be rebuildable from the canonical Markdown/Git corpus plus explicitly identified external workflow events. Any non-rebuildable database-only fact must be classified as a separate operational authority, not disguised as KB content metadata.
+- Large binary originals (PDF, images, audio, video) remain Source/Artifact assets; Markdown may describe and cite them, but does not replace their bytes.
+
+### 9.3 Design questions still open
+
+1. Does each Document Revision correspond to one immutable Markdown blob/commit, and what is the stable identity of the document across renames/moves?
+2. Which metadata fields are canonical Front Matter, which are derived DB columns, and which are operational workflow state?
+3. How do Memory Markdown files use the same authority model while preserving separate human review/confirmation and immutable revision history?
+4. How are Git commit/blob references, content hashes, source anchors and exact revision citations represented?
+5. How are publication state, revocation/withdrawal and current-vs-historical retrieval represented without allowing the DB to override canonical content?
+6. What are the atomicity, outbox, reconciliation and rebuild rules when Git succeeds but DB projection fails, or vice versa?
+7. What are the repository layout, multi-tenant isolation, storage scale and backup/restore boundaries?
+
+This Owner clarification corrects the authority wording in earlier sections of this report. The report remains a read-only reconciliation artifact and does not authorize implementation, migration, or Task activation.
