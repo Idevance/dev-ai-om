@@ -148,6 +148,8 @@ The executor returns a structured submission containing at minimum:
 
 A result pasted into a conversation is a submission, not automatically durable evidence. Link or preserve durable artifacts and exact source identifiers where available.
 
+For this `dev-ai-om` project, durable Task artifacts are archived under repository-root `result/<TASK-ID>/`. Each populated directory has a `README.md` index with artifact purpose, date, provenance, exact source SHAs/run identifiers, verification status and links. Keep long reports out of Task definition files; link them from the Task record. Executor writes to this directory require explicit path-specific authorization in the handoff; otherwise the coordinator/designated documentation maintainer performs the archive. Do not commit secrets, sensitive personal data, caches or temporary build output. This repository convention does not impose a directory layout on implementation repositories.
+
 ### Phase F — Result intake and assessment
 
 When the Owner returns an executor result, the coordinator:
