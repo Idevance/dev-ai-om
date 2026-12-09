@@ -17,6 +17,15 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 **Terminology warning:** PC means Product Cognition, not Project Cognition. Project Cognition is ProjC. Do not collapse PC and ProjC or use the ambiguous abbreviation “PC” for a project.
 
+**Historical naming clarification (Owner context, 2026-12-09):** The abbreviation was not unambiguous throughout the product's history. Early AI-PM/S01-04 materials used **PC** for *Project Cognition* before Product Cognition became a separate concept. Product Cognition was introduced later and the dedicated `pc.*` implementation uses PC for *Product Cognition*. Project technical cognition was subsequently separated into `projc.*` (ProjC). This historical overlap explains why older documents, legacy `ai.cognition_*` / `ai.project_knowledge` paths and newer `pc.*` / `projc.*` terminology can appear inconsistent.
+
+Canonical interpretation from the split onward:
+- `pc.*` = **Product Cognition (PC)**.
+- `projc.*` = **Project Cognition (ProjC)**.
+- Legacy `ai.cognition_*` / `ai.project_knowledge` references must be interpreted from their document/code date and context; do not mechanically rename or migrate them based on the abbreviation alone.
+- Historical documents retain their original wording; new documents and APIs must use the unambiguous names PC and ProjC.
+
+
 ## Documents
 
 - [KB — Knowledge Base](kb.md)
