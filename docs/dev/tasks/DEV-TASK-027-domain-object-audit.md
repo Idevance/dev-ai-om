@@ -13,8 +13,8 @@
 - Created: 2026-12-08
 - Source baselines:
   - `Idevance/ai-pm` `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d` (refreshed exact source baseline for WorkPackage specification review)
-  - `Idevance/sem` `main` @ `4c4bce7038d1d67b49fdea13e74bf94ce85810a9`
-  - `Idevance/artifact-service` `main` @ `7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4`
+  - `Idevance/sem` `main` @ `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` (refreshed 2026-12-09; protocol publication-preparation commit, Data Channel PR #28 remains separate)
+  - `Idevance/artifact-service` `main` @ `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c` (refreshed 2026-12-09; D-15 readiness reporting fix)
 
 ## Objective
 
@@ -432,3 +432,11 @@ Deliverable: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specificati
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### 2026-12-09 cross-repository baseline refresh
+
+- AI-PM `master` remains `1e85c77d75cf145838f1068f3c1850fe07261f3d`, the current observed default-branch baseline.
+- SEM `main` refreshed to `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; SEM PR #28 remains Open/Draft at `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- Artifact Service `main` refreshed to `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`; D-15 readiness reporting is fixed and exact-head CI passed (run `48107013835`).
+- These refreshes affect cross-repository source anchors, not the audited ownership semantics or the open Outbox/API/review gates.
