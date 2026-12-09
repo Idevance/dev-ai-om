@@ -63,7 +63,7 @@
 
 - Migration 0051 defines a polymorphic registry; migration 0052 extends target types to Task, Requirement, ADR, Issue, Risk and Blocker.
 - `ensure_work_item_for_target` resolves title using an explicit Rust target allowlist and queries the owning aggregate before registration.
-- Relations are WorkItem-to-WorkItem references; they do not transfer object ownership or create a parent/child containment hierarchy.
+- Relations are WorkItem-to-WorkItem references; they do not transfer object ownership or create a parent/child containment hierarchy. The current \`add_relation\` helper inserts the caller-supplied tenant ID and endpoint IDs without loading/checking both endpoint tenant IDs; same-tenant correctness is therefore a caller precondition, not a guard enforced by this helper or composite DB FK.
 
 ## 4. Risks and design implications
 
