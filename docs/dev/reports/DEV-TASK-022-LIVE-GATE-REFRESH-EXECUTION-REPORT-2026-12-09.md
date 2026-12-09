@@ -79,6 +79,7 @@ No gate passed. Updated disposition table: Ledger §12.6. Headline: G0 blocked (
 | `fb89f19` | Design §20 — V1.2 candidate |
 | `8ea300e` | Reconciliation + dependency sequence + owner decision register (new document) |
 | `e1c6d95` | Task-file refresh section + status log, gate-plan §"Live refresh — 2026-12-09", STATUS-BOARD row update |
+| `61e6a7f` | This execution report (index completed by follow-up commit) |
 
 Base for this work: dev-ai-om `main` `6a55b6f` (fast-forwarded from `654fe5f` before writing; the two intermediate commits were unrelated DEV-TASK-030 records).
 
