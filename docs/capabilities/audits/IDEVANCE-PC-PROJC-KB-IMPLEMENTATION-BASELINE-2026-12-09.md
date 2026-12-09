@@ -21,6 +21,41 @@ This baseline distinguishes:
 - `DESIGNED`: a target contract or design exists, but the corresponding default-branch implementation is not present.
 - `UNKNOWN`: not established by the inspected evidence.
 
+## 1A. Historical terminology clarification
+
+The current names must be read with their historical timeline in mind. Owner context on 2026-12-09 explains that early AI-PM materials used **PC** for **Project Cognition**, before Product Cognition was introduced as a separate concept. Product Cognition was introduced later and the dedicated `pc.*` schema uses PC for Product Cognition. The Project technical-cognition domain was then separated into `projc.*` / ProjC.
+
+This is consistent with the audit trail:
+- Earlier S01-04 / `ai.cognition_*` and `ai.project_knowledge` materials use Project Cognition semantics.
+- The newer `pc.*` schema and Product Cognition documents describe product concepts such as product profile/vision, business capabilities, features, actors, scenarios, processes and rules.
+- The later `projc.*` schema describes repository, tech stack and repository module facts.
+
+Therefore, historical occurrences of “PC” cannot be mechanically reinterpreted as today's Product Cognition. Preserve original wording in historical artifacts; use PC exclusively for Product Cognition and ProjC exclusively for Project Cognition in new artifacts. Any data migration must follow schema/workflow semantics, not abbreviation text.
+
+## 1B. Owner-provided operating profile for the three domains
+
+The Owner's design input on 2026-12-09 distinguishes their expected write/read patterns:
+
+| Domain | Expected operating pattern | Architectural consequence |
+|---|---|---|
+| KB | Read-heavy, append-heavy, relatively few modifications; very large and historically cumulative | Preserve source and revision history; optimize ingestion idempotency, indexing, retrieval, historical lookup and authority filtering |
+| PC | Frequent additions, governed revisions and reads | Immutable revision/proposal/approval/published-version lifecycle must support ongoing product evolution |
+| ProjC | Frequent additions, governed revisions and reads | Evidence- and commit-aware technical cognition must support repository reality changing over time |
+
+“Frequent modification” in PC/ProjC means new governed revisions, not destructive in-place rewriting of published facts. This is an Owner-provided design input, not yet a frozen storage/retention/performance decision.
+
+## 1C. KB architecture evolution: llm_wiki inspiration to a hybrid
+
+The AI-PM repository contains a 2026-11-09 knowledge-layer selection record, `docs/architecture/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md`. It describes an **llm_wiki-inspired knowledge-production loop combined with PageIndex-style retrieval**, rather than a literal adoption of llm_wiki:
+
+- Borrow ingest / index / lint as knowledge operations; preserve immutable original sources and process incrementally by content hash.
+- Use hierarchical document/section navigation and anchors for retrieval, with keyword search and later gated vector channels.
+- Keep AI-PM's own candidate → human confirmation/review → published revision governance; no LLM direct overwrite or autonomous publication.
+- Preserve version families and superseded revisions. The historical selection explicitly warns against flattening successive versions of a policy into one wiki page.
+- Keep structured product and project technical cognition in governed PC/ProjC rather than treating all extracted content as one wiki page.
+
+The selection document was itself labeled a decision draft awaiting confirmation. It is reliable evidence of the historical design direction, but not proof that every proposed ingest/index/lint, wiki catalog or lint workflow was implemented. Current source has KB Source/Document/Memory, section FTS and RetrievalPort foundations; audits still record gaps in extraction-to-memory generation, complete catalog/lint operations, old Git-backed `ai.*` versus new PostgreSQL-backed `kb.*` convergence and Team-owned Document/Memory storage. The exact current status is summarized in §5 and the cited KB audit.
+
 ## 2. Source baseline and branch discipline
 
 The current AI-PM default branch was verified as:
