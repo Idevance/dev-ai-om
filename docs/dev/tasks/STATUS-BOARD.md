@@ -12,7 +12,7 @@
 | [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; domain inventory review and Outbox/runtime/API evidence remain open | Complete Requirement Owner + Milestone consumer audit; DTO matrix; Outbox replay/unknown-version evidence; independent review |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, HEAD `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; PR open, unmerged | Complete implementation evidence; resolve security follow-up; exact-head independent review; Owner merge authorization |
 | [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | V1.1 design revision remains open after conditional independent reviews | Close conditional review findings and refresh source baselines |
-| [DEV-TASK-039 — Task Lifecycle Normalization](DEV-TASK-039-task-lifecycle-normalization.md) | **In Progress** | Authorized (dev-ai-om documentation only) | Canonical fields and dated status logs added across registered Tasks; template, README register and In Review queue reconciled | Final metadata/status validation and closure report; DEV-TASK-009/015 file absence recorded as exceptions |
+
 
 
 ## In Review
@@ -24,6 +24,7 @@
 | [DEV-TASK-017 — Harness Dispatch Contract Review Remediation](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | **In Review** | Authorized (documentation only) | Independent review of migrated remediation record |
 | [DEV-TASK-019 — S04 Task Plan UI Governance Design](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | **In Review** | Authorized (design only) | Independent design review and closure; no implementation authority |
 | [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | **In Review** | Authorized (R3 remediation/validation only) | R3 exact-head review passed; protocol/merge gates remain external |
+| [DEV-TASK-039 — Task Lifecycle Normalization](DEV-TASK-039-task-lifecycle-normalization.md) | **In Review** | Authorized (dev-ai-om documentation only) | All registered Task records have canonical metadata/status logs; README, template and board reconciled | Owner confirms whether DEV-TASK-009/015 are intentionally absent or require restoration |
 
 ## Ready / authorized, not yet executing
 
