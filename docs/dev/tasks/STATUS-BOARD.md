@@ -14,14 +14,11 @@
 | [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | 2026-12-09 live refresh/reconciliation accepted and archived in `result/DEV-TASK-022/`; V1.2 remains Draft candidate; ODR-01…07 unresolved | Owner disposition of ODR-01…07; upstream SEM/Runner gates per ledger §12.6; later design closure/review |
 
 
-
-
-
 ## In Review
 
 | Task | Status | Authorization | Review / acceptance gate |
-| [DEV-TASK-040 — KB Independent Service and Repository Boundary Design](DEV-TASK-040-kb-independent-service-repository-design.md) | **In Review** | Authorized (documentation/design only) | [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), HEAD `e1c30633c6effa355ab9b30b45d348456a9cc2aa`; independent review and Owner acceptance pending |
 |---|---|---|---|
+| [DEV-TASK-040 — KB Independent Service and Repository Boundary Design](DEV-TASK-040-kb-independent-service-repository-design.md) | **In Review** | Authorized (documentation/design only) | [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), design artifact commit `e1c30633c6effa355ab9b30b45d348456a9cc2aa`; independent review and Owner acceptance pending |
 | [DEV-TASK-008 — Harness Task Dispatch Contract](DEV-TASK-008-harness-task-dispatch-contract.md) | **In Review** | Authorized (documentation only) | Independent review of migrated standard; standard itself remains Proposed until explicit activation |
 | [DEV-TASK-016 — SEM Submit / Run Claim Concurrency Fix](DEV-TASK-016-sem-submit-claim-race-fix.md) | **In Review** | Authorized (bounded source fix/validation) | Validation evidence recorded; final Task acceptance pending |
 | [DEV-TASK-017 — Harness Dispatch Contract Review Remediation](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | **In Review** | Authorized (documentation only) | Independent review of migrated remediation record |
