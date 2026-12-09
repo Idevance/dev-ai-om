@@ -183,3 +183,14 @@ These consequences are static deductions from the inspected paths and index/swee
 ### DLV-SEM-02 review scope refinement
 
 SEM Bound/Running are execution telemetry and need not automatically become AI-PM business events. Independently establish the minimal AI-PM Run timeline required for diagnosis and recovery, and verify that accepted MCP submission and any AI-PM terminal transition have durable event/audit records. Do not require SEM to write AI-PM `RunCompleted` business events.
+
+
+### Rework path confirmation
+
+The Project source also confirms the relevant rework path is real, not hypothetical:
+
+- `pm-domain::task_transition::allowed_edges` explicitly permits `ChangesRequested → Ready`.
+- The `TaskReadyHandler` creates a new queued Delivery Run only after checking for an existing active Delivery Run (`queued/claimed/running`); if one exists, it consumes the event without creating a new Run.
+- The active Run predicate is intentionally limited to Delivery Runs and matches the partial unique index.
+
+Therefore, if MCP acceptance leaves the prior Delivery Run in `running`, a later `changes_requested → ready` transition can emit/consume TaskReady while the handler sees the old active Delivery Run and skips creating the next attempt. This is a statically derived lifecycle blockage. The exact event production/consumption and resulting database state still require disposable-PostgreSQL reproduction.
