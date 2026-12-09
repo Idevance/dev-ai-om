@@ -276,3 +276,5 @@ Independently verify the candidate that SEM terminal failures are pre-recorded i
 5. Inspect Task status, attempt counters, audit, Run events, Outbox and SEM release state after both paths.
 6. Enumerate all production workers/paths that might independently retry SEM failures. Do not infer that release compensation also retries the Task.
 7. Report DLV-SEM-03 PASS / PARTIAL / FAIL / NOT VERIFIED, with runtime evidence. No source fix or migration is authorized.
+
+8. Verify the five-second rescan behavior: the judge moves `finished_at` forward before skipping an existing failure row, so determine whether the same Run is repeatedly selected and skipped without retry progress.
