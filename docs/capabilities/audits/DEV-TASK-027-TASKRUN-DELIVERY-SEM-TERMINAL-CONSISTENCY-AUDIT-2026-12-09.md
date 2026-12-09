@@ -194,3 +194,30 @@ The Project source also confirms the relevant rework path is real, not hypotheti
 - The active Run predicate is intentionally limited to Delivery Runs and matches the partial unique index.
 
 Therefore, if MCP acceptance leaves the prior Delivery Run in `running`, a later `changes_requested → ready` transition can emit/consume TaskReady while the handler sees the old active Delivery Run and skips creating the next attempt. This is a statically derived lifecycle blockage. The exact event production/consumption and resulting database state still require disposable-PostgreSQL reproduction.
+
+
+## 9. SEM terminal failure → Failure Judge interaction
+
+**Disposition: P1 candidate; static source evidence only, runtime reproduction NOT VERIFIED.**
+
+### Finding DLV-SEM-03 — pre-existing SEM failure row causes the Failure Judge to skip retry processing
+
+Evidence chain:
+
+1. In `run_dispatch/sem_dispatch.rs::classify_sem_state`, SEM `DeliveryFailed` and `StartFailed` map to `MarkFailed(..., false)`; externally `Released` maps to `MarkFailed(..., true)`.
+2. `apply_sem_sync_action::MarkFailed` transitions the Delivery Run to `failed`, sets `outcome='failed'` and `finished_at`, then inserts `delivery.task_run_failure` with `category='infrastructure'` and **`retryable=true`**. It writes audit but does not create a replacement Delivery Run or transition the Task.
+3. `review/failure.rs::judge_delivery_failures` selects failed/timed_out Delivery Runs whose Task remains `running`. After claiming a candidate, it checks whether a `task_run_failure` row already exists; if so, it commits and `continue`s, based on the assumption that the row proves the Run was already judged.
+4. Therefore the SEM failure row is present before the Failure Judge sees the Run, and the judge skips the retry/exhaustion logic despite the row being marked retryable. No replacement Run or Task failure transition is produced by the inspected SEM path.
+
+**Likely consequence:** a SEM `DeliveryFailed` / `StartFailed` can leave Task `running` with a terminal failed Delivery Run and a retryable failure record, but without a new attempt. This is a business lifecycle gap, not a Runner security issue.
+
+The terminal SEM release sweep may still release the failed execution because the Run is terminal; release does not itself schedule a replacement Run. Do not conflate successful resource release with successful retry recovery.
+
+### Required independent verification
+
+1. Use a deterministic SEM port to drive a Delivery Run through `Bound → Running → DeliveryFailed` and separately `StartFailed`.
+2. Inspect Run terminal state, failure row (`retryable=true`), Task status/counters, attempt count and SEM release fields.
+3. Run `judge_delivery_failures` after the SEM sync and verify whether it skips the existing failure row without creating a new Delivery Run or transitioning Task.
+4. Compare with a failed Delivery Run that has no pre-existing `task_run_failure` row; verify the ordinary judge retry path and exhaustion behavior.
+5. Verify whether any other production worker owns SEM failure retry processing. If none, report DLV-SEM-03 as FAIL after runtime reproduction.
+6. Keep the immutable failure evidence; do not propose deleting or rewriting it as a shortcut. No implementation change is authorized by this audit.
