@@ -75,11 +75,14 @@ No gate passed. Updated disposition table: Ledger §12.6. Headline: G0 blocked (
 
 | Commit | Content |
 |---|---|
-| `b478e61` | Ledger §12 — 2026-12-09 live refresh (default heads, PR/CI tables, gate disposition, limitations) |
-| `fb89f19` | Design §20 — V1.2 candidate |
-| `8ea300e` | Reconciliation + dependency sequence + owner decision register (new document) |
-| `e1c6d95` | Task-file refresh section + status log, gate-plan §"Live refresh — 2026-12-09", STATUS-BOARD row update |
-| `61e6a7f` | This execution report (index completed by follow-up commit) |
+| `e2d1206` | Ledger §12 — 2026-12-09 live refresh (default heads, PR/CI tables, gate disposition, limitations) |
+| `4c625e2` | Design §20 — V1.2 candidate |
+| `b72167b` | Reconciliation + dependency sequence + owner decision register (new document) |
+| `2359781` | Task-file refresh section + status log, gate-plan §"Live refresh — 2026-12-09", STATUS-BOARD row update |
+| `8f39f3c` | This execution report |
+| `789c566` | Report commit index completed after rebase onto `8cdb605` |
+
+Note on archiving: AGENTS.md §6 (task result archive, added upstream at `3fd87d7`…`8cdb605` during this execution) reserves `result/<TASK-ID>/` writes to handoffs that explicitly authorize that exact path; this handoff does not. This report therefore remains in `docs/dev/reports/` (an established reports location), and archiving a copy under `result/DEV-TASK-022/` with the required README index is left to the Project Control Session / documentation maintainer.
 
 Base for this work: dev-ai-om `main` `6a55b6f` (fast-forwarded from `654fe5f` before writing; the two intermediate commits were unrelated DEV-TASK-030 records).
 
