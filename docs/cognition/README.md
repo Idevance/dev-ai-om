@@ -90,3 +90,5 @@ A merged document, schema table, route, PR description or passing isolated test 
 - AI-PM source owns code, database migrations, API behavior, automated tests, CI and runtime facts.
 - Detailed legacy design records remain linked to their canonical source until a separately reviewed migration explicitly moves them. This directory summarizes and indexes; it must not silently fork those records.
 - Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
+
+- [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) — Owner-confirmed cross-domain execution responsibility chain, MCP Delivery submission decision boundary, and distinction between process exit, accepted submission and human acceptance.
