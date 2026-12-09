@@ -156,3 +156,23 @@ Evidence:
 - No local tests, real database tests, browser E2E, production host execution or deployment were run by this audit.
 - Repository PR descriptions that report internal deployment or test results are attributed as repository-reported evidence, not independent reproduction.
 - AI-PM source commit `c966f7c` had no exact-head Actions workflow run in the earlier audit; this report does not claim AI-PM CI passed.
+
+
+## 2026-12-09 live Artifact / Runner baseline refresh
+
+This addendum supersedes the older Artifact PR #34 and D-15 status, and Linux Runner mainline snapshot, where they conflict.
+
+### Artifact Service
+
+- Artifact Service `main` current observed HEAD: `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`.
+- Artifact PR #34 is **closed / merged** to `main`; merge commit `7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4`.
+- The previously recorded D-15 readiness-reporting defect is fixed on main by `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`: production assembly now passes the actual storage mode into AppState, and tests cover configured File Service and invalid configuration modes.
+- Exact-head CI for `c83aa1c` returned successful `ci` run `48107013835`.
+- This resolves the readiness-reporting defect only. The separate Grant D1/D4 operation-binding semantics, object-store/PostgreSQL partial-commit recovery, durable delegation issuance/revocation ledger, and complete Task Delivery → Review → Human Acceptance provenance remain open or separately owned.
+
+### Linux Runner
+
+- Linux Runner `main` current observed HEAD: `59380b34a1fdeb2d187099718250fb8d8927a37e`; PR #19 LNX-07 real cgroup acceptance is merged and exact merge-commit CI run `47988729595` succeeded.
+- This advances Linux process containment/recovery evidence; it does not prove SEM Data Channel or full Harness lifecycle integration.
+
+No implementation, release, deployment, credential or environment changes were performed by this documentation refresh.
