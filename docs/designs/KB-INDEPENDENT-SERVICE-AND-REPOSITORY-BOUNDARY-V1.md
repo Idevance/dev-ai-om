@@ -5,7 +5,7 @@
 - Owner: Idevance architecture / KB product boundary
 - Documentation authority: `Idevance/dev-ai-om`
 - Current implementation authority: `Idevance/ai-pm`
-- Related: [KB cognition baseline](../cognition/kb.md), [KB Markdown + Git Storage Topology V1](./KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md), [KB Memory Freshness and Context Assembly V1](./KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md), [AI Knowledge and Access Baseline V1](./IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), [KB implementation reconciliation](../capabilities/audits/IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md), [Memory source contract audit](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md), [DEV-PLAN-008](../dev/plans/DEV-PLAN-008-kb-service-and-repository-separation-v1.md)
+- Related: [KB cognition baseline](../cognition/kb.md), [KB Markdown + Git Storage Topology V1](./KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md), [KB Memory Freshness and Context Assembly V1](./KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md), [AI Knowledge and Access Baseline V1](./IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), [KB implementation reconciliation](../capabilities/audits/IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md), [Memory source contract audit](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md), [DEV-PLAN-010](../dev/plans/DEV-PLAN-010-kb-service-and-repository-separation-v1.md)
 - Source baseline: `Idevance/dev-ai-om` main `ab74e25dd49b9293fe4303752f405fa9a1654a4f`; `Idevance/ai-pm` inspected source baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## 1. Executive decision
@@ -280,4 +280,4 @@ Those actions require their own Task authorization and, where appropriate, Owner
 
 ## 14. Next steps
 
-See [DEV-PLAN-008](../dev/plans/DEV-PLAN-008-kb-service-and-repository-separation-v1.md) for sequencing and the proposed Task portfolio. The first implementation gate is contract and migration design closure, not immediate code movement.
+See [DEV-PLAN-010](../dev/plans/DEV-PLAN-010-kb-service-and-repository-separation-v1.md) for sequencing and the proposed Task portfolio. The first implementation gate is contract and migration design closure, not immediate code movement.
