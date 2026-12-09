@@ -5,7 +5,7 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — read-only investigation and design only, based on Owner instruction “推进”; no source Fix or PR action authorized
 - Last Updated: `2026-12-09`
-- Priority: **P1** (cross-Team project administration boundary)
+- Priority: **P2** (authorization model consistency / future multi-Team boundary; no current V1 cross-Team exploit established)
 - Related: DEV-TASK-038, DEV-TASK-043, DEV-TASK-044
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
@@ -13,11 +13,13 @@
 
 ## Finding
 
-The TEAM-COLLAB model assigns each Project to exactly one owning Team. Project-specific administration must therefore be scoped to that Project's owning Team.
+The TEAM-COLLAB model assigns each Project to exactly one owning Team. Project-specific administration should be scoped to that Project's owning Team.
 
-At HEAD `413d2fff`, `pm_application::project_member::is_project_manager(tenant_id, project_id, actor_id)` queries `core.team_member` joined to `core.team` by Tenant only. It does not join the target Project or constrain `tm.team_id = project.team_id`. If the actor is a Team Owner of any Team in the Tenant, this function can return `true` for a Project owned by another Team.
+At HEAD `413d2fff`, `pm_application::project_member::is_project_manager(tenant_id, project_id, actor_id)` queries `core.team_member` joined to `core.team` by Tenant only. It does not join the target Project or constrain `tm.team_id = project.team_id`. The transaction-local `is_manager` helper used by `apply_member_change` has the same Tenant-wide Team Owner lookup.
 
-The transaction-local `is_manager` helper used by `apply_member_change` has the same Tenant-wide Team Owner lookup. In addition, both functions still treat a Project Member role for which `ProjectMemberRole::is_manager()` is true as a manager authority source. The TEAM-COLLAB narrative says Project Member rows are responsibility/assignment/reporting records, not ordinary authorization grants; whether a Project Member Owner retains narrow project-administration powers must be explicitly reconciled.
+**V1 qualification:** `crates/pm-application/src/team_onboarding.rs::create_team` currently locks the Tenant and rejects creation when any Team row already exists (`team_already_exists`); the module describes the current V1 model as one Team per Tenant. Thus a second Team is not reachable through the supported V1 onboarding flow, and a current cross-Team exploit is not established. However, the database schema does not enforce `UNIQUE(core.team.tenant_id)`, so the helper is not safe for a future multi-Team Tenant or any alternate Team provisioning path.
+
+Separately, both manager helpers still treat a Project Member role for which `ProjectMemberRole::is_manager()` is true as a manager authority source. The TEAM-COLLAB narrative says Project Member rows are responsibility/assignment/reporting records, not ordinary visibility grants; whether a Project Member Owner retains narrow project-administration powers must be explicitly reconciled.
 
 ## Confirmed call paths
 
@@ -36,22 +38,22 @@ Ensure Project-specific administrative authority is derived from the owning Team
 ## Required investigation
 
 1. Confirm exact `ProjectMemberRole::is_manager()` values and all callsites of `is_project_manager`, `is_manager`, `apply_member_change`, and `principal.is_admin` in Project-scoped handlers.
-2. Build a matrix across:
+2. Verify the V1 one-Team-per-Tenant onboarding constraint, all alternate Team creation paths and whether the schema's lack of a unique constraint is intentional.\n3. Build a matrix across:
    - Team Owner of the target Project's owning Team;
    - Team Owner of another Team in the same Tenant;
    - ordinary Member of the target Team;
    - Project Member Owner / Member responsibility rows;
    - Tenant membership without Team membership;
    - API-key/service/unknown token resolving to the same human principal.
-3. Determine whether Project Member Owner retains any narrow project-administration powers (AI Role management, project execution policy, Project Member administration), or whether these powers belong only to the owning Team Owner.
-4. Identify every handler that performs a tenant-only precheck before manager authorization; preserve 404 for cross-tenant/non-visible resources.
-5. Evaluate the `principal.is_admin` shortcut. It must not turn ownership of one Team into authority over every Project in the Tenant. Decide whether it should be removed from Project-scoped handlers or replaced with a target-Project owning-Team check.
-6. Define transaction/locking and membership-revocation behavior for manager decisions; do not silently combine concurrency redesign with scope correction.
-7. Specify negative tests proving Team A Owner cannot manage Team B Project in the same Tenant, while Team B Owner can.
+4. Determine whether Project Member Owner retains any narrow project-administration powers (AI Role management, project execution policy, Project Member administration), or whether these powers belong only to the owning Team Owner.
+5. Identify every handler that performs a tenant-only precheck before manager authorization; preserve 404 for cross-tenant/non-visible resources.
+6. Evaluate the `principal.is_admin` shortcut. It must not turn ownership of one Team into authority over every Project in the Tenant. Decide whether it should be removed from Project-scoped handlers or replaced with a target-Project owning-Team check.
+7. Define transaction/locking and membership-revocation behavior for manager decisions; do not silently combine concurrency redesign with scope correction.
+8. If multi-Team Tenants are in scope, specify negative tests proving Team A Owner cannot manage Team B Project in the same Tenant, while Team B Owner can.
 
 ## Design proposal direction
 
-- Project manager authority should be resolved against the target Project row and its owning `team_id`.
+- Project manager authority should be resolved against the target Project row and its owning `team_id`, even if the current V1 onboarding constraint makes multiple Teams per Tenant unreachable.
 - Use a target-project-scoped primitive (for example, an updated `is_project_team_owner`) rather than a Tenant-wide Team Owner lookup.
 - Do not treat a Tenant-level or any-Team `is_admin` flag as a Project-specific authorization bypass.
 - Treat Project Member roles as responsibility data unless the Owner explicitly approves a narrowly scoped administrative capability for a named operation.
@@ -61,7 +63,7 @@ Ensure Project-specific administrative authority is derived from the owning Team
 ## Acceptance criteria
 
 - [ ] All manager/admin callsites enumerated.
-- [ ] Cross-Team same-Tenant authority behavior reproduced or conclusively proven from SQL paths.
+- [x] Current V1 onboarding enforces one Team per Tenant; SQL helper is not future-safe if this constraint changes.
 - [ ] Project Member Owner authority explicitly resolved by Owner.
 - [ ] `principal.is_admin` scope and Team membership derivation reconciled.
 - [ ] Design independently reviewed.
@@ -73,5 +75,5 @@ No source/test/migration changes, PR approval, merge, deployment or release. PR 
 
 ## Status log
 
-- 2026-12-09: P1 cross-Team manager-scope finding identified during DEV-TASK-043 review.
+- 2026-12-09: Tenant-wide manager lookup identified during DEV-TASK-043 review; downgraded from P1 to P2 after confirming the supported V1 onboarding flow permits only one Team per Tenant. Schema still permits multiple Teams and the helper remains future-unsafe.
 - 2026-12-09: Owner instruction “推进” interpreted narrowly as authorization for read-only investigation/design. No Fix authorized.
