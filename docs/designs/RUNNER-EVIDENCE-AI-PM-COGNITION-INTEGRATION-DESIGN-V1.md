@@ -481,3 +481,57 @@ Current cross-repository gate snapshot:
 - Linux and Windows Runner mainlines still do not contain SEM Data Channel clients. Windows README still says WSS while SEM's newer V1 direction is HTTP; this documentation mismatch must be reconciled before implementation.
 
 Disposition: **Conditional acceptance for continued design only; not design freeze or implementation-ready.** DEV-TASK-022 remains In progress. No source/protocol/Runner implementation or runtime action is authorized.
+
+
+## 20. V1.2 candidate — 2026-12-09 live evidence refresh
+
+Status: **V1.2 candidate revision, still Draft.** This section updates the design's evidence baseline and gate checklist after the 2026-12-09 read-only refresh recorded in [Ledger §12](../plans/DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md). No clause of Sections 1–19 is contradicted by current evidence; all V1.1 architecture contracts (responsibility split, evidence taxonomy, envelope separation of transport/receipt/attestation proofs, orthogonal validation dimensions, idempotency matrix, collection-authorization classes) **remain valid unchanged**. What changed is the factual baseline this design must cite.
+
+### 20.1 Baseline refresh (replaces the §2 anchor table for planning purposes)
+
+| Repository (current name) | Default-branch head at 2026-12-09 | Material change since audited anchor |
+|---|---|---|
+| `Idevance/ai-pm` | `master` `1e85c77d75cf145838f1068f3c1850fe07261f3d` | SDK consolidation landed: `crates/idevance-sem-sdk` (PR #53); exact-head PA-07/PA-08 CI success; in-repo Runner (`apps/ai-pm-runner`) still present (PR #26 still Draft) |
+| `Idevance/sem` (formerly `smark-sem`) | `main` `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `idevance-sem-*` crate naming (PR #36) and `idevance-sem-protocol 0.1.0` publish wrapper + workflow (PR #38) merged; publication not completed (crates.io 404; workflow_dispatch publish attempt run 48064352956 failed at its occupied-version guard; fix branch `fix/sem-contract-publish-api-guard` @ `e9b3fc68` CI failing, no PR) |
+| `Idevance/linux-runner` (formerly `smark-linux-runner`) | `main` `59380b34a1fdeb2d187099718250fb8d8927a37e` | LNX-07 real cgroup-v2 acceptance merged via PR #19; issue #18 (launch-before-exec integration) open |
+| `Idevance/window-runner` (formerly `smark-window-runner`) | `main` `1203a07472177485f56e3d086225e2fc8f06b460` | unchanged |
+
+Repository renames do not change any ownership or authority statement in this design; all SEM/Runner responsibility boundaries apply unchanged to the renamed repositories.
+
+### 20.2 Identity-lifecycle status change and its trust implication
+
+- Owner decision **IDL-OD-08 is decided** (2026-12-08): the legacy `recover-key` mutation surface must be removed before `runner revoke` ships; implementation exists in SEM PR #35 (`f7740510…`, Draft, three verified green runs including orchestrated PostgreSQL redeem-vs-revoke interleavings).
+- The R6 design review of PR #33 (`eb4524b7…`) is **owner-directed same-executor review, explicitly not independent**; the prior R4-X independent expert review returned CHANGES_REQUIRED on R5. The revoke path explicitly drops the 900-second quiescence gate (recorded security downgrade), and R3-X-01 (planned-rotation exact-replay) remains open.
+- **Design consequence:** the §6.1 identity chain and §18.6 gate 1 must not treat identity lifecycle as closed. The gate checklist below now requires an **independent security review of the identity lifecycle** (covering revoke, re-enrollment, quiescence-downgrade acceptance and R3-X-01) before any Runner-client implementation is authorized — a same-executor review or owner waiver does not satisfy it. If the Owner permanently waives independent review for identity lifecycle, that waiver must be recorded as an explicit risk-acceptance decision in the Owner decision register, not silently inherited.
+
+### 20.3 Dependency gate checklist refresh (supersedes §18.6 states, not its ordering)
+
+| § | Gate item | State at 2026-12-09 |
+|---|---|---|
+| 1 | SEM identity enrollment/rotation/revocation merged, released, tested **and independently reviewed** | Partially progressed: PR #34 (mutual key rotation) merged to main; revoke design R6 (PR #33) + implementation (PR #35) Draft; review non-independent; R3-X-01 open; **not satisfied** |
+| 2 | Linux Runner Data Channel client merged/released with real-host event/receipt tests | Not started; identity branch unchanged; LNX-07 local containment merged (PR #19) but issue #18 open; **not satisfied** |
+| 3 | Windows Runner Data Channel client merged/released | Not started; main and identity branch unchanged; **not satisfied** |
+| 4 | Equivalent contract-level evidence both platforms | Not satisfied (no clients) |
+| 5 | SEM validates sequence/replay, fencing, integrity, artifact digest, terminal receipt | Not satisfied; Data Channel stack #23/#24/#25/#26 unchanged Draft; contract still DRAFT/not wire-frozen, not on main |
+| 6 | AI-PM real Runner Run E2E without mock executor | Not satisfied; `MockSemPort`/fake executor still current on master `1e85c77d`; DEV-TASK-021 still Proposed |
+| 7 | Delivery/Review/Human Acceptance real integration evidence | Not satisfied |
+| 8 | Security tests (cross-project binding, revoked key, replay, digest, shared-host, redaction, substitution) | Not satisfied |
+| 9 | Quarantined ProjC intake pilot | Blocked by 1–8; ProjC allowlists re-verified unchanged at `1e85c77d` (origin_kind six values, source_kind nine values, no `runner_observation`); `pc.evidence` still lacks Run/Delivery/attempt/verifier/environment pins |
+
+### 20.4 Current-source contract revalidation (fulfils §18.2 item 7 for this revision)
+
+Re-read at exact ai-pm master SHA `1e85c77d75cf145838f1068f3c1850fe07261f3d` on 2026-12-09; results identical to the audited baseline the V1.1 contracts were written against:
+- `projc.proposal.origin_kind` CHECK and `projc::proposal::ORIGIN_KINDS` remain the six-value allowlist; `projc.source.source_kind` remains nine values; neither contains a Runner-origin kind. A Runner intake still requires two independent allowlist extensions plus the dedicated entry point of §18.2.
+- `pc.evidence` still supports `test_result` bound to a PC object revision with `file_path`+`commit_sha`, with no Run/Delivery/attempt/verifier/environment columns. §8 step 8 and G6-B remain exactly as written.
+- AI-PM's SEM integration now goes through the consolidated `idevance-sem-sdk` crate; this is a dependency-naming change only and does not alter the Run/Delivery evidence model or add a real delivery loop.
+
+### 20.5 What would trigger a substantive (contract-changing) revision
+
+For traceability, the refresh identified these future triggers; none has occurred yet:
+1. SEM Data Channel V1 wire-freeze (would let §18.4 name the exact V1 trust profile instead of "align with the draft").
+2. Approval or rejection of `runner_observation` source/origin kinds in ProjC (would resolve §16 items 2/6).
+3. A PC-owned validation-evidence model decision (would resolve §16 item 3 and G6-B).
+4. An SEM decision on the evidence-envelope extension / artifact-fetch channel (would resolve G6-A scope).
+5. Publication of `idevance-sem-protocol` and the outcome of the publish-guard fix (affects the SDK distribution assumption in §18.2 item 7, not the architecture).
+
+V1.2 remains a candidate: it is not design-frozen, and DEV-TASK-022 is not implementation-ready. Implementation authorization remains separately gated per §17.
