@@ -13,7 +13,8 @@
 2. **Several pointer and association invariants therefore depend entirely on application code:** Design.current_revision_id, ADR.current_revision_id, TaskPlan.current_revision_id, ImplementationBaseline.superseded_by_baseline_id, TaskPlan.source_baseline_id, Task.plan_revision_id, Task.implementation_baseline_id, and all Design/ADR link tables.
 3. **A likely TaskPlan baseline gate bypass exists outside the AI decomposition path.** plan_decomposition::decomposition_admission rejects a non-frozen baseline. However task_plan::create_plan checks only that a supplied baseline belongs to the project, not that it is frozen; request_plan_approval does not recheck it; materialize_plan checks only Plan and Revision approved and copies source_baseline_id directly into delivery.task. The normal pm_write::create_task path rejects a non-frozen baseline. The plan materialization writer therefore appears to bypass that guard. This is a source-level finding, not a reproduced runtime exploit.
 4. **TaskPlan approval is split across two database transactions.** design::decide_approval locks the approval row in one transaction, calls apply_plan_decision which commits a separate transaction, then finalizes the approval row in the original transaction. If finalization or outer commit fails after the Plan decision commits, Plan and approval state can diverge. A fault-injection test is absent from the inspected test suite.
-5. **Human approval and lifecycle guards are predominantly application-enforced.** DesignRevision, ADRRevision, TaskPlanRevision and ImplementationBaseline have DB immutability triggers; however Design/ADR/TaskPlan identity status transitions, DesignApproval decisions, Finding transitions and cross-object relationships have no DB trigger enforcing the full state machine.
+5. **Partial TaskPlan materialization can silently omit prerequisite edges.** `MaterializeRequest.task_keys` explicitly supports subset materialization. `materialize_plan` builds `key_to_task` from already materialized tasks and tasks created in the current selection, but when a selected task depends on a task that is neither already materialized nor selected, the dependency loop simply skips the edge (`if let Some(dep_task)`). The selected Task is still committed without its declared prerequisite. This is a static source finding; no runtime test was run.
+6. **Human approval and lifecycle guards are predominantly application-enforced.** DesignRevision, ADRRevision, TaskPlanRevision and ImplementationBaseline have DB immutability triggers; however Design/ADR/TaskPlan identity status transitions, DesignApproval decisions, Finding transitions and cross-object relationships have no DB trigger enforcing the full state machine.
 6. **Markdown + Git canonical authority is not implemented in these domains.** DesignRevision, ADRRevision, ImplementationBaseline and TaskPlanRevision bodies/snapshots are stored in JSONB columns in PostgreSQL. This is a target-authority mismatch, not a claim that the current snapshots are corrupt.
 7. The 0010 migration header says “nine tables + one column” but enumerates ten Design tables (items 1–10) plus the Task column. The actual schema is ten Design tables + one Task column; 0011 adds two Plan tables.
 
@@ -118,7 +119,19 @@ This is not atomic across the two aggregates:
 
 Recommendation: refactor the Plan decision application to accept the caller's transaction/connection, or make the decision idempotent with an explicit recoverable reconciliation state. Add a fault-injection test that forces approval finalization failure after the Plan state write and verifies a consistent, retryable outcome.
 
-## 6. Findings and severity
+## 6. Partial materialization dependency integrity
+
+`MaterializeRequest.task_keys` documents subset materialization as a supported partial-retry mode. The service first loads existing Task IDs for every key in the approved revision, then iterates only the selected keys to create missing Tasks. When writing dependencies, it uses:
+
+- For each selected Task dependency key, look up the prerequisite in `key_to_task`.
+- Insert the dependency only when that lookup succeeds.
+- If the prerequisite has not already been materialized and is not in the selected subset, no edge is inserted and no error is returned.
+
+Example: approved revision contains `T001` and `T002`, where `T002` depends on `T001`. Calling materialize with `task_keys=[T002]` before T001 exists can create T002 without the dependency edge. `prepare_handoff` later checks only persisted `task_dependency` rows, so it cannot detect the omitted declared dependency and may allow handoff once T002 is marked ready.
+
+**Assessment:** this is a business-integrity defect candidate in the supported partial-materialization path. It can produce an executable Task graph that differs from the approved Plan. Required behavior should be explicit: either reject a subset whose prerequisite closure is not already materialized, or automatically include the prerequisite closure. Do not silently drop dependency edges. Add tests for dependent-only selection, prerequisite-first partial selection, and retry after the prerequisite has been materialized.
+
+## 7. Findings and severity
 
 | ID | Severity | Finding | Evidence / disposition |
 |---|---|---|---|
@@ -126,11 +139,12 @@ Recommendation: refactor the Plan decision application to accept the caller's tr
 | DESIGN-DB-02 | P1 | Design/ADR/Plan current-revision pointers and association tables are not DB-bound to their owning aggregate | Application guards exist on normal writers; direct SQL can create cross-aggregate/orphan references. |
 | DESIGN-DB-03 | P1 | TaskPlan materialization can copy a same-project but superseded baseline into Task, bypassing the frozen check present in the AI decomposition path and direct Task create path | Static source trace; independent runtime reproduction required. |
 | DESIGN-DB-04 | P2 | Plan decision and approval-row finalization commit in separate transactions | Fault between T2 commit and T1 commit can split Plan/Approval state; no fault-injection test found. |
+| DESIGN-DB-06 | P1 | Partial TaskPlan materialization can create a selected Task while silently omitting a dependency whose prerequisite is neither selected nor previously materialized | `materialize_plan` only inserts an edge when `key_to_task.get(dep)` succeeds; no rejection/closure check exists. Static source finding; runtime reproduction pending. |
 | DESIGN-DB-05 | P2 | DesignApproval, Plan status and Finding transitions are application-only; no DB state-transition triggers | Human-only services and transition validators exist, but direct SQL can bypass them. |
 | DESIGN-CONTENT-01 | P1 | Design/ADR/Baseline/TaskPlan content remains PostgreSQL JSONB authority | Conflicts with Markdown + Git canonical body target; requires separate convergence design. |
 | DESIGN-DOC-01 | P3 | Migration 0010 says nine tables but creates ten Design tables | Correct documentation count in future source docs; no runtime impact. |
 
-## 7. Evidence links
+## 8. Evidence links
 
 Pinned to AI-PM 1e85c77d75cf145838f1068f3c1850fe07261f3d:
 
