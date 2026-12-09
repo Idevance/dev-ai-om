@@ -218,7 +218,7 @@ Every dispatch prompt should contain these sections or explicitly mark a section
 9. **Delivery report format** — required structured execution report.
 10. **Return instructions** — where/how to submit the report and which decisions must be escalated.
 
-The [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md) remains the detailed executor-facing contract. This plan adds cross-session coordination and result intake; it does not replace that standard.
+Use the [Project Control Session Handoff and Result Intake Templates](../standards/project-control-session-templates.md) to prepare a copyable, self-contained dispatch prompt and normalize returned execution evidence. The [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md) remains a separate detailed executor-facing standard and is still Proposed unless explicitly activated by the Owner. This plan and its templates govern the manual operating protocol without activating that standard.
 
 ## 8. Result intake record
 
