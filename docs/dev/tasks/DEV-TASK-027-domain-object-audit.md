@@ -671,3 +671,18 @@ Canonical cross-domain record: [Execution Boundary: SEM, Runner, Harness and MCP
 This corrects the framing of the preceding TaskRun / Delivery / SEM terminal-consistency tranche. DLV-SEM-01's source observation (no successful Delivery Run terminal writer found in the inspected paths) remains a candidate to verify, but SEM is not the expected owner of Delivery success. The correct investigation boundary is MCP accepted-submission → AI-PM Delivery/Run persistence. DLV-SEM-02 must determine which SEM/Runner execution facts belong in the AI-PM Run event ledger versus SEM/Runner telemetry; do not require SEM to emit AI-PM business completion events merely because its execution state changes.
 
 Process exit, MCP-accepted submission and human review/acceptance are three distinct facts. This clarification changes audit interpretation and independent-review criteria; it does not claim runtime verification or authorize implementation.
+
+
+### 2026-12-09 MCP accepted-submission / Delivery Run terminalization follow-up
+
+- [x] Re-trace the actual `pm_submit_result` tool result and `submit_delivery_with` persistence transaction under the Owner-confirmed rule that MCP decides whether a submitted result is accepted.
+- [x] Confirm statically that MCP returns `accepted`, D4 persists commits/integration facts/Task `submitted`/audit/`DeliverySubmitted` Outbox atomically, but the inspected path does not terminalize the Delivery Run.
+- [x] Confirm the current SEM sync action set has no successful Delivery terminal action; SEM is not the authority expected to make that business decision.
+- [x] Confirm D5 advances Task review state but does not terminalize the Delivery Run; identify C99's manual SQL terminalization before a second Delivery Run as a test-level signal of active-run uniqueness.
+- [x] Refine DLV-SEM-01 in the [TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md): the gap is MCP accepted-submission → AI-PM Run persistence, not SEM's business judgment.
+- [x] Refine DEV-REVIEW-015 to require accepted MCP submission, Run terminal state, idempotent completion, D5 rework/new attempt and SEM release verification.
+- [ ] Independent disposable-PostgreSQL reproduction of the actual MCP accepted path and the subsequent `changes_requested` rework/new-run path.
+- [ ] Independent verification of the exact transaction/event/release behavior and whether any production success writer exists outside the inspected modules.
+- [ ] No implementation correction is authorized by this audit; if confirmed, create a separate bounded implementation task.
+
+This remains static evidence. The active-Run blockage and missing release are not claimed as runtime reproduced. DEV-TASK-027 remains In Progress.
