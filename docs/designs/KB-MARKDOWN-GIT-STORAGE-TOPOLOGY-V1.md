@@ -261,7 +261,7 @@ A reference to an old revision remains historically resolvable even after a newe
 | KB-FM-02 | Are publication state and revision identity stored in Front Matter, Git manifest, or a separate signed/attributable governance record? | Formal lifecycle and audit design |
 | KB-PROJ-01 | Projection schema and rebuild protocol | Existing kb.* tables, outbox behavior, event replay and idempotency evidence |
 | KB-REF-01 | Stable cross-domain KB revision/evidence reference contract | PC/ProjC current resolver, deletion/withdrawal/permission-change semantics |
-| KB-ACL-01 | Formal Team visibility policy status and caller-channel enforcement | Canonical decision record and security audit; association is never authorization |
+| KB-ACL-01 | Formal Team visibility policy status and caller-channel enforcement | **Target policy resolved** by [IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08](../decisions/IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08.md): active human Team membership grants ordinary Team-wide knowledge access; Agent/Runner remains explicitly Project-bound. Runtime handler enforcement and independent security validation remain open. |
 | KB-SCALE-01 | When to shard, archive or activate vector retrieval | Measured corpus/query workload and acceptance thresholds |
 
 ## 10. Memory revision lifecycle (owner-confirmed policy C, 2026-12-09)
@@ -284,7 +284,7 @@ This document does not:
 - Freeze Front Matter field names, schema or lifecycle semantics.
 - Decide a Git hosting provider, object store, LFS strategy or repository sharding threshold.
 - Authorize PG-to-Git migration, data copy, dual-write, schema changes or code changes.
-- Resolve the outstanding formal status of any historical visibility decision by inference.
+- Do not infer runtime enforcement from the formal Team-wide policy decision; verify every KB read/write/review/retrieval path and Agent isolation through source and runtime tests.
 - Activate DEV-TASK-035 or change any Task/Authorization state.
 
 ## 12. Next design sequence
