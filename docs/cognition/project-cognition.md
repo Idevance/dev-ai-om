@@ -32,6 +32,10 @@ Canonical evidence:
 - [PC / ProjC code evidence package](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md)
 - [ProjC formal-chain integration test](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/crates/pm-application/tests/projc_formal_chain.rs)
 
+## Operating profile
+
+**Owner-provided design input (2026-12-09):** ProjC is expected to support frequent additions, frequent governed revisions and frequent reads because repositories, technology stacks, modules and implementation evidence change over time. A change to published cognition should create a new evidence-bearing revision/proposal and follow the human-governed publication path; it must not silently rewrite prior observations. Commit freshness and historical evidence remain important.
+
 ## Lifecycle and governance
 
 ProjC follows a governed cognition lifecycle: draft/analysis output is not automatically active formal project truth. Formal decision and publication use human-governed paths and should preserve evidence, source and revision provenance.
