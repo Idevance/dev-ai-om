@@ -330,3 +330,27 @@ Disposition must distinguish static trace from runtime reproduction. No implemen
 Independently exercise the real MCP `pm_submit_result` path for a valid result against a running SEM-backed Delivery Run. Under the owner-confirmed boundary, MCP acceptance is an execution-result acceptance; AI-PM must persist the accepted Delivery and close the corresponding execution Run, while the Task remains `submitted` and awaits the independent review/human-acceptance lifecycle. Verify Run terminal status/outcome/finished_at, Delivery commit rows, audit and Outbox atomicity, and SEM release compensation. Explicitly verify that this does not mark the Task `completed` or imply review approval.
 
 Then exercise reviewer changes-requested → Task Ready → new Delivery Run creation and confirm the old accepted Run no longer blocks the active-run uniqueness guard. Include a rejected MCP submission control and record its intended state separately. Use only disposable PostgreSQL. Report process exit, MCP acceptance, Run terminalization, and human review as separate facts. No implementation is authorized by this review request.
+
+
+## 14. RUNTIME-02 author-side evidence — independent verification required
+
+The author has added [DEV-TASK-027 RUNTIME-02](../reports/DEV-TASK-027-RUNTIME-02-mcp-delivery-terminalization-2026-12-09.md), report commit `1364806`, against the exact pinned AI-PM baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`. It exercised real pm-api/worker processes, disposable PostgreSQL and the real MCP JSON-RPC `pm_submit_result` path. Scenarios A–D are reported REPRODUCED.
+
+**Reported runtime observations requiring independent verification:**
+
+1. Accepted MCP submission persisted Delivery commit facts, Task transition, audit and Outbox, while the MCP-claimed Delivery Run remained `running` with its lease intact and no `run_finished` event.
+2. Identical replay was idempotently accepted; a different fingerprint was rejected with `submit_conflict`.
+3. Following `changes_requested → ready`, the next attempt was blocked by the stale active Run. After a normal endpoint cancellation of that Run, no new attempt was created because the rework path did not re-emit TaskReady.
+4. Rejected submission did not persist accepted Delivery facts and left the execution eligible for retry.
+
+**Mandatory scope limitation:** SEM was not configured in RUNTIME-02; SEM dispatch failed closed. The tested Run was MCP-claimed, not SEM-dispatched. SEM release and SEM-backed terminal convergence are therefore **INCONCLUSIVE**, not reproduced or disproven by this report.
+
+The independent reviewer must:
+- Inspect the report and independently verify/reproduce each scenario, recording separate verdicts for DLV-SEM-01 and Rework Dispatch.
+- Keep the stale active Run defect and missing TaskReady re-emission defect separate; verify whether each independently blocks attempt creation.
+- Search all production Run terminal writers and recovery paths at the pinned baseline.
+- Assess whether the contract's authoritative success moment is MCP accepted submission, process exit, or another explicitly owned event. Preserve the Owner-confirmed SEM/Runner/Harness/MCP/AI-PM boundary.
+- Verify the distinction among process exit, MCP acceptance, Delivery Run terminalization, SEM release and human review/acceptance.
+- Do not promote author-side runtime evidence to independent review, and do not infer SEM-backed behavior from the MCP-claimed test.
+
+This evidence does not authorize source fixes. The proposed follow-up sequence is recorded in the DEV-TASK-027 task record; all newly registered follow-up Tasks remain Proposed / Not Authorized until separately activated.
