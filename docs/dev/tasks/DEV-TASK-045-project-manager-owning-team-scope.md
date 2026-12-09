@@ -1,0 +1,77 @@
+# DEV-TASK-045 — Scope Project Manager Authority to the Owning Team
+
+- Task ID: `DEV-TASK-045`
+- Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only investigation and design only, based on Owner instruction “推进”; no source Fix or PR action authorized
+- Last Updated: `2026-12-09`
+- Priority: **P1** (cross-Team project administration boundary)
+- Related: DEV-TASK-038, DEV-TASK-043, DEV-TASK-044
+- Execution Links:
+  - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
+  - Exact baseline: `413d2fffcf568a8e51d43f077c7b198f08b134cc`
+
+## Finding
+
+The TEAM-COLLAB model assigns each Project to exactly one owning Team. Project-specific administration must therefore be scoped to that Project's owning Team.
+
+At HEAD `413d2fff`, `pm_application::project_member::is_project_manager(tenant_id, project_id, actor_id)` queries `core.team_member` joined to `core.team` by Tenant only. It does not join the target Project or constrain `tm.team_id = project.team_id`. If the actor is a Team Owner of any Team in the Tenant, this function can return `true` for a Project owned by another Team.
+
+The transaction-local `is_manager` helper used by `apply_member_change` has the same Tenant-wide Team Owner lookup. In addition, both functions still treat a Project Member role for which `ProjectMemberRole::is_manager()` is true as a manager authority source. The TEAM-COLLAB narrative says Project Member rows are responsibility/assignment/reporting records, not ordinary authorization grants; whether a Project Member Owner retains narrow project-administration powers must be explicitly reconciled.
+
+## Confirmed call paths
+
+1. `crates/pm-application/src/project_member.rs:243` — `is_project_manager` queries Team membership by Tenant and actor, not target Project's owning Team.
+2. `crates/pm-application/src/project_member.rs:279` — transaction-local `is_manager` repeats the same broad Team Owner query before Project Member role fallback.
+3. `apps/pm-api/src/ai_roles.rs:91` — `guard_role_manager` calls `is_project_manager`; it also returns early when `principal.is_admin`.
+4. `apps/pm-api/src/ai_team_policies.rs:103` — `guard_policy_manager` calls `is_project_manager`; it also returns early when `principal.is_admin`.
+5. `apps/pm-api/src/team_llm.rs:74` — `guard_project_manager` calls `is_project_manager`.
+6. `apps/pm-api/src/auth.rs:529` and `crates/pm-infrastructure/src/repo_identity.rs:175` — `AuthedPrincipal.is_admin` is derived from `tenant_role`, while `tenant_role` currently reads a Team Member role for the principal within the Tenant without a target Project Team context. Verify whether this bypass makes Team Owner authority Tenant-wide in the above handlers.
+7. The `is_manager` helper is used inside `project_member::apply_member_change`; enumerate every externally reachable handler/service call and its owning-Team scope.
+
+## Objective
+
+Ensure Project-specific administrative authority is derived from the owning Team of the target Project, not from arbitrary Team membership elsewhere in the same Tenant, and ensure responsibility records do not silently become authorization grants.
+
+## Required investigation
+
+1. Confirm exact `ProjectMemberRole::is_manager()` values and all callsites of `is_project_manager`, `is_manager`, `apply_member_change`, and `principal.is_admin` in Project-scoped handlers.
+2. Build a matrix across:
+   - Team Owner of the target Project's owning Team;
+   - Team Owner of another Team in the same Tenant;
+   - ordinary Member of the target Team;
+   - Project Member Owner / Member responsibility rows;
+   - Tenant membership without Team membership;
+   - API-key/service/unknown token resolving to the same human principal.
+3. Determine whether Project Member Owner retains any narrow project-administration powers (AI Role management, project execution policy, Project Member administration), or whether these powers belong only to the owning Team Owner.
+4. Identify every handler that performs a tenant-only precheck before manager authorization; preserve 404 for cross-tenant/non-visible resources.
+5. Evaluate the `principal.is_admin` shortcut. It must not turn ownership of one Team into authority over every Project in the Tenant. Decide whether it should be removed from Project-scoped handlers or replaced with a target-Project owning-Team check.
+6. Define transaction/locking and membership-revocation behavior for manager decisions; do not silently combine concurrency redesign with scope correction.
+7. Specify negative tests proving Team A Owner cannot manage Team B Project in the same Tenant, while Team B Owner can.
+
+## Design proposal direction
+
+- Project manager authority should be resolved against the target Project row and its owning `team_id`.
+- Use a target-project-scoped primitive (for example, an updated `is_project_team_owner`) rather than a Tenant-wide Team Owner lookup.
+- Do not treat a Tenant-level or any-Team `is_admin` flag as a Project-specific authorization bypass.
+- Treat Project Member roles as responsibility data unless the Owner explicitly approves a narrowly scoped administrative capability for a named operation.
+- Ensure the same channel distinction as DEV-TASK-044: a machine/API-key token must not inherit the owning Team Owner's authority solely through the resolved human principal.
+- No source or test changes until design is reviewed and Owner accepts the business rule.
+
+## Acceptance criteria
+
+- [ ] All manager/admin callsites enumerated.
+- [ ] Cross-Team same-Tenant authority behavior reproduced or conclusively proven from SQL paths.
+- [ ] Project Member Owner authority explicitly resolved by Owner.
+- [ ] `principal.is_admin` scope and Team membership derivation reconciled.
+- [ ] Design independently reviewed.
+- [ ] Owner accepts design before any Fix task is created/activated.
+
+## Boundaries
+
+No source/test/migration changes, PR approval, merge, deployment or release. PR #55 remains open and unmerged.
+
+## Status log
+
+- 2026-12-09: P1 cross-Team manager-scope finding identified during DEV-TASK-043 review.
+- 2026-12-09: Owner instruction “推进” interpreted narrowly as authorization for read-only investigation/design. No Fix authorized.
