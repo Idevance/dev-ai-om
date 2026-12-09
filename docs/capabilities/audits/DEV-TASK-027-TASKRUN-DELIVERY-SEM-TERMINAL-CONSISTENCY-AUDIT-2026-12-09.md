@@ -141,3 +141,45 @@ This changes the interpretation and review target of the findings:
 - The independent reviewer must inspect the actual MCP tool path and the AI-PM service transaction it invokes, then verify Run terminalization, event/outbox consequences and retry behavior against this boundary.
 
 This is an Owner-confirmed architecture clarification, not runtime reproduction. No implementation, migration, PR merge, release or deployment is authorized.
+
+
+## 8. MCP accepted-submission → Delivery Run terminalization (2026-12-09 follow-up)
+
+**Disposition: static source finding strengthened; runtime reproduction NOT VERIFIED.** This follow-up applies the Owner-confirmed architecture boundary: MCP decides whether a Harness result is accepted under the AI-PM Delivery contract. SEM is not the Delivery-success authority.
+
+### Evidence chain
+
+1. **MCP acceptance is explicit.** `pm_submit_result` delegates to `delivery::submit_delivery_with` and returns `outcome: "accepted"` or `"rejected"`. On `Accepted`, the MCP tool only serializes the accepted manifest; it performs no additional Run terminalization or SEM release.
+2. **D4 persists Delivery acceptance but leaves Run active.** `delivery::persist_accepted` inserts `task_repository_commit` rows, updates only `integration_status` and `request_fingerprint` on the Run, transitions Task to `submitted`, writes `delivery.submitted` audit and appends `DeliverySubmitted` Outbox in the same transaction. It does not set Run `status/outcome` to `succeeded`, set `finished_at`, or request SEM release.
+3. **Current Run executor has no successful terminal writer.** `run_executor.rs` explicitly says the local-process execution half was removed during SEM channel migration. The remaining `record_termination` path handles cancellation/timeout/failure and emits `RunCompleted`; no success counterpart exists in the inspected module.
+4. **SEM synchronization has no success action.** `SemSyncAction` contains only `NoOp`, `MarkClaimed`, `MarkRunning`, and `MarkFailed`. The classifier maps Bound/Delivering/Starting to claimed, Running to running, and DeliveryFailed/StartFailed/Released to failed. No SEM state maps to successful Delivery completion.
+5. **D5 does not close the Delivery Run.** `advance_after_review` transitions the Task to `changes_requested` or `completed`; it does not terminalize the associated Delivery Run. Reviewer Run success is a separate `run_kind='review'` path.
+6. **The tests expose the active-run consequence.** In `review.rs::c99_c131_active_review_does_not_block_delivery_and_is_unique_per_task`, the fixture's Delivery Run is manually changed to `status='succeeded', outcome='succeeded'` before a second Delivery Run is inserted; the comment explicitly says the first Run must be terminal or it itself blocks the new row. Conversely, C111 asserts that a Review Run failure does not mutate its Delivery Run, but its fixture leaves that Delivery Run `running` / `outcome=NULL`. These are test setup/expectations, not proof of production success handling.
+
+### Finding DLV-SEM-01 — refined
+
+**P1 candidate: accepted MCP Delivery submission has no observed production path that terminalizes its Delivery Run successfully.**
+
+The issue is not that SEM fails to decide success. The missing transition is at the **MCP accepted result → AI-PM Delivery/Run persistence** boundary. Given the Owner-confirmed contract, an MCP-accepted result is the accepted Delivery submission fact; AI-PM should persist the corresponding Run completion and release consequences without waiting for SEM to infer business acceptance. Human review remains a later, separate decision and must not be conflated with Run success.
+
+Potential business consequences supported by static structure:
+- The Delivery Run can remain in an active status after MCP has returned `accepted`.
+- The active Delivery Run uniqueness guard can prevent creation of the next Delivery Run after D5 returns `changes_requested`, unless some other explicit transition closes the previous Run.
+- The normal failure judge only handles failed/timed_out Delivery Runs; an accepted-but-still-running Run is not a normal retry candidate.
+- The terminal SEM release sweep only scans terminal Runs, so the accepted-but-still-active Run is not discovered by that compensation path.
+
+These consequences are static deductions from the inspected paths and index/sweep predicates. No live stuck Run, failed retry or SEM resource leak is claimed without runtime reproduction.
+
+### Required independent verification
+
+1. Execute the real MCP `pm_submit_result` path against disposable PostgreSQL with a deterministic SEM port. Immediately after MCP returns `accepted`, inspect Delivery Run `status/outcome/finished_at`, lease fields, Run events, audit, Outbox and `sem_released_at`.
+2. Confirm the accepted-submission transaction either terminalizes the Delivery Run successfully or emits a durable follow-up that does so exactly once. Verify transaction rollback cannot leave Task submitted while Run completion is lost.
+3. After D5 `changes_requested`, exercise the real Task rework path and attempt to create/dispatch the next Delivery Run. Verify the previous accepted Run is historical and does not block the new attempt.
+4. Verify SEM release is requested only after AI-PM has committed the accepted-submission/Run terminal facts; test transient release failure and `release_terminal_round` recovery.
+5. Submit the same accepted request again (same idempotency fingerprint) and verify no duplicate Run completion, event, release or delivery side effect.
+6. Preserve the invariant that Reviewer Run failure/retry never mutates or retries the Delivery Run.
+7. Report static source facts and disposable-database results separately. No source fix, migration, PR, merge, release or deployment is authorized.
+
+### DLV-SEM-02 review scope refinement
+
+SEM Bound/Running are execution telemetry and need not automatically become AI-PM business events. Independently establish the minimal AI-PM Run timeline required for diagnosis and recovery, and verify that accepted MCP submission and any AI-PM terminal transition have durable event/audit records. Do not require SEM to write AI-PM `RunCompleted` business events.
