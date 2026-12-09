@@ -215,3 +215,109 @@ Method: live GitHub API metadata for default branch refs, open PR lists, selecte
 - G3 onward: **Blocked/not proven** — no new cross-platform Data Channel, AI-PM real Run, Delivery/Acceptance or cognition-intake evidence.
 
 No default branch moved relative to the prior snapshot. This update did not inspect or execute Runner/AI-PM source tests and does not infer runtime readiness from CI. The next upstream item is fresh independent review of SEM PR #33 R6 and resolution of IDL-OD-08; then the protocol stack and owner gates must be refreshed again before downstream implementation.
+
+
+## 12. Cross-repository live refresh — 2026-12-09
+
+Method: read-only GitHub REST API (metadata, PRs, check runs, workflow runs, selected file contents at exact SHAs) plus `git ls-remote` over SSH. No local checkout mutation, no build/test execution, no runtime or host operation.
+
+Repository-name note: the implementation repositories were renamed/transferred to the Idevance organization. Current canonical names: `Idevance/ai-pm`, `Idevance/sem` (formerly `smark-sem`), `Idevance/linux-runner` (formerly `smark-linux-runner`), `Idevance/window-runner` (formerly `smark-window-runner`). Older `luqizheng/...` URLs redirect; new evidence below uses Idevance URLs.
+
+### 12.1 Exact default-branch heads
+
+| Repository | Default branch | Current SHA (2026-12-09) | Prior anchor (2026-12-07/08) | Movement and cause |
+|---|---|---|---|---|
+| `Idevance/ai-pm` | `master` | `1e85c77d75cf145838f1068f3c1850fe07261f3d` | `c966f7ca421691e0676ccd965f38b81b46a35fa5` | +2 commits: PR #51 (ADR-IDE-001 docs) merged `3354921c` 2026-12-08; PR #53 (SEM/Artifact SDK consolidation) merged `1e85c77d` 2026-12-08T11:39Z |
+| `Idevance/sem` | `main` | `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `4c4bce7038d1d67b49fdea13e74bf94ce85810a9` | +2 commits: PR #36 (idevance-sem crate naming) merged `b9068861` 2026-12-08T11:44Z; PR #38 (publish wrapper + release workflow) merged `73e64369` 2026-12-08T12:08Z |
+| `Idevance/linux-runner` | `main` | `59380b34a1fdeb2d187099718250fb8d8927a37e` | `0e135683adf4744a845b8d80a33857c07287e264` | +1 merge commit: PR #19 (LNX-07 real cgroup acceptance) merged 2026-12-08T04:43Z; `merge_commit_sha` = `59380b34` (verified via PR API) |
+| `Idevance/window-runner` | `main` | `1203a07472177485f56e3d086225e2fc8f06b460` | `1203a07472177485f56e3d086225e2fc8f06b460` | unchanged |
+
+Exact-head CI on default branches:
+
+| Repository / SHA | Workflow run | Conclusion |
+|---|---|---|
+| ai-pm `1e85c77d` | PA-07 Blast Radius Regression [run 48051868494](https://github.com/Idevance/ai-pm/actions/runs/48051868494) | success |
+| ai-pm `1e85c77d` | PA-08 Registry Portability [run 48051868498](https://github.com/Idevance/ai-pm/actions/runs/48051868498) | success |
+| sem `73e64369` | CI [run 48056640848](https://github.com/Idevance/sem/actions/runs/48056640848) | success |
+| sem `73e64369` | SDKs [run 48056640776](https://github.com/Idevance/sem/actions/runs/48056640776) | success |
+| sem `73e64369` | Publish SEM Protocol Contract [run 48064352956](https://github.com/Idevance/sem/actions/runs/48064352956) (workflow_dispatch 2026-12-08T12:53Z) | **failure** — job `publish` failed at step “Refuse an already occupied immutable version” |
+| linux-runner `59380b34` | Linux process core [run 47988729595](https://github.com/Idevance/linux-runner/actions/runs/47988729595) | success |
+| window-runner `1203a074` | — | no workflow runs recorded at this SHA (Checks/Actions query returned none) |
+
+SEM publish follow-up: branch `fix/sem-contract-publish-api-guard` exists at `e9b3fc68ce4d6c36dabbb88c4dba8b80d071c528` (push 2026-12-08T14:00Z, CI run 48076291716 **failure**); no PR is open from it. crates.io: `idevance-sem-protocol` returns “does not exist” (queried 2026-12-09). Therefore `idevance-sem-protocol 0.1.0` is prepared but **not published**; publication remains an owner-executed release step.
+
+### 12.2 SEM gate evidence
+
+Data Channel / review PR stack (all Open / Draft, unchanged heads):
+
+| PR | Head SHA | updated_at | Exact-head CI | Note |
+|---|---|---|---|---|
+| [#23 protocol draft](https://github.com/Idevance/sem/pull/23) | `d7301648cf0ff621d102daae4af7c7acd8e23063` | 2026-12-04 | not re-run | Draft doc lives on this branch only; **not on main** |
+| [#24 Data Channel implementation](https://github.com/Idevance/sem/pull/24) | `22a363a923d971adcde70854ae37a0d2041ed050` | 2026-12-05 | not re-run | Unchanged |
+| [#25 R1 review](https://github.com/Idevance/sem/pull/25) | `0ee2cae44175ec8c19a7ac53179d0e93cf264400` | 2026-12-05 | not re-run | Unchanged |
+| [#26 G1 review](https://github.com/Idevance/sem/pull/26) | `deb50745646b2ea1e432c5d10c761fac5518d44a` | 2026-12-05 | not re-run | Unchanged |
+| [#28 R2 hardening](https://github.com/Idevance/sem/pull/28) | `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` | 2026-12-07 | CI [47859635196](https://github.com/Idevance/sem/actions/runs/47859635196) success; Contract Validation [47859635294](https://github.com/Idevance/sem/actions/runs/47859635294) success (re-verified 2026-12-09) | Unchanged head; PR reviews/comments endpoints still return zero records; unmerged |
+
+The Data Channel V1 draft at PR #23's head still declares: **DRAFT — owner direction approved 2026-12-05; not wire-frozen; not implementation-authorizing until §14 items close** (file `docs/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md` read at `d7301648`). `docs/protocol/` on main at `73e64369` contains identity/D04 protocol documents but no Data Channel V1 document, confirming the Data Channel contract is not on the default branch.
+
+Identity lifecycle (changed since 2026-12-08):
+
+- PR #34 (SEM ↔ Runner mutual key rotation V1) **merged to main** 2026-12-06T12:20Z.
+- [PR #33](https://github.com/Idevance/sem/pull/33) (revoke/re-enrollment design) head moved `2bb425f4` → `eb4524b7ea5f16b4f07bd7c48ae0154849ab2f3a` (R6 corrective revision). PR body states: R4-X independent expert review returned CHANGES_REQUIRED on R5; on 2026-12-08 the owner **waived a separate independent reviewer** and directed same-executor continuation — the recorded review is explicitly **not independent security review or production approval**. **IDL-OD-08 is decided** (remove/disable legacy `recover-key` before `runner revoke` ships). Exact-head Contract Validation [run 47867339739](https://github.com/Idevance/sem/actions/runs/47867339739) success (verified). PR body also records: revoke path does not enforce the prior 900-second quiescence gate (explicit security downgrade); R3-X-01 planned-rotation exact-replay defect remains open.
+- [PR #35](https://github.com/Idevance/sem/pull/35) (revocation + B-same re-enrollment implementation, base `main`) is new: Open / Draft, head `f77405106698aed122d15930687a14ba5eeb664e`. Cited and verified runs: push CI [47941824840](https://github.com/Idevance/sem/actions/runs/47941824840), PR CI [47941837171](https://github.com/Idevance/sem/actions/runs/47941837171), Contract Validation [47941837148](https://github.com/Idevance/sem/actions/runs/47941837148) — all success. PR body records orchestrated PostgreSQL redeem-vs-revoke interleavings passing. Not merged; no GitHub review events.
+
+No GitHub review events exist on PRs #28/#33/#35 at query time; all independent review evidence for these PRs resides in dev-ai-om records, not GitHub review state.
+
+### 12.3 Linux Runner evidence
+
+- Main `59380b34` = merge of PR #19 (LNX-07 real cgroup acceptance, head `e1f839086847dbf74f97375476d16013fae78e88`): exact-head Linux process core run [47988190887](https://github.com/Idevance/linux-runner/actions/runs/47988190887) success; main-head run [47988729595](https://github.com/Idevance/linux-runner/actions/runs/47988729595) success. This lands real cgroup-v2 acceptance **for local containment** on the default branch.
+- Tracking issue [#18](https://github.com/Idevance/linux-runner/issues/18) (“Complete LNX-07 launch-before-exec cgroup v2 integration”) remains **open** — LNX-07 integration is not declared complete.
+- Identity branch `feat/linux-sem-identity-v1` unchanged at `f78dca33853ce7876f62606735aacaf55ad51083`; exact-head run [47647836810](https://github.com/Idevance/linux-runner/actions/runs/47647836810) success (re-verified). It now contains the mutual-key-rotation work (PR #17 merged into the branch 2026-12-06) but remains **identity-only, unmerged, no open PR**.
+- Open PR [#20](https://github.com/Idevance/linux-runner/pull/20) (docs/idevance public brand, head `4b2b0c651a7b6467fc61c486713ee293239641d2`), CI run [48007705005](https://github.com/Idevance/linux-runner/actions/runs/48007705005) success; docs-only, not a Data Channel client.
+- No SEM Data Channel client exists on main or in any PR.
+
+### 12.4 Windows Runner evidence
+
+- Main unchanged `1203a074`; no workflow runs recorded at this SHA.
+- Identity branch `feat/windows-sem-identity-v1` unchanged at `c287991336beafe836723aff20bd82463b844080`; exact-head run [47647850315](https://github.com/Idevance/window-runner/actions/runs/47647850315) success (re-verified). Contains mutual key rotation (PRs #9/#10 merged into the branch 2026-12-06). Remains identity-only, unmerged, no open PR.
+- Open PR [#11](https://github.com/Idevance/window-runner/pull/11) (docs/idevance public brand, head `e6ac03b53a3209f4c1b6534e4173802a0c9c33bc`), CI run [48007697053](https://github.com/Idevance/window-runner/actions/runs/48007697053) success; docs-only.
+- No SEM Data Channel client exists on main or in any PR; default-branch transport documentation has not been re-audited beyond the unchanged main head (the 2026-12-07 stale-WSS finding therefore still stands on the default branch).
+
+### 12.5 AI-PM evidence
+
+- Master `1e85c77d` now has exact-head green CI (PA-07/PA-08, runs above) — this resolves the 2026-12-07 snapshot's “no exact-head CI on current master” gap for the two named workflows.
+- PR #26 (runner retirement) unchanged: Open / Draft, head `86c0d3b7e70eced314ebe71afd84711f5b5badcb`; `apps/ai-pm-runner` is still present on master at `1e85c77d`. PR #48 unchanged: Open / Draft, head `312618729a42d47b5115846f6b236496263b6050`.
+- Team-collaboration stack: PR #55 (greenfield, head `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`, base master) and PR #57 (DEV-TASK-030 security closure, head `55bc74783afd0b83216860ce86623d8f46313900`, base `feat/team-wide-collaboration-greenfield`) are Open/unmerged. Team-wide PC/ProjC/KB governance therefore remains branch-level only, consistent with the cognition docs' “branch-level, unmerged” labels.
+- Source contracts re-read at exact master SHA `1e85c77d`:
+  - `migrations/0025_projc_domain_bootstrap.sql` line 207: `proposal_origin_kind_check` = six values (`ai_agent`, `kb_memory`, `manual_input`, `requirement_change`, `conflict_resolution`, `repo_analysis`). Line 264: `source_kind_check` = nine values. **No Runner-origin value in either allowlist.**
+  - `crates/pm-application/src/projc/proposal.rs` lines 51–56: `ORIGIN_KINDS: [&str; 6]`, enforced at runtime (line 595). Unchanged.
+  - `migrations/0001_baseline.sql` `pc.evidence`: `evidence_type_check` includes `test_result` (seven-value CHECK); test/code/commit evidence requires `file_path` + `commit_sha` and binds to `object_revision_id`. **No run/delivery/attempt/verifier/environment columns.** (Grep of `crates/pm-application/src/pc/evidence.rs` confirms the application contract matches.)
+  - `crates/pm-application/tests/sem_dispatch.rs` dispatches through `MockSemPort` (mock `SemExecutionPort`); `run_executor` test uses fake executor sessions. The in-tree real-Runner E2E gap is unchanged.
+- [DEV-TASK-021](../dev/tasks/DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) remains **Proposed**; its observed baseline (P0-05 uses `AI_PM_RUN_EXECUTOR=mock`; MCP delivery-result callback NOT_IMPLEMENTED; no real SEM → Runner → Harness → Delivery → Review → human Acceptance round trip) is still the current evidence state. AI-PM master now consumes the consolidated `crates/idevance-sem-sdk` (PR #53) — an SDK packaging change, not new runtime delivery evidence.
+
+### 12.6 Updated gate disposition
+
+| Gate | 2026-12-09 disposition | Change vs 2026-12-08 | Evidence / remaining condition |
+|---|---|---|---|
+| G0 — SEM contract authority | **Blocked** | unchanged in substance; identity sub-area progressed with a new caveat | Data Channel stack #23/#24/#25/#26 unchanged Draft; wire-freeze and §14.2/§14.3/§14.5 open. Identity: IDL-OD-08 decided, PR #34 merged, PR #35 exists — but the R6 design review is owner-directed same-executor (explicitly not independent), R3-X-01 open, and the revoke path drops the 900s quiescence gate |
+| G1 — SEM R3 | **R3 review sub-gate passed; full gate blocked** | unchanged | PR #28 head/CI unchanged; R3-01/R3-02 PASS stands (dev-ai-om addendum); PR unmerged, zero GitHub review events |
+| G2-L — Linux Data Channel client | **Blocked; local-containment progress** | improved on a non-gate axis | LNX-07 PR #19 merged to main with real cgroup acceptance; issue #18 open; identity branch unchanged; still no Data Channel client |
+| G2-W — Windows Data Channel client | **Blocked; identity-only progress** | unchanged | Main and identity branch unchanged; no client, no PR |
+| G3 — Cross-platform interop | **Blocked / not started** | unchanged | No Data Channel clients on either platform |
+| G4 — AI-PM real Run reconciliation | **Blocked / not proven** | unchanged | Mock executor still current on master; DEV-TASK-021 Proposed |
+| G5 — Delivery/Review/Human Acceptance | **Not proven** | unchanged | Depends on G4; no real-loop evidence |
+| G6-A — Evidence transport extension | **Not started / conditional** | unchanged | Data Channel V1 scope still excludes evidence/artifact transport |
+| G6-B — PC traceability extension | **Not started / conditional** | unchanged | `pc.evidence` still lacks Run/Delivery/attempt/verifier/environment pins (re-verified at `1e85c77d`) |
+| G7 — ProjC intake safety | **Blocked** | unchanged | `origin_kind` (6) / `source_kind` (9) allowlists unchanged; no `runner_observation`; source-registration idempotency still absent |
+| G8 — Quarantined cognition pilot | **Blocked** | unchanged | Upstream gates all open |
+| G9 — Independent closure | **Not started** | unchanged | No pilot evidence package |
+
+New owner-visible items from this refresh: (1) SEM publish wrapper landed but `idevance-sem-protocol 0.1.0` is unpublished with one failed publish attempt and an unreconciled fix branch (`fix/sem-contract-publish-api-guard` @ `e9b3fc68`, CI failing, no PR); (2) the identity-lifecycle design review is now explicitly non-independent by owner direction — any downstream gate that assumed independent review must treat it as not satisfied; (3) `idevance-sem-sdk` consolidation changed ai-pm's dependency surface (PR #53) without changing runtime delivery capability.
+
+### 12.7 Evidence limitations
+
+- GitHub metadata/CI snapshot, not a local build, runtime test or interoperability run; no SEM/Runner/AI-PM process was executed.
+- CI success is scoped to the exact commit and workflow named.
+- PR review/comment endpoints returned zero records for PRs #28/#33/#35; independent review evidence lives in dev-ai-om records.
+- crates.io and registry publication state was checked read-only via public API; no publish/release was triggered by this refresh.
+- The window-runner main head has no recorded workflow runs at this SHA; its CI state is unknown, not green.
