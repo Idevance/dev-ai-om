@@ -102,3 +102,15 @@ For this Project's implementation evidence:
 - AI-PM persists accepted Delivery facts and applies Task/review transitions.
 
 ProjC should track the concrete API/tool contracts, state writers, event/outbox behavior, source commits and tested failure/recovery paths. Do not infer implementation completeness from this architecture statement. In particular, distinguish Runner-reported process exit, MCP-accepted Delivery submission and AI-PM review/human acceptance. SEM execution status is not itself Delivery acceptance.
+
+## Project Cognition: MCP actor attribution and decision-channel boundary
+
+The Project execution chain uses MCP for Harness task/context retrieval and result submission. The MCP caller context must preserve both the authenticated principal and the request channel. A Runner/Harness CPK can resolve to the credential owner's principal; that does not make the Harness an interactive human and must not grant it protected human-decision authority.
+
+Keep these facts separate in Project Cognition and audit records:
+1. **Principal identity** — the server-resolved subject associated with the credential.
+2. **Credential/channel** — for example, interactive JWT versus client credential/CPK.
+3. **Operation** — ordinary task/result submission versus protected human decision.
+4. **Business outcome** — MCP accepted/rejected submission, followed separately by AI-PM review and any human acceptance.
+
+DEV-TASK-038-SECURITY-05 reports that MCP now applies a channel gate to protected confirm/veto operations while ordinary proposal/document submission remains available to machine callers. This is branch-level evidence from `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b` / PR #55, which was unmerged at report time. It must not be represented as merged behavior or as proof about DEV-TASK-027's pinned baseline.
