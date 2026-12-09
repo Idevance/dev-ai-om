@@ -8,6 +8,7 @@
 - [Idevance Domain Object Inventory and Cross-Repository Sharing Analysis (2026-12-08)](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md) — first-pass inventory across AI-PM, SEM and Artifact, with a companion sharing recommendation and explicit evidence limits.
 - [DEV-TASK-027 Requirement Owner and Milestone Consumer Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership distinction and Milestone REST/command/MCP/frontend consumer trace.
 - [DEV-TASK-027 Task Producer and Transport Contract Matrix (2026-12-09)](../../capabilities/audits/DEV-TASK-027-TASK-PRODUCER-AND-TRANSPORT-CONTRACT-MATRIX-2026-12-09.md) — all Task writers/producers and bounded REST/MCP/internal DTO/SDK contract comparison.
+- [DEV-TASK-027 Outbox Producer Payload vs Wire Contract Matrix (2026-12-09)](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md) — all 16 producer payloads compared with wire declarations and consumer-required fields; records the additional `pc.decision.submitted` mismatch.
 
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
