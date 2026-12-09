@@ -174,6 +174,8 @@ This document is only a prepared review request. **No independent review has bee
 The active migration directory at the pinned source baseline contains 62 files: the squashed 0001_baseline.sql plus 61 numbered incremental migrations 0002–0062. The number is correct; the distinction is that 0001 is a squash of the historical 0001–0065 chain. The independent reviewer must verify this file set and the migration ledger gap (current-directory table lists through 0022, while active files continue to 0062). Do not treat the historical old-chain count as the active file count.
 
 
+- [TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md)
+
 ## 8. SEM reservation lifecycle and event-ledger review
 
 Review the bounded findings in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md).
@@ -186,3 +188,25 @@ Required checks:
 - Separate static lifecycle gaps from a reproduced remote orphan; do not claim the latter without deterministic evidence.
 - Verify cancellation propagation into `integration.job`: `cancel_import` marks the Job cancelled, but `job_queue::complete` and `job_queue::fail` appear to update by job ID without checking current status or lease owner. Reproduce cancel-after-claim followed by Worker success and failure; verify neither path resurrects a cancelled Job, and inspect whether stale workers can overwrite a newer lease generation.
 - No implementation change, merge, deployment or release is authorized by this review request.
+
+
+## 9. TaskRun / Delivery / SEM terminal consistency review
+
+Review [DEV-TASK-027 TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md).
+
+Required independent checks:
+
+1. Enumerate every production writer of `delivery.task_run.status/outcome` at the pinned source baseline. Confirm or refute DLV-SEM-01: no production path terminalizes a successful `run_kind='delivery'` Run after accepted delivery.
+2. Verify the scope of every `RunStatus::Succeeded` transition and distinguish Delivery Run from Reviewer Run.
+3. Trace the full successful path: SEM submit/acceptance → Run synchronization → MCP `pm_submit_result` → D4 accepted submission → D5 `changes_requested` / `completed` → Run terminal state.
+4. On a disposable PostgreSQL database, submit a valid delivery and inspect Run status/outcome, active-run uniqueness eligibility, Run event ledger and Outbox.
+5. Drive a Task through D5 `changes_requested`, make it eligible for another execution, and verify whether the active Delivery Run prevents creation of the next attempt.
+6. Verify whether a successful SEM execution is released and whether `release_terminal_round` can discover it without a terminal Run status.
+7. Reproduce SEM Bound → Running → DeliveryFailed with a deterministic SEM port; compare `task_run_event`, `task_run_failure`, audit and `RunCompleted` Outbox records with the ordinary termination path.
+8. Confirm the authoritative success moment from the intended contract (accepted delivery submission vs confirmed execution/process exit vs another Platform-owned event). Do not implement or prescribe a state transition before this semantic check.
+9. Re-check the older uncertain-reservation cancellation finding separately; do not reopen DEV-TASK-016's already-fixed Model A/B claim fence.
+
+Required disposition:
+- Explicit PASS / PARTIAL / FAIL / NOT VERIFIED for DLV-SEM-01 and DLV-SEM-02.
+- No runtime claim without disposable-database evidence.
+- No source fix, migration, PR, merge, release or deployment is authorized by this review request.
