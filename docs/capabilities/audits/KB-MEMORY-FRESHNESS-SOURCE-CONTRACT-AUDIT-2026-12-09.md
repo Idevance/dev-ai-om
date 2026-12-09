@@ -168,7 +168,7 @@ The following are Git blob SHAs returned by the repository file API during this 
 | crates/pm-application/src/kb_service/indexer.rs | b77e92314ea5e83a76a348458ed3d94e7d32f306 | Latest-published selection and stale-event protection |
 | crates/pm-application/src/kb_service/memory.rs | 6117583c78467ef800272d21ca30159bda3a1e02 | Memory candidate, human review, CURRENT/SUPERSEDED lifecycle |
 | crates/pm-application/src/outbox.rs | e00ef3caebfccb54dc6f8d00ebbd0e5413270a2e | Runtime event catalog and enabled/handler flags |
-| crates/kb-pc-contracts/src/registry.rs | inspected via code search; exact blob SHA not captured in this audit | DomainRef target-domain registry and channel states |
+| crates/kb-pc-contracts/src/registry.rs | fc7e1a43b49aaccde610bf0a85d34f466c7cc68e | DomainRef target-domain registry and channel states |
 
 ## 9. Authorization boundary
 
