@@ -2,6 +2,8 @@
 
 Status: Active for project-management practice; runtime automation is not implied.
 
+The detailed manual coordination and multi-session execution loop is defined in [DEV-PLAN-009 — Project Control Session and Multi-Session Execution Operating Model V1](plans/DEV-PLAN-009-project-control-session-and-multi-session-execution-v1.md). That plan is the operational reference for Task handoff, human-selected execution, result intake and cross-session reconciliation.
+
 ## 1. Responsibility
 **Human** initiates/accepts Goals, defines scope and authorization, supplies professional judgment, approves high-impact or irreversible actions and formal architecture changes, and performs final acceptance.
 
@@ -32,7 +34,7 @@ Autonomy adapts to action type, impact, reversibility, authority and confidence.
 Task creation is automatic within authorized scope; humans are not expected to manually decompose routine work. A Task may contain multiple steps. Split only when independently dispatchable/owned/accepted or it has its own lifecycle. Each Task defines objective, scope, inputs, constraints, deliverables, acceptance criteria, dependencies, risks, authorized tools/actions and evidence. Types: DISCOVERY, ANALYSIS, DESIGN, IMPLEMENTATION, VALIDATION, REVIEW, DOCUMENTATION, OPERATION. Type describes work contract, not internal Agent species.
 
 ## 5. Agent collaboration
-Role is a responsibility contract; Instance is an external execution tool/session; Assignment binds an instance to a bounded Task. One instance may perform multiple Roles; one Role may be fulfilled by multiple instances. Specialist engineering execution is delegated to mature external Agent tools per [ai-pm root AGENTS.md rule 8](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md). Parallel work requires coordinated write scopes, integration ownership and appropriate independent validation. Agent outputs are submissions, not authoritative facts.
+Role is a responsibility contract; Instance is an external execution tool/session; Assignment binds an instance to a bounded Task. One instance may perform multiple Roles; one Role may be fulfilled by multiple instances. A session is replaceable and is not a Task or source of truth. A Task may span sequential sessions; submissions return to the Project Control Session for evidence review and project-state reconciliation. See DEV-PLAN-009. Specialist engineering execution is delegated to mature external Agent tools per [ai-pm root AGENTS.md rule 8](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md). Parallel work requires coordinated write scopes, integration ownership and appropriate independent validation. Agent outputs are submissions, not authoritative facts.
 
 ## 6. Sources of truth
 Formal architecture: https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/. Product positioning/requirements: https://github.com/luqizheng/ai-pm/tree/master/docs/product/ and approved product documents. Development management: docs/dev/. Implementation: source and migrations. Verification: tests, CI, runtime evidence and independent reviews. Existing Goal, Requirement, Milestone, Work Item and Task semantics must be preserved.
