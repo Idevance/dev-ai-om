@@ -610,3 +610,7 @@ The findings distinguish schema-level missing invariants from application-path v
 - [ ] Continue remaining 16-schema, API-wide DTO parity, Outbox runtime contract and independent-review work.
 
 Important: IRBA-01 is a high-priority authorization guard gap supported by static route/service evidence, not yet a runtime exploit reproduction. DEV-TASK-027 remains In Progress and this audit does not authorize code changes.
+
+
+- [x] Extend DEV-REVIEW-015 independent hostile-review package to include the new Issue/Risk/Blocker/Task Revision/Goal tranche and TaskRun/Delivery/Issue-Risk authorization tranche.
+- [x] Add a mandatory adversarial review criterion for same-Tenant non-member human attempts to mutate another Project's Issue/Risk/Blocker; independent runtime reproduction remains pending.
