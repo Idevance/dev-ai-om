@@ -278,3 +278,18 @@ Independently verify the candidate that SEM terminal failures are pre-recorded i
 7. Report DLV-SEM-03 PASS / PARTIAL / FAIL / NOT VERIFIED, with runtime evidence. No source fix or migration is authorized.
 
 8. Verify the five-second rescan behavior: the judge moves `finished_at` forward before skipping an existing failure row, so determine whether the same Run is repeatedly selected and skipped without retry progress.
+
+## 13. MCP caller attribution and protected human-decision channel
+
+Use DEV-TASK-038-SECURITY-05 as related evidence, not as evidence already present in the pinned DEV-TASK-027 source baseline. The reported branch commit is `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b` (PR #55, reported unmerged).
+
+Required independent checks:
+1. At the exact pinned baseline, trace MCP authentication through principal resolution, request extensions, `caller_from_ctx`, `CallerContext`, tool-level gates and the Delivery submission service.
+2. Identify the actor recorded for an accepted `pm_submit_result`/Delivery: authenticated principal, credential owner, explicit actor field, or another value. Verify whether the credential/channel type is retained in durable audit/event data or is only transient request context.
+3. Confirm that a CPK resolving to an owner principal is still treated as a machine channel for protected human decisions; caller-supplied `confirmed_by` / `vetoed_by` values must not establish actor identity.
+4. Verify the operation boundary: machine callers may perform permitted task/context retrieval and ordinary result/proposal submission; protected confirm/veto operations require a server-derived interactive-human channel.
+5. Verify that MCP result acceptance does not itself perform or imply review, human acceptance, confirmation or publication.
+6. Compare MCP and REST behavior without assuming the unmerged DEV-TASK-038 branch has landed in the pinned baseline. If reviewing that branch separately, identify its exact HEAD and report its tests as branch-level evidence only.
+7. Keep this bounded to business actor attribution and decision authority; do not expand into a general security review.
+
+Required disposition: PASS / PARTIAL / FAIL / NOT VERIFIED for actor attribution and protected-decision channel separation. No source fix, cherry-pick, migration, PR merge, release or deployment is authorized by this review request.
