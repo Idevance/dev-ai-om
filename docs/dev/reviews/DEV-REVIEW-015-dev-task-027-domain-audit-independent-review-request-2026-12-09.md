@@ -39,6 +39,7 @@ Do not accept the task merely because the reports are internally consistent or l
 - [Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md)
 - [KB / PC / ProjC Schema Integrity and Authority Trace](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-AUTHORITY-TRACE-2026-12-09.md)
 - [Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md)
+- [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md)
 - [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
 
@@ -96,7 +97,10 @@ Do not accept the task merely because the reports are internally consistent or l
 4. Verify Task Requirement PK cardinality and whether multiple revisions of one Requirement can be linked to one Task.
 5. Verify Task Dependency's DB constraints vs application advisory lock / cycle detection.
 6. Verify Work Item relation endpoint tenant validation in both DB and application helper; do not assume caller context proves same-tenant endpoints.
-7. Confirm the report's bounded scope; it must not be described as a full 16-schema / 200+ table reconciliation.
+7. Independently verify the 12 Design/Plan tables' lack of DB PK/FK constraints against migrations 0010/0011 and the pinned constraint inventory; distinguish intentional application guards from missing DB identity/referential constraints.
+8. Reproduce or refute the TaskPlan baseline-gate bypass: create_plan permits same-project superseded baseline, request_plan_approval does not recheck frozen status, and materialize_plan copies the baseline to Task without revalidation; compare with pm_write::create_task and pm-ai decomposition admission.
+9. Assess the split-transaction Plan approval path: apply_plan_decision commits separately before the approval row is finalized; determine whether a failure can leave Plan decided / Approval pending and whether recovery is idempotent.
+10. Confirm the report's bounded scope; it must not be described as a full 16-schema / 200+ table reconciliation.
 
 ### F. Overall conclusions and extraction decision
 
@@ -109,6 +113,9 @@ Do not accept the task merely because the reports are internally consistent or l
 
 - No first-class Requirement Accountable Owner exists at the pinned baseline.
 - WorkPackage is not an implemented aggregate in AI-PM at the pinned baseline.
+- The 12 Design/Plan tables introduced by migrations 0010/0011 have UUID id columns but no database PK/FK constraints; validate this against the pinned source.
+- The TaskPlan public create/approve/materialize path may bypass the frozen-baseline gate enforced by the AI decomposition path; this is a candidate finding awaiting independent reproduction.
+- TaskPlan approval state mutation and approval-row finalization occur in separate transactions; assess the failure window.
 - No explicit administrative Task producer/classification field exists.
 - Task creation is not a single writer funnel.
 - MCP is not a Task planning/creation writer at this baseline.
