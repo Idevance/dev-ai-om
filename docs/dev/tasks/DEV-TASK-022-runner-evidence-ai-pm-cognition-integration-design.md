@@ -6,7 +6,8 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — design/documentation revision only; source implementation, protocol freeze, PR merge, deployment and release are not authorized
 - Last Updated: `2026-12-09`
-- Execution Links: [Runner Evidence → AI-PM Cognition Integration Design V1](../../designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md); [first independent review](../../reviews/DEV-TASK-022-INDEPENDENT-ARCHITECTURE-REVIEW-2026-12-07.md); [second independent review](../../reviews/DEV-TASK-022-SECOND-INDEPENDENT-REVIEW-2026-12-07.md); [cross-repository gate plan](../../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md)
+- Execution Links: [Runner Evidence → AI-PM Cognition Integration Design V1](../../designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md); [first independent review](../../reviews/DEV-TASK-022-INDEPENDENT-ARCHITECTURE-REVIEW-2026-12-07.md); [second independent review](../../reviews/DEV-TASK-022-SECOND-INDEPENDENT-REVIEW-2026-12-07.md); [cross-repository gate plan](../../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md); [2026-12-09 execution report](../../../result/DEV-TASK-022/DEV-TASK-022-LIVE-GATE-REFRESH-EXECUTION-REPORT-2026-12-09.md); [Project Control acceptance](../../../result/DEV-TASK-022/PROJECT-CONTROL-ACCEPTANCE-2026-12-09.md)
+- Result Directory: [result/DEV-TASK-022/](../../../result/DEV-TASK-022/README.md) — execution report and Project Control acceptance index
 - Priority: P1 (cross-repository architecture; not a product-severity classification)
 - Created: 2026-12-07
 - Related repositories: `ai-pm`, `smark-sem`, `smark-linux-runner`, `smark-window-runner`
@@ -251,7 +252,24 @@ Material evidence changes recorded: SEM IDL-OD-08 decided and revoke implementat
 All gates remain open as dispositioned in Ledger §12.6. New owner decisions are registered as ODR-01…ODR-07. No gate is closed and no implementation is authorized by this pass. DEV-TASK-022 remains In Progress; the execution report is returned to the Project Control Session for independent reconciliation and acceptance.
 
 
+## Project Control Session acceptance — 2026-12-09
+
+The 2026-12-09 live evidence refresh and reconciliation submission is **ACCEPTED as a documentation deliverable for continued design work**. The acceptance record is [archived here](../../../result/DEV-TASK-022/PROJECT-CONTROL-ACCEPTANCE-2026-12-09.md), with the execution report and artifact index in [result/DEV-TASK-022](../../../result/DEV-TASK-022/README.md).
+
+Acceptance scope:
+- The submitted range `8cdb605..161784b` was independently compared: 7 commits, 7 changed files, no behind commits; file statistics match the handoff.
+- The four reported default-branch SHAs, material PR states and selected exact-head CI runs were independently re-read and match the evidence ledger.
+- Finding reconciliation, ODR-01…07 and the G0–G9 gate distinctions are accepted as a faithful current-state record, subject to the limitations stated in the report.
+- The canonical execution report's commit index was corrected to include all seven commits, including `161784b`.
+
+This is **not** final Task completion or approval/freeze of design V1.2. No gate is newly closed, ODR-01…07 remain Owner decisions, and no implementation/protocol-freeze/merge/deployment/release authority is granted.
+
+Task Status remains **In Progress**; Authorization remains **Authorized — design/documentation revision only**.
+
+
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
 - 2026-12-09: Live gate refresh and design closure pass executed (read-only). Deliverables listed in the section above. Status remains **In Progress**; not Completed — pending Project Control Session reconciliation and acceptance.
+
+- 2026-12-09: Project Control Session accepted the live refresh/reconciliation submission for continued design work; archived the execution report and acceptance record under `result/DEV-TASK-022/`. Status remains **In Progress**; design V1.2 is still Draft and Owner decisions ODR-01…07 remain open. Evidence: [acceptance record](../../../result/DEV-TASK-022/PROJECT-CONTROL-ACCEPTANCE-2026-12-09.md).
