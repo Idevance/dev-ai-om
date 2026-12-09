@@ -140,3 +140,12 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - DEV-TASK-044 (P1) identified REST API-key/service/unknown channel paths that may inherit Team-wide authority because handlers rely on `AuthedPrincipal.is_admin` or pass only `principal_id` into Team/Product/Project services. Design Proposal V1 is ready for Owner review; no Fix authorized.
 - DEV-TASK-045 (P2) records the Tenant-wide Team Owner lookup in Project manager helpers. V1 onboarding currently enforces one Team per Tenant, so no current cross-Team exploit is established; future multi-Team scope and Project Member Owner authority require design clarification.
 - PR #55 final acceptance is blocked pending DEV-TASK-044 disposition and completion of DEV-TASK-043. DEV-TASK-041/042 remain proposed, separate design questions.
+
+
+### Migration rollout preconditions — exact-head review note
+
+- Migration 0063 adds `core.project.team_id NOT NULL` without a default or backfill. Any database with existing Project rows cannot apply it as-is; it requires an explicitly Owner-authorized rebuild/reset or a separately designed data migration.
+- Migration 0064 drops `core.approver_grant`. Any existing rows in that table would be permanently discarded. Before applying 0064 to a populated environment, verify the table is empty or obtain explicit Owner authorization for the data disposition.
+- No database was inspected, modified, reset or migrated during this review. CI's fresh temporary databases do not establish that a user's existing environment is empty.
+- These are deployment/migration authorization gates, not a request to add compatibility code under this review. The Greenfield assumption must be confirmed for each target environment before deployment.
+
