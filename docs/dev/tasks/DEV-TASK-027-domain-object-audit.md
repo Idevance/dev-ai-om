@@ -654,3 +654,20 @@ Pinned source: `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`.
 - [ ] Any implementation correction remains outside DEV-TASK-027 and requires a separate authorized task.
 
 This is static evidence only. It does not claim a reproduced stuck Run or live SEM resource leak. DEV-TASK-027 remains In Progress.
+
+
+### 2026-12-09 Owner clarification — SEM / Runner / Harness / MCP authority boundary
+
+The Owner confirmed that the execution chain is **AI-PM → SEM → Runner → Harness → MCP → AI-PM Delivery/Task records**:
+
+- SEM manages Runner and the SEM-side execution lifecycle.
+- Runner starts and supervises Harness.
+- Harness obtains Task/context and submits results through MCP.
+- MCP decides whether a submitted result is accepted under the AI-PM Delivery contract.
+- AI-PM persists accepted Delivery facts and governs Task lifecycle, review and human acceptance.
+
+Canonical cross-domain record: [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md).
+
+This corrects the framing of the preceding TaskRun / Delivery / SEM terminal-consistency tranche. DLV-SEM-01's source observation (no successful Delivery Run terminal writer found in the inspected paths) remains a candidate to verify, but SEM is not the expected owner of Delivery success. The correct investigation boundary is MCP accepted-submission → AI-PM Delivery/Run persistence. DLV-SEM-02 must determine which SEM/Runner execution facts belong in the AI-PM Run event ledger versus SEM/Runner telemetry; do not require SEM to emit AI-PM business completion events merely because its execution state changes.
+
+Process exit, MCP-accepted submission and human review/acceptance are three distinct facts. This clarification changes audit interpretation and independent-review criteria; it does not claim runtime verification or authorize implementation.
