@@ -136,3 +136,18 @@ The source/test evidence remains deliberately separated by OS:
 The Owner approved the distinction between **Discovery Complete** and **Integration Accepted**. For this read-only Task, Discovery Complete requires exact main/proposal branch baselines, OS-by-OS evidence for identity/Data Channel/host wiring/process supervision/cancellation/recovery/execution ownership, compatibility and test/CI/review references, and explicit unknowns for single-Computer exclusivity, process exit, uncertainty/quarantine and restart recovery.
 
 Reviewed host/daemon integration, ratified Data Channel clients, verified single-executor/process lifecycle behavior and real success/failure/recovery E2E belong to separately authorized downstream implementation/validation work. They are not prerequisites for closing a completed discovery. This addendum does not change Task status or authorize any integration action.
+
+
+## 2026-12-09 live baseline refresh
+
+This addendum supersedes the Linux Runner mainline and LNX-07 state above where they conflict.
+
+- Windows Runner `main` remains at `1203a07472177485f56e3d086225e2fc8f06b460`; no newer default-branch commit was observed.
+- Linux Runner `main` is now `59380b34a1fdeb2d187099718250fb8d8927a37e`.
+- Linux Runner PR #19 (`Fix/lnx 07 real cgroup acceptance`) is **merged** to `main`; exact PR head `e1f839086847dbf74f97375476d16013fae78e88`; merge commit `59380b34a1fdeb2d187099718250fb8d8927a37e`.
+- The merge commit has a successful Linux process-core Actions run `47988729595`.
+- This closes the earlier mainline evidence gap for the LNX-07 real cgroup acceptance work. It does not establish an operational SEM Data Channel client, a Linux daemon consuming SEM, Windows host identity/Data Channel integration, or real SEM → Runner → Harness E2E.
+- The SEM PR #28 remains Open/Draft at `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; neither OS has a proven mainline Data Channel client.
+- No Runner source, credentials, physical machine, deployment or PR state was changed by this refresh.
+
+The OS-specific integration gaps and Discovery Complete vs Integration Accepted boundary remain as recorded above.
