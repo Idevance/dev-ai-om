@@ -211,7 +211,7 @@ Formalization boundaries already exist: AI can prepare candidates; document conf
 
 1. **Two KB/document systems coexist.** The legacy `ai.project_document` / `ai.document_revision` path uses Git-backed document content; the newer `kb.*` service stores Markdown body content in PostgreSQL. They serve overlapping but non-identical workflows and have not been fully reconciled.
 2. **KB Document and Memory ownership remains Project-bound in the inspected schema.** The target architecture describes Team-owned reusable assets with optional Project associations. The current source audit records required `project_id` on `kb.document` and `kb.memory`; full Team-owned multi-Project storage is not implemented.
-3. **Content authority is not fully aligned.** The newer KB Document Revision body is PostgreSQL-authoritative and does not have a complete Git write-back path. The desired Markdown + Git authority rule therefore requires an explicit, approved migration/exception policy; do not silently claim parity.
+3. **Content authority is not fully aligned.** The newer KB Document Revision body is physically stored in PostgreSQL and has no complete Git write-back path. Historical Phase 3 records classify this as an acknowledged deviation from the intended Markdown + Git sole-authority model, not as a decision making PostgreSQL authoritative. The Owner reconfirmed on 2026-12-09 that Markdown (including Front Matter) is the sole content authority and DB is an auxiliary query/projection layer. Do not silently claim parity.
 4. **Memory review queue integration is incomplete.** The memory human-review lifecycle exists, but its pending work was not fully surfaced in the unified review center in the inspected audit.
 5. **Retrieval is not fully feature-complete.** Current inspected channels include PC entity/FTS and KB section FTS. Embedding/vector retrieval and other WP-6 gated capabilities remain gated; the chapter/section FTS index is not proof of a fully implemented semantic PageIndex.
 6. **End-to-end operational proof remains distinct.** Existing migrations, service tests and historical worker evidence do not by themselves prove the full current deployed path and production data lifecycle.
@@ -251,7 +251,7 @@ This is not a single fully proven production E2E assertion. The historical audit
 | ProjC integrity/freshness/bootstrap closure | `PARTIALLY_IMPLEMENTED` | Specific integrity and bootstrap gaps need refreshed audit |
 | KB source/document/memory lifecycle | `IMPLEMENTED` | New `kb.*` domain and services exist |
 | KB Team-owned Document/Memory multi-Project storage | `DESIGNED` | Current schema remains Project-bound |
-| KB legacy/new content-system convergence | `PARTIALLY_IMPLEMENTED` | `ai.*` Git-backed and `kb.*` PG-backed paths coexist |
+| KB legacy/new content-system convergence | `PARTIALLY_IMPLEMENTED` | `ai.*` Git-backed and `kb.*` PG-carried paths coexist; Markdown + Git remains the content authority target |
 | KB human confirmation/review gates | `IMPLEMENTED` | Current master behavior must be rechecked against Team-wide branch changes |
 | KB section FTS and retrieval foundation | `IMPLEMENTED` | Not equivalent to all PageIndex/vector capabilities |
 | KB vector/embedding retrieval | `DESIGNED` / gated | Not active in inspected retrieval channel set |
@@ -290,3 +290,37 @@ Dependency and authorization rules remain unchanged. This report does not activa
 - Existing historical test and CI results are cited as prior evidence, not rerun results.
 - Branch-only code is excluded from master classifications.
 - No Task status, authorization, implementation code, schema, PR, deployment or release state was changed by this report.
+
+
+## 11. Owner clarification: KB Markdown authority and database projection
+
+The Owner reiterated on 2026-12-09 that the original KB principle is **Markdown as the sole authority, with the database as auxiliary query support**. Markdown files should carry a compact metadata header (Front Matter) so an LLM/service can identify the document, its type, scope and references from the header, then read the body and exact revision when relevant. Every KB body does not need to become a database-authoritative record.
+
+The authority split is:
+- Canonical content and semantic document metadata: Markdown file + Git history.
+- Front Matter: canonical, versioned metadata embedded in the Markdown file (exact schema still to be designed).
+- PostgreSQL: derived projection for lookup/filtering, parsed metadata, hashes, Git commit/blob pointers, current/revision lookup, workflow coordination and operational query state.
+- Search/section/PageIndex/vector indexes: derived and rebuildable retrieval structures.
+- Binary originals: Source/Artifact storage, cited by canonical Markdown; Markdown does not replace binary bytes.
+
+This corrects the wording in §5.2 and §7: the current `kb.document_revision.content` column is a physical PG content carrier, not proof that PostgreSQL is the approved knowledge authority. The Phase 3 ledger records Markdown + Git as the intended sole content authority, acknowledges the current PG deviation, and states that Git migration is not in the Phase 3 critical path without abandoning the target; PG/Git dual-primary writes are prohibited.
+
+The database projection must be rebuildable/reconcilable from canonical Markdown + Git plus explicitly classified external workflow events. It cannot silently override the canonical Markdown body or become a second primary content authority. Front Matter references to Tenant, Project or Product express identity/association/applicability, not authorization. Access is enforced by services before content is returned.
+
+An illustrative Front Matter shape (not frozen):
+
+```yaml
+---
+kb_schema: "1"
+id: "kbdoc_..."
+kind: "document"
+tenant: "tenant_..."
+title: "OAuth 2.0 Integration Guide"
+source_refs: ["kbsource_..."]
+project_refs: ["project_..."]
+product_refs: ["product_..."]
+tags: [identity, oauth]
+---
+```
+
+This Owner clarification is a design input to be reconciled in DEV-TASK-035. It does not authorize a Git migration, database/schema changes, backfill, Task activation or implementation.
