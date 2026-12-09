@@ -52,13 +52,17 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 
 ## Preliminary review findings — 2026-12-09
 
-### P1 candidate: machine credentials may inherit Team-wide Product/Project authority
+### P1 candidate: REST machine channels may inherit Team-wide authority
 
 At exact HEAD `413d2ff`, the REST-reachable risk is **API-key / service / unknown JWTs resolving to the same human principal**, not CPK: CPK `client_credential` tokens are explicitly restricted to `/mcp` and cannot call these REST handlers. The existing `apps/pm-api/tests/human_decision_channel.rs` documents and exercises the same human principal with different `interactive`, `api_key`, `service` and `unknown` tokens. The shared project visibility primitive correctly distinguishes TrustedHuman from ExplicitGrant, but several Product/Project operations accept only the principal ID and therefore cannot apply that distinction.
 
 Confirmed call paths include Product create/list and Product profile/member operations in `apps/pm-api/src/products.rs` / `crates/pm-application/src/product.rs`; Project lifecycle in `apps/pm-api/src/project_lifecycle.rs` / `crates/pm-application/src/authz.rs::is_project_team_owner`; and Project creation in `apps/pm-api/src/pm_lists.rs` / `crates/pm-application/src/bootstrap.rs`. The Product/Project service checks active human Team membership or Team Owner / Product Owner roles but does not receive `auth_mode`. This may allow an API key (or other REST JWT channel) tied to a Team Member/Owner human principal to inherit human Team-wide authority.
 
 This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No Fix is authorized. The review must finish the endpoint inventory and prove exact affected operations before recommending remediation. PR #55 acceptance is blocked pending this finding's design/disposition.
+
+### P2 design note: project manager authority scoping
+
+`project_member::is_project_manager` and its transaction-local variant query Team Owner membership by Tenant rather than target Project Team. However, V1 `team_onboarding::create_team` enforces one Team per Tenant, so a current cross-Team exploit is not established. The helper is not future-safe if multi-Team Tenants become supported. The remaining question is whether Project Member Owner responsibility rows should continue to grant narrow AI-role/policy management authority. This is registered as DEV-TASK-045 (P2); no Fix is authorized.
 
 ### Review progress
 
