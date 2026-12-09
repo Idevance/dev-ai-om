@@ -1,4 +1,4 @@
-# DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Product/Project Authority
+# DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority
 
 - Task ID: `DEV-TASK-044`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
@@ -13,34 +13,34 @@
 
 ## Finding
 
-TEAM-COLLAB defines `interactive` / `off` as TrustedHuman (Team-wide) and `api_key` / `client_credential` / `service` / `unknown` as ExplicitGrant (no inherited Team-wide access). The shared `CallerScope::from_auth_mode` implements that distinction for project visibility, but several Product / Project operations pass only `principal_id` into service functions that check Team membership or Team Owner role without receiving or checking the caller's channel.
+TEAM-COLLAB defines `interactive` / `off` as TrustedHuman (Team-wide) and `api_key` / `client_credential` / `service` / `unknown` as ExplicitGrant (no inherited Team-wide access). The shared `CallerScope::from_auth_mode` implements that distinction for project visibility, but several Team, Product and Project operations rely on `AuthedPrincipal.is_admin` or pass only `principal_id` into service functions that check Team membership / Team Owner / Product Owner roles without checking the caller's channel.
 
 The JWT authentication path derives `auth_mode` from the signed `purpose` claim (or legacy token inference) and resolves the identity to a principal. The existing `apps/pm-api/tests/human_decision_channel.rs` explicitly uses the same human principal (`usr-lead`) with `interactive`, `api_key`, `service` and `unknown` tokens. A handler/service that discards `auth_mode` can therefore mistake a machine/service token carrying a human principal for an interactive human. Note: CPK `client_credential` tokens are restricted to `/mcp` by `require_bearer`; they are not the direct REST vector for these Product/Project handlers and must be analyzed separately from REST JWT channels.
 
 ## Confirmed source paths at HEAD 413d2fff
 
-1. **Product create/list** — `apps/pm-api/src/products.rs:135,160` call `guard_team`, which only checks Team existence and tenant equality. They then call `product::create_product` / `product::list_products` with `caller.principal_id`; `crates/pm-application/src/product.rs:210,332` check active human Team membership but have no `auth_mode` / `CallerScope` input.
-2. **Product detail and related operations** — `apps/pm-api/src/products.rs:176,227,243,327,365` and the related link/task handlers call Product service functions with principal ID only. Service methods at `product.rs:362,385,602,807,946,1033,1094,1215` do not accept `CallerScope`; membership/role checks therefore discard the JWT channel. Classify each operation individually; do not assume every endpoint has the same exposure.
-3. **Project lifecycle** — `apps/pm-api/src/project_lifecycle.rs:53,123,184` call `authz::is_project_team_owner(tenant_id, project_id, principal_id)`; `crates/pm-application/src/authz.rs:124` checks active human Team Owner status but does not check that the request is an interactive human channel.
-4. **Project creation** — `apps/pm-api/src/pm_lists.rs:129` passes the authenticated principal into `bootstrap_project_owned`; `crates/pm-application/src/bootstrap.rs:190,281` checks human kind / active state and owning-Team membership for the real-owner path but has no channel parameter.
-5. **Identity provenance** — `apps/pm-api/src/auth.rs:136` derives `api_key` / `service` / `unknown` from signed purpose claims or legacy inference; `resolve_or_provision` resolves provider/tenant/subject to a principal independently of channel. `apps/pm-api/tests/human_decision_channel.rs:84,93` defines API-key and service tokens, and its test matrix uses the same human principal across channels. CPK `client_credential` is explicitly restricted to `/mcp` at `auth.rs:226`, so do not claim it can call these REST handlers.
+1. **Team membership read/write** — `apps/pm-api/src/team_members.rs:63,95,99,134,160,180,199` uses `verify_active_team_member`, `guard_team` and `caller.is_admin`; these helpers validate membership/tenant/role but do not reject an `api_key` / `service` / `unknown` channel. A machine JWT resolving to the same Team Owner can therefore read the roster or invoke Team member administration unless a channel gate exists elsewhere.\n2. **Team onboarding** — `apps/pm-api/src/team_onboarding.rs:123,139,142,159,162,176,179,193,196,217,220,234,237,251,254` uses `guard_team` and `caller.is_admin` for invitation / member operations; no channel gate is present in these handlers.\n3. **Team LLM administration** — `apps/pm-api/src/team_llm.rs:229,256,276,303,322,342,370` uses `guard_team` plus `caller.is_admin`; this includes provider/credential management and must be part of the scope.\n4. **Product create/list** — `apps/pm-api/src/products.rs:135,160` call `guard_team`, which only checks Team existence and tenant equality. They then call `product::create_product` / `product::list_products` with `caller.principal_id`; `crates/pm-application/src/product.rs:210,332` check active human Team membership but have no `auth_mode` / `CallerScope` input.
+5. **Product detail and related operations** — `apps/pm-api/src/products.rs:176,227,243,327,365` and the related link/task handlers call Product service functions with principal ID only. Service methods at `product.rs:362,385,602,807,946,1033,1094,1215` do not accept `CallerScope`; membership/role checks therefore discard the JWT channel. Classify each operation individually; do not assume every endpoint has the same exposure.
+6. **Project lifecycle** — `apps/pm-api/src/project_lifecycle.rs:53,123,184` call `authz::is_project_team_owner(tenant_id, project_id, principal_id)`; `crates/pm-application/src/authz.rs:124` checks active human Team Owner status but does not check that the request is an interactive human channel.
+7. **Project creation** — `apps/pm-api/src/pm_lists.rs:129` passes the authenticated principal into `bootstrap_project_owned`; `crates/pm-application/src/bootstrap.rs:190,281` checks human kind / active state and owning-Team membership for the real-owner path but has no channel parameter.
+8. **Project AI administration** — `apps/pm-api/src/ai_roles.rs:91` and `apps/pm-api/src/ai_team_policies.rs:103` accept `principal.is_admin` as a bypass before calling `is_project_manager`; `apps/pm-api/src/team_llm.rs:74` uses the manager helper. These paths need channel-aware and target-scope review (cross-Team scope is tracked separately in DEV-TASK-045).\n9. **Identity provenance** — `apps/pm-api/src/auth.rs:136` derives `api_key` / `service` / `unknown` from signed purpose claims or legacy inference; `resolve_or_provision` resolves provider/tenant/subject to a principal independently of channel. `apps/pm-api/tests/human_decision_channel.rs:84,93` defines API-key and service tokens, and its test matrix uses the same human principal across channels. CPK `client_credential` is explicitly restricted to `/mcp` at `auth.rs:226`, so do not claim it can call these REST handlers.
 
 These paths establish a likely contract violation. Existing tests `apps/pm-api/tests/team_project_ownership.rs:450` cover Product creation/listing through direct service calls, but no Product REST test currently appears to exercise the same human principal through `api_key` / `service` / `unknown` channels. The protected-decision tests prove channel identity separation but do not cover Product/Project operations. An endpoint-specific exploitability matrix and complete inventory are still required before prescribing the smallest fix.
 
 ## Objective
 
-Ensure only trusted interactive human sessions inherit Team-wide Product/Project authority. Machine credentials may act only within their explicit grant scope and must not inherit authority merely because their credential owner is a Team Member or Team Owner.
+Ensure only trusted interactive human sessions inherit Team-wide Team/Product/Project authority. Machine credentials may act only within their explicit grant scope and must not inherit authority merely because the token resolves to a human Team Member, Team Owner or Product Owner.
 
 ## Required investigation
 
-1. Inventory every Product and Project create/read/write/lifecycle handler that receives `AuthedPrincipal` and passes only `principal_id` into authorization/service functions.
+1. Inventory every Team, Team Onboarding, Team LLM, Product and Project create/read/write/lifecycle handler that receives `AuthedPrincipal` and relies on `is_admin` or passes only `principal_id` into authorization/service functions.
 2. Trace all service methods and distinguish:
    - ordinary Team-wide human collaboration;
    - explicit Product/Project responsibility records;
    - Team Owner administrative/lifecycle authority;
    - explicit machine grant semantics.
-3. Build a channel × principal-role × operation matrix for REST-reachable `interactive`, `off`, `api_key`, `service`, and `unknown`; analyze `client_credential` separately on MCP only. Include Team Member, Team Owner, Product Owner, Project Member, Agent and Service principals.
-4. Confirm whether API-key / service / unknown JWTs resolving to the same human Team Member or Team Owner can currently create Projects/Products, list Team-wide Products, read Product details, mutate Product members/links, or close/reopen/delete Projects. Confirm CPK cannot reach these REST routes and separately inventory any MCP-exposed equivalent.
+3. Build a channel × principal-role × operation matrix for REST-reachable `interactive`, `off`, `api_key`, `service`, and `unknown` across Team membership/onboarding/LLM, Product and Project endpoints; analyze `client_credential` separately on MCP only. Include Team Member, Team Owner, Product Owner, Project Member, Agent and Service principals.
+4. Confirm whether API-key / service / unknown JWTs resolving to the same human Team Member / Team Owner / Product Owner can currently read or mutate Team members/invitations/LLM providers, create Projects/Products, list Team-wide Products, read Product details, mutate Product members/links, or close/reopen/delete Projects. Confirm CPK cannot reach these REST routes and separately inventory any MCP-exposed equivalent.
 5. Determine whether each boundary should accept a typed caller scope/context rather than a bare principal ID; avoid broadening the fix to unrelated domains.
 6. Preserve existing interactive Team Member collaboration and Team Owner-only lifecycle semantics.
 7. Specify negative tests proving that the same principal succeeds through interactive auth but is denied through machine credentials, even when the machine credential resolves to that principal.
@@ -106,7 +106,7 @@ For the REST endpoints in this Task, the concrete machine-token case is `api_key
 
 | Operation | TrustedHuman | ExplicitGrant |
 |---|---|---|
-| Create Project in Team | Allow active owning-Team human member | Deny; no Team-wide create grant exists |
+| Team roster / onboarding / member administration | Allow active owning-Team human member; mutation requires Team Owner | Deny; no Team-wide Team grant exists |\n| Team LLM provider/credential management | Allow active owning-Team Team Owner | Deny |\n| Create Project in Team | Allow active owning-Team human member | Deny; no Team-wide create grant exists |
 | Create Product in Team | Allow active owning-Team human member | Deny; no Product-create grant exists |
 | List Team Products | Allow active owning-Team human member | Not Found / empty according to existing hidden-resource contract; do not reveal Team-wide catalogue |
 | Read Product profile / member roster / links | Allow active owning-Team human member | Deny by default; no Product-scope grant exists |
@@ -155,14 +155,14 @@ Use the same active human principal and owning-Team membership with separate sig
 
 ### 7. Non-goals
 
-- No redesign of all Team administration APIs outside the confirmed Product/Project paths.
+- No redesign of unrelated Tenant administration APIs; Team membership, Team onboarding and Team LLM endpoints are in scope because they rely on Team-wide authority.
 - No new Product-scope grant schema.
 - No change to protected knowledge confirmation, MCP permission mapping, or application-service knowledge confirmation; those remain DEV-TASK-041/042.
 - No concurrency/revocation race remediation unless the full endpoint review proves it is inseparable from this channel boundary.
 
 ## Acceptance criteria
 
-- [x] Initial Product/Project endpoint inventory completed for Product APIs, Project create and Project lifecycle; final review must reconcile any additional call sites.
+- [x] Initial Team/Team Onboarding/Team LLM/Product/Project endpoint inventory completed for the confirmed call sites; final review must reconcile remaining handlers.
 - [ ] Machine credential owner impersonation paths reproduced or conclusively ruled out with source-level reasoning and tests.
 - [x] Design proposal preserves TrustedHuman vs ExplicitGrant semantics; awaiting Owner confirmation of Product Owner administrative authority and error mapping.
 - [ ] Independent design review completed.
