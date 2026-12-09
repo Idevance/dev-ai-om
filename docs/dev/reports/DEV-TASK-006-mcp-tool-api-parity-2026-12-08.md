@@ -112,3 +112,14 @@ Evidence:
 7. Keep AI-PM `/mcp` in coexistence service until SMARK-MCP protocol/auth/upstream adapters and real acceptance are separately approved. No flag-day migration.
 
 This is a source/API discovery report only. It does not authorize MCP implementation, permission changes, credential issuance, PR merges in implementation repositories, deployment or migration.
+
+
+## 2026-12-09 live baseline refresh
+
+- AI-PM `master` current observed HEAD: `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- Compared with the prior report's `c966f7ca421691e0676ccd965f38b81b46a35fa5`, the key route/permission/tool surfaces were byte-identical by blob SHA: `apps/pm-api/src/routes.rs`, `apps/pm-api/src/auth.rs`, `crates/pm-mcp/src/tools.rs`, `crates/pm-mcp/src/server.rs`, `apps/pm-api/src/pm_runs.rs`, and `apps/pm-api/src/pm_delivery.rs`. Thus the prior tool/API parity and permission findings remain source-applicable to these files at the refreshed mainline baseline.
+- AI-PM mainline did receive SDK consolidation and dependency/packaging changes between the old and current anchors; this does not imply that the MCP route/tool parity findings were reimplemented.
+- The standalone `Idevance/mcp` repository `main` current observed HEAD is `4343c87d5008f749d8bb6e38d16f67862f226a40`.
+- MCP PR #10 remains **Open / Draft / unmerged** at `b240a2347d8f05c1b0de1b208fab41d529ab8828`; its declared scope is the Phase 2 Gateway Shell (workspace + health/readiness), not business tool catalog or upstream AI-PM adapters.
+- The Phase 2 architecture freeze's 2026-12-07 errata records OPEN-1/OPEN-10 and the independent threat-model design review as satisfied, but explicit Owner authorization and implementation gates F-2/F-3 plus acceptance gates F-4/F-5/F-6 remain distinct.
+- No MCP source, permissions, credentials, PR state or deployment was changed by this refresh.
