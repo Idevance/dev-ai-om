@@ -510,3 +510,15 @@ The source-level payload matrix is now complete; the Outbox runtime and implemen
 - [ ] Exhaustive API-wide REST response/frontend parity across all 69 pm-api source modules remains open; this bounded comparison does not close it.
 
 These are DTO/type-surface gaps, not evidence that the optional backend fields fail at runtime. No frontend or backend source was modified.
+
+
+### 2026-12-09 core delivery schema integrity tranche
+
+- [x] Reconcile columns, PK/unique/CHECK/FK and application guard paths for Requirement, Requirement Revision, Requirement Confirmation, Requirement Acceptance Criterion, Milestone, Task, Task Requirement, Task Dependency, Task Revision and Work Item registry.
+- [x] Record the bounded evidence and exact limitations in [DEV-TASK-027 Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md).
+- [x] Identify the missing Requirement Acceptance Criterion → Requirement/Revision FKs; Task Revision's non-composite project/tenant/task ownership references and application-only immutability; Task Requirement cardinality mismatch; and Work Item relation tenant-consistency reliance on callers.
+- [ ] Complete the equivalent column/constraint/trigger/Rust/write-path reconciliation for the remaining domain tables across all 16 schemas and later migrations.
+- [ ] Verify every identified application-only guard has complete writer coverage and adversarial integration tests.
+- [ ] Complete independent review and final extraction/no-extraction decision package.
+
+This tranche is limited to the core WorkPackage-adjacent objects and does not close the full schema reconciliation requirement. Findings are read-only; no implementation authorization is implied.
