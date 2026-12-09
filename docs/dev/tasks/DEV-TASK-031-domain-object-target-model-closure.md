@@ -42,6 +42,7 @@ Produce one current, internally consistent Domain Object target model for AI-PM.
 - DEV-DECISION-003 and current Goal/Milestone registers.
 - DEV-PLAN-002 through DEV-PLAN-006, using only latest non-superseded versions.
 - Current ai-pm master and relevant open PRs, re-audited at activation.
+- Reconcile historical terminology: early Project Cognition used the abbreviation PC before Product Cognition existed; current `pc.*` means Product Cognition and `projc.*` means Project Cognition. Classify legacy `ai.cognition_*` / `ai.project_knowledge` by schema and workflow semantics, never by abbreviation alone; preserve a mapping rather than applying a blanket rename.
 - [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as a pinned starting point; refresh all source evidence at activation.
 - docs/cognition/kb.md, project-cognition.md and product-cognition.md.
 - Current Product Function PR #36 diff and base divergence evidence.
