@@ -221,3 +221,6 @@ The terminal SEM release sweep may still release the failed execution because th
 4. Compare with a failed Delivery Run that has no pre-existing `task_run_failure` row; verify the ordinary judge retry path and exhaustion behavior.
 5. Verify whether any other production worker owns SEM failure retry processing. If none, report DLV-SEM-03 as FAIL after runtime reproduction.
 6. Keep the immutable failure evidence; do not propose deleting or rewriting it as a shortcut. No implementation change is authorized by this audit.
+
+
+**Rescan nuance:** the judge's pre-check conditional UPDATE advances `finished_at` to `now()` before it sees the existing failure row. Because the candidate query uses a five-second age threshold, the same Run can become eligible again after that delay and be skipped again. This is not a one-time permanent dequeue; it is repeated no-op judging/scan churn without retry progress.
