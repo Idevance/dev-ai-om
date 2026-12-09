@@ -1,11 +1,12 @@
 # DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure
 
-- Status: **Ready** — authorization granted and the isolated follow-up branch exists, but no security-fix implementation commit is recorded yet.
+- Status: **In Progress — implementation & local validation complete; independent exact-head review and Owner merge authorization pending** (see Status log, 2026-12-09 implementation entry)
 - Authorization: **Authorized** — bounded implementation, validation and task-scoped documentation; merge/deploy/shared-database operations excluded
 - Last Updated: `2026-12-09`
 - Execution Links:
   - Parent implementation PR [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55): **In Progress** (separate parent implementation; not the completion status of this security-closure Task)
-  - Follow-up security-closure branch: `fix/team-collab-security-boundary-closure` (created from #55 head `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`; no security-fix commits recorded as of this update)
+  - Follow-up security-closure PR: [`Idevance/ai-pm#57`](https://github.com/Idevance/ai-pm/pull/57) (`fix/team-collab-security-boundary-closure` → `feat/team-wide-collaboration-greenfield`, HEAD `55bc74783afd0b83216860ce86623d8f46313900`, **not merged**)
+  - Implementation report: [TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure Report](../reviews/TEAM-COLLAB-GREENFIELD-002-SECURITY-BOUNDARY-CLOSURE-REPORT-2026-12-09.md)
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
 - Goal: close the security findings discovered during independent review of `Idevance/ai-pm#55` before either the implementation or companion documentation PR is merged.
 - Parent work: TEAM-COLLAB-GREENFIELD-001; `Idevance/ai-pm#55`; `Idevance/dev-ai-om#30`.
@@ -160,3 +161,6 @@ This authorization does **not** include PR merge, production access, shared data
 
 
 - 2026-12-09: Clarification: the earlier §11 `In Progress` sentence is retained as a historical snapshot only. The canonical Task state remains **Ready / Authorized** because no security-fix implementation commit is recorded; parent PR #55 progress is not inherited by this Task.
+
+
+- 2026-12-09: **Implementation complete on the follow-up branch** (5 commits from `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`, pushed as PR #57, HEAD `55bc74783afd0b83216860ce86623d8f46313900`, not merged): F1 audit SSE server-side tenant/team filtering (`78887408`), F2 task-update owning-team authorization (`bd333988`), F3 docproc caller-scope read boundary (`312f7515`), V1/V2 fixture/bootstrap lockdown incl. migration 0066 (`d163525c`), 0063 precondition runbook section (`55bc7478`). Targeted tests: F1 7/7, F2 17/17, F3 10/10 (new), V2 route regression 10/10, V1/V2 lockdown 2/2. Full backend regression (nextest): **2039 run, 2027 passed, 12 failed (all pre-existing at base f4c566b5 or environment-dependent — plan_decomposition 4, discovery_writeback 4, kb_pc_repo_flows 1, e2e_flow 3 GitLab-unreachable), 1 skipped**; 0 regressions (base-run comparison evidence in the implementation report). Red lines respected: no production/shared-DB DDL/DML, no resets, no deploy/merge. Follow-up PR #57 does not trigger ai-pm CI (workflows pin `master`); local full regression is the recorded evidence. **Remaining:** independent exact-head review (P0/P1 findings must be none) and Owner merge authorization.
