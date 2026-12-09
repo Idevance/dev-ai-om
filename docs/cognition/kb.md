@@ -153,7 +153,7 @@ Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KN
 
 ## Markdown/Git storage topology
 
-The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
+The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md). Memory freshness, source-change invalidation, refresh and cross-domain context assembly are specified separately in [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
 
 
 ## Memory semantics: working context, not a second knowledge authority
