@@ -4,7 +4,7 @@
 - Observation date: 2026-12-09
 - Source baseline: [Idevance/ai-pm 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Scope: Design, ADR, Implementation Baseline and TaskPlan persistence, DB constraints, lifecycle/approval guards, application writers and Task materialization.
-- Status: **Bounded static audit complete. A material schema-integrity gap and a TaskPlan baseline-gate bypass candidate are recorded for independent reproduction.**
+- Status: **Bounded static audit complete. Material TaskPlan baseline and partial-dependency integrity gaps plus an approval transaction-boundary gap are recorded for independent reproduction.**
 - Change scope: dev-ai-om documentation only; no source, migration, database, test, PR or runtime changes.
 
 ## 1. Executive findings
@@ -15,8 +15,8 @@
 4. **TaskPlan approval is split across two database transactions.** design::decide_approval locks the approval row in one transaction, calls apply_plan_decision which commits a separate transaction, then finalizes the approval row in the original transaction. If finalization or outer commit fails after the Plan decision commits, Plan and approval state can diverge. A fault-injection test is absent from the inspected test suite.
 5. **Partial TaskPlan materialization can silently omit prerequisite edges.** `MaterializeRequest.task_keys` explicitly supports subset materialization. `materialize_plan` builds `key_to_task` from already materialized tasks and tasks created in the current selection, but when a selected task depends on a task that is neither already materialized nor selected, the dependency loop simply skips the edge (`if let Some(dep_task)`). The selected Task is still committed without its declared prerequisite. This is a static source finding; no runtime test was run.
 6. **Human approval and lifecycle guards are predominantly application-enforced.** DesignRevision, ADRRevision, TaskPlanRevision and ImplementationBaseline have DB immutability triggers; however Design/ADR/TaskPlan identity status transitions, DesignApproval decisions, Finding transitions and cross-object relationships have no DB trigger enforcing the full state machine.
-6. **Markdown + Git canonical authority is not implemented in these domains.** DesignRevision, ADRRevision, ImplementationBaseline and TaskPlanRevision bodies/snapshots are stored in JSONB columns in PostgreSQL. This is a target-authority mismatch, not a claim that the current snapshots are corrupt.
-7. The 0010 migration header says “nine tables + one column” but enumerates ten Design tables (items 1–10) plus the Task column. The actual schema is ten Design tables + one Task column; 0011 adds two Plan tables.
+7. **Markdown + Git canonical authority is not implemented in these domains.** DesignRevision, ADRRevision, ImplementationBaseline and TaskPlanRevision bodies/snapshots are stored in JSONB columns in PostgreSQL. This is a target-authority mismatch, not a claim that the current snapshots are corrupt.
+8. The 0010 migration header says “nine tables + one column” but enumerates ten Design tables (items 1–10) plus the Task column. The actual schema is ten Design tables + one Task column; 0011 adds two Plan tables.
 
 ## 2. Database schema integrity matrix
 
