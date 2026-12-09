@@ -149,7 +149,7 @@ All six follow-up records below are **Proposed / Not Authorized**. Their registr
 
 | Task | Type | Current state |
 |---|---|---|
-| [DEV-TASK-027-FOLLOWUP-01 — RUNTIME-02 Independent Review](DEV-TASK-027-FOLLOWUP-01-runtime02-independent-review.md) | REVIEW + VALIDATION + DOCUMENTATION | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-01 — RUNTIME-02 Independent Review](DEV-TASK-027-FOLLOWUP-01-runtime02-independent-review.md) | REVIEW + VALIDATION + DOCUMENTATION | Proposed · Authorized (read-only) |
 | [DEV-TASK-027-FOLLOWUP-02 — SEM-Backed Runtime Verification](DEV-TASK-027-FOLLOWUP-02-sem-backed-runtime-verification.md) | VALIDATION + ANALYSIS + DOCUMENTATION | Proposed · Not Authorized |
 | [DEV-TASK-027-FOLLOWUP-03 — Delivery Lifecycle Contract](DEV-TASK-027-FOLLOWUP-03-delivery-run-lifecycle-contract.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed · Not Authorized |
 | [DEV-TASK-027-FOLLOWUP-04 — Accepted Delivery Run Terminalization](DEV-TASK-027-FOLLOWUP-04-accepted-delivery-run-terminalization.md) | IMPLEMENTATION + VALIDATION + REVIEW | Proposed · Not Authorized |
