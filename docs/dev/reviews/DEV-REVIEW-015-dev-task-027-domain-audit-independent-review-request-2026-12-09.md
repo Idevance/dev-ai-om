@@ -42,6 +42,8 @@ Do not accept the task merely because the reports are internally consistent or l
 - [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md)
 - [Team / Product / Project Ownership and Authorization Boundary Audit](../../capabilities/audits/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md)
 - [Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md)
+- [Issue / Risk / Blocker / Task Revision / Goal Schema Audit](../../capabilities/audits/DEV-TASK-027-ISSUE-RISK-BLOCKER-TASK-REVISION-GOAL-SCHEMA-AUDIT-2026-12-09.md)
+- [TaskRun / Delivery / Issue-Risk Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-ISSUERISK-AUTHORIZATION-AUDIT-2026-12-09.md)
 - [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
 
@@ -134,6 +136,19 @@ Do not accept the task merely because the reports are internally consistent or l
 - Two Outbox implementation defects remain unchanged.
 - Core schema audit is bounded, not exhaustive.
 - DEV-TASK-027 remains In Progress until independent review and all remaining task gates are resolved.
+
+
+
+### G. TaskRun / Delivery integrity and Issue-Risk authorization
+
+1. Verify TaskRun's composite tenant/project and project/task FKs, partial unique active-run indexes and attempt-number uniqueness. Do not overstate TaskRun as lacking ownership guards.
+2. Verify TaskRunRepository's Run FK and Project/Repository composite FKs; determine whether a row can pair a Run from Project A with a repository snapshot from Project B because `(run_id,project_id)` is not composite-bound.
+3. Verify TaskRepositoryCommit's project/run/repository/tenant composite FKs, per-run repository uniqueness and ON DELETE RESTRICT; assess the missing FK to the matching TaskRunRepository snapshot and the compensating `submit_delivery` checks.
+4. Verify TaskRunFailure, TaskRunCleanup, TaskRunExecutionAuthorization and TaskRunEvent ownership/reference/immutability boundaries; distinguish deliberate no-FK event-ledger design from accidental omissions.
+5. Verify delivery manifest view semantics and API visibility checks on project, task and run read routes.
+6. **Priority adversarial check:** Issue/Risk/Blocker ID-scoped transitions appear to omit `require_project_visible`, unlike create/list handlers. Reproduce with two Projects in one Tenant and a human principal who belongs only to Project A attempting to resolve/cancel an Issue, mitigate/close a Risk, and clear a Blocker in Project B. Confirm whether human-principal-only + tenant-scoped object lookup permits mutation.
+7. Verify existing tests reject Agent principals but do not cover same-Tenant non-member human mutation; inspect any route-level tests elsewhere before claiming test absence.
+8. Give IRBA-01 an explicit severity and required fail-closed correction. Do not implement it as part of this review or DEV-TASK-027.
 
 ## 5. Review output template
 
