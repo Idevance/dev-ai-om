@@ -15,6 +15,8 @@
 
 
 
+| [DEV-TASK-040 — KB Independent Service and Repository Boundary Design](DEV-TASK-040-kb-independent-service-repository-design.md) | **In Progress** | Authorized (documentation/design only) | [Boundary V1](../../designs/KB-INDEPENDENT-SERVICE-AND-REPOSITORY-BOUNDARY-V1.md); [DEV-PLAN-010](../plans/DEV-PLAN-010-kb-service-and-repository-separation-v1.md); branch `docs/kb-independent-service-boundary-v1` | Independent review and Owner acceptance; no implementation authority |
+
 ## In Review
 
 | Task | Status | Authorization | Review / acceptance gate |
@@ -50,6 +52,13 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 | [DEV-TASK-033 — Product Cognition Product-Scope Design](DEV-TASK-033-product-cognition-product-scope-design.md) | DEV-TASK-031 |
 | [DEV-TASK-034 — Project Cognition Domain and Bootstrap Design](DEV-TASK-034-project-cognition-domain-and-bootstrap-design.md) | DEV-TASK-031 + DEV-TASK-027; does not activate DEV-TASK-028 |
 | [DEV-TASK-035 — KB Authority and Team-Sharing Design](DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md) | DEV-TASK-031 + DEV-TASK-030 + DEV-TASK-027 |
+| [DEV-TASK-041 — KB Public Contract and Boundary Closure](DEV-TASK-041-kb-public-contract-and-boundary-closure.md) | DEV-TASK-035/031/027/030/036 closure; reconcile upstream decisions |
+| [DEV-TASK-042 — KB Repository and Service Foundation](DEV-TASK-042-kb-repository-and-service-foundation.md) | DEV-TASK-041 accepted + explicit repository creation authorization |
+| [DEV-TASK-043 — Extract KB Domain from AI-PM](DEV-TASK-043-kb-domain-extraction-from-ai-pm.md) | DEV-TASK-041 + DEV-TASK-042 + fresh source audit |
+| [DEV-TASK-044 — KB Git Canonical Content and Database Projections](DEV-TASK-044-kb-git-canonical-content-and-projections.md) | DEV-TASK-041–043 accepted |
+| [DEV-TASK-045 — KB Data Migration and Legacy Knowledge Classification](DEV-TASK-045-kb-data-migration-and-legacy-classification.md) | DEV-TASK-044 + validated Team ownership map + explicit cutover approval |
+| [DEV-TASK-046 — Integrate AI-PM as a KB Service Consumer](DEV-TASK-046-ai-pm-kb-consumer-integration.md) | DEV-TASK-041–045 accepted or explicitly dispositioned |
+| [DEV-TASK-047 — KB Operations, Security and Cutover Validation](DEV-TASK-047-kb-operations-security-and-cutover-validation.md) | DEV-TASK-042–046; separate deployment approval |
 | [DEV-TASK-036 — Cross-Repository Integration Contracts](DEV-TASK-036-cross-repository-integration-contracts-design.md) | Refresh DEV-TASK-002/003/004/006 baselines and reconcile Domain Object boundaries |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DEV-TASK-031 + DEV-TASK-032 + DEV-TASK-036 |
 | [DEV-TASK-028 — Project Cognition Bootstrap / Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | Remains inactive until its explicit reactivation gate is met |
