@@ -38,7 +38,7 @@ Do not accept the task merely because the reports are internally consistent or l
 - [Outbox Producer Payload vs Wire Contract Matrix](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md)
 - [Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md)
 - [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
-- [Outbox runtime evidence report](../../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
+- [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
 
 ### 2.3 Existing review records — scope distinction
 
