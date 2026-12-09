@@ -95,7 +95,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-036 — Cross-Repository Integration Contracts Design](DEV-TASK-036-cross-repository-integration-contracts-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | **Proposed · Not Authorized**；刷新 ai-pm/SEM/Runner/Artifact/MCP 协议与集成基线 |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | **Proposed · Not Authorized**；依赖 Domain Object、WorkPackage 与跨仓契约基线 |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership & Team-wide Collaboration](DEV-TASK-038-team-collab-greenfield-implementation.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized**；ai-pm#55 仍为 Open / unmerged，精确 HEAD 以实时 PR 为准；合并仍需独立审查及 Owner 授权 |
-| [DEV-TASK-039 — Normalize Task Lifecycle Records and Status Views](DEV-TASK-039-task-lifecycle-normalization.md) | DOCUMENTATION + VALIDATION | **In Progress · Authorized** — normalize legacy Task metadata and reconcile status views |
+| [DEV-TASK-039 — Normalize Task Lifecycle Records and Status Views](DEV-TASK-039-task-lifecycle-normalization.md) | DOCUMENTATION + VALIDATION | **In Review · Authorized** — metadata/register/board normalized; Owner confirmation of missing DEV-TASK-009/015 records remains |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
