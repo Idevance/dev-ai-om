@@ -12,8 +12,8 @@
 | [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; PC/ProjC/KB implementation baseline at ai-pm master `1e85c77d`; Outbox runtime evidence recorded at pinned baseline: 32/32 tests pass, unsupported-version coverage absent, two known gaps unchanged | Complete remaining domain-table and REST/frontend/SDK parity audit; independently review DR-PA-04/OPEN-6 and TaskPlan baseline/approval findings; reproduce RepoImport in-flight cancellation race; reconcile migration ledger 0023–0062; add Outbox runtime producer-schema/replay/unknown-version tests; independent review; final extraction decision package; dogfooding closeout |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`, Open/unmerged and mergeable; PA-07/PA-08 SUCCESS, Linux full-test shards 1–4 all SUCCESS; Frontend queued due runner infrastructure; SECURITY-05 exact-head independent review PASS; Goal test fixture correction recorded in DEV-TASK-040 | Complete DEV-TASK-043 exact-head review; reconcile design questions (DEV-TASK-041/042); Owner acceptance and separate merge authorization |
 | [DEV-TASK-043 — PR #55 Exact-Head Independent Final Review](DEV-TASK-043-pr55-independent-final-review.md) | **In Progress** | Authorized (read-only review/documentation only) | Exact baseline `413d2fffcf568a8e51d43f077c7b198f08b134cc`; 326 changed files; P1 API-key/service/unknown Team-wide authority finding recorded in DEV-TASK-044 | Complete endpoint inventory and critical-path review; stop/re-baseline if PR head changes |
-| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | **In Review** | Authorized (read-only design only) | REST API-key/service/unknown tokens can resolve to same human principal; Team, Team Onboarding, Team LLM, Product and Project paths discard `auth_mode` / use `is_admin`; Design Proposal V1 ready for Owner review | Owner decisions on Product Owner admin scope and TrustedHuman/ExplicitGrant application before any Fix |
-| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | **In Review** | Authorized (read-only design only) | V1 one-Team-per-Tenant constraint confirmed; manager helpers still treat Project Member Owner as manager; Design Proposal V1 recommends responsibility-only Project Member role | Owner decision on Project Member Owner authority before any Fix |
+| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | **Accepted** | Owner-approved design | P1 Team-wide channel boundary; Product Owner retains narrow human-only administration; typed CallerScope required | Activate child DEV-TASK-046/047/048 before execution |
+| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | **Accepted** | Owner-approved design | Project Member Owner is responsibility-only; Project settings administered by owning-Team Owner; V1 single-Team constraint documented | Activate child DEV-TASK-049 before execution |
 | [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | 2026-12-09 live refresh/reconciliation accepted and archived in `result/DEV-TASK-022/`; V1.2 remains Draft candidate; ODR-01…07 unresolved | Owner disposition of ODR-01…07; upstream SEM/Runner gates per ledger §12.6; later design closure/review |
 
 
@@ -89,3 +89,18 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 | [DEV-TASK-027-FOLLOWUP-04 — Accepted Delivery Run terminalization](DEV-TASK-027-FOLLOWUP-04-accepted-delivery-run-terminalization.md) | Proposed · Not Authorized | Implementation only after FOLLOWUP-03 contract approval and separate activation |
 | [DEV-TASK-027-FOLLOWUP-05 — Rework TaskReady re-dispatch](DEV-TASK-027-FOLLOWUP-05-rework-taskready-redispatch.md) | Proposed · Not Authorized | Implementation only after FOLLOWUP-03 contract approval and separate activation |
 | [DEV-TASK-027-FOLLOWUP-06 — Lifecycle regression and closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md) | Proposed · Not Authorized | Depends on review, approved contract, implementation/review of 04/05 and SEM verification where available |
+
+
+## DEV-TASK-044 remediation children (Proposed / inactive)
+
+| Task | Status | Dependency / gate |
+|---|---|---|
+| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | Proposed · Not Activated | Parent design accepted; explicit activation required |
+| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | Proposed · Not Activated | Depends on DEV-TASK-046; explicit activation required |
+| [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | Proposed · Not Activated | Depends on 046/047; exact-head independent review |
+
+## DEV-TASK-045 remediation child (Proposed / inactive)
+
+| Task | Status | Dependency / gate |
+|---|---|---|
+| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | Proposed · Not Activated | Parent design accepted; DEV-TASK-044 channel boundary applies; explicit activation required |
