@@ -74,3 +74,18 @@ Not authorized: merge, production access, shared database DDL/DML, reset/recreat
   - A separate known network-dependent `e2e_flow` GitLab limitation remains distinct from these fixture failures.
 - The PA-08 result is a real exact-head failing check, not a green CI result. Do not attribute the four failures to environment-only behavior without a base/head comparison.
 - No merge, release, deployment, production/shared database operation or source change was performed during this refresh. DEV-TASK-038 remains In Progress / Authorized; merge still requires independent review and explicit Owner authorization.
+
+
+### Exact-head CI failure triage — 2026-12-09
+
+At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `48165942573` has 8 failing integration tests in addition to the independent rustfmt check failure:
+
+- `pm-ai::plan_decomposition`: 4 tests fail when Requirement confirmation receives `Forbidden("this action requires an active human member of the project's owning team")`.
+- `pm-ai::discovery_writeback`: 4 tests fail for the same reason.
+- `pm-infrastructure::kb_pc_repo_flows::confirmation_loop_publishes_versions_across_commits`: 1 test fails for the same reason. (The PA-08 run reports this test once; count the exact failed-test list from the run output, not inferred from historical nextest totals.)
+- The common cause is test-fixture identity, not a production authorization defect: the affected fixtures create/use a synthetic human and a Project Member row, but do not add that principal as an active `core.team_member` of the Project's owning Team. The new governance rule correctly requires an active human Team Member. Fix the fixtures; do not weaken `ensure_governance_authorized`.
+- Relevant fixture locations: `crates/pm-ai/tests/plan_decomposition.rs::fixture`; `crates/pm-ai/tests/discovery_writeback.rs::fixture`; `crates/pm-infrastructure/tests/kb_pc_repo_flows.rs::seed_project` / confirmation-loop setup. The latter currently inserts only `core.project_member` for `SEED_PRINCIPAL`.
+- `migrations/0038_org_model_phase1.sql` defines `core.team_member(team_id, principal_id, tenant_id, role)`; valid role is `owner` or `member`. Use `member` for these synthetic test principals unless a test specifically exercises Team Owner behavior.
+- `public-registry-build` also fails the changed-file `rustfmt --check`; format only the reported changed Rust files and rerun the exact check.
+- PA-07 succeeds. Frontend CI run `48165942586` was cancelled, not passed.
+- This triage is source/log analysis only; no production authorization logic or source code was modified.
