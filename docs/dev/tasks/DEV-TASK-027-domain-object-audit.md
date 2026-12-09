@@ -304,7 +304,7 @@ Milestone currently has only id/project/name/planned_at/status/revision/tenant. 
 - [x] Typed responsibility tables are justified; do not overload Project Owner, Approver Grant, Task Assignee, Product/Team membership or PA-05 generic relations.
 - [x] WorkPackage and relationship schema must be additive and project/tenant scoped.
 - [x] New delivery Task → Primary WorkPackage enforcement requires a staged rollout because existing Task rows and creation DTOs have no WorkPackage field. Historical and administrative Task paths remain nullable; all new delivery producers must be upgraded before hard enforcement.
-- [ ] Complete API/REST/MCP/internal Task creation producer inventory and classify administrative vs delivery Task creation.
+- [x] Complete API/REST/MCP/internal Task creation producer inventory and classify administrative vs delivery Task creation; no explicit administrative producer or exception discriminator exists in the pinned baseline.
 - [ ] Finish field-level Outbox payload/replay/integration audit.
 - [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
 
@@ -471,3 +471,18 @@ Executed under the execution handoff authorizing read-only test execution agains
 - [ ] Produce the final extraction/no-extraction decision package and dogfooding closeout.
 
 Audit conclusion: Requirement Accountable Owner is absent as a first-class concept at source baseline `1e85c77d`; creator/editor/confirmer/approver/Task assignee and association actors are distinct and must not be overloaded. Milestone remains a project phase/acceptance object; `SignAcceptance` is milestone-level and human-only. No implementation or schema change is authorized by these findings.
+
+
+### 2026-12-09 Task producer and transport contract tranche
+
+- [x] Enumerate the four physical Task-row creation implementations and five business producer paths: shared application writer (human REST + Discovery), ProjectCommand single, ProjectCommand batch (including repository import proposal/apply), and approved TaskPlan materialization.
+- [x] Confirm no MCP Task creation tool is registered; MCP Task surface is read/list/claim/context/execution/reporting.
+- [x] Classify all inspected production writers as delivery Task paths; no dedicated administrative Task producer or explicit administrative-purpose discriminator was found. Do not infer administrative exception from actor, assignee, Requirement, Milestone or repository absence.
+- [x] Compare bounded Task/Requirement/Milestone REST serde DTOs, MCP tool args/read context, ProjectCommand/TaskDraft/PlanTaskDraft internal contracts and workspace SDK ownership.
+- [x] Record the matrix in [DEV-TASK-027 Task Producer and Transport Contract Matrix](../../capabilities/audits/DEV-TASK-027-TASK-PRODUCER-AND-TRANSPORT-CONTRACT-MATRIX-2026-12-09.md).
+- [ ] Complete exhaustive API-wide REST route/response and frontend TypeScript parity matrix; current report is bounded to the affected domain surfaces and Task producers.
+- [ ] Complete per-table/column/FK/CHECK/trigger/Rust type/write-path reconciliation across all domain tables.
+- [ ] Complete full per-event producer payload-vs-wire schema and replay/unknown-version test matrix (source mismatches are catalogued; runtime evidence has negative unknown-version coverage).
+- [ ] Complete independent review of the full audit package and final extraction/no-extraction decision package.
+
+Key finding: Task creation is not a single funnel. The shared `pm_write::create_task` covers REST and Discovery only; command single/batch and TaskPlan materialization directly insert `delivery.task`. A future Primary WorkPackage invariant must cover all writers through one shared transaction-safe application boundary or equivalent enforced port. No implementation change is authorized.
