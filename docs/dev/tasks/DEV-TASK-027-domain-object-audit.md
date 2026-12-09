@@ -721,3 +721,13 @@ This follow-up does not authorize source changes, cherry-picking, PR merge, rele
 **Observed attribution semantics:** for a CPK Delivery submission, the durable audit row identifies the Project execution principal (`dev_agent`) as `actor_id`, marks the channel as `client_credential` / `cpk`, and records the device ID. Because the CPK HumanActor has no identity row, `actor_identity_id` is NULL. The credential owner's principal ID is not directly persisted in this Delivery audit row. For an interactive JWT, the audit similarly records the Project execution principal as `actor_id`, with the authenticated human identity ID and auth mode as attribution columns.
 
 This is a traceable machine-vs-interactive distinction, but it is not a durable owner-principal attribution for CPK submissions. Whether that is sufficient is a business/audit semantics question: the audit contract currently describes the execution principal as actor and the credential identity/channel as attribution. The independent reviewer should determine whether historical owner-principal attribution is required or whether stable device ID + channel is the intended contract. Static only; no runtime reproduction yet. No source change is authorized.
+
+### Protected MCP decision channel — pinned-baseline gap
+
+A further static check at the pinned baseline confirms the specific MCP gap described by DEV-TASK-038-SECURITY-05:
+
+- `confirm_document_proposal` and `veto_document_revision` call `ensure_member`, then pass `caller.human.principal_id` to the knowledge proposal service. They do not inspect `caller.human.auth_mode` or require an interactive channel at the MCP tool boundary.
+- The CPK authentication branch in `apps/pm-api/src/auth.rs` constructs that caller principal from `resolved.owner_principal_id`, with `auth_mode="client_credential"` and `identity_id=None`.
+- Thus, at this pinned baseline, an owner CPK reaches the protected MCP decision service as the owner's principal; a domain-level `principal.kind='human'` check alone cannot distinguish it from the owner's interactive JWT.
+
+This is a source-level gap, not a runtime reproduction. DEV-TASK-038 reports a branch-level channel gate for this path; PR #55 remains a separate, unmerged evidence line until verified otherwise. The gap is recorded for audit/review and is not authorized for implementation under DEV-TASK-027.
