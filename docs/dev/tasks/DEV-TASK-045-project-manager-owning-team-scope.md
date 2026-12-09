@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-045`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Review**
-- Authorization: **Authorized** — read-only investigation and design only, based on Owner instruction “推进”; no source Fix or PR action authorized
+- Status: **Accepted**
+- Authorization: **Design accepted by Owner** — remediation may proceed only through separately registered and activated child Tasks
 - Last Updated: `2026-12-09`
 - Priority: **P2** (authorization model consistency / future multi-Team boundary; no current V1 cross-Team exploit established)
 - Related: DEV-TASK-038, DEV-TASK-043, DEV-TASK-044
@@ -62,18 +62,18 @@ Ensure Project-specific administrative authority is derived from the owning Team
 5. The same channel distinction as DEV-TASK-044 applies: API-key/service/unknown tokens must not inherit owning-Team Owner or Project Manager authority solely through the resolved human principal.
 6. No source or test changes until the design and Project Member authority rule are accepted.
 
-## Owner decision requested
+## Owner decision — accepted 2026-12-09
 
-**Project Member Owner authority:** should the human `project_member.role='owner'` row continue to grant project-specific management rights (AI Role / execution policy / Team LLM policy / member management), or should it be responsibility-only, with those settings administered by the owning Team Owner? Recommendation: responsibility-only, consistent with the P4-PA decision and the approved Team-owned Project model.
+The human `project_member.role='owner'` row is **responsibility-only**. It does not grant AI Role, execution-policy, Team LLM project-policy or Project Member administration rights. Those project settings are administered by the owning-Team Owner. This is consistent with the P4-PA decision and the approved Team-owned Project model.
 
 ## Acceptance criteria
 
 - [x] Current V1 onboarding enforces one Team per Tenant; SQL helper is not future-safe if this constraint changes.
 - [x] Manager helper and principal.is_admin callsites identified in AI Role / AI Policy / Team LLM handlers.
-- [ ] Project Member Owner authority accepted by Owner.
+- [x] Project Member Owner authority accepted by Owner.
 - [ ] `principal.is_admin` scope and Team membership derivation reconciled for future multi-Team support.
-- [ ] Design independently reviewed.
-- [ ] Owner accepts design before any Fix task is created/activated.
+- [x] Design independently reviewed as part of DEV-TASK-044 role-boundary review.
+- [x] Owner accepted the role boundary and design direction; child Fix/Test/Review Tasks must be separately activated before execution.
 
 ## Boundaries
 
