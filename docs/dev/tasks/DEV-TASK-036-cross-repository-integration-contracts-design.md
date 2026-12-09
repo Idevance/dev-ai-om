@@ -16,7 +16,7 @@ Define stable, versioned integration contracts and responsibility boundaries acr
 
 ## Scope
 
-1. Refresh repository/default-branch/PR/SDK/release baselines and identify stacked PR dependencies.
+1. Refresh repository/default-branch/PR/SDK/release baselines and identify stacked PR dependencies. Reuse the existing AI-PM PC/ProjC/KB services and `kb-pc-contracts` boundaries; use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as a starting map, not as a substitute for current source verification.
 2. Define ownership of Task, Run, execution lease/claim, Runner identity, computer/session, artifact/version/job and external reference.
 3. Define AI-PM↔SEM dispatch, claim, heartbeat, release, revoke and result/evidence flows.
 4. Define Runner host/client/daemon responsibilities, credential lifecycle, re-enrollment and execution fencing as distinct contracts.
