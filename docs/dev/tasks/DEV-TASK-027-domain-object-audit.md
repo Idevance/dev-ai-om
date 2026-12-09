@@ -79,7 +79,7 @@ Do not create a WorkPackage merely to complete a diagram. Create one when there 
 - [x] Existing KB / PC / ProjC authority boundaries and key lifecycle rules inspected.
 - [x] SEM and Artifact domain ownership boundaries and representative model types inspected.
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
-- [ ] Reconcile the exact post-squash migration set at the pinned source baseline (0001_baseline.sql + all active post-baseline migration files); update the migration ledger and verify the SQLx migrator input. The historical “62 files 0001–0062” count is superseded and is not the current inventory.
+- [x] Enumerate and fetch-verify all 62 active migration files at the pinned source baseline: 0001_baseline.sql (squashed historical baseline) + numbered migrations 0002–0062; record the exact file list in [DEV-TASK-027 Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md).
 - [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
 - [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
@@ -538,7 +538,8 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 - [x] Reconcile ProjC migrations 0025/0026/0030/0034/0035/0036/0037 and current PK/FK/UNIQUE/trigger inventory.
 - [x] Correct the stale historical ProjC “zero PK / zero FK” statement: current source has 18 PKs, 19 UNIQUE constraints and 79 FK edges; intentional four PC-only relationship guards are registered as D-3 exceptions.
 - [x] Record current content-authority and Team/Project/Product scope mismatches.
-- [ ] Reconcile the active post-squash migration directory against docs/reference/ai-pm-migration-ledger.md and SQLx compile-time migrator input; prior “62 files 0001–0062” count is obsolete.
+- [x] Verify the active migration inventory is 62 files: squash baseline 0001 + incremental 0002–0062; the number is correct, but the old-chain interpretation is not.
+- [ ] Reconcile docs/reference/ai-pm-migration-ledger.md §0.2 with active migration files 0023–0062 and verify SQLx compile-time migrator input against the exact inventory.
 - [ ] Complete adversarial tests for KB application-only tenant/project scope guards and all remaining schema/write-path guards.
 - [ ] Continue full remaining-domain table/column/constraint/trigger/write-path reconciliation across all 16 schemas.
 
