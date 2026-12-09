@@ -135,3 +135,19 @@ DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-
 - [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.0](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md) — Proposed technical specification; independent review and Owner approval required before implementation.
 
 DEV-TASK-030 已由 Owner 于 2026-12-09 授权激活；实现必须从 ai-pm#55 当前 head 分支继续，不得改写既有 PR 历史。PR 合并、生产/共享数据库操作、清库、部署与发布均不在本 Task 授权内。
+
+
+## DEV-TASK-027 Delivery lifecycle follow-up series
+
+All six follow-up records below are **Proposed / Not Authorized**. Their registration does not authorize dispatch or implementation.
+
+| Task | Type | Current state |
+|---|---|---|
+| [DEV-TASK-027-FOLLOWUP-01 — RUNTIME-02 Independent Review](DEV-TASK-027-FOLLOWUP-01-runtime02-independent-review.md) | REVIEW + VALIDATION + DOCUMENTATION | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-02 — SEM-Backed Runtime Verification](DEV-TASK-027-FOLLOWUP-02-sem-backed-runtime-verification.md) | VALIDATION + ANALYSIS + DOCUMENTATION | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-03 — Delivery Lifecycle Contract](DEV-TASK-027-FOLLOWUP-03-delivery-run-lifecycle-contract.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-04 — Accepted Delivery Run Terminalization](DEV-TASK-027-FOLLOWUP-04-accepted-delivery-run-terminalization.md) | IMPLEMENTATION + VALIDATION + REVIEW | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-05 — Rework TaskReady Re-Dispatch](DEV-TASK-027-FOLLOWUP-05-rework-taskready-redispatch.md) | IMPLEMENTATION + VALIDATION + REVIEW | Proposed · Not Authorized |
+| [DEV-TASK-027-FOLLOWUP-06 — Delivery Lifecycle Regression and Closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md) | VALIDATION + REVIEW + DOCUMENTATION | Proposed · Not Authorized |
+
+Dependency sequence: FOLLOWUP-01 / 02 → FOLLOWUP-03 → FOLLOWUP-04 + 05 → FOLLOWUP-06. FOLLOWUP-04 and FOLLOWUP-05 solve distinct defects; both are required for the rework lifecycle to be considered closed. The overall DEV-TASK-027 remains In Progress.
