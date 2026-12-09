@@ -112,8 +112,8 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-041 — MCP Protected-Decision Permission Mapping Reconciliation](DEV-TASK-041-mcp-protected-decision-permission-mapping.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — investigate mapping/comment contract; no behavior change authorized |
 | [DEV-TASK-042 — Knowledge Confirmation Owning-Team Authority Consistency Audit](DEV-TASK-042-knowledge-confirmation-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — audit application-service and REST/MCP authorization parity |
 | [DEV-TASK-043 — PR #55 Exact-Head Independent Final Review](DEV-TASK-043-pr55-independent-final-review.md) | REVIEW + VALIDATION + DOCUMENTATION | **In Progress · Authorized** — read-only exact-head review at `413d2fff`; P1 machine-credential Team authority finding registered as DEV-TASK-044 |
-| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **In Review · Authorized (read-only design only)** — P1 REST API-key/service/unknown channels may inherit Team-wide authority; Design Proposal V1 ready for Owner decision; Fix not authorized |
-| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **In Review · Authorized (read-only design only)** — P2 manager lookup is Tenant-wide; V1 single-Team constraint documented; Project Member Owner authority proposal ready for Owner decision |
+| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Accepted · Owner-approved design** — P1 machine-channel Team-wide authority boundary; Product Owner retains narrow human-only administration; child implementation/test/review Tasks registered |
+| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Accepted · Owner-approved design** — P2 Project Member Owner is responsibility-only; owning-Team Owner administers Project settings; child implementation Task registered |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
@@ -157,3 +157,18 @@ All six follow-up records below are **Proposed / Not Authorized**. Their registr
 | [DEV-TASK-027-FOLLOWUP-06 — Delivery Lifecycle Regression and Closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md) | VALIDATION + REVIEW + DOCUMENTATION | Proposed · Not Authorized |
 
 Dependency sequence: FOLLOWUP-01 / 02 → FOLLOWUP-03 → FOLLOWUP-04 + 05 → FOLLOWUP-06. FOLLOWUP-04 and FOLLOWUP-05 solve distinct defects; both are required for the rework lifecycle to be considered closed. The overall DEV-TASK-027 remains In Progress.
+
+
+### DEV-TASK-044 remediation children (registered / inactive)
+
+| Task | Type | Current state |
+|---|---|---|
+| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | IMPLEMENTATION | Proposed · Not Activated |
+| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | Proposed · Not Activated |
+| [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | INDEPENDENT REVIEW + VALIDATION | Proposed · Not Activated |
+
+### DEV-TASK-045 remediation child (registered / inactive)
+
+| Task | Type | Current state |
+|---|---|---|
+| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | IMPLEMENTATION + TEST | Proposed · Not Activated |
