@@ -10,6 +10,40 @@ KB manages reusable knowledge assets and their provenance. Its conceptual scope 
 
 KB is not the same thing as Product Cognition (PC) or Project Cognition (ProjC). A product capability belongs to PC; repository and technology facts belong to ProjC; reusable documents and memories belong to KB. Requirements, ADRs and Tasks retain their own domain ownership even when they are indexed or referenced by KB.
 
+## Operating profile and scale
+
+**Owner-provided working principle (2026-12-09; design input to be validated, not yet a frozen storage decision):**
+
+- KB is **read-heavy and append-heavy, with relatively few modifications**. It is expected to grow into a large, long-lived historical knowledge corpus.
+- PC and ProjC are **add / revise / read** domains: their structured cognition changes more frequently as product intent and project technical reality evolve.
+- KB must optimize for preserving, locating, citing and comparing accumulated history. A correction or new understanding should normally add a new source/document revision/memory revision or an explicit supersession relationship, not erase or silently rewrite prior knowledge.
+- PC and ProjC must support frequent governed changes through immutable revisions, proposals, human decisions and published snapshots. “Frequently modified” means frequent new revisions, not in-place mutation of published facts.
+- KB's scale means retrieval, indexing, deduplication, ingestion idempotency, retention, authority filtering and historical/current separation are first-class architectural concerns, not later UI enhancements.
+
+This profile does **not** yet decide partitioning, archival tiers, retention/deletion policy, vector activation, or a specific database/storage engine. Those require measured corpus size, file-size distribution, query patterns, retention/legal requirements and operational evidence.
+
+## Historical architecture: llm_wiki to the current hybrid
+
+The original KB direction was influenced by **llm_wiki**. The historical AI-PM design record dated 2026-11-09 shows that the architecture evolved toward a hybrid rather than a literal copy of llm_wiki:
+
+1. **Knowledge production borrowed llm_wiki's operating loop:** ingest, index and lint; preserve immutable raw sources; incrementally process by content hash; generate navigable knowledge and detect stale, orphaned or conflicting material.
+2. **Retrieval borrowed PageIndex's hierarchical navigation model:** document/section hierarchy, anchors and bounded evidence retrieval, with keyword/full-text retrieval and later optional vector channels.
+3. **Governance remained AI-PM-native:** generated material lands as draft/candidate revisions and proposals, then passes human confirmation; LLMs must not directly overwrite source files or publish formal cognition.
+4. **Version history was a deliberate differentiator:** the design explicitly rejected flattening successive versions of policies/instructions into one wiki page. A stable document/family identity and append-only revisions preserve superseded history; ordinary current retrieval should prioritize the current published revision, while historical retrieval must remain possible when requested.
+5. **Structured cognition remains separate:** KB retains sources, extracted documents and reusable memory; product meaning and technical project facts are proposed into PC and ProjC respectively, each under its own lifecycle and authority.
+
+Historical reference: AI-PM `docs/architecture/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md` (2026-11-09; recorded as a selection/decision draft, not proof that every proposed operation was implemented). The design's intended mapping was Original Sources → `kb.source`, extracted/wiki-like content → `kb.document_revision`, structured knowledge → `kb.memory` and governed PC/ProjC candidates. It also called for an index/catalog view and lint operations; current code evidence does not establish that the full llm_wiki-style ingest/index/lint loop or a complete Wiki page/catalog workflow is operational.
+
+### What changed in implementation
+
+The later implementation materialized important parts of that design:
+- `kb.source` / `kb.source_project`: source identity and project association.
+- `kb.document` / `kb.document_revision`: document identity, revision lifecycle and parsed/curated content.
+- `kb.memory` / `kb.memory_revision` / `kb.memory_ref`: structured memory proposals, human review and typed references.
+- Section FTS and RetrievalPort foundations: searchable derived projections and evidence-aware retrieval.
+
+But it did **not** complete the original target end-to-end. In particular, the legacy Git-backed `ai.project_document` stack and newer PostgreSQL-content-backed `kb.document` stack coexist; extraction-to-memory generation and a complete lint/catalog loop have documented gaps; current KB Document/Memory storage remains Project-bound in the inspected master. The current section FTS implementation must not be described as a complete PageIndex or full llm_wiki replacement.
+
 ## Core model and authority
 
 | Concept | Responsibility | Authority rule |
