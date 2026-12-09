@@ -210,3 +210,22 @@ Required disposition:
 - Explicit PASS / PARTIAL / FAIL / NOT VERIFIED for DLV-SEM-01 and DLV-SEM-02.
 - No runtime claim without disposable-database evidence.
 - No source fix, migration, PR, merge, release or deployment is authorized by this review request.
+
+
+## 10. Owner-confirmed SEM / Runner / Harness / MCP authority boundary
+
+Apply the Owner-confirmed [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md):
+
+- SEM manages Runner and SEM-side execution lifecycle.
+- Runner starts/supervises Harness.
+- Harness obtains Task/context and submits results through MCP.
+- MCP decides whether a result submission is accepted under the AI-PM Delivery contract.
+- AI-PM persists accepted Delivery facts and governs Task lifecycle, review and human acceptance.
+
+Review corrections to §9:
+
+1. Do not attribute Delivery-success judgment to SEM. Trace MCP accepted submission through the AI-PM Delivery service transaction and identify the actual Run terminal writer, if any.
+2. DLV-SEM-01 remains a candidate source observation, but its ownership question is MCP → AI-PM persistence, not SEM → AI-PM business judgment.
+3. DLV-SEM-02 is not presumed to be a defect. Establish the Run event-ledger contract and classify SEM/Runner telemetry separately from AI-PM business lifecycle events.
+4. Keep Harness process exit, MCP-accepted submission and AI-PM review/human acceptance distinct. MCP acceptance is not human acceptance.
+5. Report source facts and runtime reproduction separately; no implementation authorization is granted.
