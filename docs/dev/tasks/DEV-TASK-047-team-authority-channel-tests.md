@@ -3,10 +3,12 @@
 - Task ID: `DEV-TASK-047`
 - Parent: DEV-TASK-044
 - Type: TEST + VALIDATION
-- Status: **Proposed**
-- Authorization: **Not Activated** — explicit activation required
+- Status: **Ready**
+- Authorization: **Authorized** — Owner explicitly activated DEV-TASK-046/047/049 on 2026-12-09; execution remains dependency-gated by DEV-TASK-046
+- Last Updated: 2026-12-09
+- Execution Links: ai-pm PR #55; baseline must be refreshed before test changes
 - Priority: P1
-- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`
+- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc` (historical; refresh required)
 
 ## Objective
 
@@ -37,8 +39,12 @@ Do not construct REST CPK `client_credential` tests; that credential is MCP-only
 
 ## Dependencies
 
-DEV-TASK-044 design; DEV-TASK-046 implementation; explicit child activation.
+DEV-TASK-044 design; DEV-TASK-046 implementation; explicit child activation (satisfied 2026-12-09). Begin test implementation after the corresponding DEV-TASK-046 service boundaries are finalized.
 
 ## Execution boundaries
 
-No work until Owner activates this child Task. No PR approval/merge/deployment authorization.
+Authorized for bounded test implementation and validation under this Task only. No PR approval/merge/deployment authorization.
+
+## Status log
+
+- 2026-12-09 — Proposed / Not Activated → Ready / Authorized. Owner explicitly instructed activation. Execution is authorized but sequenced after DEV-TASK-046 establishes the required caller-scope boundaries.
