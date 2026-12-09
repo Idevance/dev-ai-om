@@ -731,3 +731,7 @@ A further static check at the pinned baseline confirms the specific MCP gap desc
 - Thus, at this pinned baseline, an owner CPK reaches the protected MCP decision service as the owner's principal; a domain-level `principal.kind='human'` check alone cannot distinguish it from the owner's interactive JWT.
 
 This is a source-level gap, not a runtime reproduction. DEV-TASK-038 reports a branch-level channel gate for this path; PR #55 remains a separate, unmerged evidence line until verified otherwise. The gap is recorded for audit/review and is not authorized for implementation under DEV-TASK-027.
+
+### Runtime verification tranche — SEM failure retry integration
+
+Next runtime verification is the SEM failure / Failure Judge interaction. The pinned-baseline source trace shows SEM `MarkFailed` inserts a retryable infrastructure failure row, while Failure Judge treats any pre-existing failure row as already judged and skips retry/exhaustion. Reproduce this with disposable PostgreSQL, including the repeated five-second scan behavior and a no-preexisting-row control. See the detailed scenario and expected business outcome in the TaskRun/Delivery audit report and DEV-REVIEW-015. This remains a P1 candidate until runtime reproduction and independent review; no source implementation is authorized. DEV-TASK-027 remains In Progress.
