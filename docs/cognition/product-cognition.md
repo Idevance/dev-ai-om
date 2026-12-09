@@ -113,3 +113,14 @@ The Owner-confirmed Idevance product boundary (2026-12-09) is recorded in [Execu
 - AI-PM persists the accepted Delivery and governs Task lifecycle, review and any human acceptance.
 
 This is a product responsibility contract, not a claim that every integration path is already implemented. Process exit, MCP-accepted submission and human review/acceptance are distinct events. SEM must not become the authority for Delivery acceptance.
+
+## MCP identity channels and protected Product Cognition decisions
+
+PC workflows exposed through MCP must distinguish authenticated principal identity from the channel and actor class of the current request. A CPK may resolve to its owning human principal for attribution/authorization purposes, but it remains a machine credential; it must not inherit that owner's interactive decision authority. Caller-supplied fields such as `confirmed_by` or `vetoed_by` are not identity evidence.
+
+The intended operation split is:
+- Agents/Harness may retrieve context and prepare or submit proposals through the supported MCP contract.
+- Protected cognition decisions (confirm/veto/publish where the domain requires human approval) require a server-derived interactive-human decision context.
+- MCP acceptance of a proposal or delivery submission is not equivalent to human approval or publication.
+
+**Evidence status:** DEV-TASK-038-SECURITY-05 reports an MCP channel gate and regression tests on branch commit `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b`, PR #55, unmerged at report time. Treat this as a related branch-level implementation, not as a capability already present at DEV-TASK-027's pinned source baseline. Re-verify after merge before changing PC capability status.
