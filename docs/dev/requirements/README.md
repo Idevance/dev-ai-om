@@ -6,5 +6,6 @@
 
 - [DEV-REQ-001 — Conversation-to-Work Intelligence](DEV-REQ-001-conversation-to-work-intelligence.md) — 从项目对话中识别并治理候选 Requirement、Decision、Work Item 和 Task，保留来源与人工审批边界。
 - [DEV-REQ-002 — Repository and Task Workspace Lifecycle](DEV-REQ-002-repository-workspace-lifecycle.md) — 管理持久 Repository Clone、Task 独立 Worktree 和经 AI-PM 授权的安全回收。
+- [DEV-REQ-003 — AI Collaboration and External Execution Workflow](DEV-REQ-003-ai-collaboration-external-execution-workflow.md) — 明确 Idevance 管理协作、外部 Harness 执行、专业能力白名单、人工 Task 与 Runner 只检查不初始化。
 
 以上均为 Proposed，不代表已完成产品需求审批或实现授权。后续正式产品需求应按现有治理流程进入权威产品文档。
