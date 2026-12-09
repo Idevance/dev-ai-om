@@ -125,3 +125,19 @@ This report does not duplicate that finding or reopen the already-fixed DEV-TASK
 - No implementation fix, migration, PR, merge, release or deployment is authorized by this report.
 
 DEV-TASK-027 remains **In Progress**.
+
+
+## 7. Owner-confirmed architecture clarification (2026-12-09)
+
+The Owner clarified the responsibility chain: **SEM manages Runner; Runner starts/supervises Harness; Harness obtains Task/context and submits results through MCP; MCP decides whether the result submission is accepted under the AI-PM Delivery contract.** AI-PM persists the accepted Delivery facts and governs Task/review/human acceptance.
+
+See the canonical [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md).
+
+This changes the interpretation and review target of the findings:
+
+- **DLV-SEM-01 remains a source-level candidate, but its owner attribution is corrected.** The absence of a successful Delivery Run terminal writer in the inspected code must be checked at the MCP accepted-submission → AI-PM Delivery/Run persistence boundary. It is not a requirement for SEM to decide or write Delivery success.
+- **DLV-SEM-02 is not automatically a defect.** Independent review must establish which SEM/Runner execution lifecycle events are contractually required in AI-PM's Run event ledger and which belong to SEM/Runner telemetry. SEM state synchronization must not be conflated with AI-PM business completion.
+- Harness process exit, MCP-accepted result submission and AI-PM review/human acceptance are distinct events. MCP acceptance does not imply human acceptance.
+- The independent reviewer must inspect the actual MCP tool path and the AI-PM service transaction it invokes, then verify Run terminalization, event/outbox consequences and retry behavior against this boundary.
+
+This is an Owner-confirmed architecture clarification, not runtime reproduction. No implementation, migration, PR merge, release or deployment is authorized.
