@@ -696,3 +696,15 @@ This remains static evidence. The active-Run blockage and missing release are no
 - [x] Extend DEV-REVIEW-015 with DeliveryFailed / StartFailed and Failure Judge comparison cases.
 - [ ] Independent disposable-PostgreSQL reproduction and enumeration of any alternative production retry worker for SEM failures.
 - [ ] No implementation correction is authorized by DEV-TASK-027; any confirmed fix requires a separate bounded task.
+
+### MCP actor attribution and protected-decision channel follow-up
+
+Related evidence received from DEV-TASK-038-SECURITY-05 (branch commit `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b`, PR #55, reported unmerged):
+- MCP's server-derived caller context distinguishes interactive JWT requests from client-credential/CPK requests.
+- A CPK may resolve to its owner's principal; this must not be mistaken for an interactive human action.
+- Machine callers must remain able to perform permitted task/context retrieval and ordinary result/proposal submission, while protected confirm/veto decisions require the interactive-human channel.
+- Caller-supplied actor fields (including `confirmed_by` / `vetoed_by`) are not authoritative identity evidence.
+
+**Audit follow-up (read-only):** At the pinned DEV-TASK-027 baseline, trace the real MCP result-submission path and record (a) which server-derived actor is persisted for the accepted Delivery, (b) whether credential/channel provenance is retained or can be reconstructed, and (c) whether any result-submission operation can reach human review/confirmation transitions. Compare this with REST and the DEV-TASK-038 branch implementation. Keep static source observations separate from runtime tests. Do not import the branch's passing tests as evidence for the pinned baseline; re-run only after the change is merged or against an explicitly identified branch checkout.
+
+This follow-up does not authorize source changes, cherry-picking, PR merge, release or deployment. DEV-TASK-027 remains In Progress.
