@@ -117,6 +117,8 @@ A handoff prompt communicates existing authority; it does not grant or expand au
 Return the completed **Execution Result Intake** structure below. Include exact links/SHAs and test evidence. Redact secrets and personal data.
 
 ## 11. Return and escalation
+- Submit substantial reports/audit records/test evidence as durable artifacts and identify the proposed path `result/<TASK-ID>/` in `dev-ai-om`. Do not write to that repository unless the handoff explicitly authorizes the exact result path; otherwise return the artifact to the coordinator for review and archival.
+- Include exact source repository, branch, commit SHA, CI run/review identifiers and verification status in the result artifact index.
 - Return the report to the coordinating Project Control Session.
 - Do not mark the Task Completed or approve your own work.
 - Report blockers, failures, deviations and newly discovered work explicitly.
