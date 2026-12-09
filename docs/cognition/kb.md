@@ -38,7 +38,7 @@ Historical reference: AI-PM `docs/architecture/knowledge-services/kb-pc-knowledg
 
 The later implementation materialized important parts of that design:
 - `kb.source` / `kb.source_project`: source identity and project association.
-- `kb.document` / `kb.document_revision`: document identity, revision lifecycle and parsed/curated content.
+- `kb.document` / `kb.document_revision`: document identity, revision lifecycle and parsed/curated content; current `kb.*` stores content in PG as a known deviation from the Markdown + Git target.
 - `kb.memory` / `kb.memory_revision` / `kb.memory_ref`: structured memory proposals, human review and typed references.
 - Section FTS and RetrievalPort foundations: searchable derived projections and evidence-aware retrieval.
 
@@ -55,7 +55,33 @@ But it did **not** complete the original target end-to-end. In particular, the l
 | Memory Revision / Reference | Versioned memory and typed references | Formal review/confirmation gates control promotion |
 | Index / Section / Retrieval projection | Search and navigation acceleration | Derived, rebuildable; never replaces the authoritative body or lifecycle state |
 
-The architecture baseline describes KB document revision content and PC document revision content as authoritative bodies, with search indexes treated as derived data. PageIndex, BM25/tsvector and embeddings must not become competing content stores.
+The KB content authority target is **Markdown + Git**, with Markdown Front Matter carrying canonical document metadata. PostgreSQL is an auxiliary, derived query/operational projection: it may store parsed metadata, identifiers, hashes, Git references, workflow projections and rebuildable indexes, but it must not independently redefine canonical KB content. The inspected `kb.*` implementation physically stores revision content in PostgreSQL; this is a known acknowledged deviation from the target, not a decision that PostgreSQL is the KB content authority. PageIndex, BM25/tsvector and embeddings are derived retrieval structures and must never become competing content stores.
+
+## Markdown authority and Front Matter
+
+**Owner clarification (2026-12-09): Markdown is the sole KB content authority; the database is auxiliary for querying.** The canonical Markdown document should carry a compact, versioned YAML Front Matter header describing its identity, type and semantic metadata. An LLM or service can inspect this header to understand what the document is and whether it is relevant, then read the Markdown body and exact revision when needed. It should not need every document body to be promoted into a database-authoritative record.
+
+The database remains useful and necessary as a derived query/operational layer: parsed metadata, stable lookup keys, Git commit/blob identifiers, hashes, current pointers, processing/workflow projections, permission evaluation inputs and rebuildable section/search indexes. The DB projection must be reconcilable/rebuildable from canonical Markdown + Git and explicitly identified external workflow events. It must not silently override Markdown content or become a second primary authority.
+
+Front Matter is not itself an authorization mechanism. Project/Product references describe association or applicability, not ownership or access grants; the service must enforce access before returning a document. Binary originals remain Source/Artifact assets and are referenced by Markdown rather than replaced by Markdown text.
+
+Illustrative only (schema and fields are not frozen):
+
+```yaml
+---
+kb_schema: "1"
+id: "kbdoc_..."
+kind: "document"
+tenant: "tenant_..."
+title: "OAuth 2.0 Integration Guide"
+source_refs: ["kbsource_..."]
+project_refs: ["project_..."]
+product_refs: ["product_..."]
+tags: [identity, oauth]
+---
+```
+
+Keep stable semantic metadata in Front Matter; do not copy every mutable operational field or large ACL matrix into YAML. Separate canonical metadata from derived index columns and high-churn operational state. Git migration is not in the Phase 3 critical path, but that does not abandon the Markdown + Git target and does not permit PG/Git dual-primary writes.
 
 ## Confirmation and publication
 
