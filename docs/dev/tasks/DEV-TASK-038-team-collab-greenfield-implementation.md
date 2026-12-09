@@ -106,3 +106,13 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
   - Frontend CI run `48215066656`
 - At documentation update time all three workflows were still running; no test/CI pass is claimed yet.
 - The prior PA-08 rustfmt failure covered formatting differences across the PR's changed-file set (18 reported diff locations across existing changed Rust files). This environment has no Rust toolchain and cannot clone the repository, so rustfmt repair remains pending a capable Rust execution environment. Do not claim formatting is fixed.
+
+
+### CI results update — 2026-12-09 (HEAD dd51e4b8e7b52e56f8c297e6e386b820ec143fa3)
+
+- PA-07 run `48215066636`: unit SUCCESS; integration SUCCESS.
+- PA-08 run `48215066553`: Linux workspace doctests SUCCESS; Windows mirror lock SUCCESS; public-registry build job FAILED only at `Check Rust formatting for changed files` (build, Clippy, migration uniqueness, and Prometheus alert validation steps all SUCCESS); Linux test archive job still running at observation time.
+- Frontend CI run `48215066656`: frontend job queued at observation time.
+- The original nine Team-membership fixture failures are no longer present in the PA-07 integration job; final PA-08 Linux test archive result remains pending.
+- Formatting differences currently reported in: `apps/pm-api/tests/docproc_boundary.rs`, `intake.rs`, `pa07_reads.rs`, `pc_proposals.rs`, `pm_lists.rs`, `pm_traceability.rs`, `pm_writes.rs`, `product_domain.rs`, `project_delivery.rs`, `team_project_ownership.rs`; and `crates/pm-application/tests/bootstrap_fixture_lockdown.rs`. This list comes from the exact-head rustfmt job log.
+- No Rust toolchain is available in the current coordinator runtime and repository clone is blocked by network DNS. Formatting must be applied by an execution environment with the Rust toolchain; do not manually approximate rustfmt output.
