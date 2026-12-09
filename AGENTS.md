@@ -62,6 +62,16 @@ Every executable Task must define objective, scope/non-goals, inputs, constraint
 - Never treat a discovery/design task as implementation authorization.
 - Preserve stable Goal, Requirement, Work Item and Task identifiers.
 
+## 6. Task result and evidence archive (dev-ai-om only)
+
+- Task execution reports, independent reviews/audits, test reports and durable evidence intended for long-term project records belong under the repository-root `result/<TASK-ID>/` directory (for example, `result/DEV-TASK-030/`).
+- Keep Task contracts and governance/status records under `docs/dev/tasks/`; do not move Task definitions into `result/`. Task files should contain concise conclusions and relative links to detailed results, not duplicate long reports.
+- Each populated Task result directory must include a `README.md` index describing each artifact, its purpose, creation date, source repository/branch/commit or other provenance, verification status and relevant links. Preserve exact source SHAs for reports tied to code.
+- Executors may generate and submit result artifacts. They may write to `result/<TASK-ID>/` in this repository only when the Task handoff explicitly authorizes that exact path and operation. Such permission does not authorize changes to Task definitions, status registers, governance documents or unrelated result directories.
+- Without explicit result-directory write authorization, the Project Control Session / designated documentation maintainer reviews and archives submitted artifacts to `result/<TASK-ID>/` through the approved mainline-only workflow.
+- Never commit secrets, credentials, personal data, unredacted sensitive logs, caches, build output or unrelated temporary files. Large logs/binary artifacts may remain in approved durable external storage; record the exact link, provenance and checksum in the result index.
+- This convention applies only to `Idevance/dev-ai-om`; it does not impose a result-directory layout on implementation repositories.
+
 ## 6. Cross-repository references
 
 - Prefer permanent links to exact commits, PRs, reviews and workflow runs for evidence.
