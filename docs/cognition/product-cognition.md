@@ -10,6 +10,9 @@ Product Cognition is the structured, governed representation of what a product i
 
 **PC means Product Cognition.** It must not be used as shorthand for Project Cognition; that separate domain is ProjC.
 
+**Historical terminology:** Early AI-PM materials used PC to mean Project Cognition before Product Cognition was introduced as a separate domain. The current `pc.*` schema and current canonical abbreviation PC mean Product Cognition. The historical Project Cognition technical domain is now `projc.*` / ProjC. Legacy `ai.cognition_*` and `ai.project_knowledge` artifacts are not renamed or reclassified solely from the old abbreviation; their semantics must be determined from their date, schema and owning workflow.
+
+
 ## Product knowledge represented
 
 The current PC object taxonomy includes (subject to the canonical object-type registry):
