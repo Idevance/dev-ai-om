@@ -708,3 +708,16 @@ Related evidence received from DEV-TASK-038-SECURITY-05 (branch commit `d8f5c474
 **Audit follow-up (read-only):** At the pinned DEV-TASK-027 baseline, trace the real MCP result-submission path and record (a) which server-derived actor is persisted for the accepted Delivery, (b) whether credential/channel provenance is retained or can be reconstructed, and (c) whether any result-submission operation can reach human review/confirmation transitions. Compare this with REST and the DEV-TASK-038 branch implementation. Keep static source observations separate from runtime tests. Do not import the branch's passing tests as evidence for the pinned baseline; re-run only after the change is merged or against an explicitly identified branch checkout.
 
 This follow-up does not authorize source changes, cherry-picking, PR merge, release or deployment. DEV-TASK-027 remains In Progress.
+
+### Delivery actor attribution — pinned-baseline static result
+
+**Static source trace at `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`:**
+
+- `apps/pm-api/src/auth.rs` resolves a valid CPK into a `HumanActor` whose principal is the credential owner's principal, with `identity_id = None`, `client = "cpk"` and `auth_mode = "client_credential"`; it also injects `ClientChannel(device_id)` and a validated `DeviceClaim(device_id)`.
+- `pm-mcp::caller::authorize` uses the caller principal for Project membership, resolves the Project's `dev_agent` executor, then constructs `AuditActor` with `principal_id = dev_agent`, caller `identity_id/client/auth_mode`, and claimed device ID. The credential owner's principal ID is not copied into this `AuditActor`.
+- `pm-mcp::tools::submit_result_with` passes that `AuditActor` as `SubmitResultRequest.caller` to `submit_delivery_with`.
+- The accepted and rejected Delivery paths both call `audit_delivery`; that helper persists `actor_id`, `actor_identity_id`, `actor_client`, `actor_auth_mode` and `claimed_device_id` into `governance.audit_log` in the same transaction as the Delivery business outcome.
+
+**Observed attribution semantics:** for a CPK Delivery submission, the durable audit row identifies the Project execution principal (`dev_agent`) as `actor_id`, marks the channel as `client_credential` / `cpk`, and records the device ID. Because the CPK HumanActor has no identity row, `actor_identity_id` is NULL. The credential owner's principal ID is not directly persisted in this Delivery audit row. For an interactive JWT, the audit similarly records the Project execution principal as `actor_id`, with the authenticated human identity ID and auth mode as attribution columns.
+
+This is a traceable machine-vs-interactive distinction, but it is not a durable owner-principal attribution for CPK submissions. Whether that is sufficient is a business/audit semantics question: the audit contract currently describes the execution principal as actor and the credential identity/channel as attribution. The independent reviewer should determine whether historical owner-principal attribution is required or whether stable device ID + channel is the intended contract. Static only; no runtime reproduction yet. No source change is authorized.
