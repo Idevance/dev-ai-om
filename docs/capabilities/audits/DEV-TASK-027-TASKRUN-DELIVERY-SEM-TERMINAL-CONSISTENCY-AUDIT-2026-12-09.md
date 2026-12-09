@@ -256,3 +256,24 @@ A bounded static trace confirms that the pinned baseline's MCP protected-decisio
 - Therefore a CPK owned by a human can reach the service with that human principal. A downstream check that only requires `principal.kind='human'` cannot distinguish the CPK call from an interactive human request.
 
 This matches the gap described in DEV-TASK-038-SECURITY-05. It is a static source finding, not a runtime reproduction. The branch-level fix reported by DEV-TASK-038 must not be treated as present in this pinned baseline while PR #55 remains unmerged. This finding concerns the protected decision-channel boundary; it does not imply ordinary MCP Delivery submission should be blocked for machine callers.
+
+## Runtime reproduction specification — SEM failure / Failure Judge interaction
+
+The source trace is now specific enough to define a deterministic regression test. At the pinned baseline:
+
+- `sem_dispatch.rs::apply_sem_sync_action(MarkFailed)` transitions the Delivery Run to failed and inserts `task_run_failure(category='infrastructure', retryable=true)` with `ON CONFLICT DO NOTHING`.
+- `review/failure.rs::judge_delivery_failures` selects failed/timed_out Delivery Runs whose Task remains running, advances `finished_at` by a conditional UPDATE, then treats **any existing** `task_run_failure` row as proof that the failure was already judged and skips retry/exhaustion processing.
+- Consequently, the SEM-created infrastructure failure row is indistinguishable from a Failure-Judge-created row. The first eligible judge scan can skip the retry path; because the row remains and the Run remains failed while the Task remains running, the scan can revisit it after each five-second threshold. This is a concrete static control-flow conflict, not merely a missing event.
+
+**Required disposable-PostgreSQL reproduction:**
+1. Create a valid Project, Task in `running`, and Delivery Run in `failed` with `finished_at` older than five seconds; set a non-exhausted attempt count.
+2. Insert the same failure evidence shape as SEM sync: `category='infrastructure'`, `retryable=true`, a SEM reason code, and the matching tenant/project/run IDs.
+3. Invoke `judge_delivery_failures` once.
+4. Observe whether the Task's consecutive failure count changes and whether a replacement Delivery Run with `attempt_no + 1` and `supersedes_run_id` is created.
+5. Invoke the judge again after the scan threshold and observe whether it repeatedly claims/skips the same run without progress.
+6. Control case: repeat with no pre-existing failure row; confirm the judge inserts evidence and creates a retry (or exhausts the Task at the configured threshold).
+7. Verify no cross-Project fixture reuse and no shared/development database is touched.
+
+**Expected business behavior:** an infrastructure failure reported by SEM must enter the same retry/exhaustion decision process as other retryable Delivery failures. The presence of the SEM observation row must not be mistaken for proof that the Failure Judge has already made its business decision. A fix, if confirmed, should distinguish infrastructure observation from judge disposition or make the SEM failure path explicitly invoke the shared retry decision; the independent reviewer should not prescribe a schema change before checking existing event/evidence contracts.
+
+**Current status:** P1 candidate, static source trace confirmed; runtime reproduction and independent review pending. No source changes authorized.
