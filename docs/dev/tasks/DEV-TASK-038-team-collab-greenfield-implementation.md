@@ -9,9 +9,9 @@
 - Execution Links:
   - Implementation PR: [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55) — **Open / not merged / non-Draft**
   - Branch: `feat/team-wide-collaboration-greenfield`
-  - Exact PR head: `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`
+  - Exact PR head: `196100922dfbe89a06860218aeec00b6457a0699` (includes the separately reviewed and merged DEV-TASK-030 security follow-up)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
-  - PR metadata snapshot: 29 commits; 309 changed files; mergeable=true, mergeable_state=unstable. Mergeability is not acceptance.
+  - PR metadata snapshot (2026-12-09): 30 commits; 315 changed files; mergeable=true. Mergeability is not acceptance. Current head CI: PA-07 success; PA-08 failed; Frontend CI cancelled. PA-08 failures include `rustfmt --check` and four `pm-ai` integration tests that now receive `Forbidden("this action requires an active human member of the project's owning team")`; inspect logs and repair test fixtures/formatting on this branch. The parent PR remains unmerged.
 - Related security follow-up: [DEV-TASK-030](DEV-TASK-030-team-collab-security-boundary-closure.md), [ai-pm#56](https://github.com/Idevance/ai-pm/issues/56). DEV-TASK-030 is a separate Task and remains **Ready / Authorized** until its own security-fix implementation starts.
 - Parent design / authority: Owner instruction for `TEAM-COLLAB-GREENFIELD-001`; PR #55 implementation contract and existing execution evidence.
 
@@ -57,3 +57,20 @@ Not authorized: merge, production access, shared database DDL/DML, reset/recreat
 ## Status log
 
 - 2026-12-09: Registered the active implementation as DEV-TASK-038. PR #55 is Open, non-Draft and unmerged at exact head `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`. Status set to **In Progress** because the implementation is actively executing. Security follow-up is tracked separately by DEV-TASK-030; no merge authority is implied.
+
+
+## 2026-12-09 current-head CI reconciliation
+
+- PR #55 current head was refreshed after DEV-TASK-030 PR #57 merged into the feature branch: `196100922dfbe89a06860218aeec00b6457a0699`; base remains `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- GitHub PR snapshot: Open, non-Draft, mergeable=true; 30 commits; 315 changed files; no submitted PR reviews or review threads were returned.
+- Workflow runs at this exact head:
+  - PA-07 Blast Radius Regression: success (`48165942490`).
+  - PA-08 Registry Portability: failure (`48165942573`).
+  - Frontend CI: cancelled (`48165942586`).
+- PA-08 job logs identify:
+  - `public-registry-build`: `rustfmt --check` failure across the changed-file set.
+  - Linux full-test shards: four failing tests in `pm-ai` suites (`plan_decomposition` and `discovery_writeback`), each failing at a human Requirement confirmation with `Forbidden("this action requires an active human member of the project's owning team")`.
+  - The affected fixture helpers bootstrap a project with `FIXTURE_TEAM` but do not visibly seed the human as an active `core.team_member`; the new authorization rule now requires that membership. Confirm the common fixture contract and repair the smallest shared fixture path rather than weakening the production authorization gate.
+  - A separate known network-dependent `e2e_flow` GitLab limitation remains distinct from these fixture failures.
+- The PA-08 result is a real exact-head failing check, not a green CI result. Do not attribute the four failures to environment-only behavior without a base/head comparison.
+- No merge, release, deployment, production/shared database operation or source change was performed during this refresh. DEV-TASK-038 remains In Progress / Authorized; merge still requires independent review and explicit Owner authorization.
