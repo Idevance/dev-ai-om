@@ -6,7 +6,7 @@
 
 ## Purpose
 
-KB manages reusable knowledge assets and their provenance. Its conceptual scope includes Sources, Documents and immutable Document Revisions, Memories and Memory Revisions/References, indexing state, and links to the projects that consume knowledge.
+KB manages knowledge assets and their provenance. Its conceptual scope includes Sources, Documents and immutable Document Revisions, working-context Memories and immutable Memory Revisions/References, indexing state, and links to the projects that consume knowledge. Documents preserve durable knowledge; Memories primarily provide concise, freshness-sensitive context for ongoing work.
 
 KB is not the same thing as Product Cognition (PC) or Project Cognition (ProjC). A product capability belongs to PC; repository and technology facts belong to ProjC; reusable documents and memories belong to KB. Requirements, ADRs and Tasks retain their own domain ownership even when they are indexed or referenced by KB.
 
@@ -51,8 +51,8 @@ But it did **not** complete the original target end-to-end. In particular, the l
 | Source | Provenance and origin of knowledge | Preserve source identity and traceability |
 | Document | Stable knowledge/document identity | Document metadata and family identity are distinct from a revision's content |
 | Document Revision | Versioned body and lifecycle | Revision content is authoritative; search indexes are derived |
-| Memory | Curated reusable knowledge | Must preserve review state and provenance |
-| Memory Revision / Reference | Versioned memory and typed references | Formal review/confirmation gates control promotion |
+| Memory | Compact, short-horizon working-context summary aligned with the current situation | Must identify scope, freshness and authoritative source references; it is not a second Task/ProjC/PC status or fact authority |
+| Memory Revision / Reference | Immutable context snapshot and typed references to exact evidence | Every content change creates a new revision; human confirmation/publication controls which revision is current; superseded revisions remain historically addressable |
 | Index / Section / Retrieval projection | Search and navigation acceleration | Derived, rebuildable; never replaces the authoritative body or lifecycle state |
 
 The KB content authority target is **Markdown + Git**, with Markdown Front Matter carrying canonical document metadata. PostgreSQL is an auxiliary, derived query/operational projection: it may store parsed metadata, identifiers, hashes, Git references, workflow projections and rebuildable indexes, but it must not independently redefine canonical KB content. The inspected `kb.*` implementation physically stores revision content in PostgreSQL; this is a known acknowledged deviation from the target, not a decision that PostgreSQL is the KB content authority. PageIndex, BM25/tsvector and embeddings are derived retrieval structures and must never become competing content stores.
@@ -154,3 +154,42 @@ Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KN
 ## Markdown/Git storage topology
 
 The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
+
+
+## Memory semantics: working context, not a second knowledge authority
+
+**Owner clarification (2026-12-09):** Memory primarily means a shallow, short-horizon working memory aligned with the current development situation. Its purpose is to let an AI quickly recover the context needed to continue current work, rather than to turn every durable fact or historical record into a Memory.
+
+The intended division is:
+
+- **Memory:** concise current-state context, scoped to the relevant project/workstream and carrying observation/freshness information plus links to source evidence.
+- **Task / WorkPackage / Delivery:** authoritative execution progress, status, assignments and run outcomes. Memory may summarize these but must not maintain a competing status ledger.
+- **ProjC:** authoritative governed project/repository technical cognition. Memory points to the relevant ProjC object/revision rather than copying it as an independent fact.
+- **PC:** authoritative Product Cognition. Memory may include relevant PC references but does not absorb Product-owned meaning.
+- **Document / Requirement / ADR:** durable guides, specifications, decisions and historical knowledge remain in their respective authoritative domains. They should not be reclassified as Memory merely because an AI may need them in context.
+
+A Memory should therefore be selective and compact: what matters now, why it matters, when it was observed, and where the authoritative evidence lives. Stale context must be detectable and refreshable. This is a working-context layer, not a replacement for retrieval over the full KB corpus.
+
+### Memory Revision policy — confirmed option C (2026-12-09)
+
+For one stable Memory identity:
+
+1. Every content change creates a new immutable Memory Revision. Published revision bodies are never edited in place.
+2. A new revision starts as a candidate and does not change the current published revision.
+3. Formal confirmation and publication require the existing human-only governance gate. AI/Agent/Service may prepare a candidate but cannot approve or publish it.
+4. When the new revision is successfully published, it becomes current and the previous current published revision becomes **Superseded**.
+5. Rejected, abandoned or failed candidates do not supersede the current revision.
+6. Default retrieval uses the current published revision. Historical retrieval can address any retained revision explicitly.
+
+Superseded means no longer current, not deleted or unresolvable. The mere existence or newer timestamp of a candidate never changes current authority.
+
+### Freshness and unresolved design points
+
+The short-horizon meaning does not by itself establish a fixed TTL or automatic expiry policy. The following remain open for a later design pass:
+
+- How freshness is represented and evaluated (observed-at, refreshed-at, valid-until, or policy-based).
+- Whether stale Memory is hidden, labeled stale, or refreshed on demand.
+- Which transient agent/session context belongs in KB Memory versus a separate runtime context cache.
+- Whether additional Memory types are justified beyond the initial current-state-context focus.
+
+No code/schema migration or Task activation is authorized by this semantic clarification.
