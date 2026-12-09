@@ -224,3 +224,9 @@ The terminal SEM release sweep may still release the failed execution because th
 
 
 **Rescan nuance:** the judge's pre-check conditional UPDATE advances `finished_at` to `now()` before it sees the existing failure row. Because the candidate query uses a five-second age threshold, the same Run can become eligible again after that delay and be skipped again. This is not a one-time permanent dequeue; it is repeated no-op judging/scan churn without retry progress.
+
+## MCP actor attribution evidence boundary (DEV-TASK-038 related work)
+
+DEV-TASK-038-SECURITY-05 reports a branch-level change at `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b` (PR #55, unmerged at report time): MCP now distinguishes interactive-human requests from client-credential/CPK requests for protected confirm/veto operations, while ordinary proposal/document submission remains available to machine callers. The report also states that CPK principal resolution can identify the credential owner, but does not make the request an interactive human action; caller-supplied actor fields are ignored as identity evidence.
+
+This is relevant to Delivery actor attribution but does not answer it. The DEV-TASK-027 audit must still inspect the pinned baseline's accepted MCP Delivery submission path and determine which actor is persisted, whether channel provenance survives beyond request context, and whether submission is cleanly separated from review/human acceptance. Do not treat DEV-TASK-038's branch tests as tests of the pinned baseline, and do not infer that the unmerged branch behavior is available in production.
