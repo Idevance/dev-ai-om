@@ -26,6 +26,10 @@ Consolidate KB content authority, revision/publication governance, retrieval evi
 8. Define index rebuild, freshness, failure/degradation, provenance and citation/evidence behavior.
 9. Define current-to-target storage/API migration and rollout constraints, including whether existing data requires explicit owner-led migration. No automatic migration/backfill.
 10. Separate existing implementation, partial implementation, gated/proposed capabilities and future design.
+11. Incorporate the Owner's operating-profile input: KB is read-heavy/append-heavy with relatively few modifications and a large historical corpus; PC and ProjC are read-heavy but also have frequent additions and governed revisions. Treat published history as append-only; a correction normally creates a new revision or explicit supersession, not destructive overwrite.
+12. Reconstruct the historical llm_wiki → hybrid architecture evolution from the AI-PM 2026-11-09 selection record. Evaluate the intended ingest/index/lint loop, wiki/catalog/navigation and incremental processing against current `kb.*`, docproc, legacy `ai.*` and RetrievalPort implementations. Preserve the PageIndex-style retrieval direction and AI-PM human-governed candidate/publication model unless evidence supports a change; do not restart the mode selection from zero.
+13. Define current-vs-historical retrieval behavior, including when superseded revisions may be returned, how citations pin exact revisions, and how large-corpus indexing/rebuild/degradation is measured. Do not decide storage partitioning, retention tiers or vector activation without corpus and workload evidence.
+
 
 ## Non-goals
 
@@ -52,6 +56,8 @@ Consolidate KB content authority, revision/publication governance, retrieval evi
 - No ambiguity about authoritative content vs state vs derived index.
 - Current Project-scoped Document/Memory implementation is not represented as Team-owned runtime.
 - Draft candidates are excluded from formal retrieval unless an explicitly authorized draft-inspection mode is used.
+- Historical KB content is preserved and revision-addressable; ordinary retrieval prefers the current published revision while explicit historical queries can retrieve superseded published revisions with clear authority metadata.
+- The design explains the llm_wiki-inspired ingest/index/lint concept, the PageIndex-style retrieval evolution, and which parts are implemented, partial or absent; it does not claim a complete wiki workflow without evidence.
 - Every retrieval result retains domain, object identity, revision, authority and provenance.
 - Human confirmation/publication hard gates remain intact.
 - KB does not become a generic bucket for Requirements, Tasks or all business objects.
