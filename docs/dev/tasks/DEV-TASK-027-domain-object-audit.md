@@ -593,3 +593,20 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [ ] Continue remaining domain-table/schema reconciliation, API-wide frontend parity, runtime Outbox contract coverage and independent review.
 
 The findings distinguish schema-level missing invariants from application-path validation. No cross-tenant exploit was demonstrated, and no implementation correction is authorized. DEV-TASK-027 remains In Progress.
+
+
+### 2026-12-09 TaskRun / Delivery / Issue-Risk authorization tranche
+
+- [x] Reconcile TaskRun PK/CHECK/FK/index invariants in the squashed baseline, including tenant/project, project/task, active-run uniqueness and attempt uniqueness.
+- [x] Reconcile TaskRunRepository project/repository and Run references; identify missing composite Run+Project binding.
+- [x] Reconcile TaskRepositoryCommit PK/UNIQUE/CHECK/FK and ON DELETE RESTRICT behavior; confirm strong project/run/repository/tenant binding and identify missing FK to the matching Run repository snapshot.
+- [x] Inspect TaskRunFailure, Cleanup, ExecutionAuthorization and RunEvent persistence/immutability/reference boundaries.
+- [x] Trace Delivery manifest view and REST project/task/run visibility guards.
+- [x] Trace Issue/Risk/Blocker route handlers against application human/tenant guards; identify that ID-scoped transition handlers omit the Project visibility check used by create/list routes.
+- [x] Record findings and limits in [DEV-TASK-027 TaskRun / Delivery / Issue-Risk Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-ISSUERISK-AUTHORIZATION-AUDIT-2026-12-09.md).
+- [ ] Independent adversarial API reproduction for same-Tenant human non-member mutating another Project's Issue/Risk/Blocker; test all transition routes.
+- [ ] Separately authorized implementation correction and route-level regression tests remain outside this audit.
+- [ ] Complete all TaskRun lifecycle writer/recovery/SEM synchronization and execution-authorization writer enumeration.
+- [ ] Continue remaining 16-schema, API-wide DTO parity, Outbox runtime contract and independent-review work.
+
+Important: IRBA-01 is a high-priority authorization guard gap supported by static route/service evidence, not yet a runtime exploit reproduction. DEV-TASK-027 remains In Progress and this audit does not authorize code changes.
