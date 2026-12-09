@@ -310,3 +310,17 @@ Independently verify these claims against the exact baseline and answer the sema
 ### Pinned-baseline MCP confirm/veto channel-gate verification
 
 The audit author's static trace reports that at the pinned baseline `confirm_document_proposal` and `veto_document_revision` call `ensure_member` and pass `caller.human.principal_id` to the application service without checking `auth_mode` or `client_channel`. The CPK auth path sets that principal to `resolved.owner_principal_id` and `auth_mode="client_credential"`. Independently verify this exact path and whether the downstream human-kind check accepts the owner principal. Compare with DEV-TASK-038-SECURITY-05's unmerged branch gate. Distinguish this protected confirm/veto gap from normal machine Delivery submission, which must remain supported.
+
+### Runtime test — SEM-created failure evidence must not suppress retry
+
+At the pinned baseline, independently verify the control-flow interaction between `run_dispatch/sem_dispatch.rs::MarkFailed` and `review/failure.rs::judge_delivery_failures`. Required disposable-PostgreSQL scenario:
+
+- Seed a running Task and an old failed Delivery Run (finished_at older than five seconds), with a non-exhausted attempt count.
+- Seed the SEM-shaped failure row (`category='infrastructure', retryable=true`, SEM reason code).
+- Run `judge_delivery_failures` and verify whether it creates the next attempt, updates retry counters, or skips because a failure row already exists.
+- Re-run after the five-second eligibility window and determine whether the same Run is repeatedly selected without business progress.
+- Compare with an otherwise identical failed Run without a pre-existing failure row.
+
+The expected business result is that retryable SEM infrastructure failures participate in the normal retry/exhaustion decision. A SEM observation row must not by itself mean that the Failure Judge has already made that decision. Record actual database state before/after each invocation and identify whether the Task remains running without an active Run. Use only a disposable database; do not touch shared/dev/prod databases.
+
+Disposition must distinguish static trace from runtime reproduction. No implementation is authorized by this review request.
