@@ -1,7 +1,7 @@
 # DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure
 
 - Status: **In Review — independent exact-head review complete (PASS, no unresolved P0/P1); Owner acceptance/merge authorization pending** (see Status log, 2026-12-09 review entry)
-- Authorization: **Authorized** — bounded implementation, validation and task-scoped documentation; merge/deploy/shared-database operations excluded
+- Authorization: **Authorized** — bounded implementation, validation and task-scoped documentation; **PR #57 merge separately authorized by Owner on 2026-12-09**; deploy/shared-database operations remain excluded
 - Last Updated: `2026-12-09`
 - Execution Links:
   - Parent implementation PR [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55): **In Progress** (separate parent implementation; not the completion status of this security-closure Task)
@@ -168,3 +168,11 @@ This authorization does **not** include PR merge, production access, shared data
 - 2026-12-09: **Historical implementation evidence** (5 commits from `f4c566b58ae984db8127e08d4e3b7b60a6552f1a`, pushed as PR #57, HEAD `55bc74783afd0b83216860ce86623d8f46313900`, not merged): F1 audit SSE server-side tenant/team filtering (`78887408`), F2 task-update owning-team authorization (`bd333988`), F3 docproc caller-scope read boundary (`312f7515`), V1/V2 fixture/bootstrap lockdown incl. migration 0066 (`d163525c`), 0063 precondition runbook section (`55bc7478`). Targeted tests: F1 7/7, F2 17/17, F3 10/10 (new), V2 route regression 10/10, V1/V2 lockdown 2/2. Full backend regression (nextest): **2039 run, 2027 passed, 12 failed (all pre-existing at base f4c566b5 or environment-dependent — plan_decomposition 4, discovery_writeback 4, kb_pc_repo_flows 1, e2e_flow 3 GitLab-unreachable), 1 skipped**; 0 regressions (base-run comparison evidence in the implementation report). Red lines respected: no production/shared-DB DDL/DML, no resets, no deploy/merge. Follow-up PR #57 does not trigger ai-pm CI (workflows pin `master`); local full regression is the recorded evidence. (At the time of writing this entry, the remaining gates were the independent exact-head review and Owner merge authorization.)
 
 - 2026-12-09: **Independent exact-head review complete — PASS, no unresolved P0/P1 findings** (separate reviewer session per §9; report: [DEV-TASK-030 Independent Security Review](../reviews/DEV-TASK-030-INDEPENDENT-SECURITY-REVIEW-2026-12-09.md)). Preflight SHAs verified via GitHub API + local checkout; all five targeted suites re-run independently at exact HEAD `55bc7478` — 46/46 green (7+17+10+10+2). Route inventory complete (docproc 11/11 gated, sibling task routes already gated), production call sites of `core.fixture_team_id` confirmed zero outside `#[cfg(test)]`, Synthetic bootstrap reachable only from tests/eval tooling, 0066 semantics verified including the disclosed owner-role nuance. Five non-blocking observations recorded in the review report (docproc.document FK, sqlx error echo, SSE per-event query cost, decide_handler tenant-only scope, project-create channel gate). **Remaining: Owner merge authorization only.**
+
+
+## 12. Owner merge authorization (2026-12-09)
+
+- Following the independent exact-head security review PASS, the Owner authorized merging `Idevance/ai-pm#57` on 2026-12-09.
+- This is a separate, explicit authorization for the PR merge only; it does not authorize deployment, release, production/shared-database access or mutation, database reset, or scope expansion.
+- At the time of this update, PR #57 remains **OPEN / unmerged** at exact HEAD `55bc74783afd0b83216860ce86623d8f46313900`. The Task therefore remains **In Review / Authorized**, not Completed. Complete the merge and verify the resulting target-branch state before recording final acceptance and closure.
+- The execution client is not authorized to edit this Markdown file. Runtime Task status and execution evidence are updated through the AI-PM Task interface; the project coordinator maintains this document as a milestone/acceptance snapshot.
