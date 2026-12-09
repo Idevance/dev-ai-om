@@ -19,7 +19,8 @@ The JWT authentication path derives `auth_mode` from the signed `purpose` claim 
 
 ## Confirmed source paths at HEAD 413d2fff
 
-1. **Team creation/profile/onboarding** — `apps/pm-api/src/team_onboarding.rs::create_team_handler` passes only `principal_id` and `tenant_id` to `create_team`; `team_profile_handler` uses `guard_team` (tenant equality only); `accept_invitation_handler` and `accept_link_handler` pass principal/tenant but no channel context. A machine JWT resolving to the same human can create the initial Team, read its profile, or accept an invitation unless the service enforces a channel gate (no channel parameter is currently passed).\n2. **Team membership read/write** — `apps/pm-api/src/team_members.rs:63,95,99,134,160,180,199` uses `verify_active_team_member`, `guard_team` and `caller.is_admin`; these helpers validate membership/tenant/role but do not reject an `api_key` / `service` / `unknown` channel. A machine JWT resolving to the same Team Owner can therefore read the roster or invoke Team member administration unless a channel gate exists elsewhere.
+1. **Team creation/profile/onboarding** — `apps/pm-api/src/team_onboarding.rs::create_team_handler` passes only `principal_id` and `tenant_id` to `create_team`; `team_profile_handler` uses `guard_team` (tenant equality only); `accept_invitation_handler` and `accept_link_handler` pass principal/tenant but no channel context. A machine JWT resolving to the same human can create the initial Team, read its profile, or accept an invitation unless the service enforces a channel gate (no channel parameter is currently passed).
+2. **Team membership read/write** — `apps/pm-api/src/team_members.rs:63,95,99,134,160,180,199` uses `verify_active_team_member`, `guard_team` and `caller.is_admin`; these helpers validate membership/tenant/role but do not reject an `api_key` / `service` / `unknown` channel. A machine JWT resolving to the same Team Owner can therefore read the roster or invoke Team member administration unless a channel gate exists elsewhere.
 3. **Team onboarding administration** — `apps/pm-api/src/team_onboarding.rs:123,139,142,159,162,176,179,193,196,217,220,234,237,251,254` uses `guard_team` and `caller.is_admin` for invitation / member operations; no channel gate is present in these handlers.
 4. **Team LLM administration** — `apps/pm-api/src/team_llm.rs:229,256,276,303,322,342,370` uses `guard_team` plus `caller.is_admin`; this includes provider/credential management and must be part of the scope.
 5. **Product create/list** — `apps/pm-api/src/products.rs:135,160` call `guard_team`, which only checks Team existence and tenant equality. They then call `product::create_product` / `product::list_products` with `caller.principal_id`; `crates/pm-application/src/product.rs:210,332` check active human Team membership but have no `auth_mode` / `CallerScope` input.
@@ -110,7 +111,9 @@ For the REST endpoints in this Task, the concrete machine-token case is `api_key
 
 | Operation | TrustedHuman | ExplicitGrant |
 |---|---|---|
-| Team roster / onboarding / member administration | Allow active owning-Team human member; mutation requires Team Owner | Deny; no Team-wide Team grant exists |\n| Team LLM provider/credential management | Allow active owning-Team Team Owner | Deny |\n| Create Project in Team | Allow active owning-Team human member | Deny; no Team-wide create grant exists |
+| Team roster / onboarding / member administration | Allow active owning-Team human member; mutation requires Team Owner | Deny; no Team-wide Team grant exists |
+| Team LLM provider/credential management | Allow active owning-Team Team Owner | Deny |
+| Create Project in Team | Allow active owning-Team human member | Deny; no Team-wide create grant exists |
 | Create Product in Team | Allow active owning-Team human member | Deny; no Product-create grant exists |
 | List Team Products | Allow active owning-Team human member | Not Found / empty according to existing hidden-resource contract; do not reveal Team-wide catalogue |
 | Read Product profile / member roster / links | Allow active owning-Team human member | Deny by default; no Product-scope grant exists |
