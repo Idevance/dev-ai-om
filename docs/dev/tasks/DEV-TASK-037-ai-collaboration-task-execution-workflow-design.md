@@ -3,6 +3,8 @@
 - Status: **Proposed**
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW
 - Goal: DEV-GOAL-001
+- Related Requirement: [DEV-REQ-003](../requirements/DEV-REQ-003-ai-collaboration-external-execution-workflow.md)
+- Related Owner-confirmed working direction: [DEV-DECISION-004](../decisions/DEV-DECISION-004-external-harness-human-specialist-execution.md)
 - Priority: P1
 - Repository: Idevance/dev-ai-om; source audit Idevance/ai-pm
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-032 WorkPackage contract stable; DEV-TASK-036 integration contracts stable; existing AI Collaboration Workspace decisions
