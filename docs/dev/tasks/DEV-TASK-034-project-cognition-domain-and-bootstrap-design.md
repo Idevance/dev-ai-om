@@ -16,7 +16,7 @@ Finalize Project Cognition (ProjC) as a Project-scoped technical-reality domain 
 
 ## Scope
 
-1. Reconcile docs/cognition/project-cognition.md, current projc schema, services, proposal/publication flows, relationships and tests.
+1. Reconcile docs/cognition/project-cognition.md, current projc schema, services, proposal/publication flows, relationships and tests. Treat ProjC as an existing implemented Project-scoped domain; focus on integrity, evidence freshness, bootstrap/read-model and intake-recovery gaps rather than recreating its object model. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as initial evidence and refresh at activation.
 2. Define repository, tech_stack and repository_module identity, evidence, confidence, freshness and revision lifecycle.
 3. Preserve distinction between ProjC repository_module and PC feature_module.
 4. Specify typed implements relationship: Project/ProjC owns the assertion; Product/PC endpoint remains independently governed.
