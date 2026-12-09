@@ -17,7 +17,7 @@ Consolidate the approved WorkPackage design series into one implementation-ready
 ## Scope
 
 1. Reconcile latest DEV-PLAN-002, 003, 004, 005 and 006; explicitly mark superseded versions.
-2. Reconcile the 18-table model with current source migrations and current master; do not rely on stale migration numbers or branch assumptions.
+2. Reconcile the 18-table model with current source migrations and current master; do not rely on stale migration numbers or branch assumptions. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) for cognition-domain ownership and existing lifecycle boundaries, then refresh the source baseline at activation.
 3. Complete exact table/column/type/index/FK/CHECK/trigger/grant specifications and executable DDL review.
 4. Define aggregate commands, transaction boundaries, lock ordering, concurrency/CAS, idempotency, immutable revision and append-only evidence/invalidation behavior.
 5. Define WorkPackage-to-Task assignment, Task-to-Milestone contribution, Requirement realization and typed WorkPackage DAG semantics.
