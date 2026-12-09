@@ -37,6 +37,8 @@ Do not accept the task merely because the reports are internally consistent or l
 - [Task Producer and Transport Contract Matrix](../../capabilities/audits/DEV-TASK-027-TASK-PRODUCER-AND-TRANSPORT-CONTRACT-MATRIX-2026-12-09.md)
 - [Outbox Producer Payload vs Wire Contract Matrix](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md)
 - [Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md)
+- [KB / PC / ProjC Schema Integrity and Authority Trace](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-AUTHORITY-TRACE-2026-12-09.md)
+- [Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md)
 - [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
 - [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
 
@@ -54,7 +56,7 @@ Do not accept the task merely because the reports are internally consistent or l
 1. Verify the exact source commit exists and is the commit cited by every new report.
 2. Re-fetch all cited source files at that SHA; do not substitute current `master` or a PR branch.
 3. Confirm all relevant migration files from `0001_baseline.sql` through `0062` were considered where a report claims chain-wide absence.
-4. Confirm source inspection and runtime evidence are clearly separated.
+5. Confirm source inspection and runtime evidence are clearly separated.
 
 ### B. Requirement Owner and Milestone
 
@@ -88,8 +90,9 @@ Do not accept the task merely because the reports are internally consistent or l
 ### E. Schema, FK, CHECK, trigger and application guard trace
 
 1. Independently verify all schema claims for Requirement, Requirement Revision, Confirmation, Requirement Acceptance Criterion, Milestone, Task, Task Requirement, Task Dependency, Task Revision and Work Item.
+2. Independently verify KB/PC/ProjC schema/authority claims, especially the final ProjC state (18 PKs, 19 UNIQUE constraints, 79 FK edges) and the explicitly registered four PC-only D-3 relationship-guard exceptions.
 2. Verify whether Requirement Acceptance Criterion has FKs to Requirement and `established_in_revision_id`; verify Task Revision ownership FKs and pointer/run same-Task constraints.
-3. Verify whether Task Revision immutability is trigger-enforced or only application no-write-path/test enforced.
+4. Verify whether Task Revision immutability is trigger-enforced or only application no-write-path/test enforced.
 4. Verify Task Requirement PK cardinality and whether multiple revisions of one Requirement can be linked to one Task.
 5. Verify Task Dependency's DB constraints vs application advisory lock / cycle detection.
 6. Verify Work Item relation endpoint tenant validation in both DB and application helper; do not assume caller context proves same-tenant endpoints.
@@ -132,3 +135,8 @@ The independent reviewer should create a new record under `docs/dev/reviews/` wi
 ## 6. Current gate
 
 This document is only a prepared review request. **No independent review has been performed by this document.** DEV-TASK-027 remains In Progress. The independent reviewer must be assigned/selected separately; the task owner retains final acceptance authority.
+
+
+## 7. Migration inventory clarification
+
+The active migration directory at the pinned source baseline contains 62 files: the squashed 0001_baseline.sql plus 61 numbered incremental migrations 0002–0062. The number is correct; the distinction is that 0001 is a squash of the historical 0001–0065 chain. The independent reviewer must verify this file set and the migration ledger gap (current-directory table lists through 0022, while active files continue to 0062). Do not treat the historical old-chain count as the active file count.
