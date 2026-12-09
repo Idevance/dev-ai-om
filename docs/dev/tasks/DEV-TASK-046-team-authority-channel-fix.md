@@ -82,4 +82,4 @@ Authorized for bounded implementation, tests, and documentation updates under th
 
 ## Status log
 
-- 2026-12-09 — Proposed / Not Activated → In Progress / Authorized. Owner explicitly instructed “激活” for DEV-TASK-046, DEV-TASK-047 and DEV-TASK-049. Began bounded execution with endpoint/service inventory and baseline refresh; source changes remain gated on completion of inventory and exact-HEAD refresh.
+- 2026-12-09 — Proposed / Not Activated → In Progress / Authorized. Owner explicitly instructed “激活” for DEV-TASK-046, DEV-TASK-047 and DEV-TASK-049. Refreshed PR #55 and confirmed exact head remains `413d2fffcf568a8e51d43f077c7b198f08b134cc`; recorded route-family inventory for Team onboarding, Team members, Team LLM, Product, Project creation/lifecycle and cross-task Project administration. Transitive service/test call-site inventory remains a pre-edit gate; no source changes made.
