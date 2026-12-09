@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-044`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **Proposed**
-- Authorization: **Not Authorized** — registration and read-only finding only; no source Fix authorized
+- Status: **In Progress**
+- Authorization: **Authorized** — read-only endpoint investigation and design only, based on Owner instruction “推进”; source Fix, test changes and PR actions are not authorized
 - Last Updated: `2026-12-09`
 - Priority: **P1** (potential privilege-boundary violation; blocks PR #55 acceptance until disposition)
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-043
@@ -58,6 +58,35 @@ A reviewed design must specify:
 - compatibility/API impact and non-goals.
 
 Do not assume adding `require_human_decision_context` to every handler is correct: ordinary human collaboration and protected human decisions are distinct categories. The design must distinguish them.
+
+## Preliminary design direction (not yet Owner-approved)
+
+The current evidence supports a typed caller-scope boundary rather than passing a bare `principal_id`:
+
+- Derive `CallerScope` from server-authenticated `auth_mode` once at the REST boundary; never accept a client-supplied scope.
+- Pass that scope into Product and Project application operations. Do not let a service infer TrustedHuman merely because the principal row is `kind='human'`.
+- TrustedHuman (`interactive` and the guarded dev/test `off` mode) may use Team-wide human rules.
+- ExplicitGrant (`api_key`, `client_credential`, `service`, `unknown`) must not use Team membership or Product/Project responsibility roles as an authorization grant. Product-wide operations should default-deny machine channels unless a separately approved explicit Product-scope grant exists. Project-scoped Product reads may follow the existing `project_member` grant only where the query can be constrained to that Project; do not expose an entire Team Product or all linked Project tasks from one Project grant.
+- Project creation and Product creation are Team-wide operations and should require TrustedHuman plus active owning-Team membership.
+- Project close/reopen/delete should require TrustedHuman plus active owning-Team Owner.
+- Product membership/lifecycle/link operations should preserve the approved human role policy but additionally require TrustedHuman. Whether a Product Owner responsibility row continues to confer lifecycle/member-management authority remains a design point to reconcile with the Owner-approved responsibility-vs-authority model.
+- Preserve hidden-resource 404 behavior for read/visibility failures. Define 403 vs 404 for writes and creation separately; do not apply the protected-decision gate indiscriminately to ordinary collaboration operations.
+- Add negative tests where the exact same active Team Owner / Product Owner principal succeeds through interactive auth but is denied through a CPK/client_credential request.
+
+This is a design direction for review, not authorization to implement. It must be validated against every endpoint below and the existing Owner governance decisions.
+
+## Endpoint inventory (confirmed at HEAD 413d2fff)
+
+| Surface | Current service authorization input | Current issue |
+|---|---|---|
+| Product create/list/profile/member roster | principal ID only | Team member lookup does not distinguish interactive human from machine credential owner |
+| Product member add/remove/appoint/demote | principal ID + Product Member / Team Owner roles | role checks discard caller channel |
+| Product lifecycle | principal ID + Product Member Owner role | role check discards caller channel |
+| Product link create/end/list | principal ID + Team membership | membership check discards caller channel |
+| Product task list | principal ID + Team membership | can expose tasks across linked projects without checking machine Project grant scope |
+| Project create | principal ID passed to bootstrap | bootstrap checks human kind/active Team membership but not auth_mode |
+| Project close/reopen/delete | principal ID + Team Owner role | owner check discards caller channel |
+| Project → Product list | explicit `trusted_human` boolean | already branches to Team membership vs Project Member grant; use as a consistency reference |
 
 ## Acceptance criteria
 
