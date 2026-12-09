@@ -10,6 +10,7 @@
   - [PC Cognition baseline](../cognition/product-cognition.md)
   - [ProjC Cognition baseline](../cognition/project-cognition.md)
   - [Outbox Contract and Delivery Readiness Audit](../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
+  - [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md)
   - [DEV-TASK-027 domain object / Outbox audit](../dev/tasks/DEV-TASK-027-domain-object-audit.md)
   - [DEV-TASK-035](../dev/tasks/DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md)
 
@@ -114,9 +115,11 @@ A Memory is Fresh only when:
 
 If one source cannot be checked, do not assume it is unchanged. Mark the dependent claim/Memory Unknown, or Stale when a known change has occurred.
 
-### 6.3 Event-first, time-fallback strategy
+### 6.3 Direct-read correctness, event-assisted detection, time fallback
 
-Prefer source change events to detect staleness:
+Direct reads and source-owned version tokens are the correctness path. Events may detect staleness earlier or reduce repeated polling only when the exact producer, payload, consumer and replay semantics are verified. The current source contract and gaps are recorded in [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md).
+
+Use source change events as an optimization where coverage is proven:
 - Task/Delivery state changes can invalidate summaries of execution progress.
 - ProjC publication can invalidate repository/technology summaries.
 - PC publication can invalidate product behavior/capability summaries.
@@ -125,7 +128,7 @@ Prefer source change events to detect staleness:
 
 The event consumer should use a reverse evidence index from source identity/revision to dependent Memory identities/claims. It marks affected Memory freshness as Stale or schedules revalidation; it does **not** edit the Markdown body, create a published revision or supersede a Memory.
 
-Event delivery is not assumed to be complete or exactly once. Consumers must be idempotent. Where event coverage is missing, disabled or not yet implemented, use on-demand version comparison and periodic reconciliation as fallback. Do not claim full invalidation coverage merely because an event type is registered.
+Event delivery is not assumed to be complete or exactly once. Consumers must be idempotent. Where event coverage is missing, disabled or not yet implemented, on-demand source-version comparison remains mandatory; periodic reconciliation is a secondary drift-detection fallback. Do not claim full invalidation coverage merely because an event type is registered.
 
 Time-based freshness is a fallback for sources with no reliable change event or monotonic version token. Freshness policy may vary by source class and Memory purpose; no global TTL or numeric threshold is selected in V1.
 
@@ -236,11 +239,11 @@ These are observability requirements, not a mandate to store every metric in Mar
 
 | ID | Question | Why it remains open |
 |---|---|---|
-| MEM-FRESH-01 | Which source domains expose reliable monotonic version tokens and which expose usable change events? | Requires fresh source/API/outbox audit; event registration alone is insufficient |
+| MEM-FRESH-01 | Which source domains expose reliable monotonic version tokens and which expose usable change events? | Initial source-level findings are recorded in the 2026-12-09 Source Contract Audit; remaining Design/ADR and exhaustive writer-path coverage require follow-up |
 | MEM-FRESH-02 | What source-class freshness policies or TTL fallbacks should apply? | Needs real task cadence, context reuse patterns and stale-context risk evidence |
 | MEM-FRESH-03 | Should dependency invalidation be implemented in KB, a shared context service or a retrieval orchestration layer? | Must align with current service boundaries and event ownership |
 | MEM-FRESH-04 | Which transient Agent/Session context belongs in runtime cache rather than published KB Memory? | Requires context UX/runtime requirements and retention/privacy analysis |
-| MEM-FRESH-05 | What exact evidence-reference schema supports mutable Task state and immutable PC/ProjC/KB revisions uniformly? | Needs contract reconciliation across domains |
+| MEM-FRESH-05 | What exact evidence-reference schema supports mutable Task state and immutable PC/ProjC/KB revisions uniformly? | Candidate fields are defined here; source token semantics and resolver gaps are recorded in the 2026-12-09 Source Contract Audit; a shared wire contract is still open |
 | MEM-FRESH-06 | Which Memory types beyond current-state-context are justified? | Do not broaden Memory taxonomy without demonstrated use cases |
 | MEM-FRESH-07 | What are cache lifetimes and revocation semantics for assembled Context Packages? | Must be designed with authorization and data freshness guarantees |
 
