@@ -214,3 +214,7 @@ The source-level contract matrix is recorded in [KB Memory Freshness Source Cont
 
 The audit also records implementation gaps that must not be mistaken for completed capabilities: current KB Memory still uses the legacy six-value taxonomy and Project scope, its body is PostgreSQL-backed, PC is project-scoped in the inspected implementation, and cross-domain reference resolution remains partial. These gaps do not change the approved conceptual direction; they require separately authorized implementation work.
 
+
+## Reusable execution architecture knowledge
+
+The responsibility boundary for external Task execution is recorded in [Idevance Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). This is a reusable KB architecture record: SEM manages Runner; Runner starts/supervises Harness; Harness obtains Task/context and submits results through MCP; MCP decides whether a result submission is accepted under the AI-PM Delivery contract. Keep process exit, accepted Delivery submission and human review/acceptance as distinct facts. PC owns the product meaning and ProjC owns AI-PM's implementation-specific technical evidence; KB preserves the cross-product explanation and provenance.
