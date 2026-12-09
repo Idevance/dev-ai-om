@@ -26,7 +26,7 @@ Idevance is the project-management and collaboration control plane. It does not 
 4. Define response envelope and result types using the existing eight envelope types; do not invent a parallel response taxonomy.
 5. Define Task lifecycle, dispatch eligibility, external execution, retries, cancellation, revocation, evidence ingestion, review and acceptance.
 6. Define protected actions, default-deny permission intersection and mandatory human approval; AI cannot approve its own proposal.
-7. Define project knowledge/context retrieval and citations, source freshness, evidence provenance and result-to-task traceability.
+7. Define project knowledge/context retrieval and citations, source freshness, evidence provenance and result-to-task traceability by composing the existing PC, ProjC, KB and Retrieval services; do not introduce parallel cognition stores or duplicate proposal/revision/publication lifecycles. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as initial evidence and refresh at activation.
 8. Define failure handling, partial results, blocked states, human intervention requests and audit history.
 9. Define read models and UI surfaces without adding a generic Workspace product concept.
 10. Define end-to-end acceptance scenarios and a non-overlapping implementation Task breakdown.
