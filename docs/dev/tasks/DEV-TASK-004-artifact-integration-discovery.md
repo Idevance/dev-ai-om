@@ -161,3 +161,12 @@ This remains a read-only Discovery Task. No implementation, PR merge, Task statu
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+
+
+### 2026-12-09 live evidence refresh
+
+- Artifact Service `main`: `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`.
+- Artifact PR #34 is merged to main (merge commit `7bcbf0cfd7fdd477b8a14c6d4b430d19c094ecd4`).
+- D-15 readiness-reporting defect is fixed on main by `c83aa1c`; exact-head CI run `48107013835` succeeded.
+- Remaining Grant D1/D4 operation binding, cross-service partial-commit/orphan recovery, delegation ledger and Delivery/Review/Acceptance provenance gaps remain open or separately owned.
+- See the updated linked Artifact/Runner/LMMS audit. Status remains **In Progress / Authorized** pending independent review and reproducible integration/acceptance evidence.
