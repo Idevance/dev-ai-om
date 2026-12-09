@@ -3,10 +3,12 @@
 - Task ID: `DEV-TASK-046`
 - Parent: DEV-TASK-044
 - Type: IMPLEMENTATION
-- Status: **Proposed**
-- Authorization: **Not Activated** — Owner approved the parent design; this child still requires explicit activation before source changes
+- Status: **In Progress**
+- Authorization: **Authorized** — Owner explicitly activated DEV-TASK-046/047/049 on 2026-12-09; scope limited to this Task's implementation and validation contract
+- Last Updated: 2026-12-09
+- Execution Links: ai-pm PR #55; baseline must be refreshed before source changes
 - Priority: P1
-- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`
+- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc` (historical; refresh required)
 
 ## Objective
 
@@ -39,8 +41,12 @@ No protected knowledge confirmation changes, MCP permission mapping changes, pro
 
 ## Dependencies
 
-DEV-TASK-044 Owner-approved design; DEV-TASK-047 regression tests; explicit child activation.
+DEV-TASK-044 Owner-approved design; DEV-TASK-047 regression tests; explicit child activation (satisfied 2026-12-09).
 
 ## Execution boundaries
 
-No work until Owner activates this child Task. No PR approval/merge/deployment authorization.
+Authorized for bounded implementation, tests, and documentation updates under this Task only. No PR approval/merge/deployment authorization.
+
+## Status log
+
+- 2026-12-09 — Proposed / Not Activated → In Progress / Authorized. Owner explicitly instructed “激活” for DEV-TASK-046, DEV-TASK-047 and DEV-TASK-049. Began bounded execution with endpoint/service inventory and baseline refresh; source changes remain gated on completion of inventory and exact-HEAD refresh.
