@@ -8,6 +8,7 @@
 - Last Updated: `YYYY-MM-DD`
 - Owner: <accountable owner / coordinating role>
 - Execution Links: None — not yet dispatched
+- Result Directory: `result/DEV-TASK-NNN/` — create/populate when durable execution artifacts are produced; see [Task result archive rule](README.md#task-result-and-evidence-archive)
 - Related Requirements / Work Items / Milestones / WorkPackages: <IDs and links>
 - Source baseline: <repository, branch, exact commit SHA, date>
 
