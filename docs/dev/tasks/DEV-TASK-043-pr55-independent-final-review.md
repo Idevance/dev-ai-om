@@ -48,3 +48,28 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 ## Status log
 
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
+
+
+## Preliminary review findings — 2026-12-09
+
+### P1 candidate: machine credentials may inherit Team-wide Product/Project authority
+
+At exact HEAD `413d2ff`, CPK authentication resolves the credential owner as `principal_id` while retaining `auth_mode="client_credential"`. The shared project visibility primitive correctly distinguishes TrustedHuman from ExplicitGrant, but several Product/Project operations accept only the principal ID and therefore cannot apply that distinction.
+
+Confirmed call paths include Product create/list and Product profile/member operations in `apps/pm-api/src/products.rs` / `crates/pm-application/src/product.rs`; Project lifecycle in `apps/pm-api/src/project_lifecycle.rs` / `crates/pm-application/src/authz.rs::is_project_team_owner`; and Project creation in `apps/pm-api/src/pm_lists.rs` / `crates/pm-application/src/bootstrap.rs`. The Product/Project service checks active human Team membership or Team Owner role but does not receive `auth_mode`. This may allow a CPK owned by a Team Member/Owner to inherit human Team-wide authority.
+
+This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No Fix is authorized. The review must finish the endpoint inventory and prove exact affected operations before recommending remediation. PR #55 acceptance is blocked pending this finding's design/disposition.
+
+### Review progress
+
+- [x] PR metadata and exact-head CI refreshed.
+- [x] Migrations 0063–0066 inspected.
+- [x] Core visibility primitive and REST visibility helper inspected.
+- [x] Product service and Product handlers inspected.
+- [x] Project lifecycle and bootstrap paths inspected.
+- [x] MCP caller/channel gate and SECURITY-05 test coverage inspected.
+- [ ] Full endpoint/call-site inventory.
+- [ ] Frontend/API contract review.
+- [ ] Tenant isolation / read and write path sampling across all changed REST modules.
+- [ ] Final findings and acceptance recommendation.
+
