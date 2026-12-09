@@ -15,7 +15,7 @@
 
 TEAM-COLLAB defines `interactive` / `off` as TrustedHuman (Team-wide) and `api_key` / `client_credential` / `service` / `unknown` as ExplicitGrant (no inherited Team-wide access). The shared `CallerScope::from_auth_mode` implements that distinction for project visibility, but several Product / Project operations pass only `principal_id` into service functions that check Team membership or Team Owner role without receiving or checking the caller's channel.
 
-The CPK authentication path resolves `owner_principal_id` and creates an `AuthedPrincipal` / `HumanActor` with that principal ID and `auth_mode="client_credential"`. A handler/service that discards `auth_mode` can therefore mistake the credential owner for an interactive human.
+The JWT authentication path derives `auth_mode` from the signed `purpose` claim (or legacy token inference) and resolves the identity to a principal. The existing `apps/pm-api/tests/human_decision_channel.rs` explicitly uses the same human principal (`usr-lead`) with `interactive`, `api_key`, `service` and `unknown` tokens. A handler/service that discards `auth_mode` can therefore mistake a machine/service token carrying a human principal for an interactive human. Note: CPK `client_credential` tokens are restricted to `/mcp` by `require_bearer`; they are not the direct REST vector for these Product/Project handlers and must be analyzed separately from REST JWT channels.
 
 ## Confirmed source paths at HEAD 413d2fff
 
@@ -23,7 +23,7 @@ The CPK authentication path resolves `owner_principal_id` and creates an `Authed
 2. **Product detail and related operations** — `product_profile_handler`, `list_members_handler`, `product_tasks_handler`, Product link/member mutation handlers call Product service functions with principal ID only. Their authorization must be classified individually; do not assume every endpoint has the same exposure.
 3. **Project lifecycle** — `apps/pm-api/src/project_lifecycle.rs::{close_handler,delete_project_handler,reopen_handler}` call `authz::is_project_team_owner(tenant_id, project_id, principal_id)`; this helper checks active human Team Owner status but does not check that the request is an interactive human channel.
 4. **Project creation** — `apps/pm-api/src/pm_lists.rs::create_project_handler` passes the authenticated principal into `bootstrap_project_owned`; `crates/pm-application/src/bootstrap.rs` checks human kind / active state and owning-Team membership for the real-owner path but has no channel parameter.
-5. **Identity provenance** — `apps/pm-api/src/auth.rs` CPK branch resolves `resolved.owner_principal_id`, sets `auth_mode="client_credential"`, and injects `principal.human_actor()`; `crates/pm-mcp/src/caller.rs` already demonstrates that channel and principal are separate facts.
+5. **Identity provenance** — `apps/pm-api/src/auth.rs::AuthenticatedIdentity::auth_mode` derives `api_key` / `service` / `unknown` from signed purpose claims or legacy inference; `resolve_or_provision` resolves provider/tenant/subject to a principal independently of channel. The existing `apps/pm-api/tests/human_decision_channel.rs` uses the same human principal across different token channels. CPK `client_credential` is explicitly restricted to `/mcp`, so do not claim it can call these REST handlers.
 
 These paths establish a likely contract violation, but an exploitability matrix and full endpoint inventory are still required before prescribing the smallest fix.
 
@@ -39,8 +39,8 @@ Ensure only trusted interactive human sessions inherit Team-wide Product/Project
    - explicit Product/Project responsibility records;
    - Team Owner administrative/lifecycle authority;
    - explicit machine grant semantics.
-3. Build a channel × principal-role × operation matrix for `interactive`, `off`, `api_key`, `client_credential`, `service`, and `unknown`; include Team Member, Team Owner, Product Owner, Project Member, Agent and Service principals.
-4. Confirm whether API-key / CPK credentials whose owner is a Team Member or Team Owner can currently create Projects/Products, list Team-wide Products, read Product details, mutate Product members/links, or close/reopen/delete Projects.
+3. Build a channel × principal-role × operation matrix for REST-reachable `interactive`, `off`, `api_key`, `service`, and `unknown`; analyze `client_credential` separately on MCP only. Include Team Member, Team Owner, Product Owner, Project Member, Agent and Service principals.
+4. Confirm whether API-key / service / unknown JWTs resolving to the same human Team Member or Team Owner can currently create Projects/Products, list Team-wide Products, read Product details, mutate Product members/links, or close/reopen/delete Projects. Confirm CPK cannot reach these REST routes and separately inventory any MCP-exposed equivalent.
 5. Determine whether each boundary should accept a typed caller scope/context rather than a bare principal ID; avoid broadening the fix to unrelated domains.
 6. Preserve existing interactive Team Member collaboration and Team Owner-only lifecycle semantics.
 7. Specify negative tests proving that the same principal succeeds through interactive auth but is denied through machine credentials, even when the machine credential resolves to that principal.
