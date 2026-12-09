@@ -28,6 +28,10 @@ The current PC object taxonomy includes (subject to the canonical object-type re
 
 These are structured cognition objects with typed relationships and versioned content, not merely tags or free-form descriptions.
 
+## Operating profile
+
+**Owner-provided design input (2026-12-09):** PC is expected to support frequent additions, frequent governed revisions and frequent reads as product scope, capabilities, processes and rules evolve. A “modification” to published cognition is represented by a new immutable revision/proposal and a human-governed publication, not an in-place rewrite of published history. Historical versions and decision provenance remain addressable.
+
 ## Lifecycle and authority
 
 The recorded PC model separates identity, revision/proposal and published version concepts:
