@@ -183,4 +183,5 @@ Required checks:
 - Determine whether a reserved-but-unconfirmed Run can be cancelled and whether an ambiguous accepted SEM execution can be reconciled/released without the acceptance response.
 - Verify whether SEM `sync_round` transitions produce the corresponding `run_claimed`, `run_started`, and `run_finished` events, and whether the event-ledger contract intentionally excludes them.
 - Separate static lifecycle gaps from a reproduced remote orphan; do not claim the latter without deterministic evidence.
+- Verify cancellation propagation into `integration.job`: `cancel_import` marks the Job cancelled, but `job_queue::complete` and `job_queue::fail` appear to update by job ID without checking current status or lease owner. Reproduce cancel-after-claim followed by Worker success and failure; verify neither path resurrects a cancelled Job, and inspect whether stale workers can overwrite a newer lease generation.
 - No implementation change, merge, deployment or release is authorized by this review request.
