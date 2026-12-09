@@ -11,6 +11,7 @@
 - [DEV-TASK-027 Outbox Producer Payload vs Wire Contract Matrix (2026-12-09)](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md) — all 16 producer payloads compared with wire declarations and consumer-required fields; records the additional `pc.decision.submitted` mismatch.
 - [DEV-TASK-027 Core Delivery Schema Integrity and Guard Trace (2026-12-09)](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md) — PK/FK/CHECK/trigger and application-guard trace for the core Requirement/Milestone/Task/Work Item tables.
 - [DEV-TASK-027 KB / PC / ProjC Schema Integrity and Authority Trace (2026-12-09)](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-AUTHORITY-TRACE-2026-12-09.md) — current KB/PC/ProjC constraints, triggers, write paths, content authority and ownership-scope gaps; corrects stale ProjC zero-PK/FK findings.
+- [DEV-TASK-027 Active Migration Inventory (2026-12-09)](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md) — fetch-verified 62 active migration files at the pinned baseline: squash baseline 0001 + incremental 0002–0062; identifies the migration-ledger §0.2 gap.
 
 - [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-evidence-matrix-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
