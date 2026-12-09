@@ -30,6 +30,7 @@ Canonical interpretation from the split onward:
 
 - [KB — Knowledge Base](kb.md)
 - [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md) — proposed storage topology, Front Matter, Git/DB projection and failure-recovery design; not approved for implementation.
+- [KB Independent Service and Repository Boundary V1](../designs/KB-INDEPENDENT-SERVICE-AND-REPOSITORY-BOUNDARY-V1.md) — Owner-accepted direction for a dedicated KB code repository and independently deployable modular service; detailed contracts and implementation remain gated.
 - [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) — proposed working-memory freshness, source invalidation, refresh lifecycle and cross-domain context assembly; design only.
 - [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md) — source-level version tokens, exact revision pins, event coverage and implementation gaps.
 - [Product Cognition — PC](product-cognition.md)

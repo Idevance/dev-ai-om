@@ -278,3 +278,18 @@ This is illustrative only. Field names, identifiers, mutable status semantics, r
 7. What are the repository layout, multi-tenant isolation, storage scale and backup/restore boundaries?
 
 This Owner clarification corrects the authority wording in earlier sections of this report. The report remains a read-only reconciliation artifact and does not authorize implementation, migration, or Task activation.
+
+
+## 10. Owner-directed Team-wide access decision addendum (2026-12-09)
+
+The original reconciliation matrix in §5 recorded KB visibility as **NOT RECONCILED** because the formal status of P3-KB-02 had not yet been established at the time that audit section was written. This is a historical snapshot, not the current target policy.
+
+The Owner-directed [IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08](../../decisions/IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08.md) is now the governing target decision:
+
+- An active human member of the owning Team can ordinarily read and collaborate across Team-owned KB assets; no per-document grants or Project membership gates are required for ordinary human collaboration.
+- One active human Team Member may confirm/publish ordinary KB knowledge; author self-confirmation is allowed.
+- AI/Agent/Service principals may prepare candidates but cannot impersonate a human or perform formal human confirmation.
+- Agent/Runner access remains explicitly Project-assignment/device-binding/execution-authorization scoped and is not expanded by Team-wide human visibility.
+- Tenant and Team isolation remain mandatory; Project/Product associations are not ownership or ACL grants.
+
+Accordingly, the target-policy status is resolved. The implementation status is not: the inspected KB services and retrieval paths still require source-level and runtime verification against this policy, including Team ownership, Team membership revocation, cross-Team/Tenant denial and Agent isolation. This addendum does not claim the policy is fully implemented and does not authorize permission-code changes or deployment.
