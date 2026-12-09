@@ -171,3 +171,16 @@ This document is only a prepared review request. **No independent review has bee
 ## 7. Migration inventory clarification
 
 The active migration directory at the pinned source baseline contains 62 files: the squashed 0001_baseline.sql plus 61 numbered incremental migrations 0002–0062. The number is correct; the distinction is that 0001 is a squash of the historical 0001–0065 chain. The independent reviewer must verify this file set and the migration ledger gap (current-directory table lists through 0022, while active files continue to 0062). Do not treat the historical old-chain count as the active file count.
+
+
+## 8. SEM reservation lifecycle and event-ledger review
+
+Review the bounded findings in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md).
+
+Required checks:
+- Confirm DEV-TASK-016 PR #42 is merged and its four Model A/B claim fences are present at the pinned DEV-TASK-027 source baseline. Do not report the original claim race as still open.
+- Independently trace `sem_request_id IS NOT NULL AND executor_kind IS NULL` through submit failure, REST cancellation, project archival, SEM synchronization and `release_terminal_round`.
+- Determine whether a reserved-but-unconfirmed Run can be cancelled and whether an ambiguous accepted SEM execution can be reconciled/released without the acceptance response.
+- Verify whether SEM `sync_round` transitions produce the corresponding `run_claimed`, `run_started`, and `run_finished` events, and whether the event-ledger contract intentionally excludes them.
+- Separate static lifecycle gaps from a reproduced remote orphan; do not claim the latter without deterministic evidence.
+- No implementation change, merge, deployment or release is authorized by this review request.
