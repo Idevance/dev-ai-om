@@ -45,6 +45,7 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 - [Cognition loading policy](loading-policy.md)
 - [Feature development workflow](../governance/feature-development-workflow.md)
 - [AI-PM implemented capability baseline](../capabilities/ai-pm-capability-baseline.md)
+- [PC / ProjC / KB Implementation Baseline (2026-12-09)](../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static source audit distinguishing existing implementations from target migrations and remaining gaps.
 
 ## Access policy
 
