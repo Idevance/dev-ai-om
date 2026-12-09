@@ -174,3 +174,18 @@ This is a readiness plan only. It does not authorize implementation.
 ## 7. Scope and authorization
 
 This audit is read-only against AI-PM source. No AI-PM code, database, migration, runtime configuration, PR branch, CI configuration or PR state was changed. The documentation update in `dev-ai-om` records evidence and a proposed implementation sequence only. The five Domain Model V1.0 decisions remain confirmed; no new business decision is implied here. DEV-TASK-028 remains Proposed/inactive.
+
+
+## 7. 2026-12-09 producer-payload matrix completion and correction
+
+A follow-up pinned-source trace compared all 16 wire declarations with actual producer JSON and consumer field reads. The complete matrix is recorded in [DEV-TASK-027 Outbox Producer Payload vs Wire Contract Matrix](DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md).
+
+**Additional mismatch:** `pc.decision.submitted` declares `intake_ref, task_ref, decision`, but `intake/mod.rs` routes `pc_decide` through a generic payload builder that emits `intake_ref, task_ref, source_ref`. No `decision` field is supplied. `PcDecisionSubmittedStub` ignores decision semantics and emits a placeholder proposal. The event is therefore not contract-correct merely because the stub completes.
+
+Other source-confirmed mismatches:
+- Consumer-required `task_ref` omitted from declarations for `kb.analysis.completed`, `pc.analysis.completed`, `pc.change_proposed`, `projc.change_proposed`; `pc.conflict.detected` handler also requires it despite no first-party producer.
+- `source_ref` omitted from real PC/ProjC proposal payload declarations.
+- `error_detail` omitted from `processing.failed` although the producer sends it and the consumer reads it.
+- `request_id` is optionally read by `pc.evidence_requested` but not declared; no first-party producer was found.
+
+The earlier table's `pc.decision.submitted` producer description should be read with this correction: the producer is real, but its actual payload does not match the declared field schema. No implementation or test correction was made.
