@@ -735,3 +735,7 @@ This is a source-level gap, not a runtime reproduction. DEV-TASK-038 reports a b
 ### Runtime verification tranche — SEM failure retry integration
 
 Next runtime verification is the SEM failure / Failure Judge interaction. The pinned-baseline source trace shows SEM `MarkFailed` inserts a retryable infrastructure failure row, while Failure Judge treats any pre-existing failure row as already judged and skips retry/exhaustion. Reproduce this with disposable PostgreSQL, including the repeated five-second scan behavior and a no-preexisting-row control. See the detailed scenario and expected business outcome in the TaskRun/Delivery audit report and DEV-REVIEW-015. This remains a P1 candidate until runtime reproduction and independent review; no source implementation is authorized. DEV-TASK-027 remains In Progress.
+
+### Runtime verification tranche — accepted MCP Delivery terminalization
+
+Add a runtime integration test through the actual MCP result-submission path: accepted Delivery must persist its result and close the execution Run, while leaving the Task in the review lifecycle (`submitted`, not `completed`). Verify SEM release compensation and the changes-requested → Ready → next-attempt path. Keep process exit, MCP acceptance, Run terminalization and human acceptance as distinct facts. Detailed procedure is in the TaskRun/Delivery audit report and DEV-REVIEW-015. Static source trace currently finds no success terminalization writer; runtime verification and independent review remain pending. No source implementation authorized.
