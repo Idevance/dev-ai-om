@@ -7,7 +7,7 @@
 - Authorization: **Authorized** — documentation/design only; no repository creation, source changes, schema changes, data movement or deployment
 - Last Updated: `2026-12-09`
 - Owner: AI-PM coordinator / architecture
-- Execution Links: [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), branch `docs/kb-independent-service-boundary-v1`, HEAD `e1c30633c6effa355ab9b30b45d348456a9cc2aa`
+- Execution Links: [PR #31](https://github.com/Idevance/dev-ai-om/pull/31), branch `docs/kb-independent-service-boundary-v1`, substantive design commit `e1c30633c6effa355ab9b30b45d348456a9cc2aa`
 - Result Directory: `result/DEV-TASK-040/`
 - Related Requirements / Work Items / Milestones / WorkPackages: KB independent product boundary; DEV-TASK-035; DEV-PLAN-010
 - Source baseline: dev-ai-om main `ab74e25dd49b9293fe4303752f405fa9a1654a4f`; ai-pm inspected source baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`
