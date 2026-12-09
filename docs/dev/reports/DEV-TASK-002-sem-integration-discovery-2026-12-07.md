@@ -131,3 +131,17 @@ The Owner approved the distinction between **Discovery Complete** and **Integrat
 Protocol wire-freeze, implementation PR merge, bilateral Runner clients/host wiring, deployment and real E2E belong to separately authorized downstream integration work. They are not prerequisites for closing a completed discovery. This addendum does not change Task status or authorize any integration action.
 
 See the [M0 Capability Evidence Matrix](M0-capability-evidence-matrix-2026-12-08.md) for the cross-repository source/test/CI evidence consolidation.
+
+
+## 2026-12-09 live baseline refresh
+
+This addendum supersedes the SEM default-branch anchor and PR-state snapshot above where they conflict.
+
+- SEM `main` current observed HEAD: `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` (release preparation for `idevance-sem-protocol` 0.1.0). This is a mainline documentation/package-publication-preparation change; it does not close the Runner Data Channel gaps.
+- SEM PR #28 remains **Open / Draft / unmerged**, base `feat/runner-data-channel-v1`, head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
+- Exact-head CI remains successful: CI run `47859635196`; protocol contract validation `47859635294`.
+- GitHub PR review submissions currently return an empty list; the separate R3 independent review report remains the evidence for R3-01/R3-02 PASS. Do not describe this as a GitHub APPROVED review.
+- Owner decisions §14.2/§14.3, validator coverage §14.5, reconciliation boundary §14.4, protocol wire-freeze/merge, Linux/Windows Data Channel clients and host/daemon wiring remain open or unproven.
+- No source, PR, protocol, release or deployment state was changed by this refresh.
+
+Discovery remains separable from integration acceptance under the Owner-approved boundary in the prior addendum.
