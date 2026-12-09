@@ -32,7 +32,7 @@ All entries below are declared as `EVENT_VERSION = 1`. “Handler” refers to t
 | `kb.memory.approved` | `memory_ref, reviewed_by, approval_state` | Human approval transaction in `kb_service/memory.rs` | `KbMemoryApprovedHandler` | Real producer and notification/state consumer; runtime producer label is stale |
 | `kb.document_revision.published` | `document_ref, confirmed_by, published_at, revision_no` | Human publication transaction in `kb_service/document.rs` | `KbDocumentRevisionPublishedHandler` | Real producer; current handler is notification/trace, not the intended retrieval-index consumer |
 | `pc.analyze.requested` | `intake_ref, task_ref, signal, content_refs` | RT route in `intake/signal.rs` | `PcAnalyzeRequestedHandler` | Real producer and consumer |
-| `pc.decision.submitted` | `intake_ref, task_ref, decision` | Intake submission in `intake/mod.rs` | `PcDecisionSubmittedStub` | Producer exists; consumer is an explicitly retained stub and emits a placeholder proposal reference |
+| `pc.decision.submitted` | `intake_ref, task_ref, decision` | Intake generic dispatcher actually emits `intake_ref, task_ref, source_ref`; it does **not** emit `decision` | `PcDecisionSubmittedStub` | **Producer/contract mismatch**; consumer ignores decision semantics and emits a placeholder proposal reference |
 | `pc.analysis.completed` | `pc_analysis_ref, conclusion, refs` | Analysis result and `complete_pc_as_stub` paths in `kb_pc_handlers.rs` | `PcAnalysisCompletedHandler` | Real path plus stub fallback; contract omits required `task_ref` |
 | `pc.change_proposed` | `proposal_ref, governance_level, members, content_hash` | Real proposal in `pc/proposal.rs`, plus placeholder from `PcDecisionSubmittedStub` | `PcChangeProposedHandler` | Real and stub producers coexist; contract omits `task_ref` and real producer's `source_ref`; runtime producer label is stale |
 | `pc.conflict.detected` | `conflict_ref, frozen` | No first-party business producer found | `PcConflictDetectedHandler` | Handler registered but no producer; handler currently requires `task_ref`, also absent from contract |
@@ -63,7 +63,7 @@ The first, second, third and fifth event producer paths inspected include `task_
 
 Decide whether each is a supported optional/required contract field or should be removed from producer payloads. Do not silently rely on undeclared extension fields as a cross-service contract.
 
-### 3.3 Versioning and append guarantees
+### 3.3 Additional producer payload mismatch: `pc.decision.submitted`\n\nThe complete 2026-12-09 source comparison is recorded in [DEV-TASK-027 Outbox Producer Payload vs Wire Contract Matrix](DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md). It found that `intake/mod.rs` builds one generic dispatch payload (`intake_ref`, `task_ref`, `source_ref`) and chooses the event type separately. For `pc_decide`, the event type is `pc.decision.submitted`, whose wire contract instead declares `decision`. The actual producer omits `decision` and sends undeclared `source_ref`. The registered `PcDecisionSubmittedStub` only resolves `task_ref`, so this mismatch is not caught by the stub.\n\n### 3.4 Versioning and append guarantees
 
 - All 16 wire contracts and corresponding runtime entries are currently v1.
 - `OutboxEvent` has no explicit version member; the database `integration.outbox_event.schema_version` default is 1. This is consistent for the current v1-only set, but future version changes require a deliberate write-path and consumer compatibility change.
