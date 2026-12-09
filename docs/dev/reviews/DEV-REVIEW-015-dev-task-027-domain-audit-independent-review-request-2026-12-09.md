@@ -229,3 +229,24 @@ Review corrections to §9:
 3. DLV-SEM-02 is not presumed to be a defect. Establish the Run event-ledger contract and classify SEM/Runner telemetry separately from AI-PM business lifecycle events.
 4. Keep Harness process exit, MCP-accepted submission and AI-PM review/human acceptance distinct. MCP acceptance is not human acceptance.
 5. Report source facts and runtime reproduction separately; no implementation authorization is granted.
+
+
+## 11. MCP accepted Delivery submission and Delivery Run terminalization
+
+Apply the Owner-confirmed authority boundary in §10. MCP decides whether a Harness result submission is accepted under the AI-PM Delivery contract; SEM manages Runner/execution lifecycle and must not decide Delivery acceptance.
+
+Required independent checks:
+
+1. Trace the real `pm_submit_result` tool through `submit_delivery_with` and all production Run status/outcome writers. Confirm whether MCP's `accepted` result is followed by a successful Delivery Run terminal transition in the same transaction or by a durable, idempotent follow-up.
+2. On disposable PostgreSQL, call the actual MCP accepted path and inspect `delivery.task_run.status/outcome/finished_at`, lease fields, `task_run_event`, audit, Outbox and `sem_released_at` immediately after the tool returns `accepted`.
+3. Verify that accepted Delivery facts and Run terminal facts cannot split across transactions in a way that leaves Task `submitted` while the Run remains active without a durable recovery path.
+4. Drive D5 to `changes_requested`, execute the real rework transition and create the next Delivery Run. Confirm the previous accepted Run is terminal/history and no longer blocks the active Delivery Run unique index.
+5. Verify SEM release is requested after AI-PM commits the accepted Delivery/Run facts; inject transient release failure and prove `release_terminal_round` retries it.
+6. Replay the same accepted MCP request and verify exactly-once business consequences: no duplicate completion, Run event, Outbox, audit side effect or SEM release.
+7. Preserve the existing separation: Review Run failure/retry must not mutate or retry the Delivery Run.
+8. Reassess DLV-SEM-02 by distinguishing SEM/Runner telemetry from AI-PM business lifecycle records. Do not require SEM to emit AI-PM business completion events simply because its execution state changes.
+
+Required disposition:
+- DLV-SEM-01: PASS / PARTIAL / FAIL / NOT VERIFIED, with static and runtime evidence separately identified.
+- DLV-SEM-02: PASS / PARTIAL / FAIL / NOT VERIFIED, based on the actual Run event contract.
+- No source fix, migration, PR, merge, release or deployment is authorized by this review request.
