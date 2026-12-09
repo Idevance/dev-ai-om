@@ -88,11 +88,83 @@ This is a design direction for review, not authorization to implement. It must b
 | Project close/reopen/delete | principal ID + Team Owner role | owner check discards caller channel |
 | Project → Product list | explicit `trusted_human` boolean | already branches to Team membership vs Project Member grant; use as a consistency reference |
 
+
+
+## Design proposal V1 — channel-aware Team authority
+
+**Status: coordinator proposal; not Owner-approved.** The proposal deliberately separates ordinary collaboration from formal human decisions. It does not prescribe calling `require_human_decision_context` for every endpoint.
+
+### 1. Normative rule
+
+Only `TrustedHuman` callers (`interactive`, plus guarded dev/test `off`) inherit owning-Team collaboration and role-based Team/Product authority.
+
+`ExplicitGrant` callers (`api_key`, `client_credential`, `service`, `unknown`) do not inherit Team membership, Product Member, Product Owner or Team Owner authority merely because their resolved `principal_id` is a human principal. The channel is an independent authorization fact and must survive into the application-service decision.
+
+For the REST endpoints in this Task, the concrete machine-token case is `api_key` / `service` / `unknown`; CPK `client_credential` remains MCP-only under the current bearer middleware.
+
+### 2. Proposed operation matrix
+
+| Operation | TrustedHuman | ExplicitGrant |
+|---|---|---|
+| Create Project in Team | Allow active owning-Team human member | Deny; no Team-wide create grant exists |
+| Create Product in Team | Allow active owning-Team human member | Deny; no Product-create grant exists |
+| List Team Products | Allow active owning-Team human member | Not Found / empty according to existing hidden-resource contract; do not reveal Team-wide catalogue |
+| Read Product profile / member roster / links | Allow active owning-Team human member | Deny by default; no Product-scope grant exists |
+| Read Product tasks | Allow active owning-Team human member | Deny Product-wide aggregation; a Project-scoped endpoint may expose only tasks in explicitly granted Projects |
+| Add/remove/appoint/demote Product members | Apply existing Product Owner / Team Owner role policy, but only for TrustedHuman | Deny |
+| Product lifecycle | Apply existing Product Owner role policy, but only for TrustedHuman | Deny |
+| Create/end Product↔Project Link | Allow active owning-Team human member | Deny; Link is not an authorization grant |
+| Close/reopen/delete Project | Allow active owning-Team Team Owner | Deny |
+| Project-scoped reads already using `CallerScope` (e.g. project→products) | Team-wide owning-Team visibility | Explicit Project Member grant, constrained to that Project |
+
+`off` remains a TrustedHuman scope only because startup is already restricted to explicit `AI_PM_ENV=dev|test`.
+
+### 3. Application/API design
+
+- Reuse the server-derived `pm_application::authz::CallerScope` (or a small typed `CallerContext` that contains tenant, principal and scope) rather than passing only `principal_id`.
+- Derive it from `AuthedPrincipal.auth_mode` at the REST boundary; never accept a caller-supplied value.
+- Thread the scope through Project bootstrap, Product create/read/member/lifecycle/link methods, and `is_project_team_owner`.
+- Keep database checks for active human principal and active Team membership. A scope check does not replace those checks; both are required for TrustedHuman.
+- For Product-wide read endpoints there is currently no explicit Product grant model. Default-deny ExplicitGrant rather than treating `product_member` rows as machine grants. Keep the existing project-scoped `list_project_products(..., trusted_human)` behavior as the reference for Project-grant-limited reads.
+- For writes to existing resources, perform tenant/resource resolution and hidden-resource visibility checks before role/channel details where needed to preserve 404 anti-enumeration. For new Team-scoped creates, validate Team tenant, then reject ExplicitGrant before creating any rows; response code should follow the existing create contract and must not leak cross-tenant Team existence.
+- Do not alter protected decision semantics. This Task concerns Team-wide collaboration/administrative operations, not the separate human-confirmation gate.
+
+### 4. Product Owner semantics requiring Owner confirmation
+
+The current Product service uses `product_member.role='owner'` to authorize Product lifecycle and certain membership operations. The PR narrative describes Product/Project Member rows as responsibility/assignment records rather than ordinary visibility grants. These statements can coexist if Product Owner remains a narrowly defined human lifecycle/administrative authority, but that must be explicit.
+
+Proposal: preserve the current Product Owner / Team Owner role policy for these specific Product administration operations, while requiring TrustedHuman. Do not treat the Product Owner row as a read grant or as authority for machine channels. If Owner intends Product Owner to be responsibility-only with no administrative authority, that is a separate business-rule decision and must be resolved before Fix.
+
+### 5. Regression strategy
+
+Use the same active human principal and owning-Team membership with separate signed tokens:
+
+- `interactive`: expected allowed under the existing role policy.
+- `api_key`, `service`, `unknown`: expected denied on Team-wide Product/Project operations even though the resolved principal is identical.
+- Cross-tenant / other-Team callers: remain hidden as 404.
+- Machine Project Member: may continue to use only Project-scoped explicit-grant endpoints; must not see Team-wide Product lists, Product roster, all Product-linked tasks, or Project lifecycle.
+- For every denied write, assert zero Project/Product/member/link/lifecycle/audit side effects.
+- Add both REST end-to-end tests and application-service tests proving scope cannot be omitted or defaulted to TrustedHuman.
+
+### 6. Migration and compatibility
+
+- No database migration is expected for channel propagation.
+- No change to CPK's MCP-only transport restriction.
+- Existing REST API-key tokens may lose access to Team-wide Product/Project administration and catalogue reads; this is intentional under the ExplicitGrant contract. Confirm any documented API-key use cases before implementation.
+- No changes to ordinary interactive Team Member collaboration or Team Owner lifecycle authority are proposed.
+
+### 7. Non-goals
+
+- No redesign of all Team administration APIs outside the confirmed Product/Project paths.
+- No new Product-scope grant schema.
+- No change to protected knowledge confirmation, MCP permission mapping, or application-service knowledge confirmation; those remain DEV-TASK-041/042.
+- No concurrency/revocation race remediation unless the full endpoint review proves it is inseparable from this channel boundary.
+
 ## Acceptance criteria
 
-- [ ] Full Product/Project endpoint inventory completed.
+- [x] Initial Product/Project endpoint inventory completed for Product APIs, Project create and Project lifecycle; final review must reconcile any additional call sites.
 - [ ] Machine credential owner impersonation paths reproduced or conclusively ruled out with source-level reasoning and tests.
-- [ ] Design preserves TrustedHuman vs ExplicitGrant semantics.
+- [x] Design proposal preserves TrustedHuman vs ExplicitGrant semantics; awaiting Owner confirmation of Product Owner administrative authority and error mapping.
 - [ ] Independent design review completed.
 - [ ] Owner accepts the design before any Fix task is created/activated.
 - [ ] No production code changes under this Task.
