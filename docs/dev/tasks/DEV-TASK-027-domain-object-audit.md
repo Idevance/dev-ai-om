@@ -686,3 +686,13 @@ Process exit, MCP-accepted submission and human review/acceptance are three dist
 - [ ] No implementation correction is authorized by this audit; if confirmed, create a separate bounded implementation task.
 
 This remains static evidence. The active-Run blockage and missing release are not claimed as runtime reproduced. DEV-TASK-027 remains In Progress.
+
+
+### 2026-12-09 SEM failure / Failure Judge interaction tranche
+
+- [x] Trace SEM `MarkFailed` writes against the D5 Failure Judge's candidate selection and idempotency check.
+- [x] Identify DLV-SEM-03 candidate: SEM sync writes a retryable `task_run_failure` row before `judge_delivery_failures`; the judge treats any existing row as proof the Run was already judged and skips retry/exhaustion handling.
+- [x] Record the static evidence and required deterministic SEM-port reproduction in the [TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md).
+- [x] Extend DEV-REVIEW-015 with DeliveryFailed / StartFailed and Failure Judge comparison cases.
+- [ ] Independent disposable-PostgreSQL reproduction and enumeration of any alternative production retry worker for SEM failures.
+- [ ] No implementation correction is authorized by DEV-TASK-027; any confirmed fix requires a separate bounded task.
