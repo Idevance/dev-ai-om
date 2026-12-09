@@ -78,7 +78,7 @@ Not authorized: merge, production access, shared database DDL/DML, reset/recreat
 
 ### Exact-head CI failure triage — 2026-12-09
 
-At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `48165942573` has 8 failing integration tests in addition to the independent rustfmt check failure:
+At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `48165942573` has 9 failing integration tests in addition to the independent rustfmt check failure:
 
 - `pm-ai::plan_decomposition`: 4 tests fail when Requirement confirmation receives `Forbidden("this action requires an active human member of the project's owning team")`.
 - `pm-ai::discovery_writeback`: 4 tests fail for the same reason.
