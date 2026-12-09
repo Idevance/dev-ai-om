@@ -145,7 +145,7 @@ Observed:
 
 Assessment: this is section-level FTS and a rebuildable index foundation, not a complete PageIndex implementation or a Team-wide retrieval model. Removing Project ownership from Documents requires revisiting index scope and retrieval filtering, not merely relaxing a Document table constraint.
 
-Code: [retrieval/service.rs](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/retrieval/service.rs); migration: [0008_kb_section_index.sql](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3c75cf145838f1068f3c1850fe07261f3d/migrations/0008_kb_section_index.sql).
+Code: [retrieval/service.rs](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/retrieval/service.rs); migration: [0008_kb_section_index.sql](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0008_kb_section_index.sql).
 
 ### 4.6 Legacy Git-backed knowledge stack
 
