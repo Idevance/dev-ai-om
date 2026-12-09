@@ -30,6 +30,7 @@ Canonical interpretation from the split onward:
 
 - [KB — Knowledge Base](kb.md)
 - [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md) — proposed storage topology, Front Matter, Git/DB projection and failure-recovery design; not approved for implementation.
+- [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) — proposed working-memory freshness, source invalidation, refresh lifecycle and cross-domain context assembly; design only.
 - [Product Cognition — PC](product-cognition.md)
 - [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
 - [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) — governing Team-wide human collaboration policy, unified LLM understanding across PC/ProjC/KB/business records/ADR, one-human confirmation and no routine object-level ACLs.
