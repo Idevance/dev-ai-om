@@ -522,3 +522,9 @@ These are DTO/type-surface gaps, not evidence that the optional backend fields f
 - [ ] Complete independent review and final extraction/no-extraction decision package.
 
 This tranche is limited to the core WorkPackage-adjacent objects and does not close the full schema reconciliation requirement. Findings are read-only; no implementation authorization is implied.
+
+
+### Independent review preparation — 2026-12-09
+
+- [x] Prepare an independent hostile-review request with exact source baseline, document inventory, reproduction checklist, negative findings to preserve and review-output template: [DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
+- [ ] Independent reviewer must execute the review and publish a separate result. DEV-REVIEW-015 is a request package only; it is not an independent review or acceptance.
