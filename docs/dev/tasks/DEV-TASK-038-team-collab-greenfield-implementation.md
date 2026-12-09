@@ -89,3 +89,20 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - `public-registry-build` also fails the changed-file `rustfmt --check`; format only the reported changed Rust files and rerun the exact check.
 - PA-07 succeeds. Frontend CI run `48165942586` was cancelled, not passed.
 - This triage is source/log analysis only; no production authorization logic or source code was modified.
+
+
+### Fixture repair implementation — 2026-12-09
+
+- Applied on the existing `feat/team-wide-collaboration-greenfield` branch; no new PR.
+- Commits:
+  - `f2d6c6fe9fd9ae26f52ef3fa539a06845f61c6ec` — seed owning-Team membership in `pm-ai::plan_decomposition` fixtures.
+  - `fa24f0c08369493694d7267f91cf2c8678f8690c` — seed owning-Team membership in `pm-ai::discovery_writeback` fixtures.
+  - `dd51e4b8e7b52e56f8c297e6e386b820ec143fa3` — seed owning-Team membership in `pm-infrastructure::kb_pc_repo_flows` confirmation fixture.
+- Each fixture inserts `core.team_member` by selecting the Project's owning `team_id` and `tenant_id`, assigning role `member`, and using `ON CONFLICT (team_id, principal_id) DO NOTHING`. Existing Project Member responsibility rows remain unchanged.
+- No production authorization code was changed; `ensure_governance_authorized` and owning-Team membership requirements remain intact.
+- New exact-head CI started at HEAD `dd51e4b8e7b52e56f8c297e6e386b820ec143fa3`:
+  - PA-07 run `48215066636`
+  - PA-08 run `48215066553`
+  - Frontend CI run `48215066656`
+- At documentation update time all three workflows were still running; no test/CI pass is claimed yet.
+- The prior PA-08 rustfmt failure covered formatting differences across the PR's changed-file set (18 reported diff locations across existing changed Rust files). This environment has no Rust toolchain and cannot clone the repository, so rustfmt repair remains pending a capable Rust execution environment. Do not claim formatting is fixed.
