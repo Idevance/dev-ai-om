@@ -9,6 +9,8 @@
   - [Idevance AI Knowledge and Access Baseline V1.1](./IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md)
   - [PC Cognition baseline](../cognition/product-cognition.md)
   - [ProjC Cognition baseline](../cognition/project-cognition.md)
+  - [Outbox Contract and Delivery Readiness Audit](../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
+  - [DEV-TASK-027 domain object / Outbox audit](../dev/tasks/DEV-TASK-027-domain-object-audit.md)
   - [DEV-TASK-035](../dev/tasks/DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md)
 
 ## 1. Purpose
@@ -126,6 +128,27 @@ The event consumer should use a reverse evidence index from source identity/revi
 Event delivery is not assumed to be complete or exactly once. Consumers must be idempotent. Where event coverage is missing, disabled or not yet implemented, use on-demand version comparison and periodic reconciliation as fallback. Do not claim full invalidation coverage merely because an event type is registered.
 
 Time-based freshness is a fallback for sources with no reliable change event or monotonic version token. Freshness policy may vary by source class and Memory purpose; no global TTL or numeric threshold is selected in V1.
+
+
+### 6.4 Current event-coverage qualification (static audit baseline)
+
+The current AI-PM Outbox must **not** be treated as a complete freshness invalidation bus. The 2026-12-08 source audit found 36 runtime event types (21 handler-backed, 15 intentionally unhandled/disabled) and 16 KB/PC/ProjC wire contracts. It explicitly distinguishes handler registration from real producer coverage.
+
+| Source domain / event family | Audited evidence | Freshness consequence for this design |
+|---|---|---|
+| Task / Delivery / Run | TaskReady, DeliverySubmitted and RunCompleted producer paths exist, but this does not establish complete coverage of every Task status/field change | Do not rely on events alone for current execution summaries. Re-read live Task/Delivery state and compare source version tokens on assembly; use events as an optimization only where the exact mutation path is proven |
+| ProjC | Proposal/publication event paths and handlers exist; event payload/contract gaps remain in the audit | Treat events as hints until payload contract and producer/consumer coverage are validated. Verify the current ProjC revision directly before declaring a dependent Memory Fresh |
+| PC | Product version publication event has a real producer/consumer; other registered event families include stubs or no first-party producer | Use exact current PC version reads as the freshness check. Do not interpret a registered handler or proposal event as proof of a published Product change |
+| KB Memory | `kb.memory.approved` has a human approval producer and notification/state consumer | It can signal a Memory lifecycle change, but it is not a general source-change invalidation mechanism |
+| KB Document | `kb.document_revision.published` has a producer, but the audited handler is notification/trace behavior, not the intended retrieval-index consumer | Do not assume publication automatically refreshes all dependent Memory/index projections. Revalidate exact Document Revision references |
+| Requirement | Eight Requirement event types are registered but unhandled/disabled | Use direct approved-revision reads and pinned-basis comparisons; no event-driven invalidation guarantee |
+| Design / ADR / Baseline | Five event types are registered but unhandled/disabled | Use direct revision/status reads and reconciliation; no event-driven invalidation guarantee |
+
+The same audit records wire payload declaration mismatches (including missing `task_ref` and undeclared producer fields) and a source-proven Outbox version-enforcement gap: dispatch routes by event type without checking persisted `schema_version` against the supported event version. These defects further prohibit treating the Outbox as a universally reliable freshness oracle.
+
+Evidence: [Outbox Contract and Delivery Readiness Audit](../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md) and [DEV-TASK-027](../dev/tasks/DEV-TASK-027-domain-object-audit.md). This is static source-audit evidence, not a claim of runtime integration tests passing.
+
+**V1 design consequence:** on-demand source revalidation is the correctness path. Events may mark dependencies stale earlier or reduce work only for source paths whose producer, payload, consumer and replay semantics have been independently verified. Periodic reconciliation remains necessary. Do not introduce new event producers or repair Outbox contracts as part of this design-only document.
 
 ## 7. Refresh and publication lifecycle
 
