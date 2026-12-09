@@ -246,3 +246,13 @@ The source trace establishes the following:
 **Conclusion (static):** CPK Delivery audit rows attribute the action to the Project's `dev_agent` execution principal, identify the machine channel through `client="cpk"` and `auth_mode="client_credential"`, and record the stable device ID. They do not directly persist the CPK owner's principal ID; `actor_identity_id` is NULL for CPK. Interactive requests retain the authenticated identity ID and auth mode alongside the same Project executor actor.
 
 This is not an observed loss of all attribution: the machine channel and device are durably recorded. The unresolved semantic question is whether the Delivery audit contract requires the credential owner's principal to be historically durable, or whether executor principal + client/channel + device ID is the intended attribution model. Do not classify this as a defect until that contract is decided and independently reviewed. This is static source evidence, not runtime database evidence.
+
+## Protected MCP decision-channel gap at the pinned baseline
+
+A bounded static trace confirms that the pinned baseline's MCP protected-decision tools do not apply an interactive-channel gate:
+
+- `confirm_document_proposal` and `veto_document_revision` perform `ensure_member` and pass `caller.human.principal_id` to the application service; they do not test `auth_mode` or `client_channel`.
+- The CPK branch in `apps/pm-api/src/auth.rs` creates `HumanActor.principal_id` from the credential owner's principal and labels the channel `client_credential` (with no identity row).
+- Therefore a CPK owned by a human can reach the service with that human principal. A downstream check that only requires `principal.kind='human'` cannot distinguish the CPK call from an interactive human request.
+
+This matches the gap described in DEV-TASK-038-SECURITY-05. It is a static source finding, not a runtime reproduction. The branch-level fix reported by DEV-TASK-038 must not be treated as present in this pinned baseline while PR #55 remains unmerged. This finding concerns the protected decision-channel boundary; it does not imply ordinary MCP Delivery submission should be blocked for machine callers.
