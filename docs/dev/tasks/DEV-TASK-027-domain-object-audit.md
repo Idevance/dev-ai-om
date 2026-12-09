@@ -53,7 +53,8 @@ The cognition documents were consulted as existing architecture context. Their c
 
 - [AI-PM / SEM / Artifact Domain Object Inventory](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md)
 - [Cross-Repository Domain Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
-- [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static baseline at ai-pm master `1e85c77d`; records implemented domains and target gaps without claiming E2E acceptance.\n- [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership and consumer trace.
+- [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static baseline at ai-pm master `1e85c77d`; records implemented domains and target gaps without claiming E2E acceptance.
+- [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership and consumer trace.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -305,7 +306,8 @@ Milestone currently has only id/project/name/planned_at/status/revision/tenant. 
 - [x] WorkPackage and relationship schema must be additive and project/tenant scoped.
 - [x] New delivery Task → Primary WorkPackage enforcement requires a staged rollout because existing Task rows and creation DTOs have no WorkPackage field. Historical and administrative Task paths remain nullable; all new delivery producers must be upgraded before hard enforcement.
 - [x] Complete API/REST/MCP/internal Task creation producer inventory and classify administrative vs delivery Task creation; no explicit administrative producer or exception discriminator exists in the pinned baseline.
-- [x] Complete source-level field-by-field producer payload vs wire contract comparison for all 16 events; record `pc.decision.submitted` declared/actual payload mismatch and all undeclared producer/consumer fields.\n- [ ] Complete runtime replay/idempotency coverage for every producer/consumer flow, unsupported-version rejection test, and worker-level no-handler dead-letter test.
+- [x] Complete source-level field-by-field producer payload vs wire contract comparison for all 16 events; record `pc.decision.submitted` declared/actual payload mismatch and all undeclared producer/consumer fields.
+- [ ] Complete runtime replay/idempotency coverage for every producer/consumer flow, unsupported-version rejection test, and worker-level no-handler dead-letter test.
 - [ ] Produce implementation sequence, exact indexes/FKs/transactional guards, compatibility/backfill/rollback plan and acceptance tests.
 
 No AI-PM code, migration, API, MCP, UI or runtime configuration was changed. PR #27 is a documentation-only audit change; its merge is separately authorized by the Owner and does not authorize implementation.
