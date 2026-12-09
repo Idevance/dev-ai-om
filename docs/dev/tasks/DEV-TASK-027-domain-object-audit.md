@@ -637,3 +637,20 @@ Pinned source: `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`.
 - [x] Add independent review criterion to [DEV-REVIEW-015](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
 - [ ] Independent reviewer to reproduce dependent-only partial materialization and verify whether the missing persisted edge can bypass `prepare_handoff`'s dependency check.
 - [ ] No AI-PM source, migration, test, PR, runtime or deployment changes authorized or performed.
+
+
+### 2026-12-09 TaskRun / Delivery / SEM terminal consistency tranche
+
+- [x] Re-fetch the current `Idevance/ai-pm` default branch and confirm it remains at pinned source baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`.
+- [x] Trace accepted Delivery submission through `delivery::submit_delivery_with`, MCP `submit_result_with`, D5 review decisions, SEM `sync_round`, Run terminal writers and terminal SEM release sweep.
+- [x] Identify P1 candidate DLV-SEM-01: no production successful terminal writer was found for `run_kind='delivery'`; accepted D4 delivery updates Task and Outbox but not Run status/outcome; the only inspected `RunStatus::Succeeded` writer is scoped to Reviewer Run.
+- [x] Record the active-Run / retry / SEM release consequences and the manual Delivery Run terminalization in the existing review test as evidence/limitation.
+- [x] Identify P2 candidate DLV-SEM-02: SEM Bound/Running/Failed synchronization updates status and audit but does not write corresponding Run lifecycle events; SEM failure also omits `RUN_FINISHED` and `RunCompleted` emission used by the ordinary termination path.
+- [x] Confirm positive control: D4 commit facts, integration status, Task `submitted`, audit and `DeliverySubmitted` Outbox event are committed atomically.
+- [x] Record findings and independent reproduction requirements in [TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md).
+- [x] Extend DEV-REVIEW-015 with full production-writer enumeration, successful Delivery Run runtime reproduction, D5 changes-requested retry and SEM release checks.
+- [ ] Independent reviewer must verify there is no successful Delivery Run writer outside the inspected modules and reproduce the lifecycle consequences on a disposable PostgreSQL database.
+- [ ] Product/architecture semantics for the authoritative Run success moment must be confirmed from the existing contract before any correction is proposed.
+- [ ] Any implementation correction remains outside DEV-TASK-027 and requires a separate authorized task.
+
+This is static evidence only. It does not claim a reproduced stuck Run or live SEM resource leak. DEV-TASK-027 remains In Progress.
