@@ -9,7 +9,7 @@
 - Owner: AI-PM coordinator / architecture
 - Execution Links: `Idevance/dev-ai-om`, branch `docs/kb-independent-service-boundary-v1`
 - Result Directory: `result/DEV-TASK-040/`
-- Related Requirements / Work Items / Milestones / WorkPackages: KB independent product boundary; DEV-TASK-035; DEV-PLAN-008
+- Related Requirements / Work Items / Milestones / WorkPackages: KB independent product boundary; DEV-TASK-035; DEV-PLAN-010
 - Source baseline: dev-ai-om main `ab74e25dd49b9293fe4303752f405fa9a1654a4f`; ai-pm inspected source baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## 1. Objective
@@ -44,7 +44,7 @@ Produce an architecture baseline and staged execution plan for extracting KB fro
 ## 5. Deliverables
 
 1. [KB Independent Service and Repository Boundary V1](../../designs/KB-INDEPENDENT-SERVICE-AND-REPOSITORY-BOUNDARY-V1.md)
-2. [DEV-PLAN-008](../plans/DEV-PLAN-008-kb-service-and-repository-separation-v1.md)
+2. [DEV-PLAN-010](../plans/DEV-PLAN-010-kb-service-and-repository-separation-v1.md)
 3. DEV-TASK-041–047 proposed execution portfolio.
 
 ## 6. Acceptance criteria
