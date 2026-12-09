@@ -4,7 +4,7 @@
 - Date: 2026-12-09
 - Owner: AI-PM product governance
 - Scope: KB canonical content storage, Markdown metadata, Git repository topology and PostgreSQL projection
-- Related: [KB cognition baseline](../cognition/kb.md), [KB historical reconciliation](../capabilities/audits/IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md), [DEV-TASK-035](../dev/tasks/DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md)
+- Related: [KB cognition baseline](../cognition/kb.md), [KB Memory Freshness and Context Assembly Design V1](./KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md), [KB historical reconciliation](../capabilities/audits/IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md), [DEV-TASK-035](../dev/tasks/DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md)
 - Source baselines consulted:
   - `Idevance/dev-ai-om` main: `kb.md@ce77dfc5829483a3aa994ce5b5ca94dbab7fdae9`, `IDEVANCE-KB-HISTORICAL-AND-IMPLEMENTATION-RECONCILIATION-2026-12-09.md@42f2e932f0c5182519bcb423de53aa3f21bfa02f`, `IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md@23a3dca27d618621793bc297e9476455949d52f4`
   - `Idevance/ai-pm` main inspected baseline: `1e85c77d75cf145838f1068f3c1850fe07261f3d`
