@@ -116,3 +116,20 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - The original nine Team-membership fixture failures are no longer present in the PA-07 integration job; final PA-08 Linux test archive result remains pending.
 - Formatting differences currently reported in: `apps/pm-api/tests/docproc_boundary.rs`, `intake.rs`, `pa07_reads.rs`, `pc_proposals.rs`, `pm_lists.rs`, `pm_traceability.rs`, `pm_writes.rs`, `product_domain.rs`, `project_delivery.rs`, `team_project_ownership.rs`; and `crates/pm-application/tests/bootstrap_fixture_lockdown.rs`. This list comes from the exact-head rustfmt job log.
 - No Rust toolchain is available in the current coordinator runtime and repository clone is blocked by network DNS. Formatting must be applied by an execution environment with the Rust toolchain; do not manually approximate rustfmt output.
+
+
+### Exact-head reconciliation — 2026-12-09 (HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`)
+
+- PR #55 remains Open, non-Draft, unmerged; GitHub reports mergeable=true. This is not Owner acceptance or merge authorization.
+- Exact-head CI:
+  - PA-07 Blast Radius Regression: SUCCESS.
+  - PA-08 Registry Portability: SUCCESS; Linux full-test shards 1–4 all SUCCESS; Linux doctests, Windows mirror lock, public-registry build and linux-test-archive SUCCESS.
+  - Frontend CI: QUEUED because of the known runner infrastructure issue. It is neither a pass nor a code failure. The two latest commits contain no frontend files; historical local frontend validation is evidence, not a substitute for this queued workflow.
+- DEV-TASK-038-SECURITY-05: independent exact-head review PASS at this PR head; five channel-boundary test groups and production gate wiring reviewed. It may be closed as a subtask after its task record is reconciled; this does not complete DEV-TASK-038.
+- Project Goal test-fixture mismatch is recorded as DEV-TASK-040 (the prior attempted DEV-TASK-039 identifier conflicted with the existing Task Lifecycle Normalization task and was corrected). The fix commit `413d2fff` changes only `apps/pm-api/tests/project_goal.rs` and `apps/pm-api/tests/project_goal_archive.rs`; independent exact-head review PASS.
+- Two non-blocking design questions are separately registered, with no implementation authorized:
+  - DEV-TASK-041: MCP protected-decision permission mapping vs normative comment/A* contract.
+  - DEV-TASK-042: knowledge confirmation owning-Team authority consistency across application service, REST and MCP.
+- Current acceptance gates still open: whole-PR independent exact-head review; Owner acceptance of DEV-TASK-030; final DEV-TASK-038 acceptance; explicit Owner authorization to merge PR #55.
+- No source changes, PR approval, merge, deployment, release or shared/production database operation was performed during this reconciliation.
+
