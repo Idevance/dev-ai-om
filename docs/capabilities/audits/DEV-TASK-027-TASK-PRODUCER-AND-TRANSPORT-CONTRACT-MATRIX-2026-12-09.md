@@ -92,6 +92,23 @@ The TaskPlan API exposes plan CRUD/revision/approval/materialization/handoff ope
 
 The approved revision contains `PlanTaskDraft[]` with `key/title/description?/acceptance_criteria[]/depends_on[]/repository_ids[]/priority?/change?`. There is no WorkPackage key, package ID, or Requirement revision binding in this DTO. Materialization uses `plan_revision_id` and `plan_task_key` as traceability anchors, not a WorkPackage assignment.
 
+### 3.4 Frontend TypeScript parity for the bounded domain surfaces
+
+The frontend API types are maintained separately from the Rust serde DTOs. A pinned-source comparison found:
+
+| Surface | Backend contract | Frontend contract | Assessment |
+|---|---|---|---|
+| Task create | `CreateTaskRequest` supports `project_id/milestone_id/title/description/priority/assignee_id/ai_role_version_id/implementation_baseline_id/acceptance_criteria/goal/deliverables` | `ai-frontend/src/api/pm.ts::createTask` only types `project_id/milestone_id/title/description/priority/assignee_id` | Frontend request type does not expose five backend-supported fields: AI Role version, implementation baseline, acceptance criteria, goal and deliverables |
+| Task read | `TaskRow` includes `ai_role_version_id` in addition to Task identity/status/assignment and derived aggregates | `ai-frontend/src/api/types.ts::Task` omits `ai_role_version_id` | Response type is a strict subset of serialized backend DTO |
+| Task read documentation | Backend creates new Task with `status='draft'` | `pm.ts::createTask` comment says status fixed `backlog` | Stale frontend comment; code contract should say draft |
+| Requirement core entry | `RequirementEntry` identity/lifecycle/CAS/current+latest revision summary | `RequirementCoreEntry` same field family | Bounded fields align |
+| Requirement revision | Backend `RevisionView` includes `content` and `basis_finding_ids` in addition to markdown/summary/hash/revision attribution | `RequirementCoreRevision` omits `content` and `basis_finding_ids` | Frontend intentionally models the rendered projection, but it is not a lossless response DTO |
+| Requirement confirmation | Backend `ConfirmationView` includes optional `identity_id` | `RequirementCoreConfirmation` omits `identity_id` | Frontend omits an optional audit identity field |
+| Milestone read | `MilestoneRow`: `id/project_id/name/planned_at/status/revision` | `workspace-view.ts::Milestone`: same six fields | Match |
+| TaskPlan draft | `PlanTaskDraft`: `key/title/description?/acceptance_criteria/depends_on/repository_ids/priority/change` | `task-plans.ts::PlanTaskDraft`: same field family | Match for inspected draft fields; neither side carries WorkPackage identity |
+
+The Task frontend create helper currently omits optional backend capabilities from its compile-time request contract. This is not a server rejection defect because the backend fields are optional; it is a parity/feature-surface gap. The stale `backlog` comment is especially misleading because the backend hardcodes `draft`.
+
 ## 4. MCP contract matrix
 
 The registered MCP surface was inspected in `crates/pm-mcp/src/server.rs` and `tools.rs`.
@@ -178,3 +195,12 @@ All source links are pinned to AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 - [Internal KB/PC/ProjC event contracts](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/kb-pc-contracts/src/events.rs)
 
 No source, database, migration, runtime configuration, API, MCP, frontend or PR was modified by this audit.
+
+
+## 9. Additional source anchors for frontend parity
+
+- [Frontend Task and Requirement types](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/ai-frontend/src/api/types.ts)
+- [Frontend Task create/read API](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/ai-frontend/src/api/pm.ts)
+- [Frontend Requirement REST contract types](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/ai-frontend/src/api/requirements.ts)
+- [Frontend Milestone DTO](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/ai-frontend/src/api/workspace-view.ts)
+- [Frontend TaskPlan DTOs](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/ai-frontend/src/api/task-plans.ts)
