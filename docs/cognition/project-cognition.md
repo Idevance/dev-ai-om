@@ -10,6 +10,9 @@ Project Cognition captures the technical reality and structure of a particular p
 
 **Terminology:** Project Cognition is **ProjC**. Product Cognition is **PC**. These are separate domains with separate object taxonomies and authority boundaries.
 
+**Historical terminology:** In early AI-PM/S01-04 materials, Project Cognition was abbreviated PC because Product Cognition had not yet been introduced as a separate concept. Product Cognition was added later and took the PC abbreviation in the dedicated `pc.*` domain; the Project technical-cognition domain was separated as `projc.*` / ProjC. This explains historical references where PC means Project Cognition. Do not apply today's abbreviation to old artifacts without checking their date and semantics.
+
+
 ## Current object model
 
 The cited implementation audit identifies three ProjC object types:
