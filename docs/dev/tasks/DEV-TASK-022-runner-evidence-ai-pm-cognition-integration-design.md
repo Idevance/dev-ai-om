@@ -238,6 +238,20 @@ This closes the two R3 concurrency findings only. It does **not** close:
 The architecture design may now treat the R3 concurrency remediation as passed evidence, but must continue to treat Data Channel V1 as Draft/not wire-frozen and must not begin Runner-client implementation without the remaining upstream gates and separate Owner authorization.
 
 
+## Live gate refresh and design closure pass — 2026-12-09
+
+Completed a read-only cross-repository refresh and design-reconciliation pass (GitHub API/`git ls-remote` only; no local checkouts, builds, tests, PR operations or runtime actions). Deliverables:
+
+- Live ledger update: [Ledger §12](../../plans/DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md) — new default-branch heads (`ai-pm/master` `1e85c77d`, `sem/main` `73e64369`, `linux-runner/main` `59380b34`, `window-runner/main` unchanged `1203a074`), repositories renamed under the Idevance org, exact-head PR/CI revalidation.
+- Design V1.2 candidate: [Design §20](../../designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md) — baseline refresh and gate-checklist update; **all V1.1 architecture contracts remain valid and uncontradicted**; still Draft, not design freeze.
+- Reconciliation/dependency/owner-decision record: [DEV-TASK-022 Review Reconciliation and Owner Decisions](../../plans/DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md).
+
+Material evidence changes recorded: SEM IDL-OD-08 decided and revoke implementation PR #35 exists, but the R6 identity-design review is owner-directed same-executor (explicitly not independent) and the revoke path drops the 900s quiescence gate; LNX-07 real cgroup acceptance merged to linux-runner main while issue #18 stays open; `idevance-sem-protocol 0.1.0` publish wrapper merged but unpublished (failed publish run, failing fix branch); ai-pm master gained `idevance-sem-sdk` consolidation with exact-head green PA-07/PA-08 CI. Unchanged and re-verified: SEM Data Channel stack all Draft with the contract still not on main and not wire-frozen; PR #28 unmerged at `1e29520` (zero GitHub review events); neither Runner mainline has a Data Channel client; ProjC `origin_kind`/`source_kind` allowlists and `pc.evidence` pin set unchanged at `1e85c77d`; AI-PM real Run/Delivery/Review/Acceptance remains unproven (mock executor; DEV-TASK-021 Proposed).
+
+All gates remain open as dispositioned in Ledger §12.6. New owner decisions are registered as ODR-01…ODR-07. No gate is closed and no implementation is authorized by this pass. DEV-TASK-022 remains In Progress; the execution report is returned to the Project Control Session for independent reconciliation and acceptance.
+
+
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **In Progress** with Authorization **Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+- 2026-12-09: Live gate refresh and design closure pass executed (read-only). Deliverables listed in the section above. Status remains **In Progress**; not Completed — pending Project Control Session reconciliation and acceptance.

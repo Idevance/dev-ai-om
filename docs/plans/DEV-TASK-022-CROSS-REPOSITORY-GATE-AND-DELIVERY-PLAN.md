@@ -247,3 +247,18 @@ This is a live GitHub metadata/check-run refresh, not a source audit or runtime 
 - **G3+ — Blocked/not proven.** No new cross-platform Data Channel interop, real AI-PM Run reconciliation, Delivery/Review/Human Acceptance or cognition-ingestion evidence was found in this metadata refresh.
 
 The default-branch heads above are unchanged from the prior audit anchors. This refresh does not claim that the source trees or runtime environments were re-tested. The next upstream review item is SEM PR #33 R6 identity-lifecycle design review plus resolution of IDL-OD-08; afterward, refresh the SEM protocol stack before considering Runner Data Channel implementation.
+
+
+## Live refresh — 2026-12-09
+
+The full 2026-12-09 refresh is recorded in [Ledger §12](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md) and reconciled per finding in [DEV-TASK-022 Review Reconciliation and Owner Decisions](DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md). Gate-level deltas:
+
+- All four default branches refreshed (ai-pm `1e85c77d`, sem `73e64369`, linux-runner `59380b34`, window-runner unchanged); repositories renamed under the Idevance org.
+- **G0** — still Blocked. Identity sub-area progressed (IDL-OD-08 decided; PR #34 mutual key rotation merged; revoke design PR #33 R6 and implementation PR #35 Draft with verified green CI), but the R6 review is owner-directed same-executor and explicitly not independent; R3-X-01 and the revoke-path quiescence downgrade remain open. The §18.6/§20.2 gate-1 requirement now explicitly demands independent identity-lifecycle security review.
+- **G1** — unchanged: R3 review sub-gate passed at PR #28 `1e29520`; full gate blocked (unmerged).
+- **G2-L** — still Blocked as a Data-Channel gate; non-gate progress: LNX-07 real cgroup acceptance merged to main (PR #19), issue #18 open.
+- **G2-W** — unchanged Blocked (main and identity branch untouched).
+- **G3–G9** — unchanged Blocked/not proven; ai-pm real Run still unproven (mock executor on master `1e85c77d`; DEV-TASK-021 Proposed).
+- New logistics item (not a gate): `idevance-sem-protocol 0.1.0` publish wrapper merged but unpublished; publish attempt failed; fix branch `fix/sem-contract-publish-api-guard` @ `e9b3fc68` CI failing, no PR.
+
+No gate is passed by this plan update. Owner decisions are registered as ODR-01…ODR-07 in the reconciliation document.
