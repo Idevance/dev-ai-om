@@ -36,11 +36,12 @@ Historical qualification: the Phase 3 ledger records the Git-backed direction as
 | Document | Stable identity in Front Matter; one canonical Markdown file family | A rename/move must not change identity |
 | Document Revision | Immutable Git blob/tree/commit state for the Markdown file | A revision citation must resolve to exact content, not merely the current path |
 | Knowledge Extraction | Traceable process record outside the canonical document body, pinning exact Document Revision | Extraction is not Memory and cannot confirm knowledge |
-| Memory | Separate curated Markdown knowledge asset with its own stable identity and lifecycle | A Memory is not an alias for a Document or an extracted paragraph |
-| Memory Revision | Immutable Git-backed revision of the Memory Markdown | Human review/confirmation remains mandatory |
+| Memory | A compact, time-sensitive working-context summary with a stable identity, explicit scope, freshness and links to authoritative sources | Its primary purpose is to help an AI quickly understand the current situation relevant to ongoing work; it is not a second source of truth for project/task state or durable domain knowledge |
+| Memory Revision | Immutable Git-backed snapshot of the Memory Markdown | Every content change creates a new revision; only a formally confirmed and published revision becomes current, while the previous current revision becomes superseded |
+
 | PC / ProjC evidence reference | Typed reference to KB identity + exact revision + source/evidence locator | Reference does not transfer ownership or authorization |
 
-Document publication does not automatically publish a Memory. Extraction must pin an exact Document Revision; its output becomes a Memory proposal/candidate and follows the separate human review path.
+Document publication does not automatically publish a Memory. Extraction must pin an exact Document Revision; its output may inform a Memory candidate but does not itself create or confirm one. A Memory is intended primarily as a concise, freshness-sensitive working-context snapshot (for example, the current development situation needed to resume work), not as a general container for every durable fact. Its statements should point to authoritative Task/Delivery, ProjC, PC, Requirement, ADR or Document sources rather than copying their authority. Extraction output and generated summaries remain candidates until the applicable human review/confirmation path completes.
 
 ## 3. Front Matter design
 
@@ -87,12 +88,14 @@ Avoid embedding a mutable `current_revision` pointer in every historical file. C
 
 ### 3.4 Memory-specific candidate fields
 
-- `memory_type`: classification from an approved taxonomy.
-- `applicability`: optional structured applicability constraints.
-- `evidence_refs`: exact Source/Document Revision references supporting the memory.
-- `supersedes` / `superseded_by`: governed correction/replacement relationships.
+- `memory_type`: initially centered on `current_state_context`; any additional taxonomy requires evidence and a separate design decision.
+- `applicability`: explicit project/workstream/context scope; this describes relevance, not ownership or authorization.
+- `observed_at` / `refreshed_at`: when the summarized state was observed or last reconciled.
+- `valid_until` or a freshness policy reference: optional freshness boundary; no universal TTL is selected here.
+- `evidence_refs`: typed references to exact authoritative source objects/revisions (for example Task/Delivery state, ProjC revision, PC revision, Requirement/ADR or KB Document Revision).
+- `supersedes` / `superseded_by`: governed replacement relationships between Memory revisions.
 
-Memory review decisions and reviewer identity must be attributable to the formal workflow. Do not let an LLM self-assert a confirmation field in Markdown.
+Memory review decisions and reviewer identity must be attributable to the formal workflow. Do not let an LLM self-assert a confirmation field in Markdown. Do not copy mutable Task status into Memory as a competing status authority; Memory may summarize it with a source reference and observation time.
 
 ### 3.5 Example
 
@@ -119,6 +122,20 @@ language: "en"
 ```
 
 The multiple Product references are intentional: they express applicability, not ownership. A cross-Product Project can associate the same Team-owned document without choosing a single Product KB.
+
+### 3.6 Memory semantics and authority boundary (owner-confirmed direction, 2026-12-09)
+
+The owner clarified that “Memory” primarily means a **shallow, short-horizon working memory aligned with the current development situation**: a compact snapshot that helps an AI resume or coordinate current work without re-reading a large corpus. This is narrower than a generic long-term knowledge repository.
+
+Apply these boundaries:
+
+- **Current situation / execution progress:** Task, WorkPackage, Delivery and run state remain authoritative in AI-PM execution domains. A Memory may summarize the relevant state for context, but must cite the source and observation time; it must not become a second status ledger.
+- **Project technical reality:** ProjC owns governed project/repository technical facts and their revisions. Memory may point to the relevant ProjC revision, not replace it.
+- **Product meaning:** PC owns product-level cognition. Memory may point to PC evidence when relevant, not absorb product cognition.
+- **Durable reusable material:** KB Documents remain the natural home for durable guides, specifications, historical records and reusable knowledge. Requirements and ADRs keep their own domain authority.
+- **Working context:** Memory selects and compresses only what is useful now, carries explicit scope/freshness, and links back to the exact authoritative sources. Stale context must be detectable and refreshable.
+
+This does not yet select a fixed TTL, automatic expiry schedule, taxonomy beyond the initial current-state-context focus, or whether all transient agent/session context belongs in KB Memory rather than a separate runtime context cache. Those are open design questions. The existing human confirmation gate remains in force for formal Memory publication.
 
 ## 4. Canonical metadata vs database projection vs operational state
 
@@ -247,7 +264,20 @@ A reference to an old revision remains historically resolvable even after a newe
 | KB-ACL-01 | Formal Team visibility policy status and caller-channel enforcement | Canonical decision record and security audit; association is never authorization |
 | KB-SCALE-01 | When to shard, archive or activate vector retrieval | Measured corpus/query workload and acceptance thresholds |
 
-## 10. Explicit non-decisions
+## 10. Memory revision lifecycle (owner-confirmed policy C, 2026-12-09)
+
+For a stable Memory identity, every content change creates a new immutable revision. No in-place mutation of a published Memory body is permitted.
+
+1. A proposed change creates a new candidate revision; it does not alter the currently published revision.
+2. The candidate is reviewed and formally confirmed through the human-only governance gate. AI/Agent/Service may prepare or recommend a candidate but cannot confirm or publish it.
+3. On successful publication, the new revision becomes the current published revision.
+4. Only at that publication point does the previous current published revision become `superseded`; it remains addressable for historical retrieval and evidence.
+5. If a candidate is rejected, abandoned or fails publication, the previous current revision remains current and unchanged.
+6. Default retrieval selects the current published revision. Historical retrieval must explicitly identify the requested revision and its authority state.
+
+“Superseded” is a lifecycle relationship, not deletion. A newly created or newer-dated candidate never supersedes the current revision merely by existing. The exact persisted representation of revision status and current pointer remains subject to the Git publication/projection protocol; Front Matter alone cannot assert a human approval.
+
+## 11. Explicit non-decisions
 
 This document does not:
 - Approve one Git repository per Team as a final architecture decision.
@@ -257,7 +287,7 @@ This document does not:
 - Resolve the outstanding formal status of any historical visibility decision by inference.
 - Activate DEV-TASK-035 or change any Task/Authorization state.
 
-## 11. Next design sequence
+## 12. Next design sequence
 
 1. Reconcile the exact historical KB authority and visibility decisions against the full canonical Phase 3/Phase 4 ledgers.
 2. Inventory existing Git-backed and PG-backed content paths and identify the canonical migration boundary without data movement.
@@ -266,5 +296,6 @@ This document does not:
 5. Specify Git commit/publication protocol, outbox/reconciliation and failure recovery.
 6. Define immutable KB revision/evidence references consumed by PC and ProjC.
 7. Validate with representative historical documents (including version chains, PDFs, images and XLSX-derived Markdown) before freezing storage and indexing choices.
+8. Define the working-context Memory freshness model and decide which transient context belongs in KB Memory versus a runtime context cache, without duplicating Task/ProjC/PC authority.
 
 All steps remain design/research work. Implementation stays blocked by DEV-TASK-035's recorded dependencies and separate authorization.
