@@ -149,3 +149,8 @@ Canonical design references:
 Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL.
 
 **Implemented access path (2026-12-09):** KB Document/Memory visibility and confirmation follow the bound Project's owning Team (`CallerScope` predicates + unified governance gate on `feat/team-wide-collaboration-greenfield`). The *storage* migration — Team-owned Source/Document/Memory with optional Project associations — remains a designed target, not an implemented schema; do not describe it as available. Keep draft/published authority states, revision immutability, evidence provenance, CAS and human confirmation safeguards.
+
+
+## Markdown/Git storage topology
+
+The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
