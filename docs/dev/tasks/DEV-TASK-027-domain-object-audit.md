@@ -79,7 +79,7 @@ Do not create a WorkPackage merely to complete a diagram. Create one when there 
 - [x] Existing KB / PC / ProjC authority boundaries and key lifecycle rules inspected.
 - [x] SEM and Artifact domain ownership boundaries and representative model types inspected.
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
-- [x] Enumerate and statically inspect all 62 migration files (0001–0062); record newly introduced schemas and major domain table families.
+- [ ] Reconcile the exact post-squash migration set at the pinned source baseline (0001_baseline.sql + all active post-baseline migration files); update the migration ledger and verify the SQLx migrator input. The historical “62 files 0001–0062” count is superseded and is not the current inventory.
 - [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
 - [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
@@ -517,7 +517,7 @@ These are DTO/type-surface gaps, not evidence that the optional backend fields f
 - [x] Reconcile columns, PK/unique/CHECK/FK and application guard paths for Requirement, Requirement Revision, Requirement Confirmation, Requirement Acceptance Criterion, Milestone, Task, Task Requirement, Task Dependency, Task Revision and Work Item registry.
 - [x] Record the bounded evidence and exact limitations in [DEV-TASK-027 Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md).
 - [x] Identify the missing Requirement Acceptance Criterion → Requirement/Revision FKs; Task Revision's non-composite project/tenant/task ownership references and application-only immutability; Task Requirement cardinality mismatch; and Work Item relation tenant-consistency reliance on callers.
-- [ ] Complete the equivalent column/constraint/trigger/Rust/write-path reconciliation for the remaining domain tables across all 16 schemas and later migrations.
+- [x] Complete the KB / PC / ProjC persistence, authority and application-write-path tranche; record the final ProjC PK/FK/trigger state and correct older zero-PK/zero-FK findings in [DEV-TASK-027 KB / PC / ProjC Schema Integrity and Authority Trace](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-AUTHORITY-TRACE-2026-12-09.md).\n- [ ] Complete the equivalent column/constraint/trigger/Rust/write-path reconciliation for the remaining domain tables across all 16 schemas and later migrations.
 - [ ] Verify every identified application-only guard has complete writer coverage and adversarial integration tests.
 - [ ] Complete independent review and final extraction/no-extraction decision package.
 
@@ -528,3 +528,17 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 
 - [x] Prepare an independent hostile-review request with exact source baseline, document inventory, reproduction checklist, negative findings to preserve and review-output template: [DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
 - [ ] Independent reviewer must execute the review and publish a separate result. DEV-REVIEW-015 is a request package only; it is not an independent review or acceptance.
+
+
+### 2026-12-09 KB / PC / ProjC schema and authority tranche
+
+- [x] Reconcile KB Source/SourceProject, Document/Revision, Memory/Revision/Ref and derived index tables against DB constraints, triggers and Rust write paths.
+- [x] Reconcile PC formal object/revision/relationship/proposal/approval/version/member guards and publication authority.
+- [x] Reconcile ProjC migrations 0025/0026/0030/0034/0035/0036/0037 and current PK/FK/UNIQUE/trigger inventory.
+- [x] Correct the stale historical ProjC “zero PK / zero FK” statement: current source has 18 PKs, 19 UNIQUE constraints and 79 FK edges; intentional four PC-only relationship guards are registered as D-3 exceptions.
+- [x] Record current content-authority and Team/Project/Product scope mismatches.
+- [ ] Reconcile the active post-squash migration directory against docs/reference/ai-pm-migration-ledger.md and SQLx compile-time migrator input; prior “62 files 0001–0062” count is obsolete.
+- [ ] Complete adversarial tests for KB application-only tenant/project scope guards and all remaining schema/write-path guards.
+- [ ] Continue full remaining-domain table/column/constraint/trigger/write-path reconciliation across all 16 schemas.
+
+This tranche is static source evidence only; no runtime tests were run here and no implementation was authorized.
