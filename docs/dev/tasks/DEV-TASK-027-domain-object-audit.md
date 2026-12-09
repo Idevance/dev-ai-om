@@ -136,8 +136,8 @@ Audit the following before recommending schema/API changes:
 
 Acceptance additions:
 
-- [ ] Requirement Owner and confirmation authority are distinguished with complete source evidence.
-- [ ] Milestone schema/state/write-path/consumer trace is complete.
+- [x] Requirement Owner and confirmation authority are distinguished with complete source evidence; no first-class Requirement Owner exists at the pinned baseline.
+- [x] Milestone schema/state/write-path/consumer trace is complete across REST list, Task association, ProjectCommand, executor, AI orchestration, MCP context and frontend DTOs.
 - [x] Existing WorkObjectEntry registry and proposed WorkPackage aggregate are explicitly reconciled at the conceptual/implementation-boundary level; detailed schema/API design remains open.
 - [ ] Relationship vocabulary/cardinality and progress/acceptance derivation are recommended with evidence.
 - [x] DEV-DECISION-003 is updated with source-backed findings and explicit unresolved decisions; this does not authorize implementation.
@@ -159,8 +159,8 @@ Inspected current `Idevance/ai-pm` `master` HEAD: `3354921c992171343e7c285043942
 - [x] PA-05 registry DDL, target allowlist, relation vocabulary, Activity/read-state separation and Rust registration/status mapping inspected.
 - [x] Milestone base DDL, Task FK/cardinality, UI read contract, SignAcceptance command and executor transaction/row-lock/revision/audit path inspected.
 - [x] Requirement base row, RequirementEntry/CreateRequirementRequest, confirmation record, acceptance criteria and Lead/Approver governance path inspected.
-- [ ] Exhaustive all-consumer trace across REST/MCP/UI, migrations/triggers and tests remains open.
-- [ ] Exhaustive external Requirement ownership relation search remains open; no owner field found in inspected core schema/application paths.
+- [x] Exhaustive migration/table/assignment scan completed; no Requirement Owner or typed responsibility assignment exists at the pinned baseline.
+- [x] Bounded Requirement/Milestone consumer trace across REST, application, command executor, AI orchestration, MCP context and frontend DTOs recorded in [DEV-TASK-027 Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md).
 - [ ] Final relationship integrity rules, cycle prevention and revision pinning need a dedicated design recommendation.
 - [ ] Public API/MCP/event contract impact and open PR sweep remain open.
 
@@ -176,7 +176,7 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Inspect current REST route surfaces for Requirement, Milestone, WorkObjectEntry and Activity/Feed.
 - [x] Inspect MCP tool registration and Task context read model for WorkPackage exposure.
 - [ ] Full request/response DTO and event schema compatibility comparison remains open.
-- [ ] Decide whether Task context needs a read-only WorkPackage summary; do not add MCP mutation authority without a separate permission decision.
+- [ ] Decide whether Task context needs a read-only WorkPackage/Requirement-responsibility summary; do not add MCP mutation authority without a separate permission decision.
 ### Relationship model audit — first-pass recommendation complete
 
 - [x] Compare Task→Requirement revision pinning and identify the current PK deviation from S02 target.
@@ -184,7 +184,7 @@ Current evidence supports a separate WorkPackage aggregate and a non-owning Work
 - [x] Distinguish Task, Requirement and Milestone acceptance layers.
 - [x] Define proposed WorkPackage↔Requirement / WorkPackage / Milestone / Task cardinalities and relationship semantics.
 - [x] Record Requirement Owner search result and distinguish creator, confirmer, Project Owner/Lead and Approver.
-- [ ] Exhaustive scan of all ownership/assignment tables, public DTOs and event schemas remains open.
+- [x] Exhaustive Requirement ownership/assignment table scan and bounded public DTO trace completed; event schema and full request/response compatibility remain open.
 - [ ] Human decision still needed on WorkPackage formal acceptance semantics, child package sharing policy and responsibility-table shape.
 - [ ] No AI-PM implementation, schema migration, API change or PR merge is authorized by this recommendation.
 ### Serialized contract audit — first pass
@@ -459,3 +459,15 @@ Executed under the execution handoff authorizing read-only test execution agains
 - SEM `main` refreshed to `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; SEM PR #28 remains Open/Draft at `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`.
 - Artifact Service `main` refreshed to `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`; D-15 readiness reporting is fixed and exact-head CI passed (run `48107013835`).
 - These refreshes affect cross-repository source anchors, not the audited ownership semantics or the open Outbox/API/review gates.
+
+
+## Requirement Owner and Milestone consumer audit — 2026-12-09
+
+- [x] Complete the pinned-baseline Requirement Owner distinction across migration tables, application models, REST DTOs, read projections, confirmation authority, Project Approver, Task assignee and association actors.
+- [x] Complete the Milestone schema/lifecycle/write-path/consumer trace across REST list, application row DTO, Task association, ProjectCommand, command executor, AI orchestration, MCP Task context and frontend DTO.
+- [x] Record the evidence and bounded conclusions in [DEV-TASK-027 Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md).
+- [ ] Complete all public REST request/response and SDK contract compatibility comparisons; the current report is a focused domain/consumer trace, not a complete API schema audit.
+- [ ] Complete independent review of the Domain Object Inventory, Sharing Analysis, WorkPackage persistence specification and Outbox runtime/source evidence.
+- [ ] Produce the final extraction/no-extraction decision package and dogfooding closeout.
+
+Audit conclusion: Requirement Accountable Owner is absent as a first-class concept at source baseline `1e85c77d`; creator/editor/confirmer/approver/Task assignee and association actors are distinct and must not be overloaded. Milestone remains a project phase/acceptance object; `SignAcceptance` is milestone-level and human-only. No implementation or schema change is authorized by these findings.
