@@ -250,3 +250,16 @@ Required disposition:
 - DLV-SEM-01: PASS / PARTIAL / FAIL / NOT VERIFIED, with static and runtime evidence separately identified.
 - DLV-SEM-02: PASS / PARTIAL / FAIL / NOT VERIFIED, based on the actual Run event contract.
 - No source fix, migration, PR, merge, release or deployment is authorized by this review request.
+
+
+### Rework / TaskReady active-Run regression check
+
+The audit now also traces `ChangesRequested → Ready` and `TaskReadyHandler`: the handler intentionally consumes TaskReady without creating a new Delivery Run when an active Delivery Run (`queued/claimed/running`) already exists. Independently reproduce this exact sequence after an MCP-accepted submission:
+
+1. Verify the accepted submission's prior Delivery Run status.
+2. Drive D5 to `changes_requested`, then perform the supported transition back to `ready`.
+3. Verify TaskReady is emitted and consumed.
+4. Verify whether a new Delivery Run is created or skipped due to the previous active Run.
+5. If skipped, verify whether a later event/retry can recover without manual SQL intervention.
+
+Do not treat this as runtime-proven from the static source trace.
