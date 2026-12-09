@@ -86,3 +86,19 @@ ProjC remains Project-owned data, but ordinary human read/collaboration access f
 Any active human Team Member of the Project's owning Team may create, review, confirm and publish ordinary ProjC knowledge changes, including author self-confirmation. Project Lead and Project Approver are not additional gates for ordinary ProjC formalization. Product Cognition remains a separate Product-owned endpoint: confirming a ProjC `implements` assertion records the Project's implementation fact but does not approve or modify the referenced Product PC object. AI/Agent/Service principals may propose but cannot perform the human confirmation. Preserve revision immutability, source/evidence provenance, CAS, audit and publication lifecycle checks.
 
 **Implemented (2026-12-09, branch-level, unmerged):** the ProjC formal gate (`ensure_formal_authorized`) and read visibility now use owning-Team human membership via the shared `ensure_governance_authorized` rewrite and `CallerScope` predicates on `feat/team-wide-collaboration-greenfield`. Project Member rows remain responsibility/assignment metadata.
+
+
+## AI-PM execution integration: SEM → Runner → Harness → MCP
+
+The Owner-confirmed technical responsibility chain is documented in [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md).
+
+For this Project's implementation evidence:
+
+- AI-PM creates the Task and supplies the execution context.
+- SEM manages the Runner-facing dispatch and execution lifecycle.
+- Runner starts/supervises Harness on the target machine.
+- Harness calls MCP to retrieve Task/context and submit results.
+- MCP decides whether the result submission is accepted under the AI-PM Delivery contract.
+- AI-PM persists accepted Delivery facts and applies Task/review transitions.
+
+ProjC should track the concrete API/tool contracts, state writers, event/outbox behavior, source commits and tested failure/recovery paths. Do not infer implementation completeness from this architecture statement. In particular, distinguish Runner-reported process exit, MCP-accepted Delivery submission and AI-PM review/human acceptance. SEM execution status is not itself Delivery acceptance.
