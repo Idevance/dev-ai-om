@@ -741,3 +741,20 @@ Next runtime verification is the SEM failure / Failure Judge interaction. The pi
 Add a runtime integration test through the actual MCP result-submission path: accepted Delivery must persist its result and close the execution Run, while leaving the Task in the review lifecycle (`submitted`, not `completed`). Verify SEM release compensation and the changes-requested → Ready → next-attempt path. Keep process exit, MCP acceptance, Run terminalization and human acceptance as distinct facts. Detailed procedure is in the TaskRun/Delivery audit report and DEV-REVIEW-015. Static source trace currently finds no success terminalization writer; runtime verification and independent review remain pending. No source implementation authorized.
 
 **Runtime result (2026-12-09, RUNTIME-02 executed):** scenarios A–D driven end-to-end on real processes (pm-api + ai-pm-worker + disposable PostgreSQL `aipm-runtime02-pg` :16438) at the pinned baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d` via the real `/mcp` JSON-RPC path. Verdicts: A/B/C/D all **REPRODUCED** (A: delivery facts persist atomically but the delivery Run stays `running` — no terminalization, lease intact; B: identical duplicate is an idempotent Accepted replay with zero duplicate rows, different fingerprint → 409 `submit_conflict`; C: after changes_requested → ready the next attempt is blocked by the stale active Run (`RunAlreadyClaimed`), manual cancel is the only exit, and no business path re-emits `TaskReady` for rework, so attempt 2 is never created; D: contract-violating submission is cleanly rejected with distinguishable audit and the Run stays retryable). DLV-SEM-01 is runtime-supported; SEM release convergence INCONCLUSIVE (no SEM service; fail-closed). Full evidence, verdicts and repair-task recommendation: [RUNTIME-02 report](../reports/DEV-TASK-027-RUNTIME-02-mcp-delivery-terminalization-2026-12-09.md) (dev-ai-om `main` @ report commit 1364806, on baseline-verified evidence). Independent review and Owner acceptance remain open; no source implementation authorized.
+
+
+
+## Delivery lifecycle follow-up series (2026-12-09)
+
+RUNTIME-02 is now recorded as author-side runtime evidence. It reproduced the accepted MCP Delivery leaving its MCP-claimed Delivery Run active, and separately reproduced the missing rework TaskReady re-dispatch. SEM-backed execution/release remains **INCONCLUSIVE** because the SEM service was not configured. The report is [DEV-TASK-027 RUNTIME-02](../reports/DEV-TASK-027-RUNTIME-02-mcp-delivery-terminalization-2026-12-09.md), report commit `1364806`.
+
+The following follow-up Tasks are registered as **Proposed / Not Authorized**. Registration creates a sequenced work plan only; it does not authorize source changes or dispatch:
+
+1. [FOLLOWUP-01 — Independent review of RUNTIME-02](DEV-TASK-027-FOLLOWUP-01-runtime02-independent-review.md)
+2. [FOLLOWUP-02 — SEM-backed runtime verification](DEV-TASK-027-FOLLOWUP-02-sem-backed-runtime-verification.md)
+3. [FOLLOWUP-03 — Delivery Run terminalization and rework dispatch contract](DEV-TASK-027-FOLLOWUP-03-delivery-run-lifecycle-contract.md)
+4. [FOLLOWUP-04 — Accepted Delivery Run terminalization implementation](DEV-TASK-027-FOLLOWUP-04-accepted-delivery-run-terminalization.md)
+5. [FOLLOWUP-05 — Rework TaskReady re-dispatch implementation](DEV-TASK-027-FOLLOWUP-05-rework-taskready-redispatch.md)
+6. [FOLLOWUP-06 — Delivery lifecycle regression and audit closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md)
+
+Execution order: independent review and SEM verification inform the lifecycle contract; implementation Tasks FOLLOWUP-04/05 must wait for the approved contract; FOLLOWUP-06 validates the combined behavior. FOLLOWUP-04 and FOLLOWUP-05 address distinct defects and neither alone closes the rework lifecycle. The overall DEV-TASK-027 remains **In Progress**; its wider domain/schema/API audit, independent review and final extraction decision remain open.
