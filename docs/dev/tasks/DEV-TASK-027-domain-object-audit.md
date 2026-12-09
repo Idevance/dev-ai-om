@@ -544,3 +544,15 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 - [ ] Continue full remaining-domain table/column/constraint/trigger/write-path reconciliation across all 16 schemas.
 
 This tranche is static source evidence only; no runtime tests were run here and no implementation was authorized.
+
+
+### 2026-12-09 Design / ADR / TaskPlan schema and authority tranche
+
+- [x] Reconcile migrations 0010/0011 and the 12 Design/Plan tables against the pinned DB constraint inventory and Rust writers.
+- [x] Record that all 12 tables have UUID id columns but no DB primary keys or foreign keys; record the application-enforced relationship/pointer guards and immutable revision triggers.
+- [x] Trace Design/ADR human approval, review findings, Implementation Baseline freeze/supersede, TaskPlan approval and Task materialization.
+- [x] Identify the TaskPlan materialization frozen-baseline bypass candidate: create_plan validates project ownership but not baseline frozen status; plan approval does not recheck; materialize_plan copies source_baseline_id into Task without revalidation.
+- [x] Identify the TaskPlan approval split-transaction boundary and its potential approval/Plan state divergence window.
+- [x] Record Markdown + Git authority mismatch for Design/ADR/Baseline/TaskPlan JSONB content in [DEV-TASK-027 Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md).
+- [ ] Independent reviewer must reproduce or refute the baseline bypass and split-transaction failure window; add adversarial/fault-injection evidence before closure.
+- [ ] Complete remaining domain-table reconciliation and REST/frontend/SDK contract parity.
