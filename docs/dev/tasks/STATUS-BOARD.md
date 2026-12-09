@@ -70,3 +70,18 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 5. `Completed` requires acceptance evidence, not merely merged code or green CI.
 6. Never infer an exact SHA from an old snapshot. Refresh the linked PR/branch before any code write.
 7. Keep implementation, security remediation and independent review as separately trackable Tasks when they have distinct owners or acceptance gates.
+
+
+
+## DEV-TASK-027 Delivery lifecycle follow-up (Proposed / inactive)
+
+The following six Tasks were registered from RUNTIME-02. **All are Proposed / Not Authorized**; this is a dependency plan, not an execution dispatch.
+
+| Task | Status | Dependency / gate |
+|---|---|---|
+| [DEV-TASK-027-FOLLOWUP-01 — RUNTIME-02 independent review](DEV-TASK-027-FOLLOWUP-01-runtime02-independent-review.md) | Proposed · Not Authorized | Independent reviewer verifies author-side scenarios A–D; distinguish MCP-claimed from SEM-dispatched |
+| [DEV-TASK-027-FOLLOWUP-02 — SEM-backed runtime verification](DEV-TASK-027-FOLLOWUP-02-sem-backed-runtime-verification.md) | Proposed · Not Authorized | Real SEM-dispatched Run and release/compensation evidence; no SEM simulation presented as runtime fact |
+| [DEV-TASK-027-FOLLOWUP-03 — Delivery lifecycle contract](DEV-TASK-027-FOLLOWUP-03-delivery-run-lifecycle-contract.md) | Proposed · Not Authorized | Depends on independent review and available SEM evidence; Owner approval required |
+| [DEV-TASK-027-FOLLOWUP-04 — Accepted Delivery Run terminalization](DEV-TASK-027-FOLLOWUP-04-accepted-delivery-run-terminalization.md) | Proposed · Not Authorized | Implementation only after FOLLOWUP-03 contract approval and separate activation |
+| [DEV-TASK-027-FOLLOWUP-05 — Rework TaskReady re-dispatch](DEV-TASK-027-FOLLOWUP-05-rework-taskready-redispatch.md) | Proposed · Not Authorized | Implementation only after FOLLOWUP-03 contract approval and separate activation |
+| [DEV-TASK-027-FOLLOWUP-06 — Lifecycle regression and closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md) | Proposed · Not Authorized | Depends on review, approved contract, implementation/review of 04/05 and SEM verification where available |
