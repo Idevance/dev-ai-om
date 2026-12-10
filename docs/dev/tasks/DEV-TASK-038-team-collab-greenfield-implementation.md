@@ -161,3 +161,14 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - Exact-head CI: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415); Frontend CI run 87 queued at last observation. Per Owner instruction, do not wait for Frontend CI; queued is not success.
 - DEV-TASK-046/047/049 have been moved to In Review in their canonical Task records. DEV-TASK-043 remains the authorized read-only final review and has been re-baselined to this exact head.
 - PR #55 remains unmerged. No merge, release, deployment or production/shared database operation was performed.
+
+
+### DEV-TASK-050 remediation and exact-head refresh — 2026-12-10
+
+- PR #55 remains OPEN / unmerged at exact HEAD `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`; GitHub mergeability is not acceptance or merge authorization.
+- DEV-TASK-050 is Owner-authorized and In Progress. Its scope covers Project Member roster visibility, Product Feed, Product-only Activity Detail / Work Item Detail expansion, My Feed rows/counts/Mark All Read, and deleted-Project exclusion.
+- PA-08 #424 exposed two regressions in the DEV-TASK-050 candidate: lowercase Product-key test data and a machine-write 403 ordering regression caused by running the new read-scope guard before the DEV-TASK-049 write guard. The first was corrected at `daa3dfa7`; the second at `ce4625ad` by adding a TrustedHuman preflight before read visibility checks on Project Member grant/revoke/owner-transfer.
+- PA-08 #426 found one rustfmt-only difference in the Product-key fixture; corrected at `ac9bb36a`. PA-07 #360 succeeded on preceding logic head `ce4625ad` (unit + integration).
+- Current exact-head validation on `ac9bb36a`: PA-07 #361 and PA-08 #427 are running. Frontend CI #99 remains queued and non-blocking per Owner instruction; it is not claimed as passed.
+- DEV-TASK-043 is re-baselined to `ac9bb36a` and remains an authorized read-only independent review. DEV-TASK-050 remains In Progress pending exact-head PA-08 and final independent review.
+- No PR approval, merge, deployment, release, schema migration, credential change or production/shared database operation is authorized by this status update.
