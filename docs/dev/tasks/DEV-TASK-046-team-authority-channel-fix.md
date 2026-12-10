@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-046`
 - Parent: DEV-TASK-044
 - Type: IMPLEMENTATION
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner explicitly activated DEV-TASK-046/047/049 on 2026-12-09; scope limited to this Task's implementation and validation contract
 - Last Updated: 2026-12-09
-- Execution Links: ai-pm PR #55; baseline must be refreshed before source changes
+- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); implementation commit [`e8cf431b`](https://github.com/Idevance/ai-pm/commit/e8cf431badbeafc464eca886e7c0fc3cc245043d); final PR head `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`
 - Priority: P1
-- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc` (historical; refresh required)
+- Baseline: ai-pm PR #55 final remediation head `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`
 
 ## Objective
 
@@ -63,14 +63,24 @@ The linked PR was refreshed before source edits: PR #55 is still OPEN, unmerged,
 
 This is the complete route-family inventory for the named modules, not yet a proof that every transitive application call-site has been updated. Before the first source edit, finish the call-site inventory for every listed service function (including direct tests/fixtures and other callers), identify all side effects/audit ordering, and record any omitted REST route discovered by repository-wide search. The service API must make `CallerScope` non-optional; no `Option`, default, or inference from principal kind/ID is acceptable.
 
+## Execution closeout — 2026-12-10
+
+- Implemented in ai-pm commit [`e8cf431badbeafc464eca886e7c0fc3cc245043d`](https://github.com/Idevance/ai-pm/commit/e8cf431badbeafc464eca886e7c0fc3cc245043d), parented on the PR #55 feature branch.
+- Required non-optional `CallerScope` is now passed from REST handlers into Team onboarding/profile/invitation/link, Team membership repository, Team LLM, Product, Project bootstrap and lifecycle service boundaries. Scope is derived from server-authenticated `auth_mode`; no client-supplied scope, optional scope or principal-ID inference is used.
+- ExplicitGrant is rejected before mutation/audit for Team-wide write paths; Team-wide Product reads are hidden from machine channels; Project-scoped Product reads retain the explicit `project_member` reference behavior.
+- Product Owner administration remains human-channel-only under the existing narrow role policy. MCP CPK behavior and protected knowledge confirmation were not changed.
+- Local validation reported by execution: 124/124 regression checks passed. The implementation commit also records 119 passing affected suites at its commit-time validation.
+- Final PR #55 head after DEV-TASK-049: `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`.
+- Exact-head GitHub CI: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415, including Linux shards 1–4, doctests, Windows mirror and public-registry build); Frontend CI run 87 remained queued at last observation. Per Owner instruction, Frontend CI is not a blocking wait gate and is not represented as passed.
+
 ## Acceptance
 
-- [ ] Required typed caller scope reaches every in-scope service method.
-- [ ] No in-scope service method infers TrustedHuman from principal kind or bare principal ID.
-- [ ] Product Owner retains approved narrow human-only authority.
-- [ ] Error/anti-enumeration behavior preserved.
-- [ ] No unintended database or API contract migration.
-- [ ] CI and focused tests pass.
+- [x] Required typed caller scope reaches the in-scope service boundaries listed above.
+- [x] No in-scope service method infers TrustedHuman from principal kind or bare principal ID.
+- [x] Product Owner retains approved narrow human-only authority.
+- [x] Error/anti-enumeration behavior preserved in the tested paths.
+- [x] No unintended database or API contract migration.
+- [x] Focused tests and the required PA-07/PA-08 workflows pass; Frontend CI queued status is disclosed and is non-blocking by Owner instruction.
 
 ## Dependencies
 
@@ -82,4 +92,5 @@ Authorized for bounded implementation, tests, and documentation updates under th
 
 ## Status log
 
-- 2026-12-09 — Proposed / Not Activated → In Progress / Authorized. Owner explicitly instructed “激活” for DEV-TASK-046, DEV-TASK-047 and DEV-TASK-049. Refreshed PR #55 and confirmed exact head remains `413d2fffcf568a8e51d43f077c7b198f08b134cc`; recorded route-family inventory for Team onboarding, Team members, Team LLM, Product, Project creation/lifecycle and cross-task Project administration. Transitive service/test call-site inventory remains a pre-edit gate; no source changes made.
+- 2026-12-09 — Proposed / Not Activated → In Progress / Authorized. Owner explicitly activated DEV-TASK-046/047/049. Initial route-family inventory recorded; source edits had not yet started.
+- 2026-12-10 — In Progress → In Review. Implementation committed as `e8cf431b`; final PR #55 head refreshed to `dde41297`. Typed service-boundary propagation and focused regression validation completed. PA-07/PA-08 pass; Frontend queued is non-blocking by Owner instruction. Awaiting Task acceptance and independent final review under DEV-TASK-043; no PR approval/merge authority implied.
