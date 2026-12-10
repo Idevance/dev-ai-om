@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `a9443400b8c17a53e3eedb0ba6766948e00ee4d2` (2026-12-10)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9` (2026-12-10)
 
 ## 1. Objective
 
@@ -122,10 +122,15 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 
 ### Implementation progress — 2026-12-10
 
-The first source/test implementation is pushed to PR #55 at HEAD `a9443400b8c17a53e3eedb0ba6766948e00ee4d2`.
+The first source/test implementation is pushed to PR #55 at HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9`.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
-- Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, My Feed counts and zero read-state side effects.
-- Local test execution has not yet been independently confirmed. PA-07 run 351 and PA-08 run 417 are running; Frontend run 89 is queued and remains non-blocking per Owner instruction.
+- Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects.
+- Local test execution has not yet been independently confirmed. PA-07 run 351 completed SUCCESS on the immediately preceding code head `a9443400`; PA-08 run 417 remains in progress. The final Work Item Detail activity-expansion guard was added at `907fb5f7`, so exact-head CI must be refreshed. Frontend CI remains non-blocking per Owner instruction.
+
+
+### Exact-head extension — 2026-12-10
+
+The read-path audit was extended one step beyond direct Activity Detail: `GET /v1/pm/work-items/{item_id}` returns embedded Timeline activities and previously guarded only `work_item.project_id`. It now checks each returned activity's own Project/Product resource when that activity has no matching Work Item Project context. Product-only activity is therefore not exposed through Work Item Detail to ExplicitGrant. The DEV-TASK-050 API matrix now asserts this route is 404 for machine channels and 200 for the same interactive Team Owner.
