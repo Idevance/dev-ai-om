@@ -108,11 +108,11 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW | **Proposed · Not Authorized**；依赖 Domain Object、WorkPackage 与跨仓契约基线 |
 | [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership & Team-wide Collaboration](DEV-TASK-038-team-collab-greenfield-implementation.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized**；ai-pm#55 OPEN / unmerged，HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`；DEV-TASK-046/047/049 修复已进入 In Review；PA-07/PA-08 成功；Frontend queued 按 Owner 指示不阻塞；DEV-TASK-043 exact-head review 与 Owner 接受/合并授权仍待完成 |
 | [DEV-TASK-039 — Normalize Task Lifecycle Records and Status Views](DEV-TASK-039-task-lifecycle-normalization.md) | DOCUMENTATION + VALIDATION | **In Review · Authorized** — metadata/register/board normalized; Owner confirmation of missing DEV-TASK-009/015 records remains |
-| [DEV-TASK-040 — Project Goal Test Human-Decision Channel Alignment](DEV-TASK-040-project-goal-test-human-channel.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Review · Authorized** — test-only fixture correction at ai-pm#55 HEAD `413d2fff`; exact-head independent review PASS; Owner Task acceptance pending |
+| [DEV-TASK-040 — Project Goal Test Human-Decision Channel Alignment](DEV-TASK-040-project-goal-test-human-channel.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Review · Authorized** — test-only fixture correction at ai-pm#55 HEAD `dde41297`; exact-head independent review PASS on the isolated test fix; Owner Task acceptance pending |
 | [DEV-TASK-041 — MCP Protected-Decision Permission Mapping Reconciliation](DEV-TASK-041-mcp-protected-decision-permission-mapping.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — investigate mapping/comment contract; no behavior change authorized |
 | [DEV-TASK-042 — Knowledge Confirmation Owning-Team Authority Consistency Audit](DEV-TASK-042-knowledge-confirmation-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — audit application-service and REST/MCP authorization parity |
 | [DEV-TASK-043 — PR #55 Exact-Head Independent Final Review](DEV-TASK-043-pr55-independent-final-review.md) | REVIEW + VALIDATION + DOCUMENTATION | **In Progress · Authorized** — read-only exact-head review re-baselined at `dde41297`; DEV-TASK-044/045 remediations submitted by child Tasks 046/047/049; independent source review remains open |
-| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Accepted · Owner-approved design** — P1 machine-channel Team-wide authority boundary; Product Owner retains narrow human-only administration; DEV-TASK-046 In Progress / Authorized, DEV-TASK-047 Ready / Authorized, DEV-TASK-048 Proposed / Not Authorized |
+| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Accepted · Owner-approved design** — P1 machine-channel Team-wide authority boundary; DEV-TASK-046/047 implementation and test deliverables In Review; DEV-TASK-048 remains Proposed / Not Activated |
 | [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Accepted · Owner-approved design** — P2 Project Member Owner is responsibility-only; DEV-TASK-049 implementation and tests In Review |
 | [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | IMPLEMENTATION | **In Review · Authorized** — commit `e8cf431b`; 124/124 local regression checks; exact-head PA-07/PA-08 pass |
 | [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | **In Review · Authorized** — commit `2b2af6dd`; 130 API + 10 service/repository tests pass |
@@ -168,15 +168,15 @@ Dependency sequence: FOLLOWUP-01 / 02 → FOLLOWUP-03 → FOLLOWUP-04 + 05 → F
 
 | Task | Type | Current state |
 |---|---|---|
-| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | IMPLEMENTATION | **In Progress · Authorized** — endpoint/service inventory and baseline refresh first |
-| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | **Ready · Authorized** — starts after corresponding DEV-TASK-046 boundaries are finalized |
+| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | IMPLEMENTATION | **In Review · Authorized** — implementation complete at `e8cf431b`; local regression checks pass |
+| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | **In Review · Authorized** — regression matrix complete at `2b2af6dd`; local suites pass |
 | [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | INDEPENDENT REVIEW + VALIDATION | Proposed · Not Activated |
 
 ### DEV-TASK-045 remediation child
 
 | Task | Type | Current state |
 |---|---|---|
-| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | IMPLEMENTATION + TEST | **Ready · Authorized** — sequenced after DEV-TASK-046 overlap analysis |
+| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | IMPLEMENTATION + TEST | **In Review · Authorized** — implementation/tests complete at `dde41297`; local suites pass |
 
 
 ### Authority remediation refresh — 2026-12-10
