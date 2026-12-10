@@ -181,7 +181,7 @@ Dependency sequence: FOLLOWUP-01 / 02 → FOLLOWUP-03 → FOLLOWUP-04 + 05 → F
 
 ### Authority remediation refresh — 2026-12-10
 
-PR #55 is OPEN / unmerged at `6c2250f13569fd24c55ae826cf82be9d96fa8602`. DEV-TASK-046/047/049 are In Review; DEV-TASK-050 implementation is submitted pending exact-head CI and independent review. PA-07 #355 / PA-08 #421 are running; Frontend CI remains queued but is non-blocking by Owner instruction. DEV-TASK-043 is the active read-only exact-head review. DEV-TASK-048 remains inactive and is not dispatched.
+PR #55 is OPEN / unmerged at `3f8ad9be9167b9970f99181c866cc64c9bff4369`. DEV-TASK-046/047/049 are In Review; DEV-TASK-050 implementation is submitted pending exact-head CI and independent review. PA-07 #355 passed on the preceding head; exact-head PA-07 #357 / PA-08 #423 are running; Frontend CI remains queued but is non-blocking by Owner instruction. DEV-TASK-043 is the active read-only exact-head review. DEV-TASK-048 remains inactive and is not dispatched.
 
 
 ### DEV-TASK-050 security follow-up — 2026-12-10
