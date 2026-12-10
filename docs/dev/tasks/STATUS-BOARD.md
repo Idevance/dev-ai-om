@@ -122,4 +122,4 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 | Task | Status | Authorization | Finding / dispatch gate |
 |---|---|---|---|
-| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **In Progress** | **Owner Authorized** | Owner activated 2026-12-10; source/test implementation pushed to ai-pm PR #55 HEAD `907fb5f7`; PA-07 #351 SUCCESS on preceding head `a9443400`; PA-08 #417 in progress; exact-head CI refresh pending; Frontend non-blocking; no merge/release/schema change. |
+| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **In Progress** | **Owner Authorized** | Owner activated 2026-12-10; source/test implementation pushed to ai-pm PR #55 HEAD `907fb5f7`; PA-07 #352 SUCCESS on exact HEAD `907fb5f7`; PA-08 #418 in progress; Frontend #90 queued/non-blocking; no merge/release/schema change. |
