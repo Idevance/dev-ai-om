@@ -161,6 +161,18 @@
 - 前端：`pnpm typecheck` / `pnpm test:unit`（1440/1440）/ `pnpm lint` / `pnpm build`（production，release-guard 通过）。
 - 空库初始化：sqlx::test 每用例于独立空库全量重放迁移 0001–0065（本批 0063/0064/0065 随全量套件隐式验证）；另以专用一次性容器（端口 16437）承载，未触碰任何既有数据库。
 
+### 7.1 GitHub PR CI（2026-12-10 核验）
+
+核验对象：`Idevance/ai-pm` PR #55，HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`。
+
+| 工作流 | GitHub Run | 结果 |
+|---|---:|---|
+| PA-07 Blast Radius Regression | 349 | **success**（unit、integration 均通过） |
+| PA-08 Registry Portability | 415 | **success**（包含 Linux full tests shards 1–4、doctests、public-registry-build、Windows mirror） |
+| Frontend CI | 87 | **pending**（frontend job queued；本次核验时尚未执行完毕） |
+
+**CI 状态结论：** PA-07 与 PA-08 已通过；Frontend CI 尚未完成，因此本报告不宣称 PR #55 全部 CI 通过。该 CI 结果仅对应上述精确 HEAD；若 PR head 变化，必须重新核验。
+
 ## 8. 与目标模型的偏差登记（以源码为准的最简正确实现）
 
 1. **KB 存储未 Team 化**：`kb.document/kb.memory` 仍为项目绑定。人类可见性已按 Project owning Team 放开；「Team-owned Source/Document/Memory + 可选 Project 关联」维持为后续独立迁移（Phase 5 未实施），本批不静默重解释 `project_id`。
