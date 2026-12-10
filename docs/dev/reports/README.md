@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [AIPM-PR55 — DEV-TASK-050 fixture 缺陷修复与本地验证报告（61196442，2026-12-10）](AIPM-PR55-fixture-status-fix-verification-61196442-2026-12-10.md) — 修复 ac9bb36a 上 CI shard 1/4 失败根因（`seed_read_product` `status='active'` 违反 0044 `ck_product_status`），并在播种解锁后暴露并修复同文件第二处缺陷（零副作用断言跨全 principal 计数，与同测试已授权读及 PA-05-09 打开即标已读语义矛盾）。仅 `team_authority_matrix.rs` +8/-3；本地 Windows + Linux 容器矩阵 9/9、pm-api 586/589（3 已知环境败）、rustfmt/clippy 全绿。本地结果不代表 GitHub CI 通过；PA-07/PA-08 已对新 HEAD 触发，结果待补记。
+
 - [AIPM-PR55 — Idevance/ai-pm PR #55 本地测试替代验证报告（2026-12-10）](AIPM-PR55-local-ci-substitute-verification-ac9bb36a-2026-12-10.md) — ac9bb36a 双环境（Windows 主机 + Docker Linux 容器）本地 CI 替代验证：workspace 全量 2081/2085 + pm-application 422/423 + PA-07 三方全绿；1 个确定性代码缺陷（team_authority_matrix fixture `status='active'` 违反 0044 `ck_product_status`）+ 4 个环境失败（e2e_flow×3 ssh-key 自跳过不对称、force_push git 身份，均受控证实）；另记录 windows-mirror-lock 空匹配假绿与 frontend prism 存量违规。本地结果不代表 GitHub CI 通过。
 
 - [DEV-TASK-027 TaskRun / Delivery / Issue-Risk Authorization Audit (2026-12-09)](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-ISSUERISK-AUTHORIZATION-AUDIT-2026-12-09.md) — TaskRun/RunRepository/Commit ownership constraints, delivery read guards and Issue/Risk/Blocker ID-transition Project-membership authorization gap.
