@@ -60,7 +60,7 @@ PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact hea
 - DEV-TASK-047 adds same-principal REST channel regression coverage and application/infrastructure service-scope tests at `2b2af6dd26d2fd24040dd4b49771438e4ba2653a`.
 - DEV-TASK-045 P2 manager-authority finding: DEV-TASK-049 commit `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` removes Project Member Owner and Tenant-wide Team Owner fallbacks; manager resolution is tied to target Project owning Team and REST Project-admin routes require TrustedHuman.
 - Local test evidence recorded in the child Tasks: DEV-TASK-046 124/124 regression checks; DEV-TASK-047 130 API + 10 service/repository; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests. These are executor/coordinator-reported local results, not a substitute for independent source review.
-- DEV-TASK-050 exact-head CI at `6c2250f1`: PA-07 run 355 and PA-08 run 421 are running; Frontend run 93 is queued and remains non-blocking per Owner instruction. Previous PA-07 run 354 succeeded at preceding logic head `3f7abc06`; PA-08 run 420 found only rustfmt diffs, now corrected.
+- DEV-TASK-050 exact-head CI at `6c2250f1`: PA-07 run 355 **SUCCESS** (unit + integration); PA-08 run 421 is still running; Frontend run 93 is queued and remains non-blocking per Owner instruction. PA-08 run 420 found only rustfmt diffs, corrected in `6c2250f1`.
 - PR review submissions and inline review threads were empty at the latest query. No approving GitHub review was submitted.
 
 ### Review disposition
@@ -161,4 +161,4 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 ### Preliminary disposition (not final closure)
 
-The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split and no obvious bypass in the changed paths. Do **not** mark the findings closed yet: exact-head PA-07/PA-08 reruns and the broader full-PR review remain in progress. PA-07 #355 / PA-08 #421 are running; Frontend #93 is queued and intentionally non-blocking.
+The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split and no obvious bypass in the changed paths. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on exact HEAD; PA-08 #421 remains in progress; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
