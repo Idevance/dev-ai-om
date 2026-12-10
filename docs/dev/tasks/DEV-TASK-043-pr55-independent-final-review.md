@@ -161,4 +161,4 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 ### Preliminary disposition (not final closure)
 
-The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split, and My Feed selectors now exclude soft-deleted Project activity. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on preceding HEAD `6c2250f1`; exact-head PA-07 #357 / PA-08 #423 are running after `3f8ad9be`; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
+The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split, and My Feed selectors now exclude soft-deleted Project activity. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on preceding HEAD `6c2250f1`; exact-head PA-07 #357 / PA-08 #423 are running after `3f8ad9be`; the broader full-PR review remains open. Frontend #95 is queued and intentionally non-blocking.
