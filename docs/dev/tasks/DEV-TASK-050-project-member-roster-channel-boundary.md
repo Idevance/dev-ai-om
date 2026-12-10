@@ -157,7 +157,7 @@ PA-08 run `48529369360` / #420 has Windows mirror-lock **SUCCESS**; Linux archiv
 
 ### Final rustfmt cleanup — 2026-12-10
 
-PA-08 #420's changed-file formatting step reported three remaining formatting-only differences in `apps/pm-api/tests/team_authority_matrix.rs`. They were corrected in `6c2250f13569fd24c55ae826cf82be9d96fa8602`; no source behavior changed. Exact-head PA-07 run 355 is **SUCCESS** (unit + integration); PA-08 run 421 is still running.
+PA-08 #420's changed-file formatting step reported three remaining formatting-only differences in `apps/pm-api/tests/team_authority_matrix.rs`. They were corrected in `6c2250f1`; no source behavior changed. PA-07 run 355 was **SUCCESS** (unit + integration) on `6c2250f1`; subsequent deleted-Project My Feed changes at `3f8ad9be` superseded that head and triggered exact-head PA-07 #357 / PA-08 #423.
 
 
 ### Exact-head PA-07 result — 2026-12-10
