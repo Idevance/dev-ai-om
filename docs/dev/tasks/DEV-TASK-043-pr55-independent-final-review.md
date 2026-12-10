@@ -9,7 +9,7 @@
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
-  - Review baseline HEAD: `6c2250f13569fd24c55ae826cf82be9d96fa8602` (re-baselined 2026-12-10 after DEV-TASK-050 implementation)
+  - Review baseline HEAD: `3f8ad9be9167b9970f99181c866cc64c9bff4369` (re-baselined 2026-12-10 after DEV-TASK-050 implementation)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## Objective
@@ -52,7 +52,7 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 
 ## Re-baseline after authority remediation — 2026-12-10
 
-PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `6c2250f13569fd24c55ae826cf82be9d96fa8602`.
+PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `3f8ad9be9167b9970f99181c866cc64c9bff4369`.
 
 ### Remediation evidence to independently verify
 
@@ -60,7 +60,7 @@ PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact hea
 - DEV-TASK-047 adds same-principal REST channel regression coverage and application/infrastructure service-scope tests at `2b2af6dd26d2fd24040dd4b49771438e4ba2653a`.
 - DEV-TASK-045 P2 manager-authority finding: DEV-TASK-049 commit `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` removes Project Member Owner and Tenant-wide Team Owner fallbacks; manager resolution is tied to target Project owning Team and REST Project-admin routes require TrustedHuman.
 - Local test evidence recorded in the child Tasks: DEV-TASK-046 124/124 regression checks; DEV-TASK-047 130 API + 10 service/repository; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests. These are executor/coordinator-reported local results, not a substitute for independent source review.
-- DEV-TASK-050 exact-head CI at `6c2250f1`: PA-07 run 355 **SUCCESS** (unit + integration); PA-08 run 421 is still running; Frontend run 93 is queued and remains non-blocking per Owner instruction. PA-08 run 420 found only rustfmt diffs, corrected in `6c2250f1`.
+- DEV-TASK-050 CI: PA-07 run 355 **SUCCESS** (unit + integration) on preceding head `6c2250f1`; deleted-Project My Feed filter was added at `3f8ad9be`, so exact-head reruns are pending; PA-08 run 421 is still running on preceding head; Frontend run 93 is queued and remains non-blocking per Owner instruction. PA-08 run 420 found only rustfmt diffs, corrected in `6c2250f1`.
 - PR review submissions and inline review threads were empty at the latest query. No approving GitHub review was submitted.
 
 ### Review disposition
@@ -143,12 +143,12 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 **Impact:** P1 confidentiality-boundary violation. Product activity summaries/details can reveal Team-wide work and activity to machine/delegated channels without a matching explicit Product/Project grant.
 
-**Required disposition:** included in **DEV-TASK-050 — In Progress / Owner Authorized**. The candidate at exact HEAD `6c2250f1` applies a required channel policy to Product Feed, Product-only Activity Detail and Work Item Detail activity expansion; My Feed rows/counts/mark-all-read exclude Product-only items selected only by Product Member responsibility rows. Same-principal interactive/api_key/service/unknown tests are present. Exact-head PA-07/PA-08 and independent review remain pending; no source edit is authorized by DEV-TASK-043.
+**Required disposition:** included in **DEV-TASK-050 — In Progress / Owner Authorized**. The candidate at exact HEAD `3f8ad9be` applies a required channel policy to Product Feed, Product-only Activity Detail and Work Item Detail activity expansion; My Feed rows/counts/mark-all-read exclude Product-only items selected only by Product Member responsibility rows. Same-principal interactive/api_key/service/unknown tests are present. Exact-head PA-07/PA-08 and independent review remain pending; no source edit is authorized by DEV-TASK-043.
 
 
 ## DEV-TASK-050 remediation candidate inspection — 2026-12-10
 
-**Review baseline:** `Idevance/ai-pm` PR #55 HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`.
+**Review baseline:** `Idevance/ai-pm` PR #55 HEAD `3f8ad9be9167b9970f99181c866cc64c9bff4369`.
 
 ### Source inspection
 
@@ -161,4 +161,4 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 ### Preliminary disposition (not final closure)
 
-The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split and no obvious bypass in the changed paths. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on exact HEAD; PA-08 #421 remains in progress; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
+The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split, and My Feed selectors now exclude soft-deleted Project activity. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on preceding HEAD `6c2250f1`; exact-head reruns after `3f8ad9be` are pending; PA-08 #421 remains in progress on preceding HEAD; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
