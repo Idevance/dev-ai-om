@@ -33,10 +33,13 @@
 
 **失败日志**：修复前两处失败日志保留于 `review-tmp/pr55-ac9bb36a-logs/`（上轮）与本目录 chain.log（首轮复现 :1264 断言失败，Win+Linux 同点同值）。
 
-## 4. 与 GitHub CI 的关系（截至本报告提交时）
+## 4. 与 GitHub CI 的关系（结果补记，2026-12-10 同日）
 
-- 推送 `61196442` 后 GitHub 已对**新 HEAD** 触发：PA-07 run `48560397745`（in_progress）、PA-08 run `48560397750`（in_progress，含 Linux 4 分片全量 —— 即此前 shard 1/4 失败项）、Frontend CI run `48560397807`（queued，自托管 runner 长期排队，Owner 已定性非阻塞）。
-- **本报告所有 PASS 均为本地验证结果，不构成、不得解读为 GitHub CI 通过。** CI 对 `61196442` 的最终结论以 GitHub Actions 实况为准；结果落地后由治理流程补记。
+- 推送 `61196442` 后 GitHub 已对**新 HEAD** 触发全部 workflow，并已出结论（经 `gh run view` 核实 headSha = `611964426b494ec9d560cc19372320f8df14d3ab`）：
+  - **PA-07 run `48560397745`：SUCCESS**（unit + integration）。
+  - **PA-08 run `48560397750`：SUCCESS**（全部 8 作业，含此前 FAILURE 的 `Linux full tests (shard 1/4)` —— 本次修复目标检查 —— 以及 shards 2/3/4、archive、doctests、public-registry-build、windows-mirror-lock）。
+  - Frontend CI run `48560397807`：仍 **QUEUED**（自托管 runner 长期离线，从未执行；Owner 已定性非阻塞，未被"补通过"）。
+- §3 的本地验证记录与 §4 的 CI 结论是两类独立证据；PR 状态检查面板与 PA-08 run 实况为准。**本报告仍不构成对 PR #55 的批准或合并授权。**
 
 ## 5. 结论
 
