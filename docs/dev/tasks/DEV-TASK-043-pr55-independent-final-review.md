@@ -107,3 +107,26 @@ This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No F
 ### Migration rollout gate
 
 0063's `team_id NOT NULL` addition has no backfill and fails on existing Project rows. 0064 drops `core.approver_grant` and would discard any existing grants. CI uses fresh temporary databases; it does not prove any existing deployment database is empty. No database was inspected or modified. Treat empty-table / authorized rebuild-or-migration confirmation as a deployment gate, not as evidence of CI failure.
+
+
+### P1 finding: Project Member roster read bypasses ExplicitGrant channel boundary
+
+**Exact baseline:** ai-pm PR #55 HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`.
+
+**Affected path**
+- `apps/pm-api/src/project_members.rs:50-70`: `GET /v1/pm/projects/{project_id}/members` calls `guard_project` then returns the complete Project Member roster.
+- `apps/pm-api/src/project_members.rs:184-205`: `guard_project` passes only `caller.principal_id` and `caller.is_admin` into `caller_can_see_members`; it does not pass or enforce `caller.auth_mode` / `CallerScope`.
+- `crates/pm-application/src/project_member.rs:620-654`: `caller_can_see_members` retains an `is_tenant_admin` bypass that returns true for any Project in the caller's Tenant; otherwise it checks owning-Team membership by principal ID only. Neither branch distinguishes TrustedHuman from ExplicitGrant.
+- `apps/pm-api/src/auth.rs:136-147, 538-544`: `auth_mode` is derived separately from signed token purpose, while `is_admin` is derived from the resolved principal's Team role. Therefore the same human Team Owner/Member principal can have `is_admin` / Team membership true under an `api_key`, `service` or `unknown` token.
+- The endpoint returns `principal_id`, `display_name`, `role`, `kind` and `is_active` for every Project Member. This exposes Team-wide Project roster data through machine/unknown channels without an explicit Project grant; a Team Owner's `is_admin` branch can expose rosters for any Project in the Tenant.
+
+**Evidence / coverage gap**
+- DEV-TASK-047 `team_authority_matrix.rs` covers Team roster and Product roster families but contains no `GET /v1/pm/projects/{project_id}/members` case.
+- DEV-TASK-049 tests Project Member write authorization (grant/revoke/transfer), not the roster read endpoint.
+- DEV-TASK-046/047/049 do not close this read path. This is separate from their successful tested write/service boundaries.
+
+**Impact:** P1 confidentiality-boundary violation. The approved DEV-TASK-044 model requires ExplicitGrant channels to remain limited to explicit Project grants and forbids inheriting Team-wide human visibility solely because a machine credential resolves to a human principal.
+
+**Required disposition:** register a separate remediation Task. The eventual fix must pass a required server-derived `CallerScope` into the roster-read authorization path, remove the `is_admin` channel-blind bypass, define the ExplicitGrant behavior against an explicit `project_member` row, and add same-principal interactive/api_key/service/unknown tests with hidden-resource and no-side-effect assertions. No source edit is authorized by DEV-TASK-043.
+
+This finding is tracked as **DEV-TASK-050 — Proposed / Not Authorized**.
