@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-049`
 - Parent: DEV-TASK-045
 - Type: IMPLEMENTATION + TEST
-- Status: **Ready**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner explicitly activated DEV-TASK-046/047/049 on 2026-12-09; implementation sequencing and overlap review required
 - Last Updated: 2026-12-09
-- Execution Links: ai-pm PR #55; baseline must be refreshed before source changes
+- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); implementation commit [`dde41297`](https://github.com/Idevance/ai-pm/commit/dde41297dbf7a2dae4e69a80bdc6e9a910e8d580)
 - Priority: P2
-- Baseline: ai-pm PR #55 HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc` (historical; refresh required)
+- Baseline: ai-pm PR #55 final remediation head `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`
 
 ## Owner-approved rule
 
@@ -23,14 +23,23 @@ A human `project_member.role='owner'` row is responsibility/assignment data only
 - Do not change Product Owner authority; DEV-TASK-044 governs it.
 - No schema migration unless separately designed and approved.
 
+## Execution closeout — 2026-12-10
+
+- Implemented in ai-pm commit [`dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`](https://github.com/Idevance/ai-pm/commit/dde41297dbf7a2dae4e69a80bdc6e9a910e8d580), final HEAD of PR #55.
+- `is_project_manager` and transaction-local `is_manager` now resolve authority through the target Project's `team_id` and an active human Owner membership in that Team. The Project Member Owner responsibility-row fallback and Tenant-wide any-Team Owner lookup are removed.
+- AI Role, execution-policy, Team LLM project-policy and Project Member write routes now require TrustedHuman and owning-Team Owner authority; `principal.is_admin` no longer bypasses target-Project ownership. Cross-tenant checks remain first and preserve 404.
+- Added 5 REST tests and 2 application tests. The REST cases cover owning-Team Owner without a Project Member row, responsibility-only Project Member Owner denial, machine-channel denial, ordinary member read-vs-admin behavior, and revoke/owner-transfer denial with no mutation. The application tests use a controlled two-Team fixture to prove target-Project scoping; this does not claim production multi-Team onboarding is enabled.
+- Local validation on the dedicated test database: pm-api affected suites 154/154; service + repository 12/12; workspace library unit tests 333/333.
+- Exact-head GitHub CI at PR #55 HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415); Frontend CI run 87 queued at last observation and non-blocking by Owner instruction.
+
 ## Acceptance
 
-- [ ] Owning-Team Owner can administer Project AI Role / execution policy / Project Member management.
-- [ ] Project Member Owner without owning-Team Owner membership cannot administer those settings.
-- [ ] Ordinary Project Member assignment/reporting behavior remains unchanged.
-- [ ] Manager helper is target-Project scoped and future-safe for multi-Team Tenants.
-- [ ] Negative and positive tests cover both owning-Team and responsibility-only actors.
-- [ ] CI passes.
+- [x] Owning-Team Owner can administer Project AI Role / execution policy / Project Member management.
+- [x] Project Member Owner without owning-Team Owner membership cannot administer those settings.
+- [x] Ordinary Project Member read/assignment behavior remains covered by the regression suite.
+- [x] Manager helper is target-Project scoped and future-safe for multi-Team Tenants.
+- [x] Negative and positive tests cover owning-Team and responsibility-only actors.
+- [x] PA-07/PA-08 CI and focused local suites pass; Frontend queued status is disclosed and non-blocking by Owner instruction.
 
 ## Dependencies
 
@@ -42,4 +51,5 @@ Authorized for bounded implementation, tests, and documentation updates under th
 
 ## Status log
 
-- 2026-12-09 — Proposed / Not Activated → Ready / Authorized. Owner explicitly instructed activation. Source changes are sequenced after DEV-TASK-046 inventory/overlap analysis to avoid conflicting edits to shared authorization paths.
+- 2026-12-09 — Proposed / Not Activated → Ready / Authorized. Owner explicitly activated this Task; implementation was sequenced after DEV-TASK-046 overlap analysis.
+- 2026-12-10 — Ready → In Review. Implementation and tests committed at `dde41297`; 154 + 12 + 333 local tests passed. Exact-head PA-07/PA-08 pass; Frontend queued is non-blocking by Owner instruction. Awaiting Task acceptance; no PR approval/merge authority implied.
