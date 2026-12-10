@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` (2026-12-10)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `a9443400b8c17a53e3eedb0ba6766948e00ee4d2` (2026-12-10)
 
 ## 1. Objective
 
@@ -89,6 +89,7 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 |---|---|---|---|
 | 2026-12-10 | Coordinator | Registered a P1 follow-up from DEV-TASK-043 exact-head review; no implementation performed | ai-pm PR #55 HEAD `dde41297`; DEV-TASK-043 finding |
 | 2026-12-10 | Owner | Activated DEV-TASK-050 for bounded implementation, regression tests, validation and documentation on existing PR #55 branch | Owner approval: “好的 请执行” |
+| 2026-12-10 | Executor | Added channel-aware Project Member roster visibility; Product Feed and Product-only activity-detail fail-closed for ExplicitGrant; My Feed/count/mark-all-read no longer use Product Member rows for ExplicitGrant; added same-principal API matrix and updated service tests | ai-pm commits `eeb17e65c0d5e2ad385c08cab6f5248f7f009e25` and `a9443400b8c17a53e3eedb0ba6766948e00ee4d2`; CI runs PA-07 #351 / PA-08 #417 in progress at time of record |
 
 ## 10. Status log
 
@@ -113,6 +114,18 @@ The same exact-head review found a second channel-blind Team-wide read:
 This is included in DEV-TASK-050 scope. No source edit is authorized until Owner activation.
 
 
-### Scope refinement before implementation
+### Scope refinement
+
 
 The API review also identified `GET /v1/pm/feeds/my` and its count query as using `core.product_member` rows to select Product activity. Because Product Member rows are responsibility records rather than Product-scope grants, ExplicitGrant channels must not receive Product-only feed rows/counts from that selector. This is included as a directly adjacent feed read path; TrustedHuman behavior remains unchanged. No new Product-scope grant model is introduced.
+
+
+### Implementation progress — 2026-12-10
+
+The first source/test implementation is pushed to PR #55 at HEAD `a9443400b8c17a53e3eedb0ba6766948e00ee4d2`.
+
+- Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
+- Product Feed and Product-only Activity Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
+- My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
+- Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, My Feed counts and zero read-state side effects.
+- Local test execution has not yet been independently confirmed. PA-07 run 351 and PA-08 run 417 are running; Frontend run 89 is queued and remains non-blocking per Owner instruction.
