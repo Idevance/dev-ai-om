@@ -118,7 +118,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | **In Review · Authorized** — commit `2b2af6dd`; 130 API + 10 service/repository tests pass |
 | [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | INDEPENDENT REVIEW + VALIDATION | **Proposed · Not Activated** — intentionally not dispatched |
 | [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | IMPLEMENTATION + TEST | **In Review · Authorized** — commit `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass |
-| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | IMPLEMENTATION + TEST + VALIDATION | **In Progress · Owner Authorized** — source/test implementation pushed to PR #55 HEAD `a9443400`; Project Member roster, Product Feed, My Feed and Product-only Activity Detail covered; PA-07 #351 / PA-08 #417 running |
+| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | IMPLEMENTATION + TEST + VALIDATION | **In Progress · Owner Authorized** — source/test implementation pushed to PR #55 HEAD `907fb5f7`; Project Member roster, Product Feed, My Feed, Activity Detail and Work Item Detail covered; PA-07 #351 SUCCESS on preceding head; exact-head CI refresh pending |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
