@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9` (2026-12-10)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `3f7abc062efd749b515d5eed37481d786be6d3bb` (2026-12-10)
 
 ## 1. Objective
 
@@ -122,13 +122,13 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 
 ### Implementation progress — 2026-12-10
 
-The first source/test implementation is pushed to PR #55 at HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9`.
+The first source/test implementation is pushed to PR #55 at HEAD `3f7abc062efd749b515d5eed37481d786be6d3bb`.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects.
-- Local test execution has not yet been independently confirmed. PA-07 run 352 completed SUCCESS on exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9` (unit + integration). PA-08 run 418 remains in progress. Frontend run 90 remains queued and non-blocking per Owner instruction.
+- Local test execution has not yet been independently confirmed. PA-07 run 352 completed SUCCESS on exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9` (unit + integration). PA-08 run 418 exposed rustfmt-only failures in the newly changed Rust files (build, Clippy, migration validation and doctest steps succeeded). Formatting was corrected in commit `3f7abc06`; exact-head CI is being refreshed. Frontend remains queued and non-blocking per Owner instruction.
 
 
 ### Exact-head extension — 2026-12-10
@@ -139,5 +139,10 @@ The read-path audit was extended one step beyond direct Activity Detail: `GET /v
 ### Exact-head CI evidence update — 2026-12-10
 
 - PA-07 Blast Radius Regression run `48528601224` / #352: **SUCCESS** at exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9`; both unit and integration jobs succeeded, including the DEV-TASK-050 API matrix.
-- PA-08 Registry Portability run `48528601225` / #418: still running at the time of this update.
+- PA-08 Registry Portability run `48528601225` / #418: `public-registry-build` failed only at changed-file rustfmt check; public-registry build, Clippy, SQL migration validation, alert-rule validation and Linux workspace doctests succeeded. Manual rustfmt corrections were pushed at `3f7abc06`; exact-head rerun required.
 - Frontend CI run `48528601229` / #90: queued; intentionally not treated as a blocker.
+
+
+### Formatting correction — 2026-12-10
+
+PA-08 #418 identified rustfmt-only diffs in `apps/pm-api/src/feeds.rs`, `apps/pm-api/tests/team_authority_matrix.rs` and `crates/pm-application/tests/work_item.rs`. The changed files were manually aligned to rustfmt's reported output and pushed in `3f7abc062efd749b515d5eed37481d786be6d3bb`. This is a formatting correction only; no authorization behavior changed in that commit.
