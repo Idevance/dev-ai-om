@@ -9,7 +9,7 @@
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
-  - Review baseline HEAD: `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` (re-baselined 2026-12-10 after DEV-TASK-046/047/049)
+  - Review baseline HEAD: `6c2250f13569fd24c55ae826cf82be9d96fa8602` (re-baselined 2026-12-10 after DEV-TASK-050 implementation)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## Objective
@@ -48,11 +48,11 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 ## Status log
 
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
-- 2026-12-10: Previous baseline `413d2ff` superseded by remediation commits DEV-TASK-046 `e8cf431b`, DEV-TASK-047 `2b2af6dd`, and DEV-TASK-049 `dde41297`. Re-baselined PR #55 at exact head `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; prior findings are not treated as closed until the remediation paths are independently inspected.
+- 2026-12-10: Previous baseline `dde41297` superseded by DEV-TASK-050 implementation commits through exact HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`. Re-baselined PR #55 at that exact head; DEV-TASK-050 remediation candidates must be independently inspected before prior P1 findings can be closed.
 
 ## Re-baseline after authority remediation — 2026-12-10
 
-PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`.
+PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `6c2250f13569fd24c55ae826cf82be9d96fa8602`.
 
 ### Remediation evidence to independently verify
 
@@ -60,7 +60,7 @@ PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact hea
 - DEV-TASK-047 adds same-principal REST channel regression coverage and application/infrastructure service-scope tests at `2b2af6dd26d2fd24040dd4b49771438e4ba2653a`.
 - DEV-TASK-045 P2 manager-authority finding: DEV-TASK-049 commit `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` removes Project Member Owner and Tenant-wide Team Owner fallbacks; manager resolution is tied to target Project owning Team and REST Project-admin routes require TrustedHuman.
 - Local test evidence recorded in the child Tasks: DEV-TASK-046 124/124 regression checks; DEV-TASK-047 130 API + 10 service/repository; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests. These are executor/coordinator-reported local results, not a substitute for independent source review.
-- Exact-head GitHub CI at `dde41297`: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415, including Linux shards 1–4, doctests, Windows mirror and public-registry build); Frontend CI run 87 queued at last observation. Owner instructed not to wait for Frontend CI; queued is not a pass.
+- DEV-TASK-050 exact-head CI at `6c2250f1`: PA-07 run 355 and PA-08 run 421 are running; Frontend run 93 is queued and remains non-blocking per Owner instruction. Previous PA-07 run 354 succeeded at preceding logic head `3f7abc06`; PA-08 run 420 found only rustfmt diffs, now corrected.
 - PR review submissions and inline review threads were empty at the latest query. No approving GitHub review was submitted.
 
 ### Review disposition
@@ -129,7 +129,7 @@ This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No F
 
 **Required disposition:** register a separate remediation Task. The eventual fix must pass a required server-derived `CallerScope` into the roster-read authorization path, remove the `is_admin` channel-blind bypass, define the ExplicitGrant behavior against an explicit `project_member` row, and add same-principal interactive/api_key/service/unknown tests with hidden-resource and no-side-effect assertions. No source edit is authorized by DEV-TASK-043.
 
-This finding is tracked as **DEV-TASK-050 — Proposed / Not Authorized**.
+This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. The implementation candidate at exact PR #55 HEAD `6c2250f1` now passes `CallerScope` into the roster visibility helper, removes the `is_admin` bypass, uses explicit target-Project membership for ExplicitGrant, and adds same-principal API channel tests. Exact-head PA-07/PA-08 validation and independent review are still required before this finding can be closed.
 
 ### P1 finding: Product activity feed read bypasses ExplicitGrant channel boundary
 
@@ -144,3 +144,21 @@ This finding is tracked as **DEV-TASK-050 — Proposed / Not Authorized**.
 **Impact:** P1 confidentiality-boundary violation. Product activity summaries/details can reveal Team-wide work and activity to machine/delegated channels without a matching explicit Product/Project grant.
 
 **Required disposition:** included in **DEV-TASK-050 — Proposed / Not Authorized**. The eventual fix must apply a required typed channel policy to Product feed reads and test same-principal interactive/api_key/service/unknown cases. Also audit the adjacent Product-only activity-detail path (`activity_detail_handler`) to ensure it does not expose activity outside the caller's permitted Product/Project scope. No source edit is authorized by DEV-TASK-043.
+
+
+## DEV-TASK-050 remediation candidate inspection — 2026-12-10
+
+**Review baseline:** `Idevance/ai-pm` PR #55 HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`.
+
+### Source inspection
+
+- `apps/pm-api/src/project_members.rs:187-210`: `guard_project` now passes `CallerScope::from_auth_mode(&caller.auth_mode)`; no `caller.is_admin` is passed.
+- `crates/pm-application/src/project_member.rs:622-662`: TrustedHuman requires an active human member of the target Project's owning Team; ExplicitGrant requires a row for the same target Project in `core.project_member`; both are tenant-bound and hide deleted Projects.
+- `apps/pm-api/src/feeds.rs:208-238`: Product Feed visibility is TrustedHuman-only in V1; ExplicitGrant fails closed because no Product-scope grant model exists.
+- `apps/pm-api/src/feeds.rs:293-323,353-371`: Work Item Detail checks every returned activity's Project/Product resource; Activity Detail checks the resource before marking the activity read.
+- `apps/pm-api/src/feeds.rs:139-185` and `crates/pm-application/src/work_item.rs:531-652`: My Feed rows/counts and Mark All Read use channel-aware selectors; ExplicitGrant excludes Product-only activity reached only through Product Member responsibility rows.
+- `apps/pm-api/tests/team_authority_matrix.rs:969-1220`: regression matrix covers the same Team Owner principal across interactive/api_key/service/unknown channels, the `is_admin=true` case, explicit Project grant, cross-tenant hidden Project, Product Member responsibility non-grant, Product Feed/Activity Detail/Work Item Detail, My Feed counts and mark-all-read side effects, plus normal owning-Team Member positive paths.
+
+### Preliminary disposition (not final closure)
+
+The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split and no obvious bypass in the changed paths. Do **not** mark the findings closed yet: exact-head PA-07/PA-08 reruns and the broader full-PR review remain in progress. PA-07 #355 / PA-08 #421 are running; Frontend #93 is queued and intentionally non-blocking.
