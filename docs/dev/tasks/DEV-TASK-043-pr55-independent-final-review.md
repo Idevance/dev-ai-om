@@ -143,7 +143,7 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 **Impact:** P1 confidentiality-boundary violation. Product activity summaries/details can reveal Team-wide work and activity to machine/delegated channels without a matching explicit Product/Project grant.
 
-**Required disposition:** included in **DEV-TASK-050 — Proposed / Not Authorized**. The eventual fix must apply a required typed channel policy to Product feed reads and test same-principal interactive/api_key/service/unknown cases. Also audit the adjacent Product-only activity-detail path (`activity_detail_handler`) to ensure it does not expose activity outside the caller's permitted Product/Project scope. No source edit is authorized by DEV-TASK-043.
+**Required disposition:** included in **DEV-TASK-050 — In Progress / Owner Authorized**. The candidate at exact HEAD `6c2250f1` applies a required channel policy to Product Feed, Product-only Activity Detail and Work Item Detail activity expansion; My Feed rows/counts/mark-all-read exclude Product-only items selected only by Product Member responsibility rows. Same-principal interactive/api_key/service/unknown tests are present. Exact-head PA-07/PA-08 and independent review remain pending; no source edit is authorized by DEV-TASK-043.
 
 
 ## DEV-TASK-050 remediation candidate inspection — 2026-12-10
