@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-09`
+- Last Updated: `2026-12-10`
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -10,10 +10,10 @@
 | Task | Status | Authorization | Execution / evidence | Next gate |
 |---|---|---|---|---|
 | [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](DEV-TASK-027-domain-object-audit.md) | **In Progress** | Authorized (read-only implementation-repo audit; dev-ai-om documentation writes) | WorkPackage Persistence Specification V1.1 approved as design baseline; PC/ProjC/KB implementation baseline at ai-pm master `1e85c77d`; Outbox runtime evidence recorded at pinned baseline: 32/32 tests pass, unsupported-version coverage absent, two known gaps unchanged | Complete remaining domain-table and REST/frontend/SDK parity audit; independently review DR-PA-04/OPEN-6 and TaskPlan baseline/approval findings; reproduce RepoImport in-flight cancellation race; reconcile migration ledger 0023–0062; add Outbox runtime producer-schema/replay/unknown-version tests; independent review; final extraction decision package; dogfooding closeout |
-| [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), HEAD `413d2fffcf568a8e51d43f077c7b198f08b134cc`, Open/unmerged and mergeable; PA-07/PA-08 SUCCESS, Linux full-test shards 1–4 all SUCCESS; Frontend queued due runner infrastructure; SECURITY-05 exact-head independent review PASS; Goal test fixture correction recorded in DEV-TASK-040 | Complete DEV-TASK-043 exact-head review; reconcile design questions (DEV-TASK-041/042); Owner acceptance and separate merge authorization |
-| [DEV-TASK-043 — PR #55 Exact-Head Independent Final Review](DEV-TASK-043-pr55-independent-final-review.md) | **In Progress** | Authorized (read-only review/documentation only) | Exact baseline `413d2fffcf568a8e51d43f077c7b198f08b134cc`; 326 changed files; P1 API-key/service/unknown Team-wide authority finding recorded in DEV-TASK-044 | Complete endpoint inventory and critical-path review; stop/re-baseline if PR head changes |
-| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | **Accepted** | Owner-approved design | P1 Team-wide channel boundary; Product Owner retains narrow human-only administration; typed CallerScope required | DEV-TASK-046 In Progress; DEV-TASK-047 Ready; DEV-TASK-048 remains inactive pending implementation/tests |
-| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | **Accepted** | Owner-approved design | Project Member Owner is responsibility-only; Project settings administered by owning-Team Owner; V1 single-Team constraint documented | DEV-TASK-049 Ready / Authorized; implementation sequenced after DEV-TASK-046 overlap analysis |
+| [DEV-TASK-038 — TEAM-COLLAB-GREENFIELD-001 Project-Team Ownership](DEV-TASK-038-team-collab-greenfield-implementation.md) | **In Progress** | Authorized (implementation/validation/docs only) | [ai-pm#55](https://github.com/Idevance/ai-pm/pull/55), HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`, OPEN/unmerged; DEV-TASK-046/047/049 remediation commits present; PA-07/PA-08 SUCCESS (Linux shards 1–4); Frontend queued and non-blocking by Owner instruction | Complete DEV-TASK-043 exact-head review; Owner acceptance and separate merge authorization |
+| [DEV-TASK-043 — PR #55 Exact-Head Independent Final Review](DEV-TASK-043-pr55-independent-final-review.md) | **In Progress** | Authorized (read-only review/documentation only) | Re-baselined exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; DEV-TASK-044 P1 / DEV-TASK-045 P2 remediation commits recorded; full independent exact-head review still open | Inspect remediation paths and remaining review-plan areas; record exact file/line findings |
+| [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | **Accepted** | Owner-approved design | P1 Team-wide channel boundary; typed CallerScope implemented and regression-tested by DEV-TASK-046/047 | Child implementation/test Tasks In Review; DEV-TASK-048 remains inactive |
+| [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | **Accepted** | Owner-approved design | Project Member Owner is responsibility-only; target Project owning-Team Owner is the management authority | DEV-TASK-049 implementation and tests In Review |
 | [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | **In Progress** | Authorized (bounded implementation/validation/docs) | Refreshed PR #55 head remains `413d2fffcf568a8e51d43f077c7b198f08b134cc`; handler inventory recorded; no source changes yet | Complete transitive service/test call-site inventory and establish test-capable execution workspace before first source edit |
 | [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | 2026-12-09 live refresh/reconciliation accepted and archived in `result/DEV-TASK-022/`; V1.2 remains Draft candidate; ODR-01…07 unresolved | Owner disposition of ODR-01…07; upstream SEM/Runner gates per ledger §12.6; later design closure/review |
 
@@ -29,15 +29,13 @@
 | [DEV-TASK-019 — S04 Task Plan UI Governance Design](DEV-TASK-019-s04-task-plan-ui-governance-design.md) | **In Review** | Authorized (design only) | Independent design review and closure; no implementation authority |
 | [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) | **In Review** | Authorized (R3 remediation/validation only) | R3 exact-head review passed; protocol/merge gates remain external |
 | [DEV-TASK-039 — Task Lifecycle Normalization](DEV-TASK-039-task-lifecycle-normalization.md) | **In Review** | Authorized (dev-ai-om documentation only) | All registered Task records have canonical metadata/status logs; README, template and board reconciled | Owner confirms whether DEV-TASK-009/015 are intentionally absent or require restoration |
-| [DEV-TASK-030 — Team Collaboration Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | **In Review** | Authorized (implementation/validation/docs; PR #57 merge authorized and completed) | [ai-pm#57](https://github.com/Idevance/ai-pm/pull/57) merged into `feat/team-wide-collaboration-greenfield` as `196100922dfbe89a06860218aeec00b6457a0699`; independent exact-head review **PASS** (46/46 targeted tests; no unresolved P0/P1); no GitHub Actions run/status was returned for merge commit | Owner Task acceptance; PR #55 remains separate and unmerged |
-| [DEV-TASK-040 — Project Goal Test Human-Decision Channel Alignment](DEV-TASK-040-project-goal-test-human-channel.md) | **In Review** | Authorized (test-only correction) | ai-pm#55 HEAD `413d2fff`; PA-07/PA-08 green; exact-head independent review PASS | Owner Task acceptance |
+| [DEV-TASK-030 — Team Collaboration Security Boundary Closure](DEV-TASK-030-team-collab-security-boundary-closure.md) | **In Review** | Authorized (implementation/validation/docs; PR #57 merge authorized and completed) | [ai-pm#57](https://github.com/Idevance/ai-pm/pull/57) merged into feature branch as `196100922dfbe89a06860218aeec00b6457a0699`; independent exact-head review **PASS** (46/46 targeted tests) | Owner Task acceptance; PR #55 remains separate and unmerged |
+| [DEV-TASK-040 — Project Goal Test Human-Decision Channel Alignment](DEV-TASK-040-project-goal-test-human-channel.md) | **In Review** | Authorized (test-only correction) | ai-pm#55 HEAD `dde41297`; PA-07/PA-08 green; exact-head independent review PASS on the earlier isolated test fix | Owner Task acceptance |
 
 ## Ready / authorized, not yet executing
 
 | Task | Status | Authorization | Start condition |
 |---|---|---|---|
-| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | **Ready** | Authorized | Start after DEV-TASK-046 service boundaries are finalized |
-| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **Ready** | Authorized | Start after DEV-TASK-046 inventory/overlap analysis |
 
 
 ## Blocked / paused
@@ -98,12 +96,21 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 | Task | Status | Dependency / gate |
 |---|---|---|
-| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | **In Progress · Authorized** | Owner activated 2026-12-09; endpoint/service inventory and exact-head refresh precede source edits |
-| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | **Ready · Authorized** | Owner activated 2026-12-09; execute after DEV-TASK-046 establishes service boundaries |
+| [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | **In Review · Authorized** | Implemented at `e8cf431b`; final PR head `dde41297`; 124/124 regression checks; awaiting Task acceptance/review |
+| [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | **In Review · Authorized** | Implemented at `2b2af6dd`; 130 API + 10 service/repository tests pass |
 | [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | Proposed · Not Activated | Depends on 046/047; exact-head independent review |
 
 ## DEV-TASK-045 remediation child
 
 | Task | Status | Dependency / gate |
 |---|---|---|
-| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **Ready · Authorized** | Owner activated 2026-12-09; sequence after DEV-TASK-046 inventory/overlap analysis |
+| [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **In Review · Authorized** | Implemented at `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass |
+
+
+## Authority remediation status refresh — 2026-12-10
+
+- PR #55 exact HEAD: `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; OPEN, unmerged.
+- DEV-TASK-046, DEV-TASK-047 and DEV-TASK-049 implementation/test deliverables are submitted In Review.
+- PA-07 run 349 and PA-08 run 415 are SUCCESS. Frontend CI run 87 was queued at last observation; it is explicitly non-blocking by Owner instruction and is not claimed as passed.
+- DEV-TASK-043 is re-baselined to the exact current head and remains the active authorized read-only final review.
+- DEV-TASK-048 remains Proposed / Not Activated. No merge, deployment or release authorization is implied.
