@@ -50,6 +50,7 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
 - 2026-12-10: Previous baseline `dde41297` superseded by DEV-TASK-050 implementation commits through exact HEAD `3f8ad9be9167b9970f99181c866cc64c9bff4369`. Re-baselined PR #55 at that exact head; DEV-TASK-050 remediation candidates must be independently inspected before prior P1 findings can be closed.
 - 2026-12-10: Final independent review executed at exact HEAD `611964426b494ec9d560cc19372320f8df14d3ab` and recorded below. Verdict: **CHANGES_REQUIRED** (DEV-TASK-050 remediation verified; one new P1-class residual finding F-1 plus CI-evidence qualification F-2). No PR approval, merge or source edit performed; controlled Status deliberately kept `In Progress` pending Owner disposition (per review dispatch instruction not to alter other Tasks' statuses without authorization).
+- 2026-12-10: Owner disposition recorded — the recommended path was taken: F-1 remediation registered as [DEV-TASK-051](DEV-TASK-051-run-execution-authorization-channel-fix.md) (In Progress / Owner Authorized) with F-2/F-3 remediation included, and the CallerScope design frozen as [DEV-DECISION-005](../decisions/DEV-DECISION-005-callerscope-authorization-freeze.md). The CHANGES_REQUIRED verdict and all findings are unchanged; Owner acceptance of this review itself remains open.
 
 ## Re-baseline after authority remediation — 2026-12-10
 

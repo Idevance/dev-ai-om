@@ -195,3 +195,4 @@ No source/test changes are included in this parent design Task. Implementation i
 ## Status log
 
 - 2026-12-09: P1 finding identified during DEV-TASK-043 exact-head review.\n- 2026-12-09: Owner approved the role boundary: Product Owner retains narrow Product lifecycle/member administration for TrustedHuman only; Project Member Owner is responsibility-only.\n- 2026-12-09: Design Proposal V1 independently reviewed PASS WITH IMPLEMENTATION GATES. Child Fix/Test/Review Tasks to be registered separately; no source changes made.
+- 2026-12-10: Owner froze this design's CallerScope / TrustedHuman-ExplicitGrant model as [DEV-DECISION-005](../decisions/DEV-DECISION-005-callerscope-authorization-freeze.md); the remaining channel-blind surfaces (DEV-TASK-043 F-1 family) are assigned to [DEV-TASK-051](DEV-TASK-051-run-execution-authorization-channel-fix.md) under the frozen design.
