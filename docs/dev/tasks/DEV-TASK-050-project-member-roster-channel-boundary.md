@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `3f7abc062efd749b515d5eed37481d786be6d3bb` (2026-12-10)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602` (2026-12-10)
 
 ## 1. Objective
 
@@ -122,7 +122,7 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 
 ### Implementation progress — 2026-12-10
 
-The first source/test implementation is pushed to PR #55 at HEAD `3f7abc062efd749b515d5eed37481d786be6d3bb`.
+The first source/test implementation is pushed to PR #55 at HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
@@ -139,7 +139,7 @@ The read-path audit was extended one step beyond direct Activity Detail: `GET /v
 ### Exact-head CI evidence update — 2026-12-10
 
 - PA-07 Blast Radius Regression run `48528601224` / #352: **SUCCESS** at exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9`; both unit and integration jobs succeeded, including the DEV-TASK-050 API matrix.
-- PA-08 Registry Portability run `48529369360` / #420: Windows mirror-lock job **SUCCESS**; Linux full-test archive, workspace doctests and public-registry build/Clippy still in progress. Run #418 had rustfmt-only failures, corrected in `3f7abc06`.
+- PA-08 Registry Portability run `48529369360` / #420: Windows mirror-lock and workspace doctests **SUCCESS**; public-registry build, Clippy, SQL migration-version checks and Prometheus alert validation **SUCCESS**; Linux full-test archive was still running when polled. Rustfmt found three formatting-only diffs in Team Member positive-path assertions; corrected in `6c2250f1`; exact-head rerun required. Run #418 had rustfmt-only failures, corrected in `3f7abc06`.
 - Frontend CI run `48528601229` / #90: queued; intentionally not treated as a blocker.
 
 
@@ -153,3 +153,8 @@ PA-08 #418 identified rustfmt-only diffs in `apps/pm-api/src/feeds.rs`, `apps/pm
 PA-07 run `48529369273` / #354 is **SUCCESS** on exact HEAD `3f7abc062efd749b515d5eed37481d786be6d3bb`. Both unit and integration jobs passed. The integration suite includes the DEV-TASK-050 same-principal channel matrix, explicit Project roster grant, cross-tenant hidden-resource check, Product Feed denial, Product-only Activity Detail and Work Item Detail denial, My Feed counts/mark-all-read behavior, and TrustedHuman Team Member positive paths.
 
 PA-08 run `48529369360` / #420 has Windows mirror-lock **SUCCESS**; Linux archive, doctests and public-registry build/Clippy are still running. Frontend CI is queued and remains non-blocking per Owner instruction.
+
+
+### Final rustfmt cleanup — 2026-12-10
+
+PA-08 #420's changed-file formatting step reported three remaining formatting-only differences in `apps/pm-api/tests/team_authority_matrix.rs`. They were corrected in `6c2250f13569fd24c55ae826cf82be9d96fa8602`; no source behavior changed. Exact-head PA-07/PA-08 reruns are required.
