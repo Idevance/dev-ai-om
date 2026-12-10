@@ -2,14 +2,14 @@
 
 - Task ID: `DEV-TASK-043`
 - Type: `REVIEW + VALIDATION + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Progress** (final review record submitted 2026-12-10; Owner disposition pending — see status log)
 - Authorization: **Authorized** — read-only independent review and task-scoped documentation only; no code edits, PR review submission, approval, merge, deployment or release
 - Last Updated: `2026-12-10`
 - Priority: P1 (required before DEV-TASK-038 acceptance / merge decision)
-- Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042
+- Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042, DEV-TASK-044, DEV-TASK-045, DEV-TASK-050
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
-  - Review baseline HEAD: `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e` (re-baselined 2026-12-10 after DEV-TASK-050 rustfmt cleanup)
+  - Review baseline HEAD: `611964426b494ec9d560cc19372320f8df14d3ab` (re-baselined 2026-12-10 after DEV-TASK-050 product-status fixture / assertion-scope correction)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## Objective
@@ -49,6 +49,7 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
 - 2026-12-10: Previous baseline `dde41297` superseded by DEV-TASK-050 implementation commits through exact HEAD `3f8ad9be9167b9970f99181c866cc64c9bff4369`. Re-baselined PR #55 at that exact head; DEV-TASK-050 remediation candidates must be independently inspected before prior P1 findings can be closed.
+- 2026-12-10: Final independent review executed at exact HEAD `611964426b494ec9d560cc19372320f8df14d3ab` and recorded below. Verdict: **CHANGES_REQUIRED** (DEV-TASK-050 remediation verified; one new P1-class residual finding F-1 plus CI-evidence qualification F-2). No PR approval, merge or source edit performed; controlled Status deliberately kept `In Progress` pending Owner disposition (per review dispatch instruction not to alter other Tasks' statuses without authorization).
 
 ## Re-baseline after authority remediation — 2026-12-10
 
@@ -97,10 +98,10 @@ This historical P1 finding was formalized as **DEV-TASK-044**; the Owner accepte
 - [x] Product service and Product handlers inspected.
 - [x] Project lifecycle and bootstrap paths inspected.
 - [x] MCP caller/channel gate and SECURITY-05 test coverage inspected.
-- [ ] Full endpoint/call-site inventory.
-- [ ] Frontend/API contract review.
-- [ ] Tenant isolation / read and write path sampling across all changed REST modules.
-- [ ] Final findings and acceptance recommendation.
+- [ ] Full endpoint/call-site inventory. (Sampled 2026-12-10: feeds, project_members, pm_runs, authz, work_item, project_member, auth, support modules plus the DEV-TASK-050 matrix; the sample surfaced F-1 — a complete sweep remains part of the F-1 remediation task.)
+- [ ] Frontend/API contract review. (Frontend CI still QUEUED at `61196442`; non-blocking per Owner instruction; not reviewed this session.)
+- [x] Tenant isolation / read and write path sampling across all changed REST modules. (Sample scope recorded in the 2026-12-10 final review section.)
+- [x] Final findings and acceptance recommendation. (2026-12-10: CHANGES_REQUIRED — see final review section below.)
 
 
 
@@ -196,3 +197,66 @@ PR #55 head is now `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`. PA-07 #360 succee
 ### Re-baseline after product-status fixture and assertion-scope correction — 2026-12-10
 
 PR #55 head is now `611964426b494ec9d560cc19372320f8df14d3ab`. Local substitute verification confirmed the `ac9bb36a` shard-1/4 failure was the DEV-TASK-050 matrix fixture inserting `core.product` with `status='active'` (vocabulary retired by migration 0044's rebuilt `ck_product_status`); once seeding was unblocked, a second same-file defect surfaced — the denied-path zero-side-effect assertion counted read-state rows across all principals, contradicting the authorized owning-Team Member read and the open-marks-read (PA-05-09) behavior asserted for the owner within the same test. Both were corrected test-only in `61196442` (`team_authority_matrix.rs`, +8/-3); DEV-TASK-050's confirmed authorization semantics are unchanged and the machine-channel zero-side-effect invariant is preserved at full strength via principal-scoped counting. Local Windows and Linux-container matrix runs are 9/9 (see [fix verification report](../reports/AIPM-PR55-fixture-status-fix-verification-61196442-2026-12-10.md)); these are local results, not GitHub CI passes. PA-07 run `48560397745` / PA-08 run `48560397750` on the new exact head completed **SUCCESS** (same day; PA-08 includes the previously failing shard 1/4); Frontend remains QUEUED and non-blocking per Owner instruction. Review remains read-only; no approval or merge.
+
+
+## Final independent review — 2026-12-10 (exact HEAD `611964426b494ec9d560cc19372320f8df14d3ab`)
+
+All facts below were re-verified directly by this review session against GitHub (`gh pr view` / `gh run view`, headSha matched) and a clean local clone at the same SHA (`C:\projects\ai-pm` @ `61196442`, working tree clean). Governance inputs loaded: cognition README + loading policy, this Task record, DEV-TASK-050 record, STATUS-BOARD, tasks register, and the two 2026-12-10 verification reports.
+
+### 1. Review baseline and CI correspondence
+
+- PR #55: **OPEN**, not Draft, unmerged, **MERGEABLE**, head = `611964426b494ec9d560cc19372320f8df14d3ab` (matches the expected fixture-fix head; no drift since the last re-baseline).
+- **PA-07 Blast Radius Regression** run `48560397745`: completed / **SUCCESS** at exact head `61196442` (unit + integration, includes the DEV-TASK-050 matrix).
+- **PA-08 Registry Portability** run `48560397750`: completed / **SUCCESS** — all 8 jobs, including the previously failing `Linux full tests (shard 1/4)`, shards 2–4, linux-test-archive, doctests, public-registry-build, unit, integration, windows-mirror-lock. Qualification: the `windows-mirror-lock` job's SUCCESS is vacuous (see F-2).
+- **Frontend CI** run `48560397807`: still **QUEUED** (self-hosted runner offline). Non-blocking per Owner instruction; not counted as passed.
+
+### 2. DEV-TASK-050 remediation paths — independently verified in source
+
+- **CallerScope primitive** (`crates/pm-application/src/authz.rs:33-48`): `from_auth_mode` maps only `interactive`/`off` to TrustedHuman; every other channel (`api_key`, `client_credential`, `service`, unknown) falls to ExplicitGrant. `auth_mode` is derived server-side from the issuer-authoritative `purpose` claim with fail-closed unknown mapping (`apps/pm-api/src/auth.rs:136-152`).
+- **Project Member roster** (`crates/pm-application/src/project_member.rs:622-662`): TrustedHuman branch requires an active human owning-Team member; ExplicitGrant branch requires an explicit target-Project `core.project_member` row; both bind `tenant_id` and exclude `status='deleted'`. The former Tenant `is_admin` bypass no longer exists in the helper (no `is_admin` parameter at all). `guard_project` (`apps/pm-api/src/project_members.rs:206-229`) passes only the server-derived `CallerScope`; roster fields are emitted only after the guard.
+- **Machine-write preflight ordering** (`apps/pm-api/src/project_members.rs:88-157,159-181`): grant/revoke/owner-transfer run `require_trusted_human` (403) **before** the visibility guard (404), preserving DEV-TASK-049's early-403 contract and avoiding existence disclosure to machine channels; `run_change` retains a defensive re-check before mutation.
+- **Product Feed** (`apps/pm-api/src/feeds.rs:208-239`): TrustedHuman = active human owning-Team member (tenant-bound); ExplicitGrant returns `false` — fail-closed because no Product-scope grant model exists; `core.product_member` is never treated as a grant. Denied callers get 404 without existence disclosure.
+- **Activity Detail** (`apps/pm-api/src/feeds.rs:353-398`): the resource guard (project → `require_project_visible`; product-only → `require_product_feed_visible`) runs **before** `mark_read_state`, so authorization precedes the open-marks-read side effect (PA-05-09).
+- **Work Item Detail** (`apps/pm-api/src/feeds.rs:293-323`): after the item's own project guard, every returned activity is checked against its own Project/Product resource; Product-only activity cannot leak through the embedded timeline to ExplicitGrant. Execution-logs handler is guarded by the same item check.
+- **My Feed / counts / mark-all-read** (`crates/pm-application/src/work_item.rs:531-652`): the shared `my_feed_scope` selector gives TrustedHuman project-grant + product-responsibility routing and ExplicitGrant project-grant-only (Product-only activity and Product-Member rows excluded); both branches join `core.project` and exclude `status='deleted'`, so deleted-Project activity cannot be listed, counted or marked read.
+- **Cross-tenant / hidden resource**: all predicates bind tenant; cross-tenant Project roster is 404 (matrix-asserted).
+
+### 3. Fixture fix independent verification — PASSED
+
+- Commit `61196442` is test-only: `apps/pm-api/tests/team_authority_matrix.rs`, +8/-3, no source authorization change (diff inspected directly).
+- Root cause 1 confirmed against migration `0044_run_start_gates.sql:14-17`: `ck_product_status` allows only `normal/suspended/resuming/archived`; the fixture's `status='active'` violated it (23514) before any assertion ran. Fix writes `'normal'` — the test data now matches the real product-status vocabulary.
+- Root cause 2 (masked) confirmed by reading the test flow: the zero-side-effect assertion counted `work_item_read_state` rows across **all** principals, which contradicted the authorized owning-Team Member read and the open-marks-read semantic asserted later in the same test — unpassable by construction. The fix scopes the count to the denied principal (`w.owner_pid`, which is exactly the principal all four machine tokens resolve to), evaluated **before** the owner's own authorized read. A regressed machine-channel guard would still insert a row for that principal and fail the assertion — the zero-side-effect invariant is preserved at full strength, and the member's authorized read-state row no longer trips the count.
+- Coverage traps checked: the test explicitly asserts the fixture precondition `me["is_admin"] == true` (`team_authority_matrix.rs:1014-1017`); `machine_tokens` produces api_key (legacy-inferred), service, unknown-purpose (`"teleport"`), legacy-unknown variants (`:43-74`); denials assert 404 **and** no `items` body; the deleted-Project case carries a retained explicit `project_member` row so the ExplicitGrant + deleted branch is genuinely exercised; product-only fixtures seed `project_id = NULL` so the product-only branch is real. PA-08 shard 1/4 SUCCESS at this head proves the matrix now executes on CI (it previously died at seeding).
+- Not accepted as closure by test-loosening: no assertion was removed or weakened; the matrix retains TrustedHuman/ExplicitGrant/cross-tenant/Product-Member-non-grant/My-Feed/mark-all-read coverage.
+
+### 4. Findings
+
+**F-1 — P1-class (code, pre-existing relative to base; new discovery of this final review): channel-blind write guard on run execution authorization, plus same-family channel-blind `is_admin` checks on other surfaces.**
+
+- Verified instance: `POST/DELETE /v1/pm/task-runs/{run_id}/execution-authorization` (`apps/pm-api/src/pm_runs.rs:49-51`), guarded only by `ensure_authorization_manager` (`:80-123`), which accepts when `ctx.team_role == Some("owner")`. `team_role` comes from `core.tenant_member.role` (`crates/pm-infrastructure/src/repo_runs.rs:29-56`) with no `CallerScope`/`auth_mode` discrimination and no active-human check; the service layer (`crates/pm-application/src/acp06_07.rs:154+`) inserts the authorization row with no channel check. An `api_key`/`service`/unknown token resolving to a tenant-owner principal therefore inherits tenant-wide human authority for a protected ACP-07 write — the exact inheritance DEV-TASK-044 forbids. The `is_project_owner` branch (explicit `project_member` owner row) also admits ExplicitGrant channels to what is semantically a human execution-authorization decision — a policy question the remediation must settle.
+- Same-family candidate surfaces (handler-level channel-blind `is_admin` verified; full path not traced in this session): `apps/pm-api/src/admin_config.rs:42` (`require_system_admin`, embedding-config write surface) and `apps/pm-api/src/pm_devices.rs:218` (device access incl. the credential-issuance path behind it). `team_llm`/`team_onboarding`/`bootstrap` are covered by DEV-TASK-046's service-layer TrustedHuman enforcement (verified present).
+- Baseline relationship: `pm_runs.rs`'s PR diff touches only read-path channelization; `ensure_authorization_ctx`/`ensure_authorization_manager`/`acp06_07` are byte-identical to base `1e85c77d` — pre-existing, not a PR #55 regression, but inside this PR's declared review scope and of the same family the PR closes elsewhere. No test covers machine channels on these endpoints.
+- Required disposition: register a separate Owner-approved remediation Task (DEV-TASK-044 pattern): pass server-derived `CallerScope` (or an explicit human-decision-channel requirement) into `ensure_authorization_manager` and the ACP-06/07 service boundary; sweep `admin_config`/`pm_devices` and complete the endpoint inventory; add same-principal channel tests. Per this Task's authority boundary, no source edit is made; DEV-TASK-048 remains inactive.
+
+**F-2 — P2 (CI configuration drift, pre-existing): `windows-mirror-lock` is a vacuous pass.**
+
+- PA-08's job runs `cargo test -p pm-infrastructure --lib active_mirror_lock_cannot_be_stolen_even_when_lockfile_mtime_is_stale` (`.github/workflows/pa08-registry-portability.yml:44`), but no symbol matching `active_mirror_lock` exists anywhere in the workspace at `61196442` (repo-wide grep: 0 matches; the test appears to have been removed by commit `9018b816`, 2026-12-02, which predates the PR base). `cargo test <filter>` with zero matches exits 0, so the job's SUCCESS executes 0 tests and contributes no regression signal to PA-08's green at this head (nor at base). Required disposition: restore the test or fix the CI filter in a separately authorized ai-pm change; until then, PA-08 SUCCESS must be read as "8 jobs green, of which mirror-lock is contentless".
+
+**F-3 — P2 (code hygiene / injection-class risk, pre-existing): `my_feed` interpolates query parameters into SQL.**
+
+- `crates/pm-application/src/work_item.rs:556-563` interpolates client-controlled `actor_type`/`activity_type` strings from `GET /v1/pm/feeds/my` directly into the SQL text. Identical code exists at base `1e85c77d`, so this is not introduced by PR #55. Static reading indicates a crafted `actor_type` can terminate the literal and alter the statement's `WHERE` (scope/tenant clauses included); this review did not execute an exploit (read-only review). Even without injection, an apostrophe yields a 500. Required disposition: parameterize the filters in a separately authorized fix; classify P1 if runtime-confirmed.
+
+**F-4 — P3 (pre-existing): bulk read-state endpoint has no visibility guard.**
+
+- `POST /v1/pm/feeds/read-state` (`apps/pm-api/src/feeds.rs:277-291`) accepts arbitrary `item_ids`; the `updated` count distinguishes existing from non-existent items in the tenant (existence oracle) and allows marking invisible items read in the caller's own state. Present at base; caller-scoped state only. Record for the endpoint-inventory follow-up.
+
+**F-5 — P3 (defense-in-depth, pre-existing): activities with neither `project_id` nor `product_id` face no guard.**
+
+- `work_item_detail_handler`/`activity_detail_handler` guard via `if let Some(...)`, and `core.work_item_activity` (`migrations/0051_pa05_work_item.sql:74-92`) permits both columns NULL with no CHECK; `record_activity` (`crates/pm-application/src/work_item.rs:212-246`) also accepts both-`None`. No current production call site was found passing both `None`, so exposure is latent. Recommend a schema CHECK or guard fallback in follow-up hardening.
+
+### 5. Verdict — CHANGES_REQUIRED
+
+- DEV-TASK-050's remediation (roster read, Product Feed, Activity Detail, Work Item Detail, My Feed/count/mark-all-read, deleted-Project exclusion) is **verified correct in source at `61196442`** with meaningful same-principal channel coverage; its two recorded P1 read-boundary findings may be treated as remediated in source. The fixture fix `61196442` independently **PASSES** verification (genuine test-only repair; invariant preserved; matrix now actually executes on CI).
+- The PR as a merge candidate is **CHANGES_REQUIRED**: F-1 is a P1-class violation of the Owner-approved DEV-TASK-044 policy inside this PR's review scope and must be either remediated through a separately authorized Task or explicitly waived by the Owner with recorded justification; F-2/F-3 require registration (F-2 qualifies how PA-08 green may be cited). This verdict does not question CI's factual success — PA-07/PA-08 did succeed at this head.
+- PR #55 is **not** ready for a no-change merge decision. It **is** ready for an informed Owner decision package: the Owner's real choice is "register F-1 remediation (recommended), then merge" vs "merge with explicit recorded waiver of F-1/F-2/F-3". Independent review passing does not merge the PR; Owner authorization remains required either way.
+- Documentation consistency: no semantic conflict found between the DEV-TASK-050 records/verification reports and the inspected code; STATUS-BOARD/tasks-register head and CI references that had fallen behind (`ac9bb36a`/`3f8ad9be`, runs #361/#427/#349/#415) were refreshed to `61196442`/runs `48560397745`/`48560397750` in the same documentation pass.
