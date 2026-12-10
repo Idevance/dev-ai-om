@@ -128,9 +128,16 @@ The first source/test implementation is pushed to PR #55 at HEAD `907fb5f7060fe3
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects.
-- Local test execution has not yet been independently confirmed. PA-07 run 351 completed SUCCESS on the immediately preceding code head `a9443400`; PA-08 run 417 remains in progress. The final Work Item Detail activity-expansion guard was added at `907fb5f7`, so exact-head CI must be refreshed. Frontend CI remains non-blocking per Owner instruction.
+- Local test execution has not yet been independently confirmed. PA-07 run 352 completed SUCCESS on exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9` (unit + integration). PA-08 run 418 remains in progress. Frontend run 90 remains queued and non-blocking per Owner instruction.
 
 
 ### Exact-head extension — 2026-12-10
 
 The read-path audit was extended one step beyond direct Activity Detail: `GET /v1/pm/work-items/{item_id}` returns embedded Timeline activities and previously guarded only `work_item.project_id`. It now checks each returned activity's own Project/Product resource when that activity has no matching Work Item Project context. Product-only activity is therefore not exposed through Work Item Detail to ExplicitGrant. The DEV-TASK-050 API matrix now asserts this route is 404 for machine channels and 200 for the same interactive Team Owner.
+
+
+### Exact-head CI evidence update — 2026-12-10
+
+- PA-07 Blast Radius Regression run `48528601224` / #352: **SUCCESS** at exact HEAD `907fb5f7060fe33e3170927ab26592ecb9cf84d9`; both unit and integration jobs succeeded, including the DEV-TASK-050 API matrix.
+- PA-08 Registry Portability run `48528601225` / #418: still running at the time of this update.
+- Frontend CI run `48528601229` / #90: queued; intentionally not treated as a blocker.
