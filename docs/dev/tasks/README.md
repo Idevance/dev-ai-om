@@ -118,6 +118,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | TEST + VALIDATION | **In Review · Authorized** — commit `2b2af6dd`; 130 API + 10 service/repository tests pass |
 | [DEV-TASK-048 — Team-wide authority independent review](DEV-TASK-048-team-authority-independent-review.md) | INDEPENDENT REVIEW + VALIDATION | **Proposed · Not Activated** — intentionally not dispatched |
 | [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | IMPLEMENTATION + TEST | **In Review · Authorized** — commit `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass |
+| [DEV-TASK-050 — Project Member roster channel boundary](DEV-TASK-050-project-member-roster-channel-boundary.md) | IMPLEMENTATION + TEST + VALIDATION | **Proposed · Not Authorized** — DEV-TASK-043 P1 finding; activation required before implementation |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
@@ -181,3 +182,8 @@ Dependency sequence: FOLLOWUP-01 / 02 → FOLLOWUP-03 → FOLLOWUP-04 + 05 → F
 ### Authority remediation refresh — 2026-12-10
 
 PR #55 is OPEN / unmerged at `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`. DEV-TASK-046/047/049 are In Review. PA-07/PA-08 pass; Frontend CI remains queued but is non-blocking by Owner instruction. DEV-TASK-043 is the active read-only exact-head review. DEV-TASK-048 remains inactive and is not dispatched.
+
+
+### DEV-TASK-050 security follow-up — 2026-12-10
+
+DEV-TASK-043 exact-head review identified a remaining Project Member roster read path that does not enforce `CallerScope`. The follow-up is registered as **Proposed / Not Authorized**. No implementation is dispatched until explicit Owner activation.
