@@ -4,12 +4,12 @@
 - Type: `REVIEW + VALIDATION + DOCUMENTATION`
 - Status: **In Progress**
 - Authorization: **Authorized** — read-only independent review and task-scoped documentation only; no code edits, PR review submission, approval, merge, deployment or release
-- Last Updated: `2026-12-09`
+- Last Updated: `2026-12-10`
 - Priority: P1 (required before DEV-TASK-038 acceptance / merge decision)
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
-  - Review baseline HEAD: `413d2fffcf568a8e51d43f077c7b198f08b134cc`
+  - Review baseline HEAD: `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` (re-baselined 2026-12-10 after DEV-TASK-046/047/049)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## Objective
@@ -48,6 +48,31 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 ## Status log
 
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
+- 2026-12-10: Previous baseline `413d2ff` superseded by remediation commits DEV-TASK-046 `e8cf431b`, DEV-TASK-047 `2b2af6dd`, and DEV-TASK-049 `dde41297`. Re-baselined PR #55 at exact head `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; prior findings are not treated as closed until the remediation paths are independently inspected.
+
+## Re-baseline after authority remediation — 2026-12-10
+
+PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`.
+
+### Remediation evidence to independently verify
+
+- DEV-TASK-044 P1 machine-channel finding: DEV-TASK-046 commit `e8cf431badbeafc464eca886e7c0fc3cc245043d` adds mandatory typed `CallerScope` to Team, Team LLM, Product, Project bootstrap and lifecycle service boundaries.
+- DEV-TASK-047 adds same-principal REST channel regression coverage and application/infrastructure service-scope tests at `2b2af6dd26d2fd24040dd4b49771438e4ba2653a`.
+- DEV-TASK-045 P2 manager-authority finding: DEV-TASK-049 commit `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` removes Project Member Owner and Tenant-wide Team Owner fallbacks; manager resolution is tied to target Project owning Team and REST Project-admin routes require TrustedHuman.
+- Local test evidence recorded in the child Tasks: DEV-TASK-046 124/124 regression checks; DEV-TASK-047 130 API + 10 service/repository; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests. These are executor/coordinator-reported local results, not a substitute for independent source review.
+- Exact-head GitHub CI at `dde41297`: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415, including Linux shards 1–4, doctests, Windows mirror and public-registry build); Frontend CI run 87 queued at last observation. Owner instructed not to wait for Frontend CI; queued is not a pass.
+- PR review submissions and inline review threads were empty at the latest query. No approving GitHub review was submitted.
+
+### Review disposition
+
+The previous P1/P2 findings have implementation candidates and targeted tests, but DEV-TASK-043 must now independently inspect the exact-head code paths before marking them resolved. Continue the read-only review across the full review plan, record exact file/line evidence, and distinguish:
+1. remediation present in source;
+2. remediation adequately covered by tests;
+3. residual P0/P1/P2/P3 findings;
+4. Owner Task acceptance; and
+5. PR merge authorization.
+
+No PR approval, merge, deployment, release, production/shared database operation or source edit is authorized by this review Task.
 
 
 ## Preliminary review findings — 2026-12-09
