@@ -9,7 +9,7 @@
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-040, DEV-TASK-041, DEV-TASK-042
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
-  - Review baseline HEAD: `ce4625ad8fe89163d453b7bb819003c3de254e9b` (re-baselined 2026-12-10 after DEV-TASK-050 write-channel ordering correction)
+  - Review baseline HEAD: `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e` (re-baselined 2026-12-10 after DEV-TASK-050 rustfmt cleanup)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
 ## Objective
@@ -52,7 +52,7 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 
 ## Re-baseline after authority remediation — 2026-12-10
 
-PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `ce4625ad8fe89163d453b7bb819003c3de254e9b`.
+PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact head is `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`.
 
 ### Remediation evidence to independently verify
 
@@ -171,7 +171,7 @@ PR #55 head moved to `daa3dfa7214b0d7df452b41dc85acea3ec82afd5` to uppercase the
 
 ### Re-baseline after write-channel ordering correction — 2026-12-10
 
-PR #55 head is now `ce4625ad8fe89163d453b7bb819003c3de254e9b`. The previous PA-08 #424 run exposed two failures; the Product-key fixture was corrected at `daa3dfa7`, and the second failure was traced to the new read-scope guard running before DEV-TASK-049's machine-write 403 guard. Grant/revoke/owner-transfer now reject non-TrustedHuman channels before the visibility lookup. PA-07 #360 / PA-08 #426 are the current exact-head validation runs. Independent review remains read-only; no approval or merge.
+PR #55 head is now `ce4625ad8fe89163d453b7bb819003c3de254e9b`. The previous PA-08 #424 run exposed two failures; the Product-key fixture was corrected at `daa3dfa7`, and the second failure was traced to the new read-scope guard running before DEV-TASK-049's machine-write 403 guard. Grant/revoke/owner-transfer now reject non-TrustedHuman channels before the visibility lookup. PA-07 #360 completed SUCCESS on preceding logic head `ce4625ad`; PA-08 #426's public-registry job failed only because rustfmt wanted line wrapping in the Product-key fixture, now corrected at `ac9bb36a`. PA-08 #426's Linux archive and Windows mirror-lock were still running at last poll. Exact-head reruns for `ac9bb36a` are pending. Independent review remains read-only; no approval or merge.
 
 
 ### DEV-TASK-050 exact-head source review — 2026-12-10
@@ -186,3 +186,8 @@ PR #55 head is now `ce4625ad8fe89163d453b7bb819003c3de254e9b`. The previous PA-0
 - `crates/pm-application/src/work_item.rs:531-652`: My Feed rows, counts and Mark All Read share the scope selector; ExplicitGrant uses only active, non-deleted Project Member rows and excludes Product-only activities selected through Product Member responsibility rows.
 - `apps/pm-api/tests/team_authority_matrix.rs`: same-principal matrix covers interactive/api_key/service/unknown-purpose/legacy-unknown, explicit Project grant, cross-tenant hidden Project, Product Member responsibility non-grant, Product-only Activity/Work Item Detail, My Feed/count/mark-all-read, deleted Project and TrustedHuman Team Member positive paths.
 - The earlier PA-08 #424 failures are now understood and corrected: Product key fixture casing at `daa3dfa7`; machine-write early-403 ordering at `ce4625ad`. No further P1 issue has been identified in the inspected DEV-TASK-050 paths. Exact-head PA-07 #360 / PA-08 #426 are still pending, so findings are not yet closed and this is not a final PR recommendation.
+
+
+### Re-baseline after rustfmt cleanup — 2026-12-10
+
+PR #55 head is now `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`. PA-07 #360 succeeded on preceding logic head `ce4625ad`; PA-08 #426 found one rustfmt-only difference in `team_authority_matrix.rs`, corrected in this commit. Exact-head PA-07/PA-08 reruns are pending. The Product-key and machine-write early-403 behavior fixes are unchanged by this style-only commit.
