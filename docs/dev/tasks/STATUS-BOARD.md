@@ -114,3 +114,10 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 - PA-07 run 349 and PA-08 run 415 are SUCCESS. Frontend CI run 87 was queued at last observation; it is explicitly non-blocking by Owner instruction and is not claimed as passed.
 - DEV-TASK-043 is re-baselined to the exact current head and remains the active authorized read-only final review.
 - DEV-TASK-048 remains Proposed / Not Activated. No merge, deployment or release authorization is implied.
+
+
+## Newly registered security follow-up — 2026-12-10
+
+| Task | Status | Authorization | Finding / dispatch gate |
+|---|---|---|---|
+| [DEV-TASK-050 — Project Member roster channel boundary](DEV-TASK-050-project-member-roster-channel-boundary.md) | **Proposed** | **Not Authorized** | DEV-TASK-043 P1: `GET /projects/{project_id}/members` does not enforce `CallerScope`; `is_admin` / Team membership can expose Project rosters through machine channels. Requires explicit Owner activation before implementation. |
