@@ -4,14 +4,14 @@
 - Type: `IMPLEMENTATION + VALIDATION + DOCUMENTATION`
 - Status: **In Progress**
 - Authorization: **Authorized** — implementation, validation and task-scoped documentation already explicitly authorized by Owner; merge, deployment, release and shared/production database operations excluded
-- Last Updated: `2026-12-09`
+- Last Updated: `2026-12-10`
 - Goal: implement Greenfield Project-Team ownership and Team-wide human collaboration in `Idevance/ai-pm`.
 - Execution Links:
   - Implementation PR: [`Idevance/ai-pm#55`](https://github.com/Idevance/ai-pm/pull/55) — **Open / not merged / non-Draft**
   - Branch: `feat/team-wide-collaboration-greenfield`
-  - Exact PR head: `196100922dfbe89a06860218aeec00b6457a0699` (includes the separately reviewed and merged DEV-TASK-030 security follow-up)
+  - Exact PR head: `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` (includes DEV-TASK-030 and authority remediations DEV-TASK-046/047/049)
   - Base: `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
-  - PR metadata snapshot (2026-12-09): 30 commits; 315 changed files; mergeable=true. Mergeability is not acceptance. Current head CI: PA-07 success; PA-08 failed; Frontend CI cancelled. PA-08 failures include `rustfmt --check` and four `pm-ai` integration tests that now receive `Forbidden("this action requires an active human member of the project's owning team")`; inspect logs and repair test fixtures/formatting on this branch. The parent PR remains unmerged.
+  - PR metadata snapshot (2026-12-10): 44 commits; GitHub diff endpoint exceeds its 300-file response limit; PR remains OPEN, non-Draft, unmerged and mergeable. Mergeability is not acceptance. Current exact-head CI: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415, including Linux shards 1–4); Frontend CI run 87 queued at last observation and explicitly non-blocking by Owner instruction.
 - Related security follow-up: [DEV-TASK-030](DEV-TASK-030-team-collab-security-boundary-closure.md), [ai-pm#56](https://github.com/Idevance/ai-pm/issues/56). DEV-TASK-030 is a separate Task and remains **Ready / Authorized** until its own security-fix implementation starts.
 - Parent design / authority: Owner instruction for `TEAM-COLLAB-GREENFIELD-001`; PR #55 implementation contract and existing execution evidence.
 
@@ -40,10 +40,10 @@ These are implementer-reported evidence, not independent acceptance. Revalidate 
 
 ## Acceptance gates
 
-- [ ] Exact-head independent review completed; all P0/P1 findings resolved.
+- [ ] DEV-TASK-043 exact-head independent review completed; all P0/P1 findings resolved.
 - [ ] DEV-TASK-030 security closure accepted before merge recommendation.
-- [ ] Migration 0063 existing-database operational precondition documented; no implicit reset/backfill.
-- [ ] Current CI and test evidence reconciled against exact PR head.
+- [x] Migration 0063 existing-database operational precondition documented; no implicit reset/backfill.
+- [x] Current PA-07/PA-08 CI and local test evidence reconciled against exact PR head; Frontend queued is recorded as non-blocking by Owner instruction, not as a pass.
 - [ ] API, migration, authorization and frontend contracts match the approved model.
 - [ ] Owner explicitly authorizes merge.
 - [ ] After merge, verify master contains the accepted implementation and update this Task to In Review / Completed only after acceptance.
@@ -149,3 +149,15 @@ At PR #55 HEAD `196100922dfbe89a06860218aeec00b6457a0699`, PA-08 run `4816594257
 - No database was inspected, modified, reset or migrated during this review. CI's fresh temporary databases do not establish that a user's existing environment is empty.
 - These are deployment/migration authorization gates, not a request to add compatibility code under this review. The Greenfield assumption must be confirmed for each target environment before deployment.
 
+
+
+### Authority remediation and exact-head refresh — 2026-12-10
+
+- PR #55 exact head is now `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`, following:
+  - DEV-TASK-046 service-boundary enforcement: [`e8cf431b`](https://github.com/Idevance/ai-pm/commit/e8cf431badbeafc464eca886e7c0fc3cc245043d).
+  - DEV-TASK-047 regression matrix: [`2b2af6dd`](https://github.com/Idevance/ai-pm/commit/2b2af6dd26d2fd24040dd4b49771438e4ba2653a).
+  - DEV-TASK-049 target-Project owning-Team manager fix: [`dde41297`](https://github.com/Idevance/ai-pm/commit/dde41297dbf7a2dae4e69a80bdc6e9a910e8d580).
+- Local results recorded for these child Tasks: 124/124 DEV-TASK-046 regression checks; DEV-TASK-047 130 API + 10 service/repository tests; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests.
+- Exact-head CI: PA-07 SUCCESS (run 349); PA-08 SUCCESS (run 415); Frontend CI run 87 queued at last observation. Per Owner instruction, do not wait for Frontend CI; queued is not success.
+- DEV-TASK-046/047/049 have been moved to In Review in their canonical Task records. DEV-TASK-043 remains the authorized read-only final review and has been re-baselined to this exact head.
+- PR #55 remains unmerged. No merge, release, deployment or production/shared database operation was performed.
