@@ -128,7 +128,7 @@ The first source/test implementation is pushed to PR #55 at HEAD `3f8ad9be9167b9
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects. It also proves a normal active owning-Team Member retains TrustedHuman roster/Product Feed/Activity Detail access without a Product Member row.
-- PA-07 run 355 completed SUCCESS on prior exact HEAD `6c2250f1` (unit + integration). A final deleted-Project My Feed filter and regression were added at `3f8ad9be`; exact-head PA-07/PA-08 reruns are pending. PA-08 #421 is still running on the previous head. Frontend remains queued and non-blocking per Owner instruction.
+- PA-07 run 355 completed SUCCESS on prior exact HEAD `6c2250f1` (unit + integration). A final deleted-Project My Feed filter and regression were added at `3f8ad9be`; exact-head PA-07 #357 and PA-08 #423 are now running. Frontend remains queued and non-blocking per Owner instruction.
 
 
 ### Exact-head extension — 2026-12-10
