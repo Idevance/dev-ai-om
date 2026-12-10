@@ -122,4 +122,4 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 | Task | Status | Authorization | Finding / dispatch gate |
 |---|---|---|---|
-| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **In Progress** | **Owner Authorized** | Owner activated 2026-12-10; source/test implementation pushed to ai-pm PR #55 HEAD `3f7abc06`; PA-07 #354 SUCCESS on exact HEAD `3f7abc06` (unit + integration); PA-08 #420 Windows mirror-lock SUCCESS, Linux archive/doctests/public build still running; Frontend non-blocking; no merge/release/schema change. |
+| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **In Progress** | **Owner Authorized** | Owner activated 2026-12-10; source/test implementation pushed to ai-pm PR #55 HEAD `6c2250f1`; PA-07 #354 SUCCESS on preceding logic head `3f7abc06`; PA-08 #420 passed build/Clippy/migrations/doctests/Windows but rustfmt found 3 test-only formatting diffs, corrected in `6c2250f1`; exact-head rerun pending; Frontend non-blocking. |
