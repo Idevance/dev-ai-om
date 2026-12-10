@@ -128,7 +128,7 @@ The first source/test implementation is pushed to PR #55 at HEAD `6c2250f13569fd
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects. It also proves a normal active owning-Team Member retains TrustedHuman roster/Product Feed/Activity Detail access without a Product Member row.
-- PA-07 run 354 completed SUCCESS on preceding logic HEAD `3f7abc06` (unit + integration); PA-08 #420 identified three remaining rustfmt-only test formatting diffs, corrected in `6c2250f1`. Exact-head PA-07 #355 and PA-08 #421 are now running. Frontend remains queued and non-blocking per Owner instruction.
+- PA-07 run 355 completed SUCCESS on exact HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602` (unit + integration). PA-08 #421 remains in progress after the rustfmt-only corrections in `6c2250f1`. Frontend remains queued and non-blocking per Owner instruction.
 
 
 ### Exact-head extension — 2026-12-10
@@ -157,4 +157,9 @@ PA-08 run `48529369360` / #420 has Windows mirror-lock **SUCCESS**; Linux archiv
 
 ### Final rustfmt cleanup — 2026-12-10
 
-PA-08 #420's changed-file formatting step reported three remaining formatting-only differences in `apps/pm-api/tests/team_authority_matrix.rs`. They were corrected in `6c2250f13569fd24c55ae826cf82be9d96fa8602`; no source behavior changed. Exact-head PA-07/PA-08 reruns are required.
+PA-08 #420's changed-file formatting step reported three remaining formatting-only differences in `apps/pm-api/tests/team_authority_matrix.rs`. They were corrected in `6c2250f13569fd24c55ae826cf82be9d96fa8602`; no source behavior changed. Exact-head PA-07 run 355 is **SUCCESS** (unit + integration); PA-08 run 421 is still running.
+
+
+### Exact-head PA-07 result — 2026-12-10
+
+PA-07 run `48529983525` / #355 completed **SUCCESS** on exact HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`. Both integration and unit jobs passed. This run includes the final TrustedHuman Team Member positive-path assertions and the final rustfmt-only correction commit.
