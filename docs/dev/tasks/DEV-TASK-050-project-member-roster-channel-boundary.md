@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-050`
 - Parent: DEV-TASK-044
 - Type: IMPLEMENTATION + TEST + VALIDATION
-- Status: **Proposed**
-- Authorization: **Not Authorized** — registration only; no source change or execution is authorized
+- Status: **In Progress**
+- Authorization: **Owner Authorized** — implementation, regression tests, PR #55 branch updates and documentation for the bounded scope below
 - Last Updated: `2026-12-10`
 - Owner: AI-PM Owner / designated implementation executor
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
@@ -78,22 +78,24 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 
 ## 8. Authorization boundary
 
-- Authorized actions: None yet. This Task is registered only.
-- Prohibited actions: All source edits, tests, branch pushes, PR updates, review submission, merge, deployment, release, production/shared database operations and credential changes until explicit Owner activation.
-- Authorization source: None; activation required.
-- Stop conditions: Any need to broaden ExplicitGrant roster access beyond an explicit target-Project grant requires Owner decision.
+- Authorized actions: Source changes, tests, local validation, pushes to existing PR #55 feature branch, PR description/evidence updates, and DEV-TASK-050 documentation within this Task's scope.
+- Prohibited actions: PR approval/merge, deployment, release, production/shared database operations, credential changes, schema migrations, and changes to unrelated authorization surfaces.
+- Authorization source: Owner approval in ChatGPT on 2026-12-10: “好的 请执行”.
+- Stop conditions: Any need to broaden ExplicitGrant access beyond an explicit target-Project grant, introduce a new Product-scope grant, change schema, or expand into unrelated authorization domains requires a separate Owner decision.
 
 ## 9. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-10 | Coordinator | Registered a P1 follow-up from DEV-TASK-043 exact-head review; no implementation performed | ai-pm PR #55 HEAD `dde41297`; DEV-TASK-043 finding |
+| 2026-12-10 | Owner | Activated DEV-TASK-050 for bounded implementation, regression tests, validation and documentation on existing PR #55 branch | Owner approval: “好的 请执行” |
 
 ## 10. Status log
 
 Append-only.
 
-- 2026-12-10: Created as **Proposed / Not Authorized**. Registration records the exact-head Project Member roster read bypass; no implementation authorization is implied.
+- 2026-12-10: Created as **Proposed / Not Authorized**.
+- 2026-12-10: Owner activated as **In Progress / Authorized** for bounded source/test/docs work on PR #55; merge/release/schema changes remain prohibited.
 
 ## 11. Completion / closure
 
@@ -109,3 +111,8 @@ The same exact-head review found a second channel-blind Team-wide read:
 - Project feed uses `require_project_visible(..., &principal)` and is channel-aware; Product feed must use an equivalent channel-aware policy rather than duplicating a principal-only Team membership check.
 
 This is included in DEV-TASK-050 scope. No source edit is authorized until Owner activation.
+
+
+### Scope refinement before implementation
+
+The API review also identified `GET /v1/pm/feeds/my` and its count query as using `core.product_member` rows to select Product activity. Because Product Member rows are responsibility records rather than Product-scope grants, ExplicitGrant channels must not receive Product-only feed rows/counts from that selector. This is included as a directly adjacent feed read path; TrustedHuman behavior remains unchanged. No new Product-scope grant model is introduced.
