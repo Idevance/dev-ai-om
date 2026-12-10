@@ -22,7 +22,7 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 - Apply the same channel-aware rule to `GET /v1/pm/feeds/products/{product_id}`; its current handler queries active human Team membership by principal ID without checking `auth_mode`.
 - Do not treat `product_member` rows as an ExplicitGrant: they are responsibility records, not authorization. Unless a separately approved Product-scope grant exists, ExplicitGrant callers must not receive the Team-wide Product feed.
 - Remove the channel-blind `is_admin` bypass from `caller_can_see_members`; tenant/Team administrative status must not override ExplicitGrant.
-- Audit the product feed and adjacent activity-detail read path so no machine channel obtains Product/Team-wide feed content solely from a human principal mapping.
+- Audit the product feed, Activity Detail and Work Item Detail activity expansion so no machine channel obtains Product/Team-wide feed content solely from a human principal mapping.
 - Define the ExplicitGrant roster rule explicitly. At minimum, it must require an explicit `core.project_member` row for the target Project; do not infer Team-wide visibility from principal kind, Team membership or `is_admin`.
 - For Product feed, use only an explicitly approved resource-grant model. The existing `core.product_member` responsibility row is not a grant; absent an approved Product-scope grant, fail closed for ExplicitGrant.
 - Preserve TrustedHuman behavior for active human members of the target Project's owning Team, including the approved Team-wide collaboration model.
@@ -45,7 +45,7 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 - Affected source:
   - `apps/pm-api/src/project_members.rs` — `list_handler` / `guard_project`.
   - `crates/pm-application/src/project_member.rs` — `caller_can_see_members`.
-  - `apps/pm-api/src/feeds.rs` — `product_feed_handler` (`GET /v1/pm/feeds/products/{product_id}`), and adjacent `activity_detail_handler` where Product-only activity has no `project_id`.
+  - `apps/pm-api/src/feeds.rs` — `product_feed_handler` (`GET /v1/pm/feeds/products/{product_id}`), `activity_detail_handler` and `work_item_detail_handler` where Product-only activity has no `project_id`.
 - `crates/pm-application/src/work_item.rs` — `product_feed` and `get_activity` scope enforcement, if needed by the API-level fix.
   - `apps/pm-api/tests/team_authority_matrix.rs` and/or a dedicated roster-channel test.
 - Current behavior is not accepted as safe: the Project Member helper receives principal ID and `is_admin`, not `CallerScope`; the admin branch can expose any Project roster in the Tenant, while the non-admin branch uses owning-Team membership without channel discrimination. Product feed similarly checks only active human Team membership and ignores `auth_mode`.
@@ -67,7 +67,7 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 - [ ] Project roster ExplicitGrant behavior is grounded in a target-Project `project_member` row, not Team membership or Tenant admin status.
 - [ ] Product feed ExplicitGrant behavior fails closed unless a separately approved Product-scope grant model exists.
 - [ ] Cross-tenant and hidden Projects preserve 404 behavior.
-- [ ] Tests assert roster fields and Product feed activity are not disclosed on denied requests.
+- [ ] Tests assert roster fields and Product feed activity are not disclosed on denied requests, including Work Item Detail's embedded activity list.
 - [ ] No unrelated authorization surface, schema or API contract is changed.
 - [ ] Evidence is linked to exact commit and test runs; residual limitations are explicit.
 
@@ -125,7 +125,7 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 The first source/test implementation is pushed to PR #55 at HEAD `a9443400b8c17a53e3eedb0ba6766948e00ee4d2`.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
-- Product Feed and Product-only Activity Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
+- Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, My Feed counts and zero read-state side effects.
 - Local test execution has not yet been independently confirmed. PA-07 run 351 and PA-08 run 417 are running; Frontend run 89 is queued and remains non-blocking per Owner instruction.
