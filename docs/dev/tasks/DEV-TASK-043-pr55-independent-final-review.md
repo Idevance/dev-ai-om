@@ -130,3 +130,17 @@ This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No F
 **Required disposition:** register a separate remediation Task. The eventual fix must pass a required server-derived `CallerScope` into the roster-read authorization path, remove the `is_admin` channel-blind bypass, define the ExplicitGrant behavior against an explicit `project_member` row, and add same-principal interactive/api_key/service/unknown tests with hidden-resource and no-side-effect assertions. No source edit is authorized by DEV-TASK-043.
 
 This finding is tracked as **DEV-TASK-050 — Proposed / Not Authorized**.
+
+### P1 finding: Product activity feed read bypasses ExplicitGrant channel boundary
+
+**Exact baseline:** ai-pm PR #55 HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`.
+
+- `apps/pm-api/src/feeds.rs:196-230` implements `GET /v1/pm/feeds/products/{product_id}`.
+- The handler checks only an active human `core.team_member` row by `principal_id`; it does not derive/check `CallerScope` or `auth_mode`.
+- It then returns the Product activity feed via `product_feed`. Thus an `api_key`, `service` or `unknown` credential resolving to the same human principal inherits owning-Team-wide Product feed visibility.
+- In contrast, `project_feed_handler` uses `require_project_visible(..., &principal)`, which derives the scope and enforces ExplicitGrant.
+- No matching Product-feed channel case was found in DEV-TASK-047's Team authority matrix.
+
+**Impact:** P1 confidentiality-boundary violation. Product activity summaries/details can reveal Team-wide work and activity to machine/delegated channels without a matching explicit Product/Project grant.
+
+**Required disposition:** included in **DEV-TASK-050 — Proposed / Not Authorized**. The eventual fix must apply a required typed channel policy to Product feed reads and test same-principal interactive/api_key/service/unknown cases. Also audit the adjacent Product-only activity-detail path (`activity_detail_handler`) to ensure it does not expose activity outside the caller's permitted Product/Project scope. No source edit is authorized by DEV-TASK-043.
