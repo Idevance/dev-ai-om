@@ -122,4 +122,4 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 | Task | Status | Authorization | Finding / dispatch gate |
 |---|---|---|---|
-| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **Proposed** | **Not Authorized** | DEV-TASK-043 P1: Project Member roster and Product activity feed read paths do not enforce `CallerScope`; Team membership / `is_admin` can expose Team-wide data through machine channels. Requires explicit Owner activation before implementation. |
+| [DEV-TASK-050 — Team-wide machine-channel read gaps](DEV-TASK-050-project-member-roster-channel-boundary.md) | **In Progress** | **Owner Authorized** | Owner activated 2026-12-10 for Project Member roster, Product feed, My Feed Product selector and Product-only activity-detail channel enforcement on existing PR #55 branch; no merge/release/schema change. |
