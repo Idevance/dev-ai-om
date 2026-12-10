@@ -172,3 +172,17 @@ PR #55 head moved to `daa3dfa7214b0d7df452b41dc85acea3ec82afd5` to uppercase the
 ### Re-baseline after write-channel ordering correction — 2026-12-10
 
 PR #55 head is now `ce4625ad8fe89163d453b7bb819003c3de254e9b`. The previous PA-08 #424 run exposed two failures; the Product-key fixture was corrected at `daa3dfa7`, and the second failure was traced to the new read-scope guard running before DEV-TASK-049's machine-write 403 guard. Grant/revoke/owner-transfer now reject non-TrustedHuman channels before the visibility lookup. PA-07 #360 / PA-08 #426 are the current exact-head validation runs. Independent review remains read-only; no approval or merge.
+
+
+### DEV-TASK-050 exact-head source review — 2026-12-10
+
+**Review baseline:** ai-pm PR #55 HEAD `ce4625ad8fe89163d453b7bb819003c3de254e9b`.
+
+- `crates/pm-application/src/project_member.rs:620-665`: `caller_can_see_members` now separates TrustedHuman (active human owning-Team member) from ExplicitGrant (explicit target-Project `project_member` row); both predicates bind tenant and exclude soft-deleted Projects. No Tenant `is_admin` bypass remains in this helper.
+- `apps/pm-api/src/project_members.rs:50-70,206-237`: roster GET uses the channel-aware visibility guard; the returned roster fields are only emitted after that guard.
+- `apps/pm-api/src/project_members.rs:88-157,159-167`: grant/revoke/owner-transfer handlers now run `require_trusted_human` before the read visibility guard. This is required to preserve DEV-TASK-049's established early 403 for machine/delegated writes; `run_change` retains a defensive TrustedHuman check before database mutation.
+- `apps/pm-api/src/feeds.rs:208-238,241-260`: Product Feed is TrustedHuman-only in V1; ExplicitGrant fails closed because no Product-scope grant model is approved.
+- `apps/pm-api/src/feeds.rs:293-323,353-386`: Work Item Detail checks the owning Project and each non-matching Project/Product activity before response; Activity Detail checks the resource before marking read.
+- `crates/pm-application/src/work_item.rs:531-652`: My Feed rows, counts and Mark All Read share the scope selector; ExplicitGrant uses only active, non-deleted Project Member rows and excludes Product-only activities selected through Product Member responsibility rows.
+- `apps/pm-api/tests/team_authority_matrix.rs`: same-principal matrix covers interactive/api_key/service/unknown-purpose/legacy-unknown, explicit Project grant, cross-tenant hidden Project, Product Member responsibility non-grant, Product-only Activity/Work Item Detail, My Feed/count/mark-all-read, deleted Project and TrustedHuman Team Member positive paths.
+- The earlier PA-08 #424 failures are now understood and corrected: Product key fixture casing at `daa3dfa7`; machine-write early-403 ordering at `ce4625ad`. No further P1 issue has been identified in the inspected DEV-TASK-050 paths. Exact-head PA-07 #360 / PA-08 #426 are still pending, so findings are not yet closed and this is not a final PR recommendation.
