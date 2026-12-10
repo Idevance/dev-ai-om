@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `daa3dfa7214b0d7df452b41dc85acea3ec82afd5` (2026-12-10; uppercase Product-key test fixture correction)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `ce4625ad8fe89163d453b7bb819003c3de254e9b` (2026-12-10; Product-key fixture and write-channel ordering corrections)
 
 ## 1. Objective
 
@@ -122,7 +122,7 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 
 ### Implementation progress — 2026-12-10
 
-The source/test implementation is pushed to PR #55 at HEAD `daa3dfa7214b0d7df452b41dc85acea3ec82afd5`; this includes a test-fixture correction to uppercase the generated Product key after PA-08 #424 exposed the lowercase-key constraint violation.
+The source/test implementation is pushed to PR #55 at HEAD `ce4625ad8fe89163d453b7bb819003c3de254e9b`; this includes the Product-key fixture correction and a write-channel ordering correction preserving DEV-TASK-049's machine-channel 403 contract.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
@@ -183,3 +183,8 @@ PA-07 run `48531460189` / #358 completed **SUCCESS** on exact HEAD `f17315203725
 ### Product key fixture correction — 2026-12-10
 
 PA-08 #424 Linux shard 1/4 ran 548 tests: 546 passed and two failed. The DEV-TASK-050 matrix test failed before exercising authorization because its generated `core.product.key` used lowercase UUID characters, violating migration 0049's uppercase-only `ck_product_key_format`. Corrected the test fixture to uppercase the generated UUID in commit `daa3dfa7214b0d7df452b41dc85acea3ec82afd5`. PA-08 #425 and PA-07 #359 were triggered on the corrected exact head; validation is pending. The second shard failure is the existing `ai_role_policy_authority::machine_channels_cannot_administer_project_settings` test (expected 403, received `project not found`); it is outside DEV-TASK-050's changed files/scope and is not silently folded into this task.
+
+
+### Write-channel ordering regression correction — 2026-12-10
+
+Independent log/code triage of PA-08 #424 showed the earlier `ai_role_policy_authority::machine_channels_cannot_administer_project_settings` failure was caused by DEV-TASK-050 reusing the new read-scope `guard_project` before the existing write-channel guard. This returned 404 to ExplicitGrant callers before DEV-TASK-049's required early 403. Corrected `apps/pm-api/src/project_members.rs` in commit `ce4625ad8fe89163d453b7bb819003c3de254e9b`: grant, revoke and owner-transfer handlers now call a shared TrustedHuman-only preflight before the read visibility guard; the defensive check in `run_change` remains. This restores the existing write authorization contract without widening write access. PA-07 #360 / PA-08 #426 were triggered on this exact head; results pending. Frontend CI remains non-blocking.
