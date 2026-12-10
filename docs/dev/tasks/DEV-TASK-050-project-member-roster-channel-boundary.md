@@ -10,7 +10,7 @@
 - Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55); finding recorded in [DEV-TASK-043](DEV-TASK-043-pr55-independent-final-review.md)
 - Result Directory: `result/DEV-TASK-050/` — create only when activated and durable evidence is produced
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-044; DEV-TASK-043 P1 finding
-- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `ce4625ad8fe89163d453b7bb819003c3de254e9b` (2026-12-10; Product-key fixture and write-channel ordering corrections)
+- Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, initial exact HEAD `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580`; implementation HEAD `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e` (2026-12-10; Product-key fixture, write-channel ordering and rustfmt corrections)
 
 ## 1. Objective
 
@@ -122,7 +122,7 @@ The API review also identified `GET /v1/pm/feeds/my` and its count query as usin
 
 ### Implementation progress — 2026-12-10
 
-The source/test implementation is pushed to PR #55 at HEAD `ce4625ad8fe89163d453b7bb819003c3de254e9b`; this includes the Product-key fixture correction and a write-channel ordering correction preserving DEV-TASK-049's machine-channel 403 contract.
+The source/test implementation is pushed to PR #55 at HEAD `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`; this includes the Product-key fixture correction, write-channel ordering correction preserving DEV-TASK-049's machine-channel 403 contract, and rustfmt cleanup.
 
 - Project Member roster now requires server-derived `CallerScope`: TrustedHuman uses active owning-Team human membership; ExplicitGrant requires the target Project's `core.project_member` row. The Tenant `is_admin` flag no longer bypasses this boundary.
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
@@ -188,3 +188,8 @@ PA-08 #424 Linux shard 1/4 ran 548 tests: 546 passed and two failed. The DEV-TAS
 ### Write-channel ordering regression correction — 2026-12-10
 
 Independent log/code triage of PA-08 #424 showed the earlier `ai_role_policy_authority::machine_channels_cannot_administer_project_settings` failure was caused by DEV-TASK-050 reusing the new read-scope `guard_project` before the existing write-channel guard. This returned 404 to ExplicitGrant callers before DEV-TASK-049's required early 403. Corrected `apps/pm-api/src/project_members.rs` in commit `ce4625ad8fe89163d453b7bb819003c3de254e9b`: grant, revoke and owner-transfer handlers now call a shared TrustedHuman-only preflight before the read visibility guard; the defensive check in `run_change` remains. This restores the existing write authorization contract without widening write access. PA-07 #360 / PA-08 #426 were triggered on this exact head; results pending. Frontend CI remains non-blocking.
+
+
+### Rustfmt cleanup — 2026-12-10
+
+PA-08 #426's changed-file rustfmt check reported one formatting-only difference in `apps/pm-api/tests/team_authority_matrix.rs` around the uppercase Product-key fixture. Applied rustfmt's exact line wrapping in commit `ac9bb36a221b2859f5aee4c21a4b3cb72c32ba8e`; no behavior changed. PA-07 #360 completed SUCCESS on preceding logic head `ce4625ad` (unit + integration). Exact-head PA-07/PA-08 reruns for `ac9bb36a` are pending; PA-08 #426's Linux archive and Windows mirror-lock are still in progress, while its public-registry job failed only at changed-file rustfmt.
