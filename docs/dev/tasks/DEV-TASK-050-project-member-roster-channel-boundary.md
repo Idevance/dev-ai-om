@@ -20,9 +20,11 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 
 - Pass a required, server-derived typed `CallerScope` from the REST authentication boundary into the Project Member roster visibility decision.
 - Apply the same channel-aware rule to `GET /v1/pm/feeds/products/{product_id}`; its current handler queries active human Team membership by principal ID without checking `auth_mode`.
+- Do not treat `product_member` rows as an ExplicitGrant: they are responsibility records, not authorization. Unless a separately approved Product-scope grant exists, ExplicitGrant callers must not receive the Team-wide Product feed.
 - Remove the channel-blind `is_admin` bypass from `caller_can_see_members`; tenant/Team administrative status must not override ExplicitGrant.
 - Audit the product feed and adjacent activity-detail read path so no machine channel obtains Product/Team-wide feed content solely from a human principal mapping.
 - Define the ExplicitGrant roster rule explicitly. At minimum, it must require an explicit `core.project_member` row for the target Project; do not infer Team-wide visibility from principal kind, Team membership or `is_admin`.
+- For Product feed, use only an explicitly approved resource-grant model. The existing `core.product_member` responsibility row is not a grant; absent an approved Product-scope grant, fail closed for ExplicitGrant.
 - Preserve TrustedHuman behavior for active human members of the target Project's owning Team, including the approved Team-wide collaboration model.
 - Preserve cross-tenant / hidden-Project 404 behavior.
 - Add API and application-service tests for same-principal `interactive`, `api_key`, `service` and `unknown` channels, including a Team Owner principal whose `is_admin` flag is true.
@@ -44,6 +46,7 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
   - `apps/pm-api/src/project_members.rs` — `list_handler` / `guard_project`.
   - `crates/pm-application/src/project_member.rs` — `caller_can_see_members`.
   - `apps/pm-api/src/feeds.rs` — `product_feed_handler` (`GET /v1/pm/feeds/products/{product_id}`), and adjacent `activity_detail_handler` where Product-only activity has no `project_id`.
+- `crates/pm-application/src/work_item.rs` — `product_feed` and `get_activity` scope enforcement, if needed by the API-level fix.
   - `apps/pm-api/tests/team_authority_matrix.rs` and/or a dedicated roster-channel test.
 - Current behavior is not accepted as safe: the Project Member helper receives principal ID and `is_admin`, not `CallerScope`; the admin branch can expose any Project roster in the Tenant, while the non-admin branch uses owning-Team membership without channel discrimination. Product feed similarly checks only active human Team membership and ignores `auth_mode`.
 
@@ -57,10 +60,12 @@ Close the remaining Team-wide machine-channel confidentiality bypasses found at 
 ## 6. Acceptance criteria
 
 - [ ] Same human Team Owner with `interactive` can read the Project Member roster and Product feed.
-- [ ] Same human Team Owner with `api_key`, `service` and `unknown` cannot read the Project Member roster or Product feed unless an explicitly defined target-Project/Product grant permits that exact resource.
+- [ ] Same human Team Owner with `api_key`, `service` and `unknown` cannot read the Project Member roster without an explicit target-Project `project_member` grant.
+- [ ] Machine/delegated channels cannot read the Team-wide Product feed; `product_member` responsibility rows do not authorize access.
 - [ ] `is_admin=true` does not bypass the ExplicitGrant boundary.
 - [ ] TrustedHuman active Team Member behavior remains intact.
-- [ ] ExplicitGrant behavior is grounded in a target-Project `project_member` row, not Team membership or Tenant admin status.
+- [ ] Project roster ExplicitGrant behavior is grounded in a target-Project `project_member` row, not Team membership or Tenant admin status.
+- [ ] Product feed ExplicitGrant behavior fails closed unless a separately approved Product-scope grant model exists.
 - [ ] Cross-tenant and hidden Projects preserve 404 behavior.
 - [ ] Tests assert roster fields and Product feed activity are not disclosed on denied requests.
 - [ ] No unrelated authorization surface, schema or API contract is changed.
