@@ -128,7 +128,7 @@ The first source/test implementation is pushed to PR #55 at HEAD `f1731520372572
 - Product Feed, Product-only Activity Detail and Product-only activity embedded in Work Item Detail are TrustedHuman-only in V1. ExplicitGrant fails closed because no Product-scope grant model is approved; `core.product_member` remains responsibility data only.
 - My Feed rows/counts and Mark All Read now use channel-aware selectors. ExplicitGrant uses Project grant rows only and cannot read/count/mark Product-only activity through Product Member rows.
 - Added an API integration matrix covering the same Team Owner principal across interactive, api_key, service, unknown-purpose and legacy-unknown tokens; it checks the `is_admin=true` case, explicit Project grant, cross-tenant 404, Product feed, Product-only Activity Detail, Work Item Detail activity expansion, My Feed counts and zero read-state side effects. It also proves a normal active owning-Team Member retains TrustedHuman roster/Product Feed/Activity Detail access without a Product Member row.
-- PA-07 run 355 completed SUCCESS on prior exact HEAD `6c2250f1` (unit + integration). A final deleted-Project My Feed filter and regression were added at `3f8ad9be`; PA-07 #357 completed SUCCESS on `3f8ad9be`; PA-08 #423 found three rustfmt-only diffs in the deleted-Project regression, corrected in `f1731520`; exact-head PA-07/PA-08 reruns are pending. Frontend remains queued and non-blocking per Owner instruction.
+- PA-07 run 355 completed SUCCESS on prior exact HEAD `6c2250f1` (unit + integration). A final deleted-Project My Feed filter and regression were added at `3f8ad9be`; PA-07 #358 completed SUCCESS on exact HEAD `f17315203725728bdc39ab9ca7501b4ba479205e` (unit + integration). PA-08 #424 is still running; Frontend #96 is pending and non-blocking. Frontend remains queued and non-blocking per Owner instruction.
 
 
 ### Exact-head extension — 2026-12-10
@@ -173,3 +173,8 @@ The channel-aware My Feed selector now joins `core.project_member` to `core.proj
 ### Deleted-Project test formatting correction — 2026-12-10
 
 PA-08 #423 reported three rustfmt-only diffs in the deleted-Project regression helper/assertions. They were corrected in `f17315203725728bdc39ab9ca7501b4ba479205e`; no behavior changed. Exact-head PA-07/PA-08 reruns are pending.
+
+
+### Final-head PA-07 result — 2026-12-10
+
+PA-07 run `48531460189` / #358 completed **SUCCESS** on exact HEAD `f17315203725728bdc39ab9ca7501b4ba479205e`; unit and integration jobs both passed. PA-08 run `48531460227` / #424 remains in progress, including the complete workspace test archive and follow-on Linux test shards. Frontend CI #96 remains pending and is not a blocker.
