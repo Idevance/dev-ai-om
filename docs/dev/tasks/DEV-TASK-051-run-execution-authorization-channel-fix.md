@@ -4,11 +4,11 @@
 - Parent: DEV-TASK-044 (policy) / DEV-DECISION-005 (frozen design)
 - Source finding: [DEV-TASK-043 Final Independent Review](DEV-TASK-043-pr55-independent-final-review.md) **F-1** (P1-class, pre-existing relative to base `1e85c77d`, not a PR #55 regression)
 - Type: IMPLEMENTATION + TEST + VALIDATION + DOCUMENTATION
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Owner Authorized** — Owner directive 2026-12-10: freeze the CallerScope design (DEV-DECISION-005), register this remediation Task, implement F-1 per the frozen design including the F-2/F-3 items, push to PR #55, run local tests and GitHub CI, and request independent review
-- Last Updated: `2026-12-10`
+- Last Updated: `2026-12-11`
 - Owner: AI-PM Owner / Project Control Session
-- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55) (OPEN, unmerged); finding baseline `611964426b494ec9d560cc19372320f8df14d3ab`
+- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55) (OPEN, unmerged); finding baseline `611964426b494ec9d560cc19372320f8df14d3ab`; implementation commits `b92bf09d` (F-1 core) → `0eabfd4d` (F-1 family) → `b0e20767` (F-3) → `6f661485` (F-2); final implementation HEAD `6f6614853118ff3a4880804742595385aaf342d9`; independent review request: [DEV-REVIEW-016](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-request-2026-12-11.md)
 - Result Directory: `result/DEV-TASK-051/` — create only when activated work produces durable evidence and the handoff explicitly authorizes that path
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-043 F-1/F-2/F-3; DEV-TASK-044 policy; DEV-DECISION-005
 - Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, exact HEAD `611964426b494ec9d560cc19372320f8df14d3ab` (verified 2026-12-10 via `gh pr view`; local clone clean at the same SHA)
@@ -135,12 +135,20 @@ Tests must include real REST integration coverage, not unit tests only.
 | 2026-12-10 | Coordinator | Verified remote state (dev-ai-om main `12f0bb1`; PR #55 OPEN @ `61196442`, MERGEABLE); loaded cognition/governance context; re-verified F-1 code paths and completed the same-family sweep; found the `run_authorization_ctx` principal-binding defect and the `principals`/`team_llm_catalog` family members | ai-pm `61196442` working tree; DEV-TASK-043 F-1 |
 | 2026-12-10 | Coordinator | Recorded DEV-DECISION-005 design freeze on dev-ai-om main | dev-ai-om commit `387d5cc` |
 | 2026-12-10 | Coordinator | Registered DEV-TASK-051 as In Progress / Owner Authorized; registered F-2/F-3 disposition and test matrix | this file; STATUS-BOARD / Task Register sync |
+| 2026-12-11 | Executor | F-1 core implemented and pushed: TrustedHuman (`require_human_decision_context`) preflight + service-layer `CallerScope` enforcement with `Forbidden` fail-closed + `run_authorization_ctx` principal-binding fix (`$3`); service-level ExplicitGrant rejection test with zero-row/zero-audit assertions | ai-pm commits `b92bf09d7…`; suite `acp06_07` 6/6 |
+| 2026-12-11 | Executor | Same-family gates implemented: `admin_config`, `pm_devices` (admin branch TrustedHuman; device-owner row kept as explicit resource grant), `principals` PATCH, `team_llm_catalog` `require_admin`; REST same-principal channel matrix added | ai-pm commit `0eabfd4d…`; `execution_authorization_channel` 6/6 |
+| 2026-12-11 | Executor | F-3: `my_feed` filters/paging fully parameterized; injection/apostrophe literal-filter tests added | ai-pm commit `b0e20767…`; `work_item` 12/12 |
+| 2026-12-11 | Executor | F-2: vacuous `windows-mirror-lock` filter replaced by unfiltered pm-infrastructure unit suite + non-zero-passed grep assertion | ai-pm commit `6f661485…`; local step replica 8/8 with grep match |
+| 2026-12-11 | Executor | Local verification on dedicated test postgres (`aipm-teamwide-test-pg :16437`): targeted suites green (`execution_authorization_channel` 6/6, `acp06_07` 6/6 incl. new ExplicitGrant rejection, `work_item` 12/12 incl. F-3 literals, `execution_read` 4/4); full regression green except the 3 known pre-existing `e2e_flow` environment failures (GitLab `192.168.2.16:22` unreachable — identical to the `61196442` baseline; pm-api remainder, pm-application and pm-infrastructure all pass); changed-file rustfmt clean; clippy adds no warnings beyond pre-existing baseline | local run logs, this record |
+| 2026-12-11 | Executor | Exact-head GitHub CI on implementation HEAD `6f6614853118ff3a4880804742595385aaf342d9`: **PA-07 run `48588938491` SUCCESS** (unit + integration); **PA-08 run `48588938695` SUCCESS on all 8 jobs** — the reworked `windows-mirror-lock` job log shows the new step executed `running 8 tests / test result: ok. 8 passed`, proving real Windows test execution (F-2 closure evidence); Frontend CI run `48588938533` pending/queued and non-blocking per Owner instruction | `gh run view` records at the exact head |
+| 2026-12-11 | Coordinator | In Progress → **In Review**: deliverable submitted for independent review via [DEV-REVIEW-016](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-request-2026-12-11.md) request package; no PR approval/merge performed | DEV-REVIEW-016; PR #55 remains OPEN/unmerged |
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-10: Created as **In Progress / Owner Authorized** directly (activation and scope granted by the same Owner directive that froze the design; mirrors the DEV-TASK-050 registration pattern). No implementation committed yet at registration time.
+- 2026-12-11: In Progress / Authorized → **In Review / Authorized**. Implementation, tests, F-2/F-3 remediation, local verification and exact-head GitHub CI completed (see execution table); deliverable submitted to independent review via DEV-REVIEW-016. Review outcome is a separate gate; a return to In Progress must record the findings.
 
 ## 12. Completion / closure
 
