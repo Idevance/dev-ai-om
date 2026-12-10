@@ -48,7 +48,7 @@ Perform an independent, exact-HEAD review of the full TEAM-COLLAB-GREENFIELD imp
 ## Status log
 
 - 2026-12-09: Registered and activated read-only exact-head review after Owner instruction to continue. No code write or PR lifecycle action authorized.
-- 2026-12-10: Previous baseline `dde41297` superseded by DEV-TASK-050 implementation commits through exact HEAD `6c2250f13569fd24c55ae826cf82be9d96fa8602`. Re-baselined PR #55 at that exact head; DEV-TASK-050 remediation candidates must be independently inspected before prior P1 findings can be closed.
+- 2026-12-10: Previous baseline `dde41297` superseded by DEV-TASK-050 implementation commits through exact HEAD `3f8ad9be9167b9970f99181c866cc64c9bff4369`. Re-baselined PR #55 at that exact head; DEV-TASK-050 remediation candidates must be independently inspected before prior P1 findings can be closed.
 
 ## Re-baseline after authority remediation — 2026-12-10
 
@@ -60,7 +60,7 @@ PR #55 remains OPEN, non-Draft and unmerged. Current base is `master`; exact hea
 - DEV-TASK-047 adds same-principal REST channel regression coverage and application/infrastructure service-scope tests at `2b2af6dd26d2fd24040dd4b49771438e4ba2653a`.
 - DEV-TASK-045 P2 manager-authority finding: DEV-TASK-049 commit `dde41297dbf7a2dae4e69a80bdc6e9a910e8d580` removes Project Member Owner and Tenant-wide Team Owner fallbacks; manager resolution is tied to target Project owning Team and REST Project-admin routes require TrustedHuman.
 - Local test evidence recorded in the child Tasks: DEV-TASK-046 124/124 regression checks; DEV-TASK-047 130 API + 10 service/repository; DEV-TASK-049 154 API + 12 service/repository + 333 workspace library tests. These are executor/coordinator-reported local results, not a substitute for independent source review.
-- DEV-TASK-050 CI: PA-07 run 355 **SUCCESS** (unit + integration) on preceding head `6c2250f1`; deleted-Project My Feed filter was added at `3f8ad9be`, so exact-head reruns are pending; PA-08 run 421 is still running on preceding head; Frontend run 93 is queued and remains non-blocking per Owner instruction. PA-08 run 420 found only rustfmt diffs, corrected in `6c2250f1`.
+- DEV-TASK-050 CI: PA-07 run 355 **SUCCESS** (unit + integration) on preceding head `6c2250f1`; deleted-Project My Feed filter was added at `3f8ad9be`; exact-head PA-07 #357 / PA-08 #423 are running; Frontend #95 is queued and remains non-blocking per Owner instruction. PA-08 run 420 found only rustfmt diffs, corrected in `6c2250f1`.
 - PR review submissions and inline review threads were empty at the latest query. No approving GitHub review was submitted.
 
 ### Review disposition
@@ -129,7 +129,7 @@ This finding is registered as **DEV-TASK-044** (Proposed / Not Authorized). No F
 
 **Required disposition:** register a separate remediation Task. The eventual fix must pass a required server-derived `CallerScope` into the roster-read authorization path, remove the `is_admin` channel-blind bypass, define the ExplicitGrant behavior against an explicit `project_member` row, and add same-principal interactive/api_key/service/unknown tests with hidden-resource and no-side-effect assertions. No source edit is authorized by DEV-TASK-043.
 
-This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. The implementation candidate at exact PR #55 HEAD `6c2250f1` now passes `CallerScope` into the roster visibility helper, removes the `is_admin` bypass, uses explicit target-Project membership for ExplicitGrant, and adds same-principal API channel tests. Exact-head PA-07/PA-08 validation and independent review are still required before this finding can be closed.
+This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. The implementation candidate at exact PR #55 HEAD `3f8ad9be` now passes `CallerScope` into the roster visibility helper, removes the `is_admin` bypass, uses explicit target-Project membership for ExplicitGrant, and adds same-principal API channel tests. My Feed also excludes soft-deleted Projects. Exact-head PA-07/PA-08 validation and independent review are still required before this finding can be closed.
 
 ### P1 finding: Product activity feed read bypasses ExplicitGrant channel boundary
 
@@ -161,4 +161,4 @@ This finding is tracked as **DEV-TASK-050 — In Progress / Owner Authorized**. 
 
 ### Preliminary disposition (not final closure)
 
-The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split, and My Feed selectors now exclude soft-deleted Project activity. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on preceding HEAD `6c2250f1`; exact-head reruns after `3f8ad9be` are pending; PA-08 #421 remains in progress on preceding HEAD; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
+The two DEV-TASK-043 P1 read-boundary findings now have implementation candidates and targeted API coverage. Source inspection shows the expected channel split, and My Feed selectors now exclude soft-deleted Project activity. Do **not** mark the findings closed yet: PA-07 #355 is **SUCCESS** on preceding HEAD `6c2250f1`; exact-head PA-07 #357 / PA-08 #423 are running after `3f8ad9be`; the broader full-PR review remains open. Frontend #93 is queued and intentionally non-blocking.
