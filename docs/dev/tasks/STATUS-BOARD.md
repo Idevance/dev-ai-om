@@ -35,6 +35,12 @@
 | [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **In Review** | Authorized (bounded implementation/test/docs) | Commit `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass | Owner Task acceptance; DEV-TASK-043 independent review |
 | [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../tasks/DEV-TASK-052-window-runner-workspace-rollback-safety.md) | **In Review** | Owner Authorized (Windows Runner only) | [window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4`; exact-head Windows CI #48735410333 SUCCESS (89 Core + 147 Windows tests in both configurations) | PR review and Owner Task acceptance; merge/release/deploy not authorized |
 
+## Active execution
+
+| Task | Status | Authorization | Execution / evidence | Next gate |
+|---|---|---|---|---|
+| [DEV-TASK-012 — Repository and Workspace Lifecycle Discovery](DEV-TASK-012-workspace-lifecycle-discovery.md) | **In Progress** | Owner Authorized (read-only discovery; dev-ai-om documentation only) | Owner directive `go` on 2026-12-11; scope covers AI-PM, SEM, Windows/Linux Runner and MCP lifecycle evidence; no target-repository mutation | Complete pinned-source inventory, lifecycle trace, cross-platform capability matrix and design questions for DEV-TASK-013/014 |
+
 ## Ready / authorized, not yet executing
 
 | Task | Status | Authorization | Start condition |
