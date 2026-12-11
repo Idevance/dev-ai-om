@@ -134,3 +134,12 @@ This Task remains discovery/validation planning only. No Runner source, daemon, 
 - Linux Runner `main`: `59380b34a1fdeb2d187099718250fb8d8927a37e`; PR #19 LNX-07 real cgroup acceptance is merged; exact merge-commit CI run `47988729595` succeeded.
 - LNX-07 mainline evidence is updated; SEM Data Channel client, host/daemon integration and real end-to-end lifecycle remain unproven on both OSes.
 - See the updated linked discovery report. Status remains **In Progress / Authorized**; no Runner implementation or environment operation was performed.
+
+### 2026-12-11 Workspace capability evidence refresh
+
+- Extended the read-only discovery report with a Workspace-specific follow-up, pinned to Windows main `1203a074`, Windows PR #12 head `cdc3ced4` (OPEN/unmerged; exact-head CI success), and Linux main `59380b34`.
+- Confirmed from Linux main source that `ExecutionParams.evidence_dir` is for identity evidence/output logs and that cgroup lifecycle is process containment; neither is a Runner Workspace manager.
+- No Linux profile/delivery Workspace provisioning, ownership/claim, replay reuse, Workspace cleanup journal, or Git checkout/worktree lifecycle was found in the inspected `src/` and `tests/` tree.
+- Cross-platform Workspace research: [IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11](../../cognition/research/IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11.md).
+- Detailed discovery report: [DEV-TASK-003 report](../reports/DEV-TASK-003-runner-integration-discovery-2026-12-07.md).
+- Status remains **In Progress / Authorized**. This remains read-only discovery; no implementation, protocol/API/DB change, PR action, merge, deployment, or host operation was authorized or performed.
