@@ -15,7 +15,6 @@
 | [DEV-TASK-044 — Prevent Machine Credentials from Inheriting Team-wide Authority](DEV-TASK-044-machine-credential-team-authority.md) | **Accepted** | Owner-approved design | P1 Team-wide channel boundary; typed CallerScope implemented and regression-tested by DEV-TASK-046/047 | Child implementation/test Tasks In Review; DEV-TASK-048 remains inactive |
 | [DEV-TASK-045 — Scope Project Manager Authority to the Owning Team](DEV-TASK-045-project-manager-owning-team-scope.md) | **Accepted** | Owner-approved design | Project Member Owner is responsibility-only; target Project owning-Team Owner is the management authority | DEV-TASK-049 implementation and tests In Review |
 | [DEV-TASK-022 — Runner Evidence to AI-PM Cognition Integration Design](DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) | **In Progress** | Authorized (design/documentation only) | 2026-12-09 live refresh/reconciliation accepted and archived in `result/DEV-TASK-022/`; V1.2 remains Draft candidate; ODR-01…07 unresolved | Owner disposition of ODR-01…07; upstream SEM/Runner gates per ledger §12.6; later design closure/review |
-| [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../tasks/DEV-TASK-052-window-runner-workspace-rollback-safety.md) | **In Progress** | Owner Authorized (Windows Runner only) | [window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4`; first CI found two stale Core deletion assertions; rerun `48735410333` in progress | Verify exact-head Windows build/tests; obtain review and Owner acceptance; no merge/release/deploy |
 
 
 
@@ -34,6 +33,7 @@
 | [DEV-TASK-046 — Team-wide authority channel fix](DEV-TASK-046-team-authority-channel-fix.md) | **In Review** | Authorized (bounded implementation/validation/docs) | Commit `e8cf431b`; 124/124 local regression checks; PA-07/PA-08 green at final PR head | Owner Task acceptance; DEV-TASK-043 independent review |
 | [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | **In Review** | Authorized (bounded test/validation) | Commit `2b2af6dd`; 130 API + 10 service/repository tests pass | Owner Task acceptance; DEV-TASK-043 independent review |
 | [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **In Review** | Authorized (bounded implementation/test/docs) | Commit `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass | Owner Task acceptance; DEV-TASK-043 independent review |
+| [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../tasks/DEV-TASK-052-window-runner-workspace-rollback-safety.md) | **In Review** | Owner Authorized (Windows Runner only) | [window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4`; exact-head Windows CI #48735410333 SUCCESS (89 Core + 147 Windows tests in both configurations) | PR review and Owner Task acceptance; merge/release/deploy not authorized |
 
 ## Ready / authorized, not yet executing
 
