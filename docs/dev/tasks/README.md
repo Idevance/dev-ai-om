@@ -81,7 +81,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-008 — 建立 Harness Task 派发契约标准](DEV-TASK-008-harness-task-dispatch-contract.md) | DOCUMENTATION | **In Review · Authorized** — standard document awaits independent review; standard activation remains separate |
 | [DEV-TASK-010 — Investigate Current Conversation-to-Work Capabilities](DEV-TASK-010-conversation-to-work-discovery.md) | DISCOVERY | **Proposed · Not Authorized** — not dispatched |
 | [DEV-TASK-011 — Design the Conversation-to-Work Intelligence Model](DEV-TASK-011-conversation-to-work-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-010 |
-| [DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle](DEV-TASK-012-workspace-lifecycle-discovery.md) | DISCOVERY | **Proposed · Not Authorized** — not dispatched |
+| [DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle](DEV-TASK-012-workspace-lifecycle-discovery.md) | DISCOVERY | **In Progress · Authorized** — read-only lifecycle discovery; target repositories remain immutable |
 | [DEV-TASK-013 — Design Repository and Task Workspace Lifecycle](DEV-TASK-013-workspace-lifecycle-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-012 |
 | [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-012/013 |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | **In Review · Authorized** — validation evidence recorded; final Task acceptance pending |
