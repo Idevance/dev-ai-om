@@ -3,7 +3,7 @@
 - Date: 2026-12-11
 - Task status: Discovery delivered; **In Review**
 - Scope: read-only cross-repository Repository / Workspace lifecycle discovery
-- Primary report: [DEV-TASK-012 discovery report](../../docs/dev/reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md)
+- Primary report: [DEV-TASK-012 discovery report](../../docs/dev/reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md) (commit `8dc98d1797e2a098dc238c73a1a562dc750a3b3a`)
 - Provenance:
   - AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
   - SEM `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`
