@@ -1,6 +1,6 @@
 # ai-pm 分级 CI 测试体系（L0 Quick / L1 Impact / L2 Full / L3 Release）
 
-- 状态：**Proposed — 实施于 Idevance/ai-pm 分支 `ci/tiered-testing`（PR #58 Draft，2026-12-11）；合并、required checks 同步与发布接线均需 Owner 确认**
+- 状态：**Owner 验收中 — PR #58 技术独立验收 ACCEPT WITH CONDITIONS；Owner 已确认 master 未启用 Branch protection rule，因此当前无 required checks 需要迁移；PR 仍为 Draft，尚未合并（2026-12-12）**
 - 设计与实施：执行会话 2026-12-11
 - 审计基线：Idevance/ai-pm `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 - 依据：[ai-pm CI 现状审计（第一阶段）](../reports/ai-pm-ci-tiered-testing-audit.md)；DEV-TASK 派发文本（分级测试与变更影响分析）
@@ -84,7 +84,7 @@
 
 未实施（按优先级）：
 1. **L3 Release CI**：完整系统回归 workflow（含迁移 dry-run、真远端 e2e_flow、外部契约兼容检查）——需 Owner 定义发布流程接线与内网 runner/SSH key 供给。
-2. **required checks 同步**：若 master 分支保护引用旧 check 名（`PA-08 Registry Portability / …`、`Frontend CI / frontend`），需 Owner 更新为 `CI Tiered / …`（本会话无权限读取保护配置，API 403）。
+2. **required checks**：Owner 于 2026-12-12 确认 `master` 未启用 Branch protection rule，因此当前没有 required checks 需要从旧 PA-08 / Frontend CI 名称迁移。GitHub API 对经典 Branch Protection 的读取仍返回 403；此处记录为 Owner 确认，而非 API 独立读取证据。若未来启用保护规则，需按届时实际 check 名配置。
 3. **frontend runner 修复**：`[self-hosted, internal-registry]` 离线（frontend-ci 近 50 次 0 成功、PR55 frontend 长期 QUEUED）——分级不解决此问题，是前端验证恢复的前置条件。
 4. tier 1 真实耗时采样（首个低风险 PR 落地后回填 §5）。
 5. 前端 `vitest related` 受影响子集筛选（需 runner 恢复后测基线；当前保持全量）。
@@ -92,7 +92,7 @@
 
 ## 7. 已知风险
 
-- **check 名变更**：PR 上完整套件显示为 `CI Tiered / Full CI (tier 2) / …`；若存在 required checks 引用旧名，合并前必须同步（Owner 决策项 2）。
+- **check 名变更**：PR 上完整套件显示为 `CI Tiered / Full CI (tier 2) / …`。Owner 已确认 master 当前未启用 Branch protection rule，因此不存在旧 required check 名导致合并后永久 pending 的现存风险；若未来启用保护规则，需配置当前实际 check 名。
 - **闭包正确性依赖 cargo metadata**：rename/optional 依赖经 `dependencies[].name` 归一，已含 dev 边；若未来出现 build-dep-only 的隐式耦合（proc-macro 等），cargo metadata 仍可见（build-dep 同样在 dependencies 列表），风险低但存在；验证矩阵 S1/S6/S10 锁定典型形状。
 - **nextest archive `-p` 子集**：与 `--workspace` 同一 archive 机制，风险主要在首次真实运行（PR #58 已验证 workspace 路径；`-p` 子集路径待首个 tier-1 PR 实测）。
 - **triage 与 PA-08 判定不一致的残留面**：PA-08 PR 直接触发已移除，PR 全量只由 triage 驱动；triage 脚本缺陷=分级缺陷，故脚本自身变更强制 tier 2（规则表第 3 行）。
