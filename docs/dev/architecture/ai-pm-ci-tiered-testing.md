@@ -10,7 +10,7 @@
 
 | 层级 | 名称 | 触发 | 内容 | 载体 |
 |---|---|---|---|---|
-| L0 | Quick CI | 每次 PR/push 提交 | triage 变更影响分析 + docs-only 检测（<1 分钟） | ci.yml `triage` job |
+| L0 | Quick CI | 每次 PR | triage 变更影响分析 + docs-only 检测（<1 分钟） | ci.yml `triage` job |
 | L1 | Impact CI | PR 且 tier=1 | 受影响 crate 闭包的 fmt/check/clippy + **闭包全量测试** + Windows 闭包编译；前端按独立 workflow 的路径过滤执行 | ci.yml `rust-quick` / `rust-tests-affected` / `windows-affected`；`frontend-ci.yml` |
 | L2 | Full CI | PR 且 tier=2；命中 PA-08 push(master) paths 的提交；手动 dispatch | 原 PA-08 全套：workspace check/clippy、archive + 4 shard 全量测试、全量 doctests、Windows、promtool、迁移唯一性 | PA-08（作业原样，经 workflow_call 调用） |
 | L3 | Release CI | 发布前（Owner 触发） | 全量 + 迁移 dry-run + 真远端 e2e_flow + 外部契约兼容 | **未实施**（见 §7） |
@@ -97,7 +97,7 @@
 - **nextest archive `-p` 子集**：与 `--workspace` 同一 archive 机制，风险主要在首次真实运行（PR #58 已验证 workspace 路径；`-p` 子集路径待首个 tier-1 PR 实测）。
 - **triage 与 PA-08 判定不一致的残留面**：PA-08 PR 直接触发已移除，PR 全量只由 triage 驱动；triage 脚本缺陷=分级缺陷，故脚本自身变更强制 tier 2（规则表第 3 行）。
 - **master push 的 fail-safe 残余**：新增的未知顶层路径无法由 GitHub `paths` 过滤器用 catch-all/否定规则可靠覆盖。当前已登记 8 个已知残余前缀；兜底为 PR 侧 fail-safe Tier 2、`workflow_dispatch` 手动全量及发布前 Release 回归。新增未知前缀会使验证脚本失败，要求显式决策；不宣称 master push 对任意未知路径全覆盖。
-- **frontend runner**：frontend job 在 runner 恢复前会 QUEUED（与现状 frontend-ci 相同，非新增风险）。
+- **frontend runner**：独立 `frontend-ci.yml` 的 frontend job 在 `[self-hosted, internal-registry]` runner 恢复前会 QUEUED（与现状相同，非 Rust 分级 CI 新增风险）。
 
 ## 8. 后续改进建议
 
