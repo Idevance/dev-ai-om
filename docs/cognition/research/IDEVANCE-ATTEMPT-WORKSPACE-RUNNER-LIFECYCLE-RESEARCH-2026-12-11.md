@@ -206,3 +206,91 @@ D-05 与 Execution Identity Draft 已经给出几条关键约束：
 这与已确认的责任链一致，也能避免 SEM 同时承担调度、Git、文件系统和 Harness 生命周期。
 
 **状态仍为 Research / Proposed。** 本文不改变任何仓库的实现状态，不新增协议字段，不批准同机多 Harness，也不批准工作目录自动删除策略。
+
+## 12. 清理语义拆分：不能用一个 cleanup 状态代表三种资源
+
+对照 SEM D-05 与两个 Runner 的现有文档后，发现“cleanup”在当前设计中至少覆盖三种不同资源操作。若不拆开，容易产生错误的槽位释放、数据删除或证据丢失。
+
+### 12.1 三类清理
+
+| 清理类别 | 清理对象 | 主要执行者 | 完成证据 | 是否应阻塞执行槽位释放 |
+|---|---|---|---|---|
+| Process / containment cleanup | Harness、子进程、OS containment unit、临时句柄 | Runner Supervisor / OS adapter | 对精确 process/containment 的正向退出及 containment empty 证据 | **是**，直到进程树已被证明退出；之后可释放计算槽位 |
+| Workspace cleanup | checkout、worktree、本地文件、生成物、临时目录 | Runner 本地 Workspace 管理器 | 对确定 Workspace identity/path 的删除或隔离结果 | **通常否**；但应保留独立磁盘/quota 记账与隔离状态 |
+| Evidence / journal retention cleanup | Delivery evidence、运行日志、journal、幂等 tombstone、审计材料 | 各自数据权威方；Runner 执行本地日志保留策略 | 各自保留策略的到期与删除记录 | **否**；不能因证据保留而占用 Harness 执行槽位 |
+
+这不是要求立即新增三套状态机，而是要求文档、事件和运维报告明确区分三种结果。
+
+### 12.2 现有文档的语义张力
+
+SEM D-05 §1 将 Workspace 定义为 disposable，并禁止引入 Workspace/worktree backup；§3.2 的 `released` 又要求 process exit/absence 与 cleanup requirements 均已满足；§3.3 则区分 `cleanup_pending`、`cleaned`，并允许 Workspace cleanup failure 保留 disk/quota accounting，而 process slot 在 containment owner 已证明进程树退出时释放。
+
+这几条原则可以兼容，但前提是明确：`released` 中的 cleanup requirements 指哪些必须满足的资源清理条件，而不是笼统要求 Workspace 目录必须删除。否则 §3.2 的状态描述可能与 §3.3、容量释放规则及 D05-55 的失败场景产生歧义。
+
+Windows Runner REWRITE-01 现有设计还明确规定：同一 delivery 重试复用目录，Workspace contents 不由 Runner 删除；只有 admission 拒绝时才 best-effort 删除刚创建的目录。Linux Runner 当前可验证的主要进展是 process/cgroup containment 与 journal 恢复，尚不能视为已经实现统一 Workspace 删除策略。
+
+因此当前不能把“Workspace disposable”解释为“Runner 在 Harness 退出后自动递归删除目录”。Disposable 表示它不是权威持久数据副本、允许按策略回收；不代表删除时机和删除责任已经确定。
+
+### 12.3 建议的权限与责任边界（Proposed）
+
+建议采用“业务保留决定、基础设施执行、Runner 本地落实”的分层：
+
+1. **AI-PM / Delivery** 决定业务证据是否已提交、是否需要补交、是否存在 Review / Changes Requested / 调查保留要求，以及是否发出 Workspace retention hold / release 意图。它不直接访问 Runner 文件系统，也不指定本地路径。
+2. **SEM** 负责传递并记录与执行资源有关的 release / hold 指令及其幂等身份；它不检查 Workspace 内容、不判断 Git dirty 状态，也不自行决定业务证据是否足够。
+3. **Runner** 是本地目录的唯一实际管理者。它验证进程安全条件、hold 与 evidence prerequisites，执行 Workspace quarantine / cleanup，并记录本地结果。Runner 不得自行推断业务已验收。
+4. **Operator** 可以按明确定义的运维权限处置磁盘压力或永久丢失，但强制删除必须留下 actor、reason、scope 和结果审计；不能伪装成正常业务清理。
+
+上述是责任分工建议。是否由 AI-PM 直接发出 hold/release，或由独立 Delivery policy service 形成策略，仍是 OPEN；本轮不指定新 API 或字段。
+
+### 12.4 推荐的 Workspace 删除前置条件
+
+建议 Workspace 进入可删除候选状态前，至少同时满足：
+
+- 精确的 Harness process / containment 已有正向退出或无创建证明；仅有 WSS 断线、超时、stop ACK、PID 不存在均不够。
+- 不存在可继续执行的迟到 start；stop/start fencing 已闭合。
+- 本地需要交付的 Git ref / commit / Delivery manifest 已提交并获得 durable receipt，或者 AI-PM 明确记录该次执行不要求此类证据。
+- 没有尚未解除的业务保留要求，例如待 Review、Changes Requested 后需要检查现场、失败调查或人工取证。
+- 所需诊断日志、journal 和审计证据已在各自权威存储中持久化；不能把唯一证据留在即将删除的 Workspace 中。
+- 目录身份、归属、路径和删除范围经过校验；不得跟随符号链接或路径重解析删除 Workspace root 之外的内容。
+- 清理操作具备幂等性；失败后保留可重试记录和磁盘/quota 记账，不把部分删除报告为完整清理。
+
+如果任何条件未知，应进入保留或隔离，而不是猜测可以删除。此处的“可删除候选”是策略判断，不应直接等同于新的 SEM Execution 状态。
+
+### 12.5 推荐的分离结果
+
+清理完成后，至少应能独立回答以下问题：
+
+- Harness 是否已被证明完全退出？
+- 计算执行槽位是否可以释放？
+- Workspace 是否完整删除、部分删除、保留，还是隔离？
+- 磁盘额度是否仍被该 Workspace 占用？
+- Delivery / Review 所需证据是否已持久化？
+- Runner journal / dedupe tombstone 是否仍在其保留期内？
+
+这意味着一个合理的最终结果可以是：**Process exited + compute slot released + Workspace retained + evidence preserved**；也可以是 **Process exited + compute slot released + Workspace cleanup failed + disk quota retained**。两者都不应被报告成“所有资源完全清理”。
+
+### 12.6 保留期限不宜先定固定天数
+
+当前没有足够依据设定统一的 1 天、7 天或 30 天 Workspace TTL。建议先区分保留原因，再由策略配置期限：
+
+| 保留原因 | 结束条件 |
+|---|---|
+| Delivery 尚未可靠提交 | Delivery 被 durable 接受，或 AI-PM 明确放弃该交付 |
+| Review / Changes Requested 需要现场 | Review 完成，或人工明确解除现场保留 |
+| 失败调查 / 人工诊断 | 调查关闭或授权人员解除保留 |
+| 正常完成后的短期恢复窗口 | 经批准的产品/运维保留期限到期 |
+| 清理失败 / 磁盘隔离 | 清理重试成功，或 Operator 完成有审计的处置 |
+
+保留期限届满只是允许清理的一个条件，不是无条件删除授权；业务 hold、未封存证据和不确定进程状态优先阻止删除。
+
+## 13. 本轮结论与待决事项
+
+本轮建议将以下内容作为下一版双边合同审查的重点：
+
+1. 明确 SEM `released` 是“执行槽位已释放”还是“该 execution 的所有资源均已完成清理”。如两者不同，必须避免用一个状态名称掩盖两个结果。
+2. 将 Process / containment cleanup 与 Workspace cleanup 分开定义；Workspace 删除失败不应自动占用已证明安全的计算槽位，但必须保留磁盘/quota 记账。
+3. 明确 Workspace deletion 的业务保留依据来自 AI-PM / Delivery policy，实际文件系统操作只由 Runner 执行；SEM 只传递/记录不透明的控制意图。
+4. Windows 当前“不删除 Workspace contents”的行为与 Linux 未来实现都需要纳入同一合同审查，不应以文档建议宣称实现已完成。
+5. 先定义证据封存与 hold/release 语义，再讨论 TTL、自动清理、强制清理及其审计要求。
+
+**仍为 Research / Proposed。** 本节没有批准 Workspace 自动删除、固定 TTL、SEM 新状态、新 API、新协议字段或数据库变更。
