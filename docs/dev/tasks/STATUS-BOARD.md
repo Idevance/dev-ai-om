@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-10`
+- Last Updated: `2026-12-11`
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -68,6 +68,7 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 |---|---|---|
 | [DEV-TASK-024 — SEM SDK Workspace Consolidation](DEV-TASK-024-sem-sdk-workspace-consolidation.md) | **Completed** | AI-PM PR #53 and SEM PR #36 merged; PA-07/PA-08 passed |
 | [DEV-TASK-025 — Artifact SDK Workspace Consolidation](DEV-TASK-025-artifact-sdk-workspace-consolidation.md) | **Completed** | AI-PM PR #53 and Artifact Service PR #36 merged; PA-07/PA-08 passed |
+| [DEV-TASK-051 — F-1 Run Execution-Authorization Channel-Boundary Remediation](DEV-TASK-051-run-execution-authorization-channel-fix.md) | **Completed** | Owner accepted 2026-12-11 after DEV-REVIEW-016 exact-head PASS at ai-pm PR #55 HEAD `6f661485`; PA-07/PA-08 exact-head SUCCESS; R-F-2/R-F-3 retained as non-blocking follow-up candidates; PR #55 remains OPEN/unmerged and separately gated |
 
 ## Operating rules
 
