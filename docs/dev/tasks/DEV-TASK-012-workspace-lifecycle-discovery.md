@@ -1,14 +1,14 @@
 # DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle
 
-- Status: **Proposed**
+- Status: **In Progress**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
 - Task Type: DISCOVERY
 - Targets: luqizheng/ai-pm, luqizheng/smark-sem, luqizheng/smark-window-runner, luqizheng/smark-linux-runner, luqizheng/smark-mcp
-- Authorization: **Not Authorized** — registered but not dispatched; read-only discovery scope only after activation
-- Last Updated: `2026-12-09`
-- Execution Links: None — not yet dispatched; no execution artifact exists
+- Authorization: **Authorized** — Owner directive `go` on 2026-12-11; strictly read-only discovery and dev-ai-om task/report documentation only
+- Last Updated: `2026-12-11`
+- Execution Links: Discovery refresh in progress; no target-repository modifications authorized
 
 ## Objective
 
@@ -61,3 +61,4 @@ Stop if read access is unavailable, a destructive test would be needed, or any a
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+- 2026-12-11: Owner directive `go` activated this Task as **In Progress · Authorized**. Authorization is limited to the read-only discovery scope above plus documentation of findings in `dev-ai-om`; no target repository code/config/schema/protocol changes, workspace mutations, cleanup, PR operations, merge, deployment or release are authorized.
