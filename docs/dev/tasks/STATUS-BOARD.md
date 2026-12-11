@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-11`
+- Last Updated: `2026-12-12`
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -34,7 +34,8 @@
 | [DEV-TASK-047 — Team-wide authority channel tests](DEV-TASK-047-team-authority-channel-tests.md) | **In Review** | Authorized (bounded test/validation) | Commit `2b2af6dd`; 130 API + 10 service/repository tests pass | Owner Task acceptance; DEV-TASK-043 independent review |
 | [DEV-TASK-049 — Project Member Owner authority fix](DEV-TASK-049-project-member-owner-authority-fix.md) | **In Review** | Authorized (bounded implementation/test/docs) | Commit `dde41297`; 154 API + 12 service/repository + 333 workspace tests pass | Owner Task acceptance; DEV-TASK-043 independent review |
 | [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../tasks/DEV-TASK-052-window-runner-workspace-rollback-safety.md) | **In Review** | Owner Authorized (Windows Runner only) | [window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4`; exact-head Windows CI #48735410333 SUCCESS (89 Core + 147 Windows tests in both configurations) | PR review and Owner Task acceptance; merge/release/deploy not authorized |
-| [DEV-TASK-012 — Repository and Workspace Lifecycle Discovery](DEV-TASK-012-workspace-lifecycle-discovery.md) | **In Review** | Owner Authorized (read-only discovery; dev-ai-om documentation only) | [Discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [result archive](../../result/DEV-TASK-012/README.md); no target repository modifications | Owner review/acceptance; DEV-TASK-013 remains Proposed / Not Authorized |
+| [DEV-TASK-012 — Repository and Workspace Lifecycle Discovery](DEV-TASK-012-workspace-lifecycle-discovery.md) | **In Review** | Owner Authorized (read-only discovery; dev-ai-om documentation only) | [Discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [result archive](../../result/DEV-TASK-012/README.md); no target repository modifications | Owner review/acceptance; DEV-TASK-013 consumes report under separate design authorization |
+| [DEV-TASK-013 — Repository and Task Workspace Lifecycle Design](../tasks/DEV-TASK-013-workspace-lifecycle-design.md) | **In Progress** | Owner Authorized (design/documentation only) | DEV-TASK-012 discovery report and archive; no implementation or runtime contract changes | Produce domain model, lifecycle/state machine, manifest/recovery semantics, cleanup gates and owner decision list |
 
 ## Ready / authorized, not yet executing
 
