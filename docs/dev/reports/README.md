@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [ai-pm CI 现状审计（分级测试任务 · 第一阶段，2026-12-11）](ai-pm-ci-tiered-testing-audit.md) — master @ `1e85c77d` 上的 workflow 触发/命令/耗时实测、crate 依赖闭包、前后端测试耦合、共享状态与 q10/e2e 约束、必须保留完整回归的类别；发现 frontend-ci 近 50 次 0 成功（runner 离线）与 doctest 单测性价比问题。分级设计见 [ai-pm-ci-tiered-testing.md](../architecture/ai-pm-ci-tiered-testing.md)，实施于 ai-pm PR #58 Draft。
+
 - [DEV-TASK-046/047/049 — Team Authority Remediation Execution Report (2026-12-10)](DEV-TASK-046-047-049-team-authority-remediation-2026-12-10.md) — 执行会话交付报告快照：046 频道修复（`e8cf431b`）/ 047 回归矩阵（`2b2af6dd`）/ 049 Owner 权限修复（`dde41297`），交付时 PR #55 head 为 `dde41297`（其后已被 050 修复提交推进，报告按日期快照保留）。048 未激活；独立评审与 Owner 验收为独立门。
 
 - [AIPM-PR55 — DEV-TASK-050 fixture 缺陷修复与本地验证报告（61196442，2026-12-10）](AIPM-PR55-fixture-status-fix-verification-61196442-2026-12-10.md) — 修复 ac9bb36a 上 CI shard 1/4 失败根因（`seed_read_product` `status='active'` 违反 0044 `ck_product_status`），并在播种解锁后暴露并修复同文件第二处缺陷（零副作用断言跨全 principal 计数，与同测试已授权读及 PA-05-09 打开即标已读语义矛盾）。仅 `team_authority_matrix.rs` +8/-3；本地 Windows + Linux 容器矩阵 9/9、pm-api 586/589（3 已知环境败）、rustfmt/clippy 全绿；同日 GitHub CI 对新 HEAD：PA-07/PA-08 全 SUCCESS（含此前失败的 shard 1/4），Frontend 仍 QUEUED 非阻塞。报告不构成合并授权。
