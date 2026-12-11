@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-052`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + TEST + VALIDATION + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner instruction “执行” on 2026-12-11; exact scope below
 - Last Updated: `2026-12-11`
 - Owner: Idevance Owner; implementation coordination by ChatGPT
@@ -51,16 +51,16 @@ Eliminate the two confirmed Windows Runner Workspace data-loss hazards: Delivery
 
 ## 6. Acceptance criteria
 
-- [ ] `.` and `..` DeliveryIds are rejected before Workspace creation; direct preparer calls fail closed too.
-- [ ] A resolved per-execution directory cannot alias the profile directory or escape its expected profile root.
-- [ ] Guarded discard cannot recursively delete the profile root or a path outside the Runner workspace root.
-- [ ] Bootstrap failure on a pre-existing/reused Workspace preserves every pre-existing marker/file.
-- [ ] Admission rejection on a pre-existing/reused Workspace preserves every pre-existing marker/file.
-- [ ] No automatic failure path recursively deletes a Workspace that may be shared by a replay/concurrent request; retention behavior is documented.
-- [ ] Existing idempotent reuse behavior and single execution-slot behavior remain unchanged.
-- [ ] Windows-targeted tests/build pass on the exact PR head; no result is inferred from an empty/skipped CI job.
-- [ ] Remaining reparse-point/TOCTOU limitations and the absence of Linux/Git Workspace work are explicit.
-- [ ] No main-branch merge, release or deployment occurs under this Task.
+- [x] `.` and `..` DeliveryIds are rejected before Workspace creation; direct preparer calls fail closed too.
+- [x] A resolved per-execution directory cannot alias the profile directory or escape its expected profile root.
+- [x] Guarded discard cannot recursively delete the profile root or a path outside the Runner workspace root.
+- [x] Bootstrap failure on a pre-existing/reused Workspace preserves every pre-existing marker/file.
+- [x] Admission rejection on a pre-existing/reused Workspace preserves every pre-existing marker/file.
+- [x] No automatic failure path recursively deletes a Workspace that may be shared by a replay/concurrent request; retention behavior is documented.
+- [x] Existing idempotent reuse behavior and single execution-slot behavior remain unchanged.
+- [x] Windows-targeted tests/build pass on the exact PR head; no result is inferred from an empty/skipped CI job.
+- [x] Remaining reparse-point/TOCTOU limitations and the absence of Linux/Git Workspace work are explicit.
+- [x] No main-branch merge, release or deployment occurs under this Task.
 
 ## 7. Dependencies and risks
 
@@ -79,7 +79,7 @@ Eliminate the two confirmed Windows Runner Workspace data-loss hazards: Delivery
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-11 | ChatGPT | Registered and activated bounded implementation Task from explicit Owner instruction; source baseline refreshed | [Workspace gap audit](../../cognition/research/IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11.md); Windows main `1203a074` |
-| 2026-12-11 | ChatGPT | Implemented path validation, strict directory containment, explicit-only discard guard, and failure-retention behavior; added regression tests and opened PR #12 | [PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4ed5f099aec293b554f8f470103e0ecb8`; first CI run `48734966534` exposed two stale Core assertions expecting deletion; those tests now assert retention; rerun `48735410333` in progress |
+| 2026-12-11 | ChatGPT | Implemented path validation, strict directory containment, explicit-only discard guard, and failure-retention behavior; added regression tests and opened PR #12 | [PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4ed5f099aec293b554f8f470103e0ecb8`; exact-head Windows CI run `48735410333` SUCCESS (89 Core + 147 Windows tests passed in both Release x64 and Default Platform) |
 
 ## 10. Status log
 
