@@ -29,6 +29,7 @@ Canonical interpretation from the split onward:
 ## Documents
 
 - [KB — Knowledge Base](kb.md)
+- [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](research/ORCA-AGENT-ORCHESTRATION-COMPARISON-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；Research / Proposed，不构成架构决策或实现授权。
 - [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md) — proposed storage topology, Front Matter, Git/DB projection and failure-recovery design; not approved for implementation.
 - [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) — proposed working-memory freshness, source invalidation, refresh lifecycle and cross-domain context assembly; design only.
 - [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md) — source-level version tokens, exact revision pins, event coverage and implementation gaps.
