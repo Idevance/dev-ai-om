@@ -102,7 +102,7 @@ Workspace 在 admission gate 前就已准备。源码返回 `WorkspacePreparatio
 - 组合后验证最终路径必须严格位于预期 profile root 下，并且最终目录不能等于 profile root。
 - 增加 dot-segment、别名、目录删除范围的回归测试。
 
-<badge color="danger">高风险</badge>
+**风险等级：高**
 
 ### W-WORKSPACE-02：复用目录可能在失败回滚时被递归删除
 
