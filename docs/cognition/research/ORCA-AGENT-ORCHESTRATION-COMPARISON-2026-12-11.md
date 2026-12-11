@@ -3,7 +3,7 @@
 - 状态：**Research / Proposed；非架构决策，未授权实现**
 - 研究日期：2026-12-11
 - 研究对象：[stablyai/orca](https://github.com/stablyai/orca)
-- Orca 检查基线：`main @ c193cc0d271dc0fadc680e5f1fd5ffe8a7fac1ea`
+- Orca 初始文档检查基线：`main @ c193cc0d271dc0fadc680e5f1fd5ffe8a7fac1ea`；2026-12-11 补充源码复核：`main @ c06459a8ae01ad0ef85b946c869cf5449a882263`
 - Idevance 检查基线：
   - `dev-ai-om/main @ a61cd7aceba0ad58d06b6fd758fd74480d686bfc`
   - `ai-pm/master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d`
@@ -253,3 +253,118 @@ Idevance 应吸收 Orca 在执行体验上的成熟思路：隔离工作目录�
 - [SEM Authority Boundary and Execution Message Model](https://github.com/Idevance/sem/blob/73e643695c7c54bb7bb6a6e1db2398b4c4fa360b/docs/architecture/SEM-AUTHORITY-BOUNDARY-AND-EXECUTION-MESSAGE-MODEL.md)
 - [Linux Runner CLI Agent Execution Architecture](https://github.com/Idevance/linux-runner/blob/59380b34a1fdeb2d187099718250fb8d8927a37e/docs/architecture/CLI-AGENT-EXECUTION.md)
 - [Artifact Service README](https://github.com/Idevance/artifact-service/blob/c83aa1c99b35cfb5490125ad7a2e18524fee8b1c/README.md)
+
+
+## 11. 2026-12-11 补充：Coordinator / Worker 与 Worktree 的源码级复核
+
+- 补充复核时间：2026-12-11
+- Orca 当前复核基线：`main @ c06459a8ae01ad0ef85b946c869cf5449a882263`
+- Idevance 基线：`dev-ai-om/main @ fe8d96082a236ccaa4b160575be89e4d560e061c`；`sem/main @ 73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`；`ai-pm/master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d`；Linux / Windows Runner 分别为 `59380b34` / `1203a074`。
+- 本节新增源码检查，不是性能测试、渗透测试或独立安全审计。
+
+### 11.1 Coordinator / Worker：实际结构与控制方式
+
+Orca 当前编排不是简单的“主 Agent 把 prompt 分发给多个终端”，而是有持久化的协调对象与一次次执行尝试：
+
+| 对象 | 源码/文档中可验证的语义 | 对 Idevance 的映射限制 |
+|---|---|---|
+| Run | 编排命名空间与 Coordinator Inbox；本身不负责 worker 放置或调度 | 不等同 AI-PM 的业务 Run |
+| Task | 有依赖关系、状态和 spec 的 DAG 节点 | 不等同 Idevance Task；Idevance Task 是业务工作契约 |
+| Dispatch | 某个 Task 在某个 Agent terminal 上的一次执行尝试；是 worker completion 的上下文权威 | 可作为理解 Execution Attempt 的参考，不应新增平行业务对象 |
+| Worker | 被监督的外部 Agent 执行单元；可启动 helper worker | 对应外部 Harness / Agent Instance，不是 SEM 内部 Agent |
+| Message / Gate | status、dispatch、worker_done、question、escalation、heartbeat 等消息；Decision Gate 可阻塞 Task | 业务审批与权限仍必须由 AI-PM 决定 |
+
+已核验的工作流要点：
+
+1. Coordinator 创建 Run 和 Task，再通过 `worker-start` 将一个 Task 派发给选定 Agent / terminal；可复用当前 worktree，也可新建 child worktree。
+2. Orca 明确把 Run 定义为 namespace + inbox，而不是 scheduler；执行放置由显式的 worker-start 参数、项目/主机 setup 和当前运行环境决定。
+3. Worker 启动后，Coordinator 通过消息唤醒继续处理；Worker 可通过 `ask` 提问，通过 `worker_done` 汇报结束。完成消息必须绑定 Task ID + Dispatch ID，避免旧 Dispatch 或重试误完成当前任务。
+4. Worker 可创建 helper workers；默认嵌套深度为 4，停止父 Worker 会停止其 helpers。这是 Orca 的编排能力，不是 SEM 应当实现的专业任务规划器。
+5. Orca 将“Worker 工作已结束”与“Worker 进程已销毁”分开：`worker_done` 结算 Dispatch/Task；`worker-release` 执行后续资源清理。若进程退出不可确认，状态可能是 lost / stop_unknown；不能因超时、静默或连接丢失推断进程已退出。
+6. Worker 失败、重试、follow-up 和 helper dispatch 都有 Dispatch 关联与上下文；对同一个仍被活动 Dispatch 占用的 terminal，Orca 会拒绝第二个 worker-start，而不是让两个 Worker 抢占同一终端。
+7. Orchestration CLI 文档仍将该功能标记为 Experimental，且旧的 `orchestration run` / `coordinator-start` 命令已退役。功能丰富不等于其协议已经稳定到适合直接作为 Idevance 依赖。
+
+**对 Idevance 的含义：** 可以借鉴“执行尝试必须有稳定 ID、消息必须绑定当前尝试、Worker completion 与进程销毁分开、丢失/不确定状态不自动重试”的机制；但 Task DAG、决策门、业务授权、业务 Run 状态和结果接受仍属于 AI-PM。SEM 只负责把 AI-PM 已授权的执行消息送达合格 Runner，并协调基础设施生命周期；Runner 才在本机启动和监督 Harness。
+
+### 11.2 Worktree：并行隔离背后的关键机制
+
+Orca 的 Worktree-native 设计不只是每个 Agent 使用不同分支。文档和源码共同显示：
+
+- 每个 Worktree 是真实的 Git worktree，具有独立目录、分支、文件和 Agent terminal；可从 base ref、其他本地/远端分支或指定 commit 建立。
+- Worktree 创建可以后台运行；创建进度与初始 Agent terminal 状态可见，失败后可重试，不要求用户等待创建完成才继续操作其他 worktree。
+- 同一仓库的并发创建有路径 claim，避免两个创建操作同时判断某路径空闲后又创建到同一位置；项目级创建期间也会阻止项目移除造成“孤儿 Worktree”。
+- Worktree 路径不仅检查文件系统是否存在，还检查仍在清理中的删除记录和已归档 checkout 的保留路径，避免 Git 目录已移除但产品元数据仍拥有该路径时发生复用冲突。
+- 创建请求支持幂等键与参数指纹；同一 mutation ID 的相同请求复用原结果，参数不同则拒绝。源码当前定义 20 分钟结果 TTL 与至少 60 秒的不可淘汰保留窗口。
+- Worktree 身份同时考虑 repo、host、path、instance 等信息；仅用本机路径或 Repo ID 不足以唯一表示远程多主机工作区。
+- 删除失败时 Worktree 仍留在列表中以便重试；可能含未合并提交的本地分支可被保留供用户 Review，而不是无条件删除。
+
+这些机制对 Idevance 最有价值的不是 Orca 的 UI，而是**创建/删除/重试期间的资源身份、并发互斥、幂等和恢复语义**。
+
+### 11.3 Shared Paths：性能优化与凭据边界
+
+Orca 提供三种不同机制：
+
+1. 用户配置的 Worktree Shared Paths：从主 checkout 物化到各 Worktree，macOS 可用 APFS clone-copy，否则可能使用 symlink。
+2. `orca.yaml` 的 `worktree.sharedDirectories`：仅允许存在且被 Git ignore 的目录，按链接方式共享，适合可重建的依赖目录与缓存。
+3. `.worktreeinclude`：把 Git ignored 文件/目录复制到每个 Worktree，示例包括 `.env` 和本地编辑器设置。
+
+对 Idevance 的借鉴必须加一道边界：依赖缓存可按明确规则共享；可变源代码必须隔离；**秘密和凭据不能因为“被 Git ignore”就自动复制进每个执行目录**。Idevance 应优先使用 Runner 的凭据注入 / 授权 broker / 进程环境白名单，不把长期秘密写入 Worktree。任何缓存共享都应明确可写性、污染影响、清理和跨 Attempt 可见性。
+
+### 11.4 与 SEM 2.0 的精确关系
+
+SEM 当前 `plan.md` 的 2.0 Roadmap 已列入 WSS 持久双向连接评估；README / 架构文档同时明确 SEM 管理 Runner 控制面和基础设施执行消息，不解释业务 Prompt，也不拥有 Task / Run / Delivery 的业务状态。
+
+因此，本次研究**不建议把 Coordinator / Task DAG / Helper Worker 作为 SEM 2.0 的新职责**。更合适的职责分配是：
+
+| 关注点 | 建议归属 | Orca 借鉴点 |
+|---|---|---|
+| Goal、Task DAG、依赖、拆解、决策门、人工审批 | AI-PM | Task DAG、question / gate 的可视化表达；不复制其业务状态 |
+| Runner 选择、容量准入、执行消息投递、基础设施执行生命周期 | SEM | Dispatch 关联、消息幂等、连接与恢复语义 |
+| Execution Workspace / Git Worktree 创建、路径互斥、文件系统隔离、Harness 进程监督 | Runner | Worktree-native、创建幂等、host-aware identity、清理保留 |
+| 编码/架构/研究等专业执行 | 外部 Harness / Agent | Worker 作为可监督执行实例，而不是平台自研专业 Agent |
+| 结果提交、验证、Review、人工 Acceptance | AI-PM / Delivery / Review | completion 与 process-exit 分离、Diff 行级反馈 |
+
+**当前 Runner 单 Computer 单执行槽位约束继续有效。** Orca 支持多个 Worktree 和多个 Worker，不构成 Idevance 已批准同一 Computer 多 Harness 并发的依据。若将来需要同机并发，必须另行评估 CPU/内存/磁盘准入、每 Attempt 的凭据隔离、进程树 containment、故障恢复和 Workspace 生命周期，并经过正式架构批准。
+
+### 11.5 对 Idevance 的可执行建议（仅研究建议）
+
+优先顺序调整为：
+
+1. **先定义 Attempt ↔ Workspace 的关联和生命周期证据**：至少能追溯 Repository、Runner/Computer、Workspace/Worktree identity、Base Commit、Branch、Head Commit、清理状态；不得把 Workspace 清理等同 Task 完成。
+2. **再统一执行尝试事件语义**：accepted / starting / running / waiting / result-submitted / process-exited / cleanup-pending / cleanup-complete 等仅作为候选观察词汇；不直接冻结为数据库枚举。每条事件绑定 Task/Run/Attempt/Runner 身份和消息幂等键。
+3. **保持单槽位，先实现隔离而非扩并发**：即使一台 Computer 同时只有一个 Harness，也应让每个 Attempt 有明确的工作目录和 Git 基线，避免与主 checkout 或其他非执行工作混淆。
+4. **将多 Agent 并行先放在 AI-PM 的 Task 级别**：SEM 在不同 Runner/Computer 间路由多个已授权执行，不承担 Task DAG 或 Agent reasoning。
+5. **后续研究 Diff Review Notes**：精确绑定 Base/Head Commit 和文件锚点，行锚点失效时显式提示；Review Notes 不自动改变业务验收。
+
+以上均为 Research / Proposed，不代表已批准的字段、状态机、协议或实现计划。
+
+### 11.6 本次补充复核的固定源码与文档
+
+#### Orca（`main @ c06459a8ae01ad0ef85b946c869cf5449a882263`）
+
+- [Orchestration CLI model and worker lifecycle](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/docs/site/content/docs/cli/orchestration.mdx)
+- [Worktree lifecycle and isolation](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/docs/site/content/docs/model/worktrees.mdx)
+- [Worktree creation in-flight claims](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/src/main/workspaces/creation/worktree-create-in-flight.ts)
+- [Reserved worktree paths](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/src/main/workspaces/creation/reserved-worktree-path.ts)
+- [Worktree create idempotency ledger](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/src/main/runtime/workspaces/creation/worktree-create-idempotency.ts)
+- [Worker terminal single-claim guard](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-claim.ts)
+- [Dispatch row claim and active-assignee constraints](https://github.com/stablyai/orca/blob/c06459a8ae01ad0ef85b946c869cf5449a882263/src/main/runtime/orchestration/db/dispatch-row-writer.ts)
+
+#### Idevance
+
+- [SEM README and responsibility boundary](https://github.com/Idevance/sem/blob/73e643695c7c54bb7bb6a6e1db2398b4c4fa360b/README.md)
+- [SEM 2.0 Roadmap](https://github.com/Idevance/sem/blob/73e643695c7c54bb7bb6a6e1db2398b4c4fa360b/plan.md)
+- [SEM architecture baseline](https://github.com/Idevance/sem/blob/73e643695c7c54bb7bb6a6e1db2398b4c4fa360b/docs/architecture/server-execution-management/README.md)
+- [AI-PM repository policy and external Harness boundary](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/AGENTS.md)
+- [Windows Runner current execution boundary](https://github.com/Idevance/window-runner/blob/1203a07472177485f56e3d086225e2fc8f06b460/README.md)
+- [Linux Runner current execution boundary](https://github.com/Idevance/linux-runner/blob/59380b34a1fdeb2d187099718250fb8d8927a37e/README.md)
+
+### 11.7 补充结论
+
+这次源码级复核强化了原报告的判断，但没有改变其架构结论：
+
+- **借鉴 Orca 的 Worker / Dispatch 生命周期和 Worktree 资源治理机制。**
+- **不借鉴其将 Coordinator / Worker 作为平台核心调度权威的产品形态。**
+- **不把 Orca 引入 SEM、Runner 或 AI-PM 的生产依赖。**
+- **SEM 2.0 继续聚焦执行基础设施，不扩张为 Task Planner 或 Agent Orchestrator。**
+- **下一步若继续推进，应先围绕 Idevance 自己的 Attempt–Workspace–Runner 生命周期做设计对照，而不是直接实现多 Agent 并发。**
