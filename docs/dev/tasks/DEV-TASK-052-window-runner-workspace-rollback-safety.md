@@ -7,7 +7,7 @@
 - Authorization: **Authorized** — Owner instruction “执行” on 2026-12-11; exact scope below
 - Last Updated: `2026-12-11`
 - Owner: Idevance Owner; implementation coordination by ChatGPT
-- Execution Links: [Idevance/window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), branch `fix/workspace-path-and-rollback-safety` @ `addaa9d4d82428ed69c13f48354bd5a2ab300ba5`; dev-ai-om audit source below
+- Execution Links: [Idevance/window-runner PR #12](https://github.com/Idevance/window-runner/pull/12), branch `fix/workspace-path-and-rollback-safety` @ `cdc3ced4ed5f099aec293b554f8f470103e0ecb8`; dev-ai-om audit source below
 - Result Directory: `result/DEV-TASK-052/`
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-REQ-002 / DEV-WI-002 (Runner execution lifecycle); DEV-TASK-012/013/014 remain separate lifecycle discovery/design tracks and are not activated by this Task
 - Source baseline: `Idevance/window-runner` `main` @ `1203a07472177485f56e3d086225e2fc8f06b460` (2026-12-11 refresh); `Idevance/dev-ai-om` audit @ `7d639fc1a8221ee7a83110c084d9cfc7cf98a890`
@@ -79,7 +79,7 @@ Eliminate the two confirmed Windows Runner Workspace data-loss hazards: Delivery
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-11 | ChatGPT | Registered and activated bounded implementation Task from explicit Owner instruction; source baseline refreshed | [Workspace gap audit](../../cognition/research/IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11.md); Windows main `1203a074` |
-| 2026-12-11 | ChatGPT | Implemented path validation, strict directory containment, explicit-only discard guard, and failure-retention behavior; added regression tests and opened PR #12 | [PR #12](https://github.com/Idevance/window-runner/pull/12), head `addaa9d4d82428ed69c13f48354bd5a2ab300ba5`; Windows CI run `48734966534` in progress |
+| 2026-12-11 | ChatGPT | Implemented path validation, strict directory containment, explicit-only discard guard, and failure-retention behavior; added regression tests and opened PR #12 | [PR #12](https://github.com/Idevance/window-runner/pull/12), head `cdc3ced4ed5f099aec293b554f8f470103e0ecb8`; first CI run `48734966534` exposed two stale Core assertions expecting deletion; those tests now assert retention; rerun `48735410333` in progress |
 
 ## 10. Status log
 
