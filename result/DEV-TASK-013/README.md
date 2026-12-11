@@ -1,0 +1,43 @@
+# DEV-TASK-013 Result Archive
+
+- Date: 2026-12-12
+- Task status: In Review
+- Authorization: design/documentation only
+- Source discovery: DEV-TASK-012 report dated 2026-12-11
+- Design artifact: [Repository and Task Workspace Lifecycle Design V1](../../docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
+- Design commit: 093500ff348b55a3a3c713226a70e5137368627e
+- Task activation commit: b30b2ed12c523d1021977d1e8cd69c7d1f069194
+- Task review-submission commit: eed1ccf21b4ba883b433e1e3345f4cf200727566
+
+## Delivered
+
+The proposal defines separate resource identities and ownership for Repository, analysis cache, mirror, Task/Repository binding, Run repository snapshot, Task branch lineage, per-Run Worktree, Runner execution directory, process containment, evidence bundle and cleanup authorization.
+
+It specifies immutable Base SHA snapshots, per-Run writable isolation, explicit same-Task continuation/handoff, dirty/unpushed-work preservation, lifecycle states, manifest identity, replay/fencing, crash recovery, conjunctive cleanup eligibility and refusal behavior.
+
+## Important safety decisions proposed
+
+- Run terminality does not prove SEM release; SEM-dispatched cleanup requires sem_released_at or a ratified equivalent.
+- Process exit does not authorize Worktree or execution-directory deletion.
+- Dirty, unpushed, unaccepted or review-held work is retained.
+- Unknown state fails closed.
+- Disk pressure and TTL are candidate signals, never cleanup authorization.
+- No fixed TTL is adopted; existing 30-day code constant is not promoted to policy.
+- One Harness execution slot per Computer remains unchanged.
+
+## Owner decisions requested
+
+1. Git provisioning owner.
+2. Per-Run branch strategy.
+3. Dirty-work snapshot/export versus mandatory human resolution.
+4. Multi-repository aggregate layout.
+5. Cross-host continuation strategy.
+6. Retention policy approach.
+
+## Validation and limitations
+
+This is a source-informed architecture proposal based on DEV-TASK-012 static discovery. No target repository code, API, protocol or database was changed. No tests, Git operations, host operations, filesystem cleanup or destructive actions were run. The proposal is not an approved runtime contract and grants no implementation, merge, release or deployment authority.
+
+## Next gate
+
+Owner review of the design and the six decisions above. DEV-TASK-014 cleanup authorization/protocol design remains separately gated and is not activated by this delivery.
