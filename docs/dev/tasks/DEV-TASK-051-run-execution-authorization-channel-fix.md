@@ -8,7 +8,7 @@
 - Authorization: **Owner Authorized** — Owner directive 2026-12-10: freeze the CallerScope design (DEV-DECISION-005), register this remediation Task, implement F-1 per the frozen design including the F-2/F-3 items, push to PR #55, run local tests and GitHub CI, and request independent review
 - Last Updated: `2026-12-11`
 - Owner: AI-PM Owner / Project Control Session
-- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55) (OPEN, unmerged); finding baseline `611964426b494ec9d560cc19372320f8df14d3ab`; implementation commits `b92bf09d` (F-1 core) → `0eabfd4d` (F-1 family) → `b0e20767` (F-3) → `6f661485` (F-2); final implementation HEAD `6f6614853118ff3a4880804742595385aaf342d9`; independent review request: [DEV-REVIEW-016](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-request-2026-12-11.md)
+- Execution Links: [ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55) (OPEN, unmerged); finding baseline `611964426b494ec9d560cc19372320f8df14d3ab`; implementation commits `b92bf09d` (F-1 core) → `0eabfd4d` (F-1 family) → `b0e20767` (F-3) → `6f661485` (F-2); final implementation HEAD `6f6614853118ff3a4880804742595385aaf342d9`; independent review request: [DEV-REVIEW-016](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-request-2026-12-11.md); independent review result: **PASS** at HEAD `6f661485` — [DEV-REVIEW-016 result](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-result-2026-12-11.md) (review result only; not PR approval, not Task acceptance)
 - Result Directory: `result/DEV-TASK-051/` — create only when activated work produces durable evidence and the handoff explicitly authorizes that path
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-043 F-1/F-2/F-3; DEV-TASK-044 policy; DEV-DECISION-005
 - Source baseline: `Idevance/ai-pm`, PR #55, branch `feat/team-wide-collaboration-greenfield`, exact HEAD `611964426b494ec9d560cc19372320f8df14d3ab` (verified 2026-12-10 via `gh pr view`; local clone clean at the same SHA)
@@ -106,15 +106,15 @@ Tests must include real REST integration coverage, not unit tests only.
 
 ## 7. Acceptance criteria
 
-- [ ] Machine credentials cannot obtain execution-authorization grant/revoke on any channel; TrustedHuman path preserved for tenant owner and project owner.
-- [ ] `run_authorization_ctx` binds the principal correctly; the tenant-owner branch requires TrustedHuman.
-- [ ] All four same-family surfaces (`admin_config`, `pm_devices` admin/credential branch, `principals` PATCH, `team_llm_catalog`) enforce TrustedHuman before role authority, per the owner-branch classification above.
-- [ ] Service-layer enforcement exists for the execution-authorization write path (no Handler-only guard).
-- [ ] Full test matrix passes locally and on GitHub CI at the exact fix HEAD, including zero-side-effect assertions and cross-tenant 404 preservation.
-- [ ] F-2: the mirror-lock job provably executes real tests; empty-match SUCCESS is impossible in its steps.
-- [ ] F-3: feed selectors are fully parameterized; injection-shaped filters behave as literals.
-- [ ] DEV-TASK-050 regression suites pass unchanged.
-- [ ] Evidence linked to exact commits and CI runs; residual limitations explicit.
+- [x] Machine credentials cannot obtain execution-authorization grant/revoke on any channel; TrustedHuman path preserved for tenant owner and project owner. (Review criterion A: PASS — dual-layer enforcement, zero-side-effect denials, positives preserved)
+- [x] `run_authorization_ctx` binds the principal correctly; the tenant-owner branch requires TrustedHuman. (Review criterion B: PASS — `$3` binding confirmed against `b92bf09d` diff)
+- [x] All four same-family surfaces (`admin_config`, `pm_devices` admin/credential branch, `principals` PATCH, `team_llm_catalog`) enforce TrustedHuman before role authority, per the owner-branch classification above. (Review criterion C: PASS; device-owner explicit resource grant preserved and test-proven)
+- [x] Service-layer enforcement exists for the execution-authorization write path (no Handler-only guard). (Review criterion A: required non-optional `CallerScope`, `Forbidden` before `pool.begin()`)
+- [x] Full test matrix passes locally and on GitHub CI at the exact fix HEAD, including zero-side-effect assertions and cross-tenant 404 preservation. (Executor full regression 2026-12-11 + PA-07 `48588938491` / PA-08 `48588938695` exact-head SUCCESS + reviewer-targeted reruns, Review criteria G/H)
+- [x] F-2: the mirror-lock job provably executes real tests; empty-match SUCCESS is impossible in its steps. (Review criterion F: PASS — unfiltered run + `[1-9][0-9]* passed` grep, CI log `8 passed`)
+- [x] F-3: feed selectors are fully parameterized; injection-shaped filters behave as literals. (Review criterion E: PASS — `next_param` counter, bind order cannot desynchronize)
+- [x] DEV-TASK-050 regression suites pass unchanged. (Review criterion G: `team_authority_matrix` / `human_decision_channel` byte-identical to `61196442`, 9/9 green)
+- [x] Evidence linked to exact commits and CI runs; residual limitations explicit. (Review result §2/§3/§10; limitations recorded)
 
 ## 8. Dependencies and risks
 
@@ -142,6 +142,7 @@ Tests must include real REST integration coverage, not unit tests only.
 | 2026-12-11 | Executor | Local verification on dedicated test postgres (`aipm-teamwide-test-pg :16437`): targeted suites green (`execution_authorization_channel` 6/6, `acp06_07` 6/6 incl. new ExplicitGrant rejection, `work_item` 12/12 incl. F-3 literals, `execution_read` 4/4); full regression green except the 3 known pre-existing `e2e_flow` environment failures (GitLab `192.168.2.16:22` unreachable — identical to the `61196442` baseline; pm-api remainder, pm-application and pm-infrastructure all pass); changed-file rustfmt clean; clippy adds no warnings beyond pre-existing baseline | local run logs, this record |
 | 2026-12-11 | Executor | Exact-head GitHub CI on implementation HEAD `6f6614853118ff3a4880804742595385aaf342d9`: **PA-07 run `48588938491` SUCCESS** (unit + integration); **PA-08 run `48588938695` SUCCESS on all 8 jobs** — the reworked `windows-mirror-lock` job log shows the new step executed `running 8 tests / test result: ok. 8 passed`, proving real Windows test execution (F-2 closure evidence); Frontend CI run `48588938533` pending/queued and non-blocking per Owner instruction | `gh run view` records at the exact head |
 | 2026-12-11 | Coordinator | In Progress → **In Review**: deliverable submitted for independent review via [DEV-REVIEW-016](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-request-2026-12-11.md) request package; no PR approval/merge performed | DEV-REVIEW-016; PR #55 remains OPEN/unmerged |
+| 2026-12-11 | Independent reviewer (dispatched session, not an implementation author) | Independent exact-HEAD review executed at `6f661485` per DEV-REVIEW-016: criteria A–I all **PASS**; no P1/P2 findings; 3 new P3 findings registered — R-F-1 (frontend run `48588938533` failed at install-stage pnpm registry timeout `192.168.2.12:14873` ETIMEDOUT, not the previously narrated "prism lint"; non-blocking status unchanged, diff range contains zero frontend files), R-F-2 (test-coverage nuances: handler-vs-service denial attribution, machine-channel 403-before-404 case, branch isolation), R-F-3 (DEV-DECISION-005 §2 wording vs retained legacy `aud`→interactive inference; pre-existing, out of range); reviewer re-ran 5 targeted suites green (`execution_authorization_channel` 6/6, `acp06_07` 6/6, `work_item` 12/12, `team_authority_matrix` 9/9, pm-infrastructure lib 8/8) and verified PA-07/PA-08 headSha match; review modified nothing and performed no PR lifecycle action | [DEV-REVIEW-016 result](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-result-2026-12-11.md) |
 
 ## 11. Status log
 
@@ -149,6 +150,7 @@ Append-only.
 
 - 2026-12-10: Created as **In Progress / Owner Authorized** directly (activation and scope granted by the same Owner directive that froze the design; mirrors the DEV-TASK-050 registration pattern). No implementation committed yet at registration time.
 - 2026-12-11: In Progress / Authorized → **In Review / Authorized**. Implementation, tests, F-2/F-3 remediation, local verification and exact-head GitHub CI completed (see execution table); deliverable submitted to independent review via DEV-REVIEW-016. Review outcome is a separate gate; a return to In Progress must record the findings.
+- 2026-12-11: Independent review verdict recorded: **PASS** at exact HEAD `6f6614853118ff3a4880804742595385aaf342d9` ([DEV-REVIEW-016 result](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-result-2026-12-11.md)). Task remains **In Review** — Owner Task acceptance and PR #55 merge re-evaluation remain separate, currently unauthorized gates; PR #55 stays unmerged. Review findings R-F-1 / R-F-2 / R-F-3 (all P3) are registered in the review result and pending Owner disposition (candidate follow-ups: test-only hardening per R-F-2; documentation-only wording alignment of DEV-DECISION-005 §2 per R-F-3); none is absorbed into this Task's scope.
 
 ## 12. Completion / closure
 
