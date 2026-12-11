@@ -82,7 +82,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-010 — Investigate Current Conversation-to-Work Capabilities](DEV-TASK-010-conversation-to-work-discovery.md) | DISCOVERY | **Proposed · Not Authorized** — not dispatched |
 | [DEV-TASK-011 — Design the Conversation-to-Work Intelligence Model](DEV-TASK-011-conversation-to-work-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-010 |
 | [DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle](DEV-TASK-012-workspace-lifecycle-discovery.md) | DISCOVERY | **In Review · Authorized** — discovery report delivered; Owner review/acceptance pending |
-| [DEV-TASK-013 — Design Repository and Task Workspace Lifecycle](DEV-TASK-013-workspace-lifecycle-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-012 |
+| [DEV-TASK-013 — Design Repository and Task Workspace Lifecycle](DEV-TASK-013-workspace-lifecycle-design.md) | DESIGN | **In Progress · Authorized** — Owner directive 2026-12-12; design/documentation only; DEV-TASK-012 Owner acceptance remains separate |
 | [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-012/013 |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | **In Review · Authorized** — validation evidence recorded; final Task acceptance pending |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | **In Review · Authorized** — migrated documentation awaits independent review |
