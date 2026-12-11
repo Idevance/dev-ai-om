@@ -151,3 +151,45 @@ This addendum supersedes the Linux Runner mainline and LNX-07 state above where 
 - No Runner source, credentials, physical machine, deployment or PR state was changed by this refresh.
 
 The OS-specific integration gaps and Discovery Complete vs Integration Accepted boundary remain as recorded above.
+
+## 2026-12-11 Workspace capability follow-up
+
+This addendum is a read-only source refresh under DEV-TASK-003. It supplements (does not replace) the cross-platform Workspace audit at [IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11](../../cognition/research/IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11.md).
+
+### Pinned source state
+
+- Windows Runner `main`: `1203a07472177485f56e3d086225e2fc8f06b460`.
+- Windows Runner PR #12: OPEN / unmerged, head `cdc3ced4ed5f099aec293b554f8f470103e0ecb8`; exact-head CI run `48735410333` SUCCESS. This is a proposal branch, not mainline capability.
+- Linux Runner `main`: `59380b34a1fdeb2d187099718250fb8d8927a37e`; no newer default-branch commit was found in the live commit query.
+
+### Linux source-level finding
+
+Reviewed the current Linux mainline `src/execution.rs`, `src/cgroup.rs`, `tests/execution_orchestration.rs`, README, plan and CLI Agent architecture:
+
+- `ExecutionParams.evidence_dir` is documented as the absolute directory for identity evidence and captured output logs. It is an evidence destination, not a Workspace identity or Workspace provisioning abstraction.
+- `ExecutionContainment` and `ExecutionCgroup` manage per-execution process containment. The cgroup module explicitly limits itself to child cgroups beneath a delegated Runner subtree; it does not launch processes and does not claim containment until the separate launch barrier verifies attachment.
+- The current execution core has durable containment journal/reconciliation and real cgroup v2 acceptance evidence. These are process/containment capabilities and must not be represented as Workspace creation, retention or deletion.
+- In the inspected Linux `src/` and `tests/` tree, no profile/delivery Workspace manager, Workspace ownership/claim, replay reuse, Workspace cleanup/retry journal, or Git clone/checkout/worktree lifecycle was found.
+- The execution launch working directory/evidence directory must not be conflated with a Runner-managed, identity-bearing Workspace. A caller-supplied working directory alone does not prove that Runner created, owns, isolates, or may delete it.
+
+### Cross-platform disposition
+
+| Concern | Windows Runner | Linux Runner |
+|---|---|---|
+| Process containment lifecycle | Implemented; Job Object based | Implemented in process core; cgroup v2 acceptance merged |
+| Local Workspace provisioning | Basic profile/delivery directory preparer on main | Not found in inspected mainline |
+| Failed pre-admission Workspace rollback | Unsafe behavior removed in PR #12 proposal; PR not merged | No corresponding Workspace rollback path found |
+| Workspace ownership/claim and replay contract | Not established | Not found |
+| Git clone/checkout/worktree lifecycle | Not found | Not found |
+| Durable Workspace journal/reconciliation | Not found | Not found |
+
+### Engineering conclusion
+
+1. Keep process/containment, Workspace, and Evidence/journal as separate lifecycle objects. Releasing a verified-empty process slot does not imply that a Workspace is deletable; an evidence directory is not automatically a Workspace.
+2. Do not copy Windows' current directory reuse behavior into Linux as a cross-platform contract. Linux has no matching Workspace implementation, and Windows PR #12 is still unmerged.
+3. Do not start Linux Workspace implementation by inventing a parallel policy. First obtain an Owner-approved cross-platform semantic contract covering identity, create/reuse/replay, ownership/claim, partial preparation failure, retention holds, deletion authorization, retry/quarantine, and evidence separation.
+4. Keep Git clone/worktree, base commit/branch, dirty-state evidence, multi-repository layout, TTL, automatic recursive cleanup, protocol/API/DB changes and same-Computer concurrency out of this discovery addendum.
+
+### Evidence limits
+
+This is a GitHub default-branch static source/documentation review. No Linux host build, test suite, systemd service acceptance, filesystem fault injection, or physical-host operation was run in this follow-up. The successful CI and real cgroup acceptance references above are existing repository evidence, not tests rerun by this addendum. No Runner source, branch, PR, CI configuration, credentials, daemon, deployment or runtime state was changed.
