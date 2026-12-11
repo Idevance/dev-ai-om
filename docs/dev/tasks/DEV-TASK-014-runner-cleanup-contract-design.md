@@ -1,6 +1,6 @@
 # DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol
 
-- Status: **In Progress**
+- Status: **In Review**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
@@ -8,7 +8,7 @@
 - Targets: AI-PM ↔ Runner contract (SEM coordination where evidence requires)
 - Authorization: **Authorized** — Owner directive `go` on 2026-12-12; design/documentation only in `dev-ai-om`; no code changes, protocol freeze, physical cleanup, merge, release or deployment
 - Last Updated: `2026-12-12`
-- Execution Links: [DEV-TASK-012 discovery](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [DEV-TASK-013 lifecycle design V1](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); protocol design deliverable pending
+- Execution Links: [Design V1](../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.md); [Result archive](../../result/DEV-TASK-014/README.md); [DEV-TASK-012 discovery](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [DEV-TASK-013 lifecycle design V1](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
 
 ## Objective
 
@@ -70,3 +70,4 @@ Implementation and protocol adoption require separate owner-approved Tasks after
 
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
 - 2026-12-12: Owner directive `go` activates DEV-TASK-014 as **In Progress · Authorized**, limited to cleanup authorization/protocol design and documentation in `dev-ai-om`. DEV-TASK-012/013 remain separately In Review; their proposals are inputs, not approved runtime contracts. No implementation, protocol freeze, physical cleanup, merge, release or deployment is authorized.
+- 2026-12-12: Design V1 delivered at `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.md` (commit `237673b424b3fee7748cc25b24c0efc329f25969`); result archived at `result/DEV-TASK-014/README.md` (commit `c0db1098613e81be36195d1773f6dbec74c1cd7d`). Task moved to **In Review** for Owner decisions; implementation and protocol freeze remain unauthorized.
