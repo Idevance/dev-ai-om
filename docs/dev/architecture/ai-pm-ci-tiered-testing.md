@@ -11,8 +11,8 @@
 | 层级 | 名称 | 触发 | 内容 | 载体 |
 |---|---|---|---|---|
 | L0 | Quick CI | 每次 PR/push 提交 | triage 变更影响分析 + docs-only 检测（<1 分钟） | ci.yml `triage` job |
-| L1 | Impact CI | PR 且 tier=1 | 受影响 crate 闭包的 fmt/check/clippy + **闭包全量测试** + Windows 闭包编译 + 前端全步骤 | ci.yml `rust-quick` / `rust-tests-affected` / `windows-affected` / `frontend` |
-| L2 | Full CI | PR 且 tier=2；master push；手动 dispatch | 原 PA-08 全套：workspace check/clippy、archive + 4 shard 全量 2,095 测试、全量 doctests、Windows、promtool、迁移唯一性 | PA-08（作业原样，经 workflow_call 调用） |
+| L1 | Impact CI | PR 且 tier=1 | 受影响 crate 闭包的 fmt/check/clippy + **闭包全量测试** + Windows 闭包编译；前端按独立 workflow 的路径过滤执行 | ci.yml `rust-quick` / `rust-tests-affected` / `windows-affected`；`frontend-ci.yml` |
+| L2 | Full CI | PR 且 tier=2；命中 PA-08 push(master) paths 的提交；手动 dispatch | 原 PA-08 全套：workspace check/clippy、archive + 4 shard 全量测试、全量 doctests、Windows、promtool、迁移唯一性 | PA-08（作业原样，经 workflow_call 调用） |
 | L3 | Release CI | 发布前（Owner 触发） | 全量 + 迁移 dry-run + 真远端 e2e_flow + 外部契约兼容 | **未实施**（见 §7） |
 
 任务定义的 L0"快速单元测试"在 Rust 侧不可行（pm-ai 等连 lib 单测都依赖 PostgreSQL，见审计 §7），故 Rust 的"快速"层 = 闭包全量测试（L1）；L0 实现为纯 triage 分流。前端单测全 mock 无后端依赖，前端保持全量单测（234 文件），不做子集筛选。
@@ -29,8 +29,9 @@
 | `crates/**`、`apps/**` | crate 归属 + 反向依赖闭包（含 dev-deps 契约边）→ tier 1 |
 | 闭包 ≥6 crate | 升 tier 2（分片全量比单 job 闭包测试更快更全，如 pm-domain → 8 crate、kb-pc-contracts → 7 crate） |
 | 权限/审计/认证敏感源文件（audit/auth/permission/security/iam/credential） | 升 tier 2 |
-| `policies/**` | tier 1 无闭包（PA-07 定向回归自触发，现状不变） |
-| `ai-frontend/**`、前端 gate 脚本（check-prism/i18n/viz） | 前端标志 → frontend job（步骤与原 frontend-ci 完全一致） |
+| `policies/ai-pm-ai-lead-v2.yaml` | tier 1 无闭包（唯一白名单；由 PA-07 自身 pull_request paths 定向触发） |
+| 其他 `policies/**`（含新增/删除） | tier 2（不在 PA-07 白名单内，避免空闭包且无实际验证） |
+| `ai-frontend/**`、前端 gate 脚本（check-prism/i18n/viz） | 独立 `frontend-ci.yml` 按 PR/push 路径过滤执行完整前端门禁，不依赖 Rust tier 判定 |
 | `scripts/`（本地测试工具）、`docs/` | 无 CI 范围影响（tier 0 贡献） |
 | 根级 docs/资产（README.md、plan.md 等） | tier 0 |
 | **无法识别的路径 / crate 增删 / 分析失败** | **tier 2（fail-safe 只放宽不收窄）** |
@@ -46,11 +47,11 @@
 
 ## 4. 完整覆盖保障（防漏测论证）
 
-1. **单一套件定义**：tier 2 直接 `uses:` PA-08（workflow_call），作业命令零复制零漂移；PA-08 的 push(master) 与 dispatch 触发原样保留——**合并后 master 永远全量**。
+1. **单一套件定义**：tier 2 直接 `uses:` PA-08（workflow_call），作业命令零复制零漂移。PA-08 的 push(master) 按 paths 过滤：与 Tier 2 可枚举高风险路径集合逐项一致；命中这些路径的合并提交会再次执行完整 PA-08，docs-only 等不在验证范围内的变更不触发。workflow_dispatch 保留。
 2. **闭包完整性**：反向依赖闭包包含普通与 dev-dep 边，依赖方的集成/契约测试二进制全部进入执行集（S1 实测：改 pm-mcp → pm-api 测试执行）。
 3. **fail-safe**：未知路径、crate 增删、分析异常一律 tier 2；triage job 失败则整个 CI 失败（不会静默放行）。
 4. **高风险扩展**：迁移/权限/审计/公共接口/workflow/依赖图变更强制 tier 2（任务特殊规则 1–7 全覆盖）。
-5. **验证矩阵**：`scripts/ci/impact_verification.py` 14 案例（含任务要求的 9 行场景表）本地实测 **14/14 PASS**（2026-12-11）；脚本自身变更触发 tier 2 全量自证。
+5. **验证矩阵**：`scripts/ci/impact_verification.py` 22 案例（含 rename/move、删除/移出 workspace、PA-07 白名单及未覆盖 policy、陈旧锁失败）本地实测 **22/22 PASS**；另对真实 workflow 路由与 3,792 个跟踪文件执行静态覆盖扫描，路由/覆盖问题为 0。脚本自身变更触发 tier 2 全量自证。
 6. 不删任何测试、不忽略 q10/e2e、不降断言、fast profile 仍仅限本地内环、无 continue-on-error、无伪造成功状态（job 跳过仅发生在"完整套件正在运行"或"docs-only 无需验证"两种情形，triage summary 逐条说明）。
 
 ## 5. 性能对比（实测）
@@ -77,9 +78,9 @@
 
 ## 6. 已实施 / 未实施
 
-已实施（PR #58，Draft，head `47f4e592`，3 commits，全部为 CI 配置/脚本，零产品代码）：
-- ci.yml（triage + tier1 四作业 + tier2 workflow_call）；PA-08/frontend-ci 触发迁移（作业不动）；impact_analysis.py；rustfmt_changed.py；impact_verification.py（14/14 PASS）；sccache hosted-runner 修正（`CARGO_BUILD_RUSTC_WRAPPER: ""`）。
-- CI 自证：run 48725661195 **SUCCESS**——triage 23s 判 tier=2 正确（本 PR 改 .github/**），PA-08 五类作业经 workflow_call 全绿，tier-1 作业正确 skipping。
+已实施（PR #58，Draft；当前复核 head `42ffefd012fc67a7fa54baff14f73765bacba59a`）：
+- ci.yml（triage + tier1 affected-closure 作业 + tier2 workflow_call）；PA-08 master push paths 与 Tier 2 可枚举路径对齐；frontend-ci 独立按路径触发；impact_analysis.py（`--no-renames`、PA-07 动态白名单、Cargo metadata `--locked`）；rustfmt_changed.py；impact_verification.py（22/22 + 路由/覆盖扫描）；sccache hosted-runner 修正（`CARGO_BUILD_RUSTC_WRAPPER: ""`）；前端 lint/format 修复及内部 npm registry 地址更新。
+- CI 自证：run `48770395258`（CI Tiered）与 `48770395254`（Frontend CI）均 **SUCCESS**，对应 head `42ffefd0`；triage 判 tier=2，PA-08 完整套件成功，Tier 1 affected-closure 作业按预期跳过，Frontend CI 成功。
 
 未实施（按优先级）：
 1. **L3 Release CI**：完整系统回归 workflow（含迁移 dry-run、真远端 e2e_flow、外部契约兼容检查）——需 Owner 定义发布流程接线与内网 runner/SSH key 供给。
@@ -95,11 +96,12 @@
 - **闭包正确性依赖 cargo metadata**：rename/optional 依赖经 `dependencies[].name` 归一，已含 dev 边；若未来出现 build-dep-only 的隐式耦合（proc-macro 等），cargo metadata 仍可见（build-dep 同样在 dependencies 列表），风险低但存在；验证矩阵 S1/S6/S10 锁定典型形状。
 - **nextest archive `-p` 子集**：与 `--workspace` 同一 archive 机制，风险主要在首次真实运行（PR #58 已验证 workspace 路径；`-p` 子集路径待首个 tier-1 PR 实测）。
 - **triage 与 PA-08 判定不一致的残留面**：PA-08 PR 直接触发已移除，PR 全量只由 triage 驱动；triage 脚本缺陷=分级缺陷，故脚本自身变更强制 tier 2（规则表第 3 行）。
+- **master push 的 fail-safe 残余**：新增的未知顶层路径无法由 GitHub `paths` 过滤器用 catch-all/否定规则可靠覆盖。当前已登记 8 个已知残余前缀；兜底为 PR 侧 fail-safe Tier 2、`workflow_dispatch` 手动全量及发布前 Release 回归。新增未知前缀会使验证脚本失败，要求显式决策；不宣称 master push 对任意未知路径全覆盖。
 - **frontend runner**：frontend job 在 runner 恢复前会 QUEUED（与现状 frontend-ci 相同，非新增风险）。
 
 ## 8. 后续改进建议
 
-1. Owner 确认后合入 PR #58 并同步 required checks；观察 2–4 个真实 PR 的 tier-1 实测耗时后回填本档。
+1. Owner 完成 PR #58 最终验收后再决定是否合入，并按实际分级 check 名核对 required checks；观察 2–4 个真实 PR 的 tier-1 实测耗时后回填本档。
 2. L3 Release workflow 立项（建议 `workflow_dispatch` + tag 触发，产物 = 全量绿 + 迁移 dry-run 报告 + e2e_flow 真远端证据）。
 3. 修复或替换 frontend self-hosted runner（hosted 无法访问内部 Verdaccio，替换需镜像代理方案，需 Owner 决策）。
 4. 长期：doctests 并入 archive job（省一个 postgres job）；PA-07 并发组；闭包-分片混合（tier1 宽闭包用 2 shard）——均待基线数据支持后再动。
