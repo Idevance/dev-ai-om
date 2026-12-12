@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-056`
 - Goal: `DEV-GOAL-001`
 - Type: REVIEW + ANALYSIS + DOCUMENTATION
-- Status: **Proposed**
-- Authorization: **Not Authorized** — task registration and design approval do not authorize execution
+- Status: **In Progress · Authorized (read-only analysis and documentation)**
+- Authorization: **Authorized (bounded read-only analysis/documentation only)** — Owner replied `ok` on 2026-12-12 to the explicit recommendation to start DEV-TASK-056. This does not authorize external contact, assignment, implementation, schema/API changes, tests, host operations, filesystem mutation, protocol freeze or destructive action.
 - Last Updated: `2026-12-12`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
 - Execution Links: None — not yet dispatched
@@ -62,9 +62,9 @@ Close WS-0 by obtaining explicit contract-owner ratification for the exact cross
 
 ## 8. Authorization boundary
 
-- Authorized actions: Task registration only. No execution actions are currently authorized.
+- Authorized actions: Read-only inspection of current repository contracts; reconcile source evidence; prepare/update WS-0 conformance and ratification records in `dev-ai-om` documentation. No external contact or assignment.
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing.
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created. This authorizes registration only, not execution.
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline, followed by `ok` in response to the explicit recommendation to start DEV-TASK-056. Interpreted narrowly as read-only analysis/documentation for WS-0.
 - Stop conditions: Any owner role lacks explicit designation; contract owners disagree on identity/event/proof semantics; platform capability is asserted without evidence; or resolution requires a new Owner decision.
 
 ## 9. Execution and evidence
@@ -76,6 +76,7 @@ Close WS-0 by obtaining explicit contract-owner ratification for the exact cross
 ## 10. Status log
 
 - 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
+- 2026-12-12: Owner replied `ok` to starting WS-0. Status advanced to **In Progress · Authorized (read-only analysis/documentation)**. Five contract-owner designations and ratifications remain pending; no external notifications or assignments were made.
 
 ## 11. Completion / closure
 
