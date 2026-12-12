@@ -41,6 +41,28 @@ Resolve the recorded authority ambiguity for `POST/DELETE /v1/pm/task-runs/{run_
 - ACP-07 design describes the endpoint as “Lead/Approver” but does not, in the inspected excerpt, define the role source precisely.
 - DEV-DECISION-005 freezes channel discrimination and TrustedHuman/ExplicitGrant semantics; this Task does not reopen it.
 
+## 4.1 Source findings — verified 2026-12-12
+
+- Historical ACP-07 design `docs/scenarios/s03/ui/acp/smark-pm-s03-acp-slice-design-acp06-07-joint-v1.md` §3.3 says the authorizer is the Project Lead or a specifically authorized Approver.
+- The later V1.3.1 continuation design §9.3 repeats “Project Lead; or project explicitly authorized Approver”. Its older A3 implementation model used `project_member.role='owner'` as Lead plus `core.approver_grant` as Approver.
+- The Greenfield implementation no longer has that old A3 model: `crates/pm-application/src/approver.rs` now documents that the old Lead/Approver dual track and `core.approver_grant` were removed with migration 0064; the current knowledge-governance helper is active human owning-Team membership.
+- Current ACP-07 REST guard in `apps/pm-api/src/pm_runs.rs::ensure_authorization_manager` allows either `ctx.team_role == Some("owner")` (resolved from the target run's Project owning Team) or `core.project_member.role='owner'` via `RunRepo::is_project_owner`. It does not resolve an explicit Approver grant. Its local variable `is_admin` is actually the owning-Team role, not a Tenant Admin.
+- DEV-TASK-045/049 Owner-approved rule says Project Member Owner is responsibility-only and does not grant Project administration, including execution-policy administration. Whether a per-Run ACP-07 deadline re-authorization is the same protected administration category has not been explicitly stated.
+- DEV-TASK-051's test/acceptance path preserves “interactive tenant owner / project owner”. That implementation contract conflicts with the later Team-wide ownership boundary unless “project owner” is deliberately defined as a narrow ACP-07 Lead exception. No such explicit exception was located in the consulted records.
+
+**Coordinator assessment:** this is a real policy/contract reconciliation item, not proof that the current implementation is automatically wrong. The legacy “Lead/Approver” language cannot be copied literally because the old `approver_grant` source was removed. A narrow owning-Team Owner-only rule is the least expansive fit for a protected Run deadline extension and DEV-TASK-045/049; Project Member Owner should not be treated as a general admin. Owner confirmation is still required before code changes.
+
+### Candidate decision matrix
+
+| Caller | Current PR #55 behavior | Coordinator recommendation (pending Owner) |
+|---|---|---|
+| TrustedHuman, owning-Team Owner | Allow | Allow |
+| TrustedHuman, ordinary owning-Team Member | Deny | Deny for protected deadline re-authorization |
+| TrustedHuman, Project Member Owner but not owning-Team Owner | Allow | Deny; responsibility row alone is not authority |
+| TrustedHuman, legacy explicit Approver | No current active grant source found | Do not recreate legacy grant/RBAC without a separate design decision |
+| ExplicitGrant / API key / service / unknown | Deny (handler + service CallerScope) | Deny |
+| Cross-tenant / hidden Run | 404 | 404 |
+
 ## 5. Deliverables
 
 1. Source-backed comparison of the four governing records and current implementation.
