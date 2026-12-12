@@ -38,9 +38,11 @@ It specifies immutable Base SHA snapshots, per-Run writable isolation, explicit 
 
 This is a source-informed architecture proposal based on DEV-TASK-012 static discovery. No target repository code, API, protocol or database was changed. No tests, Git operations, host operations, filesystem cleanup or destructive actions were run. The proposal is not an approved runtime contract and grants no implementation, merge, release or deployment authority.
 
-## Next gate
+## Owner decision and next gate
 
-Owner review of the design and the six decisions above. DEV-TASK-014 cleanup authorization/protocol design remains separately gated and is not activated by this delivery.
+Owner approved all six lifecycle decisions on 2026-12-12 through [DEV-DECISION-PACKAGE-006](../../docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), together with the seven dependent cleanup decisions and cross-task consistency rules. Design V1 has been updated to record the accepted baseline.
+
+Next gate: exact-blob consistency review against DEV-TASK-014 V1.3 and the approved package. This approval does not authorize implementation, runtime contract changes, tests, destructive Git/filesystem operations, cleanup, merge, release or deployment.
 
 
 ## Consolidated Owner decision package
@@ -48,3 +50,8 @@ Owner review of the design and the six decisions above. DEV-TASK-014 cleanup aut
 - [DEV-DECISION-PACKAGE-006 — Workspace Lifecycle and Cleanup Protocol Decisions](../../docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 - Consolidates the six lifecycle choices with the seven dependent cleanup-protocol choices, including recommended defaults, responsibility boundaries and cross-task consistency rules.
 - Status: recommendation only; Owner disposition required. DEV-TASK-013 remains In Review. No implementation or runtime contract change is authorized.
+
+
+## Owner approval record — 2026-12-12
+
+Disposition: **APPROVED**. Scope: D13-1…D13-6 and cross-task consistency rules. Result: accepted design baseline; DEV-TASK-013 remains In Review pending exact-blob consistency review and remaining platform/security gates. No implementation authority added.
