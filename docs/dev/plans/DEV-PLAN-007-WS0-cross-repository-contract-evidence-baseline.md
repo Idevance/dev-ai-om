@@ -253,3 +253,14 @@ Until then WS-0 is **mapping complete / ratification blocked**. WS-1 and WS-2 ma
 This artifact does not change DEV-TASK-013/014 Owner decisions and does not amend their accepted design text. In particular, it records the semantic mismatch in sem_released_at for an explicit Owner resolution; it does not silently redefine that field.
 
 No code or schema was changed in ai-pm, sem, window-runner or linux-runner. No tests, host operations, filesystem mutations or physical cleanup were performed. No implementation Tasks were created or activated. Protocol freeze, merge, release and deployment remain separately unauthorized.
+
+
+## 12. Owner resolution package prepared — 2026-12-12
+
+Prepared [WS-0 Owner Resolution Package](./DEV-PLAN-007-WS0-owner-resolution-package.md), commit `2f4227a616a75bb78a60a7905d249dcf21a0fa75`.
+
+The package provides recommended dispositions and acceptance evidence for OR-01 through OR-09. OR-08 is explicitly identified as already decided by DEV-DECISION-PACKAGE-006 D14-7; it is not presented as a new approval request. All other proposed resolutions remain unapproved pending Owner/contract-owner disposition.
+
+The recommendations clarify canonical resource identity/generation, ownership and fencing scopes, SEM release-completion evidence, OS-specific process-empty proof, cleanup event family, reservation/claim/journal IDs, event ordering/ACK, and metadata-only disposition of the legacy reclamation ledger.
+
+No implementation Tasks or source changes were created. WS-0 remains mapping complete / ratification blocked.
