@@ -10,7 +10,7 @@
 - Execution Links: None — not dispatched
 - Result Directory: `result/DEV-TASK-056/` — 仅在产生需归档的执行证据时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 exact text Owner-approved blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current decision-record blob `49e7fd34b4fe831d83c4f466923ca267eb5793c9`, commit `b46dbd8a2a0c6b195ba5e021b5cd8e66b1c232b6`); DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
+- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 exact text Owner-approved blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current decision-record blob `d2e5bde25d85fb08e3af7350060f5fe78b0e83c1`, commit `d8e7b878d9903add721ca731b67cf395f77ce1cc`); DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
 
 ## 1. Objective
 
