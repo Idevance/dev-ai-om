@@ -812,7 +812,7 @@ The six upstream DEV-TASK-013 lifecycle decisions and cross-task consistency rul
 # V1.3.1 normative amendments — DEV-REVIEW-023 R-1…R-16
 
 - Revision date: 2026-12-12
-- Status: **Proposed bounded text amendment; derived from independent review DEV-REVIEW-023 against V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; pending Owner review of this exact revision.**
+- Status: **Owner-approved bounded text amendment; exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` approved 2026-12-12; not protocol-frozen.**
 - Precedence: This section and the explicit V1.3.1 edits above are normative for this revision and supersede conflicting V1.3 wording. Unchanged V1.3 clauses and the Owner-approved DEV-DECISION-PACKAGE-006 / -007 semantics remain in force.
 - Boundary: No OR-01…OR-09 technical decision is redefined. This amendment does not freeze a wire protocol, authorize implementation, tests, host operations or physical cleanup.
 
