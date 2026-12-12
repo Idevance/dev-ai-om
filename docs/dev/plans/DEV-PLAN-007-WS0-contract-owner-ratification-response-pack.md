@@ -168,7 +168,7 @@ A terminal failure must never be normalized to success by retry, NotFound, stale
 
 ```text
 审阅对象：
-- 统一契约版本 / 精确 commit / blob：V0.1 / commit `5ae291595191a0b611f3433312a0feb937ebe9e3` / blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`
+- 统一契约版本 / 精确 commit / blob：V0.1 / commit `0160745e8fa7885ecd86c3d40723f756d7d64bb3` / blob `0efc1678941e95e1326a5c81fed62891b0577cd4`
 - DEV-REVIEW-023 与 V1.3.1 修订范围：
 
 Owner disposition：ACCEPT | ACCEPT WITH CHANGES | REJECT
@@ -192,7 +192,7 @@ Owner 补充说明：
 
 ## 6. 统一确认与关闭条件
 
-WS-0 统一 Owner 确认的精确审阅对象为 [V0.1 logical contract candidate](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `5ae291595191a0b611f3433312a0feb937ebe9e3`，blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`。
+WS-0 统一 Owner 确认的精确审阅对象为 [V0.1 logical contract candidate](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `0160745e8fa7885ecd86c3d40723f756d7d64bb3`，blob `0efc1678941e95e1326a5c81fed62891b0577cd4`。
 
 WS-0 可提交 Owner 作最终确认，须满足：
 
@@ -222,7 +222,7 @@ Owner approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit
 
 ## 9. V0.1 unified logical contract candidate — 2026-12-13
 
-The exact review target is [DEV-PLAN-007-WS0 unified cross-repository logical contract candidate V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), commit `5ae291595191a0b611f3433312a0feb937ebe9e3`, blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`.
+The exact review target is [DEV-PLAN-007-WS0 unified cross-repository logical contract candidate V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), commit `0160745e8fa7885ecd86c3d40723f756d7d64bb3`, blob `0efc1678941e95e1326a5c81fed62891b0577cd4`.
 
 The candidate consolidates OR-01/02/05/06/07 without changing their approved authority split. It adds explicit logical details for resource registration/provisioning, generation transitions, overlapping-scope exclusion, ID uniqueness/lifecycle, message envelope/producer stream, durable Inbox, atomic consume and read-only reconciliation. These refinements are presented for the Owner's unified confirmation; they are not yet approved and do not freeze wire serialization.
 
