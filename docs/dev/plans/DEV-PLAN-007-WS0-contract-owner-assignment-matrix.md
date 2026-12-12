@@ -5,7 +5,7 @@
 - Unified confirmation record: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Response aid: [WS-0 统一 Owner 确认材料](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
 - Evidence register: [WS-0 跨仓库证据报告](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
-- Status: **技术边界映射已建立；待统一 Owner 确认最终契约**
+- Status: **V1.3.1 文本已获 Owner 批准；组件证据已刷新；统一跨仓库契约确认待完成**
 - Governance: **Idevance 为一人公司；唯一人类 Owner 拥有最终确认权。无需五名组件负责人、五份签署或独立人员任命。**
 - Authorization: 文档和只读证据整理。无外部通知、代码实现、API/DB 变更、测试执行、主机操作、物理清理、协议冻结、合并、发布或部署授权。
 
@@ -64,11 +64,26 @@
 ## 5. 当前状态
 
 - OR-01…OR-09：Owner 已批准，技术语义不因本矩阵而改变。
-- DEV-REVIEW-023：独立评审结论 CHANGES_REQUIRED；V1.3.1 已纳入有界修订提案。
-- R-1：Git 内容保护维度缺口，必须在协议冻结前修订。
-- R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据，阻塞 WS-3/WS-4 破坏性实现。
-- OR-03：必须落实独立的 SEM release-completion evidence；现有 `sem_released_at` 不可作为完成证明。
+- DEV-REVIEW-023：独立评审结论 CHANGES_REQUIRED；Owner 已批准精确 V1.3.1 文本 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`，当前记录 blob 为 `49e7fd34b4fe831d83c4f466923ca267eb5793c9`。
+- R-1：设计文本已修订并获批准；当前 Git adapter 尚未证明 stash/reflog/in-progress-operation/linked-worktree topology 的完整盘点能力。
+- R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据；Job Object/cgroup 只证明进程 containment，阻塞 WS-3/WS-4 破坏性实现。
+- OR-03：独立 SEM release-completion evidence 尚未实现；当前 SEM 仍返回 202 + `release_requested`，AI-PM `sem_released_at` 仍记录 request disposition。
 - 其余 R-3…R-16 与场景 56–67：按 V1.3.1 追踪。
 - **无五方人事指派待办。** 待办是完成证据映射并提交唯一 Owner 统一确认。
 
 历史说明：旧版矩阵中的“五个 contract-owner 任命/签署”流程已由 Owner 的一人公司治理决定取代；保留五个技术边界，不保留五个审批岗位。
+
+
+## 6. 2026-12-12 当前默认分支源码快照
+
+| 技术边界 | 默认分支 HEAD | 已检查的关键 blob | 结论 |
+|---|---|---|---|
+| AI-PM | `Idevance/ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34` | `workspace_reclamation.rs@f430ed9e`; `sem_execution.rs@fd2da676`; `run_executor.rs@850b28ec`; `sem_dispatch.rs@3d320513`; `workspace.rs@c978a05a` | 无新 canonical resource ID/generation 与 cleanup authorization contract；旧 ledger 仍 staging repository_mirror；SEM 字段按 request acceptance/NotFound 记账；Git adapter 无 R-1 完整 inventory。 |
+| SEM | `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `execution_api.rs@07022357` | release endpoint 写入 `release_requested` 并返回 202 acceptance；未提供 OR-03 terminal release-completion evidence。 |
+| Windows Runner | `Idevance/window-runner main@1203a07472177485f56e3d086225e2fc8f06b460` | `WindowsProcessContainment.cs@ce255e24`; `FileSystemWorkspacePreparer.cs@93d77ed1` | Job Object 可查询进程成员；现有 discard helper 是 lexical path guard + recursive delete，不证明 per-resource writer exclusion 或 handle non-escape。 |
+| Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
+| Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
+
+精确行级定位、完整 blob SHA 和非破坏性平台能力证据计划见 [DEV-TASK-056 当前源码刷新报告 §8](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
+
+**证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
