@@ -155,3 +155,12 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 - Main finding: AI-PM `sem_released_at` currently records Platform confirmation of a release request to SEM (set after SEM port Ok or NotFound). It is not proof of SEM execution release completion and is not Runner process-empty or filesystem-cleanup evidence. The SEM draft defines separate release-status and unbound-release-applied events.
 - Additional unresolved contract items: resource ID/generation issuer; owner-generation/fencing semantics; cleanup claim/attempt identifiers; cleanup message/event transport; exact process-empty evidence; legacy mirror-ledger disposition.
 - Scope: read-only cross-repository source/document review. No code, migrations, tests, host operations, filesystem mutation, physical cleanup or protocol freeze.
+
+
+## WS-0 Owner Resolution Package — 2026-12-12
+
+- Artifact: [WS-0 Owner Resolution Package](../../docs/dev/plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
+- Commit: `2f4227a616a75bb78a60a7905d249dcf21a0fa75`
+- Contains OR-01..OR-09 proposed resolutions with recommended disposition, authority boundary and acceptance evidence.
+- OR-08 reaffirms existing Owner-approved D14-7 scope; it is not a new decision request.
+- Status: **Proposed / Not approved**. WS-0 remains ratification blocked. No implementation authorization is implied.
