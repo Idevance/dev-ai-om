@@ -1,6 +1,6 @@
 # DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol
 
-- Status: **In Review · Owner decisions accepted; consistency review in progress**
+- Status: **In Review · Owner-approved formal implementation design baseline; platform/contract gates tracked in DEV-TASK-056…063**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
@@ -110,3 +110,6 @@ Implementation and protocol adoption require separate owner-approved Tasks after
 - 2026-12-12: Prepared [WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md), commit `2f4227a616a75bb78a60a7905d249dcf21a0fa75`. OR-01..OR-09 provide proposed cross-repository resolutions and acceptance evidence. OR-08 only reaffirms the existing D14-7 resource-scope decision. All new proposals remain unapproved; WS-0 is still ratification blocked. No implementation Task or code change was created.
 
 - 2026-12-12: Owner approved all WS-0 Owner Resolution Package recommendations OR-01…OR-09; decision recorded in [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). WS-0 mapping baseline reconciled to the approved logical authority model. Cross-repository contract-owner ratification, exact schema/evidence acceptance, independent security review and platform capability validation remain pending. This approval does not authorize protocol freeze, source/DB/API changes, tests, host operations, physical cleanup, merge, release or deployment.
+
+
+- 2026-12-12: Owner confirmed DEV-TASK-013/014 design as the formal implementation design baseline and requested registration of the implementation workstreams. DEV-TASK-056…063 now represent WS-0…WS-7. All child Tasks are **Proposed / Not Authorized**; this design acceptance and Task registration do not authorize implementation, API/DB changes, tests, host operations, physical cleanup, protocol freeze, merge, release or deployment. Current platform evidence still records V1.3 cleanup capability as **NOT DEMONSTRATED**.
