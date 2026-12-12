@@ -654,3 +654,17 @@ V1.2 is a remediation proposal for DEV-REVIEW-018, not a self-approved closure. 
 No existing Runner is claimed to meet these capabilities. Until platform evidence exists, resources that cannot prove mutation exclusion and hard-link boundary completeness remain ineligible for automated cleanup.
 
 No code, API/DB migration, wire protocol, protocol freeze, physical cleanup, TTL policy, merge, release or deployment is authorized by this revision.
+
+
+### J.5 Handle/descriptor non-escape requirement
+
+Filesystem ACLs/permissions and process-containment emptiness do not revoke an already-open writable handle or descriptor. Therefore the resource boundary must also prevent write-capable handles/descriptors from escaping the contained execution:
+
+1. The execution sandbox must prevent inheritance, duplication, broker transfer, IPC/SCM_RIGHTS transfer, or any equivalent passing of writable file/directory handles to a process outside the exact execution containment.
+2. Any Runner broker or helper that legitimately holds such a handle is part of the trusted resource boundary and must participate in the same exclusive claim, quiescence and journal protocol. It must close all writable handles before the final inventory.
+3. A process outside the containment that may hold a writable handle, or an execution model that cannot prevent/attribute handle transfer, makes the resource ineligible for automated cleanup.
+4. The protocol must not rely on host-wide handle enumeration as a substitute for preventing handle escape. If the implementation cannot enforce non-escape, it must refuse and retain the resource.
+
+Add this requirement to both Windows and Linux capability evidence: Windows handle inheritance/duplication and broker behavior must be constrained; Linux descriptor inheritance and descriptor passing over IPC (including SCM_RIGHTS) must be constrained. The exact enforcement mechanism is an implementation/security-review decision, but absence of an enforceable mechanism is a hard capability failure.
+
+Add acceptance scenario 47: a contained process attempts to pass a writable handle/descriptor to an out-of-containment process; transfer is prevented or the resource is refused, and no cleanup begins.
