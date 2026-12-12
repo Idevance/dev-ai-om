@@ -236,14 +236,27 @@ def main():
         parents = src.get(sha, {}).get("parents", [])
         return skip_chain(parents[0]) if parents else None
 
+    def is_ancestor(repo, a, b, label):
+        # git merge-base --is-ancestor accepts exactly two commit arguments.
+        # Exit 1 means "not an ancestor"; any other non-zero exit is an
+        # operational error and must not be silently treated as a false result.
+        result = subprocess.run(
+            ["git", "-C", repo, "merge-base", "--is-ancestor", a, b],
+            capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            return True
+        if result.returncode == 1:
+            return False
+        detail = result.stderr.strip() or f"git exited {result.returncode}"
+        fail(f"{label} ancestry check failed ({a[:8]} -> {b[:8]}): {detail}")
+        return False
+
     def new_ancestor(a, b):
-        return subprocess.run(["git", "-C", args.destination_repo, "merge-base",
-                               "--is-ancestor", a, b], capture_output=True).returncode == 0
+        return is_ancestor(args.destination_repo, a, b, "destination")
 
     def orig_ancestor(a, b):
-        return subprocess.run(["git", "-C", args.source_repo, "merge-base",
-                               "--is-ancestor", a, b, args.source_ref],
-                              capture_output=True).returncode == 0
+        return is_ancestor(args.source_repo, a, b, "source")
 
     hash_re = re.compile(r"\b[0-9a-f]{7,40}\b")
     parent_findings = []  # (nsha, osha, actual_parents, expected_parents, dropped)
