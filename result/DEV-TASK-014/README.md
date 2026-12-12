@@ -10,6 +10,8 @@
 - V1.1 design commit: `3d5f08e277f063678284538e1182edabaa47c539`
 - DEV-REVIEW-017 commit: `16beda181c19a5798e12f0fc062f444724abc808`
 - V1.1 Task update commit: `a1be8ed34c7745212c2da6fc407c5aa0729f566f`
+- Status Board V1.1 update commit: `7bf838c552c2437542d8f12595dfdef184c38c66`
+- Task Register V1.1 update commit: `9b39e6f105595f35e28774b185be371a0fddd8e3`
 
 ## Delivered
 
