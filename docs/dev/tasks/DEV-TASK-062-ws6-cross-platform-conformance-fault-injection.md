@@ -35,7 +35,7 @@ Demonstrate integrated V1.3 lifecycle correctness across AI-PM, SEM, Windows Run
 - Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
 - Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md`, response pack and assignment matrix.
+- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
@@ -59,7 +59,7 @@ Demonstrate integrated V1.3 lifecycle correctness across AI-PM, SEM, Windows Run
 ## 7. Dependencies and risks
 
 - Dependencies: DEV-TASK-057 through DEV-TASK-061; disposable isolated test environments; separate authorization for any host-level destructive test.
-- Risks / blockers: contract-owner ratification, platform feasibility, data-preservation gaps and authorization boundaries; see stop conditions below.
+- Risks / blockers: unified Owner contract confirmation, platform capability sign-off, data-preservation gaps and separate destructive-test authorization; see stop conditions below.
 
 ## 8. Authorization boundary
 
