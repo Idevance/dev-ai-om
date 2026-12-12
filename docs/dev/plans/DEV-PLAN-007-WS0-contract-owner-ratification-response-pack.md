@@ -5,7 +5,7 @@
 - Governing Owner decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
-- Owner assignment proposal: [WS-0 Contract Owner Assignment Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
+- Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
 - Status: **V1.3.1 text approved · Unified cross-repository contract confirmation pending · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
@@ -92,7 +92,7 @@ A terminal release-completion event should carry at least:
 | `evidence_digest/reference` | Producer/SEM | Immutable evidence locator/digest |
 | `observed_at` / `recorded_at` | Producer/SEM | Audit timestamps only; timestamps do not establish event order |
 
-The exact encoding, field names, cryptographic construction, retention and transport are deliberately left for SEM and Runner contract-owner review. This table is not an API schema.
+The exact encoding, field names, cryptographic construction, retention and transport remain subject to evidence reconciliation across SEM and Runner, then one unified Owner confirmation. No separate SEM/Runner human approval is required. This table is not an API schema.
 
 ### 3.5 State outcomes
 
@@ -176,7 +176,7 @@ Owner disposition：ACCEPT | ACCEPT WITH CHANGES | REJECT
 - OR-01…OR-09 是否保持原有技术语义：
 - AI-PM / SEM / Windows Runner / Linux Runner / Repository-Git 证据是否足以支持统一契约：
 - 未解决的冲突与未知项：
-- 是否接受 V1.3.1 文本修订：
+- V1.3.1 精确文本批准状态：已于 2026-12-12 获 Owner 批准（blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`）；本次仅确认统一跨仓库契约：
 - 尚未满足的平台能力/独立安全评审门槛：
 
 明确不包含：
@@ -202,7 +202,7 @@ WS-0 统一确认不等于 protocol freeze。即使 Owner 接受该设计文本�
 
 ## 7. 后续顺序
 
-1. 完成 V1.3.1 精确文本复核和 R-1…R-16 / scenario 56–67 追踪。
+1. V1.3.1 精确文本已获 Owner 批准；核验 R-1…R-16 / scenario 56–67 的证据追踪完整性。
 2. 只读收集 AI-PM、SEM、Windows/Linux Runner 与 Repository/Git 的精确证据。
 3. 分别准备 Windows 与 Linux 非破坏性 capability specification/probe 方案；不触碰真实工作区删除。
 4. 完成后提交唯一 Owner 统一确认。
