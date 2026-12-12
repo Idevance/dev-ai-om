@@ -318,7 +318,7 @@ No code, API/DB schema, wire protocol, physical cleanup, TTL, merge, release or 
 
 # V1.1 normative remediation amendments
 
-These amendments address DEV-REVIEW-017 findings F-1 through F-6. They supersede any conflicting wording in §§4–7, 11–13 above. All unchanged V1 sections remain applicable. This is still a design proposal: it does not freeze wire formats, select the transport topology or token representation, approve DEV-TASK-013's pending lifecycle choices, or authorize implementation.
+These amendments address DEV-REVIEW-017 findings F-1 through F-6 and supersede conflicting wording in §§4–7 and 11–13 above. Later V1.2/V1.3 amendments supersede earlier remediation text where explicitly stated. All historical statements about unresolved Owner choices are superseded by §13 and §R, which record the 2026-12-12 Owner-approved decision baseline. This document remains a logical design baseline, not a frozen wire/API/DB protocol or implementation authorization.
 
 ## A. F-1 — Authorization consumption and revocation linearization
 
@@ -355,7 +355,7 @@ The consume receipt is a bounded, exact-resource execution permit. Once AI-PM co
 
 A recovery continuation is not a second authorization use: it is the same uniquely identified operation, bound to the same durable Prepared record and AI-PM consume receipt. The journal must prevent two concurrent continuations.
 
-### A.4 Token representation remains an Owner choice
+### A.4 Owner-approved V1 token representation
 
 Owner-approved V1 choice: opaque authorization handle with online issuer lookup and atomic consume. Regardless of representation, **atomic consume is online and issuer-authoritative**. A signed token alone cannot prove non-replay or current revocation state and is not an approved V1 fallback. If the AI-PM consume authority is unavailable, new destructive work cannot start.
 
@@ -449,19 +449,20 @@ Add the following to the V1 scenario matrix:
 31. Two Runners or stale owner generations claim the same resource: only the current fenced claimant can proceed.
 32. A consumed permit experiences a local safety change before destructive start: Runner refuses; permit is terminalized and cannot be reused.
 
-## H. Owner decisions retained
+## H. Historical Owner decision alternatives — superseded
 
-The following remain open and are not silently decided by this remediation:
+This section preserves the alternatives recorded during the V1.1 remediation. Its “remain open” wording and candidate options are historical only and are superseded by the Owner disposition in DEV-DECISION-PACKAGE-006 and the resolved decisions in §13 and §R.
 
-1. Transport topology (direct AI-PM↔Runner or SEM relay).
-2. Token representation (signed token or opaque handle), subject to the mandatory online atomic-consume semantics in §A.
-3. Human approval policy for otherwise eligible, unambiguous cleanup (no universal human approval is assumed by this proposal).
-4. Minimum Git preservation capability levels and evidence for ignored files, submodules, LFS, remote divergence and external artifacts.
-5. Whether emergency admission throttling is independently permitted; it never authorizes deletion.
-6. Whether additional resource classes (Repository cache/mirror) are in scope; automated cleanup remains disabled for any class without complete inventory capability.
-7. DEV-TASK-013 lifecycle and identity choices remain proposals until separately accepted.
+The 2026-12-12 Owner-approved V1 baseline is:
+1. SEM is the normal relay behind a transport-neutral logical contract.
+2. Authorization uses an opaque handle with online issuer lookup and atomic consume; no offline signed-token fallback.
+3. AI-PM issuer-side atomic consume is the global linearization point, combined with Runner's durable journal.
+4. Human disposition is required for business exceptions/protected-work decisions, but cannot override technical safety gates.
+5. Git preservation uses conservative declared capability levels; unknown or unsupported evidence means retain.
+6. Disk pressure may throttle admission and raise alerts, but never authorizes deletion.
+7. V1 covers Run Worktrees and Runner execution directories; Repository caches/mirrors are excluded.
 
-The earlier “central consume vs Runner journal” option is no longer an open alternative: the proposed contract requires issuer-authoritative atomic consume plus Runner's durable Prepared/consume/cleanup journal. This is a safety requirement, not a wire-format choice.
+The earlier “central consume vs Runner journal” option is also superseded: issuer-authoritative atomic consume plus Runner's durable Prepared/consume/cleanup journal is the accepted baseline.
 
 ## I. V1.1 review gate
 
@@ -675,7 +676,7 @@ Add acceptance scenario 47: a contained process attempts to pass a writable hand
 # V1.3 normative remediation amendments — DEV-REVIEW-020 F-10/F-11
 
 - Revision date: 2026-12-12
-- Status: Design remediation proposal; not approved, frozen or implementation-authorized.
+- Status: Historical revision status; superseded by the Owner-approved V1.3 design baseline in §R. This amendment remains subject to the no-protocol-freeze/no-implementation boundary.
 - Reviewed findings: DEV-REVIEW-020 F-10 (P2) and F-11 (P2).
 - These amendments supersede conflicting reservation/recovery and hard-link deletion-accounting wording in earlier sections. All unchanged provisions remain applicable.
 
