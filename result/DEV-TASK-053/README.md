@@ -92,3 +92,8 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 - F-4 r4 独立复审 PASS 建议，RUN1/RUN2=0、RUN3=1、Git fatal=2、独立测试 10/10；F-1/F-2 通过；F-3 的 14 skipped 按真实结果记录，不虚报通过。
 - **DEV-TASK-053：ACCEPTED / COMPLETED。**
 - 源前端清理、Frontend CI、发布、部署及生产配置变更仍是独立授权事项，均未执行。
+
+
+## Post-acceptance source cleanup — 2026-12-12
+
+The source cleanup was authorized separately after DEV-TASK-053 migration acceptance and completed through [Idevance/ai-pm PR #60](https://github.com/Idevance/ai-pm/pull/60), merged as `515e2d1c30dd61e7642d45058529b6fb6e503d34`. The migrated `ai-frontend/` tree, frontend-only helper scripts/configuration and obsolete backend-repository frontend workflow were removed (1,236 files / 214,557 lines). The backend source tree remains intact. This does not enable the independent frontend CI or authorize release/publication/deployment. See the [post-migration boundary report](../../docs/dev/reports/ai-pm-frontend-separation-followup-2026-12-12.md).
