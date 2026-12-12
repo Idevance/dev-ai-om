@@ -202,6 +202,7 @@ A failed or unknown gate means retain the resource and report the precise reason
 
 - V1.3 is the Owner-approved design direction; the exact V1.3.1 bounded amendment was Owner-approved on 2026-12-12 against blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`. Neither is a frozen wire/API/database protocol.
 - Current Windows/Linux capability assessment: **V1.3 cleanup NOT DEMONSTRATED**.
+- R-2's separate non-destructive evidence requirements are tracked in [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](./DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md); this plan does not authorize probes, host operations or tests.
 - Windows PR #12 remains open/unmerged and partial.
 - Linux cgroup cleanup is not filesystem cleanup.
 - AI-PM reclamation is metadata-only and requires contract reconciliation before it can authorize physical work.
