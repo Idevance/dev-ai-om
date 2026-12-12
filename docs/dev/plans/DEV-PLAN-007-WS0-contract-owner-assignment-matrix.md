@@ -64,7 +64,7 @@
 ## 5. 当前状态
 
 - OR-01…OR-09：Owner 已批准，技术语义不因本矩阵而改变。
-- DEV-REVIEW-023：独立评审结论 CHANGES_REQUIRED；Owner 已批准精确 V1.3.1 文本 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`，当前记录 blob 为 `49e7fd34b4fe831d83c4f466923ca267eb5793c9`。
+- DEV-REVIEW-023：独立评审结论 CHANGES_REQUIRED；Owner 已批准精确 V1.3.1 文本 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`，当前决策记录 blob 为 `d2e5bde25d85fb08e3af7350060f5fe78b0e83c1`。
 - R-1：设计文本已修订并获批准；当前 Git adapter 尚未证明 stash/reflog/in-progress-operation/linked-worktree topology 的完整盘点能力。
 - R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据；Job Object/cgroup 只证明进程 containment，阻塞 WS-3/WS-4 破坏性实现。
 - OR-03：独立 SEM release-completion evidence 尚未实现；当前 SEM 仍返回 202 + `release_requested`，AI-PM `sem_released_at` 仍记录 request disposition。
