@@ -178,6 +178,8 @@ The six lifecycle decisions in this section are resolved by Owner approval on 20
 
 ## 12. Historical decision list (resolved; retained for traceability)
 
+The alternatives and recommendations below are preserved as decision history only. They are superseded by the accepted choices in §12 above and DEV-DECISION-PACKAGE-006; do not treat these historical recommendations as unresolved or authoritative.
+
 1. Git provisioning owner: dedicated Repository capability/service or Runner adapter. Recommendation: isolate behind a Repository capability contract; select concrete owner after capability comparison.
 2. Branch strategy: unique per-Run attempt branch or temporary branch plus explicit handoff. Recommendation: unique per-Run branch and explicit handoff.
 3. Dirty-work preservation: snapshot/export or mandatory human resolution. Recommendation: human resolution first; design snapshot/export separately.
