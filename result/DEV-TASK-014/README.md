@@ -123,7 +123,7 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 ## Owner-approved V1.3 decision alignment — 2026-12-12
 
 - Owner approved all 13 decisions in DEV-DECISION-PACKAGE-006.
-- V1.3 decision-alignment commit: `3b50ea968ce241a18e58869d83e320ad85c01c59`; current blob: `9665282cb0d20d16bf1162b7f3ab2c29ea8d7b66`.
+- V1.3 decision-alignment commit: `3b50ea968ce241a18e58869d83e320ad85c01c59`; intermediate blob: `9665282cb0d20d16bf1162b7f3ab2c29ea8d7b66`. Decision-resolution commit: `1a234e739f64daae3f68d088e007be73fd4f0562`; current V1.3 blob: `80fdbed52bb9b731f1eb1f079ccf36d9cc4fc9e3`.
 - The alignment records SEM as the normal relay; opaque handle with online issuer lookup/atomic consume as the V1 default; AI-PM issuer-side transaction as the global consume point plus Runner durable journal; human approval for business exceptions/protected-work disposition only; conservative Git preservation capability levels; non-destructive disk admission throttling only; and Run Worktrees/Runner execution directories as the V1 resource scope (caches/mirrors excluded).
 - DEV-REVIEW-021 reviewed the preceding V1.3 blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`, not this post-approval wording-alignment blob. Exact-blob consistency review is therefore still required; DEV-REVIEW-021 remains a bounded design review of the prior blob and is not independent sign-off.
 - Task remains In Review. No protocol freeze, code/API/DB change, tests, host operations, physical cleanup, merge, release or deployment is authorized.
