@@ -1,0 +1,325 @@
+# DEV-PLAN-007 — WS-0 Owner Resolution Package
+
+- Date: 2026-12-12
+- Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
+- Evidence baseline: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Governing decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Governing design: DEV-TASK-014 V1.3
+- Status: **Proposed Owner resolutions · Not approved**
+- Protocol status: **Not frozen**
+- Authorization: Documentation and decision preparation only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
+
+## 1. Purpose
+
+WS-0 source mapping exposed several unresolved cross-repository contract points. This package converts them into explicit, bounded Owner/contract-owner decisions.
+
+Each item includes:
+- recommended disposition;
+- authority boundary;
+- rationale and rejected ambiguity;
+- minimum acceptance evidence;
+- downstream impact.
+
+These recommendations do not amend DEV-DECISION-PACKAGE-006 or DEV-TASK-014 V1.3 until explicitly approved. Existing approved decisions are identified separately from new decisions.
+
+## 2. Decision summary
+
+| ID | Topic | Recommended disposition | Decision state |
+|---|---|---|---|
+| OR-01 | Logical resource identity and generation | AI-PM allocates canonical resource_id/resource_generation; Runner attests local materialization; Git capability remains authority for worktree_id/content lineage | Proposed |
+| OR-02 | owner_generation and fencing_token | Separate ownership epoch from cleanup-claim fencing; AI-PM owns cleanup reservation fencing; SEM binding_epoch remains isolated | Proposed |
+| OR-03 | SEM release completion evidence | Preserve sem_released_at as request disposition; add a distinct authoritative SEM release-completion evidence projection | Proposed |
+| OR-04 | Process/containment-empty proof | OS-specific Runner evidence, authenticated and correlated through SEM; never infer from heartbeat, transport ACK or PID absence | Proposed |
+| OR-05 | Cleanup message/event family | SEM is normal opaque relay; AI-PM remains online authorization issuer and consume authority; typed logical cleanup messages | Proposed |
+| OR-06 | Reservation/attempt/claim/journal IDs | Define one owner and scope for each ID; no identifier reuse across domains | Proposed |
+| OR-07 | Event ordering, deduplication and ACK | Producer-scoped monotonic sequence, durable Inbox before ACK, replay/reconciliation on gaps | Proposed |
+| OR-08 | V1 resource scope and repository mirrors | Reaffirm existing Owner decision: only Run Worktrees and Runner execution directories; mirrors/caches excluded | Already decided in DEV-DECISION-PACKAGE-006 D14-7; reaffirmation only |
+| OR-09 | Existing reclamation ledger | Keep as metadata-only candidate inventory; do not repurpose its row IDs or activate physical cleanup; design a separate canonical resource/reservation model after ratification | Proposed |
+
+## 3. Detailed proposed resolutions
+
+### OR-01 — Canonical resource identity and generation
+
+**Recommendation**
+
+AI-PM should own the canonical logical cleanup identity because it is the sole business authorization issuer and must atomically reserve one resource generation before issuing authorization.
+
+- AI-PM allocates an opaque, immutable `resource_id` when the logical cleanup resource is registered.
+- AI-PM allocates `resource_generation` monotonically for each new materialization generation under that resource identity.
+- Runner returns a provisioning attestation binding the logical tuple to the local materialization: Runner/Computer, root and parent identity, filesystem/volume identity, provisioning profile and initial manifest/provisioning evidence.
+- For Run Worktrees, the Git/Repository capability remains authoritative for `worktree_id`, branch and Git content lineage. AI-PM binds that identity to its cleanup resource tuple; it must not invent or replace Git identity.
+- For Runner execution directories, AI-PM allocates the logical resource identity before or as part of the provisioning intent; Runner attests the actual root identity after provisioning.
+- A new materialization that replaces the underlying root/object identity receives a new resource_generation. A path rename alone does not automatically create a new generation if the same root identity and ownership boundary can be proven; if continuity cannot be proven, create a new generation and retain the old one for reconciliation.
+- A path is a locator, never the canonical identity.
+
+**Do not use as substitutes:** reclamation-ledger row ID, relative_path, Run ID, execution_id, SEM delivery_id, or a raw filesystem path.
+
+**Acceptance evidence**
+1. Unique constraint on `(resource_id, resource_generation)`.
+2. Provisioning and generation registration are idempotent.
+3. Replacing the root cannot inherit a prior generation's authorization or receipt.
+4. A stale generation authorization is rejected after replacement.
+5. Worktree identity and Git lineage remain traceable independently of the AI-PM cleanup resource ID.
+
+**Downstream:** AI-PM resource registry/reservation design; Runner provisioning attestation contract; Git capability adapter mapping.
+
+### OR-02 — owner_generation versus fencing_token
+
+**Recommendation**
+
+Keep these as distinct typed values with separate issuers and comparison scopes.
+
+- `owner_generation`: AI-PM-owned monotonic ownership epoch for the logical resource assignment, incremented when the authoritative Runner/Computer owner assignment changes. It prevents a previous owner from reporting or acting as current owner.
+- `cleanup_fencing_token`: AI-PM-issued monotonic token for a cleanup claim/reservation under a resource generation. It fences stale cleanup claimants and is checked at prepare/consume/recovery.
+- `binding_epoch`: SEM-owned monotonic epoch for one execution's Runner binding. It is only valid for SEM execution/release sequencing.
+- Runner-local journal sequence: Runner-owned monotonic sequence within a journal; it orders local durable operations but is not a distributed fencing token.
+
+No token may be compared outside its issuer and scope. A SEM binding_epoch must never be reused as cleanup_fencing_token.
+
+**Acceptance evidence**
+1. Each field has a declared issuer, scope, storage owner, monotonicity rule and comparison rule.
+2. Reassignment increments owner_generation; stale-owner messages are rejected.
+3. A new cleanup claim increments cleanup_fencing_token; stale claims cannot prepare or consume.
+4. SEM binding changes do not alter cleanup fencing except through an explicit AI-PM owner reassignment transaction.
+5. Restart/replay preserves the last committed value; timestamps and lease expiry are not substitutes.
+
+**Downstream:** AI-PM transaction contract; SEM/Runner message schemas; Runner journal.
+
+### OR-03 — SEM release completion proof and sem_released_at
+
+**Recommendation**
+
+Do not change the meaning of the existing `sem_released_at` column in place. Preserve it as the legacy Platform-side release-request disposition timestamp.
+
+Introduce a distinct immutable release evidence record (and, if needed, a derived timestamp such as `sem_release_completed_at`) that points to the authoritative SEM event and exact release operation.
+
+The evidence record should include:
+- execution_id and release_id;
+- bound/unbound release variant;
+- binding_epoch for bound release, or dispatch_fence_id for unbound release;
+- SEM event_id and execution_event_sequence;
+- SEM release outcome and event digest/reference;
+- Runner identity and process/containment evidence reference when a Runner binding existed;
+- received_at and durable AI-PM Inbox commit reference.
+
+**Success predicate**
+- **Bound execution:** authenticated SEM release-status event for the exact release_id and binding_epoch reaches the ratified terminal success state, with exact Runner process/containment-empty evidence. A generic API `Ok`, NotFound, transport ACK, or release-request acceptance is insufficient.
+- **Unbound execution:** authenticated SEM `unbound_release_applied` event for the exact release_id and dispatch_fence_id proves the dispatch fence won before any Runner binding. Do not fabricate process-exit evidence for an execution that never bound.
+- `release_uncertain`, `stale_rejected`, `cleanup_failed`, missing event, mismatched binding or missing required process proof are not successful release completion. Keep the execution/resource held for reconciliation.
+- SEM release completion remains separate from cleanup-resource deletion eligibility.
+
+**Acceptance evidence**
+1. The exact event predicate is ratified by AI-PM and SEM owners.
+2. Duplicate events are idempotent; mismatched release_id/binding_epoch are rejected.
+3. AI-PM persists the authoritative event before acknowledging it.
+4. Existing sem_released_at consumers are audited and do not silently assume the stronger meaning.
+5. Tests cover bound success, unbound success, stale binding, uncertain release, duplicate callback and missing process proof.
+
+**Downstream:** SEM event contract and AI-PM release evidence projection. This resolution must be made before any cleanup implementation uses release completion as an eligibility gate.
+
+### OR-04 — Positive process/containment-empty evidence
+
+**Recommendation**
+
+Runner is the evidence producer; SEM authenticates/routes and durably records the infrastructure event; AI-PM consumes the evidence as an external fact. SEM must not synthesize local process truth.
+
+- **Windows:** evidence must identify the exact Job Object/containment and execution binding, establish that breakaway is disabled or otherwise accounted for, and record a positive zero-active-process observation from the authoritative Job Object query after admission is fenced. Record host boot, Supervisor instance, launch and containment identities. PID disappearance alone is insufficient.
+- **Linux:** evidence must identify the exact cgroup v2 scope/path and inode/identity, show admission is closed and the authoritative populated state is zero, and prove the execution cannot migrate or spawn outside the designated containment. Record host boot, Supervisor instance, launch and containment identities. A missing PID or stale process cache is insufficient.
+- For both platforms, process-empty proof does not prove no writable handle/descriptor escaped. Handle non-escape remains a separate V1.3 J.5 requirement.
+- Evidence is scoped to an exact execution_id + binding_epoch + Runner/Computer + boot/Supervisor instance. A later binding or host reboot invalidates stale observations.
+
+**Acceptance evidence**
+1. OS-specific evidence schema and supported OS/filesystem declaration.
+2. Positive-empty observation produced after stop/admission fencing.
+3. Fault injection for process race, breakaway/migration, Supervisor restart, host reboot and stale binding.
+4. SEM relays the original Runner evidence reference/digest without changing its meaning.
+5. AI-PM rejects missing, stale or mismatched evidence.
+
+**Downstream:** Windows/Linux Runner process supervisor, SEM event schema and AI-PM evidence validation.
+
+### OR-05 — Cleanup message and event contract
+
+**Recommendation**
+
+Define a transport-neutral logical cleanup message family. SEM remains the normal relay but treats cleanup payloads as opaque business content. AI-PM remains the only authorization issuer and consume authority.
+
+Logical messages/events:
+1. `cleanup.candidate_reported` — Runner reports an advisory candidate and observed resource identity.
+2. `cleanup.authorization_issued` — AI-PM returns an opaque online authorization handle and exact resource/operation binding.
+3. `cleanup.claim_acquired` — designated Runner reports its local exclusive claim and fencing token.
+4. `cleanup.prepared` — Runner submits durable Prepared journal reference and manifest digest for AI-PM consume.
+5. `cleanup.authorization_consumed` — AI-PM returns the atomic consume receipt for the exact Prepared digest.
+6. `cleanup.refused` — Runner reports a refusal with stable reason code and evidence reference.
+7. `cleanup.progress` — Runner reports journal sequence/progress; advisory only, never authority to continue.
+8. `cleanup.receipt` — Runner reports Cleaned, AlreadyAbsentVerified, RefusedAfterConsume, Partial/NeedsReconciliation or other ratified terminal result.
+9. `cleanup.reconciliation_requested/resolved` — explicit recovery handshake; resolution cannot be based on timeout alone.
+
+Every envelope carries message_id/event_id, schema_version, producer identity, created_at, correlation_id, resource tuple and a canonical payload digest. Authorization handle is never copied into logs or exposed as a self-contained signed/offline permit.
+
+SEM may validate outer routing/authentication envelope, enforce delivery idempotency and relay bytes. It must not interpret business eligibility, select a resource, change allowed operation, mint authorization or decide cleanup outcome.
+
+Direct AI-PM↔Runner fallback is allowed only if it uses the same AI-PM online authority, canonical message identity, audit correlation, replay rules and durable receipt semantics. It is a transport fallback, not a second protocol.
+
+**Acceptance evidence**
+1. Shared logical schema and examples approved by AI-PM, SEM and Runner owners.
+2. SEM relay preserves payload digest and issuer identity.
+3. Direct fallback and SEM relay produce equivalent authorization/consume/audit semantics.
+4. Same message ID with different body is rejected as conflict.
+5. SEM has no code path that can mint or widen cleanup authority.
+
+**Downstream:** SEM relay schema, AI-PM cleanup application contract, Runner client.
+
+### OR-06 — Reservation, attempt, claim and journal identifiers
+
+**Recommendation**
+
+Use the following ownership and uniqueness scopes:
+
+| Identifier | Issuer | Uniqueness / lifetime | Meaning |
+|---|---|---|---|
+| reservation_id | AI-PM | One reservation for one resource_id + resource_generation; durable across retries | Issuer-side serialization record |
+| authorization_id | AI-PM | One opaque authorization record; handle secret is stored/returned separately | One exact operation and target |
+| cleanup_attempt_id | AI-PM | One attempt to obtain/consume/execute an authorization; new ID only after prior attempt is safely terminalized | Cross-system attempt correlation |
+| cleanup_claim_id | Runner | One local exclusive claim acquisition; globally unique opaque ID, stable on idempotent retry | Identifies the local claimant/journal ownership |
+| cleanup_fencing_token | AI-PM | Monotonic per resource generation | Fences stale claims |
+| journal_id | Runner | One durable local cleanup journal | Crash recovery identity |
+| journal_sequence | Runner | Monotonic within journal_id | Orders durable local records |
+| receipt_id | Runner | One immutable terminal or reconciliation receipt | Exact local outcome |
+| event_id / message_id | Producer | Globally unique per emitted event/request | Delivery deduplication; not authorization |
+
+AI-PM stores the tuple connecting reservation_id, authorization_id, cleanup_attempt_id, Runner/Computer, cleanup_claim_id, fencing token, journal_id and Prepared/receipt digests. Runner persists the same tuple before destructive work.
+
+A retry of the same attempt reuses its IDs and canonical body. A new cleanup_attempt_id is allowed only after the prior authorization/claim is terminalized under V1.3. Lease expiry alone never permits a new claim.
+
+**Acceptance evidence**
+1. Identifier ownership and uniqueness constraints documented in one schema.
+2. Every lifecycle event carries the minimum correlation tuple.
+3. Duplicate same-body requests are idempotent; same-ID changed-body requests conflict.
+4. Two simultaneous claimants cannot both prepare/consume.
+5. Recovery can locate the exact journal and receipt without path-based guessing.
+
+**Downstream:** AI-PM ledger model, Runner journal schema, SEM relay envelope.
+
+### OR-07 — Event ordering, deduplication, ACK and reconciliation
+
+**Recommendation**
+
+Use producer-scoped monotonic sequences, not one global cross-system sequence.
+
+- SEM execution events retain SEM's `execution_event_sequence` scoped to execution_id.
+- Runner cleanup journal uses journal_sequence scoped to journal_id.
+- Runner→SEM cleanup event stream uses a producer stream sequence scoped to runner_id + boot_id + stream_id (or an equally explicit stream identity).
+- AI-PM inbox stores event_id, producer/stream identity, sequence, canonical payload digest, received_at and durable commit reference.
+- Callback ACK is sent only after the AI-PM Inbox transaction commits.
+- Duplicate event_id + same digest returns the prior ACK; same event_id + different digest is a conflict and security/audit event.
+- A sequence gap is buffered and triggers replay/reconciliation. It must not be silently skipped for authorization, consume, refusal or receipt transitions.
+- A Runner reboot starts a new stream identity; it does not reset or overwrite an existing journal sequence.
+- Timestamps are diagnostic metadata, not event ordering or fencing authority.
+
+**Acceptance evidence**
+1. Exact sequence scope and reset/reboot rules are documented.
+2. Durable Inbox commit-before-ACK is demonstrated.
+3. Duplicate, reordered, delayed, missing and conflicting events are tested.
+4. Reconciliation can query authoritative AI-PM reservation/consume state and Runner journal state.
+5. No timeout or missing callback terminalizes a reservation.
+
+**Downstream:** AI-PM Inbox, SEM event delivery, Runner event/journal persistence.
+
+### OR-08 — V1 resource scope and repository mirrors
+
+**Disposition: already decided; no new Owner decision required.**
+
+DEV-DECISION-PACKAGE-006 D14-7 already limits V1 physical cleanup to:
+- Run Worktrees;
+- Runner execution directories.
+
+Repository caches and mirrors are excluded and require a separate integrity/dependency contract and Owner-approved policy.
+
+**Recommendation for enforcing the existing decision**
+- Keep repository_mirror rows as metadata/observations only.
+- They must never be converted to V1 cleanup authorizations or physical-delete candidates.
+- UI/status/reporting may show mirror disk usage and retention state, but no destructive action is exposed through this V1 flow.
+- Any future mirror cleanup is a separate design/task and separate authorization scope.
+
+**Acceptance evidence**
+1. Candidate selector has a closed allowlist of the two V1 resource kinds.
+2. Mirror/cache rows are excluded at query, authorization and Runner validation layers.
+3. A mirror resource cannot be represented as a valid V1 authorization target.
+4. Tests prove exclusion even under malformed or stale candidate records.
+
+**Downstream:** AI-PM candidate staging/eligibility. This is implementation of an existing approved decision, not a new policy decision.
+
+### OR-09 — Existing workspace_reclamation ledger disposition
+
+**Recommendation**
+
+Retain the existing ledger as a legacy metadata-only candidate inventory until a separately reviewed migration design exists. Do not treat its primary key as resource_id, do not infer resource_generation from Run ID/path, and do not activate its current retention/claim fields as destructive authority.
+
+A future schema design should separate:
+1. `cleanup_resource`: canonical resource identity, generation, kind, business association, owner generation, provisioning attestation and current local materialization identity reference.
+2. `cleanup_reservation`: unique active reservation for resource_id + generation, AI-PM fencing token, authorization/attempt/claim correlation and lifecycle.
+3. `cleanup_evidence`: immutable references/digests for eligibility, SEM release proof, Runner manifest, Prepared, consume, journal, refusal and receipt.
+4. `cleanup_event_inbox`: durable producer-scoped event deduplication and sequence state.
+
+This is a logical decomposition only; it does not mandate table names or migration shape. Existing candidate inventory data should be mapped conservatively and must not be backfilled as cleanable resources unless identity/provisioning evidence exists. Missing evidence means Held/NotEligible, not guessed identity.
+
+**Acceptance evidence**
+1. Migration proposal preserves existing records and historical audit.
+2. No legacy row is automatically promoted to an authorized resource.
+3. Resource identity/generation uniqueness and reservation atomicity are DB-enforced.
+4. Rollback/reconciliation plan does not make already-consumed authorization reusable.
+5. Separate implementation authorization is obtained before migration/code changes.
+
+**Downstream:** AI-PM schema design only after OR-01/02/03/06/07 are ratified.
+
+## 4. Dependency and decision order
+
+Resolve in this order because later decisions depend on earlier identities and facts:
+
+1. OR-01 canonical resource identity/generation.
+2. OR-02 ownership epoch and fencing scopes.
+3. OR-03 SEM release-completion predicate.
+4. OR-04 process/containment-empty evidence.
+5. OR-06 reservation/attempt/claim/journal identity.
+6. OR-07 event ordering, deduplication and ACK.
+7. OR-05 message family and relay envelope (finalize only after identity/event fields are fixed).
+8. OR-08 reaffirm existing V1 resource scope.
+9. OR-09 existing ledger disposition and future logical schema.
+
+OR-03 and OR-04 are hard prerequisites for any implementation that uses execution release as cleanup eligibility. OR-01/02/06/07 are hard prerequisites for authorization ledger and claim implementation. OR-05 is a hard prerequisite for cross-repository integration. OR-08 must be enforced before any candidate can reach an authorization path.
+
+## 5. Required contract-owner review
+
+This package needs explicit acceptance from:
+- AI-PM owner: resource identity, business eligibility, reservation, authorization, consume and Inbox semantics.
+- SEM owner: release completion event predicate, binding fence, relay envelope, sequence and durable delivery/ACK semantics.
+- Windows Runner owner: Job Object/process proof, local claim/journal, materialization identity and filesystem capability declarations.
+- Linux Runner owner: cgroup/process proof, local claim/journal, materialization identity and filesystem capability declarations.
+- Repository/Git capability owner: worktree identity, Git lineage and content-preservation evidence.
+
+One person may coordinate review, but a coordinating review must not be labeled independent security acceptance. Independent security review remains a separate gate.
+
+## 6. Acceptance and stop conditions
+
+WS-0 may move to **Contract Baseline Ratified** only after:
+- all proposed decisions OR-01 through OR-07 and OR-09 are explicitly accepted, amended or rejected with recorded rationale;
+- OR-08 is confirmed as already governed by D14-7 and reflected in the candidate allowlist;
+- cross-repository owners accept the exact identity/event/proof contract;
+- the WS-0 baseline is updated to reflect accepted decisions with no contradictory wording;
+- a new review confirms consistency against exact source blobs.
+
+Until then:
+- WS-1/WS-2 remain contract analysis only;
+- WS-3/WS-4 platform implementation remain blocked;
+- WS-5 content inventory design may analyze evidence requirements only;
+- WS-6 destructive/fault-injection tests remain blocked pending implementation authorization and safe test fixtures;
+- WS-7 independent security review remains a later gate;
+- protocol freeze, code changes, DB/API migration, host operations, physical cleanup, merge, release and deployment remain unauthorized.
+
+## 7. Owner response record
+
+No response has been recorded in this artifact. Proposed decisions are not approvals. On Owner response, record each item as Accepted, Accepted with amendment, Rejected, or Deferred, together with rationale and date. Do not change the status of any implementation workstream merely because this package is approved.
+
+## 8. Authorization boundary
+
+This package is a documentation/decision artifact. It does not create implementation Tasks, change database schemas, modify AI-PM/SEM/Runner source code, authorize tests or host operations, freeze a protocol, or authorize merge/release/deployment.
