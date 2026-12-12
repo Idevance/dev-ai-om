@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Governing Task: DEV-TASK-014
-- Status: **Proposed bounded amendment to the Owner-approved V1.3 design baseline; pending exact-text Owner review; not protocol-frozen**
+- Status: **Owner-approved bounded design amendment (exact blob accepted 2026-12-12); not protocol-frozen**
 - Supersedes: V1.2 for design review; all 13 Owner design choices are resolved by DEV-DECISION-PACKAGE-006 approval dated 2026-12-12
 - Inputs: DEV-TASK-012 discovery and DEV-TASK-013 Workspace Lifecycle Design V1
 - Scope: authorization lifecycle, AI-PM/SEM/Runner responsibilities, message semantics, refusal, recovery and test scenarios
@@ -943,3 +943,8 @@ The following are distinct gates and MUST NOT be collapsed:
 - **Implementation authorization:** remains separate and must name the exact workstream/repository/actions. This amendment does not authorize destructive implementation, tests against real workspaces, host operations or physical cleanup.
 
 End of V1.3.1 proposed amendments.
+
+
+## Owner disposition — 2026-12-12
+
+The Idevance Owner approved this exact V1.3.1 text by the explicit instruction `go`, against blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`. This accepts the bounded design-text amendments R-1…R-16 and acceptance scenarios 56–67 as the updated design baseline. It does **not** constitute cross-repository contract confirmation, platform capability sign-off, independent security review, protocol freeze, implementation authorization, destructive-test authorization, host operation or physical-cleanup authorization. OR-01…OR-09 remain unchanged.
