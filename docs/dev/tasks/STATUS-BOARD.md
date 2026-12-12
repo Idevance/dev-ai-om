@@ -154,7 +154,7 @@ The Owner approved the DEV-TASK-013/014 design as the formal implementation desi
 
 | Task | Workstream | Status | Gate |
 |---|---|---|---|
-| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 contract-owner ratification and baseline closure | **Proposed · Not Authorized** | Explicit designation and ratification by all five contract-owner roles; exact baseline consistency |
+| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 contract-owner ratification and baseline closure | **In Progress · Authorized (read-only)** | Source refresh complete; five owner designations and ratifications still pending. [Interim report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) |
 | [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | WS-1 AI-PM authorization authority / reservation ledger | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
 | [DEV-TASK-058](DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | WS-2 SEM relay / release-completion evidence | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
 | [DEV-TASK-059](DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | WS-3 Windows Runner enforcement | **Proposed · Not Authorized** | WS-0/1/2/5 contracts + Windows capability review + separate authorization |
