@@ -3,7 +3,7 @@
 - Date: 2026-12-12
 - Governing Task: DEV-TASK-014
 - Status: **Owner-approved design baseline (2026-12-12); not a frozen wire protocol or approved implementation contract**
-- Supersedes: V1.2 for design review; unresolved Owner choices remain open
+- Supersedes: V1.2 for design review; all 13 Owner design choices are resolved by DEV-DECISION-PACKAGE-006 approval dated 2026-12-12
 - Inputs: DEV-TASK-012 discovery and DEV-TASK-013 Workspace Lifecycle Design V1
 - Scope: authorization lifecycle, AI-PM/SEM/Runner responsibilities, message semantics, refusal, recovery and test scenarios
 - Exclusions: code changes, API/DB migration, protocol freeze, physical cleanup, TTL policy, deployment
@@ -51,7 +51,7 @@ An authorization targets an immutable resource tuple, not a path string:
 
 The token must not authorize a path prefix, wildcard, parent directory, arbitrary recursive delete, another resource generation, or a different Runner/Computer. The local manifest and filesystem object identity must match. A canonical path is a locator, not sufficient authority.
 
-Credentials and raw secrets are prohibited in the token and manifest. The wire representation (signed token vs opaque handle with online lookup) remains an Owner decision; security requirements below apply to either.
+Credentials and raw secrets are prohibited in the token and manifest. The Owner-approved V1 representation is an opaque authorization handle with online issuer lookup and atomic consume. Signed self-contained-token fallback is not part of V1.
 
 ## 4. Eligibility and authorization lifecycle
 
@@ -158,7 +158,7 @@ A receipt is evidence, not a replacement for AI-PM state transition. AI-PM recon
 - action: hold / revoke;
 - reason_code, issuer, issued_at, sequence/fencing generation.
 
-Runner must reject a not-yet-consumed authorization if a newer hold/revoke is known. If connectivity is unavailable and revocation status cannot be proven under the chosen token model, fail closed. The design must choose bounded online validation or short-lived signed authorization plus a revocation channel; this remains open.
+Runner must reject a not-yet-consumed authorization if a newer hold/revoke is known. The Owner-approved V1 token model requires online issuer lookup/consume; if the issuer/consume authority or current revocation state is unavailable, fail closed. No offline signed-token fallback is approved for V1.
 
 ## 6. Runner validation immediately before deletion
 
@@ -290,7 +290,7 @@ This is a design-level threat model, not a security certification. Platform-spec
 19. Evidence journal not durable: refuse.
 20. Windows/Linux parity: same semantic outcomes for equivalent conditions, with platform-specific identity evidence.
 
-## 13. Owner decisions required
+## 13. Owner decisions (resolved by DEV-DECISION-PACKAGE-006)
 
 1. **Transport topology:** direct AI-PM↔Runner vs SEM-relayed messages. Recommendation: preserve AI-PM as issuer and Runner as enforcement; allow either transport behind the same logical contract.
 2. **Token model:** signed self-contained token vs opaque authorization handle with online lookup. Recommendation: opaque handle with online consume/revoke if connectivity is dependable; otherwise short-lived signed token plus mandatory revocation strategy. Must be resolved before protocol freeze.
@@ -357,7 +357,7 @@ A recovery continuation is not a second authorization use: it is the same unique
 
 ### A.4 Token representation remains an Owner choice
 
-Signed self-contained token vs opaque handle remains open. Regardless of representation, **atomic consume is online and issuer-authoritative**. A signed token alone cannot prove non-replay or current revocation state. If the AI-PM consume authority is unavailable, new destructive work cannot start.
+Owner-approved V1 choice: opaque authorization handle with online issuer lookup and atomic consume. Regardless of representation, **atomic consume is online and issuer-authoritative**. A signed token alone cannot prove non-replay or current revocation state and is not an approved V1 fallback. If the AI-PM consume authority is unavailable, new destructive work cannot start.
 
 ## B. F-2 — Resource content inventory and preservation
 
@@ -381,7 +381,7 @@ Rules:
 5. Immediately before destructive start, Runner revalidates the manifest and object identities. The deletion algorithm must operate relative to verified directory handles/descriptors and must not follow links or cross mount boundaries.
 6. A root manifest digest without a complete descendant inventory is not sufficient evidence.
 
-Until a resource class has a proven content-manifest capability, that class is not eligible for automated cleanup. This does not decide whether Repository caches/mirrors join V1; the resource-class Owner decision remains open.
+Until a resource class has a proven content-manifest capability, that class is not eligible for automated cleanup. DEV-DECISION-PACKAGE-006 resolves the resource-class decision: Repository caches/mirrors are excluded from V1 and require a separate policy and integrity/dependency contract.
 
 ## C. F-3 — Exact semantics for already-absent resources
 
