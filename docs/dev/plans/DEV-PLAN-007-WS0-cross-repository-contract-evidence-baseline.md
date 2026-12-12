@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Parent plan: [DEV-PLAN-007](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
-- Governing designs: DEV-TASK-013 Lifecycle Design V1; DEV-TASK-014 Cleanup Authorization Design V1.3 and proposed V1.3.1 amendments
+- Governing designs: DEV-TASK-013 Lifecycle Design V1; DEV-TASK-014 Cleanup Authorization Design V1.3 and Owner-approved V1.3.1 bounded amendments
 - Decision authority: DEV-DECISION-PACKAGE-006 and DEV-DECISION-PACKAGE-007
 - Status: **Owner OR-01…OR-09 decisions accepted · Unified cross-repository evidence confirmation pending**
 - Protocol status: **Not frozen**
@@ -252,7 +252,7 @@ Until then WS-0 remains **evidence reconciliation in progress / unified Owner co
 
 ## 11. Change and authorization boundary
 
-This artifact records the accepted DEV-TASK-013/014 and OR-01…OR-09 decision baseline. V1.3.1 is a proposed bounded amendment; it does not silently change the Owner decision semantics.
+This artifact records the accepted DEV-TASK-013/014 and OR-01…OR-09 decision baseline. V1.3.1 is the Owner-approved bounded text amendment; it does not change the technical semantics of OR-01…OR-09.
 
 No code or schema was changed in ai-pm, sem, window-runner or linux-runner. No tests, host operations, filesystem mutations or physical cleanup were performed. No implementation Tasks were created or activated. Protocol freeze, merge, release and deployment remain separately unauthorized.
 
@@ -284,7 +284,7 @@ This historical response pack has been superseded by the unified Owner response 
 
 ## 14. DEV-REVIEW-023 and unified governance update — 2026-12-12
 
-DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and scenarios 56–67 are tracked in [V1.3.1 proposed amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and scenarios 56–67 are tracked in [V1.3.1 Owner-approved bounded amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
 
 The former five contract-owner designation/ratification process is superseded. Idevance is a one-person company: the Owner makes one unified cross-repository decision. AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git remain separate evidence boundaries. Optional LLM reviews are advisory only.
 
