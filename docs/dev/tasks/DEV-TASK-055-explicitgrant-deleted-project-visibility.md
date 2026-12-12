@@ -7,7 +7,7 @@
 - Authorization: **Authorized** — Owner instruction “推进” on 2026-12-12, limited to ExplicitGrant visibility for soft-deleted Projects and regression coverage
 - Last Updated: `2026-12-12`
 - Owner: AI-PM Owner / Project Control Session
-- Execution Links: [Idevance/ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, starting HEAD `6f6614853118ff3a4880804742595385aaf342d9`
+- Execution Links: [Idevance/ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, current HEAD `8b4aea805d99edda941373a0fa1b7707c2884940` (source fix `832afa34`; regression test `e8a9aedc`; SQL literal correction `8b4aea80`)
 - Result Directory: `result/DEV-TASK-055/` — create only when durable execution evidence is produced and archived
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-030 F3 document-processing visibility; DEV-TASK-051 CallerScope shared predicate; DEV-DECISION-005
 - Source baseline: `Idevance/ai-pm` PR #55 exact HEAD `6f6614853118ff3a4880804742595385aaf342d9`; current `master` `d01825638e0f21520191ca31239a2a37263ba281` (PR branch is behind master and must be rechecked before final validation)
@@ -77,7 +77,8 @@ Ensure an ExplicitGrant caller with a surviving `core.project_member` row cannot
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-12 | Project Control Session | Registered bounded follow-up after source inspection confirmed ExplicitGrant predicate omits the deleted-Project guard used by TrustedHuman; code changes not yet committed | PR #55 HEAD `6f6614853118ff3a4880804742595385aaf342d9`; source paths in §4 |
+| 2026-12-12 | Project Control Session | Registered bounded follow-up after source inspection confirmed ExplicitGrant predicate omits the deleted-Project guard used by TrustedHuman | PR #55 HEAD `6f6614853118ff3a4880804742595385aaf342d9`; source paths in §4 |
+| 2026-12-12 | Project Control Session | Added the deleted-Project guard to the shared ExplicitGrant predicate and a database-backed REST regression covering list, versions, process, job/report, cancel/retry, artifact, compare and export; denial assertions verify no job creation or mutation | ai-pm commits `832afa34713bae810d8fe2bbe564d93ac6e497f6`, `e8a9aedcdb45ac381919592d61db5038e555b677`, `8b4aea805d99edda941373a0fa1b7707c2884940`; PA-07 run `48935518812` SUCCESS; CI Tiered run `48935518901` in progress; Frontend CI run `48935518829` in progress unexpectedly because workflow remains enabled |
 
 ## 10. Status log
 
