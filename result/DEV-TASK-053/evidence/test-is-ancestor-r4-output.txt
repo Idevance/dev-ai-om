@@ -1,0 +1,30 @@
+### DEV-TASK-053 round-4 independent is_ancestor() tests (third-pass reinforcement requirement 2)
+### command: python -I test-is-ancestor-r4.py
+### imports the actual archived verify-final.py module (no copy, no stub); synthetic two-commit repo A <- B; exit codes come from git itself
+loaded verifier module from: C:\projects\tmp-dev-task-053-r4\verify-final.py
+is_ancestor() source contract: exit 0 -> True, exit 1 -> False, any other exit code -> RuntimeError
+
+synthetic repo: C:\Users\ADMINI~1\AppData\Local\Temp\dt053-r4-is-ancestor-ibyh6fvr\test-repo
+  A (ancestor):    50bb4f8093f110f64c2f4faf71f4d7e47f4b5c37
+  B (descendant):  91e96453b70b1d71dabe8eaca363fa84b19cfbba
+
+T3 RuntimeError message (verbatim):
+predicate-test ancestry check git operational error (01234567 -> 91e96453): exit code 128
+fatal: Not a valid commit name 0123456789abcdef0123456789abcdef01234567
+
+ancestry_stats['predicate-test'] = {'calls': 2, 'true': 1, 'false': 1}
+verifier module errors list: []
+
+  [PASS] T1  is_ancestor(A, B) returns True (git exit 0)
+  [PASS] T2  is_ancestor(B, A) returns False (git exit 1)
+  [PASS] T3  invalid commit raises RuntimeError
+  [PASS] T3  message preserves the git exit code (128)
+  [PASS] T3  message preserves the git stderr
+  [PASS] T3  failed call is NOT recorded via fail() as an ordinary assertion error
+  [PASS] T3  failed call is NOT counted as a False ancestry result
+  [PASS] stats  executed == True + False (no hidden outcomes)
+  [PASS] stats  exactly the two executed calls counted (1 True, 1 False)
+  [PASS] stats  no ordinary assertion errors accumulated
+
+10/10 checks passed
+TEST_EXIT=0

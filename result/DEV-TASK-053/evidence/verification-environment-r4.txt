@@ -1,0 +1,129 @@
+# DEV-TASK-053 — third-pass F-4 reinforcement (round-4 verifier) verification environment (2026-12-12)
+
+Round-4 purpose: reinforce the round-3 fixed verifier per the third-pass review findings:
+(1) is_ancestor() recorded non-0/1 git exit codes via fail() and returned False instead
+of raising; (2) the archived fatal-error demonstration only exercised resolve(), never
+is_ancestor()'s abnormal exit path. The verification model is UNCHANGED: same 296
+mappings, same 4 registered lineage collapses, same 9 migration commits, same 1999
+source commits, same assertions.
+
+## Verifier provenance
+
+- Base: round-3 corrected verifier from review branch fix/dev-task-053-f4-ancestor-check
+  (PR #32), branch head 864adeb2bfe0c66b10fe38df3ed5ee0e7ac82542, blob
+  0913147a38421a433c5a65bbd02af504bae602cb (sha256 327d81fa60d6ba4458f82d242b12c422cf
+  15c1b4218123e36d07efefc5f4ad0a) — preserved unmodified in dev-ai-om git history and
+  referenced by the round-3 evidence.
+- Round-4 reinforcement (executor-authored per Owner instruction "DEV-TASK-053 F-4
+  第三轮复审补强指令", same day):
+  - is_ancestor() moved to module level (independently importable/testable); it maps
+    ONLY git exit 0 -> True and exit 1 -> False; ANY other exit code raises RuntimeError
+    whose message preserves BOTH the exit code ("exit code 128") and the git stderr
+    verbatim. The failed call is never recorded via fail() and never counted as a False
+    ancestry result.
+  - New ancestry call statistics: executed calls per repository label (destination /
+    source) with True/False counts, printed before the verdict. Only executed calls are
+    counted; an operational error raises and aborts, so it can never be counted.
+  - New exit-code contract: 0 = ALL CHECKS PASSED; 1 = ordinary structured assertion
+    failures only; 2 = FATAL git operational error (RuntimeError caught at top level,
+    single-line FATAL message on stderr, run aborted WITHOUT a verdict). This removes
+    the round-3 ambiguity where an uncaught RuntimeError exited 1 — indistinguishable
+    by exit code from an ordinary assertion failure.
+- Round-4 verifier archived as result/DEV-TASK-053/evidence/verify-final.py (dev-ai-om
+  main): sha256 592bf9ee5607fe7ede4f70b8bbce42357f424c7d70fa732a67aa5d2f750c7458,
+  git blob 27462574485e0bf8dbd6f1cb0c91902c966990c0
+- Independent test archived as result/DEV-TASK-053/evidence/test-is-ancestor-r4.py:
+  sha256 9e8678a7beae1e96f032c26af9ddd5a9f85d5a9f18c9d032c8b0cc4dc990fc28,
+  git blob e04229435f8ef1178c2d208ee100d61189831201; imports the ACTUAL archived
+  verifier module (no copy, no stub) and runs against a real synthetic two-commit git
+  repository, so all three required exit codes come from git itself:
+  ancestor -> exit 0 -> True; non-ancestor -> exit 1 -> False; invalid commit ->
+  exit 128 -> RuntimeError (message preserves exit code + stderr; no fail() record;
+  not counted in statistics). Result: 10/10 checks passed, exit 0.
+
+## commit-map
+
+- dev-ai-om main blob b3a4e0653de879be035cece7e2faaaec8a8d06ea
+  (result/DEV-TASK-053/evidence/commit-map.txt; git-filter-repo a40bce548d2c original
+  artifact; 2000 lines = 1 header + 1999 data rows), exported via
+  `git show main:result/DEV-TASK-053/evidence/commit-map.txt` independent of any
+  working tree; local copy sha256
+  ec087eacd8fa5f2627e744ddd46bc2168833006d39822ce42fcdfc11bf5cc24f (identical to round 3)
+- Fatal-demo mutation copy commit-map-mutated.txt sha256
+  f0b7062f1914b9d2a76aaa00d6304e5de5a8a2dc60f2f4a0235c314a5fac704a — the single row
+  "197c45fef2a6f99e01ae3d4ae3cbf07290ecee07 2ede56d4329067fc5f8fd3494139a61c62d76975"
+  was changed to end in "0123456789abcdef0123456789abcdef01234567" (bogus, nonexistent
+  destination value) so that skip_chain() hands the bogus SHA to is_ancestor() during
+  the b17018be parent-model walk. Used ONLY for the fatal demonstration; RUN1-RUN3 all
+  used the unmutated commit-map.
+
+## Repos (fresh network clones 2026-12-12; no old working copies, bundles, local history
+   caches or filter-repo state involved. First source-clone attempt died with a
+   transient SSH disconnect — "fetch-pack: unexpected disconnect while reading sideband
+   packet / fatal: early EOF"; per Owner-executed retry the clone succeeded; destination
+   clone + --no-local copy executed by the Owner in the same session)
+
+- Source: C:\projects\tmp-dev-task-053-r4\ai-pm-source-fresh, detached at
+  d01825638e0f21520191ca31239a2a37263ba281
+- Destination RUN1: C:\projects\tmp-dev-task-053-r4\ai-pm-frontend-fresh, detached at
+  66425e7a0539f6bc637e80b3459ab78af861d821
+- Destination RUN2/RUN3: C:\projects\tmp-dev-task-053-r4\ai-pm-frontend-remediation,
+  created as `git clone --no-local` of the SAME-DAY fresh network clone
+  ai-pm-frontend-fresh (independent object store and working copy), detached at
+  ea4939730d84f3423b9d9652210f0b8ba1698d73
+- Cross-check performed: 66425e7a... is an ancestor of ea493973... in the destination
+  (git merge-base --is-ancestor exit 0)
+
+## Official runs (archived as run1/run2/run3-verify-final-r4.txt)
+
+- RUN 1  fresh source d0182563... x fresh destination 66425e7a...
+         --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821
+         -> RUN1_EXIT=0, ALL CHECKS PASSED (1999 source commits; 296 non-zero mappings
+         1:1; 9 linear migration commits, root parent 046aed7217ca; lineage-collapse
+         findings = exactly the 4 registered cases, per-case fold ancestry True)
+         Ancestry call statistics: destination 26 executed (True 12 / False 14),
+         source 4 executed (True 3 / False 1)
+- RUN 2  same refs; destination working copy ai-pm-frontend-remediation whose HEAD is
+         the remediation tip ea493973...; verifier prints "[remediation HEAD, differs
+         from verified migration tip ...]" and still verifies the migration tip
+         -> RUN2_EXIT=0, ALL CHECKS PASSED; same ancestry statistics (26 / 4)
+- RUN 3  negative control: --destination-ref = remediation tip ea493973...
+         -> RUN3_EXIT=1 with the structured ERRORS list (4): destination migration tip
+         mismatch; destination history 308 != 305; destination log tip mismatch;
+         migration chain length 12 != 9. Ordinary assertion failure, NOT exit 2 —
+         proving the two failure classes remain distinguishable.
+
+## Special check: git operational errors are fatal (f4-git-error-fatal-demo-r4.txt)
+
+- PART 1 predicate level: test-is-ancestor-r4.py 10/10 PASS (see above) — this is the
+  direct is_ancestor() coverage the third-pass review required (the round-3 demo only
+  exercised resolve()).
+- PART 2 verifier level (mutated commit-map): ordinary assertion errors had already
+  accumulated (extracted 295 != 296, migration 10 != 9) when is_ancestor() hit
+  git exit 128 on (ca1dbaa7 -> 01234567) during the b17018be parent-model walk;
+  the run aborted with "FATAL git operational error ... exit code 128 / fatal: Not a
+  valid commit name 01234567..." and verifier_exit=2 — no structured ERRORS list, no
+  verdict, no False ancestry result. An operational error cannot be converted into an
+  ordinary ancestry assertion failure even mid-run.
+- PART 3 verifier level (bogus --destination-ref): resolve() RuntimeError ->
+  "FATAL git operational error ... fatal: Needed a single revision", verifier_exit=2
+  (round 3 showed the same error as an uncaught traceback with exit 1).
+
+## Toolchain
+
+- OS: Windows (win32, build 10.0.26300); PowerShell 5.1-compatible script used only
+  for the fresh clones; verifier/tests executed from Git Bash with `python -I` isolated mode
+- Python: 3.15.2 (standard library only)
+- Git: git version 2.56.1.windows.1
+- Round-4 execution timestamp: 2026-12-12
+
+## Boundaries observed
+
+- ai-pm and ai-pm-frontend untouched (read-only clones; no pushes, no refs changed)
+- no CI enabled or triggered
+- PR #59 not merged; PR #32 not merged and its branch untouched (the r4 verifier is
+  executor-authored from the archived r3 base per explicit Owner instruction)
+- DEV-TASK-053 stays In Review; F-4 is NOT marked PASS — it can pass only after the
+  third-pass independent review of the archived r4 evidence
+- all round-1/2/3 evidence files unmodified; round-4 evidence added alongside them
+- no secrets, caches or unrelated temporary files in the archived set

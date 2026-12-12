@@ -2,9 +2,9 @@
 
 Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](../../docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md)
 
-- 归档日期：2026-12-12（第一轮迁移执行 + 第二轮 F-1～F-4 整改 + 第三轮 F-4 修复版验证器重跑）
-- 执行者：ZCode（Owner 授权的迁移执行，任务派发于 2026-12-12；第二轮整改、第三轮 F-4 重跑为同一 Task 的整改/验证执行）
-- 状态：执行完成（含第三轮 F-4 修复版重跑），**待第三轮独立复审**（以下均为候选证据，不构成验收）
+- 归档日期：2026-12-12（第一轮迁移执行 + 第二轮 F-1～F-4 整改 + 第三轮 F-4 修复版验证器重跑 + 第三轮复审 F-4 补强执行）
+- 执行者：ZCode（Owner 授权的迁移执行，任务派发于 2026-12-12；第二轮整改、第三轮 F-4 重跑、第三轮复审补强为同一 Task 的整改/验证执行）
+- 状态：执行完成（含第三轮复审补强），**待第三轮独立复审（补强后重新提交）**（以下均为候选证据，不构成验收）
 - 源仓库：[Idevance/ai-pm](https://github.com/Idevance/ai-pm) `master` @ `d01825638e0f21520191ca31239a2a37263ba281`（迁移全程未改动）
 - 目标仓库：[Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) `main` @ 迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821` + 3 个整改提交（`944bb44f` pnpm 固定、`5869c1e8` 基础镜像 build-arg、`ea493973` Dockerfile install 层修复）；历史迁移验证始终针对迁移 tip（见 verify-final-output-second-pass.txt RUN2 的区分演示）
 
@@ -15,12 +15,18 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 | [migration-report.md](migration-report.md) | 迁移执行完整报告（源/目标 HEAD、方式、文件清单、测试结果、E2E 依赖、未决事项、源完整性确认） | 2026-12-12 | 本地执行环境 `C:\projects\tmp-dev-task-053` | 事实记录，待独立复核 |
 | [evidence/commit-map.txt](evidence/commit-map.txt) | git filter-repo 旧→新完整提交映射（2000 行，含 header） | 2026-12-12 | `ai-pm-source/.git/filter-repo/commit-map`（filter-repo `a40bce548d2c` 原始产物） | 原始产物 |
 | [evidence/pre-filter-commits.txt](evidence/pre-filter-commits.txt) | 源侧涉及 7 个提取路径的预期提交清单（279 个非 merge） | 2026-12-12 | 源 master @ `d0182563` 上 `git log --format` 生成 | 原始产物 |
-| [evidence/verify-final.py](evidence/verify-final.py) | **第三轮修复版可移植历史验证器**（取自复审分支 `fix/dev-task-053-f4-ancestor-check` / PR #32，分支头 `864adeb`、blob `0913147a`：`is_ancestor()` 只传两个 commit 给 `git merge-base --is-ancestor`，exit 0→true / 1→false，其余退出码一律 `fail()` 记为验证错误；其余 git 调用 check=True 异常中止；断言范围与第二轮相同：296 非零映射/唯一目标/元数据/subject 哈希重写/父图模型/4 个 lineage-collapse 完整精确集合逐项祖先断言/9 迁移提交链 + 根父 `046aed72`/源基线与迁移 tip 硬断言并单独报告整改 HEAD） | 2026-12-12（第二轮缺陷版 blob `0ca954b` 见 git 历史） | 复审分支（经 Owner 第三轮指令授权取用） | 第三轮已执行（RUN1/2 exit 0、RUN3 负向 exit 1，见 r3 输出） |
+| [evidence/verify-final.py](evidence/verify-final.py) | **第三轮复审补强版（r4）可移植历史验证器**（在 r3 修复版基础上按第三轮复审补强指令修改，验证模型不变：`is_ancestor()` 移至模块级，exit 0→True / 1→False，**非 0/1 退出码一律 raise RuntimeError（消息保留退出码与 git stderr）**，绝不 `fail()`/计为 False；新增 destination/source **ancestry 调用统计**（实际执行次数 + True/False 数，verdict 前打印）；新增**退出码契约 0=全过 / 1=普通断言失败 / 2=FATAL git 操作错误**；断言范围仍为：296 非零映射/唯一目标/元数据/subject 哈希重写/父图模型/4 个 lineage-collapse 完整精确集合逐项祖先断言/9 迁移提交链 + 根父 `046aed72`/源基线与迁移 tip 硬断言并单独报告整改 HEAD。sha256 `592bf9ee…`、git blob `27462574…`） | 2026-12-12（r3 版 blob `0913147a`、第二轮缺陷版 blob `0ca954b` 均见 git 历史） | 基于复审分支 r3 版（blob `0913147a`）按 Owner 第三轮补强指令修改 | r4 已执行（RUN1/2 exit 0、RUN3 负向 exit 1、致命错误演示 exit 2，见 r4 输出） |
 | [evidence/run1-verify-final-r3.txt](evidence/run1-verify-final-r3.txt) | **第三轮 RUN1 完整输出**：全新网络 clone（源 `d0182563` × 目标 `66425e7a`）、修复版验证器 → **exit 0，ALL CHECKS PASSED**（1999 源提交 / 296 1:1 / 9 迁移提交 / 根父 `046aed7217ca` / 4 个 collapse 逐项祖先断言 True） | 2026-12-12 | fresh clone `C:\projects\tmp-dev-task-053-r3\`（无旧工作副本/bundle/本地历史缓存） | **F-4 第三轮验证证据（待复审）** |
 | [evidence/run2-verify-final-r3.txt](evidence/run2-verify-final-r3.txt) | **第三轮 RUN2 完整输出**：目标工作副本 HEAD=整改 tip `ea493973`（`--no-local` 独立副本），`--destination-ref` 仍为迁移 tip `66425e7a` → **exit 0**，正确打印 remediation HEAD 与迁移 tip 区分 | 2026-12-12 | 同上 | **F-4 第三轮验证证据（待复审）** |
 | [evidence/run3-verify-final-r3.txt](evidence/run3-verify-final-r3.txt) | **第三轮 RUN3 负向控制完整输出**：`--destination-ref` 故意传整改 tip `ea493973` → **exit 1**（结构化 ERRORS：tip mismatch、12≠9 迁移提交等），非 git 运行错误 | 2026-12-12 | 同上 | **F-4 第三轮负向控制（待复审）** |
 | [evidence/f4-git-error-fatal-demo-r3.txt](evidence/f4-git-error-fatal-demo-r3.txt) | **专项检查：Git 运行错误必须致命**。PART1 谓词级（合成仓）：祖先→0 / 非祖先→1 / 第二轮缺陷三参数形态→**128**（"fatal: --is-ancestor takes exactly two commits"）；PART2 验证器级：未修改修复版遇 git 运行错误（bogus ref→128）以 RuntimeError 致命中止，不落入结构化 ERRORS、不被当成祖先关系不成立 | 2026-12-12 | 合成仓 + 真实验证器演示 | 第三轮专项检查证据 |
 | [evidence/verification-environment-r3.txt](evidence/verification-environment-r3.txt) | **第三轮验证环境**：验证器出处（分支 `864adeb` / blob `0913147a` / sha256）、commit-map blob `b3a4e065`、三个全新工作副本出处与锚定 SHA、RUN1/2/3 命令与退出码、必须检查项清单、专项检查说明、工具链（Python 3.15.2 / git 2.56.1.windows.1）、边界遵守 | 2026-12-12 | 本地执行环境 | 环境记录 |
+| [evidence/test-is-ancestor-r4.py](evidence/test-is-ancestor-r4.py) / [evidence/test-is-ancestor-r4-output.txt](evidence/test-is-ancestor-r4-output.txt) | **`is_ancestor()` 独立测试（第三轮复审补强要求 2，直接覆盖 r3 演示缺失的异常退出路径）**：导入真实归档验证器模块（非副本/非 stub），对合成两提交仓 A←B 实测 git 退出码：祖先 exit 0→True / 非祖先 exit 1→False / 无效 commit exit 128→RuntimeError（消息保留 `exit code 128` 与 git stderr 原文；失败调用未 `fail()`、未计入统计 False）；另验证统计簿记（executed=True+False，2 次执行 1 True/1 False） | 2026-12-12 | 本地执行环境（`python -I`） | **10/10 PASS，exit 0** |
+| [evidence/run1-verify-final-r4.txt](evidence/run1-verify-final-r4.txt) | **r4 RUN1 完整输出**：全新网络 clone（源 `d0182563` × 目标 `66425e7a`）、补强版验证器 → **exit 0，ALL CHECKS PASSED**（1999 源提交 / 296 1:1 / 9 迁移提交 / 根父 `046aed7217ca` / 4 collapse 逐项祖先 True）；**ancestry 调用统计：destination 26 次（True 12 / False 14）、source 4 次（True 3 / False 1）** | 2026-12-12 | fresh clone `C:\projects\tmp-dev-task-053-r4\`（无旧工作副本/bundle/本地历史缓存；首次源 clone 网络瞬断，重试成功） | **F-4 补强验证证据（待第三轮复审）** |
+| [evidence/run2-verify-final-r4.txt](evidence/run2-verify-final-r4.txt) | **r4 RUN2 完整输出**：目标工作副本 HEAD=整改 tip `ea493973`（`--no-local` 独立副本），`--destination-ref` 仍为迁移 tip `66425e7a` → **exit 0**，正确打印 remediation HEAD 区分行；统计同 RUN1 | 2026-12-12 | 同上 | **F-4 补强验证证据（待第三轮复审）** |
+| [evidence/run3-verify-final-r4.txt](evidence/run3-verify-final-r4.txt) | **r4 RUN3 负向控制完整输出**：`--destination-ref` 故意传整改 tip `ea493973` → **exit 1**（结构化 ERRORS 4 条：tip mismatch、308≠305、log tip、12≠9 迁移链），**非 exit 2** —— 证明断言失败与 git 操作错误两类失败保持可区分 | 2026-12-12 | 同上 | **F-4 补强负向控制（待第三轮复审）** |
+| [evidence/f4-git-error-fatal-demo-r4.txt](evidence/f4-git-error-fatal-demo-r4.txt) | **r4 专项检查：git 操作错误必须致命且不可转为普通祖先断言失败**。PART1 谓词级（test-is-ancestor-r4.py，10/10）；PART2 验证器级**变异 commit-map 演示**：普通断言错误已累积（295≠296、10≠9）后 `is_ancestor()` 在 b17018be 父图遍历中收到 git 128（`ca1dbaa7→01234567`）→ 立即 **FATAL + exit 2**，无 ERRORS 列表、无 verdict、无 False 祖先判定；PART3 bogus `--destination-ref` → `resolve()` 路径 **FATAL + exit 2**（r3 时代同错误为未捕获 traceback + exit 1，新退出码契约将两类失败区分开） | 2026-12-12 | 真实验证器 + 变异 commit-map（sha256 `f0b7062f…`，仅用于演示） | r4 专项检查证据 |
+| [evidence/verification-environment-r4.txt](evidence/verification-environment-r4.txt) | **r4 验证环境**：r3 基版出处（blob `0913147a`）与 r4 补强点（is_ancestor 硬失败/调用统计/退出码契约 0/1/2）、r4 验证器 sha256 `592bf9ee…` + git blob `27462574…`、独立测试 sha256、commit-map blob `b3a4e065` 与变异副本 sha256、三个全新工作副本出处与锚定 SHA、RUN1/2/3 命令与退出码及统计数字、专项检查结论、工具链（Python 3.15.2 / git 2.56.1.windows.1）、边界遵守 | 2026-12-12 | 本地执行环境 | 环境记录 |
 | [evidence/verify-final-output-second-pass.txt](evidence/verify-final-output-second-pass.txt) | 第二轮验证器完整输出：RUN1 全新 clone（源 `d0182563` × 目标 `66425e7a`）**ALL CHECKS PASSED**；RUN2 目标仓 HEAD=整改 tip `ea493973` 时仍锚定迁移 tip 验证（区分演示）；RUN3 负向控制（传整改 HEAD 作 destination-ref）按预期失败 exit 1。**注意：其验证器存在 `orig_ancestor()` 三参数缺陷，本文件仅为历史证据，不再作为 F-4 通过证明（以第三轮 r3 输出为准）** | 2026-12-12 | 全新 clone `C:\projects\tmp-dev-task-053-r2\`（无本地 refs/bundle/filter-repo 依赖） | 历史证据（已被复审推翻，保留不覆盖） |
 | [evidence/verify-final-output-smoke-old-refs.txt](evidence/verify-final-output-smoke-old-refs.txt) | 重写验证器在旧工作副本（src-master/main）上的冒烟输出（过程记录） | 2026-12-12 | 旧工作副本 | 过程记录 |
 | [evidence/verification-environment.txt](evidence/verification-environment.txt) | 第二轮验证环境：主机、Python/Git、fresh clone 出处与 SHA、三组官方运行、F-1 Docker 构建环境（buildx cross-builder + 1ms.run、node:24-alpine=v24.24.0、容器内 pnpm 11.29.1、镜像 891426499af1）、F-2/F-3 工具链与浏览器 | 2026-12-12 | 本地执行环境 | 环境记录 |
@@ -53,6 +59,22 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 - **RUN3 → exit 1（负向控制）**：`--destination-ref` 故意传整改 tip `ea493973`；以结构化 ERRORS 列表失败（tip mismatch、12≠9 迁移提交、未登记提交），属普通断言失败而非 git 运行错误。
 - **专项检查（Git 运行错误必须致命）**：谓词级演示 祖先→0 / 非祖先→1 / 三参数缺陷形态→128；验证器级演示 未修改修复版遇 bogus ref（git 128）以 RuntimeError 致命中止，绝不落入结构化 ERRORS、绝不被当作"祖先关系不成立"。见 [f4-git-error-fatal-demo-r3.txt](evidence/f4-git-error-fatal-demo-r3.txt)。
 - **边界遵守**：未改 ai-pm / ai-pm-frontend（只读 clone）；未启用/触发 CI；未合并 PR #59；未合并 PR #32（验证器经指令明确授权自分支取用）；未覆盖任何旧输出；DEV-TASK-053 保持 **In Review**，F-4 不在本轮标 PASS —— 须待第三轮独立复审确认 r3 输出后方可判定。
+
+## 第三轮复审 F-4 补强执行（2026-12-12，Owner 补强指令，补强后重新提交第三轮独立复审）
+
+- **复审发现（两项）**：① r3 修复版 `is_ancestor()` 对非 0/1 的 git 退出码经 `fail()` 记录后返回 False，而非立即抛出 RuntimeError——操作错误会被降格为普通验证错误并以 exit 1 结束；② 既有 git 致命错误演示只测试了 `resolve()`，未直接测试 `is_ancestor()` 的异常退出路径。
+- **补强内容（验证模型不变：296 映射 / 4 collapse / 9 迁移提交 / 1999 源提交逐项核对未动）**：
+  1. `is_ancestor()` 移至模块级；exit 0→True、exit 1→False，**其余退出码一律 `raise RuntimeError`（消息保留 `exit code N` + git stderr 原文）**，绝不 `fail()`、绝不计为 False（要求 1、4）。
+  2. 新增独立测试 [test-is-ancestor-r4.py](evidence/test-is-ancestor-r4.py)：导入真实归档验证器模块，合成两提交仓实测 **0→True / 1→False / 128→RuntimeError** 三条路径 + 统计簿记 + "失败调用不产生普通断言记录" → **10/10 PASS**（要求 2）。
+  3. 新增 **ancestry 调用统计**：destination/source 各自输出实际执行次数与 True/False 数，verdict 前打印（要求 3）。
+  4. 新增**退出码契约**：0=ALL CHECKS PASSED / 1=普通断言失败（结构化 ERRORS）/ 2=FATAL git 操作错误（无 verdict）。消除 r3 隐患：未捕获 RuntimeError 曾以 exit 1 结束——与普通断言失败退出码相同。
+- **全新输入重跑（r3 同标准：全新网络 clone、无旧工作副本/bundle/本地缓存；首次源 clone SSH 瞬断 `early EOF`，重试成功）**：
+  - **RUN1 → exit 0，ALL CHECKS PASSED**（`d0182563` × `66425e7a`；4 collapse 逐项 fold ancestry True）；**统计：destination 26 次（True 12 / False 14）、source 4 次（True 3 / False 1）**。
+  - **RUN2 → exit 0**（工作副本 HEAD=`ea493973`，验证目标仍为迁移 tip `66425e7a`，区分行正确打印）。
+  - **RUN3 → exit 1**（负向控制，4 条结构化 ERRORS，**非 exit 2**——两类失败可区分）。
+  - **专项检查（[f4-git-error-fatal-demo-r4.txt](evidence/f4-git-error-fatal-demo-r4.txt)）**：变异 commit-map 使 `is_ancestor()` 在真实图遍历中收到 git 128 → 即使普通断言错误已累积（295≠296、10≠9），仍立即 **FATAL + exit 2**、无 ERRORS、无 verdict、无 False 祖先判定；bogus ref 演示 `resolve()` 路径同样 FATAL + exit 2。
+- **验证器与测试出处**：r4 验证器 sha256 `592bf9ee…`（git blob `27462574…`），基于 r3 版 blob `0913147a` 修改；测试脚本 sha256 `9e8678a7…`（blob `e0422943…`）；完整环境记录见 [verification-environment-r4.txt](evidence/verification-environment-r4.txt)。
+- **边界遵守**：未改 ai-pm / ai-pm-frontend（只读 clone）；未启用/触发 CI；未合并 PR #59；未合并 PR #32 且其分支未改动；未覆盖任何旧输出（r1–r3 证据原样保留）；DEV-TASK-053 保持 **In Review**，F-4 不在本轮标 PASS —— 待第三轮独立复审（补强后重新提交）确认 r4 证据后方可判定。
 
 ## 关键结论（详见 migration-report.md）
 

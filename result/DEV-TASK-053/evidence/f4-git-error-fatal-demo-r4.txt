@@ -1,0 +1,65 @@
+================================================================================
+PART 1 — predicate-level independent tests (test-is-ancestor-r4.py, 10/10 PASS,
+          exit 0; full output archived as test-is-ancestor-r4-output.txt) —
+          DIRECT is_ancestor() coverage that round 3 lacked (its demo only
+          exercised resolve(), never is_ancestor() abnormal exits)
+================================================================================
+### imports the actual archived verifier module (no copy, no stub) and calls
+### is_ancestor() against a real synthetic two-commit repo A <- B (exit codes from git itself)
+
+[1] ancestor pair      -> git exit 0   -> True            PASS
+[2] non-ancestor pair  -> git exit 1   -> False           PASS
+[3] invalid commit     -> git exit 128 -> RuntimeError    PASS
+    RuntimeError message (verbatim):
+    predicate-test ancestry check git operational error (01234567 -> 91e96453): exit code 128
+    fatal: Not a valid commit name 0123456789abcdef0123456789abcdef01234567
+    (both the exit code and the git stderr are preserved in the exception; the
+     failed call is NOT recorded via fail() and NOT counted as a False ancestry
+     result; statistics count only executed True/False calls)
+
+================================================================================
+PART 2 — verifier-level demo: mutated commit-map forces is_ancestor() to receive
+          a nonexistent commit during the REAL RUN1 graph walk
+================================================================================
+### commit-map-mutated.txt: row
+###   197c45fef2a6f99e01ae3d4ae3cbf07290ecee07 2ede56d4329067fc5f8fd3494139a61c62d76975
+### changed to
+###   197c45fef2a6f99e01ae3d4ae3cbf07290ecee07 0123456789abcdef0123456789abcdef01234567
+### so skip_chain() hands the bogus SHA to is_ancestor() inside the b17018be parent-model walk.
+### command: python -I verify-final.py --source-repo ai-pm-source-fresh --destination-repo ai-pm-frontend-fresh --commit-map commit-map-mutated.txt --source-ref d01825638e0f21520191ca31239a2a37263ba281 --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821
+### expected: ordinary assertion errors accumulate first (295 != 296 extracted, 10 != 9 migration),
+###           but the moment is_ancestor() hits a non-0/1 git exit the run must abort FATAL with
+###           exit 2 — no structured ERRORS list, no verdict, no False ancestry result.
+### (raw capture follows; stdout/stderr interleaving puts the FATAL line first)
+
+FATAL git operational error — verification aborted without a verdict: destination ancestry check git operational error (ca1dbaa7 -> 01234567): exit code 128
+fatal: Not a valid commit name 0123456789abcdef0123456789abcdef01234567
+source baseline (--source-ref):        d01825638e0f21520191ca31239a2a37263ba281
+destination migration tip (--destination-ref): 66425e7a0539f6bc637e80b3459ab78af861d821
+destination repo current HEAD:         66425e7a0539f6bc637e80b3459ab78af861d821
+source commits total:                  1999 (expected 1999)
+extracted commits in destination:      295 (expected 296)
+migration commits in destination:      10 (expected 9)
+migration chain root parent:           046aed7217ca
+MUTATED_MAP_DEMO_EXIT=2
+
+================================================================================
+PART 3 — verifier-level demo: bogus --destination-ref (resolve() path; round 3
+          showed an uncaught traceback with exit 1 — same code as an ordinary
+          assertion failure; the dedicated exit 2 now separates the classes)
+================================================================================
+### command: python -I verify-final.py --source-repo ai-pm-source-fresh --destination-repo ai-pm-frontend-fresh --commit-map commit-map.txt --source-ref d01825638e0f21520191ca31239a2a37263ba281 --destination-ref does-not-exist
+
+FATAL git operational error — verification aborted without a verdict: git -C ai-pm-frontend-fresh rev-parse --verify does-not-exist^{commit} failed:
+fatal: Needed a single revision
+
+BOGUS_REF_DEMO_EXIT=2
+
+================================================================================
+CONCLUSION
+================================================================================
+- Ordinary assertion failures -> structured ERRORS list + exit 1 (RUN3 negative control).
+- Git operational errors -> FATAL RuntimeError + exit 2, no verdict, never a False
+  ancestry result, never converted into an ordinary assertion failure — enforced
+  inside is_ancestor() itself and demonstrated end-to-end mid-graph-walk (PART 2),
+  even with ordinary assertion errors already accumulated.

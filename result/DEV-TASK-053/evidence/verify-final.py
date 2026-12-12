@@ -1,8 +1,25 @@
 #!/usr/bin/env python3
-"""DEV-TASK-053 final history verification (portable rewrite, second pass).
+"""DEV-TASK-053 final history verification (portable rewrite, fourth pass).
 
-Rewrite of the original machine-specific verifier. All inputs come from CLI
-arguments; no machine-specific absolute paths are hardcoded.
+Fourth pass: reinforcement required by the third-pass review of the fixed
+verifier. The verification model is unchanged (same 296 mappings, same four
+registered lineage collapses, same nine migration commits, same assertions);
+only the failure semantics of the ancestry predicate and its observability
+changed:
+
+  - is_ancestor() is now a module-level function so it is independently
+    testable.
+  - is_ancestor() maps ONLY git exit 0 -> True and exit 1 -> False. ANY
+    other exit code (e.g. 128) is a git operational error and raises
+    RuntimeError preserving the exit code and the git stderr. It is never
+    recorded as an ordinary assertion failure and never counted as a False
+    ancestry result.
+  - Executed ancestry calls are counted per repository label (destination /
+    source) and reported as call statistics (executed calls, True count,
+    False count) before the verdict.
+  - A RuntimeError from any git call aborts the run with exit code 2
+    ("FATAL git operational error"), distinguishable from the structured
+    assertion-failure exit code 1.
 
 Usage:
     python verify-final.py \
@@ -37,6 +54,14 @@ What is asserted (any failure -> non-zero exit):
   6. The 9 migration/restructure commits match the documented series exactly
      (SHA prefix + subject), form a linear parent chain from the migration
      tip, and the chain root parent is 046aed7217ca (the rewritten old tip).
+
+Exit-code contract:
+  - exit 0: ALL CHECKS PASSED.
+  - exit 1: ordinary assertion failures only, reported as the structured
+    ERRORS list (a negative control must fail this way).
+  - exit 2: FATAL git operational error (RuntimeError). The run aborts
+    without printing a verdict: the error must never be convertible into an
+    ordinary ancestry assertion failure or a False ancestry result.
 """
 
 import argparse
@@ -128,9 +153,41 @@ def load_commit_map(path):
 ZERO = "0" * 40
 errors = []
 
+# Executed ancestry calls per repository label: label -> {"calls","true","false"}.
+# Only completed (True/False) calls are counted; a git operational error raises
+# RuntimeError and aborts the run before the verdict, so it can never be counted
+# as a False ancestry result.
+ancestry_stats = {}
+
 
 def fail(msg):
     errors.append(msg)
+
+
+def is_ancestor(repo, a, b, label):
+    # git merge-base --is-ancestor accepts exactly two commit arguments.
+    # Exit 0 means "a is an ancestor of b" -> True; exit 1 means "not an
+    # ancestor" -> False; ANY other exit code (e.g. 128) is a git operational
+    # error and must never be silently converted into a False ancestry result
+    # or an ordinary assertion failure: raise RuntimeError preserving the
+    # exit code and the git stderr.
+    result = subprocess.run(
+        ["git", "-C", repo, "merge-base", "--is-ancestor", a, b],
+        capture_output=True, text=True,
+    )
+    if result.returncode not in (0, 1):
+        raise RuntimeError(
+            f"{label} ancestry check git operational error "
+            f"({a[:8]} -> {b[:8]}): exit code {result.returncode}\n"
+            f"{result.stderr.strip()}"
+        )
+    stats = ancestry_stats.setdefault(label, {"calls": 0, "true": 0, "false": 0})
+    stats["calls"] += 1
+    if result.returncode == 0:
+        stats["true"] += 1
+        return True
+    stats["false"] += 1
+    return False
 
 
 def main():
@@ -235,22 +292,6 @@ def main():
             return m
         parents = src.get(sha, {}).get("parents", [])
         return skip_chain(parents[0]) if parents else None
-
-    def is_ancestor(repo, a, b, label):
-        # git merge-base --is-ancestor accepts exactly two commit arguments.
-        # Exit 1 means "not an ancestor"; any other non-zero exit is an
-        # operational error and must not be silently treated as a false result.
-        result = subprocess.run(
-            ["git", "-C", repo, "merge-base", "--is-ancestor", a, b],
-            capture_output=True, text=True,
-        )
-        if result.returncode == 0:
-            return True
-        if result.returncode == 1:
-            return False
-        detail = result.stderr.strip() or f"git exited {result.returncode}"
-        fail(f"{label} ancestry check failed ({a[:8]} -> {b[:8]}): {detail}")
-        return False
 
     def new_ancestor(a, b):
         return is_ancestor(args.destination_repo, a, b, "destination")
@@ -373,6 +414,14 @@ def main():
         if not new_ancestor(reg, nsha):
             fail(f"{nsha[:8]}: registered parent {reg[:8]} is not an ancestor of the commit")
 
+    # --- ancestry call statistics (third-pass reinforcement) --------------------
+    print()
+    for label in ("destination", "source"):
+        s = ancestry_stats.get(label, {"calls": 0, "true": 0, "false": 0})
+        print(f"{label} ancestry calls executed:         {s['calls']} "
+              f"(True: {s['true']}, False: {s['false']}; only executed calls are counted — "
+              f"a git operational error raises RuntimeError and aborts before the verdict)")
+
     # --- verdict ----------------------------------------------------------------
     print()
     if errors:
@@ -388,4 +437,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as e:
+        # A git operational error (any non-0/1 ancestry exit, a failing
+        # check=True git call) must never surface as an ordinary assertion
+        # failure: abort with a dedicated exit code and no verdict.
+        print(f"FATAL git operational error — verification aborted without a "
+              f"verdict: {e}", file=sys.stderr)
+        sys.exit(2)
