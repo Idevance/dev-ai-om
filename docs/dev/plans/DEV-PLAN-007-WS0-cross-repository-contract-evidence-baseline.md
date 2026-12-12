@@ -9,7 +9,7 @@
 - Authorization: Documentation and contract analysis only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
 ## 1. Purpose and disposition
-**Latest evidence:** [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) and [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md). The five component boundaries are evidence dimensions; one Idevance Owner makes the unified contract decision.
+**Latest evidence:** [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md), [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md) and [V0.1 unified logical contract candidate](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md). The five component boundaries are evidence dimensions; one Idevance Owner makes the unified contract decision.
 
 
 This document maps the accepted DEV-TASK-013/014 design baseline against current AI-PM, SEM, Windows Runner and Linux Runner contracts and source evidence.
@@ -72,6 +72,8 @@ The names below are semantic identities, not interchangeable aliases. Reuse of t
 | correlation_id | Originating business/request flow | Trace correlation only | SEM contract explicitly says correlation is never authorization |
 
 ### 3.1 Resource identity model — Owner-approved logical shape, not wire-frozen
+
+The minimum semantic identity and cross-repository message lifecycle are consolidated in [WS-0 unified logical contract candidate V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md); the following remains the concise baseline summary.
 
 The minimum semantic identity is:
 - resource_kind
