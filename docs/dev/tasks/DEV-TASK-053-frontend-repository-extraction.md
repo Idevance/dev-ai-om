@@ -176,3 +176,13 @@ Do not mark **Completed** until the destination repository and relevant Git hist
 - Full review record: [review-submission-r4.md](../../result/DEV-TASK-053/review-submission-r4.md).
 - Non-blocking hardening note: direct test checks for a `fatal` marker in stderr rather than byte-for-byte equality of the entire stderr string.
 - **State boundary:** this review is a recommendation, not an Owner acceptance. DEV-TASK-053 remains **In Review**; F-4 is not transitioned in task state here. PR #59 / PR #32 remain unmerged; CI remains disabled; source repositories remain untouched.
+
+
+## 17. ADR-IDE-002 content review — 2026-12-12
+
+- Reviewed `Idevance/ai-pm` PR #59 at exact head `2a367635517674813ef0e7016343dc6804690dcc`, base `d01825638e0f21520191ca31239a2a37263ba281`.
+- PR changes exactly one file: `ADR-IDE-002-frontend-repository-extraction.md`. The ADR supersedes ADR-IDE-001 D2 only; backend API/business authority, independent frontend ownership, history preservation, paused CI/self-hosted Runner requirement, source retention and separate cleanup authorization are consistent with this Task.
+- The current ADR-IDE-001 on master was read and confirmed unchanged; its other SDK/service decisions remain unaffected.
+- Exact-head CI Tiered run `48935341606` completed SUCCESS. This is documentation PR CI, not Frontend CI and not a substitute for frontend migration validation.
+- **Disposition: ADR-IDE-002 content review PASS recommended; no content blocker found.** Full review record: [ADR-IDE-002 content review](../../../result/DEV-TASK-053/adr-ide-002-content-review-2026-12-12.md).
+- **State boundary:** PR #59 remains OPEN/unmerged; no GitHub review submission or discussion comment was present at review time. This content review is not a formal PR approval, merge authorization or Owner Task acceptance. DEV-TASK-053 remains In Review. Source cleanup, CI activation, release and deployment remain unauthorized.
