@@ -132,3 +132,8 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 ## Cross-task consistency review — 2026-12-12
 
 [DEV-REVIEW-022](../../docs/dev/reviews/DEV-REVIEW-022-dev-task-013-014-owner-decision-consistency-review.md) returned **PASS** for exact DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. The review identified and corrected three stale historical-wording inconsistencies before the PASS. Review type: coordinating documentation consistency review, not independent security review, security certification or Windows/Linux capability validation. No protocol freeze or implementation authority is added.
+
+
+## Windows/Linux capability gap assessment — 2026-12-12
+
+[DEV-TASK-014 Platform Capability Gap Assessment](../../docs/dev/reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md) records a read-only audit of current Windows Runner main, Windows Runner PR #12, Linux Runner main and AI-PM reclamation source. Neither platform demonstrates the full V1.3 cleanup contract. PR #12 is OPEN/unmerged and partial; Linux cgroup cleanup is process containment only; AI-PM reclamation remains metadata-only with legacy candidate-staging gaps. No source changes, tests or host operations were performed. This assessment does not authorize implementation or protocol freeze.
