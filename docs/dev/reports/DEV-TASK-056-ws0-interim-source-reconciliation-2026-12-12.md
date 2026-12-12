@@ -165,3 +165,25 @@ The following exact file blobs were read from those heads:
 The Owner approved exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go` on 2026-12-12. The current file additionally records that disposition (current blob `49e7fd34b4fe831d83c4f466923ca267eb5793c9`, commit `b46dbd8a2a0c6b195ba5e021b5cd8e66b1c232b6`). V1.3.1 is Owner-approved as a bounded design amendment; it is not protocol-frozen.
 
 The unified WS-0 cross-repository contract confirmation remains pending because component evidence and implementation gaps above are not closed. Platform capability sign-off and independent security review remain separate gates. DEV-TASK-056 remains In Progress under its existing bounded documentation/read-only authorization.
+
+
+### 8.4 Existing test-source and CI evidence (scope-qualified)
+
+The following test artifacts were inspected, but no tests were run by this DEV-TASK-056 refresh:
+
+| Platform | Exact test/report blob | What it demonstrates | What it does not demonstrate |
+|---|---|---|---|
+| Windows | `WindowRunner.Windows.Tests/WindowsJobObjectMembershipTests.cs` — `2904d3c5280913a3f52d951b515f24f59047294b` | Real Job Object empty-membership observation; injected query failures and incomplete member lists fail closed. | Workspace writer exclusion, writable file-handle non-escape, reparse/alias-safe deletion or a V1 cleanup protocol. |
+| Windows | `WindowRunner.Windows.Tests/ContainmentHandleP1RegressionTests.cs` — `759d430889f57e09733c78bc22a747b41d6a6a11` | A descendant surviving its root process remains visible to Job Object containment; failed membership observations do not become empty proof. | Filesystem handle/descriptor escape; the word “Handle” here refers to the process-containment handle, not arbitrary open file handles. |
+| Linux | `tests/exec_gate_behavior.rs` — `7fcff7e8e285973f8c2198cd74f1e0f55f238b2a` | The exec-gate tests verify that unrelated inherited descriptors are closed before the provider execs, including non-adjacent and high-numbered descriptor cases. | All-process writer exclusion, arbitrary already-open Workspace descriptors, descriptor transfer after launch, or filesystem cleanup safety. |
+| Linux | `docs/architecture/LNX-07-REAL-CGROUP-ACCEPTANCE-REPORT.md` — `46e4b87c5e326daf6d268afa2582964d8bf13b8b` | Historical real-kernel cgroup v2 acceptance: dedicated delegated subtree, kernel-reported `populated` + `cgroup.procs`, descendant containment and two-phase journal recovery. | Cleanup authorization, Workspace writable-descriptor non-escape or production systemd-host certification. The recorded run was WSL2/container-based; systemd was not present. |
+| Linux | `tests/execution_orchestration.rs` — `359e40cf7829c17a495c985909a1ea396cedc860` | Broad orchestration/fault-injection tests against a fake containment boundary; the file itself documents the model's limits and separate ignored real-cgroup test. | Independent filesystem mutation/descriptor non-escape evidence. |
+
+Exact-head workflow observations:
+- Linux Runner push workflow [run 47988729595](https://github.com/Idevance/linux-runner/actions/runs/47988729595) — `Linux process core`: SUCCESS on `59380b34`.
+- SEM push workflow [run 48076291716](https://github.com/Idevance/sem/actions/runs/48076291716) — CI: FAILURE; `concurrent_redeem_single_winner` failed because concurrent test setup collided on a temporary `sem-service-key.json.tmp-...` file (`AlreadyExists`). This is not evidence about the release-completion endpoint, but it is a current mainline CI failure and must not be hidden.
+- SEM push workflow [run 48056640848](https://github.com/Idevance/sem/actions/runs/48056640848) — CI: SUCCESS; [SDKs run 48056640776](https://github.com/Idevance/sem/actions/runs/48056640776) — SUCCESS. These do not erase the separate failing CI run.
+- AI-PM push workflow [run 48968992416](https://github.com/Idevance/ai-pm/actions/runs/48968992416) — PA-08 Registry Portability: SUCCESS; this is not a full AI-PM test-suite result.
+- No push workflow run was returned for the inspected Windows Runner main HEAD; no CI pass is claimed for that exact commit.
+
+These results refine, but do not change, the R-2 conclusion: process-containment primitives and tests exist; filesystem writer exclusion and non-escape remain unproven.
