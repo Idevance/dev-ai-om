@@ -187,3 +187,21 @@ Exact-head workflow observations:
 - No push workflow run was returned for the inspected Windows Runner main HEAD; no CI pass is claimed for that exact commit.
 
 These results refine, but do not change, the R-2 conclusion: process-containment primitives and tests exist; filesystem writer exclusion and non-escape remain unproven.
+
+
+### 8.5 Additional ledger and SEM protocol-draft reconciliation
+
+A further targeted pass inspected the older process-cleanup ledger and the SEM protocol-design artifacts to avoid confusing design drafts with executable behavior:
+
+| Boundary | Exact artifact | Observation |
+|---|---|---|
+| AI-PM process cleanup | `crates/pm-application/src/run_cleanup.rs` — `b3b7815bbb7907f20312fdcfa6c59b14831f543c` | `delivery.task_run_cleanup` is a separate Run/process-cleanup ledger keyed by `run_id`; the module comment says the local execution half was removed and the module now retains ledger/query behavior, not new process-termination actions. Its `claim_token` is not the OR-02 resource-generation `cleanup_fencing_token`. |
+| AI-PM process-cleanup fencing migration | `migrations/0054_task_run_cleanup_claim_fencing.sql` — `513b809d7624b4cc9ed13ac60db11de428a21238` | Adds a claim token and lease for the legacy process-cleanup worker ledger. It does not create canonical cleanup resource identity/generation or the V1 cleanup reservation/authorization model. |
+| SEM protocol draft | `docs/protocol/PLATFORM-SEM-EXECUTION-MESSAGE-PROTOCOL-DRAFT.md` — `f7b96d5dd4ace3b6a11b4a5b840aa91f751f219c` | Draft 0.2 describes `execution.release_status`, `execution.unbound_release_applied`, `harness.process_exited` and durable event semantics. Its own status is architecture review only, not normative and not implementation-authorizing. This is design evidence, not proof that current SEM emits/consumes these events. |
+| SEM draft event schema | `docs/protocol/json-schema/platform-sem-v1.schema.yaml` — `83664b081ba16dd2b43341c9e7dd650aa3b0c016` | The draft schema enumerates seven infrastructure-event variants, including release status and unbound-release-applied. The current `sem-protocol/src/lib.rs` exports generic Runner message/event envelopes and Runner identity primitives; the inspected execution API/tests do not implement this Platform callback event family. |
+| SEM release/exit proof design | `docs/architecture/server-execution-management/d05-linux-launch-release-exit-proof-addendum.md` — `2fcbce882d4f0fa3266c6aa0246f241deefa5c9e` | D-05 is explicitly DRAFT / CHALLENGE / NOT RATIFIED and Linux + systemd >=250 only. It specifies a future sequencer, positive exit proof and durable acknowledgement; it does not certify the current cross-platform runtime. |
+| SEM execution API tests | `crates/sem-infrastructure/tests/execution_api.rs` — `0c6c01ec6eb73c09eab9b1f24e03275e225d2301` | Tests cover submit idempotency, GET snapshot/ETag, unbound release fencing/idempotency, 202 acceptance and snapshot state `release_requested`; they do not exercise Runner callbacks, terminal release completion or process-empty evidence. |
+
+The current SEM source tree at `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` contains no execution callback/outbox sender path in the inspected tree inventory. The Platform protocol callback and D-05 exit-proof material are valuable design inputs, but remain draft-only and must be reconciled with OR-03/OR-05/OR-07 before implementation or protocol freeze.
+
+**Updated OR-03 conclusion:** the release-completion event family has a draft schema/design shape, but no implemented source path was observed that produces, durably stores, authenticates and delivers the required terminal evidence to AI-PM. AI-PM's current execution port also has no corresponding callback/event consumer. Therefore OR-03 remains unimplemented; the 202 `release_requested` acceptance cannot satisfy the cleanup gate.
