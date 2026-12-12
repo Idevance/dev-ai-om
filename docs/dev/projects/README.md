@@ -16,6 +16,8 @@
 
 | Repository | Role | Default branch / visibility |
 |---|---|---|
+| [ai-pm](https://github.com/Idevance/ai-pm) | AI-PM backend：API、业务逻辑、数据库与服务端运行时 | master / public |
+| [ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) | AI-PM 独立 Web 前端：Vue 应用、页面与前端构建/测试；与后端分仓库、同属 AI-PM | main / private |
 | [smark-sem](https://github.com/luqizheng/smark-sem) | SEM 服务与协议 | main / public |
 | [smark-window-runner](https://github.com/luqizheng/smark-window-runner) | Windows Runner | main / private |
 | [smark-linux-runner](https://github.com/luqizheng/smark-linux-runner) | Linux Runner | main / private |
@@ -23,7 +25,7 @@
 | [lmms](https://github.com/luqizheng/lmms) | LMMS SDK / service | main / public |
 | [smark-mcp](https://github.com/luqizheng/smark-mcp) | MCP server 与 AI-PM 工具集成 | main / private |
 
-GitHub 元数据已于 2026-12-07 核验仓库存在性、默认分支和可见性；不代表代码、CI、发布或部署已通过核验。
+GitHub 元数据已于 2026-12-12 核验 Idevance/ai-pm 与 Idevance/ai-pm-frontend 的存在性、默认分支和可见性。ai-pm-frontend 当前为空仓库，尚未迁移代码；其 CI、发布和部署均未核验。其余历史仓库元数据沿用 2026-12-07 的核验记录。以上不代表代码、CI、发布或部署已通过核验。
 
 ## Maintenance Rules
 
