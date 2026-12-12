@@ -20,23 +20,23 @@ Each item includes:
 - minimum acceptance evidence;
 - downstream impact.
 
-The Owner approved the recommended dispositions OR-01…OR-09 on 2026-12-12. The approval is recorded in [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-08 remains a reaffirmation of existing D14-7, not a new scope decision. Cross-repository contract-owner ratification, independent security review and all implementation gates remain separate.
+The Owner approved the recommended dispositions OR-01…OR-09 on 2026-12-12. The approval is recorded in [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-08 remains a reaffirmation of existing D14-7, not a new scope decision. Unified cross-repository evidence confirmation, independent security review and all implementation gates remain separate.
 
 ## 2. Decision summary
 
 | ID | Topic | Recommended disposition | Decision state |
 |---|---|---|---|
 | OR-01 | Logical resource identity and generation | AI-PM allocates canonical resource_id/resource_generation; Runner attests local materialization; Git capability remains authority for worktree_id/content lineage | Owner-approved |
-| OR-02 | owner_generation and fencing_token | Separate ownership epoch from cleanup-claim fencing; AI-PM owns cleanup reservation fencing; SEM binding_epoch remains isolated | Proposed |
-| OR-03 | SEM release completion evidence | Preserve sem_released_at as request disposition; add a distinct authoritative SEM release-completion evidence projection | Proposed |
-| OR-04 | Process/containment-empty proof | OS-specific Runner evidence, authenticated and correlated through SEM; never infer from heartbeat, transport ACK or PID absence | Proposed |
-| OR-05 | Cleanup message/event family | SEM is normal opaque relay; AI-PM remains online authorization issuer and consume authority; typed logical cleanup messages | Proposed |
-| OR-06 | Reservation/attempt/claim/journal IDs | Define one owner and scope for each ID; no identifier reuse across domains | Proposed |
-| OR-07 | Event ordering, deduplication and ACK | Producer-scoped monotonic sequence, durable Inbox before ACK, replay/reconciliation on gaps | Proposed |
+| OR-02 | owner_generation and fencing_token | Separate ownership epoch from cleanup-claim fencing; AI-PM owns cleanup reservation fencing; SEM binding_epoch remains isolated | Owner-approved |
+| OR-03 | SEM release completion evidence | Preserve sem_released_at as request disposition; add a distinct authoritative SEM release-completion evidence projection | Owner-approved |
+| OR-04 | Process/containment-empty proof | OS-specific Runner evidence, authenticated and correlated through SEM; never infer from heartbeat, transport ACK or PID absence | Owner-approved |
+| OR-05 | Cleanup message/event family | SEM is normal opaque relay; AI-PM remains online authorization issuer and consume authority; typed logical cleanup messages | Owner-approved |
+| OR-06 | Reservation/attempt/claim/journal IDs | Define one owner and scope for each ID; no identifier reuse across domains | Owner-approved |
+| OR-07 | Event ordering, deduplication and ACK | Producer-scoped monotonic sequence, durable Inbox before ACK, replay/reconciliation on gaps | Owner-approved |
 | OR-08 | V1 resource scope and repository mirrors | Reaffirm existing Owner decision: only Run Worktrees and Runner execution directories; mirrors/caches excluded | Already decided in DEV-DECISION-PACKAGE-006 D14-7; reaffirmation only |
-| OR-09 | Existing reclamation ledger | Keep as metadata-only candidate inventory; do not repurpose its row IDs or activate physical cleanup; design a separate canonical resource/reservation model after ratification | Proposed |
+| OR-09 | Existing reclamation ledger | Keep as metadata-only candidate inventory; do not repurpose its row IDs or activate physical cleanup; design a separate canonical resource/reservation model after ratification | Owner-approved |
 
-## 3. Detailed proposed resolutions
+## 3. Detailed Owner-approved resolutions
 
 ### OR-01 — Canonical resource identity and generation
 
