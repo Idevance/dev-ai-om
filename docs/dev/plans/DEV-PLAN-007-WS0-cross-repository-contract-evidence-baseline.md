@@ -266,3 +266,17 @@ The package provides recommended dispositions and acceptance evidence for OR-01 
 The recommendations clarify canonical resource identity/generation, ownership and fencing scopes, SEM release-completion evidence, OS-specific process-empty proof, cleanup event family, reservation/claim/journal IDs, event ordering/ACK, and metadata-only disposition of the legacy reclamation ledger.
 
 No implementation Tasks or source changes were created. WS-0 remains mapping complete / ratification blocked.
+
+
+## 13. Contract-owner response pack prepared — 2026-12-12
+
+Created [WS-0 Contract Owner Ratification Response Pack and SEM Release Proof Proposal](./DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md).
+
+The pack provides:
+- A wire-neutral bound/unbound SEM release-completion proof predicate;
+- Explicit distinction between request acceptance, process-empty, SEM release completion and filesystem cleanup;
+- Event identity, producer sequence, digest, durable inbox/ACK and replay requirements;
+- Five component-owner response sheets (AI-PM, SEM, Windows Runner, Linux Runner, Repository/Git);
+- A common evidence-backed acceptance/rejection response template and WS-0 closure gates.
+
+All five contract-owner dispositions remain Pending. The pack is a proposed review aid, not a ratified wire schema or protocol. No owner has been appointed or contacted by this document, and no implementation, API/DB migration, tests, host operations, physical cleanup, merge, release or deployment is authorized.
