@@ -2,14 +2,14 @@
 
 - Date: 2026-12-12
 - Parent plan: [DEV-PLAN-007](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
-- Governing designs: DEV-TASK-013 Lifecycle Design V1; DEV-TASK-014 Cleanup Authorization Design V1.3
+- Governing designs: DEV-TASK-013 Lifecycle Design V1; DEV-TASK-014 Cleanup Authorization Design V1.3 and proposed V1.3.1 amendments
 - Decision authority: DEV-DECISION-PACKAGE-006 and DEV-DECISION-PACKAGE-007
-- Status: **Owner resolutions accepted · Cross-repository contract-owner ratification pending**
+- Status: **Owner OR-01…OR-09 decisions accepted · Unified cross-repository evidence confirmation pending**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and contract analysis only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
 ## 1. Purpose and disposition
-**Latest ratification evidence:** [WS-0 Contract Owner Ratification Evidence Register](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md). The five contract-owner rows remain Pending; source evidence shows concrete gaps, not acceptance.
+**Latest evidence:** [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) and [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md). The five component boundaries are evidence dimensions; one Idevance Owner makes the unified contract decision.
 
 
 This document maps the accepted DEV-TASK-013/014 design baseline against current AI-PM, SEM, Windows Runner and Linux Runner contracts and source evidence.
@@ -20,9 +20,9 @@ It is an integration baseline, not a new wire protocol. It identifies:
 - how business Run, SEM Execution, Runner process and cleanup-resource lifecycles relate;
 - which events and durable evidence are required before cleanup authorization;
 - current implementation evidence and gaps;
-- decisions that must be ratified before WS-1 through WS-5 implementation can safely begin.
+- evidence gaps and implementation prerequisites that must be resolved before downstream workstreams can safely advance.
 
-**WS-0 is not fully closed.** The Owner approved OR-01…OR-09 in DEV-DECISION-PACKAGE-007. This establishes the intended identity, epoch, release-proof, event, ordering and ledger-disposition baseline. Exact schemas, platform evidence declarations and acceptance predicates still require cross-repository contract-owner ratification and consistency review. No downstream implementation work is activated by this document.
+**WS-0 is not fully closed.** The Owner approved OR-01…OR-09 in DEV-DECISION-PACKAGE-007. This establishes the intended identity, epoch, release-proof, event, ordering and ledger-disposition baseline. Exact component evidence and consistency reconciliation remain in progress and will be submitted to the single Owner for unified confirmation. No downstream implementation work is activated by this document.
 
 ## 2. Governing ownership model
 
@@ -147,9 +147,9 @@ The contract must distinguish at least these facts:
 | Cleanup resource eligible for destructive operation | AI-PM business eligibility + Runner local proof + atomic authorization consume | A separate gate; none of the above alone is sufficient |
 | Cleanup completed | Runner durable cleanup receipt and per-entry journal evidence | Exact resource generation was removed/verified |
 
-**Required owner decision:** ratify the authoritative event/evidence predicate that AI-PM will require for SEM release completion. The likely evidence source is the SEM release-status event for a bound execution or the unbound-release-applied event for a genuinely unbound execution, combined with Runner positive process/containment evidence where a process existed. The precise predicate, callback commit/ACK semantics and treatment of cleanup_failed / release_uncertain remain to be ratified.
+**Owner decision already accepted (OR-03):** AI-PM must require a distinct authoritative SEM release-completion evidence projection. For bound execution this is the exact SEM release-status event for the release_id + binding_epoch plus Runner positive process/containment-empty evidence; for unbound execution it is the exact unbound-release-applied event and dispatch_fence_id. The remaining gap is implementation and cross-component evidence, not an unmade Owner decision.
 
-Until then, V1.3 §4.1's phrase "sem_released_at (or ratified equivalent)" is ambiguous against the current field's actual meaning. Do not silently reinterpret the existing column. A ratified equivalent must be a distinct, semantically accurate evidence record/field.
+V1.3.1 makes the rule explicit: legacy sem_released_at is Platform release-request disposition only and MUST NOT satisfy the cleanup eligibility gate. The distinct OR-03 evidence projection must be implemented and proven before it can be used.
 
 ## 6. Message and event contract inventory
 
@@ -224,7 +224,7 @@ The following files were read from GitHub. Blob SHA is recorded to make this ana
 
 This is a source-document audit, not a build, test, runtime, filesystem or host-capability validation.
 
-## 9. Required owner resolutions before WS-0 can be marked ratified
+## 9. Historical open questions — superseded by DEV-DECISION-PACKAGE-007
 
 1. **Resource identity issuer:** Which authority allocates stable resource_id and resource_generation? Recommended direction for decision: AI-PM owns logical resource identity/generation and generation lineage; Runner creates and attests local materialization identity. The Repository/Git capability remains authoritative for Worktree identity and content lineage.
 2. **Owner generation vs fencing token:** Define whether owner_generation is an authority-ownership epoch and fencing_token is a claim-specific monotonic token. Name the issuer and comparison scope for each; do not reuse SEM binding_epoch for cleanup claims.
@@ -236,7 +236,7 @@ This is a source-document audit, not a build, test, runtime, filesystem or host-
 8. **Resource scope enforcement:** Confirm AI-PM legacy repository_mirror candidate staging is excluded from V1 physical cleanup; keep mirrors metadata-only/held until a separate Owner-approved policy and contract exist.
 9. **Current resource ledger disposition:** Decide whether the existing workspace_reclamation ledger is retained as a metadata-only candidate inventory, migrated later, or superseded by a new resource-generation/reservation ledger. No migration is authorized by this document.
 
-## 10. Recommended WS-0 closure criteria
+## 10. Current WS-0 unified confirmation criteria
 
 WS-0 may be marked **Contract Baseline Ratified** only when all of the following exist:
 
@@ -245,14 +245,14 @@ WS-0 may be marked **Contract Baseline Ratified** only when all of the following
 - An explicit, evidence-backed SEM release completion predicate; request acceptance and process/resource release are not conflated.
 - A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM.
 - A resource identity/generation and claim/reservation contract with transactional uniqueness and crash recovery.
-- A requirement-to-owner-to-proof matrix accepted by AI-PM, SEM, Windows Runner and Linux Runner owners.
+- A component-to-proof matrix covering AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git, reviewed as one package by the Idevance Owner.
 - Exact source blob references and unresolved assumptions updated; no contradictory legacy text presented as current authority.
 
-Until then WS-0 is **mapping complete / ratification blocked**. WS-1 and WS-2 may continue contract analysis only; platform implementation WS-3/WS-4, destructive tests and protocol freeze remain blocked.
+Until then WS-0 remains **evidence reconciliation in progress / unified Owner confirmation pending**. Non-destructive documentation and capability analysis may proceed within authorization; WS-3/WS-4 destructive enforcement, destructive tests and protocol freeze remain blocked.
 
 ## 11. Change and authorization boundary
 
-This artifact does not change DEV-TASK-013/014 Owner decisions and does not amend their accepted design text. In particular, it records the semantic mismatch in sem_released_at for an explicit Owner resolution; it does not silently redefine that field.
+This artifact records the accepted DEV-TASK-013/014 and OR-01…OR-09 decision baseline. V1.3.1 is a proposed bounded amendment; it does not silently change the Owner decision semantics.
 
 No code or schema was changed in ai-pm, sem, window-runner or linux-runner. No tests, host operations, filesystem mutations or physical cleanup were performed. No implementation Tasks were created or activated. Protocol freeze, merge, release and deployment remain separately unauthorized.
 
@@ -280,3 +280,19 @@ The pack provides:
 - A common evidence-backed acceptance/rejection response template and WS-0 closure gates.
 
 All five contract-owner dispositions remain Pending. The pack is a proposed review aid, not a ratified wire schema or protocol. No owner has been appointed or contacted by this document, and no implementation, API/DB migration, tests, host operations, physical cleanup, merge, release or deployment is authorized.
+
+
+## 14. DEV-REVIEW-023 and unified governance update — 2026-12-12
+
+DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and scenarios 56–67 are tracked in [V1.3.1 proposed amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+
+The former five contract-owner designation/ratification process is superseded. Idevance is a one-person company: the Owner makes one unified cross-repository decision. AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git remain separate evidence boundaries. Optional LLM reviews are advisory only.
+
+Key review consequences:
+- **R-1:** Git preservation must cover stash, stash reflog, reflog-only/dangling objects, in-progress Git operation state, Worktree administration metadata and actual Git topology/shared object database locations. Clean `git status` is not sufficient.
+- **R-2:** Windows/Linux mutation exclusion and writable handle/descriptor non-escape remain unproven. This blocks WS-3/WS-4 destructive enforcement until platform capability specifications and evidence exist.
+- **R-3…R-7:** overlapping-scope mutual exclusion, independent child Worktree qualification, read-only reconciliation, OR-01/OR-05 message-family convergence and current fencing-token validation are added to V1.3.1.
+- **R-8…R-16:** precision, canonical digest, durability, threat-boundary, disaster-recovery, snapshot-loss, provisioning interlock and platform-specific filesystem requirements are tracked.
+- **OR-03:** legacy `sem_released_at` is request disposition only; the separate authoritative SEM release-completion projection must be implemented before cleanup eligibility relies on release completion.
+
+No code, DB/API schema, tests, host operations or physical cleanup were performed by this documentation update. Protocol freeze and implementation authorization remain separate and ungranted.
