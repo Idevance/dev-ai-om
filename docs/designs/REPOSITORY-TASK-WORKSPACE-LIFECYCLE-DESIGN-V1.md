@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Governing Task: DEV-TASK-013
-- Status: Draft for Owner review; not an approved runtime contract
+- Status: **Owner-approved design baseline (2026-12-12); not an approved runtime contract**
 - Input: DEV-TASK-012 discovery report, pinned to AI-PM, SEM, Windows Runner, Linux Runner and MCP baselines.
 - Scope: domain ownership, Git workspace lifecycle, continuation, recovery and cleanup eligibility.
 - Exclusions: implementation, protocol/API/DB migration, physical cleanup, fixed TTL, multi-Harness concurrency.
@@ -172,7 +172,11 @@ The existing 30-day constant is historical candidate-staging behavior, not an Ow
 - One Worktree per Task with serialized leases: possible future optimization, but requires lease renewal, fencing and strict one-writer enforcement; not V1.
 - Runner-owned business cleanup policy: rejected because Runner lacks Task/review/acceptance semantics.
 
-## 12. Owner decisions required
+## 12. Owner decisions — resolved by DEV-DECISION-PACKAGE-006
+
+The six lifecycle decisions in this section are resolved by Owner approval on 2026-12-12. The accepted defaults are: (1) Runner-controlled Repository capability adapter for initial Git provisioning, behind a replaceable capability contract; (2) unique branch per Run attempt with explicit handoff/acceptance; (3) human resolution first for dirty/unknown work, with snapshot/export deferred to separate design; (4) aggregate execution directory as container only, with independently identified/fenced Worktrees; (5) cross-host reconstruction from Git commits and explicit artifact references by default; (6) evidence-driven retention, with no fixed TTL as deletion authority. See [DEV-DECISION-PACKAGE-006](../dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) for rationale and boundaries.
+
+## 12. Historical decision list (resolved; retained for traceability)
 
 1. Git provisioning owner: dedicated Repository capability/service or Runner adapter. Recommendation: isolate behind a Repository capability contract; select concrete owner after capability comparison.
 2. Branch strategy: unique per-Run attempt branch or temporary branch plus explicit handoff. Recommendation: unique per-Run branch and explicit handoff.
@@ -186,3 +190,8 @@ The existing 30-day constant is historical candidate-staging behavior, not an Ow
 Before implementation: Owner approval of this design and blocking decisions; DEV-TASK-014 cleanup authorization/protocol design and independent review; exact AI-PM/SEM/Runner ownership contract including sem_released_at; independent security review of path identity, symlink/reparse-point, TOCTOU, replay/fencing and partial deletion; separate implementation Tasks; platform-specific acceptance and fault-injection tests.
 
 No implementation, API/DB/protocol migration, fixed retention policy, physical deletion, PR merge, release or deployment is authorized by this proposal.
+
+
+## 14. Owner approval and consistency boundary
+
+Owner approval of DEV-DECISION-PACKAGE-006 on 2026-12-12 ratifies the six lifecycle decisions and the cross-task consistency rules. This document is now the accepted design baseline, but it remains a proposal with respect to runtime implementation. No API/DB schema, wire format, protocol freeze, implementation, tests, destructive Git/filesystem operations, physical cleanup, merge, release or deployment is authorized. The next step is exact-blob consistency review against DEV-TASK-014 V1.3 and the approved decision package, followed by separate security/capability gates.
