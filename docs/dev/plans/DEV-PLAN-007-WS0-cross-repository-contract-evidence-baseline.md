@@ -77,7 +77,7 @@ The minimum semantic identity is:
 - resource_kind
 - resource_id
 - resource_generation
-- owner_generation (only after its meaning and issuer are ratified)
+- owner_generation (AI-PM-issued ownership-assignment epoch, Owner-approved under OR-02)
 - business association: project_id, task_id, run_id, attempt_no, and repository_id / worktree_id where applicable
 - infrastructure association: runner_id, computer_id
 - Runner-observed root/parent/filesystem identity and manifest digest
@@ -89,7 +89,7 @@ Two separate identity layers must be preserved:
 1. **Logical resource identity** — stable across services and used by AI-PM authorization/reservation.
 2. **Local materialization identity** — Runner-observed filesystem root, parent, volume/device and object identities, revalidated locally immediately before destructive operations.
 
-The owner/issuer of resource_id and resource_generation remains an explicit contract decision. Do not silently use the current reclamation ledger row id, relative_path, run_id or execution_id as a substitute.
+AI-PM is the Owner-approved issuer of resource_id and resource_generation under OR-01. Do not silently use the current reclamation ledger row id, relative_path, run_id or execution_id as a substitute.
 
 ## 4. Lifecycle separation and crosswalk
 
@@ -184,7 +184,7 @@ V1.3.1 makes the rule explicit: legacy sem_released_at is Platform release-reque
 | Requirement | Decision / authority | Enforcing component | Required observable proof | Current evidence status |
 |---|---|---|---|---|
 | Business eligibility and holds | AI-PM | AI-PM application/transaction | Eligibility snapshot, hold state, policy version, audit | Business state exists; cleanup-specific full predicate not demonstrated |
-| Stable resource identity/generation | Owner decision required for issuer/allocator | AI-PM logical ledger + Runner local binding | Unique resource tuple, generation lineage, local root identity | **Gap** |
+| Stable resource identity/generation | Owner-approved OR-01: AI-PM issues logical identity/generation; Runner attests local materialization | AI-PM logical registry + Runner local binding | Unique resource tuple, generation lineage, local root identity | **Not implemented in inspected source** |
 | Single active reservation per generation | AI-PM | AI-PM DB transaction/unique constraint | Reservation record and concurrency test | **Gap** |
 | Opaque online authorization | AI-PM | AI-PM issuer | Online lookup/consume receipt, revocation ordering | Design approved; implementation absent |
 | Atomic consume | AI-PM | AI-PM transactional authority | Same prepared digest returns same receipt; conflicting claimant denied | Design only |
@@ -240,10 +240,10 @@ This is a source-document audit, not a build, test, runtime, filesystem or host-
 
 WS-0 may be marked **Contract Baseline Ratified** only when all of the following exist:
 
-- One reviewed canonical identity register with issuer, type, uniqueness scope, lifecycle and persistence owner for every ID.
+- One reviewed canonical identity register with issuer, type, uniqueness scope, lifecycle and persistence owner for every ID, as consolidated in [WS-0 unified cross-repository logical contract candidate V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md).
 - One state/event crosswalk with no semantic alias between Task/Run, SEM Execution, Runner process and cleanup resource.
 - An explicit, evidence-backed SEM release completion predicate; request acceptance and process/resource release are not conflated.
-- A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM.
+- A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM; the exact logical candidate is V0.1 and remains pending Owner confirmation.
 - A resource identity/generation and claim/reservation contract with transactional uniqueness and crash recovery.
 - A component-to-proof matrix covering AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git, reviewed as one package by the Idevance Owner.
 - Exact source blob references and unresolved assumptions updated; no contradictory legacy text presented as current authority.
