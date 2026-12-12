@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Scope: DEV-TASK-013 and DEV-TASK-014
-- Status: **Recommendation package — Owner disposition required**
+- Status: **Owner Approved — Design Baseline (2026-12-12)**
 - Authority: Documentation/design proposal only. This package does not approve implementation, protocol freeze, destructive operations, merge, release or deployment.
 - Inputs:
   - `REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`
@@ -25,7 +25,7 @@ Adopt one coherent lifecycle baseline:
 9. Cleanup uses an opaque authorization reference with online issuer-side atomic consumption, plus Runner's durable local journal. SEM may relay the messages but cannot change their meaning or authority.
 10. A human approval is required for business exceptions or protected-work disposition, never as a way to override missing identity, process, filesystem or inventory proof.
 
-This is the recommended architecture baseline, not an Owner-approved decision record.
+This architecture baseline was approved by the Owner on 2026-12-12. The approval covers design decisions and documentation reconciliation only; it does not freeze runtime protocols or authorize implementation.
 
 ## 2. DEV-TASK-013 — six lifecycle decisions
 
@@ -157,6 +157,14 @@ The Owner may accept all recommendations as a package or override individual ite
 - After Owner disposition, update both design documents and their result archives, then perform a consistency review against the exact resulting blobs.
 - Platform-specific security review and Windows/Linux capability evidence remain mandatory before protocol freeze or implementation acceptance.
 
-## 6. Requested Owner disposition
+## 6. Owner disposition — approved 2026-12-12
 
-Please approve the recommendation package as the default design baseline, or identify any item(s) to change. Approval of this package would authorize only documentation/design reconciliation and consistency review; it would not authorize implementation or protocol freeze.
+The Owner approved the complete recommendation package as the default design baseline, including all six DEV-TASK-013 decisions (D13-1…D13-6), all seven DEV-TASK-014 decisions (D14-1…D14-7), and the cross-task consistency rules in §4. No item was excluded or overridden.
+
+This approval authorizes:
+- recording the 13 decisions as accepted design baselines;
+- reconciling DEV-TASK-013 and DEV-TASK-014 design documents and result archives;
+- consistency review of the exact updated document blobs;
+- updating task governance records to reflect Owner acceptance of the design decisions.
+
+This approval does **not** authorize wire/API/DB protocol freeze, implementation, code changes, test execution, host operations, physical cleanup, destructive Git/filesystem operations, PR merge, release or deployment. Platform-specific security/capability evidence and separate implementation authorization remain mandatory.
