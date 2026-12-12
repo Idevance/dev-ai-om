@@ -1,6 +1,6 @@
 # ai-pm 分级 CI 测试体系（L0 Quick / L1 Impact / L2 Full / L3 Release）
 
-- 状态：**Owner 验收中 — PR #58 技术独立验收 ACCEPT WITH CONDITIONS；Owner 已确认 master 未启用 Branch protection rule，因此当前无 required checks 需要迁移；PR 仍为 Draft，尚未合并（2026-12-12）**
+- 状态：**PR #58 已通过技术独立验收（ACCEPT WITH CONDITIONS），Owner 已接受 self-hosted runner 偶发 GitHub 网络失败为非阻塞环境风险；PR 已转为 Ready for review，尚未合并（2026-12-12）。Owner 已确认 master 未启用 Branch protection rule，因此当前无 required checks 需要迁移。**
 - 设计与实施：执行会话 2026-12-11
 - 审计基线：Idevance/ai-pm `master` @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 - 依据：[ai-pm CI 现状审计（第一阶段）](../reports/ai-pm-ci-tiered-testing-audit.md)；DEV-TASK 派发文本（分级测试与变更影响分析）
@@ -78,14 +78,14 @@
 
 ## 6. 已实施 / 未实施
 
-已实施（PR #58，Draft；当前复核 head `42ffefd012fc67a7fa54baff14f73765bacba59a`）：
+已实施（PR #58，Ready for review；当前复核 head `42ffefd012fc67a7fa54baff14f73765bacba59a`）：
 - ci.yml（triage + tier1 affected-closure 作业 + tier2 workflow_call）；PA-08 master push paths 与 Tier 2 可枚举路径对齐；frontend-ci 独立按路径触发；impact_analysis.py（`--no-renames`、PA-07 动态白名单、Cargo metadata `--locked`）；rustfmt_changed.py；impact_verification.py（22/22 + 路由/覆盖扫描）；sccache hosted-runner 修正（`CARGO_BUILD_RUSTC_WRAPPER: ""`）；前端 lint/format 修复及内部 npm registry 地址更新。
 - CI 自证：run `48770395258`（CI Tiered）与 `48770395254`（Frontend CI）均 **SUCCESS**，对应 head `42ffefd0`；triage 判 tier=2，PA-08 完整套件成功，Tier 1 affected-closure 作业按预期跳过，Frontend CI 成功。
 
 未实施（按优先级）：
 1. **L3 Release CI**：完整系统回归 workflow（含迁移 dry-run、真远端 e2e_flow、外部契约兼容检查）——需 Owner 定义发布流程接线与内网 runner/SSH key 供给。
 2. **required checks**：Owner 于 2026-12-12 确认 `master` 未启用 Branch protection rule，因此当前没有 required checks 需要从旧 PA-08 / Frontend CI 名称迁移。GitHub API 对经典 Branch Protection 的读取仍返回 403；此处记录为 Owner 确认，而非 API 独立读取证据。若未来启用保护规则，需按届时实际 check 名配置。
-3. **frontend runner 修复**：`[self-hosted, internal-registry]` 离线（frontend-ci 近 50 次 0 成功、PR55 frontend 长期 QUEUED）——分级不解决此问题，是前端验证恢复的前置条件。
+3. **frontend self-hosted runner 网络稳定性**：Frontend CI 必须使用 `[self-hosted, internal-registry]` runner，不能迁移到 GitHub-hosted runner。PR #58 验证中首次 checkout 曾因 runner 到 GitHub 的网络连接失败，rerun 后成功；Owner 已接受该偶发环境风险为非阻塞，后续单独跟踪 runner 网络稳定性。
 4. tier 1 真实耗时采样（首个低风险 PR 落地后回填 §5）。
 5. 前端 `vitest related` 受影响子集筛选（需 runner 恢复后测基线；当前保持全量）。
 6. PA-07 并发组补齐与 fmt 双实现（PA-08 内联 vs scripts/ci/rustfmt_changed.py）统一——待 Owner 批准后小步清理。
@@ -97,11 +97,11 @@
 - **nextest archive `-p` 子集**：与 `--workspace` 同一 archive 机制，风险主要在首次真实运行（PR #58 已验证 workspace 路径；`-p` 子集路径待首个 tier-1 PR 实测）。
 - **triage 与 PA-08 判定不一致的残留面**：PA-08 PR 直接触发已移除，PR 全量只由 triage 驱动；triage 脚本缺陷=分级缺陷，故脚本自身变更强制 tier 2（规则表第 3 行）。
 - **master push 的 fail-safe 残余**：新增的未知顶层路径无法由 GitHub `paths` 过滤器用 catch-all/否定规则可靠覆盖。当前已登记 8 个已知残余前缀；兜底为 PR 侧 fail-safe Tier 2、`workflow_dispatch` 手动全量及发布前 Release 回归。新增未知前缀会使验证脚本失败，要求显式决策；不宣称 master push 对任意未知路径全覆盖。
-- **frontend runner**：独立 `frontend-ci.yml` 的 frontend job 在 `[self-hosted, internal-registry]` runner 恢复前会 QUEUED（与现状相同，非 Rust 分级 CI 新增风险）。
+- **frontend runner 网络**：独立 `frontend-ci.yml` 的 frontend job 固定运行在 `[self-hosted, internal-registry]` runner。已观察到偶发 GitHub checkout 网络失败并可通过 rerun 恢复；这是已接受的环境稳定性风险，不是 Rust 分级 CI 的代码缺陷，也不构成 PR #58 阻塞项。
 
 ## 8. 后续改进建议
 
-1. Owner 完成 PR #58 最终验收后再决定是否合入，并按实际分级 check 名核对 required checks；观察 2–4 个真实 PR 的 tier-1 实测耗时后回填本档。
+1. PR #58 已完成 Owner 验收并转为 Ready for review；合并仍需 Owner 单独授权。观察 2–4 个真实 PR 的 tier-1 实测耗时后回填本档。
 2. L3 Release workflow 立项（建议 `workflow_dispatch` + tag 触发，产物 = 全量绿 + 迁移 dry-run 报告 + e2e_flow 真远端证据）。
 3. 修复或替换 frontend self-hosted runner（hosted 无法访问内部 Verdaccio，替换需镜像代理方案，需 Owner 决策）。
 4. 长期：doctests 并入 archive job（省一个 postgres job）；PA-07 并发组；闭包-分片混合（tier1 宽闭包用 2 shard）——均待基线数据支持后再动。
