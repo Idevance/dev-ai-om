@@ -261,7 +261,7 @@ No code or schema was changed in ai-pm, sem, window-runner or linux-runner. No t
 
 Prepared [WS-0 Owner Resolution Package](./DEV-PLAN-007-WS0-owner-resolution-package.md), commit `2f4227a616a75bb78a60a7905d249dcf21a0fa75`.
 
-The package provides recommended dispositions and acceptance evidence for OR-01 through OR-09. OR-08 is explicitly identified as already decided by DEV-DECISION-PACKAGE-006 D14-7; it is not presented as a new approval request. All other proposed resolutions remain unapproved pending Owner/contract-owner disposition.
+The package originally presented proposed dispositions and acceptance evidence for OR-01 through OR-09. These were subsequently approved by the Owner and recorded in DEV-DECISION-PACKAGE-007. OR-08 remains a reaffirmation of D14-7, not a new scope decision. This historical preparation note is superseded by the Owner decision record and the unified governance correction in §14.
 
 The recommendations clarify canonical resource identity/generation, ownership and fencing scopes, SEM release-completion evidence, OS-specific process-empty proof, cleanup event family, reservation/claim/journal IDs, event ordering/ACK, and metadata-only disposition of the legacy reclamation ledger.
 
@@ -276,10 +276,10 @@ The pack provides:
 - A wire-neutral bound/unbound SEM release-completion proof predicate;
 - Explicit distinction between request acceptance, process-empty, SEM release completion and filesystem cleanup;
 - Event identity, producer sequence, digest, durable inbox/ACK and replay requirements;
-- Five component-owner response sheets (AI-PM, SEM, Windows Runner, Linux Runner, Repository/Git);
+- Five technical component evidence checklists (AI-PM, SEM, Windows Runner, Linux Runner, Repository/Git), not five human approval sheets;
 - A common evidence-backed acceptance/rejection response template and WS-0 closure gates.
 
-All five contract-owner dispositions remain Pending. The pack is a proposed review aid, not a ratified wire schema or protocol. No owner has been appointed or contacted by this document, and no implementation, API/DB migration, tests, host operations, physical cleanup, merge, release or deployment is authorized.
+This historical response pack has been superseded by the unified Owner response aid. The five technical boundaries remain evidence dimensions; the Idevance Owner is the single final decision authority. This document does not define a wire schema or authorize implementation, API/DB migration, tests, host operations, physical cleanup, merge, release or deployment.
 
 
 ## 14. DEV-REVIEW-023 and unified governance update — 2026-12-12
