@@ -216,7 +216,7 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 
 ### DEV-TASK-014 implementation decomposition
 
-- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — approved implementation design baseline; WS-0…WS-7 dependency and acceptance gates are now registered as DEV-TASK-056…063, all Proposed / Not Authorized. No implementation Task is activated; implementation and protocol freeze remain separately gated.
+- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — V1.3 accepted design direction; V1.3.1 proposed bounded amendments. DEV-TASK-056…063 are registered; DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization, while DEV-TASK-057…063 remain Proposed / Not Authorized. No implementation Task is activated; implementation and protocol freeze remain separately gated.
 
 
 #### DEV-TASK-014 — WS-0 contract baseline
@@ -229,9 +229,9 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 
 ## DEV-TASK-014 formal implementation task series — 2026-12-12
 
-The Owner approved DEV-TASK-013/014 design as the formal implementation design baseline and requested Task registration. The WS-0…WS-7 workstreams are now registered as DEV-TASK-056…063. **All eight Tasks are Proposed / Not Authorized.** Registration does not activate implementation, contract freeze, schema/API changes, test execution, host operations, physical cleanup, PR merge, release or deployment.
+The Owner approved the DEV-TASK-013/014 design direction and requested WS-0…WS-7 registration as DEV-TASK-056…063. DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization; DEV-TASK-057…063 remain Proposed / Not Authorized. Registration does not activate implementation, contract freeze, schema/API changes, test execution, host operations, physical cleanup, PR merge, release or deployment.
 
-Dependency order: DEV-TASK-056 (WS-0 ratification) → DEV-TASK-057/058/061 (WS-1/2/5, after WS-0); DEV-TASK-059/060 (WS-3/4, after shared contracts and platform capability review); DEV-TASK-062 (WS-6 integrated conformance); DEV-TASK-063 (WS-7 independent security review). WS-1/2/5 may be prepared in parallel after WS-0, while shared contract fields must be reconciled before implementation. WS-3 and WS-4 may proceed in parallel only after shared contracts and preservation rules stabilize.
+Dependency order: DEV-TASK-056 (component evidence reconciliation and single Owner unified contract confirmation) → DEV-TASK-057/058/061 (WS-1/2/5, after WS-0); DEV-TASK-059/060 (WS-3/4, after shared contracts and platform capability review); DEV-TASK-062 (WS-6 integrated conformance); DEV-TASK-063 (WS-7 independent security review). WS-1/2/5 may be prepared in parallel after WS-0, while shared contract fields must be reconciled before implementation. WS-3 and WS-4 may proceed in parallel only after shared contracts and preservation rules stabilize.
 
 The approved design is the target baseline; current evidence still says V1.3 physical cleanup capability is **NOT DEMONSTRATED**. Every implementation Task requires separate explicit Owner activation and any required schema, environment, destructive-test, merge/release/deployment approvals. WS-7 must be performed by a reviewer independent of the design and implementation authors.
 
