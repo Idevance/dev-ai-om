@@ -55,7 +55,7 @@ The immutable Base SHA is the reproducibility anchor. A moving branch name alone
 
 Each Run attempt receives its own writable Worktree per Repository. A Worktree is exclusively claimed by one Run at a time. Two Runs must never write to the same checkout or share a branch working directory concurrently.
 
-The stable Task branch is a logical integration target, not a directory-sharing mechanism. Two candidate Git strategies remain open: a unique branch per Run attempt, or a temporary branch followed by explicit handoff into the Task lineage. The recommendation is a unique per-Run branch with explicit handoff; final selection requires Owner approval.
+The stable Task branch is a logical integration target, not a directory-sharing mechanism. Two candidate Git strategies were evaluated. The Owner-approved baseline is a unique branch per Run attempt, followed by explicit handoff/acceptance into the Task lineage.
 
 ### 4.2 Same-Task continuation
 
@@ -148,7 +148,7 @@ The existing 30-day constant is historical candidate-staging behavior, not an Ow
 - SEM correlates/transports execution and release facts. It does not decide Task retention or access host paths.
 - Runner verifies exact local identity and process emptiness, performs only the authorized operation, and returns a durable cleanup receipt or refusal.
 - MCP exposes authorized AI-PM operations; it never receives arbitrary filesystem deletion authority.
-- Git provisioning may sit behind a dedicated Repository capability or Runner adapter. It is not assigned to SEM. Final ownership remains an open decision.
+- Git provisioning is performed initially by a Runner-controlled adapter behind a Repository capability contract. It is not assigned to SEM; a dedicated Repository service may replace the adapter later without changing Task/Run semantics.
 
 ## 10. Failure/refusal matrix
 
@@ -187,7 +187,7 @@ The six lifecycle decisions in this section are resolved by Owner approval on 20
 
 ## 13. Implementation gates (not authorized here)
 
-Before implementation: Owner approval of this design and blocking decisions; DEV-TASK-014 cleanup authorization/protocol design and independent review; exact AI-PM/SEM/Runner ownership contract including sem_released_at; independent security review of path identity, symlink/reparse-point, TOCTOU, replay/fencing and partial deletion; separate implementation Tasks; platform-specific acceptance and fault-injection tests.
+Before implementation: exact-blob consistency review across DEV-TASK-013/014 and DEV-DECISION-PACKAGE-006; confirmation of the AI-PM/SEM/Runner ownership contract including sem_released_at; independent security review of path identity, symlink/reparse-point, TOCTOU, replay/fencing and partial deletion; concrete Windows/Linux capability evidence; separate implementation Tasks with explicit activation; platform-specific acceptance and fault-injection tests. Owner approval of the 13 design decisions is complete; these remaining gates are not waived.
 
 No implementation, API/DB/protocol migration, fixed retention policy, physical deletion, PR merge, release or deployment is authorized by this proposal.
 
