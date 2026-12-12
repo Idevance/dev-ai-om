@@ -84,6 +84,6 @@
 | Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
 | Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
 
-精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界和非破坏性平台能力计划见 [DEV-TASK-056 当前源码刷新报告 §8](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
+精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
 
 **证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
