@@ -112,4 +112,9 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 - [DEV-DECISION-PACKAGE-006 — Workspace Lifecycle and Cleanup Protocol Decisions](../../docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 - Consolidates all seven DEV-TASK-014 decisions with six upstream DEV-TASK-013 lifecycle decisions and specifies cross-task consistency rules.
-- Status: recommendations only; Owner disposition required. V1.3 remains a design proposal. No protocol freeze or implementation is authorized.
+- Status: **Owner Approved 2026-12-12**. All 13 decisions and cross-task consistency rules are accepted as the design baseline. V1.3 records the accepted cleanup baseline; exact-blob consistency review remains in progress. No protocol freeze or implementation is authorized.
+
+
+## Owner approval record — 2026-12-12
+
+Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream dependencies, and all cross-task consistency rules. The normal relay is SEM; AI-PM remains sole business authorization issuer; Runner remains local enforcement; opaque handle + online atomic consume is the V1 default; technical unknowns remain fail-closed; disk pressure never authorizes deletion; cache/mirror pruning remains excluded. DEV-TASK-014 remains In Review pending exact-blob consistency review and platform-specific security/capability gates. No protocol freeze, implementation, tests, host operation, physical cleanup, merge, release or deployment authority is added.
