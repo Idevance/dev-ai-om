@@ -205,6 +205,7 @@ A failed or unknown gate means retain the resource and report the precise reason
 - Windows PR #12 remains open/unmerged and partial.
 - Linux cgroup cleanup is not filesystem cleanup.
 - AI-PM reclamation is metadata-only and requires contract reconciliation before it can authorize physical work.
+- DEV-TASK-056 current-source refresh maps OR-01…OR-09 against exact AI-PM/SEM/Windows/Linux/Repository-Git source revisions. OR-03 callback/completion remains draft-only; OR-01/02/05/06/07 cleanup foundations are absent or partial; OR-04 process-empty is partial; OR-08 legacy candidate staging still includes `repository_mirror`; OR-09 legacy ledgers remain non-authoritative for V1 resource identity.
 - This plan authorizes documentation/planning only. It does not authorize implementation, code changes, test execution, host operations, physical cleanup, protocol freeze, merge, release or deployment.
 
 ## 8. Change control
