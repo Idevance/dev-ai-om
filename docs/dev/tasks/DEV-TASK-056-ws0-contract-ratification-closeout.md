@@ -10,7 +10,7 @@
 - Execution Links: None — not dispatched
 - Result Directory: `result/DEV-TASK-056/` — 仅在产生需归档的执行证据时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 proposed amendment blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (commit `85dd9332d4d8f6067869a1ecb6c1a84bfbaf9ae4`); DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
+- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 exact text Owner-approved blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current decision-record blob `49e7fd34b4fe831d83c4f466923ca267eb5793c9`, commit `b46dbd8a2a0c6b195ba5e021b5cd8e66b1c232b6`); DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
 
 ## 1. Objective
 
@@ -35,7 +35,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 ## 4. Inputs and constraints
 
 - Cognition context loaded: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), `docs/cognition/product-cognition.md` (PC). ProjC identifies repository boundaries and current implementation evidence; PC provides product-level lifecycle context; KB preserves prior decisions and evidence provenance.
-- Governing design: [V1.3 historical approved baseline](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md) and [V1.3.1 proposed bounded amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+- Governing design: [V1.3 historical approved baseline](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md) and [V1.3.1 Owner-approved bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
 - Independent review: [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`.
 - Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) and [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-01…OR-09 technical semantics remain unchanged.
 - Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
@@ -90,3 +90,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 ## 11. Completion / closure
 
 Do not mark Completed until the consolidated evidence matrix is complete, all unresolved items are explicitly dispositioned by the Owner, and the WS-0 exit decision is recorded. Protocol freeze, platform capability sign-off, independent security acceptance and implementation authorization remain separate gates.
+
+- 2026-12-12: Owner approved the exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. This accepts the bounded design amendments, not protocol freeze or implementation.
+- 2026-12-12: Refreshed default-branch source evidence at ai-pm `master@515e2d1c`, SEM `main@73e64369`, Windows Runner `main@1203a074`, Linux Runner `main@59380b34`. Current findings and exact file blobs are recorded in the interim report §8 and component evidence matrix §6. OR-03 remains unimplemented; R-1 preservation capability and R-2 Windows/Linux mutation-exclusion/handle-descriptor non-escape remain unproven.
+- 2026-12-12: Prepared non-destructive Windows/Linux capability evidence plans only. No tests, probes, host operations, source changes or filesystem mutations were executed.
