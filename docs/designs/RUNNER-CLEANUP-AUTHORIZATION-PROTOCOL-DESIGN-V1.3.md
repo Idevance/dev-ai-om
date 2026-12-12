@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Governing Task: DEV-TASK-014
-- Status: Revised draft addressing DEV-REVIEW-020 F-10/F-11; direct-access coordinating review required; not a frozen wire protocol or approved implementation contract
+- Status: **Owner-approved design baseline (2026-12-12); not a frozen wire protocol or approved implementation contract**
 - Supersedes: V1.2 for design review; unresolved Owner choices remain open
 - Inputs: DEV-TASK-012 discovery and DEV-TASK-013 Workspace Lifecycle Design V1
 - Scope: authorization lifecycle, AI-PM/SEM/Runner responsibilities, message semantics, refusal, recovery and test scenarios
@@ -796,3 +796,10 @@ This recovery is continuation of the same consumed operation, not a new authoriz
 V1.3 is a bounded design remediation for DEV-REVIEW-020. It must be re-read against the exact resulting blob, including the interaction of O and P with the earlier F-1…F-9 provisions. A direct-access coordinating review may verify the revision, but must not be described as independent sign-off.
 
 No code, API/DB migration, wire protocol, protocol freeze, physical cleanup, TTL policy, merge, release or deployment is authorized by this revision.
+
+
+## R. Owner approval and accepted decision baseline
+
+Owner approval of [DEV-DECISION-PACKAGE-006](../dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) on 2026-12-12 ratifies all seven DEV-TASK-014 decisions: SEM is the normal relay behind a transport-neutral logical contract; opaque authorization handle with online issuer lookup/atomic consume is the V1 default; issuer-side AI-PM transaction is the global consume linearization point plus Runner durable journal; human approval is required for business exceptions/protected-work disposition but cannot override technical safety gates; Git preservation uses conservative declared capability levels and unknown means retain; disk pressure may throttle admission but never authorize deletion; V1 resource scope is Run Worktrees and Runner execution directories only, excluding caches/mirrors.
+
+The six upstream DEV-TASK-013 lifecycle decisions and cross-task consistency rules are also accepted and apply to this design. The approved package is the authoritative decision record. This document remains a logical design proposal: the approval does not freeze wire formats, APIs, database schemas or transport implementation, and does not authorize code changes, tests, host operations, physical cleanup, merge, release or deployment. Before implementation, platform-specific security/capability evidence and separate implementation authorization remain mandatory.
