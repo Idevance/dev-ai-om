@@ -41,3 +41,10 @@ This is a source-informed architecture proposal based on DEV-TASK-012 static dis
 ## Next gate
 
 Owner review of the design and the six decisions above. DEV-TASK-014 cleanup authorization/protocol design remains separately gated and is not activated by this delivery.
+
+
+## Consolidated Owner decision package
+
+- [DEV-DECISION-PACKAGE-006 — Workspace Lifecycle and Cleanup Protocol Decisions](../../docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Consolidates the six lifecycle choices with the seven dependent cleanup-protocol choices, including recommended defaults, responsibility boundaries and cross-task consistency rules.
+- Status: recommendation only; Owner disposition required. DEV-TASK-013 remains In Review. No implementation or runtime contract change is authorized.
