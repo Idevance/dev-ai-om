@@ -10,7 +10,7 @@
 - Execution Links: None — not yet dispatched
 - Result Directory: `result/DEV-TASK-057/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: dev-ai-om/main@2a379f72da9cc8f5c6347e034c455655225faf4d (2026-12-12); DEV-PLAN-007 at blob `8b4049477e93e2cebf5c1e17c5013c4f53336054`; DEV-DECISION-PACKAGE-006 and -007; DEV-TASK-014 V1.3 design blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`
+- Source baseline: AI-PM `master@515e2d1c30dd61e7642d45058529b6fb6e503d34`; `workspace_reclamation.rs@f430ed9e`; `run_cleanup.rs@b3b7815b`; `migrations/0054@513b809d`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current record blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`); DEV-DECISION-PACKAGE-006/-007
 
 ## 1. Objective
 
@@ -38,6 +38,7 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
 - Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
+- Current targeted source evidence: the legacy `workspace_reclamation` row is a metadata inventory, not canonical `resource_id/resource_generation`; legacy `task_run_cleanup.claim_token` is a separate process-cleanup claim, not OR-02 `cleanup_fencing_token`; candidate staging still includes `repository_mirror`, and no V1 cleanup reservation/authorization/consume authority was observed in the inspected paths. See [DEV-TASK-056 evidence report §9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
 
@@ -82,3 +83,5 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
+
+- 2026-12-12: Refreshed AI-PM evidence at `master@515e2d1c`; the legacy workspace ledger and process-cleanup ledger are distinct and neither establishes the V1 canonical resource/reservation/authorization contract. Repository mirrors remain in legacy candidate staging and must be excluded from every V1 destructive layer. Task remains Proposed / Not Authorized.
