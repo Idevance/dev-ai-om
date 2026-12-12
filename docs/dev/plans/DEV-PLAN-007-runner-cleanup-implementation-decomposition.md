@@ -8,7 +8,7 @@
 - Evidence input: [DEV-TASK-014 platform capability gap assessment](../reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md)
 
 ## 1. Purpose
-**Current ratification evidence:** [WS-0 Contract Owner Ratification Evidence Register](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md). The five owner domains remain Pending; WS-1…WS-6 implementation remains blocked.
+**Current WS-0 evidence:** [WS-0 interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md), [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md) and the [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md). One Idevance Owner makes the unified contract decision; five component boundaries remain evidence dimensions, not five human approvals.
 
 
 Translate the accepted cleanup design into bounded engineering workstreams, prerequisites, deliverables and stop conditions. Current Windows and Linux implementations do not demonstrate the complete V1.3 capability. This is capability construction and evidence production, not a routine cleanup rollout.
@@ -31,7 +31,7 @@ Unsupported or unprovable cases remain fail-closed. This plan does not assert th
 
 ### WS-0 — Contract and evidence baseline
 
-**Purpose:** Convert V1.3 and Owner-approved OR-01…OR-09 into a traceable, implementation-neutral conformance matrix and obtain exact cross-repository contract-owner acceptance.
+**Purpose:** Convert V1.3/V1.3.1 and Owner-approved OR-01…OR-09 into a traceable, implementation-neutral conformance matrix and submit one unified cross-repository contract to the Idevance Owner for confirmation.
 
 **Deliverables**
 - Requirement-to-owner matrix for AI-PM, SEM, Windows Runner and Linux Runner.
@@ -39,9 +39,9 @@ Unsupported or unprovable cases remain fail-closed. This plan does not assert th
 - Message/event inventory, failure outcomes and audit-correlation requirements.
 - Normative requirements mapped to acceptance scenarios 1–55 and additional platform-specific scenarios.
 - Reconcile canonical resource identity/generation, typed epochs, SEM release-completion evidence, platform process-empty proofs, cleanup message/event family, identifier ownership, event ordering and legacy ledger disposition against DEV-DECISION-PACKAGE-007.
-- Obtain explicit contract-owner acceptance from AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git capability owners; record amendments and evidence requirements.
+- Consolidate exact source, implementation, test and platform-capability evidence for AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git; these are technical boundaries, not separate human approval roles.\n- Record one unified Owner disposition against the exact contract revision; optional independent LLM reviews are advisory evidence only.
 
-**Exit gate:** Every invariant maps to one authoritative source, one enforcing component and one observable proof; each affected contract owner accepts the exact identity/event/proof contract; the WS-0 baseline is reconciled and consistency-reviewed against exact source blobs. This does not freeze a protocol.
+**Exit gate:** Every invariant maps to one authority, enforcing component and observable proof; component evidence and cross-boundary conflicts are reconciled; the exact unified contract is submitted to and confirmed by the single Owner. This does not freeze a protocol.
 
 ### WS-1 — AI-PM authorization authority and reservation ledger
 
@@ -167,11 +167,11 @@ WS-3 and WS-4 may proceed in parallel only after shared contracts and preservati
 
 ## 5. Registered execution Tasks — Proposed / Not Authorized
 
-Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only; **all eight Tasks remain Proposed / Not Authorized**. No Agent has been assigned or dispatched.
+Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only. DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization; DEV-TASK-057…063 remain Proposed / Not Authorized. No Agent has been assigned or dispatched.
 
 | Workstream | Task | Scope | Suggested accountable component |
 |---|---|---|---|
-| WS-0 | [DEV-TASK-056](../tasks/DEV-TASK-056-ws0-contract-ratification-closeout.md) | Contract-owner designation/ratification and exact baseline closure | Cross-repository Owner / contract owners |
+| WS-0 | [DEV-TASK-056](../tasks/DEV-TASK-056-ws0-contract-ratification-closeout.md) | Component evidence reconciliation and one unified Owner confirmation | Idevance Owner; assistant coordinates evidence |
 | WS-1 | [DEV-TASK-057](../tasks/DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | Resource identity, reservation, authorization, consume and audit | ai-pm |
 | WS-2 | [DEV-TASK-058](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | Opaque relay and release-completion evidence | sem |
 | WS-3 | [DEV-TASK-059](../tasks/DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | Windows resource boundary and cleanup journal | window-runner |
@@ -182,11 +182,11 @@ Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been regi
 
 Task records, not this plan, are the canonical execution contracts. Their registration does not authorize Agent assignment/dispatch, code changes, schema/API changes, tests, host operations, filesystem mutation, physical cleanup, protocol freeze, merge, release or deployment. Each requires its own explicit authorization and prerequisites.
 
-Task IDs are intentionally not allocated. Registration is deferred until the Owner explicitly chooses which package(s) to activate.
+Task registration does not activate implementation. Each downstream workstream requires explicit Owner activation and any applicable schema, environment, destructive-test, merge/release/deployment authorization.
 
 ## 6. Global acceptance gates
 
-- **G1 Contract:** exact resource identity/generation, authorization lifecycle, SEM release proof and event ordering are ratified.
+- **G1 Contract:** exact resource identity/generation, authorization lifecycle, SEM release proof and event ordering are confirmed by the single Owner against component evidence.
 - **G2 Preservation:** full content inventory and protected-work disposition are complete for the resource kind.
 - **G3 Isolation:** no unaccounted writer, process, helper, broker, handle or descriptor can mutate the resource during final validation/deletion.
 - **G4 Filesystem safety:** traversal/deletion is no-follow and identity-bound; hard-link aliases and mount/reparse boundaries are accounted for.
@@ -200,7 +200,7 @@ A failed or unknown gate means retain the resource and report the precise reason
 
 ## 7. Current disposition
 
-- V1.3 is an Owner-approved design baseline, not a frozen wire/API/database protocol.
+- V1.3 is the Owner-approved design direction; V1.3.1 is the proposed bounded amendment responding to DEV-REVIEW-023. Neither is a frozen wire/API/database protocol.
 - Current Windows/Linux capability assessment: **V1.3 cleanup NOT DEMONSTRATED**.
 - Windows PR #12 remains open/unmerged and partial.
 - Linux cgroup cleanup is not filesystem cleanup.
@@ -216,11 +216,11 @@ Any change to resource scope, authorization authority, SEM release proof, preser
 
 [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) was created at commit `d90e304e1596237c9962f34f72398d3476ddb5d0`.
 
-Disposition: **Mapping complete / ratification blocked**. The identity register, lifecycle crosswalk, message/event inventory and requirement-to-owner-to-proof matrix are recorded against exact source blobs from AI-PM, SEM, Windows Runner and Linux Runner.
+Disposition: **Evidence mapping in progress; unified Owner confirmation pending**. The identity register, lifecycle crosswalk, message/event inventory and component-to-proof matrix are recorded against exact source blobs from AI-PM, SEM, Windows Runner and Linux Runner.
 
-Critical discrepancy: AI-PM's current `sem_released_at` is set after the Platform release request returns `Ok` or `NotFound`; its migration comment describes Platform confirmation of release to SEM. It is not authoritative proof that SEM has completed a bound execution release, and it is not proof that a Runner cleanup resource is safe to delete. The SEM draft separately models `execution.release_status` and `execution.unbound_release_applied`. Owner ratification of the exact release-completion predicate is required before implementation.
+Critical discrepancy: AI-PM's current `sem_released_at` is set after the Platform release request returns `Ok` or `NotFound`; its migration comment describes Platform confirmation of release to SEM. It is not authoritative proof that SEM has completed a bound execution release, and it is not proof that a Runner cleanup resource is safe to delete. The SEM draft separately models `execution.release_status` and `execution.unbound_release_applied`. The exact OR-03 release-completion predicate must be implemented and evidenced before release completion can gate cleanup eligibility; legacy `sem_released_at` remains request disposition only.
 
-Other unresolved ratification items: issuer/allocator for `resource_id` and `resource_generation`; semantics/issuer for `owner_generation` and cleanup fencing; cleanup claim/attempt identifiers; cleanup relay/event envelope; process-empty proof mapping; and disposition of the legacy metadata-only repository-mirror ledger.
+Other unresolved evidence items include the OR-03 implementation, Git internal-state/topology coverage (DEV-REVIEW-023 R-1), Windows/Linux platform capability proof (R-2), and the bounded contract amendments R-3…R-16.
 
 No code, schema, tests, host operations, physical cleanup or protocol freeze occurred. WS-1/WS-2 remain contract analysis only; WS-3/WS-4 implementation remains blocked.
 
@@ -229,6 +229,21 @@ No code, schema, tests, host operations, physical cleanup or protocol freeze occ
 
 [WS-0 Owner Resolution Package](./DEV-PLAN-007-WS0-owner-resolution-package.md) is prepared at commit `2f4227a616a75bb78a60a7905d249dcf21a0fa75`.
 
-It contains nine resolution items with recommended decisions, authority boundaries and acceptance evidence. OR-08 is a reaffirmation of the already approved D14-7 scope (Run Worktrees and Runner execution directories only; repository caches/mirrors excluded), not a new decision. Other recommendations remain pending explicit Owner/contract-owner disposition.
+It contains nine resolution items with recommended decisions, authority boundaries and acceptance evidence. OR-01…OR-09 were approved by the Owner and remain the technical decision baseline. OR-08 reaffirms the existing D14-7 scope (Run Worktrees and Runner execution directories only; repository caches/mirrors excluded). Evidence confirmation remains a unified Owner decision.
 
-No implementation workstream is activated. WS-0 remains ratification blocked; protocol freeze and implementation remain unauthorized.
+No implementation workstream is activated. WS-0 is consolidating evidence for one Owner confirmation; protocol freeze and implementation remain unauthorized.
+
+
+## 11. DEV-REVIEW-023 bounded amendment and governance correction — 2026-12-12
+
+DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and acceptance scenarios 56–67 are tracked in [V1.3.1 proposed amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+
+- R-1 requires complete Git internal-state and topology preservation, including stash, reflog-only/dangling objects and in-progress Git operations.
+- R-2 requires platform capability specifications and evidence for mutation exclusion and handle/descriptor non-escape; it blocks WS-3/WS-4 destructive enforcement, not non-destructive preparation.
+- R-3…R-7 amend overlap exclusion, child Worktree qualification, read-only reconciliation, message-family convergence and fencing currency.
+- R-8…R-16 add precision and operational constraints.
+- OR-01…OR-09 remain Owner-approved without semantic change.
+- Governance is one Owner confirmation over the unified cross-repository contract; optional LLM review is advisory only.
+- OR-03 requires a distinct SEM release-completion evidence projection. Legacy `sem_released_at` is not a completion proof.
+
+No protocol freeze, destructive implementation, real-workspace test, host operation or physical cleanup is authorized by this plan.
