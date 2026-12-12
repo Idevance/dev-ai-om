@@ -14,6 +14,16 @@ This pack converts the five pending contract-owner rows in the evidence register
 
 This document does not identify or appoint individual owners. The responsible repository/component maintainers must be identified through the project's existing ownership process. No response is inferred from repository access, authorship, code presence or silence.
 
+### 1.1 Owner-assignment discovery
+
+A read-only check of the current development-management records found no concrete Assignment records for this work:
+
+- `docs/dev/agents/assignments/` contains only its README, which defines the required fields for an actual assignment.
+- `docs/dev/agents/role-catalog.md` defines general roles, but does not assign a SEM, Windows Runner, Linux Runner, AI-PM contract owner or Repository/Git capability owner to this Task.
+- `docs/dev/projects/sem.md` and `docs/dev/projects/runner.md` register project/repository boundaries and current project context, not named contract-owner assignments.
+
+Therefore the five owner roles remain **unassigned / not evidenced in the current Assignment register**. This is not a claim that the repositories have no maintainers; it means this project-management record does not currently establish who is authorized to ratify each component contract. Do not infer the answer from commit authorship or repository permissions.
+
 The proposal is subordinate to the Owner-approved OR-01…OR-09 decisions. If a detail here conflicts with those decisions, the Owner decision controls. This proposal itself is not a new Owner decision.
 
 ## 2. Global ratification rules
