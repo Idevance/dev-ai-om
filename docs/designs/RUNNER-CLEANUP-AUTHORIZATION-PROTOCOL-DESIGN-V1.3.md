@@ -474,7 +474,7 @@ V1.1 is submitted for a second independent review specifically against DEV-REVIE
 # V1.2 normative remediation amendments — DEV-REVIEW-018 F-7…F-9
 
 - Revision date: 2026-12-12
-- Status: Review remediation proposal; not approved, frozen or implementation-authorized.
+- Status: Historical V1.2 revision status; superseded by the Owner-approved V1.3 design baseline in §R. The V1.2 safety requirements remain applicable unless explicitly superseded; this does not authorize protocol freeze or implementation.
 - Reviewed findings: DEV-REVIEW-018 F-7 (P1), F-8 (P1), F-9 (P2).
 - These amendments supersede conflicting statements in V1/V1.1. Unchanged provisions remain applicable. Where this amendment is stricter, the stricter rule controls.
 
