@@ -100,3 +100,68 @@ The independent review of exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5a
 - Legacy `sem_released_at` remains Platform release-request disposition only. OR-03 requires a distinct authoritative SEM release-completion evidence projection before release completion can satisfy cleanup eligibility.
 - Non-destructive contract/model preparation and read-only platform capability work may proceed within their separately authorized documentation scope.
 - No destructive filesystem operation, WS-3/WS-4 enforcement implementation, real-workspace test, host operation, physical cleanup or protocol freeze is authorized by this report.
+
+
+---
+
+## 8. Current default-branch source refresh — 2026-12-12
+
+This section supersedes the earlier source snapshot in §2 where a repository has since advanced. The inspected branch heads are the exact current default-branch commits observed during this refresh:
+
+| Repository | Default branch | Exact HEAD |
+|---|---|---|
+| `Idevance/ai-pm` | `master` | `515e2d1c30dd61e7642d45058529b6fb6e503d34` |
+| `Idevance/sem` | `main` | `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` |
+| `Idevance/window-runner` | `main` | `1203a07472177485f56e3d086225e2fc8f06b460` |
+| `Idevance/linux-runner` | `main` | `59380b34a1fdeb2d187099718250fb8d8927a37e` |
+
+The following exact file blobs were read from those heads:
+
+| Boundary | File / blob | Direct source observation |
+|---|---|---|
+| AI-PM | `crates/pm-application/src/workspace_reclamation.rs` — `f430ed9e2969baaa02c90baa5c968e6a286e2b52` | The existing `workspace_reclamation` row has its own `id`, resource kind, Run/repository IDs and relative path; it does not establish canonical `resource_id` / `resource_generation`. The module explicitly says physical deletion execution was removed. Candidate staging still includes both `run_worktree` and `repository_mirror`; `DEFAULT_RETENTION_DAYS = 30` is a legacy candidate-staging default, not an approved cleanup TTL. |
+| AI-PM | `crates/pm-application/src/sem_execution.rs` — `fd2da676d62d84709b5a9b43bcd7f78456f85a25` | The port exposes `request_release` and a `SemReleaseAcceptance` containing `release_id`, `release_disposition` and `accepted_at`; no distinct release-completion evidence operation is present in this inspected port. |
+| AI-PM | `crates/pm-application/src/run_executor.rs` — `850b28ec055dd212868609b91d3f9b7d7d07f992` | `Ok(_)` **or** SEM `NotFound` causes `sem_released_at = now()`. This is request-disposition bookkeeping, not terminal release completion. |
+| AI-PM | `crates/pm-application/src/run_dispatch/sem_dispatch.rs` — `3d3205134f559a5545d7ad15b859f57b39678132` | `release_terminal_round` marks the field for already-released/NotFound outcomes and after accepted release requests. This confirms the legacy field's compensation/request semantics. |
+| AI-PM | `migrations/0060_sem_dispatch.sql` — `f9aa9d58da14be26739357d47b5d57e367b83714` | The column comment explicitly describes Platform confirming release to SEM and a pending compensation sweep; it does not describe Runner process-empty evidence or SEM terminal completion. |
+| SEM | `crates/sem-infrastructure/src/execution_api.rs` — `070223570869e50bb58a95491a8831959c5f9caa` | Release endpoint validates bound/unbound request fencing, writes `release_log`, sets `infrastructure_state = 'release_requested'` and returns HTTP 202 with an acceptance envelope. The snapshot API exposes `release_requested`; this endpoint does not prove process-empty, emit an authoritative `unbound_release_applied` completion fact, or provide the OR-03 completion projection. |
+| Windows Runner | `src-csharp/WindowRunner.Windows/WindowsProcessContainment.cs` — `ce255e243bbafcf81ffc91713e19e85abf95da79` | Job Object membership querying can provide positive process membership/empty-list observations and fails closed on incomplete/failed queries. It is process-containment evidence only; the inspected code does not prove writer admission exclusion or writable-handle non-escape. |
+| Windows Runner | `src-csharp/WindowRunner.Windows/FileSystemWorkspacePreparer.cs` — `93d77ed100132d5bc2e3ca974bda84237f752845` | The current discard helper uses lexical full-path/root-relative checks followed by `Directory.Delete(..., recursive: true)`, with exceptions swallowed. It is an admission rollback helper, not the V1.3.1 manifest-bound, per-resource fenced cleanup protocol; it is not evidence of reparse/alias-safe deletion or handle non-escape. |
+| Linux Runner | `src/cgroup.rs` — `0799795beeb439f624deff882e17c9223d4d8bc4` | cgroup v2 `cgroup.events populated` and `cgroup.procs` are both checked for process-empty; removal rechecks emptiness. This proves a process-containment primitive, not workspace descriptor non-escape or safe filesystem deletion. |
+| Linux Runner | `src/execution.rs` — `b6c4185a9059f584566a68f4947e474c64efc6e1` | The exec-gate reserves/places its own helper descriptors with close-on-exec discipline and has containment lifecycle tests. This is narrowly scoped launch-protocol descriptor hygiene; it does not establish that arbitrary workspace writers cannot retain writable descriptors. |
+| Repository/Git | `apps/ai-pm-runner/src/workspace.rs` — `c978a05a91da79cdd7cda93817d709b4de35bdb5` | The inspected repository preparation path performs clone/fetch --all --prune/checkout --detach at a base commit. It does not inventory stash/reflog-only objects, in-progress operations or linked-worktree/common-object-database topology, and does not attest an immutable `worktree_id`. |
+
+### 8.1 Current cross-repository conclusions
+
+1. **OR-03 remains unimplemented.** AI-PM still records release request disposition in `sem_released_at`; SEM still returns a 202 acceptance with `release_requested`. The distinct bound/unbound terminal release-completion projection and its Runner process/containment evidence are not present in the inspected interfaces.
+2. **OR-09 legacy ledger remains metadata inventory only in physical-execution terms, but candidate staging still includes `repository_mirror`.** Any future V1 path must enforce the Run Worktree / Runner execution-directory allowlist at candidate selection, authorization and Runner validation; the legacy row ID must not become canonical resource identity. No code was changed.
+3. **R-1 is now accepted design text, not demonstrated Git capability.** The inspected Git preparation path does not produce the required stash/reflog/in-progress-operation/topology inventory. A clean status or detached base checkout is insufficient.
+4. **R-2 remains NOT DEMONSTRATED on both platforms.** Windows Job Object and Linux cgroup facts are useful process-empty evidence, but neither proves mutation exclusion or handle/descriptor non-escape. No per-resource capability evidence, platform test result or supported filesystem/kernel profile was observed in this read-only pass.
+5. The Windows recursive discard helper and Linux execution containment implementation are not interchangeable with the new cleanup protocol. Neither is being represented as a V1.3.1 cleanup implementation.
+
+### 8.2 Non-destructive platform capability evidence plan (prepared, not executed)
+
+**Windows / DEV-TASK-059 / R-2**
+- Record the supported Windows build, service identity, privilege model and whether the target volume is NTFS or ReFS; do not infer one filesystem's guarantees from the other.
+- Specify and later prove per-resource writer admission exclusion across all processes that can reach the resource, including service/interactive-user boundary, inherited/duplicated handles and already-open writable handles.
+- Specify a handle-relative, reparse-aware identity walk and explicit refusal behavior for 8.3 aliases, ADS, trailing dots/spaces, reserved device names, case-fold collisions and `\\?\` normalization.
+- Keep Job Object process-empty evidence separate from filesystem-writer exclusion and handle non-escape.
+- Future probes, if separately authorized, must use disposable isolated fixtures and must not target real Run Worktrees or execution directories.
+
+**Linux / DEV-TASK-060 / R-2**
+- Record the supported kernel floor, cgroup v2 delegation/mount properties and exact filesystem/mount allowlist; NFS and unsupported network/distributed filesystems are excluded by default.
+- Specify descriptor-relative traversal and the selected `openat2` resolution policy, including `RESOLVE_NO_XDEV`, `RESOLVE_NO_SYMLINKS` and `RESOLVE_NO_MAGICLINKS` where required; define fail-closed behavior if the syscall/flags are unavailable.
+- Separately prove writer admission exclusion and that pre-existing, inherited or duplicated writable descriptors cannot mutate the resource after fencing.
+- Keep cgroup `populated=0` + empty `cgroup.procs` as process-empty evidence only; it does not establish descriptor non-escape.
+- Future probes, if separately authorized, must use disposable isolated fixtures and must not target real Run Worktrees or execution directories.
+
+**Shared evidence acceptance**
+- Each platform report must bind claims to exact OS/kernel/filesystem version, source commit, probe/test fixture revision, test output and failure/refusal cases.
+- Design specification, static source inspection, isolated probe results and real-host certification are separate evidence classes.
+- No host probe, test execution, source change, filesystem mutation or destructive action was performed or authorized by this plan.
+
+### 8.3 Updated design and Owner status
+
+The Owner approved exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go` on 2026-12-12. The current file additionally records that disposition (current blob `49e7fd34b4fe831d83c4f466923ca267eb5793c9`, commit `b46dbd8a2a0c6b195ba5e021b5cd8e66b1c232b6`). V1.3.1 is Owner-approved as a bounded design amendment; it is not protocol-frozen.
+
+The unified WS-0 cross-repository contract confirmation remains pending because component evidence and implementation gaps above are not closed. Platform capability sign-off and independent security review remain separate gates. DEV-TASK-056 remains In Progress under its existing bounded documentation/read-only authorization.
