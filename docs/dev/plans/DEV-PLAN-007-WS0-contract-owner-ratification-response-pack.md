@@ -6,7 +6,7 @@
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Owner assignment proposal: [WS-0 Contract Owner Assignment Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Status: **Proposed unified confirmation aid · Pending Owner review · Not protocol-frozen**
+- Status: **V1.3.1 text approved · Unified cross-repository contract confirmation pending · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. 目的
@@ -208,3 +208,8 @@ WS-0 统一确认不等于 protocol freeze。即使 Owner 接受该设计文本�
 4. 完成后提交唯一 Owner 统一确认。
 5. 后续独立安全审查、协议冻结及每个实现工作流均须按各自授权门槛推进。
 
+
+
+## 8. Owner disposition of exact V1.3.1 text — 2026-12-12
+
+Owner approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. The bounded amendments R-1…R-16 and scenarios 56–67 are accepted as the updated design text. This is not yet the unified WS-0 cross-repository contract confirmation: exact AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git evidence still needs consolidation. OR-01…OR-09 remain unchanged. Platform capability sign-off, independent security review, protocol freeze and implementation authorization remain separate.
