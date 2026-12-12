@@ -137,3 +137,11 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 ## Windows/Linux capability gap assessment — 2026-12-12
 
 [DEV-TASK-014 Platform Capability Gap Assessment](../../docs/dev/reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md) records a read-only audit of current Windows Runner main, Windows Runner PR #12, Linux Runner main and AI-PM reclamation source. Neither platform demonstrates the full V1.3 cleanup contract. PR #12 is OPEN/unmerged and partial; Linux cgroup cleanup is process containment only; AI-PM reclamation remains metadata-only with legacy candidate-staging gaps. No source changes, tests or host operations were performed. This assessment does not authorize implementation or protocol freeze.
+
+
+## Implementation decomposition plan — 2026-12-12
+
+- Plan: [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../../docs/dev/plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
+- Commit: `0f6fd3c56b3d6614bcc7ecd93f6ded056de0b1f3`
+- Scope: AI-PM issuer/reservation, SEM relay/release evidence, Windows Runner, Linux Runner, content/Git preservation, cross-platform conformance/fault injection and independent security review.
+- Disposition: proposed planning artifact only. No implementation Task IDs were allocated or activated; no code, tests, host operations or physical cleanup occurred. Protocol freeze, merge, release and deployment remain unauthorized.
