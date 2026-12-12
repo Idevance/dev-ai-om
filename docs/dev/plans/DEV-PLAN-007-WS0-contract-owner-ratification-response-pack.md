@@ -1,4 +1,4 @@
-# WS-0 Contract Owner Ratification — Response Pack and SEM Release Proof Proposal
+# WS-0 统一 Owner 契约确认材料与 SEM 释放证明提案
 
 - Date: 2026-12-12
 - Parent: [DEV-PLAN-007](DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
@@ -6,41 +6,26 @@
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Owner assignment proposal: [WS-0 Contract Owner Assignment Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Status: **Proposed response aid · Not ratified · Not protocol-frozen**
+- Status: **Proposed unified confirmation aid · Pending Owner review · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
-## 1. Purpose
+## 1. 目的
 
-This pack converts the five pending contract-owner rows in the evidence register into explicit acceptance questions and a common response format. It also proposes a wire-neutral SEM release-completion evidence envelope because this is the most important prerequisite for proving that an execution has actually been released before cleanup is considered.
+本材料将 OR-01…OR-09、DEV-REVIEW-023 和五个技术组件边界的证据汇总为一份供 Idevance Owner 统一确认的契约包。Idevance 是一人公司：**唯一人类 Owner 作最终跨仓库决策**。AI-PM、SEM、Windows Runner、Linux Runner、Repository/Git 是证据边界，不是五个独立的人类审批岗位。
 
-This document does not identify or appoint individual owners. The responsible repository/component maintainers must be identified through the project's existing ownership process. No response is inferred from repository access, authorship, code presence or silence.
+协调助手负责收集精确源码/契约版本、测试和平台证据，指出冲突与缺口并形成建议。可选的其他 LLM 可提供独立对抗性审查，但其意见仅为咨询证据，不拥有正式批准权。
 
-### 1.1 Owner-assignment discovery
+OR-01…OR-09 的 Owner-approved 技术语义保持不变。本材料不代表协议冻结、实现授权、API/DB 变更、测试执行、主机操作或物理清理授权。
 
-A read-only check of the current development-management records found no concrete Assignment records for this work:
+## 2. 统一确认规则
 
-- `docs/dev/agents/assignments/` contains only its README, which defines the required fields for an actual assignment.
-- `docs/dev/agents/role-catalog.md` defines general roles, but does not assign a SEM, Windows Runner, Linux Runner, AI-PM contract owner or Repository/Git capability owner to this Task.
-- `docs/dev/projects/sem.md` and `docs/dev/projects/runner.md` register project/repository boundaries and current project context, not named contract-owner assignments.
-
-Therefore the five owner roles remain **unassigned / not evidenced in the current Assignment register**. This is not a claim that the repositories have no maintainers; it means this project-management record does not currently establish who is authorized to ratify each component contract. Do not infer the answer from commit authorship or repository permissions.
-
-The proposal is subordinate to the Owner-approved OR-01…OR-09 decisions. If a detail here conflicts with those decisions, the Owner decision controls. This proposal itself is not a new Owner decision.
-
-## 2. Global ratification rules
-
-A contract-owner response must:
-1. Identify the repository/component and the exact contract or source revision reviewed.
-2. State **ACCEPT**, **ACCEPT WITH CHANGES**, or **REJECT** for each numbered item.
-3. Link concrete contract text, source paths, tests or platform documentation supporting the response.
-4. Identify unresolved assumptions and unsupported platform/filesystem cases.
-5. State whether the response is limited to semantic agreement or also confirms an implemented capability. These are separate claims.
-
-A response of ACCEPT means the owner agrees that the stated contract is the intended contract for their component. It does not mean the capability is implemented or tested unless the response explicitly supplies that evidence.
-
-A response of ACCEPT WITH CHANGES must include replacement wording or a precise change request. The central WS-0 baseline must not be silently changed by local interpretation.
-
-Silence, a green CI run, an HTTP success response, a code author's comment, or an existing draft document is not ratification.
+1. 每项证据必须标注技术组件、精确仓库/commit/blob、对应 OR 条款或 V1.3.1 条款。
+2. 明确区分设计正确性、当前代码实现、平台可行性和真实测试；不得用其中一项代替另一项。
+3. 对每个技术边界记录 ACCEPT / ACCEPT WITH CHANGES / UNKNOWN 等证据状态，但这只是组件证据整理，不构成独立人类批准。
+4. 所有跨组件语义冲突由协调助手汇总，交由唯一 Owner 统一裁定；不建立五份签署表。
+5. 外部 LLM 的审查意见可附带 finding、证据和建议，但最终 disposition 只能由 Idevance Owner 作出。
+6. HTTP 202、transport ACK、干净的 `git status`、PID 消失或单独的 process-empty 观察均不得升级为更强的完成证明。
+7. 协议冻结、平台能力签署、独立安全评审和实现授权仍是独立门槛。
 
 ## 3. Proposed SEM release-completion evidence envelope
 
@@ -135,115 +120,91 @@ A terminal failure must never be normalized to success by retry, NotFound, stale
 - A transport-level ACK is not an application-level durable-commit ACK.
 - Timestamps are for audit and freshness policy only, never the ordering authority.
 
-## 4. Five contract-owner response sheets
+## 4. 五个技术边界的证据清单
 
-### 4.1 AI-PM — Pending
+### 4.1 AI-PM
 
-Please confirm:
+- canonical `resource_id/resource_generation/owner_generation` 的签发和唯一性；
+- reservation、opaque online authorization、atomic consume 和当前 `cleanup_fencing_token` 校验；
+- durable Inbox commit-before-ACK、事件去重/冲突/sequence gap；
+- OR-03 独立 release-completion evidence projection；
+- 旧 `workspace_reclamation` ledger metadata-only，mirror/cache 在 V1 destructive path 全层排除；
+- 数据库 backup/restore 不得回滚授权消费或复活旧授权。
 
-- **PM-1 Identity issuance:** AI-PM is the sole issuer of `resource_id`, `resource_generation`, `owner_generation`, `reservation_id`, `authorization_id`, `cleanup_attempt_id` and `cleanup_fencing_token`, with non-interchangeable scopes.
-- **PM-2 Release completion:** a new authoritative release-completion projection is distinct from legacy `sem_released_at`; only authenticated exact SEM terminal proof satisfies it.
-- **PM-3 Legacy inventory isolation:** legacy reclamation rows remain metadata-only; `repository_mirror` and cache records are excluded from V1 destructive candidate selection, authorization and Runner validation.
-- **PM-4 Online authorization:** cleanup authorization is an opaque online handle, validated and atomically consumed by AI-PM; no offline token fallback.
-- **PM-5 Inbox and reconciliation:** durable inbox commit precedes ACK; event identity/digest/sequence conflicts fail closed; authorization, reservation, claim, Prepared, consume, refusal and receipt transitions are explicit.
+### 4.2 SEM
 
-Required evidence: owning application ports/use cases, durable inbox/transaction boundary, legacy candidate selector behavior, and tests or a clear statement that the behavior is not implemented.
+- bound release：精确 `execution_id + release_id + binding_epoch` 和 Runner 正向 process/containment-empty evidence；
+- unbound release：精确 `execution_id + release_id + dispatch_fence_id` 的 `unbound_release_applied`；
+- 202/ACK/NotFound/request acceptance 不是 release completion；
+- producer identity、event ID/digest/sequence、durable relay/replay 和应用层 ACK；
+- SEM 只做 opaque relay，不签发或消费 AI-PM cleanup authority。
 
-### 4.2 SEM — Pending
+### 4.3 Windows Runner
 
-Please confirm:
+- Job Object exact identity 与正向 zero-active-process 证据；
+- per-resource DACL/provisioning boundary、write admission closure、handle inheritance/duplication/broker/IPC non-escape；
+- handle-relative no-follow inventory/deletion、parent/object identity、hard-link 计数和 durable journal；
+- NTFS/ReFS 差异，以及 8.3 short name、ADS、trailing dots/spaces、reserved names、case-folding、`\\?\` normalization；
+- 不支持或无法证明时 fail closed；R-2 证据门槛完成前不进入 WS-3 破坏性实现。
 
-- **SEM-1 Release states:** request acceptance, in-progress, uncertain, terminal success and terminal failure are distinct; HTTP 202/ACK never means completion.
-- **SEM-2 Bound proof:** exact `release_id + execution_id + binding_epoch` plus authenticated Runner positive process/containment-empty evidence is required for bound terminal success.
-- **SEM-3 Unbound proof:** exact `unbound_release_applied + execution_id + dispatch_fence_id` is required for unbound terminal success; NotFound is not proof.
-- **SEM-4 Event durability:** authenticated producer, event ID/digest, producer sequence, durable relay/replay and application-level ACK are defined.
-- **SEM-5 Authority boundary:** SEM relays opaque cleanup authorization messages and release/process evidence; it does not issue or consume AI-PM cleanup authorization.
+### 4.4 Linux Runner
 
-Required evidence: protocol document, event producer/consumer responsibilities, persistence/replay behavior, and release state transition tests or an explicit implementation gap.
+- exact cgroup v2 identity、`populated=0` 和 `cgroup.procs` empty；
+- cgroup admission/migration boundary 和 FD inheritance/dup/SCM_RIGHTS/IPC descriptor non-escape；
+- descriptor-relative no-follow inventory/deletion、mount boundary、inode/device/hard-link 证据和 durable journal；
+- kernel floor、`openat2` resolution constraints、支持的本地文件系统清单；未证明的 NFS/network filesystem 排除；
+- 不支持或无法证明时 fail closed；R-2 证据门槛完成前不进入 WS-4 破坏性实现。
 
-### 4.3 Windows Runner — Pending
+### 4.5 Repository/Git
 
-Please confirm:
+- immutable `worktree_id` 与 AI-PM resource tuple 的关联；
+- standalone clone / linked Worktree 拓扑、common Git directory、object database、refs、reflogs、alternates 的实际位置；
+- tracked/staged/unstaged/untracked/ignored、nested repositories、submodules、LFS、local/unpushed commits、remote divergence；
+- stash / `refs/stash` reflog、reflog-only/dangling objects、进行中的 merge/rebase/cherry-pick/revert/bisect 和 Worktree admin metadata；
+- 未明确覆盖的 Git 内部状态或拓扑一律 Unknown ⇒ retain。
 
-- **WIN-1 Process evidence:** exact Job Object identity and positive zero-member observation, including failure/incomplete-query behavior and observation freshness.
-- **WIN-2 Filesystem identity:** local resource generation is bound to validated volume/object identity; paths are locators only.
-- **WIN-3 Traversal/deletion:** handle-relative no-follow traversal and deletion with reparse-point defenses.
-- **WIN-4 Mutation exclusion:** no writable handle can escape or be used concurrently through inheritance, duplication, brokers or IPC; unsupported cases fail closed.
-- **WIN-5 Preservation/journal:** complete manifest, hard-link accounting, crash-safe per-entry journal and no fallback to legacy path-based recursive deletion.
-
-Required evidence: Windows API/platform contract, supported filesystem matrix, threat assumptions, and targeted tests or an explicit capability gap.
-
-### 4.4 Linux Runner — Pending
-
-Please confirm:
-
-- **LNX-1 Process evidence:** exact cgroup v2 identity including boot/daemon incarnation; both `populated=0` and empty `cgroup.procs` required.
-- **LNX-2 Containment integrity:** no process can escape/migrate from the exact execution cgroup before release proof.
-- **LNX-3 Descriptor non-escape:** inheritance, duplication, SCM_RIGHTS and other IPC transfer paths are covered; unknown paths fail closed.
-- **LNX-4 Filesystem boundary:** mount/filesystem identity and descriptor-relative no-follow inventory/deletion are defined.
-- **LNX-5 Preservation/journal:** complete manifest, device/inode identity, hard-link accounting, mutation exclusion and crash-safe per-entry journal are defined; process-empty remains separate from filesystem-cleanup proof.
-
-Required evidence: kernel/cgroup assumptions, supported filesystem/mount matrix, descriptor threat model, and targeted tests or an explicit capability gap.
-
-### 4.5 Repository/Git capability — Pending
-
-Please confirm:
-
-- **GIT-1 Worktree identity:** immutable `worktree_id` issuance/authority and its association with AI-PM `resource_id + resource_generation`.
-- **GIT-2 Lineage:** branch, base commit, HEAD, local commits and remote divergence are captured as content lineage, not inferred from path.
-- **GIT-3 Content preservation:** tracked, staged, unstaged, untracked, ignored, nested repositories/submodules, LFS and external artifact references are covered.
-- **GIT-4 Capability result:** preservation capability is explicit and conservative; unsupported/unknown content state yields Held/NotEligible.
-- **GIT-5 Boundary:** Git capability owns Git content facts; Runner owns host-local filesystem identity and deletion; AI-PM owns business retention/authorization.
-
-Required evidence: capability API/contract, immutable identity lifecycle, content inventory semantics and preservation tests or an explicit capability gap.
-
-## 5. Common response template
-
-Each contract owner can reply using this structure:
+## 5. 唯一 Owner 确认记录模板
 
 ```text
-Component / repository:
-Contract owner role (not merely code author):
-Reviewed contract revision / commit:
-Disposition: ACCEPT | ACCEPT WITH CHANGES | REJECT
+审阅对象：
+- 统一契约版本 / 精确 commit / blob：
+- DEV-REVIEW-023 与 V1.3.1 修订范围：
 
-Item-by-item:
-- <ID>: ACCEPT | ACCEPT WITH CHANGES | REJECT
-  Evidence:
-  Gaps / assumptions:
-  Required changes (if any):
+Owner disposition：ACCEPT | ACCEPT WITH CHANGES | REJECT
 
-Implemented capability status:
-- Implemented and tested:
-- Designed but not implemented:
-- Unsupported / unknown:
-- Evidence links:
+确认范围：
+- OR-01…OR-09 是否保持原有技术语义：
+- AI-PM / SEM / Windows Runner / Linux Runner / Repository-Git 证据是否足以支持统一契约：
+- 未解决的冲突与未知项：
+- 是否接受 V1.3.1 文本修订：
+- 尚未满足的平台能力/独立安全评审门槛：
 
-Does this response ratify semantic ownership and contract only? YES / NO
-If NO, state the exact implementation capability being attested:
+明确不包含：
+- 协议冻结（需单独决定）
+- 代码/API/DB 实现授权
+- 破坏性测试、主机操作或物理清理授权
+- merge/release/deployment 授权
 
-Known platform/version/filesystem limitations:
-Follow-up actions and responsible role:
+Owner 补充说明：
 ```
 
-## 6. Consolidation and closure gates
+## 6. 统一确认与关闭条件
 
-WS-0 may be considered ratified only after:
+WS-0 可提交 Owner 作最终确认，须满足：
 
-1. All five component owners provide explicit responses.
-2. Conflicting responses are reconciled against OR-01…OR-09 by the Owner; no local component can unilaterally redefine cross-system identity or authority.
-3. Exact event schemas, identity tuples, state predicates, ACK/replay rules and platform evidence requirements are incorporated into a versioned contract draft.
-4. A consistency review checks AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git mappings against the same exact contract revision.
-5. The Owner separately authorizes protocol freeze, if desired.
+1. 五个技术边界均有精确版本和证据记录；不要求五名人员或五份签署。
+2. OR-01…OR-09、DEV-TASK-013 生命周期决定、DEV-TASK-014 V1.3.1 和 DEV-REVIEW-023 的交叉语义已核对。
+3. R-1、R-3…R-7 文本修订及 R-8…R-16 相关约束均有明确条款/后续证据映射。
+4. OR-03 release-completion predicate、R-2 Windows/Linux capability evidence、manifest canonical encoding 和 independent security review 的未完成状态如实列明。
+5. 唯一 Owner 对同一精确版本作出统一 disposition。
 
-Ratification does not itself authorize implementation, schema migration, destructive testing, host operations, physical cleanup, merge, release or deployment. Those remain separate authorization gates.
+WS-0 统一确认不等于 protocol freeze。即使 Owner 接受该设计文本，也不自动授权实现、schema migration、破坏性测试、host operations、physical cleanup、PR merge、release 或 deployment。
 
-## 7. Immediate sequencing proposal
+## 7. 后续顺序
 
-1. SEM owner reviews §3 and SEM-1…SEM-5 first because release completion is a prerequisite for safe downstream cleanup eligibility.
-2. Windows and Linux owners review the common process-empty semantics and their platform-specific evidence requirements in parallel.
-3. AI-PM owner reviews the separation of legacy `sem_released_at`, online authorization and durable inbox semantics.
-4. Repository/Git owner confirms immutable Worktree identity and content-preservation evidence.
-5. Consolidate responses into the existing Ratification Evidence Register; do not mark any row accepted until explicit evidence is received.
+1. 完成 V1.3.1 精确文本复核和 R-1…R-16 / scenario 56–67 追踪。
+2. 只读收集 AI-PM、SEM、Windows/Linux Runner 与 Repository/Git 的精确证据。
+3. 分别准备 Windows 与 Linux 非破坏性 capability specification/probe 方案；不触碰真实工作区删除。
+4. 完成后提交唯一 Owner 统一确认。
+5. 后续独立安全审查、协议冻结及每个实现工作流均须按各自授权门槛推进。
 
-**Current disposition remains Pending for all five owners.** This pack creates a reviewable proposal; it does not claim that any owner has received, accepted or implemented it.
