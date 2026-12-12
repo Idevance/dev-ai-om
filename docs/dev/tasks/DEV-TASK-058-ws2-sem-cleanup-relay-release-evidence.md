@@ -80,9 +80,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 - 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
 
+- 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
+- 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
+
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
-
-- 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
-- 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
