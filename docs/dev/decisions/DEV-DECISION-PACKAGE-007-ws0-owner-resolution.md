@@ -5,7 +5,7 @@
 - Source: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
 - Related baseline: [DEV-PLAN-007 WS-0 Cross-Repository Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Related governing decision: [DEV-DECISION-PACKAGE-006](DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
-- Status: **Owner-approved recommendations; cross-repository contract-owner ratification pending**
+- Status: **Owner-approved OR-01…OR-09 baseline; unified cross-repository evidence confirmation pending**
 - Protocol status: **Not frozen**
 
 ## 1. Owner decision
@@ -58,17 +58,31 @@ Accepted as reaffirmation of existing DEV-DECISION-PACKAGE-006 D14-7, not a new 
 
 Accepted. Retain the existing `workspace_reclamation` ledger as metadata-only candidate inventory. Do not reinterpret its row IDs as canonical resource IDs, infer generations from Run IDs/paths, or activate its retention/claim fields as destructive authority. Any future logical resource/reservation/evidence/Inbox model and migration requires separate design and implementation authorization. Missing identity evidence means Held/NotEligible, never inferred eligibility.
 
-## 3. Contract-owner ratification still required
+## 3. Unified Owner confirmation and component evidence
 
-The Owner decision establishes the intended baseline. Before WS-0 can be marked Contract Baseline Ratified, the exact contract and evidence requirements must be reviewed and accepted by:
-- AI-PM contract owner: identity, eligibility, reservation, authorization, consume and durable Inbox;
-- SEM contract owner: release-completion predicate, binding fence, relay, sequence and ACK;
-- Windows Runner contract owner: Job Object proof, materialization identity, claim/journal and filesystem capabilities;
-- Linux Runner contract owner: cgroup proof, materialization identity, claim/journal and filesystem capabilities;
-- Repository/Git capability owner: worktree identity, Git lineage and content-preservation evidence.
+The Idevance organization model is a one-person company. The Idevance Owner is the single final decision authority for the unified cross-repository cleanup contract. No five-person approval structure, separate human appointments or five signatures are required.
 
-This coordination is not independent security review. Independent security review remains a separate gate.
+The five component boundaries remain distinct technical evidence responsibilities:
 
+- **AI-PM:** canonical resource identity/generation, business eligibility, reservation, authorization, atomic consume, durable Inbox and audit.
+- **SEM:** bound/unbound release-completion evidence, binding fence, opaque relay, producer sequence, durable delivery and ACK.
+- **Windows Runner:** Job Object/process proof, local materialization identity, mutation exclusion, handle non-escape, filesystem inventory and journal.
+- **Linux Runner:** cgroup/process proof, local materialization identity, mutation exclusion, descriptor non-escape, filesystem inventory and journal.
+- **Repository/Git:** immutable Worktree identity, Git topology/lineage, content inventory and preservation capability.
+
+For each boundary, the coordinating assistant consolidates exact source revisions, implementation facts, test evidence, capability gaps and contradictions into one evidence matrix. Optional external LLM reviews may provide independent advisory analysis; they do not receive decision authority and their opinions are not formal ratification.
+
+The Owner reviews the consolidated contract once and records ACCEPT / ACCEPT WITH CHANGES / REJECT for the cross-repository baseline. A component's implementation/capability claim still requires concrete evidence; Owner acceptance of a design statement does not make an unimplemented capability true.
+
+WS-0 cannot be marked Contract Baseline Confirmed until:
+1. OR-01…OR-09 are mapped to exact component contracts, enforcement points and observable evidence.
+2. Cross-component conflicts and unsupported cases are either resolved or explicitly retained as blockers.
+3. DEV-REVIEW-023 bounded amendments and the relevant acceptance scenarios are incorporated into the reviewed contract revision.
+4. The Owner's unified disposition is recorded against that exact revision.
+5. Platform capability sign-off and independent security review are accurately tracked as separate gates; neither is implied by the unified Owner confirmation.
+
+This process does not freeze the protocol or authorize implementation, migrations, destructive tests, host operations or physical cleanup.
+ 
 ## 4. Authorization and non-authorization
 
 This decision authorizes recording the Owner-approved design baseline and proceeding with bounded documentation/contract refinement needed for contract-owner review.
@@ -85,7 +99,8 @@ Any implementation, migration, test execution, host operation or destructive act
 
 ## 5. Required follow-through
 
-1. Update the WS-0 Owner Resolution Package to record OR-01…OR-09 as Owner-approved.
-2. Keep cross-repository contract-owner ratification as the next gate.
-3. Reconcile the WS-0 evidence baseline and task navigation documents after exact contract-owner feedback.
-4. Preserve DEV-TASK-014 V1.3 as historical design baseline; do not silently rewrite it. Any amendment must be versioned and separately reviewed.
+1. Preserve OR-01…OR-09 as the Owner-approved technical decision baseline; do not alter their semantics while reconciling evidence.
+2. Maintain one component evidence matrix covering AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git.
+3. Submit one unified cross-repository contract revision to the Owner for confirmation.
+4. Track Windows/Linux platform capability evidence and independent security review separately from Owner confirmation.
+5. Keep protocol freeze, implementation authorization, schema/API migration, destructive testing, host operations, physical cleanup, merge, release and deployment behind their own explicit gates.
