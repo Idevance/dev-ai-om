@@ -8,6 +8,8 @@
 - Evidence input: [DEV-TASK-014 platform capability gap assessment](../reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md)
 
 ## 1. Purpose
+**Current ratification evidence:** [WS-0 Contract Owner Ratification Evidence Register](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md). The five owner domains remain Pending; WS-1…WS-6 implementation remains blocked.
+
 
 Translate the accepted cleanup design into bounded engineering workstreams, prerequisites, deliverables and stop conditions. Current Windows and Linux implementations do not demonstrate the complete V1.3 capability. This is capability construction and evidence production, not a routine cleanup rollout.
 
