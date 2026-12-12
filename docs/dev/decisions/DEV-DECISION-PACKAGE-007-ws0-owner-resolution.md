@@ -12,7 +12,7 @@
 
 On 2026-12-12, the Owner explicitly approved the recommended dispositions OR-01 through OR-09 in the WS-0 Owner Resolution Package.
 
-The approval adopts the recommendations as the Owner decision baseline. It does not represent acceptance by every technical contract owner, independent security acceptance, protocol freeze, or implementation authorization.
+The approval adopts the recommendations as the Owner decision baseline. The five component boundaries are technical evidence responsibilities, not separate human approval roles. This approval does not constitute unified confirmation of a later cross-repository logical contract revision, independent security acceptance, protocol freeze, or implementation authorization.
 
 ## 2. Accepted resolutions
 
