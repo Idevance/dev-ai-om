@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-12`（DEV-REVIEW-023 已登记；V1.3.1 精确文本已获 Owner 批准；WS-0 五边界源码证据已刷新）
+- Last Updated: `2026-12-13`（V0.1 统一跨仓库逻辑契约候选已形成；等待唯一 Owner 对精确版本确认）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -142,7 +142,7 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 ### DEV-TASK-014 WS-0 — Evidence reconciliation in progress / Unified Owner confirmation pending
 
-[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. OR-01…OR-09 are Owner-approved. Critical implementation gap remains: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety; OR-03 requires a distinct authoritative projection. DEV-REVIEW-023 R-1 adds stash/reflog/Git-topology preservation; R-2 blocks WS-3/WS-4 destructive enforcement pending platform capability evidence. Five component boundaries are evidence dimensions; the single Owner confirms the unified contract.
+[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. OR-01…OR-09 are Owner-approved. The exact [V0.1 unified logical contract candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) now consolidates OR-01/02/05/06/07 and R-3/R-5/R-6/R-7 details; it is pending unified Owner confirmation and is not a wire freeze. Critical implementation gap remains: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety; OR-03 requires a distinct authoritative projection. DEV-REVIEW-023 R-1 adds stash/reflog/Git-topology preservation; R-2 blocks WS-3/WS-4 destructive enforcement pending platform capability evidence. Five component boundaries are evidence dimensions; the single Owner confirms the unified contract.
 
 
 WS-0 Owner resolution package is approved: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md). OR-01…OR-09 remain the technical decision baseline. The [V1.3.1 Owner-approved amendments](../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) track R-1…R-16 and scenarios 56–67. One Owner makes the unified confirmation; optional LLM review is advisory. Protocol remains unfrozen.
@@ -154,7 +154,7 @@ The Owner approved the DEV-TASK-013/014 design as the formal implementation desi
 
 | Task | Workstream | Status | Gate |
 |---|---|---|---|
-| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 component evidence reconciliation / unified Owner confirmation | **In Progress · Authorized (bounded documentation/read-only evidence)** | V1.3.1 exact text Owner-approved; targeted OR-01…OR-09 source evidence mapped across five boundaries; OR-03 release-completion and R-2 platform capability gaps remain; unified contract confirmation pending. [Interim report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) |
+| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 component evidence reconciliation / unified Owner confirmation | **In Progress · Authorized (bounded documentation/read-only evidence)** | V1.3.1 exact text Owner-approved; targeted OR-01…OR-09 source evidence mapped across five boundaries; V0.1 exact logical contract candidate prepared for OR-01/02/05/06/07; OR-03 release-completion and R-2 platform capability gaps remain; unified Owner confirmation pending. [Interim report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) |
 | [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | WS-1 AI-PM authorization authority / reservation ledger | **Proposed · Not Authorized** | Unified Owner-confirmed WS-0 contract; separate implementation and schema authorization |
 | [DEV-TASK-058](DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | WS-2 SEM relay / release-completion evidence | **Proposed · Not Authorized** | Unified Owner-confirmed WS-0 contract; OR-03 release-completion predicate; separate implementation/schema authorization |
 | [DEV-TASK-059](DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | WS-3 Windows Runner enforcement | **Proposed · Not Authorized** | Unified contract + R-2 Windows mutation-exclusion/handle non-escape capability evidence + separate authorization |
