@@ -83,7 +83,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-011 — Design the Conversation-to-Work Intelligence Model](DEV-TASK-011-conversation-to-work-design.md) | DESIGN | **Proposed · Not Authorized** — depends on DEV-TASK-010 |
 | [DEV-TASK-012 — Investigate Current Repository and Workspace Lifecycle](DEV-TASK-012-workspace-lifecycle-discovery.md) | DISCOVERY | **In Review · Authorized** — discovery report delivered; Owner review/acceptance pending |
 | [DEV-TASK-013 — Design Repository and Task Workspace Lifecycle](DEV-TASK-013-workspace-lifecycle-design.md) | DESIGN | **In Review · Owner decisions accepted** — all six lifecycle decisions approved; DEV-REVIEW-022 PASS for exact cross-task design consistency (coordinating documentation review only); platform/security gates remain; implementation not authorized |
-| [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | **In Review · V1.3 方向接受，V1.3.1 修订中** — DEV-REVIEW-023 CHANGES_REQUIRED before protocol freeze; V1.3.1 tracks R-1…R-16 and scenarios 56–67; OR-01…OR-09 remain Owner-approved; one Owner unified confirmation; OR-03 release-completion evidence and R-2 Windows/Linux capability gates remain; no protocol freeze/destructive implementation |
+| [DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol](DEV-TASK-014-runner-cleanup-contract-design.md) | DESIGN | **In Review · V1.3.1 精确文本已获 Owner 批准** — DEV-REVIEW-023 CHANGES_REQUIRED before protocol freeze; V1.3.1 Owner-approved exact text incorporates R-1…R-16 and scenarios 56–67; OR-01…OR-09 remain Owner-approved; one Owner unified confirmation; OR-03 release-completion evidence and R-2 Windows/Linux capability gates remain; no protocol freeze/destructive implementation |
 | [DEV-TASK-016 — Fix SEM Submit / Run Claim Concurrency Race](DEV-TASK-016-sem-submit-claim-race-fix.md) | IMPLEMENTATION | **In Review · Authorized** — validation evidence recorded; final Task acceptance pending |
 | [DEV-TASK-017 — 收敛 Harness Task 派发契约独立审查发现](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | DOCUMENTATION | **In Review · Authorized** — migrated documentation awaits independent review |
 | [DEV-TASK-018 — 完成 AI-PM 已实现功能文档化](DEV-TASK-018-ai-pm-capability-documentation.md) | DISCOVERY + DOCUMENTATION | **In Progress · Authorized** — read-only source/test/CI audit and documentation |
@@ -216,7 +216,7 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 
 ### DEV-TASK-014 implementation decomposition
 
-- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — V1.3 accepted design direction; V1.3.1 proposed bounded amendments. DEV-TASK-056…063 are registered; DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization, while DEV-TASK-057…063 remain Proposed / Not Authorized. No implementation Task is activated; implementation and protocol freeze remain separately gated.
+- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — V1.3 accepted design direction; V1.3.1 exact text Owner-approved as bounded amendments. DEV-TASK-056…063 are registered; DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization, while DEV-TASK-057…063 remain Proposed / Not Authorized. No implementation Task is activated; implementation and protocol freeze remain separately gated.
 
 
 #### DEV-TASK-014 — WS-0 contract baseline
@@ -238,6 +238,6 @@ The approved design is the target baseline; current evidence still says V1.3 phy
 
 ### DEV-TASK-014 / WS-0 governance and review update — 2026-12-12
 
-DEV-REVIEW-023 is the first full independent adversarial review without a coordinating-assistant reservation. It accepted the V1.3 design direction but requires bounded text amendments before protocol freeze. V1.3.1 Proposed records R-1…R-16 and scenarios 56–67. The previous five-person contract-owner assignment model is superseded: the Idevance Owner is the sole final decision authority; the five component boundaries remain evidence-mapping dimensions. Optional LLM review is advisory only.
+DEV-REVIEW-023 is the first full independent adversarial review without a coordinating-assistant reservation. It accepted the V1.3 design direction but requires bounded text amendments before protocol freeze. Owner-approved V1.3.1 records R-1…R-16 and scenarios 56–67. The previous five-person contract-owner assignment model is superseded: the Idevance Owner is the sole final decision authority; the five component boundaries remain evidence-mapping dimensions. Optional LLM review is advisory only.
 
 DEV-TASK-056 remains authorized for bounded documentation and read-only evidence reconciliation. This does not activate DEV-TASK-057…063 or authorize implementation, tests, host operations, physical cleanup or protocol freeze.
