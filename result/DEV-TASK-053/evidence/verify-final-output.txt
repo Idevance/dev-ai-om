@@ -1,0 +1,7 @@
+source commits total:   1999
+extracted commits:      296
+migration commits:      9 (== documented series)
+migration chain root:   046aed7217ca
+documented lineage collapses found: ['350a3c91', '469fb7f8', 'a8af4ddc', 'b17018be']
+
+ALL CHECKS PASSED (extracted 1:1 + migration series exact + 4 documented lineage collapses)
