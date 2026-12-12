@@ -64,3 +64,5 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - F-9 remediation: atomic issuer-side reservation per resource generation, one designated fenced claimant, explicit claim/reservation states and evidence-based release; timeout alone never frees a reservation.
 - Added acceptance/fault-injection scenarios 33–46.
 - Status: **In Review**; genuinely separate independent review pending. V1.2 is not approved/frozen and does not authorize implementation or physical cleanup.
+
+- V1.2 follow-up hardening commit: `0c77640745d101f7944fb5db61c621cdc207dc1c` (blob `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`): added explicit prevention/attribution of writable handle or descriptor escape beyond execution containment, plus acceptance scenario 47. This is a design requirement, not evidence of current platform implementation.
