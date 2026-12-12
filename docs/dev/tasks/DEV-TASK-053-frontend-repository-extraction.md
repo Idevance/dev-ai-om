@@ -198,3 +198,12 @@ Do not mark **Completed** until the destination repository and relevant Git hist
 - **History and repository boundary:** 296 relevant commits mapped 1:1 with original author/committer metadata; 4 registered lineage collapses and 9 migration commits verified. Migration source baseline remains `ai-pm@d01825638e0f21520191ca31239a2a37263ba281`; destination remains `ai-pm-frontend/main@ea4939730d84f3423b9d9652210f0b8ba1698d73`. The source `ai-frontend/` directory was retained. Source `master` is now `af83ff6fb291edd4c8924f75810e68bd79d57b8c` solely because ADR-IDE-002 was merged.
 - **Decision: ACCEPTED / COMPLETED.** All Task acceptance criteria are satisfied by the recorded evidence and the ADR is now integrated. This closes only DEV-TASK-053 migration work.
 - **Explicitly out of scope and still unauthorized:** source `ai-frontend/` cleanup, Frontend CI activation/dispatch, release, package publication, deployment, production routing/secrets/permissions changes. PR #32 remains a separate historical verifier-fix PR and is not a completion dependency; r4 verifier evidence is independently archived and reviewed.
+
+
+## 19. Post-acceptance source cleanup follow-up — 2026-12-12
+
+- This section records a later, separately authorized source-repository cleanup; it does not rewrite the migration-time boundary recorded above.
+- Owner subsequently authorized removal of the migrated frontend from `Idevance/ai-pm`. The cleanup was delivered and merged via [ai-pm PR #60](https://github.com/Idevance/ai-pm/pull/60), merge commit `515e2d1c30dd61e7642d45058529b6fb6e503d34`.
+- Removed `ai-frontend/`, the frontend-only helper scripts/configuration and the obsolete backend-repository `.github/workflows/frontend-ci.yml` (1,236 files / 214,557 lines deleted).
+- Post-merge tree verification confirmed backend assets remain and the migrated frontend paths/workflow/scripts are absent.
+- Current repository boundary and verification: [AI-PM Frontend Separation Follow-up](../reports/ai-pm-frontend-separation-followup-2026-12-12.md). The independent frontend repository's CI remains paused; release, publication and deployment remain separately gated.
