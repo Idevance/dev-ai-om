@@ -217,3 +217,12 @@ Critical discrepancy: AI-PM's current `sem_released_at` is set after the Platfor
 Other unresolved ratification items: issuer/allocator for `resource_id` and `resource_generation`; semantics/issuer for `owner_generation` and cleanup fencing; cleanup claim/attempt identifiers; cleanup relay/event envelope; process-empty proof mapping; and disposition of the legacy metadata-only repository-mirror ledger.
 
 No code, schema, tests, host operations, physical cleanup or protocol freeze occurred. WS-1/WS-2 remain contract analysis only; WS-3/WS-4 implementation remains blocked.
+
+
+## 10. WS-0 Owner Resolution Package prepared — 2026-12-12
+
+[WS-0 Owner Resolution Package](./DEV-PLAN-007-WS0-owner-resolution-package.md) is prepared at commit `2f4227a616a75bb78a60a7905d249dcf21a0fa75`.
+
+It contains nine resolution items with recommended decisions, authority boundaries and acceptance evidence. OR-08 is a reaffirmation of the already approved D14-7 scope (Run Worktrees and Runner execution directories only; repository caches/mirrors excluded), not a new decision. Other recommendations remain pending explicit Owner/contract-owner disposition.
+
+No implementation workstream is activated. WS-0 remains ratification blocked; protocol freeze and implementation remain unauthorized.
