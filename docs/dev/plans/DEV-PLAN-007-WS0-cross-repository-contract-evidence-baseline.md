@@ -3,8 +3,8 @@
 - Date: 2026-12-12
 - Parent plan: [DEV-PLAN-007](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Governing designs: DEV-TASK-013 Lifecycle Design V1; DEV-TASK-014 Cleanup Authorization Design V1.3
-- Decision authority: DEV-DECISION-PACKAGE-006
-- Status: **WS-0 mapping artifact produced · Contract ratification incomplete**
+- Decision authority: DEV-DECISION-PACKAGE-006 and DEV-DECISION-PACKAGE-007
+- Status: **Owner resolutions accepted · Cross-repository contract-owner ratification pending**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and contract analysis only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
@@ -20,7 +20,7 @@ It is an integration baseline, not a new wire protocol. It identifies:
 - current implementation evidence and gaps;
 - decisions that must be ratified before WS-1 through WS-5 implementation can safely begin.
 
-**WS-0 is not fully closed.** The mapping and evidence inventory expose the contract gaps, but release-proof semantics, canonical resource identity/generation authority and the cleanup event contract still require explicit resolution. No downstream implementation work is activated by this document.
+**WS-0 is not fully closed.** The Owner approved OR-01…OR-09 in DEV-DECISION-PACKAGE-007. This establishes the intended identity, epoch, release-proof, event, ordering and ledger-disposition baseline. Exact schemas, platform evidence declarations and acceptance predicates still require cross-repository contract-owner ratification and consistency review. No downstream implementation work is activated by this document.
 
 ## 2. Governing ownership model
 
@@ -48,10 +48,10 @@ The names below are semantic identities, not interchangeable aliases. Reuse of t
 | repository_id | AI-PM Repository association | Repository bound to the Project/Run | Existing AI-PM repository binding |
 | worktree_id | Repository/Git capability identity; AI-PM stores association | One per-Run writable Git Worktree | DEV-TASK-013 proposes it; current reclamation ledger does not store it as an immutable resource identity |
 | resource_kind | DEV-TASK-014 logical contract | Exactly run_worktree or runner_execution_directory for V1 cleanup | Defined by V1.3 |
-| resource_id | **Authority/issuer not yet ratified** | Stable logical identity of one cleanup resource | V1.3 requires it; current AI-PM reclamation ledger uses row id + kind/run/repository/path rather than this canonical identity |
-| resource_generation | **Authority/allocator not yet ratified** | Monotonic generation of the logical resource; prevents stale authorization/recovery from crossing generations | Required by V1.3; no demonstrated shared implementation |
-| owner_generation | **Semantics and issuer not yet ratified** | Fences changes in the authority/owner of the resource | V1.3 names it but no common field contract was found |
-| fencing_token | Issuer depends on the fenced domain; must be typed | Monotonic exclusion token for a specific claim/owner domain | V1.3 and existing ledgers use fencing concepts, but a single untyped token must not be reused across AI-PM, SEM and Runner |
+| resource_id | **AI-PM** | Stable logical identity of one cleanup resource | Owner-approved OR-01; current AI-PM reclamation ledger still uses row id + kind/run/repository/path rather than this canonical identity |
+| resource_generation | **AI-PM** | Monotonic generation of the logical resource; prevents stale authorization/recovery from crossing generations | Owner-approved OR-01; no demonstrated shared implementation |
+| owner_generation | **AI-PM** | Monotonic ownership assignment epoch; fences stale owner reports/actions | Owner-approved OR-02; no common implementation contract was found |
+| cleanup_fencing_token | **AI-PM** | Monotonic fencing token for cleanup reservation/claim under one resource generation | Owner-approved OR-02; distinct from owner_generation, SEM binding_epoch and Runner journal sequence |
 | execution_id | AI-PM creates; SEM records as opaque execution identity | One infrastructure execution attempt associated with a Run | Current AI-PM SEM dispatch maps execution_id to task_run.id. This is a current value mapping, not permission for SEM to interpret Run business semantics |
 | request_id / message_id | Sending system | Stable request idempotency and message deduplication | SEM protocol draft |
 | delivery_id / release_id | SEM | Durable delivery and release operation identities | SEM protocol draft/schema |
@@ -63,13 +63,13 @@ The names below are semantic identities, not interchangeable aliases. Reuse of t
 | process_identity | Runner / OS | Exact process identity, including start identity and containment evidence | PID alone is insufficient |
 | authorization_id / opaque handle | AI-PM | One-time business authorization record/reference | V1.3 approved opaque online handle; the handle itself is not a self-contained authority token |
 | reservation_id | AI-PM | Unique reservation for resource_id + resource_generation | V1.3 requires atomic issuance reservation; current implementation absent |
-| cleanup_claim_id / cleanup_attempt_id | **Names and issuer not ratified** | One durable local cleanup claimant/attempt; must correlate to the AI-PM reservation and Runner journal | V1.3 defines lifecycle properties but no shared identifier schema |
+| cleanup_claim_id / journal_id / journal_sequence / receipt_id | **Runner** | Local cleanup claim, durable journal, journal-local sequence and terminal receipt identifiers | Owner-approved OR-06; exact wire schemas remain for contract-owner ratification |
 | journal_id / event_sequence | Runner for local journal; producer-specific for event stream | Durable local recovery order and deduplication | Runner architecture / SEM event contracts |
 | manifest_digest | Runner computes; AI-PM records as authorization evidence | Digest of complete resource inventory and relevant identities | V1.3 requirement; not demonstrated in current Runner contracts |
 | filesystem_identity / object_identity / parent_identity | Runner platform adapter / OS | Stable root, parent, file-object and link identity used for safe operations | Platform-specific; not portable as one raw field without typed semantics |
 | correlation_id | Originating business/request flow | Trace correlation only | SEM contract explicitly says correlation is never authorization |
 
-### 3.1 Resource identity model — proposed logical shape, not wire-frozen
+### 3.1 Resource identity model — Owner-approved logical shape, not wire-frozen
 
 The minimum semantic identity is:
 - resource_kind
