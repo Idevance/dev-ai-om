@@ -1,0 +1,69 @@
+# DEV-TASK-053 — Independent Migration Review
+
+- Review date: 2026-12-12
+- Reviewer: ChatGPT (independent review pass against GitHub remote state and archived evidence)
+- Task: [DEV-TASK-053](../../docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md)
+- Review scope: repository state, migration boundary, commit-map sampling, workflow suspension, source preservation, validation evidence and reproducibility
+- Verdict: **CHANGES_REQUIRED — technical migration is substantially complete, but acceptance evidence has unresolved reproducibility/runtime gaps**
+- This review does not authorize merge of PR #59, source cleanup, CI activation, release or deployment.
+
+## 1. Independently verified
+
+1. Idevance/ai-pm-frontend exists, is Private, and has default branch main. Its current main HEAD is 66425e7a0539f6bc637e80b3459ab78af861d821.
+2. Idevance/dev-ai-om remote main HEAD is 36ae3273e4ea09ca87b702c58ec763e0b472c501.
+3. Source Idevance/ai-pm master remains at d01825638e0f21520191ca31239a2a37263ba281; the source ai-frontend/ directory is still present. The source ai-frontend/package.json remains at blob 29c2acff270fd6717347decb815b9f8865d08784, including its original ../scripts/* references; the source has not been rewritten by the extraction.
+4. The destination root contains the frontend workspace and expected top-level assets: package.json, pnpm-lock.yaml, pnpm-workspace.yaml, src/, build/, locales/, public/, types/, e2e/, packages/, scripts/, docker/, Dockerfile, AGENTS.md and README.
+5. The destination has .github/workflows-paused/frontend-ci.yml; .github contains no active workflows/ directory. The paused workflow retains [self-hosted, internal-registry] runner labels and excludes fork PR execution. No Frontend CI activation is evidenced or authorized.
+6. The destination .npmrc blob is identical to source ai-frontend/.npmrc (08aa97834b1e5e1721414fb9f3079e1c6be7239e). The four current .env.* blobs also match source values. This is not a substitute for the executor's full-history secret scan, but it confirms the current configuration was copied unchanged.
+7. The archived commit-map contains 1,999 source rows, 296 non-zero destination mappings, and 296 unique destination SHAs. Three representative mappings were independently fetched from both repositories; author and committer name/email/date matched exactly, and commit subjects matched:
+   - e5b5d1b053118037a7eae3ffe0a139ef9b1c3f4d → bf690eef88182a0652c5a582399d5d47aa295ed2
+   - 0e6325712e86275e01ec3c1dbb2ee7a054b783c4 → 1fc942d9407112abaa732f2ea949f08f9d380b48
+   - 43c83d0771f799df4e433d074bfcb9f5b7f22678 → b060188d3ee6779b9ed2988cc09d42f883f59435
+8. PR Idevance/ai-pm#59 is still OPEN and unmerged. It records ADR-IDE-002 and the Owner-directed frontend/backend split.
+
+## 2. Findings requiring remediation or additional evidence
+
+### F-1 — Docker build toolchain is not pinned as documented
+
+- Severity: **P2 — reproducibility**
+- Evidence: Dockerfile says the build stage uses Node 24 + pnpm 11, but only runs corepack enable; it does not declare packageManager in package.json or activate a pnpm 11 version explicitly. Corepack therefore does not have a repository-level exact pnpm selection. The paused workflow separately pins pnpm major 11.
+- The migration report also says Docker image build was not verified.
+- Required: explicitly pin/activate pnpm 11 in the Docker build stage (prefer an exact version aligned with the approved workflow), or add a packageManager field and make the workflow use the same source of truth. Then build the image in a network-enabled environment and record the exact resulting image-build command and outcome.
+- Do not enable or dispatch Frontend CI to perform this check.
+
+### F-2 — Successful local checks used a different runtime/package-manager pair
+
+- Severity: **P2 — validation matrix**
+- Evidence: destination .nvmrc is v24.16.0; paused workflow selects Node from .nvmrc and pnpm 11. The report records successful install/typecheck/lint/unit/build using Node v26.13.1 and pnpm 12.21.0.
+- The package engines permit both, but the recorded green checks do not validate the runtime pair the repository's documented CI workflow will use.
+- Required: rerun pnpm install --frozen-lockfile, pnpm typecheck, pnpm lint, pnpm test:unit and pnpm build under Node v24.16.0 and pnpm 11 (or record an explicit approved change to the repository's supported toolchain). Record exact versions and exact destination HEAD. This remains a local check; do not activate CI.
+
+### F-3 — Mock-only E2E smoke suite was available but not attempted
+
+- Severity: **P3 — test coverage evidence**
+- Evidence: migration report §7 states default s02-ui mock mode can run locally on :8848, but later states no E2E suite was executed.
+- Required: attempt the default playwright.config.ts mock-mode suite in an environment with the configured browser channel available. If Microsoft Edge is unavailable or another environment prerequisite prevents execution, record the precise blocker and command. Backend-dependent suites may remain unverified until a separate backend test environment is available.
+
+### F-4 — Full history verifier is not independently reproducible from the archive
+
+- Severity: **P2 — evidence reproducibility**
+- Evidence: evidence/verify-final.py hardcodes C:\projects\tmp-dev-task-053\ai-pm-source and expects local refs src-master, main, and .git/filter-repo/commit-map. The result archive contains the commit-map and verifier, but not the source clone/object database or the reported local backup bundle. The verifier also checks that encountered parent findings are in its documented allowlist but does not assert that all four expected lineage-collapse cases are present as a complete exact set.
+- Independent review sampled three mapped commits successfully and counted 296 unique non-zero mappings, but did not reproduce the entire 296-commit graph comparison.
+- Required: make the verifier portable (accept source/destination repository paths and the commit-map path as arguments), assert the exact expected set/count of lineage-collapse cases and their expected/actual parent relationships, and rerun it against a fresh source clone at d0182563 plus destination main at 66425e7a. Archive the portable verifier and full output. A source bundle need not be committed if the verification instructions can recreate the required refs from the two remotes.
+
+## 3. Non-blocking observations
+
+- README.md and AGENTS.md retain historical Cognivance wording and README sections that explicitly identify themselves as obsolete. This does not invalidate the extracted code, but should be cleaned in a separate documentation-only follow-up using the current Idevance / AI-PM naming.
+- check:prism-tokens full-scan exit 1 is documented as pre-existing and compared against the pre-restructure source worktree. Keep it visible as a known baseline issue; do not silently mark the full-scan check green.
+- The API contract boundary is represented correctly: @digua/contracts is generated output, and its README points back to backend-owned contract sources.
+- E2E tests requiring backend binaries, QA PostgreSQL, signing keys and internal GitLab remain legitimately environment-dependent. Do not copy those secrets or backend sources into the frontend repository.
+
+## 4. Review disposition
+
+- Repository separation, source preservation, remote target HEAD, paused workflow location and sampled commit metadata: **PASS**.
+- Complete 296-commit graph verification: **PARTIAL — executor evidence present; full independent reproduction pending F-4**.
+- Local checks: **PARTIAL — green on Node 26 / pnpm 12, required Node 24 / pnpm 11 pair pending F-2**.
+- E2E: **PARTIAL — backend suites legitimately blocked; mock smoke suite pending F-3**.
+- Docker: **NOT VERIFIED — F-1**.
+- ADR governance: PR #59 remains open/unmerged; the architecture reconciliation gate remains pending.
+- Overall: **CHANGES_REQUIRED**. Keep DEV-TASK-053 **In Review**. Do not close the Task, delete source files, activate Frontend CI, merge PR #59, publish or deploy until the findings and governance gates are resolved.
