@@ -4,7 +4,7 @@
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Evidence baseline: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Governing decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
-- Governing design: DEV-TASK-014 V1.3
+- Governing designs: DEV-TASK-014 V1.3 and Owner-approved V1.3.1 bounded amendment
 - Status: **Owner-approved OR-01…OR-09 · V1.3.1 text approved · Unified cross-repository evidence confirmation pending**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and decision preparation only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
