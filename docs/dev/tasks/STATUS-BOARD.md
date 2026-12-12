@@ -50,7 +50,7 @@
 
 | Task | Status | Reason | Resume condition |
 |---|---|---|---|
-| [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](../tasks/DEV-TASK-053-frontend-repository-extraction.md) | **Blocked · Authorized** | Current execution environment cannot resolve `github.com`; no local Git clone/filter/push is possible. Source and destination migration state remain unchanged. ADR-IDE-002 is documented in [ai-pm#59](https://github.com/Idevance/ai-pm/pull/59). | Resume in a network-enabled local Git client; preserve frontend history, verify exact destination HEAD and local tests; keep Frontend CI paused and source files untouched. |
+| [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](../tasks/DEV-TASK-053-frontend-repository-extraction.md) | **In Review · Authorized** | Executed 2026-12-12 by authorized local client: [ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) `main` @ `66425e7a` pushed (296 history commits verified 1:1 + 9 migration commits); local install/typecheck/lint/unit 1439/build green; E2E + Docker build honestly unverified; source `ai-frontend/` untouched; Frontend CI remains paused. [Result archive](../../result/DEV-TASK-053/README.md). | Independent acceptance of migration evidence; Owner decision on ADR-IDE-001 D2 reconciliation (ADR-IDE-002 in [ai-pm#59](https://github.com/Idevance/ai-pm/pull/59), unmerged); later separate decisions on source cleanup and CI activation. |
 | [DEV-TASK-029 — crates.io Contract Migration](DEV-TASK-029-ai-pm-crates-io-contract-migration.md) | **Blocked** | Paused by Owner; SEM and Artifact crates.io publication workflows failed before release | Fix publication workflows and obtain explicit Owner authorization to resume |
 
 ## Proposed / inactive design portfolio
