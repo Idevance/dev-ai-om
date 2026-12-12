@@ -1,0 +1,110 @@
+# DEV-TASK-053 — third-round (F-4 corrected-verifier) verification environment (2026-12-12)
+
+Round 3 purpose: re-prove F-4 history integrity with the CORRECTED verifier after the
+second-pass review finding (old `orig_ancestor()` passed three commit arguments to
+`git merge-base --is-ancestor`; git accepts exactly two). Old RUN outputs are retained
+as historical evidence only and are NOT superseded by overwrite.
+
+## Verifier provenance
+
+- Source of the corrected verifier: Idevance/dev-ai-om review branch
+  `fix/dev-task-053-f4-ancestor-check` (PR #32), branch head commit
+  864adeb2bfe0c66b10fe38df3ed5ee0e7ac82542
+- Verifier blob: 0913147a38421a433c5a65bbd02af504bae602cb
+  (result/DEV-TASK-053/evidence/verify-final.py on that branch)
+- Local execution copy: C:\projects\tmp-dev-task-053-r3\verify-final.py
+  sha256 327d81fa60d6ba4458f82d242b12c422cf15c1b4218123e36d07efefc5f4ad0a
+- The fix: shared `is_ancestor()` helper passes exactly two commits; maps exit 0 -> True,
+  exit 1 -> False; ANY other exit code (e.g. 128) is reported via `fail()` as a verifier
+  error (non-zero exit), never silently converted to a False ancestry result. All other
+  git invocations use check=True and abort the run with a RuntimeError on failure.
+
+## commit-map
+
+- dev-ai-om main blob b3a4e0653de879be035cece7e2faaaec8a8d06ea
+  (result/DEV-TASK-053/evidence/commit-map.txt; git-filter-repo a40bce548d2c original
+  artifact; 2000 lines = 1 header + 1999 data rows), exported via `git show main:...`
+  independent of any working tree; local copy sha256
+  ec087eacd8fa5f2627e744ddd46bc2168833006d39822ce42fcdfc11bf5cc24f
+
+## Repos (all cloned fresh 2026-12-12; no old working copies, no bundles, no local
+   history caches, no filter-repo state)
+
+- Source: fresh clone of git@github.com:Idevance/ai-pm.git at
+  C:\projects\tmp-dev-task-053-r3\ai-pm-source-fresh, checked out detached at
+  d01825638e0f21520191ca31239a2a37263ba281
+- Destination RUN1: fresh clone of git@github.com:Idevance/ai-pm-frontend.git at
+  C:\projects\tmp-dev-task-053-r3\ai-pm-frontend-fresh (network clone; remote default
+  branch main HEAD = ea4939730d84f3423b9d9652210f0b8ba1698d73), checked out detached at
+  66425e7a0539f6bc637e80b3459ab78af861d821
+- Destination RUN2/RUN3: second destination working copy at
+  C:\projects\tmp-dev-task-053-r3\ai-pm-frontend-remediation, created as a full
+  `git clone --no-local` of the SAME-DAY fresh network clone ai-pm-frontend-fresh
+  (independent object store and working copy; derived only from the fresh clone, not
+  from any older local repository), checked out detached at
+  ea4939730d84f3423b9d9652210f0b8ba1698d73
+- Cross-check performed: 66425e7a... is an ancestor of ea493973... in the destination
+  (git merge-base --is-ancestor exit 0).
+
+## Official runs (archived as run1/run2/run3-verify-final-r3.txt)
+
+- RUN 1  fresh source d0182563... x fresh destination 66425e7a...
+         --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821
+         -> RUN1_EXIT=0, "ALL CHECKS PASSED: 296 extracted commits 1:1 ... + 9 migration
+         commits exact + lineage-collapse set equals the 4 registered cases with
+         ancestry preserved."
+- RUN 2  same refs, destination working copy ai-pm-frontend-remediation whose HEAD is
+         the remediation tip ea493973...; verifier prints "destination repo current
+         HEAD: ea493973... [remediation HEAD, differs from verified migration tip]"
+         and still verifies the migration tip -> RUN2_EXIT=0, ALL CHECKS PASSED
+- RUN 3  negative control: --destination-ref = remediation tip ea493973... ->
+         RUN3_EXIT=1 with the structured ERRORS list (tip mismatch, 12 != 9 migration
+         commits, unregistered commits), i.e. an ordinary assertion failure, exactly as
+         required
+
+## Mandatory checks visible in RUN1/RUN2 output (all PASS)
+
+- source commits total 1999 (expected 1999)
+- extracted commits in destination 296 (expected 296), 1:1 unique both directions
+  (no many-to-one, no missing in source or destination)
+- migration commits in destination 9 (expected 9), linear chain, subjects and SHA
+  prefixes match the documented series, chain root parent 046aed7217ca which equals
+  the commit-map rewrite of the source baseline (rewritten-tip relationship asserted)
+- lineage-collapse findings = EXACTLY the 4 registered cases
+  (350a3c91/0562405c, 469fb7f8/d0aa36f9, a8af4ddc/db2caef5, b17018be/067cabe7);
+  per case: registered parent present, exactly one substituted parent, exactly one
+  dropped model rewrite, and the dropped rewrite asserted as ancestor of the
+  registered parent in the destination (fold explanation True for all 4 cases)
+- author name/email/date + committer name/email/date identical for all 296 mapped
+  commits; subjects identical or pure SHA renormalization
+- full parent graph model exact for the 292 non-collapse commits
+- per-commit 1:1 pairing asserted (one source commit per destination commit)
+
+## Special check: git operational errors are fatal (f4-git-error-fatal-demo-r3.txt)
+
+- Predicate level (synthetic two-commit repo):
+  ancestor -> exit 0; non-ancestor -> exit 1;
+  the DEFECTIVE three-argument form (old round-2 orig_ancestor) -> exit 128
+  "fatal: --is-ancestor takes exactly two commits" — proving the old verifier treated
+  a fatal git error as a False ancestry result.
+- Verifier level (unmodified fixed verifier): a bogus --destination-ref makes
+  `git rev-parse --verify` exit 128; the verifier aborts with RuntimeError
+  ("fatal: Needed a single revision"), non-zero exit, and never reaches a structured
+  ERRORS verdict — a git execution error cannot be mistaken for an ordinary failed
+  assertion or a False ancestry result.
+
+## Toolchain
+
+- OS: Windows (win32, build 10.0.26300), Git Bash shell
+- Python: 3.15.2 (standard library only; runs used `python -I` isolated mode)
+- Git: git version 2.56.1.windows.1
+- Round-3 execution timestamp: 2026-12-12 ~16:10-16:23 +0800
+
+## Boundaries observed
+
+- ai-pm and ai-pm-frontend untouched (read-only clones; no pushes, no refs changed)
+- no CI enabled or triggered
+- PR #59 not merged; PR #32 not merged (verifier copied from the branch by explicit
+  handoff instruction)
+- DEV-TASK-053 stays In Review
+- old round-1/round-2 evidence files not modified or deleted

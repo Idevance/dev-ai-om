@@ -1,0 +1,56 @@
+### RUN 2 — round-3 official: destination working copy ai-pm-frontend-remediation with HEAD = remediation tip ea493973; verification target (--destination-ref) remains the migration tip 66425e7a
+### command: python -I verify-final.py --source-repo ai-pm-source-fresh --destination-repo ai-pm-frontend-remediation --commit-map commit-map.txt --source-ref d01825638e0f21520191ca31239a2a37263ba281 --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821
+### pre-check destination HEAD: ea4939730d84f3423b9d9652210f0b8ba1698d73
+source baseline (--source-ref):        d01825638e0f21520191ca31239a2a37263ba281
+destination migration tip (--destination-ref): 66425e7a0539f6bc637e80b3459ab78af861d821
+destination repo current HEAD:         ea4939730d84f3423b9d9652210f0b8ba1698d73  [remediation HEAD, differs from verified migration tip — history verification targets the migration tip]
+source commits total:                  1999 (expected 1999)
+extracted commits in destination:      296 (expected 296)
+migration commits in destination:      9 (expected 9)
+migration chain root parent:           046aed7217ca
+
+lineage-collapse findings found: [('350a3c91', '0562405cdbf8c3a87990e55efa730366933721aa'), ('469fb7f8', 'd0aa36f9aa06311b9048ee98c5ec09ab0f363d14'), ('a8af4ddc', 'db2caef55d4667bf9164b4b3b24628d8d8c0e7ba'), ('b17018be', '067cabe79702bd5e5022c653fccd95526e7b6d19')]
+
+case b17018be (source c0c5bfa7):
+  original commit SHA:          c0c5bfa7ee83f18ac6a6753506028d6c0952fb6d
+  original parent SHA(s):       ['3f7a2aa46abaf0c8b64ce95ddc6c89831259c6a4', '197c45fef2a6f99e01ae3d4ae3cbf07290ecee07']
+    parent 3f7a2aa4: commit-map -> PRUNED; first-parent chain rewrite -> ca1dbaa7
+    parent 197c45fe: commit-map -> 2ede56d4; first-parent chain rewrite -> 2ede56d4
+  expected (model) parents:     ['ca1dbaa7460d1fbd4758a76f127a21ea974744ca', '2ede56d4329067fc5f8fd3494139a61c62d76975']
+  actual destination parents:   ['067cabe79702bd5e5022c653fccd95526e7b6d19', '2ede56d4329067fc5f8fd3494139a61c62d76975']
+  registered parent:            067cabe79702bd5e5022c653fccd95526e7b6d19
+  fold explanation: model rewrite ca1dbaa7 of the pruned parent is ancestor of registered parent 067cabe7 in destination: True
+  (filter-repo folded the pruned parent ref onto a closer surviving ancestor on the same lineage; first-parent-chain model overshoots; no history lost since ca1dbaa7 remains reachable via 067cabe7)
+
+case 350a3c91 (source 51e9364c):
+  original commit SHA:          51e9364c974021b78c60a727f3469acbfc0608a4
+  original parent SHA(s):       ['fe10d4eb5b957a38a33ccf71cd4ab8f36764489d']
+    parent fe10d4eb: commit-map -> PRUNED; first-parent chain rewrite -> 8542cce3
+  expected (model) parents:     ['8542cce3ea069ddd02c63db3eae411b03295c593']
+  actual destination parents:   ['0562405cdbf8c3a87990e55efa730366933721aa']
+  registered parent:            0562405cdbf8c3a87990e55efa730366933721aa
+  fold explanation: model rewrite 8542cce3 of the pruned parent is ancestor of registered parent 0562405c in destination: True
+  (filter-repo folded the pruned parent ref onto a closer surviving ancestor on the same lineage; first-parent-chain model overshoots; no history lost since 8542cce3 remains reachable via 0562405c)
+
+case a8af4ddc (source 7b6e3914):
+  original commit SHA:          7b6e39140093396c9c7f2087d74d4a1830ecc7e0
+  original parent SHA(s):       ['65ef3af052bea0389b8af089c5fa31a645b0a9eb']
+    parent 65ef3af0: commit-map -> PRUNED; first-parent chain rewrite -> 0c7bba13
+  expected (model) parents:     ['0c7bba136f07181b9fd7242fcf97fdee05b159cd']
+  actual destination parents:   ['db2caef55d4667bf9164b4b3b24628d8d8c0e7ba']
+  registered parent:            db2caef55d4667bf9164b4b3b24628d8d8c0e7ba
+  fold explanation: model rewrite 0c7bba13 of the pruned parent is ancestor of registered parent db2caef5 in destination: True
+  (filter-repo folded the pruned parent ref onto a closer surviving ancestor on the same lineage; first-parent-chain model overshoots; no history lost since 0c7bba13 remains reachable via db2caef5)
+
+case 469fb7f8 (source 7fd662d7):
+  original commit SHA:          7fd662d7df0d4f96d309c45481636fbd94571cd9
+  original parent SHA(s):       ['bc6336f27dc8d7953923c8e32050a141d43e84ec']
+    parent bc6336f2: commit-map -> PRUNED; first-parent chain rewrite -> 4328d5c2
+  expected (model) parents:     ['4328d5c2eae0eddcd07462ca086385922148bbd5']
+  actual destination parents:   ['d0aa36f9aa06311b9048ee98c5ec09ab0f363d14']
+  registered parent:            d0aa36f9aa06311b9048ee98c5ec09ab0f363d14
+  fold explanation: model rewrite 4328d5c2 of the pruned parent is ancestor of registered parent d0aa36f9 in destination: True
+  (filter-repo folded the pruned parent ref onto a closer surviving ancestor on the same lineage; first-parent-chain model overshoots; no history lost since 4328d5c2 remains reachable via d0aa36f9)
+
+ALL CHECKS PASSED: 296 extracted commits 1:1 (metadata identical, subjects hash-renormalized only, parent graph exact) + 9 migration commits exact + lineage-collapse set equals the 4 registered cases with ancestry preserved.
+RUN2_EXIT=0
