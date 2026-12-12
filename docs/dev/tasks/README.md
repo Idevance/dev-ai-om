@@ -222,7 +222,7 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 #### DEV-TASK-014 — WS-0 contract baseline
 
 - [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) — current source evidence refreshed / unified Owner confirmation pending. Includes canonical identity register, lifecycle crosswalk, release-proof distinction, event inventory and OR-01…OR-09 implementation-evidence mapping. OR-03 and R-2 remain open; no protocol freeze or implementation authorization.
-- [WS-0 Unified Cross-Repository Logical Contract Candidate V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) — exact logical candidate consolidating OR-01/02/05/06/07 and DEV-REVIEW-023 R-3/R-5/R-6/R-7; commit `0160745e8fa7885ecd86c3d40723f756d7d64bb3`, blob `0efc1678941e95e1326a5c81fed62891b0577cd4`; pending unified Owner confirmation, not protocol-frozen.
+- [WS-0 Unified Cross-Repository Logical Contract Candidate V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) — exact logical candidate consolidating OR-01/02/05/06/07 and DEV-REVIEW-023 R-3/R-5/R-6/R-7; commit `94059099d9b7e2f5d4703da4772d7872d8254551`, blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`; pending unified Owner confirmation, not protocol-frozen.
 
 
 - [WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md) — OR-01…OR-09 Owner-approved technical decisions; V1.3.1 text approved; five component boundaries remain evidence responsibilities. Unified cross-repository evidence confirmation is pending.
