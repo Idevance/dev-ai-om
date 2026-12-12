@@ -1,6 +1,6 @@
 # DEV-TASK-013 — Design Repository and Task Workspace Lifecycle
 
-- Status: **In Review**
+- Status: **In Review · Owner decisions accepted; consistency review in progress**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
@@ -75,3 +75,6 @@ Any implementation must be separately planned and authorized after design review
 - 2026-12-12: Design V1 proposal delivered at `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md` (commit `093500ff348b55a3a3c713226a70e5137368627e`). Task moved to **In Review** for Owner decision on the six open design choices. No implementation is authorized.
 
 - 2026-12-12: Consolidated six DEV-TASK-013 lifecycle decisions with the seven dependent DEV-TASK-014 cleanup decisions in [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md). The package contains recommended dispositions and cross-task consistency rules; all remain recommendations pending Owner approval. No runtime contract or implementation authority is added.
+
+
+- 2026-12-12: Owner approved all six DEV-TASK-013 lifecycle decisions through [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), together with the seven dependent DEV-TASK-014 decisions and cross-task consistency rules. Design V1 updated to record the accepted baseline. This remains design/documentation authority only; no runtime contract, protocol freeze, implementation, tests, destructive operation, merge, release or deployment is authorized. Exact-blob consistency review is the current gate.
