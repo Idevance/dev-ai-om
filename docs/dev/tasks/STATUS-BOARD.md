@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-12`（DEV-TASK-053 最终验收状态已同步）
+- Last Updated: `2026-12-12`（DEV-TASK-056…063 cleanup workstream Tasks registered）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -146,3 +146,21 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 
 WS-0 Owner resolution package is prepared: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md). OR-01..OR-07 and OR-09 are recommendations pending explicit Owner/contract-owner disposition; OR-08 reaffirms the already approved D14-7 scope. No implementation workstream is activated; protocol remains unfrozen.
+
+
+## DEV-TASK-014 formal implementation task series — Proposed / Not Authorized
+
+The Owner approved the DEV-TASK-013/014 design as the formal implementation design baseline and requested Task registration. Eight workstream Tasks are registered:
+
+| Task | Workstream | Status | Gate |
+|---|---|---|---|
+| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 contract-owner ratification and baseline closure | **Proposed · Not Authorized** | Explicit designation and ratification by all five contract-owner roles; exact baseline consistency |
+| [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | WS-1 AI-PM authorization authority / reservation ledger | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
+| [DEV-TASK-058](DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | WS-2 SEM relay / release-completion evidence | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
+| [DEV-TASK-059](DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | WS-3 Windows Runner enforcement | **Proposed · Not Authorized** | WS-0/1/2/5 contracts + Windows capability review + separate authorization |
+| [DEV-TASK-060](DEV-TASK-060-ws4-linux-runner-cleanup-enforcement.md) | WS-4 Linux Runner enforcement | **Proposed · Not Authorized** | WS-0/1/2/5 contracts + Linux capability review + separate authorization |
+| [DEV-TASK-061](DEV-TASK-061-ws5-content-inventory-git-preservation.md) | WS-5 content inventory / Git preservation | **Proposed · Not Authorized** | WS-0 ratified; lifecycle reconciliation + separate authorization |
+| [DEV-TASK-062](DEV-TASK-062-ws6-cross-platform-conformance-fault-injection.md) | WS-6 integrated conformance / fault injection | **Proposed · Not Authorized** | WS-1…WS-5 exact candidates; isolated environment authorization |
+| [DEV-TASK-063](DEV-TASK-063-ws7-independent-security-review-capability-signoff.md) | WS-7 independent security review / capability sign-off | **Proposed · Not Authorized** | WS-6 complete; genuinely independent reviewer |
+
+**Important:** Design baseline approval is not implementation authorization. No code, API/DB schema, test, host, filesystem, physical cleanup, protocol freeze, PR merge, release or deployment action is authorized by these registrations. Current platform evidence still records V1.3 cleanup capability as **NOT DEMONSTRATED**.
