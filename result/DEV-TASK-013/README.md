@@ -5,7 +5,8 @@
 - Authorization: design/documentation only
 - Source discovery: DEV-TASK-012 report dated 2026-12-11
 - Design artifact: [Repository and Task Workspace Lifecycle Design V1](../../docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
-- Design commit: 093500ff348b55a3a3c713226a70e5137368627e
+- Initial design commit: `093500ff348b55a3a3c713226a70e5137368627e`
+- Owner-decision alignment commit: `e1a8ed6658ff588bda632ebf7f8c8d5490bd1e07` (current design blob `e6c5bf08fc805c438b8620fe5d9c38be2d966563`)
 - Task activation commit: b30b2ed12c523d1021977d1e8cd69c7d1f069194
 - Task review-submission commit: eed1ccf21b4ba883b433e1e3345f4cf200727566
 
