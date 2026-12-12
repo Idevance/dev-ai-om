@@ -52,11 +52,11 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 ## 6. Acceptance criteria
 
 - [ ] Every invariant maps to one technical authority, enforcement point, evidence producer and observable proof; unresolved conflicts remain explicit.
-- [ ] DEV-REVIEW-023 findings and scenarios are traced to V1.3.1 clauses and acceptance criteria.
-- [ ] Exact source blob/commit references are recorded; unsupported capabilities are not described as implemented.
-- [ ] The single Owner's consolidated confirmation is recorded; component evidence is not represented as five human signatures.
-- [ ] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
-- [ ] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
+- [x] DEV-REVIEW-023 findings R-1…R-16 and scenarios 56–67 are traced to the Owner-approved V1.3.1 text.
+- [x] Exact source blob/commit references are recorded for the current targeted five-boundary refresh; unsupported capabilities are not described as implemented.
+- [ ] The single Owner's unified cross-repository contract confirmation is recorded. The Owner has approved V1.3.1 text only; component evidence and implementation gaps remain explicit.
+- [x] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
+- [x] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
 
 ## 7. Dependencies and risks
 
@@ -94,3 +94,5 @@ Do not mark Completed until the consolidated evidence matrix is complete, all un
 - 2026-12-12: Owner approved the exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. This accepts the bounded design amendments, not protocol freeze or implementation.
 - 2026-12-12: Refreshed default-branch source evidence at ai-pm `master@515e2d1c`, SEM `main@73e64369`, Windows Runner `main@1203a074`, Linux Runner `main@59380b34`. Current findings and exact file blobs are recorded in the interim report §8 and component evidence matrix §6. OR-03 remains unimplemented; R-1 preservation capability and R-2 Windows/Linux mutation-exclusion/handle-descriptor non-escape remain unproven.
 - 2026-12-12: Prepared non-destructive Windows/Linux capability evidence plans only. No tests, probes, host operations, source changes or filesystem mutations were executed.
+
+- 2026-12-12: Completed targeted OR-01…OR-09 implementation-evidence mapping across the current AI-PM/SEM/Windows/Linux/Repository-Git source snapshot. See interim report §§8–9. OR-03 is design-draft-only at present; OR-01/02/05/06/07 foundations remain absent or partial; OR-04 process-empty is partial; OR-08 legacy mirror staging remains; OR-09 old ledgers remain metadata/process bookkeeping only.
