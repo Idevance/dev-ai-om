@@ -75,3 +75,13 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Review status: **Requested / not yet performed**. The coordinating assistant is not the independent reviewer; a genuinely separate reviewer identity/session is required.
 - Scope: closure of F-1…F-9, full authorization-to-cleanup lifecycle, Windows/Linux enforcement feasibility, filesystem/link/handle boundaries, crash recovery, and scenarios 1–47.
 - This handoff is read-only review preparation. No implementation, tests, host operations, protocol freeze, physical cleanup, merge, release or deployment occurred or is authorized.
+
+
+## Direct-access review — DEV-REVIEW-020
+
+- Review report: [DEV-REVIEW-020](../../docs/dev/reviews/DEV-REVIEW-020-dev-task-014-v1-2-direct-access-review.md)
+- Exact reviewed V1.2 blob: `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`.
+- Verdict: **CHANGES_REQUIRED** — F-10 P2 (post-consume refusal/partial-deletion reconciliation, reservation terminalization and resource-generation transition); F-11 P2 (hard-link link-count evolution and crash-safe per-object unlink accounting).
+- Qualification: performed by the coordinating assistant through direct GitHub access at Owner direction; **not an independent review**. No separate reviewer identity was requested or supplied.
+- F-1…F-9 closure matrix and Windows/Linux capability assessment are recorded in DEV-REVIEW-020. Platform feasibility remains unproven until implementation-specific capability evidence and exact-head tests exist.
+- Next bounded step: remediate F-10/F-11 in a new design revision and add acceptance scenarios 48–51. Protocol freeze, implementation, tests, host operations, physical cleanup, merge, release and deployment remain unauthorized.
