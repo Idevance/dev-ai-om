@@ -200,7 +200,7 @@ A failed or unknown gate means retain the resource and report the precise reason
 
 ## 7. Current disposition
 
-- V1.3 is the Owner-approved design direction; V1.3.1 is the proposed bounded amendment responding to DEV-REVIEW-023. Neither is a frozen wire/API/database protocol.
+- V1.3 is the Owner-approved design direction; the exact V1.3.1 bounded amendment was Owner-approved on 2026-12-12 against blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`. Neither is a frozen wire/API/database protocol.
 - Current Windows/Linux capability assessment: **V1.3 cleanup NOT DEMONSTRATED**.
 - Windows PR #12 remains open/unmerged and partial.
 - Linux cgroup cleanup is not filesystem cleanup.
@@ -236,7 +236,7 @@ No implementation workstream is activated. WS-0 is consolidating evidence for on
 
 ## 11. DEV-REVIEW-023 bounded amendment and governance correction — 2026-12-12
 
-DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and acceptance scenarios 56–67 are tracked in [V1.3.1 proposed amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+DEV-REVIEW-023 reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` and returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**. R-1…R-16 and acceptance scenarios 56–67 are tracked in [V1.3.1 Owner-approved bounded amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
 
 - R-1 requires complete Git internal-state and topology preservation, including stash, reflog-only/dangling objects and in-progress Git operations.
 - R-2 requires platform capability specifications and evidence for mutation exclusion and handle/descriptor non-escape; it blocks WS-3/WS-4 destructive enforcement, not non-destructive preparation.
