@@ -115,3 +115,11 @@ Move the AI-PM Web frontend into `Idevance/ai-pm-frontend` as an independently m
 ## 11. Completion / closure
 
 Do not mark **Completed** until the destination repository and relevant Git history are independently verified, exact-head validation evidence is recorded, the ADR conflict is addressed through reviewable documentation, and the Owner accepts the migration. Source cleanup, CI activation, release and deployment remain separate decisions.
+
+## 12. Independent review — CHANGES_REQUIRED
+
+- 2026-12-12: Independent review completed against GitHub remote state and archived evidence. Verdict: **CHANGES_REQUIRED**; migration is substantially complete, but the Task remains In Review.
+- Independently confirmed: destination repository is Private/main at `66425e7a0539f6bc637e80b3459ab78af861d821`; source `ai-pm/master` remains at `d01825638e0f21520191ca31239a2a37263ba281` with `ai-frontend/` present; `dev-ai-om/main` is at `36ae3273e4ea09ca87b702c58ec763e0b472c501`; Frontend workflow is parked outside `.github/workflows/`; 296 unique non-zero commit mappings are recorded and three representative source/destination commit pairs match author/committer metadata and subject.
+- Findings: **F-1** Dockerfile does not explicitly pin pnpm 11 and Docker image build is unverified; **F-2** local green checks used Node 26.13.1 / pnpm 12.21.0 rather than repository runtime Node 24.16.0 / workflow pnpm 11; **F-3** default mock-only s02 Playwright suite was available but not attempted; **F-4** history verifier hardcodes the executor's local path and its lineage-collapse allowlist does not assert the complete exact expected set, so the full graph verification could not be independently reproduced from the archive.
+- Full details and required actions: [result/DEV-TASK-053/independent-review.md](../../result/DEV-TASK-053/independent-review.md).
+- Review does not authorize Frontend CI activation, source cleanup, PR #59 merge, release or deployment. Resolve F-1 through F-4 and the ADR review gate before acceptance/closure.
