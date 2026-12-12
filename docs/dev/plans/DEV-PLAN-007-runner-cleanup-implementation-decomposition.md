@@ -165,19 +165,22 @@ Unsupported or unprovable cases remain fail-closed. This plan does not assert th
 
 WS-3 and WS-4 may proceed in parallel only after shared contracts and preservation rules stabilize. Neither platform's success is evidence for the other.
 
-## 5. Proposed execution packages (not registered or activated)
+## 5. Registered execution Tasks — Proposed / Not Authorized
 
-These workstreams are planning units, not DEV-TASK records. Do not create implementation Tasks, assign agents, open implementation branches or dispatch work from this plan alone.
+Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only; **all eight Tasks remain Proposed / Not Authorized**. No Agent has been assigned or dispatched.
 
-| Package | Scope | Suggested owner |
-|---|---|---|
-| A | Resource identity, reservation, authorization and audit | ai-pm |
-| B | Relay and release/compensation evidence | sem |
-| C | Windows resource boundary and cleanup journal | window-runner |
-| D | Linux resource boundary and cleanup journal | linux-runner |
-| E | Content manifest and Git preservation capability | Cross-repository; contract first |
-| F | Shared conformance and fault-injection suite | Cross-repository test harness |
-| G | Independent security review | Separate reviewer without implementation ownership |
+| Workstream | Task | Scope | Suggested accountable component |
+|---|---|---|---|
+| WS-0 | [DEV-TASK-056](../tasks/DEV-TASK-056-ws0-contract-ratification-closeout.md) | Contract-owner designation/ratification and exact baseline closure | Cross-repository Owner / contract owners |
+| WS-1 | [DEV-TASK-057](../tasks/DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | Resource identity, reservation, authorization, consume and audit | ai-pm |
+| WS-2 | [DEV-TASK-058](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | Opaque relay and release-completion evidence | sem |
+| WS-3 | [DEV-TASK-059](../tasks/DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | Windows resource boundary and cleanup journal | window-runner |
+| WS-4 | [DEV-TASK-060](../tasks/DEV-TASK-060-ws4-linux-runner-cleanup-enforcement.md) | Linux resource boundary and cleanup journal | linux-runner |
+| WS-5 | [DEV-TASK-061](../tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md) | Content manifest and Git preservation capability | Cross-repository / AI-PM Git capability |
+| WS-6 | [DEV-TASK-062](../tasks/DEV-TASK-062-ws6-cross-platform-conformance-fault-injection.md) | Shared conformance and fault-injection suite | Cross-repository test harness |
+| WS-7 | [DEV-TASK-063](../tasks/DEV-TASK-063-ws7-independent-security-review-capability-signoff.md) | Independent security review and platform capability sign-off | Separate reviewer without implementation ownership |
+
+Task records, not this plan, are the canonical execution contracts. Their registration does not authorize Agent assignment/dispatch, code changes, schema/API changes, tests, host operations, filesystem mutation, physical cleanup, protocol freeze, merge, release or deployment. Each requires its own explicit authorization and prerequisites.
 
 Task IDs are intentionally not allocated. Registration is deferred until the Owner explicitly chooses which package(s) to activate.
 
