@@ -78,3 +78,5 @@ Any implementation must be separately planned and authorized after design review
 
 
 - 2026-12-12: Owner approved all six DEV-TASK-013 lifecycle decisions through [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), together with the seven dependent DEV-TASK-014 decisions and cross-task consistency rules. Design V1 updated to record the accepted baseline. This remains design/documentation authority only; no runtime contract, protocol freeze, implementation, tests, destructive operation, merge, release or deployment is authorized. Exact-blob consistency review is the current gate.
+
+- 2026-12-12: Following Owner approval of DEV-DECISION-PACKAGE-006, Design V1 wording was reconciled with the approved Git provisioning and branch-strategy choices (commit `e1a8ed6658ff588bda632ebf7f8c8d5490bd1e07`, blob `e6c5bf08fc805c438b8620fe5d9c38be2d966563`). Exact-blob cross-task consistency review remains pending; no implementation authority added.
