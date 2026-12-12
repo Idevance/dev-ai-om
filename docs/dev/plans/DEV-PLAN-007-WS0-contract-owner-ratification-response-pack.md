@@ -5,6 +5,7 @@
 - Governing Owner decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Owner assignment proposal: [WS-0 Contract Owner Assignment Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
 - Status: **Proposed response aid · Not ratified · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
