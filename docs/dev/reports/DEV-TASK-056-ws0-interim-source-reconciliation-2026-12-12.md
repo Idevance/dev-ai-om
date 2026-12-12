@@ -155,6 +155,8 @@ The following exact file blobs were read from those heads:
 - Keep cgroup `populated=0` + empty `cgroup.procs` as process-empty evidence only; it does not establish descriptor non-escape.
 - Future probes, if separately authorized, must use disposable isolated fixtures and must not target real Run Worktrees or execution directories.
 
+完整平台证据矩阵已整理为 [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md)。该计划仅定义未来证据和隔离探针要求，未执行任何探针或测试。
+
 **Shared evidence acceptance**
 - Each platform report must bind claims to exact OS/kernel/filesystem version, source commit, probe/test fixture revision, test output and failure/refusal cases.
 - Design specification, static source inspection, isolated probe results and real-host certification are separate evidence classes.
