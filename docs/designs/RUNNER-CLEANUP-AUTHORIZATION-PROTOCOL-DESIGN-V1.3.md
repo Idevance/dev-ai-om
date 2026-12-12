@@ -292,13 +292,13 @@ This is a design-level threat model, not a security certification. Platform-spec
 
 ## 13. Owner decisions (resolved by DEV-DECISION-PACKAGE-006)
 
-1. **Transport topology:** direct AI-PM↔Runner vs SEM-relayed messages. Recommendation: preserve AI-PM as issuer and Runner as enforcement; allow either transport behind the same logical contract.
-2. **Token model:** signed self-contained token vs opaque authorization handle with online lookup. Recommendation: opaque handle with online consume/revoke if connectivity is dependable; otherwise short-lived signed token plus mandatory revocation strategy. Must be resolved before protocol freeze.
-3. **Atomic consumption:** central AI-PM/authorization service transaction vs Runner durable nonce journal. Recommendation: issuer-side single-use consume plus Runner durable journal, both idempotent.
-4. **Human approval:** whether all cleanup requires human approval or only protected/ambiguous resources. Recommendation: no universal human approval for clearly safe eligible resources, but mandatory for dirty/unknown/held state; unknown always blocks.
-5. **Git preservation evidence:** minimum supported checks for ignored files, submodules, LFS, remote divergence and external artifacts. Recommendation: define conservative capability levels; unsupported checks mean retain.
-6. **Emergency disk pressure:** whether admission throttling may be introduced independently. Recommendation: yes, as a separate non-destructive control; no emergency deletion.
-7. **Resource classes:** whether Repository caches/mirrors share this protocol. Recommendation: separate resource policy; this protocol first covers Run Worktree and Runner execution directory. Cache/mirror pruning needs its own dependency and integrity contract.
+1. **Transport topology — approved:** SEM is the normal relay between AI-PM and Runner, behind a transport-neutral logical contract. Any direct fallback must preserve the same issuer identity, authorization state and audit correlation.
+2. **Token model — approved:** opaque authorization handle with online issuer lookup and atomic consume. No offline signed-token fallback is approved for V1; issuer unavailability means no new destructive work.
+3. **Atomic consumption — approved:** AI-PM issuer-side transaction is the global linearization point, combined with Runner's durable Prepared/consume journal; both are idempotent.
+4. **Human approval boundary — approved:** no universal approval for routine eligible cleanup; audited human disposition is required for business exceptions and protected-work decisions. Human approval cannot override technical safety unknowns or failed identity/process/filesystem/inventory proof.
+5. **Git preservation evidence — approved:** conservative declared capability levels per resource class/platform; unsupported or unknown checks mean retain. Evidence covers tracked/staged changes, untracked/ignored files, nested repositories, submodules, LFS, local commits not pushed, remote divergence, base/branch lineage, external artifacts and business holds.
+6. **Emergency disk pressure — approved:** independent non-destructive admission throttling, capacity reporting and alert prioritization are permitted; emergency deletion or weakened cleanup gates are prohibited.
+7. **Resource classes — approved:** V1 covers only Run Worktrees and Runner execution directories. Repository caches/mirrors are excluded and require a separate policy plus integrity/dependency contract.
 
 ## 14. Implementation gates
 
