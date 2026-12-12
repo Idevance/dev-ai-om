@@ -51,3 +51,16 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Prior findings: F-1, F-3, F-4 and F-5 are addressed in the design; F-2 and F-6 are only partially closed due to F-7/F-8 and F-9.
 - Next gate: remediate F-7…F-9, add Windows/Linux race and alias fault-injection scenarios, then obtain a genuinely separate independent review.
 - No implementation, tests, host operations, protocol freeze, physical cleanup, merge, release or deployment occurred.
+
+
+## V1.2 remediation delivery — DEV-REVIEW-018
+
+- Design: [Runner Cleanup Authorization and Protocol Design V1.2](https://github.com/Idevance/dev-ai-om/blob/main/docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.2.md)
+- Design commit: `3b3ec9d152d53307a80ef225116ab2d50d0a3a71`
+- Design blob: `f8c3774ddc33dc2c367e7101404edbd96d34c439`
+- Input review: [DEV-REVIEW-018](../../docs/dev/reviews/DEV-REVIEW-018-dev-task-014-cleanup-authorization-design-v1-1-second-pass-review.md), verdict CHANGES_REQUIRED.
+- F-7 remediation: require a dedicated per-resource access boundary, close write admission, prove all writers are within the contained execution, revoke execution write capability, freeze and revalidate the full tree; unsupported boundaries refuse.
+- F-8 remediation: group entries by stable file identity, compare platform link counts with complete in-resource name counts, and refuse unknown/out-of-boundary aliases or unsupported filesystems.
+- F-9 remediation: atomic issuer-side reservation per resource generation, one designated fenced claimant, explicit claim/reservation states and evidence-based release; timeout alone never frees a reservation.
+- Added acceptance/fault-injection scenarios 33–46.
+- Status: **In Review**; genuinely separate independent review pending. V1.2 is not approved/frozen and does not authorize implementation or physical cleanup.
