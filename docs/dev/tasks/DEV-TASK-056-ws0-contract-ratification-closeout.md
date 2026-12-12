@@ -84,7 +84,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - 2026-12-12: Created as a read-only WS-0 analysis/documentation task; no implementation, tests, protocol freeze or host-operation authorization.
 - 2026-12-12: Owner-approved OR-01…OR-09 remain the technical decision baseline.
 - 2026-12-12: Governance model clarified per Owner instruction: one Idevance Owner makes the final unified cross-repository decision. Five component boundaries are evidence dimensions, not separate human appointments/signatures.
-- 2026-12-12: DEV-REVIEW-023 verdict recorded as CHANGES_REQUIRED for protocol freeze, while accepting the V1.3 design direction. R-1 and R-3…R-7 plus P3 precision amendments are incorporated into proposed V1.3.1; R-2 remains a platform capability gate for WS-3/WS-4. Scenarios 56–67 are added.
+- 2026-12-12 (historical checkpoint): DEV-REVIEW-023 verdict recorded as CHANGES_REQUIRED for protocol freeze, while accepting the V1.3 design direction. R-1…R-16 and scenarios 56–67 were incorporated into the then-proposed V1.3.1; the Owner subsequently approved its exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`. R-2 remains a platform capability gate for WS-3/WS-4.
 - 2026-12-12: `sem_released_at` remains request-disposition only; OR-03 release-completion evidence must land before it can gate cleanup eligibility.
 
 ## 11. Completion / closure
