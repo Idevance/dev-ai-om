@@ -1,0 +1,91 @@
+# DEV-DECISION-PACKAGE-007 — WS-0 Cross-Repository Cleanup Owner Resolutions
+
+- Decision date: 2026-12-12
+- Decision authority: Idevance Owner
+- Source: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
+- Related baseline: [DEV-PLAN-007 WS-0 Cross-Repository Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Related governing decision: [DEV-DECISION-PACKAGE-006](DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Status: **Owner-approved recommendations; cross-repository contract-owner ratification pending**
+- Protocol status: **Not frozen**
+
+## 1. Owner decision
+
+On 2026-12-12, the Owner explicitly approved the recommended dispositions OR-01 through OR-09 in the WS-0 Owner Resolution Package.
+
+The approval adopts the recommendations as the Owner decision baseline. It does not represent acceptance by every technical contract owner, independent security acceptance, protocol freeze, or implementation authorization.
+
+## 2. Accepted resolutions
+
+### OR-01 — Canonical resource identity and generation
+
+Accepted. AI-PM allocates immutable canonical `resource_id` and monotonic `resource_generation`. Runner attests the local materialization and its filesystem/root identity. Git/Repository capability remains authoritative for `worktree_id`, branch and Git content lineage. Paths are locators, not identities. A replacement root/object identity requires a new generation; uncertain continuity is reconciled conservatively.
+
+### OR-02 — Separate ownership and fencing epochs
+
+Accepted. Keep distinct typed values and issuer/scope:
+- `owner_generation`: AI-PM ownership assignment epoch;
+- `cleanup_fencing_token`: AI-PM cleanup reservation/claim fencing;
+- `binding_epoch`: SEM execution-to-Runner binding epoch;
+- Runner journal sequence: local ordering within one durable journal.
+
+No cross-domain token substitution or comparison is permitted.
+
+### OR-03 — SEM release completion evidence
+
+Accepted. Preserve legacy `sem_released_at` semantics as Platform release-request disposition. Introduce a separate authoritative SEM release-completion evidence projection tied to exact `release_id`, and `binding_epoch` for bound release or `dispatch_fence_id` for unbound release. Bound success requires authenticated SEM terminal-success evidence plus exact Runner process/containment-empty proof. Unbound success requires exact authenticated `unbound_release_applied` evidence. API Ok, NotFound, transport ACK, request acceptance, uncertain/stale/failed outcomes are not completion proof.
+
+### OR-04 — Positive process/containment-empty evidence
+
+Accepted. Runner is the source of platform process/containment facts; SEM authenticates/routes and preserves the evidence; AI-PM consumes it. Windows proof is based on the exact Job Object containment and positive zero-active-process observation. Linux proof is based on the exact cgroup v2 scope/identity and positive populated-zero observation after admission fencing. PID absence is insufficient. Process-empty does not prove handle/descriptor non-escape; that remains a separate requirement.
+
+### OR-05 — Cleanup message/event family
+
+Accepted. Adopt the transport-neutral logical cleanup event family: candidate_reported, authorization_issued, claim_acquired, prepared, authorization_consumed, refused, progress, receipt, and reconciliation_requested/resolved. SEM is the normal opaque relay and cannot mint, widen, or decide cleanup authority. AI-PM remains the sole online authorization issuer and consume authority. A direct AI-PM↔Runner fallback, if later supported, must preserve equivalent identity, authority, replay, audit and receipt semantics.
+
+### OR-06 — Identifier ownership and uniqueness
+
+Accepted. Adopt the identifier issuer and uniqueness scopes in OR-06 of the source package: AI-PM issues reservation/authorization/cleanup-attempt identifiers and cleanup fencing; Runner issues local cleanup claim/journal/sequence/receipt identifiers; event/message identifiers are issued by their producer. Identifiers are not interchangeable across domains; idempotency and conflict behavior are explicit.
+
+### OR-07 — Event ordering, deduplication and ACK
+
+Accepted. Use producer-scoped monotonic sequences, with SEM execution event sequence scoped to execution and Runner journal sequence scoped to its journal. AI-PM durably commits Inbox events before ACK. Same event ID and same digest is idempotent; same ID with a different digest is a conflict. Sequence gaps require buffering/replay/reconciliation. Timestamps are not ordering authority.
+
+### OR-08 — V1 resource scope
+
+Accepted as reaffirmation of existing DEV-DECISION-PACKAGE-006 D14-7, not a new scope decision. V1 physical cleanup is limited to Run Worktrees and Runner execution directories. Repository caches and mirrors are excluded at candidate selection, authorization and Runner validation layers.
+
+### OR-09 — Existing reclamation ledger
+
+Accepted. Retain the existing `workspace_reclamation` ledger as metadata-only candidate inventory. Do not reinterpret its row IDs as canonical resource IDs, infer generations from Run IDs/paths, or activate its retention/claim fields as destructive authority. Any future logical resource/reservation/evidence/Inbox model and migration requires separate design and implementation authorization. Missing identity evidence means Held/NotEligible, never inferred eligibility.
+
+## 3. Contract-owner ratification still required
+
+The Owner decision establishes the intended baseline. Before WS-0 can be marked Contract Baseline Ratified, the exact contract and evidence requirements must be reviewed and accepted by:
+- AI-PM contract owner: identity, eligibility, reservation, authorization, consume and durable Inbox;
+- SEM contract owner: release-completion predicate, binding fence, relay, sequence and ACK;
+- Windows Runner contract owner: Job Object proof, materialization identity, claim/journal and filesystem capabilities;
+- Linux Runner contract owner: cgroup proof, materialization identity, claim/journal and filesystem capabilities;
+- Repository/Git capability owner: worktree identity, Git lineage and content-preservation evidence.
+
+This coordination is not independent security review. Independent security review remains a separate gate.
+
+## 4. Authorization and non-authorization
+
+This decision authorizes recording the Owner-approved design baseline and proceeding with bounded documentation/contract refinement needed for contract-owner review.
+
+It does **not** authorize:
+- protocol freeze or declaring WS-0 fully ratified;
+- business source-code changes in AI-PM, SEM, Windows Runner or Linux Runner;
+- API/DB schema changes or migrations;
+- destructive or fault-injection tests against real workspaces;
+- host operations or physical cleanup;
+- merge, release or deployment.
+
+Any implementation, migration, test execution, host operation or destructive action requires its own explicit authorization and bounded scope.
+
+## 5. Required follow-through
+
+1. Update the WS-0 Owner Resolution Package to record OR-01…OR-09 as Owner-approved.
+2. Keep cross-repository contract-owner ratification as the next gate.
+3. Reconcile the WS-0 evidence baseline and task navigation documents after exact contract-owner feedback.
+4. Preserve DEV-TASK-014 V1.3 as historical design baseline; do not silently rewrite it. Any amendment must be versioned and separately reviewed.
