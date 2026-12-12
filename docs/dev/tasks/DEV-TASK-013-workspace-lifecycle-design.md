@@ -8,7 +8,7 @@
 - Target: luqizheng/ai-pm architecture/development docs
 - Authorization: **Authorized** — Owner directive `推进` on 2026-12-12; design/documentation only in `dev-ai-om`; no implementation, runtime contract change, destructive Git/filesystem operation, cleanup, merge, release or deployment
 - Last Updated: `2026-12-12`
-- Execution Links: [Design V1 proposal](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../result/DEV-TASK-013/README.md)
+- Execution Links: [Design V1 proposal](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../result/DEV-TASK-013/README.md); [Consolidated decision package](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 
 ## Objective
 
@@ -73,3 +73,5 @@ Any implementation must be separately planned and authorized after design review
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
 - 2026-12-12: Owner directive `推进` activates this Task as **In Progress · Authorized**, limited to architecture/design and documentation in `dev-ai-om`. DEV-TASK-012 report is available as the discovery input; its separate Owner acceptance remains pending. No implementation, runtime contract change, destructive Git/filesystem operation, cleanup, merge, release or deployment is authorized.
 - 2026-12-12: Design V1 proposal delivered at `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md` (commit `093500ff348b55a3a3c713226a70e5137368627e`). Task moved to **In Review** for Owner decision on the six open design choices. No implementation is authorized.
+
+- 2026-12-12: Consolidated six DEV-TASK-013 lifecycle decisions with the seven dependent DEV-TASK-014 cleanup decisions in [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md). The package contains recommended dispositions and cross-task consistency rules; all remain recommendations pending Owner approval. No runtime contract or implementation authority is added.
