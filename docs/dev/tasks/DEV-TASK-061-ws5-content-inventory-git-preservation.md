@@ -10,7 +10,7 @@
 - Execution Links: None — not yet dispatched
 - Result Directory: `result/DEV-TASK-061/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: dev-ai-om/main@2a379f72da9cc8f5c6347e034c455655225faf4d (2026-12-12); DEV-PLAN-007 at blob `8b4049477e93e2cebf5c1e17c5013c4f53336054`; DEV-DECISION-PACKAGE-006 and -007; DEV-TASK-014 V1.3 design blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`
+- Source baseline: AI-PM Runner Git adapter `ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34`, `apps/ai-pm-runner/src/workspace.rs@c978a05a`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-DECISION-PACKAGE-006/-007
 
 ## 1. Objective
 
@@ -37,6 +37,7 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
 - Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
+- Current targeted source evidence: the inspected AI-PM Runner repository-preparation path performs clone/fetch --all --prune/checkout --detach at a base commit; it does not inventory stash/reflog-only objects, in-progress Git operations, Worktree administration metadata or linked-worktree common Git directory/object-database/ref topology. Clean `git status` is insufficient. See [DEV-TASK-056 evidence report §§8 and 9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
 
@@ -82,5 +83,5 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
 
-
 - 2026-12-12: DEV-REVIEW-023 R-1 adds mandatory coverage for stash entries/reflogs, reflog-only/dangling objects, in-progress Git operations, Worktree administration metadata and linked-worktree common Git directory/object-database/ref topology. Any undeclared Git internal state is Unknown and retained; clean `git status` is insufficient.
+- 2026-12-12: Refreshed AI-PM Runner Git adapter at `master@515e2d1c`; the inspected path is clone/fetch --all --prune/checkout --detach and has no R-1 preservation inventory. Task remains Proposed / Not Authorized.
