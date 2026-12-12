@@ -1,108 +1,74 @@
-# WS-0 Contract Owner Assignment Matrix
+# WS-0 组件边界与证据矩阵
 
 - Date: 2026-12-12
 - Parent: [DEV-PLAN-007](DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
-- Ratification response pack: [WS-0 Contract Owner Ratification Response Pack](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
-- Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
-- Status: **Assignment proposal · Awaiting Owner designation**
-- Authorization: Read-only ownership discovery and documentation only. No external notifications, assignment of GitHub issues, repository writes outside dev-ai-om, implementation, API/DB changes, tests, host operations, physical cleanup, protocol freeze, merge, release or deployment.
+- Unified confirmation record: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
+- Response aid: [WS-0 统一 Owner 确认材料](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
+- Evidence register: [WS-0 跨仓库证据报告](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
+- Status: **技术边界映射已建立；待统一 Owner 确认最终契约**
+- Governance: **Idevance 为一人公司；唯一人类 Owner 拥有最终确认权。无需五名组件负责人、五份签署或独立人员任命。**
+- Authorization: 文档和只读证据整理。无外部通知、代码实现、API/DB 变更、测试执行、主机操作、物理清理、协议冻结、合并、发布或部署授权。
 
-## 1. Decision needed
+## 1. 目的与治理模型
 
-WS-0 needs five component contract ratifications, but the current development-management records do not assign named technical contract owners. This matrix identifies the correct repository/component boundary and the evidence available to support designation.
+本矩阵用于明确五个技术组件边界分别需要提供什么证据，不用于建立五个独立的人类审批岗位。
 
-**No individual is designated by this document.** The Owner must explicitly confirm the assignee(s). Repository permissions, commit authorship and contribution history are evidence of activity/access, not proof of authority to ratify a safety-critical contract.
+- **唯一最终决策者：** Idevance Owner，负责对统一跨仓库契约作一次整体确认。
+- **协调助手：** 收集各仓库精确版本、代码/测试/平台证据，识别语义冲突，形成统一建议；不代替 Owner 决策。
+- **可选独立 LLM 审查：** 提供对抗性技术意见和发现；属于咨询证据，不具有批准权。
+- **组件证据边界：** 五个边界各自说明事实、能力、限制和未实现项；它们不是五个独立签字人。
 
-## 2. Repository and component mapping
+仓库权限、提交作者或 LLM 的结论均不能自动证明某项能力已实现。任何能力声明必须有对应源码、测试或平台证据。
 
-| Ratification role | Primary repository/component | Default branch | Contract scope | Proposed accountable role | Assignment |
-|---|---|---|---|---|---|
-| AI-PM contract owner | [Idevance/ai-pm](https://github.com/Idevance/ai-pm) | `master` | Resource identity/generation issuance, cleanup reservation/authorization/consume, durable inbox, release-completion projection, legacy inventory isolation | AI-PM repository accountable maintainer | Unassigned |
-| SEM contract owner | [Idevance/sem](https://github.com/Idevance/sem) | `main` | Bound/unbound release state machine, terminal release proof, event identity/sequence, durable relay/replay/ACK | SEM repository accountable maintainer | Unassigned |
-| Windows Runner contract owner | [Idevance/window-runner](https://github.com/Idevance/window-runner) | `main` | Job Object positive-empty evidence, Windows containment identity, local filesystem identity and cleanup safety capabilities | Windows Runner platform maintainer | Unassigned |
-| Linux Runner contract owner | [Idevance/linux-runner](https://github.com/Idevance/linux-runner) | `main` | cgroup v2 positive-empty evidence, Linux containment identity, descriptor and filesystem cleanup safety capabilities | Linux Runner platform maintainer | Unassigned |
-| Repository/Git capability owner | AI-PM Repository/Workspace/Git integration, with Runner local adapter boundary | AI-PM `master`; Runner `main` per platform | Immutable `worktree_id`, Git lineage/content inventory/preservation capability; clear split between Git facts and host filesystem facts | Repository/Git capability maintainer | Unassigned |
+## 2. 组件边界与证据责任
 
-### 2.1 Repository/Git ownership clarification
-
-The Repository/Git role is a cross-component capability, not currently a separately registered Idevance repository in the inspected project registry.
-
-Current evidence places Git repository/Run-worktree orchestration and the legacy cleanup ledger in AI-PM. Runner owns local process and filesystem operations. Therefore the proposed contract split is:
-
-- AI-PM Repository/Git integration: authoritative Git lineage and capability result, including immutable `worktree_id` and content-preservation classification.
-- Runner: local materialization identity, OS filesystem object identity, process containment and filesystem mutation/deletion facts.
-- AI-PM business lifecycle: resource identity/generation, retention eligibility and cleanup authorization.
-
-This is a responsibility proposal consistent with OR-01 and OR-08, not an accepted implementation mapping. If the actual Git adapter is moved or extracted, the role must follow the authoritative component rather than the repository name.
-
-## 3. Ownership evidence checked
-
-### 3.1 Assignment and role records
-
-- `docs/dev/agents/assignments/` currently contains only its README; no concrete Assignment exists for WS-0 contract ratification.
-- `docs/dev/agents/role-catalog.md` defines generic roles but does not designate repository contract owners.
-- `docs/dev/projects/sem.md` and `docs/dev/projects/runner.md` define project/repository boundaries, not individual ratification authority.
-
-### 3.2 Repository governance files
-
-A read-only check of the following paths on all five repositories found no file at those locations:
-
-- `.github/CODEOWNERS`
-- `CODEOWNERS`
-- `.github/CONTRIBUTING.md`
-- `CONTRIBUTING.md`
-
-This does not prove that no maintainers exist; it means these standard repository-local files do not establish the contract-owner mapping.
-
-### 3.3 Recent contribution evidence
-
-Latest default-branch commit snapshots checked:
-
-| Repository | Latest inspected commit | GitHub author | Date (UTC) |
+| 技术边界 | 仓库 / 组件 | 必须覆盖的契约与证据 | 当前关键关注点 |
 |---|---|---|---|
-| `Idevance/ai-pm` | `515e2d1c30dd61e7642d45058529b6fb6e503d34` | `luqizheng` | 2026-12-12 |
-| `Idevance/sem` | `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `luqizheng` | 2026-12-08 |
-| `Idevance/window-runner` | `1203a07472177485f56e3d086225e2fc8f06b460` | `luqizheng` | 2026-12-05 |
-| `Idevance/linux-runner` | `59380b34a1fdeb2d187099718250fb8d8927a37e` | `luqizheng` | 2026-12-08 |
-| `Idevance/artifact-service` | `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c` | `luqizheng` | 2026-12-08 |
+| AI-PM | [Idevance/ai-pm](https://github.com/Idevance/ai-pm) | canonical resource ID/generation、业务资格、reservation、authorization、atomic consume、durable Inbox、审计 | 旧 ledger 仅 metadata inventory；不可将旧 row ID 当资源身份 |
+| SEM | [Idevance/sem](https://github.com/Idevance/sem) | bound/unbound release 状态、release-completion 事件、binding fence、opaque relay、sequence、durable delivery/ACK | `sem_released_at` 是 request disposition，不是 release completion |
+| Windows Runner | [Idevance/window-runner](https://github.com/Idevance/window-runner) | Job Object 正向空证明、资源 materialization identity、DACL/mutation exclusion、handle non-escape、NTFS/ReFS 能力和 journal | R-2 能力尚未证明；阻塞 WS-3 破坏性执行 |
+| Linux Runner | [Idevance/linux-runner](https://github.com/Idevance/linux-runner) | cgroup v2 正向空证明、资源 materialization identity、descriptor non-escape、mount/filesystem 能力和 journal | R-2 能力尚未证明；阻塞 WS-4 破坏性执行 |
+| Repository/Git | AI-PM Repository/Git integration + Runner local adapter | immutable `worktree_id`、Git topology/lineage、stash/reflog/in-progress state、content inventory/preservation | R-1 新增 stash、reflog-only objects、Git 操作状态和共享对象库拓扑 |
 
-The same GitHub author appears on these latest commits. This is a useful candidate-maintainer signal, but it is **not** proof of technical contract-owner designation or approval authority. No designation is inferred from it.
+### 2.1 Repository/Git 职责分界
 
-The connected GitHub integration also reports elevated repository permissions for the connected account on these repositories. Those permissions establish the ability to access/manage repositories through that connection; they do not by themselves establish a governance decision that the account is the contract owner.
+- AI-PM Repository/Git integration：Git lineage、Worktree 语义身份和内容保护能力声明。
+- Runner：本地 materialization identity、OS 文件系统对象身份、进程 containment、文件系统变更/删除事实。
+- AI-PM 业务生命周期：canonical resource identity/generation、retention eligibility、reservation 和 cleanup authorization。
 
-## 4. Recommended assignment model
+实际 Git adapter 所在位置若发生变化，证据责任跟随真实权威组件，不由仓库名称决定。
 
-To avoid inventing a multi-person organization where none is documented:
+## 3. 证据记录格式
 
-1. The human Owner remains the final cross-system architecture and safety decision authority, as already established by DEV-DECISION-PACKAGE-007.
-2. Each of the five rows receives an explicit **component contract owner** designation from the Owner.
-3. The same human may hold multiple or all five component roles if the project is intentionally operated by one accountable maintainer. The role split remains logical so each contract boundary and evidence set is independently traceable.
-4. A person who authored the implementation may provide the technical response, but authorship alone does not constitute ratification. The response must explicitly state the role under which it is submitted and the evidence reviewed.
-5. Security-sensitive platform capability claims (Windows/Linux handle/descriptor non-escape, filesystem identity, hardlink and mutation exclusion) must remain **not independently verified** unless separate review/test evidence exists. Owner designation cannot manufacture missing technical evidence.
-6. Repository/Git capability should be assigned to the maintainer responsible for the AI-PM Repository/Workspace/Git integration; Runner maintainers confirm only their local adapter boundary.
+每个技术边界只需提供下列证据字段；不需要创建个人 Assignment：
 
-## 5. Owner designation record
+- 仓库、组件和精确 branch/commit/blob；
+- 对应 OR 决策、V1.3.1 条款及 DEV-REVIEW-023 finding ID；
+- 当前源码行为及定位；
+- 已执行测试、精确结果和测试覆盖范围；
+- 已证明的平台能力及 OS/kernel/filesystem 适用范围；
+- 未实现、未测试、不支持或未知的能力；
+- 对统一契约的建议：接受、建议修改或存在冲突。
 
-The following choices require explicit Owner confirmation:
+**设计同意、源码实现、平台可行性和真实测试是四种不同证据，不得互相替代。**
 
-| Role | Proposed assignee | Owner disposition |
-|---|---|---|
-| AI-PM contract owner | Human Owner or explicitly designated AI-PM maintainer | Pending |
-| SEM contract owner | Human Owner or explicitly designated SEM maintainer | Pending |
-| Windows Runner contract owner | Human Owner or explicitly designated Windows Runner maintainer | Pending |
-| Linux Runner contract owner | Human Owner or explicitly designated Linux Runner maintainer | Pending |
-| Repository/Git capability owner | Human Owner or explicitly designated AI-PM Repository/Git maintainer | Pending |
+## 4. 统一确认流程
 
-An Owner response may designate the same person for all five roles or separate people. For each designation, record the exact GitHub identity (if applicable), role scope and whether the assignee accepts responsibility for semantic ratification, implementation-capability attestation, or both. These are separate declarations.
+1. 协调助手收敛五个组件的证据，维护同一份矩阵。
+2. 对冲突或缺失证据明确标记，不推断、不补造。
+3. 可选独立 LLM 对精确版本进行对抗性审查；其结果作为咨询材料。
+4. 将统一契约、差异、未解决风险和建议提交给唯一 Owner。
+5. Owner 对该精确版本记录一次整体 ACCEPT / ACCEPT WITH CHANGES / REJECT。
+6. Windows/Linux 平台能力签署、独立安全评审、协议冻结和实现授权继续作为不同门槛。
 
-## 6. Next action after designation
+## 5. 当前状态
 
-After the Owner confirms the assignee mapping:
+- OR-01…OR-09：Owner 已批准，技术语义不因本矩阵而改变。
+- DEV-REVIEW-023：独立评审结论 CHANGES_REQUIRED；V1.3.1 已纳入有界修订提案。
+- R-1：Git 内容保护维度缺口，必须在协议冻结前修订。
+- R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据，阻塞 WS-3/WS-4 破坏性实现。
+- OR-03：必须落实独立的 SEM release-completion evidence；现有 `sem_released_at` 不可作为完成证明。
+- 其余 R-3…R-16 与场景 56–67：按 V1.3.1 追踪。
+- **无五方人事指派待办。** 待办是完成证据映射并提交唯一 Owner 统一确认。
 
-1. Create one bounded Assignment record per distinct assignee/role grouping, preserving the role IDs above.
-2. Attach the exact response pack and repository baseline/commit references.
-3. Request an evidence-backed ACCEPT / ACCEPT WITH CHANGES / REJECT response through the project's approved collaboration channel.
-4. Keep the five ratification states Pending until the explicit response and evidence are received.
-5. Consolidate cross-owner conflicts; do not freeze the protocol until a separate Owner authorization.
-
-**Current result:** repository/component mapping is established; individual contract-owner assignments are not. All five ratification rows remain Pending.
+历史说明：旧版矩阵中的“五个 contract-owner 任命/签署”流程已由 Owner 的一人公司治理决定取代；保留五个技术边界，不保留五个审批岗位。
