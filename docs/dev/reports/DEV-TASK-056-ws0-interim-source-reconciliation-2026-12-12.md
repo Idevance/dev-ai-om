@@ -162,7 +162,7 @@ The following exact file blobs were read from those heads:
 
 ### 8.3 Updated design and Owner status
 
-The Owner approved exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go` on 2026-12-12. The current file additionally records that disposition (current blob `49e7fd34b4fe831d83c4f466923ca267eb5793c9`, commit `b46dbd8a2a0c6b195ba5e021b5cd8e66b1c232b6`). V1.3.1 is Owner-approved as a bounded design amendment; it is not protocol-frozen.
+The Owner approved exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go` on 2026-12-12. The current file additionally records that disposition (current blob `d2e5bde25d85fb08e3af7350060f5fe78b0e83c1`, commit `d8e7b878d9903add721ca731b67cf395f77ce1cc`). V1.3.1 is Owner-approved as a bounded design amendment; it is not protocol-frozen.
 
 The unified WS-0 cross-repository contract confirmation remains pending because component evidence and implementation gaps above are not closed. Platform capability sign-off and independent security review remain separate gates. DEV-TASK-056 remains In Progress under its existing bounded documentation/read-only authorization.
 
