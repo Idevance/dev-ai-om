@@ -270,7 +270,7 @@ This is a logical decomposition only; it does not mandate table names or migrati
 4. Rollback/reconciliation plan does not make already-consumed authorization reusable.
 5. Separate implementation authorization is obtained before migration/code changes.
 
-**Downstream:** AI-PM schema design only after OR-01/02/03/06/07 are ratified.
+**Downstream:** AI-PM schema design only after the unified Owner confirms the exact logical contract candidate and separately authorizes schema implementation.
 
 ## 4. Dependency and decision order
 
