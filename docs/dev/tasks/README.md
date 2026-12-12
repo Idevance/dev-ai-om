@@ -214,3 +214,6 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 #### DEV-TASK-014 — WS-0 contract baseline
 
 - [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) — mapping complete / ratification blocked. Includes canonical identity register, lifecycle crosswalk, release-proof distinction, event inventory and owner-to-proof matrix. No protocol freeze or implementation authorization.
+
+
+- [WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md) — OR-01..OR-09 proposed cross-repository contract resolutions and acceptance evidence; proposed/not approved, with OR-08 reaffirming existing D14-7.
