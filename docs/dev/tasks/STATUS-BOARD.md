@@ -138,3 +138,8 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 ## DEV-TASK-014 implementation decomposition — Proposed / inactive
 
 [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) defines WS-0 through WS-7 and the dependency order from contract/evidence baseline, issuer and SEM contracts, content preservation, platform enforcement, conformance/fault injection to independent security review. This is a planning artifact only. No implementation Tasks are registered or activated; no implementation, tests, protocol freeze, host operation, physical cleanup, merge, release or deployment is authorized.
+
+
+### DEV-TASK-014 WS-0 — Mapping complete / Ratification blocked
+
+[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. Critical unresolved semantic mismatch: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety. Resource ID/generation issuer, cleanup event contract and process-empty evidence also require Owner/contract-owner ratification. No downstream implementation is activated.
