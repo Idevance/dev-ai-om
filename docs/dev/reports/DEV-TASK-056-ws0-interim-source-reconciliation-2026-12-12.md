@@ -95,7 +95,7 @@ The independent review of exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5a
 
 ### Updated implementation and authorization facts
 
-- [V1.3.1 proposed bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) records the amendments and scenarios 56–67. It is a proposed text revision pending exact-blob Owner review; it is not a frozen protocol.
+- [V1.3.1 bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) records R-1…R-16 and scenarios 56–67. This earlier interim statement that exact-blob review was pending is superseded by §8.3: the Owner subsequently approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; the protocol remains not frozen.
 - OR-01…OR-09 remain Owner-approved without semantic change.
 - Legacy `sem_released_at` remains Platform release-request disposition only. OR-03 requires a distinct authoritative SEM release-completion evidence projection before release completion can satisfy cleanup eligibility.
 - Non-destructive contract/model preparation and read-only platform capability work may proceed within their separately authorized documentation scope.
