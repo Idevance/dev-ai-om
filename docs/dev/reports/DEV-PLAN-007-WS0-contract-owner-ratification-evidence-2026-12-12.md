@@ -140,3 +140,28 @@ No contract-owner acceptance has been inferred from code authorship, repository 
 - Do not execute destructive/fault-injection tests against real workspaces.
 - Do not interpret Owner approval of OR-01…OR-09 as protocol freeze or implementation authorization.
 - Do not mark any of the five owner rows accepted without an explicit recorded response.
+
+
+---
+
+## 7. Governance correction — single Owner, component evidence boundaries — 2026-12-12
+
+This addendum supersedes the five-person designation and five-signature process described in the earlier sections. The Idevance Owner has clarified that Idevance is a one-person company and that the approval process must remain simple.
+
+- The Idevance Owner is the sole final decision authority for the unified cross-repository contract.
+- AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git remain five technical evidence boundaries; they are not five human approval roles.
+- No separate human appointments, Assignment records or five ratification signatures are required.
+- The coordinating assistant consolidates exact component revisions, implementation facts, tests, platform evidence and conflicts into one package for the Owner.
+- Optional independent LLM reviews are advisory evidence only; they do not have final approval authority.
+
+The historical per-component evidence in this report remains useful. The current governance artifacts are the [WS-0 component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md) and [unified Owner response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md).
+
+DEV-REVIEW-023 adds the following technical blockers:
+- **R-1 P1:** Git preservation must include stash/stash reflog, reflog-only/dangling objects, in-progress Git operations, Worktree administration metadata and linked-worktree Git topology/shared object-database locations. Clean `git status` is not sufficient.
+- **R-2 P1 evidence gate:** Windows/Linux mutation exclusion and writable handle/descriptor non-escape remain unproven; this blocks WS-3/WS-4 destructive enforcement.
+- **R-3…R-7 P2:** overlapping-scope exclusion, independent child Worktree qualification, read-only reconciliation, OR-01/OR-05 message-family convergence and current fencing-token validation.
+- **R-8…R-16 P3:** additional precision and operational requirements; see DEV-REVIEW-023 and V1.3.1.
+
+OR-01…OR-09 remain Owner-approved without semantic change. Legacy `sem_released_at` remains Platform release-request disposition only; OR-03's distinct SEM release-completion evidence must be implemented before it can gate cleanup eligibility.
+
+This report remains a read-only source evidence record. It does not authorize implementation, protocol freeze, tests, host operations or physical cleanup.
