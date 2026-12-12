@@ -143,3 +143,6 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 ### DEV-TASK-014 WS-0 — Mapping complete / Ratification blocked
 
 [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. Critical unresolved semantic mismatch: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety. Resource ID/generation issuer, cleanup event contract and process-empty evidence also require Owner/contract-owner ratification. No downstream implementation is activated.
+
+
+WS-0 Owner resolution package is prepared: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md). OR-01..OR-07 and OR-09 are recommendations pending explicit Owner/contract-owner disposition; OR-08 reaffirms the already approved D14-7 scope. No implementation workstream is activated; protocol remains unfrozen.
