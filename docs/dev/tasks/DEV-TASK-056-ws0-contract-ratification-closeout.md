@@ -1,84 +1,92 @@
-# DEV-TASK-056 — WS-0 Cross-Repository Contract Ratification and Baseline Closure
+# DEV-TASK-056 — WS-0 跨仓库契约证据收敛与基线确认
 
 - Task ID: `DEV-TASK-056`
 - Goal: `DEV-GOAL-001`
 - Type: REVIEW + ANALYSIS + DOCUMENTATION
-- Status: **In Progress · Authorized (read-only analysis and documentation)**
-- Authorization: **Authorized (bounded read-only analysis/documentation only)** — Owner replied `ok` on 2026-12-12 to the explicit recommendation to start DEV-TASK-056. This does not authorize external contact, assignment, implementation, schema/API changes, tests, host operations, filesystem mutation, protocol freeze or destructive action.
+- Status: **In Progress · Authorized (bounded documentation and read-only evidence analysis)**
+- Authorization: Owner 已批准继续推进本 Task 的文档修订与只读证据整理。授权不包含实现、API/DB/schema 变更、测试执行、主机操作、文件系统变更、协议冻结或物理清理。
 - Last Updated: `2026-12-12`
-- Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: None — not yet dispatched
-- Result Directory: `result/DEV-TASK-056/` — create only when durable execution artifacts are produced
+- Owner: Idevance Owner（唯一最终决策者）；协调助手负责证据整理、跨仓库一致性检查和修订建议
+- Execution Links: None — not dispatched
+- Result Directory: `result/DEV-TASK-056/` — 仅在产生需归档的执行证据时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: dev-ai-om/main@2a379f72da9cc8f5c6347e034c455655225faf4d (2026-12-12); DEV-PLAN-007 at blob `8b4049477e93e2cebf5c1e17c5013c4f53336054`; DEV-DECISION-PACKAGE-006 and -007; DEV-TASK-014 V1.3 design blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`
+- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 proposed amendment; DEV-DECISION-PACKAGE-006/-007; dev-ai-om main at time of update
 
 ## 1. Objective
 
-Close WS-0 by obtaining explicit contract-owner ratification for the exact cross-repository cleanup identity, lifecycle, release-proof, event, ordering and evidence contracts; reconcile accepted responses into one implementation-neutral conformance baseline. No protocol freeze is part of this Task.
+Close WS-0 by consolidating evidence for cross-repository cleanup identity, lifecycle, release-completion proof, message/event ordering, Git preservation and platform capabilities, then submit one unified contract baseline to the Idevance Owner for confirmation. AI-PM、SEM、Windows Runner、Linux Runner、Repository/Git are five technical evidence boundaries, not five separate human approval roles. Protocol freeze is not part of this Task.
 
 ## 2. Scope
 
-- Obtain or record explicit ACCEPT / ACCEPT WITH CHANGES / REJECT responses for AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git capability boundaries.
-- Resolve the current unassigned contract-owner roles through explicit Owner designation; do not infer authority from commit authorship or repository permissions.
-- Reconcile OR-01…OR-09, DEV-TASK-013 lifecycle decisions, DEV-TASK-014 V1.3, exact source blobs and the response pack; update the owner-to-proof matrix and acceptance scenarios.
-- Record unresolved capability gaps, exact source revisions, amendments, evidence requirements and any unsupported cases.
+- Map OR-01…OR-09 and every relevant invariant to technical authority, enforcing component, evidence producer, observable proof and acceptance scenario.
+- Reconcile DEV-TASK-013 lifecycle decisions, DEV-TASK-014 V1.3/V1.3.1, DEV-REVIEW-023 and exact source blobs; preserve contradictions and unsupported cases as explicit blockers.
+- Prepare one consolidated Owner confirmation package with a clear ACCEPT / ACCEPT WITH CHANGES / REJECT disposition path.
+- Optional independent LLM reviews may provide advisory technical evidence. They do not receive formal approval authority and do not create additional approval roles.
+- Maintain separate gates for Owner confirmation, platform capability sign-off, independent security review, protocol freeze and implementation authorization.
 
 ## 3. Non-goals
 
 - No protocol/wire/API/DB freeze.
-- No implementation, schema migration, code/test changes, host operations or filesystem mutation.
-- No external notifications, GitHub issue assignment or PR creation without separate authorization.
-- No claim of independent security review.
+- No implementation, schema migration, source-code changes or test execution.
+- No host operations, filesystem mutation or physical cleanup.
+- No external notifications, GitHub issue assignment or agent dispatch.
+- No claim that a design requirement is implemented or platform-capable without exact evidence.
 
 ## 4. Inputs and constraints
 
-- Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
-- Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
-- Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md`, response pack and assignment matrix.
-- The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
-- V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
-- All unknown or unsupported cases fail closed; retain the resource.
+- Cognition context loaded: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), `docs/cognition/product-cognition.md` (PC). ProjC identifies repository boundaries and current implementation evidence; PC provides product-level lifecycle context; KB preserves prior decisions and evidence provenance.
+- Governing design: [V1.3 historical approved baseline](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md) and [V1.3.1 proposed bounded amendments](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
+- Independent review: [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`.
+- Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) and [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-01…OR-09 technical semantics remain unchanged.
+- Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
+- V1 physical cleanup scope remains Run Worktrees and Runner execution directories only; Repository caches/mirrors remain excluded.
+- Unknown or unsupported safety evidence means retain/refuse. A clean `git status`, HTTP 202, transport ACK or process-empty observation alone is not sufficient proof.
 
 ## 5. Deliverables
 
-1. Five-role ratification register with exact component/revision and response evidence.
-2. Reconciled WS-0 conformance matrix mapping each invariant to authority, enforcing component, observable proof and acceptance scenario.
-3. Updated WS-0 baseline, response pack, status board and result index if substantial evidence is produced.
+1. Unified WS-0 component evidence matrix for all five technical boundaries, with exact source revisions.
+2. V1.3.1 bounded amendment mapping DEV-REVIEW-023 R-1…R-16 and acceptance scenarios 56–67.
+3. One consolidated Owner confirmation package recording the Owner's disposition of the cross-repository contract.
+4. Updated WS-0 baseline, response aid, interim report correction, Task Register and Status Board.
 
 ## 6. Acceptance criteria
 
-- [ ] All five contract-owner roles have explicit, attributable dispositions; any unassigned role remains an explicit blocker.
-- [ ] Every accepted invariant maps to one authority, one enforcement point and observable evidence; conflicts are resolved or explicitly blocked.
-- [ ] Exact source blob/commit references and amendments are recorded; no unsupported capability is described as implemented.
-- [ ] WS-0 exit decision is documented separately from protocol freeze and implementation authorization.
-- [ ] Evidence is linked to exact commits, PRs, test runs, documents or other durable artifacts.
-- [ ] Residual unknowns, limitations and follow-up work are explicit.
+- [ ] Every invariant maps to one technical authority, enforcement point, evidence producer and observable proof; unresolved conflicts remain explicit.
+- [ ] DEV-REVIEW-023 findings and scenarios are traced to V1.3.1 clauses and acceptance criteria.
+- [ ] Exact source blob/commit references are recorded; unsupported capabilities are not described as implemented.
+- [ ] The single Owner's consolidated confirmation is recorded; component evidence is not represented as five human signatures.
+- [ ] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
+- [ ] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
 
 ## 7. Dependencies and risks
 
-- Dependencies: DEV-TASK-013, DEV-TASK-014, DEV-DECISION-PACKAGE-006, DEV-DECISION-PACKAGE-007; current WS-0 evidence and response pack.
-- Risks / blockers: contract-owner ratification, platform feasibility, data-preservation gaps and authorization boundaries; see stop conditions below.
+- Dependencies: DEV-TASK-013, DEV-TASK-014, DEV-DECISION-PACKAGE-006/-007, DEV-REVIEW-023 and DEV-PLAN-007.
+- Risks / blockers: unresolved cross-component evidence, Git preservation gaps, SEM release-completion implementation gap, Windows/Linux platform capability gaps and independent security acceptance.
 
 ## 8. Authorization boundary
 
-- Authorized actions: Read-only inspection of current repository contracts; reconcile source evidence; prepare/update WS-0 conformance and ratification records in `dev-ai-om` documentation. No external contact or assignment.
-- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing.
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline, followed by `ok` in response to the explicit recommendation to start DEV-TASK-056. Interpreted narrowly as read-only analysis/documentation for WS-0.
-- Stop conditions: Any owner role lacks explicit designation; contract owners disagree on identity/event/proof semantics; platform capability is asserted without evidence; or resolution requires a new Owner decision.
+- Authorized actions: read-only inspection of current repository contracts and source evidence; preparation and update of bounded design/governance documentation in `dev-ai-om`; reconciliation of source revisions and review findings.
+- Prohibited actions: implementation, source changes in AI-PM/SEM/Runner, API/DB schema changes or migrations, test execution, host operations, filesystem mutation, physical cleanup, protocol freeze, PR merge, release and deployment unless separately authorized.
+- This authorization does not activate DEV-TASK-057…063 or broaden their current status.
+- Stop conditions: a new policy decision is required; evidence conflicts with OR-01…OR-09; platform capability is asserted without evidence; or an amendment would weaken a fail-closed invariant.
 
 ## 9. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
+| 2026-12-12 | Idevance Owner | Authorized DEV-TASK-056 for bounded read-only analysis/documentation | Owner instruction in project conversation |
+| 2026-12-12 | Coordinating assistant | Refreshed source evidence across AI-PM, SEM, Windows Runner and Linux Runner | Interim source reconciliation report |
+| 2026-12-12 | Independent LLM reviewer | Delivered first full independent adversarial review without coordinating-assistant reservation | DEV-REVIEW-023, exact target blob `0457035547eb1eb467f00037e578c51ccef5aefc` |
+| 2026-12-12 | Coordinating assistant | Prepared V1.3.1 bounded amendment and corrected single-Owner governance model | V1.3.1 proposed design and updated WS-0 records |
 
 ## 10. Status log
 
-- 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
-- 2026-12-12: Owner replied `ok` to starting WS-0. Status advanced to **In Progress · Authorized (read-only analysis/documentation)**. Five contract-owner designations and ratifications remain pending; no external notifications or assignments were made.
-- 2026-12-12: Refreshed exact source evidence across AI-PM, SEM, Windows Runner and Linux Runner. Interim conclusion: current sources do not demonstrate V1.3 end-to-end filesystem cleanup capability; all five contract-owner roles remain unassigned and unratified. See [interim source reconciliation report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
+- 2026-12-12: Created as a read-only WS-0 analysis/documentation task; no implementation, tests, protocol freeze or host-operation authorization.
+- 2026-12-12: Owner-approved OR-01…OR-09 remain the technical decision baseline.
+- 2026-12-12: Governance model clarified per Owner instruction: one Idevance Owner makes the final unified cross-repository decision. Five component boundaries are evidence dimensions, not separate human appointments/signatures.
+- 2026-12-12: DEV-REVIEW-023 verdict recorded as CHANGES_REQUIRED for protocol freeze, while accepting the V1.3 design direction. R-1 and R-3…R-7 plus P3 precision amendments are incorporated into proposed V1.3.1; R-2 remains a platform capability gate for WS-3/WS-4. Scenarios 56–67 are added.
+- 2026-12-12: `sem_released_at` remains request-disposition only; OR-03 release-completion evidence must land before it can gate cleanup eligibility.
 
 ## 11. Completion / closure
 
-Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
+Do not mark Completed until the consolidated evidence matrix is complete, all unresolved items are explicitly dispositioned by the Owner, and the WS-0 exit decision is recorded. Protocol freeze, platform capability sign-off, independent security acceptance and implementation authorization remain separate gates.
