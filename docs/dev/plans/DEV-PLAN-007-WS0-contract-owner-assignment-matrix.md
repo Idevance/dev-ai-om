@@ -78,12 +78,12 @@
 
 | 技术边界 | 默认分支 HEAD | 已检查的关键 blob | 结论 |
 |---|---|---|---|
-| AI-PM | `Idevance/ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34` | `workspace_reclamation.rs@f430ed9e`; `sem_execution.rs@fd2da676`; `run_executor.rs@850b28ec`; `sem_dispatch.rs@3d320513`; `workspace.rs@c978a05a` | 无新 canonical resource ID/generation 与 cleanup authorization contract；旧 ledger 仍 staging repository_mirror；SEM 字段按 request acceptance/NotFound 记账；Git adapter 无 R-1 完整 inventory。 |
-| SEM | `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `execution_api.rs@07022357` | release endpoint 写入 `release_requested` 并返回 202 acceptance；未提供 OR-03 terminal release-completion evidence。 |
+| AI-PM | `Idevance/ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34` | `workspace_reclamation.rs@f430ed9e`; `run_cleanup.rs@b3b7815b`; `sem_execution.rs@fd2da676`; `run_executor.rs@850b28ec`; `sem_dispatch.rs@3d320513`; `workspace.rs@c978a05a` | 本次检查文件未见 canonical resource ID/generation 与 V1 cleanup authorization contract；旧 workspace ledger 仍 staging repository_mirror；独立 process-cleanup ledger 仅保留记账/查询，claim_token 不等于 OR-02 resource fencing；SEM 字段按 request acceptance/NotFound 记账；Git adapter 无 R-1 完整 inventory。 |
+| SEM | `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `execution_api.rs@07022357`; `execution_api` tests `0c6c01ec`; protocol draft `f7b96d5d`; D-05 draft `2fcbce88` | 运行时代码仅实现 202 + `release_requested`；`release_status` / `unbound_release_applied` 存在于非规范草案和草案 schema，当前 API/测试未证明 callback 生产、持久化、交付和 AI-PM 消费。 |
 | Windows Runner | `Idevance/window-runner main@1203a07472177485f56e3d086225e2fc8f06b460` | `WindowsProcessContainment.cs@ce255e24`; `FileSystemWorkspacePreparer.cs@93d77ed1` | Job Object 可查询进程成员；现有 discard helper 是 lexical path guard + recursive delete，不证明 per-resource writer exclusion 或 handle non-escape。 |
 | Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
 | Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
 
-精确行级定位、完整 blob SHA 和非破坏性平台能力证据计划见 [DEV-TASK-056 当前源码刷新报告 §8](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
+精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界和非破坏性平台能力计划见 [DEV-TASK-056 当前源码刷新报告 §8](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
 
 **证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
