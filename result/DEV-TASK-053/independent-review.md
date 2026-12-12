@@ -67,3 +67,15 @@
 - Docker: **NOT VERIFIED — F-1**.
 - ADR governance: PR #59 remains open/unmerged; the architecture reconciliation gate remains pending.
 - Overall: **CHANGES_REQUIRED**. Keep DEV-TASK-053 **In Review**. Do not close the Task, delete source files, activate Frontend CI, merge PR #59, publish or deploy until the findings and governance gates are resolved.
+
+
+## 5. Second-pass review — F-4 reopened
+
+- Review date: 2026-12-12
+- Scope: second-round remediation at frontend `main` `ea4939730d84f3423b9d9652210f0b8ba1698d73`, governance/evidence repository `main` `064e0c3db7b4b4b9e8885522a852e07fdece4e07`.
+- F-1: **PASS** — independently inspected the three frontend commits and final Dockerfile/package manifest; packageManager pin and workspace-source copy fix are present. Archived Docker build evidence records successful buildx execution with mirror build args and transparently records that the literal local `docker build --pull` attempt was not successful.
+- F-2: **PASS** — archived final validation log records Node v24.16.0 + pnpm 11.29.1, with 234 test files and 1439 unit tests passing, plus typecheck/lint/build/install exit 0.
+- F-3: **EXECUTION CONFIRMED; TEST COVERAGE NOT PASSED** — Playwright launched, but all 14 cases are skipped by `test.skip(true)` in the spec. Report this as 14 skipped / 0 passed, not as a passing E2E suite.
+- F-4: **CHANGES_REQUIRED** — `orig_ancestor(a, b)` called `git merge-base --is-ancestor a b <source_ref>`. Git accepts exactly two commit arguments for `--is-ancestor`; the extra ref causes a fatal exit. The function treated every nonzero result as `False`, hiding the operational error. This invalidates confidence in the source-ancestry predicate and therefore in the archived full parent-graph verdict.
+- Correction committed on `fix/dev-task-053-f4-ancestor-check`: a shared predicate now supplies exactly two commit arguments, maps exit 0 to true and exit 1 to false, and reports other exit codes as verifier errors. Synthetic local Git test confirmed the three expected outcomes (ancestor 0, non-ancestor 1, former three-argument form 128).
+- **Current verdict: CHANGES_REQUIRED.** The corrected verifier has not yet been run against the two fresh clones. The old `verify-final-output-second-pass.txt` is historical and must not be represented as corrected-verifier evidence. Required next step: fresh-clone RUN1, remediation-HEAD RUN2, negative-control RUN3, archive full output and environment, then independently inspect the new output. Task remains In Review; no source cleanup, CI activation, PR #59 merge, release or deployment.
