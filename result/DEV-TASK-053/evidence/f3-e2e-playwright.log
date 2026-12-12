@@ -1,0 +1,20 @@
+
+Running 14 tests using 1 worker
+
+  -   1 e2e\s02-ui.spec.ts:66:3 › S02 UI · 认证守卫 › U-12 未登录访问业务页重定向登录页
+  -   2 e2e\s02-ui.spec.ts:74:3 › S02 UI · 认证守卫 › U-13 已登录直访业务页不再拦截
+  -   3 e2e\s02-ui.spec.ts:80:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-01 页面加载：壳+列表+摘要条渲染 fixtures 数据
+  -   4 e2e\s02-ui.spec.ts:87:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-02 行点击选中 → 详情面板显示所选需求
+  -   5 e2e\s02-ui.spec.ts:94:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-03 状态筛选改变列表行集
+  -   6 e2e\s02-ui.spec.ts:103:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-04 视图密度切换（list/compact）
+  -   7 e2e\s02-ui.spec.ts:110:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-05 Confirm 取消路径：弹窗取消后状态不变
+  -   8 e2e\s02-ui.spec.ts:126:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-06 Confirm 确认路径：状态迁移为已确认
+  -   9 e2e\s02-ui.spec.ts:138:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-07 Propose Revision（提交确认）→ 弹窗确认 → 修订抽屉
+  -  10 e2e\s02-ui.spec.ts:152:3 › S02 UI · 需求工作区（RequirementsView / S02-UI-01） › U-08 AI 红线：AI 动作只追加提案池，不直接改需求状态
+  -  11 e2e\s02-ui.spec.ts:167:3 › S02 UI · 子页面导航 › U-09 历史查看：按钮打开页内修订抽屉 + 直访历史页路由
+  -  12 e2e\s02-ui.spec.ts:180:3 › S02 UI · 子页面导航 › U-10 基线页 /project/requirements/baselines 渲染
+  -  13 e2e\s02-ui.spec.ts:186:3 › S02 UI · 子页面导航 › U-11 评审页 /project/requirements/review 渲染
+  -  14 e2e\s02-ui.spec.ts:194:3 › S02 UI · 应用壳冒烟 › U-14 侧栏折叠切换（data-sidebar 属性）
+
+  14 skipped
+PLAYWRIGHT_EXIT=0

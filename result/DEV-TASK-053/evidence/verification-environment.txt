@@ -1,0 +1,63 @@
+# DEV-TASK-053 — second-pass verification environment (2026-12-12)
+
+## Host
+
+- OS: Windows (win32, build 10.0.26300), Git Bash shell
+- Python: 3.15 (standard library only used by verify-final.py)
+- Git: git version 2.x (msys/git-for-windows; `git --version` on record in session logs)
+
+## Repos used by verify-final.py (official RUN 1)
+
+- Source: fresh clone of git@github.com:Idevance/ai-pm.git at
+  C:\projects\tmp-dev-task-053-r2\ai-pm-source-fresh, checked out detached at
+  d01825638e0f21520191ca31239a2a37263ba281 (clone completed 2026-12-12; no local
+  bundles, no filter-repo state, refs fetched from the remote)
+- Destination: fresh clone of git@github.com:Idevance/ai-pm-frontend.git at
+  C:\projects\tmp-dev-task-053-r2\ai-pm-frontend-fresh, checked out detached at
+  66425e7a0539f6bc637e80b3459ab78af861d821
+- commit-map: dev-ai-om result/DEV-TASK-053/evidence/commit-map.txt
+  (git-filter-repo a40bce548d2c original artifact, 2000 lines = 1 header + 1999 data rows)
+
+## Official runs (verify-final-output-second-pass.txt)
+
+- RUN 1  fresh clones, --source-ref d01825638e0f21520191ca31239a2a37263ba281,
+         --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821 -> exit 0
+- RUN 2  same SHAs but destination = executor working repo whose HEAD is the
+         remediation tip ea4939730d84f3423b9d9652210f0b8ba1698d73; verifier prints
+         the remediation HEAD separately and still verifies the migration tip -> exit 0
+- RUN 3  negative control: --destination-ref = remediation HEAD (not the migration
+         tip) -> verifier fails with non-zero exit (exit 1), as required
+
+## Toolchain used for F-2 local re-validation
+
+- Node: v24.16.0 (nvm-windows switch; matches .nvmrc)
+- pnpm: 11.29.1 (selected by Corepack from package.json packageManager field;
+  COREPACK_NPM_REGISTRY=http://10.1.1.12:14873/ for the pnpm本体 download)
+- Destination repo working tree at commit 944bb44f67ed62fdcd74fe740d1ea67cdb4f05ea
+  during the first F-2 run; re-verified at the final remediation HEAD
+  ea4939730d84f3423b9d9652210f0b8ba1698d73 (only Dockerfile differs between the two).
+
+## Docker build environment (F-1)
+
+- Docker Desktop / daemon 29.9.3, buildkit builder cross-builder
+  (docker-container driver, buildkit v0.35.1)
+- Base images pulled through docker.1ms.run mirror (Docker Hub direct pull crawls at
+  ~19 KB/s on this network; dockerd additionally has an HTTPS-EOF bug against the
+  internal Harbor registry so plain `docker pull`/`docker build` cannot use it;
+  the buildkit container driver handles the internal registry and mirror correctly)
+- node:24-alpine (digest sha256:0b019592717d...) resolved to Node v24.24.0 inside the
+  build stage (floating minor tag; .nvmrc v24.16.0 is the local-dev pin, engines allow >=22.22.1)
+- pnpm本体 inside the build container: corepack selected pnpm@11.29.1 per
+  package.json packageManager (build log: "Done in 6.9s using pnpm v11.29.1")
+- Vite: v8.3.5
+- Image produced: ai-pm-frontend:dev-task-053 (image id 891426499af1, 122MB)
+
+## E2E environment (F-3)
+
+- Browser channel: system Microsoft Edge found at
+  C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe (no browser download)
+- Dev server: `pnpm dev` (Vite v8.3.5, ready in 426 ms) on http://localhost:8848;
+  Playwright config webServer reuseExistingServer reused it
+- Suite: default playwright.config.ts limited to the default mock-mode spec file
+  e2e/s02-ui.spec.ts (all other spec files require backend binaries / QA PostgreSQL /
+  internal GitLab and stay excluded per task instruction)

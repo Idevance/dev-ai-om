@@ -1,0 +1,14 @@
+destination HEAD (verification target) = ea4939730d84f3423b9d9652210f0b8ba1698d73
+worktree dirty lines before install    = 0
+node --version = v24.16.0
+pnpm --version = 11.29.1
+start = 2026-12-12T15:36:18+08:00
+step0_clean exit=0
+step1_install exit=0
+step2_typecheck exit=0
+step3_lint exit=0
+step4_test_unit exit=0
+step5_build exit=0
+unit test pass count: n/a
+end = 2026-12-12T15:38:12+08:00
+ALL_F2_STEPS_DONE
