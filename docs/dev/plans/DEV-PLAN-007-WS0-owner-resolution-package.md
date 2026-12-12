@@ -5,7 +5,7 @@
 - Evidence baseline: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Governing decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 - Governing design: DEV-TASK-014 V1.3
-- Status: **Proposed Owner resolutions · Not approved**
+- Status: **Owner-approved OR-01…OR-09 · Contract-owner ratification pending**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and decision preparation only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
@@ -20,13 +20,13 @@ Each item includes:
 - minimum acceptance evidence;
 - downstream impact.
 
-These recommendations do not amend DEV-DECISION-PACKAGE-006 or DEV-TASK-014 V1.3 until explicitly approved. Existing approved decisions are identified separately from new decisions.
+The Owner approved the recommended dispositions OR-01…OR-09 on 2026-12-12. The approval is recorded in [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-08 remains a reaffirmation of existing D14-7, not a new scope decision. Cross-repository contract-owner ratification, independent security review and all implementation gates remain separate.
 
 ## 2. Decision summary
 
 | ID | Topic | Recommended disposition | Decision state |
 |---|---|---|---|
-| OR-01 | Logical resource identity and generation | AI-PM allocates canonical resource_id/resource_generation; Runner attests local materialization; Git capability remains authority for worktree_id/content lineage | Proposed |
+| OR-01 | Logical resource identity and generation | AI-PM allocates canonical resource_id/resource_generation; Runner attests local materialization; Git capability remains authority for worktree_id/content lineage | Owner-approved |
 | OR-02 | owner_generation and fencing_token | Separate ownership epoch from cleanup-claim fencing; AI-PM owns cleanup reservation fencing; SEM binding_epoch remains isolated | Proposed |
 | OR-03 | SEM release completion evidence | Preserve sem_released_at as request disposition; add a distinct authoritative SEM release-completion evidence projection | Proposed |
 | OR-04 | Process/containment-empty proof | OS-specific Runner evidence, authenticated and correlated through SEM; never infer from heartbeat, transport ACK or PID absence | Proposed |
@@ -318,7 +318,7 @@ Until then:
 
 ## 7. Owner response record
 
-No response has been recorded in this artifact. Proposed decisions are not approvals. On Owner response, record each item as Accepted, Accepted with amendment, Rejected, or Deferred, together with rationale and date. Do not change the status of any implementation workstream merely because this package is approved.
+**Owner response recorded — 2026-12-12:** The Owner approved the recommended dispositions OR-01 through OR-09 without amendment. See [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) for the authoritative decision record. This Owner approval does not replace the contract-owner acceptances listed in §5, independent security review, or separate implementation authorization. Do not change the status of any implementation workstream merely because this package is approved.
 
 ## 8. Authorization boundary
 
