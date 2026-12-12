@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-054`
 - Parent: DEV-TASK-045 / DEV-TASK-049 / DEV-TASK-051
 - Type: DISCOVERY + ANALYSIS + DESIGN + DOCUMENTATION
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized — read-only source/document analysis and proposal only** under Owner instruction “推进” on 2026-12-12; no authorization-policy code changes
 - Last Updated: `2026-12-12`
 - Owner: AI-PM Owner / Project Control Session
@@ -102,6 +102,7 @@ Resolve the recorded authority ambiguity for `POST/DELETE /v1/pm/task-runs/{run_
 Append-only.
 
 - 2026-12-12: Created as **In Progress / Authorized (read-only)** under the Owner's “推进” instruction. Role decision remains an explicit Owner gate.
+- 2026-12-12: Source reconciliation completed; Task moved to **In Review / Authorized (read-only)**. Recommendation: limit ACP-07 grant/revoke to an active human owning-Team Owner; do not let a Project Member Owner responsibility row alone grant the protected Run deadline extension. Await the Owner's explicit decision before any code change.
 
 ## 11. Completion / closure
 
