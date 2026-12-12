@@ -15,7 +15,7 @@
 
 ## Delivered
 
-V1.1 responds to DEV-REVIEW-017 findings F-1 through F-6. It remains a proposal submitted for second independent review, not a frozen protocol or approved implementation contract.
+V1.1 materially responds to DEV-REVIEW-017 findings F-1 through F-6, but the second-pass review DEV-REVIEW-018 returned CHANGES_REQUIRED. It remains a proposal, not a frozen protocol or approved implementation contract.
 
 ## Remediation summary
 
@@ -38,3 +38,16 @@ This is a documentation/design revision only. No target repository code, API, da
 ## Next gate
 
 Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after review and Owner disposition of cross-cutting decisions may a separate implementation Task be proposed. Implementation remains unauthorized.
+
+
+## Second-pass review — DEV-REVIEW-018
+
+- Review report: [DEV-REVIEW-018](../../docs/dev/reviews/DEV-REVIEW-018-dev-task-014-cleanup-authorization-design-v1-1-second-pass-review.md)
+- Reviewed V1.1 blob: `603866e8486b5463762c51a106b77b28fda967bc`
+- Review commit: `abcd06cde631fc6b691d908dbcc52a59c9375742`
+- Verdict: **CHANGES_REQUIRED**
+- Independence qualification: same coordinating assistant adversarial second-pass review; not an external/separately staffed independent review.
+- Findings: F-7 P1 — descendant tree can mutate after final inventory validation and during deletion; F-8 P1 — hard-link aliases outside the resource boundary lack a verifiable detection/refusal contract; F-9 P2 — one-live-authorization/claim invariant lacks precise issuance reservation and claim lifecycle.
+- Prior findings: F-1, F-3, F-4 and F-5 are addressed in the design; F-2 and F-6 are only partially closed due to F-7/F-8 and F-9.
+- Next gate: remediate F-7…F-9, add Windows/Linux race and alias fault-injection scenarios, then obtain a genuinely separate independent review.
+- No implementation, tests, host operations, protocol freeze, physical cleanup, merge, release or deployment occurred.
