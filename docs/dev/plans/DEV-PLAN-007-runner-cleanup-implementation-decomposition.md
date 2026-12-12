@@ -204,3 +204,16 @@ A failed or unknown gate means retain the resource and report the precise reason
 ## 8. Change control
 
 Any change to resource scope, authorization authority, SEM release proof, preservation levels, fail-closed rules or platform capability claims must be recorded as an explicit design decision and reviewed against DEV-TASK-013/014. Do not weaken a gate to accommodate a platform limitation. If a platform cannot prove a required property, mark that capability unsupported and retain the resource.
+
+
+## 9. WS-0 execution result — 2026-12-12
+
+[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) was created at commit `d90e304e1596237c9962f34f72398d3476ddb5d0`.
+
+Disposition: **Mapping complete / ratification blocked**. The identity register, lifecycle crosswalk, message/event inventory and requirement-to-owner-to-proof matrix are recorded against exact source blobs from AI-PM, SEM, Windows Runner and Linux Runner.
+
+Critical discrepancy: AI-PM's current `sem_released_at` is set after the Platform release request returns `Ok` or `NotFound`; its migration comment describes Platform confirmation of release to SEM. It is not authoritative proof that SEM has completed a bound execution release, and it is not proof that a Runner cleanup resource is safe to delete. The SEM draft separately models `execution.release_status` and `execution.unbound_release_applied`. Owner ratification of the exact release-completion predicate is required before implementation.
+
+Other unresolved ratification items: issuer/allocator for `resource_id` and `resource_generation`; semantics/issuer for `owner_generation` and cleanup fencing; cleanup claim/attempt identifiers; cleanup relay/event envelope; process-empty proof mapping; and disposition of the legacy metadata-only repository-mirror ledger.
+
+No code, schema, tests, host operations, physical cleanup or protocol freeze occurred. WS-1/WS-2 remain contract analysis only; WS-3/WS-4 implementation remains blocked.
