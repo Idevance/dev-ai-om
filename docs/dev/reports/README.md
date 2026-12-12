@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [Idevance/ai-pm 分支与 PR 治理清理报告（2026-12-12）](ai-pm-branch-pr-cleanup-2026-12-12.md) — 远端分支 50→35（删除 15 个内容级验证吸收的合并/暂存分支，含 `fix/dev-task-055-rustfmt`）；16 个开放 PR 全保留及阻塞原因；19 个非 PR 分支保留清单（未合并审查/设计证据勿误删）；#33/#34 迁移号 0063 冲突待 Owner 裁决；无 force push/历史重写，完整镜像备份 fsck PASS。§9 记录归档后同日核验：PR #55 rustfmt fast-forward 已生效（`28dd6c97`）、CI Tiered + PA-07 全绿、Frontend CI `disabled_manually`。
+
 - [ai-pm CI 现状审计（分级测试任务 · 第一阶段，2026-12-11）](ai-pm-ci-tiered-testing-audit.md) — master @ `1e85c77d` 上的 workflow 触发/命令/耗时实测、crate 依赖闭包、前后端测试耦合、共享状态与 q10/e2e 约束、必须保留完整回归的类别；发现 frontend-ci 近 50 次 0 成功（runner 离线）与 doctest 单测性价比问题。分级设计见 [ai-pm-ci-tiered-testing.md](../architecture/ai-pm-ci-tiered-testing.md)，实施于 ai-pm PR #58 Draft。
 
 - [DEV-TASK-046/047/049 — Team Authority Remediation Execution Report (2026-12-10)](DEV-TASK-046-047-049-team-authority-remediation-2026-12-10.md) — 执行会话交付报告快照：046 频道修复（`e8cf431b`）/ 047 回归矩阵（`2b2af6dd`）/ 049 Owner 权限修复（`dde41297`），交付时 PR #55 head 为 `dde41297`（其后已被 050 修复提交推进，报告按日期快照保留）。048 未激活；独立评审与 Owner 验收为独立门。
