@@ -85,3 +85,5 @@ Do not mark **Completed** until every acceptance criterion is satisfied and requ
 
 
 - 2026-12-12: DEV-REVIEW-023 R-2 explicitly blocks destructive Linux enforcement until a separately reviewed capability specification and evidence prove per-resource mutation exclusion and writable-descriptor non-escape. Non-destructive capability analysis may proceed under its own scope; do not relax the cgroup/provisioning boundary.
+
+- 2026-12-12: Non-destructive capability evidence preparation is documented in [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md). This is a documentation artifact only; probes/tests, kernel/cgroup/host changes and destructive enforcement remain unauthorized. R-2 requires independent Linux evidence for mutation exclusion and writable-descriptor non-escape.
