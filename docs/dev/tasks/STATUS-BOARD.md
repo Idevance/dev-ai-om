@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-12`（DEV-TASK-056…063 cleanup workstream Tasks registered）
+- Last Updated: `2026-12-12`（DEV-REVIEW-023 已登记；V1.3.1 修订中；WS-0 单一 Owner 治理已同步）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -135,17 +135,17 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 | [DEV-TASK-051 — F-1 run execution-authorization channel remediation](DEV-TASK-051-run-execution-authorization-channel-fix.md) | **In Review** | **Owner Authorized** | Owner directive 2026-12-10 froze the CallerScope design ([DEV-DECISION-005](../decisions/DEV-DECISION-005-callerscope-authorization-freeze.md)) and authorized F-1 implementation incl. F-2/F-3; implemented on PR #55 at HEAD `6f6614853118ff3a4880804742595385aaf342d9` (commits `b92bf09d`/`0eabfd4d`/`b0e20767`/`6f661485`); local suites green (3 known e2e_flow env failures unchanged); PA-07 run `48588938491` / PA-08 run `48588938695` SUCCESS on the exact head (reworked mirror-lock job executed 8 real tests — F-2 closure evidence); Frontend run `48588938533` completed FAILURE at install-stage pnpm registry timeout, non-blocking per Owner instruction; independent review **PASS** at `6f661485` — A–I all pass, no P1/P2, 3×P3 registered pending Owner disposition ([DEV-REVIEW-016 result](../reviews/DEV-REVIEW-016-dev-task-051-execution-authorization-independent-review-result-2026-12-11.md)) | Owner Task acceptance; PR #55 merge conditions re-evaluation (merge itself remains unauthorized) |
 
 
-## DEV-TASK-014 implementation decomposition — Proposed / inactive
+## DEV-TASK-014 implementation decomposition — downstream workstreams Proposed / inactive
 
-[DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) defines WS-0 through WS-7 and the dependency order from contract/evidence baseline, issuer and SEM contracts, content preservation, platform enforcement, conformance/fault injection to independent security review. This is the approved implementation design baseline. DEV-TASK-056…063 are registered as Proposed / Not Authorized; none is activated. No implementation, tests, protocol freeze, host operation, physical cleanup, merge, release or deployment is authorized.
-
-
-### DEV-TASK-014 WS-0 — Mapping complete / Ratification blocked
-
-[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. Critical unresolved semantic mismatch: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety. Resource ID/generation issuer, cleanup event contract and process-empty evidence also require Owner/contract-owner ratification. No downstream implementation is activated.
+[DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) defines WS-0 through WS-7 and the dependency order from contract/evidence baseline, issuer and SEM contracts, content preservation, platform enforcement, conformance/fault injection to independent security review. V1.3 is the accepted design direction; V1.3.1 is the proposed bounded amendment responding to DEV-REVIEW-023. DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization; DEV-TASK-057…063 remain Proposed / Not Authorized. No implementation, tests, protocol freeze, host operation, physical cleanup, merge, release or deployment is authorized.
 
 
-WS-0 Owner resolution package is prepared: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md). OR-01..OR-07 and OR-09 are recommendations pending explicit Owner/contract-owner disposition; OR-08 reaffirms the already approved D14-7 scope. No implementation workstream is activated; protocol remains unfrozen.
+### DEV-TASK-014 WS-0 — Evidence reconciliation in progress / Unified Owner confirmation pending
+
+[WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) records identity ownership, lifecycle separation, event inventory and proof matrix across AI-PM/SEM/Windows Runner/Linux Runner. OR-01…OR-09 are Owner-approved. Critical implementation gap remains: AI-PM `sem_released_at` records Platform release-request disposition, not SEM release completion or Runner cleanup safety; OR-03 requires a distinct authoritative projection. DEV-REVIEW-023 R-1 adds stash/reflog/Git-topology preservation; R-2 blocks WS-3/WS-4 destructive enforcement pending platform capability evidence. Five component boundaries are evidence dimensions; the single Owner confirms the unified contract.
+
+
+WS-0 Owner resolution package is approved: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md). OR-01…OR-09 remain the technical decision baseline. The [V1.3.1 proposed amendments](../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) track R-1…R-16 and scenarios 56–67. One Owner makes the unified confirmation; optional LLM review is advisory. Protocol remains unfrozen.
 
 
 ## DEV-TASK-014 formal implementation task series — Proposed / Not Authorized
@@ -154,12 +154,12 @@ The Owner approved the DEV-TASK-013/014 design as the formal implementation desi
 
 | Task | Workstream | Status | Gate |
 |---|---|---|---|
-| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 contract-owner ratification and baseline closure | **In Progress · Authorized (read-only)** | Source refresh complete; five owner designations and ratifications still pending. [Interim report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) |
-| [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | WS-1 AI-PM authorization authority / reservation ledger | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
-| [DEV-TASK-058](DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | WS-2 SEM relay / release-completion evidence | **Proposed · Not Authorized** | WS-0 ratified; separate implementation and schema authorization |
-| [DEV-TASK-059](DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | WS-3 Windows Runner enforcement | **Proposed · Not Authorized** | WS-0/1/2/5 contracts + Windows capability review + separate authorization |
-| [DEV-TASK-060](DEV-TASK-060-ws4-linux-runner-cleanup-enforcement.md) | WS-4 Linux Runner enforcement | **Proposed · Not Authorized** | WS-0/1/2/5 contracts + Linux capability review + separate authorization |
-| [DEV-TASK-061](DEV-TASK-061-ws5-content-inventory-git-preservation.md) | WS-5 content inventory / Git preservation | **Proposed · Not Authorized** | WS-0 ratified; lifecycle reconciliation + separate authorization |
+| [DEV-TASK-056](DEV-TASK-056-ws0-contract-ratification-closeout.md) | WS-0 component evidence reconciliation / unified Owner confirmation | **In Progress · Authorized (bounded documentation/read-only evidence)** | Single Owner confirmation pending; five component evidence boundaries; V1.3.1 and DEV-REVIEW-023 reconciliation. [Interim report](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md) |
+| [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md) | WS-1 AI-PM authorization authority / reservation ledger | **Proposed · Not Authorized** | Unified Owner-confirmed WS-0 contract; separate implementation and schema authorization |
+| [DEV-TASK-058](DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) | WS-2 SEM relay / release-completion evidence | **Proposed · Not Authorized** | Unified Owner-confirmed WS-0 contract; OR-03 release-completion predicate; separate implementation/schema authorization |
+| [DEV-TASK-059](DEV-TASK-059-ws3-windows-runner-cleanup-enforcement.md) | WS-3 Windows Runner enforcement | **Proposed · Not Authorized** | Unified contract + R-2 Windows mutation-exclusion/handle non-escape capability evidence + separate authorization |
+| [DEV-TASK-060](DEV-TASK-060-ws4-linux-runner-cleanup-enforcement.md) | WS-4 Linux Runner enforcement | **Proposed · Not Authorized** | Unified contract + R-2 Linux mutation-exclusion/descriptor non-escape capability evidence + separate authorization |
+| [DEV-TASK-061](DEV-TASK-061-ws5-content-inventory-git-preservation.md) | WS-5 content inventory / Git preservation | **Proposed · Not Authorized** | R-1 Git stash/reflog/topology coverage; unified Owner-confirmed contract; separate authorization |
 | [DEV-TASK-062](DEV-TASK-062-ws6-cross-platform-conformance-fault-injection.md) | WS-6 integrated conformance / fault injection | **Proposed · Not Authorized** | WS-1…WS-5 exact candidates; isolated environment authorization |
 | [DEV-TASK-063](DEV-TASK-063-ws7-independent-security-review-capability-signoff.md) | WS-7 independent security review / capability sign-off | **Proposed · Not Authorized** | WS-6 complete; genuinely independent reviewer |
 
