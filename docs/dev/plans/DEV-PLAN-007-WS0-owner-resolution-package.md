@@ -288,37 +288,36 @@ Resolve in this order because later decisions depend on earlier identities and f
 
 OR-03 and OR-04 are hard prerequisites for any implementation that uses execution release as cleanup eligibility. OR-01/02/06/07 are hard prerequisites for authorization ledger and claim implementation. OR-05 is a hard prerequisite for cross-repository integration. OR-08 must be enforced before any candidate can reach an authorization path.
 
-## 5. Required contract-owner review
+## 5. Unified Owner confirmation and component evidence
 
-This package needs explicit acceptance from:
-- AI-PM owner: resource identity, business eligibility, reservation, authorization, consume and Inbox semantics.
-- SEM owner: release completion event predicate, binding fence, relay envelope, sequence and durable delivery/ACK semantics.
-- Windows Runner owner: Job Object/process proof, local claim/journal, materialization identity and filesystem capability declarations.
-- Linux Runner owner: cgroup/process proof, local claim/journal, materialization identity and filesystem capability declarations.
-- Repository/Git capability owner: worktree identity, Git lineage and content-preservation evidence.
+Idevance operates as a one-person company. The Idevance Owner is the sole final decision authority for the unified cross-repository contract. The five component boundaries below define evidence to collect; they do not require five separately appointed human owners or five signatures.
 
-One person may coordinate review, but a coordinating review must not be labeled independent security acceptance. Independent security review remains a separate gate.
+- **AI-PM:** resource identity/generation, eligibility, reservation, authorization, consume, Inbox and audit.
+- **SEM:** exact bound/unbound release-completion proof, binding fence, relay, ordering and durable ACK.
+- **Windows Runner:** Job Object/process proof, local materialization, mutation exclusion, handle non-escape and filesystem/journal capability.
+- **Linux Runner:** cgroup/process proof, local materialization, mutation exclusion, descriptor non-escape and filesystem/journal capability.
+- **Repository/Git:** Worktree identity, Git topology/lineage and complete content-preservation capability.
+
+The coordinating assistant consolidates exact source revisions, implementation/test evidence, capability gaps and conflicts into one evidence package. Optional independent LLM reviews may challenge the package; their conclusions are advisory and do not constitute Owner approval or platform sign-off.
 
 ## 6. Acceptance and stop conditions
 
-WS-0 may move to **Contract Baseline Ratified** only after:
-- all proposed decisions OR-01 through OR-07 and OR-09 are explicitly accepted, amended or rejected with recorded rationale;
-- OR-08 is confirmed as already governed by D14-7 and reflected in the candidate allowlist;
-- cross-repository owners accept the exact identity/event/proof contract;
-- the WS-0 baseline is updated to reflect accepted decisions with no contradictory wording;
-- a new review confirms consistency against exact source blobs.
+WS-0 may be submitted for unified Owner confirmation only after:
+- OR-01…OR-09 remain mapped to the exact technical authority, enforcement point and observable proof;
+- DEV-REVIEW-023 amendments R-1…R-16 and scenarios 56–67 are reconciled in the V1.3.1 candidate;
+- the WS-0 evidence matrix records exact source revisions and explicitly identifies unimplemented/untested/unsupported capabilities;
+- the Owner receives one consolidated contract and records ACCEPT / ACCEPT WITH CHANGES / REJECT for that exact revision.
 
-Until then:
-- WS-1/WS-2 remain contract analysis only;
-- WS-3/WS-4 platform implementation remain blocked;
-- WS-5 content inventory design may analyze evidence requirements only;
-- WS-6 destructive/fault-injection tests remain blocked pending implementation authorization and safe test fixtures;
-- WS-7 independent security review remains a later gate;
-- protocol freeze, code changes, DB/API migration, host operations, physical cleanup, merge, release and deployment remain unauthorized.
+Separate gates remain:
+- OR-03 release-completion evidence must be implemented and proven before release completion is used for cleanup eligibility; legacy `sem_released_at` remains request disposition only.
+- R-2 Windows/Linux mutation-exclusion and handle/descriptor non-escape capability evidence blocks WS-3/WS-4 destructive enforcement.
+- WS-6 destructive/fault-injection tests require separate implementation authorization and safe isolated fixtures.
+- WS-7 independent security review remains a later, genuinely independent gate.
+- Protocol freeze, code changes, DB/API migration, host operations, physical cleanup, merge, release and deployment remain separately unauthorized.
 
 ## 7. Owner response record
 
-**Owner response recorded — 2026-12-12:** The Owner approved the recommended dispositions OR-01 through OR-09 without amendment. See [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) for the authoritative decision record. This Owner approval does not replace the contract-owner acceptances listed in §5, independent security review, or separate implementation authorization. Do not change the status of any implementation workstream merely because this package is approved.
+**Owner response recorded — 2026-12-12:** The Owner approved OR-01 through OR-09 without amendment. See [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). The approved OR semantics are unchanged by DEV-REVIEW-023 or V1.3.1. The Owner's unified cross-repository confirmation of the revised exact contract remains a separate pending step. Independent security review, platform capability sign-off, protocol freeze and implementation authorization are not implied.
 
 ## 8. Authorization boundary
 
