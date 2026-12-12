@@ -106,3 +106,10 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Verdict: **PASS — bounded design-text remediation only**. F-10 post-consume abort/partial-mutation generation lifecycle and F-11 hard-link per-unlink count/crash accounting are closed at design-text level; no new P1/P2 finding in scope.
 - Qualification: direct-access coordinating review, not independent sign-off.
 - Remaining gates: seven Owner decisions; DEV-TASK-013 lifecycle/identity decisions; concrete Windows/Linux capability evidence, platform-specific security review and exact-head fault-injection tests. No protocol freeze, implementation, tests, host operations, physical cleanup, merge, release or deployment occurred or is authorized.
+
+
+## Consolidated Owner decision package
+
+- [DEV-DECISION-PACKAGE-006 — Workspace Lifecycle and Cleanup Protocol Decisions](../../docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Consolidates all seven DEV-TASK-014 decisions with six upstream DEV-TASK-013 lifecycle decisions and specifies cross-task consistency rules.
+- Status: recommendations only; Owner disposition required. V1.3 remains a design proposal. No protocol freeze or implementation is authorized.
