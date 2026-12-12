@@ -6,8 +6,9 @@
 - Review target: [Runner Cleanup Authorization and Protocol Design V1.2](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.2.md)
 - Exact target blob: `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`
 - Prior reviews: [DEV-REVIEW-017](DEV-REVIEW-017-dev-task-014-cleanup-authorization-design-review.md) and [DEV-REVIEW-018](DEV-REVIEW-018-dev-task-014-cleanup-authorization-design-v1-1-second-pass-review.md)
-- Review status: **Requested / not yet performed**
-- Reviewer requirement: a genuinely separate reviewer identity/session that did not author V1.2 or coordinate its remediation. The coordinating assistant must not self-issue an independent PASS.
+- Review status: **Not pursued per Owner direction (2026-12-12)**. Owner directed direct GitHub access instead of assigning a separate reviewer identity.
+- Reviewer requirement if reopened: a genuinely separate reviewer identity/session that did not author V1.2 or coordinate its remediation. The coordinating assistant must not self-issue an independent PASS.
+- Current handling: superseded for the present bounded design-verification path by direct-access coordinating reviews DEV-REVIEW-020 and DEV-REVIEW-021. These reviews are not independent sign-off. This request may be reactivated only if the Owner later asks for a separately staffed independent review.
 
 ## 1. Purpose and decision requested
 
@@ -120,3 +121,8 @@ A PASS must not be based on the mere presence of normative wording. It must esta
 This request does not authorize implementation, API/database/schema changes, wire-protocol freeze, physical cleanup, host inspection or mutation, merge, release or deployment. DEV-TASK-014 remains **In Review** and authorized for design/documentation only. DEV-TASK-013 remains separately In Review; its proposal is not a ratified runtime contract.
 
 After the review, the Owner must separately decide whether to accept the design and resolve retained Owner decisions. Even a review PASS does not itself freeze the protocol or authorize implementation.
+
+
+## Closure note — 2026-12-12
+
+The Owner instructed that no separate GitHub reviewer identity was needed and that the repository should be accessed directly. Accordingly, this handoff was not dispatched to an external reviewer. V1.2 was reviewed directly in DEV-REVIEW-020, and V1.3 was verified directly in DEV-REVIEW-021. Both are coordinating-assistant reviews, not independent sign-off. The request is closed as **Not pursued**, not completed as an independent review.
