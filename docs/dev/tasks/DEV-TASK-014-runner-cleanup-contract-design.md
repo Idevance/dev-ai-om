@@ -1,6 +1,6 @@
 # DEV-TASK-014 — Design Runner Cleanup Authorization and Protocol
 
-- Status: **In Review**
+- Status: **In Review · Owner decisions accepted; consistency review in progress**
 - Goal: DEV-GOAL-001
 - Requirement: DEV-REQ-002
 - Work Item: DEV-WI-002
@@ -91,4 +91,5 @@ Implementation and protocol adoption require separate owner-approved Tasks after
 
 - 2026-12-12: Direct-access coordinating verification [DEV-REVIEW-021](../reviews/DEV-REVIEW-021-dev-task-014-v1-3-direct-access-design-verification.md) reviewed exact V1.3 blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5` and returned **PASS — bounded design-text remediation only**; F-10/F-11 closed at design-text level, with no new P1/P2 finding in scope. This is not independent sign-off. DEV-TASK-014 remains In Review pending Owner disposition of the consolidated 13-item recommendation package, followed by platform-specific security/capability gates. No protocol freeze, implementation, tests, host operation, physical cleanup, merge, release or deployment authority is added.
 
-- 2026-12-12: Published [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), consolidating the seven cleanup decisions with the six DEV-TASK-013 lifecycle decisions. Recommended defaults are documented, but none is treated as approved until Owner disposition. Protocol freeze and implementation remain unauthorized.
+- 2026-12-12: Published [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), consolidating the seven cleanup decisions with the six DEV-TASK-013 lifecycle decisions.
+- 2026-12-12: Owner approved all 13 decisions and the cross-task consistency rules. V1.3 now records the accepted cleanup baseline. DEV-TASK-014 remains In Review while exact-blob consistency review and platform-specific security/capability gates remain open. Approval is design/documentation only; no protocol freeze, implementation, tests, host operation, physical cleanup, merge, release or deployment is authorized.
