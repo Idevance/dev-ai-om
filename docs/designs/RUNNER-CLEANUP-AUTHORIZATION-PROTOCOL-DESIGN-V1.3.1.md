@@ -330,6 +330,7 @@ The authoritative linearization point is a **single atomic consume operation in 
 - exact resource ID, kind, generation, owner generation, Runner and Computer match;
 - no hold or revocation with a sequence newer than the authorization's eligibility snapshot exists;
 - no other cleanup authorization is consumed or active for the same resource generation;
+- the `cleanup_fencing_token` presented by the consume request equals AI-PM's currently recorded fencing value for this exact resource generation and active claim;
 - policy version and required business approvals remain valid.
 
 If any check fails, consume fails without changing the authorization to Consumed. A hold/revoke committed before this transaction wins. This is the sole global ordering point; a local Runner timestamp or message arrival order cannot override it.
