@@ -216,7 +216,7 @@ Independent exact-HEAD review (dispatched session, not an implementation author)
 
 ### DEV-TASK-014 implementation decomposition
 
-- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — proposed/inactive planning artifact; WS-0…WS-7 dependency and acceptance gates. No implementation Task IDs allocated or activated; implementation and protocol freeze remain unauthorized.
+- [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) — approved implementation design baseline; WS-0…WS-7 dependency and acceptance gates are now registered as DEV-TASK-056…063, all Proposed / Not Authorized. No implementation Task is activated; implementation and protocol freeze remain separately gated.
 
 
 #### DEV-TASK-014 — WS-0 contract baseline
