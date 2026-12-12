@@ -5,7 +5,7 @@
 - Evidence baseline: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Governing decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 - Governing design: DEV-TASK-014 V1.3
-- Status: **Owner-approved OR-01…OR-09 · Contract-owner ratification pending**
+- Status: **Owner-approved OR-01…OR-09 · V1.3.1 text approved · Unified cross-repository evidence confirmation pending**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and decision preparation only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
