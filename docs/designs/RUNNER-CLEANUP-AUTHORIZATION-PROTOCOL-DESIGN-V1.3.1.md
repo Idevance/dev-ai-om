@@ -942,7 +942,7 @@ The following are distinct gates and MUST NOT be collapsed:
 - **Protocol freeze:** requires accepted text, reconciled OR contract semantics, canonical manifest encoding, platform evidence and independent review, followed by explicit Owner freeze decision.
 - **Implementation authorization:** remains separate and must name the exact workstream/repository/actions. This amendment does not authorize destructive implementation, tests against real workspaces, host operations or physical cleanup.
 
-End of V1.3.1 proposed amendments.
+End of V1.3.1 normative amendments.
 
 
 ## Owner disposition — 2026-12-12
