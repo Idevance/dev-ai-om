@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-WS-0 source mapping exposed several unresolved cross-repository contract points. This package converts them into explicit, bounded Owner/contract-owner decisions.
+WS-0 source mapping exposed several unresolved cross-repository contract points. This package converts them into explicit, bounded Owner decisions; the component boundaries are technical evidence responsibilities, not separate human approval roles.
 
 Each item includes:
 - recommended disposition;
