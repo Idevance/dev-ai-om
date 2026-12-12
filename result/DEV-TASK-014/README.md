@@ -4,34 +4,35 @@
 - Task status: In Review
 - Authorization: design/documentation only
 - Inputs: DEV-TASK-012 discovery; DEV-TASK-013 lifecycle proposal
-- Design: [Runner Cleanup Authorization and Protocol Design V1](../../docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.md)
-- Design commit: 237673b424b3fee7748cc25b24c0efc329f25969
-- Task activation commit: 5c3e1989a68cc68bf31596ffb1e5814547de0604
-- Task Register commit: 58f3d74dc62b1204c696f54fd4cf8598814f55c6
-- Status Board commit: 9b8a6ea3a641bdf93ed599462be2df206fa57cd1
+- Original design: [V1](../../docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.md)
+- Revised design: [V1.1](../../docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.1.md)
+- Independent review: [DEV-REVIEW-017](../../docs/dev/reviews/DEV-REVIEW-017-dev-task-014-cleanup-authorization-design-review.md)
+- V1.1 design commit: `3d5f08e277f063678284538e1182edabaa47c539`
+- DEV-REVIEW-017 commit: `16beda181c19a5798e12f0fc062f444724abc808`
+- V1.1 Task update commit: `a1be8ed34c7745212c2da6fc407c5aa0729f566f`
 
 ## Delivered
 
-The proposal defines AI-PM-only business authorization, SEM relay/coordination-only responsibility, Runner-side local enforcement, exact resource-generation binding, single-use authorization lifecycle, candidate/authorization/result/receipt/hold logical messages, immediate pre-delete checks, fail-closed refusal, crash/replay recovery, audit, Windows/Linux capability requirements and an implementation acceptance test matrix.
+V1.1 responds to DEV-REVIEW-017 findings F-1 through F-6. It remains a proposal submitted for second independent review, not a frozen protocol or approved implementation contract.
 
-## Key safety rules
+## Remediation summary
 
-- No authorization, no cleanup.
-- TTL, disk pressure, process exit and Run terminality never authorize deletion.
-- SEM cannot mint or broaden cleanup authorization.
-- Runner independently revalidates local identity and safety immediately before deletion.
-- Unknown, stale, contradictory or unavailable evidence means deny.
-- Retry after partial failure requires reconciliation and a fresh authorization.
-- No fixed TTL or emergency deletion is adopted.
+1. **F-1 — Atomic consume/revoke ordering:** AI-PM's authorization authority is the single linearization point. Runner persists a generation-bound Prepared journal before online atomic consume. A successful consume yields a bounded exact-resource permit; later holds do not retroactively revoke it. Crash recovery is bound to the same Runner/Computer, authorization and Prepared digest. Uncertain state fails closed.
+2. **F-2 — Content preservation:** both Worktree and execution directory require complete descendant inventories with explicit content disposition. Unknown, inaccessible, unclassified or changing content blocks whole-resource deletion. Link/mount/hard-link boundaries cannot be traversed.
+3. **F-3 — Already absent:** success requires a durable CleaningIntent/tombstone for the same authorization and resource generation. Unexpected absence is a reconciliation/refusal outcome.
+4. **F-4 — Quarantine:** logical non-reusable/non-cleanable state only. Physical isolation is a separate authorized operation.
+5. **F-5 — Human decision boundary:** business holds and preservation decisions can be resolved only through audited owner processes and fresh eligibility evaluation. Process, fencing, identity, filesystem and inventory unknowns remain non-overridable.
+6. **F-6 — Concurrency/state:** one live cleanup claim/consumed authorization per resource generation; explicit Prepared/Consumed/Cleaning states and refusal/recovery transitions.
+7. Added acceptance scenarios 21–32 for consume/revoke races, duplicate claimants, crash windows, unknown descendants, quarantine and non-overridable safety checks.
 
-## Owner decisions requested
+## Owner decisions retained
 
-Seven decisions are listed in the design: transport topology, token model, atomic consumption, human approval boundary, Git preservation evidence, emergency disk-pressure admission behavior and resource classes covered by this protocol.
+Transport topology, token representation, general human-approval boundary, Git preservation capability levels, emergency admission throttling, additional resource classes and DEV-TASK-013 lifecycle decisions remain open. The V1.1 proposal requires online issuer-authoritative atomic consume regardless of token representation. No unresolved Owner choice is treated as approved.
 
 ## Validation and limitations
 
-This is a source-informed design proposal. No target repository code, API, database or wire protocol was changed. No tests, physical cleanup, host operations, merge, release or deployment were performed. This document is not a protocol freeze, security certification or implementation authorization. DEV-TASK-013 remains separately In Review; its proposed lifecycle semantics are referenced but not treated as ratified runtime contract.
+This is a documentation/design revision only. No target repository code, API, database, wire protocol, tests, host operations or physical cleanup were changed/performed. No protocol freeze, merge, release or deployment occurred. The design is not a security certification. DEV-TASK-013 remains separately In Review; its lifecycle proposals are not ratified runtime contracts.
 
 ## Next gate
 
-Owner review of DEV-TASK-012/013/014 deliverables and resolution of cross-cutting identity/ownership decisions before any implementation Task is registered or activated.
+Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after review and Owner disposition of cross-cutting decisions may a separate implementation Task be proposed. Implementation remains unauthorized.
