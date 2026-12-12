@@ -38,7 +38,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - Governing design: [V1.3 historical approved baseline](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md) and [V1.3.1 Owner-approved bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
 - Independent review: [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`.
 - Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) and [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-01…OR-09 technical semantics remain unchanged.
-- Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
+- Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [V0.1 unified logical contract candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
 - V1 physical cleanup scope remains Run Worktrees and Runner execution directories only; Repository caches/mirrors remain excluded.
 - Unknown or unsupported safety evidence means retain/refuse. A clean `git status`, HTTP 202, transport ACK or process-empty observation alone is not sufficient proof.
 
@@ -46,7 +46,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 
 1. Unified WS-0 component evidence matrix for all five technical boundaries, with exact source revisions.
 2. V1.3.1 bounded amendment mapping DEV-REVIEW-023 R-1…R-16 and acceptance scenarios 56–67.
-3. One consolidated Owner confirmation package recording the Owner's disposition of the cross-repository contract.
+3. One consolidated Owner confirmation package recording the Owner's disposition of the exact V0.1 logical cross-repository contract candidate.
 4. Updated WS-0 baseline, response aid, interim report correction, Task Register and Status Board.
 
 ## 6. Acceptance criteria
@@ -54,7 +54,8 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - [ ] Every invariant maps to one technical authority, enforcement point, evidence producer and observable proof; unresolved conflicts remain explicit.
 - [x] DEV-REVIEW-023 findings R-1…R-16 and scenarios 56–67 are traced to the Owner-approved V1.3.1 text.
 - [x] Exact source blob/commit references are recorded for the current targeted five-boundary refresh; unsupported capabilities are not described as implemented.
-- [ ] The single Owner's unified cross-repository contract confirmation is recorded. The Owner has approved V1.3.1 text only; component evidence and implementation gaps remain explicit.
+- [x] One exact V0.1 logical cross-repository contract candidate has been produced, with OR-01/02/05/06/07 identity, lifecycle, event, ordering, consume and reconciliation semantics consolidated; candidate refinements remain pending Owner confirmation.
+- [ ] The single Owner's unified cross-repository contract confirmation is recorded. The Owner has approved V1.3.1 text and OR-01…OR-09 decision baseline; V0.1 refinements and implementation gaps remain explicit.
 - [x] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
 - [x] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
 
@@ -86,6 +87,8 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - 2026-12-12: Governance model clarified per Owner instruction: one Idevance Owner makes the final unified cross-repository decision. Five component boundaries are evidence dimensions, not separate human appointments/signatures.
 - 2026-12-12 (historical checkpoint): DEV-REVIEW-023 verdict recorded as CHANGES_REQUIRED for protocol freeze, while accepting the V1.3 design direction. R-1…R-16 and scenarios 56–67 were incorporated into the then-proposed V1.3.1; the Owner subsequently approved its exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`. R-2 remains a platform capability gate for WS-3/WS-4.
 - 2026-12-12: `sem_released_at` remains request-disposition only; OR-03 release-completion evidence must land before it can gate cleanup eligibility.
+- 2026-12-13: Prepared exact [WS-0 unified cross-repository logical contract candidate V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), commit `5ae291595191a0b611f3433312a0feb937ebe9e3`, blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`. It consolidates OR-01/02/05/06/07 and DEV-REVIEW-023 R-3/R-5/R-6/R-7 details; no wire protocol was frozen and no implementation/test/host operation was performed.
+- 2026-12-13: Updated the single-Owner response aid to request ACCEPT / ACCEPT WITH CHANGES / REJECT for that exact V0.1 revision. Awaiting Owner disposition; all implementation and destructive gates remain closed.
 
 - 2026-12-12: Owner approved the exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. This accepts the bounded design amendments, not protocol freeze or implementation.
 - 2026-12-12: Refreshed default-branch source evidence at ai-pm `master@515e2d1c`, SEM `main@73e64369`, Windows Runner `main@1203a074`, Linux Runner `main@59380b34`. Current findings and exact file blobs are recorded in the interim report §§8–9 and component evidence matrix §6. OR-03 remains unimplemented; R-1 preservation capability and R-2 Windows/Linux mutation-exclusion/handle-descriptor non-escape remain unproven.
