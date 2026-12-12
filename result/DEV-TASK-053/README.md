@@ -4,8 +4,8 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 
 - 归档日期：2026-12-12（第一轮迁移执行 + 第二轮 F-1～F-4 整改 + 第三轮 F-4 修复版验证器重跑 + 第三轮复审 F-4 补强执行）
 - 执行者：ZCode（Owner 授权的迁移执行，任务派发于 2026-12-12；第二轮整改、第三轮 F-4 重跑、第三轮复审补强为同一 Task 的整改/验证执行）
-- 状态：执行与第三轮 F-4 复审补强已完成；F-4 复审建议 PASS；ADR-IDE-002 内容审查 PASS（建议）；**Task 仍 In Review，等待 PR #59 正式 review/Owner 验收**（不构成最终验收）
-- 源仓库：[Idevance/ai-pm](https://github.com/Idevance/ai-pm) `master` @ `d01825638e0f21520191ca31239a2a37263ba281`（迁移全程未改动）
+- 状态：**DEV-TASK-053 已 ACCEPTED / COMPLETED（2026-12-12）**；F-4 r4 独立复审 PASS 建议；ADR-IDE-002 PR #59 已 squash merge（`af83ff6fb291edd4c8924f75810e68bd79d57b8c`）；最终验收依据 Owner 明确委托 ChatGPT 决定
+- 源仓库：[Idevance/ai-pm](https://github.com/Idevance/ai-pm) 迁移基线 `d01825638e0f21520191ca31239a2a37263ba281`；当前 `master` @ `af83ff6fb291edd4c8924f75810e68bd79d57b8c`（仅包含 ADR-IDE-002 合并；迁移期间前端源目录未改动）
 - 目标仓库：[Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) `main` @ 迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821` + 3 个整改提交（`944bb44f` pnpm 固定、`5869c1e8` 基础镜像 build-arg、`ea493973` Dockerfile install 层修复）；历史迁移验证始终针对迁移 tip（见 verify-final-output-second-pass.txt RUN2 的区分演示）
 
 ## 工件索引
@@ -21,7 +21,7 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 | [evidence/run3-verify-final-r3.txt](evidence/run3-verify-final-r3.txt) | **第三轮 RUN3 负向控制完整输出**：`--destination-ref` 故意传整改 tip `ea493973` → **exit 1**（结构化 ERRORS：tip mismatch、12≠9 迁移提交等），非 git 运行错误 | 2026-12-12 | 同上 | **F-4 第三轮负向控制（待复审）** |
 | [evidence/f4-git-error-fatal-demo-r3.txt](evidence/f4-git-error-fatal-demo-r3.txt) | **专项检查：Git 运行错误必须致命**。PART1 谓词级（合成仓）：祖先→0 / 非祖先→1 / 第二轮缺陷三参数形态→**128**（"fatal: --is-ancestor takes exactly two commits"）；PART2 验证器级：未修改修复版遇 git 运行错误（bogus ref→128）以 RuntimeError 致命中止，不落入结构化 ERRORS、不被当成祖先关系不成立 | 2026-12-12 | 合成仓 + 真实验证器演示 | 第三轮专项检查证据 |
 | [evidence/verification-environment-r3.txt](evidence/verification-environment-r3.txt) | **第三轮验证环境**：验证器出处（分支 `864adeb` / blob `0913147a` / sha256）、commit-map blob `b3a4e065`、三个全新工作副本出处与锚定 SHA、RUN1/2/3 命令与退出码、必须检查项清单、专项检查说明、工具链（Python 3.15.2 / git 2.56.1.windows.1）、边界遵守 | 2026-12-12 | 本地执行环境 | 环境记录 |
-| [adr-ide-002-content-review-2026-12-12.md](adr-ide-002-content-review-2026-12-12.md) | ADR-IDE-002 与 ADR-IDE-001 D2 的范围、权责边界及迁移门槛内容审查 | 2026-12-12 | PR #59 exact head `2a367635` + ADR-IDE-001 master | **内容审查 PASS 建议；PR 未合并，非正式审批** |
+| [adr-ide-002-content-review-2026-12-12.md](adr-ide-002-content-review-2026-12-12.md) | ADR-IDE-002 与 ADR-IDE-001 D2 的范围、权责边界及迁移门槛内容审查 | 2026-12-12 | PR #59 exact head `2a367635` + ADR-IDE-001 master | **内容审查 PASS 建议；PR #59 后续已 squash merge，见本归档最终验收记录** |
 | [evidence/test-is-ancestor-r4.py](evidence/test-is-ancestor-r4.py) / [evidence/test-is-ancestor-r4-output.txt](evidence/test-is-ancestor-r4-output.txt) | **`is_ancestor()` 独立测试（第三轮复审补强要求 2，直接覆盖 r3 演示缺失的异常退出路径）**：导入真实归档验证器模块（非副本/非 stub），对合成两提交仓 A←B 实测 git 退出码：祖先 exit 0→True / 非祖先 exit 1→False / 无效 commit exit 128→RuntimeError（消息保留 `exit code 128` 与 git stderr 原文；失败调用未 `fail()`、未计入统计 False）；另验证统计簿记（executed=True+False，2 次执行 1 True/1 False） | 2026-12-12 | 本地执行环境（`python -I`） | **10/10 PASS，exit 0** |
 | [evidence/run1-verify-final-r4.txt](evidence/run1-verify-final-r4.txt) | **r4 RUN1 完整输出**：全新网络 clone（源 `d0182563` × 目标 `66425e7a`）、补强版验证器 → **exit 0，ALL CHECKS PASSED**（1999 源提交 / 296 1:1 / 9 迁移提交 / 根父 `046aed7217ca` / 4 collapse 逐项祖先 True）；**ancestry 调用统计：destination 26 次（True 12 / False 14）、source 4 次（True 3 / False 1）** | 2026-12-12 | fresh clone `C:\projects\tmp-dev-task-053-r4\`（无旧工作副本/bundle/本地历史缓存；首次源 clone 网络瞬断，重试成功） | **F-4 补强验证证据（第三轮独立复审 PASS 建议，见 `review-submission-r4.md`）** |
 | [evidence/run2-verify-final-r4.txt](evidence/run2-verify-final-r4.txt) | **r4 RUN2 完整输出**：目标工作副本 HEAD=整改 tip `ea493973`（`--no-local` 独立副本），`--destination-ref` 仍为迁移 tip `66425e7a` → **exit 0**，正确打印 remediation HEAD 区分行；统计同 RUN1 | 2026-12-12 | 同上 | **F-4 补强验证证据（第三轮独立复审 PASS 建议，见 `review-submission-r4.md`）** |
@@ -83,3 +83,12 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 2. 本地验证全绿：`pnpm install --frozen-lockfile` / `typecheck` / `lint` / `test:unit`（1439/1439）/ `build` 全部 exit 0；门禁 `sync:vditor`、`check:i18n` 通过；`check:prism-tokens` 全量模式的 8 个违规经 pre-restructure 工作树对照证实为**源上即存在的存量问题**（CI 增量模式为绿），非迁移回归。
 3. 未验证项：E2E（需后端二进制/QA PG 容器/内网 GitLab，清单与依赖见报告 §7）；Docker 镜像构建（网络受限的 docker.io 拉取，结果后补于报告 §6）；均为诚实标记，未伪报。
 4. 边界遵守：源 `ai-frontend/` 与配套文件未删改；Frontend CI 未启用/触发（workflow 停放于 `.github/workflows-paused/`）；未合并 PR #59；`.npmrc`/`.env.*` 无凭据（全历史扫描）；未使用 GitHub-hosted runner。
+
+
+## 最终验收与关闭（2026-12-12）
+
+- Owner 明确授权 ChatGPT 决定最终验收。
+- ADR-IDE-002 PR #59 已合并：`af83ff6fb291edd4c8924f75810e68bd79d57b8c`；PR closed / merged。
+- F-4 r4 独立复审 PASS 建议，RUN1/RUN2=0、RUN3=1、Git fatal=2、独立测试 10/10；F-1/F-2 通过；F-3 的 14 skipped 按真实结果记录，不虚报通过。
+- **DEV-TASK-053：ACCEPTED / COMPLETED。**
+- 源前端清理、Frontend CI、发布、部署及生产配置变更仍是独立授权事项，均未执行。
