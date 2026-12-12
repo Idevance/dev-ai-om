@@ -97,3 +97,12 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Added acceptance scenarios 48–55.
 - Readback verification: exact blob and sections O/P plus scenario 55 confirmed through GitHub.
 - Status: V1.3 is a design proposal awaiting direct-access coordinating review of the updated exact blob. This is not independent sign-off. No implementation, protocol freeze, tests, host operations, physical cleanup, merge, release or deployment occurred or is authorized.
+
+
+## V1.3 direct-access design verification — DEV-REVIEW-021
+
+- Review report: [DEV-REVIEW-021](../../docs/dev/reviews/DEV-REVIEW-021-dev-task-014-v1-3-direct-access-design-verification.md)
+- Exact reviewed blob: `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`.
+- Verdict: **PASS — bounded design-text remediation only**. F-10 post-consume abort/partial-mutation generation lifecycle and F-11 hard-link per-unlink count/crash accounting are closed at design-text level; no new P1/P2 finding in scope.
+- Qualification: direct-access coordinating review, not independent sign-off.
+- Remaining gates: seven Owner decisions; DEV-TASK-013 lifecycle/identity decisions; concrete Windows/Linux capability evidence, platform-specific security review and exact-head fault-injection tests. No protocol freeze, implementation, tests, host operations, physical cleanup, merge, release or deployment occurred or is authorized.
