@@ -137,7 +137,7 @@ The following six Tasks were registered from RUNTIME-02. **All are Proposed / No
 
 ## DEV-TASK-014 implementation decomposition — Proposed / inactive
 
-[DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) defines WS-0 through WS-7 and the dependency order from contract/evidence baseline, issuer and SEM contracts, content preservation, platform enforcement, conformance/fault injection to independent security review. This is a planning artifact only. No implementation Tasks are registered or activated; no implementation, tests, protocol freeze, host operation, physical cleanup, merge, release or deployment is authorized.
+[DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md) defines WS-0 through WS-7 and the dependency order from contract/evidence baseline, issuer and SEM contracts, content preservation, platform enforcement, conformance/fault injection to independent security review. This is the approved implementation design baseline. DEV-TASK-056…063 are registered as Proposed / Not Authorized; none is activated. No implementation, tests, protocol freeze, host operation, physical cleanup, merge, release or deployment is authorized.
 
 
 ### DEV-TASK-014 WS-0 — Mapping complete / Ratification blocked
