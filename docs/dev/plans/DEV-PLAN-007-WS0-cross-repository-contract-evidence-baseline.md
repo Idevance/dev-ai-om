@@ -9,6 +9,8 @@
 - Authorization: Documentation and contract analysis only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
 ## 1. Purpose and disposition
+**Latest ratification evidence:** [WS-0 Contract Owner Ratification Evidence Register](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md). The five contract-owner rows remain Pending; source evidence shows concrete gaps, not acceptance.
+
 
 This document maps the accepted DEV-TASK-013/014 design baseline against current AI-PM, SEM, Windows Runner and Linux Runner contracts and source evidence.
 
