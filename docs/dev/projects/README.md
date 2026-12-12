@@ -25,7 +25,7 @@
 | [lmms](https://github.com/luqizheng/lmms) | LMMS SDK / service | main / public |
 | [smark-mcp](https://github.com/luqizheng/smark-mcp) | MCP server 与 AI-PM 工具集成 | main / private |
 
-GitHub 元数据已于 2026-12-12 核验 Idevance/ai-pm 与 Idevance/ai-pm-frontend 的存在性、默认分支和可见性。ai-pm-frontend 已于 2026-12-12 由 [DEV-TASK-053](../tasks/DEV-TASK-053-frontend-repository-extraction.md) 完成初始迁移：`main` @ `66425e7a0539f6bc637e80b3459ab78af861d821`（296 个历史提交 1:1 迁移自 ai-pm@master `d0182563` 的 ai-frontend + 9 个迁移整理提交；本地 install/typecheck/lint/unit/build 验证通过；E2E 与 Docker 镜像构建未验证）。迁移证据见 [result/DEV-TASK-053/](../../result/DEV-TASK-053/README.md)，任务待独立验收；其 CI（停放于 workflows-paused）、发布和部署均未核验/未启用。其余历史仓库元数据沿用 2026-12-07 的核验记录。以上不代表代码、CI、发布或部署已通过核验。
+GitHub 元数据已于 2026-12-12 核验 Idevance/ai-pm 与 Idevance/ai-pm-frontend 的存在性、默认分支和可见性。ai-pm-frontend 已于 2026-12-12 由 [DEV-TASK-053](../tasks/DEV-TASK-053-frontend-repository-extraction.md) 完成初始迁移：`main` @ `66425e7a0539f6bc637e80b3459ab78af861d821`（296 个历史提交 1:1 迁移自 ai-pm@master `d0182563` 的 ai-frontend + 9 个迁移整理提交；本地 install/typecheck/lint/unit/build 验证通过；E2E 与 Docker 镜像构建未验证）。迁移证据见 [result/DEV-TASK-053/](../../result/DEV-TASK-053/README.md)，独立复审结果为 CHANGES_REQUIRED（F-1 Docker/pnpm 固定、F-2 声明运行时复验、F-3 mock E2E smoke、F-4 历史验证器可复现性待处理），任务保持 In Review；其 CI（停放于 workflows-paused）、发布和部署均未核验/未启用。其余历史仓库元数据沿用 2026-12-07 的核验记录。以上不代表代码、CI、发布或部署已通过核验。
 
 ## Maintenance Rules
 
