@@ -29,14 +29,14 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 - SEM must not issue, widen, consume or decide AI-PM cleanup authorization.
 - HTTP 202, transport ACK, NotFound or request acceptance must not count as release completion.
 - No filesystem inspection or cleanup execution in SEM.
-- No protocol/schema/code change before WS-0 ratification and separate authorization.
+- No protocol/schema/code change before unified Owner confirmation of the exact WS-0 contract and separate authorization.
 
 ## 4. Inputs and constraints
 
 - Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
 - Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md`, response pack and assignment matrix.
+- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
@@ -49,7 +49,7 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 6. Acceptance criteria
 
-- [ ] WS-0 ratified event and release proof contract; separate implementation/schema authorization exists.
+- [ ] WS-0 exact event and release-proof contract confirmed by the single Owner; separate implementation/schema authorization exists.
 - [ ] Bound and unbound completion predicates match exact approved identities and authenticated evidence.
 - [ ] Request acceptance, uncertain, stale and failure outcomes cannot satisfy completion.
 - [ ] SEM remains opaque relay and does not become cleanup authorization authority.
@@ -59,8 +59,8 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 7. Dependencies and risks
 
-- Dependencies: DEV-TASK-056; WS-1 shared contract; AI-PM and Runner contract owners' ratification; separate Owner implementation authorization.
-- Risks / blockers: contract-owner ratification, platform feasibility, data-preservation gaps and authorization boundaries; see stop conditions below.
+- Dependencies: DEV-TASK-056; WS-1 shared contract; unified Owner confirmation of AI-PM/SEM/Runner event and release-proof semantics; separate Owner implementation authorization.
+- Risks / blockers: unified Owner contract confirmation, OR-03 release-completion implementation/evidence, and authorization boundaries; see stop conditions below.
 
 ## 8. Authorization boundary
 
@@ -82,3 +82,6 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
+
+
+- 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
