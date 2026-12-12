@@ -25,12 +25,4 @@
 | [lmms](https://github.com/luqizheng/lmms) | LMMS SDK / service | main / public |
 | [smark-mcp](https://github.com/luqizheng/smark-mcp) | MCP server 与 AI-PM 工具集成 | main / private |
 
-GitHub 元数据已于 2026-12-12 核验 Idevance/ai-pm 与 Idevance/ai-pm-frontend 的存在性、默认分支和可见性。ai-pm-frontend 已于 2026-12-12 由 [DEV-TASK-053](../tasks/DEV-TASK-053-frontend-repository-extraction.md) 完成初始迁移（`main` 历史迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821`：296 个历史提交 1:1 迁移自 ai-pm@master `d0182563` 的 ai-frontend + 9 个迁移整理提交），同日完成独立复审（CHANGES_REQUIRED）整改 F-1～F-4：`main` 现为 `ea4939730d84f3423b9d9652210f0b8ba1698d73`（= 迁移 tip + 3 整改提交：pnpm@11.29.1 经 packageManager 固定 + corepack、基础镜像 build-arg 覆盖、Dockerfile install 层包源修复）。整改后实测：Docker 镜像构建 exit 0（buildx cross-builder + docker.1ms.run 镜像源；指令原文 `docker build --pull` 因 dockerd 爬速/Harbor HTTPS-EOF 缺陷本机不可行，已如实归档）；Node v24.16.0 + pnpm 11.29.1 五项本地验证全绿（unit 1439/1439）；默认 mock E2E（s02-ui）实测 14/14 skipped —— spec 自源仓库继承整体退役护栏，非环境阻塞；可移植历史验证器在全新 clone 上 296+9 全量核验 exit 0（含 4 个 lineage-collapse 精确集合断言）。证据见 [result/DEV-TASK-053/](../../result/DEV-TASK-053/README.md)。任务保持 In Review，**待第二轮独立复审**；其 CI（停放于 workflows-paused）、发布和部署均未核验/未启用。其余历史仓库元数据沿用 2026-12-07 的核验记录。以上不代表代码、CI、发布或部署已通过核验。
-
-## Maintenance Rules
-
-- 项目边界与仓库边界分开登记：一个 Project 可包含多个仓库；一个仓库不得因出现在此处就被视为已完成集成。
-- 默认分支 HEAD、Open PR、CI 和发布版本应在调查时实时核对；Draft PR 仅是提案/分支证据。
-- 各仓库正式架构和实现事实以其默认分支及正式发布为准。
-- AI-PM 与各项目之间的接口契约、依赖版本、验收和部署证据应链接到对应 Task / Requirement / Evidence。
-- 不因登记项目而授权跨仓库写入、合并、发布或部署。
+GitHub 元数据已于 2026-12-12 再次核验：`Idevance/ai-pm` 的 `master` 仍为 `d01825638e0f21520191ca31239a2a37263ba281`；私有仓库 `Idevance/ai-pm-frontend` 的 `main` 为 `ea4939730d84f3423b9d9652210f0b8ba1698d73`。前端仓库包含历史迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821` 及 3 个整改提交；296 个相关历史提交 1:1 映射、9 个迁移整理提交、F-1～F-4 整改及证据见 [DEV-TASK-053 result archive](../../result/DEV-TASK-053/README.md)。第三轮 F-4 独立复审建议 PASS（r4：RUN1/RUN2 exit 0、RUN3 exit 1、Git fatal exit 2、直接测试 10/10）；ADR-IDE-002 内容审查建议 PASS，详见 [review record](../../result/DEV-TASK-053/adr-ide-002-content-review-2026-12-12.md)。`ai-pm` 源仓未改动；PR #59（ADR-IDE-002）仍 OPEN/unmerged；Frontend CI 仍暂停；DEV-TASK-053 保持 In Review，等待 PR 正式 review/Owner Task acceptance。以上不代表前端 CI、发布、部署或源仓清理已获授权。
