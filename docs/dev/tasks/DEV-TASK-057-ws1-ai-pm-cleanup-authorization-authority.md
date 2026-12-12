@@ -14,7 +14,7 @@
 
 ## 1. Objective
 
-Implement the AI-PM business authority for cleanup resources, reservations, opaque online authorization handles, atomic consume/revocation and auditable reconciliation strictly against the ratified WS-0 contract.
+Implement the AI-PM business authority for cleanup resources, reservations, opaque online authorization handles, atomic consume/revocation and auditable reconciliation strictly against the exact WS-0 contract revision confirmed by the single Idevance Owner.
 
 ## 2. Scope
 
@@ -28,7 +28,7 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 
 - No SEM or Runner implementation except approved contract integration points.
 - No physical cleanup, production/shared DB operation or host access.
-- No protocol/schema change before WS-0 ratification and separate protocol/schema approval.
+- No protocol/schema change before unified Owner confirmation of the exact WS-0 contract and separate protocol/schema implementation authorization.
 - No auto-release based only on lease expiry or uncertain state.
 
 ## 4. Inputs and constraints
@@ -36,7 +36,7 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 - Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
 - Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md`, response pack and assignment matrix.
+- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
@@ -49,7 +49,7 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 
 ## 6. Acceptance criteria
 
-- [ ] WS-0 exact contract ratified and protocol/schema implementation separately authorized before coding.
+- [ ] WS-0 exact contract revision confirmed by the single Owner and protocol/schema implementation separately authorized before coding.
 - [ ] Duplicate reservations are transactionally prevented; consume has one linearization point; replay/conflict semantics are deterministic.
 - [ ] Unknown/uncertain states fail closed and do not release reservations automatically.
 - [ ] Legacy mirrors/caches remain excluded at candidate, authorization and enforcement boundaries.
@@ -59,8 +59,8 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 
 ## 7. Dependencies and risks
 
-- Dependencies: DEV-TASK-056; DEV-TASK-013; WS-0 ratified identity/event contract; separate Owner implementation and schema authorization.
-- Risks / blockers: contract-owner ratification, platform feasibility, data-preservation gaps and authorization boundaries; see stop conditions below.
+- Dependencies: DEV-TASK-056; DEV-TASK-013; WS-0 Owner-confirmed identity/event contract; separate Owner implementation and schema authorization.
+- Risks / blockers: unified Owner contract confirmation, platform feasibility, data-preservation gaps and authorization boundaries; see stop conditions below.
 
 ## 8. Authorization boundary
 
