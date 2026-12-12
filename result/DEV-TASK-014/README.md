@@ -66,3 +66,12 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Status: **In Review**; genuinely separate independent review pending. V1.2 is not approved/frozen and does not authorize implementation or physical cleanup.
 
 - V1.2 follow-up hardening commit: `0c77640745d101f7944fb5db61c621cdc207dc1c` (blob `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`): added explicit prevention/attribution of writable handle or descriptor escape beyond execution containment, plus acceptance scenario 47. This is a design requirement, not evidence of current platform implementation.
+
+
+## Independent review handoff — DEV-REVIEW-019
+
+- Request/checklist: [DEV-REVIEW-019 — V1.2 Independent Review Request](../../docs/dev/reviews/DEV-REVIEW-019-dev-task-014-v1-2-independent-review-request.md)
+- Exact target: V1.2 blob `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`.
+- Review status: **Requested / not yet performed**. The coordinating assistant is not the independent reviewer; a genuinely separate reviewer identity/session is required.
+- Scope: closure of F-1…F-9, full authorization-to-cleanup lifecycle, Windows/Linux enforcement feasibility, filesystem/link/handle boundaries, crash recovery, and scenarios 1–47.
+- This handoff is read-only review preparation. No implementation, tests, host operations, protocol freeze, physical cleanup, merge, release or deployment occurred or is authorized.
