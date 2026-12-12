@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Parent: DEV-TASK-013 / DEV-TASK-014
-- Baseline: DEV-TASK-014 V1.3 and DEV-DECISION-PACKAGE-006
+- Baseline: DEV-TASK-014 V1.3, DEV-DECISION-PACKAGE-006 and Owner-approved DEV-DECISION-PACKAGE-007
 - Status: **Proposed plan · Not an execution authorization**
 - Authorization: **Not Authorized** for implementation, protocol freeze, live-host tests, filesystem mutation, physical cleanup, merge, release or deployment.
 - Evidence input: [DEV-TASK-014 platform capability gap assessment](../reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md)
@@ -29,16 +29,17 @@ Unsupported or unprovable cases remain fail-closed. This plan does not assert th
 
 ### WS-0 — Contract and evidence baseline
 
-**Purpose:** Convert V1.3 into a traceable, implementation-neutral conformance matrix.
+**Purpose:** Convert V1.3 and Owner-approved OR-01…OR-09 into a traceable, implementation-neutral conformance matrix and obtain exact cross-repository contract-owner acceptance.
 
 **Deliverables**
 - Requirement-to-owner matrix for AI-PM, SEM, Windows Runner and Linux Runner.
 - Canonical resource identity/generation fields and lifecycle vocabulary, reconciled with DEV-TASK-013.
 - Message/event inventory, failure outcomes and audit-correlation requirements.
 - Normative requirements mapped to acceptance scenarios 1–55 and additional platform-specific scenarios.
-- Explicit unresolved contract items, including authoritative SEM release/compensation evidence (sem_released_at or a separately ratified equivalent).
+- Reconcile canonical resource identity/generation, typed epochs, SEM release-completion evidence, platform process-empty proofs, cleanup message/event family, identifier ownership, event ordering and legacy ledger disposition against DEV-DECISION-PACKAGE-007.
+- Obtain explicit contract-owner acceptance from AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git capability owners; record amendments and evidence requirements.
 
-**Exit gate:** Every invariant maps to one authoritative source, one enforcing component and one observable proof. This does not freeze a protocol.
+**Exit gate:** Every invariant maps to one authoritative source, one enforcing component and one observable proof; each affected contract owner accepts the exact identity/event/proof contract; the WS-0 baseline is reconciled and consistency-reviewed against exact source blobs. This does not freeze a protocol.
 
 ### WS-1 — AI-PM authorization authority and reservation ledger
 
