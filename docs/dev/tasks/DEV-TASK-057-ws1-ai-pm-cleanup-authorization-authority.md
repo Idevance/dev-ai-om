@@ -80,8 +80,8 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 
 - 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
 
+- 2026-12-12: Refreshed AI-PM evidence at `master@515e2d1c`; the legacy workspace ledger and process-cleanup ledger are distinct and neither establishes the V1 canonical resource/reservation/authorization contract. Repository mirrors remain in legacy candidate staging and must be excluded from every V1 destructive layer. Task remains Proposed / Not Authorized.
+
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
-
-- 2026-12-12: Refreshed AI-PM evidence at `master@515e2d1c`; the legacy workspace ledger and process-cleanup ledger are distinct and neither establishes the V1 canonical resource/reservation/authorization contract. Repository mirrors remain in legacy candidate staging and must be excluded from every V1 destructive layer. Task remains Proposed / Not Authorized.
