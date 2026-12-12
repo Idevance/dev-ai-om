@@ -145,3 +145,13 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 - Commit: `0f6fd3c56b3d6614bcc7ecd93f6ded056de0b1f3`
 - Scope: AI-PM issuer/reservation, SEM relay/release evidence, Windows Runner, Linux Runner, content/Git preservation, cross-platform conformance/fault injection and independent security review.
 - Disposition: proposed planning artifact only. No implementation Task IDs were allocated or activated; no code, tests, host operations or physical cleanup occurred. Protocol freeze, merge, release and deployment remain unauthorized.
+
+
+## WS-0 cross-repository contract baseline — 2026-12-12
+
+- Artifact: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../../docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Commit: `d90e304e1596237c9962f34f72398d3476ddb5d0`
+- Disposition: **Mapping complete / ratification blocked**.
+- Main finding: AI-PM `sem_released_at` currently records Platform confirmation of a release request to SEM (set after SEM port Ok or NotFound). It is not proof of SEM execution release completion and is not Runner process-empty or filesystem-cleanup evidence. The SEM draft defines separate release-status and unbound-release-applied events.
+- Additional unresolved contract items: resource ID/generation issuer; owner-generation/fencing semantics; cleanup claim/attempt identifiers; cleanup message/event transport; exact process-empty evidence; legacy mirror-ledger disposition.
+- Scope: read-only cross-repository source/document review. No code, migrations, tests, host operations, filesystem mutation, physical cleanup or protocol freeze.
