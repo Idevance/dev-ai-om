@@ -20,6 +20,10 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 | [evidence/verify-history.py](evidence/verify-history.py) / [verify-history-output.txt](evidence/verify-history-output.txt) | 中间版验证器及其输出（保留过程记录；注意其输出曾含分支重命名后的假阳性，终版以 verify-final 为准） | 2026-12-12 | 本地编写 | 过程记录 |
 | [evidence/final-head.txt](evidence/final-head.txt) | 推送前目标仓库 HEAD 记录 | 2026-12-12 | 本地 `git log` | 原始产物 |
 
+## 独立复审
+
+- [independent-review.md](independent-review.md)：2026-12-12 独立复审结论 **CHANGES_REQUIRED**。迁移仓库边界、源仓库保留、暂停 CI 和抽样历史元数据检查通过；Docker/pnpm 固定、声明运行时复验、mock E2E smoke、历史验证器可复现性仍需补证。任务保持 In Review，不关闭。
+
 ## 关键结论（详见 migration-report.md）
 
 1. 历史迁移：`git filter-repo --path`×7 提取；296/296 提交 1:1 映射、author/committer 元数据逐字段 100% 一致、3 个提交信息内嵌 SHA 由 filter-repo 规范重写（特性）、4 个 pruned 父引用折叠已逐一核验并登记；提取路径 tip 内容与源逐字节一致。
