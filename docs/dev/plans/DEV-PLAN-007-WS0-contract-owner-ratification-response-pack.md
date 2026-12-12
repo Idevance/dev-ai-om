@@ -5,8 +5,8 @@
 - Governing Owner decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
-- Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Status: **V1.3.1 text approved · Unified cross-repository contract confirmation pending · Not protocol-frozen**
+- Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)\n- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)
+- Status: **V1.3.1 text approved · WS-0 logical contract candidate V0.1 prepared · Unified Owner confirmation pending · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. 目的
@@ -167,17 +167,17 @@ A terminal failure must never be normalized to success by retry, NotFound, stale
 
 ```text
 审阅对象：
-- 统一契约版本 / 精确 commit / blob：
+- 统一契约版本 / 精确 commit / blob：V0.1 / commit `5ae291595191a0b611f3433312a0feb937ebe9e3` / blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`
 - DEV-REVIEW-023 与 V1.3.1 修订范围：
 
 Owner disposition：ACCEPT | ACCEPT WITH CHANGES | REJECT
 
 确认范围：
-- OR-01…OR-09 是否保持原有技术语义：
+- OR-01…OR-09 是否保持原有技术语义：V0.1 声明保持不变；请确认 §11 列出的逻辑细化。
 - AI-PM / SEM / Windows Runner / Linux Runner / Repository-Git 证据是否足以支持统一契约：
 - 未解决的冲突与未知项：
 - V1.3.1 精确文本批准状态：已于 2026-12-12 获 Owner 批准（blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`）；本次仅确认统一跨仓库契约：
-- 尚未满足的平台能力/独立安全评审门槛：
+- V0.1 候选中新增的逻辑细化（资源注册/Provisioning、generation、overlap fencing、ID scope、envelope/stream sequence、atomic consume、read-only reconciliation）是否接受：\n- 尚未满足的平台能力/独立安全评审门槛：
 
 明确不包含：
 - 协议冻结（需单独决定）
@@ -190,7 +190,7 @@ Owner 补充说明：
 
 ## 6. 统一确认与关闭条件
 
-WS-0 可提交 Owner 作最终确认，须满足：
+WS-0 统一 Owner 确认的精确审阅对象为 [V0.1 logical contract candidate](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `5ae291595191a0b611f3433312a0feb937ebe9e3`，blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`。\n\nWS-0 可提交 Owner 作最终确认，须满足：
 
 1. 五个技术边界均有精确版本和证据记录；不要求五名人员或五份签署。
 2. OR-01…OR-09、DEV-TASK-013 生命周期决定、DEV-TASK-014 V1.3.1 和 DEV-REVIEW-023 的交叉语义已核对。
@@ -202,7 +202,7 @@ WS-0 统一确认不等于 protocol freeze。即使 Owner 接受该设计文本�
 
 ## 7. 后续顺序
 
-1. V1.3.1 精确文本已获 Owner 批准；核验 R-1…R-16 / scenario 56–67 的证据追踪完整性。
+1. V1.3.1 精确文本已获 Owner 批准；R-1…R-16 / scenario 56–67 已纳入追踪。\n2. V0.1 已把 OR-01/02/05/06/07 的逻辑语义、身份/消息/排序/消费/恢复关系收敛为一个精确候选；新增逻辑细化仍需 Owner 明确确认。
 2. 只读收集 AI-PM、SEM、Windows/Linux Runner 与 Repository/Git 的精确证据。
 3. 分别准备 Windows 与 Linux 非破坏性 capability specification/probe 方案；不触碰真实工作区删除。
 4. 完成后提交唯一 Owner 统一确认。
@@ -213,3 +213,12 @@ WS-0 统一确认不等于 protocol freeze。即使 Owner 接受该设计文本�
 ## 8. Owner disposition of exact V1.3.1 text — 2026-12-12
 
 Owner approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. The bounded amendments R-1…R-16 and scenarios 56–67 are accepted as the updated design text. This is not yet the unified WS-0 cross-repository contract confirmation: exact AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git evidence still needs consolidation. OR-01…OR-09 remain unchanged. Platform capability sign-off, independent security review, protocol freeze and implementation authorization remain separate.
+
+
+## 9. V0.1 unified logical contract candidate — 2026-12-13
+
+The exact review target is [DEV-PLAN-007-WS0 unified cross-repository logical contract candidate V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), commit `5ae291595191a0b611f3433312a0feb937ebe9e3`, blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`.
+
+The candidate consolidates OR-01/02/05/06/07 without changing their approved authority split. It adds explicit logical details for resource registration/provisioning, generation transitions, overlapping-scope exclusion, ID uniqueness/lifecycle, message envelope/producer stream, durable Inbox, atomic consume and read-only reconciliation. These refinements are presented for the Owner's unified confirmation; they are not yet approved and do not freeze wire serialization.
+
+**Owner disposition requested:** ACCEPT / ACCEPT WITH CHANGES / REJECT for the exact V0.1 revision above. Confirmation does not authorize protocol freeze, implementation, schema/API changes, tests, host operations, physical cleanup, merge, release or deployment.
