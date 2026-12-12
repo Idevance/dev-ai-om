@@ -66,3 +66,37 @@ This report is an interim source-evidence refresh, not component-owner acceptanc
 - This was a targeted read-only refresh of the listed files, not a full repository audit or exhaustive test review.
 - No code, tests, schemas, migrations, host state or filesystems were changed.
 - No independent reviewer participated.
+
+
+---
+
+## 7. Governance correction and DEV-REVIEW-023 update — 2026-12-12
+
+This addendum supersedes the organizational assumptions in §§3 and 5 above. The earlier five-role Pending table described a proposed assignment process that the Owner has since explicitly rejected as unnecessarily complex for a one-person company.
+
+**Current governance model:**
+- The Idevance Owner is the single final decision authority for the unified cross-repository contract.
+- AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git remain five technical evidence boundaries. They are not five separate human approval roles; no individual appointment records or five signatures are required.
+- The coordinating assistant consolidates exact source revisions, implementation facts, tests, platform capability evidence and contradictions for one Owner decision.
+- Optional independent LLM reviews are advisory technical evidence only and do not possess approval authority.
+
+The component evidence table in §3 is therefore historical as a five-person designation/ratification register; its component boundaries remain useful and are now maintained in the [WS-0 component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md). The [unified response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md) replaces the former five response sheets.
+
+### DEV-REVIEW-023 disposition
+
+The independent review of exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc` returned **CHANGES_REQUIRED before protocol freeze; design-baseline direction accepted**:
+- P0: none.
+- P1 R-1: Git evidence omitted stash, reflog-only/dangling objects, in-progress Git operation state and actual Git topology/shared object-database locations. A clean `git status` is not sufficient.
+- P1 R-2: Windows/Linux mutation-exclusion and writable handle/descriptor non-escape platform capabilities remain unproven. This blocks WS-3/WS-4 destructive enforcement, not non-destructive preparation.
+- P2 R-3…R-7: overlapping physical scope exclusion, explicit child Worktree qualification, read-only reconciliation, message-family convergence with OR-01/OR-05 and current fencing-token validation.
+- P3 R-8…R-16: receipt wording, canonical manifest digest, strict filesystem wording, journal durability/performance, Runner compromise boundary, DB restore monotonicity, evidence-snapshot loss limitation, provisioning interlock and platform path/filesystem specifics.
+- Acceptance scenarios 56–67 are added to the proposed V1.3.1 revision.
+- DEV-REVIEW-023 confirmed F-1…F-11 closed with no reopened finding.
+
+### Updated implementation and authorization facts
+
+- [V1.3.1 proposed bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) records the amendments and scenarios 56–67. It is a proposed text revision pending exact-blob Owner review; it is not a frozen protocol.
+- OR-01…OR-09 remain Owner-approved without semantic change.
+- Legacy `sem_released_at` remains Platform release-request disposition only. OR-03 requires a distinct authoritative SEM release-completion evidence projection before release completion can satisfy cleanup eligibility.
+- Non-destructive contract/model preparation and read-only platform capability work may proceed within their separately authorized documentation scope.
+- No destructive filesystem operation, WS-3/WS-4 enforcement implementation, real-workspace test, host operation, physical cleanup or protocol freeze is authorized by this report.
