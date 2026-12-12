@@ -85,3 +85,15 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Qualification: performed by the coordinating assistant through direct GitHub access at Owner direction; **not an independent review**. No separate reviewer identity was requested or supplied.
 - F-1…F-9 closure matrix and Windows/Linux capability assessment are recorded in DEV-REVIEW-020. Platform feasibility remains unproven until implementation-specific capability evidence and exact-head tests exist.
 - Next bounded step: remediate F-10/F-11 in a new design revision and add acceptance scenarios 48–51. Protocol freeze, implementation, tests, host operations, physical cleanup, merge, release and deployment remain unauthorized.
+
+
+## V1.3 remediation — DEV-REVIEW-020 F-10/F-11
+
+- Design: [Runner Cleanup Authorization and Protocol Design V1.3](https://github.com/Idevance/dev-ai-om/blob/main/docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md)
+- Commit: `9c8373b64d389e1db5d7d4db5087d7a3620e28c0`
+- Exact blob: `7de266799c03e48f2c026c2b1e9104e5b944f467`
+- F-10 remediation: distinguish consumed/no-mutation abort from partial destructive mutation; terminalize old reservations; allow same-generation replacement only with durable no-mutation proof, restored boundary, unchanged manifest and fresh eligibility; require a strictly newer resource generation and lineage after partial mutation.
+- F-11 remediation: deterministic hard-link unlink order, expected remaining-name/link-count ledger, durable per-entry UnlinkIntent/UnlinkCompleted, and exact crash-recovery rules.
+- Added acceptance scenarios 48–55.
+- Readback verification: exact blob and sections O/P plus scenario 55 confirmed through GitHub.
+- Status: V1.3 is a design proposal awaiting direct-access coordinating review. This is not independent sign-off. No implementation, protocol freeze, tests, host operations, physical cleanup, merge, release or deployment occurred or is authorized.
