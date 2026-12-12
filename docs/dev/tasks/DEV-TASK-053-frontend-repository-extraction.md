@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-053`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **Blocked**
 - Authorization: **Authorized** — Owner direction on 2026-12-12 to establish the independent frontend repository, followed by “推进”; scope is limited to repository extraction and migration validation below.
 - Last Updated: `2026-12-12`
 - Owner: AI-PM Owner; implementation coordination by ChatGPT
-- Execution Links: Source [Idevance/ai-pm](https://github.com/Idevance/ai-pm) @ `master:d01825638e0f21520191ca31239a2a37263ba281`; destination [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) @ `main` (empty repository at intake; no migration commit yet)
+- Execution Links: Source [Idevance/ai-pm](https://github.com/Idevance/ai-pm) @ `master:d01825638e0f21520191ca31239a2a37263ba281`; destination [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) @ `main` (still empty; no migration commit); [ADR-IDE-002 PR #59](https://github.com/Idevance/ai-pm/pull/59) OPEN/unmerged @ `2a367635517674813ef0e7016343dc6804690dcc`
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-GOAL-001; DEV-TASK-026 (prior frontend build/delivery boundary proposal; its D2 “keep in same repository” is superseded by the later Owner direction for repository extraction)
 - Source baseline: `Idevance/ai-pm` `master` @ `d01825638e0f21520191ca31239a2a37263ba281` (2026-12-12); target repository created as private `main` with no code at intake
 
@@ -92,10 +92,13 @@ Move the AI-PM Web frontend into `Idevance/ai-pm-frontend` as an independently m
 |---|---|---|---|
 | 2026-12-12 | ChatGPT | Loaded governance and cognition indexes; verified source `master` and destination repository state; confirmed the prior D2 proposal conflicts with the Owner's later repository split direction | `dev-ai-om/main` @ `570fa7bb5d6b18fdc2b2bd6af80b84a39de75e5f`; source `ai-pm/master` @ `d01825638e0f21520191ca31239a2a37263ba281`; [DEV-TASK-026](DEV-TASK-026-frontend-build-delivery-boundary.md); [ADR-IDE-001](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/smark-pm-architecture-decisions/ADR-IDE-001-ai-pm-repository-boundaries-v1.0.md) |
 | 2026-12-12 | ChatGPT | Registered and activated bounded extraction Task from explicit Owner direction; no source code or destination files have yet been changed | This Task record |
+| 2026-12-12 | ChatGPT | Created ADR-IDE-002 recording the Owner-directed repository split and opened [ai-pm PR #59](https://github.com/Idevance/ai-pm/pull/59); inspected frontend manifest, lockfile, workflow, Vditor script, Docker config and repository instructions | PR #59 head `2a367635517674813ef0e7016343dc6804690dcc`; source baseline remains `d01825638e0f21520191ca31239a2a37263ba281` |
+| 2026-12-12 | ChatGPT | Attempted to establish a local Git remote connection for history-preserving extraction; environment DNS/network cannot resolve `github.com`, so no clone/filter/push or destination write was performed | `git ls-remote https://github.com/Idevance/ai-pm.git HEAD` failed: `Could not resolve host: github.com`; migration is blocked pending execution in a network-enabled local client |
 
 ## 10. Status log
 
 - 2026-12-12: Created as **In Progress / Authorized**. Owner explicitly selected a separate frontend repository and directed continuation. Authorization is limited to extraction, local validation, a reviewable ADR update and evidence/documentation; source deletion, CI activation, release and deployment remain excluded.
+- 2026-12-12: Transitioned to **Blocked / Authorized** after the Git remote could not be reached from the current execution environment. ADR-IDE-002 is documented in [ai-pm PR #59](https://github.com/Idevance/ai-pm/pull/59); source and destination repositories remain unchanged by migration. Resume when the authorized local client can access both Git remotes.
 
 ## 11. Completion / closure
 
