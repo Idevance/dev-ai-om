@@ -649,9 +649,9 @@ Add to the existing V1/V1.1 matrix:
 
 ## N. V1.2 review gate and non-authorization
 
-V1.2 is a remediation proposal for DEV-REVIEW-018, not a self-approved closure. It requires a genuinely separate reviewer to assess F-7, F-8 and F-9, with special attention to whether the proposed Windows/Linux capability boundaries can be implemented and tested on the declared supported filesystems.
+V1.2 was reviewed through DEV-REVIEW-020 by direct GitHub access at the Owner's direction. That review is a coordinating-assistant review, not independent sign-off. V1.3 supersedes the V1.2 design review gate for the bounded F-10/F-11 remediation. A direct-access coordinating review of the exact V1.3 blob is the current design-verification step; it must not be described as an independent review.
 
-No existing Runner is claimed to meet these capabilities. Until platform evidence exists, resources that cannot prove mutation exclusion and hard-link boundary completeness remain ineligible for automated cleanup.
+No existing Runner is claimed to meet these capabilities. Until platform evidence exists, resources that cannot prove mutation exclusion and hard-link boundary completeness remain ineligible for automated cleanup. The separate implementation/security gate still requires platform-specific evidence and independent security review before protocol freeze or implementation acceptance.
 
 No code, API/DB migration, wire protocol, protocol freeze, physical cleanup, TTL policy, merge, release or deployment is authorized by this revision.
 
