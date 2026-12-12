@@ -340,7 +340,7 @@ This confirmation is a design/contract decision only. It does not freeze the wir
   - `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
   - `docs/governance/feature-development-workflow.md` blob `00c3b5c0584f7e4eaa465d59206f2b776b337328`
 - `DEV-DECISION-PACKAGE-006` blob `438c6f0a5753054a3fe97d01255a298225003c4b` (Owner-approved lifecycle decisions)
-- `DEV-DECISION-PACKAGE-007` current blob `65ae1ddb68059fdb6ae9cf34d5246d259c583e64` (Owner-approved OR-01…OR-09)
+- `DEV-DECISION-PACKAGE-007` consulted blob `65ae1ddb68059fdb6ae9cf34d5246d259c583e64` at candidate preparation; the current record is blob `a384890a75abe462869b4a01d1a7f2b7258b835e` after a governance-wording clarification that did not change OR-01…OR-09 semantics.
 - `DEV-TASK-014 V1.3.1` approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`
 
 ### Current implementation repositories
