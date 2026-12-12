@@ -72,7 +72,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 - Request/checklist: [DEV-REVIEW-019 — V1.2 Independent Review Request](../../docs/dev/reviews/DEV-REVIEW-019-dev-task-014-v1-2-independent-review-request.md)
 - Exact target: V1.2 blob `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`.
-- Review status: **Requested / not yet performed**. The coordinating assistant is not the independent reviewer; a genuinely separate reviewer identity/session is required.
+- Review status: **Not pursued per Owner direction**; closed as a separate-review handoff, not completed as independent sign-off. Direct-access coordinating reviews DEV-REVIEW-020/021 were used instead; they are not independent reviews.
 - Scope: closure of F-1…F-9, full authorization-to-cleanup lifecycle, Windows/Linux enforcement feasibility, filesystem/link/handle boundaries, crash recovery, and scenarios 1–47.
 - This handoff is read-only review preparation. No implementation, tests, host operations, protocol freeze, physical cleanup, merge, release or deployment occurred or is authorized.
 
