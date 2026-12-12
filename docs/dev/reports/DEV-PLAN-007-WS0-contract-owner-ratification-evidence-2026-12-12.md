@@ -1,10 +1,10 @@
-# WS-0 Contract Owner Ratification — Cross-Repository Evidence and Gap Register
+# WS-0 Cross-Repository Evidence and Gap Register — Historical Five-Boundary Snapshot
 
 - Date: 2026-12-12
 - Parent: [DEV-PLAN-007](../plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Owner decision: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Owner-approved design source: [WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
-- Status: **Read-only evidence review complete for the inspected source set; contract-owner ratification NOT obtained**
+- Status: **Historical read-only source snapshot; superseded five-owner ratification model; unified Owner cross-repository confirmation pending**
 - Authorization: Documentation/evidence mapping only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. Executive disposition
