@@ -4,8 +4,9 @@
 - Parent: [DEV-PLAN-007](DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Unified confirmation record: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Response aid: [WS-0 统一 Owner 确认材料](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
+- Exact logical contract candidate: [WS-0 V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)
 - Evidence register: [WS-0 跨仓库证据报告](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
-- Status: **V1.3.1 文本已获 Owner 批准；组件证据已刷新；统一跨仓库契约确认待完成**
+- Status: **V1.3.1 文本及 OR-01…OR-09 决策已获 Owner 批准；V0.1 逻辑契约候选已形成；统一确认待完成**
 - Governance: **Idevance 为一人公司；唯一人类 Owner 拥有最终确认权。无需五名组件负责人、五份签署或独立人员任命。**
 - Authorization: 文档和只读证据整理。无外部通知、代码实现、API/DB 变更、测试执行、主机操作、物理清理、协议冻结、合并、发布或部署授权。
 
@@ -69,7 +70,7 @@
 - R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据；Job Object/cgroup 只证明进程 containment，阻塞 WS-3/WS-4 破坏性实现。
 - OR-03：独立 SEM release-completion evidence 尚未实现；当前 SEM 仍返回 202 + `release_requested`，AI-PM `sem_released_at` 仍记录 request disposition。
 - 其余 R-3…R-16 与场景 56–67：按 V1.3.1 追踪。
-- **无五方人事指派待办。** 待办是完成证据映射并提交唯一 Owner 统一确认。
+- **无五方人事指派待办。** 五个组件边界只承担技术证据责任。V0.1 已收敛 OR-01/02/05/06/07 的逻辑契约细节；新增细化仍待唯一 Owner 确认。
 
 历史说明：旧版矩阵中的“五个 contract-owner 任命/签署”流程已由 Owner 的一人公司治理决定取代；保留五个技术边界，不保留五个审批岗位。
 
@@ -84,6 +85,6 @@
 | Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
 | Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
 
-精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。
+精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。逻辑契约候选为 [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `5ae291595191a0b611f3433312a0feb937ebe9e3`，blob `cf0948678c2f7ab4c18c0869123452e1d8beac5e`。
 
 **证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
