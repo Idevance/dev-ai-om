@@ -125,7 +125,7 @@ Each criterion should identify:
 
 Distinguish implementation success, test execution, test pass, CI pass, runtime reproduction and independent acceptance. A compile-only result must not be reported as a passing integration test.
 
-### 2.9 vidence Requirements
+### 2.9 Evidence Requirements
 
 Require enough evidence for an independent reviewer to reproduce or assess the result:
 - repository, branch, exact HEAD and worktree state;
@@ -138,7 +138,7 @@ Require enough evidence for an independent reviewer to reproduce or assess the r
 
 Redact credentials, tokens, private keys, connection-string secrets and personal data. Never include secrets in logs or reports.
 
-### 2.10 elivery Report
+### 2.10 Delivery Report
 
 Specify a predictable report structure. At minimum:
 
@@ -179,7 +179,7 @@ Use one of:
 
 A Harness may report its execution status, but must not self-approve a formal review, architecture decision, authorization change or human final acceptance.
 
-### 2.2 Follow-up Workflow
+### 2.11 Follow-up Workflow
 
 State what happens after submission:
 - who receives the report;
