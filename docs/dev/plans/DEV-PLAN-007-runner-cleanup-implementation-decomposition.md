@@ -167,7 +167,7 @@ WS-3 and WS-4 may proceed in parallel only after shared contracts and preservati
 
 ## 5. Registered execution Tasks — Proposed / Not Authorized
 
-Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only. DEV-TASK-056 is In Progress under bounded documentation/read-only evidence authorization; DEV-TASK-057…063 remain Proposed / Not Authorized. No Agent has been assigned or dispatched.
+Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only. DEV-TASK-056 is In Review for Owner Task acceptance (the unified WS-0 logical contract is Owner-confirmed on the exact V0.2 blob, with conditions C-1…C-5); DEV-TASK-057…063 remain Proposed / Not Authorized. No Agent has been assigned or dispatched.
 
 | Workstream | Task | Scope | Suggested accountable component |
 |---|---|---|---|
@@ -218,13 +218,19 @@ Any change to resource scope, authorization authority, SEM release proof, preser
 
 [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md) was created at commit `d90e304e1596237c9962f34f72398d3476ddb5d0`.
 
-Disposition: **Evidence mapping in progress; unified Owner confirmation pending**. The identity register, lifecycle crosswalk, message/event inventory and component-to-proof matrix are recorded against exact source blobs from AI-PM, SEM, Windows Runner and Linux Runner.
+Disposition (as of 2026-12-12; superseded by §10): **Evidence mapping in progress; unified Owner confirmation pending**. The identity register, lifecycle crosswalk, message/event inventory and component-to-proof matrix are recorded against exact source blobs from AI-PM, SEM, Windows Runner and Linux Runner.
 
 Critical discrepancy: AI-PM's current `sem_released_at` is set after the Platform release request returns `Ok` or `NotFound`; its migration comment describes Platform confirmation of release to SEM. It is not authoritative proof that SEM has completed a bound execution release, and it is not proof that a Runner cleanup resource is safe to delete. The SEM draft separately models `execution.release_status` and `execution.unbound_release_applied`. The exact OR-03 release-completion predicate must be implemented and evidenced before release completion can gate cleanup eligibility; legacy `sem_released_at` remains request disposition only.
 
 Other unresolved evidence items include the OR-03 implementation, Git internal-state/topology coverage (DEV-REVIEW-023 R-1), Windows/Linux platform capability proof (R-2), and the bounded contract amendments R-3…R-16.
 
 No code, schema, tests, host operations, physical cleanup or protocol freeze occurred. WS-1/WS-2 remain contract analysis only; WS-3/WS-4 implementation remains blocked.
+
+## 10. WS-0 contract confirmation — 2026-12-13
+
+The Owner confirmed [WS-0 Unified Cross-Repository Logical Contract V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`, blob `b355709406893c0fbb660725bf14de9729b74c3f`) as the unified WS-0 logical contract baseline, with conditions C-1…C-5. Review chain: DEV-REVIEW-024 CHANGES_REQUIRED on V0.1 → Owner ACCEPT WITH CHANGES → V0.2 → DEV-REVIEW-025 PASS WITH FOLLOW-UP → Owner ACCEPT with conditions. Record: [DEV-DECISION-PACKAGE-007 §6](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md).
+
+Disposition update: **Unified logical contract Owner-confirmed (with conditions); DEV-TASK-056 In Review for Owner Task acceptance; not a protocol freeze.** The gates retained in V0.2 §10 remain open, including OR-03 release-completion evidence, R-1 Git preservation and R-2 platform capability. FU-1…FU-5 textual fixes and their re-review are due before any WS-1/WS-2 implementation authorization. This confirmation authorizes no implementation, migration, test, host operation, physical cleanup, merge, release or deployment.
 
 
 ## 10. WS-0 Owner Resolution Package prepared — 2026-12-12
