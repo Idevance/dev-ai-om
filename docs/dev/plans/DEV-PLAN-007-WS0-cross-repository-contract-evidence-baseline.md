@@ -9,7 +9,7 @@
 - Authorization: Documentation and contract analysis only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
 ## 1. Purpose and disposition
-**Latest evidence:** [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md), [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md) and [V0.1 unified logical contract candidate](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md). The five component boundaries are evidence dimensions; one Idevance Owner makes the unified contract decision.
+**Latest evidence:** [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md), [component evidence matrix](./DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md)（CHANGES_REQUIRED → Owner ACCEPT WITH CHANGES）and the [V0.2 unified logical contract candidate](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)（commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`；bounded revision of [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`). The five component boundaries are evidence dimensions; one Idevance Owner makes the unified contract decision.
 
 
 This document maps the accepted DEV-TASK-013/014 design baseline against current AI-PM, SEM, Windows Runner and Linux Runner contracts and source evidence.
@@ -73,7 +73,7 @@ The names below are semantic identities, not interchangeable aliases. Reuse of t
 
 ### 3.1 Resource identity model — Owner-approved logical shape, not wire-frozen
 
-The minimum semantic identity and cross-repository message lifecycle are consolidated in [WS-0 unified logical contract candidate V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md); the following remains the concise baseline summary.
+The minimum semantic identity and cross-repository message lifecycle are consolidated in [WS-0 unified logical contract candidate V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)（V0.1 的有界修订，pending follow-up review + Owner confirmation）; the following remains the concise baseline summary.
 
 The minimum semantic identity is:
 - resource_kind
@@ -242,7 +242,7 @@ This is a source-document audit, not a build, test, runtime, filesystem or host-
 
 WS-0 may be marked **Contract Baseline Ratified** only when all of the following exist:
 
-- One reviewed canonical identity register with issuer, type, uniqueness scope, lifecycle and persistence owner for every ID, as consolidated in [WS-0 unified cross-repository logical contract candidate V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md).
+- One reviewed canonical identity register with issuer, type, uniqueness scope, lifecycle and persistence owner for every ID, as consolidated in [WS-0 unified cross-repository logical contract candidate V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md).
 - One state/event crosswalk with no semantic alias between Task/Run, SEM Execution, Runner process and cleanup resource.
 - An explicit, evidence-backed SEM release completion predicate; request acceptance and process/resource release are not conflated.
 - A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM; the exact logical candidate is V0.1 and remains pending Owner confirmation.

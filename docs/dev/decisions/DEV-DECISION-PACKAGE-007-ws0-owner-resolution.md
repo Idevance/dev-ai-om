@@ -104,4 +104,4 @@ Any implementation, migration, test execution, host operation or destructive act
 3. Submit one unified cross-repository contract revision to the Owner for confirmation.
 4. Track Windows/Linux platform capability evidence and independent security review separately from Owner confirmation.
 5. Keep protocol freeze, implementation authorization, schema/API migration, destructive testing, host operations, physical cleanup, merge, release and deployment behind their own explicit gates.
-6. Consolidate OR-01/02/05/06/07 into one exact logical cross-repository contract candidate for unified Owner confirmation; the current candidate is [V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md).
+6. Consolidate OR-01/02/05/06/07 into one exact logical cross-repository contract candidate for unified Owner confirmation; the current candidate is [V0.2](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (bounded revision of [V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES, pending follow-up review).

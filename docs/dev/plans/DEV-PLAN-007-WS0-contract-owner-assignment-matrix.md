@@ -4,7 +4,7 @@
 - Parent: [DEV-PLAN-007](DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Unified confirmation record: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Response aid: [WS-0 统一 Owner 确认材料](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
-- Exact logical contract candidate: [WS-0 V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)
+- Exact logical contract candidate: [WS-0 V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (bounded revision of [V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 / Owner ACCEPT WITH CHANGES)
 - Evidence register: [WS-0 跨仓库证据报告](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Status: **V1.3.1 文本及 OR-01…OR-09 决策已获 Owner 批准；V0.1 逻辑契约候选已形成；统一确认待完成**
 - Governance: **Idevance 为一人公司；唯一人类 Owner 拥有最终确认权。无需五名组件负责人、五份签署或独立人员任命。**
@@ -85,6 +85,6 @@
 | Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
 | Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
 
-精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。逻辑契约候选为 [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `94059099d9b7e2f5d4703da4772d7872d8254551`，blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`。
+精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。逻辑契约候选（当前）为 [V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)（commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`，DEV-REVIEW-024 / ACCEPT WITH CHANGES 的有界修订）；其修订基础 [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` 保持不动。
 
 **证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
