@@ -10,7 +10,7 @@
 - Execution Links: None — not dispatched
 - Result Directory: `result/DEV-TASK-056/` — 仅在产生需归档的执行证据时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 exact text Owner-approved blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current decision-record blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`, commit `29a7f6f4de65ce458a0ddb75e73114f33a8bc55a`); DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
+- Source baseline: DEV-REVIEW-023 exact target V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`; V1.3.1 exact text Owner-approved blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-REVIEW-024 exact V0.1 target blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` and Owner disposition ACCEPT WITH CHANGES; V0.2 candidate commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`, blob `b355709406893c0fbb660725bf14de9729b74c3f`; DEV-DECISION-PACKAGE-006/-007; dev-ai-om main
 
 ## 1. Objective
 
@@ -38,7 +38,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - Governing design: [V1.3 historical approved baseline](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md) and [V1.3.1 Owner-approved bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md).
 - Independent review: [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md), reviewed exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`.
 - Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) and [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). OR-01…OR-09 technical semantics remain unchanged.
-- Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [V0.1 unified logical contract candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
+- Cross-repository evidence: [WS-0 baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md), [component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md), [V0.1 historical candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md), [V0.2 current bounded candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md), [response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md), [interim source reconciliation](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
 - V1 physical cleanup scope remains Run Worktrees and Runner execution directories only; Repository caches/mirrors remain excluded.
 - Unknown or unsupported safety evidence means retain/refuse. A clean `git status`, HTTP 202, transport ACK or process-empty observation alone is not sufficient proof.
 
@@ -46,7 +46,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 
 1. Unified WS-0 component evidence matrix for all five technical boundaries, with exact source revisions.
 2. V1.3.1 bounded amendment mapping DEV-REVIEW-023 R-1…R-16 and acceptance scenarios 56–67.
-3. One consolidated Owner confirmation package recording the Owner's disposition of the exact V0.1 logical cross-repository contract candidate.
+3. One consolidated Owner confirmation package recording the Owner's disposition of the exact V0.2 logical cross-repository contract candidate, after the required independent follow-up review.
 4. Updated WS-0 baseline, response aid, interim report correction, Task Register and Status Board.
 
 ## 6. Acceptance criteria
@@ -54,8 +54,11 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - [ ] Every invariant maps to one technical authority, enforcement point, evidence producer and observable proof; unresolved conflicts remain explicit.
 - [x] DEV-REVIEW-023 findings R-1…R-16 and scenarios 56–67 are traced to the Owner-approved V1.3.1 text.
 - [x] Exact source blob/commit references are recorded for the current targeted five-boundary refresh; unsupported capabilities are not described as implemented.
-- [x] One exact V0.1 logical cross-repository contract candidate has been produced, with OR-01/02/05/06/07 identity, lifecycle, event, ordering, consume and reconciliation semantics consolidated; candidate refinements remain pending Owner confirmation.
-- [ ] The single Owner's unified cross-repository contract confirmation is recorded. The Owner has approved V1.3.1 text and OR-01…OR-09 decision baseline; V0.1 refinements and implementation gaps remain explicit.
+- [x] One exact V0.1 candidate was produced and dispositioned ACCEPT WITH CHANGES; its blob remains preserved as historical evidence.
+- [x] Exact V0.2 bounded candidate produced at commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`, blob `b355709406893c0fbb660725bf14de9729b74c3f`; UC-1…UC-12 mapped in §14, none rejected.
+- [ ] Independent follow-up review of V0.2 against the exact V1.3.1 normative text and DEV-REVIEW-024 §5 pass conditions is complete and recorded.
+- [ ] The single Owner's unified cross-repository contract confirmation is recorded against the exact V0.2 blob after follow-up review.
+
 - [x] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
 - [x] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
 
@@ -96,6 +99,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - 2026-12-13: Authoring control session prepared the bounded V0.2 revision at commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef` ([V0.2 file](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)). All twelve findings UC-1…UC-12 incorporated with a finding→section mapping in its §14; none rejected. Added the normative priority/superset clause over V1.3.1; restored the two missing §A.1 consume checks; adopted §O.2/§L.1 reservation and same-transaction issuance semantics (with the OR-06 source-row clarification recorded); renamed the identity message family to the approved V1.3.1 §V/§U.4 names with one disclosed new name (`resource.registered`); aligned reconciliation with §U.4 joint-evidence criteria, the §U six-step procedure and defined coordinator roles; restored the pre-destruction handle-relative re-check; defined the SEM-relay producer trust rule, per-attempt/journal stream partition with sealed-stream/replay-identity rules and advisory non-blocking events; added the R-14 freshness-refusal gate and the relay-authentication runtime gate to §10; added the new-resource vs new-generation criterion and the never-registered-resource rule. V1 scope, authority split and all previously listed unresolved gates preserved; V0.1 blob untouched; pointer surfaces updated in one commit. **V0.2 is pending DEV-REVIEW-024 follow-up review and is NOT yet an Owner confirmation target; WS-1…WS-7 implementation, protocol freeze and destructive gates remain closed.**
 
 - 2026-12-13: Control-session completion pass (after independent cross-check of V0.2's normative citations against V1.3.1 blob `f96b8b4f…`) closed the two pointer surfaces left out of the single pointer-sync commit: the [response pack](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md) confirmation target now points to the V0.2 exact commit/blob as a pending target (new §10; V0.1 round retained as provenance with its ACCEPT WITH CHANGES disposition), and the evidence-baseline ratification bullet that still named V0.1 was corrected. V0.2 content commit remains `98b048ed3e8aae65519f4a7b5e0375c2340dceef` — no V0.2 content change; V0.1, DEV-REVIEW-024, V1.3.1 and the decision packages untouched. All implementation, protocol-freeze and destructive gates remain closed.
+- 2026-12-13: Current control session reloaded the cognition indexes and governance workflow, verified V0.2 and DEV-REVIEW-024, and refreshed this Task's canonical target from V0.1 to V0.2. V0.2 remains **Proposed / pending independent follow-up review**; this session did not claim independent review or Owner confirmation. The V0.1 ACCEPT WITH CHANGES disposition remains historical and applies only to V0.1 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`.
 - 2026-12-12: Owner approved the exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. This accepts the bounded design amendments, not protocol freeze or implementation.
 - 2026-12-12: Refreshed default-branch source evidence at ai-pm `master@515e2d1c`, SEM `main@73e64369`, Windows Runner `main@1203a074`, Linux Runner `main@59380b34`. Current findings and exact file blobs are recorded in the interim report §§8–9 and component evidence matrix §6. OR-03 remains unimplemented; R-1 preservation capability and R-2 Windows/Linux mutation-exclusion/handle-descriptor non-escape remain unproven.
 - 2026-12-12: Prepared non-destructive Windows/Linux capability evidence plan [DEV-PLAN-007-R2](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md), with explicit Windows and Linux evidence matrices. No tests, probes, host operations, source changes or filesystem mutations were executed.
