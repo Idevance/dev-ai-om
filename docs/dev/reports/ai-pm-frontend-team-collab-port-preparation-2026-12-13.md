@@ -129,3 +129,62 @@
 因此，路径层面的全量迁移已完成；剩余工作是 40 个差异文件的逐项审查、保留目标仓库独有的 FSR/独立化改造，以及 TEAM-COLLAB 最终 API 契约收敛。此前“17 个核心文件”只表示 TEAM-COLLAB 契约移植清单，不表示整个前端迁移范围或缺失路径数量。
 
 详细文件清单与后续执行规则见：[ai-frontend → ai-pm-frontend 全量迁移盘点](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/reports/ai-frontend-to-ai-pm-frontend-full-tree-inventory-2026-12-13.md)。
+
+
+## 8. 最终执行拆分与验收门槛（本节优先于早期单一实施计划）
+
+本报告原有 §4 是 **TEAM-COLLAB 契约适配计划**，不是全量前端迁移计划。现将整体工作明确拆为两个可分别跟踪、最终共同验收的工作流。
+
+### Workstream A — 全量前端迁移核对（不依赖 PR #55 合并）
+
+**目标**：确认旧 `ai-frontend/` 的有效应用能力已由独立仓库承载，且迁移没有静默丢失或覆盖目标仓库新增能力。
+
+- 历史源锚：`Idevance/ai-pm@3b77345739ae92ae43459f151d8026ccc079e078:ai-frontend/`。
+- 已知路径事实：1,230 个源文件路径全部存在于目标基线；1,190 个 blob 相同；40 个同路径 blob 不同；目标另有 40 个独有文件。
+- 不得整体覆盖或重新复制 1,230 个文件；路径存在不等于功能等价，blob 不同也不自动意味着目标实现错误。
+- 对 40 个差异文件逐项记录处置：`Port`（源端有效行为迁入）、`Adapt`（适配独立仓库架构）、`Retain`（保留目标实现）、`Replace`（由目标侧等价实现替代）、`Drop`（有证据说明不再需要）。
+- 每个 `Drop` 必须记录理由和受影响行为；不得因旧目录在后端仓库被删除、PR diff 未显示或文件路径已存在而默认丢弃。
+- 保护全部 40 个目标独有文件；特别核对 FSR Standalone/Connected 隔离、task-core/runtime、独立仓库边界、Docker/build、E2E、CI 暂停保护。
+- 对完整应用面做覆盖确认：routes、stores、components、styles、locales、assets、scripts、build/release、unit tests、E2E。无需逐字节复制，但每项有效能力必须能映射到目标实现或有明确 Drop 理由。
+
+**Workstream A 验收**：
+1. 40/40 差异文件都有逐文件 disposition、理由和证据链接。
+2. 40/40 目标独有文件仍存在；相关独立化功能与测试未回归。
+3. 全量应用能力清单无未解释缺口；未知项显式登记，不可标记完成。
+4. 在目标仓库当前 HEAD 执行并记录 typecheck、unit tests（文件/用例数量）、lint、build，以及相关前端 Playwright；任何未执行项标记为 Not Run，不得计为通过。
+5. 真实后端 E2E 单列，记录环境和精确 backend SHA；未执行不得声称端到端通过。
+
+### Workstream B — TEAM-COLLAB 后端契约适配（依赖 PR #55 合并）
+
+**目标**：完成原 §2/§3/§4 的字段级契约适配与 17 个文件范围的改造。
+
+- PR #55 合并前不实施依赖最终 API 形状的代码改动；可以进行 Workstream A 的只读差异审查。
+- 合并后重新 fetch 后端与前端；记录 backend merge commit SHA 和 frontend implementation base SHA。
+- 以实际 merge commit 重新核对 Project create/list、Team membership、Product create/read、错误码、权限谓词；不得仅凭 PR head 假定最终契约未变。
+- 若合并后的实现与本报告字段映射有任何差异，先更新契约映射和测试，再实施对应代码；触发 stop condition 时停止受影响的契约改动。
+- 维持 §3 的 Project Team 选择、Team Product 创建者即首位 Owner、Team-wide 读取等业务要求，但最终以合并后源码为契约事实源。
+
+**权限语义硬约束**：
+- 不得将 Tenant Owner 角色当成 owning Team 的 Team Owner 或 active Team membership。
+- 不得将 `team_role` 字段名当作真实 Team membership/Team role 证据；必须追踪其服务端来源和语义。
+- Product 创建放行条件以服务端 TrustedHuman + owning Team active human membership 为准；前端不得用 Tenant Owner 角色代替。
+- Product Owner / Project Member 是责任记录，不是 Team-wide 人类读取授权来源。
+- 非成员/跨租户资源不可见的 404 语义必须与最终后端一致；不得把 404 误映射成普通 403 权限受限态。
+
+**Workstream B 验收**：
+1. Project 创建始终提交用户明确选择或唯一可用 Team 的 `team_id`；零 Team 不发请求，多 Team 不静默猜选。
+2. Product 创建不再提交 `first_owner_principal_id`，active Team 人类成员不受 Owner-only UI 门控。
+3. Project / Product 类型、列表、详情、错误处理与最终 backend merge SHA 一致。
+4. en / zh-CN 文案与测试覆盖所有新状态和权限边界。
+5. 原 §3 的文件改造和 §4 的 12 项测试证据逐项关闭；必要时按实际 diff 扩展，不得机械限定在 17 个文件。
+
+### 联合完成定义
+
+- Workstream A 与 B 分别报告状态，不得互相代替。
+- 可以出现 `Migration Audit Complete` 但 `TEAM-COLLAB Compatible` 未完成的中间状态。
+- 只有 A、B 均通过，且完整前端验证证据齐全，才可声明前端迁移与 TEAM-COLLAB 适配完成。
+- Draft PR 的创建/合并权限仍按 Owner 指令执行；本报告本身不构成实现授权或合并授权。
+
+### 对早期段落的解释
+
+§3 的“17 文件”是 TEAM-COLLAB 契约差异清单，不是完整迁移文件清单；§4 的九步是 Workstream B 的实施计划。此前“43 个 ai-frontend diff 文件仅供语义参考”的描述已被 §1、§5、§7 的全量源树事实取代，不得再据此把完整源树降格为仅参考材料。
