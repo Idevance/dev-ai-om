@@ -76,7 +76,7 @@ ai-frontend/src/views/settings/team/products/ProductsListView.test.ts
 ai-frontend/src/views/settings/team/products/ProductsListView.vue
 ```
 
-This exclusion is a repository-boundary decision, not a decision to discard the work. The frontend port is tracked separately in [ai-pm-frontend issue — TEAM-COLLAB frontend contract port](https://github.com/Idevance/ai-pm-frontend/issues).
+This exclusion is a repository-boundary decision, not a decision to discard the work. The frontend port is tracked separately in [ai-pm-frontend issue — TEAM-COLLAB frontend contract port](https://github.com/Idevance/ai-pm-frontend/issues/5).
 
 ## 3. Backend content that must survive integration
 
