@@ -1,6 +1,6 @@
 # DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit
 
-- Status: **In Progress**
+- Status: **In Review** — audit executed and delivered; independent/expert review and Owner acceptance pending
 - Authorization: **Authorized** — read-only source/documentation audit only; no code, schema, migration, configuration or runtime changes
 - Last Updated: `2026-12-13`
 - Owner: Idevance Owner
@@ -11,7 +11,9 @@
   - `Idevance/mcp` — implementation baseline `main@ad43bff7ce5df25a3745b3de85cb8e7ccab7bd50`
   - `Idevance/dev-ai-om` — context baseline `main@2ea44a61357d990f3dee657a1114d8a545274221`
   - `colbymchenry/codegraph` — reference baseline `main@6b9839fe13e62d8ea2836f49dbd043b0ef05b398`
-- Execution Links: None — Harness dispatch has not yet occurred
+- Execution Links:
+  - Audit report: `result/DEV-TASK-064/codegraph-tag-feasibility-audit-2026-12-13.md` (archived at mainline `8a4b911d6a0a9e1478b4c027ed1e1d0613251e9e`, 2026-12-13)
+  - Result index: `result/DEV-TASK-064/README.md`
 - Result Directory: `result/DEV-TASK-064/` — coordinator-managed; executor must not write here
 
 ## 1. Objective
@@ -171,3 +173,4 @@ This is a static/read-only audit. No build or test execution is required unless 
 ## 9. Status log
 
 - 2026-12-13: Created as **In Progress / Authorized** following Owner instruction `go`; authorization is limited to the read-only audit described above. Harness dispatch and execution have not yet been confirmed.
+- 2026-12-13: Read-only audit executed in the Harness session against the pinned baselines (ai-pm `44bd2be6`, mcp `ad43bff7` cloned at HEAD=pinned, dev-ai-om `2ea44a6`, codegraph `6b9839fe`; origin/main had moved to `e821b01` with this task's registration — newer HEAD reported, pinned baselines retained per §4). Audit verdict **PASS**; feasibility verdict **partially feasible / conditional**. All three suggested API names verified real (`searchNodes`, `buildContext`, `getImpactRadius`); node IDs are position-sensitive (`sha256(filePath:kind:name:line)`) so tags must be name-based with query-time resolution; existing `pc/projc` external-endpoint relationships plus code-evidence records can carry a minimal tag model without schema migration; zero existing CodeGraph integration anywhere in Idevance. Scope compliance verified: no repository writes at execution time. Report archived to `result/DEV-TASK-064/` at mainline `8a4b911` by separate Owner instruction (GitHub transfer to expert review). Status → **In Review**; final review/acceptance remains pending and is not claimed.
