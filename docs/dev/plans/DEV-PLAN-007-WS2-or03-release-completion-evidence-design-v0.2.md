@@ -4,7 +4,7 @@
 - Revision: 有界 Owner 决策落实版；保留 V0.1 原文与 blob，不覆盖历史
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)（WS-2 / [DEV-TASK-058](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md)）
 - Status: **Proposed · Owner 有界设计处置已记录 · 待后续独立复核 · 非实现授权 · 未协议冻结**
-- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。V0.2 记录 Owner 对 V0.1 五项决策的处置并收敛 Phase A 设计边界；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
+- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。Owner 处置来源：[DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §8.1。V0.2 记录 Owner 对 V0.1 五项决策的处置并收敛 Phase A 设计边界；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
 - Governing decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §2 OR-03（Owner 批准语义，本文不得变更）；已确认契约 [V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（精确 blob `e16dd376…`，§9 OR-03 引用、§6 Inbox/排序规则）；[V1.3.1](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md)（blob `f96b8b4f…`，§4.1 gate 2）
 - Evidence baseline: `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`（2026-12-13 `git ls-remote` 复核，与 2026-12-12 中期对账一致）；`Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`（较 `515e2d1c` 仅新增 ADR-IDE-001 批准记录文档提交，相关源码 blob 未变，见配套核查报告 §2）
 - Companion report: [SEM V1 运行时能力核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)（含 bound/unbound 谓词与消息生命周期对照表、EA-2 影响分析）
