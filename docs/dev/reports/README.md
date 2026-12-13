@@ -5,6 +5,8 @@
 
 ## Reports
 
+- [ai-pm-frontend TEAM-COLLAB 移植只读准备报告（2026-12-13）](ai-pm-frontend-team-collab-port-preparation-2026-12-13.md) — 后端依赖检查：ai-pm PR #55 **OPEN 未合并**（HEAD `3b773457`）→ 按执行简报 §2 只做只读准备；字段级契约映射（`POST /v1/pm/projects` 必填 `team_id`、Product 创建 body 无 `first_owner_principal_id`、Team Product 读面 Team-wide 非成员 404、`GET /v1/pm/me` memberships 为 Team 选择数据源）+ FE `main@6fccd56` 17 文件不兼容清单 + 合并后实施计划与风险清单；PR #55 内 `ai-frontend/` 43 diff 属 PR #60 已删除历史树仅作参考；非实现授权。
+
 - [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。历史提交：[WS-2 OR-03 设计 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)；Owner 五项处置落实于 [V0.2](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（Proposed，待独立复核）。
 
 - [DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备，2026-12-13）](DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md) — ai-pm `master@3414acda`（较 `515e2d1c` 仅 ADR 文档提交）只读取证：Git adapter 仅服务准备路径（fetch+detach），V1.3.1 §S 七维度保留盘点 12 项词扫描全部 0 命中（对照词非零）；含覆盖矩阵、逐项差距、不可访问/未知/变化中内容的 fail-closed 映射与 Task Contract 草案；Owner 已接受调查结论并授权规格阶段，见 [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md)（Proposed，待独立复核）。
