@@ -93,4 +93,4 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 11. Completion / closure
 
-Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n
+Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
