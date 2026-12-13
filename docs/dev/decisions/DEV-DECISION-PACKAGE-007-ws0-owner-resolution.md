@@ -141,3 +141,31 @@ The two clarifications recorded in §6 — the OR-06 reservation row read per V1
 Seven P3 notes (DEV-REVIEW-026 N-1…N-7) are registered as non-blocking follow-ups. The unresolved gates retained in V0.3 §10 (OR-03, R-1, R-2, R-9, R-13, R-14, R-16, SEM-relay producer authentication, independent security review, protocol serialization) remain explicit blockers and are not waived.
 
 This confirmation does not freeze the protocol and does not authorize implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. Protocol freeze, platform capability sign-off, independent security review and each implementation workstream remain behind their own explicit gates.
+
+
+## 8. WS-2 / WS-5 有界准备审查处置 — 2026-12-13
+
+Owner reviewed the WS-2 / WS-5 bounded-preparation submissions delivered at `dev-ai-om` `a646fb0a0eb9` and records the following dispositions. These decisions are limited to design/documentation work and do not alter the V0.2/V0.3 unified logical contract, V1.3.1 approved baseline, or OR-01…OR-09 semantics.
+
+### 8.1 WS-2 / OR-03
+
+1. **Accept Phase A / Phase B separation.** Phase A is the unbound release-completion path end-to-end (SEM terminal event → authenticated delivery → AI-PM durable Inbox → immutable evidence projection → eligibility-gate consumption), independent of SEM 2.0. Phase B is the bound release-completion path with Runner process/containment-empty evidence and is blocked on SEM 2.0 dispatch/binding plus Runner integration. Phase A acceptance is not OR-03 full completion.
+2. **Accept `dispatch_fence_id` as a required Phase A design input.** SEM must atomically persist it with exact `release_id`, `execution_id` and dispatch-fence/request disposition; idempotent retries and replay must preserve the same value. This is a design requirement only. Schema/API/migration/runtime implementation remains unauthorized.
+3. **SEM protocol draft remains non-normative.** Draft `f7b96d5d` §7, §13.8, §13.9 and §13.10 may be used as bounded design references for release branching, event delivery/ACK, sequencing/gap handling and unbound-applied semantics. They do not become normative protocol text. OR-03 and confirmed V0.3 prevail on conflict. The JSON Schema draft `83664b08` is not a frozen wire schema.
+4. **D-05 / bound process proof is deferred.** D-05 remains DRAFT / CHALLENGE and is not selected or ratified. Phase B must return with WS-3/WS-4 platform capability evidence and a separate Owner decision. R-2 Windows/Linux probes remain unauthorized.
+5. **Authorize logical AI-PM callback/Inbox design only.** WS-1/WS-2 may document responsibilities, durable Inbox semantics, deduplication, conflict handling, producer stream ordering, gap/replay and ACK rules. Endpoint path, HTTP wire shape, DB tables/indexes, migrations and implementation are not authorized.
+
+The bounded design reconciliation is recorded in [OR-03 release-completion evidence projection design V0.2](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md). V0.1 remains unchanged as historical submission. V0.2 is Proposed and requires independent follow-up review; this Owner disposition does not freeze the protocol.
+
+### 8.2 WS-5 / R-1 Git preservation
+
+1. Accept the WS-5 R-1 evidence investigation report as the current bounded source finding for the inspected AI-PM Runner Git adapter baseline `master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`. The finding is limited to inspected paths and scan scope; it does not claim a complete repository-wide absence beyond that evidence.
+2. Authorize the next bounded **specification-only** stage: Git preservation capability specification, S1–S7 coverage matrix, capability declaration template, fail-closed mapping and acceptance-scenario mapping. Require explicit treatment of linked-worktree per-worktree admin metadata, common Git directory, shared object database, refs/reflogs, alternates and physical deletion-boundary overlap.
+3. [WS-5 Git preservation capability specification V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) is a Proposed draft for independent review, not an approved implementation baseline. Its creation does not authorize code, API/Schema, migration, tests, host operations or physical cleanup.
+4. Keep R-2 platform probes unauthorized. Keep Repository caches/mirrors outside V1 scope.
+
+### 8.3 Task lifecycle and continuing gates
+
+- DEV-TASK-058 and DEV-TASK-061 may proceed only within their bounded documentation/specification scope. Neither Task may be marked Completed from preparation or specification delivery alone.
+- Any implementation, API/Schema/migration, test execution that mutates a real filesystem, platform probe, host operation, physical cleanup, protocol freeze, merge, release or deployment requires separate explicit Owner authorization.
+- DEV-TASK-056 remains In Review until all outstanding Owner items, including N-4 and the OR-06 source-package disposition, are explicitly resolved and the WS-0 exit decision is recorded.
