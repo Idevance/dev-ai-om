@@ -5,7 +5,7 @@
 - Source: [DEV-PLAN-007 WS-0 Owner Resolution Package](../plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
 - Related baseline: [DEV-PLAN-007 WS-0 Cross-Repository Contract and Evidence Baseline](../plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Related governing decision: [DEV-DECISION-PACKAGE-006](DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
-- Status: **Owner-approved OR-01…OR-09 baseline; unified cross-repository logical contract confirmed 2026-12-13 (V0.2 exact blob `b355709406893c0fbb660725bf14de9729b74c3f`, with conditions — see §6)**
+- Status: **Owner-approved OR-01…OR-09 baseline; unified cross-repository logical contract confirmed 2026-12-13 — exact blob `e16dd37631edfba260c337c097b78c73672a7025` (V0.2 with conditions C-1…C-5 as implemented by the V0.3 bounded textual revision; see §6 and §7)**
 - Protocol status: **Not frozen**
 
 ## 1. Owner decision
@@ -104,7 +104,7 @@ Any implementation, migration, test execution, host operation or destructive act
 3. Submit one unified cross-repository contract revision to the Owner for confirmation.
 4. Track Windows/Linux platform capability evidence and independent security review separately from Owner confirmation.
 5. Keep protocol freeze, implementation authorization, schema/API migration, destructive testing, host operations, physical cleanup, merge, release and deployment behind their own explicit gates.
-6. Consolidate OR-01/02/05/06/07 into one exact logical cross-repository contract candidate for unified Owner confirmation; the current candidate is [V0.2](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (bounded revision of [V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES; Owner-confirmed 2026-12-13, see §6).
+6. Consolidate OR-01/02/05/06/07 into one exact logical cross-repository contract candidate for unified Owner confirmation; the confirmed text is [V0.3](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) (bounded textual revision of [V0.2](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md), itself a bounded revision of [V0.1](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES; V0.2 Owner-confirmed 2026-12-13 with conditions, see §6; V0.3 Owner-confirmed 2026-12-13, see §7).
 
 ## 6. Unified cross-repository contract confirmation — 2026-12-13
 
@@ -121,5 +121,23 @@ Review chain: V0.1 (blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`) → DEV-REV
 5. Platform capability sign-off and independent security review remain separate gates and are not implied by this confirmation.
 
 OR-01…OR-09 technical semantics are unchanged. Two clarifications form part of this confirmation and are to be reflected in the source wording at the next bounded revision: the OR-06 reservation row is read per V1.3.1 §O.2 (at most one non-terminal reservation per resource generation; terminal reservations are never reopened; a replacement is a new record with a new `reservation_id`), and the OR-05 message family comprises the names confirmed in V0.2 §3.4/§5.1, including `cleanup.hold_or_revoke`.
+
+This confirmation does not freeze the protocol and does not authorize implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. Protocol freeze, platform capability sign-off, independent security review and each implementation workstream remain behind their own explicit gates.
+
+## 7. Unified cross-repository logical contract — V0.3 bounded textual revision confirmation — 2026-12-13
+
+On 2026-12-13 the Idevance Owner recorded **ACCEPT** for [WS-0 Unified Cross-Repository Logical Contract V0.3](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md), exact blob `e16dd37631edfba260c337c097b78c73672a7025` at commit `7277c32e0929e5cc3be1164f1cabce6d3377cbff`, following [DEV-REVIEW-026](../reviews/DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md) (independent follow-up review, PASS).
+
+Review chain: V0.2 (blob `b355709406893c0fbb660725bf14de9729b74c3f`) → Owner ACCEPT with conditions C-1…C-5 → V0.3 → DEV-REVIEW-026 PASS → Owner ACCEPT.
+
+V0.3 is the bounded textual revision that implements the conditions attached to the V0.2 confirmation. With this confirmation the unified WS-0 cross-repository logical contract baseline reads as **V0.2 with conditions C-1…C-5 as implemented by V0.3 exact blob `e16dd37631edfba260c337c097b78c73672a7025`**:
+
+- C-1 (the atomic-consume same-generation reading), C-2 (`cleanup.hold_or_revoke` disclosure) and C-3 (new-resource vs new-generation criterion) are now part of the contract text.
+- C-4: the FU-3…FU-6 textual corrections are incorporated.
+- C-5: the FU-1…FU-5 textual revision is complete and has been re-reviewed (DEV-REVIEW-026 PASS). This satisfies the precondition that was placed before any WS-1/WS-2 implementation authorization; it is not such an authorization.
+
+The two clarifications recorded in §6 — the OR-06 reservation row read per V1.3.1 §O.2, and the OR-05 message family including `cleanup.hold_or_revoke` — are now reflected in the contract text (V0.3 §4.2 and §5.1). The OR-01…OR-09 wording in §2 of this package is unchanged.
+
+Seven P3 notes (DEV-REVIEW-026 N-1…N-7) are registered as non-blocking follow-ups. The unresolved gates retained in V0.3 §10 (OR-03, R-1, R-2, R-9, R-13, R-14, R-16, SEM-relay producer authentication, independent security review, protocol serialization) remain explicit blockers and are not waived.
 
 This confirmation does not freeze the protocol and does not authorize implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. Protocol freeze, platform capability sign-off, independent security review and each implementation workstream remain behind their own explicit gates.
