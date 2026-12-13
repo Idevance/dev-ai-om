@@ -25,12 +25,4 @@
 | [lmms](https://github.com/luqizheng/lmms) | LMMS SDK / service | main / public |
 | [smark-mcp](https://github.com/luqizheng/smark-mcp) | MCP server 与 AI-PM 工具集成 | main / private |
 
-GitHub 元数据已于 2026-12-12 核验 Idevance/ai-pm 与 Idevance/ai-pm-frontend 的存在性、默认分支和可见性。ai-pm-frontend 已于 2026-12-12 由 [DEV-TASK-053](../tasks/DEV-TASK-053-frontend-repository-extraction.md) 完成初始迁移（`main` 历史迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821`：296 个历史提交 1:1 迁移自 ai-pm@master `d0182563` 的 ai-frontend + 9 个迁移整理提交），同日完成独立复审（CHANGES_REQUIRED）整改 F-1～F-4：`main` 现为 `ea4939730d84f3423b9d9652210f0b8ba1698d73`（= 迁移 tip + 3 整改提交：pnpm@11.29.1 经 packageManager 固定 + corepack、基础镜像 build-arg 覆盖、Dockerfile install 层包源修复）。整改后实测：Docker 镜像构建 exit 0（buildx cross-builder + docker.1ms.run 镜像源；指令原文 `docker build --pull` 因 dockerd 爬速/Harbor HTTPS-EOF 缺陷本机不可行，已如实归档）；Node v24.16.0 + pnpm 11.29.1 五项本地验证全绿（unit 1439/1439）；默认 mock E2E（s02-ui）实测 14/14 skipped —— spec 自源仓库继承整体退役护栏，非环境阻塞；可移植历史验证器在全新 clone 上 296+9 全量核验 exit 0（含 4 个 lineage-collapse 精确集合断言）。证据见 [result/DEV-TASK-053/](../../result/DEV-TASK-053/README.md)。任务保持 In Review，**待第二轮独立复审**；其 CI（停放于 workflows-paused）、发布和部署均未核验/未启用。其余历史仓库元数据沿用 2026-12-07 的核验记录。以上不代表代码、CI、发布或部署已通过核验。
-
-## Maintenance Rules
-
-- 项目边界与仓库边界分开登记：一个 Project 可包含多个仓库；一个仓库不得因出现在此处就被视为已完成集成。
-- 默认分支 HEAD、Open PR、CI 和发布版本应在调查时实时核对；Draft PR 仅是提案/分支证据。
-- 各仓库正式架构和实现事实以其默认分支及正式发布为准。
-- AI-PM 与各项目之间的接口契约、依赖版本、验收和部署证据应链接到对应 Task / Requirement / Evidence。
-- 不因登记项目而授权跨仓库写入、合并、发布或部署。
+GitHub 元数据已于 2026-12-12 再次核验：`Idevance/ai-pm` 的迁移基线为 `d01825638e0f21520191ca31239a2a37263ba281`；ADR-IDE-002 合并提交为 `af83ff6fb291edd4c8924f75810e68bd79d57b8c`，随后前端源码清理 PR #60 已合并，当前 `master` 为 `515e2d1c30dd61e7642d45058529b6fb6e503d34`；私有仓库 `Idevance/ai-pm-frontend` 的 `main` 为 `ea4939730d84f3423b9d9652210f0b8ba1698d73`。前端仓库包含历史迁移 tip `66425e7a0539f6bc637e80b3459ab78af861d821` 及 3 个整改提交；296 个相关历史提交 1:1 映射、9 个迁移整理提交、F-1～F-4 整改及证据见 [DEV-TASK-053 result archive](../../result/DEV-TASK-053/README.md)。第三轮 F-4 独立复审建议 PASS（r4：RUN1/RUN2 exit 0、RUN3 exit 1、Git fatal exit 2、直接测试 10/10）；ADR-IDE-002 内容审查无阻塞，PR #59 已 squash merge（`af83ff6fb291edd4c8924f75810e68bd79d57b8c`），仅 supersede ADR-IDE-001 D2。迁移执行期间源仓 `ai-frontend/` 保持未改动；迁移验收后，源仓清理已由独立 PR #60 完成（删除旧 `ai-frontend/`、前端专属脚本/配置及旧前端 CI workflow，共 1,236 个文件、214,557 行）。当前边界：`ai-pm` 仅维护后端/API/业务逻辑/数据库/服务端运行时；`ai-pm-frontend` 独立维护 Vue 应用及前端工具链。DEV-TASK-053 迁移任务已 Completed；清理结果见 [frontend separation follow-up](../reports/ai-pm-frontend-separation-followup-2026-12-12.md)。Frontend CI 在独立前端仓库仍保持暂停；发布、包发布、部署及生产路由/密钥/权限变更仍需独立授权。

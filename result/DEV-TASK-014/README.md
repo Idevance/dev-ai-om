@@ -127,3 +127,40 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 - The alignment records SEM as the normal relay; opaque handle with online issuer lookup/atomic consume as the V1 default; AI-PM issuer-side transaction as the global consume point plus Runner durable journal; human approval for business exceptions/protected-work disposition only; conservative Git preservation capability levels; non-destructive disk admission throttling only; and Run Worktrees/Runner execution directories as the V1 resource scope (caches/mirrors excluded).
 - DEV-REVIEW-021 reviewed the preceding V1.3 blob `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`, not this post-approval wording-alignment blob. Exact-blob consistency review is therefore still required; DEV-REVIEW-021 remains a bounded design review of the prior blob and is not independent sign-off.
 - Task remains In Review. No protocol freeze, code/API/DB change, tests, host operations, physical cleanup, merge, release or deployment is authorized.
+
+
+## Cross-task consistency review — 2026-12-12
+
+[DEV-REVIEW-022](../../docs/dev/reviews/DEV-REVIEW-022-dev-task-013-014-owner-decision-consistency-review.md) returned **PASS** for exact DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. The review identified and corrected three stale historical-wording inconsistencies before the PASS. Review type: coordinating documentation consistency review, not independent security review, security certification or Windows/Linux capability validation. No protocol freeze or implementation authority is added.
+
+
+## Windows/Linux capability gap assessment — 2026-12-12
+
+[DEV-TASK-014 Platform Capability Gap Assessment](../../docs/dev/reports/DEV-TASK-014-platform-capability-gap-assessment-2026-12-12.md) records a read-only audit of current Windows Runner main, Windows Runner PR #12, Linux Runner main and AI-PM reclamation source. Neither platform demonstrates the full V1.3 cleanup contract. PR #12 is OPEN/unmerged and partial; Linux cgroup cleanup is process containment only; AI-PM reclamation remains metadata-only with legacy candidate-staging gaps. No source changes, tests or host operations were performed. This assessment does not authorize implementation or protocol freeze.
+
+
+## Implementation decomposition plan — 2026-12-12
+
+- Plan: [DEV-PLAN-007 — Runner Cleanup Implementation Decomposition](../../docs/dev/plans/DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
+- Commit: `0f6fd3c56b3d6614bcc7ecd93f6ded056de0b1f3`
+- Scope: AI-PM issuer/reservation, SEM relay/release evidence, Windows Runner, Linux Runner, content/Git preservation, cross-platform conformance/fault injection and independent security review.
+- Disposition: proposed planning artifact only. No implementation Task IDs were allocated or activated; no code, tests, host operations or physical cleanup occurred. Protocol freeze, merge, release and deployment remain unauthorized.
+
+
+## WS-0 cross-repository contract baseline — 2026-12-12
+
+- Artifact: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](../../docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Commit: `d90e304e1596237c9962f34f72398d3476ddb5d0`
+- Disposition: **Mapping complete / ratification blocked**.
+- Main finding: AI-PM `sem_released_at` currently records Platform confirmation of a release request to SEM (set after SEM port Ok or NotFound). It is not proof of SEM execution release completion and is not Runner process-empty or filesystem-cleanup evidence. The SEM draft defines separate release-status and unbound-release-applied events.
+- Additional unresolved contract items: resource ID/generation issuer; owner-generation/fencing semantics; cleanup claim/attempt identifiers; cleanup message/event transport; exact process-empty evidence; legacy mirror-ledger disposition.
+- Scope: read-only cross-repository source/document review. No code, migrations, tests, host operations, filesystem mutation, physical cleanup or protocol freeze.
+
+
+## WS-0 Owner Resolution Package — 2026-12-12
+
+- Artifact: [WS-0 Owner Resolution Package](../../docs/dev/plans/DEV-PLAN-007-WS0-owner-resolution-package.md)
+- Commit: `2f4227a616a75bb78a60a7905d249dcf21a0fa75`
+- Contains OR-01..OR-09 proposed resolutions with recommended disposition, authority boundary and acceptance evidence.
+- OR-08 reaffirms existing Owner-approved D14-7 scope; it is not a new decision request.
+- Status: **Proposed / Not approved**. WS-0 remains ratification blocked. No implementation authorization is implied.

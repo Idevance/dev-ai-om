@@ -1,0 +1,96 @@
+# DEV-TASK-058 — WS-2 SEM Cleanup Relay and Release-Completion Evidence
+
+- Task ID: `DEV-TASK-058`
+- Goal: `DEV-GOAL-001`
+- Type: IMPLEMENTATION + VALIDATION + REVIEW
+- Status: **In Progress · Bounded specification only (Owner 2026-12-13)**
+- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.2 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
+- Last Updated: `2026-12-13`
+- Owner: Idevance Owner (decision authority); coordinating role TBD
+- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（Proposed）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
+- Result Directory: `result/DEV-TASK-058/` — create only when durable execution artifacts are produced
+- Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
+- Source baseline: SEM `main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; `execution_api.rs@07022357`; `execution_api` tests `0c6c01ec`; event schema draft `83664b08`; protocol draft `f7b96d5d`; D-05 draft `2fcbce88`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`
+
+## 1. Objective
+
+Implement SEM's opaque cleanup relay and authoritative bound/unbound release-completion evidence projection without transferring cleanup authorization authority from AI-PM.
+
+## 2. Scope
+
+- Implement transport-neutral cleanup event relay with exact correlation identifiers and durable delivery/replay semantics.
+- Represent release request accepted, in progress, uncertain, terminal success and terminal failure as distinct states.
+- For bound release, correlate exact release_id, execution_id and binding_epoch with authenticated Runner process/containment-empty evidence.
+- For unbound release, require exact unbound_release_applied evidence correlated to dispatch_fence_id.
+- Enforce durable receiver inbox before ACK, producer-scoped ordering, deduplication and conflict handling.
+
+## 3. Non-goals
+
+- SEM must not issue, widen, consume or decide AI-PM cleanup authorization.
+- HTTP 202, transport ACK, NotFound or request acceptance must not count as release completion.
+- No filesystem inspection or cleanup execution in SEM.
+- No protocol/schema/code change before unified Owner confirmation of the exact WS-0 contract and separate authorization.
+
+## 4. Inputs and constraints
+
+- Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
+- Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
+- Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
+- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
+- The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
+- Current targeted source evidence: SEM release API/test implements request acceptance (HTTP 202, `release_requested`) and unbound release fencing/idempotency; the `execution.release_status` / `execution.unbound_release_applied` event family exists in non-normative draft schema/design only. No implemented callback producer/durable relay path or corresponding AI-PM release-completion consumer was observed. See [DEV-TASK-056 evidence report §§8.5 and 9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md).
+- V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
+- All unknown or unsupported cases fail closed; retain the resource.
+
+## 5. Deliverables
+
+1. SEM relay/release state implementation and contract docs.
+2. Durable replay/ordering/idempotency tests and bound/unbound release evidence tests.
+3. Exact source/CI evidence and result archive.
+
+## 6. Acceptance criteria
+
+- [ ] WS-0 exact event and release-proof contract confirmed by the single Owner; separate implementation/schema authorization exists.
+- [ ] Bound and unbound completion predicates match exact approved identities and authenticated evidence.
+- [ ] Request acceptance, uncertain, stale and failure outcomes cannot satisfy completion.
+- [ ] SEM remains opaque relay and does not become cleanup authorization authority.
+- [ ] Exact-head integration tests and independent review pass.
+- [ ] Evidence is linked to exact commits, PRs, test runs, documents or other durable artifacts.
+- [ ] Residual unknowns, limitations and follow-up work are explicit.
+
+## 7. Dependencies and risks
+
+- Dependencies: DEV-TASK-056; WS-1 shared contract; unified Owner confirmation of AI-PM/SEM/Runner event and release-proof semantics; separate Owner implementation authorization.
+- Risks / blockers: unified Owner contract confirmation, OR-03 release-completion implementation/evidence, and authorization boundaries; see stop conditions below.
+
+## 8. Authorization boundary
+
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.2 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
+- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, test execution, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 V0.2 design and logical callback/Inbox documentation only.
+- Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity; EA-2 的 SEM 派发/绑定通道依赖未在设计文档中显式化前，OR-03 设计不得宣称 bound 路径可实现。
+
+## 9. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
+| 2026-12-13 | Idevance Owner | Bounded preparation authorized: **仅 OR-03 设计 + SEM 运行时能力核查**（不修改代码/API/Schema；EA-2 登记为运行时前置约束） | DEV-TASK-056 状态日志（commit `b2097dd`）；DEV-REVIEW-027 §7 EA-2、§11 |
+| 2026-12-13 | Independent review session | 有界准备交付（sem `main@73e64369` 未移动；ai-pm `master@3414acda` 重核仅 ADR 文档提交）：① [OR-03 释放完成证据投影设计 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（Proposed，含六类释放事实、bound/unbound 谓词、AI-PM 侧证据投影逻辑模型、`sem_released_at` 保持现义、Phase A/B 分期）；② [SEM V1 运行时能力核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)（四类区分：已实现/设计未实现/依赖 SEM 2.0/运行时无法表达；`dispatch_fence_id` 运行时 0 命中；bound 分支当前不可达）；③ 谓词与消息生命周期对照表（设计文档 §6）；④ EA-2 影响（设计文档 §7）；⑤ Owner 决策项 5 条（设计文档 §9，含 Phase 分期、dispatch_fence_id 持久化授权、草案地位）。状态保持 In-bounded-preparation，不标 Completed | 本 Task 记录；reports 索引已登记 |
+
+## 10. Status log
+
+- 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
+
+- 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
+- 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
+
+- 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查，advisory PASS_WITH_FOLLOW_UP）一手证实 **EA-2 运行时前置约束**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305；`runner_api.rs@b3d0ecbc` L718；迁移 0001 L24），现有释放只走 unbound-fenced 分支；OR-03 的 bound 完成谓词在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 OR-03 设计 + SEM 运行时能力核查）**，不修改代码/API/Schema；EA-2 作为本 Task 的显式运行时前置。实现、测试执行、R-2 探针仍未授权。
+- 2026-12-13: 有界准备交付完成并推送：OR-03 设计 V0.1（Proposed，待 Owner 审查）+ SEM V1 能力核查报告。关键结论：释放**受理**已实现且带 fencing/幂等（unbound 分支有测试），但 8 态 release_status、unbound_release_applied 终端事件、事件投递/排序/ACK（`execution_event_sequence`、`409 EVENT_SEQUENCE_GAP`、先提交后 ACK）在运行时全部 0 实现；`infrastructure_state` 仅 `accepted`/`release_requested` 两态；stale 场景现为同步 412/409、无持久事实；`dispatch_fence_id` 仅存在于协议 crate 类型（`lib.rs@…` L505），运行时不持久化。EA-2 使 bound 分支（`execution_api.rs@07022357` L373-385）当前不可达。Task 状态不变（Proposed · Bounded preparation authorized）；OR-03 设计的批准与任何实现均需 Owner 单独决定。
+
+- 2026-12-13: Owner 审查 V0.1 后接受 Phase A/B 分期；确认 `dispatch_fence_id` 为 Phase A 必需设计字段但不授权 Schema/API 实现；限定 SEM Draft `f7b96d5d` §7/§13.8/§13.9/§13.10 仅作非规范性设计参考；D-05 延后 Phase B、不作机制选择；授权 AI-PM callback/Inbox 逻辑设计，不授权 endpoint/wire/DB/API 实现。处置记录见 DEV-DECISION-PACKAGE-007 §8.1。
+- 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选，增加 `execution_event_sequence` 与 V0.3 `producer_stream_id`/`producer_sequence` 映射、unbound fence 持久化语义和 Inbox 责任边界。待独立复核；Task 保持 In Progress（仅规格），未完成、未协议冻结。
+
+## 11. Completion / closure
+
+Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.

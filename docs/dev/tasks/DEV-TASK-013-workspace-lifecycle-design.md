@@ -8,7 +8,7 @@
 - Target: luqizheng/ai-pm architecture/development docs
 - Authorization: **Authorized** — Owner directive `推进` on 2026-12-12; design/documentation only in `dev-ai-om`; no implementation, runtime contract change, destructive Git/filesystem operation, cleanup, merge, release or deployment
 - Last Updated: `2026-12-12`
-- Execution Links: [Design V1 proposal](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../result/DEV-TASK-013/README.md); [Consolidated decision package](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Execution Links: [Design V1 proposal](../../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../../result/DEV-TASK-013/README.md); [Consolidated decision package](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 
 ## Objective
 
@@ -80,3 +80,5 @@ Any implementation must be separately planned and authorized after design review
 - 2026-12-12: Owner approved all six DEV-TASK-013 lifecycle decisions through [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), together with the seven dependent DEV-TASK-014 decisions and cross-task consistency rules. Design V1 updated to record the accepted baseline. This remains design/documentation authority only; no runtime contract, protocol freeze, implementation, tests, destructive operation, merge, release or deployment is authorized. Exact-blob consistency review is the current gate.
 
 - 2026-12-12: Following Owner approval of DEV-DECISION-PACKAGE-006, Design V1 wording was reconciled with the approved Git provisioning and branch-strategy choices (commit `e1a8ed6658ff588bda632ebf7f8c8d5490bd1e07`, blob `e6c5bf08fc805c438b8620fe5d9c38be2d966563`). Exact-blob cross-task consistency review remains pending; no implementation authority added.
+
+- 2026-12-12: Cross-task decision consistency review [DEV-REVIEW-022](../reviews/DEV-REVIEW-022-dev-task-013-014-owner-decision-consistency-review.md) returned PASS for exact DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. This is a coordinating documentation review, not independent security review or platform validation. Remaining security/capability gates and implementation authorization remain open.

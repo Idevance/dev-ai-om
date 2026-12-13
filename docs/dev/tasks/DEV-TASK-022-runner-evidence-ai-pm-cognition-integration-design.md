@@ -178,7 +178,7 @@ DEV-TASK-022 remains In progress. Implementation is blocked on upstream SEM/Runn
 
 ## Cross-repository gate plan — 2026-12-07
 
-Added [Cross-Repository Gate and Delivery Plan](../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md).
+Added [Cross-Repository Gate and Delivery Plan](../../plans/DEV-TASK-022-CROSS-REPOSITORY-GATE-AND-DELIVERY-PLAN.md).
 
 The plan decomposes the remaining path into SEM contract/R3, Linux and Windows clients, cross-platform interoperability, AI-PM real Run reconciliation, Delivery/Review/Human Acceptance, conditional evidence-transport and PC traceability extensions, ProjC source idempotency, quarantined cognition intake and independent closure.
 
@@ -187,7 +187,7 @@ It records entry criteria, exit evidence, repository ownership, cross-platform a
 
 ## Live gate evidence refresh — 2026-12-07
 
-Added [Live Cross-Repository Gate Evidence Ledger](../plans/DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md).
+Added [Live Cross-Repository Gate Evidence Ledger](../../plans/DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md).
 
 The refresh confirms identity-client progress on Linux and Windows feature branches with exact-head CI success, while both default branches remain unchanged and neither Runner repository has an open PR. These clients do not implement the SEM Data Channel (heartbeat/dispatch/telemetry); G2-L/G2-W remain blocked.
 

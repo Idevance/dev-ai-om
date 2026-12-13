@@ -8,7 +8,7 @@
 - Targets: luqizheng/ai-pm, luqizheng/smark-sem, luqizheng/smark-window-runner, luqizheng/smark-linux-runner, luqizheng/smark-mcp
 - Authorization: **Authorized** — Owner directive `go` on 2026-12-11; strictly read-only discovery and dev-ai-om task/report documentation only
 - Last Updated: `2026-12-11`
-- Execution Links: [Discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [result archive](../../result/DEV-TASK-012/README.md). Target repositories unchanged.
+- Execution Links: [Discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [result archive](../../../result/DEV-TASK-012/README.md). Target repositories unchanged.
 
 ## Objective
 

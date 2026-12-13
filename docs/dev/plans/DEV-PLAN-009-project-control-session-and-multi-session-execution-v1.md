@@ -208,17 +208,31 @@ If two executors need to modify the same authoritative document, source module, 
 
 ## 7. Required Task Execution Handoff structure
 
+Every dispatched Task must include a **Verification Baseline** as a mandatory, version-pinned part of the handoff. The baseline is prepared by the coordinator from authoritative project context and current repository/system evidence; it is not delegated to the executor to invent after dispatch.
+
+The baseline packet must include:
+- source baseline (repository/system, branch/ref, exact base SHA, PR/issue and worktree/environment state);
+- behavior baseline (current behavior, authoritative requirements/decisions/contracts and invariants to preserve);
+- test baseline (relevant existing tests, exact commands, known results/CI status, required services/fixtures and environment assumptions);
+- task-type-appropriate coverage matrix for normal, error, boundary, state/concurrency, permission/security, integration/contract, build/release and documentation/operation paths as applicable;
+- explicit exit criteria and evidence required for each applicable check;
+- known failures, residual risks, unverified assumptions, unknowns and provenance/date.
+
+Every coverage category must be marked Applicable or N/A with a reason. Task types must be tailored rather than forced through irrelevant checks. If the executor finds a stale, missing, contradictory or materially different baseline, it stops and reports instead of guessing or weakening the baseline. The coordinator reconciles changes; Owner approval is required when scope, behavior, risk, authorization or acceptance authority changes. Independent review uses the same pinned baseline and acceptance matrix. Newly discovered criteria are proposed as an explicit amendment or follow-up Task, not silently added mid-cycle. This rule is intended to prevent repeated dispatch/review/fix loops caused by incomplete initial acceptance criteria; it does not prohibit raising a reproducible critical safety or correctness defect.
+
+
 Every dispatch prompt should contain these sections or explicitly mark a section not applicable:
 1. **Task identity** — ID, title, type, Goal/Requirement/WorkPackage links.
 2. **Purpose and expected outcome** — why this work exists and what must be delivered.
-3. **Context packet** — repository instructions, KB/ProjC/PC references, decisions, design docs, relevant source files and exact revisions/SHAs actually consulted.
-4. **Starting state** — repository URL, branch/base/HEAD, PR/issue state, worktree expectations.
-5. **Scope and non-goals** — files/systems/actions in and out.
-6. **Authorization** — explicit source, allowed actions, prohibited actions and stop conditions.
-7. **Execution plan** — ordered steps, including preflight and post-change scope checks.
-8. **Acceptance criteria** — observable checks and required evidence per criterion.
-9. **Delivery report format** — required structured execution report.
-10. **Return instructions** — where/how to submit the report and which decisions must be escalated.
+3. **Verification Baseline** — pinned source, behavior/contract and test baselines; task-type-specific coverage matrix; exit criteria, evidence and known limitations.
+4. **Context packet** — repository instructions, KB/ProjC/PC references, decisions, design docs, relevant source files and exact revisions/SHAs actually consulted.
+5. **Starting state** — repository URL, branch/base/HEAD, PR/issue state, worktree expectations.
+6. **Scope and non-goals** — files/systems/actions in and out.
+7. **Authorization** — explicit source, allowed actions, prohibited actions and stop conditions.
+8. **Execution plan** — ordered steps, including preflight and post-change scope checks.
+9. **Acceptance criteria** — observable checks and required evidence per criterion.
+10. **Delivery report format** — required structured execution report.
+11. **Return instructions** — where/how to submit the report and which decisions must be escalated.
 
 Use the [Project Control Session Handoff and Result Intake Templates](../standards/project-control-session-templates.md) to prepare a copyable, self-contained dispatch prompt and normalize returned execution evidence. The [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md) remains a separate detailed executor-facing standard and is still Proposed unless explicitly activated by the Owner. This plan and its templates govern the manual operating protocol without activating that standard.
 

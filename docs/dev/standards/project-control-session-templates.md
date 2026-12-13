@@ -56,7 +56,31 @@ Do not claim a source was inspected unless it was actually read. If any mandator
 - Environment / target:
 - Baseline verification steps:
 
-## 5. Scope
+## 5. Verification baseline (mandatory dispatch packet)
+
+- Baseline owner / verified date:
+- Source baseline: repository/system, branch/ref, exact base SHA, PR/issue state, worktree and environment:
+- Behavior baseline: current behavior, authoritative requirements/decisions/contracts, invariants to preserve:
+- Known defects, limitations and existing failures (with evidence):
+- Test baseline: relevant existing tests, exact commands, latest known results/CI runs, required services/fixtures:
+- Coverage matrix (mark Applicable or N/A with reason):
+  - Normal/happy paths:
+  - Error/failure paths:
+  - Boundary/invalid inputs:
+  - State transitions and stale/concurrent updates:
+  - Permissions/security/authorization:
+  - Integration/API/contract compatibility:
+  - Build/release/artifact isolation:
+  - Documentation/configuration/data migration (as applicable):
+- Exit criteria: pass conditions and required evidence for each applicable item:
+- Residual risks and checks not run:
+- Baseline source links/revisions; facts vs. assumptions vs. unknowns:
+
+The coordinator supplies this baseline; the executor verifies it before work. If missing, stale, contradictory or materially different from reality, stop and report. Do not silently reduce coverage or acceptance criteria. A baseline change requires coordinator reconciliation and Owner approval when it changes scope, behavior, risk or acceptance authority. Review uses the same pinned baseline; newly found criteria are proposed explicitly rather than added invisibly.
+
+Tailor checks to Task Type. Discovery/analysis emphasizes source provenance and uncertainty; design emphasizes constraints and trade-offs; implementation emphasizes regression, failure/boundary and integration paths; validation pins environment and reproducibility; review pins the exact commit and severity/evidence; documentation checks authority and consistency; operations checks preflight, impact, reversibility and recovery. Mark genuinely inapplicable checks N/A with a reason.
+
+## 6. Scope
 ### In scope
 - ...
 
@@ -72,7 +96,7 @@ Do not claim a source was inspected unless it was actually read. If any mandator
 - Single integration owner:
 - Required sequencing:
 
-## 6. Authorization boundary
+## 7. Authorization boundary
 ### Explicitly allowed
 - ...
 
@@ -93,7 +117,7 @@ Do not claim a source was inspected unless it was actually read. If any mandator
 
 A handoff prompt communicates existing authority; it does not grant or expand authority.
 
-## 7. Execution plan
+## 8. Execution plan
 1. Verify repository, branch, HEAD, worktree and relevant instructions.
 2. Load and inspect the referenced context and source baseline.
 3. Execute only the authorized scope.
@@ -101,22 +125,22 @@ A handoff prompt communicates existing authority; it does not grant or expand au
 5. Inspect the final diff and confirm no out-of-scope changes.
 6. Capture durable evidence and complete the report below.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 | ID | Observable criterion | Verification | Required evidence |
 |---|---|---|---|
 | A1 | ... | ... | ... |
 
-## 9. Risk, impact and recovery
+## 10. Risk, impact and recovery
 - Affected systems / users / data:
 - Failure modes / blast radius:
 - Reversibility:
 - Recovery / rollback:
 - Irreversible effects (or None):
 
-## 10. Required execution report
+## 11. Required execution report
 Return the completed **Execution Result Intake** structure below. Include exact links/SHAs and test evidence. Redact secrets and personal data.
 
-## 11. Return and escalation
+## 12. Return and escalation
 - Submit substantial reports/audit records/test evidence as durable artifacts and identify the proposed path `result/<TASK-ID>/` in `dev-ai-om`. Do not write to that repository unless the handoff explicitly authorizes the exact result path; otherwise return the artifact to the coordinator for review and archival.
 - Include exact source repository, branch, commit SHA, CI run/review identifiers and verification status in the result artifact index.
 - Return the report to the coordinating Project Control Session.
@@ -202,7 +226,9 @@ Distinguish local tests, CI, integration tests, runtime evidence and independent
 
 Before changing a Task to **In Review** or **Completed**, verify:
 
-- [ ] The exact Task and applicable contract have been identified.
+- [ ] The exact Task, pinned Verification Baseline and applicable contract have been identified.
+- [ ] Actual starting state matched the baseline, or approved baseline drift/amendment is recorded.
+- [ ] Every applicable coverage category is mapped to exit criteria and evidence; N/A items have reasons.
 - [ ] The executor's baseline and final source identifiers are independently checked where possible.
 - [ ] Every acceptance criterion has an evidence-backed result.
 - [ ] Test execution is distinguished from test pass; CI is distinguished from runtime validation.
@@ -216,6 +242,8 @@ Before changing a Task to **In Review** or **Completed**, verify:
 A Task is **Completed** only when its acceptance criteria and required acceptance gates are satisfied. Executor claims, green CI, an open PR or a pushed commit are not sufficient by themselves.
 
 ## 4. Relationship to existing contracts
+
+The Verification Baseline is mandatory in every handoff and must be reconciled against the final submission. It does not grant authority or expand Task scope.
 
 - [DEV-PLAN-009](../plans/DEV-PLAN-009-project-control-session-and-multi-session-execution-v1.md) governs the manual cross-session coordination lifecycle.
 - [TASK-TEMPLATE.md](../tasks/TASK-TEMPLATE.md) remains the canonical Task record template.

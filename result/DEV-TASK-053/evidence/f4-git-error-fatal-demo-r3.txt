@@ -1,0 +1,40 @@
+================================================================================
+PART 1 — predicate-level demo (synthetic repo demo-repo: two commits A <- B)
+================================================================================
+### DEV-TASK-053 F-4 round-3 special check: git operational error handling
+### synthetic repo: demo-repo (two commits A <- B)
+
+[1] git merge-base --is-ancestor A B   (A is ancestor of B)
+    exit=0
+[2] git merge-base --is-ancestor B A   (B is NOT ancestor of A)
+    exit=1
+[3] DEFECTIVE three-argument form (old orig_ancestor): git merge-base --is-ancestor A B <extra-ref>
+fatal: --is-ancestor takes exactly two commits
+    exit=128 (fatal: git rejects three commits -- the round-2 verifier defect)
+
+================================================================================
+PART 2 — verifier-level demo (UNMODIFIED fixed verifier, bogus destination ref)
+================================================================================
+### DEV-TASK-053 F-4 round-3 special check: the UNMODIFIED verifier treats a git operational error as fatal
+### command: python -I verify-final.py --source-repo demo-repo --destination-repo demo-repo \
+###            --commit-map <archived commit-map> --source-ref <A> --destination-ref does-not-exist
+### expected: resolve() of the bogus destination ref makes git exit 128; the verifier must abort with a
+###           RuntimeError (non-zero exit), NOT print a structured ERRORS list and NOT treat it as a
+###           failed ancestry assertion. (source-ref <A> resolves fine -> its baseline mismatch would be
+###           an ordinary recorded error, proving the contrast between the two failure classes.)
+
+Traceback (most recent call last):
+  File "C:\projects\tmp-dev-task-053-r3\verify-final.py", line 391, in <module>
+    main()
+    ~~~~^^
+  File "C:\projects\tmp-dev-task-053-r3\verify-final.py", line 149, in main
+    tip_resolved = resolve(args.destination_repo, args.destination_ref)
+  File "C:\projects\tmp-dev-task-053-r3\verify-final.py", line 91, in resolve
+    out = git(repo, "rev-parse", "--verify", ref + "^{commit}").strip()
+          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\tmp-dev-task-053-r3\verify-final.py", line 86, in git
+    raise RuntimeError(f"git -C {repo} {' '.join(args)} failed:\n{r.stderr}")
+RuntimeError: git -C demo-repo rev-parse --verify does-not-exist^{commit} failed:
+fatal: Needed a single revision
+
+verifier_exit=1
