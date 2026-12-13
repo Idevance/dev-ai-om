@@ -65,9 +65,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 8. Authorization boundary
 
-- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 OR-03 设计 + SEM 运行时能力核查**——(a) 以文档形式设计 OR-03 释放完成证据投影（事件语义、bound/unbound 谓词、Inbox/ACK/去重/缺口规则、与 V0.3 §5/§6 及 V1.3.1 §V 的一致性映射）；(b) 对 SEM `main` pinned commit 做只读源码/测试取证并记录能力缺口。两者都不得修改代码、API、Schema、迁移或任何已确认 blob。
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.2 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, test execution, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner closeout directives 2026-12-13（DEV-TASK-056 状态日志）bounding this Task to OR-03 design + SEM runtime capability verification.
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 V0.2 design and logical callback/Inbox documentation only.
 - Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity; EA-2 的 SEM 派发/绑定通道依赖未在设计文档中显式化前，OR-03 设计不得宣称 bound 路径可实现。
 
 ## 9. Execution and evidence
@@ -88,7 +88,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 - 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查，advisory PASS_WITH_FOLLOW_UP）一手证实 **EA-2 运行时前置约束**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305；`runner_api.rs@b3d0ecbc` L718；迁移 0001 L24），现有释放只走 unbound-fenced 分支；OR-03 的 bound 完成谓词在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 OR-03 设计 + SEM 运行时能力核查）**，不修改代码/API/Schema；EA-2 作为本 Task 的显式运行时前置。实现、测试执行、R-2 探针仍未授权。
 - 2026-12-13: 有界准备交付完成并推送：OR-03 设计 V0.1（Proposed，待 Owner 审查）+ SEM V1 能力核查报告。关键结论：释放**受理**已实现且带 fencing/幂等（unbound 分支有测试），但 8 态 release_status、unbound_release_applied 终端事件、事件投递/排序/ACK（`execution_event_sequence`、`409 EVENT_SEQUENCE_GAP`、先提交后 ACK）在运行时全部 0 实现；`infrastructure_state` 仅 `accepted`/`release_requested` 两态；stale 场景现为同步 412/409、无持久事实；`dispatch_fence_id` 仅存在于协议 crate 类型（`lib.rs@…` L505），运行时不持久化。EA-2 使 bound 分支（`execution_api.rs@07022357` L373-385）当前不可达。Task 状态不变（Proposed · Bounded preparation authorized）；OR-03 设计的批准与任何实现均需 Owner 单独决定。
 
+- 2026-12-13: Owner 审查 V0.1 后接受 Phase A/B 分期；确认 `dispatch_fence_id` 为 Phase A 必需设计字段但不授权 Schema/API 实现；限定 SEM Draft `f7b96d5d` §7/§13.8/§13.9/§13.10 仅作非规范性设计参考；D-05 延后 Phase B、不作机制选择；授权 AI-PM callback/Inbox 逻辑设计，不授权 endpoint/wire/DB/API 实现。处置记录见 DEV-DECISION-PACKAGE-007 §8.1。
+- 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选，增加 `execution_event_sequence` 与 V0.3 `producer_stream_id`/`producer_sequence` 映射、unbound fence 持久化语义和 Inbox 责任边界。待独立复核；Task 保持 In Progress（仅规格），未完成、未协议冻结。
+
 ## 11. Completion / closure
 
-Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n- 2026-12-13: Owner 审查 V0.1 后接受 Phase A/B 分期；确认 `dispatch_fence_id` 为 Phase A 必需设计字段但不授权 Schema/API 实现；限定 SEM Draft `f7b96d5d` §7/§13.8/§13.9/§13.10 仅作非规范性设计参考；D-05 延后 Phase B、不作机制选择；授权 AI-PM callback/Inbox 逻辑设计，不授权 endpoint/wire/DB/API 实现。处置记录见 DEV-DECISION-PACKAGE-007 §8.1。
-- 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选，增加 `execution_event_sequence` 与 V0.3 `producer_stream_id`/`producer_sequence` 映射、unbound fence 持久化语义和 Inbox 责任边界。待独立复核；Task 保持 In Progress（仅规格），未完成、未协议冻结。
+Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n
