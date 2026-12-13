@@ -6,8 +6,8 @@
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) — V0.1 的有界修订，per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES；pending follow-up review, then unified Owner confirmation
-- Status: **V1.3.1 text approved · V0.1 dispositioned ACCEPT WITH CHANGES (not a confirmation target) · V0.2 bounded revision prepared — pending DEV-REVIEW-024 follow-up review, then unified Owner confirmation · Not protocol-frozen**
+- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) — V0.1 的有界修订，per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES；跟进复核见 [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md)
+- Status: **V1.3.1 text approved · V0.1 dispositioned ACCEPT WITH CHANGES (not a confirmation target) · V0.2 exact blob Owner-confirmed 2026-12-13 as the unified WS-0 logical contract baseline, with conditions C-1…C-5 (see §10) · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. 目的
@@ -238,3 +238,13 @@ Per DEV-REVIEW-024 CHANGES_REQUIRED and the Owner disposition ACCEPT WITH CHANGE
 Exact confirmation target (after the DEV-REVIEW-024 follow-up review passes): **V0.2 / commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef` / blob `b355709406893c0fbb660725bf14de9729b74c3f`**. Until then it is a pending target, not an approved baseline; the §5 template is to be used against this target.
 
 **Owner disposition requested (after follow-up review):** ACCEPT / ACCEPT WITH CHANGES / REJECT for the exact V0.2 revision above. Confirmation does not authorize protocol freeze, implementation, schema/API changes, tests, host operations, physical cleanup, merge, release or deployment. WS-1…WS-7 and DEV-TASK-057…063 remain Not Authorized; the §10 unresolved gates of V0.2 — including the R-14 snapshot-freshness and SEM-relay authentication rows — remain explicit blockers.
+
+**Owner disposition recorded (2026-12-13):** the follow-up review [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md) returned **PASS WITH FOLLOW-UP** (UC-1…UC-12 resolved; 1×P2 FU-1, 5×P3 FU-2…FU-6). The Idevance Owner then recorded **ACCEPT**: exact V0.2 blob `b355709406893c0fbb660725bf14de9729b74c3f` (commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`) is **confirmed as the unified WS-0 cross-repository logical contract baseline**, covering the ten confirmation points in V0.2 §11 and subject to conditions C-1…C-5 (normative text in DEV-REVIEW-025 §6):
+
+- **C-1**: V0.2 §7 step 4 item 2 is read as "no other cleanup authorization is active, or consumed without a durably terminalized outcome, for the same resource generation; a prior authorization terminalized as `ConsumedAbortedNoMutation` under V1.3.1 §O.2 does not block a replacement authorization".
+- **C-2**: `cleanup.hold_or_revoke` belongs to the confirmed message family (carried from V1.3.1 base §5.5); the "single new name" wording in V0.2 §1.1/§1.2(3)/§11.1 is an acknowledged inaccuracy.
+- **C-3**: the V0.2 §3.3 new-resource vs new-generation criterion is confirmed under OR-01.
+- **C-4**: the FU-3…FU-6 textual corrections go into the next bounded revision; until then V1.3.1 §Y.9's resume condition and Runner's writer-admission enforcement remain in force through V0.2 §1.2.
+- **C-5**: the FU-1…FU-5 textual fixes must be completed and re-reviewed before any WS-1/WS-2 implementation authorization.
+
+This confirmation does not authorize protocol freeze, implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. V0.2 §10's unresolved gates remain explicit blockers; DEV-TASK-057…063 remain Proposed / Not Authorized.
