@@ -53,30 +53,30 @@ Tailor verification by Task Type: DISCOVERY (source coverage, provenance, facts 
 - [ ] Evidence is linked to exact commits, PRs, test runs, documents or other durable artifacts.
 - [ ] Residual unknowns, limitations and follow-up work are explicit.
 
-## 7. Dependencies and risks
+## 8. Dependencies and risks
 
 - Dependencies: <Task/Requirement/decision IDs, or None>
 - Risks / blockers: <Known risks, or None>
 
-## 8. Authorization boundary
+## 9. Authorization boundary
 
 - Authorized actions: <Exact operations and repositories allowed>
 - Prohibited actions: <Merge, release, deployment, production/shared DB, secrets, destructive operations, or other exclusions>
 - Authorization source: <Owner decision / approved plan / other explicit authority and date>
 - Stop conditions: <Conditions requiring Owner judgment>
 
-## 9. Execution and evidence
+## 10. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | YYYY-MM-DD | <actor> | <what changed> | <exact link / SHA> |
 
-## 10. Status log
+## 11. Status log
 
 Append-only. Record each transition with date, previous Status / Authorization, new Status / Authorization, reason, actor and evidence.
 
 - YYYY-MM-DD: Created as **Proposed / Not Authorized**. <Reason and source authority, if any>
 
-## 11. Completion / closure
+## 12. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and the required human acceptance is recorded. Link the acceptance decision and evidence. If the Task is cancelled or superseded, record the authority and successor where applicable.
