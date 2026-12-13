@@ -217,7 +217,7 @@ The required contract sections remain consistent; the execution and evidence det
 
 ## 5. Reusable Dispatch Template
 
-The following is a concrete, copyable template that satisfies the minimum structure in §2.1–§2.10. Tailor its detail to the Task Type, but do not remove material authorization, risk or evidence information.
+The following is a concrete, copyable template that satisfies the minimum structure in §2.1–§2.11. Tailor its detail to the Task Type, but do not remove material authorization, risk or evidence information.
 
 ```markdown
 # Harness Task — <Task ID>: <Title>
@@ -268,7 +268,7 @@ The following is a concrete, copyable template that satisfies the minimum struct
 1. ...
 2. ...
 
-## Verification Baseline (mandatory)
+## 7. Verification Baseline (mandatory)
 
 A dispatch is incomplete without a task-type-appropriate verification baseline. The coordinator must prepare and pin it before dispatch; the executor must verify it before work. Include:
 - source baseline (repository/system, branch/ref, exact SHA, PR/issue, worktree and environment);
@@ -282,16 +282,16 @@ Mark every coverage category Applicable or N/A with a reason. Tailor by Task Typ
 
 If the baseline is missing, stale, contradictory or materially different from reality, stop and report. Do not silently weaken checks or acceptance criteria. The coordinator reconciles the baseline; Owner approval is required if scope, behavior, risk, authorization or acceptance authority changes. Reviewers use the same pinned baseline. New criteria are proposed explicitly as a baseline amendment or follow-up Task, not added silently during review. Reproducible critical safety/correctness defects may be raised immediately with evidence.
 
-## 7. Acceptance Criteria
+## 8. Acceptance Criteria
 | ID | Criterion | Verification / Evidence |
 |---|---|---|
 | A | ... | ... |
 
-## 8. Evidence Requirements
+## 9. Evidence Requirements
 - ...
 - Redact all secrets and sensitive data.
 
-## 9. Delivery Report
+## 10. Delivery Report
 ### Harness Execution Report
 - Task ID / title:
 - Repository / target:
@@ -323,7 +323,7 @@ If the baseline is missing, stale, contradictory or materially different from re
 ### Final Status
 PASS / BLOCKED / FAILED / SCOPE_VIOLATION
 
-## 10. Follow-up Workflow
+## 11. Follow-up Workflow
 <Reviewer, human decisions, next Task boundaries and prohibited follow-up actions>
 ```
 
