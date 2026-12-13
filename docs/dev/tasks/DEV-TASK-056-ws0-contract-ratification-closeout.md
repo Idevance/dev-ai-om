@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-056`
 - Goal: `DEV-GOAL-001`
 - Type: REVIEW + ANALYSIS + DOCUMENTATION
-- Status: **In Progress · Authorized (bounded documentation and read-only evidence analysis)**
+- Status: **In Review · Authorized (bounded documentation and read-only evidence analysis)**
 - Authorization: Owner 已批准继续推进本 Task 的文档修订与只读证据整理。授权不包含实现、API/DB/schema 变更、测试执行、主机操作、文件系统变更、协议冻结或物理清理。
 - Last Updated: `2026-12-13`
 - Owner: Idevance Owner（唯一最终决策者）；协调助手负责证据整理、跨仓库一致性检查和修订建议
@@ -56,8 +56,8 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 - [x] Exact source blob/commit references are recorded for the current targeted five-boundary refresh; unsupported capabilities are not described as implemented.
 - [x] One exact V0.1 candidate was produced and dispositioned ACCEPT WITH CHANGES; its blob remains preserved as historical evidence.
 - [x] Exact V0.2 bounded candidate produced at commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`, blob `b355709406893c0fbb660725bf14de9729b74c3f`; UC-1…UC-12 mapped in §14, none rejected.
-- [ ] Independent follow-up review of V0.2 against the exact V1.3.1 normative text and DEV-REVIEW-024 §5 pass conditions is complete and recorded.
-- [ ] The single Owner's unified cross-repository contract confirmation is recorded against the exact V0.2 blob after follow-up review.
+- [x] Independent follow-up review of V0.2 against the exact V1.3.1 normative text and DEV-REVIEW-024 §5 pass conditions is complete and recorded — [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md), PASS WITH FOLLOW-UP (FU-1 P2; FU-2…FU-6 P3), commit `47ee784`.
+- [x] The single Owner's unified cross-repository contract confirmation is recorded against the exact V0.2 blob after follow-up review — Owner **ACCEPT with conditions C-1…C-5**, recorded in DEV-REVIEW-025 §6, the response pack §10 and DEV-DECISION-PACKAGE-007 §6.
 
 - [x] WS-0 exit, protocol freeze, implementation authorization and platform sign-off remain separate decisions.
 - [x] Residual unknowns, limitations and follow-up work are explicit and linked to durable evidence.
@@ -85,6 +85,9 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 | 2026-12-13 | Independent LLM reviewer (separate session from the V0.1 author) | Delivered DEV-REVIEW-024 against exact V0.1 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`: CHANGES_REQUIRED (bounded) — UC-1 P1; UC-2…UC-8 P2; UC-9…UC-12 P3 | [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md), commit `e5fd5c9` |
 | 2026-12-13 | Idevance Owner | Disposition on V0.1: ACCEPT WITH CHANGES; bounded revision assigned to the authoring control session | Owner's explicit selection in the review session; recorded in DEV-REVIEW-024 header |
 | 2026-12-13 | Authoring control session | Prepared the bounded V0.2 revision of the unified logical contract candidate: UC-1…UC-12 all incorporated, none rejected; priority/superset clause added; V0.1 blob preserved; pointer surfaces updated once | [V0.2 candidate](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md), commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef` |
+| 2026-12-13 | Independent review session (same session as DEV-REVIEW-024; not the V0.2 author) | Delivered DEV-REVIEW-025 against exact V0.2 blob `b355709406893c0fbb660725bf14de9729b74c3f`: PASS WITH FOLLOW-UP — UC-1…UC-12 resolved; FU-1 P2; FU-2…FU-6 P3; erratum to DEV-REVIEW-024 | [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md), commit `47ee784` |
+| 2026-12-13 | Idevance Owner | ACCEPT — exact V0.2 blob confirmed as the unified WS-0 cross-repository logical contract baseline, with conditions C-1…C-5 | Owner's explicit selection in the follow-up review session; DEV-REVIEW-025 §6; response pack §10 (commit `cd9fcbc`); DEV-DECISION-PACKAGE-007 §6 (commit `fb8630e`) |
+| 2026-12-13 | Review session (at Owner's direction) | DEV-TASK-056 In Progress → In Review for Owner Task acceptance | This status log |
 
 ## 10. Status log
 
@@ -100,6 +103,7 @@ Close WS-0 by consolidating evidence for cross-repository cleanup identity, life
 
 - 2026-12-13: Control-session completion pass (after independent cross-check of V0.2's normative citations against V1.3.1 blob `f96b8b4f…`) closed the two pointer surfaces left out of the single pointer-sync commit: the [response pack](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md) confirmation target now points to the V0.2 exact commit/blob as a pending target (new §10; V0.1 round retained as provenance with its ACCEPT WITH CHANGES disposition), and the evidence-baseline ratification bullet that still named V0.1 was corrected. V0.2 content commit remains `98b048ed3e8aae65519f4a7b5e0375c2340dceef` — no V0.2 content change; V0.1, DEV-REVIEW-024, V1.3.1 and the decision packages untouched. All implementation, protocol-freeze and destructive gates remain closed.
 - 2026-12-13: Current control session reloaded the cognition indexes and governance workflow, verified V0.2 and DEV-REVIEW-024, and refreshed this Task's canonical target from V0.1 to V0.2. V0.2 remains **Proposed / pending independent follow-up review**; this session did not claim independent review or Owner confirmation. The V0.1 ACCEPT WITH CHANGES disposition remains historical and applies only to V0.1 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`.
+- 2026-12-13: Follow-up review [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md) of exact V0.2 blob `b355709406893c0fbb660725bf14de9729b74c3f` returned **PASS WITH FOLLOW-UP**: UC-1…UC-12 resolved against the V1.3.1 normative text; 1×P2 (FU-1: §7 step 4 item 2 conflicts with the §O.2 same-generation replacement rule that V0.2 itself adopts) and 5×P3 (FU-2…FU-6); erratum to DEV-REVIEW-024. Owner disposition on that exact blob: **ACCEPT with conditions C-1…C-5** — V0.2 is confirmed as the unified WS-0 cross-repository logical contract baseline. Recorded in DEV-REVIEW-025 §6, the response pack §10 and DEV-DECISION-PACKAGE-007 §6. The FU-1…FU-5 textual fixes are due before any WS-1/WS-2 implementation authorization (C-5). Status moves **In Progress → In Review** for Owner Task acceptance; acceptance criterion 1 (complete invariant → authority/enforcement/evidence mapping) is left for that acceptance decision. Protocol freeze, platform capability sign-off, independent security review, implementation and destructive gates remain closed; DEV-TASK-057…063 remain Proposed / Not Authorized.
 - 2026-12-12: Owner approved the exact V1.3.1 text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` by explicit `go`. This accepts the bounded design amendments, not protocol freeze or implementation.
 - 2026-12-12: Refreshed default-branch source evidence at ai-pm `master@515e2d1c`, SEM `main@73e64369`, Windows Runner `main@1203a074`, Linux Runner `main@59380b34`. Current findings and exact file blobs are recorded in the interim report §§8–9 and component evidence matrix §6. OR-03 remains unimplemented; R-1 preservation capability and R-2 Windows/Linux mutation-exclusion/handle-descriptor non-escape remain unproven.
 - 2026-12-12: Prepared non-destructive Windows/Linux capability evidence plan [DEV-PLAN-007-R2](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md), with explicit Windows and Linux evidence matrices. No tests, probes, host operations, source changes or filesystem mutations were executed.
