@@ -75,6 +75,7 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 |---|---|---|---|
 | 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
 | 2026-12-13 | Idevance Owner | Bounded preparation authorized: **仅 R-1 证据调查 + 任务契约准备**（不开始实现；不做变更文件系统的测试/探针；R-2 探针明确不授权） | DEV-TASK-056 状态日志（commit `b2097dd`）；DEV-REVIEW-027 §4 第 12 项、§11 |
+| 2026-12-13 | Independent review session | 有界准备交付（ai-pm `master@3414acda` 重核：较 `515e2d1c` 仅 ADR 文档提交，`workspace.rs` blob `c978a05a91da` 未变）：[R-1 Git 保留证据调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)——V1.3.1 §S 七维度覆盖矩阵（全部零覆盖：stash/reflog/fsck/worktree/dangling/rebase/merge/cherry/bisect/submodule/lfs/alternates 共 12 词 0 命中，对照词 fetch=12/clone=87/checkout=2 非零）；adapter 仅服务准备路径（`runner_loop.rs` L616）；不可访问/未知/变化中内容的 fail-closed 映射（当前清理路径不存在，fail-closed 为纯契约义务）；**可派发 Task Contract 草案**（按 Harness Task Dispatch Contract §2 节结构，待 Owner 批准）。状态保持 In-bounded-preparation，不标 Completed | 本 Task 记录；reports 索引已登记 |
 
 ## 10. Status log
 
@@ -84,6 +85,7 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 - 2026-12-12: Refreshed AI-PM Runner Git adapter at `master@515e2d1c`; the inspected path is clone/fetch --all --prune/checkout --detach and has no R-1 preservation inventory. Task remains Proposed / Not Authorized.
 
 - 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查）一手复现 R-1 缺口：`apps/ai-pm-runner/src/workspace.rs@c978a05a` 仅 clone/fetch --all --prune/checkout --detach，stash/reflog/fsck/refs/worktree topology 等保留维度全部 0 命中（对照词非零）。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 R-1 证据调查 + 任务契约准备）**，不开始实现，不做变更文件系统的测试/探针；R-2 Windows/Linux 平台探针明确不授权。依据：DEV-REVIEW-027 §4 第 12 项与 Owner 2026-12-13 收尾指示。
+- 2026-12-13: 有界准备交付完成并推送：[R-1 Git 保留证据调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。关键结论：V1.3.1 §S 七维度（内容分类/嵌套仓库与 submodule/LFS/未推送提交/stash/reflog-only 对象/进行中操作/linked-worktree 拓扑）在当前 adapter **零覆盖**；adapter 仅在准备路径被调用（clone/fetch --all --prune/detach），全 app 12 个保留维度词 0 命中；仓库内不存在清理路径，故"不可访问/未知/变化中内容 fail-closed"目前是纯契约义务，其失败形态映射表已列入报告 §5 作为未来实现的验收基础；Task Contract 草案按派发契约 §2 节结构成稿（报告 §6），待 Owner 批准。Task 状态不变（Proposed · Bounded preparation authorized）；规格产出与实现均需 Owner 单独决定。
 
 ## 11. Completion / closure
 
