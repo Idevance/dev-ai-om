@@ -5,7 +5,7 @@
 - Evidence baseline: [WS-0 Cross-Repository Cleanup Contract and Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Governing decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 - Governing designs: DEV-TASK-014 V1.3 and Owner-approved V1.3.1 bounded amendment
-- Status: **Owner-approved OR-01…OR-09 · V1.3.1 text approved · Unified cross-repository logical contract Owner-confirmed 2026-12-13 (V0.2 exact blob, with conditions C-1…C-5; see DEV-DECISION-PACKAGE-007 §6)**
+- Status: **Owner-approved OR-01…OR-09 · V1.3.1 text approved · Unified cross-repository logical contract Owner-confirmed 2026-12-13 — V0.2 exact blob with conditions C-1…C-5 (DEV-DECISION-PACKAGE-007 §6), as implemented by the V0.3 exact blob `e16dd376` (DEV-DECISION-PACKAGE-007 §7)**
 - Protocol status: **Not frozen**
 - Authorization: Documentation and decision preparation only. No implementation, API/DB migration, code changes, tests, host operations, physical cleanup, merge, release or deployment are authorized.
 
@@ -320,6 +320,8 @@ Separate gates remain:
 **Owner response recorded — 2026-12-12:** The Owner approved OR-01 through OR-09 without amendment. See [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md). The approved OR semantics are unchanged by DEV-REVIEW-023 or V1.3.1. The Owner's unified cross-repository confirmation of the revised exact contract was recorded as a separate step on 2026-12-13 (below). Independent security review, platform capability sign-off, protocol freeze and implementation authorization are not implied.
 
 **Unified contract confirmation recorded — 2026-12-13:** The Owner confirmed the exact V0.2 logical contract (blob `b355709406893c0fbb660725bf14de9729b74c3f`) with conditions C-1…C-5; see [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md) §6 and [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §6. OR-01…OR-09 semantics are unchanged; two wording clarifications (OR-06 reservation row per V1.3.1 §O.2; OR-05 message family including `cleanup.hold_or_revoke`) are recorded there and fall due at the next bounded revision.
+
+**V0.3 textual revision confirmation recorded — 2026-12-13:** The two wording clarifications above are now reflected in the contract text ([V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) §4.2 and §5.1). [DEV-REVIEW-026](../reviews/DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md) returned PASS against exact V0.3 blob `e16dd37631edfba260c337c097b78c73672a7025`, and the Owner recorded **ACCEPT**: the confirmed baseline reads as V0.2 with conditions C-1…C-5 as implemented by V0.3; see [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §7. The OR-01…OR-09 rows in this package are not re-worded; whether to align the literal OR-06 row with the §O.2 reading remains an Owner decision (DEV-REVIEW-026 N-6).
 
 ## 8. Authorization boundary
 

@@ -167,7 +167,7 @@ WS-3 and WS-4 may proceed in parallel only after shared contracts and preservati
 
 ## 5. Registered execution Tasks — Proposed / Not Authorized
 
-Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only. DEV-TASK-056 is In Review for Owner Task acceptance (the unified WS-0 logical contract is Owner-confirmed on the exact V0.2 blob, with conditions C-1…C-5); DEV-TASK-057…063 remain Proposed / Not Authorized. No Agent has been assigned or dispatched.
+Following the Owner's explicit request on 2026-12-12, WS-0…WS-7 have been registered as DEV-TASK records. Registration establishes traceable work contracts only. DEV-TASK-056 is In Review for Owner Task acceptance (the unified WS-0 logical contract is Owner-confirmed — V0.2 with conditions C-1…C-5 as implemented by the exact V0.3 blob `e16dd376`); DEV-TASK-057…063 remain Proposed / Not Authorized. No Agent has been assigned or dispatched.
 
 | Workstream | Task | Scope | Suggested accountable component |
 |---|---|---|---|
@@ -232,7 +232,7 @@ The Owner confirmed [WS-0 Unified Cross-Repository Logical Contract V0.2](./DEV-
 
 Disposition update: **Unified logical contract Owner-confirmed (with conditions); DEV-TASK-056 In Review for Owner Task acceptance; not a protocol freeze.** The gates retained in V0.2 §10 remain open, including OR-03 release-completion evidence, R-1 Git preservation and R-2 platform capability. FU-1…FU-5 textual fixes and their re-review are due before any WS-1/WS-2 implementation authorization. This confirmation authorizes no implementation, migration, test, host operation, physical cleanup, merge, release or deployment.
 
-Follow-up (2026-12-13): the C-4/C-5 bounded **textual** revision candidate [WS-0 V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) is prepared at commit `7277c32` (dev-ai-om main), implementing FU-1…FU-6, the C-3 confirmation annotation and the two DEV-DECISION-PACKAGE-007 §6 textual clarifications (OR-05/OR-06). It changes no semantics, adds no capability claim and touches no §10 gate. **The Owner-confirmed baseline remains the exact V0.2 blob (with conditions); V0.3 is Proposed and awaits independent re-review plus Owner confirmation of its exact blob** — per C-5 that re-review must complete before any WS-1/WS-2 implementation authorization.
+Follow-up (2026-12-13): the C-4/C-5 bounded **textual** revision [WS-0 V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) was prepared at commit `7277c32` (dev-ai-om main), implementing FU-1…FU-6, the C-3 confirmation annotation and the two DEV-DECISION-PACKAGE-007 §6 textual clarifications (OR-05/OR-06). It touches no §10 gate and adds no capability claim. [DEV-REVIEW-026](../reviews/DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md) returned **PASS** against exact blob `e16dd37631edfba260c337c097b78c73672a7025` (7×P3 N-1…N-7, non-blocking), and the Owner recorded **ACCEPT**: **the confirmed baseline now reads as V0.2 with conditions C-1…C-5 as implemented by the exact V0.3 blob.** C-5's re-review precondition is satisfied; WS-1/WS-2 implementation authorization remains a separate gate. Record: [DEV-DECISION-PACKAGE-007 §7](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md).
 
 
 ## 10. WS-0 Owner Resolution Package prepared — 2026-12-12

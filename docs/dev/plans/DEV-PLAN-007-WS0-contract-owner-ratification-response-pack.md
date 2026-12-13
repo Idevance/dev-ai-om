@@ -6,8 +6,8 @@
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) — V0.1 的有界修订，per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES；跟进复核见 [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md)
-- Status: **V1.3.1 text approved · V0.1 dispositioned ACCEPT WITH CHANGES (not a confirmation target) · V0.2 exact blob Owner-confirmed 2026-12-13 as the unified WS-0 logical contract baseline, with conditions C-1…C-5 (see §10) · Not protocol-frozen**
+- Exact logical contract (Owner-confirmed text): [WS-0 Unified Cross-Repository Logical Contract V0.3](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) — V0.2 的有界文字修订，落实 Owner 条件 C-4/C-5（见 [DEV-REVIEW-025](../reviews/DEV-REVIEW-025-ws0-unified-contract-v0-2-follow-up-review.md) §6）；跟进复核见 [DEV-REVIEW-026](../reviews/DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md)（§11）。前序：[V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) — V0.1 的有界修订，per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES，Owner 确认附条件（§10）
+- Status: **V1.3.1 text approved · V0.1 dispositioned ACCEPT WITH CHANGES (not a confirmation target) · V0.2 exact blob Owner-confirmed 2026-12-13 with conditions C-1…C-5 (see §10) · V0.3 exact blob Owner-confirmed 2026-12-13 as the unified WS-0 logical contract baseline — V0.2 with conditions as implemented (see §11) · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. 目的
@@ -195,6 +195,8 @@ Owner 补充说明：
 
 WS-0 统一 Owner 确认的精确审阅对象为 [V0.2 bounded revision](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)，commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`，blob `b355709406893c0fbb660725bf14de9729b74c3f`。该对象仅在 DEV-REVIEW-024 跟进复核通过后才提交 Owner 统一确认；在此之前它是待确认目标，不是已批准基线。
 
+2026-12-13 更新：上述 V0.2 审阅对象已在 DEV-REVIEW-025 跟进复核后由 Owner 确认，附条件 C-1…C-5（§10）。落实这些条件的有界文字修订 V0.3 已在 DEV-REVIEW-026 跟进复核后由 Owner 确认（§11）；现行已确认文本是 V0.3 精确 blob，§5 模板中的标识是 V0.2 轮次所用。
+
 WS-0 可提交 Owner 作最终确认，须满足：
 
 1. 五个技术边界均有精确版本和证据记录；不要求五名人员或五份签署。
@@ -248,3 +250,18 @@ Exact confirmation target (after the DEV-REVIEW-024 follow-up review passes): **
 - **C-5**: the FU-1…FU-5 textual fixes must be completed and re-reviewed before any WS-1/WS-2 implementation authorization.
 
 This confirmation does not authorize protocol freeze, implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. V0.2 §10's unresolved gates remain explicit blockers; DEV-TASK-057…063 remain Proposed / Not Authorized.
+
+## 11. V0.3 bounded textual revision — confirmed (2026-12-13)
+
+Per conditions C-4/C-5 attached to the V0.2 confirmation (§10), the authoring control session prepared [WS-0 Unified Cross-Repository Logical Contract V0.3](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) as a new file — the bounded textual revision; V0.2 remains untouched. V0.3 lands the C-1 reading in the atomic-consume checklist, discloses `cleanup.hold_or_revoke`, adds the V1.3.1 §Y item 8 (R-15) recovery condition and the Runner-local write-admission attribution to the provisioning interlock, corrects the §2 identity-table precision, defines stream attribution outside cleanup attempts, the journal/producer sequence relation and a decidable unknown-gap rule (FU-5), records the C-3 criterion as confirmed, and lands the two DEV-DECISION-PACKAGE-007 §6 clarifications (OR-05/OR-06).
+
+Exact confirmation target: **V0.3 / commit `7277c32e0929e5cc3be1164f1cabce6d3377cbff` / blob `e16dd37631edfba260c337c097b78c73672a7025`**.
+
+**Owner disposition recorded (2026-12-13):** the follow-up review [DEV-REVIEW-026](../reviews/DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md) returned **PASS** (C-1…C-5 and FU-1…FU-6 landed as a bounded textual revision; 7×P3 N-1…N-7 non-blocking; erratum to DEV-REVIEW-024). The Idevance Owner then recorded **ACCEPT**: exact V0.3 blob `e16dd37631edfba260c337c097b78c73672a7025` (commit `7277c32e0929e5cc3be1164f1cabce6d3377cbff`) is **confirmed as the unified WS-0 cross-repository logical contract baseline**, read as V0.2 with conditions C-1…C-5 as implemented by V0.3. With this confirmation:
+
+- **C-1, C-2 and C-3** are part of the contract text (V0.3 §7 step 4 item 2; §1.1 item 2 / §1.2(3) / §5.1 / §11 point 1; §3.3).
+- **C-4** is discharged: the FU-3…FU-6 textual corrections are incorporated.
+- **C-5** is discharged: the FU-1…FU-5 textual revision is complete and re-reviewed (DEV-REVIEW-026 PASS). This satisfies the precondition that was placed before any WS-1/WS-2 implementation authorization; it is not such an authorization.
+- The only new text that takes effect with this confirmation is the FU-5 stream-attribution and unknown-gap rule (V0.3 §6.1 / §6.3; §11 point 4) and its recorded single-option choice (V0.3 §15).
+
+This confirmation does not authorize protocol freeze, implementation, migrations, tests, host operations, physical cleanup, merge, release or deployment. V0.3 §10's unresolved gates remain explicit blockers; DEV-TASK-057…063 remain Proposed / Not Authorized.
