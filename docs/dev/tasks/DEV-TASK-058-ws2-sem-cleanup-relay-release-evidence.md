@@ -76,6 +76,7 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 |---|---|---|---|
 | 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
 | 2026-12-13 | Idevance Owner | Bounded preparation authorized: **仅 OR-03 设计 + SEM 运行时能力核查**（不修改代码/API/Schema；EA-2 登记为运行时前置约束） | DEV-TASK-056 状态日志（commit `b2097dd`）；DEV-REVIEW-027 §7 EA-2、§11 |
+| 2026-12-13 | Independent review session | 有界准备交付（sem `main@73e64369` 未移动；ai-pm `master@3414acda` 重核仅 ADR 文档提交）：① [OR-03 释放完成证据投影设计 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（Proposed，含六类释放事实、bound/unbound 谓词、AI-PM 侧证据投影逻辑模型、`sem_released_at` 保持现义、Phase A/B 分期）；② [SEM V1 运行时能力核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)（四类区分：已实现/设计未实现/依赖 SEM 2.0/运行时无法表达；`dispatch_fence_id` 运行时 0 命中；bound 分支当前不可达）；③ 谓词与消息生命周期对照表（设计文档 §6）；④ EA-2 影响（设计文档 §7）；⑤ Owner 决策项 5 条（设计文档 §9，含 Phase 分期、dispatch_fence_id 持久化授权、草案地位）。状态保持 In-bounded-preparation，不标 Completed | 本 Task 记录；reports 索引已登记 |
 
 ## 10. Status log
 
@@ -85,6 +86,7 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 - 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
 
 - 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查，advisory PASS_WITH_FOLLOW_UP）一手证实 **EA-2 运行时前置约束**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305；`runner_api.rs@b3d0ecbc` L718；迁移 0001 L24），现有释放只走 unbound-fenced 分支；OR-03 的 bound 完成谓词在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 OR-03 设计 + SEM 运行时能力核查）**，不修改代码/API/Schema；EA-2 作为本 Task 的显式运行时前置。实现、测试执行、R-2 探针仍未授权。
+- 2026-12-13: 有界准备交付完成并推送：OR-03 设计 V0.1（Proposed，待 Owner 审查）+ SEM V1 能力核查报告。关键结论：释放**受理**已实现且带 fencing/幂等（unbound 分支有测试），但 8 态 release_status、unbound_release_applied 终端事件、事件投递/排序/ACK（`execution_event_sequence`、`409 EVENT_SEQUENCE_GAP`、先提交后 ACK）在运行时全部 0 实现；`infrastructure_state` 仅 `accepted`/`release_requested` 两态；stale 场景现为同步 412/409、无持久事实；`dispatch_fence_id` 仅存在于协议 crate 类型（`lib.rs@…` L505），运行时不持久化。EA-2 使 bound 分支（`execution_api.rs@07022357` L373-385）当前不可达。Task 状态不变（Proposed · Bounded preparation authorized）；OR-03 设计的批准与任何实现均需 Owner 单独决定。
 
 ## 11. Completion / closure
 

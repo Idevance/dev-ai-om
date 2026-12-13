@@ -5,6 +5,10 @@
 
 ## Reports
 
+- [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。配套设计：[WS-2 OR-03 释放完成证据投影设计 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（Proposed，待 Owner 审查）。
+
+- [DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备，2026-12-13）](DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md) — ai-pm `master@3414acda`（较 `515e2d1c` 仅 ADR 文档提交）只读取证：Git adapter 仅服务准备路径（fetch+detach），V1.3.1 §S 七维度保留盘点 12 项词扫描全部 0 命中（对照词非零）；含覆盖矩阵、逐项差距、不可访问/未知/变化中内容的 fail-closed 映射与可派发 Task Contract 草案（待 Owner 审查）。
+
 - [Idevance/ai-pm 分支与 PR 治理清理报告（2026-12-12）](ai-pm-branch-pr-cleanup-2026-12-12.md) — 远端分支 50→35（删除 15 个内容级验证吸收的合并/暂存分支，含 `fix/dev-task-055-rustfmt`）；16 个开放 PR 全保留及阻塞原因；19 个非 PR 分支保留清单（未合并审查/设计证据勿误删）；#33/#34 迁移号 0063 冲突待 Owner 裁决；无 force push/历史重写，完整镜像备份 fsck PASS。§9 记录归档后同日核验：PR #55 rustfmt fast-forward 已生效（`28dd6c97`）、CI Tiered + PA-07 全绿、Frontend CI `disabled_manually`。
 
 - [ai-pm CI 现状审计（分级测试任务 · 第一阶段，2026-12-11）](ai-pm-ci-tiered-testing-audit.md) — master @ `1e85c77d` 上的 workflow 触发/命令/耗时实测、crate 依赖闭包、前后端测试耦合、共享状态与 q10/e2e 约束、必须保留完整回归的类别；发现 frontend-ci 近 50 次 0 成功（runner 离线）与 doctest 单测性价比问题。分级设计见 [ai-pm-ci-tiered-testing.md](../architecture/ai-pm-ci-tiered-testing.md)，实施于 ai-pm PR #58 Draft。
