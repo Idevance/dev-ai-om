@@ -64,9 +64,9 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 ## 8. Authorization boundary
 
-- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 R-1 证据调查 + 任务契约准备**——(a) 只读核查实现仓库（AI-PM Runner Git 适配器等）当前对 V1.3.1 §S 七类 Git 保留维度（含 stash/`refs/stash` reflog、reflog-only/dangling 对象、进行中 merge/rebase/cherry-pick/revert/bisect 状态、Worktree 管理元数据、共享对象库/refs/reflog 拓扑与删除边界关系）的实现证据并记录缺口。不得修改实现仓库代码、不得执行测试、探针或任何会变更文件系统的操作。
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) 编写 Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 结果映射、验收场景映射；(b) 对实现仓库相关路径做只读取证并记录精确 commit/blob。不得修改实现仓库代码、API、Schema 或迁移；不得执行测试、平台探针、主机操作或任何会变更文件系统的操作。
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner closeout directives 2026-12-13（DEV-TASK-056 状态日志）bounding this Task to R-1 evidence investigation + task contract preparation.
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.2 authorizing the bounded Git preservation specification documentation only.
 - Stop conditions: Any content class cannot be inventoried/preserved reliably; worktree identity lacks authoritative owner; unsupported content is treated as safe.
 
 ## 9. Execution and evidence
@@ -87,7 +87,9 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 - 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查）一手复现 R-1 缺口：`apps/ai-pm-runner/src/workspace.rs@c978a05a` 仅 clone/fetch --all --prune/checkout --detach，stash/reflog/fsck/refs/worktree topology 等保留维度全部 0 命中（对照词非零）。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 R-1 证据调查 + 任务契约准备）**，不开始实现，不做变更文件系统的测试/探针；R-2 Windows/Linux 平台探针明确不授权。依据：DEV-REVIEW-027 §4 第 12 项与 Owner 2026-12-13 收尾指示。
 - 2026-12-13: 有界准备交付完成并推送：[R-1 Git 保留证据调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。关键结论：V1.3.1 §S 七维度（内容分类/嵌套仓库与 submodule/LFS/未推送提交/stash/reflog-only 对象/进行中操作/linked-worktree 拓扑）在当前 adapter **零覆盖**；adapter 仅在准备路径被调用（clone/fetch --all --prune/detach），全 app 12 个保留维度词 0 命中；仓库内不存在清理路径，故"不可访问/未知/变化中内容 fail-closed"目前是纯契约义务，其失败形态映射表已列入报告 §5 作为未来实现的验收基础；Task Contract 草案按派发契约 §2 节结构成稿（报告 §6），待 Owner 批准。Task 状态不变（Proposed · Bounded preparation authorized）；规格产出与实现均需 Owner 单独决定。
 
+- 2026-12-13: Owner 接受 R-1 调查结论作为当前 inspected-baseline 证据，并授权下一阶段规格文档工作：Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 映射、验收场景映射。明确要求 linked-worktree per-worktree admin metadata、common Git directory、shared object database、refs/reflogs、alternates 与物理删除边界关系分别识别。R-2 探针仍未授权。处置记录见 DEV-DECISION-PACKAGE-007 §8.2。
+- 2026-12-13: [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) 已形成 Proposed 草案，待独立复核与 Owner 对精确 blob 确认；本 Task 仍 In Progress（仅规格），未完成、未授权实现。
+
 ## 11. Completion / closure
 
-Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n- 2026-12-13: Owner 接受 R-1 调查结论作为当前 inspected-baseline 证据，并授权下一阶段规格文档工作：Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 映射、验收场景映射。明确要求 linked-worktree per-worktree admin metadata、common Git directory、shared object database、refs/reflogs、alternates 与物理删除边界关系分别识别。R-2 探针仍未授权。处置记录见 DEV-DECISION-PACKAGE-007 §8.2。
-- 2026-12-13: [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) 已形成 Proposed 草案，待独立复核与 Owner 对精确 blob 确认；本 Task 仍 In Progress（仅规格），未完成、未授权实现。
+Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n
