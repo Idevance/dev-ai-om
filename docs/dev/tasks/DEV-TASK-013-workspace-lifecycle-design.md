@@ -8,7 +8,7 @@
 - Target: luqizheng/ai-pm architecture/development docs
 - Authorization: **Authorized** — Owner directive `推进` on 2026-12-12; design/documentation only in `dev-ai-om`; no implementation, runtime contract change, destructive Git/filesystem operation, cleanup, merge, release or deployment
 - Last Updated: `2026-12-12`
-- Execution Links: [Design V1 proposal](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../result/DEV-TASK-013/README.md); [Consolidated decision package](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
+- Execution Links: [Design V1 proposal](../../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md); [DEV-TASK-012 discovery report](../reports/DEV-TASK-012-workspace-lifecycle-discovery-2026-12-11.md); [Result archive](../../../result/DEV-TASK-013/README.md); [Consolidated decision package](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md)
 
 ## Objective
 
