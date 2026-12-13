@@ -90,7 +90,31 @@ Give ordered, actionable steps. Include as applicable:
 
 Commands should be copyable and exact when the environment is known. State required environment variables and safe handling rules without exposing secrets. Do not prescribe invented commands or assume unavailable services.
 
-### 2.7 Acceptance Criteria
+### 2.7 Verification Baseline (mandatory)
+
+Every dispatched Task must carry a concrete verification baseline, not merely a list of desired outcomes. The coordinator owns baseline preparation; the Harness verifies the starting state and reports drift before making changes.
+
+The baseline must identify:
+- **Source baseline:** target repository/system, branch/ref, exact base SHA or revision, PR/issue state, worktree expectation and execution environment.
+- **Behavior baseline:** current observed behavior, authoritative requirements/decisions/API or data contracts, invariants to preserve, and known defects/limitations.
+- **Test baseline:** relevant existing tests, exact commands, last known results and CI run/status identifiers, required services/fixtures and environment assumptions.
+- **Coverage matrix:** applicable normal paths, error/failure paths, invalid inputs and boundaries, state transitions and stale/concurrent updates, permissions/security/authorization, API/integration compatibility, build/release/artifact checks, and documentation/configuration/migration checks where relevant. Every category must be marked Applicable or N/A with a reason.
+- **Exit criteria:** observable pass conditions and evidence required for every applicable coverage item; identify checks that are mandatory, optional or blocked.
+- **Provenance and uncertainty:** exact source links/revisions and verification date; separate verified facts, assumptions, unknowns and known failures.
+
+The baseline must be proportionate to the Task Type:
+- DISCOVERY: source coverage, provenance, facts vs. hypotheses, gaps and unknowns.
+- ANALYSIS: evidence quality, method, assumptions, alternatives and reproducibility of conclusions.
+- DESIGN: constraints, options, trade-offs, compatibility, decision status and unresolved design questions.
+- IMPLEMENTATION: regression, normal/error/boundary paths, state/permission invariants, integration and applicable build checks.
+- VALIDATION: pinned environment, exact reproduction steps, expected vs. actual results and repeatability.
+- REVIEW: exact commit/base, review scope, severity rubric, evidence and checks already performed.
+- DOCUMENTATION: authoritative sources, links, terminology, cross-document consistency and applicable lint/build checks.
+- OPERATION: preflight, permissions, impact/blast radius, reversibility, backup/recovery and postconditions.
+
+**Baseline change control:** If the actual starting state differs materially, or the baseline is missing, stale or contradictory, stop and report before proceeding. The Harness must not silently narrow coverage, waive checks or redefine acceptance criteria. The coordinator reconciles the baseline; Owner approval is required if a change affects scope, behavior, risk, authorization or acceptance authority. A reviewer evaluates against the pinned baseline and criteria. Newly discovered criteria are recorded as a proposed baseline amendment or separate follow-up Task, not silently appended during review. A genuine P0/P1 safety or correctness issue may be raised immediately with reproducible evidence, but remediation still requires the applicable authorization.
+
+### 2.8 Acceptance Criteria
 
 Define objective, observable pass conditions. Use a checklist or table.
 
@@ -101,7 +125,7 @@ Each criterion should identify:
 
 Distinguish implementation success, test execution, test pass, CI pass, runtime reproduction and independent acceptance. A compile-only result must not be reported as a passing integration test.
 
-### 2.8 Evidence Requirements
+### 2.9 vidence Requirements
 
 Require enough evidence for an independent reviewer to reproduce or assess the result:
 - repository, branch, exact HEAD and worktree state;
@@ -114,7 +138,7 @@ Require enough evidence for an independent reviewer to reproduce or assess the r
 
 Redact credentials, tokens, private keys, connection-string secrets and personal data. Never include secrets in logs or reports.
 
-### 2.9 Delivery Report
+### 2.10 elivery Report
 
 Specify a predictable report structure. At minimum:
 
@@ -155,7 +179,7 @@ Use one of:
 
 A Harness may report its execution status, but must not self-approve a formal review, architecture decision, authorization change or human final acceptance.
 
-### 2.10 Follow-up Workflow
+### 2.2 Follow-up Workflow
 
 State what happens after submission:
 - who receives the report;
@@ -243,6 +267,20 @@ The following is a concrete, copyable template that satisfies the minimum struct
 ## 6. Execution Plan
 1. ...
 2. ...
+
+## Verification Baseline (mandatory)
+
+A dispatch is incomplete without a task-type-appropriate verification baseline. The coordinator must prepare and pin it before dispatch; the executor must verify it before work. Include:
+- source baseline (repository/system, branch/ref, exact SHA, PR/issue, worktree and environment);
+- behavior/contract baseline (observed behavior, authoritative requirements/decisions/contracts and invariants to preserve);
+- test baseline (relevant existing tests, exact commands, last known outcomes/CI, dependencies and environment assumptions);
+- coverage matrix for applicable normal, failure, boundary, state/concurrency, permission/security, integration/contract, build/release and documentation/operation checks;
+- explicit exit criteria and evidence required per applicable check;
+- known failures, residual risks, assumptions, unknowns, source links/revisions and verification date.
+
+Mark every coverage category Applicable or N/A with a reason. Tailor by Task Type: discovery (source/provenance/unknowns), analysis (evidence/method/assumptions), design (constraints/options/trade-offs), implementation (regression/error/boundary/integration), validation (pinned environment/reproduction), review (exact commit/scope/severity/evidence), documentation (authority/links/consistency), operation (preflight/impact/recovery). Do not force irrelevant checks onto a Task.
+
+If the baseline is missing, stale, contradictory or materially different from reality, stop and report. Do not silently weaken checks or acceptance criteria. The coordinator reconciles the baseline; Owner approval is required if scope, behavior, risk, authorization or acceptance authority changes. Reviewers use the same pinned baseline. New criteria are proposed explicitly as a baseline amendment or follow-up Task, not added silently during review. Reproducible critical safety/correctness defects may be raised immediately with evidence.
 
 ## 7. Acceptance Criteria
 | ID | Criterion | Verification / Evidence |
