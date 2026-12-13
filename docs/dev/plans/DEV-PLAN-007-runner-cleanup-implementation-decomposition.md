@@ -232,6 +232,8 @@ The Owner confirmed [WS-0 Unified Cross-Repository Logical Contract V0.2](./DEV-
 
 Disposition update: **Unified logical contract Owner-confirmed (with conditions); DEV-TASK-056 In Review for Owner Task acceptance; not a protocol freeze.** The gates retained in V0.2 §10 remain open, including OR-03 release-completion evidence, R-1 Git preservation and R-2 platform capability. FU-1…FU-5 textual fixes and their re-review are due before any WS-1/WS-2 implementation authorization. This confirmation authorizes no implementation, migration, test, host operation, physical cleanup, merge, release or deployment.
 
+Follow-up (2026-12-13): the C-4/C-5 bounded **textual** revision candidate [WS-0 V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) is prepared at commit `7277c32` (dev-ai-om main), implementing FU-1…FU-6, the C-3 confirmation annotation and the two DEV-DECISION-PACKAGE-007 §6 textual clarifications (OR-05/OR-06). It changes no semantics, adds no capability claim and touches no §10 gate. **The Owner-confirmed baseline remains the exact V0.2 blob (with conditions); V0.3 is Proposed and awaits independent re-review plus Owner confirmation of its exact blob** — per C-5 that re-review must complete before any WS-1/WS-2 implementation authorization.
+
 
 ## 10. WS-0 Owner Resolution Package prepared — 2026-12-12
 

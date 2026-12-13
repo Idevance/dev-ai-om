@@ -4,9 +4,9 @@
 - Parent: [DEV-PLAN-007](DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
 - Unified confirmation record: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
 - Response aid: [WS-0 统一 Owner 确认材料](DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
-- Exact logical contract candidate: [WS-0 V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (bounded revision of [V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 / Owner ACCEPT WITH CHANGES)
+- Exact logical contract candidate: [WS-0 V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) (bounded revision of [V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) per DEV-REVIEW-024 / Owner ACCEPT WITH CHANGES) — **Owner-confirmed unified baseline (2026-12-13, with conditions C-1…C-5)**；C-4/C-5 文字修订候选 [WS-0 V0.3](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（commit `7277c32`）待独立复核与 Owner 对精确 blob 的确认
 - Evidence register: [WS-0 跨仓库证据报告](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
-- Status: **V1.3.1 文本及 OR-01…OR-09 决策已获 Owner 批准；V0.2 统一逻辑契约（精确 blob）已于 2026-12-13 获唯一 Owner 确认，附条件 C-1…C-5；未协议冻结；DEV-TASK-056 In Review 待 Owner 验收**
+- Status: **V1.3.1 文本及 OR-01…OR-09 决策已获 Owner 批准；V0.2 统一逻辑契约（精确 blob）已于 2026-12-13 获唯一 Owner 确认，附条件 C-1…C-5；落实 C-4/C-5 的文字修订候选 V0.3（commit `7277c32`）待独立复核与 Owner 对精确 blob 的确认，已确认基线仍为 V0.2；未协议冻结；DEV-TASK-056 In Review 待 Owner 验收**
 - Governance: **Idevance 为一人公司；唯一人类 Owner 拥有最终确认权。无需五名组件负责人、五份签署或独立人员任命。**
 - Authorization: 文档和只读证据整理。无外部通知、代码实现、API/DB 变更、测试执行、主机操作、物理清理、协议冻结、合并、发布或部署授权。
 
@@ -70,7 +70,7 @@
 - R-2：Windows/Linux mutation exclusion 与 handle/descriptor non-escape 尚无能力证据；Job Object/cgroup 只证明进程 containment，阻塞 WS-3/WS-4 破坏性实现。
 - OR-03：独立 SEM release-completion evidence 尚未实现；当前 SEM 仍返回 202 + `release_requested`，AI-PM `sem_released_at` 仍记录 request disposition。
 - 其余 R-3…R-16 与场景 56–67：按 V1.3.1 追踪。
-- **无五方人事指派待办。** 五个组件边界只承担技术证据责任。V0.1 收敛 OR-01/02/05/06/07 的逻辑契约细节；V0.2 有界修订已获唯一 Owner 确认（2026-12-13，附条件 C-1…C-5，见 [DEV-DECISION-PACKAGE-007 §6](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)）；FU-1…FU-5 文字修正须在 WS-1/WS-2 任何实现授权之前完成并复审。
+- **无五方人事指派待办。** 五个组件边界只承担技术证据责任。V0.1 收敛 OR-01/02/05/06/07 的逻辑契约细节；V0.2 有界修订已获唯一 Owner 确认（2026-12-13，附条件 C-1…C-5，见 [DEV-DECISION-PACKAGE-007 §6](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)）；FU-1…FU-5 文字修正与复审须在 WS-1/WS-2 任何实现授权之前完成（C-5）——该文字修订候选已落为 [V0.3](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（commit `7277c32`），待独立复核与 Owner 对精确 blob 的确认。
 
 历史说明：旧版矩阵中的“五个 contract-owner 任命/签署”流程已由 Owner 的一人公司治理决定取代；保留五个技术边界，不保留五个审批岗位。
 
@@ -85,6 +85,6 @@
 | Linux Runner | `Idevance/linux-runner main@59380b34a1fdeb2d187099718250fb8d8927a37e` | `cgroup.rs@0799795b`; `execution.rs@b6c4185a` | cgroup v2 可证明进程为空；exec-gate descriptor hygiene 仅限自身 helper FD，不证明 Workspace writable descriptor non-escape；未发现 openat2 cleanup path。 |
 | Repository/Git | 由 AI-PM Runner adapter 提供，随 AI-PM 上述 HEAD | `apps/ai-pm-runner/src/workspace.rs@c978a05a` | 当前路径是 clone/fetch --all --prune/checkout --detach；未发现 stash/reflog/in-progress Git state/topology preservation attestation。 |
 
-精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。统一逻辑契约基线为 [V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)（commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`，blob `b355709406893c0fbb660725bf14de9729b74c3f`，DEV-REVIEW-024 / ACCEPT WITH CHANGES 的有界修订；DEV-REVIEW-025 PASS WITH FOLLOW-UP 后于 2026-12-13 获 Owner 确认，附条件 C-1…C-5）；其修订基础 [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` 保持不动。
+精确行级定位、完整 blob SHA、SEM 草案与运行时代码差异、测试证据边界、非破坏性平台能力计划及 OR-01…OR-09 实现证据映射见 [DEV-TASK-056 当前源码刷新报告 §§8–9](../reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md)。统一逻辑契约基线为 [V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)（commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`，blob `b355709406893c0fbb660725bf14de9729b74c3f`，DEV-REVIEW-024 / ACCEPT WITH CHANGES 的有界修订；DEV-REVIEW-025 PASS WITH FOLLOW-UP 后于 2026-12-13 获 Owner 确认，附条件 C-1…C-5）；落实 C-4/C-5 的文字修订候选为 [V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（commit `7277c32`，待独立复核与 Owner 对精确 blob 的确认，不替换已确认基线指针）；其修订基础 [V0.1](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md) blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` 保持不动。
 
 **证据限制：** 本轮只读检查了表中精确文件，不等同于对四个代码仓库的全量审计；没有执行测试、平台探针、主机操作或文件系统变更。没有被检查的模块仍标记为 UNKNOWN。
