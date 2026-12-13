@@ -132,6 +132,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-061 — WS-5 Content Inventory and Git Preservation Capability](DEV-TASK-061-ws5-content-inventory-git-preservation.md) | DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **In Progress · Bounded specification only（Owner 2026-12-13）** — R-1 调查已接受；Git 保留能力规格 V0.1、S1–S7 矩阵、能力声明模板与验收映射；实现/Schema/测试/平台探针未授权 |
 | [DEV-TASK-062 — WS-6 Cross-Platform Conformance, Fault Injection and Recovery](DEV-TASK-062-ws6-cross-platform-conformance-fault-injection.md) | VALIDATION + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — depends on WS-1 through WS-5; isolated test environment authorization required |
 | [DEV-TASK-063 — WS-7 Independent Security Review and Platform Capability Sign-Off](DEV-TASK-063-ws7-independent-security-review-capability-signoff.md) | REVIEW + VALIDATION + DOCUMENTATION | **Proposed · Not Authorized** — requires WS-6 evidence and genuinely independent reviewer |
+| [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit](DEV-TASK-064-domain-object-codegraph-tag-audit.md) | DISCOVERY + ANALYSIS | **In Progress · Authorized** — read-only audit; Harness dispatch pending |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
