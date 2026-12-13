@@ -5,7 +5,9 @@
 
 ## Reports
 
-- [ai-pm-frontend TEAM-COLLAB 移植只读准备报告（2026-12-13）](ai-pm-frontend-team-collab-port-preparation-2026-12-13.md) — 后端依赖检查：ai-pm PR #55 **OPEN 未合并**（HEAD `3b773457`）→ 按执行简报 §2 只做只读准备；字段级契约映射（`POST /v1/pm/projects` 必填 `team_id`、Product 创建 body 无 `first_owner_principal_id`、Team Product 读面 Team-wide 非成员 404、`GET /v1/pm/me` memberships 为 Team 选择数据源）+ FE `main@6fccd56` 17 文件不兼容清单 + 合并后实施计划与风险清单；PR #55 内 `ai-frontend/` 43 diff 属 PR #60 已删除历史树仅作参考；非实现授权。
+- [ai-pm-frontend TEAM-COLLAB 移植只读准备报告（2026-12-13）](ai-pm-frontend-team-collab-port-preparation-2026-12-13.md) — 后端依赖检查：ai-pm PR #55 **OPEN 未合并**（HEAD `3b773457`）；字段级契约映射、17 文件 TEAM-COLLAB 差异清单、风险与测试映射；现拆为 A 全量迁移差异核对（不依赖 PR #55 合并）和 B TEAM-COLLAB 契约适配（依赖实际 merge SHA），并明确权限语义与联合验收门槛；非实现授权。
+
+- [ai-frontend → ai-pm-frontend 全量迁移盘点（2026-12-13）](ai-frontend-to-ai-pm-frontend-full-tree-inventory-2026-12-13.md) — 精确 Git Tree/Blob 比较：源树 1,230 文件、1,190 blob 相同、40 个同路径差异、源路径缺失 0、目标独有 40；含全部差异路径清单与不覆盖/保留规则。
 
 - [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。历史提交：[WS-2 OR-03 设计 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)；Owner 五项处置落实于 [V0.2](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（Proposed，待独立复核）。
 
