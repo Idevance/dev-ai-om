@@ -11,7 +11,7 @@
 |---|---|---|
 | `Idevance/ai-pm` PR #55（`feat/team-wide-collaboration-greenfield`） | HEAD `3b77345739ae92ae43459f151d8026ccc079e078` | **OPEN，未合并**（`mergedAt: null`，2026-12-13 实测） |
 | `Idevance/ai-pm-frontend` | `origin/main` = `6fccd56be681adbe5b63442adf475a9711846598` | 与执行简报声明的基线一致 |
-| 契约语义参考 | PR #55 diff 内单仓 `ai-frontend/` 43 文件 | **历史树参考**：ai-pm master 已由 PR #60（merge `515e2d1c`，2026-12-12）删除整个 `ai-frontend/` 源树；这些 diff 文件在合并时须由 Merge Plan 处置，不构成可复用目标 |
+| 前端迁移源 | PR #55 HEAD `3b77345739ae92ae43459f151d8026ccc079e078:ai-frontend/` 完整目录 | **全量迁移源**：递归 Git tree 共 1,230 个文件；与 `ai-pm-frontend/main@6fccd56` 比较，1,190 个 blob 完全相同、40 个同路径内容不同、0 个源路径缺失，目标另有 40 个独有文件。详见[全量迁移盘点](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/reports/ai-frontend-to-ai-pm-frontend-full-tree-inventory-2026-12-13.md) |
 
 信息来源（全部按 `3b773457` 精确核对）：`apps/pm-api/src/pm_lists.rs`（create_project_handler）、`apps/pm-api/src/products.rs`、`apps/pm-api/src/team_llm_guard.rs`、`crates/pm-application/src/product.rs`、`crates/pm-application/src/authz.rs`、`crates/pm-application/src/bootstrap.rs`、`crates/pm-application/src/rows.rs`、`crates/pm-infrastructure/src/repo_lists.rs`、`crates/pm-infrastructure/src/repo_platform_ops.rs`、`apps/pm-api/src/principals.rs`（me_handler）、`apps/pm-api/src/project_info.rs`（diff）、`migrations/0063_team_project_ownership.sql`。前端按 `6fccd56` 逐文件读取。
 
@@ -106,10 +106,26 @@
 6. **列表页计数行为变化**：产品成员表全 Team 可读后，「—」回退与对应用例变死路径，须清理而非保留假覆盖。
 7. **基线漂移**：FE main 与 PR #55 双向都在动；实施日重新 fetch，从当时 main 建分支并全套重跑。
 8. **lint 环境伪缺陷**：本机 `autocrlf=true` 检出致 CRLF lint exit 1（无 .gitattributes；blob 本身 LF）——如实报告，勿误判为代码缺陷。
-9. **单仓参考不复制**：PR #55 内 `ai-frontend/` 43 文件属 PR #60 已删除的历史树，仅作字段映射参考；本仓以自身架构实现并保持 FSR Standalone/Connected 隔离不破坏。
+9. **全量源树迁移，不做目录覆盖**：PR #55 HEAD 中 `ai-frontend/` 是 1,230 文件的完整迁移源，不是仅供语义参考的历史样本。当前 `ai-pm-frontend/main` 已有全部 1,230 个对应路径（1,190 个 blob 相同、40 个 blob 不同），并有 40 个目标独有文件。后续逐项审查 40 个差异并保留目标独有内容；不得把旧目录整体覆盖到目标仓库。完整盘点见 [迁移 inventory](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/reports/ai-frontend-to-ai-pm-frontend-full-tree-inventory-2026-12-13.md)。
 
 ## 6. 未知项
 
 - PR #55 最终合并形态（含 43 个历史 ai-frontend diff 的 Merge Plan 处置结果）。
 - P2-2（`team_role` 口径）在合并前的修复方案对 `/v1/pm/me` 响应形状的影响（当前映射按 `3b773457` 实测形状记录）。
 - 前端实施日 `origin/main` 的实际 HEAD（FSR 系列工作流活跃）。
+
+
+## 7. 2026-12-13 全量源树盘点更正
+
+此前 §1/§5 将 PR #55 中的 `ai-frontend/` 描述为仅供语义参考的历史树，这一定位不正确，现予更正：它是需要迁移到独立仓库 `Idevance/ai-pm-frontend` 的完整前端源树。
+
+按源 commit `3b77345739ae92ae43459f151d8026ccc079e078` 与目标 `main@6fccd56be681adbe5b63442adf475a9711846598` 的递归 Git tree / blob SHA 比较：
+- 源文件 1,230；
+- 同路径且 blob 相同 1,190；
+- 同路径但内容不同 40；
+- 目标缺失源路径 0；
+- 目标独有文件 40。
+
+因此，路径层面的全量迁移已完成；剩余工作是 40 个差异文件的逐项审查、保留目标仓库独有的 FSR/独立化改造，以及 TEAM-COLLAB 最终 API 契约收敛。此前“17 个核心文件”只表示 TEAM-COLLAB 契约移植清单，不表示整个前端迁移范围或缺失路径数量。
+
+详细文件清单与后续执行规则见：[ai-frontend → ai-pm-frontend 全量迁移盘点](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/reports/ai-frontend-to-ai-pm-frontend-full-tree-inventory-2026-12-13.md)。
