@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-058`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW
-- Status: **Proposed**
-- Authorization: **Not Authorized** — task registration and design approval do not authorize execution
+- Status: **Proposed · Bounded preparation authorized (Owner 2026-12-13) — OR-03 design + SEM runtime capability verification only**
+- Authorization: **Bounded preparation authorized（Owner 指示，2026-12-13）**——本 Task 当前仅授权 (a) OR-03 释放完成证据投影的**设计工作**（文档形式，不落代码）与 (b) SEM 运行时能力核查（只读源码/测试取证）。不修改代码、API 或 Schema。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
 - Last Updated: `2026-12-12`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
 - Execution Links: None — not yet dispatched
@@ -65,16 +65,17 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 8. Authorization boundary
 
-- Authorized actions: Task registration only. No execution actions are currently authorized.
-- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing.
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created. This authorizes registration only, not execution.
-- Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity.
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 OR-03 设计 + SEM 运行时能力核查**——(a) 以文档形式设计 OR-03 释放完成证据投影（事件语义、bound/unbound 谓词、Inbox/ACK/去重/缺口规则、与 V0.3 §5/§6 及 V1.3.1 §V 的一致性映射）；(b) 对 SEM `main` pinned commit 做只读源码/测试取证并记录能力缺口。两者都不得修改代码、API、Schema、迁移或任何已确认 blob。
+- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner closeout directives 2026-12-13（DEV-TASK-056 状态日志）bounding this Task to OR-03 design + SEM runtime capability verification.
+- Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity; EA-2 的 SEM 派发/绑定通道依赖未在设计文档中显式化前，OR-03 设计不得宣称 bound 路径可实现。
 
 ## 9. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
+| 2026-12-13 | Idevance Owner | Bounded preparation authorized: **仅 OR-03 设计 + SEM 运行时能力核查**（不修改代码/API/Schema；EA-2 登记为运行时前置约束） | DEV-TASK-056 状态日志（commit `b2097dd`）；DEV-REVIEW-027 §7 EA-2、§11 |
 
 ## 10. Status log
 
@@ -82,6 +83,8 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 - 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
 - 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
+
+- 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查，advisory PASS_WITH_FOLLOW_UP）一手证实 **EA-2 运行时前置约束**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305；`runner_api.rs@b3d0ecbc` L718；迁移 0001 L24），现有释放只走 unbound-fenced 分支；OR-03 的 bound 完成谓词在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 OR-03 设计 + SEM 运行时能力核查）**，不修改代码/API/Schema；EA-2 作为本 Task 的显式运行时前置。实现、测试执行、R-2 探针仍未授权。
 
 ## 11. Completion / closure
 

@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-061`
 - Goal: `DEV-GOAL-001`
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + REVIEW
-- Status: **Proposed**
-- Authorization: **Not Authorized** — task registration and design approval do not authorize execution
+- Status: **Proposed · Bounded preparation authorized (Owner 2026-12-13) — R-1 evidence investigation + task contract preparation only**
+- Authorization: **Bounded preparation authorized（Owner 指示，2026-12-13）**——本 Task 当前仅授权 (a) R-1 证据调查（对 AI-PM Runner Git 适配器等相关源码做只读取证，盘点 V1.3.1 §S 所列 Git 内部状态/拓扑覆盖缺口）与 (b) 任务契约准备（同 WS-1 的契约准备要求，引用已确认契约基线 V0.2 及条件 C-1…C-5 按 V0.3 blob `e16dd376` 落实）。不开始任何实现。
 - Last Updated: `2026-12-12`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
 - Execution Links: None — not yet dispatched
@@ -64,9 +64,9 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 ## 8. Authorization boundary
 
-- Authorized actions: Task registration only. No execution actions are currently authorized.
-- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing.
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created. This authorizes registration only, not execution.
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 R-1 证据调查 + 任务契约准备**——(a) 只读核查实现仓库（AI-PM Runner Git 适配器等）当前对 V1.3.1 §S 七类 Git 保留维度（含 stash/`refs/stash` reflog、reflog-only/dangling 对象、进行中 merge/rebase/cherry-pick/revert/bisect 状态、Worktree 管理元数据、共享对象库/refs/reflog 拓扑与删除边界关系）的实际覆盖并记录缺口；(b) 在 dev-ai-om 内以文档形式准备本 Task 的可派发契约。两者不得修改实现仓库代码、不得执行会变更文件系统的测试或探针。
+- Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner closeout directives 2026-12-13（DEV-TASK-056 状态日志）bounding this Task to R-1 evidence investigation + task contract preparation.
 - Stop conditions: Any content class cannot be inventoried/preserved reliably; worktree identity lacks authoritative owner; unsupported content is treated as safe.
 
 ## 9. Execution and evidence
@@ -74,6 +74,7 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-12 | Coordinating assistant | Registered as Proposed / Not Authorized; no dispatch or implementation | This Task record; DEV-PLAN-007 |
+| 2026-12-13 | Idevance Owner | Bounded preparation authorized: **仅 R-1 证据调查 + 任务契约准备**（不开始实现；不做变更文件系统的测试/探针；R-2 探针明确不授权） | DEV-TASK-056 状态日志（commit `b2097dd`）；DEV-REVIEW-027 §4 第 12 项、§11 |
 
 ## 10. Status log
 
@@ -81,6 +82,8 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 - 2026-12-12: DEV-REVIEW-023 R-1 adds mandatory coverage for stash entries/reflogs, reflog-only/dangling objects, in-progress Git operations, Worktree administration metadata and linked-worktree common Git directory/object-database/ref topology. Any undeclared Git internal state is Unknown and retained; clean `git status` is insufficient.
 - 2026-12-12: Refreshed AI-PM Runner Git adapter at `master@515e2d1c`; the inspected path is clone/fetch --all --prune/checkout --detach and has no R-1 preservation inventory. Task remains Proposed / Not Authorized.
+
+- 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查）一手复现 R-1 缺口：`apps/ai-pm-runner/src/workspace.rs@c978a05a` 仅 clone/fetch --all --prune/checkout --detach，stash/reflog/fsck/refs/worktree topology 等保留维度全部 0 命中（对照词非零）。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 R-1 证据调查 + 任务契约准备）**，不开始实现，不做变更文件系统的测试/探针；R-2 Windows/Linux 平台探针明确不授权。依据：DEV-REVIEW-027 §4 第 12 项与 Owner 2026-12-13 收尾指示。
 
 ## 11. Completion / closure
 
