@@ -223,8 +223,8 @@ Every coverage category must be marked Applicable or N/A with a reason. Task typ
 
 Every dispatch prompt should contain these sections or explicitly mark a section not applicable:
 1. **Task identity** — ID, title, type, Goal/Requirement/WorkPackage links.
+2. **Purpose and expected outcome** — why this work exists and what must be delivered.
 3. **Verification Baseline** — pinned source, behavior/contract and test baselines; task-type-specific coverage matrix; exit criteria, evidence and known limitations.
-3. **Purpose and expected outcome** — why this work exists and what must be delivered.
 4. **Context packet** — repository instructions, KB/ProjC/PC references, decisions, design docs, relevant source files and exact revisions/SHAs actually consulted.
 5. **Starting state** — repository URL, branch/base/HEAD, PR/issue state, worktree expectations.
 6. **Scope and non-goals** — files/systems/actions in and out.
