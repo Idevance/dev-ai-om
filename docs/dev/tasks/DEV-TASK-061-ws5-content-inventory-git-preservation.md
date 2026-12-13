@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-061`
 - Goal: `DEV-GOAL-001`
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + REVIEW
-- Status: **Proposed · Bounded preparation authorized (Owner 2026-12-13) — R-1 evidence investigation + task contract preparation only**
-- Authorization: **Bounded preparation authorized（Owner 指示，2026-12-13）**——本 Task 当前仅授权 (a) R-1 证据调查（对 AI-PM Runner Git 适配器等相关源码做只读取证，盘点 V1.3.1 §S 所列 Git 内部状态/拓扑覆盖缺口）与 (b) 任务契约准备（同 WS-1 的契约准备要求，引用已确认契约基线 V0.2 及条件 C-1…C-5 按 V0.3 blob `e16dd376` 落实）。不开始任何实现。
-- Last Updated: `2026-12-12`
+- Status: **In Progress · Bounded specification only (Owner 2026-12-13)**
+- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——R-1 调查结论已接受；当前授权仅限 Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 结果映射、验收场景映射，以及与 WS-1/WS-2 的逻辑接口对齐。仅可在 dev-ai-om 编写文档并对实现仓库做只读取证；不授权实现、API/Schema、迁移、测试执行、平台探针或文件系统变更。
+- Last Updated: `2026-12-13`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: None — not yet dispatched
+- Execution Links: [R-1 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)；[Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md)（Proposed）
 - Result Directory: `result/DEV-TASK-061/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: AI-PM Runner Git adapter `ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34`, `apps/ai-pm-runner/src/workspace.rs@c978a05a`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-DECISION-PACKAGE-006/-007
@@ -64,7 +64,7 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 ## 8. Authorization boundary
 
-- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 R-1 证据调查 + 任务契约准备**——(a) 只读核查实现仓库（AI-PM Runner Git 适配器等）当前对 V1.3.1 §S 七类 Git 保留维度（含 stash/`refs/stash` reflog、reflog-only/dangling 对象、进行中 merge/rebase/cherry-pick/revert/bisect 状态、Worktree 管理元数据、共享对象库/refs/reflog 拓扑与删除边界关系）的实际覆盖并记录缺口；(b) 在 dev-ai-om 内以文档形式准备本 Task 的可派发契约。两者不得修改实现仓库代码、不得执行会变更文件系统的测试或探针。
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限 R-1 证据调查 + 任务契约准备**——(a) 只读核查实现仓库（AI-PM Runner Git 适配器等）当前对 V1.3.1 §S 七类 Git 保留维度（含 stash/`refs/stash` reflog、reflog-only/dangling 对象、进行中 merge/rebase/cherry-pick/revert/bisect 状态、Worktree 管理元数据、共享对象库/refs/reflog 拓扑与删除边界关系）的实现证据并记录缺口。不得修改实现仓库代码、不得执行测试、探针或任何会变更文件系统的操作。
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
 - Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner closeout directives 2026-12-13（DEV-TASK-056 状态日志）bounding this Task to R-1 evidence investigation + task contract preparation.
 - Stop conditions: Any content class cannot be inventoried/preserved reliably; worktree identity lacks authoritative owner; unsupported content is treated as safe.
@@ -89,4 +89,5 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 
 ## 11. Completion / closure
 
-Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
+Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.\n- 2026-12-13: Owner 接受 R-1 调查结论作为当前 inspected-baseline 证据，并授权下一阶段规格文档工作：Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 映射、验收场景映射。明确要求 linked-worktree per-worktree admin metadata、common Git directory、shared object database、refs/reflogs、alternates 与物理删除边界关系分别识别。R-2 探针仍未授权。处置记录见 DEV-DECISION-PACKAGE-007 §8.2。
+- 2026-12-13: [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) 已形成 Proposed 草案，待独立复核与 Owner 对精确 blob 确认；本 Task 仍 In Progress（仅规格），未完成、未授权实现。
