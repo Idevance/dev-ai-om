@@ -3,6 +3,8 @@
 - Status: **Proposed operating standard**
 - Scope: AI-PM product feature discovery through acceptance.
 
+> Change-analysis depth and Harness handoff follow the [Adaptive Change Analysis and Harness Dispatch Baseline](adaptive-change-analysis-and-harness-dispatch.md). That document records the current proposed discussion baseline; it does not itself authorize implementation.
+
 ## Workflow
 
 ### 0. Intake
