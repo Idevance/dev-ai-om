@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-13`（V0.1 统一跨仓库逻辑契约候选已形成；等待唯一 Owner 对精确版本确认）
+- Last Updated: `2026-12-13`（V0.2 统一跨仓库逻辑契约候选已形成；等待 DEV-REVIEW-024 独立跟进复审后再由唯一 Owner 确认）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
