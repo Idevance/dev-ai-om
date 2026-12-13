@@ -145,3 +145,44 @@ Stop without merging if:
 - any `ai-frontend/` path remains in the integrated PR diff;
 - fresh migration replay or required backend regression fails;
 - PR head or master moves during the procedure and the snapshot has not been refreshed.
+
+
+## 8. Live status refresh — 2026-12-13
+
+This addendum supersedes the PR-head/check snapshot in Section 1 for any action taken after this refresh.
+
+| Item | Refreshed value |
+|---|---|
+| PR #55 head | `3b77345739ae92ae43459f151d8026ccc079e078` |
+| PR #55 base | `1e85c77d75cf145838f1068f3c1850fe07261f3d` |
+| Current `master` | `20262a91111a89c6c7c2f8f6662885944a0fedfa` |
+| Commits ahead / behind master | 68 / 15 |
+| Changed files | 349 |
+| `ai-frontend/` changed paths | 43 |
+| PR mergeability | `dirty` |
+| Independent review records | 0 |
+| Review comments | 0 |
+
+The latest head adds one commit after the earlier snapshot: a documentation-only correction to the 0066 migration-ledger date. The four migrations 0063–0066 remain present in the PR diff, and the migration ledger remains modified.
+
+### Latest-head checks
+
+| Check | Result at refresh |
+|---|---|
+| windows-mirror-lock | success |
+| Linux workspace doctests | success |
+| public-registry-build | success |
+| linux-test-archive | success |
+| Linux full tests shard 1–4 | in progress |
+
+Commit status API reports pending with no legacy status entries. Do not describe the full test suite as green until all four shards complete successfully.
+
+### Required next actions
+
+1. Wait for all four Linux full-test shards to finish.
+2. Obtain independent full-scope review of exact head `3b77345739ae92ae43459f151d8026ccc079e078`.
+3. Revalidate PA-07 and PA-08 against that exact head.
+4. Only after those gates pass, update against current `master`, resolve the 43 frontend modify/delete paths by retaining deletion, and rerun all invalidated checks/review gates.
+5. Re-fetch current head and base immediately before integration. Stop if either moved.
+
+No merge, base retarget, branch rewrite, or conflict resolution is authorized by this status refresh.
