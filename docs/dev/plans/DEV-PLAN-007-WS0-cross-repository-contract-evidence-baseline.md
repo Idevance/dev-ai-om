@@ -245,7 +245,7 @@ WS-0 may be marked **Contract Baseline Ratified** only when all of the following
 - One reviewed canonical identity register with issuer, type, uniqueness scope, lifecycle and persistence owner for every ID, as consolidated in [WS-0 unified cross-repository logical contract candidate V0.2](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md).
 - One state/event crosswalk with no semantic alias between Task/Run, SEM Execution, Runner process and cleanup resource.
 - An explicit, evidence-backed SEM release completion predicate; request acceptance and process/resource release are not conflated.
-- A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM; the exact logical candidate is V0.1 and remains pending Owner confirmation.
+- A cleanup message/event envelope and idempotency/replay/ordering contract shared by AI-PM and SEM, with Runner payload semantics and no business interpretation in SEM; the exact logical candidate is V0.2 (commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`) and remains pending DEV-REVIEW-024 follow-up review, then unified Owner confirmation.
 - A resource identity/generation and claim/reservation contract with transactional uniqueness and crash recovery.
 - A component-to-proof matrix covering AI-PM, SEM, Windows Runner, Linux Runner and Repository/Git, reviewed as one package by the Idevance Owner.
 - Exact source blob references and unresolved assumptions updated; no contradictory legacy text presented as current authority.

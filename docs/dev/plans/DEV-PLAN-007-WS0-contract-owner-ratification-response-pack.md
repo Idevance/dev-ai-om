@@ -6,8 +6,8 @@
 - Evidence register: [WS-0 Contract Owner Ratification Evidence](../reports/DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
 - Related baseline: [WS-0 Cross-Repository Contract and Evidence Baseline](DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
 - Component evidence matrix: [WS-0 Component Evidence Matrix](DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
-- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.1](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)
-- Status: **V1.3.1 text approved · WS-0 logical contract candidate V0.1 prepared · Unified Owner confirmation pending · Not protocol-frozen**
+- Exact logical contract candidate: [WS-0 Unified Cross-Repository Logical Contract V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) — V0.1 的有界修订，per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED / Owner ACCEPT WITH CHANGES；pending follow-up review, then unified Owner confirmation
+- Status: **V1.3.1 text approved · V0.1 dispositioned ACCEPT WITH CHANGES (not a confirmation target) · V0.2 bounded revision prepared — pending DEV-REVIEW-024 follow-up review, then unified Owner confirmation · Not protocol-frozen**
 - Authorization: Documentation and contract analysis only. No source changes, API/DB changes, tests, host operations, filesystem mutation, protocol freeze, merge, release or deployment.
 
 ## 1. 目的
@@ -168,17 +168,18 @@ A terminal failure must never be normalized to success by retry, NotFound, stale
 
 ```text
 审阅对象：
-- 统一契约版本 / 精确 commit / blob：V0.1 / commit `94059099d9b7e2f5d4703da4772d7872d8254551` / blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`
-- DEV-REVIEW-023 与 V1.3.1 修订范围：
+- 统一契约版本 / 精确 commit / blob：V0.2 / commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef` / blob `b355709406893c0fbb660725bf14de9729b74c3f`（V0.2 内容自该 commit 起不变）
+- 前序：V0.1 / commit `94059099d9b7e2f5d4703da4772d7872d8254551` / blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` 已于 2026-12-13 被 Owner disposition 为 ACCEPT WITH CHANGES（DEV-REVIEW-024），不再是确认对象
+- DEV-REVIEW-023/024 与 V1.3.1 修订范围：
 
 Owner disposition：ACCEPT | ACCEPT WITH CHANGES | REJECT
 
 确认范围：
-- OR-01…OR-09 是否保持原有技术语义：V0.1 声明保持不变；请确认 §11 列出的逻辑细化。
+- OR-01…OR-09 是否保持原有技术语义：V0.2 声明保持不变（§1.2 优先级/超集条款）；请确认 §11 列出的确认点。
 - AI-PM / SEM / Windows Runner / Linux Runner / Repository-Git 证据是否足以支持统一契约：
 - 未解决的冲突与未知项：
 - V1.3.1 精确文本批准状态：已于 2026-12-12 获 Owner 批准（blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`）；本次仅确认统一跨仓库契约：
-- V0.1 候选中新增的逻辑细化（资源注册/Provisioning、generation、overlap fencing、ID scope、envelope/stream sequence、atomic consume、read-only reconciliation）是否接受：
+- V0.2 候选中新增的逻辑细化（资源注册/Provisioning、generation、overlap fencing 与供给联锁、ID scope、envelope/stream sequence、atomic consume 超集校验、read-only reconciliation、SEM 中继信任规则、R-14 快照新鲜度拒绝）是否接受：
 - 尚未满足的平台能力/独立安全评审门槛：
 
 明确不包含：
@@ -192,7 +193,7 @@ Owner 补充说明：
 
 ## 6. 统一确认与关闭条件
 
-WS-0 统一 Owner 确认的精确审阅对象为 [V0.1 logical contract candidate](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)，commit `94059099d9b7e2f5d4703da4772d7872d8254551`，blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`。
+WS-0 统一 Owner 确认的精确审阅对象为 [V0.2 bounded revision](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md)，commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef`，blob `b355709406893c0fbb660725bf14de9729b74c3f`。该对象仅在 DEV-REVIEW-024 跟进复核通过后才提交 Owner 统一确认；在此之前它是待确认目标，不是已批准基线。
 
 WS-0 可提交 Owner 作最终确认，须满足：
 
@@ -227,3 +228,13 @@ The exact review target is [DEV-PLAN-007-WS0 unified cross-repository logical co
 The candidate consolidates OR-01/02/05/06/07 without changing their approved authority split. It adds explicit logical details for resource registration/provisioning, generation transitions, overlapping-scope exclusion, ID uniqueness/lifecycle, message envelope/producer stream, durable Inbox, atomic consume and read-only reconciliation. These refinements are presented for the Owner's unified confirmation; they are not yet approved and do not freeze wire serialization.
 
 **Owner disposition requested:** ACCEPT / ACCEPT WITH CHANGES / REJECT for the exact V0.1 revision above. Confirmation does not authorize protocol freeze, implementation, schema/API changes, tests, host operations, physical cleanup, merge, release or deployment.
+
+**Disposition recorded (2026-12-13):** [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) returned **CHANGES_REQUIRED (bounded; UC-1…UC-12)** and the Owner dispositioned exact V0.1 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e` as **ACCEPT WITH CHANGES**. V0.1 is therefore not confirmed and is no longer a confirmation target; §5/§6 above now point to the V0.2 bounded revision (§10). This section is retained as provenance of the completed V0.1 round.
+
+## 10. V0.2 bounded revision — pending confirmation target (2026-12-13)
+
+Per DEV-REVIEW-024 CHANGES_REQUIRED and the Owner disposition ACCEPT WITH CHANGES on V0.1, the authoring control session prepared [WS-0 Unified Cross-Repository Logical Contract V0.2](DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.2.md) as a new file; V0.1 remains untouched as the reviewed target. V0.2 incorporates UC-1…UC-12 with no rejected findings, adds the §1.2 normative priority/superset clause over V1.3.1, and expands rather than merges the §10 unresolved gates.
+
+Exact confirmation target (after the DEV-REVIEW-024 follow-up review passes): **V0.2 / commit `98b048ed3e8aae65519f4a7b5e0375c2340dceef` / blob `b355709406893c0fbb660725bf14de9729b74c3f`**. Until then it is a pending target, not an approved baseline; the §5 template is to be used against this target.
+
+**Owner disposition requested (after follow-up review):** ACCEPT / ACCEPT WITH CHANGES / REJECT for the exact V0.2 revision above. Confirmation does not authorize protocol freeze, implementation, schema/API changes, tests, host operations, physical cleanup, merge, release or deployment. WS-1…WS-7 and DEV-TASK-057…063 remain Not Authorized; the §10 unresolved gates of V0.2 — including the R-14 snapshot-freshness and SEM-relay authentication rows — remain explicit blockers.
