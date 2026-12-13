@@ -1,0 +1,136 @@
+DEV-TASK-053 F-4 verification round r5 — execution environment record
+=====================================================================
+Round: r5 (Owner dispatch 2026-12-13 "DEV-TASK-053 F-4 第三轮验证"; executed on
+governance PR #32 branch fix/dev-task-053-f4-ancestor-check after alignment
+merge with dev-ai-om main d3a07778). Evidence-only round: DEV-TASK-053 status
+(ACCEPTED/COMPLETED, 2026-12-12) is NOT changed by this round.
+
+1. Host and toolchain
+---------------------
+- Date (local): 2026-12-13
+- Host OS: Windows 10.0.26300 x64 (MINGW64_NT-10.0-26300, MINGW64 3.6.10, Git Bash)
+- Python: 3.15.2 (C:\Users\Administrator\AppData\Local\Python\pythoncore-3.15-64\python.exe),
+  verifier executed with `python -I` (isolated mode)
+- Git: 2.56.1.windows.1
+
+2. Verifier provenance (executed artifact)
+------------------------------------------
+- Path executed: result/DEV-TASK-053/evidence/verify-final.py
+- Git blob: 27462574485e0bf8dbd6f1cb0c91902c966990c0 (r4 reinforced version,
+  identical blob to the version archived on dev-ai-om main and used for the
+  accepted r4 round; the F-4 correction — two-argument
+  `git merge-base --is-ancestor`, exit 0->True / 1->False, any other exit
+  code -> RuntimeError/exit 2, ancestry call statistics, exit-code contract
+  0/1/2 — is preserved; the branch's earlier r3 blob 0913147a remains in git
+  history and was NOT executed this round)
+- sha256 (LF content, blob-equivalent): 592bf9ee5607fe7ede4f70b8bbce42357f424c7d70fa732a67aa5d2f750c7458
+- sha256 (working-tree checkout as executed; autocrlf=true gives CRLF):
+  2fdd2f63643e7057f3ec5583f72b435dc8f0e163b8f36fdcac490ee4be47e799
+- Taken from: dev-ai-om worktree of branch fix/dev-task-053-f4-ancestor-check
+  at alignment merge commit 24fecf6 (parents: 864adeb2 branch head, d3a07778
+  main head); conflict resolution took main's r4 verifier explicitly
+  (no downgrade of the F-4 fix).
+
+3. commit-map provenance
+------------------------
+- Path: result/DEV-TASK-053/evidence/commit-map.txt
+- Git blob: b3a4e0653de879be035cece7e2faaaec8a8d06ea (same blob as recorded
+  for the r3/r4 rounds; 2000 lines = header + 1999 rows; 296 non-zero mappings)
+
+4. Fresh clone inputs (independent network clones, no old working copies,
+   no bundles, no local history cache, no filter-repo state)
+--------------------------------------------------------------
+- Pre-checks (git ls-remote, 2026-12-13 21:55:38 +08:00):
+    git@github.com:Idevance/ai-pm.git          refs/heads/master -> 44bd2be64838032f409708d817d80c7959c0ded3
+    git@github.com:Idevance/ai-pm-frontend.git refs/heads/main    -> 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c
+- Clone job window: 2026-12-13 21:55:38 -> 22:28:52 +08:00 (sequential)
+- Source clone (shared read-only input for all three runs):
+    command: git clone git@github.com:Idevance/ai-pm.git ai-pm-source-fresh
+    dir: C:\projects\tmp-dev-task-053-r5\ai-pm-source-fresh
+    master @ 44bd2be64838032f409708d817d80c7959c0ded3 (moved past the
+    migration baseline only by post-baseline commits; contains the pinned
+    baseline object)
+    pinned baseline verified resolvable: d01825638e0f21520191ca31239a2a37263ba281
+- Destination clone RUN1 (independent):
+    command: git clone git@github.com:Idevance/ai-pm-frontend.git ai-pm-frontend-fresh-run1
+    dir: C:\projects\tmp-dev-task-053-r5\ai-pm-frontend-fresh-run1
+    HEAD @ 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c (= remote main at fetch time)
+    contains migration tip 66425e7a0539f6bc637e80b3459ab78af861d821 (verified resolvable)
+- Destination clone RUN2 (independent fresh clone):
+    command: git clone git@github.com:Idevance/ai-pm-frontend.git ai-pm-frontend-fresh-run2
+    dir: C:\projects\tmp-dev-task-053-r5\ai-pm-frontend-fresh-run2
+    HEAD @ 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c; contains 66425e7a...
+- Destination clone RUN3 (independent fresh clone):
+    command: git clone git@github.com:Idevance/ai-pm-frontend.git ai-pm-frontend-fresh-run3
+    dir: C:\projects\tmp-dev-task-053-r5\ai-pm-frontend-fresh-run3
+    HEAD @ 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c; contains 66425e7a...
+
+5. Executed commands and outcomes (all from C:\projects\tmp-dev-task-053-r5;
+   verifier/commit-map paths abbreviated below as <ev> = the archived
+   result/DEV-TASK-053/evidence paths inside the dev-ai-om worktree)
+---------------------------------------------------------------------
+Common arguments:
+    --source-repo  C:/projects/tmp-dev-task-053-r5/ai-pm-source-fresh
+    --commit-map   <ev>/commit-map.txt
+    --source-ref   d01825638e0f21520191ca31239a2a37263ba281
+
+- RUN1 (positive, fresh-clone baseline; archive: run1-verify-final-r5.txt)
+    start 2026-12-13T22:29:43+08:00, end 2026-12-13T22:29:44+08:00
+    python -I <ev>/verify-final.py --source-repo ... --destination-repo
+      C:/projects/tmp-dev-task-053-r5/ai-pm-frontend-fresh-run1
+      --commit-map ... --source-ref d01825638e0f21520191ca31239a2a37263ba281
+      --destination-ref 66425e7a0539f6bc637e80b3459ab78af861d821
+    -> exit 0, "ALL CHECKS PASSED". Verifier reported the destination clone's
+       current HEAD 26a0d913... with the remediation-HEAD discrimination line
+       and targeted the migration tip 66425e7a... for history verification.
+    ancestry stats: destination 26 calls (True 12 / False 14);
+                    source 4 calls (True 3 / False 1)
+
+- RUN2 (positive, current-HEAD discrimination; archive: run2-verify-final-r5.txt)
+    start 2026-12-13T22:29:49+08:00, end 2026-12-13T22:29:50+08:00
+    same command with --destination-repo .../ai-pm-frontend-fresh-run2,
+    --destination-ref still 66425e7a0539f6bc637e80b3459ab78af861d821
+    -> exit 0, "ALL CHECKS PASSED". Actually fetched HEAD recorded:
+       26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c (current main, post-acceptance
+       work); verifier printed the distinction line and verified history at
+       the migration tip. Stats identical to RUN1.
+
+- RUN3 (negative control; archive: run3-verify-final-r5.txt)
+    start 2026-12-13T22:29:55+08:00, end 2026-12-13T22:29:56+08:00
+    same command with --destination-repo .../ai-pm-frontend-fresh-run3 and
+    --destination-ref deliberately set to the current remediation HEAD
+      26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c
+    -> exit 1 (EXPECTED). 9 structured assertion ERRORS, first of which states
+       the baseline mismatch explicitly ("destination migration tip mismatch:
+       26a0d913... -> 26a0d913... != 66425e7a..."), plus unregistered commits
+       (328 != 305), log tip mismatch, migration chain mismatches. Exit code 1
+       (ordinary assertion failure), NOT exit 2 — this expected failure is NOT
+       a verifier fault and is not recorded as one.
+
+6. Evidence status distinctions (required by the dispatch)
+----------------------------------------------------------
+- verify-final-output.txt (first round) and verify-final-output-second-pass.txt
+  (second round): produced by the defective pre-fix verifier (three-argument
+  is_ancestor). HISTORICAL ONLY — not valid F-4 evidence (already marked as
+  such in the archive index).
+- run1/run2/run3-verify-final-r3.txt + r4 outputs: third-round corrected /
+  reinforced verifier runs, basis of the 2026-12-12 acceptance. Retained
+  unchanged.
+- run1/run2/run3-verify-final-r5.txt + this file: the present round — the r4
+  fixed verifier re-demonstrated on fresh clones with frontend main at
+  26a0d913 (post-acceptance state). RUN1/RUN2 positive (exit 0), RUN3 negative
+  control (exit 1 as required). This round adds evidence; it does not
+  supersede or weaken the archived r3/r4 acceptance basis.
+
+7. Boundary compliance
+----------------------
+- Idevance/ai-pm: NOT modified (read-only clone; no push, no config change).
+- Idevance/ai-pm-frontend: NOT modified (read-only clones; no push).
+- Frontend CI: not enabled, not triggered.
+- PR #59: not merged (already merged 2026-12-12 by separate authorized action;
+  untouched this round).
+- PR #32: not merged by this round; branch updated with alignment merge + r5
+  evidence only.
+- DEV-TASK-053 status: untouched (remains ACCEPTED/COMPLETED per the archive;
+  no closure change, no reopening).
+- No release, no deployment, no secrets committed.
