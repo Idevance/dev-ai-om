@@ -91,7 +91,7 @@ The governing rule is **AI may prepare candidate knowledge; it may not make it f
 - **Target policy:** any active human member of the owning Team may confirm a Document Revision or review a Memory; one human confirmation is sufficient, and the author may confirm their own candidate.
 - AI/Agent/Service principals may prepare or ingest candidates but cannot perform formal human confirmation.
 - Team Owner and Team Member have equal ordinary knowledge confirmation rights; Team Owner-only controls are reserved for Team administration and protected operations.
-- **Implemented (2026-12-09, branch-level, unmerged):** the confirmation gate no longer requires Project membership — any active human member of the Project's owning Team may confirm (`ensure_governance_authorized` unified gate; interactive human context required; CAS/pending-revision/audit preserved). KB Document/Memory *storage* remains project-bound; Team-owned storage migration is still an implementation gap, not an implemented capability.
+- **Implemented in merged source (PR #55, 2026-12-13; merge `44bd2be64838032f409708d817d80c7959c0ded3`):** the confirmation gate no longer requires Project membership — any active human member of the Project's owning Team may confirm (`ensure_governance_authorized` unified gate; interactive human context required; CAS/pending-revision/audit preserved). KB Document/Memory *storage* remains project-bound; Team-owned storage migration is still an implementation gap, not an implemented capability. The DEV-TASK-027 audit baseline `1e85c77d` predates this merge and its historical findings remain pinned to that baseline.
 - Published revisions and their events drive downstream indexing.
 - Retrieval must exclude drafts from formal answers unless a separately authorized draft-inspection mode explicitly says otherwise.
 - Evidence must retain domain, object identity, revision, authority status and provenance.
@@ -128,8 +128,8 @@ Canonical design references:
 | Capability | Status | Qualification |
 |---|---|---|
 | KB source/document/memory domain model | `IMPLEMENTED` | Domain/schema/service structures exist; exact feature completeness must be tied to current tests |
-| Human-gated document revision confirmation | `IMPLEMENTED` (branch-level) | Owning-Team human confirmation implemented on `feat/team-wide-collaboration-greenfield` (2026-12-09); interactive-human + CAS safeguards preserved; **not merged** |
-| Human-gated memory review | `IMPLEMENTED` (branch-level) | Route visibility now Team-wide for interactive humans; human-only review, CAS, pending-revision checks preserved; **not merged** |
+| Human-gated document revision confirmation | `IMPLEMENTED` (merged source) | Owning-Team human confirmation merged via ai-pm PR #55 on 2026-12-13 (`44bd2be6`); interactive-human + CAS safeguards preserved; DEV-TASK-027's pinned `1e85c77d` baseline predates this merge |
+| Human-gated memory review | `IMPLEMENTED` (merged source) | Route visibility now Team-wide for interactive humans; human-only review, CAS, pending-revision checks preserved; merged via ai-pm PR #55 on 2026-12-13 (`44bd2be6`) |
 | Published-revision indexing pipeline | `PARTIALLY_IMPLEMENTED` | Retrieval taskbook records the event/index pipeline work; refresh exact default-branch CI evidence before stronger claim |
 | Team-level multi-project Document/Memory association | `PARTIALLY_IMPLEMENTED` | Read/collaboration access now follows the Project owning Team; the Team-owned *storage* migration (Source/Document/Memory脱离单项目绑定) remains pending |
 | Vector/embedding retrieval | `PROPOSED` / gated | Do not claim available until gate is explicitly cleared |
@@ -221,11 +221,11 @@ The responsibility boundary for external Task execution is recorded in [Idevance
 
 ## MCP caller identity and human-decision channel
 
-**Related implementation evidence (2026-12-09; DEV-TASK-038-SECURITY-05, PR #55, unmerged):** The MCP request path carries an authenticated caller context derived by the server from the Bearer credential and principal resolution. A credential owner's principal identity must not be interpreted as proof that the current operation was initiated through an interactive human channel. In particular, a CPK used by a Runner/Harness remains a machine credential even when it resolves to the credential owner's principal.
+**Related implementation evidence (DEV-TASK-038-SECURITY-05, ai-pm PR #55 merged 2026-12-13 as `44bd2be6`):** The MCP request path carries an authenticated caller context derived by the server from the Bearer credential and principal resolution. A credential owner's principal identity must not be interpreted as proof that the current operation was initiated through an interactive human channel. In particular, a CPK used by a Runner/Harness remains a machine credential even when it resolves to the credential owner's principal.
 
 KB governance operations must preserve the distinction between:
 - machine-authored candidate work (for example, proposing or submitting ordinary knowledge changes); and
 - protected human decisions (for example, confirming or vetoing a governed revision), which require an authenticated interactive-human decision channel.
 
-The DEV-TASK-038 branch adds an MCP-side channel gate aligned with the REST human-decision boundary. Its reported tests cover owner/agent CPK denial for protected decisions, interactive-human success, forged actor parameters, and continued ordinary MCP document proposal/submission. This is **branch-level evidence only**: PR #55 was reported open and unmerged at the time of recording. Do not claim the pinned DEV-TASK-027 baseline contains this fix until the commit is merged and re-verified on the target baseline.
+The DEV-TASK-038 branch adds an MCP-side channel gate aligned with the REST human-decision boundary. Its reported tests cover owner/agent CPK denial for protected decisions, interactive-human success, forged actor parameters, and continued ordinary MCP document proposal/submission. This is now **merged-source evidence** at PR #55 final HEAD `9be98170` / merge commit `44bd2be6`. It does not rewrite the historical DEV-TASK-027 source baseline `1e85c77d`, which predates the merge; any audit conclusion pinned there remains valid only for that exact older baseline.
 
