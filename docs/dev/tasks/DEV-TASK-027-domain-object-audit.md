@@ -1725,3 +1725,62 @@ Coverage limitations observed in that test file:
 - apps/pm-api/tests/pm_requirement.rs blob 180f9ea7688d1e534a955eee3ffb3f06e8d1b47f — REST lifecycle and guard test source.
 
 No code, API, Migration, schema, test or database changes were made. DEV-TASK-027 remains In Progress; this addendum does not authorize implementation or close the task.
+
+### Requirement / Task responsibility identity audit — 2026-12-14
+
+**AI-PM source baseline:** Idevance/ai-pm master @ 44bd2be64838032f409708d817d80c7959c0ded3 (refreshed; unchanged). Static source inspection only. No tests were run and no database/runtime behavior was reproduced.
+
+#### 1. Requirement identity, creator, revision author and confirmer are separate facts
+
+- delivery.requirement is project-owned (project_id) and the create service writes created_by = actor.principal_id. It also writes the same actor as created_by on the initial v1 delivery.requirement_revision.
+- Later create_draft writes the current caller into that Revision's created_by; update_draft permits editing only while state is draft, but does not replace created_by. Thus created_by identifies the draft's original author, not every editor. Edits are separately represented by audit actions/actor records.
+- confirm_revision writes the approving principal to the transitional requirement_revision.approved_by column and also inserts the authoritative delivery.requirement_confirmation fact with human_principal_id, identity_id, action='confirm', source='rest', timestamp, content hash and Markdown version reference. Reject writes its own confirmation fact with action='reject' and optional reason. Confirmation actor is therefore distinct from the revision author.
+- The Requirement detail DTO (RequirementEntry) does not expose the Requirement row's created_by or updated_by; it exposes project and lifecycle/version metadata. The Revision DTO does expose created_by and transitional approved_by; Confirmation DTO exposes the actual human confirmer/rejecter. The derived project Requirement view exposes confirmer display name but not creator.
+- No individual accountable Requirement owner is written by create_requirement or exposed by RequirementEntry. Project ownership (requirement.project_id → Project → owning Team) is organizational scope, not a named person accountable for the Requirement. core.work_item.created_by is a registration/creation attribution and is not an owner/assignee field.
+
+#### 2. Task creator and assignee are not interchangeable
+
+- delivery.task has assignee_id, but the Task insert does not write a created_by column. CreateTaskRequest accepts optional assignee_id; UpdateTaskRequest can change it.
+- The Task creation transaction records the caller in the initial delivery.task_revision.created_by, the task.create audit event actor, and core.work_item.created_by. These provide creation attribution, but the Task's primary row and TaskDetailRow do not expose a created_by property.
+- assignee_id is the assigned principal, not an accountable Requirement owner. The run-dispatch policy interprets an assignee whose principal kind is dev_agent as an executable agent assignment. A human assignee can also be represented; no separate accountable_owner_id was found in the inspected Task DTO/row/detail contract.
+- The Task detail's Requirement trace rows expose exact Requirement ID and Revision ID/version/state through task_requirement; this is traceability, not responsibility assignment.
+
+#### 3. Actor-kind inconsistency in Work Item activity
+
+The shared create_task service explicitly allows AI/Agent callers to create a Task in draft (the comment says this is intentional; AI is barred from the human draft → ready confirmation boundary). Nevertheless, the same creation transaction calls work_item::record_activity(..., actor_type='human', actor_id=actor.principal_id, ...) unconditionally. create_requirement does the same for its creation activity, while its REST handler and service do not apply a human-only gate to the create operation (they enforce project visibility; formal confirmation has the separate human gate).
+
+record_activity accepts only human|agent, so the caller supplies the classification. The two create paths hardcode human; this can misclassify an AI/service principal as a human actor if such a principal reaches the permitted write path. This is a source-level attribution inconsistency, not a demonstrated production incident. The authoritative created_by/audit actor principal IDs remain available to resolve the principal kind independently.
+
+#### 4. Responsibility model gap and bounded recommendations
+
+Current facts support the following distinctions:
+
+| Responsibility | Current source of truth | What it does not mean |
+|---|---|---|
+| Requirement organizational scope | requirement.project_id → Project owning Team | Not a named accountable owner |
+| Requirement creator | requirement.created_by | Not the ongoing owner |
+| Revision author | requirement_revision.created_by | Not the confirmer |
+| Confirmation/rejection actor | requirement_confirmation.human_principal_id (+ identity/source/time/outcome) | Not the Requirement owner |
+| Task creator | Initial task_revision.created_by, audit actor, Work Item registration attribution | Not the assignee |
+| Task assignee | delivery.task.assignee_id | Not the Requirement owner or necessarily the Task creator |
+
+No dedicated Requirement accountable-owner relation/field was found in the inspected Requirement DTO/service/read paths. This is a model gap only if the product's Requirement contract requires a named accountable person; it must not be filled by reinterpreting created_by, confirmer, project owner or Task assignee.
+
+Recommendations for a later owner decision (not implementation authorization):
+1. Decide whether Requirement needs a named accountable owner distinct from project/Team ownership and creator. If yes, define whether this is one principal, a Team role, or an explicit responsibility relation with history.
+2. Preserve creator, Revision author, confirmer/rejecter, accountable owner and Task assignee as separate concepts. Do not map any one to another by default.
+3. Correct Work Item activity actor classification to derive from the authenticated principal kind (human vs agent) rather than hardcode human; apply to both Requirement and Task creation paths.
+4. Decide whether Requirement create must be human-originated. If that is a normative rule, enforce it explicitly at the REST/application boundary; otherwise document that AI may create a Requirement draft and that created_by records the actual initiating principal.
+5. Expose Requirement creator and, if adopted, accountable owner in read DTOs; do not expose a misleading single owner field that conflates attribution and responsibility.
+
+#### Evidence (AI-PM blobs at pinned HEAD)
+- crates/pm-application/src/requirement.rs blob 57cf279321673cc5133e06515795cdd4a616a665 — Requirement/Revision/Confirmation DTOs, create/draft/update/confirm and read projections.
+- apps/pm-api/src/pm_requirements.rs blob 6665cdd49e1c5870ec30a18995ac0a1c5628e6e6 — create/draft/confirm REST handlers and their authorization preconditions.
+- crates/pm-application/src/pm_write/mod.rs blob 14b9800e11350b8ae908c8bf9ed50ddf34bc55f3 — CreateTaskRequest/UpdateTaskRequest; assignee_id is optional and mutable.
+- crates/pm-application/src/pm_write/task.rs blob d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a — Task insert, initial revision, audit and Work Item creation; AI draft creation allowance; unconditional human activity label.
+- crates/pm-application/src/task_read.rs blob eb9543832497a5601a581cb8c332390311f27bc9 — TaskDetailRow omits creator and exposes assignee; Task detail Requirement trace.
+- crates/pm-application/src/work_item.rs blob 659fb3d3feebc468220430ef4e3efb95ecbb2382 — Work Item created_by registration attribution and actor_type-aware activity writer.
+- crates/pm-application/src/requirement_read.rs blob b48dd9b8af4d903e74738d27152cdf589efd454a — Requirement review queue creator and derived Requirement confirmer projection.
+- crates/pm-application/src/approver.rs blob 8b7e9e8272f038e20de018c6e8cda300f45190a3 — owning-Team active human membership authority.
+
+No code, API, Migration, schema, test or database changes were made. DEV-TASK-027 remains In Progress.
