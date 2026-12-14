@@ -916,3 +916,36 @@ Authorization remains strictly read-only:
 - The independent result may be committed only to `Idevance/dev-ai-om` after review.
 
 This review covers §44 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+
+
+## 45. 2026-12-14 TaskPlan materialization / Work Item projection — independent adversarial review
+
+**Status: REVIEW REQUESTED — NOT A RESULT.** Review [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md) independently against Idevance/ai-pm master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+The audit's candidate finding TP-WI-01 is that TaskPlan materialization inserts delivery.task rows directly but does not reproduce the ordinary Task creation path's per-Task governance audit, core.work_item registration, or Work Item created activity.
+
+Required independent checks:
+
+1. Independently trace every write performed by `task_plan::materialize_plan` from its REST entry to transaction commit. Confirm whether it directly inserts Task rows and whether it writes any per-Task `task.create` audit, Work Item registration, or Work Item Activity.
+2. Compare the complete ordinary `pm_write::create_task` transaction. Verify whether Task Revision snapshot, `task.create` audit, `ensure_work_item` and `record_activity(activity_type='created')` are all committed atomically.
+3. Search all active migrations and database triggers for any Task INSERT trigger or other automatic path that creates `core.work_item` / `core.work_item_activity`. Distinguish the Task-code trigger from registry creation.
+4. Search all application writers, workers, outbox handlers and read paths for a fallback that automatically registers Plan-materialized Tasks. In particular inspect `ensure_work_item_for_target`, Task Product linking, Task detail/list reads, Work Item feeds and relations. Do not assume the helper runs merely because it exists.
+5. Verify the Work Item target allowlist and the intended registry contract for Task. Establish whether Work Item registration is required at Task creation or intentionally eventual/optional for Plan-created Tasks.
+6. Inspect `crates/pm-ai/tests/plan_decomposition.rs` and REST FLOW-09 plus any other relevant tests. Determine whether they assert one Work Item and one created activity per materialized Task, or a per-Task `task.create` audit. Test execution is prohibited.
+7. Assess impact narrowly: Work Item discovery/feed/relation visibility and per-Task audit/activity parity. Do not claim that Task lifecycle status projection is broken; the separate Work Item Status Projection Audit already found Task transition synchronization wired.
+8. Correct any overstatement, identify counter-evidence, and assign severity based on actual consumers and intended contract. If no required Work Item invariant exists for this path, mark the candidate refuted or not verified rather than assuming parity.
+9. Pin exact source blobs and line ranges, distinguish source-level reachability from runtime behavior, and state whether any read-side fallback or production row evidence remains NOT VERIFIED.
+
+Expected result:
+- A separate independent review record with exact baseline, file/blob pins, evidence and PASS / PARTIAL / FAIL / NOT VERIFIED per criterion.
+- A concise verdict for TP-WI-01 and any corrections to the original report.
+- Test-source coverage matrix; no tests executed.
+
+Authorization remains strictly read-only:
+- Source, migration, test-source and documentation inspection only.
+- Do not execute tests, start services, create/query databases, or mutate runtime state.
+- Do not modify implementation repositories, schemas, migrations, APIs, tests, CI, branches or PRs.
+- Do not change DEV-TASK state, merge, release or deploy.
+- The independent result may be committed only to `Idevance/dev-ai-om` after review.
+
+This review covers §45 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
