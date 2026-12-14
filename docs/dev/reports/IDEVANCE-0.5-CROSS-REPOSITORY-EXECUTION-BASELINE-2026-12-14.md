@@ -220,8 +220,8 @@ The following repository governance context was read from `Idevance/dev-ai-om` m
 - `docs/cognition/loading-policy.md` blob `c8b611cc7172a457eefe1bdd601782c8f4a14878`
 - `docs/cognition/kb.md` blob `5bd683d327a32f3e96b433104fa39814c9b192a9`
 - `docs/cognition/product-cognition.md` blob `18554685f0016eb2912de1ff1240ff780ac49d75`
-- `docs/cognition/project-cognition.md` (loaded; blob recorded by the source fetch)
-- `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` (loaded; blob recorded by the source fetch)
+- `docs/cognition/project-cognition.md` blob `53c3827f0958b65736ba2346d155461693bc99b4`
+- `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
 - `docs/governance/feature-development-workflow.md` blob `28063f4cc0bdedfb8f107d5222781d5311945cdb`
 - `docs/capabilities/ai-pm-capability-baseline.md` blob `e08c759db321dd3a9de99a8933de3283255a6962`
 
