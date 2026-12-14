@@ -35,7 +35,7 @@ Excluded from this plan: enterprise scheduling, dynamic preemption, automatic co
 | DEV-TASK-003 — Runner integration discovery | In Progress / Authorized | Refresh Windows/Linux host, identity, Data Channel and Workspace/Worktree evidence | Keep read-only. Windows PR #12 fixes W-WORKSPACE-01/02; retain W-WORKSPACE-03 reparse/junction and W-WORKSPACE-04 Git Workspace gaps unless newer evidence disproves them. |
 | DEV-TASK-004 — Artifact integration discovery | In Progress / Authorized | Refresh Artifact delegation, revocation, contract pin and LMMS lifecycle facts | Keep read-only. Do not block basic four-machine Task execution on unrestricted Artifact production writes. |
 | DEV-TASK-006 — MCP integration discovery | In Progress / Authorized | Refresh AI-PM /mcp, per-tool permission, protected human channel and Delivery result path | Keep read-only. Reconcile merged PR #55 channel gate with open PR #48 hardening; do not describe the human-channel gate as wholly absent. |
-| DEV-TASK-036 — Cross-Repository Integration Contracts Design | Proposed / Not Authorized | Canonical read-only cross-service contract design after upstream evidence refresh | Reuse this Task; do not create a parallel 0.5 contract-design Task. Preserve its explicit activation gate. |
+| DEV-TASK-036 — Cross-Repository Integration Contracts Design | Proposed / Not Authorized | Canonical read-only cross-service contract design after upstream evidence refresh | Reuse this Task; do not create a parallel 0.5 contract-design Task. It remains gated on DEV-TASK-031 acceptance and refreshed DEV-TASK-002/003/004/006 evidence; preserve its explicit activation gate. |
 | DEV-TASK-037 — AI Collaboration and Task Execution Workflow Design | Proposed / Not Authorized | Broader collaboration/product workflow design | Not a prerequisite for the narrow SEM/Runner execution integration unless a concrete contract dependency is identified. |
 | DEV-TASK-013 / 014 and DEV-TASK-056…063 | In Review / bounded docs / Proposed as recorded individually | Existing workspace lifecycle and cleanup safety contract portfolio | Do not duplicate or absorb. Consume exact approved decisions and keep destructive cleanup authorization separate from ordinary per-Run Worktree provisioning. |
 | DEV-TASK-026 / 053 | Proposed / extraction work completed separately, as individually recorded | Frontend build boundary / repository extraction history | Do not use as a substitute for the TEAM-COLLAB frontend migration Task; first identify whether a canonical existing Task already owns WS-B. |
@@ -68,7 +68,7 @@ Exit: no unresolved source-baseline drift or duplicate responsibility claim is h
 
 ### Stage 1 — Canonical execution contract design (read-only implementation-repo access)
 
-Use DEV-TASK-036 after its existing prerequisites are refreshed and it is explicitly activated. The design must specify:
+Use DEV-TASK-036 only after DEV-TASK-031 is accepted, DEV-TASK-002/003/004/006 evidence is refreshed, and the Owner explicitly activates the design Task. At this review, DEV-TASK-031 remains Proposed / Not Authorized and DEV-TASK-027 remains In Progress, so DEV-TASK-036 is not yet dispatchable. The design must specify:
 - AI-PM Business Run ↔ SEM Execution identity and idempotency.
 - Computer eligibility/selection, one-slot admission and deterministic no-capacity behavior.
 - SEM Delivery creation, binding epoch, poll/claim/receipt/observation and fencing.
