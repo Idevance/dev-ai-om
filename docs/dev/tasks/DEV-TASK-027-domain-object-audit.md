@@ -935,3 +935,34 @@ This is static source/test inspection only. No test suite was executed in this t
 5. WorkPackage typed relations remain absent from this source baseline; generic WorkObjectEntry relations are not a substitute.
 
 This is static DDL/application-source inspection. No test suite or database reproduction was run. No source, migration, schema, API or runtime state was changed. Independent review remains required.
+
+
+### Complete MCP registration and frontend REST contract surface — bounded reconciliation (2026-12-14)
+
+**Source baselines:**
+- `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+- `Idevance/ai-pm-frontend` `main` @ `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c` (latest commit listing at audit time).
+
+#### MCP server registration
+
+- Fetched `crates/pm-mcp/src/server.rs` (blob `71763a8e27996a7a8ce056fae340878a85669f2a`) and enumerated all 26 `#[tool(name = ...)]` declarations in the server router.
+- The registered set includes Task execution/context, technical design submission, knowledge document proposal/confirm/veto, discovery collection, interaction/command reporting and Run operations. It contains no Requirement create/revision/submit/confirm/reject/Owner assignment tool and no WorkPackage mutation tool.
+- The MCP service is mounted by `apps/pm-api/src/routes.rs` under `/mcp`; the authenticated router wraps the nested service. The server file documents stateless Streamable HTTP JSON mode. The tool list is a complete enumeration of this server module at the pinned commit, not a claim about unrelated external MCP servers.
+- `crates/pm-mcp/src/tools.rs` (blob `8c819a230c5bc279f2ae15b51df46c2bddffb6f2`) remains the function layer. Existing human-only knowledge confirm/veto tools are not Requirement confirmation tools and must not be conflated with Requirement authority.
+
+#### REST / frontend contract representation
+
+- Requirement REST is mounted through `apps/pm-api/src/pm_requirements.rs` (blob `6665cdd49e1c5870ec30a18995ac0a1c5628e6e6`) and merged by the main route table. This is the authoritative Rust adapter over `pm-application::requirement` and its acceptance/traceability services.
+- Frontend `src/api/requirements.ts` (blob `9758010b9a21c8bfe6dae179f7ed905ef37b5a52`) manually declares Requirement core, Revision, Confirmation, Source Input and Acceptance Criterion TypeScript interfaces and constructs REST requests. `src/api/requirement-read.ts` (blob `a4b4b34e739db93d313d7c5690c55b8675ef8741`) separately declares review queue, derived Requirement baseline and impact read-model interfaces.
+- Frontend `packages/contracts/README.md` (blob `970241c785f94178b7472e67df92f9ab08af6cb0`) says `@digua/contracts` contains generated backend contract artifacts for ErrorCode/ErrorMessages and PermissionCode/PermissionDescriptions only; `packages/contracts/src/index.ts` exports those modules. It is not a generated REST DTO SDK.
+- In the inspected backend root tree and code search, no AI-PM OpenAPI generator/artifact was found (`utoipa` search yielded only an unrelated documentation mention; no `openapi.json` match). This is bounded repository search evidence, not proof that no external API catalogue exists.
+- Consequence: Requirement REST request/response DTO compatibility is currently maintained across Rust application/adapter code and handwritten frontend TypeScript, rather than one generated OpenAPI/SDK source. The frontend interfaces are a client-side contract mirror, not independent authority. A full field-by-field automated compatibility matrix was not run in this tranche.
+
+#### Disposition
+
+1. MCP registration is now enumerated at server-router level: 26 tools, no Requirement lifecycle or WorkPackage mutation tool.
+2. Requirement lifecycle remains on REST/application authority; MCP Task context is a consumer projection, not an alternate Requirement write path.
+3. The frontend's generated contracts package covers error/permission vocabularies, not Requirement REST DTOs; Requirement DTOs are hand-maintained in per-domain API modules.
+4. No OpenAPI-based generated REST SDK was found in the inspected backend/frontend surfaces. Treat this as a documentation/contract-maintenance risk, not proof of a concrete wire incompatibility.
+
+Static source inspection only; no compatibility tests or test suites were executed. No source/API/SDK code was changed. Independent review remains required.
