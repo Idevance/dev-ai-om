@@ -835,3 +835,43 @@ The current DEV-TASK-027 authorization remains source/documentation read-only. F
 - No implementation or Task-state changes are authorized.
 
 This clarification supersedes any broader implication of “reproduce” in Section 41 that could be read as permission to execute tests or runtime operations.
+
+
+## 43. 2026-12-14 Outbox producer / wire contract refresh — independent review
+
+Review the current-head refresh report independently:
+
+[DEV-TASK-027 Outbox Producer / Wire Contract Refresh — 2026-12-14](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md)
+
+Pinned AI-PM source baseline:
+`44bd2be64838032f409708d817d80c7959c0ded3`
+
+Required independent checks:
+
+1. Read `crates/kb-pc-contracts/src/events.rs` and independently enumerate the wire catalog: event count, event_version, declared producer/consumer, idempotency hint and payload fields.
+2. Read `crates/pm-application/src/outbox.rs` and independently count runtime EventSpec entries, has_handler/enabled_by_default distribution, and verify all wire events have runtime registrations.
+3. Independently trace actual producer payloads for all 16 wire events. Do not rely on the 2026-12-09 matrix or the 2026-12-14 refresh as evidence. At minimum inspect Intake dispatch, KB analysis/signal, KB Memory/Document publication, PC analysis/proposal/publication, ProjC proposal/publication and processing-failed writers.
+4. Independently trace every registered handler's required/optional payload reads. Confirm or refute undeclared `task_ref`, `source_ref`, `error_detail`, and `request_id` claims.
+5. Confirm whether `pc.decision.submitted` producer emits the declared `decision` field or only generic Intake `source_ref`, and whether its handler is a real decision/proposal consumer or a stub.
+6. Confirm whether `pc.conflict.detected` and `pc.evidence_requested` have first-party business producers; distinguish test fixtures from production writers.
+7. Verify `kb.document_revision.published` transactional producer, payload, handler semantics, and whether its handler actually performs retrieval indexing or only notification/trace.
+8. Verify whether `validate_payload_references` is a complete event-specific schema validator or only a DomainRef structural validator; trace whether PgOutboxAppend enforces schema/enablement.
+9. Verify persisted `schema_version` is compared to the supported event version before handler invocation. Inspect claim materialization, dispatch and worker tests. Runtime unknown-version behavior must be NOT VERIFIED unless separately authorized.
+10. Check stale comments and runtime producer metadata against current catalog and handler assembly.
+11. Inspect existing test sources and distinguish test presence from tests actually executed. No tests may be executed under this authorization.
+12. Correct any wrong event count, field claim, producer/consumer attribution, severity or missing counter-evidence.
+
+Expected result:
+- A separate independent review record with exact file paths, line ranges, blob SHAs and PASS/PARTIAL/FAIL/NOT VERIFIED per criterion.
+- An explicit 16-row event verdict matrix and runtime catalog counts.
+- A disposition of which mismatches are wire-contract defects, which are incomplete business capabilities, and which are merely stale comments/metadata.
+- Runtime-only claims must remain NOT VERIFIED with a bounded disposable-environment plan.
+
+Authorization remains strictly read-only:
+- Source and documentation inspection only.
+- Do not execute tests, start services, create/query databases, or mutate runtime state.
+- Do not modify implementation repositories, migrations, schemas, APIs, CI, branches or PRs.
+- Do not change DEV-TASK state, merge, release or deploy.
+- Documentation result may be committed only to `Idevance/dev-ai-om` after independent review.
+
+This review covers §43 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, or activate DEV-TASK-031 / DEV-TASK-036.
