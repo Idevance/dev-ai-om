@@ -62,6 +62,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: mid-flight cancellation and cross-writer terminal-state races; initialization-operation release gaps; proposed-import/project-close interaction; Analysis Report gate-error swallowing and unwritten `cancelled` state. No tests executed.
 - [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md) — revalidates the TaskPlan baseline-gate bypass, partial dependency materialization and split approval transaction at AI-PM `44bd2be6`; also rechecks the 12-table migration PK/FK gap. Reconciled with completed independent §44 review (four findings PASS; test-coverage wording PARTIAL/corrected); no tests executed.
 - [TEAM-COLLAB Migration 0063–0066 Delta Revalidation](../../capabilities/audits/DEV-TASK-027-TEAM-COLLAB-MIGRATION-DELTA-REVALIDATION-2026-12-14.md) — maps the four post-0062 migrations to current Team ownership, authorization/bootstrap paths and targeted test source; no tests or live DB queried.
+- [Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace of DocProc persistence, worker lease/terminalization, cancellation races, outbox delivery and KB draft provenance; §45 independent review pending; no tests executed.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -88,6 +89,7 @@ Do not create a WorkPackage merely to complete a diagram. Create one when there 
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
 - [x] Enumerate and fetch-verify all 62 active migration files at the pinned source baseline: 0001_baseline.sql (squashed historical baseline) + numbered migrations 0002–0062; record the exact file list in [DEV-TASK-027 Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md).
 - [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
+- [ ] Independently adversarially review the DocProc lifecycle findings in DEV-REVIEW-015 §45; no runtime reproduction is authorized by the review request.
 - [x] Reconcile TEAM-COLLAB migrations 0063–0066 with the corresponding Rust authorization/bootstrap paths and targeted test source; runtime/deployed-role behavior remains unverified.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
 - [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
