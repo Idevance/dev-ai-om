@@ -789,3 +789,8 @@ Required checks:
 10. Record exact source SHAs, evidence, open domain decisions and recommendations. No code, API, Migration, schema, test or database changes are authorized by this review request.
 
 Review principle: creator, Revision author, confirmer/rejecter, accountable owner and Task assignee are distinct roles. Do not collapse them. Any new accountable-owner model requires an explicit domain decision; it is not authorized by this audit.
+
+11. Verify the active schema (including later migrations, not only migration 0001) for Requirement.created_by nullability/FK and Task.assignee_id constraints. Confirm whether Requirement creator referential integrity is guaranteed.
+12. Verify CreateTaskRequest/UpdateTaskRequest assignment write paths and REST handlers. Determine whether assignee_id is checked for principal existence/activity/kind and project/team membership, or merely relies on the core.principal FK. Distinguish caller visibility from target-assignee authorization.
+13. Trace automated Run eligibility separately. Confirm what checks require assignee kind dev_agent and whether project_agent_member / capability membership is validated before a Run can be claimed. Do not infer that a weak assignment write path necessarily enables cross-project execution.
+14. Report the valid assignment target policy as an explicit open contract question if no single rule exists (human Team member vs project-authorized dev_agent vs other principal kinds). No implementation is authorized.
