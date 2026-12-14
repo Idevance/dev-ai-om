@@ -29,5 +29,5 @@
 
 ## 2026-12-14 bounded specification revisions
 
-- [WS-2 OR-03 release-completion evidence design V0.4](DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.4.md) — Proposed; adds trusted stream watermark registration, terminal outcomes for admitted dispatches, and non-reusable fence incarnation identity. V0.3 remains historical.
-- [WS-5 Git preservation capability specification V0.3](DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.3.md) — Proposed; aligns capability-state acceptance and tracks DEV-REVIEW-023 R-16 platform boundaries. V0.2 remains historical.
+- [WS-2 OR-03 release-completion evidence design V0.5](DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.5.md) — Proposed; clarifies StartedAndIncluded as dispatch-admission disposition only, explicitly separate from process/containment-empty proof. V0.1–V0.4 remain historical.
+- [WS-5 Git preservation capability specification V0.4](DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md) — Proposed; adds per-item R-16 Windows/Linux capability-state matrix and owner_generation binding for preservation evidence. V0.1–V0.3 remain historical.
