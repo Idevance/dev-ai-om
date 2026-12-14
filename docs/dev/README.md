@@ -29,7 +29,7 @@
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
 | decisions/ | 开发管理/执行决策；正式架构决策仍写入 [ai-pm docs/architecture/](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) |
 | reviews/ | 独立审查、验证和验收记录 |
-| reports/ | 项目状态、风险、进展和管理质量报告 |
+| reports/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](reports/IDEVANCE-0.5-CROSS-REPOSITORY-EXECUTION-BASELINE-2026-12-14.md) |
 | evidence/ | 可核验的执行证据索引 |
 
 ## 对象语义
