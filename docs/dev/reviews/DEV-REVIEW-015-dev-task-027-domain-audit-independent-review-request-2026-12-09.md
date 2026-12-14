@@ -451,3 +451,18 @@ Required independent checks:
 10. Keep DB-enforced integrity, application write-path invariants, positive test coverage and untested negative cases as separate evidence classes. No implementation is authorized by this audit.
 
 Author-side disposition: TaskRun→Task is DB-enforced; TaskRun→TaskRevision and several Run snapshot tuples are not fully DB-enforced; task_repository_commit is strongly scoped; task_run_event is deliberately application-derived and append-only. No runtime exploit or test execution was performed.
+
+
+## 21. Follow-up evidence — TaskRun / Delivery read paths and scope (2026-12-14)
+
+Additional static findings are recorded in DEV-TASK-027 under “TaskRun / Delivery read-path and scope enforcement — follow-up”, on the same AI-PM source baseline.
+
+Independent reviewer must verify:
+1. Run list/detail repository queries filter Tenant and selected Project visibility, and rely on the TaskRun composite Project+Task FK for the Task join.
+2. The HTTP Run detail route calls visible detail before loading Run repositories; the event route calls `run_visible` before the lower-level `list_run_events` query. The low-level event query itself is Run-ID-only; preserve the route/service sequencing as a security invariant.
+3. Run repository reader joins repository by both repository ID and Project ID, but does not join/check the Run's Project; reconcile this with the missing composite Project+Run FK on `task_run_repository`.
+4. Project event summaries filter Tenant+Project, while per-Run event timeline relies on the prior Run visibility check.
+5. Delivery submission validates lease token/generation/project, locks the associated Task in the same Project, and writes commits through composite Project+Run and Project+Repository FKs.
+6. Task traceability reads Revision rows by Task ID but returns the current pointer separately; verify it does not prove the pointer's Revision belongs to the same Task. Snapshot reads by task_id likewise rely on writer correctness.
+
+No test execution or runtime manipulation was performed. Do not infer an externally exploitable route solely from a low-level repository method; assess the full call chain.
