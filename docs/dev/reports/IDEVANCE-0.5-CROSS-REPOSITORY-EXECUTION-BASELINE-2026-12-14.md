@@ -124,11 +124,13 @@ Open cross-cutting work includes:
 
 The independent `Idevance/mcp` repository is design-only/paused for 0.5. Continue using the existing AI-PM `/mcp` integration.
 
-Required controls:
-- default-deny and per-tool authorization must be explicit and tested;
-- human-only approval tools must be structurally inaccessible to AI/service principals;
-- legacy Git-writing tools such as `pm_submit_document` must be removed, disabled or constrained to an explicitly authorized human channel;
-- MCP submission acceptance remains distinct from human Review/Acceptance.
+The protected human-decision channel gate for KB confirm/veto was reported as implemented in the merged AI-PM PR #55 through DEV-TASK-038-SECURITY-05 / `ensure_human_decision_channel`; the current ProjC cognition record also records this merged evidence. Do not describe that gate as wholly absent. The separate AI-PM PR #48 remains open and adds explicit tool-permission / REST channel hardening; it requires exact-head review and a separate Owner merge decision.
+
+Remaining controls:
+- retain default-deny and verify per-tool authorization with positive and negative tests;
+- keep human-only approval tools structurally inaccessible to AI/service principals, preserving the merged channel gate;
+- verify legacy Git-writing tools such as `pm_submit_document` are removed, disabled or constrained to an explicitly authorized human channel;
+- keep MCP submission acceptance distinct from human Review/Acceptance.
 
 Do not start an independent Gateway build as a prerequisite for 0.5.
 
@@ -160,7 +162,7 @@ Priority is defined against the 0.5 acceptance target, not general product impor
 | P0 | Implement per-Run Git Worktree / Workspace and safe lifecycle | Windows Runner, Linux Runner; AI-PM cleanup integration | Each Run has an isolated, evidenced workspace; reparse/junction safety on Windows; cleanup is recoverable |
 | P0 | Prove four-computer / four-distinct-Task execution and human closeout | All execution-chain repositories + AI-PM frontend | End-to-end evidence satisfies Section 7 |
 | P1 | AUTH-01 server-derived actor identity | AI-PM | Client cannot impersonate `created_by`; negative tests cover all affected routes |
-| P1 | MCP per-tool authorization and human-only approval isolation | AI-PM; independent review | Default-deny and negative permission tests; protected approvals cannot be invoked by AI/service principals |
+| P1 | Complete MCP per-tool authorization hardening and independently verify the merged human-only channel gate | AI-PM | Review PR #48 exact head; verify default-deny and negative permission tests; preserve the already-merged PR #55 channel gate |
 | P1 | Wire `run_cleanup` to a production consumer | AI-PM | Terminal Run cleanup is scheduled, retried safely and auditable |
 | P1 | TEAM-COLLAB WS-B Project/Product frontend migration | ai-pm-frontend, coordinated with AI-PM | Project creation supplies `team_id`; Team-wide access behavior matches backend |
 | P1 gate for artifact writes | Delegation issuance/revocation and LMMS object lifecycle | AI-PM, artifact-service, LMMS | No unrestricted production artifact writes until controls are verified or explicitly downgraded by human decision |
@@ -227,7 +229,40 @@ The following repository governance context was read from `Idevance/dev-ai-om` m
 
 The eight repository findings are based on the independent reports supplied in this coordination conversation. This record does not claim that those reports were independently reproduced.
 
-## 11. Status
+
+
+## 12. Portfolio and source-boundary reconciliation (2026-12-14)
+
+The initial cross-repository findings have now been checked against the existing dev-ai-om Task portfolio, current PR metadata and the current Execution Boundary record. This section refines the sequencing above; it does not grant implementation authority.
+
+### Existing Task and Plan reuse
+
+- DEV-PLAN-007 remains the active design-first operating plan; DEV-PLAN-008 already defines the existing design-batch task graph; DEV-PLAN-009 remains the active manual cross-session operating protocol.
+- DEV-PLAN-010, [Idevance 0.5 Execution Integration Roadmap](../plans/DEV-PLAN-010-idevance-0-5-execution-integration-roadmap.md), maps this baseline to existing Tasks and gates.
+- Reuse DEV-TASK-002/003/004/006 for their authorized read-only discovery refreshes, and DEV-TASK-036 for the canonical cross-repository contract design after its prerequisites and activation gate are satisfied. Do not create a duplicate contract-design Task.
+- DEV-TASK-013/014 and DEV-TASK-056…063 are a separate workspace lifecycle / destructive-cleanup safety portfolio. They overlap with Worktree lifecycle evidence but do not become the general per-Run Worktree provisioning Task. The 0.5 execution design must consume their applicable accepted decisions without duplicating or activating their cleanup enforcement work.
+- No implementation Task is registered by this baseline. Under DEV-PLAN-007, implementation Task contracts are deferred until the execution contract is accepted and exact write scopes are known.
+
+### Current AI-PM PR state checked on 2026-12-14
+
+| PR | State | Head SHA | Reconciliation |
+|---|---|---|---|
+| [#55 TEAM-COLLAB](https://github.com/Idevance/ai-pm/pull/55) | Merged | `9be9817075ac57f0dc27deaf0efbf8928d2175fb` (merge `44bd2be64838032f409708d817d80c7959c0ded3`) | Merged implementation evidence; Owner Task acceptance remains separate. |
+| [#48 MCP permission hardening](https://github.com/Idevance/ai-pm/pull/48) | Open | `1d757f244a9ea27bd300b26d97d2d11534b43172` | Adds explicit tool-permission / trusted-human hardening; exact-head independent review and Owner merge decision remain. |
+| [#27 AUTH-01](https://github.com/Idevance/ai-pm/pull/27) | Open | `f5cade5733909f9b378a1d55204a738506952319` | Existing server-derived actor identity fix; do not create a duplicate Task; revalidate its base and independent review. |
+| [#26 Runner retirement](https://github.com/Idevance/ai-pm/pull/26) | Open | `86c0d3b7e70eced314ebe71afd84711f5b5badcb` | Existing retirement proposal; re-evaluate against current main and the approved independent Runner boundary; do not merge blindly. |
+
+PR states are not Task statuses or authorization. All PR heads and bases must be refreshed before review or merge action.
+
+### Authority clarification: SEM facts versus AI-PM business terminalization
+
+The current Execution Boundary record clarifies that SEM owns infrastructure execution facts, not AI-PM Delivery success. The accepted-submission → AI-PM Delivery/Run terminalization boundary must be investigated and implemented at the MCP accepted-submission / AI-PM persistence boundary. Do not require SEM to emit AI-PM business completion events or make SEM the Delivery success authority.
+
+### Evidence limitation
+
+The current PR metadata and existing Task/ProjC records were checked for this reconciliation. This is not a fresh source-level review of PR #26/#27/#48, and it does not reproduce their CI or runtime evidence. The eight repository audit findings remain report-derived until the relevant discovery/design Task performs the required exact-source verification.
+
+## 13. Status
 
 **Draft — ready for human review.**
 
