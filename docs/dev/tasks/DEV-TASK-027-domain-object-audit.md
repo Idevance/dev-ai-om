@@ -799,3 +799,17 @@ No acceptance checkbox is marked complete by this check: the full relationship-i
 
 **No acceptance criteria are closed by this refresh.** The schema-wide assignment scan, full REST/MCP/event contract compatibility comparison, event payload/replay contract audit, independent review and final extraction decision remain open. No implementation repository was modified.
 
+### Requirement Outbox / event-contract refresh at current AI-PM source baseline (2026-12-14)
+
+**Exact source:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`; source file `crates/pm-application/src/outbox.rs` was fetched at that revision.
+
+- The runtime event catalog declares eight Requirement event types: `RequirementCreated`, `RequirementRevisionSubmitted`, `RequirementConfirmed`, `RequirementRevisionRejected`, `RequirementSuperseded`, `RequirementWithdrawn`, `RequirementArchived` and `RequirementBasisChanged`.
+- All eight are catalog-only at this source baseline: `has_handler=false`, `enabled_by_default=false`; producer labels identify `requirement.rs` as a reserved/future producer. The catalog comments explicitly state that the events are not produced until consumers exist. Therefore they are not a currently active Requirement integration contract and must not be described as emitted domain events.
+- No WorkPackage event family is present in the fetched catalog section or returned by the targeted indexed search. This is consistent with the absence of a WorkPackage aggregate, but does not establish the future event contract.
+- The current Requirement REST adapter exposes request/response JSON wrappers around application DTOs; the application `RequirementEntry`, `RevisionView` and `ConfirmationView` are the concrete serialized read surfaces. This confirms the lack of an Owner field at the application DTO boundary, not a complete generated OpenAPI compatibility comparison.
+- The current MCP tool module fetched at this baseline exposes Task context and knowledge/document tools; the inspected tool argument types do not define a Requirement Owner or WorkPackage mutation contract. This is a bounded module inspection, not a claim that no other MCP extension exists anywhere in the repository.
+
+**Contract conclusion:** there is no enabled Requirement Outbox event contract for downstream consumers to rely on today. Future Requirement/WorkPackage event design must be specified together with consumers, payload versioning, replay/idempotency and enablement; a catalog entry alone is not a producer/consumer contract. Do not activate these reserved events as part of DEV-TASK-027.
+
+Remaining open: field-by-field REST response / MCP schema / SDK export comparison, event consumer and replay test coverage, independent review. No implementation or event enablement is authorized.
+
