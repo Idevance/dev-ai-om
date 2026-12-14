@@ -531,6 +531,7 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 
 - [x] Prepare an independent hostile-review request with exact source baseline, document inventory, reproduction checklist, negative findings to preserve and review-output template: [DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
 - [x] Independent reviewer completed DEV-REVIEW-015 §41 API / Execution Contract tranche and published a separate result: [DEV-REVIEW-015 API / Execution Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-api-execution-contract-independent-review-result-2026-12-14.md). F-API-01…06 confirmed at source level; frontend parity verified for bounded surfaces; runtime reproductions remain NOT VERIFIED. This closes only §41, not the full DEV-TASK-027 independent review or Task acceptance.
+- [ ] Independent reviewer to inspect the current-head Outbox producer/wire refresh at AI-PM `44bd2be6`, using DEV-REVIEW-015 §43; no tests or runtime operations authorized.
 
 
 ### 2026-12-09 KB / PC / ProjC schema and authority tranche
