@@ -794,3 +794,32 @@ Review principle: creator, Revision author, confirmer/rejecter, accountable owne
 12. Verify CreateTaskRequest/UpdateTaskRequest assignment write paths and REST handlers. Determine whether assignee_id is checked for principal existence/activity/kind and project/team membership, or merely relies on the core.principal FK. Distinguish caller visibility from target-assignee authorization.
 13. Trace automated Run eligibility separately. Confirm what checks require assignee kind dev_agent and whether project_agent_member / capability membership is validated before a Run can be claimed. Do not infer that a weak assignment write path necessarily enables cross-project execution.
 14. Report the valid assignment target policy as an explicit open contract question if no single rule exists (human Team member vs project-authorized dev_agent vs other principal kinds). No implementation is authorized.
+
+
+## 41. 2026-12-14 API / execution contract reconciliation addendum
+
+Review the new [DEV-TASK-027 API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) independently.
+
+- AI-PM source baseline: `44bd2be64838032f409708d817d80c7959c0ded3`
+- Frontend source baseline observed: `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`
+- This addendum is a review request only. It does not change the original source baseline for the earlier sections.
+
+Required independent checks:
+
+1. **F-API-01 — Run Revision read bypass:** independently trace Run creation, Task Revision snapshot creation and every Run-context read path. Reproduce Run R1 pinned to r1, mutate Task to r2, then fetch R1's execution context. Verify whether goal, scope/constraints, deliverables and acceptance criteria are returned from r2 rather than R1.task_revision_id. Inspect MCP/Runner adapters and any alternate execution-context reader. Assign severity and identify the exact fields affected.
+2. **F-API-02 — RepoImport cancellation with custom idempotency key:** create an Import with a caller-supplied idempotency key, cancel it, and inspect Import, Attempt, inbound_event and Job. Verify whether the Job remains non-cancelled because cancel_import searches for import_id.to_string() instead of the stored caller key / actual event identity. Repeat with the default key as a control.
+3. **F-API-03 — Analysis Run writer/status split:** compare pm-ai lifecycle writers with RepoImport proposal.rs direct insertion. Verify completed/failed vs succeeded, schema guards, idempotent reuse behavior and downstream consumers. Determine whether RepoImport is truly creating an Analysis Run or a distinct proposal-generation record.
+4. **F-API-04 — Requirement / ADR dual CAS:** inspect the current request DTOs, REST deserialization, service guards and tests. Verify whether both expected_row_revision and expected_current_revision_id can be omitted while a formal decision still succeeds. Reproduce sibling pending revisions / stale base ordering if possible in a disposable database.
+5. **F-API-05 — Work Item status projection:** enumerate every Requirement and ADR state writer and every Work Item status synchronizer. Verify whether Requirement/ADR transitions leave core.work_item.status at its creation-time value, while Task and Issue/Risk/Blocker transitions synchronize it.
+6. **F-API-06 — Analysis Report identity/revision:** verify report.intake_id linkage, absence of analysis_run_id, borrowed KB body revision, lack of Report Revision and bare UUID PC/ProjC source references. Determine whether this is an accepted intake-centric architecture or an unresolved cross-domain contract decision.
+7. **Positive human gates:** re-check Requirement/ADR REST human decision context, Analysis Report interactive close gate and current MCP tool registry. Do not misclassify Git-backed knowledge document confirmation as Requirement/ADR formal approval.
+8. **Frontend parity:** obtain direct source access to ai-pm-frontend @ 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c. Compare imports, Analysis Report, Task Revision and Run context API types with backend DTOs. The author-side code search did not return indexed files, so this criterion is currently NOT VERIFIED, not a pass.
+9. Check whether existing tests cover each claimed behavior. Clearly separate source-level conclusions, test-source presence, tests actually executed and runtime reproduction.
+10. Correct any overstatement or missing counter-evidence in the audit report. Do not implement fixes or change Task state.
+
+Expected output:
+- An independent review record with exact baseline(s), file paths/line ranges, reproduction evidence, PASS/PARTIAL/FAIL/NOT VERIFIED per finding, severity, and explicit limitations.
+- A recommendation on which findings require separate implementation Tasks and which require Owner/domain decisions.
+- No implementation, schema, Migration, API, test, PR, merge, release, deployment or Task-state change is authorized by this review addendum.
+
+DEV-TASK-027 remains In Progress pending the full audit and independent review. This addendum does not activate DEV-TASK-031 or DEV-TASK-036.
