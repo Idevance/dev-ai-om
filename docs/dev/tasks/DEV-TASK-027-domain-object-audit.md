@@ -905,7 +905,7 @@ This is static source/test inspection only. No test suite was executed in this t
 
 ### Relationship integrity verification — Task dependency, Requirement pinning, Milestone and WorkObjectEntry (2026-12-14)
 
-**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. The active migration directory contains the squashed `0001_baseline.sql` plus subsequent numbered migrations; the Delivery table definitions below were read from the baseline dump, while PA-05 WorkObjectEntry DDL was read from active migration `0051_pa05_work_item.sql` (blob `<WORKITEM_MIGRATION_BLOB>`). Do not confuse the retired pre-squash migration chain with the current post-baseline incremental migrations.
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. The active migration directory contains the squashed `0001_baseline.sql` plus subsequent numbered migrations; the Delivery table definitions below were read from the baseline dump, while PA-05 WorkObjectEntry DDL was read from active migration `0051_pa05_work_item.sql` (blob `448622a7f0c20d7db038f84a3916e746edd33c20`). Do not confuse the retired pre-squash migration chain with the current post-baseline incremental migrations.
 
 #### Task dependency graph
 
