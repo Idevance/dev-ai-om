@@ -87,10 +87,8 @@ Ensure an ExplicitGrant caller with a surviving `core.project_member` row cannot
 Append-only.
 
 - 2026-12-12: Created as **In Progress / Authorized** under the Owner's “推进” instruction. Scope is limited to deleted-Project ExplicitGrant visibility and regression coverage; no PR merge authority.
+- 2026-12-14: PR #55 merge reconciliation: final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb` merged to ai-pm/master as `44bd2be64838032f409708d817d80c7959c0ded3`. Task status moves **In Progress → In Review** because the bounded implementation is in the merged tree. Focused acceptance criteria, exact-final-head test/CI mapping, independent review and Owner Task acceptance remain to be checked; no completion is claimed.
 
 ## 11. Completion / closure
 
 Do not mark Completed until the exact-head implementation, tests, CI and independent review are complete and Owner Task acceptance is recorded. PR approval/merge remains a separate gate.
-
-
-- 2026-12-14: PR #55 merge reconciliation: final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb` merged to ai-pm/master as `44bd2be64838032f409708d817d80c7959c0ded3`. Task status moves **In Progress → In Review** because the bounded implementation is in the merged tree. Focused acceptance criteria, exact-final-head test/CI mapping, independent review and Owner Task acceptance remain to be checked; no completion is claimed.
