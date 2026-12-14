@@ -813,3 +813,41 @@ No acceptance checkbox is marked complete by this check: the full relationship-i
 
 Remaining open: field-by-field REST response / MCP schema / SDK export comparison, event consumer and replay test coverage, independent review. No implementation or event enablement is authorized.
 
+### Delivery schema / write-path reconciliation — Requirement, Task and Milestone (2026-12-14)
+
+**Source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. The migration ledger states that historical migrations 0001–0065 were consolidated into the current `migrations/0001_baseline.sql`; old numbered migration files are historical audit entries, not current files. The following schema facts were extracted from the current baseline dump, not inferred from the older architecture-principles DDL example.
+
+#### Requirement aggregate and revision basis
+
+- `delivery.requirement` has identity, project/tenant scope, code/title, lifecycle status, `current_revision_id`, row revision, created/updated timestamps and creator/updater attribution. It has no accountable-owner column.
+- `delivery.requirement_revision` has requirement/project/tenant scope, version, JSONB content, state, content hash, creator, legacy `approved_by`, base-current/base-row revision, Markdown version reference and submitted timestamp. States are `draft`, `pending_confirmation`, `approved`, `rejected`, `superseded`.
+- The composite FK `(requirement.id, current_revision_id) → requirement_revision(requirement_id,id)` ensures the current revision belongs to that Requirement. Revision uniqueness includes `(requirement_id,version)` and `(requirement_id,id)`.
+- `delivery.requirement_confirmation` is a separate immutable decision record with requirement/revision, authenticated human principal, optional identity, action, reason, source, content hash/Markdown ref and timestamp. It has one row per `(revision_id,action)` and FKs to both the Requirement and its exact Revision. It records who confirmed/rejected; it does not assign ongoing Requirement accountability.
+- `delivery.requirement_acceptance_criterion` is a separate Requirement-level criterion/verdict surface. It must not be conflated with future WorkPackage delivery outcomes or Milestone acceptance.
+- `RequirementEntry`, `RevisionView` and `ConfirmationView` in `pm-application/src/requirement.rs` align with the above separation. No Owner field or typed responsibility relation appears in these DTOs.
+
+#### Task and Requirement Revision relationship
+
+- `delivery.task_requirement` columns are `project_id, task_id, requirement_id, revision_id, tenant_id`; its primary key is `(task_id,revision_id)`.
+- Its FKs enforce same-project Task and Requirement, and exact revision ownership via `(requirement_id,revision_id) → requirement_revision(requirement_id,id)`. Tenant/project scope is anchored to the Project.
+- The primary key does **not** enforce one revision per Requirement per Task: the same Task can physically carry two revisions of the same Requirement. This may be intentional for explicit multi-version traceability, or it may be an integrity gap; DEV-TASK-031 must decide the target semantic before any schema change. Do not silently add a uniqueness rule in this audit.
+- The current `create_tasks()` write path resolves a Requirement by project + code, reads its `current_revision_id`, and inserts that exact revision when present. A Requirement with no current confirmed revision is reported as unresolved/no formal execution basis; it is not silently pinned to a draft.
+- The current `task_context()` read path uses a LATERAL query over all `task_requirement` rows and returns only the most recently created/highest-version linked revision as a single `requirement` JSON value. It does not expose the full set of pinned Requirement revisions. If multiple Requirement identities or multiple revisions are linked, this projection loses distinctions. That is a read-model limitation, not proof that the underlying relation has only one row.
+- No inspected write path automatically repins existing Tasks when a Requirement's current revision changes. The exact historical relation remains in the database; downstream impact analysis/replanning is not implemented by this relation itself.
+
+#### Milestone relationship
+
+- `delivery.task.milestone_id` is nullable and protected by a same-project composite FK to `delivery.milestone(project_id,id)`. Thus the current physical relation is Task → zero-or-one Milestone, not the many-to-many Task/Milestone contribution model proposed in older design material.
+- `delivery.milestone` currently contains id, project, name, planned date, status, revision and tenant scope. The existing create/adjust/sign-acceptance paths are separate from Requirement confirmation and Task assignment.
+- This is recorded as current implementation shape only. It does not reopen the owner's decision to retain the existing Milestone domain and avoid redesign in this workstream. Any future expansion of Task/Milestone cardinality requires a separate explicit design decision.
+
+#### Audit conclusion and design implications
+
+1. Requirement identity, revision history, exact confirmation facts and Task-to-Requirement-revision pinning are already real implementation capabilities; they should be reused rather than recreated in WorkPackage.
+2. Requirement accountability is not implemented by creator/updater/confirmation actor, Team membership or Task assignee. It remains a target-model gap for DEV-TASK-031.
+3. WorkPackage realization must be a separate typed relation from Task→Requirement Revision. It should pin the exact confirmed Requirement Revision and must not reuse `delivery.task_requirement` or generic `core.work_item_relation` as a semantic shortcut.
+4. The target model must decide whether a Task can link multiple Requirement identities and whether it may link multiple revisions of one Requirement. The current write path is narrower than the physical table; the current read projection is narrower still.
+5. Current Task→Milestone cardinality is narrower than the previously proposed many-to-many model. Retain it as a known implementation fact; do not change Milestone or Task schema under this audit.
+
+This is a static schema/write/read-path reconciliation at the pinned source baseline. It does not close the full database-wide ownership scan, all relation-integrity review, complete REST/MCP/SDK contract comparison, Outbox consumer/replay tests or independent review. No source or schema was changed.
+
