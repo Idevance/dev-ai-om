@@ -90,6 +90,7 @@ Do not create a WorkPackage merely to complete a diagram. Create one when there 
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
 - [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
 - [x] Check all relative Markdown links in the seven changed documents against the branch tree; no broken relative targets found.
+- [x] Complete independent adversarial review of the TaskPlan current-baseline revalidation (§44); reconcile all four source findings and the test-coverage correction. Review is source-level only; runtime/live-catalog verification remains NOT VERIFIED.
 - [ ] Independent review of the inventory and sharing recommendations.
 - [ ] Final extraction/no-extraction decision package.
 - [ ] Dogfooding closeout records method effectiveness, friction, governance gaps and concrete improvements to dev-ai-om.
