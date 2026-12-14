@@ -734,3 +734,20 @@ Required checks:
 12. Record all confirmed gaps, unresolved domain cardinality/lifecycle decisions, exact source SHAs and evidence. No code, Migration, API, schema, test or database changes are authorized by this review request.
 
 The review must use the confirmed target: Requirement Revision is the normative need reference; TaskPlan/WorkPackage may reference multiple Requirements; each Task links only the Requirements it actually contributes to. Do not treat Baseline as the target normative intermediary.
+
+
+## 38. TaskPlan handoff and MCP Requirement context contract
+
+Independently review the 2026-12-14 DEV-TASK-027 addendum “TaskPlan handoff and MCP context contract” against the current AI-PM default-branch HEAD (expected baseline `44bd2be64838032f409708d817d80c7959c0ded3`; refresh and record exact SHA).
+
+Required checks:
+1. Verify all `prepare_handoff` gates and its exact returned payload. Confirm whether it queries or returns any `task_requirement` relation or Requirement Revision reference/content.
+2. Inspect the full MCP server tool registry and the corresponding tool argument/implementation definitions. Confirm the actual task-context/list/claim tools and whether any tool can attach a Task to a Requirement Revision. Do not infer absence from one helper file.
+3. Trace `pm_get_task_context` through `tools.rs` into `read.rs::task_context`; verify its project boundary and singular/latest Requirement semantics, including whether exact Requirement/Revision identifiers accompany the returned content.
+4. Assess the combined execution path: TaskPlan handoff payload, MCP context read, RunContext construction and actual execution consumer. Verify whether the executor receives Requirement references from another channel not covered by the two APIs.
+5. Compare the behavior for (a) discovery-generated Task with a direct approved `task_requirement` link, (b) TaskPlan-materialized Task with no direct Requirement link, and (c) a Task with multiple Requirement links. Identify what context each path actually receives.
+6. Evaluate Requirement-first target implications: exact Revision provenance must survive Plan approval, materialization, handoff and execution; no silent substitution of latest/current Requirement Revision; multi-Requirement handling must be explicit. The body-loading strategy (embed bodies in handoff/RunContract or resolve them by exact IDs) may remain an implementation choice.
+7. Inspect tests for handoff payload and MCP context behavior, especially zero/one/multiple linked Requirements and stale Revision bindings. Label test-source coverage separately from executed tests.
+8. Record exact source SHAs, unresolved questions and evidence. No code, API, Migration, schema, test or database changes are authorized by this review request.
+
+The target is Requirement-first and Revision-pinned; Baseline JSON is not an acceptable substitute for direct Requirement provenance in the new contract.
