@@ -1413,3 +1413,14 @@ No code, migration, test, API or runtime changes were made. A fix requires a sep
 3. Corroborating test evidence: a review test directly sets the Delivery Run to succeeded to permit another Delivery Run, indicating the active-run constraint matters; this fixture does not prove a production path exists.
 4. Contract caveat: SEM's current README and architecture baseline explicitly describe ongoing migration / documentation-only drafts. Do not treat draft callback semantics as a frozen production contract or invent a success transition from infrastructure state.
 5. No tests were executed, no runtime callback was sent, and no source/schema/API changes were made. Any implementation requires a separately authorized task.
+
+
+### Task Plan partial-materialization REST reachability — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+- `apps/pm-api/src/pm_plans.rs` (blob `69cc493290293c8064e59edb4f8cde2c7b2bbbdf`) exposes `POST /v1/pm/task-plans/{plan_id}/materialize`. The handler performs plan visibility validation and passes the caller-supplied `MaterializeRequest` directly to `task_plan::materialize_plan`; it does not expand the selected keys to dependency closure or reject omitted upstream keys.
+- The same router exposes `GET /v1/pm/task-plans/{plan_id}/handoff`; after plan visibility it passes the caller-supplied `task_id` to `prepare_handoff`. The application handoff check counts only persisted `delivery.task_dependency` rows and does not compare them with the approved TaskPlan revision graph.
+- The existing `crates/pm-ai/tests/plan_decomposition.rs` test source (blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`) contains four `task_keys: None` call sites and zero `task_keys: Some(...)` call sites. This count is source inspection, not test execution.
+- This confirms the partial-materialization finding is reachable through the public REST adapter, subject to the existing project-visibility gate; it is not limited to an internal application call. It does not establish an authorization bypass: the issue is dependency-graph correctness.
+- No API request, PostgreSQL reproduction, or test execution was performed. No source, schema, migration, API, or runtime change was made.
