@@ -1506,3 +1506,48 @@ No runtime DB reproduction or test execution was performed. No source, migration
 - `crates/pm-application/src/task_plan.rs` blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f`
 - `crates/pm-ai/tests/plan_decomposition.rs` blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`
 - `migrations/0011_task_plan_domain.sql` (unique index confirmed by repository source search; exact blob not captured in this pass)
+
+
+### TaskPlan / Requirement Revision provenance and Baseline-to-Requirement transition — 2026-12-14
+
+**AI-PM source baseline refreshed:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3` (same HEAD as the preceding audit pass). The inspected source blobs are listed below. This is static source inspection only; no tests or runtime/database reproduction were performed.
+
+#### Confirmed current implementation
+
+1. **TaskPlan has no direct Requirement association.** `plan.task_plan` stores `source_baseline_id`; `plan.task_plan_revision` stores task-plan content and its own approval/version metadata, but no structured Requirement IDs or Requirement Revision IDs. The REST create/decompose/materialize flow exposes no direct Requirement Revision binding.
+2. **The current indirect chain is Design Revision → Requirement Revision → ImplementationBaseline → TaskPlan.** `design.design_requirement` is N:M and stores both `requirement_id` and the exact `requirement_revision_id`. The application write path requires the Requirement to belong to the same tenant/project and the selected Requirement Revision to belong to that Requirement and be `approved`. Requirement links can only be edited while the Design Revision remains draft; submitted Design Revision content/links are guarded from later mutation.
+3. **Baseline freezes a denormalized Requirement provenance snapshot.** `freeze_baseline` selects the Requirement/Revision pairs associated with its selected Design Revisions and writes them into JSON `content.requirements[]` with Requirement ID, exact Requirement Revision ID and version. The baseline also stores selected Design Revision IDs, Design Revision IDs/version/content hashes, ADR references, scope, acceptance criteria and repository refs; its content hash is calculated and it is frozen as an immutable snapshot. This is an indirect snapshot, not a normalized Plan↔Requirement relation.
+4. **AI decomposition is Baseline-driven.** `plan_decomposition` requires a frozen source baseline, loads its JSON content and Design Revision bodies, then sends baseline/design/scope/acceptance material to the LLM. It does not create explicit Requirement links on the TaskPlan Revision.
+5. **Materialization preserves Plan provenance and Baseline pointer, but not direct Requirement provenance.** Each generated `delivery.task` stores `plan_revision_id`, `plan_task_key`, and `implementation_baseline_id` copied from the TaskPlan's `source_baseline_id`. The materialization path inspected does not insert `delivery.task_requirement` rows. The ordinary Task service has a separate explicit Task↔Requirement Revision write path, but it is not invoked by TaskPlan materialization.
+6. **Existing Task↔Requirement relation is revision-pinned but separate.** The ordinary `delivery.task_requirement` relation stores `requirement_id` plus `revision_id`; its normal application write path validates the Requirement and selected Revision. That relation is not automatically populated from TaskPlan/Baseline during materialization.
+7. **Persistence integrity is uneven.** Migration 0010 declares `design.design_requirement` without foreign keys (the migration comment says “same task_requirement”, but that comparison is not accurate for the current task_requirement composite-FK design). The Design link's ownership/revision checks are application-level. The baseline snapshot itself is JSON and does not create normalized FK-backed Requirement references. TaskPlan's `source_baseline_id` is likewise not FK-backed in the inspected migration. This is a persistence-integrity gap, not proof that normal application writes currently cross-link records incorrectly.
+
+#### Assessment against the confirmed target direction
+
+The confirmed target is **Requirement-first**: a human-confirmed Requirement Revision is the normative business-need reference; Requirements can exist without a WorkPackage or TaskPlan; implementation planning later selects one or more confirmed Requirement Revisions. A separate ImplementationBaseline is not required as the normative requirement layer or mandatory intermediate object. This target decision does not mean the existing Baseline tables/services/columns have already been removed from AI-PM.
+
+The present implementation is therefore a legacy architecture mismatch with the target direction:
+- Requirement authority is present at the Design↔Requirement layer, but TaskPlan consumes it indirectly through a frozen Baseline snapshot.
+- TaskPlan Revision does not explicitly pin one or more Requirement Revision IDs.
+- Materialized Tasks do not inherit a structured Task↔Requirement Revision relation from the plan.
+- The Baseline pointer currently carries a mixed package of Design, Requirement, ADR, scope, acceptance and repository context; simply renaming it to Requirement would lose distinctions and is not the target.
+
+#### Recommended audit direction (not implementation authorization)
+
+1. Treat confirmed Requirement Revisions as the direct normative input to future WorkPackage/TaskPlan planning; support multiple Requirements where a delivery outcome spans them.
+2. TaskPlan Revision should carry an explicit, immutable list of Requirement ID + exact Requirement Revision ID references (or an equivalent normalized relation), rather than relying on an ImplementationBaseline ID to recover them indirectly.
+3. Materialized Tasks should receive explicit Requirement Revision links when the task actually implements or contributes to those Requirements. Do not blindly copy every Plan Requirement onto every Task; the mapping may be many-to-many and should be explicit per Task/plan item.
+4. Keep Design/ADR as separate supporting decision/design context. They may be linked as evidence or constraints, but they must not become an implicit substitute for Requirement authority.
+5. Do not infer that all current Baseline payload fields should be deleted in one step. First classify each field: normative Requirement reference, Design/ADR context, implementation scope, acceptance, repository snapshot, or derived readiness metadata. Then decide which belongs on Requirement, WorkPackage, TaskPlan Revision, or a separate technical execution context.
+6. Preserve historical Task provenance: a later Requirement Revision must not silently rewrite the Requirement Revision pinned by an already approved Plan Revision or materialized Task.
+
+No source code, API, migration, schema or test changes were made. This addendum records source facts and the already-confirmed target direction; it does not authorize a migration or close DEV-TASK-027.
+
+#### Evidence
+- `crates/pm-application/src/design/technical.rs` blob `55048a32df609c1e0599620144e117d4427188ff` — Design↔Requirement link/list/unlink application paths.
+- `crates/pm-application/src/design/baseline.rs` blob `4f739a61655707133141533451c5932c148deb53` — frozen Requirement Revision snapshot construction.
+- `crates/pm-ai/src/plan_decomposition.rs` blob `989acf8e8ce3f2adab373cab2ba94b703ea48cca` — Baseline admission and decomposition payload.
+- `crates/pm-application/src/task_plan.rs` blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f` — TaskPlan request types and Task materialization.
+- `crates/pm-application/src/pm_write/task.rs` blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` — ordinary Task creation path; Baseline pointer only.
+- `migrations/0010_design_domain.sql` blob `6345eb367ef317da333754f1dba8fd5c268383a9` — `design.design_requirement` without FK constraints.
+- `migrations/0011_task_plan_domain.sql` blob `002a4b00c3acf1283bbdfe3f54d3825a84a13726` — TaskPlan schema, source_baseline_id and Task provenance columns.
