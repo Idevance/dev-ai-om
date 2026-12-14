@@ -1,11 +1,11 @@
-# DEV-PLAN-007 — WS-2 OR-03 释放完成证据投影设计 V0.5
+# DEV-PLAN-007 — WS-2 OR-03 释放完成证据投影设计 V0.4
 
 - Date: 2026-12-14
-- Supersedes: V0.4（历史原文与 blob 保留）
-- Revision: 有界对抗性预审修订；V0.1–V0.4 历史原文与 blob 保留，不覆盖历史
+- Supersedes: V0.3（历史原文与 blob 保留）
+- Revision: 有界对抗性预审修订；V0.1/V0.2 历史原文与 blob 保留，不覆盖历史
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)（WS-2 / [DEV-TASK-058](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md)）
-- Status: **Proposed · V0.5 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
-- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。Owner 处置来源：[DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §8.1。V0.2 记录 Owner 对 V0.1 五项决策的处置；V0.3 修正 dispatch-fence 生效证明与双层事件序列语义；V0.4 补强 fence 终态与 stream watermark 注册约束；V0.5 澄清 StartedAndIncluded 仅为派发处置终态，不是进程/containment 终态，并明确尚未解决的协议冻结问题；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
+- Status: **Proposed · V0.4 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
+- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。Owner 处置来源：[DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §8.1。V0.2 记录 Owner 对 V0.1 五项决策的处置；V0.3 修正 dispatch-fence 生效证明与双层事件序列语义；V0.4 补强 fence 终态与 stream watermark 注册约束，并明确尚未解决的协议冻结问题；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
 - Governing decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §2 OR-03（Owner 批准语义，本文不得变更）；已确认契约 [V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（精确 blob `e16dd376…`，§9 OR-03 引用、§6 Inbox/排序规则）；[V1.3.1](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md)（blob `f96b8b4f…`，§4.1 gate 2）
 - Evidence baseline: `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`（2026-12-13 `git ls-remote` 复核，与 2026-12-12 中期对账一致）；`Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`（较 `515e2d1c` 仅新增 ADR-IDE-001 批准记录文档提交，相关源码 blob 未变，见配套核查报告 §2）
 - Companion report: [SEM V1 运行时能力核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)（含 bound/unbound 谓词与消息生命周期对照表、EA-2 影响分析）
@@ -220,42 +220,3 @@ Phase A 仍是 unbound 端到端路径，但它的验收前提增加：派发 fe
 - 本节不改变 OR-03 F4/F5 的 Owner-approved 完成谓词，不把 Phase A 说成当前可实施。
 - SEM V1 当前缺少完整 runtime carrier；以上均为设计候选，不能作为实现事实。
 - V0.4 仍为 Proposed，须对精确 blob 独立复核并由 Owner 单独 ACCEPT / ACCEPT WITH CHANGES；V0.3 的 Owner 处置不自动覆盖本节新增约束。
-
-
-## 13. V0.5 — StartedAndIncluded 与进程终态的边界（Proposed）
-
-本节响应协调方对抗性预审 WS2-R4。V0.4 历史原文保留；本节只澄清派发准入处置与执行/进程释放证据的不同语义，不改变 Owner-approved OR-03 F4/F5 谓词。
-
-### 13.1 StartedAndIncluded 的唯一含义
-
-`StartedAndIncluded` 仅表示：该 dispatch admission 已经实际启动，且其派发准入记录及其与本次 exact release 的关联已被纳入 fence-close 处置闭环和可恢复的持久化证明。
-
-它**不**表示、也不得被解释为以下任何事实：
-
-- Harness / Runner process 已退出；
-- Windows Job Object 已证明 active process count 为零；
-- Linux cgroup v2 已证明 `populated=0` 且 `cgroup.procs` 为空；
-- 相关进程、子进程或 containment 已终止/清空；
-- Runner 已产生 process-empty / containment-empty evidence；
-- 任何 bound-release F4 条件已经满足。
-
-### 13.2 F5 与进程/containment 证据严格分离
-
-1. Phase A unbound F5 只使用 OR-03 已批准的 exact authenticated `unbound_release_applied`、`release_id`、`execution_id`、完整 dispatch-fence identity、可信 stream continuity 与 admission disposition 证明；它不产生、不借用、不推断 Runner 身份或 process-empty 证据。
-2. 即使所有 admission records 均已进入 `StartedAndIncluded`、`CancelledBeforeStart` 或 `RejectedBeforeStart`，也只能证明派发准入处置闭环；不得据此宣称进程已空。
-3. Phase B bound F4 仍必须独立满足 OR-03 bound 谓词，包括 exact `release_id` + `binding_epoch` 的认证 SEM terminal-success evidence，以及与该 release 精确关联的 Runner 正向 process/containment-empty evidence。
-4. V1.3.1 §4.1 gate 3 的 Runner process/containment-empty 要求是独立资格门，不得由 Phase A 的 F5、dispatch fence 关闭、admission 终态、Run terminality 或 SEM request disposition 替代。
-5. 缺少相应 Runner 证据时，bound F4 不成立；资源保持 Held / NotEligible。不得把 F5 重新解释成全局“没有进程运行”的证明。
-
-### 13.3 验收约束
-
-- 对 `StartedAndIncluded` 的测试/审查必须断言它只更新 admission disposition，不写入 Runner identity、binding epoch 或 process-empty projection。
-- Phase A F5 场景即使含有 `StartedAndIncluded`，也必须断言无 Runner process-empty evidence 被创建或推断。
-- Phase B F4 场景必须独立验证 Runner evidence 的身份、来源、精确 release 关联和正向空证明；仅有 admission 终态应失败并保持 Held。
-- 本节是逻辑规格与未来验收约束，不授权代码、API、Schema、迁移、测试执行、平台探针或主机操作。
-
-### 13.4 V0.5 未决与禁止推断
-
-- 本节不改变 OR-03 已批准的 F4/F5 谓词，不使 Phase A 等同于 OR-03 全部完成。
-- 本节不改变 SEM V1 当前缺少完整 runtime carrier 的证据结论。
-- V0.5 仍为 Proposed，须对精确 blob 独立复核并由 Owner 单独 ACCEPT / ACCEPT WITH CHANGES；V0.4 的 Owner 处置（如有）不自动覆盖本节新增澄清。
