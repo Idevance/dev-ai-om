@@ -4,10 +4,10 @@
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW
 - Status: **In Progress · Bounded specification only (Owner 2026-12-13)**
-- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.4 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
+- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.5 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
 - Last Updated: `2026-12-14`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2 历史版本](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（历史版本）；[OR-03 V0.4](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.4.md)（当前 Proposed 修订版；V0.3 为历史版本）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
+- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2 历史版本](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（历史版本）；[OR-03 V0.5](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.5.md)（当前 Proposed 修订版；V0.1–V0.4 为历史版本）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
 - Result Directory: `result/DEV-TASK-058/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: SEM `main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; `execution_api.rs@07022357`; `execution_api` tests `0c6c01ec`; event schema draft `83664b08`; protocol draft `f7b96d5d`; D-05 draft `2fcbce88`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`
@@ -98,3 +98,5 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
+
+- 2026-12-14: 协调方对抗性预审发现 WS2-R4：`StartedAndIncluded` 容易被误读为进程/containment 终态。Owner 指示 `go` 后，形成 OR-03 V0.5：明确该状态只证明 dispatch admission 已纳入 release 处置闭环，不证明进程退出或 containment-empty；F5 与 V1.3.1 §4.1 gate 3 / bound F4 的 Runner 证据严格分离。V0.4 原文保留；V0.5 Proposed，待独立精确 blob 复核及 Owner 单独确认。未修改代码/API/Schema/迁移，未执行测试或平台探针。
