@@ -1109,3 +1109,48 @@ Other execution notes:
 3. Existing intentional stubs and logging-only handlers must remain visibly classified as such; `has_handler=true` alone is not proof of full business integration.
 4. The KB published-revision handler already invokes indexing; stale comments should be reconciled in a future authorized documentation/code cleanup, not silently treated as runtime behavior.
 5. This tranche is static source / DDL / test-source inspection only. No source, migration, schema, API or runtime data was changed; no tests were executed. Independent review remains required.
+
+
+### ACP intervention-chain relationship integrity — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Consolidated DDL relationship shape
+
+Inspected `migrations/0001_baseline.sql` (blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`), the current consolidated schema source for this baseline.
+
+- `delivery.task_interaction`: `UNIQUE(project_id,id)`, `UNIQUE(run_id,event_id)`, and single-column FKs for project, task, run and tenant. `previous_chain_id` and `retry_of` are single-ID self references. No composite FK requires its Task and Run to belong to its Project or to each other.
+- `delivery.interaction_response`: `UNIQUE(project_id,id)); interaction, task, run, project, tenant and responder are separate single-column FKs. The DB does not assert that the response's interaction, Task and Run form one same-Project chain.
+- `delivery.interaction_response_delivery`: `UNIQUE(project_id,id)); interaction, response, run, project and tenant are separate single-column FKs. `continue_command_id` and `continuation_id` are stored without FKs in this baseline. No composite relation asserts that its interaction/response/Run belong together.
+- `delivery.continuation`: `UNIQUE(project_id,id)` and `UNIQUE(run_id,generation)`; origin interaction, task, run, project and tenant are separate single-column FKs. The DB does not assert same-Task/same-Project alignment between those references.
+- `delivery.worker_command`: `UNIQUE(project_id,id)`; interaction, run, task, project and tenant are separate single-column FKs. `continuation_id` has no FK in this baseline.
+- `delivery.task_checkpoint`: `UNIQUE(project_id,id)` and `UNIQUE(run_id,content_hash)`; optional interaction, run, task, project and tenant are separate single-column FKs. The DB does not assert that the Run and Task belong to the recorded Project.
+- `delivery.task_run_execution_authorization`: `UNIQUE(project_id,id)`; Run, optional interaction, project, tenant and author are separate single-column FKs. There is no composite Project+Run or same-Run interaction relation.
+
+These are representable cross-reference combinations at the database layer. They are not, by themselves, evidence that ordinary application paths create such rows.
+
+#### Normal application path checks
+
+- `interaction::report_interaction` (blob `baec99495d5b52a94489a5103b3117cd6618b1bb`) locks and resolves the Run with `WHERE r.id = $1 AND r.task_id = $2 AND r.project_id = $3` before inserting the Interaction. The Task is joined from the Run; `task_run`'s separate composite Project+Task FK anchors that Task to the Run's Project. This normal creation path checks the triple before writing.
+- `interaction::submit_interaction_response` locks the Interaction by `interaction_id + project_id`, derives `task_id/run_id` from that row, and writes the Response, Worker Command, Response Delivery and Continuation in one transaction. The ordinary REST path carries forward the already-validated Interaction lineage rather than trusting client-supplied Task/Run IDs.
+- `response_delivery::create_on_response_tx` (blob `ea8aa293d6043f9afa1726eca68b02b2d791fe84`), `continuation::open_continuation_tx` (blob `7abbd58f0710931d08f2d68a9a8ed399ccf19af7`) and `worker_command::issue_command` (blob `453f912927c0bb2fa260358233d426c607d5261a`) accept separate IDs and do not independently revalidate the entire relationship tuple. In the inspected response path, their values are derived from the locked Interaction and created within the same transaction; this is application composition, not database enforcement.
+- `retry_interaction` reads the prior Interaction by `id + project_id`, derives its Task/Run, and creates the retry row. This relies on the original Interaction having been created through the checked report path.
+- `grant_execution_authorization` in `acp06_07.rs` (blob `7a4f11ab1413dfaa64ab97b45302b982898edec8`) accepts an optional Interaction ID but does not verify its same-Run/same-Project relation in the service function. The inspected REST route `pm_runs.rs` (blob `351468f869b745f0fc45e71699e07357eb16e1f6`) resolves the Run through `ensure_authorization_manager` and currently passes `None` for Interaction ID. No public path using a mismatched Interaction ID was found in this tranche; preserve the service-level invariant as a review item, not a demonstrated route defect.
+
+#### Confirmed Checkpoint registration gap
+
+- `crates/pm-mcp/src/caller.rs` (blob `79aa04ef93e4ee4dfbc4f3548fe1ac40968e1e6d`): `authorize` verifies the caller's membership/visibility for the supplied `project_id` and resolves the project's DevAgent executor. It does not bind a supplied Task or Run to that Project.
+- `crates/pm-mcp/src/tools.rs` (blob `8c819a230c5bc279f2ae15b51df46c2bddffb6f2`): `report_checkpoint` calls `authorize(..., args.project_id, DevAgent)` and then forwards `args.project_id/task_id/run_id` to `register_checkpoint`. Unlike `report_interaction`, it does not call `run_context::verify_lease` or another Task/Run-to-Project lookup before the write.
+- `crates/pm-application/src/acp06_07.rs` (blob `7a4f11ab1413dfaa64ab97b45302b982898edec8`): `register_checkpoint` inserts the caller-provided Project, Task and Run IDs. Its SQL derives `tenant_id` from the Project row and does not verify the supplied Task/Run belong to that Project; the function's `tenant_id` argument is bound but is not used by the SQL expression. The single-column FKs only prove that the referenced Project, Task and Run each exist.
+- `worker_command::issue_continue_command` later loads the latest checkpoint using `WHERE run_id = $1` only, then places the file path/hash in the continue payload. A mismatched checkpoint row can therefore be selected by the Run's later continuation path; the reader does not independently compare checkpoint Project/Task with the Run.
+
+**Finding:** an authorized MCP caller for Project A can submit `pm_report_checkpoint` with a Task/Run ID belonging to another Project if those IDs are known. The inspected write path can persist a row whose Project is A while its Task/Run belong elsewhere; the DB constraints do not reject that tuple. This is a reachable relationship-integrity gap in source composition, not a runtime-reproduced exploit. The downstream checkpoint reader is Run-ID-only, increasing the consequence from a merely cosmetic mismatch to possible cross-Project checkpoint metadata being included in a later Run command. No cross-project or cross-tenant reproduction was performed.
+
+#### Test coverage and disposition
+
+- `crates/pm-application/tests/acp06_07.rs` (blob `4b828871fb6785a40c145cf129c5d08dfe704115`) covers positive checkpoint registration/idempotency, absence of checkpoint not blocking interaction, Worker Receipt registration and execution-authorization channel behavior. The inspected checkpoint tests do not cover a Task/Run from a different Project.
+- `crates/pm-mcp/tests/tools.rs` (blob `73fd6eca82c644631fd2c837d12edbf753f16d1b`) verifies tool registration and other tool behaviors; the inspected occurrence of `pm_report_checkpoint` is in the registered-tool list, not a cross-Project negative case.
+- The ordinary Interaction/Response/Delivery/Continuation/Worker Command chain has application-level lineage checks in the inspected normal entry path, but duplicated scope columns and several optional child references remain weakly constrained at DB level.
+- The public Checkpoint MCP entry is the concrete gap to prioritize for independent reproduction and scope validation. Execution-authorization's optional Interaction ID and all other internal tuple writers remain defense-in-depth review items unless a public mismatched path is demonstrated.
+
+**Disposition:** static DDL/source/test-source audit only. No tests were executed, no mismatched row was inserted, and no source/schema/API code was changed. No implementation is authorized by this audit update.
