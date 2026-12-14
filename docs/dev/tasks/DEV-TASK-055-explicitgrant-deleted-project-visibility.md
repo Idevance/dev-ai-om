@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-055`
 - Parent: DEV-TASK-030 / DEV-TASK-051 (shared project visibility predicate)
 - Type: IMPLEMENTATION + TEST + VALIDATION + DOCUMENTATION
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner instruction “推进” on 2026-12-12, limited to ExplicitGrant visibility for soft-deleted Projects and regression coverage
-- Last Updated: `2026-12-12`
+- Last Updated: `2026-12-14`
 - Owner: AI-PM Owner / Project Control Session
-- Execution Links: [Idevance/ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, HEAD `28dd6c97a95a2415cf17b970005c4f20cbca4fd1` (source fix `832afa34`; regression test `e8a9aedc`; SQL literal correction `8b4aea80`; formatting correction `28dd6c97` fast-forwarded to the PR branch after Frontend CI was disabled). Staging branch `fix/dev-task-055-rustfmt` deleted in the 2026-12-12 ai-pm repository cleanup; see [cleanup report](../reports/ai-pm-branch-pr-cleanup-2026-12-12.md)
+- Execution Links: [Idevance/ai-pm PR #55](https://github.com/Idevance/ai-pm/pull/55), branch `feat/team-wide-collaboration-greenfield`, final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb`, merged as `44bd2be64838032f409708d817d80c7959c0ded3` on 2026-12-13 (source fix `832afa34`; regression test `e8a9aedc`; SQL literal correction `8b4aea80`; formatting correction `28dd6c97` fast-forwarded to the PR branch after Frontend CI was disabled). Staging branch `fix/dev-task-055-rustfmt` deleted in the 2026-12-12 ai-pm repository cleanup; see [cleanup report](../reports/ai-pm-branch-pr-cleanup-2026-12-12.md)
 - Result Directory: `result/DEV-TASK-055/` — create only when durable execution evidence is produced and archived
 - Related Requirements / Work Items / Milestones / WorkPackages: DEV-TASK-030 F3 document-processing visibility; DEV-TASK-051 CallerScope shared predicate; DEV-DECISION-005
 - Source baseline: `Idevance/ai-pm` PR #55 exact HEAD `6f6614853118ff3a4880804742595385aaf342d9`; current `master` `d01825638e0f21520191ca31239a2a37263ba281` (PR branch is behind master and must be rechecked before final validation)
@@ -59,7 +59,7 @@ Ensure an ExplicitGrant caller with a surviving `core.project_member` row cannot
 - [ ] TrustedHuman behavior remains unchanged.
 - [ ] Focused database-backed tests pass; PA-07 and PA-08 pass at the exact final HEAD.
 - [ ] Independent review confirms no unrelated authorization or lifecycle behavior changed.
-- [ ] PR #55 remains open/unmerged; no merge authorization is inferred.
+- [x] PR #55 lifecycle fact reconciled: the Owner later merged it on 2026-12-13 as `44bd2be64838032f409708d817d80c7959c0ded3`; this merge was outside this Task's executor authorization and does not constitute Task acceptance.
 
 ## 7. Dependencies and risks
 
@@ -91,3 +91,6 @@ Append-only.
 ## 11. Completion / closure
 
 Do not mark Completed until the exact-head implementation, tests, CI and independent review are complete and Owner Task acceptance is recorded. PR approval/merge remains a separate gate.
+
+
+- 2026-12-14: PR #55 merge reconciliation: final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb` merged to ai-pm/master as `44bd2be64838032f409708d817d80c7959c0ded3`. Task status moves **In Progress → In Review** because the bounded implementation is in the merged tree. Focused acceptance criteria, exact-final-head test/CI mapping, independent review and Owner Task acceptance remain to be checked; no completion is claimed.
