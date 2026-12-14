@@ -85,7 +85,7 @@ ProjC remains Project-owned data, but ordinary human read/collaboration access f
 
 Any active human Team Member of the Project's owning Team may create, review, confirm and publish ordinary ProjC knowledge changes, including author self-confirmation. Project Lead and Project Approver are not additional gates for ordinary ProjC formalization. Product Cognition remains a separate Product-owned endpoint: confirming a ProjC `implements` assertion records the Project's implementation fact but does not approve or modify the referenced Product PC object. AI/Agent/Service principals may propose but cannot perform the human confirmation. Preserve revision immutability, source/evidence provenance, CAS, audit and publication lifecycle checks.
 
-**Implemented (2026-12-09, branch-level, unmerged):** the ProjC formal gate (`ensure_formal_authorized`) and read visibility now use owning-Team human membership via the shared `ensure_governance_authorized` rewrite and `CallerScope` predicates on `feat/team-wide-collaboration-greenfield`. Project Member rows remain responsibility/assignment metadata.
+**Implemented in merged source (ai-pm PR #55, merged 2026-12-13 as `44bd2be64838032f409708d817d80c7959c0ded3`):** the ProjC formal gate (`ensure_formal_authorized`) and read visibility now use owning-Team human membership via the shared `ensure_governance_authorized` rewrite and `CallerScope` predicates. Project Member rows remain responsibility/assignment metadata. Historical audits pinned to ai-pm `1e85c77d` predate this merge.
 
 
 ## AI-PM execution integration: SEM → Runner → Harness → MCP
@@ -113,4 +113,4 @@ Keep these facts separate in Project Cognition and audit records:
 3. **Operation** — ordinary task/result submission versus protected human decision.
 4. **Business outcome** — MCP accepted/rejected submission, followed separately by AI-PM review and any human acceptance.
 
-DEV-TASK-038-SECURITY-05 reports that MCP now applies a channel gate to protected confirm/veto operations while ordinary proposal/document submission remains available to machine callers. This is branch-level evidence from `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b` / PR #55, which was unmerged at report time. It must not be represented as merged behavior or as proof about DEV-TASK-027's pinned baseline.
+DEV-TASK-038-SECURITY-05 reports that MCP applies a channel gate to protected confirm/veto operations while ordinary proposal/document submission remains available to machine callers. This implementation was merged through ai-pm PR #55 on 2026-12-13 (final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb`, merge commit `44bd2be64838032f409708d817d80c7959c0ded3`). This merged evidence does not change DEV-TASK-027's pinned baseline `1e85c77d`, which predates the merge.
