@@ -56,7 +56,8 @@ The cognition documents were consulted as existing architecture context. Their c
 - [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static baseline at ai-pm master `1e85c77d`; records implemented domains and target gaps without claiming E2E acceptance.
 - [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership and consumer trace.
 - [API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) — pinned to AI-PM `44bd2be6`; records Run Revision context bypass, RepoImport cancellation/idempotency mismatch, Analysis Run status-writer split, optional CAS tokens, Work Item projection gaps and Analysis Report linkage/revision decisions. Frontend parity for the inspected surfaces was subsequently verified by the independent review.
-- [Outbox Producer / Wire Contract Refresh](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md) — revalidates all 16 KB/PC/ProjC events at AI-PM `44bd2be6`; prior payload mismatches remain, and schema validation/version enforcement/producer ownership gaps are recorded.
+- [Outbox Producer / Wire Contract Refresh](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md) — revalidates all 16 KB/PC/ProjC events at AI-PM `44bd2be6`; reconciled with independent §43 review, including correction that the published-document handler performs WP-3 retrieval indexing and expanded validation/enablement/metadata findings.
+- [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md) — independent source-level review; confirms the mismatch set and records the WP-3 handler correction. Not Task acceptance.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -379,7 +380,7 @@ No code or runtime configuration was changed. The WorkPackage event family must 
 - [x] All 16 KB/PC/ProjC wire events have runtime handlers registered; registration is not treated as proof of a complete business flow.
 - [x] Identified no first-party producer for `pc.conflict.detected` and `pc.evidence_requested`.
 - [x] Identified `pc.decision.submitted` as an Intake-produced event whose consumer remains `PcDecisionSubmittedStub`, emitting a placeholder proposal reference.
-- [x] Identified the current `kb.document_revision.published` handler as notification/trace behavior, not the intended retrieval-index consumer.
+- [x] Corrected the earlier handler characterization: `KbDocumentRevisionPublishedHandler` calls `indexer::index_published_revision`; WP-3 retrieval indexing is implemented at AI-PM `44bd2be6`. The “not landed / trace-only” comments are stale and inverted.
 - [x] Identified five contracts whose consumer requires `task_ref` but whose wire field declaration omits it: `kb.analysis.completed`, `pc.analysis.completed`, `pc.change_proposed`, `pc.conflict.detected`, `projc.change_proposed`.
 - [x] Identified additional undeclared producer fields: `source_ref` on real PC/ProjC proposal events and `error_detail` on `processing.failed`.
 - [x] Confirmed `PgOutboxAppend` is transactional and tenant/idempotency-key deduplicated but does not universally validate schema, enablement or DomainRefs.
@@ -531,7 +532,7 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 
 - [x] Prepare an independent hostile-review request with exact source baseline, document inventory, reproduction checklist, negative findings to preserve and review-output template: [DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
 - [x] Independent reviewer completed DEV-REVIEW-015 §41 API / Execution Contract tranche and published a separate result: [DEV-REVIEW-015 API / Execution Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-api-execution-contract-independent-review-result-2026-12-14.md). F-API-01…06 confirmed at source level; frontend parity verified for bounded surfaces; runtime reproductions remain NOT VERIFIED. This closes only §41, not the full DEV-TASK-027 independent review or Task acceptance.
-- [ ] Independent reviewer to inspect the current-head Outbox producer/wire refresh at AI-PM `44bd2be6`, using DEV-REVIEW-015 §43; no tests or runtime operations authorized.
+- [x] Independent reviewer completed DEV-REVIEW-015 §43 Outbox producer/wire contract tranche and published [the independent result](../reviews/DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md). The review confirms the 16/36 catalog counts and mismatch set; corrects the WP-3 retrieval-index handler characterization; strengthens validation/enablement and producer-metadata findings; unsupported-version runtime behavior remains NOT VERIFIED. This closes §43 only, not DEV-TASK-027 or Task acceptance.
 
 
 ### 2026-12-09 KB / PC / ProjC schema and authority tranche
