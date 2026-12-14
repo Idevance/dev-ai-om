@@ -107,7 +107,7 @@ DEV-REVIEW-026 N-4 尚未获得 Owner 裁决：同一逻辑 Worktree 在跨主�
 | capability_id / version | 稳定能力标识与版本 |
 | runner_platform / git_version | 平台与 Git 版本范围 |
 | resource_kind | `run_worktree` / `runner_execution_directory` |
-| dimensions | S1–S7 每项：Covered / DeclaredUnsupported / Unknown |
+| dimensions | `run_worktree` 的 S1–S7 每项：Covered / DeclaredUnsupported / Unknown；`runner_execution_directory` 容器根自身可逐项声明 Covered / DeclaredUnsupported / Unknown / NotApplicable（NotApplicable 必须有正向证据证明容器根不是 Git repository，且其所有嵌套 Worktree 已独立登记并执行完整 S1–S7） |
 | evidence_method | 权威来源、扫描方法、可观察证据类型 |
 | topology_model | standalone / linked / nested / shared object store / alternates 等识别能力 |
 | deletion_boundary_model | 可证明的物理删除边界及边界外共享对象保护能力 |
@@ -116,7 +116,7 @@ DEV-REVIEW-026 N-4 尚未获得 Owner 裁决：同一逻辑 Worktree 在跨主�
 | limitations | 明确不支持项及适用平台/版本 |
 | source_provenance | 实现仓库、commit、文件/blob、测试证据 |
 
-能力声明不能只给一个总的 “Git supported” 布尔值。每个维度必须独立声明，且声明的支持范围必须与平台/Git 版本相绑定。
+能力声明不能只给一个总的 “Git supported” 布尔值。每个维度必须独立声明，且声明的支持范围必须与平台/Git 版本相绑定。`NotApplicable` 不是 `DeclaredUnsupported` 的同义词：只有容器自身经正向检查确认没有 Git repository 时，容器根维度才可标记 NotApplicable；无法访问、无法确定或子 Worktree 未完整登记均为 Unknown/Held。容器内每个嵌套 Worktree 仍必须独立满足 S1–S7，不能继承容器根的 NotApplicable。
 
 ## 6. Fail-closed 结果映射
 
