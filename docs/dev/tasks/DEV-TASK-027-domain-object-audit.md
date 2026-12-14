@@ -758,3 +758,21 @@ The following follow-up Tasks are registered as **Proposed / Not Authorized**. R
 6. [FOLLOWUP-06 — Delivery lifecycle regression and audit closeout](DEV-TASK-027-FOLLOWUP-06-delivery-lifecycle-regression-and-closeout.md)
 
 Execution order: independent review and SEM verification inform the lifecycle contract; implementation Tasks FOLLOWUP-04/05 must wait for the approved contract; FOLLOWUP-06 validates the combined behavior. FOLLOWUP-04 and FOLLOWUP-05 address distinct defects and neither alone closes the rework lifecycle. The overall DEV-TASK-027 remains **In Progress**; its wider domain/schema/API audit, independent review and final extraction decision remain open.
+
+## Source baseline refresh — Team ownership and security closure (2026-12-14)
+
+The AI-PM source baseline was refreshed after the TEAM-COLLAB Greenfield implementation and DEV-TASK-030 security closure. The prior pinned SHAs above remain historical evidence for the audit work performed at that time; they must not be presented as current source state.
+
+- Current inspected source: `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3` (2026-12-13).
+- The commit includes TEAM-COLLAB Greenfield (#55) and the DEV-TASK-030 security closure (#57), as well as subsequent authority and feed-scope corrections. DEV-TASK-030 is recorded in dev-ai-om as Completed / Owner Accepted 2026-12-11; this closes the Task-030 dependency for DEV-TASK-031, subject to using the accepted Team model as a required input.
+- Fetch-verified migrations at this source baseline:
+  - `0063_team_project_ownership.sql`: Project has one required owning Team via `core.project.team_id NOT NULL` and a same-tenant composite FK; same-tenant composite integrity is added for Team/Product and related membership/link rows.
+  - `0064_drop_approver_grant.sql`: removes `core.approver_grant`; formal knowledge confirmation is aligned to active human membership in the owning Team, rather than the former explicit Project Approver grant model.
+  - `0065_system_team_fixture_anchor.sql`: adds a fixture-only Team anchor and `core.fixture_team_id(uuid)` helper for test/seed paths.
+  - `0066_fixture_team_lockdown.sql`: revokes PUBLIC execution of the fixture helper and explicitly retains SECURITY INVOKER; the paired application change removes runtime bootstrap fallback to fixture Team creation.
+- Fetch-verified application evidence at this source baseline:
+  - `crates/pm-application/src/read.rs` still projects Task context using a LATERAL query over `delivery.task_requirement` and selects one linked Requirement Revision by creation time/version. This is a read projection, not evidence that all linked revision pins are exposed or that a WorkPackage realization relation exists.
+  - `crates/pm-application/src/command_executor/executor.rs` retains distinct command paths for Requirement creation, Task creation, Milestone creation/plan adjustment and human SignAcceptance. The inspected excerpt does not establish a WorkPackage aggregate or its typed relationships.
+- The refreshed baseline does not close the remaining DEV-TASK-027 gates: exhaustive Requirement responsibility/schema reconciliation, full REST/MCP/event DTO compatibility and replay-contract coverage, remaining relationship integrity/cycle/revision-pinning recommendation evidence, and independent review.
+- No source, schema, migration, API or PR state was changed by this audit refresh. DEV-TASK-027 remains **In Progress / Authorized (read-only source audit and dev-ai-om documentation only)**. DEV-TASK-031 remains blocked on DEV-TASK-027 completion and independent review; DEV-TASK-030 is no longer the outstanding dependency.
+
