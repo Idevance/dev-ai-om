@@ -432,3 +432,22 @@ Independent reviewer must:
 5. Preserve separate historical-baseline and current-baseline verdicts.
 
 Author-side disposition: current-source code and regression-test source support that the concern is corrected at 44bd2be; no runtime test was run in this tranche. No implementation is authorized.
+
+
+## 20. Additional evidence tranche — TaskRun / Delivery relationship integrity (2026-12-14)
+
+Author-side static reconciliation is recorded in DEV-TASK-027 under “TaskRun / Delivery relationship integrity — source and test reconciliation”, against AI-PM master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+Required independent checks:
+1. Confirm `task_run` has composite FK `(project_id,task_id) → task(project_id,id)`, unique `(project_id,id)` and `(tenant_id,id)`, and partial unique indexes for active delivery Run, attempt numbering, source event and device active Run. Explicitly correct the earlier preliminary “no Task FK” claim.
+2. Confirm migration 0042 only uses single-column FKs for `task.current_task_revision_id`, `task_revision.task_id`, and `task_run.task_revision_id`; determine whether same-Task Revision ownership should be DB-enforced or intentionally delegated to application write paths. Trace all Task Revision and Run creation paths, including recovery and review queue.
+3. Verify `task_repository_commit` composite Project+Run, Project+Repository and Tenant+Project FKs.
+4. Verify `task_run_repository` only has Run-ID and Project+Repository FKs; inspect whether a composite Project+Run FK and Tenant+Project FK are intentionally omitted. Trace lease snapshot writer and reads before assessing impact.
+5. Verify migration 0044 dependency snapshot constraints and `write_run_gate_snapshots`; assess whether Task, predecessor Task and predecessor Revision should be pinned through composite FKs or remain application-owned evidence.
+6. Verify `task_run_failure` Tenant+Run FK versus its independent Project ID, and inspect delivery and review failure writers.
+7. Verify cleanup claim fencing and event ledger design. Preserve the intentional no-FK event ledger decision and confirm `record_run_event` derives scope fields from the Run row.
+8. Inspect adjacent Run references (`task_interaction`, `continuation`, response rows, checkpoint, worker command, execution authorization) for duplicated scope tuple integrity. Compare with stronger composite Project+Run FKs on review finding/verdict/approval.
+9. Review the named SQLx test sources and identify explicit negative cross-scope coverage gaps. Do not report test PASS unless independently executed.
+10. Keep DB-enforced integrity, application write-path invariants, positive test coverage and untested negative cases as separate evidence classes. No implementation is authorized by this audit.
+
+Author-side disposition: TaskRun→Task is DB-enforced; TaskRun→TaskRevision and several Run snapshot tuples are not fully DB-enforced; task_repository_commit is strongly scoped; task_run_event is deliberately application-derived and append-only. No runtime exploit or test execution was performed.
