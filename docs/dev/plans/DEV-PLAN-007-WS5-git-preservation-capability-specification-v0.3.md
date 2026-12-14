@@ -1,9 +1,9 @@
-# DEV-PLAN-007 — WS-5 Git 保留能力规格 V0.3
+# DEV-PLAN-007 — WS-5 Git 保留能力规格 V0.4
 
 - Date: 2026-12-14
-- Supersedes: V0.2（历史原文与 blob 保留）
+- Supersedes: V0.3（历史原文与 blob 保留）
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)（WS-5 / [DEV-TASK-061](../tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md)）
-- Status: **Proposed · V0.3 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
+- Status: **Proposed · V0.4 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
 - Authorization: Owner 2026-12-13 在审查 WS-5 有界准备交付后，授权继续进行 Git 保留能力规格、能力声明模板和验收场景映射的文档工作；只读取证可用于核对现有源码。不得修改实现仓库代码/API/Schema，不得执行会改变真实文件系统的测试/探针。
 - Governing baseline: DEV-TASK-014 V1.3.1 Owner-approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`（当前副本 blob `f96b8b4f…`）§S / §4.1 gate 6；WS-0 unified logical contract V0.2 with conditions C-1…C-5 as implemented by V0.3 exact blob `e16dd37631edfba260c337c097b78c73672a7025`; DEV-REVIEW-023 R-1.
 - Evidence baseline: `Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`; `apps/ai-pm-runner/src/workspace.rs@c978a05a91da`. 该基线（与 R-1 调查报告核对的 `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9` 一致；`workspace.rs@c978a05a91da` blob 未变）的 R-1 只读取证见 [DEV-TASK-061 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。
@@ -149,7 +149,7 @@ DEV-REVIEW-026 N-4 尚未获得 Owner 裁决：同一逻辑 Worktree 在跨主�
 
 ## 8. 与 WS-1 / WS-2 的接口约束
 
-- 输入必须绑定 V0.3 的 canonical resource tuple（`resource_id`, `resource_generation`）、Owner/Runner assignment 与精确 Git `worktree_id`；path/branch 不是身份。
+- 输入必须绑定 canonical resource tuple（`resource_id`, `resource_generation`）、`owner_generation`、Runner/Computer assignment incarnation 与精确 Git `worktree_id`；path/branch 不是身份。所有 preservation evidence、manifest、能力声明适用性与后续资格消费必须保留该 assignment generation 关联；owner_generation 变化后不得静默复用旧 assignment 下的证据，必须按权威状态重新验证或重新盘点。
 - 输出是资源级 preservation evidence / manifest completeness result，供 AI-PM 资格门消费；Git adapter 不决定清理授权。
 - `Unknown`、`DeclaredUnsupported`、snapshot invalid、topology overlap 或 stale evidence 均不能被转换成 Eligible。
 - WS-2 的 SEM release-completion evidence 是另一独立资格门；Git 内容证明不能替代释放完成证明，反之亦然。
@@ -238,3 +238,77 @@ R-16 的平台特殊情况必须在后续平台能力规格与测试矩阵中逐
 - 不指定 Git 命令/库、manifest serialization/digest、API/Schema、数据库迁移或物理清理。
 - 不改变 N-4 的 OWNER_DECISION_REQUIRED 状态。
 - V0.3 为 Proposed，须对精确 blob 独立复核并由 Owner 单独 ACCEPT / ACCEPT WITH CHANGES。
+
+
+## 14. V0.4 — R-16 子项状态矩阵与 Owner-generation 证据绑定（Proposed）
+
+本节响应协调方对抗性预审 WS5-R3～R5。V0.3 历史原文保留；本节补齐 R-16 平台子项的逐项可审计状态，以及 preservation evidence 与 owner assignment generation 的关联，不授权平台探针或实现。
+
+### 14.1 R-16 平台子能力清单
+
+R-16 不得只以一个笼统的“Windows supported”或“Linux supported”结论记录。每个受支持的 OS / kernel / filesystem / mount 范围，必须对适用的子项逐项声明能力状态，并提供证据引用与验收场景。
+
+**Windows 子项：**
+
+| 子项 ID | 必须追踪的能力/边界 | 最低证据要求 |
+|---|---|---|
+| WIN-R16-01 | 8.3 short-name alias 与长短路径身份等价/冲突处理 | 精确 OS/build、卷文件系统、规范化/身份验证行为及拒绝场景 |
+| WIN-R16-02 | NTFS alternate data streams（ADS） | ADS 盘点/保留或明确拒绝的证据；不能只盘点默认 data stream |
+| WIN-R16-03 | trailing dots/spaces 与 Win32 / NT namespace 差异 | 路径解析边界、别名冲突与身份拒绝场景 |
+| WIN-R16-04 | reserved device names | 名称解析、拒绝与不会越出目标边界的证据 |
+| WIN-R16-05 | case-folding / case-insensitive alias collisions | 大小写别名、目录项冲突及稳定身份验证证据 |
+| WIN-R16-06 | reparse points、junctions 与其他 reparse tag | 不跟随/拒绝策略、对象身份与物理边界证明 |
+| WIN-R16-07 | `\\?\` extended-length / NT path namespace normalization | namespace 识别、规范化一致性、别名绕过拒绝证据 |
+| WIN-R16-08 | NTFS 与 ReFS capability distinction | 精确 filesystem profile；不得将 NTFS 的 hard-link/link-count 假设套用于 ReFS |
+| WIN-R16-09 | hard-link / link-count assumptions | 按文件系统声明支持范围、计数稳定性及外部链接风险；未证明则 Unknown/DeclaredUnsupported |
+
+**Linux 子项：**
+
+| 子项 ID | 必须追踪的能力/边界 | 最低证据要求 |
+|---|---|---|
+| LNX-R16-01 | `openat2` availability 与 kernel floor | 精确最低/实际 kernel 版本、系统调用可用性及不支持时拒绝行为 |
+| LNX-R16-02 | `RESOLVE_NO_XDEV` | 规格声明是否强制使用、边界含义与验收证据 |
+| LNX-R16-03 | `RESOLVE_NO_SYMLINKS` | 规格声明是否强制使用、符号链接拒绝与验收证据 |
+| LNX-R16-04 | `RESOLVE_NO_MAGICLINKS` | 规格声明是否强制使用、magic-link 拒绝与验收证据 |
+| LNX-R16-05 | openat2 unavailable / required flag unavailable fallback | 不得静默退化；必须明确 fail-closed / DeclaredUnsupported 行为 |
+| LNX-R16-06 | filesystem scope 与 NFS/network/distributed filesystem exclusion | 精确 filesystem 类型/版本/挂载参数范围；NFS/network FS 默认不纳入 |
+| LNX-R16-07 | mount / bind-mount boundary | mount namespace、跨挂载点行为、边界变化与拒绝证据 |
+| LNX-R16-08 | descriptor-relative no-follow inventory / mutation boundary | descriptor 生命周期、相对操作与不跟随链接的可验证证据 |
+
+上述 Linux flags 是否适用及其组合必须由后续平台能力规格根据 V1.3.1 §Y 选择并论证；本表不自行宣告任何平台已经实现这些 flags。若某项对声明的目标范围必需而无法证明，状态必须为 Unknown 或 DeclaredUnsupported，结果 Held / NotEligible / Retain。
+
+### 14.2 每个 R-16 子项的独立状态与证据模型
+
+每个适用的 `WIN-R16-*` / `LNX-R16-*` 子项必须且只能声明一个状态：
+
+- `Covered`：该精确平台范围内具备可验证能力证据、失败语义和可重复验收场景；
+- `DeclaredUnsupported`：明确不支持，并记录被排除的 OS/kernel/filesystem/mount 范围；结果 Held / NotEligible / Retain；
+- `Unknown`：未评估、证据缺失/过期、平台身份不明或测试/证据范围不匹配；结果 Held / NotEligible / Retain；
+- `NotApplicable`：仅在有正向证据证明该子项对所声明资源/平台确实不适用时允许；不得用于规避必需的 R-16 项。
+
+每项状态记录至少包括：子项 ID、状态、OS/build 或 kernel、filesystem/type/version、mount/storage profile（适用时）、实现/能力声明来源、证据 commit/blob 或 artifact 引用、验收场景 ID、证据时间/版本范围、限制与失败映射。缺少任何必需字段时按 Unknown 处理。
+
+能力声明必须同时保留 S1–S7 主维度状态与 R-16 子项状态。S1–S7 的 Covered 不得推导 R-16 子项 Covered；某平台的总体 Covered 也不得抵消任一必需子项的 Unknown/DeclaredUnsupported。对一个资源声明自动清理资格前，必须证明该资源实际 OS、filesystem 和 mount profile 落在所有必需子项的 Covered 范围内。
+
+### 14.3 Owner-generation 与 preservation evidence 身份绑定
+
+1. 每份 preservation manifest、Git topology snapshot、capability applicability result、revalidation result 与最终 preservation evidence，必须绑定 exact `resource_id` + `resource_generation` + `owner_generation`，并保留对应 Runner/Computer incarnation 与 Git `worktree_id`（适用时）。
+2. `owner_generation` 表示 AI-PM ownership / Runner / Computer assignment epoch；它与 `resource_generation`、cleanup fencing token、SEM binding epoch、Runner journal sequence 是不同身份域，不得互相替代。
+3. owner assignment generation 变化后，旧 assignment 下的证据不得被静默视为当前 assignment 的新鲜证据。必须由权威方验证该资源及其 materialization continuity，并重新确认能力适用性/证据新鲜度；无法证明则 Unknown / Held / NotEligible / Retain。
+4. 证据存储可引用历史快照，但消费资格门必须检查其绑定的 owner_generation 与当前权威 assignment 一致；不一致即拒绝自动清理资格。
+5. 本条不决定跨主机 Worktree identity N-4；N-4 仍为 OWNER_DECISION_REQUIRED。不得以 owner_generation 连续性推断 Git `worktree_id` 连续性，反之亦然。
+
+### 14.4 验收标准补充
+
+- **AC-9 — R-16 子项完整性：** 对声明支持的每个 Windows/Linux 平台范围，所有适用 R-16 子项均有且仅有一个状态；任何必需子项为 Unknown/DeclaredUnsupported，或证据不匹配实际 OS/kernel/filesystem/mount profile，整体结果 Held / NotEligible / Retain。
+- **AC-10 — Owner-generation 绑定：** preservation evidence/manifest 与当前权威 `resource_id`、`resource_generation`、`owner_generation` 和适用的 Runner/Computer incarnation 一致；任何 generation 缺失、冲突或陈旧均拒绝资格。
+- **AC-11 — 不得推导：** S1–S7 主维度 Covered 不自动使 R-16 子项 Covered；OS 级支持声明不覆盖不同 filesystem/mount profile；owner_generation 不替代 worktree_id 或 resource_generation。
+- AC-1～AC-8 保持原义；新增 AC 不授权实现、测试执行或平台探针。
+
+### 14.5 V0.4 未决与禁止推断
+
+- 本节只定义平台能力规格必须追踪的子项与证据粒度，不声称 Windows/Linux 当前具备任何一项能力。
+- R-2 平台探针、主机操作、filesystem mutation tests 仍未授权。
+- V1.3.1 §Y 的平台安全要求保持不变；本节不降低或替换 mutation-exclusion、handle/descriptor non-escape、manifest freeze 或 deletion-boundary gate。
+- N-4 跨主机 Worktree identity 仍为 OWNER_DECISION_REQUIRED。
+- V0.4 为 Proposed，须对精确 blob 独立复核并由 Owner 单独 ACCEPT / ACCEPT WITH CHANGES。
