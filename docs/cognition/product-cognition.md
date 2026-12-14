@@ -62,7 +62,7 @@ See [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COG
 
 **Team-wide governance baseline (2026-12-08):** Any active human member of the Product's owning Team may read, collaborate on, approve/reject and publish ordinary Product Cognition changes. One human confirmation is sufficient; the same person may author and confirm. Product Member membership is not required. AI/service principals may prepare proposals but cannot formally confirm or publish. Product lifecycle and protected operations retain their own controls.
 
-**Implemented (2026-12-09, branch-level, unmerged):** PC formal authorization (`ensure_formal_authorized`) no longer requires Project Lead or an Approver Grant — any active human member of the Project's owning Team passes the gate (`ensure_governance_authorized` rewrite on `feat/team-wide-collaboration-greenfield`), and PC reads follow the Project's owning Team via the unified `CallerScope` visibility predicates. PC storage remains Project-scoped (`project_id`), per PC-PROD-01's staged plan; the Product-scoped *data model* migration is still pending and must not be described as implemented.
+**Implemented in merged source (ai-pm PR #55, merged 2026-12-13 as `44bd2be64838032f409708d817d80c7959c0ded3`):** PC formal authorization (`ensure_formal_authorized`) no longer requires Project Lead or an Approver Grant — any active human member of the Project's owning Team passes the gate (`ensure_governance_authorized`), and PC reads follow the Project's owning Team via the unified `CallerScope` visibility predicates. PC storage remains Project-scoped (`project_id`), per PC-PROD-01's staged plan; the Product-scoped *data model* migration is still pending and must not be described as implemented. Historical audits pinned to ai-pm `1e85c77d` predate this merge.
 
 **Context/reference contract:** Product PC ownership remains Product-scoped, while ordinary read/collaboration access follows the owning Team. Product–Project links are not permission grants. See [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md).
 
@@ -99,7 +99,7 @@ A feature discussion must not create a formal PC object or publish a cognition v
 
 All active human members of the Product's owning Team may read and collaborate on Product Cognition without Product Member or Project Member grants. Team Owner and Team Member have equal ordinary knowledge rights. Product membership remains useful for Product responsibility and lifecycle semantics, but is not a read ACL or routine PC approval gate.
 
-**Implemented (2026-12-09, branch-level, unmerged):** the runtime Project Lead / Approver gate has been replaced by owning-Team human membership for PC reads and formal confirmation. Because PC storage is still Project-scoped, "Product's owning Team" currently resolves through the bound Project's `team_id`; after the Product-scoped PC data model migration lands, the same gate resolves through `core.product.team_id`.
+**Implemented in merged source (ai-pm PR #55, merged 2026-12-13 as `44bd2be6`):** the runtime Project Lead / Approver gate has been replaced by owning-Team human membership for PC reads and formal confirmation. Because PC storage is still Project-scoped, "Product's owning Team" currently resolves through the bound Project's `team_id`; after the Product-scoped PC data model migration lands, the same gate resolves through `core.product.team_id`.
 
 
 ## External execution product boundary
@@ -123,4 +123,4 @@ The intended operation split is:
 - Protected cognition decisions (confirm/veto/publish where the domain requires human approval) require a server-derived interactive-human decision context.
 - MCP acceptance of a proposal or delivery submission is not equivalent to human approval or publication.
 
-**Evidence status:** DEV-TASK-038-SECURITY-05 reports an MCP channel gate and regression tests on branch commit `d8f5c474f506e845737ef4f3dc9a1fc2da26fc4b`, PR #55, unmerged at report time. Treat this as a related branch-level implementation, not as a capability already present at DEV-TASK-027's pinned source baseline. Re-verify after merge before changing PC capability status.
+**Evidence status:** DEV-TASK-038-SECURITY-05 reports an MCP channel gate and regression tests merged through ai-pm PR #55 on 2026-12-13 (final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb`, merge commit `44bd2be64838032f409708d817d80c7959c0ded3`). This is merged-source evidence, but it does not change DEV-TASK-027's pinned source baseline `1e85c77d`, which predates the merge.
