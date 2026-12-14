@@ -59,6 +59,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [Outbox Producer / Wire Contract Refresh](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md) — revalidates all 16 KB/PC/ProjC events at AI-PM `44bd2be6`; reconciled with independent §43 review, including correction that the published-document handler performs WP-3 retrieval indexing and expanded validation/enablement/metadata findings.
 - [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md) — independent source-level review; confirms the mismatch set and records the WP-3 handler correction. Not Task acceptance.
 - [Work Item Status Projection Audit](../../capabilities/audits/DEV-TASK-027-WORK-ITEM-STATUS-PROJECTION-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: Requirement/ADR lifecycle projections are missing; Task/Issue/Risk/Blocker paths are wired. No tests executed.
+- [RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: mid-flight cancellation and cross-writer terminal-state races; initialization-operation release gaps; proposed-import/project-close interaction; Analysis Report gate-error swallowing and unwritten `cancelled` state. No tests executed.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -1818,3 +1819,21 @@ Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
 - [x] Record findings in [DEV-TASK-027 Work Item Status Projection Audit](../../capabilities/audits/DEV-TASK-027-WORK-ITEM-STATUS-PROJECTION-AUDIT-2026-12-14.md).
 
 Confirmed source-level gaps: WI-PROJ-01 Requirement lifecycle projection; WI-PROJ-02 ADR lifecycle projection. This tranche does not authorize remediation or change DEV-TASK-027 acceptance/status.
+
+
+## Targeted audit progress — RepoImport / Analysis lifecycle (2026-12-14)
+
+Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+- [x] Enumerate RepoImport production status writers across lifecycle, proposal, approval advancement and Project archive.
+- [x] Trace cancellation entry check, Worker stage guard, final draft write and Attempt writers; identify mid-flight cancellation gap.
+- [x] Trace cancel / propose / approval advancement expected-state predicates and transaction boundaries.
+- [x] Trace initialization-operation acquire/release paths; identify missing release on applied/rejected approval outcomes.
+- [x] Trace Project close interaction with proposed imports and pending approval requests.
+- [x] Reconcile Analysis Run status writers and completed / succeeded vocabulary split.
+- [x] Trace Analysis Report create/analyzed/failed/closed/cancelled lifecycle; identify allowed-but-unwritten cancelled state.
+- [x] Trace ProjC source hard-gate failure from mark_analyzed through Outbox handlers; identify warn-and-ack behavior.
+- [x] Inspect test sources only; record coverage gaps without executing tests.
+- [x] Record findings in [DEV-TASK-027 RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md).
+
+This tranche records source-level findings only. Runtime race reproduction, remediation, Task acceptance and any implementation authorization remain out of scope.
