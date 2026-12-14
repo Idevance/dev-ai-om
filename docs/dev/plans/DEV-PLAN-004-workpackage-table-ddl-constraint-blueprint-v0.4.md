@@ -1261,3 +1261,14 @@ V0.4 consolidates all 18 table contracts, exact opaque evidence identity, four a
 ## 17. Supersession
 
 This V0.4 supersedes [DEV-PLAN-004 V0.3](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.3.md) as the current detailed 18-table physical blueprint. V0.3 remains historical context. The matching technical integration package is [DEV-PLAN-003 V0.3](DEV-PLAN-003-workpackage-18-table-technical-implementation-package-v0.3.md); it is a separate, non-executable companion document.
+## Owner domain-alignment addendum — Requirement Revision and Baseline terminology (2026-12-14)
+
+This blueprint must be interpreted under [DEV-DECISION-003 §32](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#32-owner-decision--requirement-as-the-persistent-need-no-standalone-baseline-or-intent-aggregate-2026-12-14).
+
+1. Do not add a generic Baseline aggregate/table. The exact confirmed delivery.requirement_revision is the versioned business requirement referenced by a WorkPackage realization.
+2. The Requirement relation's requirement_revision_id remains an immutable endpoint. A later Requirement Revision requires an explicit close-and-new-link/re-baseline operation after impact analysis; no automatic repinning or historical rewrite is permitted.
+3. Requirement may exist without WorkPackage/Task scheduling. WorkPackage and Task records are created only through delivery planning. Milestones remain optional.
+4. milestone_acceptance_revision and its criteria continue to represent a Milestone-owned, immutable acceptance definition. The use of *baseline* in this specific context is retained as versioned acceptance terminology, not as a generic domain model. The same distinction applies to WorkPackage Revision and its outcome criteria.
+5. Existing Milestone aggregate/lifecycle is not being redesigned by this clarification. Existing human approval/acceptance invariants and the physical design gates remain unchanged.
+
+This addendum clarifies semantic interpretation only. It does not freeze executable DDL, reserve migration numbers, or authorize schema/source implementation or database operations.
