@@ -877,3 +877,38 @@ Authorization remains strictly read-only:
 - Documentation result may be committed only to `Idevance/dev-ai-om` after independent review.
 
 This review covers §43 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, or activate DEV-TASK-031 / DEV-TASK-036.
+
+
+## 44. 2026-12-14 TaskPlan current-baseline revalidation — independent adversarial review
+
+Review the current-baseline TaskPlan revalidation independently:
+
+[DEV-TASK-027 TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md)
+
+Pinned AI-PM source baseline:
+`44bd2be64838032f409708d817d80c7959c0ded3`
+
+Required independent checks:
+
+1. Independently trace the direct REST/application Plan creation path, AI decomposition admission path, approval path and materialization path. Confirm or refute whether a same-project `superseded` / non-`frozen` Implementation Baseline can be attached at creation or materialized after later supersession. Compare with the direct Task creation baseline guard.
+2. Independently inspect `MaterializeRequest.task_keys`, subset selection, approved revision dependency validation, existing Task lookup and dependency-edge insertion. Determine whether a selected Task can be materialized without a declared prerequisite that is neither already materialized nor selected. Inspect `prepare_handoff` and progress readers to determine whether they reconstruct omitted dependencies from the approved Plan revision.
+3. Trace the full TaskPlan approval transaction boundary. Identify transaction T1/T2, row locks, commits, approval finalization and all failure/retry behavior. Search for any outbox/reconciliation/fault-injection mechanism that mitigates the split-commit window.
+4. Independently enumerate the tables created by migrations `0010_design_domain.sql` and `0011_task_plan_domain.sql`. Count PK, FK, UNIQUE, CHECK and trigger declarations. Distinguish absent relational constraints from the constraints that are present.
+5. Inspect current tests and identify exact coverage for: superseded baseline through direct Plan create→approve→materialize; partial materialization with a missing prerequisite; approval finalization failure after Plan transaction commit; and DB identity/referential integrity. Do not execute tests.
+6. Correct any stale prior finding, source line, blob SHA, count, severity or missing counter-evidence. Distinguish a source-level reachable path from a runtime-reproduced defect.
+
+Expected result:
+- A separate independent review record with exact source paths, line ranges and blob SHAs.
+- Per-finding PASS / PARTIAL / FAIL / NOT VERIFIED.
+- Explicit counter-evidence and test-source coverage matrix.
+- Clear distinction between migration DDL evidence and live database catalog evidence.
+- Runtime-only claims remain NOT VERIFIED unless separately authorized.
+
+Authorization remains strictly read-only:
+- Source, migration, test-source and documentation inspection only.
+- Do not execute tests, start services, create/query databases, or mutate runtime state.
+- Do not modify implementation repositories, schemas, migrations, APIs, tests, CI, branches or PRs.
+- Do not change DEV-TASK state, merge, release or deploy.
+- The independent result may be committed only to `Idevance/dev-ai-om` after review.
+
+This review covers §44 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
