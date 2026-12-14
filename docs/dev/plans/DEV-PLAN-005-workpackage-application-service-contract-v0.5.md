@@ -355,3 +355,14 @@ Any change to confirmed domain semantics returns to the Owner. Technical details
 - No migration number was allocated.
 - No implementation Task was created or activated.
 - Approval of this contract will still not itself authorize implementation; implementation requires a separately scoped and explicitly activated Task.
+## Owner domain-alignment addendum — Requirement Revision and Baseline terminology (2026-12-14)
+
+Apply [DEV-DECISION-003 §32](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#32-owner-decision--requirement-as-the-persistent-need-no-standalone-baseline-or-intent-aggregate-2026-12-14) to this service contract.
+
+- Requirement creation/revision/confirmation remains the persistence path for a durable business/product need. No separate Intent or generic Baseline aggregate is introduced.
+- A confirmed Requirement Revision may exist without any WorkPackage or scheduled Task. Delivery planning separately creates/associates WorkPackage(s), and Milestones remain optional.
+- WorkPackageRequirementService must pin the exact confirmed Requirement Revision. A later revision must not silently mutate an existing pin; explicit impact analysis and re-baseline are required.
+- The service contract's Milestone acceptance-baseline proposal/approval operations remain valid: they version and approve a Milestone-owned acceptance definition. They are not operations on a generic Baseline entity. WorkPackage Revision similarly remains WorkPackage-owned.
+- Existing Milestone confirmation, reopening, evidence and human-authorization contracts are unchanged by this addendum.
+
+This is a semantic clarification only. DEV-PLAN-005 remains an application-service design baseline, not source implementation or implementation authorization.
