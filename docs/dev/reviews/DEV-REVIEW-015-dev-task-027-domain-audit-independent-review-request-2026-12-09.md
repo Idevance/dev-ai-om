@@ -354,3 +354,20 @@ The independent reviewer must:
 - Do not promote author-side runtime evidence to independent review, and do not infer SEM-backed behavior from the MCP-claimed test.
 
 This evidence does not authorize source fixes. The proposed follow-up sequence is recorded in the DEV-TASK-027 task record; all newly registered follow-up Tasks remain Proposed / Not Authorized until separately activated.
+
+## 15. Additional evidence tranche — current Delivery schema and Requirement REST surface (2026-12-14)
+
+The audit author added a bounded source refresh against `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3` in DEV-TASK-027. The current migration ledger says historical migrations 0001–0065 were consolidated into `migrations/0001_baseline.sql`; reviewer must use this current baseline dump rather than trying to fetch the historical numbered files as current migrations.
+
+Required independent checks for this tranche:
+1. Verify the current baseline table definitions and constraints for `delivery.requirement`, `requirement_revision`, `requirement_confirmation`, `requirement_acceptance_criterion`, `task`, `task_requirement` and `milestone`.
+2. Confirm whether `task_requirement` primary key `(task_id,revision_id)` permits multiple revisions of one Requirement per Task, and whether the FK set guarantees revision ownership and same-project Task/Requirement scope.
+3. Independently trace `create_tasks()` and `task_context()`; verify the write path pins current revision while the read projection selects only one latest linked revision. Determine whether this is intended multi-version traceability or an unresolved physical/read-model mismatch. Do not prescribe a uniqueness constraint until the Owner semantic is established.
+4. Confirm current Task→Milestone cardinality is nullable single FK, and distinguish that current implementation fact from any proposed future many-to-many contribution model. This audit does not authorize Milestone redesign.
+5. Verify the REST route list and its shared project visibility / trusted-human decision gates against the actual module. Confirm no Owner field exists in the Requirement DTOs inspected.
+6. Independently search the full MCP registration/transport and generated OpenAPI/SDK surfaces before concluding absence; the author's current MCP finding is explicitly bounded to `crates/pm-mcp/src/tools.rs`.
+7. Keep static source evidence separate from runtime evidence. No source, migration, API, event or test correction is authorized by this review.
+
+**Author-side finding requiring independent disposition:** Task→Requirement Revision pinning is exact at the row/FK level, but the physical PK permits multiple revision rows per Task/Requirement, the current Task creation writer normally adds one current revision, and the Task context projection returns one latest linked revision. Report PASS / PARTIAL / FAIL / NOT VERIFIED for storage integrity, write behavior and read-contract fidelity separately.
+
+The author has not closed DEV-TASK-027's broad per-table reconciliation, generated contract compatibility, Outbox payload/replay coverage or independent review gates. These remain open.
