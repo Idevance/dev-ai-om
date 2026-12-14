@@ -1455,3 +1455,21 @@ No code, migration, test, API or runtime changes were made. A fix requires a sep
 - `crates/pm-application/src/design/baseline.rs` blob `4f739a61655707133141533451c5932c148deb53`
 - `crates/pm-ai/src/plan_decomposition.rs` blob `989acf8e8ce3f2adab373cab2ba94b703ea48cca`
 - `crates/pm-ai/tests/plan_decomposition.rs` blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`
+
+
+### TaskPlan revision-to-materialized-Task traceability — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+- `materialize_plan` accepts an explicit `plan_revision_id`, but only if that revision is currently `approved`; it persists the exact revision ID and `plan_task_key` on each created `delivery.task`. Migration 0011 adds the partial unique index `(plan_revision_id, plan_task_key)`, making materialization idempotent per revision/key.
+- When a newer revision of the same plan is approved, `apply_plan_decision` marks the prior approved revision `superseded` while the plan aggregate remains `approved`. Previously materialized Tasks remain pinned to the old revision; the approval operation does not rewrite their provenance.
+- `prepare_handoff` joins Task `plan_revision_id` to its source plan, but validates only aggregate `plan.status = approved`; it does not require the Task's exact source revision to remain `approved`. Thus Tasks materialized from a now-superseded revision can remain handoff-eligible after a newer revision is approved. Whether this is intended preservation of already-authorized work or a stale-plan execution defect is a domain decision; source code alone does not settle it.
+- `plan_detail` populates `materialized_tasks` using only `revisions.first()` (the newest revision), whereas `plan_progress` counts Tasks whose `plan_revision_id` belongs to any revision of the plan. After reapproval, detail and progress therefore have different scopes: the detail list can omit previously materialized Tasks while progress still counts them. This is a read-projection consistency concern, not evidence that Tasks or their provenance were deleted.
+- Combined with partial materialization: for each selected Task, dependencies are inserted only on first creation. If a Task already exists, the loop adds it to `already_materialized` and continues before dependency insertion. Therefore, if downstream B was first materialized without upstream A selected, later materializing A will not backfill B→A. This statically confirms that retrying with a larger subset does not repair the missing dependency edge.
+- These are source-path findings only. No runtime DB reproduction or tests were run. No implementation, migration, API, or schema change was made.
+
+#### Evidence
+- `crates/pm-application/src/task_plan.rs` blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f`
+- `crates/pm-application/src/design/approval.rs` blob `dfaf1aef4828511a90db9dd90a075bf3dfc817e6`
+- `migrations/0011_task_plan_domain.sql` (source search confirms `uq_task_plan_revision_key`; exact blob not captured in this pass)
+- `crates/pm-application/src/pm_write/task.rs` blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` (normal Task creation snapshots Task Revision; not the plan materialization path)
