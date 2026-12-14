@@ -1473,3 +1473,36 @@ No code, migration, test, API or runtime changes were made. A fix requires a sep
 - `crates/pm-application/src/design/approval.rs` blob `dfaf1aef4828511a90db9dd90a075bf3dfc817e6`
 - `migrations/0011_task_plan_domain.sql` (source search confirms `uq_task_plan_revision_key`; exact blob not captured in this pass)
 - `crates/pm-application/src/pm_write/task.rs` blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` (normal Task creation snapshots Task Revision; not the plan materialization path)
+
+
+### TaskPlan Resplit / Revision Diff semantics — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Confirmed implementation behavior
+- `plan_decomposition::decompose` only accepts a Plan whose aggregate status is `draft`; it runs frozen-baseline/readiness admission, calls the LLM, validates the new complete task list, computes a warning-only diff against the latest eligible Revision, then creates a new draft Revision. It does not mutate materialized Tasks.
+- The diff is a `Vec<String>` summary: added keys, removed keys, and updated keys (title/description/acceptance criteria/dependencies). It is not a persisted structured patch and does not itself reconcile Task records.
+- Removed keys are explicitly reported as not touching their materialized Tasks. Updated keys are reported but old Tasks are not updated, cancelled, or superseded. Materializing the new Revision creates another Task for the same key because idempotency is scoped to `(plan_revision_id, plan_task_key)`, not a stable Plan+Key identity. Thus old and new Task instances can coexist; code does not encode their replacement/successor relationship.
+- The LLM receives a project-wide list of existing non-cancelled/non-superseded Tasks (limited to 100), not only Tasks from this Plan. This is context supplied to the model, not a deterministic merge/preservation mechanism; unrelated plans' Tasks can enter the prompt.
+- The `instructions` field is added to the prompt and stored on the new Revision. No source path was found that mechanically merges earlier human edits into the regenerated task list.
+- The decomposition code's comment says resplit creates a new Revision and preserves old approved revisions; the actual Task reconciliation policy is absent from this path. Historical Task preservation is confirmed, but how old/new Task versions should relate remains a domain/API decision.
+
+#### Test coverage qualification
+- `crates/pm-ai/tests/plan_decomposition.rs` includes a test named `plan_lifecycle_and_resplit_preserves_materialized`, but the inspected body does not call `plan_decomposition::decompose`, does not execute `diff_against_current`, does not create/approve a new AI-generated Revision, and does not verify add/update/remove behavior. It verifies that an approved plan cannot be directly revised, that an approved Revision cannot be edited, and that the already materialized Task remains present; it also exercises superseding a Plan with a separate approved Plan.
+- The inspected test file covers initial plan approval/materialization, dependency insertion, repeat-materialization idempotency, and baseline admission. It does not cover Revision diff semantics, duplicate Task keys across Revisions, removed Task lifecycle, or human-edit preservation through actual resplit.
+- The implementation report's statement that the resplit path is covered by the named test therefore overstates what that test body demonstrates. No tests were executed in this audit; this is a test-source coverage assessment only.
+
+#### Assessment / open domain decisions
+1. Is a same-key Task in a later Revision a replacement of the old Task, a new independently executable Task, or a successor that must explicitly supersede/link the old one?
+2. What happens to an old materialized Task when its key is removed from the new Revision: preserve as historical work, cancel if not started, or require a human disposition? Do not infer automatic deletion.
+3. For changed keys, should new Task materialization coexist with the old Task, require explicit migration/closure, or reuse/update an existing Task under controlled revision rules?
+4. Should the resplit context include only this Plan's materialized Tasks, and how should human edits be preserved or surfaced for reconciliation?
+5. Add integration scenarios for real resplit (add/update/remove), old Task states (draft/ready/running/completed), repeated materialization across revisions, and handoff eligibility. Until policy is confirmed, retain the current behavior as observed rather than recommending automatic mutation.
+
+No runtime DB reproduction or test execution was performed. No source, migration, API, or schema changes were made.
+
+#### Evidence
+- `crates/pm-ai/src/plan_decomposition.rs` blob `989acf8e8ce3f2adab373cab2ba94b703ea48cca`
+- `crates/pm-application/src/task_plan.rs` blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f`
+- `crates/pm-ai/tests/plan_decomposition.rs` blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`
+- `migrations/0011_task_plan_domain.sql` (unique index confirmed by repository source search; exact blob not captured in this pass)
