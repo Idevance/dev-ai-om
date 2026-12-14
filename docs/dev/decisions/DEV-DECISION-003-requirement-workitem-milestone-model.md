@@ -591,3 +591,42 @@ The Owner confirms that every formal Milestone Acceptance Revision must define *
 6. Optional criteria remain supported. This rule does not require every criterion to be required.
 
 This is a separate Milestone business invariant. It does not retroactively broaden DEV-DECISION-003 §30, which governs immutable WorkPackage Revisions only. This decision confirms business semantics; exact PostgreSQL trigger/function SQL, executable DDL freeze, migration numbering, source implementation, implementation Task creation/activation, database operations, merge, release and deployment remain separately gated and are not authorized by this decision.
+## 32. Owner decision — Requirement as the persistent need; no standalone Baseline or Intent aggregate (2026-12-14)
+
+**Status: CONFIRMED BY PROJECT OWNER.**
+
+This decision clarifies and supersedes any earlier wording in this document or companion WorkPackage designs that could be read as requiring a separate business-domain Baseline object.
+
+### 32.1 No standalone Baseline domain object
+
+1. Do not introduce a generic Baseline aggregate/entity to represent the project's requirements or the result of an Idevance discussion.
+2. A **Requirement** is the persistent domain object for a business/product need that should be retained. Its immutable, confirmed **Requirement Revision** is the authoritative version of that need at the time of confirmation.
+3. The project's overall normative state is represented by its applicable Requirements and other authoritative decisions/specifications (for example ADRs), not by one newly introduced global Baseline object.
+4. The words *baseline* or *baseline version* may still be used as document-governance, source-commit, design-approval or comparison terminology. They do not imply a new business-domain aggregate.
+5. A WorkPackage Revision remains a version of that WorkPackage's delivery scope/outcome definition. A Milestone Acceptance Revision remains a versioned acceptance definition for that Milestone. Neither is a generic Baseline object, and both retain their existing revision/history semantics.
+
+### 32.2 Discussion, persistence and delivery are separate
+
+1. Idevance and the Owner may discuss, clarify and refine an idea before it becomes a confirmed Requirement.
+2. When the clarified need should be retained as a durable business/product condition, persist it as a Requirement with its revision and confirmation state. Do not create a separate persistent Intent aggregate for this flow.
+3. Persisting a Requirement does **not** mean it is scheduled, authorized for implementation, or required to have a WorkPackage.
+4. A Requirement may remain persisted indefinitely without a WorkPackage or Tasks. When the Owner later decides that delivery work should be organized, Idevance may create or associate the necessary WorkPackage(s) using the applicable confirmed Requirement Revision.
+5. A WorkPackage is an outcome-oriented delivery aggregate, not an automatic child created for every Requirement. One Requirement may be realized by multiple WorkPackages; a WorkPackage may address multiple Requirements.
+6. A Milestone is optional and is created/associated only when a meaningful checkpoint or acceptance boundary is needed. A Requirement or WorkPackage does not automatically produce a Milestone. Reuse the existing Milestone domain and lifecycle; this decision does not call for a Milestone redesign.
+7. Tasks are execution contracts created through delivery planning when work is ready to be scheduled and assigned. A persisted Requirement alone does not create or schedule Tasks.
+
+### 32.3 Requirement Revision lifecycle and historical execution basis
+
+1. Requirement evolution is versioned, not cumulative-only. A later revision may add, modify, remove, deprecate, merge or split previously expressed requirement content. Historical revisions remain available for traceability.
+2. A rejected or withdrawn candidate revision does not replace the current confirmed Requirement Revision. Withdrawal or reversal of previously confirmed content is represented by a subsequent confirmed revision; history is not rewritten.
+3. A WorkPackage-to-Requirement realization records the exact confirmed Requirement Revision on which that delivery plan was based. Existing Tasks and evidence retain their own pinned execution basis.
+4. A new or changed Requirement Revision must not silently retarget an existing WorkPackage relation or rewrite an in-flight/completed Task's historical basis.
+5. On a confirmed Requirement Revision change, Idevance performs bounded impact analysis and decides which affected WorkPackages, Tasks, Milestones and evidence remain applicable. Depending on the result, work may continue, be revised, paused pending a prerequisite, revalidated, closed, deprecated or superseded. This is an explicit planning decision, not an automatic cascade.
+6. A WorkPackage may evolve through its own revisions. Alternatively, it may be ended and a new WorkPackage created. Prior outcomes and evidence remain historical; reuse by a new WorkPackage requires an explicit applicability/revalidation decision.
+
+### 32.4 Relationship to earlier terminology and authorization
+
+- Earlier references to a Requirement "baseline" in §§2, 5, 10, 13 and companion plans mean the exact confirmed Requirement Revision, not a separate Baseline entity.
+- References to WorkPackage/Milestone acceptance baselines mean their respective versioned content/acceptance definitions and remain valid where that precise meaning applies.
+- "Domain Model V1.0 baseline", "design baseline", "implementation baseline" and source baseline remain document/decision/evidence version labels, not business-domain entities.
+- This decision changes domain terminology and planning semantics only. It does not authorize schema, migration, source, API, MCP, UI, event, PR, deployment or release work. Existing implementation authorization gates remain in force.
