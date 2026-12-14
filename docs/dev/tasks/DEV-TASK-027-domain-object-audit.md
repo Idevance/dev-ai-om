@@ -589,7 +589,9 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [x] Reconfirm Work Item relation endpoint tenant equality is not enforced by composite FK in migration 0051; named helper does not independently compare endpoint tenants. Full caller/writer enumeration remains open.
 - [x] Trace Project Goal representation to `ai.project_document` + published `ai.document_revision`, with proposal/human-confirmation lifecycle tests.
 - [x] Record bounded findings and limitations in [DEV-TASK-027 Issue / Risk / Blocker / Task Revision / Goal Schema Audit](../../capabilities/audits/DEV-TASK-027-ISSUE-RISK-BLOCKER-TASK-REVISION-GOAL-SCHEMA-AUDIT-2026-12-09.md).
-- [ ] Enumerate every direct SQL writer/caller for Task Revision and Work Item relation; inspect full Issue/Risk/Blocker API authorization and adversarial tenant/project tests.
+- [x] Enumerate all production Task Revision and Work Item relation writers/callers — see 2026-12-14 source enumeration below.
+- [x] Inspect all five Issue/Risk/Blocker ID-level write routes and their entity-owner → project-visibility → human-decision guard sequence.
+- [ ] Inspect adversarial tenant/project tests for those routes and execute them on a disposable database.
 - [ ] Continue remaining domain-table/schema reconciliation, API-wide frontend parity, runtime Outbox contract coverage and independent review.
 
 The findings distinguish schema-level missing invariants from application-path validation. No cross-tenant exploit was demonstrated, and no implementation correction is authorized. DEV-TASK-027 remains In Progress.
@@ -1249,3 +1251,42 @@ These are representable cross-reference combinations at the database layer. They
 3. Confirmed static Job-cancellation key mismatch for Imports started with a caller-supplied idempotency key.
 4. Existing cancellation regression test covers cancel-before-worker-start only; it is not evidence that in-flight cancellation is race-safe.
 5. No tests or runtime reproduction were executed. No implementation, migration, API or runtime data was changed. Any correction and deterministic concurrency/fault-injection tests require a separate authorized implementation task.
+
+
+### Task Revision and Work Registry writer/caller enumeration — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Task Revision production write graph
+
+- Repository search for production `INSERT INTO delivery.task_revision` found one production insertion point: `pm_write::task_revision::snapshot_and_insert` in `crates/pm-application/src/pm_write/task_revision.rs` (blob `ed9bf8c427a3924c7df5e9f5c4b1f7464fc7276f`). Other direct INSERT matches are test fixtures.
+- Production callers found:
+  1. `pm_write/task.rs` (blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a`): initial Task creation and substantive Task contract update.
+  2. `task_plan.rs` (blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f`): Task Plan materialization creates the initial Revision in the same transaction.
+  3. `command_executor/executor.rs` (blob `35e80e932c3970ed4b6dc899bff981586ce22ced`): command-channel Task creation paths create the initial Revision in the same transaction.
+- The helper reads `project_id`, `tenant_id`, CAS revision and execution-contract fields from the Task row, freezes acceptance criteria, inserts the Revision, then updates `task.current_task_revision_id` in the same transaction. Existing callers either just inserted the Task or have already updated/locked it in the same transaction.
+- Repository search found no production `UPDATE` or `DELETE` writer for `delivery.task_revision`; immutability remains an application no-write-point convention, not a database trigger guarantee.
+- Repository search found no other production writer for `task.current_task_revision_id` outside the helper. Test suites directly seed Revision rows and pointers as fixtures; those are not production writers.
+- The known DDL gap remains: the Task's current Revision pointer and a Run's pinned Revision are single-ID FKs, not composite same-Task constraints. The ordinary helper/Run writer derives the correct Task pointer, but the DB does not reject a cross-Task pointer/pin inserted by another writer. No negative cross-Task pointer/pin test was found in the previously inspected suites.
+
+#### Work Registry relation production write graph
+
+- `core.work_item_relation` has one production INSERT point: `work_item::add_relation` in `crates/pm-application/src/work_item.rs` (blob `659fb3d3feebc468220430ef4e3efb95ecbb2382`). The helper validates relation type, origin and self-link, but does not independently verify that source and target WorkObjectEntries belong to the supplied `tenant_id`.
+- The only production caller found is `pm_write/task.rs` (blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a`), in the Requirement-link path. It obtains both Task and Requirement WorkObjectEntries through `ensure_work_item_for_target`, passing the same Project-derived `tenant_id` and `project_id`, then creates the `implements` relation. No arbitrary relation-create API or other production `add_relation` caller was found.
+- `remove_relation` has no production caller found in the bounded repository search; its use in the inspected source is test-side.
+- Other production WorkObjectEntry registration/activity call sites found:
+  - Task creation in `pm_write/task.rs` uses `ensure_work_item` and `record_activity`.
+  - Task status transition in `work_item::on_task_transition` is called from `command_executor/transition.rs` (blob `23c30d5104a73d65ee3c8f3e6165559b25cd15e7`).
+  - Task Product linkage in `task_products.rs` (blob `53fd8e692b68f4ad82268a93c37f976ce55e1eed`) calls `ensure_work_item_for_target`.
+  - The Requirement-link path in `pm_write/task.rs` is the only production relation edge creator found.
+- The migration 0051 tenant-integrity gap remains at the DB/helper layer. The inspected production caller supplies same-Project/same-Tenant endpoints; the generic helper itself does not enforce that invariant. No direct arbitrary user-controlled relation endpoint path was found.
+
+#### Issue / Risk / Blocker ID-level API authorization recheck
+
+- `apps/pm-api/src/issue_risk.rs` (blob `82d6c45c98d45c173c635feda862521c71a0180e`) contains all five ID-level write routes: Issue resolve/cancel, Risk mitigate/close, Blocker clear.
+- Each route resolves the owning Project from a tenant-anchored `GuardQueryRepo` lookup (`issue_project_id`, `risk_project_id`, `blocker_project_id`) and passes the result to `require_entity_write_context`.
+- `require_entity_write_context` enforces the order: entity ownership/existence in caller Tenant → `require_project_visible` for the owning Project → `require_human_decision_context`. All checks occur before calling the state-transition service.
+- Create/list routes remain Project-path based and use `require_project_visible`; create routes also use the human-decision gate.
+- This corrects the earlier concern that the five ID-level write routes might rely only on tenant-scoped service writes. The current route source has explicit entity-owner and Project-visibility guards. Adversarial tenant/project tests and runtime execution remain open; this source review alone does not claim those tests pass.
+
+**Disposition:** production writer/caller enumeration is complete for the named Task Revision and Work Registry relation entry points within the bounded repository search. Existing database-level same-Task and same-Tenant relation gaps remain; normal production call paths inspected here derive consistent identities. Issue/Risk/Blocker route guards are present. Adversarial tests were not located/executed in this tranche; no code or schema changes were made.
