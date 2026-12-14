@@ -713,3 +713,24 @@ Required independent checks:
 12. Report exact source SHA/blob evidence, persistence constraints, API/DTO coverage, tests executed (if authorized), and unresolved domain decisions. No implementation, migration, schema or API changes are authorized by this review request.
 
 This review must assess conformance to the confirmed Requirement-first target, not treat the current Baseline-driven implementation as the target to preserve. No source changes are authorized.
+
+
+## 37. Task ↔ Requirement Revision write/read path audit
+
+Independently review the 2026-12-14 DEV-TASK-027 addendum “Task ↔ Requirement Revision write/read path audit”. Use the pinned AI-PM source baseline `44bd2be64838032f409708d817d80c7959c0ded3` unless the refreshed default-branch HEAD has changed; record the exact current HEAD and re-fetch all source blobs where necessary.
+
+Required checks:
+1. Verify the direct REST Task create route and `CreateTaskRequest` do not accept Requirement ID/Revision references and that the inspected REST routes do not expose `link_task_requirement` as a public operation.
+2. Verify `link_task_requirement` checks Task tenant/project, Requirement ownership, exact Revision ownership and `approved` state; confirm transaction boundaries, idempotency and side effects (knowledge anchor, audit, Work Item registration/relation).
+3. Verify `discovery_writeback` selects an approved Requirement Revision, creates draft Tasks and links each Task to that exact Revision through the centralized service.
+4. Verify `command_executor::create_tasks` accepts only one optional `requirement_key` per TaskDraft, resolves `current_revision_id`, and writes `task_requirement` directly rather than calling the centralized service. Assess the current-pointer invariant and whether the missing local state check is sufficiently guarded elsewhere; do not claim an exploit without evidence.
+5. Verify TaskPlan materialization does not write `task_requirement` and that its full-chain test does not assert Requirement links. Check whether any other TaskPlan materialization writer exists.
+6. Verify the schema constraints in the 2026-11-15 constraint inventory: PK `(task_id, revision_id)` and composite FKs to Project, Task, Requirement and exact Requirement Revision. Independently locate the authoritative Migration DDL if possible. Assess the deferred target PK `(task_id, requirement_id)` and distinguish duplicate same-Requirement revision bindings from valid multi-Requirement links.
+7. Verify Task Detail returns all direct Requirement links and the exact bound Revision state/version; verify Requirement impact marks stale bindings but does not invalidate/rewrite Tasks.
+8. Verify `read.rs::task_context` uses a single latest linked Requirement Revision (`LIMIT 1`) and assess whether this is compatible with multi-Requirement Task execution context.
+9. Inspect REST, MCP, command and DTO surfaces for Task↔Requirement Revision linkage. Distinguish public API, internal application service, AI writeback and legacy import/batch command. Do not infer MCP absence solely from one file; state the actual inspected scope.
+10. Inspect tests: centralized service approved/idempotent behavior, rejection of non-approved/cross-project/mismatched Requirement Revision, batch command current-pointer behavior, TaskPlan mapping, and multiple Requirements per Task. Clearly label test-source coverage versus tests actually executed.
+11. Assess Requirement-first design implications without automatically copying every Plan-level Requirement to every Task. Recommend an explicit Plan-Task-to-Requirement-Revision mapping, exact revision pinning, consistent materialization writer, historical preservation and execution-context read semantics.
+12. Record all confirmed gaps, unresolved domain cardinality/lifecycle decisions, exact source SHAs and evidence. No code, Migration, API, schema, test or database changes are authorized by this review request.
+
+The review must use the confirmed target: Requirement Revision is the normative need reference; TaskPlan/WorkPackage may reference multiple Requirements; each Task links only the Requirements it actually contributes to. Do not treat Baseline as the target normative intermediary.
