@@ -548,4 +548,15 @@ Implementation consequences already required by this specification's §4.9 and �
 - Backfill/enforcement cannot proceed until every persisted Requirement and WorkPackage has an evidence-backed or human-confirmed eligible Owner.
 
 This clarification resolves the cardinality ambiguity; it does not waive the remaining executable DDL review, exact-head compatibility, test, or authorization gates. DEV-PLAN-002 remains an approved design baseline, not an implementation authorization.
+## 14. Owner domain clarification — Requirement Revision is the need version; no Baseline aggregate (2026-12-14)
 
+Apply [DEV-DECISION-003 §32](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#32-owner-decision--requirement-as-the-persistent-need-no-standalone-baseline-or-intent-aggregate-2026-12-14) as the governing domain clarification for this specification.
+
+1. **No generic Baseline table or aggregate is added.** The persistent business/product need is the Requirement; the exact confirmed Requirement Revision is its authoritative version. The WorkPackage-to-Requirement relation continues to pin that exact revision.
+2. A Requirement may be persisted and confirmed without a WorkPackage, Task or schedule. WorkPackage creation is a separate delivery-planning decision. Do not infer or auto-create a WorkPackage merely because a Requirement was saved.
+3. Milestones remain optional checkpoint/acceptance objects. Keep the existing Milestone domain and SignAcceptance human-confirmation boundary; this clarification does not authorize a Milestone redesign or require one Milestone per Requirement/WorkPackage.
+4. Requirement revisions may add, modify, remove, deprecate, merge or split requirement content. Preserve historical revisions. Rejected candidates do not replace the current confirmed revision; reversal of confirmed content requires a later revision.
+5. A changed Requirement Revision does not automatically update work_package_requirement, Task execution-basis references, Milestone associations or evidence. Idevance must perform bounded impact analysis and explicitly decide whether affected delivery work remains valid, needs a new WorkPackage Revision/relation, must pause, or should be closed/superseded/revalidated.
+6. WorkPackage Revision and Milestone Acceptance Revision remain their respective versioned domain content. Terms such as *design baseline*, *implementation baseline* or *source baseline* remain document/evidence governance labels only; none requires a generic Baseline domain object.
+
+This addendum clarifies domain semantics without changing the approved 18-table direction, exact physical contract, or authorization boundary. It does not authorize DDL, migration, source/API/MCP/UI/event changes, implementation Task activation or deployment.
