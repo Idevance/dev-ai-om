@@ -65,9 +65,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 8. Authorization boundary
 
-- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.4 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.5 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, test execution, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 bounded design revisions (currently V0.3) and logical callback/Inbox documentation only.
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 bounded design revisions (currently V0.5) and logical callback/Inbox documentation only.
 - Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity; EA-2 的 SEM 派发/绑定通道依赖未在设计文档中显式化前，OR-03 设计不得宣称 bound 路径可实现。
 
 ## 9. Execution and evidence
