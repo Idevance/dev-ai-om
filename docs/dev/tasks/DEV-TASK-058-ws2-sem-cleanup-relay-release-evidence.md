@@ -34,7 +34,7 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 ## 4. Inputs and constraints
 
 - Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
-- Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
+- Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md` (Owner-approved exact text blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
 - Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
 - Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
@@ -81,22 +81,16 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 ## 10. Status log
 
 - 2026-12-12: Created as **Proposed / Not Authorized**. Owner approved the design baseline and requested Task registration; no implementation, test, protocol freeze or host-operation authorization was granted.
-
 - 2026-12-12: OR-03 is Owner-approved. Legacy `sem_released_at` remains release-request disposition only; this Task must deliver distinct authoritative bound/unbound release-completion evidence before cleanup eligibility may consume it. HTTP 202, API Ok/NotFound and transport ACK are not completion proof.
 - 2026-12-12: Refreshed SEM `main@73e64369`; current runtime release API and tests stop at request acceptance/`release_requested`. Release-status/unbound-applied semantics remain draft-only; callback production, durable delivery and AI-PM consumption are unimplemented in the inspected source. Task remains Proposed / Not Authorized.
-
 - 2026-12-13: DEV-REVIEW-027（验收标准 1 证据核查，advisory PASS_WITH_FOLLOW_UP）一手证实 **EA-2 运行时前置约束**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305；`runner_api.rs@b3d0ecbc` L718；迁移 0001 L24），现有释放只走 unbound-fenced 分支；OR-03 的 bound 完成谓词在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体。Owner 同日收尾指示：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 OR-03 设计 + SEM 运行时能力核查）**，不修改代码/API/Schema；EA-2 作为本 Task 的显式运行时前置。实现、测试执行、R-2 探针仍未授权。
 - 2026-12-13: 有界准备交付完成并推送：OR-03 设计 V0.1（Proposed，待 Owner 审查）+ SEM V1 能力核查报告。关键结论：释放**受理**已实现且带 fencing/幂等（unbound 分支有测试），但 8 态 release_status、unbound_release_applied 终端事件、事件投递/排序/ACK（`execution_event_sequence`、`409 EVENT_SEQUENCE_GAP`、先提交后 ACK）在运行时全部 0 实现；`infrastructure_state` 仅 `accepted`/`release_requested` 两态；stale 场景现为同步 412/409、无持久事实；`dispatch_fence_id` 仅存在于协议 crate 类型（`lib.rs@…` L505），运行时不持久化。EA-2 使 bound 分支（`execution_api.rs@07022357` L373-385）当前不可达。Task 状态不变（Proposed · Bounded preparation authorized）；OR-03 设计的批准与任何实现均需 Owner 单独决定。
-
 - 2026-12-13: Owner 审查 V0.1 后接受 Phase A/B 分期；确认 `dispatch_fence_id` 为 Phase A 必需设计字段但不授权 Schema/API 实现；限定 SEM Draft `f7b96d5d` §7/§13.8/§13.9/§13.10 仅作非规范性设计参考；D-05 延后 Phase B、不作机制选择；授权 AI-PM callback/Inbox 逻辑设计，不授权 endpoint/wire/DB/API 实现。处置记录见 DEV-DECISION-PACKAGE-007 §8.1。
 - 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选；其事件序列映射后经 2026-12-14 预审发现需进一步澄清，V0.2 保留为历史版本。Task 保持 In Progress（仅规格），未完成、未协议冻结。
-
 - 2026-12-14: 协调方对抗性预审完成并形成 OR-03 V0.3（Proposed）：①明确 `dispatch_fence_id` 持久化不等于派发已关闭，增加派发准入线性化、全入口覆盖、已准入工作处置及迟到派发排除条件；②撤回 V0.2 将 `execution_event_sequence` 映射为 `producer_sequence` 的表述，改为 SEM execution stream 与通用 producer Inbox stream 两层独立序列、分别 watermark/gap/replay；③明确 stream 起始 watermark 和终端事件连续性证明。此为协调方预审而非独立审查；V0.3 尚待进一步有界复核。未修改代码/API/Schema/迁移，未执行测试，未协议冻结。
-
 - 2026-12-14: 协调方对 V0.3 进行对抗性复核，提出 WS2-R1～R3；形成 V0.4 Proposed：补充可信 stream 起始 watermark 注册、fence 关闭时所有已准入派发的强制终态，以及 dispatch_fence_id incarnation 唯一性。V0.3 原文保留为历史版本。V0.4 尚待独立复核与 Owner 对精确 blob 确认；未修改代码/API/Schema/迁移，未执行测试或平台探针。
+- 2026-12-14: 协调方对抗性预审发现 WS2-R4：`StartedAndIncluded` 容易被误读为进程/containment 终态。Owner 指示 `go` 后，形成 OR-03 V0.5：明确该状态只证明 dispatch admission 已纳入 release 处置闭环，不证明进程退出或 containment-empty；F5 与 V1.3.1 §4.1 gate 3 / bound F4 的 Runner 证据严格分离。V0.4 原文保留；V0.5 Proposed，待独立精确 blob 复核及 Owner 单独确认。未修改代码/API/Schema/迁移，未执行测试或平台探针。
 
 ## 11. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied and required Owner acceptance is recorded. For WS-7, independent reviewer identity and exact reviewed commit set are mandatory.
-
-- 2026-12-14: 协调方对抗性预审发现 WS2-R4：`StartedAndIncluded` 容易被误读为进程/containment 终态。Owner 指示 `go` 后，形成 OR-03 V0.5：明确该状态只证明 dispatch admission 已纳入 release 处置闭环，不证明进程退出或 containment-empty；F5 与 V1.3.1 §4.1 gate 3 / bound F4 的 Runner 证据严格分离。V0.4 原文保留；V0.5 Proposed，待独立精确 blob 复核及 Owner 单独确认。未修改代码/API/Schema/迁移，未执行测试或平台探针。
