@@ -55,7 +55,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [Cross-Repository Domain Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
 - [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static baseline at ai-pm master `1e85c77d`; records implemented domains and target gaps without claiming E2E acceptance.
 - [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership and consumer trace.
-- [API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) — pinned to AI-PM `44bd2be6`; records Run Revision context bypass, RepoImport cancellation/idempotency mismatch, Analysis Run status-writer split, optional CAS tokens, Work Item projection gaps and Analysis Report linkage/revision decisions. Frontend SDK parity remains open.
+- [API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) — pinned to AI-PM `44bd2be6`; records Run Revision context bypass, RepoImport cancellation/idempotency mismatch, Analysis Run status-writer split, optional CAS tokens, Work Item projection gaps and Analysis Report linkage/revision decisions. Frontend parity for the inspected surfaces was subsequently verified by the independent review.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -529,7 +529,7 @@ This tranche is limited to the core WorkPackage-adjacent objects and does not cl
 ### Independent review preparation — 2026-12-09
 
 - [x] Prepare an independent hostile-review request with exact source baseline, document inventory, reproduction checklist, negative findings to preserve and review-output template: [DEV-REVIEW-015 — DEV-TASK-027 Domain Object Audit Independent Review Request](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
-- [ ] Independent reviewer must execute the review and publish a separate result. DEV-REVIEW-015 is a request package only; it is not an independent review or acceptance.
+- [x] Independent reviewer completed DEV-REVIEW-015 §41 API / Execution Contract tranche and published a separate result: [DEV-REVIEW-015 API / Execution Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-api-execution-contract-independent-review-result-2026-12-14.md). F-API-01…06 confirmed at source level; frontend parity verified for bounded surfaces; runtime reproductions remain NOT VERIFIED. This closes only §41, not the full DEV-TASK-027 independent review or Task acceptance.
 
 
 ### 2026-12-09 KB / PC / ProjC schema and authority tranche
