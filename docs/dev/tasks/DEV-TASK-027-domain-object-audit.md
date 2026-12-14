@@ -1424,3 +1424,34 @@ No code, migration, test, API or runtime changes were made. A fix requires a sep
 - The existing `crates/pm-ai/tests/plan_decomposition.rs` test source (blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`) contains four `task_keys: None` call sites and zero `task_keys: Some(...)` call sites. This count is source inspection, not test execution.
 - This confirms the partial-materialization finding is reachable through the public REST adapter, subject to the existing project-visibility gate; it is not limited to an internal application call. It does not establish an authorization bypass: the issue is dependency-graph correctness.
 - No API request, PostgreSQL reproduction, or test execution was performed. No source, schema, migration, API, or runtime change was made.
+
+
+### TaskPlan approval transaction boundary and frozen-baseline supersession — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Approval transaction boundary
+
+- `task_plan::request_plan_approval` locks the TaskPlan row, checks `in_review`, reads the current Revision hash, inserts the `design_approval` row and commits the request in one transaction.
+- `task_plan::apply_plan_decision` independently opens and commits a transaction; it locks the TaskPlan, requires a human actor, transitions the current Revision and TaskPlan status, and writes the audit record.
+- The generic `design::decide_approval` path first opens an outer transaction and locks the `design_approval` row. For kind `task_plan`, it calls `apply_plan_decision(pool, ...)`, which commits its separate inner transaction; only afterward does the outer transaction call `finalize_approval` and commit the approval row.
+- Therefore TaskPlan approval state and its corresponding `design_approval` terminal state are **not one atomic transaction**. If the outer finalization/audit/commit fails after the inner TaskPlan transaction commits, the plan and Revision can remain approved while the approval row remains pending. This is a confirmed transaction-boundary inconsistency window from static source; no injected failure or runtime reproduction was performed.
+- The generic decision path holds the approval row lock while acquiring the plan lock in the inner transaction. Request creation acquires the plan lock before inserting a pending approval. Independent review should assess lock ordering, unique-pending behavior and possible contention/deadlock, without assuming a deadlock from source alone.
+- This finding corrects the earlier tentative conclusion that approval state changes were atomic merely because each local operation uses a transaction. They are locally transactional but split across two transactions in the generic approval path.
+
+#### Frozen baseline supersession after TaskPlan approval
+
+- TaskPlan creation validates that an optional `source_baseline_id` belongs to the same project, and AI decomposition's `decomposition_admission` requires the selected baseline status to be `frozen` and re-evaluates the readiness gate.
+- `design::supersede_baseline` can later change a frozen baseline to `superseded`; this operation does not update or invalidate TaskPlans that reference it.
+- `task_plan::materialize_plan` checks that the TaskPlan is `approved` and the selected Revision is `approved`, but does not re-check the linked source baseline status.
+- `prepare_handoff` checks the source TaskPlan remains `approved`, but does not check the linked baseline status. It returns the Task's `implementation_baseline_id` as context.
+- Consequently a plan approved against a frozen baseline can remain materializable and handoff-eligible after that baseline is explicitly superseded. This is a confirmed missing revalidation path in the inspected code, but whether it violates intended semantics is unresolved: a frozen baseline may be an immutable historical snapshot whose later supersession should not retroactively invalidate already-approved work. The domain owner must decide whether supersession blocks new materialization/handoff, only requires reapproval, or preserves existing approved plans.
+- No source changes, schema changes, tests, or runtime reproduction were performed. These findings do not authorize implementation.
+
+#### Evidence files
+
+- `crates/pm-application/src/task_plan.rs` blob `[verified separately in source fetch]`
+- `crates/pm-application/src/design/approval.rs` blob `dfaf1aef4828511a90db9dd90a075bf3dfc817e6`
+- `crates/pm-application/src/design/baseline.rs` blob `4f739a61655707133141533451c5932c148deb53`
+- `crates/pm-ai/src/plan_decomposition.rs` blob `989acf8e8ce3f2adab373cab2ba94b703ea48cca`
+- `crates/pm-ai/tests/plan_decomposition.rs` blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`
