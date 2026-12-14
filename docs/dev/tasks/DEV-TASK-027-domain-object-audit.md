@@ -1383,3 +1383,33 @@ These are representable cross-reference combinations at the database layer. They
 **Confirmed source-level correctness gap:** partial materialization can omit a required dependency edge, and the handoff gate trusts the incomplete persisted edge set. This can allow a selected downstream Task to reach execution before its declared upstream Task is materialized/completed. The exact behavior should be reproduced by the independent reviewer on disposable PostgreSQL.
 
 No code, migration, test, API or runtime changes were made. A fix requires a separately authorized implementation task. Candidate design choices (not selected here): reject a selected subset whose required upstreams are not yet materialized; materialize the dependency closure; or persist unresolved plan-level dependency edges and reconcile them before readiness/handoff. Do not choose among these during this audit.
+
+
+### SEM callback ingress and process-exit observation boundary — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. **SEM documentation baseline:** `Idevance/sem` `main` as fetched 2026-12-14; its architecture README explicitly labels the active architecture set as documentation-only / convergence in progress, not an implementation authorization or production contract.
+
+#### AI-PM inbound callback surface
+
+- `apps/pm-api/src/routes.rs` (blob `8e9acbd505b4319feac18c89639fa7784958e193`) merges `pm_execution::router()` for execution read surfaces. The route inventory in `apps/pm-api/src/pm_execution.rs` (blob `107152b3d249f06875881165867e7a67ce7718e5`) contains GET-only waiting, overview, run-events, agents, collaboration, authorization, commands, continuation and commits endpoints. No SEM callback ingress route is present in that router.
+- Bounded source search for `harness.process_exited`, `ProcessExited`, `SemCallback`, and SEM callback route names found no AI-PM application/API callback handler in the inspected source baseline. Matches were documentation or SDK test fixtures, not a production handler.
+- `crates/pm-application/src/sem_execution.rs` (blob `fd2da676d62d84709b5a9b43bcd7f78456f85a25`) defines only Platform→SEM `submit_execution`, `get_execution`, and `request_release` operations. It has no callback event or Inbox port.
+- `crates/idevance-sem-sdk/src/lib.rs` describes a client-only SDK and explicitly excludes callback server, Outbox access, SQL and business logic. The Platform must therefore implement its own callback ingress/Inbox if the bilateral callback direction is adopted.
+- The current AI-PM `sync_round` in `run_dispatch/sem_dispatch.rs` polls only the SEM infrastructure snapshot and maps `Bound/Delivering/Starting` to `claimed`, `Running` to `running`, `DeliveryFailed/StartFailed` to `failed`, and `Released/ReleasedUnbound` to failure. It has no process-exit observation input or success action. This source finding is consistent with the absence of a callback handler, but it is not proof that a future callback implementation is impossible.
+
+#### Cross-repository contract status and lifecycle authority
+
+- `Idevance/sem/README.md` describes the intended boundary: AI-PM owns business Run/Task state; SEM reports infrastructure delivery/process/cleanup facts through an AI-PM-owned callback endpoint. The same README says architecture migration is in progress and does not declare a production SEM implementation complete.
+- `docs/architecture/server-execution-management/README.md` in `Idevance/sem` labels the architecture set “documentation only”; its protocol and lifecycle documents remain drafts. The Platform–SEM execution message protocol draft lists Runner→SEM `harness.process_exited` as an exact process-exit observation and describes SEM→Platform callback events. These are design evidence, not proof that the callback contract has been frozen or deployed.
+- The protocol draft's three-lifecycle model keeps Task, AI-PM Run/attempt, and SEM infrastructure Execution distinct. SEM release and Runner process exit are not equivalent to Task or Run success. Therefore the earlier §29 concern must not be resolved by treating SEM `Released` as successful business completion.
+- Current AI-PM delivery submission `pm_submit_result`/ `submit_delivery_with` writes integration facts and advances Task to `submitted`; the inspected code does not set the Delivery Run to `succeeded`. Review processing terminalizes its Review Run, not the associated Delivery Run.
+- `crates/pm-application/tests/review.rs` (blob `...`) has a direct test fixture that manually updates the seeded Delivery Run to `status='succeeded', outcome='succeeded'` before inserting a subsequent Delivery Run, with the comment that the original Delivery Run would otherwise remain active and block insertion. This is useful corroborating test evidence, but the fixture's direct SQL update is not a production writer.
+- Accordingly, §29 remains a high-priority source-level gap candidate: the current Platform integration lacks a visible process-exit callback path and no production Delivery Run success writer was found in the inspected paths. Whether the final Run success transition belongs to an authenticated callback, another Platform worker path, or a future bilateral protocol remains unresolved until the SEM contract is frozen and the complete production writer graph is independently reviewed.
+
+#### Disposition
+
+1. Confirmed bounded source finding: the current AI-PM SEM adapter is outbound-only and the inspected API router has no SEM callback ingress; no process-exit observation handler was found.
+2. Confirmed bounded source finding: SEM status polling does not provide a successful business Run transition; `Released` is infrastructure release, not success.
+3. Corroborating test evidence: a review test directly sets the Delivery Run to succeeded to permit another Delivery Run, indicating the active-run constraint matters; this fixture does not prove a production path exists.
+4. Contract caveat: SEM's current README and architecture baseline explicitly describe ongoing migration / documentation-only drafts. Do not treat draft callback semantics as a frozen production contract or invent a success transition from infrastructure state.
+5. No tests were executed, no runtime callback was sent, and no source/schema/API changes were made. Any implementation requires a separately authorized task.
