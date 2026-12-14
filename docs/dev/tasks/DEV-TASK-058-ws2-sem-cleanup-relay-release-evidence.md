@@ -4,10 +4,10 @@
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW
 - Status: **In Progress · Bounded specification only (Owner 2026-12-13)**
-- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.2 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
+- Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.3 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
 - Last Updated: `2026-12-13`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（Proposed）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
+- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2 历史版本](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（历史版本）；[OR-03 V0.3](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（当前 Proposed 修订版）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
 - Result Directory: `result/DEV-TASK-058/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: SEM `main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; `execution_api.rs@07022357`; `execution_api` tests `0c6c01ec`; event schema draft `83664b08`; protocol draft `f7b96d5d`; D-05 draft `2fcbce88`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`
@@ -89,7 +89,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 - 2026-12-13: 有界准备交付完成并推送：OR-03 设计 V0.1（Proposed，待 Owner 审查）+ SEM V1 能力核查报告。关键结论：释放**受理**已实现且带 fencing/幂等（unbound 分支有测试），但 8 态 release_status、unbound_release_applied 终端事件、事件投递/排序/ACK（`execution_event_sequence`、`409 EVENT_SEQUENCE_GAP`、先提交后 ACK）在运行时全部 0 实现；`infrastructure_state` 仅 `accepted`/`release_requested` 两态；stale 场景现为同步 412/409、无持久事实；`dispatch_fence_id` 仅存在于协议 crate 类型（`lib.rs@…` L505），运行时不持久化。EA-2 使 bound 分支（`execution_api.rs@07022357` L373-385）当前不可达。Task 状态不变（Proposed · Bounded preparation authorized）；OR-03 设计的批准与任何实现均需 Owner 单独决定。
 
 - 2026-12-13: Owner 审查 V0.1 后接受 Phase A/B 分期；确认 `dispatch_fence_id` 为 Phase A 必需设计字段但不授权 Schema/API 实现；限定 SEM Draft `f7b96d5d` §7/§13.8/§13.9/§13.10 仅作非规范性设计参考；D-05 延后 Phase B、不作机制选择；授权 AI-PM callback/Inbox 逻辑设计，不授权 endpoint/wire/DB/API 实现。处置记录见 DEV-DECISION-PACKAGE-007 §8.1。
-- 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选，增加 `execution_event_sequence` 与 V0.3 `producer_stream_id`/`producer_sequence` 映射、unbound fence 持久化语义和 Inbox 责任边界。待独立复核；Task 保持 In Progress（仅规格），未完成、未协议冻结。
+- 2026-12-13: OR-03 V0.2 已形成，作为 Proposed 有界设计修订候选；其事件序列映射后经 2026-12-14 预审发现需进一步澄清，V0.2 保留为历史版本。Task 保持 In Progress（仅规格），未完成、未协议冻结。
+
+- 2026-12-14: 协调方对抗性预审完成并形成 OR-03 V0.3（Proposed）：①明确 `dispatch_fence_id` 持久化不等于派发已关闭，增加派发准入线性化、全入口覆盖、已准入工作处置及迟到派发排除条件；②撤回 V0.2 将 `execution_event_sequence` 映射为 `producer_sequence` 的表述，改为 SEM execution stream 与通用 producer Inbox stream 两层独立序列、分别 watermark/gap/replay；③明确 stream 起始 watermark 和终端事件连续性证明。此为协调方预审而非独立审查；V0.3 尚待独立复核及 Owner 对精确 blob 的接受。未修改代码/API/Schema/迁移，未执行测试，未协议冻结。
 
 ## 11. Completion / closure
 
