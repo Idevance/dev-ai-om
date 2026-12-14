@@ -1851,4 +1851,4 @@ Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
 - [x] Re-fetch migrations 0010/0011 and count their table / PK / FK declarations.
 - [x] Inspect current TaskPlan integration-test sources without executing them; identify missing adversarial cases.
 - [x] Publish [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md).
-- [ ] Independent adversarial review of TP-CUR-01…04 is pending; no runtime reproduction or remediation is authorized.
+- [ ] Independent adversarial review of TP-CUR-01…04 is pending under [DEV-REVIEW-015 §44](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); no runtime reproduction or remediation is authorized.
