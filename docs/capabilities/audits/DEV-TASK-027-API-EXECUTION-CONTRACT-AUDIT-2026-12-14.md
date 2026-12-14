@@ -227,3 +227,36 @@ All source links below are pinned to AI-PM `44bd2be64838032f409708d817d80c7959c0
 - [MCP tool registry](https://github.com/Idevance/ai-pm/blob/44bd2be64838032f409708d817d80c7959c0ded3/crates/pm-mcp/src/server.rs)
 
 No implementation changes, tests, database writes, PR operations or Task status changes were performed.
+
+
+## 9. Independent review reconciliation — 2026-12-14
+
+Independent result: [DEV-REVIEW-015 API / execution contract review result](../../dev/reviews/DEV-REVIEW-015-dev-task-027-api-execution-contract-independent-review-result-2026-12-14.md), committed as `ac1a6dc511102560ff818d35a11c1758de665212`.
+
+The independent reviewer inspected the pinned AI-PM and frontend source trees directly. Verdicts:
+- F-API-01 through F-API-06: **PASS — audit findings confirmed at source level**.
+- Positive human gates and MCP boundary: **PASS**.
+- Frontend parity: **PASS for the bounded inspected surfaces** (the original audit's NOT VERIFIED gap is now resolved).
+- Test coverage assessment: **PARTIAL**; test sources were inspected but not executed, as required by §42.
+- No material source errors were found in the original audit.
+
+### 9.1 Corrections and additions accepted
+
+1. **F-API-01 severity remains Critical, but its disposition is refined.** The missing Run-pinned Task Revision read is already tracked as PA07-IMP-004 in the PA-07 implementation specification. Treat it as a pending planned read-side migration, not an undocumented accidental bypass. Do not create a duplicate design item. Runtime context drift remains NOT VERIFIED.
+2. **F-API-02 is systematic for current UI-triggered imports.** Both inspected UI call sites always pass `crypto.randomUUID()`; therefore the custom-key cancellation defect affects every UI-triggered cancellation on this baseline, not merely callers that happen to customize an optional field. The cancellation lookup also lacks project/source scoping and a rows-affected check. Keep High priority; include these aspects in any separately authorized fix proposal. Runtime row-state behavior remains NOT VERIFIED.
+3. **F-API-03 impact is narrower than a general retry failure.** The two status vocabularies and split writers are confirmed. However, the normal Analysis Run reuse lookup is keyed by `event_id`, and the RepoImport-created row belongs to a separate event; cross-pipeline retry interference is theoretical on the inspected paths. Record the immediate issue as status vocabulary / lifecycle ownership inconsistency.
+4. **F-API-04 practical exposure is partially mitigated.** The current UI supplies `expected_row_revision` and mandatory content hash, but omits `expected_current_revision_id`. The backend still accepts omission of both optional CAS fields. Keep the finding as a documented contract mismatch; Owner must decide whether dual CAS is mandatory or a compatibility mode is intended.
+5. **F-API-05 semantic mappings already exist.** Requirement and ADR mapping functions are present but are only used for creation-time registration. The missing piece is transition-path synchronization, not definition of the semantic vocabulary.
+6. **F-API-06 has a concrete frontend expectation.** The frontend API comment states a one-analysis-run-to-one-report relationship, while the backend Report row has no `analysis_run_id`. Include that cross-repository expectation in the Analysis-domain decision.
+7. **Frontend parity is now verified for the bounded surfaces**: Requirements, ADR decisions, RepoImport, Analysis Report, and the contracts package. No mismatch was found in those inspected mirrors. The package's generated OpenAPI clients cover audit/config/file platform services, not AI-PM REST DTOs; no full AI-PM generated SDK or complete Rust↔TypeScript compatibility matrix exists in the inspected frontend.
+
+### 9.2 Updated disposition
+
+- F-API-01: reference existing PA07-IMP-004; no duplicate design item.
+- F-API-02: highest-priority implementation candidate, but requires a separately authorized Task and runtime reproduction in a disposable environment.
+- F-API-03 / F-API-06: Owner-level Analysis-domain decisions before cross-repository contract design.
+- F-API-04: Owner decision on mandatory dual CAS.
+- F-API-05: bounded projection synchronization candidate, separate implementation authorization.
+- Frontend parity: bounded tranche complete; automated cross-repository contract test coverage remains an engineering maintenance concern.
+
+This independent review does not change source-level findings into runtime-proven facts. No tests or runtime reproductions were performed. DEV-TASK-027 remains In Progress / NOT READY to close; DEV-TASK-031 and DEV-TASK-036 remain inactive.
