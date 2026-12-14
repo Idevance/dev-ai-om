@@ -1626,3 +1626,102 @@ Evidence:
 - `crates/pm-mcp/src/tools.rs` blob `8c819a230c5bc279f2ae15b51df46c2bddffb6f2` — MCP argument types and tool implementations.
 
 No implementation, API, Migration, schema or test changes were made. DEV-TASK-027 remains In Progress.
+
+
+### Requirement Revision REST / confirmation / event / DTO contract audit — 2026-12-14
+
+**AI-PM source baseline:** Idevance/ai-pm master @ 44bd2be64838032f409708d817d80c7959c0ded3 (refreshed; unchanged). This is static source and test-source inspection only. No test command was run, no HTTP request was sent to a live service, and no database/runtime reproduction was performed.
+
+#### 1. Current REST contract
+
+The active Requirement REST adapter is apps/pm-api/src/pm_requirements.rs; its module header explicitly says it is a thin adapter over the unified pm_application::requirement service and that the old direct .../approve path and direct draft→approved transition are retired.
+
+Routes observed:
+- GET /v1/pm/projects/{project_id}/requirements
+- POST /v1/pm/projects/{project_id}/requirements
+- GET /v1/pm/requirements/{requirement_id}
+- POST /v1/pm/requirements/{requirement_id}/revisions (create draft)
+- PATCH /v1/pm/requirements/{requirement_id}/revisions/{revision_id} (update draft)
+- POST .../{revision_id}/submit
+- POST .../{revision_id}/confirm
+- POST .../{revision_id}/reject
+- Requirement lifecycle: withdraw, restore, archive.
+
+The write lifecycle is therefore draft → submit → confirm/reject, not direct approval. Submit is the Markdown/Git projection binding point. The REST handler first checks Requirement→Project visibility. Confirm/reject/lifecycle additionally pass the formal human-decision channel gate before calling the application service.
+
+#### 2. Request and response DTO facts
+
+- CreateRequirementRequest: required code and title; optional description, requirement_type, priority, markdown, basis_finding_ids. Creation inserts the Requirement and its first v1 draft in one application transaction; it does not approve it.
+- DraftRevisionRequest: required markdown; optional summary, basis_finding_ids. Update is draft-only; pending-confirmation revisions are frozen.
+- Submit: no request DTO/body fields are consumed by the handler; it changes the revision to pending_confirmation, writes the submitted audit action, commits that DB transaction, then calls the Git projection binder. A pending revision with no Git binding can be resubmitted to repair the interrupted binding step; a revision already bound cannot be submitted again.
+- ConfirmRevisionRequest: required expected_content_hash; both expected_row_revision and expected_current_revision_id are optional fields (serde(default) and Option).
+- RejectRevisionRequest: optional reason.
+- Requirement detail returns Requirement, revision history and Confirmation records; the revision DTO exposes exact revision ID/version/state, content hash and Markdown version reference.
+
+#### 3. Confirmation authority and transaction behavior
+
+The active confirm path is layered:
+1. REST handler: Requirement visibility check, then require_human_decision_context.
+2. Channel gate: accepts interactive (and off only in the explicitly restricted dev/test trust domain); rejects api_key/client-credential/service/unknown channels. It looks up the principal kind from the database and requires human.
+3. Application service: require_human repeats the database principal-kind check; the service then checks active Requirement lifecycle and owning-Team active human membership through ensure_governance_authorized.
+4. In one PostgreSQL transaction, it locks the Requirement and selected Revision, checks pending-confirmation state, requires a non-null Markdown version reference and matching content hash, changes prior approved Revision(s) to superseded, approves the selected Revision, moves current_revision_id, increments row_revision, inserts the requirement_confirmation(action='confirm') fact and writes requirement.confirmed audit. The transaction commits these database changes together.
+
+Reject follows the same human/Team authority boundary and transaction pattern: pending→rejected, immutable requirement_confirmation(action='reject', reason), and requirement.revision_rejected audit. It does not move current_revision_id.
+
+The legacy domain command ProjectCommand::ApproveRequirementRevision still exists in the serialized command enum, but the executor dispatches it to an explicit refusal. It is not an alternative confirmation route. The inspected MCP registry exposes no Requirement confirmation tool.
+
+#### 4. Confirmed contract gap: CAS tokens are optional
+
+The service comments describe CAS as a dual-token guard, but the public DTO makes both concurrency tokens optional and the service only compares each token when it is Some. The API integration test's successful first confirmation sends only expected_content_hash and omits both tokens. The same test later proves that a stale expected_row_revision is rejected when supplied; it does not prove that the token is mandatory. No equivalent negative test was found for omitting expected_current_revision_id.
+
+Consequently the current contract is not an unconditional dual-token CAS. A caller can confirm a still-pending Revision using only its matching content hash even if the Requirement's current Revision moved after that draft was based. With two pending revisions based on the same prior current Revision, the later confirmation can supersede the first without detecting that its base has drifted if the caller omits both optional tokens. This is a static control-flow consequence, not a runtime reproduction or claim of an externally exploited issue.
+
+**Recommendation for domain-owner decision:** if stale-base protection is a mandatory invariant, make both expected tokens required in the REST contract (or define one explicit mandatory concurrency token with equivalent semantics), and test missing-token rejection plus two pending sibling revisions confirmed out of order. If optional tokens are intentional for compatibility, document that the hash protects content identity only and does not protect the Requirement's current-pointer/base revision from drift.
+
+#### 5. Audit versus Outbox event contract
+
+The Requirement application service writes dot-separated actions to governance.audit_log (for example requirement.created, requirement.revision_drafted, requirement.revision_submitted, requirement.confirmed, requirement.revision_superseded, requirement.revision_rejected, and lifecycle actions). The REST integration test asserts several of these audit actions.
+
+Separately, crates/pm-application/src/outbox.rs registers PascalCase event types RequirementCreated, RequirementRevisionSubmitted, RequirementConfirmed, RequirementRevisionRejected, RequirementSuperseded, RequirementWithdrawn, RequirementArchived, and RequirementBasisChanged. Every one currently has has_handler=false and enabled_by_default=false; producer text is explicitly a placeholder such as requirement.rs（留位）. The Requirement service contains no OutboxAppend production call for these transitions. Since the outbox catalog forbids production when has_handler=false, these entries are reserved catalog declarations, not active event contracts.
+
+Therefore the existing audit record does not imply that a downstream consumer receives a Requirement lifecycle event. The current Requirement write lifecycle has transactional database audit evidence, but no active outbox event publication for downstream notification/orchestration. This is an implementation gap against the registered event-family intent; it does not mean the audit log is missing.
+
+#### 6. Test-source coverage (not execution evidence)
+
+apps/pm-api/tests/pm_requirement.rs contains source coverage for:
+- create→draft→submit→confirm, current pointer movement, Confirmation row and audit vocabulary;
+- incorrect content hash → 409;
+- duplicate confirmation replay → 409;
+- a stale expected_row_revision → 409 when supplied;
+- second approved revision superseding the first;
+- reject terminal behavior and rejection reason;
+- non-member write → 404;
+- AI principal calling the application confirmation service → Forbidden.
+
+Coverage limitations observed in that test file:
+- no assertion that either concurrency token is required;
+- no stale expected_current_revision_id negative case;
+- no sibling pending revisions confirmed out of base order;
+- no assertion that Requirement transitions produce outbox rows (the current code does not call the outbox port);
+- the AI-principal case calls the application service directly; the REST channel gate is established by source inspection, not by that case;
+- no test was executed during this audit.
+
+#### 7. Findings and migration implications for Requirement-first architecture
+
+1. The current Requirement Revision REST contract already gives stable Requirement ID + exact Revision ID/version, approved state, content hash, Git Markdown version reference, and an append-only confirmation fact. These are usable primitives for direct Requirement Revision pinning in TaskPlan.
+2. Confirmation must be treated as the point at which a specific Requirement Revision becomes normative. TaskPlan must capture that exact Revision ID; it must not later resolve through current_revision_id or a mutable Requirement pointer.
+3. The optional CAS fields need a domain/API contract decision before TaskPlan planning relies on the guarantee that the approved Revision was based on the current Requirement state at confirmation time.
+4. Requirement event catalog entries are placeholders. If downstream planning, notifications or change orchestration depend on Requirement lifecycle events, an authorized future implementation needs a real producer and handler contract; do not treat audit actions as a substitute.
+5. The legacy command DTO should remain clearly marked as refused/deprecated until its wire compatibility and removal policy are decided; it must not become a second approval authority.
+
+#### Evidence (all AI-PM source refs at the pinned HEAD)
+- apps/pm-api/src/pm_requirements.rs blob 6665cdd49e1c5870ec30a18995ac0a1c5628e6e6 — routes, DTO adapter, visibility and formal decision channel calls.
+- crates/pm-application/src/requirement.rs blob 57cf279321673cc5133e06515795cdd4a616a665 — request DTOs, create/draft/submit/confirm/reject service and audit writes.
+- apps/pm-api/src/support.rs blob a6ca2b9a847a1cf9c5809d212814b99b4d2bfaab — trusted human-decision channel gate.
+- crates/pm-application/src/approver.rs blob 8b7e9e8272f038e20de018c6e8cda300f45190a3 — owning-Team human membership authorization.
+- crates/pm-application/src/outbox.rs blob e00ef3caebfccb54dc6f8d00ebbd0e5413270a2e — reserved Requirement event catalog entries and disabled production rule.
+- crates/pm-domain/src/command.rs blob 18d32f9f5dff61e16a9a5dabb739258b4d50e504 — legacy ApproveRequirementRevision command DTO.
+- crates/pm-application/src/command_executor/executor.rs blob 35e80e932c3970edb4dc899bff981586ce22ced — legacy command explicitly refused.
+- apps/pm-api/tests/pm_requirement.rs blob 180f9ea7688d1e534a955eee3ffb3f06e8d1b47f — REST lifecycle and guard test source.
+
+No code, API, Migration, schema, test or database changes were made. DEV-TASK-027 remains In Progress; this addendum does not authorize implementation or close the task.
