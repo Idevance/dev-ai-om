@@ -55,6 +55,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [Cross-Repository Domain Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
 - [AI-PM PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) — static baseline at ai-pm master `1e85c77d`; records implemented domains and target gaps without claiming E2E acceptance.
 - [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md) — pinned-baseline ownership and consumer trace.
+- [API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) — pinned to AI-PM `44bd2be6`; records Run Revision context bypass, RepoImport cancellation/idempotency mismatch, Analysis Run status-writer split, optional CAS tokens, Work Item projection gaps and Analysis Report linkage/revision decisions. Frontend SDK parity remains open.
 
 ## Dogfooding objective — validate the development-management method
 
