@@ -7,7 +7,7 @@
 - Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——当前仅授权 (a) OR-03 V0.1→V0.3 有界设计修订及 AI-PM callback/Inbox 逻辑契约文档；(b) SEM 运行时能力核查报告的只读证据归档/引用。Phase A/B、协议草案适用边界、`dispatch_fence_id` 持久化要求和事件序列映射已由 Owner 作出设计处置。不得修改代码、API、Schema 或迁移。**运行时前置约束（EA-2，DEV-REVIEW-027 §7）**：SEM V1 运行时从不分配 `binding_epoch`/`runner_id`（`identity_ports.rs@02368f8f` L301-305 自述"派发通道延期 SEM 2.0，执行↔Runner 绑定在 V1 中不存在"；`runner_api.rs@b3d0ecbc` L718 恒 `None`；迁移 0001 L24 "本批恒 NULL"），现有释放路径实际只走 unbound-fenced 分支（`execution_api.rs@07022357` L365-371），bound+epoch-match 分支不可达。因此 OR-03 的 **bound 释放完成谓词（release_id+binding_epoch+Runner 进程证据）在 SEM 派发/绑定通道（SEM 2.0）落地前没有运行时载体**；OR-03 设计与任何后续实现排期必须把该通道列为显式前置依赖。
 - Last Updated: `2026-12-13`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2 历史版本](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（历史版本）；[OR-03 V0.3](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（当前 Proposed 修订版）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
+- Execution Links: [OR-03 V0.1](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.1.md)（历史提交）；[OR-03 V0.2 历史版本](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.2.md)（历史版本）；[OR-03 V0.3](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.3.md)（当前 Proposed 修订版）；[SEM V1 核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)
 - Result Directory: `result/DEV-TASK-058/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: SEM `main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`; `execution_api.rs@07022357`; `execution_api` tests `0c6c01ec`; event schema draft `83664b08`; protocol draft `f7b96d5d`; D-05 draft `2fcbce88`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`
@@ -65,9 +65,9 @@ Implement SEM's opaque cleanup relay and authoritative bound/unbound release-com
 
 ## 8. Authorization boundary
 
-- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.2 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
+- Authorized actions（2026-12-13 Owner 指示后的当前边界）: **仅限文档规格工作 + 只读取证**——(a) OR-03 V0.3 有界设计修订；(b) AI-PM callback/Inbox 的逻辑职责、持久化、去重、冲突、排序、缺口、重放与 ACK 规则文档；(c) 对 SEM pinned commit 的源码能力证据引用。不得修改代码、API、Schema、迁移或任何已确认基线 blob。
 - Prohibited actions: implementation, source changes, API/DB schema changes or migrations, test execution, tests that mutate filesystems, host operations, physical cleanup, protocol freeze, external notifications, agent assignment/dispatch, PR merge, release and deployment unless separately authorized in writing. R-2 Windows/Linux 平台探针不被授权（Owner 2026-12-13）。
-- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 V0.2 design and logical callback/Inbox documentation only.
+- Authorization source: Owner statement on 2026-12-12 that V1.3/WS-0 decisions may serve as the formal implementation design baseline and that follow-up Tasks should be created; Owner decision DEV-DECISION-PACKAGE-007 §8.1 bounding this Task to OR-03 bounded design revisions (currently V0.3) and logical callback/Inbox documentation only.
 - Stop conditions: No exact release correlation; process-empty evidence missing or unauthenticated; ACK conflated with completion; relay loses issuer identity; EA-2 的 SEM 派发/绑定通道依赖未在设计文档中显式化前，OR-03 设计不得宣称 bound 路径可实现。
 
 ## 9. Execution and evidence
