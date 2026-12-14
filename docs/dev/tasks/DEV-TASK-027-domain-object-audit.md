@@ -1358,3 +1358,28 @@ These are representable cross-reference combinations at the database layer. They
 - Test sources were inspected, not executed. No SEM server contract was fetched in this tranche, no success state was injected, and no Task rework/new-Run attempt was reproduced.
 
 **Disposition:** bounded source search did not locate a production Delivery Run success terminal writer after the local executor path was removed. The SEM mapper has no success action, and delivery/review submission paths inspected do not finalize the Delivery Run. This is a high-priority independent-review candidate, not yet a final product-contract verdict. The reviewer must trace the SEM server's authoritative success signal and reproduce submit → review → changes_requested → new Delivery Run on disposable PostgreSQL before any correction is proposed.
+
+
+### Partial Task Plan materialization can omit dependency edges — 2026-12-14
+
+**Exact AI-PM source baseline:** `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Source path and invariant
+
+- `crates/pm-application/src/task_plan.rs` (blob `2f97f26628025cc7e419e79628eb57c2a31bd3f`) exposes `MaterializeRequest.task_keys: Option<Vec<String>>`; its documented contract explicitly allows materializing only a selected subset of an approved revision.
+- `validate_plan_tasks` requires every `depends_on` key to reference an earlier task in the full revision. This validates the proposed graph, not the selected subset's materialization closure.
+- `materialize_plan` builds `key_to_task` from tasks already materialized for the revision, then loops only over `selected` tasks. When inserting a selected task's dependency edges, it inserts an edge only if `key_to_task.get(dep)` returns a Task ID. If the upstream task is in the approved revision but is neither already materialized nor selected in this call, the lookup returns None and the code silently skips the edge. No error or deferred-edge record is produced.
+- `prepare_handoff` in the same module counts incomplete upstreams by joining only persisted `delivery.task_dependency` rows. It does not re-read the approved plan revision's `depends_on` graph or compare persisted edges against that graph. Therefore a skipped edge is invisible to the handoff gate.
+- This is not limited to a theoretical malformed plan: a valid plan with A first and B depending on A, materialized with `task_keys=[B]` while A is not yet materialized, creates B without A→B. B can then pass the dependency portion of `prepare_handoff` once it is otherwise made ready. If A is materialized later, the existing-B branch skips it and does not backfill the missing edge. This consequence follows from the inspected control flow; no runtime reproduction was performed.
+
+#### Test coverage
+
+- `crates/pm-ai/tests/plan_decomposition.rs` (blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12`) has the full-chain test `full_chain_plan_approve_materialize_ready_handoff`: it materializes all tasks (`task_keys: None`), asserts the two expected dependency rows, and verifies a downstream Task is blocked when its persisted upstream is incomplete.
+- The inspected test file has zero `task_keys: Some(...)` calls. Its handoff assertions cover a Task with no upstream and a Task whose dependency edge exists; they do not cover a dependent-only subset, later upstream materialization, or plan-graph versus persisted-edge parity.
+- Test source inspected only; no test suite was run.
+
+#### Disposition
+
+**Confirmed source-level correctness gap:** partial materialization can omit a required dependency edge, and the handoff gate trusts the incomplete persisted edge set. This can allow a selected downstream Task to reach execution before its declared upstream Task is materialized/completed. The exact behavior should be reproduced by the independent reviewer on disposable PostgreSQL.
+
+No code, migration, test, API or runtime changes were made. A fix requires a separately authorized implementation task. Candidate design choices (not selected here): reject a selected subset whose required upstreams are not yet materialized; materialize the dependency closure; or persist unresolved plan-level dependency edges and reconcile them before readiness/handoff. Do not choose among these during this audit.
