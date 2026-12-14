@@ -60,6 +60,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md) — independent source-level review; confirms the mismatch set and records the WP-3 handler correction. Not Task acceptance.
 - [Work Item Status Projection Audit](../../capabilities/audits/DEV-TASK-027-WORK-ITEM-STATUS-PROJECTION-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: Requirement/ADR lifecycle projections are missing; Task/Issue/Risk/Blocker paths are wired. No tests executed.
 - [RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: mid-flight cancellation and cross-writer terminal-state races; initialization-operation release gaps; proposed-import/project-close interaction; Analysis Report gate-error swallowing and unwritten `cancelled` state. No tests executed.
+- [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md) — revalidates the prior TaskPlan baseline-gate bypass, partial dependency materialization and split approval transaction at AI-PM `44bd2be6`; also rechecks the 12-table migration PK/FK gap. Pending independent adversarial review; no tests executed.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -1837,3 +1838,17 @@ Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
 - [x] Record findings in [DEV-TASK-027 RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md).
 
 This tranche records source-level findings only. Runtime race reproduction, remediation, Task acceptance and any implementation authorization remain out of scope.
+
+
+## Targeted audit progress — TaskPlan current-baseline revalidation (2026-12-14)
+
+Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+- [x] Re-fetch current TaskPlan create / approval / materialization service paths and REST adapters.
+- [x] Revalidate frozen-baseline admission against the direct Plan creation and materialization paths.
+- [x] Revalidate subset materialization and dependency-edge insertion behavior.
+- [x] Revalidate the TaskPlan / DesignApproval transaction boundary.
+- [x] Re-fetch migrations 0010/0011 and count their table / PK / FK declarations.
+- [x] Inspect current TaskPlan integration-test sources without executing them; identify missing adversarial cases.
+- [x] Publish [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md).
+- [ ] Independent adversarial review of TP-CUR-01…04 is pending; no runtime reproduction or remediation is authorized.
