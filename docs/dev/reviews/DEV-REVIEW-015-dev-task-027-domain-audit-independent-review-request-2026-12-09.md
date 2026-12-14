@@ -952,7 +952,7 @@ Authorization remains strictly read-only:
 - Do not change DEV-TASK state, merge, release or deploy.
 - The independent result may be committed only to `Idevance/dev-ai-om` after review.
 
-This review covers §46 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+This review covers §45 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, or activate DEV-TASK-031 / DEV-TASK-036.
 
 ## 46. 2026-12-14 Document Processing lifecycle / worker concurrency — independent adversarial review
 
@@ -988,4 +988,4 @@ For each finding provide PASS / PARTIAL / FAIL / NOT VERIFIED, exact source path
 - Do not modify AI-PM or any implementation repository.
 - Do not change DEV-TASK-027 or any other Task state; do not create implementation tasks, branches or PRs.
 - Write the independent result as a new Markdown file in `Idevance/dev-ai-om/docs/dev/reviews/` and commit/push only that review document to `dev-ai-om` main.
-- This review covers §45 only. It does not accept DEV-TASK-027 and does not authorize remediation.
+- This review covers §46 only. It does not accept DEV-TASK-027 and does not authorize remediation.
