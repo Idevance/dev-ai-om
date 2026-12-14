@@ -692,3 +692,24 @@ Required checks:
 5. Verify whether the existing-task prompt context should be scoped to the current Plan; inspect actual prompt and output handling, including preservation of human edits.
 6. Reconcile the named `plan_lifecycle_and_resplit_preserves_materialized` test with its actual body. Determine which resplit behaviors it does and does not test; inspect any other test files for real `decompose` invocation and add/update/remove coverage.
 7. Report exact source/test evidence and any runtime results. No implementation or schema/API changes are authorized.
+
+
+## 36. TaskPlan / Requirement Revision provenance and Requirement-first target
+
+Independently review the 2026-12-14 addendum in DEV-TASK-027, “TaskPlan / Requirement Revision provenance and Baseline-to-Requirement transition”. The Owner has confirmed the target direction: Requirement and its human-confirmed Revision are the normative need; a Requirement may exist without a WorkPackage/TaskPlan; planning later selects one or more confirmed Requirement Revisions. An independent ImplementationBaseline is not required as the normative requirement layer or mandatory intermediate. This is a target architecture decision, not a claim that existing source code has already removed Baseline.
+
+Required independent checks:
+1. Refresh and pin the current AI-PM default-branch HEAD; re-check the addendum's source blobs if HEAD differs from 44bd2be64838032f409708d817d80c7959c0ded3.
+2. Verify that plan.task_plan and plan.task_plan_revision have no direct structured Requirement / Requirement Revision association and that current TaskPlan creation/decomposition is driven by source_baseline_id.
+3. Trace design.design_requirement writes: verify same-tenant/project Requirement ownership, exact Requirement Revision ownership, approved-state requirement, and draft-only link mutation. Confirm its missing FK constraints and assess whether the application checks fully cover both endpoints and revision ownership.
+4. Verify freeze_baseline snapshots exact Requirement/Revision pairs into JSON and identify which other kinds of context are mixed into that same payload (Design Revisions, ADRs, scope, acceptance, repositories, readiness).
+5. Verify TaskPlan decomposition consumes the Baseline snapshot and Design Revision content, and that the TaskPlan Revision itself does not persist normalized Requirement references.
+6. Verify materialization writes plan_revision_id, plan_task_key and implementation_baseline_id but does not create delivery.task_requirement rows. Compare with the ordinary Task↔Requirement write path and inspect whether any other materialization writer supplies those links.
+7. Confirm the semantics and integrity of delivery.task_requirement: exact Requirement Revision pinning, Requirement/revision ownership, project/tenant constraints, and whether the relation can represent a Task implementing multiple Requirements.
+8. Assess the recommended Requirement-first target without assuming one Requirement per Plan or one Requirement per Task. A Plan may span multiple confirmed Requirements; a Task should link only the Requirements it actually contributes to. Do not copy every Plan-level Requirement to every Task without an explicit mapping.
+9. Classify existing Baseline fields before proposing removal: normative Requirement references, Design/ADR context, implementation scope, acceptance, repository snapshot and derived readiness metadata. Do not simply rename the Baseline object to Requirement or delete all payload fields as one operation.
+10. Check historical pinning: later Requirement revisions must not silently rewrite the Requirement Revision selected by an approved TaskPlan Revision or already materialized Task. Report the required lifecycle behavior and any missing enforcement separately.
+11. Inspect tests for Requirement revision changes between planning, approval, materialization and handoff. Clearly distinguish test-source presence from executed tests and runtime reproduction.
+12. Report exact source SHA/blob evidence, persistence constraints, API/DTO coverage, tests executed (if authorized), and unresolved domain decisions. No implementation, migration, schema or API changes are authorized by this review request.
+
+This review must assess conformance to the confirmed Requirement-first target, not treat the current Baseline-driven implementation as the target to preserve. No source changes are authorized.
