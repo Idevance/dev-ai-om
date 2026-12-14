@@ -386,3 +386,20 @@ Required independent checks:
 
 Author-side disposition: Outbox has meaningful at-least-once, retry, replay and selected idempotency behavior, but version enforcement, no-handler dispatch verification, claim-error observability and universal event-family replay coverage remain gaps. The author performed static inspection only in this tranche; no test execution is claimed.
 
+
+
+## 17. Additional evidence tranche — relationship integrity (2026-12-14)
+
+The author added a static DDL/application-source reconciliation against `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. Exact findings are in DEV-TASK-027 under “Relationship integrity verification — Task dependency, Requirement pinning, Milestone and WorkObjectEntry”. The active migration directory is a squashed baseline plus subsequent numbered migrations; use `0001_baseline.sql` for the baseline Delivery tables and `0051_pa05_work_item.sql` for WorkObjectEntry.
+
+Required independent checks:
+1. Verify Task dependency primary/unique/self-edge constraints and both same-Project endpoint FKs, plus the Tenant→Project anchor. Confirm the database does not enforce transitive acyclicity.
+2. Independently trace `task_dependency.rs` graph-lock acquisition, recursive-CTE cycle check, insertion transaction and terminal/unlock paths. Inspect concurrency tests; do not treat source comments or test names as executed evidence.
+3. Verify `task_requirement` PK/FKs and confirm that exact Requirement Revision ownership and same-Project scope are enforced while multiple revisions of one Requirement per Task remain physically possible.
+4. Verify the Requirement current-revision composite FK and distinguish pointer ownership from the separate approval/current-state write protocol.
+5. Verify Task→Milestone nullable single composite FK and preserve the owner's instruction not to redesign Milestone in this audit.
+6. Verify WorkObjectEntry relation DDL: source/target endpoint FKs are by item ID, Tenant FK is independent, and there is no composite constraint proving both endpoints belong to the relation Tenant. Inspect every production writer and API exposure before classifying exploitability.
+7. Independently verify `add_relation()` endpoint validation and all callers. The author's bounded search found Task creation wiring as the only production call site and did not reproduce a cross-tenant write; report schema integrity and reachable application exposure separately.
+8. Do not impose Task dependency DAG rules on generic WorkObjectEntry relations without per-relation semantic justification. Confirm WorkPackage typed relations remain absent at the pinned baseline.
+
+Author-side disposition: Task dependency cycle safety is application-transaction-enforced; Requirement revision and Milestone ownership are database-enforced; WorkObjectEntry relation Tenant consistency is not database-enforced and the inspected application helper does not compare endpoint tenants. This is a static finding, not a runtime exploit reproduction. No implementation is authorized.
