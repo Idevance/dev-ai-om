@@ -14,7 +14,7 @@
 
 OR-03（Owner 已批准）要求：保留 legacy `sem_released_at` 的 Platform 释放请求处置语义不变；另建一条独立的权威 SEM 释放完成证据投影。本文给出该投影的设计（数据模型、谓词、生命周期、排序与 ACK 规则），供 Owner 审查；实现、Schema 迁移与 wire 冻结均不在本设计内，需各自单独授权。
 
-本文不改变 OR-01…OR-09 语义，不触碰 V0.2/V0.3/V1.3.1 已确认文本；所有引用以精确 blob 为准。
+本文不改变 OR-01…OR-09 语义，不修改已确认的 WS-0 跨仓契约 V0.3 与 V1.3.1；OR-03 V0.2 是本文的历史版本，不作为独立确认基线。所有引用以精确 blob 为准。
 
 ## 2. 六类释放事实（必须可区分）
 
@@ -60,7 +60,7 @@ OR-03（Owner 已批准）要求：保留 legacy `sem_released_at` 的 Platform 
 | `variant` | 请求记录 | `bound` / `unbound`（与谓词分支一一对应） |
 | `binding_epoch` | SEM 事件（bound 必填） | bound 路径 |
 | `dispatch_fence_id` | SEM 事件（unbound 必填） | unbound 路径 |
-| `sem_event_id` / `producer_stream_id` / `producer_sequence`（SEM execution stream 对应 `execution_event_sequence`） | SEM 事件 envelope | 排序与去重；流 incarnation 与序列值分离 |
+| `sem_event_id` / `execution_event_sequence` | SEM 事件 typed payload | SEM execution lifecycle sequence，scope 为 exact `execution_id`；独立连续性验证 |\n| `producer_stream_id` / `producer_sequence` | 通用事件 envelope | Inbox producer-incarnation sequence；独立去重/排序/gap 验证 |
 | `sem_event_digest` | 事件规范摘要 | 冲突检测（同 ID 异 digest = 冲突，安全审计事件） |
 | `runner_evidence_ref/digest` | bound 时 Runner 证明引用 | 可空；unbound 恒空 |
 | `received_at` + Inbox 提交引用 | AI-PM | 先提交后 ACK 的持久化凭证 |
@@ -122,7 +122,7 @@ EA-2（DEV-REVIEW-027 §7）：SEM V1 运行时从不分配 `binding_epoch`/`run
 - SEM 的 unbound terminal event 必须关联 exact `release_id`、`execution_id` 和持久化 `dispatch_fence_id`；请求受理或 `release_log` 本身仍只是 F1，不是 F5。
 - AI-PM 仅在 authenticated producer、事件身份/摘要、stream incarnation/sequence、exact request correlation 全部验证后，才可将 F5 事实写入独立不可变投影。
 - Inbox durable commit 必须先于成功 ACK。重复 ID + 相同 producer + 相同 digest 幂等；同 ID 异 digest 或 producer 不一致为冲突；序列缺口不得越过确认，必须 buffer/replay/reconcile。
-- SEM execution event sequence 按 execution scope 单调；跨仓逻辑 envelope 以 V0.3 的 `producer_stream_id` + `producer_sequence` 表达同一排序事实。stream incarnation 与 sequence 分离；不得出现双重排序权威。
+- `execution_event_sequence`（SEM execution scope）与 `producer_stream_id`/`producer_sequence`（通用 Inbox scope）是两个独立序列域；事件必须同时保留并分别验证，不得互相映射、替代或比较跨 scope 数值。
 - 缺事件、缺 fence、身份不匹配、digest 冲突、序列缺口、投递不确定或 Inbox 不可用时，均不得生成完成投影；资源保持 Held / NotEligible。
 - `sem_released_at` 保持旧语义，资格门只读取新投影。任何兼容扫描不得把旧字段提升为 F5。
 
@@ -170,6 +170,10 @@ V0.2 §5 中“跨仓 envelope 表达同一排序事实”的表述不准确，�
 
 Phase A 仍是 unbound 端到端路径，但它的验收前提增加：派发 fence 具有可证明的线性化生效点、全派发入口覆盖、无迟到派发证明，以及 SEM execution stream 与 producer Inbox stream 双层连续性证明。当前 SEM V1 不具备上述完整 runtime carrier；本节是逻辑设计候选，不是实现事实，也不代表 Phase A 已可实施。
 
+## 10. 证据局限
+
+本设计基于对 sem `main@73e64369` 与 ai-pm `master@3414acda` 的定向只读取证（精确文件/blob/行号见配套核查报告）；非全仓审计；未执行任何测试、探针或主机操作；草案/schema 引用以 `f7b96d5d`/`83664b08` blob 为准，两者均为非规范性草案，其内容不因被本设计引用而升格为规范。
+
 ## 11. V0.3 预审处置与未决门
 
 - V0.2 的“`execution_event_sequence` 映射为 `producer_sequence`”已撤回；两者现为独立序列域，须双重保存与验证。
@@ -177,7 +181,3 @@ Phase A 仍是 unbound 端到端路径，但它的验收前提增加：派发 fe
 - 本轮为协调方预审，不是 DEV-REVIEW 独立审查。独立审查者必须审查 V0.3 精确 blob，并覆盖上述 fence 与双层序列语义。
 - 尚未选择 fence 存储/锁/事务实现、stream 注册 wire、watermark 编码、签名/relay attestation 算法或 callback endpoint；这些仍属后续设计/协议冻结门。
 - Owner 仍需对 V0.3 精确 blob作 ACCEPT / ACCEPT WITH CHANGES；当前 Owner 对 V0.1 的五项处置不自动等于接受 V0.3 新增的 fence 证明和双序列约束。
-
-## 10. 证据局限
-
-本设计基于对 sem `main@73e64369` 与 ai-pm `master@3414acda` 的定向只读取证（精确文件/blob/行号见配套核查报告）；非全仓审计；未执行任何测试、探针或主机操作；草案/schema 引用以 `f7b96d5d`/`83664b08` blob 为准，两者均为非规范性草案，其内容不因被本设计引用而升格为规范。
