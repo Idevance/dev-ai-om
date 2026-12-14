@@ -578,7 +578,7 @@ This tranche is static source evidence only; no runtime tests were run here and 
 - [x] Record current state and lifecycle evidence in [DEV-TASK-027 Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md).
 - [ ] Independently reproduce the in-flight RepoImport cancellation race candidate: final draft_ready, proposed and post-approval applied/rejected updates are not all guarded against a concurrent cancelled state.
 - [ ] Add deterministic race tests only after separate implementation authorization; current cancellation test covers cancel-before-worker-start, not cancellation after worker passes initial status check.
-- [ ] Reconcile remaining Integration same-tenant cross-Project FK gaps (repo_import.analysis_run_id, job.event_id/project, repo_analysis_report repository/project).
+- [x] Reconcile Integration same-tenant cross-Project FK gaps (repo_import.analysis_run_id, job.event_id/project, repo_analysis_report repository/project) — source/DDL/write-path findings recorded in the 2026-12-14 tranche below; constraints remain gaps, not fixed.
 
 
 ### 2026-12-09 Issue / Risk / Blocker / Task Revision / Project Goal schema tranche
@@ -1154,3 +1154,57 @@ These are representable cross-reference combinations at the database layer. They
 - The public Checkpoint MCP entry is the concrete gap to prioritize for independent reproduction and scope validation. Execution-authorization's optional Interaction ID and all other internal tuple writers remain defense-in-depth review items unless a public mismatched path is demonstrated.
 
 **Disposition:** static DDL/source/test-source audit only. No tests were executed, no mismatched row was inserted, and no source/schema/API code was changed. No implementation is authorized by this audit update.
+
+
+### Integration same-tenant cross-Project relationship reconciliation — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Active migration sources checked
+
+- `migrations/0001_baseline.sql` (blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`) contains the current squashed-base DDL for `integration.repo_import`, `integration.job`, `integration.inbound_event`, `ai.analysis_run` and `integration.project_repository`.
+- `migrations/0023_repo_analysis_report.sql` (blob `246a54bec2f2b51260c7bb99897ce08fd1b8ad4f`) creates `integration.repo_analysis_report`.
+- `migrations/0024_analysis_report_run_mode.sql` (blob `7045184b1c6d178a56c33bc280baae1cc061da96`) adds `run_mode/since_commit`.
+- `migrations/0026_projc_formal_chain.sql` (blob `b878e59aa8a8fd6f8f6f818ca7a2fced7c303851`) adds `projc_source_id`; it does not add a Project/Repository composite FK.
+- `apps/pm-api/src/main.rs` invokes `sqlx::migrate!("../../migrations")`, so these numbered SQL files are in the compile-time migrator input. The separate open migration-ledger reconciliation remains: §0.2 does not yet enumerate the current active files 0023–0062 and must not confuse reused new-chain numbers with old-chain historical labels.
+
+#### DDL relationship findings
+
+1. **`integration.repo_import.analysis_run_id`**
+   - `repo_import` has `UNIQUE(project_id,id)`, `UNIQUE(tenant_id,id)`, and `UNIQUE(tenant_id,project_id,id)`; its project is bound to tenant by `(tenant_id,project_id)`.
+   - Its analysis-run FK is only `(tenant_id,analysis_run_id) → ai.analysis_run(tenant_id,id)`.
+   - `ai.analysis_run` separately has `UNIQUE(project_id,id)`, `UNIQUE(tenant_id,id)`, `(tenant_id,project_id) → core.project`, and `(project_id,event_id) → integration.inbound_event`.
+   - Thus the current FK proves same Tenant but not same Project. A `repo_import` in Project A can structurally reference an Analysis Run in Project B of the same Tenant.
+
+2. **`integration.job(project_id,event_id)`**
+   - `job` has separate FKs `(tenant_id,event_id) → inbound_event(tenant_id,id)` and `(tenant_id,project_id) → core.project(tenant_id,id)`.
+   - `inbound_event` has `UNIQUE(project_id,id)`, but `job` has no composite `(project_id,event_id)` FK. The two existing FKs prove same Tenant and that both rows exist, not that the event belongs to the job's Project.
+
+3. **`integration.repo_analysis_report(project_id,repository_id)`**
+   - Active migration 0023 gives separate single-column FKs: `tenant_id → core.tenant(id)`, `project_id → core.project(id)`, and `repository_id → integration.project_repository(id)`. `intake_id` is unique but has no FK in this migration.
+   - `project_repository` already exposes `UNIQUE(project_id,id)` and `UNIQUE(tenant_id,project_id,id)`; the report table does not use either composite key.
+   - Consequently, a report row can structurally pair Project A with a Repository belonging to Project B; unlike the first two cases, the separate tenant FK also does not bind the report's Tenant to its Project/Repository.
+   - The 0024 and 0026 migrations do not close this relationship gap.
+
+#### Production writer and consumer reconciliation
+
+- `ingestion::submit_event` (blob `65165633c077b60055af4363c99c68f023278fd6`) inserts the inbound event and its `ai_analysis` job in one transaction, using the same `req.project_id` and the newly returned `event_id`.
+- `project_import::lifecycle` (blob `ee92e94225da287610e3ce1dd5bf7014e1b8b677`) inserts `repo_import_requested` and its `repo_import` job in one transaction, using the same `project_id` and returned event ID.
+- `job_queue::claim` (blob `47760472c8bb79c12aac1dd76b0cc95aea25d4bf`) joins `ai.project_ai_config` using `job.project_id`, then returns both `job.project_id` and `job.event_id`.
+- `Orchestrator::handle_ai_job` (blob `e32802c3dda9a49171c7a31a05867c6459816ed1`) calls `context::start_run(job.event_id)`; it does not pass `job.project_id`. `context::start_run` (blob `7ac03f8079e89015ee379bb618a2639fb347fcd5`) resolves the actual Project from `inbound_event` and loads that Project's config, but does not re-check `enabled` or `automation_mode`. Therefore a malformed same-Tenant job row pairing an enabled Project A with Project B's event can pass the queue's Project-A claim gate and proceed using Project B's event/config. This is a potential project automation-gate bypass if a mismatched row exists; no public mismatched writer was found and no runtime reproduction was performed.
+- The repo-import worker also resolves the Import from `job.event_id` but resolves the model provider using `job.project_id` (`apps/ai-pm-worker/src/main.rs`, blob `f51b6aa0f433449e680e1be07ac605a58ef63829`). A mismatched job row could therefore pair one Project's Import with another Project's model configuration. The normal lifecycle writer supplies matching IDs.
+- `project_import::propose_import` (blob `e118e5b018f2c46cb3eb3d2c9fe2bfddf362fbcb`) first loads the Import by `import_id + project_id`, resolves its inbound event by the same Project, creates `ai.analysis_run` with that Project/event, and updates the Import with that new Run in the same transaction. The ordinary write path therefore preserves same-Project lineage despite the weaker FK.
+- `repository::analyze_repository` (blob `1661adc6c6283a390bba63d33206eb286cce25ed`) loads the repository's Project/Tenant from `project_repository`, submits intake for that Project, and calls `analysis_report::ensure_for_intake` with the same Project/Repository and returned intake ID. `ensure_for_intake` (blob `dc66277c4f93036541b24c7b9a18f58629359a2e`) does not independently verify that the Repository or Intake belongs to the supplied Project; its normal caller derives those values consistently. Its `ON CONFLICT(intake_id)` replay path returns the existing report by intake ID without checking the supplied Project/Repository tuple.
+
+#### Tests and disposition
+
+- `crates/pm-infrastructure/tests/platform_schema.rs` (blob `038b912ba366fca460fb10d20c63498cc89d6ab6`) tests job uniqueness per `(event_id,job_type)`; it does not test a same-Tenant event from another Project.
+- `crates/pm-application/tests/i6b_db_constraints.rs` (blob `f003d78b63dfde75271999303a7a9ce5f1b84e9f`) tests RepoImport Source/Attempt and Discovery evidence Project constraints, but the inspected test set does not test `repo_import.analysis_run_id` cross-Project binding.
+- `apps/pm-api/tests/analysis_reports.rs` (blob `55db0608bcc5393ee436c6038d0878cf772ec615`) covers valid report creation, lifecycle, project-scoped list/detail and source linkage; the inspected suite does not attempt a report Project A + Repository B combination.
+- Test source was inspected, not executed.
+
+**Disposition:**
+1. All three requested Integration relationship gaps are confirmed at the DDL level; normal in-repository writers inspected here currently derive matching IDs.
+2. The `job` mismatch has a concrete downstream policy consequence because claim gates on `job.project_id` while the AI analysis path resolves its effective Project from `job.event_id`; classify as a static policy-bypass candidate conditional on a malformed row, not as an observed production exploit.
+3. `repo_import.analysis_run_id` and `repo_analysis_report.repository_id` are same-Tenant/cross-Project or broader integrity gaps, with ordinary writers currently preserving the intended relation.
+4. No source, migration, API, schema or runtime data was changed. No tests or cross-Project reproductions were executed. Any repair requires a separate authorized implementation task.
