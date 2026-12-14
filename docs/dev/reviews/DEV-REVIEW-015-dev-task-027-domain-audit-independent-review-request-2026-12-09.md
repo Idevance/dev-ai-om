@@ -920,7 +920,11 @@ This review covers §44 only. It does not independently review all earlier DEV-T
 
 ## 45. 2026-12-14 TaskPlan materialization / Work Item projection — independent adversarial review
 
-**Status: REVIEW REQUESTED — NOT A RESULT.** Review [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md) independently against Idevance/ai-pm master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §45 TaskPlan Work Item Materialization Independent Review Result](DEV-REVIEW-015-dev-task-027-taskplan-work-item-materialization-independent-review-result-2026-12-14.md) (commit `7ec13f8`, result blob `faf95008a954be28d210f0cde86b6a75cd0334b3`). All 6 original-report blob pins verified MATCH at `44bd2be6`; TP-WI-01's three sub-claims independently confirmed at source level (checks 1–4 and 6 PASS; full 49-trigger migration census added — only `tg_task_fill_code` touches `delivery.task`, code-fill only); checks 5 and 7 PARTIAL — registry-row absence is PA-05-designed eventual registration that self-heals at the first `apply_task_transition` (the designed flow's mark-ready step, a semantic no-op since `draft`/`ready` both map to `open`), while the `created` Activity entry and per-Task `task.create` audit are permanently missing with no backfill path. Runtime remains NOT VERIFIED. This closes §45 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
+
+Original review request (for provenance):
+
+Review [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md) independently against Idevance/ai-pm master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
 
 The audit's candidate finding TP-WI-01 is that TaskPlan materialization inserts delivery.task rows directly but does not reproduce the ordinary Task creation path's per-Task governance audit, core.work_item registration, or Work Item created activity.
 
