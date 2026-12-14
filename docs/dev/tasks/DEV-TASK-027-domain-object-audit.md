@@ -866,3 +866,38 @@ This is a static schema/write/read-path reconciliation at the pinned source base
 
 No acceptance criterion is marked complete by this bounded adapter inspection. Full registration/SDK compatibility, event consumer/replay coverage and independent review remain open. No API, MCP or source change was made.
 
+### Outbox replay / worker contract verification — exact source and test coverage (2026-12-14)
+
+**Source baseline refreshed:** Idevance/ai-pm master lookup returned 44bd2be64838032f409708d817d80c7959c0ded3 as the newest commit in the repository commit listing. Exact fetched blobs:
+- crates/pm-infrastructure/src/outbox_worker.rs — 7578ec703144cbb16040f72ebf98ed85ff45ee94
+- crates/pm-infrastructure/src/outbox.rs — b15f9e990ec9eab658734da0bed72ff208954375
+- crates/pm-infrastructure/src/outbox_handlers.rs — d6f5c0b2379d078c3a8b4ab42333cdc21c4a2477
+- crates/pm-infrastructure/tests/outbox_worker.rs — d8c70e1f2cdb5ad90e32fc7f87eee94e4c1d0afc
+- crates/pm-infrastructure/tests/outbox_handlers.rs — 5e00695cfea5ef13cbc28962b096cae13b3726d6
+- crates/pm-application/tests/outbox_ops.rs — c8bb790eaab401fa788493af7a84c72386246d9d
+- apps/pm-api/tests/outbox_ops.rs — 7a3c3518c3f6b9e7bf803c57a11ab800612f46cc
+
+#### Verified positive coverage
+
+- Outbox append uses tenant-scoped idempotency_key uniqueness; worker delivery is explicitly at-least-once and reclaims expired processing leases as the same event row.
+- claim increments attempts and returns persisted schema_version; failure applies exponential backoff and dead-letters at the configured attempt ceiling.
+- TaskReadyHandler tests cover active-Run redelivery and same-event replay after the previous Run is terminal, including no duplicate Run and no duplicate attempt-count increment.
+- RunCompletedHandler tests cover sequential and concurrent duplicate handling (one audit + one notification), and transaction rollback when notification insertion fails.
+- Shared worker assembly tests assert handler set equals the catalog's handled set; startup consistency tests reject an unknown registration and missing registered handler.
+- Application Outbox operation tests cover project-scoped dead-letter listing, replay to pending with attempts reset, refusal of cross-project/missing IDs, refusal of live events, and replayed RunCompleted notification idempotency.
+- REST Outbox tests cover project-scoped listing/replay, cross-project 404, live-event conflict, successful/failed replay audit and stats response.
+
+#### Verified gaps / limits
+
+1. **Persisted schema version is not enforced at dispatch.** ClaimedOutboxEvent contains schema_version; dispatch_once routes solely by event_type and invokes the handler without comparing the persisted version against the catalog/event contract version. A known event type with an unsupported version can therefore reach a handler. The inspected worker test file contains no unsupported-version case. This is a confirmed static control-flow gap and a confirmed missing test, not a runtime reproduction.
+2. **No-handler dead-letter branch lacks worker-level end-to-end coverage.** The worker has a branch that parks an event when no handler is registered, and registration consistency has unit coverage. The inspected outbox_worker.rs test file does not drive a persisted event through dispatch_once into that branch and assert dead-letter state/reason. Lower-level dead-letter mechanics do not substitute for this worker integration test.
+3. **Claim database errors collapse to Idle.** outbox::claim uses .fetch_optional(...).await.ok()?; SQL errors become None. dispatch_once then returns Idle, indistinguishable from no due event. The worker loop's dispatch-error warning/retry path is therefore not reached for claim SQL errors. This is a static error-observability gap; no runtime fault-injection was performed in this tranche.
+4. **Replay is a requeue operation, not a synchronous consume.** Application and REST tests explicitly assert pending after replay and do not wait for worker dispatch. End-to-end replay→dispatch→delivered is covered only where a dedicated worker/handler test drives the same persisted event through dispatch; the inspected generic Outbox ops replay test does not itself perform that full path. Keep these coverage claims separate.
+5. **At-least-once handler idempotency is uneven by event family.** The tests above prove selected TaskReady and RunCompleted cases only. They do not prove every active producer/consumer family is replay-safe or concurrent-safe. The prior 32-test runtime collection remains bounded to the named suites and exact test run recorded in the linked runtime evidence report; it is not universal event-family coverage.
+
+#### Audit disposition
+
+The Outbox has a functioning retry/replay foundation and meaningful idempotency/assembly tests. It does **not** yet have complete version enforcement, no-handler worker-path verification, claim-error observability or universal producer/consumer replay coverage. Do not describe it as fully replay-safe solely because the generic queue supports replay.
+
+This is static source/test inspection only. No test suite was executed in this tranche; no code, migration, configuration or runtime state was changed. Independent reproduction and review remain required.
+
