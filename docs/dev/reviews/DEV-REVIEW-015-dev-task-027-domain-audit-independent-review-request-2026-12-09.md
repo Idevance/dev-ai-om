@@ -585,3 +585,20 @@ Independent reviewer must verify:
 10. Inspect existing `sem_dispatch.rs`, `recovery.rs`, `acp06_07.rs`, `run_events.rs`, and `outbox_events.rs` tests. Author-side search found no SEM failure-convergence or ACP-07 cross-scope negative case in the inspected suites; test sources were not executed.
 
 Author-side limitation: static DDL/source/test-source inspection only. No SEM failure was injected, no mismatched authorization row was inserted, and no tests were run. No implementation is authorized by this audit update.
+
+
+## 29. Additional evidence — Delivery Run success after SEM migration (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Delivery Run successful terminal path after SEM migration — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Inspect the complete current `run_executor.rs` and confirm the local `finish_run` path was removed; identify any alternate Delivery Run success writer in all crates/apps, including dynamically selected or trait-based writers.
+2. Trace the actual SEM server success lifecycle and enumerate every possible terminal infrastructure state. Determine whether SEM reports a distinct successful completion state, whether it emits a callback/event outside the polled snapshot, or whether success is intentionally owned by a different command.
+3. Compare SEM's authoritative success signal with `classify_sem_state`; verify whether any current state is intentionally mapped to NoOp or `Released`, and whether mapping `Released` to failure is correct for the server contract.
+4. Trace `DeliverySubmitted` → Review Run → `changes_requested/completed/approval` and verify whether the associated Delivery Run is terminalized elsewhere. Do not infer that Task completion automatically ends its Delivery Run.
+5. On disposable PostgreSQL plus a test SEM adapter/server, reproduce a successful SEM execution through delivery submission and review. Inspect Delivery Run status, lease credentials, Run event, RunCompleted Outbox, active uniqueness and cleanup/release state.
+6. Reproduce `changes_requested` followed by the next authorized execution attempt. Verify whether the old Delivery Run remains active and whether a new Run can be created without violating the active-Run unique index.
+7. Keep the success-path question separate from the already recorded SEM MarkFailed defect; verify both success and failure convergence independently.
+8. Inspect current test suites for success state mapping, Run terminalization and rework/new-Run. The author found no such case in the inspected `sem_dispatch.rs`, `outbox_events.rs`, delivery submission, and review paths; test sources were not executed.
+
+Author-side disposition: source-level search found no Delivery Run success terminal writer in the inspected current repository, while SEM status mapping has no success action. This remains conditional pending verification of the SEM server contract and full writer enumeration. No implementation is authorized by this audit update.
