@@ -901,3 +901,37 @@ The Outbox has a functioning retry/replay foundation and meaningful idempotency/
 
 This is static source/test inspection only. No test suite was executed in this tranche; no code, migration, configuration or runtime state was changed. Independent reproduction and review remain required.
 
+
+
+### Relationship integrity verification — Task dependency, Requirement pinning, Milestone and WorkObjectEntry (2026-12-14)
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`. The active migration directory contains the squashed `0001_baseline.sql` plus subsequent numbered migrations; the Delivery table definitions below were read from the baseline dump, while PA-05 WorkObjectEntry DDL was read from active migration `0051_pa05_work_item.sql` (blob `<WORKITEM_MIGRATION_BLOB>`). Do not confuse the retired pre-squash migration chain with the current post-baseline incremental migrations.
+
+#### Task dependency graph
+
+- The baseline defines `delivery.task_dependency` with a primary key, unique edge key `(task_id, depends_on_task_id)`, a tenant/id unique key, and a self-edge CHECK.
+- Composite FKs bind both endpoints to `delivery.task(project_id,id)`; a further FK binds `(tenant_id,project_id)` to `core.project(tenant_id,id)`. Thus both endpoints must be in the same Project, and the Project anchors the Tenant. The database does not itself encode a transitive cycle prohibition.
+- Application code `pm-application/src/task_dependency.rs` implements cycle detection with a recursive CTE. It acquires a project-scoped transaction advisory graph lock before taking task row locks, then checks the graph and inserts the edge in the same transaction. This serializes graph mutations and terminal-triggered unlock evaluation for a Project. The code documents the lock-order invariant and the concurrency test suite is discoverable in the repository; this audit tranche did not execute those tests.
+- Disposition: same-project endpoint integrity and duplicate/self-edge prevention are database-enforced; DAG acyclicity is application-transaction-enforced, not a database constraint. Review the application lock/cycle path and its concurrency tests as a unit; do not describe the database schema alone as guaranteeing a DAG.
+
+#### Requirement Revision pinning and Milestone link
+
+- `delivery.task_requirement` primary key is `(task_id,revision_id)`; composite FKs bind Task and Requirement to the same Project and bind `(requirement_id,revision_id)` to the exact Requirement Revision. The schema therefore guarantees exact revision ownership and same-project scope, while allowing multiple revisions of the same Requirement to be attached to one Task. The writer/read projection mismatch is already recorded in the preceding Requirement reconciliation tranche and remains an explicit target-semantic decision, not an audit-time schema change.
+- Requirement current-revision pointer is a composite FK `(requirement.id,current_revision_id) → requirement_revision(requirement_id,id)`; this prevents pointing at another Requirement's Revision. The Revision state CHECK constrains vocabulary but does not by itself enforce one approved/current revision under every concurrent write path; the current pointer and confirmation/write transaction remain the authority path to inspect.
+- Task `milestone_id` is nullable and its composite FK `(project_id,milestone_id)` references `milestone(project_id,id)`. Milestone also has tenant identity anchored to Project. This is a same-project, zero-or-one Task→Milestone association; no many-to-many relation is present in this model. No Milestone redesign is proposed by this audit.
+
+#### WorkObjectEntry generic relation integrity
+
+- Active migration `0051_pa05_work_item.sql` defines WorkObjectEntry `core.work_item` and generic `core.work_item_relation`. The relation has a self-edge CHECK, relation-type/origin CHECKs, endpoint FKs by globally unique WorkItem ID, an independent Tenant FK, and unique `(source_item_id,target_item_id,relation_type)`.
+- Those FKs do **not** prove that the relation row's `tenant_id` equals the tenant of both endpoint WorkItems, nor that both endpoints share a tenant. This is a database-level integrity gap in the generic relation table. The inspected application `add_relation()` validates relation vocabulary, origin and self-edge, but does not itself load/compare endpoint tenants before INSERT. The only production call site returned by the bounded code search is Task creation wiring, which creates both WorkObjectEntry endpoints using the same resolved Tenant. Therefore this tranche identifies a defense-in-depth / future-writer risk, not a reproduced cross-tenant exploit or a confirmed exposed arbitrary-relation API.
+- Generic WorkObjectEntry relations have several semantics (`implements`, `supports`, `affects`, `blocks`, `derived_from`, `references`). No generic cycle constraint was found. Do not impose Task-dependency DAG semantics on all WorkObjectEntry relations; cycle rules must be defined per typed relationship semantics, if needed.
+
+#### Relationship audit disposition
+
+1. Task dependency: strong same-Project FK integrity; cycle prevention depends on application advisory-lock + recursive-CTE protocol and its tests.
+2. Task→Requirement Revision: exact Revision ownership and Project scope are DB-enforced; multiple revisions per Requirement per Task remain physically possible and require target semantic closure.
+3. Task→Milestone: same-Project nullable single FK; retain current Milestone design.
+4. WorkObjectEntry relation: endpoint existence and self-edge/duplicate checks exist, but endpoint Tenant equality is not DB-enforced; application writer validation is incomplete in the inspected function. No runtime cross-tenant reproduction was performed.
+5. WorkPackage typed relations remain absent from this source baseline; generic WorkObjectEntry relations are not a substitute.
+
+This is static DDL/application-source inspection. No test suite or database reproduction was run. No source, migration, schema, API or runtime state was changed. Independent review remains required.
