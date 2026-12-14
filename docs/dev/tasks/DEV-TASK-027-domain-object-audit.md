@@ -1852,3 +1852,19 @@ Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
 - [x] Inspect current TaskPlan integration-test sources without executing them; identify missing adversarial cases.
 - [x] Publish [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md).
 - [x] Independent adversarial review of TP-CUR-01…04 completed under [DEV-REVIEW-015 §44](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); result: [§44 TaskPlan Current-Baseline Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-taskplan-current-baseline-independent-review-result-2026-12-14.md). Findings TP-CUR-01…04 independently PASS; test-source coverage PARTIAL with FLOW-09 subset-test correction. Runtime reproduction and live-catalog verification remain NOT VERIFIED; no remediation is authorized.
+- [x] Trace TaskPlan materialization against the ordinary Task creation side-effect contract: direct Task INSERT, Task Revision, audit, Work Item registration and Activity Timeline; record source-level finding TP-WI-01 in [TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md).
+- [ ] Independent adversarial review of TP-WI-01 pending under [DEV-REVIEW-015 §45](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); no runtime reproduction or remediation is authorized.
+
+
+## Targeted audit progress — TaskPlan materialization / Work Item projection (2026-12-14)
+
+Source baseline: AI-PM master @ 44bd2be64838032f409708d817d80c7959c0ded3.
+
+- [x] Trace the ordinary Task creation transaction: Task row, initial Task Revision, task.create audit, Work Item registration and created Activity Timeline entry.
+- [x] Trace TaskPlan materialization's direct Task INSERT and all same-transaction side effects.
+- [x] Compare Work Item target allowlist, migration triggers and available self-heal helper; verify whether any automatic Task INSERT registration exists.
+- [x] Inspect TaskPlan integration/e2e test sources for Work Item and per-Task audit assertions; do not execute tests.
+- [x] Publish [TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md), recording TP-WI-01 as a source-level finding.
+- [ ] Independent adversarial review under [DEV-REVIEW-015 §45](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
+
+TP-WI-01 is not a Task lifecycle status-projection finding. The separate Task status synchronizer remains intact; this tranche concerns initial Work Item registration, created activity and per-Task audit parity for the Plan materialization writer. No implementation or runtime authorization is implied.
