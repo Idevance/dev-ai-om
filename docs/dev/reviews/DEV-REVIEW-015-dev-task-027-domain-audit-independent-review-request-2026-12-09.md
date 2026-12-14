@@ -403,3 +403,18 @@ Required independent checks:
 8. Do not impose Task dependency DAG rules on generic WorkObjectEntry relations without per-relation semantic justification. Confirm WorkPackage typed relations remain absent at the pinned baseline.
 
 Author-side disposition: Task dependency cycle safety is application-transaction-enforced; Requirement revision and Milestone ownership are database-enforced; WorkObjectEntry relation Tenant consistency is not database-enforced and the inspected application helper does not compare endpoint tenants. This is a static finding, not a runtime exploit reproduction. No implementation is authorized.
+
+
+## 18. Additional evidence tranche — complete MCP registration and frontend REST DTOs (2026-12-14)
+
+The author refreshed the contract audit against AI-PM master @ `44bd2be64838032f409708d817d80c7959c0ded3` and frontend main @ `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`. Exact blobs and findings are recorded in DEV-TASK-027 under “Complete MCP registration and frontend REST contract surface”.
+
+Required independent checks:
+1. Enumerate all `#[tool(name=...)]` declarations in `crates/pm-mcp/src/server.rs` and confirm the reported 26-tool set. Verify that no Requirement lifecycle/Owner or WorkPackage mutation tool is registered in that router.
+2. Verify `apps/pm-api/src/routes.rs` mounts the Streamable HTTP service at `/mcp` and the authenticated route wrapper covers the nested service.
+3. Distinguish the MCP knowledge confirm/veto tools from Requirement revision confirmation; do not treat them as interchangeable authority paths.
+4. Compare backend Requirement REST adapter/application DTOs with frontend `src/api/requirements.ts` and `src/api/requirement-read.ts` interfaces, including review queue, derived Requirement baseline and impact read models.
+5. Verify `@digua/contracts` exports only generated error/permission vocabularies and is not a generated REST DTO SDK. Confirm the backend/frontend repository search for an AI-PM OpenAPI artifact/generator and preserve the bounded-search limitation.
+6. Determine whether the handwritten REST DTO mirror has automated field-level contract tests; distinguish unit tests for frontend adapters from a complete Rust↔TypeScript compatibility matrix.
+
+Author-side disposition: MCP server registration contains 26 tools and no Requirement/WorkPackage lifecycle mutation tools; Requirement REST DTOs are mirrored by handwritten frontend TypeScript; the generated contracts package is limited to error and permission contracts. No OpenAPI-based generated REST DTO SDK was found in the inspected repositories. Treat the latter as bounded evidence and a maintenance risk, not as a reproduced compatibility defect. No implementation is authorized.
