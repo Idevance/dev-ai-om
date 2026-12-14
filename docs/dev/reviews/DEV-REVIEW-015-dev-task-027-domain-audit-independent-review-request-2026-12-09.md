@@ -466,3 +466,18 @@ Independent reviewer must verify:
 6. Task traceability reads Revision rows by Task ID but returns the current pointer separately; verify it does not prove the pointer's Revision belongs to the same Task. Snapshot reads by task_id likewise rely on writer correctness.
 
 No test execution or runtime manipulation was performed. Do not infer an externally exploitable route solely from a low-level repository method; assess the full call chain.
+
+
+## 22. Additional evidence — Task Revision write-path and immutability (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Task Revision write-path and immutability guard — final pinning detail”.
+
+Independent reviewer must verify:
+1. `snapshot_and_insert` derives tenant/project/task and contract data from the Task row, inserts a new Revision and advances the pointer in the same transaction; inspect all call sites and Task row-lock preconditions.
+2. `insert_task_run` reads the pointer from the Task under the documented Task lock and fails closed when NULL; inspect review Run creation separately.
+3. `task_revision.rs::run_pins_revision_and_survives_contract_change` is positive coverage only; check whether any negative test rejects a pointer or Run pin to another Task's Revision.
+4. Migration 0042 has no immutable UPDATE/DELETE trigger for `task_revision`; verify there is no later migration or DB privilege policy providing equivalent protection. Do not equate “no current application UPDATE call” with database immutability.
+5. Verify that `task_revision.task_id`, `task.current_task_revision_id`, and `task_run.task_revision_id` are single-column relations; assess whether same-Task ownership should be enforced with a composite key or remain an application invariant.
+6. Check read models `task_revisions.rs` and `task_traceability.rs` for how a malformed pointer would appear. Distinguish representable DB state from demonstrated production corruption.
+
+Author-side disposition: ordinary app writers and positive tests implement the intended pinning lifecycle, but DB same-Task pointer/pin integrity and immutable-row enforcement are not complete in the inspected schema. No direct SQL mutation or cross-Task reproduction was performed. No implementation is authorized.
