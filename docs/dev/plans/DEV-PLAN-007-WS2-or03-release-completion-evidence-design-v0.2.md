@@ -1,10 +1,10 @@
-# DEV-PLAN-007 — WS-2 OR-03 释放完成证据投影设计 V0.2
+# DEV-PLAN-007 — WS-2 OR-03 释放完成证据投影设计 V0.3
 
-- Date: 2026-12-13
-- Revision: 有界 Owner 决策落实版；保留 V0.1 原文与 blob，不覆盖历史
+- Date: 2026-12-14
+- Revision: 有界对抗性预审修订；V0.1/V0.2 历史原文与 blob 保留，不覆盖历史
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)（WS-2 / [DEV-TASK-058](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md)）
-- Status: **Proposed · Owner 有界设计处置已记录 · 待后续独立复核 · 非实现授权 · 未协议冻结**
-- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。Owner 处置来源：[DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §8.1。V0.2 记录 Owner 对 V0.1 五项决策的处置并收敛 Phase A 设计边界；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
+- Status: **Proposed · V0.3 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
+- Authorization: Owner 2026-12-13 有界准备指示（DEV-TASK-056 状态日志；DEV-TASK-058 授权边界）：仅 OR-03 设计 + SEM 运行时能力核查。Owner 处置来源：[DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §8.1。V0.2 记录 Owner 对 V0.1 五项决策的处置；V0.3 修正 dispatch-fence 生效证明与双层事件序列语义，并明确尚未解决的协议冻结问题；不修改代码、API、Schema、迁移，不冻结任何 wire 协议。
 - Governing decisions: [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) §2 OR-03（Owner 批准语义，本文不得变更）；已确认契约 [V0.3](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md)（精确 blob `e16dd376…`，§9 OR-03 引用、§6 Inbox/排序规则）；[V1.3.1](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md)（blob `f96b8b4f…`，§4.1 gate 2）
 - Evidence baseline: `Idevance/sem main@73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`（2026-12-13 `git ls-remote` 复核，与 2026-12-12 中期对账一致）；`Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`（较 `515e2d1c` 仅新增 ADR-IDE-001 批准记录文档提交，相关源码 blob 未变，见配套核查报告 §2）
 - Companion report: [SEM V1 运行时能力核查报告](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md)（含 bound/unbound 谓词与消息生命周期对照表、EA-2 影响分析）
@@ -132,6 +132,51 @@ EA-2（DEV-REVIEW-027 §7）：SEM V1 运行时从不分配 `binding_epoch`/`run
 - **AI-PM / WS-1**：拥有 callback 接收与 durable Inbox 的业务消费权威、去重/冲突审计、不可变证据投影及资格门读取规则。
 - **Runner**：Phase B 产生本地进程/遏制空证明；Phase A unbound 事件不得伪造 Runner 身份或进程证据。
 - **WS-2**：维护 SEM 事件生产/投递契约及与 AI-PM 的逻辑对账；不独立决定数据库模型或业务授权。
+
+### 9.3 V0.3 — Dispatch fence 与事件序列闭环澄清（Proposed）
+
+本节是对 V0.2 协调方预审发现的有界修订。它不改变 OR-03 已批准的完成谓词；下述语义是待独立复核和 Owner 确认的设计候选，不得当作现有 SEM runtime 已具备的能力。
+
+**A. `dispatch_fence_id` 不是单纯的关联 ID**
+
+Phase A 的 F5 不得仅凭 SEM 持久化一个 `dispatch_fence_id` 就判定派发已被阻断。SEM 必须能够证明该 fence 已在派发准入权威处生效，并且所有可能启动该 `execution_id` 的派发入口都受同一 fence 约束。
+
+建议的逻辑线性化条件：
+1. 对 exact `execution_id`，派发准入权威将 fence 状态从 `Open` 原子转为 `Closed`，并为该次释放分配稳定 `dispatch_fence_id`；并发派发申请与 fence 关闭必须在同一权威序列化域内裁决。
+2. fence 关闭提交后，任何尚未被准入的派发请求均不得再启动执行；已经准入的派发必须被 fence 关闭事务识别并纳入释放处置，不能成为未观测的迟到启动。
+3. SEM 只有在所有派发入口确认使用该 fence、且无未决的已准入派发能在释放终端成功后启动时，才可产生 `execution.unbound_release_applied`。
+4. `unbound_release_applied` 必须绑定 exact `release_id`、`execution_id`、`dispatch_fence_id`、fence generation/epoch（若派发权威需要区分 fence incarnation）及该 fence 的持久化提交证据引用。重复请求与重放复用同一 fence 及原始终端事实。
+5. 若派发入口不共享同一线性化权威、存在无法枚举的旁路、fence 状态不可恢复，或不能证明迟到派发已被排除，则 F5 不成立：保持 Held / NotEligible，进入只读 reconciliation。
+
+这里的“无未决派发”是派发准入状态的证明，不是进程为空证明；unbound 路径不得伪造 Runner 身份或 Runner process-empty 证据。任何尚未纳入 fence 关闭裁决的已准入工作都必须使终端成功事件延后或转为 uncertain。
+
+**B. 两层序列，不是同一序列的字段改名**
+
+V0.2 §5 中“跨仓 envelope 表达同一排序事实”的表述不准确，现明确分离：
+- `execution_event_sequence`：SEM execution lifecycle stream 的来源序列，scope 为 exact `execution_id`，由 SEM 产生。其连续性检查覆盖该 execution stream 中所有会影响 release 状态转换的事件。
+- `producer_stream_id` + `producer_sequence`：V0.3 §6.1 通用事件 envelope 的投递/Inbox 序列，scope 为 authenticated producer incarnation。它负责 Inbox 去重、顺序接收和 gap/replay，不替代 SEM execution sequence。
+- 两套序列均须原值保留。SEM 事件 envelope 必须同时携带 SEM execution sequence 与通用 producer sequence；前者位于 typed payload，后者位于 envelope。不得把一者复制为另一者、比较跨 scope 数值或用一个连续性结果推断另一个连续。
+- AI-PM 分别检查两层连续性：producer stream gap 未解决时，不得越过该 Inbox stream 的缺口 ACK；SEM execution stream gap 未解决时，不得将该 execution 的 release lifecycle 投影为终端完成。任一缺口都必须 buffer/replay/reconcile。
+- 重启/重新注册产生新的 `producer_stream_id` incarnation，不得重置旧 stream 的 sequence；SEM execution stream 若跨 SEM 重启仍延续同一 `execution_id`，必须从持久化状态恢复其 sequence。若无法证明连续性，必须显式 seal 旧 stream 并以新的 stream identity 建立后续流，且不得将新流的局部连续性误认为旧 execution 的全局连续性。
+- 每个 stream 必须有可验证的起始 watermark/initial sequence contract。消费者不得假定首个观察到的 sequence 就是合法起点；stream registration/initial watermark 缺失或冲突时，保持未完成并对账。
+
+**C. Terminal event 与 watermark 的关系**
+- SEM 终端成功事件必须声明其 `execution_event_sequence`，并提供截至该值的 release-transition stream 连续性证明（或可重放的完整事件范围）。
+- AI-PM 必须验证该 execution 从已登记起始 watermark 到终端 sequence 之间不存在未解决的 transition-relevant gap；不能仅凭“本地尚未观察到缺口”接受终端事件。
+- 对与释放状态无关的 advisory 事件，按 V0.3 §6.3 规则处理，不得不必要地阻塞 release transition；但在事件类型未解析前，gap 按 transition-relevant 处理。
+- 终端事件若先于缺失的前序事件到达，只能持久化 Inbox 并等待 replay/reconciliation，不得先生成完成投影或返回连续完成 ACK。
+
+**D. Phase A 重新表述**
+
+Phase A 仍是 unbound 端到端路径，但它的验收前提增加：派发 fence 具有可证明的线性化生效点、全派发入口覆盖、无迟到派发证明，以及 SEM execution stream 与 producer Inbox stream 双层连续性证明。当前 SEM V1 不具备上述完整 runtime carrier；本节是逻辑设计候选，不是实现事实，也不代表 Phase A 已可实施。
+
+## 11. V0.3 预审处置与未决门
+
+- V0.2 的“`execution_event_sequence` 映射为 `producer_sequence`”已撤回；两者现为独立序列域，须双重保存与验证。
+- `dispatch_fence_id` 的持久化要求仍保留，但不再将持久化本身视为派发已关闭的证明；派发入口覆盖、并发准入线性化、已准入工作排空/处置和迟到派发排除均须有证据。
+- 本轮为协调方预审，不是 DEV-REVIEW 独立审查。独立审查者必须审查 V0.3 精确 blob，并覆盖上述 fence 与双层序列语义。
+- 尚未选择 fence 存储/锁/事务实现、stream 注册 wire、watermark 编码、签名/relay attestation 算法或 callback endpoint；这些仍属后续设计/协议冻结门。
+- Owner 仍需对 V0.3 精确 blob作 ACCEPT / ACCEPT WITH CHANGES；当前 Owner 对 V0.1 的五项处置不自动等于接受 V0.3 新增的 fence 证明和双序列约束。
 
 ## 10. 证据局限
 
