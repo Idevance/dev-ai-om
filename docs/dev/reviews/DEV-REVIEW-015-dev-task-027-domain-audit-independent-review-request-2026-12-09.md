@@ -634,3 +634,19 @@ Independent reviewer must verify:
 7. Correct or qualify DEV-TASK-027 §29 if another authoritative production success writer or callback exists. If none exists, record the gap as a contract/implementation mismatch, not as an assumed SEM behavior.
 
 Author-side evidence is bounded source and documentation inspection only. The SEM architecture README explicitly says the active design set is documentation-only and not a production implementation contract. No callback runtime, tests, or database reproduction was performed; no implementation is authorized.
+
+
+## 32. Task Plan partial-materialization REST reachability
+
+Review the 2026-12-14 addendum in DEV-TASK-027, “Task Plan partial-materialization REST reachability”.
+
+Required independent checks:
+1. Inspect the pinned `pm_plans.rs` route and confirm the public materialize endpoint passes `MaterializeRequest.task_keys` through without dependency-closure expansion or validation.
+2. Inspect the handoff endpoint and confirm its task-level visibility/plan checks and its use of `prepare_handoff`; distinguish project visibility from dependency-graph correctness.
+3. Reproduce the approved A, B→A plan by calling the REST materialize endpoint with only B selected while A is absent. Verify the persisted Task and dependency rows.
+4. Mark B ready through the normal human-gated path, call the handoff endpoint, and determine whether the payload is returned despite the missing upstream.
+5. Materialize A afterward and verify whether the existing-B idempotency branch backfills the missing dependency edge.
+6. Inspect REST and application tests for subset materialization. The author found four `task_keys: None` call sites and no `task_keys: Some(...)` call sites in the inspected plan-decomposition test file; independently search the complete test tree before concluding coverage is absent.
+7. Classify the issue as a dependency correctness gap, not an authorization bypass, unless separate evidence establishes an authorization failure.
+
+Runtime reproduction must use a disposable database. Test sources inspected without execution are not runtime evidence. No implementation, migration, API change, merge, release or deployment is authorized by this review request.
