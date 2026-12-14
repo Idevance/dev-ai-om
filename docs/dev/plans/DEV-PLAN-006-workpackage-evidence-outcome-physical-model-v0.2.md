@@ -367,3 +367,14 @@ This is the Owner-approved expansion from 14 to 18 WorkPackage-related tables un
 - No migration number was allocated.
 - No implementation Task was created or activated.
 - No database operation, production migration, merge, release or deployment was performed.
+## Owner domain-alignment addendum — Requirement Revision and Baseline terminology (2026-12-14)
+
+This physical-model direction consumes [DEV-DECISION-003 §32](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#32-owner-decision--requirement-as-the-persistent-need-no-standalone-baseline-or-intent-aggregate-2026-12-14).
+
+- No generic Baseline aggregate/table is introduced by this evidence/outcome model.
+- Requirement evidence and WorkPackage realization must retain the exact confirmed Requirement Revision identity where that revision is the basis of delivery. Requirement persistence does not imply WorkPackage/Task creation or scheduling.
+- WorkPackage outcome evaluation remains pinned to the exact immutable WorkPackage Revision and its criteria. Milestone acceptance evidence remains pinned to the exact Milestone Acceptance Revision and its criteria. These are aggregate-owned versioned contracts, not a shared generic Baseline object.
+- Requirement revision changes do not rewrite existing evidence, evaluations, WorkPackage pins or Milestone acceptance history; Idevance performs explicit impact analysis and revalidation decisions.
+- Existing Milestone acceptance/evidence model and its human confirmation boundary are retained; no Milestone redesign is implied.
+
+This addendum clarifies domain terminology and historical applicability only. It does not authorize executable DDL, migration, source/API/MCP/UI/Outbox implementation or deployment.
