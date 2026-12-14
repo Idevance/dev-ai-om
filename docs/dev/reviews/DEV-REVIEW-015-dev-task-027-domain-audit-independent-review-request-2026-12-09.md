@@ -418,3 +418,17 @@ Required independent checks:
 6. Determine whether the handwritten REST DTO mirror has automated field-level contract tests; distinguish unit tests for frontend adapters from a complete Rust↔TypeScript compatibility matrix.
 
 Author-side disposition: MCP server registration contains 26 tools and no Requirement/WorkPackage lifecycle mutation tools; Requirement REST DTOs are mirrored by handwritten frontend TypeScript; the generated contracts package is limited to error and permission contracts. No OpenAPI-based generated REST DTO SDK was found in the inspected repositories. Treat the latter as bounded evidence and a maintenance risk, not as a reproduced compatibility defect. No implementation is authorized.
+
+
+## 19. Current-source correction — Issue / Risk / Blocker ID-write authorization (2026-12-14)
+
+The earlier review request's adversarial concern about missing project visibility on ID-scoped Issue/Risk/Blocker transitions is a historical-baseline question, not a current-source finding without refresh. At AI-PM master @ `44bd2be64838032f409708d817d80c7959c0ded3`, the author inspected `apps/pm-api/src/issue_risk.rs` (blob `82d6c45c98d45c173c635feda862521c71a0180e`) and found all five mutation routes use the shared `require_entity_write_context`: tenant-scoped entity→Project resolution, current Project visibility, then trusted-human decision context before state transition. The dedicated `apps/pm-api/tests/security_r4_regression.rs` test `r0403_issue_risk_blocker_id_write_visibility` (blob `e4b4605d029c08079152a8ba1c48f9a50d1b7fbd`) encodes same-Team success, same-Tenant out-of-Team 404/no-state-change, cross-Tenant 404, machine-channel 403, ghost 404 and no Activity side effects. Its own comment limits coverage: the full five-endpoint × four-subject matrix is not exhaustively executed.
+
+Independent reviewer must:
+1. Reconcile the original pinned-baseline suspicion with the refreshed 44bd2be source; do not report the defect as still open on current master.
+2. Trace the history/PR that introduced R-04-03 and determine whether the original pinned baseline actually lacked the guard.
+3. Inspect the five route call sites and the shared guard, including owning-Team visibility after TEAM-COLLAB-GREENFIELD-001.
+4. Review the SQLx test source and its explicit matrix limitation. Runtime PASS may only be reported if the test is independently executed and recorded.
+5. Preserve separate historical-baseline and current-baseline verdicts.
+
+Author-side disposition: current-source code and regression-test source support that the concern is corrected at 44bd2be; no runtime test was run in this tranche. No implementation is authorized.
