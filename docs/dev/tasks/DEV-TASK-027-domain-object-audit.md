@@ -1605,3 +1605,24 @@ No source code, API, migration, schema or test changes were made. This addendum 
 - `docs/audit/four-domain-2026-11-15/raw/inv_constraints.tsv` blob `b2f82b2ed0321156de130e30746bbb27385a9bbb` — observed composite FK and PK inventory for `delivery.task_requirement`.
 
 No code, API, Migration, schema or test changes were made. DEV-TASK-027 remains In Progress; this audit addendum does not authorize implementation or close the task.
+
+
+### TaskPlan handoff and MCP context contract — 2026-12-14
+
+**Source baseline:** `Idevance/ai-pm` master @ `44bd2be64838032f409708d817d80c7959c0ded3`. Static source inspection only; no runtime tool invocation or test execution.
+
+1. `task_plan::prepare_handoff` verifies Task visibility/tenant, `ready` status, approved source Plan aggregate (when `plan_revision_id` exists), completed upstream dependencies, non-empty acceptance criteria and valid repository bindings. Its returned payload contains Task/Project IDs, Plan Revision/key, `implementation_baseline_id`, acceptance criteria, repositories, dependencies and expected deliverables. It does **not** query or return `delivery.task_requirement` rows or Requirement Revision IDs/content. Therefore the current Plan handoff payload has no direct Requirement provenance field.
+2. `crates/pm-mcp/src/server.rs` registers `pm_get_task_context` as a read-only tool. Its description explicitly promises the latest linked Requirement Revision, not all links. It also registers task listing/claim/progress and technical-design submission tools; the inspected server registry has no Task↔Requirement link/attach tool. The `tools.rs` TaskContextArgs contains only project_id and task_ref; it accepts no Requirement ID or Revision ID.
+3. `pm_get_task_context` calls `pm_application::read::task_context`. That query returns one Requirement body through a lateral subquery ordered by Revision created_at/version and `LIMIT 1`; it does not return the exact Requirement ID/revision ID metadata alongside the content, nor all linked Requirement Revisions. The context is project-scoped, but its singular/latest semantics are not a complete multi-Requirement Task contract.
+4. This creates two distinct execution-context behaviors: TaskPlan handoff payload itself carries no Requirement references; the separate MCP task-context read may supply one latest linked Requirement body if a `task_requirement` row exists. If a Task is linked to several Requirements, the MCP context silently selects one. If a TaskPlan-materialized Task has no direct link (current materializer behavior), that MCP Requirement field is absent even though the Plan's Baseline snapshot contains Requirement references in JSON.
+5. The MCP server file also declares other tools beyond Task context; this review was scoped to the registered server methods and `tools.rs` request types relevant to Task/Requirement linkage. It is not a runtime enumeration of all deployed MCP tool schemas or client-visible registrations.
+
+**Requirement-first implication:** the approved TaskPlan Revision should preserve explicit Requirement Revision references and per-Task mapping; materialization should create the appropriate direct Task links; handoff and MCP context contracts should then expose the exact pinned Requirement Revision set required for that Task. Do not fall back to a Baseline snapshot or silently substitute the Requirement's latest/current Revision at execution time. Whether all pinned Requirement bodies belong in the RunContract or only references plus a separately resolved context is an open technical design choice; the identity/revision provenance must remain exact either way.
+
+Evidence:
+- `crates/pm-application/src/task_plan.rs` blob `2f97f26628025cc7e4198e79628eb57c2a31bd3f` — `prepare_handoff` payload and checks.
+- `crates/pm-application/src/read.rs` blob `45cd050aea84f59d962ad83a70d7cd279deb663c` — singular latest Requirement context query.
+- `crates/pm-mcp/src/server.rs` blob `71763a8e27996a7a8ce056fae340878a85669f2a` — MCP tool registration and `pm_get_task_context` contract.
+- `crates/pm-mcp/src/tools.rs` blob `8c819a230c5bc279f2ae15b51df46c2bddffb6f2` — MCP argument types and tool implementations.
+
+No implementation, API, Migration, schema or test changes were made. DEV-TASK-027 remains In Progress.
