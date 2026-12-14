@@ -1784,3 +1784,17 @@ Recommendations for a later owner decision (not implementation authorization):
 - crates/pm-application/src/approver.rs blob 8b7e9e8272f038e20de018c6e8cda300f45190a3 — owning-Team active human membership authority.
 
 No code, API, Migration, schema, test or database changes were made. DEV-TASK-027 remains In Progress.
+
+#### 5. Supplemental schema and assignment-write checks
+
+- Migration 0001 baseline defines delivery.requirement.created_by as nullable and does not declare a created_by FK on the Requirement table. The active Requirement service writes the authenticated actor ID, but the DB schema itself does not guarantee that the value is present or references a principal. By contrast, requirement_revision.created_by is NOT NULL and has an FK to core.principal.
+- The same baseline defines delivery.task.assignee_id as nullable with only a single-column FK to core.principal(id). There is no composite project/team membership constraint on that assignment field.
+- CreateTaskRequest and UpdateTaskRequest accept assignee_id. The inspected create_task and update_task service paths bind it directly into delivery.task; neither performs a target-principal existence/activity/kind/project-membership validation before the write. The FK only ensures that the principal row exists.
+- The REST create/update handlers authorize the caller against the Task's project, but that is caller authorization; it does not establish that the target assignee belongs to the project or is an eligible executor. The run-dispatch policy separately requires the assignee principal kind to be dev_agent for automated execution. This later execution gate does not retroactively make the assignment write itself project-scoped.
+- This is a source/schema-level assignment-integrity gap to assess, not proof of cross-project execution or unauthorized access. A future contract should explicitly state which assignment targets are valid (human project/team member, project-authorized dev_agent, or other) and enforce that rule at assignment write time. Do not conflate that validation with the separate question of Requirement accountability.
+
+Additional evidence:
+- migrations/0001_baseline.sql blob 6f1e9e59a4a539a26bf83d1826c48ddaf9fea566 — Requirement and Task table definitions; Requirement creator nullability; Task assignee FK.
+- crates/pm-application/src/pm_write/task.rs blob d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a — direct assignee binding in create/update service paths.
+- apps/pm-api/src/pm_writes.rs blob d4621c011e431d8cd61702d9430e9937ae58cc6f — REST caller visibility/human-channel checks, distinct from assignee target validation.
+- crates/pm-application/src/run_dispatch/policy.rs blob 4bf0423408051eb6e79f92202a8ef2d3c5d1bc85 — automated execution requires assignee principal kind dev_agent.
