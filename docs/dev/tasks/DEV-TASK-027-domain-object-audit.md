@@ -1208,3 +1208,44 @@ These are representable cross-reference combinations at the database layer. They
 2. The `job` mismatch has a concrete downstream policy consequence because claim gates on `job.project_id` while the AI analysis path resolves its effective Project from `job.event_id`; classify as a static policy-bypass candidate conditional on a malformed row, not as an observed production exploit.
 3. `repo_import.analysis_run_id` and `repo_analysis_report.repository_id` are same-Tenant/cross-Project or broader integrity gaps, with ordinary writers currently preserving the intended relation.
 4. No source, migration, API, schema or runtime data was changed. No tests or cross-Project reproductions were executed. Any repair requires a separate authorized implementation task.
+
+
+### RepoImport cancellation and approval-state convergence — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Cancellation transaction and worker finalization
+
+- `project_import::cancel_import` in `crates/pm-application/src/project_import/lifecycle.rs` (blob `ee92e94225da287610e3ce1dd5bf7014e1b8b677`) reads Import status by `import_id + project_id` **before** opening its transaction. It then updates `repo_import.status='cancelled'` with `WHERE id=$1` only: no row lock is held across the eligibility read and no status predicate protects the write.
+- The same transaction marks running Source Attempts cancelled, releases the active initialization operation, writes audit and attempts to cancel the Job.
+- `set_stage` in the same module does have a terminal-state predicate excluding `cancelled/failed/rejected/applied/proposed`; `fail_import` uses the same terminal-state exclusion. These guards protect intermediate progress and late failure writes.
+- The successful Worker finalization path does **not** use those guards. It locks the Import only to read `draft_revision` (`SELECT draft_revision ... FOR UPDATE`), inserts the DraftVersion, then writes `status='draft_ready'` with `WHERE id=$1` and no current-status predicate. A cancellation committed while cloning/reading/model generation is in flight can therefore be overwritten by the later successful finalization. The row lock serializes the writes but does not preserve the terminal state because the locked status is never checked.
+- This is a static race candidate; the author did not coordinate two transactions or reproduce it on PostgreSQL.
+
+#### Proposal and post-approval writes
+
+- `project_import::propose_import` (blob `e118e5b018f2c46cb3eb3d2c9fe2bfddf362fbcb`) reads `status='draft_ready'` and the draft before its later transaction. It then creates the Analysis Run, proposals and approval requests and updates Import to `proposed` with `WHERE id=$1` only. The final update does not require that the Import is still `draft_ready`. A concurrent cancel after the initial read can therefore be overwritten by proposal creation/finalization.
+- `project_import::advance_import_after_decision` (blob `c721b52190f3795a4c1793b3609709db0c227dc5`) loads the Import by `analysis_run_id`, reads proposal statuses, and writes `rejected`, `applied`, or partial `proposed` without checking the Import's current status. The applied branch also changes the Project back to `planning` and writes audit.
+- `supervision::decide_approval` (blob `4b142b024a77dbf6367726ed4432fc3595ed5966`) reads the Proposal/Project/Analysis Run, atomically transitions the Approval Request from pending to approved/rejected, and executes the stored command on approval. The inspected path does not check whether the parent `repo_import` is still in `proposed` state.
+- `cancel_import` explicitly accepts `proposed`, and `terminate_import` is a public application operation that only accepts `proposed` before delegating to cancellation. However, cancellation updates the Import/Attempts/Job and initialization operation; it does not revoke or otherwise close the linked `governance.approval_request` rows or change their `ai.change_proposal` state.
+- Consequently, a sequential path is statically reachable: terminate a `proposed` Import → Import becomes `cancelled`, but its approval requests remain pending → a later human approval can still execute the stored command → `advance_import_after_decision` can overwrite the Import state with `applied` / `rejected` / partial `proposed`. This is more than an in-flight race candidate; it is a missing parent-lifecycle check across the public terminate and generic approval paths. No runtime execution of this sequence was performed.
+
+#### Job cancellation idempotency-key mismatch
+
+- `start_import` in `project_import/lifecycle.rs` uses the caller's supplied `idempotency_key` for the inbound event when present; it falls back to `import_id.to_string()` only when no key is supplied.
+- `cancel_import` attempts to cancel the Job using `WHERE event_id = (SELECT id FROM integration.inbound_event WHERE idempotency_key = $1)`, binding `import_id.to_string()`. It does not use the authoritative event ID resolved from the Import or event payload, nor constrain the lookup by Project/source.
+- The existing test `worker_resolves_import_id_with_client_uuid_idempotency_key` confirms that the inbound event key can be a client UUID distinct from Import ID. For that supported start path, the cancellation subquery does not find the event by Import ID, so the Job is not marked cancelled by this statement.
+- If the Worker has not started, `run_import_job`'s initial status check sees cancelled and returns without work, after which the still-queued Job can be completed as a no-op. If the Worker is already in flight, the unguarded successful finalization described above remains relevant.
+
+#### Test coverage and limits
+
+- `apps/pm-api/tests/imports.rs` (blob `a51255e2107da5738af387b92a588a27faf0ef98`) contains `cancelled_import_is_not_resurrected_by_the_worker`. It starts an Import, cancels it, and only then invokes `run_import_job`; this proves the initial status check prevents work when cancellation precedes Worker entry. It does not exercise cancellation after the Worker has passed that check.
+- The same test module covers client UUID idempotency-key resolution and ordinary approval/rejection behavior, but the inspected tests do not combine client-key Import cancellation with Job cancellation, terminate a proposed Import and then approve a still-pending request, or race Worker finalization/proposal/approval against cancellation.
+- Test source was inspected, not executed.
+
+**Disposition:**
+1. Confirmed static gap: `terminate_import(proposed)` leaves linked pending Approval Requests executable; generic approval does not verify the parent Import remains proposed, and post-decision advancement can overwrite cancelled.
+2. Confirmed static race candidates: Worker final `draft_ready`, proposal final `proposed`, and decision advancement `applied/rejected/partial proposed` do not preserve a concurrent cancelled state. `cancel_import` also performs eligibility read and unconditional write without a shared lock/status predicate.
+3. Confirmed static Job-cancellation key mismatch for Imports started with a caller-supplied idempotency key.
+4. Existing cancellation regression test covers cancel-before-worker-start only; it is not evidence that in-flight cancellation is race-safe.
+5. No tests or runtime reproduction were executed. No implementation, migration, API or runtime data was changed. Any correction and deterministic concurrency/fault-injection tests require a separate authorized implementation task.
