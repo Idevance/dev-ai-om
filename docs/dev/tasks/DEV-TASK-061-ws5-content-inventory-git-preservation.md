@@ -7,10 +7,10 @@
 - Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——R-1 调查结论已接受；当前授权仅限 Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 结果映射、验收场景映射，以及与 WS-1/WS-2 的逻辑接口对齐。仅可在 dev-ai-om 编写文档并对实现仓库做只读取证；不授权实现、API/Schema、迁移、测试执行、平台探针或文件系统变更。
 - Last Updated: `2026-12-13`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: [R-1 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)；[Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md)（Proposed）
+- Execution Links: [R-1 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)；[Git 保留能力规格 V0.2](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md)（当前 Proposed 修订版；V0.1 为历史版本）
 - Result Directory: `result/DEV-TASK-061/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
-- Source baseline: AI-PM Runner Git adapter `ai-pm master@515e2d1c30dd61e7642d45058529b6fb6e503d34`, `apps/ai-pm-runner/src/workspace.rs@c978a05a`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-DECISION-PACKAGE-006/-007
+- Source baseline: AI-PM Runner Git adapter `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`, `apps/ai-pm-runner/src/workspace.rs@c978a05a`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-DECISION-PACKAGE-006/-007
 
 ## 1. Objective
 
@@ -88,7 +88,9 @@ Provide complete, evidence-backed content preservation classification for Run Wo
 - 2026-12-13: 有界准备交付完成并推送：[R-1 Git 保留证据调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。关键结论：V1.3.1 §S 七维度（内容分类/嵌套仓库与 submodule/LFS/未推送提交/stash/reflog-only 对象/进行中操作/linked-worktree 拓扑）在当前 adapter **零覆盖**；adapter 仅在准备路径被调用（clone/fetch --all --prune/detach），全 app 12 个保留维度词 0 命中；仓库内不存在清理路径，故"不可访问/未知/变化中内容 fail-closed"目前是纯契约义务，其失败形态映射表已列入报告 §5 作为未来实现的验收基础；Task Contract 草案按派发契约 §2 节结构成稿（报告 §6），待 Owner 批准。Task 状态不变（Proposed · Bounded preparation authorized）；规格产出与实现均需 Owner 单独决定。
 
 - 2026-12-13: Owner 接受 R-1 调查结论作为当前 inspected-baseline 证据，并授权下一阶段规格文档工作：Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 映射、验收场景映射。明确要求 linked-worktree per-worktree admin metadata、common Git directory、shared object database、refs/reflogs、alternates 与物理删除边界关系分别识别。R-2 探针仍未授权。处置记录见 DEV-DECISION-PACKAGE-007 §8.2。
-- 2026-12-13: [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) 已形成 Proposed 草案，待独立复核与 Owner 对精确 blob 确认；本 Task 仍 In Progress（仅规格），未完成、未授权实现。
+- 2026-12-13: [Git 保留能力规格 V0.1](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.1.md) 已形成 Proposed 草案，现由 V0.2 作为当前修订候选；V0.1 历史文本保留。
+
+- 2026-12-14: 协调方对抗性预审完成并形成 Git 保留能力规格 V0.2（Proposed）：①按 V1.3.1 §S 原始 S.1–S.7 恢复严格逐项映射，submodule/LFS 保持在原始 S.2，local commits/remote divergence 保持 S.3；②将 common Git dir/shared object database/refs/reflogs/alternates 作为 S.7 拓扑与删除边界的交叉证明；③明确 V1.3.1 §J.2–J.3 mutation-exclusion/freeze 与 §A.2 最终 manifest revalidation 是快照有效性的必要前提；④明确容器与嵌套 Worktree 独立资格；⑤N-4 跨主机 Worktree identity 继续标记 `OWNER_DECISION_REQUIRED`，不作默认选择；⑥核查基线统一为 `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`。本轮为协调方预审而非独立审查；V0.2 待独立复核及 Owner 对精确 blob 的接受。无代码/API/Schema/迁移、测试、平台探针或文件系统操作。
 
 ## 11. Completion / closure
 
