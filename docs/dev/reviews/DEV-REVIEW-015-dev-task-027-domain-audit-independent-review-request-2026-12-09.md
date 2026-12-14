@@ -514,3 +514,20 @@ Independent reviewer must verify:
 7. Review the internal writer paths for Response Delivery, Continuation and Worker Command. Do not infer an ordinary-path defect solely from absent composite FKs when their caller composition supplies checked identities.
 
 Author-side disposition: the public Checkpoint registration path is a concrete reachable source-level relation-integrity gap; other ACP child relations are DB defense-in-depth gaps with normal application path checks in the inspected flow. No runtime reproduction or tests were executed. No implementation is authorized by this audit update.
+
+
+## 25. Additional evidence — Integration cross-Project relationship gaps (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Integration same-tenant cross-Project relationship reconciliation — 2026-12-14”.
+
+Independent reviewer must verify:
+1. `repo_import.analysis_run_id` is constrained by `(tenant_id,analysis_run_id)` only, while both `repo_import` and `ai.analysis_run` expose Project-scoped unique keys. Confirm that the current writer derives the Run from the same Project and that no other production writer bypasses this path.
+2. `integration.job` uses separate Tenant+Event and Tenant+Project FKs, not a Project+Event FK. Verify all production job writers and the worker behavior when `job.project_id` differs from `inbound_event.project_id`.
+3. Reproduce or refute the conditional automation-gate consequence: `job_queue::claim` checks the config for `job.project_id`, whereas the AI analysis orchestrator starts from `job.event_id` and `context::start_run` resolves the effective Project from the inbound event without rechecking enabled/automation mode.
+4. Verify the repo-import worker uses `job.project_id` for provider resolution while locating the Import from `job.event_id`; assess the consequence of a mismatched row without assuming such a row is produced normally.
+5. Verify migration 0023's separate Tenant/Project/Repository FKs on `repo_analysis_report`, the available composite keys on `project_repository`, and the absence of a later composite repair in the inspected active migrations.
+6. Trace `analyze_repository → submit_intake → ensure_for_intake`; verify the normal path derives Project/Repository/Intake consistently and assess the service function's replay behavior when an existing `intake_id` is supplied with a different tuple.
+7. Inspect `platform_schema.rs`, `i6b_db_constraints.rs` and `analysis_reports.rs` for negative cross-Project tests. The author found no such case in the inspected test sources.
+8. Reconcile current active migration files 0023–0062 with `docs/reference/ai-pm-migration-ledger.md` §0.2 and the exact `sqlx::migrate!` input; do not confuse historical old-chain labels with reused current-chain migration numbers.
+
+Author-side limitation: static DDL/source/test-source inspection only. No mismatched rows were inserted, no runtime gate bypass was reproduced, and no tests were executed. No implementation is authorized by this audit update.
