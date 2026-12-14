@@ -949,3 +949,39 @@ Authorization remains strictly read-only:
 - The independent result may be committed only to `Idevance/dev-ai-om` after review.
 
 This review covers §45 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+
+## 45. 2026-12-14 Document Processing lifecycle / worker concurrency — independent adversarial review
+
+**Status: REQUEST PACKAGE ONLY — NOT A REVIEW RESULT — NOT TASK ACCEPTANCE.**
+
+Review the source-level findings in [DEV-TASK-027 Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) against the exact AI-PM baseline `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+Pinned source blobs:
+- `migrations/0016_docproc_domain.sql` — `5a1691b3f3d52c18c619b8f70e2112f8f3d189a9`
+- `migrations/0017_kb_docproc_source_ref.sql` — `30aaa331e833478550d3990f3a297d6992c7bcbf`
+- `crates/pm-application/src/docproc_service.rs` — `246b56ae40d1c9732e18271858dce4424d00bf9b`
+- `crates/pm-infrastructure/src/docproc_worker.rs` — `fc66f9c9769ffb05fc37432f08bc6e43786f8eef`
+- `crates/pm-infrastructure/src/outbox_handlers.rs` — `d6f5c0b2379d078c3a8b4ab42333cdc21c4a2477`
+- `apps/pm-api/src/docproc.rs` — `32987431859bfa57727304549e9f6da35efb50f6`
+- `crates/pm-application/src/kb_service/document.rs` — `84ede9d19c370699dc0e0dce7c4e6577cf1468a7`
+- `crates/pm-application/tests/docproc_pipeline.rs` — `11e1de4fea1d56882fa79a06703297086deade0e`
+- `apps/pm-api/tests/docproc_boundary.rs` — `8297e1a1737353b00301ad6d7d16cc3fbf65ada0`
+
+### Required independent checks
+
+1. **DP-LC-01 — Job/outbox atomicity:** independently trace `finish_job`, parse mappings and `append_team` / `emit_completed` for parse, OCR, compare and export. Determine whether terminal Job status can commit without the corresponding outbox event, and whether rollback leaves mappings/status inconsistent.
+2. **DP-LC-02 — In-flight cancellation:** independently trace `cancel_job`, worker completion and error/timeout handling. Check whether a cancelled Job can retain artifacts/mappings or emit `DocprocJobCompleted` / `DocprocJobFailed`. Distinguish the parse branch from OCR/compare/export branches.
+3. **DP-LC-03 — Lease fencing:** independently trace claim/reclaim predicates and all finish/fail writes. Determine whether a worker whose lease was reclaimed can still finalize or clear the current worker's lease. Check for lease renewal, owner predicates, fencing tokens or other mitigation.
+4. **Test coverage:** inspect source only. Determine whether tests cover outbox failure after terminal status, cancellation after claim, terminal events after cancellation, and stale-worker writes after lease reclaim.
+5. **Boundary controls:** verify the DocProc event handler's log-and-ack behavior is explicitly documented as deferred P1 consumption, and verify KB ingestion remains draft-only with confirmation-time artifact checksum revalidation. Do not misclassify intentional deferrals as unrecorded defects.
+
+For each finding provide PASS / PARTIAL / FAIL / NOT VERIFIED, exact source paths and line ranges, blob SHA, counterexamples and any corrections to the audit report. Distinguish source-level reachability from runtime reproduction. Do not assume tests pass.
+
+### Strict boundaries
+
+- Read-only inspection of the pinned AI-PM source and test code only.
+- Do **not** execute tests, start services, query or mutate a database, or perform runtime/concurrency reproduction.
+- Do not modify AI-PM or any implementation repository.
+- Do not change DEV-TASK-027 or any other Task state; do not create implementation tasks, branches or PRs.
+- Write the independent result as a new Markdown file in `Idevance/dev-ai-om/docs/dev/reviews/` and commit/push only that review document to `dev-ai-om` main.
+- This review covers §45 only. It does not accept DEV-TASK-027 and does not authorize remediation.
