@@ -1873,3 +1873,17 @@ Source baseline: AI-PM master @ 44bd2be64838032f409708d817d80c7959c0ded3.
 - [x] Independent adversarial review completed; result: [§45 TaskPlan Work Item Materialization Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-taskplan-work-item-materialization-independent-review-result-2026-12-14.md). TP-WI-01 confirmed with bounded impact calibration; remediation remains a future design decision that must reconcile with PA-05's eventual-registration wiring contract.
 
 TP-WI-01 is not a Task lifecycle status-projection finding. The separate Task status synchronizer remains intact; this tranche concerns initial Work Item registration, created activity and per-Task audit parity for the Plan materialization writer. No implementation or runtime authorization is implied.
+
+
+## Targeted audit progress — Task assignment / executor authorization (2026-12-14)
+
+Source baseline: AI-PM master @ 44bd2be64838032f409708d817d80c7959c0ded3.
+
+- [x] Trace REST Task create/update assignee writes and caller Project-visibility gates.
+- [x] Compare TaskReady's preassigned-assignee path with the stricter AI Role auto-resolution path.
+- [x] Compare Run claimability's executor-kind predicate with active principal / Project Agent membership / capability qualification.
+- [x] Reconcile the Task assignee FK and Project Agent registry DDL; inspect relevant test sources without execution.
+- [x] Publish [Task Assignment / Executor Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASK-ASSIGNMENT-EXECUTOR-AUTHORIZATION-AUDIT-2026-12-14.md) with candidate finding TA-01 and explicit runtime limits.
+- [ ] Independent adversarial review under [DEV-REVIEW-015 §47](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
+
+TA-01 is a candidate assignment-eligibility / execution-identity contract gap, not a confirmed cross-tenant or arbitrary-execution vulnerability. Intended semantics and full Runner/SEM binding must be independently adjudicated before severity or remediation is considered. No implementation or runtime authorization is implied.
