@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-14`（PR #55 已于 2026-12-13 合并至 ai-pm/master，merge commit `44bd2be64838032f409708d817d80c7959c0ded3`；DEV-TASK-038 / 043 更新为 In Review，Owner Task acceptance 未宣称完成；DEV-TASK-051 / 030 的 PR 状态引用已校正。WS-2 V0.6 / WS-5 V0.5 及 DEV-TASK-058/061 状态未改变。）
+- Last Updated: `2026-12-14`（PR #55 已于 2026-12-13 合并至 ai-pm/master，merge commit `44bd2be64838032f409708d817d80c7959c0ded3`；DEV-TASK-038 / 043 / 050 / 055 已更新为 In Review，Owner Task acceptance 未宣称完成；DEV-TASK-051 / 030 的 PR 状态引用已校正。WS-2 V0.6 / WS-5 V0.5 及 DEV-TASK-058/061 状态未改变。）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
