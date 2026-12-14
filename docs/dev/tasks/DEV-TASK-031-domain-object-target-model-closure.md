@@ -79,3 +79,17 @@ Registration only. Activation, implementation, migrations, API/event changes, PR
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+## Owner decision input — Requirement persistence and delivery separation (2026-12-14)
+
+DEV-DECISION-003 §32 is a required domain input for this Task.
+
+The target model and glossary must explicitly record:
+
+1. No standalone generic Baseline or Intent aggregate for the discussed flow. A durable business/product need is persisted as a Requirement; its confirmed Requirement Revision is the authoritative need version.
+2. Requirement persistence is independent of delivery scheduling. A Requirement may have no WorkPackage or Task. WorkPackage creation is a separate delivery decision; Milestones are optional and the existing Milestone domain is retained.
+3. Requirement revisions preserve history and may add, modify, remove, deprecate, merge or split content. A rejected candidate does not replace the current confirmed revision; reversal of confirmed content uses a later revision.
+4. WorkPackage realization pins the exact confirmed Requirement Revision. A new revision triggers bounded impact analysis, not automatic cascade or repinning. Existing Task basis, Milestone history and evidence remain traceable.
+5. WorkPackage Revision and Milestone Acceptance Revision are aggregate-owned versions, not generic Baseline entities. Document/design/source baseline labels remain governance/evidence terminology.
+6. The model must distinguish confirmed Requirement content, evolving analysis/candidates and delivery authorization/scheduling. A persisted Requirement is not evidence that implementation is authorized.
+
+Do not alter this Task's **Proposed / Not Authorized** status. This input does not activate implementation or authorize source, schema, migration, API, event or frontend changes.
