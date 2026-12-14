@@ -7,7 +7,7 @@
 - Authorization: **Bounded specification authorized（Owner 指示，2026-12-13）**——R-1 调查结论已接受；当前授权仅限 Git 保留能力规格、S1–S7 覆盖矩阵、能力声明模板、fail-closed 结果映射、验收场景映射，以及与 WS-1/WS-2 的逻辑接口对齐。仅可在 dev-ai-om 编写文档并对实现仓库做只读取证；不授权实现、API/Schema、迁移、测试执行、平台探针或文件系统变更。
 - Last Updated: `2026-12-14`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: [R-1 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)；[Git 保留能力规格 V0.4](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md)（当前 Proposed 修订版；V0.1/V0.2 为历史版本）
+- Execution Links: [R-1 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)；[Git 保留能力规格 V0.4](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md)（当前 Proposed 修订版；V0.1–V0.3 为历史版本）
 - Result Directory: `result/DEV-TASK-061/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: AI-PM Runner Git adapter `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`, `apps/ai-pm-runner/src/workspace.rs@c978a05a`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; DEV-DECISION-PACKAGE-006/-007
