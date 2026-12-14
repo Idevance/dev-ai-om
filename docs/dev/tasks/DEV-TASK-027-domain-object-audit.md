@@ -7,7 +7,7 @@
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
 - Status: **In Progress**
 - Authorization: **Authorized** — pinned read-only source audit; documentation writes in `dev-ai-om` only
-- Last Updated: `2026-12-09`
+- Last Updated: `2026-12-14`
 - Execution Links: [WorkPackage plans DEV-PLAN-002–006](../plans/); [current source-writer/lock audit DEV-REVIEW-014](../reviews/DEV-REVIEW-014-workpackage-current-source-writer-and-lock-inventory-2026-12-09.md); exact source baselines are pinned below
 - Owner: AI-PM architecture / domain governance
 - Created: 2026-12-08
@@ -1052,3 +1052,60 @@ The earlier review request's adversarial concern was based on the older pinned s
 - `task_revisions.rs::list_task_revisions` reads Revision history by `revision.task_id` and computes active by comparing each Revision ID with the Task pointer; it does not independently validate pointer ownership. `task_traceability` returns the pointer ID separately from the Task's own Revision list. These read models make the same-task invariant visible but do not repair or reject a malformed pointer.
 
 **Disposition:** normal application write paths preserve the intended same-Task pin and append-new-revision behavior, with positive SQLx coverage. Two important database-level gaps remain: (1) same-Task ownership of current/pinned Revision is not relationally enforced; (2) Revision row immutability is not DB-enforced. These are audit findings/recommendations only; no schema or source change is authorized or made.
+
+
+### Outbox event version compatibility and producer/consumer matrix — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Version contract versus persisted Outbox representation
+
+Inspected source / schema:
+- `crates/kb-pc-contracts/src/events.rs` (blob `6bb8ea716a0258f2d363773c200253fafcef4aec`): the wire contract catalog contains 16 cross-domain event contracts. All currently declare `event_version = EVENT_VERSION = 1`; the catalog unit test asserts every entry is v1. It validates event names and DomainRef payload shape, not compatibility behavior between versions.
+- `crates/kb-pc-contracts/src/envelope.rs` (blob `41985062a67a91c4ba8ae553572e821709ef0642`): `EventEnvelope` defines `event_version`, but `EventEnvelope::new` hardcodes it to 1. Repository search found the type definition and re-export; no production Outbox writer/consumer use was found in the inspected source.
+- `migrations/0001_baseline.sql` (blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`): `integration.outbox_event.schema_version` is `integer NOT NULL DEFAULT 1`.
+- `crates/pm-application/src/outbox.rs` (blob `e00ef3caebfccb54dc6f8d00ebbd0e5413270a2e`): both project and team append APIs insert event type, aggregate, payload and idempotency key, but do not bind either `schema_version` or the contract's `event_version`; the database default supplies 1. Runtime `EventSpec.event_version` is declared but no use of it in the inspected write path was found.
+- `crates/pm-infrastructure/src/outbox.rs` (blob `b15f9e990ec9eab658734da0bed72ff208954375`): claim reads `schema_version` into `ClaimedOutboxEvent`.
+- `crates/pm-infrastructure/src/outbox_worker.rs` (blob `7578ec703144cbb16040f72ebf98ed85ff45ee94`): `dispatch_once` selects a handler solely by `event_type`; it does not inspect `event.schema_version`. The catalog consistency assertion compares registered handler names with runtime `has_handler` entries, not version support.
+- ADR-11 text in the envelope module describes integer `event_version`, additive-only evolution and consumers tolerating unknown versions by skipping and warning. No such unknown-version branch was found in the current dispatcher or inspected handler registration path.
+
+**Finding:** the persisted `schema_version` and declared `event_version` are separate fields with no demonstrated mapping. They happen to start at 1, but the runtime does not currently enforce that equality or implement the documented unknown-version compatibility behavior. An event row with a known `event_type` and an unsupported `schema_version` is routed to the ordinary handler path in the inspected dispatcher. This is a static control-flow finding; no unsupported-version row was inserted and no runtime behavior was reproduced.
+
+#### Producer / consumer presence reconciliation
+
+The runtime catalog in `pm-application::outbox::CATALOG` is broader than the 16-event cross-domain wire catalog: it also includes Task/Delivery, Document Processing, Requirement and Design event registrations. `has_handler=false` entries are blocked by `event_is_enabled`; `register_all_handlers` plus `assert_catalog_consistent` verifies that all entries marked handled have a registered handler. That assertion does **not** verify that a producer exists or that the producer emits the contract's declared version/payload.
+
+Confirmed in-repository production paths and consumers include:
+- `intake.received`: `intake/mod.rs` writes the event; `IntakeReceivedHandler` is registered.
+- `kb.analysis.requested`: intake task creation writes the routed event; `KbAnalyzeRequestedHandler` is registered.
+- `kb.analysis.completed` and `kb.cognition_signal.emitted`: `kb_pc_analysis.rs` writes result events; corresponding Platform handlers are registered.
+- `kb.memory.approved`: `kb_service/memory.rs` writes in the approval transaction; `KbMemoryApprovedHandler` is registered.
+- `kb.document_revision.published`: `kb_service/document.rs` writes in the publish transaction; `KbDocumentRevisionPublishedHandler` calls `index_published_revision` and writes a notification. The runtime catalog comments describing the indexing consumer as future/WP-3 work are stale relative to this inspected handler implementation.
+- `pc.analyze.requested`: intake signal routing writes the event; `PcAnalyzeRequestedHandler` is registered.
+- `pc.change_proposed`: both `pc/proposal.rs` and a deliberately retained `PcDecisionSubmittedStub` path can write it; `PcChangeProposedHandler` is registered. The stub emits a synthetic placeholder proposal reference, so it must not be mistaken for the real proposal-producing path.
+- `pc.cognition.version_published`: `pc/publish.rs` writes in the publish transaction; `PcVersionPublishedHandler` is registered.
+- `projc.change_proposed` and `projc.cognition.version_published`: `projc/proposal.rs` / `projc/publish.rs` write the events; corresponding ProjC handlers are registered.
+- `processing.failed`: `kb_pc_handlers.rs` failure reporting writes the event; `ProcessingFailedHandler` is registered.
+
+Two producer-presence questions remain open:
+- `pc.conflict.detected`: the runtime catalog marks it handled and enabled by default, and `PcConflictDetectedHandler` is registered. No in-repository production call was found in the bounded exact-symbol search; the wire contract names PC as producer. Confirm whether an external producer is intentionally supported or whether the runtime entry is premature.
+- `pc.evidence_requested`: the runtime catalog marks it handled and enabled by default, and `PcEvidenceRequestedHandler` is registered. The inspected in-repository exact-symbol search found a test that directly inserts this event, but no production call site. Confirm whether an external producer is intentionally supported or whether this entry is premature.
+
+Other execution notes:
+- `PC_DECISION_SUBMITTED` is wired to `PcDecisionSubmittedStub`, which advances the intake task and emits the placeholder `PC_CHANGE_PROPOSED`; this is an explicit stub path, not evidence of a completed PC decision/proposal integration.
+- `DocprocJobCompleted` / `DocprocJobFailed` are wired to `DocprocSettleHandler`, whose current behavior is structured logging only. This is accurately described in its source comment; do not count it as a notification/audit business consumer without further evidence.
+- `PC_CONFLICT_DETECTED` and `PC_EVIDENCE_REQUESTED` both have handlers and runtime enablement, but handler registration alone does not establish a live producer path.
+
+#### Test coverage and disposition
+
+- `kb-pc-contracts/src/events.rs` tests the fixed 16-entry v1 catalog and DomainRef payload-reference validation; it does not test version negotiation or unknown-version handling.
+- `pm-infrastructure/tests/outbox_worker.rs` and `outbox_handlers.rs` cover worker dispatch / handler idempotency scenarios from the prior Outbox tranche, but the inspected test sources do not exercise an unsupported `schema_version` against a known `event_type`.
+- `intake_flows.rs` contains broad event-family integration fixtures, including direct insertion of `pc.evidence_requested`; test source was inspected, not executed in this tranche.
+- No event-family runtime test suite was executed for this audit update.
+
+**Disposition:**
+1. Event-version compatibility is declared but not enforced end-to-end. The separation between contract `event_version` and persisted `schema_version`, plus the dispatcher's omission of version checks, is a confirmed static implementation gap against ADR-11.
+2. Producer presence for `pc.conflict.detected` and `pc.evidence_requested` is unresolved. Do not classify either as a proven production defect until external-producer expectations are checked.
+3. Existing intentional stubs and logging-only handlers must remain visibly classified as such; `has_handler=true` alone is not proof of full business integration.
+4. The KB published-revision handler already invokes indexing; stale comments should be reconciled in a future authorized documentation/code cleanup, not silently treated as runtime behavior.
+5. This tranche is static source / DDL / test-source inspection only. No source, migration, schema, API or runtime data was changed; no tests were executed. Independent review remains required.
