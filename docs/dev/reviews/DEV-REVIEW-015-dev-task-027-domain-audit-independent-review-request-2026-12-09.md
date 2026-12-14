@@ -650,3 +650,18 @@ Required independent checks:
 7. Classify the issue as a dependency correctness gap, not an authorization bypass, unless separate evidence establishes an authorization failure.
 
 Runtime reproduction must use a disposable database. Test sources inspected without execution are not runtime evidence. No implementation, migration, API change, merge, release or deployment is authorized by this review request.
+
+
+## 33. TaskPlan approval transaction boundary and baseline supersession
+
+Independently review the 2026-12-14 addendum in DEV-TASK-027.
+
+Required checks:
+1. Trace the full `design::decide_approval` transaction for `kind='task_plan'`, including approval row lock, call to `task_plan::apply_plan_decision`, nested transaction commit, `finalize_approval`, audit write and outer commit.
+2. Confirm whether the TaskPlan/Revision state can commit while the approval row remains pending if outer finalization or commit fails. Use a disposable PostgreSQL fault-injection test at the boundary; distinguish a source-proven transaction split from a reproduced failure.
+3. Inspect all callers of `apply_plan_decision`; determine whether any caller invokes it without the generic approval transaction and whether direct application calls can leave an approval row unfinalized.
+4. Assess lock ordering between approval-row → TaskPlan-row in decision and TaskPlan-row → pending approval insertion in request. Use concurrency tests before claiming deadlock or livelock.
+5. Trace baseline supersession and all downstream consumers of `source_baseline_id` / `implementation_baseline_id`. Verify whether an approved TaskPlan can still materialize tasks and hand off tasks after its baseline becomes superseded.
+6. Establish intended semantics: immutable frozen snapshot may remain a valid historical authority after supersession, or supersession may block new materialization/handoff. Do not classify as a domain defect until the intended rule is confirmed.
+7. Verify tests for baseline supersession after plan approval; the author did not find such a scenario in the inspected plan-decomposition suite. Search the complete test tree.
+8. Report source baseline, exact files/blobs, tests executed, fault-injection results, and any limits. No implementation or schema/API changes are authorized by this review request.
