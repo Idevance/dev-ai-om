@@ -851,3 +851,18 @@ Remaining open: field-by-field REST response / MCP schema / SDK export compariso
 
 This is a static schema/write/read-path reconciliation at the pinned source baseline. It does not close the full database-wide ownership scan, all relation-integrity review, complete REST/MCP/SDK contract comparison, Outbox consumer/replay tests or independent review. No source or schema was changed.
 
+### Requirement REST / MCP surface reconciliation (2026-12-14)
+
+**Exact source:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`; fetched `apps/pm-api/src/pm_requirements.rs` (blob `6665cdd`) and `crates/pm-mcp/src/tools.rs` (blob `8c819a2`).
+
+- REST is a thin adapter over `pm-application::requirement`. The verified route surface includes project-scoped list/create; Requirement detail; revision draft create/update, submit, confirm and reject; Requirement withdraw/restore/archive; source-input registration/link/unlink/list; finding link/unlink/list and basis materialization; acceptance-criteria list/create/update/delete and criterion verdict.
+- Requirement detail serializes `requirement`, `revisions` and `confirmations` from application DTOs. None contains an accountable Requirement Owner or typed responsibility assignment.
+- REST detail/write entrances resolve Requirement→Project and apply the shared Project visibility predicate. Confirm/reject and lifecycle transitions additionally require the trusted human decision context. Acceptance-criterion mutation/verdict endpoints also apply the human decision gate. This is the REST authority boundary; it must not be confused with Requirement Owner accountability.
+- The adapter explicitly retires the former direct draft→approved / legacy approval path; the current lifecycle is draft → submit → human confirm/reject. This aligns with the human confirmation rule and the separate confirmation ledger.
+- The fetched MCP `tools.rs` exposes Task context/list/claim/run and document/technical-design/discovery tools; no Requirement create/revision/confirm/Owner assignment or WorkPackage mutation tool is present in this module. Treat this as a bounded module finding, not an exhaustive scan of every MCP registration/transport file.
+- No generated OpenAPI/SDK artifact or compatibility test matrix was inspected in this pass. Therefore this section records the concrete Rust REST adapter surface only; generated schema and downstream client compatibility remain open audit work.
+
+**Conclusion:** Requirement's current authoritative write/read path is REST + application service, while MCP currently consumes selected Requirement-derived Task context rather than owning Requirement lifecycle. Any future Idevance orchestration or WorkPackage integration must call the authoritative application contract; it must not infer a Requirement Owner from the authenticated caller or manufacture an alternate confirmation path.
+
+No acceptance criterion is marked complete by this bounded adapter inspection. Full registration/SDK compatibility, event consumer/replay coverage and independent review remain open. No API, MCP or source change was made.
+
