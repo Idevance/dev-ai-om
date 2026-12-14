@@ -25,3 +25,9 @@
 - [DEV-PLAN-004 V0.3](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.3.md) — Superseded by V0.4; retained for historical 18-table design-index/review context.
 - [DEV-PLAN-004 V0.2](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.2.md) — Superseded by V0.3; retained for historical 14-table physical review context.
 - [DEV-PLAN-004 V0.1](DEV-PLAN-004-workpackage-table-ddl-constraint-blueprint-v0.1.md) — Superseded by V0.2; retained for history.
+
+
+## 2026-12-14 bounded specification revisions
+
+- [WS-2 OR-03 release-completion evidence design V0.4](DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.4.md) — Proposed; adds trusted stream watermark registration, terminal outcomes for admitted dispatches, and non-reusable fence incarnation identity. V0.3 remains historical.
+- [WS-5 Git preservation capability specification V0.3](DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.3.md) — Proposed; aligns capability-state acceptance and tracks DEV-REVIEW-023 R-16 platform boundaries. V0.2 remains historical.
