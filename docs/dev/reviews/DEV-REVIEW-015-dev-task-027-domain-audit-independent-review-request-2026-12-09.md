@@ -531,3 +531,21 @@ Independent reviewer must verify:
 8. Reconcile current active migration files 0023–0062 with `docs/reference/ai-pm-migration-ledger.md` §0.2 and the exact `sqlx::migrate!` input; do not confuse historical old-chain labels with reused current-chain migration numbers.
 
 Author-side limitation: static DDL/source/test-source inspection only. No mismatched rows were inserted, no runtime gate bypass was reproduced, and no tests were executed. No implementation is authorized by this audit update.
+
+
+## 26. Additional evidence — RepoImport cancellation and approval convergence (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “RepoImport cancellation and approval-state convergence — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Reproduce or refute the in-flight Worker race: after `run_import_job` passes its initial status check, cancel the Import while the model is running, then verify whether the final DraftVersion transaction can write `draft_ready` over `cancelled`. The author found an unconditional final status UPDATE after a `FOR UPDATE` read that selects only `draft_revision`.
+2. Verify the contrast between guarded `set_stage/fail_import` writes and unguarded successful `draft_ready` finalization.
+3. Verify `cancel_import` reads status outside its transaction and later updates `WHERE id=$1` without a status predicate/row lock; assess races against Worker, proposal and decision writers.
+4. Verify `propose_import` reads `draft_ready` before its write transaction and later writes `proposed` without checking the current status.
+5. Verify `advance_import_after_decision` writes `rejected/applied/partial proposed` without a current Import-state guard.
+6. Verify the public `terminate_import(proposed)` path leaves associated Approval Requests pending, and `supervision::decide_approval` can still execute a pending proposal without checking the parent Import status. Reproduce the sequential terminate-then-approve path on disposable PostgreSQL; distinguish it from the concurrency race.
+7. Verify `cancel_import` looks up the Job by `inbound_event.idempotency_key = import_id.to_string()`, while `start_import` can store a caller-supplied idempotency key. Reproduce with a client UUID key and confirm the Job status after cancellation.
+8. Inspect existing `cancelled_import_is_not_resurrected_by_the_worker`: its order is cancel first, Worker invocation second. Do not treat it as coverage of in-flight cancellation.
+9. Propose deterministic barrier/fault-injection tests only as review recommendations; implementation and test changes are outside DEV-TASK-027 authorization.
+
+Author-side disposition: a sequential post-termination approval path is statically reachable, in addition to the in-flight status-overwrite candidates and Job-key mismatch. No runtime reproduction or tests were executed by the author. No implementation is authorized by this audit update.
