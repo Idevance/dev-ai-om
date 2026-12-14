@@ -823,3 +823,15 @@ Expected output:
 - No implementation, schema, Migration, API, test, PR, merge, release, deployment or Task-state change is authorized by this review addendum.
 
 DEV-TASK-027 remains In Progress pending the full audit and independent review. This addendum does not activate DEV-TASK-031 or DEV-TASK-036.
+
+
+## 42. Authorization clarification for 2026-12-14 addendum
+
+The current DEV-TASK-027 authorization remains source/documentation read-only. For Section 41:
+- The independent reviewer may independently inspect source and test code, challenge the findings, and provide source-level reproduction reasoning.
+- Do **not** execute tests, create/use a database, run services, alter local or remote state, create branches/PRs, or perform runtime reproduction under the current authorization.
+- If a finding cannot be conclusively reproduced from source, label it **NOT VERIFIED / runtime reproduction required** and specify the exact bounded disposable-environment procedure.
+- Any disposable database or runtime validation requires a separate explicit Owner authorization before execution.
+- No implementation or Task-state changes are authorized.
+
+This clarification supersedes any broader implication of “reproduce” in Section 41 that could be read as permission to execute tests or runtime operations.
