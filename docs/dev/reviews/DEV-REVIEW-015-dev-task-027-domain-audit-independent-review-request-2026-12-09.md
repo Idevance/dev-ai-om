@@ -771,3 +771,21 @@ Required checks:
 11. Report exact source SHAs, test evidence, contract gaps and recommendations. No source code, API, Migration, schema, test or database changes are authorized by this review request.
 
 Review against the confirmed Requirement-first direction: Requirement Revision identity is the normative reference to be pinned by TaskPlan and Tasks. The review should clarify whether the confirmation concurrency contract guarantees that the selected Revision was based on the current Requirement state; it must not silently assume that content_hash alone provides that guarantee. Requirement event catalog registration is not active publication while all event specs are disabled and no producer exists.
+
+## 40. Requirement / Task responsibility identity audit
+
+Independently review the 2026-12-14 DEV-TASK-027 addendum “Requirement / Task responsibility identity audit” against Idevance/ai-pm master @ 44bd2be64838032f409708d817d80c7959c0ded3 (refresh and record exact HEAD before review).
+
+Required checks:
+1. Verify delivery.requirement.created_by is populated by Requirement creation and distinguish it from any ongoing accountable owner. Verify whether RequirementEntry / list / detail DTOs expose created_by and updated_by.
+2. Verify initial and subsequent delivery.requirement_revision.created_by behavior. Confirm whether update_draft preserves the original author and how later editors are represented.
+3. Verify confirm/reject facts in delivery.requirement_confirmation, the transitional requirement_revision.approved_by column, and whether the Confirmation record is the authoritative confirmer/rejecter fact.
+4. Verify the complete Requirement create route and application service authorization. Determine which principal kinds/auth modes can reach it via require_project_visible; do not infer a human-only gate where none is called. Compare this with the product-level human-originated Requirement semantics, if that remains normative.
+5. Verify Task creation attribution: Task row schema/insert, initial task_revision.created_by, audit actor, core.work_item.created_by and Task detail DTO. Establish whether Task creator is available in a stable read contract or only through auxiliary revision/audit/registry records.
+6. Verify assignee_id semantics, allowed principal kinds and run-dispatch use. Distinguish execution assignment from Requirement accountability and Task creator.
+7. Inspect every relevant Work Item creation call for Requirement and Task. Verify whether actor_type is hardcoded to human while the underlying operation can be initiated by an AI/Agent/service principal. If the source proves this, classify as attribution mislabeling, not an authorization bypass.
+8. Search for any dedicated Requirement owner/accountable principal field, relation, or service API beyond the inspected DTO/service paths. Report search scope and avoid treating Project owning-Team or WorkItem.created_by as an individual Requirement owner.
+9. Inspect tests for creator/author/confirmer/assignee separation and actor-type classification. Clearly distinguish test-source inspection from tests actually executed.
+10. Record exact source SHAs, evidence, open domain decisions and recommendations. No code, API, Migration, schema, test or database changes are authorized by this review request.
+
+Review principle: creator, Revision author, confirmer/rejecter, accountable owner and Task assignee are distinct roles. Do not collapse them. Any new accountable-owner model requires an explicit domain decision; it is not authorized by this audit.
