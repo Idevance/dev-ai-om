@@ -7,7 +7,7 @@
 - Authorization: **Bounded preparation authorized（Owner 指示，2026-12-13）**——本 Task 当前仅授权准备 Task Contract（目标/范围/非目标/约束/验收标准/依赖/风险/授权来源/允许动作/证据要求的可派发契约文本）。实现、迁移、测试执行、协议冻结等仍需单独授权。N-4（跨主机重建身份语义）为 **OWNER_DECISION_REQUIRED**：Task Contract 必须将其标记为待 Owner 决策的开放项，不得擅自确定跨主机身份规则（V0.3 §3.3 跨主机规则与判别标准的残余情形分歧见 DEV-REVIEW-026 N-4 / DEV-REVIEW-027 §8）。
 - Last Updated: `2026-12-12`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
-- Execution Links: None — not yet dispatched
+- Execution Links: [Task Contract V0.1](DEV-TASK-057-ws1-task-contract-v0.1.md) — DRAFT / NOT DISPATCHABLE; no Harness assigned or dispatched
 - Result Directory: `result/DEV-TASK-057/` — create only when durable execution artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `DEV-REQ-002`, `DEV-WI-002`, `DEV-TASK-013`, `DEV-TASK-014`, `DEV-PLAN-007`
 - Source baseline: AI-PM `master@515e2d1c30dd61e7642d45058529b6fb6e503d34`; `workspace_reclamation.rs@f430ed9e`; `run_cleanup.rs@b3b7815b`; `migrations/0054@513b809d`; V1.3.1 Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` (current record blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`); DEV-DECISION-PACKAGE-006/-007
@@ -84,6 +84,8 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 - 2026-12-12: Refreshed AI-PM evidence at `master@515e2d1c`; the legacy workspace ledger and process-cleanup ledger are distinct and neither establishes the V1 canonical resource/reservation/authorization contract. Repository mirrors remain in legacy candidate staging and must be excluded from every V1 destructive layer. Task remains Proposed / Not Authorized.
 
 - 2026-12-13: Owner 收尾指示（DEV-TASK-056 关闭流程）：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 Task Contract 准备）**。契约起草要求：引用已确认契约基线（V0.2 及条件 C-1…C-5 按 V0.3 blob `e16dd376` 落实）；把 N-4（跨主机重建身份语义）标记为 `OWNER_DECISION_REQUIRED`，在 Owner 裁决前不得在契约中固定跨主机身份规则；把 EA-1（V0.3 §2 `claim_token` 行事实更正，DEV-REVIEW-027 §7）列为下一次有界修订输入。实现、Schema/API 变更、测试执行、R-2 探针仍未授权。依据：DEV-REVIEW-027（验收标准 1 咨询结论 PASS_WITH_FOLLOW_UP）与 Owner 2026-12-13 收尾指示。
+
+- 2026-12-14: Task Contract V0.1 drafted and linked above under the existing bounded preparation authorization. It incorporates the exact WS-0 V0.3 and V1.3.1 baselines, corrects the EA-1 factual input (both legacy ledgers carry separate claim_token + lease; neither is cleanup_fencing_token), and preserves N-4 as OWNER_DECISION_REQUIRED. Contract is explicitly NOT DISPATCHABLE; no Harness assigned, no Task status/acceptance changed, and no implementation, API/Schema, migration, test, platform probe, host operation or cleanup action performed. Commit `16521c0b8f954d26894f53705d19fc6f10f8ea93`.
 
 ## 11. Completion / closure
 
