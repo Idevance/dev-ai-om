@@ -549,3 +549,20 @@ Independent reviewer must verify:
 9. Propose deterministic barrier/fault-injection tests only as review recommendations; implementation and test changes are outside DEV-TASK-027 authorization.
 
 Author-side disposition: a sequential post-termination approval path is statically reachable, in addition to the in-flight status-overwrite candidates and Job-key mismatch. No runtime reproduction or tests were executed by the author. No implementation is authorized by this audit update.
+
+
+## 27. Additional evidence — Task Revision and Work Registry writer graph (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Task Revision and Work Registry writer/caller enumeration — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Confirm `snapshot_and_insert` is the only production INSERT writer for `delivery.task_revision`; enumerate its Task creation, update, Task Plan materialization and command-executor call sites.
+2. Confirm the helper derives tenant/project/contract data from the Task row and inserts the Revision plus current pointer in the same transaction. Verify callers establish the required Task row state/lock before invoking it.
+3. Search all production UPDATE/DELETE paths for `task_revision` and all writes to `task.current_task_revision_id`; distinguish tests that seed rows directly from production writers.
+4. Reconcile the remaining single-ID FKs for Task current Revision and Run pinned Revision; assess whether any normal writer can produce a cross-Task pointer or pin, and inspect negative tests.
+5. Confirm `work_item::add_relation` is the only production relation INSERT point and `pm_write/task.rs` is its only production caller. Verify both endpoints are created/resolved using the same Project-derived Tenant before relation insertion.
+6. Verify no production arbitrary relation-create route or `remove_relation` caller exists in the bounded repository scope; inspect any additional callers discovered by full search.
+7. Recheck all five Issue/Risk/Blocker ID-level write routes. Verify tenant-anchored entity Project resolution, Project visibility and human-decision gate occur before service mutation.
+8. Inspect adversarial tenant/project tests for these routes and execute only in a disposable test database; the author has not located/executed such negative cases.
+
+Author-side disposition: the named production writer/caller graph is bounded and enumerated; helper/DDL gaps remain, but the inspected current production callers supply same-scope endpoints. Issue/Risk/Blocker route guards are present. No implementation is authorized by this audit update.
