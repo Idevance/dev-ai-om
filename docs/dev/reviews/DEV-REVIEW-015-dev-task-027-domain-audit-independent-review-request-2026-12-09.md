@@ -481,3 +481,20 @@ Independent reviewer must verify:
 6. Check read models `task_revisions.rs` and `task_traceability.rs` for how a malformed pointer would appear. Distinguish representable DB state from demonstrated production corruption.
 
 Author-side disposition: ordinary app writers and positive tests implement the intended pinning lifecycle, but DB same-Task pointer/pin integrity and immutable-row enforcement are not complete in the inspected schema. No direct SQL mutation or cross-Task reproduction was performed. No implementation is authorized.
+
+
+## 23. Additional evidence — Outbox event version compatibility and producer coverage (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Outbox event version compatibility and producer/consumer matrix — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Compare `kb-pc-contracts::events::CATALOG.event_version`, `pm-application::outbox::EventSpec.event_version`, persisted `integration.outbox_event.schema_version`, and `ClaimedOutboxEvent.schema_version`. Determine whether these are intentionally separate version domains or should be mapped; do not assume equal names imply equal semantics.
+2. Verify both Outbox append APIs omit explicit version writes and rely on the DB default; inspect all other direct INSERT writers for the same behavior.
+3. Verify `dispatch_once` does not inspect the claimed schema version before dispatch, and determine the actual behavior for a known event type with an unsupported version. The author did not insert such a row or execute a runtime reproduction.
+4. Verify whether `EventEnvelope` is used by any production producer/consumer path or is currently only a contract type/test surface.
+5. Independently search all producers of `pc.conflict.detected` and `pc.evidence_requested`. The author found no in-repository production call for either; `pc.evidence_requested` appears in an integration test that directly inserts the row. Determine whether an external producer is part of the intended architecture before treating this as a defect.
+6. Reconcile intentional stubs: `PcDecisionSubmittedStub` emits a synthetic proposal reference; `DocprocSettleHandler` only logs. Check whether their current semantics are explicitly accepted and accurately represented by runtime catalog flags.
+7. Verify the current `KbDocumentRevisionPublishedHandler` invokes `index_published_revision`; reconcile stale runtime catalog comments that describe indexing as future/WP-3 work.
+8. Inspect tests for unsupported-version dispatch and producer-presence enforcement. Existing catalog consistency checks prove handler registration coverage, not producer existence or version compatibility.
+
+Author-side limitation: exact-source static inspection and bounded exact-symbol search only. No unsupported-version row was created, no external producer was queried, and no tests were executed. No implementation is authorized by this audit update.
