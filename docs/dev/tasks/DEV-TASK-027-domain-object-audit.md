@@ -966,3 +966,17 @@ This is static DDL/application-source inspection. No test suite or database repr
 4. No OpenAPI-based generated REST SDK was found in the inspected backend/frontend surfaces. Treat this as a documentation/contract-maintenance risk, not proof of a concrete wire incompatibility.
 
 Static source inspection only; no compatibility tests or test suites were executed. No source/API/SDK code was changed. Independent review remains required.
+
+
+### Issue / Risk / Blocker ID-write authorization — refreshed current-baseline disposition (2026-12-14)
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+The earlier review request's adversarial concern was based on the older pinned source snapshot and must not be carried forward as a current-source finding without revalidation. At the refreshed baseline:
+
+- `apps/pm-api/src/issue_risk.rs` (blob `82d6c45c98d45c173c635feda862521c71a0180e`) routes all five ID-level mutations through `require_entity_write_context`: resolve Issue, cancel Issue, mitigate Risk, close Risk and clear Blocker.
+- The shared guard first resolves the entity's Project through tenant-scoped `GuardQueryRepo`; missing/cross-tenant entity maps to 404. It then applies `require_project_visible` (current owning-Team visibility), followed by `require_human_decision_context`. The transition and activity write occur only after these gates.
+- `apps/pm-api/tests/security_r4_regression.rs` (blob `e4b4605d029c08079152a8ba1c48f9a50d1b7fbd`) contains `r0403_issue_risk_blocker_id_write_visibility`. The test source covers successful same-Team human transitions; same-Tenant human outside the owning Team denied 404 across all five routes with no state change; cross-Tenant denials; machine-channel 403; ghost-ID 404; and no extra Activity rows on denied paths.
+- This test file also states that not every combination of five endpoints × four subject categories is exercised. Preserve that explicit coverage boundary.
+
+**Disposition:** the earlier suspected missing visibility/human gate is **not present in the inspected current baseline**. The route code and a dedicated SQLx regression test source provide strong static evidence of the correction. The test was not executed in this audit tranche, so do not report runtime PASS. The independent reviewer should reconcile the old pinned baseline finding against this later source state, inspect the commit/PR that introduced R-04-03, and verify whether the historical defect was already closed before or after the audit's pinned source baseline. No implementation change is proposed.
