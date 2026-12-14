@@ -68,3 +68,18 @@ Design only. DDL execution, source implementation, migration, PR creation, merge
 ## Status log
 
 - 2026-12-09: Canonical lifecycle state recorded as **Proposed** with Authorization **Not Authorized**. Existing execution history is preserved. This documentation normalization does not expand the Task's scope or grant additional permissions.
+## Owner decision input — Requirement Revision and delivery semantics (2026-12-14)
+
+DEV-DECISION-003 §32 and the aligned latest plan versions are mandatory inputs to this design Task.
+
+Before producing an implementation-ready package, reconcile the 18-table model, service contracts and tests with these rules:
+
+1. Do not introduce a generic Baseline or Intent aggregate/table. Requirement plus its confirmed Revision is the persistent business/product need.
+2. A Requirement may be persisted without WorkPackage or Task scheduling. WorkPackage creation is a separate delivery-planning decision; Milestone remains optional and its existing domain/lifecycle is not being redesigned.
+3. Preserve the exact confirmed Requirement Revision on each WorkPackage realization. A later revision does not silently update the relation or any Task's historical execution basis.
+4. Define the explicit impact-analysis/replanning path for Requirement Revision changes, including when current WorkPackages continue, receive a new WorkPackage Revision/relation, pause, require revalidation, close or are superseded. Do not invent automatic cascade behavior.
+5. Preserve non-accumulative Requirement revision semantics and historical traceability, including rejected candidates and later revisions that withdraw or reverse previously confirmed content.
+6. Keep WorkPackage Revision and Milestone Acceptance Revision as their own immutable/versioned aggregate content. Distinguish these from document-governance uses of design baseline or implementation baseline.
+7. Do not change Milestone business semantics or existing human confirmation gates under this Task unless a separate Owner decision explicitly requires it.
+
+This input updates the design Task's required domain assumptions only. Its **Proposed / Not Authorized** status remains unchanged; no DDL execution, source implementation, migration, PR, merge or deployment is authorized.
