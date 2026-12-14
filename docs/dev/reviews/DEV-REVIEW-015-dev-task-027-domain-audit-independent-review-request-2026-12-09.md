@@ -566,3 +566,22 @@ Independent reviewer must verify:
 8. Inspect adversarial tenant/project tests for these routes and execute only in a disposable test database; the author has not located/executed such negative cases.
 
 Author-side disposition: the named production writer/caller graph is bounded and enumerated; helper/DDL gaps remain, but the inspected current production callers supply same-scope endpoints. Issue/Risk/Blocker route guards are present. No implementation is authorized by this audit update.
+
+
+## 28. Additional evidence — SEM failure convergence and ACP-07 authorization (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “SEM terminal failure convergence and ACP-07 writer audit — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Reproduce a SEM `DeliveryFailed` and `StartFailed` snapshot through `sync_round`; inspect the resulting Run, Task, Failure, lease credentials, Run event ledger and Outbox.
+2. Verify `apply_sem_sync_action::MarkFailed` inserts `task_run_failure(retryable=true)` before `judge_delivery_failures` scans it, and verify the judge's existing-failure-row short-circuit prevents retry creation / Task counter update / Task failed transition.
+3. Verify there is no other production consumer of SEM-created `task_run_failure` rows that completes the missing Task progression. Search all worker loops and application consumers before classifying the Task as stuck.
+4. Compare SEM MarkFailed with `run_executor::record_termination`: lease credential clearing, `run_finished`, `RunCompleted` Outbox, failure evidence and Task progression. Confirm which effects are required for each SEM infrastructure outcome and whether an already-released SEM execution changes only the release marker.
+5. Verify SEM `NotFound` in `sync_round` intentionally remains non-terminal or identify the contract that requires a different disposition. Reproduce a lost SEM execution only in a disposable integration environment.
+6. Confirm `release_terminal_round` bound/unbound release, NotFound handling, retry after transient error, and idempotent marker behavior; distinguish a successful request acceptance from actual infrastructure release according to the SEM contract.
+7. Enumerate all production writers for `task_run_execution_authorization` and all readers. Verify REST human/role guard, service TrustedHuman guard, grant/revoke tuple scope, Recovery exact tuple gate, and the run_id-only payload lookup in `issue_continue_command`.
+8. Reproduce or refute direct service-level cross-Project grant behavior and inspect whether the DDL's independent FKs permit a mismatched Project/Run/Tenant tuple. Confirm the normal REST path derives Project from the Run and is not affected.
+9. Inspect ACP-06 checkpoint writer/receipt paths and their duplicated Tenant/Project/Task/Run scope, without conflating them with ACP-07 authorization.
+10. Inspect existing `sem_dispatch.rs`, `recovery.rs`, `acp06_07.rs`, `run_events.rs`, and `outbox_events.rs` tests. Author-side search found no SEM failure-convergence or ACP-07 cross-scope negative case in the inspected suites; test sources were not executed.
+
+Author-side limitation: static DDL/source/test-source inspection only. No SEM failure was injected, no mismatched authorization row was inserted, and no tests were run. No implementation is authorized by this audit update.
