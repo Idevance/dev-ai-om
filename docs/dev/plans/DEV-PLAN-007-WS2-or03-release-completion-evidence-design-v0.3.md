@@ -60,13 +60,14 @@ OR-03（Owner 已批准）要求：保留 legacy `sem_released_at` 的 Platform 
 | `variant` | 请求记录 | `bound` / `unbound`（与谓词分支一一对应） |
 | `binding_epoch` | SEM 事件（bound 必填） | bound 路径 |
 | `dispatch_fence_id` | SEM 事件（unbound 必填） | unbound 路径 |
-| `sem_event_id` / `execution_event_sequence` | SEM 事件 typed payload | SEM execution lifecycle sequence，scope 为 exact `execution_id`；独立连续性验证 |\n| `producer_stream_id` / `producer_sequence` | 通用事件 envelope | Inbox producer-incarnation sequence；独立去重/排序/gap 验证 |
+| `sem_event_id` / `execution_event_sequence` | SEM 事件 typed payload | SEM execution lifecycle sequence，scope 为 exact `execution_id`；独立连续性验证 |
+| `producer_stream_id` / `producer_sequence` | 通用事件 envelope | Inbox producer-incarnation sequence；独立去重/排序/gap 验证 |
 | `sem_event_digest` | 事件规范摘要 | 冲突检测（同 ID 异 digest = 冲突，安全审计事件） |
 | `runner_evidence_ref/digest` | bound 时 Runner 证明引用 | 可空；unbound 恒空 |
 | `received_at` + Inbox 提交引用 | AI-PM | 先提交后 ACK 的持久化凭证 |
 | `outcome` | AI-PM | `release_completed` / `release_failed` / `release_uncertain` |
 
-- **序列字段映射（V0.2 有界澄清）**：SEM 对单个 `execution_id` 的 `execution_event_sequence` 是该 execution event stream 的单调序列；跨仓 envelope 按 V0.3 §6 表达为 `producer_stream_id` + `producer_sequence`，其中 producer 身份必须经过认证，stream incarnation 用于区分重启/新流，sequence 不得因重启归零。不得同时维护两套互不关联的排序权威；wire 字段名与编码仍属协议冻结事项。若 SEM 无法提供稳定 stream incarnation 或重放原始 sequence，事件必须保持未完成并进入对账，不得 ACK 为连续完成。
+- **双层序列规则（V0.3）**：`execution_event_sequence` 由 SEM 按 exact `execution_id` 单调分配；`producer_stream_id` + `producer_sequence` 由通用 producer envelope 按 producer incarnation 单调分配。两者独立保存、独立验证，不能互相映射或替代。SEM 重启后若延续同一 execution stream，必须恢复原 sequence；若无法证明连续性，必须 seal 旧 stream 并 fail closed。通用 producer stream 重启使用新 stream ID，旧 stream sequence 不得重置。两类 stream 都必须有可验证的起始 watermark；具体 wire 字段与编码仍属协议冻结事项。
 - legacy `delivery.task_run.sem_released_at` **保持现义不动**（迁移 `0060_sem_dispatch.sql@f9aa9d58` L20-21 列注释即现义）；资格门读取新投影，不读该列（V1.3.1 §4.1 gate 2）。
 - 消费顺序：清理资格评估（V1.3.1 §4.1）在该投影存在且有效时才可采信"释放完成"；投影缺失 = 门不满足 = Held。
 - 幂等/冲突：同 `event_id`+同 digest 重放返回原 ACK；同 `event_id` 异 digest 拒绝并留审计（V0.3 §5.3/§6.2）。
