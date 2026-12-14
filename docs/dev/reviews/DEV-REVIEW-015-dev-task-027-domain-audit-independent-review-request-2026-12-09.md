@@ -602,3 +602,19 @@ Independent reviewer must verify:
 8. Inspect current test suites for success state mapping, Run terminalization and rework/new-Run. The author found no such case in the inspected `sem_dispatch.rs`, `outbox_events.rs`, delivery submission, and review paths; test sources were not executed.
 
 Author-side disposition: source-level search found no Delivery Run success terminal writer in the inspected current repository, while SEM status mapping has no success action. This remains conditional pending verification of the SEM server contract and full writer enumeration. No implementation is authorized by this audit update.
+
+
+## 30. Additional evidence — partial Task Plan materialization (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “Partial Task Plan materialization can omit dependency edges — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Confirm `MaterializeRequest.task_keys` intentionally supports selected-subset materialization and that `validate_plan_tasks` validates dependencies against the full revision rather than the selected subset.
+2. Trace `key_to_task` population from previously materialized tasks and the selected-task insertion loop. Verify a dependency is inserted only when its upstream key is present in `key_to_task`, and that an absent key is silently skipped.
+3. Reproduce a valid approved revision with A then B→A; materialize only B while A is absent. Verify B is created, A→B is absent, and no explicit unresolved dependency record/error is created.
+4. Mark B ready using the normal human path and call `prepare_handoff`; verify whether it returns a payload despite A not being materialized/completed.
+5. Materialize A afterward and verify the existing-B branch does not backfill A→B. Then verify whether the missing edge can be repaired through the ordinary dependency API after B is no longer draft/blocked.
+6. Inspect the existing plan decomposition tests. The author found only `task_keys: None` and no selected-subset case; test sources were not executed.
+7. Compare the plan revision dependency graph to persisted `task_dependency` rows and determine the intended contract for partial materialization before recommending a fix.
+
+Author-side evidence is static source and test-source inspection only; no PostgreSQL reproduction or test execution was performed. No implementation is authorized by this audit update.
