@@ -776,3 +776,11 @@ The AI-PM source baseline was refreshed after the TEAM-COLLAB Greenfield impleme
 - The refreshed baseline does not close the remaining DEV-TASK-027 gates: exhaustive Requirement responsibility/schema reconciliation, full REST/MCP/event DTO compatibility and replay-contract coverage, remaining relationship integrity/cycle/revision-pinning recommendation evidence, and independent review.
 - No source, schema, migration, API or PR state was changed by this audit refresh. DEV-TASK-027 remains **In Progress / Authorized (read-only source audit and dev-ai-om documentation only)**. DEV-TASK-031 remains blocked on DEV-TASK-027 completion and independent review; DEV-TASK-030 is no longer the outstanding dependency.
 
+### WorkPackage implementation-presence check at refreshed source baseline
+
+At `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`, a targeted indexed source search for `delivery.work_package`, `work_package_requirement` and `work_package_milestone` returned no matches. The inspected current application read/write paths likewise expose Task, Requirement and Milestone commands/context, but no WorkPackage aggregate command or typed WorkPackage relationship path in the fetched files.
+
+This corroborates the existing audit conclusion that the WorkPackage is still a target-domain design, not a verified implemented aggregate at this source baseline. The negative indexed search is supporting evidence only, not a proof over every repository file; final closeout must retain the explicit search scope and source SHA. The existing `delivery.task_requirement` relation pins a Task to a Requirement Revision, while the inspected Task context read model selects one linked revision for its summary projection. It must not be mistaken for a WorkPackage-to-Requirement realization relation.
+
+No acceptance checkbox is marked complete by this check: the full relationship-integrity recommendation, serialized REST/MCP/event contract sweep, Outbox replay/consumer test audit and independent review remain outstanding.
+
