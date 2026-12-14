@@ -58,6 +58,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) — pinned to AI-PM `44bd2be6`; records Run Revision context bypass, RepoImport cancellation/idempotency mismatch, Analysis Run status-writer split, optional CAS tokens, Work Item projection gaps and Analysis Report linkage/revision decisions. Frontend parity for the inspected surfaces was subsequently verified by the independent review.
 - [Outbox Producer / Wire Contract Refresh](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md) — revalidates all 16 KB/PC/ProjC events at AI-PM `44bd2be6`; reconciled with independent §43 review, including correction that the published-document handler performs WP-3 retrieval indexing and expanded validation/enablement/metadata findings.
 - [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md) — independent source-level review; confirms the mismatch set and records the WP-3 handler correction. Not Task acceptance.
+- [Work Item Status Projection Audit](../../capabilities/audits/DEV-TASK-027-WORK-ITEM-STATUS-PROJECTION-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: Requirement/ADR lifecycle projections are missing; Task/Issue/Risk/Blocker paths are wired. No tests executed.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -1802,3 +1803,18 @@ Additional evidence:
 - crates/pm-application/src/pm_write/task.rs blob d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a — direct assignee binding in create/update service paths.
 - apps/pm-api/src/pm_writes.rs blob d4621c011e431d8cd61702d9430e9937ae58cc6f — REST caller visibility/human-channel checks, distinct from assignee target validation.
 - crates/pm-application/src/run_dispatch/policy.rs blob 4bf0423408051eb6e79f92202a8ef2d3c5d1bc85 — automated execution requires assignee principal kind dev_agent.
+
+
+## Targeted audit progress — Work Item status projection (2026-12-14)
+
+Source baseline: AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+- [x] Reconcile all six `core.work_item.target_type` values with their semantic mapping functions.
+- [x] Trace Requirement create and lifecycle transitions: create-time registration exists; Withdraw / Restore / Archive do not update Work Item status or append Work Item `status_changed` activity.
+- [x] Trace ADR create, submit, approval/rejection, supersede and deprecate paths: create-time registration exists; lifecycle transitions do not update Work Item status or append Work Item `status_changed` activity.
+- [x] Trace Issue / Risk / Blocker create and transition paths: `domain_wiring` and `semantic_transition` perform same-transaction registration, projection update and semantic-change activity.
+- [x] Reconcile Task as existing reference implementation through `on_task_transition`.
+- [x] Inspect relevant test sources without executing them; distinguish source assertions from runtime evidence.
+- [x] Record findings in [DEV-TASK-027 Work Item Status Projection Audit](../../capabilities/audits/DEV-TASK-027-WORK-ITEM-STATUS-PROJECTION-AUDIT-2026-12-14.md).
+
+Confirmed source-level gaps: WI-PROJ-01 Requirement lifecycle projection; WI-PROJ-02 ADR lifecycle projection. This tranche does not authorize remediation or change DEV-TASK-027 acceptance/status.
