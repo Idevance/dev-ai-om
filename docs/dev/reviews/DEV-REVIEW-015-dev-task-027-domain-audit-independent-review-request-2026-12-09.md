@@ -618,3 +618,19 @@ Independent reviewer must verify:
 7. Compare the plan revision dependency graph to persisted `task_dependency` rows and determine the intended contract for partial materialization before recommending a fix.
 
 Author-side evidence is static source and test-source inspection only; no PostgreSQL reproduction or test execution was performed. No implementation is authorized by this audit update.
+
+
+## 31. Additional evidence — SEM callback ingress and process-exit observation
+
+Author-side findings are recorded in DEV-TASK-027 under “SEM callback ingress and process-exit observation boundary — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Enumerate all AI-PM API routers, worker entry points, Inbox/Outbox consumers and application ports for any SEM→Platform callback or Runner process-exit observation handler. The author inspected `routes.rs`, `pm_execution.rs`, `sem_execution.rs`, the SEM adapter and SDK public surface; no callback ingress was found in those bounded paths.
+2. Confirm the SEM SDK is client-only and identify the intended owner and implementation status of callback ingress, authentication, durable Inbox, idempotency and ACK-after-commit.
+3. Reconcile the SEM README's callback boundary with the architecture README's documentation-only status and the current protocol draft. Establish which exact version, if any, is approved/frozen for implementation.
+4. Trace the complete lifecycle from Runner Supervisor process-exit observation → SEM durable event → Platform callback/Inbox → AI-PM Run terminal decision. Do not equate process exit code 0, SEM release, or Task submission with business success.
+5. Enumerate all production writers for Delivery Run terminal states across the entire AI-PM repository. Distinguish production code from direct SQL test fixtures. Verify whether the review test's manual succeeded update is compensating for a missing production writer or simply modeling an upstream finalizer outside the inspected path.
+6. Verify the exact semantics of Delivery Run terminalization relative to MCP `pm_submit_result`, review enqueue, `changes_requested`, release, and creation of a new business attempt. Reproduce on disposable PostgreSQL and a test SEM callback adapter only after the protocol contract is confirmed.
+7. Correct or qualify DEV-TASK-027 §29 if another authoritative production success writer or callback exists. If none exists, record the gap as a contract/implementation mismatch, not as an assumed SEM behavior.
+
+Author-side evidence is bounded source and documentation inspection only. The SEM architecture README explicitly says the active design set is documentation-only and not a production implementation contract. No callback runtime, tests, or database reproduction was performed; no implementation is authorized.
