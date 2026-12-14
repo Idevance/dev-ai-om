@@ -980,3 +980,48 @@ The earlier review request's adversarial concern was based on the older pinned s
 - This test file also states that not every combination of five endpoints × four subject categories is exercised. Preserve that explicit coverage boundary.
 
 **Disposition:** the earlier suspected missing visibility/human gate is **not present in the inspected current baseline**. The route code and a dedicated SQLx regression test source provide strong static evidence of the correction. The test was not executed in this audit tranche, so do not report runtime PASS. The independent reviewer should reconcile the old pinned baseline finding against this later source state, inspect the commit/PR that introduced R-04-03, and verify whether the historical defect was already closed before or after the audit's pinned source baseline. No implementation change is proposed.
+
+
+### TaskRun / Delivery relationship integrity — source and test reconciliation (2026-12-14)
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3` (refreshed immediately before this tranche; latest commit remained unchanged).
+
+#### Run identity, Task and Task Revision
+
+- The consolidated baseline `migrations/0001_baseline.sql` (blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`) defines `delivery.task_run` with primary key `id`, unique `(project_id,id)` and `(tenant_id,id)`, and composite FK `(project_id,task_id) → delivery.task(project_id,id)`. The earlier preliminary statement that Run had no Task FK was incorrect; the composite FK enforces same-Project Task ownership.
+- The same baseline has partial unique indexes: one active delivery Run per Task (`queued/claimed/running`), unique `(task_id,attempt_no)` separately for delivery and review Run kinds, one Run per non-null `source_event_id`, and per-device active Run uniqueness added by migration 0053. These provide useful concurrency/idempotency protection; they do not prove every other Run snapshot relation is internally consistent.
+- Migration `0042_task_revision.sql` (blob `024ad98e84e77540c31d4a52554d6c9ddf64f228`) adds `task_revision_id` to Run with a single-column FK to `task_revision(id)`. `task_revision` itself has a single-column FK `task_id → task(id)`; `task.current_task_revision_id` also has only a single-column FK to `task_revision(id)`. There is no composite constraint requiring the Task's current Revision or a Run's pinned Revision to belong to that same Task. A cross-Task Revision pointer/pin is therefore representable at the database layer.
+- Normal application creation is safer: `run_dispatch/port.rs::insert_task_run` is documented to run while the Task row is locked, reads `current_task_revision_id` from that Task, fails closed when NULL, and inserts the captured ID in the same transaction. The review queue also obtains the pointer from the requested Task. This is an application write-path invariant, not a database-enforced invariant. No runtime reproduction of a mismatched pointer/pin was performed.
+- Recovery links `supersedes_run_id` to another Run by single-column FK only; the DB does not assert same Task or Project. The inspected recovery path is designed to create the replacement for the locked Task, but that identity relationship is not encoded in the FK.
+
+#### Run-scoped evidence and snapshots
+
+- `task_repository_commit` has strong composite integrity: `(project_id,task_run_id) → task_run(project_id,id)`, `(project_id,repository_id) → project_repository(project_id,id)`, and `(tenant_id,project_id) → core.project(tenant_id,id)`. This is the strongest of the inspected Run→delivery evidence links: the Run and repository must both belong to the recorded Project, and the Project anchors the Tenant. It also has unique `(task_run_id,repository_id)`.
+- `task_run_repository` uses PK `(run_id,repository_id)`, FK `run_id → task_run(id)`, and FK `(project_id,repository_id) → project_repository(project_id,id)`. It does **not** have a composite `(project_id,run_id) → task_run(project_id,id)` FK, nor a Tenant/Project composite FK for its tenant column. Thus the row can be represented with a Run from one Project and a Repository from another Project while carrying the Repository's Project ID. The inspected lease writer derives the row from the Task's repository bindings and the current claim's Project; this is a DB defense-in-depth gap, not a demonstrated reachable API exploit.
+- `task_run_dependency_snapshot` (migration `0044_run_start_gates.sql`, blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6`) has only `run_id → task_run(id)` and `tenant_id → core.tenant(id)` FKs. Its `project_id`, `task_id`, `predecessor_task_id`, and `predecessor_revision_id` are not constrained to the Run's Project/Task or to an actual predecessor Revision. The writer `task_products::write_run_gate_snapshots` derives dependency edges by joining the current Task's dependency rows to predecessor Tasks in the same Project, then writes snapshots inside the claim transaction. This protects the normal path but does not make the snapshot row's tuple self-validating at DB level.
+- `task_run_failure` has PK `run_id` and composite FK `(tenant_id,run_id) → task_run(tenant_id,id)`; its separate `project_id` is not part of that FK. Most inspected delivery failure writers select Project/Tenant from the Run row, but some review failure writers receive Project ID as an argument. Same-Project consistency of the failure row is therefore not fully encoded in the DB relation.
+- `task_run_cleanup` is keyed by `run_id` and has FK to Run with cascade delete. This is a clean Run-owned lifecycle ledger. Migration `0054_task_run_cleanup_claim_fencing.sql` adds a fencing token and due/lease index; `run_cleanup.rs` uses `FOR UPDATE SKIP LOCKED`, a fresh token, and token-checked completion/failure updates. Application tests cover stale-claim fencing/retry/escalation paths (source inspected; not executed here).
+- `task_run_event` is intentionally documented in migration 0013 as an append-only monitoring ledger with **no database-level FKs** (the migration explicitly says cross-aggregate references are application-enforced). `record_run_event` inserts via `INSERT ... SELECT FROM task_run`, deriving tenant/project/task/client from the Run rather than trusting caller values. Its tests assert idempotency, append-only UPDATE rejection, generation scope and copied dimensions. This is a deliberate application-owned event projection, distinct from the weaker ordinary FK patterns above.
+
+#### Adjacent interaction/review references
+
+- The baseline has several Run references that are only single-column FKs while storing independent `tenant_id/project_id/task_id` columns: `task_interaction`, `continuation`, `interaction_response`, `interaction_response_delivery`, `task_checkpoint`, `worker_command`, and `task_run_execution_authorization`. Their Run link existence is protected, but the DB does not universally prove all duplicated scope columns match the referenced Run. In contrast, `review_finding`, `acceptance_criterion_verdict`, and `governance.review_approval` use composite Project+Run FKs. Full interaction-chain tuple consistency remains a bounded follow-up item; do not infer a defect in every single-column FK without examining each writer/read path.
+
+#### Existing test evidence (source inspected, not executed)
+
+- `crates/pm-application/tests/run_dispatch.rs`: concurrent claims yield exactly one claimed Run; project exclusions; explicit claim behavior and other dispatch gates.
+- `run_start_gates.rs`: successful claim writes dependency and Product snapshots; blocked claims do not write gate snapshots; claim/Product status race is serialized.
+- `task_traceability.rs`: positive end-to-end aggregation of Task Revision, dependency, Run gate snapshot, Product link/acceptance and consultation.
+- `run_events.rs`: event idempotency, append-only guard, dimensions copied from Run, claim/progress wiring.
+- `run_cleanup.rs`: cleanup fencing, retries, escalation and scoped read paths.
+- No inspected test in this tranche asserts that cross-Task Revision pointers, mismatched TaskRun Repository Project tuples, or mismatched dependency snapshot Task/Revision tuples are rejected. This is a test-coverage observation from the bounded inspected suites, not proof that no such test exists elsewhere in the repository.
+
+#### Disposition
+
+1. TaskRun→Task same-Project integrity **is DB-enforced** via the composite FK; correct the earlier preliminary note.
+2. TaskRun→TaskRevision same-Task integrity is **application-path-enforced only**; current pointer and Run pin are each single-ID FKs.
+3. Run→repository commit evidence has strong Project/Tenant composite integrity.
+4. Run→repository baseline snapshot and Run dependency gate snapshot have weaker duplicated-scope integrity; application writers construct consistent rows, but DB constraints do not fully enforce the tuple.
+5. Run failure rows bind Tenant+Run but not Project+Run; adjacent interaction rows need a dedicated tuple-level pass.
+6. Run events are a deliberate append-only application-derived projection with no FK, backed by a writer that selects dimensions from the Run and positive tests.
+7. The above are static source/DDL and test-source findings. No test suite, DB mutation or cross-scope runtime reproduction was run. No source/migration/schema/API code was changed. Independent review remains required.
