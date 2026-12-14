@@ -751,3 +751,23 @@ Required checks:
 8. Record exact source SHAs, unresolved questions and evidence. No code, API, Migration, schema, test or database changes are authorized by this review request.
 
 The target is Requirement-first and Revision-pinned; Baseline JSON is not an acceptable substitute for direct Requirement provenance in the new contract.
+
+
+## 39. Requirement Revision REST / confirmation / event / DTO contract
+
+Independently review the 2026-12-14 DEV-TASK-027 addendum “Requirement Revision REST / confirmation / event / DTO contract audit” against Idevance/ai-pm master @ 44bd2be64838032f409708d817d80c7959c0ded3 (refresh and record the exact current HEAD before review).
+
+Required checks:
+1. Verify the complete active Requirement REST route set in apps/pm-api/src/pm_requirements.rs, including the retirement of the old direct approve route and the draft→submit→confirm/reject lifecycle.
+2. Verify CreateRequirementRequest, DraftRevisionRequest, ConfirmRevisionRequest and RejectRevisionRequest field requirements, defaults and serialization behavior. Confirm whether expected_row_revision and expected_current_revision_id are optional in the public JSON contract and whether service logic only checks supplied values.
+3. Independently assess the stale-base scenario: create two pending revisions from the same current Requirement Revision, confirm the first, then confirm the second with only expected_content_hash. Determine whether the second can supersede the first without a base/current-pointer conflict. Do not report runtime reproduction unless a test is actually run in an authorized environment.
+4. Verify the full authorization stack: REST project visibility, require_human_decision_context channel + DB principal-kind checks, application require_human, owning-Team active human membership. Check the global off-mode startup restriction and distinguish source proof from tests.
+5. Verify confirmation transaction atomicity across old approved→superseded, selected Revision→approved, current_revision_id/row_revision update, requirement_confirmation insert and governance.audit_log write. Verify reject semantics and its Confirmation/audit fact.
+6. Verify submit's split DB/Git behavior: pending_confirmation + audit transaction commits before Markdown/Git projection binding; verify the unbound-pending resubmission recovery path and identify failure windows without claiming atomicity across PostgreSQL and Git.
+7. Inspect outbox.rs Requirement event catalog entries. Confirm all Requirement event specs currently have has_handler=false and enabled_by_default=false, and that Requirement service transitions do not invoke OutboxAppend. Verify whether any other active producer exists before concluding that the events are only placeholders.
+8. Distinguish governance.audit_log actions (dot-separated) from Outbox event types (PascalCase). Confirm audit writes are not outbox publication and identify downstream consumers that currently cannot receive a Requirement lifecycle event.
+9. Verify ProjectCommand::ApproveRequirementRevision remains in the domain DTO but is explicitly refused by command executor; inspect the MCP tool registry for any Requirement confirmation tool. State whether this is an intentionally retained compatibility DTO or an unresolved cleanup item, without assuming it is executable.
+10. Inspect REST integration tests for create/draft/submit/confirm/reject, CAS, replay, team visibility and AI-principal behavior. Specifically check missing-token acceptance, stale expected_current_revision_id, sibling pending revision order, outbox event assertions, and whether AI denial is tested through REST or only directly at the service layer. Clearly label test-source inspection versus tests actually executed.
+11. Report exact source SHAs, test evidence, contract gaps and recommendations. No source code, API, Migration, schema, test or database changes are authorized by this review request.
+
+Review against the confirmed Requirement-first direction: Requirement Revision identity is the normative reference to be pinned by TaskPlan and Tasks. The review should clarify whether the confirmation concurrency contract guarantees that the selected Revision was based on the current Requirement state; it must not silently assume that content_hash alone provides that guarantee. Requirement event catalog registration is not active publication while all event specs are disabled and no producer exists.
