@@ -498,3 +498,19 @@ Independent reviewer must verify:
 8. Inspect tests for unsupported-version dispatch and producer-presence enforcement. Existing catalog consistency checks prove handler registration coverage, not producer existence or version compatibility.
 
 Author-side limitation: exact-source static inspection and bounded exact-symbol search only. No unsupported-version row was created, no external producer was queried, and no tests were executed. No implementation is authorized by this audit update.
+
+
+## 24. Additional evidence — ACP intervention-chain relation integrity (2026-12-14)
+
+Author-side findings are recorded in DEV-TASK-027 under “ACP intervention-chain relationship integrity — 2026-12-14”.
+
+Independent reviewer must verify:
+1. Reconcile duplicated-scope columns and single-column FKs for `task_interaction`, `interaction_response`, `interaction_response_delivery`, `continuation`, `worker_command`, `task_checkpoint` and `task_run_execution_authorization` against the consolidated baseline migration. In particular, verify the absent FKs for `interaction_response_delivery.continue_command_id/continuation_id` and `worker_command.continuation_id`.
+2. Trace the ordinary Interaction creation path and verify it checks Run + Task + Project before writing. Then trace the response transaction through Response, Command, Delivery and Continuation, distinguishing values derived from the locked Interaction from DB-enforced constraints.
+3. Verify the public `pm_report_checkpoint` MCP path: `authorize` checks Project membership/visibility, but the tool forwards client-provided Task/Run IDs without `verify_lease` or same-Project resolution; inspect the application writer and its SQL binds.
+4. Independently determine whether a mismatched Project/Task/Run Checkpoint row can be persisted, and whether `issue_continue_command` can later select it by Run ID alone. The author did not execute a cross-Project or cross-Tenant reproduction.
+5. Inspect checkpoint tests for negative cross-Project cases. Existing positive idempotency and no-checkpoint tests do not establish scope-tuple integrity.
+6. Verify the REST execution-authorization route currently resolves the Run's Project and passes no Interaction ID; separately assess the service function's optional Interaction parameter without claiming a public exploit absent a reachable caller.
+7. Review the internal writer paths for Response Delivery, Continuation and Worker Command. Do not infer an ordinary-path defect solely from absent composite FKs when their caller composition supplies checked identities.
+
+Author-side disposition: the public Checkpoint registration path is a concrete reachable source-level relation-integrity gap; other ACP child relations are DB defense-in-depth gaps with normal application path checks in the inspected flow. No runtime reproduction or tests were executed. No implementation is authorized by this audit update.
