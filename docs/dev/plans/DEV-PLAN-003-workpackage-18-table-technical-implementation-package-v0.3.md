@@ -246,3 +246,12 @@ Before executable DDL freeze:
 8. Obtain the required explicit Owner approval for executable DDL freeze and separately for implementation.
 
 This document does not authorize migration number allocation, implementation Task creation/activation, source changes, SQL/migration execution, database writes, API/MCP/UI/Outbox changes, merge, release or deployment.
+## Owner domain-alignment addendum — Requirement Revision and Baseline terminology (2026-12-14)
+
+This technical package consumes [DEV-DECISION-003 §32](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#32-owner-decision--requirement-as-the-persistent-need-no-standalone-baseline-or-intent-aggregate-2026-12-14) and [DEV-PLAN-002 V1.1 §14](DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md#14-owner-domain-clarification--requirement-revision-is-the-need-version-no-baseline-aggregate-2026-12-14).
+
+- There is no generic Requirement/Project Baseline aggregate or table. Every WorkPackage realization of a Requirement must pin the exact confirmed Requirement Revision; the relation must not be silently retargeted when a later revision is confirmed.
+- Requirement persistence is independent of delivery scheduling. A Requirement may have no WorkPackage or Task. WorkPackage and Task creation remain explicit delivery-planning outcomes; Milestone creation remains optional.
+- Preserve WorkPackage Revision and Milestone Acceptance Revision as versioned content owned by those aggregates. In this package, *Milestone acceptance baseline* means the immutable, revision-pinned acceptance definition for that Milestone, not a generic Baseline object.
+- Any Requirement revision change invokes explicit bounded impact analysis; it does not cascade into WorkPackage pins, Task snapshots, Milestone state or evidence.
+- These semantic clarifications do not alter this package's proposed technical status or authorize executable DDL, source changes, migration, Task activation or deployment.
