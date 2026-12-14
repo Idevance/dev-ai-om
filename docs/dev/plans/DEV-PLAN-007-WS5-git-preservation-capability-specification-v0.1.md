@@ -1,11 +1,11 @@
-# DEV-PLAN-007 — WS-5 Git 保留能力规格 V0.2
+# DEV-PLAN-007 — WS-5 Git 保留能力规格 V0.1
 
-- Date: 2026-12-14
+- Date: 2026-12-13
 - Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)（WS-5 / [DEV-TASK-061](../tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md)）
-- Status: **Proposed · V0.2 有界修订候选 · 协调方预审已完成（非独立审查）· 待独立复核与 Owner 精确 blob 确认 · 非实现授权 · 未协议冻结**
+- Status: **Proposed · 规格草案 · 待独立复核与 Owner 确认 · 非实现授权 · 未协议冻结**
 - Authorization: Owner 2026-12-13 在审查 WS-5 有界准备交付后，授权继续进行 Git 保留能力规格、能力声明模板和验收场景映射的文档工作；只读取证可用于核对现有源码。不得修改实现仓库代码/API/Schema，不得执行会改变真实文件系统的测试/探针。
 - Governing baseline: DEV-TASK-014 V1.3.1 Owner-approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`（当前副本 blob `f96b8b4f…`）§S / §4.1 gate 6；WS-0 unified logical contract V0.2 with conditions C-1…C-5 as implemented by V0.3 exact blob `e16dd37631edfba260c337c097b78c73672a7025`; DEV-REVIEW-023 R-1.
-- Evidence baseline: `Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`; `apps/ai-pm-runner/src/workspace.rs@c978a05a91da`. 该基线（与 R-1 调查报告核对的 `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9` 一致；`workspace.rs@c978a05a91da` blob 未变）的 R-1 只读取证见 [DEV-TASK-061 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。
+- Evidence baseline: `Idevance/ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`; `apps/ai-pm-runner/src/workspace.rs@c978a05a91da`. 该基线的 R-1 只读取证见 [DEV-TASK-061 调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)。
 - Companion source investigation: [WS-5 R-1 Git 保留证据调查报告](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md)（报告仅证明已检查路径的现状，不代表规格已实现）。
 
 ## 1. 目的与适用范围
@@ -30,19 +30,17 @@
 
 ## 3. V1.3.1 §S 七维度覆盖矩阵
 
-下表严格按 V1.3.1 §S 原始七项编号映射。能力实现可以增加子维度，但不得重新编号后丢失来源对应关系。
+| 维度 | 最低盘点内容 | 必须关联的证据 / 不完整时处置 |
+|---|---|---|
+| S1 工作树内容 | tracked、staged、unstaged、untracked、ignored；文件类型、嵌套仓库、链接/特殊文件及不可访问项 | 内容清单与分类；任何遗漏、权限错误、扫描中变化或未知文件类型 ⇒ retain |
+| S2 Git 提交与 refs | 当前 HEAD、branch/detached 状态、local-only/unpushed commits、remote divergence、refs 与 upstream 关系 | 精确 commit/ref 快照及 lineage；无法解析远端或 ref 目标 ⇒ retain |
+| S3 Stash | stash entries、`refs/stash`、stash reflog 及其指向对象 | 每个 entry/reflog 引用可解析并纳入保留判定；任一不可访问/无法解释 ⇒ retain |
+| S4 Reflog-only / dangling | 所有相关 refs/reflogs、reflog-only commits、unreachable/dangling objects（含尚未被 ref 引用的内容） | 证明对象可达性扫描范围和结果；未覆盖的 object store / reflog ⇒ retain |
+| S5 进行中的 Git 操作 | merge、rebase、cherry-pick、revert、bisect 等进行中状态、锁/临时元数据及冲突索引 | 明确操作状态与关联文件；检测到进行中操作或状态不明 ⇒ retain / NeedsHuman，不自动清理 |
+| S6 Worktree 管理与拓扑 | `git worktree list --porcelain` 等权威拓扑；每个 linked Worktree 的 admin metadata、per-worktree refs/reflogs、prunable/locked 状态 | 记录 worktree_id、git-dir、common-dir 关系与每个 Worktree 的删除边界；拓扑不完整/冲突 ⇒ retain |
+| S7 共享对象库与扩展内容 | common object database、alternates、refs/reflogs 实际位置；submodule、LFS 对象/指针及其外部依赖 | 记录共享存储位置、归属和引用关系；不支持或无法确定外部依赖 ⇒ retain，禁止把共享缓存/镜像纳入 V1 清理 |
 
-| V1.3.1 §S 原项 | 本规格映射 | 最低盘点内容 | 必须关联的证据 / 不完整时处置 |
-|---|---|---|---|
-| S.1 | S1 工作树内容 | tracked、staged、unstaged、untracked、ignored；每个 descendant entry/object identity、文件类型、链接/特殊文件、不可访问项 | 完整内容清单与分类；遗漏、权限错误、扫描中变化或未知类型 ⇒ retain |
-| S.2 | S2 嵌套仓库 / submodule / LFS | nested repositories；submodule gitlink commit、独立工作树与 Git directory；LFS pointer 与对应对象/外部存储引用 | 逐个记录仓库身份、gitlink/commit、对象与外部依赖；不能证明子仓库或 LFS 对象保留 ⇒ retain |
-| S.3 | S3 本地提交与远端差异 | local commits not proven exported/pushed、remote divergence、base commit、HEAD/branch lineage | 精确 commit/ref/upstream 快照；无法解析远端或证明提交已导出 ⇒ retain |
-| S.4 | S4 Stash | stash entries、`refs/stash` 与 stash reflog | 每个 entry/reflog 引用及其对象可解析并进入保留判定；任一不可访问/无法解释 ⇒ retain |
-| S.5 | S5 Reflog-only / dangling | reflog-only commits/objects、ordinary refs 不可达的 dangling/unreachable objects | 证明扫描覆盖实际 object database 与所有相关 reflog namespace；未覆盖 ⇒ Unknown / retain |
-| S.6 | S6 进行中的 Git 操作 | merge、rebase、cherry-pick、revert、bisect 等进行中状态、锁/临时元数据与冲突索引 | 明确操作状态与关联 admin metadata；检测到进行中操作或状态不明 ⇒ retain / NeedsHuman |
-| S.7 | S7 Linked-worktree 管理与真实拓扑 | linked-worktree admin metadata、per-worktree refs/reflogs、common Git directory、object database、refs/reflog 实际位置、alternates 及其与物理删除边界的关系 | 逐项证明拓扑与物理位置；共享对象、引用或 admin metadata 的边界不清 ⇒ retain |
-
-**跨维度强制展开项：** common Git directory、shared object database、refs/reflogs、alternates 的位置/所有权/物理删除边界必须在 §4 单独记录；它们是 S.7 的必需拓扑证明，不是把原始 S.2 或 S.3 内容移出覆盖范围的理由。submodule/LFS 必须留在原始 S.2 映射，不得只作为“扩展内容”附注。
+S1–S7 对应 V1.3.1 §S 的七个维度。实现可将子项拆成更多能力声明，但不得合并后隐藏缺口。
 
 ## 4. Git 拓扑与物理删除边界
 
@@ -69,34 +67,6 @@
 ### 4.3 删除范围证明
 
 manifest 必须把“被盘点对象”与“将被删除的物理范围”分开表示。只有能够证明删除边界内所有内容均被分类、边界外共享数据不会被删除/修改、且不存在未登记的嵌套/链接路径时，才可进入后续清理资格评估。此处不规定具体序列化格式或 digest 算法（DEV-REVIEW-023 R-9 冻结门）。
-
-### 4.4 跨主机 Worktree identity 未决项（N-4）
-
-DEV-REVIEW-026 N-4 尚未获得 Owner 裁决：同一逻辑 Worktree 在跨主机重建/恢复时，究竟延续原 `worktree_id` 并推进 `resource_generation`，还是分配新的 `worktree_id`，目前不得由本规格推断。
-
-因此：
-- 规格必须分别记录 canonical AI-PM `resource_id/resource_generation`、Git/Repository authority 的 `worktree_id`、host/Runner incarnation、Git common-dir/object-store identity 与物理 root identity。
-- 仅凭 branch、commit、路径、common Git directory 或内容相同，不足以证明跨主机仍是同一 `worktree_id`。
-- continuity 无法证明时，标记 `OWNER_DECISION_REQUIRED` + Held/NotEligible；不得把旧 authorization、manifest 或 cleanup receipt 转移到新 host/root。
-- 本规格不提出默认选择。N-4 必须由 Owner 单独裁决后，才能把跨主机重建场景纳入确定性验收。
-
-### 4.5 容器与嵌套 Worktree 的 Git/删除边界
-
-`runner_execution_directory` 是物理容器，不是一个可替代所有子资源资格的 Git 仓库身份。必须分别识别容器自身的 Git 状态（若存在）、每个嵌套 `run_worktree` 的独立 Git topology，以及每个对象/目录实际落入哪个物理删除边界。子 Worktree 未独立通过 preservation、hold、identity 和 authorization gates 时，不得因父容器分类而删除；按 V1.3.1 §T 与 V0.3 §4.3，任何无法隔离保留子项的整容器删除均拒绝。
-
-### 4.6 快照有效性与 mutation exclusion（规范性前置）
-
-本规格中的“稳定快照”不是扫描期间连续两次结果相同，也不是仅靠 Git 状态/refs hash 证明。任何 manifest 只有在以下约束同时成立时才可作为后续资格证据：
-
-1. 资源在 provisioning 时已处于 V1.3.1 §J.2 的 Runner-managed per-resource security boundary；历史访问边界无法证明的资源不得追溯认定 eligible。
-2. 最终 manifest validation 前关闭 write-admission gate，确认 execution lease 与 exact containment 已关闭，并撤销 execution identity 的写权限；其他用户、会话、服务或共享可写 parent 不得拥有写入能力。
-3. Runner 必须证明无受控执行之外的 writer 能持有/取得 writable handle；不得用 best-effort host-wide handle enumeration 替代 provisioning boundary 证明。
-4. 在 exclusive resource-generation claim 下重新生成完整 descendant manifest，并与 authorization-bound manifest 比较；任何内容、Git refs/index/topology、文件身份、parent identity、hard-link accounting 或外部引用变化均使快照失效。
-5. 从最终 manifest validation 到最后一次删除和验证，资源保持冻结；所有操作基于已验证 root/parent handle 或 descriptor，相对执行、不跟随链接，并逐项重验对象与 parent identity。
-6. 删除后验证目标 absence 与 parent identity unchanged，持久化 receipt/tombstone 后才能释放 claim。
-
-若平台无法维持该 mutation-exclusion/freeze 边界，结果必须 Held/NotEligible；不得退化为 scan-then-recursive-delete。上述要求是 V1.3.1 §J.1–J.3 与 §A.2 的既定前提，不因本规格而重新定义，也不代表当前平台已经实现。
-
 
 ## 5. 能力声明模板（逻辑模板，非 wire schema）
 
@@ -178,15 +148,4 @@ DEV-REVIEW-026 N-4 尚未获得 Owner 裁决：同一逻辑 Worktree 在跨主�
 
 ## 11. 证据局限
 
-本规格 V0.2 基于 DEV-TASK-061 R-1 定向调查、V1.3.1/V0.3 已确认契约及 2026-12-14 协调方对抗性预审编写。AI-PM 当前 Git adapter 的零覆盖结论仅适用于报告列明的仓库、分支、commit、文件和扫描范围；规格不把未检查路径推断为不存在。本文为 Proposed 设计，不代表任何能力已实现或通过测试。
-
-
-## 12. V0.2 预审处置与未决门
-
-- 原 V0.1 的 S1–S7 编号与 V1.3.1 §S 原始七项不严格对应；V0.2 已恢复逐项映射，尤其将 nested repositories/submodules/LFS 固定映射至原始 S.2，将 local commits/remote divergence 固定映射至 S.3。
-- shared object database、common Git directory、refs/reflogs、alternates 作为 S.7 拓扑及删除边界的交叉证明保留，不再与 submodule/LFS 混为一个原始维度。
-- 快照稳定性必须满足 V1.3.1 §J.2–J.3 mutation exclusion/freeze 和 §A.2 最终 manifest revalidation；仅在扫描期间观察无变化不构成安全证明。
-- N-4 跨主机 Worktree identity 仍为 `OWNER_DECISION_REQUIRED`；本规格不作默认选择。
-- DEV-TASK-061 的核查基线统一为 `ai-pm master@3414acda66cee07e8936aaa8734e7ac4ebc5ebf9`，`workspace.rs@c978a05a91da`；不得再把 `515e2d1c` 写作本次报告实际核查 HEAD。
-- 本轮为协调方预审，不是 DEV-REVIEW 独立审查。独立审查者必须审查 V0.2 精确 blob，并检查七维度原文映射、mutation-exclusion、容器/子资源边界与 N-4 未决状态。
-- 本规格不选择具体 Git 命令/库、manifest encoding/digest、API/Schema、平台探针或物理清理实现；Owner 对精确 V0.2 blob 的确认仍待完成。
+本规格基于 DEV-TASK-061 R-1 定向调查及 V1.3.1/V0.3 已确认契约编写。AI-PM 当前 Git adapter 的零覆盖结论仅适用于报告列明的仓库、分支、commit、文件和扫描范围；规格不把未检查路径推断为不存在。本文为 Proposed 设计，不代表任何能力已实现或通过测试。
