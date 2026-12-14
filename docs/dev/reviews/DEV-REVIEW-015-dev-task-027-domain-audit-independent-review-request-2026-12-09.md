@@ -948,9 +948,9 @@ Authorization remains strictly read-only:
 - Do not change DEV-TASK state, merge, release or deploy.
 - The independent result may be committed only to `Idevance/dev-ai-om` after review.
 
-This review covers §45 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+This review covers §46 only. It does not independently review all earlier DEV-TASK-027 audit tranches, accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
 
-## 45. 2026-12-14 Document Processing lifecycle / worker concurrency — independent adversarial review
+## 46. 2026-12-14 Document Processing lifecycle / worker concurrency — independent adversarial review
 
 **Status: REQUEST PACKAGE ONLY — NOT A REVIEW RESULT — NOT TASK ACCEPTANCE.**
 
