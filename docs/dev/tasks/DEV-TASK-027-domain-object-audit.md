@@ -1551,3 +1551,57 @@ No source code, API, migration, schema or test changes were made. This addendum 
 - `crates/pm-application/src/pm_write/task.rs` blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` — ordinary Task creation path; Baseline pointer only.
 - `migrations/0010_design_domain.sql` blob `6345eb367ef317da333754f1dba8fd5c268383a9` — `design.design_requirement` without FK constraints.
 - `migrations/0011_task_plan_domain.sql` blob `002a4b00c3acf1283bbdfe3f54d3825a84a13726` — TaskPlan schema, source_baseline_id and Task provenance columns.
+
+
+### Task ↔ Requirement Revision write/read path audit — 2026-12-14
+
+**Source baseline:** `Idevance/ai-pm` master @ `44bd2be64838032f409708d817d80c7959c0ded3`. Static source and test-source inspection only; no tests were executed and no runtime/database reproduction was performed.
+
+#### Confirmed write paths
+
+1. **Direct REST Task creation is not Requirement-aware.** `POST /v1/pm/tasks` routes through `pm_write::create_task`; `CreateTaskRequest` has no Requirement ID/Revision fields and `create_task` inserts the Task without `delivery.task_requirement`. The REST surface inspected has no separate route that invokes `link_task_requirement`. The service function exists in the application crate, but a callable service function is not itself a public REST/MCP contract.
+2. **The centralized pinning service exists.** `pm_write::link_task_requirement(task_id, requirement_id, revision_id, actor)` loads the Task's project/tenant, verifies that the exact Revision belongs to the specified Requirement and tenant, verifies the Requirement belongs to the Task's project, and requires `revision.state = 'approved'`. It inserts the exact Revision link idempotently and in the same transaction also creates a knowledge-document anchor when available, writes audit, registers Work Items, and records the `implements` relation. This is a useful existing primitive for a future Requirement-first flow.
+3. **Discovery writeback uses the centralized service.** `crates/pm-ai/src/discovery_writeback.rs` creates each Task as draft, then calls `link_task_requirement` with the exact `approved_revision_id` selected for the Requirement, then adds dependency edges. This path is explicitly tied to one approved Requirement Revision per generated Task.
+4. **Legacy batch `create_tasks` is a separate writer.** `ProjectCommand::CreateTasks` accepts one optional `requirement_key` per TaskDraft. `command_executor::create_tasks` resolves the Requirement's `current_revision_id`; if present, it inserts `delivery.task_requirement` directly with SQL rather than calling `link_task_requirement`. The function does not itself inspect the Revision state; it relies on the Requirement current-pointer invariant. Its integration test covers current pointer NULL for an unconfirmed imported Requirement (no link) and a manually seeded approved current Revision (link created), but does not test malformed pointer/state combinations. This is a defense-in-depth/consistency difference, not a reproduced exploit.
+5. **TaskPlan materialization is another separate writer and does not link Requirements.** It writes Plan Revision/key and Baseline provenance plus acceptance/dependency data; the full-chain TaskPlan test asserts those fields but contains zero `task_requirement` references. No call to `link_task_requirement` occurs in the materialization path inspected.
+
+#### Relation schema and read behavior
+
+- The 2026-11-15 database constraint inventory records `delivery.task_requirement` with PK `(task_id, revision_id)`, composite FKs for `(tenant_id, project_id)` to Project, `(project_id, task_id)` to Task, `(project_id, requirement_id)` to Requirement, and `(requirement_id, revision_id)` to the exact Requirement Revision. This provides strong endpoint and revision-ownership integrity at the database layer.
+- The PK does **not** enforce the S02 target uniqueness `(task_id, requirement_id)`. It permits the same Task to have two different Revision rows for the same Requirement. The centralized service comment itself records that the desired PK change was deferred under S02-I4. This remains a schema/semantic gap to reconcile with the Requirement-first model; historical pinning and one active execution basis per Task/Requirement must be distinguished before changing it.
+- `task_read::task_detail` returns every direct `task_requirement` row with its exact bound Revision metadata. It separately obtains Design/ADR traces from the Baseline JSON snapshot.
+- `requirement_read::requirement_impact` reports Task bindings and whether each bound Revision equals the Requirement's current Revision. A stale link is reported as stale; the reader does not rewrite, invalidate, or force reapproval of the Task.
+- `read.rs::task_context` uses a lateral query ordered by Revision creation/version and `LIMIT 1`; when multiple Requirement links exist, the context snapshot receives only one linked Requirement body. This is narrower than the multi-link relation and Task Detail read model. A Requirement-first multi-Requirement Task contract must decide whether execution context should include all pinned Requirements or a deliberately selected subset.
+- The Task detail REST read endpoint exposes the Task read model. Requirement review/baseline/impact read endpoints expose the separate Requirement views. The inspected MCP tool surface did not reveal a Task↔Requirement Revision linking operation; no claim is made that every MCP route/file was exhaustively runtime-probed.
+
+#### Test-source coverage (not execution evidence)
+
+- `crates/pm-application/tests/work_item.rs` includes `pinned_requirement_creates_implements_relation`: creates a Task, seeds an approved Requirement Revision, calls `link_task_requirement`, verifies the `implements` Work Item relation and idempotent replay.
+- `crates/pm-application/tests/command_batch.rs` includes `create_tasks_resolves_links_and_agents`: tests unconfirmed Requirement/current pointer NULL does not link and a seeded approved current Revision does link. The test does not exercise the centralized service's rejected non-approved branch through this command writer.
+- `crates/pm-ai/tests/plan_decomposition.rs` full-chain TaskPlan materialization test asserts Plan Revision/key, Baseline pointer, acceptance criteria and dependencies; it contains no `task_requirement` assertion or call. This confirms a test-coverage omission and is consistent with the inspected implementation, but the test was not run in this audit.
+- No test-source evidence was found for TaskPlan materialization mapping multiple Requirement Revisions to selected Task keys, for direct REST Task creation with Requirement references (the request shape does not support them), or for multi-Requirement `task_context` behavior.
+
+#### Requirement-first migration implications
+
+1. Requirement Revision references must become explicit inputs to TaskPlan Revision, not inferred from a Baseline snapshot.
+2. The plan content needs a per-Task mapping (or equivalent normalized relation): Plan-level Requirements are not automatically applicable to every Task. A Task may contribute to zero, one or several Requirements.
+3. Materialization should pin exact approved Requirement Revisions for each mapped Task through one consistent service/transaction boundary. Do not allow the current Requirement pointer to silently substitute for a Revision selected in an approved Plan Revision.
+4. Decide the intended cardinality: multiple Requirement Revisions per Task; whether a Task may pin multiple revisions of the same Requirement; and how a later Requirement Revision affects already approved Plans and materialized Tasks. The existing `(task_id, revision_id)` key currently permits multiple revisions of one Requirement per Task.
+5. Update execution context reads to reflect the agreed cardinality; the current `LIMIT 1` behavior is not sufficient if all linked Requirements form the Task's execution basis.
+6. Preserve existing discovery writeback semantics unless the owner chooses to unify its path with TaskPlan materialization. The direct REST Task create and legacy batch command are separate paths and should not be silently assumed to share the same Requirement contract.
+
+#### Evidence
+- `crates/pm-application/src/pm_write/task.rs` blob `d5b973eac73fdccfbd0e2bb01cbf629f5b714c8a` — direct Task create and `link_task_requirement` service.
+- `crates/pm-application/src/command_executor/executor.rs` blob `35e80e932c3970edb4dc899bff981586ce22ced` — legacy `create_tasks` direct SQL relation writer.
+- `crates/pm-ai/src/discovery_writeback.rs` — exact approved Revision selection and centralized link call (re-fetch blob SHA during independent review if required).
+- `crates/pm-application/src/task_read.rs` blob `eb9543832497a5601a581cb8c332390311f27bc9` — Task Detail returns direct Requirement traces and Baseline Design/ADR traces.
+- `crates/pm-application/src/read.rs` — Task context uses latest linked Requirement Revision via lateral `LIMIT 1` (re-fetch blob SHA during independent review if required).
+- `crates/pm-application/src/requirement_read.rs` blob `b48dd9b8af4d903e74738d27152cdf589efd454a` — Requirement impact and stale-binding projection.
+- `apps/pm-api/src/pm_lists.rs` — direct Task REST route; `apps/pm-api/src/pm_tasks.rs` blob `0659da26d229a13a4b9d6b592a52a59d5cce5e01` — Task detail read route.
+- `apps/pm-api/src/pm_requirement_read.rs` blob `3f105dbddfa7aa2a5a4ef64bd0f584ec61f47478` — Requirement review/baseline/impact REST read routes.
+- `crates/pm-application/tests/work_item.rs` blob `824eacb25c537f70ef3f6e0f3fce92d2da14e814` — centralized link service test source.
+- `crates/pm-application/tests/command_batch.rs` blob `f138716d9d0af7f1712296e63aa39aa1e9e182a8` — legacy batch writer test source.
+- `crates/pm-ai/tests/plan_decomposition.rs` blob `54541a62de92d04d5aaf3a3c8adff5be4e74ef12` — TaskPlan materialization test source.
+- `docs/audit/four-domain-2026-11-15/raw/inv_constraints.tsv` blob `b2f82b2ed0321156de130e30746bbb27385a9bbb` — observed composite FK and PK inventory for `delivery.task_requirement`.
+
+No code, API, Migration, schema or test changes were made. DEV-TASK-027 remains In Progress; this audit addendum does not authorize implementation or close the task.
