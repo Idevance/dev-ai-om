@@ -989,3 +989,37 @@ For each finding provide PASS / PARTIAL / FAIL / NOT VERIFIED, exact source path
 - Do not change DEV-TASK-027 or any other Task state; do not create implementation tasks, branches or PRs.
 - Write the independent result as a new Markdown file in `Idevance/dev-ai-om/docs/dev/reviews/` and commit/push only that review document to `dev-ai-om` main.
 - This review covers §46 only. It does not accept DEV-TASK-027 and does not authorize remediation.
+
+
+## 47. 2026-12-14 Task assignment / executor authorization — independent adversarial review
+
+**Status: REVIEW REQUESTED — NOT A RESULT.** Independently review [DEV-TASK-027 Task Assignment / Executor Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASK-ASSIGNMENT-EXECUTOR-AUTHORIZATION-AUDIT-2026-12-14.md) against `Idevance/ai-pm` master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+Candidate finding TA-01: REST Task create/update persist `assignee_id` without checking target principal kind/activity/Project Agent authorization; TaskReady trusts any preassigned non-NULL assignee and bypasses `resolve_role_assignee`; Run claimability checks only `principal.kind='dev_agent'`, whereas the automatic resolver also checks active principal, enabled Project Role, non-revoked capability and `ai.project_agent_member`.
+
+Required independent checks:
+
+1. Re-fetch all source blobs and verify the exact baseline pins. Independently trace REST create/update and every production Task assignment writer, including TaskReady auto-resolution, Discovery, RepoImport, TaskPlan and any command/MCP/internal producer.
+2. Determine the intended semantics of `delivery.task.assignee_id`: business assignee, executable Agent identity, or a field serving both roles. Do not assume a human assignee is invalid for business ownership; existing Run policy denies non-`dev_agent` principals as executors.
+3. Compare the preassigned TaskReady fast path with `ai_roles::resolve_role_assignee`. Establish whether a preassigned Agent is supposed to be revalidated for active state, Project Agent membership, capability and role eligibility.
+4. Trace the full Run claim identity chain: MCP caller authorization, `resolve_project_executor`, REST/client credential route, `claim_core`, Task assignee predicate, Runner/SEM dispatch identity. Determine whether actual executor principal/device is bound to the Task assignee or merely authorized for the Project.
+5. Inspect all relevant schema/migrations and triggers. Confirm the actual `assignee_id` FK shape, whether `core.principal` is tenant-scoped, and whether any later migration adds an assignment-target constraint.
+6. Inspect tests for human assignee, inactive Agent, Agent absent from `ai.project_agent_member`, Agent authorized only in another Project, revoked capability and mismatch between Task assignee and resolved Project executor. Test execution is prohibited.
+7. Assess counter-evidence and distinguish:
+   - an intentional business assignee vs executable executor distinction;
+   - a missing assignment validation invariant;
+   - a claim-time identity-binding gap;
+   - a runtime exploitability claim (which must remain NOT VERIFIED absent permitted evidence).
+8. Give PASS / PARTIAL / FAIL / NOT VERIFIED per check, exact file/line/blob pins, and a bounded severity only if the product contract and actual identity chain support it. Do not call this a cross-tenant or arbitrary code-execution vulnerability without evidence.
+9. Correct the audit report where necessary. If no invariant requires preassigned assignee qualification or equality with the Project executor, explicitly refute the corresponding subclaim.
+
+Expected result: a separate independent review record with exact source pins, intended-contract analysis, producer/claim identity matrix, test-source coverage and a concise final verdict for TA-01.
+
+Authorization remains strictly read-only:
+- Source, migration, test-source and documentation inspection only.
+- Do not execute tests, start services, create/query databases or mutate runtime state.
+- Do not modify implementation repositories, schemas, migrations, APIs, tests, CI, branches or PRs.
+- Do not change DEV-TASK status, merge, release or deploy.
+- Commit the independent result only to `Idevance/dev-ai-om` after completing the review.
+
+This review covers §47 only. It does not accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
