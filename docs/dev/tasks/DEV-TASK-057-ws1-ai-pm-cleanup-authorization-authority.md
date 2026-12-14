@@ -5,7 +5,7 @@
 - Type: IMPLEMENTATION + VALIDATION + REVIEW
 - Status: **Proposed · Bounded preparation authorized (Owner 2026-12-13) — Task Contract preparation only**
 - Authorization: **Bounded preparation authorized（Owner 指示，2026-12-13）**——本 Task 当前仅授权准备 Task Contract（目标/范围/非目标/约束/验收标准/依赖/风险/授权来源/允许动作/证据要求的可派发契约文本）。实现、迁移、测试执行、协议冻结等仍需单独授权。N-4（跨主机重建身份语义）为 **OWNER_DECISION_REQUIRED**：Task Contract 必须将其标记为待 Owner 决策的开放项，不得擅自确定跨主机身份规则（V0.3 §3.3 跨主机规则与判别标准的残余情形分歧见 DEV-REVIEW-026 N-4 / DEV-REVIEW-027 §8）。
-- Last Updated: `2026-12-12`
+- Last Updated: `2026-12-14`
 - Owner: Idevance Owner (decision authority); coordinating role TBD
 - Execution Links: [Task Contract V0.1](DEV-TASK-057-ws1-task-contract-v0.1.md) — DRAFT / NOT DISPATCHABLE; no Harness assigned or dispatched
 - Result Directory: `result/DEV-TASK-057/` — create only when durable execution artifacts are produced
@@ -85,7 +85,7 @@ Implement the AI-PM business authority for cleanup resources, reservations, opaq
 
 - 2026-12-13: Owner 收尾指示（DEV-TASK-056 关闭流程）：本 Task 授权边界改为 **Proposed · Bounded preparation authorized（仅 Task Contract 准备）**。契约起草要求：引用已确认契约基线（V0.2 及条件 C-1…C-5 按 V0.3 blob `e16dd376` 落实）；把 N-4（跨主机重建身份语义）标记为 `OWNER_DECISION_REQUIRED`，在 Owner 裁决前不得在契约中固定跨主机身份规则；把 EA-1（V0.3 §2 `claim_token` 行事实更正，DEV-REVIEW-027 §7）列为下一次有界修订输入。实现、Schema/API 变更、测试执行、R-2 探针仍未授权。依据：DEV-REVIEW-027（验收标准 1 咨询结论 PASS_WITH_FOLLOW_UP）与 Owner 2026-12-13 收尾指示。
 
-- 2026-12-14: Task Contract V0.1 drafted and linked above under the existing bounded preparation authorization. It incorporates the exact WS-0 V0.3 and V1.3.1 baselines, corrects the EA-1 factual input (both legacy ledgers carry separate claim_token + lease; neither is cleanup_fencing_token), and preserves N-4 as OWNER_DECISION_REQUIRED. Contract is explicitly NOT DISPATCHABLE; no Harness assigned, no Task status/acceptance changed, and no implementation, API/Schema, migration, test, platform probe, host operation or cleanup action performed. Commit `16521c0b8f954d26894f53705d19fc6f10f8ea93`.
+- 2026-12-14: Task Contract V0.1 drafted and linked above under the existing bounded preparation authorization. It incorporates the exact WS-0 V0.3 and V1.3.1 baselines, corrects the EA-1 factual input (both legacy ledgers carry separate claim_token + lease; neither is cleanup_fencing_token), and preserves N-4 as OWNER_DECISION_REQUIRED. Contract is explicitly NOT DISPATCHABLE; no Harness assigned, no Task status/acceptance changed, and no implementation, API/Schema, migration, test, platform probe, host operation or cleanup action performed. Contract creation commit `16521c0b8f954d26894f53705d19fc6f10f8ea93`; Task-record link/update commit `e943643e3940263fe6fd2233f2e49e6ceaf5e506`.
 
 ## 11. Completion / closure
 
