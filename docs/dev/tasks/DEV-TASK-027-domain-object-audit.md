@@ -1329,3 +1329,32 @@ These are representable cross-reference combinations at the database layer. They
 2. Confirmed scope-hardening gap: ACP-07 DDL has only independent FKs; the current REST path derives correct Project from Run, but the application helper and the continue-payload lookup do not independently enforce the full tuple.
 3. Normal SEM cancellation/release compensation and Recovery generation fencing are present in the inspected source; the listed test sources cover positive cancellation/release and recovery fencing, but SEM failure convergence and ACP-07 cross-scope negative cases are absent from the inspected suites.
 4. No tests were executed, no runtime database reproduction was performed, and no source/schema/API/runtime changes were made. Any correction requires a separately authorized implementation task.
+
+
+### Delivery Run successful terminal path after SEM migration — 2026-12-14
+
+**Exact source baseline:** `Idevance/ai-pm` `master` @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+#### Bounded production-writer search
+
+- `crates/pm-application/src/run_executor.rs` (blob `850b28ec055dd212868609b91d3f9b7d7d07f992`) explicitly documents that the local process-execution half, including spawn/poll/terminate, has been removed after the SEM channel migration. The remaining module implements business cancellation and `record_termination`; the latter handles cancellation/timeout/failure, not successful completion. Line-range fetch of the complete file confirms no `finish_run` implementation remains in this module.
+- `crates/pm-application/src/run_dispatch/sem_dispatch.rs` (blob `3d3205134f559a5545d7ad15b859f57b39678132`) maps SEM `Bound/Delivering/DeliveryReceived/Starting → claimed`, `Running → running`, `DeliveryFailed/StartFailed → failed`, and `Released/ReleasedUnbound → failed`. There is no success action in `classify_sem_state`; unrecognized states become `NoOp`.
+- `crates/pm-application/src/delivery/mod.rs` (blob `329995210c622d4bedc7daa8473df5af1a459775`) records repository commits, updates Run-level integration metadata, transitions the Task to `submitted`, audits `delivery.submitted`, and emits `DeliverySubmitted`. The inspected delivery submission function does not transition the Delivery Run to a terminal status.
+- `crates/pm-application/src/review/worker.rs` (blob `91ec3f4e301dec052e2d79ee0417aef9b5de475d`) writes `status='succeeded'` only for `run_kind='review'`. Its review timeout path writes Review Run `timed_out`; it does not finalize the associated Delivery Run.
+- `crates/pm-application/src/review/decide.rs` (blob `cd8ccb9646112077edd26de5657b18617bf06094`) advances the Task to `changes_requested`, `completed`, or approval waiting and emits review/knowledge events. The inspected `advance_after_review` / `complete_task` paths do not update the referenced Delivery Run.
+- Repository-wide code search for `status='succeeded'`, `outcome='succeeded'`, `RunStatus::Succeeded`, and `finish_run` found the production Review Run success writer and test fixtures, but no Delivery Run success writer in the current source search. The application source directory inventory confirms there is no separate `run_executor/` submodule directory containing an alternate finalizer.
+
+#### Potential lifecycle consequence
+
+- Delivery Run active uniqueness includes `queued/claimed/running`. If a successful SEM execution has no other path that terminalizes its Delivery Run, that Run remains active even after the Task is `submitted` or later `completed/changes_requested`.
+- A subsequent Delivery Run for the same Task can then conflict with the active-Run uniqueness invariant. This is a potential retry/rework blocker, conditional on SEM's actual successful-execution protocol and any writer outside the inspected repository scope.
+- The current SEM sync mapper does not identify a successful infrastructure state; a SEM `Released` state is explicitly treated as failure, not success. Do not reinterpret release acceptance as successful task execution without checking the SEM contract.
+- This issue is distinct from the SEM MarkFailed convergence defect above: one concerns the missing success terminal path; the other concerns the failure evidence short-circuit and missing normal failure effects.
+
+#### Tests and disposition
+
+- `crates/pm-application/tests/sem_dispatch.rs` (blob `d81b2268e59f232e5fc8228b11475572d280c155`) covers SEM submission, retry idempotency, status progression to claimed/running, release compensation, and claim-vs-submit races. The inspected test inventory has no SEM successful-completion state mapping or Delivery Run terminalization/rework case.
+- `crates/pm-application/tests/outbox_events.rs` covers the ordinary RunCompleted producer contract, but the inspected tests invoke the normal cancellation path and do not exercise SEM success.
+- Test sources were inspected, not executed. No SEM server contract was fetched in this tranche, no success state was injected, and no Task rework/new-Run attempt was reproduced.
+
+**Disposition:** bounded source search did not locate a production Delivery Run success terminal writer after the local executor path was removed. The SEM mapper has no success action, and delivery/review submission paths inspected do not finalize the Delivery Run. This is a high-priority independent-review candidate, not yet a final product-contract verdict. The reviewer must trace the SEM server's authoritative success signal and reproduce submit → review → changes_requested → new Delivery Run on disposable PostgreSQL before any correction is proposed.
