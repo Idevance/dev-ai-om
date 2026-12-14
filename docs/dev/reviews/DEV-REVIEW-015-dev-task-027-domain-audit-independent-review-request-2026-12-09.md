@@ -678,3 +678,17 @@ Required checks:
 4. Compare `plan_detail.materialized_tasks` with `plan_progress` after multiple revisions have materialized Tasks. Determine whether the different scopes are intentional and whether the API contract explains them.
 5. Reproduce partial materialization of downstream B without upstream A, then materialize A in a later request. Verify whether the existing-B branch leaves B→A absent. Inspect the complete test tree for this scenario.
 6. Report exact source/migration/test evidence and runtime results. No implementation or schema/API changes are authorized.
+
+
+## 35. TaskPlan Resplit / Revision Diff semantics
+
+Independently review the 2026-12-14 Resplit addendum in DEV-TASK-027.
+
+Required checks:
+1. Verify the actual REST/API behavior and response shape for resplit warnings; confirm whether the add/update/remove diff is only a summary or a persisted structured patch.
+2. Verify the draft-only Plan status gate and the supported user path for returning/reopening a Plan before another Revision is created.
+3. Reproduce a real resplit with one added, one updated, and one removed key. Materialize both revisions and inspect whether same-key Tasks coexist and whether any replacement/supersession relation is recorded.
+4. Test old Task lifecycle states (draft, ready, running, completed) against removed/updated keys. Establish whether any existing task state transition or execution rule implicitly reconciles old Tasks.
+5. Verify whether the existing-task prompt context should be scoped to the current Plan; inspect actual prompt and output handling, including preservation of human edits.
+6. Reconcile the named `plan_lifecycle_and_resplit_preserves_materialized` test with its actual body. Determine which resplit behaviors it does and does not test; inspect any other test files for real `decompose` invocation and add/update/remove coverage.
+7. Report exact source/test evidence and any runtime results. No implementation or schema/API changes are authorized.
