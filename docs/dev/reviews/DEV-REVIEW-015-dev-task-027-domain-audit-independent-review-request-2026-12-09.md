@@ -371,3 +371,18 @@ Required independent checks for this tranche:
 **Author-side finding requiring independent disposition:** Task→Requirement Revision pinning is exact at the row/FK level, but the physical PK permits multiple revision rows per Task/Requirement, the current Task creation writer normally adds one current revision, and the Task context projection returns one latest linked revision. Report PASS / PARTIAL / FAIL / NOT VERIFIED for storage integrity, write behavior and read-contract fidelity separately.
 
 The author has not closed DEV-TASK-027's broad per-table reconciliation, generated contract compatibility, Outbox payload/replay coverage or independent review gates. These remain open.
+
+## 16. Additional evidence tranche — Outbox replay and worker behavior (2026-12-14)
+
+The audit author added a static source/test review against Idevance/ai-pm master @ 44bd2be64838032f409708d817d80c7959c0ded3. Exact source/test blobs are recorded in DEV-TASK-027 under “Outbox replay / worker contract verification”.
+
+Required independent checks:
+1. Verify persisted schema_version is returned by claim but ignored by dispatch_once, which routes only by event_type. Confirm the catalog contract version source and whether any dispatch-level version validation exists outside the inspected worker module.
+2. Confirm there is no worker-level integration test that persists an event without a registered handler, calls dispatch_once, and asserts dead_letter status/reason. Distinguish catalog assembly panic tests from actual dispatch-path tests.
+3. Verify claim converts SQL errors to None via fetch_optional(...).await.ok()?, causing dispatch_once to report Idle rather than an error. Determine whether another observable signal or metric catches this condition.
+4. Independently assess selected positive coverage: TaskReady redelivery/same-event replay, RunCompleted sequential/concurrent idempotency and transaction rollback, Outbox replay requeue semantics, REST replay audit and project scoping.
+5. Determine which active event families lack replay/concurrency integration tests. Do not generalize the TaskReady and RunCompleted cases to every event.
+6. If runtime reproduction is performed, use only a disposable database and record exact test commands, commit, environment and before/after state. No implementation is authorized.
+
+Author-side disposition: Outbox has meaningful at-least-once, retry, replay and selected idempotency behavior, but version enforcement, no-handler dispatch verification, claim-error observability and universal event-family replay coverage remain gaps. The author performed static inspection only in this tranche; no test execution is claimed.
+
