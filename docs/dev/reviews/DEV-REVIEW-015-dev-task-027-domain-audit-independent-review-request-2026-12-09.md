@@ -665,3 +665,16 @@ Required checks:
 6. Establish intended semantics: immutable frozen snapshot may remain a valid historical authority after supersession, or supersession may block new materialization/handoff. Do not classify as a domain defect until the intended rule is confirmed.
 7. Verify tests for baseline supersession after plan approval; the author did not find such a scenario in the inspected plan-decomposition suite. Search the complete test tree.
 8. Report source baseline, exact files/blobs, tests executed, fault-injection results, and any limits. No implementation or schema/API changes are authorized by this review request.
+
+
+## 34. TaskPlan revision-to-materialized-Task traceability
+
+Independently review the 2026-12-14 TaskPlan revision traceability addendum in DEV-TASK-027.
+
+Required checks:
+1. Verify that each materialized Task pins the exact approved TaskPlan Revision and that the unique index provides idempotency per revision/key.
+2. Reproduce approval of Revision V1, materialize a subset, approve V2 (which supersedes V1), then test handoff for a V1-derived Task. Determine whether current behavior is intentional preservation or violates the intended authorization semantics.
+3. Verify whether TaskPlan supersession (aggregate status) differs from revision supersession and how each should affect existing Tasks.
+4. Compare `plan_detail.materialized_tasks` with `plan_progress` after multiple revisions have materialized Tasks. Determine whether the different scopes are intentional and whether the API contract explains them.
+5. Reproduce partial materialization of downstream B without upstream A, then materialize A in a later request. Verify whether the existing-B branch leaves B→A absent. Inspect the complete test tree for this scenario.
+6. Report exact source/migration/test evidence and runtime results. No implementation or schema/API changes are authorized.
