@@ -155,3 +155,12 @@ Stop and request Owner disposition if:
 ## 9. Status
 
 **Proposed — coordination sequence only.** Existing Task statuses and authorizations remain unchanged. Implementation Task registration is deferred until Stage 1 contract acceptance and exact write-scope definition.
+
+
+## 8. Owner decision amendment — same-Computer parallel execution (2026-12-16)
+
+The §2 target "one active execution slot per computer" is superseded by [DEV-DECISION-008](../decisions/DEV-DECISION-008-multi-task-parallel-execution.md). V1 targets multiple independent Task/Run executions concurrently on one Computer, subject to SEM resource-aware admission and atomic reservations. The existing target of one active execution instance per Task by default remains unchanged.
+
+Each active Run retains an isolated execution Workspace, per-repository Git Worktree and unique branch, Harness Session, process-containment identity, and durable journal. The plan must not treat the number of concurrent Runs as a fixed constant until Task resource profiles, conservative defaults, thresholds, and Windows/Linux capacity evidence are established. Resource exhaustion or stale telemetry queues/rejects new admissions and must not terminate active work.
+
+This amendment changes the architecture target and roadmap assumptions only. Existing implementation Tasks and protocol contracts require provider/consumer reconciliation; this is not implementation authorization.
