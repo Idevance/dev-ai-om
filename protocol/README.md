@@ -26,6 +26,10 @@ Every independently running program that communicates with another program must 
 - [IVP-LMMS-AUDIT-001](IVP-LMMS-AUDIT-001.md) — Audit Service API.
 - [IVP-LMMS-NOTIFICATION-001](IVP-LMMS-NOTIFICATION-001.md) — Notification Service API.
 
+## Progress tracking
+
+- [Protocol Extraction and Repository Adoption Register](PROTOCOL-EXTRACTION-REGISTER.md) — checked inventory of protocol records, repository rule adoption and remaining field-level/conformance work.
+
 ## Navigation
 
 - [Protocol authoring standard](PROTOCOL-AUTHORING-STANDARD.md) — mandatory content and lifecycle for every protocol.
