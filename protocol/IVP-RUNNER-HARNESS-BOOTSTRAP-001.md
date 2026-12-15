@@ -1,5 +1,6 @@
 # IVP-RUNNER-HARNESS-BOOTSTRAP-001 — Runner ↔ Harness Bootstrap and Session Launch Protocol
 
+- Related audit: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (AI-PM-side source verification; RH-01/RH-05 remain blocked for implementation)
 - Status: **Draft — not approved for implementation; opaque bootstrap_reference + per-execution delegated grant working baseline pending provider-owner ratification**
 - Version: 0.1.0
 - Created / Updated: 2026-12-15
