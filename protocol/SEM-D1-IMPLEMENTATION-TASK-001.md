@@ -1,7 +1,7 @@
 # SEM D-1 Implementation Task — Durable Allocation Bridge
 
 - Task ID: SEM-D1-IMPLEMENT-001
-- Status: Proposed — implementation scope prepared; requires explicit implementation authorization
+- Status: In Progress — Owner authorized implementation on 2026-12-15; isolated branch active; merge/deployment still gated by review and CI
 - Provider repository: Idevance/sem
 - Design authority: [SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md)
 - Source evidence: [SEM-D1-SOURCE-REVALIDATION-2026-12-15](SEM-D1-SOURCE-REVALIDATION-2026-12-15.md)
