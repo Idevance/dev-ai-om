@@ -50,27 +50,26 @@ It has no explicit `task_id` or `taskId` field. The same protocol defines `corre
 Source:
 - [IVP-SEM-RUNNER-DATA-001 §5.4 and §11](../protocol/IVP-SEM-RUNNER-DATA-001.md)
 
-The central Platform↔SEM contract likewise defines `execution_id` as an opaque execution-attempt identifier, not a Task ID, and `correlation_id` as trace correlation only:
+The SEM companion identity/lifecycle contract adds a stronger constraint: AI-PM owns the Run/attempt-to-execution mapping, and SEM stores only `execution_id` plus transport metadata; SEM **must not store Task IDs or mirror Task/Run state**. The central Platform↔SEM contract likewise defines `execution_id` as an opaque execution-attempt identifier, not a Task ID, and `correlation_id` as trace correlation only:
 - [IVP-SEM-PLATFORM-001](../protocol/IVP-SEM-PLATFORM-001.md)
 
 ### 2.3 Contract mismatch
 
-The current AI-PM implementation's `correlation_id = task_id` is a code-level convention, not a ratified cross-repository contract. The central protocol's trace-only semantics prohibit Runner from interpreting it as the Bootstrap Prompt's taskId selector.
+The current AI-PM implementation's `correlation_id = task_id` is a code-level convention, not a ratified cross-repository contract. The central protocol's trace-only semantics prohibit Runner from interpreting it as the Bootstrap Prompt's taskId selector. It also means the current implementation is placing a Task ID value into a field whose owner contract says trace-only, while the SEM companion contract says SEM must not store Task IDs. This is a source/contract mismatch, not an approved exception.
 
 Separately, current dispatch builds the business prompt from Task title/description. If this path is consumed by the current Runner Data Channel, those business fields cross the SEM→Runner boundary. The latest owner-confirmed Execution Boundary and IVP-RUNNER-HARNESS-BOOTSTRAP-001 explicitly prohibit Runner from receiving, reading, transforming, storing or relaying Task body/business Prompt/context. The old PromptBody handoff is therefore not an acceptable implementation of the new flow.
 
 ### 2.4 Required owner decision
 
-SEM and AI-PM owners must select and ratify one explicit mapping before Runner implementation:
+SEM and AI-PM owners must resolve the conflict between the Runner bootstrap draft (which currently requires a literal `taskId`) and the SEM companion contract (which forbids SEM from storing Task IDs) before Runner implementation. A dedicated `task_id` field or repurposing `correlation_id` as Task ID would still expose/store a Task ID at SEM and is therefore **not compliant with the current SEM boundary**.
 
-- define a dedicated, narrowly scoped bootstrap-selector field/metadata contract, including who creates it, who may read it, whether SEM stores/transports it as opaque data, and how it is correlated to the AI-PM Run/Task; or
-- explicitly amend the existing `correlation_id` semantics if the owners intend it to be the selector (this would be a breaking semantic change to its current trace-only meaning and must be reviewed as such).
+The boundary-compliant candidate is an AI-PM-issued opaque, short-lived bootstrap reference that SEM can transport without understanding or resolving it, with an MCP redemption/resolution operation that authorizes the exact Task/Run/attempt and returns the Task to Harness. That candidate would require revising the current proposed `smark_get_task({task_id})` input contract (or adding a separate redemption step); it is not currently specified or approved. Alternatively, the owners may explicitly revise the SEM no-Task-ID boundary, but that is a product/security decision, not a Runner implementation detail.
 
-If the security/authority boundary requires SEM not to store Task IDs at all, the owners must instead define an opaque AI-PM-issued reference and a corresponding MCP redemption/resolution operation. The current proposed `smark_get_task({task_id})` interface alone does not define such a redemption flow.
+No option is selected by this audit.
 
 Whichever option is chosen, the contract must:
 - keep `execution_id` (Run/attempt infrastructure correlation) distinct from `taskId`;
-- carry only the selector and minimum approved non-secret startup metadata to Runner;
+- carry only an approved opaque bootstrap reference (not a raw Task ID if the SEM no-Task-ID rule remains) and minimum approved non-secret startup metadata to Runner;
 - remove Task title/description/business Prompt from the Runner-facing payload;
 - make clear that taskId/reference is a selector, never authorization;
 - bind the Harness's later MCP access to the authorized Task/Run/attempt independently;
@@ -130,7 +129,7 @@ Stop conditions remain:
 
 | Decision | Required owners | Required output | Status |
 |---|---|---|---|
-| RH-01A: task selector mapping | AI-PM + SEM + Runner | Approved SEM→Runner selector field/source and semantics; explicitly reconciled with trace-only correlation_id | **OPEN / BLOCKING** |
+| RH-01A: task selector mapping | AI-PM + SEM + Runner | Decide whether to preserve SEM's no-Task-ID rule using an opaque MCP-redeemed bootstrap reference, or explicitly revise that boundary; reconcile trace-only correlation_id | **OPEN / BLOCKING** |
 | RH-01B: business prompt removal | AI-PM + SEM + Runner | New dispatch payload contains no Task title/description/body; fixed Bootstrap Prompt assembled only by Runner from approved selector + static instruction | **OPEN / BLOCKING** |
 | RH-05A: canonical Harness caller model | AI-PM + MCP + SEM | Decision: pass-through vs per-execution delegated grant; no hybrid ambiguity | **OPEN / BLOCKING** |
 | RH-05B: grant lifecycle and enforcement | AI-PM + MCP + SEM | Claims/scope/identity binding/redeem/inject/revoke/generation/audit/conformance | **OPEN / BLOCKING** |
