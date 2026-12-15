@@ -33,14 +33,27 @@ This catalog makes communication relationships discoverable across repositories.
 
 | Protocol ID | Service | Source schema | Status |
 |---|---|---|---|
-| IVP-LMMS-GATEWAY-001 | API Gateway | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-GATEWAY-001 | API Gateway | [Central inventory](../IVP-LMMS-GATEWAY-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | Route-level schema incomplete; inventory only |
 | IVP-LMMS-IAM-001 | IAM Service | [Central protocol](../IVP-LMMS-IAM-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 | IVP-LMMS-TOKEN-001 | Token Service | [Central protocol](../IVP-LMMS-TOKEN-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 | IVP-LMMS-FILE-001 | File Service | [Central protocol](../IVP-LMMS-FILE-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 | IVP-LMMS-AUDIT-001 | Audit Service | [Central protocol](../IVP-LMMS-AUDIT-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 | IVP-LMMS-NOTIFICATION-001 | Notification Service | [Central protocol](../IVP-LMMS-NOTIFICATION-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 
-## 3. Required protocol specifications
+## 3. Future domain-service protocol slots
+
+The following are **future service-extraction slots**, not evidence of current independent service endpoints. KB, PC and ProjC are currently implemented within the AI-PM repository; their future separate services must receive new provider-owned API/event contracts before code is split. Requirement is a business domain being redesigned, not a confirmed independent service/API today.
+
+| Future Protocol ID | Target boundary | Current fact | Status |
+|---|---|---|---|
+| IVP-KB-SERVICE-001 | AI-PM consumers ↔ future standalone KB service | KB currently resides within AI-PM; no separate KB repository/service verified | Future slot only |
+| IVP-PC-SERVICE-001 | AI-PM consumers ↔ future standalone PC service | Product Cognition currently resides within AI-PM; no separate PC repository/service verified | Future slot only |
+| IVP-PROJC-SERVICE-001 | AI-PM consumers ↔ future standalone ProjC service | Project Cognition currently resides within AI-PM; no separate ProjC repository/service verified | Future slot only |
+| IVP-REQUIREMENT-SERVICE-001 | AI-PM consumers ↔ future Requirement service | Requirement V1 business design is not yet a separate service contract | Future slot only |
+
+Do not implement these future slots until service boundaries, repository ownership and API/event contracts are separately approved.
+
+## 4. Required protocol specifications
 
 The following are registry slots. Create one detailed specification per independently versioned communication boundary. Do not combine unrelated lifecycles into one vague "platform API" document.
 
@@ -56,7 +69,7 @@ The following are registry slots. Create one detailed specification per independ
 
 IDs are provisional registry identifiers until their individual specifications are created and approved. If source inspection shows multiple distinct contracts on one boundary, split them into separate protocol documents.
 
-## 4. Protocol status meanings
+## 5. Protocol status meanings
 
 - **Inventory slot**: expected communication boundary identified; exact existing implementation not yet verified.
 - **Draft**: protocol shape being authored; not for implementation assumptions.
@@ -66,7 +79,7 @@ IDs are provisional registry identifiers until their individual specifications a
 - **Deprecated**: replacement exists; old contract remains supported during its stated window.
 - **Retired**: no supported consumers remain; historical specification retained.
 
-## 5. Repository discovery requirement
+## 6. Repository discovery requirement
 
 Every participating repository must:
 - Link this catalog from its root README and root `AGENTS.md`.
