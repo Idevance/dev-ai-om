@@ -6,7 +6,8 @@ This directory contains project-wide governance policies and cross-repository co
 
 - [Documentation Authority and Migration Policy](DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md) — establishes `Idevance/dev-ai-om` as the single project-level documentation authority and defines how local documents are reviewed and migrated.
 - [Cross-Repository Documentation Migration Register](CROSS-REPOSITORY-DOCUMENTATION-MIGRATION-REGISTER.md) — tracks source documents, review status, central destinations and migration evidence.
-- [SEM Authority Boundary Migration Review](reviews/SEM-AUTHORITY-BOUNDARY-DOCUMENT-MIGRATION-REVIEW-2026-12-16.md) — first source-document review; identifies conflicts that prevent a safe wholesale migration.
+- [SEM Authority Boundary Migration Review](reviews/SEM-AUTHORITY-BOUNDARY-DOCUMENT-MIGRATION-REVIEW-2026-12-16.md) — source review identifying conflicts that prevent a safe wholesale migration.
+- [AI-PM Product and Architecture Migration Review](reviews/AI-PM-PRODUCT-AND-ARCHITECTURE-MIGRATION-REVIEW-2026-12-16.md) — complete AI-PM docs tree inventory (1,261 files), first full-text review, migration outputs and remaining queue.
 
 ## Rules
 
