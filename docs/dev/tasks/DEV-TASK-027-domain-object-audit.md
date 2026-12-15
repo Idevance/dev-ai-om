@@ -2088,3 +2088,13 @@ Impact calibration:
 - Repository delete response is a matched control.
 
 No implementation repository was modified and no tests/build/CI/services/HTTP/database/runtime were executed. REST/SDK acceptance remains open. DEV-TASK-027 remains **In Progress / Authorized**; no remediation is authorized.
+
+
+### Slice 6 follow-up — call-site and error-adapter calibration (2026-12-15)
+
+The Slice 6 report now includes a follow-up evidence section:
+- Design unlink caller in TechnicalDesignDetailView awaits the API call and reloads; it does not consume the declared response body. The 204/body mismatch remains type-level drift, with no demonstrated impact in this caller.
+- Import feature adapter explicitly reads HttpError.data.error and maps known/unknown codes to UI text. The backend {error} envelope is therefore compatible in the traced settings view; the earlier generic-envelope concern is not evidence of user-facing error-code loss.
+- Requirement command adapter imports the new createDraftRevision/submitRevision APIs. Six targeted requirement views showed no old createRevision/approveRevision calls, but global dead-export status remains NOT VERIFIED.
+- No implementation code changed; no tests/build/CI/services/HTTP/database/runtime executed.
+- DEV-TASK-027 remains In Progress / Authorized; no remediation authorization.
