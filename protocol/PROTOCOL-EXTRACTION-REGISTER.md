@@ -1,7 +1,7 @@
 # Idevance Protocol Extraction and Repository Adoption Register
 
 - Date: 2026-12-15
-- Status: **First-pass inventory and repository adoption completed; detailed conformance extraction in progress**
+- Status: **First-pass inventory and repository adoption completed; SEM ↔ Runner consumer implementation tasks defined; implementation/conformance remain open**
 - Registry: [protocol/README.md](README.md)
 - Catalog: [catalog/README.md](catalog/README.md)
 
@@ -61,8 +61,12 @@ All links were re-fetched from the current default branches and verified present
 - [x] SEM D-1 source-level production rollout readiness audit recorded: [SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15](SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15.md). Static migration/worker/runbook review complete; production sizing, lock rehearsal, deployment config, TLS ingress, monitoring and rollout authorization remain unchecked. No migration/deployment performed.
 - [x] SEM D-1 cross-repository deployment/Runner readiness audit recorded: [SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15](SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15.md). Confirmed preview Compose leaves Runner channel at disabled default (allocator not spawned); Windows/Linux main lack SEM data-channel clients; production ingress/manifest not evidenced. Production rollout remains blocked.
 - [ ] SEM D-1 production rollout remains separate: migration 0009 has not been applied to production and SEM/Runner deployment has not been authorized or performed. Capability and supervision-mode matching remain deferred.
-- [ ] SEM ↔ Runner transport: DONE 2026-12-15 — HTTP long-poll ratified (owner Scheme A 2026-12-05); window-runner README WSS claim recorded as stale documentation drift to fix in that repository.
+- [x] SEM ↔ Runner transport decision: HTTP long-poll V1 ratified (owner Scheme A 2026-12-05); WSS is not V1. Windows stale WSS documentation correction is explicitly scoped in the Windows Runner task and remains unimplemented.
 - [ ] Runner identity: resolve TLS/HTTPS implementation gate and approve the trusted ingress model before real enrollment is treated as active.
+- [x] Windows Runner implementation task charter created: [SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) — HTTP V1 identity + data client, Windows-protected key storage, durable receipt/journal, supervisor integration, WSS documentation correction and conformance; Proposed only, no code authorization.
+- [x] Linux Runner implementation task charter created: [SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001](SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) — HTTP V1 identity + data client, root-owned protected store, durable journal, systemd/cgroup supervision and conformance; identity-only candidate branch explicitly requires re-review; Proposed only, no code authorization.
+- [ ] Windows Runner implementation/conformance: not started; requires separate owner authorization and disposable SEM integration evidence.
+- [ ] Linux Runner implementation/conformance: not started; requires separate owner authorization and supported-host systemd/cgroup evidence.
 - [ ] MCP: close upstream G-1..G-7 gaps, verify the actual server implementation and client interoperability, then promote only the implemented capabilities.
 - [ ] Artifact Service: close delegated authorization P0 and File Service upload/finalize contract; verify every operation's actual implementation state.
 - [ ] LMMS API Gateway: publish actual route mapping, authentication/tenant propagation, timeout/retry and error transformation contract.
