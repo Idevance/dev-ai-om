@@ -72,7 +72,9 @@ Avoid maintaining full duplicate copies of central decisions, architecture or cr
 
 The central documentation migration register records each candidate source document, its source revision, classification, central destination, conflicts, migration status and verification evidence.
 
-Allowed statuses: `NOT_REVIEWED`, `IN_REVIEW`, `MIGRATED`, `POINTER_ADDED`, `RETAIN_LOCAL_IMPLEMENTATION`, `CONFLICT_BLOCKED`, `SUPERSEDED`.
+Allowed statuses: `NOT_REVIEWED`, `IN_REVIEW`, `PARTIAL_MIGRATION`, `MIGRATED`, `POINTER_ADDED`, `RETAIN_LOCAL_IMPLEMENTATION`, `CONFLICT_BLOCKED`, `SUPERSEDED`.
+
+Use `PARTIAL_MIGRATION` when reusable decisions have been rewritten centrally but the source document still contains detailed sections, schemas, protocols, implementation plans or evidence that have not yet been individually reviewed. Do not mark a document `MIGRATED` until every material section has a verified central disposition.
 
 A repository-wide migration is not complete merely because its `AGENTS.md` has been updated. Each document must be reviewed and dispositioned individually.
 
