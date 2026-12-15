@@ -62,7 +62,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [RepoImport / Analysis Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPOIMPORT-ANALYSIS-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace: mid-flight cancellation and cross-writer terminal-state races; initialization-operation release gaps; proposed-import/project-close interaction; Analysis Report gate-error swallowing and unwritten `cancelled` state. No tests executed.
 - [TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md) — revalidates the TaskPlan baseline-gate bypass, partial dependency materialization and split approval transaction at AI-PM `44bd2be6`; also rechecks the 12-table migration PK/FK gap. Reconciled with completed independent §44 review (four findings PASS; test-coverage wording PARTIAL/corrected); no tests executed.
 - [TEAM-COLLAB Migration 0063–0066 Delta Revalidation](../../capabilities/audits/DEV-TASK-027-TEAM-COLLAB-MIGRATION-DELTA-REVALIDATION-2026-12-14.md) — maps the four post-0062 migrations to current Team ownership, authorization/bootstrap paths and targeted test source; no tests or live DB queried.
-- [Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace of DocProc persistence, worker lease/terminalization, cancellation races, outbox delivery and KB draft provenance; §46 independent review pending; no tests executed.
+- [Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace of DocProc persistence, worker lease/terminalization, cancellation races, outbox delivery and KB draft provenance; independently reviewed in [DEV-REVIEW-015 §46 result](../reviews/DEV-REVIEW-015-dev-task-027-docproc-lifecycle-independent-review-result-2026-12-15.md): DP-LC-01/02/03 all CONFIRMED, each P2; runtime timing remains NOT VERIFIED; no tests executed.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -89,7 +89,7 @@ Do not create a WorkPackage merely to complete a diagram. Create one when there 
 - [x] Preliminary sharing recommendations and explicit no-go boundaries documented.
 - [x] Enumerate and fetch-verify all 62 active migration files at the pinned source baseline: 0001_baseline.sql (squashed historical baseline) + numbered migrations 0002–0062; record the exact file list in [DEV-TASK-027 Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md).
 - [ ] Complete per-table/column/CHECK/trigger/FK to Rust type, write-path, lifecycle and authority reconciliation.
-- [ ] Independently adversarially review the DocProc lifecycle findings in DEV-REVIEW-015 §46; no runtime reproduction is authorized by the review request.
+- [x] Independently adversarially review the DocProc lifecycle findings in DEV-REVIEW-015 §46; DP-LC-01/02/03 all CONFIRMED at source level, each P2; all nine pinned source blobs MATCH; runtime timing NOT VERIFIED and no tests/services/database were run.
 - [x] Reconcile TEAM-COLLAB migrations 0063–0066 with the corresponding Rust authorization/bootstrap paths and targeted test source; runtime/deployed-role behavior remains unverified.
 - [ ] Complete public API / SDK DTO and event-contract duplication analysis (module-level REST/MCP/contract surfaces and representative SDK exports inspected; full schema compatibility comparison remains open).
 - [x] Validate PR diff scope: all changed files are development/audit Markdown in dev-ai-om only.
@@ -1897,3 +1897,14 @@ TA-01 is a candidate assignment-eligibility / execution-identity contract gap, n
 - [x] Confirmed runtime exploitability remains NOT VERIFIED; no tests/services/database were run and no remediation was authorized.
 
 TA-01 is confirmed as a source-level eligibility-consistency and identity-attribution gap (P2), not a demonstrated privilege-escalation or cross-tenant vulnerability. The exact manual-assignment qualification contract remains an Owner product decision.
+
+
+## Independent review closure — Document Processing lifecycle (§46) (2026-12-15)
+
+- [x] §46 independent adversarial review completed; result: [DEV-REVIEW-015 §46 DocProc Lifecycle Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-docproc-lifecycle-independent-review-result-2026-12-15.md), result commit `5fd46c6`, blob `57798460516670ed83d2cdc5e9c1e44e351dc07b`.
+- [x] Reconciled the pinned source evidence: all nine request-pinned AI-PM blobs MATCH at `44bd2be6`; DP-LC-01 job/outbox atomicity, DP-LC-02 in-flight cancellation and DP-LC-03 lease fencing all independently CONFIRMED, each P2.
+- [x] Recorded independent extensions: lost completion event is not recoverable through the normal API; cancelled parse artifacts/mappings persist; stale-worker failure can clear a reclaimed worker's lease and produce another contradictory terminal event; timeout/lease settings have no enforced ordering; KB handoff has no production caller at the pinned baseline.
+- [x] Updated §46 request status and Reports README; no duplicate review result was created and the original audit report was not rewritten.
+- [x] Runtime scheduling/timing remains NOT VERIFIED. No tests, services or database were executed; no implementation repository was modified and no remediation was authorized.
+
+§46 is closed as an independent source review only. DEV-TASK-027 remains **In Progress / Authorized** for its existing bounded read-only audit and `dev-ai-om` documentation scope. This does not accept the parent Task, activate DEV-TASK-031 / DEV-TASK-036, or authorize implementation.
