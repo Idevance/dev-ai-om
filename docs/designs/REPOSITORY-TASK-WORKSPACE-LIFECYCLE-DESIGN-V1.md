@@ -197,3 +197,14 @@ No implementation, API/DB/protocol migration, fixed retention policy, physical d
 ## 14. Owner approval and consistency boundary
 
 Owner approval of DEV-DECISION-PACKAGE-006 on 2026-12-12 ratifies the six lifecycle decisions and the cross-task consistency rules. This document is now the accepted design baseline, but it remains a proposal with respect to runtime implementation. No API/DB schema, wire format, protocol freeze, implementation, tests, destructive Git/filesystem operations, physical cleanup, merge, release or deployment is authorized. The next step is exact-blob consistency review against DEV-TASK-014 V1.3 and the approved decision package, followed by separate security/capability gates.
+
+
+## 7. Owner decision amendment — multi-Task parallel execution (2026-12-16)
+
+**Governing decision:** [DEV-DECISION-008 — Multi-Task Parallel Execution on a Computer](../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md).
+
+The former §1 item 7 statement that one Harness execution slot per Computer remains unchanged is superseded. Idevance V1 supports multiple independent Task/Run executions concurrently on one Computer, subject to resource-aware admission and atomic reservations. Each Run Attempt MUST retain its own execution Workspace, per-repository writable Git Worktree and unique branch, Harness Session, process-containment identity, and durable journal. Different executions MUST NOT share writable Workspace/Worktree state.
+
+All other approved lifecycle rules remain unchanged: one Worktree per Run Attempt and Repository; explicit continuation/handoff; dirty or uncertain work preservation; multi-repository aggregate containers with independently identified child Worktrees; evidence-driven retention; AI-PM cleanup authorization; Runner local safety enforcement. Disk pressure may throttle new admission but never authorizes deletion.
+
+This amendment changes the concurrency target only. It does not establish that Windows or Linux Runner currently implements concurrent supervision, nor does it authorize runtime/API/DB changes or implementation.
