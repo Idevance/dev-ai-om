@@ -64,6 +64,7 @@ The cognition documents were consulted as existing architecture context. Their c
 - [TEAM-COLLAB Migration 0063–0066 Delta Revalidation](../../capabilities/audits/DEV-TASK-027-TEAM-COLLAB-MIGRATION-DELTA-REVALIDATION-2026-12-14.md) — maps the four post-0062 migrations to current Team ownership, authorization/bootstrap paths and targeted test source; no tests or live DB queried.
 - [Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) — AI-PM `44bd2be6` source trace of DocProc persistence, worker lease/terminalization, cancellation races, outbox delivery and KB draft provenance; independently reviewed in [DEV-REVIEW-015 §46 result](../reviews/DEV-REVIEW-015-dev-task-027-docproc-lifecycle-independent-review-result-2026-12-15.md): DP-LC-01/02/03 all CONFIRMED, each P2; runtime timing remains NOT VERIFIED; no tests executed.
 - [Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) — AI-PM `44bd2be6` + artifact-service `c83aa1c9` source trace of the cross-service delegation contract: claims/signing/binding mechanics, production assembly, issuance-ledger and revocation lifecycle absence on both sides (DELG-01/02 P2), §3.0 gate status (DELG-03), byte-plane split (DELG-04), publish non-atomicity (DELG-05); registered for independent review as DEV-REVIEW-015 §50; no tests executed.
+- [KB / PC / ProjC Schema-to-Rust Reconciliation — Slice 1](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-RUST-RECONCILIATION-SLICE-1-2026-12-15.md) — bounded source reconciliation at AI-PM `44bd2be6`; KB document confirmation and PC/ProjC formal authority paths traced; full column/constraint inventory remains open.
 
 ## Dogfooding objective — validate the development-management method
 
@@ -1947,3 +1948,19 @@ Source baselines: AI-PM `44bd2be6` (zero drift), artifact-service `c83aa1c9` (ze
 Static source inspection only; no tests, services or databases were used; runtime behavior NOT VERIFIED. This tranche does not authorize implementation, activate DEV-TASK-020-line work, or close DEV-TASK-027.
 
 - [x] Owner accepted the §50 severity calibration on 2026-12-15: DELG-01/02 = P2; DELG-03/04/05 = P3. Recorded in the [§50 Owner Disposition Package](../reports/DEV-TASK-027-S50-OWNER-DISPOSITION-PACKAGE-2026-12-15.md). This accepts severity only; security-design activation and remediation authorization remain separate and ungranted.
+
+
+## Targeted audit progress — KB / PC / ProjC schema-to-Rust reconciliation, slice 1 (2026-12-15)
+
+- [x] Pin the tranche to AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`; do not silently refresh the fixed audit baseline.
+- [x] Trace KB document revision confirmation from migration 0006 and `kb_service/document.rs`; distinguish document `draft/published/rejected` from Memory review/version vocabularies.
+- [x] Trace KB Memory proposal/review/version write authority in `kb_service/memory.rs`; classify index tables as derived projections.
+- [x] Trace PC object draft/revision, proposal/approval and publication paths in `pc/object.rs`, `pc/proposal.rs`, `pc/publish.rs`.
+- [x] Trace the corresponding ProjC write paths and confirm separate schema/table/audit authority despite structural mirroring.
+- [x] Reconfirm relationship `owner_domain` means confirmation-authority domain; PC must not act as confirmation authority for KB-owned relationships.
+- [x] Publish [KB / PC / ProjC Schema-to-Rust Reconciliation — Slice 1](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-RUST-RECONCILIATION-SLICE-1-2026-12-15.md).
+- [ ] Capture exact blob SHAs and line-anchored DDL evidence for ProjC migrations 0025/0026/0037; complete table-by-table PK/UNIQUE/CHECK/FK/trigger matrix.
+- [ ] Complete equivalent detailed DDL-to-Rust mapping for KB Memory and PC object/proposal/version/member families.
+- [ ] Reconcile every write path and DB guard, including nullable/default behavior and composite tenant/project scope constraints.
+
+This slice is **PARTIAL**, not full schema acceptance. It is documentation-only in `dev-ai-om`; no implementation, tests, services or database were changed or executed. DEV-TASK-027 remains **In Progress / Authorized** under its existing bounded audit scope.
