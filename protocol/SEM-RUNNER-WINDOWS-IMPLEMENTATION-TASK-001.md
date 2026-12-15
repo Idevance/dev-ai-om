@@ -124,3 +124,18 @@ Excluded:
 ## 8. Authorization boundary
 
 The Windows repository owner explicitly authorized bounded W0–W5 non-production implementation on 2026-12-15. Implementation is in progress on `feat/sem-http-v1-client` and remains in a Draft PR pending CI, independent review, conformance and the unresolved integration decisions recorded in the progress report. This authorization does not authorize production enrollment, channel enablement, TLS deployment, production secrets, migration, or rollout.
+
+## 9. Owner clarification — TaskId-only Harness bootstrap (2026-12-15)
+
+This owner clarification supersedes any conflicting interpretation in the original W3 wording above and is mandatory for the remaining implementation:
+
+- Runner is only the local Harness launcher and process supervisor. It is not the primary Prompt/Task delivery channel and does not participate in business Task execution.
+- Runner launches the selected Harness with `taskId` plus only the minimum approved non-secret bootstrap metadata. It MUST NOT pass the full Task/Prompt through argv, stdin, environment, files, DPAPI inbox, journal or another Runner-managed relay.
+- After launch, the Harness itself MUST call `idevance-mcp` with `taskId` to retrieve the Task and authorized context, then use MCP for work-related capabilities, progress and result submission. Runner only observes/supervises the process and reports infrastructure facts.
+- First Harness target: OpenCode, covering CLI and desktop variants. The adapter must remain replaceable and Harness-neutral at the Runner boundary.
+- The existing SEM delivery `prompt.content_type/body` contract does not yet define the taskId bootstrap mapping. Do not reinterpret those fields, invent a new field or alter provider-owned wire semantics without a coordinated protocol amendment and owner approval.
+- The existing DPAPI opaque PromptBody inbox / protected-envelope-to-Supervisor implementation is not the target business execution path. Do not build a profile-specific PromptBody consumer on top of it. Any retention, removal or migration of that code requires a separately reviewed bounded change.
+
+### Revised W3 direction
+
+Replace the remaining W3 goal of decrypting/consuming PromptBody with: (a) define and approve the SEM delivery-to-taskId reference contract; (b) define the minimal Runner-to-Harness bootstrap invocation; (c) implement the OpenCode launcher adapter; (d) ensure OpenCode obtains Task/context only through `idevance-mcp`; and (e) keep Runner limited to process lifecycle supervision. No code implementing these new protocol fields is authorized by this clarification alone.
