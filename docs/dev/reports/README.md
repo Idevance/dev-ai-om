@@ -72,3 +72,6 @@
 - [DEV-TASK-003 — Windows / Linux Runner 集成现状（2026-12-07）](DEV-TASK-003-runner-integration-discovery-2026-12-07.md) — 双端默认分支、身份分支、Supervisor、cgroup 和 Data Channel 缺口。
 
 - [DEV-TASK-007 — SEM submit / Run claim 竞态复核（2026-12-07）](DEV-TASK-007-sem-submit-claim-race-2026-12-07.md) — 历史机制复核，后由 DEV-TASK-016 修复并合并。\n- [DEV-TASK-027 — SEM Reservation Cancellation and Run Event Coverage Audit（2026-12-09）](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md) — 确认旧 claim 竞态已修复；记录 reserved-but-unconfirmed SEM Run 无法取消/补偿及 SEM 状态事件缺失。
+
+
+- [DEV-TASK-027 §50 Artifact Delegation Owner Disposition Package（2026-12-15）](DEV-TASK-027-S50-OWNER-DISPOSITION-PACKAGE-2026-12-15.md) — 汇总独立审查裁决，建议 DELG-01/02 为 P2、DELG-03/04/05 为 P3，列明 Owner 需确认的严重度与后续治理边界；不构成修复或 Task 激活授权。
