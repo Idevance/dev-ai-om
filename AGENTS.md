@@ -68,7 +68,7 @@ Human owners define Goals and authorization, provide required professional judgm
 - A file existing or being merged does not itself mean its contents are approved.
 - Distinguish facts, assumptions, proposals, decisions, unknowns and reported-but-unverified claims.
 - Record source baseline, owner, date, scope, dependencies and evidence for material decisions and reports.
-- Formal product/architecture decisions must follow the governance process in the implementation repository until those canonical documents are explicitly migrated.
+- Formal product/architecture decisions and their lifecycle are governed centrally in this repository. Local implementation repositories may contribute evidence and proposals but must not create competing project-level authority.
 
 ## 5. Task and change discipline
 
