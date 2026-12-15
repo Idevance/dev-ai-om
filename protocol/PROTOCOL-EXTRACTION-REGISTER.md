@@ -53,6 +53,7 @@ All links were re-fetched from the current default branches and verified present
 - [ ] AI-PM: enumerate every mounted REST route, request/response DTO, auth boundary, error code, pagination, idempotency and concurrency semantics; reconcile frontend generated contract package.
 - [ ] SEM ↔ AI-PM: bilateral review of draft 0.2 against current implementation; verify exact OpenAPI/handler parity, signed callback contract and acceptance tests.
 - [ ] SEM ↔ Runner: wire-freeze gate — close owner items DD-2/DD-3 (heartbeat/resource default freeze, revoke-session CLI shape) and land both Runner identity clients ([SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) promotion gates); then a separate design Task for the delivery-creation bridge (Gap D-1: no production path inserts `execution_delivery` rows on sem `949bbc8`).
+- [x] SEM D-1 design Task charter created: [SEM-D1-DELIVERY-CREATION-DESIGN-TASK-2026-12-15](SEM-D1-DELIVERY-CREATION-DESIGN-TASK-2026-12-15.md) — design/review only; implementation remains unauthorized.
 - [ ] SEM ↔ Runner transport: DONE 2026-12-15 — HTTP long-poll ratified (owner Scheme A 2026-12-05); window-runner README WSS claim recorded as stale documentation drift to fix in that repository.
 - [ ] Runner identity: resolve TLS/HTTPS implementation gate and approve the trusted ingress model before real enrollment is treated as active.
 - [ ] MCP: close upstream G-1..G-7 gaps, verify the actual server implementation and client interoperability, then promote only the implemented capabilities.
