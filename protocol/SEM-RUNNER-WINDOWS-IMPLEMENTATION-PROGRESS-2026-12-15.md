@@ -81,10 +81,10 @@ Status remains **In Progress**. W3 must be re-baselined against this owner clari
 
 ## 6. MCP capability and authorization audit — 2026-12-15
 
-Read-only audit report: [SEM ↔ Runner ↔ Harness ↔ MCP Capability and Authorization Audit](SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md).
+Read-only audit report: [SEM ↔ Runner ↔ Harness ↔ MCP Capability and Authorization Audit](SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md). The report was corrected on 2026-12-15 to include the separate `feat/phase-2-gateway-shell` implementation branch and its owner pause state.
 
 Key findings:
-- Standalone Idevance/mcp is design-only; README explicitly says no implementation code exists yet. Proposed smark_* tools are not live capabilities.
+- Idevance/mcp `main` is documentation-only, but `feat/phase-2-gateway-shell` contains a real Rust bootstrap implementation (protocol/contracts/app/server crates, rmcp 3.8.0 dependency, Axum health/readiness shell, bounded error envelope and CI). It is not a complete MCP service: Streamable HTTP initialize/tools/list, auth edge, Host validation, request/body gates, capability registry, AI-PM adapters and real-client acceptance remain incomplete. The branch is explicitly paused by the owner at Gateway Bootstrap; PR #10 remains open/Draft. Do not state that the repository has no implementation.
 - Existing AI-PM legacy /mcp helper pm_get_task_context requires project_id + task_ref and returns a limited summary. Separately, AI-PM REST GET /v1/pm/tasks/{task_id} already supports taskId-only retrieval with server-side tenant/project visibility enforcement and a richer TaskDetail read model. The standalone gateway catalog's T3 project_id + task_ref shape should be revised to task_id-only against this REST face.
 - Existing AI-PM legacy /mcp also has pm_claim_task, pm_get_run_context, pm_report_progress and pm_submit_result. These use project membership, a project dev_agent executor and Run lease semantics.
 - The standalone gateway's G-1 (Run execution REST APIs), G-2 (identity participation), G-3 (assembled context) and G-6 (per-agent credentials) remain open in its upstream design.
