@@ -2,11 +2,11 @@
 
 ## 1. Repository purpose and authority
 
-This repository is the independent specification and development-governance home for AI-PM.
+This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/governance/CROSS-REPOSITORY-DOCUMENTATION-MIGRATION-REGISTER.md).
 
-- `docs/dev/` is authoritative for AI-PM's development Goal, Requirements, Plans, Work Items, Tasks, Agent Roles, development decisions, reviews, reports and evidence.
-- Product and formal architecture documents not yet migrated remain authoritative in `luqizheng/ai-pm`. Do not create competing copies here; link to their canonical locations until a separately approved migration moves them.
-- Source code, database migrations, tests, CI and runtime behavior remain authoritative in their implementation repositories.
+- Project-level product/system architecture, cross-repository design, Owner decisions, ADRs, requirements, plans, Tasks, protocols, security/governance policies, audits, reviews and durable evidence are authoritative here.
+- Implementation repositories retain authority only for facts they directly prove: source code, migrations/schema-as-coded, tests, CI and runtime/host evidence, plus local build/test/operation instructions that do not redefine project-level behavior.
+- Legacy project-level documents outside this repository are migration sources, not competing authorities. Until reviewed and migrated, preserve their provenance and status; raise material ambiguity or conflict rather than silently treating a local copy as a new decision.
 - A specification describes intended behavior. Current code may be incomplete or different; do not silently weaken the target specification to match code.
 
 ## 1.1 Cognition-first context loading
