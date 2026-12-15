@@ -7,6 +7,7 @@
 ## Owner-confirmed working directions (formal approval pending)
 
 - [Idevance Five Parallel Development Tracks Architecture V1](IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — 五条并行主线（KB、PC、ProjC、SEM + Runner、Requirement）；KB/PC/ProjC 目标独立仓库与进程；渐进迁移，不以全面审计作为开发前置条件。
+- [Idevance Five Parallel Development Tracks Startup Plan V1](IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-STARTUP-PLAN-V1.md) — 为五条主线定义首个垂直切片、交付闭环、验收边界和独立实施授权要求。
 
 - [DEV-DECISION-001 — Conversation as a Source of Governed Work](DEV-DECISION-001-conversation-to-work-intelligence.md) — Conversation 是工作上下文来源，不是 Task；AI-PM 应识别带来源的类型化候选对象。
 - [DEV-DECISION-002 — Repository Reuse, Task Worktree Isolation and Authorized Cleanup](DEV-DECISION-002-repository-workspace-lifecycle.md) — 复用 Repository Clone、Task 独立 Worktree；AI-PM 授权回收，Runner 执行并验证。
