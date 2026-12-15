@@ -24,9 +24,9 @@ Evidence labels:
 | AI-PM | `migrations/0006_kb_revision_confirm_columns.sql` | `a150ad66e9f3a227281f179d75103582ef2c1834` | KB document-revision confirmation metadata and DB transition guard |
 | AI-PM | `migrations/0007_relationship_owner_domain_seeds.sql` | `4c7cf94541f0191251dbf60e9c76e35ea4d780a7` | Relationship confirmation-authority ownership vocabulary and endpoint scope function |
 | AI-PM | `migrations/0008_kb_section_index.sql` | `b26a3f6490bb94d575f964f2ed53bf14800cc29d` | Derived KB section/index-state persistence |
-| AI-PM | `migrations/0025_projc_domain_bootstrap.sql` | fetched at fixed pin; exact blob to be captured in follow-up table-level pass | ProjC object/revision/version/proposal/approval/source/evidence base schema |
-| AI-PM | `migrations/0026_projc_formal_chain.sql` | fetched at fixed pin; exact blob to be captured in follow-up table-level pass | ProjC formal-chain guards and anchored-member constraints |
-| AI-PM | `migrations/0037_projc_foreign_keys.sql` | fetched at fixed pin; exact blob to be captured in follow-up table-level pass | ProjC later FK completion |
+| AI-PM | `migrations/0025_projc_domain_bootstrap.sql` | `c7bd67fadc21efe49bd4ff8456425021d553e591` | ProjC object/revision/version/proposal/approval/source/evidence base schema |
+| AI-PM | `migrations/0026_projc_formal_chain.sql` | `b878e59aa8a8fd6f8f6f818ca7a2fced7c303851` | ProjC formal-chain guards and anchored-member constraints |
+| AI-PM | `migrations/0037_projc_foreign_keys.sql` | `5fba2f217d420a8f5dfadbca5abc9ef181c1bc62` | ProjC later FK completion |
 | AI-PM | `crates/pm-application/src/kb_service/document.rs` | `84ede9d19c370699dc0e0dce7c4e6577cf1468a7` | KB document confirmation application path |
 | AI-PM | `crates/pm-application/src/kb_service/memory.rs` | `6117583c78467ef800272d21ca30159bda3a1e02` | KB Memory proposal/review/version write path |
 | AI-PM | `crates/pm-application/src/pc/object.rs` | `ff734c3e30d0921a6a060ad893d02fd03d7636e2` | PC draft object/revision write path |
@@ -38,7 +38,7 @@ Evidence labels:
 | AI-PM | `docs/architecture/four-domain/lifecycle-matrix-v1.md` | `90c24df287e60d66ab24ec15b8296e463be6e8b2` | Existing lifecycle synthesis; used as a lead, not as a substitute for current source |
 | AI-PM | `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md` | `2e7c6977b2961afac726f962ea42994242a72736` | Historical runtime evidence provenance and limitations |
 
-The ProjC migration files were fetched at the fixed source pin and inspected for their table families and FK completion. Their exact blob SHAs are intentionally not represented as verified in this report because the fetch response was not retained in the evidence ledger; they must be captured before a line-by-line DDL verdict.
+The ProjC migration files were re-fetched at the fixed source pin and their exact blob SHAs are recorded above. This establishes file identity, not yet a complete line-by-line DDL verdict.
 
 ## 3. Reconciliation findings
 
