@@ -121,6 +121,10 @@ observation and Harness process supervision; it does not join the business workf
 8. **No execution authority transfer.** A taskId is a selector, not authorization. MCP/AI-PM must independently authenticate and authorize the Harness caller for the requested Task and context. Runner's SEM identity must not be reused as the Harness business identity.
 9. **Harness-neutral Runner model.** OpenCode is the first Harness target, considering CLI and desktop. Its private Session IDs, server internals, or API shapes belong inside a replaceable Harness adapter; they must not become Runner business-domain concepts.
 
+### Runner ↔ Harness protocol registration
+
+The logical Runner-to-Harness control-plane handoff is tracked as [IVP-RUNNER-HARNESS-BOOTSTRAP-001](../../protocol/IVP-RUNNER-HARNESS-BOOTSTRAP-001.md), Status Draft 0.1.0. It is not approved for implementation. The SEM-to-Runner taskId source mapping remains separately governed by IVP-SEM-RUNNER-DATA-001 and is still TBD.
+
 ### Consequence for existing Windows Runner work
 
 The previously implemented DPAPI opaque PromptBody inbox and protected-envelope-to-Supervisor handoff are not the target architecture for business Task execution. They MUST NOT be extended into a PromptBody consumer or used to relay Task content. Retain/remove decisions for that legacy mechanics require a separately reviewed bounded change.
