@@ -18,7 +18,12 @@ Every independently running program that communicates with another program must 
 - [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md) — Runner delivery, heartbeat, resource and process observations; draft conflict recorded.
 - [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md) — external Agent ↔ MCP gateway capabilities and identity boundary.
 - [IVP-ARTIFACT-API-001](IVP-ARTIFACT-API-001.md) — Artifact Service REST API and operation status.
-- [IVP-LMMS-SERVICE-APIS-001](IVP-LMMS-SERVICE-APIS-001.md) — LMMS service API inventory and child protocol links.
+- [IVP-LMMS-SERVICE-APIS-001](IVP-LMMS-SERVICE-APIS-001.md) — LMMS service API inventory.
+- [IVP-LMMS-IAM-001](IVP-LMMS-IAM-001.md) — IAM API.
+- [IVP-LMMS-TOKEN-001](IVP-LMMS-TOKEN-001.md) — Token Service API.
+- [IVP-LMMS-FILE-001](IVP-LMMS-FILE-001.md) — File Service API.
+- [IVP-LMMS-AUDIT-001](IVP-LMMS-AUDIT-001.md) — Audit Service API.
+- [IVP-LMMS-NOTIFICATION-001](IVP-LMMS-NOTIFICATION-001.md) — Notification Service API.
 
 ## Navigation
 
