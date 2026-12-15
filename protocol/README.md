@@ -14,8 +14,14 @@ Every independently running program that communicates with another program must 
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM backend HTTP API and frontend consumer inventory.
 - [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) — AI-PM ↔ SEM execution message contract.
-- [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md) — Runner enrollment, proof-of-possession and key rotation.
-- [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md) — Runner delivery, heartbeat, resource and process observations; draft conflict recorded.
+- [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md) — Runner enrollment, proof-of-possession and key rotation; full behavioral contract from SEM implementation.
+- [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md) — Runner session/heartbeat/resource/delivery/observation channel; HTTP long-poll V1 (owner Scheme A ratified).
+- [SEM-RUNNER-SURVEY-2026-12-15](SEM-RUNNER-SURVEY-2026-12-15.md) — three-repo current-state survey with exact-commit evidence.
+- [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md) — HTTP long-poll vs WSS decision record (ratifies owner Scheme A, 2026-12-05).
+- [SEM-RUNNER-STATE-MACHINES](SEM-RUNNER-STATE-MACHINES.md) — identity/session/delivery/execution state machines and SEM ↔ AI-PM state mapping.
+- [SEM-RUNNER-ERROR-CODES](SEM-RUNNER-ERROR-CODES.md) — consolidated error-code table for both Runner channels.
+- [SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) — 32-scenario cross-platform conformance specification.
+- [fixtures/runner-identity-samples.json](fixtures/runner-identity-samples.json) and [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json) — shared shape-fixture message samples (signatures are placeholders, not vectors).
 - [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md) — external Agent ↔ MCP gateway capabilities and identity boundary.
 - [IVP-ARTIFACT-API-001](IVP-ARTIFACT-API-001.md) — Artifact Service REST API and operation status.
 - [IVP-LMMS-SERVICE-APIS-001](IVP-LMMS-SERVICE-APIS-001.md) — LMMS service API inventory.

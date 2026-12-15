@@ -20,8 +20,8 @@
 |---|---|---|---|
 | IVP-AI-PM-HTTP-001 | AI-PM ↔ Frontend/MCP | [Record](IVP-AI-PM-HTTP-001.md) | [x] Existing route inventory; full route/schema extraction pending |
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Record](IVP-SEM-PLATFORM-001.md) | [x] Draft source reconciled; bilateral review pending |
-| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-IDENTITY-001.md) | [x] Identity/enrollment draft recorded; transport gate pending |
-| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-DATA-001.md) | [x] HTTP/WSS conflict recorded; replacement contract pending |
+| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-IDENTITY-001.md) | [x] Full behavioral contract extracted from SEM implementation (2026-12-15 survey); server Existing/Verified; Runner-client conformance pending |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-DATA-001.md) | [x] HTTP long-poll transport ratified (owner Scheme A); contract extracted; delivery-creation bridge + Runner clients remain Proposed |
 | IVP-MCP-AGENT-001 | External Agent ↔ MCP | [Record](IVP-MCP-AGENT-001.md) | [x] Proposed V1 catalog and gaps recorded |
 | IVP-ARTIFACT-API-001 | Clients ↔ Artifact Service | [Record](IVP-ARTIFACT-API-001.md) | [x] OpenAPI operations and implementation gates recorded |
 | IVP-LMMS-SERVICE-APIS-001 | Clients ↔ LMMS | [Record](IVP-LMMS-SERVICE-APIS-001.md) | [x] Service inventory recorded |
@@ -52,7 +52,8 @@ All links were re-fetched from the current default branches and verified present
 
 - [ ] AI-PM: enumerate every mounted REST route, request/response DTO, auth boundary, error code, pagination, idempotency and concurrency semantics; reconcile frontend generated contract package.
 - [ ] SEM ↔ AI-PM: bilateral review of draft 0.2 against current implementation; verify exact OpenAPI/handler parity, signed callback contract and acceptance tests.
-- [ ] SEM ↔ Runner: Owner/provider and both clients resolve HTTP long-poll vs WSS conflict; freeze one versioned data-channel contract and cross-platform fixtures.
+- [ ] SEM ↔ Runner: wire-freeze gate — close owner items DD-2/DD-3 (heartbeat/resource default freeze, revoke-session CLI shape) and land both Runner identity clients ([SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) promotion gates); then a separate design Task for the delivery-creation bridge (Gap D-1: no production path inserts `execution_delivery` rows on sem `949bbc8`).
+- [ ] SEM ↔ Runner transport: DONE 2026-12-15 — HTTP long-poll ratified (owner Scheme A 2026-12-05); window-runner README WSS claim recorded as stale documentation drift to fix in that repository.
 - [ ] Runner identity: resolve TLS/HTTPS implementation gate and approve the trusted ingress model before real enrollment is treated as active.
 - [ ] MCP: close upstream G-1..G-7 gaps, verify the actual server implementation and client interoperability, then promote only the implemented capabilities.
 - [ ] Artifact Service: close delegated authorization P0 and File Service upload/finalize contract; verify every operation's actual implementation state.

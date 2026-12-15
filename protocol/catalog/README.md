@@ -23,8 +23,8 @@ This catalog makes communication relationships discoverable across repositories.
 |---|---|---|---|
 | IVP-AI-PM-HTTP-001 | AI-PM backend ↔ Frontend/MCP consumers | [AI-PM HTTP API inventory](../IVP-AI-PM-HTTP-001.md) | Existing API; route-level extraction pending |
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Platform–SEM execution message protocol](../IVP-SEM-PLATFORM-001.md) | Draft; bilateral review pending |
-| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner enrollment and identity](../IVP-SEM-RUNNER-IDENTITY-001.md) | Draft; transport gate remains |
-| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner data/execution channel](../IVP-SEM-RUNNER-DATA-001.md) | Draft; transport mismatch unresolved |
+| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner enrollment and identity](../IVP-SEM-RUNNER-IDENTITY-001.md) | Draft; SEM server implemented/verified (`949bbc8`); Runner clients pending; wire-freeze blocked by conformance + owner items |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner data/execution channel](../IVP-SEM-RUNNER-DATA-001.md) | Draft; transport resolved to HTTP long-poll (owner Scheme A 2026-12-05, ratified); SEM server implemented except delivery creation; Runner clients absent |
 | IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
 | IVP-ARTIFACT-API-001 | AI-PM/platform clients ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | Approved OpenAPI; partial implementation/P0 gates |
 | IVP-LMMS-SERVICE-APIS-001 | Idevance consumers ↔ LMMS services | [LMMS API inventory](../IVP-LMMS-SERVICE-APIS-001.md) | Existing OpenAPI inventory; child extraction pending |
