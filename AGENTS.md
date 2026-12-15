@@ -41,6 +41,8 @@ This repository is the independent specification and development-governance home
 
 ## 2. Product and execution boundary
 
+Mandatory detailed rule: [Execution Boundary — SEM, Runner, Harness and MCP](docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). The taskId-only bootstrap and Runner-does-not-execute rules below are not optional implementation preferences.
+
 AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
 
 - AI-PM manages Goals, context, requirements, task planning, dependencies, risks, authorization, scheduling, delivery integration, review and acceptance.
