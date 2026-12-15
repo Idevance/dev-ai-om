@@ -1,0 +1,214 @@
+{
+  "profile": "runner-identity-v1-message-samples",
+  "status": "SHAPE FIXTURES — structural placeholders. Signature strings are base64 of fixed byte patterns and are NOT verifiable vectors; real Ed25519/JCS vectors live in the SEM implementation repo (see SEM-RUNNER-CONFORMANCE-TESTS.md §C). Compatible with sem @ 949bbc8 wire DTOs (crates/sem-protocol/src/runner_identity.rs).",
+  "constants": {
+    "schema_version": 1,
+    "auth_domain_prefix": "SEM-RUNNER-HTTP-AUTH-V1\n",
+    "assertion_domain_prefix": "SEM-RUNNER-ASSERTION-V1\n",
+    "auth_audience": "sem-runner-channel-v1",
+    "assertion_audience": "sem-identity-assertion-v1",
+    "canonicalization": "RFC 8785 JCS restricted to ASCII strings and integers <= 2^53-1",
+    "challenge_ttl_seconds": 60,
+    "assertion_ttl_seconds": 300,
+    "api_prefix": "/internal/runner/v1"
+  },
+  "identity_handles": {
+    "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+    "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+    "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+    "challenge_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004",
+    "assertion_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0005",
+    "canonical_authority": "sem.internal:8080"
+  },
+  "positive": {
+    "redeem_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/enrollments/redeem",
+      "success_status": 201,
+      "replay_status": 200,
+      "body": {
+        "message_type": "runner.enrollment.redeem",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+        "payload": {
+          "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+          "enrollment_code": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "public_key": "qLOjAUKnuTCGyLp8X6MHQksLKoUqyseKuferQOnMb3o=",
+          "algorithm": "ed25519",
+          "runner_metadata": {
+            "runner_version": "0.1.0",
+            "os": "linux"
+          }
+        }
+      }
+    },
+    "redeem_result_201": {
+      "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+      "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+      "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+      "key_version": 1,
+      "enrolled_at": "2026-12-15T00:00:00Z",
+      "replay": false
+    },
+    "redeem_result_200_replay": {
+      "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+      "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+      "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+      "key_version": 1,
+      "enrolled_at": "2026-12-15T00:00:00Z",
+      "replay": true
+    },
+    "challenge_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/auth/challenges",
+      "success_status": 200,
+      "body": {
+        "message_type": "runner.auth.challenge",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0010",
+        "payload": {
+          "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+          "purpose": "authenticate"
+        }
+      }
+    },
+    "challenge_result": {
+      "envelope": {
+        "challenge_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004",
+        "purpose": "authenticate",
+        "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+        "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+        "key_version": 1,
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "issued_at": 1795608000,
+        "expires_at": 1795608060
+      },
+      "canonical_transcript": "{\"audience\":\"sem-runner-channel-v1\",\"authority\":\"sem.internal:8080\",\"challenge_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004\",\"computer_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002\",\"expires_at\":1795608060,\"issued_at\":1795608000,\"key_version\":1,\"nonce\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"purpose\":\"authenticate\",\"runner_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003\"}",
+      "sem_service": {
+        "key_id": "sem-service-key-1",
+        "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+      }
+    },
+    "verify_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/auth/verifications",
+      "success_status": 200,
+      "body": {
+        "message_type": "runner.auth.verify",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0011",
+        "payload": {
+          "challenge_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004",
+          "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+        }
+      }
+    },
+    "verify_result": {
+      "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+      "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+      "key_version": 1,
+      "authenticated_at": "2026-12-15T00:01:00Z",
+      "assertion_canonical": "{\"audience\":\"sem-identity-assertion-v1\",\"assertion_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0005\",\"authenticated_at\":1795608060,\"computer_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002\",\"expires_at\":1795608360,\"key_version\":1,\"kind\":\"identity_assertion\",\"runner_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003\"}",
+      "sem_service": {
+        "key_id": "sem-service-key-1",
+        "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+      }
+    },
+    "rotation_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/keys/rotations",
+      "success_status": 201,
+      "replay_status": 200,
+      "body": {
+        "message_type": "runner.key.rotation",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0012",
+        "payload": {
+          "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+          "challenge_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004",
+          "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "new_public_key": "qLOjAUKnuTCGyLp8X6MHQksLKoUqyseKuferQOnMb3o=",
+          "new_key_version": 2,
+          "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+        }
+      },
+      "note": "signature is over the auth transcript WITH the rotation member {request_id, new_public_key, new_key_version}, signed by the OLD key; challenge purpose must be key_rotation"
+    },
+    "rotation_result_201": {
+      "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0012",
+      "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+      "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+      "key_version": 2,
+      "rotated_at": "2026-12-15T00:02:00Z",
+      "replay": false
+    }
+  },
+  "negative": {
+    "code_malformed": {
+      "trigger": "redeem with enrollment_code that does not parse or does not match computer_id",
+      "status": 400,
+      "body": {
+        "message_id": null,
+        "in_reply_to": null,
+        "error": {
+          "code": "CODE_MALFORMED",
+          "class": "protocol",
+          "retryable": false,
+          "retry_after_ms": null,
+          "detail": "enrollment code malformed or not bound to the given computer",
+          "execution_id": null,
+          "expected_sequence": null,
+          "binding_epoch": null
+        }
+      }
+    },
+    "signature_invalid": {
+      "trigger": "verify with signature over a tampered transcript",
+      "status": 401,
+      "error_code": "SIGNATURE_INVALID"
+    },
+    "challenge_already_used": {
+      "trigger": "verify twice with the same challenge",
+      "status": 409,
+      "error_code": "CHALLENGE_ALREADY_USED"
+    },
+    "challenge_expired": {
+      "trigger": "verify more than 60 seconds after issuance",
+      "status": 410,
+      "error_code": "CHALLENGE_EXPIRED"
+    },
+    "stale_key_version": {
+      "trigger": "concurrent rotation loser",
+      "status": 412,
+      "error_code": "STALE_KEY_VERSION"
+    },
+    "computer_already_has_runner": {
+      "trigger": "second active enrollment for the same computer",
+      "status": 409,
+      "error_code": "COMPUTER_ALREADY_HAS_RUNNER"
+    },
+    "payload_conflict": {
+      "trigger": "same request_id with different payload",
+      "status": 409,
+      "error_code": "PAYLOAD_CONFLICT"
+    },
+    "authority_mismatch": {
+      "trigger": "Host header not byte-identical to SEM_RUNNER_PUBLIC_AUTHORITY",
+      "status": 400,
+      "error_code": "AUTHORITY_MISMATCH",
+      "note": "detail never echoes the offending Host value"
+    },
+    "version_unsupported": {
+      "trigger": "schema_version != 1 or unknown message_type",
+      "status": 400,
+      "error_code": "VERSION_UNSUPPORTED"
+    },
+    "channel_disabled": {
+      "trigger": "SEM_RUNNER_CHANNEL_MODE=disabled",
+      "status": 503,
+      "error_code": "RUNNER_CHANNEL_DISABLED",
+      "note": "transport gate; applies before any handler on every endpoint"
+    }
+  }
+}

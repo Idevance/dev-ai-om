@@ -1,0 +1,314 @@
+{
+  "profile": "runner-data-v1-message-samples",
+  "status": "SHAPE FIXTURES — structural placeholders. Session signatures are base64 placeholders, NOT verifiable vectors; real session-crypto vectors follow the SEM repo pattern (see SEM-RUNNER-CONFORMANCE-TESTS.md §C). Compatible with sem @ 949bbc8 wire DTOs (crates/sem-protocol/src/runner_data.rs). Delivery offers shown here require the dispatch-creation bridge (Gap D-1, Proposed) or test fixture injection.",
+  "constants": {
+    "schema_version": 1,
+    "api_prefix": "/internal/runner/v1/data",
+    "session_header": "x-sem-runner-session",
+    "session_ttl_seconds": 600,
+    "poll_wait_min_ms": 0,
+    "poll_wait_max_ms": 30000,
+    "heartbeat_interval_guidance_seconds": 15,
+    "resource_report_interval_guidance_seconds": 60,
+    "dispatch_liveness_seconds_default": 45,
+    "dispatch_resource_ttl_seconds_default": 120,
+    "prompt_max_bytes_default": 4194304,
+    "assertion_domain_prefix": "SEM-RUNNER-ASSERTION-V1\n",
+    "session_audience": "sem-runner-data-session-v1",
+    "session_kind": "data_channel_session"
+  },
+  "identity_handles": {
+    "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+    "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+    "session_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006",
+    "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+    "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+    "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0009",
+    "release_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000a",
+    "correlation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000b",
+    "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+    "canonical_authority": "sem.internal:8080"
+  },
+  "positive": {
+    "session_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/sessions",
+      "success_status": 201,
+      "replay_status": 200,
+      "headers": {},
+      "body": {
+        "message_type": "runner.data.session",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0001",
+        "payload": {
+          "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+          "challenge_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0004",
+          "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+        }
+      },
+      "note": "challenge purpose must be data_session; retry after 5xx reuses the same request_id+payload"
+    },
+    "session_result_201": {
+      "session_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006",
+      "computer_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002",
+      "runner_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003",
+      "key_version": 1,
+      "issued_at": 1795608000,
+      "expires_at": 1795608600,
+      "session_canonical": "{\"audience\":\"sem-runner-data-session-v1\",\"computer_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0002\",\"expires_at\":1795608600,\"issued_at\":1795608000,\"key_version\":1,\"kind\":\"data_channel_session\",\"runner_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0003\",\"session_id\":\"0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006\"}",
+      "sem_service": {
+        "key_id": "sem-service-key-1",
+        "signature": "PLACEHOLDER_STD_BASE64_64_BYTES_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=="
+      }
+    },
+    "heartbeat_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/heartbeats",
+      "success_status": 200,
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.heartbeat",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0014",
+        "payload": {
+          "supervisor_state": "healthy",
+          "accepting_work": true,
+          "draining": false,
+          "active_execution_count": 0,
+          "boot_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000c",
+          "runner_monotonic_uptime_ms": 360000
+        }
+      }
+    },
+    "heartbeat_result": {
+      "received_at": 1795608015,
+      "session_expires_at": 1795608600
+    },
+    "resource_report_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/resource-reports",
+      "success_status": 201,
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.resource_report",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0015",
+        "payload": {
+          "sampled_at": 1795608020,
+          "cpu": {
+            "utilization_pct": { "value": 12.5 }
+          },
+          "memory": {
+            "available_bytes": { "value": 8589934592 },
+            "pressure": { "unavailable": "cgroup memory.pressure not mounted in this container" }
+          },
+          "disks": [
+            {
+              "path": "/var/lib/runner",
+              "free_bytes": { "value": 107374182400 }
+            }
+          ],
+          "runner_load": {
+            "active_executions": { "value": 0 }
+          }
+        }
+      },
+      "note": "each metric is {\"value\": number} xor {\"unavailable\": reason} — exactly one key; absent keys must remain absent in raw JSON (never null)"
+    },
+    "resource_report_result": {
+      "resource_report_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000d",
+      "received_at": 1795608021
+    },
+    "poll_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/executions/poll",
+      "success_status": 200,
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.execution_poll",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0016",
+        "payload": { "wait_ms": 30000 }
+      }
+    },
+    "poll_result_with_delivery": {
+      "deliveries": [
+        {
+          "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+          "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+          "binding_epoch": 1,
+          "harness_profile": "codex",
+          "prompt": {
+            "content_type": "text/plain",
+            "body": "OPAQUE-BOOTSTRAP-PROMPT — Runner must not interpret or persist as business content"
+          },
+          "correlation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000b",
+          "created_at": "2026-12-15T00:00:30Z"
+        }
+      ],
+      "releases": []
+    },
+    "poll_result_with_release": {
+      "deliveries": [],
+      "releases": [
+        {
+          "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+          "binding_epoch": 1,
+          "release_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000a"
+        }
+      ]
+    },
+    "poll_result_empty": { "deliveries": [], "releases": [] },
+    "receipt_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/executions/receipts",
+      "success_status": 200,
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.execution_receipt",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0017",
+        "payload": { "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007" }
+      }
+    },
+    "receipt_result_accepted": {
+      "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+      "receipt": "accepted"
+    },
+    "receipt_result_duplicate": {
+      "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+      "receipt": "duplicate"
+    },
+    "observation_started_request": {
+      "method": "POST",
+      "path": "/internal/runner/v1/data/executions/observations",
+      "success_status": 201,
+      "duplicate_status": 200,
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.execution_observation",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0018",
+        "payload": {
+          "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0009",
+          "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+          "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+          "binding_epoch": 1,
+          "observation_type": "started",
+          "observed_at": 1795608100,
+          "process_identity": {
+            "pid": 4242,
+            "os": "linux",
+            "proc_starttime": "184725"
+          }
+        }
+      },
+      "note": "started requires process_identity and forbids exit; windows process_identity analog: {pid, creation_time}"
+    },
+    "observation_exited_request": {
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.execution_observation",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0019",
+        "payload": {
+          "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff001a",
+          "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+          "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+          "binding_epoch": 1,
+          "observation_type": "exited",
+          "observed_at": 1795608400,
+          "exit": { "kind": "code", "code": 0 }
+        }
+      },
+      "exit_union_variants": [
+        { "kind": "code", "code": 7 },
+        { "kind": "signal", "signal": 15 },
+        { "kind": "unknown" }
+      ]
+    },
+    "observation_uncertain_request": {
+      "headers": { "x-sem-runner-session": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0006" },
+      "body": {
+        "message_type": "runner.data.execution_observation",
+        "schema_version": 1,
+        "request_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff001b",
+        "payload": {
+          "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff001c",
+          "delivery_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0007",
+          "execution_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0008",
+          "binding_epoch": 1,
+          "observation_type": "uncertain",
+          "observed_at": 1795608200,
+          "reason": "runner process restarted while harness outcome was unknown"
+        }
+      }
+    },
+    "observation_result_201": {
+      "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0009",
+      "disposition": "accepted"
+    },
+    "observation_result_200_duplicate": {
+      "observation_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff0009",
+      "disposition": "duplicate"
+    }
+  },
+  "negative": {
+    "session_unknown": {
+      "trigger": "missing/malformed session header or unknown session",
+      "status": 401,
+      "error_code": "SESSION_UNKNOWN"
+    },
+    "session_expired": {
+      "trigger": "session past 600s TTL",
+      "status": 410,
+      "error_code": "SESSION_EXPIRED"
+    },
+    "session_revoked": {
+      "trigger": "admin revoke / key rotation superseded key_version / runner inactive",
+      "status": 403,
+      "error_code": "SESSION_REVOKED"
+    },
+    "poll_wait_invalid": {
+      "trigger": "wait_ms > 30000",
+      "status": 400,
+      "error_code": "POLL_WAIT_INVALID"
+    },
+    "delivery_unknown": {
+      "trigger": "receipt/observation for an absent or foreign-runner delivery",
+      "status": 404,
+      "error_code": "DELIVERY_UNKNOWN"
+    },
+    "delivery_already_terminal": {
+      "trigger": "receipt/observation against retracted/failed delivery",
+      "status": 409,
+      "error_code": "DELIVERY_ALREADY_TERMINAL"
+    },
+    "observation_conflict": {
+      "trigger": "same observation_id with different payload",
+      "status": 409,
+      "error_code": "OBSERVATION_CONFLICT"
+    },
+    "stale_binding_epoch": {
+      "trigger": "observation binding_epoch != current delivery binding",
+      "status": 412,
+      "error_code": "STALE_BINDING_EPOCH"
+    },
+    "observation_bad_shape": {
+      "trigger": "started without process_identity, exited without exit, uncertain without reason",
+      "status": 400,
+      "error_code": "PAYLOAD_INVALID"
+    },
+    "resource_field_bad_shape": {
+      "trigger": "metric with two keys / value not a number / empty unavailable reason / explicit null where absent required",
+      "status": 400,
+      "error_code": "PAYLOAD_INVALID"
+    },
+    "unknown_field_rejected": {
+      "trigger": "any payload carrying an extra field (deny_unknown_fields)",
+      "status": 400,
+      "error_code": "PAYLOAD_INVALID"
+    }
+  }
+}
