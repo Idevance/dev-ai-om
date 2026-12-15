@@ -16,7 +16,7 @@ Select **transactional outbox + asynchronous allocator**.
 Separate three concepts that were previously conflated:
 
 1. **Execution acceptance** — AI-PM's request is durably accepted by SEM. The existing platform endpoint may return 202 after the Inbox + accepted execution + allocation-request outbox commit.
-2. **Delivery allocation / reservation** — SEM chooses one currently eligible Computer/active Runner tuple and creates a durable queued `execution_delivery` with a SEM-issued fencing epoch. This is a *provisional dispatch assignment*, not an execution binding and not proof that the Runner has received or accepted work.
+2. **Delivery allocation / reservation** — SEM chooses one currently eligible Computer/active Runner tuple and creates a durable queued `execution_delivery` carrying the provisional first-binding token (`binding_epoch=1`). This is a *provisional dispatch assignment*, not an execution binding and not proof that the Runner has received or accepted work.
 3. **Execution binding** — occurs only when the Runner's authenticated long-poll claim transaction atomically changes delivery `queued→delivered` and writes `execution.runner_id` + `execution.binding_epoch`. This existing claim transaction remains the **first-bind-wins linearization point**.
 
 A queued delivery is therefore **not a binding**. No `binding-established` Platform event may be emitted at allocation time. If the Platform needs an allocation visibility event later, it must be named and specified as a distinct provisional allocation fact, not reuse binding-established.
@@ -53,7 +53,7 @@ The outbox lifecycle is proposed and requires schema design. It must not be repr
 3. SEM commits and returns the existing 202 acceptance response. The response does not promise a selected Runner.
 4. Allocator claims the outbox item using a bounded lease / `FOR UPDATE SKIP LOCKED` pattern (exact SQL to be validated in implementation design).
 5. Allocator locks the execution row first, checks that it remains accepted/unreleased/unbound, then selects a currently active Computer with one active Runner. It applies only coding/runtime admission checks; capability matching is skipped.
-6. If a candidate is available, allocator allocates the next monotonically increasing delivery epoch, inserts one queued delivery with the exact `computer_id` + `runner_id`, and marks the outbox item completed in the same transaction.
+6. If a candidate is available, allocator inserts one queued delivery carrying the provisional first-binding token `binding_epoch=1` with the exact `computer_id` + `runner_id`, and marks the outbox item completed in the same transaction.
 7. Runner long-polls. Existing `claim_once` revalidates session and all claim-time gates, locks execution first, claims the queued delivery, and copies its epoch and Runner ID onto execution in the same transaction.
 8. Only after step 7 does the binding exist. Existing receipt/observation/release fencing continues unchanged.
 
@@ -71,7 +71,7 @@ No candidate is **not** a failure of platform acceptance and must not discard th
 
 ### 4.1 Authority
 
-SEM is the only issuer of delivery epochs. Runner and AI-PM never mint or select them.
+SEM is the only issuer of binding epochs. Runner and AI-PM never mint or select them. V1 permits only the first binding; its epoch is `1`.
 
 ### 4.2 Proposed persistence
 
@@ -79,7 +79,7 @@ The current schema has:
 - nullable `execution.binding_epoch` until claim;
 - non-null `execution_delivery.binding_epoch` at row creation.
 
-To support monotonic allocation attempts without binding early, add a separately named monotonic allocator counter on the execution (e.g. `next_delivery_epoch` / `delivery_epoch_counter`; final name requires migration review). Do not use `execution.binding_epoch` as the allocation counter because it represents the current actual binding and must remain NULL before claim.
+No execution-scoped epoch counter is added in D-1. The existing `execution_delivery.binding_epoch` column carries the provisional first-binding token `1`; `execution.binding_epoch` remains NULL until claim commits. This preserves the Platform contract that the first actual binding MUST use epoch 1.
 
 Under the execution row lock:
 - allocate the next positive epoch;
@@ -87,13 +87,13 @@ Under the execution row lock:
 - insert the queued delivery carrying that epoch;
 - commit both atomically.
 
-A retry of the same allocator operation returns/reuses the existing delivery and epoch; it never mints a new epoch for the same delivery. A replacement delivery after safe pre-claim retraction receives a strictly larger epoch.
+A retry of the same allocator operation returns/reuses the existing delivery. A replacement delivery after safe pre-claim retraction also carries epoch `1`: no binding ever committed, so no later binding epoch exists. The new `delivery_id` distinguishes it from the immutable retracted delivery.
 
 ### 4.3 Binding and reassignment
 
 - The execution is bound only when claim commits.
 - A queued delivery can be reallocated only before any claim has committed and only after the old queued delivery has been atomically retracted under the execution-first lock order.
-- Reallocation creates a new delivery ID and a strictly greater epoch. The old delivery remains as an immutable terminal/retracted record.
+- Reallocation creates a new delivery ID with the same provisional epoch `1`. The old delivery remains as an immutable terminal/retracted record. Because only one delivery can be claimable under the execution lock and the old row is terminal first, the shared provisional epoch cannot authorize a stale receipt or observation.
 - The unique non-terminal-per-Computer constraint remains authoritative. Allocator must treat a uniqueness conflict as a concurrency outcome and retry candidate selection, not as a fatal execution failure.
 - Once claim commits, no automatic rebind or reassignment is permitted in V1.
 - If execution is in unresolved `uncertain` state, retain quarantine; no automatic reassignment.
@@ -181,7 +181,7 @@ Provide a bounded reconciliation query/job that detects accepted, unreleased, un
 Expected additions, subject to migration/source review:
 1. Allocation outbox table with unique `execution_id`, state, attempt count, next-attempt time, lease owner/expiry, last error code, created/updated timestamps.
 2. Immutable Inbox payload hash (if no equivalent column exists).
-3. Monotonic delivery epoch counter on execution (or a separately justified allocator sequence table).
+3. No epoch counter is required for V1; allocation attempts are distinguished by delivery_id, while the first actual binding always uses epoch 1.
 4. Indexes for pending/lease-expired outbox rows and candidate delivery lookup.
 5. Audit/metrics for allocation attempts and decisions.
 
@@ -220,7 +220,7 @@ In addition to the 24 scenarios in the D-1 task charter, add:
 - Allocation creates queued delivery but leaves execution binding fields NULL.
 - Binding event is not emitted at allocation.
 - Claim atomically writes execution binding and transitions delivery.
-- Pre-claim reallocation retracts old delivery and advances epoch.
+- Pre-claim reallocation retracts old delivery and preserves provisional first-binding epoch 1.
 - Claim winning a race prevents reallocation.
 - Release winning a race prevents allocator resurrection.
 - Worker crash before/after commit is idempotently recovered.
@@ -244,7 +244,7 @@ The current Platform draft's `binding-established` description must be reconcile
 3. Verify how binding-established events are currently emitted or prove the path is absent; source revalidation so far has not found the event/outbox path.
 4. Finalize candidate fairness using fields that actually exist.
 5. Define outbox lease and retry limits from operational constraints.
-6. Confirm whether queued delivery reallocation is permitted by the Owner. This ADR recommends permitting it only before claim and under strict execution-first fencing; if the Owner prefers pin-until-operator, change the decision before implementation.
+6. V1 permits queued delivery reallocation only before claim and under strict execution-first fencing; post-claim rebind remains unsupported.
 
 ## 14. Status and authorization
 
