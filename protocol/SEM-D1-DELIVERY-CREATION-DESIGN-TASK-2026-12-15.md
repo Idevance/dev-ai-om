@@ -7,6 +7,7 @@
 - Decision dependency: `SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md` — Scheme A HTTP long-poll is fixed for V1.
 - Baseline reported by the 2026-12-15 survey: `Idevance/sem @ 949bbc8`; central protocol consolidation: `Idevance/dev-ai-om @ bab2d3b`.
 - Scope: inspect current source, produce a reviewed D-1 design, and prepare a separately authorizable implementation task. Do not modify SEM or Runner implementation code in this task.
+- Initial source findings: [SEM-D1-SOURCE-REVALIDATION-2026-12-15](SEM-D1-SOURCE-REVALIDATION-2026-12-15.md) (partial; remaining evidence gaps are listed there).
 
 ## 1. Problem statement
 
