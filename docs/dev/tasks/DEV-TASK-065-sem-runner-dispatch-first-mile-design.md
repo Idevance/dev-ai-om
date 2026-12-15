@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-065`
 - Goal: `DEV-GOAL-001`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **Proposed**
-- Authorization: **Not Authorized** — registration does not authorize dispatch, implementation, schema changes or protocol freeze
+- Status: **In Progress**
+- Authorization: **Authorized** — Owner `go` on 2026-12-15; read-only source analysis and D-1 design/review documentation only. No implementation, schema change or protocol freeze
 - Last Updated: `2026-12-15`
 - Owner: Idevance Owner
 - Execution Links: None — design task not yet dispatched
@@ -157,4 +157,5 @@ Stop and request Owner direction if the design requires a product/business autho
 
 ## 10. Status log
 
-- 2026-12-15: Created as **Proposed / Not Authorized** following Owner direction to proceed with preparing the D-1 independent design/review Task. This registration is not authorization to dispatch the Task or implement D-1.
+- 2026-12-15: Created as **Proposed / Not Authorized** to define the bounded D-1 design/review scope.
+- 2026-12-15: Owner replied `go`; activated as **In Progress / Authorized** for read-only source verification, design analysis and review documentation only. D-1 implementation, schema/API changes, protocol freeze and Runner work remain unauthorized.
