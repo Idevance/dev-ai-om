@@ -1,6 +1,6 @@
 # IVP-RUNNER-HARNESS-BOOTSTRAP-001 — Runner ↔ Harness Bootstrap and Session Launch Protocol
 
-- Status: **Draft — not approved for implementation**
+- Status: **Draft — not approved for implementation; opaque bootstrap_reference + per-execution delegated grant working baseline pending provider-owner ratification**
 - Version: 0.1.0
 - Created / Updated: 2026-12-15
 - Provider owner: Idevance/window-runner maintainers (Runner)
@@ -32,19 +32,19 @@
 
 Trust boundaries:
 - Runner's SEM identity is infrastructure identity only. It is not the Harness's AI-PM/MCP caller identity.
-- taskId is a selector, never an authorization credential.
+- `bootstrap_reference` is an opaque Task/Run/attempt selector, never an authorization credential. It is not a raw Task ID.
 - Harness must obtain its own approved delegated caller identity/authorization through the AI-PM/SEM grant contract. Exact bootstrap of that identity is TBD and must not be smuggled in the Bootstrap Prompt.
 - Runner must not receive or relay Task body, business Prompt, Task context, acceptance criteria, result payload, human API keys, SEM service credentials, or reusable AI-PM credentials.
-- The proposed MCP Task retrieval input remains task_id only under IVP-MCP-AGENT-001; the Runner-to-Harness Bootstrap Prompt is a distinct control-plane message and may include fixed retrieval instructions in addition to taskId.
+- The Harness Bootstrap Prompt carries an AI-PM-issued opaque `bootstrap_reference`, not a raw Task ID. The proposed Harness MCP retrieval input is `bootstrap_reference` plus a separately authenticated Delegated Execution Grant. Human-attended MCP clients may retain a separate user-credential + task_id path.
 
 ## 3. Interaction lifecycle
 
-1. Runner receives an infrastructure delivery through the separately governed SEM/Runner protocol. The source and semantics of taskId are TBD there; Runner MUST NOT infer it from opaque prompt.content_type/body.
+1. Runner receives an infrastructure delivery through the separately governed SEM/Runner protocol. AI-PM provides an opaque `bootstrap_reference` as a dedicated opaque transport value; SEM transports it without resolving it. Runner MUST NOT infer it from `prompt.content_type/body` or `correlation_id`.
 2. Runner checks whether the configured Harness runtime/server is available.
 3. If unavailable, Runner starts the Harness runtime using the adapter's approved process contract and positively verifies readiness. If already available, Runner reuses the runtime/server process; it does not start a duplicate.
 4. For this accepted execution, Runner requests a NEW Harness Session. A previously running server does not authorize reuse of an existing Session. One execution/attempt gets one fresh Session; retries/new deliveries require a new Session.
-5. Runner submits a Runner-authored Bootstrap Prompt to that Session. It contains taskId, a fixed instruction to retrieve Task and authorized context directly through idevance-mcp, and only minimum approved non-secret Harness startup metadata.
-6. Harness invokes MCP itself. The proposed smark_get_task MCP input is task_id only; no Task body is sent by Runner.
+5. Runner submits a Runner-authored Bootstrap Prompt to that Session. It contains the unchanged `bootstrap_reference`, a fixed instruction to retrieve the assigned Task and authorized context directly through idevance-mcp, and only minimum approved non-secret Harness startup metadata.
+6. Harness invokes MCP itself using `smark_get_task({bootstrap_reference})` under its separately injected AI-PM Delegated Execution Grant. The reference alone is not authority; AI-PM verifies the grant/reference tuple on every call. No Task body is sent by Runner.
 7. Harness performs the work and uses MCP for applicable progress and result submission. AI-PM/MCP govern the business lifecycle.
 8. Runner does not inspect the Harness's business reasoning/output and does not infer Task completion from Session creation, Bootstrap Prompt queue acknowledgement, or process exit. Runner reports local process/infrastructure facts only.
 
@@ -72,13 +72,13 @@ Acceptance vs completion:
 
 | Field | Wire type | Required | Nullable | Constraints / semantics | Example |
 |---|---|---:|---:|---|---|
-| taskId | opaque identifier string | Yes | No | Selector from the approved SEM/Runner mapping; exact format TBD by owner; not authorization | value from approved contract |
+| bootstrap_reference | opaque identifier string | Yes | No | AI-PM-issued reference to one Task/Run/attempt/execution tuple; SEM transports without interpretation; Runner forwards unchanged; not authorization | value from approved contract |
 | bootstrapInstruction | UTF-8 string | Yes | No | Runner-owned fixed template instructing Harness to retrieve Task/context through idevance-mcp, execute it, and use MCP for progress/results | Fixed template; exact text version TBD |
 | launchMetadata | allowlisted object | No | No | Minimum non-secret Harness startup metadata only; exact keys TBD; no business context | TBD |
 | sessionId | Harness-defined opaque identifier | Response | No | Identifies the newly created Session inside the adapter; must not become a Runner business-domain identifier | TBD |
 | bootstrapAccepted | boolean/status | Response | No | Means only that the Harness accepted/queued the bootstrap message; not Task completion | TBD |
 
-The logical Bootstrap Prompt may render taskId and the fixed instruction together as one text message. It is therefore not a bare-taskId-only message. The MCP Task retrieval tool input is a separate contract and remains task_id only.
+The logical Bootstrap Prompt may render bootstrap_reference and the fixed instruction together as one text message. It is not a raw Task ID or business Task prompt. The Harness MCP retrieval tool accepts bootstrap_reference under a separately authenticated Delegated Execution Grant; human-attended MCP clients remain a separate caller class.
 
 ### 5.2 Explicitly forbidden content
 
@@ -90,8 +90,8 @@ A successful response means only that the runtime/session exists and the Bootstr
 
 ### 5.4 Identifiers and timestamps
 
-- SEM delivery/execution correlation identifiers: follow IVP-SEM-RUNNER-DATA-001; exact taskId mapping remains TBD.
-- Task ID: AI-PM-owned selector; exact cross-protocol mapping TBD.
+- SEM delivery/execution correlation identifiers: follow IVP-SEM-RUNNER-DATA-001; `correlation_id` remains trace-only. The dedicated opaque bootstrap_reference transport mapping is proposed in [the amendment proposal](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md) and requires SEM/AI-PM owner approval.
+- Task ID: AI-PM-owned and never exposed to SEM/Runner under the current boundary. AI-PM resolves bootstrap_reference to the exact Task/Run/attempt tuple.
 - Harness Session ID: Harness-defined and adapter-private.
 - Request IDs, attempt IDs, and timestamp formats: TBD per adapter and upstream protocol; do not invent.
 
@@ -104,8 +104,12 @@ A successful response means only that the runtime/session exists and the Bootstr
 - Scope: exactly one fresh Session for the accepted execution/attempt; workspace/project binding follows approved non-secret launch metadata and Harness policy.
 - Read/mutate side effects: Session creation and Bootstrap Prompt submission mutate Harness Session state; Runner has no business Task mutation authority.
 - Object ownership: AI-PM owns Task; SEM owns delivery; Harness owns Session; Runner owns local process lifecycle.
-- Delegation semantics: governed by AI-PM/SEM grant contract; no credential is placed in Bootstrap Prompt.
+- Delegation semantics: Harness obtains a per-execution AI-PM Delegated Execution Grant through the Runner-bound bootstrap-ticket flow; the grant and ticket are never placed in Bootstrap Prompt. Human pass-through is not a substitute.
 - Audit requirements: log infrastructure correlation and adapter outcome without logging Task content, secrets, or Harness business output.
+
+## 6.1 Harness delegated identity boundary
+
+The Harness MCP identity is separate from Runner's SEM infrastructure identity. The proposed model is an AI-PM-issued per-execution Delegated Execution Grant bound to the exact Task/Run/attempt/execution, authorization_generation, Runner identity/key binding, Harness executor and operation allow-list. AI-PM validates the grant on every MCP call. Runner's local credential broker redeems a one-time Runner-bound bootstrap_ticket directly with AI-PM after the SEM binding is established, then injects the short-lived grant into the Harness MCP connection without exposing it in prompt text, argv, workspace files, environment dumps or ordinary logs. The detailed candidate is in [IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md). This remains proposed and is not implementation authorization.
 
 ## 7. Errors and rejection behavior
 
@@ -201,6 +205,10 @@ No rollout is authorized. First complete a version-pinned OpenCode CLI real-mach
 ### 14.1 Evidence update — 2026-12-15
 
 A read-only cross-repository audit has verified that RH-01 and RH-05 are not merely unspecified adapter details: both have upstream contract/source mismatches that require provider-owner decisions. The audit records the current AI-PM dispatch mapping and prompt construction, SEM delivery fields and correlation semantics, current AI-PM CPK identity behavior, and the competing MCP pass-through vs SEM delegated-grant proposals. No protocol option was selected and no wire semantics were changed. See [SEM taskId and Harness delegated identity audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md).
+
+### 14.2 Working design direction — 2026-12-15
+
+Project owner direction for the next protocol draft is to preserve SEM's no-Task-ID boundary using an AI-PM-issued opaque `bootstrap_reference`, and to use a separate AI-PM per-execution Delegated Execution Grant for unattended Harness MCP calls. Human-attended interactive MCP clients may retain user credential pass-through as a distinct caller class. Provider-owner ratification by AI-PM, SEM, MCP and Runner remains open. See [the amendment proposal](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md).
 
 ## 15. Change history
 
