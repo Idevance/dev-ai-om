@@ -2,12 +2,13 @@
 
 - Task: [SEM-D1-IMPLEMENT-001](SEM-D1-IMPLEMENTATION-TASK-001.md)
 - Architecture: [SEM-D1-ADR-001](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md)
-- Status: **In Progress — implementation and CI complete; draft PR #39 open; independent review/merge/deployment pending**
+- Status: **Implementation complete and merged; post-merge main verified. Production migration/deployment remain pending separate authorization**
 - Repository: Idevance/sem
 - Base: 949bbc8be52f3fa682556af019ea30eaa7ec01c5
 - Branch: feat/sem-d1-delivery-allocation
-- Head: f6f666cab12a021dae2c0b853e4b43f1e7f8a38c
-- Draft PR: https://github.com/Idevance/sem/pull/39
+- Final feature-branch head: `5225d9667a88589fa40eab9a06ffb3ab75a0fc88`
+- Squash merge commit on main: `89cb8d0beff937d55977da7e83818dfdd466ee04`
+- PR #39: https://github.com/Idevance/sem/pull/39 (**merged 2026-12-15**)
 
 ## 1. Implemented on the isolated branch
 
@@ -38,25 +39,26 @@
 
 ## 3. CI evidence
 
-GitHub Actions passed on final code head f6f666cab12a021dae2c0b853e4b43f1e7f8a38c (run 49491936753):
+GitHub Actions passed on the final feature-branch head `5225d9667a88589fa40eab9a06ffb3ab75a0fc88`:
 - Format — success
 - cargo test --workspace — success
 - cargo clippy --workspace --all-targets -- -D warnings — success
 
 The run includes the expanded acceptance tests for concurrent duplicate submissions, legacy Inbox hash backfill, outbox repair, release no-resurrection, same-execution worker races, Computer slot contention, provisional epoch semantics and expired lease recovery.
 
-## 4. PR and remaining review gates
+## 4. Final review, merge and remaining gates
 
-- [x] Isolated feature branch created from main 949bbc8be52f3fa682556af019ea30eaa7ec01c5.
+- [x] Isolated feature branch created from main `949bbc8be52f3fa682556af019ea30eaa7ec01c5`.
 - [x] Migration 0009, allocator worker, idempotent acceptance, release fencing, claim-time Computer revalidation and tests implemented.
 - [x] Source-wide production writer inventory and lock-order review recorded.
 - [x] Operator runbook added.
-- [x] Final CI passed on the branch head.
-- [x] Draft PR #39 created: https://github.com/Idevance/sem/pull/39.
-- [ ] Independent code/schema review and PR approval.
-- [ ] Resolve PR mergeability and merge only after review.
-- [ ] Re-fetch remote main and PR head before any merge.
-- [ ] No production migration or deployment has been performed.
+- [x] Final branch CI passed: push `49523934314`, PR `49523944722`, protocol validation `49523944715`.
+- [x] Real endpoint concurrency tests completed for Claim-first, Reconciliation-first and Release-first orderings; workspace 212/212, Format and Clippy pass.
+- [x] Independent technical review completed; no merge-blocking production defect identified.
+- [x] PR #39 marked Ready for Review, review conclusion recorded, then squash-merged.
+- [x] Merge commit `89cb8d0beff937d55977da7e83818dfdd466ee04` verified as `Idevance/sem` main HEAD.
+- [x] No Runner, AI-PM, production database, deployment configuration or secrets changed.
+- [ ] Production migration 0009 and deployment — separate authorization and rollout window required.
 
 Known follow-ups explicitly excluded from this bounded PR:
 - Dedicated metrics/exporter and authenticated operator retry command; current observability is structured tracing plus the outbox runbook.
@@ -66,3 +68,20 @@ Known follow-ups explicitly excluded from this bounded PR:
 ## 5. Authorization boundary
 
 Owner's go authorized the bounded SEM implementation task. It does not authorize deployment or production database migration. No Runner repositories, AI-PM repository, production secrets, deployment configuration or production database were changed.
+
+
+## 6. Post-merge verification — 2026-12-15
+
+- PR #39 state: closed / merged; merge method: squash.
+- Feature head: `5225d9667a88589fa40eab9a06ffb3ab75a0fc88`.
+- Main merge commit and fetched main HEAD: `89cb8d0beff937d55977da7e83818dfdd466ee04`.
+- Merge commit title: `feat(sem): add durable asynchronous execution allocation (D-1)`.
+- Final feature-head CI: push `49523934314` success; PR CI `49523944722` success; SEM Protocol Contract Validation `49523944715` success.
+- The merge action did not execute migration 0009, deploy SEM, alter Runner repositories, or change the deferred capability/supervision-mode decision.
+
+## 7. Explicit follow-ups
+
+- Dedicated metrics/exporter and authenticated operator retry command remain follow-up work; current observability is structured tracing plus the runbook.
+- GET execution snapshot delivery_id projection and binding-established callback remain bilateral integration follow-ups.
+- Capability and supervision-mode matching remain deferred.
+- Production migration 0009 and deployment require separate authorization.
