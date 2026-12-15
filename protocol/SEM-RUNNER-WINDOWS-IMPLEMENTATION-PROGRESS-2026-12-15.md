@@ -25,14 +25,15 @@
 - Central protocol records remain Draft. This progress report does not promote either protocol to Approved/Active.
 - HTTP client is restricted to controlled internal HTTP. The supplied handler disables redirects, cookies and proxy forwarding. No TLS/HTTPS implementation or production trust ingress is claimed.
 - The SEM service public key is entered out-of-band, fingerprinted and explicitly confirmed by the operator; identity and data session are bound to the persisted authority pin.
-- Prompt body is stored only as opaque, DPAPI-protected delivery envelope material. It is not parsed, rendered, logged or treated as AI-PM business Task content.
-- Poll/receipt UI intentionally does not launch a Harness or execute a release.
+- Existing DPAPI PromptBody inbox material is historical implementation state only; it is not authorized as the business Task execution input and must not be extended as a Prompt relay.
+- Runner's future launch handoff is limited to taskId plus approved minimum non-secret bootstrap metadata. Harness must fetch Task/context through MCP.
+- Poll/receipt UI still does not automatically launch a Harness; automatic launch must be designed against the revised taskId bootstrap contract.
 - No SEM, AI-PM or Linux Runner source was changed; no production migration, channel enablement, enrollment or deployment was performed.
 
 ## 3. Blocking decisions/evidence before full W3/W5 completion
 
 1. V1 does not define an Unattended/User-supervised or per-delivery supervision requirement mapping. Do not invent one or auto-admit work.
-2. SEM delivery carries `prompt.content_type/body`, while a Runner-local DPAPI handoff contract now passes the protected inbox-record path and non-secret metadata to an explicitly opted-in profile. The profile adapter that consumes the decrypted prompt through the selected CLI's supported prompt-input interface remains open; no business Task authority is transferred to Runner.
+2. SEM delivery currently carries `prompt.content_type/body`; no approved mapping to taskId exists. Do not reinterpret the body or pass it to a Harness as the business Task. A coordinated protocol amendment must define the Task reference and minimum bootstrap metadata.
 3. Exact Windows `process_identity` JSON field names and release_id/epoch to Supervisor stop-path mapping must be agreed before process observations/releases are connected.
 4. Full identity/data conformance must pass against SEM-owned schemas and all shared scenarios; local fake-handler tests do not substitute for provider integration.
 5. Disposable SEM integration must exercise D-1 allocator-created delivery through poll/claim/receipt/observation and restart/failure cases.
@@ -40,12 +41,12 @@
 
 ## 4. Next implementation sequence
 
-1. Close any CI failures at PR #13 head and run the final Windows .NET 10 build/test workflow, including the new real-process opaque-path handoff test.
-2. Independently review cryptographic canonicalization, trust pinning, DPAPI state transitions, retry/idempotency and durable inbox crash windows.
-3. Resolve the supervision-mode and prompt/bootstrap contract decisions.
-4. Complete the profile-specific DPAPI decrypt/consume adapter and integrate accepted delivery with the existing two-phase Supervisor launch protocol; then implement exact Windows process identity, release stop and observation reconciliation.
-5. Run the full conformance suite and disposable SEM D-1 integration.
-6. Only then request PR review/merge; production rollout remains a separate task.
+1. Audit the standalone Idevance/mcp gateway and the existing AI-PM legacy /mcp provider; establish actual Task lookup, execution lifecycle, identity and authorization capabilities.
+2. Decide whether the first OpenCode integration temporarily consumes the existing AI-PM /mcp face or waits for the standalone gateway implementation and its G-1/G-2/G-3 prerequisites.
+3. Freeze the bootstrap selector (taskId and whether project_id is required) and Harness credential acquisition/authorization without routing credentials through Runner.
+4. Define and review the SEM-to-Runner Task reference and Runner-to-Harness bootstrap contracts.
+5. Design OpenCode CLI and desktop launch adapters only after the provider and auth path are approved.
+6. Implement and test the approved integration; retain full conformance and disposable SEM D-1 integration as separate gates. Production rollout remains separately authorized.
 
 The implementation task is **in progress**, not completed. All W3/W5 acceptance criteria and all production activation gates remain unchecked.
 
@@ -77,3 +78,17 @@ Confirmed execution flow:
 5. Only after the protocol design is reviewed and separately authorized, implement the adapter and update conformance tests.
 
 Status remains **In Progress**. W3 must be re-baselined against this owner clarification; existing DPAPI handoff tests prove protected-path mechanics only and do not count as proof of the desired taskId-to-MCP execution flow.
+
+## 6. MCP capability and authorization audit — 2026-12-15
+
+Read-only audit report: [SEM ↔ Runner ↔ Harness ↔ MCP Capability and Authorization Audit](SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md).
+
+Key findings:
+- Standalone Idevance/mcp is design-only; README explicitly says no implementation code exists yet. Proposed smark_* tools are not live capabilities.
+- Existing AI-PM legacy /mcp has pm_get_task_context, but it requires project_id + task_ref and returns a limited summary, not the complete execution brief.
+- Existing AI-PM legacy /mcp also has pm_claim_task, pm_get_run_context, pm_report_progress and pm_submit_result. These use project membership, a project dev_agent executor and Run lease semantics.
+- The standalone gateway's G-1 (Run execution REST APIs), G-2 (identity participation), G-3 (assembled context) and G-6 (per-agent credentials) remain open in its upstream design.
+- taskId is a selector, not authorization. Current task read requires project scope; claim and result submission require the separate executor/lease gates.
+- The standalone gateway's proposed credential pass-through does not yet define how a Runner-launched OpenCode process obtains and refreshes a user-authorized credential without Runner becoming a credential relay.
+
+No source code, credentials, runtime endpoint or protocol wire fields were changed. No Task was claimed. Next work is a provider-path decision, taskId/project scope contract, Harness identity design, and only then OpenCode adapter design. W3 remains re-baselined and implementation in progress.
