@@ -2,8 +2,8 @@
 
 - Status: **Proposed baseline / documentation consolidation in progress**
 - Owner: AI-PM product governance
-- Implementation authority: [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm)
-- Last reviewed against: `ai-pm/master` at `1e85c77d75cf145838f1068f3c1850fe07261f3d` (2026-12-08 static PC schema/consumer audit baseline)
+- Implementation authority: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Last reviewed against: `Idevance/ai-pm/master` at `f040e94126f29132b48e8d1fde293a328c12ec42` (2026-12-16 documentation-authority alignment; not a code/runtime verification baseline)
 
 This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains used by AI-PM. It is a curated product/architecture baseline, not a copy of source code and not a claim that every designed workflow is complete.
 
@@ -93,7 +93,7 @@ A merged document, schema table, route, PR description or passing isolated test 
 
 - This repository owns the product-level cognition contract, terminology, cross-domain boundaries, loading policy and feature workflow.
 - AI-PM source owns code, database migrations, API behavior, automated tests, CI and runtime facts.
-- Detailed legacy design records remain linked to their canonical source until a separately reviewed migration explicitly moves them. This directory summarizes and indexes; it must not silently fork those records.
+- Detailed legacy design records remain linked to their source with exact revision and original status until a separately reviewed migration explicitly moves or rewrites them. The central [AI-PM Product and System Architecture Baseline](../architecture/IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md) and [AI Collaboration Workspace Interaction Baseline](../designs/AI-COLLABORATION-WORKSPACE-INTERACTION-BASELINE-V1.md) are the first partial rewrites; remaining AI-PM documents are tracked in the [central migration register](../governance/CROSS-REPOSITORY-DOCUMENTATION-MIGRATION-REGISTER.md).
 - Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
 
 - [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) — Owner-confirmed cross-domain execution responsibility chain, MCP Delivery submission decision boundary, and distinction between process exit, accepted submission and human acceptance.
