@@ -47,13 +47,13 @@ This ledger records the known state from the current DEV-TASK-027 history. Befor
 
 | Work order | Scope | Current state | Next gate / notes |
 |---|---|---|---|
-| HIST-41 | §41 API / Execution Contract | [x] Existing author audit and independent review recorded | Keep findings in unified matrix |
+| HIST-41 | §41 API / Execution Contract | [x] Author audit recorded; independent-review gate [?] pending reconciliation | Keep findings in unified matrix; do not infer independent review from author audit |
 | HIST-42 | §42 | [?] Current canonical status not reconciled in this register | Verify task record and canonical report before disposition |
-| HIST-43 | §43 Outbox / Wire | [x] Independent review recorded | Include corrections in final matrix |
-| HIST-44 | §44 TaskPlan baseline | [x] Independent review recorded | Include test-coverage wording correction |
-| HIST-45 | §45 TaskPlan / Work Item projection | [x] Existing review recorded | Preserve P2 projection-parity calibration |
+| HIST-43 | §43 Outbox / Wire | [x] Author audit recorded; independent-review artifact/status must be reconciled against canonical §1–§51 index | Preserve corrected `kb.document_revision.published` handler finding; include in final matrix |
+| HIST-44 | §44 TaskPlan baseline | [x] Author audit recorded; independent-review artifact/status must be reconciled against canonical index | Preserve e2e happy-path and header-lock corrections |
+| HIST-45 | §45 TaskPlan / Work Item projection | [x] Author audit recorded; review calibration recorded | Preserve P2 projection-parity calibration; verify independent-review artifact reference |
 | HIST-46 | §46 DocProc lifecycle | [x] Independent review recorded | Runtime timing remains NOT VERIFIED |
-| HIST-47 | §47 Task assignment / executor authorization | [x] Existing audit/review recorded | Owner qualification-contract decision remains relevant |
+| HIST-47 | §47 Task assignment / executor authorization | [x] Author audit and review calibration recorded; exact independent-review reference to reconcile | Owner qualification-contract decision remains relevant |
 | HIST-48 | §48 ACP-06 checkpoint cross-scope | [x] Existing audit recorded | Runtime reproduction NOT VERIFIED |
 | HIST-49 | §49 Delivery Run terminal path | [x] Independent review recorded | SEM protocol/Runtime boundaries remain open |
 | HIST-50 | Artifact delegation lifecycle | [x] Independent review + Owner severity disposition recorded | P2/P3 accepted; no fix authorization |
@@ -150,3 +150,49 @@ This register does not authorize:
 - changing DEV-TASK-027 to Completed.
 
 The final DEV-TASK-027 closeout must reconcile every work order and finding in this register, identify explicitly deferred/not-authorized items, and obtain the required Owner acceptance. Do not mark the Task complete while any mandatory acceptance criterion remains open.
+
+
+## 9. Verified historical deliverable inventory (fetched from dev-ai-om/main)
+
+The following files were fetched from the current `main` branch during register reconciliation on 2026-12-15. The blob SHA values below are the exact returned Git blob identifiers. These rows verify artifact presence and current blob identity; they do not imply that every underlying audit scope is fully accepted or that runtime behavior was verified.
+
+| Completed work / artifact | Canonical path | Verified current blob SHA | Completion meaning / remaining gate |
+|---|---|---|---|
+| KB / PC / ProjC Schema-to-Rust Slice 1 | `docs/capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-RUST-RECONCILIATION-SLICE-1-2026-12-15.md` | `67981ed835e771d1b6d98d8b64d0ac47c2bedf60` | Slice 1 report exists; DDL-wide and runtime coverage not complete |
+| KB / PC / ProjC Schema-to-Rust deep audit, corrected E-1..E-4 | `docs/capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-TO-RUST-DEEP-AUDIT-2026-12-15.md` | `12f9f849941c9e1bed1e8eb26e92a83df2e14103` | Deep audit plus bounded errata; not a claim of all-domain schema completion |
+| §51 independent adversarial review | `docs/dev/reviews/DEV-REVIEW-015-dev-task-027-kb-pc-projc-schema-rust-independent-review-result-2026-12-15.md` | `e71f47477515e138a92ef12c16289eee852b02a4` | Independent review artifact present; six conclusions and corrections recorded |
+| §51 Owner disposition | `docs/dev/reports/DEV-TASK-027-S51-OWNER-DISPOSITION-PACKAGE-2026-12-15.md` | `bf03fd3fd7f6662d55f9712796ee2eedaf611294` | Owner disposition and no-fix-authorization boundary recorded |
+| REST / MCP / SDK surface inventory Slice 1 | `docs/capabilities/audits/DEV-TASK-027-REST-MCP-SDK-CONTRACT-AUDIT-SLICE-1-2026-12-15.md` | `074cc630a9042442d1c042efbb0c62ba3b34025e` | Surface inventory; endpoint field-level and SDK parity remain partial |
+| REST DTO / response reconciliation Slice 2 | `docs/capabilities/audits/DEV-TASK-027-REST-DTO-RESPONSE-RECONCILIATION-SLICE-2-2026-12-15.md` | `89c894057715c74545f7f3e92063db923b4a7dbc` | Representative response/DTO audit; full REST matrix remains open |
+| Frontend / AI-PM REST DTO compatibility Slice 3 | `docs/capabilities/audits/DEV-TASK-027-FRONTEND-AI-PM-REST-DTO-COMPATIBILITY-SLICE-3-2026-12-15.md` | `46a502c100538fa869f858b518b10befaa6b1f00` | Frozen paired frontend/backend comparison; several feature domains remain partial |
+| Run / KB / PC / ProjC / Cognition / Retrieval Slice 4 | `docs/capabilities/audits/DEV-TASK-027-RUN-KB-PC-PROJC-COGNITION-RETRIEVAL-CONTRACT-AUDIT-SLICE-4-2026-12-15.md` | `63ec729495833c95c02156e3bf157fc3b039230a` | Representative DTO and contract audit; Run/Interaction/Retrieval fields remain partial |
+| Requirement / Design / Acceptance / Task / Import / Repository Slice 5 | `docs/capabilities/audits/DEV-TASK-027-REQUIREMENT-DESIGN-ACCEPTANCE-TASK-IMPORT-REPOSITORY-CONTRACT-AUDIT-SLICE-5-2026-12-15.md` | `72ea104f1a96964c5c42bc130c1357abe5f45fec` | Representative feature contract audit; not all write DTOs or aggregate substructures completed |
+| Frontend/backend drift impact and matrix Slice 6 | `docs/capabilities/audits/DEV-TASK-027-FRONTEND-BACKEND-CONTRACT-DRIFT-IMPACT-AND-MATRIX-SLICE-6-2026-12-15.md` | `0f3d3a5f4aae360010a7f2660385ce515be572a2` | Follow-up callsite/error-adapter calibration recorded; overall matrix is PARTIAL, not final |
+| §50 Artifact Delegation independent review | `docs/dev/reviews/DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md` | `90330158b46406887c412a2253350ed3a0ff378f` | Independent review artifact present; DELG-01..05 calibrated |
+| §50 Owner disposition | `docs/dev/reports/DEV-TASK-027-S50-OWNER-DISPOSITION-PACKAGE-2026-12-15.md` | `93be1bca3aca246710b3c777248a7ac974d9d335` | P2/P3 severity accepted; no implementation/fix authorization |
+
+### Historical audit coverage recorded but artifact references still need reconciliation
+
+The following sections have substantive audit work recorded in the DEV-TASK-027 history and must be retained as completed audit work; however, this register reconciliation did not fetch each original section report and independently verify its exact path/blob. Do not erase or redo this work. The next governance pass must backfill canonical report paths, report commit SHAs and blob SHAs from the DEV-TASK-027 §1–§51 index.
+
+| Section | Recorded subject | Audit work state | Independent review state |
+|---|---|---|---|
+| §41 | API / Execution Contract | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §43 | Outbox / Wire | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §44 | TaskPlan baseline revalidation | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §45 | TaskPlan / Work Item projection | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §46 | DocProc lifecycle | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §47 | Task assignment / Executor authorization | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §48 | ACP-06 checkpoint cross-scope integrity | [x] Audit recorded | [?] Exact independent-review reference not reconciled |
+| §49 | Delivery Run successful terminal path | [x] Audit recorded | [x] Independent review recorded in task history; exact artifact ref to backfill |
+| §50 | Artifact Delegation lifecycle | [x] Audit + independent review + Owner disposition | [x] Verified above |
+| §51 | KB / PC / ProjC Schema-to-Rust | [x] Audit + independent review + Owner disposition + errata | [x] Verified above |
+
+### Important reconciliation corrections
+
+- The six REST/frontend slices are completed bounded artifacts, **not** proof that REST/SDK acceptance is complete.
+- Slice 6 itself records a PARTIAL status. Keep that status; do not mark the consolidated frontend/backend contract audit complete before Slice 7 and remaining mappings.
+- KB/PC/ProjC Schema-to-Rust is completed for its bounded domain, but `AUD-SCHEMA-ALL` remains open for other domains.
+- §50 and §51 Owner acceptance concerns severity calibration / errata / design constraints only. It does not authorize fixes.
+- §42 remains unresolved in the register until its canonical report and request/result index entry are checked.
+- §15–§40 author-audit reports must be inventoried separately from the outstanding independent adversarial reviews. The four proposed review batches are not permission to overwrite any already-completed independent review.
