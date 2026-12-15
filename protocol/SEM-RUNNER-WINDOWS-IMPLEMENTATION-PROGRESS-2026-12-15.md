@@ -5,7 +5,7 @@
 - Consumer repository: [Idevance/window-runner](https://github.com/Idevance/window-runner)
 - Feature branch: `feat/sem-http-v1-client`
 - Draft PR: [#13](https://github.com/Idevance/window-runner/pull/13)
-- Current recorded branch head: `5f92b212e8f0357f00a848c824e2b5c390b93cc2`
+- Current recorded branch head: `edaaf8c73d0a27327273724692c3e4cbc76258c5`
 - CI at this recorded head: run [49536102746](https://github.com/Idevance/window-runner/actions/runs/49536102746) **in progress** at time of this report. Earlier complete run [49535395039](https://github.com/Idevance/window-runner/actions/runs/49535395039) passed both Release x64 and default-platform test jobs at an earlier code head; the current head adds the fingerprint-confirmation gate and fail-closed interrupted-inbox check.
 - Governing contracts: [Identity](IVP-SEM-RUNNER-IDENTITY-001.md), [Data](IVP-SEM-RUNNER-DATA-001.md), [Windows task charter](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md).
 
@@ -16,7 +16,7 @@
 | W0 — documentation/transport correction | Implemented on feature branch | README, implementation plan and SEM integration mapping state HTTP POST + JSON / SEM-held long-poll; WSS is superseded for V1. |
 | W1 — identity client | Implemented foundation; protocol conformance remains open | Ed25519 + restricted JCS; DPAPI CurrentUser identity store; persisted SEM authority, key-id and service-key pin; enrollment with persisted request anchor; challenge/identity assertion verification; idempotent crash-safe key rotation; signed data-session issuance with persisted request anchor and authority binding. |
 | W2 — data-channel client | Implemented foundation; protocol conformance remains open | Session-header heartbeat, resource report, poll, receipt and observation methods; strict DTOs; metric Field validation; 30-second poll bound; C3 single-delivery guard; bounded payload handling; idempotent receipt/observation retries. |
-| W3 — Supervisor/process integration | Partial | DPAPI per-delivery inbox stores the complete opaque offer before receipt; delivery ID dedup/conflict protection; receipt replay after uncertain response. Automatic Harness launch, exact process identity mapping, process observation journal/replay and release stop are not implemented. |
+| W3 — Supervisor/process integration | Partial; explicit bridge implemented | DPAPI per-delivery inbox stores the complete opaque offer before receipt; delivery ID dedup/conflict protection; receipt replay; `SemRunnerAgentLaunchCoordinator` requires committed receipt and passes only the protected inbox path plus non-secret metadata into `AgentLaunchService`/Supervisor. Core launch plans require profile opt-in via `{SemDeliveryEnvelopePath}` and reserve `WR_SEM_*` metadata keys. Real Windows process test added; current-head CI pending. Profile-specific DPAPI decrypt/consume adapter, automatic poll-to-launch, exact process identity mapping, observation journal/replay and release stop remain open. |
 | W4 — diagnostics/operator behavior | Partial | Secret-safe diagnostics; WPF manual operator controls; explicit out-of-band service-key fingerprint confirmation; non-production runbook. Production monitoring and full recovery operations remain open. |
 | W5 — conformance/integration | Partial | Imported SEM identity and data-session crypto fixtures; tests cover provider identity/challenge/assertion/rotation vectors, data-session vector, key-rotation flow, DPAPI state, data client wire behavior and durable-receipt ordering. Full shared 32-scenario suite and real SEM D-1 disposable integration remain open. |
 
@@ -40,10 +40,10 @@
 
 ## 4. Next implementation sequence
 
-1. Close any CI failures at PR #13 head and run the final Windows .NET 10 build/test workflow.
+1. Close any CI failures at PR #13 head and run the final Windows .NET 10 build/test workflow, including the new real-process opaque-path handoff test.
 2. Independently review cryptographic canonicalization, trust pinning, DPAPI state transitions, retry/idempotency and durable inbox crash windows.
 3. Resolve the supervision-mode and prompt/bootstrap contract decisions.
-4. Integrate the accepted delivery with the existing two-phase Supervisor launch protocol and exact Windows process identity; implement release stop/observation reconciliation.
+4. Complete the profile-specific DPAPI decrypt/consume adapter and integrate accepted delivery with the existing two-phase Supervisor launch protocol; then implement exact Windows process identity, release stop and observation reconciliation.
 5. Run the full conformance suite and disposable SEM D-1 integration.
 6. Only then request PR review/merge; production rollout remains a separate task.
 
