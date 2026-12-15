@@ -1,0 +1,47 @@
+# Idevance Protocol Registry
+
+- Status: **Proposed repository-wide protocol governance baseline**
+- Owner: Idevance architecture governance
+- Last updated: 2026-12-15
+
+## Purpose
+
+This directory is the discoverable, canonical registry for communication contracts between independent Idevance repositories, services, processes, agents, runners and other independently deployed programs.
+
+Every independently running program that communicates with another program must have its communication contract documented here before the integration is treated as implementation-ready. The protocol is not merely an endpoint list: it must be detailed enough for two teams to implement independently, test interoperability and diagnose production behavior without relying on undocumented assumptions or source-code archaeology.
+
+## Navigation
+
+- [Protocol authoring standard](PROTOCOL-AUTHORING-STANDARD.md) — mandatory content and lifecycle for every protocol.
+- [Protocol specification template](PROTOCOL-TEMPLATE.md) — copy for each new protocol.
+- [Protocol catalog](catalog/README.md) — systems, communication relationships, canonical protocol documents and status.
+
+## Mandatory rules
+
+1. All cross-program communication contracts are registered in this directory.
+2. Each protocol has a stable identifier, owner, status, version and compatibility policy.
+3. A protocol document defines both sides of the interaction: producer/client and consumer/server.
+4. HTTP, RPC, message-bus, webhook, filesystem handoff, process invocation, MCP/tool calls and streaming interfaces all count as communication protocols when they cross an independently maintained or independently running boundary.
+5. No implementation may invent undocumented fields, state transitions, retry behavior, identity semantics or error handling.
+6. A code change that changes externally observable communication behavior must update the protocol document in the same change set or explicitly demonstrate that the protocol remains unchanged.
+7. Each participating repository must link to this registry from its own `AGENTS.md` and repository README.
+8. Each protocol must include executable or reproducible conformance examples/tests appropriate to its transport.
+9. Draft/TBD protocols are visible planning records, not permission to implement against guessed semantics.
+10. The protocol owner controls the contract. Consumers may propose changes but cannot silently redefine producer-owned semantics.
+
+## What belongs here
+
+- Service-to-service APIs.
+- Event/message schemas and delivery semantics.
+- SEM ↔ Runner contracts.
+- AI-PM/application ↔ KB, PC and ProjC contracts.
+- Requirement ↔ orchestration/execution contracts.
+- MCP server/client and tool invocation contracts when independently versioned.
+- Agent-to-agent or program-to-program handoff contracts.
+- Shared identity, correlation, tracing, error and versioning conventions.
+
+Internal function calls inside one process and one repository do not need a standalone protocol document unless they are deliberately exposed as a stable extension/plugin boundary.
+
+## Change rule
+
+Protocol changes are contract changes. Every change must identify compatibility impact, rollout order, consumer migration, deprecation window and rollback behavior. Breaking changes require an explicit new major protocol version or a separately approved migration strategy.
