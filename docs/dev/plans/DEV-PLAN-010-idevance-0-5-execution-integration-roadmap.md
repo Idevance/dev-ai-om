@@ -18,7 +18,7 @@ This plan supplements DEV-PLAN-007 and DEV-PLAN-008. It does not replace either 
 
 Target:
 - Two human collaborators and four Harness-equipped computers.
-- One active execution slot per computer.
+- Multiple independent Task/Run executions per Computer, subject to resource-aware admission and isolated Workspaces (Owner decision DEV-DECISION-008).
 - Up to four distinct dependency-ready Tasks in concurrent execution.
 - One active execution instance per Task by default.
 - One isolated Git Worktree / Execution Workspace per Run.
