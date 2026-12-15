@@ -1,7 +1,7 @@
 # Protocol Catalog
 
 - Status: **Initial inventory; protocol details not yet ratified**
-- Last updated: 2026-12-15 (SEM D-1 implementation merged)
+- Last updated: 2026-12-15 (SEM D-1 merged; Windows/Linux Runner implementation task charters created)
 
 This catalog makes communication relationships discoverable across repositories. A relationship listed here is not evidence that an API/event already exists or that its contract is approved.
 
@@ -29,7 +29,7 @@ This catalog makes communication relationships discoverable across repositories.
 | SEM-D1-IMPLEMENT-001 | SEM internal delivery allocation implementation | [D-1 implementation task](../SEM-D1-IMPLEMENTATION-TASK-001.md) | Completed and merged to `Idevance/sem` main (`89cb8d0`); production migration/deployment pending separate authorization |
 | SEM-D1-ROLLOUT-AUDIT-001 | SEM D-1 production rollout readiness | [Source-level rollout readiness audit](../SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15.md) | Source review recorded; rollout blocked pending production DB sizing/lock rehearsal, deployment configuration, TLS ingress, monitoring and explicit authorization |
 | SEM-D1-CROSS-REPO-AUDIT-001 | SEM D-1 cross-repository deployment and Runner readiness | [Cross-repository deployment audit](../SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15.md) | Read-only audit complete; preview Compose does not start allocator; Windows/Linux main lack SEM data-channel clients; production ingress/manifest and end-to-end staging remain open |
-| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
+| SEM-RUNNER-WINDOWS-IMPLEMENT-001 | SEM ↔ Windows Runner consumer implementation | [Windows Runner HTTP V1 implementation task](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) | Proposed task charter; identity/data client, Windows supervisor, durable journal, WSS doc correction and conformance; implementation not authorized |\n| SEM-RUNNER-LINUX-IMPLEMENT-001 | SEM ↔ Linux Runner consumer implementation | [Linux Runner HTTP V1 implementation task](../SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) | Proposed task charter; identity/data client, systemd/cgroup supervision, durable journal and conformance; identity-only candidate re-review required; implementation not authorized |\n| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
 | IVP-ARTIFACT-API-001 | AI-PM/platform clients ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | Approved OpenAPI; partial implementation/P0 gates |
 | IVP-LMMS-SERVICE-APIS-001 | Idevance consumers ↔ LMMS services | [LMMS API inventory](../IVP-LMMS-SERVICE-APIS-001.md) | Existing OpenAPI inventory; child extraction pending |
 
