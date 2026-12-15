@@ -169,3 +169,7 @@
 - 每条任务的范围、非目标、验收条件明确。
 - 跨线依赖和非依赖明确。
 - 实施授权仍按 Task 独立授予，不把规划确认误解为代码修改授权。
+
+## Cross-repository communication contract
+
+All communication across independently maintained repositories, services and processes must be specified in the central [Protocol Registry](../../../protocol/README.md), follow the [Protocol Authoring Standard](../../../protocol/PROTOCOL-AUTHORING-STANDARD.md), and be discoverable in the [Protocol Catalog](../../../protocol/catalog/README.md). Implementations must not invent undocumented wire behavior; each participating repository must link to the canonical Protocol ID from its root `AGENTS.md` and README.
