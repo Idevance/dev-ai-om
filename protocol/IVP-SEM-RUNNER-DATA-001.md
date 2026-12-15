@@ -254,16 +254,20 @@ Unknown code ⇒ non-retryable protocol failure. Success-with-duplicate semantic
 
 Full diagrams: [SEM-RUNNER-STATE-MACHINES.md](SEM-RUNNER-STATE-MACHINES.md).
 
-Delivery state machine (owner: SEM, PostgreSQL; `binding_epoch` fixed at delivery creation):
+Delivery state machine (owner: SEM, PostgreSQL; queued delivery carries a provisional `binding_epoch` token at creation; execution binding is not established until claim):
 
 | Current | Event | Next | Notes |
 |---|---|---|---|
-| (none) | delivery creation (Proposed, D-1) | `queued` | Computer selected; epoch generated |
-| `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once |
+| (none) | delivery creation (D-1 implementation) | `queued` | Computer/Runner provisionally selected; V1 first-binding token 1 stored on delivery; execution binding fields remain NULL |
+| `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once; claim is the binding linearization point |
 | `queued` | release request (platform) | `retracted` (terminal) | never dispatched; slot freed |
 | `delivered` | receipt | `receipt_accepted` | idempotent |
 | `delivered`/`receipt_accepted` | release request | `release_requested_at` set; release offered once on next poll | handover not eligibility-gated |
 | `receipt_accepted` | operator reconciliation | `failed` (terminal) | no automatic path in V1 |
+
+
+
+D-1 pre-claim reallocation rule: if a queued delivery is proven unclaimed and its Computer/Runner becomes ineligible, SEM may atomically retract it under execution-first locking and requeue allocation. The replacement receives a new `delivery_id` but retains provisional `binding_epoch = 1`, because no execution binding ever committed. A retracted delivery cannot be claimed or acknowledged. V1 does not support automatic post-claim rebind.
 
 Execution infrastructure state (owner: SEM; surfaced via platform snapshot): `accepted → release_requested`; `runner_id`/`binding_epoch` populate at first claim. This is SEM-local infrastructure state and must not be conflated with AI-PM Task/Run/Delivery business states; the mapping table lives in the state-machines document.
 
