@@ -125,3 +125,7 @@ AI-PM 是否长期作为第六个独立应用/编排服务，还是仅作为阶�
 - 每条主线可独立定义垂直切片和验收标准。
 - 迁移可渐进、可验证、可回滚，不要求停止现有开发。
 - 审计、Fix、Fix 后验证均可追溯。
+
+## Cross-repository communication contract
+
+All communication across independently maintained repositories, services and processes must be specified in the central [Protocol Registry](../../../protocol/README.md), follow the [Protocol Authoring Standard](../../../protocol/PROTOCOL-AUTHORING-STANDARD.md), and be discoverable in the [Protocol Catalog](../../../protocol/catalog/README.md). Implementations must not invent undocumented wire behavior; each participating repository must link to the canonical Protocol ID from its root `AGENTS.md` and README.
