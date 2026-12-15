@@ -112,3 +112,49 @@ Slice 1–5 中未完成的完整字段矩阵、前端调用点追踪和 SDK par
 已把确认的 wire drift、错误 envelope 差异、旧导出、DTO projection gap 与尚未证明的调用影响分开。当前没有足够证据宣称任何一项已造成生产 UI 故障；同样也不能宣称全部兼容。
 
 DEV-TASK-027 保持 **In Progress / Authorized**。REST/SDK acceptance 仍 open。未修改 AI-PM 或前端实施仓库；未运行测试、构建、CI、服务、HTTP、数据库或 runtime。无修复授权。
+
+## 9. Follow-up call-site / error-adapter verification (2026-12-15)
+
+This section supersedes the preliminary impact wording in §3–5 for CF-01 and CF-02. It uses the same frozen frontend and backend pins.
+
+### CF-01 Design unlink — call site confirmed; returned body unused
+
+Frontend src/views/project/design/designs/TechnicalDesignDetailView.vue imports and calls unlinkDesignRequirement at L24 and L295–303. The caller awaits the Promise, then reloads the revision side; it does not read or destructure the returned value. Thus:
+- the generic response type {removed:boolean} remains a false promise about the wire body;
+- the identified production view does not depend on that body;
+- no current runtime break is demonstrated by this call site.
+
+Classification is narrowed to CONFIRMED TYPE DECLARATION DRIFT / NO BODY-CONSUMER IMPACT IN THE IDENTIFIED VIEW. Other repository-wide call sites are not claimed absent.
+
+### CF-02 Import error — the domain adapter explicitly handles {error}
+
+The prior matrix correctly identified the backend envelope difference but did not trace the feature-specific adapter far enough. Frontend src/lib/import-analysis.ts:
+- importErrorCode reads error.data.error (L76–84);
+- importErrorMessage reads the Error.message (L87–93);
+- describeImportError maps known codes and sends unknown codes plus message to a generic translation (L100–134).
+
+The shared HTTP client stores the raw response in HttpError.data; the repository settings view imports startImport, cancelImport, and describeImportError (L36–39), and calls the adapter in the start-import catch path (L541) and manual analysis catch path (L591). Therefore the known {error} contract is intentionally parsed and surfaced. The initial assertion that standard extraction alone implied a user-facing loss is too broad.
+
+Classification is now BACKEND ENVELOPE DIVERGENCE WITH A VERIFIED FEATURE-SPECIFIC COMPATIBILITY ADAPTER. No Import error-code loss is demonstrated for the traced settings view. This is not a recommendation to normalize the backend envelope as part of this audit.
+
+### CF-03 Requirement legacy exports — new lifecycle path verified; global deadness not established
+
+The current requirement command adapter src/views/project/requirements/requirement-commands.ts imports createDraftRevision and submitRevision from @/api/requirements (L13–19), and its draft/submit functions call those methods (L40–67). The new API file explicitly states that the old approveRevision endpoint is retired and implements submit/confirm/reject (L5–7, L220–270).
+
+The six targeted Requirement view files (requirements list, detail, history, review, baseline, impact) yielded no direct createRevision / approveRevision reference. This confirms the inspected requirement workflow uses the new API path, but does not prove the old exports have no references elsewhere in all 677 non-test TS/TSX/Vue source files. Keep status LEGACY EXPORT PRESENT / NO CALL IN THE INSPECTED REQUIREMENT WORKFLOW / GLOBAL REACHABILITY NOT VERIFIED.
+
+### Evidence blobs and locations
+
+Frontend pin 26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c:
+- src/views/project/design/designs/TechnicalDesignDetailView.vue — blob 809bfa4ba5349878f1316b92fdda37c6bccfdf47, import L24; call and ignored result L290–303.
+- src/lib/import-analysis.ts — blob bc35bb37f3ef054e03cfad34af8ce0aeb69d9f1a, raw {error} extraction L76–84; message L87–93; mapped presentation L100–134.
+- src/views/project/settings/SettingsProjectRepositoriesView.vue — blob 604f8db3fafde847118d230ff385b1b063c4f62e, API/helper imports L36–39; cancel L438–455; import error handling L525–600.
+- src/views/project/requirements/requirement-commands.ts — blob 2ff0074006a99a3d8335ea79c2fd03290209166a, new API imports L13–19; draft/submit calls L40–67.
+- src/api/requirements.ts — blob 9758010b9a21c8bfe6dae179f7ed905ef37b5a52, retired endpoint note L5–7; new lifecycle methods L220–270.
+
+Updated disposition:
+- CF-01 remains a type-level drift, but identified caller ignores the response body.
+- CF-02 is adapter-compatible for the traced feature; no user-facing error-code loss found.
+- CF-03 new workflow use is confirmed in the inspected requirement command path; global old-export reachability remains NOT VERIFIED.
+
+No implementation code was changed. No tests/build/CI/services/HTTP/database/runtime were run.
