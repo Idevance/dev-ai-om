@@ -2011,3 +2011,21 @@ Representative Requirement, Task, TaskPlan, Run authorization, KB Memory/PC deci
 - These are source-level contract observations; client impact is not claimed without a pinned SDK consumer comparison.
 
 The REST/SDK acceptance checkbox remains open. No frontend baseline was paired with the fixed AI-PM pin; no compatibility claim is made. No tests, CI, services, HTTP calls, database or runtime were executed. No API/DTO/schema/SDK implementation or contract change is authorized. DEV-TASK-027 remains **In Progress / Authorized**.
+
+
+## Targeted audit progress — Frontend / AI-PM REST DTO compatibility, slice 3 (2026-12-15)
+
+Published [Frontend / AI-PM REST DTO Compatibility Audit — Slice 3](../../capabilities/audits/DEV-TASK-027-FRONTEND-AI-PM-REST-DTO-COMPATIBILITY-SLICE-3-2026-12-15.md).
+
+Frozen pair for this slice:
+- AI-PM remains fixed at `44bd2be64838032f409708d817d80c7959c0ded3`.
+- Frontend current `main` is `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`; compared with previously recorded `6fccd56be681adbe5b63442adf475a9711846598`, it is ahead 1 / behind 0. The intervening commit is now on fetched main and was not silently treated as an unmerged branch.
+
+Representative results:
+- `@digua/contracts` provides generated error/permission vocabulary only; feature REST DTOs remain handwritten under `src/api/**`.
+- `@digua/http` correctly handles the common AI-PM `{message}` envelope, but alternate Task/Run error bodies can lose structured display information; raw bodies remain in `HttpError.data`.
+- Requirement list/create/detail and draft wrappers match selected backend handlers; Task list pagination, TaskPlan list/detail/create and Analysis Report list envelopes match at the inspected surfaces.
+- Legacy `pm.ts` `createRevision` and `approveRevision` exports still target retired Requirement write routes; current `requirements.ts` models the replacement draft→submit→confirm/reject lifecycle. Invocation is not proven.
+- Task request optional/null/default behavior, Analysis Report additive fields, KB/PC/ProjC/Cognition field parity and the remaining feature APIs are PARTIAL or NOT VERIFIED.
+
+This is a bounded representative comparison, not full DTO parity acceptance. No tests, builds, CI, services, HTTP calls, database or runtime were executed. The REST/SDK acceptance criterion remains **open**; DEV-TASK-027 remains **In Progress / Authorized**. No implementation or remediation is authorized.
