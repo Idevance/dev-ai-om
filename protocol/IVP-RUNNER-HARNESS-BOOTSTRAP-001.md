@@ -9,7 +9,7 @@
 - Transport / binding: Harness-specific process launch plus Session-control surface; exact binding TBD per adapter
 - Participating programs: Idevance SEM, Idevance Windows Runner, external Harness runtime (first target OpenCode), Idevance MCP Gateway, AI-PM
 - Canonical machine-readable schema: TBD; no adapter wire schema is approved
-- Related decisions / requirements / tasks: [Execution Boundary](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md), [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md), [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md), [SEM-RUNNER-WINDOWS-IMPLEMENT-001](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md)
+- Related decisions / requirements / tasks: [Execution Boundary](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md), [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md), [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md), [SEM-RUNNER-WINDOWS-IMPLEMENT-001](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md), [RH-01/RH-05 cross-repository audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md)
 
 ## 1. Purpose and boundaries
 
@@ -189,14 +189,18 @@ No rollout is authorized. First complete a version-pinned OpenCode CLI real-mach
 
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
-| RH-01 | Which SEM-owned delivery field/source provides taskId to Runner? | SEM + platform owner | Yes | TBD; never infer from prompt body |
+| RH-01 | Which SEM-owned delivery field/source provides taskId to Runner? | SEM + platform owner | Yes | **BLOCKED:** current AI-PM code sets `correlation_id = task_id`, but the central SEM protocol defines correlation_id as trace-only; delivery has no task_id field. Current prompt_body is built from Task title/description and is forbidden business content for Runner. See [cross-repository audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md) §2. |
 | RH-02 | Exact OpenCode Windows service discovery/start/readiness and version pin | Runner + OpenCode adapter owner | Yes | CLI docs show service commands; real-machine spike pending |
 | RH-03 | Exact stable Session create and Bootstrap Prompt submit binding | Runner + Harness adapter owner | Yes | OpenCode HTTP API currently experimental; spike and compatibility evidence pending |
 | RH-04 | Per-Task process vs shared server process ownership/termination | Runner owner | Yes | TBD; distinguish server, client process and Session |
-| RH-05 | Harness caller delegated identity and MCP authorization bootstrap | AI-PM + MCP + SEM | Yes | Separate grant contract; TBD |
+| RH-05 | Harness caller delegated identity and MCP authorization bootstrap | AI-PM + MCP + SEM | Yes | **BLOCKED:** IVP-MCP-AGENT-001 proposes credential pass-through; SEM companion contract proposes a per-execution AI-PM delegated grant/two-stage Runner-bound redemption. Current AI-PM CPK is device/client identity, not a Harness grant. Joint owner decision required; see [cross-repository audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md) §3. |
 | RH-06 | Desktop sidecar discovery/authentication and externally created Session visibility | Runner + OpenCode adapter owner | Yes for Desktop claim | Public external control contract not established |
 | RH-07 | Session creation/prompt submission idempotency and reconciliation | Runner + Harness adapter owner | Yes | TBD |
 | RH-08 | Allowlisted non-secret launch metadata schema | Runner + platform owner | No | TBD |
+
+### 14.1 Evidence update — 2026-12-15
+
+A read-only cross-repository audit has verified that RH-01 and RH-05 are not merely unspecified adapter details: both have upstream contract/source mismatches that require provider-owner decisions. The audit records the current AI-PM dispatch mapping and prompt construction, SEM delivery fields and correlation semantics, current AI-PM CPK identity behavior, and the competing MCP pass-through vs SEM delegated-grant proposals. No protocol option was selected and no wire semantics were changed. See [SEM taskId and Harness delegated identity audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md).
 
 ## 15. Change history
 
