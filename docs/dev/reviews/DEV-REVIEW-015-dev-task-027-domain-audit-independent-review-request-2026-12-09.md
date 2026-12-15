@@ -1023,3 +1023,45 @@ Authorization remains strictly read-only:
 - Commit the independent result only to `Idevance/dev-ai-om` after completing the review.
 
 This review covers §47 only. It does not accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+
+
+## 48. 2026-12-15 ACP-06 Checkpoint cross-scope integrity — independent adversarial review
+
+**Status: REQUEST PACKAGE ONLY.** This tranche narrows the ACP intervention-chain evidence in §24 to its concrete public Checkpoint write/read path. Review the author-side findings recorded in DEV-TASK-027 under “ACP intervention-chain relationship integrity — 2026-12-14”, against the exact AI-PM baseline `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+### Review target and source pins
+
+- Consolidated DDL: `migrations/0001_baseline.sql`, blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- MCP caller authorization: `crates/pm-mcp/src/caller.rs`, blob `79aa04ef93e4ee4dfbc4f3548fe1ac40968e1e6d`.
+- MCP tool: `crates/pm-mcp/src/tools.rs`, blob `8c819a230c5bc279f2ae15b51df46c2bddffb6f2`.
+- Application writer: `crates/pm-application/src/acp06_07.rs`, blob `7a4f11ab1413dfaa64ab97b45302b982898edec8`.
+- Normal Interaction writer: `crates/pm-application/src/interaction.rs`, blob `baec99495d5b52a94489a5103b3117cd6618b1bb`.
+- Continuation reader/writer: `crates/pm-application/src/worker_command.rs`, blob `453f912927c0bb2fa260358233d426c607d5261a`.
+- REST authorization route: `apps/pm-api/src/pm_runs.rs`, blob `351468f869b745f0fc45e71699e07357eb16e1f6`.
+- Test sources: `crates/pm-application/tests/acp06_07.rs`, blob `4b828871fb6785a40c145cf129c5d08dfe704115`; `crates/pm-mcp/tests/tools.rs`, blob `73fd6eca82c644631fd2c837d12edbf753f16d1b`.
+
+Re-fetch and verify every source pin at the exact baseline before relying on the author-side trace. If any pin differs, report the mismatch and inspect the actual baseline blob; do not silently substitute a later branch.
+
+### Required independent checks
+
+1. Trace the full public `pm_report_checkpoint` path from MCP registration and caller authorization through `report_checkpoint` into `register_checkpoint`. Identify every caller-supplied field and every server-derived field.
+2. Verify whether `authorize(project_id)` establishes only caller membership/visibility and executor resolution, or also binds the supplied `task_id` and `run_id` to that Project. Compare the Checkpoint path with `report_interaction` and its `verify_lease` / Run-context checks.
+3. Inspect the exact INSERT SQL and all applicable DDL constraints for `delivery.task_checkpoint`. Determine whether Tenant, Project, Task and Run are tied together by composite constraints or only independently reference existing rows. Distinguish “each referenced row exists” from “the tuple belongs to one Project/Tenant”.
+4. Verify whether a caller authorized for Project A can, at source level, submit Task/Run identifiers belonging to Project B and create a Checkpoint row with a mixed scope tuple. State separately whether the source permits same-Tenant cross-Project and cross-Tenant mismatches; do not assume IDs are guessable or claim runtime exploitation.
+5. Trace `worker_command::issue_continue_command` and all other Checkpoint readers. Verify whether the latest Checkpoint is selected by `run_id` alone and whether Project/Task/Tenant are revalidated before its file path/hash enters a later command payload.
+6. Determine whether a mismatched Checkpoint can affect a Run other than the one the caller intended, and describe the exact data-flow consequence. Separate persistence of a malformed row from downstream consumption of that row.
+7. Inspect the normal Interaction → Response → Worker Command → Response Delivery → Continuation transaction. Verify the author-side distinction: normal application composition derives IDs from a locked, Project-scoped Interaction, while the database itself does not enforce every duplicated-scope tuple. Do not generalize the public Checkpoint gap to every ACP child relation.
+8. Inspect `grant_execution_authorization` and its public REST callers. Confirm whether the optional Interaction ID can be mismatched through any reachable public path; the author reports the inspected REST route passes `None`. Do not report a service-only parameter as a public exploit without a reachable caller.
+9. Inspect both pinned test files for positive Checkpoint registration/idempotency and negative Project/Tenant mismatch cases. Report test-source presence/absence only; do not claim tests pass.
+10. Compare the relevant Checkpoint constraints with the stronger composite Project+Task / Project+Run constraints elsewhere in the same schema. Identify whether the gap is isolated to Checkpoint or part of a consistent schema policy.
+11. Give PASS / PARTIAL / FAIL / NOT VERIFIED per sub-check, exact paths/line ranges/blob SHAs, counter-evidence, and a bounded severity only where the intended contract and source reachability support it. Explicitly distinguish source-level reachable behavior from runtime exploitability.
+12. If the evidence supports a correction to the author-side Task record, specify the exact wording and whether the existing finding should be narrowed or withdrawn. Do not modify the original audit or Task record.
+
+### Authorization and boundaries
+
+- Read-only source, migration and test-source review only.
+- **Do not execute tests, start services, create/query databases, insert mismatched rows, or perform runtime reproduction.** Runtime behavior must remain NOT VERIFIED; provide a bounded disposable-environment reproduction plan separately if source inspection cannot settle a question.
+- Do not modify AI-PM or any implementation repository, schema, migration, API, tests, CI, branch or PR.
+- Do not create remediation Tasks or change DEV-TASK-027 status.
+- Commit the independent result only to `Idevance/dev-ai-om/main`, after completing the review.
+- This review closes §48 only. It does not accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
