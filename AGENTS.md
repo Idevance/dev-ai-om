@@ -27,6 +27,18 @@ This repository is the independent specification and development-governance home
 - This rule applies only to `dev-ai-om`; implementation repositories retain their own approved source-control workflows.
 - Mainline-only does not weaken approval gates: a commit or merged document does not itself approve a proposal, activate a Task, authorize implementation, or grant permission for destructive/irreversible actions.
 
+## 1.3 Cross-repository protocol first
+
+- The canonical Idevance communication protocol registry is `/protocol/` in this repository. Start at `protocol/README.md`, then consult `protocol/catalog/README.md` and the exact Protocol ID specification.
+- Before designing, implementing, changing, testing or reviewing any communication that crosses an independently maintained repository, service, process, agent, Runner, MCP server or independently deployed program, read the relevant protocol specification and record its Protocol ID and version in the Task/PR/change description.
+- This rule covers HTTP/REST, RPC, events/message buses, webhooks, MCP/tool calls, streaming, CLI/process invocation, file/artifact handoff and agent-to-agent/task handoff. Do not treat a transport as "internal" merely because both programs belong to Idevance.
+- If the required protocol does not exist, add a Draft specification from `protocol/PROTOCOL-TEMPLATE.md` and register it in `protocol/catalog/README.md` before implementing the integration. Mark unknown fields and behavior TBD; do not guess wire semantics or implement against an undocumented contract.
+- Every protocol specification must follow `protocol/PROTOCOL-AUTHORING-STANDARD.md` and be detailed enough for independent provider and consumer implementations, including schemas, identity/authority, errors, timeouts, retries, idempotency, ordering/state transitions, version compatibility, examples and conformance tests as applicable.
+- Any externally observable contract change must update the canonical protocol specification in the same change set, update the catalog if needed, and identify affected consumers, compatibility impact, rollout and rollback.
+- Each independent implementation repository must maintain a root `AGENTS.md` and README link to the central registry, identify the Protocol IDs it provides/consumes, and link local machine-readable schemas and generated clients to the canonical behavioral specification.
+- The provider owns the semantics of its API/resource/event. Consumers must not silently redefine them. Cross-domain relationship confirmation authority remains with the explicitly designated relationship owner.
+- A protocol's presence in the registry does not mean it is Approved or Active. Respect its explicit status; Draft/Proposed/TBD is not implementation authorization.
+
 ## 2. Product and execution boundary
 
 AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
