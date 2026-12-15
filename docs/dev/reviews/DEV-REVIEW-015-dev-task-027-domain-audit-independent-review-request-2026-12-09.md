@@ -1065,3 +1065,35 @@ Re-fetch and verify every source pin at the exact baseline before relying on the
 - Do not create remediation Tasks or change DEV-TASK-027 status.
 - Commit the independent result only to `Idevance/dev-ai-om/main`, after completing the review.
 - This review closes §48 only. It does not accept DEV-TASK-027, authorize remediation, or activate DEV-TASK-031 / DEV-TASK-036.
+
+
+## 49. 2026-12-15 Delivery Run successful terminal path after SEM migration — independent adversarial source review
+
+**Status: REQUEST PACKAGE ONLY.** Independently review the author-side finding recorded in DEV-TASK-027 under “Delivery Run successful terminal path after SEM migration — 2026-12-14”. Determine whether the current source evidence supports the conclusion that a successful SEM execution has no production path to terminalize its AI-PM Delivery Run, and whether this can leave the Task's active-Run uniqueness slot occupied across submit/review/rework.
+
+### Fixed source baselines
+
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3`.
+- SEM: `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` (the exact SEM baseline recorded in DEV-TASK-027; do not silently substitute a later main head).
+- Re-fetch and verify every cited blob at its exact pinned commit. If a pin differs, report it and inspect only the pinned object unless explicitly identifying later drift as a separate observation.
+
+### Required checks
+
+1. Establish SEM's authoritative successful-execution signal and its lifecycle meaning from the pinned SEM server/domain/protocol source. Distinguish successful delivery/start from successful task execution; do not equate Released, Delivered, or process exit with business success without contract evidence.
+2. Trace the SEM → AI-PM status/event/callback path for that success signal, including producer, transport, consumer, mapping, idempotency and retry behavior. Identify any disabled, unregistered, or unconsumed success event.
+3. Exhaustively search the pinned AI-PM production source for Delivery Run terminal-success writers and all callers. Include REST/MCP, worker, SEM sync/dispatch, review, delivery submission, Outbox/event handlers and recovery paths. Distinguish Review Run success from Delivery Run success.
+4. Trace the complete business lifecycle: SEM execution success → AI-PM Run terminalization → Task submission → review decision (approved / changes_requested) → rework/new Delivery Run. Identify which component owns each transition and whether any existing path can legitimately leave the Delivery Run active.
+5. Inspect the active-Run uniqueness predicate and all relevant Run/Task transitions. Determine whether a still-active Delivery Run can block a subsequent Run for the same Task, and whether any normal transition or cleanup path releases that slot.
+6. Trace terminal side effects expected by the AI-PM contract: lease/token cleanup, task_run_event, audit, RunCompleted Outbox event, Task counters/state and retry/rework eligibility. Compare any success path found with the ordinary terminalization transaction; do not assume every side effect belongs on every terminal path without contract evidence.
+7. Inspect pinned tests for SEM success mapping, Delivery Run terminalization, Task rework and second-Run creation. Report source coverage only; do not execute tests or claim they pass.
+8. Search for counter-evidence outside the initially cited modules, including generated/adapter code and cross-repository SEM callbacks. State whether the original audit's “no success writer” conclusion is confirmed, narrowed, or refuted.
+9. For each sub-check, provide PASS / PARTIAL / FAIL / NOT VERIFIED, exact paths/line ranges/blob SHAs, supporting and contrary evidence, and a bounded severity only if the intended contract and reachable source path support it.
+
+### Boundaries
+
+- Read-only source, protocol, migration, test-source and documentation inspection only.
+- **Do not execute tests, start services, create/query databases, inject SEM states, or reproduce submit → review → rework.** Runtime and end-to-end behavior remain NOT VERIFIED.
+- Do not modify AI-PM, SEM or any implementation repository; no schema/API/test/CI/branch/PR changes.
+- Do not create remediation Tasks or change DEV-TASK-027 status.
+- Commit the independent result only to `Idevance/dev-ai-om/main`.
+- This review closes §49 only. It does not accept DEV-TASK-027 or authorize implementation/remediation.
