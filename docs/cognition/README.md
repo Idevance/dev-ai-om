@@ -28,6 +28,8 @@ Canonical interpretation from the split onward:
 
 ## Documents
 
+- [Idevance Five Parallel Development Tracks Architecture V1](../dev/decisions/IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
+
 - [KB — Knowledge Base](kb.md)
 - [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](research/ORCA-AGENT-ORCHESTRATION-COMPARISON-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；Research / Proposed，不构成架构决策或实现授权。
 - [Idevance Attempt → Workspace → Runner 生命周期对照研究](research/IDEVANCE-ATTEMPT-WORKSPACE-RUNNER-LIFECYCLE-RESEARCH-2026-12-11.md) — 对照 AI-PM Attempt、SEM Execution、Runner Process 与 Workspace 的身份、生命周期、Git 证据及恢复边界；Research / Proposed，不构成架构决策或实现授权。
