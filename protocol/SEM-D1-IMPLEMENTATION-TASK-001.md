@@ -29,7 +29,7 @@ The platform 202 response continues to mean durable acceptance only. It does not
 2. A queued delivery is a provisional allocation, not an execution binding.
 3. Formal binding occurs only in the existing claim_once transaction when it atomically changes delivery queued→delivered and writes execution runner_id/binding_epoch.
 4. Keep execution.binding_epoch and execution.runner_id NULL until claim commits.
-5. SEM alone issues binding epochs. D-1 V1 uses provisional epoch 1 for every unbound queued delivery; no execution provisional epoch semantics is added. Actual execution binding fields remain NULL until claim.
+5. SEM alone issues binding epochs. D-1 V1 uses provisional epoch 1 for every unbound queued delivery; no execution-scoped epoch counter is added. Actual execution binding fields remain NULL until claim.
 6. Same allocator operation retry reuses the same delivery. A replacement after safe pre-claim retraction also carries epoch 1 because no binding has committed; delivery_id distinguishes attempts.
 7. Reallocation is permitted only before claim, under execution-first locking, after atomically retracting the old queued delivery. No automatic rebind after claim or unresolved uncertain.
 8. Every transaction touching execution and delivery locks execution first, then delivery. If outbox rows are locked in the same transaction, establish and document one global order and apply it consistently to every writer.
