@@ -1,0 +1,126 @@
+# SEM ↔ Windows Runner HTTP V1 Implementation Task — 2026-12-15
+
+- Task ID: SEM-RUNNER-WINDOWS-IMPLEMENT-001
+- Status: **Proposed — bounded implementation task; implementation not yet authorized**
+- Provider: Idevance/sem
+- Consumer: Idevance/window-runner
+- Protocols: [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md), [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md)
+- Transport decision: [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md)
+- Conformance suite: [SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md)
+- Baselines: window-runner main ba4087c5413dbf1558c1add4a741f11dd2a999c0; sem main 89cb8d0beff937d55977da7e83818dfdd466ee04.
+- Readiness evidence: [SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15](SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15.md)
+
+## 1. Objective
+
+Implement Windows Runner as a conforming HTTP V1 consumer of SEM identity and data channels, integrated with the existing Windows supervisor lifecycle. The result must enroll, authenticate, maintain a session, report health/resources, receive deliveries through HTTP long-poll, durably accept them, supervise the local Harness process, and report process observations and release handling.
+
+This is a consumer-side task. It does not create a new protocol and does not authorize SEM or production deployment changes.
+
+## 2. Non-negotiable constraints
+
+1. HTTP POST + JSON only for V1. Data-channel transport is SEM-held HTTP long-poll. No WSS/WebSocket implementation, fallback, parallel transport, or WSS promise.
+2. Identity and data channels remain separate contracts. Use the central behavioral records and SEM-owned machine-readable schemas without reinterpretation.
+3. Runner initiates every request; SEM never connects inbound to Windows hosts.
+4. Verify SEM service signatures and pin the service public key from trusted out-of-band configuration before trusting challenge, assertion, or session responses.
+5. Generate and retain Ed25519 private keys locally. Use Windows-protected storage (DPAPI or an equivalently reviewed OS-protected facility); never store secrets in plaintext configuration or logs.
+6. Implement exact JCS transcript construction, idempotency, retry rules, error mapping, session expiry/revocation, key-version fencing, and strict schema/version handling.
+7. Runner is infrastructure-only. Prompt bodies remain opaque bootstrap material. Do not add business Task authority, direct AI-PM/MCP access, logs, stdout/stderr, or progress transport.
+8. Commit the local delivery journal before sending a receipt. Deduplicate by delivery_id; duplicate offers must never launch a second Harness process.
+9. Do not infer process exit from heartbeat loss, host restart, session expiry, or ambiguous process state. Preserve uncertain/quarantine semantics.
+10. No automatic rebind after claim. Honor release handover and V1 single-slot (C3) behavior.
+
+## 3. Work packages
+
+### W0 — Documentation and transport correction
+- Correct stale WSS wording in README.md, docs/architecture/SEM-INTEGRATION.md, and any other normative/user-facing docs found by repository search.
+- State HTTP long-poll V1 and link both central protocol records and the transport decision.
+- Mark former WSS plans superseded/deferred, not implemented.
+- Update the repository protocol index/AGENTS guidance where applicable.
+- Record changed paths and verify no remaining normative claim that SEM V1 uses WSS.
+
+### W1 — Identity client
+- Implement enrollment redeem, challenge, PoP verification, identity assertion validation, and key rotation.
+- Rebuild canonical transcripts byte-exactly with the specified JCS rules; verify SEM signatures against the pinned trust anchor.
+- Implement stable request IDs and retry the same ID/payload after uncertain outcomes; distinguish replay, conflict, expiry, revocation, and authority failures.
+- Persist ComputerId, RunnerId, active key version, and key material atomically; protect private keys with OS-backed storage.
+- Do not use re-enrollment as a recovery shortcut for an already-enrolled Computer.
+
+### W2 — Data-channel client
+- Implement session challenge/issuance and verify signed session_canonical.
+- Implement heartbeat, resource reports, and HTTP long-poll with wait_ms within the protocol range.
+- Implement durable receipt, append-only started/exited/uncertain observations, and release offers.
+- Preserve absent JSON fields; do not serialize absent metric keys as explicit nulls. Enforce payload bounds and strict schema/version handling.
+- Implement session renewal/re-authentication, key-version invalidation, server restart/reconnect, bounded retry/backoff, and journal replay.
+- Keep release handling available while draining or ineligible for new work.
+
+### W3 — Windows supervisor integration
+- Integrate with the existing desktop/supervisor lifecycle without making UI availability a prerequisite for supervised execution.
+- Define startup, shutdown, service/user-session interaction, sleep/resume, network loss, and application-upgrade behavior.
+- Ensure only one active poll loop and one V1 execution slot per Computer.
+- Reconcile durable journal, process state, receipt state, and observations after crashes at every boundary.
+- Keep Harness launch/stop within the existing approved local execution boundary; do not expand sandbox or business authorization.
+
+### W4 — Diagnostics and operator behavior
+- Provide structured, redacted diagnostics for enrollment, signature verification, session lifecycle, heartbeat, poll, receipt, observation, release, and local retry failures.
+- Never log enrollment codes, private keys, session secrets, full prompt bodies, or sensitive signed transcripts.
+- Distinguish local supervisor health, SEM channel health, process state, and business Task completion.
+- Document recovery for revoked credentials, lost local key store, uncertain execution, stale session, and host replacement. Destructive reset/re-enrollment must be explicit.
+
+### W5 — Conformance and provider integration
+- Run shared identity scenarios I-1…I-14 and data scenarios D-1…D-18.
+- Use central fixtures and real cryptographic vectors; shape fixtures alone do not prove signature correctness.
+- Add Windows tests for protected key storage, atomic persistence, crash recovery, duplicate suppression, process lifecycle, sleep/resume, and release behavior.
+- Add reproducible integration tests against a disposable SEM environment; do not use production credentials or endpoints.
+- Exercise the real SEM D-1 dispatch path, not fixture-injected deliveries.
+- Publish exact repo commit, commands, pass/fail counts, skipped cases, and environment assumptions.
+
+## 4. Deliverables
+
+1. Mainline HTTP V1 implementation in Idevance/window-runner, with no WSS V1 code.
+2. Corrected README and architecture integration documentation.
+3. Protected identity/key persistence and durable delivery journal.
+4. Automated unit, integration, failure/restart, and conformance tests.
+5. Operator/developer setup and recovery documentation.
+6. Central completion report linked from the register/catalog with exact commit and evidence.
+
+## 5. Acceptance criteria
+
+- [ ] Pass I-1…I-14 and D-1…D-18; justify any N/A and obtain protocol-owner acceptance.
+- [ ] JCS/signature vectors match SEM provider output byte-for-byte.
+- [ ] No private key, enrollment code, session secret, or prompt body leaks into logs or plaintext config.
+- [ ] Restart at each durable boundary neither loses accepted work nor creates duplicate Harness processes.
+- [ ] Duplicate delivery, stale epoch, revoked/expired session, server restart, and network partition behave as specified.
+- [ ] Release offers are honored even when new-work admission is disabled.
+- [ ] No false exited observation is emitted from heartbeat loss or ambiguous process state.
+- [ ] No remaining normative WSS claim for SEM V1 in Windows docs.
+- [ ] Disposable integration test proves a real D-1-created delivery reaches Windows poll/claim/receipt/observation.
+- [ ] CI, formatting, static analysis, and repository-required checks pass.
+- [ ] Completion report is committed and centrally linked; status is not promoted without reviewed evidence.
+
+## 6. Dependencies and exclusions
+
+Dependencies:
+- SEM provider endpoints and D-1 allocator are on SEM main at the stated baseline.
+- Central protocol records and SEM schemas remain authoritative.
+- Trusted TLS ingress and trust provisioning must be separately approved before real enrollment over an untrusted network.
+- Re-inspect Windows execution lifecycle APIs at the implementation branch baseline; this charter assumes no specific class names or code layout.
+
+Excluded:
+- SEM code/schema/migration changes.
+- WSS/WebSocket or server push.
+- Production channel enablement, production enrollment, TLS/ingress deployment, secret provisioning, migration, or rollout.
+- Capability/supervision-mode matching, multi-slot execution, sandbox redesign, logs/stdout/stderr/progress, business Task authorization, and MCP changes.
+- Automatic resolution/reassignment of uncertain executions.
+
+## 7. Required workflow
+
+1. Re-read current window-runner main, central contracts, SEM schemas, and conformance suite; record exact starting SHA and drift.
+2. Create a bounded feature branch; do not commit directly to main.
+3. Implement W0–W5 in reviewable slices and update local protocol docs with code.
+4. Run local tests and disposable SEM integration tests.
+5. Request independent review focused on crypto/canonicalization, secret persistence, durable journal/crash windows, process lifecycle, and release semantics.
+6. Merge only after required CI/review gates pass; update this task and central register with exact evidence.
+
+## 8. Authorization boundary
+
+This is a **task proposal, not implementation authorization**. The Windows repository owner must explicitly authorize W0–W5 before code work begins. It does not authorize production enrollment, channel enablement, TLS deployment, production secrets, migration, or rollout.
