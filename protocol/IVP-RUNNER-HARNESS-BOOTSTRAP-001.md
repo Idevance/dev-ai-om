@@ -1,6 +1,6 @@
 # IVP-RUNNER-HARNESS-BOOTSTRAP-001 — Runner ↔ Harness Bootstrap and Session Launch Protocol
 
-- Related audit: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (AI-PM-side source verification; RH-01/RH-05 remain blocked for implementation)
+- Related audits: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (AI-PM-side source verification; RH-01/RH-05 remain blocked for implementation); [HDA-03 SEM→Runner Bootstrap Payload Impact Audit](../docs/capabilities/audits/HDA-03-SEM-RUNNER-BOOTSTRAP-PAYLOAD-CROSS-REPOSITORY-IMPACT-AUDIT-2026-12-15.md) (cross-repository payload gap; dedicated bootstrap_reference wire field remains unratified)
 - Status: **Draft — not approved for implementation; opaque bootstrap_reference + per-execution delegated grant working baseline pending provider-owner ratification**
 - Version: 0.1.0
 - Created / Updated: 2026-12-15
@@ -210,6 +210,10 @@ A read-only cross-repository audit verified the original RH-01 and RH-05 source 
 ### 14.2 Working design direction — 2026-12-15
 
 Project owner direction for the next protocol draft is to preserve SEM's no-Task-ID boundary using an AI-PM-issued opaque `bootstrap_reference`, and to use a separate AI-PM per-execution Delegated Execution Grant for unattended Harness MCP calls. Human-attended interactive MCP clients may retain user credential pass-through as a distinct caller class. Provider-owner ratification by AI-PM, SEM, MCP and Runner remains open. See [the amendment proposal](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md).
+
+### 14.3 Cross-repository payload impact — 2026-12-15
+
+The HDA-03 audit confirmed that AI-PM currently sends Task title/description in SEM prompt_body and places Task ID in correlation_id, while the SEM Runner Data Channel has no dedicated bootstrap_reference field. The logical Bootstrap draft in this file does not itself create a transport path. AI-PM, SEM and Runner provider owners must ratify a dedicated opaque field and schema/version/retention behavior before implementation. The current SEM submit/claim request-id fence is a MUST-PRESERVE invariant. See [HDA-03 audit](../docs/capabilities/audits/HDA-03-SEM-RUNNER-BOOTSTRAP-PAYLOAD-CROSS-REPOSITORY-IMPACT-AUDIT-2026-12-15.md).
 
 ## 15. Change history
 
