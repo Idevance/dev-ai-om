@@ -258,7 +258,7 @@ Delivery state machine (owner: SEM, PostgreSQL; queued delivery carries a provis
 
 | Current | Event | Next | Notes |
 |---|---|---|---|
-| (none) | delivery creation (D-1 implementation) | `queued` | Computer/Runner provisionally selected; V1 first-binding token 1 stored on delivery; execution binding fields remain NULL |
+| (none) | delivery creation (D-1 proposed implementation) | `queued` | Computer/Runner provisionally selected; V1 first-binding token 1 stored on delivery; execution binding fields remain NULL |
 | `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once; claim is the binding linearization point |
 | `queued` | release request (platform) | `retracted` (terminal) | never dispatched; slot freed |
 | `delivered` | receipt | `receipt_accepted` | idempotent |
