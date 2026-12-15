@@ -17,7 +17,7 @@ Target flow:
 POST /internal/sem/v1/executions
 → atomic Inbox + accepted execution + allocation outbox
 → asynchronous allocator selects active Computer/Runner
-→ durable queued execution_delivery with SEM-issued epoch
+→ durable queued execution_delivery carrying provisional first-binding epoch 1
 → existing Runner long-poll claim
 → existing receipt / observation / release fencing.
 
@@ -29,8 +29,8 @@ The platform 202 response continues to mean durable acceptance only. It does not
 2. A queued delivery is a provisional allocation, not an execution binding.
 3. Formal binding occurs only in the existing claim_once transaction when it atomically changes delivery queued→delivered and writes execution runner_id/binding_epoch.
 4. Keep execution.binding_epoch and execution.runner_id NULL until claim commits.
-5. SEM alone allocates positive, monotonically increasing delivery epochs. Add a dedicated execution-scoped counter or equivalent durable sequence; do not overload actual binding fields.
-6. Same allocator operation retry reuses the same delivery and epoch. A replacement after safe pre-claim retraction uses a strictly greater epoch.
+5. SEM alone issues binding epochs. D-1 V1 uses provisional epoch 1 for every unbound queued delivery; no execution epoch counter is added. Actual execution binding fields remain NULL until claim.
+6. Same allocator operation retry reuses the same delivery. A replacement after safe pre-claim retraction also carries epoch 1 because no binding has committed; delivery_id distinguishes attempts.
 7. Reallocation is permitted only before claim, under execution-first locking, after atomically retracting the old queued delivery. No automatic rebind after claim or unresolved uncertain.
 8. Every transaction touching execution and delivery locks execution first, then delivery. If outbox rows are locked in the same transaction, establish and document one global order and apply it consistently to every writer.
 9. Preserve the C3 partial unique constraint: at most one non-terminal delivery per Computer.
@@ -43,7 +43,7 @@ The platform 202 response continues to mean durable acceptance only. It does not
 The implementer must first revalidate current SEM main and map exact paths. Expected scope is limited to:
 - Existing platform execution acceptance handler and its application/service boundary.
 - New allocator/outbox application service and worker lifecycle, hosted by the existing SEM server process unless source/operational evidence requires a separate binary.
-- PostgreSQL repository code for allocation outbox, execution epoch counter, and delivery creation.
+- PostgreSQL repository code for allocation outbox and delivery creation.
 - New forward-only SQL migration(s).
 - Existing execution and delivery domain types only where required.
 - Unit, repository integration, API and concurrency tests.
@@ -94,7 +94,7 @@ Allocator selection is provisional. Existing claim-time admission remains author
 
 Under the execution row lock:
 - Verify execution is accepted, not released, unbound and eligible for allocation.
-- Allocate the next positive delivery epoch from the dedicated monotonic counter.
+- Use provisional binding_epoch = 1. Do not add an execution epoch counter in V1.
 - Insert queued delivery with exact execution/computer/runner tuple, epoch, opaque prompt, Harness profile and correlation ID.
 - Mark outbox completed in the same transaction.
 
@@ -135,7 +135,7 @@ At minimum, automate:
 14. Allocator crash after commit does not duplicate delivery or epoch.
 15. Claim atomically binds execution and changes delivery to delivered.
 16. Claim racing with reallocation has exactly one winner.
-17. Reallocation retracts old queued delivery and increments epoch.
+17. Reallocation retracts old queued delivery and keeps provisional epoch 1.
 18. Release before allocator commit prevents delivery creation.
 19. Release after allocator commit retracts queued delivery.
 20. Claim before release causes existing bound-release path.
@@ -151,10 +151,10 @@ Every test must assert both API result and durable database state.
 ## 6. Migration, rollout and rollback
 
 - Add forward-only migrations; do not rewrite applied migrations.
-- Include constraints and indexes for unique execution allocation item, pending outbox scan, epoch counter validity, and existing C3 semantics.
+- Include constraints and indexes for unique execution allocation item, pending outbox scan, lease state, and existing C3 semantics.
 - Backfill strategy must be explicit. Existing accepted/unbound executions at migration time must be reconciled idempotently; do not blindly enqueue released, bound, uncertain or terminal executions.
 - Rollout: schema first; deploy allocator disabled or in dry-run mode if existing runtime supports it; verify backlog/candidate metrics; enable allocator; observe no duplicate active delivery and no release resurrection.
-- Rollback: stop allocator worker first; retain outbox and delivery rows; do not delete committed deliveries or decrement epoch counters. Reverting application code must leave schema backward-compatible. Destructive cleanup requires separate approval.
+- Rollback: stop allocator worker first; retain outbox and delivery rows; do not delete committed deliveries or alter historical binding epochs. Reverting application code must leave schema backward-compatible. Destructive cleanup requires separate approval.
 
 ## 7. Protocol and event alignment
 
@@ -173,7 +173,7 @@ Every test must assert both API result and durable database state.
 - [ ] Platform request idempotency fixed and tested.
 - [ ] Outbox acceptance and worker lifecycle durable across crashes.
 - [ ] Candidate selection ignores capability matching as instructed.
-- [ ] Epoch counter is monotonic and separate from actual binding fields.
+- [ ] Provisional queued deliveries carry epoch 1; actual execution binding fields remain NULL until claim.
 - [ ] Queued delivery remains provisional; claim remains binding linearization point.
 - [ ] Release, claim, allocation and reallocation races pass.
 - [ ] C3, uncertainty and 4 MiB constraints remain intact.
