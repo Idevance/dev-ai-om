@@ -1169,6 +1169,8 @@ These are representable cross-reference combinations at the database layer. They
 
 **Disposition:** static DDL/source/test-source audit only. No tests were executed, no mismatched row was inserted, and no source/schema/API code was changed. No implementation is authorized by this audit update.
 
+- Independent review scope registered as [DEV-REVIEW-015 §48 — ACP-06 Checkpoint cross-scope integrity](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); awaiting a separate review client. Runtime reproduction remains prohibited under current authorization.
+
 
 ### Integration same-tenant cross-Project relationship reconciliation — 2026-12-14
 
