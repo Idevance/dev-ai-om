@@ -53,21 +53,18 @@ The following are **future service-extraction slots**, not evidence of current i
 
 Do not implement these future slots until service boundaries, repository ownership and API/event contracts are separately approved.
 
-## 4. Required protocol specifications
+## 4. Protocol ID allocation and future discovery
 
-The following are registry slots. Create one detailed specification per independently versioned communication boundary. Do not combine unrelated lifecycles into one vague "platform API" document.
+Do not create a broad umbrella protocol when distinct independently versioned interactions exist. Allocate one stable Protocol ID per communication boundary and lifecycle. The detailed records above are the current verified first-pass inventory.
 
-| Protocol ID (provisional) | Boundary | Contract to document | Status |
-|---|---|---|---|
-| IVP-APP-KB-001 | AI-PM ↔ KB | Knowledge document/revision commands and queries; publication result and evidence references | Draft slot; exact API TBD |
-| IVP-APP-PC-001 | AI-PM ↔ PC | Product cognition object/proposal/revision commands and queries | Draft slot; exact API TBD |
-| IVP-APP-PROJC-001 | AI-PM ↔ ProjC | Repository/module/evidence commands and queries | Draft slot; exact API TBD |
-| IVP-SEM-RUNNER-001 | SEM ↔ Runner | Submit/claim/heartbeat/cancel/result/attempt evidence lifecycle | Draft slot; inspect current implementation before schema |
-| IVP-APP-REQUIREMENT-001 | AI-PM ↔ Requirement | Requirement create/read/revise/state transition contract | Draft slot; V1 design required |
-| IVP-PC-PROJC-001 | PC ↔ ProjC | Cross-domain Feature/Module relationship proposal and confirmation reference | Draft slot; single relationship owner must be specified |
-| IVP-KB-CONTEXT-001 | KB ↔ context/retrieval consumers | Evidence and published-revision retrieval contract | Draft slot; distinguish KB authority from retrieval composition |
+For any newly discovered boundary:
+1. identify provider, consumer(s), owner and repository/process boundary;
+2. inspect current code and existing schemas before assigning a Protocol ID;
+3. create a detailed central specification from the protocol template;
+4. link provider-owned machine-readable schemas and conformance tests;
+5. mark unknowns explicitly and retain Draft/Inventory status until reviewed.
 
-IDs are provisional registry identifiers until their individual specifications are created and approved. If source inspection shows multiple distinct contracts on one boundary, split them into separate protocol documents.
+Future standalone KB, PC, ProjC and Requirement services are tracked separately in §3. Do not treat those future slots as existing APIs. SEM Runner identity and data channel are separate contracts; do not merge them into one generic Runner protocol.
 
 ## 5. Protocol status meanings
 
