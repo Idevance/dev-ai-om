@@ -10,6 +10,16 @@ This directory is the discoverable, canonical registry for communication contrac
 
 Every independently running program that communicates with another program must have its communication contract documented here before the integration is treated as implementation-ready. The protocol is not merely an endpoint list: it must be detailed enough for two teams to implement independently, test interoperability and diagnose production behavior without relying on undocumented assumptions or source-code archaeology.
 
+## Detailed protocol records
+
+- [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM backend HTTP API and frontend consumer inventory.
+- [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) — AI-PM ↔ SEM execution message contract.
+- [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md) — Runner enrollment, proof-of-possession and key rotation.
+- [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md) — Runner delivery, heartbeat, resource and process observations; draft conflict recorded.
+- [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md) — external Agent ↔ MCP gateway capabilities and identity boundary.
+- [IVP-ARTIFACT-API-001](IVP-ARTIFACT-API-001.md) — Artifact Service REST API and operation status.
+- [IVP-LMMS-SERVICE-APIS-001](IVP-LMMS-SERVICE-APIS-001.md) — LMMS service API inventory and child protocol links.
+
 ## Navigation
 
 - [Protocol authoring standard](PROTOCOL-AUTHORING-STANDARD.md) — mandatory content and lifecycle for every protocol.
