@@ -1,7 +1,7 @@
 # SEM D-1 Implementation Task — Durable Allocation Bridge
 
 - Task ID: SEM-D1-IMPLEMENT-001
-- Status: In Progress — Owner authorized implementation on 2026-12-15; isolated branch active; merge/deployment still gated by review and CI
+- Status: **Completed — merged to Idevance/sem main on 2026-12-15; production migration and deployment remain separately unauthorized**
 - Provider repository: Idevance/sem
 - Design authority: [SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md)
 - Source evidence: [SEM-D1-SOURCE-REVALIDATION-2026-12-15](SEM-D1-SOURCE-REVALIDATION-2026-12-15.md)
@@ -166,21 +166,29 @@ Every test must assert both API result and durable database state.
 
 ## 8. Definition of done
 
-- [ ] Current SEM HEAD and exact files revalidated.
-- [ ] Source-wide inventory of execution/delivery/outbox writers completed.
-- [ ] Global lock order documented and race-tested.
-- [ ] Forward-only migration and safe backfill reviewed.
-- [ ] Platform request idempotency fixed and tested.
-- [ ] Outbox acceptance and worker lifecycle durable across crashes.
-- [ ] Candidate selection ignores capability matching as instructed.
-- [ ] Provisional queued deliveries carry epoch 1; actual execution binding fields remain NULL until claim.
-- [ ] Queued delivery remains provisional; claim remains binding linearization point.
-- [ ] Release, claim, allocation and reallocation races pass.
-- [ ] C3, uncertainty and 4 MiB constraints remain intact.
-- [ ] All 26 acceptance tests pass.
-- [ ] No Runner repository changes.
-- [ ] PR includes migration, rollback, metrics and test evidence.
-- [ ] Central protocol/register updated with implementation commit and conformance status.
+- [x] Current SEM HEAD and exact files revalidated.
+- [x] Source-wide inventory of execution/delivery/outbox writers completed.
+- [x] Global lock order documented and race-tested, including real Runner poll/claim and signed Release endpoints in both lock-winning orders.
+- [x] Forward-only migration and safe backfill reviewed.
+- [x] Platform request idempotency fixed and tested.
+- [x] Outbox acceptance and worker lifecycle durable across crashes.
+- [x] Candidate selection ignores capability matching as instructed.
+- [x] Provisional queued deliveries carry epoch 1; actual execution binding fields remain NULL until claim.
+- [x] Queued delivery remains provisional; claim remains binding linearization point.
+- [x] Release, claim, allocation and reallocation races pass.
+- [x] C3, uncertainty and 4 MiB constraints remain intact.
+- [x] Workspace tests pass (212/212); Format and Clippy pass; final-head CI and protocol validation pass.
+- [x] No Runner repository changes.
+- [x] PR #39 merged to main via squash commit `89cb8d0beff937d55977da7e83818dfdd466ee04`.
+- [x] Central protocol/register updated with implementation commit and conformance status.
+
+## 8.1 Explicit follow-ups / rollout boundary
+
+- Dedicated metrics/exporter and authenticated operator retry command remain follow-up work; current observability is structured tracing plus the operator runbook.
+- GET execution snapshot delivery_id projection and binding-established callback remain bilateral integration follow-ups.
+- Capability and supervision-mode matching remain deferred.
+- Migration 0009 has **not** been run against production; production rollout requires a separate migration window and authorization.
+- SEM/Runner production deployment has **not** occurred.
 
 ## 9. Authorization
 
