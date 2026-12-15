@@ -154,7 +154,12 @@ Only after WP-MCP-1..4 are reviewed:
 - verify Runner never handles Task body or business results;
 - create end-to-end conformance tests.
 
-## 7. Explicit non-actions
+## 7. Follow-up documentation changes
+
+- Updated `Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md` so T3 `smark_get_task` accepts `task_id` only and uses the existing AI-PM `GET /v1/pm/tasks/{task_id}` detail face with server-side tenant/project visibility checks. The narrower legacy MCP helper is explicitly not the T3 upstream.
+- Updated central `IVP-MCP-AGENT-001.md` with the same proposed taskId-only selector and authorization semantics. Both remain Proposed; no implementation authorization is implied.
+
+## 8. Explicit non-actions
 
 - No source code changed in Idevance/mcp, Idevance/ai-pm, Idevance/sem or either Runner.
 - No MCP endpoint was contacted at runtime; this is a source/document audit only.
@@ -163,7 +168,7 @@ Only after WP-MCP-1..4 are reviewed:
 - No OpenCode CLI or desktop launch integration was implemented.
 - No protocol was marked Approved or Active.
 
-## 8. Evidence index
+## 9. Evidence index
 
 - Idevance/mcp/README.md: repository purpose, design-only status, no implementation code.
 - Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md: proposed T3/T4/T5/T6/T7/T9; T3 project_id + task_ref; G-1/G-3 dependencies.
