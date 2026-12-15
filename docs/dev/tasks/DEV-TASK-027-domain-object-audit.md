@@ -1169,7 +1169,16 @@ These are representable cross-reference combinations at the database layer. They
 
 **Disposition:** static DDL/source/test-source audit only. No tests were executed, no mismatched row was inserted, and no source/schema/API code was changed. No implementation is authorized by this audit update.
 
-- Independent review scope registered as [DEV-REVIEW-015 §48 — ACP-06 Checkpoint cross-scope integrity](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); awaiting a separate review client. Runtime reproduction remains prohibited under current authorization.
+- Independent adversarial review of the Checkpoint registration gap completed under [DEV-REVIEW-015 §48](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); result: [§48 ACP-06 Checkpoint Cross-Scope Integrity Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-acp06-checkpoint-cross-scope-integrity-independent-review-result-2026-12-15.md). The Confirmed Checkpoint registration gap stands with no factual error (9/9 pins match at `44bd2be6`); four calibrations registered: the row's own tenant/project pair is always self-coherent (cross-Tenant representable only in Task/Run references given known IDs), the caller needs no relation to the foreign Project, consumption delivers caller-controlled `file_path`/`content_hash` via the live inline `run_id`-only reader (`worker_command.rs:130-136`) with `(run_id, content_hash)` idempotency slot-squatting and audit misattribution, and `latest_for_run` is production-dead at this baseline so a fix must cover the inline copy. Bounded severity P2; runtime exploitability NOT VERIFIED.
+
+
+## Independent review closure — ACP-06 Checkpoint cross-scope integrity (2026-12-15)
+
+- [x] §48 independent adversarial review completed and pushed to `dev-ai-om/main`; result commit `aad2386` (result blob `a74f1d06`), §48 status commit `162d5e8`, Reports README commit `b1dbd7a`.
+- [x] All 9 request-pinned AI-PM blobs verified MATCH at `44bd2be6`; every hop of `pm_report_checkpoint` → `authorize` → `report_checkpoint` → `register_checkpoint` traced at source, plus the full reader inventory (`worker_command.rs:130-136` live; `acp06_07.rs:127-140` zero production callers).
+- [x] Normal Interaction → Response → Worker Command → Delivery → Continuation chain independently confirmed as deriving all child IDs from locked, Project-scoped Interactions — the checkpoint gap is not generalizable to other ACP child relations.
+- [x] `grant_execution_authorization`'s optional Interaction ID confirmed without a reachable public mismatch caller (REST route derives Project from the tenant-scoped Run row and passes `None`); retained as defense-in-depth review item only.
+- [x] Runtime reproduction remains prohibited and NOT VERIFIED; no tests, services or databases were used and no remediation is authorized by §48.
 
 
 ### Integration same-tenant cross-Project relationship reconciliation — 2026-12-14
