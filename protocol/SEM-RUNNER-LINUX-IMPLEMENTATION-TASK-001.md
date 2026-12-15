@@ -126,3 +126,12 @@ Excluded:
 ## 8. Authorization boundary
 
 This is a **task proposal, not implementation authorization**. The Linux repository owner must explicitly authorize L0–L5 before code work begins. It does not authorize production enrollment, channel enablement, TLS deployment, production secrets, migration, or rollout.
+
+
+## 7. Owner decision amendment — concurrent isolated executions (2026-12-16)
+
+The single-execution-slot restriction in §2 item 10 is superseded by [DEV-DECISION-008](../docs/dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). Linux Runner is required by the target contract to supervise multiple independent executions concurrently when SEM admission reservations permit.
+
+The supervisor must maintain independent cgroup/process containment, Harness Session, execution Workspace, Worktree/branch mapping, delivery journal, lifecycle/recovery state, and resource accounting per Run+Generation. Release, termination, crash, uncertainty, or cleanup for one execution MUST NOT release, mutate, or terminate another execution. Resource telemetry and capacity reservations are Computer-wide and must prevent oversubscription. Stale/unknown telemetry blocks new admission only.
+
+This is a target-contract amendment, not evidence that the current Linux implementation supports parallel execution. Exact HTTP V1 telemetry/reservation representation remains subject to SEM provider contract reconciliation. No source change or production enablement is authorized by this amendment.
