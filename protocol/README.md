@@ -19,6 +19,7 @@ Every independently running program that communicates with another program must 
 - [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md) — external Agent ↔ MCP gateway capabilities and identity boundary.
 - [IVP-ARTIFACT-API-001](IVP-ARTIFACT-API-001.md) — Artifact Service REST API and operation status.
 - [IVP-LMMS-SERVICE-APIS-001](IVP-LMMS-SERVICE-APIS-001.md) — LMMS service API inventory.
+- [IVP-LMMS-GATEWAY-001](IVP-LMMS-GATEWAY-001.md) — API Gateway public entrypoint; route contract incomplete.
 - [IVP-LMMS-IAM-001](IVP-LMMS-IAM-001.md) — IAM API.
 - [IVP-LMMS-TOKEN-001](IVP-LMMS-TOKEN-001.md) — Token Service API.
 - [IVP-LMMS-FILE-001](IVP-LMMS-FILE-001.md) — File Service API.
