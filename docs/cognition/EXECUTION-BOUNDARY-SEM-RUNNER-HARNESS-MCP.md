@@ -77,42 +77,52 @@ The DLV-SEM-02 question must also be reframed: determine which SEM-originated ex
 
 No source fix, migration, PR merge, release or deployment is authorized by this architecture record.
 
-## Owner reaffirmation: TaskId-only Harness bootstrap (2026-12-15)
+## Owner clarification: Harness Bootstrap Prompt and Session lifecycle (2026-12-15)
 
-This section is an explicit owner reaffirmation and clarification of the execution boundary above. It is mandatory for all new design, implementation, review and conformance work.
+This section clarifies the Runner-to-Harness startup handoff. It does not change SEM wire fields, AI-PM authorization, MCP business semantics, or the prohibition on Runner-mediated Task delivery.
 
-**Runner is only a Harness launcher and local process supervisor. Runner is not the primary Prompt/Task delivery entry point and is not part of the business execution loop.**
+**Runner is a Harness launcher and local process supervisor. It is not the business Task/Prompt delivery entry point.** A narrow, explicit exception exists for a Runner-authored **Bootstrap Prompt**: a control instruction that tells the Harness how to retrieve its Task through `idevance-mcp`. This is not the Task's business Prompt or Task body.
 
-The required flow is:
+### Required flow
 
 ```text
 AI-PM creates/authorizes Task and exposes it through idevance-mcp
         |
 SEM dispatches infrastructure execution to Runner
         |
-Runner validates local admission and launches the selected Harness
-        |  minimal bootstrap: taskId + approved non-secret launch metadata
+Runner checks whether the selected Harness runtime/server is available
+        |  start it only if unavailable
         v
-Harness starts (first target: OpenCode CLI and desktop)
+Runner requests a NEW Harness Session for this Task
         |
-Harness calls idevance-mcp with taskId
-        |  retrieves Task + authorized context
+Runner submits a Bootstrap Prompt to that new Session
+        |  taskId + fixed retrieval/execution instruction
         v
-Harness performs the work and uses idevance-mcp for progress/results
+Harness Session calls idevance-mcp with taskId
+        |  retrieves Task + authorized context directly
+        v
+Harness performs work and uses MCP for progress/results
         |
 MCP / AI-PM own business-facing submission and Task/Delivery lifecycle
+
+Runner remains responsible only for local process/session-launch infrastructure
+observation and Harness process supervision; it does not join the business workflow.
 ```
 
 ### Mandatory rules
 
-1. **TaskId-only bootstrap:** Runner passes the `taskId` and only the minimum non-secret metadata required to launch/configure the selected Harness. It MUST NOT inject or forward the full Task, business Prompt, Task context, instructions, or result payload as the primary execution input.
-2. **MCP is the Task access path:** Once launched, the Harness MUST retrieve the Task and authorized context itself through `idevance-mcp` using `taskId`. The Harness continues to use MCP for applicable progress reporting, tool capabilities and result submission.
-3. **Runner exits the business workflow after launch:** Runner does not fetch Task details, interpret Task content, construct prompts, plan or reason, orchestrate tools, make business retry decisions, report business progress, or submit results. It only supervises the local Harness process and reports infrastructure/process facts to SEM.
-4. **No hidden prompt relay:** Do not route the Task body through Runner argv, stdin, environment variables, temporary files, DPAPI inboxes, local journals, logs or another Runner-managed side channel as a substitute for Harness-to-MCP retrieval.
-5. **OpenCode is the first Harness target:** Initial adapter work targets OpenCode, considering both CLI and desktop forms. The Runner contract remains Harness-neutral and replaceable; do not encode OpenCode session or business-task semantics into Runner's domain model.
-6. **Protocol fields must be explicit:** The current SEM delivery contract's `prompt.content_type/body` does not, by itself, define the required `taskId` bootstrap contract. Do not silently reinterpret prompt body as taskId, invent a field, or change provider-owned semantics. A coordinated protocol amendment must define the task reference, authorization binding, bootstrap metadata, compatibility and conformance before implementation relies on it.
-7. **No execution authority transfer:** A taskId is a selector, not authorization. MCP/AI-PM must independently authenticate and authorize the Harness caller for the requested Task and context. Runner's SEM identity must not be reused as the Harness business identity.
+1. **Bootstrap Prompt is permitted and narrowly defined.** Runner MUST construct and submit a Bootstrap Prompt to the newly created Harness Session. It may contain the `taskId`, a fixed instruction to retrieve that Task through `idevance-mcp`, and only minimum approved non-secret Harness startup metadata. It is not restricted to a bare `taskId` token or a taskId-only message.
+2. **Bootstrap Prompt is not business Task content.** Runner MUST NOT fetch, read, interpret, summarize, rewrite, plan from, or forward the Task body, business Prompt, Task context, acceptance criteria, business instructions, or result payload. It MUST NOT turn SEM's opaque delivery body into a Bootstrap Prompt or treat it as the business Prompt.
+3. **Harness process and Harness Session are distinct.** If the Harness runtime/server is already available, Runner reuses that runtime and requests a NEW Session for each Task. If it is unavailable, Runner starts it, verifies readiness, and then requests a NEW Session. An already-running Harness process or server is not a reason to reuse an earlier Task Session. Never inject a new Task into an unrelated or pre-existing session.
+4. **MCP is the only Task access path.** The Harness MUST retrieve the Task and authorized context itself through `idevance-mcp` using `taskId`. It continues to use MCP for applicable progress reporting, tool capabilities and result submission.
+5. **Runner exits the business workflow after bootstrap submission.** Runner does not fetch Task details, interpret Task content, reason, plan, orchestrate tools, make business retry decisions, report business progress, inspect business output, or submit results. It supervises local Harness process lifecycle and reports infrastructure/process facts only. A successful Session creation or Bootstrap Prompt queue acknowledgement is not Task completion or result acceptance.
+6. **No hidden prompt relay.** Do not route the Task body through Runner argv, stdin, environment variables, temporary files, DPAPI inboxes, local journals, logs or another Runner-managed side channel as a substitute for Harness-to-MCP retrieval. The Bootstrap Prompt itself may be submitted through the Harness's supported Session API/CLI input surface; this narrow control-plane operation does not authorize relaying business Task content.
+7. **Protocol fields must be explicit.** The source and semantics of `taskId` in the SEM-to-Runner delivery remain governed by the approved SEM/Runner protocol. The current SEM delivery `prompt.content_type/body` does not, by itself, define that mapping. Do not silently reinterpret its body, invent a field, or change provider-owned semantics. A coordinated protocol amendment is required before implementation relies on a new wire field or mapping.
+8. **No execution authority transfer.** A taskId is a selector, not authorization. MCP/AI-PM must independently authenticate and authorize the Harness caller for the requested Task and context. Runner's SEM identity must not be reused as the Harness business identity.
+9. **Harness-neutral Runner model.** OpenCode is the first Harness target, considering CLI and desktop. Its private Session IDs, server internals, or API shapes belong inside a replaceable Harness adapter; they must not become Runner business-domain concepts.
 
 ### Consequence for existing Windows Runner work
 
-The previously implemented DPAPI opaque PromptBody inbox and protected-envelope-to-Supervisor handoff are not the target architecture for business Task execution. They must not be extended into a profile-specific Prompt consumer. Treat that path as superseded for this purpose; retain or remove existing code only through a separately reviewed bounded change. The next design step is to define the SEM-to-Runner task reference and the Runner-to-Harness taskId bootstrap contract, then implement the OpenCode launcher adapter. No protocol wire change is authorized merely by this clarification.
+The previously implemented DPAPI opaque PromptBody inbox and protected-envelope-to-Supervisor handoff are not the target architecture for business Task execution. They MUST NOT be extended into a PromptBody consumer or used to relay Task content. Retain/remove decisions for that legacy mechanics require a separately reviewed bounded change.
+
+The next implementation gates are: (a) define the SEM-to-Runner Task reference mapping through the owning protocol, (b) validate the Harness Bootstrap Prompt/Session adapter against the selected Harness version, and (c) prove Harness-to-`idevance-mcp` Task retrieval and caller authorization. This clarification does not authorize a SEM wire change or production rollout.
