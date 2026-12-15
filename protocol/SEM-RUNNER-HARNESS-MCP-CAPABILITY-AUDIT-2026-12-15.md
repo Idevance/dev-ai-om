@@ -205,3 +205,10 @@ Only after WP-MCP-1..4 are reviewed:
 - Idevance/ai-pm/apps/pm-api/src/support.rs: require_task_project resolves Task project and enforces project visibility.
 - Idevance/ai-pm/apps/pm-api/src/auth.rs: LMMS bearer and CPK authentication channels; CPK restricted to /mcp.
 - Idevance/ai-pm/docs/e2e-spec/16-p0-06-playwright-spec-v1.md: result-return MCP path previously recorded as not implemented for the relevant V1 E2E case; reconcile against current source before claiming a live end-to-end deployment.
+
+
+## 10. Follow-up: independent implementation-branch review (2026-12-15)
+
+The implementation branch was subsequently reviewed directly, not inferred from `main`. The source review confirms a Rust bootstrap shell exists, but the MCP Streamable HTTP endpoint, auth edge, Host/authority validation, body/protocol limits, capability registry, and business adapters are not implemented. The rmcp dependency is present but not wired. The current compare is diverged (19 ahead / 5 behind), while the pause record's 16/0 comparison was a historical 2026-12-07 snapshot. PR #10 remains open/Draft and the owner pause remains in force.
+
+Independent review: [SMARK-MCP Phase 2 Gateway Shell Independent Review](SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md). Verdict: bootstrap implementation verified; Phase 2 acceptance not met; implementation remains paused. No code, branch ref, PR state, credential, or deployment was changed.
