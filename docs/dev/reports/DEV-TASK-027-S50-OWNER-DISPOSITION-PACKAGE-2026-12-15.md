@@ -5,24 +5,24 @@
 - 权威审查结果：[DEV-REVIEW-015 §50 独立审查结果](../reviews/DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md)
 - 作者审计：[Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md)
 - 适用源基线：AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`；artifact-service `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`；SEM `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`
-- 当前治理状态：仅供 Owner 裁决；不构成严重度最终批准、修复授权、Task 激活或实施许可。
+- Owner 裁决状态：**已接受严重度校准（2026-12-15）**；不构成安全设计任务激活、修复授权或实施许可。
 
-## 1. 建议 Owner 裁决
+## 1. Owner 已接受的严重度裁决
 
-| 发现 | 独立审查结论 | 建议严重度 | 建议裁决 | 裁决边界 |
+| 发现 | 独立审查结论 | 建议严重度 | Owner 裁决 | 裁决边界 |
 |---|---|---:|---|---|
-| DELG-01 签发台账与撤销生命周期缺失 | CONFIRMED（后果表述收窄） | P2 | 确认 P2 候选 | 无签发持久化台账；AS 撤销 checker 未接生产请求路径。不能将故障后果表述为任意 AI-PM 故障下 AS 永远接受写入；已有 token 的接受窗口受 exp 与 JWKS cache 规则约束。 |
+| DELG-01 签发台账与撤销生命周期缺失 | CONFIRMED（后果表述收窄） | P2 | **接受：P2** | 无签发持久化台账；AS 撤销 checker 未接生产请求路径。不能将故障后果表述为任意 AI-PM 故障下 AS 永远接受写入；已有 token 的接受窗口受 exp 与 JWKS cache 规则约束。 |
 | DELG-02 生产 adapter 未接入持久化 signer | CONFIRMED（装配路径纠正） | P2 | 确认 P2 候选 | 实际生产 adapter 直接构造 Rs256Signer；ArtifactGateway 的共享 signer hook 不在该 adapter 的真实装配链中。生产环境是否启用该 adapter 仍 NOT VERIFIED。 |
-| DELG-03 用户 JWT 严格 audience / purpose-presence gate | NARROWED | P3 | 确认 P3 候选，并保留与既有 P0-02 的关联 | 已有 human/service/ct/channel 防线；仍缺严格 aud 校验与 purpose 必须显式存在的门槛。真实 token 组合和可利用性 NOT VERIFIED；本节不重新定级既有 P0-02。 |
-| DELG-04 Action 词表、路由与字节面分离 | NARROWED | P3 | 确认 P3 候选 | 15 个词表项中 3 项无当前 SDK mint path 且无 AS route；不能称为 3/15 个可签发动作。LMMS file-service 的 resource-token、tenant/object scope 与 F-24 信任条件 NOT VERIFIED。 |
+| DELG-03 用户 JWT 严格 audience / purpose-presence gate | NARROWED | P3 | **接受：P3**；保留与既有 P0-02 的关联 | 已有 human/service/ct/channel 防线；仍缺严格 aud 校验与 purpose 必须显式存在的门槛。真实 token 组合和可利用性 NOT VERIFIED；本节不重新定级既有 P0-02。 |
+| DELG-04 Action 词表、路由与字节面分离 | NARROWED | P3 | **接受：P3** | 15 个词表项中 3 项无当前 SDK mint path 且无 AS route；不能称为 3/15 个可签发动作。LMMS file-service 的 resource-token、tenant/object scope 与 F-24 信任条件 NOT VERIFIED。 |
 | DELG-05 发布跨服务非原子与缺少自动恢复 | NARROWED | P3 | 确认 P3 候选 | commit_version / set_current_version 是两个请求，当前调用未使用 CAS；缺自动补偿/程序化 reconciliation，但已有人工对账提示。两个请求 jti 不同、delegation_id 相同。 |
 
-**建议的统一处置：**确认 DELG-01/02 为 P2 候选、DELG-03/04/05 为 P3 候选；保持所有发现为“已确认的源码级审计结果、尚未修复”。若 Owner 认可该校准，后续应另行决定是否启动安全设计工作；不得将本包视为 DEV-TASK-020 激活或任何代码修复授权。
+**Owner 决定（2026-12-15）：接受上述严重度校准。** DELG-01/02 正式按 P2 记录；DELG-03/04/05 正式按 P3 记录。所有发现仍是源码级审计结论，尚未修复；运行时仍 NOT VERIFIED。该决定只批准严重度，不批准安全设计任务、Task 激活或任何代码修复。
 
-## 2. Owner 需要明确的裁决项
+## 2. 尚待另行决定的治理事项
 
-1. 是否接受上表的严重度校准：DELG-01/02 = P2，DELG-03/04/05 = P3。
-2. 是否将 DELG-01/02 作为需要优先进入安全设计闭环的控制面缺口；若是，另行明确设计任务的激活范围和授权，不从本次裁决自动推导。
+1. **已完成：**Owner 已接受严重度校准（DELG-01/02 = P2；DELG-03/04/05 = P3）。
+2. 是否将 DELG-01/02 作为优先进入安全设计闭环的控制面缺口；如是，需另行明确设计任务的范围、Owner 和授权。
 3. 是否将 DELG-03 与既有 P0-02 用户 JWT audience 问题保持关联跟踪，而不在 §50 重复创建或重新定级。
 4. 对新增观察（artifact-service `REMAINING-BLOCKERS.md` 中 V10 “零生产调用点”文字过期）是否仅登记为文档漂移，还是由其仓库 Owner 单独安排文档维护。当前 DEV-TASK-027 授权不允许修改 artifact-service。
 
@@ -42,7 +42,7 @@
 ## 4. 授权与后续门槛
 
 - §50 独立审查已完成；DEV-TASK-027 仍为 **In Progress / Authorized（固定基线只读审计 + dev-ai-om 文档写入）**。
-- 本包只记录建议，不写入 Owner 决策，不代替 Owner 确认。
+- 本包记录的严重度校准已获 Owner 明确接受；其他治理事项仍待另行决定。
 - 不激活 DEV-TASK-020、DEV-TASK-031、DEV-TASK-036 或任何其他 Task。
 - 不修改 AI-PM、artifact-service、SEM 实施仓库；不修改 Schema、Migration、API、协议或运行配置。
 - 不执行测试、服务、数据库或 runtime repro；不创建实施 PR。
