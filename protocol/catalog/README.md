@@ -17,7 +17,30 @@ This catalog makes communication relationships discoverable across repositories.
 | Requirement | Requirement lifecycle | AI-PM/application, planning/orchestration and possibly SEM | New V1 contract; design required |
 | AI-PM/application | User-facing workflow and orchestration | All relevant domain services | Current integration paths must be inventoried; target contracts TBD |
 
-## 2. Required protocol specifications
+## 2. Detailed protocol records
+
+| Protocol ID | Boundary | Central detailed record | Current status |
+|---|---|---|---|
+| IVP-AI-PM-HTTP-001 | AI-PM backend ↔ Frontend/MCP consumers | [AI-PM HTTP API inventory](../IVP-AI-PM-HTTP-001.md) | Existing API; route-level extraction pending |
+| IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Platform–SEM execution message protocol](../IVP-SEM-PLATFORM-001.md) | Draft; bilateral review pending |
+| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner enrollment and identity](../IVP-SEM-RUNNER-IDENTITY-001.md) | Draft; transport gate remains |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner data/execution channel](../IVP-SEM-RUNNER-DATA-001.md) | Draft; transport mismatch unresolved |
+| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
+| IVP-ARTIFACT-API-001 | AI-PM/platform clients ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | Approved OpenAPI; partial implementation/P0 gates |
+| IVP-LMMS-SERVICE-APIS-001 | Idevance consumers ↔ LMMS services | [LMMS API inventory](../IVP-LMMS-SERVICE-APIS-001.md) | Existing OpenAPI inventory; child extraction pending |
+
+### LMMS child protocol slots
+
+| Protocol ID | Service | Source schema | Status |
+|---|---|---|---|
+| IVP-LMMS-GATEWAY-001 | API Gateway | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-IAM-001 | IAM Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-TOKEN-001 | Token Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-FILE-001 | File Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-AUDIT-001 | Audit Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-NOTIFICATION-001 | Notification Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | Existing schema; central detail pending |
+
+## 3. Required protocol specifications
 
 The following are registry slots. Create one detailed specification per independently versioned communication boundary. Do not combine unrelated lifecycles into one vague "platform API" document.
 
@@ -33,7 +56,7 @@ The following are registry slots. Create one detailed specification per independ
 
 IDs are provisional registry identifiers until their individual specifications are created and approved. If source inspection shows multiple distinct contracts on one boundary, split them into separate protocol documents.
 
-## 3. Protocol status meanings
+## 4. Protocol status meanings
 
 - **Inventory slot**: expected communication boundary identified; exact existing implementation not yet verified.
 - **Draft**: protocol shape being authored; not for implementation assumptions.
@@ -43,7 +66,7 @@ IDs are provisional registry identifiers until their individual specifications a
 - **Deprecated**: replacement exists; old contract remains supported during its stated window.
 - **Retired**: no supported consumers remain; historical specification retained.
 
-## 4. Repository discovery requirement
+## 5. Repository discovery requirement
 
 Every participating repository must:
 - Link this catalog from its root README and root `AGENTS.md`.
