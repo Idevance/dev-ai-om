@@ -3,7 +3,7 @@
 - 日期：2026-12-15
 - 用途：提交 §50 独立对抗审查后的严重度与后续治理裁决
 - 权威审查结果：[DEV-REVIEW-015 §50 独立审查结果](../reviews/DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md)
-- 作者审计：[Artifact Delegation Lifecycle Audit](../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md)
+- 作者审计：[Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md)
 - 适用源基线：AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`；artifact-service `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c`；SEM `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b`
 - 当前治理状态：仅供 Owner 裁决；不构成严重度最终批准、修复授权、Task 激活或实施许可。
 
