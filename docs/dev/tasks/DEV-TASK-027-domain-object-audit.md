@@ -2029,3 +2029,23 @@ Representative results:
 - Task request optional/null/default behavior, Analysis Report additive fields, KB/PC/ProjC/Cognition field parity and the remaining feature APIs are PARTIAL or NOT VERIFIED.
 
 This is a bounded representative comparison, not full DTO parity acceptance. No tests, builds, CI, services, HTTP calls, database or runtime were executed. The REST/SDK acceptance criterion remains **open**; DEV-TASK-027 remains **In Progress / Authorized**. No implementation or remediation is authorized.
+
+
+## Targeted audit progress — Run / KB / PC / ProjC / Cognition / Retrieval contract reconciliation, slice 4 (2026-12-15)
+
+Published [Run / KB / PC / ProjC / Cognition / Retrieval 前后端契约对照（Slice 4）](../../capabilities/audits/DEV-TASK-027-RUN-KB-PC-PROJC-COGNITION-RETRIEVAL-CONTRACT-AUDIT-SLICE-4-2026-12-15.md).
+
+Frozen source pair unchanged:
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3`.
+- Frontend: `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`.
+
+Results:
+- Run list/detail/events, waiting queue, project execution overview/events/agents, collaboration, execution-authorization GET, commands, continuation and commits routes all exist and their inspected wrappers match. **Correction to an initial suspicion:** execution-authorization GET is in `pm_execution.rs`; POST/DELETE write methods are in `pm_runs.rs`, and both routers are merged.
+- KB document list/detail/revision projections and the `empty` status fallback match frontend types.
+- PC/ProjC object list/detail and PC proposal list representative fields match. PC/ProjC decision request fields and routes match; the PC helper comment incorrectly describes approve as immediate publication, while backend and adjacent ProjC comment say publication occurs at report close.
+- Cognition current read/write DTOs match representative application row structures and handler responses.
+- Retrieval request and top-level response align, but frontend `ValidationCheck.reason?: string` omits backend serialized `null`; evidence/traversal frontend interfaces omit backend additive fields.
+- Run DTOs are duplicated in `execution.ts` and `execution-plans.ts`, with small declaration differences; no runtime failure is asserted.
+- Interaction response request matches; full output field matrix remains partial.
+
+This remains a representative static slice, not full REST/SDK acceptance. No tests/build/CI/services/HTTP/database/runtime were executed. The acceptance criterion remains **open**; DEV-TASK-027 remains **In Progress / Authorized**. No implementation or remediation is authorized.
