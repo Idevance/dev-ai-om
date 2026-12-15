@@ -2,10 +2,12 @@
 
 - Task: [SEM-D1-IMPLEMENT-001](SEM-D1-IMPLEMENTATION-TASK-001.md)
 - Architecture: [SEM-D1-ADR-001](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md)
-- Status: **In Progress — implementation authorized; PR/merge/deployment not yet complete**
+- Status: **In Progress — implementation and CI complete; draft PR #39 open; independent review/merge/deployment pending**
 - Repository: Idevance/sem
 - Base: 949bbc8be52f3fa682556af019ea30eaa7ec01c5
 - Branch: feat/sem-d1-delivery-allocation
+- Head: f6f666cab12a021dae2c0b853e4b43f1e7f8a38c
+- Draft PR: https://github.com/Idevance/sem/pull/39
 
 ## 1. Implemented on the isolated branch
 
@@ -20,7 +22,8 @@
 | Release race | Release transaction cancels the outbox before retracting queued delivery, using execution → outbox → delivery lock order | crates/sem-infrastructure/src/execution_api.rs |
 | Computer eligibility | Session validation and claim transaction now reject retired Computers, in addition to Runner/session/key checks | crates/sem-infrastructure/src/identity/data_api.rs |
 | Runtime lifecycle | Allocator worker starts only after HTTP listener binds and only when Runner channel mode is enabled | crates/sem-infrastructure/src/http.rs |
-| Tests | Added API idempotency/outbox/release assertions and allocator tests for provisional allocation, no candidate retry, pre-claim reallocation, concurrent workers and expired-lease recovery | crates/sem-infrastructure/tests/execution_api.rs; crates/sem-infrastructure/tests/execution_allocation.rs |
+| Tests | Added API idempotency/outbox/release assertions and allocator tests for provisional allocation, no-candidate retry, pre-claim reallocation, concurrent workers, C3 slot contention, expired-lease recovery, concurrent acceptance and legacy outbox/hash repair | crates/sem-infrastructure/tests/execution_api.rs; crates/sem-infrastructure/tests/execution_allocation.rs |
+| Review/runbook | Recorded source-wide production writer inventory and global lock-order reasoning; added operator read-only inspection, safe dead-item retry and rollback procedure | docs/reviews/SEM-D1-IMPLEMENTATION-REVIEW.md; docs/operations/SEM-D1-ALLOCATION-OUTBOX-RUNBOOK.md |
 
 ## 2. Contract decisions preserved
 
@@ -35,21 +38,31 @@
 
 ## 3. CI evidence
 
-- Commit 9b03e7b3943495fe7d23640353ab446406178ba0 passed GitHub Actions CI: Format, cargo test --workspace, and cargo clippy --workspace --all-targets -- -D warnings.
-- Expanded concurrency and lease-recovery tests were added in commit 4efc428f0d88ce66253b74abeaf9e2a52501c385. Its GitHub Actions run was pending at report creation; do not treat the expanded test suite as passed until that run completes successfully.
-- An earlier compile failure in http.rs (RunnerChannelState Arc moved into router before allocator startup) was fixed by cloning the Arc; the subsequent 9b03e7b run passed.
+GitHub Actions passed on final code head f6f666cab12a021dae2c0b853e4b43f1e7f8a38c (run 49491936753):
+- Format — success
+- cargo test --workspace — success
+- cargo clippy --workspace --all-targets -- -D warnings — success
 
-## 4. Remaining before completion
+The run includes the expanded acceptance tests for concurrent duplicate submissions, legacy Inbox hash backfill, outbox repair, release no-resurrection, same-execution worker races, Computer slot contention, provisional epoch semantics and expired lease recovery.
 
-- [ ] Expanded CI run for commit 4efc428f0d88ce66253b74abeaf9e2a52501c385 passes Format, full workspace tests and Clippy.
-- [ ] Review concurrency semantics and every execution/delivery/outbox writer against global lock order.
-- [ ] Add or explicitly split any remaining acceptance cases (release-vs-allocation race, C3 two-execution slot race, outbox crash/restart, 4 MiB boundary).
-- [ ] Confirm operator recovery procedure for dead outbox items and stale queued deliveries.
-- [ ] Review migration 0009 upgrade/backfill and runtime-role permissions.
-- [ ] Create PR with migration, rollback and CI evidence; obtain review before merge.
+## 4. PR and remaining review gates
+
+- [x] Isolated feature branch created from main 949bbc8be52f3fa682556af019ea30eaa7ec01c5.
+- [x] Migration 0009, allocator worker, idempotent acceptance, release fencing, claim-time Computer revalidation and tests implemented.
+- [x] Source-wide production writer inventory and lock-order review recorded.
+- [x] Operator runbook added.
+- [x] Final CI passed on the branch head.
+- [x] Draft PR #39 created: https://github.com/Idevance/sem/pull/39.
+- [ ] Independent code/schema review and PR approval.
+- [ ] Resolve PR mergeability and merge only after review.
 - [ ] Re-fetch remote main and PR head before any merge.
-- [ ] No deployment or production DB migration has been performed.
+- [ ] No production migration or deployment has been performed.
 
+Known follow-ups explicitly excluded from this bounded PR:
+- Dedicated metrics/exporter and authenticated operator retry command; current observability is structured tracing plus the outbox runbook.
+- GET execution snapshot currently returns delivery_id as NULL; binding callback/snapshot projection should be handled in the bilateral integration follow-up.
+- Binding-established callback delivery remains outside D-1; no event is emitted during provisional allocation.
+- Broader P0-07 immutable release-fence/sequencer design remains separate and is not claimed complete.
 ## 5. Authorization boundary
 
 Owner's go authorized the bounded SEM implementation task. It does not authorize deployment or production database migration. No Runner repositories, AI-PM repository, production secrets, deployment configuration or production database were changed.
