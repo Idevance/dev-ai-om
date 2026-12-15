@@ -9,6 +9,7 @@ This directory contains the central project-level architecture baselines and cro
 ## Related authoritative records
 
 - [Execution Boundary: SEM, Runner, Harness and MCP](../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md)
+- [AI-PM SEM Architecture Migration Review](../governance/reviews/AI-PM-SEM-ARCHITECTURE-MIGRATION-REVIEW-2026-12-16.md) — legacy SEM architecture reconciliation and protocol conflict disposition.
 - [DEV-DECISION-008 — Multi-Task Parallel Execution](../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md)
 - [Repository / Task Workspace Lifecycle Design V1](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
 - [Documentation Authority and Migration Policy](../governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
