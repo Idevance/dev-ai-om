@@ -138,3 +138,35 @@ No remediation is authorized by this report.
 ## 9. Boundary
 
 This is a bounded source/test-source audit at AI-PM `44bd2be6`. No implementation source, API, schema, migration, tests, CI, branch or PR was modified. No tests, services, database queries or runtime reproductions were executed. DEV-TASK-027 remains **In Progress / Authorized** for read-only audit and documentation only.
+
+
+## 10. Independent review reconciliation — DEV-REVIEW-015 §47
+
+**Review status: COMPLETED.** Independent result: [DEV-REVIEW-015 §47 Task Assignment / Executor Authorization Independent Review Result](../../dev/reviews/DEV-REVIEW-015-dev-task-027-task-assignment-executor-authorization-independent-review-result-2026-12-15.md), report commit `0c699d0`, result blob `359327b176b16000c04f9dc6aa293c6890b85502`. The review verified all 12 original audit-cited source blobs MATCH at AI-PM `44bd2be64838032f409708d817d80c7959c0ded3`, and confirmed all original TA-01 subclaims; no original subclaim was refuted.
+
+| Review dimension | Verdict | Reconciliation |
+|---|---|---|
+| Original source pins | **PASS** | 12/12 cited blobs and line ranges verified. |
+| Assignment producer inventory | **PASS** | Three distinct predicate sets: REST create/update = none; command CreateTask/batch import = Project Agent membership-only; TaskReady auto-resolver = strict qualification. Discovery writeback supplies `None`; TaskPlan does not create Tasks; MCP has no assignee write surface. |
+| Intended `assignee_id` semantics | **PARTIAL** | No written manual-assignment eligibility contract exists. However, D-2=A scheduling adjudication, Command Center authority, and AI Role scheduler attribution all treat `task.assignee_id` as the execution-subject reference. A display-only/business-only interpretation has no supporting contract evidence. The exact manual-assignment qualification policy remains an Owner product decision. |
+| TaskReady preassigned path | **PASS** | `(Some(id), _) => Some(id)` trusts the existing value and skips the stricter resolver. No written exception/qualification rule was found. |
+| Claim/execution identity binding | **PASS** | MCP binds lease to caller/device attribution, not assignee; SEM request payload contains no principal; no production path compares resolved Project executor to Task assignee. Model B `claim_once` has no production caller; SEM dispatch loop is production-wired. |
+| Schema and migrations | **PASS** | Task assignee FK only guarantees principal existence; `core.principal` has no tenant column; no later migration adds assignment-target constraints. |
+| Test-source coverage | **PASS** | Negative coverage absent for human/inactive/non-member/cross-Project assignees and preassigned bypass; resolver `is_active` also lacks a direct negative test. PA07-IMP-009 test fixtures demonstrate a membership-less `dev_agent` can pass the source-level claim gate (test source only; not executed). |
+| Severity | **P2** | Eligibility consistency and execution identity attribution gap; not privilege escalation or a confirmed cross-tenant/arbitrary-execution vulnerability. Runtime exploitability remains NOT VERIFIED. |
+
+### Material corrections and additions
+
+1. **Producer inventory completed:** command channel `CreateTask` / batch import uses `bootstrap.rs:435–448` membership-only `resolve_assignee`; it does not check principal kind, `is_active`, or capability. Discovery writeback writes `assignee_id: None`. TaskPlan materialization creates no Task and has no assignee writer. MCP tools expose no assignee write surface. There are three materially different producer predicate sets (none / membership-only / strict resolver).
+2. **Command Center and scheduling intent:** D-2=A adjudication says the scheduling decision writes `task.assignee_id`; Command Center identifies it as the authoritative execution-subject source; AI Role scheduling/busyness attribution also keys on it. The audit's earlier statement that a human assignee is not executable remains true at the Run kind gate, but must not be generalized into a documented business-vs-executor design contract. That distinction is not documented; current consumers predominantly treat the field as execution-subject authority.
+3. **Additional asymmetry:** `resolve_project_executor` itself does not check `core.principal.is_active`. This is an additional source-level qualification inconsistency, not evidence of unauthorized cross-tenant execution.
+4. **Execution channels sharpened:** MCP Model A lease identity is the caller/device, not Task assignee or necessarily the resolved Project executor; SEM dispatch is production-wired but its request payload contains no principal identity. Model B `claim_once` is not production-wired. The review also notes SEM-side dispatch implementation gaps from its separately pinned audit baseline; end-to-end execution behavior remains outside this source-only verification.
+5. **Test evidence addition:** resolver `is_active` has no direct inactive-Agent negative test. PA07-IMP-009 fixtures insert a bare `dev_agent` without Project Agent membership and exercise successful claim calls; this is test-source evidence, not a test execution or production reproduction.
+
+## 11. Reconciled disposition
+
+TA-01 is **CONFIRMED at source level with bounded severity P2**. The producer paths apply inconsistent assignee qualification, the preassigned TaskReady path bypasses the strict resolver, and the execution identity chain does not bind the actual claimant/SEM request to `task.assignee_id`. This is an eligibility-consistency and identity-attribution defect. It is not established as privilege escalation, cross-tenant access or arbitrary code execution; runtime exploitability remains **NOT VERIFIED**.
+
+The exact manual-assignment qualification contract remains an Owner product decision. Any future remediation must first decide whether all executable assignees must satisfy the strict active + same-Project Agent membership + capability predicate, and define the binding between Task assignee, Project executor, MCP lease identity and SEM execution identity. No remediation is authorized by this audit or §47 review.
+
+No implementation repository, schema, migration, API, test, branch or PR was modified. No tests, services or database operations were run. DEV-TASK-027 remains **In Progress / Authorized** for read-only audit and documentation only.
