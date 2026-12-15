@@ -140,3 +140,24 @@ Stop conditions remain:
 **RH-01: BLOCKED. RH-05: BLOCKED. Overall: BLOCKED.**
 
 This report records source facts and incompatibilities only. It does not amend any provider-owned wire contract, approve a grant design, authorize MCP implementation, or authorize a Runner adapter. Owner decisions must be recorded in the respective provider-owned protocols and then reflected in the central catalog and Runner bootstrap contract.
+
+
+## 7. Project owner working direction — 2026-12-15 (after source audit)
+
+After this source audit was recorded, the project owner authorized the following **working design direction for protocol drafting**:
+
+- RH-01: preserve SEM's no-Task-ID boundary. AI-PM issues an opaque `bootstrap_reference` bound server-side to one Task/Run/attempt/execution tuple. SEM transports it without interpretation; Runner forwards it unchanged to the Harness Bootstrap Prompt. Harness redeems it through MCP under a separate valid Delegated Execution Grant. The reference is a selector, not authorization.
+- RH-05: use an AI-PM-issued per-execution Delegated Execution Grant for unattended Harness execution, delivered through the two-stage Runner-bound bootstrap-ticket redemption flow. Keep human-attended interactive Agent credential pass-through as a separate caller class; do not apply it to unattended Harness.
+- The proposed Harness MCP read input becomes `smark_get_task({bootstrap_reference})`, subject to AI-PM/MCP API design and owner approval. Existing `smark_get_task({task_id})` remains, at most, a separate human-attended caller path.
+- The SEM `correlation_id` remains trace-only. The existing business Task title/description prompt body must be removed from the Runner-facing dispatch.
+
+This is project-owner authorization to draft a candidate design, **not** provider-owner ratification, a wire-contract amendment, implementation authorization, grant issuance, or permission to resume MCP Phase 2/3 or Runner adapter work.
+
+Updated owner-decision status:
+- RH-01A/RH-01B: proposed working baseline selected; AI-PM + SEM + Runner ratification and provider-owned schema updates remain blocking.
+- RH-05A/RH-05B: proposed working baseline selected; AI-PM + SEM + MCP ratification and AI-PM issuer/enforcement API design remain blocking.
+- RH-05C: remains BLOCKED until a non-production test Task, grant, model credential and acceptance path are approved.
+
+Detailed proposal: [IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md).
+
+**Disposition remains: RH-01 BLOCKED for implementation; RH-05 BLOCKED for implementation.** The working design is now explicit; upstream owner approval and implementation gates are not closed.
