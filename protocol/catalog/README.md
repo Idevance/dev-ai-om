@@ -1,7 +1,7 @@
 # Protocol Catalog
 
 - Status: **Initial inventory; protocol details not yet ratified**
-- Last updated: 2026-12-15 (SEM D-1 merged; Windows/Linux Runner implementation task charters created)
+- Last updated: 2026-12-15 (SEM D-1 merged; Runner↔Harness Bootstrap Draft registered; opaque reference/delegated grant working amendment proposed)
 
 This catalog makes communication relationships discoverable across repositories. A relationship listed here is not evidence that an API/event already exists or that its contract is approved.
 
@@ -32,7 +32,8 @@ This catalog makes communication relationships discoverable across repositories.
 | SMARK-MCP-PHASE2-REVIEW-001 | SMARK-MCP Phase 2 Gateway Shell independent implementation review | [Independent review report](../SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md) | Source review complete: Rust bootstrap exists, MCP transport/auth/Host/body/capability gates are not implemented; current branch diverged 19 ahead / 5 behind; Phase 2 remains paused pending explicit owner resume |
 | SEM-RUNNER-WINDOWS-IMPLEMENT-001 | SEM ↔ Windows Runner consumer implementation | [Windows Runner HTTP V1 implementation task](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) | In progress on Draft PR #13; Runner launches/supervises only, Harness fetches Task through idevance-mcp. MCP audit includes `feat/phase-2-gateway-shell`: Rust bootstrap exists, but Streamable HTTP/auth/capability registry/business adapters remain incomplete; branch paused at Gateway Bootstrap with PR #10 open/Draft. Prior DPAPI PromptBody consumer path is superseded for business execution; [progress](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md) · [MCP capability audit](../SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) |
 | SEM-RUNNER-LINUX-IMPLEMENT-001 | SEM ↔ Linux Runner consumer implementation | [Linux Runner HTTP V1 implementation task](../SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) | Proposed task charter; identity-only candidate re-review required; implementation not authorized |
-| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
+| IVP-RUNNER-HARNESS-BOOTSTRAP-001 | Runner → Harness | [Runner/Harness Bootstrap and Session launch](../IVP-RUNNER-HARNESS-BOOTSTRAP-001.md) · [opaque reference + delegated grant amendment proposal](../IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md) | Draft 0.1.0; fresh Session per execution; working direction replaces raw taskId with AI-PM opaque bootstrap_reference and per-execution Harness grant; provider-owner ratification pending |
+| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) · [Harness delegated-bootstrap amendment proposal](../IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md) | Proposed V1; human pass-through and unattended Harness delegated-grant caller classes separated; provider-owner ratification and implementation gaps remain |
 | IVP-ARTIFACT-API-001 | AI-PM/platform clients ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | Approved OpenAPI; partial implementation/P0 gates |
 | IVP-LMMS-SERVICE-APIS-001 | Idevance consumers ↔ LMMS services | [LMMS API inventory](../IVP-LMMS-SERVICE-APIS-001.md) | Existing OpenAPI inventory; child extraction pending |
 
