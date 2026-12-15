@@ -1884,6 +1884,16 @@ Source baseline: AI-PM master @ 44bd2be64838032f409708d817d80c7959c0ded3.
 - [x] Compare Run claimability's executor-kind predicate with active principal / Project Agent membership / capability qualification.
 - [x] Reconcile the Task assignee FK and Project Agent registry DDL; inspect relevant test sources without execution.
 - [x] Publish [Task Assignment / Executor Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASK-ASSIGNMENT-EXECUTOR-AUTHORIZATION-AUDIT-2026-12-14.md) with candidate finding TA-01 and explicit runtime limits.
-- [ ] Independent adversarial review under [DEV-REVIEW-015 §47](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md).
+- [x] Independent adversarial review of TA-01 completed under [DEV-REVIEW-015 §47](../reviews/DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md); result: [§47 Task Assignment / Executor Authorization Independent Review Result](../reviews/DEV-REVIEW-015-dev-task-027-task-assignment-executor-authorization-independent-review-result-2026-12-15.md). TA-01 confirmed, bounded severity P2; 12/12 original source pins match. Manual-assignment qualification policy remains an Owner product decision; runtime exploitability NOT VERIFIED.
 
 TA-01 is a candidate assignment-eligibility / execution-identity contract gap, not a confirmed cross-tenant or arbitrary-execution vulnerability. Intended semantics and full Runner/SEM binding must be independently adjudicated before severity or remediation is considered. No implementation or runtime authorization is implied.
+
+
+## Independent review closure — Task assignment / executor authorization (2026-12-15)
+
+- [x] §47 independent adversarial review completed and pushed to `dev-ai-om/main`; result commit `0c699d0`, §47 status commit `89771a9`, Reports README commit `c133559`.
+- [x] Reconciled the source audit with the independent result: producer predicates differ across REST (none), command channel (membership-only), and TaskReady auto-resolution (strict); preassigned TaskReady fast path skips the resolver; MCP/SEM execution identity is not bound to Task assignee.
+- [x] Updated [Task Assignment / Executor Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASK-ASSIGNMENT-EXECUTOR-AUTHORIZATION-AUDIT-2026-12-14.md) with the producer inventory, Command Center intent evidence, inactive executor-path asymmetry, test-source additions and bounded P2 disposition.
+- [x] Confirmed runtime exploitability remains NOT VERIFIED; no tests/services/database were run and no remediation was authorized.
+
+TA-01 is confirmed as a source-level eligibility-consistency and identity-attribution gap (P2), not a demonstrated privilege-escalation or cross-tenant vulnerability. The exact manual-assignment qualification contract remains an Owner product decision.
