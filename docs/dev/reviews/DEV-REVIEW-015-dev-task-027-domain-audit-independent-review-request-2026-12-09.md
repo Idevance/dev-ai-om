@@ -1103,7 +1103,7 @@ Original request package: independently review the author-side finding recorded 
 
 ## 50. 2026-12-15 Artifact delegation (LMMS 授权凭证) lifecycle — independent adversarial source review
 
-**Status: REQUEST PACKAGE ONLY — author audit completed, independent review NOT YET PERFORMED.** Author-side result: [DEV-TASK-027 Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) (commit `283445c`).
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md](DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md) (result blob `90330158`; report committed and corrected on 2026-12-15). Verdict: DELG-01/02 CONFIRMED; DELG-03/04/05 NARROWED; P2/P3 remain Owner-calibration candidates; runtime NOT VERIFIED. Author-side result: [DEV-TASK-027 Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) (commit `283445c`).
 
 Domain coverage note: §41–§49 do not touch the delegation contract (verified against the request sections and the task record); this is the first DEV-TASK-027 tranche on the Artifact Delegation domain object — the AI-PM↔artifact-service cross-service authorization contract.
 
