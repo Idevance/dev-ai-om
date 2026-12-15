@@ -48,3 +48,32 @@
 6. Only then request PR review/merge; production rollout remains a separate task.
 
 The implementation task is **in progress**, not completed. All W3/W5 acceptance criteria and all production activation gates remain unchecked.
+
+## 5. Owner architecture correction — TaskId-only Harness bootstrap (2026-12-15)
+
+**This correction supersedes the previous plan to complete W3 by decrypting and injecting the SEM PromptBody into a selected CLI. That is not the target architecture.**
+
+Confirmed execution flow:
+
+1. SEM dispatches infrastructure work to Runner.
+2. Runner performs local admission checks and starts the selected Harness. Its bootstrap is limited to `taskId` and minimum approved non-secret launch metadata.
+3. The first Harness target is OpenCode, with both CLI and desktop forms in scope.
+4. OpenCode itself connects to `idevance-mcp`, calls the Task retrieval capability using `taskId`, and obtains the Task plus authorized context.
+5. OpenCode performs the work and uses MCP for relevant tools, progress and result submission. Runner does not participate in the business workflow after launch; it only supervises the process and reports infrastructure/process facts.
+
+### Explicit consequences for current PR #13 implementation
+
+- The DPAPI opaque PromptBody inbox and protected-envelope-to-Supervisor bridge are historical implementation work, not the target Task execution handoff. Do not extend them into a profile-specific PromptBody consumer.
+- Do not pass Task/Prompt content through Runner argv, stdin, environment variables, temp files, DPAPI inboxes, local journals or logs.
+- Do not silently reinterpret SEM `prompt.content_type/body` as a taskId. The current SEM delivery wire contract does not yet define the required Task reference/bootstrap mapping. A coordinated protocol amendment must define this before implementation depends on it.
+- No code or protocol wire change is authorized by this architecture clarification alone. First produce the bounded protocol design and reconcile SEM provider ownership, MCP task lookup/authentication, and Runner bootstrap semantics.
+
+### Revised next sequence
+
+1. Pause the profile-specific PromptBody consumer work; preserve the current PR as Draft while reconciling its W3 scope.
+2. Design the SEM-to-Runner task reference and Runner-to-Harness taskId bootstrap contracts; explicitly define authorization binding, replay/idempotency, compatibility and failure behavior.
+3. Confirm the actual `idevance-mcp` Task retrieval capability and caller identity/authorization requirements against its provider contract and implementation.
+4. Design the OpenCode CLI and desktop launch adapter without making Runner a Task proxy.
+5. Only after the protocol design is reviewed and separately authorized, implement the adapter and update conformance tests.
+
+Status remains **In Progress**. W3 must be re-baselined against this owner clarification; existing DPAPI handoff tests prove protected-path mechanics only and do not count as proof of the desired taskId-to-MCP execution flow.
