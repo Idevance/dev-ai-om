@@ -1,6 +1,6 @@
 # AI-PM 自身开发管理
 
-本目录是 AI-PM 自身开发项目的操作记录区，记录目标、规划、工作组织、Agent 分工、执行状态、审查和证据；不是产品运行时数据，也不是正式架构决策库。
+本目录是 Idevance 全项目开发治理记录区，记录目标、规划、工作组织、Agent 分工、执行状态、审查和证据；不是产品运行时数据。项目级正式架构、决策、协议和治理文档统一以本仓库为权威来源。
 
 ## 管理方式
 本项目采用 Human-triggered、AI-driven 模式：人类触发 Goal 并定义授权；AI 先理解现状、调查未知项、分析可行性，再形成 Requirements、Plans、Work Items 和 Tasks；AI 在授权范围内组织外部成熟 Agent，跟踪风险、依赖、交付和验证。AI 不得启动新 Goal 或擅自扩大范围。Agent 输出首先是候选成果/证据，不自动成为正式需求、架构决策或已验收交付。完整约定见 operating-model.md；跨 Session 的人工协调、Task 交接和结果回收按 [DEV-PLAN-009](plans/DEV-PLAN-009-project-control-session-and-multi-session-execution-v1.md) 及其 [交接/结果回收模板](standards/project-control-session-templates.md) 执行。
@@ -9,7 +9,7 @@
 | 内容 | 权威来源 |
 |---|---|
 | 项目目标、范围和管理状态 | 本目录对应 Goal / Plan / Task；授权以人类明确决定为准 |
-| 正式产品和架构决策 | [ai-pm product documents](https://github.com/luqizheng/ai-pm/tree/master/docs/product/)、[ai-pm architecture documents](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) 及正式索引 |
+| 正式产品和架构决策 | 本仓库 `docs/architecture/`、`docs/designs/`、`docs/dev/decisions/` 及正式索引；迁移前的旧仓库文档仅作为带来源的历史材料，不构成并行权威 |
 | 代码实现事实 | 源代码 |
 | 自动化验证事实 | 测试、CI、运行证据 |
 | Agent 角色职责 | [agents/roles/](agents/roles/) |
@@ -27,7 +27,7 @@
 | tasks/ | Task 契约、执行步骤、状态、交付与验证链接 |
 | standards/ | AI-PM 开发管理、Project Control Session 手工交接/结果回收模板与外部 Harness 派发标准；参见 [Project Control Session Templates](standards/project-control-session-templates.md) |
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
-| decisions/ | 开发管理/执行决策；正式架构决策仍写入 [ai-pm docs/architecture/](https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/) |
+| decisions/ | Idevance 项目级 Owner 决策及开发执行决策；正式架构与协议决策统一在本仓库治理 |
 | reviews/ | 独立审查、验证和验收记录 |
 | reports/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](reports/IDEVANCE-0.5-CROSS-REPOSITORY-EXECUTION-BASELINE-2026-12-14.md) |
 | evidence/ | 可核验的执行证据索引 |
