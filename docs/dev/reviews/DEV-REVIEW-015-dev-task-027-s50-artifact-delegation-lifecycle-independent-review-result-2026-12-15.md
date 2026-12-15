@@ -197,23 +197,23 @@ artifact-service 固定基线 docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOC
 | crates/pm-infrastructure/tests/artifact_publisher.rs | 52dd0b5cf9d3a8b1abe526591bf36ea3d50beb25 |
 | crates/pm-infrastructure/tests/integration_sdk_smoke.rs | 74408f4252fe3eab33f65b477a7fea81d5466b74 |
 | docs/architecture/WP-LMMS-DELEGATION-01-AI-PM-INTEGRATION.md | 131344e9e6cda47842ed5dbf87fa70ee0ba260bc |
-| migrations/0061_viz_artifact_service_ref.sql | f1807e3a |
+| migrations/0061_viz_artifact_service_ref.sql | f1807e3af7c5f5f63517b850e86e6d1ad489caae |
 
 ### artifact-service 固定 pin c83aa1c9
 
 | 路径 | blob SHA |
 |---|---|
-| crates/artifact-application/src/port/revocation.rs | 07da46ffe599b4d3e3b00f5d3a8bd6ec8e3c9f27 |
-| crates/artifact-infrastructure/src/delegation/mod.rs | 228f8109 |
+| crates/artifact-application/src/port/revocation.rs | 07da46ffe59954fb492f05cd6d3e68effcbc8ae6 |
+| crates/artifact-infrastructure/src/delegation/mod.rs | 228f8109519e8f0474cf0ec6a29798e1f582bb9f |
 | crates/artifact-infrastructure/src/delegation/ai_pm.rs | 98d6bdf9ca38b9467277f36e4441f3fa04dee504 |
 | crates/artifact-infrastructure/src/delegation/jwks.rs | fce3f398ba6d6568deb739fd5a39b8f61515dae9 |
-| crates/artifact-application/src/service/operation_binding.rs | 46bdab26 |
+| crates/artifact-application/src/service/operation_binding.rs | 46bdab2698b4c5a38072d306d899efa8dc6f25cc |
 | crates/artifact-application/src/service/artifact.rs | f295a03e221c80dffc5f99c867c00cbee85413ef |
-| apps/artifact-api/src/state.rs | ffdbfadf |
-| apps/artifact-api/src/config.rs | 98d40be4 |
+| apps/artifact-api/src/state.rs | ffdbfadf084ccab8017273fe963637c0b7fb4c9c |
+| apps/artifact-api/src/config.rs | 98d40be403bde3ab4abc679a5541cec839adf6d3 |
 | apps/artifact-api/src/main.rs | 2502401fa9ff387c8b3a17faa26881edb7091253 |
-| apps/artifact-api/src/auth.rs | 0ec2b8d6 |
-| apps/artifact-api/src/routes/mod.rs | 4bc6698c |
+| apps/artifact-api/src/auth.rs | 0ec2b8d6d28f66cc3793aeaece0d4405c77e87f6 |
+| apps/artifact-api/src/routes/mod.rs | 4bc6698caf075b969d9678b6c76048ad85436a21 |
 | apps/artifact-api/src/routes/artifacts.rs | 2c35fecee8334caaddacc6e3bc6460eb0458a913 |
 | docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOCKERS.md | 55e46528be8b94d9f5592218b5596a6de609b5c0 |
 
