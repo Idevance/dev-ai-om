@@ -5,7 +5,7 @@
 - Consumer repository: [Idevance/window-runner](https://github.com/Idevance/window-runner)
 - Feature branch: `feat/sem-http-v1-client`
 - Draft PR: [#13](https://github.com/Idevance/window-runner/pull/13)
-- Current recorded branch head: `bc482b1b4df702a7d82a0740115f199cebe09a65`
+- Current recorded branch head: `83f3ce729fafe4f7549f12076d9cccf8fa8a79b6`
 - Current code-head CI run [49538740104](https://github.com/Idevance/window-runner/actions/runs/49538740104) is in progress. Complete run [49538328129](https://github.com/Idevance/window-runner/actions/runs/49538328129) passed Release x64 and default-platform tests, including DPAPI record-reader round-trip and real Windows protected-path handoff tests. The current head additionally validates content-type metadata, fails closed on interrupted receipt-state writes, covers those cases with regression tests, and removes an existing journal-assertion timing race; final CI is pending.
 - Governing contracts: [Identity](IVP-SEM-RUNNER-IDENTITY-001.md), [Data](IVP-SEM-RUNNER-DATA-001.md), [Windows task charter](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md).
 
