@@ -82,10 +82,9 @@ The current schema has:
 No execution-scoped epoch counter is added in D-1. The existing `execution_delivery.binding_epoch` column carries the provisional first-binding token `1`; `execution.binding_epoch` remains NULL until claim commits. This preserves the Platform contract that the first actual binding MUST use epoch 1.
 
 Under the execution row lock:
-- allocate the next positive epoch;
-- increment/persist the counter;
-- insert the queued delivery carrying that epoch;
-- commit both atomically.
+- verify the execution is accepted, unreleased and unbound;
+- insert the queued delivery carrying provisional epoch 1;
+- commit the delivery and outbox completion atomically.
 
 A retry of the same allocator operation returns/reuses the existing delivery. A replacement delivery after safe pre-claim retraction also carries epoch `1`: no binding ever committed, so no later binding epoch exists. The new `delivery_id` distinguishes it from the immutable retracted delivery.
 
