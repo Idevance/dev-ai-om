@@ -1,0 +1,71 @@
+# Idevance Protocol Extraction and Repository Adoption Register
+
+- Date: 2026-12-15
+- Status: **First-pass inventory and repository adoption completed; detailed conformance extraction in progress**
+- Registry: [protocol/README.md](README.md)
+- Catalog: [catalog/README.md](catalog/README.md)
+
+## 1. Central protocol governance
+
+- [x] Create central protocol directory and navigation.
+- [x] Define detailed authoring standard.
+- [x] Add reusable protocol specification template.
+- [x] Create catalog of independent programs and communication boundaries.
+- [x] Define status distinctions so inventory/draft does not imply Approved or Active.
+- [x] Link central registry from five-track architecture and startup plan.
+
+## 2. First-pass protocol records
+
+| Protocol ID | Boundary | Record | First-pass status |
+|---|---|---|---|
+| IVP-AI-PM-HTTP-001 | AI-PM ↔ Frontend/MCP | [Record](IVP-AI-PM-HTTP-001.md) | [x] Existing route inventory; full route/schema extraction pending |
+| IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Record](IVP-SEM-PLATFORM-001.md) | [x] Draft source reconciled; bilateral review pending |
+| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-IDENTITY-001.md) | [x] Identity/enrollment draft recorded; transport gate pending |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-DATA-001.md) | [x] HTTP/WSS conflict recorded; replacement contract pending |
+| IVP-MCP-AGENT-001 | External Agent ↔ MCP | [Record](IVP-MCP-AGENT-001.md) | [x] Proposed V1 catalog and gaps recorded |
+| IVP-ARTIFACT-API-001 | Clients ↔ Artifact Service | [Record](IVP-ARTIFACT-API-001.md) | [x] OpenAPI operations and implementation gates recorded |
+| IVP-LMMS-SERVICE-APIS-001 | Clients ↔ LMMS | [Record](IVP-LMMS-SERVICE-APIS-001.md) | [x] Service inventory recorded |
+| IVP-LMMS-GATEWAY-001 | Clients ↔ API Gateway | [Record](IVP-LMMS-GATEWAY-001.md) | [x] Incomplete route schema explicitly recorded |
+| IVP-LMMS-IAM-001 | Clients ↔ IAM | [Record](IVP-LMMS-IAM-001.md) | [x] Operation inventory recorded; field-level review pending |
+| IVP-LMMS-TOKEN-001 | Clients ↔ Token Service | [Record](IVP-LMMS-TOKEN-001.md) | [x] Operation inventory recorded; field-level review pending |
+| IVP-LMMS-FILE-001 | Clients ↔ File Service | [Record](IVP-LMMS-FILE-001.md) | [x] Operation inventory recorded; field-level review pending |
+| IVP-LMMS-AUDIT-001 | Clients ↔ Audit Service | [Record](IVP-LMMS-AUDIT-001.md) | [x] Operation inventory recorded; field-level review pending |
+| IVP-LMMS-NOTIFICATION-001 | Clients ↔ Notification Service | [Record](IVP-LMMS-NOTIFICATION-001.md) | [x] Operation inventory recorded; field-level review pending |
+
+The checkmarks above mean a central record and first-pass source inventory exist. They do NOT mean the protocol is Approved, Active, or fully conformance-tested.
+
+## 3. Repository adoption
+
+- [x] Idevance/ai-pm — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/sem — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/window-runner — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/linux-runner — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/mcp — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/artifact-service — created root AGENTS.md and linked registry from README.
+- [x] Idevance/ai-pm-frontend — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/infra — root AGENTS.md protocol-first rule and README registry link.
+- [x] Idevance/dev-ai-om — root AGENTS.md protocol-first rule and README registry link.
+
+All links were re-fetched from the current default branches and verified present.
+
+## 4. Remaining work — do not mark complete prematurely
+
+- [ ] AI-PM: enumerate every mounted REST route, request/response DTO, auth boundary, error code, pagination, idempotency and concurrency semantics; reconcile frontend generated contract package.
+- [ ] SEM ↔ AI-PM: bilateral review of draft 0.2 against current implementation; verify exact OpenAPI/handler parity, signed callback contract and acceptance tests.
+- [ ] SEM ↔ Runner: Owner/provider and both clients resolve HTTP long-poll vs WSS conflict; freeze one versioned data-channel contract and cross-platform fixtures.
+- [ ] Runner identity: resolve TLS/HTTPS implementation gate and approve the trusted ingress model before real enrollment is treated as active.
+- [ ] MCP: close upstream G-1..G-7 gaps, verify the actual server implementation and client interoperability, then promote only the implemented capabilities.
+- [ ] Artifact Service: close delegated authorization P0 and File Service upload/finalize contract; verify every operation's actual implementation state.
+- [ ] LMMS API Gateway: publish actual route mapping, authentication/tenant propagation, timeout/retry and error transformation contract.
+- [ ] LMMS IAM/Token/File/Audit/Notification: extract complete request/response schemas, permissions, errors, tenant scope, idempotency and SDK conformance from each OpenAPI and implementation.
+- [ ] Future KB/PC/ProjC/Requirement services: create independent protocol specifications only after service/repository ownership and service boundaries are approved. Current KB/PC/ProjC are still within AI-PM; Requirement is not yet a standalone API.
+
+## 5. Change discipline
+
+For every new or changed communication boundary:
+1. update the owner-side machine-readable schema and central behavioral record together;
+2. update this register and catalog;
+3. identify all consumers and their supported version;
+4. add provider and consumer contract tests;
+5. verify the default branch content and exact commit;
+6. keep Draft/Proposed status until the relevant owners approve it.
