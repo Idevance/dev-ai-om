@@ -1997,3 +1997,17 @@ Fixed AI-PM source baseline remains `44bd2be64838032f409708d817d80c7959c0ded3`. 
 - Cross-repository SDK/frontend parity remains NOT VERIFIED: no mutually agreed frontend commit was paired with the fixed AI-PM source pin, and no full `@digua/contracts` / `@digua/http` / feature DTO mapping was completed.
 
 Disposition: this is a surface-inventory tranche only. The full REST endpoint/request/response matrix, field-level serde compatibility comparison, frozen frontend baseline and SDK parity remain open. The original acceptance checkbox for complete public API / SDK DTO and event-contract duplication analysis is intentionally **not checked**. No tests, CI, services, database or runtime MCP request were run. No implementation change or expanded authorization is implied. DEV-TASK-027 remains **In Progress / Authorized**.
+
+
+## Targeted audit progress — REST DTO / response reconciliation, slice 2 (2026-12-15)
+
+Published [REST DTO / Response Reconciliation — Slice 2: Representative Domains](../../capabilities/audits/DEV-TASK-027-REST-DTO-RESPONSE-RECONCILIATION-SLICE-2-2026-12-15.md), fixed AI-PM pin `44bd2be64838032f409708d817d80c7959c0ded3`.
+
+Representative Requirement, Task, TaskPlan, Run authorization, KB Memory/PC decision and Issue/Risk source paths show:
+- Request DTOs are split across application-layer request types, handler-local structs, and generic `Json<Value>` followed by typed parsing/manual validation.
+- Response shapes vary (typed responses, named JSON wrappers, `items` wrappers, ID-only creation receipts and 204 responses).
+- The shared `ApiError` `{"message":...}` envelope has confirmed in-family exceptions: Task manual completion emits `error`-based conflict/transition bodies; Run execution-authorization handlers emit `code/message` bodies with mixed code casing. A shared human-decision gate error can still use the message-only envelope within that Run route family.
+- PC/ProjC decision input treats `expected_version_no` as an optional Serde field but rejects omission at handler level; generated schema inferred only from the Rust type could misstate semantic requiredness.
+- These are source-level contract observations; client impact is not claimed without a pinned SDK consumer comparison.
+
+The REST/SDK acceptance checkbox remains open. No frontend baseline was paired with the fixed AI-PM pin; no compatibility claim is made. No tests, CI, services, HTTP calls, database or runtime were executed. No API/DTO/schema/SDK implementation or contract change is authorized. DEV-TASK-027 remains **In Progress / Authorized**.
