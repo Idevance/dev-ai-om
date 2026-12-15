@@ -2098,3 +2098,17 @@ The Slice 6 report now includes a follow-up evidence section:
 - Requirement command adapter imports the new createDraftRevision/submitRevision APIs. Six targeted requirement views showed no old createRevision/approveRevision calls, but global dead-export status remains NOT VERIFIED.
 - No implementation code changed; no tests/build/CI/services/HTTP/database/runtime executed.
 - DEV-TASK-027 remains In Progress / Authorized; no remediation authorization.
+
+
+## Audit / remediation / post-fix verification register (2026-12-15)
+
+The canonical forward work ledger is [DEV-TASK-027 Audit, Remediation, and Post-Fix Verification Register](../reports/DEV-TASK-027-AUDIT-REMEDIATION-AND-POST-FIX-VERIFICATION-REGISTER-2026-12-15.md).
+
+This register is mandatory for all subsequent work:
+- issue separate prompts/work orders rather than one omnibus prompt;
+- verify each completed artifact and then check off its work order;
+- record the exact source pin, report path, commit SHA and blob SHA;
+- track every finding through independent review, Owner disposition, explicit fix authorization, implementation, post-fix independent audit, regression/runtime evidence where authorized, and Owner closure;
+- create and track follow-on audits whenever a fix changes schema, API, protocol, lifecycle, authority or adjacent invariants.
+
+The register is a planning and traceability record only. It does not expand the existing read-only authorization, authorize fixes, or change DEV-TASK-027 from **In Progress / Authorized**.
