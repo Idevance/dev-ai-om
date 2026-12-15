@@ -60,7 +60,7 @@ This ledger records the known state from the current DEV-TASK-027 history. Befor
 | HIST-51 | KB / PC / ProjC Schema-to-Rust | [x] Independent review + Owner disposition + errata recorded | SR-01/SR-02 P3; IR-C joint design; no fix authorization |
 | REST-1..6 | REST / MCP / SDK / frontend contract slices | [x] Six bounded slices recorded | Overall REST/SDK acceptance remains open |
 | SCHEMA-KB-PC-PROJC | KB / PC / ProjC deep schema reconciliation | [x] Deep audit and §51 review recorded | Other schema domains remain outstanding |
-| FRONTEND-7 | Requirement call-site + Issue/Risk/Blocker coverage + unified matrix | [ ] NOT STARTED | Next frontend work order; separate prompt required |
+| FRONTEND-7 | Requirement call-site + Issue/Risk/Blocker coverage + unified matrix | [x] VERIFIED COMPLETE (2026-12-15) — deliverables fetched back and blob-verified at dev-ai-om `main` commit `d73c4eaab755a2ca4eb04cbe176bb4a550907c92`: Slice 7 report blob `9bd74163360bca61b78792955a3ac1bfc88989d9`, unified matrix blob `661ca7d402c90a7f66886ae5f5f3a1fdc1380ec3`, task-file tranche blob `8ea16c15d147aa183e74a9cdf161f60992d53728` | Closes CF-03/CF-09 reachability questions; new findings FB-01/FB-02 P2 + FA-01/FA-02/FB-03..05 P3 await independent review and Owner disposition; fixes NOT authorized |
 
 ### Historical independent review backlog
 
@@ -79,9 +79,9 @@ The following are independent audit workstreams. They may be executed concurrent
 
 | Work order | Scope | State | Dependencies / output |
 |---|---|---|---|
-| AUD-FE-7A | Requirement legacy API global call-site trace | [ ] NOT STARTED | Frontend pin above; report subsection in Slice 7 |
-| AUD-FE-7B | Issue / Risk / Blocker backend-to-frontend capability map | [ ] NOT STARTED | AI-PM + frontend pins above; report subsection in Slice 7 |
-| AUD-FE-7C | Slice 1–7 consolidated frontend/backend gap matrix | [ ] NOT STARTED | Depends on 7A and 7B verified results |
+| AUD-FE-7A | Requirement legacy API global call-site trace | [x] VERIFIED COMPLETE (2026-12-15) — full pinned-tree scan: old exports DEFINITION_ONLY (zero callers), new lifecycle ACTIVE with three routed views, backend `/approve` route absent; CF-03 closed | Slice 7 report §3 (blob `9bd74163…`) |
+| AUD-FE-7B | Issue / Risk / Blocker backend-to-frontend capability map | [x] VERIFIED COMPLETE (2026-12-15) — backend 11-capability inventory + full-channel frontend sweep; FB-01/FB-02 P2; CF-09 closed | Slice 7 report §4 (blob `9bd74163…`) |
+| AUD-FE-7C | Slice 1–7 consolidated frontend/backend gap matrix | [x] VERIFIED COMPLETE (2026-12-15) — fifteen-domain matrix, CF-01..CF-10 states updated, calibrations preserved | Unified matrix (blob `661ca7d4…`) |
 | AUD-SCHEMA-ALL | Remaining domain-wide DDL / migration / Rust reconciliation | [ ] NOT STARTED | First inventory uncovered domains and migration range; exclude completed KB/PC/ProjC scope |
 | AUD-OUTBOX-REPLAY | Outbox replay, version compatibility, retry/dead-letter/recovery and producer-consumer reconciliation | [ ] NOT STARTED | Reconcile §43 before opening new findings |
 | AUD-CROSS-SERVICE | Cross-service lifecycle / consistency / recovery audit beyond completed §49–§50 | [ ] NOT STARTED | Explicitly avoid duplicating completed evidence |
@@ -106,6 +106,11 @@ Every finding that survives independent review must have a stable ID and a row i
 | SR-02 | §51 | Complete; narrowed to P3 | P3 accepted; joint design constraint | [-] Not authorized | — | [ ] | [ ] | Open |
 | SR-03..SR-06 | §51 | Complete | Calibration/errata recorded; implementation not authorized | [-] Not authorized | — | [ ] | [ ] | Track per finding if Owner later requests fixes |
 | Other confirmed findings | Various | Varies | Pending per finding | [-] Not authorized unless separately approved | — | [ ] | [ ] | Must be enumerated from reports |
+| FB-01 | Slice 7 (frontend risk sections filter `status === "open"` vs identified/mitigating/closed — routed pages always render empty) | [ ] Pending independent review | Pending | [-] Not authorized | — | [ ] | [ ] | Open; runtime repro NOT executed (deterministic static inference) |
+| FB-02 | Slice 7 (Issue/Blocker zero frontend coverage; Risk read-only; MCP zero IRB tools — batch C2 unimplemented) | [ ] Pending independent review | Pending; frontend exposure is a product decision | [-] Not authorized | — | [ ] | [ ] | Open |
+| FA-01 | Slice 7 / CF-03 (pm.ts legacy exports = DEFINITION_ONLY dead exports; `/approve` retired) | [ ] Pending independent review | Pending | [-] Not authorized | — | [ ] | [ ] | Open; removal requires authorization |
+| FA-02 / FB-05 | Slice 7 (dev mock service: old revision contract, no new-lifecycle endpoints, zero IRB routes; mock-only) | [ ] Pending independent review | Pending | [-] Not authorized | — | [ ] | [ ] | Open; dev-layer only |
+| FB-03 / FB-04 | Slice 7 (feed target-type narrowing; command-center risk_summary ≠ delivery.risk — anti-conflation record) | [ ] Pending independent review | Pending | [-] Not authorized | — | [ ] | [ ] | Open; P3 |
 
 ### Required stages for each future fix
 
