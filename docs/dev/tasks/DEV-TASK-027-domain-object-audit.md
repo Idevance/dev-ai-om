@@ -1982,3 +1982,18 @@ Fixed source baseline: AI-PM `44bd2be6` (pinned; read via `git show`; every over
 - [x] §51 independent adversarial review completed: [DEV-REVIEW-015 §51 result](../reviews/DEV-REVIEW-015-dev-task-027-kb-pc-projc-schema-rust-independent-review-result-2026-12-15.md), 33/33 author source blobs MATCH; Owner disposition recorded in [§51 Owner Disposition](../reports/DEV-TASK-027-S51-OWNER-DISPOSITION-PACKAGE-2026-12-15.md); E-1–E-4 bounded errata applied to the author report.
 
 Static source inspection only; no tests, services or databases were used; runtime behavior NOT VERIFIED. The §51 review and Owner disposition close this tranche's review gate only. SR-01/SR-02 remain P3 with implementation deferred; IR-C must be designed jointly with them and must not be corrected in isolation. This does not close DEV-TASK-027 or authorize implementation.
+
+
+## Targeted audit progress — REST / MCP / SDK contract inventory, slice 1 (2026-12-15)
+
+Published [REST / MCP / SDK Contract Audit — Slice 1: Surface Inventory](../../capabilities/audits/DEV-TASK-027-REST-MCP-SDK-CONTRACT-AUDIT-SLICE-1-2026-12-15.md).
+
+Fixed AI-PM source baseline remains `44bd2be64838032f409708d817d80c7959c0ded3`. This bounded static slice records:
+- REST route composition has 55 module-level routers plus direct routes and nested `/mcp`; this is not an endpoint count. REST DTOs are distributed across route modules; no first-party generated REST OpenAPI/JSON Schema source was found in the inspected source baseline.
+- `/v1/pm/*` shared `ApiError` emits `{"message":...}`; legacy `/api/v1/events` documents a separate response family. They must not be assumed wire-compatible.
+- MCP has 26 registered tools and 25 distinct argument structs (one argument struct reused by two discovery tools). The exact-name assertion in `crates/pm-mcp/tests/tools.rs` agrees with the 26 registrations.
+- MCP module/test comments and the historical S03 inventory are stale (3 / 4 / 19 tools versus the current 26); this is documentation drift, not a current registration mismatch.
+- MCP success uses structured content; shared tool errors use `isError` plus rendered text, not the REST status + JSON error body.
+- Cross-repository SDK/frontend parity remains NOT VERIFIED: no mutually agreed frontend commit was paired with the fixed AI-PM source pin, and no full `@digua/contracts` / `@digua/http` / feature DTO mapping was completed.
+
+Disposition: this is a surface-inventory tranche only. The full REST endpoint/request/response matrix, field-level serde compatibility comparison, frozen frontend baseline and SDK parity remain open. The original acceptance checkbox for complete public API / SDK DTO and event-contract duplication analysis is intentionally **not checked**. No tests, CI, services, database or runtime MCP request were run. No implementation change or expanded authorization is implied. DEV-TASK-027 remains **In Progress / Authorized**.
