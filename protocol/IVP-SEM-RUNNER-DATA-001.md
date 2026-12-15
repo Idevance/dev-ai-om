@@ -1,70 +1,334 @@
-# IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel
+# IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel (HTTP V1)
 
-- Status: Draft / unresolved architecture and implementation mismatch
-- Provider: SEM (Idevance/sem)
-- Consumers: Windows Runner and Linux Runner
-- HTTP data-channel OpenAPI: https://github.com/Idevance/sem/blob/main/docs/protocol/openapi/runner-data-channel-v1-draft.yaml
-- HTTP behavioral draft: https://github.com/Idevance/sem/blob/main/docs/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md
-- WSS proposal: https://github.com/Idevance/sem/blob/main/docs/protocol/RUNNER-SEM-WSS-PROTOCOL-DRAFT.md
-- Lifecycle/fencing companion: https://github.com/Idevance/sem/blob/main/docs/protocol/EXECUTION-IDENTITY-LIFECYCLE-FENCING-DELIVERY-CONTRACT-DRAFT.md
+- Status: **Draft** (transport decision ratified; server behaviors marked *Existing/Verified* are implemented on SEM main; delivery creation and Runner clients are *Proposed* — see §13/§14)
+- Version: `1.0.0-draft.3`
+- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-15 (central consolidation + transport ratification)
+- Provider owner: SEM — `Idevance/sem`
+- Consumer owner(s): Windows Runner — `Idevance/window-runner`; Linux Runner — `Idevance/linux-runner`
+- Protocol type: API (command/observation channel with server-held long polling)
+- Transport / binding: HTTP POST + JSON; transport decision: [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md) (ratifies owner **Scheme A**, 2026-12-05 — HTTP long-poll; WSS superseded for V1)
+- Participating programs: sem-server, window-runner agent, linux-runner agent
+- Canonical machine-readable schema: [sem `openapi/runner-data-channel-v1-draft.yaml`](https://github.com/Idevance/sem/blob/main/docs/protocol/openapi/runner-data-channel-v1-draft.yaml) + [JSON Schema](https://github.com/Idevance/sem/blob/main/docs/protocol/json-schema/runner-data-channel-v1.schema.yaml) + behavioral draft [RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md](https://github.com/Idevance/sem/blob/main/docs/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md)
+- Shared message samples: [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json)
+- Identity prerequisite: [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md)
+- Status vocabulary note: *Existing/Verified* = implemented on `sem` main (`949bbc8`, 2026-12-15); *Proposed* = designed/target behavior not yet implemented. Nothing here is Approved or Active.
 
-## 1. Purpose and ownership
+## 1. Purpose and boundaries
 
-Carries infrastructure execution delivery and Runner observations. SEM owns dispatch coordination, delivery identity, binding epoch and infrastructure state. Runner owns local process lifecycle and local process observations. AI-PM owns business Task/Run authorization and completion.
+- Problem solved: carries infrastructure execution delivery and Runner observations between SEM and Runners: session issuance, application heartbeat, resource telemetry, execution delivery (pull + long poll), delivery receipts, process observations, and release-instruction handover.
+- In scope: the six data endpoints, session model, dispatch eligibility, idempotency/fencing rules, state machines, error contract.
+- Out of scope (V1, by owner decision): WSS/persistent connections, server push, multi-execution slots per Computer, resource quotas/sandboxing, business Task semantics, log streaming, stdout/stderr forwarding, execution progress events, evidence fetch, reconciliation of `uncertain` executions, Agent→AI-PM MCP provisioning.
+- Domain object owners: SEM owns delivery coordination, delivery identity (`delivery_id`), binding epoch, infrastructure execution state. Runner owns local process lifecycle and local process observations. AI-PM owns business Task/Run authorization and completion.
+- **Content separation (normative):** the Runner's infrastructure model MUST NOT receive or persist AI-PM business Task content. `prompt` bodies are opaque bootstrap material for the launched Harness. The Harness obtains business context and submits business results through the separately authenticated MCP protocol ([Execution Boundary](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md)). Consequently **logs, stdout/stderr and progress are not carried by this protocol**: process facts enter as `started`/`exited`/`uncertain` observations; business outputs enter AI-PM via MCP. Any future log/progress channel requires a protocol change record.
 
-Runner MUST NOT receive or persist business Task content in its infrastructure request/journal model. The launched Harness obtains business context and submits business results through the separately authenticated MCP protocol.
+## 2. Participants and trust boundaries
 
-## 2. Competing transport drafts
+| Participant | Role | Repository | Owns |
+|---|---|---|---|
+| SEM server | Provider | `Idevance/sem` | delivery rows, binding epochs, eligibility state, session registry, release fencing |
+| Windows Runner | Consumer | `Idevance/window-runner` | local process supervision, observation facts, session lifecycle |
+| Linux Runner | Consumer | `Idevance/linux-runner` | same as Windows Runner |
 
-The SEM repository contains:
-1. HTTP data-channel OpenAPI draft with session establishment, heartbeat, resource reports, long-poll execution delivery, receipts and process observations.
-2. Persistent WSS protocol draft.
-3. Historical Platform–SEM–Runner V1 with WSS, explicitly superseded.
-4. SEM README states persistent WSS and Runner dispatch scheduling are deferred to SEM 2.0.
-5. Windows Runner README says outbound authenticated WSS is the approved connection model; Linux Runner says dispatch integration remains gated on ratified protocol/SDK.
+Trust rules:
 
-These artifacts are not mutually consistent enough to select a production client contract. This central entry deliberately does not choose a transport or invent a hybrid. Provider and both Runner consumers must ratify one replacement contract before implementation.
+1. Session identity derives from [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md): a data session is issued only to an active Runner with a successful PoP (`purpose=data_session`) and is bound to `(computer_id, runner_id, key_version)`.
+2. Runner verifies SEM: session issuance returns a signed `session_canonical` + `sem_service` signature; the Runner must verify it (same trust anchor as the identity channel) before use.
+3. Possession of a `delivery_id` or `execution_id` grants nothing: every endpoint checks that the delivery belongs to the session's Runner; mismatched ids return 404 `DELIVERY_UNKNOWN` (no existence oracle).
+4. Transport gate is the identity channel's gate (mode/authority/ingress token). Same fail-closed semantics; same "never claim transport security" rule.
+5. SEM Runner credentials MUST NOT be reused for MCP or AI-PM calls.
 
-## 3. HTTP data-channel draft operations
+## 3. Interaction lifecycle
 
-Paths are relative to the API base path defined in the linked OpenAPI draft.
+- Initiator: always the Runner. All operations are Runner-initiated POSTs; SEM never pushes (no server push exists in V1).
+- Steady state loop: `sessions` (once per 600 s or after revocation/expiry) → periodic `heartbeats` + `resource-reports` → continuous `executions/poll` (long poll) → on delivery: durable local accept, `executions/receipts`, launch/supervise Harness, `executions/observations` (`started` … `exited`/`uncertain`); `releases` arrive on the same poll response and are honored by the Runner.
+- Synchronous vs asynchronous: every HTTP call is synchronous. Execution itself is asynchronous and is tracked through delivery state + observations, not through the poll call.
+- Acceptance points: poll response handing a delivery = durable SEM-side transition `queued→delivered` (first-bind-wins binding committed in the same transaction). Receipt = durable `delivered→receipt_accepted`. Observation = durable append-only fact. None of these is a business completion fact (see boundary above).
+- Operation identity: `delivery_id` (per delivery), `binding_epoch` (per binding), `observation_id` (Runner-minted per fact), `request_id` (per session issuance).
+- Cancellation: platform-initiated release flows through SEM → release offer on poll → Runner must stop and report. There is no Runner-initiated cancel in V1.
 
-| Method | Path | Purpose |
+## 4. Transport and endpoint
+
+- Base: same canonical authority and gate as the identity channel (`SEM_RUNNER_CHANNEL_MODE`, `SEM_RUNNER_PUBLIC_AUTHORITY`, trusted-ingress token in `https` mode). See Identity Protocol §4; the authority/Host rules are identical.
+- All endpoints: `POST`, prefix `/internal/runner/v1/data`, JSON bodies, session header on protected endpoints.
+
+| Method | Path | Auth | Purpose | Status |
+|---|---|---|---|---|
+| POST | `/data/sessions` | PoP envelope (no session header) | issue data-channel session | Existing/Verified |
+| POST | `/data/heartbeats` | session header | application liveness + supervisor admission | Existing/Verified |
+| POST | `/data/resource-reports` | session header | host resource snapshot | Existing/Verified |
+| POST | `/data/executions/poll` | session header | long-poll deliveries + release handover | Existing/Verified (claim) / Proposed (any real dispatch, see D-1) |
+| POST | `/data/executions/receipts` | session header | durable delivery receipt | Existing/Verified |
+| POST | `/data/executions/observations` | session header | append-only process facts | Existing/Verified |
+
+- Session header: `x-sem-runner-session: <session_id UUID>` — exactly one value (duplicate/missing → 401).
+- Payload limits: prompt body per delivery ≤ 4 MiB (`octet_length`, dispatch-eligibility predicate); request/response JSON otherwise small.
+- Long poll: server holds the request up to `wait_ms`, re-checking eligibility every 300 ms internally; returns as soon as a claim succeeds or on deadline with empty arrays.
+- No connection state: any in-flight poll dies cleanly on SEM restart/replica loss; clients simply re-poll (§8).
+
+## 5. Wire contract
+
+### 5.0 Envelope
+
+All requests use the identity channel envelope: `{message_type, schema_version, request_id, payload}`, `deny_unknown_fields`, `schema_version` exactly `1`. The session-bearing endpoints additionally require the header; their envelopes' `request_id` is a fresh UUID per call (only `/data/sessions` uses it as an idempotency anchor).
+
+Message types: `runner.data.session`, `runner.data.heartbeat`, `runner.data.resource_report`, `runner.data.execution_poll`, `runner.data.execution_receipt`, `runner.data.execution_observation`.
+
+Field-mapping note (task checklist): `message_id` ≈ `request_id` (idempotency anchor, sessions only); `protocol_version` ≈ `schema_version`; `runner_id`/`computer_id`/`key_version` are established by the session and never repeated per call; `correlation_id` is carried on delivery offers (platform-supplied, may be null); timestamps are unix seconds (`*_at`) unless noted RFC 3339.
+
+### 5.1 Session issuance (`runner.data.session`)
+
+Payload (PoP over challenge with `purpose=data_session`): `computer_id` (UUID), `challenge_id` (UUID), `nonce` (base64url echo), `signature` (std Base64 64 B over the standard auth transcript).
+
+Result (201 fresh / 200 idempotent replay):
+
+| Field | Wire type | Required | Nullable | Constraints |
+|---|---|---:|---:|---|
+| `session_id` | UUID string | yes | no | opaque handle; goes into the session header |
+| `computer_id` / `runner_id` | UUID string | yes | no | session identity tuple |
+| `key_version` | integer | yes | no | bound key version; sessions die when it stops being current |
+| `issued_at` / `expires_at` | integer | yes | no | unix seconds; TTL 600 s (constant `DATA_SESSION_TTL_SECONDS`) |
+| `session_canonical` | string (JSON text) | yes | no | JCS of the session transcript (8 fixed keys: kind, audience, session_id, computer_id, runner_id, key_version, issued_at, expires_at); field-set drift ⇒ verification failure |
+| `sem_service` | object | yes | no | `{key_id, signature}` over `SEM-RUNNER-ASSERTION-V1\n || JCS(session_canonical)` |
+
+Idempotency: same `request_id` + same payload hash → 200 with the original session; same `request_id` + different payload → 409 `PAYLOAD_CONFLICT`; concurrent issuance race → loser retries and receives the 200 replay. Issuance is one transaction (challenge consumption + session row + audit row) — a retry after a 5xx may reuse the same `request_id` and payload; the challenge is not lost.
+
+### 5.2 Heartbeat (`runner.data.heartbeat`)
+
+Payload (all required unless marked; unknown fields rejected):
+
+| Field | Wire type | Required | Nullable | Constraints / semantics |
+|---|---|---:|---:|---|
+| `supervisor_state` | enum `healthy` \| `degraded` \| `failed` \| `unknown` | yes | no | supervisor self-report; `failed`/`unknown` disqualify new dispatch (fail-closed) |
+| `accepting_work` | boolean | yes | no | admission gate |
+| `draining` | boolean | yes (may default false) | no | set when shutting down; blocks new dispatch; poll still receives releases |
+| `active_execution_count` | integer ≥ 0 | yes | no | V1 slot is 0 or 1 (C3) |
+| `boot_id` | UUID string | no (default null) | yes | changes on Runner/host restart — restart evidence, never process-exit evidence |
+| `runner_monotonic_uptime_ms` | integer | no (default null) | yes | uptime signal |
+
+Result (200): `received_at` (unix seconds, **SEM server clock** — freshness decisions use this, never the client's clock) and `session_expires_at` (unix seconds). Heartbeat proves channel liveness and admission state only; it is never process-exit evidence (§4.1 uncertainty principle).
+
+### 5.3 Resource report (`runner.data.resource_report`)
+
+Payload:
+
+| Field | Wire type | Required | Nullable | Constraints |
+|---|---|---:|---:|---|
+| `sampled_at` | integer | yes | no | Runner sample time, unix seconds (recorded; SEM freshness uses its own `received_at`) |
+| `cpu` / `memory` / `runner_load` | object (metric map) | no (default absent) | n/a | each key maps to a **Field**: `{"value": <JSON number>}` xor `{"unavailable": "<non-empty reason>"}` — exactly one key; missing keys mean "not sampled", never faked as 0 |
+| `disks` | array | no (default absent) | n/a | entries: `{"path": "<string>", <metric name>: Field, ...}` |
+
+Result (201): `resource_report_id` (UUID, SEM-minted), `received_at` (unix seconds). Retention: keep-last-N per Runner (default N=1); latest-per-runner drives eligibility. Serialization caveat (normative): absent metric keys must remain absent in the raw JSON — typed DTO re-serialization that turns absent into explicit `null` is a protocol violation.
+
+### 5.4 Execution poll (`runner.data.execution_poll`)
+
+Payload: `wait_ms` (integer, default 0, must be within [0, 30000] else 400 `POLL_WAIT_INVALID`).
+
+Result (200) — arrays, each possibly empty:
+
+`deliveries[]` (at most one per poll; V1 single slot):
+
+| Field | Wire type | Required | Nullable | Constraints |
+|---|---|---:|---:|---|
+| `delivery_id` | UUID string | yes | no | stable delivery identity; dedup key |
+| `execution_id` | UUID string | yes | no | infrastructure execution identity (platform channel scope) |
+| `binding_epoch` | integer ≥ 1 | yes | no | fencing epoch for this binding; echo required on receipt/observations |
+| `harness_profile` | string | yes | no | which Harness profile to launch (Runner-local mapping) |
+| `prompt` | object | yes | no | `{content_type: string, body: string}` — opaque to Runner; MUST NOT be interpreted or persisted as business content |
+| `correlation_id` | UUID string | no (default null) | yes | platform-supplied correlation |
+| `created_at` | string (RFC 3339 UTC) | yes | no | delivery row creation time |
+
+`releases[]` (at most one per poll):
+
+| Field | Wire type | Required | Nullable | Constraints |
+|---|---|---:|---:|---|
+| `execution_id` | UUID string | yes | no | execution being released |
+| `binding_epoch` | integer ≥ 1 | yes | no | current binding epoch |
+| `release_id` | UUID string | yes | no | release operation identity (from `release_log`) |
+
+Client rules (normative):
+
+1. Durably record the delivery (id, epoch, prompt) **before** acknowledging: send the receipt only after the local durable write commits.
+2. Duplicate `delivery_id` MUST NOT launch a second Harness process (dedup by `delivery_id`; SEM enforces the same via C3).
+3. Honor releases: stop the bound process per the release instruction, then report observations as usual. Release handover is not gated by dispatch eligibility (a draining/failed Runner is still told to stop).
+4. On poll timeout (200 with empty arrays): immediately re-poll. No state change occurred.
+
+### 5.5 Delivery receipt (`runner.data.execution_receipt`)
+
+Payload: `delivery_id` (UUID). Result (200): `delivery_id`, `receipt` (enum `accepted` | `duplicate`).
+
+Semantics: `delivered → receipt_accepted`, idempotent — replays return `duplicate` with 200. Non-`delivered` states → 409 `DELIVERY_ALREADY_TERMINAL`. Delivery belonging to another Runner → 404 `DELIVERY_UNKNOWN` (no oracle). The receipt proves **durable local acceptance**, not process start.
+
+### 5.6 Execution observation (`runner.data.execution_observation`)
+
+Payload:
+
+| Field | Wire type | Required | Nullable | Constraints |
+|---|---|---:|---:|---|
+| `observation_id` | UUID string | yes | no | Runner-minted; idempotency key (payload-hash compared) |
+| `delivery_id` | UUID string | yes | no | must belong to session Runner |
+| `execution_id` | UUID string | yes | no | must match delivery row |
+| `binding_epoch` | integer ≥ 1 | yes | no | must match current delivery binding (else 412 `STALE_BINDING_EPOCH`) |
+| `observation_type` | enum `started` \| `exited` \| `uncertain` | yes | no | tagged facts; never inferred from connectivity |
+| `observed_at` | integer | yes | no | Runner observation time, unix seconds |
+| `exit` | object | only for `exited` | yes | tagged union: `{"kind": "code", "code": int}` \| `{"kind": "signal", "signal": int}` \| `{"kind": "unknown"}` — exactly one form |
+| `process_identity` | JSON value | required for `started`, forbidden otherwise | yes | exact OS process identity (Linux: pid + /proc starttime; Windows: pid + creation-time) |
+| `reason` | string | required for `uncertain`, forbidden otherwise | yes | why the Runner cannot assert start/exit |
+
+Shape rules (server-enforced, deterministic 400 `PAYLOAD_INVALID` on violation): `started` ⇒ `process_identity` present, `exit` absent; `exited` ⇒ `exit` present; `uncertain` ⇒ `reason` present, `exit` absent.
+
+Result (201 fresh / 200 duplicate): `observation_id`, `disposition` (`accepted` | `duplicate`). Same `observation_id` + different payload → 409 `OBSERVATION_CONFLICT`. Terminal delivery (`retracted`/`failed`) → 409 `DELIVERY_ALREADY_TERMINAL`.
+
+Semantic invariants (normative):
+
+- Observations are the **only** source of process facts. Heartbeat absence, session expiry, resource staleness, disconnects and timeouts are never converted into process-exit facts by SEM.
+- `uncertain` freezes new dispatch to that Runner (fail-closed) until an operator resolves it; SEM never auto-reassigns. Disconnection with an active execution therefore quarantines the slot rather than freeing it (C3 holds).
+- Late/stale messages cannot mutate state: wrong epoch → 412; unknown delivery → 404; duplicate observation → idempotent or 409.
+
+### 5.7 Identifiers, timestamps, ordering
+
+- Ordering scope: deliveries/releases ordered by delivery-row `created_at` (oldest first) within one poll response; there are no sequence numbers in V1. "Out of order" is therefore impossible on the wire; stale *state* conflicts are fenced by `binding_epoch` + state predicates instead.
+- Clocks: Runner timestamps (`observed_at`, `sampled_at`) are recorded provenance only. All SEM decisions (freshness, expiry) use SEM's own clock (`received_at`, `last_beat_at`). Runners must use the heartbeat result's server clock to correct skew when scheduling heartbeats against session expiry.
+
+### 5.8 Complete examples
+
+See [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json): full session issuance pair, heartbeat pair, resource report pair (with `unavailable` fields), a poll response with one delivery + one release, receipt accepted/duplicate, all three observation types, and negative examples (expired session, stale epoch, malformed observation).
+
+## 6. Identity, authority and permissions
+
+- Caller identity: session-bound `(computer_id, runner_id, key_version)`; every protected handler re-derives it from the session row (never from client-asserted fields).
+- Authentication: PoP at issuance; possession of the session UUID + liveness + key-version currency afterwards. SEM MUST NOT trust `runner_id` from payloads.
+- Authorization: session middleware checks runner `active`, session `revoked_at` null, current key version, non-expiry — in that order, fail-closed; long polls re-validate all of it on every internal tick and terminate immediately on any failure (R2-02).
+- Scope: the Runner may only see/affect deliveries assigned to itself; no listing of other Runners' work; no environment routing input (Computer selection is Proposed SEM-internal work, D-1).
+- Mutating operations: heartbeat/resource upserts, delivery state transitions, observation appends, release handover. None of these are business facts; AI-PM completion flows through MCP/AI-PM only.
+- Audit: session issuance/revocation audited in the identity audit trail; delivery/observation facts persist in their own tables as the durable record.
+
+## 7. Errors and rejection behavior
+
+Envelope: same `ProtocolErrorEnvelope` as the identity channel. Additional data-channel codes (with the identity channel's codes still applying at the gate/envelope layer):
+
+| HTTP | Code | Endpoint | Meaning | Retryable | Caller action |
+|---|---|---|---|---:|---|
+| 400 | `POLL_WAIT_INVALID` | poll | `wait_ms` outside [0, 30000] | no | fix request |
+| 400 | `PAYLOAD_INVALID` | all | envelope/field/shape violation (incl. observation shape, resource Field form, bad `sampled_at`/`observed_at`) | no | fix request |
+| 400 | `VERSION_UNSUPPORTED` | all | wrong `message_type`/`schema_version` | no | fix request |
+| 400 | `AUTHORITY_MISMATCH` | all | Host ≠ canonical authority | no | fix ingress/base URL |
+| 401 | `SIGNATURE_INVALID` | sessions | PoP failure | no | stop; investigate |
+| 401 | `SESSION_UNKNOWN` | protected | header missing/malformed or session row absent | no | issue a new session |
+| 403 | `SESSION_REVOKED` | protected | session revoked, runner inactive, or session bound to superseded `key_version` | no | new session only after key/registration state is current; investigate revocation cause |
+| 404 | `DELIVERY_UNKNOWN` | receipts/observations | delivery absent or owned by another Runner | no | drop local entry; never retry blind |
+| 409 | `PAYLOAD_CONFLICT` | sessions | replayed `request_id` with different payload | no | new `request_id` |
+| 409 | `DELIVERY_ALREADY_TERMINAL` | receipts/observations | delivery in terminal state (`retracted`/`failed`) or receipt on non-`delivered` | no | reconcile locally; no further calls for that delivery |
+| 409 | `OBSERVATION_CONFLICT` | observations | same `observation_id`, different payload | no | investigate local fact duplication; mint a fresh id only for a genuinely distinct fact |
+| 410 | `SESSION_EXPIRED` | protected | session past TTL | no | issue a new session |
+| 412 | `STALE_BINDING_EPOCH` | observations | epoch mismatch | no | drop stale local state; re-poll |
+| 503 | `RUNNER_CHANNEL_DISABLED` / `AUTHORITY_NOT_CONFIGURED` / `TRUSTED_INGRESS_REQUIRED` | all | gate closed | retryable (later) | back off; never downgrade security |
+| 500 | `INTERNAL_STORAGE_FAILED` (and unnamed 5xx) | all | storage failure; outcome unknown | retryable with same anchor (sessions) / safe re-issue (others) | sessions: same `request_id`; receipts/observations: safe to resend (idempotent); heartbeats/resource: safe to resend |
+
+Unknown code ⇒ non-retryable protocol failure. Success-with-duplicate semantics (200 `duplicate`) are **not** errors.
+
+## 8. Deadlines, retry and idempotency
+
+- Timeouts (client guidance): sessions ≤ 10 s; heartbeat ≤ 5 s; resource ≤ 5 s; poll connect ≤ 5 s and **overall ≥ `wait_ms` + 10 s** (server holds up to `wait_ms`); receipts/observations ≤ 5 s.
+- Server processing: poll ticks every 300 ms; each tick is a short transaction; no long-held row locks across ticks.
+- Retry classification: 5xx and network failures are retryable; 4xx are not (deterministic). Poll is always safe to retry — an unanswered poll made no state change; a claimed delivery re-arrives on the next poll **only if** it was not receipt-acked (durable `delivered` state), i.e. at-least-once for deliveries.
+- Idempotency matrix (normative):
+
+| Operation | Idempotency mechanism | Duplicate result |
 |---|---|---|
-| POST | /data/sessions | Establish data-channel session using proof of possession |
-| POST | /data/heartbeats | Application heartbeat; liveness only, never process-exit evidence |
-| POST | /data/resource-reports | Host resource snapshot; staleness may block dispatch |
-| POST | /data/executions/poll | Long-poll for deliveries and release instructions |
-| POST | /data/executions/receipts | Durable delivery receipt; duplicate replay supported |
-| POST | /data/executions/observations | Append-only process facts (started/exited/uncertain), idempotent |
+| session issuance | `request_id` + payload hash | 200 replay, same session |
+| heartbeat | state upsert (last-writer-wins) | harmless |
+| resource report | append + keep-last-N prune | harmless (older sample pruned) |
+| poll | state-machine claim, no side effects when idle | empty or same pending delivery (at-least-once until receipt) |
+| receipt | `delivered→receipt_accepted` transition guard | 200 `duplicate` |
+| observation | `observation_id` + payload hash | 200 `duplicate` (409 on hash mismatch) |
+| release handover | `release_delivered_at` atomic predicate | exactly-once per delivery |
 
-Exact base URL, session token schema, request/response DTOs, error envelope, limits and status codes are defined by the linked OpenAPI and behavioral draft. These endpoints remain draft; do not infer they are deployed.
+- Delivery guarantee: **at-least-once** for delivery offers (until receipted); **effectively-once** per anchor for receipts/observations (idempotent replays); no exactly-once claim is made anywhere.
+- Backoff (client): heartbeat every 15 s (must be < 45 s liveness floor); resource report every 60 s (must be < 120 s freshness TTL); poll immediately after each response; on failures exponential 1 s→30 s with jitter.
+- Maximum retries: session issuance 5 attempts per anchor then operator escalation; receipts/observations retry indefinitely with backoff while the delivery is non-terminal (durable local journal required).
+- Dead-letter: none in V1. Undeliverable facts live in the Runner's local journal; the `uncertain` quarantine is the SEM-side dead-end state requiring operator reconciliation.
+- Persistence: delivery/session/observation/audit state is durable in SEM PostgreSQL; SEM restart loses nothing committed. In-flight polls die (client retries). Runner restart: re-authenticate → new session → resume heartbeats/poll; deliveries already receipted before restart are not re-offered; deliveries receipted but unobserved resume observation reporting from the local journal.
+- Task claiming competition: two pollers of the same Runner (same session or two sessions) cannot double-claim: claim is one transaction with execution-row lock first-bind-wins; the loser's tick finds the candidate state changed and continues idle. Two different Runners never see each other's queued deliveries (rows are Runner-scoped). C3 additionally caps one non-terminal delivery per Computer.
 
-## 4. Semantic distinctions
+## 9. Ordering and state machine
 
-- Heartbeat indicates channel liveness only.
-- Resource report is a sampled host-capacity observation, not proof of process termination.
-- Delivery receipt proves Runner durably accepted a delivery, not that a Harness process started.
-- Process-started observation records a positive local process fact.
-- Process-exited observation identifies the exact OS process instance and exit result.
-- Uncertain observation retains execution quarantine/reservation; disconnect or timeout must not release a slot.
-- Release instruction is fenced by current SEM binding epoch and execution identity.
-- Duplicate observation ID with identical payload is idempotent; same ID with different payload is conflict.
-- Stale binding epoch messages cannot mutate current binding state.
-- Out-of-order messages follow explicit sequence/cursor rules and never regress state.
+Full diagrams: [SEM-RUNNER-STATE-MACHINES.md](SEM-RUNNER-STATE-MACHINES.md).
 
-## 5. Identity and fencing
+Delivery state machine (owner: SEM, PostgreSQL; `binding_epoch` fixed at delivery creation):
 
-Runner identity is established by IVP-SEM-RUNNER-IDENTITY-001. Data-channel session identity is separate from AI-PM delegated Harness identity. SEM Runner credentials must not be reused for MCP. Two fencing domains remain distinct: AI-PM authorization_generation fences business authorization; SEM binding_epoch fences infrastructure messages for a Runner binding.
+| Current | Event | Next | Notes |
+|---|---|---|---|
+| (none) | delivery creation (Proposed, D-1) | `queued` | Computer selected; epoch generated |
+| `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once |
+| `queued` | release request (platform) | `retracted` (terminal) | never dispatched; slot freed |
+| `delivered` | receipt | `receipt_accepted` | idempotent |
+| `delivered`/`receipt_accepted` | release request | `release_requested_at` set; release offered once on next poll | handover not eligibility-gated |
+| `receipt_accepted` | operator reconciliation | `failed` (terminal) | no automatic path in V1 |
 
-## 6. Lifecycle and recovery
+Execution infrastructure state (owner: SEM; surfaced via platform snapshot): `accepted → release_requested`; `runner_id`/`binding_epoch` populate at first claim. This is SEM-local infrastructure state and must not be conflated with AI-PM Task/Run/Delivery business states; the mapping table lives in the state-machines document.
 
-SEM Execution lifecycle is independent from Task and Run lifecycles. Exact transitions, terminal outcomes, release/stop race rules, uncertain-state handling and rebind prerequisites are specified in the linked lifecycle/fencing companion, which remains a detailed design draft with open questions.
+Runner-side loop (owner: Runner): `enrolled → authenticated → session active → idle polling ⇄ executing (receipt → started → … → exited/uncertain) → reporting done`; any step may restart from re-authentication.
 
-## 7. Decisions required before approval
+## 10. Versioning and compatibility
 
-Choose HTTP long-poll vs persistent WSS; freeze session bootstrap/authentication/renewal; freeze delivery envelope and ordering/ack; freeze receipt durability and duplicate handling; freeze process observation schema and exact OS process identity on Windows/Linux; freeze release command/fencing/cancellation/races; define reconnect/resume cursor/backpressure/heartbeat/resource staleness; resolve the SEM roadmap vs Windows README discrepancy; publish shared fixtures and cross-platform conformance tests.
+- Version location: envelope `schema_version` + `message_type` (exactly 1 + the six MT strings today).
+- Backward-compatible changes: adding optional response fields; new error codes; new optional payload members with defaults (senders must still honor `deny_unknown_fields` on the receiving side — additive fields require the counterpart release first).
+- Breaking changes: any field removal/rename, enum value removal, semantic change of `binding_epoch`/state names, envelope change → new major version with migration record.
+- Enum evolution: enums are closed (`deny_unknown_fields`-style strictness); adding a value = minor-compatible only if all three implementations ship simultaneously; otherwise major.
+- Deprecation window: one release cycle minimum, dual-version served.
+- Transport replaceability: WSS or other transports may be introduced **only** as a new protocol version with explicit bilateral migration; V1 remains pull-only HTTP (transport decision §4).
+- Rollback: state-machine tables and endpoints are additive to the identity channel; rollback = gate disable (fail-closed).
 
-## 8. Status
+## 11. Observability and operations
 
-No Runner data-channel contract is Active here. Identity/enrollment is separate and does not imply dispatch capability.
+- Correlation: `request_id` (sessions), `delivery_id` + `binding_epoch` + `observation_id` + `release_id` identify every fact end-to-end; `correlation_id` links to the platform execution origin.
+- Required log fields: session/heartbeat/poll logs keyed by `runner_id`; delivery logs by `delivery_id`/`execution_id`/epoch; never log prompt bodies (opaque but may contain bootstrap secrets) — log lengths and ids only.
+- Metrics (provider): poll outcome counters (claimed/idle/session-invalid/error), claim latency, delivery age at claim, heartbeat freshness distribution, observation type counters, release handover latency.
+- Audit: session issue/revoke in identity audit; delivery/observation tables are the durable ledger.
+- Support trace: `execution_id` → platform execution row → delivery rows + observations → release log; one query chain reconstructs any execution's infrastructure history.
+- Redaction: `prompt.body`, `process_identity` (contains no secrets but is PII-adjacent — log ids), enrollment/session material never logged.
+
+## 12. Conformance and testing
+
+- Provider contract tests: `sem` `crates/sem-infrastructure/tests/runner_data_channel.rs` (+ live-socket variant) and `execution_api.rs` claim/release interplay; R2 hardening regressions (session revalidation, lock-order, keep-last-N race).
+- Consumer contract tests: none exist yet (both Runner data-channel clients are future work) — **required before Approved**.
+- Shared fixtures: central samples [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json) (this repo); SEM repo holds OpenAPI/JSON Schema + session-crypto vectors (`runner-data-session-crypto-v1.json` pattern).
+- Required scenarios: the 18-scenario matrix in [SEM-RUNNER-CONFORMANCE-TESTS.md](SEM-RUNNER-CONFORMANCE-TESTS.md) (scenarios D-1…D-18 cover sessions, heartbeat bands, eligibility, duplicate claim, disconnect, restarts, duplicate receipts, version/type errors, auth failures, revocation, cross-platform compatibility, cancellation/release, timeout, result-retry recovery).
+- Reproducible environment: sem-server + PostgreSQL with `SEM_RUNNER_CHANNEL_MODE=internal-http` on loopback; Runners' conformance harnesses consume the same fixtures.
+
+## 13. Rollout and migration (current vs target)
+
+| Capability | Current (survey-pinned) | Target under this protocol | Status |
+|---|---|---|---|
+| Gate + authority boundary | implemented | same | Existing/Verified |
+| Session issuance/revocation/expiry | implemented (TTL 600 s, key-bound) | same | Existing/Verified |
+| Heartbeat/resource/eligibility predicate | implemented (healthy-band fail-closed; 45 s/120 s env defaults) | same after owner freezes §14.2 defaults | Existing/Verified (defaults Proposed) |
+| Long-poll claim + binding + release handover | implemented | same | Existing/Verified (mechanics) |
+| Delivery creation (dispatch first mile) | **absent** — no production INSERT into `execution_delivery` | platform-accepted execution → queued delivery: Computer selection, epoch generation, insert | **Proposed** (D-1; requires design Task) |
+| Receipts/observations/fencing | implemented | same | Existing/Verified |
+| Runner clients (identity) | Linux unmerged branch; Windows absent | merged, conformed clients | Proposed (Linux: candidate exists) |
+| Runner clients (data) | absent | sessions + heartbeat + resource + poll/receipt/observation | Proposed |
+| Log/stdout/progress channel | absent (by scope decision) | not part of V1; business outputs flow via MCP | Out of scope (change record required to add) |
+| Uncertain reconciliation | absent (by decision) | operator procedure; contract TBD | Proposed (future) |
+| TLS ingress | unverified `https` gate | trusted ingress before production enrollment | Proposed (owner-deferred) |
+
+Migration order (no code authorized by this document): ① close §14 owner items → ② wire-freeze (status Proposed → Approved) → ③ Runner identity clients (Linux branch merge, Windows implementation) → ④ D-1 delivery-creation design + implementation Task → ⑤ Runner data clients + conformance harness → ⑥ bilateral/cross-platform conformance green → ⑦ Active. Enabling dispatch before ④ is impossible (no deliveries exist); enabling production enrollment before the TLS decision remains prohibited by the current environment declaration.
+
+## 14. Open questions and decisions
+
+| ID | Question | Owner | Blocking? | Resolution/evidence |
+|---|---|---|---:|---|
+| DD-1 | Delivery creation design (Computer selection, epoch generation, platform→delivery bridge) | SEM owner | yes (for any dispatch) | survey Gap D-1 |
+| DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | yes (wire-freeze) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`) |
+| DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | yes (wire-freeze) | draft §14.3; implemented as `sem-server admin runner revoke-session` |
+| DD-4 | Uncertain-execution reconciliation contract (operator procedure, slot release authority) | SEM owner | no (V1 explicitly excludes) | draft §14.4; out of V1 |
+| DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | yes (for Approved) | draft §14.6 |
+| DD-6 | Error-code validator extension to this channel (mechanical cross-check) | SEM | no (debt) | draft §14.5 |
+| DD-7 | Post-V1 transport (WSS) evaluation trigger criteria | SEM owner | no | transport decision §6 |
+
+## 15. Change history
+
+| Version | Date | Change | Compatibility | Approver/evidence |
+|---|---|---|---|---|
+| 0.1.0 | 2026-12-15 | Initial central record: conflict documented, no transport chosen | Not active | registry history |
+| 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |
