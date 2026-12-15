@@ -3,11 +3,13 @@
 - Task ID: `DEV-TASK-065`
 - Goal: `DEV-GOAL-001`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner `go` on 2026-12-15; read-only source analysis and D-1 design/review documentation only. No implementation, schema change or protocol freeze
 - Last Updated: `2026-12-15`
 - Owner: Idevance Owner
-- Execution Links: None — design task not yet dispatched
+- Execution Links:
+  - Design report: `result/DEV-TASK-065/d1-design-and-adversarial-review-2026-12-15.md` (coordinator-authored; independent review pending)
+  - Result index: `result/DEV-TASK-065/README.md`
 - Result Directory: `result/DEV-TASK-065/` — coordinator-managed; executor must not write here
 - Related Protocols:
   - `IVP-SEM-PLATFORM-001` — Platform ↔ SEM execution acceptance
@@ -159,3 +161,4 @@ Stop and request Owner direction if the design requires a product/business autho
 
 - 2026-12-15: Created as **Proposed / Not Authorized** to define the bounded D-1 design/review scope.
 - 2026-12-15: Owner replied `go`; activated as **In Progress / Authorized** for read-only source verification, design analysis and review documentation only. D-1 implementation, schema/API changes, protocol freeze and Runner work remain unauthorized.
+- 2026-12-15: Coordinator source trace and adversarial design report delivered to `result/DEV-TASK-065/`; Task moved to **In Review / Authorized**. Independent third-party review, Owner decisions on D1-OD-01…09, and Owner acceptance remain pending. No implementation authority is implied.
