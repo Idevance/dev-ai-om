@@ -58,6 +58,8 @@
 All following Tasks are **Proposed / Not Authorized**. Their registration is not dispatch authorization.
 
 | Task | Dependency / dispatch gate |
+| [DEV-TASK-065 — SEM Runner Dispatch First-Mile (D-1) Design](DEV-TASK-065-sem-runner-dispatch-first-mile-design.md) | SEM survey + IVP-SEM-RUNNER-DATA-001 | Owner activation required; read-only design/review only; D-1 implementation is a separate authorization gate |
+
 |---|---|
 | [DEV-TASK-031 — Domain Object Target Model Closure](DEV-TASK-031-domain-object-target-model-closure.md) | Wait for DEV-TASK-027 and DEV-TASK-030 acceptance |
 | [DEV-TASK-032 — WorkPackage Implementation Readiness](DEV-TASK-032-workpackage-implementation-readiness-design.md) | DEV-TASK-031 + DEV-TASK-027 |
