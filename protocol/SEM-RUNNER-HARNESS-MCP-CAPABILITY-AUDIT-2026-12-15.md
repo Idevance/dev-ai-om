@@ -34,18 +34,15 @@ The capability catalog labels tool names as proposed and not frozen. Proposed sm
 
 Disposition: standalone gateway implementation and protocol/security approval are prerequisites; current design documents alone do not satisfy Harness integration.
 
-### F-02 — Existing AI-PM MCP has Task lookup, but it is not taskId-only and is only a summary
+### F-02 — TaskId-only retrieval already exists as an AI-PM REST face; legacy MCP helper is narrower
 
 At AI-PM master pin above:
-- pm_get_task_context is registered in crates/pm-mcp/src/server.rs.
-- Its TaskContextArgs requires both project_id and task_ref (UUID string).
-- get_task_context first calls ensure_member(project_id), then reads the task with a project-scoped predicate.
-- Cross-project or missing Task returns NotFound.
-- Response is limited to task_id, title, status, revision, latest linked requirement, and milestone.
+- Legacy pm_get_task_context is registered in crates/pm-mcp/src/server.rs, but its TaskContextArgs requires project_id + task_ref. It returns only task_id, title, status, revision, latest linked requirement and milestone after ensure_member(project_id).
+- Separately, AI-PM exposes GET /v1/pm/tasks/{task_id} in apps/pm-api/src/pm_tasks.rs. The handler calls require_task_project(task_id, caller), then reads the complete task detail by caller.tenant_id + task_id.
+- require_task_project resolves the Task's project server-side and calls require_project_visible; missing, cross-tenant or non-visible Tasks return NotFound. The REST route therefore supports a taskId-only selector without trusting a client-supplied project_id.
+- The REST response is a richer read model: Task body plus traces, dependencies, repositories, acceptance criteria, approvals, history and baseline (as defined by TaskDetail).
 
-This is a real read capability, but it is not a single-argument taskId lookup and does not return the complete execution contract or assembled project/knowledge context.
-
-Disposition: taskId alone is not sufficient for this existing tool. The approved contract must either supply a separately authorized project scope or define a secure taskId-to-project resolution path in the provider. Do not infer project_id in Runner.
+This is the strongest existing upstream basis for the user's desired taskId-only bootstrap. The standalone gateway capability catalog currently describes T3 input as project_id + task_ref and sources it from the legacy MCP helper, despite its upstream contracts inventory listing GET /v1/pm/tasks/{task_id} as an existing Task detail face. That is a design inconsistency to correct: prefer task_id-only at the agent-facing gateway and use the existing tenant/project-scoped REST handler for authorization. Do not make Runner infer or supply project_id.
 
 ### F-03 — Existing AI-PM MCP already has a lease-bound execution path
 
@@ -97,8 +94,8 @@ Disposition: keep G-1/G-2/G-3/G-6 explicitly open and resolve them through provi
 
 | Capability | AI-PM legacy /mcp | Standalone Idevance/mcp |
 |---|---|---|
-| Read Task by project_id + task_ref | Implemented: pm_get_task_context (summary only) | Proposed: smark_get_task |
-| Read Task by taskId alone | Not implemented by the verified tool signature | Not specified; catalog includes project_id |
+| Read Task by project_id + task_ref | Implemented: pm_get_task_context (summary only) | Proposed T3 currently specifies project_id + task_ref |
+| Read Task by taskId alone | Implemented REST: GET /v1/pm/tasks/{task_id}, with server-side tenant/project visibility guard | Gateway contract should be corrected to task_id only and call the existing REST face |
 | List Tasks | Implemented in current source | Proposed |
 | Claim a specified Task | Implemented: pm_claim_task | Proposed; blocked by G-1 REST face |
 | Read lease-bound Run contract | Implemented: pm_get_run_context | Proposed; blocked by G-1 |
@@ -136,7 +133,8 @@ Do not build an unapproved compatibility proxy between the two.
 
 Specify the minimum bootstrap fields:
 - required: task_id (owner-facing name may be taskId; wire naming must be fixed in the protocol);
-- unresolved: project_id (current Task read APIs require it);
+- do not require project_id in the Runner bootstrap or agent-facing Task read call: AI-PM GET /v1/pm/tasks/{task_id} already resolves the project server-side and enforces tenant + project visibility;
+- the standalone gateway catalog's current T3 project_id + task_ref shape should be revised to task_id-only against this verified REST face;
 - no Task body, full Prompt, lease token, human credential, service credential or Runner identity reuse.
 
 ### WP-MCP-3 — Define Harness authentication
@@ -174,6 +172,8 @@ Only after WP-MCP-1..4 are reviewed:
 - Idevance/ai-pm/crates/pm-mcp/src/server.rs: legacy MCP tool registration.
 - Idevance/ai-pm/crates/pm-mcp/src/tools.rs: Task read, claim, Run context, progress, result implementation.
 - Idevance/ai-pm/crates/pm-mcp/src/caller.rs: project membership and dev_agent executor resolution.
-- Idevance/ai-pm/crates/pm-application/src/read.rs: project-scoped Task query.
+- Idevance/ai-pm/crates/pm-application/src/read.rs: project-scoped legacy MCP Task query.
+- Idevance/ai-pm/apps/pm-api/src/pm_tasks.rs and crates/pm-application/src/task_read.rs: TaskId-only REST detail handler and rich TaskDetail read model.
+- Idevance/ai-pm/apps/pm-api/src/support.rs: require_task_project resolves Task project and enforces project visibility.
 - Idevance/ai-pm/apps/pm-api/src/auth.rs: LMMS bearer and CPK authentication channels; CPK restricted to /mcp.
 - Idevance/ai-pm/docs/e2e-spec/16-p0-06-playwright-spec-v1.md: result-return MCP path previously recorded as not implemented for the relevant V1 E2E case; reconcile against current source before claiming a live end-to-end deployment.
