@@ -7,6 +7,8 @@
 - Decision dependency: `SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md` — Scheme A HTTP long-poll is fixed for V1.
 - Baseline reported by the 2026-12-15 survey: `Idevance/sem @ 949bbc8`; central protocol consolidation: `Idevance/dev-ai-om @ bab2d3b`.
 - Scope: inspect current source, produce a reviewed D-1 design, and prepare a separately authorizable implementation task. Do not modify SEM or Runner implementation code in this task.
+- D-1 proposed architecture: [SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md). It recommends transactional outbox + allocator; allocation is provisional, and Runner claim remains the binding linearization point.
+- Owner scope clarification: capability matching (`runner_requirements.capabilities` and `supervision_mode`) is deferred and MUST NOT block D-1. Retain only coding/runtime identity and claim-admission checks.
 - Initial source findings: [SEM-D1-SOURCE-REVALIDATION-2026-12-15](SEM-D1-SOURCE-REVALIDATION-2026-12-15.md) (partial; remaining evidence gaps are listed there).
 
 ## 1. Problem statement
