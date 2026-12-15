@@ -6,7 +6,7 @@
 - Decision basis: project owner authorized this direction for protocol drafting on 2026-12-15; this is not a substitute for AI-PM, SEM, MCP and Runner provider-owner approval.
 - Supersedes: the literal Task-ID-in-Runner-bootstrap assumption and the assumption that one generic credential-pass-through model covers unattended Harness execution.
 - Related AI-PM capability audit: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (Bootstrap Reference and Delegated Execution Grant are absent in current AI-PM source; reusable primitives and required additions are recorded there)
-- Related evidence: [cross-repository RH-01/RH-05 audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md); [SEM execution identity contract](https://github.com/Idevance/sem/blob/main/docs/protocol/EXECUTION-IDENTITY-LIFECYCLE-FENCING-DELIVERY-CONTRACT-DRAFT.md).
+- Related evidence: [cross-repository RH-01/RH-05 audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md); [HDA-03 SEM→Runner Bootstrap Payload Impact Audit](../docs/capabilities/audits/HDA-03-SEM-RUNNER-BOOTSTRAP-PAYLOAD-CROSS-REPOSITORY-IMPACT-AUDIT-2026-12-15.md); [SEM execution identity contract](https://github.com/Idevance/sem/blob/main/docs/protocol/EXECUTION-IDENTITY-LIFECYCLE-FENCING-DELIVERY-CONTRACT-DRAFT.md).
 
 ## 1. Decision summary
 
@@ -199,6 +199,8 @@ No generic device CPK, human API key, SEM credential or ACP-07 deadline-recovery
 | Non-production acceptance | AI-PM + MCP + Runner | Dedicated test Task, non-production grant and model credential | Not available; BLOCKED |
 
 ## 9. Compatibility and implementation gate
+
+HDA-03 confirms that the current AI-PM dispatch still sends Task title/description through SEM prompt_body, and the current SEM Runner Data Channel schema has no dedicated bootstrap_reference field. The amendment therefore requires coordinated provider-owned changes in AI-PM submission, SEM persistence/relay and Runner delivery consumption. The current SEM request-id reservation/claim fence and acceptance binding must be preserved unchanged; see the HDA-03 audit for the source evidence and regression requirements.
 
 This proposal is not wire-compatible with the current literal `taskId` bootstrap draft or current `smark_get_task({task_id})` proposal. A versioned migration is required; no implementation may silently reinterpret `correlation_id`, `prompt.body` or existing CPK credentials.
 
