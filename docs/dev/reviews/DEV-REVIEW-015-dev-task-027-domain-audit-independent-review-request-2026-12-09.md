@@ -1099,3 +1099,41 @@ Original request package: independently review the author-side finding recorded 
 - Do not create remediation Tasks or change DEV-TASK-027 status.
 - Commit the independent result only to `Idevance/dev-ai-om/main`.
 - This review closes §49 only. It does not accept DEV-TASK-027 or authorize implementation/remediation.
+
+
+## 50. 2026-12-15 Artifact delegation (LMMS 授权凭证) lifecycle — independent adversarial source review
+
+**Status: REQUEST PACKAGE ONLY — author audit completed, independent review NOT YET PERFORMED.** Author-side result: [DEV-TASK-027 Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) (commit `283445c`).
+
+Domain coverage note: §41–§49 do not touch the delegation contract (verified against the request sections and the task record); this is the first DEV-TASK-027 tranche on the Artifact Delegation domain object — the AI-PM↔artifact-service cross-service authorization contract.
+
+### Fixed source baselines
+
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3` (zero drift at audit time).
+- artifact-service: `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c` (zero drift at audit time; the baseline recorded in DEV-TASK-027's 2026-12-09 refresh).
+- SEM: `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` — boundary check only (delegation absent from SEM implementation; docs-only hits). Do not substitute a later SEM head.
+
+### Author findings to verify independently
+
+1. **DELG-01 (P2)** — issuance ledger + revocation lifecycle absent on both sides: zero delegation DDL across all 66 ai-pm migration files; zero jti persistence in ai-pm code (single comment hit `artifact_gateway.rs:7`); `publisher.rs::grant()` mints `delegation_id = Uuid::new_v4()` per call while the `Grant` doc claims a `pm_delegation` FK that does not exist; no issuance audit/outbox family; `Delegated<T>` claims returned "供撤销或对账" with zero production consumers; AS `DelegationRevocationChecker` port production-dead (zero `is_revoked` callers outside the port file and its unit test, absent from `AppState`), with the `port/revocation.rs` module doc ("生产装配使用 FailClosedRevocationChecker：写路径保持关闭") **inverted relative to the actual `state.rs` assembly** — a stale-doc contradiction to verify, not runtime behavior.
+2. **DELG-02 (P2)** — production wiring (`routes.rs` FromEnv → `from_env()` → `Self::new`) uses the gateway's own DEV-grade pure-signing assembly; the designed production hook `ArtifactGateway::with_shared_signer` has zero callers anywhere; the "签发即写，写入失败即不签发" fail-closed invariant (contract §5.1) is structurally uninstantiable on the live path.
+3. **DELG-03 (P3)** — §3.0 issuance verification-chain gate (F-25) unimplemented; `auth.rs:289` still `verify_token(token, jwks, None)` (user-JWT aud unvalidated, P0-02 unchanged); narrowing to verify: claims are structurally caller-proof (private fields, action derived only from the SDK-finalized `WriteBinding`), so the gap is a documented-process violation, not a demonstrated claims-forgery path.
+4. **DELG-04 (P3)** — AS route surface (routes/mod.rs full enumeration) has no output download/archive/delete route while `Action::ALL` mints all 15 actions (3 routeless; `output:download` additionally has no client mint path); ai-pm `fetch_output`/`fetch_spec` download bytes via the LMMS `FileServiceStore` outside artifact-service authorization.
+5. **DELG-05 (P3)** — `publish_version` = two independent delegations/calls (commit then set-current) executed inside the open local approval transaction; `set_current_version` called with `expected_current_version_id: None` (AS CAS anchor unexercised); residual service-committed/local-draft window is documented in the port module doc but has no reconciliation path.
+
+### Required independent checks
+
+1. Re-fetch and verify every cited blob at `44bd2be6` / `c83aa1c9` / `73e64369`; reproduce the route enumeration, the migration grep (66 files), the `jti`/`is_revoked` caller searches, and the `with_shared_signer` zero-caller proof.
+2. Trace the complete production chain end-to-end: viz REST gates → `create_draft`/`decide_approval` → port → `DelegatingArtifactPublisher` → `DelegatingClient::send_write` → claims/signing → AS verifier (kid-strict, aud/purpose constants, time rules) → V10 write binding (W1–W9). Confirm or refute each hop and the "caller cannot supply actions" structural claim.
+3. Search for counter-evidence: any production writer of a delegation ledger, any revocation consumer, any issuance audit/outbox event, any MCP/worker/outbox delegation surface, any SEM delegation implementation at the pinned commit.
+4. Verify the TTL enforcement layers (client `issuance_window`, `with_ttl`, AS `validate_time_claims`) and the deny-by-default `ClosedDelegationVerifier` assembly semantics.
+5. Adjudicate severities against the bounded exposure (≤300s per token, read-token reuse accepted by Q1, deny-by-default default assembly, viz-channel-only consumption) and the stale-doc contradiction on the AS side.
+6. Confirm the schema reconciliation (zero delegation DDL; `0061` adds only `viz.artifact` service refs) and the test-coverage inventory (mechanics unit tests exist; ledger/revocation/provenance tests absent on both sides).
+7. State CONFIRMED / NARROWED / WITHDRAWN per author finding, with exact paths, line ranges and blob SHAs, and preserve the NOT VERIFIED boundary for all runtime behavior.
+
+### Boundaries
+
+- Read-only source, migration, test-source and documentation inspection only. No tests, services, databases or runtime reproduction.
+- No changes to ai-pm, artifact-service, sem or any implementation repository; no schema/API/protocol changes; no remediation tasks; no DEV-TASK-027 status change.
+- Commit the independent result only to `Idevance/dev-ai-om/main`.
+- This review closes §50 only. It does not accept DEV-TASK-027 or authorize implementation/remediation.
