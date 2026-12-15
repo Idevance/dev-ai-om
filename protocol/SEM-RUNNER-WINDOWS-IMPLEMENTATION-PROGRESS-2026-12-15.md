@@ -5,8 +5,8 @@
 - Consumer repository: [Idevance/window-runner](https://github.com/Idevance/window-runner)
 - Feature branch: `feat/sem-http-v1-client`
 - Draft PR: [#13](https://github.com/Idevance/window-runner/pull/13)
-- Current recorded branch head: `88f1f6f5ee0dbc5e60b786f55128b76ce01e025f`
-- CI at this recorded head: run [49535395039](https://github.com/Idevance/window-runner/actions/runs/49535395039) **in progress** at time of this report.
+- Current recorded branch head: `5f92b212e8f0357f00a848c824e2b5c390b93cc2`
+- CI at this recorded head: run [49536102746](https://github.com/Idevance/window-runner/actions/runs/49536102746) **in progress** at time of this report. Earlier complete run [49535395039](https://github.com/Idevance/window-runner/actions/runs/49535395039) passed both Release x64 and default-platform test jobs at an earlier code head; the current head adds the fingerprint-confirmation gate and fail-closed interrupted-inbox check.
 - Governing contracts: [Identity](IVP-SEM-RUNNER-IDENTITY-001.md), [Data](IVP-SEM-RUNNER-DATA-001.md), [Windows task charter](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md).
 
 ## 1. Work package progress
