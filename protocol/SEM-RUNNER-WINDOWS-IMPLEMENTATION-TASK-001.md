@@ -1,7 +1,7 @@
 # SEM ↔ Windows Runner HTTP V1 Implementation Task — 2026-12-15
 
 - Task ID: SEM-RUNNER-WINDOWS-IMPLEMENT-001
-- Status: **Proposed — bounded implementation task; implementation not yet authorized**
+- Status: **In Progress — owner authorized bounded non-production implementation on 2026-12-15; see [implementation progress report](SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md) and [Draft PR #13](https://github.com/Idevance/window-runner/pull/13)**
 - Provider: Idevance/sem
 - Consumer: Idevance/window-runner
 - Protocols: [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md), [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md)
@@ -123,4 +123,4 @@ Excluded:
 
 ## 8. Authorization boundary
 
-This is a **task proposal, not implementation authorization**. The Windows repository owner must explicitly authorize W0–W5 before code work begins. It does not authorize production enrollment, channel enablement, TLS deployment, production secrets, migration, or rollout.
+The Windows repository owner explicitly authorized bounded W0–W5 non-production implementation on 2026-12-15. Implementation is in progress on `feat/sem-http-v1-client` and remains in a Draft PR pending CI, independent review, conformance and the unresolved integration decisions recorded in the progress report. This authorization does not authorize production enrollment, channel enablement, TLS deployment, production secrets, migration, or rollout.
