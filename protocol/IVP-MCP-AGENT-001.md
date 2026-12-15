@@ -8,6 +8,7 @@
 - Capability catalog: https://github.com/Idevance/mcp/blob/main/docs/api/smark-mcp-agent-capability-catalog-v1.md
 - Architecture: https://github.com/Idevance/mcp/blob/main/docs/architecture/smark-mcp-v1-architecture-baseline.md
 - Upstream contracts: https://github.com/Idevance/mcp/blob/main/docs/architecture/smark-mcp-upstream-contracts-v1.md
+- Related audits: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (AI-PM-side capability verification for the RH-01/RH-05 delegated-grant working baseline; this reference does not change this protocol's Proposed status)
 
 ## 1. Purpose and boundary
 

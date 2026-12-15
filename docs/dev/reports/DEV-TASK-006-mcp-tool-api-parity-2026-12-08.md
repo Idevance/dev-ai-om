@@ -123,3 +123,7 @@ This is a source/API discovery report only. It does not authorize MCP implementa
 - MCP PR #10 remains **Open / Draft / unmerged** at `b240a2347d8f05c1b0de1b208fab41d529ab8828`; its declared scope is the Phase 2 Gateway Shell (workspace + health/readiness), not business tool catalog or upstream AI-PM adapters.
 - The Phase 2 architecture freeze's 2026-12-07 errata records OPEN-1/OPEN-10 and the independent threat-model design review as satisfied, but explicit Owner authorization and implementation gates F-2/F-3 plus acceptance gates F-4/F-5/F-6 remain distinct.
 - No MCP source, permissions, credentials, PR state or deployment was changed by this refresh.
+
+## 2026-12-15 cross-reference: Harness delegated authorization audit
+
+- Follow-up audit: [AI-PM Harness Delegated Authorization Audit](../../capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) — verifies this parity matrix at `master@b27d2cda` (code blobs unchanged from `44bd2be6`), confirms the human-only confirm/veto exposure recorded in §3 is now enforced at the tool layer by the DEV-TASK-038-SECURITY-05 channel gate (`ensure_human_decision_channel`, Default Deny for machine credentials), and assesses the Bootstrap Reference / Delegated Execution Grant gaps (RH-01/RH-05). Index: [capability audits README](../../capabilities/audits/README.md).
