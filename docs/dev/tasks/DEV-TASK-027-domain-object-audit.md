@@ -2112,3 +2112,12 @@ This register is mandatory for all subsequent work:
 - create and track follow-on audits whenever a fix changes schema, API, protocol, lifecycle, authority or adjacent invariants.
 
 The register is a planning and traceability record only. It does not expand the existing read-only authorization, authorize fixes, or change DEV-TASK-027 from **In Progress / Authorized**.
+
+
+## Historical audit reconciliation update — 2026-12-15
+
+The audit/remediation register has been backfilled with the completed bounded artifacts that were fetched and SHA-verified, including KB/PC/ProjC Schema-to-Rust Slice 1/deep audit/§51 review and disposition, REST/SDK/frontend contract Slices 1–6, and §50 independent review and Owner disposition. It also distinguishes completed author-audit work from independent-review completion, and explicitly preserves unresolved §42 and missing historical artifact-reference reconciliation rather than guessing.
+
+Canonical register: [DEV-TASK-027 Audit, Remediation, and Post-Fix Verification Register](../reports/DEV-TASK-027-AUDIT-REMEDIATION-AND-POST-FIX-VERIFICATION-REGISTER-2026-12-15.md). Latest register reconciliation commit: `4eb63b2c6e2ed3f3156841bb42a971817c609dfb`; register blob: `e986de4568b610e86e18c5a70fd6ac14639447c2`.
+
+This update records prior work; it does not change DEV-TASK-027 status or authorization and does not mark any unverified runtime, full REST/SDK acceptance, or all-domain schema scope complete.
