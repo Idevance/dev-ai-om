@@ -17,7 +17,7 @@
 
 - Problem solved: carries infrastructure execution delivery and Runner observations between SEM and Runners: session issuance, application heartbeat, resource telemetry, execution delivery (pull + long poll), delivery receipts, process observations, and release-instruction handover.
 - In scope: the six data endpoints, session model, dispatch eligibility, idempotency/fencing rules, state machines, error contract.
-- Out of scope (V1, by owner decision): WSS/persistent connections, server push, multi-execution slots per Computer, resource quotas/sandboxing, business Task semantics, log streaming, stdout/stderr forwarding, execution progress events, evidence fetch, reconciliation of `uncertain` executions, Agent→AI-PM MCP provisioning.
+- Out of scope (V1, by owner decision): WSS/persistent connections, server push, resource quotas/sandboxing, business Task semantics, log streaming, stdout/stderr forwarding, execution progress events, evidence fetch, reconciliation of `uncertain` executions, Agent→AI-PM MCP provisioning.
 - Domain object owners: SEM owns delivery coordination, delivery identity (`delivery_id`), binding epoch, infrastructure execution state. Runner owns local process lifecycle and local process observations. AI-PM owns business Task/Run authorization and completion.
 - **Content separation (normative):** the Runner's infrastructure model MUST NOT receive or persist AI-PM business Task content. `prompt` bodies are opaque bootstrap material for the launched Harness. The Harness obtains business context and submits business results through the separately authenticated MCP protocol ([Execution Boundary](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md)). Consequently **logs, stdout/stderr and progress are not carried by this protocol**: process facts enter as `started`/`exited`/`uncertain` observations; business outputs enter AI-PM via MCP. Any future log/progress channel requires a protocol change record.
 
@@ -336,3 +336,21 @@ Migration order (this document does not authorize production rollout): ① close
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-15 | Initial central record: conflict documented, no transport chosen | Not active | registry history |
 | 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |\n| 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
+
+
+## 15. Owner-directed multi-execution admission amendment — Draft / provider ratification pending (2026-12-16)
+
+**Authority:** [DEV-DECISION-008 — Multi-Task Parallel Execution on a Computer](../docs/dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). This section records an Owner-selected architecture direction. It is not a protocol freeze and does not authorize implementation.
+
+The former §1 exclusion of multi-execution slots per Computer is superseded as a product-level scope decision. V1 is intended to support multiple independent Run executions concurrently on one Computer, subject to resource-aware admission. The exact HTTP V1 message/schema representation remains to be designed and ratified by the SEM provider; no WSS transport is reintroduced.
+
+Required logical semantics:
+- One Runner Computer may hold multiple simultaneously active Run+Generation reservations.
+- A reservation is unique to a dispatch operation and Run+Generation and is acquired atomically before the corresponding AI-PM Claim.
+- Resource telemetry covers CPU capacity/utilization, memory capacity/pressure, and free capacity on the actual Workspace volume. Task resource profiles describe CPU budget, peak memory budget, and expected Workspace growth.
+- Stale, unknown, invalid, duplicate, or out-of-order telemetry blocks new admission only; it does not terminate active executions.
+- An ambiguous Claim result retains its reservation and is reconciled with the same idempotency identity. Release occurs only after definitive rejection or safe terminal/termination handling.
+- Each active Run is isolated by its own execution Workspace, per-repository writable Worktree/branch, Harness Session, process-containment identity, and durable journal. A Runner must not share writable state across active Runs.
+- Termination, release, uncertainty, or cleanup for one Run must not mutate or release another Run's resources.
+
+Provider-owned design work remains open: resource-report schema changes (if any), reservation lifecycle messages, concurrency/replay/error semantics, admission fairness, resource-profile defaults, threshold calibration, and compatibility with existing SEM/Runner state machines. Until those items are specified and provider-reviewed, this amendment is a Draft target, not an Active contract.
