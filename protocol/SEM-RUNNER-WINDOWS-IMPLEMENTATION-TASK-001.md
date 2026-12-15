@@ -139,3 +139,11 @@ This owner clarification supersedes any conflicting interpretation in the origin
 ### Revised W3 direction
 
 Replace the remaining W3 goal of decrypting/consuming PromptBody with: (a) define and approve the SEM delivery-to-taskId reference contract; (b) define the minimal Runner-to-Harness bootstrap invocation; (c) implement the OpenCode launcher adapter; (d) ensure OpenCode obtains Task/context only through `idevance-mcp`; and (e) keep Runner limited to process lifecycle supervision. No code implementing these new protocol fields is authorized by this clarification alone.
+
+## 7. Owner decision amendment — concurrent isolated executions (2026-12-16)
+
+The single-execution-slot restriction in §2 item 10 and W3 is superseded by [DEV-DECISION-008](../docs/dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). Windows Runner is required by the target contract to supervise multiple independent executions concurrently when SEM admission reservations permit.
+
+The supervisor design must maintain independent process containment, Harness Session, execution Workspace, Worktree/branch mapping, delivery journal, lifecycle/recovery state, and resource accounting per Run+Generation. Release, termination, crash, uncertainty, or cleanup for one execution MUST NOT release, mutate, or terminate another execution. Resource telemetry and capacity reservations are Computer-wide and must prevent oversubscription. Stale/unknown telemetry blocks new admission only.
+
+This is a target-contract amendment, not evidence that the current Windows implementation supports parallel execution. Exact HTTP V1 telemetry/reservation representation remains subject to SEM provider contract reconciliation. No source change or production enablement is authorized by this amendment.
