@@ -1,6 +1,6 @@
 # IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel (HTTP V1)
 
-- Status: **Draft** (transport decision ratified; server behaviors marked *Existing/Verified* are implemented on SEM main; delivery creation and Runner clients are *Proposed* — see §13/§14)
+- Status: **Draft** (HTTP long-poll transport ratified; SEM identity/data endpoints and D-1 delivery creation are implemented on SEM main; Windows/Linux Runner clients remain Proposed — see §13/§14)
 - Version: `1.0.0-draft.3`
 - Created / Updated: 2026-12-05 (SEM draft) / 2026-12-15 (central consolidation + transport ratification)
 - Provider owner: SEM — `Idevance/sem`
@@ -258,7 +258,7 @@ Delivery state machine (owner: SEM, PostgreSQL; queued delivery carries a provis
 
 | Current | Event | Next | Notes |
 |---|---|---|---|
-| (none) | delivery creation (D-1 proposed implementation) | `queued` | Computer/Runner provisionally selected; V1 first-binding token 1 stored on delivery; execution binding fields remain NULL |
+| (none) | delivery creation (D-1 implemented on SEM main) | `queued` | Computer/Runner provisionally selected; V1 first-binding token 1 stored on delivery; execution binding fields remain NULL |
 | `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once; claim is the binding linearization point |
 | `queued` | release request (platform) | `retracted` (terminal) | never dispatched; slot freed |
 | `delivered` | receipt | `receipt_accepted` | idempotent |
@@ -308,21 +308,21 @@ Runner-side loop (owner: Runner): `enrolled → authenticated → session active
 | Session issuance/revocation/expiry | implemented (TTL 600 s, key-bound) | same | Existing/Verified |
 | Heartbeat/resource/eligibility predicate | implemented (healthy-band fail-closed; 45 s/120 s env defaults) | same after owner freezes §14.2 defaults | Existing/Verified (defaults Proposed) |
 | Long-poll claim + binding + release handover | implemented | same | Existing/Verified (mechanics) |
-| Delivery creation (dispatch first mile) | **absent** — no production INSERT into `execution_delivery` | platform-accepted execution → queued delivery: Computer selection, epoch generation, insert | **Proposed** (D-1; requires design Task) |
+| Delivery creation (dispatch first mile) | implemented on SEM main via D-1 transactional outbox + allocator | platform-accepted execution → queued delivery: Computer selection, provisional epoch token, insert; binding remains at Runner claim | **Existing/Verified** (merged 2026-12-15; production rollout not authorized) |
 | Receipts/observations/fencing | implemented | same | Existing/Verified |
-| Runner clients (identity) | Linux unmerged branch; Windows absent | merged, conformed clients | Proposed (Linux: candidate exists) |
+| Runner clients (identity) | Linux identity-only unmerged candidate; Windows absent | mainline, conformed clients on both platforms | Proposed (Linux candidate requires re-review) |
 | Runner clients (data) | absent | sessions + heartbeat + resource + poll/receipt/observation | Proposed |
 | Log/stdout/progress channel | absent (by scope decision) | not part of V1; business outputs flow via MCP | Out of scope (change record required to add) |
 | Uncertain reconciliation | absent (by decision) | operator procedure; contract TBD | Proposed (future) |
 | TLS ingress | unverified `https` gate | trusted ingress before production enrollment | Proposed (owner-deferred) |
 
-Migration order (no code authorized by this document): ① close §14 owner items → ② wire-freeze (status Proposed → Approved) → ③ Runner identity clients (Linux branch merge, Windows implementation) → ④ D-1 delivery-creation design + implementation Task → ⑤ Runner data clients + conformance harness → ⑥ bilateral/cross-platform conformance green → ⑦ Active. Enabling dispatch before ④ is impossible (no deliveries exist); enabling production enrollment before the TLS decision remains prohibited by the current environment declaration.
+Migration order (this document does not authorize production rollout): ① close remaining §14 owner items DD-2/DD-3 and consumer conformance gate DD-5 → ② review/implement both Runner identity clients → ③ implement both Runner data clients and conformance harnesses → ④ pass bilateral/cross-platform conformance using real D-1-created deliveries → ⑤ separately approve trusted TLS ingress/trust provisioning and production runtime configuration → ⑥ separately rehearse and authorize production migration/deployment → ⑦ promote protocol status only after evidence. D-1 delivery creation is already merged on SEM main; it does not by itself make production dispatch deployable.
 
 ## 14. Open questions and decisions
 
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
-| DD-1 | Delivery creation design (Computer selection, epoch generation, platform→delivery bridge) | SEM owner | yes (for any dispatch) | survey Gap D-1 |
+| DD-1 | Delivery creation design (Computer selection, epoch generation, platform→delivery bridge) | SEM owner | closed for implementation | D-1 implemented and merged to SEM main as PR #39, merge commit 89cb8d0beff937d55977da7e83818dfdd466ee04; production rollout remains separately gated |
 | DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | yes (wire-freeze) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`) |
 | DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | yes (wire-freeze) | draft §14.3; implemented as `sem-server admin runner revoke-session` |
 | DD-4 | Uncertain-execution reconciliation contract (operator procedure, slot release authority) | SEM owner | no (V1 explicitly excludes) | draft §14.4; out of V1 |
@@ -335,4 +335,4 @@ Migration order (no code authorized by this document): ① close §14 owner item
 | Version | Date | Change | Compatibility | Approver/evidence |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-15 | Initial central record: conflict documented, no transport chosen | Not active | registry history |
-| 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |
+| 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |\n| 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
