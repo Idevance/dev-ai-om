@@ -5,6 +5,7 @@
 - Applies to: IVP-SEM-PLATFORM-001, IVP-SEM-RUNNER-DATA-001, IVP-RUNNER-HARNESS-BOOTSTRAP-001, IVP-MCP-AGENT-001 and AI-PM authorization APIs
 - Decision basis: project owner authorized this direction for protocol drafting on 2026-12-15; this is not a substitute for AI-PM, SEM, MCP and Runner provider-owner approval.
 - Supersedes: the literal Task-ID-in-Runner-bootstrap assumption and the assumption that one generic credential-pass-through model covers unattended Harness execution.
+- Related AI-PM capability audit: [AI-PM Harness Delegated Authorization Audit](../docs/capabilities/audits/AI-PM-HARNESS-DELEGATED-AUTHORIZATION-AUDIT-2026-12-15.md) (Bootstrap Reference and Delegated Execution Grant are absent in current AI-PM source; reusable primitives and required additions are recorded there)
 - Related evidence: [cross-repository RH-01/RH-05 audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md); [SEM execution identity contract](https://github.com/Idevance/sem/blob/main/docs/protocol/EXECUTION-IDENTITY-LIFECYCLE-FENCING-DELIVERY-CONTRACT-DRAFT.md).
 
 ## 1. Decision summary
