@@ -21,7 +21,7 @@ Every independently running program that communicates with another program must 
 - [SEM-RUNNER-STATE-MACHINES](SEM-RUNNER-STATE-MACHINES.md) — identity/session/delivery/execution state machines and SEM ↔ AI-PM state mapping.
 - [SEM-RUNNER-ERROR-CODES](SEM-RUNNER-ERROR-CODES.md) — consolidated error-code table for both Runner channels.
 - [SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) — 32-scenario cross-platform conformance specification.
-- [SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) — Windows HTTP V1 identity/data client and Supervisor integration task; owner-authorized implementation in progress (see progress report).
+- [SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) — Windows HTTP V1 identity/data client and Supervisor integration task; owner-authorized implementation in progress ([progress report](SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md)).
 - [SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001](SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) — Proposed Linux HTTP V1 identity/data client and systemd/cgroup integration task; implementation not authorized.
 - [fixtures/runner-identity-samples.json](fixtures/runner-identity-samples.json) and [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json) — shared shape-fixture message samples (signatures are placeholders, not vectors).
 - [IVP-MCP-AGENT-001](IVP-MCP-AGENT-001.md) — external Agent ↔ MCP gateway capabilities and identity boundary.
