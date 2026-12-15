@@ -2069,3 +2069,22 @@ Representative findings:
 - Issue/Risk/Blocker backend surface and human-decision gate were located, but a complete frontend feature mapping was not established.
 
 The report records blob SHAs and source line ranges. No tests, builds, CI, HTTP, services, database or runtime were executed. No implementation repository was changed. REST/SDK acceptance remains open; DEV-TASK-027 remains **In Progress / Authorized**. No remediation is authorized.
+
+
+## Targeted audit progress — Frontend/backend contract drift impact and consolidated matrix, slice 6 (2026-12-15)
+
+Published [Frontend / Backend Contract Drift Impact and Matrix — Slice 6](../../capabilities/audits/DEV-TASK-027-FRONTEND-BACKEND-CONTRACT-DRIFT-IMPACT-AND-MATRIX-SLICE-6-2026-12-15.md).
+
+Frozen source pair unchanged:
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3`.
+- Frontend: `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`.
+
+Impact calibration:
+- Design unlink is a confirmed wire/type mismatch: frontend declares a `{removed:boolean}` body; backend returns 204 No Content. Actual consumer use of the returned body is NOT VERIFIED.
+- Import domain errors use `{error, detail?}`, not the common `{message}` shape. The HTTP client preserves the raw response in `HttpError.data`; therefore total error-code loss is NOT established. Standard message extraction does not read `error`.
+- Legacy Requirement create/approve exports remain in `pm.ts` while the new lifecycle exists in `requirements.ts`; actual references to the old exports are NOT VERIFIED.
+- Retrieval nullable/projection differences and duplicated Run DTOs remain confirmed type-surface risks, not proven runtime failures.
+- Backend Issue/Risk/Blocker routes are present; a matching dedicated frontend CRUD module was not found in the API tree. This does not prove there is no coverage through another adapter or aggregate API.
+- Repository delete response is a matched control.
+
+No implementation repository was modified and no tests/build/CI/services/HTTP/database/runtime were executed. REST/SDK acceptance remains open. DEV-TASK-027 remains **In Progress / Authorized**; no remediation is authorized.
