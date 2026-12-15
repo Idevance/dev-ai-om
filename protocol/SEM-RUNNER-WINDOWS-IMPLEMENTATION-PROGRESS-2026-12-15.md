@@ -1,0 +1,50 @@
+# SEM ↔ Windows Runner HTTP V1 Implementation Progress — 2026-12-15
+
+- Task ID: `SEM-RUNNER-WINDOWS-IMPLEMENT-001`
+- Status: **In Progress — bounded non-production implementation authorized by owner on 2026-12-15**
+- Consumer repository: [Idevance/window-runner](https://github.com/Idevance/window-runner)
+- Feature branch: `feat/sem-http-v1-client`
+- Draft PR: [#13](https://github.com/Idevance/window-runner/pull/13)
+- Current recorded branch head: `88f1f6f5ee0dbc5e60b786f55128b76ce01e025f`
+- CI at this recorded head: run [49535395039](https://github.com/Idevance/window-runner/actions/runs/49535395039) **in progress** at time of this report.
+- Governing contracts: [Identity](IVP-SEM-RUNNER-IDENTITY-001.md), [Data](IVP-SEM-RUNNER-DATA-001.md), [Windows task charter](SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md).
+
+## 1. Work package progress
+
+| Package | Current state | Evidence |
+|---|---|---|
+| W0 — documentation/transport correction | Implemented on feature branch | README, implementation plan and SEM integration mapping state HTTP POST + JSON / SEM-held long-poll; WSS is superseded for V1. |
+| W1 — identity client | Implemented foundation; protocol conformance remains open | Ed25519 + restricted JCS; DPAPI CurrentUser identity store; persisted SEM authority, key-id and service-key pin; enrollment with persisted request anchor; challenge/identity assertion verification; idempotent crash-safe key rotation; signed data-session issuance with persisted request anchor and authority binding. |
+| W2 — data-channel client | Implemented foundation; protocol conformance remains open | Session-header heartbeat, resource report, poll, receipt and observation methods; strict DTOs; metric Field validation; 30-second poll bound; C3 single-delivery guard; bounded payload handling; idempotent receipt/observation retries. |
+| W3 — Supervisor/process integration | Partial | DPAPI per-delivery inbox stores the complete opaque offer before receipt; delivery ID dedup/conflict protection; receipt replay after uncertain response. Automatic Harness launch, exact process identity mapping, process observation journal/replay and release stop are not implemented. |
+| W4 — diagnostics/operator behavior | Partial | Secret-safe diagnostics; WPF manual operator controls; explicit out-of-band service-key fingerprint confirmation; non-production runbook. Production monitoring and full recovery operations remain open. |
+| W5 — conformance/integration | Partial | Imported SEM identity and data-session crypto fixtures; tests cover provider identity/challenge/assertion/rotation vectors, data-session vector, key-rotation flow, DPAPI state, data client wire behavior and durable-receipt ordering. Full shared 32-scenario suite and real SEM D-1 disposable integration remain open. |
+
+## 2. Safety boundaries
+
+- Central protocol records remain Draft. This progress report does not promote either protocol to Approved/Active.
+- HTTP client is restricted to controlled internal HTTP. The supplied handler disables redirects, cookies and proxy forwarding. No TLS/HTTPS implementation or production trust ingress is claimed.
+- The SEM service public key is entered out-of-band, fingerprinted and explicitly confirmed by the operator; identity and data session are bound to the persisted authority pin.
+- Prompt body is stored only as opaque, DPAPI-protected delivery envelope material. It is not parsed, rendered, logged or treated as AI-PM business Task content.
+- Poll/receipt UI intentionally does not launch a Harness or execute a release.
+- No SEM, AI-PM or Linux Runner source was changed; no production migration, channel enablement, enrollment or deployment was performed.
+
+## 3. Blocking decisions/evidence before full W3/W5 completion
+
+1. V1 does not define an Unattended/User-supervised or per-delivery supervision requirement mapping. Do not invent one or auto-admit work.
+2. SEM delivery carries `prompt.content_type/body`, while current Windows profile launch carries delivery ID/profile facts and the Agent retrieves business context over MCP. Owner must define the opaque bootstrap handoff without making Runner a business Task authority.
+3. Exact Windows `process_identity` JSON field names and release_id/epoch to Supervisor stop-path mapping must be agreed before process observations/releases are connected.
+4. Full identity/data conformance must pass against SEM-owned schemas and all shared scenarios; local fake-handler tests do not substitute for provider integration.
+5. Disposable SEM integration must exercise D-1 allocator-created delivery through poll/claim/receipt/observation and restart/failure cases.
+6. TLS ingress, trust provisioning, production channel configuration, migration and rollout require separate authorization.
+
+## 4. Next implementation sequence
+
+1. Close any CI failures at PR #13 head and run the final Windows .NET 10 build/test workflow.
+2. Independently review cryptographic canonicalization, trust pinning, DPAPI state transitions, retry/idempotency and durable inbox crash windows.
+3. Resolve the supervision-mode and prompt/bootstrap contract decisions.
+4. Integrate the accepted delivery with the existing two-phase Supervisor launch protocol and exact Windows process identity; implement release stop/observation reconciliation.
+5. Run the full conformance suite and disposable SEM D-1 integration.
+6. Only then request PR review/merge; production rollout remains a separate task.
+
+The implementation task is **in progress**, not completed. All W3/W5 acceptance criteria and all production activation gates remain unchecked.
