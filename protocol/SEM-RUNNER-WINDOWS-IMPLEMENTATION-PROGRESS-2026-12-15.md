@@ -93,3 +93,8 @@ Key findings:
 - The gateway T3 design was corrected in its capability catalog and central IVP-MCP-AGENT-001 proposal: accept task_id only and call AI-PM GET /v1/pm/tasks/{task_id}, which resolves project scope and checks visibility server-side. This remains Proposed, not implemented.
 
 No source code, credentials, runtime endpoint or protocol wire fields were changed. No Task was claimed. Next work is a provider-path decision, taskId/project scope contract, Harness identity design, and only then OpenCode adapter design. W3 remains re-baselined and implementation in progress.
+
+
+### Follow-up: independent review of the actual MCP implementation branch
+
+Reviewed `Idevance/mcp/feat/phase-2-gateway-shell` directly. The branch contains the initial Rust workspace and health/readiness shell, but rmcp is only a dependency and no MCP endpoint, authentication, Host validation, body limits, capability registry, or AI-PM adapter is implemented. Current branch comparison is diverged (19 ahead / 5 behind); PR #10 remains open/Draft and the explicit owner pause is still binding. See [independent review](SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md). This does not authorize resuming Phase 2.
