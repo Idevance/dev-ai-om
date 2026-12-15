@@ -133,6 +133,7 @@ See [Task Status Board](STATUS-BOARD.md) for the current active queue, blocked w
 | [DEV-TASK-062 — WS-6 Cross-Platform Conformance, Fault Injection and Recovery](DEV-TASK-062-ws6-cross-platform-conformance-fault-injection.md) | VALIDATION + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — depends on WS-1 through WS-5; isolated test environment authorization required |
 | [DEV-TASK-063 — WS-7 Independent Security Review and Platform Capability Sign-Off](DEV-TASK-063-ws7-independent-security-review-capability-signoff.md) | REVIEW + VALIDATION + DOCUMENTATION | **Proposed · Not Authorized** — requires WS-6 evidence and genuinely independent reviewer |
 | [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit](DEV-TASK-064-domain-object-codegraph-tag-audit.md) | DISCOVERY + ANALYSIS | **In Review** — audit delivered 2026-12-13, report at `result/DEV-TASK-064/` (`8a4b911`); expert review + Owner acceptance pending |
+| [DEV-TASK-065 — SEM Runner Dispatch First-Mile (D-1) Design and Independent Review](DEV-TASK-065-sem-runner-dispatch-first-mile-design.md) | DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Proposed · Not Authorized** — D-1 design only; no implementation or protocol freeze authorized |
 
 DEV-TASK-028 已按 Owner 指示登记为 Proposed / inactive；依赖 DEV-TASK-027 的 Domain Object / WorkPackage、WorkObjectEntry、Requirement Owner 与 Milestone 关系基线进入 mainline，并经 Owner 重新激活后才可执行。
 
