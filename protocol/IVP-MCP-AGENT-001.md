@@ -9,6 +9,7 @@
 - Architecture: https://github.com/Idevance/mcp/blob/main/docs/architecture/smark-mcp-v1-architecture-baseline.md
 - Upstream contracts: https://github.com/Idevance/mcp/blob/main/docs/architecture/smark-mcp-upstream-contracts-v1.md
 - Harness amendment proposal: [Opaque Bootstrap Reference + Delegated Execution Grant](IVP-RUNNER-HARNESS-DELEGATED-BOOTSTRAP-AMENDMENT-PROPOSAL-2026-12-15.md)
+- Related cross-repository payload audit: [HDA-03 SEM→Runner Bootstrap Payload Impact Audit](../docs/capabilities/audits/HDA-03-SEM-RUNNER-BOOTSTRAP-PAYLOAD-CROSS-REPOSITORY-IMPACT-AUDIT-2026-12-15.md)
 
 ## 1. Purpose and boundary
 
