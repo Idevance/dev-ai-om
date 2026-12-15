@@ -1,0 +1,179 @@
+# SEM ↔ Runner ↔ Harness ↔ MCP Capability and Authorization Audit
+
+- Date: 2026-12-15
+- Status: Read-only source audit complete; integration design remains blocked
+- Scope: Verify whether current Idevance MCP and AI-PM MCP can support the owner-confirmed flow: Runner launches Harness with taskId; Harness retrieves Task/context through idevance-mcp and performs work through MCP.
+- No code, schema, wire protocol, credential, deployment or runtime configuration was changed.
+
+## 1. Executive conclusion
+
+The target architecture is valid, but the required end-to-end capability is not yet available as one implemented path.
+
+Two systems must not be conflated:
+
+1. Idevance/mcp is the intended unified remote MCP gateway for OpenCode, Codex, Claude Code and other external agents. Its README explicitly says the repository currently contains the V1.0 architecture design set and no implementation code exists yet. Its capability catalog and upstream contracts are proposals, not live tool availability.
+2. Idevance/ai-pm contains an existing MCP server (crates/pm-mcp, mounted by pm-api at /mcp) with implemented Task/Run tools. This is a legacy/upstream MCP face, not proof that the new standalone Idevance MCP gateway is implemented.
+
+Do not configure OpenCode against an assumed production-ready idevance-mcp endpoint yet.
+
+## 2. Repository and source baselines
+
+| Repository | Branch / source pin | Evidence |
+|---|---|---|
+| Idevance/mcp | main (README blob 8e2fd30d5ec5e5fa45ff6a66aa6e77c0a2170a3f) | README, architecture baseline, capability catalog, upstream contracts, threat model |
+| Idevance/ai-pm | master@b27d2cda2fd72e085a1566d9f07e651ef4ae3d88 | pm-mcp/tools.rs, server.rs, caller.rs, pm-application/read.rs, apps/pm-api/src/auth.rs |
+| Idevance/dev-ai-om | current protocol registry main | IVP-MCP-AGENT-001.md and this audit |
+
+## 3. Findings
+
+### F-01 — Standalone Idevance MCP is design-only
+
+Idevance/mcp/README.md describes the project as the unified remote MCP gateway for OpenCode, Codex and Claude Code, but its Status section says it carries a V1.0 architecture design set, is a proposal for independent review, and no implementation code exists yet. Migration from AI-PM requires upstream API work (G-1) and an approved security model.
+
+The capability catalog labels tool names as proposed and not frozen. Proposed smark_get_task, smark_get_task_context, smark_claim_task, smark_get_run_context, smark_report_progress and smark_submit_result must not be represented as live gateway tools.
+
+Disposition: standalone gateway implementation and protocol/security approval are prerequisites; current design documents alone do not satisfy Harness integration.
+
+### F-02 — Existing AI-PM MCP has Task lookup, but it is not taskId-only and is only a summary
+
+At AI-PM master pin above:
+- pm_get_task_context is registered in crates/pm-mcp/src/server.rs.
+- Its TaskContextArgs requires both project_id and task_ref (UUID string).
+- get_task_context first calls ensure_member(project_id), then reads the task with a project-scoped predicate.
+- Cross-project or missing Task returns NotFound.
+- Response is limited to task_id, title, status, revision, latest linked requirement, and milestone.
+
+This is a real read capability, but it is not a single-argument taskId lookup and does not return the complete execution contract or assembled project/knowledge context.
+
+Disposition: taskId alone is not sufficient for this existing tool. The approved contract must either supply a separately authorized project scope or define a secure taskId-to-project resolution path in the provider. Do not infer project_id in Runner.
+
+### F-03 — Existing AI-PM MCP already has a lease-bound execution path
+
+The current AI-PM pm-mcp also registers and implements:
+- pm_claim_task(project_id, task_id, client_name, client_version?): explicit Model A claim; resolves project membership and the project's dev_agent executor, then returns run_id, task_id, one-time lease_token, lease_generation, expiry and routing metadata.
+- pm_get_run_context(project_id, run_id, lease_token, lease_generation): returns the Run execution contract after lease validation.
+- pm_report_progress(...lease...): renews the lease and reports stage/progress.
+- pm_submit_result(...lease...): submits the delivery against the Run contract and lease.
+
+Thus the legacy AI-PM MCP has more execution functionality than the standalone gateway currently implements. However, the new gateway capability catalog treats the equivalent REST execution lifecycle as G-1, a blocking upstream gap for T4–T8, and says legacy MCP tools remain until parity review. This is an explicit migration/parity dependency, not permission for the gateway to invent an alternate execution path.
+
+Disposition: decide whether the first OpenCode integration uses the existing AI-PM /mcp face temporarily, or waits for standalone gateway G-1 REST parity. Any bridge must be documented and reviewed; do not silently proxy or rename tools.
+
+### F-04 — The current Task lookup is not execution authorization
+
+AI-PM's existing ensure_member checks the authenticated caller's project visibility. Its authorize(..., ExecutorKind::DevAgent) path additionally resolves the project's registered dev_agent executor for claim/progress/result operations.
+
+The gateway's proposed T3 smark_get_task is a project-scoped summary read; T9 smark_get_task_context is a composed execution brief and is separately marked G-3. The capability catalog describes T9 as a composition of task, run contract, project/product context and retrieval; it is not the existing pm_get_task_context response.
+
+A taskId is only a selector. It does not prove project membership, Run ownership, lease possession or permission to submit a result.
+
+Disposition: keep Task read authorization, Run claim, Run lease, and result submission as separate gates. The Runner's SEM identity must not become the Harness's AI-PM identity.
+
+### F-05 — Harness identity and credential delivery remain unresolved
+
+The standalone gateway's proposed V1 identity model is credential pass-through (P2): the gateway forwards the external caller's own LMMS human bearer credential to AI-PM. It must not mint a second identity or replace the user with a broad service principal. The threat model says protected MCP requests authenticate on every request.
+
+AI-PM's existing /mcp authentication supports:
+- LMMS human bearer credentials, with activation and project membership authorization;
+- cpk_ client credentials only on /mcp, with PM_MCP_READ and additional per-tool permissions where configured.
+
+The standalone gateway's own G-6 (per-agent-install credentials) is open and V1 is described as interactive desktop agents using human credentials. No verified contract currently explains how a Runner-launched OpenCode process receives a user-authorized credential without Runner becoming a credential relay or exposing a reusable human secret.
+
+Disposition: do not place user bearer tokens, CPK credentials, service keys or refresh tokens in Runner argv, environment, Task bootstrap, Task body, or ordinary files. Define the Harness-side credential acquisition/storage/refresh/revocation path and caller identity binding before remote execution is enabled.
+
+### F-06 — New gateway execution and context APIs are still upstream gaps
+
+The standalone gateway upstream contract registers:
+- G-1: AI-PM Run-execution lifecycle REST face (claim / execution contract / progress / delivery), blocking T4–T8.
+- G-2: service-level identity participation on new APIs.
+- G-3: assembled project/task context API; gateway-owned composition proposed for T9/T10.
+- G-6: per-agent-install credentials, deferred/open.
+
+The gateway capability catalog marks T3 as a summary read and T9 as a richer composed execution brief. Neither design status nor a similarly named legacy tool proves the standalone implementation exists.
+
+Disposition: keep G-1/G-2/G-3/G-6 explicitly open and resolve them through provider-owned contracts and implementation, not Runner workarounds.
+
+## 4. Verified current capability matrix
+
+| Capability | AI-PM legacy /mcp | Standalone Idevance/mcp |
+|---|---|---|
+| Read Task by project_id + task_ref | Implemented: pm_get_task_context (summary only) | Proposed: smark_get_task |
+| Read Task by taskId alone | Not implemented by the verified tool signature | Not specified; catalog includes project_id |
+| List Tasks | Implemented in current source | Proposed |
+| Claim a specified Task | Implemented: pm_claim_task | Proposed; blocked by G-1 REST face |
+| Read lease-bound Run contract | Implemented: pm_get_run_context | Proposed; blocked by G-1 |
+| Progress / lease renewal | Implemented: pm_report_progress | Proposed; blocked by G-1 |
+| Submit result | Implemented: pm_submit_result | Proposed; blocked by G-1 |
+| Composed project/task context | Not equivalent to proposed T9 | Proposed; blocked by G-3 |
+| Gateway implementation | Legacy server lives in ai-pm | No implementation code per README |
+| Harness per-install credential | Existing human / CPK paths; not standalone gateway model | G-6 open |
+
+## 5. Architecture implications
+
+The owner-confirmed boundary remains unchanged:
+
+1. SEM dispatches infrastructure work to Runner.
+2. Runner performs local admission and launches Harness with taskId and minimum non-secret bootstrap metadata only.
+3. Harness itself connects to the approved MCP endpoint, authenticates as its authorized caller, and retrieves Task/context through MCP.
+4. Harness performs work and reports through MCP.
+5. Runner supervises only the local process and reports infrastructure/process facts.
+
+However, the bootstrap contract must define whether it includes project_id in addition to taskId. The current legacy pm_get_task_context and proposed gateway T3 require project scope. Supplying project_id as non-secret selector metadata does not grant authorization; MCP must verify membership independently.
+
+The initial bootstrap instruction may tell the Harness to use the configured Idevance MCP server and fetch the Task by the supplied taskId. It must not contain the Task body, credentials, or a copied execution contract.
+
+## 6. Required next decisions and work packages
+
+### WP-MCP-1 — Select the first provider path
+
+Owner decision required:
+- A. Temporarily use the existing AI-PM /mcp face with its current tool names and lease semantics, while keeping the standalone gateway as the migration target; or
+- B. Wait for standalone Idevance/mcp implementation and AI-PM G-1/G-2/G-3 prerequisites before connecting OpenCode.
+
+Do not build an unapproved compatibility proxy between the two.
+
+### WP-MCP-2 — Freeze task bootstrap selector
+
+Specify the minimum bootstrap fields:
+- required: task_id (owner-facing name may be taskId; wire naming must be fixed in the protocol);
+- unresolved: project_id (current Task read APIs require it);
+- no Task body, full Prompt, lease token, human credential, service credential or Runner identity reuse.
+
+### WP-MCP-3 — Define Harness authentication
+
+Define interactive OpenCode CLI and desktop credential acquisition, secure local storage, per-request authentication, refresh, revocation, logout, and process isolation. Decide whether the initial V1 is strictly user-supervised and interactive. Do not claim unattended support.
+
+### WP-MCP-4 — Map the Task lifecycle
+
+Define whether Harness must claim the Task itself, whether the Task is already bound to a Run by AI-PM/SEM, and where the one-time lease token is obtained and held. Map Task read → claim → run context → progress/lease renewal → result submission, with ownership and failure/recovery semantics.
+
+### WP-MCP-5 — OpenCode adapter design
+
+Only after WP-MCP-1..4 are reviewed:
+- determine supported OpenCode CLI and desktop MCP configuration/launch behavior;
+- pass only taskId and approved bootstrap instruction;
+- ensure OpenCode fetches Task/context through MCP;
+- verify Runner never handles Task body or business results;
+- create end-to-end conformance tests.
+
+## 7. Explicit non-actions
+
+- No source code changed in Idevance/mcp, Idevance/ai-pm, Idevance/sem or either Runner.
+- No MCP endpoint was contacted at runtime; this is a source/document audit only.
+- No Task was claimed and no credential was issued.
+- No SEM wire fields were added or reinterpreted.
+- No OpenCode CLI or desktop launch integration was implemented.
+- No protocol was marked Approved or Active.
+
+## 8. Evidence index
+
+- Idevance/mcp/README.md: repository purpose, design-only status, no implementation code.
+- Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md: proposed T3/T4/T5/T6/T7/T9; T3 project_id + task_ref; G-1/G-3 dependencies.
+- Idevance/mcp/docs/architecture/smark-mcp-upstream-contracts-v1.md: G-1/G-2/G-3/G-6; credential pass-through P2; no direct database access.
+- Idevance/mcp/docs/security/smark-mcp-remote-authz-threat-model-v1.md: per-request bearer authentication and credential handling.
+- Idevance/ai-pm/crates/pm-mcp/src/server.rs: legacy MCP tool registration.
+- Idevance/ai-pm/crates/pm-mcp/src/tools.rs: Task read, claim, Run context, progress, result implementation.
+- Idevance/ai-pm/crates/pm-mcp/src/caller.rs: project membership and dev_agent executor resolution.
+- Idevance/ai-pm/crates/pm-application/src/read.rs: project-scoped Task query.
+- Idevance/ai-pm/apps/pm-api/src/auth.rs: LMMS bearer and CPK authentication channels; CPK restricted to /mcp.
+- Idevance/ai-pm/docs/e2e-spec/16-p0-06-playwright-spec-v1.md: result-return MCP path previously recorded as not implemented for the relevant V1 E2E case; reconcile against current source before claiming a live end-to-end deployment.
