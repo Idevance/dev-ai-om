@@ -9,12 +9,13 @@
 
 The target architecture is valid, but the required end-to-end capability is not yet available as one implemented path.
 
-Two systems must not be conflated:
+Three repository states must not be conflated:
 
-1. Idevance/mcp is the intended unified remote MCP gateway for OpenCode, Codex, Claude Code and other external agents. Its README explicitly says the repository currently contains the V1.0 architecture design set and no implementation code exists yet. Its capability catalog and upstream contracts are proposals, not live tool availability.
-2. Idevance/ai-pm contains an existing MCP server (crates/pm-mcp, mounted by pm-api at /mcp) with implemented Task/Run tools. This is a legacy/upstream MCP face, not proof that the new standalone Idevance MCP gateway is implemented.
+1. Idevance/mcp `main` is the V1.0 architecture/security documentation baseline; it does not contain the gateway implementation.
+2. Idevance/mcp has a separate implementation branch `feat/phase-2-gateway-shell` and open Draft PR #10. That branch DOES contain implementation code: a Rust workspace (`protocol`, `contracts`, `app`, `server`), rmcp 3.8.0 Streamable HTTP dependency, Axum health/readiness shell, bounded error envelope, and CI. It is an actual implementation bootstrap, not a docs-only branch.
+3. Idevance/ai-pm contains the existing legacy MCP server (`crates/pm-mcp`, mounted by pm-api at `/mcp`) with implemented Task/Run tools. This is the upstream/reference implementation, not the standalone gateway itself.
 
-Do not configure OpenCode against an assumed production-ready idevance-mcp endpoint yet.
+Important qualification: the standalone gateway branch is not yet a functioning MCP service. Its own README and pause record state that Streamable HTTP initialize/tools/list, authentication edge, Host validation, request-order/body-limit gates, capability registry, AI-PM adapters, and real OpenCode/Codex acceptance remain incomplete. Phase 2 was explicitly paused by the owner at the Gateway Bootstrap checkpoint. Do not describe the repository as having no implementation, and do not describe the gateway as production- or Harness-ready.
 
 ## 2. Repository and source baselines
 
@@ -26,13 +27,31 @@ Do not configure OpenCode against an assumed production-ready idevance-mcp endpo
 
 ## 3. Findings
 
-### F-01 — Standalone Idevance MCP is design-only
+### F-01 — Main is documentation-only; the implementation branch has a bootstrap shell, not a complete MCP gateway
 
-Idevance/mcp/README.md describes the project as the unified remote MCP gateway for OpenCode, Codex and Claude Code, but its Status section says it carries a V1.0 architecture design set, is a proposal for independent review, and no implementation code exists yet. Migration from AI-PM requires upstream API work (G-1) and an approved security model.
+The default `main` branch is the V1.0 architecture/security documentation baseline. However, `feat/phase-2-gateway-shell` contains real implementation files and must be included in every repository audit. Its README, `docs/implementation/PHASE-2-PAUSE-AND-BASELINE.md`, and Draft PR #10 describe the branch as a minimal Rust Gateway Shell bootstrap.
 
-The capability catalog labels tool names as proposed and not frozen. Proposed smark_get_task, smark_get_task_context, smark_claim_task, smark_get_run_context, smark_report_progress and smark_submit_result must not be represented as live gateway tools.
+Verified branch contents include:
+- Cargo workspace crates `protocol`, `contracts`, `app`, and `server`;
+- `rmcp = 3.8.0` with Streamable HTTP server feature enabled;
+- Axum `/healthz` and `/readyz` endpoints;
+- bounded Gateway-owned error code/envelope primitives;
+- initial CI workflow;
+- root `AGENTS.md` with explicit AI-PM / MCP / SEM / Runner boundaries.
 
-Disposition: standalone gateway implementation and protocol/security approval are prerequisites; current design documents alone do not satisfy Harness integration.
+Verified missing/incomplete items include:
+- actual rmcp Streamable HTTP stateless JSON service and initialize/tools/list behavior;
+- `smark://capabilities` resource and capability registry;
+- authentication edge and P2 credential pass-through;
+- F-2 Host/authority validation and hostile-input tests;
+- F-3 authentication-before-JSON-parse enforcement;
+- F-4 body-size enforcement;
+- F-5/F-6 capability route and uniform error acceptance;
+- AI-PM business adapters and real OpenCode/Codex acceptance.
+
+The implementation branch is explicitly paused by the owner at the Gateway Bootstrap checkpoint. PR #10 remains open and Draft. No production credentials, deployment, or business-adapter implementation is authorized by that pause record.
+
+Disposition: do not say the repository has no implementation. Correct status is `bootstrap implementation exists; MCP service/security/business integration incomplete and paused`. Proposed smark_* tools are not yet live gateway tools.
 
 ### F-02 — TaskId-only retrieval already exists as an AI-PM REST face; legacy MCP helper is narrower
 
@@ -170,7 +189,11 @@ Only after WP-MCP-1..4 are reviewed:
 
 ## 9. Evidence index
 
-- Idevance/mcp/README.md: repository purpose, design-only status, no implementation code.
+- Idevance/mcp/README.md on `main`: architecture/security documentation baseline.
+- Idevance/mcp/README.md on `feat/phase-2-gateway-shell`: implementation branch status and explicit remaining work.
+- Idevance/mcp/AGENTS.md on `feat/phase-2-gateway-shell`: project boundary rules.
+- Idevance/mcp/docs/implementation/PHASE-2-PAUSE-AND-BASELINE.md: owner pause, bootstrap contents, incomplete gates, and PR #10 state.
+- Idevance/mcp/crates/server/src/main.rs and crates/protocol/src/lib.rs: actual health/readiness shell and bounded error envelope.
 - Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md: proposed T3/T4/T5/T6/T7/T9; T3 project_id + task_ref; G-1/G-3 dependencies.
 - Idevance/mcp/docs/architecture/smark-mcp-upstream-contracts-v1.md: G-1/G-2/G-3/G-6; credential pass-through P2; no direct database access.
 - Idevance/mcp/docs/security/smark-mcp-remote-authz-threat-model-v1.md: per-request bearer authentication and credential handling.
