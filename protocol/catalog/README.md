@@ -34,11 +34,11 @@ This catalog makes communication relationships discoverable across repositories.
 | Protocol ID | Service | Source schema | Status |
 |---|---|---|---|
 | IVP-LMMS-GATEWAY-001 | API Gateway | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | Existing schema; central detail pending |
-| IVP-LMMS-IAM-001 | IAM Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | Existing schema; central detail pending |
-| IVP-LMMS-TOKEN-001 | Token Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | Existing schema; central detail pending |
-| IVP-LMMS-FILE-001 | File Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | Existing schema; central detail pending |
-| IVP-LMMS-AUDIT-001 | Audit Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | Existing schema; central detail pending |
-| IVP-LMMS-NOTIFICATION-001 | Notification Service | [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | Existing schema; central detail pending |
+| IVP-LMMS-IAM-001 | IAM Service | [Central protocol](../IVP-LMMS-IAM-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
+| IVP-LMMS-TOKEN-001 | Token Service | [Central protocol](../IVP-LMMS-TOKEN-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
+| IVP-LMMS-FILE-001 | File Service | [Central protocol](../IVP-LMMS-FILE-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
+| IVP-LMMS-AUDIT-001 | Audit Service | [Central protocol](../IVP-LMMS-AUDIT-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
+| IVP-LMMS-NOTIFICATION-001 | Notification Service | [Central protocol](../IVP-LMMS-NOTIFICATION-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
 
 ## 3. Required protocol specifications
 
