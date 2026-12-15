@@ -21,7 +21,7 @@
 | IVP-AI-PM-HTTP-001 | AI-PM ↔ Frontend/MCP | [Record](IVP-AI-PM-HTTP-001.md) | [x] Existing route inventory; full route/schema extraction pending |
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Record](IVP-SEM-PLATFORM-001.md) | [x] Draft source reconciled; bilateral review pending |
 | IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-IDENTITY-001.md) | [x] Full behavioral contract extracted from SEM implementation (2026-12-15 survey); server Existing/Verified; Runner-client conformance pending |
-| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-DATA-001.md) | [x] HTTP long-poll transport ratified (owner Scheme A); contract extracted; delivery-creation bridge + Runner clients remain Proposed |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Record](IVP-SEM-RUNNER-DATA-001.md) | [x] HTTP long-poll contract; SEM server + D-1 delivery creation implemented/verified; Runner clients remain Proposed |
 | IVP-MCP-AGENT-001 | External Agent ↔ MCP | [Record](IVP-MCP-AGENT-001.md) | [x] Proposed V1 catalog and gaps recorded |
 | IVP-ARTIFACT-API-001 | Clients ↔ Artifact Service | [Record](IVP-ARTIFACT-API-001.md) | [x] OpenAPI operations and implementation gates recorded |
 | IVP-LMMS-SERVICE-APIS-001 | Clients ↔ LMMS | [Record](IVP-LMMS-SERVICE-APIS-001.md) | [x] Service inventory recorded |
@@ -52,7 +52,7 @@ All links were re-fetched from the current default branches and verified present
 
 - [ ] AI-PM: enumerate every mounted REST route, request/response DTO, auth boundary, error code, pagination, idempotency and concurrency semantics; reconcile frontend generated contract package.
 - [ ] SEM ↔ AI-PM: bilateral review of draft 0.2 against current implementation; verify exact OpenAPI/handler parity, signed callback contract and acceptance tests.
-- [ ] SEM ↔ Runner: wire-freeze gate — close owner items DD-2/DD-3 (heartbeat/resource default freeze, revoke-session CLI shape) and land both Runner identity clients ([SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) promotion gates); then a separate design Task for the delivery-creation bridge (Gap D-1: no production path inserts `execution_delivery` rows on sem `949bbc8`).
+- [ ] SEM ↔ Runner: wire-freeze and consumer conformance gate — close remaining owner items DD-2/DD-3 (heartbeat/resource default freeze, revoke-session CLI shape), implement both Runner identity/data clients, and pass the shared conformance suite. D-1 delivery creation is implemented and merged to SEM main (PR #39); production rollout remains separate.
 - [x] SEM D-1 design Task charter created: [SEM-D1-DELIVERY-CREATION-DESIGN-TASK-2026-12-15](SEM-D1-DELIVERY-CREATION-DESIGN-TASK-2026-12-15.md) — design/review only; implementation remains unauthorized.
 - [x] SEM D-1 second-pass lifecycle review added to [SEM-D1-SOURCE-REVALIDATION-2026-12-15](SEM-D1-SOURCE-REVALIDATION-2026-12-15.md): runner_requirements shape, active Computer↔Runner constraints, claim predicates, release lock order, and the critical pre-claim binding_epoch/Platform event discrepancy. Architecture decision remains open pending owner decisions.
 - [x] SEM D-1 architecture recommendation recorded: [SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) — transactional outbox + asynchronous allocator; queued allocation is provisional; binding occurs only at Runner claim; capability matching deferred per Owner instruction. ADR remains Proposed, implementation not authorized.
