@@ -43,7 +43,7 @@
 
 1. Audit the standalone Idevance/mcp gateway and the existing AI-PM legacy /mcp provider; establish actual Task lookup, execution lifecycle, identity and authorization capabilities.
 2. Decide whether the first OpenCode integration temporarily consumes the existing AI-PM /mcp face or waits for the standalone gateway implementation and its G-1/G-2/G-3 prerequisites.
-3. Freeze the bootstrap selector (taskId and whether project_id is required) and Harness credential acquisition/authorization without routing credentials through Runner.
+3. Keep Runner bootstrap taskId-only. Revise the standalone gateway T3 design to accept task_id only and call AI-PM GET /v1/pm/tasks/{task_id}; separately define Harness credential acquisition/authorization without routing credentials through Runner.
 4. Define and review the SEM-to-Runner Task reference and Runner-to-Harness bootstrap contracts.
 5. Design OpenCode CLI and desktop launch adapters only after the provider and auth path are approved.
 6. Implement and test the approved integration; retain full conformance and disposable SEM D-1 integration as separate gates. Production rollout remains separately authorized.
@@ -85,10 +85,10 @@ Read-only audit report: [SEM ↔ Runner ↔ Harness ↔ MCP Capability and Autho
 
 Key findings:
 - Standalone Idevance/mcp is design-only; README explicitly says no implementation code exists yet. Proposed smark_* tools are not live capabilities.
-- Existing AI-PM legacy /mcp has pm_get_task_context, but it requires project_id + task_ref and returns a limited summary, not the complete execution brief.
+- Existing AI-PM legacy /mcp helper pm_get_task_context requires project_id + task_ref and returns a limited summary. Separately, AI-PM REST GET /v1/pm/tasks/{task_id} already supports taskId-only retrieval with server-side tenant/project visibility enforcement and a richer TaskDetail read model. The standalone gateway catalog's T3 project_id + task_ref shape should be revised to task_id-only against this REST face.
 - Existing AI-PM legacy /mcp also has pm_claim_task, pm_get_run_context, pm_report_progress and pm_submit_result. These use project membership, a project dev_agent executor and Run lease semantics.
 - The standalone gateway's G-1 (Run execution REST APIs), G-2 (identity participation), G-3 (assembled context) and G-6 (per-agent credentials) remain open in its upstream design.
-- taskId is a selector, not authorization. Current task read requires project scope; claim and result submission require the separate executor/lease gates.
+- taskId is a selector, not authorization. TaskId-only read is supported by AI-PM REST via require_task_project + require_project_visible; claim and result submission still require separate dev_agent executor and Run lease gates.
 - The standalone gateway's proposed credential pass-through does not yet define how a Runner-launched OpenCode process obtains and refreshes a user-authorized credential without Runner becoming a credential relay.
 
 No source code, credentials, runtime endpoint or protocol wire fields were changed. No Task was claimed. Next work is a provider-path decision, taskId/project scope contract, Harness identity design, and only then OpenCode adapter design. W3 remains re-baselined and implementation in progress.
