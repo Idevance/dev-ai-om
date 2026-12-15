@@ -15,6 +15,12 @@ The initial migration imports the 51-file `docs/dev/` baseline from [luqizheng/a
 
 The separation is intentional: AI-PM's intended product behavior and development contracts can continue evolving even when the current implementation is incomplete. Code reality is evidence for feasibility and gap analysis, not an automatic limit on product intent.
 
+## Cross-repository communication protocols
+
+- [Protocol Registry](protocol/README.md) — canonical directory for detailed communication contracts across independent Idevance repositories and programs.
+- [Protocol Catalog](protocol/catalog/README.md) — discover participating programs, communication boundaries and protocol status.
+- [Protocol Authoring Standard](protocol/PROTOCOL-AUTHORING-STANDARD.md) — mandatory contract content, compatibility and conformance requirements.
+
 ## Product cognition and feature development
 
 The repository now maintains the AI-PM cognition baseline:
