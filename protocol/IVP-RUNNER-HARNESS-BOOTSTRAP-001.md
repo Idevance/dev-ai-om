@@ -176,7 +176,7 @@ Before this Draft can become Proposed/Approved, the selected adapter must prove:
 - runtime already running → reuse runtime without duplicate process start;
 - each accepted execution gets a distinct new Session;
 - existing unrelated Session is never reused;
-- Bootstrap Prompt contains only taskId + fixed MCP retrieval instruction + allowlisted non-secret metadata;
+- Bootstrap Prompt contains only opaque bootstrap_reference + fixed MCP retrieval instruction + allowlisted non-secret metadata;
 - no Task body/context/business Prompt reaches Runner memory, argv, stdin, environment, files, logs or journal;
 - queue acknowledgement is not treated as execution completion;
 - Harness retrieves Task/context through MCP under a valid Harness caller identity;
@@ -193,18 +193,18 @@ No rollout is authorized. First complete a version-pinned OpenCode CLI real-mach
 
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
-| RH-01 | Which SEM-owned delivery field/source provides taskId to Runner? | SEM + platform owner | Yes | **BLOCKED:** current AI-PM code sets `correlation_id = task_id`, but the central SEM protocol defines correlation_id as trace-only and the SEM companion contract forbids SEM from storing Task IDs. Delivery has no task_id field; current prompt_body is built from Task title/description and is forbidden business content for Runner. A raw task_id field would conflict with the current SEM boundary; an opaque MCP-redeemed bootstrap reference is a candidate requiring owner approval and an MCP contract update. See [cross-repository audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md) §2. |
-| RH-02 | Exact OpenCode Windows service discovery/start/readiness and version pin | Runner + OpenCode adapter owner | Yes | CLI docs show service commands; real-machine spike pending |
-| RH-03 | Exact stable Session create and Bootstrap Prompt submit binding | Runner + Harness adapter owner | Yes | OpenCode HTTP API currently experimental; spike and compatibility evidence pending |
+| RH-01 | Which opaque selector is carried from AI-PM through SEM/Runner to Harness? | AI-PM + SEM + Runner | Yes | **WORKING BASELINE SELECTED / RATIFICATION OPEN:** AI-PM-issued `bootstrap_reference`; SEM transports without interpretation; Runner forwards unchanged; Harness redeems through MCP under a separate grant. SEM no-Task-ID rule and trace-only `correlation_id` preserved. Provider-owned field/schema and AI-PM redemption API remain unapproved. See amendment proposal §3. |
+| RH-02 | Exact OpenCode Windows service discovery/start/readiness and version pin | Runner + OpenCode adapter owner | Yes | **PARTIAL PASS:** local Windows CLI v2.5.1 service absent/start/readiness/auth/duplicate-start/restart behavior tested in Spike 001; direct official standalone installer path not exercised. See Runner Spike 001 result. |
+| RH-03 | Exact stable Session create and Bootstrap Prompt submit binding | Runner + Harness adapter owner | Yes | **PARTIAL PASS / BLOCKED:** two distinct Sessions, queue acknowledgement vs execution distinction, delete/restart behavior and idempotent explicit Session ID tested locally. OpenCode API remains experimental; no live MCP task execution or stable production binding approved. See Runner Spike 001 result. |
 | RH-04 | Per-Task process vs shared server process ownership/termination | Runner owner | Yes | TBD; distinguish server, client process and Session |
-| RH-05 | Harness caller delegated identity and MCP authorization bootstrap | AI-PM + MCP + SEM | Yes | **BLOCKED:** IVP-MCP-AGENT-001 proposes credential pass-through; SEM companion contract proposes a per-execution AI-PM delegated grant/two-stage Runner-bound redemption. Current AI-PM CPK is device/client identity, not a Harness grant. Joint owner decision required; see [cross-repository audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md) §3. |
+| RH-05 | Harness caller delegated identity and MCP authorization bootstrap | AI-PM + MCP + SEM | Yes | **WORKING BASELINE SELECTED / RATIFICATION OPEN:** per-execution AI-PM Delegated Execution Grant via Runner-bound bootstrap-ticket redemption for unattended Harness; human-attended MCP pass-through remains a separate caller class. Issuer/storage/API/per-call enforcement and provider approval remain open. See amendment proposal §4–6. |
 | RH-06 | Desktop sidecar discovery/authentication and externally created Session visibility | Runner + OpenCode adapter owner | Yes for Desktop claim | Public external control contract not established |
 | RH-07 | Session creation/prompt submission idempotency and reconciliation | Runner + Harness adapter owner | Yes | TBD |
 | RH-08 | Allowlisted non-secret launch metadata schema | Runner + platform owner | No | TBD |
 
 ### 14.1 Evidence update — 2026-12-15
 
-A read-only cross-repository audit has verified that RH-01 and RH-05 are not merely unspecified adapter details: both have upstream contract/source mismatches that require provider-owner decisions. The audit records the current AI-PM dispatch mapping and prompt construction, SEM delivery fields and correlation semantics, current AI-PM CPK identity behavior, and the competing MCP pass-through vs SEM delegated-grant proposals. No protocol option was selected and no wire semantics were changed. See [SEM taskId and Harness delegated identity audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md).
+A read-only cross-repository audit verified the original RH-01 and RH-05 source mismatches. At audit time no option had been selected; the subsequent project-owner working direction is recorded in §14.2. No provider-owned wire semantics were changed. See [SEM taskId and Harness delegated identity audit](SEM-TASKID-AND-HARNESS-DELEGATION-AUDIT-2026-12-15.md).
 
 ### 14.2 Working design direction — 2026-12-15
 
@@ -214,4 +214,5 @@ Project owner direction for the next protocol draft is to preserve SEM's no-Task
 
 | Version | Date | Change | Compatibility | Approver/evidence |
 |---|---|---|---|---|
-| 0.1.0 | 2026-12-15 | Initial logical Draft separating Runner-authored Bootstrap Prompt from business Task content and requiring a fresh Session per execution | Not active; adapter bindings and upstream taskId mapping TBD | Owner-confirmed execution boundary; OpenCode docs research |
+| 0.1.0 | 2026-12-15 | Initial logical Draft separating Runner-authored Bootstrap Prompt from business Task content and requiring a fresh Session per execution | Not active; adapter bindings and upstream selector mapping TBD | Owner-confirmed execution boundary; OpenCode docs research |
+| 0.2.0-draft.1 | 2026-12-15 | Replaced raw taskId Bootstrap Prompt assumption with opaque bootstrap_reference; separated unattended Harness delegated grant from human MCP pass-through; recorded local OpenCode CLI/Session spike evidence | Breaking draft revision; not approved/active; SEM/AI-PM/MCP/Runner provider-owner ratification required | Project owner working direction; RH-01/RH-05 audit and Runner Spike 001 |
