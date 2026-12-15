@@ -2049,3 +2049,23 @@ Results:
 - Interaction response request matches; full output field matrix remains partial.
 
 This remains a representative static slice, not full REST/SDK acceptance. No tests/build/CI/services/HTTP/database/runtime were executed. The acceptance criterion remains **open**; DEV-TASK-027 remains **In Progress / Authorized**. No implementation or remediation is authorized.
+
+
+## Targeted audit progress — Requirement / Design / Acceptance / Task / Import / Repository contract reconciliation, slice 5 (2026-12-15)
+
+Published [Requirement / Design / Acceptance / Task / Import / Repository Contract Audit — Slice 5](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-DESIGN-ACCEPTANCE-TASK-IMPORT-REPOSITORY-CONTRACT-AUDIT-SLICE-5-2026-12-15.md).
+
+Frozen source pair unchanged:
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3`.
+- Frontend: `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`.
+
+Representative findings:
+- Requirement new lifecycle routes and principal response wrappers align; request DTO required/null/default semantics are not fully expanded. The old `pm.ts` create/approve exports remain the previously recorded retired-route drift; actual invocation remains NOT VERIFIED.
+- Design/ADR representative routes and wrappers align, but **Design requirement unlink has a confirmed response mismatch**: frontend declares a `{removed:boolean}` body while backend returns HTTP 204 No Content.
+- Acceptance overview and task-level read routes align at the inspected surface; aggregate nested fields remain PARTIAL.
+- Task revision history and mark-ready wrappers align; other Task APIs are only surface-inventoried in this slice.
+- Import routes and primary request fields align. Import domain errors use `{error}` / optional `detail`, unlike the common `{message}` envelope; raw HttpError data remains available, but standard message-based presentation cannot be assumed to handle these consistently.
+- Repository routes align; delete response was explicitly checked and matches `{id}`. Full write DTO parity remains PARTIAL.
+- Issue/Risk/Blocker backend surface and human-decision gate were located, but a complete frontend feature mapping was not established.
+
+The report records blob SHAs and source line ranges. No tests, builds, CI, HTTP, services, database or runtime were executed. No implementation repository was changed. REST/SDK acceptance remains open; DEV-TASK-027 remains **In Progress / Authorized**. No remediation is authorized.
