@@ -33,6 +33,15 @@ Exact token formats, audience, headers and upstream auth behavior follow the lin
 
 ## 3. Proposed V1 capabilities
 
+### Task retrieval selector — owner-aligned design clarification (2026-12-15)
+
+- The first Harness bootstrap supplies `task_id` only (owner-facing name `taskId`); it does not supply `project_id` and never supplies Task/Prompt body.
+- The proposed `smark_get_task` tool accepts `{task_id: uuid}` and calls AI-PM `GET /v1/pm/tasks/{task_id}`.
+- AI-PM's existing handler resolves the Task's project server-side (`require_task_project`) and enforces the authenticated caller's tenant and project visibility before returning TaskDetail. A Task ID is a selector, not authorization.
+- The narrower legacy `pm_get_task_context` MCP helper is not the upstream for this new tool: it requires `project_id + task_ref` and returns a limited summary. Do not let that legacy helper constrain the new Gateway contract.
+- This is a proposed design clarification, not an implementation claim. The Idevance/mcp repository remains design-only; the capability catalog and this protocol remain Proposed pending review and implementation.
+
+
 | Capability | Tool | Access | Upstream |
 |---|---|---|---|
 | Project discovery | smark_list_projects | Read | AI-PM project list |
