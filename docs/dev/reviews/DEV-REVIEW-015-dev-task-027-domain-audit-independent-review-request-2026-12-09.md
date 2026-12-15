@@ -1137,3 +1137,37 @@ Domain coverage note: §41–§49 do not touch the delegation contract (verified
 - No changes to ai-pm, artifact-service, sem or any implementation repository; no schema/API/protocol changes; no remediation tasks; no DEV-TASK-027 status change.
 - Commit the independent result only to `Idevance/dev-ai-om/main`.
 - This review closes §50 only. It does not accept DEV-TASK-027 or authorize implementation/remediation.
+
+## 51. 2026-12-15 KB / PC / ProjC Schema-to-Rust deep audit (slice 2) — independent adversarial source review
+
+**Status: REQUESTED — independent review pending.** Author-side result: [DEV-TASK-027 KB / PC / ProjC Schema-to-Rust Deep Audit (Phase 2)](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-TO-RUST-DEEP-AUDIT-2026-12-15.md) (commit `021ae5b`).
+
+Domain coverage note: this tranche completes Slice 1's three open items at the same fixed pin (ProjC 0025/0026/0037 table-by-table constraint matrix; dedicated KB Memory CHECK/trigger↔Rust extraction; full PC/ProjC write-path + composite-scope reconciliation). It deepens, and does not compete with, Slice 1: every overlapping blob SHA is identical between the two reports.
+
+### Fixed source baseline
+
+- AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3` (pinned; read via `git show`; zero drift at audit time).
+
+### Author findings to verify independently
+
+1. **SR-01 (P2)** — migration 0007 rules `owner_domain` as the relationship confirmation-authority domain and requires application-layer enforcement at creation ("创建关系时校验关系类型所属领域……禁双 ext 绕过 owner_domain"). At `44bd2be6` the enforcement does not exist: `pc/relationship.rs` (blob `0214698c`) has zero `owner_domain` references; `load_relationship_type` (pc/mod.rs `bd497558`:245–256) does not SELECT the column; proposal member resolution and the publish lifecycle advance (pc/publish.rs `f82d3f8f`:688–704) are owner_domain-blind. A kb-owned relationship type (`requirement-implemented-by-design`, `design-constrained-by-adr`, `adr-documented-in`, all seeded `active`) can therefore be drafted via the PC relationship service, pinned into a PC proposal, and flipped `lifecycle_status='active'` by PC publish — PC exercising confirmation authority 0007 assigns to KB. No DB backstop (owner_domain appears only in the registry CHECK `IN ('pc','kb')`). Mitigation to verify: no production writer targets kb-owned types today (0007 V1 production-stays-draft; kb_service has no relationship module). Runtime reachability NOT VERIFIED.
+2. **SR-02 (P2)** — `pc.endpoint_in_scope` (0007 `4c7cf945`:104–168) probes `kb.document` for knowledge_base endpoints, while the write path (pc/relationship.rs `0214698c`) requires knowledge_base endpoints to be kb.document_revision ids and probes the revision table. Active relationships with KB revision-ext endpoints — the only kind the write path produces — evaluate false in `endpoint_in_scope` and are silently dropped by traversal.rs `5d79e5ff`:55–67. requirement/delivery branches probe revision-id tables and are consistent. Runtime reproduction NOT VERIFIED.
+3. **SR-03 (P3)** — KB document reject channel is live (0023 `246a54be`:50–73 relaxed the guard; analysis_report.rs `dc66277c`:1038–1054 writes draft→rejected, audit-only, no outbox) while kb_service/document.rs `84ede9d1`:20–24 still states the reject capability is deferred.
+4. **SR-04 (P3)** — KB memory first-proposal dead-end: REJECTED/REVISION_REQUESTED terminalizes revision 1 (trigger finality, `6f1e9e59`:257–262); `propose_change` requires an existing CURRENT (memory.rs `6117583c`:570–574) and `propose_create` always mints a new memory (388–450), so a rejected first proposal leaves the memory permanently `not_adopted` with no re-proposal entry.
+5. **SR-05 (P3)** — human-gate auth_mode vocabulary divergence: KB document confirm demands strictly `interactive` (document.rs `84ede9d1`:68–77); PC/ProjC P5 HTTP gate accepts `interactive|off` (support.rs `a6ca2b9a`:109–116; `off` env-gated dev/test-only per auth.rs); `ensure_formal_authorized` (approver.rs `8b7e9e82`) never checks auth_mode and relies on caller pre-verification.
+6. **SR-06 (P3)** — calibration quartet: Phase-1 findings KB-DB-01/02/03 + CONTENT-01/SCOPE-01 re-confirmed unchanged at `44bd2be6`; `MERGED` version_status has zero writers; ProjC rust mirrors PC mechanically with only documented deltas; KB document concurrent-ingest 23505 surfaces as raw Db error while memory maps it to Conflict.
+
+### Required independent checks
+
+1. Re-fetch and verify every cited blob at `44bd2be6`; reproduce the writer sweep (`INSERT/UPDATE/DELETE FROM kb.*` over production code), the owner_domain zero-reference proof, and the `endpoint_in_scope` branch-vs-write-path table comparison.
+2. Verify the KB Memory deep-check chain: trigger whitelist vs the single-statement approve UPDATE; CHECK↔Rust validation mapping; same-transaction outbox; the first-proposal dead-end state machine.
+3. Verify PC/ProjC DDL matrices (18/19 tables, trigger inventories, 0034 transition allowlist, 0037 FK set) and the mechanical-mirror claim via unified diff of the three pc/projc file pairs.
+4. Search for counter-evidence: any owner_domain consumer outside migrations/tests; any KB relationship confirmation service; any production writer of kb-owned relationship instances; any traversal path that bypasses `endpoint_in_scope`.
+5. Adjudicate severities (SR-01/SR-02 as P2 candidates) against the mitigations recorded in the author report, and state CONFIRMED / NARROWED / WITHDRAWN per finding with exact paths, line ranges and blob SHAs.
+
+### Boundaries
+
+- Read-only source, migration, test-source and documentation inspection only. No tests, services, databases or runtime reproduction; all runtime behavior stays NOT VERIFIED.
+- No changes to ai-pm, artifact-service, sem or any implementation repository; no schema/API/protocol changes; no remediation tasks; no DEV-TASK-027 status change.
+- Commit the independent result only to `Idevance/dev-ai-om/main`.
+- This review closes §51 only. It does not accept DEV-TASK-027, does not authorize SR-01/SR-02 remediation (Owner decision on remediation boundary required), and does not weaken Slice 1 or the 2026-12-09 authority trace.
