@@ -183,3 +183,16 @@ Source: `crates/sem-infrastructure/src/execution_api.rs::request_release` (sourc
 6. Owner decision: can a queued, unclaimed delivery be reallocated to another Computer/Runner? If yes, define how old delivery is retracted, how the new epoch advances, and how platform binding events remain ordered. If no, define how stale queued deliveries recover without stranding accepted executions.
 7. Owner decision: define the contract for `capabilities` and `supervision_mode` matching. The wire schema is known, but runtime enforcement was not found in the claim predicate inspected.
 
+
+
+## 7. Owner scope clarification — capability matching deferred
+
+Owner instruction received after the second-pass review:
+
+- Do not consider Runner capability matching for the current D-1 implementation.
+- Defer matching of `runner_requirements.capabilities` and `supervision_mode`.
+- Focus this phase on the coding/runtime path required to create and claim deliveries.
+- Continue enforcing active Computer/Runner identity, valid session/key, heartbeat/admission, supervisor/resource freshness, single-slot, release fencing, uncertainty quarantine and prompt-size constraints.
+- Do not claim that capability requirements are enforced by D-1.
+
+This scope decision is incorporated into [SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING](SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) and [SEM-D1-IMPLEMENTATION-TASK-001](SEM-D1-IMPLEMENTATION-TASK-001.md).
