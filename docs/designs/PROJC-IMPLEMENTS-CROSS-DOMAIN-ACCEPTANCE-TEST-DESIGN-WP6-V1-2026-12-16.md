@@ -135,7 +135,7 @@ Expected digest strings must be generated and independently verified during impl
 |---|---|---|
 | API-01 | Missing `project_id` | 400 `bad_request` |
 | API-02 | Malformed `project_id` | 400 `bad_request` |
-| API-03 | Project visibility denied | 403 or existing approved Project-hidden policy; no target query |
+| API-03 | Project visibility denied | 403 `forbidden`; no target query |
 | API-04 | Create valid `implements` draft | 201; lifecycle remains `draft` |
 | API-05 | Body includes `target_product_id` | 400 `invalid_request` |
 | API-06 | Body includes `product_project_link_id` | 400 `invalid_request` |
@@ -164,7 +164,7 @@ API tests must verify both status and stable machine code; matching only status 
 | PUB-04 | Authorized human publishes approved ProjC version | Version membership pins exact relationship revision |
 | PUB-05 | Service principal tries to approve | Denied |
 | PUB-06 | Service principal tries to publish | Denied |
-| PUB-07 | Draft target was published at draft time but is no longer published (or exact membership proof is absent) at publication | Revalidation fails |
+| PUB-07 | Exact target revision is not a member of any committed published Product PC version at publication | Publication rejected; a newer published revision does not invalidate an older published member |
 | PUB-08 | Exact historical target revision remains a published version member | Publication allowed even if newer head exists |
 | PUB-09 | Target Product version membership proof belongs to another Product | Publication rejected |
 | PUB-10 | Proposal member hash changes after approval | Publication rejected |
