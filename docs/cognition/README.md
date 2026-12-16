@@ -39,6 +39,8 @@ Canonical interpretation from the split onward:
 - [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) — proposed working-memory freshness, source invalidation, refresh lifecycle and cross-domain context assembly; design only.
 - [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md) — source-level version tokens, exact revision pins, event coverage and implementation gaps.
 - [Product Cognition — PC](product-cognition.md)
+- [Project Cognition — ProjC](project-cognition.md)
+- [ProjC Data Model and Governance Baseline V1](PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md) — Project-scoped object taxonomy, relationship authority, evidence, proposal/publication, conflict and implementation evidence.
 - [Idevance Product Cognition Architecture V1](../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
 - [AI-PM KB / PC / ProjC Architecture Migration Review](../governance/reviews/AI-PM-KB-PC-PROJC-ARCHITECTURE-MIGRATION-REVIEW-2026-12-16.md) — reconciliation of legacy KB/PC service architecture, ProjC object registry, retrieval design and historical implementation audits against these central cognition baselines.
 - [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) — governing Team-wide human collaboration policy, unified LLM understanding across PC/ProjC/KB/business records/ADR, one-human confirmation and no routine object-level ACLs.
