@@ -268,7 +268,7 @@ Write execution is partitioned by the unique writable directory, while Git commi
 ### 11.3 Shared Git commit coordinator
 
 - All Writers submit completed CUTs to one global FIFO Git commit queue. The queue has one active commit critical section; file editing in independent directories remains concurrent.
-- One lightweight global Commit Coordinator is the only component allowed to run Git staging or commit operations. Writers and LLM agents must not run `git add`, `git commit`, `git reset`, `git checkout` or equivalent index/ref-mutating commands.
+- One lightweight global Commit Coordinator exclusively owns Git staging, commit, Remote configuration, and push. Writers and LLM agents must not run `git add`, `git commit`, `git push`, `git reset`, `git checkout` or equivalent Git ref/index-mutating commands.
 - Before staging a CUT, the Coordinator requires the shared Git index to be clean. If it is not clean, the Coordinator stops and reports an integrity error; it must not clear or overwrite unexpected staged changes.
 - The Coordinator stages only the directory owned by the current CUT, then inspects the staged paths and rejects the commit if any path is outside that directory.
 - Other Writers may continue editing their own directories while a CUT is committed. Their unstaged changes must not be included in that commit.
@@ -279,11 +279,11 @@ Write execution is partitioned by the unique writable directory, while Git commi
 
 ### 11.5 Remote push
 
-- Runtime configuration provides one Git Remote URL and target main branch for the unified cognition repository. KB, PC and all ProjC Project directories share this remote; do not hard-code the URL or credentials in knowledge files.
-- A separate Push Worker attempts `git push` once per minute. It pushes the unified main branch and is independent of CUT processing and the Commit Coordinator.
-- Only one push attempt may run at a time. One successful push may synchronize multiple local CUT commits.
-- A failed push does not roll back local commits, does not change any CUT's `accepted` result, and is retried at the next one-minute interval.
-- The Push Worker must never force-push or reset local history. If the remote branch has diverged and rejects a normal push, stop blind retries and report the conflict for resolution.
+- Runtime configuration supplies one Git Remote URL, credentials, and target main branch to the global Commit Coordinator. KB, PC and all ProjC Project directories share this same remote; do not hard-code the URL or credentials in knowledge files.
+- The Commit Coordinator itself runs a scheduled `git push` once per minute. There is no separate Push Worker and no other component configures the Remote or performs Push.
+- Commit and Push are serialized by the Coordinator: only one Git index/ref-mutating operation runs at a time. During Push, Writers may continue reading and modifying Markdown files in their own directories; their uncommitted edits are not part of the Push. Commit requests wait until the active Push finishes.
+- One successful push may synchronize multiple local CUT commits. A failed push does not roll back local commits, does not change any CUT's `accepted` result, and is retried at the next one-minute interval.
+- The Coordinator must never force-push or reset local history. If the remote branch has diverged and rejects a normal push, stop blind retries and report the conflict for resolution.
 
 ### 11.4 Concurrency boundary
 
@@ -302,4 +302,4 @@ Concurrency is allowed for file editing across independent directories only:
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
 - 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
 - 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
-- 2026-12-16: Owner confirmed one separate Push Worker that attempts to push the unified main branch to the configured Git Remote once per minute; failures retain local commits and retry next minute without affecting CUT acceptance.
+- 2026-12-16: Owner confirmed the global Commit Coordinator owns the single Git Remote configuration and performs scheduled Push once per minute; Markdown Writers may continue editing during Push, while Commit/Push Git operations remain serialized.
