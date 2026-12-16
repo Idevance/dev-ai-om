@@ -30,6 +30,9 @@ Canonical interpretation from the split onward:
 
 - [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner-confirmed cross-domain work-item contract for AI-PM → KB / PC / ProjC cognition updates; independent domain decisions and Markdown/Git persistence. Proposed design baseline; wire-level bindings remain TBD.
 
+- [AI-PM Product and System Architecture Baseline V1](../architecture/IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md) — AI-PM's responsibility boundary, including CUT lifecycle, dispatch and Task creation.
+- [KB Markdown + Git Storage Topology V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md) — KB canonical-content target and Git/projection migration dependencies, including the CUT accepted-result requirement.
+
 - [Idevance Five Parallel Development Tracks Architecture V1](../dev/decisions/IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
 
 - [KB — Knowledge Base](kb.md)
