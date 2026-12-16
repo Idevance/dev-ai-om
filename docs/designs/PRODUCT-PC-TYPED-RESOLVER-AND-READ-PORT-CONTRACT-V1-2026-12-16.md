@@ -303,13 +303,14 @@ Internal typed errors and public HTTP mappings:
 | `UnknownTargetType` | Type is not registered under the specified domain | 400 | Do not try another domain |
 | `DomainChannelClosed` | Registered domain is not open for this reference operation | 403 or stable domain-disabled response | Do not probe target table |
 | `OwnerNotFoundOrDenied` | Product/Project absent, cross-tenant, or caller not authorized | 404 | Same public response for inaccessible and nonexistent owner |
+| `InvalidContext` | Caller is authorized for the Project, but the Project is associated with multiple Products and the request omits an explicit Product selection | Internal typed outcome; public HTTP status/code deferred to WP-4 | Reject before target lookup; do not choose a Product, fan out, merge contexts, or disclose Product target existence |
 | `TargetNotFoundOrOutsideOwner` | Object/revision absent or belongs to another owner | 404 | Same public response; no cross-owner existence leak |
 | `RevisionNotPublished` | Exact revision exists in authorized owner scope but is not in any committed published version where formal history is required | 409 | Only returned after owner authorization |
 | `NotInRequestedVersion` | Object/revision is not a member of the explicitly requested version | 404 | Does not disclose other versions |
 | `PortNotWired` | Typed port not implemented/configured | 501 during staged development; never fallback | Alert internally |
 | `Internal` | Storage or unexpected failure | 500 | No SQL/storage detail in response |
 
-The public API must use stable machine-readable error codes even if the human-readable message changes. Existing generic API errors may be reused only if they preserve these semantics. The final exact JSON envelope and whether channel-closed maps to 403 or a separate 404/409 code are WP-4/API-contract dependencies; the resolver's internal error taxonomy is frozen here.
+The public API must use stable machine-readable error codes even if the human-readable message changes. Existing generic API errors may be reused only if they preserve these semantics. `InvalidContext` is a distinct internal typed outcome, not `OwnerNotFoundOrDenied`: it applies only after the caller is authorized for the Project and the request lacks an explicit Product selection where multiple active Product associations exist. Detect it while validating the owner context, before any target object/revision lookup. It does not authorize implicit first-match selection, fan-out, or context merging. The final public HTTP status/code and exact JSON envelope for `InvalidContext`, and whether channel-closed maps to 403 or a separate 404/409 code, remain WP-4/API-contract dependencies; the internal resolver taxonomy is frozen here.
 
 ## 8. Legacy and retired paths
 
@@ -355,10 +356,10 @@ The public API must use stable machine-readable error codes even if the human-re
 | R2-06 | Retirement of legacy cognition endpoints and schema | **CLOSED as a boundary:** no alias/fallback/compatibility runtime; endpoint/schema retirement is a separately scoped implementation cleanup after consumer inventory, not a WP-2 resolver behavior. |
 | R2-07 | ProjC cross-domain read-port integration and authorization handoff | **CLOSED at contract level:** ProjC calls Product PC typed read port with server-derived Product anchor and independently authorizes both owners; implementation sequencing remains WP-3…WP-5. |
 | R2-08 | Git content retrieval from PCGIT for exact Product revision | **CLOSED at contract level:** Product read port resolves metadata and fetches bytes by immutable Git commit/path, verifies SHA-256 against the stored content hash, and fails closed on missing/mismatched content; no PostgreSQL body fallback. |
-| R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **OPEN:** add a typed `InvalidContext` outcome (or map to an existing stable category) and define its public mapping in WP-4. It must be rejected before target lookup and must not choose a Product implicitly. |
+| R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **CLOSED at design-contract level:** §7 defines a distinct typed `InvalidContext` outcome for an authorized Project with multiple active Product associations and no explicit Product selection. It is raised during owner-context validation before target lookup; no implicit selection/fan-out/merge. Public HTTP status/code and JSON envelope remain deferred to WP-4. |
 | R2-10 | Product PC read policy for non-human AI/service callers | **CLOSED by Owner direction (2026-12-16):** every Project with an active Product–Project association can access that Product's PC read surface. Human and AI/service callers inherit access through an authenticated, authorized Project context; the caller must pass the existing Project visibility policy and the association must be active. This does not grant approval/publication authority; existing human-only gates remain unchanged. |
 
-WP-2 contract drafting is complete. R2-10 is closed by Owner direction; R2-09 remains open for the multi-Product `InvalidContext` taxonomy, and R2-05 remains deferred to WP-4 for the public REST error envelope. This is not implementation authorization.
+WP-2 resolver/read-port contract design is complete: R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05 remains deferred to WP-4 for the public REST error envelope and final HTTP mappings. This is not implementation authorization.
 
 ## 11. Source evidence and verification boundary
 
