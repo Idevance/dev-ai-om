@@ -1,7 +1,7 @@
 # ProjC `implements` REST Wire Contract V1 (WP-4)
 
 - Date: 2026-12-16
-- Status: **WP-4 DESIGN DRAFT — Owner review pending**
+- Status: **OWNER-APPROVED DESIGN ONLY — 2026-12-16; implementation not authorized**
 - Governing repository: `Idevance/dev-ai-om`
 - Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Depends on: Owner-approved D-1…D-5, P-1…P-5; WP-0…WP-3 design contracts.
@@ -259,4 +259,11 @@ Static source review at the pinned baseline confirms:
 
 ## 12. Work boundary
 
-WP-4 is a REST wire design proposal. It does not change the existing routes, implement cursor pagination, alter the error mapper, add gateway rules, or create tests. Owner review is required before WP-4 can be marked design-complete.
+WP-4 is the Owner-approved REST wire design baseline. It does not change existing routes, implement cursor pagination, alter the error mapper, add gateway rules, or create tests. All implementation and test work remains separately gated.
+
+
+## 13. Owner approval (2026-12-16)
+
+The Owner approves WP-4 as the V1 REST wire design baseline, including Project visibility ordering and non-disclosure, explicit Product context selection, server-derived Product–Project link provenance, exact endpoint revision pins, cursor pagination, derived coverage, stable error envelope, and the existing human-only formalization boundary.
+
+Approval is design-only. It does not authorize API/Rust/OpenAPI/gateway changes, tests, deployment, PR creation or merge. Any implementation discrepancy discovered against the pinned source baseline must be raised for reconciliation rather than silently changing this contract.
