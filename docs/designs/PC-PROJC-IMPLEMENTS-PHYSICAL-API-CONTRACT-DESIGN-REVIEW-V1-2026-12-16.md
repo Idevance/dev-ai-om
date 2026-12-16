@@ -282,4 +282,4 @@ Not performed:
 - no PR creation or merge;
 - no legacy data migration or backfill.
 
-**Next safe step:** prepare a separate Owner Decision Record for the five upstream gates in §9 and reconcile the Product PC physical model first. Once those are approved, this document can be upgraded into an implementation-ready physical/API contract and decomposed into implementation/audit work packages.
+**Next safe step:** obtain explicit Owner disposition on [PC↔ProjC implements Physical/API Contract — Owner Decision Record](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md) (P-1 through P-5). Once those decisions are approved, reconcile the Product PC physical model, upgrade this document into an implementation-ready physical/API contract, and decompose it into implementation/audit work packages.
