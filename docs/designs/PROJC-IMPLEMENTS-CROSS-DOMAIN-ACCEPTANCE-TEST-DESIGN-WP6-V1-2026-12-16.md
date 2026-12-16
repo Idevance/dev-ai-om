@@ -1,7 +1,7 @@
 # ProjC `implements` Cross-Domain Acceptance Test Design V1 (WP-6)
 
 - Date: 2026-12-16
-- Status: **WP-6 TEST DESIGN DRAFT — Owner review pending**
+- Status: **OWNER-APPROVED TEST DESIGN ONLY — 2026-12-16; no tests implemented or executed**
 - Governing repository: `Idevance/dev-ai-om`
 - Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Depends on: WP-0…WP-3 design contracts; WP-4 and WP-5 current drafts.
@@ -238,8 +238,8 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 
 ## 14. Open dependencies
 
-- WP-4 REST wire contract remains a design draft pending Owner review.
-- WP-5 transaction contract's DEC-1…DEC-3 policy inputs are Owner-approved; final cross-document/API consistency review remains open.
+- WP-4 REST wire contract is Owner-approved design-only.
+- WP-5 transaction contract is Owner-approved design-only; its dynamic PostgreSQL evidence gates remain open.
 - WP-3 physical design is Owner-approved design-only; its exact-target revision hash extension requires golden-vector validation.
 - Product lifecycle eligibility is Owner-approved (DEC-1): `normal` only for new assertions; historical assertions remain readable and unchanged after later suspension/archive.
 - Source review found that `create_product_link`, Product lifecycle changes and Product membership changes lock Product first; WP-5 therefore proposes Product→Link→Project advisory→write-operation→proposal→approval, while withdrawal remains Link-only. A deadlock at the partial-unique index is not established by static review; CON-13 must prove or rule it out with PostgreSQL barriers.
@@ -249,7 +249,7 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 
 ## 15. Work boundary
 
-WP-6 is an acceptance/test design artifact only. It contains no executable test implementation and does not assert any runtime behavior has passed. Owner approval of DEC-1…DEC-3 is recorded; WP-6 remains a test-design artifact and still requires final cross-document consistency review before design-complete. No tests were executed or added.
+WP-6 is an Owner-approved acceptance/test design artifact only. It contains no executable test implementation and does not assert any runtime behavior has passed. No tests were executed or added.
 
 
 ## 16. Owner decision alignment (2026-12-16)
@@ -261,3 +261,10 @@ WP-6 adopts the Owner-approved WP-7 dispositions:
 - **DEC-3 / PUB-13:** completed same-fingerprint replay returns the original receipt after later Link withdrawal or Product lifecycle change, without creating a new assertion or rechecking current eligibility.
 
 These are approved policy/design inputs, not evidence that the concurrency contract has passed. All deterministic PostgreSQL barriers and release gates in this document remain mandatory; no test has been run or added by this decision.
+
+
+## 17. Owner approval (2026-12-16)
+
+The Owner approves WP-6 as the V1 acceptance-test design baseline. Its domain, authorization, provenance, hash, REST, publication, concurrency, coverage, audit/observability and release-gate matrices are the required verification plan for this feature.
+
+Approval authorizes this test specification as the design baseline only. It does not authorize writing or modifying test code, creating fixtures, running tests, accessing or changing a database, applying migrations, changing application code, deploying or merging. Those activities require a separate explicit implementation/test authorization. No test result is implied by this approval.
