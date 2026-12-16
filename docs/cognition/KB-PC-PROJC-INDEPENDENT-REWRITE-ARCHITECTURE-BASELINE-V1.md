@@ -297,30 +297,107 @@ KB, PC and ProjC use **three independent Git repositories**, one per cognition s
 - Each service configures its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Credentials and URLs are not written into cognition Markdown or CUT content.
 - Each service attempts `git push` once per minute. A failed Push preserves local commits and does not change any CUT's `accepted` result; the next scheduled interval retries. Never force-push or reset local history. A remote divergence stops blind retries and is reported for resolution.
 
-### 16.1 Service-local read/write and Commit
+### 16.1 RoomKit file-operation layer and service boundaries
 
-- Each service reads and writes its own canonical Markdown directory directly; there are no separate Read/Write Worktrees or periodic read synchronization.
-- The LLM receives a CUT, reads relevant Markdown through file tools, decides which files to create/update/delete/split, and directly performs those file operations. It does not generate Python or shell programs to edit the corpus.
-- The shared V1 file-operation implementation is the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools), reused as a library/component rather than adopting its broader Agent framework. KB, PC and ProjC use the same approved file-operation semantics while retaining separate repository roots and service ownership.
-- Expose only bounded filesystem operations needed for cognition Markdown: read, list, glob, grep, write, edit and diff. Do not expose shell/process execution or let the file layer perform Git operations. Move may be enabled where document reorganization requires it; destructive trash/delete capabilities are not exposed by default and must follow each service's domain rules.
-- Mutations use RoomKit's shared `Workspace` scope per writable directory/repository context so its own mutation operations serialize. Read operations remain concurrent. A write/edit based on an earlier read must supply the returned `revision` as `expected_revision`; stale revisions are rejected and the LLM must reread and reassess rather than force-overwrite.
-- New files use `write`; localized changes use `edit`; full-content replacement is allowed when a document is intentionally rewritten or reorganized. Writes use same-directory temporary-file staging followed by rename. Preview/diff may be used before applying a mutation.
-- The service Worker remains responsible for authorization and root scoping, validating the actual Git diff, CUT-level Commit, Push scheduling and recovery. RoomKit path checks are not an OS security sandbox; runtime/container isolation and service-owned directory permissions remain the outer security boundary.
-- After the LLM finishes a CUT, the service records the actual changed-file list and checks it against the repository's Git diff. The diff is authoritative; an LLM-reported list alone is not sufficient.
-- The service commits the completed CUT immediately in its own repository. Each CUT produces at most one knowledge commit, and the commit message contains the complete CUT ID.
-- Git staging, Commit and Push operations are serialized **within each repository only**. A repository-local lock is sufficient; there is no global Commit Coordinator, global Git queue or cross-repository Git lock.
-- For KB and PC, each service has its own serialized Writer for its own repository.
-- ProjC has one stable directory and one logical FIFO queue/active Writer per Project. Different Project Writers may edit their own directories concurrently. Because all Projects share the ProjC repository, their Git staging/Commit operations use the ProjC repository-local lock and are serialized; file editing remains concurrent.
-- During Push, Writers may continue reading and modifying Markdown files. Those uncommitted edits are not part of the Push; a Commit waits until the repository's Push operation finishes.
-- If Commit fails, preserve the failed CUT's Markdown changes; do not automatically roll back or discard them. After repairing the cause, inspect the full repository history for the exact CUT ID before retrying: one match means Commit succeeded and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches are an integrity error. Pause later CUTs in the same writable directory until recovery; independent directories may continue if repository-local Git operations remain safe.
+- KB, PC and ProjC use the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) as a shared implementation component. This does not adopt the broader RoomKit Agent framework.
+- The component is an implementation detail behind service-owned tools. Each service remains responsible for caller authorization, CUT ownership, Workspace selection, operation policy, audit, Git diff validation and recovery.
+- The LLM operates on canonical Markdown files directly. It does not generate or execute Python, shell or other programs to modify the corpus, and it does not run Git.
+- The filesystem component has no Git, CUT lifecycle, Task, publication, approval or cross-service authority.
+
+#### 16.1.1 Workspace model
+
+- A Workspace is a RoomKit file-operation context and authorization boundary; it is not a Git Worktree.
+- KB has one service-owned Workspace rooted at its KB repository. PC has one service-owned Workspace rooted at its PC repository.
+- ProjC has one stable, unique Workspace per Project, rooted at that Project's fixed directory inside the single ProjC repository and single Git working tree.
+- ProjC does not create a Git Worktree or Git branch per Project. Different Project Workspaces may read and mutate their own directories concurrently. Mutations within one Workspace are serialized.
+- A Workspace cannot select, address or access another Workspace or another service's repository. The Worker derives the root from authenticated service/Project context; the LLM cannot supply an arbitrary root.
+- KB and PC each have one service-local Writer/FIFO queue. ProjC has one logical FIFO queue and at most one active Writer per Project. Project directories remain persistent when Writers stop.
+- Read-only operations may run concurrently. Queries intentionally use the same canonical working directory and may observe uncommitted or intermediate content; V1 does not promise snapshot isolation.
+- Git staging, Commit and Push are serialized by a lightweight lock at each repository boundary. ProjC Project file mutations may be concurrent, but ProjC Git operations are repository-wide and serialized.
+
+#### 16.1.2 V1 tool surface
+
+The LLM-facing filesystem surface is deliberately small:
+
+| Operation | V1 policy |
+|---|---|
+| \`read\` | Open; one file per call |
+| \`list\` | Open; bounded and paginated |
+| \`glob\` | Open; bounded and paginated |
+| \`grep\` | Open; bounded and paginated |
+| \`write\` | Open; create a new file, or intentionally replace a whole file with a valid expected revision |
+| \`edit\` | Open; localized text edit with a valid expected revision |
+| \`diff\` | Open; preview proposed/current changes |
+| \`move\` | Available only where document reorganization requires it; source revision required and destination must not already exist |
+| \`delete\` | Restricted open; explicit target, valid revision and authorized Workspace required |
+| \`trash\` | Not exposed |
+| \`patch\` | Not exposed in V1 |
+| \`copy\` | Not exposed in V1 |
+| shell/process execution | Never exposed |
+| Git operations | Never exposed to the LLM or filesystem component |
+
+A new file is created with \`write\`. A localized change uses \`edit\`. Full-content \`write\` over an existing file is allowed only when the LLM intentionally rewrites or reorganizes the complete document and supplies the revision it read. A create operation must fail if the path already exists; an overwrite must never be inferred from a create request.
+
+#### 16.1.3 Revision and mutation safety
+
+- A successful \`read\` returns a revision token derived from the exact file content bytes and relevant file identity/version metadata. The token is opaque to the LLM.
+- Any mutation of an existing file, including \`edit\`, full replacement, \`move\` and \`delete\`, must carry the exact \`expected_revision\` obtained from the current read. A directory delete must carry a directory revision representing its current descendant set and revisions.
+- A missing, malformed or stale revision rejects the mutation. The LLM must reread and reassess; there is no force-overwrite or force-delete option.
+- Revision validation is performed again as close as possible to the filesystem mutation. Concurrent mutations in one Workspace are serialized, preventing two writers from both applying against the same old state.
+- A successful mutation is atomic at the individual-file level: write to a uniquely named temporary file in the same directory, flush the file, then rename it into place. Temporary files are cleaned up on failure where safe. A partial file must never be exposed as a completed write.
+- A multi-file CUT is not an atomic filesystem transaction. If processing fails partway through, preserve the resulting working-tree state for Worker recovery; do not silently roll back files. The Worker must not report \`accepted\` until all intended changes pass validation and the CUT Commit succeeds.
+- \`move\` does not overwrite an existing destination. A move is represented as a source removal and destination creation in Git diff and is validated as part of the CUT.
+- \`delete\` is an explicit LLM decision, not an implicit side effect of editing, splitting, merging or index maintenance. Recursive deletion is permitted only for a specifically targeted Document directory inside the Workspace. The Workspace root, repository root and Project root cannot be deleted through ordinary file tools.
+- Deleting a Document changes only the current working tree and navigation/index content. It does not erase Git history, CUT intake records or provenance material still referenced elsewhere.
+
+#### 16.1.4 Filesystem containment and object types
+
+RoomKit path checks are not an OS sandbox. The service must enforce the following rules in the filesystem adapter and retain container/VM or OS-level service-account isolation as the outer boundary:
+
+- Resolve every operation beneath the Worker-selected Workspace root. Reject absolute paths, parent traversal, path-prefix tricks and any path that resolves outside the root.
+- Reject symlinks in every path component; do not create symlinks and do not follow existing symlinks. A symlink encountered during traversal or mutation causes the operation to fail closed.
+- Do not create hard links. Reject regular files whose hard-link count is greater than one. Do not treat a hard link as a safe alias or follow it.
+- Permit only ordinary directories and regular files. Reject FIFOs, sockets, character/block devices and all other special filesystem object types.
+- Use no-follow and race-resistant filesystem operations where supported; do not rely solely on a prior string-path check. Revalidate the target object immediately before mutation to reduce time-of-check/time-of-use races.
+- File tools must not change ownership, permissions, ACLs or other security metadata. They operate only on content and approved directory organization.
+
+#### 16.1.5 Content and resource limits
+
+- File content is UTF-8 text; Markdown is the primary format. Validate actual bytes, not merely the filename extension. Reject binary content and any file that cannot be decoded as UTF-8. Do not automatically convert encodings.
+- The maximum size of one file is 1 MiB (1,048,576 UTF-8 bytes). \`read\` rejects a larger file; \`write\` and \`edit\` reject a resulting file larger than the limit. No automatic truncation or splitting occurs at the tool layer.
+- The KB 15 KB document-splitting threshold remains a semantic review signal and is not replaced by this hard tool limit.
+- \`read\` returns one file only. The LLM may issue multiple reads. No bulk-read operation is added in V1.
+- Default response bounds: \`list\` returns at most 200 entries per page; \`glob\` returns at most 200 paths per page; \`grep\` returns at most 100 matches per page and at most 256 KiB of match text per response. Results expose an explicit continuation cursor or truncation indicator; they must never silently imply that a bounded result is complete.
+- Search operations do not follow symlinks. Files over the 1 MiB limit or invalid UTF-8 files are not searched; the result reports the skipped path and reason rather than silently omitting it.
+- Enforce a bounded request/response size and execution deadline at the adapter boundary. Limits are configuration constants, not LLM-controlled parameters. V1 does not add a general-purpose archive, binary or media-processing interface.
+
+#### 16.1.6 Audit and Worker verification
+
+- Every successful mutation operation (\`write\`, \`edit\`, \`move\`, \`delete\`) produces a structured audit event owned by the service Worker. Read-only calls are not individually audited in V1.
+- Each mutation event records at least: service identity, CUT ID, Workspace/Project ID where applicable, Writer/run identity, operation type, normalized relative path, operation time, pre-operation revision and post-operation revision. For deletion, the post-operation value is an explicit deleted/tombstone marker.
+- Audit records are append-only from the LLM's perspective. The LLM cannot create, edit or delete audit records. The audit sink is operational evidence, not a second authority for file content; Git remains the canonical content history.
+- The Worker records the CUT's changed-file manifest from actual successful operations, then compares it with the repository's actual Git diff. Git diff is authoritative; an LLM-reported file list or tool transcript alone is insufficient.
+- A CUT may produce at most one knowledge Commit. The Commit message includes the complete CUT ID. The Worker verifies that all changes in the staged diff belong to that CUT and the authorized service/Workspace scope before committing.
+- KB/PC each use their own repository-local Git lock. ProjC uses one repository-local lock shared by all Project Writers for staging, Commit and Push; file edits in separate Project Workspaces remain concurrent.
+- A Commit failure preserves modified files. Recovery checks full Git history for the exact CUT ID before retrying: one match means the Commit exists and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches are an integrity error. Pause later CUTs in the affected Workspace, while independent Workspaces may continue if repository-level Git state remains safe.
+- Each service pushes on its own one-minute schedule. Push failure does not reverse a local Commit or change a CUT's accepted outcome. Never force-push or reset local history; stop blind retries on remote divergence and report the conflict.
+
+#### 16.1.7 Operational defaults
+
+- A Workspace mutation lock is held only for one filesystem mutation, not for the entire LLM reasoning session or CUT. This allows reads and independent Project Workspaces to make progress without permitting same-Workspace write races.
+- The Worker owns the CUT-level processing lease and ensures only one active Writer processes a given KB/PC queue or ProjC Project queue.
+- Temporary write files use an internal name that is not returned by normal list/glob/grep results. Startup recovery may remove only clearly abandoned temporary files created by this adapter; it must not delete arbitrary user files.
+- File operation failures are explicit and typed (for example: not found, outside Workspace, unsupported file type, invalid UTF-8, size limit, stale revision, destination exists, permission denied, I/O failure). The LLM receives a concise actionable error and may reread/replan; it cannot override a security or revision failure.
+- V1 does not promise cross-file transactions, snapshot reads, undo stacks, a trash/recycle bin, general binary file support, arbitrary permissions management or a user-selectable filesystem root.
 
 ### 16.2 ProjC Project directory lifecycle
 
-- Each ProjC Project has one stable, unique, persistent directory inside the ProjC repository.
+- Each ProjC Project has one stable, unique, persistent directory inside the single ProjC repository.
+- That directory is the Project's RoomKit Workspace and authorization boundary; it is not a Git Worktree, branch or separate repository.
 - A Project Writer starts lazily when that Project has pending work and may stop when its queue is empty; the directory remains.
-- A Project Writer may not modify KB, PC or another Project's directory.
-- Different Project directories may be read and edited concurrently. The repository-local Git lock serializes only ProjC Git staging, Commit and Push operations.
-- Project directory deletion is an explicit Project lifecycle operation, not part of ordinary CUT processing.
+- A Project Writer may not modify KB, PC or another Project's directory. Different Project Workspaces may be read and edited concurrently.
+- Each Project Workspace serializes its own mutations. ProjC repository staging, Commit and Push operations serialize across all Projects under the single ProjC repository lock.
+- Project directory deletion is an explicit Project lifecycle operation, not part of ordinary CUT processing and not exposed through the ordinary Document \`delete\` tool.
 
 ## 17. Change history
 
@@ -329,3 +406,9 @@ KB, PC and ProjC use **three independent Git repositories**, one per cognition s
 - 2026-12-16: Owner confirmed RoomKit Tools Rust filesystem component as the shared V1 file-operation layer for KB, PC and ProjC, with revision-checked mutations, same-directory temp-file-and-rename writes, bounded tools and no shell/Git authority. Service Workers retain Git diff validation and all Git lifecycle responsibilities.
 - 2026-12-16: Owner confirmed LLMs directly read/write Markdown through file tools; each CUT records changed files, validates them against actual Git diff, then commits immediately in its service repository. No generated Python editing scripts or global Coordinator are required.
 - 2026-12-16: Earlier unified-repository, shared KB/PC Writer, global Commit Coordinator, global Git queue and shared Remote decisions are superseded.
+
+- 2026-12-16: Owner confirmed restricted LLM delete within the authorized Workspace, including explicit recursive Document-directory deletion, revision validation, prohibition on deleting the Workspace/repository/Project root, and preservation of Git history.
+- 2026-12-16: Owner confirmed ProjC Workspace means a RoomKit file-operation authorization context rooted at each Project's persistent directory, not a Git Worktree; no additional Git Worktrees are created.
+- 2026-12-16: Owner confirmed symlink creation/following and hard-link creation/use are prohibited, and only regular files and ordinary directories are accepted.
+- 2026-12-16: Owner confirmed UTF-8 text-only content and a 1 MiB per-file hard limit; list/glob/grep are bounded and paginated, while read handles one file per call.
+- 2026-12-16: Owner delegated remaining RoomKit filesystem implementation defaults to the architecture owner; this section records the complete V1 tool, Workspace, revision, containment, content, resource, audit and recovery contract.
