@@ -102,7 +102,7 @@ The exact order may be adjusted only after the detailed PC-P physical design exp
 
 ## 6. Explicit authorization boundary
 
-The approvals D-1…D-5 and P-1…P-5, plus WP-0, WP-1 and WP-3 Owner approvals, authorize logical and physical/API **design only**. WP-1's physical design package is accepted as design-only; WP-2 remains under review. None of these approvals authorize implementation. They do not authorize:
+The approvals D-1…D-5 and P-1…P-5, plus WP-0, WP-1 and WP-3 Owner approvals, authorize logical and physical/API **design only**. WP-0, WP-1 and WP-3 are Owner-approved design packages; WP-2 is design-complete; WP-4 and WP-5 remain Owner-review drafts. None of these approvals authorize implementation. They do not authorize:
 - Rust/application/API implementation;
 - SQL schema or migration changes;
 - database operations or runtime mutation;
