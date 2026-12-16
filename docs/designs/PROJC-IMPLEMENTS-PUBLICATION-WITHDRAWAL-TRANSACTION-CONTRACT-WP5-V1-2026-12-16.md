@@ -1,7 +1,7 @@
 # ProjC `implements` Publication / Withdrawal Transaction Contract V1 (WP-5)
 
 - Date: 2026-12-16
-- Status: **DEC-1…DEC-3 POLICY APPROVED — WP-5 DESIGN REVIEW STILL OPEN; implementation not authorized**
+- Status: **OWNER-APPROVED DESIGN ONLY — 2026-12-16; implementation not authorized**
 - Governing repository: `Idevance/dev-ai-om`
 - Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Depends on: Owner-approved D-1…D-5, P-1…P-5; WP-0…WP-3 design contracts.
@@ -236,3 +236,10 @@ The Owner accepted all three WP-7 recommendations:
 - **DEC-3 accepted:** same-fingerprint replay of a completed publication returns its original committed receipt even after later Link withdrawal or Product lifecycle change; it creates no new assertion and does not re-evaluate current eligibility. New/non-completed publication still checks current eligibility.
 
 This approval closes the three policy questions only. It does not waive deterministic PostgreSQL concurrency tests, approve WP-4/WP-5/WP-6 as a complete implementation package, or authorize code, schema, migration, test implementation, deployment or merge.
+
+
+## 13. Owner approval (2026-12-16)
+
+The Owner approves WP-5 as the V1 transaction design baseline, including the accepted DEC-1…DEC-3 policies, sorted Product→Link→Project advisory→write-operation→proposal→approval lock order, Link-only withdrawal, proposal-member preflight/revalidation, completed-operation replay semantics, final endpoint/hash checks, and post-lock `clock_timestamp()` capture.
+
+This approval accepts the intended design, not its implementation correctness. The PostgreSQL partial-unique-index interaction and complete mixed-transaction lock graph remain unproven until the deterministic WP-6 tests produce retained evidence. Approval does not authorize Rust/SQL/DDL/migration changes, test implementation or execution, deployment, PR creation or merge.
