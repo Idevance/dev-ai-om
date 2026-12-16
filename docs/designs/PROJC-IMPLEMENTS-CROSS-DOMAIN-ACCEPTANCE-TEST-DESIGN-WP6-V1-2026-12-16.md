@@ -77,7 +77,7 @@ Fixture setup must use the actual approved owner/lifecycle APIs where feasible. 
 |---|---|---|
 | AUTH-01 | Authenticated human has Project visibility and one active Product link | Product PC read and `implements` draft resolution allowed |
 | AUTH-02 | Authenticated AI/service principal has Project visibility and one active Product link | Product PC read and draft creation allowed under its own identity |
-| AUTH-03 | Caller lacks Project visibility but is Product Team member | Project-scoped route denied; no Product PC access through this Project |
+| AUTH-03 | Caller lacks Project visibility but is Product Team member | Project-scoped route returns 404 `project_not_found`; no Product PC access through this Project |
 | AUTH-04 | Caller has Project visibility and active Product link but no Product Team membership | Product PC read and draft resolution allowed |
 | AUTH-05 | Caller has Project visibility but association is withdrawn | Product target read for this Project context denied where active association required |
 | AUTH-06 | Project has two active Product associations and no `product_id` selector | `400 invalid_context`, before target lookup |
@@ -135,7 +135,7 @@ Expected digest strings must be generated and independently verified during impl
 |---|---|---|
 | API-01 | Missing `project_id` | 400 `bad_request` |
 | API-02 | Malformed `project_id` | 400 `bad_request` |
-| API-03 | Project visibility denied | 403 `forbidden`; no target query |
+| API-03 | Project visibility denied | 404 `project_not_found`, matching `require_project_visible`; no target query |
 | API-04 | Create valid `implements` draft | 201; lifecycle remains `draft` |
 | API-05 | Body includes `target_product_id` | 400 `invalid_request` |
 | API-06 | Body includes `product_project_link_id` | 400 `invalid_request` |
