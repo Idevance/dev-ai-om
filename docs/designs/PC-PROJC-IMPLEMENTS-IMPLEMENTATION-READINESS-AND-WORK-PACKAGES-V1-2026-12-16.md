@@ -41,7 +41,8 @@
 4. **WP-3 OWNER-APPROVED DESIGN ONLY — 2026-12-16.** [ProjC implements Association Provenance Physical Contract V1](PROJC-IMPLEMENTS-ASSOCIATION-PROVENANCE-PHYSICAL-CONTRACT-WP3-V1-2026-12-16.md) freezes exact Product/link anchors, composite Tenant/Project/Product/link FKs, implements-specific CHECKs and re-link-safe uniqueness, hash binding (including exact target revision) and immutable revision protections. No DDL or implementation is authorized.
 5. **WP-4 ACTIVE — REST wire design drafted; Owner review pending.** [ProjC implements REST Wire Contract V1](PROJC-IMPLEMENTS-REST-WIRE-CONTRACT-WP4-V1-2026-12-16.md) defines Project-scoped create/list/detail routes, Product selection, typed DomainRef bodies, cursor pagination, coverage fields, stable error envelope and human-only publication boundary. No API implementation is authorized.
 6. **WP-5 ACTIVE — transaction design drafted; Owner review pending.** [ProjC implements Publication / Withdrawal Transaction Contract V1](PROJC-IMPLEMENTS-PUBLICATION-WITHDRAWAL-TRANSACTION-CONTRACT-WP5-V1-2026-12-16.md) defines association-first sorted locking, ProjC lock continuation, proposal-set revalidation, endpoint checks, confirmation timestamp and race outcomes. Repository-wide lock-path inventory remains a WP-6/WP-7 prerequisite. No implementation is authorized.
-7. **WP-6/WP-7 remain open:** executable acceptance/test design, then independent implementation-readiness review and separate Owner implementation authorization.
+7. **WP-6 ACTIVE — acceptance/test design drafted; Owner review pending.** [ProjC implements Cross-Domain Acceptance Test Design V1](PROJC-IMPLEMENTS-CROSS-DOMAIN-ACCEPTANCE-TEST-DESIGN-WP6-V1-2026-12-16.md) defines domain, authorization, provenance, hash, API, lifecycle, concurrency, coverage, audit and release-gate evidence. It specifies tests only; none were run or added.
+8. **WP-7 remains open:** independent implementation-readiness review, exhaustive repository-wide lock-path inventory, evidence review and separate Owner implementation authorization.
 
 ## 2. Approved DomainRef decision and next design step
 
@@ -66,7 +67,7 @@
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | **OWNER-APPROVED DESIGN ONLY (2026-12-16).** Exact Product/link anchors, composite FKs, CHECKs, re-link-safe uniqueness, exact-target hash binding and immutable revision protections; no DDL authorization. |
 | WP-4 | ProjC REST wire contract | Approved P-4, WP-2, WP-3 | **DESIGN DRAFT — Owner review pending.** Project-scoped create/list/detail, explicit Product selection, exact revision pins, cursor pagination, coverage and stable errors. |
 | WP-5 | Publication/withdrawal transaction contract | Approved P-5, WP-2, WP-3 | **DESIGN DRAFT — Owner review pending.** Association-first sorted locks, revalidation, timestamp point, race matrix; full lock-path audit remains open. |
-| WP-6 | Cross-domain acceptance and test design | WP-2…WP-5 | Executable test specification covering the acceptance matrix, negative authorization, race ordering, re-link and historical coverage |
+| WP-6 | Cross-domain acceptance and test design | WP-2…WP-5 | **TEST DESIGN DRAFT — Owner review pending.** Domain/auth, DB integrity, hash vectors, API, lifecycle, concurrency, coverage and release-gate matrix; no tests executed or added. |
 | WP-7 | Independent implementation-readiness review | WP-1…WP-6 | All blockers closed; implementation task list with explicit code/schema/test scopes; separate Owner implementation authorization |
 
 ## 4. Implementation sequencing after readiness approval
