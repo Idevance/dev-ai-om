@@ -38,7 +38,7 @@ The following facts were checked by static fetch of the pinned AI-PM source base
 | `migrations/0037_projc_foreign_keys.sql` | `5fba2f217d420a8f5dfadbca5abc9ef181c1bc62` | ProjC has tenant/Project composite FKs and candidate keys for relationship and relationship revision; external Product target/link has no FK. | Extend existing composite-key discipline for the Product–Project link and relationship snapshot. |
 | `migrations/0047_product_link_withdraw.sql` | `0307fc96b553151bdeb91098cd2f03927f988121` | Link withdrawal is soft history via `withdrawn_at`; active pair uniqueness is partial; re-link creates a new row/ID. | Pin `core.product_project_link.id`, not only Product/Project pair. |
 | `migrations/0063_team_project_ownership.sql` | `9aa154f7efa2ee980b3b0c63d05494199dc0bb8c` | Product–Project link has same-tenant composite FKs to Product and Project; Product has `UNIQUE (tenant_id,id)`. | Composite provenance FK can prove same Tenant, Project, Product and exact link row. |
-| `crates/pm-application/src/projc/relationship.rs` | `23bfcda9d696fac01fa10eac6612c01939adee0f` | Relationship revision hash is SHA-256 over a canonical string containing type, directionality, endpoint pins and properties; insert writes identity and revision separately. | Extend the canonical hash input with both provenance anchors in fixed positions. |
+| `crates/pm-application/src/projc/relationship.rs` | `23bfcda9d696fac01fa10eac6612c01939adee0f` | Relationship revision hash is SHA-256 over a canonical string containing type, directionality, endpoint identity pins, local endpoint revision IDs, source external revision ID and properties; the external target revision ID is not included by the current serializer. Insert writes identity and revision separately. | Extend the canonical hash input with both provenance anchors in fixed positions. |
 | `crates/pm-application/src/projc/publish.rs` | `346a2a1ca659ddd5ae4eb838fc66bab82944a114` | Publication consumes proposal member pins and follows the existing Project advisory → write-operation → proposal → approval sequence; it does not re-resolve the external Product target/link. | WP-5 must add association-first locking and under-lock endpoint revalidation; this document only defines the durable anchors. |
 
 ## 3. Owner-approved invariants carried into WP-3
@@ -141,13 +141,14 @@ The physical implementation must verify the existing index name and exact predic
 
 ## 8. Canonical relationship revision hash
 
-The current relationship revision hash is SHA-256 over a canonical string with a fixed field order. Extend that canonical input by adding, in fixed positions, the normalized UUID strings for:
-1. `target_product_id`;
-2. `product_project_link_id`.
+The current relationship revision hash is SHA-256 over a canonical string with a fixed field order. Static source inspection found that `endpoint_pin` includes only external domain/type/id, and the current serializer includes `source.ext_revision_id` but omits `target.ext_revision_id`. For an `implements` assertion this means the exact external Product PC revision is not currently bound by the relationship revision hash. WP-3 must close this integrity gap by extending the canonical input with, in fixed positions:
+1. the normalized exact `target_ext_revision_id`;
+2. the normalized UUID string for `target_product_id`;
+3. the normalized UUID string for `product_project_link_id`.
 
-For non-`implements` relationships, encode both absent values as the same explicit empty representation used by the existing canonical serializer. For `implements`, both must be present. UUID formatting is canonical lowercase hyphenated form. Do not hash a client-supplied Product ID or a pair lookup result without the persisted link ID.
+For non-`implements` relationships, encode the absent target revision and both absent anchors using the same explicit empty representation used by the canonical serializer. For `implements`, all three values must be present. UUID formatting is canonical lowercase hyphenated form. Do not hash a client-supplied Product ID or a pair lookup result without the persisted link ID.
 
-The hash must bind the immutable association instance, not just the Product/Project pair. Therefore a re-link necessarily produces a different relationship revision hash even when source and target endpoints are otherwise identical.
+The hash must bind both the exact external target revision and the immutable association instance, not just the Product/Project pair. Therefore changing the target revision or re-linking the same endpoints necessarily produces a different relationship revision hash. This is a source-backed correctness gap closure, not merely a hash-format extension.
 
 The exact serialization change must be versioned in the implementation plan and covered by golden test vectors in WP-6. No historical hash rewrite or backfill is authorized by this design.
 
