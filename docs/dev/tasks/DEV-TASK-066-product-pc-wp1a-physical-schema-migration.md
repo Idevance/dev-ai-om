@@ -47,7 +47,7 @@ Implement the Product Cognition physical schema foundation in the separate `pcpr
 
 - [Product PC Physical Schema Design V1](../../designs/PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md), especially §§3–8, 12 and 15.1–15.8.
 - [Product PC WP-1/WP-2 Implementation Task Package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md), especially WP1-A and §4–§6.
-- [Product PC WP-1/WP-2 Implementation Preparation Review](../../reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md).
+- [Product PC WP-1/WP-2 Implementation Preparation Review](../../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md).
 - `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42` is the pinned source baseline. `migrations/0066_fixture_team_lockdown.sql` is the current migration head at that baseline; mandatory preflight must confirm no newer migration has appeared on the task branch.
 - Product owner FK target is `core.product(tenant_id,id)`, established by migration 0063. Product lifecycle is `normal/suspended/resuming/archived`; only `normal` may publish. Product PC rows must not require `project_id`.
 - Product publication lock order and Team-membership barrier are specified in physical design §15.1; do not invent a different lock order in schema triggers.
