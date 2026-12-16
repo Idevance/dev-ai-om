@@ -142,3 +142,10 @@ The Owner accepted the three WP-7 recommendations without modification:
 | DEC-3 | Completed same-fingerprint replay returns original committed receipt after later Link withdrawal or Product lifecycle change; no new assertion and no current eligibility recheck. | Replay regression test (PUB-13). |
 
 Decision approval is design-only. It does not authorize implementation, DDL, migrations, test additions/execution, deployment or merge. WP-7 remains blocked until the required evidence and final design consistency review are complete.
+
+
+## 1C. WP-4…WP-6 design package approval (2026-12-16)
+
+The Owner approved the complete WP-4 REST wire, WP-5 transaction/publication, and WP-6 acceptance-test design package. These documents are the canonical V1 design baselines in `dev-ai-om`.
+
+This approval is limited to design. WP-7 remains blocked pending deterministic real-PostgreSQL concurrency evidence and final implementation-readiness gates. No Rust/API code, DDL, migrations, test code, test execution, database operation, deployment, PR creation or merge is authorized. Any change to the approved contract requires a documented amendment and Owner review.
