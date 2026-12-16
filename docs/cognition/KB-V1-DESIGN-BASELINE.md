@@ -56,25 +56,29 @@ Records should identify the origin and, where useful, a precise locator such as 
 
 ## 3. Canonical storage and repository topology
 
-- Use **one Git repository** for the KB corpus.
-- Markdown files in Git are the only authority for KB knowledge content.
+- KB, PC and ProjC use **one unified Git repository** with separate service-owned directories (`kb/`, `pc/`, `projects/`).
+- The KB corpus is stored under the repository's `kb/` directory; Markdown files there are the only authority for KB knowledge content.
 - Git commits are the only authority for content history.
 - No dual-primary content writes are permitted.
 - KB must remain able to read and operate on its knowledge corpus without PostgreSQL.
 - V1 does not require PostgreSQL, a vector database, embeddings or a separate full-text search service.
 
-A minimal repository layout is:
+The KB directory within the unified repository has this minimal layout:
 
 ```text
-kb/
-├── documents/
-│   ├── <document-id>.md
-│   └── <topic>/
-│       ├── index.md
-│       └── <topic-detail>.md
-├── INDEX.md
-├── README.md
-└── AGENTS.md
+cognition-data/
+├── kb/
+│   ├── documents/
+│   │   ├── <document-id>.md
+│   │   └── <topic>/
+│   │       ├── index.md
+│   │       └── <topic-detail>.md
+│   ├── INDEX.md
+│   ├── README.md
+│   └── AGENTS.md
+├── pc/
+└── projects/
+    └── <project-id>/
 ```
 
 The layout is illustrative. It does not require domain-based top-level folders; the LLM may organize Documents based on knowledge structure.
@@ -294,7 +298,7 @@ Write execution is partitioned by the authoritative writable directory, not by a
 - Each Project Writer processes only one CUT at a time in its own Write Worktree.
 - Different Project directories may have active Writers concurrently.
 - Work for one Project must not block another Project's Writer.
-- Each Project Writer commits its CUT changes on a Project-specific branch in the shared ProjC Git repository.
+- Each Project Writer commits its CUT changes on a Project-specific branch in the unified KB/PC/ProjC Git repository.
 - Each CUT commit includes the complete CUT ID in its commit message.
 - A ProjC Project Writer is started lazily when its Project has pending work. When its queue becomes empty, it may exit; it does not need to remain running for every Project.
 - The implementation must ensure that two Writers never write concurrently to the same Project Worktree.
@@ -346,3 +350,4 @@ This section does not authorize concurrent writes to the same Project Worktree o
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
 - 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
 - 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer and Write Worktree per Project, with concurrent Project-branch commits and serialized integration into the shared main branch.
+- 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
