@@ -4,7 +4,7 @@
 - Cognition rewrite direction: KB, PC and ProjC are being independently rewritten in `Idevance/congition`; legacy `Idevance/ai-pm` implementations are retained as historical evidence, not implementation constraints. See the [independent rewrite baseline](../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md).
 - Status: **Initial inventory; migration in progress**
 - Governing policy: [Documentation Authority and Migration Policy](../governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
-- Scope: project-level documents in AI-PM, SEM, Windows Runner, Linux Runner and MCP.
+- Scope: project-level documents in AI-PM, SEM, Windows Runner, Linux Runner and MCP; additionally records the independent KB/PC/ProjC rewrite boundary and its legacy-document disposition.
 
 This register tracks document-by-document review. Updating a repository's `AGENTS.md` does not mean its other documents have been migrated.
 
