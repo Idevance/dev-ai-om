@@ -11,9 +11,9 @@ This directory defines the product-level meaning, boundaries, source-of-truth ru
 
 | Domain | Canonical short name | Purpose | Primary authority |
 |---|---|---|---|
-| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | `kb.*` domain and its service/lifecycle |
-| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | `pc.*` domain |
-| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | `projc.*` domain |
+| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | KB-owned Markdown/Git content; DB is governance/operational state and derived projection |
+| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | PC-owned Markdown/Git cognition facts; DB is governance/operational state and derived projection |
+| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | ProjC-owned Markdown/Git cognition facts; DB is governance/operational state and derived projection |
 
 **Terminology warning:** PC means Product Cognition, not Project Cognition. Project Cognition is ProjC. Do not collapse PC and ProjC or use the ambiguous abbreviation “PC” for a project.
 
