@@ -138,17 +138,17 @@ The current link schema and withdrawal history must be checked against the exact
 
 Proposed resolution matrix:
 
-| DomainRef target domain | Current formal target | Owner scope | Authorization boundary |
-|---|---|---|---|
-| `product_cognition` | `pc.cognition_object` | Product (`product_id`) | Product read/approval policy |
-| `project_cognition` | `projc.cognition_object` | Project (`project_id`) | Project/ProjC policy |
-| legacy `project_cognition/cognition_item` | `ai.cognition_item` | Project | Explicit legacy compatibility policy only |
-| `knowledge_base` | KB-owned target tables | KB ownership policy | KB policy |
-| `requirement` | `delivery.requirement` / revision | Project | Requirement policy |
-| `project_goal` | Project Goal document/aggregate | Project | Project policy |
-| `design` / `adr` | Design domain | Project or Design's canonical owner | Design policy |
+| DomainRef target domain | Canonical domain | Formal target/read port | Owner scope | Authorization boundary |
+|---|---|---|---|---|
+| `pc` | Product Cognition | Product PC read port (provisionally `pcprod.*`; never current project-scoped `pc.*`) | Product (`product_id`) | Product read/approval policy |
+| `projc` | Project Cognition | `projc.cognition_object` | Project (`project_id`) | Project/ProjC policy |
+| legacy `projc/cognition_item` | Project Cognition legacy object | `ai.cognition_item` | Project | Explicit type-restricted legacy policy only |
+| `knowledge_base` | KB | KB-owned target tables | KB ownership policy | KB policy |
+| `requirement` | Requirement | `delivery.requirement` / revision | Project | Requirement policy |
+| `project_goal` | Project Goal | Project Goal document/aggregate | Project | Project policy |
+| `design` / `adr` | Design / ADR | Design domain | Project or Design's canonical owner | Design policy |
 
-No `project_cognition` target may fall back to `pc.cognition_object`.
+The canonical Cognition DomainRef values are `pc` = Product Cognition and `projc` = Project Cognition. Neither domain may fall back to the other domain's store. The former `product_cognition` / `project_cognition` target labels are superseded as canonical DomainRef values by the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
 
 ### 5.2 Resolver output
 
@@ -256,7 +256,7 @@ The following is the recommended V1 policy package. These are proposals for Owne
 | PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect one uniquely linked active Product within the same Team; server validates it | **TARGET BASELINE — Owner delegation 2026-12-08** |
 | PC-PROD-15B | What grants ordinary Product PC read access? | Active human membership in the Product's owning Team; no Product Member or Project Member grant required | **SUPERSEDED by Team-wide baseline 2026-12-08** |
 | PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among same-Team linked Products; never select first, merge, or fan out. If exactly one linked active Product is in the same Team context, UI may preselect it | **TARGET BASELINE — Owner delegation 2026-12-08** |
-| PC-PROD-15D | What should project_cognition resolve to? | projc.cognition_object; legacy ai.cognition_item explicit and type-restricted only; never fall back to pc.cognition_object | **TARGET BASELINE — Owner delegation 2026-12-08** |
+| PC-PROD-15D | What should ProjC resolve to? | DomainRef `projc` resolves to ProjC; legacy `ai.cognition_item` is explicit and type-restricted only; never fall back to Product PC | **TARGET BASELINE — Owner delegation 2026-12-08** |
 | PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **TARGET BASELINE — Owner delegation 2026-12-08; event schema design still required** |
 | PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Team Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **TARGET BASELINE — Owner delegation 2026-12-08** |
 
@@ -283,8 +283,8 @@ The following is the recommended V1 policy package. These are proposals for Owne
 - A Product PC result set is always filtered to one tenant_id + product_id; sibling Product records are never included.
 
 **Domain reference resolution**
-- product_cognition resolves only to Product-owned pc.cognition_object records.
-- project_cognition resolves to Project-owned projc.cognition_object records.
+- `pc` resolves only to Product-owned Product Cognition records through the Product PC read port.
+- `projc` resolves only to Project-owned ProjC records through the ProjC read port.
 - The historical ai.cognition_item path is a separate explicit legacy target, permitted only for the exact legacy target type and compatibility route. It is not a general fallback.
 - Unknown domain/type combinations, wrong owner kinds, tenant mismatch, revision mismatch and missing targets fail closed. Resolver output includes typed owner kind/ID, tenant, lifecycle/publication status and authority domain.
 - A ProjC implements edge is a Project-owned assertion from repository_module to Product PC feature_module. It cannot mutate or approve the Product endpoint.
