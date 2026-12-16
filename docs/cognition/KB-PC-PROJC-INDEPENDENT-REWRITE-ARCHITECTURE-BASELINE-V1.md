@@ -319,7 +319,7 @@ The exact internal layout beneath each service directory remains service-specifi
 - Other Writers may continue editing their own directories during this critical section. Their unstaged changes must not enter the current commit.
 - All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, temporary index, or branch cleanup lifecycle.
 - After commit, the Coordinator records the resulting commit SHA and verifies the commit's changed paths and CUT ID.
-- If validation or commit fails, the Coordinator must not use a whole-repository reset or otherwise disturb unrelated directories or other Writers' uncommitted changes. Recovery is limited to the failed CUT's owned paths and must preserve unrelated work.
+- If validation or commit fails, the Coordinator preserves the failed CUT's working-tree Markdown changes; V1 does not automatically roll back or delete LLM edits. It must not use a whole-repository reset or disturb unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned paths. After repairing the cause, it checks the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches are an integrity error requiring intervention. The failed CUT blocks later work in its own directory, but does not block other directories when the shared index is clean.
 - The unified repository main branch is the canonical committed history for KB, PC and all ProjC Projects.
 
 ### 16.2 Persistent Project directories
@@ -342,4 +342,4 @@ The exact internal layout beneath each service directory remains service-specifi
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
 - 2026-12-16: Owner superseded temporary Project branches and Worktree cleanup: Project directories persist and all CUT commits go directly to the unified main branch.
 - 2026-12-16: Owner confirmed V1 direct read/write in the same unique service/Project directories; removed Read/Write Worktree separation, periodic synchronization and branch integration.
-- 2026-12-16: Owner confirmed a single global FIFO Git Commit Coordinator: clean-index precondition, directory-only staging, staged-path boundary validation, exclusive Coordinator ownership of Git index/commit operations, and no whole-repository reset during failure recovery.
+- 2026-12-16: Owner confirmed non-destructive Git commit failure recovery: preserve LLM-written Markdown changes, do not automatically roll back, inspect full Git history by exact CUT ID before retry, and pause only the failed directory's subsequent CUTs while allowing independent directories to continue when the shared index is clean.
