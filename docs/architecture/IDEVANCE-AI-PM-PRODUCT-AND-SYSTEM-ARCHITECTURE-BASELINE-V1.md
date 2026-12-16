@@ -157,3 +157,41 @@ This is a migration of approved architecture direction, not an implementation re
 ## 10. Migration disposition
 
 This document is a **partial migration** of the source architecture family. It consolidates only the project-level rules listed above. It does not silently supersede every section of the source PA-07 documents or every historical design. Detailed protocol, database, API, UI and implementation contracts remain separate migration items.
+
+## 14. Cognition Update Task (CUT) — AI-PM responsibility boundary
+
+The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) is the canonical cross-domain contract for AI-PM cognition-update work items.
+
+### 14.1 AI-PM owns the work-item lifecycle, not cognition facts
+
+AI-PM creates and maintains CUT candidates from conversations, Task execution/completion/acceptance, human intervention, engineering discoveries and important technical/environment changes. The LLM helps formulate and review candidates, including user edits. Every CUT requires individual user confirmation; the LLM cannot confirm on the user's behalf.
+
+A confirmed CUT is frozen and immutable. It is a one-time work item, not a mutable knowledge object. A later correction or new understanding requires a new CUT; consumed CUTs are not reopened or revised. Requirement confirmation and CUT confirmation are separate decisions. Requirement associations are optional and do not make CUT a child of Requirement.
+
+AI-PM owns CUT identity/content, provenance, confirmation record, frozen payload/digest, dispatch tracking and per-service request correlation. AI-PM does **not** own the truth or maintenance of KB, PC or ProjC facts.
+
+### 14.2 Fan-out to all three authorities
+
+Every user-confirmed CUT is dispatched to KB, PC and ProjC. AI-PM and the LLM do not preselect target services or determine domain value. Each service independently decides whether the candidate belongs to its domain and whether to accept or discard it.
+
+Each service generates its own request UUID. AI-PM submits the same frozen CUT payload to each service, records each independent request and tracks the service-generated UUID. Durable submission ACK means that the service has persisted the request and taken responsibility for it; it does not mean the CUT was accepted. Repeated submission with the same UUID and identical content is idempotent; changed content under the same UUID is rejected.
+
+AI-PM tracks each service independently: `reserved`, `submitted`, then one terminal outcome (`accepted`, `discarded` or `failed`). There is no global CUT acceptance state, `processing` state, partial acceptance result, cross-service transaction or rollback. Long processing time is not failure.
+
+### 14.3 Domain-owned persistence and callbacks
+
+KB, PC and ProjC are independent authorities. Each owns its own Markdown/Git facts and performs its own processing, governance, commit and recovery. An `accepted` callback requires the owning service to have completed the Markdown update, committed it to authoritative Git, recorded the commit SHA/update locator and durably persisted the final result. A service sends the callback only after that persistence. Callback retries use the same UUID and identical result; AI-PM handles duplicate callbacks idempotently.
+
+`discarded` is a normal completed domain decision and needs no Git commit. `failed` is terminal only after the service determines it cannot complete the request; temporary failures and restarts are recovered by the service. One service's result never changes or rolls back another service's result.
+
+CUT confirmation does not bypass each domain's existing human approval/publication rules. The CUT protocol does not grant AI/service principals authority to perform protected human decisions.
+
+### 14.4 Service-initiated follow-up Tasks
+
+During CUT consumption, a cognition service may independently request an AI-PM Task for a separate issue. This does not determine or change the CUT outcome. The service supplies a stable source request ID; AI-PM deduplicates by `source + source_request_id` and returns the same Task ID for an identical retry.
+
+Each cognition service maintains its own `todo.md` containing the AI-PM Task ID, source CUT ID where applicable, reason and completion tracking. This file is a service-owned work list, not a Task authority or mirror. AI-PM remains authoritative for Task identity and lifecycle. A lost response is recovered by repeating the same idempotent request; a lost `todo.md` can be rebuilt without creating duplicate Tasks.
+
+### 14.5 Status and implementation boundary
+
+The CUT protocol is a Proposed design baseline with Owner-confirmed behavioral decisions. It does not establish that reservation/submission/callback APIs, durable inbox/outbox delivery, service-generated UUID handling, Task creation idempotency or Git-canonical content migration are implemented. Existing domain implementation/storage deviations remain explicit migration dependencies. No runtime implementation is authorized by this documentation update.
