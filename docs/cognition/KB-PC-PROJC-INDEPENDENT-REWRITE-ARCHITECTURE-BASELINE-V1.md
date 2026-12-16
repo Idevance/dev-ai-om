@@ -320,7 +320,11 @@ The exact internal layout beneath each service directory remains service-specifi
 - All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, temporary index, or branch cleanup lifecycle.
 - After commit, the Coordinator records the resulting commit SHA and verifies the commit's changed paths and CUT ID.
 - If validation or commit fails, the Coordinator preserves the failed CUT's working-tree Markdown changes; V1 does not automatically roll back or delete LLM edits. It must not use a whole-repository reset or disturb unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned paths. After repairing the cause, it checks the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches are an integrity error requiring intervention. The failed CUT blocks later work in its own directory, but does not block other directories when the shared index is clean.
-- The unified repository main branch is the canonical committed history for KB, PC and all ProjC Projects.
+- The unified repository main branch is the canonical local committed history for KB, PC and all ProjC Projects.
+- Runtime configuration supplies one Git Remote URL for this unified repository and the target main branch. KB, PC and every ProjC Project share this same remote; the URL and credentials are deployment configuration, not hard-coded into Markdown or CUT data.
+- A separate Push Worker attempts `git push` once per minute, pushing the unified main branch to the configured remote. It does not run as part of a CUT's commit critical section and must not block Writers or the Commit Coordinator.
+- One push attempt runs at a time. A successful push advances the remote to the pushed commit; multiple local CUT commits may be synchronized together. A failed push leaves local commits intact and is retried on the next minute. Push failure does not change a CUT's `accepted` result.
+- The Push Worker never force-pushes or resets local history. If the remote rejects the push because its branch has diverged, it stops retrying blindly and reports an operational conflict for resolution.
 
 ### 16.2 Persistent Project directories
 
@@ -343,3 +347,4 @@ The exact internal layout beneath each service directory remains service-specifi
 - 2026-12-16: Owner superseded temporary Project branches and Worktree cleanup: Project directories persist and all CUT commits go directly to the unified main branch.
 - 2026-12-16: Owner confirmed V1 direct read/write in the same unique service/Project directories; removed Read/Write Worktree separation, periodic synchronization and branch integration.
 - 2026-12-16: Owner confirmed non-destructive Git commit failure recovery: preserve LLM-written Markdown changes, do not automatically roll back, inspect full Git history by exact CUT ID before retry, and pause only the failed directory's subsequent CUTs while allowing independent directories to continue when the shared index is clean.
+- 2026-12-16: Owner confirmed a separate Push Worker that attempts to push the unified main branch to one configured Git Remote once per minute; push failures preserve local commits and retry on the next minute without affecting CUT acceptance.
