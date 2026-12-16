@@ -15,6 +15,7 @@
   - [Physical/API Readiness Review](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)
   - [Product-scoped PC Data Model (historical draft input)](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
   - [Product PC Physical Schema Design V1 — WP-1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md)
+  - [Product PC Typed Resolver and Read-Port Contract V1 — WP-2](PRODUCT-PC-TYPED-RESOLVER-AND-READ-PORT-CONTRACT-V1-2026-12-16.md)
   - [Product PC Logical Model and DomainRef Contract V1 — WP-0 design package](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md)
   - AI-PM P4-03 V1.1 DomainRef three-layer mapping, §2.4
 
@@ -32,14 +33,15 @@
   - Project-scoped relationship list/create/detail routes are added without bypassing ProjC human approval/publication.
   - Association rows are locked first in sorted UUID order; then the existing ProjC lock sequence; assertion time is captured after locks and revalidation inside the transaction.
 
-### Not decided / not complete
+### Remaining design work / not implementation-authorized
 
-1. **WP-0 OWNER-APPROVED (2026-12-16).** Owner accepted O-1…O-8 recommendation directions. The [Product PC Logical Model and DomainRef Contract V1](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md) is the canonical logical contract. Approval is design-only.
-2. **Published Product version semantics need a precise query contract:** total ordering, publication state, archived-version participation, missing object membership, and duplicate membership constraints.
-3. **Association DDL details remain to be specified:** candidate key, composite FKs, nullable/type CHECK, partial uniqueness, hash canonicalization and immutable revision trigger behavior.
-4. **REST wire schemas remain to be frozen:** request/response envelopes, pagination, filters, conflict categories and non-disclosure behavior.
-5. **Transaction protocol needs complete deadlock review:** every transaction path touching both association rows and ProjC aggregates must follow the global lock order.
-6. **P4-03 DR-02 implementation mapping remains open.** The canonical two-domain identity and four-field DomainRef proposal is consolidated in WP-0. Exact registry `allowed_scopes` / `default_scope`, identity-creation routing, service ownership and code-level mapping still require WP-2/API design and implementation review.
+1. **WP-0 OWNER-APPROVED (2026-12-16).** O-1…O-8 are accepted. The [Product PC Logical Model and DomainRef Contract V1](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md) remains the canonical logical contract. Approval is design-only.
+2. **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE; Owner review pending.** P1-01…P1-10 have design dispositions in [Product PC Physical Schema Design V1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md). This is not implementation authorization.
+3. **WP-2 DESIGN DRAFTED; Owner review pending.** [Product PC Typed Resolver and Read-Port Contract V1](PRODUCT-PC-TYPED-RESOLVER-AND-READ-PORT-CONTRACT-V1-2026-12-16.md) specifies typed domain dispatch, owner-context authorization, exact revision/publication policies, legacy isolation and safe resolver errors. R2-01…R2-08 remain for Owner review/closure or explicit deferral.
+4. **WP-3 remains open:** ProjC association provenance DDL design—candidate keys, composite FKs, nullable/type CHECKs, partial uniqueness, hash canonicalization and immutable revision protections.
+5. **WP-4 remains open:** REST wire schemas—request/response envelopes, pagination, filters, conflict categories and final public error envelope.
+6. **WP-5 remains open:** complete deadlock review for every transaction path touching association rows and ProjC aggregates, including publication/withdrawal ordering.
+7. **WP-6/WP-7 remain open:** executable acceptance/test design, then independent implementation-readiness review and separate Owner implementation authorization.
 
 ## 2. Approved DomainRef decision and next design step
 
@@ -59,8 +61,8 @@
 | WP | Work package | Depends on | Deliverable / exit criteria |
 |---|---|---|---|
 | WP-0 | Complete detailed Product PC logical model and reconcile DomainRef/domain boundaries | Approved PC / ProjC domain naming decision; remaining Owner decisions | **OWNER-APPROVED DESIGN ONLY** — O-1…O-8 accepted 2026-12-16; no implementation authorization |
-| WP-1 | Product PC physical schema design | WP-0 | **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE; 10/10 decisions closed at design level; Owner review pending.** P1-01…P1-10 are specified. V1 has archive-only Product lifecycle and no physical Product/PC-history purge path; any future legal purge requires a separate Owner-approved policy. PCGIT Git authority and reconciliation follow existing PC-D-02. Product outbox worker/handler adaptation is specified but remains an implementation dependency. No DDL execution or implementation authorization. |
-| WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | Resolve exact object + exact revision + Product owner; historical-published eligibility; latest-published head; non-disclosure and error mapping |
+| WP-1 | Product PC physical schema design | WP-0 | **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE; 10/10 decisions specified at design level; Owner review pending.** See the linked WP-1 package. No DDL execution or implementation authorization. |
+| WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | **DESIGN DRAFTED; Owner review pending.** Typed `pc`/`projc` dispatch, owner authorization, explicit revision policies, published-version proofs, legacy isolation and safe errors. R2-01…R2-08 require review/closure or explicit deferral. |
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | Exact columns, composite candidate key/FKs, CHECKs, implements uniqueness, hash fields and immutable revision protections |
 | WP-4 | ProjC REST wire contract | Approved P-4, WP-2, WP-3 | Exact create/list/detail schemas, pagination, errors, authorization and lifecycle integration |
 | WP-5 | Publication/withdrawal transaction contract | Approved P-5, WP-2, WP-3 | SQL lock sequence, sorted multi-link locking, proposal-set revalidation, timestamp point, deadlock matrix |
