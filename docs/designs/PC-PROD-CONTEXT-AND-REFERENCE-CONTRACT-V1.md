@@ -6,8 +6,8 @@
 - Prepared: 2026-12-08
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
 - Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
-- Cross-domain relationship detail: [PC↔ProjC implements Endpoint Closure Contract V1 — Proposal](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)
-- Open Owner decisions: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**draft; awaiting explicit approval**)
+- Cross-domain relationship detail: [PC↔ProjC implements Endpoint Closure Contract V1](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md) (**Owner-approved design, 2026-12-16**)
+- Owner decision record: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**D-1 through D-5 approved, 2026-12-16**)
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
