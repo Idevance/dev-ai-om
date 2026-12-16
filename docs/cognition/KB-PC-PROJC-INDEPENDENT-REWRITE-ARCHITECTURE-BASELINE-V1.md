@@ -312,10 +312,14 @@ The exact internal layout beneath each service directory remains service-specifi
   - Each ProjC Project owns one unique directory under `projects/<project-id>/` and has at most one active Writer.
 - A query reads directly from the same directory that its Writer updates. It may observe uncommitted changes or a file while it is being edited. This best-effort read behavior is intentional for V1.
 - Different ProjC Project Writers may edit their own distinct directories concurrently. No Writer may edit another service's or Project's directory.
-- Git index and commit operations are serialized by one lightweight commit coordinator because the repository has one working tree and one branch. File editing in independent directories may continue concurrently.
-- For each CUT, the coordinator stages only the owning service/Project directory, validates the staged diff is within that directory, and creates one commit containing the complete CUT ID. It must not include another Writer's uncommitted files.
-- All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, or branch cleanup lifecycle.
-- If validation or commit fails, the coordinator leaves unrelated directories and other Writers' uncommitted changes untouched. Recovery is scoped to the failed CUT's owned paths.
+- Git index and commit operations are owned exclusively by one lightweight global Commit Coordinator. Only the Coordinator may run Git staging or commit operations; Writers and LLM agents must not run `git add`, `git commit`, `git reset`, `git checkout` or equivalent index/ref-mutating commands.
+- Commit requests are processed through one global FIFO commit queue. Only one commit request is in its critical section at a time; independent-directory file editing continues concurrently.
+- Before staging each CUT, the Coordinator requires the shared Git index to be clean. If the index is not clean, it stops and reports an integrity error; it must not clear or overwrite the unexpected staged changes.
+- The Coordinator stages only the directory owned by the current CUT, then inspects the staged paths and rejects the commit if any path is outside that directory. It creates one commit containing the complete CUT ID.
+- Other Writers may continue editing their own directories during this critical section. Their unstaged changes must not enter the current commit.
+- All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, temporary index, or branch cleanup lifecycle.
+- After commit, the Coordinator records the resulting commit SHA and verifies the commit's changed paths and CUT ID.
+- If validation or commit fails, the Coordinator must not use a whole-repository reset or otherwise disturb unrelated directories or other Writers' uncommitted changes. Recovery is limited to the failed CUT's owned paths and must preserve unrelated work.
 - The unified repository main branch is the canonical committed history for KB, PC and all ProjC Projects.
 
 ### 16.2 Persistent Project directories
@@ -338,3 +342,4 @@ The exact internal layout beneath each service directory remains service-specifi
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
 - 2026-12-16: Owner superseded temporary Project branches and Worktree cleanup: Project directories persist and all CUT commits go directly to the unified main branch.
 - 2026-12-16: Owner confirmed V1 direct read/write in the same unique service/Project directories; removed Read/Write Worktree separation, periodic synchronization and branch integration.
+- 2026-12-16: Owner confirmed a single global FIFO Git Commit Coordinator: clean-index precondition, directory-only staging, staged-path boundary validation, exclusive Coordinator ownership of Git index/commit operations, and no whole-repository reset during failure recovery.
