@@ -276,13 +276,13 @@ The public API must use stable machine-readable error codes even if the human-re
 | R2-01 | Product/ProjC typed port method signatures and shared typed result model | Proposed; requires Owner review |
 | R2-02 | Exact registry ownership/service labels for ProjC after canonical rename | Preserve Platform owner pending service-boundary review |
 | R2-03 | Whether `projc` ReadOnly channel state is represented as registry metadata or separated from internal ProjC command authorization | Proposed distinction documented; exact code contract pending |
-| R2-04 | KB wire identifier prose inconsistency (`kb` shorthand vs existing `knowledge_base`) | Preserve existing `knowledge_base`; central logical contract correction required |
+| R2-04 | KB wire identifier prose inconsistency (`kb` shorthand vs existing `knowledge_base`) | **CLOSED:** central WP-0 logical contract corrected; preserve existing `knowledge_base` wire value unless separately changed by Owner. |
 | R2-05 | Exact public error envelope and channel-closed HTTP status | Resolver taxonomy defined; final REST envelope belongs to WP-4 |
 | R2-06 | Whether legacy cognition endpoints are removed in the same implementation release or separately retired | Must be decided in implementation plan; never used as fallback |
 | R2-07 | ProjC cross-domain read-port integration and authorization handoff | Contract defined; WP-3/WP-4/WP-5 dependencies remain |
 | R2-08 | Git content retrieval from PCGIT for exact Product revision | WP-1 authority defined; runtime integration remains implementation dependency |
 
-WP-2 is design-drafted, not implementation-ready. R2-01…R2-08 require review/closure or explicit deferral before WP-2 exit.
+WP-2 is design-drafted, not implementation-ready. R2-04 is closed by central contract correction. R2-01…R2-03 and R2-05…R2-08 remain for Owner review/closure or explicit deferral before WP-2 exit.
 
 ## 11. Source evidence and verification boundary
 
