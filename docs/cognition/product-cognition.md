@@ -124,3 +124,18 @@ The intended operation split is:
 - MCP acceptance of a proposal or delivery submission is not equivalent to human approval or publication.
 
 **Evidence status:** DEV-TASK-038-SECURITY-05 reports an MCP channel gate and regression tests merged through ai-pm PR #55 on 2026-12-13 (final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb`, merge commit `44bd2be64838032f409708d817d80c7959c0ded3`). This is merged-source evidence, but it does not change DEV-TASK-027's pinned source baseline `1e85c77d`, which predates the merge.
+
+## CUT consumption and PC authority
+
+PC is one of the three independent cognition authorities participating in the [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md).
+
+- AI-PM dispatches every user-confirmed CUT to PC; AI-PM and the LLM do not pre-classify Product Cognition relevance.
+- PC alone decides whether a CUT belongs to Product Cognition and whether it has value. PC may accept or discard it; `discarded` is a normal completed outcome.
+- If PC accepts, it must complete the PC-owned Markdown change, commit it to PC's authoritative Git history, record the commit SHA and update locator, durably record the final result, and only then callback AI-PM with `accepted`.
+- PC's existing human-governed proposal/confirmation/publication rules remain in force. A user-confirmed CUT is permission to evaluate and process the candidate, not an automatic approval of a protected PC decision or publication.
+- PC handles temporary failures and recovery internally. `failed` is reserved for a terminal determination that the request cannot be completed.
+- PC may independently request an AI-PM Task for a follow-up issue. PC records the returned Task ID, source CUT ID and completion tracking in its own `todo.md`; AI-PM remains authoritative for Task identity and lifecycle.
+
+**Content-authority alignment:** Owner direction establishes Markdown + Git as the canonical authority for PC business cognition facts. Database records may support identity, workflow, approval/audit, lookup and rebuildable projections, but must not become a competing authority for PC business content. Existing PostgreSQL-backed PC content and the current Project-scoped implementation are recorded implementation/migration gaps relative to the approved Product-scoped and Git-canonical target; this section does not claim those migrations are complete.
+
+The CUT protocol does not change PC's Product ownership boundary, the distinction between PC Feature Modules and ProjC Repository Modules, or the protected human decision rules.
