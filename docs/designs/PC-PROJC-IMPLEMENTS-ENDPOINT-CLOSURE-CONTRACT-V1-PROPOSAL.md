@@ -207,7 +207,11 @@ The following decisions were explicitly approved by the Owner on 2026-12-16 and 
 
 These decisions are adopted for the logical design contract. Physical/API implementation design and implementation readiness remain separate gates and require their own evidence and authorization.
 
-## 12. Verification boundary
+## 12. Physical/API design follow-up
+
+The logical decisions D-1 through D-5 are Owner-approved. The subsequent source-backed physical/API readiness review is recorded in [PC↔ProjC implements Physical/API Contract — Design Readiness Review V1](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md). It identifies that the current AI-PM PC tables remain Project-scoped, Product PC's detailed physical model is not yet Owner-approved, and ProjC publication does not currently revalidate the external target or association. The physical/API review is design-only and blocks implementation until its upstream Owner gates are resolved.
+
+## 13. Verification boundary
 
 - This contract is derived from the central Product-scoped PC/context baselines, ProjC V1.3 addendum and the static source review recorded in the linked PC-PROD-13 review.
 - No tests were executed for this proposal.
