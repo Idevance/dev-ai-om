@@ -267,12 +267,15 @@ Write execution is partitioned by the unique writable directory, while Git commi
 
 ### 11.3 Shared Git commit coordinator
 
-- All Writers share one lightweight Git commit coordinator to serialize Git index and commit operations.
-- The coordinator stages only the directory owned by the CUT being committed and validates that the staged diff contains no out-of-scope paths.
-- Other Writers may continue editing their own directories while a CUT is committed; their uncommitted changes must not be included in that commit.
+- All Writers submit completed CUTs to one global FIFO Git commit queue. The queue has one active commit critical section; file editing in independent directories remains concurrent.
+- One lightweight global Commit Coordinator is the only component allowed to run Git staging or commit operations. Writers and LLM agents must not run `git add`, `git commit`, `git reset`, `git checkout` or equivalent index/ref-mutating commands.
+- Before staging a CUT, the Coordinator requires the shared Git index to be clean. If it is not clean, the Coordinator stops and reports an integrity error; it must not clear or overwrite unexpected staged changes.
+- The Coordinator stages only the directory owned by the current CUT, then inspects the staged paths and rejects the commit if any path is outside that directory.
+- Other Writers may continue editing their own directories while a CUT is committed. Their unstaged changes must not be included in that commit.
 - Each CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
-- A failed CUT commit must not reset, overwrite, or discard unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned directory.
-- There is no Project branch integration or temporary branch/Worktree cleanup in V1.
+- After commit, the Coordinator records the commit SHA and verifies the committed paths and CUT ID.
+- A failed CUT commit must not use a whole-repository reset or overwrite/discard unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned directory and must preserve unrelated work.
+- V1 uses the shared repository index; no temporary index, Project branch integration, or temporary branch/Worktree cleanup is introduced.
 
 ### 11.4 Concurrency boundary
 
@@ -290,3 +293,4 @@ Concurrency is allowed for file editing across independent directories only:
 - 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized Writer; each ProjC Project has one lazy-started Writer and a persistent unique directory; different Project directories may be edited concurrently, while Git commits are serialized on the unified main branch.
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
 - 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
+- 2026-12-16: Owner confirmed the global Git Commit Coordinator rules: one FIFO commit queue, clean shared-index precondition, directory-only staging and path validation, exclusive Coordinator ownership of Git index/commit operations, and failure recovery scoped to the current CUT directory.
