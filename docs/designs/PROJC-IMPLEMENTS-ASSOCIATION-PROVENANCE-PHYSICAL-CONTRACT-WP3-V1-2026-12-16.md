@@ -1,7 +1,7 @@
 # ProjC `implements` Association Provenance Physical Contract V1 (WP-3)
 
 - Date: 2026-12-16
-- Status: **WP-3 DESIGN DRAFT — source-backed physical proposal; Owner review pending**
+- Status: **OWNER-APPROVED DESIGN ONLY — 2026-12-16**
 - Governing repository: `Idevance/dev-ai-om`
 - Implementation repository: `Idevance/ai-pm`
 - AI-PM source baseline: `master@f040e94126f29132b48e8d1fde293a328c12ec42`
@@ -219,6 +219,6 @@ Do not add speculative GIN, trigram, vector or unrelated retrieval indexes in WP
 
 ## 13. Work boundary and next step
 
-WP-3 design drafting is based on static source review of the pinned AI-PM commit and approved central decisions. It does not claim DDL, database behavior, immutability triggers, race handling or tests have been implemented.
+WP-3 physical design was approved by the Owner with the instruction “go” on 2026-12-16. Approval covers the physical contract in this document as design only. It does not claim DDL, database behavior, immutability triggers, race handling or tests have been implemented, and does not authorize implementation.
 
-**Next:** review this physical proposal against the approved P-3 direction, then freeze WP-4 REST wire contract and WP-5 publication/withdrawal transaction contract. WP-3 requires Owner review before it can be marked design-complete. Implementation remains separately gated by WP-7 and explicit Owner authorization.
+**Next:** freeze WP-4 REST wire contract and WP-5 publication/withdrawal transaction contract. WP-3 is Owner-approved design-only; implementation remains separately gated by WP-7 and explicit Owner authorization.
