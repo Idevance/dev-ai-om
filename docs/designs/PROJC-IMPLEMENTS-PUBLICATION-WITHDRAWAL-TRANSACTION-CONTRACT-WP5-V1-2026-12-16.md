@@ -1,7 +1,7 @@
 # ProjC `implements` Publication / Withdrawal Transaction Contract V1 (WP-5)
 
 - Date: 2026-12-16
-- Status: **OWNER-APPROVED DESIGN ONLY — DEC-1…DEC-3 accepted 2026-12-16; implementation not authorized**
+- Status: **DEC-1…DEC-3 POLICY APPROVED — WP-5 DESIGN REVIEW STILL OPEN; implementation not authorized**
 - Governing repository: `Idevance/dev-ai-om`
 - Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Depends on: Owner-approved D-1…D-5, P-1…P-5; WP-0…WP-3 design contracts.
@@ -165,7 +165,7 @@ Proposal submission/approval must preserve the exact immutable relationship revi
 | Publication sees proposal membership change after preflight | Re-read set under proposal lock; mismatch aborts and retries from preflight | No late unsorted association lock |
 | Withdrawal and re-link race | Withdrawal locks old row; re-link inserts new row | Old assertion remains pinned to old ID; new link is independent |
 | Product PC publishes a newer revision while ProjC publication runs | Exact historical membership proof remains valid; latest head can advance independently | Assertion may commit against exact historical revision; coverage reports superseded |
-| Product suspend/resume/archive while a new ProjC assertion is being published | Product row is locked before Link and Project/proposal locks; lifecycle transition also locks Product row. | Eligibility state remains an Owner decision: candidate recommendation is new assertion publication only in `normal`; existing historical assertions remain readable/unchanged after later suspension/archive. |
+| Product suspend/resume/archive while a new ProjC assertion is being published | Product row is locked before Link and Project/proposal locks; lifecycle transition also locks Product row. | Owner-approved DEC-1: new assertion publication only in `normal`; existing historical assertions remain readable/unchanged after later suspension/archive. |
 | Transaction fails after acquiring some association locks | Entire transaction rolls back; all locks released | No partial assertion |
 | A reverse-order path takes Project/proposal lock then association lock | Prohibited; source audit and WP-6 race probe required | Must be removed before implementation readiness |
 
@@ -207,7 +207,7 @@ The source inventory now covers the relevant production entry points found by re
 
 1. Publication wins Product→Link locks, then withdrawal succeeds; assertion remains immutable and coverage becomes inactive.
 2. Withdrawal wins Link lock, then publication waits and fails after Link revalidation.
-3. Product link creation and ProjC publication for the same Product/Project pair race; Product→Link ordering prevents a unique-index/row-lock cycle.
+3. Product link creation and ProjC publication for the same Product/Project pair race; deterministic PostgreSQL evidence must establish whether the partial-unique-index interaction blocks or creates a wait cycle (CON-13); static design does not claim this is already proven.
 4. Product lifecycle transition and ProjC publication race; Product row lock serializes final eligibility check against status change.
 5. Publication references multiple Products/Links in opposite proposal order; both transactions lock sorted Product IDs then sorted Link IDs and do not deadlock.
 6. Product/Link set changes between preflight and proposal lock; transaction aborts/retries without acquiring a late lock.
