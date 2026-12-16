@@ -1,14 +1,14 @@
 # Product PC WP-1 / WP-2 Implementation Task Package V1
 
 - Date: 2026-12-16
-- Status: **READY FOR OWNER AUTHORIZATION — NOT AUTHORIZED FOR EXECUTION**
+- Status: **WP-1 IMPLEMENTATION AUTHORIZED — WP1-A THROUGH WP1-E ONLY (2026-12-16)**
 - Governing repository: Idevance/dev-ai-om
 - Implementation repository: Idevance/ai-pm
 - Pinned source baseline: f040e94126f29132b48e8d1fde293a328c12ec42
 - Related review: [WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md)
 - Design authorities: WP-1 Product PC Physical Schema Design; WP-2 Product PC Typed Resolver and Read-Port Contract; WP-0 Product PC Logical Model and DomainRef Contract; PC / ProjC Implementation Readiness and Work Packages.
 
-> This package translates approved design into bounded implementation work and acceptance evidence. It does not authorize code, API, schema, migration, tests, database operations, data movement, deployment, PR merge, or WP-3 D1–D5 changes.
+ > This package translates approved design into bounded implementation work and acceptance evidence. Owner authorization was given in the 2026-12-16 conversation (`go`, twice) for WP1-A through WP1-E only, on the pinned baseline. It does not authorize WP2-A/B, WP-3 D1–D5, production data operations, deployment or PR merge.
 
 ## 1. Objective and boundaries
 
@@ -238,7 +238,7 @@ Acceptance evidence:
 
 The following approvals are separate and must not be inferred from a general go to continue planning:
 
-- [ ] Owner authorizes WP-1 implementation (WP1-A through WP1-E) on the pinned baseline.
+- [x] Owner authorizes WP-1 implementation (WP1-A through WP1-E) on the pinned baseline — 2026-12-16 (`go`, twice); staged Draft PR delivery, no merge.
 - [ ] Owner authorizes WP-2 implementation (WP2-A and WP2-B) after WP-1 read-port prerequisite.
 - [ ] Owner separately resolves WP-3 D1–D5 and authorizes its physical migration.
 - [ ] Owner separately authorizes any production deployment or data operation.
@@ -256,6 +256,10 @@ Until the applicable box is explicitly approved and recorded, the corresponding 
 | F-04 outbox runtime dependency | Mandatory WP1-D worker adaptation; Product events disabled until verified | Before Product events enabled |
 | F-05 PCGIT dependency | Mandatory WP1-B coordinator, ledger, reconciliation and failure injection | Before WP-1 acceptance |
 
-## 9. No-change statement
+## 9. Authorization record and current execution state
 
-This package is a task breakdown and acceptance plan only. It has not changed source code, APIs, schema, migrations, tests, databases, runtime, PRs or deployment. No implementation or migration authorization is granted by this document.
+- Owner authorization: **WP1-A through WP1-E authorized on 2026-12-16** in the conversation (`go`, twice), using the pinned baseline `f040e94126f29132b48e8d1fde293a328c12ec42`.
+- Delivery: staged, isolated implementation on the pre-existing `feat/product-pc-wp1a-schema` branch; Draft PR review; no direct main changes and no merge.
+- Sequencing: WP1-A first; WP1-B/WP1-C coordinated; WP1-D before Product publication events; WP1-E before any WP-2 resolver work.
+- Explicitly not authorized: WP2-A/B, WP-3 D1–D5 or migration, production data operations, deployment, PR merge.
+- No production database has been accessed or changed by this authorization record.
