@@ -102,3 +102,17 @@ A merged document, schema table, route, PR description or passing isolated test 
 - Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
 
 - [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) — Owner-confirmed cross-domain execution responsibility chain, MCP Delivery submission decision boundary, and distinction between process exit, accepted submission and human acceptance.
+
+## CUT integration — cross-domain work-item contract
+
+The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) is the canonical cross-domain contract for cognition-update candidates.
+
+- Every user-confirmed CUT is dispatched by AI-PM to **all three** independent cognition authorities: KB, PC and ProjC.
+- AI-PM/LLM do not select target services or determine domain value. Each owning service decides whether the CUT belongs to its domain and whether to absorb or discard it.
+- KB, PC and ProjC independently own their domain decisions, canonical Markdown/Git facts, processing and final result. No cross-service transaction, global acceptance decision or rollback exists.
+- Each service-generated request UUID identifies one immutable consumption work item. Submission ACK means durable receipt, not acceptance.
+- `accepted` requires the domain-owned Markdown update to be committed to authoritative Git and the commit SHA to be recorded; `discarded` is a normal completed decision; `failed` is reserved for an unrecoverable processing outcome.
+- A service may independently request an AI-PM Task for a follow-up issue. Its own `todo.md` tracks those Task IDs; AI-PM remains authoritative for Task identity and lifecycle.
+- CUT is immutable after user confirmation and is a one-time work item. Later corrections require a new CUT.
+
+This protocol is a **Proposed design baseline**, not evidence that the asynchronous APIs, Git write path or migration to Git-canonical content are already implemented. Existing domain governance remains in force: CUT confirmation does not itself replace a domain's required formal human approval/publication gate. Current PostgreSQL-backed content paths are recorded as migration gaps where applicable.
