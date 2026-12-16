@@ -3,7 +3,7 @@
 - Date: 2026-12-16
 - Governing repository: `Idevance/dev-ai-om`
 - Review type: independent, source-backed static readiness review
-- Status: **BLOCKED — Owner policy decisions accepted; PostgreSQL evidence and final design gates outstanding**
+- Status: **DESIGN PACKAGE OWNER-APPROVED — IMPLEMENTATION READINESS BLOCKED pending dynamic evidence**
 - AI-PM source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Scope: WP-0…WP-6 design package, production lock paths, API route state, and existing relevant test inventory.
 - Exclusions: no code edits, DDL, migrations, database access, test execution, runtime probes, deployment, or PR creation.
@@ -18,7 +18,7 @@ The three policy questions have now been decided by the Owner. Readiness remains
 2. **DEC-2 accepted:** Product→Link→Project advisory→write-operation→proposal→approval; Link withdrawal remains Link-only; proposal member-set edits preflight and lock Product→Link before proposal. PostgreSQL concurrency evidence is still required for the partial-unique Link insert interaction and the complete lock graph.
 3. **DEC-3 accepted:** completed same-fingerprint replay returns the original committed receipt even after later Link withdrawal or Product lifecycle change. This is a replay, not a new publication.
 
-WP-4 remains Owner-review draft. WP-5 and WP-6 must be reconciled to the accepted policy and complete final cross-contract consistency review. WP-7 remains **blocked on dynamic PostgreSQL evidence and remaining design gates**, not implementation-ready and not an implementation authorization.
+WP-4, WP-5 and WP-6 are now Owner-approved design-only baselines. WP-7 remains **blocked on dynamic PostgreSQL evidence and implementation-readiness gates**; design approval is not implementation authorization.
 
 ## 2. Source-backed lock-path inventory
 
@@ -108,9 +108,9 @@ Reason: existing Product–Project link creation and Product business-write gate
 | Gate | Result |
 |---|---|
 | WP-0…WP-3 design baseline | Design-only; WP-3 Owner-approved |
-| WP-4 REST contract | Draft; Owner review pending |
-| WP-5 transaction contract | Draft; Owner review pending; source inventory corrections incorporated |
-| WP-6 acceptance-test design | Draft; Owner review pending; new concurrency cases incorporated |
+| WP-4 REST contract | **OWNER-APPROVED DESIGN ONLY** |
+| WP-5 transaction contract | **OWNER-APPROVED DESIGN ONLY**; dynamic evidence outstanding |
+| WP-6 acceptance-test design | **OWNER-APPROVED TEST DESIGN ONLY**; no tests executed or added |
 | Relevant source lock-path inventory | Static review completed for identified production paths; dynamic evidence missing |
 | Product lifecycle policy | **DECIDED — DEC-1 accepted** |
 | Mixed lock order | **DECIDED — DEC-2 accepted; dynamic evidence outstanding** |
@@ -131,7 +131,18 @@ The Owner explicitly accepted all three recommendations in §5:
 ### Remaining blockers (not Owner policy questions)
 
 1. Execute deterministic real-PostgreSQL multi-connection barrier tests required by CON-01…CON-15, especially CON-13 partial-unique-index behavior, CON-14 lifecycle serialization, CON-15 proposal member-set edit ordering, and PUB-12 `clock_timestamp()` under forced lock wait.
-2. Complete WP-4/5/6 cross-contract review and resolve any remaining contradictions before declaring the design package complete.
+2. Preserve the approved WP-4/5/6 contracts as the design baseline; any newly discovered contradiction or implementation-source divergence must be documented and brought back for Owner review.
 3. Reconfirm the complete mixed transaction lock graph against the implementation baseline and retain exact commit, PostgreSQL version, migration head, extension inventory, test commands and logs.
 
 These blockers require implementation/test authorization and a suitable PostgreSQL test environment. The Owner decision itself grants neither. No tests were executed and no implementation was changed as part of recording this decision.
+
+
+## 8. Owner approval of the WP-4…WP-6 design package (2026-12-16)
+
+The Owner explicitly authorized finalization and approved the complete WP-4, WP-5 and WP-6 design package:
+
+- **WP-4:** REST wire contract approved as design-only.
+- **WP-5:** transaction/locking/publication contract approved as design-only, including DEC-1…DEC-3.
+- **WP-6:** acceptance-test specification approved as test-design-only.
+
+The package is now the canonical approved V1 design baseline in `dev-ai-om`. This does not mean implementation readiness has passed. WP-7 remains BLOCKED until the deterministic real-PostgreSQL concurrency evidence, final source-baseline verification, and all applicable release gates are satisfied. No application code, DDL, migration, test code, test execution, database operation, deployment, PR creation or merge is authorized by this design approval.
