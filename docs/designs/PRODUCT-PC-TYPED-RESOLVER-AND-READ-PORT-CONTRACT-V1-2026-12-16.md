@@ -332,9 +332,9 @@ The public API must use stable machine-readable error codes even if the human-re
 | `projc` + `cognition_item` with only legacy `ai.cognition_item` row | NotFound; no legacy fallback |
 | retired `project_cognition` wire value | UnknownDomain; no alias |
 | unknown type under `pc` | UnknownTargetType; no table lookup |
-| authorized Product Team member, non-Product-Member roster | Read allowed; roster membership is not ACL |
-| caller has Project access but not Product Team membership | Product target NotFound |
-| caller has Product Team membership but not Project visibility | ProjC target NotFound |
+| caller authorized for Project with active Product association, regardless of Product Team membership | Product PC read allowed; Product Team membership is not the read ACL |
+| caller has Project access and active Product association but no Product Team membership | Product PC read allowed |
+| caller has Product Team membership but lacks visibility to the Project context | Product PC via that Project is NotFound; Project PC is NotFound |
 | Project linked to multiple Products, no explicit Product selection | InvalidContext; no arbitrary selection |
 | exact revision exists but is draft and formal evidence is required | RevisionNotPublished |
 | exact historical revision is in an older published version | Resolve exact historical revision |
