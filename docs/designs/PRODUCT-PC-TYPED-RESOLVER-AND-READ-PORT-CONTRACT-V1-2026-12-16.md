@@ -1,0 +1,297 @@
+# Product PC Typed Resolver and Read-Port Contract V1 (WP-2)
+
+- Date: 2026-12-16
+- Status: **WP-2 DESIGN DRAFT — source-backed contract proposal; Owner review pending**
+- Canonical domains: `pc` = Product Cognition; `projc` = Project Cognition
+- Product PC physical namespace: `pcprod.*` (WP-1 design)
+- ProjC physical namespace: `projc.*`
+- Governing repository: `Idevance/dev-ai-om`
+- Implementation baseline reviewed: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
+
+> Design only. This document does not authorize code, API, registry, resolver, SQL, schema, migration, test, database, frontend, MCP, runtime, deployment, PR or merge changes.
+
+## 1. Purpose and scope
+
+WP-2 freezes how a DomainRef is dispatched to the correct owning domain, how a caller is authorized against that domain's owner scope, how exact revisions and published-version membership are proven, and how safe errors are returned.
+
+In scope:
+- Domain registry semantics for Product PC and ProjC.
+- Typed read-port boundary and domain-specific resolver inputs/outputs.
+- Product/Project owner-context selection and authorization.
+- Exact revision, published-history and latest-published-head semantics.
+- Stable safe error mapping and non-disclosure.
+- Legacy cognition isolation and resolver negative rules.
+
+Out of scope:
+- Product PC DDL, table implementation or Git/DB content retrieval implementation (WP-1).
+- ProjC association provenance physical schema (WP-3).
+- ProjC REST route schemas (WP-4).
+- Transaction/lock execution changes (WP-5).
+- Executable test implementation (WP-6).
+- Code, migrations, API changes or implementation authorization.
+
+## 2. Source baseline findings
+
+Read-only review at the pinned AI-PM baseline found:
+
+| Source | Blob SHA | Current fact | WP-2 consequence |
+|---|---|---|---|
+| `crates/kb-pc-contracts/src/registry.rs` | `fc7e1a43b49aaccde610bf0a85d34f466c7cc68e` | `ProductCognition.as_str() = "pc"`; `ProjectCognition.as_str() = "project_cognition"`; ProjectCognition channel is ReadOnly | Keep `pc`; change canonical ProjC wire value to `projc`; retain existing read-only channel semantics unless separately changed |
+| `crates/kb-pc-contracts/src/domain_ref.rs` | `f8b22fd829c900fc6d4f7baeddd2872327289916` | Four-field DomainRef uses `target_revision_id`; no service field | Preserve exact four-field wire shape; do not add service/owner fields |
+| `crates/pm-application/src/reference_targets.rs` | `3881df669926543ffcab0cbba0e3fd382fc91ed9` | `pc` and most `project_cognition` targets map to project-scoped `pc.cognition_object`; legacy `cognition_item` maps to `ai.cognition_item` | Current generic physical mapping is unsafe for the new two-domain model; replace with typed ports, not table-name patching |
+| `crates/pm-application/src/product.rs` | `a52a749c68914810737f39af366c625cf2eab757` | Product profile read requires TrustedHuman and active human membership in owning Team; Product Member roster is separate responsibility data | Reuse Team membership as ordinary Product read boundary; Product Member role is not an ACL |
+| `crates/pm-application/src/authz.rs` | `c81b9ea379d9add8febee82551625d5dc6ebfa8a` | Shared active-human-Team-member predicate; project visibility has TrustedHuman/ExplicitGrant distinctions | Reuse owner-domain authorization semantics, but do not reuse Project authorization for Product |
+| `apps/pm-api/src/knowledge_services.rs` | `370c77fd10f167a002f44f8929c87960e8282778` | Existing `/v1/pc/objects` and `/v1/pc/proposals` require `project_id`; ProjC object routes require `project_id` | Existing PC routes are project-scoped legacy surfaces; Product PC requires explicit Product context in its future API contract |
+| `crates/pm-infrastructure/src/repo_kb_pc_query.rs` | `23bc6bf65dff6a9bd00f22aa17fc7afc5acdac42` | Current PC queries read `pc.*` by `tenant_id + project_id`; ProjC queries read `projc.*` by `tenant_id + project_id` | Do not reuse legacy PC query functions for Product PC |
+| `crates/pm-application/src/projc/relationship.rs` | `23bfcda9d696fac01fa10eac6612c01939adee0f` | ProjC relationship endpoint resolution directly probes shared schemas and currently has a cross-domain endpoint path | Cross-domain endpoint resolution should depend on typed owner-domain read ports; preserve ProjC confirmation authority |
+| `crates/pm-application/src/pc/publish.rs` | `f82d3f8f773a6b973d7c620478e2f4344bf01359` | Existing PC publication is project-keyed and uses `pc.cognition_version` | Existing publication implementation is not the Product PC read authority |
+
+This is static source review only. No database was queried and no code/test/runtime was changed.
+
+## 3. Canonical DomainRef and registry contract
+
+### 3.1 Wire shape
+
+Preserve exactly:
+
+```json
+{
+  "target_domain": "pc",
+  "target_type": "feature_module",
+  "target_id": "<stable-object-id>",
+  "target_revision_id": "<exact-revision-id-or-null>"
+}
+```
+
+No `service`, `product_id`, `project_id`, `tenant_id`, schema name, table name, or authorization claim is added to DomainRef. Owner context and caller identity are resolver inputs, not reference payload fields.
+
+### 3.2 Domain dispatch
+
+| Wire value | Domain | Owning service/read port | Owner scope | Physical authority |
+|---|---|---|---|---|
+| `pc` | Product Cognition | Product PC typed read port | `tenant_id + product_id` | `pcprod.*` |
+| `projc` | Project Cognition | ProjC typed read port | `tenant_id + project_id` | `projc.*` |
+| `knowledge_base` | Knowledge Base | Existing KB read port | KB's existing approved owner scope | `kb.*` / approved KB port |
+
+Other already-registered non-Cognition domains retain their existing registry entries and behavior. WP-2 does not silently rename or redesign unrelated domains.
+
+**KB wire-value boundary:** the pinned code uses `knowledge_base`, while some newer central prose abbreviates the domain as `kb`. This WP-2 package preserves the existing `knowledge_base` wire value. Any change to the KB wire identifier requires a separate explicit Owner decision and synchronized contract update; it is not bundled into PC/ProjC naming.
+
+### 3.3 Type registry
+
+- Product PC accepts only the 14 stable Product type keys approved in WP-1: `product_profile`, `product_vision`, `business_domain`, `business_capability`, `feature_module`, `feature`, `actor`, `scenario`, `business_process`, `page`, `interaction`, `domain_object`, `business_rule`, `product_decision`.
+- ProjC accepts only its registered Project cognition type keys. Current baseline types include `repository`, `tech_stack`, and `repository_module`; additions require a central registry change.
+- KB accepts only types declared by the existing KB registry/read port.
+- A matching type string in another domain does not make the target valid. Unknown type is rejected; no default type mapping exists.
+- Type metadata must declare revision requirement, allowed owner scope, formal-publication requirement by use case, and whether the type is eligible as a PC↔ProjC relationship endpoint.
+
+### 3.4 Channel state
+
+- `pc`: Open for authorized Product PC references.
+- `projc`: ReadOnly for generic cross-domain DomainRef resolution, preserving the existing ProjectCognition channel capability. ProjC's own internal proposal/approval/publication commands remain governed by ProjC service authorization and are not disabled by this read-channel label.
+- `knowledge_base`: retain current KB channel behavior.
+- `project_cognition` is not a new alias for `projc`; after the canonical rename it is an unknown/retired wire value and must not be accepted as a fallback.
+
+## 4. Typed read-port boundary
+
+### 4.1 Dispatch rule
+
+The resolver parses `target_domain` through the central registry and dispatches to a compile-time typed port:
+
+- `pc` → `ProductCognitionReadPort`
+- `projc` → `ProjectCognitionReadPort`
+- `knowledge_base` → existing KB read port
+
+The caller cannot choose a schema, table, SQL fragment, service name or physical backend. No dynamic SQL table selection is allowed for Cognition resolution. A port may use its own repository implementation internally.
+
+### 4.2 Product PC read-port operations
+
+The Product PC read port must expose typed operations equivalent to:
+
+- `resolve_object(owner, object_id)`
+- `resolve_exact_revision(owner, object_id, revision_id)`
+- `resolve_object_revision(owner, object_id, revision_policy)`
+- `get_latest_published_product_version(owner)`
+- `resolve_object_member_in_version(owner, version_id, object_id)`
+- `resolve_exact_published_revision(owner, object_id, revision_id)`
+
+The `owner` value is a server-validated `ProductOwner { tenant_id, product_id }`, never caller-provided tenant identity. The port returns typed object/revision records and provenance, not arbitrary database rows.
+
+### 4.3 ProjC read-port operations
+
+The ProjC port has the analogous Project owner input:
+
+`ProjectOwner { tenant_id, project_id }`
+
+It resolves only `projc.*` records under the exact tenant/project composite owner. It never queries `pc.*`, `pcprod.*`, or `ai.cognition_item`.
+
+ProjC endpoint resolution must not directly probe Product PC physical tables. For a PC endpoint, it calls Product PC's typed read port with a server-derived Product owner and applies the Product revision policy. The ProjC command remains the owner of the `implements` assertion and its formal approval/publication chain.
+
+### 4.4 No generic cross-domain resolver
+
+A generic orchestration layer may dispatch to typed ports, but it must not:
+- accept a physical table/schema from a caller;
+- construct SQL from `target_type` or any other reference string;
+- infer the domain from UUID shape or type-name similarity;
+- fall back from a failed PC lookup to ProjC, old `pc.*`, or `ai.cognition_item`;
+- treat Product–Project association as a read grant.
+
+## 5. Owner context and authorization
+
+### 5.1 Product PC
+
+A Product PC resolution request carries:
+- authenticated principal ID;
+- authenticated tenant ID and server-derived caller scope/auth mode;
+- explicit Product ID from the active Product context or a trusted persisted owner anchor;
+- DomainRef.
+
+Authorization:
+1. Require a trusted human caller for ordinary Product PC read access, matching the existing Product profile policy.
+2. Resolve the Product within the authenticated tenant.
+3. Require the caller to be an active human member of the Product's owning Team.
+4. Confirm the Product owner anchor is exactly `(tenant_id, product_id)`.
+5. Only then resolve the target object/revision under that Product.
+
+Product Member role (`owner` / `member`) is responsibility/roster metadata, not the ordinary read ACL. Product–Project association does not grant Product access. A caller's Project visibility cannot be used as a substitute for owning-Team membership.
+
+If a Project is associated with multiple Products, a PC operation originating from that Project must supply an explicit Product selection. Do not choose the first Product, fan out to every Product, or merge Product contexts.
+
+### 5.2 ProjC
+
+ProjC resolution carries authenticated principal, tenant, caller scope and explicit Project ID. It applies the existing Project visibility policy (`require_project_visible`) and then resolves only the exact `(tenant_id, project_id)` owner scope.
+
+A Product Team membership does not imply visibility into an associated Project; Project visibility does not imply Product access. Each endpoint is independently authorized.
+
+### 5.3 Trusted persisted owner anchors
+
+For a persisted ProjC `implements` assertion, `target_product_id` and `product_project_link_id` are server-derived provenance anchors under the approved P-3 direction. A consumer may use these persisted anchors as resolver context only after it has independently authorized the Project assertion and then independently verified Product read authorization. It must revalidate the exact association where the operation requires an active association.
+
+No client-supplied Product ID or association ID is authoritative for relationship publication.
+
+### 5.4 Non-disclosure
+
+For Product or Project owner scopes, inaccessible and nonexistent owner resources must be indistinguishable to callers who are not authorized for that owner. The public result is the same NotFound outcome. Internal audit/diagnostics may retain a reason code without returning cross-owner existence information.
+
+## 6. Revision and publication semantics
+
+The resolver must not collapse object identity, current draft revision and formal published history into one implicit lookup.
+
+### 6.1 Explicit revision policies
+
+Every read-port call chooses one of these policies:
+
+| Policy | Meaning | Eligibility |
+|---|---|---|
+| `ObjectOnly` | Resolve stable object identity only | No revision is implied or substituted |
+| `CurrentWorkingRevision` | Resolve the object's current working revision | Requires an authorized owner context; not valid as formal evidence |
+| `ExactRevision` | Resolve exactly the supplied revision ID | Must belong to the same object and owner; no substitution |
+| `ExactPublishedRevision` | Resolve the exact supplied revision and prove it is a member of at least one committed published Product version | Historical published revisions are eligible |
+| `LatestPublishedObjectRevision` | Resolve the object's revision from the highest-numbered committed published Product version that contains that object | Does not read the mutable current-revision pointer |
+| `LatestPublishedProductVersion` | Resolve the Product's highest-numbered committed published version snapshot | Returns the exact version ID, version number and snapshot hash |
+
+A caller that requires formal history must explicitly request `ExactPublishedRevision` or a version-member operation. A bare object DomainRef does not prove publication.
+
+### 6.2 Exact historical revision
+
+For `ExactPublishedRevision`, the read port must prove all of:
+- revision belongs to the requested object;
+- object and revision share the exact `(tenant_id, product_id)` owner;
+- revision is included in a committed published Product version's immutable member set;
+- the membership points to that exact revision ID.
+
+A matching revision number, Git commit, current pointer or draft status is not publication proof.
+
+### 6.3 Latest published head
+
+Keep two concepts distinct:
+- **Latest Product version:** the highest `version_no` committed published snapshot for the Product.
+- **Latest published revision of an object:** the member revision for that object in the highest-numbered committed published Product version that contains it.
+
+If an object is absent from the latest Product snapshot, it is not a member of that latest snapshot. The resolver must not silently use its previous version membership when the caller explicitly asks for membership in the latest Product version.
+
+### 6.4 Superseded history
+
+A newer Product revision does not rewrite an older version member or ProjC assertion. The old exact revision remains resolvable as historical published evidence. Current coverage may classify it as `target_superseded` under D-5, but the resolver never retargets it.
+
+### 6.5 ProjC revision eligibility
+
+ProjC revision eligibility follows ProjC's own published-version membership and owner scope. A ProjC `implements` source endpoint must be a valid Project-owned ProjC revision; its target endpoint must be an exact historically published Product PC revision. Neither side's publication state substitutes for the other.
+
+## 7. Stable error contract
+
+Internal typed errors and public HTTP mappings:
+
+| Internal outcome | Meaning | Public HTTP mapping | Non-disclosure rule |
+|---|---|---|---|
+| `InvalidDomainRef` | Missing/empty required field or malformed wire value | 400 | No storage lookup |
+| `UnknownDomain` | Domain not in registry, including retired `project_cognition` | 400 | No fallback |
+| `UnknownTargetType` | Type is not registered under the specified domain | 400 | Do not try another domain |
+| `DomainChannelClosed` | Registered domain is not open for this reference operation | 403 or stable domain-disabled response | Do not probe target table |
+| `OwnerNotFoundOrDenied` | Product/Project absent, cross-tenant, or caller not authorized | 404 | Same public response for inaccessible and nonexistent owner |
+| `TargetNotFoundOrOutsideOwner` | Object/revision absent or belongs to another owner | 404 | Same public response; no cross-owner existence leak |
+| `RevisionNotPublished` | Exact revision exists in authorized owner scope but is not in any committed published version where formal history is required | 409 | Only returned after owner authorization |
+| `NotInRequestedVersion` | Object/revision is not a member of the explicitly requested version | 404 | Does not disclose other versions |
+| `PortNotWired` | Typed port not implemented/configured | 501 during staged development; never fallback | Alert internally |
+| `Internal` | Storage or unexpected failure | 500 | No SQL/storage detail in response |
+
+The public API must use stable machine-readable error codes even if the human-readable message changes. Existing generic API errors may be reused only if they preserve these semantics. The final exact JSON envelope and whether channel-closed maps to 403 or a separate 404/409 code are WP-4/API-contract dependencies; the resolver's internal error taxonomy is frozen here.
+
+## 8. Legacy and retired paths
+
+- `ai.cognition_item` and `/v1/pm/projects/{id}/cognition*` remain a distinct legacy Project cognition workflow until separately retired/replaced.
+- They are not aliases for `pc` or `projc`.
+- `pc` never resolves to legacy `pc.*` or `ai.cognition_item`.
+- `projc` resolves only to `projc.*`; it does not fallback to `ai.cognition_item` for missing types.
+- The existing project-scoped `pc.*` implementation is legacy/cleanup scope; it is not the target Product PC implementation and is not silently promoted to ProjC.
+- Because the system is unreleased and has no historical business data requiring compatibility, the target implementation need not preserve old DomainRef wire aliases. Retiring old endpoints and removing old schema are separate explicit implementation packages.
+
+## 9. Resolver acceptance matrix (design-level)
+
+| Case | Expected result |
+|---|---|
+| `pc` + registered Product type + authorized Product + exact object | Resolve only from Product PC port |
+| `pc` + same UUID exists only in old `pc.*` | NotFound; never fallback |
+| `pc` + same UUID exists only in `projc.*` | NotFound; never fallback |
+| `projc` + registered ProjC type + authorized Project | Resolve only from ProjC port |
+| `projc` + same UUID exists only in `pcprod.*` | NotFound; never fallback |
+| `projc` + `cognition_item` with only legacy `ai.cognition_item` row | NotFound; no legacy fallback |
+| retired `project_cognition` wire value | UnknownDomain; no alias |
+| unknown type under `pc` | UnknownTargetType; no table lookup |
+| authorized Product Team member, non-Product-Member roster | Read allowed; roster membership is not ACL |
+| caller has Project access but not Product Team membership | Product target NotFound |
+| caller has Product Team membership but not Project visibility | ProjC target NotFound |
+| Project linked to multiple Products, no explicit Product selection | InvalidContext; no arbitrary selection |
+| exact revision exists but is draft and formal evidence is required | RevisionNotPublished |
+| exact historical revision is in an older published version | Resolve exact historical revision |
+| object absent from latest Product version | NotInRequestedVersion for latest Product version membership |
+| newer published revision supersedes older pinned revision | Old revision remains historically resolvable; no retarget |
+| Product–Project link exists but no `implements` assertion | No implementation edge inferred |
+| caller supplies schema/table name | Request shape has no such field; reject extra unsupported input at boundary |
+
+## 10. Open items and dependencies
+
+| ID | Item | Status |
+|---|---|---|
+| R2-01 | Product/ProjC typed port method signatures and shared typed result model | Proposed; requires Owner review |
+| R2-02 | Exact registry ownership/service labels for ProjC after canonical rename | Preserve Platform owner pending service-boundary review |
+| R2-03 | Whether `projc` ReadOnly channel state is represented as registry metadata or separated from internal ProjC command authorization | Proposed distinction documented; exact code contract pending |
+| R2-04 | KB wire identifier prose inconsistency (`kb` shorthand vs existing `knowledge_base`) | Preserve existing `knowledge_base`; central logical contract correction required |
+| R2-05 | Exact public error envelope and channel-closed HTTP status | Resolver taxonomy defined; final REST envelope belongs to WP-4 |
+| R2-06 | Whether legacy cognition endpoints are removed in the same implementation release or separately retired | Must be decided in implementation plan; never used as fallback |
+| R2-07 | ProjC cross-domain read-port integration and authorization handoff | Contract defined; WP-3/WP-4/WP-5 dependencies remain |
+| R2-08 | Git content retrieval from PCGIT for exact Product revision | WP-1 authority defined; runtime integration remains implementation dependency |
+
+WP-2 is design-drafted, not implementation-ready. R2-01…R2-08 require review/closure or explicit deferral before WP-2 exit.
+
+## 11. Source evidence and verification boundary
+
+All source facts above were read from `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`. Relevant exact blobs are listed in §2.
+
+No database was queried. No SQL was executed. No code, API, registry, resolver, schema, migration, test, frontend, MCP, event handler, runtime, deployment, PR or merge was changed.
+
+## 12. Next work package
+
+After WP-2 Owner review and closure, WP-3 defines ProjC association provenance physical constraints and exact `implements` endpoint provenance. WP-4 then freezes REST request/response schemas and final public error envelope. WP-5 freezes the mixed publication/withdrawal lock protocol. WP-6 writes executable acceptance/test design. WP-7 independently reviews implementation readiness.
+
+No implementation is authorized by this design document.
