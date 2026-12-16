@@ -299,3 +299,9 @@ This document does not:
 8. Define the working-context Memory freshness model and decide which transient context belongs in KB Memory versus a runtime context cache, without duplicating Task/ProjC/PC authority.
 
 All steps remain design/research work. Implementation stays blocked by DEV-TASK-035's recorded dependencies and separate authorization.
+
+## CUT protocol dependency
+
+The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) establishes a concrete completion requirement for KB consumption: KB may return `accepted` only after the KB-owned Markdown content has been committed to its authoritative Git history, the commit SHA/update locator has been recorded, and the final result has been durably persisted before callback to AI-PM.
+
+This does not approve the repository topology or freeze the candidate Front Matter schema in this design. It does make the Git-canonical write path, commit evidence, durable result recording, callback recovery and DB projection reconciliation explicit dependencies for implementing the CUT `accepted` contract. Until those dependencies are implemented, the current PostgreSQL-backed content path remains a documented migration gap and must not be reported as satisfying CUT V1.
