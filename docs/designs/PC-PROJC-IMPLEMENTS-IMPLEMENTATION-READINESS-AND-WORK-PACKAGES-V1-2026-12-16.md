@@ -13,6 +13,7 @@
   - [Physical/API Owner Decision Record](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md)
   - [P4-03 DomainRef Protocol Identifier Owner Decision Record](../governance/decisions/PC-PROJC-P4-03-DOMAINREF-PROTOCOL-IDENTIFIER-OWNER-DECISION-RECORD-2026-12-16.md)
   - [Physical/API Readiness Review](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)
+  - [Product PC WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md)
   - [Product-scoped PC Data Model (historical draft input)](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
   - [Product PC Physical Schema Design V1 — WP-1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md)
   - [Product PC Typed Resolver and Read-Port Contract V1 — WP-2](PRODUCT-PC-TYPED-RESOLVER-AND-READ-PORT-CONTRACT-V1-2026-12-16.md)
@@ -149,3 +150,7 @@ Decision approval is design-only. It does not authorize implementation, DDL, mig
 The Owner approved the complete WP-4 REST wire, WP-5 transaction/publication, and WP-6 acceptance-test design package. These documents are the canonical V1 design baselines in `dev-ai-om`.
 
 This approval is limited to design. WP-7 remains blocked pending deterministic real-PostgreSQL concurrency evidence and final implementation-readiness gates. No Rust/API code, DDL, migrations, test code, test execution, database operation, deployment, PR creation or merge is authorized. Any change to the approved contract requires a documented amendment and Owner review.
+
+## 1D. Product PC WP-1/WP-2 implementation preparation review (2026-12-16)
+
+A read-only consistency review was recorded in [Product PC WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md). It identifies the WP-1 document-table naming mismatch (§3.1 versus §§15.5/15.7), requires explicit separation of direct Product-context access from Project-context inherited PC reads, and records stale WP-1 next-step wording plus the Product outbox-worker and PCGIT runtime dependencies. The review changes no approved domain decisions and authorizes no implementation. WP-1 and WP-2 remain design-only.
