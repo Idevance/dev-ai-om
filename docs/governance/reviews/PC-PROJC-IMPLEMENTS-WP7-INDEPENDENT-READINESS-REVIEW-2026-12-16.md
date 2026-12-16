@@ -117,7 +117,7 @@ Reason: existing Product–Project link creation and Product business-write gate
 | Completed replay policy | **DECIDED — DEC-3 accepted** |
 | Implementation authorization | Not granted |
 
-**Final status: BLOCKED — policy decisions resolved; evidence gates outstanding.** This report is a readiness review artifact, not a readiness pass. No code, DDL, migrations, tests or runtime behavior are approved by this report.
+**Final status: BLOCKED — design package approved; dynamic evidence and readiness gates outstanding.** This report is a readiness review artifact, not a readiness pass. No code, DDL, migrations, tests or runtime behavior are approved by this report.
 
 
 ## 7. Owner decision record (2026-12-16)
