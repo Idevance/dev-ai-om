@@ -205,7 +205,7 @@ The approval decision is immutable and anchored to the proposal hash and expecte
 
 ### 7.2 Approval policy — Owner-approved V1 authority boundary
 
-Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
+Current Owner-approved Team-wide collaboration baseline (2026-12-08 update; see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
 
 - `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
 - Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
@@ -217,7 +217,7 @@ Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governan
 - Any active human Team Member of the owning Team may approve/reject a submitted Product PC proposal and publish an approved Product version; one human confirmation is sufficient and author self-confirmation is allowed.
 - AI/service principals and Project-only roles cannot approve, reject or publish Product PC.
 
-The authority boundary above is Owner-approved (PC-PROD-14A–14C). Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle states remain open. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
+The Team-wide human confirmation boundary supersedes the earlier Product-Member-only PC-PROD-14A–14C rule. Remaining PC-PROD-14D–14F items and exact Product lifecycle states remain subject to their own review. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
 
 ### 7.3 Approval matrix to close
 
@@ -285,7 +285,7 @@ Recommended transition sequence:
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | PC-PROD-01 | Canonical PC scope | Product `product_id`; ProjC `project_id`; KB independent | **APPROVED — Owner, 2026-12-08** |
-| PC-PROD-02 | Product PC approval authority | Any active Product Member (Owner or Member); one human approval in V1 | **APPROVED 2026-12-08 (PC-PROD-14A–14C)** |
+| PC-PROD-02 | Product PC approval authority | Any active human Team Member in the Product's owning Team; one human confirmation, author may confirm | **APPROVED — Team-wide collaboration baseline supersedes the earlier Product-Member-only rule** |
 | PC-PROD-03 | Multi-Product Project policy | Keep explicit many-to-many links; define cross-Product semantic isolation | Policy pending |
 | PC-PROD-04 | Product Feature Module vs Repository Module | Keep distinct PC and ProjC types | Recommended; detailed contract pending |
 | PC-PROD-05 | Product PC to Project Goal/Requirement | Explicit versioned references/evidence; no authority transfer | Design pending |
