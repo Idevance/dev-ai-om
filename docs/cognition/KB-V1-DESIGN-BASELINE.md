@@ -230,6 +230,51 @@ The following are not yet authorized or specified by this design baseline:
 
 Do not infer implementation authorization from this design baseline. Do not create database schemas, migrations, APIs or production code until the relevant contracts are designed and explicitly authorized.
 
-## 10. Change history
+## 10. Read/Write Worktree architecture
+
+KB V1 uses exactly **two Git Worktrees** for the single KB corpus:
+
+| Worktree | Responsibility | Write permission |
+|---|---|---|
+| **Write Worktree** | The single CUT consumer; creates, updates, splits, merges and deletes Documents; maintains metadata and `INDEX.md`; validates and commits accepted knowledge | Sole writer |
+| **Read Worktree** | Serves KB Markdown queries and retrieval | Read-only for query instances; updated only by the sync worker |
+
+There is one serialized Write Worker and one Read Worktree. Multiple query instances may read the same Read Worktree. Query consistency is intentionally best-effort in V1.
+
+### 10.1 Write SHA and periodic synchronization
+
+- After each successful knowledge Git commit, Write records the latest committed `write_sha`.
+- A Sync Worker checks for updates once every **one minute**.
+- If the Read Worktree HEAD already equals `write_sha`, no action is needed.
+- If they differ, the Sync Worker updates the Read Worktree to the recorded latest SHA using `git reset --hard <write_sha>`.
+- After a successful update, Read HEAD and `write_sha` are equal.
+- If several Write commits occur between checks, Read catches up directly to the latest recorded SHA; intermediate commits do not need separate synchronization.
+- A synchronization failure is retried on a later check. It does not roll back a Write commit, fail an otherwise successful CUT, or block subsequent CUT consumption.
+- The exact storage location and update mechanism for the `write_sha` record are implementation details; the required behavior is that the Sync Worker can read the latest committed SHA.
+
+### 10.2 Deliberately accepted read inconsistency
+
+V1 does not attempt to provide snapshot consistency while the Read Worktree is being updated.
+
+- A query may read stale content.
+- A query concurrent with synchronization may observe inconsistent or partially updated content.
+- No query reference counting, leases, locks, read-directory rotation, atomic directory swap, per-query commit pinning or crash-recovery cleanup is required.
+- The Sync Worker does not wait for active queries before updating Read.
+- Query instances must not modify the Read Worktree or create commits.
+
+This is an intentional V1 simplicity trade-off. Strong read consistency and protection against transient inconsistent reads are out of scope.
+
+### 10.3 Superseded design alternatives
+
+The following previously discussed alternatives are **not part of KB V1**:
+- two Read Worktrees with directory rotation;
+- an active `read/current` symlink and atomic directory replacement;
+- query-level path pinning for safe Worktree reuse;
+- process-level or cross-process reference counting;
+- leases, active-query registration, or stale-reference cleanup;
+- waiting for queries to finish before synchronizing Read.
+
+## 11. Change history
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
+- 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
