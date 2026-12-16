@@ -42,7 +42,7 @@
 5. **WP-4 ACTIVE — REST wire design drafted; Owner review pending.** [ProjC implements REST Wire Contract V1](PROJC-IMPLEMENTS-REST-WIRE-CONTRACT-WP4-V1-2026-12-16.md) defines Project-scoped create/list/detail routes, Product selection, typed DomainRef bodies, cursor pagination, coverage fields, stable error envelope and human-only publication boundary. No API implementation is authorized.
 6. **WP-5 ACTIVE — transaction design drafted; Owner review pending.** [ProjC implements Publication / Withdrawal Transaction Contract V1](PROJC-IMPLEMENTS-PUBLICATION-WITHDRAWAL-TRANSACTION-CONTRACT-WP5-V1-2026-12-16.md) defines association-first sorted locking, ProjC lock continuation, proposal-set revalidation, endpoint checks, confirmation timestamp and race outcomes. Repository-wide lock-path inventory remains a WP-6/WP-7 prerequisite. No implementation is authorized.
 7. **WP-6 ACTIVE — acceptance/test design drafted; Owner review pending.** [ProjC implements Cross-Domain Acceptance Test Design V1](PROJC-IMPLEMENTS-CROSS-DOMAIN-ACCEPTANCE-TEST-DESIGN-WP6-V1-2026-12-16.md) defines domain, authorization, provenance, hash, API, lifecycle, concurrency, coverage, audit and release-gate evidence. It specifies tests only; none were run or added.
-8. **WP-7 remains open:** independent implementation-readiness review, exhaustive repository-wide lock-path inventory, evidence review and separate Owner implementation authorization.
+8. **WP-7 PRE-REVIEW COMPLETE / BLOCKED (2026-12-16):** [Independent Readiness Review](../governance/reviews/PC-PROJC-IMPLEMENTS-WP7-INDEPENDENT-READINESS-REVIEW-2026-12-16.md) records source-backed lock-path inventory and three Owner decisions (Product lifecycle eligibility, Product→Link mixed lock order, completed replay after later withdrawal/lifecycle change). No readiness pass and no implementation authorization.
 
 ## 1A. Cross-review findings (2026-12-16)
 
@@ -52,8 +52,8 @@ The WP-1…WP-6 documents were cross-checked against one another and against the
 - WP-2: status aligned to DESIGN-COMPLETE; R2-05's public HTTP mapping is specified in WP-4 draft, not yet Owner-approved.
 - WP-4/WP-6: Project visibility denial preserves the existing `require_project_visible` behavior: `404 project_not_found`, not 403.
 - WP-5/WP-6: completed same-fingerprint publication replay returns the original receipt even if its association was withdrawn after the successful publication; PUB-13 covers this.
-- WP-5/WP-6: Product `suspended`/`resuming`/`archived` eligibility for a *new* ProjC assertion against an already-published Product PC revision remains an explicit Owner-policy blocker (PUB-14); the Product PC publication gate must not be inferred as the ProjC assertion gate.
-- WP-5 source gap: the pinned `projc::publish` captures `confirmed_at` before authorization and before transaction locks; implementation must move capture to the post-lock/post-revalidation point.
+- WP-5/WP-6: Product `suspended`/`resuming`/`archived` eligibility for a *new* ProjC assertion remains an explicit Owner-policy blocker (PUB-14); candidate recommendation is `normal` only. Existing historical assertions remain unchanged/readable.
+- WP-5 source gaps: the pinned `projc::publish` captures `confirmed_at` before authorization and transaction locks; implementation must capture it with `clock_timestamp()` after final locks/revalidation. `projc::update_proposal_draft` currently locks proposal before replacing members; any future `implements` membership edit must preflight and acquire Product→Link before proposal lock.
 - API source boundary: current `/v1/projc` routes do not expose relationship create/list/detail; WP-4 remains a new route contract, not an existing API implementation claim.
 
 These are design/source-review findings only. No business code, schema, migration, tests or runtime were changed. WP-4/5/6 remain Owner-review drafts; WP-7 remains open.
