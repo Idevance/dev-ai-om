@@ -9,6 +9,7 @@
 - Cross-domain relationship detail: [PC↔ProjC implements Endpoint Closure Contract V1](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md) (**Owner-approved design, 2026-12-16**)
 - Owner decision record: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**D-1 through D-5 approved, 2026-12-16**)
 - Physical/API readiness review: [PC↔ProjC implements Physical/API Contract — Design Readiness Review V1](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md) (**design study; implementation blocked by Product PC physical-model dependency**)
+- Physical/API Owner decisions: [PC↔ProjC implements Physical/API Contract — Owner Decision Record](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md) (**draft; P-1 through P-5 awaiting explicit approval**)
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
