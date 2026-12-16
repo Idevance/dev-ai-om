@@ -1,22 +1,22 @@
 # PC↔ProjC `implements` Endpoint Closure — Owner Decision Record
 
 - Date: 2026-12-16
-- Status: **DRAFT — recommendations recorded; awaiting explicit Owner approval**
+- Status: **OWNER-APPROVED — all five design decisions approved on 2026-12-16**
 - Scope: design decisions only
 - Parent proposal: [PC↔ProjC implements Endpoint Closure Contract V1 — Proposal](../../designs/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)
 - Triggering review: [PC-PROD-13 implements cross-domain closure review](../reviews/PC-PROD-13-IMPLEMENTS-CROSS-DOMAIN-CLOSURE-REVIEW-2026-12-16.md)
 
-> This record captures the recommended disposition of the five open design decisions. It is not an approval record. No decision below is treated as adopted until the Owner explicitly confirms it. This record does not authorize implementation, API changes, schema changes, migrations, historical data migration, backfill, cutover or deployment.
+> Owner approval was explicitly received on 2026-12-16 for all five recommendations in this record. D-1 through D-5 are adopted as design decisions. This approval does not authorize implementation, API changes, schema changes, migrations, historical data migration, backfill, cutover or deployment.
 
 ## Decision summary
 
 | ID | Question | Recommended disposition | Current decision status |
 |---|---|---|---|
-| D-1 | May a relationship pin an exact historical Product PC revision? | **Yes**, if and only if that exact revision was formally published. Draft/unpublished revisions remain ineligible. | AWAITING_OWNER_APPROVAL |
-| D-2 | What is the formal assertion time? | Successful ProjC relationship publication/confirmation transaction time. Revalidate the association at that point. | AWAITING_OWNER_APPROVAL |
-| D-3 | How is association withdrawal serialized against relationship publication? | Both operations lock the same active Product–Project association row and follow one documented global lock order; exact SQL and isolation details remain implementation design. | AWAITING_OWNER_APPROVAL |
-| D-4 | How is current implementation coverage represented? | Derive coverage from immutable assertion history and current endpoint/association facts; do not rewrite published relationship history. | AWAITING_OWNER_APPROVAL |
-| D-5 | When does a target become superseded for current coverage? | Mark the pinned target `target_superseded` when a newer Product PC revision becomes the current published revision for that same target object. Preserve the exact historical target; do not retarget the assertion. | AWAITING_OWNER_APPROVAL |
+| D-1 | May a relationship pin an exact historical Product PC revision? | **Yes**, if and only if that exact revision was formally published. Draft/unpublished revisions remain ineligible. | APPROVED |
+| D-2 | What is the formal assertion time? | Successful ProjC relationship publication/confirmation transaction time. Revalidate the association at that point. | APPROVED |
+| D-3 | How is association withdrawal serialized against relationship publication? | Both operations lock the same active Product–Project association row and follow one documented global lock order; exact SQL and isolation details remain implementation design. | APPROVED |
+| D-4 | How is current implementation coverage represented? | Derive coverage from immutable assertion history and current endpoint/association facts; do not rewrite published relationship history. | APPROVED |
+| D-5 | When does a target become superseded for current coverage? | Mark the pinned target `target_superseded` when a newer Product PC revision becomes the current published revision for that same target object. Preserve the exact historical target; do not retarget the assertion. | APPROVED |
 
 ## Rationale and boundaries
 
@@ -53,7 +53,7 @@ Recommended: when a newer revision becomes the current published revision of the
 
 ## Approval
 
-Owner approval must explicitly identify this record and confirm whether all five recommendations are accepted, or list the D-IDs that differ. Until then, status remains **DRAFT / AWAITING_OWNER_APPROVAL** and the parent endpoint-closure contract remains a proposal.
+Owner approval must explicitly identify this record and confirm whether all five recommendations are accepted, or list the D-IDs that differ. Until then, status remains **DRAFT / APPROVED** and the parent endpoint-closure contract remains a proposal.
 
 ## Verification boundary
 
