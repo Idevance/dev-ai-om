@@ -217,15 +217,7 @@ PC publication does not lock or mutate Product–Project associations. Associati
 
 ## 7. Product document/content storage decision boundary
 
-The relational PC database is authoritative for Product ownership, object/revision identity, publication membership, approvals, references, idempotency and audit linkage.
-
-Document body storage must be selected consistently with the existing PCGIT/PostgreSQL content authority and reconciliation contract. This WP-1 proposal deliberately does not invent a new Git authority or move content between Git and PostgreSQL. Before physical schema freeze, the design review must state:
-- which store is authoritative for revision bytes;
-- how content hash, Git commit/path and database revision identity reconcile;
-- whether object revision references a KB document revision or a PC-owned document revision;
-- how failed Git/DB partial writes are recovered without exposing unpublished content as published.
-
-Until this is closed, `object_document` and `object_document_revision` are proposed metadata tables, not an approved content-store implementation.
+The relational PC database is authoritative for Product ownership, object/revision identity, publication membership, approvals, references, idempotency and audit linkage. Markdown body bytes are Git-authoritative under the already-approved PC-D-02 / ADR-06a PCGIT direction; PostgreSQL stores document identity, immutable revision metadata, content hash, Git commit/path reference and governance projections. The Product-scoped path and Git/DB recovery contract are specified in §15.8. The current project-scoped PC implementation's PostgreSQL content body is a recorded implementation deviation, not the target authority for the new Product PC model.
 
 ## 8. Resolver and read-port physical contract
 
@@ -302,13 +294,13 @@ This checklist is a design review list; no DDL or executable test has been run.
 | P1-01 | Exact `core.product` PK/candidate key and tenant composite FK | **CLOSED by source review:** `core.product.id` is PK; migration 0063 adds `uq_product_tenant_id UNIQUE (tenant_id, id)`. Use `(tenant_id, product_id) → core.product(tenant_id, id)` for Product owner FKs. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, `migrations/0063_team_project_ownership.sql` blob `9aa154f7efa2ee980b3b0c63d05494199dc0bb8c`. |
 | P1-02 | Product publication lock and lock order | **CLOSED — design contract:** owning Team row shared membership barrier, then Product row per-Product publication/lifecycle mutex; no Product advisory lock required. See §15.1. |
 | P1-03 | Team membership race barrier | **CLOSED — design contract:** publication locks core.team FOR SHARE and approving core.team_member / core.principal FOR SHARE; managed membership changes lock Team FOR UPDATE, principal activation changes update the principal row. See §15.1. |
-| P1-04 | Git/PostgreSQL content authority | Reconcile existing PCGIT content authority and failure recovery; no assumption that DB/Git is authoritative |
+| P1-04 | Git/PostgreSQL content authority | **CLOSED — existing PC-D-02 / ADR-06a direction reaffirmed:** Git is Product PC Markdown body authority; PostgreSQL stores immutable revision metadata, hash, commit reference and governance projection. PCGIT uses its own Git root and three-state write ledger/reconciliation protocol. See §15.8. |
 | P1-05 | Exact object type registry | **CLOSED — initial V1 registry:** preserve the 14 Product semantic type keys and governance defaults; Product Profile and Product Vision are Product singletons. Customer-facing page / interaction / domain_object belong to PC; project implementation structures belong to ProjC. See §15.3. |
 | P1-06 | Product lifecycle states | **Partially closed by source contract:** Product states are `normal`, `suspended`, `resuming`, `archived`; archived has no ordinary restore path. Product PC publication must be blocked unless Product is `normal`; history remains readable and immutable when archived. No physical Product delete/purge is specified here; retention/purge remains a separate policy. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, migration `0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` and `crates/pm-application/src/product.rs` blob `a52a749c68914810737f39af366c625cf2eab757`. |
 | P1-07 | Approval and publication receipt cardinality | **CLOSED — design contract:** one terminal approval decision per submitted proposal; rejection/withdrawal/expiry is terminal and retry requires a new proposal; at most one successful version/receipt per proposal; server-derived idempotency key and request fingerprint. See §15.2. |
 | P1-08 | Index/query plan | **CLOSED — relational V1 index baseline:** each candidate index is mapped to an explicit read path and uniqueness invariant in §15.5. Retrieval GIN/vector indexes remain WP-3 scope. |
 | P1-09 | Shared audit/outbox owner | **CLOSED — design contract:** reuse tenant audit/outbox with projectless Product events; generalize worker event envelope to nullable project_id + explicit tenant_id and use a Product-aware handler without Project notification. Runtime adaptation is an implementation dependency, not an unresolved design choice. See §15.4. |
-| P1-10 | Document table necessity | **CLOSED — logical/physical boundary:** retain separate Product-scoped document identity and immutable document-revision metadata, with cognition_revision pinning the exact document revision. Body/locator columns remain contingent on P1-04. See §15.6. |
+| P1-10 | Document table necessity | **CLOSED — physical boundary:** retain Product-scoped document identity and immutable revision metadata; cognition_revision pins the exact document revision. Git commit/path/hash fields follow PCGIT. See §§15.6/15.8. |
 
 ## 13. Source evidence reviewed
 
@@ -414,7 +406,7 @@ Retain separate Product-scoped document identity and immutable document-revision
 - pcprod.document_revision is immutable revision metadata, anchored by (tenant_id, product_id, document_id, document_revision_id), with revision_no, content_hash, creator and creation timestamp.
 - pcprod.cognition_revision pins exactly one (document_id, document_revision_id) and repeats content_hash as the integrity/provenance check; the referenced document revision must belong to the same Product.
 - Do not add a second object_document join table unless one cognition object genuinely needs multiple independent documents. V1 default is one primary document revision per cognition revision.
-- P1-04 determines whether document_revision stores content bytes in PostgreSQL or a Git commit/path locator. The identity/revision separation is retained either way; no dual authority or best-effort dual-write is allowed.
+- P1-04 determines whether document_revision stores content bytes in PostgreSQL or a Git commit/path locator. The identity/revision separation is retained; Git is the only Markdown body authority and no dual authority or best-effort dual-write is allowed.
 
 This closes P1-10's table-boundary question. Exact content and locator columns remain blocked on P1-04.
 
@@ -444,6 +436,39 @@ Index discipline:
 - Do not add GIN, trigram, or vector indexes in this relational WP-1 baseline. Product PC full-text/vector retrieval belongs to WP-3 and must be based on the approved retrieval channel design and actual PostgreSQL capabilities.
 
 This closes P1-08 at relational V1 design level. It does not claim query plans, EXPLAIN results or index performance have been tested.
+
+### 15.8 PCGIT content authority and Git/PostgreSQL recovery contract (P1-04)
+
+This is not a new authority choice. It reaffirms the existing PC-D-02 / ADR-06a direction: **Git is the authoritative store for Product PC Markdown bodies; PostgreSQL is the authoritative store for identity, immutable revision metadata, publication membership, approvals, audit and indexes/projections.** The current PC implementation's PostgreSQL content column with nullable/unused git_commit_sha is an acknowledged PCGIT implementation deviation. Because the system is unreleased and has no historical business data requiring preservation, the new Product PC implementation follows the approved Git target directly; it does not migrate old PostgreSQL bodies or build a runtime compatibility layer.
+
+Physical boundary:
+- Use the dedicated PCGIT root, independent from the old ai Knowledge Git root. Do not reuse the ai-pm-knowledge repository as Product PC authority.
+- One Product Cognition object maps to one Markdown document; one cognition_revision maps to exactly one document_revision. Relationship Markdown remains optional.
+- Product-scoped canonical path includes immutable Tenant and Product UUIDs to avoid collisions: tenants/{tenant_id}/products/{product_id}/pc/{object_type}/{object_key}.md. Do not use mutable Product display name or Product key as the ownership anchor in the path.
+- pcprod.document stores stable document identity (doc_key and canonical_path). pcprod.document_revision stores immutable revision_no, git_commit_sha, content_hash, creator and timestamp; it does not store authoritative Markdown body bytes.
+- pcprod.cognition_revision pins exactly one document_id/document_revision_id and the same content_hash. The document revision must belong to the same (tenant_id, product_id).
+- content_hash is SHA-256 of the exact committed Markdown bytes. Git commit SHA is provenance/locator metadata and is not folded into proposal_content_hash or snapshot_hash. Snapshot hash remains a deterministic hash of the complete version member pins, independent of Git commit IDs.
+- Product Profile and Product Vision templates live in Git; PostgreSQL stores only approved, bounded projection fields needed for filtering/list display, never a competing body copy.
+
+Write and recovery protocol:
+1. Reserve a Product-scoped write_operation row in pending state with a server-derived operation_id, request fingerprint, expected object revision pointer and actor. Unique key: (tenant_id, product_id, operation_id).
+2. Serialize Git repository writes through the PCGIT write coordinator. A single shared Git worktree/index must never be concurrently mutated by independent writers; use a repository-wide write lock or isolated worktrees with an atomic ref-update protocol. Per-Product database locks alone do not protect a shared Git index.
+3. Commit the Markdown change to the dedicated PCGIT root. The commit message includes stable trailers: PC-Operation-Id, PC-Product-Id and PC-Content-Hash. Record the exact commit SHA and canonical path.
+4. Advance the write_operation ledger to git_committed and persist git_commit_sha. If the process crashes after Git commit but before this update, reconcile by searching the PCGIT commit trailer for the operation_id and verifying Product ID, path and content hash.
+5. In a PostgreSQL transaction, insert document_revision metadata and cognition_revision, apply the object current_revision pointer CAS, append audit, and advance write_operation to completed. A database failure leaves the Git commit and git_committed ledger available for idempotent replay/reconciliation; it must not create a second Git commit or a second revision.
+6. If a crash occurs after Git commit but before the ledger reaches git_committed, the reconciler discovers the commit by trailer and repairs the ledger. If the Git commit exists but its content hash/path/Product anchor does not match the operation fingerprint, fail closed and record drift; do not expose the revision as a valid current or published revision.
+7. A revision is not formally published merely because its Git commit exists or its document_revision metadata exists. Formal authority still requires the approved proposal and committed Product cognition_version/version_member membership.
+8. Never rewrite or delete committed Git history to compensate for a failed database transaction. A failed or abandoned operation remains auditable; any correction is a new operation/commit. Reconcile is idempotent and never silently retargets a published version.
+
+This closes P1-04 at architecture/physical design level. Exact Git root provisioning, credential isolation, repository-wide concurrency implementation and failure-injection tests remain implementation readiness tasks; they do not reopen the approved Git-vs-PostgreSQL authority decision.
+
+Read-only source evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42:
+| Source | Blob SHA | Authority fact |
+|---|---|---|
+| docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md | a44222b2142e4818b60c809ecd5de7f022ce3705 | PC-D-02: independent PCGIT root, one Object/one document, Git-authoritative Markdown, exact document revision pin |
+| docs/architecture/four-domain/KB-02-git-content-authority.md | 5f271ef6f4f5f06b7718b365b838f67d9bb23003 | Existing PC PostgreSQL body is an acknowledged deviation; Git commit trailer/replay/reconciliation patterns are identified |
+| docs/architecture/knowledge-services/knowledge-processing-runtime-and-content-authority-v1.md | e5b957062c64b34318526fe1396e0640d62cf039 | Explicitly distinguishes current PostgreSQL implementation from approved PCGIT target |
+| docs/architecture/product-cognition/pc-01b/pc-01b-06-constraints-and-implementation-v1.1.md | 704a0d8280b1d4a5af2a6e0fc91185df180404d4 | write_operation pending → git_committed → completed/failed/abandoned; commit trailer reconciliation and Git-PG recovery protocol |
 
 ### 15.7 Additional source facts and remaining open items
 
