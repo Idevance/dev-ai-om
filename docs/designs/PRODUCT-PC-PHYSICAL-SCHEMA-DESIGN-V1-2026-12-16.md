@@ -80,7 +80,7 @@ Recommended version ordering:
 - record `published_at` from the successful publication transaction;
 - derive current head as the highest successfully published `version_no`, not a draft pointer or client timestamp;
 - keep archived Product versions in history and eligible for exact historical lookup;
-- Product archival prevents new publication but does not invalidate already published versions.
+- Product publication is allowed only while `core.product.status='normal'` under the current Product lifecycle contract. `suspended`, `resuming` and `archived` are non-normal; the current Product service treats `archived` as having no ordinary restore path. Product archival prevents new publication but does not invalidate already published versions.
 
 A published version row and its member rows are immutable. Corrections produce a new version.
 
@@ -143,7 +143,7 @@ Every Product-owned table must be provably attached to one Product:
 - child FK includes `tenant_id, product_id` as well as parent identity;
 - unique keys and partial indexes include tenant/Product where the business invariant is Product-local.
 
-The exact `core.product` candidate key must be verified from the authoritative migration/schema before DDL is drafted. Do not guess whether the physical PK column is `id` or `product_id`.
+Source review at the pinned AI-PM baseline confirms `core.product.id` is the primary key and migration 0063 adds `UNIQUE (tenant_id, id)`. Therefore Product PC owner FKs can use the exact composite target `(tenant_id, product_id) → core.product(tenant_id, id)`. Do not use `key` as an FK: migration 0049 defines it as a stable business identifier for display/reference, while all entity associations use `id`.
 
 ### 4.2 Exact revision references
 
@@ -299,18 +299,18 @@ This checklist is a design review list; no DDL or executable test has been run.
 
 | ID | Open item | Required closure |
 |---|---|---|
-| P1-01 | Exact `core.product` PK/candidate key and tenant composite FK | Verify against pinned authoritative core migrations/schema; then specify exact FK columns |
+| P1-01 | Exact `core.product` PK/candidate key and tenant composite FK | **CLOSED by source review:** `core.product.id` is PK; migration 0063 adds `uq_product_tenant_id UNIQUE (tenant_id, id)`. Use `(tenant_id, product_id) → core.product(tenant_id, id)` for Product owner FKs. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, `migrations/0063_team_project_ownership.sql` blob `9aa154f7efa2ee980b3b0c63d05494199dc0bb8c`. |
 | P1-02 | Product publication lock and lock order | Choose Product row/advisory lock strategy and reconcile Team/Product lifecycle locks |
 | P1-03 | Team membership race barrier | Define membership revocation vs approval/publication serialization |
 | P1-04 | Git/PostgreSQL content authority | Reconcile existing PCGIT content authority and failure recovery; no assumption that DB/Git is authoritative |
 | P1-05 | Exact object type registry | Approve stable type keys, singleton constraints and page/interaction/domain_object classifications |
-| P1-06 | Product lifecycle states | Define archived/deleted/retained behavior and draft cleanup; published history remains protected |
+| P1-06 | Product lifecycle states | **Partially closed by source contract:** Product states are `normal`, `suspended`, `resuming`, `archived`; archived has no ordinary restore path. Product PC publication must be blocked unless Product is `normal`; history remains readable and immutable when archived. No physical Product delete/purge is specified here; retention/purge remains a separate policy. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, migration `0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` and `crates/pm-application/src/product.rs` blob `a52a749c68914810737f39af366c625cf2eab757`. |
 | P1-07 | Approval and publication receipt cardinality | Define resubmission/rejection cycles, retry/idempotency scope and uniqueness |
 | P1-08 | Index/query plan | Map indexes to actual resolver, latest-version, member expansion, proposal and retrieval queries |
 | P1-09 | Shared audit/outbox owner | Identify existing platform event tables/ports and transactional insertion contract |
 | P1-10 | Document table necessity | Decide whether document metadata tables are needed or object revisions directly bind the authoritative content store |
 
-## 13. Work package boundary and next step
+## 14. Source evidence reviewed\n\nRead-only source review at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`:\n\n| Source | Blob SHA | Physical fact used |\n|---|---|---|\n| `migrations/0038_org_model_phase1.sql` | `2c02b885dcaa2437b038c453e1dc238985e31837` | `core.product.id` primary key; Product has `tenant_id` and owning `team_id` |\n| `migrations/0040_product_membership.sql` | `9c35fe4d1f5e99d3e2ac4752e567792c4beadc19` | Product membership is separate; Product status lifecycle introduced |\n| `migrations/0044_run_start_gates.sql` | `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` | Product lifecycle states are `normal/suspended/resuming/archived` |\n| `migrations/0047_product_link_withdraw.sql` | `0307fc96b553151bdeb91098cd2f03927f988121` | Product–Project link uses `withdrawn_at` history and active partial uniqueness |\n| `migrations/0049_product_key.sql` | `a255f425eac8ce2d6e1ea9059bf5da251a007b90` | Product `key` is immutable business identifier; `id` remains FK identity |\n| `migrations/0063_team_project_ownership.sql` | `9aa154f7efa2ee980b3b0c63d05494199dc0bb8c` | Adds `uq_product_tenant_id UNIQUE (tenant_id, id)` and tenant-composite Product↔Team/Project links |\n| `crates/pm-application/src/product.rs` | `a52a749c68914810737f39af366c625cf2eab757` | Product lifecycle transition and Team-wide active-human membership checks |\n\nThis is static repository evidence only. No database was queried and no source code was modified.\n\n## 13. Work package boundary and next step
 
 WP-1 is not complete until P1-01…P1-10 are resolved, the composite key/FK matrix is reviewed against the authoritative schema, and the physical contract is internally consistent.
 
