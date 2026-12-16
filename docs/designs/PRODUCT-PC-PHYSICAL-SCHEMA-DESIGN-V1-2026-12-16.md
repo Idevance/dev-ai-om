@@ -473,10 +473,10 @@ Read-only source evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12
 ### 15.8 Additional source facts and remaining open items
 
 - Existing Product membership is a separate responsibility roster (core.product_member); Team-wide access is determined by active human Team membership, not Product Member membership. Product Member roles must not become a PC read/approval ACL.
-- The existing PC implementation stores document revision content in PostgreSQL; git_commit_sha is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact, not a final decision on Product PC V1 content authority. P1-04 remains open pending explicit choice of PostgreSQL authority vs Git authority and failure/reconciliation semantics.
+- The existing project-scoped PC implementation stores document revision content in PostgreSQL; `git_commit_sha` is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact and a recorded deviation, not the Product PC V1 target. Product PC V1 content authority is **closed by P1-04**: Git is authoritative for Markdown bodies; PostgreSQL owns identity, immutable revision metadata, publication membership, approvals, audit and projections. The Git/DB recovery contract is specified in §15.7; provisioning, concurrency implementation and failure-injection evidence remain implementation-readiness work.
 - P1-06 is closed for V1: Product publication requires status='normal'; archived history remains immutable/readable; no physical Product delete or PC-history purge path exists in V1. Any future legal purge requires a separate Owner-approved policy.
 - P1-08 is closed at relational V1 design level by the query/index matrix in §15.5; FTS/vector indexes remain WP-3 scope.
-- P1-10 is closed at model-boundary level in §15.6; the body/locator storage columns depend on P1-04.
+- P1-10 is closed at model-boundary level in §15.6; the body/locator authority and Git-backed revision metadata are specified by the approved P1-04 contract in §15.7.
 
 Read-only evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42:
 | Source | Blob SHA | Evidence used |
