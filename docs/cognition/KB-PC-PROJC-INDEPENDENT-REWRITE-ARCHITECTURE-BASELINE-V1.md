@@ -261,3 +261,27 @@ These must be designed and reviewed before their implementation. Do not create s
 ## 13. Change history
 
 - 2026-12-16: Initial Owner-confirmed direction for an independent KB/PC/ProjC rewrite in `Idevance/congition`; established three independent authorities, Markdown/Git canonical content, CUT integration, legacy-evidence treatment and implementation boundary.
+
+
+## 14. Owner-confirmed KB V1 design baseline
+
+The detailed KB-specific decisions are maintained in [KB V1 Service Design Baseline](./KB-V1-DESIGN-BASELINE.md). That document supersedes the earlier exploratory KB direction in this architecture baseline wherever they conflict.
+
+Key corrections to the initial exploratory text above:
+
+- KB's only V1 knowledge object is Document. Memory/working context belongs to AI-PM.
+- KB does not define standalone Source, Evidence or Document Revision domain objects.
+- Markdown in one Git repository is the only KB knowledge-content authority; Git commit history is the only content-history authority.
+- PostgreSQL is not a V1 requirement. The normal retrieval path reads Markdown directly, using repository `INDEX.md` and per-Document metadata for navigation.
+- Tags are fully LLM-managed; there is no fixed category tree.
+- Provenance and evidence references are recorded directly in Document Markdown, allowing many Documents to refer to the same source/evidence and each Document to record multiple references.
+- The LLM autonomously creates, updates, splits, merges, reorganizes and deletes Documents, or discards a CUT. It may independently request AI-PM Tasks for unresolved issues.
+- Approximately 15 KB is a soft document-splitting review threshold. Splitting is semantic and hierarchical: promote the file to a same-named directory, place its entry Document at `index.md`, and put focused child Documents alongside it. Repeat this pattern for later splits.
+- KB query answering uses metadata/indexes to find candidates, reads Markdown bodies for evidence, and has the LLM synthesize an answer with traceable references.
+- Accepted CUT changes and the corresponding navigation index are committed together before KB reports `accepted`.
+
+The earlier KB paragraphs in Sections 2.3, 3.1 and 6.1 are historical/exploratory wording and must be read subject to this Owner-confirmed KB V1 baseline. PC and ProjC design direction is unchanged.
+
+## 15. Change history
+
+- 2026-12-16: Added Owner-confirmed KB V1 service design decisions; superseded exploratory KB memory/revision/database assumptions.
