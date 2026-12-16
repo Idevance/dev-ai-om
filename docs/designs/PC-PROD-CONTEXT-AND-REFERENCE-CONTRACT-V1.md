@@ -6,6 +6,7 @@
 - Prepared: 2026-12-08
 - Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
 - Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
+- Cross-domain relationship detail: [PC↔ProjC implements Endpoint Closure Contract V1 — Proposal](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)
 - Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 - Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
 
