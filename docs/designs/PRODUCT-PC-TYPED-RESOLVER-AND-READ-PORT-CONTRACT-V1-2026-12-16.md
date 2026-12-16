@@ -178,7 +178,7 @@ struct ResolvedPcRevision {
 ```
 
 Typed port operations (language-neutral async signatures; not implementation code):
-- `ProductAccessPort.authorize(caller, product_id) -> ProductOwner`: validates tenant, TrustedHuman scope and active human membership in the Product owning Team.
+- `ProductProjectAccessPort.authorize(caller, project_id, product_id) -> ProductOwner`: validates authenticated tenant and caller visibility in the active Project context, then verifies an active Product–Project association for the exact `(tenant_id, product_id, project_id)` tuple. Product PC read access is inherited by every actively associated Project; it is not restricted to Product Team human members.
 - `ProductCognitionReadPort.resolve_object(owner, object_id) -> ResolvedPcObject`.
 - `ProductCognitionReadPort.resolve_revision(owner, object_id, revision_policy) -> ResolvedPcRevision`.
 - `ProductCognitionReadPort.latest_published_product_version(owner) -> PublicationProof`.
@@ -214,25 +214,25 @@ A Product PC resolution request carries:
 - DomainRef.
 
 Authorization:
-1. Require a trusted human caller for ordinary Product PC read access, matching the existing Product profile policy.
-2. Resolve the Product within the authenticated tenant.
-3. Require the caller to be an active human member of the Product's owning Team.
+1. Require an explicit, authenticated Project context and apply the existing Project visibility policy to the caller, including AI/service callers under their own authenticated identity and grants.
+2. Resolve the Project within the authenticated tenant.
+3. Verify an active Product–Project association for the explicitly selected Product and Project; the association must belong to the same tenant.
 4. Confirm the Product owner anchor is exactly `(tenant_id, product_id)`.
-5. Only then resolve the target object/revision under that Product.
+5. Only then resolve the target object/revision under that Product. Every Project with an active association receives the same Product PC read access; no per-Project Product PC ACL is introduced.
 
-Product Member role (`owner` / `member`) is responsibility/roster metadata, not the ordinary read ACL. Product–Project association does not grant Product access. A caller's Project visibility cannot be used as a substitute for owning-Team membership.
+Product Member role (`owner` / `member`) remains responsibility/roster metadata and is not the read ACL. Under this Owner direction, an active Product–Project association grants the Project access to that Product's PC read surface. This grant is at Project scope: an individual caller must still be authorized to access the Project under the existing Project visibility policy.
 
-If a Project is associated with multiple Products, a PC operation originating from that Project must supply an explicit Product selection. Do not choose the first Product, fan out to every Product, or merge Product contexts.
+If a Project is associated with multiple Products, a PC operation originating from that Project must supply an explicit Product selection. Do not choose the first Product, fan out to every Product, or merge Product contexts. A withdrawn/inactive association does not grant access.
 
 ### 5.2 ProjC
 
 ProjC resolution carries authenticated principal, tenant, caller scope and explicit Project ID. It applies the existing Project visibility policy (`require_project_visible`) and then resolves only the exact `(tenant_id, project_id)` owner scope.
 
-A Product Team membership does not imply visibility into an associated Project; Project visibility does not imply Product access. Each endpoint is independently authorized.
+Product Team membership does not imply visibility into a Project. Product PC read access through a Project requires both caller authorization for that Project and an active association to the selected Product. ProjC continues to use Project visibility independently.
 
 ### 5.3 Trusted persisted owner anchors
 
-For a persisted ProjC `implements` assertion, `target_product_id` and `product_project_link_id` are server-derived provenance anchors under the approved P-3 direction. A consumer may use these persisted anchors as resolver context only after it has independently authorized the Project assertion and then independently verified Product read authorization. It must revalidate the exact association where the operation requires an active association.
+For a persisted ProjC `implements` assertion, `target_product_id` and `product_project_link_id` are server-derived provenance anchors under the approved P-3 direction. A consumer may use these persisted anchors as resolver context only after it has independently authorized the Project assertion and then independently verified the caller's Project visibility and the exact Product–Project association. For ordinary Product PC reads, the association must be active; formal historical assertion handling follows the separately specified D/P decisions.
 
 No client-supplied Product ID or association ID is authoritative for relationship publication.
 
@@ -356,9 +356,9 @@ The public API must use stable machine-readable error codes even if the human-re
 | R2-07 | ProjC cross-domain read-port integration and authorization handoff | **CLOSED at contract level:** ProjC calls Product PC typed read port with server-derived Product anchor and independently authorizes both owners; implementation sequencing remains WP-3…WP-5. |
 | R2-08 | Git content retrieval from PCGIT for exact Product revision | **CLOSED at contract level:** Product read port resolves metadata and fetches bytes by immutable Git commit/path, verifies SHA-256 against the stored content hash, and fails closed on missing/mismatched content; no PostgreSQL body fallback. |
 | R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **OPEN:** add a typed `InvalidContext` outcome (or map to an existing stable category) and define its public mapping in WP-4. It must be rejected before target lookup and must not choose a Product implicitly. |
-| R2-10 | Product PC read policy for non-human AI/service callers | **OPEN:** §5.1 currently requires `TrustedHuman`, while O-8 explicitly prohibits AI confirmation but does not explicitly prohibit AI reads. Decide whether service reads are denied or require a separately authenticated/delegated capability; do not infer human membership from an AI principal or caller-supplied claims. |
+| R2-10 | Product PC read policy for non-human AI/service callers | **CLOSED by Owner direction (2026-12-16):** every Project with an active Product–Project association can access that Product's PC read surface. Human and AI/service callers inherit access through an authenticated, authorized Project context; the caller must pass the existing Project visibility policy and the association must be active. This does not grant approval/publication authority; existing human-only gates remain unchanged. |
 
-WP-2 contract drafting is complete, but Owner/source review identified R2-09 and R2-10 as open design decisions. R2-05 remains deferred to WP-4. This is not implementation authorization.
+WP-2 contract drafting is complete. R2-10 is closed by Owner direction; R2-09 remains open for the multi-Product `InvalidContext` taxonomy, and R2-05 remains deferred to WP-4 for the public REST error envelope. This is not implementation authorization.
 
 ## 11. Source evidence and verification boundary
 
