@@ -114,7 +114,7 @@ DomainRef retains the existing four-field shape:
 | `target_id` | Stable object identity |
 | `target_revision_id` | Optional exact immutable revision identity |
 
-The canonical target domains are exactly `pc`, `projc` and the separately registered `kb` domain. Do not use `pc_product`, `project_cognition`, `product_cognition`, `pc_product`, `pc-j` or `pc_j` as new canonical wire values.
+The two canonical Cognition domain identifiers are exactly `pc` and `projc`. Knowledge Base remains a separate registered domain; the pinned AI-PM registry currently uses the wire value `knowledge_base`, which is preserved unless a separate Owner decision changes it. Other non-Cognition registered domains retain their existing identifiers. Do not use `pc_product`, `project_cognition`, `product_cognition`, `pc-j` or `pc_j` as new canonical Cognition wire values.
 
 A missing revision is explicit: a reference without `target_revision_id` identifies an object, not a historically published revision. A consumer requiring a published snapshot must require the exact revision and validate its publication proof. Do not invent or silently substitute a revision.
 
@@ -124,7 +124,7 @@ A missing revision is explicit: a reference without `target_revision_id` identif
 |---|---|---|---|
 | `pc` | Product PC service/read port; physical namespace provisionally `pcprod.*` | `tenant_id + product_id` | Resolve only Product-owned PC object/revision; independently authorize Product visibility and verify exact Product ownership |
 | `projc` | ProjC service/read port; canonical physical model `projc.*` | `tenant_id + project_id` | Resolve only Project-owned ProjC object/revision; independently authorize Project/Team visibility |
-| `kb` | KB service/read port | KB's approved owner scope | Resolve only KB document/memory/source identity and exact revision under KB policy |
+| `knowledge_base` | KB service/read port | KB's approved owner scope | Resolve only KB document/memory/source identity and exact revision under KB policy |
 
 Mandatory negative rules:
 - `pc` never resolves to existing project-scoped `pc.*`.
