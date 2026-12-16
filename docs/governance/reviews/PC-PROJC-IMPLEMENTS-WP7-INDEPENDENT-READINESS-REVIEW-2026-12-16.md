@@ -179,3 +179,35 @@ A follow-up read-only verification was performed against the pinned AI-PM source
 The next executable step is to run the WP-6 barrier suite from an AI-PM checkout connected to the project's real PostgreSQL test database, recording the exact source commit, PostgreSQL version, migration head, extension inventory, barrier sequence, commands and logs. Any production-code correction required by the tests remains a separate authorization decision.
 
 No application code, test code, DDL, migration, database state, deployment, PR or merge was changed or created by this follow-up.
+
+
+## 10. WP-6 dynamic verification executed (2026-12-16)
+
+The Owner-authorized WP-6 dynamic verification was executed against the same pinned baseline `f040e94126f29132b48e8d1fde293a328c12ec42`. Full result record: [WP-6 Dynamic PostgreSQL Verification Result](PROJC-IMPLEMENTS-WP6-DYNAMIC-POSTGRESQL-VERIFICATION-RESULT-2026-12-16.md). Test-only changes live in [Idevance/ai-pm Draft PR #62](https://github.com/Idevance/ai-pm/pull/62) (branch `wp6-dynamic-pg-verification-2026-12-16`, commits `c6c37c74`/`575ec7a5`/`5fc029a3`); no production code, schema, migration, deployment or merge.
+
+| Item | Result |
+|---|---|
+| PUB-12 timestamp after forced lock wait | **FAIL — defect dynamically confirmed.** `confirmed_at` (03:52:23.679Z) predates advisory-lock release (03:52:23.718Z): `publish.rs` reads `SELECT now()` before authorization/transaction/locks (WP-5 §4.5 unimplemented). |
+| PUB-13 completed replay after withdrawal / lifecycle change | **PASS.** Original receipt returned; no new version/audit/outbox. |
+| PUB-13 new operation vs withdrawn Link | **FAIL — defect.** Different-fingerprint publication against the withdrawn Link succeeded (versions 1→2); WP-5 §4.3 step 4 eligibility absent. |
+| CON-14 publication vs Product lifecycle | **FAIL — defect (both outcomes).** Publication completed while the Product row lock was held; a new assertion published on a `suspended` Product (DEC-1 unimplemented). Historical immutability face **PASS** (DB guards reject `version_member` UPDATE/DELETE and `cognition_version` anchor mutation; history readable after suspend). |
+| CON-15 proposal member-set edit ordering | **FAIL — defect.** While the draft edit was blocked on the proposal lock, `FOR UPDATE NOWAIT` probes on the Product and Link rows succeeded — no Product/Link preflight (DEC-2 ordering unimplemented). Positive: approved-proposal member set is DB-anchored (INSERT/UPDATE/DELETE rejected by `trg_projc_proposal_member_anchored`). |
+| CON-13 Link creation × publication | **FAIL — defect.** Publication completed while the link-creation transaction held the Product lock and an uncommitted active-link entry. Unique-index primitives **PASS** and settle the WP-5 §3 open question: the partial-unique index **does** block on uncommitted entries (commit → `DO NOTHING` skip; abort → insert proceeds), and duplicate creation serializes on the Product row lock — no reverse wait cycle is reachable on the Product-first target order. |
+| Environment evidence | PostgreSQL 16.16 (`postgres:16`, extensions: `plpgsql` only), migration head `0066_fixture_team_lockdown`, Rust 1.100.0, CI run [49716344040](https://github.com/Idevance/ai-pm/actions/runs/49716344040) (tier-2 full gate; the 6 contract-target FAILs fail the suite by design and retain `WP6-EVIDENCE` diagnostics in the log). |
+| Relevant regression | `projc_formal_chain`, `task_traceability`, `q10_race_closure`, `projc_model`, `projc_mirror_guards`, `run_start_gates`, `task_product_acceptance` → 28/28 PASS at CI concurrency. |
+
+**Overall WP-6 disposition: FAIL — implementation defects demonstrated** (WP-5 transaction contract not implemented at this baseline: no Product/Link lock phases, no current-eligibility checks, `now()`-before-locks timestamp, no proposal-edit preflight).
+
+### Updated disposition (supersedes §9 table)
+
+| Item | Result |
+|---|---|
+| Static source verification | PASS as read-only inspection; PUB-12 divergence now **dynamically confirmed** |
+| CON-13 partial-unique-index interaction | Index behavior **proven** (blocks on uncommitted entries; no cycle on target order); publication-side serialization **FAIL — defect** |
+| CON-14 Product lifecycle serialization | **FAIL — defect** (both lock-winner outcomes); historical immutability PASS |
+| CON-15 proposal member-set edit ordering | **FAIL — defect** (no preflight); member anchoring PASS |
+| PUB-12 timestamp after forced lock wait | **FAIL — defect** (dynamic confirmation) |
+| PUB-13 completed replay | Replay semantics PASS; new-operation eligibility FAIL — defect |
+| Implementation readiness | **BLOCKED** — WP-5 contract implementation required; preserved failing tests in Draft PR #62 are the acceptance suite for that correction. A passing WP-6 suite remains necessary but not sufficient; source-baseline reconfirmation, full mixed-transaction lock-path inventory and all release gates stay open. |
+
+No production implementation was modified by the WP-6 execution; correction remains a separate authorization decision.
