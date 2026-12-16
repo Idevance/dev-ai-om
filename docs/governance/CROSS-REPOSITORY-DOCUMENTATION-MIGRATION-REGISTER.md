@@ -1,6 +1,7 @@
 # Idevance Cross-Repository Documentation Migration Register
 
 - Date: 2026-12-16
+- Cognition rewrite direction: KB, PC and ProjC are being independently rewritten in `Idevance/congition`; legacy `Idevance/ai-pm` implementations are retained as historical evidence, not implementation constraints. See the [independent rewrite baseline](../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md).
 - Status: **Initial inventory; migration in progress**
 - Governing policy: [Documentation Authority and Migration Policy](../governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
 - Scope: project-level documents in AI-PM, SEM, Windows Runner, Linux Runner and MCP.
@@ -9,6 +10,7 @@ This register tracks document-by-document review. Updating a repository's `AGENT
 
 | Source repository | Source path / document family | Initial classification | Central destination / disposition | Status |
 |---|---|---|---|---|
+| `Idevance/ai-pm` → `Idevance/congition` | Legacy KB/PC/ProjC implementation, schemas, migrations, APIs and detailed physical designs | Historical implementation evidence and prior design decisions | Independent rewrite governed by [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). Legacy code/schema/API/DDL and physical design packages are not porting requirements or constraints; current Owner-confirmed domain boundaries, security policy and CUT protocol remain governing inputs and must be revalidated at the service-contract level. New implementation repository is `Idevance/congition`; initial repository documentation skeleton is being established separately. | REWRITE_BASELINE_PUBLISHED — IMPLEMENTATION_NOT_STARTED |
 | `Idevance/ai-pm` | `docs/architecture/server-execution-management/decision-record.md` — ADR-SEM-26 only | Resource-aware same-Computer multi-Run admission; owner decision source | Rewritten/reaffirmed in [DEV-DECISION-008](../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). Source revision reviewed: `Idevance/ai-pm@48b6bc04b6917c660ef5fbf4ce2d43cc02519796`. Other ADRs in the same file remain separate migration items. | MIGRATED |
 | `Idevance/dev-ai-om` | `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md` | Central lifecycle design; append-only D2 concurrency amendment | Reconciled with DEV-DECISION-008; preserves the 2026-12-12 baseline and explicitly supersedes its single-slot clause. | MIGRATED | 
 | `Idevance/ai-pm` | `docs/architecture/server-execution-management/adr-sem-26-owner-reaffirmation-multi-run-2026-12-16.md` | Owner reaffirmation of same-Computer concurrent Task/Run admission | Reconciled with DEV-DECISION-008 and central Workspace Lifecycle Design. Source blob `20aaed6eef687c85f33bf7abfbaeaf829afdbdbb`; current source tree baseline `master@a439adda81641dc140eee01c7d8e6cc9c559676e`. Historical WSS transport wording is not adopted; provider protocol reconciliation remains pending. | MIGRATED |
