@@ -2,9 +2,11 @@
 
 - Design ID: `IV-KB-DOMAIN-001`
 - Version: 1.0
-- Status: **Proposed — for Owner review; not approved for implementation**
+- Status: **Superseded — initial proposal only; do not use as the V1 implementation baseline**
 - Date: 2026-12-16
 - Target implementation repository: `Idevance/congition`
+
+> **Supersession notice (2026-12-16):** Subsequent Owner decisions simplify KB V1. There is no standalone Source or Source Observation object/lifecycle. CUT is the sufficient incoming cognition-update request and carries the relevant provenance/evidence context. A user-confirmed CUT authorizes KB to independently evaluate, curate and commit accepted knowledge; KB must not add a second general-purpose human confirmation gate. This initial proposal's Source model, Source Observation model and generic human-confirmation/publication requirements are superseded. Retain this file only as historical design discussion until a simplified replacement is prepared.
 - Governing architecture: [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](./KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
 - Related protocol: [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
 
