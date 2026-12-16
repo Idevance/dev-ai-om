@@ -23,7 +23,7 @@
 | Test command (WP-6 suite) | `cargo nextest run -p pm-application --locked --no-fail-fast --test-threads 2 --no-capture --test wp6_pub12_pub13 --test wp6_con14_con15 --test wp6_con13` |
 | Test command (regression) | same invocation over `projc_formal_chain task_traceability q10_race_closure projc_model projc_mirror_guards run_start_gates task_product_acceptance` → **28/28 PASS** |
 | CI workflow | `.github/workflows/ci.yml` (workflow display name **"CI Tiered"**). Divergence note: the dispatch referenced `ci-tiered.yml`; the actual workflow file at the verified baseline is `ci.yml` carrying the tiered model described by the dispatch. PostgreSQL 16 service container, `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres`, `--test-threads 2`, `--no-fail-fast` reused unchanged. |
-| CI run (PR) | [run 49716344040](https://github.com/Idevance/ai-pm/actions/runs/49716344040) — change-impact triage escalated to **tier 2** (full workspace gate); the 6 contract-target FAILs fail the suite **by design** and their `WP6-EVIDENCE` diagnostics are retained in the run log |
+| CI run (PR) | [run 49716344040](https://github.com/Idevance/ai-pm/actions/runs/49716344040) — change-impact triage escalated to **tier 2** (full workspace gate). **Completed `failure` exactly as designed**: 2,106 tests run, 2,100 passed, 6 failed across four shards (shard 1: 550/2, shard 2: 535/1, shard 3: 503/0, shard 4: 515/3). The 6 failures are **exactly** the six contract-target WP-6 cases in §2 — zero unexpected failures anywhere in the workspace suite; all 7 passing WP-6 cases passed in CI too. `WP6-EVIDENCE` diagnostics for every FAIL are retained in the shard logs (pub12 in shard 2, con14a in shard 1, con13d/con14b/con15a in shard 4, pub13c in shard 1). All other tier-2 jobs (public-registry-build, windows-mirror-lock, workspace doctests, test-archive) succeeded. |
 | Local evidence log | 38 `WP6-EVIDENCE` diagnostic lines (timestamps, `pg_stat_activity`/`pg_locks` snapshots, receipts); identical output class retained in the CI run log |
 
 ## 2. Test result matrix
@@ -55,6 +55,8 @@ Per-ID disposition (worst-case over the ID's cases):
 | CON-14 | **FAIL** (historical face PASS; both serialization outcomes FAIL) |
 | CON-15 | **FAIL** (member anchoring PASS; preflight ordering FAIL) |
 | CON-13 | **FAIL** (unique-index primitives and creation-race PASS; publication serialization FAIL) |
+
+**CI confirmation (run 49716344040):** the full tier-2 workspace gate produced the identical failure set — only the six contract-target cases above failed; the seven PASS cases and every other workspace test passed (2,100/2,106). Local and CI results agree test-for-test.
 
 No result is reported as PASS without retained evidence; the 6 FAILs are preserved failing tests in Draft PR #62 (per WP-6 §4 defect-handling path).
 
