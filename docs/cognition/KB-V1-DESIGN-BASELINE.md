@@ -290,13 +290,24 @@ Write execution is partitioned by the authoritative writable directory, not by a
 ### 11.2 ProjC per-Project writers
 
 - ProjC content is partitioned by Project directory.
-- Each Project directory has its own logical FIFO queue and Writer.
-- A Project Writer processes only one CUT at a time for its own Project directory.
+- Each Project has its own Write Worktree, Writer and logical FIFO queue.
+- Each Project Writer processes only one CUT at a time in its own Write Worktree.
 - Different Project directories may have active Writers concurrently.
 - Work for one Project must not block another Project's Writer.
-- Each processed CUT produces one Git commit for the changes made in its target Project directory, with the complete CUT ID in the commit message.
-- A ProjC Writer is started lazily when its Project has pending work. When its queue becomes empty, it may exit; it does not need to remain running for every Project.
-- The implementation must ensure that two Writers never write concurrently to the same Project directory.
+- Each Project Writer commits its CUT changes on a Project-specific branch in the shared ProjC Git repository.
+- Each CUT commit includes the complete CUT ID in its commit message.
+- A ProjC Project Writer is started lazily when its Project has pending work. When its queue becomes empty, it may exit; it does not need to remain running for every Project.
+- The implementation must ensure that two Writers never write concurrently to the same Project Worktree.
+- A Project Writer must not directly update the shared main branch.
+
+### 11.2.1 ProjC integration
+
+- Project-specific branches isolate concurrent writes and commits; they do not create separate Git repositories.
+- A shared integration mechanism merges completed Project branches into the ProjC main branch.
+- Integration into the main branch is serialized to avoid concurrent ref updates and integration races.
+- Because each Project owns a distinct directory, changes from different Projects should normally be independent. If a merge conflict or an unexpected cross-Project change occurs, integration must stop for the affected branch and report the conflict; it must not silently overwrite another Project's content.
+- A Project branch is considered integrated only after its changes are successfully merged into the main branch.
+- The integration mechanism does not serialize Project-level CUT processing or Project-branch commits; only main-branch integration is serialized.
 
 ### 11.3 Shared Write Worker responsibilities
 
@@ -322,15 +333,16 @@ A discarded CUT creates no knowledge commit. An accepted CUT must have its compl
 
 ### 11.4 Concurrency boundary
 
-Concurrency is allowed across independent writable directories only:
-- KB/PC shared directory: maximum one active Writer.
-- Each ProjC Project directory: maximum one active Writer.
-- Different ProjC Project directories: may run concurrently.
+Concurrency is allowed across independent writable directories and Worktrees only:
+- KB/PC shared directory: maximum one active Writer and one shared Write Worktree.
+- Each ProjC Project: maximum one active Writer and one Project-specific Write Worktree.
+- Different ProjC Projects: Writers and branch commits may run concurrently.
+- ProjC main-branch integration: serialized through one integration mechanism.
 
-This section defines the intended scheduling boundary. It does not authorize concurrent writes to the same directory or introduce a global lock across independent Project directories.
+This section does not authorize concurrent writes to the same Project Worktree or concurrent updates to the ProjC main branch.
 
 ## 12. Change history
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
 - 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
-- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer per Project, with concurrency across different Projects.
+- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer and Write Worktree per Project, with concurrent Project-branch commits and serialized integration into the shared main branch.
