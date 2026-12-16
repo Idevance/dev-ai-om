@@ -19,7 +19,7 @@ There is no third Cognition family named PC-J. “PC-P” and “PC-J” are ret
 
 ## Required contract consequences
 
-1. DomainRef keeps its existing four-field shape: `target_domain`, `target_type`, `target_id`, `revision_context`.
+1. DomainRef keeps its existing four-field shape: `target_domain`, `target_type`, `target_id`, `target_revision_id`.
 2. The domain registry registers exactly the canonical values `pc` and `projc` for these two Cognition domains, with distinct resolver/read-port routing and owner-scope authorization.
 3. `pc_product` is retired and must not be emitted as a canonical domain value. Pre-release code, schemas, fixtures, docs and API contracts should be normalized to `pc` / `projc`; do not add a permanent runtime alias solely for the superseded draft decision.
 4. Global reference identity and uniqueness include `target_domain`; a Product Cognition object and a Project Cognition object with coincident local IDs cannot collide.
