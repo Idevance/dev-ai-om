@@ -12,7 +12,7 @@ Every independently running program that communicates with another program must 
 
 ## Detailed protocol records
 
-- [CUT Protocol Baseline V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM dispatch of immutable user-confirmed cognition-update work items to KB, PC and ProjC, including service-generated request UUIDs, durable ACKs, idempotent callbacks and service-initiated Tasks. Proposed design baseline; transport bindings remain TBD.
+- [CUT Protocol Baseline V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM dispatch of immutable user-confirmed cognition-update work items to KB, PC and ProjC, including service-generated request UUIDs, durable ACKs, idempotent callbacks and service-initiated Tasks. KB does not add a second general human-confirmation gate; PC/ProjC retain their own protected domain decisions. Owner-confirmed behavioral baseline; transport bindings remain TBD.
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM backend HTTP API and frontend consumer inventory.
 - [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) — AI-PM ↔ SEM execution message contract.
