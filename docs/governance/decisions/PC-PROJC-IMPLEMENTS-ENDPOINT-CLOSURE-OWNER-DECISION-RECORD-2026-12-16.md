@@ -53,7 +53,7 @@ Recommended: when a newer revision becomes the current published revision of the
 
 ## Approval
 
-Owner approval must explicitly identify this record and confirm whether all five recommendations are accepted, or list the D-IDs that differ. Until then, status remains **DRAFT / APPROVED** and the parent endpoint-closure contract remains a proposal.
+**Approval recorded (2026-12-16):** The Owner explicitly approved all five recommendations (D-1, D-2, D-3, D-4 and D-5) in the project conversation. No exceptions or modifications were specified. All five decisions are therefore **APPROVED** and adopted for the logical design contract. This is design approval only; implementation and physical/API/schema/migration work require separate authorization.
 
 ## Verification boundary
 
