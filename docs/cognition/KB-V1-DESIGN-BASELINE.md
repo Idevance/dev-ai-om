@@ -234,123 +234,59 @@ The following are not yet authorized or specified by this design baseline:
 
 Do not infer implementation authorization from this design baseline. Do not create database schemas, migrations, APIs or production code until the relevant contracts are designed and explicitly authorized.
 
-## 10. Read/Write Worktree architecture
+## 10. Direct read/write directory
 
-The unified KB/PC/ProjC Git repository may use multiple shared Read Worktrees for all three corpora. Their count is not fixed and may scale with query capacity. KB/PC's write side uses one shared Write Worktree; ProjC uses separate temporary Project Write Worktrees as defined by the unified architecture baseline.
+KB V1 uses the same canonical KB/PC working directory for both queries and CUT processing. There is no separate Read Worktree or Write Worktree.
 
-| Worktree | Responsibility | Write permission |
-|---|---|---|
-| **Write Worktree** | The single CUT consumer; creates, updates, splits, merges and deletes Documents; maintains metadata and `INDEX.md`; validates and commits accepted knowledge | Sole writer |
-| **Shared Read Worktree pool** | Serves KB, PC and all ProjC Project queries from integrated main-branch content | Read-only for query instances; updated by the shared sync worker |
-
-KB/PC share one serialized Write Worker. ProjC has Project-scoped concurrent Write Workers. All query instances across KB, PC and ProjC use the shared Read Worktree pool; instances may share a Worktree or use different Worktrees. Query consistency is intentionally best-effort in V1.
-
-### 10.1 Write SHA and periodic synchronization
-
-- The synchronization target is the latest integrated commit SHA on the unified repository's main branch, not an individual Project branch or a Project Writer's unintegrated commit.
-- Read Worktrees use detached HEAD and may point to the same commit independently.
-- A shared Sync Worker checks for updates once every **one minute** and synchronizes each managed Read Worktree.
-- If a Read Worktree HEAD already equals the latest integrated main-branch SHA, no action is needed.
-- If it differs, the Sync Worker updates that Read Worktree to the exact SHA using `git reset --hard <target_sha>`.
-- After a successful update, that Read Worktree HEAD equals the latest integrated main-branch SHA.
-- Read Worktrees may be added or removed according to query capacity needs; failure to synchronize one does not block the others.
-- If several Write commits occur between checks, Read catches up directly to the latest recorded SHA; intermediate commits do not need separate synchronization.
-- A synchronization failure is retried on a later check. It does not roll back a Write commit, fail an otherwise successful CUT, or block subsequent CUT consumption.
-- The exact storage location and update mechanism for the latest integrated main-branch SHA are implementation details; the required behavior is that the Sync Worker can read the authoritative target SHA.
-
-### 10.2 Deliberately accepted read inconsistency
-
-V1 does not attempt to provide snapshot consistency while the Read Worktree is being updated.
-
-- A query may read stale content.
-- A query concurrent with synchronization may observe inconsistent or partially updated content.
-- No query reference counting, leases, locks, read-directory rotation, atomic directory swap, per-query commit pinning or crash-recovery cleanup is required.
-- The Sync Worker does not wait for active queries before updating Read.
-- Query instances must not modify the Read Worktree or create commits.
-
-This is an intentional V1 simplicity trade-off. Strong read consistency and protection against transient inconsistent reads are out of scope.
-
-### 10.3 Superseded design alternatives
-
-The following previously discussed alternatives are **not part of KB V1**:
-- two Read Worktrees with directory rotation;
-- an active `read/current` symlink and atomic directory replacement;
-- query-level path pinning for safe Worktree reuse;
-- process-level or cross-process reference counting;
-- leases, active-query registration, or stale-reference cleanup;
-- waiting for queries to finish before synchronizing Read.
+- KB queries read Markdown directly from the KB-owned directory.
+- The KB/PC shared Writer edits files directly in that same directory; KB and PC processing is serialized because they share the approved writable directory.
+- Queries may observe uncommitted or partially updated Markdown while a CUT is being processed. This best-effort behavior is intentional for V1.
+- No Read Worktree pool, periodic Read synchronization, temporary-write-and-rename mechanism, read locks, snapshot pinning, directory rotation or query-drain coordination is required.
+- The Worker validates the directory-scoped Git diff and performs one Git commit for the CUT. Git remains the committed history and recovery mechanism; it is not a separate query snapshot mechanism.
 
 ## 11. Write Worker concurrency and lifecycle
 
-Write execution is partitioned by the authoritative writable directory, not by a single global worker.
+Write execution is partitioned by the unique writable directory, while Git commit operations are serialized because V1 uses one unified working tree and main branch.
 
-### 11.1 KB and PC shared writable directory
+### 11.1 KB and PC shared directory
 
 - KB and PC use the same writable directory.
 - They share one FIFO queue and one Write Worker for that directory.
-- Only one CUT is processed for that shared directory at a time.
-- A KB/PC CUT produces one Git commit for its resulting changes.
-- The shared-directory writer owns the Git commit; the LLM may edit files but must not commit.
-- The commit message includes the complete CUT ID.
+- Only one KB/PC CUT is processed at a time.
+- The LLM edits files directly; it does not execute Git commits.
+- The Worker validates the directory-scoped diff and commits the CUT with the complete CUT ID.
 
 ### 11.2 ProjC per-Project writers
 
-- ProjC content is partitioned by Project directory.
-- Each Project has its own Write Worktree, Writer and logical FIFO queue.
-- Each Project Writer processes only one CUT at a time in its own Write Worktree.
-- Different Project directories may have active Writers concurrently.
-- Work for one Project must not block another Project's Writer.
-- Each Project Writer commits its CUT changes on a Project-specific branch in the unified KB/PC/ProjC Git repository.
-- Each CUT commit includes the complete CUT ID in its commit message.
-- A ProjC Project Writer is started lazily when its Project has pending work. When its queue becomes empty, it may exit; it does not need to remain running for every Project.
-- The implementation must ensure that two Writers never write concurrently to the same Project Worktree.
-- A Project Writer must not directly update the shared main branch.
+- Each ProjC Project has one stable, unique directory and one logical FIFO queue.
+- A Project Writer starts lazily when that Project has pending work and may stop when its queue is empty. The Project directory is retained.
+- Each Project Writer processes only one CUT at a time in its own directory.
+- Different Project Writers may edit different Project directories concurrently.
+- A Project Writer may not modify KB, PC, or another Project's directory.
+- Project Writers do not create Project-specific branches or Worktrees. Their changes are committed directly to the unified main branch by the shared commit coordinator.
 
-### 11.2.1 ProjC integration
+### 11.3 Shared Git commit coordinator
 
-- Project-specific branches isolate concurrent writes and commits; they do not create separate Git repositories.
-- A shared integration mechanism merges completed Project branches into the ProjC main branch.
-- Integration into the main branch is serialized to avoid concurrent ref updates and integration races.
-- Because each Project owns a distinct directory, changes from different Projects should normally be independent. If a merge conflict or an unexpected cross-Project change occurs, integration must stop for the affected branch and report the conflict; it must not silently overwrite another Project's content.
-- A Project branch is considered integrated only after its changes are successfully merged into the main branch.
-- The integration mechanism does not serialize Project-level CUT processing or Project-branch commits; only main-branch integration is serialized.
-
-### 11.3 Shared Write Worker responsibilities
-
-The Writer is the execution and Git-commit boundary; the LLM performs knowledge curation.
-
-The Writer:
-1. obtains the next CUT from the queue assigned to its writable directory;
-2. marks that CUT as processing;
-3. invokes the LLM to evaluate and curate the CUT;
-4. checks the resulting file changes;
-5. commits all changes for that CUT as one Git commit, when the result is accepted;
-6. records the resulting latest `write_sha`;
-7. persists the terminal CUT outcome and arranges its callback.
-
-The LLM:
-- reads the CUT and relevant existing Markdown;
-- independently decides whether to create, update, delete, split, merge or discard Documents;
-- edits Markdown, metadata, tags and `INDEX.md` within its assigned writable directory;
-- may request an AI-PM Task when follow-up is needed;
-- does not execute Git commits.
-
-A discarded CUT creates no knowledge commit. An accepted CUT must have its complete intended Markdown and index changes included in its single commit before `accepted` is reported. Temporary failures follow the existing retry/recovery rules.
+- All Writers share one lightweight Git commit coordinator to serialize Git index and commit operations.
+- The coordinator stages only the directory owned by the CUT being committed and validates that the staged diff contains no out-of-scope paths.
+- Other Writers may continue editing their own directories while a CUT is committed; their uncommitted changes must not be included in that commit.
+- Each CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
+- A failed CUT commit must not reset, overwrite, or discard unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned directory.
+- There is no Project branch integration or temporary branch/Worktree cleanup in V1.
 
 ### 11.4 Concurrency boundary
 
-Concurrency is allowed across independent writable directories and Worktrees only:
-- KB/PC shared directory: maximum one active Writer and one shared Write Worktree.
-- Each ProjC Project: maximum one active Writer and one Project-specific Write Worktree.
-- Different ProjC Projects: Writers and branch commits may run concurrently.
-- ProjC main-branch integration: serialized through one integration mechanism.
-
-This section does not authorize concurrent writes to the same Project Worktree or concurrent updates to the ProjC main branch.
+Concurrency is allowed for file editing across independent directories only:
+- KB/PC shared directory: maximum one active Writer.
+- Each ProjC Project directory: maximum one active Writer.
+- Different ProjC Project directories may be edited concurrently.
+- Git staging and commit operations are globally serialized by the commit coordinator.
+- Queries may read any owned directory while its Writer is active and may observe intermediate content.
 
 ## 12. Change history
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
-- 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
-- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer and Write Worktree per Project, with concurrent Project-branch commits and serialized integration into the shared main branch.
+- 2026-12-16: Owner superseded the two-Worktree model: V1 queries and Writers use the same directory; no Read Worktree or periodic synchronization.
+- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized Writer; each ProjC Project has one lazy-started Writer and a persistent unique directory; different Project directories may be edited concurrently, while Git commits are serialized on the unified main branch.
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
-- 2026-12-16: Owner confirmed a scalable shared Read Worktree pool for KB/PC/ProjC, using detached HEAD and one-minute synchronization to the latest integrated unified main-branch SHA.
+- 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
