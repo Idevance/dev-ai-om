@@ -196,14 +196,14 @@ For an unauthenticated or unauthorized caller, missing and inaccessible target o
 | Product publishes a newer feature revision | Old assertion remains pinned; coverage projection may report target_superseded |
 | Old Project-scoped PC endpoint has no unambiguous Product/revision mapping | Keep unresolved legacy; no automatic import |
 
-## 11. Open decisions for Owner review
+## 11. Owner-approved logical design decisions
 
 The following decisions were explicitly approved by the Owner on 2026-12-16 and are normative for this logical design contract:
-1. Approve historical **published** PC revisions as eligible exact targets (recommended: yes); draft/unpublished revisions remain prohibited.
-2. Approve formal assertion time as ProjC relationship publication/confirmation time (recommended: yes), with active association revalidated then.
-3. Approve the shared association-row lock protocol and global lock order (recommended: yes; exact SQL/constraints remain implementation design).
-4. Approve the derived current-coverage states as read-model vocabulary (recommended: yes; no mutation of immutable history).
-5. Confirm whether a newer current published revision should immediately mark the pinned older revision as `target_superseded` for current-coverage purposes (recommended: yes; the historical assertion remains pinned and valid as history).
+1. Historical **published** PC revisions are eligible exact targets; draft/unpublished revisions remain prohibited.
+2. Formal assertion time is ProjC relationship publication/confirmation time, with active association revalidated at that boundary.
+3. Relationship publication and Product–Project withdrawal share an association-row lock protocol and documented global lock order; exact SQL/constraints remain physical design work.
+4. Current-coverage states are derived read-model values; immutable relationship history is not rewritten.
+5. A newer current published revision immediately makes an older pinned revision `target_superseded` for current-coverage purposes; the historical assertion remains pinned and valid as history.
 
 These decisions are adopted for the logical design contract. Physical/API implementation design and implementation readiness remain separate gates and require their own evidence and authorization.
 
