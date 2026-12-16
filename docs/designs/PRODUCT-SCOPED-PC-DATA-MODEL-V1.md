@@ -209,12 +209,12 @@ Owner-approved on 2026-12-08 (PC-PROD-14A–14C; see [Product-scoped PC Governan
 
 - `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
 - Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
-- Therefore, the Owner-approved V1 rule is that any active human Product Member (Owner or Member) may approve/reject and publish Product PC, subject to human-only and trusted-interaction gates.
+- The current Owner-approved Team-wide collaboration baseline supersedes the earlier Product-Member-only policy: any active human Team Member in the Product's owning Team may approve/reject and publish ordinary Product PC, subject to the human-only decision context and Product lifecycle controls.
+- Product Member rows are not required for ordinary Product PC read, collaboration or confirmation.
 - Project Lead and Project Approver do not gain Product PC authority from their Project role or a Product–Project link.
-- Team Owner recovery/initial-appointment authority does not automatically grant Product PC approval rights.
+- Team Owner recovery/initial-appointment authority does not automatically grant protected Product lifecycle authority.
 - AI agents may draft and submit proposals where permitted; they cannot approve, reject or publish.
-- Any active human Product Member (`owner` or `member`) may approve/reject a submitted Product PC proposal and publish an approved Product version; membership and Product lifecycle are rechecked at each formal action.
-- One human approval is sufficient for V1; no multi-member quorum is required.
+- Any active human Team Member of the owning Team may approve/reject a submitted Product PC proposal and publish an approved Product version; one human confirmation is sufficient and author self-confirmation is allowed.
 - AI/service principals and Project-only roles cannot approve, reject or publish Product PC.
 
 The authority boundary above is Owner-approved (PC-PROD-14A–14C). Proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle states remain open. The existing `core.approver_grant` is Project-scoped and must not be reused for Product PC.
@@ -225,8 +225,8 @@ The authority boundary above is Owner-approved (PC-PROD-14A–14C). Proposal-aut
 |---|---|---|
 | Create/edit draft proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
 | Submit proposal | Product Member or authorized AI proposer within explicit capability | Proposed |
-| Approve/reject Product PC proposal (L1/L2) | Any active Product Member (Owner or Member), human only | **Approved 2026-12-08; self-approval detail remains open** |
-| Publish Product Cognition version | Any active Product Member after approved proposal; human/trusted interaction gate | **Approved 2026-12-08** |
+| Approve/reject Product PC proposal (L1/L2) | Any active human Team Member of the Product's owning Team | **Owner-approved Team-wide baseline; author self-confirmation allowed** |
+| Publish Product Cognition version | Any active human Team Member of the Product's owning Team after approved proposal | **Owner-approved Team-wide baseline; one confirmation sufficient** |
 | Confirm ProjC `implements` fact | ProjC confirmation authority | Existing domain boundary; Product policy must not override it |
 
 ## 8. KB and evidence integration
@@ -297,7 +297,7 @@ Recommended transition sequence:
 | PC-PROD-11 | Product version and external ProjC coverage snapshot | PC version owns PC objects/edges; ProjC references remain independently versioned | Design pending |
 | PC-PROD-12 | Product PC approval quorum | One eligible Product Member approval in V1; no multi-member quorum | **APPROVED 2026-12-08 (PC-PROD-14C)** |
 | PC-PROD-13 | Legacy PC migration policy | Reopened for design by Owner; staged provenance-preserving import is proposed, but PC-01A §6.7 remains effective until separately superseded | **Design in progress; execution prohibited** |
-| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Replace Project Lead/Approver authority with active Product Member authority; see PC-PROD-14A–F | **Partially approved: 14A–14C approved 2026-12-08; 14D–14F remain open** |
+| PC-PROD-14 | Reconcile PC-01B Q-PC-08 with Product-scoped PC authorization | Apply Team-wide human collaboration baseline; preserve Product lifecycle and protected-operation controls | **Team-wide baseline supersedes 14A–14C; remaining 14D–14F require separate review where still applicable** |
 
 ## 12. Non-goals and implementation gate
 
@@ -330,6 +330,19 @@ This model is informed by the existing AI-PM implementation and PC-01B V1.2 desi
 - [Product stable key — migration 0049](https://github.com/Idevance/ai-pm/blob/master/migrations/0049_product_key.sql)
 
 
+
+
+### 13.1 PC-01B V1.2 compatibility and supersession
+
+The seven PC-01B source files were reviewed at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`. Their source blobs are recorded in the central migration review. PC-01B remains a detailed historical design input, not the current target physical schema:
+
+- **Superseded:** its Project-scoped `project_id` ownership for PC objects, revisions, relationships, versions, proposals, documents and write ledger. Owner decision PC-PROD-01 makes PC Product-scoped by `product_id`; ProjC remains Project-scoped.
+- **Retained as compatible design principles:** stable object/relationship identity, append-only revisions, complete immutable published snapshots, endpoint closure, proposal/member anchoring, immutable approval facts, source/evidence separation, Git/PostgreSQL idempotency and reconciliation, same-transaction audit/outbox, deterministic CAS and tenant isolation.
+- **Requires adaptation:** all composite keys/FKs and uniqueness scopes must be Product-scoped; PC↔ProjC relationships cross Product/Project scope and must validate the Product–Project association without transferring ownership; document/Git namespace must be Product-addressed.
+- **Superseded governance assumption:** PC-01B's Project Lead/Approver gate is not carried forward. The current Team-wide collaboration baseline allows any active human Team Member in the owning Team to confirm and publish ordinary Product PC, including author self-confirmation; AI/service principals remain barred.
+- **Not approved by migration:** PC-01B V1.2 itself records pending Product Owner final review and historical R1–R5 follow-up. Its DDL, migration sequence, table count and Project-scoped FK matrix are not adopted as Product-scoped implementation instructions.
+
+The source baseline therefore remains a compatibility source with scope conflicts, not a source to mechanically port. Any physical schema, migration, API or consumer cutover requires a separately approved Product-scoped design and implementation authorization.
 
 ## 14. PC-PROD-13 migration design addendum
 
