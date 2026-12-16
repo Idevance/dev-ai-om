@@ -1,7 +1,7 @@
 # Product PC Physical Schema Design V1 (WP-1)
 
 - Date: 2026-12-16
-- Status: **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE — 10/10 design decisions specified; Owner review/approval pending; implementation not authorized**
+- Status: **OWNER-APPROVED DESIGN ONLY — WP-1 physical design package accepted 2026-12-16; implementation not authorized**
 - Canonical domain: Product Cognition (`pc`)
 - Proposed physical namespace: `pcprod.*` (per approved P-1 direction; reaffirmed in this work)
 - Owner anchor: `(tenant_id, product_id)`
@@ -497,7 +497,7 @@ This evidence is static repository content only. No database was queried; no cod
 
 ## 16. Work package boundary and next step
 
-WP-1 design drafting is complete: P1-01…P1-10 have explicit design dispositions, source-backed evidence where applicable, and implementation boundaries. The physical contract is now ready for Owner review; it is not Owner-approved or implementation-authorized yet.
+WP-1 design drafting is complete: P1-01…P1-10 have explicit design dispositions, source-backed evidence where applicable, and implementation boundaries. The Owner accepted the WP-1 physical design package on 2026-12-16 after it was presented for approval. This approval freezes the design direction only; it does not authorize implementation.
 
 After Owner approval of WP-1, WP-2 can freeze typed Product PC resolver/read-port behavior and safe error mapping. ProjC association provenance and REST work remain separately ordered under the existing readiness plan.
 
