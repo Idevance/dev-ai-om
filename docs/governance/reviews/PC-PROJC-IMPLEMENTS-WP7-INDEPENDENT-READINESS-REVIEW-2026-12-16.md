@@ -1,0 +1,120 @@
+# PC ↔ ProjC `implements` — WP-7 Independent Readiness Review
+
+- Date: 2026-12-16
+- Governing repository: `Idevance/dev-ai-om`
+- Review type: independent, source-backed static readiness review
+- Status: **BLOCKED — Owner decisions required; implementation not ready**
+- AI-PM source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
+- Scope: WP-0…WP-6 design package, production lock paths, API route state, and existing relevant test inventory.
+- Exclusions: no code edits, DDL, migrations, database access, test execution, runtime probes, deployment, or PR creation.
+
+## 1. Executive conclusion
+
+The WP-1…WP-6 design package is materially more coherent after the cross-review corrections, but the implementation-readiness gate is **not passed**.
+
+Three matters prevent a readiness decision:
+
+1. Product lifecycle eligibility for a *new* ProjC `implements` assertion is not an Owner decision. The candidate recommendation is Product `normal` only.
+2. The mixed-transaction lock order must be accepted as Product→Link→Project advisory→write-operation→proposal→approval. The source audit supports Product-first for lifecycle and Product administration; Link withdrawal remains Link-only. PostgreSQL concurrency evidence is still required for the partial-unique Link insert interaction and the complete lock graph.
+3. Completed publication replay semantics must be confirmed: a same-fingerprint replay returns the original committed receipt even if the Link was later withdrawn or the Product later changed lifecycle state. This is a replay, not a new publication.
+
+WP-4, WP-5 and WP-6 remain Owner-review drafts. WP-7 is therefore **pre-review complete / blocked**, not implementation-ready and not an implementation authorization.
+
+## 2. Source-backed lock-path inventory
+
+All source references below are from the pinned AI-PM baseline above.
+
+| Production path | Current lock / transaction behavior | WP-7 disposition |
+|---|---|---|
+| `product::set_product_lifecycle` | Begins transaction; locks `core.product` with `FOR UPDATE`; checks Product Owner and allowed state transition; updates status and audit in the same transaction. | Product row is the lifecycle serialization point. A new ProjC assertion that depends on Product state must lock this row and check state while holding it. |
+| `product::create_product_link` | Locks `core.product FOR UPDATE`; checks `normal`; inserts `core.product_project_link` with `ON CONFLICT ... DO NOTHING` under the active-pair partial unique index; writes audit. | Product-first is the existing order for Product/link creation. WP-5 candidate publication order aligns with this path. Actual unique-index wait behavior against a Link-first publisher must be tested, not assumed. |
+| `product::end_product_link` | Locks exact Link row by ID with `FOR UPDATE`; checks TrustedHuman and Team membership; soft-writes `withdrawn_at/withdrawn_by`; audit and commit. It does not lock the Product row. | Withdrawal remains a Link-only path. It must not acquire a Product lock after holding Link. |
+| `product::apply_member_change` | Locks Product row first, then relevant Product-member rows, then applies changes and audit. | Product-first aligns with candidate order. |
+| `product::assert_product_active` / `task_products::add_task_product` | Locks Product row before creating Task–Product association. | Product lifecycle serialization precedent. |
+| `task_products::product_gate_denied` / Run claim | Existing Run claim order is Project → Run → Task → Product. The ProjC publication path does not acquire Run/Task row locks. | No reverse mixed lock edge was identified for this pair; preserve existing Run gate ordering and include regression coverage. |
+| `projc::publish_inner` | Current order is Project advisory → write-operation/idempotency → proposal `FOR UPDATE` → approval `FOR UPDATE`; it does not lock/revalidate Product or Link rows. Current `confirmed_at` is read with `SELECT now()` before authorization and before transaction/locks. | Must change for `implements`: preflight immutable pins; Product rows sorted; Link rows sorted; Project advisory; write-operation; proposal; approval; final set/hash/endpoint checks; then `clock_timestamp()` for `confirmed_at`. |
+| `projc::create_relationship_draft` | Current service resolves endpoints and inserts relationship identity/revision in one transaction; it does not use the new Product-PC typed resolver or persist Product/Link provenance anchors. | New WP-4 route/service path must lock Product then Link and validate exact Product/Project/Link/target revision before committing the draft. |
+| `projc::update_proposal_draft` | Locks proposal `FOR UPDATE`, normalizes candidate members, then deletes/reinserts `proposal_member`. It currently has no Product/Link lock because current members have no new provenance anchors. | Required future change: preflight candidate Product/Link IDs, lock Product→Link in sorted order, then lock proposal and revalidate the candidate set. It must not add Product/Link locks after proposal lock. |
+| `projc::submit/decide/withdraw/expire` | Proposal/approval state transitions lock proposal and/or approval rows; they do not change Product/Link anchors. | Preserve current behavior; no Product/Link locks are needed if immutable member pins are unchanged. |
+| `analysis_report::close_report` | Locks report row in an outer transaction, then calls domain publication through separate pool transactions; later withdraws pending proposals in the outer transaction. | Preserve the separate-transaction fact in deadlock review. No reverse Product/Link lock acquisition was found in the inspected close path. |
+| `classify_projc_after_publish_err` | Short read-only transaction takes the existing ProjC publish advisory lock, then reads proposal/write-operation state. It does not acquire Product/Link rows. | No mixed Product/Link lock path in this classifier; retain advisory identity if the publish path changes. |
+
+### Source blobs inspected
+
+- `crates/pm-application/src/product.rs` — `a52a749c68914810737f39af366c625cf2eab757`
+- `crates/pm-application/src/task_products.rs` — `53fd8e692b68f4ad82268a93c37f976ce55e1eed`
+- `crates/pm-application/src/projc/publish.rs` — `346a2a1ca659ddd5ae4eb838fc66bab82944a114`
+- `crates/pm-application/src/projc/proposal.rs` — `c0869270ee5fa2652e7decb97753b9ef0652a4df`
+- `crates/pm-application/src/projc/relationship.rs` — `23bfcda9d696fac01fa10eac6612c01939adee0f`
+- `crates/pm-application/src/analysis_report.rs` — `dc66277c4f93036541b24c7b9a18f58629359a2e`
+
+## 3. Candidate lock contract
+
+Subject to Owner approval, WP-5 now proposes:
+
+```text
+1. Product owner rows — distinct Product UUIDs, ascending UUID order
+2. Product–Project Link rows — distinct Link UUIDs, ascending UUID order
+3. Project advisory lock
+4. write-operation / idempotency
+5. ProjC proposal row
+6. ProjC approval row
+7. remaining ProjC aggregates, audit and outbox
+```
+
+- Link withdrawal is a Link-only transaction and must not acquire Product after Link.
+- Product lifecycle and Product member administration remain Product-only / Product-first.
+- Product PC revision membership is immutable evidence; it is not inserted into this lock sequence.
+- `projc::update_proposal_draft` must be adapted so a mutable candidate member set is discovered before locks and revalidated after proposal lock.
+- PostgreSQL `now()` / `CURRENT_TIMESTAMP` are transaction-start timestamps. A timestamp captured after lock waits must use `clock_timestamp()`, after final hash and endpoint checks and immediately before publication writes.
+
+Static review does not establish a deadlock at the `ON CONFLICT DO NOTHING` partial-unique index boundary. The Product→Link order is the source-aligned candidate; deterministic PostgreSQL tests must prove or rule out the suspected blocking interaction.
+
+## 4. Existing test evidence and gaps
+
+Existing relevant tests are useful regression evidence but do not establish the new cross-domain contract:
+
+- `projc_formal_chain.rs` covers ProjC formal lifecycle, human-only approval/publication, CAS failure and same-operation replay.
+- `task_traceability.rs` covers Product–Project link creation and soft withdrawal behavior.
+- `run_start_gates.rs` and `run_claim_lifecycle.rs` cover Product lifecycle / execution-gate serialization.
+- The inspected test inventory does not contain deterministic Product→Link→ProjC publication races, Product lifecycle vs ProjC assertion publication, proposal-draft member-set edit vs publication preflight, or the new `clock_timestamp()` behavior under forced lock wait.
+
+No tests were run during this review. WP-6 correctly requires real PostgreSQL multi-connection barrier tests for these cases; mocks and timing sleeps are insufficient.
+
+## 5. Owner decisions required
+
+### DEC-1 — Product lifecycle eligibility for a new assertion
+
+**Recommendation:** require the target Product to be `normal` at the final ProjC publication check, while holding its Product row lock. `suspended`, `resuming` and `archived` reject a *new* assertion. A previously published assertion remains historical evidence and is not rewritten or invalidated merely because Product lifecycle later changes. Product archive does not itself withdraw the Product–Project Link.
+
+Reason: existing Product–Project link creation and Product business-write gates accept only `normal`; Product lifecycle is serialized by the Product row lock. This is consistent with those existing rules without conflating Product PC historical revision eligibility with permission to create a new ProjC assertion.
+
+Owner must accept or replace this recommendation.
+
+### DEC-2 — Global mixed-transaction lock order
+
+**Recommendation:** approve Product→Link→Project advisory→write-operation→proposal→approval. Keep Link withdrawal Link-only. Require `update_proposal_draft` to preflight and lock Product/Link before proposal `FOR UPDATE`.
+
+Owner must accept or replace this candidate. The acceptance does not waive WP-6 PostgreSQL concurrency tests.
+
+### DEC-3 — Completed publication replay after later withdrawal/lifecycle change
+
+**Recommendation:** a same-fingerprint replay of an already completed publication returns the original committed receipt even if its Link was later withdrawn or Product lifecycle later changed. Replay creates no new assertion and does not re-evaluate current eligibility. A new or non-completed publication must pass current eligibility checks.
+
+Owner must accept or replace this behavior.
+
+## 6. Readiness disposition
+
+| Gate | Result |
+|---|---|
+| WP-0…WP-3 design baseline | Design-only; WP-3 Owner-approved |
+| WP-4 REST contract | Draft; Owner review pending |
+| WP-5 transaction contract | Draft; Owner review pending; source inventory corrections incorporated |
+| WP-6 acceptance-test design | Draft; Owner review pending; new concurrency cases incorporated |
+| Relevant source lock-path inventory | Static review completed for identified production paths; dynamic evidence missing |
+| Product lifecycle policy | **BLOCKED — DEC-1** |
+| Mixed lock order | **BLOCKED — DEC-2** |
+| Completed replay policy | **BLOCKED — DEC-3** |
+| Implementation authorization | Not granted |
+
+**Final status: BLOCKED.** This report is a readiness review artifact, not a readiness pass. No code, DDL, migrations, tests or runtime behavior are approved by this report.
