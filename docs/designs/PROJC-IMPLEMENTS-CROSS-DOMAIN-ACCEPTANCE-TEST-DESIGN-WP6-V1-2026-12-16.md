@@ -189,8 +189,9 @@ Use at least two independent database connections and explicit synchronization b
 | CON-08 | Product PC publishes newer revision during ProjC publication | Exact historical target remains eligible; coverage can become superseded |
 | CON-09 | Transaction fails after some association locks | Full rollback releases all locks; no partial writes |
 | CON-10 | Forced reverse-order Product/Link or Link/Product/Project lock path | Test/source guard detects violation; implementation readiness blocked |
-| CON-13 | Duplicate Product–Project link creation races ProjC publication | Product→Link order prevents deadlock around the partial-unique active-link index |
+| CON-13 | Duplicate Product–Project link creation races ProjC publication | Verify actual PostgreSQL blocking behavior at the partial-unique active-link index; Product→Link candidate order must not introduce a reverse wait cycle |
 | CON-14 | Product lifecycle transition races ProjC publication | Product row lock serializes the final Product-state eligibility check; no stale-state publication |
+| CON-15 | Draft proposal member set is edited to add/remove `implements` while publication preflights | Draft edit preflights Product/Link IDs and acquires Product→Link before proposal row lock; publication detects changed set and retries without late locks |
 | CON-11 | Deadlock/serialization error | Whole transaction rolls back; bounded retry follows idempotency rules |
 | CON-12 | Concurrent non-`implements` publication | Existing behavior preserved; no unnecessary association locks |
 
@@ -241,7 +242,8 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 - WP-5 transaction contract remains a design draft pending Owner review.
 - WP-3 physical design is Owner-approved design-only; its exact-target revision hash extension requires golden-vector validation.
 - Product lifecycle eligibility for new ProjC assertions remains an Owner decision (PUB-14); candidate recommendation is `normal` only for new assertions, while existing historical assertions remain readable and unchanged after later suspension/archive.
-- Source review found a potential lock inversion in the prior Link-first design: `create_product_link` locks Product before its unique-index Link insert. WP-5 now proposes Product→Link→Project advisory→write-operation→proposal→approval; withdrawal remains Link-only. This candidate order must be Owner-reviewed and verified by deterministic PostgreSQL concurrency tests.
+- Source review found that `create_product_link`, Product lifecycle changes and Product membership changes lock Product first; WP-5 therefore proposes Product→Link→Project advisory→write-operation→proposal→approval, while withdrawal remains Link-only. A deadlock at the partial-unique index is not established by static review; CON-13 must prove or rule it out with PostgreSQL barriers.
+- `update_proposal_draft` currently locks proposal before replacing members. Once `implements` members carry Product/Link anchors, this path must preflight and lock Product→Link before locking proposal; CON-15 covers the required ordering.
 - WP-7 must inspect every transaction path touching `core.product_project_link`, Product lifecycle rows and ProjC aggregate locks; the focused WP-5 inventory is not exhaustive.
 - Test fixture creation and test execution require separate implementation authorization.
 
