@@ -1,7 +1,7 @@
 # Product PC Typed Resolver and Read-Port Contract V1 (WP-2)
 
 - Date: 2026-12-16
-- Status: **WP-2 DESIGN DRAFT — source-backed contract proposal; Owner review pending**
+- Status: **WP-2 DESIGN-COMPLETE — 2026-12-16 (design only); implementation not authorized**
 - Canonical domains: `pc` = Product Cognition; `projc` = Project Cognition
 - Product PC physical namespace: `pcprod.*` (WP-1 design)
 - ProjC physical namespace: `projc.*`
@@ -352,14 +352,14 @@ The public API must use stable machine-readable error codes even if the human-re
 | R2-02 | Exact registry ownership/service labels for ProjC after canonical rename | **CLOSED:** retain Platform ownership in V1; no new deployable service boundary is implied. |
 | R2-03 | `projc` ReadOnly channel vs internal ProjC command authorization | **CLOSED:** registry ReadOnly controls generic cross-domain reference use; internal ProjC commands retain their own human approval/publication gates. |
 | R2-04 | KB wire identifier prose inconsistency (`kb` shorthand vs existing `knowledge_base`) | **CLOSED:** central WP-0 logical contract corrected; preserve existing `knowledge_base` wire value unless separately changed by Owner. |
-| R2-05 | Exact public error envelope and channel-closed HTTP status | **DEFERRED TO WP-4:** internal resolver taxonomy is fixed; REST envelope and final HTTP mapping belong to the API contract. |
+| R2-05 | Exact public error envelope and channel-closed HTTP status | **SPECIFIED IN WP-4 DRAFT; Owner review pending for WP-4:** the internal resolver taxonomy is fixed; the public envelope and HTTP mapping are now defined in the REST wire draft and remain subject to that draft's approval. |
 | R2-06 | Retirement of legacy cognition endpoints and schema | **CLOSED as a boundary:** no alias/fallback/compatibility runtime; endpoint/schema retirement is a separately scoped implementation cleanup after consumer inventory, not a WP-2 resolver behavior. |
 | R2-07 | ProjC cross-domain read-port integration and authorization handoff | **CLOSED at contract level:** ProjC calls Product PC typed read port with server-derived Product anchor and independently authorizes both owners; implementation sequencing remains WP-3…WP-5. |
 | R2-08 | Git content retrieval from PCGIT for exact Product revision | **CLOSED at contract level:** Product read port resolves metadata and fetches bytes by immutable Git commit/path, verifies SHA-256 against the stored content hash, and fails closed on missing/mismatched content; no PostgreSQL body fallback. |
-| R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **CLOSED at design-contract level:** §7 defines a distinct typed `InvalidContext` outcome for an authorized Project with multiple active Product associations and no explicit Product selection. It is raised during owner-context validation before target lookup; no implicit selection/fan-out/merge. Public HTTP status/code and JSON envelope remain deferred to WP-4. |
+| R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **CLOSED at design-contract level:** §7 defines a distinct typed `InvalidContext` outcome for an authorized Project with multiple active Product associations and no explicit Product selection. It is raised during owner-context validation before target lookup; no implicit selection/fan-out/merge. Public HTTP status/code and JSON envelope are specified in the WP-4 draft, pending WP-4 Owner review. |
 | R2-10 | Product PC read policy for non-human AI/service callers | **CLOSED by Owner direction (2026-12-16):** every Project with an active Product–Project association can access that Product's PC read surface. Human and AI/service callers inherit access through an authenticated, authorized Project context; the caller must pass the existing Project visibility policy and the association must be active. This does not grant approval/publication authority; existing human-only gates remain unchanged. |
 
-WP-2 resolver/read-port contract design is complete: R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05 remains deferred to WP-4 for the public REST error envelope and final HTTP mappings. This is not implementation authorization.
+WP-2 resolver/read-port contract design is complete: R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05's public envelope and HTTP mappings are specified by the WP-4 draft and await that work package's Owner review. This is not implementation authorization.
 
 ## 11. Source evidence and verification boundary
 
@@ -369,6 +369,6 @@ No database was queried. No SQL was executed. No code, API, registry, resolver, 
 
 ## 12. Next work package
 
-After WP-2 Owner review and closure, WP-3 defines ProjC association provenance physical constraints and exact `implements` endpoint provenance. WP-4 then freezes REST request/response schemas and final public error envelope. WP-5 freezes the mixed publication/withdrawal lock protocol. WP-6 writes executable acceptance/test design. WP-7 independently reviews implementation readiness.
+WP-2 is design-complete. WP-3 association provenance is Owner-approved design-only. WP-4 REST wire, WP-5 publication/withdrawal transaction and WP-6 acceptance-test design are drafted and await Owner review. WP-7 remains the independent implementation-readiness review, including exhaustive lock-path inventory and evidence verification. No implementation is authorized.
 
 No implementation is authorized by this design document.
