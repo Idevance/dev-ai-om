@@ -274,7 +274,7 @@ Write execution is partitioned by the unique writable directory, while Git commi
 - Other Writers may continue editing their own directories while a CUT is committed. Their unstaged changes must not be included in that commit.
 - Each CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
 - After commit, the Coordinator records the commit SHA and verifies the committed paths and CUT ID.
-- A failed CUT commit must not use a whole-repository reset or overwrite/discard unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned directory and must preserve unrelated work.
+- If validation or commit fails, preserve the failed CUT's LLM-written Markdown changes in the working tree; V1 does not automatically roll back or delete them. Never use a whole-repository reset or overwrite/discard unrelated Writers' uncommitted changes. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same directory wait behind the failed CUT, while other directories may continue if the shared Git index is clean.
 - V1 uses the shared repository index; no temporary index, Project branch integration, or temporary branch/Worktree cleanup is introduced.
 
 ### 11.4 Concurrency boundary
@@ -293,4 +293,4 @@ Concurrency is allowed for file editing across independent directories only:
 - 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized Writer; each ProjC Project has one lazy-started Writer and a persistent unique directory; different Project directories may be edited concurrently, while Git commits are serialized on the unified main branch.
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
 - 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
-- 2026-12-16: Owner confirmed the global Git Commit Coordinator rules: one FIFO commit queue, clean shared-index precondition, directory-only staging and path validation, exclusive Coordinator ownership of Git index/commit operations, and failure recovery scoped to the current CUT directory.
+- 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
