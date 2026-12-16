@@ -146,3 +146,36 @@ The Owner explicitly authorized finalization and approved the complete WP-4, WP-
 - **WP-6:** acceptance-test specification approved as test-design-only.
 
 The package is now the canonical approved V1 design baseline in `dev-ai-om`. This does not mean implementation readiness has passed. WP-7 remains BLOCKED until the deterministic real-PostgreSQL concurrency evidence, final source-baseline verification, and all applicable release gates are satisfied. No application code, DDL, migration, test code, test execution, database operation, deployment, PR creation or merge is authorized by this design approval.
+
+## 9. Follow-up source verification and execution attempt (2026-12-16)
+
+A follow-up read-only verification was performed against the pinned AI-PM source baseline `f040e94126f29132b48e8d1fde293a328c12ec42`.
+
+### Confirmed source-level divergence
+
+- `crates/pm-application/src/projc/publish.rs` reads `confirmed_at` using `SELECT now()` before `ensure_formal_authorized`, before opening the publication transaction, and before acquiring the Project advisory lock.
+- This does not satisfy the Owner-approved WP-5/WP-6 requirement to capture the assertion timestamp with `clock_timestamp()` only after all required locks and final hash/endpoint revalidation.
+- This is a confirmed static source/design divergence, not a runtime test result. No production code was changed.
+
+### Execution capability check
+
+- The GitHub Actions workflow-run lookup for the pinned source commit with event `push` returned an empty run list.
+- The available GitHub connection supports repository/file reads and workflow-run inspection, but does not expose a workflow-dispatch operation.
+- The current execution session has no mounted AI-PM working tree or reachable PostgreSQL test service. Consequently, it cannot compile or execute the required real multi-connection PostgreSQL tests.
+- No mock, sleep-based substitute, or inferred PASS result was used.
+
+### Updated disposition
+
+| Item | Result |
+|---|---|
+| Static source verification | PASS as a read-only inspection; PUB-12 divergence confirmed |
+| CON-13 partial-unique-index interaction | BLOCKED — no real PostgreSQL execution |
+| CON-14 Product lifecycle serialization | BLOCKED — no real PostgreSQL execution |
+| CON-15 proposal member-set edit ordering | BLOCKED — no real PostgreSQL execution |
+| PUB-12 timestamp after forced lock wait | BLOCKED — static divergence confirmed; dynamic test unavailable |
+| PUB-13 completed replay after later Link/Product change | BLOCKED — no real PostgreSQL execution |
+| Implementation readiness | **BLOCKED** |
+
+The next executable step is to run the WP-6 barrier suite from an AI-PM checkout connected to the project's real PostgreSQL test database, recording the exact source commit, PostgreSQL version, migration head, extension inventory, barrier sequence, commands and logs. Any production-code correction required by the tests remains a separate authorization decision.
+
+No application code, test code, DDL, migration, database state, deployment, PR or merge was changed or created by this follow-up.
