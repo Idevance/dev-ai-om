@@ -164,7 +164,7 @@ Required evidence:
 
 A local file write, an uncommitted working-tree change or an unverified commit is not sufficient.
 
-Each domain's existing governance and protected human-decision requirements continue to apply. CUT confirmation is not a substitute for a domain's own required approval/publication step and does not grant AI/service principals human decision authority.
+CUT confirmation is the user's authorization for the cognition service to evaluate and independently process the requested knowledge update; KB must not add a second, general-purpose human confirmation step before accepting a CUT-derived KB update. KB may autonomously curate and commit accepted knowledge to its Markdown/Git authority. PC and ProjC continue to enforce their own domain-specific protected human-decision requirements where the operation is a formal product/project decision or publication; CUT confirmation does not grant AI/service principals authority to impersonate a human or bypass those protected actions.
 
 **Authority-alignment prerequisite:** this protocol assumes the owning domain's authoritative cognition facts are maintained through its Markdown/Git authority. Existing domain documents or implementation baselines that describe a different current storage arrangement must be reconciled as an explicit migration/status gap before implementation; this protocol does not silently claim that such a migration is already complete.
 
