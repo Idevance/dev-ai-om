@@ -40,7 +40,7 @@ No service may write or revise another service's authoritative facts. A shared r
 
 ### 2.2 KB is not a universal object registry
 
-- KB owns reusable knowledge material, provenance, documents and working-context memories.
+- KB owns reusable knowledge documents, their revisions and working-context memories. Provenance is retained as CUT/evidence metadata; V1 does not define a standalone Source object or Source lifecycle.
 - Requirements, Tasks, ADRs, delivery records and other business objects retain their respective domain authorities even when KB indexes or references them.
 - A document explaining a product capability does not become the authoritative PC capability.
 - API specifications and external service contracts may be preserved as KB material, but the authoritative identity, contract and implementation relationships of an Idevance-owned external service/API belong to ProjC.
@@ -68,8 +68,8 @@ No dual-primary write model is permitted. A database projection cannot override 
 
 - Canonical content history is preserved; published/accepted historical facts are not silently overwritten.
 - Content changes are represented through explicit new revisions or new canonical records, with provenance and supersession semantics where the domain requires them.
-- Draft/candidate preparation is distinct from formal confirmation or publication.
-- AI, Agent and service identities cannot impersonate a human or bypass a domain's protected human-approval gate.
+- Governance is domain-specific, not a shared second confirmation gate for all cognition updates. In particular, a user-confirmed CUT authorizes KB to evaluate, curate and commit accepted KB knowledge without another general-purpose human confirmation.
+- PC and ProjC retain their own protected human-decision requirements for formal product/project decisions and publication; AI, Agent and service identities cannot impersonate a human or bypass those protected actions.
 - Exact revision identity and Git provenance must be resolvable for citations and cross-domain references.
 - The precise revision layout, Front Matter schemas, commit protocol, publication manifests and projection recovery mechanisms remain to be designed per service.
 
@@ -115,11 +115,10 @@ This section preserves domain intent while leaving implementation choices open.
 KB should be designed as a durable, read-heavy and append-oriented knowledge corpus. Its architecture should prioritize provenance, immutable history, retrieval, citations, authority filtering and the ability to distinguish current from historical knowledge.
 
 The conceptual areas to evaluate include:
-- source identity and provenance;
-- durable documents and explicit revisions;
+- durable knowledge documents and explicit immutable revisions;
 - concise, freshness-aware working-context memories;
-- references to exact KB/PC/ProjC and external authoritative evidence;
-- ingestion, extraction, validation, indexing and reconciliation;
+- evidence/provenance references carried by the CUT and attached to relevant document or memory content, without a standalone Source domain object;
+- ingestion, curation, indexing and reconciliation as internal service workflows;
 - retrieval and citation over canonical content.
 
 Memory is working context, not a competing Task status ledger or replacement for PC/ProjC facts. A Memory should be compact, scoped, freshness-aware and linked to exact authoritative evidence.
