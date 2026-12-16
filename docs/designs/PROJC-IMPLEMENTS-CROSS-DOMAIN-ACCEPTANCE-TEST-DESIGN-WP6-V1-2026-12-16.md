@@ -171,6 +171,7 @@ API tests must verify both status and stable machine code; matching only status 
 | PUB-11 | Failed/rolled-back publication | No version member, no outbox event, no formal assertion timestamp |
 | PUB-12 | Successful publication | `confirmed_at` captured after all locks and final endpoint validation |
 | PUB-13 | Same-fingerprint replay after a successful publication whose association was later withdrawn | Original committed publication receipt is returned; no new assertion is created and current association activity is not re-required for completed replay |
+| PUB-14 | Product is `suspended`, `resuming` or `archived` while a new ProjC `implements` assertion is being published | Decision-gated: Owner must define whether historical published target eligibility permits new ProjC assertion publication in each Product state; WP-7 remains blocked until policy and serialization point are explicit |
 
 ## 10. Concurrency and rollback matrix
 
@@ -237,7 +238,8 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 - WP-4 REST wire contract remains a design draft pending Owner review.
 - WP-5 transaction contract remains a design draft pending Owner review.
 - WP-3 physical design is Owner-approved design-only; its exact-target revision hash extension requires golden-vector validation.
-- WP-7 must inspect every transaction path touching `core.product_project_link` and ProjC aggregate locks; the focused WP-5 inventory is not exhaustive.
+- Product lifecycle eligibility for new ProjC assertions against historical Product PC targets is not fully decided by WP-1's Product PC publication rule. PUB-14 is decision-gated; WP-7 must not infer a result until Owner policy and its concurrency boundary are documented.
+- WP-7 must inspect every transaction path touching `core.product_project_link`, Product lifecycle rows and ProjC aggregate locks; the focused WP-5 inventory is not exhaustive.
 - Test fixture creation and test execution require separate implementation authorization.
 
 ## 15. Work boundary
