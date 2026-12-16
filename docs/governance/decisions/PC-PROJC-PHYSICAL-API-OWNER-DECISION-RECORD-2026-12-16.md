@@ -132,7 +132,7 @@ Assertion time for one relationship revision is the `confirmed_at` of the earlie
 
 - The logical decisions D-1 through D-5 are already Owner-approved and remain unchanged.
 - `owner_domain='project_cognition'` continues to mean ProjC relationship confirmation authority; it does not redefine the target endpoint owner.
-- Product–Project association is not an access grant.
+- **Subsequent Owner clarification (2026-12-16; supersedes the preceding access-boundary sentence only):** every Project with an active Product–Project association inherits read access to that Product's Product PC read surface for callers who independently pass the existing Project visibility policy. No separate Product Team membership is required for this read. The association alone does not authorize a caller who cannot access the Project, and it does not grant Product administration, approval or publication authority. Human-only approval/publication gates remain unchanged.
 - Product PC and ProjC remain separate ownership domains.
 - AI/service cannot pass the protected human formalization gate.
 - No Project ID to Product ID substitution or Product fan-out.
