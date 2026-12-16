@@ -171,7 +171,7 @@ API tests must verify both status and stable machine code; matching only status 
 | PUB-11 | Failed/rolled-back publication | No version member, no outbox event, no formal assertion timestamp |
 | PUB-12 | Successful publication | `confirmed_at` captured after all locks and final endpoint validation using PostgreSQL `clock_timestamp()`; verify it is not transaction-start `now()` after a forced lock wait |
 | PUB-13 | Same-fingerprint replay after a successful publication whose association was later withdrawn | Original committed publication receipt is returned; no new assertion is created and current association activity is not re-required for completed replay |
-| PUB-14 | Product is `suspended`, `resuming` or `archived` while a new ProjC `implements` assertion is being published | Decision-gated: candidate recommendation is require Product `normal` for new assertion publication; historical assertions remain readable/unchanged after later lifecycle transitions. Product row lock serializes eligibility with lifecycle updates. Owner decision required. |
+| PUB-14 | Product is `suspended`, `resuming` or `archived` while a new ProjC `implements` assertion is being published | Owner-approved DEC-1: require Product `normal` for new assertion publication; `suspended`, `resuming` and `archived` reject. Historical assertions remain readable/unchanged after later lifecycle transitions. Product row lock serializes eligibility with lifecycle updates. |
 
 ## 10. Concurrency and rollback matrix
 
@@ -239,9 +239,9 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 ## 14. Open dependencies
 
 - WP-4 REST wire contract remains a design draft pending Owner review.
-- WP-5 transaction contract remains a design draft pending Owner review.
+- WP-5 transaction contract's DEC-1…DEC-3 policy inputs are Owner-approved; final cross-document/API consistency review remains open.
 - WP-3 physical design is Owner-approved design-only; its exact-target revision hash extension requires golden-vector validation.
-- Product lifecycle eligibility for new ProjC assertions remains an Owner decision (PUB-14); candidate recommendation is `normal` only for new assertions, while existing historical assertions remain readable and unchanged after later suspension/archive.
+- Product lifecycle eligibility is Owner-approved (DEC-1): `normal` only for new assertions; historical assertions remain readable and unchanged after later suspension/archive.
 - Source review found that `create_product_link`, Product lifecycle changes and Product membership changes lock Product first; WP-5 therefore proposes Product→Link→Project advisory→write-operation→proposal→approval, while withdrawal remains Link-only. A deadlock at the partial-unique index is not established by static review; CON-13 must prove or rule it out with PostgreSQL barriers.
 - `update_proposal_draft` currently locks proposal before replacing members. Once `implements` members carry Product/Link anchors, this path must preflight and lock Product→Link before locking proposal; CON-15 covers the required ordering.
 - WP-7 must inspect every transaction path touching `core.product_project_link`, Product lifecycle rows and ProjC aggregate locks; the focused WP-5 inventory is not exhaustive.
@@ -249,4 +249,15 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 
 ## 15. Work boundary
 
-WP-6 is an acceptance/test design artifact only. It contains no executable test implementation and does not assert any runtime behavior has passed. Owner review is required before WP-6 can be marked design-complete.
+WP-6 is an acceptance/test design artifact only. It contains no executable test implementation and does not assert any runtime behavior has passed. Owner approval of DEC-1…DEC-3 is recorded; WP-6 remains a test-design artifact and still requires final cross-document consistency review before design-complete. No tests were executed or added.
+
+
+## 16. Owner decision alignment (2026-12-16)
+
+WP-6 adopts the Owner-approved WP-7 dispositions:
+
+- **DEC-1 / PUB-14:** Product must be `normal` for a new formal assertion; `suspended`, `resuming` and `archived` reject. Historical assertions are not invalidated by later lifecycle transitions.
+- **DEC-2 / CON-01…CON-15:** mixed transactions use sorted Product rows → sorted Link rows → Project advisory → write-operation → proposal → approval. Withdrawal remains Link-only. `update_proposal_draft` preflights and locks Product→Link before proposal lock. CON-13 must verify actual PostgreSQL partial-unique-index blocking behavior; static review does not prove a deadlock.
+- **DEC-3 / PUB-13:** completed same-fingerprint replay returns the original receipt after later Link withdrawal or Product lifecycle change, without creating a new assertion or rechecking current eligibility.
+
+These are approved policy/design inputs, not evidence that the concurrency contract has passed. All deterministic PostgreSQL barriers and release gates in this document remain mandatory; no test has been run or added by this decision.
