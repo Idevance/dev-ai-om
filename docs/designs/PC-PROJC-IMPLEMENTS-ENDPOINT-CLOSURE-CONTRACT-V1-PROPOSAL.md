@@ -6,6 +6,7 @@
 - Data model: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - Triggering review: [PC-PROD-13 implements cross-domain closure review](../governance/reviews/PC-PROD-13-IMPLEMENTS-CROSS-DOMAIN-CLOSURE-REVIEW-2026-12-16.md)
 - Reviewed source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
+- Owner decision tracking: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**DRAFT; awaiting explicit approval**)
 
 > This document proposes a logical contract for closing the ProjC `implements` relationship against Product-scoped PC. It does not approve API/schema/service/migration changes, historical data migration, production backfill or cutover. Where physical names are not verified in the pinned source, this contract uses logical entity names rather than inventing table or column names.
 
@@ -202,7 +203,7 @@ The following are recommendations, not previously approved decisions:
 2. Approve formal assertion time as ProjC relationship publication/confirmation time (recommended: yes), with active association revalidated then.
 3. Approve the shared association-row lock protocol and global lock order (recommended: yes; exact SQL/constraints remain implementation design).
 4. Approve the derived current-coverage states as read-model vocabulary (recommended: yes; no mutation of immutable history).
-5. Confirm whether target-revision supersession should mark coverage `target_superseded` immediately or only after an explicit Product PC withdrawal/deprecation signal.
+5. Confirm whether a newer current published revision should immediately mark the pinned older revision as `target_superseded` for current-coverage purposes (recommended: yes; the historical assertion remains pinned and valid as history).
 
 Until these decisions are confirmed, this proposal is a design candidate and must not be labeled an adopted contract or implementation-ready specification.
 
