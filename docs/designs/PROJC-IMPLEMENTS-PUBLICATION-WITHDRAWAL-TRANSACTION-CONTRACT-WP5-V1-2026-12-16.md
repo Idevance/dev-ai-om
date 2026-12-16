@@ -224,7 +224,7 @@ The source inventory now covers the relevant production entry points found by re
 
 WP-5 defines the intended lock order, validation point, timestamp point, serialization outcomes and required race matrix. It does not prove current source code follows this order, and it does not authorize code or SQL changes.
 
-**Next:** complete WP-6 cross-domain acceptance/test design, then WP-7 independent readiness review. WP-4 and WP-5 remain Owner-review drafts until explicitly approved. Implementation remains separately gated.
+**Next:** execute the separately authorized WP-6 verification plan only after test implementation/execution authorization; then update WP-7 with retained evidence. WP-4/5/6 are now Owner-approved design-only baselines. Implementation remains separately gated.
 
 
 ## 12. Owner decision disposition (2026-12-16)
@@ -235,7 +235,7 @@ The Owner accepted all three WP-7 recommendations:
 - **DEC-2 accepted:** global mixed-transaction order is Product rows (sorted) → Link rows (sorted) → Project advisory → write-operation/idempotency → proposal → approval → remaining aggregates/audit/outbox. Link withdrawal remains Link-only. Proposal draft member edits preflight and lock Product→Link before proposal `FOR UPDATE`.
 - **DEC-3 accepted:** same-fingerprint replay of a completed publication returns its original committed receipt even after later Link withdrawal or Product lifecycle change; it creates no new assertion and does not re-evaluate current eligibility. New/non-completed publication still checks current eligibility.
 
-This approval closes the three policy questions only. It does not waive deterministic PostgreSQL concurrency tests, approve WP-4/WP-5/WP-6 as a complete implementation package, or authorize code, schema, migration, test implementation, deployment or merge.
+This section records acceptance of DEC-1…DEC-3. The subsequent §13 Owner approval supersedes its earlier limited scope and approves WP-5 as part of the complete WP-4…WP-6 design package. Deterministic PostgreSQL tests remain mandatory; no code, schema, migration, test implementation, deployment or merge is authorized.
 
 
 ## 13. Owner approval (2026-12-16)
