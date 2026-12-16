@@ -107,3 +107,15 @@ This is a planning recommendation only; it does not supersede the separate imple
 - [WP-3 ProjC Association Provenance Physical Contract V1](../designs/PROJC-IMPLEMENTS-ASSOCIATION-PROVENANCE-PHYSICAL-CONTRACT-WP3-V1-2026-12-16.md)
 - [PC / ProjC Implementation Readiness and Work Packages](../designs/PC-PROJC-IMPLEMENTS-IMPLEMENTATION-READINESS-AND-WORK-PACKAGES-V1-2026-12-16.md)
 - [PC↔ProjC Physical/API Owner Decision Record](PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md)
+
+
+## 7. Remediation follow-up (2026-12-16)
+
+WP-1 source document was updated in commit 991451b79a05f1062810ff8e50e5c2665e436920:
+- F-01: **CLOSED** — §3.1 now uses pcprod.document and pcprod.document_revision, aligned with §§15.5/15.7.
+- F-03: **CLOSED** — §16 now records WP-1 design approval, WP-2 design completion and the separately gated implementation task package.
+- F-04: **CLARIFIED** — P1-09 remains closed as a design ownership decision, while the Product-aware outbox worker is explicitly mandatory before Product publication events are enabled.
+- F-02: **CARRIED FORWARD** — direct Product context and Project-context inherited read remain separate authorization paths and must both be implemented/tested.
+- F-05: **CARRIED FORWARD AS REQUIRED IMPLEMENTATION SCOPE** — PCGIT coordinator, ledger, reconciliation and failure-injection evidence are mandatory WP-1 acceptance items.
+
+These edits are documentation-only. They do not authorize implementation.
