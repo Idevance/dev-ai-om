@@ -14,6 +14,7 @@
   - [P4-03 DomainRef Protocol Identifier Owner Decision Record](../governance/decisions/PC-PROJC-P4-03-DOMAINREF-PROTOCOL-IDENTIFIER-OWNER-DECISION-RECORD-2026-12-16.md)
   - [Physical/API Readiness Review](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)
   - [Product PC WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md)
+  - [Product PC WP-1/WP-2 Implementation Task Package](PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md)
   - [Product-scoped PC Data Model (historical draft input)](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
   - [Product PC Physical Schema Design V1 — WP-1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md)
   - [Product PC Typed Resolver and Read-Port Contract V1 — WP-2](PRODUCT-PC-TYPED-RESOLVER-AND-READ-PORT-CONTRACT-V1-2026-12-16.md)
@@ -154,3 +155,7 @@ This approval is limited to design. WP-7 remains blocked pending deterministic r
 ## 1D. Product PC WP-1/WP-2 implementation preparation review (2026-12-16)
 
 A read-only consistency review was recorded in [Product PC WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md). It identifies the WP-1 document-table naming mismatch (§3.1 versus §§15.5/15.7), requires explicit separation of direct Product-context access from Project-context inherited PC reads, and records stale WP-1 next-step wording plus the Product outbox-worker and PCGIT runtime dependencies. The review changes no approved domain decisions and authorizes no implementation. WP-1 and WP-2 remain design-only.
+
+## 1E. WP-1/WP-2 implementation task package (2026-12-16)
+
+The [Product PC WP-1/WP-2 Implementation Task Package](PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) decomposes WP-1 into physical schema, PCGIT, human-governed commands, audit/outbox, and typed read-port work, then WP-2 into typed resolver and API integration. It records acceptance evidence, authorization-path tests, delivery gates and explicit non-goals. Status is READY FOR OWNER AUTHORIZATION only; it does not authorize execution. WP-3 D1–D5 and migration remain separately gated.
