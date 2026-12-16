@@ -24,7 +24,7 @@ No direct relationship publish, approve, reject, confirm, or version-commit endp
 
 ### 2.1 Required Project context
 
-All three routes require `project_id` as a UUID query parameter. Missing or malformed `project_id` returns `400 bad_request`. The handler must run the existing `require_project_visible` check before reading relationship rows or resolving any target.
+All three routes require `project_id` as a UUID query parameter. Missing or malformed `project_id` returns `400 bad_request`. The handler must run the existing `require_project_visible` check before reading relationship rows or resolving any target. At the pinned source baseline, this helper deliberately returns `404 project not found` for an invisible or nonexistent Project; preserve that non-disclosure behavior rather than converting it to 403.
 
 This contract retains the existing Project-context convention used by `/v1/projc/objects`. The request's authenticated caller identity is preserved; no TrustedHuman impersonation or service identity substitution is allowed.
 
@@ -203,7 +203,8 @@ Do not expose SQL, table names, cross-tenant existence, inaccessible Product nam
 | 400 | `invalid_context` | Authorized Project has multiple active Product associations and no Product selected |
 | 400 | `invalid_cursor` | Cursor malformed, tampered or filter-mismatched |
 | 401 | `unauthenticated` | Missing/invalid authentication |
-| 403 | `forbidden` | Project visibility denied or operation requires a human-only gate |
+| 403 | `forbidden` | An otherwise visible resource operation requires a human-only gate or another explicit authorization denial |
+| 404 | `project_not_found` | Project absent or not visible to the caller; preserve `require_project_visible` non-disclosure semantics |
 | 404 | `relationship_not_found` | Relationship absent or outside Project scope |
 | 404 | `target_not_found` | Target/Product/association absent, inaccessible, cross-tenant or withdrawn where an active link is required |
 | 409 | `revision_not_published` | Exact Product PC revision is not a member of a published Product version |
@@ -235,6 +236,7 @@ Do not expose SQL, table names, cross-tenant existence, inaccessible Product nam
 ## 10. Source-backed compatibility notes
 
 Static source review at the pinned baseline confirms:
+- `apps/pm-api/src/support.rs::require_project_visible` maps both invisible and nonexistent Projects to `404 project not found`; the new stable envelope must preserve this behavior as `404 project_not_found` (not 403).
 - `apps/pm-api/src/knowledge_services.rs` currently mounts `/v1/projc/objects` and detail only; it requires `project_id` and calls `require_project_visible`.
 - Existing ProjC error mapping distinguishes NotFound, Forbidden, Invalid and Conflict, but currently returns text-style errors rather than the stable envelope defined here.
 - Current list endpoints return `{items: [...]}` without pagination. Cursor pagination is a new contract requirement, not a claim about existing behavior.
