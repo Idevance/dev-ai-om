@@ -306,9 +306,9 @@ This checklist is a design review list; no DDL or executable test has been run.
 | P1-05 | Exact object type registry | **CLOSED — initial V1 registry:** preserve the 14 Product semantic type keys and governance defaults; Product Profile and Product Vision are Product singletons. Customer-facing page / interaction / domain_object belong to PC; project implementation structures belong to ProjC. See §15.3. |
 | P1-06 | Product lifecycle states | **Partially closed by source contract:** Product states are `normal`, `suspended`, `resuming`, `archived`; archived has no ordinary restore path. Product PC publication must be blocked unless Product is `normal`; history remains readable and immutable when archived. No physical Product delete/purge is specified here; retention/purge remains a separate policy. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, migration `0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` and `crates/pm-application/src/product.rs` blob `a52a749c68914810737f39af366c625cf2eab757`. |
 | P1-07 | Approval and publication receipt cardinality | **CLOSED — design contract:** one terminal approval decision per submitted proposal; rejection/withdrawal/expiry is terminal and retry requires a new proposal; at most one successful version/receipt per proposal; server-derived idempotency key and request fingerprint. See §15.2. |
-| P1-08 | Index/query plan | Map indexes to actual resolver, latest-version, member expansion, proposal and retrieval queries |
-| P1-09 | Shared audit/outbox owner | **PARTIALLY CLOSED:** reuse governance.tenant_audit_log and integration.outbox_event; migration 0016 permits projectless rows and append_team supplies explicit tenant scope. Current worker event model still requires non-null project_id and current PC version handler requires Project notification context; runtime adaptation remains required. See §15.4. |
-| P1-10 | Document table necessity | Decide whether document metadata tables are needed or object revisions directly bind the authoritative content store |
+| P1-08 | Index/query plan | **CLOSED — relational V1 index baseline:** each candidate index is mapped to an explicit read path and uniqueness invariant in §15.5. Retrieval GIN/vector indexes remain WP-3 scope. |
+| P1-09 | Shared audit/outbox owner | **CLOSED — design contract:** reuse tenant audit/outbox with projectless Product events; generalize worker event envelope to nullable project_id + explicit tenant_id and use a Product-aware handler without Project notification. Runtime adaptation is an implementation dependency, not an unresolved design choice. See §15.4. |
+| P1-10 | Document table necessity | **CLOSED — logical/physical boundary:** retain separate Product-scoped document identity and immutable document-revision metadata, with cognition_revision pinning the exact document revision. Body/locator columns remain contingent on P1-04. See §15.6. |
 
 ## 13. Source evidence reviewed
 
@@ -407,13 +407,51 @@ Required future runtime adaptation before Product PC events are enabled:
 
 P1-09 is therefore partially closed, not fully closed: physical table/audit ownership is identified, but worker/runtime event adaptation remains a required dependency. No new outbox table or second audit ledger is proposed.
 
+### 15.6 Document identity and revision metadata
+
+Retain separate Product-scoped document identity and immutable document-revision metadata tables, following the established Cognition model rather than embedding document body directly into cognition_object:
+- pcprod.document is the stable document identity, anchored by (tenant_id, product_id, document_id), with a Product-scoped doc_key and canonical locator/path if the selected content authority needs one.
+- pcprod.document_revision is immutable revision metadata, anchored by (tenant_id, product_id, document_id, document_revision_id), with revision_no, content_hash, creator and creation timestamp.
+- pcprod.cognition_revision pins exactly one (document_id, document_revision_id) and repeats content_hash as the integrity/provenance check; the referenced document revision must belong to the same Product.
+- Do not add a second object_document join table unless one cognition object genuinely needs multiple independent documents. V1 default is one primary document revision per cognition revision.
+- P1-04 determines whether document_revision stores content bytes in PostgreSQL or a Git commit/path locator. The identity/revision separation is retained either way; no dual authority or best-effort dual-write is allowed.
+
+This closes P1-10's table-boundary question. Exact content and locator columns remain blocked on P1-04.
+
+### 15.7 Relational query-to-index matrix (P1-08)
+
+| Read/write path | Query shape / invariant | V1 index or constraint |
+|---|---|---|
+| Resolve Product object by DomainRef | Exact object lookup within tenant + Product | PK/unique key (tenant_id, product_id, id); object_key unique (tenant_id, product_id, object_key) |
+| List Product objects by type/state | tenant + product + object_type + lifecycle_state, ordered by updated_at DESC | B-tree (tenant_id, product_id, object_type, lifecycle_state, updated_at DESC, id) |
+| Product Profile/Vision singleton | At most one nonterminal instance of each singleton type per Product | Partial unique (tenant_id, product_id, object_type) WHERE type in {product_profile, product_vision} AND lifecycle_state NOT IN {deprecated, superseded} |
+| Load an object's latest revision | tenant + product + object_id, highest revision_no | Unique B-tree (tenant_id, product_id, object_id, revision_no DESC) |
+| Resolve latest published Product version | tenant + product, highest version_no | Unique B-tree (tenant_id, product_id, version_no); descending index scan, no duplicate published_at index required |
+| Resolve a version's object members | tenant + product + version_id; unique object per version | Unique B-tree (tenant_id, product_id, version_id, object_id) |
+| Resolve a version's relationship members | tenant + product + version_id; unique relationship per version | Unique B-tree (tenant_id, product_id, version_id, relationship_id) |
+| Find versions containing an object/revision | tenant + product + object_id, newest version first | B-tree (tenant_id, product_id, object_id, version_id DESC) |
+| Product proposal inbox | tenant + product + state, newest first | B-tree (tenant_id, product_id, state, created_at DESC, id) |
+| Resolve approval for proposal | Exact proposal and immutable decision | Unique (tenant_id, product_id, proposal_id); no separate pending index required if one decision row per proposal |
+| Reverse lookup source/evidence | tenant + product + source DomainRef tuple | B-tree (tenant_id, product_id, source_domain, source_type, source_id, source_revision_id) |
+| Find evidence for a subject | tenant + product + subject type/id + verification status | B-tree (tenant_id, product_id, subject_type, subject_id, verification_status) |
+| Idempotent command replay | tenant + product + server-derived idempotency key | Unique (tenant_id, product_id, idempotency_key) |
+| Publication receipt replay | tenant + product + proposal or idempotency key | Unique (tenant_id, product_id, proposal_id) and unique (tenant_id, product_id, idempotency_key) |
+
+Index discipline:
+- Every unique index above is an integrity invariant, not merely a performance optimization.
+- Every non-unique B-tree corresponds to a named resolver/list/expansion query. Confirm column order and selectivity against the final SQL during implementation review.
+- Do not add duplicate indexes where the primary/unique index already supports the access path.
+- Do not add GIN, trigram, or vector indexes in this relational WP-1 baseline. Product PC full-text/vector retrieval belongs to WP-3 and must be based on the approved retrieval channel design and actual PostgreSQL capabilities.
+
+This closes P1-08 at relational V1 design level. It does not claim query plans, EXPLAIN results or index performance have been tested.
+
 ### 15.5 Additional source facts and remaining open items
 
 - Existing Product membership is a separate responsibility roster (core.product_member); Team-wide access is determined by active human Team membership, not Product Member membership. Product Member roles must not become a PC read/approval ACL.
 - The existing PC implementation stores document revision content in PostgreSQL; git_commit_sha is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact, not a final decision on Product PC V1 content authority. P1-04 remains open pending explicit choice of PostgreSQL authority vs Git authority and failure/reconciliation semantics.
 - P1-06 remains partially closed: Product publication requires status='normal'; archived history remains immutable/readable. Legal retention/purge policy is separate.
-- P1-08 remains open: candidate indexes must be mapped to actual resolver, latest-version, membership expansion, proposal, evidence and retrieval query plans.
-- P1-10 remains open: confirm whether Product PC retains separate document identity/revision metadata tables or directly binds object revisions to the authoritative content store. This depends on P1-04.
+- P1-08 is closed at relational V1 design level by the query/index matrix in §15.5; FTS/vector indexes remain WP-3 scope.
+- P1-10 is closed at model-boundary level in §15.6; the body/locator storage columns depend on P1-04.
 
 Read-only evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42:
 | Source | Blob SHA | Evidence used |
