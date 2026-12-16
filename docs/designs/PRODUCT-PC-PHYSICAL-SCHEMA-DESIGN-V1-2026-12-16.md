@@ -1,7 +1,7 @@
 # Product PC Physical Schema Design V1 (WP-1)
 
 - Date: 2026-12-16
-- Status: **WP-1 PHYSICAL DESIGN PROPOSAL — Owner direction accepted; detailed physical contract pending review**
+- Status: **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE — 10/10 design decisions specified; Owner review/approval pending; implementation not authorized**
 - Canonical domain: Product Cognition (`pc`)
 - Proposed physical namespace: `pcprod.*` (per approved P-1 direction; reaffirmed in this work)
 - Owner anchor: `(tenant_id, product_id)`
@@ -497,8 +497,8 @@ This evidence is static repository content only. No database was queried; no cod
 
 ## 16. Work package boundary and next step
 
-WP-1 is not complete until P1-01…P1-10 are resolved, the composite key/FK matrix is reviewed against the authoritative schema, and the physical contract is internally consistent.
+WP-1 design drafting is complete: P1-01…P1-10 have explicit design dispositions, source-backed evidence where applicable, and implementation boundaries. The physical contract is now ready for Owner review; it is not Owner-approved or implementation-authorized yet.
 
-After WP-1 approval, WP-2 can freeze typed Product PC resolver/read-port behavior and safe error mapping. ProjC association provenance and REST work remain separately ordered under the existing readiness plan.
+After Owner approval of WP-1, WP-2 can freeze typed Product PC resolver/read-port behavior and safe error mapping. ProjC association provenance and REST work remain separately ordered under the existing readiness plan.
 
 No code, API implementation, schema, DDL, migration, database operation, test, backfill, compatibility runtime, cutover, deployment or PR merge is authorized by this document.
