@@ -159,7 +159,7 @@ Proposal submission/approval must preserve the exact immutable relationship revi
 | Publication sees proposal membership change after preflight | Re-read set under proposal lock; mismatch aborts and retries from preflight | No late unsorted association lock |
 | Withdrawal and re-link race | Withdrawal locks old row; re-link inserts new row | Old assertion remains pinned to old ID; new link is independent |
 | Product PC publishes a newer revision while ProjC publication runs | Exact historical membership proof remains valid; latest head can advance independently | Assertion may commit against exact historical revision; coverage reports superseded |
-| Product archive/suspend while publication runs | Revalidate Product/target policy under owner read port; Product lifecycle policy governs eligibility | No inference from mutable draft pointer; archived behavior follows WP-1 contract |
+| Product suspend/resume/archive while a new ProjC assertion is being published | **Owner policy unresolved:** WP-1 says Product PC publication requires `normal` and archived history remains readable, but does not decide whether ProjC may newly publish an assertion against an already-published historical target in each state. Define eligibility and the serialization point before implementation. | Do not infer ProjC assertion eligibility from the Product PC publication gate; WP-7 remains blocked until policy is explicit |
 | Transaction fails after acquiring some association locks | Entire transaction rolls back; all locks released | No partial assertion |
 | A reverse-order path takes Project/proposal lock then association lock | Prohibited; source audit and WP-6 race probe required | Must be removed before implementation readiness |
 
@@ -181,7 +181,7 @@ The baseline source facts are pinned to:
 - `crates/pm-application/src/product.rs` at `f040e94126f29132b48e8d1fde293a328c12ec42`;
 - `migrations/0047_product_link_withdraw.sql` blob `0307fc96b553151bdeb91098cd2f03927f988121`.
 
-This is a focused source review, not proof that every transaction path in the repository has been exhaustively audited. WP-6/WP-7 must perform a repository-wide lock-path inventory before implementation.
+This is a focused source review, not proof that every transaction path in the repository has been exhaustively audited. WP-6/WP-7 must perform a repository-wide lock-path inventory before implementation. In addition, the Product lifecycle eligibility ambiguity in §7 must be resolved by an explicit Owner policy, including whether a Product row lock or another serialization barrier is required to prevent a state transition racing the final ProjC publication check.
 
 ## 9. Failure mapping and retry policy
 
