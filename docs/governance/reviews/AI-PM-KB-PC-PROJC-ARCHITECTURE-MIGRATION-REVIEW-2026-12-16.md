@@ -84,6 +84,15 @@ The V1.1 retrieval technical baseline contains unique design decisions about pol
 
 **Remaining disposition:** `PARTIAL_MIGRATION`. Detailed RT/FUSION/ASSEMBLY mappings, SQL/Rust implementation specifics, current schema and migration verification, and current CI/test status remain source-local. The source taskbook's WP-5 completion and D-8 GATED statements are recorded as source claims, not freshly re-run evidence.
 
+### 4.7 PC-01B and ProjC detailed-model follow-up
+
+The seven PC-01B V1.2 split documents and the ProjC Object Registry Addendum V1.3 have now been reconciled against the current central Product-scoped PC boundary and later ProjC implementation evidence. See [PC-01B and ProjC Detailed Model Migration Review](AI-PM-PC-01B-PROJC-DETAILED-MODEL-MIGRATION-REVIEW-2026-12-16.md).
+
+- PC-01B's Project-scoped `project_id` model is superseded for PC target ownership by Owner decision PC-PROD-01. Compatible aggregate principles are retained in the central Product-scoped PC Data Model V1; PC-01B's physical DDL/table/FK plan is not adopted as a Product-scoped implementation design.
+- ProjC's Project-scoped taxonomy and authority model are rewritten in [ProjC Data Model and Governance Baseline V1](../../cognition/PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md).
+- The older ProjC audit claim of zero foreign keys and missing cognition-revision immutable protection is superseded by later migrations 0030/0035/0036/0037 and their dated implementation reports. This migration did not rerun tests or inspect production runtime.
+- PC↔ProjC `implements` endpoint reconciliation remains open because PC has an Owner-approved Product scope while the ProjC source registry predates that scope transition.
+
 ## 5. Migration disposition
 
 - **RETAIN_CENTRAL_BASELINE:** Existing central KB/PC/ProjC documents remain the canonical domain architecture destinations.
