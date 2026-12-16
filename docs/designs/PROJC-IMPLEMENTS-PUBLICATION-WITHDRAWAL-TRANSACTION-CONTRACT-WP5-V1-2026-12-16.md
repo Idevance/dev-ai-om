@@ -43,7 +43,7 @@ For any transaction that touches Product lifecycle state, Product–Project asso
 8. Audit and outbox writes
 ```
 
-Why Product rows precede Link rows: the pinned `product::create_product_link` path locks `core.product FOR UPDATE` before inserting into the partial-unique active-link index. A publication path that locks an existing Link first and then waits for the Product row can deadlock against a concurrent duplicate/re-link attempt holding the Product row while waiting on that Link's unique-index conflict. Product lifecycle changes and Product membership administration also lock the Product row first. Publication must therefore use the same Product→Link order.
+Why Product rows precede Link rows: the pinned `product::create_product_link` path locks `core.product FOR UPDATE` before inserting into the partial-unique active-link index. Product lifecycle changes and Product membership administration also lock the Product row first. Product→Link is therefore the source-aligned candidate order and lets publication serialize lifecycle eligibility before checking the exact Link. Static source review does **not** prove that a Link-first path deadlocks on the `ON CONFLICT DO NOTHING` index interaction; the exact PostgreSQL blocking behavior must be demonstrated or ruled out by the deterministic integration probe in WP-6.
 
 Rules:
 - Never acquire a Product row, Link row, Project advisory lock, proposal lock, approval lock, or other ProjC aggregate lock in an order that reverses the sequence above when the same transaction needs a later resource.
@@ -99,7 +99,7 @@ The publication transaction must not acquire a new association lock after the so
 
 ### 4.4 Final endpoint and publication revalidation
 
-While holding all association locks and the ProjC aggregate locks, revalidate every `implements` member:
+While holding all Product/Link locks and the ProjC aggregate locks, revalidate every `implements` member:
 
 - source is the exact Project-owned ProjC `repository_module` object/revision in the publishing Project;
 - target is the exact Product-owned PC `feature_module` object/revision identified by the persisted DomainRef;
@@ -131,7 +131,7 @@ The current source path in `crates/pm-application/src/product.rs` already:
 
 Required invariant:
 - Keep the exact Link row lock as the first lock in this operation; this withdrawal-only path does not acquire a Product row lock and must not add one after the Link lock.
-- Do not introduce a Project advisory lock or ProjC aggregate lock after it unless the operation genuinely needs those aggregates; if it does, acquire them only after the association row and follow the global order.
+- Do not introduce a Project advisory lock or ProjC aggregate lock after it unless the operation genuinely needs those aggregates; if it does, acquire them only after the Link row and follow the global order.
 - Keep soft withdrawal. Never physically delete the association row as part of this protocol.
 - Re-link remains a separate insert creating a new row ID; it must not update the withdrawn row or reuse its ID.
 
@@ -147,7 +147,7 @@ Draft creation is not formal publication, but it must persist the exact associat
 4. In the draft transaction, lock the Product row first, then the exact active Link row; revalidate the Product/Project/Link tuple and target revision.
 5. Insert relationship identity and immutable revision with both provenance anchors.
 6. Before transaction commit, verify the same Link remains active under its held row lock; if it was withdrawn before the lock was acquired, abort with `association_changed`.
-6. Drafts and proposals may outlive the association, but a later formal publication must fail if the pinned association is inactive.
+7. Drafts and proposals may outlive the association, but a later formal publication must fail if the pinned association is inactive.
 
 The implementation must follow Product→Link order for this short draft path. It must not acquire a Project aggregate lock and then wait for either row.
 
@@ -177,9 +177,13 @@ Static source inspection at the pinned AI-PM baseline establishes:
 |---|---|---|
 | `projc::publish` | Existing order is Project advisory → write-operation → proposal → approval; it does not lock/revalidate Product association rows. `confirmed_at` is currently captured before authorization and before the transaction/locks. | Change to Product→Link→Project advisory for proposals containing `implements`; revalidate immutable set after proposal lock; move `confirmed_at` capture to post-lock/post-revalidation `clock_timestamp()` in §4.5 |
 | `product::end_product_link` | Exact Link row is selected `FOR UPDATE`; no Product row lock is acquired | Keep this as a Link-only transaction; it must not add a Product lock after Link. Soft-withdrawal history remains. |
-| `product::create_product_link` | Locks `core.product FOR UPDATE` before inserting the Link under the partial-unique active-pair index | This is the reason mixed publication must lock Product before Link; preserve Product→Link order. New ID is independent. |
+| `product::create_product_link` | Locks `core.product FOR UPDATE` before inserting the Link under the partial-unique active-pair index (`ON CONFLICT DO NOTHING`) | Preserve Product→Link as the source-aligned order. Whether the unique-index interaction would block a Link-first publisher is not proven statically; WP-6 must test it against real PostgreSQL. |
 | ProjC relationship draft creation | Resolves endpoints and writes relationship identity/revision in one transaction; current resolver is not Product-PC typed and does not persist association provenance | Add WP-2 resolver + WP-3 anchors; short draft path must lock Product then Link and revalidate before any Project aggregate lock |
-| Proposal member mutation/submission | Must be checked against the exact implementation baseline before coding; this draft does not claim all such paths were exhaustively traced | WP-6/WP-7 source audit must enumerate each write path and enforce the global order if it touches association rows |
+| `projc::update_proposal_draft` | Locks the proposal row `FOR UPDATE`, normalizes candidate members, then deletes/reinserts `proposal_member`; it currently has no Product/Link lock because the current schema has no provenance anchors | For `implements` members, preflight candidate Product/Link IDs before the transaction; acquire sorted Product→Link locks before proposal `FOR UPDATE`; revalidate the candidate set under the proposal lock. This is a required source change before readiness. |
+| `projc::submit/decide/withdraw/expire` | Proposal/approval locks only; they do not mutate Product/Link rows | Preserve current path; no Product/Link locks are needed if immutable member pins remain unchanged. |
+| `product::set_product_lifecycle` / `apply_member_change` | Product row `FOR UPDATE` precedes Product status/member changes | Product→Link order is consistent with these Product administration paths. |
+| `task_products::add_task_product` / `product::assert_product_active` | Locks Product row before creating a Task–Product link; Run claim path locks Project/Run/Task then Product | No current cycle with ProjC path because ProjC does not acquire Run/Task row locks; include regression coverage for lifecycle serialization. |
+| `analysis_report::close_report` | Locks report row and invokes `publish_version` through a separate pool transaction; later withdraws pending proposals in the outer transaction | WP-7 must retain this cross-transaction boundary in the deadlock review; no reverse Product/Link acquisition was found in the inspected path. |
 
 The baseline source facts are pinned to:
 - `crates/pm-application/src/projc/publish.rs` blob `346a2a1ca659ddd5ae4eb838fc66bab82944a114`;
@@ -187,7 +191,7 @@ The baseline source facts are pinned to:
 - `crates/pm-application/src/product.rs` at `f040e94126f29132b48e8d1fde293a328c12ec42`;
 - `migrations/0047_product_link_withdraw.sql` blob `0307fc96b553151bdeb91098cd2f03927f988121`.
 
-This is a focused source review, not proof that every transaction path in the repository has been exhaustively audited. WP-6/WP-7 must perform a repository-wide lock-path inventory before implementation. In addition, the Product lifecycle eligibility ambiguity in §7 must be resolved by an explicit Owner policy, the candidate serialization barrier is the Product row lock acquired before Link; Owner must still decide which Product states permit a new assertion.
+The source inventory now covers the relevant production entry points found by repository code search at the pinned baseline. It remains a static review: PostgreSQL unique-index wait behavior and the complete mixed-transaction graph still require deterministic integration evidence. WP-7 must finish that evidence review before implementation readiness. In addition, the Product lifecycle eligibility ambiguity in §7 must be resolved by an explicit Owner policy, the candidate serialization barrier is the Product row lock acquired before Link; Owner must still decide which Product states permit a new assertion.
 
 ## 9. Failure mapping and retry policy
 
@@ -206,15 +210,15 @@ This is a focused source review, not proof that every transaction path in the re
 3. Product link creation and ProjC publication for the same Product/Project pair race; Product→Link ordering prevents a unique-index/row-lock cycle.
 4. Product lifecycle transition and ProjC publication race; Product row lock serializes final eligibility check against status change.
 5. Publication references multiple Products/Links in opposite proposal order; both transactions lock sorted Product IDs then sorted Link IDs and do not deadlock.
-6. Association/Product set changes between preflight and proposal lock; transaction aborts/retries without acquiring a late lock.
-5. Draft created, association withdrawn, publication rejected.
-6. Draft created, association withdrawn and re-linked with a new ID; old proposal rejected and new assertion requires a new draft.
-7. Product PC target revision is historically published but no longer latest; publication allowed and coverage superseded.
-8. Product PC target revision is draft-only; publication rejected.
-9. Hash mismatch for target revision/Product/link anchor; publication rejected.
-10. Existing ProjC publication without `implements` members retains current lock behavior and does not acquire unrelated association locks.
-11. Reverse-order transaction path is detected by source audit/test and blocked before implementation readiness.
-12. All failed transactions leave no published version membership, no outbox event and no formal assertion timestamp.
+6. Product/Link set changes between preflight and proposal lock; transaction aborts/retries without acquiring a late lock.
+7. Draft created, Link withdrawn, publication rejected.
+8. Draft created, Link withdrawn and re-linked with a new ID; old proposal rejected and new assertion requires a new draft.
+9. Product PC target revision is historically published but no longer latest; publication allowed and coverage superseded.
+10. Product PC target revision is draft-only; publication rejected.
+11. Hash mismatch for target revision/Product/Link anchor; publication rejected.
+12. Existing ProjC publication without `implements` members retains current lock behavior and does not acquire unrelated Product/Link locks.
+13. Reverse-order transaction path is detected by source audit/test and blocked before implementation readiness.
+14. All failed transactions leave no published version membership, no outbox event and no formal assertion timestamp.
 
 ## 11. Design boundary and next step
 
