@@ -325,16 +325,19 @@ After a Project branch has been successfully integrated into the unified main br
 
 The integrated commits remain reachable from the unified main branch; deleting the temporary branch does not delete integrated history. Do not delete a branch or Worktree when integration failed, its result was not durably recorded, or the Worktree contains uncommitted work. Cleanup failure is an operational cleanup issue and must not reverse a successful integration or change the CUT's already-established result; cleanup can be retried.
 
-### 16.3 Unified Read Worktree and synchronization
+### 16.3 Shared Read Worktree pool and synchronization
 
-- The unified repository has exactly one shared Read Worktree for KB, PC and ProjC.
-- KB and PC queries and all ProjC Project queries read from this same Read Worktree.
-- No per-Project Read Worktrees are created. Project-specific Write Worktrees are write-side isolation only.
-- Readers see only the integrated unified main-branch state. They do not read temporary Project branches or unintegrated commits.
-- One Sync Worker checks the latest integrated main-branch commit SHA every minute. If the Read Worktree HEAD differs, it synchronizes directly to the latest exact SHA; it does not need to replay every intermediate commit.
-- If multiple integrations occur between syncs, the Read Worktree may jump directly to the newest integrated SHA.
-- Synchronization failure is retried on the next interval and does not roll back successful integration or block CUT processing.
-- Read consistency is intentionally eventual. Queries may observe the previous integrated snapshot while synchronization is pending; no reader pinning, double-buffer Worktrees, atomic directory swaps, leases or query-drain coordination are required.
+- The unified repository may have multiple Read Worktrees. Their count is not fixed and may grow or shrink with query capacity needs.
+- Read Worktrees are shared read resources for KB, PC and all ProjC Projects; they are not partitioned by Project.
+- Each Read Worktree is an independent directory. Query instances may share a Read Worktree, and different query instances may use different Read Worktrees.
+- Read Worktrees are read-only for query instances and do not create commits. They must not modify cognition content.
+- Read Worktrees follow only the integrated unified main-branch state. They never serve temporary Project branches or unintegrated commits.
+- Read Worktrees use detached HEAD so multiple Worktrees can point at the same integrated commit without competing to check out the same local branch.
+- A shared Sync Worker checks the latest integrated main-branch commit SHA every minute and synchronizes each managed Read Worktree directly to that exact SHA when it differs. It does not need to replay every intermediate commit.
+- If multiple integrations occur between syncs, each Read Worktree may jump directly to the newest integrated SHA.
+- Synchronization failure for one Read Worktree is retried on the next interval and does not block synchronization of other Read Worktrees, roll back successful integration, or block CUT processing.
+- Read consistency is intentionally eventual. Different Read Worktrees may temporarily serve different integrated snapshots while synchronization is pending; no reader pinning, double-buffer Worktrees, atomic directory swaps, leases or query-drain coordination are required.
+- Read Worktrees may be added or removed according to operational query capacity needs. Removing one must not affect canonical Git history or any Write Worktree.
 
 
 This decision supersedes the earlier open question about Git repository topology in Section 11. The exact credentials and controlled write mechanism remain open.
@@ -343,4 +346,4 @@ This decision supersedes the earlier open question about Git repository topology
 
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
 - 2026-12-16: Owner confirmed Project branch deletion after successful integration and lazy Write Worktree removal when the Project has no pending work or uncommitted changes; future work recreates it from the current main branch.
-- 2026-12-16: Owner confirmed exactly one shared Read Worktree for KB/PC/ProjC, with all queries reading integrated main-branch content and one-minute latest-SHA synchronization.
+- 2026-12-16: Owner confirmed a scalable shared Read Worktree pool for KB/PC/ProjC, with detached-HEAD readers following integrated main-branch content and one-minute latest-SHA synchronization.
