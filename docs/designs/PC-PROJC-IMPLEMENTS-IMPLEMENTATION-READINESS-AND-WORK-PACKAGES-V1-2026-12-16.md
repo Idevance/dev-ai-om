@@ -71,7 +71,7 @@ These are design/source-review findings only. No business code, schema, migratio
 - The current physical `pc.*` implementation is project-scoped and must be treated as ProjC; Product Cognition remains a separate Product-owned model (provisionally `pcprod.*` under P-1).
 - See the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
 
-**WP-0, WP-1 and WP-3 are Owner-approved design-only. WP-2 is DESIGN-COMPLETE (2026-12-16; design only).** WP-2 R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05's public error envelope and final HTTP mapping are specified in the WP-4 draft. WP-4 and WP-5 are design drafts pending Owner review. No DDL or implementation is authorized.
+**For the ProjC implements workstream, WP-0/WP-1/WP-3 remain design-only and WP-2 is DESIGN-COMPLETE (2026-12-16; design only).** WP-2 R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05's public error envelope and final HTTP mapping are specified in the WP-4 draft. WP-4 and WP-5 are design drafts pending Owner review. The separate Product PC WP-1 implementation authorization is recorded in §1F and does not authorize ProjC WP-3 D1–D5 or migration.
 
 ## 3. Ordered work packages
 
@@ -88,7 +88,7 @@ These are design/source-review findings only. No business code, schema, migratio
 
 ## 4. Implementation sequencing after readiness approval
 
-Only after WP-7 passes and the Owner separately authorizes implementation:
+The following sequence governs the **ProjC WP-3…WP-7 workstream** only; Product PC WP-1 implementation proceeds under the separate authorization in §1F. Only after WP-7 passes and the Owner separately authorizes the ProjC implementation:
 
 1. Product PC schema and migration foundation.
 2. Product PC publication/version read port and registry routing.
@@ -119,7 +119,7 @@ The exact order may be adjusted only after the detailed PC-P physical design exp
 
 ## 6. Explicit authorization boundary
 
-The approvals D-1…D-5 and P-1…P-5, plus WP-0, WP-1 and WP-3 Owner approvals, authorize logical and physical/API **design only**. WP-0, WP-1 and WP-3 are Owner-approved design packages; WP-2 is design-complete; WP-4 and WP-5 remain Owner-review drafts. None of these approvals authorize implementation. They do not authorize:
+This section governs the **ProjC implements WP-3…WP-7 workstream**. The approvals D-1…D-5 and P-1…P-5, plus the WP-0/WP-1/WP-3 design approvals, authorize that workstream's logical and physical/API design only. They do not authorize ProjC implementation. Product PC WP-1 has a separate, bounded implementation authorization recorded in §1F. For the ProjC workstream, the following remain unauthorized:
 - Rust/application/API implementation;
 - SQL schema or migration changes;
 - database operations or runtime mutation;
