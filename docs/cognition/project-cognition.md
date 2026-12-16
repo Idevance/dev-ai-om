@@ -4,6 +4,8 @@
 - Canonical implementation domain: `projc.*`
 - Source review baseline: [Idevance/ai-pm master](https://github.com/Idevance/ai-pm/tree/f040e94126f29132b48e8d1fde293a328c12ec42) (documentation/source inspection baseline; not a fresh runtime or CI verification).
 
+> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+
 ## Purpose
 
 Project Cognition captures the technical reality and structure of a particular project and its repositories. It helps agents understand the codebase environment before proposing requirements, architecture, implementation tasks or changes.
