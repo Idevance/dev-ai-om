@@ -6,7 +6,7 @@
 - Source baseline reviewed: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Logical decisions: D-1 through D-5 approved
 - Physical/API direction: P-1 through P-5 approved
-- P4-03 §2.4 DomainRef L2 identifier: option α approved narrowly; `pc_product` = PC-P and `pc` = PC-J
+- Canonical Cognition domains: `pc` = Product Cognition and `projc` = Project Cognition; the former option-α mapping is superseded
 - Related records:
   - [Endpoint Closure Contract](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)
   - [Logical Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)
@@ -24,7 +24,7 @@
 
 - Logical endpoint closure D-1…D-5.
 - Physical/API direction P-1…P-5:
-  - Product PC uses a separate physical namespace (provisionally `pcprod.*`); existing `pc.*` remains Project-scoped PC-J/legacy.
+  - Product PC uses a separate physical namespace (provisionally `pcprod.*`); existing `pc.*` is currently Project-scoped implementation and therefore belongs to ProjC; it must not be reinterpreted as Product Cognition.
   - Published-version membership proves exact historical publication; latest published Product version determines current head.
   - `target_product_id` and `product_project_link_id` are server-derived, persisted provenance anchors.
   - Project-scoped relationship list/create/detail routes are added without bypassing ProjC human approval/publication.
@@ -37,16 +37,18 @@
 3. **Association DDL details remain to be specified:** candidate key, composite FKs, nullable/type CHECK, partial uniqueness, hash canonicalization and immutable revision trigger behavior.
 4. **REST wire schemas remain to be frozen:** request/response envelopes, pagination, filters, conflict categories and non-disclosure behavior.
 5. **Transaction protocol needs complete deadlock review:** every transaction path touching both association rows and ProjC aggregates must follow the global lock order.
-6. **P4-03 DR-02 remains open beyond this narrow decision.** The DomainRef L2 identifier choice is closed, but the complete three-family taxonomy/identity model, all `allowed_scopes` / `default_scope` assignments, identity-creation routing and remaining DR-02 subjects still require design and approval.
+6. **P4-03 DR-02 remains open beyond this narrow decision.** The DomainRef L2 identifier choice is closed, but the complete two-domain PC / ProjC taxonomy and identity model, all `allowed_scopes` / `default_scope` assignments, identity-creation routing and remaining DR-02 subjects still require design and approval.
 
 ## 2. Approved DomainRef decision and next design step
 
-**P4-03 §2.4 option α is approved for the L2 DomainRef protocol identifier only.**
+**Canonical domain naming is now Owner-directed and supersedes the earlier option-α decision.**
 
-- `pc_product` identifies Product-scoped PC-P.
-- `pc` retains Project-scoped PC-J semantics.
-- DomainRef's existing four-field structure remains unchanged; the registry adds a distinct protocol value.
-- This narrow decision does not approve the full P4-03 DR-02 package. See the [Owner Decision Record](../governance/decisions/PC-PROJC-P4-03-DOMAINREF-PROTOCOL-IDENTIFIER-OWNER-DECISION-RECORD-2026-12-16.md).
+- `pc` identifies Product Cognition, Product-scoped.
+- `projc` identifies Project Cognition, Project-scoped.
+- There are exactly two Cognition domains; PC-J is not a third family.
+- DomainRef's existing four-field structure remains unchanged.
+- The current physical `pc.*` implementation is project-scoped and must be treated as ProjC; Product Cognition remains a separate Product-owned model (provisionally `pcprod.*` under P-1).
+- See the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
 
 **Next step: execute WP-0 as a design-only task** — complete the Product PC detailed logical model, reconcile the remaining P4-03 DR-02 subjects, and prepare a separate Owner approval package. Do not start physical DDL or implementation until that logical model is approved.
 
@@ -54,7 +56,7 @@
 
 | WP | Work package | Depends on | Deliverable / exit criteria |
 |---|---|---|---|
-| WP-0 | Complete detailed Product PC logical model and reconcile remaining P4-03 DR-02 subjects | Approved narrow DomainRef α decision; remaining Owner decisions | Complete PC-P logical model; reconciled L1/L2/L3 mapping; PC-J compatibility boundary; explicit open-decision register |
+| WP-0 | Complete detailed Product PC logical model and reconcile remaining P4-03 DR-02 subjects | Approved PC / ProjC domain naming decision; remaining Owner decisions | Complete Product Cognition logical model; reconciled L1/L2/L3 mapping; ProjC ownership boundary; explicit open-decision register |
 | WP-1 | Product PC physical schema design | WP-0 | Exact tables, owner FKs, candidate keys, indexes, publication/version membership, lifecycle and immutability contract; no DDL execution |
 | WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | Resolve exact object + exact revision + Product owner; historical-published eligibility; latest-published head; non-disclosure and error mapping |
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | Exact columns, composite candidate key/FKs, CHECKs, implements uniqueness, hash fields and immutable revision protections |
@@ -74,7 +76,7 @@ Only after WP-7 passes and the Owner separately authorizes implementation:
 5. Publication-time association lock and endpoint revalidation.
 6. REST list/create/detail surface.
 7. Derived coverage read model and audit/outbox integration.
-8. Migration-free compatibility verification against existing PC-J and ProjC paths.
+8. Pre-release naming/registry consistency verification across Product Cognition and ProjC paths.
 9. Full concurrency, authorization, rollback, idempotency and regression tests.
 
 The exact order may be adjusted only after the detailed PC-P physical design exposes its migration dependencies.
@@ -84,7 +86,7 @@ The exact order may be adjusted only after the detailed PC-P physical design exp
 | Risk | Control / required evidence |
 |---|---|
 | Legacy `pc.*` accidentally treated as Product authority | Typed PC-P resolver must route only to Product namespace; negative test for Project-scoped PC target |
-| PC-P/PC-J reference collision | DR-02 decision and registry uniqueness proof |
+| PC / ProjC reference identity collision | DR-02 decision and registry uniqueness proof |
 | Product owner data leakage | Independent Product visibility check; indistinguishable inaccessible/not-found response |
 | Caller forges Product or association ID | Derive both server-side from resolved target and exact active link |
 | Link withdrawn between draft and publication | Revalidate under association row lock at publication |
