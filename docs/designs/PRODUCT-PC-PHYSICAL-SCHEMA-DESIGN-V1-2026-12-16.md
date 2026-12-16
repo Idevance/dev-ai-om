@@ -300,14 +300,14 @@ This checklist is a design review list; no DDL or executable test has been run.
 | ID | Open item | Required closure |
 |---|---|---|
 | P1-01 | Exact `core.product` PK/candidate key and tenant composite FK | **CLOSED by source review:** `core.product.id` is PK; migration 0063 adds `uq_product_tenant_id UNIQUE (tenant_id, id)`. Use `(tenant_id, product_id) → core.product(tenant_id, id)` for Product owner FKs. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, `migrations/0063_team_project_ownership.sql` blob `9aa154f7efa2ee980b3b0c63d05494199dc0bb8c`. |
-| P1-02 | Product publication lock and lock order | Choose Product row/advisory lock strategy and reconcile Team/Product lifecycle locks |
-| P1-03 | Team membership race barrier | Define membership revocation vs approval/publication serialization |
+| P1-02 | Product publication lock and lock order | **CLOSED — design contract:** owning Team row shared membership barrier, then Product row per-Product publication/lifecycle mutex; no Product advisory lock required. See §15.1. |
+| P1-03 | Team membership race barrier | **CLOSED — design contract:** publication locks core.team FOR SHARE and approving core.team_member / core.principal FOR SHARE; managed membership changes lock Team FOR UPDATE, principal activation changes update the principal row. See §15.1. |
 | P1-04 | Git/PostgreSQL content authority | Reconcile existing PCGIT content authority and failure recovery; no assumption that DB/Git is authoritative |
-| P1-05 | Exact object type registry | Approve stable type keys, singleton constraints and page/interaction/domain_object classifications |
+| P1-05 | Exact object type registry | **CLOSED — initial V1 registry:** preserve the 14 Product semantic type keys and governance defaults; Product Profile and Product Vision are Product singletons. Customer-facing page / interaction / domain_object belong to PC; project implementation structures belong to ProjC. See §15.3. |
 | P1-06 | Product lifecycle states | **Partially closed by source contract:** Product states are `normal`, `suspended`, `resuming`, `archived`; archived has no ordinary restore path. Product PC publication must be blocked unless Product is `normal`; history remains readable and immutable when archived. No physical Product delete/purge is specified here; retention/purge remains a separate policy. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, migration `0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` and `crates/pm-application/src/product.rs` blob `a52a749c68914810737f39af366c625cf2eab757`. |
-| P1-07 | Approval and publication receipt cardinality | Define resubmission/rejection cycles, retry/idempotency scope and uniqueness |
+| P1-07 | Approval and publication receipt cardinality | **CLOSED — design contract:** one terminal approval decision per submitted proposal; rejection/withdrawal/expiry is terminal and retry requires a new proposal; at most one successful version/receipt per proposal; server-derived idempotency key and request fingerprint. See §15.2. |
 | P1-08 | Index/query plan | Map indexes to actual resolver, latest-version, member expansion, proposal and retrieval queries |
-| P1-09 | Shared audit/outbox owner | Identify existing platform event tables/ports and transactional insertion contract |
+| P1-09 | Shared audit/outbox owner | **PARTIALLY CLOSED:** reuse governance.tenant_audit_log and integration.outbox_event; migration 0016 permits projectless rows and append_team supplies explicit tenant scope. Current worker event model still requires non-null project_id and current PC version handler requires Project notification context; runtime adaptation remains required. See §15.4. |
 | P1-10 | Document table necessity | Decide whether document metadata tables are needed or object revisions directly bind the authoritative content store |
 
 ## 13. Source evidence reviewed
@@ -326,7 +326,113 @@ Read-only source review at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12e
 
 This is static repository evidence only. No database was queried and no source code was modified.
 
-## 14. Work package boundary and next step
+## 15. WP-1 evidence-backed closure pass (2026-12-16)
+
+This section records the physical design contract after read-only review of the pinned AI-PM baseline. It supersedes earlier open-ended wording in §§6 and 12 where the same subjects are addressed. It does not authorize implementation.
+
+### 15.1 Product publication and Team-membership concurrency
+
+**Chosen lock strategy: row locks, not a Product advisory lock.**
+
+Global lock order:
+1. Owning core.team row FOR SHARE.
+2. Approving core.team_member and core.principal rows FOR SHARE.
+3. Product core.product row FOR UPDATE.
+4. Product write-operation/idempotency row.
+5. Proposal row FOR UPDATE.
+6. Approval row FOR UPDATE.
+7. Version/member rows, then audit and outbox inserts.
+
+Rationale and evidence:
+- repo_team_members.rs locks the owning core.team row FOR UPDATE before adding, changing or removing Team Member rows. Product PC publication's FOR SHARE on that same Team row is compatible with other Product publications, but conflicts with membership changes. It creates a deterministic membership revocation barrier without serializing unrelated Products in the same Team.
+- repo_platform_ops.rs::set_principal_active updates core.principal.is_active. Publication locks the approving principal row FOR SHARE, so a concurrent deactivation has a deterministic winner.
+- product.rs::set_product_lifecycle already locks core.product FOR UPDATE. Product PC publication uses the same Product row as the per-Product serialization mutex, so publication and Product lifecycle transitions cannot pass each other.
+- After the initial Product lookup identifies its Team, publication locks Team → membership/principal → Product, then rechecks the Product (tenant_id, team_id) anchor and status='normal' under the Product row lock.
+- If membership revocation wins the Team lock first, publication observes the member as absent and rejects. If publication wins the Team share lock first, revocation waits until publication commits. Principal deactivation follows the same rule through the principal row lock.
+- Product lifecycle transitions lock Product but do not subsequently acquire Team, so they do not introduce a reverse Product → Team lock cycle. Product membership operations lock Product and only read Team membership; they do not lock the Team row.
+- The existing Product team_id has no transfer API in the pinned baseline. If a Product-Team transfer command is introduced later, it must use the same Team → Product lock order and revalidate ownership.
+
+This is a design-level closure for P1-02/P1-03. It is not a claim that Product PC code, transaction isolation, or concurrency tests have been implemented. The contract assumes all managed Team membership mutations continue to take the Team-row FOR UPDATE lock; direct out-of-band DML is not an authorized write path.
+
+### 15.2 Approval, proposal and publication cardinality
+
+V1 cardinality:
+- Submission freezes proposal member rows, canonical content hash and expected Product version.
+- Each submitted proposal has exactly one approval-decision row, unique on (tenant_id, product_id, proposal_id).
+- Approval is one-way: pending → approved | rejected. Replaying the same decision is idempotent; attempting the opposite decision after a terminal decision returns conflict.
+- rejected, withdrawn and expired proposals are terminal. Changed content or a new attempt after rejection requires a new proposal and a new approval row.
+- A proposal can produce at most one successful Product version. Add unique constraints for (tenant_id, product_id, source_proposal_id) on the successful version/receipt relationship.
+- The publication idempotency key is server-derived as pcprod-publish:{proposal_id}; the caller cannot choose it. The write-operation row binds the key to a canonical request fingerprint containing proposal hash and expected Product version.
+- Same key + same fingerprint + completed result returns the original receipt. Same key + different fingerprint returns 409 Conflict.
+- A deterministic stale-version failure is committed as a terminal failed proposal/operation outcome; retry requires a new proposal. A transient database/connection failure rolls back the transaction and can be retried with the same key.
+- A publication receipt is unique by (tenant_id, product_id, proposal_id) and (tenant_id, product_id, idempotency_key), and references exactly one committed version.
+
+This closes P1-07 as a physical design contract. Exact SQL constraints and state-machine triggers remain DDL work for a separately authorized implementation phase.
+
+### 15.3 Initial Product PC object type registry
+
+Preserve the existing Product Cognition 14-key taxonomy as the initial pcprod.object_type registry. The current source taxonomy provides the governance defaults below; the Product aggregate replaces the former per-Project singleton scope.
+
+| Layer | Stable type key(s) | Default governance | Singleton |
+|---|---|---|---|
+| L1 Product identity/direction | product_profile | L1 | Yes — one active object per Product |
+| L1 Product identity/direction | product_vision | L2 | Yes — one active object per Product |
+| L2 Product structure | business_domain, business_capability, feature_module, feature | L1; deprecate/merge requires L2 | No |
+| L3 Product use and behavior | actor, scenario, business_process, page, interaction | L1; business_process lifecycle/state transitions require L2 | No |
+| L4 Product business semantics | domain_object, business_rule | L1; business_rule lifecycle requires L2 | No |
+| L5 Product decisions | product_decision | L2 | No |
+
+Classification rule:
+- page, interaction and domain_object are Product PC only when they describe the customer-facing/product semantic model.
+- Repository pages, source files, code routes, UI implementation components and other project-local engineering artifacts belong to ProjC. Similar display names do not make them PC objects.
+- Existing ProjC type keys remain a separate registry: repository, tech_stack, repository_module. ProjC remains project-keyed and has no Product Profile/Vision singleton.
+- The type dictionary is a controlled schema registry, not a user-extensible runtime taxonomy. Additions or semantic reclassification require a central design change and synchronized type/constraint review.
+
+This closes P1-05 for the initial V1 registry. It does not freeze future type additions or the full PC-to-PC relationship type catalogue.
+
+### 15.4 Audit and outbox ownership
+
+**Audit:** reuse governance.tenant_audit_log in the Product publication transaction. It already carries tenant_id, actor identity, action, target_type and target_id. Product PC audit rows use a Product PC target type and include product_id, proposal/version IDs and content hash in structured data. Do not create a duplicate Product PC audit table.
+
+**Outbox physical capacity:** migration 0016_docproc_domain.sql made integration.outbox_event.project_id nullable for projectless Team-level events. pm-application::outbox::append_team inserts project_id=NULL with explicit tenant_id; the existing table's (tenant_id, idempotency_key) uniqueness is suitable for tenant-isolated event deduplication.
+
+**Current runtime blocker:** pm-infrastructure::outbox::ClaimedOutboxEvent.project_id is currently a non-null Uuid, and claim() decodes the nullable database column as a non-null UUID. The current PcVersionPublishedHandler also passes event.project_id to a Project-scoped notification helper. Thus the existing database can store a projectless Product event, but the current worker cannot safely claim and consume it.
+
+Required future runtime adaptation before Product PC events are enabled:
+- represent ClaimedOutboxEvent.project_id as Option<Uuid> and carry tenant_id explicitly;
+- provide a Product-aware/tenant-scoped append adapter using the Product's server-resolved tenant anchor (do not infer a Project);
+- consume Product version events using product_id, version DomainRef and snapshot hash;
+- do not create a Project notification for a Product event. If Product notifications are required, design a Product-scoped notification contract separately;
+- keep event append atomic with version, members, receipt and audit; consumer idempotency is keyed by immutable version ID.
+
+P1-09 is therefore partially closed, not fully closed: physical table/audit ownership is identified, but worker/runtime event adaptation remains a required dependency. No new outbox table or second audit ledger is proposed.
+
+### 15.5 Additional source facts and remaining open items
+
+- Existing Product membership is a separate responsibility roster (core.product_member); Team-wide access is determined by active human Team membership, not Product Member membership. Product Member roles must not become a PC read/approval ACL.
+- The existing PC implementation stores document revision content in PostgreSQL; git_commit_sha is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact, not a final decision on Product PC V1 content authority. P1-04 remains open pending explicit choice of PostgreSQL authority vs Git authority and failure/reconciliation semantics.
+- P1-06 remains partially closed: Product publication requires status='normal'; archived history remains immutable/readable. Legal retention/purge policy is separate.
+- P1-08 remains open: candidate indexes must be mapped to actual resolver, latest-version, membership expansion, proposal, evidence and retrieval query plans.
+- P1-10 remains open: confirm whether Product PC retains separate document identity/revision metadata tables or directly binds object revisions to the authoritative content store. This depends on P1-04.
+
+Read-only evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42:
+| Source | Blob SHA | Evidence used |
+|---|---|---|
+| crates/pm-infrastructure/src/repo_team_members.rs | cbd9fcc0db01438aa3818623c695bc181feaea01 | Team row FOR UPDATE serializes managed membership changes |
+| crates/pm-infrastructure/src/repo_platform_ops.rs | ddff79a5f089d2dc2095f43aa52146fb33bc10aa | Principal activation/deactivation updates core.principal.is_active |
+| crates/pm-application/src/product.rs | a52a749c68914810737f39af366c625cf2eab757 | Product lifecycle uses core.product FOR UPDATE; Product/Team access semantics |
+| crates/pm-application/src/pc/publish.rs | f82d3f8f773a6b973d7c620478e2f4344bf01359 | Existing proposal publication idempotency and publish transaction pattern |
+| crates/pm-application/src/pc/proposal.rs | 601eb717b1ada84d892eba529f50543d7cc75b97 | Existing one-pending-approval and terminal decision pattern |
+| crates/pm-application/src/outbox.rs | e00ef3caebfccb54dc6f8d00ebbd0e5413270a2e | append_team, explicit tenant-scoped projectless outbox append |
+| crates/pm-infrastructure/src/outbox.rs | b15f9e990ec9eab658734da0bed72ff208954375 | Claimed event currently requires non-null project_id; claim decoder has non-null UUID |
+| crates/pm-infrastructure/src/kb_pc_handlers.rs | ae876d861d3c4481ecb84ef5ec759e4fe102a1d5 | Current PC version handler uses project-scoped notification |
+| migrations/0016_docproc_domain.sql | 5a1691b3f3d52c18c619b8f70e2112f8f3d189a9 | integration.outbox_event.project_id made nullable |
+| docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md | 4d72ba17808e1f64d825ae5e86f2bedc59cd43db | 14 Product type keys, layers, governance defaults and singleton semantics |
+| migrations/0025_projc_domain_bootstrap.sql | c7bd67fadc21efe49bd4ff8456425021d553e591 | ProjC initial type registry is repository/tech_stack/repository_module |
+
+This evidence is static repository content only. No database was queried; no code, schema, migration, test or runtime was changed.
+
+## 16. Work package boundary and next step
 
 WP-1 is not complete until P1-01…P1-10 are resolved, the composite key/FK matrix is reviewed against the authoritative schema, and the physical contract is internally consistent.
 
