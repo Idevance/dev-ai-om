@@ -70,25 +70,27 @@ Preflight results are hints only. No eligibility decision is final until revalid
    - row exists;
    - `tenant_id` matches the ProjC relationship revision;
    - `project_id` matches the publishing Project;
-   - `product_id` matches `target_product_id`;
-   - `withdrawn_at IS NULL`.
-4. If any row is absent, mismatched or withdrawn, abort with `association_changed` / conflict. Do not expose which cross-tenant Product or association exists.
+   - `product_id` matches `target_product_id`.
+4. Do not reject `withdrawn_at IS NOT NULL` yet. The completed-operation replay check must run first; an already committed publication remains idempotently replayable after a later association withdrawal.
+5. If any row is absent or its owner tuple mismatches, abort with `association_changed` / conflict. Do not expose which cross-tenant Product or association exists.
 
 The composite FK from WP-3 makes persisted owner tuple mismatch impossible for valid rows, but the application still verifies the complete tuple as a defense-in-depth invariant.
 
 ### 4.3 Continue existing ProjC lock sequence
 
-Only after all association rows are locked and validated:
+Only after all association rows are locked:
 
 1. Acquire the existing Project advisory lock.
 2. Acquire/replay-check the existing write-operation/idempotency key using its current semantics.
-3. Lock the proposal row `FOR UPDATE`.
+3. If the operation is already `completed`, verify its stored fingerprint against the original committed proposal/version and return the original publication receipt. This replay path must succeed even if the association has since been withdrawn; it does not create a new assertion and must not re-run current eligibility.
+4. For a new or non-completed operation, validate that every locked association row still has `withdrawn_at IS NULL`; if not, abort with `association_changed`.
+5. Lock the proposal row `FOR UPDATE`.
 4. Lock the approval row `FOR UPDATE`.
 5. Re-read the proposal's immutable member set and recompute its canonical proposal hash.
 6. Prove the final member set and its association ID set exactly equal the preflight set. If changed, abort; do not lock newly discovered association rows out of order. Retry the whole transaction from preflight.
 7. Continue the existing ProjC version publication checks and writes.
 
-The publication transaction must not acquire a new association lock after step 3. Any changed set requires rollback and a fresh sorted-lock attempt.
+The publication transaction must not acquire a new association lock after the sorted association-lock phase. Any changed set requires rollback and a fresh sorted-lock attempt.
 
 ### 4.4 Final endpoint and publication revalidation
 
@@ -183,7 +185,8 @@ This is a focused source review, not proof that every transaction path in the re
 
 ## 9. Failure mapping and retry policy
 
-- Association missing/withdrawn/mismatched after lock: abort with stable conflict `association_changed`; do not retry automatically because caller intent may now be stale.
+- Association missing or owner-tuple mismatched after lock: abort with stable conflict `association_changed`; do not retry automatically because caller intent may now be stale.
+- Association withdrawn after a previously completed publication: return the original completed receipt on a same-fingerprint idempotent replay; do not treat historical replay as a new publication attempt. A new/non-completed publication against the withdrawn link fails with `association_changed`.
 - Proposal member set differs from preflight: rollback and retry the whole transaction a bounded number of times; if it remains unstable, return `proposal_changed`.
 - Existing version/CAS conflict: preserve existing ProjC conflict behavior.
 - Deadlock detected / serialization failure / lock timeout: rollback; bounded retry only where existing write-operation semantics guarantee safe replay. Otherwise return retryable `transaction_conflict`.
