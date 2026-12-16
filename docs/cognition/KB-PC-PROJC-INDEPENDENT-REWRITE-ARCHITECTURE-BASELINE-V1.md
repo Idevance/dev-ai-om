@@ -330,3 +330,4 @@ This decision supersedes the earlier open question about Git repository topology
 ## 17. Change history
 
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
+- 2026-12-16: Owner confirmed Project branch deletion after successful integration and lazy Write Worktree removal when the Project has no pending work or uncommitted changes; future work recreates it from the current main branch.
