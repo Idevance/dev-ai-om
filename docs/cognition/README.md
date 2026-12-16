@@ -1,4 +1,4 @@
-# AI-PM Cognition System
+# Idevance Cognition System
 
 - Status: **Proposed baseline / documentation consolidation in progress**
 - Owner: AI-PM product governance
