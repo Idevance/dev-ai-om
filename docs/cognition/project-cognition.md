@@ -2,7 +2,7 @@
 
 - Status: **Existing technical cognition domain documented; known model constraints recorded**
 - Canonical implementation domain: `projc.*`
-- Source baseline: [AI-PM current source](https://github.com/luqizheng/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
+- Source review baseline: [Idevance/ai-pm master](https://github.com/Idevance/ai-pm/tree/f040e94126f29132b48e8d1fde293a328c12ec42) (documentation/source inspection baseline; not a fresh runtime or CI verification).
 
 ## Purpose
 
@@ -15,22 +15,23 @@ Project Cognition captures the technical reality and structure of a particular p
 
 ## Current object model
 
-The cited implementation audit identifies three ProjC object types:
+The frozen ProjC object taxonomy contains three Project-scoped types:
 
 - `repository` — repository identity and repository-level facts.
 - `tech_stack` — languages, frameworks, runtimes, infrastructure and technology choices.
 - `repository_module` — modules/components within a repository.
 
-A repository module is not a Product Cognition `feature_module`. They represent different concepts and may be linked through an explicit typed relationship.
+A repository module is not a Product Cognition `feature_module`. The frozen relationship registry contains `depends_on` (ProjC-internal) and `implements` (a Project-owned assertion from repository module to a Product PC feature module). The latter's confirmation authority remains ProjC even though the target endpoint is Product-owned.
 
-The current schema audit records 18 `projc.*` tables, a proposal/publication model, and typed relations including:
-- `depends_on` — within the project-cognition domain.
-- `implements` — repository module to Product Cognition feature module, with explicit cross-domain ownership.
+The central [ProjC Data Model and Governance Baseline V1](PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md) is the canonical domain model and governance reference. It records the 18-table aggregate family, proposal/publication lifecycle, source/evidence semantics, relationship ownership, conflict freeze, analysis handoff, and current migration evidence.
+
+The implementation has 18 `projc.*` tables (13 in migration 0025, 5 in 0026). Later migrations 0030, 0035, 0036 and 0037 add immutable guards, identity constraints and 79 foreign-key edges. This supersedes older audit snapshots that described the schema as having no foreign keys or missing the cognition-revision immutable guard. The later implementation reports and migration files remain the detailed evidence.
 
 Canonical evidence:
-- [P4 current cognition architecture audit](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/ia-2026-11-16/P4-03-00-current-cognition-architecture-audit-v1.1.md)
-- [PC / ProjC code evidence package](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md)
-- [ProjC formal-chain integration test](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/crates/pm-application/tests/projc_formal_chain.rs)
+- [ProjC Object Registry Addendum V1.3](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/docs/architecture/four-domain/object-registry-v1.1-projc-addendum.md)
+- [P3-D04-02 Step 5 Batch 1 Implementation and Verification Report](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/docs/audit/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md)
+- [ProjC formal-chain integration test](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/crates/pm-application/tests/projc_formal_chain.rs)
+- [ProjC mirror-guard and FK inventory test](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/crates/pm-application/tests/projc_mirror_guards.rs)
 
 ## Operating profile
 
@@ -44,13 +45,16 @@ Do not infer that a ProjC object is complete merely because repository discovery
 
 ## Known implementation constraints
 
-The cited code evidence package records:
-- `projc.*` has 18 tables and the three object types above.
-- Its tables use CHECK constraints, triggers and partial unique indexes; the audit observed no foreign keys in the ProjC schema.
-- The audit found an immutability-guard asymmetry: unlike the PC cognition revision, the ProjC cognition revision did not have an equivalent immutable trigger in the inspected baseline.
-- The formal model and source review should continue to track that integrity gap; this summary does not claim it has since been repaired.
+The earlier P4 code-evidence package was pinned before the later ProjC hardening batches. Its findings of zero ProjC foreign keys and a missing cognition-revision immutable trigger are historical and have been superseded by later migrations:
 
-These are source-baseline observations, not timeless guarantees. Re-check migrations and code before relying on them for a new implementation.
+- Migration 0030 adds immutable UPDATE/DELETE guards for `projc.cognition_revision` and `projc.version_member`.
+- Migration 0035 adds the ProjC cognition-version DELETE guard.
+- Migration 0036 adds ProjC primary/business identity constraints.
+- Migration 0037 adds 79 foreign-key edges and 12 FK-reference uniqueness constraints; the Step 6 source report records a zero-orphan preflight before applying them.
+
+The current test source `projc_mirror_guards.rs` documents migration coverage through 0037 and checks guard/constraint inventories. The 2026-11-18 Step 5/6 reports contain the historical PASS and human-acceptance evidence. This documentation migration did not rerun those tests or inspect production runtime state.
+
+The ProjC implementation is not complete in every area: the V1.3 registry rates Source as INTEGRATED and Relationship/Conflict as IMPLEMENTED with production entry-point limitations; cross-schema resolver and retrieval remain open. See the central ProjC baseline for exact status and O-01…O-09 boundaries.
 
 ## Product Cognition boundary
 
