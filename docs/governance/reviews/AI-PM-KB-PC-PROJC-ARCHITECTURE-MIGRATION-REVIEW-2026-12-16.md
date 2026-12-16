@@ -78,13 +78,18 @@ The PC-01B V1.2 document is a detailed data-model design with explicit review co
 
 The V1.1 retrieval technical baseline contains unique design decisions about policy validation, independent ranking dimensions, evidence structures, cross-domain traversal, indexing and acceptance. It should not be collapsed into the cognition ownership model.
 
-**Disposition:** Create a separate central Retrieval Architecture Baseline after a complete review of its decisions and current implementation audit. Keep implementation-specific tsvector/index/provider facts tied to exact source/database evidence.
+**Initial disposition (this review):** Create a separate central Retrieval Architecture Baseline after reviewing its decisions and code-reality corrections. Keep implementation-specific tsvector/index/provider facts tied to exact source/database evidence.
+
+**Follow-up (2026-12-16):** The source technical baseline V1.1/V1.1a, code-reality review V1.0 and unified retrieval taskbook V1.0 were read through their material architecture and work-package sections at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`. The reusable architecture has now been rewritten in [Cognition Retrieval Architecture Baseline V1](../../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md). The rewrite preserves the PC/KB/S02 ownership split, corrects Requirement to the S02 domain, preserves separate relationship confirmation authorities, records the PostgreSQL FTS-not-BM25 correction, and keeps implementation/evaluation evidence source-bound.
+
+**Remaining disposition:** `PARTIAL_MIGRATION`. Detailed RT/FUSION/ASSEMBLY mappings, SQL/Rust implementation specifics, current schema and migration verification, and current CI/test status remain source-local. The source taskbook's WP-5 completion and D-8 GATED statements are recorded as source claims, not freshly re-run evidence.
 
 ## 5. Migration disposition
 
 - **RETAIN_CENTRAL_BASELINE:** Existing central KB/PC/ProjC documents remain the canonical domain architecture destinations.
 - **PARTIAL_MIGRATION:** KB/PC service architecture's logical ownership and KB→Platform→PC routing principles are reviewed; details require event/API and implementation reconciliation.
 - **CONFLICT_BLOCKED:** Markdown Knowledge Space V2 automatic formal finalization; reconcile with DR-C2 before any central rewrite.
+- **PARTIAL_MIGRATION:** Retrieval technical design, code-reality review and taskbook; core architecture is centralized, detailed implementation/evaluation evidence remains local.
 - **IN_REVIEW:** PC-01B V1.2 data-model decisions, ProjC object registry and four-domain decision register.
 - **RETAIN_LOCAL_IMPLEMENTATION:** authority matrices, schema inventories, migrations, test results and code call-site evidence remain in AI-PM as implementation evidence.
 - **NOT_REVIEWED:** remaining knowledge-services and product-cognition documents, all PC-01A implementation packages and the remaining audit/scenario families.
