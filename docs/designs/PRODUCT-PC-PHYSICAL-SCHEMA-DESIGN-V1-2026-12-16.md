@@ -437,7 +437,7 @@ Index discipline:
 
 This closes P1-08 at relational V1 design level. It does not claim query plans, EXPLAIN results or index performance have been tested.
 
-### 15.8 PCGIT content authority and Git/PostgreSQL recovery contract (P1-04)
+### 15.7 PCGIT content authority and Git/PostgreSQL recovery contract (P1-04)
 
 This is not a new authority choice. It reaffirms the existing PC-D-02 / ADR-06a direction: **Git is the authoritative store for Product PC Markdown bodies; PostgreSQL is the authoritative store for identity, immutable revision metadata, publication membership, approvals, audit and indexes/projections.** The current PC implementation's PostgreSQL content column with nullable/unused git_commit_sha is an acknowledged PCGIT implementation deviation. Because the system is unreleased and has no historical business data requiring preservation, the new Product PC implementation follows the approved Git target directly; it does not migrate old PostgreSQL bodies or build a runtime compatibility layer.
 
@@ -470,7 +470,7 @@ Read-only source evidence at Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12
 | docs/architecture/knowledge-services/knowledge-processing-runtime-and-content-authority-v1.md | e5b957062c64b34318526fe1396e0640d62cf039 | Explicitly distinguishes current PostgreSQL implementation from approved PCGIT target |
 | docs/architecture/product-cognition/pc-01b/pc-01b-06-constraints-and-implementation-v1.1.md | 704a0d8280b1d4a5af2a6e0fc91185df180404d4 | write_operation pending → git_committed → completed/failed/abandoned; commit trailer reconciliation and Git-PG recovery protocol |
 
-### 15.7 Additional source facts and remaining open items
+### 15.8 Additional source facts and remaining open items
 
 - Existing Product membership is a separate responsibility roster (core.product_member); Team-wide access is determined by active human Team membership, not Product Member membership. Product Member roles must not become a PC read/approval ACL.
 - The existing PC implementation stores document revision content in PostgreSQL; git_commit_sha is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact, not a final decision on Product PC V1 content authority. P1-04 remains open pending explicit choice of PostgreSQL authority vs Git authority and failure/reconciliation semantics.
