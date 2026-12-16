@@ -1,0 +1,243 @@
+# KB / PC / ProjC Independent Rewrite Architecture Baseline V1
+
+- Baseline ID: `IV-COG-REWRITE-001`
+- Status: **Owner-confirmed architectural direction; detailed domain contracts remain to be designed**
+- Date: 2026-12-16
+- Canonical project documentation authority: `Idevance/dev-ai-om`
+- Implementation repository: [`Idevance/congition`](https://github.com/Idevance/congition)
+- Related cross-domain protocol: [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
+
+## 1. Purpose and decision
+
+KB (Knowledge Base), PC (Product Cognition) and ProjC (Project Cognition) will be independently rewritten in the new `Idevance/congition` repository.
+
+The rewrite is a clean architectural start, not a port or incremental refactor of the legacy KB/PC/ProjC implementation in `Idevance/ai-pm`. The legacy source, database, migrations, tests and historical design packages may be inspected as evidence of prior behavior, discovered constraints, defects and lessons. They do not prescribe the new service boundaries, domain models, storage topology, APIs, database schema or code structure.
+
+The three services remain independent cognition authorities inside one repository. A monorepo is a source-control and delivery choice; it does not create a shared cognition authority or a unified domain model.
+
+This baseline establishes the boundaries and invariants for the rewrite. It does not approve implementation, database selection, schema creation, migration, deployment or API details.
+
+## 2. Three independent cognition authorities
+
+| Service | Owns and decides | Does not own |
+|---|---|---|
+| **KB — Knowledge Base** | Reusable knowledge assets, source provenance, documents, revisions, working-context memories, evidence and KB retrieval semantics | Product meaning, product structure, project/repository technical truth, Task lifecycle |
+| **PC — Product Cognition** | Product-level meaning and structure: product vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | Project/repository technical facts and implementation truth; KB document bodies |
+| **ProjC — Project Cognition** | Project/repository technical cognition: repositories, technology stack, repository modules, technical objects, project-specific relationships and evidence | Product-owned semantics and KB content |
+
+Each service is authoritative only within its own domain. Each independently determines whether incoming information belongs to its domain, whether it has value, how it should be represented, and whether it should be accepted or discarded.
+
+No service may write or revise another service's authoritative facts. A shared repository, transport, identity provider, library or retrieval facade does not change this rule.
+
+### 2.1 PC and ProjC are not interchangeable
+
+- PC means **Product Cognition**.
+- ProjC means **Project Cognition**.
+- ProjC owns technical DomainObjects and their authoritative definitions.
+- PC may hold typed references to ProjC objects when product capabilities are realized by project assets. It must not copy or redefine ProjC DomainObjects.
+- ProjC may hold typed references to PC objects when a technical object implements or supports a product capability. It must not become the authority for product semantics.
+- The cross-domain relationship contract must preserve independent endpoint ownership and authorization. A relationship does not transfer ownership.
+
+### 2.2 KB is not a universal object registry
+
+- KB owns reusable knowledge material, provenance, documents and working-context memories.
+- Requirements, Tasks, ADRs, delivery records and other business objects retain their respective domain authorities even when KB indexes or references them.
+- A document explaining a product capability does not become the authoritative PC capability.
+- API specifications and external service contracts may be preserved as KB material, but the authoritative identity, contract and implementation relationships of an Idevance-owned external service/API belong to ProjC.
+- KB references to PC/ProjC objects must resolve to their owning service; they do not duplicate those objects.
+
+## 3. Canonical content authority: Markdown + Git
+
+Markdown files stored in Git are the canonical authority for KB, PC and ProjC cognition facts.
+
+Each service owns and maintains its own canonical Markdown content and Git history. A service's accepted content change must be attributable to that service's authority and exact Git commit.
+
+The database, if selected, is supporting infrastructure only. It may provide:
+- stable identity lookup and uniqueness enforcement;
+- workflow coordination, processing leases and operational state;
+- authorization inputs and audit projections;
+- parsed metadata, relationship indexes and query projections;
+- full-text, vector or other rebuildable retrieval indexes;
+- caches and performance-oriented read models.
+
+The database must not become a competing authority for cognition content, published facts, domain relationships or revision bodies. Derived state must be rebuildable or reconcilable from canonical Markdown/Git plus explicitly identified external governance/identity records.
+
+No dual-primary write model is permitted. A database projection cannot override canonical Git content. A successful database write alone cannot establish that a cognition fact was accepted or published.
+
+### 3.1 Revision and governance invariants
+
+- Canonical content history is preserved; published/accepted historical facts are not silently overwritten.
+- Content changes are represented through explicit new revisions or new canonical records, with provenance and supersession semantics where the domain requires them.
+- Draft/candidate preparation is distinct from formal confirmation or publication.
+- AI, Agent and service identities cannot impersonate a human or bypass a domain's protected human-approval gate.
+- Exact revision identity and Git provenance must be resolvable for citations and cross-domain references.
+- The precise revision layout, Front Matter schemas, commit protocol, publication manifests and projection recovery mechanisms remain to be designed per service.
+
+These are content-authority requirements, not a mandate to reuse the legacy schema or its revision state machine.
+
+## 4. Independent service responsibility and shared infrastructure
+
+The repository may contain shared technical infrastructure where reuse is genuinely useful, such as logging, configuration, authentication adapters, Git transport clients, event delivery utilities, observability and test helpers.
+
+Shared infrastructure must remain domain-neutral. It must not:
+- define a common cognition object model for all three services;
+- own a global cognition lifecycle or publication state;
+- decide which service should consume a candidate;
+- merge, deduplicate or resolve semantic conflicts across domains;
+- create a fourth cognition authority;
+- make one service's transaction or failure determine another service's outcome.
+
+Each service owns its domain model, validation, business rules, processing, Markdown/Git writes, projection reconciliation and final decision. Shared libraries may support these operations but cannot make the domain decisions.
+
+The final package/process/deployment topology is open. The implementation must preserve independent service responsibility regardless of whether the services are deployed together or separately.
+
+## 5. CUT integration
+
+The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) governs AI-PM → cognition-service update requests and remains the cross-domain contract.
+
+- Every user-confirmed CUT is dispatched to **KB, PC and ProjC**.
+- AI-PM and the LLM do not pre-classify the target service, assess domain value, globally deduplicate or resolve conflicts.
+- Each service independently decides whether the CUT is relevant and valuable to its domain.
+- Each service may accept, discard or terminally fail its own request independently.
+- `accepted` requires the service's canonical Markdown update to be committed to its authoritative Git history, with commit SHA/update locator and durable final result recorded before callback.
+- `discarded` is a normal completed decision and does not require a Git content commit.
+- The service-generated request UUID, reservation, durable submission ACK, idempotent retry and callback rules remain as defined by CUT V1.
+- A service may separately request an AI-PM Task. The service's own `todo.md` tracks returned Task IDs and completion; AI-PM remains authoritative for Task identity and lifecycle.
+
+CUT confirmation is not domain publication approval. Existing or newly designed protected governance gates remain enforced by the owning service.
+
+## 6. Service-specific design direction
+
+This section preserves domain intent while leaving implementation choices open.
+
+### 6.1 KB — Knowledge Base
+
+KB should be designed as a durable, read-heavy and append-oriented knowledge corpus. Its architecture should prioritize provenance, immutable history, retrieval, citations, authority filtering and the ability to distinguish current from historical knowledge.
+
+The conceptual areas to evaluate include:
+- source identity and provenance;
+- durable documents and explicit revisions;
+- concise, freshness-aware working-context memories;
+- references to exact KB/PC/ProjC and external authoritative evidence;
+- ingestion, extraction, validation, indexing and reconciliation;
+- retrieval and citation over canonical content.
+
+Memory is working context, not a competing Task status ledger or replacement for PC/ProjC facts. A Memory should be compact, scoped, freshness-aware and linked to exact authoritative evidence.
+
+Do not assume the old `kb.*` tables, old `ai.project_document` stack, legacy project-bound storage, existing retrieval implementation or prior Git repository topology. Re-evaluate ownership scope, corpus topology, Front Matter, revision model, publication representation and projection design from first principles against current product requirements.
+
+### 6.2 PC — Product Cognition
+
+PC should describe what a Product is and means. Its model should be designed around product-owned semantics and the ability to evolve them through governed, traceable revisions.
+
+The conceptual areas to evaluate include:
+- Product identity and scope;
+- product vision, business domains and capabilities;
+- modules, features, actors, scenarios, processes and rules;
+- product-level decisions and their evidence;
+- references to external and ProjC-owned technical objects;
+- proposal, human decision, publication and historical revision semantics.
+
+PC is Product-scoped in meaning. Product/Project associations may provide context or implementation links but do not transfer product fact ownership to a Project.
+
+Do not inherit the old project-scoped `pc.*` implementation, table names, physical keys, API routes, taxonomy or proposed migration map as constraints. Previously Owner-confirmed semantic decisions remain relevant inputs, but detailed physical/API designs must be revalidated for the clean rewrite before adoption.
+
+### 6.3 ProjC — Project Cognition
+
+ProjC should describe the technical and repository reality of a specific Project, with explicit evidence and traceable evolution.
+
+The conceptual areas to evaluate include:
+- Project and repository identity and associations;
+- technology stack and technical environment;
+- repository modules and technical DomainObjects;
+- technical relationships, including implementation relationships to PC-owned product capabilities;
+- source-code and external evidence, exact revisions and provenance;
+- candidate analysis, human governance where required, publication and historical facts.
+
+ProjC owns the authoritative definitions of its technical DomainObjects and project/repository facts. Source code is evidence of implementation, not automatic authorization to rewrite formal contracts or published cognition.
+
+Do not inherit the old `projc.*` tables, object taxonomy, relationship taxonomy, DDL, trigger design, route layout or migration sequence as constraints. Previously Owner-confirmed cross-domain semantics are inputs for revalidation, not a mandate to reproduce the legacy physical model.
+
+## 7. Access, authorization and protected actions
+
+The rewrite must preserve the project's current central security and collaboration decisions unless an explicit later Owner decision supersedes them.
+
+- Tenant isolation and Team ownership boundaries remain mandatory.
+- Human collaboration follows the central Team-wide access baseline; ordinary access must not be inferred from a Product–Project association.
+- Agent/Runner access remains explicitly bound to an authorized Project context.
+- Authorization is evaluated by the owning service for each operation; a reference or relationship is not an access grant.
+- Default-deny and permission intersection apply.
+- Protected formal approval/publication actions require the authorized human decision defined by the applicable domain contract. AI/service actors cannot approve their own proposals or manufacture human confirmation.
+
+Detailed service-specific authorization interfaces and persistence are open design items. Do not copy legacy access predicates without revalidating them against current central policy.
+
+## 8. Retrieval and cross-domain references
+
+Retrieval may provide a unified read/assembly experience, but it must not unify write authority.
+
+- KB, PC and ProjC remain independently authoritative.
+- Cross-domain references are typed references to owner-controlled identities and exact revisions.
+- Evidence must preserve source domain, object identity, revision, authority state and provenance.
+- A read facade may resolve and assemble evidence from multiple services, subject to each owner's authorization and authority rules.
+- Search indexes, caches, embeddings and ranking results are derived data, never authority.
+- A relationship or successful retrieval does not grant permission to read the referenced content.
+
+The existing central retrieval architecture is a source of requirements to review, not a requirement to preserve legacy query plans, indexes, schemas or implementation channels.
+
+## 9. Legacy evidence and decision precedence
+
+The following precedence applies during the rewrite:
+
+1. Current Owner-confirmed project decisions and central policies in `Idevance/dev-ai-om`.
+2. This independent rewrite baseline and later Owner-approved service-specific contracts.
+3. Historical design documents and legacy implementation evidence, interpreted with their original date, scope and approval status.
+4. Current legacy code/schema behavior as evidence of what the old implementation does, not as a design instruction.
+
+No legacy implementation detail becomes a new requirement merely because it exists in code, migrations, tests or a former design document.
+
+Where an older design conflicts with a current Owner-confirmed decision, the current decision governs. Where a historical detail is not covered by a current decision, it is an input for review, not an implicit decision. Do not silently upgrade Proposed or Draft designs to Approved during migration.
+
+## 10. Repository authority and documentation
+
+`Idevance/dev-ai-om` remains the sole central authority for project-level architecture, cross-repository contracts, Owner decisions and governance.
+
+`Idevance/congition` owns:
+- implementation source code for KB, PC and ProjC;
+- service-local technical documentation that does not redefine central architecture;
+- tests, build configuration and implementation evidence;
+- service-specific operational runbooks.
+
+Its root `AGENTS.md` must direct contributors to the central `dev-ai-om` documentation for project-level architecture and decisions. Local documents may refine implementation details within the approved boundaries but may not create competing project-level authority.
+
+## 11. Open design work before implementation
+
+The following are intentionally not decided by this baseline:
+
+1. Service package, process and deployment topology.
+2. Per-service domain models, object taxonomies and relationship vocabularies.
+3. Canonical Markdown directory layout and Front Matter schemas.
+4. Stable ID and revision identity formats.
+5. Git repository topology, credentials and controlled write mechanism.
+6. Human proposal/approval/publication representation and audit evidence.
+7. Database selection and the exact boundary between workflow state and derived projections.
+8. Event delivery, idempotency, projection rebuild and reconciliation details.
+9. Service API and event contracts beyond the already-defined CUT behavior.
+10. Cross-domain typed reference formats and retrieval interfaces.
+11. Per-service migration/import policy for any legacy material worth preserving.
+12. Deployment, observability, backup, restore and operational recovery.
+
+These must be designed and reviewed before their implementation. Do not create schema, migrations, APIs or service code merely to fill these open items.
+
+## 12. Explicit non-goals
+
+- No shared cognition database or unified cognition object authority.
+- No fourth cognition service or global knowledge registry.
+- No AI-PM/LLM global target classifier, semantic deduplication or cross-domain conflict resolver.
+- No automatic promotion of source-code changes into formal cognition facts.
+- No assumption that legacy KB/PC/ProjC code, schemas or APIs should be ported.
+- No dual-primary Markdown/Git and database content writes.
+- No implementation authorization implied by this baseline.
+
+## 13. Change history
+
+- 2026-12-16: Initial Owner-confirmed direction for an independent KB/PC/ProjC rewrite in `Idevance/congition`; established three independent authorities, Markdown/Git canonical content, CUT integration, legacy-evidence treatment and implementation boundary.
