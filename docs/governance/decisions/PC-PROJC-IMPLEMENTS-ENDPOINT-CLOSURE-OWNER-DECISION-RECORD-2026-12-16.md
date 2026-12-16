@@ -1,0 +1,60 @@
+# PC↔ProjC `implements` Endpoint Closure — Owner Decision Record
+
+- Date: 2026-12-16
+- Status: **DRAFT — recommendations recorded; awaiting explicit Owner approval**
+- Scope: design decisions only
+- Parent proposal: [PC↔ProjC implements Endpoint Closure Contract V1 — Proposal](../../designs/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)
+- Triggering review: [PC-PROD-13 implements cross-domain closure review](../reviews/PC-PROD-13-IMPLEMENTS-CROSS-DOMAIN-CLOSURE-REVIEW-2026-12-16.md)
+
+> This record captures the recommended disposition of the five open design decisions. It is not an approval record. No decision below is treated as adopted until the Owner explicitly confirms it. This record does not authorize implementation, API changes, schema changes, migrations, historical data migration, backfill, cutover or deployment.
+
+## Decision summary
+
+| ID | Question | Recommended disposition | Current decision status |
+|---|---|---|---|
+| D-1 | May a relationship pin an exact historical Product PC revision? | **Yes**, if and only if that exact revision was formally published. Draft/unpublished revisions remain ineligible. | AWAITING_OWNER_APPROVAL |
+| D-2 | What is the formal assertion time? | Successful ProjC relationship publication/confirmation transaction time. Revalidate the association at that point. | AWAITING_OWNER_APPROVAL |
+| D-3 | How is association withdrawal serialized against relationship publication? | Both operations lock the same active Product–Project association row and follow one documented global lock order; exact SQL and isolation details remain implementation design. | AWAITING_OWNER_APPROVAL |
+| D-4 | How is current implementation coverage represented? | Derive coverage from immutable assertion history and current endpoint/association facts; do not rewrite published relationship history. | AWAITING_OWNER_APPROVAL |
+| D-5 | When does a target become superseded for current coverage? | Mark the pinned target `target_superseded` when a newer Product PC revision becomes the current published revision for that same target object. Preserve the exact historical target; do not retarget the assertion. | AWAITING_OWNER_APPROVAL |
+
+## Rationale and boundaries
+
+### D-1 — Exact historical published revision
+
+Recommended: **Yes**. A formal implementation assertion may intentionally describe the capability revision against which the Project implemented. The target must be an exact revision belonging to the exact Product PC feature module and Product, and must have been formally published. Draft, proposal-only, rejected, withdrawn-before-publication and otherwise unpublished candidates are not eligible. Later revisions never silently rewrite the pinned reference.
+
+### D-2 — Assertion time
+
+Recommended: use the successful ProjC relationship publication/confirmation transaction time. Draft creation is not a formal implementation claim. The Product–Project association and both endpoint eligibility conditions must be revalidated at publication.
+
+### D-3 — Association concurrency barrier
+
+Recommended: serialize publication and link withdrawal on the same association lifecycle row, with association-first global lock ordering. The final implementation must prove that actual constraints, indexes and transaction isolation support the intended outcome. This is a logical design recommendation, not approval of a particular SQL statement or physical schema.
+
+### D-4 — Derived coverage projection
+
+Recommended: keep immutable relationship assertion history separate from current coverage. Coverage is a read-model projection that can report association inactivity, target supersession, target unavailability and unresolved legacy references without rewriting historical assertions.
+
+### D-5 — Supersession semantics
+
+Recommended: when a newer revision becomes the current published revision of the same Product PC object, the old pinned target is immediately classified as `target_superseded` for current-coverage purposes. The old assertion remains historically valid and remains pinned to its original revision. Supersession does not imply withdrawal, invalidity of historical evidence, or automatic migration to the newer revision. If Product lifecycle semantics distinguish “new current revision” from formal deprecation, the read model may expose both facts, but must not hide that the assertion is no longer against the current revision.
+
+## Non-decisions / preserved constraints
+
+- Product PC remains Product-owned; ProjC remains Project-owned.
+- `implements` relationship authority remains ProjC; target object and revision authority remains Product PC.
+- Product–Project association is provenance/eligibility, not an access grant.
+- Endpoint authorization remains independent on both sides.
+- AI/service principals cannot cross a protected formal human approval gate.
+- No Project-ID to Product-ID substitution; no fan-out across linked Products.
+- PC-01A §6.7 historical migration prohibition remains effective absent a separate explicit Owner approval.
+- No code, API, database schema, migration, test or deployment work is authorized by this record.
+
+## Approval
+
+Owner approval must explicitly identify this record and confirm whether all five recommendations are accepted, or list the D-IDs that differ. Until then, status remains **DRAFT / AWAITING_OWNER_APPROVAL** and the parent endpoint-closure contract remains a proposal.
+
+## Verification boundary
+
+This record is a documentation artifact derived from the central proposal and PC-PROD-13 static review. No tests, runtime checks or database operations were performed for this record.
