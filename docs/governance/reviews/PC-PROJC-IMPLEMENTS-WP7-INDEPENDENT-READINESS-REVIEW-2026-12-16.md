@@ -3,7 +3,7 @@
 - Date: 2026-12-16
 - Governing repository: `Idevance/dev-ai-om`
 - Review type: independent, source-backed static readiness review
-- Status: **BLOCKED — Owner decisions required; implementation not ready**
+- Status: **BLOCKED — Owner policy decisions accepted; PostgreSQL evidence and final design gates outstanding**
 - AI-PM source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Scope: WP-0…WP-6 design package, production lock paths, API route state, and existing relevant test inventory.
 - Exclusions: no code edits, DDL, migrations, database access, test execution, runtime probes, deployment, or PR creation.
@@ -12,13 +12,13 @@
 
 The WP-1…WP-6 design package is materially more coherent after the cross-review corrections, but the implementation-readiness gate is **not passed**.
 
-Three matters prevent a readiness decision:
+The three policy questions have now been decided by the Owner. Readiness remains blocked by dynamic evidence and remaining design gates:
 
-1. Product lifecycle eligibility for a *new* ProjC `implements` assertion is not an Owner decision. The candidate recommendation is Product `normal` only.
-2. The mixed-transaction lock order must be accepted as Product→Link→Project advisory→write-operation→proposal→approval. The source audit supports Product-first for lifecycle and Product administration; Link withdrawal remains Link-only. PostgreSQL concurrency evidence is still required for the partial-unique Link insert interaction and the complete lock graph.
-3. Completed publication replay semantics must be confirmed: a same-fingerprint replay returns the original committed receipt even if the Link was later withdrawn or the Product later changed lifecycle state. This is a replay, not a new publication.
+1. **DEC-1 accepted:** Product `normal` only for a new ProjC `implements` assertion; `suspended`, `resuming` and `archived` reject. Historical assertions remain immutable/readable after later lifecycle changes.
+2. **DEC-2 accepted:** Product→Link→Project advisory→write-operation→proposal→approval; Link withdrawal remains Link-only; proposal member-set edits preflight and lock Product→Link before proposal. PostgreSQL concurrency evidence is still required for the partial-unique Link insert interaction and the complete lock graph.
+3. **DEC-3 accepted:** completed same-fingerprint replay returns the original committed receipt even after later Link withdrawal or Product lifecycle change. This is a replay, not a new publication.
 
-WP-4, WP-5 and WP-6 remain Owner-review drafts. WP-7 is therefore **pre-review complete / blocked**, not implementation-ready and not an implementation authorization.
+WP-4 remains Owner-review draft. WP-5 and WP-6 must be reconciled to the accepted policy and complete final cross-contract consistency review. WP-7 remains **blocked on dynamic PostgreSQL evidence and remaining design gates**, not implementation-ready and not an implementation authorization.
 
 ## 2. Source-backed lock-path inventory
 
@@ -81,7 +81,7 @@ Existing relevant tests are useful regression evidence but do not establish the 
 
 No tests were run during this review. WP-6 correctly requires real PostgreSQL multi-connection barrier tests for these cases; mocks and timing sleeps are insufficient.
 
-## 5. Owner decisions required
+## 5. Owner decisions — resolved 2026-12-16
 
 ### DEC-1 — Product lifecycle eligibility for a new assertion
 
@@ -89,19 +89,19 @@ No tests were run during this review. WP-6 correctly requires real PostgreSQL mu
 
 Reason: existing Product–Project link creation and Product business-write gates accept only `normal`; Product lifecycle is serialized by the Product row lock. This is consistent with those existing rules without conflating Product PC historical revision eligibility with permission to create a new ProjC assertion.
 
-Owner must accept or replace this recommendation.
+**Owner disposition: ACCEPTED 2026-12-16.**
 
 ### DEC-2 — Global mixed-transaction lock order
 
 **Recommendation:** approve Product→Link→Project advisory→write-operation→proposal→approval. Keep Link withdrawal Link-only. Require `update_proposal_draft` to preflight and lock Product/Link before proposal `FOR UPDATE`.
 
-Owner must accept or replace this candidate. The acceptance does not waive WP-6 PostgreSQL concurrency tests.
+**Owner disposition: ACCEPTED 2026-12-16.** This does not waive WP-6 PostgreSQL concurrency tests.
 
 ### DEC-3 — Completed publication replay after later withdrawal/lifecycle change
 
 **Recommendation:** a same-fingerprint replay of an already completed publication returns the original committed receipt even if its Link was later withdrawn or Product lifecycle later changed. Replay creates no new assertion and does not re-evaluate current eligibility. A new or non-completed publication must pass current eligibility checks.
 
-Owner must accept or replace this behavior.
+**Owner disposition: ACCEPTED 2026-12-16.**
 
 ## 6. Readiness disposition
 
@@ -112,9 +112,26 @@ Owner must accept or replace this behavior.
 | WP-5 transaction contract | Draft; Owner review pending; source inventory corrections incorporated |
 | WP-6 acceptance-test design | Draft; Owner review pending; new concurrency cases incorporated |
 | Relevant source lock-path inventory | Static review completed for identified production paths; dynamic evidence missing |
-| Product lifecycle policy | **BLOCKED — DEC-1** |
-| Mixed lock order | **BLOCKED — DEC-2** |
-| Completed replay policy | **BLOCKED — DEC-3** |
+| Product lifecycle policy | **DECIDED — DEC-1 accepted** |
+| Mixed lock order | **DECIDED — DEC-2 accepted; dynamic evidence outstanding** |
+| Completed replay policy | **DECIDED — DEC-3 accepted** |
 | Implementation authorization | Not granted |
 
-**Final status: BLOCKED.** This report is a readiness review artifact, not a readiness pass. No code, DDL, migrations, tests or runtime behavior are approved by this report.
+**Final status: BLOCKED — policy decisions resolved; evidence gates outstanding.** This report is a readiness review artifact, not a readiness pass. No code, DDL, migrations, tests or runtime behavior are approved by this report.
+
+
+## 7. Owner decision record (2026-12-16)
+
+The Owner explicitly accepted all three recommendations in §5:
+
+- DEC-1: `normal` is the only Product lifecycle state eligible for a new formal `implements` assertion. Later Product lifecycle changes do not invalidate already-published historical assertions and do not automatically withdraw the Product–Project association.
+- DEC-2: global mixed lock order is sorted Product rows → sorted Link rows → Project advisory → write-operation/idempotency → proposal → approval → remaining aggregates/audit/outbox. Link withdrawal remains Link-only. Proposal draft membership edits preflight and lock Product→Link before proposal lock.
+- DEC-3: completed same-fingerprint replay returns the original committed receipt after later Link withdrawal or Product lifecycle change; it does not create a new assertion or re-evaluate current eligibility.
+
+### Remaining blockers (not Owner policy questions)
+
+1. Execute deterministic real-PostgreSQL multi-connection barrier tests required by CON-01…CON-15, especially CON-13 partial-unique-index behavior, CON-14 lifecycle serialization, CON-15 proposal member-set edit ordering, and PUB-12 `clock_timestamp()` under forced lock wait.
+2. Complete WP-4/5/6 cross-contract review and resolve any remaining contradictions before declaring the design package complete.
+3. Reconfirm the complete mixed transaction lock graph against the implementation baseline and retain exact commit, PostgreSQL version, migration head, extension inventory, test commands and logs.
+
+These blockers require implementation/test authorization and a suitable PostgreSQL test environment. The Owner decision itself grants neither. No tests were executed and no implementation was changed as part of recording this decision.
