@@ -54,7 +54,7 @@
 - The current physical `pc.*` implementation is project-scoped and must be treated as ProjC; Product Cognition remains a separate Product-owned model (provisionally `pcprod.*` under P-1).
 - See the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
 
-**WP-0 and WP-1 are Owner-approved design-only.** WP-1 P1-01…P1-10 are accepted as physical design decisions. WP-2 is now active for typed resolver/read-port contract review. No DDL or implementation is authorized.
+**WP-0 and WP-1 are Owner-approved design-only. WP-2 is DESIGN-COMPLETE (2026-12-16; design only).** WP-2 R2-01…R2-04 and R2-06…R2-10 are closed at design-contract level; R2-05 remains deferred to WP-4 for the public REST error envelope and final HTTP mappings. WP-3 physical provenance design is drafted and pending Owner review. No DDL or implementation is authorized.
 
 ## 3. Ordered work packages
 
