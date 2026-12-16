@@ -1,7 +1,7 @@
 # Product Cognition (PC) Logical Model and DomainRef Contract V1
 
 - Date: 2026-12-16
-- Status: **WP-0 DESIGN PACKAGE — proposed for Owner approval; not implementation-authorized**
+- Status: **WP-0 OWNER-APPROVED LOGICAL DESIGN — 2026-12-16; implementation not authorized**
 - Canonical domains: `pc` = Product Cognition; `projc` = Project Cognition
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
@@ -192,7 +192,7 @@ No second confirmation authority is created in PC. The Product PC read model may
 
 These are design acceptance criteria, not executed tests.
 
-## 8. Owner decisions still required before WP-0 can be marked approved
+## 8. Owner decisions recorded — WP-0 approved
 
 | ID | Decision required | Current proposal / constraint |
 |---|---|---|
@@ -205,11 +205,11 @@ These are design acceptance criteria, not executed tests.
 | O-7 | Confirm legacy cognition API disposition | Classify `ai.cognition_item` and `/v1/pm/projects/{id}/cognition*` as legacy/retire/replace; never alias them to canonical `pc` or `projc`. |
 | O-8 | Confirm exact Team/Tenant authorization application | Adopt Team-wide ordinary human collaboration and Tenant hard isolation; define how AI execution capability is scoped without granting AI human confirmation. |
 
-No decision in this table is silently treated as approved. Existing approved D-1…D-5, P-1…P-5 and Team-wide access direction remain unchanged.
+**Owner approval:** On 2026-12-16, the Owner replied “go” to the eight recommendations in the preceding review. This records acceptance of O-1…O-8 in the recommendation direction shown above. Where an item requires exact physical or implementation mechanics (for example Product lifecycle states, Team-membership race serialization, or legacy API removal sequence), those mechanics remain design work items and are not implied to be implemented. Existing approved D-1…D-5, P-1…P-5 and Team-wide access direction remain unchanged.
 
 ## 9. WP-0 exit and next work
 
-WP-0 design drafting is complete when this package and the readiness work-package record are synchronized. WP-0 is **not Owner-approved** until O-1…O-8 are explicitly resolved or explicitly deferred with an accepted constraint.
+WP-0 is **OWNER-APPROVED** for the logical model and accepted O-1…O-8 directions as of 2026-12-16. The approval is design-only. Exact physical mechanics are handed to WP-1 and subsequent work packages.
 
 After Owner approval:
 - WP-1 freezes Product PC physical schema, owner FKs, uniqueness, indexes, immutable history and version-membership contract.
