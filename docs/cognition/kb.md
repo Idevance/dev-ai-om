@@ -120,8 +120,9 @@ The unified Retrieval design covers:
 The implementation taskbook records completed work packages and later gated capabilities. The current documentation baseline must not imply that every retrieval channel is active: vector/embedding and other explicitly gated work remain gated until source, migrations and CI prove otherwise.
 
 Canonical design references:
-- [PC / KB retrieval technical design baseline](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md)
-- [Unified retrieval implementation taskbook](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md)
+- [Cognition Retrieval Architecture Baseline V1](../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md) — central project-level retrieval contract across PC, KB and S02.
+- [PC / KB retrieval technical design baseline](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md) — source design and implementation detail; remains preserved locally.
+- [Unified retrieval implementation taskbook](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md) — source-level WP, code and test detail; re-verify against current code before implementation.
 
 ## Current capability status
 
