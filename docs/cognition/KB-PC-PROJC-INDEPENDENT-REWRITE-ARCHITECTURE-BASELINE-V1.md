@@ -325,9 +325,22 @@ After a Project branch has been successfully integrated into the unified main br
 
 The integrated commits remain reachable from the unified main branch; deleting the temporary branch does not delete integrated history. Do not delete a branch or Worktree when integration failed, its result was not durably recorded, or the Worktree contains uncommitted work. Cleanup failure is an operational cleanup issue and must not reverse a successful integration or change the CUT's already-established result; cleanup can be retried.
 
+### 16.3 Unified Read Worktree and synchronization
+
+- The unified repository has exactly one shared Read Worktree for KB, PC and ProjC.
+- KB and PC queries and all ProjC Project queries read from this same Read Worktree.
+- No per-Project Read Worktrees are created. Project-specific Write Worktrees are write-side isolation only.
+- Readers see only the integrated unified main-branch state. They do not read temporary Project branches or unintegrated commits.
+- One Sync Worker checks the latest integrated main-branch commit SHA every minute. If the Read Worktree HEAD differs, it synchronizes directly to the latest exact SHA; it does not need to replay every intermediate commit.
+- If multiple integrations occur between syncs, the Read Worktree may jump directly to the newest integrated SHA.
+- Synchronization failure is retried on the next interval and does not roll back successful integration or block CUT processing.
+- Read consistency is intentionally eventual. Queries may observe the previous integrated snapshot while synchronization is pending; no reader pinning, double-buffer Worktrees, atomic directory swaps, leases or query-drain coordination are required.
+
+
 This decision supersedes the earlier open question about Git repository topology in Section 11. The exact credentials and controlled write mechanism remain open.
 
 ## 17. Change history
 
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
 - 2026-12-16: Owner confirmed Project branch deletion after successful integration and lazy Write Worktree removal when the Project has no pending work or uncommitted changes; future work recreates it from the current main branch.
+- 2026-12-16: Owner confirmed exactly one shared Read Worktree for KB/PC/ProjC, with all queries reading integrated main-branch content and one-minute latest-SHA synchronization.
