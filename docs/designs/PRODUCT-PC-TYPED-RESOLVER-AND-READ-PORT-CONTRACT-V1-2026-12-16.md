@@ -127,7 +127,74 @@ It resolves only `projc.*` records under the exact tenant/project composite owne
 
 ProjC endpoint resolution must not directly probe Product PC physical tables. For a PC endpoint, it calls Product PC's typed read port with a server-derived Product owner and applies the Product revision policy. The ProjC command remains the owner of the `implements` assertion and its formal approval/publication chain.
 
-### 4.4 No generic cross-domain resolver
+### 4.4 Typed request/result model (contract pseudocode)
+
+The orchestration boundary receives an authenticated caller and an explicit owner context. It must not accept a caller-constructed `ProductOwner` as proof of authorization.
+
+```rust
+struct ProductOwner {
+    tenant_id: Uuid, // copied from authenticated server context
+    product_id: Uuid,
+}
+
+struct ProjectOwner {
+    tenant_id: Uuid, // copied from authenticated server context
+    project_id: Uuid,
+}
+
+enum RevisionPolicy {
+    ObjectOnly,
+    CurrentWorkingRevision,
+    ExactRevision { revision_id: Uuid },
+    ExactPublishedRevision { revision_id: Uuid },
+    LatestPublishedObjectRevision,
+    LatestPublishedProductVersion,
+}
+
+struct PublicationProof {
+    version_id: Uuid,
+    version_no: i64,
+    snapshot_hash: String,
+}
+
+struct ResolvedPcObject {
+    owner: ProductOwner,
+    object_id: Uuid,
+    object_type: String, // registry-validated
+    lifecycle_state: String,
+    current_revision_id: Option<Uuid>, // informational only; never formal proof
+}
+
+struct ResolvedPcRevision {
+    owner: ProductOwner,
+    object_id: Uuid,
+    revision_id: Uuid,
+    revision_no: i64,
+    content_hash: String,
+    git_commit_sha: String,
+    canonical_path: String,
+    publication_proofs: Vec<PublicationProof>,
+}
+```
+
+Typed port operations (language-neutral async signatures; not implementation code):
+- `ProductAccessPort.authorize(caller, product_id) -> ProductOwner`: validates tenant, TrustedHuman scope and active human membership in the Product owning Team.
+- `ProductCognitionReadPort.resolve_object(owner, object_id) -> ResolvedPcObject`.
+- `ProductCognitionReadPort.resolve_revision(owner, object_id, revision_policy) -> ResolvedPcRevision`.
+- `ProductCognitionReadPort.latest_published_product_version(owner) -> PublicationProof`.
+- `ProjectAccessPort.authorize(caller, project_id) -> ProjectOwner`: applies the existing Project visibility policy.
+- `ProjectCognitionReadPort.resolve_object(owner, object_id) -> ResolvedProjCObject`.
+- `ProjectCognitionReadPort.resolve_revision(owner, object_id, revision_policy) -> ResolvedProjCRevision`.
+
+The orchestrator performs authorization before target lookup. The data read port rechecks the owner composite key on every query; it does not trust a prior unscoped lookup. Internal return types carry owner anchors and provenance, but DomainRef remains the four-field wire type.
+
+### 4.5 Service ownership and read-channel separation
+
+- The registry owner service for `projc` remains Platform in V1, matching the current `ProjectCognition` registry and the current `pm-application::projc` module. This WP does not create a new deployable ProjC service boundary.
+- The `projc` DomainRef channel remains ReadOnly for generic cross-domain reference consumers. That flag governs what an external reference consumer may do; it does not disable ProjC's own internal proposal/approval/publication commands. Those commands continue to use ProjC's human approval and publication gates.
+- The registry channel flag must not be used as a substitute for caller authorization or command-level write authorization.
+
+### 4.6 No generic cross-domain resolver
 
 A generic orchestration layer may dispatch to typed ports, but it must not:
 - accept a physical table/schema from a caller;
@@ -218,6 +285,13 @@ A newer Product revision does not rewrite an older version member or ProjC asser
 
 ProjC revision eligibility follows ProjC's own published-version membership and owner scope. A ProjC `implements` source endpoint must be a valid Project-owned ProjC revision; its target endpoint must be an exact historically published Product PC revision. Neither side's publication state substitutes for the other.
 
+PCGIT read behavior for a resolved exact Product revision:
+- Read `git_commit_sha`, `canonical_path` and `content_hash` from the immutable PostgreSQL document-revision metadata row.
+- Fetch the blob at that exact commit and path from the dedicated PCGIT root; do not resolve the mutable branch head.
+- Compute SHA-256 over the exact returned bytes and compare with the stored `content_hash`.
+- A missing commit/path, unavailable repository or hash mismatch returns an internal content-integrity error; it must not fall back to PostgreSQL body bytes, a newer commit, or another revision.
+- Publication eligibility is still proven by Product version membership; successful Git content retrieval alone is not publication proof.
+
 ## 7. Stable error contract
 
 Internal typed errors and public HTTP mappings:
@@ -273,16 +347,16 @@ The public API must use stable machine-readable error codes even if the human-re
 
 | ID | Item | Status |
 |---|---|---|
-| R2-01 | Product/ProjC typed port method signatures and shared typed result model | Proposed; requires Owner review |
-| R2-02 | Exact registry ownership/service labels for ProjC after canonical rename | Preserve Platform owner pending service-boundary review |
-| R2-03 | Whether `projc` ReadOnly channel state is represented as registry metadata or separated from internal ProjC command authorization | Proposed distinction documented; exact code contract pending |
+| R2-01 | Product/ProjC typed port method signatures and shared typed result model | **CLOSED at design level:** §4.4 defines owner contexts, revision policy, result provenance and typed port operations. |
+| R2-02 | Exact registry ownership/service labels for ProjC after canonical rename | **CLOSED:** retain Platform ownership in V1; no new deployable service boundary is implied. |
+| R2-03 | `projc` ReadOnly channel vs internal ProjC command authorization | **CLOSED:** registry ReadOnly controls generic cross-domain reference use; internal ProjC commands retain their own human approval/publication gates. |
 | R2-04 | KB wire identifier prose inconsistency (`kb` shorthand vs existing `knowledge_base`) | **CLOSED:** central WP-0 logical contract corrected; preserve existing `knowledge_base` wire value unless separately changed by Owner. |
-| R2-05 | Exact public error envelope and channel-closed HTTP status | Resolver taxonomy defined; final REST envelope belongs to WP-4 |
-| R2-06 | Whether legacy cognition endpoints are removed in the same implementation release or separately retired | Must be decided in implementation plan; never used as fallback |
-| R2-07 | ProjC cross-domain read-port integration and authorization handoff | Contract defined; WP-3/WP-4/WP-5 dependencies remain |
-| R2-08 | Git content retrieval from PCGIT for exact Product revision | WP-1 authority defined; runtime integration remains implementation dependency |
+| R2-05 | Exact public error envelope and channel-closed HTTP status | **DEFERRED TO WP-4:** internal resolver taxonomy is fixed; REST envelope and final HTTP mapping belong to the API contract. |
+| R2-06 | Retirement of legacy cognition endpoints and schema | **CLOSED as a boundary:** no alias/fallback/compatibility runtime; endpoint/schema retirement is a separately scoped implementation cleanup after consumer inventory, not a WP-2 resolver behavior. |
+| R2-07 | ProjC cross-domain read-port integration and authorization handoff | **CLOSED at contract level:** ProjC calls Product PC typed read port with server-derived Product anchor and independently authorizes both owners; implementation sequencing remains WP-3…WP-5. |
+| R2-08 | Git content retrieval from PCGIT for exact Product revision | **CLOSED at contract level:** Product read port resolves metadata and fetches bytes by immutable Git commit/path, verifies SHA-256 against the stored content hash, and fails closed on missing/mismatched content; no PostgreSQL body fallback. |
 
-WP-2 is design-drafted, not implementation-ready. R2-04 is closed by central contract correction. R2-01…R2-03 and R2-05…R2-08 remain for Owner review/closure or explicit deferral before WP-2 exit.
+WP-2 design drafting is complete for the resolver contract. R2-05 is explicitly deferred to WP-4. Owner review is still required; this is not implementation authorization.
 
 ## 11. Source evidence and verification boundary
 
