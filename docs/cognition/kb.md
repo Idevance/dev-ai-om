@@ -230,3 +230,17 @@ KB governance operations must preserve the distinction between:
 
 The DEV-TASK-038 branch adds an MCP-side channel gate aligned with the REST human-decision boundary. Its reported tests cover owner/agent CPK denial for protected decisions, interactive-human success, forged actor parameters, and continued ordinary MCP document proposal/submission. This is now **merged-source evidence** at PR #55 final HEAD `9be98170` / merge commit `44bd2be6`. It does not rewrite the historical DEV-TASK-027 source baseline `1e85c77d`, which predates the merge; any audit conclusion pinned there remains valid only for that exact older baseline.
 
+## CUT consumption and KB authority
+
+KB is one of the three independent cognition authorities participating in the [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md).
+
+- AI-PM dispatches every user-confirmed CUT to KB; AI-PM and the LLM do not pre-filter for KB relevance.
+- KB alone decides whether a CUT has knowledge value and belongs in KB. It may return `accepted` or `discarded`; `discarded` is a normal completed outcome.
+- If KB accepts, it must complete the KB-owned Markdown change, commit it to KB's authoritative Git history, record the commit SHA and update locator, durably record the result, and only then callback AI-PM with `accepted`.
+- If KB does not absorb the candidate, it may return `discarded` without creating a Git commit.
+- Temporary failures are recovered within KB. `failed` is only the terminal outcome after KB determines it cannot complete the request.
+- KB may independently ask AI-PM to create a follow-up Task. KB records the returned Task ID, source CUT ID and completion tracking in its own `todo.md`. The Task's identity and lifecycle remain AI-PM-authoritative; `todo.md` is a KB-owned tracking list and can be rebuilt.
+
+**Content-authority alignment:** Owner direction establishes Markdown + Git as the canonical authority for KB knowledge content. PostgreSQL may retain identity lookup, lifecycle/approval/audit records, request coordination and rebuildable search/index projections, but must not become a competing authority for the knowledge body. The current `kb.*` PostgreSQL-content-backed document/memory paths are a known implementation/migration gap, not proof that Git-canonical storage is already operational. The KB Markdown/Git topology and commit/publication protocol must be completed before implementation can claim the CUT `accepted` guarantee.
+
+CUT confirmation is not a substitute for KB's own required human confirmation/publication governance. The CUT protocol does not authorize an AI/service principal to impersonate a human or bypass protected KB transitions.
