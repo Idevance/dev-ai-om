@@ -304,46 +304,37 @@ cognition-data/
 
 The exact internal layout beneath each service directory remains service-specific design work. The directory boundaries do not merge the three cognition authorities: each service remains the sole authority for its own facts and may not write another service's corpus.
 
-### 16.1 Git write and concurrency boundaries
+### 16.1 One working tree; directory-scoped read and write
 
-- KB and PC share one writable directory/Worktree and one serialized Writer because their approved storage boundary is shared.
-- ProjC content is isolated by Project directory. Each active Project receives its own Write Worktree, Writer and Project-specific branch in the **same unified Git repository**.
-- Different Project Writers may edit and commit concurrently because their Worktrees and branch refs are isolated.
-- A Project Writer may modify only its own Project directory and must not directly update the shared main branch.
-- Integration of completed Project branches into the unified main branch is serialized.
-- Integration must preserve unrelated KB, PC and other Project content. A conflict or unexpected out-of-scope change stops integration for that branch; it must never silently overwrite another directory.
-- The repository's main branch is the integrated canonical history for all three corpora.
+- V1 uses one checked-out working tree for the unified cognition repository. Read and write access the same real directories; there are no separate Read Worktrees, Write Worktrees, temporary worktrees, or read synchronization process.
+- The canonical directory boundaries are:
+  - KB and PC share their previously approved common directory and one serialized Writer.
+  - Each ProjC Project owns one unique directory under `projects/<project-id>/` and has at most one active Writer.
+- A query reads directly from the same directory that its Writer updates. It may observe uncommitted changes or a file while it is being edited. This best-effort read behavior is intentional for V1.
+- Different ProjC Project Writers may edit their own distinct directories concurrently. No Writer may edit another service's or Project's directory.
+- Git index and commit operations are serialized by one lightweight commit coordinator because the repository has one working tree and one branch. File editing in independent directories may continue concurrently.
+- For each CUT, the coordinator stages only the owning service/Project directory, validates the staged diff is within that directory, and creates one commit containing the complete CUT ID. It must not include another Writer's uncommitted files.
+- All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, or branch cleanup lifecycle.
+- If validation or commit fails, the coordinator leaves unrelated directories and other Writers' uncommitted changes untouched. Recovery is scoped to the failed CUT's owned paths.
+- The unified repository main branch is the canonical committed history for KB, PC and all ProjC Projects.
 
-### 16.2 Project branch and Worktree cleanup
+### 16.2 Persistent Project directories
 
-After a Project branch has been successfully integrated into the unified main branch:
+- A Project's directory is its stable identity and is retained even when its CUT queue is empty or no Writer is active.
+- A Project Writer is started lazily when that Project has pending work and may stop when its queue becomes empty. Stopping a Writer never removes the Project directory.
+- The next CUT reuses the same Project directory; it does not recreate a Worktree or copy content from another branch.
+- Directory removal is an explicit Project lifecycle operation outside this V1 CUT-processing and Writer lifecycle. Routine idle cleanup must not delete Project directories or their committed history.
 
-1. Persist the integration result, including the exact integration commit SHA, against the relevant Project/CUT operational record.
-2. Only after successful integration is durably recorded, delete that Project's temporary branch.
-3. When that Project has no pending CUTs, no active Writer, and no uncommitted or untracked work that must be retained, remove its temporary Write Worktree.
-4. The next CUT for that Project lazily recreates its Write Worktree and Writer from the current unified main branch.
+### 16.3 Deliberately accepted read/write overlap
 
-The integrated commits remain reachable from the unified main branch; deleting the temporary branch does not delete integrated history. Do not delete a branch or Worktree when integration failed, its result was not durably recorded, or the Worktree contains uncommitted work. Cleanup failure is an operational cleanup issue and must not reverse a successful integration or change the CUT's already-established result; cleanup can be retried.
-
-### 16.3 Shared Read Worktree pool and synchronization
-
-- The unified repository may have multiple Read Worktrees. Their count is not fixed and may grow or shrink with query capacity needs.
-- Read Worktrees are shared read resources for KB, PC and all ProjC Projects; they are not partitioned by Project.
-- Each Read Worktree is an independent directory. Query instances may share a Read Worktree, and different query instances may use different Read Worktrees.
-- Read Worktrees are read-only for query instances and do not create commits. They must not modify cognition content.
-- Read Worktrees follow only the integrated unified main-branch state. They never serve temporary Project branches or unintegrated commits.
-- Read Worktrees use detached HEAD so multiple Worktrees can point at the same integrated commit without competing to check out the same local branch.
-- A shared Sync Worker checks the latest integrated main-branch commit SHA every minute and synchronizes each managed Read Worktree directly to that exact SHA when it differs. It does not need to replay every intermediate commit.
-- If multiple integrations occur between syncs, each Read Worktree may jump directly to the newest integrated SHA.
-- Synchronization failure for one Read Worktree is retried on the next interval and does not block synchronization of other Read Worktrees, roll back successful integration, or block CUT processing.
-- Read consistency is intentionally eventual. Different Read Worktrees may temporarily serve different integrated snapshots while synchronization is pending; no reader pinning, double-buffer Worktrees, atomic directory swaps, leases or query-drain coordination are required.
-- Read Worktrees may be added or removed according to operational query capacity needs. Removing one must not affect canonical Git history or any Write Worktree.
-
-
-This decision supersedes the earlier open question about Git repository topology in Section 11. The exact credentials and controlled write mechanism remain open.
+- Query instances and Writers use the same directory. There is no separate Read Worktree pool and no periodic SHA synchronization.
+- Queries may see uncommitted, partially updated, or mutually inconsistent files during a write. They may also observe committed content immediately after the commit.
+- V1 does not add file-level temporary-write-and-rename transactions, read locks, snapshot pinning, double buffering, leases, query draining, or read-directory rotation.
+- Writers edit their owned Markdown files directly. The Worker validates the directory-scoped Git diff and performs the single CUT commit.
+- This is an intentional V1 simplicity trade-off. Strong read consistency and protection from transient inconsistent reads are out of scope.
 
 ## 17. Change history
 
 - 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
-- 2026-12-16: Owner confirmed Project branch deletion after successful integration and lazy Write Worktree removal when the Project has no pending work or uncommitted changes; future work recreates it from the current main branch.
-- 2026-12-16: Owner confirmed a scalable shared Read Worktree pool for KB/PC/ProjC, with detached-HEAD readers following integrated main-branch content and one-minute latest-SHA synchronization.
+- 2026-12-16: Owner superseded temporary Project branches and Worktree cleanup: Project directories persist and all CUT commits go directly to the unified main branch.
+- 2026-12-16: Owner confirmed V1 direct read/write in the same unique service/Project directories; removed Read/Write Worktree separation, periodic synchronization and branch integration.
