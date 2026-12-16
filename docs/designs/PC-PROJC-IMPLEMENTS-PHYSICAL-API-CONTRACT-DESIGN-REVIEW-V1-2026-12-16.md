@@ -51,7 +51,7 @@ Verified current physical/service behavior:
 
 ### 2.3 Existing ProjC relationship persistence and resolver
 
-- `migrations/0026_projc_formal_chain.sql` defines `projc.relationship` and `projc.relationship_revision`. Cross-domain endpoints are stored as `ext_domain/type/id/revision_id` text fields.
+- `migrations/0026_projc_formal_chain.sql` defines `projc.relationship` and `projc.relationship_revision`. Cross-domain endpoints are stored as `ext_domain/type/id/revision_id` text fields. `migrations/0037_projc_foreign_keys.sql` later adds 79 FK edges, including ProjC-to-`core.*` ownership/principal references and ProjC-internal object/revision closure; it does not add an FK for the external Product PC endpoint or Product–Project association.
 - The seeded `implements` relationship is directed from `repository_module` to `pc.feature_module`, with `owner_domain='project_cognition'`. The relationship authority and endpoint owner are separate concepts.
 - `uq_projc_relationship_identity` currently keys active identity by tenant, Project, type and source/target endpoint identity; it does not include a Product–Project association instance.
 - `projc::create_relationship_draft` resolves ProjC-local objects and revisions. For external targets, it checks the domain channel and enforces revision presence only for selected domains; it has no Product PC branch and no Product–Project link check.
@@ -107,7 +107,7 @@ Rationale:
 4. It allows the active relationship identity uniqueness rule for `implements` to include the association instance, so a new assertion can be created after re-link without rewriting the old relationship's historical revision.
 5. The relationship revision hash must include this association ID.
 
-The ProjC schema currently has no general FK constraints. Whether to add a cross-domain FK to `core.product_project_link` is deliberately left to the physical PC/ProjC integrity review; at minimum the application resolver must verify tenant, Product, Project and link ID together. Do not silently introduce a new cross-domain FK convention in this document.
+ProjC is not a zero-FK schema: migration 0037 establishes an existing pattern of tenant-safe FKs to `core.*` and internal ProjC aggregates. The external Product PC endpoint remains text-backed and has no target FK. A narrow FK from the new association provenance to `core.product_project_link` is therefore a viable physical option, not a novel cross-schema convention; the final design must decide whether to add a composite candidate key such as `(tenant_id, project_id, product_id, id)` on the link and a matching composite FK from the ProjC assertion. Any such FK must be NO ACTION/RESTRICT (never cascade-delete historical ProjC assertions). Independently of FK choice, the application resolver must verify tenant, Product, Project and exact link ID together and revalidate `withdrawn_at IS NULL` under the shared row lock.
 
 ### 4.2 Identity uniqueness after re-link
 
