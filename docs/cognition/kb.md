@@ -4,6 +4,8 @@
 - Canonical implementation domain: `kb.*`
 - Source baseline: [AI-PM current source](https://github.com/Idevance/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 
+> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+
 ## Purpose
 
 KB manages knowledge assets and their provenance. Its conceptual scope includes Sources, Documents and immutable Document Revisions, working-context Memories and immutable Memory Revisions/References, indexing state, and links to the projects that consume knowledge. Documents preserve durable knowledge; Memories primarily provide concise, freshness-sensitive context for ongoing work.
