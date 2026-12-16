@@ -2,10 +2,11 @@
 
 - Status: **Proposed baseline / documentation consolidation in progress**
 - Owner: AI-PM product governance
-- Implementation authority: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Implementation repository: [Idevance/congition](https://github.com/Idevance/congition) (independent rewrite; implementation not yet started)
+- Legacy implementation evidence: [Idevance/ai-pm](https://github.com/Idevance/ai-pm) (historical reference only for the new rewrite)
 - Last reviewed against: `Idevance/ai-pm/master` at `f040e94126f29132b48e8d1fde293a328c12ec42` (2026-12-16 documentation-authority alignment; not a code/runtime verification baseline)
 
-This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains used by AI-PM. It is a curated product/architecture baseline, not a copy of source code and not a claim that every designed workflow is complete.
+This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains. The independent rewrite target is `Idevance/congition`; legacy implementation details in `Idevance/ai-pm` are historical evidence, not constraints on the new design.
 
 ## The three domains
 
@@ -27,6 +28,8 @@ Canonical interpretation from the split onward:
 
 
 ## Documents
+
+- [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md) — Owner-confirmed direction for a clean rewrite in `Idevance/congition`; three independent authorities, Markdown/Git canonical content, CUT integration and legacy-evidence boundary. Design baseline only; no implementation authorization.
 
 - [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner-confirmed cross-domain work-item contract for AI-PM → KB / PC / ProjC cognition updates; independent domain decisions and Markdown/Git persistence. Proposed design baseline; wire-level bindings remain TBD.
 
@@ -99,8 +102,9 @@ A merged document, schema table, route, PR description or passing isolated test 
 
 ## Authority and maintenance
 
-- This repository owns the product-level cognition contract, terminology, cross-domain boundaries, loading policy and feature workflow.
-- AI-PM source owns code, database migrations, API behavior, automated tests, CI and runtime facts.
+- `Idevance/dev-ai-om` owns the project-level cognition contract, terminology, cross-domain boundaries, CUT protocol and Owner decisions.
+- `Idevance/congition` will own KB/PC/ProjC implementation code, service-local technical documentation, tests, build configuration and runtime evidence.
+- `Idevance/ai-pm` remains a legacy implementation/evidence source during the independent rewrite; its existing code, database migrations and API behavior do not constrain the new design.
 - Detailed legacy design records remain linked to their source with exact revision and original status until a separately reviewed migration explicitly moves or rewrites them. The central [AI-PM Product and System Architecture Baseline](../architecture/IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md) and [AI Collaboration Workspace Interaction Baseline](../designs/AI-COLLABORATION-WORKSPACE-INTERACTION-BASELINE-V1.md) are the first partial rewrites; remaining AI-PM documents are tracked in the [central migration register](../governance/CROSS-REPOSITORY-DOCUMENTATION-MIGRATION-REGISTER.md).
 - Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
 
