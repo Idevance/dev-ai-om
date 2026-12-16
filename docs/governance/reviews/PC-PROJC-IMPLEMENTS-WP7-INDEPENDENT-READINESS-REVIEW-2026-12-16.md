@@ -211,3 +211,29 @@ The Owner-authorized WP-6 dynamic verification was executed against the same pin
 | Implementation readiness | **BLOCKED** — WP-5 contract implementation required; preserved failing tests in Draft PR #62 are the acceptance suite for that correction. A passing WP-6 suite remains necessary but not sufficient; source-baseline reconfirmation, full mixed-transaction lock-path inventory and all release gates stay open. |
 
 No production implementation was modified by the WP-6 execution; correction remains a separate authorization decision.
+
+
+## 11. WP-8 production correction executed (2026-12-16)
+
+The Owner-authorized WP-8 production correction was executed against the re-confirmed baseline `f040e94126f29132b48e8d1fde293a328c12ec42`. Full record: [WP-8 Implementation Report](../../../result/WP-8-PROJC-IMPLEMENTS-PRODUCTION-CORRECTION/README.md); Draft PR [Idevance/ai-pm#63](https://github.com/Idevance/ai-pm/pull/63) (branch `wp8-production-correction-2026-12-16`, head `743364d9`; **Draft, not merged**).
+
+| Item | Result |
+|---|---|
+| Critical dependency gate | **Triggered.** WP-3 provenance anchors (`target_product_id` / `product_project_link_id`) do not exist at this baseline (verified: migrations 0026–0066, all of `crates/`; no `pcprod.*`; draft resolver persists `implements` targets as free-text external quadruples, channel validation only). Five of six WP-6 failing tests (PUB-13c, CON-14a, CON-14b, CON-13d, CON-15a) require those columns to identify the exact Product/Link rows an `implements` member pins; the forbidden pair-lookup/Project-wide substitute was not introduced. |
+| PUB-12 (WP-5 §4.5) | **FIXED and verified.** `projc::publish_inner` now captures `confirmed_at` via `clock_timestamp()` inside the transaction, after all currently required locks (advisory → write-operation → proposal → approval) and final checks, immediately before the publication writes. Local: `confirmed_at=05:02:55.006332Z > t_release=05:02:54.994612Z` (baseline defect was `03:52:23.679Z < 03:52:23.718Z`). Composes with the future WP-3 barrier (which precedes the advisory lock). |
+| WP-6 acceptance suite (unweakened) | 13 run: **8 PASS / 5 FAIL** locally on PostgreSQL 16.16 (migration head 0066, `--test-threads 2`). The 5 FAILs are exactly the WP-3-gated set, unchanged in mechanism. CI tier-2 run [49723945012](https://github.com/Idevance/ai-pm/actions/runs/49723945012) executed the full workspace gate. |
+| Regression | Dispatch-named suites 28/28 PASS; `analysis_ledger_idempotency` + `pc_proposal` 15/15 PASS; clippy warning count unchanged; fmt clean. |
+| Mixed-transaction lock-path inventory | Completed ([WP8-LOCK-PATH-INVENTORY.md](../../../result/WP-8-PROJC-IMPLEMENTS-PRODUCTION-CORRECTION/WP8-LOCK-PATH-INVENTORY.md)): no existing reverse-order Product/Link↔ProjC path (the defect class is absence of the barrier, not inversion); withdrawal/creation/lifecycle paths conformant; publication and proposal-edit gaps tracked as RC-1/RC-3 requiring WP-3. |
+| WP-3 migration proposal | Produced per dispatch: [WP-3 Physical Migration Proposal V1 — PROPOSED](../../designs/PROJC-IMPLEMENTS-WP3-PHYSICAL-MIGRATION-PROPOSAL-V1-PROPOSED-2026-12-16.md) (exact DDL, order, source changes, rollback limits, test requirements, impact, Owner decisions D1–D5). **PROPOSED — not approved; not implementation authorization.** |
+
+### Readiness disposition after WP-8
+
+| Gate | Result |
+|---|---|
+| WP-6 suite | 8/13 PASS; 5 FAIL — blocked on WP-3 physical implementation approval (D1–D5) |
+| Full mixed-transaction lock-path inventory | Static inventory complete at this baseline; must be reconfirmed against the corrected baseline after WP-3/WP-5 completion |
+| Source baseline | Reconfirmed `f040e941` (no drift) |
+| Release gates | Not satisfied |
+| Implementation readiness | **BLOCKED (unchanged)** — blocked item is now exactly: Owner decisions D1–D5 in the WP-3 migration proposal, then WP-5 §4.1–§4.4/§6/§8 implementation (RC-1/RC-3), then full WP-6 re-pass and release-gate review |
+
+No merge, deploy, schema change, or test weakening occurred in WP-8; PR #62 and PR #63 both remain open Drafts.
