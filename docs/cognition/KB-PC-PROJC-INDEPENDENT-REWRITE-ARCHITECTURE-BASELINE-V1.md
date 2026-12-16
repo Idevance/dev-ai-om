@@ -237,7 +237,7 @@ The following are intentionally not decided by this baseline:
 2. Per-service domain models, object taxonomies and relationship vocabularies.
 3. Canonical Markdown directory layout and Front Matter schemas.
 4. Stable ID and revision identity formats.
-5. Git repository topology, credentials and controlled write mechanism.
+5. Git credentials and controlled write mechanism.
 6. Human proposal/approval/publication representation and audit evidence.
 7. Database selection and the exact boundary between workflow state and derived projections.
 8. Event delivery, idempotency, projection rebuild and reconciliation details.
@@ -285,3 +285,37 @@ The earlier KB paragraphs in Sections 2.3, 3.1 and 6.1 are historical/explorator
 ## 15. Change history
 
 - 2026-12-16: Added Owner-confirmed KB V1 service design decisions; superseded exploratory KB memory/revision/database assumptions.
+
+## 16. Owner-confirmed unified Git repository topology
+
+KB, PC and ProjC use **one shared Git repository** for all three canonical cognition corpora. They do not use separate per-service repositories.
+
+The repository has explicit service-owned directory boundaries:
+
+```text
+cognition-data/
+├── kb/
+├── pc/
+└── projects/
+    ├── <project-a>/
+    ├── <project-b>/
+    └── <project-c>/
+```
+
+The exact internal layout beneath each service directory remains service-specific design work. The directory boundaries do not merge the three cognition authorities: each service remains the sole authority for its own facts and may not write another service's corpus.
+
+### 16.1 Git write and concurrency boundaries
+
+- KB and PC share one writable directory/Worktree and one serialized Writer because their approved storage boundary is shared.
+- ProjC content is isolated by Project directory. Each active Project receives its own Write Worktree, Writer and Project-specific branch in the **same unified Git repository**.
+- Different Project Writers may edit and commit concurrently because their Worktrees and branch refs are isolated.
+- A Project Writer may modify only its own Project directory and must not directly update the shared main branch.
+- Integration of completed Project branches into the unified main branch is serialized.
+- Integration must preserve unrelated KB, PC and other Project content. A conflict or unexpected out-of-scope change stops integration for that branch; it must never silently overwrite another directory.
+- The repository's main branch is the integrated canonical history for all three corpora.
+
+This decision supersedes the earlier open question about Git repository topology in Section 11. The exact credentials and controlled write mechanism remain open.
+
+## 17. Change history
+
+- 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
