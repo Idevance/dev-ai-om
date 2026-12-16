@@ -13,7 +13,7 @@
 
 - **smark-mcp** 负责远程 MCP 接口、MCP 能力、Agent 连接上下文、Tool / Resource / Prompt 暴露、请求校验和 MCP 层可观测性。
 - **AI-PM** 仍是 Project、Task、Task 生命周期、Workflow、审批和结果验收的权威来源。
-- **Knowledge Services** 仍是 KB、PC、PC-J、Project-C 内容、来源、发布状态和治理的权威来源。
+- **Knowledge Services** 仍是 KB、PC（Product Cognition）、ProjC（Project Cognition）内容、来源、发布状态和治理的权威来源。
 - **SEM** 负责 Agent 执行编排和 Session 管理。
 - **Linux / Windows Runner** 是执行环境，不属于 smark-mcp。
 - smark-mcp 必须通过获支持的服务/API 边界访问上游；不得直接访问 AI-PM 或知识服务数据库，不得重写其业务规则，也不得成为 Agent Runtime 或 Task Scheduler。
