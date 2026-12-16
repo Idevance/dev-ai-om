@@ -1,22 +1,22 @@
 # PC↔ProjC `implements` Physical/API Contract — Owner Decision Record
 
 - Date: 2026-12-16
-- Status: **DRAFT — recommendations recorded; awaiting explicit Owner approval**
+- Status: **OWNER-APPROVED — P-1 through P-5 approved on 2026-12-16**
 - Scope: physical-model and API design decisions only
 - Parent analysis: [PC↔ProjC implements Physical/API Contract — Design Readiness Review V1](../../designs/PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)
 - Logical decisions: [PC↔ProjC implements Endpoint Closure Owner Decision Record](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)
 
-> This record proposes five upstream decisions needed to finish the physical/API contract. The recommendations are not adopted until the Owner explicitly approves them. Approval of this record, if granted, will authorize design finalization only; code, schema, migration, tests, historical data migration, backfill, cutover and deployment remain separately gated.
+> This record proposes five upstream decisions needed to finish the physical/API contract. The Owner explicitly approved all five recommendations (P-1 through P-5) on 2026-12-16 by the instruction “go” in the project conversation. This approval adopts the recommendations and authorizes design finalization only; code, schema, migration, tests, historical data migration, backfill, cutover and deployment remain separately gated.
 
 ## Decision summary
 
 | ID | Question | Recommendation | Current status |
 |---|---|---|---|
-| P-1 | Where should Product-scoped PC live physically? | Use a separate Product PC schema/namespace (e.g. `pcprod.*`); keep existing Project-scoped `pc.*` as legacy/transition data, not as Product authority. Reconcile the central logical mapping to this physical choice. | AWAITING_OWNER_APPROVAL |
-| P-2 | What proves a Product PC revision is published/current? | Exact historical eligibility = membership in at least one published Product PC version; current head = the object's revision in the latest published Product PC version. Never use a draft pointer as published head. | AWAITING_OWNER_APPROVAL |
-| P-3 | How should association provenance be stored and protected? | Add server-derived `target_product_id` and `product_project_link_id` to ProjC relationship identity and revision; add tenant/project/product/link composite FK integrity; include association ID in the implements identity key and revision hash; protect immutable revision/anchor fields at DB level. | AWAITING_OWNER_APPROVAL |
-| P-4 | What REST surface creates and reads ProjC relationships? | Add Project-scoped relationship list/create/detail routes under `/v1/projc/relationships`, retaining existing ProjC proposal approval/publication lifecycle. | AWAITING_OWNER_APPROVAL |
-| P-5 | What is the publication/withdrawal lock and timestamp protocol? | Lock all exact association rows first in sorted UUID order, then existing Project advisory → write-operation → proposal → approval sequence; revalidate endpoints under lock and capture confirmation time inside the transaction after locks/validation. | AWAITING_OWNER_APPROVAL |
+| P-1 | Where should Product-scoped PC live physically? | Use a separate Product PC schema/namespace (e.g. `pcprod.*`); keep existing Project-scoped `pc.*` as legacy/transition data, not as Product authority. Reconcile the central logical mapping to this physical choice. | APPROVED |
+| P-2 | What proves a Product PC revision is published/current? | Exact historical eligibility = membership in at least one published Product PC version; current head = the object's revision in the latest published Product PC version. Never use a draft pointer as published head. | APPROVED |
+| P-3 | How should association provenance be stored and protected? | Add server-derived `target_product_id` and `product_project_link_id` to ProjC relationship identity and revision; add tenant/project/product/link composite FK integrity; include association ID in the implements identity key and revision hash; protect immutable revision/anchor fields at DB level. | APPROVED |
+| P-4 | What REST surface creates and reads ProjC relationships? | Add Project-scoped relationship list/create/detail routes under `/v1/projc/relationships`, retaining existing ProjC proposal approval/publication lifecycle. | APPROVED |
+| P-5 | What is the publication/withdrawal lock and timestamp protocol? | Lock all exact association rows first in sorted UUID order, then existing Project advisory → write-operation → proposal → approval sequence; revalidate endpoints under lock and capture confirmation time inside the transaction after locks/validation. | APPROVED |
 
 ## P-1 — Product PC physical namespace and ownership
 
@@ -141,8 +141,10 @@ Assertion time for one relationship revision is the `confirmed_at` of the earlie
 
 ## Approval
 
-The Owner may approve all five recommendations (P-1 through P-5) or specify any P-ID to change. Until explicit approval is recorded, this document remains **DRAFT / AWAITING_OWNER_APPROVAL** and the Physical/API Contract remains a design study, not implementation-ready.
+**OWNER APPROVAL RECORDED — 2026-12-16.** The Owner approved all five recommendations P-1 through P-5 with the instruction “go”. No exceptions or modifications were specified.
+
+This approval authorizes completion and formalization of the physical/API design contract only. It does not authorize Rust code, API implementation, DDL, schema changes, migrations, tests, historical data migration, backfill, cutover, PR merge, deployment or production operations. Those remain separately gated.
 
 ## Verification boundary
 
-This record is a proposed decision artifact derived from the source-backed Physical/API readiness review. No tests, runtime checks or database operations were performed for this record.
+This record is an Owner-approved design decision artifact derived from the source-backed Physical/API readiness review. Approval was recorded from the Owner's explicit “go” instruction on 2026-12-16. No tests, runtime checks or database operations were performed for this record.
