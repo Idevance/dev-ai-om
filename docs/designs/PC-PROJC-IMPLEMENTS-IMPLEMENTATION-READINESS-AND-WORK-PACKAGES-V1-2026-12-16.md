@@ -14,6 +14,7 @@
   - [P4-03 DomainRef Protocol Identifier Owner Decision Record](../governance/decisions/PC-PROJC-P4-03-DOMAINREF-PROTOCOL-IDENTIFIER-OWNER-DECISION-RECORD-2026-12-16.md)
   - [Physical/API Readiness Review](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)
   - [Product-scoped PC Data Model (historical draft input)](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
+  - [Product PC Physical Schema Design V1 — WP-1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md)
   - [Product PC Logical Model and DomainRef Contract V1 — WP-0 design package](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md)
   - AI-PM P4-03 V1.1 DomainRef three-layer mapping, §2.4
 
@@ -33,7 +34,7 @@
 
 ### Not decided / not complete
 
-1. **WP-0 design package drafted; Owner approval pending.** The new [Product PC Logical Model and DomainRef Contract V1](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md) consolidates aggregate ownership, lifecycle, DomainRef, resolver, access, ProjC/KB/Analysis boundaries and acceptance invariants. O-1…O-8 remain explicit Owner decisions; do not treat WP-0 as approved until they are resolved or explicitly deferred.
+1. **WP-0 OWNER-APPROVED (2026-12-16).** Owner accepted O-1…O-8 recommendation directions. The [Product PC Logical Model and DomainRef Contract V1](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md) is the canonical logical contract. Approval is design-only.
 2. **Published Product version semantics need a precise query contract:** total ordering, publication state, archived-version participation, missing object membership, and duplicate membership constraints.
 3. **Association DDL details remain to be specified:** candidate key, composite FKs, nullable/type CHECK, partial uniqueness, hash canonicalization and immutable revision trigger behavior.
 4. **REST wire schemas remain to be frozen:** request/response envelopes, pagination, filters, conflict categories and non-disclosure behavior.
@@ -51,14 +52,14 @@
 - The current physical `pc.*` implementation is project-scoped and must be treated as ProjC; Product Cognition remains a separate Product-owned model (provisionally `pcprod.*` under P-1).
 - See the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
 
-**WP-0 design drafting is complete; Owner approval is pending.** Review O-1…O-8 in the WP-0 package. Once approved or explicitly deferred, proceed to WP-1 physical schema design. Do not start physical DDL or implementation.
+**WP-0 is Owner-approved design-only.** WP-1 physical schema design has now been drafted in [Product PC Physical Schema Design V1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md). P1-01…P1-10 remain open; do not start DDL or implementation.
 
 ## 3. Ordered work packages
 
 | WP | Work package | Depends on | Deliverable / exit criteria |
 |---|---|---|---|
-| WP-0 | Complete detailed Product PC logical model and reconcile DomainRef/domain boundaries | Approved PC / ProjC domain naming decision; remaining Owner decisions | **DESIGN PACKAGE DRAFTED** in Product PC Logical Model and DomainRef Contract V1; Owner approval pending O-1…O-8 |
-| WP-1 | Product PC physical schema design | WP-0 | Exact tables, owner FKs, candidate keys, indexes, publication/version membership, lifecycle and immutability contract; no DDL execution |
+| WP-0 | Complete detailed Product PC logical model and reconcile DomainRef/domain boundaries | Approved PC / ProjC domain naming decision; remaining Owner decisions | **OWNER-APPROVED DESIGN ONLY** — O-1…O-8 accepted 2026-12-16; no implementation authorization |
+| WP-1 | Product PC physical schema design | WP-0 | **DESIGN DRAFTED** in Product PC Physical Schema Design V1; P1-01…P1-10 remain open; no DDL execution |
 | WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | Resolve exact object + exact revision + Product owner; historical-published eligibility; latest-published head; non-disclosure and error mapping |
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | Exact columns, composite candidate key/FKs, CHECKs, implements uniqueness, hash fields and immutable revision protections |
 | WP-4 | ProjC REST wire contract | Approved P-4, WP-2, WP-3 | Exact create/list/detail schemas, pagination, errors, authorization and lifecycle integration |
@@ -99,7 +100,7 @@ The exact order may be adjusted only after the detailed PC-P physical design exp
 
 ## 6. Explicit authorization boundary
 
-The approvals D-1…D-5 and P-1…P-5 authorize logical and physical/API **design direction only**. They do not authorize:
+The approvals D-1…D-5 and P-1…P-5, plus WP-0 Owner approval, authorize logical and physical/API **design only**. WP-1 is a draft proposal and does not freeze the physical contract. They do not authorize:
 - Rust/application/API implementation;
 - SQL schema or migration changes;
 - database operations or runtime mutation;
