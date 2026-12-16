@@ -56,29 +56,24 @@ Records should identify the origin and, where useful, a precise locator such as 
 
 ## 3. Canonical storage and repository topology
 
-- KB, PC and ProjC use **one unified Git repository** with separate service-owned directories (`kb/`, `pc/`, `projects/`).
-- The KB corpus is stored under the repository's `kb/` directory; Markdown files there are the only authority for KB knowledge content.
-- Git commits are the only authority for content history.
-- No dual-primary content writes are permitted.
+- KB uses **its own independent Git repository**. PC and ProjC each use separate Git repositories; KB does not share a repository, working tree, Git index, Commit queue or Remote with either service.
+- The KB repository contains only KB-owned canonical Markdown content and service-local repository instructions/configuration.
+- Git commits are the only authority for KB content history. No dual-primary content writes are permitted.
 - KB must remain able to read and operate on its knowledge corpus without PostgreSQL.
 - V1 does not require PostgreSQL, a vector database, embeddings or a separate full-text search service.
 
-The KB directory within the unified repository has this minimal layout:
+The KB repository has this minimal layout:
 
 ```text
-cognition-data/
-├── kb/
-│   ├── documents/
-│   │   ├── <document-id>.md
-│   │   └── <topic>/
-│   │       ├── index.md
-│   │       └── <topic-detail>.md
-│   ├── INDEX.md
-│   ├── README.md
-│   └── AGENTS.md
-├── pc/
-└── projects/
-    └── <project-id>/
+kb/
+├── documents/
+│   ├── <document-id>.md
+│   └── <topic>/
+│       ├── index.md
+│       └── <topic-detail>.md
+├── INDEX.md
+├── README.md
+└── AGENTS.md
 ```
 
 The layout is illustrative. It does not require domain-based top-level folders; the LLM may organize Documents based on knowledge structure.
@@ -239,60 +234,22 @@ Do not infer implementation authorization from this design baseline. Do not crea
 KB V1 uses the same canonical KB/PC working directory for both queries and CUT processing. There is no separate Read Worktree or Write Worktree.
 
 - KB queries read Markdown directly from the KB-owned directory.
-- The KB/PC shared Writer edits files directly in that same directory; KB and PC processing is serialized because they share the approved writable directory.
+- The KB Writer edits files directly in the KB repository's canonical directory; PC has its own independent repository and Writer.
 - Queries may observe uncommitted or partially updated Markdown while a CUT is being processed. This best-effort behavior is intentional for V1.
 - No Read Worktree pool, periodic Read synchronization, temporary-write-and-rename mechanism, read locks, snapshot pinning, directory rotation or query-drain coordination is required.
-- The Worker validates the directory-scoped Git diff and performs one Git commit for the CUT. Git remains the committed history and recovery mechanism; it is not a separate query snapshot mechanism.
+- After each CUT, the KB service checks the actual Git diff against the recorded changed-file list and commits the CUT directly in the KB repository. Git remains the committed history and recovery mechanism; it is not a separate query snapshot mechanism.
 
-## 11. Write Worker concurrency and lifecycle
+## 11. KB Writer and repository-local Git operations
 
-Write execution is partitioned by the unique writable directory, while Git commit operations are serialized because V1 uses one unified working tree and main branch.
-
-### 11.1 KB and PC shared directory
-
-- KB and PC use the same writable directory.
-- They share one FIFO queue and one Write Worker for that directory.
-- Only one KB/PC CUT is processed at a time.
-- The LLM edits files directly; it does not execute Git commits.
-- The Worker validates the directory-scoped diff and commits the CUT with the complete CUT ID.
-
-### 11.2 ProjC per-Project writers
-
-- Each ProjC Project has one stable, unique directory and one logical FIFO queue.
-- A Project Writer starts lazily when that Project has pending work and may stop when its queue is empty. The Project directory is retained.
-- Each Project Writer processes only one CUT at a time in its own directory.
-- Different Project Writers may edit different Project directories concurrently.
-- A Project Writer may not modify KB, PC, or another Project's directory.
-- Project Writers do not create Project-specific branches or Worktrees. Their changes are committed directly to the unified main branch by the shared commit coordinator.
-
-### 11.3 Shared Git commit coordinator
-
-- All Writers submit completed CUTs to one global FIFO Git commit queue. The queue has one active commit critical section; file editing in independent directories remains concurrent.
-- One lightweight global Commit Coordinator exclusively owns Git staging, commit, Remote configuration, and push. Writers and LLM agents must not run `git add`, `git commit`, `git push`, `git reset`, `git checkout` or equivalent Git ref/index-mutating commands.
-- Before staging a CUT, the Coordinator requires the shared Git index to be clean. If it is not clean, the Coordinator stops and reports an integrity error; it must not clear or overwrite unexpected staged changes.
-- The Coordinator stages only the directory owned by the current CUT, then inspects the staged paths and rejects the commit if any path is outside that directory.
-- Other Writers may continue editing their own directories while a CUT is committed. Their unstaged changes must not be included in that commit.
-- Each CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
-- After commit, the Coordinator records the commit SHA and verifies the committed paths and CUT ID.
-- If validation or commit fails, preserve the failed CUT's LLM-written Markdown changes in the working tree; V1 does not automatically roll back or delete them. Never use a whole-repository reset or overwrite/discard unrelated Writers' uncommitted changes. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same directory wait behind the failed CUT, while other directories may continue if the shared Git index is clean.
-- V1 uses the shared repository index; no temporary index, Project branch integration, or temporary branch/Worktree cleanup is introduced.
-
-### 11.5 Remote push
-
-- Runtime configuration supplies one Git Remote URL, credentials, and target main branch to the global Commit Coordinator. KB, PC and all ProjC Project directories share this same remote; do not hard-code the URL or credentials in knowledge files.
-- The Commit Coordinator itself runs a scheduled `git push` once per minute. There is no separate Push Worker and no other component configures the Remote or performs Push.
-- Commit and Push are serialized by the Coordinator: only one Git index/ref-mutating operation runs at a time. During Push, Writers may continue reading and modifying Markdown files in their own directories; their uncommitted edits are not part of the Push. Commit requests wait until the active Push finishes.
-- One successful push may synchronize multiple local CUT commits. A failed push does not roll back local commits, does not change any CUT's `accepted` result, and is retried at the next one-minute interval.
-- The Coordinator must never force-push or reset local history. If the remote branch has diverged and rejects a normal push, stop blind retries and report the conflict for resolution.
-
-### 11.4 Concurrency boundary
-
-Concurrency is allowed for file editing across independent directories only:
-- KB/PC shared directory: maximum one active Writer.
-- Each ProjC Project directory: maximum one active Writer.
-- Different ProjC Project directories may be edited concurrently.
-- Git staging and commit operations are globally serialized by the commit coordinator.
-- Queries may read any owned directory while its Writer is active and may observe intermediate content.
+- KB has its own Writer and FIFO queue. It does not share a Writer, queue, working tree, Git index, Remote or Git lock with PC or ProjC.
+- The LLM reads and edits Markdown directly through bounded file tools. It does not generate or execute Python/shell programs to perform file changes, and it does not independently run Git commands.
+- After a CUT's file operations finish, the KB service records the changed-file list and checks it against the actual Git diff. The Git diff is authoritative; the LLM's list alone is not sufficient.
+- The KB service immediately commits the completed CUT in its own repository. One CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
+- Git staging, Commit and Push are serialized within the KB repository only, using a lightweight repository-local lock. No global Commit Coordinator, global Git queue or cross-service Git lock is required.
+- KB configures and manages its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Do not store credentials or deployment-specific Remote URLs in Markdown or CUT content.
+- KB performs a scheduled `git push` once per minute. During Push, the LLM/Writer may continue reading and editing files; Commit waits until Push completes. A successful Push may synchronize multiple local CUT commits.
+- A failed Push does not roll back local commits or change any CUT's `accepted` result; retry at the next one-minute interval. Never force-push or reset local history. If the remote branch diverges, stop blind retries and report the conflict.
+- If Commit fails, preserve the failed CUT's Markdown changes. Do not automatically roll back or delete them. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means Commit succeeded and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same KB directory wait behind the failed CUT.
 
 ## 12. Change history
 
