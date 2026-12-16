@@ -277,6 +277,14 @@ Write execution is partitioned by the unique writable directory, while Git commi
 - If validation or commit fails, preserve the failed CUT's LLM-written Markdown changes in the working tree; V1 does not automatically roll back or delete them. Never use a whole-repository reset or overwrite/discard unrelated Writers' uncommitted changes. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same directory wait behind the failed CUT, while other directories may continue if the shared Git index is clean.
 - V1 uses the shared repository index; no temporary index, Project branch integration, or temporary branch/Worktree cleanup is introduced.
 
+### 11.5 Remote push
+
+- Runtime configuration provides one Git Remote URL and target main branch for the unified cognition repository. KB, PC and all ProjC Project directories share this remote; do not hard-code the URL or credentials in knowledge files.
+- A separate Push Worker attempts `git push` once per minute. It pushes the unified main branch and is independent of CUT processing and the Commit Coordinator.
+- Only one push attempt may run at a time. One successful push may synchronize multiple local CUT commits.
+- A failed push does not roll back local commits, does not change any CUT's `accepted` result, and is retried at the next one-minute interval.
+- The Push Worker must never force-push or reset local history. If the remote branch has diverged and rejects a normal push, stop blind retries and report the conflict for resolution.
+
 ### 11.4 Concurrency boundary
 
 Concurrency is allowed for file editing across independent directories only:
@@ -294,3 +302,4 @@ Concurrency is allowed for file editing across independent directories only:
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
 - 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
 - 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
+- 2026-12-16: Owner confirmed one separate Push Worker that attempts to push the unified main branch to the configured Git Remote once per minute; failures retain local commits and retry next minute without affecting CUT acceptance.
