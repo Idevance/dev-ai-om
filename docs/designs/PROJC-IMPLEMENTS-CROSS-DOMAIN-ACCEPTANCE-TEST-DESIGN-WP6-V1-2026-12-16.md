@@ -170,6 +170,7 @@ API tests must verify both status and stable machine code; matching only status 
 | PUB-10 | Proposal member hash changes after approval | Publication rejected |
 | PUB-11 | Failed/rolled-back publication | No version member, no outbox event, no formal assertion timestamp |
 | PUB-12 | Successful publication | `confirmed_at` captured after all locks and final endpoint validation |
+| PUB-13 | Same-fingerprint replay after a successful publication whose association was later withdrawn | Original committed publication receipt is returned; no new assertion is created and current association activity is not re-required for completed replay |
 
 ## 10. Concurrency and rollback matrix
 
