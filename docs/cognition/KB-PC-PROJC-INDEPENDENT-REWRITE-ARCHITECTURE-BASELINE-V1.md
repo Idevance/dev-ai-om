@@ -39,6 +39,27 @@ No service may write or revise another service's authoritative facts. A shared r
 - The cross-domain relationship contract must preserve independent endpoint ownership and authorization. A relationship does not transfer ownership.
 
 ### 2.2 KB is not a universal object registry
+### 2.3 Canonical file ownership boundaries
+
+Canonical Markdown files are placed under the service that owns the facts they express. Classification is by **authority and meaning**, not by file extension, author, or which service happens to consume the information.
+
+| Service | Files and facts that belong to its canonical corpus | Must not become authoritative for |
+|---|---|---|
+| **KB** | Reusable knowledge documents and their immutable revisions; concise working-context Memory records and revisions; evidence/citation references and relevant attached artifacts that support those knowledge assets | Product definitions and decisions; project/repository technical facts; Requirement, Task, ADR, Delivery or Run lifecycle |
+| **PC** | Product-owned meaning: Product profile/vision; business domains and capabilities; feature modules and features; actors and scenarios; business processes; product pages/interactions where they define product behavior; domain objects, business rules and product decisions; PC-owned relationships and evidence | Actual repository structure, code modules, technology stack, implementation status or project technical contracts |
+| **ProjC** | Project/repository technical facts: Project and repository identity; technology stack and environment; repository modules; technical DomainObjects; technical dependencies and relationships; project-owned implementation assertions linking repository modules to PC features; API/interface contracts and implementation evidence owned by a Project, including exact repository/commit references | Product meaning, product capability definitions, business rules or product decisions |
+
+Additional placement rules:
+
+- A KB document may explain or summarize a PC or ProjC fact, but must link to the owning object and exact revision; it does not replace that authority.
+- A product feature definition belongs to PC. The repository module that implements it, the actual technology and the implementation evidence belong to ProjC.
+- A reusable guide, research synthesis, external standard copy or architecture explanation belongs to KB unless it is itself a formal PC product decision or a ProjC-owned technical fact.
+- CUT is an AI-PM-owned request object, not a KB/PC/ProjC knowledge file to be copied into each corpus as an authoritative fact. Services may retain its ID and relevant evidence/reference metadata with their own records.
+- A service's todo.md is its local work-tracking aid for AI-PM Task IDs; it is not the Task authority and does not transfer Task lifecycle ownership.
+- Cross-domain protocols, shared architecture decisions and Owner decisions belong in Idevance/dev-ai-om, not in any service's canonical cognition corpus.
+- Root-level repository instructions, build/test configuration and genuinely domain-neutral shared infrastructure may be shared. They must not contain shared cognition facts or define a common cognition object model.
+- The exact directory tree and file naming conventions remain service-specific design work. This boundary does not prescribe paths or front-matter schemas.
+
 
 - KB owns reusable knowledge documents, their revisions and working-context memories. Provenance is retained as CUT/evidence metadata; V1 does not define a standalone Source object or Source lifecycle.
 - Requirements, Tasks, ADRs, delivery records and other business objects retain their respective domain authorities even when KB indexes or references them.
