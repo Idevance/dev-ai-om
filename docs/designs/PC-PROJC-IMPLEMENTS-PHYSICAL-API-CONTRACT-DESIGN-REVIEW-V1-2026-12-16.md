@@ -1,7 +1,7 @@
 # PC↔ProjC `implements` Physical/API Contract — Design Readiness Review V1
 
 - Date: 2026-12-16
-- Status: **DESIGN STUDY — implementation blocked by Product PC physical-model dependency**
+- Status: **OWNER-APPROVED DESIGN DIRECTION — physical/API contract finalization in progress; implementation remains blocked**
 - Logical contract: Owner-approved D-1 through D-5 (2026-12-16)
 - Source repository: `Idevance/ai-pm`
 - Source baseline: `master@f040e94126f29132b48e8d1fde293a328c12ec42`
@@ -12,12 +12,12 @@
 
 ## 1. Executive result
 
-**Result: BLOCKED for implementation-ready physical/API specification; design analysis completed.**
+**Result: P-1 through P-5 approved; design direction accepted. The detailed physical/API specification still has explicit upstream model and protocol dependencies, so implementation remains blocked.**
 
 The central logical contract is coherent, but the current AI-PM physical model does not yet contain a Product-scoped PC target that the resolver can safely load:
 
 1. In the pinned current AI-PM migration chain, `pc.cognition_object`, `pc.cognition_revision` and `pc.cognition_version` are Project-scoped with `project_id`; there is no Product-scoped PC object table or `product_id` owner anchor in the current PC schema.
-2. The central Product-scoped PC document explicitly says its detailed model is not yet Owner-approved and is not a physical DDL/API/migration authorization. The PC physical namespace/layout therefore remains an upstream design gate.
+2. Owner decision P-1 now selects the separate Product PC physical namespace direction (F1; provisionally `pcprod.*`), while keeping existing Project-scoped `pc.*` as PC-J/legacy data. The exact schema/table layout and detailed PC-P model remain to be finalized. P4-03's broader DR-02 protocol-domain choice (PC-P vs PC-J DomainRef routing) is a separate unresolved decision and must not be inferred from P-1.
 3. The existing ProjC `implements` service validates the ProjC source endpoint but does not resolve the Product PC target or active Product–Project association.
 4. ProjC relationship draft creation exists as an application service, but no REST relationship-create/list/detail route is present in the current ProjC router; the exposed ProjC REST surface is object browsing plus proposal decision.
 5. The ProjC publish transaction consumes approved proposal members but does not re-resolve external PC endpoints or revalidate Product–Project association at formal publication.
@@ -72,7 +72,7 @@ Verified current physical/service behavior:
 
 ## 3. Required logical-to-physical mapping
 
-The following is the recommended mapping direction, subject to the upstream Product PC physical-model decision.
+The following mapping direction is approved at the boundary level by P-1 through P-5. Exact table names, constraints, Product PC version-member schema and protocol-domain routing remain design dependencies; do not treat these logical port names as implemented symbols.
 
 | Logical concept | Physical source / target | Requirement |
 |---|---|---|
@@ -255,7 +255,7 @@ Response should return relationship ID, relationship revision ID, draft lifecycl
 | AI/service attempts formal ProjC publication | Existing human/A3 gate rejects |
 | ProjC approver attempts to edit or publish Product PC | No Product PC write path is exposed |
 
-## 9. Upstream Owner gates before implementation-ready design
+## 9. Approved decisions and remaining design dependencies
 
 The following are not answered by D-1 through D-5 and must not be inferred from their approval:
 
@@ -282,4 +282,4 @@ Not performed:
 - no PR creation or merge;
 - no legacy data migration or backfill.
 
-**Next safe step:** obtain explicit Owner disposition on [PC↔ProjC implements Physical/API Contract — Owner Decision Record](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md) (P-1 through P-5). Once those decisions are approved, reconcile the Product PC physical model, upgrade this document into an implementation-ready physical/API contract, and decompose it into implementation/audit work packages.
+**Next safe step:** finalize the PC-P/PC-J physical and DomainRef protocol mapping against P4-03, then produce the exact Product PC published-version read contract, ProjC association DDL contract, REST wire contract and transaction/lock specification. Only after independent review of those artifacts should this document be upgraded to implementation-ready. P-1 through P-5 approval does not authorize implementation.
