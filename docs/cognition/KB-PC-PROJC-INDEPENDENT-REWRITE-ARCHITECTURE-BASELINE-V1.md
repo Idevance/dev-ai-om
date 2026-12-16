@@ -286,66 +286,35 @@ The earlier KB paragraphs in Sections 2.3, 3.1 and 6.1 are historical/explorator
 
 - 2026-12-16: Added Owner-confirmed KB V1 service design decisions; superseded exploratory KB memory/revision/database assumptions.
 
-## 16. Owner-confirmed unified Git repository topology
+## 16. Owner-confirmed three-repository Git topology
 
-KB, PC and ProjC use **one shared Git repository** for all three canonical cognition corpora. They do not use separate per-service repositories.
+KB, PC and ProjC use **three independent Git repositories**, one per cognition service. The repositories have separate working trees, Git histories, Remotes, credentials, Commit operations and scheduled Push operations.
 
-The repository has explicit service-owned directory boundaries:
+- KB owns and operates its KB repository.
+- PC owns and operates its PC repository.
+- ProjC owns and operates one ProjC repository containing all Project-specific directories. V1 does not create one Git repository per Project.
+- A service's accepted content change is committed to that service's own repository. No cross-service Commit or Push coordination is required.
+- Each service configures its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Credentials and URLs are not written into cognition Markdown or CUT content.
+- Each service attempts `git push` once per minute. A failed Push preserves local commits and does not change any CUT's `accepted` result; the next scheduled interval retries. Never force-push or reset local history. A remote divergence stops blind retries and is reported for resolution.
 
-```text
-cognition-data/
-├── kb/
-├── pc/
-└── projects/
-    ├── <project-a>/
-    ├── <project-b>/
-    └── <project-c>/
-```
+### 16.1 Service-local read/write and Commit
 
-The exact internal layout beneath each service directory remains service-specific design work. The directory boundaries do not merge the three cognition authorities: each service remains the sole authority for its own facts and may not write another service's corpus.
+- Each service reads and writes its own canonical Markdown directory directly; there are no separate Read/Write Worktrees or periodic read synchronization.
+- The LLM receives a CUT, reads relevant Markdown through file tools, decides which files to create/update/delete/split, and directly performs those file operations. It does not generate Python or shell programs to edit the corpus.
+- After the LLM finishes a CUT, the service records the actual changed-file list and checks it against the repository's Git diff. The diff is authoritative; an LLM-reported list alone is not sufficient.
+- The service commits the completed CUT immediately in its own repository. Each CUT produces at most one knowledge commit, and the commit message contains the complete CUT ID.
+- Git staging, Commit and Push operations are serialized **within each repository only**. A repository-local lock is sufficient; there is no global Commit Coordinator, global Git queue or cross-repository Git lock.
+- For KB and PC, each service has its own serialized Writer for its own repository.
+- ProjC has one stable directory and one logical FIFO queue/active Writer per Project. Different Project Writers may edit their own directories concurrently. Because all Projects share the ProjC repository, their Git staging/Commit operations use the ProjC repository-local lock and are serialized; file editing remains concurrent.
+- During Push, Writers may continue reading and modifying Markdown files. Those uncommitted edits are not part of the Push; a Commit waits until the repository's Push operation finishes.
+- If Commit fails, preserve the failed CUT's Markdown changes; do not automatically roll back or discard them. After repairing the cause, inspect the full repository history for the exact CUT ID before retrying: one match means Commit succeeded and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches are an integrity error. Pause later CUTs in the same writable directory until recovery; independent directories may continue if repository-local Git operations remain safe.
 
-### 16.1 One working tree; directory-scoped read and write
+### 16.2 ProjC Project directory lifecycle
 
-- V1 uses one checked-out working tree for the unified cognition repository. Read and write access the same real directories; there are no separate Read Worktrees, Write Worktrees, temporary worktrees, or read synchronization process.
-- The canonical directory boundaries are:
-  - KB and PC share their previously approved common directory and one serialized Writer.
-  - Each ProjC Project owns one unique directory under `projects/<project-id>/` and has at most one active Writer.
-- A query reads directly from the same directory that its Writer updates. It may observe uncommitted changes or a file while it is being edited. This best-effort read behavior is intentional for V1.
-- Different ProjC Project Writers may edit their own distinct directories concurrently. No Writer may edit another service's or Project's directory.
-- All Git repository mutation/synchronization operations are owned exclusively by one lightweight global Commit Coordinator: staging, commit, and push. Writers and LLM agents must not run `git add`, `git commit`, `git push`, `git reset`, `git checkout` or equivalent Git ref/index-mutating commands.
-- Commit requests are processed through one global FIFO commit queue. Only one commit request is in its critical section at a time; independent-directory file editing continues concurrently.
-- Before staging each CUT, the Coordinator requires the shared Git index to be clean. If the index is not clean, it stops and reports an integrity error; it must not clear or overwrite the unexpected staged changes.
-- The Coordinator stages only the directory owned by the current CUT, then inspects the staged paths and rejects the commit if any path is outside that directory. It creates one commit containing the complete CUT ID.
-- Other Writers may continue editing their own directories during this critical section. Their unstaged changes must not enter the current commit.
-- All cognition commits are made directly on the unified main branch. V1 has no Project-specific branches, branch merge/integration worker, temporary index, or branch cleanup lifecycle.
-- After commit, the Coordinator records the resulting commit SHA and verifies the commit's changed paths and CUT ID.
-- If validation or commit fails, the Coordinator preserves the failed CUT's working-tree Markdown changes; V1 does not automatically roll back or delete LLM edits. It must not use a whole-repository reset or disturb unrelated Writers' uncommitted changes. Recovery is limited to the failed CUT's owned paths. After repairing the cause, it checks the full Git history for the exact CUT ID before retrying: one match means the commit already succeeded and only operational finalization remains; zero matches permits retrying the same preserved changes; multiple matches are an integrity error requiring intervention. The failed CUT blocks later work in its own directory, but does not block other directories when the shared index is clean.
-- The unified repository main branch is the canonical local committed history for KB, PC and all ProjC Projects.
-- Runtime configuration supplies one Git Remote URL, credentials, and target main branch to the global Commit Coordinator. KB, PC and every ProjC Project share this same remote; the URL and credentials are not hard-coded into Markdown or CUT data.
-- The Coordinator runs a scheduled `git push` once per minute. There is no separate Push Worker and no other component manages Remote configuration or performs Push.
-- Commit and Push are serialized by the Coordinator: only one Git index/ref-mutating operation runs at a time. During a Push, Writers may continue reading and modifying Markdown files in their own directories; their uncommitted edits are not part of the Push. Commit requests wait until the active Push finishes.
-- One successful push may synchronize multiple local CUT commits. A failed push leaves local commits intact, does not change a CUT's `accepted` result, and is retried at the next one-minute interval.
-- The Coordinator must never force-push or reset local history. If the remote branch has diverged and rejects a normal push, it stops blind retries and reports an operational conflict for resolution.
-
-### 16.2 Persistent Project directories
-
-- A Project's directory is its stable identity and is retained even when its CUT queue is empty or no Writer is active.
-- A Project Writer is started lazily when that Project has pending work and may stop when its queue becomes empty. Stopping a Writer never removes the Project directory.
-- The next CUT reuses the same Project directory; it does not recreate a Worktree or copy content from another branch.
-- Directory removal is an explicit Project lifecycle operation outside this V1 CUT-processing and Writer lifecycle. Routine idle cleanup must not delete Project directories or their committed history.
-
-### 16.3 Deliberately accepted read/write overlap
-
-- Query instances and Writers use the same directory. There is no separate Read Worktree pool and no periodic SHA synchronization.
-- Queries may see uncommitted, partially updated, or mutually inconsistent files during a write. They may also observe committed content immediately after the commit.
-- V1 does not add file-level temporary-write-and-rename transactions, read locks, snapshot pinning, double buffering, leases, query draining, or read-directory rotation.
-- Writers edit their owned Markdown files directly. The Worker validates the directory-scoped Git diff and performs the single CUT commit.
-- This is an intentional V1 simplicity trade-off. Strong read consistency and protection from transient inconsistent reads are out of scope.
+- Each ProjC Project has one stable, unique, persistent directory inside the ProjC repository.
+- A Project Writer starts lazily when that Project has pending work and may stop when its queue is empty; the directory remains.
+- A Project Writer may not modify KB, PC or another Project's directory.
+- Different Project directories may be read and edited concurrently. The repository-local Git lock serializes only ProjC Git staging, Commit and Push operations.
+- Project directory deletion is an explicit Project lifecycle operation, not part of ordinary CUT processing.
 
 ## 17. Change history
-
-- 2026-12-16: Owner confirmed one unified Git repository for KB, PC and ProjC, with service-owned directories and Project-scoped concurrent Worktrees/branches.
-- 2026-12-16: Owner superseded temporary Project branches and Worktree cleanup: Project directories persist and all CUT commits go directly to the unified main branch.
-- 2026-12-16: Owner confirmed V1 direct read/write in the same unique service/Project directories; removed Read/Write Worktree separation, periodic synchronization and branch integration.
-- 2026-12-16: Owner confirmed non-destructive Git commit failure recovery: preserve LLM-written Markdown changes, do not automatically roll back, inspect full Git history by exact CUT ID before retry, and pause only the failed directory's subsequent CUTs while allowing independent directories to continue when the shared index is clean.
-- 2026-12-16: Owner confirmed the global Commit Coordinator also owns the single Git Remote configuration and performs scheduled Push once per minute; Markdown Writers may continue editing during Push, while Commit/Push Git operations remain serialized.
