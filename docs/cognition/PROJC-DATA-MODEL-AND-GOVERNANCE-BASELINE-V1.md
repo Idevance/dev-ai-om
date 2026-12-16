@@ -189,3 +189,15 @@ Non-goals:
 | PC-PROD central design family | Product-scoped PC and PC↔ProjC contract | PC scope transition and implements endpoint reconciliation remain cross-document dependencies |
 
 **Migration status: PARTIAL_MIGRATION.** ProjC's stable domain model and governance boundary are centralized. Detailed DDL, API/tool schemas, test mappings, migration execution logs and unresolved P3-D04 decision ledger remain in AI-PM as implementation evidence and decision history.
+
+## CUT consumption and canonical content authority
+
+ProjC participates as an independent cognition authority under the [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md).
+
+Every user-confirmed CUT is delivered to ProjC by AI-PM. ProjC—not AI-PM or the LLM—decides whether the candidate belongs to Project Cognition and whether it should be absorbed. ProjC's final outcomes are `accepted`, `discarded` or terminal `failed`; these outcomes are independent of KB and PC.
+
+For `accepted`, ProjC must commit the completed ProjC-owned Markdown update to its authoritative Git history, retain the commit SHA and update locator, persist the final request result, and then callback AI-PM. A temporary Git failure is an internal recovery concern, not an immediate `failed` result. `discarded` requires no Git commit.
+
+ProjC may separately request AI-PM Tasks for follow-up work. ProjC owns its `todo.md` tracking list; AI-PM remains the authority for Task identity and lifecycle. CUT consumption and follow-up Task creation are independent.
+
+**Authority migration gap:** This baseline's current implementation evidence records PostgreSQL as the content store for `projc.document_revision.content`; a `git_commit_sha` field alone does not establish Git authority. Owner direction and CUT V1 require Markdown + Git to be the canonical authority for ProjC cognition facts, with PostgreSQL limited to explicitly classified operational/governance state and rebuildable projections. The Git write, commit evidence, reconciliation and recovery design must be completed as a migration before the CUT `accepted` contract can be claimed as implemented. This is a target contract, not a claim that the migration has occurred.
