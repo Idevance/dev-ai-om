@@ -11,6 +11,8 @@
 - Supporting implementation evidence: [P3-D04-02 Step 5 Batch 1 Implementation and Verification Report](https://github.com/Idevance/ai-pm/blob/master/docs/audit/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md), blob **3606532976d64508242d5ace474f2f26688db3d4**; [P3-11 Code Evidence Package](https://github.com/Idevance/ai-pm/blob/master/docs/audit/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md).
 - This is a domain/data-model baseline, not a claim that every ProjC object family has a production entry point or that every historical test has been rerun in this migration.
 
+> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+
 ## 1. Domain boundary and naming
 
 **ProjC means Project Cognition.** It captures the technical reality and structure of one Project and its repositories. It is not Product Cognition (PC), and the two domains must not be collapsed.
