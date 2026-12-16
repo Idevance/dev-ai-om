@@ -236,25 +236,25 @@ Do not infer implementation authorization from this design baseline. Do not crea
 
 ## 10. Read/Write Worktree architecture
 
-KB V1 uses exactly **two Git Worktrees** for the single KB corpus:
+The unified KB/PC/ProjC Git repository uses one shared Read Worktree for all three corpora. KB/PC's write side uses one shared Write Worktree; ProjC uses separate temporary Project Write Worktrees as defined by the unified architecture baseline. Thus, the repository has one Read Worktree, not one Read Worktree per service or Project.
 
 | Worktree | Responsibility | Write permission |
 |---|---|---|
 | **Write Worktree** | The single CUT consumer; creates, updates, splits, merges and deletes Documents; maintains metadata and `INDEX.md`; validates and commits accepted knowledge | Sole writer |
-| **Read Worktree** | Serves KB Markdown queries and retrieval | Read-only for query instances; updated only by the sync worker |
+| **Shared Read Worktree** | Serves KB, PC and all ProjC Project queries from integrated main-branch content | Read-only for query instances; updated only by the single sync worker |
 
-There is one serialized Write Worker and one Read Worktree. Multiple query instances may read the same Read Worktree. Query consistency is intentionally best-effort in V1.
+KB/PC share one serialized Write Worker. ProjC has Project-scoped concurrent Write Workers. All query instances across KB, PC and ProjC read the same shared Read Worktree. Query consistency is intentionally best-effort in V1.
 
 ### 10.1 Write SHA and periodic synchronization
 
-- After each successful knowledge Git commit, Write records the latest committed `write_sha`.
-- A Sync Worker checks for updates once every **one minute**.
-- If the Read Worktree HEAD already equals `write_sha`, no action is needed.
-- If they differ, the Sync Worker updates the Read Worktree to the recorded latest SHA using `git reset --hard <write_sha>`.
-- After a successful update, Read HEAD and `write_sha` are equal.
+- The synchronization target is the latest integrated commit SHA on the unified repository's main branch, not an individual Project branch or a Project Writer's unintegrated commit.
+- A single Sync Worker checks for updates once every **one minute**.
+- If the shared Read Worktree HEAD already equals the latest integrated main-branch SHA, no action is needed.
+- If they differ, the Sync Worker updates the Read Worktree to that exact SHA using `git reset --hard <target_sha>`.
+- After a successful update, Read HEAD equals the latest integrated main-branch SHA.
 - If several Write commits occur between checks, Read catches up directly to the latest recorded SHA; intermediate commits do not need separate synchronization.
 - A synchronization failure is retried on a later check. It does not roll back a Write commit, fail an otherwise successful CUT, or block subsequent CUT consumption.
-- The exact storage location and update mechanism for the `write_sha` record are implementation details; the required behavior is that the Sync Worker can read the latest committed SHA.
+- The exact storage location and update mechanism for the latest integrated main-branch SHA are implementation details; the required behavior is that the Sync Worker can read the authoritative target SHA.
 
 ### 10.2 Deliberately accepted read inconsistency
 
@@ -351,3 +351,4 @@ This section does not authorize concurrent writes to the same Project Worktree o
 - 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
 - 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer and Write Worktree per Project, with concurrent Project-branch commits and serialized integration into the shared main branch.
 - 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
+- 2026-12-16: Owner confirmed one shared Read Worktree for KB/PC/ProjC; the single sync worker follows the latest integrated unified main-branch SHA every minute.
