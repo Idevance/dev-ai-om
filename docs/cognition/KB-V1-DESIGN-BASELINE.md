@@ -274,7 +274,63 @@ The following previously discussed alternatives are **not part of KB V1**:
 - leases, active-query registration, or stale-reference cleanup;
 - waiting for queries to finish before synchronizing Read.
 
-## 11. Change history
+## 11. Write Worker concurrency and lifecycle
+
+Write execution is partitioned by the authoritative writable directory, not by a single global worker.
+
+### 11.1 KB and PC shared writable directory
+
+- KB and PC use the same writable directory.
+- They share one FIFO queue and one Write Worker for that directory.
+- Only one CUT is processed for that shared directory at a time.
+- A KB/PC CUT produces one Git commit for its resulting changes.
+- The shared-directory writer owns the Git commit; the LLM may edit files but must not commit.
+- The commit message includes the complete CUT ID.
+
+### 11.2 ProjC per-Project writers
+
+- ProjC content is partitioned by Project directory.
+- Each Project directory has its own logical FIFO queue and Writer.
+- A Project Writer processes only one CUT at a time for its own Project directory.
+- Different Project directories may have active Writers concurrently.
+- Work for one Project must not block another Project's Writer.
+- Each processed CUT produces one Git commit for the changes made in its target Project directory, with the complete CUT ID in the commit message.
+- A ProjC Writer is started lazily when its Project has pending work. When its queue becomes empty, it may exit; it does not need to remain running for every Project.
+- The implementation must ensure that two Writers never write concurrently to the same Project directory.
+
+### 11.3 Shared Write Worker responsibilities
+
+The Writer is the execution and Git-commit boundary; the LLM performs knowledge curation.
+
+The Writer:
+1. obtains the next CUT from the queue assigned to its writable directory;
+2. marks that CUT as processing;
+3. invokes the LLM to evaluate and curate the CUT;
+4. checks the resulting file changes;
+5. commits all changes for that CUT as one Git commit, when the result is accepted;
+6. records the resulting latest `write_sha`;
+7. persists the terminal CUT outcome and arranges its callback.
+
+The LLM:
+- reads the CUT and relevant existing Markdown;
+- independently decides whether to create, update, delete, split, merge or discard Documents;
+- edits Markdown, metadata, tags and `INDEX.md` within its assigned writable directory;
+- may request an AI-PM Task when follow-up is needed;
+- does not execute Git commits.
+
+A discarded CUT creates no knowledge commit. An accepted CUT must have its complete intended Markdown and index changes included in its single commit before `accepted` is reported. Temporary failures follow the existing retry/recovery rules.
+
+### 11.4 Concurrency boundary
+
+Concurrency is allowed across independent writable directories only:
+- KB/PC shared directory: maximum one active Writer.
+- Each ProjC Project directory: maximum one active Writer.
+- Different ProjC Project directories: may run concurrently.
+
+This section defines the intended scheduling boundary. It does not authorize concurrent writes to the same directory or introduce a global lock across independent Project directories.
+
+## 12. Change history
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
 - 2026-12-16: Owner confirmed the two-Worktree model and one-minute latest-SHA synchronization; removed read-consistency, double-Read-Worktree rotation and query-reference management requirements.
+- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized writer; ProjC has one lazy-started writer per Project, with concurrency across different Projects.
