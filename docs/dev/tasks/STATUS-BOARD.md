@@ -37,6 +37,7 @@
 
 | Task | Status | Authorization | Start condition |
 |---|---|---|---|
+| [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Ready** | Owner Authorized (WP1-A only) | Owner selects external executor/session; verify branch `feat/product-pc-wp1a-schema` still at pinned base `f040e941`; use self-contained handoff; no merge |
 
 
 ## Blocked / paused
