@@ -1,7 +1,7 @@
 # ProjC `implements` Publication / Withdrawal Transaction Contract V1 (WP-5)
 
 - Date: 2026-12-16
-- Status: **WP-5 DESIGN DRAFT — Owner review pending**
+- Status: **OWNER-APPROVED DESIGN ONLY — DEC-1…DEC-3 accepted 2026-12-16; implementation not authorized**
 - Governing repository: `Idevance/dev-ai-om`
 - Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Depends on: Owner-approved D-1…D-5, P-1…P-5; WP-0…WP-3 design contracts.
@@ -88,7 +88,7 @@ Only after all Product and Link rows are locked:
 1. Acquire the existing Project advisory lock.
 2. Acquire/replay-check the existing write-operation/idempotency key using its current semantics.
 3. If the operation is already `completed`, verify its stored fingerprint against the original committed proposal/version and return the original publication receipt. This replay path succeeds even if the Link has since been withdrawn or the Product has since changed lifecycle state; it does not create a new assertion and must not re-run current eligibility.
-4. For a new or non-completed operation, require every Link row to remain active (`withdrawn_at IS NULL`) and every referenced Product row to be in the Owner-approved eligible state; otherwise abort with `association_changed` or `product_not_active`.
+4. For a new or non-completed operation, require every Link row to remain active (`withdrawn_at IS NULL`) and every referenced Product row to be in `normal`; otherwise abort with `association_changed` or `product_not_active`.
 5. Lock the proposal row `FOR UPDATE`.
 6. Lock the approval row `FOR UPDATE`.
 7. Re-read the proposal's immutable member set and recompute its canonical proposal hash.
@@ -191,7 +191,7 @@ The baseline source facts are pinned to:
 - `crates/pm-application/src/product.rs` at `f040e94126f29132b48e8d1fde293a328c12ec42`;
 - `migrations/0047_product_link_withdraw.sql` blob `0307fc96b553151bdeb91098cd2f03927f988121`.
 
-The source inventory now covers the relevant production entry points found by repository code search at the pinned baseline. It remains a static review: PostgreSQL unique-index wait behavior and the complete mixed-transaction graph still require deterministic integration evidence. WP-7 must finish that evidence review before implementation readiness. In addition, the Product lifecycle eligibility ambiguity in §7 must be resolved by an explicit Owner policy, the candidate serialization barrier is the Product row lock acquired before Link; Owner must still decide which Product states permit a new assertion.
+The source inventory now covers the relevant production entry points found by repository code search at the pinned baseline. It remains a static review: PostgreSQL unique-index wait behavior and the complete mixed-transaction graph still require deterministic integration evidence. WP-7 must finish that evidence review before implementation readiness. In addition, DEC-1…DEC-3 were accepted by the Owner on 2026-12-16; the Product→Link candidate lock order, `normal`-only new assertion eligibility, and completed-replay receipt semantics are now approved design policy. WP-6 PostgreSQL evidence remains mandatory.
 
 ## 9. Failure mapping and retry policy
 
@@ -225,3 +225,14 @@ The source inventory now covers the relevant production entry points found by re
 WP-5 defines the intended lock order, validation point, timestamp point, serialization outcomes and required race matrix. It does not prove current source code follows this order, and it does not authorize code or SQL changes.
 
 **Next:** complete WP-6 cross-domain acceptance/test design, then WP-7 independent readiness review. WP-4 and WP-5 remain Owner-review drafts until explicitly approved. Implementation remains separately gated.
+
+
+## 12. Owner decision disposition (2026-12-16)
+
+The Owner accepted all three WP-7 recommendations:
+
+- **DEC-1 accepted:** a new `implements` assertion may be formally published only while the target Product is `normal`, checked under the Product row lock. `suspended`, `resuming` and `archived` reject new assertions. Later lifecycle changes do not rewrite or invalidate historical published assertions and do not automatically withdraw the Product–Project Link.
+- **DEC-2 accepted:** global mixed-transaction order is Product rows (sorted) → Link rows (sorted) → Project advisory → write-operation/idempotency → proposal → approval → remaining aggregates/audit/outbox. Link withdrawal remains Link-only. Proposal draft member edits preflight and lock Product→Link before proposal `FOR UPDATE`.
+- **DEC-3 accepted:** same-fingerprint replay of a completed publication returns its original committed receipt even after later Link withdrawal or Product lifecycle change; it creates no new assertion and does not re-evaluate current eligibility. New/non-completed publication still checks current eligibility.
+
+This approval closes the three policy questions only. It does not waive deterministic PostgreSQL concurrency tests, approve WP-4/WP-5/WP-6 as a complete implementation package, or authorize code, schema, migration, test implementation, deployment or merge.
