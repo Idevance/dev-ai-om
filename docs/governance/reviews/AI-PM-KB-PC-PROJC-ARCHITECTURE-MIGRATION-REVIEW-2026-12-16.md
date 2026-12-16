@@ -93,10 +93,22 @@ The seven PC-01B V1.2 split documents and the ProjC Object Registry Addendum V1.
 - The older ProjC audit claim of zero foreign keys and missing cognition-revision immutable protection is superseded by later migrations 0030/0035/0036/0037 and their dated implementation reports. This migration did not rerun tests or inspect production runtime.
 - PC↔ProjC `implements` endpoint reconciliation remains open because PC has an Owner-approved Product scope while the ProjC source registry predates that scope transition.
 
+## 4.8 CUT supersedes the legacy KB → Platform → PC routing assumption (2026-12-16)
+
+The Owner-confirmed [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) is newer than the 2026-11-08 KB/PC operation record and supersedes its cognition-routing assumption.
+
+- The legacy record describes a one-target path: KB emits a cognition signal, Platform routes it, and PC evaluates the candidate. It also uses the historical wording “PC (Product Cognition) = project cognition layer”. Preserve these statements only as dated source/implementation evidence.
+- Under CUT, AI-PM does not classify a cognition candidate into one target service. Every user-confirmed CUT is dispatched to KB, PC and ProjC. Each service independently decides whether the candidate belongs to its domain and whether to accept or discard it.
+- AI-PM does not perform global cognition value classification, deduplication, merging or conflict resolution. Each cognition authority maintains its own Markdown/Git facts and governance.
+- Existing repository-intake, KB analysis and cognition-signal behavior may remain useful implementation evidence, but it must not be treated as the current cross-domain routing contract or used to narrow CUT fan-out.
+- CUT remains a Proposed protocol baseline with wire-level bindings TBD. This supersession is an architecture/documentation correction, not implementation authorization.
+
+Current terminology is PC = Product Cognition and ProjC = Project Cognition. Historical source terminology is retained verbatim where needed for provenance.
+
 ## 5. Migration disposition
 
 - **RETAIN_CENTRAL_BASELINE:** Existing central KB/PC/ProjC documents remain the canonical domain architecture destinations.
-- **PARTIAL_MIGRATION:** KB/PC service architecture's logical ownership and KB→Platform→PC routing principles are reviewed; details require event/API and implementation reconciliation.
+- **PARTIAL_MIGRATION:** KB/PC service architecture's logical ownership is reviewed. Its legacy KB→Platform→PC one-target routing is superseded by the Owner-confirmed CUT three-service broadcast and independent service decisions; older event/API and implementation details remain historical evidence and require reconciliation before reuse.
 - **CONFLICT_BLOCKED:** Markdown Knowledge Space V2 automatic formal finalization; reconcile with DR-C2 before any central rewrite.
 - **PARTIAL_MIGRATION:** Retrieval technical design, code-reality review and taskbook; core architecture is centralized, detailed implementation/evaluation evidence remains local.
 - **PARTIAL_MIGRATION:** PC-01B V1.2 (compatible logical principles centralized; Project-scoped PC schema assumptions superseded by PC-PROD-01) and ProjC registry/model (core domain baseline centralized; detailed DDL, test evidence and O-01…O-09 ledger remain local). See [detailed-model migration review](AI-PM-PC-01B-PROJC-DETAILED-MODEL-MIGRATION-REVIEW-2026-12-16.md).
