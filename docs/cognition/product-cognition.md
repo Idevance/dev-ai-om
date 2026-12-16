@@ -46,7 +46,7 @@ The recorded PC model separates identity, revision/proposal and published versio
 
 AI can help produce draft objects and proposals. Formal decisions and publication are human-governed. A generated proposal or a successful analysis run is not itself published product truth.
 
-Canonical model reference: [PC domain model and lifecycle V1.1](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md).
+Canonical model reference: [Product-scoped Product Cognition Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md). The historical [PC-01B V1.2 source model](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md) remains a detailed compatibility source; its Project-scoped schema assumptions are superseded by PC-PROD-01.
 
 ## Scope and cross-project boundary
 
