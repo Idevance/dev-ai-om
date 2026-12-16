@@ -318,3 +318,8 @@ KB, PC and ProjC use **three independent Git repositories**, one per cognition s
 - Project directory deletion is an explicit Project lifecycle operation, not part of ordinary CUT processing.
 
 ## 17. Change history
+
+- 2026-12-16: Owner superseded the unified Git repository and global Commit Coordinator design. KB, PC and ProjC now use three independent Git repositories, each with its own working tree, Git history, Remote, credentials and one-minute Push schedule.
+- 2026-12-16: Owner confirmed ProjC remains one repository containing all Project directories, not one repository per Project. Project Writers may edit separate directories concurrently, while ProjC Git staging/Commit/Push operations serialize only within the ProjC repository.
+- 2026-12-16: Owner confirmed LLMs directly read/write Markdown through file tools; each CUT records changed files, validates them against actual Git diff, then commits immediately in its service repository. No generated Python editing scripts or global Coordinator are required.
+- 2026-12-16: Earlier unified-repository, shared KB/PC Writer, global Commit Coordinator, global Git queue and shared Remote decisions are superseded.
