@@ -8,7 +8,7 @@
 - Related review: [WP-1/WP-2 Implementation Preparation Review](../governance/reviews/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-PREPARATION-REVIEW-2026-12-16.md)
 - Design authorities: WP-1 Product PC Physical Schema Design; WP-2 Product PC Typed Resolver and Read-Port Contract; WP-0 Product PC Logical Model and DomainRef Contract; PC / ProjC Implementation Readiness and Work Packages.
 
- > This package translates approved design into bounded implementation work and acceptance evidence. Owner authorization was given in the 2026-12-16 conversation (`go`, twice) for WP1-A through WP1-E only, on the pinned baseline. It does not authorize WP2-A/B, WP-3 D1–D5, production data operations, deployment or PR merge.
+> This package translates approved design into bounded implementation work and acceptance evidence. Owner authorization was given in the 2026-12-16 conversation (`go`, twice) for WP1-A through WP1-E only, on the pinned baseline. It does not authorize WP2-A/B, WP-3 D1–D5, production data operations, deployment or PR merge.
 
 ## 1. Objective and boundaries
 
