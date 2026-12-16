@@ -231,10 +231,10 @@ Do not infer implementation authorization from this design baseline. Do not crea
 
 ## 10. Direct read/write directory
 
-KB V1 uses the same canonical KB/PC working directory for both queries and CUT processing. There is no separate Read Worktree or Write Worktree.
+KB V1 uses the KB repository's canonical directory for both queries and CUT processing. There is no separate Read Worktree or Write Worktree.
 
 - KB queries read Markdown directly from the KB-owned directory.
-- The KB Writer edits files directly in the KB repository's canonical directory; PC has its own independent repository and Writer.
+- The KB Writer edits files directly in the KB repository's canonical directory. PC has its own independent repository and Writer.
 - Queries may observe uncommitted or partially updated Markdown while a CUT is being processed. This best-effort behavior is intentional for V1.
 - No Read Worktree pool, periodic Read synchronization, temporary-write-and-rename mechanism, read locks, snapshot pinning, directory rotation or query-drain coordination is required.
 - After each CUT, the KB service checks the actual Git diff against the recorded changed-file list and commits the CUT directly in the KB repository. Git remains the committed history and recovery mechanism; it is not a separate query snapshot mechanism.
@@ -255,8 +255,5 @@ KB V1 uses the same canonical KB/PC working directory for both queries and CUT p
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
 - 2026-12-16: Owner superseded the two-Worktree model: V1 queries and Writers use the same directory; no Read Worktree or periodic synchronization.
-- 2026-12-16: Owner confirmed directory-scoped Writer concurrency: KB/PC share one serialized Writer; each ProjC Project has one lazy-started Writer and a persistent unique directory; different Project directories may be edited concurrently, while Git commits are serialized on the unified main branch.
-- 2026-12-16: Owner confirmed KB, PC and ProjC use one unified Git repository with separate service-owned directories; ProjC Project branches are branches of that same repository.
-- 2026-12-16: Owner confirmed direct read/write access to the same stable service/Project directories for V1; no Read/Write Worktree separation, periodic sync, or Project branches.
+- 2026-12-16: Owner confirmed three independent Git repositories, with KB managing its own Remote and one-minute Push; LLMs use bounded file tools to edit Markdown, and KB validates the changed-file list against Git diff before immediate per-CUT Commit.
 - 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
-- 2026-12-16: Owner confirmed the global Commit Coordinator owns the single Git Remote configuration and performs scheduled Push once per minute; Markdown Writers may continue editing during Push, while Commit/Push Git operations remain serialized.
