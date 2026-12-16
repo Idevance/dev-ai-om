@@ -44,7 +44,7 @@ Recommended: when a newer revision becomes the current published revision of the
 
 - Product PC remains Product-owned; ProjC remains Project-owned.
 - `implements` relationship authority remains ProjC; target object and revision authority remains Product PC.
-- Product–Project association is provenance/eligibility, not an access grant.
+- **Subsequent Owner clarification (2026-12-16; supersedes the preceding access-boundary sentence only):** every Project with an active Product–Project association inherits read access to that Product's Product PC read surface for callers who independently pass the existing Project visibility policy. No separate Product Team membership is required for this read. The association alone does not authorize a caller who cannot access the Project, and it does not grant Product administration, approval or publication authority. Human-only approval/publication gates remain unchanged.
 - Endpoint authorization remains independent on both sides.
 - AI/service principals cannot cross a protected formal human approval gate.
 - No Project-ID to Product-ID substitution; no fan-out across linked Products.
