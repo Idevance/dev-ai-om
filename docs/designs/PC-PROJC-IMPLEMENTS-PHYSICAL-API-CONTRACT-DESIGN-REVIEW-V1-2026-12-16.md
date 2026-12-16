@@ -257,13 +257,15 @@ Response should return relationship ID, relationship revision ID, draft lifecycl
 
 ## 9. Approved decisions and remaining design dependencies
 
-The following are not answered by D-1 through D-5 and must not be inferred from their approval:
+Owner decisions P-1 through P-5 are now approved. The remaining work is to turn those decisions into exact physical/API contracts and reconcile adjacent PC architecture decisions:
 
-1. **PC-PROD physical namespace/owner anchor:** approve the detailed Product PC physical model. Reconcile the central logical mapping (`pc.*` entities become Product-owned) with AI-PM P4-03's unapproved F1/F2 physical alternatives. F1 separate Product PC schema was the prior draft preference, not an approved decision.
-2. **Product PC published-head contract:** define the authoritative query for “current published revision” and prove exact historical revision membership in a published Product version.
-3. **Cross-domain association provenance storage:** approve `product_project_link_id` as a typed ProjC field on relationship identity and revision, plus the active-identity uniqueness semantics. Decide whether cross-domain FK constraints remain prohibited or whether a narrow exception is justified.
-4. **ProjC REST write surface:** approve exact route/body/response/error schemas and how relationship draft creation enters the existing proposal workflow.
-5. **Publication transaction lock order:** approve the association-first lock acquisition protocol against the existing Project advisory → write-operation → proposal → approval sequence, including deterministic ordering for multiple links and a full deadlock review. The preflight association set must be rechecked under the locked proposal; association IDs in relationship revisions must be immutable at the database layer.
+1. **PC-P model and schema detail (P-1):** separate Product PC namespace is approved; exact schema/table names, Product ownership FKs, indexes, lifecycle tables and migration sequencing remain to be specified. Existing `pc.*` stays Project-scoped PC-J/legacy and must not be silently repurposed. The central Product-scoped PC logical model still needs a complete, internally consistent physical mapping.
+2. **DomainRef protocol routing:** P4-03 DR-02 separately distinguishes business domain, protocol domain identifier and physical schema. P-1 chooses the physical separation direction but does not decide whether PC-P uses a separate protocol domain value or a scoped discriminator. Reconcile before freezing resolver/API wire contracts.
+3. **Published-version query detail (P-2):** specify Product version ordering, publication status, member uniqueness, missing-member semantics and archive behavior. Exact historical eligibility and current-head resolution must use published-version membership, never a draft pointer.
+4. **Association provenance DDL detail (P-3):** specify candidate key and composite FK on `core.product_project_link`, relationship/revision columns, CHECK and partial unique-index predicates, canonical hash fields, NO ACTION/RESTRICT behavior and DB immutability trigger. The approved design requires UPDATE/DELETE rejection probes for relationship revisions.
+5. **REST wire contract (P-4):** freeze exact request/response schemas, pagination, error categories, non-disclosure behavior and relationship draft workflow integration. Formalization remains the existing human/A3-gated ProjC proposal/publication chain.
+6. **Transaction implementation contract (P-5):** finalize SQL lock sequence, preflight/under-lock set comparison, all multi-link ordering and full deadlock analysis. Timestamp is captured only after association locks and endpoint revalidation, inside the publication transaction.
+7. **Compatibility reconciliation:** align Product PC domain registry, PC-P/PC-J terminology, retrieval/read ports and consumer references with the approved separate physical namespace. No old Project-scoped PC rows may be auto-promoted or migrated under this approval.
 
 ## 10. Work boundary and next safe step
 
