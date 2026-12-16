@@ -19,7 +19,7 @@ The system must prove:
 - server-derived association provenance and immutable relationship history;
 - human-only ProjC approval/publication;
 - stable REST errors and non-disclosure;
-- association-first publication/withdrawal serialization;
+- Product→Link→Project publication serialization, Link-only withdrawal serialization;
 - re-link, supersession and historical coverage behavior.
 
 A mock-only suite is insufficient. Database constraints, foreign keys, partial unique indexes, immutability triggers and row-lock behavior require integration tests against the actual PostgreSQL major version and extension set used by the project. Unit tests remain useful for pure resolver/serializer logic.
@@ -169,9 +169,9 @@ API tests must verify both status and stable machine code; matching only status 
 | PUB-09 | Target Product version membership proof belongs to another Product | Publication rejected |
 | PUB-10 | Proposal member hash changes after approval | Publication rejected |
 | PUB-11 | Failed/rolled-back publication | No version member, no outbox event, no formal assertion timestamp |
-| PUB-12 | Successful publication | `confirmed_at` captured after all locks and final endpoint validation |
+| PUB-12 | Successful publication | `confirmed_at` captured after all locks and final endpoint validation using PostgreSQL `clock_timestamp()`; verify it is not transaction-start `now()` after a forced lock wait |
 | PUB-13 | Same-fingerprint replay after a successful publication whose association was later withdrawn | Original committed publication receipt is returned; no new assertion is created and current association activity is not re-required for completed replay |
-| PUB-14 | Product is `suspended`, `resuming` or `archived` while a new ProjC `implements` assertion is being published | Decision-gated: Owner must define whether historical published target eligibility permits new ProjC assertion publication in each Product state; WP-7 remains blocked until policy and serialization point are explicit |
+| PUB-14 | Product is `suspended`, `resuming` or `archived` while a new ProjC `implements` assertion is being published | Decision-gated: candidate recommendation is require Product `normal` for new assertion publication; historical assertions remain readable/unchanged after later lifecycle transitions. Product row lock serializes eligibility with lifecycle updates. Owner decision required. |
 
 ## 10. Concurrency and rollback matrix
 
@@ -179,16 +179,18 @@ Use at least two independent database connections and explicit synchronization b
 
 | ID | Race | Required deterministic assertion |
 |---|---|---|
-| CON-01 | Publication obtains association row lock first | Publication commits; withdrawal waits then commits; coverage becomes `association_inactive` |
-| CON-02 | Withdrawal obtains association row lock first | Withdrawal commits; publication waits then fails `association_changed` |
-| CON-03 | Withdrawal transaction rolls back while publication waits | Publication proceeds after lock release and successful revalidation |
-| CON-04 | Two publications lock A+B in reverse member order | Both acquire sorted UUID order; no deadlock |
-| CON-05 | Publication sets overlap A+B and B+C | Shared B serializes; no cyclic association lock order |
+| CON-01 | Publication obtains Product row then Link row locks first | Publication commits; Link withdrawal waits then commits; coverage becomes `association_inactive` |
+| CON-02 | Withdrawal obtains Link row lock first | Withdrawal commits; publication waits then fails `association_changed` after acquiring Product row and then Link row |
+| CON-03 | Withdrawal transaction rolls back while publication waits on Link | Publication proceeds after Link lock release and successful revalidation |
+| CON-04 | Two publications lock Product A+B and Links L1+L2 in reverse member order | Both acquire sorted Product UUID order then sorted Link UUID order; no deadlock |
+| CON-05 | Publication Product/Link sets overlap A+B/L1+L2 and B+C/L2+L3 | Shared Product/Link rows serialize; no cyclic lock order |
 | CON-06 | Proposal membership changes after preflight | Transaction aborts and restarts from preflight; no late unsorted association lock |
 | CON-07 | Link withdrawn then re-created | Old proposal remains tied to old ID and fails; new assertion requires new draft |
 | CON-08 | Product PC publishes newer revision during ProjC publication | Exact historical target remains eligible; coverage can become superseded |
 | CON-09 | Transaction fails after some association locks | Full rollback releases all locks; no partial writes |
-| CON-10 | Forced reverse-order lock path | Test/source guard detects violation; implementation readiness blocked |
+| CON-10 | Forced reverse-order Product/Link or Link/Product/Project lock path | Test/source guard detects violation; implementation readiness blocked |
+| CON-13 | Duplicate Product–Project link creation races ProjC publication | Product→Link order prevents deadlock around the partial-unique active-link index |
+| CON-14 | Product lifecycle transition races ProjC publication | Product row lock serializes the final Product-state eligibility check; no stale-state publication |
 | CON-11 | Deadlock/serialization error | Whole transaction rolls back; bounded retry follows idempotency rules |
 | CON-12 | Concurrent non-`implements` publication | Existing behavior preserved; no unnecessary association locks |
 
@@ -238,7 +240,8 @@ No numeric performance thresholds are invented here. Latency/throughput SLOs mus
 - WP-4 REST wire contract remains a design draft pending Owner review.
 - WP-5 transaction contract remains a design draft pending Owner review.
 - WP-3 physical design is Owner-approved design-only; its exact-target revision hash extension requires golden-vector validation.
-- Product lifecycle eligibility for new ProjC assertions against historical Product PC targets is not fully decided by WP-1's Product PC publication rule. PUB-14 is decision-gated; WP-7 must not infer a result until Owner policy and its concurrency boundary are documented.
+- Product lifecycle eligibility for new ProjC assertions remains an Owner decision (PUB-14); candidate recommendation is `normal` only for new assertions, while existing historical assertions remain readable and unchanged after later suspension/archive.
+- Source review found a potential lock inversion in the prior Link-first design: `create_product_link` locks Product before its unique-index Link insert. WP-5 now proposes Product→Link→Project advisory→write-operation→proposal→approval; withdrawal remains Link-only. This candidate order must be Owner-reviewed and verified by deterministic PostgreSQL concurrency tests.
 - WP-7 must inspect every transaction path touching `core.product_project_link`, Product lifecycle rows and ProjC aggregate locks; the focused WP-5 inventory is not exhaustive.
 - Test fixture creation and test execution require separate implementation authorization.
 
