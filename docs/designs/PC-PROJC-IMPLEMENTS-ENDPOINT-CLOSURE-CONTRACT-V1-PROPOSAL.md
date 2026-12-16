@@ -1,14 +1,14 @@
-# PC↔ProjC `implements` Endpoint Closure Contract V1 — Proposal
+# PC↔ProjC `implements` Endpoint Closure Contract V1
 
 - Date: 2026-12-16
-- Status: **PROPOSED — requires Owner review; design only**
+- Status: **OWNER-APPROVED DESIGN CONTRACT — approved 2026-12-16; implementation remains separately gated**
 - Parent baseline: [Product Cognition Context and Reference Contract V1.1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md)
 - Data model: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - Triggering review: [PC-PROD-13 implements cross-domain closure review](../governance/reviews/PC-PROD-13-IMPLEMENTS-CROSS-DOMAIN-CLOSURE-REVIEW-2026-12-16.md)
 - Reviewed source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
-- Owner decision tracking: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**DRAFT; awaiting explicit approval**)
+- Owner decision tracking: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**OWNER-APPROVED; D-1 through D-5 approved 2026-12-16**)
 
-> This document proposes a logical contract for closing the ProjC `implements` relationship against Product-scoped PC. It does not approve API/schema/service/migration changes, historical data migration, production backfill or cutover. Where physical names are not verified in the pinned source, this contract uses logical entity names rather than inventing table or column names.
+> This document defines the Owner-approved logical contract for closing the ProjC `implements` relationship against Product-scoped PC. D-1 through D-5 were explicitly approved on 2026-12-16 and are recorded in the linked Owner Decision Record. This approval does not authorize API/schema/service/migration changes, historical data migration, production backfill or cutover. Where physical names are not verified in the pinned source, this contract uses logical entity names rather than inventing table or column names.
 
 ## 1. Purpose and non-goals
 
@@ -198,14 +198,14 @@ For an unauthenticated or unauthorized caller, missing and inaccessible target o
 
 ## 11. Open decisions for Owner review
 
-The following are recommendations, not previously approved decisions:
+The following decisions were explicitly approved by the Owner on 2026-12-16 and are normative for this logical design contract:
 1. Approve historical **published** PC revisions as eligible exact targets (recommended: yes); draft/unpublished revisions remain prohibited.
 2. Approve formal assertion time as ProjC relationship publication/confirmation time (recommended: yes), with active association revalidated then.
 3. Approve the shared association-row lock protocol and global lock order (recommended: yes; exact SQL/constraints remain implementation design).
 4. Approve the derived current-coverage states as read-model vocabulary (recommended: yes; no mutation of immutable history).
 5. Confirm whether a newer current published revision should immediately mark the pinned older revision as `target_superseded` for current-coverage purposes (recommended: yes; the historical assertion remains pinned and valid as history).
 
-Until these decisions are confirmed, this proposal is a design candidate and must not be labeled an adopted contract or implementation-ready specification.
+These decisions are adopted for the logical design contract. Physical/API implementation design and implementation readiness remain separate gates and require their own evidence and authorization.
 
 ## 12. Verification boundary
 
