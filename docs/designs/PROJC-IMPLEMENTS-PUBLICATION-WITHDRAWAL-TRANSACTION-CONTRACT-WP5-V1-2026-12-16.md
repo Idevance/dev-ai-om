@@ -169,7 +169,7 @@ Static source inspection at the pinned AI-PM baseline establishes:
 
 | Path | Current behavior | Required WP-5 disposition |
 |---|---|---|
-| `projc::publish` | Existing order is Project advisory → write-operation → proposal → approval; it does not lock/revalidate Product association rows | Change to association-first for proposals containing `implements`; revalidate immutable set after proposal lock |
+| `projc::publish` | Existing order is Project advisory → write-operation → proposal → approval; it does not lock/revalidate Product association rows. `confirmed_at` is currently captured before authorization and before the transaction/locks. | Change to association-first for proposals containing `implements`; revalidate immutable set after proposal lock; move `confirmed_at` capture to the post-lock, post-revalidation point in §4.5 |
 | `product::end_product_link` | Exact link row is selected `FOR UPDATE` before TrustedHuman/Team checks and soft-withdrawal update | Retain association row as first lock; preserve soft-delete history |
 | Product link creation | Inserts a new active link row under partial unique pair constraint; no existing association row is updated | New ID is independent; ensure it does not acquire Project/ProjC locks before any later association lock |
 | ProjC relationship draft creation | Resolves endpoints and writes relationship identity/revision in one transaction; current resolver is not Product-PC typed and does not persist association provenance | Add WP-2 resolver + WP-3 anchors; short draft path must lock/revalidate association before any Project aggregate lock |
