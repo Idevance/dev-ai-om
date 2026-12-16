@@ -105,7 +105,7 @@ Rationale:
 2. Withdrawal followed by re-link produces a different ID; old assertions remain attached to the withdrawn association and cannot become current merely because the pair is linked again.
 3. It gives publication a concrete row ID to lock, rather than relying on a pair lookup that could bind to a replacement link.
 4. It allows the active relationship identity uniqueness rule for `implements` to include the association instance, so a new assertion can be created after re-link without rewriting the old relationship's historical revision.
-5. The relationship revision hash must include this association ID.
+5. The relationship revision hash must include this association ID. The current ProjC migrations do not establish a dedicated immutable trigger for `projc.relationship_revision` (the implemented GAP-37 guards cover `cognition_revision` and `version_member`; relationship guard work was explicitly outside that batch). Although the current service path only inserts revision 1 and has no update/delete writer, the new association snapshot must not be treated as tamper-proof until an explicit database immutability guard and negative UPDATE/DELETE probes are included in the implementation acceptance.
 
 ProjC is not a zero-FK schema: migration 0037 establishes an existing pattern of tenant-safe FKs to `core.*` and internal ProjC aggregates. The external Product PC endpoint remains text-backed and has no target FK. A narrow FK from the new association provenance to `core.product_project_link` is therefore a viable physical option, not a novel cross-schema convention; the final design must decide whether to add a composite candidate key such as `(tenant_id, project_id, product_id, id)` on the link and a matching composite FK from the ProjC assertion. Any such FK must be NO ACTION/RESTRICT (never cascade-delete historical ProjC assertions). Independently of FK choice, the application resolver must verify tenant, Product, Project and exact link ID together and revalidate `withdrawn_at IS NULL` under the shared row lock.
 
@@ -263,7 +263,7 @@ The following are not answered by D-1 through D-5 and must not be inferred from 
 2. **Product PC published-head contract:** define the authoritative query for “current published revision” and prove exact historical revision membership in a published Product version.
 3. **Cross-domain association provenance storage:** approve `product_project_link_id` as a typed ProjC field on relationship identity and revision, plus the active-identity uniqueness semantics. Decide whether cross-domain FK constraints remain prohibited or whether a narrow exception is justified.
 4. **ProjC REST write surface:** approve exact route/body/response/error schemas and how relationship draft creation enters the existing proposal workflow.
-5. **Publication transaction lock order:** approve the association-first lock acquisition protocol against the existing Project advisory → write-operation → proposal → approval sequence, including deterministic ordering for multiple links and a full deadlock review.
+5. **Publication transaction lock order:** approve the association-first lock acquisition protocol against the existing Project advisory → write-operation → proposal → approval sequence, including deterministic ordering for multiple links and a full deadlock review. The preflight association set must be rechecked under the locked proposal; association IDs in relationship revisions must be immutable at the database layer.
 
 ## 10. Work boundary and next safe step
 
