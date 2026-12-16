@@ -59,7 +59,7 @@
 | WP | Work package | Depends on | Deliverable / exit criteria |
 |---|---|---|---|
 | WP-0 | Complete detailed Product PC logical model and reconcile DomainRef/domain boundaries | Approved PC / ProjC domain naming decision; remaining Owner decisions | **OWNER-APPROVED DESIGN ONLY** — O-1…O-8 accepted 2026-12-16; no implementation authorization |
-| WP-1 | Product PC physical schema design | WP-0 | **DESIGN DRAFTED** in Product PC Physical Schema Design V1; P1-01…P1-10 remain open; no DDL execution |
+| WP-1 | Product PC physical schema design | WP-0 | **DESIGN DRAFTED** in Product PC Physical Schema Design V1; P1-01 closed by migration 0063 evidence; P1-06 partially grounded in Product lifecycle sources; remaining P1-02…P1-10 open; no DDL execution |
 | WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | Resolve exact object + exact revision + Product owner; historical-published eligibility; latest-published head; non-disclosure and error mapping |
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | Exact columns, composite candidate key/FKs, CHECKs, implements uniqueness, hash fields and immutable revision protections |
 | WP-4 | ProjC REST wire contract | Approved P-4, WP-2, WP-3 | Exact create/list/detail schemas, pagination, errors, authorization and lifecycle integration |
