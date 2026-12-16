@@ -4,6 +4,7 @@ This directory contains the central project-level architecture baselines and cro
 
 ## Current baselines
 
+- [Cognition Retrieval Architecture Baseline V1](COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md) — unified read-only retrieval across PC, KB and S02 Requirement endpoints; preserves domain ownership, deterministic policy validation, controlled traversal, evidence provenance and evaluation gates. Migration is partial; source implementation evidence remains authoritative.
 - [AI-PM Product and System Architecture Baseline V1](IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md) — migrated summary of Product/Project boundaries, five-stage lifecycle, PA-06 human/Agent authority, PA-07 task orchestration and the current SEM/Runner/Harness/MCP boundary. Detailed legacy source documents remain under migration review.
 
 ## Related authoritative records
