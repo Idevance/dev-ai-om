@@ -8,7 +8,7 @@
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
 
-> This document advances the approved logical contract into physical/API design analysis. It is not a final DDL/API specification and does not authorize code, schema, migration, test, backfill, historical migration, cutover or deployment. It records verified source facts, design consequences and the remaining Owner gates.
+> This document advances the approved logical contract into physical/API design analysis. It is not a final DDL/API specification and does not authorize code, schema, migration, test, backfill, historical migration, cutover or deployment. It records verified source facts, approved design direction, remaining design dependencies and the implementation boundary.
 
 ## 1. Executive result
 
