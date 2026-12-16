@@ -1,7 +1,7 @@
 # P4-03 DR-02 §2.4 — DomainRef Protocol Identifier Owner Decision
 
 - Date: 2026-12-16
-- Status: **OWNER-APPROVED — option α selected for the L2 DomainRef protocol identifier only**
+- Status: **SUPERSEDED — historical approval retained; canonical naming replaced by PC / ProjC Domain Naming Owner Decision Record**
 - Governing documentation repository: `Idevance/dev-ai-om`
 - Source design: `Idevance/ai-pm`, P4-03 Cognition Ownership Boundary Design V1.1, §2.4
 - Related decisions:
@@ -58,3 +58,11 @@ The next design work must:
 **OWNER APPROVAL RECORDED — 2026-12-16.** The Owner replied “go” to the explicit recommendation to select option α in P4-03 §2.4. No changes or exceptions were specified.
 
 This approval is for the L2 DomainRef identifier decision and design finalization only. It is not implementation authorization. No source code, schema, migration, runtime data or tests were changed or executed for this decision record.
+
+## Supersession notice — 2026-12-16
+
+This record is retained as historical decision evidence and is superseded where its PC-P / PC-J split and `pc_product` / `pc` protocol mapping conflict with the [PC / ProjC Cognition Domain Naming Owner Decision Record](PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
+
+The canonical mapping is now `pc` = Product Cognition and `projc` = Project Cognition. The former PC-J family label is retired. The current project-scoped physical `pc.*` implementation must be treated as Project Cognition and must not be reinterpreted as Product Cognition. No permanent compatibility alias is required solely for this superseded pre-release decision.
+
+The original approval text above is preserved to accurately record what was approved at the time. This supersession changes the active design direction only; it does not authorize implementation, DDL, migrations, tests or deployment.
