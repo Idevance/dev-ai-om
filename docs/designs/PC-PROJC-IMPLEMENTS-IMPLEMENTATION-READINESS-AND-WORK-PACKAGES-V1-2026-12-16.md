@@ -158,4 +158,11 @@ A read-only consistency review was recorded in [Product PC WP-1/WP-2 Implementat
 
 ## 1E. WP-1/WP-2 implementation task package (2026-12-16)
 
-The [Product PC WP-1/WP-2 Implementation Task Package](PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) decomposes WP-1 into physical schema, PCGIT, human-governed commands, audit/outbox, and typed read-port work, then WP-2 into typed resolver and API integration. It records acceptance evidence, authorization-path tests, delivery gates and explicit non-goals. Status is READY FOR OWNER AUTHORIZATION only; it does not authorize execution. WP-3 D1–D5 and migration remain separately gated.
+The [Product PC WP-1/WP-2 Implementation Task Package](PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) decomposes WP-1 into physical schema, PCGIT, human-governed commands, audit/outbox, and typed read-port work, then WP-2 into typed resolver and API integration. It records acceptance evidence, authorization-path tests, delivery gates and explicit non-goals. Owner authorization was subsequently recorded in the task package on 2026-12-16 for Product PC WP1-A through WP1-E only. WP-2 and WP-3 D1–D5/migration remain separately gated.
+
+
+## 1F. Product PC WP-1 implementation authorization (2026-12-16)
+
+The Owner issued "go" twice after the WP-1/WP-2 implementation task package was presented. This is recorded as explicit authorization for **Product PC WP1-A through WP1-E only**, on the pinned AI-PM baseline `f040e94126f29132b48e8d1fde293a328c12ec42`. The authorized delivery sequence is staged implementation on the existing `feat/product-pc-wp1a-schema` branch, Draft PR review, and no merge. WP1-A is first; WP1-B and WP1-C are coordinated; WP1-D is mandatory before Product publication events are enabled; WP1-E must complete before WP-2 resolver integration.
+
+This authorization does **not** include WP2-A/B, WP-3 D1–D5 or its migration, production data operations, deployment, or PR merge. The authorization record and detailed scope are in the [Product PC WP-1/WP-2 Implementation Task Package](PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md). This does not change the separate ProjC WP-3…WP-7 readiness status or authorize the five WP-3-gated ProjC corrections.
