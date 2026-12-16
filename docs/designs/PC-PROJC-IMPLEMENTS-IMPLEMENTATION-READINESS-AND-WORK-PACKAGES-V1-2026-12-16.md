@@ -36,7 +36,7 @@
 ### Remaining design work / not implementation-authorized
 
 1. **WP-0 OWNER-APPROVED (2026-12-16).** O-1…O-8 are accepted. The [Product PC Logical Model and DomainRef Contract V1](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md) remains the canonical logical contract. Approval is design-only.
-2. **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE; Owner review pending.** P1-01…P1-10 have design dispositions in [Product PC Physical Schema Design V1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md). This is not implementation authorization.
+2. **WP-1 OWNER-APPROVED DESIGN ONLY (2026-12-16).** P1-01…P1-10 are accepted as design direction in [Product PC Physical Schema Design V1](PRODUCT-PC-PHYSICAL-SCHEMA-DESIGN-V1-2026-12-16.md). This is not implementation authorization.
 3. **WP-2 DESIGN DRAFTED; Owner review pending.** [Product PC Typed Resolver and Read-Port Contract V1](PRODUCT-PC-TYPED-RESOLVER-AND-READ-PORT-CONTRACT-V1-2026-12-16.md) specifies typed domain dispatch, owner-context authorization, exact revision/publication policies, legacy isolation and safe resolver errors. R2-04 is closed by clarifying the existing `knowledge_base` wire value in WP-0; R2-01…R2-03 and R2-05…R2-08 remain for Owner review/closure or explicit deferral.
 4. **WP-3 remains open:** ProjC association provenance DDL design—candidate keys, composite FKs, nullable/type CHECKs, partial uniqueness, hash canonicalization and immutable revision protections.
 5. **WP-4 remains open:** REST wire schemas—request/response envelopes, pagination, filters, conflict categories and final public error envelope.
@@ -61,7 +61,7 @@
 | WP | Work package | Depends on | Deliverable / exit criteria |
 |---|---|---|---|
 | WP-0 | Complete detailed Product PC logical model and reconcile DomainRef/domain boundaries | Approved PC / ProjC domain naming decision; remaining Owner decisions | **OWNER-APPROVED DESIGN ONLY** — O-1…O-8 accepted 2026-12-16; no implementation authorization |
-| WP-1 | Product PC physical schema design | WP-0 | **WP-1 PHYSICAL DESIGN PACKAGE COMPLETE; 10/10 decisions specified at design level; Owner review pending.** See the linked WP-1 package. No DDL execution or implementation authorization. |
+| WP-1 | Product PC physical schema design | WP-0 | **OWNER-APPROVED DESIGN ONLY (2026-12-16).** WP-1 P1-01…P1-10 design package accepted; no DDL execution or implementation authorization. |
 | WP-2 | Typed Product PC resolver/read-port contract | WP-0, WP-1 | **DESIGN DRAFTED; Owner review pending.** Typed `pc`/`projc` dispatch, owner authorization, explicit revision policies, published-version proofs, legacy isolation and safe errors. R2-04 is closed; R2-01…R2-03 and R2-05…R2-08 require review/closure or explicit deferral. |
 | WP-3 | ProjC association provenance physical contract | Approved P-3, WP-1 | Exact columns, composite candidate key/FKs, CHECKs, implements uniqueness, hash fields and immutable revision protections |
 | WP-4 | ProjC REST wire contract | Approved P-4, WP-2, WP-3 | Exact create/list/detail schemas, pagination, errors, authorization and lifecycle integration |
