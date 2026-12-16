@@ -314,6 +314,17 @@ The exact internal layout beneath each service directory remains service-specifi
 - Integration must preserve unrelated KB, PC and other Project content. A conflict or unexpected out-of-scope change stops integration for that branch; it must never silently overwrite another directory.
 - The repository's main branch is the integrated canonical history for all three corpora.
 
+### 16.2 Project branch and Worktree cleanup
+
+After a Project branch has been successfully integrated into the unified main branch:
+
+1. Persist the integration result, including the exact integration commit SHA, against the relevant Project/CUT operational record.
+2. Only after successful integration is durably recorded, delete that Project's temporary branch.
+3. When that Project has no pending CUTs, no active Writer, and no uncommitted or untracked work that must be retained, remove its temporary Write Worktree.
+4. The next CUT for that Project lazily recreates its Write Worktree and Writer from the current unified main branch.
+
+The integrated commits remain reachable from the unified main branch; deleting the temporary branch does not delete integrated history. Do not delete a branch or Worktree when integration failed, its result was not durably recorded, or the Worktree contains uncommitted work. Cleanup failure is an operational cleanup issue and must not reverse a successful integration or change the CUT's already-established result; cleanup can be retried.
+
 This decision supersedes the earlier open question about Git repository topology in Section 11. The exact credentials and controlled write mechanism remain open.
 
 ## 17. Change history
