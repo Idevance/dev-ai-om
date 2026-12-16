@@ -251,9 +251,22 @@ KB V1 uses the KB repository's canonical directory for both queries and CUT proc
 - A failed Push does not roll back local commits or change any CUT's `accepted` result; retry at the next one-minute interval. Never force-push or reset local history. If the remote branch diverges, stop blind retries and report the conflict.
 - If Commit fails, preserve the failed CUT's Markdown changes. Do not automatically roll back or delete them. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means Commit succeeded and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same KB directory wait behind the failed CUT.
 
+
+### 11.1 V1 filesystem tool implementation
+
+- KB uses the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools), shared as a file-operation library/component with PC and ProjC. This does not adopt the broader RoomKit Agent framework.
+- The KB Writer exposes only bounded operations required for knowledge Markdown: `read`, `list`, `glob`, `grep`, `write`, `edit` and `diff`. No shell/process execution is exposed, and the filesystem component does not perform Git operations.
+- The KB service supplies the KB repository as the permitted workspace root. The LLM cannot select or escape into another service's repository. RoomKit's path checks are not an OS sandbox; deployment/container isolation and service-owned filesystem permissions remain the outer security boundary.
+- Mutations share one RoomKit `Workspace` scope for the KB writable context, serializing mutation operations while allowing read-only operations to run concurrently.
+- A read returns a content `revision`. Any subsequent `edit` or overwrite of an existing file must provide that revision as `expected_revision`. A stale revision is rejected; the LLM rereads the current file and reassesses the change. It must not force-overwrite.
+- Use `write` to create files, `edit` for localized text changes, and full-content `write` only when intentionally rewriting/reorganizing a document. Mutations stage content in a same-directory temporary file and rename it into place. Preview/diff is available before applying a proposed mutation.
+- File tools do not own deletion policy. Destructive trash/delete operations are not exposed by default; any future enablement must follow KB's autonomous Document lifecycle rules and preserve Git history.
+- The KB Worker remains responsible for validating the actual Git diff, committing each accepted CUT, pushing on schedule, and handling commit recovery. The LLM does not run Git.
+
 ## 12. Change history
 
 - 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
 - 2026-12-16: Owner superseded the two-Worktree model: V1 queries and Writers use the same directory; no Read Worktree or periodic synchronization.
+- 2026-12-16: Owner confirmed RoomKit Tools Rust filesystem component as KB's V1 file-operation implementation, with bounded tools, shared mutation scope, revision-checked edits/overwrites and same-directory temporary-file-and-rename writes; Git remains Worker-owned.
 - 2026-12-16: Owner confirmed three independent Git repositories, with KB managing its own Remote and one-minute Push; LLMs use bounded file tools to edit Markdown, and KB validates the changed-file list against Git diff before immediate per-CUT Commit.
 - 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
