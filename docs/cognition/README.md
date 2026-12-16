@@ -38,6 +38,7 @@ Canonical interpretation from the split onward:
 
 - [Idevance Five Parallel Development Tracks Architecture V1](../dev/decisions/IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
 
+- [KB V1 Domain Model Proposal](KB-V1-DOMAIN-MODEL-PROPOSAL.md) — first-pass KB-owned concepts, provenance, immutable revisions, Team ownership, Memory boundaries and retrieval semantics; Proposed for Owner review, not implementation-approved.
 - [KB — Knowledge Base](kb.md)
 - [Cognition Retrieval Architecture Baseline V1](../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md) — cross-domain retrieval contract; does not merge KB/PC/ProjC/S02 ownership.
 - [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](research/ORCA-AGENT-ORCHESTRATION-COMPARISON-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；Research / Proposed，不构成架构决策或实现授权。
