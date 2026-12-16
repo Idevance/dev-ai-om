@@ -118,3 +118,18 @@ Keep these facts separate in Project Cognition and audit records:
 4. **Business outcome** — MCP accepted/rejected submission, followed separately by AI-PM review and any human acceptance.
 
 DEV-TASK-038-SECURITY-05 reports that MCP applies a channel gate to protected confirm/veto operations while ordinary proposal/document submission remains available to machine callers. This implementation was merged through ai-pm PR #55 on 2026-12-13 (final PR HEAD `9be9817075ac57f0dc27deaf0efbf8928d2175fb`, merge commit `44bd2be64838032f409708d817d80c7959c0ded3`). This merged evidence does not change DEV-TASK-027's pinned baseline `1e85c77d`, which predates the merge.
+
+## CUT consumption and ProjC authority
+
+ProjC is one of the three independent cognition authorities participating in the [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md).
+
+- AI-PM dispatches every user-confirmed CUT to ProjC; AI-PM and the LLM do not pre-classify Project Cognition relevance.
+- ProjC alone decides whether a CUT belongs to its Project technical cognition and whether it has value. It may accept or discard the candidate; `discarded` is a normal completed outcome.
+- If ProjC accepts, it must complete the ProjC-owned Markdown change, commit it to ProjC's authoritative Git history, record the commit SHA and update locator, durably record the final result, and only then callback AI-PM with `accepted`.
+- ProjC's own human-governed proposal/confirmation/publication rules remain in force. CUT confirmation does not bypass formal ProjC governance or grant AI/service principals human decision authority.
+- ProjC owns temporary failure recovery. `failed` is reserved for a terminal determination that the request cannot be completed.
+- ProjC may independently request an AI-PM Task for a follow-up issue. ProjC records the returned Task ID, source CUT ID and completion tracking in its own `todo.md`; AI-PM remains authoritative for Task identity and lifecycle.
+
+**Content-authority alignment:** The target authority for ProjC cognition facts is Markdown + Git owned by ProjC. PostgreSQL may provide identity, workflow, approval/audit, request coordination and rebuildable projections, but must not become a competing authority for the cognition body. The current PostgreSQL-backed `projc.document_revision.content` path is a known deviation from this target. The Git-canonical storage and recovery path must be delivered before ProjC can report CUT `accepted` under the protocol.
+
+ProjC remains Project-scoped, and ProjC retains authority over its own relationships (including `implements`) even when an endpoint references a PC-owned Product object.
