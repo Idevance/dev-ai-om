@@ -49,8 +49,8 @@ All table names are proposals under `pcprod`. Unless otherwise stated, each tabl
 |---|---|---|
 | `pcprod.cognition_object` | Stable Product cognition object identity and current lifecycle metadata | PK `(tenant_id, product_id, id)`; unique Product-scoped stable key; FK to Product; type/status checks |
 | `pcprod.object_revision` | Immutable content/semantic revision | PK `(tenant_id, product_id, id)`; FK `(tenant_id, product_id, object_id)`; unique object-local revision number; content hash and creator provenance |
-| `pcprod.object_document` | Stable document identity and storage binding, if PC document content is represented as a separate resource | PK Product-scoped; unique object/document relationship; no cross-Product binding |
-| `pcprod.object_document_revision` | Immutable document revision metadata and content locator/hash | FK to document and object revision; unique exact revision mapping; content hash mandatory |
+| `pcprod.document` | Stable Product-scoped document identity and canonical Git path binding | PK Product-scoped; unique Product-scoped doc_key and canonical_path; no cross-Product binding |
+| `pcprod.document_revision` | Immutable document revision metadata and exact Git commit/path/content hash locator | FK to document; unique exact revision mapping; content hash mandatory |
 
 Object identity should include `object_type`, stable `object_key`, lifecycle state and creation/update metadata. Mutable title/description/content must be revisioned; a mutable display cache is not authority.
 
@@ -299,7 +299,7 @@ This checklist is a design review list; no DDL or executable test has been run.
 | P1-06 | Product lifecycle states | **CLOSED — V1 lifecycle contract:** Product states are `normal`, `suspended`, `resuming`, `archived`; publication requires `normal`; archived is terminal for ordinary restore and PC history remains readable/immutable. V1 has no physical Product delete or PC-history purge path; owner FKs use RESTRICT/NO ACTION. Any future legal purge requires a separate Owner-approved retention/purge design. Source: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`, migration `0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` and `crates/pm-application/src/product.rs` blob `a52a749c68914810737f39af366c625cf2eab757`. |
 | P1-07 | Approval and publication receipt cardinality | **CLOSED — design contract:** one terminal approval decision per submitted proposal; rejection/withdrawal/expiry is terminal and retry requires a new proposal; at most one successful version/receipt per proposal; server-derived idempotency key and request fingerprint. See §15.2. |
 | P1-08 | Index/query plan | **CLOSED — relational V1 index baseline:** each candidate index is mapped to an explicit read path and uniqueness invariant in §15.5. Retrieval GIN/vector indexes remain WP-3 scope. |
-| P1-09 | Shared audit/outbox owner | **CLOSED — design contract:** reuse tenant audit/outbox with projectless Product events; generalize worker event envelope to nullable project_id + explicit tenant_id and use a Product-aware handler without Project notification. Runtime adaptation is an implementation dependency, not an unresolved design choice. See §15.4. |
+| P1-09 | Shared audit/outbox owner | **CLOSED — design ownership only; runtime implementation remains mandatory:** reuse tenant audit/outbox with projectless Product events; generalize worker event envelope to nullable project_id + explicit tenant_id and use a Product-aware handler without Project notification. Product publication events must remain disabled until the worker adaptation and end-to-end evidence pass. See §15.4. |
 | P1-10 | Document table necessity | **CLOSED — physical boundary:** retain Product-scoped document identity and immutable revision metadata; cognition_revision pins the exact document revision. Git commit/path/hash fields follow PCGIT. See §§15.6/15.8. |
 
 ## 13. Source evidence reviewed
@@ -499,6 +499,6 @@ This evidence is static repository content only. No database was queried; no cod
 
 WP-1 design drafting is complete: P1-01…P1-10 have explicit design dispositions, source-backed evidence where applicable, and implementation boundaries. The Owner accepted the WP-1 physical design package on 2026-12-16 after it was presented for approval. This approval freezes the design direction only; it does not authorize implementation.
 
-After Owner approval of WP-1, WP-2 can freeze typed Product PC resolver/read-port behavior and safe error mapping. ProjC association provenance and REST work remain separately ordered under the existing readiness plan.
+WP-1 physical design is Owner-approved as a design direction, and WP-2 typed resolver/read-port design is separately design-complete. Neither approval authorizes implementation. The next step is the separately gated WP-1/WP-2 implementation task package and its explicit Owner authorization. Product PC publication events remain blocked until the Product-aware outbox worker is implemented and verified. ProjC association provenance (WP-3), dependent WP-5 corrections, WP-6 dynamic acceptance and WP-7 readiness remain separately ordered under the central readiness plan.
 
 No code, API implementation, schema, DDL, migration, database operation, test, backfill, compatibility runtime, cutover, deployment or PR merge is authorized by this document.
