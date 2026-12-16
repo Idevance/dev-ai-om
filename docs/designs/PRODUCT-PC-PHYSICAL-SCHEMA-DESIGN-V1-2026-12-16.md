@@ -407,7 +407,7 @@ Required future runtime adaptation before Product PC events are enabled:
 
 P1-09 is therefore partially closed, not fully closed: physical table/audit ownership is identified, but worker/runtime event adaptation remains a required dependency. No new outbox table or second audit ledger is proposed.
 
-### 15.6 Document identity and revision metadata
+### 15.5 Document identity and revision metadata
 
 Retain separate Product-scoped document identity and immutable document-revision metadata tables, following the established Cognition model rather than embedding document body directly into cognition_object:
 - pcprod.document is the stable document identity, anchored by (tenant_id, product_id, document_id), with a Product-scoped doc_key and canonical locator/path if the selected content authority needs one.
@@ -418,7 +418,7 @@ Retain separate Product-scoped document identity and immutable document-revision
 
 This closes P1-10's table-boundary question. Exact content and locator columns remain blocked on P1-04.
 
-### 15.7 Relational query-to-index matrix (P1-08)
+### 15.6 Relational query-to-index matrix (P1-08)
 
 | Read/write path | Query shape / invariant | V1 index or constraint |
 |---|---|---|
@@ -445,7 +445,7 @@ Index discipline:
 
 This closes P1-08 at relational V1 design level. It does not claim query plans, EXPLAIN results or index performance have been tested.
 
-### 15.5 Additional source facts and remaining open items
+### 15.7 Additional source facts and remaining open items
 
 - Existing Product membership is a separate responsibility roster (core.product_member); Team-wide access is determined by active human Team membership, not Product Member membership. Product Member roles must not become a PC read/approval ACL.
 - The existing PC implementation stores document revision content in PostgreSQL; git_commit_sha is nullable and the current publish code documents PCGIT as deferred/postponed. This is an implementation fact, not a final decision on Product PC V1 content authority. P1-04 remains open pending explicit choice of PostgreSQL authority vs Git authority and failure/reconciliation semantics.
