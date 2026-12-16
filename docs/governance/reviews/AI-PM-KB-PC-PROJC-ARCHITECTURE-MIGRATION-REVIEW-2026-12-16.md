@@ -99,7 +99,7 @@ The seven PC-01B V1.2 split documents and the ProjC Object Registry Addendum V1.
 - **PARTIAL_MIGRATION:** KB/PC service architecture's logical ownership and KB→Platform→PC routing principles are reviewed; details require event/API and implementation reconciliation.
 - **CONFLICT_BLOCKED:** Markdown Knowledge Space V2 automatic formal finalization; reconcile with DR-C2 before any central rewrite.
 - **PARTIAL_MIGRATION:** Retrieval technical design, code-reality review and taskbook; core architecture is centralized, detailed implementation/evaluation evidence remains local.
-- **IN_REVIEW:** PC-01B V1.2 data-model decisions, ProjC object registry and four-domain decision register.
+- **PARTIAL_MIGRATION:** PC-01B V1.2 (compatible logical principles centralized; Project-scoped PC schema assumptions superseded by PC-PROD-01) and ProjC registry/model (core domain baseline centralized; detailed DDL, test evidence and O-01…O-09 ledger remain local). See [detailed-model migration review](AI-PM-PC-01B-PROJC-DETAILED-MODEL-MIGRATION-REVIEW-2026-12-16.md).
 - **RETAIN_LOCAL_IMPLEMENTATION:** authority matrices, schema inventories, migrations, test results and code call-site evidence remain in AI-PM as implementation evidence.
 - **NOT_REVIEWED:** remaining knowledge-services and product-cognition documents, all PC-01A implementation packages and the remaining audit/scenario families.
 
