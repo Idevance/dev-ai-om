@@ -213,7 +213,7 @@ Acceptance evidence:
 
 ## 5. Delivery order and gates
 
-1. Pre-implementation document reconciliation: close review findings F-01…F-05; reconcile WP-1 §3.1 table inventory, §16 status wording, and P1-09 runtime dependency label. No DDL before F-01 is closed.
+1. Pre-implementation document reconciliation: F-01 and F-03 are closed by WP-1 document commit 991451b79a05f1062810ff8e50e5c2665e436920; F-04 is clarified as a mandatory runtime dependency. Carry F-02 into the explicit authorization test matrix and F-05 into WP1-B acceptance. No DDL before the remaining design review and implementation authorization gates are satisfied.
 2. WP1-A schema: only after separate explicit WP-1 implementation authorization.
 3. WP1-B PCGIT and WP1-C commands: coordinate so Git ledger, immutable metadata and publication transaction are coherent; no publication endpoint enabled before both are ready.
 4. WP1-D outbox: required before enabling Product publication events.
@@ -250,11 +250,11 @@ Until the applicable box is explicitly approved and recorded, the corresponding 
 
 | Finding | Required action | Gate |
 |---|---|---|
-| F-01 table inventory mismatch | Align §3.1 with document/document_revision contract | Before DDL |
-| F-02 access path ambiguity | Separate direct Product and Project-inherited read acceptance cases | Before WP-1/WP-2 coding |
-| F-03 stale WP-1 §16 | Correct next-step/status wording | Before implementation authorization |
-| F-04 outbox runtime dependency | Track worker adaptation as mandatory WP-1 work | Before Product events enabled |
-| F-05 PCGIT dependency | Include coordinator, ledger, reconciliation and failure injection | Before WP-1 acceptance |
+| F-01 table inventory mismatch | CLOSED in WP-1 commit 991451b79a05f1062810ff8e50e5c2665e436920 | DDL may proceed only after separate authorization |
+| F-02 access path ambiguity | Carry direct Product and Project-inherited read as distinct implementation/test paths | Before WP-1/WP-2 acceptance |
+| F-03 stale WP-1 §16 | CLOSED in WP-1 commit 991451b79a05f1062810ff8e50e5c2665e436920 | No remaining editorial blocker |
+| F-04 outbox runtime dependency | Mandatory WP1-D worker adaptation; Product events disabled until verified | Before Product events enabled |
+| F-05 PCGIT dependency | Mandatory WP1-B coordinator, ledger, reconciliation and failure injection | Before WP-1 acceptance |
 
 ## 9. No-change statement
 
