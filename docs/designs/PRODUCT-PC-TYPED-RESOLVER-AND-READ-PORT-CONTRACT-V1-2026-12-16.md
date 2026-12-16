@@ -355,8 +355,10 @@ The public API must use stable machine-readable error codes even if the human-re
 | R2-06 | Retirement of legacy cognition endpoints and schema | **CLOSED as a boundary:** no alias/fallback/compatibility runtime; endpoint/schema retirement is a separately scoped implementation cleanup after consumer inventory, not a WP-2 resolver behavior. |
 | R2-07 | ProjC cross-domain read-port integration and authorization handoff | **CLOSED at contract level:** ProjC calls Product PC typed read port with server-derived Product anchor and independently authorizes both owners; implementation sequencing remains WP-3…WP-5. |
 | R2-08 | Git content retrieval from PCGIT for exact Product revision | **CLOSED at contract level:** Product read port resolves metadata and fetches bytes by immutable Git commit/path, verifies SHA-256 against the stored content hash, and fails closed on missing/mismatched content; no PostgreSQL body fallback. |
+| R2-09 | Multi-Product context error is referenced by the acceptance matrix but absent from the stable internal error taxonomy | **OPEN:** add a typed `InvalidContext` outcome (or map to an existing stable category) and define its public mapping in WP-4. It must be rejected before target lookup and must not choose a Product implicitly. |
+| R2-10 | Product PC read policy for non-human AI/service callers | **OPEN:** §5.1 currently requires `TrustedHuman`, while O-8 explicitly prohibits AI confirmation but does not explicitly prohibit AI reads. Decide whether service reads are denied or require a separately authenticated/delegated capability; do not infer human membership from an AI principal or caller-supplied claims. |
 
-WP-2 design drafting is complete for the resolver contract. R2-05 is explicitly deferred to WP-4. Owner review is still required; this is not implementation authorization.
+WP-2 contract drafting is complete, but Owner/source review identified R2-09 and R2-10 as open design decisions. R2-05 remains deferred to WP-4. This is not implementation authorization.
 
 ## 11. Source evidence and verification boundary
 
