@@ -28,6 +28,8 @@ Canonical interpretation from the split onward:
 
 ## Documents
 
+- [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner-confirmed cross-domain work-item contract for AI-PM → KB / PC / ProjC cognition updates; independent domain decisions and Markdown/Git persistence. Proposed design baseline; wire-level bindings remain TBD.
+
 - [Idevance Five Parallel Development Tracks Architecture V1](../dev/decisions/IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
 
 - [KB — Knowledge Base](kb.md)
