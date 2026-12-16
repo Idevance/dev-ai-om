@@ -31,6 +31,7 @@ Canonical interpretation from the split onward:
 - [Idevance Five Parallel Development Tracks Architecture V1](../dev/decisions/IDEVANCE-FIVE-PARALLEL-DEVELOPMENT-TRACKS-ARCHITECTURE-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
 
 - [KB — Knowledge Base](kb.md)
+- [Cognition Retrieval Architecture Baseline V1](../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md) — cross-domain retrieval contract; does not merge KB/PC/ProjC/S02 ownership.
 - [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](research/ORCA-AGENT-ORCHESTRATION-COMPARISON-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；Research / Proposed，不构成架构决策或实现授权。
 - [Idevance Attempt → Workspace → Runner 生命周期对照研究](research/IDEVANCE-ATTEMPT-WORKSPACE-RUNNER-LIFECYCLE-RESEARCH-2026-12-11.md) — 对照 AI-PM Attempt、SEM Execution、Runner Process 与 Workspace 的身份、生命周期、Git 证据及恢复边界；Research / Proposed，不构成架构决策或实现授权。
 - [Windows / Linux Runner Workspace 能力差距审计](research/IDEVANCE-WINDOWS-LINUX-RUNNER-WORKSPACE-GAP-AUDIT-2026-12-11.md) — 基于默认分支源码与测试审计两端 Workspace 实现、清理风险及 Git 能力差距；Research / Proposed，不构成实现授权。
