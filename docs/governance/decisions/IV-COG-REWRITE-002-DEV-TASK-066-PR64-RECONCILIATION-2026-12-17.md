@@ -66,7 +66,7 @@ IV-COG-REWRITE-001 §3 remains controlling: Markdown + Git is the canonical auth
 3. Reconcile the Task Register and Task Status Board so neither presents DEV-TASK-066 as Ready / Authorized.
 4. **Completed:** registered [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](../../dev/tasks/DEV-TASK-067-product-cognition-v1-service-design.md) as **Proposed / Not Authorized**. It is PC-only, first-principles and design-only; it does not activate implementation or select a database.
 5. Reconcile the dev-ai-om local-main/origin-main divergence separately; do not force-push or overwrite either history. Preserve WP1-A result artifacts from the local-only history before any reconciliation.
-6. Correct the historical `Idevance/cognition` repository-name typo in the ai-pm retirement record only through a separate, narrowly scoped documentation correction; do not rewrite migration history or change the retirement semantics.
+6. **Completed:** corrected the repository name to `Idevance/congition` in the AI-PM migration ledger's retirement entry and removed the stale PR #64 / migration-0068 pending-merge note. The historical SQL migration file was not rewritten; migration semantics and history remain unchanged.
 7. **Completed:** verify that `feat/product-pc-wp1a-schema` no longer appears in the `Idevance/ai-pm` branch listing.
 
 ## 5. Explicit non-authorizations
