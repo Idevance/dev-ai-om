@@ -89,7 +89,7 @@ Read and follow:
 Fixed architecture constraints:
 - KB, PC and ProjC are independent cognition authorities.
 - Each service owns an independent Git repository, history, remote, credentials, Commit operations and scheduled Push. Each participating host has its own local clone/working tree; canonical directories, Git metadata and indexes are never shared or mounted across hosts. Cross-network content synchronization is Git-only.
-- KB and PC each have one service-owned Workspace and one service-local FIFO Writer.
+- KB and PC each have one global service-wide FIFO Writer lane across all instances/hosts; each participating host operates only its own independent local clone/Workspace.
 - ProjC has one logical Project directory per Project in one Git repository; each participating host uses an independent local clone/working tree, with no shared or network-mounted directory. One global FIFO Writer lane per logical Project across all instances; at most one active Writer process for that lane.
 - ProjC file mutations may run concurrently across different Project directories, including on different hosts/local clones; no two service instances may own the same logical Project lane concurrently; ProjC Git operations remain repository-wide and serialized across all hosts by durable coordination.
 - Workspace is a file-operation context and authorization boundary, not a Git Worktree.
