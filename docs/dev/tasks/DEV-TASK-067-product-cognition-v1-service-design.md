@@ -78,7 +78,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 5. Persistence-options decision analysis with a clear recommendation, explicit trade-offs, rebuild/reconciliation model and unresolved decisions. Do not select a database by assumption.
 6. Retrieval/index and cross-service reference design.
 7. Legacy-evidence disposition matrix, including PR #64/WP1-A findings and the `canonical_path` duplication defect as a historical finding rather than a required schema shape.
-8. Independent design-review package and a list of decisions requiring explicit Owner confirmation.
+8. [Independent review request DEV-REVIEW-067](../reviews/DEV-REVIEW-067-pc-v1-service-design-candidate-review-request-2026-12-17.md) and a list of decisions requiring explicit Owner confirmation.
 
 ## 6. Verification baseline
 
@@ -125,6 +125,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 | 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
 | 2026-12-17 | Idevance Owner / Project Control Session | Activated bounded PC V1 analysis/design/documentation only; implementation remains prohibited | Owner instruction “推进下一步” in the conversation; exact scope §9 |
 | 2026-12-17 | Project Control Session | Delivered first-principles PC V1 design candidate; not frozen or Owner-approved | [PC V1 Service Design Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md), commit `e7aa14b2` |
+| 2026-12-17 | Project Control Session | Prepared independent review request; review not yet performed | [DEV-REVIEW-067 request](../reviews/DEV-REVIEW-067-pc-v1-service-design-candidate-review-request-2026-12-17.md), commit `92082d1a` |
 
 ## 11. Status log
 
