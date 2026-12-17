@@ -4,7 +4,7 @@
 - Parent Task: DEV-TASK-068
 - Exact target: `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.3.md`
 - Candidate blob: `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`
-- Candidate creation commit: `0c1c52b83380c4a989accf89ba62c4e4ae3ab81f`; final normalization commit: `5e1676448ca4aabf2cc4760b50011212474a3a17`
+- Candidate creation commit: `0c1c52b83380c4a989accf89ba62c4e4ae3ab81f`; final correction commit: `1ee041a20b8f4723455be50bb7226bc8d4e31f85`
 - Review date: 2026-12-18
 - Status: **REQUEST PACKAGE READY — independent reviewer not yet assigned**
 - Review type: Adversarial incremental architecture / concurrency / recovery / Git integrity review
