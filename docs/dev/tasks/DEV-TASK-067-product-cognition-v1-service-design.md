@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-067`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN`
-- Status: **Proposed**
-- Authorization: **Not Authorized** — registration is not dispatch authorization; no PC service implementation is authorized
+- Status: **In Progress**
+- Authorization: **Authorized** — bounded PC V1 analysis/design/documentation in `Idevance/dev-ai-om` only; no PC service implementation is authorized
 - Last Updated: `2026-12-17`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: None — not yet dispatched
+- Execution Links: Design work activated by Owner instruction on 2026-12-17; central design artifacts only; no `Idevance/congition` source changes
 - Result Directory: `result/DEV-TASK-067/` — create when durable design/review artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `IV-COG-REWRITE-001`, `IV-COG-REWRITE-002`, CUT Protocol Baseline V1, Product Cognition (PC) domain baseline
 - Source baseline: `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002` (verified 2026-12-17); governing architecture and Owner decisions in `Idevance/dev-ai-om`
@@ -113,22 +113,24 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 9. Authorization boundary
 
-- Authorized actions: Task registration and status indexing in `Idevance/dev-ai-om` only.
-- Prohibited actions: dispatch/execution of the design work; changes to `Idevance/congition` source, branches or PRs; code, schema, migrations, API or database work; production/shared database access; merge, release, deployment or data movement.
-- Authorization source: IV-COG-REWRITE-002 §4.4 requires registration of a separate Proposed / Not Authorized congition design task. This registration does not activate it.
+- Authorized actions: Read-only analysis of governing sources and `Idevance/congition`; author/update PC V1 design documents and this Task record in `Idevance/dev-ai-om`; request independent design review when candidate is ready.
+- Prohibited actions: changes to `Idevance/congition` source, branches or PRs; code, schema, migrations, API or database implementation/selection; production/shared database access; merge, release, deployment or data movement.
+- Authorization source: Owner instruction “推进下一步” on 2026-12-17, following registration of this exact bounded design Task; interpreted narrowly as authorization for PC V1 analysis/design/documentation only. IV-COG-REWRITE-002 §4.4's separate-task requirement remains satisfied.
 - Stop conditions: any attempt to reopen fixed architecture decisions, select a database without Owner review, change cognition-fs, or turn this Task into implementation requires a separate Owner decision.
 
 ## 10. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized; no design execution dispatched | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
+| 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
+| 2026-12-17 | Idevance Owner / Project Control Session | Activated bounded PC V1 analysis/design/documentation only; implementation remains prohibited | Owner instruction “推进下一步” in the conversation; exact scope §9 |
 
 ## 11. Status log
 
 Append-only.
 
-- 2026-12-17: Created as **Proposed / Not Authorized** under IV-COG-REWRITE-002 §4.4. Registration only; design execution and all implementation remain unauthorized.
+- 2026-12-17: Created as **Proposed / Not Authorized** under IV-COG-REWRITE-002 §4.4.
+- 2026-12-17: Owner instructed “推进下一步”; transitioned to **In Progress / Authorized** for bounded PC V1 analysis/design/documentation in `Idevance/dev-ai-om` only. PC service implementation remains unauthorized.
 
 ## 12. Completion / closure
 
