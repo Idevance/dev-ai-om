@@ -181,7 +181,7 @@ Do not mark Completed until the WP-0 candidate, evidence package, independent de
 - 2026-12-18: **Independent incremental review DEV-REVIEW-068-V0.3-IND completed** — reviewer WorkBuddy AI agent (independent, not the candidate author), target blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`, verdict **PASS WITH CONDITIONS**. IND-068-01…09 resolved; cognition-fs source facts independently re-verified at `congition@ade66d55…` (accurate); new conditions: C1 topology/fencing mechanism + takeover proof, C2 instance-spanning Git lock and journal reachability, C3 normative stale-generation side-effect rejection, C4 single write-capable Workspace instance per directory per process. Result: [DEV-REVIEW-068-V0.3-IND](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.3-independent-review-result-2026-12-18.md). Task remains **In Review**; V0.3 remains DRAFT pending Owner decisions on conditions C1–C4; no implementation, DB selection, protocol freeze or deployment is authorized.
 
 
-## 13. V0.4 revision and current gate
+## 13. V0.4 revision and review record (historical)
 
 - 2026-12-18: Owner clarified the network boundary: direct cross-network directory/filesystem access is prohibited; cross-network repository content synchronization occurs through Git. V0.4 interprets this as independent host-local clones/working copies, no NFS/SMB/network-mounted canonical directories, and Git-only cross-network synchronization.
 - 2026-12-18: V0.4 proposes one globally exclusive logical Writer lane per KB/PC service directory or ProjC Project directory across participating hosts. Different ProjC Project lanes may mutate concurrently; repository-level Git operations are serialized across all service instances/hosts by a durable repository-wide coordination lane.
