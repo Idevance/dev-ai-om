@@ -3,18 +3,18 @@
 - Task ID: `DEV-TASK-066`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION`
-- Status: **Ready**
-- Authorization: **Authorized** — Product PC WP1-A only; Owner authorization recorded 2026-12-16 in the WP-1/WP-2 implementation task package
-- Last Updated: `2026-12-16`
+- Status: **Cancelled**
+- Authorization: **Revoked** — Owner decision `IV-COG-REWRITE-002` (2026-12-17); no further Product PC persistence implementation in `Idevance/ai-pm`
+- Last Updated: `2026-12-17`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: [ai-pm branch `feat/product-pc-wp1a-schema`](https://github.com/Idevance/ai-pm/tree/feat/product-pc-wp1a-schema) — currently at pinned base; no WP1-A PR yet
+- Execution Links: [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) — Draft/Open at historical head `711d0aa085b804ebb67f758d4db4df2a9a4908e6`; closed without merge under `IV-COG-REWRITE-002` (branch/history retained)
 - Result Directory: `result/DEV-TASK-066/` — coordinator archives reviewed reports; executor write access not granted
 - Related Requirements / Work Items / Milestones / WorkPackages: Product PC WP-1; WP1-A in [Product PC WP-1/WP-2 Implementation Task Package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md)
 - Source baseline: `Idevance/ai-pm`, branch `feat/product-pc-wp1a-schema`, exact base `f040e94126f29132b48e8d1fde293a328c12ec42` (2026-12-16)
 
-## 1. Objective
+## 1. Historical objective (no longer authorized)
 
-Implement the Product Cognition physical schema foundation in the separate `pcprod.*` namespace as migration `0067_product_pc_schema.sql` (or the next unused migration number after mandatory preflight), with schema-catalog and PostgreSQL 16 acceptance tests. The schema must enforce Product/Tenant ownership, exact revision membership, immutable published history and fail-closed lifecycle/endpoint constraints without changing legacy Project-scoped `pc.*` / `projc.*`.
+The original task objective was to implement the Product Cognition physical schema foundation in the separate `pcprod.*` namespace as migration `0067_product_pc_schema.sql` (or the next unused migration number after mandatory preflight), with schema-catalog and PostgreSQL 16 acceptance tests. The schema must enforce Product/Tenant ownership, exact revision membership, immutable published history and fail-closed lifecycle/endpoint constraints without changing legacy Project-scoped `pc.*` / `projc.*`.
 
 ## 2. Scope
 
@@ -102,12 +102,12 @@ Implement the Product Cognition physical schema foundation in the separate `pcpr
 - Dependencies: WP-1 physical design approved; WP1-A through WP1-E implementation authorization recorded; exact branch and migration baseline pinned.
 - Risks / blockers: migration numbering collision; SQLx compile-time migration cache; subtle composite FK/trigger errors; PostgreSQL constraint-trigger timing; physical design details that require Owner decision. If a required semantic choice is not specified by the approved design, stop and report rather than invent it.
 
-## 9. Authorization boundary
+## 9. Historical authorization boundary (revoked)
 
-- Authorized actions: read source/docs; modify only WP1-A migration, its targeted schema tests and local migration ledger on `feat/product-pc-wp1a-schema`; commit/push those scoped files; open/update a Draft PR targeting `master`.
-- Prohibited actions: merge PR; change `master`; edit unrelated PRs #62/#63; modify app/API/runtime/PCGIT/outbox/read-port code; WP2/WP3 work; touch production/shared DB or data; backfill; deployment/release; credentials/secrets; widen migration scope.
-- Authorization source: Owner's two `go` messages on 2026-12-16, recorded in the central [WP-1/WP-2 implementation task package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) and readiness record.
-- Stop conditions: baseline SHA drift; migration number collision; design/source contradiction; missing test environment; any need for new owner semantic decision or scope expansion; inability to verify SQL safely.
+- The 2026-12-16 authorization permitted WP1-A-only changes on `Idevance/ai-pm`; it did not authorize merge, deployment or WP1-B/C/D/E, WP-2 or WP-3.
+- Effective 2026-12-17, that implementation authorization is revoked by [IV-COG-REWRITE-002](../../governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md).
+- No further changes to PR #64, its branch, Migration 0068 or ai-pm Product PC persistence are authorized under this Task. The branch and artifacts are retained as historical evidence.
+- The original 2026-12-16 authorization record and execution history remain preserved below as historical facts; they do not override the later Owner decision.
 
 ## 10. Execution and evidence
 
@@ -119,8 +119,14 @@ Implement the Product Cognition physical schema foundation in the separate `pcpr
 
 Append-only.
 
-- 2026-12-16: Created as **Ready / Authorized**. WP1-A scope is covered by explicit Owner authorization; execution is not yet confirmed and no implementation commit is claimed.
+- 2026-12-16: Created as **Ready / Authorized**. WP1-A scope was covered by explicit Owner authorization.
+- 2026-12-17: Owner decision `IV-COG-REWRITE-002` revoked the ai-pm implementation authorization and changed Task status to **Cancelled**. Reason: IV-COG-REWRITE-001 establishes `Idevance/congition` as the independent rewrite implementation repository; ai-pm is a legacy evidence source only. PR #64 is closed without merge; branch, commits and verification history are retained. This cancellation does not discard WP1-A semantic findings as candidate design inputs.
 
 ## 12. Completion / closure
 
 Do not mark **Completed** until every acceptance criterion is satisfied, required independent review and Owner Task acceptance are recorded. PR merge and deployment remain separate authorization gates.
+
+
+## 13. Cancellation disposition
+
+This Task is cancelled as an ai-pm implementation Task, not recorded as a successful implementation acceptance. Its code, tests, migration and ledger changes remain unmerged in PR #64 and are historical artifacts. Any reuse in `Idevance/congition` requires a new design Task, fresh infrastructure/persistence evaluation, independent review and separate Owner implementation authorization. See [IV-COG-REWRITE-002](../../governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md).
