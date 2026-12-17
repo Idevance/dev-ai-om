@@ -4,14 +4,14 @@
 - Series label: `SJA-02` — the Owner's service-JWT follow-up series `SJA-01` … `SJA-07`; this file is the central Task record for `SJA-02`
 - Goal: `DEV-GOAL-001` (umbrella development Goal; `Idevance/infra` is the LMMS shared-platform project registered under it in [docs/dev/projects](../projects/README.md)). The work itself is platform hardening inside `Idevance/infra`, not an AI-PM feature.
 - Type: `DISCOVERY + ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION` — executed as gated phases A–D (§2); authorization for one phase never carries into the next
-- Status: **Proposed**
-- Authorization: **Not Authorized** — registration is not dispatch authorization. On 2026-12-18 the Owner stated that only the problem list was being defined, that SJA-02 was not started and that no code was modified. Activation requires an explicit Owner decision naming the phases authorized.
+- Status: **In Progress** — Phase A (audit); Phases C–D remain Not Authorized
+- Authorization: **Authorized (Phases A–B only)** — Owner instruction "go" in the Project Control Session on 2026-12-18, endorsing the coordinator's recommendation to authorize the bounded audit (Phase A) and the minimal-change design (Phase B) first. Implementation (Phase C) and validation/review (Phase D) require separate authorization. The registration itself was not dispatch authorization.
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Priority: P1 (Owner-stated)
 - Implementation repository: `Idevance/infra` (formerly `luqizheng/lmms`; the old URL redirects)
 - Documentation authority: `Idevance/dev-ai-om`
-- Execution Links: None — not yet dispatched
+- Execution Links: `result/DEV-TASK-069/` (Phase A audit archive); `Idevance/infra` `main` @ `e57c35308f4fb43164ac19f1d964ecd7101f82a1` (re-pinned 2026-12-18 at Phase A start — no drift in scope)
 - Result Directory: `result/DEV-TASK-069/` — create/populate only when authorized work produces durable artifacts and the handoff explicitly authorizes that path; see [Task result archive rule](README.md#task-result-and-evidence-archive)
 - Related Requirements / Work Items / Milestones / WorkPackages: none registered. Related records: `SJA-01` (predecessor; [infra PR #75](https://github.com/Idevance/infra/pull/75), not registered as a dev-ai-om Task), [DEV-TASK-005](DEV-TASK-005-lmms-integration-discovery.md) (AI-PM consumes the same crate), Protocol [`IVP-LMMS-TOKEN-001`](../../../protocol/IVP-LMMS-TOKEN-001.md)
 - Source baseline: `Idevance/infra` `main` @ `e57c35308f4fb43164ac19f1d964ecd7101f82a1` (SJA-01 squash merge; fetched and read back through `gh pr view 75` on 2026-12-18: `MERGED`, head `fd8f81925bfa7bfe8141e8e32a3ec554197d0694`, mergedAt `2026-12-17T16:18:44Z`). `Idevance/dev-ai-om` `origin/main` @ `c1b642a2306d342984be71086488c3d560482e30` at registration (local `main` additionally carried five unpushed documentation commits, tip `b77fd1318b74f5cf5bca5002270bca8f7df86b2a`, immediately before this Task's commit).
@@ -261,7 +261,7 @@ Proposed shape, effective only after the Owner activates the Task and names the 
   - Phase B: create the design spec on a task branch and Draft PR in `Idevance/infra` containing documentation only; record the Owner's decisions centrally.
   - Phases C–D: on a task branch from `main`, change `libs/common-jwt/src/service_jwt.rs` and its tests, dev-dependencies in `libs/common-jwt/Cargo.toml`, the test allowlist in `scripts/test-logic.js`, `services/iam-service/src/main.rs` and `services/notification-service/src/main.rs` with the minimal lib-level wiring each needs, and directly related documentation; run local tests and CI; open or update the Draft PR; request an independent review.
 - Prohibited actions: approving or merging the PR; releasing, publishing or bumping a version; changing token-service, `JWKSCache`, the wire contract, claims, grants or the TTL; work in the scope of SJA-03…SJA-07; touching secrets or credentials; operating production or shared environments; amending or force-pushing; modifying other Tasks' records.
-- Authorization source: none yet. Activation requires an explicit Owner decision stating which phases are authorized.
+- Authorization source: Owner instruction "go" on 2026-12-18, authorizing Phases A–B per the coordinator's recommendation; Phases C–D require separate authorization.
 - Stop conditions: the design needs a wire-contract, claims or TTL change; it needs a rewrite of `ServiceJwtCache` or of the singleflight mechanism; it needs a new production dependency or a concurrency mechanism that does not pass the complexity gate; the audit shows the loop cannot be made safe without a redesign; a per-tenant consumer turns out to be in scope; a public API break exceeds what the Owner accepted; bootstrap-rotation handling would be required (SJA-04).
 
 ## 10. Execution and evidence
@@ -275,6 +275,7 @@ Proposed shape, effective only after the Owner activates the Task and names the 
 Append-only.
 
 - 2026-12-18: Created as **Proposed / Not Authorized**. Source: the Owner's SJA-02 problem list and SJA-01 merge facts, given in the Project Control Session on 2026-12-18. Registration is not dispatch authorization; SJA-02 is not started.
+- 2026-12-18: Proposed / Not Authorized → **In Progress / Authorized (Phases A–B only)**. Owner instruction "go" endorsed the coordinator's recommendation to authorize the Phase A audit and the Phase B design first; Phase C (implementation) and Phase D (validation/review) require separate authorization.
 
 ## 12. Completion / closure
 
