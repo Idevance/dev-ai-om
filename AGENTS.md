@@ -18,6 +18,17 @@ This repository is the single authoritative documentation and project-governance
 - Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
 - Follow `docs/governance/feature-development-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
 
+## 1.2 Design-first development and audit-first review
+
+- This is an Idevance-wide mandatory workflow, not an optional checklist. It applies to work in this repository and to work performed in every Idevance implementation repository, including work delegated to external Agents.
+- **Before development or implementation planning:** read the applicable Owner-confirmed architecture baseline, service/domain design baseline, approved detailed design/contract, relevant ADRs/decisions, and the active Task. Read the canonical versions from `Idevance/dev-ai-om` first. A local `AGENTS.md`, README, copied design note or code comment may point to central material but must not override it.
+- Identify the exact document revision/commit and status (Approved/Owner-confirmed, Proposed, Draft, Superseded). A candidate or historical document is not an approved requirement. If the applicable design is missing, contradictory, stale or still open on a decision required by the work, stop at analysis/design and surface the gap; do not invent behavior or begin implementation against assumptions.
+- **Before any review or audit:** read the relevant prior audit reports and source-evidence reports first, including their exact source commit, scope, findings, limitations and unresolved items. Then read the governing design documents, the exact review target, prior review requests/results and the current implementation evidence. Do not review a candidate or code change in isolation from the audit trail.
+- For implementation reviews, inspect the exact code/test commit under review and reconcile it against both the central design and prior audit findings. For design reviews, read the audits that establish the current-state facts and constraints; if no relevant audit exists, explicitly record that absence and perform or request the necessary bounded discovery before reaching a verdict.
+- Record in the Task/PR/review report the exact central design documents, audit reports, source commits and review artifacts actually read. A link in a prompt or repository instruction is not evidence that its content was loaded.
+- If a required design or audit source cannot be accessed, disclose the missing source and its impact. Do not claim a complete review or pass a requirement whose evidence was not checked.
+- **Authority precedence:** `Idevance/dev-ai-om` is the sole project-level authority for architecture, Owner decisions, cross-repository contracts, protocols, governance, design baselines and audit/review records. Local repository instructions govern only local execution/build/test mechanics and repository-proven facts; when they conflict with central project-level material, the central material prevails. Local repositories should link to this rule rather than copy or redefine it.
+
 ## 1.2 Mainline-only repository workflow
 
 - This repository is maintained directly on its default branch, `main`.
