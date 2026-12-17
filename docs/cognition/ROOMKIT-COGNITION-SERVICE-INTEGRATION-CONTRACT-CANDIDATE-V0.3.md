@@ -355,9 +355,3 @@ Sources read for this revision:
 Key source facts: cognition-fs locks and audit context are per Workspace instance, not cross-process; same-root opens in distinct processes do not share the in-memory lock/context. The service layer must enforce directory-level single-process ownership.
 
 Status: **DRAFT / REMEDIATED DESIGN CANDIDATE**. Independent incremental review and Owner decisions remain required. No implementation, database selection, CUT Protocol V1 freeze, API/MCP, deployment, merge or runtime change is authorized.
-
-## 17. Provenance and status
-
-V0.2 is a new candidate, not an edit to the historical V0.1 review target. It inherits the same source baseline for design continuity; the exact `congition/main` HEAD must be refreshed before any implementation Task.
-
-Status: **DRAFT / REMEDIATED CANDIDATE**. The author self-review findings have design responses, but no independent review has occurred. No Owner decision, protocol freeze, database choice, service implementation, PR or deployment is authorized by this document.
