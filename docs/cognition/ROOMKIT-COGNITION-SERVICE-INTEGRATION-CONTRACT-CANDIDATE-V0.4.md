@@ -280,7 +280,9 @@ Option A remains the V1 recommendation. C may be considered later as a narrow te
 At minimum distinguish:
 - authorization denied / invalid trusted scope;
 - lane already owned / same-directory Writer process already active;
-- owner heartbeat/lease expired but prior process termination not proven;\n- remote synchronization pending / remote branch diverged / non-fast-forward push;\n- local clone not reconciled to remote branch / host-local worktree drift;
+- owner heartbeat/lease expired but prior process termination not proven;
+- remote synchronization pending / remote branch diverged / non-fast-forward push;
+- local clone not reconciled to remote branch / host-local worktree drift;
 - recovery pending / recovery blocked;
 - stale generation or process identity;
 - coordination store unavailable / journal durability failure / torn journal;
@@ -327,7 +329,15 @@ Before implementation authorization, a separate implementation Task must define 
 13. Torn journal tail is handled without losing verified history or overlooking possible side effects.
 14. Prohibited manual/external working-tree edit is detected as integrity incident and never silently absorbed.
 15. Private index excludes pre-existing staged/untracked content and other Project paths.
-16. Branch-reachable commit recovery finds exactly one request/CUT/manifest identity or fails closed.\n17. Two hosts use independent local clones; attempts to access the other host's canonical directory by network filesystem/path are rejected, and only Git transfers repository content.\n18. Two service instances on different hosts contend for the same logical directory lane; only one receives Writer ownership and the other cannot open a write-capable Workspace.\n19. Two ProjC Project lanes on different hosts mutate concurrently; all Git fetch/commit/push operations are serialized by the durable repository-wide Git coordination lane.\n20. A remote branch advances while a local Project lane is active; same-Project path divergence blocks, while unrelated Project commits are preserved in the next private-index tree.\n21. A non-fast-forward push preserves local commits, records `remote_diverged`, performs no force-push/automatic rewrite and blocks subsequent repository commits pending reconciliation.\n22. A stale generation is rejected at filesystem mutation, journal completion, Git lock entry, commit/ref/push and terminal-state persistence.\n23. A second write-capable Workspace open for the same directory in the same process is rejected.\n24. A host-local Writer crashes and a different host is selected for recovery; the new instance can read the durable journal, verifies prior process termination/fencing, synchronizes via Git and reconciles before admitting later work.
+16. Branch-reachable commit recovery finds exactly one request/CUT/manifest identity or fails closed.
+17. Two hosts use independent local clones; attempts to access the other host's canonical directory by network filesystem/path are rejected, and only Git transfers repository content.
+18. Two service instances on different hosts contend for the same logical directory lane; only one receives Writer ownership and the other cannot open a write-capable Workspace.
+19. Two ProjC Project lanes on different hosts mutate concurrently; all Git fetch/commit/push operations are serialized by the durable repository-wide Git coordination lane.
+20. A remote branch advances while a local Project lane is active; same-Project path divergence blocks, while unrelated Project commits are preserved in the next private-index tree.
+21. A non-fast-forward push preserves local commits, records `remote_diverged`, performs no force-push/automatic rewrite and blocks subsequent repository commits pending reconciliation.
+22. A stale generation is rejected at filesystem mutation, journal completion, Git lock entry, commit/ref/push and terminal-state persistence.
+23. A second write-capable Workspace open for the same directory in the same process is rejected.
+24. A host-local Writer crashes and a different host is selected for recovery; the new instance can read the durable journal, verifies prior process termination/fencing, synchronizes via Git and reconciles before admitting later work.
 
 These are future conformance/fault-injection requirements. No implementation tests are executed or changed by this documentation task.
 
@@ -346,7 +356,19 @@ These are future conformance/fault-injection requirements. No implementation tes
 | IND-068-09 torn journal/outbox | Torn-tail fail-closed rules and terminal-state-driven outbox reconstruction |
 | IND-068-10 worktree reconciliation | Detect drift; no external mutation is allowed; never silently adopt unexpected bytes |
 
-## 17. V0.3 independent-review condition disposition\n\n| Review item | V0.4 disposition | Remaining gate |\n|---|---|---|\n| C1 — physical topology and termination proof | Owner clarification incorporated: no cross-network directory access; each host uses an independent local clone; cross-network content sync is Git-only. | Concrete old-process termination/host-fencing mechanism and fault-injection proof remain open before implementation-design sign-off. |\n| C2a — instance-spanning Git lock | Defined as one durable repository-wide coordination lane across service instances/hosts, with per-clone Git locks as local defense-in-depth. | Concrete coordination backend and failure/fencing semantics remain open. |\n| C2b — journal reachability | Journal must be in a durable service backend reachable by every eligible recovery instance; local-only journals are non-conforming. | Concrete backend and durability guarantees remain open; KB must not require PostgreSQL. |\n| C3 — stale-generation side-effect rejection | Normative rejection required at filesystem mutation, journal completion, Git critical-section entry, commit/ref/push and terminal persistence. | Implementation conformance and fault-injection evidence required. |\n| C4 — one Workspace per directory per process | Normative: exactly one write-capable Workspace instance per canonical directory per process; second open rejected. | Service-layer enforcement and conformance test required. |\n| V3-05 — compensating pre-image | For uncommitted speculative edits, use the Git HEAD blob as pre-image only after digest verification against the journaled precondition; no checkout/reset shortcut. | Clarification added to §8. |\n| V3-06 — heartbeat clock | Lease/heartbeat measurement must use one authoritative time source/measurement model selected with the fencing mechanism; wall-clock timestamps remain non-ordering diagnostics. | Concrete clock source, monotonicity/tolerance and failure semantics remain open. |\n\n## 18. Provenance and status
+## 17. V0.3 independent-review condition disposition
+
+| Review item | V0.4 disposition | Remaining gate |
+|---|---|---|
+| C1 — physical topology and termination proof | Owner clarification incorporated: no cross-network directory access; each host uses an independent local clone; cross-network content sync is Git-only. | Concrete old-process termination/host-fencing mechanism and fault-injection proof remain open before implementation-design sign-off. |
+| C2a — instance-spanning Git lock | Defined as one durable repository-wide coordination lane across service instances/hosts, with per-clone Git locks as local defense-in-depth. | Concrete coordination backend and failure/fencing semantics remain open. |
+| C2b — journal reachability | Journal must be in a durable service backend reachable by every eligible recovery instance; local-only journals are non-conforming. | Concrete backend and durability guarantees remain open; KB must not require PostgreSQL. |
+| C3 — stale-generation side-effect rejection | Normative rejection required at filesystem mutation, journal completion, Git critical-section entry, commit/ref/push and terminal persistence. | Implementation conformance and fault-injection evidence required. |
+| C4 — one Workspace per directory per process | Normative: exactly one write-capable Workspace instance per canonical directory per process; second open rejected. | Service-layer enforcement and conformance test required. |
+| V3-05 — compensating pre-image | For uncommitted speculative edits, use the Git HEAD blob as pre-image only after digest verification against the journaled precondition; no checkout/reset shortcut. | Clarification added to §8. |
+| V3-06 — heartbeat clock | Lease/heartbeat measurement must use one authoritative time source/measurement model selected with the fencing mechanism; wall-clock timestamps remain non-ordering diagnostics. | Concrete clock source, monotonicity/tolerance and failure semantics remain open. |
+
+## 18. Provenance and status
 
 V0.4 is a new candidate derived from V0.3 and the independent V0.3 review. It preserves V0.2 and V0.3 unchanged as historical review targets. The Owner's network-boundary clarification is recorded as: no cross-network directory/filesystem access; each host uses a local Git clone; cross-network content synchronization is Git-only.
 
