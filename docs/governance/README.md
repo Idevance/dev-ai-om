@@ -11,6 +11,10 @@ This directory contains project-wide governance policies and cross-repository co
 - [AI-PM SEM Architecture Migration Review](reviews/AI-PM-SEM-ARCHITECTURE-MIGRATION-REVIEW-2026-12-16.md) — review of 12 substantive SEM architecture documents, reusable safety/resource decisions and WSS/HTTP, bootstrap and MCP identity conflicts.
 - [AI-PM KB / PC / ProjC Architecture Migration Review](reviews/AI-PM-KB-PC-PROJC-ARCHITECTURE-MIGRATION-REVIEW-2026-12-16.md) — reconciliation of legacy KB/PC service, cognition, ProjC, retrieval and Markdown authority designs against the central cognition baselines.
 
+## Owner decisions
+
+- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 Authorization Reconciliation](decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md) — revokes the earlier ai-pm Product PC persistence authorization, aligns DEV-TASK-066 with the independent cognition rewrite, and directs PR #64 closure without merge.
+
 ## Rules
 
 - Do not create competing project-level architecture, decision, policy or protocol authorities in implementation repositories.
