@@ -5,7 +5,7 @@
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
 - Status: In Review
 - Authorization: Authorized — read-only source analysis and WP-0 design/documentation in Idevance/dev-ai-om only
-- Last Updated: 2026-12-17
+- Last Updated: 2026-12-18
 - Owner: Idevance Owner / Project Control Session
 - Implementation repository: Idevance/congition
 - Documentation authority: Idevance/dev-ai-om
@@ -39,12 +39,14 @@ This is a design-only Task. It must not assume that the old AI-PM Worker, Queue,
 4. Define a candidate trusted execution context and Workspace resolution contract. The service/Worker must derive the Workspace root from authenticated service and domain context. The LLM must never supply an arbitrary root or select another service's Workspace.
 5. Define a candidate service-neutral filesystem adapter surface over the existing supported operations: read, list, glob, grep, write, edit, diff, move and delete. Preserve existing filesystem semantics and do not add shell/process execution, Git commands, patch, copy or trash to the LLM-facing surface.
 6. Define the mutation evidence contract between filesystem operations and the Worker. Evaluate the minimum information needed to prove which Workspace and paths changed, operation ordering, expected revisions, resulting revisions/hashes, created directories, and failure/rollback outcomes. Do not assume the current in-memory mutation audit is already a durable audit ledger.
-7. Define the queue/Writer abstraction while preserving the fixed topology:
+7. Define the queue/Writer abstraction while preserving the fixed topology and directory-level single-process ownership across multiple service instances:
    - KB: one service-owned FIFO Writer/queue;
    - PC: one service-owned FIFO Writer/queue;
-   - ProjC: one logical FIFO queue and at most one active Writer per Project;
+   - ProjC: one FIFO lane per Project directory and at most one active Writer process for that directory;
    - ProjC Project file mutations may run concurrently across Projects;
    - Git staging/Commit/Push are serialized at the service repository boundary.
+- Multiple Cognition service instances may run; DB-backed coordination determines FIFO order and lane ownership. Lease expiry alone never authorizes takeover: the prior Writer process must be proven terminated or reliably fenced before another process can write the same directory.
+- Only Cognition service processes may modify canonical working trees; manual/editor/unrelated-program edits are prohibited.
 8. Define the Git adapter boundary and evidence contract: actual diff verification, CUT attribution, one coherent service-local Commit for accepted changes, commit SHA/path evidence, recovery after ambiguous outcomes, and scheduled Push behavior. Keep Git operations outside cognition-fs and unavailable to the LLM.
 9. Reconcile Worker outcomes with CUT V1: durable submission ACK, independent service request identity, same-ID/same-payload idempotency, conflict on same ID/different payload, and terminal accepted/discarded/failed outcomes. An accepted outcome requires committed canonical Markdown changes; a local filesystem mutation alone is insufficient.
 10. Preserve independent service authority and domain-specific governance:
@@ -89,7 +91,7 @@ Fixed architecture constraints:
 - Each service owns an independent Git repository, working tree, history, remote, credentials, Commit operations and scheduled Push.
 - KB and PC each have one service-owned Workspace and one service-local FIFO Writer.
 - ProjC has one stable Workspace per Project inside one shared ProjC Git repository/working tree; one logical FIFO queue and at most one active Writer per Project.
-- ProjC file mutations may run concurrently across Projects; ProjC Git operations remain repository-wide and serialized.
+- ProjC file mutations may run concurrently across different Project directories; no two service processes may mutate the same directory; ProjC Git operations remain repository-wide and serialized.
 - Workspace is a file-operation context and authorization boundary, not a Git Worktree.
 - Worker derives Workspace root from authenticated service/Project context; LLM cannot provide arbitrary roots.
 - cognition-fs has no Git, CUT lifecycle, Task, approval, publication or cross-service authority.
@@ -181,3 +183,12 @@ Append-only.
 ## 11. Completion / closure
 
 Do not mark Completed until the WP-0 candidate, evidence package, independent design review and required Owner decisions are recorded. Any service implementation requires separate implementation Tasks and explicit Owner authorization.
+
+
+## 12. V0.3 revision and current gate
+
+- 2026-12-18: Owner confirmed multi-instance Cognition services coordinated through DB task/Writer ordering, with only one Writer process per canonical directory and service-only working-tree mutation. Accepted-CUT correction is performed through a new CUT.
+- 2026-12-18: Re-read central design/loading policy, KB V1 baseline, PC V1 candidate, ProjC domain baseline, RoomKit Task 00–05 taskbooks, V0.2 candidate/self-review/review request, Owner-provided V0.2 independent review result, and exact cognition-fs source at `congition/main@ade66d5584856921bcddedcc451f46615bea211a`.
+- 2026-12-18: Verified `Workspace` mutation lock and audit context are per in-process Workspace instance; the filesystem crate does not itself coordinate separate processes opening the same directory.
+- 2026-12-18: Created [Integration Contract Candidate V0.3](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.3.md), blob `5d7d5b8e0bb7e875b3e56f946e2b879d0fbb2c4a`; author self-review [PASS WITH CONDITIONS](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent incremental review request [ready](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-review-request-2026-12-18.md).
+- Current status remains **In Review**. V0.3 is a DRAFT candidate pending genuinely independent incremental review and any Owner decisions. No implementation, DB selection, protocol freeze or deployment is authorized.
