@@ -3,7 +3,7 @@
 - Review ID: DEV-REVIEW-068-V0.4-IND
 - Parent Task: DEV-TASK-068
 - Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md
-- Candidate blob: f996a0af53ab85374a3c58d4738fa6238332f687
+- Candidate blob: 4aca71cbae6ab904b8332fb71d227091aa2a2632
 - Review date: 2026-12-18
 - Status: REQUEST PACKAGE READY — independent reviewer not yet assigned
 - Prior independent target: V0.3 blob 75d81f40fab70ae0aba6b6adf972b8f8c76bc944
@@ -115,6 +115,21 @@ V0.4 preserves the existing rule that Push is independent of CUT acceptance. Cha
 3. Is durable replication/backup before acceptance required, or is another recovery invariant needed?
 4. Does the design preserve CUT semantics without silently making Push part of acceptance?
 
+### K. V4-06 — Writer-lane / repository-lane lock ordering
+
+1. Does every mutation path acquire the logical directory lane before filesystem mutation?
+2. Is the repository Git lane acquired only after journaled mutations are complete?
+3. Can any scheduled Push, fetch, recovery or callback path acquire the repository lane and then wait for a Writer lane?
+4. Are deadlock, starvation and lock-hold duration tested?
+
+### L. V4-07 — cross-host recovery payload
+
+1. Does every content-bearing operation have durable exact post-image bytes or an immutable content-addressed payload reference, rather than only a digest?
+2. Can a recovery instance on another host reconstruct the uncommitted operation without accessing the old host's directory?
+3. Are payload integrity, access control, encryption, retention and deletion semantics defined?
+4. Is the payload strictly operational recovery metadata, with Git remaining the canonical content/history authority?
+5. If the payload is unavailable or digest-mismatched, does recovery remain blocked?
+
 ## 5. Required concurrency and crash traces
 
 Provide full state traces covering at least:
@@ -128,7 +143,9 @@ Provide full state traces covering at least:
 7. Push returns non-fast-forward; local commit is preserved and repository enters remote_diverged.
 8. Host loss after local accepted commit but before remote Push.
 9. Crash after journal intent, after filesystem mutation, after commit creation, after remote ref update, after terminal persistence and during outbox delivery.
-10. Journal recovery on a different host using the selected durable journal backend.
+10. Journal recovery on a different host using the selected durable journal backend and exact post-image payload references.
+11. Host loss after a local accepted commit but before Push, proving whether the exact commit object/SHA remains recoverable.
+12. Writer-lane and repository-lane acquisition order under simultaneous CUT processing and scheduled Push.
 
 For every trace state: DB/lane owner, process/host, local clone, journal, working tree, local Git refs, remote Git ref, accepted/terminal state, whether later requests may proceed, and recovery evidence.
 
@@ -141,7 +158,7 @@ Use one of:
 - REVISE
 - REJECT
 
-For each finding provide severity, exact section, evidence, impact, disposition and required action. Explicitly disposition C1–C4 and V3-05/V3-06, and report V4-01…V4-05 as confirmed findings, clarifications or rejected concerns.
+For each finding provide severity, exact section, evidence, impact, disposition and required action. Explicitly disposition C1–C4 and V3-05/V3-06, and report V4-01…V4-07 as confirmed findings, clarifications or rejected concerns.
 
 Include:
 - exact materials/versions read;
