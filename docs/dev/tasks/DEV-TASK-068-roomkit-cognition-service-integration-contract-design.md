@@ -202,3 +202,22 @@ Do not mark Completed until the WP-0 candidate, evidence package, independent de
 - 2026-12-18: Created [Integration Contract Candidate V0.4](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md), exact blob `71e4994d4850461afbd252ec175618561942de8a`; author self-review [PASS WITH CONDITIONS for independent review only](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent review request [ready](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-review-request-2026-12-18.md), reviewer not yet assigned.
 - 2026-12-18: Archived the Owner-supplied V0.3 independent review report verbatim under [result/DEV-TASK-068](../../../result/DEV-TASK-068/README.md). V0.3 verdict remains PASS WITH CONDITIONS; V0.4 remains DRAFT pending independent incremental review and remaining Owner/implementation-design decisions. Task remains **In Review**.
 - 2026-12-18: No changes to `Idevance/congition` source/tests; no DB/schema selection, CUT Protocol V1 freeze, API/MCP, deployment, implementation PR, merge or Task completion.
+
+
+## 14. V0.5 Owner-confirmed scope amendment — 2026-12-18
+
+The Owner confirmed that each product has one independent directory/workspace and that same-product concurrent writing is not a V1 problem to solve. The V1 direction is **Single-Product / Single-Directory / Single-Writer**.
+
+The V0.5 amendment and candidate are authoritative for the current WP-0 design scope:
+- Owner scope amendment: [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md).
+- Current candidate: [Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md).
+- Author self-review: [DEV-REVIEW-068 V0.5 author self-review](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
+- Independent review request: [DEV-REVIEW-068 V0.5 review request](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-review-request-2026-12-18.md), ready; reviewer not assigned.
+
+For V1, one designated sequential Writer owns each product directory. Multiple active instances, same-product concurrent Writers, distributed Writer lanes/fencing, cross-host failover and recovery, concurrent ProjC Project writers, and distributed repository Git locks are deferred future capabilities, not V1 blockers. Cross-network filesystem access remains prohibited; Git-only synchronization remains mandatory. A passive clone is not a second Writer.
+
+This amendment supersedes conflicting multi-host concurrency requirements in earlier Task sections for the V1 candidate only. It does not remove local journal/restart recovery, exact manifest/staged-tree verification, trusted operation envelopes, fail-closed divergence handling, independent KB/PC/ProjC authority, or the rule that accepted CUT correction requires a new CUT.
+
+V1 does not claim automatic HA. Loss of the sole Writer host before a local accepted commit reaches the Git remote remains an operational backup/restore limitation. Push remains independent of CUT acceptance unless separately changed by an Owner decision.
+
+Authorization remains limited to WP-0 analysis/design/documentation in Idevance/dev-ai-om. No congition source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 wire freeze, implementation PR or merge is authorized. DEV-TASK-068 remains In Review pending independent review and Owner acceptance.
