@@ -141,11 +141,11 @@ Operation sequence is allocated and durably recorded before side effects. There 
 
 ### 6.1 One process per directory
 
-The DB determines FIFO order and the current logical lane owner across multiple Cognition service instances. The physical invariant is stronger and mandatory: **at most one process may hold write authority for a canonical directory at any moment.**
+The DB determines FIFO order and the current logical lane owner across multiple Cognition service instances. The logical invariant is stronger and mandatory: **at most one process across all participating hosts may hold write authority for a logical canonical-directory lane at any moment.** The owner writes only its own host-local clone; a separate clone on another host does not create permission for a second owner.
 
 A lane owner record includes service, stable logical directory identity, host-local directory/clone identity, request/CUT, service instance ID, host identity, process identity, generation, lease/heartbeat state and recovery state. Acquiring a lane must be atomic in the coordination mechanism across all participating hosts. The winning process opens/uses only its own host-local write-capable Workspace; losing instances on every host wait and do not open a competing Writer for the same logical lane.
 
-A service instance may own multiple distinct ProjC Project lanes only when each lane maps to a different directory and each directory has its own exclusive Writer process. No two processes may mutate one Project directory.
+A service instance may own multiple distinct ProjC Project lanes only when each lane maps to a different logical Project directory and each directory has its own exclusive Writer process. No two processes, on the same or different hosts, may own one logical Project lane concurrently.
 
 ### 6.2 Lease expiry is not process termination
 
@@ -190,7 +190,7 @@ A CUT Commit must contain only the verified changes belonging to its manifest an
 Under the durable cross-instance repository-wide Git coordination lane:
 1. Revalidate that the Project lane's owning process/request/generation is still current and all journal operations are complete.
 2. Fetch and verify the configured remote branch head; record its exact commit as the synchronization base.
-3. Confirm that the current Project directory is reconciled to the expected remote base and has no unexplained local edits or unpushed local commit. If not, stop and enter `remote_diverged` or `recovery_blocked`; do not overwrite local content.
+3. Confirm that the current Project directory was synchronized from the recorded remote base before this CUT began, and that its current differences from that base are exactly attributable to this CUT's completed journal operations. Any unexplained local edit or pre-existing unpushed local commit stops processing and enters `remote_diverged` or `recovery_blocked`; do not overwrite local content.
 4. Create a unique private `GIT_INDEX_FILE` outside the canonical content tree and initialize it from that exact remote HEAD tree.
 5. Stage only explicit normalized manifest paths beneath the authorized Project directory; never use shared-index staging or `git add -A`.
 6. Verify the private-index tree diff has exactly the manifest path set and expected operation outcomes.
@@ -206,11 +206,11 @@ The private index isolates staging state; it is not a snapshot of the working tr
 
 Project A and Project B may mutate distinct directories concurrently, including on different hosts and in separate local clones. The global repository Git coordination lane serializes their fetch/commit/push phases. A's private index stages only A's manifest paths and must verify their exact digests. B's changes remain unstaged in A's index. B later constructs its own private index from the then-current remote HEAD under the same cross-instance repository lane.
 
-If any path changes during staging or digest verification, the operation fails closed. Do not widen the manifest or adopt unexplained changes. Before a Writer begins a new CUT, its host-local Project directory must be synchronized from the latest remote branch state for that Project path, only when the lane is idle and no journaled mutation is pending. Synchronization may update only the authorized Project directory; it must not checkout/reset the entire shared working tree while other Project lanes may have local mutations. Any unexplained local change or same-Project remote divergence blocks the lane for reconciliation.
+If any path changes during staging or digest verification, the operation fails closed. Do not widen the manifest or adopt unexplained changes. Before a Writer begins a new CUT, it must acquire the logical Project lane and the repository Git coordination lane, fetch the latest remote branch state, and synchronize its host-local Project directory from that state only when the Project lane is idle and no journaled mutation or unpushed commit is pending. Synchronization may update only the authorized Project directory; it must not checkout/reset the entire shared working tree while other Project lanes may have local mutations. Any unexplained local change or same-Project remote divergence blocks the lane for reconciliation. The synchronization base commit must be recorded in the CUT's durable operation envelope/manifest.
 
 ### 7.4 KB and PC
 
-KB and PC also use isolated staging and exact journal-to-index verification. Each has its own repository, working tree, index, credentials and Git lock.
+KB and PC also use isolated staging and exact journal-to-index verification. Each has its own repository, host-local clone, index, credentials and cross-instance repository Git lane. Before a new KB/PC CUT begins, the owning lane synchronizes its clean host-local working copy from the latest remote branch under that repository lane; because each has one service-wide Writer lane, no other same-repository content mutation may be active during this synchronization.
 
 ## 8. Manifest, commit and terminal-state protocol
 
