@@ -1,7 +1,7 @@
 # Project: LMMS
 
 - Project key: `lmms`
-- Repository: [luqizheng/lmms](https://github.com/luqizheng/lmms)
+- Repository: [Idevance/infra](https://github.com/Idevance/infra) — 原 `luqizheng/lmms`，旧地址重定向至现名；公开品牌对齐见 infra `main` commit `7a410270`；2026-12-18 经 `gh repo view` 核验为 `Idevance/infra`（public，default branch `main`）
 - Initial default branch: `main` (GitHub 元数据已核验)
 - Relationship: AI-PM 的 LMMS SDK / 服务集成项目
 
@@ -19,6 +19,22 @@
 ## Current Status
 
 `Discovery in progress`. LMMS 当前 README 提供 Rust SDK 和 File Service / token-service 等服务入口；其 ai-context 快照最后核验日期为 2026-10-30，可能落后于 1.9.0 集成记录。AI-PM manifest 与 Cargo.lock 均已核实为 1.9.0，且 lockfile 来源为内部 Kellnr；cognivance-sem-sdk/protocol 与 cognivance-artifact-client 也已锁定 0.1.0。实际 registry 可用性和部署镜像/服务版本仍待核验。当前无 Open PR。详见 DEV-TASK-005。
+
+## Service JWT hardening series (SJA)
+
+Owner 于 2026-12-17/18 登记（Project Control Session）的 service JWT 后续系列。定义该系列的原始审计报告未中央注册（也不在 infra `main`），系列范围以 Owner 陈述为准；SJA-01 同样没有中央 Task 记录。
+
+| Item | 内容 | 状态 |
+|---|---|---|
+| SJA-01 | `ServiceJwtCache` 冷启动 singleflight（消除并发重复 Mint） | **已完成**：[infra PR #75](https://github.com/Idevance/infra/pull/75) squash 合并 `main` 为 `e57c3530`（2026-12-17），PR head `fd8f8192`，5/5 CI 通过；发布门槛：含新增公开变体 `ServiceJwtError::TokenServiceUnavailableMessage` 的下一次 `digua_common_jwt` 发布必须为 **2.0.0 Major** 并附迁移说明，不得按 1.x 发布 |
+| SJA-02 | 后台续签正式接入（Background Service JWT Renewal Integration，P1） | [DEV-TASK-069](../tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md) In Progress — Phase A 审计完成（`result/DEV-TASK-069/`）；Phase B 设计与 Phases C–D 待 Owner 分步授权 |
+| SJA-03 | HTTP 401 一次性恢复 | 未启动 |
+| SJA-04 | Bootstrap 凭证轮换 | 未启动 |
+| SJA-05 | JWT Provider 抽象 | 未启动 |
+| SJA-06 | HTTP Client 集成 | 未启动 |
+| SJA-07 | 服务迁移 | 未启动 |
+
+执行顺序：SJA-01 → SJA-02 → SJA-03 → SJA-04 → SJA-05 → SJA-06 → SJA-07（Owner 陈述）。
 
 ## Evidence / Follow-up
 
