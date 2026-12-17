@@ -71,7 +71,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 5. Deliverables
 
-1. PC V1 Service Design Baseline (domain model, lifecycle, authority, content layout, Git and CUT operation).
+1. [PC V1 Service Design — First-Principles Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md) (DRAFT; independent review and Owner decisions pending).
 2. PC object/relationship inventory with ownership, identity, revision and evidence semantics.
 3. Markdown/front-matter and exact-revision reference proposal, including examples.
 4. Proposal → human decision → publication state model and protected-operation matrix.
@@ -124,6 +124,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
 | 2026-12-17 | Idevance Owner / Project Control Session | Activated bounded PC V1 analysis/design/documentation only; implementation remains prohibited | Owner instruction “推进下一步” in the conversation; exact scope §9 |
+| 2026-12-17 | Project Control Session | Delivered first-principles PC V1 design candidate; not frozen or Owner-approved | [PC V1 Service Design Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md), commit `e7aa14b2` |
 
 ## 11. Status log
 
@@ -131,6 +132,7 @@ Append-only.
 
 - 2026-12-17: Created as **Proposed / Not Authorized** under IV-COG-REWRITE-002 §4.4.
 - 2026-12-17: Owner instructed “推进下一步”; transitioned to **In Progress / Authorized** for bounded PC V1 analysis/design/documentation in `Idevance/dev-ai-om` only. PC service implementation remains unauthorized.
+- 2026-12-17: First-principles PC V1 design candidate delivered; independent review and Owner decisions remain pending.
 
 ## 12. Completion / closure
 
