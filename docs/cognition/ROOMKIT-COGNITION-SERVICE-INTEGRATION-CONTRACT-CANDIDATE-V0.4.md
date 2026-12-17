@@ -310,6 +310,11 @@ No failure path may start a second same-directory Writer or release a lane while
 8. Callback/outbox transport and retry policy.
 9. Operational journal encryption, access control, compaction and retention.
 10. OS/service-account enforcement that only Cognition service processes can mutate canonical working trees.
+11. Authorized remote-divergence adjudicator, evidence packet, bounded recovery allowlist and safe transition out of remote_diverged; automatic merge/rebase/reset/force-push remains prohibited unless separately decided.
+12. Remote branch authority and server-side ref policy, including treatment of administrator, bot or other out-of-band ref advancement.
+13. Durability/recovery of an accepted local commit object and exact commit SHA if the owning host is lost before scheduled Push; preserve the existing Push-independent acceptance rule unless the Owner separately changes it.
+14. Durable storage, access control, encryption and retention for exact post-image payload bytes/content-addressed references required to recover uncommitted operations on another host; these remain operational recovery metadata, not canonical content authority.
+15. Enforcement and verification of Writer-lane-before-repository-lane lock ordering, including deadlock, starvation and lock-holder failure behavior.
 
 These choices remain open. No DB product/schema, host orchestration, API/MCP, deployment or CUT wire contract is selected by this candidate.
 
