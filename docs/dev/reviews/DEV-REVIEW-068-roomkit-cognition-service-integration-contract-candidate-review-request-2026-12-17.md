@@ -4,7 +4,7 @@
 - Parent Task: DEV-TASK-068
 - Target: ROOMKIT-COGNITION-INTEGRATION-CONTRACT-CANDIDATE-V0.1
 - Status: **Review Completed — adversarial author self-review; NOT INDEPENDENT**
-- Review type: Independent architecture / security / concurrency / recovery design review
+- Review type: Adversarial architecture / security / concurrency / recovery design review (author self-review; not independent)
 - Documentation authority: Idevance/dev-ai-om
 - Implementation baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
 - Candidate document: ../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md
@@ -14,7 +14,7 @@
 
 Independently determine whether Candidate V0.1 defines a minimal, safe and implementable domain-neutral integration boundary between cognition-fs and the three independent cognition services without merging their authority, lifecycle or Git topology.
 
-The reviewer must challenge the proposal rather than merely summarize it. Report concrete findings with severity, evidence, impact, and required disposition.
+The reviewer must challenge the proposal rather than merely summarize it. In this execution, the reviewer is the Candidate author; the Owner explicitly authorized this adversarial self-review, but it does not satisfy independence. Report concrete findings with severity, evidence, impact, and required disposition.
 
 ## 2. Required review dimensions
 
