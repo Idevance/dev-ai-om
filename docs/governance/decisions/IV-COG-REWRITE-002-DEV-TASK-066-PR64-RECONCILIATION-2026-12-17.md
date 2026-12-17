@@ -18,7 +18,7 @@ Accordingly:
 
 1. **Idevance/ai-pm is not an implementation home for KB, PC or ProjC domain persistence.** Its legacy code, migrations, tests and design packages remain historical evidence only. AI-PM may interact with the independently owned cognition services through separately governed integration contracts such as CUT; it does not own their domain models or persistence.
 2. **The earlier DEV-TASK-066 authorization to implement Product PC physical persistence in ai-pm is revoked effective 2026-12-17.** Its previous `Ready / Authorized` state is no longer valid. No further WP1-A remediation, WP1-B/C/D/E, WP-2, WP-3 or other Product PC persistence work may proceed in ai-pm under that authorization.
-3. **PR #64 must not be merged and must be closed as superseded by the independent rewrite direction.** Its branch, commits, diff, migration, tests, ledger entry, defect history and verification reports remain preserved as historical evidence. Closing the PR does not delete the branch or erase its provenance.
+3. **PR #64 must not be merged and must be closed as superseded by the independent rewrite direction.** At the Owner's subsequent request, the PR #64 branch `feat/product-pc-wp1a-schema` was deleted after closure. The PR, its commits, diff, migration, tests, ledger entry, defect history, review comments and verification reports remain historical evidence; branch deletion does not erase the PR record or commit provenance.
 4. **No direct port of Migration 0068 or the 19-table `pcprod.*` DDL to congition is authorized.** The new implementation repository is `Idevance/congition`, but the choice of database, persistence topology, schema, API and transaction design remains open until separately designed and reviewed there.
 5. **WP1-A semantic decisions and evidence may be reused only as candidate design inputs.** They must be revalidated against IV-COG-REWRITE-001, current product requirements and congition's own infrastructure choices before adoption.
 6. The `canonical_path` duplication finding between the old `pcprod.document` and `pcprod.document_revision` is retained as a historical design defect to evaluate during the new design. It is not to be fixed in ai-pm and does not imply that either table or field must exist in congition.
@@ -61,12 +61,13 @@ IV-COG-REWRITE-001 §3 remains controlling: Markdown + Git is the canonical auth
 
 ## 4. Required follow-up
 
-1. Close ai-pm PR #64 with a concise explanation linking this decision and IV-COG-REWRITE-001. Do not merge, rewrite or delete its branch.
+1. **Completed:** close ai-pm PR #64 without merge and delete branch `feat/product-pc-wp1a-schema` at the Owner's request. PR #64 remains closed/unmerged; its review and commit history remain visible.
 2. Update DEV-TASK-066 to `Cancelled / Revoked`, preserve its historical execution report and link this decision.
 3. Reconcile the Task Register and Task Status Board so neither presents DEV-TASK-066 as Ready / Authorized.
 4. Register a separate, **Proposed / Not Authorized** design task for congition to revalidate Product PC semantics and evaluate persistence options from first principles. Do not activate implementation.
 5. Reconcile the dev-ai-om local-main/origin-main divergence separately; do not force-push or overwrite either history. Preserve WP1-A result artifacts from the local-only history before any reconciliation.
 6. Correct the historical `Idevance/cognition` repository-name typo in the ai-pm retirement record only through a separate, narrowly scoped documentation correction; do not rewrite migration history or change the retirement semantics.
+7. **Completed:** verify that `feat/product-pc-wp1a-schema` no longer appears in the `Idevance/ai-pm` branch listing.
 
 ## 5. Explicit non-authorizations
 
@@ -77,7 +78,7 @@ This decision does not authorize:
 - Selection of PostgreSQL or any other database for congition.
 - WP1-B/C/D/E, WP-2, WP-3 or ProjC implements implementation under the old ai-pm task package.
 - Production/shared database access, data migration, backfill, cutover or release.
-- Deletion of PR #64's branch, commits, reports or audit history.
+- Deletion of PR #64's commits, reports or audit history. (The branch itself was later deleted at the Owner's request; this does not authorize deleting the PR or its retained evidence.)
 - Force-pushing or reconciling dev-ai-om's divergent local and remote histories without a separate explicit procedure.
 
 A future congition implementation requires its own approved domain design, infrastructure decision, Task contract, independent review and explicit implementation authorization.
