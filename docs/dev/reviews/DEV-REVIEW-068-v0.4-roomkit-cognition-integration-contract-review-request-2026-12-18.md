@@ -5,10 +5,14 @@
 - Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md
 - Candidate blob: 71e4994d4850461afbd252ec175618561942de8a
 - Review date: 2026-12-18
-- Status: REQUEST PACKAGE READY — independent reviewer not yet assigned
+- Status: SUPERSEDED FOR FUTURE REVIEW BY V0.5 — retained as historical review request
 - Prior independent target: V0.3 blob 75d81f40fab70ae0aba6b6adf972b8f8c76bc944
 - Prior independent result: DEV-REVIEW-068-V0.3-IND, archived verbatim under result/DEV-TASK-068/; verdict PASS WITH CONDITIONS.
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
+
+## 0. Supersession notice — 2026-12-18
+
+The Owner confirmed a simplified V1 operating model: one independent directory/repository and one sequential Writer per product; same-product concurrent writing and distributed multi-host coordination are deferred. This V0.4 review request is retained only as historical evidence. Do not assign or conduct a new review against V0.4 as the current candidate. The current exact review target is DEV-REVIEW-068-V0.5-IND and Candidate V0.5.
 
 ## 1. Independence and exact-target rule
 
