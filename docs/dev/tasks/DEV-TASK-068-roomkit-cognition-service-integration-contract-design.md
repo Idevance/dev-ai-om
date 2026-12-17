@@ -26,36 +26,18 @@ This is a design-only Task. It must not assume that the old AI-PM Worker, Queue,
 
 ## 2. Scope
 
-1. Revalidate current congition source and tests after RoomKit Filesystem V1 Task 05 merge. Pin exact HEAD and identify the public crate/API surface that adapters may consume.
-2. Load and reconcile all three domain contexts (KB, PC, ProjC), IV-COG-REWRITE-001, IV-COG-REWRITE-002, CUT Protocol V1, and current protocol registry.
-3. Define a responsibility matrix for:
-   - cognition-fs filesystem primitives;
-   - service adapter and trusted caller authorization;
-   - service Worker and CUT consumption;
-   - service-local FIFO Writer / Project-scoped Writer scheduling;
-   - service-local Git adapter and repository-wide Git serialization;
-   - durable audit / operation ledger / recovery;
-   - AI-PM dispatch and callback tracking.
-4. Define a candidate trusted execution context and Workspace resolution contract. The service/Worker must derive the Workspace root from authenticated service and domain context. The LLM must never supply an arbitrary root or select another service's Workspace.
-5. Define a candidate service-neutral filesystem adapter surface over the existing supported operations: read, list, glob, grep, write, edit, diff, move and delete. Preserve existing filesystem semantics and do not add shell/process execution, Git commands, patch, copy or trash to the LLM-facing surface.
-6. Define the mutation evidence contract between filesystem operations and the Worker. Evaluate the minimum information needed to prove which Workspace and paths changed, operation ordering, expected revisions, resulting revisions/hashes, created directories, and failure/rollback outcomes. Do not assume the current in-memory mutation audit is already a durable audit ledger.
-7. Define the queue/Writer abstraction while preserving the fixed topology and directory-level single-process ownership across multiple service instances:
-   - KB: one service-owned FIFO Writer/queue;
-   - PC: one service-owned FIFO Writer/queue;
-   - ProjC: one global FIFO lane per logical Project directory across all service instances/hosts and at most one active Writer process for that lane;
-   - ProjC Project file mutations may run concurrently across Projects;
-   - Git fetch/staging/Commit/ref update/Push are serialized at the service repository boundary across all service instances/hosts by a durable repository-wide coordination lane.
-- Multiple Cognition service instances may run; DB-backed coordination determines FIFO order and lane ownership. Lease expiry alone never authorizes takeover: the prior Writer process must be proven terminated or reliably fenced before another process can write the same directory.
-- Only Cognition service processes may modify canonical working trees; manual/editor/unrelated-program edits are prohibited.
-8. Define the Git adapter boundary and evidence contract: actual diff verification, CUT attribution, one coherent service-local Commit for accepted changes, commit SHA/path evidence, recovery after ambiguous outcomes, and scheduled Push behavior. Keep Git operations outside cognition-fs and unavailable to the LLM.
-9. Reconcile Worker outcomes with CUT V1: durable submission ACK, independent service request identity, same-ID/same-payload idempotency, conflict on same ID/different payload, and terminal accepted/discarded/failed outcomes. An accepted outcome requires committed canonical Markdown changes; a local filesystem mutation alone is insufficient.
-10. Preserve independent service authority and domain-specific governance:
-    - KB autonomously evaluates and curates/discards CUTs without adding a second general human-confirmation gate;
-    - PC retains its protected human decision/publication boundary; AI/service identities cannot act as human approvers;
-    - ProjC retains Project-scoped technical cognition and its own authority to confirm ProjC-owned relationships such as implements;
-    - no shared Worker state machine may merge domain decisions or transfer ownership.
-11. Compare at least two viable contract designs, identify reuse candidates from legacy ai-pm only as historical evidence, and recommend the smallest safe shared interface.
-12. Record unresolved Owner decisions and protocol details that remain TBD. Do not silently freeze wire-level behavior.
+1. Revalidate the completed RoomKit filesystem source/test baseline and identify the public crate/API surface that service adapters may consume. Use the pinned source baseline unless a new source inspection is separately authorized and necessary.
+2. Load and reconcile KB, PC and ProjC contexts, IV-COG-REWRITE-001/002, CUT Protocol V1 and the protocol registry.
+3. Define the responsibility boundary between cognition-fs, each product service adapter/Writer, local operational persistence, the Git adapter and AI-PM CUT dispatch/callback handling.
+4. Define trusted execution context and Workspace derivation. The service derives product, repository root and (where applicable) Project scope; the LLM cannot provide arbitrary roots or select another service's Workspace.
+5. Define the bounded filesystem adapter surface over supported cognition-fs operations without adding shell/process execution or arbitrary Git commands to the LLM-facing surface.
+6. Define service-owned mutation envelopes, operation ordering, mutation evidence, local durable journal and same-host restart recovery. Do not misrepresent the current in-memory mutation audit as a durable ledger.
+7. Define the V1 Writer model: one designated Cognition service runtime and one sequential Writer for each independent product directory (KB, PC and ProjC). Same-product concurrent writers are explicitly out of scope.
+8. Define Git staging/commit/push evidence, explicit manifest-path staging, staged-tree verification, Git-only cross-network synchronization and fail-closed divergence handling.
+9. Reconcile service outcomes with CUT V1: durable submission acknowledgement, service request identity, same-ID/same-payload idempotency, conflict on same-ID/different-payload and terminal accepted/discarded/failed outcomes. Accepted requires canonical Markdown changes committed to the product's Git history.
+10. Preserve independent domain authority and governance: KB autonomy, PC protected human decision/publication and ProjC Project-scoped technical authority.
+11. Compare viable integration approaches, treat legacy ai-pm only as historical evidence, and recommend the smallest safe shared interface.
+12. Record remaining Owner decisions and protocol details as TBD. Do not freeze wire-level behavior.
 
 ## 3. Non-goals
 
@@ -84,45 +66,48 @@ Read and follow:
 - protocol/catalog/README.md
 - protocol/CUT-PROTOCOL-BASELINE-V1.md
 - docs/cognition/implementation/ROOMKIT-FILESYSTEM-V1-IMPLEMENTATION-INDEX.md and Task 00–05 records
-- current congition README, AGENTS, crate manifest, source, tests and CI workflows.
+- current congition README, AGENTS, crate manifest, source, tests and CI workflows
+- prior DEV-REVIEW-068 audits/review results and V0.1–V0.4 candidates before reviewing V0.5.
 
-Fixed architecture constraints:
-- KB, PC and ProjC are independent cognition authorities.
-- Each service owns an independent Git repository, history, remote, credentials, Commit operations and scheduled Push. Each participating host has its own local clone/working tree; canonical directories, Git metadata and indexes are never shared or mounted across hosts. Cross-network content synchronization is Git-only.
-- KB and PC each have one global service-wide FIFO Writer lane across all instances/hosts; each participating host operates only its own independent local clone/Workspace.
-- ProjC has one logical Project directory per Project in one Git repository; each participating host uses an independent local clone/working tree, with no shared or network-mounted directory. One global FIFO Writer lane per logical Project across all instances; at most one active Writer process for that lane.
-- ProjC file mutations may run concurrently across different Project directories, including on different hosts/local clones; no two service instances may own the same logical Project lane concurrently; ProjC Git operations remain repository-wide and serialized across all hosts by durable coordination.
-- Workspace is a file-operation context and authorization boundary, not a Git Worktree.
-- Worker derives Workspace root from authenticated service/Project context; LLM cannot provide arbitrary roots.
-- cognition-fs has no Git, CUT lifecycle, Task, approval, publication or cross-service authority.
-- Shared infrastructure does not merge domain object models, confirmation authorities or lifecycle semantics.
-- CUT Protocol V1 is behaviorally Owner-confirmed but remains Proposed and not implementation-ready; wire bindings are TBD.
+Fixed architecture and Owner-confirmed V1 scope:
+- KB, PC and ProjC are independent cognition authorities and each owns an independent canonical directory and Git repository.
+- Each product has one designated Cognition service runtime and one sequential Writer for its own directory. Same-product concurrent writing is not a V1 problem to solve.
+- A passive clone is not a second authorized Writer. Multiple active instances, distributed Writer election/fencing, cross-host takeover/recovery and distributed repository Git locks are deferred future capabilities.
+- Cross-network direct directory/filesystem access is prohibited. Content/history synchronization across hosts or clones is Git-only. No shared or network-mounted working directory, worktree, Git metadata or index is allowed.
+- Only the product's Cognition service may modify its canonical working directory. Manual/editor/unrelated-process changes are prohibited and must fail closed.
+- cognition-fs provides bounded filesystem primitives; it does not own Git, CUT lifecycle, Task, approval, publication or cross-service authority.
+- The service derives Workspace root and Project scope from trusted server-side context; the LLM cannot provide arbitrary roots.
+- Local durable operation journaling and same-host restart recovery remain in V1. Cross-host journal reachability/payload replication and automatic host failover do not.
+- Git staging is limited to the explicit operation/CUT manifest; actual staged paths and content must match recorded evidence. Divergence or ambiguous outcomes stop writes and require explicit reconciliation.
+- An accepted CUT is immutable; business correction uses a new CUT. Push remains distinct from acceptance, with sole-host loss before remote synchronization documented as an operational backup/restore limitation.
+- Shared infrastructure does not merge KB/PC/ProjC domain models, confirmation authorities or lifecycle semantics.
+- CUT Protocol V1 remains Proposed; wire bindings are TBD and are not frozen by this Task.
 
 ## 5. Deliverables
 
-1. [WP-0 Integration Contract Candidate V0.1](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md) — DRAFT; component boundaries, trusted context, Workspace derivation, mutation evidence, Writer/queue, Git coordination, errors and recovery.
+1. [WP-0 Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md) — current DRAFT candidate for the Owner-confirmed Single-Product / Single-Directory / Single-Writer V1 scope.
 2. Service responsibility and authority matrix for KB / PC / ProjC.
-3. Candidate Rust type/interface sketches, explicitly non-normative and non-compilable until separately approved; avoid binding to a database or transport.
-4. Mutation Manifest / durable audit evidence proposal, including operation identity, Workspace identity, path/revision/hash evidence and failure semantics.
-5. Queue/Writer and Git serialization model with concurrency diagrams or sequence diagrams.
-6. CUT lifecycle mapping and idempotency/failure matrix, consistent with IVP-AI-PM-COGNITION-CUT-001.
-7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics, and evidence gaps.
+3. Candidate adapter/interface descriptions, explicitly non-normative until separately approved; no database or transport binding.
+4. Mutation operation envelope, local journal/recovery and manifest/staged-tree evidence proposal.
+5. Sequential Writer and Git synchronization/commit/push model, including fail-closed conflict handling.
+6. CUT lifecycle mapping and idempotency/failure matrix consistent with CUT Protocol V1.
+7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics and evidence gaps.
 8. Open decision register identifying Owner decisions, protocol TBDs and domain-specific follow-up design dependencies.
-9. [DEV-REVIEW-068 review request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md) and [review result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md); adversarial author self-review completed, verdict REVISE; not independent.
+9. V0.5 author self-review and independent review request; independent review result and Owner acceptance remain pending.
 
 ## 6. Acceptance criteria
 
-- [ ] A1 — Current congition main HEAD and relevant crate/source/test/CI evidence are pinned to exact revisions.
-- [ ] A2 — All three cognition domains and mandatory governance/protocol sources are loaded; any unavailable context is disclosed.
-- [ ] A3 — Each component has one explicit responsibility owner; cognition-fs remains domain-neutral and Git/CUT/approval unaware.
-- [ ] A4 — Workspace roots are derived from trusted service/domain context; arbitrary LLM-supplied roots are rejected by design.
-- [ ] A5 — The candidate adapter surface maps only to the approved filesystem operations and does not expand the LLM tool surface.
-- [ ] A6 — Mutation evidence is sufficient to reconcile actual Git diff with operations attributed to one CUT; in-memory audit is not misrepresented as durable.
-- [ ] A7 — KB, PC and ProjC Writer/queue topology exactly preserves IV-COG-REWRITE-001 §16.1.1.
-- [ ] A8 — Git staging/Commit/Push serialization is repository-scoped, independent per service and outside cognition-fs.
-- [ ] A9 — CUT ACK, idempotency, terminal outcomes and accepted-after-Commit semantics match CUT Protocol V1; no invented wire details are frozen.
-- [ ] A10 — KB autonomy, PC human-protected decisions and ProjC relationship authority remain separate.
-- [ ] A11 — Legacy ai-pm code is treated as historical evidence only; no direct implementation port or domain authority reuse is prescribed.
+- [ ] A1 — Current congition source/API/test baseline and provenance are pinned; no unsupported source claims are made.
+- [ ] A2 — KB, PC and ProjC contexts plus mandatory governance/protocol sources are loaded; unavailable context is disclosed.
+- [ ] A3 — cognition-fs, service adapter/Writer, local operational persistence, Git adapter and AI-PM responsibilities are distinct.
+- [ ] A4 — Workspace roots and Project scope are derived from trusted service context; arbitrary LLM-supplied roots are rejected by design.
+- [ ] A5 — The LLM-facing filesystem surface remains bounded and excludes shell/process execution and arbitrary Git commands.
+- [ ] A6 — Mutation envelopes, local journal and same-host recovery are sufficient to reconcile filesystem effects with CUT and Git evidence; in-memory audit is not misrepresented as durable.
+- [ ] A7 — Each product has one independent directory/repository and one designated sequential Writer; same-product concurrency and distributed coordination are explicitly out of V1 scope.
+- [ ] A8 — Cross-network synchronization is Git-only; shared/network-mounted directories, worktrees, indexes and Git metadata are prohibited.
+- [ ] A9 — Git staging/commit evidence is limited to the explicit manifest and exact staged-tree content; conflicts and ambiguous outcomes fail closed.
+- [ ] A10 — CUT ACK, idempotency, terminal outcomes and accepted-after-Commit semantics match CUT Protocol V1 without freezing wire details.
+- [ ] A11 — KB autonomy, PC protected human decisions and ProjC relationship authority remain separate.
 - [ ] A12 — Alternatives, trade-offs, open decisions, risks and independent review criteria are explicit.
 - [ ] A13 — No implementation, protocol freeze, database selection, deployment or production operation is performed.
 
@@ -132,16 +117,18 @@ Dependencies:
 - IV-COG-REWRITE-001 and IV-COG-REWRITE-002.
 - CUT Protocol V1 and protocol authoring/registry rules.
 - RoomKit Filesystem V1 Tasks 00–05 merged to congition main.
-- KB V1 design baseline, PC V1 candidate, and ProjC data/governance baseline.
+- KB V1 design baseline, PC V1 candidate and ProjC data/governance baseline.
 - Current congition public API and tests.
+- V0.3 independent review result and V0.4/V0.5 review evidence.
 
 Risks:
-- Treating the legacy ai-pm Worker/Queue/Git coordinator as reusable business architecture could reintroduce retired domain authority.
-- Freezing a shared Worker state machine could erase KB/PC/ProjC lifecycle differences.
-- A mutation event without durable correlation to a CUT and actual Git diff is insufficient acceptance evidence.
-- Project-level ProjC Writer isolation could be confused with repository-level Git serialization.
-- Designing transport bindings before CUT protocol closure could create incompatible provider/consumer contracts.
-- The PC V1 candidate is still under independent review; any PC-specific assumptions must remain provisional and traceable.
+- Treating legacy ai-pm Worker/Queue/Git code as reusable business architecture could reintroduce retired domain authority.
+- A shared Worker state machine could erase KB/PC/ProjC lifecycle differences.
+- Mutation evidence that cannot be reconciled to the CUT and actual Git diff is insufficient for acceptance.
+- Local journal or Git ambiguity must block later writes rather than guess or discard content.
+- A passive clone must not silently become a second writer or independent content authority.
+- Sole-Writer-host loss before remote synchronization has no automatic HA guarantee; operational backup/restore remains a limitation.
+- CUT wire bindings, database choice and deployment details remain open and must not be invented.
 
 ## 8. Authorization boundary
 
@@ -221,3 +208,13 @@ This amendment supersedes conflicting multi-host concurrency requirements in ear
 V1 does not claim automatic HA. Loss of the sole Writer host before a local accepted commit reaches the Git remote remains an operational backup/restore limitation. Push remains independent of CUT acceptance unless separately changed by an Owner decision.
 
 Authorization remains limited to WP-0 analysis/design/documentation in Idevance/dev-ai-om. No congition source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 wire freeze, implementation PR or merge is authorized. DEV-TASK-068 remains In Review pending independent review and Owner acceptance.
+
+
+## 15. V0.5 execution record — 2026-12-18
+
+- Owner confirmed the Single-Product / Single-Directory / Single-Writer V1 scope. The exact scope amendment is [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md).
+- V0.5 candidate: [ROOMKIT Cognition Service Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md).
+- Author self-review: [DEV-REVIEW-068 V0.5](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
+- Independent review request: [DEV-REVIEW-068 V0.5](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-review-request-2026-12-18.md), ready; reviewer not assigned.
+- V0.4 distributed multi-host requirements are deferred, not V1 blockers. V0.5 retains local journal/recovery, exact manifest/staged-tree verification, trusted operation envelopes, Git-only synchronization and fail-closed integrity behavior.
+- No congition source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 wire freeze, implementation PR or merge was performed or authorized. Task remains In Review pending independent review and Owner acceptance.
