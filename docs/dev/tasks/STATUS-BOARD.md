@@ -40,6 +40,12 @@
 | [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Ready** | Owner Authorized (WP1-A only) | Owner selects external executor/session; verify branch `feat/product-pc-wp1a-schema` still at pinned base `f040e941`; use self-contained handoff; no merge |
 
 
+## Cancelled / superseded
+
+| Task | Status | Authorization | Disposition / evidence |
+|---|---|---|---|
+| [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Cancelled** | **Revoked 2026-12-17** | Superseded by `IV-COG-REWRITE-001/002`; [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) closed without merge; branch and WP1-A evidence retained as historical design input |
+
 ## Blocked / paused
 
 | Task | Status | Reason | Resume condition |
