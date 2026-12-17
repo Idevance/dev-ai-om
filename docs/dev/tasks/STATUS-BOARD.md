@@ -65,6 +65,7 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 | [DEV-TASK-036 — Cross-Repository Integration Contracts](DEV-TASK-036-cross-repository-integration-contracts-design.md) | Refresh DEV-TASK-002/003/004/006 baselines and reconcile Domain Object boundaries |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DEV-TASK-031 + DEV-TASK-032 + DEV-TASK-036 |
 | [DEV-TASK-028 — Project Cognition Bootstrap / Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | Remains inactive until its explicit reactivation gate is met |
+| [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](DEV-TASK-067-product-cognition-v1-service-design.md) | Proposed / Not Authorized; design-only successor to cancelled DEV-TASK-066; PC-specific first-principles design in `Idevance/congition`; no implementation or DB selection |
 
 ## Recently completed
 
