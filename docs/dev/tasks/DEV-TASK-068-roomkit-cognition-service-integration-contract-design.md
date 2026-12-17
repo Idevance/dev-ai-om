@@ -106,7 +106,7 @@ Fixed architecture constraints:
 6. CUT lifecycle mapping and idempotency/failure matrix, consistent with IVP-AI-PM-COGNITION-CUT-001.
 7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics, and evidence gaps.
 8. Open decision register identifying Owner decisions, protocol TBDs and domain-specific follow-up design dependencies.
-9. [DEV-REVIEW-068 independent review request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md); review not yet performed.
+9. [DEV-REVIEW-068 review request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md) and [review result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md); adversarial author self-review completed, verdict REVISE; not independent.
 
 ## 6. Acceptance criteria
 
@@ -167,14 +167,16 @@ If the design requires changing a fixed authority boundary, choosing a database,
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered DEV-TASK-068 from the RoomKit Cognition Service Integration gap audit; activated for WP-0 design only | Owner instruction “go”; source baselines in task metadata |
-| 2026-12-17 | Project Control Session | Delivered WP-0 Integration Contract Candidate V0.1; submitted for independent review | Candidate document commit f1a7d57c; review request commit 7cec7f47; source baseline congition/main@ade66d55 |
+| 2026-12-17 | Project Control Session | Delivered WP-0 Integration Contract Candidate V0.1; submitted for review | Candidate blob 9d2d90bf; review request commit 7cec7f47; source baseline congition/main@ade66d55 |
+| 2026-12-17 | Project Control Session | Owner-authorized adversarial author self-review completed; verdict REVISE; independence requirement not satisfied | [DEV-REVIEW-068 result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md) @ 7a2167d5; P1 findings R068-01 through R068-04 |
 
 ## 10. Status log
 
 Append-only.
 
 - 2026-12-17: Created as **In Progress / Authorized** for WP-0 read-only analysis and design documentation in Idevance/dev-ai-om only. No implementation or protocol freeze is authorized.
-- 2026-12-17: WP-0 Candidate V0.1 and independent review request delivered; transitioned to **In Review / Authorized**. Independent review and Owner decisions remain pending.
+- 2026-12-17: WP-0 Candidate V0.1 and review request delivered; transitioned to **In Review / Authorized**.
+- 2026-12-17: Owner-authorized adversarial author self-review completed with **REVISE**. Candidate V0.1 is not accepted; independent-review requirement remains unsatisfied. V0.2 remediation is required before further acceptance consideration.
 
 ## 11. Completion / closure
 
