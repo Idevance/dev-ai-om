@@ -5,6 +5,7 @@
 - Parent Task: [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](../dev/tasks/DEV-TASK-067-product-cognition-v1-service-design.md)
 - Governing architecture: [IV-COG-REWRITE-001](./KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
 - Reconciliation decision: [IV-COG-REWRITE-002](../governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md)
+- Approved logical contract input: [Product PC Logical Model and DomainRef Contract V1 — WP-0](../designs/PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md)
 - Prepared: 2026-12-17
 - Implementation target: `Idevance/congition`
 - Source baseline checked: `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002`
@@ -101,7 +102,7 @@ A ProjC-owned `implements` relationship is not a PC version member. PC may deriv
 
 ### 4.1 Candidate taxonomy
 
-The following Product-semantic object types remain the starting inventory:
+The following Product-semantic object types remain the starting inventory. `product_profile` and `product_vision` are Product-wide singletons; all other cardinality/identity rules must be specified by type.
 
 - `product_profile` — one canonical Product profile.
 - `product_vision` — one canonical Product vision.
@@ -192,7 +193,7 @@ type: "feature"
 product_id: "<existing-product-id>"
 title: "Human-readable title"
 summary: "Short navigation summary"
-tags: ["LLM-managed", "discovery-only"]
+
 created_at: "RFC3339 timestamp"
 updated_at: "RFC3339 timestamp"
 ---
