@@ -11,6 +11,7 @@
 |---|---|---|---|---|
 | [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit](DEV-TASK-064-domain-object-codegraph-tag-audit.md) | **In Review** | Owner Authorized (read-only audit only) | Audit delivered 2026-12-13; verdict PASS (investigation complete), feasibility partially feasible/conditional; report archived at `result/DEV-TASK-064/` (mainline `8a4b911`); baselines pinned: ai-pm `44bd2be6`, MCP `ad43bff7`, dev-ai-om `2ea44a61`, CodeGraph `6b9839fe` | Independent/expert review via GitHub transfer; Owner decisions on adoption, tag placement and minimum key policy (report §8); acceptance not claimed |
 | [DEV-TASK-065 — SEM Runner Dispatch First-Mile (D-1) Design](../tasks/DEV-TASK-065-sem-runner-dispatch-first-mile-design.md) | **In Review** | Owner Authorized (read-only source analysis/design only) | [D-1 design report](../../../result/DEV-TASK-065/d1-design-and-adversarial-review-2026-12-15.md); source baselines SEM `949bbc8b`, AI-PM `b27d2cda`; no implementation changes | Independent third-party review; Owner decisions D1-OD-01…09; implementation Task remains separate |
+| [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](../tasks/DEV-TASK-067-product-cognition-v1-service-design.md) | **In Progress** | Owner Authorized (PC V1 analysis/design/documentation only) | `Idevance/congition/main@fe8f7001`; central design work only; no service code/schema/API changes | Deliver PC V1 design candidate, persistence-options analysis and independent review package; implementation requires a separate Task/authorization |
 
 ## In Review
 
@@ -65,7 +66,7 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 | [DEV-TASK-036 — Cross-Repository Integration Contracts](DEV-TASK-036-cross-repository-integration-contracts-design.md) | Refresh DEV-TASK-002/003/004/006 baselines and reconcile Domain Object boundaries |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DEV-TASK-031 + DEV-TASK-032 + DEV-TASK-036 |
 | [DEV-TASK-028 — Project Cognition Bootstrap / Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | Remains inactive until its explicit reactivation gate is met |
-| [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](DEV-TASK-067-product-cognition-v1-service-design.md) | Proposed / Not Authorized; design-only successor to cancelled DEV-TASK-066; PC-specific first-principles design in `Idevance/congition`; no implementation or DB selection |
+
 
 ## Recently completed
 
