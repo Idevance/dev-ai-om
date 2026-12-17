@@ -67,6 +67,7 @@ All following Tasks are **Proposed / Not Authorized**. Their registration is not
 | [DEV-TASK-036 — Cross-Repository Integration Contracts](DEV-TASK-036-cross-repository-integration-contracts-design.md) | Refresh DEV-TASK-002/003/004/006 baselines and reconcile Domain Object boundaries |
 | [DEV-TASK-037 — AI Collaboration and Task Execution Workflow](DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) | DEV-TASK-031 + DEV-TASK-032 + DEV-TASK-036 |
 | [DEV-TASK-028 — Project Cognition Bootstrap / Intake Recovery](DEV-TASK-028-project-cognition-bootstrap-read-model-and-intake-recovery.md) | Remains inactive until its explicit reactivation gate is met |
+| [DEV-TASK-069 — SJA-02 Background Service JWT Renewal Integration](DEV-TASK-069-sja-02-background-service-jwt-renewal.md) | Owner activation required, naming the phases authorized. Predecessor SJA-01 is merged at infra `e57c3530`. The Phase A audit and an Owner-confirmed Phase B design (decisions OD-1…OD-8) precede implementation; no implementation, merge, release or deployment is authorized |
 
 
 ## Recently completed
