@@ -3,7 +3,7 @@
 - Review ID: DEV-REVIEW-068
 - Parent Task: DEV-TASK-068
 - Target: ROOMKIT-COGNITION-INTEGRATION-CONTRACT-CANDIDATE-V0.1
-- Status: **Review Requested — independent review not yet performed**
+- Status: **Review Completed — adversarial author self-review; NOT INDEPENDENT**
 - Review type: Independent architecture / security / concurrency / recovery design review
 - Documentation authority: Idevance/dev-ai-om
 - Implementation baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
@@ -74,3 +74,10 @@ The reviewer must challenge the proposal rather than merely summarize it. Report
 The reviewer must not be the candidate author. The review must use the exact candidate blob and source baselines above. If any source baseline has moved, record the newer HEAD separately and distinguish it from the candidate's pinned evidence.
 
 No source implementation, schema, migration, database, API, protocol freeze, deployment, production operation, merge or release is authorized by this review request.
+
+
+## 5. Review result
+
+The Owner authorized the Candidate author to perform an adversarial review after no external Reviewer was assigned. The review was completed and recorded at [DEV-REVIEW-068 result](DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md), commit `7a2167d5adf8f2ed65abb2c4a4d4a863a23769f3`.
+
+Verdict: **REVISE**. This is explicitly an author self-review and does not satisfy an independent-review requirement. Candidate V0.1 remains unaccepted; V0.2 must address all P1 findings before any implementation consideration.
