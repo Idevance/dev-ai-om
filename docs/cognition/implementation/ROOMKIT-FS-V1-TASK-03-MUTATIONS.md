@@ -20,7 +20,7 @@ Implement write/edit/diff with stale-write protection and atomic single-file rep
 - Create a new UTF-8 text file, or intentionally replace full content of an existing file when caller supplies current expected revision.
 - Reject resulting content over 1 MiB.
 - Validate UTF-8 and reject unsupported file types.
-- Parent directories must already exist in V1; do not create them implicitly.
+- Missing parent directories are created automatically and reported in the operation result as `created_directories`, ordered outermost first (Owner decision, 2026-12-17; supersedes the earlier "must already exist in V1; do not create them implicitly" rule). Pre-existing directories are never re-reported as newly created, and a failed creation returns a typed error while removing the directories that the failed call itself had created. This is the V1 behavior contract for every mutating file operation that addresses a destination path (write, move); other operations never create directories.
 
 ## edit
 - Provide a small deterministic text-edit contract. Prefer explicit range/replace semantics with unambiguous match-count behavior.
