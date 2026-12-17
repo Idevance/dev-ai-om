@@ -3,7 +3,7 @@
 - Task ID: DEV-TASK-068
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
-- Status: In Progress
+- Status: In Review
 - Authorization: Authorized — read-only source analysis and WP-0 design/documentation in Idevance/dev-ai-om only
 - Last Updated: 2026-12-17
 - Owner: Idevance Owner / Project Control Session
@@ -98,7 +98,7 @@ Fixed architecture constraints:
 
 ## 5. Deliverables
 
-1. WP-0 Integration Contract Candidate V0.1 covering component boundaries, interfaces, trusted context, Workspace derivation, mutation evidence, Writer/queue, Git coordination, errors and recovery.
+1. [WP-0 Integration Contract Candidate V0.1](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md) — DRAFT; component boundaries, trusted context, Workspace derivation, mutation evidence, Writer/queue, Git coordination, errors and recovery.
 2. Service responsibility and authority matrix for KB / PC / ProjC.
 3. Candidate Rust type/interface sketches, explicitly non-normative and non-compilable until separately approved; avoid binding to a database or transport.
 4. Mutation Manifest / durable audit evidence proposal, including operation identity, Workspace identity, path/revision/hash evidence and failure semantics.
@@ -106,7 +106,7 @@ Fixed architecture constraints:
 6. CUT lifecycle mapping and idempotency/failure matrix, consistent with IVP-AI-PM-COGNITION-CUT-001.
 7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics, and evidence gaps.
 8. Open decision register identifying Owner decisions, protocol TBDs and domain-specific follow-up design dependencies.
-9. Independent design review request and exact source-baseline evidence.
+9. [DEV-REVIEW-068 independent review request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md); review not yet performed.
 
 ## 6. Acceptance criteria
 
@@ -167,12 +167,14 @@ If the design requires changing a fixed authority boundary, choosing a database,
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered DEV-TASK-068 from the RoomKit Cognition Service Integration gap audit; activated for WP-0 design only | Owner instruction “go”; source baselines in task metadata |
+| 2026-12-17 | Project Control Session | Delivered WP-0 Integration Contract Candidate V0.1; submitted for independent review | Candidate document commit f1a7d57c; review request commit 7cec7f47; source baseline congition/main@ade66d55 |
 
 ## 10. Status log
 
 Append-only.
 
 - 2026-12-17: Created as **In Progress / Authorized** for WP-0 read-only analysis and design documentation in Idevance/dev-ai-om only. No implementation or protocol freeze is authorized.
+- 2026-12-17: WP-0 Candidate V0.1 and independent review request delivered; transitioned to **In Review / Authorized**. Independent review and Owner decisions remain pending.
 
 ## 11. Completion / closure
 
