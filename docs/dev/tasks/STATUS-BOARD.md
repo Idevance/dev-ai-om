@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-14`（PR #55 已于 2026-12-13 合并至 ai-pm/master，merge commit `44bd2be64838032f409708d817d80c7959c0ded3`；DEV-TASK-038 / 043 / 050 / 055 已更新为 In Review，Owner Task acceptance 未宣称完成；DEV-TASK-051 / 030 的 PR 状态引用已校正。WS-2 V0.6 / WS-5 V0.5 及 DEV-TASK-058/061 状态未改变。）
+- Last Updated: `2026-12-17`（PR #64 已关闭且未合并；分支 `feat/product-pc-wp1a-schema` 已按 Owner 要求删除，PR 提交与审查历史保留；DEV-TASK-066 授权撤销并归档为 Cancelled。）
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
@@ -37,14 +37,13 @@
 
 | Task | Status | Authorization | Start condition |
 |---|---|---|---|
-| [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Ready** | Owner Authorized (WP1-A only) | Owner selects external executor/session; verify branch `feat/product-pc-wp1a-schema` still at pinned base `f040e941`; use self-contained handoff; no merge |
 
 
 ## Cancelled / superseded
 
 | Task | Status | Authorization | Disposition / evidence |
 |---|---|---|---|
-| [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Cancelled** | **Revoked 2026-12-17** | Superseded by `IV-COG-REWRITE-001/002`; [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) closed without merge; branch and WP1-A evidence retained as historical design input |
+| [DEV-TASK-066 — Product PC WP1-A Physical Schema and Migration](../tasks/DEV-TASK-066-product-pc-wp1a-physical-schema-migration.md) | **Cancelled** | **Revoked 2026-12-17** | Superseded by `IV-COG-REWRITE-001/002`; [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) closed without merge; branch `feat/product-pc-wp1a-schema` deleted at Owner request; PR commits/review history and WP1-A evidence retained as historical design input |
 
 ## Blocked / paused
 
