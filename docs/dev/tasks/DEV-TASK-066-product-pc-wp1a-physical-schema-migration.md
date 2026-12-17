@@ -7,7 +7,7 @@
 - Authorization: **Revoked** — Owner decision `IV-COG-REWRITE-002` (2026-12-17); no further Product PC persistence implementation in `Idevance/ai-pm`
 - Last Updated: `2026-12-17`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) — Draft/Open at historical head `711d0aa085b804ebb67f758d4db4df2a9a4908e6`; closed without merge under `IV-COG-REWRITE-002` (branch/history retained)
+- Execution Links: [ai-pm PR #64](https://github.com/Idevance/ai-pm/pull/64) — historical head `711d0aa085b804ebb67f758d4db4df2a9a4908e6`; closed without merge under `IV-COG-REWRITE-002` (branch/history retained)
 - Result Directory: `result/DEV-TASK-066/` — coordinator archives reviewed reports; executor write access not granted
 - Related Requirements / Work Items / Milestones / WorkPackages: Product PC WP-1; WP1-A in [Product PC WP-1/WP-2 Implementation Task Package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md)
 - Source baseline: `Idevance/ai-pm`, branch `feat/product-pc-wp1a-schema`, exact base `f040e94126f29132b48e8d1fde293a328c12ec42` (2026-12-16)
