@@ -42,9 +42,9 @@ This is a design-only Task. It must not assume that the old AI-PM Worker, Queue,
 7. Define the queue/Writer abstraction while preserving the fixed topology and directory-level single-process ownership across multiple service instances:
    - KB: one service-owned FIFO Writer/queue;
    - PC: one service-owned FIFO Writer/queue;
-   - ProjC: one FIFO lane per Project directory and at most one active Writer process for that directory;
+   - ProjC: one global FIFO lane per logical Project directory across all service instances/hosts and at most one active Writer process for that lane;
    - ProjC Project file mutations may run concurrently across Projects;
-   - Git staging/Commit/Push are serialized at the service repository boundary.
+   - Git fetch/staging/Commit/ref update/Push are serialized at the service repository boundary across all service instances/hosts by a durable repository-wide coordination lane.
 - Multiple Cognition service instances may run; DB-backed coordination determines FIFO order and lane ownership. Lease expiry alone never authorizes takeover: the prior Writer process must be proven terminated or reliably fenced before another process can write the same directory.
 - Only Cognition service processes may modify canonical working trees; manual/editor/unrelated-program edits are prohibited.
 8. Define the Git adapter boundary and evidence contract: actual diff verification, CUT attribution, one coherent service-local Commit for accepted changes, commit SHA/path evidence, recovery after ambiguous outcomes, and scheduled Push behavior. Keep Git operations outside cognition-fs and unavailable to the LLM.
@@ -88,10 +88,10 @@ Read and follow:
 
 Fixed architecture constraints:
 - KB, PC and ProjC are independent cognition authorities.
-- Each service owns an independent Git repository, working tree, history, remote, credentials, Commit operations and scheduled Push.
+- Each service owns an independent Git repository, history, remote, credentials, Commit operations and scheduled Push. Each participating host has its own local clone/working tree; canonical directories, Git metadata and indexes are never shared or mounted across hosts. Cross-network content synchronization is Git-only.
 - KB and PC each have one service-owned Workspace and one service-local FIFO Writer.
-- ProjC has one stable Workspace per Project inside one shared ProjC Git repository/working tree; one logical FIFO queue and at most one active Writer per Project.
-- ProjC file mutations may run concurrently across different Project directories; no two service processes may mutate the same directory; ProjC Git operations remain repository-wide and serialized.
+- ProjC has one logical Project directory per Project in one Git repository; each participating host uses an independent local clone/working tree, with no shared or network-mounted directory. One global FIFO Writer lane per logical Project across all instances; at most one active Writer process for that lane.
+- ProjC file mutations may run concurrently across different Project directories, including on different hosts/local clones; no two service instances may own the same logical Project lane concurrently; ProjC Git operations remain repository-wide and serialized across all hosts by durable coordination.
 - Workspace is a file-operation context and authorization boundary, not a Git Worktree.
 - Worker derives Workspace root from authenticated service/Project context; LLM cannot provide arbitrary roots.
 - cognition-fs has no Git, CUT lifecycle, Task, approval, publication or cross-service authority.
@@ -185,10 +185,20 @@ Append-only.
 Do not mark Completed until the WP-0 candidate, evidence package, independent design review and required Owner decisions are recorded. Any service implementation requires separate implementation Tasks and explicit Owner authorization.
 
 
-## 12. V0.3 revision and current gate
+## 12. V0.3 revision and review result (historical)
 
 - 2026-12-18: Owner confirmed multi-instance Cognition services coordinated through DB task/Writer ordering, with only one Writer process per canonical directory and service-only working-tree mutation. Accepted-CUT correction is performed through a new CUT.
 - 2026-12-18: Re-read central design/loading policy, KB V1 baseline, PC V1 candidate, ProjC domain baseline, RoomKit Task 00–05 taskbooks, V0.2 candidate/self-review/review request, Owner-provided V0.2 independent review result, and exact cognition-fs source at `congition/main@ade66d5584856921bcddedcc451f46615bea211a`.
 - 2026-12-18: Verified `Workspace` mutation lock and audit context are per in-process Workspace instance; the filesystem crate does not itself coordinate separate processes opening the same directory.
 - 2026-12-18: Created [Integration Contract Candidate V0.3](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.3.md), blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`; author self-review [PASS WITH CONDITIONS](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent incremental review request [ready](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-review-request-2026-12-18.md).
 - 2026-12-18: **Independent incremental review DEV-REVIEW-068-V0.3-IND completed** — reviewer WorkBuddy AI agent (independent, not the candidate author), target blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`, verdict **PASS WITH CONDITIONS**. IND-068-01…09 resolved; cognition-fs source facts independently re-verified at `congition@ade66d55…` (accurate); new conditions: C1 topology/fencing mechanism + takeover proof, C2 instance-spanning Git lock and journal reachability, C3 normative stale-generation side-effect rejection, C4 single write-capable Workspace instance per directory per process. Result: [DEV-REVIEW-068-V0.3-IND](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-independent-review-result-2026-12-18.md). Task remains **In Review**; V0.3 remains DRAFT pending Owner decisions on conditions C1–C4; no implementation, DB selection, protocol freeze or deployment is authorized.
+
+
+## 13. V0.4 revision and current gate
+
+- 2026-12-18: Owner clarified the network boundary: direct cross-network directory/filesystem access is prohibited; cross-network repository content synchronization occurs through Git. V0.4 interprets this as independent host-local clones/working copies, no NFS/SMB/network-mounted canonical directories, and Git-only cross-network synchronization.
+- 2026-12-18: V0.4 proposes one globally exclusive logical Writer lane per KB/PC service directory or ProjC Project directory across participating hosts. Different ProjC Project lanes may mutate concurrently; repository-level Git operations are serialized across all service instances/hosts by a durable repository-wide coordination lane.
+- 2026-12-18: V0.4 incorporates V0.3 independent-review conditions C2a/C2b/C3/C4 and clarifications V3-05/V3-06. The physical process termination/fencing mechanism, durable coordination/journal backend, Git remote policy, remote divergence adjudication and accepted-local-commit replication durability remain open.
+- 2026-12-18: Created [Integration Contract Candidate V0.4](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md), exact blob `f996a0af53ab85374a3c58d4738fa6238332f687`; author self-review [PASS WITH CONDITIONS for independent review only](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent review request [ready](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-review-request-2026-12-18.md), reviewer not yet assigned.
+- 2026-12-18: Archived the Owner-supplied V0.3 independent review report verbatim under [result/DEV-TASK-068](../../../result/DEV-TASK-068/README.md). V0.3 verdict remains PASS WITH CONDITIONS; V0.4 remains DRAFT pending independent incremental review and remaining Owner/implementation-design decisions. Task remains **In Review**.
+- 2026-12-18: No changes to `Idevance/congition` source/tests; no DB/schema selection, CUT Protocol V1 freeze, API/MCP, deployment, implementation PR, merge or Task completion.
