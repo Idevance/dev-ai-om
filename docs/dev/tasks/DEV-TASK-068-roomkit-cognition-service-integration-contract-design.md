@@ -98,7 +98,7 @@ Fixed architecture constraints:
 
 ## 5. Deliverables
 
-1. [WP-0 Integration Contract Candidate V0.1](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md) — DRAFT; component boundaries, trusted context, Workspace derivation, mutation evidence, Writer/queue, Git coordination, errors and recovery.
+1. [WP-0 Integration Contract Candidate V0.1](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md) — historical DRAFT; retained unchanged as the exact V0.1 review target.\n2. [WP-0 Integration Contract Candidate V0.2](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.2.md) — remediated DRAFT; private per-CUT Git index, durable write-ahead operation journal, complete Writer lease, deterministic operation ordering and ProjC scheduling.
 2. Service responsibility and authority matrix for KB / PC / ProjC.
 3. Candidate Rust type/interface sketches, explicitly non-normative and non-compilable until separately approved; avoid binding to a database or transport.
 4. Mutation Manifest / durable audit evidence proposal, including operation identity, Workspace identity, path/revision/hash evidence and failure semantics.
@@ -106,7 +106,7 @@ Fixed architecture constraints:
 6. CUT lifecycle mapping and idempotency/failure matrix, consistent with IVP-AI-PM-COGNITION-CUT-001.
 7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics, and evidence gaps.
 8. Open decision register identifying Owner decisions, protocol TBDs and domain-specific follow-up design dependencies.
-9. [DEV-REVIEW-068 review request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md) and [review result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md); adversarial author self-review completed, verdict REVISE; not independent.
+9. [DEV-REVIEW-068 V0.1 request](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-request-2026-12-17.md) and [result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md); historical author self-review, verdict REVISE; not independent.\n10. [DEV-REVIEW-068-V0.2 independent review request](../reviews/DEV-REVIEW-068-v0.2-roomkit-cognition-integration-contract-review-request-2026-12-17.md) and [author self-review result](../reviews/DEV-REVIEW-068-v0.2-roomkit-cognition-integration-contract-author-self-review-result-2026-12-17.md); self-review PASS WITH CONDITIONS, not independent; independent review remains pending.
 
 ## 6. Acceptance criteria
 
@@ -168,7 +168,7 @@ If the design requires changing a fixed authority boundary, choosing a database,
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered DEV-TASK-068 from the RoomKit Cognition Service Integration gap audit; activated for WP-0 design only | Owner instruction “go”; source baselines in task metadata |
 | 2026-12-17 | Project Control Session | Delivered WP-0 Integration Contract Candidate V0.1; submitted for review | Candidate blob 9d2d90bf; review request commit 7cec7f47; source baseline congition/main@ade66d55 |
-| 2026-12-17 | Project Control Session | Owner-authorized adversarial author self-review completed; verdict REVISE; independence requirement not satisfied | [DEV-REVIEW-068 result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md) @ 7a2167d5; P1 findings R068-01 through R068-04 |
+| 2026-12-17 | Project Control Session | Owner-authorized adversarial author self-review of V0.1 completed; verdict REVISE; independence requirement not satisfied | [DEV-REVIEW-068 V0.1 result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md) @ 7a2167d5; findings R068-01 through R068-08 |\n| 2026-12-17 | Project Control Session | Candidate V0.2 delivered on a documentation-only branch; all eight V0.1 findings mapped to explicit design remediations | V0.2 blob a064d0eaa460dd89ed170184a12e148d1e065648; candidate commit d108ac44; no implementation repository changes |\n| 2026-12-17 | Project Control Session | Adversarial author self-review of V0.2 completed; PASS WITH CONDITIONS for independent review submission only | DEV-REVIEW-068-V0.2 result commit 085b973d; not independent; separate independent review request commit 76b3a618 |
 
 ## 10. Status log
 
@@ -176,7 +176,7 @@ Append-only.
 
 - 2026-12-17: Created as **In Progress / Authorized** for WP-0 read-only analysis and design documentation in Idevance/dev-ai-om only. No implementation or protocol freeze is authorized.
 - 2026-12-17: WP-0 Candidate V0.1 and review request delivered; transitioned to **In Review / Authorized**.
-- 2026-12-17: Owner-authorized adversarial author self-review completed with **REVISE**. Candidate V0.1 is not accepted; independent-review requirement remains unsatisfied. V0.2 remediation is required before further acceptance consideration.
+- 2026-12-17: Owner-authorized V0.1 author self-review returned **REVISE**; V0.1 remains historical and unaccepted.\n- 2026-12-17: Candidate V0.2 delivered; all eight findings have explicit design dispositions. Author self-review returned **PASS WITH CONDITIONS** for independent-review submission only. Independent review is requested but not yet performed; V0.2 remains DRAFT. No implementation, protocol freeze, database selection or deployment is authorized.
 
 ## 11. Completion / closure
 
