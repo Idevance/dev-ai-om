@@ -3,7 +3,7 @@
 - Review ID: DEV-REVIEW-068-V0.4-AUTHOR
 - Parent Task: DEV-TASK-068
 - Target: `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md`
-- Exact candidate blob: `f996a0af53ab85374a3c58d4738fa6238332f687`
+- Exact candidate blob: `4aca71cbae6ab904b8332fb71d227091aa2a2632`
 - Review date: 2026-12-18
 - Independence: **NOT INDEPENDENT** — performed by the Candidate author.
 - Verdict: **PASS WITH CONDITIONS — suitable for independent incremental review only**
@@ -52,7 +52,9 @@ The V0.4 global logical Writer lane across participating service instances is a 
 2. **V4-02 — Cross-host repository Git lane fencing (P1/P2 candidate).** The durable repository-wide Git coordination lane must not be a lease-only mutex. A paused former owner must not later fetch/commit/push after takeover. The same physical termination/fencing invariant applies to the repository lane; DB TTL/CAS/generation alone is not enough.
 3. **V4-03 — Local clone synchronization and dirty-worktree safety (P2 candidate).** The pre-CUT synchronization rule must be tested for path-scoped ProjC updates while other Project directories contain active uncommitted mutations. KB/PC full-repository synchronization must only occur with their single service-wide lane quiescent.
 4. **V4-04 — Remote branch authority and external writers (P2 candidate).** V0.4 assumes all legitimate content commits are coordinated through the Cognition repository lane. Branch protection, remote-side ref policy, and behavior if an administrator or external process advances the branch remain open; such movement must fail closed.
-5. **V4-05 — Local acceptance versus remote push durability (P2 candidate).** Existing CUT semantics treat push as independent of acceptance. Review must verify that a locally accepted commit remains durably recoverable if the host is lost before push, and that the accepted result's commit object is not stranded on an unavailable host. A durable replication/backup requirement may be needed before acceptance can be considered durable.
+5. **V4-05 — Local acceptance versus remote push durability (P1/P2 candidate).** Existing CUT semantics treat push as independent of acceptance. Review must verify that a locally accepted commit remains durably recoverable if the host is lost before push, and that the accepted result's commit object is not stranded on an unavailable host. A durable replication/backup requirement may be needed before acceptance can be considered durable.
+6. **V4-06 — Writer-lane / repository-lane lock ordering (P2 candidate).** V0.4 now requires logical directory lane acquisition before mutation and repository Git lane acquisition only after journal completion; no reverse acquisition is allowed. Review should inspect every Worker, scheduled Push, fetch and recovery path for deadlock/starvation.
+7. **V4-07 — Cross-host recovery payload (P1/P2 candidate).** A journal digest alone cannot reconstruct uncommitted post-image bytes after loss of the old host-local working copy. V0.4 now requires durable immutable post-image bytes or a content-addressed payload reference for every content-bearing operation; review must challenge durability, access control, retention and the boundary between operational recovery metadata and canonical Git content.
 
 These are deliberately surfaced as review questions, not silently resolved by the author.
 
