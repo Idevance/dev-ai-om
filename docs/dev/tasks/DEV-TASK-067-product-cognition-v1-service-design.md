@@ -1,0 +1,135 @@
+# DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design
+
+- Task ID: `DEV-TASK-067`
+- Goal: `DEV-GOAL-001`
+- Type: `ANALYSIS + DESIGN`
+- Status: **Proposed**
+- Authorization: **Not Authorized** — registration is not dispatch authorization; no PC service implementation is authorized
+- Last Updated: `2026-12-17`
+- Owner: Idevance Owner / Project Control Session
+- Execution Links: None — not yet dispatched
+- Result Directory: `result/DEV-TASK-067/` — create when durable design/review artifacts are produced
+- Related Requirements / Work Items / Milestones / WorkPackages: `IV-COG-REWRITE-001`, `IV-COG-REWRITE-002`, CUT Protocol Baseline V1, Product Cognition (PC) domain baseline
+- Source baseline: `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002` (verified 2026-12-17); governing architecture and Owner decisions in `Idevance/dev-ai-om`
+
+## 1. Objective
+
+Produce a first-principles, PC-specific V1 service design for the independent rewrite in `Idevance/congition`. The design must translate the Owner-confirmed PC authority boundary into a coherent domain model and operating contract, and decide whether any supporting persistence beyond canonical Markdown + Git is justified.
+
+This Task is a **design-only successor** to the cancelled ai-pm Product PC WP1-A work. It does not inherit or approve Migration 0068, the `pcprod.*` schema, its 19-table inventory, PostgreSQL, or any legacy API/runtime contract.
+
+## 2. Scope
+
+1. Revalidate PC's product-owned semantic scope and its boundary with ProjC, KB, Requirements, Design/ADR and AI-PM Task/Delivery domains.
+2. Define PC's conceptual object inventory, stable identity, object lifecycle, revision/supersession semantics and typed relationship model. Distinguish PC-owned product facts from references to ProjC-owned technical facts.
+3. Design the canonical Markdown/Git representation:
+   - service-local PC repository and directory organization;
+   - document/object file shape and metadata/front-matter requirements;
+   - exact revision and commit provenance;
+   - navigation/index strategy and validation rules.
+4. Design PC's protected proposal, human decision, publication and historical lookup workflow. Preserve the rule that AI/Agent/service identities may prepare proposals but cannot impersonate a human or perform protected confirmation/publication.
+5. Define PC's CUT processing boundary: PC independently evaluates each delivered CUT, accepts/discards/fails under CUT V1, and commits accepted canonical Markdown changes before reporting `accepted`.
+6. Evaluate persistence options from first principles **within the fixed authority rule**:
+   - Markdown + Git only;
+   - optional rebuildable metadata/index/projection store;
+   - any other supporting component only if its purpose, consistency and recovery model are justified.
+   If a database is proposed, define exactly which derived/workflow facts it may hold, how it is rebuilt/reconciled, and why it does not become a competing authority. Database selection remains open until this design is reviewed.
+7. Define the read/retrieval and relationship-resolution approach, including exact revision pinning and cross-service references.
+8. Identify concurrency, idempotency, crash recovery, commit/push, projection rebuild and operational observability requirements at the design-contract level.
+9. Reuse legacy PC/PR #64/WP1-A findings only as candidate evidence; classify each adopted, rejected or still unresolved with rationale.
+
+## 3. Non-goals
+
+- No implementation, source-code changes, schema, DDL, migrations, database selection or database access.
+- No API/MCP wire contract freeze, deployment topology, production operation, data migration, backfill or cutover.
+- No direct port or mechanical adaptation of ai-pm `pc.*`, `pcprod.*`, `projc.*`, `ai.cognition_*` schemas, Migration 0068, or their tests.
+- No change to KB V1 or ProjC domain/service design; no shared cognition object model or fourth cognition authority.
+- No changes to the in-progress `cognition-fs` / RoomKit filesystem implementation or its Task branches. Treat the approved file-operation boundary as a dependency/adapter contract, not a place to add PC domain authority.
+- No changes to CUT V1, central architecture precedence or Owner-confirmed security boundaries.
+- No reopening of the fixed Markdown + Git canonical-content decision or the three-independent-Git-repositories topology.
+
+## 4. Inputs and constraints
+
+Governing sources:
+
+- [IV-COG-REWRITE-001 — KB / PC / ProjC Independent Rewrite Architecture Baseline V1](../../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
+- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 Authorization Reconciliation](../../governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md)
+- [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
+- [Product Cognition domain record](../../cognition/product-cognition.md)
+- [Product-scoped PC Data Model V1](../../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md) — historical/candidate input only
+- [Idevance Product Cognition Architecture V1](../../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — historical/candidate input only
+- [Product PC WP-1/WP-2 implementation package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) and PR #64 evidence — historical/candidate input only
+
+Fixed architecture constraints from IV-COG-REWRITE-001:
+
+- PC owns Product-level meaning and structure; ProjC owns Project/repository technical cognition; KB owns reusable knowledge documents.
+- Markdown in Git is the canonical authority for PC content and history. The PC service owns its independent Git repository.
+- Any database is optional supporting/rebuildable infrastructure; no dual-primary content authority is permitted.
+- PC retains its own protected human-decision/publication requirements. A user-confirmed CUT is permission to evaluate/process, not automatic approval of a protected PC decision.
+- Each cognition service independently evaluates every CUT; AI-PM does not pre-classify domain relevance.
+- Shared infrastructure remains domain-neutral and cannot own PC semantics or publication state.
+
+## 5. Deliverables
+
+1. PC V1 Service Design Baseline (domain model, lifecycle, authority, content layout, Git and CUT operation).
+2. PC object/relationship inventory with ownership, identity, revision and evidence semantics.
+3. Markdown/front-matter and exact-revision reference proposal, including examples.
+4. Proposal → human decision → publication state model and protected-operation matrix.
+5. Persistence-options decision analysis with a clear recommendation, explicit trade-offs, rebuild/reconciliation model and unresolved decisions. Do not select a database by assumption.
+6. Retrieval/index and cross-service reference design.
+7. Legacy-evidence disposition matrix, including PR #64/WP1-A findings and the `canonical_path` duplication defect as a historical finding rather than a required schema shape.
+8. Independent design-review package and a list of decisions requiring explicit Owner confirmation.
+
+## 6. Verification baseline
+
+- **Source baseline:** `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002`, verified 2026-12-17. The repository README states that the clean rewrite's service code, database schema, migrations and deployment topology are not yet established by the initial skeleton. No open PRs were returned for `Idevance/congition` at the baseline check. Existing filesystem-layer work is in progress and must remain untouched.
+- **Architecture baseline:** IV-COG-REWRITE-001 is Owner-confirmed; IV-COG-REWRITE-002 cancels the former ai-pm WP1-A implementation authorization.
+- **Design verification:** every proposed element must map to a fixed architecture invariant or be explicitly marked as a new decision requiring Owner review. Show alternatives and trade-offs for genuinely open choices.
+- **Boundary coverage:** PC vs ProjC; PC vs KB; PC vs Requirements/Design/ADR; PC vs AI-PM Task/Delivery; human vs AI/service decision authority; service-local vs shared infrastructure.
+- **Content authority coverage:** Markdown/Git canonical writes; immutable history/provenance; no dual-primary; optional database rebuild/reconciliation; exact revision pins; independent Git repository.
+- **Lifecycle coverage:** draft/proposal, human decision, publication, supersession, historical lookup, rejected/discarded CUT, retries, idempotency and recovery.
+- **Security coverage:** no AI/service protected approval; no caller-supplied actor identity; no cross-service write authority; references do not transfer endpoint ownership.
+- **Evidence coverage:** cite exact source revisions and classify facts, legacy assumptions, adopted candidate inputs, rejected inputs and unknowns.
+- **Baseline provenance:** central documents and congition main checked 2026-12-17. Reconfirm all source refs before dispatch and before review.
+
+## 7. Acceptance criteria
+
+- [ ] PC's authority and domain boundaries are explicit and consistent with IV-COG-REWRITE-001.
+- [ ] The design does not copy the PR #64 19-table schema or assume PostgreSQL/SQLx.
+- [ ] Markdown + Git remains the sole canonical authority for PC cognition content and content history.
+- [ ] Any proposed database or index is demonstrably rebuildable and cannot override canonical content.
+- [ ] Stable identity, revision, exact commit provenance, relationships and cross-domain references are specified.
+- [ ] Protected human decision/publication semantics are explicit and fail closed for AI/service identities.
+- [ ] CUT handling is consistent with CUT V1 and does not add an unauthorized second gate.
+- [ ] All material alternatives, trade-offs, assumptions, unresolved decisions and rejected legacy inputs are recorded.
+- [ ] Independent design review is completed; Owner decisions are listed separately from reviewer findings.
+- [ ] No implementation, schema, migration, API, deployment or production operation is performed under this Task.
+
+## 8. Dependencies and risks
+
+- Dependencies: IV-COG-REWRITE-001; IV-COG-REWRITE-002; CUT Protocol V1; PC domain and product-scope records; cognition-fs file-operation contract as it stabilizes.
+- Risks: legacy WP1-A physical design may bias the new design; historical domain records may contain superseded assumptions; optional persistence could accidentally become a second authority; PC/ProjC boundaries may blur around product feature ↔ repository implementation links.
+- Mitigation: first-principles review, explicit legacy disposition matrix, exact source provenance, independent review and Owner approval of new decisions.
+
+## 9. Authorization boundary
+
+- Authorized actions: Task registration and status indexing in `Idevance/dev-ai-om` only.
+- Prohibited actions: dispatch/execution of the design work; changes to `Idevance/congition` source, branches or PRs; code, schema, migrations, API or database work; production/shared database access; merge, release, deployment or data movement.
+- Authorization source: IV-COG-REWRITE-002 §4.4 requires registration of a separate Proposed / Not Authorized congition design task. This registration does not activate it.
+- Stop conditions: any attempt to reopen fixed architecture decisions, select a database without Owner review, change cognition-fs, or turn this Task into implementation requires a separate Owner decision.
+
+## 10. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized; no design execution dispatched | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
+
+## 11. Status log
+
+Append-only.
+
+- 2026-12-17: Created as **Proposed / Not Authorized** under IV-COG-REWRITE-002 §4.4. Registration only; design execution and all implementation remain unauthorized.
+
+## 12. Completion / closure
+
+Do not mark **Completed** until the design package, independent review and required Owner decisions are recorded. Any implementation requires a separate Task and explicit authorization.
