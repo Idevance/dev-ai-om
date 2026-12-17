@@ -64,7 +64,7 @@ IV-COG-REWRITE-001 §3 remains controlling: Markdown + Git is the canonical auth
 1. **Completed:** close ai-pm PR #64 without merge and delete branch `feat/product-pc-wp1a-schema` at the Owner's request. PR #64 remains closed/unmerged; its review and commit history remain visible.
 2. Update DEV-TASK-066 to `Cancelled / Revoked`, preserve its historical execution report and link this decision.
 3. Reconcile the Task Register and Task Status Board so neither presents DEV-TASK-066 as Ready / Authorized.
-4. Register a separate, **Proposed / Not Authorized** design task for congition to revalidate Product PC semantics and evaluate persistence options from first principles. Do not activate implementation.
+4. **Completed:** registered [DEV-TASK-067 — Product Cognition V1 Service Domain and Persistence Design](../../dev/tasks/DEV-TASK-067-product-cognition-v1-service-design.md) as **Proposed / Not Authorized**. It is PC-only, first-principles and design-only; it does not activate implementation or select a database.
 5. Reconcile the dev-ai-om local-main/origin-main divergence separately; do not force-push or overwrite either history. Preserve WP1-A result artifacts from the local-only history before any reconciliation.
 6. Correct the historical `Idevance/cognition` repository-name typo in the ai-pm retirement record only through a separate, narrowly scoped documentation correction; do not rewrite migration history or change the retirement semantics.
 7. **Completed:** verify that `feat/product-pc-wp1a-schema` no longer appears in the `Idevance/ai-pm` branch listing.
