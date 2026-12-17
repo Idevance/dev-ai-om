@@ -1,0 +1,13 @@
+[package]
+name = "sja02_phase_a"
+version = "0.1.0"
+edition = "2021"
+# Phase A executable-evidence harness for DEV-TASK-069 (SJA-02).
+# Scratch crate outside Idevance/infra; the library is consumed read-only
+# via a path dependency on the audited checkout (libs/common-jwt is
+# byte-identical to infra main @ e57c3530).
+
+[dependencies]
+digua_common_jwt = { path = "D:/projects/infra/libs/common-jwt" }
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }

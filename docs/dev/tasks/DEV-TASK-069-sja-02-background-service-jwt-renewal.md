@@ -214,7 +214,7 @@ Acceptance scenarios (the Owner's validation set for SJA-02):
 
 Checklist:
 
-- [ ] Phase A audit report is archived and pinned; every observation in §4.3 is confirmed or refuted with evidence.
+- [x] Phase A audit report is archived and pinned; every observation in §4.3 is confirmed or refuted with evidence (executable harness A1–A9 plus reading-level confirmation where marked).
 - [ ] Phase B design is confirmed by the Owner; OD-1…OD-8 are decided and recorded centrally.
 - [ ] T-1…T-10 pass deterministically (no sleep-based timing) at the exact PR head; local and CI evidence are linked.
 - [ ] The SJA-01 singleflight tests pass unchanged.
@@ -269,6 +269,8 @@ Proposed shape, effective only after the Owner activates the Task and names the 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-18 | Project Control Session (coordinating assistant) | Registered as Proposed / Not Authorized. Loaded cognition and governance context; inspected `Idevance/infra` `main` @ `e57c3530`; read back PR #75 merge state and CI; ran the existing `digua_common_jwt` tests (29 passed, 0 failed, 1 ignored). No code, PR or release action; SJA-02 not started. | this file; infra PR #75; CI runs `50097365923`, `50097365921`, `50097365880`, `50097365874`, `50097365877` (PR head) |
+| 2026-12-18 | Owner | Authorized Phases A–B ("go" endorsing the coordinator's recommendation); Phases C–D remain Not Authorized | Project Control Session record; status log in this file |
+| 2026-12-18 | Project Control Session | Phase A executed: re-pinned infra `main` (no drift at `e57c3530`); built and ran the 9-test executable harness A1–A9 outside the repository (public API only, raw-TCP mock origin) — 9 passed / 0 failed across 4 consecutive rounds; verdicts recorded for O-1…O-9 (all confirmed, O-1 stronger than predicted) and new findings N-1 (dropped sender silently stalls renewals + hot spin) and N-2 (zero-skew unguarded back-to-back minting); token-service load quantified (≈2 background mints/hour in scope); OD-1…OD-8 recommendations drafted | [Phase A audit report](../../result/DEV-TASK-069/SJA02-PHASE-A-AUDIT-2026-12-18.md); [result index](../../result/DEV-TASK-069/README.md) |
 
 ## 11. Status log
 
