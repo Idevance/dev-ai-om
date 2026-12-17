@@ -1,6 +1,6 @@
 # Task Status Board
 
-- Last Updated: `2026-12-17`（DEV-TASK-068 WP-0 Candidate V0.1 已提交独立复审；PR #64 已关闭且未合并；分支 `feat/product-pc-wp1a-schema` 已按 Owner 要求删除，PR 提交与审查历史保留；DEV-TASK-066 授权撤销并归档为 Cancelled。）
+| [DEV-TASK-068 — RoomKit Cognition Service Integration Contract Design (WP-0)](DEV-TASK-068-roomkit-cognition-service-integration-contract-design.md) | **In Review** | Owner Authorized (WP-0 analysis/design/documentation only) | [WP-0 Contract Candidate V0.1](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.1.md) @ `9d2d90bf`; source baseline `congition/main@ade66d55`; no implementation changes | [DEV-REVIEW-068 result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md): **REVISE** (author self-review, not independent); P1 findings R068-01..04 require V0.2; no implementation authorization |
 - Purpose: concise operational view of active work, blockers and dispatch readiness.
 - Authority: each individual `DEV-TASK-*.md` file is the canonical status record. This board and the Task Register are navigation/read-model documents; when they disagree, reconcile them against the Task file and execution evidence.
 - Status and Authorization are independent. A status never grants permission to execute, merge, deploy, release or mutate shared/production data.
