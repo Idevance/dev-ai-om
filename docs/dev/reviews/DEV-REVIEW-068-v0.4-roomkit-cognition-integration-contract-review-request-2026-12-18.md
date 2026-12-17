@@ -3,7 +3,7 @@
 - Review ID: DEV-REVIEW-068-V0.4-IND
 - Parent Task: DEV-TASK-068
 - Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md
-- Candidate blob: b01f15262c3a217127a6a3f05b726c1d3c806208
+- Candidate blob: 71e4994d4850461afbd252ec175618561942de8a
 - Review date: 2026-12-18
 - Status: REQUEST PACKAGE READY — independent reviewer not yet assigned
 - Prior independent target: V0.3 blob 75d81f40fab70ae0aba6b6adf972b8f8c76bc944
