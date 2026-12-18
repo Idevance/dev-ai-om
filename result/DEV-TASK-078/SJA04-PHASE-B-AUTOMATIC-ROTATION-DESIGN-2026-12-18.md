@@ -255,3 +255,33 @@ A promising design to evaluate is: the independent controller generates a high-e
 5. Protocol registration/review for any new cross-process contract under `IVP-LMMS-TOKEN-001`.
 
 **Disposition:** Phase C remains blocked pending the evidence and Owner decisions above. This recheck is documentation-only; no live host, secret store, credential or production environment was accessed, and no implementation was authorized.
+
+
+## 12. Test-server deployment capability audit (2026-12-18)
+
+A bounded read-only audit inspected the current Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10 deployment tree and related runbooks. It did not connect to a host, use SSH, inspect GitLab variable values, read secrets, or contact a running service.
+
+### Evidence from the checked-in deployment model
+
+- docs-site/runbooks/secret-rotation.md explicitly says there is currently no automatic secret-rotation mechanism; Vault integration and rotation automation are future roadmap items. The runbook itself is draft / pending review.
+- The Compose deployment example injects IAM_DEV_BT and NOTIFICATION_DEV_BT into the consumers as SERVICE_BOOTSTRAP_TOKEN; token-service seed JSON is mounted read-only. The deployment README instructs operators to distribute the one-time rotation plaintext into consumer deployment configuration manually.
+- No Secret Manager publisher, workload-identity rotator, secret-sync agent, or consumer hot-reload mechanism was evidenced in the inspected deployment files. This is a bounded repository finding, not proof about externally managed infrastructure.
+- .gitlab-ci.yml contains staging host/base-URL defaults, but the current pipeline workflow is disabled unless LMMS_CI_ENABLED=true; the declared stages are cleanup / test / build / e2e / perf, with no deploy stage/job. The separate deployment manual describes SSH deployment, so documentation and current pipeline state are not fully aligned.
+- The repository labels its configured endpoint as staging but does not establish that it is the exact test server intended for SJA-04 Phase D. No live host configuration or runtime state was accessed.
+
+### Capability assessment
+
+| Capability | Evidence status |
+|---|---|
+| Actual Phase D test-server topology | UNCONFIRMED |
+| Independent control-plane/workload identity | NOT EVIDENCED in repository deployment files; external provider UNVERIFIED |
+| Approved Secret Manager and owner-scoped policy | NOT EVIDENCED in repository deployment files; external provider UNVERIFIED |
+| Secret delivery | Manual environment/configuration distribution is documented in the example; automated publishing NOT EVIDENCED |
+| Consumer hot reload/adoption | NOT EVIDENCED; example uses startup environment configuration |
+| CI deployment path | Current .gitlab-ci.yml has no deploy stage/job; deployment manual is inconsistent with current pipeline |
+
+### Required clarification
+
+Confirm whether the intended SJA-04 test server is the repository-configured staging environment (STAGING_HOST / STAGING_BASE_URL) or another environment. If another environment, identify only its environment name and the non-secret repository/configuration location. Do not share credentials or secret values.
+
+Disposition: M2 remains blocked and is not implementation-ready. Repository-level examples do not establish the independent authority, approved Secret Manager, automatic secret delivery, or process-level adoption needed for automatic rotation. No live host or secret material was accessed; no implementation, deployment, or credential operation was performed.
