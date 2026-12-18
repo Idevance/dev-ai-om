@@ -1,193 +1,194 @@
-# Idevance Team-wide Access Gap Audit V1
+# Idevance 团队全域访问缺口审计 V1
 
-- Status: **Static source audit complete; target policy defined; implementation not authorized**
-- Prepared: 2026-12-08
-- Repository: Idevance/ai-pm
-- Inspected source baseline: 1e85c77d75cf145838f1068f3c1850fe07261f3d
-- Policy authority: [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md)
-- Scope: Team / Product / Project / PC / ProjC / KB human access and formal knowledge confirmation
-- Method: repository source, migrations and docs only; no live database or runtime inspection
+- 状态：**静态源码审计已完成；目标策略已定义；未授权实施**
+- 编制日期：2026-12-08
+- 仓库：Idevance/ai-pm
+- 检查的源码基线：`1e85c77d75cf145838f1068f3c1850fe07261f3d`
+- 策略权威：[Idevance AI 知识与访问基线 V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md)
+- 范围：Team / Product / Project / PC / ProjC / KB 的人类访问和正式知识确认
+- 方法：仅检查仓库源码、migrations 和文档；未检查实时数据库或运行时
 
-## 1. Executive result
+## 1. 执行结论
 
-The current implementation is materially narrower than the Owner's desired low-friction collaboration model.
+当前实现明显比 Owner 希望的低摩擦协作模型更严格。
 
-The recommended target is **Team-wide human collaboration**:
-- Any human principal with a current Team Member row and active principal may read and ordinarily collaborate across the Team's Products, Projects, PC, ProjC and KB assets.
-- Product Member and Project Member records remain useful for ownership, responsibility, assignment and reporting, but are not routine read ACLs or knowledge-confirmation prerequisites.
-- One active human Team Member may confirm/publish ordinary PC, ProjC and KB knowledge; author self-confirmation is allowed.
-- AI/Agent/Service principals may prepare drafts/proposals within their explicit execution scope, but cannot perform formal human confirmation.
-- Team Owner retains Team administration and protected-operation authority; Team Owner and Team Member are peers for ordinary knowledge collaboration.
-- Tenant and Team isolation remain mandatory. Agent execution does not inherit human Team-wide visibility.
+建议的目标是**Team 范围的人类协作**：
 
-**Important missing ownership link:** the inspected core.project schema has no team_id. core.product is Team-owned, but Project access is currently Project-member based. A Team-wide Project visibility model therefore needs an explicit Project-to-Team owner relation. Recommendation: add one owning team_id to each Project in the target model, rather than deriving ownership from Product–Project links or adding a complex shared-access ACL.
+- 任何具有当前有效 Team Member 记录且 principal 处于 active 状态的人类主体，都可以读取并在 Team 的 Products、Projects、PC、ProjC 和 KB 资产范围内进行常规协作。
+- Product Member 和 Project Member 记录仍可用于所有权、责任、分配和报告，但不再作为日常读取 ACL 或知识确认前置条件。
+- 一名 active 人类 Team Member 即可确认/发布普通 PC、ProjC 和 KB 知识；允许作者自行确认。
+- AI/Agent/Service 主体可以在其明确的执行范围内准备草稿/提案，但不能执行正式的人类确认。
+- Team Owner 保留 Team 管理和受保护操作权限；在普通知识协作方面，Team Owner 与 Team Member 平等。
+- Tenant 和 Team 隔离仍为强制要求。Agent 执行权限不会继承人类的 Team 全域可见性。
 
-## 2. Source baseline and evidence
+**重要的所有权关联缺失：** 被检查的 `core.project` Schema 没有 `team_id`。`core.product` 由 Team 所有，但 Project 访问当前仍基于 Project Member。因此，Team 范围的 Project 可见性模型需要明确的 Project-to-Team 所有权关联。建议在目标模型中为每个 Project 增加一个 owning `team_id`，而不是从 Product–Project links 推导所有权，也不要增加复杂的共享访问 ACL。
 
-All source references below are pinned to the inspected commit, not a claim about a later uninspected revision.
+## 2. 来源基线与证据
 
-### 2.1 Team and Product membership
+以下所有源码引用均固定到已检查的 commit，不代表未检查的后续修订。
 
-- Migration 0038_org_model_phase1.sql creates core.team, core.team_member, core.product and core.product_project_link.
-- core.team_member roles are owner and member; Team Owner and Team Member are the Team-level membership facts. `core.team_member` currently has separate FKs to Team and Tenant, not a composite `(tenant_id, team_id)` FK.
-- `core.team` has a primary key on `id` but no `UNIQUE(tenant_id,id)` in migration 0038.
-- `core.product` has required `team_id` and `tenant_id`, but its Team and Tenant are separate FKs; it has no composite `(tenant_id,id)` unique key or composite `(tenant_id,team_id)` FK to Team.
-- `core.project` already has `UNIQUE(tenant_id,id)` in the squashed baseline, so this prerequisite is already satisfied for Project references.
-- Migration 0040_product_membership.sql creates a separate core.product_member with owner / member; its migration comment explicitly says Team Member does not automatically become Product Member. The table also has separate Product/Tenant FKs, not a composite same-Tenant FK.
-- core.product_project_link is many-to-many and stores tenant_id, but the inspected migration's individual foreign keys do not by themselves prove composite same-Tenant Product/Project ownership consistency. This must be rechecked across all constraints/triggers before implementation. It does not make Project ownership a Team-owned concept.
-- Product application service comments state that Product creation is Team Owner-only; Product list/profile still restrict ordinary Team Members to Product Member rows. This is a direct gap against Team-wide read/collaboration. Target: any active human Team Member may create a Product and becomes its initial Product Owner; Product Owner/Member remain lifecycle/responsibility metadata, not routine read gates.
+### 2.1 Team 和 Product 成员关系
 
-Source:
-- [0038 organization model](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
-- [0040 Product membership](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0040_product_membership.sql)
+- Migration `0038_org_model_phase1.sql` 创建 `core.team`、`core.team_member`、`core.product` 和 `core.product_project_link`。
+- `core.team_member` 角色为 owner 和 member；Team Owner 与 Team Member 是 Team 级成员事实。`core.team_member` 当前分别具有指向 Team 和 Tenant 的 FK，而不是复合 `(tenant_id, team_id)` FK。
+- `core.team` 在 migration 0038 中仅有以 `id` 为主键，没有 `UNIQUE(tenant_id,id)`。
+- `core.product` 要求 `team_id` 和 `tenant_id`，但 Team 与 Tenant 是两个独立 FK；它没有复合 `(tenant_id,id)` 唯一 key，也没有指向 Team 的复合 `(tenant_id,team_id)` FK。
+- squash 后的基线中，`core.project` 已有 `UNIQUE(tenant_id,id)`，因此 Project 引用所需的这一前置条件已满足。
+- Migration `0040_product_membership.sql` 创建独立的 `core.product_member`，角色为 owner/member；migration 注释明确指出 Team Member 不会自动成为 Product Member。该表同样分别引用 Product/Tenant，没有同 Tenant 复合 FK。
+- `core.product_project_link` 是多对多关系并保存 `tenant_id`，但被检查 migration 中的独立外键本身不能证明 Product/Project 所有权在同 Tenant 下保持复合一致性。实施前必须结合全部约束/trigger 重新核验。这也不会使 Project 所有权自动成为 Team 所有的概念。
+- Product application service 注释指出，创建 Product 仅允许 Team Owner；Product list/profile 仍将普通 Team Member 限制为只能访问有 Product Member 记录的 Product。这直接偏离 Team 全域读取/协作目标。目标策略：任何 active 人类 Team Member 都可以创建 Product，并成为其初始 Product Owner；Product Owner/Member 保留为生命周期/责任元数据，而非日常读取门禁。
+
+来源：
+- [0038 组织模型](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
+- [0040 Product 成员关系](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0040_product_membership.sql)
 - [Product application service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/product.rs)
 
-### 2.2 Project ownership and visibility
+### 2.2 Project 所有权与可见性
 
-- The inspected core.project baseline columns include tenant_id, customer_id, code, name, status and revision/timestamps; there is no team_id. It already has `UNIQUE(tenant_id,id)`.
-- `core.project_member` retains a legacy role CHECK that includes Agent role strings, but current bootstrap writes only the human owner row there and writes Agent execution assignments to `ai.project_agent_member`.
-- apps/pm-api/src/support.rs::project_visible checks visibility by joining core.project to core.project_member; a same-Tenant person who is not a Project Member receives not-found semantics.
-- crates/pm-application/src/project_member.rs requires a human target to be a member of a Team in the Tenant before granting Project membership. This validates eligibility to be granted; it does not automatically make all Team Members members of every Project.
-- Consequently, Team membership is currently a prerequisite to be granted Project membership, but it is not itself the Project visibility rule.
-- `bootstrap_inner` currently creates a Project from `tenant_id` without a Team context, inserts the caller as Project `owner`, and provisions Agent assignments separately. Target creation must require an explicit Team context and validate the creator's Team membership. Any Team Member may create; the creator remains the responsibility owner, not the read ACL.
+- 被检查的 `core.project` 基线列包括 `tenant_id`、`customer_id`、`code`、`name`、`status` 和 revision/timestamps；没有 `team_id`。它已有 `UNIQUE(tenant_id,id)`。
+- `core.project_member` 保留一个包含 Agent 角色字符串的旧 role CHECK，但当前 bootstrap 只在其中写入人类 owner 记录，并将 Agent 执行分配写入 `ai.project_agent_member`。
+- `apps/pm-api/src/support.rs::project_visible` 通过 join `core.project` 和 `core.project_member` 检查可见性；同 Tenant 中没有 Project Member 记录的人类主体会得到 not-found 语义。
+- `crates/pm-application/src/project_member.rs` 要求被授予 Project membership 的人类目标，必须先是该 Tenant 中某个 Team 的成员。这验证的是被授予资格，并不会自动使所有 Team Member 都成为每个 Project 的成员。
+- 因此，Team membership 当前只是被授予 Project membership 的前置条件，并不是 Project 可见性规则本身。
+- `bootstrap_inner` 当前只根据 `tenant_id` 创建 Project，没有 Team 上下文；它将调用者插入为 Project `owner`，并单独配置 Agent assignments。目标创建流程必须要求显式 Team 上下文，并验证创建者的 Team membership。任何 Team Member 都可以创建；创建者仍是责任 Owner，而不是读取 ACL。
 
-Source:
-- [0001 baseline project schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
-- [Project visibility helper](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/support.rs)
+来源：
+- [0001 基线中的 Project Schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
+- [Project 可见性 helper](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/support.rs)
 - [Project member application service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_member.rs)
 
-### 2.3 Product Cognition formal governance
+### 2.3 Product Cognition 正式治理
 
-- crates/pm-application/src/pc/mod.rs::ensure_formal_authorized first checks core.principal.kind='human'.
-- It then delegates to ensure_governance_authorized(pool, project_id, principal_id).
-- crates/pm-application/src/approver.rs::ensure_governance_authorized authorizes a Project Lead (core.project_member.role='owner') OR an active core.approver_grant row for the same Project.
-- The helper is Project-scoped. It is incompatible with the approved target Product-scoped PC owner identity and with the new Team-wide human collaboration policy.
-- PC proposal/approval/publication lifecycle and hash/CAS/locking protections exist and should be preserved while replacing only the access qualification.
+- `crates/pm-application/src/pc/mod.rs::ensure_formal_authorized` 首先检查 `core.principal.kind='human'`。
+- 随后委托给 `ensure_governance_authorized(pool, project_id, principal_id)`。
+- `crates/pm-application/src/approver.rs::ensure_governance_authorized` 授权给 Project Lead（`core.project_member.role='owner'`）或同一 Project 中 active 的 `core.approver_grant` 记录。
+- 该 helper 按 Project 范围限定，与已批准的目标 Product 范围 PC Owner 身份，以及新的 Team 全域人类协作策略不兼容。
+- PC proposal/approval/publication 生命周期及 hash/CAS/locking 保护已经存在；替换访问资格条件时应保留这些保护。
 
-Source:
-- [PC formal authorization](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/pc/mod.rs)
-- [Project approver authorization](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/approver.rs)
+来源：
+- [PC 正式授权](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/pc/mod.rs)
+- [Project approver 授权](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/approver.rs)
 
-### 2.4 Project Cognition formal governance
+### 2.4 Project Cognition 正式治理
 
-- crates/pm-application/src/projc/mod.rs::ensure_formal_authorized uses the same human-principal check plus Project Lead / Project Approver gate.
-- This is consistent with the current Project-scoped ProjC owner model, but is too narrow for the target Team-wide human collaboration rule.
-- ProjC must remain Project-owned; broad Team access changes who may read/confirm ordinary knowledge, not the semantic owner of ProjC assertions.
+- `crates/pm-application/src/projc/mod.rs::ensure_formal_authorized` 使用相同的人类主体检查，再加 Project Lead / Project Approver 门禁。
+- 这与当前 Project 范围 ProjC Owner 模型一致，但对于目标 Team 全域人类协作规则而言过于严格。
+- ProjC 必须继续由 Project 所有；Team 范围访问扩大改变的是谁可以读取/确认普通知识，而不是 ProjC 断言的语义所有者。
 
-Source:
-- [ProjC formal authorization](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/projc/mod.rs)
+来源：
+- [ProjC 正式授权](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/projc/mod.rs)
 
-### 2.5 KB Document confirmation and read visibility
+### 2.5 KB Document 确认与读取可见性
 
-- apps/pm-api/src/kb_memory_api.rs::confirm_document_revision requires a Project query context and calls a scope helper that enforces Project visibility.
-- crates/pm-application/src/kb_service/document.rs::confirm_revision requires auth_mode='interactive', a human principal, an active/writable Project, and a Document/Revision pair whose project_id matches the request.
-- The current code comments explicitly say Project Member is required; Project Lead or Approver Grant is not required.
-- Document list/detail are also Project-scoped and documented as Project Member-readable.
-- Target policy is any active human Team Member of the owning Team, with no Project Member requirement and no second-person ceremony. The current implementation does not meet this target.
+- `apps/pm-api/src/kb_memory_api.rs::confirm_document_revision` 要求 Project query context，并调用强制 Project 可见性的 scope helper。
+- `crates/pm-application/src/kb_service/document.rs::confirm_revision` 要求 `auth_mode='interactive'`、人类主体、active/writable Project，以及 `project_id` 与请求匹配的 Document/Revision 对。
+- 当前代码注释明确说明需要 Project Member；不要求 Project Lead 或 Approver Grant。
+- Document list/detail 同样按 Project 范围限定，并记载为 Project Member 可读。
+- 目标策略是所属 Team 中任何 active 人类 Team Member 均可访问，不要求 Project Member，也不要求第二人确认。当前实现未达到该目标。
 
-Source:
+来源：
 - [KB document API](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/kb_memory_api.rs)
 - [KB document confirmation service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/document.rs)
 
 ### 2.6 KB Memory review
 
-- apps/pm-api/src/knowledge_services.rs::k4_review_memory requires project_id and calls the shared guard, which requires Project visibility.
-- The KB service port binds caller tenant, project and audit actor.
-- crates/pm-application/src/kb_service/memory.rs::review requires a human principal, writable Project and CAS/current-pending-revision checks. It does not add a Project Lead / Approver Grant gate in the inspected service.
-- Thus current memory review is human-only but still constrained by the route's Project Member visibility.
-- Target Team-wide access should remove the Project Member prerequisite while preserving human-only review, CAS, pending-revision checks and audit.
+- `apps/pm-api/src/knowledge_services.rs::k4_review_memory` 要求 `project_id`，并调用要求 Project 可见性的共享 guard。
+- KB service port 将调用方 Tenant、Project 和审计 Actor 绑定在一起。
+- `crates/pm-application/src/kb_service/memory.rs::review` 要求人类主体、可写 Project 和 CAS/current-pending-revision 检查。在被检查的 service 中，它没有额外增加 Project Lead / Approver Grant 门禁。
+- 因此，当前 Memory review 仅限人类，但仍受 route 的 Project Member 可见性约束。
+- 目标 Team 全域访问应移除 Project Member 前置条件，同时保留仅限人类的 review、CAS、pending-revision 检查和审计。
 
-Source:
-- [KB/PC service routes and K4 review](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/knowledge_services.rs)
+来源：
+- [KB/PC service routes 和 K4 review](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/knowledge_services.rs)
 - [KB memory review service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/memory.rs)
 - [KB service port](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/port.rs)
 
-## 3. Gap matrix
+## 3. 缺口矩阵
 
-| Area | Current source behavior | Target policy | Gap |
+| 领域 | 当前源码行为 | 目标策略 | 缺口 |
 |---|---|---|---|
-| Team membership | core.team_member is authoritative Team membership; Owner/Member | Both roles have equal ordinary collaboration | Small policy alignment |
-| Product read | Product list/profile restrict Team Members to Product Member rows; Team Owner has broader list access | Owning-Team human member can read all Team Products | Remove Product Member as ordinary read gate |
-| Product create | Team Owner-only; creator may nominate first Product Owner | Any active human Team Member can create; creator becomes initial Product Owner | Simplify Team Owner-only ceremony while retaining lifecycle owner |
-| Product–Project link | Current P4-02 design requires Product-side and Project-side write authority intersection | Any active human Team Member of the shared owning Team can create/withdraw a same-Team association | Supersede dual-owner permission intersection; preserve same-Team integrity and association history |
-| Project lifecycle | Close/delete/basic info changes are gated by linked Product Owner under DR-PA-05 | Team Owner for close/delete; any Team Member for ordinary name/description edits | Move Project lifecycle authority to its owning Team; Product link is not an authority edge |
-| Project ownership | core.project has no team_id; visibility via Project Member | One owning Team; Team Members can read all its Projects | **Missing Team→Project ownership relation** |
-| Tenant integrity | Team/Product/Link relations use separate single-column FKs; Project already has UNIQUE(tenant_id,id) | Composite FKs enforce Team/Product/Project/Link same-Tenant identity | Add Team/Product composite unique keys and composite FKs; reconcile existing violations first |
-| Project read | core.project_member required | Owning-Team membership sufficient | Replace routine Project Member visibility gate |
-| PC approval/publication | Human + Project Lead or Project Approver | Human Team Member; one confirmation; self-confirmation allowed | Replace Project-scoped A3 gate with owning-Team membership |
-| ProjC approval/publication | Human + Project Lead or Project Approver | Human Team Member of owning Project Team; one confirmation | Replace Project-scoped A3 gate |
-| KB Document read | Project Member via project_id | Human Team Member of owning Team | Requires Team ownership and visibility path |
-| KB Document confirmation | Interactive human + Project Member + writable Project | Human Team Member; one confirmation, author may confirm | Replace Project Member gate; preserve human and lifecycle checks |
-| KB Memory review | Human + Project-visible route + CAS | Human Team Member; one confirmation, author may confirm | Replace route Project visibility gate; preserve CAS |
-| Agent/Service | Explicit project/client auth and capability gates | Remain explicitly Project-bound; no Team-wide inheritance | Preserve and test separation |
-| Tenant/Team isolation | Tenant checks across domain rows; Team membership exists | Tenant and owning-Team boundaries | Add consistent Team ownership checks |
+| Team membership | `core.team_member` 是权威 Team membership；Owner/Member 两种角色 | 两种角色拥有平等的日常协作权限 | 需要小幅策略对齐 |
+| Product read | Product list/profile 将 Team Member 限制为只能访问 Product Member 记录；Team Owner 有更广的列表访问 | 所属 Team 的人类成员可读取该 Team 的所有 Product | 移除 Product Member 作为日常读取门禁 |
+| Product create | 仅 Team Owner 可创建；创建者可指定首位 Product Owner | 任何 active 人类 Team Member 都可创建；创建者成为初始 Product Owner | 简化 Team Owner 独占流程，同时保留生命周期 Owner |
+| Product–Project link | 当前 P4-02 设计要求 Product 侧和 Project 侧写入权限交集 | 共享所属 Team 的任何 active 人类 Team Member 都可创建/撤销同 Team 关联 | 以新规则取代双 Owner 权限交集；保留同 Team 完整性和关联历史 |
+| Project lifecycle | 根据 DR-PA-05，关闭/删除/基本信息变更由关联 Product Owner 控制 | 关闭/删除由 Team Owner 控制；普通名称/描述编辑由任意 Team Member 控制 | 将 Project 生命周期权威转到其所属 Team；Product link 不是授权边 |
+| Project ownership | `core.project` 没有 `team_id`；通过 Project Member 控制可见性 | 一个 owning Team；Team Member 可读取其所有 Project | **缺少 Team→Project 所有关联** |
+| Tenant integrity | Team/Product/Link 关系使用独立单列 FK；Project 已有 `UNIQUE(tenant_id,id)` | 复合 FK 强制 Team/Product/Project/Link 属于同一 Tenant | 增加 Team/Product 复合唯一 key 和复合 FK；先对账现有违规数据 |
+| Project read | 要求 `core.project_member` | 所属 Team membership 即足够 | 替换日常 Project Member 可见性门禁 |
+| PC approval/publication | Human + Project Lead 或 Project Approver | 人类 Team Member；一次确认；允许作者自行确认 | 用所属 Team membership 替换 Project 范围 A3 门禁 |
+| ProjC approval/publication | Human + Project Lead 或 Project Approver | 所属 Project Team 的人类 Team Member；一次确认 | 替换 Project 范围 A3 门禁 |
+| KB Document read | 通过 `project_id` 要求 Project Member | 所属 Team 的人类 Team Member | 需要 Team 所有权和可见性路径 |
+| KB Document confirmation | Interactive human + Project Member + writable Project | 人类 Team Member；一次确认；允许作者确认 | 替换 Project Member 门禁；保留人类和生命周期检查 |
+| KB Memory review | Human + Project 可见 route + CAS | 人类 Team Member；一次确认；允许作者确认 | 替换 route Project visibility 门禁；保留 CAS |
+| Agent/Service | 显式 Project/client auth 和 capability gates | 继续显式绑定 Project；不得继承 Team 全域权限 | 保留并测试隔离 |
+| Tenant/Team isolation | 领域行上有 Tenant 检查；存在 Team membership | Tenant 和 owning-Team 边界 | 增加一致的 Team 所有权检查 |
 
-## 4. Recommended target access model
+## 4. 推荐的目标访问模型
 
-### 4.1 Team as the ordinary human collaboration boundary
+### 4.1 Team 作为普通人类协作边界
 
-- Every Project has exactly one owning Team in V1. The current Team schema has no Team lifecycle/status column; membership validity is represented by the current team_member row and principal.is_active.
-- Every Product already has one owning Team, but current schema does not enforce `product.tenant_id = team.tenant_id` with a composite FK.
-- PC inherits its Product's Team access boundary.
-- ProjC inherits its Project's Team access boundary.
-- KB Source/Document/Memory target Team ownership; Project associations are usage/provenance, not ACLs.
-- Active human Team Members can read and ordinarily collaborate across all Products and Projects owned by that Team.
-- Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights.
-- Product Member and Project Member records remain for responsibility, assignment, reporting and aggregate-specific lifecycle semantics, not ordinary read ACLs.
+- V1 中每个 Project 恰好有一个 owning Team。当前 Team Schema 没有 Team 生命周期/status 列；membership 有效性由当前 `team_member` 行和 `principal.is_active` 表示。
+- 每个 Product 已有一个 owning Team，但当前 Schema 没有通过复合 FK 强制 `product.tenant_id = team.tenant_id`。
+- PC 继承其 Product 的 Team 访问边界。
+- ProjC 继承其 Project 的 Team 访问边界。
+- KB Source/Document/Memory 以 Team 为目标所有权；Project 关联表示使用/溯源，而不是 ACL。
+- Active 人类 Team Member 可以读取并常规协作该 Team 所有 Products 和 Projects。
+- Team Owner 和 Team Member 拥有平等的普通知识协作与确认权。
+- Product Member 和 Project Member 记录继续用于责任、分配、报告和聚合对象特定的生命周期语义，而非日常读取 ACL。
 
-**Project-Team ownership recommendation:** add a required team_id to core.project (with same-Tenant composite integrity) as the canonical owning Team. The current project schema has no such field. Existing Projects need a one-time ownership reconciliation before backfill: use linked Products only when all linked Product owners resolve to the same Team; otherwise do not guess and require an explicit Owner mapping. Do not infer Project ownership from whichever Product link happens to be traversed. A Product–Project link remains a business association and does not itself grant access. Cross-Team sharing is out of V1; it can be added later only for a demonstrated need.
+**Project-Team 所有权建议：** 为 `core.project` 增加必填 `team_id`（并保证同 Tenant 复合完整性），作为规范 owning Team。当前 Project Schema 没有此字段。回填前必须对现有 Project 做一次性所有权对账：仅当所有关联 Product Owner 都解析到同一个 Team 时，才可使用 Product links 推导；否则不得猜测，必须要求 Owner 明确映射。不得根据遍历时碰巧遇到的某条 Product link 推断 Project 所有权。Product–Project link 仍是业务关联，本身不授予访问权限。跨 Team 共享不属于 V1；只有出现明确需求时才可后续增加。
 
-### 4.2 Ordinary knowledge confirmation
+### 4.2 普通知识确认
 
-- Any active human Team Member in the owning Team may approve/reject and publish ordinary PC changes.
-- Any active human Team Member in the owning Team may confirm ProjC revisions/publications, KB Document Revisions and review KB Memories.
-- One human confirmation is sufficient.
-- The same human may author and confirm a proposal; no second-person approval is required in V1.
-- No Product-specific approver grant, Project approver grant, delegated reviewer grant or quorum is required for these ordinary knowledge actions.
-- Preserve immutable decision facts, actor/time/reason, source revision/hash, optimistic concurrency/CAS, transaction locks, lifecycle gates and audit.
+- 所属 Team 中任何 active 人类 Team Member 都可以审批/拒绝并发布普通 PC 变更。
+- 所属 Team 中任何 active 人类 Team Member 都可以确认 ProjC revisions/publications、KB Document Revisions，并 review KB Memories。
+- 一次人工确认即可。
+- 同一人可以编写并确认提案；V1 不要求第二人审批。
+- 这些普通知识操作不要求 Product 专属 approver grant、Project approver grant、委派 reviewer grant 或 quorum。
+- 保留不可变决策事实、Actor/时间/理由、来源修订/hash、乐观并发/CAS、事务锁、生命周期门禁和审计。
 
-### 4.3 AI and Agent boundary
+### 4.3 AI 与 Agent 边界
 
-- AI/Agent/Service may draft, analyze and submit candidate proposals within explicitly assigned execution scope.
-- AI/Agent/Service cannot perform formal human confirmation, publish as a human or forge a human interaction context.
-- A human Team Member's broad visibility does not transfer to an Agent. Agent/Runner access remains bound to explicit Project assignment, device binding and tool capabilities.
-- Service identities must not be used to widen retrieval beyond the authenticated human's Team/tenant context.
+- AI/Agent/Service 可以在明确分配的执行范围内起草、分析和提交候选提案。
+- AI/Agent/Service 不能执行正式人工确认、以人类身份发布，或伪造人类交互上下文。
+- 人类 Team Member 的广泛可见性不会转移给 Agent。Agent/Runner 访问仍绑定显式 Project assignment、设备绑定和 tool capabilities。
+- 不得使用 Service identity 将检索范围扩大到已认证人类的 Team/Tenant 上下文之外。
 
-### 4.4 Protected operations
+### 4.4 受保护操作
 
-Keep a small protected surface:
-- Team membership/ownership administration.
-- Tenant/Team ownership transfer and tenant deletion.
-- Credentials, secrets, integration/security configuration.
-- External sharing and destructive/irreversible operations.
+保留小范围受保护操作：
+- Team membership/ownership 管理。
+- Tenant/Team 所有权转移和 Tenant 删除。
+- 凭据、secrets、集成/安全配置。
+- 外部共享和破坏性/不可逆操作。
 
-Do not add object-level ACLs, per-document grants, per-edge permissions or per-Project approver grants to solve ordinary collaboration.
+不要为了普通协作而增加 object-level ACL、per-document grants、per-edge permissions 或 per-Project approver grants。
 
-## 5. Implementation sequence recommendation
+## 5. 实施顺序建议
 
-1. **Ownership foundation:** define Project owning Team (core.project.team_id), same-Tenant composite keys/FKs for Team/Product/Project/Link, and a one-time mapping/backfill plan. Determine how project creation, transfer and archive interact with Team ownership. A read-only mapping query has been prepared at [PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql](PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql); it has not been run.
-2. **Shared authorization helper:** establish one Team membership check for active human access, based on core.team_member plus active principal and tenant/Team ownership validation. Do not rely on stale token role claims.
-3. **Human read paths:** update Project visibility, Project lists, PC/ProjC reads, KB document/memory reads and cross-domain retrieval to use owning-Team membership.
-4. **Formal knowledge paths:** update PC approval/publication, ProjC approval/publication, KB document confirmation and memory review to use the same Team human gate. Preserve human-only interaction, lifecycle and concurrency controls.
-5. **Agent isolation:** prove Agent/Runner retrieval and writes remain limited to explicit Project assignment, even though human Team Members can see all Team Projects.
-6. **UI simplification:** remove routine Product/Project membership prompts from ordinary human knowledge navigation; keep membership views for ownership/responsibility.
-7. **Regression and security tests:** Team Member reads another Project in same Team; outsider in same Tenant but different Team cannot read; inactive principal or missing/revoked Team Member row denied; Agent cannot inherit Team visibility; cross-Tenant reference denied; any Team Member can confirm; AI cannot confirm; author self-confirm works; CAS/race protections remain.
+1. **所有权基础：** 定义 Project owning Team（`core.project.team_id`）、Team/Product/Project/Link 的同 Tenant 复合 keys/FKs，以及一次性映射/回填计划。明确 Project 创建、转移和归档与 Team 所有权的关系。只读映射查询已准备在 [PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql](PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql)，但尚未运行。
+2. **共享授权 helper：** 建立一个用于 active human access 的 Team membership 检查，依据 `core.team_member`、active principal 和 Tenant/Team 所有权校验。不要依赖过期的 token role claims。
+3. **人类读取路径：** 更新 Project visibility、Project lists、PC/ProjC reads、KB document/memory reads 和跨领域检索，使用 owning-Team membership。
+4. **正式知识路径：** 更新 PC approval/publication、ProjC approval/publication、KB document confirmation 和 memory review，使用相同的 Team human gate。保留仅限人类的交互、生命周期和并发控制。
+5. **Agent 隔离：** 即使人类 Team Member 可以查看 Team 的所有 Project，也必须证明 Agent/Runner 的检索和写入仍限制在显式 Project assignment 内。
+6. **UI 简化：** 从普通人类知识导航中移除日常 Product/Project membership 提示；保留 membership 视图用于所有权/责任管理。
+7. **回归与安全测试：** Team Member 可读取同 Team 的另一个 Project；同 Tenant 但不同 Team 的外部成员不可读取；inactive principal 或缺失/已撤销 Team Member 行必须拒绝；Agent 不得继承 Team 可见性；跨 Tenant 引用必须拒绝；任意 Team Member 可以确认；AI 不可确认；作者自我确认有效；CAS/竞态保护仍然存在。
 
-## 6. Newly verified implementation details
+## 6. 新核验的实现细节
 
-- `core.project` already has `UNIQUE(tenant_id,id)` in `migrations/0001_baseline.sql`; do not add a duplicate constraint.
-- `core.team` and `core.product` currently lack `UNIQUE(tenant_id,id)` composite anchors.
-- `core.product` uses separate FKs for `team_id` and `tenant_id`; `core.team_member` similarly uses separate Team/Tenant FKs.
-- `core.product_project_link` uses separate Product/Project/Tenant FKs. Migration 0047 records active-link history through `withdrawn_at`; dry-run ownership evidence must ignore withdrawn rows.
-- Product listing/profile is currently narrower than the Team-wide policy: Product Members only for ordinary Team Members; Team Owner has a broader list path. This must be changed along with Project visibility.
-- `bootstrap_inner` accepts `tenant_id`, not `team_id`; it writes the caller as Project owner and uses `ai.project_agent_member` for Agent assignments. The new Team owner must be explicit at creation time.
-- P4-02 previously froze a dual-sided Product Owner/Project Owner permission intersection for link changes. The new Team-wide collaboration direction supersedes that authorization rule for ordinary same-Team association changes; keep same-Team validation, active-link lifecycle, immutable history and audit.
-- Existing Project close/delete and basic-info update guards use Product Owners of linked Products (`is_project_lifecycle_manager`). Target: Team Owner is the protected Project lifecycle authority; any Team Member may edit ordinary Project metadata. A Product–Project link must not transfer Project lifecycle authority.
+- `core.project` 已在 `migrations/0001_baseline.sql` 中有 `UNIQUE(tenant_id,id)`；不得重复添加约束。
+- `core.team` 和 `core.product` 当前缺少 `UNIQUE(tenant_id,id)` 复合锚点。
+- `core.product` 对 `team_id` 和 `tenant_id` 使用独立 FK；`core.team_member` 同样使用独立 Team/Tenant FK。
+- `core.product_project_link` 使用独立 Product/Project/Tenant FK。Migration 0047 通过 `withdrawn_at` 记录活动关联历史；dry-run 所有权证据必须忽略已撤销的关联行。
+- 当前 Product listing/profile 比 Team 全域策略更严格：普通 Team Member 只能看到 Product Members；Team Owner 有更广的列表路径。必须与 Project visibility 一并修改。
+- `bootstrap_inner` 接收 `tenant_id` 而非 `team_id`；它将调用者写为 Project owner，并通过 `ai.project_agent_member` 处理 Agent assignments。创建时必须显式指定新的 Team Owner。
+- P4-02 曾为 link 变更冻结 Product Owner/Project Owner 双方权限交集。新的 Team 全域协作方向取代普通同 Team 关联变更的该授权规则；仍须保留同 Team 校验、活动关联生命周期、不可变历史和审计。
+- 现有 Project close/delete 和基本信息更新 guard 使用关联 Product 的 Owners（`is_project_lifecycle_manager`）。目标策略：Team Owner 是受保护 Project 生命周期操作的权威；任何 Team Member 都可以编辑普通 Project 元数据。Product–Project link 不得转移 Project 生命周期权限。
 
-## 7. Non-goals and limits
+## 7. 非目标与限制
 
-- This is a static source audit and target policy proposal. No live database was queried.
-- No migration, backfill, schema change, API/code change, runtime permission change or deployment is authorized by this audit. The SQL report is prepared but not executed.
-- The inspected source SHA is the pinned baseline for all findings. Re-inspect the default branch before implementation.
-- This audit does not define cross-Team sharing. V1 is one owning Team per Project and Product.
-- Product lifecycle ownership remains distinct from ordinary PC knowledge confirmation.
+- 本文是静态源码审计和目标策略提案。未查询实时数据库。
+- 本审计不授权 migration、backfill、Schema 变更、API/代码变更、运行时权限变更或部署。SQL 报告已准备，但尚未执行。
+- 所有发现均以固定源码 SHA 为基线。实施前必须重新检查默认分支。
+- 本审计不定义跨 Team 共享。V1 中每个 Project 和 Product 只有一个 owning Team。
+- Product 生命周期所有权仍与普通 PC 知识确认相互独立。
