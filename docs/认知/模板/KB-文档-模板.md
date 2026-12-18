@@ -1,66 +1,66 @@
-# KB Document Template
+# KB 文档编写模板
 
-- Status: Draft
-- Title: <document title>
-- Category: <existing KB category>
-- Scope: <project/team/domain scope as supported by KB>
-- Audience: <intended readers>
-- Owner/curator: <responsible owner>
-- Revision: <document revision>
-- Created: YYYY-MM-DD
-- Last reviewed: YYYY-MM-DD
+- 状态：Draft
+- 标题：<文档标题>
+- 类别：<现有 KB 类别>
+- 范围：<KB 支持的项目/团队/领域范围>
+- 目标读者：<预期读者>
+- 负责人/维护者：<责任人>
+- 修订版本：<文档修订版本>
+- 创建日期：YYYY-MM-DD
+- 最近评审日期：YYYY-MM-DD
 
-## Summary
+## 摘要
 
-<Short reusable summary and when this knowledge is useful.>
+<简短、可复用的摘要，以及该知识适用的场景。>
 
-## Background and question
+## 背景与问题
 
-<Problem, context or research question.>
+<问题、上下文或研究问题。>
 
-## Sources and method
+## 来源与方法
 
-| Source | Exact revision/date | Method | Limitations |
+| 来源 | 精确修订版本/日期 | 方法 | 局限 |
 |---|---|---|---|
-| <repository/document/incident/person> | <SHA/revision/date> | <inspection/test/interview> | <what it cannot establish> |
+| <仓库/文档/事件/人员> | <SHA/修订版本/日期> | <检查/测试/访谈> | <该来源无法证明什么> |
 
-## Observed facts
+## 观察到的事实
 
-- **Fact:** <claim>
-  - Evidence: <exact source reference>
-  - Scope/time: <where and when true>
+- **事实：** <陈述>
+  - 证据：<精确来源引用>
+  - 范围/时间：<该事实成立的地点和时间>
 
-## Analysis and inferences
+## 分析与推断
 
-- **Inference:** <reasoned conclusion>
-  - Based on: <fact references>
-  - Reasoning: <brief explanation>
-  - Limits: <uncertainty or alternative explanations>
+- **推断：** <基于推理得出的结论>
+  - 依据：<事实引用>
+  - 推理：<简要说明>
+  - 局限：<不确定性或其他可能解释>
 
-## Conclusions
+## 结论
 
-<What can safely be concluded, and under what conditions.>
+<可以安全得出的结论，以及结论成立的条件。>
 
-## Recommendations
+## 建议
 
-- **Recommendation (not a decision):** <suggested action>
-  - Rationale: <why>
-  - Preconditions/risks: <conditions>
+- **建议（不是决策）：** <建议采取的行动>
+  - 理由：<原因>
+  - 前置条件/风险：<相关条件>
 
-## Limitations and unresolved questions
+## 局限与未解决问题
 
-- <unknown, contradiction, stale source or unverified assumption>
+- <未知事项、矛盾、过期来源或未经核实的假设>
 
-## Related knowledge and cognition
+## 相关知识与认知
 
-| Relation | Target | Why relevant |
+| 关系 | 目标 | 相关原因 |
 |---|---|---|
-| <supports / references / etc., as supported> | <KB/PC/ProjC/Requirement/Design/ADR ID> | <context> |
+| <支持/引用等受支持的关系> | <KB/PC/ProjC/Requirement/Design/ADR ID> | <上下文> |
 
-## Provenance and revision history
+## 来源信息与修订历史
 
-- Source baseline: <exact commits/revisions>
-- Authored from: <investigation/task/report>
-- Reviewed by: <human reviewer or pending>
-- Publication authority: <domain's authorized path>
-- Revision notes: <what changed and why>
+- 来源基线：<精确提交/修订版本>
+- 编写依据：<调查/任务/报告>
+- 评审者：<人工评审者或待评审>
+- 发布权威：<该领域授权的流程>
+- 修订说明：<变更内容及原因>
