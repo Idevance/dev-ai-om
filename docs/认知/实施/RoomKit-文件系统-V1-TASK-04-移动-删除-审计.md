@@ -1,53 +1,56 @@
-# RoomKit Filesystem V1 — Task 04: Move, Delete and Mutation Audit
+# RoomKit 文件系统 V1 — 任务 04：移动、删除与变更审计
 
-- Status: Execute only after Task 03 is DONE and reviewed
-- Depends on: Task 03
+- 状态：仅在 Task 03 已完成（DONE）并通过评审后执行
+- 依赖：Task 03
 
-## Objective
+## 目标
 
-Implement the explicitly authorized restricted move/delete behavior and an append-only audit seam without inventing a domain Worker.
+实现已明确授权的受限移动/删除行为，以及只追加的审计接口；不得臆造领域 Worker。
 
-## move
-- Enable only for document reorganization.
-- Source must be inside selected Workspace and carry its current expected_revision.
-- Destination must be Workspace-relative, inside the same Workspace and must not exist.
-- Do not overwrite or merge with an existing destination.
-- Reject symlink/special-file source or destination components.
-- Directory move is not enabled unless safe recursive semantics can be proven; default V1 support is file move only.
+## move（移动）
 
-## delete
-- Explicit operation only; never an implicit side effect.
-- Require target path and current expected_revision.
-- Recursive directory deletion requires a directory revision representing the current descendant set, including relative paths and each descendant revision/type. Revalidate the complete set immediately before deletion.
-- Delete only within the authorized Workspace.
-- Refuse deletion of Workspace root and, where applicable, repository root and ProjC Project root.
-- Refuse symlinks, hard-linked files (link count > 1), special files and unsupported descendants. Fail closed.
-- No trash/recycle bin. This changes only the working tree, not Git history, CUT records or shared provenance content.
-- Do not create a delete_document domain model in the shared filesystem crate. Service supplies policy/root identity or performs higher-level checks before invoking the bounded operation.
+- 仅用于文档重组。
+- 源文件必须位于所选 Workspace 内，并携带其当前的 `expected_revision`。
+- 目标路径必须相对于 Workspace，位于同一 Workspace 内，且目标必须尚不存在。
+- 不得覆盖或合并已有目标。
+- 拒绝源或目标路径组件中出现符号链接/特殊文件的情况。
+- 除非能够证明递归语义安全，否则不启用目录移动；V1 默认仅支持文件移动。
 
-## mutation audit seam
-- Every successful write/edit/move/delete produces a structured event.
-- Minimum fields: service identity, CUT ID, Workspace/Project ID where applicable, Writer/run identity, operation, normalized Workspace-relative path, timestamp, pre-revision, post-revision or explicit deleted marker.
-- The LLM cannot create/update/delete audit events.
-- Shared filesystem crate emits a typed event/callback or returns immutable operation metadata for the trusted Worker to persist. Do not add a DB or assume a Worker exists.
-- Do not audit every read in V1.
-- Audit is operational evidence, not canonical content authority.
+## delete（删除）
 
-## Acceptance criteria
+- 必须是显式操作；不得作为隐式副作用执行。
+- 必须提供目标路径和当前的 `expected_revision`。
+- 递归删除目录时，必须提供一个代表当前后代集合的目录 revision，其中包括每个后代的相对路径、revision 和类型。删除前必须立即重新校验完整集合。
+- 仅允许在已授权的 Workspace 内删除。
+- 拒绝删除 Workspace 根目录；在适用情况下，也拒绝删除仓库根目录和 ProjC Project 根目录。
+- 拒绝符号链接、硬链接文件（链接计数大于 1）、特殊文件及不支持的后代对象。遇到不确定情况时一律拒绝（fail closed）。
+- 不提供 trash/回收站。此操作只修改工作树，不修改 Git 历史、CUT 记录或共享来源内容。
+- 不得在共享文件系统 crate 中创建 `delete_document` 领域模型。服务应提供策略/根目录身份，或在调用有界操作前执行更高层检查。
 
-- Tests cover stale move/delete, destination exists, path escape, Workspace-root refusal, ProjC Project-root refusal via policy, recursive directory changed-after-snapshot refusal, symlink/hard-link/special-file rejection and audit event correctness.
-- No hard-coded CUT database schema or service lifecycle is introduced.
-- No Worker or Git service is invented if absent from repository.
-- If no Worker exists, deliver a typed audit event interface and document the future integration seam.
+## 变更审计接口
 
-## Execution prompt
+- 每次成功的 write/edit/move/delete 都必须产生结构化事件。
+- 最少字段：服务身份、CUT ID、适用时的 Workspace/Project ID、Writer/run 身份、操作、规范化的 Workspace 相对路径、时间戳、变更前 revision、变更后 revision 或明确的 deleted 标记。
+- LLM 不得创建、更新或删除审计事件。
+- 共享文件系统 crate 应发出类型化事件/回调，或返回不可变操作元数据，供可信 Worker 持久化。不得增加数据库，也不得假设 Worker 已存在。
+- V1 不要求审计每一次读取。
+- 审计是运行操作证据，不是规范内容权威。
+
+## 验收标准
+
+- 测试覆盖过期 revision 的移动/删除、目标已存在、路径逃逸、拒绝删除 Workspace 根目录、通过策略拒绝删除 ProjC Project 根目录、目录快照后发生变化时拒绝递归删除、拒绝符号链接/硬链接/特殊文件，以及审计事件正确性。
+- 不引入硬编码的 CUT 数据库模式或服务生命周期。
+- 如果仓库中不存在 Worker 或 Git 服务，不得臆造它们。
+- 如果尚无 Worker，应交付类型化审计事件接口，并记录未来集成接口。
+
+## 执行提示
 
 ~~~text
-Execute only RoomKit Filesystem V1 Task 04 — Move, Delete and Mutation Audit.
+仅执行 RoomKit Filesystem V1 Task 04 — Move, Delete and Mutation Audit（移动、删除与变更审计）。
 
-Read central baselines and prior task reports. Implement restricted file move, revision-checked file delete, and recursive Document-directory delete only when the complete directory revision can be safely snapshotted and revalidated. Protect Workspace/repository/Project roots. Reject symlinks, hard-linked files and special files. Do not expose trash.
+阅读中央基线和前序任务报告。实现受限文件移动、基于 revision 校验的文件删除；只有在能够安全快照并重新校验完整目录 revision 时，才实现递归删除 Document 目录。保护 Workspace/仓库/Project 根目录。拒绝符号链接、硬链接文件和特殊文件。不得提供 trash。
 
-Add a trusted append-only mutation audit event seam with required metadata. If no service Worker or persistence layer exists yet, do not invent one and do not add a database; return typed immutable events for future Worker integration. Never let the LLM mutate audit records.
+增加可信的、只追加的变更审计事件接口，并包含必需元数据。如果尚不存在服务 Worker 或持久化层，不得臆造它们，也不得增加数据库；应返回类型化不可变事件，供未来 Worker 集成。绝不允许 LLM 修改审计记录。
 
-Add adversarial tests for stale revisions, directory changes during deletion, path escape, root deletion, destination collisions, hard links, symlinks and special files. Return the required completion report and stop.
+增加对抗性测试，覆盖过期 revision、删除期间目录发生变化、路径逃逸、根目录删除、目标冲突、硬链接、符号链接和特殊文件。返回要求的完成报告，然后停止。
 ~~~
