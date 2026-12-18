@@ -6,7 +6,7 @@
 - Exact candidate before: `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704`
 - Exact candidate after: `6a3848e66b44ac17bcbc4c4048c1a73f04c90cd7`
 - Candidate commit: `e664c4e7bb4a1bd0a5f03966b38e69681429d065`
-- Review request blob after update: `2aad5135427484fa755d01bf11167644e6300ee7`
+- Review request blob after update: `735ba0c5c0fc02934d95e08c63ecf273e3f66ae7`
 - Independence: **Not independent** — the same session authored the amendment and performed this textual check.
 
 ## 1. Amendment
