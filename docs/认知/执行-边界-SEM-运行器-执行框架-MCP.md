@@ -1,118 +1,119 @@
-# Idevance Execution Boundary: SEM, Runner, Harness and MCP
+# Idevance 执行边界：SEM、Runner、Harness 与 MCP
 
-- Status: **Owner-confirmed architecture baseline**
-- Confirmed: 2026-12-09
-- Domains: KB (reusable architecture knowledge), PC (Idevance product semantics), ProjC (AI-PM project technical architecture)
-- Scope: external execution and Task delivery path
-- Related audit: [DEV-TASK-027 TaskRun / Delivery / SEM Terminal Consistency Audit](../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md)
+- 状态：**负责人已确认的架构基线**
+- 确认日期：2026-12-09
+- 领域：KB（可复用架构知识）、PC（Idevance 产品语义）、ProjC（AI-PM 项目技术架构）
+- 范围：外部执行与 Task 交付路径
+- 相关审计：[DEV-TASK-027 TaskRun / Delivery / SEM 终态一致性审计](../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md)
 
-## Confirmed responsibility chain
+## 已确认的职责链
 
-```text
+\`\`\`text
 AI-PM
-  └─ creates Task and provides the execution context
+  └─ 创建 Task 并提供执行上下文
        ↓
 SEM
-  └─ manages Runner and the SEM-side execution lifecycle
+  └─ 管理 Runner 及 SEM 侧执行生命周期
        ↓
 Runner
-  └─ starts and supervises the selected Harness process
+  └─ 启动并监督选定的 Harness 进程
        ↓
 Harness
-  └─ uses MCP to obtain Task/context and submit execution results
+  └─ 使用 MCP 获取 Task/上下文并提交执行结果
        ↓
 MCP
-  └─ provides the Task fetch / result submission boundary
-     and decides whether a submitted result is accepted under
-     the AI-PM delivery contract
+  └─ 提供 Task 获取/结果提交边界
+     并依据 AI-PM Delivery 契约决定是否接受提交结果
        ↓
-AI-PM delivery / Task / review records
-  └─ persist accepted delivery facts and apply the business lifecycle
-```
+AI-PM Delivery / Task / Review 记录
+  └─ 持久化已接受的 Delivery 事实并应用业务生命周期
+\`\`\`
 
-## Responsibility and authority
+## 职责与权威性
 
-| Component | Owns / decides | Does not own |
+| 组件 | 拥有/决定的事项 | 不拥有的事项 |
 |---|---|---|
-| AI-PM | Task identity and business lifecycle; Delivery records; review and human acceptance; persistence of accepted business facts | Runner process supervision or Harness process startup |
-| SEM | Runner management, dispatch/control and SEM execution lifecycle | Whether a Harness result satisfies the AI-PM Delivery contract or whether a Task is accepted |
-| Runner | Target-side execution host; starts, supervises and reports the Harness process lifecycle | Task business status, Delivery acceptance or product review |
-| Harness | Performs the requested work; obtains Task/context and submits results through MCP | Directly changing authoritative AI-PM Task/Delivery state outside the MCP contract |
-| MCP | Task retrieval and result-submission interface; evaluates/decides whether a submitted result is accepted by the Delivery submission contract | Runner management, Harness process lifecycle or human review/acceptance |
+| AI-PM | Task 身份及业务生命周期；Delivery 记录；评审与人工验收；已接受业务事实的持久化 | Runner 进程监督或 Harness 进程启动 |
+| SEM | Runner 管理、派发/控制以及 SEM 执行生命周期 | Harness 结果是否满足 AI-PM Delivery 契约，或 Task 是否被接受 |
+| Runner | 目标侧执行主机；启动、监督并报告 Harness 进程生命周期 | Task 业务状态、Delivery 接受决定或产品评审 |
+| Harness | 执行所请求的工作；通过 MCP 获取 Task/上下文并提交结果 | 在 MCP 契约之外直接修改权威 AI-PM Task/Delivery 状态 |
+| MCP | Task 检索和结果提交接口；评估并决定提交结果是否被 Delivery 提交契约接受 | Runner 管理、Harness 进程生命周期或人工评审/验收 |
 
-MCP is therefore not merely a passive transport in this workflow: it is the business-facing decision boundary for accepting a Harness result submission. AI-PM remains the persistence and business-record authority after that decision. The exact implementation must preserve this distinction rather than moving Delivery success judgment into SEM.
+因此，在此工作流中，MCP 不只是被动传输层：它是接受 Harness 结果提交的业务接口决策边界。作出该决定后，AI-PM 仍然是持久化和业务记录的权威方。具体实现必须保留这一职责区分，不得将 Delivery 成功判定转移到 SEM。
 
-## Three distinct completion facts
+## 三种不同的完成事实
 
-These events must not be conflated:
+不得混淆以下事件：
 
-1. **Harness process exit:** Runner reports that the local Harness process ended. This is an execution/process fact; it does not prove a result was submitted.
-2. **MCP accepted result submission:** MCP accepted the Harness result under the Delivery contract. This is the authoritative submission/Delivery acceptance fact for the execution handoff; it is not automatically human review approval.
-3. **Review / human acceptance:** AI-PM review workflow and any required human decision determine whether the submitted work is accepted for the Task's business purpose.
+1. **Harness 进程退出：** Runner 报告本地 Harness 进程已经结束。这是执行/进程事实，并不能证明结果已经提交。
+2. **MCP 接受结果提交：** MCP 依据 Delivery 契约接受了 Harness 结果。这是执行交接中的权威提交/Delivery 接受事实，但不自动等同于人工评审通过。
+3. **评审/人工验收：** AI-PM 评审工作流以及任何所需的人工决策，决定提交的工作是否满足该 Task 的业务目的。
 
-A successful MCP submission must not be inferred from process exit alone. Conversely, a successful process exit is not required to be the only possible source of a valid result if MCP has received and accepted the required submission. The exact Run terminal-state mapping must follow the accepted MCP submission contract and must be explicit in AI-PM.
+不得仅根据进程退出推断 MCP 提交成功。反过来，如果 MCP 已收到并接受所需提交，那么进程成功退出也不是有效结果的唯一必要来源。精确的 Run 终态映射必须遵循已接受的 MCP 提交契约，并且必须在 AI-PM 中明确规定。
 
-## State ownership and lifecycle expectations
+## 状态归属与生命周期预期
 
-- SEM owns the Runner-facing execution lifecycle. SEM status synchronization is evidence about dispatch/execution, not the authority for Delivery acceptance.
-- Runner owns observation and supervision of the Harness process on the target machine.
-- MCP owns the accept/reject decision for a submitted result according to the AI-PM Delivery contract.
-- AI-PM persists the accepted Delivery facts, Task transitions, review state, audit and outbox consequences transactionally where the contract requires.
-- Human review remains separate from MCP submission acceptance. `changes_requested` and final Task completion must follow the AI-PM review/business lifecycle.
-- Cancellation, timeout, process failure, submission rejection and accepted submission are distinct outcomes and require explicit reconciliation paths.
+- SEM 拥有面向 Runner 的执行生命周期。SEM 状态同步是关于派发/执行的证据，不是 Delivery 接受决定的权威来源。
+- Runner 负责在目标机器上观察和监督 Harness 进程。
+- MCP 依据 AI-PM Delivery 契约，拥有对已提交结果作出接受/拒绝决定的职责。
+- AI-PM 按照契约要求，以事务方式持久化已接受的 Delivery 事实、Task 转换、评审状态、审计和 Outbox 后果。
+- 人工评审与 MCP 提交接受彼此独立。 \`changes_requested\` 和 Task 最终完成必须遵循 AI-PM 评审/业务生命周期。
+- 取消、超时、进程失败、提交被拒绝和提交被接受是不同结果，必须具有明确的协调处理路径。
 
-## Domain placement: KB, PC and ProjC
+## 领域归属：KB、PC 与 ProjC
 
-- **KB:** this document is durable, reusable architecture knowledge. It records the responsibility chain, terminology and the distinction between process exit, accepted submission and human acceptance.
-- **PC:** the product-level meaning is that Idevance separates project/business control, execution infrastructure and external work tools. SEM manages Runner; Runner starts Harness; MCP is the Task/result decision interface; AI-PM governs Delivery, review and acceptance.
-- **ProjC:** the project-level technical fact is the concrete AI-PM integration chain and the ownership of each state transition/API boundary. Project-specific implementation evidence, exact API names, event behavior and source commit references belong in ProjC evidence/revisions.
+- **KB：** 本文档是持久、可复用的架构知识，记录职责链、术语，以及进程退出、提交被接受和人工验收之间的区别。
+- **PC：** 产品层面的含义是，Idevance 将项目/业务控制、执行基础设施和外部工作工具分离。SEM 管理 Runner；Runner 启动 Harness；MCP 是 Task/结果决策接口；AI-PM 管理 Delivery、评审和验收。
+- **ProjC：** 项目层面的技术事实是 AI-PM 的具体集成链，以及各状态转换/API 边界的归属。项目特定的实现证据、精确 API 名称、事件行为和源代码提交引用应记录在 ProjC 证据/修订中。
 
-These are linked representations with different authority, not three competing copies of one document. KB preserves the reusable explanation; PC expresses product semantics; ProjC records the implementation-specific technical reality. Changes to implementation must update ProjC evidence without silently changing the product contract.
+这些是具有不同权威性的关联表述，而不是同一文档的三份相互竞争的副本。KB 保留可复用的解释；PC 表达产品语义；ProjC 记录实现特定的技术现实。实现变更必须更新 ProjC 证据，不得悄悄改变产品契约。
 
-## Implications for DEV-TASK-027
+## 对 DEV-TASK-027 的影响
 
-The previous DLV-SEM-01 label was too SEM-centric. The absence of a successful Delivery Run terminal writer remains a source-level observation to verify, but it must be investigated at the **MCP accepted-submission → AI-PM Delivery/Run persistence** boundary. SEM is not expected to decide Delivery success.
+此前的 DLV-SEM-01 标签过于偏重 SEM。缺少成功 Delivery Run 终态写入器仍然是需要核验的源代码层观察结果，但调查位置必须调整为 **MCP 已接受提交 → AI-PM Delivery/Run 持久化** 边界。SEM 不应负责决定 Delivery 是否成功。
 
-The DLV-SEM-02 question must also be reframed: determine which SEM-originated execution lifecycle facts belong in the AI-PM Run event ledger and which remain SEM/Runner telemetry. Do not require SEM to emit AI-PM business completion events merely because SEM status changes.
+DLV-SEM-02 问题也必须重新表述：确定哪些由 SEM 发起的执行生命周期事实应进入 AI-PM Run 事件账本，哪些仍属于 SEM/Runner 遥测。不得仅因为 SEM 状态发生变化，就要求 SEM 发出 AI-PM 业务完成事件。
 
-No source fix, migration, PR merge, release or deployment is authorized by this architecture record.
+本架构记录不授权任何源代码修复、迁移、PR 合并、发布或部署。
 
-## Owner reaffirmation: TaskId-only Harness bootstrap (2026-12-15)
+## 负责人重申：仅 TaskId 的 Harness 引导启动（2026-12-15）
 
-This section is an explicit owner reaffirmation and clarification of the execution boundary above. It is mandatory for all new design, implementation, review and conformance work.
+本节是负责人对上述执行边界作出的明确重申和澄清。所有新的设计、实施、评审和一致性工作都必须遵守。
 
-**Runner is only a Harness launcher and local process supervisor. Runner is not the primary Prompt/Task delivery entry point and is not part of the business execution loop.**
+**Runner 仅是 Harness 启动器和本地进程监督器。Runner 不是主要的 Prompt/Task 交付入口，也不属于业务执行循环。**
 
-The required flow is:
+要求的流程如下：
 
-```text
-AI-PM creates/authorizes Task and exposes it through idevance-mcp
+\`\`\`text
+AI-PM 创建/授权 Task，并通过 idevance-mcp 暴露 Task
         |
-SEM dispatches infrastructure execution to Runner
+SEM 向 Runner 派发基础设施执行
         |
-Runner validates local admission and launches the selected Harness
-        |  minimal bootstrap: taskId + approved non-secret launch metadata
+Runner 验证本地准入并启动选定的 Harness
+        |  最小引导信息：taskId + 已批准的非机密启动元数据
         v
-Harness starts (first target: OpenCode CLI and desktop)
+Harness 启动（首个目标：OpenCode CLI 和桌面端）
         |
-Harness calls idevance-mcp with taskId
-        |  retrieves Task + authorized context
+Harness 使用 taskId 调用 idevance-mcp
+        |  获取 Task + 已授权上下文
         v
-Harness performs the work and uses idevance-mcp for progress/results
+Harness 执行工作，并使用 idevance-mcp 提交进度/结果
         |
-MCP / AI-PM own business-facing submission and Task/Delivery lifecycle
-```
+MCP / AI-PM 拥有面向业务的提交决策以及 Task/Delivery 生命周期
+\`\`\`
 
-### Mandatory rules
+### 强制规则
 
-1. **TaskId-only bootstrap:** Runner passes the `taskId` and only the minimum non-secret metadata required to launch/configure the selected Harness. It MUST NOT inject or forward the full Task, business Prompt, Task context, instructions, or result payload as the primary execution input.
-2. **MCP is the Task access path:** Once launched, the Harness MUST retrieve the Task and authorized context itself through `idevance-mcp` using `taskId`. The Harness continues to use MCP for applicable progress reporting, tool capabilities and result submission.
-3. **Runner exits the business workflow after launch:** Runner does not fetch Task details, interpret Task content, construct prompts, plan or reason, orchestrate tools, make business retry decisions, report business progress, or submit results. It only supervises the local Harness process and reports infrastructure/process facts to SEM.
-4. **No hidden prompt relay:** Do not route the Task body through Runner argv, stdin, environment variables, temporary files, DPAPI inboxes, local journals, logs or another Runner-managed side channel as a substitute for Harness-to-MCP retrieval.
-5. **OpenCode is the first Harness target:** Initial adapter work targets OpenCode, considering both CLI and desktop forms. The Runner contract remains Harness-neutral and replaceable; do not encode OpenCode session or business-task semantics into Runner's domain model.
-6. **Protocol fields must be explicit:** The current SEM delivery contract's `prompt.content_type/body` does not, by itself, define the required `taskId` bootstrap contract. Do not silently reinterpret prompt body as taskId, invent a field, or change provider-owned semantics. A coordinated protocol amendment must define the task reference, authorization binding, bootstrap metadata, compatibility and conformance before implementation relies on it.
-7. **No execution authority transfer:** A taskId is a selector, not authorization. MCP/AI-PM must independently authenticate and authorize the Harness caller for the requested Task and context. Runner's SEM identity must not be reused as the Harness business identity.
+1. **仅 TaskId 引导启动：** Runner 只传递 \`taskId\` 以及启动/配置选定 Harness 所需的最少非机密元数据。它 MUST NOT 将完整 Task、业务 Prompt、Task 上下文、指令或结果载荷注入/转发为主要执行输入。
+2. **MCP 是 Task 访问路径：** 启动后，Harness MUST 使用 \`taskId\`，通过 \`idevance-mcp\` 自行获取 Task 和已授权上下文。对于适用的进度报告、工具能力和结果提交，Harness 也必须继续使用 MCP。
+3. **启动后 Runner 退出业务工作流：** Runner 不获取 Task 详情、不解释 Task 内容、不构造提示词、不规划或推理、不编排工具、不作出业务重试决定、不报告业务进度，也不提交结果。它只监督本地 Harness 进程，并向 SEM 报告基础设施/进程事实。
+4. **不得暗中中继 Prompt：** 不得将 Task 正文经由 Runner 的 argv、stdin、环境变量、临时文件、DPAPI inbox、本地日志账本、日志或其他 Runner 管理的旁路传递，以替代 Harness→MCP 检索。
+5. **OpenCode 是首个 Harness 目标：** 初始适配器工作以 OpenCode 为目标，同时考虑 CLI 和桌面端形式。Runner 契约必须保持 Harness 中立且可替换；不得将 OpenCode 会话或业务 Task 语义编码进 Runner 领域模型。
+6. **协议字段必须明确：** 当前 SEM Delivery 契约中的 \`prompt.content_type/body\` 本身并未定义所需的 \`taskId\` 引导启动契约。不得悄悄将 prompt body 重新解释为 taskId、臆造字段或改变协议提供方拥有的语义。在实现依赖该契约之前，必须通过协调一致的协议修订，定义 Task 引用、授权绑定、引导元数据、兼容性和一致性要求。
+7. **不得转移执行授权：** \`taskId\` 是选择器，不是授权。MCP/AI-PM 必须独立认证并授权 Harness 调用方访问所请求的 Task 和上下文。不得将 Runner 的 SEM 身份复用为 Harness 的业务身份。
 
-### Consequence for existing Windows Runner work
+### 对现有 Windows Runner 工作的影响
 
-The previously implemented DPAPI opaque PromptBody inbox and protected-envelope-to-Supervisor handoff are not the target architecture for business Task execution. They must not be extended into a profile-specific Prompt consumer. Treat that path as superseded for this purpose; retain or remove existing code only through a separately reviewed bounded change. The next design step is to define the SEM-to-Runner task reference and the Runner-to-Harness taskId bootstrap contract, then implement the OpenCode launcher adapter. No protocol wire change is authorized merely by this clarification.
+此前实现的 DPAPI 不透明 PromptBody inbox，以及从受保护信封到 Supervisor 的交接，并不是业务 Task 执行的目标架构。不得将其扩展为按 profile 区分的 Prompt 消费器。就此用途而言，应将该路径视为已被取代；现有代码的保留或删除只能通过单独评审、范围受限的变更完成。
+
+下一步设计工作是定义 SEM→Runner 的 Task 引用，以及 Runner→Harness 的 taskId 引导启动契约，然后实现 OpenCode 启动器适配器。仅凭本澄清并未授权任何协议线路变更。
