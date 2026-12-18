@@ -148,7 +148,34 @@ A read-only Idevance organization search found no concrete workload-identity/SPI
 
 Until these decisions and platform capability evidence are resolved, Phase B remains a design candidate and Phase C is blocked.
 
-## 9. Explicit stop conditions
+
+
+## 10. Owner-approved staged test-server rollout policy (2026-12-18)
+
+The Owner agreed to the following rollout sequencing for the future Phase C implementation:
+
+1. Complete implementation, code review and required CI first.
+2. Deploy the resulting build to the **test server** before completing the dedicated automatic-rotation test campaign.
+3. Defer the dedicated SJA-04 rotation tests to a later, separately scheduled test step; record the deferral explicitly rather than treating those tests as passed.
+4. Until the deferred tests pass and the Owner separately approves activation, automatic credential rotation must remain **disabled / fail-closed** on the test server. Deployment alone is not permission to rotate credentials.
+5. Use test-only identities and credentials. No production credential, production service, or production deployment is in scope.
+
+This is a sequencing exception for the dedicated SJA-04 automatic-rotation test campaign only. It does **not** waive implementation CI, code review, deployment safety checks, basic startup/health verification, or the requirement to validate that the feature is disabled by default. It does not authorize a production deployment or live credential rotation.
+
+### Updated phase sequence
+
+- Phase B: design candidate and Owner decisions.
+- Phase C: implementation, tests, review and CI; automatic rotation remains disabled by default.
+- Phase D: test-server deployment with automatic rotation disabled.
+- Phase E: deferred dedicated SJA-04 rotation tests, including idempotency, lost-response, partial publication, adoption, overlap and break-glass cases.
+- Phase F: enable automatic rotation on the test server only after Phase E passes and the Owner explicitly approves activation.
+- Production rollout remains a separate authorization gate.
+
+### Execution log
+
+- 2026-12-18: Owner agreed to deploy to the test server before the dedicated SJA-04 rotation test campaign, with those tests deferred. The safeguards above define the boundary of that sequencing decision.
+
+## 11. Explicit stop conditions
 
 Stop and return to the Owner before implementation if the design requires:
 - a new protocol, endpoint, grant, role, workload identity or secret-manager integration;
