@@ -1,50 +1,50 @@
-# RoomKit Filesystem V1 — Task 01: Dependency and Workspace Foundation
+# RoomKit 文件系统 V1 — 任务 01：依赖与 Workspace 基础
 
-- Status: Execute only after Task 00 is DONE and reviewed
-- Depends on: Task 00
+- 状态：仅在 Task 00 已完成（DONE）并通过评审后执行
+- 依赖：Task 00
 
-## Objective
+## 目标
 
-Add the smallest shared Rust filesystem component integration and establish a service-selected, bounded Workspace root. Do not implement the full tool surface yet.
+添加最精简的共享 Rust 文件系统组件集成，并建立由服务选择且范围受限的 Workspace 根目录。暂不实现完整工具接口。
 
-## Required implementation
+## 必需实现
 
-1. Follow the actual Rust workspace/package structure discovered in Task 00. If no Rust workspace exists, propose and implement only the smallest maintainable workspace layout and shared filesystem crate needed for this task.
-2. Add a pinned, reviewed RoomKit Tools dependency/version. Do not use an unpinned Git branch or floating version.
-3. Create a small Idevance-owned adapter around RoomKit. Keep upstream types behind the adapter where practical.
-4. A Workspace is a file-operation context and authorization boundary, not a Git Worktree.
-5. Workspace root must be supplied by trusted service/Worker context. No public constructor or LLM-callable operation may accept an arbitrary root path from untrusted input.
-6. Support distinct roots for KB, PC and each ProjC Project. ProjC Project Workspaces are fixed directories inside one ProjC repository/working tree; do not create per-Project Git Worktrees or branches.
-7. Ensure one Workspace serializes mutations while allowing safe concurrent reads. Use verified upstream behavior or the smallest adapter-level lock; no global lock.
-8. Enforce relative-path-only inputs. Reject absolute paths, parent traversal and paths escaping the canonical root.
-9. Do not follow or create symlinks. Use race-resistant/no-follow primitives where supported. Do not claim full OS sandboxing; container/OS permissions remain the outer boundary.
-10. Provide typed errors for invalid path, outside Workspace, unsupported object type, permission failure and I/O failure.
+1. 遵循 Task 00 中发现的真实 Rust workspace/package 结构。如果不存在 Rust workspace，则仅提出并实现完成本任务所需的最小、可维护 workspace 布局和共享文件系统 crate。
+2. 添加固定版本且经过审查的 RoomKit Tools 依赖。不得使用未固定的 Git 分支或浮动版本。
+3. 在 RoomKit 外部创建一个小型、由 Idevance 所有的适配器。在可行情况下，将上游类型封装在适配器之后。
+4. Workspace 是文件操作上下文和授权边界，不是 Git Worktree。
+5. Workspace 根目录必须由可信的服务/Worker 上下文提供。任何公共构造函数或可由 LLM 调用的操作都不得接受来自不可信输入的任意根路径。
+6. 支持 KB、PC 和每个 ProjC Project 使用不同根目录。ProjC Project Workspace 是单个 ProjC 仓库/工作树内的固定目录；不得为每个 Project 创建独立 Git Worktree 或分支。
+7. 确保同一个 Workspace 内的变更串行执行，同时允许安全的并发读取。使用已验证的上游行为或最小的适配器级锁；不得引入全局锁。
+8. 强制仅接受相对路径输入。拒绝绝对路径、父目录遍历以及逃逸规范根目录的路径。
+9. 不跟随或创建符号链接。在支持的平台上使用抗竞态/禁止跟随链接的原语。不得声称实现了完整 OS 沙箱；容器/OS 权限仍是外层边界。
+10. 为无效路径、Workspace 外部路径、不支持的对象类型、权限失败和 I/O 失败提供类型化错误。
 
-## Non-goals
+## 非目标
 
-- No service APIs, DB/schema/migrations, CUT queue, Git commit/push implementation or LLM orchestration.
-- No Worker/domain model.
-- No user-selectable Workspace roots.
-- No binary/media support.
+- 不添加服务 API、数据库/模式/迁移、CUT 队列、Git commit/push 实现或 LLM 编排。
+- 不添加 Worker/领域模型。
+- 不允许用户选择 Workspace 根目录。
+- 不支持二进制/媒体文件。
 
-## Acceptance criteria
+## 验收标准
 
-- Dependency is pinned and license/source are recorded.
-- No RoomKit Agent framework is pulled in.
-- Trusted code alone chooses Workspace roots.
-- Path traversal and symlink escape tests pass.
-- Independent Workspace roots can operate concurrently; same-Workspace mutations serialize.
-- No Git Worktree is created.
-- Existing build/lint conventions remain intact; if none exist, only minimal Rust tooling is added and explained.
+- 依赖版本已固定，并记录许可证/来源。
+- 不引入 RoomKit Agent 框架。
+- 只有可信代码可以选择 Workspace 根目录。
+- 路径遍历和符号链接逃逸测试通过。
+- 独立 Workspace 根目录可以并发操作；同一 Workspace 的变更会串行执行。
+- 不创建 Git Worktree。
+- 保持现有构建/lint 约定；如果没有，则只添加最小 Rust 工具链配置并说明原因。
 
-## Execution prompt
+## 执行提示
 
 ~~~text
-Execute only RoomKit Filesystem V1 Task 01 — Dependency and Workspace Foundation.
+仅执行 RoomKit 文件系统 V1 Task 01 — Dependency and Workspace Foundation（依赖与 Workspace 基础）。
 
-Read AGENTS.md, both central baselines, and the reviewed Task 00 audit report first. Implement only the minimal shared Rust adapter and Workspace/root foundation specified by Task 01. Use the exact RoomKit version/API verified in Task 00; do not guess APIs or pull in the broader Agent framework.
+首先阅读 AGENTS.md、两个中央基线以及经过评审的 Task 00 审计报告。仅实现 Task 01 规定的最小共享 Rust 适配器和 Workspace/根目录基础。使用 Task 00 中核实的精确 RoomKit 版本/API；不得猜测 API，也不得引入更广泛的 Agent 框架。
 
-The Workspace root must come from trusted service context, never from an LLM-supplied path. Enforce relative paths, reject traversal and symlink escapes, and serialize mutations per Workspace while allowing reads concurrently. Keep ProjC as one Git working tree with per-Project directory Workspaces.
+Workspace 根目录必须来自可信服务上下文，绝不能来自 LLM 提供的路径。强制使用相对路径，拒绝路径遍历和符号链接逃逸，并在允许并发读取的同时，按 Workspace 串行执行变更。ProjC 保持单一 Git 工作树，并使用每个 Project 独立的目录 Workspace。
 
-Do not implement read/search/mutation tools, CUT processing, Git operations, service APIs, database schemas or Workers in this task. Add focused tests and return the required completion report. Stop after Task 01.
+本任务不得实现读取/搜索/变更工具、CUT 处理、Git 操作、服务 API、数据库模式或 Worker。添加有针对性的测试，并返回要求的完成报告。完成 Task 01 后停止。
 ~~~
