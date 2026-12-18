@@ -4,14 +4,14 @@
 - Status: **Reviewed; existing central cognition baselines retained; detailed source migration remains in progress**
 - Source repository: `Idevance/ai-pm`
 - Source baseline: `master@f040e94126f29132b48e8d1fde293a328c12ec42`
-- Central baseline: [AI-PM Cognition System](../../cognition/README.md), [KB](../../cognition/kb.md), [Product Cognition](../../cognition/product-cognition.md), [Project Cognition](../../cognition/project-cognition.md), [Product Cognition Architecture V1](../../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
-- Related policy: [Documentation Authority and Migration Policy](../DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
+- Central baseline: [AI-PM Cognition System](../../认知/README.md), [KB](../../认知/KB.md), [Product Cognition](../../认知/产品-认知.md), [Project Cognition](../../认知/project-认知.md), [Product Cognition Architecture V1](../../设计/Idevance-产品-认知-架构-V1.md)
+- Related policy: [Documentation Authority and Migration Policy](../DOCUMENTATION-权威-与-迁移-策略.md)
 
 ## 1. Executive conclusion
 
 The central repository already contains a curated KB / Product Cognition (PC) / Project Cognition (ProjC) domain baseline. Therefore the correct migration is **not** to copy the AI-PM KB/PC architecture family into a second central architecture document. Instead:
 
-- Use central `docs/cognition/` and its linked designs as the normative product/domain architecture entry point.
+- Use central `result/认知/` and its linked designs as the normative product/domain architecture entry point.
 - Migrate only unique, still-valid decisions from legacy AI-PM architecture documents after section-by-section review.
 - Keep source audit matrices, schema-to-code evidence, test outputs and migration details as implementation evidence in AI-PM, linked from central review records where useful.
 - Preserve the current terminology: PC = Product Cognition; ProjC = Project Cognition. Older documents that used PC for Project Cognition remain historical source material and must not be mechanically renamed.
@@ -34,12 +34,12 @@ The central repository already contains a curated KB / Product Cognition (PC) / 
 
 | Topic | Central destination | Migration rule |
 |---|---|---|
-| KB domain semantics and authority | [KB baseline](../../cognition/kb.md) | Add only missing approved domain decisions; do not copy legacy tables blindly |
-| Product Cognition semantics | [Product Cognition baseline](../../cognition/product-cognition.md) and [Product Cognition Architecture V1](../../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) | Central scope/ownership governs; detailed data model and governance require separate review |
-| Project Cognition semantics | [ProjC baseline](../../cognition/project-cognition.md) | Use ProjC terminology; retain exact source implementation evidence |
-| Three-domain boundaries and terminology | [Cognition System README](../../cognition/README.md) | This is the central index; historical PC naming must remain annotated |
-| Team/human/Agent access | [AI Knowledge and Access Baseline V1](../../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) | Central Team-wide human access and explicit Project-bound Agent scope govern |
-| Retrieval | No dedicated central retrieval architecture document yet | Create after review of the source V1.1 design and current retrieval decision baseline; do not embed retrieval implementation details into KB/PC/ProjC ownership docs |
+| KB domain semantics and authority | [KB baseline](../../认知/KB.md) | Add only missing approved domain decisions; do not copy legacy tables blindly |
+| Product Cognition semantics | [Product Cognition baseline](../../认知/产品-认知.md) and [Product Cognition Architecture V1](../../设计/Idevance-产品-认知-架构-V1.md) | Central scope/ownership governs; detailed data model and governance require separate review |
+| Project Cognition semantics | [ProjC baseline](../../认知/project-认知.md) | Use ProjC terminology; retain exact source implementation evidence |
+| Three-domain boundaries and terminology | [Cognition System README](../../认知/README.md) | This is the central index; historical PC naming must remain annotated |
+| Team/human/Agent access | [AI Knowledge and Access Baseline V1](../../设计/Idevance-AI-知识-与-访问-基线-V1.md) | Central Team-wide human access and explicit Project-bound Agent scope govern |
+| Retrieval | No dedicated central retrieval architecture document yet | Create after review of the source V1.1 design and current retrieval decision baseline; do not embed retrieval implementation details into KB/PC/ProjC ownership result |
 | Implementation/write authority facts | AI-PM audit reports and current source/tests | Retain locally as evidence; central documents link to exact revisions and audit reports |
 
 ## 4. Reconciliation findings
@@ -80,16 +80,16 @@ The V1.1 retrieval technical baseline contains unique design decisions about pol
 
 **Initial disposition (this review):** Create a separate central Retrieval Architecture Baseline after reviewing its decisions and code-reality corrections. Keep implementation-specific tsvector/index/provider facts tied to exact source/database evidence.
 
-**Follow-up (2026-12-16):** The source technical baseline V1.1/V1.1a, code-reality review V1.0 and unified retrieval taskbook V1.0 were read through their material architecture and work-package sections at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`. The reusable architecture has now been rewritten in [Cognition Retrieval Architecture Baseline V1](../../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md). The rewrite preserves the PC/KB/S02 ownership split, corrects Requirement to the S02 domain, preserves separate relationship confirmation authorities, records the PostgreSQL FTS-not-BM25 correction, and keeps implementation/evaluation evidence source-bound.
+**Follow-up (2026-12-16):** The source technical baseline V1.1/V1.1a, code-reality review V1.0 and unified retrieval taskbook V1.0 were read through their material architecture and work-package sections at `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`. The reusable architecture has now been rewritten in [Cognition Retrieval Architecture Baseline V1](../../架构/认知-检索-架构-基线-V1.md). The rewrite preserves the PC/KB/S02 ownership split, corrects Requirement to the S02 domain, preserves separate relationship confirmation authorities, records the PostgreSQL FTS-not-BM25 correction, and keeps implementation/evaluation evidence source-bound.
 
 **Remaining disposition:** `PARTIAL_MIGRATION`. Detailed RT/FUSION/ASSEMBLY mappings, SQL/Rust implementation specifics, current schema and migration verification, and current CI/test status remain source-local. The source taskbook's WP-5 completion and D-8 GATED statements are recorded as source claims, not freshly re-run evidence.
 
 ### 4.7 PC-01B and ProjC detailed-model follow-up
 
-The seven PC-01B V1.2 split documents and the ProjC Object Registry Addendum V1.3 have now been reconciled against the current central Product-scoped PC boundary and later ProjC implementation evidence. See [PC-01B and ProjC Detailed Model Migration Review](AI-PM-PC-01B-PROJC-DETAILED-MODEL-MIGRATION-REVIEW-2026-12-16.md).
+The seven PC-01B V1.2 split documents and the ProjC Object Registry Addendum V1.3 have now been reconciled against the current central Product-scoped PC boundary and later ProjC implementation evidence. See [PC-01B and ProjC Detailed Model Migration Review](AI-PM-PC-01B-PROJC-DETAILED-模型-迁移-REVIEW-2026-12-16.md).
 
 - PC-01B's Project-scoped `project_id` model is superseded for PC target ownership by Owner decision PC-PROD-01. Compatible aggregate principles are retained in the central Product-scoped PC Data Model V1; PC-01B's physical DDL/table/FK plan is not adopted as a Product-scoped implementation design.
-- ProjC's Project-scoped taxonomy and authority model are rewritten in [ProjC Data Model and Governance Baseline V1](../../cognition/PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md).
+- ProjC's Project-scoped taxonomy and authority model are rewritten in [ProjC Data Model and Governance Baseline V1](../../认知/PROJC-数据-模型-与-治理-基线-V1.md).
 - The older ProjC audit claim of zero foreign keys and missing cognition-revision immutable protection is superseded by later migrations 0030/0035/0036/0037 and their dated implementation reports. This migration did not rerun tests or inspect production runtime.
 - PC↔ProjC `implements` endpoint reconciliation remains open because PC has an Owner-approved Product scope while the ProjC source registry predates that scope transition.
 
@@ -111,7 +111,7 @@ Current terminology is PC = Product Cognition and ProjC = Project Cognition. His
 - **PARTIAL_MIGRATION:** KB/PC service architecture's logical ownership is reviewed. Its legacy KB→Platform→PC path is not the CUT routing contract: every confirmed CUT is broadcast to KB, PC and ProjC for independent decisions. The separate repository-ingestion path remains a distinct migration/review item; older event/API and implementation details remain historical evidence and require reconciliation before reuse.
 - **CONFLICT_BLOCKED:** Markdown Knowledge Space V2 automatic formal finalization; reconcile with DR-C2 before any central rewrite.
 - **PARTIAL_MIGRATION:** Retrieval technical design, code-reality review and taskbook; core architecture is centralized, detailed implementation/evaluation evidence remains local.
-- **PARTIAL_MIGRATION:** PC-01B V1.2 (compatible logical principles centralized; Project-scoped PC schema assumptions superseded by PC-PROD-01) and ProjC registry/model (core domain baseline centralized; detailed DDL, test evidence and O-01…O-09 ledger remain local). See [detailed-model migration review](AI-PM-PC-01B-PROJC-DETAILED-MODEL-MIGRATION-REVIEW-2026-12-16.md).
+- **PARTIAL_MIGRATION:** PC-01B V1.2 (compatible logical principles centralized; Project-scoped PC schema assumptions superseded by PC-PROD-01) and ProjC registry/model (core domain baseline centralized; detailed DDL, test evidence and O-01…O-09 ledger remain local). See [detailed-model migration review](AI-PM-PC-01B-PROJC-DETAILED-模型-迁移-REVIEW-2026-12-16.md).
 - **RETAIN_LOCAL_IMPLEMENTATION:** authority matrices, schema inventories, migrations, test results and code call-site evidence remain in AI-PM as implementation evidence.
 - **NOT_REVIEWED:** remaining knowledge-services and product-cognition documents, all PC-01A implementation packages and the remaining audit/scenario families.
 

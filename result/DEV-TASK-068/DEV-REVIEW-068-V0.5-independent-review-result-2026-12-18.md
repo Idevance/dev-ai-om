@@ -4,8 +4,8 @@
 - Parent Task: DEV-TASK-068
 - Reviewer: independent AI review agent dispatched on 2026-12-18; **not** the V0.5 Candidate author and not affiliated with the author session
 - Review date: 2026-12-18
-- Reviewed target (exact blob): `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md` @ blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` (20,810 bytes). No other version was substituted.
-- Owner scope decision: `docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md` @ blob `de61430daec7f8a1c0e6a035f678275e2fea6f79`
+- Reviewed target (exact blob): `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md` @ blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` (20,810 bytes). No other version was substituted.
+- Owner scope decision: `result/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md` @ blob `de61430daec7f8a1c0e6a035f678275e2fea6f79`
 - Source baseline verified: `Idevance/congition@ade66d5584856921bcddedcc451f46615bea211a` (commit type verified via `git cat-file -t`; PR #4 merge commit, 2026-12-17 21:39:20 +0800)
 - Review type: documentation/design review only. No congition source, test, manifest or configuration was modified; no database/schema/API/MCP/deployment/CUT-wire decision was made; no PR was created or merged; DEV-TASK-068 was not marked Completed.
 
@@ -31,7 +31,7 @@ Answers to the mandatory independent judgments (dispatch §七):
 
 | Item | Value |
 |---|---|
-| Path | `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md` |
+| Path | `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md` |
 | Blob SHA-1 | `02c2e0b1aa3477edc25506b851b0a841dbaca43e` |
 | Size | 20,810 bytes |
 | Verified on `Idevance/dev-ai-om` `origin/main` @ `c1b642a2306d342984be71086488c3d560482e30` | `git rev-parse origin/main:<path>` = `02c2e0b1…` |
@@ -62,11 +62,11 @@ All `dev-ai-om` paths below were read at local `main`, which is byte-identical t
 | `75d81f40fab70ae0` | V0.3 Candidate |
 | `f84f38934a900d6a` | DEV-TASK-068 task document (incl. §12–§15 revision records) |
 | `86c5bf3d76489a44` | Central `AGENTS.md` |
-| `acf5a9dcd091d9e5` | `docs/cognition/README.md` |
-| `c8b611cc7172a457` | `docs/cognition/loading-policy.md` |
-| `8667edc6b681e5f0` | `KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md` (IV-COG-REWRITE-001, incl. §16.1.1–§16.1.7, §16.2) |
+| `acf5a9dcd091d9e5` | `result/认知/README.md` |
+| `c8b611cc7172a457` | `result/认知/加载-策略.md` |
+| `8667edc6b681e5f0` | `KB-PC-PROJC-独立-重构-架构-基线-V1.md` (IV-COG-REWRITE-001, incl. §16.1.1–§16.1.7, §16.2) |
 | `8ad09c7ef5445565` | `protocol/CUT-PROTOCOL-BASELINE-V1.md` (full; §6 ACK/idempotency, §7 states, §8 outcomes, §9 callback) |
-| `f403d8eee93aaef5` | `ROOMKIT-FILESYSTEM-V1-IMPLEMENTATION-INDEX.md` |
+| `f403d8eee93aaef5` | `RoomKit-文件系统-V1-实施-索引.md` |
 | `646e42cb77a7a179` | Taskbook 00 (repository/upstream audit) |
 | `d3e12a726f56d765` | Taskbook 01 (Workspace foundation) |
 | `61c1789a9658c998` | Taskbook 02 (read/search) |
@@ -83,9 +83,9 @@ All `dev-ai-om` paths below were read at local `main`, which is byte-identical t
 | `2bb721134de74a34` | V0.4 independent review request — §3 Owner network boundary, §4 A–L questions, §5 traces, §18 V4 risk register |
 | `062b7ddf5e6716b7` | V0.3 author self-review — §2 finding disposition, §3 cognition-fs scope |
 | `273249aa560fd9ab` | V0.3 independent review request — scope/authority items |
-| `1437323ab3798a52*` | `KB-V1-DESIGN-BASELINE.md` — authority/no-PostgreSQL/no-second-gate sections (lines 24–89, 162–213) |
-| `b410a56df6d75759` | `PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md` — DRAFT status, fixed human decision gate (lines 24, 42, 215–260) |
-| `fe8e33f05f4c5d52*` | `PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md` — rewrite-precedence notice, §4 relationship authority (lines 14, 62–69, 106) |
+| `1437323ab3798a52*` | `KB-V1-设计-基线.md` — authority/no-PostgreSQL/no-second-gate sections (lines 24–89, 162–213) |
+| `b410a56df6d75759` | `PC-V1-服务-设计-候选-2026-12-17.md` — DRAFT status, fixed human decision gate (lines 24, 42, 215–260) |
+| `fe8e33f05f4c5d52*` | `PROJC-数据-模型-与-治理-基线-V1.md` — rewrite-precedence notice, §4 relationship authority (lines 14, 62–69, 106) |
 | `95e3745fb70cabbc` | V0.1 review result (REVISE R068-01…04) — verdict only |
 
 \* exact 16-hex prefixes not captured for these three; full blob SHAs recorded during read session: KB-V1 `1437323ab3…`, ProjC `fe8e33f05f…` (prefix), PC-V1 `b410a56df6d757593c3da24461b26c9cdcab0c91` (full, from tree listing).
@@ -108,7 +108,7 @@ All `dev-ai-om` paths below were read at local `main`, which is byte-identical t
 | S3 | Same-process double-open of one root creates two **unsynchronized** instances | ✅ Confirmed | same test: sibling instance's permit is `ForeignPermit` to the other, and "B mutates freely and completes while A holds its mutation permit" (permit_binding.rs:303+); no cross-instance serialization exists anywhere in the crate |
 | S4 | `MutationAuditEvent` is immutable, returned to caller, never persisted by the crate | ✅ Confirmed | lib.rs module doc ("returns one immutable event for the trusted service to persist — no Worker, database or persistence layer is invented here"); `audit.rs` @ `a471bc7107…` |
 | S5 | Audit context is optional; context-free mutations are still recorded (fields absent, not dropped) | ✅ Confirmed | audit.rs:20–27 ("a mutation is never unrecorded just because it ran context-free"); `set_audit_context`/`clear_audit_context` require the exclusive mutation permit and serialize with mutations; residual multi-Writer discipline explicitly delegated to the trusted service (audit.rs:216–232) |
-| S6 | `Revision` tokens are process/session-scoped; fail closed across restarts; no force path | ✅ Confirmed | `revision.rs` @ `6bd9836b51…` docs: per-process session nonce; "every token minted by a previous process fails verification (fail closed across restarts)"; HMAC-SHA256-keyed tags; "there is no 'force' path" |
+| S6 | `Revision` tokens are process/session-scoped; fail closed across restarts; no force path | ✅ Confirmed | `revision.rs` @ `6bd9836b51…` result: per-process session nonce; "every token minted by a previous process fails verification (fail closed across restarts)"; HMAC-SHA256-keyed tags; "there is no 'force' path" |
 | S7 | cognition-fs contains **no** Git integration, journal, outbox, process execution or shell surface | ✅ Confirmed | grep over `crates/cognition-fs/src/` at the baseline for `git2|Command|std::process|journal|outbox`: zero hits; lib.rs public surface is file operations only (`read/list/glob/grep/write/edit/diff/move_file/delete/audit`) |
 | S8 | Workspace root comes only from trusted `TrustedRoot`; no public API accepts an untrusted root | ✅ Confirmed | lib.rs contract highlights; `Workspace::open(root: TrustedRoot, kind)` (workspace.rs:145+); Taskbook 01 §5 |
 

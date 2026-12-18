@@ -2,7 +2,7 @@
 
 - Review ID: DEV-REVIEW-068-V0.4-IND
 - Parent Task: DEV-TASK-068
-- Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md
+- Exact target: result/认知/RoomKit-认知-服务-集成-契约-候选-V0.4.md
 - Candidate blob: 71e4994d4850461afbd252ec175618561942de8a
 - Review date: 2026-12-18
 - Status: SUPERSEDED FOR FUTURE REVIEW BY V0.5 — retained as historical review request
@@ -28,7 +28,7 @@ Follow the central Idevance/dev-ai-om/AGENTS.md and Cognition Loading Policy. Re
 2. V0.3 Candidate, author self-review and review request.
 3. V0.2 independent findings IND-068-01…09 and earlier V0.1 review/audit findings.
 4. RoomKit Filesystem V1 Task 00–05 audit/taskbooks and exact source-evidence reports.
-5. Exact source baseline congition@ade66d5584856921bcddedcc451f46615bea211a: cognition-fs workspace/audit/revision modules, mutation-audit, permit-binding, isolation and concurrency tests.
+5. Exact source baseline congition@ade66d5584856921bcddedcc451f46615bea211a: cognition-fs workspace/审计/revision modules, mutation-audit, permit-binding, isolation and concurrency tests.
 6. Central Cognition architecture baseline, KB V1, PC V1 candidate, ProjC data/governance baseline, CUT Protocol V1, Cognition README/loading policy and central AGENTS.
 7. DEV-TASK-068 current Task and status record.
 8. Exact V0.4 Candidate and V0.4 author self-review.

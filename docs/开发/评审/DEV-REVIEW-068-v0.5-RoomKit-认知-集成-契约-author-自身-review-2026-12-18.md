@@ -1,10 +1,10 @@
 # DEV-REVIEW-068-V0.5 — Author Self-Review
 
-- Target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md
+- Target: result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md
 - Review date: 2026-12-18
 - Independence: NOT INDEPENDENT — candidate author review
 - Verdict: PASS WITH CONDITIONS — suitable for independent review only
-- Owner scope amendment: docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md
+- Owner scope amendment: result/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md
 
 ## 1. Scope and source baseline
 

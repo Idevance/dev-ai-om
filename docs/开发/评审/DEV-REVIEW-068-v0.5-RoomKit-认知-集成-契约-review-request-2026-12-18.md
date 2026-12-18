@@ -2,8 +2,8 @@
 
 - Review ID: DEV-REVIEW-068-V0.5-IND
 - Parent Task: DEV-TASK-068
-- Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md
-- Owner decision: docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md
+- Exact target: result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md
+- Owner decision: result/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md
 - Status: UPDATED FOR OWNER-DIRECTED SIMPLIFIED R1 — independent re-reviewer not yet assigned
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
 

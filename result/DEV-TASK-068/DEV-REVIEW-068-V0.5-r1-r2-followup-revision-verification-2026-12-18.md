@@ -3,7 +3,7 @@
 - Date: 2026-12-18
 - Parent: DEV-TASK-068
 - Authorization: Owner's "go" to close the two remaining documentation findings from the targeted review — WP-0 documentation-only in Idevance/dev-ai-om
-- Candidate: `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md`
+- Candidate: `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md`
 - Candidate blob before: `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31`
 - Candidate blob after: `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704`
 - Candidate revision commit: `625b3cfb7ca4e94bbbab82b41f97c9c15b83f77f`

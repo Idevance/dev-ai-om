@@ -3,7 +3,7 @@
 - Date: 2026-12-18
 - Parent: DEV-TASK-068; related results: [DEV-REVIEW-068-V0.5-IND](DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md), [C1–C7/C8 amendment verification](DEV-REVIEW-068-V0.5-amendment-verification-2026-12-18.md)
 - Authorization: Owner-directed R1/R2 targeted revision dispatch (2026-12-18) — precision fixes only to the applied C1/C6 amendment text; WP-0 documentation-only in Idevance/dev-ai-om
-- Amended target: `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md`
+- Amended target: `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md`
 - Blob before: `0a93f3803bec864a609d535bc8a840ae593cd6af` (post-C1–C7 amendment state)
 - Blob after: `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31` (R1/R2 revision, verified via `git rev-parse main:<path>` at commit `60f5403`)
 - Source baseline unchanged: `Idevance/congition@ade66d5584856921bcddedcc451f46615bea211a`; no congition change.

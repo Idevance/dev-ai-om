@@ -4,7 +4,7 @@
 - Authorization: **Not Authorized** — inactive until Domain Object / WorkPackage model adjustment is accepted and the Owner explicitly reactivates this Task
 - Last Updated: `2026-12-09`
 - Execution Links: None — implementation has not been activated; linked PRs are historical/proposal provenance only
-- Goal: [DEV-GOAL-001](../goals/DEV-GOAL-001-ai-pm-self-development.md)
+- Goal: [DEV-GOAL-001](../目标/DEV-目标-001-AI-PM-自身-开发.md)
 - Type: DESIGN + IMPLEMENTATION + VALIDATION
 - Priority: P1
 - Owner: AI-PM development Goal Owner
@@ -13,7 +13,7 @@
 - Related Domain adjustment: [DEV-TASK-027 domain-object audit PR #27](https://github.com/Idevance/dev-ai-om/pull/27) — its WorkPackage / WorkObjectEntry / Requirement / Milestone reconciliation must be completed and incorporated into the mainline before this Task is activated.
 - Prior design/evidence proposal: [PR #29](https://github.com/Idevance/dev-ai-om/pull/29) — branch-only material; not an approved mainline specification.
 - Source evidence baseline inspected: `Idevance/ai-pm` master `3354921c992171343e7c285043942ee856327588` (2026-12-08). Re-audit the exact source HEAD when activated.
-- Cognition context loaded: `dev-ai-om/main` — `docs/cognition/README.md`, `loading-policy.md`, `kb.md`, `product-cognition.md`, `project-cognition.md`; source revisions recorded in the execution conversation. These documents are currently Proposed/baseline status and must not be represented as formally approved domain decisions.
+- Cognition context loaded: `dev-ai-om/main` — `result/认知/README.md`, `加载-策略.md`, `KB.md`, `产品-认知.md`, `project-认知.md`; source revisions recorded in the execution conversation. These documents are currently Proposed/baseline status and must not be represented as formally approved domain decisions.
 
 ## 1. Objective
 

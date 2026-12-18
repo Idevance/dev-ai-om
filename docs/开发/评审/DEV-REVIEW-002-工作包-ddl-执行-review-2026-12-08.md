@@ -2,9 +2,9 @@
 
 - Review date: 2026-12-08
 - Review type: read-only executable-DDL / PostgreSQL integrity review
-- Reviewed design: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md)
-- Domain authority: [DEV-DECISION-003 §17 — Domain Model V1.0](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md#17-owner-decision--domain-model-v10-baseline-confirmed-2026-12-08)
-- Prior specification review: [DEV-REVIEW-001](DEV-REVIEW-001-workpackage-persistence-spec-2026-12-08.md)
+- Reviewed design: [DEV-PLAN-002 — WorkPackage Persistence and Migration Specification V1.1](../计划/DEV-计划-002-工作包-持久化-迁移-规格-v1.md)
+- Domain authority: [DEV-DECISION-003 §17 — Domain Model V1.0](../决策/DEV-决策-003-需求-工作项-里程碑-模型.md#17-owner-decision--domain-model-v10-baseline-confirmed-2026-12-08)
+- Prior specification review: [DEV-REVIEW-001](DEV-REVIEW-001-工作包-持久化-规格-2026-12-08.md)
 - Source repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
 - Exact source baseline: [`1e85c77d75cf145838f1068f3c1850fe07261f3d`](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d) (`master`)
 - Source tree: `80bde5890d476e05685a0ca53e7c1a3a454558a2`
@@ -39,8 +39,8 @@ The latest `dev-ai-om/main` HEAD at review start was `08d327910bbfb5939d1f48afab
 Read from `dev-ai-om/main`:
 
 - `AGENTS.md` — repository authority, cognition-first loading, mainline-only workflow, approval boundary.
-- `docs/governance/feature-development-workflow.md`.
-- `docs/cognition/README.md`, `loading-policy.md`, `kb.md`, `project-cognition.md`, `product-cognition.md`, and `authoring-standard.md`.
+- `result/治理/feature-开发-workflow.md`.
+- `result/认知/README.md`, `加载-策略.md`, `KB.md`, `project-认知.md`, `产品-认知.md`, and `编写-规范.md`.
 - DEV-PLAN-002 V1.1, DEV-DECISION-003 §17–22, DEV-REVIEW-001, and the Plans/Reviews indexes.
 
 Cognition context establishes the boundaries relevant to this review:

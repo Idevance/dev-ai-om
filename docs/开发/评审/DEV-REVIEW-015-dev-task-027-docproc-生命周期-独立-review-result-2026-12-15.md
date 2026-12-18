@@ -2,9 +2,9 @@
 
 - Date: 2026-12-15
 - Review type: **Independent adversarial source/migration/test-source re-validation (read-only)**
-- Subject: [DEV-REVIEW-015 §46 request](DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md) §46, reviewing [DEV-TASK-027 Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) (dev-ai-om blob `d2a4a6bddb4a9ddeed04d2a569a781bde7e95e12`, introduced at `65a0e41`)
+- Subject: [DEV-REVIEW-015 §46 request](DEV-REVIEW-015-dev-task-027-领域-审计-独立-review-request-2026-12-09.md) §46, reviewing [DEV-TASK-027 Document Processing Lifecycle / Worker / KB Handoff Audit](../../能力/审计/DEV-TASK-027-文档-处理-生命周期-审计-2026-12-14.md) (dev-ai-om blob `d2a4a6bddb4a9ddeed04d2a569a781bde7e95e12`, introduced at `65a0e41`)
 - Pinned AI-PM source baseline: `44bd2be64838032f409708d817d80c7959c0ded3`
-- Cognition loading: `docs/cognition/README.md` + `docs/cognition/loading-policy.md` read; KB / ProjC / PC indexes acknowledged. Objects consulted for this task: DEV-TASK-027 audit under review + §46 request package. No domain object was silently substituted; no other PC/ProjC object was required by the §46 scope.
+- Cognition loading: `result/认知/README.md` + `result/认知/加载-策略.md` read; KB / ProjC / PC indexes acknowledged. Objects consulted for this task: DEV-TASK-027 audit under review + §46 request package. No domain object was silently substituted; no other PC/ProjC object was required by the §46 scope.
 - Source actually consulted: dev-ai-om @ `f5df94002c73f565819bcc2c40eeccceab988dc2` (= origin/main at review start; includes `6d5a128` which already fixed the §45/§46 scope-label typos in the request package); ai-pm blobs listed in §1.
 - Tests / services / database: **NOT EXECUTED**. Test source and migration DDL only. No implementation repository modified; no Task state changed; no remediation authorized.
 - Verdict semantics: **PASS** = original claim independently confirmed from source; **PARTIAL** = confirmed with material calibration; **FAIL** = refuted; **NOT VERIFIED** = requires runtime.

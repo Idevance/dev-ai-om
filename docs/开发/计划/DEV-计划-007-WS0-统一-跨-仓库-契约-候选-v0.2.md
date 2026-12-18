@@ -1,12 +1,12 @@
 # WS-0 统一跨仓库逻辑契约候选 V0.2
 
 - Date: 2026-12-13
-- Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
-- Governing Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
-- Design baseline: [DEV-TASK-014 V1.3.1](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md)（Owner 批准精确 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`；当前文件 blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`，其规范性段落与批准文本逐字节一致，差异仅为状态行与 Owner disposition 记录——该一致性由 [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) 以 `git diff` 独立核对）
-- Bounded revision of: [V0.1 candidate](./DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md)（精确 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`，保持不动）
-- Independent review: [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) blob `42bd0356927a02289b2ad8a17cc1298d1ad4bea7` — verdict **CHANGES_REQUIRED (bounded)**，Owner disposition **ACCEPT WITH CHANGES**（2026-12-13）；本 V0.2 是该裁定的落实，UC-1…UC-12 全部采纳、无驳回项（见 §14 对照表）
-- Evidence baseline: [WS-0 Cross-Repository Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-计划-007-运行器-清理-实施-分解.md)
+- Governing Owner decisions: [DEV-DECISION-PACKAGE-006](../决策/DEV-决策-包-006-工作区-生命周期-与-清理.md), [DEV-DECISION-PACKAGE-007](../决策/DEV-决策-包-007-ws0-负责人-解析.md)
+- Design baseline: [DEV-TASK-014 V1.3.1](../../设计/运行器-清理-授权-PROTOCOL-设计-V1.3.1.md)（Owner 批准精确 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`；当前文件 blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`，其规范性段落与批准文本逐字节一致，差异仅为状态行与 Owner disposition 记录——该一致性由 [DEV-REVIEW-024](../评审/DEV-REVIEW-024-ws0-统一-契约-v0-1-独立-review.md) 以 `git diff` 独立核对）
+- Bounded revision of: [V0.1 candidate](./DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.1.md)（精确 blob `abb8e00d81f37f1bb9d2e69efb447532514f082e`，保持不动）
+- Independent review: [DEV-REVIEW-024](../评审/DEV-REVIEW-024-ws0-统一-契约-v0-1-独立-review.md) blob `42bd0356927a02289b2ad8a17cc1298d1ad4bea7` — verdict **CHANGES_REQUIRED (bounded)**，Owner disposition **ACCEPT WITH CHANGES**（2026-12-13）；本 V0.2 是该裁定的落实，UC-1…UC-12 全部采纳、无驳回项（见 §14 对照表）
+- Evidence baseline: [WS-0 Cross-Repository Evidence Baseline](./DEV-计划-007-WS0-跨-仓库-契约-证据-基线.md)
 - Status: **Proposed logical contract candidate · Pending DEV-REVIEW-024 follow-up review, then unified Owner confirmation · Not protocol-frozen**
 - Authorization: Documentation and read-only contract reconciliation only. No wire/API/schema freeze, implementation, migration, tests, host operations, destructive tests, physical cleanup, merge, release or deployment.
 
@@ -385,7 +385,7 @@ This confirmation is a design/contract decision only. It does not freeze the wir
 - `DEV-TASK-014 V1.3.1`：Owner 批准精确 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`；当前文件 blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`。**披露（证据边界）：** 本控制会话在 V0.2 撰写中对 V1.3.1 规范性内容（§A.1、§A.2.6、§L.1、§O.2/O.3、§U、§V、§Y.7/§Y.9、场景 62/63/67）的引用依据是 DEV-REVIEW-024 中经其独立核对（`git diff` 对 blob `f96b8b4f…` 与批准 blob `f9b794ee…`）的逐字引文；本会话未在撰写期间重读 V1.3.1 全文。**因此 V0.2 的超集完备性必须由 DEV-REVIEW-024 跟进复核直接对照 V1.3.1 当前 blob `f96b8b4f…` 逐条验证，不得仅凭本文件的引文。**
 - `DEV-DECISION-PACKAGE-006` blob `438c6f0a5753054a3fe97d01255a298225003c4b`（Owner-approved lifecycle decisions）
 - `DEV-DECISION-PACKAGE-007` blob `f4e428aab7c4ad04cda111889d13c4601ae766bb`
-- Governance/cognition entry points (`AGENTS.md`, `docs/cognition/README.md`, `docs/cognition/loading-policy.md`) consulted at their main `7c152b54` versions.
+- Governance/cognition entry points (`AGENTS.md`, `result/认知/README.md`, `result/认知/加载-策略.md`) consulted at their main `7c152b54` versions.
 
 ### Current implementation repositories
 
@@ -401,7 +401,7 @@ Unchanged from V0.1 §12 — the same inspected-source evidence table applies (a
 ## 13. Change history
 
 - V0.1 — 2026-12-13: First consolidated logical contract candidate prepared from Owner-approved OR decisions, V1.3.1 and DEV-REVIEW-023. No wire format or implementation was frozen.
-- V0.2 — 2026-12-13: Bounded revision per [DEV-REVIEW-024](../reviews/DEV-REVIEW-024-ws0-unified-contract-v0-1-independent-review.md) CHANGES_REQUIRED and Owner disposition ACCEPT WITH CHANGES on exact V0.1 blob `abb8e00d…`. All twelve findings (UC-1…UC-12) incorporated; none rejected. Added the §1.2 normative priority and superset clause; restored the two missing §A.1 consume checks; adopted §O.2/§L.1 reservation/issuance semantics; renamed the identity message family to approved §V/§U.4 names with one disclosed new name; aligned reconciliation criteria/procedure/names with §U; restored the pre-destruction local re-check; defined SEM-relay producer trust, stream partition/seal/replay rules and the AI-PM producer/inbox sequence; added R-14 freshness refusal, the new-resource/new-generation criterion and the unregistered-resource rule; extended the identity table. No authority split, V1-scope or §10-gate weakening; gates expanded (R-14, relay authentication) rather than merged.
+- V0.2 — 2026-12-13: Bounded revision per [DEV-REVIEW-024](../评审/DEV-REVIEW-024-ws0-统一-契约-v0-1-独立-review.md) CHANGES_REQUIRED and Owner disposition ACCEPT WITH CHANGES on exact V0.1 blob `abb8e00d…`. All twelve findings (UC-1…UC-12) incorporated; none rejected. Added the §1.2 normative priority and superset clause; restored the two missing §A.1 consume checks; adopted §O.2/§L.1 reservation/issuance semantics; renamed the identity message family to approved §V/§U.4 names with one disclosed new name; aligned reconciliation criteria/procedure/names with §U; restored the pre-destruction local re-check; defined SEM-relay producer trust, stream partition/seal/replay rules and the AI-PM producer/inbox sequence; added R-14 freshness refusal, the new-resource/new-generation criterion and the unregistered-resource rule; extended the identity table. No authority split, V1-scope or §10-gate weakening; gates expanded (R-14, relay authentication) rather than merged.
 
 ## 14. V0.1 → V0.2 revision notes — finding → section mapping
 

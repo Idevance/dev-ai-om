@@ -3,10 +3,10 @@
 - Date: 2026-12-12
 - Review type: Independent architecture / security / cross-platform filesystem / data-preservation design review
 - Reviewer qualification: **LLM independent technical reviewer per the Idevance organization model; advisory only; no final approval authority.** This is not an Owner approval and not a coordinating-assistant review.
-- Target: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md`
+- Target: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.3.md`
 - Exact reviewed blob: `0457035547eb1eb467f00037e578c51ccef5aefc` at dev-ai-om main `ddca36d85c4869e1e31759c5f3f77000f4588f83` (identical to the blob reviewed by DEV-REVIEW-022; working-tree content verified via `git ls-files -s`)
 - Inputs consulted:
-  - Cognition indexes: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`
+  - Cognition indexes: `result/认知/README.md`, `result/认知/加载-策略.md`
   - Review chain: DEV-REVIEW-017 (F-1…F-6), DEV-REVIEW-018 (F-7…F-9), DEV-REVIEW-020 (F-10/F-11), DEV-REVIEW-021 (V1.3 blob verification PASS), DEV-REVIEW-022 (cross-document consistency PASS)
   - Decision baselines: DEV-DECISION-PACKAGE-006 (D13-1…D13-6, D14-1…D14-7, Owner-approved), DEV-DECISION-PACKAGE-007 (OR-01…OR-09, Owner-approved; contract-owner ratification pending)
   - Integration baselines: WS-0 Cross-Repository Contract and Evidence Baseline; WS-0 Owner Resolution Package; DEV-PLAN-007 decomposition
