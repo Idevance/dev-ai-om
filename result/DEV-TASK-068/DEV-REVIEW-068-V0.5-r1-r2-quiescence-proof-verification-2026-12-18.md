@@ -1,3 +1,5 @@
+> **Superseded — 2026-12-18 Owner direction:** This report verifies a quiescence-proof design that the Owner subsequently rejected as unnecessarily complex. Its `WriterQuiesced` / finalization-guard / generation / watermark content is historical only and is not part of the current V1 candidate or current independent-review scope. See the current Candidate V0.5 blob `9540faf26009915649afd211cd3061dc45baf76d` and DEV-TASK-068 §19. This report remains fixer-side evidence only, not independent review or Owner acceptance.
+
 # DEV-REVIEW-068 V0.5 — R1 Orderly-Quiescence Proof Verification
 
 - Date: 2026-12-18
