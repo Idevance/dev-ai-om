@@ -3,13 +3,13 @@
 - Task ID: `DEV-TASK-076`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
-- Status: **Ready**
+- Status: **In Review**（实现完成，PR ai-pm#69 待 CI/Owner 验收合并）
 - Authorization: **Authorized** — Owner"按推荐执行"（DEV-决策-010）；排期在 DEV-TASK-075 之后
-- Last Updated: `2026-12-18`
+- Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 未开始；分支与基线开工时登记
+- Execution Links: [ai-pm PR #69](https://github.com/Idevance/ai-pm/pull/69)（分支 `feat/traceability-076`，基线 master `c878e013`）；提交 `6ca4d18e`（增量 1）/ `50532fbb`（增量 2）/ `5090738e`（增量 3）
 - Related design: [标准级追溯与覆盖检查设计 V1](../../设计/标准级追溯-与-覆盖-检查-设计-V1-2026-12-18.md)（Owner 已接受，blob `54e84b91`）；DEV-决策-010
-- Source baseline: `Idevance/ai-pm` `origin/master`（开工时以当时 HEAD 核对）
+- Source baseline: `Idevance/ai-pm` `origin/master` `c878e013`（075 squash 合并后）
 
 ## 1. Objective
 
@@ -46,3 +46,9 @@
 ## 7. Status log
 
 - 2026-12-18: Created as **Ready / Authorized**（DEV-决策-010）。
+- 2026-12-19: 实现完成（三增量，PR ai-pm#69）→ **In Review**。实现要点与残余如下（§5 风险的定案）：
+  - **增量 1（`6ca4d18e`）**：迁移 0072——三张类型化指向表（`wp_criterion_upstream_ref` 钉确切需求修订、`wp_criterion_decomposition_ref` 需活分解边、`task_criterion_delivery_ref` 限主 WP）+ `task_acceptance_criterion` 加 supportive/supportive_reason；部分唯一一律 `CREATE UNIQUE INDEX`。服务 `work_package_traceability.rs`：TR5 保存校验（拒绝即不入库；上游指向校验 approved 修订 + AC 键活在修订 content.items）、交付状态三态读模型（delivered = 有交付指向 **且** 未失效证据，§4.3）、TR1/TR2 报告、主 WP 重指派失配复查。
+  - **增量 2（`50532fbb`）**：TR3 ready 单点执法——命令通道 `apply_task_transition`（E2 红线之后、Completed 闸同型）与 UI 直写 `pm_write::update_task` 两个 ready 入口同检；交付类判定 = **有主 WorkPackage 归属**（§5 风险项定案：DEV-计划-002 §4.8 的 task_type 分类未在 ai-pm 代码实现，无主 WP 的 Task 不在交付链上，交付指向对其结构上不可能）。TR2 阻止面挂 `submit_plan_revision`；TR1 报告随提交审计（`task_plan.submitted` payload.tr1_report）呈现。`mark_criterion_supportive`：支撑性必填理由。
+  - **增量 3（`5090738e`）**：§6 影响清单——两修订条目闭包（条目 JSONB 整体不等为相等判定，保守口径；引用闭包一层；新增/删除计内容变化）→ 沿指向下行（交付 Task/分解子判据/证据数/最新评估判定/按证据身份元组匹配的 Milestone 验收引用）→ 每行含待决定列恒空。按编号查交付（钉住修订 + 交付 Task + 证据集合）。REST `pm_traceability.rs`：指向保存 ×3 + supportive + 覆盖读模型/TR1/TR2/影响/查交付/失配报告共 6 读，全部 §26 `require_project_visible`，无新审批闸。
+  - **TR2 阻止作用域残余（如实记录）**：计划修订内容尚未携带类型化指向（072 §7 任务书"指向"列未实现），阻止作用域 = 本计划物化任务回链的主 WP；首次提交（物化前）无可查对象如实放行——与 072 F-01/U-6 同类残余，由覆盖读模型 + ready 点 TR3 承载，待计划契约扩展增量补齐。TR4（结果形式）不在此任务范围（载体=结果回收记录，DEV-计划-009 Phase F 既有机制，Phase F 第 8 步即 077 缺陷分流入口）。
+  - **测试证据（本地，DATABASE_URL=aipm@16433）**：pm-application 733/0（追溯集成 7 例：TR5 拒绝/通过、交付三态、TR1/TR2、TR3 门禁+支撑性、TR2 计划阻止+TR1 审计、§6 影响清单+查交付）；pm-api 231 过 / 2 败——org_model_phase1 team/product FK 级联两例为基线既有失败（075 CI 时已在案），与本变更无关；rustfmt 按 CI 配置绿；REST e2e `pm_work_traceability` 1/1。
