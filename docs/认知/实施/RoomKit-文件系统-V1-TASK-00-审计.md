@@ -48,13 +48,13 @@
 ## 执行提示
 
 ~~~text
-你正在实现 Idevance Cognition。仅执行 RoomKit Filesystem V1 Task 00 — Repository and Upstream Audit（仓库与上游审计）。
+你正在实现 Idevance Cognition。仅执行 RoomKit 文件系统 V1 Task 00——仓库与上游审计。
 
 首先阅读 AGENTS.md，然后阅读任务书中链接的中央架构基线和 KB V1 基线。检查真实仓库和真实的 RoomKit Tools 上游源码/软件包。不得假设仓库已经有 Rust 代码，也不得在未经核实前假设 RoomKit 具备任何能力。
 
 这是一个仅限审计的任务。不得修改生产文件、创建清单、添加依赖或开始实现。核实精确的 crate/版本/commit、许可证、API、Workspace 语义、revision 行为、路径安全、符号链接/硬链接/特殊文件行为、原子写入以及有界读取/搜索能力。区分上游保证与适配器职责。
 
-返回完整的需求到能力映射表、阻塞项、最小文件/模块计划、精确命令和证据，并明确建议 Task 01 可以 GO 还是应 BLOCKED。如果 RoomKit 无法安全满足强制要求，应停止并说明原因；不得悄悄替换为其他库。
+返回完整的需求到能力映射表、阻塞项、最小文件/模块计划、精确命令和证据，并明确建议 Task 01 可以继续（GO）还是应阻塞（BLOCKED）。如果 RoomKit 无法安全满足强制要求，应停止并说明原因；不得悄悄替换为其他库。
 
 完成 Task 00 后立即停止。不得执行后续任务书。
 ~~~
