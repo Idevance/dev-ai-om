@@ -10,7 +10,7 @@
 - Priority: P2 (maintainability / developer workflow)
 - Created: 2026-12-08
 - Owning repository: `Idevance/ai-pm`
-- Related ADR: [ADR-IDE-001 — AI-PM Repository, SDK and Frontend Boundaries](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/smark-pm-architecture-decisions/ADR-IDE-001-ai-pm-repository-boundaries-v1.0.md)
+- Related ADR: [ADR-IDE-001 — AI-PM Repository, SDK and Frontend Boundaries](https://github.com/Idevance/ai-pm/blob/master/result/架构/smark-pm-architecture-decisions/ADR-IDE-001-ai-pm-repository-boundaries-v1.0.md)
 - Related upstream: [SEM PR #36](https://github.com/Idevance/sem/pull/36) (merged), [AI-PM PR #53](https://github.com/Idevance/ai-pm/pull/53) (merged)
 
 ## 1. Objective

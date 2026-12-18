@@ -5,7 +5,7 @@
 - Consumer: AI-PM Frontend (Idevance/ai-pm-frontend), MCP Gateway and explicitly authorized platform integrations
 - Implementation source: https://github.com/Idevance/ai-pm
 - Frontend boundary: https://github.com/Idevance/ai-pm-frontend/blob/main/README.md
-- Related upstream inventory: https://github.com/Idevance/mcp/blob/main/docs/architecture/smark-mcp-upstream-contracts-v1.md
+- Related upstream inventory: https://github.com/Idevance/mcp/blob/main/result/架构/smark-mcp-upstream-contracts-v1.md
 
 ## 1. Ownership
 

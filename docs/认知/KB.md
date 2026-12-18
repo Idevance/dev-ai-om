@@ -4,7 +4,7 @@
 - Canonical implementation domain: `kb.*`
 - Source baseline: [AI-PM current source](https://github.com/Idevance/ai-pm/tree/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 
-> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
 
 ## Purpose
 
@@ -34,7 +34,7 @@ The original KB direction was influenced by **llm_wiki**. The historical AI-PM d
 4. **Version history was a deliberate differentiator:** the design explicitly rejected flattening successive versions of policies/instructions into one wiki page. A stable document/family identity and append-only revisions preserve superseded history; ordinary current retrieval should prioritize the current published revision, while historical retrieval must remain possible when requested.
 5. **Structured cognition remains separate:** KB retains sources, extracted documents and reusable memory; product meaning and technical project facts are proposed into PC and ProjC respectively, each under its own lifecycle and authority.
 
-Historical reference: AI-PM `docs/architecture/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md` (2026-11-09; recorded as a selection/decision draft, not proof that every proposed operation was implemented). The design's intended mapping was Original Sources → `kb.source`, extracted/wiki-like content → `kb.document_revision`, structured knowledge → `kb.memory` and governed PC/ProjC candidates. It also called for an index/catalog view and lint operations; current code evidence does not establish that the full llm_wiki-style ingest/index/lint loop or a complete Wiki page/catalog workflow is operational.
+Historical reference: AI-PM `result/架构/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md` (2026-11-09; recorded as a selection/decision draft, not proof that every proposed operation was implemented). The design's intended mapping was Original Sources → `kb.source`, extracted/wiki-like content → `kb.document_revision`, structured knowledge → `kb.memory` and governed PC/ProjC candidates. It also called for an index/catalog view and lint operations; current code evidence does not establish that the full llm_wiki-style ingest/index/lint loop or a complete Wiki page/catalog workflow is operational.
 
 ### What changed in implementation
 
@@ -98,7 +98,7 @@ The governing rule is **AI may prepare candidate knowledge; it may not make it f
 - Retrieval must exclude drafts from formal answers unless a separately authorized draft-inspection mode explicitly says otherwise.
 - Evidence must retain domain, object identity, revision, authority status and provenance.
 
-The code/domain audit records the KB document confirmation path and memory review path as human-gated. The target Team-wide rule above supersedes the current Project-member-only confirmation gate, but does not change runtime behavior. See the [domain-model audit](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/audit/ia-2026-11-16/P3-D04-01-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E6%8A%A5-v1.1.md).
+The code/domain audit records the KB document confirmation path and memory review path as human-gated. The target Team-wide rule above supersedes the current Project-member-only confirmation gate, but does not change runtime behavior. See the [domain-model audit](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/result/审计/ia-2026-11-16/P3-D04-01-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E7%8E%B0%E7%8A%B6%E8%B0%83%E6%9F%A5%E6%8A%A5-v1.1.md).
 
 ## Ownership scope: target vs observed implementation
 
@@ -122,9 +122,9 @@ The unified Retrieval design covers:
 The implementation taskbook records completed work packages and later gated capabilities. The current documentation baseline must not imply that every retrieval channel is active: vector/embedding and other explicitly gated work remain gated until source, migrations and CI prove otherwise.
 
 Canonical design references:
-- [Cognition Retrieval Architecture Baseline V1](../architecture/COGNITION-RETRIEVAL-ARCHITECTURE-BASELINE-V1.md) — central project-level retrieval contract across PC, KB and S02.
-- [PC / KB retrieval technical design baseline](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md) — source design and implementation detail; remains preserved locally.
-- [Unified retrieval implementation taskbook](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md) — source-level WP, code and test detail; re-verify against current code before implementation.
+- [Cognition Retrieval Architecture Baseline V1](../architecture/认知-检索-架构-基线-V1.md) — central project-level retrieval contract across PC, KB and S02.
+- [PC / KB retrieval technical design baseline](https://github.com/Idevance/ai-pm/blob/master/result/架构/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md) — source design and implementation detail; remains preserved locally.
+- [Unified retrieval implementation taskbook](https://github.com/Idevance/ai-pm/blob/master/result/架构/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md) — source-level WP, code and test detail; re-verify against current code before implementation.
 
 ## Current capability status
 
@@ -149,14 +149,14 @@ Canonical design references:
 
 ## Team-wide access target
 
-Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL.
+Under [Idevance AI Knowledge and Access Baseline V1.1](../designs/Idevance-AI-知识-与-访问-基线-V1.md), KB is Team-shared knowledge. Any active human Team Member can read and collaborate on KB assets owned by that Team, without Project Member grants. Project associations identify usage/context and provenance, not an ACL.
 
 **Implemented access path (2026-12-09):** KB Document/Memory visibility and confirmation follow the bound Project's owning Team (`CallerScope` predicates + unified governance gate on `feat/team-wide-collaboration-greenfield`). The *storage* migration — Team-owned Source/Document/Memory with optional Project associations — remains a designed target, not an implemented schema; do not describe it as available. Keep draft/published authority states, revision immutability, evidence provenance, CAS and human confirmation safeguards.
 
 
 ## Markdown/Git storage topology
 
-The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-MARKDOWN-GIT-STORAGE-TOPOLOGY-V1.md). Memory freshness, source-change invalidation, refresh and cross-domain context assembly are specified separately in [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
+The next-stage storage and Front Matter proposal is maintained in [KB Markdown + Git Storage Topology and Front Matter Design V1](../designs/KB-Markdown-Git-存储-拓扑-V1.md). Memory freshness, source-change invalidation, refresh and cross-domain context assembly are specified separately in [KB Memory Freshness and Context Assembly Design V1](../designs/KB-记忆-新鲜度-与-上下文-组装-V1.md). It treats a Team-owned logical KB corpus as the stable abstraction, evaluates repository-per-Team as a provisional physical option, and keeps repository sharding, final Front Matter fields, publication protocol and projection recovery open pending evidence. The proposal is not an implementation authorization or a frozen architecture decision.
 
 
 ## Memory semantics: working context, not a second knowledge authority
@@ -209,18 +209,18 @@ A Current Published Memory can be Stale or Unknown if its supporting Task/Delive
 
 Prefer event-driven invalidation through typed evidence dependencies, with on-demand version checks and periodic reconciliation as fallbacks. A stale marker does not edit a Memory or publish a replacement. Refresh creates a candidate revision only when useful content materially changes; the existing human confirmation/publication gate remains mandatory. No universal TTL is selected.
 
-See [KB Memory Freshness and Context Assembly Design V1](../designs/KB-MEMORY-FRESHNESS-AND-CONTEXT-ASSEMBLY-V1.md) for the proposed source reference contract, freshness evaluation, refresh sequence, authorization-first context assembly and failure behavior.
+See [KB Memory Freshness and Context Assembly Design V1](../designs/KB-记忆-新鲜度-与-上下文-组装-V1.md) for the proposed source reference contract, freshness evaluation, refresh sequence, authorization-first context assembly and failure behavior.
 
 ### Freshness source contract audit
 
-The source-level contract matrix is recorded in [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-MEMORY-FRESHNESS-SOURCE-CONTRACT-AUDIT-2026-12-09.md). Key rule: current-context correctness comes from direct reads of each owning domain's source token; Outbox events are only early invalidation hints where producer, payload and consumer coverage is proven.
+The source-level contract matrix is recorded in [KB Memory Freshness Source Contract Audit — 2026-12-09](../capabilities/audits/KB-记忆-新鲜度-来源-契约-审计-2026-12-09.md). Key rule: current-context correctness comes from direct reads of each owning domain's source token; Outbox events are only early invalidation hints where producer, payload and consumer coverage is proven.
 
 The audit also records implementation gaps that must not be mistaken for completed capabilities: current KB Memory still uses the legacy six-value taxonomy and Project scope, its body is PostgreSQL-backed, PC is project-scoped in the inspected implementation, and cross-domain reference resolution remains partial. These gaps do not change the approved conceptual direction; they require separately authorized implementation work.
 
 
 ## Reusable execution architecture knowledge
 
-The responsibility boundary for external Task execution is recorded in [Idevance Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). This is a reusable KB architecture record: SEM manages Runner; Runner starts/supervises Harness; Harness obtains Task/context and submits results through MCP; MCP decides whether a result submission is accepted under the AI-PM Delivery contract. Keep process exit, accepted Delivery submission and human review/acceptance as distinct facts. PC owns the product meaning and ProjC owns AI-PM's implementation-specific technical evidence; KB preserves the cross-product explanation and provenance.
+The responsibility boundary for external Task execution is recorded in [Idevance Execution Boundary: SEM, Runner, Harness and MCP](执行-边界-SEM-运行器-执行框架-MCP.md). This is a reusable KB architecture record: SEM manages Runner; Runner starts/supervises Harness; Harness obtains Task/context and submits results through MCP; MCP decides whether a result submission is accepted under the AI-PM Delivery contract. Keep process exit, accepted Delivery submission and human review/acceptance as distinct facts. PC owns the product meaning and ProjC owns AI-PM's implementation-specific technical evidence; KB preserves the cross-product explanation and provenance.
 
 ## MCP caller identity and human-decision channel
 

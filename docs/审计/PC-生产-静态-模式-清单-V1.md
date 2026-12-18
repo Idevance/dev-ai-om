@@ -5,12 +5,12 @@
 - Prepared: 2026-12-08
 - Target architecture: Product-scoped PC (`product_id`); ProjC remains Project-scoped (`project_id`)
 - AI-PM source baseline: `1e85c77d75cf145838f1068f3c1850fe07261f3d`
-- Parent: [PC-PROD Legacy Migration Plan V1](../designs/PC-PROD-LEGACY-MIGRATION-PLAN-V1.md)
-- Related: [Product-scoped PC Data Model V1](../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
+- Parent: [PC-PROD Legacy Migration Plan V1](../designs/PC-生产-遗留-迁移-计划-V1.md)
+- Related: [Product-scoped PC Data Model V1](../designs/产品-范围限定-PC-数据-模型-V1.md)
 
 > **Authorization boundary:** This is a static review of repository migrations, design DDL, source references and dated audit artifacts only. No database was queried. It authorizes no runtime inventory, export, DDL/DML, backfill, migration, dual-write, deployment, publication or cutover. PC-01A §6.7 remains effective until separately superseded by the Owner.
 
-Related detailed mapping: [PC-PROD Table Migration Mapping V1](PC-PROD-TABLE-MIGRATION-MAPPING-V1.md) — per-table disposition, all 39 PC-internal FK edges, external FK families, and target constraint/trigger requirements.
+Related detailed mapping: [PC-PROD Table Migration Mapping V1](PC-生产-数据表-迁移-映射-V1.md) — per-table disposition, all 39 PC-internal FK edges, external FK families, and target constraint/trigger requirements.
 
 ## 1. Executive findings
 
@@ -27,14 +27,14 @@ Related detailed mapping: [PC-PROD Table Migration Mapping V1](PC-PROD-TABLE-MIG
 Reviewed at AI-PM commit `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 
 - `migrations/0001_baseline.sql` — terminal schema snapshot produced by the 2026-11-09 squash of the old migration chain 0001–0065 (schema/data dump equivalence was recorded as zero diff); the post-squash migration chain starts again at 0002.
-- `docs/reference/ai-pm-migration-ledger.md` — authority for the squash boundary and post-baseline migration numbering.
+- `result/reference/ai-pm-migration-ledger.md` — authority for the squash boundary and post-baseline migration numbering.
 - `migrations/0007_relationship_owner_domain_seeds.sql` — post-baseline addition of `owner_domain` to `pc.relationship_type`, constrained to `pc|kb`.
 - `migrations/0009_pc_revision_fts.sql` — post-baseline derived PostgreSQL full-text search column/index and document-revision guard replacement.
 - `migrations/0029_cognition_revision_no_unique.sql`, `0031_proposal_expire_columns.sql`, `0032_write_operation_request_fingerprint.sql`, `0033_pc_propose_identity_command.sql`, `0034_proposal_transition_guard.sql` — post-baseline PC constraint/state/ledger evolution.
-- `docs/acceptance/kp1-pc01b-acceptance-record-v1.md` and `crates/pm-infrastructure/tests/migration_0064.rs` — evidence that the historical PC formal-model migration was absorbed into the baseline and its DDL assertions remain in tests.
-- `docs/architecture/product-cognition/pc-01b/` — PC-01B V1.2 logical DDL, isolation matrix, lifecycle, append-only and publication constraints.
-- `docs/audit/kb-analysis-pc-2026-11-15/01_database_inventory.md` and `04_pc_domain_audit.md` — dated schema/runtime audit evidence.
-- `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md` — dated row-count evidence.
+- `result/acceptance/kp1-pc01b-acceptance-record-v1.md` and `crates/pm-infrastructure/tests/migration_0064.rs` — evidence that the historical PC formal-model migration was absorbed into the baseline and its DDL assertions remain in tests.
+- `result/架构/product-cognition/pc-01b/` — PC-01B V1.2 logical DDL, isolation matrix, lifecycle, append-only and publication constraints.
+- `result/审计/kb-analysis-pc-2026-11-15/01_database_inventory.md` and `04_pc_domain_audit.md` — dated schema/runtime audit evidence.
+- `result/审计/four-domain-2026-11-15/00_evidence_baseline.md` — dated row-count evidence.
 - Static code search across PC application services and consumers.
 
 ### 2.1 Post-squash PC DDL changes found

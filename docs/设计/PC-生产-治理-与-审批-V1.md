@@ -3,9 +3,9 @@
 - Status: **Historical Product-member approval rule superseded by Team-wide collaboration baseline; implementation remains pending**
 - Version: V1.0-draft
 - Prepared: 2026-12-08
-- Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
-- Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
-- Migration impact: [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md)
+- Parent: [Idevance Product Cognition Architecture V1](Idevance-产品-认知-架构-V1.md)
+- Related: [Product-scoped PC Data Model V1](产品-范围限定-PC-数据-模型-V1.md)
+- Migration impact: [PC-PROD Legacy Migration Plan V1](PC-生产-遗留-迁移-计划-V1.md)
 - Implementation authority: `Idevance/ai-pm`
 
  > **Decision boundary:** PC-PROD-01 approved Product-scoped PC ownership. Owner initially approved PC-PROD-14A–14C on 2026-12-08. The later Team-wide collaboration baseline supersedes the Product-Member qualification: any active human Team Member of the Product's owning Team may approve/reject and publish ordinary Product PC; one human confirmation is sufficient, and author self-confirmation is allowed. AI/service principals remain barred. Product lifecycle gates remain applicable. This records governance policy only; it does not change authorization code, schema, APIs, approval records or publication behavior.
@@ -56,7 +56,7 @@ Relevant source evidence at `1e85c77d75cf145838f1068f3c1850fe07261f3d`:
 - `crates/pm-application/src/pc/proposal.rs`
 - `crates/pm-application/src/pc/publish.rs`
 - `crates/pm-application/src/approver.rs`
-- `docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md` (Q-PC-08)
+- `result/架构/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md` (Q-PC-08)
 
 ### 2.3 Scope incompatibility
 
@@ -188,7 +188,7 @@ The same Product authority rule applies to Product-level conflict resolution if 
 | PC-PROD-14E | May Product non-members approve? | Any active Team Member qualifies; people outside the owning Team do not. No delegated grant system | **CLOSED by Team-wide baseline 2026-12-08** |
 | PC-PROD-14F | Which Product lifecycle states permit PC draft/submit/approve/publish? | Reuse canonical Product lifecycle; no PC-specific lifecycle | **Design cross-check remains** |
 
-Implementation impact companion: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md), including the ProductCognition/ProjectCognition target collision and Project-to-Product context selection requirement.
+Implementation impact companion: [PC-PROD Consumer Impact Inventory V1](../audit/PC-生产-消费者-影响-清单-V1.md), including the ProductCognition/ProjectCognition target collision and Project-to-Product context selection requirement.
 
 ## 10. Owner decision log
 
@@ -216,7 +216,7 @@ Historical PC-PROD-14A–14C approval is superseded as the target access rule by
 
 ## 12. Owner direction update — Team-wide PC governance
 
-**Target policy accepted 2026-12-08:** The Owner delegated detailed permission design to the recommended low-friction model. The later [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) supersedes the earlier Product-Member-only gate.
+**Target policy accepted 2026-12-08:** The Owner delegated detailed permission design to the recommended low-friction model. The later [Idevance AI Knowledge and Access Baseline V1.1](Idevance-AI-知识-与-访问-基线-V1.md) supersedes the earlier Product-Member-only gate.
 
 - Any active human member of the Product's owning Team may draft, submit, approve/reject and publish ordinary Product PC changes.
 - Product membership is not required for these ordinary PC actions. Product Owner/Member remains useful for Product responsibility and lifecycle semantics, not routine knowledge access.

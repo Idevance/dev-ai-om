@@ -3,7 +3,7 @@
 - Review date: 2026-12-12
 - Scope: documentation/content review of `Idevance/ai-pm` PR #59 at head `2a367635517674813ef0e7016343dc6804690dcc`
 - Base: `master:d01825638e0f21520191ca31239a2a37263ba281`
-- Changed files: 1 — `docs/architecture/smark-pm-architecture-decisions/ADR-IDE-002-frontend-repository-extraction.md`
+- Changed files: 1 — `result/架构/smark-pm-architecture-decisions/ADR-IDE-002-frontend-repository-extraction.md`
 - Review type: coordinator content review against the current ADR-IDE-001, DEV-TASK-053, and Owner-approved scope; this is not a GitHub approval and does not authorize merge.
 
 ## Review findings

@@ -93,11 +93,11 @@ src/views/settings/team/products/ProductsListView.vue
 Dockerfile
 REPOSITORY-BOUNDARY.md
 build/release-guard.test.ts
-docs/architecture/ADR-FE-001-frontend-independent-interaction.md
-docs/architecture/FSR-api-mock-coverage-and-reset-design.md
-docs/architecture/FSR-phase1-current-state-audit.md
-docs/architecture/frontend-simulation-runtime.md
-docs/reports/independent-repository-audit-2026-12-12.md
+result/架构/ADR-FE-001-frontend-independent-interaction.md
+result/架构/FSR-api-mock-coverage-and-reset-design.md
+result/架构/FSR-phase1-current-state-audit.md
+result/架构/frontend-simulation-runtime.md
+result/报告/independent-repository-audit-2026-12-12.md
 e2e/fsr-standalone/connected-isolation.spec.ts
 e2e/fsr-standalone/task-core.spec.ts
 locales/en/fsr.yaml
@@ -145,7 +145,7 @@ src/fsr/views/TaskCoreView.vue
 - Backend PR: https://github.com/Idevance/ai-pm/pull/55
 - Frontend tracker: https://github.com/Idevance/ai-pm-frontend/issues/5
 - Frontend repository: https://github.com/Idevance/ai-pm-frontend
-- Prior TEAM-COLLAB preparation: https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/reports/ai-pm-frontend-team-collab-port-preparation-2026-12-13.md
+- Prior TEAM-COLLAB preparation: https://github.com/Idevance/dev-ai-om/blob/main/result/开发/报告/AI-PM-前端-团队-协作-端口-preparation-2026-12-13.md
 
 ## 最终判定
 

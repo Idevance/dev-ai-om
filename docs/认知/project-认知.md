@@ -4,7 +4,7 @@
 - Canonical implementation domain: `projc.*`
 - Source review baseline: [Idevance/ai-pm master](https://github.com/Idevance/ai-pm/tree/f040e94126f29132b48e8d1fde293a328c12ec42) (documentation/source inspection baseline; not a fresh runtime or CI verification).
 
-> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
 
 ## Purpose
 
@@ -25,13 +25,13 @@ The frozen ProjC object taxonomy contains three Project-scoped types:
 
 A repository module is not a Product Cognition `feature_module`. The frozen relationship registry contains `depends_on` (ProjC-internal) and `implements` (a Project-owned assertion from repository module to a Product PC feature module). The latter's confirmation authority remains ProjC even though the target endpoint is Product-owned.
 
-The central [ProjC Data Model and Governance Baseline V1](PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md) is the canonical domain model and governance reference. It records the 18-table aggregate family, proposal/publication lifecycle, source/evidence semantics, relationship ownership, conflict freeze, analysis handoff, and current migration evidence.
+The central [ProjC Data Model and Governance Baseline V1](PROJC-数据-模型-与-治理-基线-V1.md) is the canonical domain model and governance reference. It records the 18-table aggregate family, proposal/publication lifecycle, source/evidence semantics, relationship ownership, conflict freeze, analysis handoff, and current migration evidence.
 
 The implementation has 18 `projc.*` tables (13 in migration 0025, 5 in 0026). Later migrations 0030, 0035, 0036 and 0037 add immutable guards, identity constraints and 79 foreign-key edges. This supersedes older audit snapshots that described the schema as having no foreign keys or missing the cognition-revision immutable guard. The later implementation reports and migration files remain the detailed evidence.
 
 Canonical evidence:
-- [ProjC Object Registry Addendum V1.3](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/docs/architecture/four-domain/object-registry-v1.1-projc-addendum.md)
-- [P3-D04-02 Step 5 Batch 1 Implementation and Verification Report](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/docs/audit/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md)
+- [ProjC Object Registry Addendum V1.3](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/result/架构/four-domain/object-registry-v1.1-projc-addendum.md)
+- [P3-D04-02 Step 5 Batch 1 Implementation and Verification Report](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/result/审计/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md)
 - [ProjC formal-chain integration test](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/crates/pm-application/tests/projc_formal_chain.rs)
 - [ProjC mirror-guard and FK inventory test](https://github.com/Idevance/ai-pm/blob/f040e94126f29132b48e8d1fde293a328c12ec42/crates/pm-application/tests/projc_mirror_guards.rs)
 
@@ -62,7 +62,7 @@ The ProjC implementation is not complete in every area: the V1.3 registry rates 
 
 ProjC remains Project-scoped. A Project repository module may assert that it implements a Product Cognition feature module through an explicit, evidence-bearing implements relationship. The assertion is owned and confirmed by ProjC/Project; it does not approve or mutate the Product PC endpoint. A Product–Project association is required for new Project-originated contribution assertions but does not grant or restrict ordinary human read access. Active human members of the owning Team can read ProjC and linked Product PC under the Team-wide access baseline; Project Member rows remain responsibility/assignment metadata.
 
-The target context/reference policy is documented in [PC-PROD Context and Reference Contract V1](../designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md), governed by [Idevance AI Knowledge and Access Baseline V1.1](../designs/IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md). Team Members of the Project's owning Team can read ProjC without Project Member grants; Agent access remains bound to explicit Project assignment.
+The target context/reference policy is documented in [PC-PROD Context and Reference Contract V1](../designs/PC-生产-上下文-与-REFERENCE-契约-V1.md), governed by [Idevance AI Knowledge and Access Baseline V1.1](../designs/Idevance-AI-知识-与-访问-基线-V1.md). Team Members of the Project's owning Team can read ProjC without Project Member grants; Agent access remains bound to explicit Project assignment.
 
 ## Relationships to other domains
 
@@ -96,7 +96,7 @@ Any active human Team Member of the Project's owning Team may create, review, co
 
 ## AI-PM execution integration: SEM → Runner → Harness → MCP
 
-The Owner-confirmed technical responsibility chain is documented in [Execution Boundary: SEM, Runner, Harness and MCP](EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md).
+The Owner-confirmed technical responsibility chain is documented in [Execution Boundary: SEM, Runner, Harness and MCP](执行-边界-SEM-运行器-执行框架-MCP.md).
 
 For this Project's implementation evidence:
 

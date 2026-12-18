@@ -5,8 +5,8 @@
 - Scope: AI-PM product structure, human/Agent collaboration, Task planning/execution architecture and cross-system responsibility boundaries.
 - Source repository: `Idevance/ai-pm`
 - Source baseline: `master@a439adda81641dc140eee01c7d8e6cc9c559676e` (2026-12-15T16:17:28Z; includes the central-authority AGENTS.md alignment)
-- Governing policy: [Documentation Authority and Migration Policy](../governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
-- Related central records: [Execution Boundary: SEM, Runner, Harness and MCP](../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md); [DEV-DECISION-008 — Multi-Task Parallel Execution](../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md); [Repository / Task Workspace Lifecycle Design V1](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
+- Governing policy: [Documentation Authority and Migration Policy](../governance/DOCUMENTATION-权威-与-迁移-策略.md)
+- Related central records: [Execution Boundary: SEM, Runner, Harness and MCP](../cognition/执行-边界-SEM-运行器-执行框架-MCP.md); [DEV-DECISION-008 — Multi-Task Parallel Execution](../dev/decisions/DEV-决策-008-多-task-并行-执行.md); [Repository / Task Workspace Lifecycle Design V1](../designs/仓库-TASK-工作区-生命周期-设计-V1.md)
 
 ## 1. Migration scope and provenance
 
@@ -14,15 +14,15 @@ This document rewrites the reusable project-level architecture content from the 
 
 | Source document | Source blob SHA | Original status / date | Migration treatment |
 |---|---|---|---|
-| `docs/architecture/smark-pm-architecture-decisions/00-design-principles.md` | `722a01fe5fa50ca1f6b4f11116ace6595289f297` | Confirmed baseline, 2026-11-20 | Core principles and Product/Project boundary rewritten below |
-| `docs/architecture/smark-pm-architecture-decisions/PA-06-agent-human-collaboration.md` | `96ff01c612ac07b11413cebd4fd9b9b0ba0b7545` | Confirmed PA-06-01…06, 2026-11-20 | Human/Agent authority boundary rewritten and reconciled with DR-C2 |
-| `docs/architecture/ai-pm-five-stage-business-architecture-v1.md` | `46548f8205aa6803423b5788566510c0dd625437` | User-approved V1.0 baseline, 2026-11-08 | S01–S05 structure rewritten |
-| `docs/architecture/smark-pm-architecture-decisions/PA-07-task-execution-orchestration-cross-product-collaboration-v1.0.md` | `69058359e8fbadb0040cb1f4eae7114cf70f777a` | Formal architecture baseline, 2026-11-20 | Core Task orchestration, dependency and cross-Product principles summarized; detailed sections remain under review |
-| `docs/architecture/smark-pm-architecture-decisions/PA-07-agent-team-and-execution-runtime-v1.0.md` | `c5f67232465e464cec5c504231bed27ef63f97d6` | PA-07 runtime baseline supplement, 2026-11-21 | Logical AI-PM / specialist Agent / Runner / Harness separation summarized and reconciled with central execution boundary |
-| `docs/architecture/ai-pm-architecture-principles.md` | `57e46b5f1a32b12ec6cc415fe4d2464e49b5319d` | V2 AI-led architecture principles; 1,847 lines | Not migrated wholesale; historical/proposal content contains trust-model statements that require reconciliation with current Owner decisions and current code |
-| `docs/architecture/ai-pm-hybrid-workspace-design.md` | `3c341a69ba9e873d3759771b823d1147dc3bc798` | Hybrid workspace design; 818 lines | Not migrated wholesale; overlaps UI baseline and contains older approval/runtime assumptions |
-| `docs/architecture/ai-pm-multi-repo-model-v1.md` | `f122dea8b91ec0e0957754eaaece7141eb8fa5e9` | Multi-repository design | Detailed resource/worktree model deferred to central Workspace Lifecycle Design |
-| `docs/architecture/ai-pm-mcp-executor-positioning-v1.md` | `d08555d9e7f3eda528bd7786472179c94b923fd0` | Executor/MCP positioning design | Superseded where it conflicts with the central TaskId-only execution boundary; detailed migration blocked pending full review |
+| `result/架构/smark-pm-architecture-decisions/00-design-principles.md` | `722a01fe5fa50ca1f6b4f11116ace6595289f297` | Confirmed baseline, 2026-11-20 | Core principles and Product/Project boundary rewritten below |
+| `result/架构/smark-pm-architecture-decisions/PA-06-agent-human-collaboration.md` | `96ff01c612ac07b11413cebd4fd9b9b0ba0b7545` | Confirmed PA-06-01…06, 2026-11-20 | Human/Agent authority boundary rewritten and reconciled with DR-C2 |
+| `result/架构/ai-pm-five-stage-business-architecture-v1.md` | `46548f8205aa6803423b5788566510c0dd625437` | User-approved V1.0 baseline, 2026-11-08 | S01–S05 structure rewritten |
+| `result/架构/smark-pm-architecture-decisions/PA-07-task-execution-orchestration-cross-product-collaboration-v1.0.md` | `69058359e8fbadb0040cb1f4eae7114cf70f777a` | Formal architecture baseline, 2026-11-20 | Core Task orchestration, dependency and cross-Product principles summarized; detailed sections remain under review |
+| `result/架构/smark-pm-architecture-decisions/PA-07-agent-team-and-execution-runtime-v1.0.md` | `c5f67232465e464cec5c504231bed27ef63f97d6` | PA-07 runtime baseline supplement, 2026-11-21 | Logical AI-PM / specialist Agent / Runner / Harness separation summarized and reconciled with central execution boundary |
+| `result/架构/ai-pm-architecture-principles.md` | `57e46b5f1a32b12ec6cc415fe4d2464e49b5319d` | V2 AI-led architecture principles; 1,847 lines | Not migrated wholesale; historical/proposal content contains trust-model statements that require reconciliation with current Owner decisions and current code |
+| `result/架构/ai-pm-hybrid-workspace-design.md` | `3c341a69ba9e873d3759771b823d1147dc3bc798` | Hybrid workspace design; 818 lines | Not migrated wholesale; overlaps UI baseline and contains older approval/runtime assumptions |
+| `result/架构/ai-pm-multi-repo-model-v1.md` | `f122dea8b91ec0e0957754eaaece7141eb8fa5e9` | Multi-repository design | Detailed resource/worktree model deferred to central Workspace Lifecycle Design |
+| `result/架构/ai-pm-mcp-executor-positioning-v1.md` | `d08555d9e7f3eda528bd7786472179c94b923fd0` | Executor/MCP positioning design | Superseded where it conflicts with the central TaskId-only execution boundary; detailed migration blocked pending full review |
 
 The source HEAD above is the repository revision used for this migration review. The blob SHAs identify the exact files read. Historical source files remain in place and are not deleted.
 
@@ -87,7 +87,7 @@ Within the approved goal, constraints and permissions, AI-PM may:
 - Execution authorization is not formal business approval.
 - UI state, prompt text, model confidence and Harness process exit are not authorization evidence.
 
-This section is reconciled to the Owner-confirmed AI Collaboration Workspace DR-C2 record (source: `docs/ui/ai-collab/smark-pm-aic-95-decision-record-v1.md`, blob `9bec50f7d08398912b9f2373757d9b639682063f`). It takes precedence over older broad statements that imply formal Requirements or protected objects may be auto-approved.
+This section is reconciled to the Owner-confirmed AI Collaboration Workspace DR-C2 record (source: `result/ui/ai-collab/smark-pm-aic-95-decision-record-v1.md`, blob `9bec50f7d08398912b9f2373757d9b639682063f`). It takes precedence over older broad statements that imply formal Requirements or protected objects may be auto-approved.
 
 ## 5. Five-stage product/engineering lifecycle
 
@@ -118,7 +118,7 @@ Detailed PA-07 implementation schemas, endpoint contracts, event payloads and te
 
 ## 7. Execution architecture boundary
 
-The authoritative cross-system execution boundary is [Execution Boundary: SEM, Runner, Harness and MCP](../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). This section is a navigation-level summary:
+The authoritative cross-system execution boundary is [Execution Boundary: SEM, Runner, Harness and MCP](../cognition/执行-边界-SEM-运行器-执行框架-MCP.md). This section is a navigation-level summary:
 
 - **AI-PM** owns Task identity, Task/business lifecycle, formal approvals, delivery acceptance and business completion.
 - **SEM** owns infrastructure execution coordination, delivery/release coordination, resource reservations and infrastructure lifecycle facts. It is not a business Task authority.
@@ -132,9 +132,9 @@ Do not revive older PA-07/Executor descriptions that make Runner the Task-conten
 
 Workspace lifecycle and concurrency are governed by:
 
-- [Repository / Task Workspace Lifecycle Design V1](../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
-- [DEV-DECISION-008](../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md)
-- AI-PM's ADR-SEM-26 Owner reaffirmation (source blob `20aaed6eef687c85f33bf7abfbaeaf829afdbdbb` in `docs/architecture/server-execution-management/adr-sem-26-owner-reaffirmation-multi-run-2026-12-16.md`)
+- [Repository / Task Workspace Lifecycle Design V1](../designs/仓库-TASK-工作区-生命周期-设计-V1.md)
+- [DEV-DECISION-008](../dev/decisions/DEV-决策-008-多-task-并行-执行.md)
+- AI-PM's ADR-SEM-26 Owner reaffirmation (source blob `20aaed6eef687c85f33bf7abfbaeaf829afdbdbb` in `result/架构/server-execution-management/adr-sem-26-owner-reaffirmation-multi-run-2026-12-16.md`)
 
 The current Owner direction supersedes the older one-active-execution-slot-per-Computer constraint:
 

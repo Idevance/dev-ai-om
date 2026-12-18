@@ -5,7 +5,7 @@
 - Owner: Human goal owner; AI management responsibility is simulated until runtime capabilities exist
 - Repository: luqizheng/ai-pm
 - Historical trigger baseline: 07f8197bbd47608716669591f9dc2c56bd635efd
-- Current ecosystem planning baseline: [AI-PM Ecosystem Baseline V1.0](../../capabilities/ai-pm-ecosystem-baseline-v1.0-draft.md), merged to dev-ai-om/main at 31a3f72720077ddc770d6b3cbddced0519b71a60
+- Current ecosystem planning baseline: [AI-PM Ecosystem Baseline V1.0](../../capabilities/AI-PM-生态-基线-v1.0-草案.md), merged to dev-ai-om/main at 31a3f72720077ddc770d6b3cbddced0519b71a60
 
 ## Goal
 持续开发和完善 AI-PM，使其成为符合已确认产品定位的 AI-native 项目管理与工作编排平台：人类管理目标并掌握授权和最终结果，AI-PM 理解目标、管理工作、组织协作并推进项目，成熟外部 Agent 完成专业执行。AI-PM 自身开发也采用其计划实现的 Goal-driven、Human-triggered / AI-driven 管理方式，以本项目作为首个 dogfooding 项目。
@@ -28,26 +28,26 @@ Out of scope unless separately authorized: 擅自改变已确认产品目标或�
 正式架构决策变更、权限/安全边界变化、破坏性或不可逆操作、生产环境操作、外部承诺、发布和最终验收仍需人类明确审批。
 
 ## Current proposed requirements and work
-- [DEV-REQ-001 — Conversation-to-Work Intelligence](../requirements/DEV-REQ-001-conversation-to-work-intelligence.md) → [DEV-WI-001](../work-items/DEV-WI-001-conversation-to-work-intelligence.md)
-- [DEV-REQ-002 — Repository and Task Workspace Lifecycle](../requirements/DEV-REQ-002-repository-workspace-lifecycle.md) → [DEV-WI-002](../work-items/DEV-WI-002-repository-workspace-lifecycle.md)
-- [DEV-REQ-003 — AI Collaboration and External Execution Workflow](../requirements/DEV-REQ-003-ai-collaboration-external-execution-workflow.md) → [DEV-TASK-037](../tasks/DEV-TASK-037-ai-collaboration-task-execution-workflow-design.md) (design dependency-gated; WorkPackage mapping awaits stable contract)
+- [DEV-REQ-001 — Conversation-to-Work Intelligence](../requirements/DEV-REQ-001-对话-至-工作-智能.md) → [DEV-WI-001](../work-items/DEV-WI-001-对话-至-工作-智能.md)
+- [DEV-REQ-002 — Repository and Task Workspace Lifecycle](../requirements/DEV-REQ-002-仓库-工作区-生命周期.md) → [DEV-WI-002](../work-items/DEV-WI-002-仓库-工作区-生命周期.md)
+- [DEV-REQ-003 — AI Collaboration and External Execution Workflow](../requirements/DEV-REQ-003-AI-协作-外部-执行-workflow.md) → [DEV-TASK-037](../tasks/DEV-TASK-037-AI-协作-task-执行-workflow-设计.md) (design dependency-gated; WorkPackage mapping awaits stable contract)
 
-These are proposed development records derived from owner discussion. They do not represent approved runtime architecture or implementation authorization. Related discovery/design Tasks are indexed in docs/dev/tasks/README.md.
+These are proposed development records derived from owner discussion. They do not represent approved runtime architecture or implementation authorization. Related discovery/design Tasks are indexed in result/开发/任务/README.md.
 
 ## Milestones and plan
-- [DEV-GOAL-001 Milestone Register](../milestones/DEV-GOAL-001-milestones.md) — M0–M8 candidate sequence, Proposed.
-- [DEV-PLAN-001 — AI-PM Ecosystem Development Plan](../plans/DEV-PLAN-001-ai-pm-ecosystem-development-plan.md) — Draft 0.1, Proposed pending Owner review and approval.
-- [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](../tasks/DEV-TASK-027-domain-object-audit.md) — contributes supplementary evidence to M0; does not activate M0 or authorize implementation changes.
+- [DEV-GOAL-001 Milestone Register](../milestones/DEV-目标-001-里程碑.md) — M0–M8 candidate sequence, Proposed.
+- [DEV-PLAN-001 — AI-PM Ecosystem Development Plan](../plans/DEV-计划-001-AI-PM-生态-开发-计划.md) — Draft 0.1, Proposed pending Owner review and approval.
+- [DEV-TASK-027 — AI-PM Domain Object Inventory and Cross-Repository Sharing Audit](../tasks/DEV-TASK-027-领域-对象-审计.md) — contributes supplementary evidence to M0; does not activate M0 or authorize implementation changes.
 
 The plan converts the merged seven-repository baseline into a dependency-oriented proposal. It does not activate Milestones or authorize implementation Tasks, PR merges, protocol freeze, deployment, release or final acceptance.
 
 ## Success and acceptance
 最终成功条件由 Planner 调查产品定位、已确认架构、当前代码、测试和实际运行状态后提出可验证的分阶段验收方案，并由人类确认。
 
-初始管理体系阶段验收：[AGENTS.md](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md) 引用开发管理模式；docs/dev/ 具有索引、Operating Model、Goal、Agent Role、现状报告和证据入口；不复制/覆盖正式架构决策；现状报告区分事实、推断和未知项；不创建未经分析的实现 Task，不修改业务代码。
+初始管理体系阶段验收：[AGENTS.md](https://github.com/luqizheng/ai-pm/blob/master/AGENTS.md) 引用开发管理模式；result/开发/ 具有索引、Operating Model、Goal、Agent Role、现状报告和证据入口；不复制/覆盖正式架构决策；现状报告区分事实、推断和未知项；不创建未经分析的实现 Task，不修改业务代码。
 
 ## Constraints
-产品长期适用范围为 any；AI 自主程度为 adaptive；第一性对象为 Goal。近期重心遵循已确认的 AI-PM 产品定位和软件开发管理首期范围，不因长期愿景无限扩张。人类负责 Goal、授权、专业判断、关键确认和最终验收；AI 管理工作，外部成熟 Agent 执行专业工作。置信度不能替代授权；任务完成声明不能替代验证证据。正式架构以 https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ 有效决策为准。
+产品长期适用范围为 any；AI 自主程度为 adaptive；第一性对象为 Goal。近期重心遵循已确认的 AI-PM 产品定位和软件开发管理首期范围，不因长期愿景无限扩张。人类负责 Goal、授权、专业判断、关键确认和最终验收；AI 管理工作，外部成熟 Agent 执行专业工作。置信度不能替代授权；任务完成声明不能替代验证证据。正式架构以 https://github.com/luqizheng/ai-pm/tree/master/result/架构/ 有效决策为准。
 
 Change history:
 - 2026-12-06 — 首个 dogfooding Goal 建立；初始授权限于开发管理文档和项目调查/规划。

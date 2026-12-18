@@ -2,7 +2,7 @@
 
 - Status: **Historical V1 draft input — its Product ownership principles remain relevant; current consolidated logical authority is the WP-0 contract linked below**
 - Version: V1.0-draft
-- Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
+- Parent: [Idevance Product Cognition Architecture V1](Idevance-产品-认知-架构-V1.md)
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
 - Prepared: 2026-12-08
@@ -10,7 +10,7 @@
 
 > This document translates the approved Product ownership boundary into a proposed logical model. It is not a physical DDL, migration, API contract or implementation authorization. Existing PC-01B V1.2 design decisions are retained where compatible, but their Project-scoped assumptions must be re-evaluated.
 
-Current consolidated contract: [Product PC Logical Model and DomainRef Contract V1 — WP-0](PRODUCT-PC-LOGICAL-MODEL-AND-DOMAINREF-CONTRACT-V1-2026-12-16.md). This document remains a historical detailed design input; where wording conflicts with the 2026-12-16 canonical two-domain direction or WP-0 contract, the newer Owner-directed contract controls.\n\nCompanion design inputs: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md), [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md), [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md) and [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). All are design artifacts and none authorizes implementation.
+Current consolidated contract: [Product PC Logical Model and DomainRef Contract V1 — WP-0](产品-PC-逻辑-模型-与-领域引用-契约-V1-2026-12-16.md). This document remains a historical detailed design input; where wording conflicts with the 2026-12-16 canonical two-domain direction or WP-0 contract, the newer Owner-directed contract controls.\n\nCompanion design inputs: [PC-PROD Table Migration Mapping V1](../audit/PC-生产-数据表-迁移-映射-V1.md), [PC-PROD Consumer Impact Inventory V1](../audit/PC-生产-消费者-影响-清单-V1.md), [Product-scoped PC Governance and Approval V1](PC-生产-治理-与-审批-V1.md) and [PC-PROD Context and Reference Contract V1](PC-生产-上下文-与-REFERENCE-契约-V1.md). All are design artifacts and none authorizes implementation.
 
 ## 1. Purpose and approved boundary
 
@@ -205,7 +205,7 @@ The approval decision is immutable and anchored to the proposal hash and expecte
 
 ### 7.2 Approval policy — Owner-approved V1 authority boundary
 
-Current Owner-approved Team-wide collaboration baseline (2026-12-08 update; see [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md)):
+Current Owner-approved Team-wide collaboration baseline (2026-12-08 update; see [Product-scoped PC Governance and Approval V1](PC-生产-治理-与-审批-V1.md)):
 
 - `core.product_member` has `owner` and `member` roles; Team membership does not automatically grant Product membership.
 - Product Owner holds lifecycle and Owner-succession authority. Product Members hold ordinary Product management and business-decision authority; Owner and Member are peers for ordinary decisions.
@@ -274,7 +274,7 @@ Recommended transition sequence:
 2. **Classify:** identify records as Product-semantic, Project-specific, duplicate, obsolete, conflicting or unresolvable.
 3. **Map:** assign a legacy record to a Product only when Product–Project association and semantic ownership are unambiguous and supported by evidence.
 4. **Reconcile:** conflicting duplicates and ambiguous multi-Product ownership require human decisions. No AI auto-merge.
-5. **Plan:** historical migration design has been reopened by Owner decision PC-PROD-13 option B on 2026-12-08. See [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md). The proposed direction is staged, provenance-preserving import into new Product-scoped candidates while leaving legacy Project-scoped rows and Git history immutable. This does **not** supersede PC-01A §6.7 or authorize inventory execution, migration, backfill, dual-write, publication or cutover. Superseding the zero-history-migration rule requires a separate explicit Owner approval.
+5. **Plan:** historical migration design has been reopened by Owner decision PC-PROD-13 option B on 2026-12-08. See [PC-PROD Legacy Migration Plan V1](PC-生产-遗留-迁移-计划-V1.md). The proposed direction is staged, provenance-preserving import into new Product-scoped candidates while leaving legacy Project-scoped rows and Git history immutable. This does **not** supersede PC-01A §6.7 or authorize inventory execution, migration, backfill, dual-write, publication or cutover. Superseding the zero-history-migration rule requires a separate explicit Owner approval.
 6. **Execute:** only after an approved migration plan, backups, dry run, rollback plan, data invariants and acceptance tests exist.
 7. **Verify:** prove object/revision/version counts, document hash continuity, relationship endpoint closure, proposal/approval history, tenant isolation and retrieval parity.
 
@@ -317,13 +317,13 @@ Before implementation, the Owner must approve the detailed logical model, Produc
 
 This model is informed by the existing AI-PM implementation and PC-01B V1.2 design. The following canonical source documents must be read together before physical design:
 
-- [PC-01B overview and decisions](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md)
-- [PC-01B domain model and lifecycle](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md)
-- [PC-01B core tables](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-02-core-tables-object-relationship-v1.1.md)
-- [PC-01B version members and endpoint closure](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-03-version-member-and-closure-v1.1.md)
-- [PC-01B governance and traceability](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-04-governance-traceability-v1.1.md)
-- [PC-01B storage and cross-domain integration](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-05-storage-cross-domain-v1.1.md)
-- [PC-01B constraints and implementation verification](https://github.com/Idevance/ai-pm/blob/master/docs/architecture/product-cognition/pc-01b/pc-01b-06-constraints-and-implementation-v1.1.md)
+- [PC-01B overview and decisions](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md)
+- [PC-01B domain model and lifecycle](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-01-domain-model-and-lifecycle-v1.1.md)
+- [PC-01B core tables](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-02-core-tables-object-relationship-v1.1.md)
+- [PC-01B version members and endpoint closure](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-03-version-member-and-closure-v1.1.md)
+- [PC-01B governance and traceability](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-04-governance-traceability-v1.1.md)
+- [PC-01B storage and cross-domain integration](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-05-storage-cross-domain-v1.1.md)
+- [PC-01B constraints and implementation verification](https://github.com/Idevance/ai-pm/blob/master/result/架构/product-cognition/pc-01b/pc-01b-06-constraints-and-implementation-v1.1.md)
 - [Product aggregate and Product–Project association — migration 0038](https://github.com/Idevance/ai-pm/blob/master/migrations/0038_org_model_phase1.sql)
 - [Product membership — migration 0040](https://github.com/Idevance/ai-pm/blob/master/migrations/0040_product_membership.sql)
 - [Product link withdrawal — migration 0047](https://github.com/Idevance/ai-pm/blob/master/migrations/0047_product_link_withdraw.sql)
@@ -346,4 +346,4 @@ The source baseline therefore remains a compatibility source with scope conflict
 
 ## 14. PC-PROD-13 migration design addendum
 
-Owner selected PC-PROD-13 option B on 2026-12-08: reconsider historical migration and prepare a plan, without executing it. The detailed proposal is maintained separately in [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md). The recommended planning baseline is Strategy C: immutable legacy Project-scoped source plus provenance-preserving Product-scoped import candidates, followed by explicit human reconciliation and normal Product publication governance. This historical recommendation is superseded for current planning by the Owner's 2026-12-16 confirmation that the system is unreleased and has no historical business data requiring preservation. Do not execute its staged-import strategy unless new evidence is found and the Owner explicitly reopens the matter. No runtime inventory, database access, schema/code changes, migration, backfill, dual-write, publication or cutover is authorized by this historical document.
+Owner selected PC-PROD-13 option B on 2026-12-08: reconsider historical migration and prepare a plan, without executing it. The detailed proposal is maintained separately in [PC-PROD Legacy Migration Plan V1](PC-生产-遗留-迁移-计划-V1.md). The recommended planning baseline is Strategy C: immutable legacy Project-scoped source plus provenance-preserving Product-scoped import candidates, followed by explicit human reconciliation and normal Product publication governance. This historical recommendation is superseded for current planning by the Owner's 2026-12-16 confirmation that the system is unreleased and has no historical business data requiring preservation. Do not execute its staged-import strategy unless new evidence is found and the Owner explicitly reopens the matter. No runtime inventory, database access, schema/code changes, migration, backfill, dual-write, publication or cutover is authorized by this historical document.

@@ -51,7 +51,7 @@ Produce a coherent design for converting conversation context into governed, pro
 
 ## Deliverables
 
-- Design document under https://github.com/luqizheng/ai-pm/tree/master/docs/product/ or https://github.com/luqizheng/ai-pm/tree/master/docs/architecture/ as determined by the applicable governance process.
+- Design document under https://github.com/luqizheng/ai-pm/tree/master/result/product/ or https://github.com/luqizheng/ai-pm/tree/master/result/架构/ as determined by the applicable governance process.
 - Lifecycle/state diagrams or tables, relationship model, edge cases, acceptance scenarios and open decision list.
 - Harness delivery report.
 
