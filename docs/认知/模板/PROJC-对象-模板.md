@@ -1,6 +1,6 @@
 # ProjC 对象编写模板
 
-- 状态：Draft
+- 状态：草稿
 - 领域：Project Cognition（ProjC，项目认知）
 - 对象类型：<现有规范 ProjC 对象类型：repository / tech_stack / repository_module>
 - 稳定 ID：<规范对象 ID>
