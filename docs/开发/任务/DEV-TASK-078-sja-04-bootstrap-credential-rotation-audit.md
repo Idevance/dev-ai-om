@@ -115,3 +115,17 @@ Append-only.
 ## 12. Completion / closure
 
 Do not mark **Completed** until Phase A acceptance is recorded. Phase B design requires a separate Owner gate; Phase C implementation, PR merge, release and deployment require their own explicit gates.
+
+
+## 13. Owner direction — Phase B objective (2026-12-18)
+
+Owner selected **Option A: automatic Bootstrap credential rotation**.
+
+Target outcome for the next design phase:
+- Detect a rejected Bootstrap credential without relying on that rejected credential for recovery.
+- Obtain a replacement through an independently authorized control-plane / credential authority.
+- Adopt the replacement securely in the consumer process and resume Service-JWT mint/renewal.
+- Define concurrency, idempotency, overlap/grace, revocation, audit, retry/backoff, and rollback behavior.
+- Preserve fail-closed authorization; no consumer may gain self-rotation authority merely because its credential failed.
+
+This is an objective selection, **not approval of a specific mechanism**. Phase B must compare feasible authority and distribution models, identify protocol/security boundary changes, and present explicit trade-offs. No endpoint, secret manager, watcher, control-plane identity, grant, or wire contract is pre-approved. Phase B work itself is not started or authorized by this direction; it requires a separate Owner gate after this task's Phase A report is accepted.
