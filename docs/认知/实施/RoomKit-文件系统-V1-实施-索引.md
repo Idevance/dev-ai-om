@@ -1,58 +1,59 @@
-# RoomKit Filesystem V1 — Codex Implementation Taskbooks
+# RoomKit 文件系统 V1 — Codex 实施任务书
 
-- Status: Owner-authorized implementation task plan
-- Date: 2026-12-16
-- Target: Idevance/congition
-- Architecture authority: [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](../KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
-- KB authority: [KB V1 Service Design Baseline](../KB-V1-DESIGN-BASELINE.md)
+- 状态：Owner 已授权的实施任务计划
+- 日期：2026-12-16
+- 目标仓库：Idevance/congition
+- 架构权威依据：[KB / PC / ProjC 独立重构架构基线 V1](../KB-PC-PROJC-独立-重构-架构-基线-V1.md)
+- KB 权威依据：[KB V1 服务设计基线](../KB-V1-设计-基线.md)
 
-## Purpose
+## 目的
 
-This plan divides the Owner-confirmed RoomKit filesystem V1 design into sequential, independently verifiable Codex taskbooks. Execute them in order. Do not skip or combine taskbooks into one unreviewed implementation pass.
+本计划将 Owner 已确认的 RoomKit 文件系统 V1 设计拆分为按顺序执行、可独立验证的 Codex 任务书。必须按顺序执行。不得跳过任务，也不得将多个任务书合并为一次未经评审的实现。
 
-The implementation repository is currently an initial skeleton. Task 00 is therefore a mandatory repository and upstream dependency audit. Later tasks must adapt to the actual repository and actual RoomKit Tools API; they must not assume service Workers or domain code already exist.
+当前实现仓库仍处于初始骨架阶段。因此，Task 00 是强制性的仓库与上游依赖审计。后续任务必须根据真实仓库和真实的 RoomKit Tools API 进行调整；不得假设服务 Worker 或领域代码已经存在。
 
-## Execution order
+## 执行顺序
 
-| Order | Taskbook | Scope |
+| 顺序 | 任务书 | 范围 |
 |---|---|---|
-| 00 | [Repository and upstream audit](./ROOMKIT-FS-V1-TASK-00-AUDIT.md) | Inspect repo, Rust baseline, RoomKit crate/API/license; no production code |
-| 01 | [Dependency and Workspace foundation](./ROOMKIT-FS-V1-TASK-01-WORKSPACE.md) | Approved dependency and bounded Workspace/root model |
-| 02 | [Read and search operations](./ROOMKIT-FS-V1-TASK-02-READ-SEARCH.md) | read/list/glob/grep, UTF-8, size validation and pagination |
-| 03 | [Revision-safe mutations](./ROOMKIT-FS-V1-TASK-03-MUTATIONS.md) | write/edit/diff, expected_revision and atomic temp+rename |
-| 04 | [Move/delete and mutation audit](./ROOMKIT-FS-V1-TASK-04-MOVE-DELETE-AUDIT.md) | Restricted move/delete and append-only audit seam |
-| 05 | [Consolidated security verification](./ROOMKIT-FS-V1-TASK-05-VERIFY.md) | Adversarial tests, concurrency tests, final audit |
+| 00 | [仓库与上游审计](./ROOMKIT-FS-V1-TASK-00-AUDIT.md) | 检查仓库、Rust 基线、RoomKit crate/API/许可证；不修改生产代码 |
+| 01 | [依赖与 Workspace 基础](./ROOMKIT-FS-V1-TASK-01-WORKSPACE.md) | 经批准的依赖及有界 Workspace/根目录模型 |
+| 02 | [读取与搜索操作](./ROOMKIT-FS-V1-TASK-02-READ-SEARCH.md) | read/list/glob/grep、UTF-8、大小校验和分页 |
+| 03 | [Revision 安全的变更操作](./ROOMKIT-FS-V1-TASK-03-MUTATIONS.md) | write/edit/diff、expected_revision 和 atomic temp+rename |
+| 04 | [移动/删除与变更审计](./ROOMKIT-FS-V1-TASK-04-MOVE-DELETE-AUDIT.md) | 受限的 move/delete 及只追加审计接口 |
+| 05 | [综合安全验证](./ROOMKIT-FS-V1-TASK-05-VERIFY.md) | 对抗性测试、并发测试和最终审计 |
 
-## How to use
+## 使用方法
 
-Give Codex one taskbook at a time, in order. Paste the Execution prompt from that taskbook. Codex must stop after completing that taskbook and return its report. Do not give it the next taskbook until the current result has been reviewed.
+每次只向 Codex 提供一本任务书，并粘贴该任务书中的执行提示。Codex 必须在完成该任务书后停止并返回报告。当前结果完成评审之前，不得向它提供下一本任务书。
 
-## Global instructions for every task
+## 每项任务的全局指令
 
-1. Read repository AGENTS.md first, then the current central architecture and KB V1 baselines. Central documents govern.
-2. Work only in Idevance/congition. Do not edit dev-ai-om from an implementation task.
-3. Do not port legacy code from Idevance/ai-pm. It is historical evidence only.
-4. Do not introduce PostgreSQL, schemas, migrations, service APIs, deployment topology, service/domain models, new queues or a global Coordinator as part of this filesystem component.
-5. Reuse the RoomKit Rust filesystem component/library only. Do not adopt the RoomKit Agent framework.
-6. Verify the real upstream package, release/version, license, source and exact API before coding. Pin a specific reviewed version/commit. If unavailable, unmaintained, incompatible, or missing a required safety property, stop and report the blocker instead of silently substituting another library.
-7. The filesystem component must not own Git, CUT lifecycle, Task lifecycle, approval, publication, domain authorization or cross-service cognition decisions.
-8. The Worker/service adapter owns authorization and chooses the Workspace root. The LLM cannot choose an arbitrary root or access another service/Project.
-9. Keep implementation small. Do not add abstractions, dependencies or features without a concrete requirement in the governing baseline.
-10. Do not weaken tests or security checks. Do not claim a test passed unless it was run and its output inspected.
-11. Do not make unrelated refactors. Preserve user changes and inspect git status before editing.
-12. Do not merge or push unless explicitly authorized. Use a clearly named feature branch if repository policy/tooling allows; otherwise report the current branch and avoid destructive Git actions.
+1. 首先阅读仓库 `AGENTS.md)，然后阅读当前中央架构基线和 KB V1 基线。中央文档具有最高约束力。
+2. 仅在 Idevance/congition 中工作。不得在实现任务中修改 dev-ai-om。
+3. 不得移植 Idevance/ai-pm 中的旧代码。旧仓库仅作为历史证据。
+4. 不得将 PostgreSQL、数据库模式、迁移、服务 API、部署拓扑、服务/领域模型、新队列或全局 Coordinator 引入此文件系统组件。
+5. 仅复用 RoomKit Rust 文件系统组件/库。不得采用 RoomKit Agent 框架。
+6. 编码前必须核实真实的上游软件包、发布版本、许可证、源码和精确 API。固定到一个经过审查的具体版本/commit。如果软件包不可用、无人维护、不兼容或缺少必需的安全属性，应停止并报告阻塞项，不得悄悄替换为其他库。
+7. 文件系统组件不得拥有 Git、CUT 生命周期、Task 生命周期、审批、发布、领域授权或跨服务认知决策的职责。
+8. Worker/服务适配器负责授权并选择 Workspace 根目录。LLM 不得选择任意根目录，也不得访问其他服务/Project。
+9. 保持实现精简。没有治理基线中的具体要求时，不得增加抽象、依赖或功能。
+10. 不得弱化测试或安全检查。只有实际运行并检查输出后，才能声称测试通过。
+11. 不得进行无关重构。编辑前检查 git status 并保留用户更改。
+12. 未经明确授权不得合并或推送。如果仓库策略/工具允许，应使用名称明确的功能分支；否则报告当前分支并避免破坏性 Git 操作。
 
-## Required completion report
+## 必须提供的完成报告
 
-Every taskbook must report:
-- outcome: DONE, BLOCKED or PARTIAL;
-- exact files changed;
-- exact RoomKit version/commit and API decisions where applicable;
-- commands executed and actual results;
-- tests added and tests run;
-- security properties verified and not yet verified;
-- known limitations and deferred work;
-- local commit SHA if one was created;
-- the next taskbook safe to execute.
+每本任务书都必须报告：
 
-A task is not DONE merely because code compiles. Its acceptance criteria and tests must pass.
+- 结果：DONE、BLOCKED 或 PARTIAL；
+- 精确的变更文件；
+- 适用时记录精确的 RoomKit 版本/commit 和 API 决策；
+- 已执行的命令及其实际结果；
+- 新增测试和已运行测试；
+- 已验证和尚未验证的安全属性；
+- 已知限制及延期工作；
+- 如创建了本地 commit，提供其 SHA；
+- 下一本可以安全执行的任务书。
+
+仅仅因为代码可以编译，并不意味着任务已经 DONE。必须满足其验收标准并通过相应测试。
