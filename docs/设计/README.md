@@ -4,7 +4,7 @@ This directory contains approved or proposed detailed design baselines. Each doc
 
 ## Current designs
 
-- [Repository / Task Workspace Lifecycle Design V1](仓库-TASK-工作区-生命周期-设计-V1.md) — Workspace, Worktree, Run Attempt isolation, handoff and cleanup ownership.
+- [Repository / Task Workspace Lifecycle Design V1](仓库-任务-工作区-生命周期-设计-V1.md) — Workspace, Worktree, Run Attempt isolation, handoff and cleanup ownership.
 - [Runner Cleanup Authorization Protocol Design V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — bounded cleanup authorization amendment.
 - [AI Collaboration Workspace Interaction Baseline V1](AI-协作-工作区-交互-基线-V1.md) — migrated DR-C1…C8 interaction decisions, four-column layout, Context Panel, approval safety and Project-bound Conversation.
 - [Idevance Product Cognition Architecture V1](Idevance-产品-认知-架构-V1.md) — Product Cognition scope and boundary.
