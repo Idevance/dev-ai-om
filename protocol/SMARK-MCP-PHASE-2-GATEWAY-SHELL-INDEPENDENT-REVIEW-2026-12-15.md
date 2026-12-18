@@ -162,9 +162,9 @@ Until that explicit resume, do not change implementation code, issue credentials
 - `crates/contracts/src/lib.rs`
 - `crates/app/src/lib.rs`
 - `.github/workflows/ci.yml`
-- `docs/implementation/PHASE-2-PAUSE-AND-BASELINE.md`
-- `docs/architecture/smark-mcp-v1-open-decisions.md`
-- `docs/implementation/smark-mcp-v1-implementation-roadmap.md`
-- `docs/security/smark-mcp-remote-authz-threat-model-v1.md`
+- `result/implementation/PHASE-2-PAUSE-AND-BASELINE.md`
+- `result/架构/smark-mcp-v1-open-decisions.md`
+- `result/implementation/smark-mcp-v1-implementation-roadmap.md`
+- `result/security/smark-mcp-remote-authz-threat-model-v1.md`
 - GitHub compare `main...feat/phase-2-gateway-shell` (19 ahead / 5 behind)
 - PR #10 state (open, Draft)

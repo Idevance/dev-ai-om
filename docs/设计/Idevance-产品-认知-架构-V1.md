@@ -99,8 +99,8 @@ All source links below are pinned to the AI-PM source baseline recorded in this 
 - [ProjC domain service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/projc/mod.rs)
 - [ProjC bootstrap schema — migration 0025](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0025_projc_domain_bootstrap.sql)
 - [ProjC formal relationships — migration 0026](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0026_projc_formal_chain.sql)
-- [PC-01B V1.2 overview and decisions](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3/docs/architecture/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md)
-- [PC-01B V1.2 core tables](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3/docs/architecture/product-cognition/pc-01b/pc-01b-02-core-tables-object-relationship-v1.1.md)
+- [PC-01B V1.2 overview and decisions](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3/result/架构/product-cognition/pc-01b/pc-01b-00-overview-and-decisions-v1.1.md)
+- [PC-01B V1.2 core tables](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3/result/架构/product-cognition/pc-01b/pc-01b-02-core-tables-object-relationship-v1.1.md)
 
 ## 3. Target domain boundaries
 
@@ -184,7 +184,7 @@ The target authorization model follows the Team-wide collaboration baseline:
 - Product/Project membership rows remain responsibility, assignment and lifecycle metadata, not ordinary read ACLs.
 - Human Team-wide visibility does not widen Agent/Runner execution scope, which remains bound to explicit Project assignments.
 
-**Governance decision update (2026-12-08):** The earlier PC-PROD-14A–14C Product-Member-only approval rule is superseded by the Team-wide baseline. Any active human member of the Product's owning Team may approve/reject and publish ordinary Product PC; one human confirmation is sufficient and author self-confirmation is allowed. Project Lead / Project Approver and Product Member status are not additional permission gates. AI/service principals remain barred from formal confirmation and publication. Product lifecycle constraints remain applicable. This records target policy only; no implementation is authorized. See [Product-scoped PC Governance and Approval V1](PC-PROD-GOVERNANCE-AND-APPROVAL-V1.md), [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md).
+**Governance decision update (2026-12-08):** The earlier PC-PROD-14A–14C Product-Member-only approval rule is superseded by the Team-wide baseline. Any active human member of the Product's owning Team may approve/reject and publish ordinary Product PC; one human confirmation is sufficient and author self-confirmation is allowed. Project Lead / Project Approver and Product Member status are not additional permission gates. AI/service principals remain barred from formal confirmation and publication. Product lifecycle constraints remain applicable. This records target policy only; no implementation is authorized. See [Product-scoped PC Governance and Approval V1](PC-生产-治理-与-审批-V1.md), [PC-PROD Context and Reference Contract V1](PC-生产-上下文-与-REFERENCE-契约-V1.md) and [PC-PROD Consumer Impact Inventory V1](../audit/PC-生产-消费者-影响-清单-V1.md).
 
 ## 7. Alternatives considered
 
@@ -227,7 +227,7 @@ Any implementation requires a separate approved design, exact migration plan, au
 3. Close the remaining Product PC governance details: proposal-author self-approval, non-member delegated reviewers and exact Product lifecycle gates.
 4. Close PC-PROD-15 context/reference policy: explicit Product context for PC operations, independent Product/Project access, no implicit multi-Product fan-out, ProjC-only resolution for project_cognition, Product-addressed events and association-only Product–Project links.
 5. Define the PC↔ProjC relationship contract for multiple Projects implementing one Product capability.
-6. Refresh `docs/cognition/product-cognition.md`, `docs/cognition/project-cognition.md` and the managed-project registry against the current Idevance repositories.
+6. Refresh `result/认知/产品-认知.md`, `result/认知/project-认知.md` and the managed-project registry against the current Idevance repositories.
 7. Only after those decisions, prepare implementation tasks and migration/API changes in AI-PM.
 
 
@@ -249,7 +249,7 @@ Any implementation requires a separate approved design, exact migration plan, au
 - **Scope:** Design/planning only. This does not supersede PC-01A §6.7, which remains effective until a separate explicit Owner approval.
 - **Proposed strategy:** staged, provenance-preserving import into new Product-scoped candidate objects; preserve legacy Project-scoped records and Git history unchanged; resolve ambiguity and conflicts through human review; publish only through normal Product Cognition governance.
 - **Not authorized:** runtime database inventory/access, DDL/DML, migration, backfill, dual-write, compatibility deployment, Product publication or consumer cutover.
-- **Design artifact:** [PC-PROD Legacy Migration Plan V1](PC-PROD-LEGACY-MIGRATION-PLAN-V1.md).
+- **Design artifact:** [PC-PROD Legacy Migration Plan V1](PC-生产-遗留-迁移-计划-V1.md).
 - **Approval limit:** The Owner approved reconsideration and plan preparation only. The strategy itself is recommended, not approved for execution.
 
 
@@ -263,7 +263,7 @@ Any implementation requires a separate approved design, exact migration plan, au
 
 ## 12. Owner direction update — Team-wide collaboration
 
-The [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) is the governing target permission model.
+The [Idevance AI Knowledge and Access Baseline V1.1](Idevance-AI-知识-与-访问-基线-V1.md) is the governing target permission model.
 
 - Team membership is the normal human collaboration boundary. Active human Team Members may read and collaborate across all Products and Projects owned by their Team.
 - Product Member and Project Member rows are not required for ordinary read, cognition retrieval or knowledge collaboration.

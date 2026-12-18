@@ -52,7 +52,7 @@ Disposition: production ingress remains **unverified**, not asserted absent from
 
 Main branch evidence:
 - README describes the C#/.NET 10 + WPF desktop supervisor and says SEM enrollment/WSS integration is gated.
-- `docs/architecture/SEM-INTEGRATION.md` is explicitly a draft mapping and contains stale WSS wording from 2026-12-03.
+- `result/架构/SEM-INTEGRATION.md` is explicitly a draft mapping and contains stale WSS wording from 2026-12-03.
 - The 2026-12-15 central transport decision explicitly identifies the Windows README/SEM-INTEGRATION WSS claims as stale: V1 is HTTP long-poll, not WSS.
 - No SEM HTTP identity client, data-channel client, enrollment implementation, session/heartbeat/poll/receipt/observation implementation, or SEM daemon lifecycle integration is present on Windows main.
 

@@ -1,6 +1,6 @@
-# PR #37 独立复审报告 — docs/dev 自管理开发文档
+# PR #37 独立复审报告 — result/开发 自管理开发文档
 
-- Review scope: PR #37（`docs/ai-pm-self-managed-development-2026-12-06`）指定 HEAD 全量 diff
+- Review scope: PR #37（`result/ai-pm-self-managed-development-2026-12-06`）指定 HEAD 全量 diff
 - Reviewed HEAD: `75d027ecf87ac71a8af582861d186a1669237588`（= 分支尖端）
 - Master 基线: `07f8197bbd47608716669591f9dc2c56bd635efd`；merge-base = master 本身（分支基于最新 master）
 - 审查方式: 全新 blobless clone（不依赖既有工作区）；GitHub API 实查（经代理）+ git 命令 + 链接校验脚本
@@ -10,7 +10,7 @@
 
 ## 1. 范围
 
-37 文件，+1684/−0 行：`AGENTS.md`（+10 行，纯追加第 9 条）、`docs/README.md`（+8 行，新增入口）、其余 35 文件全部为 `docs/dev/**` 新增。无业务代码、Schema/Migration、Runtime、CI 配置、部署配置改动。
+37 文件，+1684/−0 行：`AGENTS.md`（+10 行，纯追加第 9 条）、`result/README.md`（+8 行，新增入口）、其余 35 文件全部为 `result/开发/**` 新增。无业务代码、Schema/Migration、Runtime、CI 配置、部署配置改动。
 
 ## 2. 逐项结论
 
@@ -18,9 +18,9 @@
 - 第 8 条完整保留：blob `2a9484e8`→`7661e608`，diff 零删改。
 - 第 9 条与第 8 条一致，显式声明 Agent Role 是职责契约、专业执行由第 8 条外部工具承担；无授权边界冲突、无自主权扩大（人类持有 Goal/审批/最终验收；"置信度不构成授权"）。
 
-### 2.2 docs/dev 目录结构 — PASS
+### 2.2 result/开发 目录结构 — PASS
 - 对象语义正确：Work Item 明确"不是多个 Task 的父容器"；Conversation 不混同 Task/Work Item；Agent Role/Instance 分离。
-- 权威分层清晰：docs/dev 只存开发管理记录，多处显式声明不取代 docs/architecture 正式架构决策；Markdown 文件不被当作运行时实体，不重复定义现有领域对象。
+- 权威分层清晰：result/开发 只存开发管理记录，多处显式声明不取代 result/架构 正式架构决策；Markdown 文件不被当作运行时实体，不重复定义现有领域对象。
 - 无空壳抽象：索引 stub 均带语义约束，roles/README 明确"避免为目录完整而制造空壳角色文档"。
 
 ### 2.3 五个关联项目登记 — PASS（一处观察后漂移，见 P3-2）
@@ -28,8 +28,8 @@ GitHub API 实查（2026-12-07）：六仓存在、默认分支均 `main`、可�
 
 ### 2.4 本次整改 — PASS
 1. 根目录 DEV-TASK-002..006 已不存在（分支历史实证曾存在后删除）；全树无残留引用、无指向已删文件的失效链接。
-2. 六个正式 Task（DEV-TASK-001..006）齐在 `docs/dev/tasks/`，契约要素完整。
-3. `docs/README.md` 入口链接 `dev/README.md` 解析正确；新增相对链接全量校验可解析。
+2. 六个正式 Task（DEV-TASK-001..006）齐在 `result/开发/任务/`，契约要素完整。
+3. `result/README.md` 入口链接 `dev/README.md` 解析正确；新增相对链接全量校验可解析。
 4. 证据有效：13 个 pinned-SHA（07f8197b）源码/迁移链接在基线全部存在；关键代码级结论独立复核属实（#33/#34 迁移 0063 撞号、`sem_dispatch` 提交先于网络调用且 `claim.rs` 四处谓词仅排除 `executor_kind='sem'`，竞态候选成立且被正确标注"未复现"）。
 5. 报告区分事实/推断/风险候选/未知（四层证据规则 + 风险登记表逐条标注）。
 
@@ -40,12 +40,12 @@ GitHub API 实查（2026-12-07）：六仓存在、默认分支均 `main`、可�
 
 | 级别 | 问题 | 位置 |
 |---|---|---|
-| P3-1 | 章节编号重复：两个 "## 14"；无编号 "Change history" 插在 §12 与 §13 之间 | `docs/dev/reports/DEV-GOAL-001-current-state-discovery-2026-12-06.md` L202/L222/L267 |
-| P3-2 | MCP PR 状态漂移：报告记 smark-mcp "6 Open, all Draft / 合计 17"；实查 9 个 PR 于 2026-12-06T23:24Z（HEAD 提交后约 2 分钟）合并，现 open=1（#10，仍 Draft）。报告已声明 point-in-time，方向性结论不变；"main 无实现代码"因 PAT 无内容权限未能复核当前态 | `docs/dev/projects/mcp.md` L23、landscape §1 |
-| P3-3 | `docs/dev/reports/current-state.md` 为孤儿文件，reports/README 索引未列、全仓无引用 | `docs/dev/reports/README.md` |
-| P3-4 | 语言不一致：`projects/mcp.md` 全英文、`runner.md` 中英混排 | `docs/dev/projects/` |
-| P3-5 | 双角色词汇表并存无映射：AGENTS.md §4.2 与 `docs/dev/agents/role-catalog.md` 命名不同、无对照或优先级说明（均为职责契约框架，无授权冲突） | `AGENTS.md` §4.2 |
-| P3-6 | master 存量断链（非本 PR 引入，diff 未触及）：`docs/README.md` → `ART-01-V1-API-ERRATA-001.md` 文件不存在 | 随后续文档批次修复 |
+| P3-1 | 章节编号重复：两个 "## 14"；无编号 "Change history" 插在 §12 与 §13 之间 | `result/开发/报告/DEV-目标-001-当前-状态-发现-2026-12-06.md` L202/L222/L267 |
+| P3-2 | MCP PR 状态漂移：报告记 smark-mcp "6 Open, all Draft / 合计 17"；实查 9 个 PR 于 2026-12-06T23:24Z（HEAD 提交后约 2 分钟）合并，现 open=1（#10，仍 Draft）。报告已声明 point-in-time，方向性结论不变；"main 无实现代码"因 PAT 无内容权限未能复核当前态 | `result/开发/项目/MCP.md` L23、landscape §1 |
+| P3-3 | `result/开发/报告/当前-状态.md` 为孤儿文件，reports/README 索引未列、全仓无引用 | `result/开发/报告/README.md` |
+| P3-4 | 语言不一致：`projects/MCP.md` 全英文、`运行器.md` 中英混排 | `result/开发/项目/` |
+| P3-5 | 双角色词汇表并存无映射：AGENTS.md §4.2 与 `result/开发/智能体/角色-目录.md` 命名不同、无对照或优先级说明（均为职责契约框架，无授权冲突） | `AGENTS.md` §4.2 |
+| P3-6 | master 存量断链（非本 PR 引入，diff 未触及）：`result/README.md` → `ART-01-V1-API-ERRATA-001.md` 文件不存在 | 随后续文档批次修复 |
 | P3-7 | 分支历史含 5 个同时间戳同消息提交，历史噪声，不影响产物 | `git log origin/master..75d027e` |
 
 未能取得的结果（非缺陷判定）：两 Runner 仓与 smark-mcp 的分支 HEAD/内容——审查用 fine-grained PAT 对这三私有仓 commits/contents 端点 403；已用公开 SEM R2 报告交叉印证关键 SHA，Runner main HEAD 标记 UNVERIFIED。
@@ -64,7 +64,7 @@ GitHub API 实查（2026-12-07）：六仓存在、默认分支均 `main`、可�
 
 ## 6. 残余风险与后续行动
 
-1. P3-1/P3-3/P3-5：修章节编号、补 current-state.md 索引、加一行角色词汇表映射（小批次文档修复）。
+1. P3-1/P3-3/P3-5：修章节编号、补 当前-状态.md 索引、加一行角色词汇表映射（小批次文档修复）。
 2. P3-2：下次触碰 MCP 登记时刷新 PR 状态；核验 smark-mcp main 是否仍无实现代码（需有权限凭据）。
 3. Runner main HEAD 与 smark-mcp main 内容保持 UNVERIFIED，待具备权限的核查补证。
 4. P3-6：master 存量断链另行修复。

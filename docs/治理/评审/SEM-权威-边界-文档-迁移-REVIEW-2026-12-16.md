@@ -2,10 +2,10 @@
 
 - Date: 2026-12-16
 - Status: **Reviewed; migration blocked pending central conflict resolution**
-- Source: [SEM authority boundary and execution message model](https://github.com/Idevance/sem/blob/main/docs/architecture/SEM-AUTHORITY-BOUNDARY-AND-EXECUTION-MESSAGE-MODEL.md)
+- Source: [SEM authority boundary and execution message model](https://github.com/Idevance/sem/blob/main/result/架构/SEM-AUTHORITY-BOUNDARY-AND-EXECUTION-MESSAGE-MODEL.md)
 - Source baseline: `Idevance/sem@fb00e7b4414bc6efc9fc87f11541d62ad31f5193`
-- Central baseline compared: [Execution Boundary — SEM, Runner, Harness and MCP](https://github.com/Idevance/dev-ai-om/blob/main/docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md), `Idevance/dev-ai-om@5ffedf02044cb7f7702c4aeb3629b729502d416a`
-- Governing policy: [Documentation Authority and Migration Policy](DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md)
+- Central baseline compared: [Execution Boundary — SEM, Runner, Harness and MCP](https://github.com/Idevance/dev-ai-om/blob/main/result/认知/执行-边界-SEM-运行器-执行框架-MCP.md), `Idevance/dev-ai-om@5ffedf02044cb7f7702c4aeb3629b729502d416a`
+- Governing policy: [Documentation Authority and Migration Policy](DOCUMENTATION-权威-与-迁移-策略.md)
 
 ## 1. Scope reviewed
 

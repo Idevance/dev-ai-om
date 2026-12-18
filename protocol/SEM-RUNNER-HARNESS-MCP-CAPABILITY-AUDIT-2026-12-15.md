@@ -12,7 +12,7 @@ The target architecture is valid, but the required end-to-end capability is not 
 Three repository states must not be conflated:
 
 1. Idevance/mcp `main` is the V1.0 architecture/security documentation baseline; it does not contain the gateway implementation.
-2. Idevance/mcp has a separate implementation branch `feat/phase-2-gateway-shell` and open Draft PR #10. That branch DOES contain implementation code: a Rust workspace (`protocol`, `contracts`, `app`, `server`), rmcp 3.8.0 Streamable HTTP dependency, Axum health/readiness shell, bounded error envelope, and CI. It is an actual implementation bootstrap, not a docs-only branch.
+2. Idevance/mcp has a separate implementation branch `feat/phase-2-gateway-shell` and open Draft PR #10. That branch DOES contain implementation code: a Rust workspace (`protocol`, `contracts`, `app`, `server`), rmcp 3.8.0 Streamable HTTP dependency, Axum health/readiness shell, bounded error envelope, and CI. It is an actual implementation bootstrap, not a result-only branch.
 3. Idevance/ai-pm contains the existing legacy MCP server (`crates/pm-mcp`, mounted by pm-api at `/mcp`) with implemented Task/Run tools. This is the upstream/reference implementation, not the standalone gateway itself.
 
 Important qualification: the standalone gateway branch is not yet a functioning MCP service. Its own README and pause record state that Streamable HTTP initialize/tools/list, authentication edge, Host validation, request-order/body-limit gates, capability registry, AI-PM adapters, and real OpenCode/Codex acceptance remain incomplete. Phase 2 was explicitly paused by the owner at the Gateway Bootstrap checkpoint. Do not describe the repository as having no implementation, and do not describe the gateway as production- or Harness-ready.
@@ -29,7 +29,7 @@ Important qualification: the standalone gateway branch is not yet a functioning 
 
 ### F-01 — Main is documentation-only; the implementation branch has a bootstrap shell, not a complete MCP gateway
 
-The default `main` branch is the V1.0 architecture/security documentation baseline. However, `feat/phase-2-gateway-shell` contains real implementation files and must be included in every repository audit. Its README, `docs/implementation/PHASE-2-PAUSE-AND-BASELINE.md`, and Draft PR #10 describe the branch as a minimal Rust Gateway Shell bootstrap.
+The default `main` branch is the V1.0 architecture/security documentation baseline. However, `feat/phase-2-gateway-shell` contains real implementation files and must be included in every repository audit. Its README, `result/implementation/PHASE-2-PAUSE-AND-BASELINE.md`, and Draft PR #10 describe the branch as a minimal Rust Gateway Shell bootstrap.
 
 Verified branch contents include:
 - Cargo workspace crates `protocol`, `contracts`, `app`, and `server`;
@@ -175,7 +175,7 @@ Only after WP-MCP-1..4 are reviewed:
 
 ## 7. Follow-up documentation changes
 
-- Updated `Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md` so T3 `smark_get_task` accepts `task_id` only and uses the existing AI-PM `GET /v1/pm/tasks/{task_id}` detail face with server-side tenant/project visibility checks. The narrower legacy MCP helper is explicitly not the T3 upstream.
+- Updated `Idevance/mcp/result/api/smark-mcp-agent-capability-catalog-v1.md` so T3 `smark_get_task` accepts `task_id` only and uses the existing AI-PM `GET /v1/pm/tasks/{task_id}` detail face with server-side tenant/project visibility checks. The narrower legacy MCP helper is explicitly not the T3 upstream.
 - Updated central `IVP-MCP-AGENT-001.md` with the same proposed taskId-only selector and authorization semantics. Both remain Proposed; no implementation authorization is implied.
 
 ## 8. Explicit non-actions
@@ -192,11 +192,11 @@ Only after WP-MCP-1..4 are reviewed:
 - Idevance/mcp/README.md on `main`: architecture/security documentation baseline.
 - Idevance/mcp/README.md on `feat/phase-2-gateway-shell`: implementation branch status and explicit remaining work.
 - Idevance/mcp/AGENTS.md on `feat/phase-2-gateway-shell`: project boundary rules.
-- Idevance/mcp/docs/implementation/PHASE-2-PAUSE-AND-BASELINE.md: owner pause, bootstrap contents, incomplete gates, and PR #10 state.
+- Idevance/mcp/result/implementation/PHASE-2-PAUSE-AND-BASELINE.md: owner pause, bootstrap contents, incomplete gates, and PR #10 state.
 - Idevance/mcp/crates/server/src/main.rs and crates/protocol/src/lib.rs: actual health/readiness shell and bounded error envelope.
-- Idevance/mcp/docs/api/smark-mcp-agent-capability-catalog-v1.md: proposed T3/T4/T5/T6/T7/T9; T3 project_id + task_ref; G-1/G-3 dependencies.
-- Idevance/mcp/docs/architecture/smark-mcp-upstream-contracts-v1.md: G-1/G-2/G-3/G-6; credential pass-through P2; no direct database access.
-- Idevance/mcp/docs/security/smark-mcp-remote-authz-threat-model-v1.md: per-request bearer authentication and credential handling.
+- Idevance/mcp/result/api/smark-mcp-agent-capability-catalog-v1.md: proposed T3/T4/T5/T6/T7/T9; T3 project_id + task_ref; G-1/G-3 dependencies.
+- Idevance/mcp/result/架构/smark-mcp-upstream-contracts-v1.md: G-1/G-2/G-3/G-6; credential pass-through P2; no direct database access.
+- Idevance/mcp/result/security/smark-mcp-remote-authz-threat-model-v1.md: per-request bearer authentication and credential handling.
 - Idevance/ai-pm/crates/pm-mcp/src/server.rs: legacy MCP tool registration.
 - Idevance/ai-pm/crates/pm-mcp/src/tools.rs: Task read, claim, Run context, progress, result implementation.
 - Idevance/ai-pm/crates/pm-mcp/src/caller.rs: project membership and dev_agent executor resolution.
@@ -204,7 +204,7 @@ Only after WP-MCP-1..4 are reviewed:
 - Idevance/ai-pm/apps/pm-api/src/pm_tasks.rs and crates/pm-application/src/task_read.rs: TaskId-only REST detail handler and rich TaskDetail read model.
 - Idevance/ai-pm/apps/pm-api/src/support.rs: require_task_project resolves Task project and enforces project visibility.
 - Idevance/ai-pm/apps/pm-api/src/auth.rs: LMMS bearer and CPK authentication channels; CPK restricted to /mcp.
-- Idevance/ai-pm/docs/e2e-spec/16-p0-06-playwright-spec-v1.md: result-return MCP path previously recorded as not implemented for the relevant V1 E2E case; reconcile against current source before claiming a live end-to-end deployment.
+- Idevance/ai-pm/result/e2e-spec/16-p0-06-playwright-spec-v1.md: result-return MCP path previously recorded as not implemented for the relevant V1 E2E case; reconcile against current source before claiming a live end-to-end deployment.
 
 
 ## 10. Follow-up: independent implementation-branch review (2026-12-15)

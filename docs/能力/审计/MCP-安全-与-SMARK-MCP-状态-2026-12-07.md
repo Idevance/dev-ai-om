@@ -72,7 +72,7 @@ The current E2E specification explicitly labels some paths NOT_IMPLEMENTED and e
 
 ### 3.1 Main branch and architecture
 
-SMARK-MCP main is currently 4343c87d5008f749d8bb6e38d16f67862f226a40. It contains the frozen V1.0 architecture/security design set, not the implementation shell. The architecture's product boundary is correct: SMARK-MCP owns remote MCP protocol/capability exposure and connection context; AI-PM owns projects/tasks/workflow/approval; SEM owns execution orchestration; Runners own execution environments. SMARK-MCP must not access AI-PM/knowledge databases directly or become a task scheduler/agent runtime.
+SMARK-MCP main is currently 4343c87d5008f749d8bb6e38d16f67862f226a40. It contains the frozen V1.0 architecture/security design set, not the implementation shell. The architecture's product boundary is correct: SMARK-MCP owns remote MCP protocol/capability exposure and connection context; AI-PM owns projects/任务/workflow/approval; SEM owns execution orchestration; Runners own execution environments. SMARK-MCP must not access AI-PM/knowledge databases directly or become a task scheduler/agent runtime.
 
 The source inventory document still pins AI-PM at 43c83d07 (2026-12-05), while this audit reads AI-PM at c966f7c. Its 26-tool classification and source/API gap register are useful design inputs but are stale as a current source audit; they must be refreshed before Phase 3 migration decisions.
 
@@ -99,7 +99,7 @@ The PR body records owner authorization for Phase 2. Mandatory F-2/F-3 hostile-i
 
 Evidence:
 - [SMARK-MCP main README](https://github.com/luqizheng/smark-mcp/blob/4343c87d5008f749d8bb6e38d16f67862f226a40/README.md)
-- [Architecture freeze record](https://github.com/luqizheng/smark-mcp/blob/4343c87d5008f749d8bb6e38d16f67862f226a40/docs/architecture/SMARK-MCP-V1-ARCHITECTURE-FREEZE.md)
+- [Architecture freeze record](https://github.com/luqizheng/smark-mcp/blob/4343c87d5008f749d8bb6e38d16f67862f226a40/result/架构/SMARK-MCP-V1-ARCHITECTURE-FREEZE.md)
 - [Phase 2 PR](https://github.com/luqizheng/smark-mcp/pull/10)
 - [Phase 2 server shell](https://github.com/luqizheng/smark-mcp/blob/b240a2347d8f05c1b0de1b208fab41d529ab8828/crates/server/src/main.rs)
 - [Phase 2 CI workflow](https://github.com/luqizheng/smark-mcp/blob/b240a2347d8f05c1b0de1b208fab41d529ab8828/.github/workflows/ci.yml)
@@ -142,7 +142,7 @@ The current source evidence supports the embedded AI-PM MCP implementation and i
 
 ## 2026-12-08 per-tool REST/API parity and permission coverage
 
-The detailed current-source matrix is maintained in [DEV-TASK-006 Tool / REST API Parity Matrix](../../dev/reports/DEV-TASK-006-mcp-tool-api-parity-2026-12-08.md). It maps all 26 registered tools at AI-PM `c966f7c` to current REST endpoints and distinguishes exact/close, partial and absent counterparts.
+The detailed current-source matrix is maintained in [DEV-TASK-006 Tool / REST API Parity Matrix](../../开发/报告/DEV-TASK-006-MCP-工具-API-一致性-2026-12-08.md). It maps all 26 registered tools at AI-PM `c966f7c` to current REST endpoints and distinguishes exact/close, partial and absent counterparts.
 
 Key corrections to aggregate gap statements:
 

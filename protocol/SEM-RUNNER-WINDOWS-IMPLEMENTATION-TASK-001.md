@@ -32,7 +32,7 @@ This is a consumer-side task. It does not create a new protocol and does not aut
 ## 3. Work packages
 
 ### W0 — Documentation and transport correction
-- Correct stale WSS wording in README.md, docs/architecture/SEM-INTEGRATION.md, and any other normative/user-facing docs found by repository search.
+- Correct stale WSS wording in README.md, result/架构/SEM-INTEGRATION.md, and any other normative/user-facing result found by repository search.
 - State HTTP long-poll V1 and link both central protocol records and the transport decision.
 - Mark former WSS plans superseded/deferred, not implemented.
 - Update the repository protocol index/AGENTS guidance where applicable.
@@ -92,7 +92,7 @@ This is a consumer-side task. It does not create a new protocol and does not aut
 - [ ] Duplicate delivery, stale epoch, revoked/expired session, server restart, and network partition behave as specified.
 - [ ] Release offers are honored even when new-work admission is disabled.
 - [ ] No false exited observation is emitted from heartbeat loss or ambiguous process state.
-- [ ] No remaining normative WSS claim for SEM V1 in Windows docs.
+- [ ] No remaining normative WSS claim for SEM V1 in Windows result.
 - [ ] Disposable integration test proves a real D-1-created delivery reaches Windows poll/claim/receipt/observation.
 - [ ] CI, formatting, static analysis, and repository-required checks pass.
 - [ ] Completion report is committed and centrally linked; status is not promoted without reviewed evidence.
@@ -116,7 +116,7 @@ Excluded:
 
 1. Re-read current window-runner main, central contracts, SEM schemas, and conformance suite; record exact starting SHA and drift.
 2. Create a bounded feature branch; do not commit directly to main.
-3. Implement W0–W5 in reviewable slices and update local protocol docs with code.
+3. Implement W0–W5 in reviewable slices and update local protocol result with code.
 4. Run local tests and disposable SEM integration tests.
 5. Request independent review focused on crypto/canonicalization, secret persistence, durable journal/crash windows, process lifecycle, and release semantics.
 6. Merge only after required CI/review gates pass; update this task and central register with exact evidence.
@@ -142,7 +142,7 @@ Replace the remaining W3 goal of decrypting/consuming PromptBody with: (a) defin
 
 ## 7. Owner decision amendment — concurrent isolated executions (2026-12-16)
 
-The single-execution-slot restriction in §2 item 10 and W3 is superseded by [DEV-DECISION-008](../docs/dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). Windows Runner is required by the target contract to supervise multiple independent executions concurrently when SEM admission reservations permit.
+The single-execution-slot restriction in §2 item 10 and W3 is superseded by [DEV-DECISION-008](../result/开发/决策/DEV-决策-008-多-task-并行-执行.md). Windows Runner is required by the target contract to supervise multiple independent executions concurrently when SEM admission reservations permit.
 
 The supervisor design must maintain independent process containment, Harness Session, execution Workspace, Worktree/branch mapping, delivery journal, lifecycle/recovery state, and resource accounting per Run+Generation. Release, termination, crash, uncertainty, or cleanup for one execution MUST NOT release, mutate, or terminate another execution. Resource telemetry and capacity reservations are Computer-wide and must prevent oversubscription. Stale/unknown telemetry blocks new admission only.
 
