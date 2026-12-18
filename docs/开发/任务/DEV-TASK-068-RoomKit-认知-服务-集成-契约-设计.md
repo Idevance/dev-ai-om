@@ -3,7 +3,7 @@
 - Task ID: DEV-TASK-068
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION
-- Status: In Review
+- Status: Accepted
 - Authorization: Authorized — read-only source analysis and WP-0 design/documentation in Idevance/dev-ai-om only
 - Last Updated: 2026-12-18
 - Owner: Idevance Owner / Project Control Session
@@ -93,7 +93,7 @@ Fixed architecture and Owner-confirmed V1 scope:
 6. CUT lifecycle mapping and idempotency/failure matrix consistent with CUT Protocol V1.
 7. Legacy ai-pm reuse/disposition matrix: reusable algorithmic ideas, incompatible business semantics and evidence gaps.
 8. Open decision register identifying Owner decisions, protocol TBDs and domain-specific follow-up design dependencies.
-9. V0.5 author self-review and independent review request; independent review result and Owner acceptance remain pending.
+9. V0.5 author self-review, independent review result and Owner acceptance; all completed, with final independent R1/R2 verdict PASS and Owner acceptance recorded 2026-12-18.
 
 ## 6. Acceptance criteria
 
@@ -269,4 +269,16 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 - Findings: F-1/F-2/F-3 (MINOR documentation precision) and observations O-1/O-2 (no change required; not applied). Fixes applied by the executor session as documentation-precision-only changes (no mechanism, scope, protocol or Owner-decision change): fix commit `17fa451` on the pre-rename path, re-landed byte-identical (candidate blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`) as commit `b3651f19` at the renamed path docs/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md after the 2026-12-18 translation wave renamed docs/cognition/ on origin/main.
 - Targeted re-review by the same independent reviewer: F-1/F-2/F-3 all RESOLVED; no new problems (one non-blocking N-1 forward link resolved by archiving the full report at the linked path); final verdict for blob `f99cdfe6` = **PASS** (conditions discharged).
 - Full report: [DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md).
-- Status: V0.5 remains **DRAFT pending Owner acceptance**; DEV-TASK-068 remains **In Review**. This re-review does not authorize implementation, database/schema, API/MCP, deployment, CUT Protocol V1 freeze, implementation PR, merge or Task closure.
+- Status at the time of the review: V0.5 remained **DRAFT pending Owner acceptance**; DEV-TASK-068 remained **In Review**. This historical review record did not itself authorize implementation, database/schema, API/MCP, deployment, CUT Protocol V1 freeze, implementation PR, merge or Task closure.
+
+
+## 21. Owner acceptance of V0.5 design — 2026-12-18
+
+- The Owner formally accepts the DEV-TASK-068 WP-0 V0.5 design baseline following the independent R1/R2 review and same-reviewer targeted re-review final verdict **PASS**.
+- Accepted Candidate: [RoomKit Cognition Service Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md). The reviewed pre-acceptance content was blob `1174aba9eee8f4857643a42400b6f8e7bca2f127`; the Owner-acceptance status amendment is recorded in the candidate's current mainline version.
+- Independent review evidence: [DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md), including Part B initial findings, Part C minimal fixes and Part D same-reviewer targeted re-review.
+- The three MINOR findings F-1/F-2/F-3 are resolved; O-1/O-2 remain non-blocking observations and were intentionally not converted into additional requirements.
+- **Task status: Accepted.** This records acceptance of the WP-0 design deliverable; it does not mark the Task Completed.
+- **Authorization remains limited to the accepted design/documentation in `Idevance/dev-ai-om`.** No implementation is authorized. Any implementation work requires separately registered and activated implementation Task(s), explicit Owner authorization, and completion of the applicable design-first and protocol gates.
+- Bounded implementation-design follow-ups remain open and must be resolved in the appropriate future Task: concrete OS lock primitive/platform ownership-loss semantics; host-local evidence for prior-process exit; and exact Git staging/commit drain boundary. These do not reopen or block acceptance of the V0.5 design baseline.
+- No source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 freeze, implementation PR, merge or runtime change is authorized by this acceptance.
