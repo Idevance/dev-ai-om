@@ -1,6 +1,6 @@
 # PC 对象编写模板
 
-- 状态：Draft
+- 状态：草稿
 - 领域：Product Cognition（PC，产品认知）
 - 对象类型：<现有规范 PC 对象类型>
 - 稳定 ID：<规范对象 ID>
