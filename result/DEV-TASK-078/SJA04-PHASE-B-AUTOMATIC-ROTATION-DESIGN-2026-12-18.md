@@ -1,0 +1,155 @@
+# SJA-04 Phase B — Automatic Bootstrap Credential Rotation Design Candidate
+
+- Task: [DEV-TASK-078](../../docs/开发/任务/DEV-TASK-078-sja-04-bootstrap-credential-rotation-audit.md)
+- Status: **Design candidate / Owner decision required**
+- Date: 2026-12-18
+- Owner direction: Option A — automatic Bootstrap credential rotation; Phase B design authorized
+- Source baseline: `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`
+- Protocol baseline: [IVP-LMMS-TOKEN-001](../../protocol/IVP-LMMS-TOKEN-001.md)
+- Phase A evidence: [SJA04-PHASE-A-AUDIT-2026-12-18](SJA04-PHASE-A-AUDIT-2026-12-18.md)
+
+## 1. Purpose and non-goals
+
+Design an automatic recovery path for the two currently evidenced in-repository SJA-02 consumers (`iam-service` and `notification-service`) when their Bootstrap credential is rejected. A consumer must obtain and adopt a replacement without authenticating the recovery operation with the rejected credential.
+
+This document is a design candidate, not an approved protocol or implementation specification. It does not authorize source changes, new endpoints, new grants, secret-manager integration, credential operations, deployment changes, or migration of external consumers.
+
+Out of scope: SJA-05 JWT Provider abstraction, SJA-06 HTTP Client integration, SJA-07 external/per-tenant consumer migration, changes to JWT claims/audience/grants/TTL, and changes to Service-JWT mint semantics.
+
+## 2. Verified baseline and hard constraints
+
+1. Token Service already has a privileged Bootstrap Token rotate operation. It returns new plaintext once, stores a digest, records an audit event, and optionally keeps the old digest valid for a grace interval.
+2. The rotate management route requires a caller Service JWT for `aud=token-service` and a subject in the independent `TOKEN_SERVICE_BOOTSTRAP_TOKEN_ADMINS` allowlist. The allowlist is fail-closed when empty.
+3. The two in-repository consumers load `SERVICE_BOOTSTRAP_TOKEN` at process startup into `ServiceJwtConfig.bootstrap_token: String`. SJA-03 re-mints Service JWT using that same configured value; it cannot replace it.
+4. The seed JSON is insert-if-absent. Editing it does not rotate an existing owner's database credential.
+5. No inspected evidence establishes a platform workload identity, external secret manager, secret synchronization agent, live reload facility, or automatic distribution channel. Their existence and operational ownership are **unknown**.
+6. The existing rotate operation has no evidenced idempotency key / durable operation-result contract. A lost response after a successful rotation is therefore a critical ambiguity: a blind retry may rotate again, while the one-time plaintext from the first operation cannot be recovered from the digest.
+
+Security invariants:
+
+- Never use the rejected consumer Bootstrap credential to authorize its own recovery.
+- Never grant a consumer authority to rotate its own credential merely because it received 401.
+- Keep rotation authority separate from ordinary Service-JWT grants and from the existing bootstrap-admin allowlist.
+- Never log, persist in plaintext audit, or emit in telemetry/test output any Bootstrap token, Authorization header, JWT body, or secret-manager payload.
+- Fail closed if the independent authority, secret destination, or consumer adoption cannot be verified.
+- A successful Token Service rotation is not considered complete until the replacement is durably available to the intended consumer and the consumer has demonstrated successful minting with it.
+
+## 3. Candidate authority and distribution models
+
+| Model | Recovery authority | Secret distribution / adoption | Advantages | Main risks / gaps | Assessment |
+|---|---|---|---|---|---|
+| M1 — Operator-driven rotation | Human administrator using the existing user-JWT management path or an already-authorized admin service | Operator writes deployment secret and restarts/reloads consumers | Uses existing administrative authority; simple recovery path; no consumer self-privilege | Requires human action; not automatic; manual copy errors | Safe fallback / break-glass, but does not meet Option A target |
+| M2 — Independent control-plane rotator + secret manager | Dedicated control-plane workload identity, independent of target consumer credentials; narrowly scoped authority for named owners | Rotator coordinates Token Service rotation and secret-manager versioning; consumers read through an approved secret provider or mounted-file reload | Separates authority from failed consumer; centralized audit; can automate delivery and adoption | No evidence the required workload identity / secret manager exists; current rotate API lacks evidenced idempotent result handling; requires ownership and protocol decisions | **Preferred target candidate, conditional on platform capability proof and protocol design** |
+| M3 — Token Service self-service recovery endpoint | Consumer presents a second independent credential or workload identity to a dedicated recovery API | Token Service returns/places a replacement in a trusted secret destination | Potentially direct and fast | Without a second trust root it recreates the circular-authentication defect; new endpoint and protocol; broad risk of accidental self-rotation privilege | Do not pursue unless an independent workload identity already exists and is explicitly approved |
+| M4 — Consumer retries existing rotate API | Consumer uses its current Bootstrap credential / Service JWT | Consumer attempts to rotate itself | Superficially small implementation | Impossible after the credential is rejected; same credential cannot mint the Service JWT needed by the admin route | Rejected |
+
+### Recommended direction
+
+Continue designing **M2**, not as an approved implementation choice but as the leading candidate. It is the only candidate that naturally separates the failed consumer from the authority capable of replacing its credential while retaining a centralized secret source.
+
+M2 is viable only if Phase B can prove or obtain explicit Owner approval for all of the following:
+
+- An independently authenticated control-plane identity (not derived from the target consumer Bootstrap token).
+- A narrowly scoped authorization mapping from that identity to the exact Bootstrap owner(s) it may rotate.
+- An approved secret manager / delivery channel with access controls, versioning, audit and recovery semantics.
+- A consumer-side adoption mechanism that can update the in-memory credential without logging it or requiring an unsafe restart.
+- An idempotent rotation operation or equivalent durable operation protocol.
+
+If any of these capabilities do not already exist, do not invent or silently introduce them. Record the missing platform capability and return to the Owner for a separate decision. M1 remains the documented break-glass fallback; it must not be represented as automatic rotation.
+
+## 4. Proposed end-to-end flow (M2 candidate)
+
+1. **Detect:** Consumer receives exact HTTP 401 for Service-JWT mint using its current Bootstrap credential. Preserve SJA-02 error visibility and avoid a tight retry loop. Do not treat 403, 429, 5xx or transport errors as proof that the Bootstrap credential is rejected.
+2. **Request recovery:** Consumer reports only its stable owner/service identity and a non-secret failure correlation ID to the approved control plane. It does not submit the rejected token.
+3. **Authorize:** Control plane authenticates using its independent workload identity and checks an explicit owner allowlist/policy. The consumer cannot choose an arbitrary owner or grant itself rotation rights.
+4. **Coordinate rotation:** Control plane initiates a durable, idempotent rotation operation at Token Service. Existing rotate behavior may be reused only if the idempotency and secret-result problem is resolved without weakening authorization. A plain blind retry of the current one-shot rotate endpoint is unsafe.
+5. **Publish secret:** The replacement is committed to an approved secret-manager version under the exact owner key. The old credential remains valid only for the Owner-approved overlap window. The secret value is never written to ordinary logs, audit events or task artifacts.
+6. **Adopt:** Consumer obtains the new version through the approved provider/channel and atomically swaps its in-memory Bootstrap credential. In-flight mint calls may finish with the old value; new mint attempts use the new value. The cache must not expose the plaintext through Debug, tracing or error formatting.
+7. **Prove recovery:** Consumer performs a Service-JWT mint with the new credential. Only after success does the control plane mark the rotation operation complete and schedule/recommend retirement of the old credential according to the approved grace policy.
+8. **Reconcile:** On ambiguous timeout or process restart, controller resumes by operation ID and queries operation state; it must not generate a second unrelated credential. If the secret was published but consumer adoption is not confirmed, retain the overlap only within a bounded policy and alert.
+9. **Fallback:** If independent auth, secret publication, adoption or mint verification fails, stop automatic rotation, preserve fail-closed behavior, emit a secret-free actionable alert, and require M1 operator recovery. Do not loop rotate operations.
+
+## 5. Critical protocol and lifecycle decisions
+
+### 5.1 Idempotency and one-time plaintext
+
+The current one-time plaintext response is not sufficient for a reliable controller across network timeouts. The design must choose one of these patterns before implementation:
+
+- **Operation resource:** caller supplies an idempotency/operation ID; Token Service durably records the result state; authorized caller can retrieve the same result for a bounded period. If plaintext must be retrievable after a lost response, it must be protected at rest (e.g. envelope encryption with a separately managed key) and deleted after successful handoff/expiry.
+- **Caller-generated secret:** an independently authorized controller generates a high-entropy replacement, writes it to the secret manager, and asks Token Service to atomically activate its digest under an idempotent operation ID. This requires a new/changed provider contract and careful proof that the secret is durably stored before activation.
+- **No automatic retry:** unsafe for unattended automation and not recommended.
+
+No option is selected here. The current API must not be assumed idempotent.
+
+### 5.2 Authority model
+
+Preferred candidate: a dedicated control-plane principal with an independent workload identity, plus an explicit owner-scoped permission. Do not reuse the consumer's principal; do not broaden `TOKEN_SERVICE_BOOTSTRAP_TOKEN_ADMINS` to all service identities. Whether this can be represented through the existing Service-JWT admin route or requires a distinct permission/endpoint is unresolved and must be checked against the actual grant model and central protocol.
+
+A break-glass human administrator remains available for recovery of the control plane itself. The root of trust must be documented; no credential system is self-healing without an independent trust anchor.
+
+### 5.3 Secret source of truth and delivery
+
+Candidate source of truth: versioned external secret manager; Token Service remains authoritative for whether a digest is active, while the secret manager is authoritative for the consumer-readable plaintext version. These two systems cannot share a database transaction. The controller therefore needs explicit ordered steps, reconciliation and bounded compensation.
+
+Mounted-file delivery is a possible adapter only if the platform proves atomic file replacement, permission isolation, version visibility and reliable consumer reload. Environment variables alone are startup-bound and do not satisfy hot adoption.
+
+### 5.4 Overlap, revocation and rollback
+
+- Use the existing grace capability only with a bounded Owner-approved duration; do not invent a numeric duration in this design.
+- Do not revoke the old token before the replacement is durably published and the consumer has successfully minted with the new one.
+- Do not keep the old token indefinitely after adoption.
+- Rollback is not “reactivate the old plaintext” unless the Token Service explicitly supports and securely stores that operation. If the old credential is already revoked or expired, use a fresh controlled rotation or M1 recovery.
+- A partial failure must be observable by operation state without exposing secret material.
+
+### 5.5 Retry and backoff
+
+- Exact 401 from Bootstrap-authenticated mint is the only automatic-rotation trigger.
+- 403 is authorization/configuration failure, not permission to rotate.
+- 429, 5xx and transport errors follow bounded transient retry behavior and do not rotate.
+- One in-flight rotation per owner should be coordinated by the control plane; use durable operation identity rather than adding unnecessary consumer-side distributed locking.
+- Persistent failures stop automatic attempts after a bounded policy and alert. Exact backoff, attempt ceiling and cooldown remain Owner decisions.
+
+## 6. Scope proposal
+
+Phase C, if separately authorized, should initially cover only the two evidenced in-repository consumers that already use SJA-02 background renewal:
+
+- `iam-service`
+- `notification-service`
+
+It should not include `ai-pm`, `artifact-service`, other owners, per-tenant consumers or external repositories. Those remain out of scope / unknown and belong to a separately authorized SJA-07 migration.
+
+## 7. Phase C acceptance criteria proposal
+
+Before implementation is authorized, the Owner must accept a detailed design that proves:
+
+- Independent root of trust and owner-scoped rotation authorization.
+- Idempotent rotation semantics under success, timeout, retry and controller restart.
+- Secret-manager ownership, access isolation, versioning, audit, retention and recovery.
+- Consumer credential reload/adoption and no-plaintext logging guarantees.
+- Old/new overlap, retirement, failure and rollback semantics.
+- Exact 401 trigger matrix and bounded retry/backoff behavior.
+- Tests for concurrency, duplicate operation IDs, lost response, partial publish, consumer restart, stale secret version, rejected new credential, and break-glass recovery.
+- Explicit protocol updates / registration if any cross-process contract changes.
+- A rollout plan restricted to the two in-repository consumers, with no release/deployment performed until separately authorized.
+
+## 8. Open Owner decisions / blockers
+
+1. **Independent identity:** Does an existing platform workload identity/control-plane principal exist and may it be authorized to rotate only the two named Bootstrap owners? If not, should a new identity be introduced as a separately approved platform capability?
+2. **Secret manager:** Which existing system, if any, is the approved source/distribution channel? No such system was evidenced in Phase A.
+3. **Idempotency pattern:** Should Token Service own an operation resource with encrypted bounded result retrieval, or should the control plane generate the replacement and ask Token Service to activate its digest?
+4. **Protocol boundary:** Is a new protocol/API contract acceptable if required? Any such contract must be registered and reviewed under IVP-LMMS-TOKEN-001 before implementation.
+5. **Overlap / retry policy:** What grace window and bounded retry/cooldown policy should apply?
+6. **Phase C scope:** Confirm only `iam-service` and `notification-service` initially.
+
+Until these decisions and platform capability evidence are resolved, Phase B remains a design candidate and Phase C is blocked.
+
+## 9. Explicit stop conditions
+
+Stop and return to the Owner before implementation if the design requires:
+- a new protocol, endpoint, grant, role, workload identity or secret-manager integration;
+- a change to JWT claims, audience, TTL, Service-JWT mint semantics or existing authorization meaning;
+- secret material to be persisted outside an approved secret manager / encrypted operation-result store;
+- migration of external consumers or SJA-05/06/07 work;
+- any production/shared environment credential operation, rotation, revocation, deployment or restart.
+
+No source code, tests, OpenAPI, protocol record, database schema, credentials, secrets, branches or deployments in `Idevance/infra` are changed by this Phase B design candidate.
