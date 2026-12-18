@@ -275,3 +275,20 @@ These are repository-evidence findings only. “Not evidenced” must not be gen
 Before a host-specific audit can proceed, identify whether the intended SJA-04 test server is the repository's configured staging environment (STAGING_HOST / STAGING_BASE_URL) or a different host/topology. If it is different, provide only its environment name and the relevant non-secret deployment/configuration repository or path. Do not provide passwords, private keys, tokens, or secret values.
 
 Disposition: M2 remains blocked. The repository examples alone do not provide an independent rotator identity, approved Secret Manager, automated secret delivery, or consumer hot-reload proof. No live host was accessed and no deployment or credential operation was performed.
+
+
+## 18. Owner execution direction (2026-12-18)
+
+Owner directed the work to continue through implementation and automated verification before deployment. The intended sequence is:
+
+1. Complete the SJA-04 design decisions and implementation in reviewable PRs.
+2. Run required Mock/Fake tests and persistent-state database integration tests in CI; remediate failures and obtain independent review.
+3. Merge the completed SJA-04 changes to the main branch after checks/review are satisfied.
+4. Deploy only after the relevant implementation has been merged; then conduct the real test-server integration/operational verification.
+5. Keep automatic rotation disabled by default until the real-environment checks pass and activation is separately authorized.
+
+Owner explicitly permits deleting and rebuilding historical data and databases because the system currently has no users. Scope interpretation: this is permission for disposable test/development databases and their test data where required for SJA-04 validation. It is not permission to delete production data, alter an unidentified live database, or perform a destructive operation before the target environment is positively identified and a concrete reset plan is reviewed.
+
+This direction removes historical-data preservation as a design constraint for the test database. It does not remove the need for forward migrations, durable idempotency tests, or evidence that the test target is non-production.
+
+**Still required before Phase C implementation can safely choose its trust root and delivery mechanism:** an explicit design decision for the independent rotator identity and where its own bootstrap credential is held. The current repository audit has not evidenced an external workload identity or approved Secret Manager. No such root credential or external service will be assumed to exist.
