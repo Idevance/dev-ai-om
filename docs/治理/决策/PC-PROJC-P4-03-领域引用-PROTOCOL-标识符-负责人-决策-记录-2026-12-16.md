@@ -1,68 +1,70 @@
-# P4-03 DR-02 §2.4 — DomainRef Protocol Identifier Owner Decision
+# P4-03 DR-02 §2.4——DomainRef 协议标识符负责人决策
 
-- Date: 2026-12-16
-- Status: **SUPERSEDED — historical approval retained; canonical naming replaced by PC / ProjC Domain Naming Owner Decision Record**
-- Governing documentation repository: `Idevance/dev-ai-om`
-- Source design: `Idevance/ai-pm`, P4-03 Cognition Ownership Boundary Design V1.1, §2.4
-- Related decisions:
-  - [PC↔ProjC Endpoint Closure Owner Decision Record](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)
-  - [PC↔ProjC Physical/API Owner Decision Record](PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md)
-  - [Implementation Readiness and Work Packages](../../designs/PC-PROJC-IMPLEMENTS-IMPLEMENTATION-READINESS-AND-WORK-PACKAGES-V1-2026-12-16.md)
+- 日期：2026-12-16
+- 状态：**已被取代——保留历史批准记录；规范命名已由 PC / ProjC 领域命名负责人决策记录替代**
+- 权威文档仓库：`Idevance/dev-ai-om`
+- 来源设计：`Idevance/ai-pm`，P4-03 Cognition 所有权边界设计 V1.1，§2.4
+- 相关决策：
+  - [PC↔ProjC 端点闭环负责人决策记录](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)
+  - [PC↔ProjC 物理/API 负责人决策记录](PC-PROJC-IMPLEMENTS-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md)
+  - [实施就绪与工作包](../../designs/PC-PROJC-IMPLEMENTS-IMPLEMENTATION-READINESS-AND-WORK-PACKAGES-V1-2026-12-16.md)
 
-> The Owner's “go” on 2026-12-16 approves the immediately preceding recommendation to select P4-03 §2.4 option α. This is a deliberately narrow decision: it closes the L2 DomainRef protocol identifier choice only. It does not approve all other subjects grouped under the broader P4-03 DR-02 row.
+> 负责人于 2026-12-16 给出的“go”，批准了紧邻此前提出的建议，即选择 P4-03 §2.4 的 option α。这是一项有意限定范围的决策：仅确定 L2 DomainRef 协议标识符，不批准 P4-03 DR-02 更大条目中归纳的其他所有事项。
 
-## Decision
+## 决策
 
-**Select option α — distinct protocol-domain values for Product-scoped PC-P and Project-scoped PC-J.**
+**选择 option α——为 Product 范围的 PC-P 与 Project 范围的 PC-J 使用不同的协议领域值。**
 
-| Cognition family / scope | L2 DomainRef `target_domain` value | Meaning |
+| Cognition 家族 / 范围 | L2 DomainRef `target_domain` 值 | 含义 |
 |---|---|---|
-| PC-P | `pc_product` | Product-scoped Product Cognition; canonical owner anchor is `(tenant_id, product_id)` |
-| PC-J | `pc` | Project-scoped Product Cognition; canonical owner anchor is `(tenant_id, project_id)` |
+| PC-P | `pc_product` | Product 范围的 Product Cognition；规范所有者锚点为 `(tenant_id, product_id)` |
+| PC-J | `pc` | Project 范围的 Product Cognition；规范所有者锚点为 `(tenant_id, project_id)` |
 
-The literal `pc_product` is adopted as the protocol identifier for PC-P. Existing `pc` is retained for PC-J and must not silently resolve to Product PC.
+采用字面值 `pc_product` 作为 PC-P 的协议标识符。现有的 `pc` 保留给 PC-J，不得静默地将其解析为 Product PC。
 
-## Required contract consequences
+## 必须落实的契约后果
 
-1. DomainRef's existing four-field shape remains unchanged: `target_domain`, `target_type`, `target_id`, `revision_context`. This decision adds one registered enum/value; it does not add a scope field or overload another field.
-2. The domain registry must register `pc_product` as Product-scoped and `pc` as Project-scoped, with distinct resolver/read-port routing.
-3. Resolver authorization must derive the required owner scope from the registered domain identity. A caller cannot reinterpret `pc` as `pc_product`, or vice versa.
-4. Global reference identity and uniqueness must include the protocol domain value so a PC-P object and PC-J object with coincident local IDs cannot collide.
-5. Pinned revision lookup, missing-reference behavior, visibility checks and historical traceability must be defined independently for each domain value.
-6. Existing references with `target_domain='pc'` retain PC-J semantics. No automatic rewriting, inference, promotion or reinterpretation of legacy references is authorized.
-7. Cross-domain references such as PC-J → PC-P use `target_domain='pc_product'`; a DomainRef identifies the referenced object family and does not transfer ownership or read permission.
+1. DomainRef 现有的四字段结构保持不变：`target_domain`、`target_type`、`target_id`、`revision_context`。本决策仅新增一个已注册的枚举值，不增加 scope 字段，也不复用其他字段承载范围信息。
+2. 领域注册表必须将 `pc_product` 注册为 Product 范围，将 `pc` 注册为 Project 范围，并配置不同的解析器/读取端口路由。
+3. 解析器授权必须根据已注册的领域身份推导所需的所有者范围。调用方不得将 `pc` 重新解释为 `pc_product`，反之亦然。
+4. 全局引用身份和唯一性必须包含协议领域值，确保本地 ID 相同的 PC-P 对象和 PC-J 对象不会发生冲突。
+5. 固定版本查找、引用缺失行为、可见性检查和历史追溯能力，必须针对每个领域值分别定义。
+6. 现有 `target_domain='pc'` 的引用继续保留 PC-J 语义。不得自动重写、推断、升级或重新解释旧引用。
+7. PC-J → PC-P 等跨领域引用使用 `target_domain='pc_product'`；DomainRef 用于标识被引用的对象家族，不转移所有权或读取权限。
 
-## Scope boundary — not approved by this decision
+## 范围边界——本决策未批准的事项
 
-This decision does **not** approve the remaining subjects in the broader P4-03 DR-02, including:
-- the complete three-family object taxonomy and identity-anchor model;
-- all `allowed_scopes` / `default_scope` dictionary assignments;
-- all identity-creation routing and lifecycle changes in §7.5;
-- final physical table design, exact schema/table names or migrations;
-- the complete Product PC detailed logical model;
-- consumer cutover, historical data migration, backfill or dual-write;
-- implementation, tests, deployment or PR merge.
+本决策**不**批准 P4-03 DR-02 更大范围内的其他事项，包括：
 
-P-1's separate Product PC physical namespace direction remains approved independently; its exact physical schema and DDL remain design work.
+- 完整的三家族对象分类及身份锚点模型；
+- 所有 `allowed_scopes` / `default_scope` 字典分配；
+- §7.5 中所有身份创建路由和生命周期变更；
+- 最终物理数据表设计、精确 Schema/表名或迁移；
+- 完整的 Product PC 详细逻辑模型；
+- 消费方切换、历史数据迁移、回填或双写；
+- 实施、测试、部署或 PR 合并。
 
-## Required follow-up
+P-1 单独的 Product PC 物理命名空间方向仍由其他决策独立批准；其精确物理 Schema 和 DDL 仍属于设计工作。
 
-The next design work must:
-1. update the central DomainRef/registry contract to recognize `pc_product` and preserve `pc` as PC-J;
-2. complete the Product PC detailed logical model and map every aggregate, revision, version, proposal, approval, authorization and event to Product ownership;
-3. verify global identity uniqueness, resolver routing, authorization scope recoverability, registry registration and pinned-reference non-confusion;
-4. reconcile all remaining P4-03 DR-02 topics without treating this narrow approval as approval of the entire DR-02.
+## 后续必须完成的工作
 
-## Approval and verification
+后续设计工作必须：
 
-**OWNER APPROVAL RECORDED — 2026-12-16.** The Owner replied “go” to the explicit recommendation to select option α in P4-03 §2.4. No changes or exceptions were specified.
+1. 更新中央 DomainRef/注册表契约，使其识别 `pc_product`，并将 `pc` 保留为 PC-J；
+2. 完成 Product PC 详细逻辑模型，并将每个聚合、版本修订、版本集、提案、审批、授权和事件映射到 Product 所有权；
+3. 验证全局身份唯一性、解析器路由、授权范围可恢复性、注册表注册，以及固定引用不会发生混淆；
+4. 对 P4-03 DR-02 的其余主题逐项对账，不得将本次有限范围的批准视为对整个 DR-02 的批准。
 
-This approval is for the L2 DomainRef identifier decision and design finalization only. It is not implementation authorization. No source code, schema, migration, runtime data or tests were changed or executed for this decision record.
+## 批准与核验
 
-## Supersession notice — 2026-12-16
+**已记录负责人批准——2026-12-16。** 负责人针对 P4-03 §2.4 中选择 option α 的明确建议回复了“go”，未提出任何变更或例外。
 
-This record is retained as historical decision evidence and is superseded where its PC-P / PC-J split and `pc_product` / `pc` protocol mapping conflict with the [PC / ProjC Cognition Domain Naming Owner Decision Record](PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
+该批准仅适用于 L2 DomainRef 标识符决策和设计定稿，不构成实施授权。本决策记录未修改或执行任何源代码、Schema、迁移、运行时数据或测试。
 
-The canonical mapping is now `pc` = Product Cognition and `projc` = Project Cognition. The former PC-J family label is retired. The current project-scoped physical `pc.*` implementation must be treated as Project Cognition and must not be reinterpreted as Product Cognition. No permanent compatibility alias is required solely for this superseded pre-release decision.
+## 取代声明——2026-12-16
 
-The original approval text above is preserved to accurately record what was approved at the time. This supersession changes the active design direction only; it does not authorize implementation, DDL, migrations, tests or deployment.
+本记录作为历史决策证据保留；凡其中 PC-P / PC-J 的拆分以及 `pc_product` / `pc` 协议映射与[PC / ProjC 认知领域命名负责人决策记录](PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md)冲突之处，均以新记录为准。
+
+当前规范映射为：`pc` = Product Cognition，`projc` = Project Cognition。原 PC-J 家族标签已废弃。当前 Project 范围的物理实现 `pc.*` 必须视为 Project Cognition，不得重新解释为 Product Cognition。无需仅为这项已被取代的发布前决策保留永久兼容别名。
+
+上文原始批准文本予以保留，以准确记录当时获批的内容。本次取代仅改变当前有效的设计方向，不授权实施、DDL、迁移、测试或部署。
