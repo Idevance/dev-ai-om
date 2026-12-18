@@ -29,7 +29,7 @@
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
 | 决策/ | Idevance 项目级 Owner 决策及开发执行决策；正式架构与协议决策统一在本仓库治理 |
 | 评审/ | 独立审查、验证和验收记录 |
-| 报告/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](报告/IDEVANCE-0.5-CROSS-REPOSITORY-EXECUTION-BASELINE-2026-12-14.md) |
+| 报告/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](报告/Idevance-0.5-跨-仓库-执行-基线-2026-12-14.md) |
 | 证据/ | 可核验的执行证据索引 |
 
 ## 对象语义

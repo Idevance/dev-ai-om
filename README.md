@@ -24,18 +24,18 @@ The separation is intentional: AI-PM's intended product behavior and development
 ## Product cognition and feature development
 
 The repository now maintains the AI-PM cognition baseline:
-- [Cognition system index](result/认知/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
-- [AI-PM capability baseline](result/能力/AI-PM-capability-基线.md) — initial implemented/partial/design inventory with evidence limitations.
-- [Cognition loading policy](result/认知/加载-策略.md) — mandatory context loading for new feature work.
-- [Feature development workflow](result/治理/feature-开发-workflow.md) — cognition-first discovery through acceptance.
+- [Cognition system index](docs/认知/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
+- [AI-PM capability baseline](docs/能力/AI-PM-capability-基线.md) — initial implemented/partial/design inventory with evidence limitations.
+- [Cognition loading policy](docs/认知/加载-策略.md) — mandatory context loading for new feature work.
+- [Feature development workflow](docs/治理/feature-开发-workflow.md) — cognition-first discovery through acceptance.
 
 ## Start here
 
-- [Development management index](result/开发/README.md)
-- [Operating model](result/开发/运行-模型.md)
-- [Current Goal](result/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
-- [Managed projects](result/开发/项目/README.md)
-- [Task index](result/开发/任务/README.md)
+- [Development management index](docs/开发/README.md)
+- [Operating model](docs/开发/运行-模型.md)
+- [Current Goal](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
+- [Managed projects](docs/开发/项目/README.md)
+- [Task index](docs/开发/任务/README.md)
 - [Migration record](迁移-2026-12-07.md)
 
 ## Document status
