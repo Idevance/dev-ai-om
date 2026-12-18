@@ -23,7 +23,7 @@
 | `services/token-service/src/routes/user_jwt.rs` | `55409934e603211cc13390b4b714f904c0d9a768` | handler 签发失败返回 500，不自行返回 401 |
 | `services/notification-service/src/iam_client.rs` | `c7f71b02c3c32fc820182b58242d308eb52cf581` | 两条 GET 取 service JWT 并调用 IAM：membership bootstrap、legacy by-role/by-dept fallback |
 | `services/iam-service/src/service/token_forward.rs` | `45bc21415d4deda5b3c405864f00454a05d48a52` | POST /tokens/user-jwt，使用 aud=token-service 的 service JWT |
-| `services/iam-service/src/service/bootstrap/token_steps.rs` | 当前 main 源文件 | GET readiness、POST ensure-grants；后者明确幂等，owner+audience 稳定键 |
+| `services/iam-service/src/service/bootstrap/token_steps.rs` | `1747ec033af0e0c8b8b784a2f795e6ab39484631` | GET readiness、POST ensure-grants；后者明确幂等，owner+audience 稳定键 |
 
 另外检查了 `libs/common-http/src/resilient.rs` 与 `retry.rs`：ResilientClient 对 502/503/429 和传输错误按现有幂等策略处理，不将 401 纳入自动重试。
 
