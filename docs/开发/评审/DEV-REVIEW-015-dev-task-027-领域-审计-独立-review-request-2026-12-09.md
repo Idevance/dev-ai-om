@@ -25,27 +25,27 @@ Do not accept the task merely because the reports are internally consistent or l
 
 ### 2.1 Main task and baseline evidence
 
-- [DEV-TASK-027 canonical task record](../tasks/DEV-TASK-027-domain-object-audit.md)
-- [Domain Object Inventory and Cross-Repository Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md)
-- [Domain Object Sharing Analysis](../../capabilities/audits/IDEVANCE-DOMAIN-OBJECT-SHARING-ANALYSIS-2026-12-08.md)
-- [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md)
-- [WorkPackage Persistence Specification V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md)
+- [DEV-TASK-027 canonical task record](../任务/DEV-TASK-027-domain-object-audit.md)
+- [Domain Object Inventory and Cross-Repository Sharing Analysis](../../能力/审计/IDEVANCE-DOMAIN-OBJECT-INVENTORY-2026-12-08.md)
+- [Domain Object Sharing Analysis](../../能力/审计/Idevance-领域-对象-共享-分析-2026-12-08.md)
+- [PC / ProjC / KB Implementation Baseline](../../能力/审计/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md)
+- [WorkPackage Persistence Specification V1.1](../计划/DEV-计划-002-工作包-持久化-迁移-规格-v1.md)
 
 ### 2.2 New 2026-12-09 source audit tranches
 
-- [Requirement Owner and Milestone Consumer Audit](../../capabilities/audits/DEV-TASK-027-REQUIREMENT-MILESTONE-CONSUMER-AUDIT-2026-12-09.md)
-- [Task Producer and Transport Contract Matrix](../../capabilities/audits/DEV-TASK-027-TASK-PRODUCER-AND-TRANSPORT-CONTRACT-MATRIX-2026-12-09.md)
-- [Outbox Producer Payload vs Wire Contract Matrix](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-PAYLOAD-MATRIX-2026-12-09.md)
-- [Core Delivery Schema Integrity and Guard Trace](../../capabilities/audits/DEV-TASK-027-CORE-DELIVERY-SCHEMA-INTEGRITY-2026-12-09.md)
-- [KB / PC / ProjC Schema Integrity and Authority Trace](../../capabilities/audits/DEV-TASK-027-KB-PC-PROJC-SCHEMA-AUTHORITY-TRACE-2026-12-09.md)
-- [Active Migration Inventory](../../capabilities/audits/DEV-TASK-027-ACTIVE-MIGRATION-INVENTORY-2026-12-09.md)
-- [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../capabilities/audits/DEV-TASK-027-DESIGN-PLAN-SCHEMA-AUTHORITY-AUDIT-2026-12-09.md)
-- [Team / Product / Project Ownership and Authorization Boundary Audit](../../capabilities/audits/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md)
-- [Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-REPO-IMPORT-DISCOVERY-LIFECYCLE-AUDIT-2026-12-09.md)
-- [Issue / Risk / Blocker / Task Revision / Goal Schema Audit](../../capabilities/audits/DEV-TASK-027-ISSUE-RISK-BLOCKER-TASK-REVISION-GOAL-SCHEMA-AUDIT-2026-12-09.md)
-- [TaskRun / Delivery / Issue-Risk Authorization Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-ISSUERISK-AUTHORIZATION-AUDIT-2026-12-09.md)
-- [Outbox Contract and Delivery Readiness Audit](../../capabilities/audits/IDEVANCE-OUTBOX-CONTRACT-AND-DELIVERY-READINESS-2026-12-08.md)
-- [Outbox runtime evidence report](../reports/DEV-TASK-027-outbox-runtime-evidence-2026-12-09.md)
+- [Requirement Owner and Milestone Consumer Audit](../../能力/审计/DEV-TASK-027-需求-里程碑-消费者-审计-2026-12-09.md)
+- [Task Producer and Transport Contract Matrix](../../能力/审计/DEV-TASK-027-TASK-生产者-与-传输-契约-矩阵-2026-12-09.md)
+- [Outbox Producer Payload vs Wire Contract Matrix](../../能力/审计/DEV-TASK-027-发件箱-生产者-载荷-矩阵-2026-12-09.md)
+- [Core Delivery Schema Integrity and Guard Trace](../../能力/审计/DEV-TASK-027-核心-交付-模式-完整性-2026-12-09.md)
+- [KB / PC / ProjC Schema Integrity and Authority Trace](../../能力/审计/DEV-TASK-027-KB-PC-PROJC-模式-权威-追踪-2026-12-09.md)
+- [Active Migration Inventory](../../能力/审计/DEV-TASK-027-活跃-迁移-清单-2026-12-09.md)
+- [Design / ADR / TaskPlan Schema Integrity and Authority Audit](../../能力/审计/DEV-TASK-027-设计-计划-模式-权威-审计-2026-12-09.md)
+- [Team / Product / Project Ownership and Authorization Boundary Audit](../../能力/审计/DEV-TASK-027-TEAM-PRODUCT-PROJECT-AUTHORIZATION-AUDIT-2026-12-09.md)
+- [Repository Import / Discovery Domain Integrity and Lifecycle Audit](../../能力/审计/DEV-TASK-027-仓库-导入-发现-生命周期-审计-2026-12-09.md)
+- [Issue / Risk / Blocker / Task Revision / Goal Schema Audit](../../能力/审计/DEV-TASK-027-问题-风险-阻塞项-TASK-修订-目标-模式-审计-2026-12-09.md)
+- [TaskRun / Delivery / Issue-Risk Authorization Audit](../../能力/审计/DEV-TASK-027-任务运行-交付-问题风险-授权-审计-2026-12-09.md)
+- [Outbox Contract and Delivery Readiness Audit](../../能力/审计/Idevance-发件箱-契约-与-交付-就绪-2026-12-08.md)
+- [Outbox runtime evidence report](../报告/DEV-TASK-027-发件箱-运行时-证据-2026-12-09.md)
 
 ### 2.3 Existing review records — scope distinction
 
@@ -153,7 +153,7 @@ Do not accept the task merely because the reports are internally consistent or l
 
 ## 5. Review output template
 
-The independent reviewer should create a new record under `docs/dev/reviews/` with:
+The independent reviewer should create a new record under `result/开发/评审/` with:
 
 1. Review metadata and exact baselines.
 2. Independence declaration.
@@ -174,11 +174,11 @@ This document is only a prepared review request. **No independent review has bee
 The active migration directory at the pinned source baseline contains 62 files: the squashed 0001_baseline.sql plus 61 numbered incremental migrations 0002–0062. The number is correct; the distinction is that 0001 is a squash of the historical 0001–0065 chain. The independent reviewer must verify this file set and the migration ledger gap (current-directory table lists through 0022, while active files continue to 0062). Do not treat the historical old-chain count as the active file count.
 
 
-- [TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md)
+- [TaskRun / Delivery / SEM Terminal Consistency Audit](../../能力/审计/DEV-TASK-027-任务运行-交付-SEM-终态-一致性-审计-2026-12-09.md)
 
 ## 8. SEM reservation lifecycle and event-ledger review
 
-Review the bounded findings in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../capabilities/audits/DEV-TASK-027-SEM-RESERVATION-CANCELLATION-AND-EVENT-COVERAGE-AUDIT-2026-12-09.md).
+Review the bounded findings in [DEV-TASK-027 SEM Reservation Cancellation and Run Event Coverage Audit](../../能力/审计/DEV-TASK-027-SEM-预留-取消-与-事件-覆盖-审计-2026-12-09.md).
 
 Required checks:
 - Confirm DEV-TASK-016 PR #42 is merged and its four Model A/B claim fences are present at the pinned DEV-TASK-027 source baseline. Do not report the original claim race as still open.
@@ -192,7 +192,7 @@ Required checks:
 
 ## 9. TaskRun / Delivery / SEM terminal consistency review
 
-Review [DEV-TASK-027 TaskRun / Delivery / SEM Terminal Consistency Audit](../../capabilities/audits/DEV-TASK-027-TASKRUN-DELIVERY-SEM-TERMINAL-CONSISTENCY-AUDIT-2026-12-09.md).
+Review [DEV-TASK-027 TaskRun / Delivery / SEM Terminal Consistency Audit](../../能力/审计/DEV-TASK-027-任务运行-交付-SEM-终态-一致性-审计-2026-12-09.md).
 
 Required independent checks:
 
@@ -214,7 +214,7 @@ Required disposition:
 
 ## 10. Owner-confirmed SEM / Runner / Harness / MCP authority boundary
 
-Apply the Owner-confirmed [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md):
+Apply the Owner-confirmed [Execution Boundary: SEM, Runner, Harness and MCP](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md):
 
 - SEM manages Runner and SEM-side execution lifecycle.
 - Runner starts/supervises Harness.
@@ -321,7 +321,7 @@ At the pinned baseline, independently verify the control-flow interaction betwee
 - Re-run after the five-second eligibility window and determine whether the same Run is repeatedly selected without business progress.
 - Compare with an otherwise identical failed Run without a pre-existing failure row.
 
-The expected business result is that retryable SEM infrastructure failures participate in the normal retry/exhaustion decision. A SEM observation row must not by itself mean that the Failure Judge has already made that decision. Record actual database state before/after each invocation and identify whether the Task remains running without an active Run. Use only a disposable database; do not touch shared/dev/prod databases.
+The expected business result is that retryable SEM infrastructure failures participate in the normal retry/exhaustion decision. A SEM observation row must not by itself mean that the Failure Judge has already made that decision. Record actual database state before/after each invocation and identify whether the Task remains running without an active Run. Use only a disposable database; do not touch shared/开发/prod databases.
 
 Disposition must distinguish static trace from runtime reproduction. No implementation is authorized by this review request.
 
@@ -334,7 +334,7 @@ Then exercise reviewer changes-requested → Task Ready → new Delivery Run cre
 
 ## 14. RUNTIME-02 author-side evidence — independent verification required
 
-The author has added [DEV-TASK-027 RUNTIME-02](../reports/DEV-TASK-027-RUNTIME-02-mcp-delivery-terminalization-2026-12-09.md), report commit `1364806`, against the exact pinned AI-PM baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`. It exercised real pm-api/worker processes, disposable PostgreSQL and the real MCP JSON-RPC `pm_submit_result` path. Scenarios A–D are reported REPRODUCED.
+The author has added [DEV-TASK-027 RUNTIME-02](../报告/DEV-TASK-027-运行时-02-MCP-交付-终态化-2026-12-09.md), report commit `1364806`, against the exact pinned AI-PM baseline `1e85c77d75cf145838f1068f3c1850fe07261f3d`. It exercised real pm-api/worker processes, disposable PostgreSQL and the real MCP JSON-RPC `pm_submit_result` path. Scenarios A–D are reported REPRODUCED.
 
 **Reported runtime observations requiring independent verification:**
 
@@ -528,7 +528,7 @@ Independent reviewer must verify:
 5. Verify migration 0023's separate Tenant/Project/Repository FKs on `repo_analysis_report`, the available composite keys on `project_repository`, and the absence of a later composite repair in the inspected active migrations.
 6. Trace `analyze_repository → submit_intake → ensure_for_intake`; verify the normal path derives Project/Repository/Intake consistently and assess the service function's replay behavior when an existing `intake_id` is supplied with a different tuple.
 7. Inspect `platform_schema.rs`, `i6b_db_constraints.rs` and `analysis_reports.rs` for negative cross-Project tests. The author found no such case in the inspected test sources.
-8. Reconcile current active migration files 0023–0062 with `docs/reference/ai-pm-migration-ledger.md` §0.2 and the exact `sqlx::migrate!` input; do not confuse historical old-chain labels with reused current-chain migration numbers.
+8. Reconcile current active migration files 0023–0062 with `result/reference/ai-pm-migration-ledger.md` §0.2 and the exact `sqlx::migrate!` input; do not confuse historical old-chain labels with reused current-chain migration numbers.
 
 Author-side limitation: static DDL/source/test-source inspection only. No mismatched rows were inserted, no runtime gate bypass was reproduced, and no tests were executed. No implementation is authorized by this audit update.
 
@@ -781,7 +781,7 @@ Required checks:
 2. Verify initial and subsequent delivery.requirement_revision.created_by behavior. Confirm whether update_draft preserves the original author and how later editors are represented.
 3. Verify confirm/reject facts in delivery.requirement_confirmation, the transitional requirement_revision.approved_by column, and whether the Confirmation record is the authoritative confirmer/rejecter fact.
 4. Verify the complete Requirement create route and application service authorization. Determine which principal kinds/auth modes can reach it via require_project_visible; do not infer a human-only gate where none is called. Compare this with the product-level human-originated Requirement semantics, if that remains normative.
-5. Verify Task creation attribution: Task row schema/insert, initial task_revision.created_by, audit actor, core.work_item.created_by and Task detail DTO. Establish whether Task creator is available in a stable read contract or only through auxiliary revision/audit/registry records.
+5. Verify Task creation attribution: Task row schema/insert, initial task_revision.created_by, audit actor, core.work_item.created_by and Task detail DTO. Establish whether Task creator is available in a stable read contract or only through auxiliary revision/审计/registry records.
 6. Verify assignee_id semantics, allowed principal kinds and run-dispatch use. Distinguish execution assignment from Requirement accountability and Task creator.
 7. Inspect every relevant Work Item creation call for Requirement and Task. Verify whether actor_type is hardcoded to human while the underlying operation can be initiated by an AI/Agent/service principal. If the source proves this, classify as attribution mislabeling, not an authorization bypass.
 8. Search for any dedicated Requirement owner/accountable principal field, relation, or service API beyond the inspected DTO/service paths. Report search scope and avoid treating Project owning-Team or WorkItem.created_by as an individual Requirement owner.
@@ -798,7 +798,7 @@ Review principle: creator, Revision author, confirmer/rejecter, accountable owne
 
 ## 41. 2026-12-14 API / execution contract reconciliation addendum
 
-Review the new [DEV-TASK-027 API / Execution Contract Reconciliation](../../capabilities/audits/DEV-TASK-027-API-EXECUTION-CONTRACT-AUDIT-2026-12-14.md) independently.
+Review the new [DEV-TASK-027 API / Execution Contract Reconciliation](../../能力/审计/DEV-TASK-027-API-执行-契约-审计-2026-12-14.md) independently.
 
 - AI-PM source baseline: `44bd2be64838032f409708d817d80c7959c0ded3`
 - Frontend source baseline observed: `26a0d913e5fc1dcb88d2ed8acbed5329e2582d2c`
@@ -839,11 +839,11 @@ This clarification supersedes any broader implication of “reproduce” in Sect
 
 ## 43. 2026-12-14 Outbox producer / wire contract refresh — independent review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](DEV-REVIEW-015-dev-task-027-outbox-wire-contract-independent-review-result-2026-12-14.md), commit `b2a9e49ad209f496c17ab5a863927d59e949f784`. The result confirms the principal mismatch findings, corrects the WP-3 retrieval-index handler characterization, and records additional validation/enablement and metadata findings. Runtime unknown-version behavior remains NOT VERIFIED. This closes §43 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §43 Outbox Wire Contract Independent Review Result](DEV-REVIEW-015-dev-task-027-发件箱-线协议-契约-独立-review-result-2026-12-14.md), commit `b2a9e49ad209f496c17ab5a863927d59e949f784`. The result confirms the principal mismatch findings, corrects the WP-3 retrieval-index handler characterization, and records additional validation/enablement and metadata findings. Runtime unknown-version behavior remains NOT VERIFIED. This closes §43 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
 
 Review the current-head refresh report independently:
 
-[DEV-TASK-027 Outbox Producer / Wire Contract Refresh — 2026-12-14](../../capabilities/audits/DEV-TASK-027-OUTBOX-PRODUCER-WIRE-CONTRACT-REFRESH-2026-12-14.md)
+[DEV-TASK-027 Outbox Producer / Wire Contract Refresh — 2026-12-14](../../能力/审计/DEV-TASK-027-发件箱-生产者-线协议-契约-REFRESH-2026-12-14.md)
 
 Pinned AI-PM source baseline:
 `44bd2be64838032f409708d817d80c7959c0ded3`
@@ -881,13 +881,13 @@ This review covers §43 only. It does not independently review all earlier DEV-T
 
 ## 44. 2026-12-14 TaskPlan current-baseline revalidation — independent adversarial review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §44 TaskPlan Current-Baseline Independent Review Result](DEV-REVIEW-015-dev-task-027-taskplan-current-baseline-independent-review-result-2026-12-14.md) (commit `04cfcff`, result blob `1f56ab1cad82d657bd8c97ee184d507a16f3810c`). All 9 original-report blob pins verified MATCH at `44bd2be6`; TP-CUR-01/02/03/04 independently confirmed at source level (checks 1–4 PASS; full 12-table constraint census added: 0 PK / 0 FK / 10 UNIQUE + 2 partial unique indexes / 31 CHECK / 4 triggers); check 5 PARTIAL — no counterexample coverage confirmed, but the report's "all materialization tests pass `task_keys: None`" is corrected (REST e2e FLOW-09 uses `task_keys: ["t1","t2"]`, a full-subset happy path). Runtime reproduction remains NOT VERIFIED. This closes §44 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §44 TaskPlan Current-Baseline Independent Review Result](DEV-REVIEW-015-dev-task-027-任务计划-当前-基线-独立-review-result-2026-12-14.md) (commit `04cfcff`, result blob `1f56ab1cad82d657bd8c97ee184d507a16f3810c`). All 9 original-report blob pins verified MATCH at `44bd2be6`; TP-CUR-01/02/03/04 independently confirmed at source level (checks 1–4 PASS; full 12-table constraint census added: 0 PK / 0 FK / 10 UNIQUE + 2 partial unique indexes / 31 CHECK / 4 triggers); check 5 PARTIAL — no counterexample coverage confirmed, but the report's "all materialization tests pass `task_keys: None`" is corrected (REST e2e FLOW-09 uses `task_keys: ["t1","t2"]`, a full-subset happy path). Runtime reproduction remains NOT VERIFIED. This closes §44 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
 
 Original review request (for provenance):
 
 Review the current-baseline TaskPlan revalidation independently:
 
-[DEV-TASK-027 TaskPlan Current-Baseline Revalidation](../../capabilities/audits/DEV-TASK-027-TASKPLAN-CURRENT-BASELINE-REVALIDATION-2026-12-14.md)
+[DEV-TASK-027 TaskPlan Current-Baseline Revalidation](../../能力/审计/DEV-TASK-027-任务计划-当前-基线-重新验证-2026-12-14.md)
 
 Pinned AI-PM source baseline:
 `44bd2be64838032f409708d817d80c7959c0ded3`
@@ -924,7 +924,7 @@ This review covers §44 only. It does not independently review all earlier DEV-T
 
 Original review request (for provenance):
 
-Review [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md) independently against Idevance/ai-pm master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
+Review [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../能力/审计/DEV-TASK-027-任务计划-工作-ITEM-实例化-审计-2026-12-14.md) independently against Idevance/ai-pm master @ `44bd2be64838032f409708d817d80c7959c0ded3`.
 
 The audit's candidate finding TP-WI-01 is that TaskPlan materialization inserts delivery.task rows directly but does not reproduce the ordinary Task creation path's per-Task governance audit, core.work_item registration, or Work Item created activity.
 
@@ -958,7 +958,7 @@ This review covers §45 only. It does not independently review all earlier DEV-T
 
 **Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §46 Document Processing Lifecycle Independent Review Result](DEV-REVIEW-015-dev-task-027-docproc-lifecycle-independent-review-result-2026-12-15.md) (commit `5fd46c6`, result blob `57798460516670ed83d2cdc5e9c1e44e351dc07b`). All 9 request-pinned blob pins verified MATCH at `44bd2be6`; DP-LC-01 / DP-LC-02 / DP-LC-03 all CONFIRMED at source level with independent severity **P2** each: parse commits job-terminal status outside the mappings transaction (finish_job via pool at `docproc_worker.rs`:369–378 inside a tx opened at 360 whose inline comment claims single-transaction), and the lost completion event is **unrecoverable through the API** (`uq_job_active_config` blocks re-enqueue while a terminal row exists; `retry_job` accepts only `failed`); cancelled jobs retain parse artifacts/mappings and OCR/compare/export emit `completed` regardless of the discarded `finish_job` result while the `fail_job==false` conflation emits `failed` for cancelled jobs; `ClaimedJob` carries no fencing token and `finish_job`/`fail_job` check only `id + status='processing'` with no heartbeat, diverging from the platform's own `delivery.task_run` fencing precedent (`lease_generation` + owner-predicated `renew_lease`). All four test absences confirmed; log-and-ack DocProc handler is a documented P1 deferral; KB handoff is draft-only with confirmation-time checksum revalidation and has **zero production callers** at this baseline. Runtime timing NOT VERIFIED. 2026-12-15 second-session re-verification re-checked every load-bearing citation at the pinned baseline — all confirmed, no amendment. This closes §46 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
 
-Review the source-level findings in [DEV-TASK-027 Document Processing Lifecycle / Worker / KB Handoff Audit](../../capabilities/audits/DEV-TASK-027-DOCUMENT-PROCESSING-LIFECYCLE-AUDIT-2026-12-14.md) against the exact AI-PM baseline `44bd2be64838032f409708d817d80c7959c0ded3`.
+Review the source-level findings in [DEV-TASK-027 Document Processing Lifecycle / Worker / KB Handoff Audit](../../能力/审计/DEV-TASK-027-文档-处理-生命周期-审计-2026-12-14.md) against the exact AI-PM baseline `44bd2be64838032f409708d817d80c7959c0ded3`.
 
 Pinned source blobs:
 - `migrations/0016_docproc_domain.sql` — `5a1691b3f3d52c18c619b8f70e2112f8f3d189a9`
@@ -987,13 +987,13 @@ For each finding provide PASS / PARTIAL / FAIL / NOT VERIFIED, exact source path
 - Do **not** execute tests, start services, query or mutate a database, or perform runtime/concurrency reproduction.
 - Do not modify AI-PM or any implementation repository.
 - Do not change DEV-TASK-027 or any other Task state; do not create implementation tasks, branches or PRs.
-- Write the independent result as a new Markdown file in `Idevance/dev-ai-om/docs/dev/reviews/` and commit/push only that review document to `dev-ai-om` main.
+- Write the independent result as a new Markdown file in `Idevance/dev-ai-om/result/开发/评审/` and commit/push only that review document to `dev-ai-om` main.
 - This review covers §46 only. It does not accept DEV-TASK-027 and does not authorize remediation.
 
 
 ## 47. 2026-12-14 Task assignment / executor authorization — independent adversarial review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §47 Task Assignment / Executor Authorization Independent Review Result](DEV-REVIEW-015-dev-task-027-task-assignment-executor-authorization-independent-review-result-2026-12-15.md) (commit `0c699d0`, result blob `359327b176b16000c04f9dc6aa293c6890b85502`). All 12 audit-cited blob pins verified MATCH at `44bd2be6`; TA-01 confirmed at source level with calibration: producer matrix has three distinct predicate sets (REST none / command channel membership-only via `bootstrap.rs:435–448` / auto-resolver strict), TaskReady fast path trusts any preassigned assignee (`outbox_handlers.rs:108–109`), and no production channel binds the executing identity to `task.assignee_id` (MCP lease binds to caller; SEM payload carries no principal at all; Model B `claim_once` unwired; SEM dispatch loop live in `ai-pm-worker/main.rs:209–240`). Assignee-semantics question left PARTIAL as an Owner product decision (three in-repo surfaces treat `assignee_id` as the execution-subject authority). Bounded severity **P2** — eligibility-consistency/identity-attribution gap, not privilege escalation; runtime exploitability NOT VERIFIED. This closes §47 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §47 Task Assignment / Executor Authorization Independent Review Result](DEV-REVIEW-015-dev-task-027-task-assignment-executor-授权-独立-review-result-2026-12-15.md) (commit `0c699d0`, result blob `359327b176b16000c04f9dc6aa293c6890b85502`). All 12 audit-cited blob pins verified MATCH at `44bd2be6`; TA-01 confirmed at source level with calibration: producer matrix has three distinct predicate sets (REST none / command channel membership-only via `bootstrap.rs:435–448` / auto-resolver strict), TaskReady fast path trusts any preassigned assignee (`outbox_handlers.rs:108–109`), and no production channel binds the executing identity to `task.assignee_id` (MCP lease binds to caller; SEM payload carries no principal at all; Model B `claim_once` unwired; SEM dispatch loop live in `ai-pm-worker/main.rs:209–240`). Assignee-semantics question left PARTIAL as an Owner product decision (three in-repo surfaces treat `assignee_id` as the execution-subject authority). Bounded severity **P2** — eligibility-consistency/identity-attribution gap, not privilege escalation; runtime exploitability NOT VERIFIED. This closes §47 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
 
 Candidate finding TA-01: REST Task create/update persist `assignee_id` without checking target principal kind/activity/Project Agent authorization; TaskReady trusts any preassigned non-NULL assignee and bypasses `resolve_role_assignee`; Run claimability checks only `principal.kind='dev_agent'`, whereas the automatic resolver also checks active principal, enabled Project Role, non-revoked capability and `ai.project_agent_member`.
 
@@ -1027,7 +1027,7 @@ This review covers §47 only. It does not accept DEV-TASK-027, authorize remedia
 
 ## 48. 2026-12-15 ACP-06 Checkpoint cross-scope integrity — independent adversarial review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §48 ACP-06 Checkpoint Cross-Scope Integrity Independent Review Result](DEV-REVIEW-015-dev-task-027-acp06-checkpoint-cross-scope-integrity-independent-review-result-2026-12-15.md) (commit `aad2386`, result blob `a74f1d066d9ad217c2c24fb1676261256b26d8d4`). All 9 request-pinned blobs verified MATCH at `44bd2be6`; the author's Confirmed Checkpoint registration gap is CONFIRMED with no factual error: `authorize` (`caller.rs:117-157`) has no Task/Run parameters at all, `report_checkpoint` (`tools.rs:1819-1844`) performs no `verify_lease` equivalent, `register_checkpoint` (`acp06_07.rs:66-87`) binds caller-supplied Task/Run verbatim under five single-column existence-only FKs, and the live continue-payload reader is an inline `run_id`-only SELECT (`worker_command.rs:130-136`) — the module's own `latest_for_run` is production-dead at this baseline. Calibrations: the row's own tenant/project pair is always self-coherent (`require_project_member` forces own-Tenant Project; cross-Tenant is representable only in the Task/Run references, given known IDs); consumption delivers caller-controlled `file_path`/`content_hash` into the foreign Run's payload, superseding legitimate checkpoints via `created_at DESC`, with `(run_id, content_hash)` idempotency slot-squatting and `checkpoint.registered` audit misattribution as sharpening effects; `grant_execution_authorization`'s optional interaction_id has no reachable public mismatch caller (REST derives project from the tenant-scoped run row and passes `None`, `pm_runs.rs:160`); the weak single-column-FK shape is family-wide across the seven ACP delivery child tables while composite Project+Run FKs exist elsewhere in the same baseline (review/verdict/commit family) — PARTIAL on "isolated vs consistent policy". Bounded severity **P2**; runtime exploitability NOT VERIFIED. This closes §48 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §48 ACP-06 Checkpoint Cross-Scope Integrity Independent Review Result](DEV-REVIEW-015-dev-task-027-acp06-checkpoint-跨-scope-完整性-独立-review-result-2026-12-15.md) (commit `aad2386`, result blob `a74f1d066d9ad217c2c24fb1676261256b26d8d4`). All 9 request-pinned blobs verified MATCH at `44bd2be6`; the author's Confirmed Checkpoint registration gap is CONFIRMED with no factual error: `authorize` (`caller.rs:117-157`) has no Task/Run parameters at all, `report_checkpoint` (`tools.rs:1819-1844`) performs no `verify_lease` equivalent, `register_checkpoint` (`acp06_07.rs:66-87`) binds caller-supplied Task/Run verbatim under five single-column existence-only FKs, and the live continue-payload reader is an inline `run_id`-only SELECT (`worker_command.rs:130-136`) — the module's own `latest_for_run` is production-dead at this baseline. Calibrations: the row's own tenant/project pair is always self-coherent (`require_project_member` forces own-Tenant Project; cross-Tenant is representable only in the Task/Run references, given known IDs); consumption delivers caller-controlled `file_path`/`content_hash` into the foreign Run's payload, superseding legitimate checkpoints via `created_at DESC`, with `(run_id, content_hash)` idempotency slot-squatting and `checkpoint.registered` audit misattribution as sharpening effects; `grant_execution_authorization`'s optional interaction_id has no reachable public mismatch caller (REST derives project from the tenant-scoped run row and passes `None`, `pm_runs.rs:160`); the weak single-column-FK shape is family-wide across the seven ACP delivery child tables while composite Project+Run FKs exist elsewhere in the same baseline (review/verdict/commit family) — PARTIAL on "isolated vs consistent policy". Bounded severity **P2**; runtime exploitability NOT VERIFIED. This closes §48 only; DEV-TASK-027 remains In Progress and no implementation authorization is granted.
 
 ### Review target and source pins
 
@@ -1103,7 +1103,7 @@ Original request package: independently review the author-side finding recorded 
 
 ## 50. 2026-12-15 Artifact delegation (LMMS 授权凭证) lifecycle — independent adversarial source review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md](DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md) (result blob `90330158`; report committed and corrected on 2026-12-15). Verdict: DELG-01/02 CONFIRMED; DELG-03/04/05 NARROWED; P2/P3 remain Owner-calibration candidates; runtime NOT VERIFIED. Author-side result: [DEV-TASK-027 Artifact Delegation Lifecycle Audit](../../capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) (commit `283445c`).
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md](DEV-REVIEW-015-dev-task-027-s50-artifact-delegation-lifecycle-independent-review-result-2026-12-15.md) (result blob `90330158`; report committed and corrected on 2026-12-15). Verdict: DELG-01/02 CONFIRMED; DELG-03/04/05 NARROWED; P2/P3 remain Owner-calibration candidates; runtime NOT VERIFIED. Author-side result: [DEV-TASK-027 Artifact Delegation Lifecycle Audit](../../能力/审计/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md) (commit `283445c`).
 
 Domain coverage note: §41–§49 do not touch the delegation contract (verified against the request sections and the task record); this is the first DEV-TASK-027 tranche on the Artifact Delegation domain object — the AI-PM↔artifact-service cross-service authorization contract.
 
@@ -1111,7 +1111,7 @@ Domain coverage note: §41–§49 do not touch the delegation contract (verified
 
 - AI-PM: `44bd2be64838032f409708d817d80c7959c0ded3` (zero drift at audit time).
 - artifact-service: `c83aa1c99b35cfb5490125ad7a2e18524fee8b1c` (zero drift at audit time; the baseline recorded in DEV-TASK-027's 2026-12-09 refresh).
-- SEM: `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` — boundary check only (delegation absent from SEM implementation; docs-only hits). Do not substitute a later SEM head.
+- SEM: `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` — boundary check only (delegation absent from SEM implementation; result-only hits). Do not substitute a later SEM head.
 
 ### Author findings to verify independently
 
@@ -1140,7 +1140,7 @@ Domain coverage note: §41–§49 do not touch the delegation contract (verified
 
 ## 51. 2026-12-15 KB / PC / ProjC Schema-to-Rust deep audit (slice 2) — independent adversarial source review
 
-**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §51 KB / PC / ProjC Schema-to-Rust Independent Review Result](DEV-REVIEW-015-dev-task-027-kb-pc-projc-schema-rust-independent-review-result-2026-12-15.md). All 33 author-cited blob SHAs re-fetched at `44bd2be6` — 33/33 MATCH, zero drift; every spot-checked line citation exact. Verdicts: SR-03/04/05/06 CONFIRMED at P3; **SR-01 and SR-02 NARROWED (P2 → P3)** — the enforcement absence (SR-01) and the probe/mandate incoherence (SR-02) are both confirmed as code facts, but each author-stated consequence chain is closed at this baseline by gates the author report missed: no production caller for PC relationship drafting or relationship-carrying proposals (`create_relationship_draft`/`pc::create_proposal` zero production refs; `propose_from_analysis` drafts object revisions only), the `type_set_allows` exact-match gate blocks every KB/delivery-endpoint draft (seed notation `kb.`/`delivery.` vs runtime `{wire_domain}.{type}`; `parse_domain` rejects `kb`; five of the eight new 0007 types undraftable — new finding IR-C), and SR-02's "revision-id ext_id is the only producible kind" premise is refuted (ext_id is caller-controlled and unvalidated; document-id ext_ids traverse successfully in the test suite; no KB-ext relationship row is producible at all). New author-report corrections: IR-A (§1.3 ProjC tables = 18, not 19 — double-counted relationship family; per-table facts and 0037 79-FK/12-UNIQUE and PC 17-trigger counts all verified exact), IR-B (§0 writer sweep misclassifies kb_pc_analysis.rs:507/695 as cfg(test); they are production writers reached from kb_pc_handlers.rs:124, and kb.document gains an UPDATE writer via ON CONFLICT DO UPDATE — memory family unaffected). Bounded author-report errata E-1…E-4 recommended before use as design input (no re-run needed). All runtime claims NOT VERIFIED. Closes §51 only; DEV-TASK-027 remains In Progress; no remediation authorized; SR-01/SR-02/IR-C disposition, ext_id semantics, and errata execution require Owner adjudication.
+**Status: COMPLETED.** Independent result: [DEV-REVIEW-015 §51 KB / PC / ProjC Schema-to-Rust Independent Review Result](DEV-REVIEW-015-dev-task-027-KB-PC-PROJC-模式-Rust-独立-review-result-2026-12-15.md). All 33 author-cited blob SHAs re-fetched at `44bd2be6` — 33/33 MATCH, zero drift; every spot-checked line citation exact. Verdicts: SR-03/04/05/06 CONFIRMED at P3; **SR-01 and SR-02 NARROWED (P2 → P3)** — the enforcement absence (SR-01) and the probe/mandate incoherence (SR-02) are both confirmed as code facts, but each author-stated consequence chain is closed at this baseline by gates the author report missed: no production caller for PC relationship drafting or relationship-carrying proposals (`create_relationship_draft`/`pc::create_proposal` zero production refs; `propose_from_analysis` drafts object revisions only), the `type_set_allows` exact-match gate blocks every KB/delivery-endpoint draft (seed notation `kb.`/`delivery.` vs runtime `{wire_domain}.{type}`; `parse_domain` rejects `kb`; five of the eight new 0007 types undraftable — new finding IR-C), and SR-02's "revision-id ext_id is the only producible kind" premise is refuted (ext_id is caller-controlled and unvalidated; document-id ext_ids traverse successfully in the test suite; no KB-ext relationship row is producible at all). New author-report corrections: IR-A (§1.3 ProjC tables = 18, not 19 — double-counted relationship family; per-table facts and 0037 79-FK/12-UNIQUE and PC 17-trigger counts all verified exact), IR-B (§0 writer sweep misclassifies kb_pc_analysis.rs:507/695 as cfg(test); they are production writers reached from kb_pc_handlers.rs:124, and kb.document gains an UPDATE writer via ON CONFLICT DO UPDATE — memory family unaffected). Bounded author-report errata E-1…E-4 recommended before use as design input (no re-run needed). All runtime claims NOT VERIFIED. Closes §51 only; DEV-TASK-027 remains In Progress; no remediation authorized; SR-01/SR-02/IR-C disposition, ext_id semantics, and errata execution require Owner adjudication.
 
 Domain coverage note: this tranche completes Slice 1's three open items at the same fixed pin (ProjC 0025/0026/0037 table-by-table constraint matrix; dedicated KB Memory CHECK/trigger↔Rust extraction; full PC/ProjC write-path + composite-scope reconciliation). It deepens, and does not compete with, Slice 1: every overlapping blob SHA is identical between the two reports.
 

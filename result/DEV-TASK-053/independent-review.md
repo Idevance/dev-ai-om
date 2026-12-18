@@ -2,7 +2,7 @@
 
 - Review date: 2026-12-12
 - Reviewer: ChatGPT (independent review pass against GitHub remote state and archived evidence)
-- Task: [DEV-TASK-053](../../docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md)
+- Task: [DEV-TASK-053](../../result/开发/任务/DEV-TASK-053-frontend-repository-extraction.md)
 - Review scope: repository state, migration boundary, commit-map sampling, workflow suspension, source preservation, validation evidence and reproducibility
 - Verdict: **CHANGES_REQUIRED — technical migration is substantially complete, but acceptance evidence has unresolved reproducibility/runtime gaps**
 - This review does not authorize merge of PR #59, source cleanup, CI activation, release or deployment.

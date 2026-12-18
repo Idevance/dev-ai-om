@@ -4,7 +4,7 @@
 - **日期:** 2026-12-14
 - **执行会话:** dev-ai-om 治理会话(Owner 指令 "commit & push" 后落盘归档)
 - **目标仓库:** `Idevance/sem`;目标 PR #28;分支 `fix/rdc-r1-hardening`
-- **本报告落点:** dev-ai-om `docs/reports/`(无登记 DEV-TASK 契约,按 PR#34 评估报告先例归档;如 Owner 要求移入 `result/SEM-RDC-R2-INTEGRATION-01/` 可后续迁移)
+- **本报告落点:** dev-ai-om `result/报告/`(无登记 DEV-TASK 契约,按 PR#34 评估报告先例归档;如 Owner 要求移入 `result/SEM-RDC-R2-INTEGRATION-01/` 可后续迁移)
 - **原始执行日志:** 本地验证日志 `review-tmp/sem-pr28-sync/`(非版本化,可复现)
 
 ## 1. HEAD 对照
@@ -32,7 +32,7 @@ PR #28 终态:OPEN / **Draft(保持)** / base=main / MERGEABLE / mergeState CLEA
 
 **本轮集成相对原分支(`1e29520c`→`2ce63eb`)**:43 文件,全部归因闭合——main 侧 3 提交(SDK 改名 R100/R09x、Cargo.toml/lock、protocol 0.1.0 发布准备、边界文档、publish workflow)+ 上述 3 个改名适配文件。除改名外零意外差异:5 个双侧触碰源文件(`execution_api.rs`、`runner_api.rs`、`crypto.rs`、`state.rs`、`runner_identity.rs`)与备份相比**非改名差异为 0**。
 
-**PR #28 对 main 净足迹**:41 文件,+8028/−21(tests ×8、docs/reviews ×5、identity ×5、迁移 0006/0007/0008、sem-protocol ×3、crypto 向量夹具、OpenAPI/JSON Schema 等)。
+**PR #28 对 main 净足迹**:41 文件,+8028/−21(tests ×8、result/评审 ×5、identity ×5、迁移 0006/0007/0008、sem-protocol ×3、crypto 向量夹具、OpenAPI/JSON Schema 等)。
 
 **保留性正向核验**:迁移 0006/0007/0008、`runner_data.rs`、OpenAPI 三草案、`runner-data-session-crypto-v1.json` 夹具与备份逐字节一致;R2 全修复面(claim 谓词+claim 内会话重验、execution binding 填充、release fence、单事务签发、Resource Field 校验+keep-last、0008 CHECKs、revoke-session CLI `cli.rs:383`)与 R3 修复(重放提交 `ff103d9` 逐文件统计与原 `1e29520` 全同:191+/40-、318+、337+)全部在位。
 
@@ -49,7 +49,7 @@ PR #28 终态:OPEN / **Draft(保持)** / base=main / MERGEABLE / mergeState CLEA
 | ├─ RDC 双真实 Socket `runner_data_channel_live_socket.rs` | 1 passed |
 | ├─ `execution_api.rs`(submit 幂等/ETag/304/release fencing) | 8 passed |
 | └─ runner_identity×5 / runtime_role / audit / 向量 / CLI | 46+16+5+6+11+11 passed |
-| 协议契约校验(redocly×2 + contracts/crypto/payload/docs/runner-authority/ops-schema/JCS) | **9/9 PASS** |
+| 协议契约校验(redocly×2 + contracts/crypto/payload/result/runner-authority/ops-schema/JCS) | **9/9 PASS** |
 | SDK workspace(fmt/clippy/`test -p idevance-sem-protocol --locked` 9 例/`test --workspace` 34 例) | 全 PASS |
 
 **GitHub CI @ `2ce63eb`(三路全绿)**:
@@ -73,7 +73,7 @@ PR #28 终态:OPEN / **Draft(保持)** / base=main / MERGEABLE / mergeState CLEA
 ## 6. 尚未完成的 R3 安全审查项目
 
 - **R3 复审结论未随 rebase 转移**:2026-12-08 独立复审 PASS 钉在旧 head `1e29520`(base `b1ee501`)。新 head 内容已证等价(17 提交逐条重放 + 纯改名适配),但等价性认可或复审确认须由 Owner/独立复审方作出,本执行不自我宣布。
-- Phase F 验收 §5 七项如实清单未变(见 `docs/reviews/SMARK-MCP-PHASE2-FINAL-ACCEPTANCE.md`,sem 仓库):
+- Phase F 验收 §5 七项如实清单未变(见 `result/评审/SMARK-MCP-PHASE2-FINAL-ACCEPTANCE.md`,sem 仓库):
   1. Runner 数据通道客户端 + daemon 接线(SMARK-RUNNER-SEM-INTEGRATION-AND-COMPLETION-01,owner 已暂停);
   2. §14.2/§14.3 owner 未决项(45s/120s/120s 默认值、revoke-session CLI 旗标形);
   3. §14.4 reconciliation 契约(V1 明确非目标,未实现);

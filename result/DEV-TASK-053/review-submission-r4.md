@@ -10,13 +10,13 @@
 
 The review inspected the archived verifier and evidence at the review anchor:
 
-- `result/DEV-TASK-053/evidence/verify-final.py` — blob `27462574485e0bf8dbd6f1cb0c91902c966990c0`
-- `result/DEV-TASK-053/evidence/test-is-ancestor-r4.py` — blob `e04229435f8ef1178c2d208ee100d61189831201`
-- `result/DEV-TASK-053/evidence/test-is-ancestor-r4-output.txt` — blob `88bebce7cf2fd9e4e7ba48dc587f60ae874552b3`
+- `result/DEV-TASK-053/证据/verify-final.py` — blob `27462574485e0bf8dbd6f1cb0c91902c966990c0`
+- `result/DEV-TASK-053/证据/test-is-ancestor-r4.py` — blob `e04229435f8ef1178c2d208ee100d61189831201`
+- `result/DEV-TASK-053/证据/test-is-ancestor-r4-output.txt` — blob `88bebce7cf2fd9e4e7ba48dc587f60ae874552b3`
 - `run1-verify-final-r4.txt`, `run2-verify-final-r4.txt`, `run3-verify-final-r4.txt`
 - `f4-git-error-fatal-demo-r4.txt`
 - `verification-environment-r4.txt`
-- Task record §15 in `docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md`
+- Task record §15 in `result/开发/任务/DEV-TASK-053-frontend-repository-extraction.md`
 
 ## 2. Findings from the prior review
 

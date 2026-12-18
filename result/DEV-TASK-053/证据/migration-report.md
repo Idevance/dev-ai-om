@@ -2,7 +2,7 @@
 
 - 日期：2026-12-12
 - 执行者：ZCode（Agent 执行端，Windows 本地 Git 客户端）
-- 任务契约：[docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md](../../docs/dev/tasks/DEV-TASK-053-frontend-repository-extraction.md)
+- 任务契约：[result/开发/任务/DEV-TASK-053-frontend-repository-extraction.md](../../result/开发/任务/DEV-TASK-053-frontend-repository-extraction.md)
 - 状态：执行完成，待独立验收（本报告为候选证据，不等于验收）
 
 ## 1. 源仓库 HEAD
@@ -69,7 +69,7 @@ git filter-repo \
 |---|-----|------|
 | 1 | `d4cb8712` | 纯移动：`ai-frontend/**` → 仓库根（1231 文件 100% rename）；`ai-frontend/scripts/shot-s01.mjs` → `scripts/`；workflow → `.github/workflows-paused/` |
 | 2 | `3a24f66b` | 路径修复：package.json 6 处 `../scripts/*`→`scripts/*`；删除后端专属 `check:viz`；4 个门禁脚本去除硬编码 `ai-frontend/` 路径段 |
-| 3 | `e5759f08` | 6 个 playwright 配置输出从后端仓库 `../test-case/evidence/<suite>/` 改为仓库内忽略目录 `e2e-artifacts/<suite>/`（+`.gitignore`） |
+| 3 | `e5759f08` | 6 个 playwright 配置输出从后端仓库 `../test-case/证据/<suite>/` 改为仓库内忽略目录 `e2e-artifacts/<suite>/`（+`.gitignore`） |
 | 4 | `b23d87fb` | E2E 后端仓库路径统一经 `AI_PM_BACKEND_REPO` 配置（默认同级 `../ai-pm`）：team/p0/flow/pa07 的测试密钥路径、cargo 调用 cwd、策略文件路径、二进制回退定位；后端测试密钥仍在后端仓库 |
 | 5 | `3ef29022` | 独立生产 Dockerfile（node:24-alpine + corepack pnpm 11 构建；nginx:alpine 运行时复用现有 `docker/nginx.conf`）+ `.dockerignore` |
 | 6 | `ce324780` | workflow 适配（保持停用）：分支 master→main、去除失效路径过滤、去 working-directory、`.nvmrc` 路径；原注释标注为历史记录 |
@@ -89,7 +89,7 @@ git filter-repo \
 - 文档：`AGENTS.md`、`README.md`（出处+路径修复）
 - CI：`.github/workflows-paused/frontend-ci.yml`（不在活动 workflow 目录，GitHub 不会执行）
 
-未迁移（留在后端仓库，符合任务边界）：`scripts/check-viz.sh`、`contracts/error-codes.yaml` + codegen、`apps/pm-api/tests/keys`、`test-case/evidence/**` 运行脚本、全部 Rust/迁移/后端 CI。
+未迁移（留在后端仓库，符合任务边界）：`scripts/check-viz.sh`、`contracts/error-codes.yaml` + codegen、`apps/pm-api/tests/keys`、`test-case/证据/**` 运行脚本、全部 Rust/迁移/后端 CI。
 
 ## 6. 本地测试结果（目标仓库，HEAD `66425e7a`，Node v26.13.1 / pnpm 12.21.0）
 

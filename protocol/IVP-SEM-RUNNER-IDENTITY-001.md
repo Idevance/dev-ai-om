@@ -8,9 +8,9 @@
 - Protocol type: API
 - Transport / binding: HTTP POST + JSON over the shared SEM Runner channel gate
 - Participating programs: sem-server, window-runner agent, linux-runner agent
-- Canonical machine-readable schema: [sem `docs/protocol/openapi/runner-identity-v1-draft.yaml`](https://github.com/Idevance/sem/blob/main/docs/protocol/openapi/runner-identity-v1-draft.yaml) + [JSON Schema](https://github.com/Idevance/sem/blob/main/docs/protocol/json-schema/runner-identity-v1.schema.yaml) + behavioral draft [RUNNER-IDENTITY-HTTP-PROTOCOL-V1-DRAFT.md](https://github.com/Idevance/sem/blob/main/docs/protocol/RUNNER-IDENTITY-HTTP-PROTOCOL-V1-DRAFT.md)
+- Canonical machine-readable schema: [sem `result/protocol/openapi/runner-identity-v1-draft.yaml`](https://github.com/Idevance/sem/blob/main/result/protocol/openapi/runner-identity-v1-draft.yaml) + [JSON Schema](https://github.com/Idevance/sem/blob/main/result/protocol/json-schema/runner-identity-v1.schema.yaml) + behavioral draft [RUNNER-IDENTITY-HTTP-PROTOCOL-V1-DRAFT.md](https://github.com/Idevance/sem/blob/main/result/protocol/RUNNER-IDENTITY-HTTP-PROTOCOL-V1-DRAFT.md)
 - Shared message samples: [fixtures/runner-identity-samples.json](fixtures/runner-identity-samples.json)
-- Related decisions: [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md); evidence base [SEM-RUNNER-SURVEY-2026-12-15](SEM-RUNNER-SURVEY-2026-12-15.md); SEM review `docs/protocol/review/RUNNER-IDENTITY-PROTOCOL-REVIEW.md` (2026-12-04) and `docs/reviews/SEM_SECURITY_REVIEW.md`
+- Related decisions: [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md); evidence base [SEM-RUNNER-SURVEY-2026-12-15](SEM-RUNNER-SURVEY-2026-12-15.md); SEM review `result/protocol/review/RUNNER-IDENTITY-PROTOCOL-REVIEW.md` (2026-12-04) and `result/评审/SEM_SECURITY_REVIEW.md`
 - Status vocabulary note: *Existing/Verified* = implemented on `sem` main (`949bbc8`, 2026-12-15) and verified against source; *Proposed* = designed/target behavior not yet implemented.
 
 ## 1. Purpose and boundaries
@@ -336,10 +336,10 @@ Environment/capability declaration (Windows/Linux consistency): `runner_metadata
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
 | ID-1 | Wire-freeze requires bilateral/cross-platform conformance evidence (Linux client merge + Windows client implementation + shared-vector green run) | SEM owner + both Runner owners | yes (for Approved) | `RUNNER-IDENTITY-PROTOCOL-REVIEW.md` "NOT APPROVED FOR PROTOCOL FREEZE"; survey §2/§3 |
-| ID-2 | Residual review P1-class closure confirmation on the identity channel (authority gate done; remaining findings disposition) | SEM owner | yes (for Approved) | review docs listed in §Header |
+| ID-2 | Residual review P1-class closure confirmation on the identity channel (authority gate done; remaining findings disposition) | SEM owner | yes (for Approved) | review result listed in §Header |
 | ID-3 | Trusted TLS ingress design (model, cert chain, token injection) before real-environment enrollment is Active | SEM owner | yes (for production use) | deferred past SEM 2.0 by owner (`AGENTS.md` rule 2); `https` mode gate exists but is unverified |
 | ID-4 | Service Identity Key rotation procedure (key_id rollover cadence, pinned-key update path) | SEM owner | no (documented later) | `service_key.rs` exists; rotation runbook TBD |
-| ID-5 | Enrollment code issuance CLI surface finalization (flags/admin UX) | SEM owner | no | admin CLI exists; exact operator docs TBD |
+| ID-5 | Enrollment code issuance CLI surface finalization (flags/admin UX) | SEM owner | no | admin CLI exists; exact operator result TBD |
 
 ## 15. Change history
 

@@ -22,7 +22,7 @@ Authority remains separated:
 - Source code, migrations, tests, CI and runtime behavior remain authoritative in each implementation repository.
 - Human authorization and final acceptance remain explicit gates.
 
-The existing [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) remains the responsibility-boundary reference. This document applies that boundary to the current 0.5 repository state; it does not supersede it.
+The existing [Execution Boundary: SEM, Runner, Harness and MCP](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md) remains the responsibility-boundary reference. This document applies that boundary to the current 0.5 repository state; it does not supersede it.
 
 ## 2. 0.5 target envelope
 
@@ -218,14 +218,14 @@ Where a decision is not recorded in an approved canonical source, mark it Propos
 
 The following repository governance context was read from `Idevance/dev-ai-om` main before drafting:
 - `AGENTS.md` blob `457020dcc278459d4f0aa8f635cf25ac988d8756`
-- `docs/cognition/README.md` blob `86fbde684e81641267b04c39d88351cc7f979482`
-- `docs/cognition/loading-policy.md` blob `c8b611cc7172a457eefe1bdd601782c8f4a14878`
-- `docs/cognition/kb.md` blob `5bd683d327a32f3e96b433104fa39814c9b192a9`
-- `docs/cognition/product-cognition.md` blob `18554685f0016eb2912de1ff1240ff780ac49d75`
-- `docs/cognition/project-cognition.md` blob `53c3827f0958b65736ba2346d155461693bc99b4`
-- `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
-- `docs/governance/feature-development-workflow.md` blob `28063f4cc0bdedfb8f107d5222781d5311945cdb`
-- `docs/capabilities/ai-pm-capability-baseline.md` blob `e08c759db321dd3a9de99a8933de3283255a6962`
+- `result/认知/README.md` blob `86fbde684e81641267b04c39d88351cc7f979482`
+- `result/认知/加载-策略.md` blob `c8b611cc7172a457eefe1bdd601782c8f4a14878`
+- `result/认知/kb.md` blob `5bd683d327a32f3e96b433104fa39814c9b192a9`
+- `result/认知/product-cognition.md` blob `18554685f0016eb2912de1ff1240ff780ac49d75`
+- `result/认知/project-cognition.md` blob `53c3827f0958b65736ba2346d155461693bc99b4`
+- `result/认知/执行-边界-SEM-运行器-执行框架-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
+- `result/治理/feature-开发-workflow.md` blob `28063f4cc0bdedfb8f107d5222781d5311945cdb`
+- `result/能力/AI-PM-capability-基线.md` blob `e08c759db321dd3a9de99a8933de3283255a6962`
 
 The eight repository findings are based on the independent reports supplied in this coordination conversation. This record does not claim that those reports were independently reproduced.
 
@@ -238,7 +238,7 @@ The initial cross-repository findings have now been checked against the existing
 ### Existing Task and Plan reuse
 
 - DEV-PLAN-007 remains the active design-first operating plan; DEV-PLAN-008 already defines the existing design-batch task graph; DEV-PLAN-009 remains the active manual cross-session operating protocol.
-- DEV-PLAN-010, [Idevance 0.5 Execution Integration Roadmap](../plans/DEV-PLAN-010-idevance-0-5-execution-integration-roadmap.md), maps this baseline to existing Tasks and gates.
+- DEV-PLAN-010, [Idevance 0.5 Execution Integration Roadmap](../计划/DEV-计划-010-Idevance-0-5-执行-集成-路线图.md), maps this baseline to existing Tasks and gates.
 - Reuse DEV-TASK-002/003/004/006 for their authorized read-only discovery refreshes, and DEV-TASK-036 for the canonical cross-repository contract design after its prerequisites and activation gate are satisfied. Do not create a duplicate contract-design Task.
 - DEV-TASK-013/014 and DEV-TASK-056…063 are a separate workspace lifecycle / destructive-cleanup safety portfolio. They overlap with Worktree lifecycle evidence but do not become the general per-Run Worktree provisioning Task. The 0.5 execution design must consume their applicable accepted decisions without duplicating or activating their cleanup enforcement work.
 - No implementation Task is registered by this baseline. Under DEV-PLAN-007, implementation Task contracts are deferred until the execution contract is accepted and exact write scopes are known.

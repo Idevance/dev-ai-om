@@ -1,7 +1,7 @@
 # DEV-REVIEW-069 — DEV-TASK-069 (SJA-02) Independent Exact-Head Review Result
 
 - Date: 2026-12-18
-- Request: [DEV-REVIEW-069 review request](DEV-REVIEW-069-dev-task-069-sja-02-independent-review-request-2026-12-18.md)
+- Request: [DEV-REVIEW-069 review request](DEV-REVIEW-069-dev-task-069-sja-02-独立-review-request-2026-12-18.md)
 - Review target: [Idevance/infra Draft PR #76](https://github.com/Idevance/infra/pull/76) @ exact head `aea1049542cb978b4211813a91e896dd6490bba1` (base `main@e57c3530`)
 - Reviewer: dispatched independent session (fresh context, not the implementation author); ~30 tool invocations, ~9.2 minutes of wall time
 - Verdict: **PASS** — no P0/P1/P2 findings; two P3 notes left for Owner disposition
@@ -13,9 +13,9 @@
 
 ## 1. Provenance
 
-Dispatched independent session, fresh context, not the implementation author. No prior exposure to this change. Review performed strictly against the pinned evidence trail. Baseline check **PASSED**: `D:/projects/infra` HEAD = `aea1049542cb978b4211813a91e896dd6490bba1`, branch `feat/sja-02-service-jwt-background-renewal`, `git status` clean before and after all verification runs. Note on the request's Step-0 wording: the diff touches exactly **6 files**, matching the 6 entries enumerated in the request itself (the "exactly 5 files" figure was contradicted by the request's own list; the list below is the authoritative one):
+Dispatched independent session, fresh context, not the implementation author. No prior exposure to this change. Review performed strictly against the pinned evidence trail. Baseline check **PASSED**: `D:/项目/infra` HEAD = `aea1049542cb978b4211813a91e896dd6490bba1`, branch `feat/sja-02-service-jwt-background-renewal`, `git status` clean before and after all verification runs. Note on the request's Step-0 wording: the diff touches exactly **6 files**, matching the 6 entries enumerated in the request itself (the "exactly 5 files" figure was contradicted by the request's own list; the list below is the authoritative one):
 
-1. `docs/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` (new)
+1. `result/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` (new)
 2. `libs/common-jwt/src/service_jwt.rs` (+537/−9; production delta ≈ 60 lines, remainder tests)
 3. `services/iam-service/src/lib.rs` (+137)
 4. `services/iam-service/src/main.rs` (+11/−3)
@@ -24,11 +24,11 @@ Dispatched independent session, fresh context, not the implementation author. No
 
 ## 2. Reading record (documents and commits actually read)
 
-- `D:/projects/dev-ai-om/docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md` — full read (§7 acceptance T-1…T-10, §8 OD-1…OD-8, §9 authorization boundary)
-- `D:/projects/dev-ai-om/result/DEV-TASK-069/SJA02-PHASE-A-AUDIT-2026-12-18.md` — full read (C-1…C-11, N-1/N-2, A1–A9)
-- `D:/projects/dev-ai-om/docs/dev/reviews/DEV-REVIEW-069-…-review-request-2026-12-18.md` — full read (criteria A–L)
-- infra `docs/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` at HEAD (design under review)
-- infra `git show e57c3530:docs/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` — full read (§4.1 2.0.0 gate, §2.2 singleflight, §4.2 determinism lessons)
+- `D:/项目/dev-ai-om/result/开发/任务/DEV-TASK-069-sja-02-background-service-jwt-renewal.md` — full read (§7 acceptance T-1…T-10, §8 OD-1…OD-8, §9 authorization boundary)
+- `D:/项目/dev-ai-om/result/DEV-TASK-069/SJA02-PHASE-A-AUDIT-2026-12-18.md` — full read (C-1…C-11, N-1/N-2, A1–A9)
+- `D:/项目/dev-ai-om/result/开发/评审/DEV-REVIEW-069-…-review-request-2026-12-18.md` — full read (criteria A–L)
+- infra `result/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` at HEAD (design under review)
+- infra `git show e57c3530:result/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` — full read (§4.1 2.0.0 gate, §2.2 singleflight, §4.2 determinism lessons)
 - infra full diff `git diff e57c3530..HEAD` (all 6 files, complete)
 - infra at HEAD: `services/iam-service/src/main.rs` (whole file, in context), `services/notification-service/src/main.rs` L60–229 (shutdown task + wiring in context), `libs/common-jwt/src/service_jwt.rs` L380–470 (`mint_http`, `cache_put`, `prime_cache`, `refresh_by_key`) and L485–570 (final `spawn_refresh_loop`), `libs/common-jwt/src/cache.rs` `init_with_refresh_loop` signature; base `git show e57c3530:services/iam-service/src/main.rs` L110–135 (pre-correction comment)
 
@@ -49,7 +49,7 @@ Dispatched independent session, fresh context, not the implementation author. No
 | K — Boundaries | **PASS** | No change to token-service, `cache.rs` (JWKSCache), api-gateway, other services, `scripts/test-logic.js`, `CHANGELOG.md`; `digua_common_jwt` version stays 1.9.0; no wire-contract/claims/TTL/grant change |
 | L — Public API | **PASS** | Only removed pub line in the diff is the old `spawn_refresh_loop` signature; replacement return type framed as joining the 2.0.0 delta (design §2.2(2)/§4); no `#[non_exhaustive]`; new pub helpers in service crates are additive per design §2.3 |
 
-## 4. Verification results (all run in `D:/projects/infra`, `CARGO_TARGET_DIR=target`, host MSVC)
+## 4. Verification results (all run in `D:/项目/infra`, `CARGO_TARGET_DIR=target`, host MSVC)
 
 | Command | Expected | Actual |
 |---|---|---|

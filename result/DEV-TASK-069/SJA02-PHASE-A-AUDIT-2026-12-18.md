@@ -2,7 +2,7 @@
 
 - Date: 2026-12-18
 - Author: Project Control Session (coordinating assistant; not an implementation author)
-- Task: [DEV-TASK-069 — SJA-02 Background Service JWT Renewal Integration](../../docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md)
+- Task: [DEV-TASK-069 — SJA-02 Background Service JWT Renewal Integration](../../result/开发/任务/DEV-TASK-069-sja-02-background-service-jwt-renewal.md)
 - Audit target: `Idevance/infra` `main` @ `e57c35308f4fb43164ac19f1d964ecd7101f82a1` (re-pinned at Phase A start; `git fetch` on 2026-12-18 showed no movement, and `git diff --stat e57c3530..origin/main` over `libs/common-jwt`, `services/iam-service`, `services/notification-service`, `services/token-service`, `scripts/test-logic.js`, `.github/workflows` was empty — no drift in scope)
 - Method: (1) static source reading of the pinned tree (facts C-1…C-11, observations O-1…O-9 from the registration); (2) an executable evidence harness (`phase-a-evidence/`) that exercises the library through its public API against a raw-TCP mock origin — 9 tests, run 4 consecutive rounds, all green (9 passed / 0 failed each round, ~1.93 s per round).
 - Authorization: Phase A only (Owner "go", 2026-12-18). Read-only on `Idevance/infra`; the harness lives outside the repository and consumes `libs/common-jwt` via a path dependency. The working-tree `libs/common-jwt` used by the harness was verified byte-identical to `e57c3530` (`git diff --stat e57c3530 -- libs/common-jwt` empty).
@@ -77,6 +77,6 @@ These are the coordinator's evidence-backed recommendations for the Owner's OD-1
 ## 7. Provenance
 
 - Audit target: `Idevance/infra` `main` @ `e57c35308f4fb43164ac19f1d964ecd7101f82a1` (unchanged on `origin/main` throughout Phase A; scope diff empty).
-- Harness sources: [phase-a-evidence/Cargo.toml](phase-a-evidence/Cargo.toml), [phase-a-evidence/harness_main.rs](phase-a-evidence/harness_main.rs) (copies of the scratch crate at `C:\Users\Administrator\AppData\Local\Temp\sja02-phase-a\`; the scratch crate consumes `D:/projects/infra/libs/common-jwt` read-only).
+- Harness sources: [phase-a-evidence/Cargo.toml](phase-a-evidence/Cargo.toml), [phase-a-evidence/harness_main.rs](phase-a-evidence/harness_main.rs) (copies of the scratch crate at `C:\Users\Administrator\AppData\Local\Temp\sja02-phase-a\`; the scratch crate consumes `D:/项目/infra/libs/common-jwt` read-only).
 - Run log: [phase-a-evidence/RUN-LOG-2026-12-18.md](phase-a-evidence/RUN-LOG-2026-12-18.md).
 - Library suites baseline: `cargo test -p digua_common_jwt` = 29 passed / 0 failed / 1 ignored at the same tree (recorded at registration, 2026-12-18).

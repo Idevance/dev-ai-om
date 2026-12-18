@@ -36,7 +36,7 @@ Review the full PR #55 implementation diff, not just the last documentation-only
 - Team ownership of Projects and Project creation/bootstrap contract, including mandatory `team_id`.
 - Team Product creation/list behavior, creator-as-initial-owner semantics, and separation of responsibility metadata from authorization.
 - Project list/detail/general/members contract and Team visibility semantics.
-- Confirm API DTOs, error behavior, validation, and authorization match the implementation and current design docs.
+- Confirm API DTOs, error behavior, validation, and authorization match the implementation and current design result.
 
 ### B. Authorization and security
 - DEV-TASK-030 accepted security closure: audit SSE tenant/team scoping; Task update authorization via owning Project/Team; docproc document/version/job/report/artifact/download reads scoped to authorized Team/Project; fixture helper lockdown; synthetic/implicit bootstrap safety.
@@ -122,4 +122,4 @@ If remediation is needed, report findings and stop. Remediation must be separate
 
 ## 6. Expected handoff
 
-Submit the result as a new document under `docs/dev/reviews/` on `Idevance/dev-ai-om/main`, following the DEV-REVIEW-016 request/result evidence standard. Then post the result link and concise disposition in PR #55 Conversation. This request document itself does not constitute assignment, review execution, approval, or merge authorization.
+Submit the result as a new document under `result/开发/评审/` on `Idevance/dev-ai-om/main`, following the DEV-REVIEW-016 request/result evidence standard. Then post the result link and concise disposition in PR #55 Conversation. This request document itself does not constitute assignment, review execution, approval, or merge authorization.

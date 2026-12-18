@@ -24,7 +24,7 @@
 | Computer eligibility | Session validation and claim transaction now reject retired Computers, in addition to Runner/session/key checks | crates/sem-infrastructure/src/identity/data_api.rs |
 | Runtime lifecycle | Allocator worker starts only after HTTP listener binds and only when Runner channel mode is enabled | crates/sem-infrastructure/src/http.rs |
 | Tests | Added API idempotency/outbox/release assertions and allocator tests for provisional allocation, no-candidate retry, pre-claim reallocation, concurrent workers, C3 slot contention, expired-lease recovery, concurrent acceptance and legacy outbox/hash repair | crates/sem-infrastructure/tests/execution_api.rs; crates/sem-infrastructure/tests/execution_allocation.rs |
-| Review/runbook | Recorded source-wide production writer inventory and global lock-order reasoning; added operator read-only inspection, safe dead-item retry and rollback procedure | docs/reviews/SEM-D1-IMPLEMENTATION-REVIEW.md; docs/operations/SEM-D1-ALLOCATION-OUTBOX-RUNBOOK.md |
+| Review/runbook | Recorded source-wide production writer inventory and global lock-order reasoning; added operator read-only inspection, safe dead-item retry and rollback procedure | result/评审/SEM-D1-IMPLEMENTATION-REVIEW.md; result/operations/SEM-D1-ALLOCATION-OUTBOX-RUNBOOK.md |
 
 ## 2. Contract decisions preserved
 

@@ -1,11 +1,11 @@
 # DEV-TASK-022 Live Gate Refresh & Design Closure — Execution Report
 
 - Report ID: `REPORT-DEV-TASK-022-REFRESH-2026-12-09`
-- Task: [DEV-TASK-022](../tasks/DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md) — status remains **In Progress** (deliberately not Completed; returned to Project Control Session for independent reconciliation and acceptance)
+- Task: [DEV-TASK-022](../任务/DEV-TASK-022-运行器-证据-AI-PM-认知-集成-设计.md) — status remains **In Progress** (deliberately not Completed; returned to Project Control Session for independent reconciliation and acceptance)
 - Execution date: 2026-12-09
 - Authorization basis: DEV-TASK-022 "Authorized — design/documentation revision only"; execution handoff with strict read-only boundary in implementation repositories
 - Governance documentation baseline: dev-ai-om `main`, worked from `6a55b6f` → final documentation HEAD `e1c6d95` (see §7)
-- Cognition context loaded: [cognition README](../../cognition/README.md), [loading policy](../../cognition/loading-policy.md), [KB](../../cognition/kb.md), [ProjC](../../cognition/project-cognition.md), [PC](../../cognition/product-cognition.md), plus the task's listed reviews/plans/ledger
+- Cognition context loaded: [cognition README](../../认知/README.md), [loading policy](../../认知/加载-策略.md), [KB](../../认知/kb.md), [ProjC](../../认知/project-cognition.md), [PC](../../认知/product-cognition.md), plus the task's listed reviews/计划/ledger
 
 ## 1. Method and boundaries observed
 
@@ -17,7 +17,7 @@
 
 | Repository | Canonical name (2026-12-09) | Default branch | SHA | Prior anchor | Delta |
 |---|---|---|---|---|---|
-| ai-pm | `Idevance/ai-pm` | `master` | `1e85c77d75cf145838f1068f3c1850fe07261f3d` | `c966f7ca…` | +2 commits (PR #51 docs ADR; PR #53 SDK consolidation) |
+| ai-pm | `Idevance/ai-pm` | `master` | `1e85c77d75cf145838f1068f3c1850fe07261f3d` | `c966f7ca…` | +2 commits (PR #51 result ADR; PR #53 SDK consolidation) |
 | sem | `Idevance/sem` (ex `smark-sem`) | `main` | `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` | `4c4bce70…` | +2 commits (PR #36 naming; PR #38 publish wrapper) |
 | linux-runner | `Idevance/linux-runner` (ex `smark-linux-runner`) | `main` | `59380b34a1fdeb2d187099718250fb8d8927a37e` | `0e135683…` | +1 merge (PR #19 LNX-07) |
 | window-runner | `Idevance/window-runner` (ex `smark-window-runner`) | `main` | `1203a07472177485f56e3d086225e2fc8f06b460` | `1203a074…` | unchanged |
@@ -30,15 +30,15 @@ Relevant open/closed PRs at 2026-12-09 (state / head SHA):
 
 - SEM: [#23](https://github.com/Idevance/sem/pull/23) open-draft `d7301648` · [#24](https://github.com/Idevance/sem/pull/24) open-draft `22a363a9` · [#25](https://github.com/Idevance/sem/pull/25) open-draft `0ee2cae4` · [#26](https://github.com/Idevance/sem/pull/26) open-draft `deb50745` · [#28](https://github.com/Idevance/sem/pull/28) open-draft `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` (unchanged) · [#33](https://github.com/Idevance/sem/pull/33) open-draft `eb4524b7ea5f16b4f07bd7c48ae0154849ab2f3a` (moved from `2bb425f4`) · [#35](https://github.com/Idevance/sem/pull/35) open-draft `f77405106698aed122d15930687a14ba5eeb664e` (new) · merged: #34 (mutual key rotation → main, 2026-12-06), #36 (naming, `b9068861`), #38 (publish wrapper, `73e64369`).
 - ai-pm: [#26](https://github.com/Idevance/ai-pm/pull/26) runner retirement open-draft `86c0d3b7` (unchanged; `apps/ai-pm-runner` still on master) · [#48](https://github.com/Idevance/ai-pm/pull/48) open-draft `31261872` (unchanged) · [#55](https://github.com/Idevance/ai-pm/pull/55) team-collab greenfield open `f4c566b5` · [#57](https://github.com/Idevance/ai-pm/pull/57) DEV-TASK-030 closure open `55bc7478` (base `feat/team-wide-collaboration-greenfield`) · merged: #51, #53.
-- linux-runner: [#19](https://github.com/Idevance/linux-runner/pull/19) LNX-07 **merged** 2026-12-08T04:43Z (head `e1f8390`, merge commit `59380b34`) · [#20](https://github.com/Idevance/linux-runner/pull/20) brand docs open `4b2b0c65` (CI [48007705005](https://github.com/Idevance/linux-runner/actions/runs/48007705005) success) · #17 mutual-key-rotation merged into `feat/linux-sem-identity-v1` (branch tip unchanged `f78dca33`).
-- window-runner: [#11](https://github.com/Idevance/window-runner/pull/11) brand docs open `e6ac03b5` (CI [48007697053](https://github.com/Idevance/window-runner/actions/runs/48007697053) success) · #9/#10 rotation merged into `feat/windows-sem-identity-v1` (branch tip unchanged `c2879913`) · no PR to main.
+- linux-runner: [#19](https://github.com/Idevance/linux-runner/pull/19) LNX-07 **merged** 2026-12-08T04:43Z (head `e1f8390`, merge commit `59380b34`) · [#20](https://github.com/Idevance/linux-runner/pull/20) brand result open `4b2b0c65` (CI [48007705005](https://github.com/Idevance/linux-runner/actions/runs/48007705005) success) · #17 mutual-key-rotation merged into `feat/linux-sem-identity-v1` (branch tip unchanged `f78dca33`).
+- window-runner: [#11](https://github.com/Idevance/window-runner/pull/11) brand result open `e6ac03b5` (CI [48007697053](https://github.com/Idevance/window-runner/actions/runs/48007697053) success) · #9/#10 rotation merged into `feat/windows-sem-identity-v1` (branch tip unchanged `c2879913`) · no PR to main.
 
 ## 4. Revalidation results (deliverables: contract/Runner/AI-PM/cognition revalidation)
 
 ### 4.1 SEM Data Channel V1 contract and PR #28
 
-- Contract: still **DRAFT / not wire-frozen** — file read at PR #23 head `d7301648`; `docs/protocol/` on sem main `73e64369` contains no Data Channel V1 document. §14.2/§14.5 remain open; §14.3 direction decided via IDL-OD-08 but not contractually closed.
-- PR #28: head `1e29520` unchanged, Open/Draft/unmerged; CI [47859635196](https://github.com/Idevance/sem/actions/runs/47859635196) and contract validation [47859635294](https://github.com/Idevance/sem/actions/runs/47859635294) success (re-verified); GitHub review/comment endpoints still return zero records — the R3-01/R3-02 PASS lives in the [dev-ai-om R3 review addendum](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md), not GitHub state.
+- Contract: still **DRAFT / not wire-frozen** — file read at PR #23 head `d7301648`; `result/protocol/` on sem main `73e64369` contains no Data Channel V1 document. §14.2/§14.5 remain open; §14.3 direction decided via IDL-OD-08 but not contractually closed.
+- PR #28: head `1e29520` unchanged, Open/Draft/unmerged; CI [47859635196](https://github.com/Idevance/sem/actions/runs/47859635196) and contract validation [47859635294](https://github.com/Idevance/sem/actions/runs/47859635294) success (re-verified); GitHub review/comment endpoints still return zero records — the R3-01/R3-02 PASS lives in the [dev-ai-om R3 review addendum](../../评审/SEM-数据-CHANNEL-R3-独立-REVIEW-2026-12-07.md), not GitHub state.
 - Identity lifecycle (changed): PR #33 R6 at `eb4524b7` — owner-directed **same-executor review, explicitly not independent**; IDL-OD-08 **decided** (remove `recover-key` before `runner revoke`); revoke path drops the 900s quiescence gate; R3-X-01 open; contract CI [47867339739](https://github.com/Idevance/sem/actions/runs/47867339739) success. PR #35 implementation at `f7740510` Draft with push CI [47941824840](https://github.com/Idevance/sem/actions/runs/47941824840), PR CI [47941837171](https://github.com/Idevance/sem/actions/runs/47941837171), contract validation [47941837148](https://github.com/Idevance/sem/actions/runs/47941837148) all success (verified). PR #34 mutual key rotation merged to main 2026-12-06.
 
 ### 4.2 Linux and Windows Runner clients
@@ -49,7 +49,7 @@ Relevant open/closed PRs at 2026-12-09 (state / head SHA):
 
 ### 4.3 AI-PM Run → Delivery → Review → Human Acceptance
 
-- Still **not proven end to end**. Master `1e85c77d` tests dispatch via `MockSemPort` (`crates/pm-application/tests/sem_dispatch.rs`) and fake executor sessions (`run_executor.rs`); the P0-05 E2E uses `AI_PM_RUN_EXECUTOR=mock` with the MCP delivery-result callback NOT_IMPLEMENTED; [DEV-TASK-021](../tasks/DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) is still **Proposed**. Master CI is now green (PA-07/PA-08 above) and master consumes `crates/idevance-sem-sdk` (PR #53) — packaging/deps changes, not runtime delivery evidence.
+- Still **not proven end to end**. Master `1e85c77d` tests dispatch via `MockSemPort` (`crates/pm-application/tests/sem_dispatch.rs`) and fake executor sessions (`run_executor.rs`); the P0-05 E2E uses `AI_PM_RUN_EXECUTOR=mock` with the MCP delivery-result callback NOT_IMPLEMENTED; [DEV-TASK-021](../任务/DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md) is still **Proposed**. Master CI is now green (PA-07/PA-08 above) and master consumes `crates/idevance-sem-sdk` (PR #53) — packaging/deps changes, not runtime delivery evidence.
 - `idevance-sem-protocol 0.1.0`: wrapper merged (PR #38) but **not published** — crates.io API returns "does not exist"; publish workflow_dispatch run 48064352956 failed at its occupied-version guard; follow-up branch `fix/sem-contract-publish-api-guard` @ `e9b3fc68ce4d6c36dabbb88c4dba8b80d071c528` has failing CI [48076291716](https://github.com/Idevance/sem/actions/runs/48076291716) and no open PR.
 
 ### 4.4 ProjC / PC cognition constraints
@@ -57,13 +57,13 @@ Relevant open/closed PRs at 2026-12-09 (state / head SHA):
 Re-read at exact ai-pm master `1e85c77d` — all constraints cited by the design are unchanged:
 - `projc.proposal.origin_kind` CHECK: six values, no Runner kind (`migrations/0025_projc_domain_bootstrap.sql:207`); `projc.source.source_kind` CHECK: nine values (`:264`); `ORIGIN_KINDS` enforced in `crates/pm-application/src/projc/proposal.rs:51-56,595`.
 - `pc.evidence` (`migrations/0001_baseline.sql`): `evidence_type_check` includes `test_result`; test/code/commit evidence requires `file_path`+`commit_sha`, binds to `object_revision_id`; **no** run/delivery/attempt/verifier/environment columns — matching `pc/evidence.rs`.
-- ProjC/PC remain Project-scoped in merged code; Team-wide governance changes (PR #55/#57) remain branch-level, unmerged — consistent with the "branch-level, unmerged" labels in the cognition docs.
+- ProjC/PC remain Project-scoped in merged code; Team-wide governance changes (PR #55/#57) remain branch-level, unmerged — consistent with the "branch-level, unmerged" labels in the cognition result.
 - PC and ProjC were kept as separate domains throughout; MCP remains a communication interface, not an execution runtime (no contrary evidence found).
 
 ## 5. Reconciliation, design disposition, decisions (deliverables 7–10)
 
-- **Review reconciliation:** all findings from Review 1 (F-022-01…08), Review 2 (F-022-R2-01…08) and the SEM R3 review reconciled in [Reconciliation §1](../../plans/DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md). Net: 3 resolved (R3-01, R3-02, F-022-01-as-contract), 1 partially resolved (F-022-R2-06), rest standing; 3 new escalation items (identity review independence, quiescence downgrade, SDK publish unsettled).
-- **Design disposition:** V1.2 **candidate** produced ([Design §20](../../designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md)) — baseline and gate-checklist refresh only; **no V1.1 architecture contract required modification** (none was contradicted by current evidence). Still Draft; not design freeze.
+- **Review reconciliation:** all findings from Review 1 (F-022-01…08), Review 2 (F-022-R2-01…08) and the SEM R3 review reconciled in [Reconciliation §1](../../计划/DEV-TASK-022-REVIEW-对账-与-负责人-决策-2026-12-09.md). Net: 3 resolved (R3-01, R3-02, F-022-01-as-contract), 1 partially resolved (F-022-R2-06), rest standing; 3 new escalation items (identity review independence, quiescence downgrade, SDK publish unsettled).
+- **Design disposition:** V1.2 **candidate** produced ([Design §20](../../设计/运行器-证据-AI-PM-认知-集成-设计-V1.md)) — baseline and gate-checklist refresh only; **no V1.1 architecture contract required modification** (none was contradicted by current evidence). Still Draft; not design freeze.
 - **Owner decisions:** ODR-01…ODR-07 registered (Reconciliation §3), including new ODR-05 (quiescence-downgrade acceptance) and ODR-06 (independent identity-lifecycle review vs explicit risk-acceptance waiver). IDL-OD-08 recorded as decided.
 - **Dependency sequence:** restated with current entry states in Reconciliation §2; ordering unchanged from Gate Plan §2.
 
@@ -83,7 +83,7 @@ No gate passed. Updated disposition table: Ledger §12.6. Headline: G0 blocked (
 | `789c566` | Report commit index completed after rebase onto `8cdb605` |
 | `161784b` | Final report-index correction after rebase; records the result-archive routing boundary |
 
-Note on archiving: AGENTS.md §6 (task result archive, added upstream at `3fd87d7`…`8cdb605` during this execution) reserves `result/<TASK-ID>/` writes to handoffs that explicitly authorize that exact path; this handoff does not. This report therefore remains in `docs/dev/reports/` (an established reports location), and archiving a copy under `result/DEV-TASK-022/` with the required README index is left to the Project Control Session / documentation maintainer.
+Note on archiving: AGENTS.md §6 (task result archive, added upstream at `3fd87d7`…`8cdb605` during this execution) reserves `result/<TASK-ID>/` writes to handoffs that explicitly authorize that exact path; this handoff does not. This report therefore remains in `result/开发/报告/` (an established reports location), and archiving a copy under `result/DEV-TASK-022/` with the required README index is left to the Project Control Session / documentation maintainer.
 
 Base for this work: dev-ai-om `main` `6a55b6f` (fast-forwarded from `654fe5f` before writing; the two intermediate commits were unrelated DEV-TASK-030 records).
 

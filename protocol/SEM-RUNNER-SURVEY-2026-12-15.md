@@ -20,11 +20,11 @@ This survey is the evidence base for [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNE
 
 ### 1.1 Transport facts
 
-1. **No WebSocket exists.** Grep over `crates/`, `apps/` for `websocket`/`tokio-tungstenite`/`upgrade` returns no transport code; no WSS dependency in any `Cargo.toml`. The WSS document `docs/protocol/RUNNER-SEM-WSS-PROTOCOL-DRAFT.md` (Draft 0.2) is a design artifact, explicitly "not normative and not implementation-authorizing".
+1. **No WebSocket exists.** Grep over `crates/`, `apps/` for `websocket`/`tokio-tungstenite`/`upgrade` returns no transport code; no WSS dependency in any `Cargo.toml`. The WSS document `result/protocol/RUNNER-SEM-WSS-PROTOCOL-DRAFT.md` (Draft 0.2) is a design artifact, explicitly "not normative and not implementation-authorizing".
 2. **HTTP is the only implemented Runner transport.** The Runner channel router mounts only POST routes under `/internal/runner/v1` (`crates/sem-infrastructure/src/identity/runner_api.rs:199-221`, `RUNNER_API_PREFIX` at `:57`) and merges the data-channel routes under `/internal/runner/v1/data` (`crates/sem-infrastructure/src/identity/data_api.rs:50`, `data_routes` at `:68-101`).
 3. **Dispatch uses HTTP long polling.** `poll_endpoint` loops with a server-side deadline from client-supplied `wait_ms` (`data_api.rs:814-859`); `POLL_WAIT_MIN_MS=0`, `POLL_WAIT_MAX_MS=30_000` (`crates/sem-protocol/src/runner_data.rs:23-24`); internal re-check interval 300 ms (`data_api.rs:54`).
-4. **Owner transport decision already exists.** `docs/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md` header: "direction approved by owner (2026-12-05); NOT wire-frozen … owner approved **Scheme A — HTTP data channel V1, transport-replaceable**" with five binding constraints C1–C5 (§1.1) and explicit "Supersedes, for the Runner transport decision only: RUNNER-SEM-WSS-PROTOCOL-DRAFT".
-5. **No TLS termination.** Transport gate `SEM_RUNNER_CHANNEL_MODE` (`runner_api.rs:63-95`): `disabled` (default; every request → 503 `RUNNER_CHANNEL_DISABLED`, `:241-248`), `internal-http` (declared controlled plaintext), `https` (declaration + trusted-ingress token gate `x-sem-trusted-ingress-token` only, `:249-286`; no in-process TLS). TLS/ingress implementation is owner-deferred past SEM 2.0 (sem `AGENTS.md` rule 2; restated in both draft docs).
+4. **Owner transport decision already exists.** `result/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md` header: "direction approved by owner (2026-12-05); NOT wire-frozen … owner approved **Scheme A — HTTP data channel V1, transport-replaceable**" with five binding constraints C1–C5 (§1.1) and explicit "Supersedes, for the Runner transport decision only: RUNNER-SEM-WSS-PROTOCOL-DRAFT".
+5. **No TLS termination.** Transport gate `SEM_RUNNER_CHANNEL_MODE` (`runner_api.rs:63-95`): `disabled` (default; every request → 503 `RUNNER_CHANNEL_DISABLED`, `:241-248`), `internal-http` (declared controlled plaintext), `https` (declaration + trusted-ingress token gate `x-sem-trusted-ingress-token` only, `:249-286`; no in-process TLS). TLS/ingress implementation is owner-deferred past SEM 2.0 (sem `AGENTS.md` rule 2; restated in both draft result).
 
 ### 1.2 Identity channel — IMPLEMENTED
 
@@ -43,7 +43,7 @@ Canonical-authority gate: request `Host` must be byte-identical to configured `S
 
 Business-layer evidence: `crates/sem-application/src/identity.rs` (2369 lines: redeem/challenge/verify/rotate with idempotency anchors), `crates/sem-infrastructure/src/identity/store.rs` (PgIdentityTx), `crates/sem-infrastructure/src/identity/service_key.rs` (SEM Service Identity Key signing), `crates/sem-infrastructure/src/identity/crypto.rs`.
 
-Review status: `docs/protocol/review/RUNNER-IDENTITY-PROTOCOL-REVIEW.md` (2026-12-04) verdict **"REVIEW COMPLETE — NOT APPROVED FOR PROTOCOL FREEZE"**; identified remediations (e.g. RIV1-P2-02 canonical authority) are present in current main; cross-runner conformance remains unproven (see §2, §3).
+Review status: `result/protocol/review/RUNNER-IDENTITY-PROTOCOL-REVIEW.md` (2026-12-04) verdict **"REVIEW COMPLETE — NOT APPROVED FOR PROTOCOL FREEZE"**; identified remediations (e.g. RIV1-P2-02 canonical authority) are present in current main; cross-runner conformance remains unproven (see §2, §3).
 
 ### 1.3 Data channel — IMPLEMENTED (R2-hardened), two structural gaps
 
@@ -64,7 +64,7 @@ Dispatch-eligibility predicate (implemented in the claim UPDATE, `data_api.rs:96
 
 **Gap D-2 (V1 out-of-scope by decision):** reconciliation contract for `uncertain` observations / unreachable runners is deliberately not implemented (`RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md` §14 item 4); nothing automatic exists. Related: no production path sets delivery `state='failed'` (vocabulary exists in the CHECK constraint, migration 0006 `:68-69`, for operator reconciliation use).
 
-Review status: `docs/reviews/SEM_SECURITY_REVIEW.md` — R2 (2026-12-05) **CHANGES_REQUIRED** with all P1/P2 (SEM-R2-01..08) **fixed and merged** via `fix/rdc-r1-hardening` → PR #28 (`e242eee` = main before protocol-doc commits), confirmed by joint re-review `SMARK-MCP-PHASE2-CROSS-REPO-R2.md` FIXED markers; migrations 0008 + `0007` on main. Open owner items: §14.2 heartbeat/resource default values (45 s/120 s implemented as env-tunable, not owner-frozen), §14.3 revoke-session CLI flag shape (implemented as `sem-server admin runner revoke-session`).
+Review status: `result/评审/SEM_SECURITY_REVIEW.md` — R2 (2026-12-05) **CHANGES_REQUIRED** with all P1/P2 (SEM-R2-01..08) **fixed and merged** via `fix/rdc-r1-hardening` → PR #28 (`e242eee` = main before protocol-doc commits), confirmed by joint re-review `SMARK-MCP-PHASE2-CROSS-REPO-R2.md` FIXED markers; migrations 0008 + `0007` on main. Open owner items: §14.2 heartbeat/resource default values (45 s/120 s implemented as env-tunable, not owner-frozen), §14.3 revoke-session CLI flag shape (implemented as `sem-server admin runner revoke-session`).
 
 ### 1.4 Platform ↔ SEM channel (adjacent, for context only)
 
@@ -92,7 +92,7 @@ Review status: `docs/reviews/SEM_SECURITY_REVIEW.md` — R2 (2026-12-05) **CHANG
 2. **No HTTP/WSS client in the C# solution.** Projects present: `WindowRunner.Core`, `WindowRunner.Windows`, `WindowRunner.Desktop` (+ tests) — supervision, process containment (Job Objects, `WindowsProcessContainment.cs`), execution state store, workspace preparation, resource monitoring, output capture. No `HttpClient`-based SEM client, no WebSocket client, no enrollment/identity code anywhere in source.
 3. **`WindowRunner.Sem` build artifacts are stale.** `src-csharp/WindowRunner.Sem/obj/**` exists from a past branch build, but there is **no `.csproj` and no `.cs` source** for that project on main — it is not an implementation.
 4. **README transport claim is stale.** `README.md:18`: "Connects outbound to SEM over the approved authenticated WSS protocol." This predates the owner's 2026-12-05 Scheme A decision and contradicts SEM's implemented HTTP channel. No WSS client code backs the claim. Same document correctly states enrollment/WSS integration "remain" pending (`README.md:84`).
-5. **Integration mapping doc is outdated in the same way.** `docs/architecture/SEM-INTEGRATION.md` (2026-12-03) maps responsibilities and lists WSS client responsibilities (§3); it reviews SEM at an older baseline (`18eaffd`, PR #9 draft) and does not know about the identity/data-channel implementation or Scheme A.
+5. **Integration mapping doc is outdated in the same way.** `result/架构/SEM-INTEGRATION.md` (2026-12-03) maps responsibilities and lists WSS client responsibilities (§3); it reviews SEM at an older baseline (`18eaffd`, PR #9 draft) and does not know about the identity/data-channel implementation or Scheme A.
 6. **Useful platform facts for the protocol:** supervision modes are exactly `Unattended` / `User-supervised` (`SEM-INTEGRATION.md` §5) — candidate `runner_metadata`/heartbeat admission metadata; the local single-Harness-process guard (mutex/registry + Job Objects) is defense-in-depth behind SEM's C3 single-slot rule.
 
 **Conclusion:** window-runner has **no SEM communication implementation** on main. Everything it will need (identity client, session lifecycle, poll/receipt/observation client, key storage in Windows-protected storage) is future work gated on this protocol set.
@@ -119,7 +119,7 @@ Review status: `docs/reviews/SEM_SECURITY_REVIEW.md` — R2 (2026-12-05) **CHANG
 | Runner implements WSS client? | **No** — neither Runner has any WSS client |
 | Runner implements HTTP poll client? | **No** — linux identity client only (unmerged); no data-channel client anywhere |
 | Same mechanism on Windows/Linux? | Trivially yes today (nothing exists); the unmerged Linux identity client and SEM server share wire shapes; Windows has nothing |
-| Unfinished communication code? | SEM dispatch first mile (delivery creation) missing; Runner clients missing; window-runner stale docs claiming WSS |
+| Unfinished communication code? | SEM dispatch first mile (delivery creation) missing; Runner clients missing; window-runner stale result claiming WSS |
 | TLS/certs/trusted ingress in deployment? | **Not deployed.** `https` mode is declaration + token gate only; TLS implementation owner-deferred past SEM 2.0; `internal-http` controlled plaintext is the only operational mode |
 
 Dispatch-chain completeness: platform acceptance (implemented) → **delivery creation (missing, D-1)** → claim/long-poll (implemented) → receipt/observation (implemented) → release fencing (implemented) → platform release channel (implemented). The protocol set therefore marks delivery-creation behavior **Proposed**, not Existing.
