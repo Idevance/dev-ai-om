@@ -4,8 +4,8 @@
 - Series label: `SJA-04` — Owner's service-JWT follow-up series SJA-01…SJA-07
 - Goal: `DEV-GOAL-001` — LMMS shared-platform hardening
 - Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
-- Status: **In Progress**
-- Authorization: **Authorized (Phase A read-only audit + central documentation only)** — Owner instruction “好继续” on 2026-12-18, following the explicit proposal to register SJA-04 and perform a read-only Phase A audit
+- Status: **In Progress — Phase B design candidate delivered; Owner decisions pending**
+- Authorization: **Phase A read-only audit + Phase B design/documentation only** — Owner selected Option A (automatic rotation) and explicitly authorized continuation on 2026-12-18. No implementation, protocol change, credential operation or deployment is authorized.
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Implementation repository: `Idevance/infra`
@@ -129,3 +129,25 @@ Target outcome for the next design phase:
 - Preserve fail-closed authorization; no consumer may gain self-rotation authority merely because its credential failed.
 
 This is an objective selection, **not approval of a specific mechanism**. Phase B must compare feasible authority and distribution models, identify protocol/security boundary changes, and present explicit trade-offs. No endpoint, secret manager, watcher, control-plane identity, grant, or wire contract is pre-approved. Phase B work itself is not started or authorized by this direction; it requires a separate Owner gate after this task's Phase A report is accepted.
+
+
+## 14. Phase B authorization and delivery (2026-12-18)
+
+Owner selected **Option A — automatic Bootstrap credential rotation** and explicitly authorized Phase B design work. The Phase A audit is accepted as the evidence baseline for this design phase; this does not approve a concrete mechanism.
+
+- Design candidate: [SJA-04 Phase B — Automatic Bootstrap Credential Rotation Design Candidate](../../../result/DEV-TASK-078/SJA04-PHASE-B-AUTOMATIC-ROTATION-DESIGN-2026-12-18.md)
+- Leading candidate: independent control-plane rotator + approved secret manager (M2), conditional on proving those platform capabilities.
+- Critical blocker: the current one-time rotate API has no evidenced idempotent result contract; lost-response recovery must be designed before unattended automation.
+- Current consumers proposed for initial scope: `iam-service` and `notification-service` only.
+- Status: design candidate delivered; Owner decisions and platform capability evidence pending.
+
+### Authorization boundary for Phase B
+
+Authorized: source/document analysis, candidate-model comparison, threat/authority analysis, protocol-impact assessment, and central design/task documentation.
+
+Not authorized: any `Idevance/infra` source/test/OpenAPI/schema/protocol change; new endpoint/grant/identity; secret-manager integration; live credential creation/rotation/revocation/distribution; production/shared environment access; deployment/restart; SJA-05/06/07 work; implementation, merge, release or publication.
+
+### Execution log
+
+- 2026-12-18: Owner selected automatic rotation (Option A) and authorized Phase B design.
+- 2026-12-18: Phase B candidate drafted; no implementation or credential operation performed.
