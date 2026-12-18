@@ -46,9 +46,9 @@
 ## 执行提示
 
 ~~~text
-仅执行 RoomKit Filesystem V1 Task 04 — Move, Delete and Mutation Audit（移动、删除与变更审计）。
+仅执行 RoomKit 文件系统 V1 Task 04——移动、删除与变更审计。
 
-阅读中央基线和前序任务报告。实现受限文件移动、基于 revision 校验的文件删除；只有在能够安全快照并重新校验完整目录 revision 时，才实现递归删除 Document 目录。保护 Workspace/仓库/Project 根目录。拒绝符号链接、硬链接文件和特殊文件。不得提供 trash。
+阅读中央基线和前序任务报告。实现受限文件移动、基于 revision 校验的文件删除；只有在能够安全快照并重新校验完整目录 revision 时，才实现递归删除 Document 目录。保护 Workspace/仓库/Project 根目录。拒绝符号链接、硬链接文件和特殊文件。不得提供 trash/回收站。
 
 增加可信的、只追加的变更审计事件接口，并包含必需元数据。如果尚不存在服务 Worker 或持久化层，不得臆造它们，也不得增加数据库；应返回类型化不可变事件，供未来 Worker 集成。绝不允许 LLM 修改审计记录。
 
