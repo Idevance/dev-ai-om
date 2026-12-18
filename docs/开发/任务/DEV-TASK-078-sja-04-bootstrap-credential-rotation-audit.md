@@ -10,7 +10,7 @@
 - Owner: Idevance Owner / Project Control Session
 - Implementation repository: `Idevance/infra`
 - Documentation authority: `Idevance/dev-ai-om`
-- Execution Links: Phase A source audit pinned to `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`; report: [SJA04 Phase A audit](../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md)
+- Execution Links: Phase A source audit pinned to `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`; report: [SJA04 Phase A audit](../../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md)
 - Result Directory: `result/DEV-TASK-078/`
 - Related records: [DEV-TASK-069 / SJA-02](DEV-TASK-069-sja-02-后台-服务-jwt-续期.md); [DEV-TASK-070 / SJA-03](DEV-TASK-070-sja-03-服务-jwt-401-一次性-恢复.md); [LMMS Project record](../项目/LMMS.md); [IVP-LMMS-TOKEN-001](../../../protocol/IVP-LMMS-TOKEN-001.md)
 - Source baseline: `Idevance/infra` `main@9289d3dae5a3fca2de4674c4a4985e920da37e10` (SJA-03 Phase C squash merge); central docs baseline: `Idevance/dev-ai-om main@6fa605fbef979981a3ca117c281c4287ae266f66`
@@ -55,8 +55,8 @@ This Task is **Phase A only**. It does not decide the SJA-04 solution.
 
 ## 5. Deliverables
 
-1. [SJA04 Phase A audit report](../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md), pinned to the exact infra and central documentation baselines.
-2. [Result archive index](../../result/DEV-TASK-078/README.md).
+1. [SJA04 Phase A audit report](../../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md), pinned to the exact infra and central documentation baselines.
+2. [Result archive index](../../../result/DEV-TASK-078/README.md).
 3. A concise list of unresolved design questions and stop conditions; no preferred implementation is pre-approved.
 
 ## 6. Verification baseline
