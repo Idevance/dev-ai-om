@@ -1,7 +1,7 @@
 # RoomKit Cognition Service Integration Contract — Candidate V0.5
 
 - Design ID: ROOMKIT-COGNITION-INTEGRATION-CONTRACT-CANDIDATE-V0.5
-- Status: DRAFT / OWNER-DIRECTED SIMPLIFICATION — independent review required; not approved for implementation
+- Status: DRAFT / OWNER-DIRECTED SIMPLIFICATION — amended in place 2026-12-18 per independent review DEV-REVIEW-068-V0.5-IND (PASS WITH CONDITIONS; conditions C1–C7 applied); pending Owner acceptance; not approved for implementation
 - Parent Task: DEV-TASK-068
 - Supersedes: V0.4 for future review; V0.1–V0.4 remain unchanged as historical candidates
 - Prepared: 2026-12-18
@@ -44,6 +44,8 @@ The database is not selected by this candidate. Any operational persistence rema
 - One product maps to one independent canonical content directory and one independent Git repository.
 - One designated Cognition service runtime owns write authority for that product directory.
 - That runtime has one active Writer process for the product; its queue is sequential/FIFO.
+- The single-Writer exclusion is physically enforced: the designated runtime holds a resource-enforced single-Writer ownership token for the product directory (for example, an exclusive OS-level lock file), acquired before any journal write or write-capable Workspace open, held for the process lifetime and released only by process death. A second process that cannot acquire the token must refuse to start writing (fail closed).
+- A restart or replacement may begin recovery only after the previous Writer process is confirmed no longer active; on one host, acquiring the ownership token is that proof. A stale process identity must be rejected at every side-effect boundary (filesystem mutation, journal append, Git operation, terminal-state persistence).
 - A restart may resume the same product runtime on the same host using its local durable journal and local Git clone.
 - Other clones, if present, are passive replicas for Git-based synchronization/backup; they do not write the same product's canonical content.
 - Only the Cognition service may modify its canonical working directory. Manual editor changes and unrelated-process mutations are prohibited.
@@ -86,6 +88,8 @@ Only the designated service Writer may mutate the product directory. A passive c
 - **Git adapter:** isolated staging, exact diff validation, commit evidence, fetch/push and visible divergence handling. Git commands remain unavailable to the LLM.
 - **AI-PM:** CUT creation/confirmation/dispatch and Task lifecycle. It does not make the service's domain decision.
 
+Within one process, exactly one write-capable Workspace instance may be opened for a given canonical product directory; a second write-capable open must be rejected by the service layer. cognition-fs permits unsynchronized sibling Workspace instances over the same root by design, so this rule is service-owned, not filesystem-enforced.
+
 No universal shared Worker state machine or cross-service transaction is introduced. Neutral value types and conformance tests may be shared only after separate approval.
 
 ## 5. Trusted context and operation envelope
@@ -107,7 +111,7 @@ The cognition-fs Revision remains an optimistic-concurrency token scoped to the 
 
 ## 6. Sequential Writer and local recovery
 
-There is one active Writer process for a product directory. Requests are accepted into a durable FIFO queue and processed one at a time. No second Writer for the same product is started while the first is active or its state is ambiguous.
+There is one active Writer process for a product directory. Requests are accepted into a durable FIFO queue and processed one at a time. No second Writer for the same product is started while the first is active or its state is ambiguous; the exclusion is enforced by the resource-held ownership token defined in §2.1, not by scheduling discipline alone.
 
 The local journal is stored outside the canonical content directory and excluded from Git staging. It records immutable operation intent before filesystem side effects and completion evidence after the side effect. Each content-bearing operation records the exact intended post-image or a locally recoverable immutable payload plus its digest. The journal is operational recovery metadata, not a second content authority.
 
@@ -120,14 +124,22 @@ Write-ahead sequence:
 6. Persist OperationCompleted with outcome, digest and path evidence.
 7. Only then begin the next mutation.
 
-If intent durability is unavailable, do not mutate. If completion cannot be persisted, stop the product Writer and recover before later requests proceed.
+If intent durability is unavailable, do not mutate. If completion cannot be persisted, stop the product Writer and recover before later requests proceed. Duplicate operation sequence numbers with different operation IDs, or duplicate operation IDs with different envelopes, are integrity errors that stop the product Writer.
 
 On same-host process restart, reconcile the oldest unfinished operation before admitting later requests:
 - exact precondition holds and postcondition is absent: operation did not take effect; retry only if its operation-specific idempotency predicate permits;
 - exact postcondition holds: record recovered completion from observed bytes/path evidence;
 - neither or ambiguous state: preserve files and enter recovery_blocked; do not guess, overwrite, reset or release the Writer.
 
-Create/replace/edit/delete/move operations require exact operation-specific pre/postcondition checks. Torn journal records or missing evidence fail closed unless verified prior records prove that no side effect could have occurred after the last complete intent.
+Operation-specific idempotency predicates are mandatory:
+- create: target absent means not executed; target present with content digest equal to the intended post-image means executed; any other target state is ambiguous;
+- replace/edit: current digest equal to the recorded pre-image digest means not executed; current digest equal to the intended post-image digest means executed; otherwise ambiguous;
+- delete: target exists with recorded pre-image evidence means not executed; target absence means executed only when the journal proves the exact target and parent/path scope; an unexpected replacement or object type is ambiguous;
+- move: the source/destination pair must match one of the exact recorded before/after states; both present, both absent or conflicting destination content is ambiguous.
+
+Torn journal records or missing evidence fail closed unless verified prior records prove that no side effect could have occurred after the last complete intent.
+
+Recovery actions are limited to: exact intent replay under the operation's idempotency predicate; evidence-backed recovered completion recorded from observed bytes; a journaled compensating forward operation in a controlled recovery context; or explicit adjudication. No unjournaled file mutation is permitted.
 
 V1 recovery is local to the designated product runtime/host. It does not promise automatic cross-host takeover or cross-host reconstruction. Loss of the host before Git synchronization may require manual operational recovery; this is an acknowledged limitation of the single-runtime V1 topology.
 
@@ -135,13 +147,15 @@ V1 recovery is local to the designated product runtime/host. It does not promise
 
 Git is the canonical content/history authority. The service owns all Git operations for its product repository. Each CUT uses an isolated index or equivalent isolated staging mechanism and stages only explicit manifest paths.
 
+Before the first mutation of a CUT, the Writer records the repository HEAD as the synchronization base in the request's durable operation envelope/manifest and verifies that the working tree differs from that base only by this CUT's journaled operations. Pre-existing dirty paths, untracked content or unpushed local commits block the CUT for reconciliation instead of being committed. All working-tree and parent comparisons in this section use that recorded base.
+
 Before commit:
 1. Finalize and durably record the mutation manifest.
-2. Verify actual working-tree changes are within the manifest.
+2. Verify actual working-tree changes relative to the recorded synchronization base are within the manifest.
 3. Verify staged paths exactly equal the authorized manifest paths.
-4. Verify staged blob/tree content matches operation completion digests.
+4. Verify staged content per operation kind: for create/replace, the staged Git blob digest equals the journal completion digest; for delete, the exact path is absent from the staged tree; for move, the source path is absent and the destination blob digest equals the journal completion digest.
 5. Reject pre-existing staged/untracked content or unrelated path changes.
-6. Create one coherent commit for the accepted CUT and verify its parent/tree/path evidence.
+6. Create one coherent commit for the accepted CUT whose metadata durably binds the service request ID, CUT ID and manifest digest (exact trailer syntax remains open under §11.7), and verify its parent equals the recorded synchronization base together with its tree/path evidence.
 7. Persist commit evidence before persisting terminal accepted state.
 
 Any mismatch fails closed. Do not commit partial or unexplained changes.
@@ -169,7 +183,7 @@ Callback failure does not undo acceptance. A timeout must not create a second lo
 
 An accepted CUT is immutable. To correct accepted content, create a new CUT that writes the desired value. Do not discard, revert or rewrite the accepted CUT's history.
 
-If an interrupted non-accepted CUT partially mutated the working tree, reconcile its journaled effects before processing later work. A business discarded outcome is not an undo mechanism. Ambiguous partial state remains recovery_blocked.
+If an interrupted non-accepted CUT partially mutated the working tree, reconcile its journaled effects before processing later work. A business discarded outcome is not an undo mechanism. Ambiguous partial state remains recovery_blocked. For uncommitted speculative edits, the pre-image for a compensating operation is the relevant blob at the recorded synchronization base, usable only after its content digest is verified against the journaled precondition. Do not use an unqualified checkout/reset or infer a pre-image from the current working tree.
 
 Domain authority remains separate:
 - KB independently curates or discards its content under KB rules.
@@ -246,6 +260,10 @@ Before implementation authorization, a separate implementation Task must define 
 16. Cross-network content synchronization uses Git only; no remote filesystem or shared worktree is used.
 17. Passive clones do not acquire write authority for the canonical product directory.
 18. Host loss with an accepted but unpushed local commit is handled according to the documented backup/restore limitation and does not falsely claim HA durability.
+19. A duplicate launch of the product runtime fails to acquire the ownership token and refuses to start writing; a restart begins recovery only after the previous Writer process is confirmed no longer active, and the stale process identity is rejected at mutation, journal, Git and terminal-persistence boundaries.
+20. A second write-capable Workspace open for the same canonical product directory within one process is rejected by the service layer.
+21. Recovery uses only the allowlisted actions; compensation reads the digest-verified synchronization-base/HEAD blob as pre-image and never performs an unqualified checkout/reset or unjournaled file mutation.
+22. Commit recovery locates the accepted commit by its bound service request ID, CUT ID and manifest digest, or fails closed when the identity cannot be found exactly once.
 
 These are future conformance requirements. No implementation tests are executed or changed by this documentation task.
 
@@ -256,9 +274,12 @@ These are future conformance requirements. No implementation tests are executed 
 - On 2026-12-18, the Owner clarified and confirmed that V1 should assume one independent directory per product and should not solve same-product concurrent writers.
 - Consequently V0.4 concerns that exist solely because of distributed multi-writer operation (cross-host fencing, distributed Writer lanes, repository-wide distributed Git lock, cross-host journal reachability/payload reconstruction and cross-host failover) are explicitly deferred, not carried as V1 blockers.
 - V0.4 remains unchanged as a historical candidate and is superseded by this V0.5 candidate for future review.
+- 2026-12-18: Independent design review DEV-REVIEW-068-V0.5-IND completed — PASS WITH CONDITIONS; Owner authorized the fix; conditions C1–C7 applied in place (see §14).
 
 ## 14. Provenance and status
 
 This candidate is based on the V0.4 contract, prior V0.3 independent review evidence, verified cognition-fs source facts and the Owner's 2026-12-18 scope confirmation. Source baseline remains Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a; no source changes were made.
 
-Status: **DRAFT / OWNER-DIRECTED SIMPLIFICATION**. Independent review is required before design acceptance. No source implementation, database selection, CUT Protocol V1 freeze, API/MCP, deployment, merge or runtime change is authorized.
+**2026-12-18 post-review amendment (conditions C1–C7, Owner-authorized).** The independent design review [DEV-REVIEW-068-V0.5-IND](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md) of blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` returned PASS WITH CONDITIONS and confirmed the Owner Single-Product / Single-Directory / Single-Writer scope is faithfully executed with no distributed residue. The following local-correctness amendments are applied in place — none reintroduces a distributed mechanism: resource-enforced single-Writer ownership token, restart termination gate and stale-process rejection (§2.1, §6 — review condition C1 / finding V5-01); exactly one write-capable Workspace instance per canonical directory per process (§4 — C2 / V5-02); operation-specific idempotency predicates and per-kind staged verification (§6, §7 — C3 / V5-03); commit metadata binding of service request ID, CUT ID and manifest digest (§7 — C4 / V5-04); recorded synchronization base with pre-CUT clean-state check (§6/§7 — C5 / V5-05); bounded recovery action allowlist and digest-verified synchronization-base pre-image rule (§6/§8 — C6 / V5-06); duplicate-operation integrity rule (§6 — C7 / V5-07); conformance additions §12(19)–(22). Status of the V0.5 author self-review's "one write-capable Workspace" retention claim is hereby made accurate by this amendment (review finding V5-02).
+
+Status: **DRAFT / OWNER-DIRECTED SIMPLIFICATION — amended per DEV-REVIEW-068-V0.5-IND conditions C1–C7; pending Owner acceptance**. No source implementation, database selection, CUT Protocol V1 freeze, API/MCP, deployment, merge or runtime change is authorized.
