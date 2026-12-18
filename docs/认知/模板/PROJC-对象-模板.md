@@ -1,64 +1,64 @@
-# ProjC Object Authoring Template
+# ProjC 对象编写模板
 
-- Status: Draft
-- Domain: Project Cognition (ProjC)
-- Object type: <existing canonical ProjC object type: repository / tech_stack / repository_module>
-- Stable ID: <canonical object ID>
-- Project: <project identity>
-- Repository: <owner/name, if applicable>
-- Observed commit: <exact SHA>
-- Last verified: YYYY-MM-DD
+- 状态：Draft
+- 领域：Project Cognition（ProjC，项目认知）
+- 对象类型：<现有规范 ProjC 对象类型：repository / tech_stack / repository_module>
+- 稳定 ID：<规范对象 ID>
+- 项目：<项目身份>
+- 仓库：<owner/name，如适用>
+- 观察到的提交：<精确 SHA>
+- 最近验证日期：YYYY-MM-DD
 
-## Definition and responsibility
+## 定义与职责
 
-<What this object represents. For repository_module, state its architectural responsibility and boundary.>
+<说明该对象代表什么。对于 repository_module，应说明其架构职责和边界。>
 
-## Scope and non-goals
+## 范围与非目标
 
-- In scope: <facts/responsibilities>
-- Out of scope: <explicit exclusions>
+- 范围内：<事实/职责>
+- 范围外：<明确排除项>
 
-## Observed facts
+## 观察到的事实
 
-| Claim | Evidence reference | Commit/revision | Verification scope | Notes |
+| 声明 | 证据引用 | 提交/修订版本 | 验证范围 | 备注 |
 |---|---|---|---|---|
-| <fact> | <path/symbol/migration/config> | <SHA> | <scope> | <qualification> |
+| <事实> | <路径/符号/迁移/配置> | <SHA> | <范围> | <限定说明> |
 
-## Technology details (where applicable)
+## 技术详情（适用时）
 
-| Technology | Role | Version evidence | Usage scope | Direct/transitive | Status |
+| 技术 | 作用 | 版本证据 | 使用范围 | 直接/传递依赖 | 状态 |
 |---|---|---|---|---|---|
-| <technology> | <role> | <manifest/lockfile/config> | <runtime/build/test> | <direct/transitive> | <observed/planned/retired> |
+| <技术> | <作用> | <manifest/lockfile/config> | <运行时/构建/测试> | <直接/传递> | <已观察/计划中/已退役> |
 
-## Interfaces and contracts
+## 接口与契约
 
-| Interface | Direction | Contract/version | Evidence | Verification |
+| 接口 | 方向 | 契约/版本 | 证据 | 验证情况 |
 |---|---|---|---|---|
-| <API/SDK/protocol/event/package> | <inbound/outbound> | <version> | <exact reference> | <scope> |
+| <API/SDK/协议/事件/包> | <入站/出站> | <版本> | <精确引用> | <范围> |
 
-## Dependencies and relationships
+## 依赖与关系
 
-| Relation type | Target ProjC/PC object | Direction | Evidence | Status |
+| 关系类型 | 目标 ProjC/PC 对象 | 方向 | 证据 | 状态 |
 |---|---|---|---|---|
-| <supported relation> | <canonical ID> | <depends on / implements / etc.> | <source> | <verified/proposed/unknown> |
+| <受支持的关系> | <规范 ID> | <depends on / implements / 等> | <来源> | <已验证/提议中/未知> |
 
-## Tests and operational evidence
+## 测试与运行证据
 
-- Tests: <names and exact commit>
-- CI: <workflow/run URL, head SHA and result>
-- Runtime: <environment, date and observed behavior, if applicable>
-- Not verified: <explicit gaps>
+- 测试：<名称和精确提交>
+- CI：<工作流/运行 URL、head SHA 和结果>
+- 运行时：<适用时填写环境、日期和观察到的行为>
+- 未验证事项：<明确列出缺口>
 
-## Known constraints, risks and unknowns
+## 已知约束、风险与未知事项
 
-- <constraint or gap>
-- <stale/conflicting evidence>
-- <uninspected areas>
+- <约束或缺口>
+- <过期/冲突证据>
+- <尚未检查的区域>
 
-## Provenance and maintenance
+## 来源信息与维护
 
-- Sources inspected: <repository paths, documents, PRs>
-- Baseline: <branch + exact SHA>
-- Observed at: <date>
-- Supersedes / superseded by: <references, if any>
-- Next review trigger: <code change, release, dependency change, etc.>
+- 已检查来源：<仓库路径、文档、PR>
+- 基线：<分支 + 精确 SHA>
+- 观察日期：<日期>
+- 取代/被取代关系：<相关引用，如有>
+- 下次评审触发条件：<代码变更、发布、依赖变更等>
