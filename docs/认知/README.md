@@ -71,12 +71,12 @@ Canonical interpretation from the split onward:
 - [PC-PROD Static Schema Inventory V1](../审计/PC-生产-静态-模式-清单-V1.md) — repository-only table/constraint inventory, ownership implications and schema/taxonomy discrepancies; no database access.
 - [PC-PROD Table Migration Mapping V1](../审计/PC-生产-数据表-迁移-映射-V1.md) — per-table migration disposition, 79-FK dependency graph and target constraint/trigger requirements; design only.
 - [PC-PROD Consumer Impact Inventory V1](../审计/PC-生产-消费者-影响-清单-V1.md) — static impact inventory for PC writes, AI context, retrieval, indexing, visualization, cross-domain references, events and tests.
-- [Project Cognition — ProjC](project-认知.md)
+- [Project Cognition — ProjC](项目-认知.md)
 - [Cognition Authoring Standard](编写-规范.md) — proposed common rules for authoring, evidence, provenance, relationships and review
 - Templates:
-  - [PC object template](模板/PC-对象-template.md)
-  - [ProjC object template](模板/PROJC-对象-template.md)
-  - [KB document template](模板/KB-文档-template.md)
+  - [PC object template](模板/PC-对象-模板.md)
+  - [ProjC object template](模板/PROJC-对象-模板.md)
+  - [KB document template](模板/KB-文档-模板.md)
 - [Cognition loading policy](加载-策略.md)
 - [Feature development workflow](../治理/feature-开发-workflow.md)
 - [AI-PM implemented capability baseline](../能力/AI-PM-capability-基线.md)
