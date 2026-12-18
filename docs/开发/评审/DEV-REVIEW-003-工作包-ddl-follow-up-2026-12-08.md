@@ -2,9 +2,9 @@
 
 - Review date: 2026-12-08
 - Status: **FOLLOW-UP REVIEW — NOT READY FOR EXECUTABLE DDL FREEZE**
-- Parent review: [DEV-REVIEW-002](DEV-REVIEW-002-workpackage-ddl-execution-review-2026-12-08.md)
-- Approved domain baseline: [DEV-PLAN-002 V1.1](../plans/DEV-PLAN-002-workpackage-persistence-migration-spec-v1.md)
-- Owner decisions: [DEV-DECISION-003 §17 and §23](../decisions/DEV-DECISION-003-requirement-workitem-milestone-model.md)
+- Parent review: [DEV-REVIEW-002](DEV-REVIEW-002-工作包-ddl-执行-review-2026-12-08.md)
+- Approved domain baseline: [DEV-PLAN-002 V1.1](../计划/DEV-计划-002-工作包-持久化-迁移-规格-v1.md)
+- Owner decisions: [DEV-DECISION-003 §17 and §23](../决策/DEV-决策-003-需求-工作项-里程碑-模型.md)
 - Source repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
 - Source baseline: `ai-pm/master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d`
 - Documentation workflow: `dev-ai-om/mainline-only`
@@ -33,12 +33,12 @@ No DDL freeze is declared by this report.
 
 Loaded:
 - `AGENTS.md`
-- `docs/cognition/README.md`
-- `docs/cognition/loading-policy.md`
-- `docs/cognition/kb.md`
-- `docs/cognition/project-cognition.md`
-- `docs/cognition/product-cognition.md`
-- `docs/cognition/authoring-standard.md`
+- `result/认知/README.md`
+- `result/认知/加载-策略.md`
+- `result/认知/KB.md`
+- `result/认知/project-认知.md`
+- `result/认知/产品-认知.md`
+- `result/认知/编写-规范.md`
 - DEV-PLAN-002 V1.1, DEV-DECISION-003, DEV-REVIEW-001 and DEV-REVIEW-002.
 
 The Cognition baseline states that Requirements, Design, ADR, Tasks and execution records remain their own business domains. KB / PC / ProjC may link to them, but must not reclassify them. PC means Product Cognition; ProjC means Project Cognition.

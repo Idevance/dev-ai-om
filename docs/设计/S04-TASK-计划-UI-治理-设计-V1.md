@@ -1,7 +1,7 @@
 # S04 Task Plan UI Governance Design V1
 
 - Design ID: `DESIGN-S04-UI-GOVERNANCE-01`
-- Related Task: [DEV-TASK-019](../dev/tasks/DEV-TASK-019-s04-task-plan-ui-governance-design.md)
+- Related Task: [DEV-TASK-019](../开发/任务/DEV-TASK-019-s04-task-计划-ui-治理-设计.md)
 - Status: **Design decisions approved by Owner — awaiting independent review; not approved for implementation**
 - Date: 2026-12-07
 - AI-PM source baseline: `master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
@@ -28,11 +28,11 @@ Therefore the main implementation work is frontend command wiring and interactio
 
 The following cognition indexes and policies were loaded from the documentation branch:
 
-- KB: `docs/cognition/kb.md`
-- PC: `docs/cognition/product-cognition.md`
-- ProjC: `docs/cognition/project-cognition.md`
-- Cognition loading policy: `docs/cognition/loading-policy.md`
-- Cognition overview: `docs/cognition/README.md`
+- KB: `result/认知/KB.md`
+- PC: `result/认知/产品-认知.md`
+- ProjC: `result/认知/project-认知.md`
+- Cognition loading policy: `result/认知/加载-策略.md`
+- Cognition overview: `result/认知/README.md`
 
 Relevant constraints applied:
 
@@ -51,7 +51,7 @@ The cognition documents are repository-level baseline contracts; this design doe
 
 | Capability | Existing API / behavior | Current frontend state | Design action |
 |---|---|---|---|
-| List plans | `GET /v1/pm/projects/{project_id}/task-plans` | Connected | Keep |
+| List plans | `GET /v1/pm/项目/{project_id}/task-plans` | Connected | Keep |
 | Plan detail | `GET /v1/pm/task-plans/{plan_id}` | Connected | Keep |
 | Progress | `GET /v1/pm/task-plans/{plan_id}/progress` | Connected | Keep |
 | Request approval | `POST /v1/pm/task-plans/{plan_id}/approvals` | No wrapper/button in Task Breakdown | Add request action |
@@ -66,10 +66,10 @@ The approval decision endpoint is shared with Design approvals. Its body contrac
 
 | Capability | Existing API / behavior | Current frontend state | Design action |
 |---|---|---|---|
-| Read project readiness | `GET /v1/pm/projects/{project_id}/execution-readiness` | Connected | Keep as derived read model |
+| Read project readiness | `GET /v1/pm/项目/{project_id}/execution-readiness` | Connected | Keep as derived read model |
 | Remediate readiness issue | No generic readiness mutation endpoint | “Open task” navigation only | Route to authoritative source object/command |
 | Waive readiness issue | No generic waiver endpoint found | No action | Do not add a waiver button or local-only waiver state |
-| Mark Tasks Ready | `POST /v1/pm/projects/{project_id}/tasks/mark-ready`, body `{task_ids}` | API wrapper exists in `tasks.ts`; not wired into readiness page | Add explicit human-only selection/confirmation flow |
+| Mark Tasks Ready | `POST /v1/pm/项目/{project_id}/任务/mark-ready`, body `{task_ids}` | API wrapper exists in `tasks.ts`; not wired into readiness page | Add explicit human-only selection/confirmation flow |
 | Plan handoff | `GET /v1/pm/task-plans/{plan_id}/handoff?task_id=...` | Not wired in S04 view | Add eligibility preview; distinguish preview from Run dispatch |
 
 The mark-ready endpoint is not the same as Task Plan approval. It transitions eligible materialized Tasks from `draft` to `ready` through the human-only command path and emits the established TaskReady event. It must never be triggered automatically by readiness computation.
@@ -78,10 +78,10 @@ The mark-ready endpoint is not the same as Task Plan approval. It transitions el
 
 | Capability | Existing API / behavior | Current frontend state | Design action |
 |---|---|---|---|
-| Project graph | `GET /v1/pm/projects/{project_id}/dependency-graph` | Connected | Keep as graph read model |
-| Per-task edges | `GET /v1/pm/tasks/{task_id}/dependencies` | API wrapper exists | Use for selected-task detail/edge state |
-| Add edge | `POST /v1/pm/tasks/{task_id}/dependencies` | API wrapper exists, graph view does not call it | Owner-approved Task Inspector action |
-| Remove edge | `DELETE /v1/pm/tasks/{task_id}/dependencies/{depends_on_task_id}?reason=...` | API wrapper exists but current wrapper lacks reason parameter | Correct wrapper contract before UI wiring; removal reason mandatory |
+| Project graph | `GET /v1/pm/项目/{project_id}/dependency-graph` | Connected | Keep as graph read model |
+| Per-task edges | `GET /v1/pm/任务/{task_id}/dependencies` | API wrapper exists | Use for selected-task detail/edge state |
+| Add edge | `POST /v1/pm/任务/{task_id}/dependencies` | API wrapper exists, graph view does not call it | Owner-approved Task Inspector action |
+| Remove edge | `DELETE /v1/pm/任务/{task_id}/dependencies/{depends_on_task_id}?reason=...` | API wrapper exists but current wrapper lacks reason parameter | Correct wrapper contract before UI wiring; removal reason mandatory |
 
 Add request fields:
 - `depends_on_task_id` (required)
@@ -98,7 +98,7 @@ Remove request:
 ### 3.4 Schedule
 
 Timeline writes the effective schedule using:
-`PATCH /v1/pm/tasks/{task_id}/schedule`.
+`PATCH /v1/pm/任务/{task_id}/schedule`.
 
 The API has full-replacement semantics for the schedule tuple (start, end, estimate); null clears the corresponding value. Preserve the existing schedule editor and avoid partial-patch assumptions.
 
@@ -202,7 +202,7 @@ For Tasks whose readiness is acceptable and whose Task state is eligible, expose
 2. UI displays each selected Task's readiness status and blockers.
 3. Only Tasks meeting the server's mark-ready preconditions are enabled; the server remains final authority.
 4. Confirmation states that this is a formal Task state transition and can enqueue execution through TaskReady.
-5. Call `POST /v1/pm/projects/{project_id}/tasks/mark-ready`.
+5. Call `POST /v1/pm/项目/{project_id}/任务/mark-ready`.
 6. Display `ready`, `already_ready`, and `skipped` results separately; refetch readiness and Task states.
 
 Do not equate project-level summary status `ready` with every Task being individually eligible. The server response is authoritative.
@@ -228,11 +228,11 @@ The handoff GET does not itself create a Run or prove a Runner is available. Run
 | Request plan approval | `POST .../task-plans/{id}/approvals` | Project-visible principal; backend creates approval | Pending approval record | No formal approval yet |
 | Approve/reject | Shared `POST .../design-approvals/{id}/decide` | Human/trusted interactive principal | Approval and plan/revision decision | Required decision reason |
 | Materialize | `POST .../task-plans/{id}/materialize` | Project-visible principal; backend enforces approved plan/revision and idempotency | Creates/reuses formal Tasks in draft | Exact revision and task list |
-| Add dependency | `POST .../tasks/{id}/dependencies` | Project-visible principal; backend checks graph/state invariants | Adds edge, audit, possible unlock | Direction, condition, cycle errors |
-| Remove dependency | `DELETE .../tasks/{id}/dependencies/{upstream}?reason=...` | Project-visible principal; mandatory reason | Removes edge, audit, possible unlock | Reason and impact |
-| Mark Ready | `POST .../projects/{id}/tasks/mark-ready` | Human-only gate | Eligible draft Tasks → ready; TaskReady events | Formal transition and possible dispatch enqueue |
+| Add dependency | `POST .../任务/{id}/dependencies` | Project-visible principal; backend checks graph/state invariants | Adds edge, audit, possible unlock | Direction, condition, cycle errors |
+| Remove dependency | `DELETE .../任务/{id}/dependencies/{upstream}?reason=...` | Project-visible principal; mandatory reason | Removes edge, audit, possible unlock | Reason and impact |
+| Mark Ready | `POST .../项目/{id}/任务/mark-ready` | Human-only gate | Eligible draft Tasks → ready; TaskReady events | Formal transition and possible dispatch enqueue |
 | Preview handoff | `GET .../task-plans/{id}/handoff?task_id=...` | Project-visible principal | No state mutation | Clearly labeled preview |
-| Edit schedule | `PATCH .../tasks/{id}/schedule` | Existing task write authorization | Replaces effective schedule tuple | Full tuple semantics |
+| Edit schedule | `PATCH .../任务/{id}/schedule` | Existing task write authorization | Replaces effective schedule tuple | Full tuple semantics |
 
 ## 6. Error, concurrency and stale-data behavior
 
@@ -323,17 +323,17 @@ D-019-01 is approved. S04-UI-GOV-09 through S04-UI-GOV-12 are proposed V1 UI acc
 All links below are pinned to the inspected AI-PM source baseline:
 
 - [Task Plan frontend API](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/api/task-plans.ts)
-- [Task Plan view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/tasks/breakdown/TaskBreakdownView.vue)
+- [Task Plan view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/任务/breakdown/TaskBreakdownView.vue)
 - [Task Plan REST routes and trusted-context gates](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/apps/pm-api/src/pm_plans.rs)
 - [Task Plan application service](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/crates/pm-application/src/task_plan.rs)
-- [Task Plan backend implementation report](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/scenarios/s04/S04-01-backend-implementation-report-v1.md)
+- [Task Plan backend implementation report](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/result/scenarios/s04/S04-01-backend-implementation-report-v1.md)
 - [Dependency endpoints](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/apps/pm-api/src/task_dependencies.rs)
 - [Dependency frontend API wrappers](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/api/tasks.ts)
-- [Dependency Graph view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/tasks/planning/DependencyGraphView.vue)
+- [Dependency Graph view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/任务/planning/DependencyGraphView.vue)
 - [Task read API and mark-ready route](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/apps/pm-api/src/pm_writes.rs)
 - [Task read model and readiness route](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/apps/pm-api/src/pm_tasks.rs)
-- [Execution Readiness view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/tasks/readiness/ExecutionReadinessView.vue)
-- [Task dependency contract and implementation record](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/docs/tasks/ai-pm-task-dependency-v1.md)
+- [Execution Readiness view](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/ai-frontend/src/views/project/任务/readiness/ExecutionReadinessView.vue)
+- [Task dependency contract and implementation record](https://github.com/luqizheng/ai-pm/blob/c966f7ca421691e0676ccd965f38b81b46a35fa5/result/任务/ai-pm-task-dependency-v1.md)
 
 ## 13. Approval boundary
 

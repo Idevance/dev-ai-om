@@ -8,7 +8,7 @@
 - Protocol type: API (command/observation channel with server-held long polling)
 - Transport / binding: HTTP POST + JSON; transport decision: [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md) (ratifies owner **Scheme A**, 2026-12-05 — HTTP long-poll; WSS superseded for V1)
 - Participating programs: sem-server, window-runner agent, linux-runner agent
-- Canonical machine-readable schema: [sem `openapi/runner-data-channel-v1-draft.yaml`](https://github.com/Idevance/sem/blob/main/docs/protocol/openapi/runner-data-channel-v1-draft.yaml) + [JSON Schema](https://github.com/Idevance/sem/blob/main/docs/protocol/json-schema/runner-data-channel-v1.schema.yaml) + behavioral draft [RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md](https://github.com/Idevance/sem/blob/main/docs/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md)
+- Canonical machine-readable schema: [sem `openapi/runner-data-channel-v1-draft.yaml`](https://github.com/Idevance/sem/blob/main/result/protocol/openapi/runner-data-channel-v1-draft.yaml) + [JSON Schema](https://github.com/Idevance/sem/blob/main/result/protocol/json-schema/runner-data-channel-v1.schema.yaml) + behavioral draft [RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md](https://github.com/Idevance/sem/blob/main/result/protocol/RUNNER-SEM-DATA-CHANNEL-V1-DRAFT.md)
 - Shared message samples: [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json)
 - Identity prerequisite: [IVP-SEM-RUNNER-IDENTITY-001](IVP-SEM-RUNNER-IDENTITY-001.md)
 - Status vocabulary note: *Existing/Verified* = implemented on `sem` main (`949bbc8`, 2026-12-15); *Proposed* = designed/target behavior not yet implemented. Nothing here is Approved or Active.
@@ -19,7 +19,7 @@
 - In scope: the six data endpoints, session model, dispatch eligibility, idempotency/fencing rules, state machines, error contract.
 - Out of scope (V1, by owner decision): WSS/persistent connections, server push, resource quotas/sandboxing, business Task semantics, log streaming, stdout/stderr forwarding, execution progress events, evidence fetch, reconciliation of `uncertain` executions, Agent→AI-PM MCP provisioning.
 - Domain object owners: SEM owns delivery coordination, delivery identity (`delivery_id`), binding epoch, infrastructure execution state. Runner owns local process lifecycle and local process observations. AI-PM owns business Task/Run authorization and completion.
-- **Content separation (normative):** the Runner's infrastructure model MUST NOT receive or persist AI-PM business Task content. `prompt` bodies are opaque bootstrap material for the launched Harness. The Harness obtains business context and submits business results through the separately authenticated MCP protocol ([Execution Boundary](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md)). Consequently **logs, stdout/stderr and progress are not carried by this protocol**: process facts enter as `started`/`exited`/`uncertain` observations; business outputs enter AI-PM via MCP. Any future log/progress channel requires a protocol change record.
+- **Content separation (normative):** the Runner's infrastructure model MUST NOT receive or persist AI-PM business Task content. `prompt` bodies are opaque bootstrap material for the launched Harness. The Harness obtains business context and submits business results through the separately authenticated MCP protocol ([Execution Boundary](../result/认知/执行-边界-SEM-运行器-执行框架-MCP.md)). Consequently **logs, stdout/stderr and progress are not carried by this protocol**: process facts enter as `started`/`exited`/`uncertain` observations; business outputs enter AI-PM via MCP. Any future log/progress channel requires a protocol change record.
 
 ## 2. Participants and trust boundaries
 
@@ -340,7 +340,7 @@ Migration order (this document does not authorize production rollout): ① close
 
 ## 15. Owner-directed multi-execution admission amendment — Draft / provider ratification pending (2026-12-16)
 
-**Authority:** [DEV-DECISION-008 — Multi-Task Parallel Execution on a Computer](../docs/dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md). This section records an Owner-selected architecture direction. It is not a protocol freeze and does not authorize implementation.
+**Authority:** [DEV-DECISION-008 — Multi-Task Parallel Execution on a Computer](../result/开发/决策/DEV-决策-008-多-task-并行-执行.md). This section records an Owner-selected architecture direction. It is not a protocol freeze and does not authorize implementation.
 
 The former §1 exclusion of multi-execution slots per Computer is superseded as a product-level scope decision. V1 is intended to support multiple independent Run executions concurrently on one Computer, subject to resource-aware admission. The exact HTTP V1 message/schema representation remains to be designed and ratified by the SEM provider; no WSS transport is reintroduced.
 

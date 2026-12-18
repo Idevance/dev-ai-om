@@ -4,7 +4,7 @@
 - Parent Task: DEV-TASK-068
 - Reviewer: WorkBuddy AI agent (independent; not the V0.3 Candidate author; V0.2/V0.3 author self-reviews were not treated as evidence of correctness)
 - Review date: 2026-12-18
-- Reviewed target (exact blob): `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.3.md` @ blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944` (30,725 bytes). No other version was substituted.
+- Reviewed target (exact blob): `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.3.md` @ blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944` (30,725 bytes). No other version was substituted.
 - Source baseline verified: `Idevance/congition@ade66d5584856921bcddedcc451f46615bea211a`
 - Independence statement: the V0.3 author self-review (PASS WITH CONDITIONS) was read **after** forming the independent source-verification conclusions and was used only as a cross-check, never as evidence.
 
@@ -20,20 +20,20 @@ All nine V0.2 independent findings (IND-068-01…09) are resolved at the design-
 
 **Full read**
 - V0.3 Candidate blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944` (exact review target).
-- `docs/dev/reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-review-request-2026-12-18.md` @ main.
-- `docs/dev/reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md` @ main.
+- `result/开发/评审/DEV-REVIEW-068-v0.3-RoomKit-认知-集成-契约-review-request-2026-12-18.md` @ main.
+- `result/开发/评审/DEV-REVIEW-068-v0.3-RoomKit-认知-集成-契约-author-自身-review-2026-12-18.md` @ main.
 - `protocol/CUT-PROTOCOL-BASELINE-V1.md` @ main (full; terminal vocabulary, idempotency, callback recovery).
-- `docs/dev/tasks/DEV-TASK-068-roomkit-cognition-service-integration-contract-design.md` @ main (full incl. §12 V0.3 revision log).
+- `result/开发/任务/DEV-TASK-068-RoomKit-认知-服务-集成-契约-设计.md` @ main (full incl. §12 V0.3 revision log).
 - Central `AGENTS.md` @ main (full).
 - `Idevance/congition@ade66d55…`: `crates/cognition-fs/src/workspace.rs` (full, 492 lines), `crates/cognition-fs/src/audit.rs` (full, 370 lines).
 
 **Targeted read (sections relevant to this review)**
-- `docs/dev/reviews/DEV-REVIEW-068-roomkit-…-candidate-review-result-2026-12-17.md` (V0.1 REVISE, R068-01…08).
-- `docs/dev/reviews/DEV-REVIEW-068-v0.2-…-author-self-review-result-2026-12-17.md` @ branch `design/dev-task-068-candidate-v0.2-remediation`.
-- `docs/cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md` — structure, §1–3 (authorities, Markdown+Git authority), §16.1.1 (Workspace model / topology). Note: "IV-COG-REWRITE-001" refers to this baseline document; no file named `IV-COG-REWRITE-001` exists in the repo tree (verified via tree listing).
-- `docs/governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md` — §1 decision (ai-pm is not an implementation home; legacy = evidence only).
-- `docs/cognition/KB-V1-DESIGN-BASELINE.md` — authority/storage/no-second-gate sections; `docs/cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md` — DRAFT status, fixed human decision gates; `docs/cognition/PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md` — relationship authority and PostgreSQL→Git migration gap.
-- `docs/cognition/README.md`, `docs/cognition/loading-policy.md` — boundary/terminology/PC-vs-ProjC sections.
+- `result/开发/评审/DEV-REVIEW-068-roomkit-…-candidate-review-result-2026-12-17.md` (V0.1 REVISE, R068-01…08).
+- `result/开发/评审/DEV-REVIEW-068-v0.2-…-author-self-review-result-2026-12-17.md` @ branch `design/dev-task-068-candidate-v0.2-remediation`.
+- `result/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md` — structure, §1–3 (authorities, Markdown+Git authority), §16.1.1 (Workspace model / topology). Note: "IV-COG-REWRITE-001" refers to this baseline document; no file named `IV-COG-REWRITE-001` exists in the repo tree (verified via tree listing).
+- `result/治理/决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md` — §1 decision (ai-pm is not an implementation home; legacy = evidence only).
+- `result/认知/KB-V1-设计-基线.md` — authority/storage/no-second-gate sections; `result/认知/PC-V1-服务-设计-候选-2026-12-17.md` — DRAFT status, fixed human decision gates; `result/认知/PROJC-数据-模型-与-治理-基线-V1.md` — relationship authority and PostgreSQL→Git migration gap.
+- `result/认知/README.md`, `result/认知/加载-策略.md` — boundary/terminology/PC-vs-ProjC sections.
 - RoomKit Filesystem V1 Task 00 (audit), Task 01, 03, 05 taskbooks (key contracts: revision-required mutations, created-directories reporting, consolidated security verification); Tasks 02/04 fetched.
 - `Idevance/congition@ade66d55…`: `revision.rs` module documentation; tests inspected at assertion level: `tests/concurrency.rs`, `tests/mutation_audit.rs`, `tests/permit_binding.rs`, `tests/isolation.rs`; `lib.rs` public export surface.
 
@@ -52,7 +52,7 @@ All nine V0.2 independent findings (IND-068-01…09) are resolved at the design-
 | S3 | Opening the same root in another process does not share lock/audit context | ✅ Confirmed | `WorkspaceId` is minted from a process-global counter (`workspace.rs:60–65`); tokio primitives are process-memory only. `two_workspaces_on_the_same_root_are_distinct` (permit_binding.rs:282) proves even two instances **in one process** on one root are distinct and not mutually serialized |
 | S4 | Audit context is optional; context-free mutation events are deliberately permitted | ✅ Confirmed | `audit.rs:24–29` ("events still carry every adapter-known field with cut_id/writer_run absent rather than being dropped"); test `without_a_context_the_adapter_known_fields_are_still_recorded` (mutation_audit.rs:219) |
 | S5 | `set_audit_context`/`clear_audit_context` serialize with mutations (permit-required) | ✅ Confirmed | `audit.rs:216–268` — context changes take the exclusive mutation permit; the documented residual ("multiple Writers… discipline lives with the trusted service", audit.rs:222–227) is exactly what V0.3 §6.4 assigns to the service adapter |
-| S6 | Revision tokens are process/session scoped, not restart-stable | ✅ Confirmed | `revision.rs` docs: per-process session nonce bound into every token; "every token minted by a previous process fails verification (fail closed across restarts)"; ledger "live only in process memory" |
+| S6 | Revision tokens are process/session scoped, not restart-stable | ✅ Confirmed | `revision.rs` result: per-process session nonce bound into every token; "every token minted by a previous process fails verification (fail closed across restarts)"; ledger "live only in process memory" |
 | S7 | `MutationAuditEvent` is immutable, returned (not persisted), timestamp is not ordering authority | ✅ Confirmed | `audit.rs:10–15` (pub(crate) construction, no setters), `audit.rs:320–327` (timestamp "evidence, not ordering authority") |
 | S8 | cognition-fs does not coordinate two service instances on one directory | ✅ Confirmed | No cross-process primitive exists in the crate (S1–S3); `isolation.rs` proves per-instance independence, never cross-process exclusion |
 

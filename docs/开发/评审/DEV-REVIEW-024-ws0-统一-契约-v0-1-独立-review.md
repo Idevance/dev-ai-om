@@ -3,11 +3,11 @@
 - Date: 2026-12-13
 - Review type: Independent logical-contract consistency and completeness review（咨询性质）
 - Reviewer qualification: **独立 LLM 技术审查会话，与撰写 V0.1 的控制会话不是同一会话；仅提供咨询证据，无批准权。** 不是 Owner 批准，也不是协调助手自审。
-- Target: `docs/dev/plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.1.md`
+- Target: `result/开发/计划/DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.1.md`
 - Exact reviewed blob: `abb8e00d81f37f1bb9d2e69efb447532514f082e`，首次出现于 dev-ai-om main `94059099d9b7e2f5d4703da4772d7872d8254551`，在审查基线 main `7c152b543a96e75aca1d58c085cf4e9673632cf8` 上 blob 相同（`git rev-parse` 核对）。
 - Inputs consulted（均为 main `7c152b543a96` 上的版本）:
-  - Cognition/governance: `AGENTS.md`、`docs/cognition/README.md`、`docs/cognition/loading-policy.md`、`kb.md`、`product-cognition.md`（PC）、`project-cognition.md`（ProjC）、`EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md`、`docs/governance/feature-development-workflow.md`
-  - 上位设计文本: `RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md` 当前文件 blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`。已用 `git diff` 核对：与 Owner 批准的精确 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` 只差两行 Status、结尾一行和追加的 Owner disposition，规范性段落逐字节一致。通读范围：基础 §§1–8、V1.1 的 A–I 段、L 段、O 段（O.1–O.5）、V1.3.1 的 S–Z 与 AA 段。
+  - Cognition/governance: `AGENTS.md`、`result/认知/README.md`、`result/认知/加载-策略.md`、`KB.md`、`产品-认知.md`（PC）、`project-认知.md`（ProjC）、`执行-边界-SEM-运行器-执行框架-MCP.md`、`result/治理/feature-开发-workflow.md`
+  - 上位设计文本: `运行器-清理-授权-PROTOCOL-设计-V1.3.1.md` 当前文件 blob `f96b8b4fb41ffeeda0f286bdb6f951b26736de12`。已用 `git diff` 核对：与 Owner 批准的精确 blob `f9b794eee70b30f8a0b8626cf28002c702072ea7` 只差两行 Status、结尾一行和追加的 Owner disposition，规范性段落逐字节一致。通读范围：基础 §§1–8、V1.1 的 A–I 段、L 段、O 段（O.1–O.5）、V1.3.1 的 S–Z 与 AA 段。
   - 决策基线: DEV-DECISION-PACKAGE-006 blob `438c6f0a5753054a3fe97d01255a298225003c4b`；DEV-DECISION-PACKAGE-007 blob `f4e428aab7c4ad04cda111889d13c4601ae766bb`；WS-0 Owner Resolution Package blob `78292c1a9269`（只核对汇总表与 OR-06/OR-07 相关行）
   - 证据与材料: WS-0 组件证据矩阵、统一 Owner 确认材料、DEV-TASK-056 中期源码对账报告 §§8–9、DEV-PLAN-007 与 DEV-PLAN-007-R2
   - 前序审查: DEV-REVIEW-023 原文未重读，依据的是 V1.3.1 S–Z 段已并入的文本
@@ -125,7 +125,7 @@ UC-1、UC-3、UC-5、UC-6 属同一类问题：V0.2 以概括方式重述 V1.3.1
 ## 6. 过程观察（不阻塞）
 
 - 自 V0.1 创建以来，最近 12 个提交中有 8 个只在互相同步 blob 指针。建议状态日志只记 commit SHA。
-- `docs/dev/reviews/README.md` 的索引止于 DEV-REVIEW-014，DEV-REVIEW-015…023 未入索引。
+- `result/开发/评审/README.md` 的索引止于 DEV-REVIEW-014，DEV-REVIEW-015…023 未入索引。
 
 ## 7. Non-authorization
 

@@ -3,7 +3,7 @@
 - Status: **评估完成 — 推荐采用 pulldown-cmark（0.13，瘦配置）混合适配替换 `extract_headings()` 内部实现；实现授权与最终采用决策留待 Owner 裁决**
 - 评估对象: [Idevance/ai-pm PR #34](https://github.com/Idevance/ai-pm/pull/34)（`feat/pc-md-templates-v1`，OPEN / MERGEABLE）
 - 评估轮次: 指定模板章节校验替换方案的独立技术评估（Owner 指令驱动；本轮只评估，零仓库写入）
-- 报告位置: 本文件（dev-ai-om `docs/reports/`，仅报告提交）
+- 报告位置: 本文件（dev-ai-om `result/报告/`，仅报告提交）
 - 日期: 2026-12-13
 
 ---
@@ -18,7 +18,7 @@
 | 执行边界 | 不修改业务代码 / 不新增 Cargo 依赖（仓库内）/ 不修改 Cargo.lock / 不提交代码 / 不推送分支 / 不改 PR 状态 | 全程遵守；ai-pm 仓库仅 `fetch`+`show` 只读 |
 
 - 实验工作区（仓外，未版本化）: `C:\projects\review-tmp\pr34-md-lib-eval\`（案例电池 + 契约保持验证 + hybrid 原型，`cargo run` 可复跑）；`C:\projects\review-tmp\pr34-templates-eval\templates.rs`（PR head 参照基线原样移植）。
-- Cognition 上下文: 按 `docs/cognition/loading-policy.md` 加载 KB/PC/ProjC 索引；代码事实取自实读 commit，模板章节契约取自 PR 资产本体（`templates.rs` 四模板章节声明 + PR 描述）。
+- Cognition 上下文: 按 `result/认知/加载-策略.md` 加载 KB/PC/ProjC 索引；代码事实取自实读 commit，模板章节契约取自 PR 资产本体（`templates.rs` 四模板章节声明 + PR 描述）。
 
 ## 2. 任务背景：两个 P2 缺陷的确切位置
 

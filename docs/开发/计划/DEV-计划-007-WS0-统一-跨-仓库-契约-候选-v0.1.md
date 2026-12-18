@@ -1,11 +1,11 @@
 # WS-0 统一跨仓库逻辑契约候选 V0.1
 
 - Date: 2026-12-13
-- Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-PLAN-007-runner-cleanup-implementation-decomposition.md)
-- Governing Owner decisions: [DEV-DECISION-PACKAGE-006](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md), [DEV-DECISION-PACKAGE-007](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md)
-- Design baseline: [DEV-TASK-014 V1.3.1](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md)
-- Independent review: [DEV-REVIEW-023](../reviews/DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md)
-- Evidence baseline: [WS-0 Cross-Repository Evidence Baseline](./DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md)
+- Parent: [DEV-PLAN-007 Runner Cleanup Implementation Decomposition](./DEV-计划-007-运行器-清理-实施-分解.md)
+- Governing Owner decisions: [DEV-DECISION-PACKAGE-006](../决策/DEV-决策-包-006-工作区-生命周期-与-清理.md), [DEV-DECISION-PACKAGE-007](../决策/DEV-决策-包-007-ws0-负责人-解析.md)
+- Design baseline: [DEV-TASK-014 V1.3.1](../../设计/运行器-清理-授权-PROTOCOL-设计-V1.3.1.md)
+- Independent review: [DEV-REVIEW-023](../评审/DEV-REVIEW-023-dev-task-014-v1-3-独立-设计-review.md)
+- Evidence baseline: [WS-0 Cross-Repository Evidence Baseline](./DEV-计划-007-WS0-跨-仓库-契约-证据-基线.md)
 - Status: **Proposed logical contract candidate · Pending unified Owner confirmation · Not protocol-frozen**
 - Authorization: Documentation and read-only contract reconciliation only. No wire/API/schema freeze, implementation, migration, tests, host operations, destructive tests, physical cleanup, merge, release or deployment.
 
@@ -332,13 +332,13 @@ This confirmation is a design/contract decision only. It does not freeze the wir
 
 - `Idevance/dev-ai-om main@2692cbdfc2c3beb26048c7f22879460596256fa7`
   - `AGENTS.md` blob `457020dcc278459d4f0aa8f635cf25ac988d8756`
-  - `docs/cognition/README.md` blob `86fbde684e81641267b04c39d88351cc7f979482`
-  - `docs/cognition/loading-policy.md` blob `c8b611cc7172a457eefe1bdd601782c8f4a14878`
-  - `docs/cognition/kb.md` blob `04999a1201cf0cbb0a4b2381563c745c5128b457`
-  - `docs/cognition/product-cognition.md` blob `d8adf2e383a1b6f315e142f057fda197609fc2c8`
-  - `docs/cognition/project-cognition.md` blob `89091ff1a8b01916b6702d6b38b3d6a53882d176`
-  - `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
-  - `docs/governance/feature-development-workflow.md` blob `00c3b5c0584f7e4eaa465d59206f2b776b337328`
+  - `result/认知/README.md` blob `86fbde684e81641267b04c39d88351cc7f979482`
+  - `result/认知/加载-策略.md` blob `c8b611cc7172a457eefe1bdd601782c8f4a14878`
+  - `result/认知/KB.md` blob `04999a1201cf0cbb0a4b2381563c745c5128b457`
+  - `result/认知/产品-认知.md` blob `d8adf2e383a1b6f315e142f057fda197609fc2c8`
+  - `result/认知/project-认知.md` blob `89091ff1a8b01916b6702d6b38b3d6a53882d176`
+  - `result/认知/执行-边界-SEM-运行器-执行框架-MCP.md` blob `fdd0420cabf6f10a20f6aba85f536547e057346f`
+  - `result/治理/feature-开发-workflow.md` blob `00c3b5c0584f7e4eaa465d59206f2b776b337328`
 - `DEV-DECISION-PACKAGE-006` blob `438c6f0a5753054a3fe97d01255a298225003c4b` (Owner-approved lifecycle decisions)
 - `DEV-DECISION-PACKAGE-007` consulted blob `65ae1ddb68059fdb6ae9cf34d5246d259c583e64` at candidate preparation. It was subsequently updated to current blob `f4e428aab7c4ad04cda111889d13c4601ae766bb` only to clarify the unified Owner process and link this candidate; OR-01…OR-09 technical semantics did not change.
 - `DEV-TASK-014 V1.3.1` approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`

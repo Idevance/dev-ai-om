@@ -16,8 +16,8 @@ Turn the Owner-approved PC-PROD-01 target into a complete, implementation-ready 
 
 ## Scope
 
-1. Reconcile docs/cognition/product-cognition.md, Product Cognition Architecture V1, Product-scoped PC Data Model V1 and PC-PROD Context/Reference Contract V1.
-2. Inspect current pc schema, services, proposal/approval/publication lifecycle, REST/MCP contracts and tests against current ai-pm master. Preserve the existing Project-scoped Product Cognition engine and formal lifecycle; this Task is a Product-scope ownership/migration closure, not a greenfield PC design. Historical references to PC meaning Project Cognition must not be conflated with this `pc.*` Product Cognition domain. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as initial evidence and refresh at activation.
+1. Reconcile result/认知/产品-认知.md, Product Cognition Architecture V1, Product-scoped PC Data Model V1 and PC-PROD Context/Reference Contract V1.
+2. Inspect current pc schema, services, proposal/approval/publication lifecycle, REST/MCP contracts and tests against current ai-pm master. Preserve the existing Project-scoped Product Cognition engine and formal lifecycle; this Task is a Product-scope ownership/migration closure, not a greenfield PC design. Historical references to PC meaning Project Cognition must not be conflated with this `pc.*` Product Cognition domain. Use the [PC / ProjC / KB Implementation Baseline](../../能力/审计/Idevance-PC-PROJC-KB-实施-基线-2026-12-09.md) as initial evidence and refresh at activation.
 3. Define Product-owned identity, revisions, proposals, decisions, published snapshots, evidence and typed relationships.
 4. Define Product–Project association semantics; association is not proof of implementation and not an ACL.
 5. Define ProjC implements assertion ownership and confirmation semantics without allowing Project evidence to mutate/approve Product PC.

@@ -4,8 +4,8 @@
 - **Review type**: Independent Adversarial Review（独立对抗性规格审查）
 - **Reviewer qualification**: **独立审查会话，仅提供只读咨询意见，无批准权。** 本报告不构成 Owner ACCEPT、不冻结协议、不推进 Task 状态、不授权任何实现/Schema/API/迁移/测试/平台探针/主机操作或物理清理。
 - **Targets (exact GitHub `main` blobs verified)**:
-  - **WS-2 V0.5**: [`docs/dev/plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.5.md`](../plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.5.md) — exact blob `8ba9ff254fa43d57ab5117f4eaa3675c4ae29bbf`（**EXACT MATCH**）
-  - **WS-5 V0.4**: [`docs/dev/plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md`](../plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md) — exact blob `82cff0e241c2ad1ac27c97c9781926ea17921abb`（**EXACT MATCH**）
+  - **WS-2 V0.5**: [`result/开发/计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.5.md`](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.5.md) — exact blob `8ba9ff254fa43d57ab5117f4eaa3675c4ae29bbf`（**EXACT MATCH**）
+  - **WS-5 V0.4**: [`result/开发/计划/DEV-计划-007-WS5-Git-保留-capability-规范说明-v0.4.md`](../计划/DEV-计划-007-WS5-Git-保留-capability-规范说明-v0.4.md) — exact blob `82cff0e241c2ad1ac27c97c9781926ea17921abb`（**EXACT MATCH**）
 - **Audit baseline**: `Idevance/dev-ai-om` `main` @ `806b04f01d3fb10c8ad459ec6e77b401f10933a1`（归档提交前在最新主线 `a1022bbc358cbacc6dfa4315dced87df17f4a41f` 复核两目标 blob 均未变化）
 - **Verdict**:
   - **WS-2 V0.5**: **`CHANGES_REQUIRED`**（P0: 0 / P1: 1 / P2: 6 / P3: 4）
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Repository | `Idevance/dev-ai-om` | `git@github.com:Idevance/dev-ai-om.git` | 一致 |
 | Branch / Commit | `main` | 审查基线 `806b04f01d3fb10c8ad459ec6e77b401f10933a1`；归档复核 `a1022bbc358cbacc6dfa4315dced87df17f4a41f` | 一致 |
-| Path | `docs/dev/plans/DEV-PLAN-007-WS2-or03-release-completion-evidence-design-v0.5.md` | 同左 | 一致 |
+| Path | `result/开发/计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.5.md` | 同左 | 一致 |
 | Blob SHA | `8ba9ff254fa43d57ab5117f4eaa3675c4ae29bbf` | `8ba9ff254fa43d57ab5117f4eaa3675c4ae29bbf` | **EXACT MATCH** |
 
 ### A.2 审查范围和读取材料
@@ -31,16 +31,16 @@
 全部材料自 `origin/main@806b04f0` 只读加载并核验精确 blob：
 
 - **治理与认知上下文（KB / ProjC / PC 三域索引 + 执行边界）**：
-  - `AGENTS.md` (`457020dc`)、`docs/cognition/README.md` (`86fbde68`)、`docs/cognition/loading-policy.md` (`c8b611cc`)
-  - `docs/cognition/kb.md` (`04999a12`)、`docs/cognition/project-cognition.md` (`89091ff1`)、`docs/cognition/product-cognition.md` (`d8adf2e3`)、`docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md` (`fdd0420c`)
+  - `AGENTS.md` (`457020dc`)、`result/认知/README.md` (`86fbde68`)、`result/认知/加载-策略.md` (`c8b611cc`)
+  - `result/认知/KB.md` (`04999a12`)、`result/认知/project-认知.md` (`89091ff1`)、`result/认知/产品-认知.md` (`d8adf2e3`)、`result/认知/执行-边界-SEM-运行器-执行框架-MCP.md` (`fdd0420c`)
 - **上游规范、Owner 决策与审查历史**：
-  - [`DEV-DECISION-PACKAGE-006`](../decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md) (`438c6f0a`)、[`DEV-DECISION-PACKAGE-007`](../decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md) (`d41e50f0`)
-  - [`RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md`](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) (`f96b8b4f`，规范段与 Owner 批准 `f9b794ee` 一致)
-  - [`DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md`](../plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md) (`e16dd376`，Owner-confirmed)
-  - [`DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md`](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md) (`c8aba9c1`, §3)
-  - [`DEV-REVIEW-023`](./DEV-REVIEW-023-dev-task-014-v1-3-independent-design-review.md) (`288fc2f0`)、[`DEV-REVIEW-026`](./DEV-REVIEW-026-ws0-unified-contract-v0-3-follow-up-review.md) (`b15e082b`)、[`DEV-REVIEW-027`](./DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md) (`46288e09`)
+  - [`DEV-DECISION-PACKAGE-006`](../决策/DEV-决策-包-006-工作区-生命周期-与-清理.md) (`438c6f0a`)、[`DEV-DECISION-PACKAGE-007`](../决策/DEV-决策-包-007-ws0-负责人-解析.md) (`d41e50f0`)
+  - [`运行器-清理-授权-PROTOCOL-设计-V1.3.1.md`](../../设计/运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) (`f96b8b4f`，规范段与 Owner 批准 `f9b794ee` 一致)
+  - [`DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.3.md`](../计划/DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.3.md) (`e16dd376`，Owner-confirmed)
+  - [`DEV-计划-007-WS0-契约-负责人-批准-响应-包.md`](../计划/DEV-计划-007-WS0-契约-负责人-批准-响应-包.md) (`c8aba9c1`, §3)
+  - [`DEV-REVIEW-023`](./DEV-REVIEW-023-dev-task-014-v1-3-独立-设计-review.md) (`288fc2f0`)、[`DEV-REVIEW-026`](./DEV-REVIEW-026-ws0-统一-契约-v0-3-follow-up-review.md) (`b15e082b`)、[`DEV-REVIEW-027`](./DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md) (`46288e09`)
 - **任务记录、状态板与配套核查报告**：
-  - [`DEV-TASK-058`](../tasks/DEV-TASK-058-ws2-sem-cleanup-relay-release-evidence.md) (`69f37ba7`)、[`STATUS-BOARD.md`](../tasks/STATUS-BOARD.md) (`80df05f8`)、[`DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md`](../reports/DEV-TASK-058-sem-v1-runtime-capability-verification-2026-12-13.md) (`88e0709b`)
+  - [`DEV-TASK-058`](../任务/DEV-TASK-058-ws2-sem-清理-relay-发布-证据.md) (`69f37ba7`)、[`状态-BOARD.md`](../任务/状态-BOARD.md) (`80df05f8`)、[`DEV-TASK-058-sem-v1-运行时-capability-验证-2026-12-13.md`](../报告/DEV-TASK-058-sem-v1-运行时-capability-验证-2026-12-13.md) (`88e0709b`)
 - **WS-2 历史版本逐版演进核对**：
   - V0.1 (`c0d30982`) → V0.2 (`f26e616c`) → V0.3 (`dafd9d1b`) → V0.4 (`6ac601ca`) → V0.5 (`8ba9ff25`)，均完整保留、未覆盖历史。
 - **信息边界披露**：本次审查未直接读取 `Idevance/sem` 或 `Idevance/ai-pm` 源码仓库，所有运行时源码事实均引自已归档的 DEV-REVIEW-027 与 DEV-TASK-058 核查报告的精确 commit/blob 证据，不作超越该证据的运行时主张。
@@ -259,14 +259,14 @@ WS-2 V0.5 在保留 `sem_released_at` 现义、坚持 Phase A / Phase B 分期�
 |---|---|---|---|
 | Repository | `Idevance/dev-ai-om` | `git@github.com:Idevance/dev-ai-om.git` | 一致 |
 | Branch / Commit | `main` | 审查基线 `806b04f01d3fb10c8ad459ec6e77b401f10933a1`；归档复核 `a1022bbc358cbacc6dfa4315dced87df17f4a41f` | 一致 |
-| Path | `docs/dev/plans/DEV-PLAN-007-WS5-git-preservation-capability-specification-v0.4.md` | 同左 | 一致 |
+| Path | `result/开发/计划/DEV-计划-007-WS5-Git-保留-capability-规范说明-v0.4.md` | 同左 | 一致 |
 | Blob SHA | `82cff0e241c2ad1ac27c97c9781926ea17921abb` | `82cff0e241c2ad1ac27c97c9781926ea17921abb` | **EXACT MATCH** |
 
 ### B.2 审查范围和读取材料
 
 除 A.2 已列出的治理/认知三域、决策包 006/007、V1.3.1、V0.3 与 DEV-REVIEW-023/026/027 外，针对 WS-5 额外读取了 `origin/main@806b04f0` 上的：
 
-- [`DEV-TASK-061`](../tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md) (`8177f853`)、[`DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md`](../reports/DEV-TASK-061-r1-git-preservation-evidence-investigation-2026-12-13.md) (`6430a281`)
+- [`DEV-TASK-061`](../任务/DEV-TASK-061-ws5-content-清单-Git-保留.md) (`8177f853`)、[`DEV-TASK-061-r1-Git-保留-证据-investigation-2026-12-13.md`](../报告/DEV-TASK-061-r1-Git-保留-证据-investigation-2026-12-13.md) (`6430a281`)
 - **WS-5 历史版本逐版演进核对**：
   - V0.1 (`99c5ff8f`) → V0.2 (`bf9b7071`) → V0.3 (`2c352b75`) → V0.4 (`82cff0e2`)，均完整保留、未覆盖历史。
 - **信息边界披露**：未直接读取 `ai-pm` 源码或执行任何主机/文件系统探针；源码零覆盖事实沿用 DEV-TASK-061 调查报告（`ai-pm master@3414acda`, `workspace.rs@c978a05a`）。
@@ -525,7 +525,7 @@ WS-5 V0.4 在 V0.2 恢复 V1.3.1 §S.1–S.7 原项编号、引入 §4.6 mutatio
 
 - **涉及位置**：`DEV-TASK-058` (`69f37ba7`)、`DEV-TASK-061` (`8177f853`)、`DEV-DECISION-PACKAGE-007` (`d41e50f0` §8.1–8.2)。
 - **具体问题**：
-  1. `DEV-TASK-058` 与 `DEV-TASK-061` §4 的 `Governing design` 路径仍指向 `RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md`（实际规范基线为 `V1.3.1.md`，两者头部 `Source baseline` 已引 V1.3.1 blob `f9b794ee…`）。
+  1. `DEV-TASK-058` 与 `DEV-TASK-061` §4 的 `Governing design` 路径仍指向 `运行器-清理-授权-PROTOCOL-设计-V1.3.md`（实际规范基线为 `V1.3.1.md`，两者头部 `Source baseline` 已引 V1.3.1 blob `f9b794ee…`）。
   2. 两份 Task 文件均把 2026-12-14 最新版本状态日志误追加在 `§11 Completion / closure` 而非 `§10 Status log`。
   3. `DEV-DECISION-PACKAGE-007 §8.1 / §8.2` 保持 2026-12-13 历史处置指针（分别指向 WS-2 V0.2 与 WS-5 V0.1）属历史真实记录，但须确保不被误读为已批准 V0.5 / V0.4。
 - **影响等级**：**P3**（不阻断文档逻辑本身，建议下次有界文档维护顺手整理）。

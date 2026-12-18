@@ -11,8 +11,8 @@
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
 - Related audits:
-  - [S01–S05 Frontend and E2E Traceability](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md)
-  - [SEM, Artifact, Runner and LMMS Integration](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md)
+  - [S01–S05 Frontend and E2E Traceability](../../能力/审计/S01-S05-前端-端到端-可追溯性-2026-12-07.md)
+  - [SEM, Artifact, Runner and LMMS Integration](../../能力/审计/SEM-制品-运行器-LMMS-当前-状态-2026-12-07.md)
 
 ## Objective
 
@@ -52,10 +52,10 @@ This Task is intended to close the evidence gap left by the existing fake-execut
 ## Cognition loading
 
 Before validation planning/execution, load all three indexes and relevant objects:
-- KB: `docs/cognition/kb.md`; published execution safety, process isolation, delivery evidence, incident and acceptance rules.
-- ProjC: `docs/cognition/project-cognition.md`; current AI-PM, SEM, Linux Runner and Windows Runner repository/module facts and exact default-branch commits.
-- PC: `docs/cognition/product-cognition.md`; Run, Agent collaboration, Delivery, Review, Acceptance actors, states and business rules.
-- Also load [Cognition Loading Policy](../../cognition/loading-policy.md), DEV-TASK-002/003/004/006, the S05 audit and relevant approved Requirements/Design/ADR records.
+- KB: `result/认知/KB.md`; published execution safety, process isolation, delivery evidence, incident and acceptance rules.
+- ProjC: `result/认知/project-认知.md`; current AI-PM, SEM, Linux Runner and Windows Runner repository/module facts and exact default-branch commits.
+- PC: `result/认知/产品-认知.md`; Run, Agent collaboration, Delivery, Review, Acceptance actors, states and business rules.
+- Also load [Cognition Loading Policy](../../认知/加载-策略.md), DEV-TASK-002/003/004/006, the S05 audit and relevant approved Requirements/Design/ADR records.
 
 If any domain, approval rule or environment boundary cannot be verified, do not execute validation; report the missing prerequisite.
 

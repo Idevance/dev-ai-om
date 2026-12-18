@@ -1,11 +1,11 @@
 # DEV-TASK-030 独立安全评审报告（Independent Exact-Head Security Review，2026-12-09）
 
 - Status: **评审完成 — PASS（无未解决 P0/P1 发现）；合并仍需 Owner 明确授权**
-- Task: [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](../dev/tasks/DEV-TASK-030-team-collab-security-boundary-closure.md)
+- Task: [DEV-TASK-030 — TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure](../开发/任务/DEV-TASK-030-团队-协作-安全-边界-闭环.md)
 - Review PR: [`Idevance/ai-pm#57`](https://github.com/Idevance/ai-pm/pull/57)（`fix/team-collab-security-boundary-closure` → `feat/team-wide-collaboration-greenfield`，OPEN / 未合并）
-- 被评审实现报告: [TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure Report](TEAM-COLLAB-GREENFIELD-002-SECURITY-BOUNDARY-CLOSURE-REPORT-2026-12-09.md)（其结论与声明均按未证实材料对待，逐项对照源码/测试/迁移/路由验证）
+- 被评审实现报告: [TEAM-COLLAB-GREENFIELD-002 Security Boundary Closure Report](团队-协作-GREENFIELD-002-安全-边界-闭环-报告-2026-12-09.md)（其结论与声明均按未证实材料对待，逐项对照源码/测试/迁移/路由验证）
 - 评审者: 独立执行会话（与实现会话非同一 Agent，满足 Task §9 实现者≠评审者）
-- 认知上下文: `docs/cognition/README.md` + `docs/cognition/loading-policy.md` 已加载；权限模型基线 = AI Knowledge and Access Baseline V1.1 + Project Team Ownership Model V1 + Team-wide Collaboration Decision（IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08）；任务范围权威 = Task §2–§4、§7
+- 认知上下文: `result/认知/README.md` + `result/认知/加载-策略.md` 已加载；权限模型基线 = AI Knowledge and Access Baseline V1.1 + Project Team Ownership Model V1 + Team-wide Collaboration Decision（IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08）；任务范围权威 = Task §2–§4、§7
 
 ## 1. Preflight（Task 交接单前置核验）
 
@@ -70,7 +70,7 @@
 
 ## 7. 迁移与环境安全（Task §4）
 
-- `55bc7478` 在 `docs/runbooks/runbook-migration-window.md` 增补 §五：0063 `ADD COLUMN team_id uuid NOT NULL` 无回填（与迁移实物 0063:26 一致）、存量库需 Owner 明确授权重建/重置、禁止自动重置/破坏性 DDL/DML/隐藏回填、空库全绿不证明升级路径。交付物 5 达成。
+- `55bc7478` 在 `result/runbooks/runbook-migration-window.md` 增补 §五：0063 `ADD COLUMN team_id uuid NOT NULL` 无回填（与迁移实物 0063:26 一致）、存量库需 Owner 明确授权重建/重置、禁止自动重置/破坏性 DDL/DML/隐藏回填、空库全绿不证明升级路径。交付物 5 达成。
 - 分支内唯一迁移为 0066（仅收紧权限，无数据变更）；无任何数据库 reset/共享库 DDL/DML/部署/合并行为痕迹。
 
 ## 8. 独立测试复跑证据（精确 HEAD 55bc7478）

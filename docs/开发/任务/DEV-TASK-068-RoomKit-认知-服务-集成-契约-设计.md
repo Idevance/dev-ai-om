@@ -53,19 +53,19 @@ This is a design-only Task. It must not assume that the old AI-PM Worker, Queue,
 
 Read and follow:
 - Idevance/dev-ai-om/AGENTS.md
-- docs/cognition/README.md and docs/cognition/loading-policy.md
-- docs/cognition/kb.md
-- docs/cognition/product-cognition.md
-- docs/cognition/project-cognition.md
-- docs/cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md
-- docs/cognition/PROJC-DATA-MODEL-AND-GOVERNANCE-BASELINE-V1.md
-- docs/cognition/KB-V1-DESIGN-BASELINE.md
-- docs/cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md (candidate only; not approved)
-- docs/governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md
+- result/认知/README.md and result/认知/加载-策略.md
+- result/认知/KB.md
+- result/认知/产品-认知.md
+- result/认知/project-认知.md
+- result/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md
+- result/认知/PROJC-数据-模型-与-治理-基线-V1.md
+- result/认知/KB-V1-设计-基线.md
+- result/认知/PC-V1-服务-设计-候选-2026-12-17.md (candidate only; not approved)
+- result/治理/决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md
 - protocol/README.md
 - protocol/catalog/README.md
 - protocol/CUT-PROTOCOL-BASELINE-V1.md
-- docs/cognition/implementation/ROOMKIT-FILESYSTEM-V1-IMPLEMENTATION-INDEX.md and Task 00–05 records
+- result/认知/实施/RoomKit-文件系统-V1-实施-索引.md and Task 00–05 records
 - current congition README, AGENTS, crate manifest, source, tests and CI workflows
 - prior DEV-REVIEW-068 audits/review results and V0.1–V0.4 candidates before reviewing V0.5.
 
@@ -85,7 +85,7 @@ Fixed architecture and Owner-confirmed V1 scope:
 
 ## 5. Deliverables
 
-1. [WP-0 Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md) — current DRAFT candidate for the Owner-confirmed Single-Product / Single-Directory / Single-Writer V1 scope.
+1. [WP-0 Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md) — current DRAFT candidate for the Owner-confirmed Single-Product / Single-Directory / Single-Writer V1 scope.
 2. Service responsibility and authority matrix for KB / PC / ProjC.
 3. Candidate adapter/interface descriptions, explicitly non-normative until separately approved; no database or transport binding.
 4. Mutation operation envelope, local journal/recovery and manifest/staged-tree evidence proposal.
@@ -157,7 +157,7 @@ If the design requires changing a fixed authority boundary, choosing a database,
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered DEV-TASK-068 from the RoomKit Cognition Service Integration gap audit; activated for WP-0 design only | Owner instruction “go”; source baselines in task metadata |
 | 2026-12-17 | Project Control Session | Delivered WP-0 Integration Contract Candidate V0.1; submitted for review | Candidate blob 9d2d90bf; review request commit 7cec7f47; source baseline congition/main@ade66d55 |
-| 2026-12-17 | Project Control Session | Owner-authorized adversarial author self-review completed; verdict REVISE; independence requirement not satisfied | [DEV-REVIEW-068 result](../reviews/DEV-REVIEW-068-roomkit-cognition-service-integration-contract-candidate-review-result-2026-12-17.md) @ 7a2167d5; P1 findings R068-01 through R068-04 |
+| 2026-12-17 | Project Control Session | Owner-authorized adversarial author self-review completed; verdict REVISE; independence requirement not satisfied | [DEV-REVIEW-068 result](../评审/DEV-REVIEW-068-RoomKit-认知-服务-集成-契约-候选-review-result-2026-12-17.md) @ 7a2167d5; P1 findings R068-01 through R068-04 |
 
 ## 10. Status log
 
@@ -177,7 +177,7 @@ Do not mark Completed until the WP-0 candidate, evidence package, independent de
 - 2026-12-18: Owner confirmed multi-instance Cognition services coordinated through DB task/Writer ordering, with only one Writer process per canonical directory and service-only working-tree mutation. Accepted-CUT correction is performed through a new CUT.
 - 2026-12-18: Re-read central design/loading policy, KB V1 baseline, PC V1 candidate, ProjC domain baseline, RoomKit Task 00–05 taskbooks, V0.2 candidate/self-review/review request, Owner-provided V0.2 independent review result, and exact cognition-fs source at `congition/main@ade66d5584856921bcddedcc451f46615bea211a`.
 - 2026-12-18: Verified `Workspace` mutation lock and audit context are per in-process Workspace instance; the filesystem crate does not itself coordinate separate processes opening the same directory.
-- 2026-12-18: Created [Integration Contract Candidate V0.3](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.3.md), blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`; author self-review [PASS WITH CONDITIONS](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent incremental review request [ready](../reviews/DEV-REVIEW-068-v0.3-roomkit-cognition-integration-contract-review-request-2026-12-18.md).
+- 2026-12-18: Created [Integration Contract Candidate V0.3](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.3.md), blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`; author self-review [PASS WITH CONDITIONS](../评审/DEV-REVIEW-068-v0.3-RoomKit-认知-集成-契约-author-自身-review-2026-12-18.md); independent incremental review request [ready](../评审/DEV-REVIEW-068-v0.3-RoomKit-认知-集成-契约-review-request-2026-12-18.md).
 - 2026-12-18: **Independent incremental review DEV-REVIEW-068-V0.3-IND completed** — reviewer WorkBuddy AI agent (independent, not the candidate author), target blob `75d81f40fab70ae0aba6b6adf972b8f8c76bc944`, verdict **PASS WITH CONDITIONS**. IND-068-01…09 resolved; cognition-fs source facts independently re-verified at `congition@ade66d55…` (accurate); new conditions: C1 topology/fencing mechanism + takeover proof, C2 instance-spanning Git lock and journal reachability, C3 normative stale-generation side-effect rejection, C4 single write-capable Workspace instance per directory per process. Result: [DEV-REVIEW-068-V0.3-IND](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.3-independent-review-result-2026-12-18.md). Task remains **In Review**; V0.3 remains DRAFT pending Owner decisions on conditions C1–C4; no implementation, DB selection, protocol freeze or deployment is authorized.
 
 
@@ -186,7 +186,7 @@ Do not mark Completed until the WP-0 candidate, evidence package, independent de
 - 2026-12-18: Owner clarified the network boundary: direct cross-network directory/filesystem access is prohibited; cross-network repository content synchronization occurs through Git. V0.4 interprets this as independent host-local clones/working copies, no NFS/SMB/network-mounted canonical directories, and Git-only cross-network synchronization.
 - 2026-12-18: V0.4 proposes one globally exclusive logical Writer lane per KB/PC service directory or ProjC Project directory across participating hosts. Different ProjC Project lanes may mutate concurrently; repository-level Git operations are serialized across all service instances/hosts by a durable repository-wide coordination lane.
 - 2026-12-18: V0.4 incorporates V0.3 independent-review conditions C2a/C2b/C3/C4 and clarifications V3-05/V3-06. The physical process termination/fencing mechanism, durable coordination/journal backend, remote divergence adjudication, external remote-writer policy, accepted-but-unpushed commit durability, cross-host recovery payload durability, and Writer-lane/repository-lane lock-order conformance remain open (V4-01…V4-07).
-- 2026-12-18: Created [Integration Contract Candidate V0.4](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.4.md), exact blob `71e4994d4850461afbd252ec175618561942de8a`; author self-review [PASS WITH CONDITIONS for independent review only](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md); independent review request [ready](../reviews/DEV-REVIEW-068-v0.4-roomkit-cognition-integration-contract-review-request-2026-12-18.md), reviewer not yet assigned.
+- 2026-12-18: Created [Integration Contract Candidate V0.4](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.4.md), exact blob `71e4994d4850461afbd252ec175618561942de8a`; author self-review [PASS WITH CONDITIONS for independent review only](../评审/DEV-REVIEW-068-v0.4-RoomKit-认知-集成-契约-author-自身-review-2026-12-18.md); independent review request [ready](../评审/DEV-REVIEW-068-v0.4-RoomKit-认知-集成-契约-review-request-2026-12-18.md), reviewer not yet assigned.
 - 2026-12-18: Archived the Owner-supplied V0.3 independent review report verbatim under [result/DEV-TASK-068](../../../result/DEV-TASK-068/README.md). V0.3 verdict remains PASS WITH CONDITIONS; V0.4 remains DRAFT pending independent incremental review and remaining Owner/implementation-design decisions. Task remains **In Review**.
 - 2026-12-18: No changes to `Idevance/congition` source/tests; no DB/schema selection, CUT Protocol V1 freeze, API/MCP, deployment, implementation PR, merge or Task completion.
 
@@ -196,10 +196,10 @@ Do not mark Completed until the WP-0 candidate, evidence package, independent de
 The Owner confirmed that each product has one independent directory/workspace and that same-product concurrent writing is not a V1 problem to solve. The V1 direction is **Single-Product / Single-Directory / Single-Writer**.
 
 The V0.5 amendment and candidate are authoritative for the current WP-0 design scope:
-- Owner scope amendment: [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md).
-- Current candidate: [Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md).
-- Author self-review: [DEV-REVIEW-068 V0.5 author self-review](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
-- Independent review request: [DEV-REVIEW-068 V0.5 review request](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-review-request-2026-12-18.md), ready; reviewer not assigned.
+- Owner scope amendment: [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md).
+- Current candidate: [Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md).
+- Author self-review: [DEV-REVIEW-068 V0.5 author self-review](../评审/DEV-REVIEW-068-v0.5-RoomKit-认知-集成-契约-author-自身-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
+- Independent review request: [DEV-REVIEW-068 V0.5 review request](../评审/DEV-REVIEW-068-v0.5-RoomKit-认知-集成-契约-review-request-2026-12-18.md), ready; reviewer not assigned.
 
 For V1, one designated sequential Writer owns each product directory. Multiple active instances, same-product concurrent Writers, distributed Writer lanes/fencing, cross-host failover and recovery, concurrent ProjC Project writers, and distributed repository Git locks are deferred future capabilities, not V1 blockers. Cross-network filesystem access remains prohibited; Git-only synchronization remains mandatory. A passive clone is not a second Writer.
 
@@ -212,14 +212,14 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 
 ## 15. V0.5 execution record — 2026-12-18
 
-- Owner confirmed the Single-Product / Single-Directory / Single-Writer V1 scope. The exact scope amendment is [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md).
-- V0.5 candidate: [ROOMKIT Cognition Service Integration Contract Candidate V0.5](../../cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md).
-- Author self-review: [DEV-REVIEW-068 V0.5](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-author-self-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
-- Independent review request: [DEV-REVIEW-068 V0.5](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-review-request-2026-12-18.md), ready; reviewer not assigned.
+- Owner confirmed the Single-Product / Single-Directory / Single-Writer V1 scope. The exact scope amendment is [DEV-TASK-068 V0.5 Owner Scope Amendment](DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md).
+- V0.5 candidate: [ROOMKIT Cognition Service Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md).
+- Author self-review: [DEV-REVIEW-068 V0.5](../评审/DEV-REVIEW-068-v0.5-RoomKit-认知-集成-契约-author-自身-review-2026-12-18.md), PASS WITH CONDITIONS; not independent.
+- Independent review request: [DEV-REVIEW-068 V0.5](../评审/DEV-REVIEW-068-v0.5-RoomKit-认知-集成-契约-review-request-2026-12-18.md), ready; reviewer not assigned.
 - V0.4 distributed multi-host requirements are deferred, not V1 blockers. V0.5 retains local journal/recovery, exact manifest/staged-tree verification, trusted operation envelopes, Git-only synchronization and fail-closed integrity behavior.
 - No congition source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 wire freeze, implementation PR or merge was performed or authorized. Task remains In Review pending independent review and Owner acceptance.
 - 2026-12-18: **Independent design review DEV-REVIEW-068-V0.5-IND completed** — reviewer independent AI review agent (not the candidate author), target blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` (verified via `git rev-parse` on `origin/main@c1b642a2` and GitHub REST API), verdict **PASS WITH CONDITIONS**. The Owner Single-Product / Single-Directory / Single-Writer scope is faithfully executed; no V0.4 distributed residue found; V4-01…V4-07 dispositioned (V4-02/03/06/07 correctly deferred, V4-01/04/05 acceptably simplified). Findings V5-01 (P1: single-Writer exclusivity lacks a resource-enforced ownership-token/restart-termination requirement) and V5-02…V5-06 (P2: local-correctness reinstatements — per-process single-Workspace rule, per-kind recovery predicates and staged verification, commit identity binding, recorded synchronization base, recovery allowlist + digest-verified HEAD pre-image), V5-07/V5-08 (P3). Conditions C1–C6 are candidate-text amendments required before implementation-design sign-off; C7 folds into implementation design; C8 is an optional Owner status note on the architecture baseline. Result: [DEV-REVIEW-068-V0.5-IND](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md). Task remains **In Review**; V0.5 remains DRAFT pending Owner decision on the conditions; no implementation, DB selection, protocol freeze or deployment is authorized.
-- 2026-12-18: **Owner authorized the fix ("授权修复问题"); conditions C1–C7 applied in place to Candidate V0.5** — blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` → `0a93f3803bec864a609d535bc8a840ae593cd6af` (+32/−9): resource-enforced single-Writer ownership token + restart termination gate + stale-process rejection (§2.1/§6), one-write-capable-Workspace-per-directory-per-process (§4), per-kind idempotency predicates and per-kind staged verification (§6/§7), commit identity binding (§7), recorded synchronization base + pre-CUT clean-state check (§7), recovery allowlist + digest-verified pre-image (§6/§8), duplicate-operation integrity rule (§6), conformance additions §12(19)–(22), and amendment records in §13/§14. No distributed requirement reintroduced; CUT Protocol V1 untouched; source baseline unchanged. C8: one clearly-labeled V1 operating-model note added to [IV-COG-REWRITE-001](../../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md) §16. Amendment verification: [DEV-REVIEW-068-V0.5-amendment-verification](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-amendment-verification-2026-12-18.md). V0.5 remains **DRAFT pending Owner acceptance**; implementation still requires a separate authorized Task.
+- 2026-12-18: **Owner authorized the fix ("授权修复问题"); conditions C1–C7 applied in place to Candidate V0.5** — blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` → `0a93f3803bec864a609d535bc8a840ae593cd6af` (+32/−9): resource-enforced single-Writer ownership token + restart termination gate + stale-process rejection (§2.1/§6), one-write-capable-Workspace-per-directory-per-process (§4), per-kind idempotency predicates and per-kind staged verification (§6/§7), commit identity binding (§7), recorded synchronization base + pre-CUT clean-state check (§7), recovery allowlist + digest-verified pre-image (§6/§8), duplicate-operation integrity rule (§6), conformance additions §12(19)–(22), and amendment records in §13/§14. No distributed requirement reintroduced; CUT Protocol V1 untouched; source baseline unchanged. C8: one clearly-labeled V1 operating-model note added to [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md) §16. Amendment verification: [DEV-REVIEW-068-V0.5-amendment-verification](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-amendment-verification-2026-12-18.md). V0.5 remains **DRAFT pending Owner acceptance**; implementation still requires a separate authorized Task.
 
 
 ## 16. V0.5 R1/R2 targeted revision — 2026-12-18
@@ -228,7 +228,7 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 - **R1 — single-Writer ownership-token semantics (§2.1, §6; review condition C1 / finding V5-01 as applied).** The token must be a genuine OS-managed exclusive resource, not a lock-file existence check; the handle is held for the Writer's lifetime and never released while write side effects remain possible; unexpected handle loss immediately disqualifies the Writer; every write side-effect boundary (filesystem mutation, journal append, Git operation, terminal-state persistence) re-verifies current ownership and fails closed when it cannot be confirmed; Writer identity binds to the currently valid handle — a PID or journal identity string alone never proves ownership; a new Writer's acquisition proves only that the previous Writer lost write qualification, and "process termination" may be stated only when independently proven; no cross-host lock, distributed lock, fencing, Writer election or automatic takeover is introduced. Conformance §12(19) aligned.
 - **R2 — recovery pre-image semantics (§8; review condition C6 / finding V5-06 as applied).** A path present in the recorded synchronization base yields a digest-verified base blob as the recovery pre-image; a path absent at the base makes that absence the legitimate pre-image, with no read from a nonexistent blob; the current state must be verified against the expected pre-image and the journaled recovery preconditions before any recovery action; mismatched, unprovable or ambiguous state enters recovery_blocked; no guessing, silent overwrite, automatic version substitution or history rewrite; per-kind consistency for create/replace-edit/delete/move and the intra-CUT journal post-image pre-image source are stated. Conformance §12(21) aligned.
 - Revised candidate blob: `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31` (commit `60f5403`; prior amended blob `0a93f380…`). Fixer-side verification: [DEV-REVIEW-068-V0.5 R1/R2 revision verification](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-r1-r2-revision-verification-2026-12-18.md) — a self-check by the revision session, **not** an independent review.
-- The [V0.5 independent review request](../reviews/DEV-REVIEW-068-v0.5-roomkit-cognition-integration-contract-review-request-2026-12-18.md) was updated so the next independent re-review targets the current amended blob and explicitly checks the R1/R2 semantics. No author self-check is presented as an independent review conclusion.
+- The [V0.5 independent review request](../评审/DEV-REVIEW-068-v0.5-RoomKit-认知-集成-契约-review-request-2026-12-18.md) was updated so the next independent re-review targets the current amended blob and explicitly checks the R1/R2 semantics. No author self-check is presented as an independent review conclusion.
 - V0.5 remains **DRAFT / pending independent re-review and Owner acceptance**; DEV-TASK-068 remains **In Review**. No congition source/tests, database/schema, API/MCP, deployment, CUT Protocol V1 wire freeze, implementation PR or merge was performed or authorized. Implementation still requires a separate authorized Task.
 
 
