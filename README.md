@@ -25,9 +25,9 @@ The separation is intentional: AI-PM's intended product behavior and development
 
 The repository now maintains the AI-PM cognition baseline:
 - [Cognition system index](docs/认知/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
-- [AI-PM capability baseline](docs/能力/AI-PM-capability-基线.md) — initial implemented/partial/design inventory with evidence limitations.
+- [AI-PM capability baseline](docs/能力/AI-PM-能力-基线.md) — initial implemented/partial/design inventory with evidence limitations.
 - [Cognition loading policy](docs/认知/加载-策略.md) — mandatory context loading for new feature work.
-- [Feature development workflow](docs/治理/feature-开发-workflow.md) — cognition-first discovery through acceptance.
+- [Feature development workflow](docs/治理/功能-开发-工作流.md) — cognition-first discovery through acceptance.
 
 ## Start here
 
