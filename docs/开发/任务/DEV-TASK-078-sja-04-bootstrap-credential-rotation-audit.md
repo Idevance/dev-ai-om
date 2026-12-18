@@ -1,0 +1,117 @@
+# DEV-TASK-078 — SJA-04 Bootstrap Credential Rotation Discovery & Audit
+
+- Task ID: `DEV-TASK-078`
+- Series label: `SJA-04` — Owner's service-JWT follow-up series SJA-01…SJA-07
+- Goal: `DEV-GOAL-001` — LMMS shared-platform hardening
+- Type: `DISCOVERY + ANALYSIS + DOCUMENTATION`
+- Status: **In Progress**
+- Authorization: **Authorized (Phase A read-only audit + central documentation only)** — Owner instruction “好继续” on 2026-12-18, following the explicit proposal to register SJA-04 and perform a read-only Phase A audit
+- Last Updated: `2026-12-18`
+- Owner: Idevance Owner / Project Control Session
+- Implementation repository: `Idevance/infra`
+- Documentation authority: `Idevance/dev-ai-om`
+- Execution Links: Phase A source audit pinned to `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`; report: [SJA04 Phase A audit](../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md)
+- Result Directory: `result/DEV-TASK-078/`
+- Related records: [DEV-TASK-069 / SJA-02](DEV-TASK-069-sja-02-后台-服务-jwt-续期.md); [DEV-TASK-070 / SJA-03](DEV-TASK-070-sja-03-服务-jwt-401-一次性-恢复.md); [LMMS Project record](../项目/LMMS.md); [IVP-LMMS-TOKEN-001](../../../protocol/IVP-LMMS-TOKEN-001.md)
+- Source baseline: `Idevance/infra` `main@9289d3dae5a3fca2de4674c4a4985e920da37e10` (SJA-03 Phase C squash merge); central docs baseline: `Idevance/dev-ai-om main@6fa605fbef979981a3ca117c281c4287ae266f66`
+
+## 1. Objective
+
+Establish an evidence-backed current-state baseline for SJA-04: how Bootstrap credentials are created, seeded, stored, administered/rotated, distributed to consumers, loaded by service processes, and used for Service-JWT minting; identify exactly why SJA-03 recovery cannot recover from a rejected Bootstrap credential; and record the decisions/unknowns that must be resolved before design.
+
+This Task is **Phase A only**. It does not decide the SJA-04 solution.
+
+## 2. Scope
+
+- Read-only inspection of `Idevance/infra` at the pinned source baseline.
+- Read the prior SJA-01/SJA-02/SJA-03 design and audit trail, relevant service instructions, and the central `IVP-LMMS-TOKEN-001` protocol inventory.
+- Trace:
+  - token generation, JSON seed file, digest-only database persistence, and startup seed semantics;
+  - existing Bootstrap Token admin authorization, rotation API, grace-period behavior, one-time plaintext response, and audit;
+  - in-repository consumers' configuration sources and process/cache lifetime;
+  - SJA-02 renewal and SJA-03 exact-401 recovery interaction;
+  - deployment examples and operator distribution/restart requirements;
+  - known external consumers only where existing source/central records provide evidence; do not migrate them.
+- Produce an audit report distinguishing verified facts, hypotheses, unknowns, constraints, and proposed design questions.
+- Update the central Task register and LMMS project SJA series status to reflect verified SJA-03 completion and SJA-04 audit registration.
+
+## 3. Non-goals
+
+- No SJA-04 design decision or implementation in this Phase A Task.
+- No source code, tests, OpenAPI, protocol, database schema, migration, or deployment configuration changes in `Idevance/infra`.
+- No branch, PR, merge, release, tag, version bump, package publication, or deployment in the implementation repository.
+- No live credential read, creation, rotation, revocation, distribution, secret-store access, production/shared environment operation, or restart.
+- No external/per-tenant consumer migration (SJA-07).
+- No assumption that an existing admin rotate endpoint constitutes automatic credential rotation.
+
+## 4. Inputs and constraints
+
+- SJA series order and scope are Owner-stated in [LMMS Project record](../项目/LMMS.md): SJA-01 → SJA-02 → SJA-03 → SJA-04 → SJA-05 → SJA-06 → SJA-07.
+- SJA-02 explicitly deferred Bootstrap credential rotation to SJA-04; its OD-8 policy kept rejected bootstrap credentials as permanent authentication failures logged at `error` and retried on the background tick.
+- SJA-03 Phase C is merged in infra commit `9289d3dae5a3fca2de4674c4a4985e920da37e10`; it conditionally invalidates the rejected Service JWT and re-mints through existing `get()` / SJA-01 singleflight. It does not replace `ServiceJwtConfig.bootstrap_token`.
+- `IVP-LMMS-TOKEN-001` is the central Token Service protocol record. Any cross-process behavior change must be assessed against it; do not invent an undocumented credential-distribution protocol.
+- `Idevance/infra/AGENTS.md` requires source-first inspection, design before code, low-concurrency-first implementation, and no secret material in logs or test output.
+- Central cognition indexes and loading policy were read: KB, PC, ProjC; LMMS project record and the Token Service protocol were loaded. No published LMMS-specific PC/KB object or ProjC repository-module object was identified in those indexes; direct source evidence is therefore pinned here rather than represented as a published cognition object.
+
+## 5. Deliverables
+
+1. [SJA04 Phase A audit report](../../result/DEV-TASK-078/SJA04-PHASE-A-AUDIT-2026-12-18.md), pinned to the exact infra and central documentation baselines.
+2. [Result archive index](../../result/DEV-TASK-078/README.md).
+3. A concise list of unresolved design questions and stop conditions; no preferred implementation is pre-approved.
+
+## 6. Verification baseline
+
+- Source baseline: infra `main@9289d3dae5a3fca2de4674c4a4985e920da37e10`; central docs `main@6fa605fbef979981a3ca117c281c4287ae266f66`.
+- Behavior baseline: opaque Bootstrap token is supplied to `ServiceJwtCache`; `POST /tokens/service-jwt` uses it as Bearer auth; exact 401 is classified as `AuthFailed`. SJA-03 recovery invalidates/re-mints the Service JWT but uses the same configured Bootstrap credential.
+- Existing relevant test sources identified (not executed in this read-only audit): `services/token-service/tests/bootstrap_digest_auth_test.rs`, `bootstrap_token_admin_test.rs`, `bootstrap_v008_concurrency_test.rs`, `bootstrap_fresh_deploy_test.rs`, `service_jwt_test.rs`, `sja03_post_401_before_handler_test.rs`, and `libs/common-jwt/tests/service_jwt_test.rs`.
+- Coverage matrix:
+  - seed source / first boot / repeat boot no-overwrite: Applicable;
+  - token digest persistence / lookup / grace-row authentication: Applicable;
+  - rotate authorization / audit / one-time plaintext response: Applicable;
+  - consumer startup configuration / runtime credential mutability: Applicable;
+  - 401 → SJA-03 recovery → bootstrap mint result: Applicable;
+  - live secret manager / deployment orchestration / external consumers: evidence-limited; mark Unknown unless a source proves the behavior;
+  - runtime tests, CI, production behavior: N/A for this read-only audit; no commands or live operations are authorized.
+- Exit criteria: every claimed behavior has a pinned source path/line or central record; facts are separated from inference; unresolved decisions and external consumer limits are explicit; no secret values are copied into the report.
+
+## 7. Acceptance criteria
+
+- [ ] A1 — Bootstrap credential lifecycle is traced from generation/seed through storage, rotation, consumer configuration and mint use.
+- [ ] A2 — Existing rotation authorization, grace semantics, audit and one-time secret handling are evidenced.
+- [ ] A3 — SJA-02/SJA-03 failure and recovery interaction is evidenced, including why current SJA-03 cannot recover a rejected Bootstrap credential.
+- [ ] A4 — In-repository and externally evidenced consumers are enumerated with explicit coverage limits.
+- [ ] A5 — Design questions, risks, unknowns and stop conditions are explicit; no design choice is silently made.
+- [ ] A6 — Task and project indexes point to the correct SJA lifecycle state; Owner accepts the Phase A report before any Phase B design work.
+
+## 8. Dependencies and risks
+
+- Dependencies: DEV-TASK-069 (SJA-02), DEV-TASK-070 (SJA-03), `IVP-LMMS-TOKEN-001`.
+- Risks:
+  - Existing rotate API returns a new secret once, while consumers currently receive their credential from deployment environment; secure propagation and process adoption are not established by the current source.
+  - A grace period can preserve overlap but does not itself update a consumer's configured secret.
+  - External consumers exist in seed/deployment examples, but their runtime integration is outside this repository and cannot be inferred from infra source alone.
+  - The management API is separately fail-closed behind `TOKEN_SERVICE_BOOTSTRAP_TOKEN_ADMINS`; do not assume a consumer can self-rotate.
+  - Any proposal requiring a new cross-process endpoint/protocol, secret manager integration, or deployment automation must stop for explicit protocol/design/authorization review.
+
+## 9. Authorization boundary
+
+- Authorized actions: read-only source/document inspection of `Idevance/infra`; read central docs; create/update this Phase A Task record, the SJA-04 audit report and its result index, and the LMMS project/task indexes in `Idevance/dev-ai-om` main.
+- Prohibited actions: any write to `Idevance/infra`; implementation branches/PRs; protocol/OpenAPI/schema changes; secret/credential operations; production/shared environment access; merge/release/tag/publication/deployment; starting SJA-05…SJA-07.
+- Authorization source: Owner instruction “好继续” on 2026-12-18, responding to the explicit proposal to register SJA-04 and perform a read-only Phase A audit.
+- Stop conditions: if Phase A reveals a required wire/protocol change, new secret distribution authority, new privilege/grant, cross-repository consumer migration, or ambiguity about who may rotate/distribute credentials, stop before design/implementation and request Owner decision.
+
+## 10. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-18 | Project Control Session | Registered SJA-04 Phase A and pinned the source baseline after SJA-03 merge | infra `main@9289d3dae5a3fca2de4674c4a4985e920da37e10`; central docs `main@6fa605fbef979981a3ca117c281c4287ae266f66` |
+
+## 11. Status log
+
+Append-only.
+
+- 2026-12-18: Created as **In Progress / Authorized (Phase A only)**. Owner instruction “好继续” authorized the explicitly proposed read-only SJA-04 audit and central documentation; no implementation or credential operation is authorized.
+
+## 12. Completion / closure
+
+Do not mark **Completed** until Phase A acceptance is recorded. Phase B design requires a separate Owner gate; Phase C implementation, PR merge, release and deployment require their own explicit gates.
