@@ -1,227 +1,247 @@
-# Protocol Authoring and Interoperability Standard
+# 协议编写与互操作标准
 
-- Status: **Proposed mandatory engineering standard**
-- Applies to: all Idevance repositories and independently running programs
-- Canonical registry: `/protocol` in `Idevance/dev-ai-om`
+- 状态：**提议中的强制工程标准**
+- 适用范围：所有 Idevance 仓库及独立运行的程序
+- 规范注册表：`Idevance/dev-ai-om` 中的 `/protocol`
 
-## 1. Definition and scope
+## 1. 定义与范围
 
-A protocol is any externally observable contract used by independently developed, deployed, scheduled or operated programs to exchange commands, queries, events, streams, artifacts or execution results.
+协议是由独立开发、部署、调度或运维的程序使用的、对外可观察的契约，用于交换命令、查询、事件、数据流、制品或执行结果。
 
-This includes HTTP/REST, RPC, message queues, webhooks, SSE/WebSocket/streaming, MCP, CLI/process invocation, file/artifact handoff and agent task handoff.
+包括 HTTP/REST、RPC、消息队列、Webhook、SSE/WebSocket/流式传输、MCP、CLI/进程调用、文件/制品交接，以及智能体任务交接。
 
-A protocol is not complete merely because an OpenAPI file, protobuf schema or JSON example exists. The behavioral contract must also be documented.
+仅仅存在 OpenAPI 文件、protobuf 模式或 JSON 示例，并不意味着协议完整；还必须记录行为契约。
 
-## 2. Required document metadata
+## 2. 必需的文档元数据
 
-Every protocol specification MUST state:
+每份协议规范都**必须**说明：
 
-- Stable Protocol ID, e.g. `IVP-KB-API-001`.
-- Human-readable name and purpose.
-- Status: Draft, Proposed, Approved, Active, Deprecated or Retired.
-- Contract version and effective date.
-- Producer/provider owner and consumer/client owners.
-- Participating repositories, programs, processes and deployment boundaries.
-- Transport and protocol bindings.
-- Source schema/specification locations, if machine-readable artifacts exist.
-- Compatibility policy and change history.
-- Related decisions, requirements, tasks and conformance tests.
+- 稳定的协议 ID，例如 `IVP-KB-API-001`。
+- 易于理解的名称和用途。
+- 状态：草稿（Draft）、提议中（Proposed）、已批准（Approved）、已启用（Active）、已弃用（Deprecated）或已退役（Retired）。
+- 契约版本和生效日期。
+- 生产方/提供方负责人，以及消费方/客户端负责人。
+- 参与的仓库、程序、进程和部署边界。
+- 传输方式和协议绑定。
+- 源模式/规范的位置（如果存在机器可读制品）。
+- 兼容性策略和变更历史。
+- 相关决策、需求、任务和一致性测试。
 
-A document without an accountable owner or status MUST NOT be treated as an approved contract.
+没有明确责任负责人或状态的文档，**不得**被视为已批准契约。
 
-## 3. Required behavioral content
+## 3. 必需的行为内容
 
-### 3.1 Interaction model
+### 3.1 交互模型
 
-Describe:
-- Which side initiates communication.
-- Whether the operation is command, query, event, notification, stream or artifact transfer.
-- Synchronous/asynchronous behavior.
-- Request/response or publish/subscribe lifecycle.
-- Whether the caller waits for completion or receives an operation/run identifier.
-- Whether the operation is accepted, completed or durably committed at each response point.
+描述：
 
-### 3.2 Transport and connection
+- 由哪一方发起通信。
+- 操作属于命令、查询、事件、通知、数据流还是制品传输。
+- 同步/异步行为。
+- 请求/响应或发布/订阅生命周期。
+- 调用方是等待操作完成，还是接收操作/运行 ID。
+- 在每个响应节点，操作处于已接收、已完成还是已持久提交状态。
 
-Specify exact:
-- Scheme, host/service discovery mechanism and base path (environment-specific values may be placeholders).
-- Method, route, RPC service/method, topic/subject, queue, webhook or process invocation shape.
-- Content types, serialization and character encoding.
-- Connection establishment, keep-alive, streaming framing and maximum payload size.
-- TLS requirements and certificate/service identity expectations where applicable.
-- Network failure and connection reset behavior.
+### 3.2 传输与连接
 
-Never commit secrets, production tokens, private keys or live credentials into protocol documents.
+精确说明：
 
-### 3.3 Data model and wire format
+- 方案、主机/服务发现机制和基础路径（特定环境的值可以使用占位符）。
+- 方法、路由、RPC 服务/方法、主题/目标、队列、Webhook 或进程调用形式。
+- 内容类型、序列化方式和字符编码。
+- 连接建立、保持活动、流式分帧和最大负载大小。
+- 适用时的 TLS 要求和证书/服务身份预期。
+- 网络故障和连接重置时的行为。
 
-For every request, response, event and nested object, specify:
-- Exact field name and wire type.
-- Required/optional/nullability rules.
-- Format, units, allowed values and constraints.
-- Default behavior (or explicitly state there is no default).
-- Unknown-field handling.
-- Enum evolution rules.
-- Timestamp format and timezone (prefer RFC 3339 UTC).
-- Identifier format, scope and uniqueness.
-- Maximum lengths, array sizes and payload limits.
-- Canonical examples and invalid examples.
+绝不得在协议文档中提交密钥、生产令牌、私钥或有效凭据。
 
-Do not use ambiguous types such as "object", "number" or "string" without describing the allowed shape and semantics.
+### 3.3 数据模型与线路格式
 
-### 3.4 Identity, authority and tenancy
+对每个请求、响应、事件和嵌套对象，说明：
 
-Specify:
-- Caller identity and service identity.
-- Human, service, agent and runner principal semantics where relevant.
-- Credential acquisition and rotation mechanism (never include credentials themselves).
-- Tenant, Team, Product, Project or workspace scope.
-- Which side authenticates and which side authorizes.
-- Whether the operation is read-only or mutating.
-- The authoritative owner of each referenced object.
-- Whether delegated authority is allowed and its exact bounds.
+- 精确字段名称和线路类型。
+- 必填/可选/可空规则。
+- 格式、单位、允许值和约束。
+- 默认行为（或明确说明不存在默认值）。
+- 未知字段的处理方式。
+- 枚举演进规则。
+- 时间戳格式和时区（优先使用 RFC 3339 UTC）。
+- 标识符格式、作用范围和唯一性。
+- 最大长度、数组大小和负载限制。
+- 规范示例和无效示例。
 
-A protocol must not imply that possession of an object ID grants permission to access or mutate it.
+不得使用“对象”“数字”或“字符串”等含糊类型，却不说明允许的数据结构和语义。
 
-### 3.5 Correlation and observability
+### 3.4 身份、权威性与租户
 
-Specify:
-- Request/correlation ID propagation.
-- Trace context propagation where supported.
-- Operation/Run/Attempt IDs and their relationship.
-- Required structured log fields.
-- Metrics and audit events.
-- Sensitive-data redaction rules.
-- How a support engineer can trace one request across services.
+说明：
 
-### 3.6 Errors and rejection semantics
+- 调用方身份和服务身份。
+- 相关情况下的人类、服务、智能体和运行器主体语义。
+- 凭据获取与轮换机制（绝不包含凭据本身）。
+- 租户、团队、产品、项目或工作区范围。
+- 哪一方负责身份认证，哪一方负责授权。
+- 操作是只读还是会修改状态。
+- 每个被引用对象的权威归属方。
+- 是否允许委派权限，以及其精确边界。
 
-Define a stable error envelope and enumerate errors:
-- Machine-readable code.
-- HTTP/RPC/transport status mapping.
-- Human-readable message rules.
-- Retryable vs non-retryable classification.
-- Whether the request may have taken effect.
-- Remediation/action for the caller.
-- Validation, authentication, authorization, conflict, not-found, rate-limit, timeout, dependency and internal failures.
+协议不得暗示仅凭对象 ID 就能获得访问或修改该对象的权限。
 
-Callers MUST NOT infer retry safety from a generic 5xx or timeout. The protocol must define how to determine whether an operation committed.
+### 3.5 关联与可观测性
 
-### 3.7 Timeout, retry, idempotency and deduplication
+说明：
 
-Specify:
-- Client connect/read/overall deadlines.
-- Server processing deadline.
-- Retryable conditions and backoff/jitter policy.
-- Maximum attempts and retry window.
-- Idempotency key format, scope, retention period and conflict behavior for commands.
-- Deduplication key and retention for events/messages.
-- At-least-once/at-most-once/effectively-once delivery claims and their exact limits.
-- Duplicate, delayed and out-of-order message handling.
-- Cancellation semantics and whether cancellation is best-effort or authoritative.
+- 请求 ID/关联 ID 的传播方式。
+- 支持时的追踪上下文传播方式。
+- 操作/运行/尝试 ID 及其相互关系。
+- 必需的结构化日志字段。
+- 指标和审计事件。
+- 敏感数据脱敏规则。
+- 支持工程师如何跨服务追踪单个请求。
 
-Never claim exactly-once delivery without a precise end-to-end guarantee and evidence.
+### 3.6 错误与拒绝语义
 
-### 3.8 Ordering and lifecycle
+定义稳定的错误封装结构，并枚举错误：
 
-For stateful protocols, specify:
-- State machine and allowed transitions.
-- Which side owns the state.
-- Version/sequence number semantics.
-- Optimistic concurrency or compare-and-set behavior if used.
-- Event ordering scope and ordering key.
-- Out-of-order and stale message behavior.
-- Terminal states and whether reopening/replay is allowed.
+- 机器可读错误码。
+- HTTP/RPC/传输状态映射。
+- 面向人类的消息规则。
+- 可重试/不可重试分类。
+- 请求是否可能已经生效。
+- 调用方应采取的补救/操作。
+- 验证、身份认证、授权、冲突、未找到、速率限制、超时、依赖项和内部故障。
 
-### 3.9 Versioning and compatibility
+调用方**不得**仅凭通用 5xx 或超时推断重试是否安全。协议必须定义如何判断操作是否已经提交。
 
-Specify:
-- Protocol version location (path, header, media type, schema version or envelope field).
-- Backward/forward compatibility rules.
-- Additive field policy and unknown-field behavior.
-- Breaking-change definition.
-- Deprecation notice and minimum support window.
-- Consumer migration and dual-version operation if needed.
-- Rollback compatibility.
+### 3.7 超时、重试、幂等性与去重
 
-### 3.10 Security, privacy and resource controls
+说明：
 
-Specify only the security properties required by the protocol itself:
-- Transport protection and service identity.
-- Authorization boundary and least-privilege scope.
-- Data classification and redaction.
-- Payload, rate and concurrency limits where applicable.
-- Replay protection and signature verification where applicable.
-- Audit requirements.
+- 客户端连接/读取/整体截止时间。
+- 服务端处理截止时间。
+- 可重试条件及退避/抖动策略。
+- 最大尝试次数和重试时间窗口。
+- 命令的幂等键格式、作用范围、保留期限和冲突行为。
+- 事件/消息的去重键和保留期限。
+- 至少一次、至多一次或效果上恰好一次的投递声明及其精确限制。
+- 重复、延迟和乱序消息的处理方式。
+- 取消语义，以及取消属于尽力而为还是权威操作。
 
-This standard does not reinstate a separate security/concurrency audit as a universal project gate; it requires the protocol to describe the semantics its own behavior depends on.
+除非存在精确的端到端保证及证据，否则绝不得声称实现了恰好一次投递。
 
-### 3.11 Examples and conformance
+### 3.8 顺序与生命周期
 
-Every Active protocol MUST include:
-- Complete happy-path exchange.
-- At least one validation/rejection example.
-- At least one timeout/duplicate/retry example where applicable.
-- Event or streaming examples where applicable.
-- A conformance checklist.
-- Test vectors or executable consumer/provider contract tests.
-- Compatibility tests for supported versions.
+对于有状态协议，说明：
 
-Examples must be internally consistent with the schema and field constraints.
+- 状态机和允许的状态转换。
+- 哪一方拥有状态。
+- 版本/序列号语义。
+- 使用时的乐观并发控制或比较并交换行为。
+- 事件顺序的作用范围和排序键。
+- 乱序和过期消息的处理方式。
+- 终态，以及是否允许重新打开/重放。
 
-## 4. Transport-specific minimums
+### 3.9 版本与兼容性
+
+说明：
+
+- 协议版本的位置（路径、请求头、媒体类型、模式版本或封装字段）。
+- 向后/向前兼容规则。
+- 新增字段策略和未知字段处理方式。
+- 破坏性变更的定义。
+- 弃用通知和最低支持期限。
+- 必要时的消费者迁移和双版本运行方式。
+- 回滚兼容性。
+
+### 3.10 安全、隐私与资源控制
+
+仅说明协议本身所需的安全属性：
+
+- 传输保护和服务身份。
+- 授权边界和最小权限范围。
+- 数据分类和脱敏。
+- 适用时的负载、速率和并发限制。
+- 适用时的重放保护和签名验证。
+- 审计要求。
+
+本标准不会将独立的安全/并发审计重新设定为全项目通用门禁；本标准要求协议描述其自身行为所依赖的语义。
+
+### 3.11 示例与一致性
+
+每个已启用协议都**必须**包含：
+
+- 完整的成功路径交互。
+- 至少一个验证失败/拒绝示例。
+- 适用时至少一个超时/重复/重试示例。
+- 适用时的事件或流式传输示例。
+- 一致性检查清单。
+- 测试向量或可执行的消费者/提供方契约测试。
+- 对受支持版本的兼容性测试。
+
+示例必须与模式和字段约束保持内部一致。
+
+## 4. 各传输方式的最低要求
 
 ### HTTP/REST
-Document method/path, headers, query/path parameters, body schema, status codes, response schema, pagination, conditional requests, rate limits and idempotency.
+
+记录方法/路径、请求头、查询/路径参数、请求体模式、状态码、响应模式、分页、条件请求、速率限制和幂等性。
 
 ### RPC
-Document service/method, request/response messages, deadlines, metadata, status mapping, streaming direction and schema compatibility.
 
-### Events/message bus
-Document topic/subject, envelope, producer, consumer group, partition/order key, delivery guarantee, ack/nack, retry, dead-letter policy, replay, retention and schema evolution.
+记录服务/方法、请求/响应消息、截止时间、元数据、状态映射、流式传输方向和模式兼容性。
 
-### Webhooks
-Document event subscription, signing, timestamp/replay window, delivery retries, response/ack deadline, duplicate handling and secret rotation procedure.
+### 事件/消息总线
 
-### MCP/tool interfaces
-Document server identity, tool name, exact input/output schema, principal propagation, side effects, error behavior, timeout, cancellation, version compatibility and whether tool calls mutate external state.
+记录主题/目标、封装结构、生产方、消费者组、分区/排序键、投递保证、确认/拒绝、重试、死信策略、重放、保留期限和模式演进。
 
-### CLI/process/file handoff
-Document executable identity/version, arguments, environment variables, stdin/stdout/stderr contract, exit codes, working directory, artifact naming/schema, atomicity, file ownership, cleanup, timeout and cancellation.
+### Webhook
 
-### Streaming
-Document framing, message types, heartbeat, backpressure, reconnect/resume cursor, terminal marker, partial-result behavior and cancellation.
+记录事件订阅、签名、时间戳/重放窗口、投递重试、响应/确认截止时间、重复处理和密钥轮换流程。
 
-## 5. Protocol ownership and change process
+### MCP/工具接口
 
-- Provider owns the semantics of the provided operation, event or resource.
-- Consumers own their local interpretation and may raise compatibility requirements.
-- Cross-domain relationships have one explicitly named relationship owner; protocol transport does not transfer domain ownership.
-- Changes are proposed through a protocol change record with rationale, affected consumers, compatibility analysis, rollout and rollback.
-- Provider and affected consumers review breaking changes before activation.
-- Implementation PRs reference the Protocol ID and exact protocol version.
-- If implementation and specification disagree, record the discrepancy; do not silently treat code as a new approved protocol.
+记录服务器身份、工具名称、精确输入/输出模式、主体传播、副作用、错误行为、超时、取消、版本兼容性，以及工具调用是否会修改外部状态。
 
-## 6. Repository-level rules
+### CLI/进程/文件交接
 
-Every Idevance repository MUST:
-1. Have a root `AGENTS.md`.
-2. Link to the canonical Idevance protocol registry.
-3. State that agents must inspect the registry and relevant protocol spec before implementing or reviewing any cross-program communication.
-4. Require protocol updates in the same change set when wire behavior changes.
-5. Link to the relevant Protocol ID from code comments, OpenAPI/protobuf/AsyncAPI files or package documentation where practical.
-6. Avoid maintaining an unlinked competing copy of the same contract.
-7. Include local machine-readable schemas and generated clients/servers in the owning implementation repository, while keeping the canonical behavioral contract discoverable from the registry.
+记录可执行文件身份/版本、参数、环境变量、标准输入/输出/错误流契约、退出码、工作目录、制品命名/模式、原子性、文件所有权、清理、超时和取消。
 
-## 7. Definition of ready
+### 流式传输
 
-A new cross-program integration is ready for implementation only when:
-- Protocol owner and consumers are named.
-- Request/response/event schema is defined.
-- Identity and object authority are defined.
-- Error, timeout, retry and idempotency behavior are defined where applicable.
-- Version and compatibility policy is defined.
-- Conformance examples/tests are defined.
-- Required approvals and implementation authorization are recorded.
+记录分帧方式、消息类型、心跳、背压、重连/恢复游标、终止标记、部分结果行为和取消。
 
-If any required item is unknown, mark it TBD and keep the protocol Draft/Proposed. Do not fill gaps with assumptions.
+## 5. 协议所有权与变更流程
+
+- 提供方拥有其所提供操作、事件或资源的语义定义权。
+- 消费方负责本地解释，并可以提出兼容性要求。
+- 跨领域关系必须有一名明确指定的关系负责人；协议传输不会转移领域所有权。
+- 变更必须通过协议变更记录提出，并说明理由、受影响的消费者、兼容性分析、发布和回滚方案。
+- 破坏性变更在启用之前，必须由提供方和受影响的消费者审查。
+- 实现 PR 必须引用协议 ID 和精确协议版本。
+- 如果实现与规范不一致，应记录差异；不得悄悄将代码视为新的已批准协议。
+
+## 6. 仓库级规则
+
+每个 Idevance 仓库都**必须**：
+
+1. 在根目录维护 `AGENTS.md`。
+2. 链接到 Idevance 规范协议注册表。
+3. 声明智能体在实施或评审任何跨程序通信之前，必须检查注册表和相关协议规范。
+4. 要求线路行为发生变化时，在同一变更集中更新协议。
+5. 在可行时，从代码注释、OpenAPI/protobuf/AsyncAPI 文件或包文档链接到相关协议 ID。
+6. 避免维护未链接的、相互竞争的同一契约副本。
+7. 在负责该实现的仓库中包含本地机器可读模式及生成的客户端/服务器，同时确保可从注册表发现规范行为契约。
+
+## 7. 具备实施条件的定义
+
+新的跨程序集成只有在满足以下条件后，才具备实施条件：
+
+- 已指定协议负责人和消费者。
+- 已定义请求/响应/事件模式。
+- 已定义身份和对象权威性。
+- 已在适用情况下定义错误、超时、重试和幂等行为。
+- 已定义版本和兼容性策略。
+- 已定义一致性示例/测试。
+- 已记录必要审批和实施授权。
+
+如果任何必需项仍未知，应标记为 TBD，并保持协议处于草稿/提议状态。不得用假设填补缺口。
