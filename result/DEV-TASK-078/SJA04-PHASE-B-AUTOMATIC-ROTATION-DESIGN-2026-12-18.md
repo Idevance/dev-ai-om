@@ -211,3 +211,47 @@ Production deployment and production activation each require separate authorizat
 ### Execution log
 
 - 2026-12-18: Owner approved the distinction between mandatory Phase C Mock/Fake automated testing and deferred Phase E real-environment integration verification; documentation update only. No implementation, test execution, credential operation or deployment was authorized.
+
+
+## 11. Phase B capability evidence recheck (2026-12-18)
+
+A bounded read-only recheck was performed against `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`, the current Token Service OpenAPI contract, the central protocol record, and indexed Idevance repository evidence.
+
+### Verified contract facts
+
+- `POST /admin/bootstrap-tokens/{owner}/rotate` requires Bearer authentication. Its only declared parameter is optional `grace_period_sec`; it declares no request body, idempotency key, operation ID, or operation-result lookup. The response returns the replacement plaintext once.
+- The route documents 401 for a missing/invalid Service JWT and 403 when the caller is not in `TOKEN_SERVICE_BOOTSTRAP_TOKEN_ADMINS`.
+- Central protocol `IVP-LMMS-TOKEN-001` records the route but remains an existing OpenAPI contract with central behavior review pending. No durable idempotency contract is defined there.
+- Therefore, the existing API contract cannot make a lost successful response safely retryable. A new/changed provider contract and durable state semantics are required for unattended automation.
+
+### Capability search and evidence limits
+
+A targeted GitHub code-search recheck searched Idevance repositories for workload identity/SPIFFE, Vault/External Secrets/secret-manager adapters, operation-ID rotation, and runtime secret watch/reload. No indexed matches were returned. Importantly, the same search integration returned no results for broad `bootstrap` and `secret` queries in `Idevance/infra`; absence of search results is consequently a tooling/index-coverage limitation and **must not be represented as proof of platform nonexistence**.
+
+The adjacent `Idevance/ai-pm` indexed source/configuration references show `AI_PM_SECRET_KEY` supplied through environment configuration and used to derive an application encryption key. This is not evidence of a reusable platform Secret Manager or workload identity, and says nothing definitive about separately operated test-server infrastructure.
+
+### Capability verdict
+
+| Required capability | Evidence status | Design impact |
+|---|---|---|
+| Independent control-plane/workload identity | **UNVERIFIED** | M2 authority is not implementation-ready. |
+| Owner-scoped authority for only the two target owners | **NOT ESTABLISHED** by current rotate contract | Do not broaden consumer privileges or the bootstrap-admin allowlist. |
+| Approved Secret Manager and delivery channel | **UNVERIFIED** | Cannot approve secret publication or runtime adoption. |
+| Durable idempotent rotation result | **NOT PRESENT** in current OpenAPI contract | Provider contract/design change required before unattended retry. |
+| Consumer hot reload/adoption | **UNVERIFIED** by available deployment evidence | Actual process-level adoption remains a real-environment gate. |
+
+M2 remains the leading **conditional candidate**, not an accepted implementation design. M1 operator-driven break-glass remains a fallback and does not meet the selected automatic-rotation objective.
+
+### Idempotency candidate for Owner decision
+
+A promising design to evaluate is: the independent controller generates a high-entropy replacement, writes it to the versioned secret destination, then asks Token Service to atomically activate the digest under a durable operation ID. This avoids requiring Token Service to retain/replay one-time plaintext after a lost response. It still requires a new/changed provider contract, a proven Secret Manager, and explicit handling of orphaned unpublished/unused versions. It is not selected or approved by this recheck.
+
+### Required inputs before Phase C
+
+1. Test-server orchestrator/host and the independent control-plane principal, including issuer, trust root, subject mapping and credential lifecycle.
+2. Approved Secret Manager, owner-scoped access policy, versioning/audit, delivery path and consumer reload mechanism.
+3. Owner decision on the idempotent provider contract (controller-generated secret + digest activation, or another fully specified durable operation-result design).
+4. Owner approval of the exact initial owner scope (`iam-service`, `notification-service`), grace duration, retry ceiling and cooldown.
+5. Protocol registration/review for any new cross-process contract under `IVP-LMMS-TOKEN-001`.
+
+**Disposition:** Phase C remains blocked pending the evidence and Owner decisions above. This recheck is documentation-only; no live host, secret store, credential or production environment was accessed, and no implementation was authorized.
