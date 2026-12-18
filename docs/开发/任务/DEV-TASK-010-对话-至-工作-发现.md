@@ -16,7 +16,7 @@ Establish an evidence-based map of existing AI-PM capabilities relevant to Conve
 
 ## Scope
 
-- Inspect relevant domain models, application services, API/MCP surfaces, persistence, frontend flows and docs.
+- Inspect relevant domain models, application services, API/MCP surfaces, persistence, frontend flows and result.
 - Trace current relationships and lifecycle transitions among Conversation, Goal, Requirement, Work Item, Task and Decision/ADR.
 - Identify existing extraction, proposal, confirmation, deduplication, source provenance and approval gates.
 - Record concrete code/doc references and tests.
@@ -31,7 +31,7 @@ Establish an evidence-based map of existing AI-PM capabilities relevant to Conve
 
 1. Read root AGENTS.md and current development/product/architecture guidance.
 2. Locate the relevant domain objects and trace their write/read paths.
-3. Inspect tests and existing docs for lifecycle/authorization evidence.
+3. Inspect tests and existing result for lifecycle/authorization evidence.
 4. Build a capability matrix: implemented, partial, documented-only, absent, unknown.
 5. Identify contradictions, risks and questions; recommend bounded design follow-up.
 
@@ -45,7 +45,7 @@ Establish an evidence-based map of existing AI-PM capabilities relevant to Conve
 
 ## Deliverables
 
-- Discovery report under docs/dev/reports/ or docs/dev/evidence/ (location to be confirmed before writing).
+- Discovery report under result/开发/报告/ or result/开发/证据/ (location to be confirmed before writing).
 - Source references, unresolved questions and design recommendations.
 - Execution/delivery report using the Harness Task Dispatch Contract.
 

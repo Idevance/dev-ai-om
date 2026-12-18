@@ -3,13 +3,13 @@
 - Status: **In Review**
 - Authorization: **Authorized** — documentation-only remediation and migration; no product/runtime implementation, merge or deployment
 - Last Updated: `2026-12-09`
-- Execution Links: [ai-pm PR #40](https://github.com/Idevance/ai-pm/pull/40); [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md)
+- Execution Links: [ai-pm PR #40](https://github.com/Idevance/ai-pm/pull/40); [Harness Task Dispatch Contract](../规范/执行框架-task-dispatch-契约.md)
 - Goal: DEV-GOAL-001
 - Task Type: DOCUMENTATION
 - Owner: AI Project Manager
 - Historical implementation repository: https://github.com/luqizheng/ai-pm
 - Canonical development-management repository: https://github.com/luqizheng/dev-ai-om
-- Branch: `docs/harness-task-dispatch-contract`
+- Branch: `result/harness-task-dispatch-contract`
 - Base: PR #40 head `19529bed0b5b4146e0b9200900b53744d808d164`
 - Related PR: [#40](https://github.com/luqizheng/ai-pm/pull/40)
 - Related review: DEV-TASK-009 independent review, conclusion `APPROVED_WITH_FOLLOW_UP`
@@ -20,14 +20,14 @@ Resolve the independent review findings F-01 through F-06 for the Harness Task D
 
 ## Inputs and Context
 
-- [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md)
-- [DEV-TASK-008](DEV-TASK-008-harness-task-dispatch-contract.md)
+- [Harness Task Dispatch Contract](../规范/执行框架-task-dispatch-契约.md)
+- [DEV-TASK-008](DEV-TASK-008-执行框架-task-dispatch-契约.md)
 - [Task index](README.md)
 - [Development documentation index](../README.md)
 - Independent review report supplied for DEV-TASK-009 on 2026-12-07.
 - DEV-TASK-007 source records in PR #38:
-  - [Task record](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/tasks/DEV-TASK-007-sem-submit-claim-race-validation.md)
-  - [Evidence report](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md)
+  - [Task record](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/result/开发/任务/DEV-TASK-007-sem-提交-声明-竞争-validation.md)
+  - [Evidence report](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/result/开发/报告/DEV-TASK-007-sem-提交-声明-竞争-2026-12-07.md)
 
 The review found no P0/P1 issues and concluded `APPROVED_WITH_FOLLOW_UP`. The standard body was assessed as sound; this Task addresses documentation consistency, completeness and provenance.
 
@@ -65,7 +65,7 @@ The project owner approved continuing the previously proposed remediation workfl
 ## Allowed Operations
 
 - Read repository documents and PR metadata.
-- Modify only the in-scope Markdown files under `docs/dev/` on the existing PR #40 branch.
+- Modify only the in-scope Markdown files under `result/开发/` on the existing PR #40 branch.
 - Commit and push the documentation remediation to the existing PR branch.
 - Request or prepare an independent review after changes are complete.
 
@@ -117,7 +117,7 @@ Stop and request human direction if the existing PR branch has moved unexpectedl
 - 2026-12-07: Created as the bounded remediation Task following DEV-TASK-009 `APPROVED_WITH_FOLLOW_UP`.
 - 2026-12-07: Applied F-01–F-06 remediations on the existing PR #40 branch; clarified DEV-TASK-007 provenance in DEV-TASK-008 and added this Task record.
 - 2026-12-07: Final documentation HEAD: `2e49fa125699011c8af677544aa333b94c087adf`.
-- 2026-12-07: Compare against master `1efa1822ed5d886ec256ebcc72da36d712efa2e7`: 11 commits ahead, 0 behind; changed files remain limited to five `docs/dev/**` Markdown files.
+- 2026-12-07: Compare against master `1efa1822ed5d886ec256ebcc72da36d712efa2e7`: 11 commits ahead, 0 behind; changed files remain limited to five `result/开发/**` Markdown files.
 - 2026-12-07: Structural checks: contract fenced-code count 2 (balanced); explicit risk/impact/reversibility present; §5 template identified as satisfying §2.1–§2.10 and contains the §2.9 report fields; DEV-TASK-007 Task and report source files fetched successfully from PR #38's source branch.
 - 2026-12-07: No pull_request workflow runs were returned for the final HEAD; CI remains pending/not evidenced. Markdown lint was not run.
 - 2026-12-07: PR #40 remains OPEN / Draft / unmerged. Fresh independent review is the next gate; merge and standard activation remain unauthorized.

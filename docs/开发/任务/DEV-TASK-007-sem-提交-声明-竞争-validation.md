@@ -5,13 +5,13 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — test-only validation in `crates/pm-application/tests/sem_dispatch.rs`; no production code, schema, migration, protocol, merge, deployment or release changes
 - Last Updated: `2026-12-09`
-- Execution Links: [test implementation commit](https://github.com/Idevance/ai-pm/commit/fe12f6737cefabb588a36a17e88ff015d8706c2b); [validation evidence report](../reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md)
+- Execution Links: [test implementation commit](https://github.com/Idevance/ai-pm/commit/fe12f6737cefabb588a36a17e88ff015d8706c2b); [validation evidence report](../报告/DEV-TASK-007-sem-提交-声明-竞争-2026-12-07.md)
 - Priority: P1
 - Created: 2026-12-07
 - Base: `master @ 1efa1822ed5d886ec256ebcc72da36d712efa2e7`
 - Execution mode: AI-led, test-only
 - Agent Role: AI Project Manager / Validator
-- Evidence report: `docs/dev/reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md`
+- Evidence report: `result/开发/报告/DEV-TASK-007-sem-提交-声明-竞争-2026-12-07.md`
 
 ## Objective
 

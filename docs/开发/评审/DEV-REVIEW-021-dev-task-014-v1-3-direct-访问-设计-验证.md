@@ -3,7 +3,7 @@
 - Date: 2026-12-12
 - Review type: Direct-access coordinating review of design remediation
 - Reviewer qualification: Coordinating assistant; **not independent sign-off**.
-- Target: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md`
+- Target: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.3.md`
 - Exact reviewed blob: `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`
 - Prior report: DEV-REVIEW-020, V1.2 direct-access review, CHANGES_REQUIRED
 - Verdict: **PASS — bounded design-text remediation only**

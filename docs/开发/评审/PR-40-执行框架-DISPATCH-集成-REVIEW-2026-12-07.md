@@ -2,12 +2,12 @@
 
 - Review date: 2026-12-07
 - Source repository: [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm)
-- Source PR: [#40 — docs: establish Harness Task dispatch contract](https://github.com/luqizheng/ai-pm/pull/40)
+- Source PR: [#40 — result: establish Harness Task dispatch contract](https://github.com/luqizheng/ai-pm/pull/40)
 - Reviewed source HEAD: `30528fe039c7c1414b8a018dd6ad6717bd3b94b8`
 - Original PR base: `1efa1822ed5d886ec256ebcc72da36d712efa2e7`
 - Current ai-pm master at review: `cfb75f644133ad30f137cf4ea00bd1893d0e25b1`
 - Target repository / integration PR: [dev-ai-om#1](https://github.com/luqizheng/dev-ai-om/pull/1)
-- Scope: five Markdown files under `docs/dev/` only
+- Scope: five Markdown files under `result/开发/` only
 
 ## Executive conclusion
 
@@ -37,11 +37,11 @@
 
 ### F-06 — Task index ordering
 
-**PASS AFTER RESTRUCTURE.** The migrated Task Register is explicitly sorted by numeric Task ID. The source PR's `DEV-TASK-010` remediation filename conflicted with the already assigned `DEV-TASK-010-conversation-to-work-discovery.md` in current ai-pm master. The remediation record is therefore renamed and renumbered to `DEV-TASK-017` in the target repository. The existing Conversation-to-Work DEV-TASK-010 is preserved unchanged.
+**PASS AFTER RESTRUCTURE.** The migrated Task Register is explicitly sorted by numeric Task ID. The source PR's `DEV-TASK-010` remediation filename conflicted with the already assigned `DEV-TASK-010-对话-至-工作-发现.md` in current ai-pm master. The remediation record is therefore renamed and renumbered to `DEV-TASK-017` in the target repository. The existing Conversation-to-Work DEV-TASK-010 is preserved unchanged.
 
 ### F-07 — Source branch is stale relative to current ai-pm master
 
-**RESOLVED BY MIGRATION ROUTE; SOURCE PR NOT MERGED.** Source PR #40 was based on `1efa1822...`; current ai-pm master is `cfb75f64...`. The comparison shows the branch and current master have diverged (12 source commits ahead and 11 current-master commits ahead). A direct merge into ai-pm would require reconciling the later Task Register and related development records. Because `docs/dev/` is being moved to dev-ai-om, the five source files are integrated into dev-ai-om PR #1 instead of merging the stale source branch into ai-pm.
+**RESOLVED BY MIGRATION ROUTE; SOURCE PR NOT MERGED.** Source PR #40 was based on `1efa1822...`; current ai-pm master is `cfb75f64...`. The comparison shows the branch and current master have diverged (12 source commits ahead and 11 current-master commits ahead). A direct merge into ai-pm would require reconciling the later Task Register and related development records. Because `result/开发/` is being moved to dev-ai-om, the five source files are integrated into dev-ai-om PR #1 instead of merging the stale source branch into ai-pm.
 
 ### F-08 — CI and independent review evidence
 

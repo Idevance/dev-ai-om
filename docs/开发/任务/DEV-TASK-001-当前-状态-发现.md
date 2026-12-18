@@ -5,11 +5,11 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — read-only discovery, analysis and documentation under DEV-GOAL-001; no implementation, merge, deployment or production operations
 - Last Updated: `2026-12-09`
-- Execution Links: [DEV-GOAL-001 evidence report](../reports/DEV-GOAL-001-current-state-discovery-2026-12-06.md); current cross-repository evidence and source anchors are recorded in the linked reports
+- Execution Links: [DEV-GOAL-001 evidence report](../报告/DEV-目标-001-当前-状态-发现-2026-12-06.md); current cross-repository evidence and source anchors are recorded in the linked reports
 - Priority: P0 (planning prerequisite; not a product-severity classification)
 - Created: 2026-12-06
 - Execution mode: AI-led discovery; no specialist implementation Agent assigned
-- Evidence report: `docs/dev/reports/DEV-GOAL-001-current-state-discovery-2026-12-06.md`
+- Evidence report: `result/开发/报告/DEV-目标-001-当前-状态-发现-2026-12-06.md`
 
 ## Objective
 
@@ -34,11 +34,11 @@
 
 ## Inputs
 
-- `docs/dev/projects/` 中登记的五个关联 Project：SEM、Runner（Windows/Linux 两仓）、Artifact、LMMS、MCP（共六个 GitHub 仓库）。
+- `result/开发/项目/` 中登记的五个关联 Project：SEM、Runner（Windows/Linux 两仓）、Artifact、LMMS、MCP（共六个 GitHub 仓库）。
 
 - `master` 当前基线及正式文档索引、AGENTS.md、plan.md。
 - 当前 Open PR 元数据、PR 描述、CI workflow run 和 commit status。
-- `docs/dev/operating-model.md`、DEV-GOAL-001。
+- `result/开发/operating-model.md`、DEV-GOAL-001。
 - 已有架构决策、审计和验收材料。
 - 必要时核对 SEM、Runner、MCP、Artifact、LMMS 等相关仓库的当前默认分支。
 
@@ -79,7 +79,7 @@
 ### 2026-12-06 — Initial GitHub and documentation discovery
 - Confirmed repository metadata and default branch.
 - Listed all 13 Open PRs.
-- Read root AGENTS.md, docs/README.md and plan.md on master.
+- Read root AGENTS.md, result/README.md and plan.md on master.
 - Read DEV-GOAL-001 operating records from the PR #37 branch.
 - Inspected PR descriptions for #21–#37, with deeper review of #29, #24–#27 and #32–#34.
 - Queried workflow runs and commit statuses for a subset of PR heads; detailed results are in the evidence report.
@@ -88,7 +88,7 @@
 - Cross-repository runtime, code-level test reproduction, fresh-clone build and deployed environment inspection remain outstanding.
 
 ### 2026-12-07 — Master baseline reset and race revalidation
-- PR #37 is now merged; the self-managed development operating model and docs/dev records are part of master.
+- PR #37 is now merged; the self-managed development operating model and result/开发 records are part of master.
 - Current execution baseline: master @ 1efa1822ed5d886ec256ebcc72da36d712efa2e7. The original baseline commit above remains the historical Goal-start snapshot.
 - Re-read current master SEM dispatch and claim source. Confirmed the submit/claim race window: sem_request_id is committed before network submit; executor_kind='sem' is only set after acceptance; Model A and Model B claim SQL filter executor_kind but do not reserve rows with non-NULL sem_request_id.
 - Created proposed DEV-TASK-007 for deterministic test-only reproduction. It requires explicit human authorization before test-source changes; no production code changed.
@@ -99,7 +99,7 @@
 - Confirmed Windows/Linux identity R2 branches are not merged and neither Runner has a Data Channel client; host/daemon wiring remains incomplete.
 - Identified and revalidated a P1 race mechanism in AI-PM master: sem_request_id is committed before SEM submit, but Model A/B claim filters only executor_kind and do not exclude non-NULL sem_request_id. Source-level interleaving is confirmed; deterministic integration reproduction remains pending in DEV-TASK-007.
 - Created read-only task contracts DEV-TASK-004..006 so every linked-project task index entry resolves to an actual file.
-- See DEV-TASK-002 and DEV-TASK-003 reports plus linked-projects-integration-landscape-2026-12-07.md.
+- See DEV-TASK-002 and DEV-TASK-003 reports plus linked-项目-集成-landscape-2026-12-07.md.
 
 ## Completion
 
@@ -115,7 +115,7 @@ Do not mark complete until the deliverables and acceptance criteria above are me
 ### 2026-12-08 — M0 ecosystem baseline refresh
 - Rechecked the current default-branch anchors for AI-PM, SEM, Artifact Service, Linux Runner, Windows Runner, SMARK-MCP and LMMS; all seven implementation anchors remain unchanged from the 2026-12-08 Ecosystem Baseline V1.0. Confirmed the Windows repository's canonical name is `smark-window-runner`.
 - Rechecked `dev-ai-om/main` after PR #12; current HEAD is `b09dd8c4fbfdfafc5085c931c7caab04edde93c7`.
-- Reconciled current Open/Draft PR inventories across the seven implementation repositories and dev-ai-om; captured selected exact PR heads, workflow results and review states in [M0 Baseline Refresh — 2026-12-08](../reports/M0-baseline-refresh-2026-12-08.md).
+- Reconciled current Open/Draft PR inventories across the seven implementation repositories and dev-ai-om; captured selected exact PR heads, workflow results and review states in [M0 Baseline Refresh — 2026-12-08](../报告/M0-基线-refresh-2026-12-08.md).
 - Key blockers: AI-PM PR #48 exact-head PA-08 failed on private Kellnr registry access/public-registry portability; SEM PR #28 remains Draft/unmerged despite successful exact-head CI and documented R3 review PASS; Artifact PR #34 is green but Draft with COMMENTED (not APPROVED) review disposition; SMARK-MCP PR #10 is a readiness shell only.
 - DEV-TASK-001–006 remain Active. This refresh does not satisfy their full acceptance criteria or close M0; no new executable Task or Milestone activation is created.
 - Read-only scope preserved: no implementation repositories, PR lifecycle states, permissions, secrets, releases or deployments were changed.

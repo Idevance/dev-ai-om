@@ -3,12 +3,12 @@
 - Status: **In Review**
 - Authorization: **Authorized** — documentation-standard authoring and migration only; no product/runtime implementation, PR merge, deployment or release
 - Last Updated: `2026-12-09`
-- Execution Links: [Harness Task Dispatch Contract](../standards/harness-task-dispatch-contract.md); [source implementation PR #40](https://github.com/Idevance/ai-pm/pull/40); historical migration provenance is recorded below
+- Execution Links: [Harness Task Dispatch Contract](../规范/执行框架-task-dispatch-契约.md); [source implementation PR #40](https://github.com/Idevance/ai-pm/pull/40); historical migration provenance is recorded below
 - Goal: DEV-GOAL-001
 - Task Type: DOCUMENTATION
 - Owner: AI Project Manager (documentation coordination)
 - Target repository: https://github.com/luqizheng/ai-pm
-- Branch: `docs/harness-task-dispatch-contract`
+- Branch: `result/harness-task-dispatch-contract`
 - Base: `master` @ `1efa1822ed5d886ec256ebcc72da36d712efa2e7`
 
 ## Objective
@@ -24,9 +24,9 @@
 ## Scope
 
 ### In scope
-- 新增 `docs/dev/standards/harness-task-dispatch-contract.md`。
-- 在 `docs/dev/README.md` 登记 standards 目录职责。
-- 在 `docs/dev/tasks/README.md` 登记本 Task。
+- 新增 `result/开发/规范/执行框架-task-dispatch-契约.md`。
+- 在 `result/开发/README.md` 登记 standards 目录职责。
+- 在 `result/开发/任务/README.md` 登记本 Task。
 - 明确 Harness 执行、AI-PM 管理/协调、独立 Reviewer 验收及人类审批之间的责任边界。
 - 提供跨 Task Type 可复用的标准模板。
 
@@ -40,9 +40,9 @@
 ## Inputs and Constraints
 
 - `AGENTS.md`，尤其是 AI-PM 外部 Agent 调度定位及自身开发工作方式。
-- `docs/dev/README.md`
-- `docs/dev/operating-model.md`
-- `docs/dev/tasks/README.md`
+- `result/开发/README.md`
+- `result/开发/operating-model.md`
+- `result/开发/任务/README.md`
 - 项目负责人认可的 DEV-TASK-007 Harness Task 格式。
 
 本标准是开发管理实践规范，不代表完整 AI-PM Runtime 已经实现。Task 文件和派发提示词本身不能扩大授权；Harness 不得自行批准架构决策、权限提升或最终验收。
@@ -53,9 +53,9 @@
 
 ## Deliverables
 
-1. `docs/dev/standards/harness-task-dispatch-contract.md`
+1. `result/开发/规范/执行框架-task-dispatch-契约.md`
 2. 本 Task 执行记录。
-3. 更新 `docs/dev/README.md` 和 `docs/dev/tasks/README.md` 索引。
+3. 更新 `result/开发/README.md` 和 `result/开发/任务/README.md` 索引。
 
 ## Acceptance Criteria
 
@@ -65,14 +65,14 @@
 | B | 标准包含可复制的 Harness Dispatch Template | 检查模板完整性 |
 | C | 明确 Harness 不得自行扩大授权，执行报告不等于独立验收 | 检查责任和授权条款 |
 | D | 覆盖八类 Task Type 的差异化要求 | 检查 Tailoring by Task Type |
-| E | docs/dev 与 tasks 索引已更新 | 检查索引链接 |
+| E | result/开发 与 tasks 索引已更新 | 检查索引链接 |
 | F | 变更严格限于开发管理文档 | 检查 PR changed files |
 | G | Markdown 结构、链接和 diff 无明显问题 | Markdown/diff 检查及 Reviewer 检查 |
 
 ## Execution Plan
 
 1. 从当前 master 基线创建独立文档分支。
-2. 阅读并遵循根目录 AGENTS.md、docs/dev README 和 Operating Model。
+2. 阅读并遵循根目录 AGENTS.md、result/开发 README 和 Operating Model。
 3. 新增 Harness Task 派发标准与可复制模板。
 4. 更新开发管理目录说明和 Task 索引。
 5. 检查变更文件、链接、章节和授权措辞。
@@ -81,7 +81,7 @@
 ## Allowed Operations
 
 - 读取本仓库管理文档。
-- 在本 Task 指定的 docs/dev 文档范围内新增或更新 Markdown。
+- 在本 Task 指定的 result/开发 文档范围内新增或更新 Markdown。
 - 创建文档分支、提交文档变更并创建 PR。
 
 ## Prohibited Operations
@@ -98,14 +98,14 @@
 ## Delivery and Review
 
 - Deliverables are submitted through the documentation PR.
-- Independent Reviewer checks consistency with AGENTS.md and docs/dev/operating-model.md, scope compliance, completeness and clarity.
+- Independent Reviewer checks consistency with AGENTS.md and result/开发/operating-model.md, scope compliance, completeness and clarity.
 - Human retains final acceptance and any required approval.
 - This Task does not authorize merge; merge follows the repository's normal review/approval process.
 
 ## Execution Log
 
 - 2026-12-07: Created branch from master `1efa1822ed5d886ec256ebcc72da36d712efa2e7`.
-- 2026-12-07: Added the Harness Task Dispatch Contract and reusable template; updated docs/dev and Task indexes.
+- 2026-12-07: Added the Harness Task Dispatch Contract and reusable template; updated result/开发 and Task indexes.
 - 2026-12-07: Opened Draft PR [#40](https://github.com/luqizheng/ai-pm/pull/40); independent review pending.
 
 

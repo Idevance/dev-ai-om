@@ -15,7 +15,7 @@
 | WP-8 item | Result |
 |---|---|
 | WP-8.0 baseline & dependency audit | Complete; baseline unchanged; PR #62 intact; full lock-path inventory recorded ([WP8-LOCK-PATH-INVENTORY.md](WP8-LOCK-PATH-INVENTORY.md)) |
-| Critical dependency gate | **Triggered.** 5 of 6 failing tests require WP-3 physical artifacts that do not exist at this baseline; stopped per dispatch; migration proposal produced ([PROJC-IMPLEMENTS-WP3-PHYSICAL-MIGRATION-PROPOSAL-V1-PROPOSED-2026-12-16](../../docs/designs/PROJC-IMPLEMENTS-WP3-PHYSICAL-MIGRATION-PROPOSAL-V1-PROPOSED-2026-12-16.md)) |
+| Critical dependency gate | **Triggered.** 5 of 6 failing tests require WP-3 physical artifacts that do not exist at this baseline; stopped per dispatch; migration proposal produced ([PROJC-IMPLEMENTS-WP3-PHYSICAL-MIGRATION-PROPOSAL-V1-PROPOSED-2026-12-16](../../result/设计/PROJC-实现-WP3-物理-迁移-提案-V1-提议-2026-12-16.md)) |
 | WP-8.1 publication correction | **Partial:** PUB-12 (WP-5 §4.5 `confirmed_at` post-lock `clock_timestamp()`) implemented and verified; §4.1–§4.4 association barrier/eligibility blocked by the gate |
 | WP-8.2 proposal member-edit correction | **Blocked by the gate** (preflight requires persisted anchors); no workaround implemented |
 | WP-8.3 acceptance tests | WP-6 suite re-run unweakened: 13 run, **8 passed / 5 failed**; `pub12…` **PASS**; the 5 failures are exactly the gate-blocked set. Regression 28/28 + 15/15. CI tier-2 run [49723945012](https://github.com/Idevance/ai-pm/actions/runs/49723945012) completed `failure` exactly by design: 2,109 run, 2,104 passed, 5 failed — only the gate-blocked five; `pub12…` PASS in CI (shard 2) |
@@ -87,7 +87,7 @@ RC-1 and RC-3 are manifestations of the same underlying dependency (no persisted
 
 ## 6. Remaining dependencies (WP-8.5)
 
-1. **WP-3 physical implementation approval** — decisions D1–D5 in [WP-3 Physical Migration Proposal V1 (PROPOSED)](../../docs/designs/PROJC-IMPLEMENTS-WP3-PHYSICAL-MIGRATION-PROPOSAL-V1-PROPOSED-2026-12-16.md), including the WP-1 (`pcprod.*`) and WP-2 (typed resolver) prerequisite implementations.
+1. **WP-3 physical implementation approval** — decisions D1–D5 in [WP-3 Physical Migration Proposal V1 (PROPOSED)](../../result/设计/PROJC-实现-WP3-物理-迁移-提案-V1-提议-2026-12-16.md), including the WP-1 (`pcprod.*`) and WP-2 (typed resolver) prerequisite implementations.
 2. After WP-3: implement WP-5 §4.1–§4.4/§6/§8 (RC-1/RC-3), then re-run the full WP-6 suite to PASS all six, then reconfirm the mixed-transaction lock graph (the inventory §3 states the post-fix cycle-risk profile).
 3. **WP-7 readiness remains BLOCKED** — no readiness claim is made by this report; readiness requires all WP-6 tests passing, the complete lock-path inventory reconfirmed against the corrected baseline, and all release gates.
 

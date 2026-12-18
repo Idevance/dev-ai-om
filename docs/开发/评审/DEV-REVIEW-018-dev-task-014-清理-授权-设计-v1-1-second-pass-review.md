@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Review type: Adversarial second-pass architecture / data-safety review
-- Target: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.1.md`
+- Target: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.1.md`
 - Reviewed blob: `603866e8486b5463762c51a106b77b28fda967bc`
 - Prior review: DEV-REVIEW-017, verdict CHANGES_REQUIRED, target V1 blob `f199f84fd4805e16a9b28b253fb5e486e572e8ac`
 - Verdict: **CHANGES_REQUIRED**

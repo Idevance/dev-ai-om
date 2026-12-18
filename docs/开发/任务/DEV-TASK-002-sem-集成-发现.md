@@ -5,13 +5,13 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — read-only SEM/AI-PM/Runner discovery and documentation; no implementation, protocol freeze, merge, release or deployment
 - Last Updated: `2026-12-09`
-- Execution Links: [SEM integration evidence report](../reports/DEV-TASK-002-sem-integration-discovery-2026-12-07.md); [R3 independent review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md); related SEM PRs remain separately governed
+- Execution Links: [SEM integration evidence report](../报告/DEV-TASK-002-sem-集成-发现-2026-12-07.md); [R3 independent review](../../评审/SEM-数据-CHANNEL-R3-独立-REVIEW-2026-12-07.md); related SEM PRs remain separately governed
 - Priority: P0 (integration planning prerequisite; not a product-severity classification)
 - Created: 2026-12-07
 - Execution mode: AI-led, read-only investigation
 - Agent Role: AI Project Manager / AI Planner
 - Agent Instance: No specialist implementation Agent assigned
-- Evidence report: docs/dev/reports/DEV-TASK-002-sem-integration-discovery-2026-12-07.md
+- Evidence report: result/开发/报告/DEV-TASK-002-sem-集成-发现-2026-12-07.md
 
 ## Objective
 
@@ -119,7 +119,7 @@ The AI-PM capability audit confirms the following cross-repository state at the 
 - Mutual-key-rotation work in SEM/Linux/Windows feature/design branches has not landed on all three default branches.
 - The real process/delivery/exit/release loop remains unproven.
 
-Detailed cross-repository audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+Detailed cross-repository audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../能力/审计/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
 
 This reconciliation does not change this Task's read-only authorization. It does not authorize Data Channel implementation, protocol freeze, review approval, merge or deployment.
 
@@ -132,8 +132,8 @@ The 2026-12-07 investigation details above are retained as historical observatio
 - R3-01 Claim/Release lock-order/deadlock finding: PASS.
 - R3-02 per-Runner resource-report retention concurrency finding: PASS.
 - Exact-head CI run `47859635196`: SUCCESS; protocol contract validation run `47859635294`: SUCCESS.
-- Independent review addendum: [SEM Data Channel V1 R3 Independent Source Review](../../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
-- Implementation record: [DEV-TASK-023](DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md).
+- Independent review addendum: [SEM Data Channel V1 R3 Independent Source Review](../../评审/SEM-数据-CHANNEL-R3-独立-REVIEW-2026-12-07.md).
+- Implementation record: [DEV-TASK-023](DEV-TASK-023-sem-数据-channel-r3-concurrency-修复.md).
 
 Remaining gates: protocol Owner decisions (§14.2/§14.3), contract-validator coverage (§14.5), reconciliation boundary (§14.4), wire-freeze, PR merge authorization, and actual Linux/Windows Data Channel clients plus host/daemon wiring. No real Runner-to-Harness E2E is established.
 

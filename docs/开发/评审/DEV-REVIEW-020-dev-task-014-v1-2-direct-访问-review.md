@@ -3,7 +3,7 @@
 - Date: 2026-12-12
 - Review type: Direct GitHub read-only architecture / authorization / filesystem-safety review
 - Reviewer qualification: **Coordinating assistant review; not independent sign-off.** Per Owner direction, the repository was accessed directly without requesting a separate GitHub reviewer identity. This review must not be represented as an independent review.
-- Target: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.2.md`
+- Target: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.2.md`
 - Exact reviewed blob: `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`
 - Inputs: DEV-REVIEW-017 (V1) and DEV-REVIEW-018 (V1.1 second pass)
 - Verdict: **CHANGES_REQUIRED**

@@ -6,13 +6,13 @@
 - Authorization: **Authorized** — documentation-only normalization in `Idevance/dev-ai-om`; no source, database, PR lifecycle, merge, deployment or release actions
 - Last Updated: `2026-12-09`
 - Execution Links:
-  - Canonical Task directory: [docs/dev/tasks](https://github.com/Idevance/dev-ai-om/tree/main/docs/dev/tasks)
-  - Task register: [README.md](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/tasks/README.md)
-  - Operational board: [STATUS-BOARD.md](https://github.com/Idevance/dev-ai-om/blob/main/docs/dev/tasks/STATUS-BOARD.md)
+  - Canonical Task directory: [result/开发/任务](https://github.com/Idevance/dev-ai-om/tree/main/result/开发/任务)
+  - Task register: [README.md](https://github.com/Idevance/dev-ai-om/blob/main/result/开发/任务/README.md)
+  - Operational board: [状态-BOARD.md](https://github.com/Idevance/dev-ai-om/blob/main/result/开发/任务/状态-BOARD.md)
 
 ## 1. Objective
 
-Normalize existing Task records to the controlled lifecycle model introduced in `docs/dev/tasks/README.md`, remove contradictory current-state claims without erasing history, and make the register/board consistent read models.
+Normalize existing Task records to the controlled lifecycle model introduced in `result/开发/任务/README.md`, remove contradictory current-state claims without erasing history, and make the register/board consistent read models.
 
 ## 2. Scope
 
@@ -70,7 +70,7 @@ Owner instruction “好的，请继续” authorizes this bounded documentation
 - Kept inactive portfolio Tasks Proposed / Not Authorized; DEV-TASK-029 is Blocked / Suspended; completed SDK consolidation Tasks 024/025 remain Completed / Authorized.
 - Created [TASK-TEMPLATE.md](TASK-TEMPLATE.md), added lifecycle and Authorization transition rules to this README, registered DEV-TASK-022, and reconciled the Task Register.
 - Added a dated Status log to every registered Task that lacked one; existing status logs in DEV-TASK-030 and DEV-TASK-038 were retained. DEV-TASK-039's own duplicate status-log heading was consolidated.
-- Updated [STATUS-BOARD.md](STATUS-BOARD.md) with a distinct In Review queue. The board remains a concise operational view; individual Task files remain authoritative.
+- Updated [状态-BOARD.md](状态-BOARD.md) with a distinct In Review queue. The board remains a concise operational view; individual Task files remain authoritative.
 - DEV-TASK-009 and DEV-TASK-015 have references in historical records but no corresponding Task file was found in the current Task register/search results. No placeholder Task was invented. Confirm whether these IDs were intentionally retired or their records are stored elsewhere before further registration.
 
 ### 2026-12-09 — Remaining validation

@@ -2,7 +2,7 @@
 
 - Contract ID: `DEV-TASK-057-CONTRACT-V0.1`
 - Status: **DRAFT — prepared under bounded documentation authorization; NOT DISPATCHABLE**
-- Governing Task: [DEV-TASK-057](DEV-TASK-057-ws1-ai-pm-cleanup-authorization-authority.md)
+- Governing Task: [DEV-TASK-057](DEV-TASK-057-ws1-AI-PM-清理-授权-权威.md)
 - Prepared: 2026-12-14
 - Authorization authority: Idevance Owner
 - Preparation boundary: Task Contract text only. This document does not activate the Task or authorize implementation, tests, schema/API changes, dispatch, protocol freeze, host operations or cleanup.
@@ -37,13 +37,13 @@ Completion of this contract-preparation stage means only that a bounded draft ex
 
 ### 3.1 Authoritative sources
 
-1. `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md` — Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`.
-2. `docs/dev/plans/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md` — exact Owner-confirmed blob `e16dd37631edfba260c337c097b78c73672a7025`; interpret as V0.2 with conditions C-1…C-5 implemented by V0.3.
-3. `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md`.
-4. `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-5. `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`.
-6. `docs/dev/reviews/DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md`, especially §§7–8 and EA-1 / EA-2.
-7. `docs/dev/tasks/DEV-TASK-056-ws0-contract-ratification-closeout.md` and the current DEV-TASK-057 record.
+1. `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.3.1.md` — Owner-approved exact text blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`.
+2. `result/开发/计划/DEV-PLAN-007-WS0-unified-cross-repository-contract-candidate-v0.3.md` — exact Owner-confirmed blob `e16dd37631edfba260c337c097b78c73672a7025`; interpret as V0.2 with conditions C-1…C-5 implemented by V0.3.
+3. `result/开发/决策/DEV-决策-包-006-工作区-生命周期-与-清理.md`.
+4. `result/开发/决策/DEV-决策-包-007-ws0-负责人-解析.md`.
+5. `result/开发/计划/DEV-计划-007-WS0-跨-仓库-契约-证据-基线.md`.
+6. `result/DEV-TASK-056/DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md`, especially §§7–8 and EA-1 / EA-2.
+7. `result/开发/任务/DEV-TASK-056-ws0-contract-ratification-closeout.md` and the current DEV-TASK-057 record.
 8. Relevant AI-PM source paths and migrations identified in the governing Task; all must be re-pinned to current repository HEAD before any future dispatch.
 
 ### 3.2 Verified facts and constraints

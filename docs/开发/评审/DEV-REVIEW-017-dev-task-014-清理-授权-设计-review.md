@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12
 - Review type: Independent architecture / safety review
-- Target: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.md`
+- Target: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.md`
 - Reviewed blob: `f199f84fd4805e16a9b28b253fb5e486e572e8ac`
 - Related inputs: DEV-TASK-012 discovery; DEV-TASK-013 lifecycle design V1
 - Verdict: **CHANGES_REQUIRED**
@@ -99,7 +99,7 @@ The state list includes `Held`, `Revoked`, `Refused` and `CleanupFailed`, but th
 2. The separate lifecycles for process release and Workspace cleanup agree with DEV-TASK-013 and the Windows Runner PR #12 retention correction.
 3. Both proposals preserve one execution slot per Computer and reject fixed TTL / emergency deletion.
 4. DEV-TASK-013 remains In Review. Its resource identity, Worktree handoff and content-preservation choices are proposals, not ratified runtime contracts; DEV-TASK-014 must not silently treat them as approved.
-5. The Task Register includes DEV-TASK-014, but the current `docs/dev/tasks/STATUS-BOARD.md` omits it from the In Review table. This is a governance/read-model synchronization defect and should be corrected.
+5. The Task Register includes DEV-TASK-014, but the current `result/开发/任务/状态-BOARD.md` omits it from the In Review table. This is a governance/read-model synchronization defect and should be corrected.
 
 ## 4. Owner decisions still required
 

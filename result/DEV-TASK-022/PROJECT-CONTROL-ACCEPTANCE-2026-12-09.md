@@ -2,10 +2,10 @@
 
 - Record ID: `ACCEPT-DEV-TASK-022-2026-12-09`
 - Decision date: 2026-12-09
-- Task: [DEV-TASK-022](../../docs/dev/tasks/DEV-TASK-022-runner-evidence-ai-pm-cognition-integration-design.md)
+- Task: [DEV-TASK-022](../../result/开发/任务/DEV-TASK-022-运行器-证据-AI-PM-认知-集成-设计.md)
 - Submitted report: [Live Gate Refresh Execution Report](DEV-TASK-022-LIVE-GATE-REFRESH-EXECUTION-REPORT-2026-12-09.md)
-- Design candidate: [Runner Evidence → AI-PM Cognition Integration Design V1, §20](../../docs/designs/RUNNER-EVIDENCE-AI-PM-COGNITION-INTEGRATION-DESIGN-V1.md)
-- Reconciliation: [Review Finding Reconciliation and Owner Decision Register](../../docs/plans/DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md)
+- Design candidate: [Runner Evidence → AI-PM Cognition Integration Design V1, §20](../../result/设计/运行器-证据-AI-PM-认知-集成-设计-V1.md)
+- Reconciliation: [Review Finding Reconciliation and Owner Decision Register](../../result/计划/DEV-TASK-022-REVIEW-对账-与-负责人-决策-2026-12-09.md)
 - Accepted source baseline: `Idevance/dev-ai-om` `main` @ `161784bc11f8022d9a469f1ebb73a96fa7f8701e` (submitted seven-commit range)
 
 ## 1. Decision

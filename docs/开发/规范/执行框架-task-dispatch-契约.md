@@ -96,7 +96,7 @@ Every dispatched Task must carry a concrete verification baseline, not merely a 
 
 The baseline must identify:
 - **Source baseline:** target repository/system, branch/ref, exact base SHA or revision, PR/issue state, worktree expectation and execution environment.
-- **Behavior baseline:** current observed behavior, authoritative requirements/decisions/API or data contracts, invariants to preserve, and known defects/limitations.
+- **Behavior baseline:** current observed behavior, authoritative requirements/决策/API or data contracts, invariants to preserve, and known defects/limitations.
 - **Test baseline:** relevant existing tests, exact commands, last known results and CI run/status identifiers, required services/fixtures and environment assumptions.
 - **Coverage matrix:** applicable normal paths, error/failure paths, invalid inputs and boundaries, state transitions and stale/concurrent updates, permissions/security/authorization, API/integration compatibility, build/release/artifact checks, and documentation/configuration/migration checks where relevant. Every category must be marked Applicable or N/A with a reason.
 - **Exit criteria:** observable pass conditions and evidence required for every applicable coverage item; identify checks that are mandatory, optional or blocked.
@@ -272,7 +272,7 @@ The following is a concrete, copyable template that satisfies the minimum struct
 
 A dispatch is incomplete without a task-type-appropriate verification baseline. The coordinator must prepare and pin it before dispatch; the executor must verify it before work. Include:
 - source baseline (repository/system, branch/ref, exact SHA, PR/issue, worktree and environment);
-- behavior/contract baseline (observed behavior, authoritative requirements/decisions/contracts and invariants to preserve);
+- behavior/contract baseline (observed behavior, authoritative requirements/决策/contracts and invariants to preserve);
 - test baseline (relevant existing tests, exact commands, last known outcomes/CI, dependencies and environment assumptions);
 - coverage matrix for applicable normal, failure, boundary, state/concurrency, permission/security, integration/contract, build/release and documentation/operation checks;
 - explicit exit criteria and evidence required per applicable check;
@@ -339,5 +339,5 @@ PASS / BLOCKED / FAILED / SCOPE_VIOLATION
 
 ## 7. Change history
 
-- 2026-12-07 — Initial standard distilled from the Harness dispatch structure used for DEV-TASK-007; the source links are pinned to the exact PR #38 head commit; see [the Task record](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/tasks/DEV-TASK-007-sem-submit-claim-race-validation.md), [the evidence report](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/docs/dev/reports/DEV-TASK-007-sem-submit-claim-race-2026-12-07.md) and [PR #38](https://github.com/luqizheng/ai-pm/pull/38).
+- 2026-12-07 — Initial standard distilled from the Harness dispatch structure used for DEV-TASK-007; the source links are pinned to the exact PR #38 head commit; see [the Task record](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/result/开发/任务/DEV-TASK-007-sem-提交-声明-竞争-validation.md), [the evidence report](https://github.com/luqizheng/ai-pm/blob/55f26b23ff5ffbc336ee92e4133252ebaf9e26cd/result/开发/报告/DEV-TASK-007-sem-提交-声明-竞争-2026-12-07.md) and [PR #38](https://github.com/luqizheng/ai-pm/pull/38).
 - 2026-12-07 — Independent review remediation: added explicit risk/impact/reversibility requirements; aligned the reusable template with the delivery-report minimum; corrected lifecycle status and source provenance.
