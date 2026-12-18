@@ -3,7 +3,7 @@
 本目录是 Idevance 全项目开发治理记录区，记录目标、规划、工作组织、Agent 分工、执行状态、审查和证据；不是产品运行时数据。项目级正式架构、决策、协议和治理文档统一以本仓库为权威来源。
 
 ## 管理方式
-本项目采用 Human-triggered、AI-driven 模式：人类触发 Goal 并定义授权；AI 先理解现状、调查未知项、分析可行性，再形成 Requirements、Plans、Work Items 和 Tasks；AI 在授权范围内组织外部成熟 Agent，跟踪风险、依赖、交付和验证。AI 不得启动新 Goal 或擅自扩大范围。Agent 输出首先是候选成果/证据，不自动成为正式需求、架构决策或已验收交付。完整约定见 operating-model.md；跨 Session 的人工协调、Task 交接和结果回收按 [DEV-PLAN-009](plans/DEV-PLAN-009-project-control-session-and-multi-session-execution-v1.md) 及其 [交接/结果回收模板](standards/project-control-session-templates.md) 执行。
+本项目采用 Human-triggered、AI-driven 模式：人类触发 Goal 并定义授权；AI 先理解现状、调查未知项、分析可行性，再形成 Requirements、Plans、Work Items 和 Tasks；AI 在授权范围内组织外部成熟 Agent，跟踪风险、依赖、交付和验证。AI 不得启动新 Goal 或擅自扩大范围。Agent 输出首先是候选成果/证据，不自动成为正式需求、架构决策或已验收交付。完整约定见 运行-模型.md；跨 Session 的人工协调、Task 交接和结果回收按 [DEV-PLAN-009](计划/DEV-计划-009-project-控制-会话-与-多-会话-执行-v1.md) 及其 [交接/结果回收模板](规范/project-控制-会话-模板.md) 执行。
 
 ## 权威来源
 | 内容 | 权威来源 |
@@ -12,25 +12,25 @@
 | 正式产品和架构决策 | 本仓库 `result/架构/`、`result/设计/`、`result/开发/决策/` 及正式索引；迁移前的旧仓库文档仅作为带来源的历史材料，不构成并行权威 |
 | 代码实现事实 | 源代码 |
 | 自动化验证事实 | 测试、CI、运行证据 |
-| Agent 角色职责 | [agents/roles/](agents/roles/) |
-| Agent 实际分配 | [agents/assignments/](agents/assignments/) 和对应 Task |
+| Agent 角色职责 | [智能体/角色/](智能体/角色/) |
+| Agent 实际分配 | [智能体/分派/](智能体/分派/) 和对应 Task |
 
 ## 目录职责
 | 目录 | 用途 |
 |---|---|
-| goals/ | 人类触发的工作委托及目标边界 |
-| milestones/ | Goal 级阶段性交付点、状态和验收边界 |
-| projects/ | DEV-GOAL-001 管理的关联项目与 Git 仓库登记（SEM、Runner、Artifact、LMMS、MCP） |
-| requirements/ | 达成 Goal 的条件、能力、约束和验收条件 |
-| plans/ | 阶段计划、依赖、顺序、资源与调整 |
-| work-items/ | Work Item 索引及关系；不是 Task 容器 |
-| tasks/ | Task 契约、执行步骤、状态、交付与验证链接 |
-| standards/ | AI-PM 开发管理、Project Control Session 手工交接/结果回收模板与外部 Harness 派发标准；参见 [Project Control Session Templates](standards/project-control-session-templates.md) |
+| 目标/ | 人类触发的工作委托及目标边界 |
+| 里程碑/ | Goal 级阶段性交付点、状态和验收边界 |
+| 项目/ | DEV-GOAL-001 管理的关联项目与 Git 仓库登记（SEM、Runner、Artifact、LMMS、MCP） |
+| 需求/ | 达成 Goal 的条件、能力、约束和验收条件 |
+| 计划/ | 阶段计划、依赖、顺序、资源与调整 |
+| 工作项/ | Work Item 索引及关系；不是 Task 容器 |
+| 任务/ | Task 契约、执行步骤、状态、交付与验证链接 |
+| 规范/ | AI-PM 开发管理、Project Control Session 手工交接/结果回收模板与外部 Harness 派发标准；参见 [Project Control Session Templates](规范/project-控制-会话-模板.md) |
 | agents/ | Agent Role 职责契约、Role Catalog 和 Assignment |
-| decisions/ | Idevance 项目级 Owner 决策及开发执行决策；正式架构与协议决策统一在本仓库治理 |
-| reviews/ | 独立审查、验证和验收记录 |
-| reports/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](reports/IDEVANCE-0.5-CROSS-REPOSITORY-EXECUTION-BASELINE-2026-12-14.md) |
-| evidence/ | 可核验的执行证据索引 |
+| 决策/ | Idevance 项目级 Owner 决策及开发执行决策；正式架构与协议决策统一在本仓库治理 |
+| 评审/ | 独立审查、验证和验收记录 |
+| 报告/ | 项目状态、风险、进展和管理质量报告；包括 [Idevance 0.5 Cross-Repository Execution Baseline](报告/IDEVANCE-0.5-CROSS-REPOSITORY-EXECUTION-BASELINE-2026-12-14.md) |
+| 证据/ | 可核验的执行证据索引 |
 
 ## 对象语义
 - Goal：一次需要 AI-PM 接管、组织并最终完成的工作委托。
