@@ -1,406 +1,406 @@
-# KB V1 Domain Model Proposal
+# KB V1 领域模型提案
 
-- Design ID: `IV-KB-DOMAIN-001`
-- Version: 1.0
-- Status: **Superseded — initial proposal only; do not use as the V1 implementation baseline**
-- Date: 2026-12-16
-- Target implementation repository: `Idevance/congition`
+- 设计 ID：`IV-KB-DOMAIN-001`
+- 版本：1.0
+- 状态：**已被取代——仅为初始提案；不得用作 V1 实现基线**
+- 日期：2026-12-16
+- 目标实现仓库：`Idevance/congition`
 
-> **Supersession notice (2026-12-16):** Subsequent Owner decisions simplify KB V1. There is no standalone Source or Source Observation object/lifecycle. CUT is the sufficient incoming cognition-update request and carries the relevant provenance/evidence context. A user-confirmed CUT authorizes KB to independently evaluate, curate and commit accepted knowledge; KB must not add a second general-purpose human confirmation gate. This initial proposal's Source model, Source Observation model and generic human-confirmation/publication requirements are superseded. Retain this file only as historical design discussion until a simplified replacement is prepared.
-- Governing architecture: [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](./KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
-- Related protocol: [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
+> **取代说明（2026-12-16）：** 后续 Owner 决策简化了 KB V1。不再存在独立的 Source 或 Source Observation 对象/生命周期。CUT 已足以作为传入的认知更新请求，并携带相关来源/证据上下文。用户确认 CUT 后，即授权 KB 自主评估、整理并提交被接受的知识；KB 不得再增加第二个通用人工确认关口。本初始提案中的 Source 模型、Source Observation 模型和通用人工确认/发布要求均已被取代。在简化替代稿准备完成之前，仅保留本文件作为历史设计讨论。
+- 具有约束力的架构：[KB / PC / ProjC 独立重构架构基线 V1](./KB-PC-PROJC-独立-重构-架构-基线-V1.md)
+- 相关协议：[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
 
-## 1. Purpose
+## 1. 目的
 
-This proposal defines the first-pass business/domain model for the independently rewritten Knowledge Base (KB).
+本提案定义独立重写的知识库（KB）首轮业务/领域模型。
 
-It defines what KB owns, the distinctions between its knowledge assets, how provenance and exact evidence are preserved, and how durable knowledge differs from short-horizon working context.
+它定义 KB 拥有哪些内容、其知识资产之间的区别、如何保留来源溯源和精确证据，以及持久知识与短期工作上下文之间的差异。
 
-It does not define database tables, APIs, repository topology, file paths, YAML field names, deployment, indexing technology or implementation code. Those are separate design decisions.
+它不定义数据库表、API、仓库拓扑、文件路径、YAML 字段名称、部署、索引技术或实现代码。这些属于独立的设计决策。
 
-The old KB implementation and its physical schema are historical evidence only. This proposal is derived from current Owner-confirmed domain boundaries and the KB semantics previously confirmed in central documentation; it is not a porting plan.
+旧 KB 实现及其物理模式仅作为历史证据。本提案源自当前 Owner 已确认的领域边界，以及中央文档此前确认的 KB 语义；它不是移植计划。
 
-## 2. Domain responsibility
+## 2. 领域职责
 
-KB owns reusable knowledge material and the provenance needed to assess, retrieve and cite it.
+KB 拥有可复用知识材料，以及评估、检索和引用这些材料所需的来源溯源信息。
 
-KB is responsible for:
-- maintaining Team-owned knowledge assets;
-- preserving source identity and source provenance;
-- curating durable knowledge documents and immutable revisions;
-- maintaining concise, freshness-aware working-context memories and immutable revisions;
-- preserving exact evidence references and citation locations;
-- deciding independently whether a CUT has value to KB;
-- retrieval and evidence assembly over KB-owned assets;
-- maintaining its own derived search/index projections.
+KB 负责：
+- 维护 Team 所有的知识资产；
+- 保留来源身份和来源溯源；
+- 整理持久知识文档及其不可变修订；
+- 维护简洁、感知新鲜度的工作上下文记忆及其不可变修订；
+- 保留精确证据引用和引用定位信息；
+- 独立决定 CUT 是否对 KB 有价值；
+- 对 KB 所有的资产进行检索和证据组装；
+- 维护自己的派生搜索/索引投影。
 
-KB does not own:
-- Product meaning, capabilities, rules or product decisions (PC);
-- Project/repository technical truth or technical DomainObjects (ProjC);
-- Requirements, ADRs, Tasks, WorkPackages, Deliveries, Runs or their lifecycle;
-- authoritative approval records owned by another domain;
-- a global cross-domain knowledge graph or global deduplication/conflict-resolution process.
+KB 不负责：
+- 产品含义、能力、规则或产品决策（PC）；
+- 项目/仓库技术事实或技术 DomainObjects（ProjC）；
+- Requirements、ADRs、Tasks、WorkPackages、Deliveries、Runs 或其生命周期；
+- 由其他领域拥有的权威审批记录；
+- 全局跨领域知识图谱或全局去重/冲突解决流程。
 
-A KB document may explain or summarize a fact owned elsewhere, but it does not become the authority for that fact. Where useful, it must link to the owning domain and exact revision.
+KB 文档可以解释或总结由其他领域拥有的事实，但它不会因此成为这些事实的权威方。在适用时，必须链接到所有者领域及精确修订。
 
-## 3. Ownership and applicability
+## 3. 所有权与适用范围
 
-### 3.1 Team owns KB assets
+### 3.1 Team 拥有 KB 资产
 
-The logical owner of a KB Source, Document or Memory is a Team.
+KB Source、Document 或 Memory 的逻辑所有者是一个 Team。
 
-- A Project or Product association describes applicability, consumption or context.
-- A Project association does not make the Project the asset owner.
-- A Product association does not make PC the owner of the KB asset.
-- One KB asset may be relevant to multiple Projects and/or Products.
-- A Project spanning multiple Products does not force a KB asset into one Product's ownership.
-- References and associations do not grant read permission.
+- Project 或 Product 关联描述适用性、消费关系或上下文。
+- Project 关联不会使 Project 成为资产所有者。
+- Product 关联不会使 PC 成为 KB 资产的所有者。
+- 一个 KB 资产可以与多个 Project 和/或 Product 相关。
+- 一个 Project 跨越多个 Product，并不强制 KB 资产归某一个 Product 所有。
+- 引用和关联不会授予读取权限。
 
-This is the intended domain boundary for the clean rewrite. It must not be confused with the old implementation's Project-bound Document/Memory storage.
+这是全新重写的预期领域边界。不得将其与旧实现中 Document/Memory 绑定 Project 的存储方式混淆。
 
-### 3.2 Authorization is evaluated independently
+### 3.2 独立执行授权
 
-KB must authorize access using the current central identity and access policies before revealing asset metadata or content.
+KB 在披露资产元数据或内容之前，必须依据当前中央身份与访问策略授权访问。
 
-- Human access is evaluated against the owning Team's active membership and applicable permissions.
-- Agent/Runner access remains bound to an explicitly authorized Project context and its permitted scope.
-- Team ownership, Project applicability, Product references, Git paths and Front Matter are not substitutes for authorization.
-- A PC/ProjC reference does not bypass KB authorization.
-- Default-deny and permission intersection remain applicable.
+- 人类访问根据资产所属 Team 的活跃成员资格及适用权限评估。
+- Agent/Runner 访问仍绑定到明确授权的 Project 上下文及其允许范围。
+- Team 所有权、Project 适用性、Product 引用、Git 路径和 Front Matter 都不能替代授权。
+- PC/ProjC 引用不能绕过 KB 授权。
+- 默认拒绝和权限交集规则仍然适用。
 
-The exact authorization API and policy evaluation implementation are not part of this domain model.
+精确授权 API 和策略评估实现不属于本领域模型。
 
-## 4. Core domain model
+## 4. 核心领域模型
 
-The proposed model has four primary concepts: **Source, Document, Memory and Evidence Reference**. Each content-bearing concept has immutable revisions or immutable observations where needed.
+提议模型包含四个主要概念：**Source、Document、Memory 和 Evidence Reference**。每个承载内容的概念在需要时都具有不可变修订或不可变观察记录。
 
-| Concept | Meaning | Content/history rule |
+| 概念 | 含义 | 内容/历史规则 |
 |---|---|---|
-| **Source** | Stable identity of an origin from which knowledge or evidence is obtained | Identity is stable; individual observations/captures are separately identifiable |
-| **Source Observation** | An immutable observation, capture or version of a Source at a particular point | Never silently replace an earlier observation |
-| **Document** | Stable identity of a durable, reusable KB knowledge asset | Identity survives title/path changes; body changes create a new revision |
-| **Document Revision** | One immutable content state of a Document | Exact content and provenance remain addressable |
-| **Memory** | Stable identity of a compact, short-horizon working-context asset | Separate from durable documents and execution-state authorities |
-| **Memory Revision** | One immutable context snapshot for a Memory | Each content change creates a new revision; human confirmation/publication controls the current revision |
-| **Evidence Reference** | A typed pointer to exact supporting material and a location within it | Immutable reference to a source observation, document revision or external authoritative revision |
+| **Source** | 知识或证据来源的稳定身份 | 身份稳定；单次观察/捕获分别标识 |
+| **Source Observation** | 在特定时间点对 Source 的不可变观察、捕获或版本 | 不得静默替换先前观察 |
+| **Document** | 持久、可复用 KB 知识资产的稳定身份 | 身份不随标题/路径变化；正文变化会创建新修订 |
+| **Document Revision** | Document 的一个不可变内容状态 | 精确内容和来源溯源均可寻址 |
+| **Memory** | 紧凑、短期工作上下文资产的稳定身份 | 与持久文档及执行状态权威分开 |
+| **Memory Revision** | Memory 的一个不可变上下文快照 | 每次内容变化都创建新修订；人工确认/发布控制当前修订 |
+| **Evidence Reference** | 指向精确支持材料及其内部位置的类型化指针 | 指向 Source Observation、Document Revision 或外部权威修订的不可变引用 |
 
-Evidence Reference is initially a value/reference structure attached to a Document Revision or Memory Revision, not a separate general-purpose knowledge object. A later need for independently managed reusable evidence anchors must be demonstrated before introducing a separate aggregate.
+Evidence Reference 初始是附加到 Document Revision 或 Memory Revision 的值/引用结构，而不是独立的通用知识对象。只有在证明需要独立管理、可复用的证据锚点后，才应引入独立聚合。
 
 ### 4.1 Source
 
-A Source identifies where information originated. Examples include:
-- a user-provided file or other artifact;
-- an external web page, standard or publication;
-- a repository or a specific repository resource;
-- a conversation or confirmed CUT;
-- an external system or API response;
-- a human-provided statement or observation.
+Source 标识信息的来源。示例包括：
+- 用户提供的文件或其他制品；
+- 外部网页、标准或出版物；
+- 仓库或特定仓库资源；
+- 对话或已确认的 CUT；
+- 外部系统或 API 响应；
+- 人类提供的陈述或观察。
 
-A Source is provenance identity, not necessarily the content itself and not necessarily a KB-authored document.
+Source 是来源身份，不一定是内容本身，也不一定是 KB 撰写的文档。
 
-A Source should distinguish:
-- stable source identity (what origin/resource this is);
-- source type and owning Team;
-- origin locator or external identity;
-- source-level descriptive metadata;
-- associations/applicability;
-- its immutable observations/captures.
+Source 应区分：
+- 稳定来源身份（这是哪个来源/资源）；
+- 来源类型和所属 Team；
+- 来源定位符或外部身份；
+- 来源级描述性元数据；
+- 关联/适用范围；
+- 其不可变观察/捕获记录。
 
 ### 4.2 Source Observation
 
-A Source Observation records what KB actually observed or received from a Source at a particular time/version.
+Source Observation 记录 KB 在特定时间/版本从 Source 实际观察或接收到的内容。
 
-It should preserve, where available:
-- observation identity;
-- Source identity;
-- observed/captured time;
-- external version, ETag, commit, publication identifier or other source version token;
-- content hash;
-- original artifact locator or immutable capture locator;
-- extraction/normalization provenance;
-- whether the observation is complete, partial or metadata-only.
+在可用情况下，应保留：
+- observation 身份；
+- Source 身份；
+- 观察/捕获时间；
+- 外部版本、ETag、commit、出版标识符或其他来源版本令牌；
+- 内容哈希；
+- 原始制品定位符或不可变捕获定位符；
+- 提取/规范化溯源；
+- 该观察是完整、部分还是仅包含元数据。
 
-A Source Observation is not automatically a verified truth claim. It records what was received or observed, by whom/what and when.
+Source Observation 并不自动构成经过验证的真实性声明。它记录了在何时、由谁/什么接收或观察到哪些内容。
 
-Where the source cannot be snapshotted or version-pinned, KB must say so: retain the locator, observation time and available hash/version evidence, but do not imply that the external content is still retrievable or immutable.
+如果来源无法快照或固定版本，KB 必须明确说明：保留定位符、观察时间及可用哈希/版本证据，但不得暗示外部内容仍可检索或不可变。
 
-Binary originals (PDF, images, Office files, audio/video and similar artifacts) remain source/artifact assets. They are not forced into Markdown bodies. The physical artifact store and retention strategy remain open design decisions.
+二进制原件（PDF、图片、Office 文件、音频/视频及类似制品）仍然是来源/制品资产，不强制放入 Markdown 正文。物理制品存储和保留策略仍是开放设计决策。
 
 ### 4.3 Document
 
-A Document is a durable, reusable knowledge asset curated and maintained by KB.
+Document 是由 KB 整理和维护的持久、可复用知识资产。
 
-Examples may include:
-- a technical or business guide;
-- a curated explanation or knowledge note;
-- a research synthesis;
-- a reusable process description;
-- a historical record or reference;
-- a curated summary of multiple sources.
+示例包括：
+- 技术或业务指南；
+- 整理后的解释或知识笔记；
+- 研究综合报告；
+- 可复用流程说明；
+- 历史记录或参考资料；
+- 多个来源的整理摘要。
 
-A Document:
-- has a stable identity independent of title and file path;
-- is owned by one Team;
-- may be associated with multiple Projects and Products;
-- may cite multiple Sources, Source Observations and authoritative external-domain revisions;
-- has one or more immutable Document Revisions;
-- has a current published revision only when the applicable governance process establishes one.
+Document：
+- 拥有独立于标题和文件路径的稳定身份；
+- 由一个 Team 所有；
+- 可以关联多个 Project 和 Product；
+- 可以引用多个 Source、Source Observation 和外部权威领域修订；
+- 具有一个或多个不可变 Document Revisions；
+- 仅在适用治理流程确立当前已发布修订时，才拥有当前发布版本。
 
-A Document is not automatically the authoritative owner of every statement it contains. It may be an explanatory or synthesized knowledge asset; source and authority references must make the basis of important claims inspectable.
+Document 不会自动成为其所含每条陈述的权威所有者。它可以是解释性或综合性知识资产；必须通过来源和权威引用，使重要声明的依据可供检查。
 
 ### 4.4 Document Revision
 
-A Document Revision is an immutable content state.
+Document Revision 是一个不可变内容状态。
 
-It includes the Markdown body and its canonical semantic metadata as one versioned unit. A revision must be resolvable to exact content and provenance, not merely to the current file path.
+它将 Markdown 正文及其规范语义元数据作为一个带版本的整体。修订必须能够解析到精确内容和来源溯源，而不只是当前文件路径。
 
-Proposed lifecycle semantics:
-- a candidate revision may be prepared by a human, AI, Agent or service under authorization;
-- a candidate does not become current merely because it is newer or exists;
-- formal confirmation/publication requires the applicable authorized human decision;
-- after publication, the new revision becomes current and the prior current revision becomes historical/superseded;
-- rejected or abandoned candidates do not displace the current published revision;
-- historical revisions remain addressable;
-- withdrawal/supersession must not erase historical evidence.
+拟议生命周期语义：
+- 人类、AI、Agent 或服务可以在授权范围内准备候选修订；
+- 候选修订不会仅因较新或存在而自动成为当前版本；
+- 正式确认/发布需要适用的授权人类决策；
+- 发布后，新修订成为当前版本，之前的当前修订成为历史/已取代版本；
+- 被拒绝或放弃的候选修订不会取代当前已发布修订；
+- 历史修订仍可寻址；
+- 撤回/取代不得抹除历史证据。
 
-The exact persisted representation of decisions and publication is not frozen here. A Git commit alone proves content persistence, not that a protected human decision occurred.
+本文件不冻结决策和发布的精确持久化表示。Git commit 只能证明内容已持久化，不能证明发生了受保护的人类决策。
 
 ### 4.5 Memory
 
-A Memory is a compact, short-horizon working-context snapshot that helps an AI quickly recover the current situation relevant to ongoing work.
+Memory 是一个紧凑、短期的工作上下文快照，帮助 AI 快速恢复与正在进行的工作相关的当前情况。
 
-Memory is intentionally narrower than a general knowledge repository.
+Memory 的范围刻意窄于通用知识库。
 
-A Memory should answer:
-- what matters in the current context;
-- which Project/workstream/operation it applies to;
-- when the summarized state was observed or reconciled;
-- why the context is useful;
-- where the authoritative evidence lives;
-- whether the context may now be stale.
+Memory 应回答：
+- 当前上下文中什么最重要；
+- 它适用于哪个 Project/工作流/操作；
+- 摘要状态何时被观察或协调；
+- 为什么该上下文有用；
+- 权威证据存放在哪里；
+- 该上下文现在是否可能已经过期。
 
-A Memory may summarize Task/WorkPackage/Delivery/Run state, PC product facts, ProjC technical facts, Requirements, ADRs and KB Documents, but it must link to their exact authoritative sources. It must not become a second status ledger or copy another domain's authority.
+Memory 可以总结 Task/WorkPackage/Delivery/Run 状态、PC 产品事实、ProjC 技术事实、Requirements、ADRs 和 KB Documents，但必须链接到它们精确的权威来源。它不得成为第二套状态台账，也不得复制其他领域的权威内容。
 
-A Memory is not:
-- a Task or work-progress record;
-- a replacement for retrieval over durable Documents;
-- a generic long-term fact store;
-- a copy of PC or ProjC cognition;
-- every transient prompt, session message or runtime cache entry.
+Memory 不是：
+- Task 或工作进度记录；
+- 持久 Documents 检索的替代品；
+- 通用长期事实存储；
+- PC 或 ProjC 认知的副本；
+- 每条临时 prompt、session 消息或运行时缓存条目。
 
-The initial Memory type should remain limited to `current_state_context`. Additional Memory types require demonstrated use cases and a separate design decision.
+初始 Memory 类型应限制为 `current_state_context`。增加其他 Memory 类型需要有经证明的用例和单独的设计决策。
 
 ### 4.6 Memory Revision
 
-For one stable Memory identity:
-1. Every content change creates a new immutable Memory Revision.
-2. A new revision starts as a candidate and does not alter the current published revision.
-3. Formal confirmation/publication requires the human-only KB governance gate.
-4. On successful publication, the new revision becomes current and the prior current revision becomes superseded.
-5. Rejected, abandoned or failed candidates do not supersede the current revision.
-6. Historical revisions remain addressable; default retrieval selects the current published revision.
+对于一个稳定的 Memory 身份：
+1. 每次内容变化都创建新的不可变 Memory Revision。
+2. 新修订从候选状态开始，不改变当前已发布修订。
+3. 正式确认/发布需要经过仅限人类的 KB 治理关口。
+4. 成功发布后，新修订成为当前版本，之前的当前修订变为已取代。
+5. 被拒绝、放弃或失败的候选修订不会取代当前修订。
+6. 历史修订仍可寻址；默认检索选择当前已发布修订。
 
-Publication state and freshness are independent dimensions. A current published Memory can be stale, unknown or expired. A stale marker does not mutate or withdraw the published body; a materially useful refresh creates a new candidate revision.
+发布状态和新鲜度是彼此独立的维度。当前已发布 Memory 也可能过期、未知或已失效。过期标记不会修改或撤回已发布正文；有实质价值的刷新会创建新的候选修订。
 
-No universal TTL is selected in this proposal.
+本提案不选择通用 TTL。
 
-## 5. Evidence and provenance model
+## 5. 证据与来源溯源模型
 
-Evidence is a precise, inspectable reference chain, not a free-form claim that something is “sourced”.
+证据是精确、可检查的引用链，而不是“有来源”这种自由格式声明。
 
-An Evidence Reference should identify:
-- source domain/type;
-- stable source or object identity;
-- exact Source Observation, Document Revision or external authoritative revision where available;
-- content hash/version token where available;
-- a locator such as heading, section, paragraph, page, line, timestamp or structured field;
-- observation/capture time where relevant;
-- authority/verification state at the time of use;
-- the provenance chain needed to explain how the evidence was obtained.
+Evidence Reference 应标识：
+- 来源领域/类型；
+- 稳定来源或对象身份；
+- 可用时的精确 Source Observation、Document Revision 或外部权威修订；
+- 可用时的内容哈希/版本令牌；
+- 诸如标题、章节、段落、页码、行号、时间戳或结构化字段等定位符；
+- 相关时的观察/捕获时间；
+- 使用时的权威/验证状态；
+- 解释证据如何获得所需的来源溯源链。
 
-Evidence references may point to:
-- a KB Source Observation;
-- another KB Document Revision;
-- a PC-owned Product Cognition object/revision;
-- a ProjC-owned Project Cognition object/revision;
-- an AI-PM Requirement, ADR, Task, Delivery or other authoritative execution/business record;
-- an external source with a stable version or capture token.
+Evidence Reference 可以指向：
+- KB Source Observation；
+- 另一个 KB Document Revision；
+- PC 所有的 Product Cognition 对象/修订；
+- ProjC 所有的 Project Cognition 对象/修订；
+- AI-PM Requirement、ADR、Task、Delivery 或其他权威执行/业务记录；
+- 具有稳定版本或捕获令牌的外部来源。
 
-KB stores references to external authority; it does not clone or re-own the external object.
+KB 存储外部权威的引用，不克隆或重新拥有外部对象。
 
-A citation must not silently resolve an old reference to the latest revision. Historical citations pin the revision that supported the original statement. Current-context retrieval may additionally resolve the current revision, but must show that it is current rather than substituting it into historical evidence.
+引用不得静默地将旧引用解析为最新修订。历史引用固定到原始陈述所依据的修订。当前上下文检索可以额外解析当前修订，但必须明确显示它是当前版本，而不是用它替换历史证据。
 
-## 6. Relationship model
+## 6. 关系模型
 
-The V1 relationship vocabulary should remain deliberately small.
+V1 的关系词汇应刻意保持精简。
 
-| Relationship | From → To | Meaning |
+| 关系 | From → To | 含义 |
 |---|---|---|
-| `observed_as` | Source → Source Observation | This observation was obtained from this source |
-| `derived_from` | Document Revision → Source Observation / other exact revision | This revision was prepared using the referenced evidence |
-| `cites` | Document Revision / Memory Revision → Evidence Reference | This content points to exact supporting evidence |
-| `applies_to` | KB asset → Project / Product reference | The asset is relevant in this context; not ownership or permission |
-| `supersedes` | New revision → prior revision | Explicit historical replacement where applicable |
-| `related_to` | KB asset/revision → KB asset/revision | Broad relevance link where a stronger relation is not justified |
+| `observed_as` | Source → Source Observation | 此观察记录来自该来源 |
+| `derived_from` | Document Revision → Source Observation / 其他精确修订 | 此修订依据所引用的证据准备 |
+| `cites` | Document Revision / Memory Revision → Evidence Reference | 此内容指向精确支持证据 |
+| `applies_to` | KB 资产 → Project / Product 引用 | 资产与此上下文相关；不代表所有权或权限 |
+| `supersedes` | 新修订 → 先前修订 | 在适用情况下明确记录历史替代 |
+| `related_to` | KB 资产/修订 → KB 资产/修订 | 在无法合理使用更强关系时，表达宽泛相关性 |
 
-Do not introduce a general-purpose semantic graph or arbitrary user-defined relationship engine in V1. Relationships to PC, ProjC and AI-PM objects are typed references to their authorities, not KB-owned copies.
+V1 不引入通用语义图谱或任意用户定义的关系引擎。与 PC、ProjC 和 AI-PM 对象的关系是指向其权威方的类型化引用，不是 KB 所有的副本。
 
-## 7. Ingestion and knowledge curation
+## 7. 摄取与知识整理
 
-Ingestion is a process, not a knowledge authority.
+摄取是一种流程，不是知识权威。
 
-Potential inputs include user-provided material, external sources, repositories, conversations, confirmed CUTs and other explicitly authorized inputs.
+潜在输入包括用户提供的材料、外部来源、仓库、对话、已确认的 CUT，以及其他明确授权的输入。
 
-A high-level KB flow is:
+KB 的高层流程如下：
 
-1. Receive an input and establish its caller, Team scope and authorization.
-2. Identify or create the Source identity where provenance warrants one.
-3. Capture a Source Observation or pin an immutable external version where possible.
-4. Extract and analyze content; preserve the exact input observation and extraction provenance.
-5. Decide whether the result merits a durable Document, a Memory candidate, both, or neither.
-6. Prepare a candidate revision with explicit evidence references.
-7. Apply KB's own governance requirements before publishing.
-8. Commit accepted canonical Markdown content to KB's authoritative Git history.
-9. Reconcile derived indexes/projections from the committed content.
-10. Preserve the result and provenance for future retrieval and audit.
+1. 接收输入，并确定调用方、Team 范围和授权。
+2. 在来源溯源有必要时，识别或创建 Source 身份。
+3. 在可能时捕获 Source Observation，或固定不可变的外部版本。
+4. 提取并分析内容；保留精确输入观察记录和提取溯源。
+5. 决定结果是否值得形成持久 Document、Memory 候选、两者兼有，或两者皆不需要。
+6. 准备带有明确证据引用的候选修订。
+7. 发布前应用 KB 自身的治理要求。
+8. 将接受的规范 Markdown 内容提交到 KB 权威 Git 历史。
+9. 从已提交内容协调派生索引/投影。
+10. 保留结果和来源溯源，以供未来检索和审计。
 
-Extraction output is not automatically a Document, Memory or accepted fact. A generated summary remains a candidate until the relevant KB decision and governance process are complete.
+提取输出不会自动成为 Document、Memory 或已接受事实。生成的摘要在相关 KB 决策和治理流程完成之前仍是候选内容。
 
-Ingestion jobs, parser runs, retries, leases and index progress are operational records. They must not be confused with canonical knowledge assets.
+摄取任务、解析器运行、重试、租约和索引进度都属于运行记录，不得与规范知识资产混淆。
 
-## 8. CUT integration
+## 8. CUT 集成
 
-KB receives every user-confirmed CUT under the central CUT protocol and independently decides whether it has KB value.
+KB 根据中央 CUT 协议接收每个经用户确认的 CUT，并独立决定其是否具有 KB 价值。
 
-- KB must not rely on AI-PM to classify or pre-filter the CUT.
-- KB may accept or discard independently of PC and ProjC.
-- `accepted` requires the KB-owned Markdown update to be committed to the authoritative Git history, with commit SHA/update locator and durable final result recorded before callback.
-- `discarded` is a normal completed decision and does not require a content commit.
-- A CUT is an input/request, not a Source identity by default. If its provenance is useful, KB records a typed reference to the immutable CUT identity and payload digest.
-- KB may independently request an AI-PM Task. AI-PM owns Task identity and lifecycle; KB's `todo.md` is a rebuildable KB-owned work list.
+- KB 不得依赖 AI-PM 对 CUT 进行分类或预先过滤。
+- KB 可以独立于 PC 和 ProjC 接受或丢弃。
+- `accepted` 要求 KB 所有的 Markdown 更新已提交到权威 Git 历史，并在回调前记录 commit SHA/更新定位信息和持久化最终结果。
+- `discarded` 是正常完成的决策，不要求内容 commit。
+- CUT 默认是输入/请求，不是 Source 身份。如果其来源信息有用，KB 应记录指向不可变 CUT 身份和载荷摘要的类型化引用。
+- KB 可以独立请求 AI-PM 创建 Task。AI-PM 拥有 Task 身份和生命周期；KB 的 `todo.md` 是可重建、由 KB 所有的工作清单。
 
-CUT confirmation does not replace KB's own document/memory confirmation and publication requirements.
+确认 CUT 不会取代 KB 自身对 Document/Memory 的确认和发布要求。
 
-## 9. Retrieval and context assembly
+## 9. 检索与上下文组装
 
-Retrieval is a read capability over canonical KB content and permitted external references. It is not a separate authority.
+检索是对规范 KB 内容和获准外部引用的读取能力，不是独立权威。
 
-A safe conceptual read flow is:
-1. Authenticate and authorize the caller before disclosing metadata or content.
-2. Determine Team ownership and any explicit Agent/Runner Project scope.
-3. Search derived indexes for candidate assets and revisions.
-4. Validate candidate identity, schema and authority metadata against canonical Git content.
-5. Fetch exact Markdown revision content from Git.
-6. Resolve only the bounded evidence needed for the request, checking each referenced domain's authorization.
-7. Return content with exact revision, source anchors, authority state and provenance.
-8. Record retrieval telemetry as operational evidence, not as knowledge content.
+安全的概念性读取流程：
+1. 在披露元数据或内容之前，先认证并授权调用方。
+2. 确定 Team 所有权，以及任何明确的 Agent/Runner Project 范围。
+3. 搜索派生索引，查找候选资产和修订。
+4. 根据规范 Git 内容验证候选身份、模式和权威元数据。
+5. 从 Git 获取精确 Markdown 修订内容。
+6. 解析请求所需的有界证据，并检查每个被引用领域的授权。
+7. 返回内容及精确修订、来源锚点、权威状态和来源溯源。
+8. 将检索遥测记录为运行证据，而不是知识内容。
 
-Default retrieval:
-- uses current published Document Revisions;
-- uses current published Memory Revisions but clearly labels freshness;
-- excludes drafts/candidates unless an explicitly authorized draft-inspection mode is requested;
-- does not silently substitute a current revision for a historical pinned citation;
-- does not expose an asset merely because its ID or reference is known.
+默认检索：
+- 使用当前已发布的 Document Revisions；
+- 使用当前已发布的 Memory Revisions，但明确标注新鲜度；
+- 除非请求了明确授权的草稿检查模式，否则排除草稿/候选内容；
+- 不得用当前修订静默替换固定的历史引用；
+- 不能仅因知道资产 ID 或引用就披露资产。
 
-A Context Package is an ephemeral per-operation assembly of selected context. It is not automatically persisted as a Memory. A Memory is a separately curated, human-published working-context asset.
+Context Package 是每次操作临时组装的上下文，不会自动持久化为 Memory。Memory 是单独整理并经人类发布的工作上下文资产。
 
-## 10. Canonical content, operational state and projections
+## 10. 规范内容、运行状态与投影
 
-Markdown in Git is the canonical authority for KB knowledge content and semantic metadata.
+Git 中的 Markdown 是 KB 知识内容和语义元数据的规范权威。
 
-Potential canonical content:
-- Source identity/description and canonical provenance metadata;
-- Source Observation manifests and retained text captures where appropriate;
-- Document metadata and Markdown bodies;
-- immutable Document Revision history;
-- Memory metadata and Markdown bodies;
-- immutable Memory Revision history;
-- typed evidence references and applicability relationships.
+潜在规范内容：
+- Source 身份/描述和规范来源溯源元数据；
+- 适用时的 Source Observation 清单及保留的文本捕获；
+- Document 元数据和 Markdown 正文；
+- 不可变 Document Revision 历史；
+- Memory 元数据和 Markdown 正文；
+- 不可变 Memory Revision 历史；
+- 类型化证据引用和适用关系。
 
-Potential operational/derived state:
-- ingestion/extraction attempts and retry state;
-- human review/confirmation workflow coordination;
-- callback delivery and CUT request coordination;
-- projection freshness/reconciliation state;
-- search sections, BM25/FTS, embeddings and ranking metadata;
-- caches and retrieval telemetry.
+潜在运行/派生状态：
+- 摄取/提取尝试及重试状态；
+- 人工评审/确认工作流协调；
+- 回调投递和 CUT 请求协调；
+- 投影新鲜度/协调状态；
+- 搜索章节、BM25/FTS、embeddings 和排序元数据；
+- 缓存和检索遥测。
 
-Operational records may be mutable where required to coordinate execution, but they do not override canonical content or protected decision evidence. Database selection and exact persistence boundaries remain open.
+运行记录可以在协调执行所需时发生变化，但不能覆盖规范内容或受保护的决策证据。数据库选型和精确持久化边界仍待确定。
 
-No PG/Git dual-primary content writes are permitted.
+不允许 PG/Git 双主内容写入。
 
-## 11. Invariants
+## 11. 不变量
 
-1. Team owns KB assets; Project/Product associations do not transfer ownership.
-2. Authorization is checked by KB and is never inferred from Front Matter or a reference.
-3. Source identity is distinct from a particular source observation.
-4. Durable Document knowledge is distinct from short-horizon Memory.
-5. Memory never replaces Task, PC or ProjC authority.
-6. Every Document/Memory content change creates an immutable revision.
-7. A new candidate does not become current without the applicable formal human decision.
-8. Evidence references pin exact revisions/observations and locators where possible.
-9. Search/index/embedding state is derived and rebuildable.
-10. Accepted CUT requires canonical Git commit evidence before callback.
-11. A failed projection does not invalidate a successful canonical Git commit; it creates a reconciliation problem.
-12. A failed Git content write cannot be represented as an accepted canonical knowledge update.
+1. Team 拥有 KB 资产；Project/Product 关联不会转移所有权。
+2. 授权由 KB 检查，绝不能从 Front Matter 或引用中推断。
+3. Source 身份与某一次 Source Observation 不同。
+4. 持久 Document 知识与短期 Memory 不同。
+5. Memory 绝不替代 Task、PC 或 ProjC 权威。
+6. 每次 Document/Memory 内容变化都会创建不可变修订。
+7. 未经适用的正式人类决策，新候选内容不会成为当前版本。
+8. 在可能情况下，证据引用固定到精确修订/观察及定位符。
+9. 搜索/索引/embedding 状态是派生且可重建的。
+10. 被接受的 CUT 必须在回调前具有规范 Git commit 证据。
+11. 派生投影失败不会使成功的规范 Git commit 失效；它会形成一个需要协调的问题。
+12. Git 内容写入失败不能被表示为已接受的规范知识更新。
 
-## 12. Explicit non-goals
+## 12. 明确的非目标
 
-V1 does not introduce:
-- a universal knowledge graph or global cognition registry;
-- a generic arbitrary object store for all Idevance business entities;
-- KB ownership of Product or Project cognition;
-- a second Task/Delivery/Run status system;
-- automatic acceptance/publication of AI-generated content;
-- a universal Memory TTL or automatic deletion policy;
-- a requirement that every source be copied into KB storage;
-- a fixed Git hosting provider, repository-per-Team decision, object store or LFS policy;
-- a database schema, API contract, deployment design or implementation authorization.
+V1 不引入：
+- 通用知识图谱或全局认知注册表；
+- 面向所有 Idevance 业务实体的通用任意对象存储；
+- KB 对 Product 或 Project 认知的所有权；
+- 第二套 Task/Delivery/Run 状态系统；
+- AI 生成内容的自动接受/发布；
+- 通用 Memory TTL 或自动删除策略；
+- 要求每个来源都必须复制到 KB 存储；
+- 固定 Git 托管提供方、每 Team 一个仓库的决策、对象存储或 LFS 策略；
+- 数据库模式、API 契约、部署设计或实现授权。
 
-## 13. Owner decisions requested
+## 13. 请求 Owner 决策
 
-The following decisions are needed to close the KB V1 domain model:
+以下决策需要明确，才能关闭 KB V1 领域模型：
 
-### D1 — Core object boundary
+### D1 — 核心对象边界
 
-**Proposal:** Keep Source, Source Observation, Document, Document Revision, Memory and Memory Revision as the core concepts. Evidence Reference remains an immutable typed reference structure, not a standalone aggregate.
+**提案：** 保留 Source、Source Observation、Document、Document Revision、Memory 和 Memory Revision 作为核心概念。Evidence Reference 保持为不可变的类型化引用结构，而不是独立聚合。
 
-### D2 — Team ownership
+### D2 — Team 所有权
 
-**Proposal:** Confirm that Source, Document and Memory are all Team-owned KB assets. Project/Product associations express applicability only and may be many-to-many.
+**提案：** 确认 Source、Document 和 Memory 都是 Team 所有的 KB 资产。Project/Product 关联仅表达适用性，并允许多对多关系。
 
-### D3 — Human confirmation
+### D3 — 人工确认
 
-**Proposal:** Preserve the previously confirmed rule that AI/Agent/Service may prepare candidates but cannot formally confirm/publish Document or Memory revisions; an authorized active human member of the owning Team may do so. One human confirmation is sufficient; the author may confirm their own candidate.
+**提案：** 保留此前已确认的规则：AI/Agent/Service 可以准备候选内容，但不能正式确认/发布 Document 或 Memory 修订；所属 Team 的授权活跃人类成员可以执行该操作。一次人类确认即可；作者可以确认自己的候选内容。
 
-### D4 — Memory scope
+### D4 — Memory 范围
 
-**Proposal:** V1 Memory remains limited to short-horizon `current_state_context`; no general long-term memory taxonomy and no fixed universal TTL.
+**提案：** V1 Memory 仍限制为短期的 `current_state_context`；不建立通用长期记忆分类体系，也不设置固定的通用 TTL。
 
-### D5 — Source capture
+### D5 — Source 捕获
 
-**Proposal:** Preserve immutable source observations and exact version/hash/locator evidence where available, but do not require KB to copy every external source or binary original into its own Git repository.
+**提案：** 在可用时保留不可变来源观察记录及精确版本/哈希/定位符证据，但不要求 KB 将每个外部来源或二进制原件复制到自己的 Git 仓库。
 
-### D6 — Evidence structure
+### D6 — Evidence 结构
 
-**Proposal:** Evidence references pin exact source observations or authoritative object revisions plus a bounded locator. Do not create a general evidence graph or independent evidence service.
+**提案：** Evidence 引用固定到精确 Source Observation 或权威对象修订，并附带有界定位符。不要创建通用证据图谱或独立证据服务。
 
-## 14. Open design work after domain approval
+## 14. 领域批准后的开放设计工作
 
-After the domain semantics are accepted, separate designs are still required for:
-1. stable identity and revision ID formats;
-2. canonical Markdown file families and Front Matter schema;
-3. Team corpus and Git repository topology;
-4. binary artifact storage, source capture and retention;
-5. publication/confirmation evidence representation and Git commit protocol;
-6. projection rebuild, reconciliation and consistency behavior;
-7. freshness evaluation and invalidation for Memory;
-8. authorization integration and Agent/Runner scope;
-9. retrieval API and citation envelope;
-10. representative conformance examples and test scenarios.
+领域语义获批后，仍需单独设计：
+1. 稳定身份和修订 ID 格式；
+2. 规范 Markdown 文件族及 Front Matter 模式；
+3. Team 语料库和 Git 仓库拓扑；
+4. 二进制制品存储、来源捕获和保留；
+5. 发布/确认的证据表示及 Git commit 协议；
+6. 投影重建、协调和一致性行为；
+7. Memory 新鲜度评估和失效；
+8. 授权集成及 Agent/Runner 范围；
+9. 检索 API 和引用信封；
+10. 代表性一致性示例和测试场景。
 
-No implementation, database, migration or API work is authorized by this proposal.
+本提案不授权任何实现、数据库、迁移或 API 工作。
 
-## 15. Change history
+## 15. 变更历史
 
-- 2026-12-16: Initial KB V1 domain-model proposal for Owner review, using current central decisions and the independent rewrite baseline; no implementation authorization.
+- 2026-12-16：首次提交 KB V1 领域模型提案供 Owner 评审，依据当前中央决策和独立重写基线；不授权实现。
