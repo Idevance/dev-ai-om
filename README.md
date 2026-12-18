@@ -1,55 +1,56 @@
 # dev-ai-om
 
-**AI-PM product definition and development operating model**
+**AI-PM 产品定义与开发运行模型**
 
-This repository is the independent home for AI-PM's product intent, development governance, requirements, plans, task contracts, agent-role boundaries, decisions and supporting evidence. It is deliberately separate from the implementation repository so specifications do not fragment across feature branches.
+本仓库是 AI-PM 产品意图、开发治理、需求、计划、任务契约、智能体角色边界、决策及配套证据的独立归档位置。它与实现仓库有意分离，以避免规范分散在各个功能分支中。
 
-## Current scope
+## 当前范围
 
-The initial migration imports the 51-file `result/开发/` baseline from [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm) master and incorporates the five-file documentation change set from source [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40), with Task ID and lifecycle references adapted for this repository.
+初始迁移从 [luqizheng/ai-pm](https://github.com/luqizheng/ai-pm) 的 master 分支导入了 51 个文件的 `result/开发/` 基线，并纳入源仓库 [ai-pm PR #40](https://github.com/luqizheng/ai-pm/pull/40) 中包含 5 个文件的文档变更集，同时调整了适用于本仓库的任务 ID 和生命周期引用。
 
-- Development-management authority: `result/开发/` in this repository.
-- Product and formal architecture documents not yet migrated: remain authoritative in [ai-pm](https://github.com/luqizheng/ai-pm) until a separately reviewed migration moves them.
-- Implementation authority: source code, migrations, tests and CI in [ai-pm](https://github.com/luqizheng/ai-pm).
-- Linked-project implementation authority: each project's own repository and approved release.
+- 开发管理权威文档：本仓库中的 `result/开发/`。
+- 尚未迁移的产品与正式架构文档：在经过单独审查的迁移完成之前，仍以 [ai-pm](https://github.com/luqizheng/ai-pm) 中的文档为准。
+- 实现层权威依据：[ai-pm](https://github.com/luqizheng/ai-pm) 中的源代码、迁移脚本、测试和 CI。
+- 关联项目的实现权威依据：各项目自己的仓库及其已批准的发布版本。
 
-The separation is intentional: AI-PM's intended product behavior and development contracts can continue evolving even when the current implementation is incomplete. Code reality is evidence for feasibility and gap analysis, not an automatic limit on product intent.
+这种分离是有意设计的：即使当前实现尚不完整，AI-PM 的预期产品行为和开发契约仍可持续演进。代码现状是可行性分析和差距分析的证据，而不是自动限制产品意图的依据。
 
-## Cross-repository communication protocols
+## 跨仓库通信协议
 
-- [Protocol Registry](protocol/README.md) — canonical directory for detailed communication contracts across independent Idevance repositories and programs.
-- [Protocol Catalog](protocol/catalog/README.md) — discover participating programs, communication boundaries and protocol status.
-- [Protocol Authoring Standard](protocol/PROTOCOL-AUTHORING-STANDARD.md) — mandatory contract content, compatibility and conformance requirements.
+- [协议注册表](protocol/README.md) — 独立 Idevance 仓库和项目之间详细通信契约的规范目录。
+- [协议目录](protocol/catalog/README.md) — 用于查找参与项目、通信边界和协议状态。
+- [协议编写标准](protocol/PROTOCOL-AUTHORING-STANDARD.md) — 规定契约必须包含的内容、兼容性要求和一致性要求。
 
-## Product cognition and feature development
+## 产品认知与功能开发
 
-The repository now maintains the AI-PM cognition baseline:
-- [Cognition system index](docs/认知/README.md) — KB, Product Cognition (PC) and Project Cognition (ProjC).
-- [AI-PM capability baseline](docs/能力/AI-PM-能力-基线.md) — initial implemented/partial/design inventory with evidence limitations.
-- [Cognition loading policy](docs/认知/加载-策略.md) — mandatory context loading for new feature work.
-- [Feature development workflow](docs/治理/功能-开发-工作流.md) — cognition-first discovery through acceptance.
+本仓库现维护 AI-PM 的产品认知基线：
 
-## Start here
+- [认知系统索引](docs/认知/README.md) — KB、产品认知（PC）和项目认知（ProjC）。
+- [AI-PM 能力基线](docs/能力/AI-PM-能力-基线.md) — 初始的已实现、部分实现和设计中能力清单，并说明证据限制。
+- [认知加载策略](docs/认知/加载-策略.md) — 新功能开发必须遵循的上下文加载要求。
+- [功能开发工作流](docs/治理/功能-开发-工作流.md) — 从认知优先的发现到验收的完整流程。
 
-- [Development management index](docs/开发/README.md)
-- [Operating model](docs/开发/运行-模型.md)
-- [Current Goal](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
-- [Managed projects](docs/开发/项目/README.md)
-- [Task index](docs/开发/任务/README.md)
-- [Migration record](迁移-2026-12-07.md)
+## 从这里开始
 
-## Document status
+- [开发管理索引](docs/开发/README.md)
+- [运行模型](docs/开发/运行-模型.md)
+- [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
+- [受管理项目](docs/开发/项目/README.md)
+- [任务索引](docs/开发/任务/README.md)
+- [迁移记录](迁移-2026-12-07.md)
 
-A file's presence does not imply approval. Respect each document's explicit status, owner confirmation, decision gates and authorization boundary. Proposed or Draft content must not be treated as an approved product or architecture contract.
+## 文档状态
 
-## Repository workflow
+文件存在并不意味着其内容已获批准。必须遵守每份文档明确标注的状态、负责人确认、决策门禁和授权边界。不得将提案或草稿内容视为已批准的产品或架构契约。
 
-This repository is mainline-only: all changes are committed directly and sequentially to `main`. Do not create branches or pull requests here. This rule is specific to `dev-ai-om`; implementation repositories follow their own approved workflows. Direct-to-main commits do not bypass document approval, Task activation or Owner authorization gates.
+## 仓库工作流
 
-## Change discipline
+本仓库采用仅主线工作流：所有变更均直接、依次提交到 `main`。不得在此仓库创建分支或拉取请求。此规则仅适用于 `dev-ai-om`；实现仓库应遵循各自已批准的工作流。直接提交到主线并不意味着可以绕过文档审批、任务激活或负责人授权门禁。
 
-1. Update product/development specifications here, not in arbitrary implementation branches.
-2. Keep implementation facts and test evidence in the implementation repositories; link to exact commits, PRs and CI runs.
-3. Preserve identifiers and provenance. Do not silently rewrite historical decisions or reports.
-4. Resolve cross-document links and update indexes when moving or renaming documents.
-5. Human approval remains mandatory for formal architecture decisions, permission/security boundary changes, destructive or irreversible actions, releases and final acceptance.
+## 变更纪律
+
+1. 在此处更新产品和开发规范，不要在任意实现分支中更新。
+2. 在实现仓库中保留实现事实和测试证据，并链接到精确的提交、PR 和 CI 运行记录。
+3. 保留标识符和来源信息。不得在未明确说明的情况下改写历史决策或报告。
+4. 移动或重命名文档时，修复跨文档链接并更新索引。
+5. 正式架构决策、权限或安全边界变更、破坏性或不可逆操作、发布及最终验收，仍必须经过人工批准。
