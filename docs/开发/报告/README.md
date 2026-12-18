@@ -5,15 +5,15 @@
 
 ## Reports
 
-- [ai-pm-frontend TEAM-COLLAB 移植只读准备报告（2026-12-13）](AI-PM-前端-团队-协作-端口-preparation-2026-12-13.md) — 后端依赖检查：ai-pm PR #55 **OPEN 未合并**（HEAD `3b773457`）；字段级契约映射、17 文件 TEAM-COLLAB 差异清单、风险与测试映射；现拆为 A 全量迁移差异核对（不依赖 PR #55 合并）和 B TEAM-COLLAB 契约适配（依赖实际 merge SHA），并明确权限语义与联合验收门槛；非实现授权。
+- [ai-pm-frontend TEAM-COLLAB 移植只读准备报告（2026-12-13）](AI-PM-前端-团队-协作-端口-准备-2026-12-13.md) — 后端依赖检查：ai-pm PR #55 **OPEN 未合并**（HEAD `3b773457`）；字段级契约映射、17 文件 TEAM-COLLAB 差异清单、风险与测试映射；现拆为 A 全量迁移差异核对（不依赖 PR #55 合并）和 B TEAM-COLLAB 契约适配（依赖实际 merge SHA），并明确权限语义与联合验收门槛；非实现授权。
 
-- [ai-frontend → ai-pm-frontend 全量迁移盘点（2026-12-13）](AI-前端-至-AI-PM-前端-full-tree-清单-2026-12-13.md) — 精确 Git Tree/Blob 比较：源树 1,230 文件、1,190 blob 相同、40 个同路径差异、源路径缺失 0、目标独有 40；含全部差异路径清单与不覆盖/保留规则。
+- [ai-frontend → ai-pm-frontend 全量迁移盘点（2026-12-13）](AI-前端-至-AI-PM-前端-完整-树-清单-2026-12-13.md) — 精确 Git Tree/Blob 比较：源树 1,230 文件、1,190 blob 相同、40 个同路径差异、源路径缺失 0、目标独有 40；含全部差异路径清单与不覆盖/保留规则。
 
-- [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-运行时-capability-验证-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。历史提交：[WS-2 OR-03 设计 V0.1](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.1.md)；Owner 五项处置记录于历史 V0.2；2026-12-14 协调方预审后形成当前 [V0.3](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.3.md)（Proposed），澄清 dispatch-fence 线性化/迟到派发排除与 SEM execution / producer Inbox 双层序列；仍待独立复核与 Owner 精确 blob 确认。
+- [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-运行时-能力-验证-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。历史提交：[WS-2 OR-03 设计 V0.1](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.1.md)；Owner 五项处置记录于历史 V0.2；2026-12-14 协调方预审后形成当前 [V0.3](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.3.md)（Proposed），澄清 dispatch-fence 线性化/迟到派发排除与 SEM execution / producer Inbox 双层序列；仍待独立复核与 Owner 精确 blob 确认。
 
-- [DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备，2026-12-13）](DEV-TASK-061-r1-Git-保留-证据-investigation-2026-12-13.md) — ai-pm `master@3414acda`（较 `515e2d1c` 仅 ADR 文档提交）只读取证：Git adapter 仅服务准备路径（fetch+detach），V1.3.1 §S 七维度保留盘点 12 项词扫描全部 0 命中（对照词非零）；含覆盖矩阵、逐项差距、不可访问/未知/变化中内容的 fail-closed 映射与 Task Contract 草案；Owner 已接受调查结论并授权规格阶段，见 [Git 保留能力规格 V0.2](../计划/DEV-计划-007-WS5-Git-保留-capability-规范说明-v0.2.md)（Proposed；按 V1.3.1 §S 原始七项映射，补齐 J.2–J.3 mutation-exclusion/freeze、容器/子 Worktree 边界，并保留 N-4 未决；待独立复核与 Owner 精确 blob 确认；V0.1 保留历史）。
+- [DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备，2026-12-13）](DEV-TASK-061-r1-Git-保留-证据-调查-2026-12-13.md) — ai-pm `master@3414acda`（较 `515e2d1c` 仅 ADR 文档提交）只读取证：Git adapter 仅服务准备路径（fetch+detach），V1.3.1 §S 七维度保留盘点 12 项词扫描全部 0 命中（对照词非零）；含覆盖矩阵、逐项差距、不可访问/未知/变化中内容的 fail-closed 映射与 Task Contract 草案；Owner 已接受调查结论并授权规格阶段，见 [Git 保留能力规格 V0.2](../计划/DEV-计划-007-WS5-Git-保留-capability-规范说明-v0.2.md)（Proposed；按 V1.3.1 §S 原始七项映射，补齐 J.2–J.3 mutation-exclusion/freeze、容器/子 Worktree 边界，并保留 N-4 未决；待独立复核与 Owner 精确 blob 确认；V0.1 保留历史）。
 
-- [Idevance/ai-pm 分支与 PR 治理清理报告（2026-12-12）](AI-PM-branch-pr-清理-2026-12-12.md) — 远端分支 50→35（删除 15 个内容级验证吸收的合并/暂存分支，含 `fix/dev-task-055-rustfmt`）；16 个开放 PR 全保留及阻塞原因；19 个非 PR 分支保留清单（未合并审查/设计证据勿误删）；#33/#34 迁移号 0063 冲突待 Owner 裁决；无 force push/历史重写，完整镜像备份 fsck PASS。§9 记录归档后同日核验：PR #55 rustfmt fast-forward 已生效（`28dd6c97`）、CI Tiered + PA-07 全绿、Frontend CI `disabled_manually`。
+- [Idevance/ai-pm 分支与 PR 治理清理报告（2026-12-12）](AI-PM-分支-pr-清理-2026-12-12.md) — 远端分支 50→35（删除 15 个内容级验证吸收的合并/暂存分支，含 `fix/dev-task-055-rustfmt`）；16 个开放 PR 全保留及阻塞原因；19 个非 PR 分支保留清单（未合并审查/设计证据勿误删）；#33/#34 迁移号 0063 冲突待 Owner 裁决；无 force push/历史重写，完整镜像备份 fsck PASS。§9 记录归档后同日核验：PR #55 rustfmt fast-forward 已生效（`28dd6c97`）、CI Tiered + PA-07 全绿、Frontend CI `disabled_manually`。
 
 - [ai-pm CI 现状审计（分级测试任务 · 第一阶段，2026-12-11）](AI-PM-CI-分层-测试-审计.md) — master @ `1e85c77d` 上的 workflow 触发/命令/耗时实测、crate 依赖闭包、前后端测试耦合、共享状态与 q10/e2e 约束、必须保留完整回归的类别；发现 frontend-ci 近 50 次 0 成功（runner 离线）与 doctest 单测性价比问题。分级设计见 [ai-pm-ci-tiered-testing.md](../架构/AI-PM-CI-分层-测试.md)，实施于 ai-pm PR #58 Draft。
 
@@ -48,25 +48,25 @@
 - [DEV-TASK-027 Team / Product / Project Ownership and Authorization Boundary Audit (2026-12-09)](../../能力/审计/DEV-TASK-027-团队-产品-PROJECT-授权-审计-2026-12-09.md) — confirms accepted DR-PA-04 mismatch: legacy Project human roles and project_member visibility remain active; OPEN-6 is unresolved.
 - [DEV-TASK-027 Repository Import / Discovery Domain Integrity and Lifecycle Audit (2026-12-09)](../../能力/审计/DEV-TASK-027-仓库-导入-发现-生命周期-审计-2026-12-09.md) — verifies proposal-only import boundary, partial repo failure and F3; records in-flight cancellation race candidate.
 
-- [M0 Capability Evidence Matrix — 2026-12-08](M0-capability-证据-矩阵-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
+- [M0 Capability Evidence Matrix — 2026-12-08](M0-能力-证据-矩阵-2026-12-08.md) — initial claim-to-source/test/CI matrix across AI-PM domains and seven implementation repositories; records remaining traceability and runtime unknowns.
 
 - [DEV-TASK-006 — MCP Tool / REST API Parity Matrix (2026-12-08)](DEV-TASK-006-MCP-工具-API-一致性-2026-12-08.md) — all 26 AI-PM MCP tools mapped against current REST routes; records partial/no API counterparts, cpk_ permission coverage questions, human-only exclusions and Runner command transport target gaps.
 
 - [M0 Closeout Assessment — 2026-12-08](M0-closeout-评估-2026-12-08.md) — evidence-based M0 exit assessment, discovery/integration boundary analysis for DEV-TASK-001–006, Owner-approved discovery/integration completion distinction, remaining evidence gaps and M0 decision gates.
 
-- [M0 Baseline Refresh — 2026-12-08](M0-基线-refresh-2026-12-08.md) — current seven-repository source anchors, open PR inventory, exact-head CI/review observations, M0 exit gaps and gated next steps.
+- [M0 Baseline Refresh — 2026-12-08](M0-基线-刷新-2026-12-08.md) — current seven-repository source anchors, open PR inventory, exact-head CI/review observations, M0 exit gaps and gated next steps.
 
 - [Ecosystem Evidence Inventory and Baseline Refresh (2026-12-08)](生态-证据-清单-2026-12-08.md) — pre-dev-ai-om chronology, PA-07/Artifact/SEM code-disposition history, legacy Runner and embedded MCP migration boundaries, SEM R3 review status, Artifact public-release gates, LMMS 1.9.0 publication qualification and exact-head CI refresh.
 
 - [AI-PM Current State Baseline（2026-12-06）](当前-状态.md) — DEV-GOAL-001 初始仓库与管理状态基线；历史快照，覆盖范围和未验证项见正文。
 
-- [MERGE-FIX-DEV-TASK-016 — PR #42 合并冲突处理报告（2026-12-07）](MERGE-修复-DEV-TASK-016-pr42-conflict-解析-2026-12-07.md) — master(PR#43) 复现测试与 PR#42 修复语义同文件冲突的裁决记录；唯一冲突文件 sem_dispatch.rs 取已审查侧，F-02 四谓词/受理绑定/retry 语义与 6/6+33/33 测试核验。
+- [MERGE-FIX-DEV-TASK-016 — PR #42 合并冲突处理报告（2026-12-07）](合并-修复-DEV-任务-016-pr42-冲突-解析-2026-12-07.md) — master(PR#43) 复现测试与 PR#42 修复语义同文件冲突的裁决记录；唯一冲突文件 sem_dispatch.rs 取已审查侧，F-02 四谓词/受理绑定/retry 语义与 6/6+33/33 测试核验。
 
 - [DEV-TASK-016 — SEM Submit / Run Claim 竞态修复报告](DEV-TASK-016-sem-提交-声明-竞争-修复-2026-12-07.md) — 生产 Claim fencing、受理绑定与确定性 PostgreSQL 回归测试。
 
 - [DEV-GOAL-001 当前状态与差距调查（初步报告，2026-12-06）](DEV-目标-001-当前-状态-发现-2026-12-06.md) — GitHub PR/CI、架构与跨仓集成的首轮证据；明确保留未验证项。
 
-- [五个关联项目集成现状与依赖图（2026-12-07）](linked-项目-集成-landscape-2026-12-07.md) — SEM、Runner、Artifact、LMMS、MCP 的仓库状态、依赖和初步阻断点。
+- [五个关联项目集成现状与依赖图（2026-12-07）](关联-项目-集成-全景-2026-12-07.md) — SEM、Runner、Artifact、LMMS、MCP 的仓库状态、依赖和初步阻断点。
 
 - [DEV-TASK-002 — SEM 集成现状与协议审查（2026-12-07）](DEV-TASK-002-sem-集成-发现-2026-12-07.md) — SEM Identity/Data Channel、PR #28 R2、R3 独立复审和 AI-PM 交接风险。
 - [DEV-TASK-003 — Windows / Linux Runner 集成现状（2026-12-07）](DEV-TASK-003-运行器-集成-发现-2026-12-07.md) — 双端默认分支、身份分支、Supervisor、cgroup 和 Data Channel 缺口。
