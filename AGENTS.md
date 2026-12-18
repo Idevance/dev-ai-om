@@ -2,7 +2,7 @@
 
 ## 1. Repository purpose and authority
 
-This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/governance/CROSS-REPOSITORY-DOCUMENTATION-MIGRATION-REGISTER.md).
+This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/治理/DOCUMENTATION-权威-与-迁移-策略.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/治理/跨-仓库-DOCUMENTATION-迁移-REGISTER.md).
 
 - Project-level product/system architecture, cross-repository design, Owner decisions, ADRs, requirements, plans, Tasks, protocols, security/governance policies, audits, reviews and durable evidence are authoritative here.
 - Implementation repositories retain authority only for facts they directly prove: source code, migrations/schema-as-coded, tests, CI and runtime/host evidence, plus local build/test/operation instructions that do not redefine project-level behavior.
@@ -11,12 +11,12 @@ This repository is the single authoritative documentation and project-governance
 
 ## 1.1 Cognition-first context loading
 
-- Before any new feature discovery, analysis, design, planning, implementation dispatch or review, read `docs/cognition/README.md` and `docs/cognition/loading-policy.md`.
+- Before any new feature discovery, analysis, design, planning, implementation dispatch or review, read `docs/认知/README.md` and `docs/认知/加载-策略.md`.
 - Load the relevant KB, Project Cognition (ProjC) and Product Cognition (PC) context before proposing a solution. Load all three domain indexes; retrieve only the relevant objects/documents for the task.
 - **Terminology is strict:** PC = Product Cognition; ProjC = Project Cognition. Never use PC to mean Project Cognition.
 - Also load related Requirements, Design Revisions, ADRs, Tasks, risks and open review reports.
 - Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
-- Follow `docs/governance/feature-development-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
+- Follow `docs/治理/feature-开发-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
 
 ## 1.2 Design-first development and audit-first review
 
@@ -52,7 +52,7 @@ This repository is the single authoritative documentation and project-governance
 
 ## 2. Product and execution boundary
 
-Mandatory detailed rule: [Execution Boundary — SEM, Runner, Harness and MCP](docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md). The taskId-only bootstrap and Runner-does-not-execute rules below are not optional implementation preferences.
+Mandatory detailed rule: [Execution Boundary — SEM, Runner, Harness and MCP](docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md). The taskId-only bootstrap and Runner-does-not-execute rules below are not optional implementation preferences.
 
 AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
 
@@ -62,7 +62,7 @@ AI-PM is a project-management, coordination and work-orchestration platform. It 
 - **After launch, the Harness takes over.** The Harness MUST use `idevance-mcp` to retrieve the Task and authorized context by `taskId`, perform the work through MCP capabilities, and submit progress/results through MCP. Runner MUST NOT participate in Task retrieval, planning, reasoning, tool orchestration, business retries, or result submission; it only supervises the local process and reports infrastructure/process facts.
 - The first target Harness is **OpenCode**, with both CLI and desktop forms considered. Do not hardwire OpenCode-specific business semantics into Runner; implement a replaceable Harness launch/profile adapter. The exact bootstrap invocation and `taskId` wire field must be specified in the relevant protocol before implementation.
 - Agent Role is a responsibility contract, not proof of an internal Agent service or execution engine.
-- The canonical role taxonomy and role names are maintained in `docs/dev/agents/role-catalog.md`. This repository-level policy defines cross-role boundaries; it is not a second role catalog. When older source documents use different role labels, use the role catalog as the canonical operational naming and preserve the source label only as provenance.
+- The canonical role taxonomy and role names are maintained in `docs/开发/智能体/角色/README.md`. This repository-level policy defines cross-role boundaries; it is not a second role catalog. When older source documents use different role labels, use the role catalog as the canonical operational naming and preserve the source label only as provenance.
 - Task types describe work and deliverables; they do not define internal Agent species.
 
 ## 3. Human authority and approval
@@ -93,7 +93,7 @@ Every executable Task must define objective, scope/non-goals, inputs, constraint
 ## 6. Task result and evidence archive (dev-ai-om only)
 
 - Task execution reports, independent reviews/audits, test reports and durable evidence intended for long-term project records belong under the repository-root `result/<TASK-ID>/` directory (for example, `result/DEV-TASK-030/`).
-- Keep Task contracts and governance/status records under `docs/dev/tasks/`; do not move Task definitions into `result/`. Task files should contain concise conclusions and relative links to detailed results, not duplicate long reports.
+- Keep Task contracts and governance/status records under `docs/开发/任务/`; do not move Task definitions into `result/`. Task files should contain concise conclusions and relative links to detailed results, not duplicate long reports.
 - Each populated Task result directory must include a `README.md` index describing each artifact, its purpose, creation date, source repository/branch/commit or other provenance, verification status and relevant links. Preserve exact source SHAs for reports tied to code.
 - Executors may generate and submit result artifacts. They may write to `result/<TASK-ID>/` in this repository only when the Task handoff explicitly authorizes that exact path and operation. Such permission does not authorize changes to Task definitions, status registers, governance documents or unrelated result directories.
 - Without explicit result-directory write authorization, the Project Control Session / designated documentation maintainer reviews and archives submitted artifacts to `result/<TASK-ID>/` through the approved mainline-only workflow.
