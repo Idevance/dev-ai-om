@@ -8,7 +8,7 @@
 
 ## 已确认的职责链
 
-\`\`\`text
+```text
 AI-PM
   └─ 创建 Task 并提供执行上下文
        ↓
@@ -27,7 +27,7 @@ MCP
        ↓
 AI-PM Delivery / Task / Review 记录
   └─ 持久化已接受的 Delivery 事实并应用业务生命周期
-\`\`\`
+```
 
 ## 职责与权威性
 
@@ -57,7 +57,7 @@ AI-PM Delivery / Task / Review 记录
 - Runner 负责在目标机器上观察和监督 Harness 进程。
 - MCP 依据 AI-PM Delivery 契约，拥有对已提交结果作出接受/拒绝决定的职责。
 - AI-PM 按照契约要求，以事务方式持久化已接受的 Delivery 事实、Task 转换、评审状态、审计和 Outbox 后果。
-- 人工评审与 MCP 提交接受彼此独立。 \`changes_requested\` 和 Task 最终完成必须遵循 AI-PM 评审/业务生命周期。
+- 人工评审与 MCP 提交接受彼此独立。 `changes_requested` 和 Task 最终完成必须遵循 AI-PM 评审/业务生命周期。
 - 取消、超时、进程失败、提交被拒绝和提交被接受是不同结果，必须具有明确的协调处理路径。
 
 ## 领域归属：KB、PC 与 ProjC
@@ -84,7 +84,7 @@ DLV-SEM-02 问题也必须重新表述：确定哪些由 SEM 发起的执行生�
 
 要求的流程如下：
 
-\`\`\`text
+```text
 AI-PM 创建/授权 Task，并通过 idevance-mcp 暴露 Task
         |
 SEM 向 Runner 派发基础设施执行
@@ -100,17 +100,17 @@ Harness 使用 taskId 调用 idevance-mcp
 Harness 执行工作，并使用 idevance-mcp 提交进度/结果
         |
 MCP / AI-PM 拥有面向业务的提交决策以及 Task/Delivery 生命周期
-\`\`\`
+```
 
 ### 强制规则
 
-1. **仅 TaskId 引导启动：** Runner 只传递 \`taskId\` 以及启动/配置选定 Harness 所需的最少非机密元数据。它 MUST NOT 将完整 Task、业务 Prompt、Task 上下文、指令或结果载荷注入/转发为主要执行输入。
-2. **MCP 是 Task 访问路径：** 启动后，Harness MUST 使用 \`taskId\`，通过 \`idevance-mcp\` 自行获取 Task 和已授权上下文。对于适用的进度报告、工具能力和结果提交，Harness 也必须继续使用 MCP。
+1. **仅 TaskId 引导启动：** Runner 只传递 `taskId` 以及启动/配置选定 Harness 所需的最少非机密元数据。它 MUST NOT 将完整 Task、业务 Prompt、Task 上下文、指令或结果载荷注入/转发为主要执行输入。
+2. **MCP 是 Task 访问路径：** 启动后，Harness MUST 使用 `taskId`，通过 `idevance-mcp` 自行获取 Task 和已授权上下文。对于适用的进度报告、工具能力和结果提交，Harness 也必须继续使用 MCP。
 3. **启动后 Runner 退出业务工作流：** Runner 不获取 Task 详情、不解释 Task 内容、不构造提示词、不规划或推理、不编排工具、不作出业务重试决定、不报告业务进度，也不提交结果。它只监督本地 Harness 进程，并向 SEM 报告基础设施/进程事实。
 4. **不得暗中中继 Prompt：** 不得将 Task 正文经由 Runner 的 argv、stdin、环境变量、临时文件、DPAPI inbox、本地日志账本、日志或其他 Runner 管理的旁路传递，以替代 Harness→MCP 检索。
 5. **OpenCode 是首个 Harness 目标：** 初始适配器工作以 OpenCode 为目标，同时考虑 CLI 和桌面端形式。Runner 契约必须保持 Harness 中立且可替换；不得将 OpenCode 会话或业务 Task 语义编码进 Runner 领域模型。
-6. **协议字段必须明确：** 当前 SEM Delivery 契约中的 \`prompt.content_type/body\` 本身并未定义所需的 \`taskId\` 引导启动契约。不得悄悄将 prompt body 重新解释为 taskId、臆造字段或改变协议提供方拥有的语义。在实现依赖该契约之前，必须通过协调一致的协议修订，定义 Task 引用、授权绑定、引导元数据、兼容性和一致性要求。
-7. **不得转移执行授权：** \`taskId\` 是选择器，不是授权。MCP/AI-PM 必须独立认证并授权 Harness 调用方访问所请求的 Task 和上下文。不得将 Runner 的 SEM 身份复用为 Harness 的业务身份。
+6. **协议字段必须明确：** 当前 SEM Delivery 契约中的 `prompt.content_type/body` 本身并未定义所需的 `taskId` 引导启动契约。不得悄悄将 prompt body 重新解释为 taskId、臆造字段或改变协议提供方拥有的语义。在实现依赖该契约之前，必须通过协调一致的协议修订，定义 Task 引用、授权绑定、引导元数据、兼容性和一致性要求。
+7. **不得转移执行授权：** `taskId` 是选择器，不是授权。MCP/AI-PM 必须独立认证并授权 Harness 调用方访问所请求的 Task 和上下文。不得将 Runner 的 SEM 身份复用为 Harness 的业务身份。
 
 ### 对现有 Windows Runner 工作的影响
 
