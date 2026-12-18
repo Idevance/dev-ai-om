@@ -4,7 +4,7 @@
 - Parent Task: DEV-TASK-068
 - Exact target: docs/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md (reviewed as docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md at blob `9540faf2`; the path was renamed by the 2026-12-18 translation wave with the blob unchanged)
 - Owner decision: docs/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md (was docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md)
-- Status: REVIEWED — independent R1/R2 re-review completed 2026-12-18: PASS WITH CONDITIONS at candidate blob `9540faf2`; three MINOR findings F-1/F-2/F-3 applied (candidate blob `f99cdfe6`; fix commits `17fa451` pre-rename / `b3651f19` post-rename) and targeted re-review confirmed PASS; result: result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md; Owner acceptance pending
+- Status: REVIEWED — independent R1/R2 re-review completed 2026-12-18: initial PASS WITH CONDITIONS at candidate blob `9540faf2`; three MINOR findings F-1/F-2/F-3 applied (fixed blob `f99cdfe6`; commits `17fa451` pre-rename / `b3651f19` post-rename) and same-reviewer targeted re-review confirmed final PASS; Owner accepted the V0.5 design on 2026-12-18 (accepted candidate status-update blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`); result: `result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md`; implementation remains unauthorized.
 
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
 
@@ -96,4 +96,4 @@ Use PASS, PASS WITH CONDITIONS, REVISE or REJECT. For every finding include seve
 
 Independent design review only. Do not modify Idevance/congition source/tests; select a database/schema/migration; implement API/MCP/deployment; freeze or promote CUT Protocol V1; create implementation PRs or merge; or mark DEV-TASK-068 Completed.
 
-V0.5 remains DRAFT until independent review and Owner acceptance. This request does not authorize source implementation.
+This review request is now closed as REVIEWED. The independent review and same-reviewer targeted re-review concluded PASS, and the Owner accepted V0.5 as the WP-0 design baseline on 2026-12-18. The accepted design does not authorize source implementation; implementation requires separate Tasks and explicit Owner authorization.
