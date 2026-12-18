@@ -1,65 +1,65 @@
-# ProjC `implements` REST Wire Contract V1 (WP-4)
+# ProjC \`implements\` REST 线协议契约 V1（WP-4）
 
-- Date: 2026-12-16
-- Status: **OWNER-APPROVED DESIGN ONLY — 2026-12-16; implementation not authorized**
-- Governing repository: `Idevance/dev-ai-om`
-- Source baseline: `Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
-- Depends on: Owner-approved D-1…D-5, P-1…P-5; WP-0…WP-3 design contracts.
+- 日期：2026-12-16
+- 状态：**Owner 已批准设计，仅限设计 — 2026-12-16；尚未授权实施**
+- 规范仓库：\`Idevance/dev-ai-om\`
+- 源码基线：\`Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42\`
+- 依赖：Owner 已批准 D-1…D-5、P-1…P-5；WP-0…WP-3 设计契约。
 
-> Design only. No API implementation, Rust changes, OpenAPI generation, gateway route changes, tests, deployment or PR/merge is authorized.
+> 仅限设计。不授权 API 实施、Rust 变更、OpenAPI 生成、网关路由变更、测试、部署或 PR/合并。
 
-## 1. Purpose and route boundary
+## 1. 目的与路由边界
 
-This contract adds the Project-scoped ProjC relationship surface approved by P-4, under the existing `/v1/projc/relationships` namespace.
+本契约在现有 \`/v1/projc/relationships\` 命名空间下，增加 P-4 批准的 Project 范围 ProjC 关系接口。
 
-| Method | Route | Purpose |
+| 方法 | 路由 | 用途 |
 |---|---|---|
-| POST | `/v1/projc/relationships?project_id={uuid}` | Create a relationship draft; supports `implements` |
-| GET | `/v1/projc/relationships?project_id={uuid}` | List Project relationships |
-| GET | `/v1/projc/relationships/{relationship_id}?project_id={uuid}` | Read one relationship and its current revision |
+| POST | \`/v1/projc/relationships?project_id={uuid}\` | 创建关系草稿；支持 \`implements\` |
+| GET | \`/v1/projc/relationships?project_id={uuid}\` | 列出 Project 关系 |
+| GET | \`/v1/projc/relationships/{relationship_id}?project_id={uuid}\` | 读取单条关系及其当前修订版 |
 
-No direct relationship publish, approve, reject, confirm, or version-commit endpoint is added. Formalization remains the existing ProjC proposal → human approval → ProjC version publication chain.
+不新增直接发布、批准、拒绝、确认或提交 version 的关系端点。正式化仍沿用现有 ProjC proposal → 人工审批 → ProjC version 发布链路。
 
-## 2. Context and authorization
+## 2. 上下文与授权
 
-### 2.1 Required Project context
+### 2.1 必需的 Project 上下文
 
-All three routes require `project_id` as a UUID query parameter. Missing or malformed `project_id` returns `400 bad_request`. The handler must run the existing `require_project_visible` check before reading relationship rows or resolving any target. At the pinned source baseline, this helper deliberately returns `404 project not found` for an invisible or nonexistent Project; preserve that non-disclosure behavior rather than converting it to 403.
+三个路由都要求 UUID 查询参数 \`project_id\`。缺失或格式错误时返回 \`400 bad_request\`。Handler 必须在读取关系行或解析任何目标之前，先执行现有 \`require_project_visible\` 检查。在固定源码基线中，该 helper 对不可见或不存在的 Project 都刻意返回 \`404 project not found\`；必须保留这种信息不披露行为，不能改为 403。
 
-This contract retains the existing Project-context convention used by `/v1/projc/objects`. The request's authenticated caller identity is preserved; no TrustedHuman impersonation or service identity substitution is allowed.
+本契约保留 \`/v1/projc/objects\` 使用的现有 Project 上下文惯例。请求必须保留已认证调用方身份；不允许 TrustedHuman 冒充或服务身份替换。
 
-### 2.2 Product selection for `implements`
+### 2.2 \`implements\` 的 Product 选择
 
-For `implements` only, add optional query parameter `product_id={uuid}` as an explicit Product context selector:
+仅对 \`implements\` 增加可选查询参数 \`product_id={uuid}\`，作为显式 Product 上下文选择器：
 
-- If the Project has exactly one active Product–Project association, omission may resolve that unique association.
-- If it has multiple active Product associations, `product_id` is required; otherwise return `400 invalid_context`.
-- If supplied, `product_id` must match exactly one active association for this Project and authenticated Tenant; otherwise return the same non-disclosing `404 target_not_found` response used for inaccessible/nonexistent target context.
-- If no active association exists, return `404 target_not_found`.
-- The server resolves and persists the exact `product_project_link_id`; clients never provide a link ID.
-- The selector does not grant access by itself. Existing Project visibility plus exact active association checks are mandatory.
-- For non-`implements` relationship types, `product_id` is invalid and returns `400 invalid_request`.
+- 如果 Project 恰好有一个有效 Product–Project 关联，可以在未提供时解析该唯一关联。
+- 如果存在多个有效 Product 关联，则必须提供 \`product_id\`；否则返回 \`400 invalid_context\`。
+- 如果提供了 \`product_id\`，它必须精确匹配当前认证 Tenant 下该 Project 的一条有效关联；否则返回与不可访问/不存在目标上下文相同的不披露响应 \`404 target_not_found\`。
+- 如果不存在有效关联，返回 \`404 target_not_found\`。
+- 服务端解析并持久化精确的 \`product_project_link_id\`；客户端永远不提供 link ID。
+- 选择器本身不授予访问权。必须执行现有 Project 可见性检查和精确有效关联检查。
+- 对非 \`implements\` 关系类型，\`product_id\` 无效，返回 \`400 invalid_request\`。
 
-This makes the WP-2 `InvalidContext` outcome actionable at the REST boundary without selecting the first Product or fanning out.
+这样便能在 REST 边界落实 WP-2 的 \`InvalidContext\` 结果，而不选择第一个 Product 或扇出。
 
-### 2.3 Endpoint authorization
+### 2.3 端点授权
 
-The source endpoint must resolve inside the authorized Project and be an eligible Project Cognition endpoint/revision. For `implements`, the target must resolve through the Product PC typed read port as `pc/feature_module` and an exact historically published Product PC revision. Product owner and tenant checks are independent of Project visibility. Do not query legacy project-scoped `pc.*` as a Product fallback.
+源端点必须在已授权 Project 内解析，并属于合格的 Project Cognition 端点/修订版。对于 \`implements\`，目标必须通过 Product PC 类型化读取端口解析为 \`pc/feature_module\`，且修订版必须是精确的历史已发布 Product PC 修订版。Product 所有者和 Tenant 检查独立于 Project 可见性。不得将旧 Project 范围的 \`pc.*\` 查询作为 Product 回退。
 
-AI/service callers may create drafts if their own authenticated Project authorization allows it. They cannot approve or publish; the existing human approval gate remains unchanged.
+如果 AI/service 调用方自身经过认证的 Project 授权允许创建草稿，则可以创建；但不能批准或发布，现有人工审批门禁保持不变。
 
-## 3. Create draft request
+## 3. 创建草稿请求
 
-### 3.1 Query parameters
+### 3.1 查询参数
 
-| Parameter | Required | Meaning |
+| 参数 | 必需 | 含义 |
 |---|---:|---|
-| `project_id` | Yes | Project owner context |
-| `product_id` | Conditional | Explicit Product selector for `implements` when multiple active associations exist |
+| \`project_id\` | 是 | Project 所有者上下文 |
+| \`product_id\` | 条件必需 | 当存在多个有效关联时，为 \`implements\` 显式选择 Product |
 
 ### 3.2 JSON body
 
-```json
+\`\`\`json
 {
   "relationship_type": "implements",
   "source": {
@@ -77,25 +77,26 @@ AI/service callers may create drafts if their own authenticated Project authoriz
   "properties": {},
   "change_summary": "Connect repository module to the published product capability."
 }
-```
+\`\`\`
 
-Rules:
-- `relationship_type` is required and must be an active ProjC relationship type.
-- `source` and `target` are typed DomainRefs; all four fields are required for this V1 `implements` form.
-- The source domain/type must be `projc/repository_module`; the target domain/type must be `pc/feature_module`.
-- Both supplied revision IDs are exact pins, not “latest” aliases. The source revision must be valid in the Project's ProjC domain; the target revision must be a member of a committed published Product PC version.
-- `properties` is an object; default is `{}`. V1 relationship-type-specific property schema validation remains a separate dictionary/schema concern; reject non-object values.
-- `change_summary` is optional, nullable, and length-limited to 2,000 Unicode characters.
-- Unknown top-level fields are rejected to prevent accidental acceptance of client-owned provenance fields.
-- `target_product_id` and `product_project_link_id` are never accepted in the body. If present, reject with `400 invalid_request`.
-- The server derives Product and exact association row from the resolved target + Project context; never trust caller-provided provenance.
-- For non-`implements` types, use the existing ProjC endpoint semantics; Product selector and Product provenance anchors are forbidden.
+规则：
 
-## 4. Create draft response
+- \`relationship_type\` 必填，且必须是有效的 ProjC 关系类型。
+- \`source\` 和 \`target\` 是类型化 DomainRef；此 V1 \`implements\` 形式要求四个字段全部提供。
+- 源 domain/type 必须是 \`projc/repository_module\`；目标 domain/type 必须是 \`pc/feature_module\`。
+- 两个修订版 ID 都是精确固定值，不是“latest”别名。源修订版必须在 Project 的 ProjC 领域中有效；目标修订版必须属于某个已提交的 Product PC 已发布版本。
+- \`properties\` 是对象，默认值为 \`{}\`。V1 各关系类型的属性 Schema 校验仍属于独立的字典/Schema 事项；非对象值必须拒绝。
+- \`change_summary\` 可选、可为 null，长度限制为 2,000 个 Unicode 字符。
+- 拒绝未知顶层字段，防止意外接受客户端所有的来源信息字段。
+- body 中绝不接受 \`target_product_id\` 和 \`product_project_link_id\`。如果出现，返回 \`400 invalid_request\`。
+- 服务端根据已解析目标和 Project 上下文推导 Product 及精确关联行；绝不信任调用方提供的来源信息。
+- 非 \`implements\` 类型使用现有 ProjC 端点语义；禁止 Product 选择器和 Product 来源锚点。
 
-Success returns `201 Created`:
+## 4. 创建草稿响应
 
-```json
+成功返回 \`201 Created\`：
+
+\`\`\`json
 {
   "relationship": {
     "relationship_id": "00000000-0000-0000-0000-000000000010",
@@ -122,35 +123,35 @@ Success returns `201 Created`:
     "created_at": "2026-12-16T00:00:00Z"
   }
 }
-```
+\`\`\`
 
-The response does not expose internal association row IDs by default. Those IDs are server-side provenance anchors, not client-controlled relationship semantics. Administrative/debug views may expose them only under a separately approved policy.
+响应默认不暴露内部关联行 ID。这些 ID 是服务端来源锚点，不是客户端可控制的关系语义。只有在单独批准的策略下，管理/调试视图才可以暴露它们。
 
-## 5. List relationships
+## 5. 关系列表
 
-### 5.1 Query parameters
+### 5.1 查询参数
 
-| Parameter | Required | Default / rule |
+| 参数 | 必需 | 默认值/规则 |
 |---|---:|---|
-| `project_id` | Yes | UUID; authorize before query |
-| `relationship_type` | No | Exact type key filter |
-| `lifecycle_status` | No | Comma-separated allowlisted values: `identity,draft,active,deprecated,superseded` |
-| `source_object_id` | No | UUID filter |
-| `target_domain` | No | Canonical domain filter, e.g. `pc` |
-| `target_type` | No | Exact target type filter |
-| `target_id` | No | Exact target object ID filter |
-| `limit` | No | Default 50; min 1; max 100 |
-| `cursor` | No | Opaque, URL-safe cursor from prior response |
+| \`project_id\` | 是 | UUID；查询前授权 |
+| \`relationship_type\` | 否 | 精确类型键过滤 |
+| \`lifecycle_status\` | 否 | 逗号分隔的白名单值：\`identity,draft,active,deprecated,superseded\` |
+| \`source_object_id\` | 否 | UUID 过滤 |
+| \`target_domain\` | 否 | 规范领域过滤，例如 \`pc\` |
+| \`target_type\` | 否 | 精确目标类型过滤 |
+| \`target_id\` | 否 | 精确目标对象 ID 过滤 |
+| \`limit\` | 否 | 默认 50；最小 1；最大 100 |
+| \`cursor\` | 否 | 上一响应返回的不透明 URL-safe cursor |
 
-Reject unknown query parameters and malformed filters with `400 invalid_request`. Do not allow Product-wide listing; all reads remain Project-scoped.
+未知查询参数和格式错误的过滤条件返回 \`400 invalid_request\`。不允许 Product 全局列表；所有读取仍限定在 Project 范围内。
 
-### 5.2 Stable ordering and cursor
+### 5.2 稳定排序与 cursor
 
-Order by `created_at DESC, relationship_id DESC`. Cursor binds the last tuple, Project ID, normalized filters and cursor version. Cursor tampering, filter mismatch or invalid encoding returns `400 invalid_cursor`. A cursor is not an authorization token; every page re-runs Project visibility.
+按 \`created_at DESC, relationship_id DESC\` 排序。Cursor 绑定最后一条元组、Project ID、规范化过滤条件和 cursor 版本。Cursor 被篡改、过滤条件不匹配或编码无效时返回 \`400 invalid_cursor\`。Cursor 不是授权令牌；每一页都必须重新执行 Project 可见性检查。
 
-### 5.3 Response
+### 5.3 响应
 
-```json
+\`\`\`json
 {
   "items": [
     {
@@ -166,25 +167,26 @@ Order by `created_at DESC, relationship_id DESC`. Cursor binds the last tuple, P
   ],
   "page": {"limit": 50, "next_cursor": null}
 }
-```
+\`\`\`
 
-`current_coverage_status` is a derived read-model field, not mutable relationship lifecycle state. V1 values for `implements` are:
-- `covered`: association active and pinned target revision is current published revision;
-- `association_inactive`: pinned association row is withdrawn;
-- `target_superseded`: a newer revision of the same Product PC object is the current published revision;
-- `target_unavailable`: exact target cannot currently be resolved in its owning Product PC scope, without rewriting the historical assertion.
+\`current_coverage_status\` 是派生读取模型字段，不是可变关系生命周期状态。V1 对 \`implements\` 的取值：
 
-If more than one condition applies, use precedence `association_inactive` → `target_unavailable` → `target_superseded` → `covered`; also return a `coverage_reasons` array containing every applicable reason. Historical assertion validity is not revoked by a coverage status.
+- \`covered\`：关联有效，且固定的目标修订版是当前已发布修订版；
+- \`association_inactive\`：固定的关联行已撤回；
+- \`target_superseded\`：同一 Product PC 对象有更新的修订版成为当前已发布修订版；
+- \`target_unavailable\`：精确目标当前无法在其 owning Product PC 范围内解析，但不重写历史断言。
 
-## 6. Relationship detail
+如果多个条件同时适用，优先级为 \`association_inactive\` → \`target_unavailable\` → \`target_superseded\` → \`covered\`；同时返回包含全部适用原因的 \`coverage_reasons\` 数组。Coverage 状态不会撤销历史断言的有效性。
 
-`GET /v1/projc/relationships/{relationship_id}?project_id={uuid}` returns the identity row, current revision snapshot, lifecycle state, proposal/publication references where available, and derived current coverage. It must not silently substitute the latest target revision. Missing, cross-Project or inaccessible relationship returns `404 relationship_not_found`.
+## 6. 关系详情
 
-## 7. Stable error envelope
+\`GET /v1/projc/relationships/{relationship_id}?project_id={uuid}\` 返回身份行、当前修订版快照、生命周期状态、可用的 proposal/publication 引用，以及派生的当前 coverage。不得静默替换为最新目标修订版。关系缺失、跨 Project 或调用方不可访问时返回 \`404 relationship_not_found\`。
 
-All non-2xx responses use:
+## 7. 稳定错误 envelope
 
-```json
+所有非 2xx 响应使用：
+
+\`\`\`json
 {
   "error": {
     "code": "invalid_context",
@@ -192,78 +194,78 @@ All non-2xx responses use:
     "request_id": "opaque-request-id"
   }
 }
-```
+\`\`\`
 
-Do not expose SQL, table names, cross-tenant existence, inaccessible Product names, internal association IDs, or resolver/storage details.
+不得暴露 SQL、表名、跨 Tenant 存在性、不可访问的 Product 名称、内部关联 ID 或 Resolver/存储细节。
 
-| HTTP | Code | Meaning |
+| HTTP | Code | 含义 |
 |---:|---|---|
-| 400 | `bad_request` | Missing/malformed Project ID or malformed JSON |
-| 400 | `invalid_request` | Unsupported field/filter, wrong endpoint shape, caller-supplied provenance |
-| 400 | `invalid_context` | Authorized Project has multiple active Product associations and no Product selected |
-| 400 | `invalid_cursor` | Cursor malformed, tampered or filter-mismatched |
-| 401 | `unauthenticated` | Missing/invalid authentication |
-| 403 | `forbidden` | An otherwise visible resource operation requires a human-only gate or another explicit authorization denial |
-| 404 | `project_not_found` | Project absent or not visible to the caller; preserve `require_project_visible` non-disclosure semantics |
-| 404 | `relationship_not_found` | Relationship absent or outside Project scope |
-| 404 | `target_not_found` | Target/Product/association absent, inaccessible, cross-tenant or withdrawn where an active link is required |
-| 409 | `revision_not_published` | Exact Product PC revision is not a member of a published Product version |
-| 409 | `source_revision_unavailable` | Exact ProjC source revision is not valid in the Project scope |
-| 409 | `relationship_conflict` | Active identity duplicate or incompatible lifecycle/CAS state |
-| 409 | `association_changed` | Association changed while creating draft; retry after refreshing context |
-| 422 | `validation_failed` | Well-formed request violates relationship type endpoint rules |
-| 500 | `internal_error` | Unexpected failure; no internal details |
+| 400 | \`bad_request\` | 缺失/格式错误的 Project ID 或 JSON 格式错误 |
+| 400 | \`invalid_request\` | 不支持的字段/过滤条件、端点形态错误、调用方提供来源信息 |
+| 400 | \`invalid_context\` | 已授权 Project 有多个有效 Product 关联，但未选择 Product |
+| 400 | \`invalid_cursor\` | Cursor 格式错误、被篡改或过滤条件不匹配 |
+| 401 | \`unauthenticated\` | 缺失/无效认证 |
+| 403 | \`forbidden\` | 资源可见，但操作要求人工专属门禁或其他明确授权拒绝 |
+| 404 | \`project_not_found\` | Project 不存在或调用方不可见；保留 \`require_project_visible\` 的信息不披露语义 |
+| 404 | \`relationship_not_found\` | 关系不存在或不属于该 Project 范围 |
+| 404 | \`target_not_found\` | 目标/Product/关联不存在、不可访问、跨 Tenant，或要求有效 link 时已撤回 |
+| 409 | \`revision_not_published\` | 精确 Product PC 修订版不属于任何已发布 Product version |
+| 409 | \`source_revision_unavailable\` | 精确 ProjC 源修订版在 Project 范围内无效 |
+| 409 | \`relationship_conflict\` | 有效身份重复，或生命周期/CAS 状态不兼容 |
+| 409 | \`association_changed\` | 创建草稿时关联发生变化；刷新上下文后重试 |
+| 422 | \`validation_failed\` | 请求格式正确，但违反关系类型端点规则 |
+| 500 | \`internal_error\` | 意外故障；不返回内部细节 |
 
-`invalid_context` is distinct from `target_not_found`: it is emitted only after the caller is authorized for the Project and before target lookup. For inaccessible Product/target contexts, retain the non-disclosing 404 behavior.
+\`invalid_context\` 与 \`target_not_found\` 不同：只有在调用方已获准访问 Project，且在目标查询之前，才返回前者。对于不可访问的 Product/目标上下文，保留不披露信息的 404 行为。
 
-## 8. Idempotency and concurrency
+## 8. 幂等与并发
 
-- Draft creation is not implicitly idempotent. Duplicate active identity returns 409 `relationship_conflict`.
-- Do not introduce a client-provided idempotency key unless the existing ProjC write-operation mechanism is explicitly reused and its scope is specified in WP-5/implementation design.
-- A draft created while its association is active records the exact association ID. If the association is withdrawn later, the draft remains historical but cannot be formally published.
-- A new link after withdrawal has a new ID; the old draft/relationship does not silently migrate to it.
-- Draft creation must use a short transaction and revalidate the association before commit. Publication-time revalidation and serialization are specified by WP-5.
+- 草稿创建不会隐式幂等。有效身份重复时返回 409 \`relationship_conflict\`。
+- 除非明确复用现有 ProjC write-operation 机制并在 WP-5/实施设计中规定其范围，否则不要引入客户端 idempotency key。
+- 草稿在关联有效时创建，会记录精确关联 ID。如果关联之后撤回，草稿仍作为历史记录保留，但不能正式发布。
+- 撤回后新建的 link 有新 ID；旧草稿/关系不会静默迁移到新 link。
+- 草稿创建必须使用短事务，并在提交前重新验证关联。发布时的重新验证和串行化由 WP-5 规定。
 
-## 9. Security and audit
+## 9. 安全与审计
 
-- Run Project visibility authorization before list/detail/create target resolution.
-- Product ID is a context selector only; verify tenant and active association server-side.
-- Never trust client-supplied Product or link provenance.
-- Preserve authenticated caller and audit actor. Draft creation records the caller's true identity.
-- AI/service callers may draft; only existing authorized human approval/publication flows may formalize.
-- Do not add a Product-wide read API or change Product PC read ACL through these routes.
+- 列表/详情/创建的目标解析之前，先执行 Project 可见性授权。
+- Product ID 只是上下文选择器；服务端必须验证 Tenant 和有效关联。
+- 绝不信任客户端提供的 Product 或 link 来源信息。
+- 保留已认证调用方和审计主体。草稿创建记录调用方真实身份。
+- AI/service 调用方可以创建草稿；只有现有获授权的人类审批/发布流程可以正式化。
+- 不新增 Product 全局读取 API，也不通过这些路由改变 Product PC 读取 ACL。
 
-## 10. Source-backed compatibility notes
+## 10. 有源码依据的兼容性说明
 
-Static source review at the pinned baseline confirms:
-- `apps/pm-api/src/support.rs::require_project_visible` maps both invisible and nonexistent Projects to `404 project not found`; the new stable envelope must preserve this behavior as `404 project_not_found` (not 403).
-- `apps/pm-api/src/knowledge_services.rs` currently mounts `/v1/projc/objects` and detail only; it requires `project_id` and calls `require_project_visible`.
-- Existing ProjC error mapping distinguishes NotFound, Forbidden, Invalid and Conflict, but currently returns text-style errors rather than the stable envelope defined here.
-- Current list endpoints return `{items: [...]}` without pagination. Cursor pagination is a new contract requirement, not a claim about existing behavior.
-- Existing `/v1/pm/projc/proposals/{proposal_id}/decide` remains a distinct decision route; this WP adds no substitute approval route.
+对固定基线的静态源码审查确认：
 
-## 11. Acceptance checklist
+- \`apps/pm-api/src/support.rs::require_project_visible\` 对不可见和不存在的 Project 都映射为 \`404 project not found\`；新稳定 envelope 必须将其保留为 \`404 project_not_found\`，而不是 403。
+- \`apps/pm-api/src/knowledge_services.rs\` 当前只挂载 \`/v1/projc/objects\` 和详情路由；要求 \`project_id\` 并调用 \`require_project_visible\`。
+- 现有 ProjC 错误映射区分 NotFound、Forbidden、Invalid 和 Conflict，但当前返回文本风格错误，而不是本文定义的稳定 envelope。
+- 当前列表端点返回不带分页的 \`{items: [...]}\`。Cursor 分页是新契约要求，不代表现有行为。
+- 现有 \`/v1/pm/projc/proposals/{proposal_id}/decide\` 仍是独立决策路由；本 WP 不增加替代审批路由。
 
-1. All routes require `project_id`; visibility denial happens before resource lookup.
-2. Single active Product association resolves uniquely; multiple associations require explicit `product_id`.
-3. Explicit Product selector is verified against the exact active same-Tenant Project link; link ID is always server-derived.
-4. Request attempts to submit `target_product_id` or `product_project_link_id` are rejected.
-5. `implements` source/target domains and types are exactly `projc/repository_module` and `pc/feature_module`.
-6. Target revision must be exact and formally published; draft-only revision returns 409.
-7. Create returns 201 and only creates a draft; it cannot publish or approve.
-8. List pagination is stable, cursor-bound to Project and filters, and authorization repeats on every page.
-9. Detail/list never retarget old target revisions; coverage status is derived.
-10. Inaccessible and nonexistent target/Product contexts are indistinguishable 404s.
-11. AI/service draft creation preserves caller identity; human approval gate remains.
-12. All errors use the stable envelope and machine codes.
+## 11. 验收清单
 
-## 12. Work boundary
+1. 所有路由都要求 \`project_id\`；资源查询前执行可见性拒绝。
+2. 单个有效 Product 关联可唯一解析；多个关联要求显式 \`product_id\`。
+3. 显式 Product 选择器必须针对精确有效的同 Tenant Project link 验证；link ID 始终由服务端推导。
+4. 请求尝试提交 \`target_product_id\` 或 \`product_project_link_id\` 时必须拒绝。
+5. \`implements\` 源/目标领域和类型必须精确为 \`projc/repository_module\` 与 \`pc/feature_module\`。
+6. 目标修订版必须精确且已正式发布；仅有草稿修订版时返回 409。
+7. 创建返回 201，且只创建草稿；不能发布或批准。
+8. 列表分页排序稳定，cursor 绑定 Project 和过滤条件，且每页都重新授权。
+9. 详情/列表不得重定向旧目标修订版；coverage 状态是派生值。
+10. 不可访问和不存在的目标/Product 上下文都表现为无法区分的 404。
+11. AI/service 草稿创建保留调用方身份；人工审批门禁保持不变。
+12. 所有错误使用稳定 envelope 和机器码。
 
-WP-4 is the Owner-approved REST wire design baseline. It does not change existing routes, implement cursor pagination, alter the error mapper, add gateway rules, or create tests. All implementation and test work remains separately gated.
+## 12. 工作边界
 
+WP-4 是 Owner 已批准的 REST 线协议设计基线。它不会修改现有路由、实现 cursor 分页、修改错误映射器、增加网关规则或创建测试。所有实施和测试工作仍需单独授权。
 
-## 13. Owner approval (2026-12-16)
+## 13. Owner 批准（2026-12-16）
 
-The Owner approves WP-4 as the V1 REST wire design baseline, including Project visibility ordering and non-disclosure, explicit Product context selection, server-derived Product–Project link provenance, exact endpoint revision pins, cursor pagination, derived coverage, stable error envelope, and the existing human-only formalization boundary.
+Owner 批准 WP-4 作为 V1 REST 线协议设计基线，包括 Project 可见性检查顺序和信息不披露、显式 Product 上下文选择、服务端推导的 Product–Project link 来源信息、精确端点修订版固定值、cursor 分页、派生 coverage、稳定错误 envelope，以及现有仅限人类的正式化边界。
 
-Approval is design-only. It does not authorize API/Rust/OpenAPI/gateway changes, tests, deployment, PR creation or merge. Any implementation discrepancy discovered against the pinned source baseline must be raised for reconciliation rather than silently changing this contract.
+该批准仅限设计，不授权 API/Rust/OpenAPI/网关变更、测试、部署、PR 创建或合并。若发现与固定源码基线存在实施差异，必须提出协调审查，不得静默修改本契约。
