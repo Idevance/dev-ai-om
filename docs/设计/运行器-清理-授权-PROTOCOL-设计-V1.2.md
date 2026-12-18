@@ -1,670 +1,676 @@
-# Runner Cleanup Authorization and Protocol Design V1.2 — Second Review Remediation Proposal
+# Runner 清理授权与协议设计 V1.2——第二轮评审整改提案
 
-- Date: 2026-12-12
-- Governing Task: DEV-TASK-014
-- Status: Revised draft addressing DEV-REVIEW-018; awaiting genuinely separate independent review; not a frozen wire protocol or approved implementation contract
-- Supersedes: V1 for review purposes; unresolved Owner choices remain open
-- Inputs: DEV-TASK-012 discovery and DEV-TASK-013 Workspace Lifecycle Design V1
-- Scope: authorization lifecycle, AI-PM/SEM/Runner responsibilities, message semantics, refusal, recovery and test scenarios
-- Exclusions: code changes, API/DB migration, protocol freeze, physical cleanup, TTL policy, deployment
+- 日期：2026-12-12
+- 治理任务：DEV-TASK-014
+- 状态：针对 DEV-REVIEW-018 修订的草案；等待真正独立的复审；尚非冻结的 wire protocol，也非已批准的实施契约
+- 评审用途上取代：V1；尚未解决的 Owner 选择仍保持开放
+- 输入：DEV-TASK-012 发现报告及 DEV-TASK-013 Workspace 生命周期设计 V1
+- 范围：授权生命周期、AI-PM/SEM/Runner 职责、消息语义、拒绝、恢复及测试场景
+- 排除：代码变更、API/DB 迁移、协议冻结、物理清理、TTL 策略、部署
 
-## 1. Design invariants
+## 1. 设计不变量
 
-1. **No authorization, no cleanup.** Runner must not initiate deletion from TTL, disk pressure, process exit, Run terminality, directory age or local heuristics.
-2. **AI-PM owns business authorization.** It evaluates Task/Run/review/evidence/retention state and issues a one-time authorization for one exact resource generation and one operation.
-3. **Runner owns local enforcement.** It validates authorization and rechecks host-local facts immediately before destructive action. It may refuse; it cannot broaden scope.
-4. **SEM is coordination, not authority.** SEM may carry opaque execution/release facts and relay requests/results. It must not mint business cleanup authorization, choose resources, or access host paths.
-5. **Unknown means deny.** Missing, stale, contradictory or unavailable safety evidence blocks deletion.
-6. **Authorization is not a command to ignore local safety.** A valid token is necessary but not sufficient.
-7. **Process release and workspace cleanup are separate lifecycles.** Slot release follows positive process-empty/fencing proof; directory deletion has additional gates.
-8. **One execution slot per Computer remains unchanged.** This proposal adds no same-host Harness concurrency.
-9. **No fixed TTL is approved.** The historical 30-day candidate-staging value is not a cleanup policy.
+1. **没有授权，不得清理。** Runner 不得因 TTL、磁盘压力、进程退出、Run 终态、目录年龄或本地启发式规则发起删除。
+2. **AI-PM 拥有业务授权权。** AI-PM 评估 Task/Run/Review/证据/保留状态，并针对一个精确资源代际和一种操作签发一次性授权。
+3. **Runner 负责本地强制执行。** Runner 校验授权，并在破坏性操作前立即重新检查主机本地事实。它可以拒绝，但不能扩大范围。
+4. **SEM 是协调层，不是授权方。** SEM 可以传递不透明的执行/释放事实并中继请求/结果；不得签发业务清理授权、选择资源或访问主机路径。
+5. **未知即拒绝。** 安全证据缺失、过期、矛盾或不可用时，必须阻止删除。
+6. **授权不等于忽略本地安全检查的命令。** 有效 token 是必要条件，但不是充分条件。
+7. **进程释放与工作区清理是两个独立生命周期。** Slot 释放以正向证明进程为空/隔离边界已封闭为条件；目录删除还需满足额外门禁。
+8. **每台 Computer 一个执行 Slot** 的规则保持不变。本提案不增加同一主机上的 Harness 并发。
+9. **尚未批准固定 TTL。** 历史上的 30 天候选暂存值不是清理策略。
 
-## 2. Trust boundaries and responsibilities
+## 2. 信任边界与职责
 
-| Actor | May do | Must not do |
+| 参与方 | 可以做 | 不得做 |
 |---|---|---|
-| AI-PM | Evaluate business eligibility; record decision; issue/revoke authorization; hold/release resource; consume durable receipt | Directly delete host files; assume process exit equals SEM release |
-| SEM | Relay opaque authorization reference/request/result; provide release/compensation facts; correlate execution IDs | Mint or widen authorization; decide retention; pass arbitrary paths as authority |
-| Runner | Validate token; resolve immutable local resource identity; inspect process/fencing/filesystem/Git safety; delete exact authorized target; report receipt/refusal | Invent authorization; infer permission from TTL/disk pressure; delete siblings/parents; retry outside token scope |
-| MCP/API gateway | Expose authorized AI-PM operations with caller scope and audit | Accept arbitrary path deletion requests or bypass AI-PM policy |
-| Operator | Review candidates, resolve holds, approve policy-defined human gates | Manually bypass Runner's identity/safety checks |
+| AI-PM | 评估业务资格；记录决策；签发/撤销授权；持有/释放资源；消费持久化回执 | 直接删除主机文件；假定进程退出等于 SEM 已释放 |
+| SEM | 中继不透明授权引用/请求/结果；提供释放/补偿事实；关联执行 ID | 签发或扩大授权；决定保留策略；将任意路径作为权限依据 |
+| Runner | 校验 token；解析不可变本地资源身份；检查进程/隔离/文件系统/Git 安全；删除精确授权目标；报告回执/拒绝 | 自行创造授权；从 TTL/磁盘压力推断许可；删除兄弟项/父目录；在 token 范围外重试 |
+| MCP/API gateway | 在调用者作用域和审计约束下暴露已授权的 AI-PM 操作 | 接受任意路径删除请求或绕过 AI-PM 策略 |
+| Operator | 审查候选项、处理 hold、批准策略定义的人类门禁 | 手动绕过 Runner 的身份/安全检查 |
 
-The exact transport may be direct AI-PM↔Runner or relayed via SEM. That topology is intentionally not frozen here. Regardless of transport, the authorization issuer remains AI-PM and the final enforcement point remains Runner.
+确切传输方式可以是 AI-PM↔Runner 直连，也可以经 SEM 中继。此处刻意不冻结拓扑。无论传输方式如何，授权签发方始终是 AI-PM，最终强制执行点始终是 Runner。
 
-## 3. Resource and operation scope
+## 3. 资源与操作范围
 
-An authorization targets an immutable resource tuple, not a path string:
+授权针对不可变资源元组，而不是路径字符串：
 
-- resource_kind: `run_worktree` or `runner_execution_directory`;
-- resource_id and resource_generation;
-- project_id/task_id/run_id/attempt_no correlation, where applicable;
-- repository_id and Worktree ID, where applicable;
-- runner_id and computer_id;
-- owner_generation/fencing_token;
-- manifest_digest and filesystem identity expectation;
-- allowed_operation: exact operation enum (initial proposal: `delete_resource`);
-- authorization_id, issuer, policy_version, issued_at, not_before, expires_at;
-- unique nonce / one-time consumption identifier;
-- evidence snapshot reference and reason code;
-- optional human approval reference, if policy requires it.
+- resource_kind：`run_worktree` 或 `runner_execution_directory`；
+- resource_id 和 resource_generation；
+- 适用时的 project_id/task_id/run_id/attempt_no 关联信息；
+- 适用时的 repository_id 和 Worktree ID；
+- runner_id 和 computer_id；
+- owner_generation/fencing_token；
+- manifest_digest 和文件系统身份预期；
+- allowed_operation：精确操作枚举（初始提案：`delete_resource`）；
+- authorization_id、issuer、policy_version、issued_at、not_before、expires_at；
+- 唯一 nonce/一次性消费标识；
+- evidence snapshot 引用和 reason code；
+- 策略要求时的可选 human approval 引用。
 
-The token must not authorize a path prefix, wildcard, parent directory, arbitrary recursive delete, another resource generation, or a different Runner/Computer. The local manifest and filesystem object identity must match. A canonical path is a locator, not sufficient authority.
+Token 不得授权路径前缀、通配符、父目录、任意递归删除、其他资源代际或不同 Runner/Computer。必须匹配本地 manifest 和文件系统对象身份。规范路径只是定位符，本身不足以构成授权。
 
-Credentials and raw secrets are prohibited in the token and manifest. The wire representation (signed token vs opaque handle with online lookup) remains an Owner decision; security requirements below apply to either.
+Token 和 manifest 中禁止包含凭据及原始 secret。wire 表示方式（签名 token，或通过在线查询取得授权的不透明 handle）仍由 Owner 决定；以下安全要求适用于两种方式。
 
-## 4. Eligibility and authorization lifecycle
+## 4. 资格与授权生命周期
 
-### 4.1 Eligibility is a server-side conjunctive decision
+### 4.1 资格必须由服务端进行合取判定
 
-AI-PM may issue an authorization only when every applicable gate is affirmatively satisfied:
+只有所有适用门禁均得到肯定确认时，AI-PM 才能签发授权：
 
-1. Task/Run business state permits reclamation; no active or rework attempt references the resource.
-2. For SEM-dispatched execution, release/compensation is complete and `sem_released_at` (or ratified equivalent) is recorded. Run terminality alone is insufficient.
-3. Runner has reported positive process-containment emptiness and closed the relevant fencing boundary.
-4. Required delivery output, logs, checksums and evidence are durable and addressable.
-5. No review, appeal, investigation, incident or explicit retention hold exists.
-6. Git state is preserved: no uncommitted/untracked/unpushed/unexported work is at risk. Unknown Git status blocks authorization.
-7. Resource ID, generation, manifest and filesystem identity evidence are consistent.
-8. No active dependency/reference requires the resource.
-9. Policy version and authorization freshness are current.
-10. Any required human approval is present and auditable.
+1. Task/Run 业务状态允许回收；没有活动中或返工中的 attempt 引用该资源。
+2. 对 SEM 分发的执行，释放/补偿必须完成，并记录 `sem_released_at`（或经批准的等效字段）。仅 Run 进入终态不够。
+3. Runner 已报告进程隔离容器为空的正向证据，并关闭相关 fencing 边界。
+4. 所需交付输出、日志、校验和及证据已持久化且可寻址。
+5. 不存在 Review、申诉、调查、事件或显式保留 hold。
+6. Git 状态已保全：不存在面临风险的未提交/未跟踪/未推送/未导出工作。Git 状态未知时不得授权。
+7. Resource ID、代际、manifest 和文件系统身份证据一致。
+8. 不存在仍依赖/引用该资源的活动依赖。
+9. Policy version 和授权时效均为当前有效。
+10. 策略要求的任何人工审批均已完成且可审计。
 
-Eligibility can change after issuance. Therefore Runner performs local revalidation and AI-PM must support revocation/hold signaling until consumption. A revocation race is handled by atomic one-time consumption or online status validation immediately before delete.
+签发后资格仍可能变化。因此 Runner 必须在本地重新验证，AI-PM 必须支持消费前的撤销/hold 信号。撤销竞争通过原子一次性消费，或在删除前立即在线校验状态来处理。
 
-### 4.2 State machine
+### 4.2 状态机
 
 `Candidate → Evaluating → Eligible → Authorized → Dispatched → Validating → Cleaning → Cleaned`
 
-Non-success outcomes:
+非成功结果：
 
-- `Held`: business/review/evidence hold.
-- `Denied`: one or more gates failed.
-- `Expired`: validity window elapsed before consumption.
-- `Revoked`: issuer invalidated authorization before consumption.
-- `Refused`: Runner local validation failed.
-- `CleanupFailed`: partial/failed deletion; reconciliation required.
-- `NeedsHuman`: identity or state ambiguity cannot be safely resolved.
+- `Held`：存在业务/Review/evidence hold。
+- `Denied`：一个或多个门禁未通过。
+- `Expired`：消费前有效期已过。
+- `Revoked`：签发方在消费前使授权失效。
+- `Refused`：Runner 本地校验失败。
+- `CleanupFailed`：删除部分失败或失败；需要协调恢复。
+- `NeedsHuman`：身份或状态歧义无法安全解决。
 
-Authorization is single-use. State transitions must be durable and correlated by authorization_id plus resource_generation. A consumed authorization cannot be replayed, even if the original cleanup failed. A retry requires a fresh eligibility evaluation and new authorization.
+授权只能使用一次。状态转换必须持久化，并通过 authorization_id 和 resource_generation 关联。已消费授权不得重放，即使原清理失败也不例外。重试必须重新评估资格并签发新授权。
 
-## 5. Proposed message contract (logical, not wire-frozen)
+## 5. 拟议消息契约（逻辑契约，尚未冻结 wire 格式）
 
-### 5.1 Candidate report: Runner → AI-PM (optionally relayed by SEM)
+### 5.1 候选资源报告：Runner → AI-PM（可选经 SEM 中继）
 
 `CleanupCandidateReport`
 
-Required logical fields:
-- report_id, resource_id, resource_kind, resource_generation;
-- runner_id, computer_id, manifest_digest, filesystem identity observation;
-- observed lifecycle state and last transition;
-- process-containment status and evidence timestamp;
-- Git dirty/untracked/unpushed observations and their limitations (Worktree only);
-- local capacity pressure class and observation timestamp;
-- active local references/leases if observable;
-- refusal/uncertainty flags and diagnostic correlation IDs.
+必要逻辑字段：
 
-This report is advisory only. It cannot trigger deletion.
+- report_id、resource_id、resource_kind、resource_generation；
+- runner_id、computer_id、manifest_digest、文件系统身份观察结果；
+- 观察到的生命周期状态及最近一次转换；
+- 进程隔离状态及证据时间戳；
+- Git dirty/untracked/unpushed 观察结果及其局限（仅 Worktree 适用）；
+- 本地容量压力等级及观察时间戳；
+- 可观察到的本地活动引用/租约；
+- 拒绝/不确定标记和诊断关联 ID。
 
-### 5.2 Authorization: AI-PM → Runner (direct or SEM relay)
+该报告仅供参考，不能触发删除。
+
+### 5.2 授权：AI-PM → Runner（直连或经 SEM 中继）
 
 `CleanupAuthorization`
 
-Required logical fields:
-- authorization_id, issuer_id, policy_version;
-- exact resource tuple and allowed operation;
-- target runner_id/computer_id;
-- resource_generation, owner_generation and fencing_token;
-- manifest_digest and expected filesystem identity;
-- evidence_snapshot_ref and reason_code;
-- issued_at, not_before, expires_at, nonce;
-- human_approval_ref where required;
-- signature or opaque lookup handle, according to selected trust design.
+必要逻辑字段：
 
-No broad path or glob authority is permitted.
+- authorization_id、issuer_id、policy_version；
+- 精确资源元组及允许的操作；
+- 目标 runner_id/computer_id；
+- resource_generation、owner_generation 和 fencing_token；
+- manifest_digest 和预期文件系统身份；
+- evidence_snapshot_ref 和 reason_code；
+- issued_at、not_before、expires_at、nonce；
+- 策略要求时的 human_approval_ref；
+- 按选定信任设计提供 signature 或不透明查询 handle。
 
-### 5.3 Acceptance / refusal: Runner → AI-PM
+不允许授予宽泛路径或 glob 权限。
+
+### 5.3 接受/拒绝：Runner → AI-PM
 
 `CleanupAuthorizationResult`
 
-- authorization_id, resource_id/generation, runner_id/computer_id;
-- result: accepted_for_validation / refused / expired / revoked / identity_mismatch;
-- refusal_code, safe diagnostic detail, observation timestamps;
-- local manifest/filesystem identity digest;
-- consumed_at and idempotency correlation.
+- authorization_id、resource_id/generation、runner_id/computer_id；
+- result：accepted_for_validation / refused / expired / revoked / identity_mismatch；
+- refusal_code、安全诊断细节、观察时间戳；
+- 本地 manifest/文件系统身份摘要；
+- consumed_at 和幂等关联信息。
 
-Acceptance-for-validation does not mean deletion has started or completed.
+接受验证不代表删除已经开始或完成。
 
-### 5.4 Completion receipt: Runner → AI-PM (optionally relayed by SEM)
+### 5.4 完成回执：Runner → AI-PM（可选经 SEM 中继）
 
 `CleanupReceipt`
 
-- authorization_id, resource_id/generation, operation;
-- outcome: cleaned / already_absent_verified / cleanup_failed;
-- started_at, completed_at;
-- deleted object identity and parent identity verification;
-- process-empty/fencing proof reference;
-- manifest/tombstone update reference;
-- partial-failure stage and retry-safe status;
-- durable Runner journal sequence / receipt digest.
+- authorization_id、resource_id/generation、operation；
+- outcome：cleaned / already_absent_verified / cleanup_failed；
+- started_at、completed_at；
+- 已删除对象身份及父对象身份验证；
+- 进程为空/fencing 证明引用；
+- manifest/tombstone 更新引用；
+- 部分失败阶段及是否可安全重试；
+- 持久化 Runner journal 序列号/回执摘要。
 
-A receipt is evidence, not a replacement for AI-PM state transition. AI-PM reconciles receipt and resource state idempotently.
+回执是证据，不能替代 AI-PM 状态转换。AI-PM 必须幂等地协调回执与资源状态。
 
-### 5.5 Hold / revoke: AI-PM → Runner (optionally SEM relay)
+### 5.5 Hold/撤销：AI-PM → Runner（可选经 SEM 中继）
 
 `CleanupHoldOrRevoke`
 
-- authorization_id or resource_id/generation;
-- action: hold / revoke;
-- reason_code, issuer, issued_at, sequence/fencing generation.
+- authorization_id 或 resource_id/generation；
+- action：hold / revoke；
+- reason_code、issuer、issued_at、sequence/fencing generation。
 
-Runner must reject a not-yet-consumed authorization if a newer hold/revoke is known. If connectivity is unavailable and revocation status cannot be proven under the chosen token model, fail closed. The design must choose bounded online validation or short-lived signed authorization plus a revocation channel; this remains open.
+若 Runner 已知更新的 hold/revoke，则必须拒绝尚未消费的授权。如果连接不可用，且在选定 token 模型下无法证明撤销状态，则必须 fail closed。设计必须选择有界在线验证，或短期签名授权加撤销通道；此项仍待决。
 
-## 6. Runner validation immediately before deletion
+## 6. 删除前即时执行的 Runner 校验
 
-Runner must check, in order:
+Runner 必须按以下顺序检查：
 
-1. Authenticated issuer and integrity of token/handle.
-2. Exact target Runner/Computer identity.
-3. Authorization time window, policy version and one-time nonce status.
-4. No newer hold/revoke; authorization not previously consumed.
-5. Resource ID, generation, owner generation and fencing token match manifest.
-6. Manifest digest and filesystem object identity match; parent identity is stable.
-7. Resolved target is exactly the expected resource root and cannot resolve to root, parent, sibling or outside path.
-8. No symlink/reparse-point traversal or substitution; platform-specific handle-based checks protect against TOCTOU as far as supported.
-9. Process containment is positively empty; no active lease/claim/replay owner remains.
-10. Worktree preservation checks are current: dirty/untracked/unpushed state and all configured protected artifacts are safe. If signal is unsupported or ambiguous, refuse.
-11. Evidence and required outputs are durable; local evidence journal is flushed.
-12. Persist authorization consumption and `Cleaning` intent before deletion.
-13. Delete only the exact authorized object; do not follow substituted links or recursively widen scope.
-14. Verify target absence and expected parent integrity; persist receipt/tombstone durably.
+1. 签发方已认证，token/handle 完整性有效。
+2. 目标 Runner/Computer 身份精确匹配。
+3. 授权时间窗口、policy version 和一次性 nonce 状态有效。
+4. 不存在更新的 hold/revoke；授权此前未被消费。
+5. Resource ID、代际、owner generation 和 fencing token 与 manifest 匹配。
+6. Manifest digest 和文件系统对象身份匹配；父对象身份稳定。
+7. 解析出的目标恰好是预期资源根目录，不能解析为根目录、父目录、兄弟目录或外部路径。
+8. 不存在符号链接/reparse point 遍历或替换；在平台支持范围内使用基于 handle 的检查防护 TOCTOU。
+9. 进程隔离容器已被正向证明为空；不存在活动租约/claim/replay owner。
+10. Worktree 保全检查仍然有效：dirty/untracked/unpushed 状态和所有配置的受保护产物均安全。若信号不受支持或有歧义，则拒绝。
+11. 证据和必需输出已持久化；本地证据 journal 已 flush。
+12. 删除前持久化授权消费和 `Cleaning` 意图。
+13. 只删除精确授权对象；不得跟随被替换的链接，也不得扩大递归范围。
+14. 验证目标不存在且预期父对象完整；持久化 receipt/tombstone。
 
-Any failure yields a structured refusal and no deletion. A valid authorization never overrides a local refusal.
+任何检查失败都必须返回结构化拒绝，且不得删除。有效授权永远不能覆盖本地拒绝。
 
-## 7. Failure, replay and recovery semantics
+## 7. 失败、重放与恢复语义
 
-| Scenario | Required behavior |
+| 场景 | 必需行为 |
 |---|---|
-| Duplicate authorization delivery | Idempotently report existing state; never execute twice |
-| Stale generation/fencing token | Refuse as stale_identity |
-| Authorization expired/revoked | Refuse; require new evaluation |
-| Replay after successful cleanup | Return prior durable receipt; no second deletion |
-| Replay after partial failure | Return CleanupFailed state; no implicit retry |
-| Runner offline during revocation check | Fail closed unless selected protocol proves authorization remains current |
-| SEM unavailable | Direct delivery or durable queue may be used only if authorization freshness/revocation can still be proven; otherwise defer |
-| Process state unknown | Refuse; do not free slot or clean |
-| Dirty/unpushed Git state | Refuse; preserve and raise NeedsHuman |
-| Path/reparse-point/symlink mismatch | Quarantine and refuse |
-| Manifest missing/corrupt | Quarantine; no path-based fallback |
-| Crash before Cleaning intent persisted | Authorization remains unconsumed or state reconciled from durable journal |
-| Crash after intent, before deletion | Reconcile exact object and journal; never blindly replay |
-| Crash during partial deletion | Mark CleanupFailed, retain tombstone/accounting; new authorization required after reconciliation |
-| Disk pressure / TTL elapsed | Candidate report only; never authorization |
+| 重复投递授权 | 幂等返回现有状态；绝不执行两次 |
+| 代际/fencing token 过期 | 以 stale_identity 拒绝 |
+| 授权已过期/撤销 | 拒绝；要求重新评估 |
+| 清理成功后重放 | 返回此前持久化的 receipt；不执行第二次删除 |
+| 部分失败后重放 | 返回 CleanupFailed 状态；不隐式重试 |
+| Runner 离线，无法检查撤销 | 除非所选协议能证明授权仍有效，否则 fail closed |
+| SEM 不可用 | 只有在仍能证明授权时效/撤销状态的情况下，才可直投或使用持久队列；否则延后 |
+| 进程状态未知 | 拒绝；不得释放 Slot 或清理 |
+| Git 状态 dirty/unpushed | 拒绝；保留并进入 NeedsHuman |
+| 路径/reparse-point/符号链接不匹配 | 隔离并拒绝 |
+| Manifest 缺失/损坏 | 隔离；不得回退到仅按路径操作 |
+| Cleaning 意图持久化前崩溃 | 授权仍未消费，或依据持久 journal 协调状态 |
+| 意图持久化后、删除前崩溃 | 协调精确对象和 journal；绝不盲目重放 |
+| 部分删除期间崩溃 | 标记 CleanupFailed，保留 tombstone/记账；协调后必须签发新授权 |
+| 磁盘压力/TTL 到期 | 只能报告候选项；永远不能授权 |
 
-Runner journal must be durable enough to distinguish not-started, started, partially deleted and completed outcomes after restart. AI-PM must treat repeated reports/receipts as idempotent and preserve the audit trail.
+Runner journal 必须足够持久，以便重启后区分尚未开始、已开始、部分删除和已完成结果。AI-PM 必须幂等处理重复报告/回执并保留审计轨迹。
 
-## 8. Disk pressure and scheduling
+## 8. 磁盘压力与调度
 
-Disk pressure is an observation and prioritization signal only.
+磁盘压力只是观察和优先级信号。
 
-Permitted:
-- report capacity metrics and pressure class;
-- rank eligible candidates for operator attention;
-- ask AI-PM to evaluate a candidate under normal policy;
-- pause new nonessential provisioning under separately defined admission policy.
+允许：
 
-Forbidden:
-- mint authorization;
-- bypass review/evidence/dirty-state holds;
-- delete the oldest directory;
-- shorten retention or authorization checks;
-- reuse a directory to avoid cleanup.
+- 报告容量指标和压力等级；
+- 对符合资格的候选项排序，供 Operator 关注；
+- 请求 AI-PM 按正常策略评估候选项；
+- 根据单独定义的准入策略，暂停非必要的新资源供给。
 
-Emergency behavior may deny new work or request human intervention; it may not silently destroy user work.
+禁止：
 
-## 9. Windows/Linux capability requirements
+- 签发授权；
+- 绕过 Review/evidence/dirty-state hold；
+- 删除最旧目录；
+- 缩短保留期或授权检查；
+- 为避免清理而复用目录。
 
-| Capability | Windows Runner | Linux Runner | Contract requirement |
+紧急行为可以拒绝新工作或请求人工介入，但不得静默销毁用户工作。
+
+## 9. Windows/Linux 能力要求
+
+| 能力 | Windows Runner | Linux Runner | 契约要求 |
 |---|---|---|---|
-| Process emptiness | Job Object/process containment evidence | cgroup v2/process containment evidence | Positive-empty proof, timestamp and fencing |
-| Path identity | Canonical path plus volume/file ID and parent identity | Canonical path plus device/inode and parent identity | Path text alone insufficient |
-| Link substitution | Reparse-point/junction checks and handle-based operations | Symlink/mount/bind-mount checks and descriptor-relative operations | Fail closed on unsupported safe resolution |
-| Durable journal | Flush/atomic replace semantics appropriate to NTFS | fsync/rename/directory durability semantics | Crash-recoverable intent and receipt |
-| Git state | Git status plus remote divergence checks | Same | Unknown or incomplete signal blocks cleanup |
-| Delete result | Exact object deletion and verification | Exact object deletion and verification | No parent/sibling deletion; receipt required |
+| 进程为空证明 | Job Object/进程隔离证据 | cgroup v2/进程隔离证据 | 正向空状态证明、时间戳和 fencing |
+| 路径身份 | 规范路径加 volume/file ID 和父对象身份 | 规范路径加 device/inode 和父对象身份 | 仅路径文本不足 |
+| 链接替换 | Reparse-point/junction 检查及基于 handle 的操作 | 符号链接/mount/bind-mount 检查及相对 descriptor 的操作 | 不支持安全解析时 fail closed |
+| 持久 journal | 适用于 NTFS 的 flush/原子替换语义 | fsync/rename/目录持久性语义 | 崩溃后可恢复的意图和回执 |
+| Git 状态 | Git status 加远端分歧检查 | 相同 | 信号未知或不完整时阻止清理 |
+| 删除结果 | 精确删除对象并验证 | 精确删除对象并验证 | 不删除父/兄弟对象；必须有回执 |
 
-This is a requirements matrix, not a claim that either current Runner already implements all controls. Windows PR #12 remains unmerged at the discovery baseline; Linux mainline has process containment but no full Workspace lifecycle manager.
+这是能力要求矩阵，并非声称当前任一 Runner 已实现全部控制。发现基线时 Windows PR #12 尚未合并；Linux 主线已有进程隔离，但没有完整 Workspace 生命周期管理器。
 
-## 10. Audit and observability
+## 10. 审计与可观测性
 
-Every transition records:
-- event_id, timestamp, actor/service identity, correlation IDs;
-- resource_id/kind/generation and authorization_id;
-- previous/new state, policy version and reason code;
-- evidence references/digests (not raw secrets);
-- Runner/Computer identity and local check result;
-- refusal code or receipt digest;
-- idempotency/replay correlation.
+每次状态转换都记录：
 
-Audit must distinguish candidate reported, authorization issued, authorization delivered, authorization consumed, deletion started, deletion verified, and receipt accepted by AI-PM. A single `cleanup_completed` boolean is insufficient.
+- event_id、timestamp、actor/service identity、correlation IDs；
+- resource_id/kind/generation 和 authorization_id；
+- previous/new state、policy version 和 reason code；
+- evidence 引用/摘要（不记录原始 secret）；
+- Runner/Computer 身份和本地检查结果；
+- refusal code 或 receipt digest；
+- 幂等/重放关联信息。
 
-Operator views should expose candidate reason, protected holds, last process proof, Git preservation status, authorization expiry, Runner refusal reason and partial-cleanup state.
+审计必须区分：报告候选项、签发授权、投递授权、消费授权、开始删除、验证删除、AI-PM 接受回执。单一的 `cleanup_completed` 布尔值不足以表达这些阶段。
 
-## 11. Threat model summary
+Operator 视图应展示候选原因、受保护 hold、最近一次进程证明、Git 保全状态、授权过期时间、Runner 拒绝原因和部分清理状态。
 
-| Threat | Mitigation |
+## 11. 威胁模型摘要
+
+| 威胁 | 缓解措施 |
 |---|---|
-| Forged authorization | Authenticated issuer, signature/opaque lookup, strict audience |
-| Cross-resource confused deputy | Exact resource ID/generation + runner/computer binding |
-| Replay | Single-use nonce, durable consumption, idempotent receipt |
-| Stale owner deletes reassigned resource | Owner generation/fencing token |
-| TOCTOU/path substitution | Filesystem object/parent identity, handle-relative operations, revalidation |
-| Concurrent Run/cleanup race | Exclusive claim, fencing, positive process-empty proof, atomic transition |
-| SEM or Runner compromise attempts policy bypass | AI-PM-only issuer; Runner local checks; SEM relay-only |
-| Disk exhaustion triggers data loss | Candidate-only reporting; admission pressure separate from deletion |
-| Lost/partial receipt | Durable journal, tombstone, reconciliation and fresh authorization for retry |
-| Dirty work destroyed | Git preservation gates and human hold on unknown state |
+| 伪造授权 | 已认证签发方、签名/不透明查询、严格 audience |
+| 跨资源 confused deputy | 精确 Resource ID/代际 + Runner/Computer 绑定 |
+| 重放 | 一次性 nonce、持久消费记录、幂等 receipt |
+| 旧 owner 删除已重新分配的资源 | Owner generation/fencing token |
+| TOCTOU/路径替换 | 文件系统对象/父对象身份、基于 handle 的相对操作、重新验证 |
+| 并发 Run/清理竞争 | 独占 claim、fencing、进程为空正向证明、原子转换 |
+| SEM 或 Runner 被攻陷并试图绕过策略 | 仅 AI-PM 可签发；Runner 本地检查；SEM 仅中继 |
+| 磁盘耗尽导致数据丢失 | 仅报告候选项；准入压力与删除分离 |
+| 回执丢失/部分回执 | 持久 journal、tombstone、协调恢复及重试时新授权 |
+| dirty work 被销毁 | Git 保全门禁；状态未知时由人工 hold |
 
-This is a design-level threat model, not a security certification. Platform-specific security review and fault-injection testing are implementation gates.
+这是设计级威胁模型，不是安全认证。平台专项安全审查和故障注入测试是实施门禁。
 
-## 12. Test scenarios required before implementation acceptance
+## 12. 实施验收前必需的测试场景
 
-1. No token: cleanup is impossible.
-2. Wrong issuer/signature/audience: refuse.
-3. Wrong Runner/Computer/resource ID/generation: refuse.
-4. Expired, not-yet-valid, revoked or already-consumed token: refuse.
-5. Duplicate message/receipt: idempotent; one deletion at most.
-6. Old owner generation/fencing token: refuse.
-7. Run terminal but SEM release missing: AI-PM issues no authorization.
-8. Process exits while containment still reports members: Runner refuses.
-9. Review/incident hold appears after candidate report: authorization denied or revoked.
-10. Dirty, untracked, ignored or unpushed changes: preserve and refuse.
-11. Symlink/reparse-point/junction/mount substitution and parent replacement: refuse without deleting outside target.
-12. Target path is root, parent, sibling or outside resource root: refuse.
-13. Crash at each point before/after authorization consumption, Cleaning intent, first delete, partial delete, verification and receipt persistence: deterministic recovery.
-14. Runner offline during revocation/hold lookup: fail closed according to chosen token mode.
-15. SEM delayed, duplicated or unavailable: no authority widening; safe defer/retry.
-16. Disk pressure and TTL signals: candidate report only.
-17. Worktree vs execution-directory resource kind confusion: refuse.
-18. Manifest missing/corrupt or filesystem identity unavailable: quarantine.
-19. Evidence journal not durable: refuse.
-20. Windows/Linux parity: same semantic outcomes for equivalent conditions, with platform-specific identity evidence.
+1. 无 token：不可能清理。
+2. 错误 issuer/signature/audience：拒绝。
+3. 错误 Runner/Computer/resource ID/代际：拒绝。
+4. token 已过期、尚未生效、已撤销或已消费：拒绝。
+5. 重复消息/回执：幂等；最多删除一次。
+6. 旧 owner generation/fencing token：拒绝。
+7. Run 已终态但 SEM release 缺失：AI-PM 不签发授权。
+8. 进程退出但隔离容器仍报告有成员：Runner 拒绝。
+9. 候选报告后出现 Review/incident hold：拒绝或撤销授权。
+10. dirty、untracked、ignored 或 unpushed 变更：保留并拒绝。
+11. 符号链接/reparse-point/junction/mount 替换及父对象替换：拒绝，且不得删除目标范围外对象。
+12. 目标路径是根目录、父目录、兄弟目录或资源根目录之外：拒绝。
+13. 在授权消费、Cleaning 意图、首次删除、部分删除、验证和回执持久化前后各阶段崩溃：确定性恢复。
+14. Runner 离线，无法查询撤销/hold：按所选 token 模式 fail closed。
+15. SEM 延迟、重复投递或不可用：不得扩大授权；安全延期/重试。
+16. 磁盘压力和 TTL 信号：仅报告候选项。
+17. Worktree 与 execution-directory resource kind 混淆：拒绝。
+18. Manifest 缺失/损坏或文件系统身份不可用：隔离。
+19. Evidence journal 未持久化：拒绝。
+20. Windows/Linux 对等性：等价条件下语义结果相同，身份证据可因平台而异。
 
-## 13. Owner decisions required
+## 13. 需要 Owner 决策的事项
 
-1. **Transport topology:** direct AI-PM↔Runner vs SEM-relayed messages. Recommendation: preserve AI-PM as issuer and Runner as enforcement; allow either transport behind the same logical contract.
-2. **Token model:** signed self-contained token vs opaque authorization handle with online lookup. Recommendation: opaque handle with online consume/revoke if connectivity is dependable; otherwise short-lived signed token plus mandatory revocation strategy. Must be resolved before protocol freeze.
-3. **Atomic consumption:** central AI-PM/authorization service transaction vs Runner durable nonce journal. Recommendation: issuer-side single-use consume plus Runner durable journal, both idempotent.
-4. **Human approval:** whether all cleanup requires human approval or only protected/ambiguous resources. Recommendation: no universal human approval for clearly safe eligible resources, but mandatory for dirty/unknown/held state; unknown always blocks.
-5. **Git preservation evidence:** minimum supported checks for ignored files, submodules, LFS, remote divergence and external artifacts. Recommendation: define conservative capability levels; unsupported checks mean retain.
-6. **Emergency disk pressure:** whether admission throttling may be introduced independently. Recommendation: yes, as a separate non-destructive control; no emergency deletion.
-7. **Resource classes:** whether Repository caches/mirrors share this protocol. Recommendation: separate resource policy; this protocol first covers Run Worktree and Runner execution directory. Cache/mirror pruning needs its own dependency and integrity contract.
+1. **传输拓扑：**AI-PM↔Runner 直连，还是经 SEM 中继。建议：保留 AI-PM 为签发方、Runner 为强制执行方；两种传输都可使用同一逻辑契约。
+2. **Token 模型：**自包含签名 token，还是在线查询的不透明授权 handle。建议：若连接可靠，使用不透明 handle 并在线消费/撤销；否则使用短期签名 token 加强制撤销策略。协议冻结前必须解决。
+3. **原子消费：**中央 AI-PM/授权服务事务，还是 Runner 持久 nonce journal。建议：签发方一次性消费 + Runner 持久 journal，双方均幂等。
+4. **人工审批：**所有清理是否都需要人工审批，还是仅受保护/有歧义的资源需要。建议：对明确安全且符合资格的资源不要求普遍人工审批；dirty/unknown/held 状态必须人工处理；未知状态始终阻止清理。
+5. **Git 保全证据：**ignored files、submodules、LFS、远端分歧和外部产物的最低支持检查。建议：定义保守能力等级；不支持的检查意味着保留。
+6. **紧急磁盘压力：**是否允许独立引入准入限流。建议：允许作为独立的非破坏性控制；禁止紧急删除。
+7. **资源类别：**Repository cache/mirror 是否共用本协议。建议：单独定义资源策略；本协议首先覆盖 Run Worktree 和 Runner execution directory。Cache/mirror 清理需要独立的依赖和完整性契约。
 
-## 14. Implementation gates
+## 14. 实施门禁
 
-Before implementation or protocol freeze:
-- Owner acceptance of DEV-TASK-013 lifecycle semantics and decisions that affect identity/ownership;
-- Owner resolution of the seven decisions above;
-- exact AI-PM/SEM/Runner message ownership and authentication model;
-- independent security review of token, revocation, replay, fencing, filesystem identity, TOCTOU and crash recovery;
-- Windows and Linux capability gap closure with exact-head tests;
-- fault-injection acceptance matrix from §12;
-- separate implementation Tasks and explicit activation.
+实施或协议冻结前必须完成：
 
-No code, API/DB schema, wire protocol, physical cleanup, TTL, merge, release or deployment is authorized by this proposal.
+- Owner 接受 DEV-TASK-013 生命周期语义及影响身份/所有权的决策；
+- Owner 解决上述七项决策；
+- 明确 AI-PM/SEM/Runner 消息所有权和认证模型；
+- 对 token、撤销、重放、fencing、文件系统身份、TOCTOU 和崩溃恢复进行独立安全审查；
+- 通过精确 HEAD 测试补齐 Windows 和 Linux 能力差距；
+- 完成 §12 故障注入验收矩阵；
+- 创建独立实施 Task 并明确授权激活。
 
+本提案不授权任何代码、API/DB Schema、wire protocol、物理清理、TTL、合并、发布或部署。
 
 ---
 
-# V1.1 normative remediation amendments
+# V1.1 规范性整改修订
 
-These amendments address DEV-REVIEW-017 findings F-1 through F-6. They supersede any conflicting wording in §§4–7, 11–13 above. All unchanged V1 sections remain applicable. This is still a design proposal: it does not freeze wire formats, select the transport topology or token representation, approve DEV-TASK-013's pending lifecycle choices, or authorize implementation.
+以下修订针对 DEV-REVIEW-017 的 F-1 至 F-6 发现。它们取代上文 §§4–7、11–13 中任何冲突措辞。V1 中未修改的章节继续适用。本文件仍是设计提案：不冻结 wire format，不选择传输拓扑或 token 表示方式，不批准 DEV-TASK-013 尚待决定的生命周期选项，也不授权实施。
 
-## A. F-1 — Authorization consumption and revocation linearization
+## A. F-1——授权消费与撤销的线性化
 
-### A.1 Authoritative consume transition
+### A.1 权威消费转换
 
-The authoritative linearization point is a **single atomic consume operation in the AI-PM authorization authority** (or its explicitly designated transactional authorization service). It must atomically verify, against the latest committed state:
+权威线性化点是 AI-PM 授权权威（或明确指定的事务型授权服务）中的**单次原子消费操作**。它必须基于最新已提交状态原子验证：
 
-- authorization exists, is issued, unexpired and not previously consumed;
-- exact resource ID, kind, generation, owner generation, Runner and Computer match;
-- no hold or revocation with a sequence newer than the authorization's eligibility snapshot exists;
-- no other cleanup authorization is consumed or active for the same resource generation;
-- policy version and required business approvals remain valid.
+- 授权存在、已签发、未过期且此前未消费；
+- 精确 resource ID、kind、generation、owner generation、Runner 和 Computer 均匹配；
+- 不存在序列号晚于授权资格快照的 hold 或撤销；
+- 同一 resource generation 没有其他已消费或活动中的清理授权；
+- policy version 和必需业务审批仍然有效。
 
-If any check fails, consume fails without changing the authorization to Consumed. A hold/revoke committed before this transaction wins. This is the sole global ordering point; a local Runner timestamp or message arrival order cannot override it.
+任何检查失败，消费都必须失败，且不得将授权改为 Consumed。在该事务之前提交的 hold/revoke 优先。这是唯一的全局排序点；本地 Runner 时间戳或消息到达顺序不能覆盖它。
 
-### A.2 Required Runner prepare/consume sequence
+### A.2 Runner 必需的 prepare/consume 顺序
 
-1. Runner acquires an exclusive local cleanup claim for the exact resource generation and fencing token. It rejects another local claimant.
-2. Runner completes all local preflight checks and durably writes a `Prepared` journal record containing authorization ID, resource tuple, manifest digest, filesystem identities, claim/fencing data and preflight evidence digest. No deletion or destructive rename is permitted yet.
-3. Runner requests atomic consume from AI-PM, binding the request to the prepared journal identity/digest and its Runner/Computer identity.
-4. AI-PM atomically transitions `Authorized → Consumed` and returns a durable consume receipt bound to that exact prepared record. Duplicate consume requests for the same authorization and same prepared digest return the same receipt; a different digest or claimant is refused.
-5. Runner durably records the consume receipt and `CleaningIntent` before the first destructive filesystem operation.
-6. Runner performs a final local identity/process/content check using handle- or descriptor-relative operations where supported, then deletes only the exact authorized resource and persists verification/receipt.
+1. Runner 为精确 resource generation 和 fencing token 获取本地独占清理 claim。若已有其他本地 claim，则拒绝。
+2. Runner 完成本地所有预检，并持久化写入 `Prepared` journal 记录，其中包含 authorization ID、资源元组、manifest digest、文件系统身份、claim/fencing 数据和预检证据摘要。此时不得删除，也不得执行破坏性 rename。
+3. Runner 请求 AI-PM 原子消费，并将请求绑定到 Prepared journal 的身份/摘要以及自身 Runner/Computer 身份。
+4. AI-PM 原子地将 `Authorized → Consumed`，并返回绑定到该精确 Prepared 记录的持久化 consume receipt。同一授权、同一 prepared digest 的重复消费请求返回同一 receipt；不同 digest 或 claimant 必须被拒绝。
+5. Runner 在首次破坏性文件系统操作之前，持久化记录 consume receipt 和 `CleaningIntent`。
+6. Runner 使用受支持的 handle/descriptor-relative 操作进行最后一次本地身份/进程/内容检查，然后只删除精确授权资源，并持久化验证结果/receipt。
 
-The consume receipt is a bounded, exact-resource execution permit. Once AI-PM commits `Consumed`, a later hold/revoke cannot retroactively cancel that in-flight permit. A later hold applies to any new authorization and to other resources. Runner must still refuse if local safety checks fail; consumption never overrides local enforcement. This rule avoids pretending that a remote revoke and a filesystem unlink can be one atomic transaction.
+Consume receipt 是一个范围有限、针对精确资源的执行许可。AI-PM 一旦提交 `Consumed`，之后的 hold/revoke 不能追溯取消该执行中的许可。后续 hold 适用于任何新授权和其他资源。Runner 仍必须在本地安全检查失败时拒绝；消费不会覆盖本地强制检查。此规则避免假装远程 revoke 与文件系统 unlink 能组成一个原子事务。
 
-### A.3 Crash and recovery rules
+### A.3 崩溃与恢复规则
 
-- Crash before the AI-PM consume commit: authorization remains unconsumed; Runner may retry the same consume request only with the same durable Prepared record.
-- Crash after consume commit but before Runner records the consume receipt: on restart, Runner queries AI-PM using the same authorization ID and prepared digest. AI-PM returns the original receipt only to the same Runner/Computer claimant. Runner may continue only if the durable Prepared record and all current local checks still match.
-- Crash after `CleaningIntent` but before the first delete: reconcile the same authorization and exact target. Continue only as a journal-linked continuation; never create a second independent cleanup attempt.
-- Crash during/after partial deletion: terminalize the authorization as `CleanupFailed`; reconcile the manifest and filesystem. Any subsequent destructive attempt requires a fresh eligibility evaluation and a new authorization.
-- Missing/corrupt Prepared record, mismatched claimant/digest, uncertain consumption state, or unavailable authoritative consume status: refuse and retain. No local guess or signed-token-only fallback is permitted.
+- AI-PM consume 提交前崩溃：授权仍未消费；Runner 只能使用同一条持久化 Prepared 记录重试同一消费请求。
+- consume 提交后、Runner 记录 consume receipt 前崩溃：重启后 Runner 使用同一 authorization ID 和 prepared digest 查询 AI-PM。AI-PM 仅向同一 Runner/Computer claimant 返回原 receipt。只有持久化 Prepared 记录及所有当前本地检查仍匹配时，Runner 才能继续。
+- `CleaningIntent` 后、首次删除前崩溃：协调同一授权和精确目标。只能作为与 journal 关联的续作继续；不得创建第二个独立清理尝试。
+- 部分删除期间/之后崩溃：将授权终结为 `CleanupFailed`；协调 manifest 和文件系统。后续任何破坏性尝试都必须重新评估资格并签发新授权。
+- Prepared 记录缺失/损坏、claimant/digest 不匹配、消费状态不确定，或权威消费状态不可用：拒绝并保留。不得本地猜测，也不得回退到仅签名 token 模式。
 
-A recovery continuation is not a second authorization use: it is the same uniquely identified operation, bound to the same durable Prepared record and AI-PM consume receipt. The journal must prevent two concurrent continuations.
+恢复续作不算第二次授权使用：它是同一个唯一标识的操作，绑定同一条持久化 Prepared 记录和 AI-PM consume receipt。Journal 必须阻止两个并发续作。
 
-### A.4 Token representation remains an Owner choice
+### A.4 Token 表示仍由 Owner 决定
 
-Signed self-contained token vs opaque handle remains open. Regardless of representation, **atomic consume is online and issuer-authoritative**. A signed token alone cannot prove non-replay or current revocation state. If the AI-PM consume authority is unavailable, new destructive work cannot start.
+自包含签名 token 与不透明 handle 仍是待决选择。无论采用哪种表示，**原子消费必须在线执行且以签发方为权威**。仅有签名 token 无法证明未被重放或当前撤销状态。若 AI-PM consume authority 不可用，则不得启动新的破坏性工作。
 
-## B. F-2 — Resource content inventory and preservation
+## B. F-2——资源内容清单与保全
 
-A resource-root identity check is not proof that its descendants are disposable. Both supported resource kinds require a complete, durable, generation-bound content manifest.
+资源根目录身份检查不能证明其后代内容都可丢弃。两种受支持的资源类型都必须具有完整、持久化、绑定代际的内容 manifest。
 
-The manifest must enumerate, or cryptographically commit to a complete enumerator result for:
+Manifest 必须枚举以下内容，或以密码学方式承诺完整枚举器的结果：
 
-- every descendant entry and object identity (including directories and files);
-- content class, creator/owner, lifecycle owner and disposition (delete, preserve/export, or prohibited/unknown);
-- nested repositories and Git metadata, ignored/untracked files, submodules and LFS material;
-- generated outputs, logs, delivery artifacts and external-artifact references;
-- symlinks/reparse points, junctions, mount/bind-mount/volume boundaries, hard links and other aliasing;
-- file identity, parent identity and relevant metadata needed to detect replacement between inventory and deletion.
+- 每一个后代条目及对象身份（包括目录和文件）；
+- 内容类别、创建者/所有者、生命周期 owner 和处置方式（删除、保留/导出或禁止/未知）；
+- 嵌套仓库和 Git 元数据、ignored/untracked 文件、submodules 和 LFS 内容；
+- 生成产物、日志、交付产物和外部产物引用；
+- 符号链接/reparse points、junctions、mount/bind-mount/volume 边界、硬链接及其他别名关系；
+- 用于检测盘点与删除之间对象替换的文件身份、父对象身份及相关元数据。
 
-Rules:
+规则：
 
-1. `run_worktree`: Git cleanliness alone is insufficient. Untracked/ignored content, nested repositories, submodules, LFS and remote divergence must be covered by the declared preservation capability. Any content not explicitly proven preserved/exported or disposable blocks cleanup.
-2. `runner_execution_directory`: every descendant must be Runner-managed and explicitly classified as disposable, or independently preserved/exported and excluded from deletion. User-created, unknown, externally referenced or unclassified content blocks whole-directory deletion.
-3. A manifest must be complete for the exact resource generation and bound to the filesystem identities. An incomplete scan, inaccessible entry, unsupported object type, changing tree, or digest mismatch is a hard refusal.
-4. Mount points, bind mounts, volume boundaries, symlinks/reparse points, junctions, hard-link aliases and parent substitution must not be traversed or recursively removed as part of ordinary resource deletion. Unsupported safe handling means retain/refuse.
-5. Immediately before destructive start, Runner revalidates the manifest and object identities. The deletion algorithm must operate relative to verified directory handles/descriptors and must not follow links or cross mount boundaries.
-6. A root manifest digest without a complete descendant inventory is not sufficient evidence.
+1. `run_worktree`：仅 Git clean 不够。Untracked/ignored 内容、嵌套仓库、submodules、LFS 和远端分歧都必须由声明的保全能力覆盖。任何未被明确证明已保全/导出或可丢弃的内容，都必须阻止清理。
+2. `runner_execution_directory`：每个后代对象都必须由 Runner 管理并明确分类为可丢弃，或独立保全/导出并排除在删除范围之外。用户创建、未知、被外部引用或未分类的内容会阻止整个目录删除。
+3. Manifest 必须对精确资源代际完整，并绑定文件系统身份。扫描不完整、条目不可访问、对象类型不受支持、目录树发生变化或 digest 不匹配，均必须硬性拒绝。
+4. 普通资源删除不得遍历或递归删除 mount point、bind mount、volume 边界、符号链接/reparse points、junctions 或硬链接别名，也不得跨越这些边界。不支持安全处理时必须保留/拒绝。
+5. 破坏性操作开始前，Runner 重新验证 manifest 和对象身份。删除算法必须相对于已验证的目录 handle/descriptor 执行，不得跟随链接或跨越 mount 边界。
+6. 不包含完整后代清单的 root manifest digest 不能作为充分证据。
 
-Until a resource class has a proven content-manifest capability, that class is not eligible for automated cleanup. This does not decide whether Repository caches/mirrors join V1; the resource-class Owner decision remains open.
+在某资源类别具备经过证明的内容 manifest 能力之前，该类别不符合自动清理资格。这并不决定 Repository cache/mirror 是否纳入 V1；资源类别 Owner 决策仍保持开放。
 
-## C. F-3 — Exact semantics for already-absent resources
+## C. F-3——资源已经不存在时的精确语义
 
-`already_absent_verified` is valid only when a durable Runner journal/tombstone proves that the **same authorization ID, resource ID and generation** previously reached a persisted `CleaningIntent` (or later) and the exact target was verified absent as part of that operation.
+仅当持久化 Runner journal/tombstone 证明**同一个 authorization ID、resource ID 和 generation**此前已进入持久化的 `CleaningIntent`（或更后阶段），且该精确目标已在该操作中验证为不存在时，才允许使用 `already_absent_verified`。
 
-If the target is absent before a matching durable intent exists, or if only a path string matches, Runner must not report successful cleanup. It returns `identity_mismatch` or `reconciliation_required`, preserves parent/tombstone evidence and requests reconciliation. Parent identity and generation tombstone must also match. An unexpected disappearance is not success.
+若在存在匹配的持久化 intent 之前目标就已不存在，或只有路径字符串匹配，Runner 不得报告清理成功。它应返回 `identity_mismatch` 或 `reconciliation_required`，保留父对象/tombstone 证据并请求协调。父对象身份和代际 tombstone 也必须匹配。意外消失不等于成功。
 
-## D. F-4 — Quarantine is logical by default
+## D. F-4——隔离默认仅为逻辑状态
 
-`Quarantined` means the resource generation is marked non-reusable, non-claimable and non-cleanable pending investigation. It is a control-plane/journal state only; it does not imply rename, move, chmod, archive, mount, or any other filesystem mutation.
+`Quarantined` 表示该资源代际被标记为不可复用、不可 claim、不可清理，等待调查。它只是控制平面/journal 状态，不意味着 rename、move、chmod、archive、mount 或任何其他文件系统变更。
 
-Any physical isolation or relocation is a distinct operation with its own resource identity, exact scope, authorization, local safety checks, journal and recovery contract. Ordinary cleanup authorization does not authorize quarantine mutation.
+任何物理隔离或迁移都是独立操作，必须具有自己的资源身份、精确范围、授权、本地安全检查、journal 和恢复契约。普通清理授权不包含隔离变更的权限。
 
-## E. F-5 — Human decisions cannot override missing safety evidence
+## E. F-5——人工决策不能覆盖缺失的安全证据
 
-Three categories must remain separate:
+必须区分以下三类：
 
-- **Business hold:** may be released only by the authorized business owner under an audited policy. Releasing a hold causes a fresh eligibility evaluation; it does not directly authorize deletion.
-- **Preservation decision:** dirty/untracked/unpushed/user-created work must be exported, accepted, or otherwise explicitly resolved under an auditable process. After resolution, regenerate the manifest and perform a fresh eligibility evaluation.
-- **Non-overridable safety unknown:** unknown process emptiness, fencing, resource/filesystem identity, incomplete content inventory, missing/corrupt journal, unsupported safe path operation, or contradictory local evidence always denies cleanup. No human approval or emergency flag can convert unknown into true.
+- **业务 hold：**只能由授权业务 owner 按经过审计的策略解除。解除 hold 会触发重新评估资格；不会直接授权删除。
+- **保全决策：**dirty/untracked/unpushed/用户创建的工作必须通过可审计流程导出、接受或以其他方式明确解决。解决后重新生成 manifest，并重新评估资格。
+- **不可覆盖的安全未知状态：**进程是否为空、fencing、资源/文件系统身份、内容清单完整性、journal 缺失/损坏、不支持安全路径操作或本地证据矛盾等未知状态，始终禁止清理。任何人工审批或紧急标志都不能把 unknown 变成 true。
 
-A human approval reference is evidence that a required business decision occurred; it is never a generic bypass bit for Runner checks.
+人工审批引用仅证明必需的业务决策已发生；它绝不是绕过 Runner 检查的通用开关。
 
-## F. F-6 — Exclusive claim and complete state transitions
+## F. F-6——独占 claim 与完整状态转换
 
-There is at most one live cleanup authorization/claim for a resource generation. AI-PM serializes authorization issuance and atomic consume by resource ID + generation. Runner independently holds a local exclusive claim fenced by owner generation and fencing token. A stale claimant cannot delete after reassignment.
+每个 resource generation 最多只能有一个活动清理授权/claim。AI-PM 按 resource ID + generation 串行化授权签发和原子消费。Runner 还必须使用 owner generation 和 fencing token 持有本地独占 claim。旧 claimant 在资源重新分配后不得删除资源。
 
-Logical transitions:
+逻辑转换：
 
 `Candidate → Evaluating → Eligible → Authorized → Dispatched → Prepared → Consumed → Cleaning → Cleaned`
 
-Terminal or side states:
+终态或旁路状态：
 
-- `Denied`: eligibility failed before authorization.
-- `Held`: business hold exists; no authorization may be consumed.
-- `Revoked` / `Expired`: authorization invalidated or expired before consume.
-- `Refused`: Runner local validation/preflight failed; no destructive operation began.
-- `NeedsHuman`: preservation/business ambiguity requiring a human decision; safety unknown remains non-overridable.
-- `Quarantined`: logical non-reusable state pending investigation.
-- `CleanupFailed`: destructive operation began but did not complete/verify; reconciliation required.
+- `Denied`：授权前资格评估失败。
+- `Held`：存在业务 hold；不得消费授权。
+- `Revoked` / `Expired`：授权在消费前失效或过期。
+- `Refused`：Runner 本地校验/预检失败；破坏性操作尚未开始。
+- `NeedsHuman`：需要人工决策的保全/业务歧义；安全未知状态仍不可覆盖。
+- `Quarantined`：等待调查的逻辑不可复用状态。
+- `CleanupFailed`：破坏性操作已开始但未完成/验证；需要协调恢复。
 
-Transition rules:
+转换规则：
 
-1. Hold/revoke before atomic consume prevents consume and therefore prevents destructive start.
-2. After atomic consume, the exact permit is in flight and is not retroactively revoked; later holds block future authorizations. Runner's local safety refusal remains authoritative.
-3. Only one authorization may be consumed for a resource generation. Competing authorizations are denied/invalidated.
-4. `Refused` before destructive start consumes no authorization if the refusal occurred before atomic consume. If local safety changes after consume, terminalize that authorization as refused-with-consumed-permit and require reconciliation plus a fresh authorization; never reuse it for a second attempt.
-5. `CleanupFailed` always requires reconciliation and a new authorization before another destructive attempt.
-6. `Cleaned` requires verified absence and a durable receipt/tombstone. A repeated message returns the existing state/receipt and performs no new deletion.
+1. 原子消费前发生 hold/revoke，会阻止消费，因而阻止破坏性操作开始。
+2. 原子消费后，精确许可处于执行中，不会被追溯撤销；后续 hold 会阻止未来授权。Runner 本地安全拒绝仍具有权威性。
+3. 每个 resource generation 只能消费一个授权。竞争授权必须被拒绝/失效。
+4. 若本地安全拒绝发生在原子消费前，`Refused` 不消费授权。若消费后、本地安全状态发生变化，则将该授权终结为带有已消费许可的拒绝状态，并要求协调恢复及新授权；绝不能将其用于第二次尝试。
+5. `CleanupFailed` 始终要求先协调恢复，并在下一次破坏性尝试前取得新授权。
+6. `Cleaned` 必须以已验证的目标不存在和持久化 receipt/tombstone 为条件。重复消息返回既有状态/receipt，不执行新的删除。
 
-## G. Additional acceptance tests
+## G. 附加验收测试
 
-Add the following to the V1 scenario matrix:
+在 V1 场景矩阵中增加：
 
-21. Hold/revoke commits immediately before atomic consume: consume fails and no deletion begins.
-22. Hold/revoke commits immediately after atomic consume: current exact permit remains bounded/in-flight; later authorizations are blocked.
-23. Two authorization requests race for one resource generation: at most one can be consumed.
-24. Crash after AI-PM consume commit but before Runner receipt persistence: same prepared claimant recovers the original receipt; different claimant/digest is refused.
-25. Crash at every step in Prepared → Consumed → CleaningIntent: no duplicate independent destructive attempt.
-26. Execution directory contains ignored/untracked/user-created/unclassified content: whole-resource cleanup is refused.
-27. Manifest scan encounters inaccessible descendants, mount boundary, link, hard-link alias or tree mutation: refuse without crossing the boundary.
-28. Target absent without matching durable CleaningIntent/tombstone: not reported as successful cleanup.
-29. Quarantine request: logical state only; no filesystem mutation occurs.
-30. Human approval is supplied while process/filesystem/content evidence remains unknown: cleanup remains denied.
-31. Two Runners or stale owner generations claim the same resource: only the current fenced claimant can proceed.
-32. A consumed permit experiences a local safety change before destructive start: Runner refuses; permit is terminalized and cannot be reused.
+21. 原子消费前一刻提交 hold/revoke：消费失败，删除不开始。
+22. 原子消费后一刻提交 hold/revoke：当前精确许可仍在限定范围内执行；后续授权被阻止。
+23. 两个授权请求竞争同一 resource generation：最多一个能够被消费。
+24. AI-PM consume 提交后、Runner 持久化 receipt 前崩溃：相同 prepared claimant 恢复原 receipt；不同 claimant/digest 被拒绝。
+25. 在 Prepared → Consumed → CleaningIntent 的每一步崩溃：不得产生重复的独立破坏性尝试。
+26. Execution directory 包含 ignored/untracked/用户创建/未分类内容：拒绝整个资源清理。
+27. Manifest 扫描遇到不可访问的后代、mount 边界、链接、硬链接别名或目录树变更：拒绝，且不跨越边界。
+28. 目标不存在但没有匹配的持久化 CleaningIntent/tombstone：不得报告清理成功。
+29. Quarantine 请求：只改变逻辑状态，不发生文件系统变更。
+30. 提供人工审批，但进程/文件系统/内容证据仍未知：仍然拒绝清理。
+31. 两个 Runner 或过期 owner generation 竞争同一资源：只有当前 fencing claimant 可以继续。
+32. 已消费许可在破坏性操作开始前遇到本地安全状态变化：Runner 拒绝；许可终结且不可复用。
 
-## H. Owner decisions retained
+## H. 保留待决的 Owner 决策
 
-The following remain open and are not silently decided by this remediation:
+以下事项仍保持开放，不因本次整改而被默认为已决定：
 
-1. Transport topology (direct AI-PM↔Runner or SEM relay).
-2. Token representation (signed token or opaque handle), subject to the mandatory online atomic-consume semantics in §A.
-3. Human approval policy for otherwise eligible, unambiguous cleanup (no universal human approval is assumed by this proposal).
-4. Minimum Git preservation capability levels and evidence for ignored files, submodules, LFS, remote divergence and external artifacts.
-5. Whether emergency admission throttling is independently permitted; it never authorizes deletion.
-6. Whether additional resource classes (Repository cache/mirror) are in scope; automated cleanup remains disabled for any class without complete inventory capability.
-7. DEV-TASK-013 lifecycle and identity choices remain proposals until separately accepted.
+1. 传输拓扑（AI-PM↔Runner 直连或 SEM 中继）。
+2. Token 表示方式（签名 token 或不透明 handle），但必须满足 §A 中强制的在线原子消费语义。
+3. 对其他条件均明确且符合资格的清理，是否要求人工审批（本提案不假定普遍要求人工审批）。
+4. Git 保全能力等级及 ignored files、submodules、LFS、远端分歧和外部产物的最低证据。
+5. 是否独立允许紧急准入限流；它绝不授权删除。
+6. 是否纳入其他资源类别（Repository cache/mirror）；没有完整盘点能力的类别仍禁用自动清理。
+7. DEV-TASK-013 生命周期和身份选择仍是提案，须单独接受。
 
-The earlier “central consume vs Runner journal” option is no longer an open alternative: the proposed contract requires issuer-authoritative atomic consume plus Runner's durable Prepared/consume/cleanup journal. This is a safety requirement, not a wire-format choice.
+此前“中央消费还是 Runner journal”的选项不再是开放的替代方案：提议契约要求签发方权威的原子消费，加上 Runner 持久化 Prepared/consume/cleanup journal。这是安全要求，不是 wire format 选择。
 
-## I. V1.1 review gate
+## I. V1.1 评审门禁
 
-V1.1 is submitted for a second independent review specifically against DEV-REVIEW-017 F-1…F-6. It is not self-certified as passing. No implementation, protocol freeze, host operation or physical cleanup is authorized by this revision.
+V1.1 提交第二轮独立评审，专门针对 DEV-REVIEW-017 F-1…F-6。本文不自我认证为 PASS。本修订不授权实施、协议冻结、主机操作或物理清理。
 
 
 ---
 
-# V1.2 normative remediation amendments — DEV-REVIEW-018 F-7…F-9
+# V1.2 规范性整改修订——DEV-REVIEW-018 F-7…F-9
 
-- Revision date: 2026-12-12
-- Status: Review remediation proposal; not approved, frozen or implementation-authorized.
-- Reviewed findings: DEV-REVIEW-018 F-7 (P1), F-8 (P1), F-9 (P2).
-- These amendments supersede conflicting statements in V1/V1.1. Unchanged provisions remain applicable. Where this amendment is stricter, the stricter rule controls.
+- 修订日期：2026-12-12
+- 状态：评审整改提案；尚未批准、冻结或授权实施。
+- 已评审发现：DEV-REVIEW-018 F-7（P1）、F-8（P1）、F-9（P2）。
+- 以下修订取代 V1/V1.1 中与之冲突的陈述。未修改条款继续适用。本修订更严格时，以更严格规则为准。
 
-## J. F-7 — Mutation exclusion from final inventory through deletion
+## J. F-7——从最终盘点到删除期间排除所有变更
 
-### J.1 Safety invariant
+### J.1 安全不变量
 
-The accepted descendant manifest must remain valid for the entire destructive operation, not merely at scan time. From the final manifest validation until the final deletion and verification, no actor other than the authorized Runner cleanup operation may create, remove, rename, replace, relink or modify any descendant or relevant parent entry.
+已接受的后代 manifest 必须在整个破坏性操作期间持续有效，而不只是扫描时有效。从最终 manifest 验证开始，直到最终删除和验证完成，除获授权的 Runner 清理操作外，任何参与方都不得创建、删除、重命名、替换、重新链接或修改任何后代对象或相关父目录条目。
 
-A local cleanup claim alone is not a filesystem mutation barrier. Process-containment emptiness alone is not proof that unrelated host processes or user sessions cannot write the tree.
+本地 cleanup claim 本身不是文件系统变更屏障。进程隔离容器为空，也不能证明无关主机进程或用户会话无法写入目录树。
 
-### J.2 Required resource capability boundary
+### J.2 必需的资源能力边界
 
-Automated cleanup is eligible only for a resource provisioned under a Runner-managed, per-resource security boundary with all of the following properties:
+只有在 Runner 管理的、每资源独立安全边界下创建的资源才符合自动清理资格，并且必须具备以下全部属性：
 
-1. The resource root and its parent identities are recorded at provisioning and bound to the resource generation.
-2. Access is restricted to the Runner service identity and the explicitly assigned execution identity. Other users, interactive sessions and unrelated services have no read/write access to the resource tree.
-3. Every process granted write access to the resource is launched under the resource's execution containment and is covered by the corresponding process-empty/fencing proof.
-4. The Runner service is the only component permitted to change resource ownership, ACLs/permissions, names or directory structure outside the contained execution.
-5. No shared writable parent, shared execution identity, host-wide scratch directory, or externally writable mount is permitted for automatically cleanable resources.
-6. Privileged host administrators/kernel compromise are outside this protocol's threat model. If the host's trust state is uncertain or the resource boundary has been bypassed, cleanup is refused and the resource is quarantined logically.
+1. 资源根目录和父目录身份在资源创建时记录，并绑定到资源代际。
+2. 访问权限仅授予 Runner service identity 和明确分配的 execution identity。其他用户、交互式会话和无关服务均无权读取/写入该资源目录树。
+3. 每个获准写入资源的进程都必须在该资源的 execution containment 下启动，并由对应的进程为空/fencing 证明覆盖。
+4. 除受控 execution 外，只有 Runner service 可以更改资源所有权、ACL/权限、名称或目录结构。
+5. 自动清理资源不得使用共享可写父目录、共享 execution identity、主机级 scratch 目录或外部可写 mount。
+6. 特权主机管理员/内核被攻陷不属于本协议威胁模型。如果主机信任状态不确定，或资源边界曾被绕过，则拒绝清理，并将资源逻辑隔离。
 
-A resource created before this boundary exists, or whose access history cannot be proven, is not retroactively eligible merely because its current path and manifest look correct.
+在该边界建立前创建的资源，或其访问历史无法证明的资源，不会仅因当前路径和 manifest 看起来正确而追溯获得自动清理资格。
 
-### J.3 Quiesce and freeze sequence
+### J.3 静默化与冻结顺序
 
-The Runner must perform the following sequence while holding the exclusive resource-generation claim:
+Runner 必须在持有独占 resource-generation claim 时按以下顺序执行：
 
-1. Close the resource's write-admission gate so no new execution process or writer can obtain access.
-2. Confirm the execution lease is closed, the exact process containment is empty, and all writer processes launched with the resource identity have exited.
-3. Revoke the execution identity's write capability and apply the platform-specific immutable cleanup phase. This operation must not be treated as sufficient by itself: it is combined with the access-boundary proof and process-empty proof above.
-4. Prove that no writer outside the controlled execution could have held or obtained a writable handle. The design relies on the provisioning boundary to make such handles impossible; it does not rely on best-effort host-wide process or open-handle enumeration.
-5. Re-open/resolve the resource through its verified root and parent handles/descriptors; regenerate the complete descendant manifest and compare it with the authorization-bound manifest. Any difference, inaccessible entry, unsupported object, or identity change aborts cleanup.
-6. Keep the resource frozen for the entire deletion walk. Every entry operation is relative to verified directory handles/descriptors, does not follow links, and revalidates the entry identity and expected parent immediately before unlink/removal.
-7. Verify the expected resource root is absent and its parent identity is unchanged; persist the receipt/tombstone before releasing the cleanup claim.
+1. 关闭资源写入准入门禁，阻止新的 execution process 或 writer 获得访问权限。
+2. 确认 execution lease 已关闭、精确进程隔离容器为空，并且所有以该资源身份启动的 writer process 均已退出。
+3. 撤销 execution identity 的写入能力，并进入平台特定的、由 Runner 控制的清理阶段。该操作本身不能被视为充分条件，必须结合上述访问边界证明和进程为空证明。
+4. 证明不存在受控 execution 之外的 writer 曾持有或取得可写 handle。设计依赖资源创建时建立的边界，使这类 handle 不可能出现；不依赖尽力而为的全主机进程或打开 handle 枚举。
+5. 通过已验证的 root 和 parent handles/descriptors 重新打开/解析资源；重新生成完整后代 manifest，并与绑定授权的 manifest 比较。任何差异、不可访问条目、不支持对象或身份变化都会中止清理。
+6. 在整个删除遍历期间保持资源冻结。每项操作都相对于已验证的目录 handles/descriptors 执行，不跟随链接，并在 unlink/removal 前立即重新验证条目身份和预期父对象。
+7. 验证预期资源根目录已不存在且父对象身份未变化；持久化 receipt/tombstone 后才释放 cleanup claim。
 
-If any platform cannot enforce the access boundary, revoke writers, or maintain the freeze through deletion, the Runner must refuse whole-resource cleanup. It must not downgrade to scan-then-recursive-delete.
+若任何平台无法强制执行访问边界、撤销 writer，或在删除期间保持冻结，Runner 必须拒绝整个资源清理。不得降级为“扫描后递归删除”。
 
-### J.4 Platform capability contract
+### J.4 平台能力契约
 
 **Windows**
-- Provision a dedicated resource directory with a restrictive DACL granting access only to the Runner service identity and the assigned execution identity; do not rely on a shared interactive user identity.
-- All execution processes with write access must be members of the exact containment and must not inherit broader access through another principal or shared writable parent.
-- After positive containment emptiness, remove/revoke execution-identity write access and enter a Runner-controlled cleanup phase.
-- Use volume identity and file IDs, handle-relative operations where supported, and revalidate each entry and parent identity. Reject reparse points, unexpected object types and volume-boundary traversal.
-- The contract does not assume that Windows can reliably enumerate every open handle on the host. If the provisioning/access boundary cannot prove that no external writable handle could exist, automated cleanup is unsupported and must refuse.
+
+- 创建专用资源目录，使用严格 DACL，仅允许 Runner service identity 和指定 execution identity 访问；不得依赖共享交互式用户身份。
+- 所有拥有写权限的 execution process 必须属于精确隔离容器，且不得通过其他 principal 或共享可写父目录继承更宽权限。
+- 在正向证明隔离容器为空后，移除/撤销 execution identity 的写权限，并进入 Runner 控制的清理阶段。
+- 使用 volume identity 和 file ID；在支持时采用基于 handle 的相对操作；重新验证每个条目和父对象身份。拒绝 reparse points、非预期对象类型和跨 volume 边界遍历。
+- 本契约不假定 Windows 能可靠枚举主机上的每个打开 handle。如果创建/访问边界无法证明不存在外部可写 handle，则不支持自动清理，必须拒绝。
 
 **Linux**
-- Provision a dedicated resource directory with restrictive ownership/permissions and a dedicated execution identity; do not share a writable UID with unrelated host services or interactive sessions.
-- All processes granted write access must be contained by the exact execution cgroup/fencing boundary. Close write admission and revoke execution-identity write permission after positive cgroup emptiness.
-- Use directory file descriptors and descriptor-relative traversal/removal; verify device/inode and parent identities, reject symlinks and mount/bind-mount crossings, and do not follow entries during traversal.
-- Do not treat chmod/chown alone as proof that pre-existing writable file descriptors are gone. If the access-boundary and process model cannot prove such descriptors could not have escaped containment, automated cleanup is unsupported and must refuse.
 
-The platform rows above are capability requirements, not claims that current Windows/Linux Runner implementations already satisfy them. The supported filesystem and OS versions must be declared by implementation evidence. Unsupported filesystem semantics mean retain/refuse.
+- 创建专用资源目录，设置严格 owner/permissions 和专用 execution identity；不得与无关主机服务或交互式会话共享可写 UID。
+- 所有获得写权限的进程都必须受精确 execution cgroup/fencing 边界约束。关闭写入准入，并在正向证明 cgroup 为空后撤销 execution identity 的写权限。
+- 使用目录 file descriptor 和 descriptor-relative 遍历/删除；验证 device/inode 和父对象身份；拒绝符号链接及 mount/bind-mount 跨越，遍历时不跟随条目。
+- 不得将单独的 chmod/chown 视为已有可写 file descriptor 已消失的证明。如果访问边界和进程模型无法证明此类 descriptor 不可能逃逸隔离容器，则不支持自动清理，必须拒绝。
 
-## K. F-8 — Hard-link boundary proof and safe unlink semantics
+以上平台要求是能力契约，不代表当前 Windows/Linux Runner 实现已经满足。必须通过实施证据声明支持的文件系统和 OS 版本。不支持所需语义的文件系统必须保留/拒绝。
 
-### K.1 Required manifest accounting
+## K. F-8——硬链接边界证明与安全 unlink 语义
 
-The manifest must group regular-file entries by stable filesystem object identity, not by path alone:
+### K.1 必需的 manifest 记账
 
-- Windows identity: volume identity plus file ID, with the platform-reported hard-link count from the opened file handle.
-- Linux identity: device plus inode, with the platform-reported link count from the opened file descriptor/stat result.
-- For every identity group, record all in-resource names found by the complete traversal, their parent identities, and the observed link count.
-- Directories and other object types must be handled according to platform-specific semantics; unexpected hard-linked directories or unsupported object types are a hard refusal.
+Manifest 必须按稳定文件系统对象身份对普通文件条目分组，不能只按路径分组：
 
-### K.2 Eligibility rule
+- Windows 身份：volume identity 加 file ID，并从已打开文件 handle 获取平台报告的 hard-link count。
+- Linux 身份：device 加 inode，并从已打开 file descriptor/stat 结果获取平台报告的 link count。
+- 对每个身份组，记录完整遍历发现的所有资源内名称、其父对象身份和观察到的 link count。
+- 目录和其他对象类型必须按平台特定语义处理；意外的硬链接目录或不支持对象类型必须硬性拒绝。
 
-For each regular-file identity group, automated whole-resource cleanup is permitted only if:
+### K.2 资格规则
 
-1. The traversal is complete and protected by the J mutation-exclusion contract.
-2. Every observed in-resource name maps to the same stable object identity and has a verified in-resource parent.
-3. The platform's link count is reliable for the supported filesystem.
-4. The observed in-resource name count equals the reported link count at final preflight and remains consistent when the relevant file handle is revalidated immediately before deletion.
-5. No link or alias points outside the authorized resource boundary.
+对于每个普通文件身份组，只有满足以下条件才允许自动清理整个资源：
 
-If the reported count exceeds the number of in-resource names, if counts are unavailable/unreliable, if identity changes, or if the filesystem does not provide the required semantics, the entire resource cleanup is refused. The Runner must not guess where the other names reside.
+1. 遍历完整，并受 J 节变更排除契约保护。
+2. 每个观察到的资源内名称都映射到同一稳定对象身份，且具有已验证的资源内父对象。
+3. 对受支持的文件系统而言，平台 link count 可靠。
+4. 在最终预检时，观察到的资源内名称数量等于报告的 link count；并且在删除前立即重新验证相关 file handle 时仍保持一致。
+5. 不存在指向授权资源边界之外的链接或别名。
 
-This is intentionally conservative: it may retain a resource that could technically be safely unlinked, but it prevents the protocol from claiming complete ownership when external aliases cannot be excluded.
+若报告数量超过资源内名称数量、计数不可用/不可靠、身份发生变化，或文件系统不提供所需语义，则拒绝整个资源清理。Runner 不得猜测其他名称位于何处。
 
-### K.3 Deletion semantics
+此规则有意采取保守策略：即使技术上可能安全 unlink，也可能保留资源；但它避免在无法排除外部别名时声称拥有完整控制权。
 
-Cleanup removes only directory entries whose verified parent lies within the exact authorized resource root. It never opens, truncates, overwrites or deletes an underlying file by a path outside that root; it never follows a hard-link name as a traversal edge; and it never attempts to remove an external alias.
+### K.3 删除语义
 
-Removing an in-resource hard-link name is allowed only after K.2 proves that all names for the object are inside the authorized resource and the mutation barrier remains active. If the filesystem or API cannot preserve this entry-only behavior, refuse.
+清理只移除父对象已验证位于精确授权资源根目录内的目录条目。绝不通过资源根目录外的路径打开、截断、覆盖或删除底层文件；绝不将硬链接名称作为遍历边；绝不尝试删除外部别名。
 
-### K.4 Required platform evidence
+只有 K.2 已证明该对象的所有名称均位于授权资源内，且变更屏障仍然有效时，才允许移除资源内硬链接名称。如果文件系统或 API 无法保证这种“仅删除目录项”的行为，则拒绝。
 
-- Windows: obtain file identity and link count from the opened file handle (for example, volume/file ID and the standard-information link count); verify identity and count again before unlink. The implementation must document filesystem-specific guarantees and refuse unsupported filesystems.
-- Linux: obtain device/inode/link count from the opened descriptor; use descriptor-relative unlink operations and revalidate identity/count. The implementation must document filesystem-specific guarantees and refuse unsupported filesystems.
-- Both platforms: link-count equality is meaningful only with the complete traversal and mutation exclusion in J. A root-only scan or link-count check without a freeze is insufficient.
+### K.4 必需的平台证据
 
-## L. F-9 — Atomic authorization reservation and cleanup-claim lifecycle
+- Windows：从已打开文件 handle 获取 file identity 和 link count（例如 volume/file ID 及 standard-information link count）；unlink 前再次验证身份和计数。实现必须记录文件系统特定保证，并拒绝不受支持的文件系统。
+- Linux：从已打开 descriptor 获取 device/inode/link count；使用 descriptor-relative unlink 操作并重新验证身份/计数。实现必须记录文件系统特定保证，并拒绝不受支持的文件系统。
+- 两个平台：只有结合 J 节完整遍历和变更排除时，link-count 相等才有意义。仅扫描根目录或在没有冻结时检查 link count 均不充分。
 
-### L.1 Issuance reservation
+## L. F-9——原子授权预留与清理 claim 生命周期
 
-AI-PM must atomically reserve the tuple `(resource_id, resource_generation)` before issuing an authorization. Reservation creation and authorization issuance occur in one authoritative transaction.
+### L.1 签发预留
 
-The logical invariant is:
+AI-PM 必须在签发授权前，原子预留元组 `(resource_id, resource_generation)`。预留创建和授权签发必须在同一个权威事务中完成。
 
-- At most one non-terminal cleanup reservation exists for a resource generation.
-- At most one authorization for that reservation may be consumed.
-- A second issuance request for the same resource generation is idempotently mapped to the existing reservation/authorization or refused; it must not create a competing live authorization.
+逻辑不变量：
 
-The reservation is an issuer-side serialization record, not a Runner filesystem lock and not deletion authority by itself. Database constraints/transactions must enforce uniqueness; an application-level check-then-insert is insufficient. This is a logical requirement and does not freeze a database schema.
+- 每个 resource generation 最多存在一个非终态清理 reservation。
+- 每个 reservation 最多只有一个授权可被消费。
+- 对同一 resource generation 的第二个签发请求必须幂等映射到现有 reservation/authorization，或被拒绝；不得创建竞争中的活动授权。
 
-### L.2 Reservation and claim states
+Reservation 是签发方一侧的串行化记录，不是 Runner 文件系统锁，也不单独构成删除权限。必须由数据库约束/事务强制唯一性；仅在应用层执行 check-then-insert 不够。这是逻辑要求，不冻结数据库 Schema。
 
-The reservation lifecycle is:
+### L.2 Reservation 与 claim 状态
+
+Reservation 生命周期：
 
 `Reserved → Issued → Dispatched → Claimed → Prepared → Consumed → Cleaning → Cleaned`
 
-Non-success states include `Denied`, `Held`, `Revoked`, `Expired`, `RefusedBeforeConsume`, `RefusedAfterConsume`, `NeedsReconciliation` and `CleanupFailed`.
+非成功状态包括 `Denied`、`Held`、`Revoked`、`Expired`、`RefusedBeforeConsume`、`RefusedAfterConsume`、`NeedsReconciliation` 和 `CleanupFailed`。
 
-- **Reserved:** unique per resource generation; no authorization has yet been exposed to Runner.
-- **Issued:** one exact authorization is durably bound to the reservation.
-- **Dispatched:** delivery attempted; delivery status does not confer a claim.
-- **Claimed:** the designated Runner/Computer has acquired the local exclusive claim and AI-PM has recorded the claimant identity and claim generation.
-- **Prepared:** Runner's durable Prepared journal is bound to the reservation, authorization and claimant.
-- **Consumed:** issuer-side atomic consume succeeded for that exact Prepared digest.
-- **Cleaning/Cleaned:** same operation is progressing or has a verified durable receipt.
-- **Released/terminal:** reservation may be retired only under the release rules below.
+- **Reserved：**每个 resource generation 唯一；尚未向 Runner 暴露授权。
+- **Issued：**一个精确授权已持久绑定到 reservation。
+- **Dispatched：**已尝试投递；投递状态本身不赋予 claim。
+- **Claimed：**指定 Runner/Computer 已取得本地独占 claim，且 AI-PM 已记录 claimant identity 和 claim generation。
+- **Prepared：**Runner 的持久化 Prepared journal 已绑定 reservation、authorization 和 claimant。
+- **Consumed：**签发方针对该精确 Prepared digest 的原子消费成功。
+- **Cleaning/Cleaned：**同一操作正在进行，或已有经过验证的持久 receipt。
+- **Released/terminal：**只有满足下述释放规则时，才能退役 reservation。
 
-### L.3 Claim acquisition and fencing
+### L.3 Claim 获取与 fencing
 
-1. Only the Runner/Computer named in the authorization may acquire the claim.
-2. Claim acquisition is idempotent for the same claimant and same reservation generation. A different claimant or Prepared digest is refused.
-3. AI-PM records a monotonically increasing claim generation/fencing value. Runner persists it in the local journal and checks it before prepare and consume.
-4. The local Runner claim is exclusive for that resource generation. It is not released merely because a process exits, a message times out, or a lease timestamp passes.
-5. A claim lease may be used for liveness/monitoring, but lease expiry is not proof that the prior claimant stopped or that the authorization was not consumed.
+1. 只有授权中指定的 Runner/Computer 可以获取 claim。
+2. 相同 claimant 和相同 reservation generation 的 claim 获取必须幂等。不同 claimant 或 Prepared digest 必须被拒绝。
+3. AI-PM 记录单调递增的 claim generation/fencing 值。Runner 将其持久化到本地 journal，并在 prepare 和 consume 前检查。
+4. 本地 Runner claim 对该 resource generation 是独占的。不能仅因进程退出、消息超时或 lease 时间戳到期就释放。
+5. 可以使用 claim lease 监测活性，但 lease 到期不能证明先前 claimant 已停止，也不能证明授权未被消费。
 
-### L.4 Release, expiry and replacement
+### L.4 释放、过期与替换
 
-A reservation may be released and a replacement authorization issued only when AI-PM can prove all of the following:
+只有当 AI-PM 能证明以下全部条件时，才可释放 reservation 并签发替代授权：
 
-- the authorization was not consumed (issuer-side authoritative state);
-- the authorization is revoked/expired or explicitly closed;
-- Runner has provided a durable pre-consume refusal/release receipt tied to the same reservation and local journal, or an equally strong reconciliation proof establishes that no Prepared/consumable operation remains;
-- no local cleanup claim or continuation remains live;
-- resource generation and filesystem identity remain unchanged.
+- 授权尚未消费（签发方权威状态）；
+- 授权已撤销/过期或被明确关闭；
+- Runner 已提供与同一 reservation 和本地 journal 绑定的持久化消费前拒绝/释放 receipt，或同等强度的协调证据证明不存在 Prepared/可消费操作；
+- 不存在仍活动的本地 cleanup claim 或续作；
+- resource generation 和文件系统身份保持不变。
 
-If Runner is unavailable, its journal is missing/corrupt, or the consume state/claim owner is uncertain, the reservation remains held in `NeedsReconciliation`. A timeout alone never frees it. An operator cannot manually clear the reservation without the same evidence gates.
+若 Runner 不可用、其 journal 缺失/损坏，或消费状态/claim owner 不确定，则 reservation 必须保持在 `NeedsReconciliation`。仅超时永远不能释放它。Operator 也不能绕过相同证据门禁手动清除 reservation。
 
-After consume, the reservation cannot be released for a new attempt. Successful cleanup terminalizes it as Cleaned. Any failure after consume requires reconciliation; a new authorization for another destructive attempt is permitted only after a fresh eligibility evaluation and an explicit generation-safe reconciliation decision. If partial deletion changed the resource identity or contents, the old generation must not be silently reused.
+消费后，不得为新尝试释放 reservation。清理成功则将其终结为 Cleaned。消费后的任何失败都需要协调恢复；只有重新评估资格并明确作出 generation-safe 协调决策后，才允许为另一轮破坏性尝试签发新授权。如果部分删除改变了资源身份或内容，旧 generation 不得被静默复用。
 
-### L.5 Concurrency and recovery rules
+### L.5 并发与恢复规则
 
-- Two simultaneous issuance requests: one reservation wins atomically; the other observes that reservation and cannot mint another live authorization.
-- Two simultaneous claimants: only the designated current claimant/fencing generation may proceed.
-- Runner loss before consume: keep the reservation held until authoritative non-consumption plus durable pre-consume closure is proven; otherwise NeedsReconciliation.
-- Runner restart after consume: only the same claimant and same Prepared digest may recover the original consume receipt and continue the same operation.
-- Stale claimant after reassignment: refuse; reassignment is allowed only after the prior reservation is safely terminalized before consume. A consumed operation is never reassigned to a different Runner.
-- Duplicate consume: same reservation, claimant and Prepared digest returns the original receipt; any mismatch is refused.
+- 两个同时发生的签发请求：原子地由一个 reservation 胜出；另一个观察到该 reservation，不得再签发活动授权。
+- 两个同时发生的 claimant：只有指定的当前 claimant/fencing generation 可以继续。
+- Runner 在消费前丢失：保持 reservation，直到证明权威状态未消费且消费前操作已持久关闭；否则进入 NeedsReconciliation。
+- Runner 在消费后重启：只有同一 claimant 和同一 Prepared digest 可以恢复原 consume receipt 并继续同一操作。
+- 重新分配后出现旧 claimant：拒绝；只有先在消费前安全终结旧 reservation，才允许重新分配。已消费操作绝不转交给其他 Runner。
+- 重复 consume：相同 reservation、claimant 和 Prepared digest 返回原 receipt；任何不匹配都拒绝。
 
-## M. Additional acceptance and fault-injection scenarios
+## M. 附加验收与故障注入场景
 
-Add to the existing V1/V1.1 matrix:
+在现有 V1/V1.1 矩阵中增加：
 
-33. A resource with shared writable parent or shared execution identity is ineligible for automated cleanup.
-34. An unrelated interactive user/service attempts to create or modify a descendant during cleanup; access is denied by the provisioned boundary.
-35. A writer retains a handle or descriptor across the attempted freeze; if the provisioning/process model cannot prove it is contained and gone, cleanup refuses.
-36. A descendant is created, renamed, replaced or modified between final inventory and deletion; mutation exclusion prevents it or cleanup detects the mismatch and refuses before deleting an unmanifested object.
-37. Windows reparse point or Linux symlink/mount/bind-mount appears during the freeze/deletion window; cleanup refuses without crossing the boundary.
-38. Hard-link group has an out-of-resource alias; observed link count exceeds in-resource name count and cleanup refuses.
-39. Hard-link count is unavailable, unstable or unsupported by the filesystem; cleanup refuses.
-40. In-resource hard-link names are all accounted for; cleanup removes only in-resource directory entries and leaves no external object affected.
-41. Two simultaneous AI-PM authorization issuance requests for the same resource generation create at most one reservation/authorization.
-42. Two Runner claimants race; only the designated fenced claimant can prepare/consume.
-43. Runner is lost before consume; reservation is not freed by timeout alone and remains held until non-consumption and journal closure are proven.
-44. Runner is lost after consume; only the same claimant and Prepared digest can recover the operation.
-45. Pre-consume refusal with durable closure releases the reservation; missing/corrupt journal keeps it in NeedsReconciliation.
-46. A stale reservation/claim generation attempts to consume after a newer generation is established; consume is refused.
+33. 具有共享可写父目录或共享 execution identity 的资源，不符合自动清理资格。
+34. 无关交互用户/服务尝试在清理期间创建或修改后代对象；由已配置的边界拒绝访问。
+35. Writer 在尝试冻结期间仍持有 handle 或 descriptor；若创建/进程模型无法证明其已受控且退出，则拒绝清理。
+36. 最终盘点与删除之间创建、重命名、替换或修改后代对象；变更排除机制阻止该操作，或清理检测到不匹配并在删除未列入 manifest 的对象前拒绝。
+37. 冻结/删除窗口内出现 Windows reparse point 或 Linux symlink/mount/bind-mount；拒绝清理且不跨越边界。
+38. 硬链接组存在资源外别名；观察到的 link count 大于资源内名称数量，拒绝清理。
+39. 文件系统不提供、无法稳定提供或不支持 hard-link count；拒绝清理。
+40. 资源内硬链接名称全部得到盘点；清理只移除资源内目录项，不影响任何外部对象。
+41. 两个同时发生的 AI-PM 授权签发请求针对同一 resource generation，最多创建一个 reservation/authorization。
+42. 两个 Runner claimant 竞争；只有指定的 fenced claimant 可以 prepare/consume。
+43. Runner 在消费前丢失；不得仅因超时释放 reservation，必须保持占用直到证明未消费且 journal 已关闭。
+44. Runner 在消费后丢失；只有同一 claimant 和 Prepared digest 可以恢复操作。
+45. 持久化关闭的消费前拒绝可以释放 reservation；journal 缺失/损坏则保持 NeedsReconciliation。
+46. 过期 reservation/claim generation 在建立更新 generation 后尝试 consume；消费必须拒绝。
 
-## N. V1.2 review gate and non-authorization
+## N. V1.2 评审门禁与非授权声明
 
-V1.2 is a remediation proposal for DEV-REVIEW-018, not a self-approved closure. It requires a genuinely separate reviewer to assess F-7, F-8 and F-9, with special attention to whether the proposed Windows/Linux capability boundaries can be implemented and tested on the declared supported filesystems.
+V1.2 是针对 DEV-REVIEW-018 的整改提案，并非自我批准关闭。必须由真正独立的评审者评估 F-7、F-8 和 F-9，特别关注所提 Windows/Linux 能力边界能否在声明支持的文件系统上实现和测试。
 
-No existing Runner is claimed to meet these capabilities. Until platform evidence exists, resources that cannot prove mutation exclusion and hard-link boundary completeness remain ineligible for automated cleanup.
+本文不声称任何现有 Runner 已满足这些能力。在平台证据形成之前，无法证明变更排除和硬链接边界完整性的资源，不符合自动清理资格。
 
-No code, API/DB migration, wire protocol, protocol freeze, physical cleanup, TTL policy, merge, release or deployment is authorized by this revision.
+本修订不授权代码、API/DB 迁移、wire protocol、协议冻结、物理清理、TTL 策略、合并、发布或部署。
 
+### J.5 Handle/descriptor 不得逃逸要求
 
-### J.5 Handle/descriptor non-escape requirement
+文件系统 ACL/permissions 和进程隔离容器为空，都不能撤销已经打开的可写 handle 或 descriptor。因此，资源边界还必须阻止具有写能力的 handle/descriptor 从受控 execution 中逃逸：
 
-Filesystem ACLs/permissions and process-containment emptiness do not revoke an already-open writable handle or descriptor. Therefore the resource boundary must also prevent write-capable handles/descriptors from escaping the contained execution:
+1. Execution sandbox 必须阻止将可写文件/目录 handle 继承、复制、经 broker 转交、通过 IPC/SCM_RIGHTS 传递，或以任何等效方式传给精确 execution containment 之外的进程。
+2. 任何合法持有此类 handle 的 Runner broker/helper 都属于受信资源边界的一部分，必须参与同一独占 claim、静默化和 journal 协议。最终盘点前必须关闭所有可写 handle。
+3. 受控 containment 之外的进程可能持有可写 handle，或 execution 模型无法阻止/归因 handle 转移时，该资源不符合自动清理资格。
+4. 协议不得依赖全主机 handle 枚举来替代阻止 handle 逃逸。如果实现无法强制执行不逃逸，必须拒绝并保留资源。
 
-1. The execution sandbox must prevent inheritance, duplication, broker transfer, IPC/SCM_RIGHTS transfer, or any equivalent passing of writable file/directory handles to a process outside the exact execution containment.
-2. Any Runner broker or helper that legitimately holds such a handle is part of the trusted resource boundary and must participate in the same exclusive claim, quiescence and journal protocol. It must close all writable handles before the final inventory.
-3. A process outside the containment that may hold a writable handle, or an execution model that cannot prevent/attribute handle transfer, makes the resource ineligible for automated cleanup.
-4. The protocol must not rely on host-wide handle enumeration as a substitute for preventing handle escape. If the implementation cannot enforce non-escape, it must refuse and retain the resource.
+将此要求加入 Windows 和 Linux 能力证据：Windows 必须约束 handle inheritance/duplication 和 broker 行为；Linux 必须约束 descriptor inheritance 及通过 IPC（包括 SCM_RIGHTS）传递 descriptor。具体强制机制属于实施/安全评审决策，但缺乏可强制执行的机制属于硬性能力失败。
 
-Add this requirement to both Windows and Linux capability evidence: Windows handle inheritance/duplication and broker behavior must be constrained; Linux descriptor inheritance and descriptor passing over IPC (including SCM_RIGHTS) must be constrained. The exact enforcement mechanism is an implementation/security-review decision, but absence of an enforceable mechanism is a hard capability failure.
-
-Add acceptance scenario 47: a contained process attempts to pass a writable handle/descriptor to an out-of-containment process; transfer is prevented or the resource is refused, and no cleanup begins.
+新增验收场景 47：受控进程尝试将可写 handle/descriptor 传递给 containment 外进程；必须阻止该传递或拒绝该资源，且不得开始清理。
