@@ -2,9 +2,10 @@
 
 - Review ID: DEV-REVIEW-068-V0.5-IND
 - Parent Task: DEV-TASK-068
-- Exact target: result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md
-- Owner decision: result/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md
-- Status: UPDATED FOR OWNER-DIRECTED SIMPLIFIED R1 — independent re-reviewer not yet assigned
+- Exact target: docs/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md (reviewed as docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md at blob `9540faf2`; the path was renamed by the 2026-12-18 translation wave with the blob unchanged)
+- Owner decision: docs/开发/任务/DEV-TASK-068-V0.5-负责人-scope-amendment-2026-12-18.md (was docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md)
+- Status: REVIEWED — independent R1/R2 re-review completed 2026-12-18: PASS WITH CONDITIONS at candidate blob `9540faf2`; three MINOR findings F-1/F-2/F-3 applied (candidate blob `f99cdfe6`; fix commits `17fa451` pre-rename / `b3651f19` post-rename) and targeted re-review confirmed PASS; result: result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md; Owner acceptance pending
+
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
 
 > Review target history: earlier V0.5 revisions and the former quiescence-proof amendment are historical only. The Owner has now simplified R1 to a process-lifetime OS exclusive lock and orderly drain. The exact current review target is candidate blob `9540faf26009915649afd211cd3061dc45baf76d`. R2 move two-path recovery remains unchanged. Prior fixer-side verification reports are not independent evidence.
