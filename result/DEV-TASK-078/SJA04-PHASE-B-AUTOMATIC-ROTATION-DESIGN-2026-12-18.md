@@ -22,7 +22,7 @@ Out of scope: SJA-05 JWT Provider abstraction, SJA-06 HTTP Client integration, S
 2. The rotate management route requires a caller Service JWT for `aud=token-service` and a subject in the independent `TOKEN_SERVICE_BOOTSTRAP_TOKEN_ADMINS` allowlist. The allowlist is fail-closed when empty.
 3. The two in-repository consumers load `SERVICE_BOOTSTRAP_TOKEN` at process startup into `ServiceJwtConfig.bootstrap_token: String`. SJA-03 re-mints Service JWT using that same configured value; it cannot replace it.
 4. The seed JSON is insert-if-absent. Editing it does not rotate an existing owner's database credential.
-5. No inspected evidence establishes a platform workload identity, external secret manager, secret synchronization agent, live reload facility, or automatic distribution channel. Their existence and operational ownership are **unknown**.
+5. No inspected evidence establishes an LMMS/infra platform workload identity, external secret manager, secret synchronization agent, live reload facility, or automatic distribution channel. Their existence and operational ownership remain **unverified**. An adjacent Idevance/ai-pm code-facts audit (2026-11-06, repository baseline `master@db466ab`) explicitly records **no KMS/Vault** and an environment-derived `AI_PM_SECRET_KEY`; that is evidence the AI-PM implementation does not currently provide a reusable KMS/Vault capability, not proof about every Idevance deployment.
 6. The existing rotate operation has no evidenced idempotency key / durable operation-result contract. A lost response after a successful rotation is therefore a critical ambiguity: a blind retry may rotate again, while the one-time plaintext from the first operation cannot be recovered from the digest.
 
 Security invariants:
@@ -133,6 +133,11 @@ Before implementation is authorized, the Owner must accept a detailed design tha
 - A rollout plan restricted to the two in-repository consumers, with no release/deployment performed until separately authorized.
 
 ## 8. Open Owner decisions / blockers
+
+### 8.1 Ecosystem capability evidence
+
+A read-only Idevance organization search found no concrete workload-identity/SPIFFE implementation matching this use case. The adjacent AI-PM security audit states that its current implementation has no KMS/Vault and derives its AES-GCM key from `AI_PM_SECRET_KEY` in the environment. Therefore, the preferred M2 design must not be described as immediately implementable using an existing Idevance-wide secret manager. The exact LMMS deployment host/orchestrator and any externally operated secret store remain unverified. A targeted authorized deployment/platform capability audit is required before M2 can advance beyond a candidate.
+
 
 1. **Independent identity:** Does an existing platform workload identity/control-plane principal exist and may it be authorized to rotate only the two named Bootstrap owners? If not, should a new identity be introduced as a separately approved platform capability?
 2. **Secret manager:** Which existing system, if any, is the approved source/distribution channel? No such system was evidenced in Phase A.
