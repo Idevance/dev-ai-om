@@ -34,6 +34,7 @@
 - 设计基线：071 候选稿 blob `759d817b`（Owner 已接受）；DEV-决策-009。
 - ai-pm 现状调查（2026-12-18，`991dec5d`）：`requirement_revision` 已有 version/content(jsonb)/state/content_hash；`requirement_acceptance_criterion` 为 Requirement 级可变行（无稳定键）；修订状态机已有。
 - ai-pm 环境事实（Owner 记忆）：测试需 PG16 + `DATABASE_URL=postgres://…@127.0.0.1:5432`；`cargo test --test-threads 2`；严格 clippy/fmt 以 CI 门为准。
+- 换行符约定（Owner 要求）：所有新增/修改文件采用 Linux 换行符 LF，不得使用 Windows 换行符 CRLF；提交前核对（blob 应为纯 LF，0 个 CR 字节）。
 - 授权边界：ai-pm 分支 + PR；合并需 Owner 批准；不动认知域与 SEM。
 
 ## 5. Deliverables
