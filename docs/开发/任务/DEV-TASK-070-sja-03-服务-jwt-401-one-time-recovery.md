@@ -3,15 +3,15 @@
 - Task ID: `DEV-TASK-070`
 - Series label: `SJA-03` — Owner's service-JWT hardening series; predecessor SJA-01 / SJA-02 completed
 - Goal: `DEV-GOAL-001` (LMMS shared-platform hardening in `Idevance/infra`)
-- Type: `DISCOVERY + ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Review** — Phase A audit and Phase B design candidate delivered; Owner decisions and design disposition pending
-- Authorization: **Authorized (Phases A–B only)** — read-only source audit plus documentation-only design candidate; no implementation authorization
+- Type: `DISCOVERY + ANALYSIS + DESIGN + IMPLEMENTATION (Phase C) + DOCUMENTATION`
+- Status: **In Review** — Phase A–B design candidate (PR #77) and Phase C implementation (PR #78) delivered; independent review and Owner acceptance pending
+- Authorization: **Authorized (Phases A–B, then Phase C)** — Phase C implemented under the explicit Owner dispatch of 2026-12-18 against the Owner-accepted OD-1…OD-8 design; merge/release/deployment remain prohibited
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Priority: P1 (series context; implementation priority not independently re-ranked)
 - Implementation repository: `Idevance/infra`
 - Documentation authority: `Idevance/dev-ai-om`
-- Execution Links: [infra Draft PR #77](https://github.com/Idevance/infra/pull/77), branch `docs/sja-03-service-jwt-401-recovery-design`, exact head `fb8004af89116a79dbb08d366837b92448b1b012`; base `main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`
+- Execution Links: [infra Draft PR #77](https://github.com/Idevance/infra/pull/77), branch `docs/sja-03-service-jwt-401-recovery-design`, exact head `fb8004af89116a79dbb08d366837b92448b1b012`; [infra Draft PR #78 (Phase C implementation)](https://github.com/Idevance/infra/pull/78), branch `feat/sja-03-service-jwt-401-recovery`, exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`, base `main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`
 - Result Directory: `result/DEV-TASK-070/`
 - Related protocols: [IVP-LMMS-IAM-001](../../../protocol/IVP-LMMS-IAM-001.md), [IVP-LMMS-TOKEN-001](../../../protocol/IVP-LMMS-TOKEN-001.md)
 - Source baseline: `Idevance/infra main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`; `Idevance/dev-ai-om main@470805b9ec3fa28a8470d685e3de8f0a8355b9ec` (2026-12-18)
@@ -39,6 +39,13 @@ The design must prevent a stale request's delayed 401 from invalidating a newer 
 - Define exact 401-only, one-replay behavior; 403 and all other statuses do not trigger recovery.
 - Define endpoint-specific POST replay conditions, error propagation, concurrency tests and stop conditions.
 - Record Owner decisions OD-1…OD-8 as pending, with recommended dispositions.
+
+### Phase C — minimal-change implementation (delivered, 2026-12-18)
+
+- Owner accepted OD-1…OD-8 as recommended and separately dispatched Phase C implementation (exact-baseline re-verification required first).
+- Repository-wide ServiceJwtCache call-site re-verification at the exact base `879a267c` (OD-2).
+- `ServiceJwtCache::recover_after_unauthorized(target, rejected_token)` conditional-invalidation primitive; wiring of exactly the five audited call paths; OD-3 middleware-before-handler handler-count proof; test matrix C-01…C-13.
+- Delivery as infra branch + Draft PR #78; no merge, no release, no deployment.
 
 ## 3. Non-goals
 
@@ -70,6 +77,7 @@ The design must prevent a stale request's delayed 401 from invalidating a newer 
 2. [Result archive index](../../result/DEV-TASK-070/README.md).
 3. Documentation-only design candidate in infra [PR #77](https://github.com/Idevance/infra/pull/77), exact head `fb8004af89116a79dbb08d366837b92448b1b012).
 4. Owner decision record OD-1…OD-8 and a separate Phase C authorization before any implementation.
+5. Phase C implementation in infra [PR #78](https://github.com/Idevance/infra/pull/78), exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9` on branch `feat/sja-03-service-jwt-401-recovery` (base `879a267c781fff4a4c4678f64ff36c8047c5b8f1`): recovery primitive, five audited call paths, OD-3 handler-count proof and C-01…C-13 test matrix; Draft, awaiting independent review and Owner acceptance.
 
 ## 6. Verification baseline
 
@@ -92,6 +100,15 @@ The design must prevent a stale request's delayed 401 from invalidating a newer 
 | IAM Token Service ensure-grants | POST | Only while middleware-before-handler proof and idempotency remain valid |
 | IAM Token Service user-JWT issuance | POST | Only while middleware-before-handler proof and handler-count tests remain valid |
 
+### Phase C re-verification at the exact implementation base (2026-12-18)
+
+All facts below were re-verified by the Phase C implementation agent against `Idevance/infra main@879a267c781fff4a4c4678f64ff36c8047c5b8f1` before any change (OD-2 / audit-first):
+
+- Repository-wide search (`ServiceJwtCache`, `get_for_tenant`, cache `get`/`refresh` call sites, Bearer construction): the five audited call paths remain the only production call sites. `file-service` / `api-gateway` router configs and `token-service` grant-model docs mention ServiceJwtCache in comments only; `get_for_tenant` has no consumers outside `common-jwt` itself and its tests. No additional call point was enabled.
+- OD-3 POST proof re-confirmed from source: token-service mounts `verify_aud_principal_middleware` as the OUTERMOST layer (after `route_layer` caller allowlists) on `/tokens/user-jwt` and `/internal/bootstrap/*`; handlers return only 200/500 (never 401); caller-allowlist denials are 403. Proven at runtime by `token-service/tests/sja03_post_401_before_handler_test.rs` with the real middleware stack: every 401/403 executes the counting handler 0 times; a middleware-passing request executes it exactly once.
+- OD-4/OD-5 client behavior pinned by tests: exact-401-only trigger; 403 / 429 / 500 / transport errors never recover; mint failure after 401 propagates without replay; second 401 is terminal (exactly 2 sends + 1 mint asserted).
+- Verification runs (local Windows host): `node scripts/test-logic.js` full suite **PASSED** (workspace `--lib` + whitelisted PURE suites, incl. the new tests; 238.2s); `cargo fmt --check` and `cargo clippy --all-targets -D warnings` clean on the four touched crates; `cargo test --workspace --no-run` compiles all test binaries. Container-based dialect-matrix suites run in CI. No new dependencies introduced.
+
 The audit does not claim these five paths are exhaustive across all consumers. Implementation preflight must perform a repository-wide source search at its own pinned base and classify every additional call site. External AI-PM/per-tenant consumers remain out of scope.
 
 ### Required test matrix
@@ -106,10 +123,13 @@ Conditional invalidation / delayed 401; concurrent same-key 401; independent key
 - [x] Directly identified call paths classified by method and replay safety.
 - [x] Alternatives, recommended cache recovery primitive, one-replay bound, error handling and test matrix documented.
 - [x] SJA-04…SJA-07, external consumer migration, generic HTTP retry and protocol changes excluded.
-- [ ] Owner accepts or revises OD-1…OD-8.
-- [ ] Design review disposition recorded.
-- [ ] Any future Phase C implementation separately authorized by Owner.
-- [x] Evidence pinned to exact source and design commits; no production code or tests changed.
+- [x] Owner accepts or revises OD-1…OD-8. — Owner accepted OD-1…OD-8 as recommended (2026-12-18, per Phase C dispatch authorization).
+- [x] Design review disposition recorded. — Adversarial design review of PR #77 completed before the Phase C dispatch (2026-12-18).
+- [x] Any future Phase C implementation separately authorized by Owner. — Explicit Owner dispatch for Phase C received 2026-12-18.
+- [x] Evidence pinned to exact source and design commits; no production code or tests changed. — for Phase A–B; Phase C adds implementation evidence under §6/§10.
+- [x] Phase C: repository-wide call-site re-verification performed at the exact implementation base (OD-2); result recorded in §6.
+- [x] Phase C: OD-3 middleware-before-handler handler-count proof delivered with the real auth middleware; C-01…C-13 test matrix implemented and passing locally.
+- [ ] Phase C: independent review of infra PR #78 and Owner acceptance (open — no merge).
 
 ## 8. Dependencies and risks
 
@@ -123,10 +143,10 @@ Conditional invalidation / delayed 401; concurrent same-key 401; independent key
 
 ## 9. Authorization boundary
 
-- Authorized: read-only audit of infra at pinned HEAD; documentation-only design candidate on a new infra branch and Draft PR; this Task record, audit report and result index in dev-ai-om.
-- Prohibited: production source/test/config/schema changes; protocol/OpenAPI edits; PR merge/approval; version bump/tag/release/publication; deployment or production/shared environment; secrets/credentials/grants; SJA-04…SJA-07.
-- Authorization source: Owner instruction “go” on 2026-12-18, following the coordinator's explicit proposal to complete SJA-03 call-site audit and design candidate only.
-- Phase C requires separate explicit Owner authorization after design decisions.
+- Authorized (Phases A–B): read-only audit of infra at pinned HEAD; documentation-only design candidate on a new infra branch and Draft PR; this Task record, audit report and result index in dev-ai-om.
+- Authorized (Phase C, 2026-12-18): Rust implementation of the Owner-accepted OD-1…OD-8 design — `ServiceJwtCache` recovery primitive, wiring of the five audited call paths, corresponding unit/integration tests, necessary design/task record updates, and delivery as an infra branch + Draft PR. Stop conditions per the dispatch: any change to OD-1…OD-8, scope expansion, relaxed POST replay conditions or added architecture must stop and request an Owner decision.
+- Prohibited (unchanged): PR merge/approval; version bump/tag/release/publication; deployment or production/shared environment; secrets/credentials/grants; protocol/OpenAPI edits; ResilientClient changes (OD-8); external/per-tenant consumer migration (OD-7); SJA-04…SJA-07.
+- Authorization source: Owner instruction “go” on 2026-12-18 for Phases A–B; explicit Owner Phase C dispatch on 2026-12-18 (Rust implementation agent prompt) stating OD-1…OD-8 as Owner-accepted, following the completed adversarial design review of PR #77.
 
 ## 10. Execution and evidence
 
@@ -135,6 +155,8 @@ Conditional invalidation / delayed 401; concurrent same-key 401; independent key
 | 2026-12-18 | Project Control Session | Re-pinned infra main after SJA-02 merge and inspected ServiceJwtCache, IAM / Token Service route middleware, notification IAM client, IAM TokenForwardClient and BootstrapProvisioner; traced 401 vs 403 and POST handler ordering | infra `main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`; [Phase A audit](../../result/DEV-TASK-070/SJA03-PHASE-A-AUDIT-2026-12-18.md) |
 | 2026-12-18 | Owner | Authorized SJA-03 Phase A–B audit and documentation-only design candidate; implementation not authorized | Project Control Session instruction “go” |
 | 2026-12-18 | Project Control Session | Phase B design candidate committed to infra task branch and submitted as Draft PR #77 | infra commit `fb8004af89116a79dbb08d366837b92448b1b012`; [PR #77](https://github.com/Idevance/infra/pull/77) |
+| 2026-12-18 | Owner | Accepted OD-1…OD-8 as recommended and separately dispatched Phase C implementation to a Rust implementation agent | Owner Phase C dispatch (DEV-TASK-070 implementation authorization prompt, 2026-12-18) |
+| 2026-12-18 | Phase C Implementation Agent | Re-verified baseline/call sites/OD-3 at exact base `879a267c`; implemented recovery primitive + five call paths + C-01…C-13 tests; local logic suite PASS, fmt/clippy clean; pushed branch and opened Draft PR #78 | infra commit `cdedbebc44fbd54c10279b2d31d774e19e000dd9` on `feat/sja-03-service-jwt-401-recovery`; [PR #78](https://github.com/Idevance/infra/pull/78) |
 
 ## 11. Status log
 
@@ -143,7 +165,8 @@ Append-only.
 - 2026-12-18: Created as **Proposed / Not Authorized**; SJA-03 remained unstarted pending explicit Owner dispatch.
 - 2026-12-18: **Proposed / Not Authorized → In Progress / Authorized (Phases A–B only)** — Owner instruction “go” authorized the coordinator's stated next step: complete bounded call-site audit and design candidate; implementation remains prohibited.
 - 2026-12-18: **In Progress → In Review** — Phase A audit and Phase B documentation-only candidate delivered; Draft PR #77 opened at exact head `fb8004af89116a79dbb08d366837b92448b1b012`; OD-1…OD-8 and design disposition await Owner.
+- 2026-12-18: **In Review (Phase A–B) → In Review (Phase A–C)** — Owner accepted OD-1…OD-8 and dispatched Phase C; adversarial design review of PR #77 recorded as completed by the dispatch; Phase C implemented and delivered as infra Draft PR #78 (head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`). Independent review of PR #78 and Owner acceptance remain open; no merge performed.
 
 ## 12. Completion / closure
 
-Not completed. Phase A–B deliverables are submitted for review. Owner decision and any later implementation are separate gates.
+Not completed. Phase A–C deliverables are submitted for review: PR #77 (design candidate) and PR #78 (Phase C implementation) both await independent review and Owner acceptance. Merge, release and deployment are separate Owner gates.
