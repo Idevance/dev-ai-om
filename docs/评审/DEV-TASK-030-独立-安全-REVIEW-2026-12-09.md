@@ -7,7 +7,7 @@
 - 评审者: 独立执行会话（与实现会话非同一 Agent，满足 Task §9 实现者≠评审者）
 - 认知上下文: `result/认知/README.md` + `result/认知/加载-策略.md` 已加载；权限模型基线 = AI Knowledge and Access Baseline V1.1 + Project Team Ownership Model V1 + Team-wide Collaboration Decision（IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08）；任务范围权威 = Task §2–§4、§7
 
-## 1. Preflight（Task 交接单前置核验）
+## 1. 前置核验（Task 交接单检查）
 
 | 项 | 要求 | 实测 | 结果 |
 |---|---|---|---|
@@ -19,9 +19,9 @@
 
 ## 2. 方法
 
-1. 以 Task §2–§3 的 finding 定义为权威范围（非实现报告的转述）。
-2. 逐 commit 审查真实 diff；对每条修复验证其依赖的底层谓词/鉴权链路：`support::project_visible`、`pm_application::authz::CallerScope`/`project_visibility_predicate`、`require_task_project`、auth 中间件分层（`require_bearer` → `resolve_principal`，routes.rs:628–638）与 SSE query-token 通道（auth.rs:550–674，仅限 `/v1/pm/events/stream`）。
-3. 路由清点：docproc 全部 11 条路由、pm_tasks 全部 6 条路由、bootstrap 全部生产调用方、`fixture_team_id` 全工作区调用方（含 `#[cfg(test)]` 归属核验）、MCP 工具表（无 docproc/artifact 读工具）。
+1. 以 Task §2–§3 的 发现项定义为权威范围（非实现报告的转述）。
+2. 逐个提交审查真实差异；对每条修复验证其依赖的底层谓词/鉴权链路：`support::project_visible`、`pm_application::authz::CallerScope`/`project_visibility_predicate`、`require_task_project`、认证中间件分层（`require_bearer` → `resolve_principal`，routes.rs:628–638）与 SSE query-token 通道（auth.rs:550–674，仅限 `/v1/pm/events/stream`）。
+3. 路由清点：docproc 的全部 11 条路由、pm_tasks 的全部 6 条路由、bootstrap 的全部生产调用方、`fixture_team_id` 全工作区调用方（含 `#[cfg(test)]` 归属核验）、MCP 工具表（没有 docproc/artifact 读取工具）。
 4. 独立复跑全部针对性测试（精确 HEAD、专用容器 `aipm-teamwide-test-pg:16437`，运行前清理陈旧进程与遗留 `_sqlx_test_*` 库）。
 
 ## 3. F1 — 跨租户审计 SSE 泄露（P0）：**已关闭**
@@ -32,14 +32,14 @@
 - 审计事件 `project_id` 在 DB 层 `NOT NULL`（0001 baseline:2505），UUID parse 过滤不会误丢合法事件；触发器 payload 与之匹配（`NEW.project_id::text`）。
 - 测试 7/7：缺 token 401、伪造 query token 401、同 Team 送达（含 query-token 通道）、双租户隔离、同租户跨 Team 隔离、机器通道无授权拒收 + 补授权行后放行（逐事件判定、无订阅期缓存）、触发器→payload→parse 全链路。
 
-## 4. F2 — Task update 仅租户级授权（P1）：**已关闭**
+## 4. F2 — Task 更新仅租户级授权（P1）：**已关闭**
 
 - `update_task_handler` 以 `require_task_project`（Task→Project 服务端解析 + `require_project_visible`）替代已删除的 `task_in_tenant`；不可见/不存在/跨租户统一 404 不泄露存在性。
 - `UpdateTaskRequest` 无 Project/Team 字段，归属不可伪造；V1 无 Project→Team 转移 API（0063 头注明文），pre-check 与写事务间 owning Team 不可变；服务层 `update_task` 事务内 `FOR UPDATE` 行锁兜底并发。
 - 同类旁路排查：`pm_tasks.rs` 的 detail / revisions / schedule / transitions 四条任务路由**均已**走 `require_task_project` 或 `require_project_visible`（非本 PR 引入，HEAD 处实证）；MCP 工具表无 task-update 工具（`PM_MCP_TASK_UPDATE` 未分配）。
 - 测试矩阵 5/5（same-Team 允许 / 同租户跨 Team 404 / 跨租户 404 / 机器凭据无授权 404 / 机器凭据显式授权行放行），加既有用例共 17/17。
 
-## 5. F3 — docproc 读边界租户级退化（P1）：**已关闭**
+## 5. F3 — docproc 读取边界退化为租户级（P1）：**已关闭**
 
 路由清点（HEAD 实测 11 条，全部有闸）：
 
@@ -73,7 +73,7 @@
 - `55bc7478` 在 `result/runbooks/runbook-migration-window.md` 增补 §五：0063 `ADD COLUMN team_id uuid NOT NULL` 无回填（与迁移实物 0063:26 一致）、存量库需 Owner 明确授权重建/重置、禁止自动重置/破坏性 DDL/DML/隐藏回填、空库全绿不证明升级路径。交付物 5 达成。
 - 分支内唯一迁移为 0066（仅收紧权限，无数据变更）；无任何数据库 reset/共享库 DDL/DML/部署/合并行为痕迹。
 
-## 8. 独立测试复跑证据（精确 HEAD 55bc7478）
+## 8. 独立复跑测试证据（精确 HEAD 55bc7478）
 
 命令：`DATABASE_URL=postgres://…@127.0.0.1:16437/postgres cargo test -p pm-api --test audit_stream --test pm_writes --test docproc_boundary --test team_project_ownership` 与 `cargo test -p pm-application --test bootstrap_fixture_lockdown`（专用容器，先清进程与 `_sqlx_test_*` 遗留库）。
 
@@ -95,7 +95,7 @@
 4. **`decide_handler`（审批裁决）仍为租户级校验**：不在 F2 定义范围（F2 仅 Task update），同租户跨 Team 裁决面建议另立任务评估（与实现报告 §5.3 一致）。
 5. **建项 API 无交互会话闸**（api_key 凭人类 principal 成员资格可通过）：属「机器通道显式授权」口径的 Owner 裁定事项（与实现报告 §5.3 一致），非本 PR 引入。
 
-## 10. 验收对照（Task §7）
+## 10. 验收标准对照（Task §7）
 
 | 验收标准 | 结论 |
 |---|---|
