@@ -1,65 +1,69 @@
-# RoomKit Filesystem V1 — Task 02: Read and Search Operations
+# RoomKit 文件系统 V1 — 任务 02：读取与搜索操作
 
-- Status: Execute only after Task 01 is DONE and reviewed
-- Depends on: Task 01
+- 状态：仅在 Task 01 已完成（DONE）并通过评审后执行
+- 依赖：Task 01
 
-## Objective
+## 目标
 
-Implement read-only tools with strict content validation and bounded responses.
+实现只读工具，并进行严格的内容校验和有界响应。
 
-## Required operations
+## 必需操作
 
 ### read
-- Read exactly one file per call.
-- Accept only a Workspace-relative path.
-- Accept only ordinary regular files; reject symlinks and special files.
-- Reject files over 1 MiB (1,048,576 UTF-8 bytes).
-- Require valid UTF-8; do not auto-convert encodings.
-- Return content and an opaque revision token tied to exact file bytes and relevant file identity/version data.
-- Never follow symlinks.
+
+- 每次调用只读取一个文件。
+- 仅接受 Workspace 相对路径。
+- 仅接受普通文件；拒绝符号链接和特殊文件。
+- 拒绝超过 1 MiB（1,048,576 UTF-8 字节）的文件。
+- 要求有效 UTF-8；不自动转换编码。
+- 返回内容和一个不透明 revision token，该 token 与精确文件字节及相关文件身份/版本数据绑定。
+- 绝不跟随符号链接。
 
 ### list
-- List one directory at a time.
-- Default maximum 200 entries per page.
-- Stable, opaque continuation cursor; reject malformed or cross-Workspace cursors.
-- Return explicit has_more/continuation information. Never silently imply a partial page is complete.
+
+- 每次只列出一个目录。
+- 每页默认最多 200 个条目。
+- 使用稳定、不透明的续页游标；拒绝格式错误或跨 Workspace 的游标。
+- 明确返回 has_more/continuation 信息。绝不能静默暗示不完整页面已经完整。
 
 ### glob
-- Workspace-relative patterns only.
-- Default maximum 200 paths per page.
-- No absolute patterns, parent traversal or symlink following.
-- Explicit continuation cursor and deterministic ordering.
+
+- 仅允许 Workspace 相对模式。
+- 每页默认最多 200 条路径。
+- 不允许绝对模式、父目录遍历或跟随符号链接。
+- 提供明确的续页游标和确定性排序。
 
 ### grep
-- Search valid UTF-8 regular files only, without following symlinks.
-- Default maximum 100 matches per page and 256 KiB of match text per response.
-- Skip over-limit or invalid UTF-8 files with explicit path/reason diagnostics.
-- Explicit continuation cursor; never silently truncate.
-- Bound CPU/time and memory. Search parameters cannot disable limits.
 
-## Security and implementation notes
+- 仅搜索有效 UTF-8 普通文件，不跟随符号链接。
+- 每页默认最多 100 个匹配项，每个响应中的匹配文本最多 256 KiB。
+- 对超限或无效 UTF-8 文件跳过，并明确提供路径/原因诊断。
+- 提供明确的续页游标；绝不静默截断。
+- 限制 CPU/时间和内存。搜索参数不能关闭这些限制。
 
-- Do not rely on filename extensions to classify content.
-- Revalidate filesystem object type while opening files, using no-follow/race-resistant primitives where available.
-- Do not expose raw absolute paths in results or errors.
-- Do not include file content in diagnostic logs.
-- Cursor tokens must be opaque, scoped to Workspace and query, and resistant to tampering. Authenticated encoding or a server-side cursor is acceptable; do not add a database dependency.
-- Keep read operations concurrent. Do not hold a global mutation lock for the duration of reads.
+## 安全与实现说明
 
-## Acceptance criteria
+- 不得依赖文件扩展名判断内容类型。
+- 打开文件时重新验证文件系统对象类型；在可用情况下使用禁止跟随链接/抗竞态原语。
+- 结果或错误中不得暴露原始绝对路径。
+- 诊断日志不得包含文件内容。
+- 游标 token 必须是不透明的，并限定到 Workspace 和查询，同时能够抵抗篡改。可以使用认证编码或服务端游标；不得增加数据库依赖。
+- 保持读取操作并发。不得在整个读取期间持有全局变更锁。
 
-- Tests cover UTF-8 valid/invalid, 1 MiB boundary, symlink rejection, special-file rejection, pagination, cursor tampering/scope, deterministic order and resource limits.
-- read returns exactly one file and revision.
-- list/glob/grep expose explicit continuation semantics.
-- No unbounded recursive traversal or unbounded result buffering.
-- No service API, DB or Git integration is added.
+## 验收标准
 
-## Execution prompt
+- 测试覆盖有效/无效 UTF-8、1 MiB 边界、拒绝符号链接、拒绝特殊文件、分页、游标篡改/范围、确定性排序和资源限制。
+- read 每次恰好返回一个文件及其 revision。
+- list/glob/grep 暴露明确的续页语义。
+- 不进行无界递归遍历或无界结果缓冲。
+- 不添加服务 API、数据库或 Git 集成。
+
+## 执行提示
 
 ~~~text
-Execute only RoomKit Filesystem V1 Task 02 — Read and Search Operations.
+仅执行 RoomKit 文件系统 V1 Task 02 — Read and Search Operations（读取与搜索操作）。
 
-Read repository instructions, central baselines, Task 00 audit and Task 01 completion report. Implement read/list/glob/grep exactly as specified, using the established Workspace adapter. Respect the 1 MiB UTF-8 file limit, one-file read behavior, pagination defaults (list/glob 200, grep 100 matches and 256 KiB text), explicit continuation, no-follow behavior and resource bounds.
+首先阅读仓库指令、中央基线、Task 00 审计和 Task 01 完成报告。使用已建立的 Workspace 适配器，严格按规定实现 read/list/glob/grep。遵守 1 MiB UTF-8 文件限制、每次只读一个文件、分页默认值（list/glob 为 200；grep 为 100 个匹配项和 256 KiB 文本）、明确续页、禁止跟随链接和资源限制。
 
-Do not add service APIs, database persistence, Git commands, CUT processing or mutation operations in this task. Add adversarial tests, run them, inspect actual output, and provide the required completion report. Stop after Task 02.
+本任务不得添加服务 API、数据库持久化、Git 命令、CUT 处理或变更操作。增加对抗性测试，运行测试并检查实际输出，然后提供要求的完成报告。完成 Task 02 后停止。
 ~~~
