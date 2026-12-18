@@ -4,9 +4,9 @@
 - Parent: DEV-TASK-068
 - Activity: Owner-directed documentation amendment and fixer-side textual verification
 - Exact candidate before: `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704`
-- Exact candidate after: `71de1707e4f4caa786b753899388f2d8a554a7ee`
-- Candidate commit: `9d00ada77ee77c52188a2b640898f062519ad377`
-- Review request blob after update: `df3204bf5c2c2ffa34a85cb2dbea7c7ba488b515`
+- Exact candidate after: `5f23b805ef489ec6cf1f23a1964089fa51589360`
+- Candidate commit: `46bab4d73aa5af955d1ae3af8ae12e4d07e53222`
+- Review request blob after update: `2aad5135427484fa755d01bf11167644e6300ee7`
 - Independence: **Not independent** — the same session authored the amendment and performed this textual check.
 
 ## 1. Amendment
@@ -20,7 +20,7 @@ Normative requirements added to §2.1 and §6:
 3. Only the ownership controller may issue the shutdown-finalization record. It is not an ordinary mutation and remains protected by the genuine OS ownership handle.
 4. The record binds product/canonical-directory identity, journal identity, unique Writer-instance generation, final durable journal sequence, final completed-operation sequence and completion watermark.
 5. It attests permanent gate closure, zero in-flight guards, no remaining side-effect capability and durable completion through the watermark.
-6. The record must become durable before the ownership handle is released. The controller cannot reopen the gate or perform another side effect afterward. Terminality is scoped to the prior Writer generation, not to the journal forever; a replacement generation may append only after acquiring the OS token and validating the prior generation's proof.
+6. The record must become durable before the ownership handle is released. The controller cannot reopen the gate or perform another side effect afterward. Terminality is scoped to the prior Writer generation, not to the journal forever; a replacement generation may append only after acquiring the OS token and validating the prior generation's proof. Terminality is scoped to the prior Writer generation, not to the journal forever; a replacement generation may append only after acquiring the OS token and validating the prior generation's proof.
 7. A replacement must first acquire the OS resource, then validate the intact terminal record, matching journal/Writer identities, sequence and watermark consistency, and absence of later records attributed to the prior Writer generation. Later records may belong to a replacement generation only after it acquires the OS token and validates the prior generation's proof.
 8. A crash after record durability but before handle release leaves the resource unavailable until release/process exit; after release, the closed controller has no remaining side-effect capability.
 9. Unexpected handle loss is a separate failure mode: no quiescence record may be fabricated; absent a previously completed valid record, recovery requires independently proven prior-process termination.
