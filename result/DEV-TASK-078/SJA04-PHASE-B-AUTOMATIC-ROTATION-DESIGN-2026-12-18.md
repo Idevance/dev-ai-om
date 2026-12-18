@@ -285,3 +285,22 @@ A bounded read-only audit inspected the current Idevance/infra main@9289d3dae5a3
 Confirm whether the intended SJA-04 test server is the repository-configured staging environment (STAGING_HOST / STAGING_BASE_URL) or another environment. If another environment, identify only its environment name and the non-secret repository/configuration location. Do not share credentials or secret values.
 
 Disposition: M2 remains blocked and is not implementation-ready. Repository-level examples do not establish the independent authority, approved Secret Manager, automatic secret delivery, or process-level adoption needed for automatic rotation. No live host or secret material was accessed; no implementation, deployment, or credential operation was performed.
+
+
+## 13. Owner execution direction (2026-12-18)
+
+Owner authorized continued progress toward implementation and automated testing, with the requested order:
+
+1. Complete design and implementation in reviewable PRs.
+2. Run Mock/Fake automation and durable database integration tests in CI; fix failures and complete independent review.
+3. Merge the completed work to main only after checks/review pass.
+4. Deploy after merge, then perform real test-server verification.
+5. Keep automatic rotation disabled by default until real-environment checks pass and activation is separately authorized.
+
+Owner permits deletion/recreation of historical data and databases because there are currently no users. This is recorded as permission to rebuild disposable test/development databases and test data when needed. It does not authorize deleting production data or an unidentified live database. Before any destructive database operation, the target must be positively identified as non-production and the exact reset scope reviewed.
+
+The lack of historical-data preservation requirements simplifies test-database setup, but durable idempotency still requires a real database integration test and migrations must remain correct.
+
+### Remaining trust-root decision
+
+The checked-in deployment audit has not evidenced an external workload identity or approved Secret Manager. Phase C cannot safely invent either. The implementation design must explicitly establish a rotator identity independent of the two target consumers, its bootstrap/trust-root lifecycle, and the restricted owner scope before code is written. No credential or secret values are to be requested or recorded in project documentation.
