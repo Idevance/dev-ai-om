@@ -1,68 +1,68 @@
-# KB V1 Service Design Baseline
+# KB V1 服务设计基线
 
-- Baseline: KB V1
-- Status: **Owner-confirmed design direction; implementation contracts remain open**
-- Date: 2026-12-16
-- Central authority: [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](./KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
-- Cross-service intake: [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
+- 基线：KB V1
+- 状态：**Owner 已确认设计方向；实现契约仍待确定**
+- 日期：2026-12-16
+- 中央权威：[KB / PC / ProjC 独立重构架构基线 V1](./KB-PC-PROJC-独立-重构-架构-基线-V1.md)
+- 跨服务接入：[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
 
-## 1. Purpose and authority
+## 1. 目的与权威性
 
-KB is an autonomous LLM-managed service for maintaining reusable knowledge. It is not a universal object registry, a working-memory service, a Task manager, or an authority for Product Cognition (PC) or Project Cognition (ProjC).
+KB 是由 LLM 管理、用于维护可复用知识的自治服务。它不是通用对象注册表、工作记忆服务、Task 管理器，也不是产品认知（PC）或项目认知（ProjC）的权威方。
 
-KB owns its reusable knowledge Documents and their Markdown/Git history. PC owns product facts; ProjC owns project/repository technical facts; AI-PM owns conversation/task working context and Task lifecycle.
+KB 拥有其可复用知识 Document 及其 Markdown/Git 历史。PC 拥有产品事实；ProjC 拥有项目/仓库技术事实；AI-PM 拥有对话/Task 工作上下文和 Task 生命周期。
 
-## 2. Minimal knowledge model
+## 2. 最小知识模型
 
-The only KB knowledge object in V1 is **Document**.
+V1 中 KB 唯一的知识对象是 **Document**。
 
-V1 explicitly does not introduce:
-- a standalone Source object or Source lifecycle;
-- a standalone Evidence object or Evidence lifecycle;
-- a Memory object (Memory belongs to AI-PM);
-- a separate Document Revision domain object or parallel revision state machine;
-- a mandatory PostgreSQL database or database-owned content model.
+V1 明确不引入：
+- 独立的 Source 对象或 Source 生命周期；
+- 独立的 Evidence 对象或 Evidence 生命周期；
+- Memory 对象（Memory 属于 AI-PM）；
+- 独立的 Document Revision 领域对象或并行修订状态机；
+- 强制要求 PostgreSQL 数据库或由数据库拥有的内容模型。
 
-A Document is a Markdown file in the single KB Git repository. Git commit history is the authoritative content history. A commit SHA can identify a historical state when exact historical citation is needed; it is not a separate KB domain object.
+Document 是单一 KB Git 仓库中的 Markdown 文件。Git commit 历史是权威内容历史。需要精确历史引用时，可以使用 commit SHA 标识历史状态；它不是独立的 KB 领域对象。
 
-### 2.1 Document metadata
+### 2.1 Document 元数据
 
-Each Document has Markdown front matter maintained by the KB LLM. The initial metadata vocabulary is:
+每个 Document 都有由 KB LLM 维护的 Markdown Front Matter。初始元数据词汇如下：
 
-| Field | Purpose |
+| 字段 | 用途 |
 |---|---|
-| `id` | Stable Document identity |
-| `title` | Human-readable title |
-| `tags` | LLM-managed discovery labels |
-| `summary` | Short description for navigation and candidate selection |
-| `keywords` | Additional terms useful for retrieval |
+| `id` | 稳定的 Document 身份 |
+| `title` | 面向人类的标题 |
+| `tags` | 由 LLM 管理的发现标签 |
+| `summary` | 用于导航和候选筛选的简短说明 |
+| `keywords` | 对检索有帮助的补充词项 |
 
-The exact serialization and validation rules may be refined during service-contract design. Metadata is navigation/retrieval assistance, not a substitute for the body or an independent authority.
+精确序列化和校验规则可在服务契约设计期间细化。元数据用于导航/检索辅助，不能替代正文，也不是独立权威。
 
 ### 2.2 Tags
 
-- Tags are fully managed by the KB LLM.
-- The LLM may create, rename, merge, remove and assign tags without per-tag user approval.
-- V1 has no mandatory taxonomy, fixed category tree or parent/child tag hierarchy.
-- Tags support discovery only; they do not confer authority or approval status.
+- Tags 完全由 KB LLM 管理。
+- LLM 可以创建、重命名、合并、移除和分配 Tags，无需逐个获得用户批准。
+- V1 不要求强制分类体系、固定分类树或父子标签层级。
+- Tags 仅用于发现，不赋予权威性或审批状态。
 
-### 2.3 Sources and evidence
+### 2.3 Sources 与证据
 
-Provenance is recorded directly in Document Markdown. V1 does not model Source or Evidence as independent domain objects.
+来源溯源信息直接记录在 Document Markdown 中。V1 不将 Source 或 Evidence 建模为独立领域对象。
 
-A Document may record multiple provenance/evidence references, and the same external source/evidence identifier may be referenced by multiple Documents. This provides the required many-to-many traceability without creating separate Source/Evidence lifecycles.
+一个 Document 可以记录多个来源/证据引用，同一个外部来源/证据标识符也可以被多个 Document 引用。无需创建独立的 Source/Evidence 生命周期，即可实现所需的多对多可追溯性。
 
-Records should identify the origin and, where useful, a precise locator such as CUT ID, repository/path, URL, commit SHA, section, line range or quoted excerpt. Preserve enough context to understand what supports the Document's claims. Do not treat a reference alone as proof that its content supports a claim.
+记录应标识来源；在有用时，还应提供精确定位信息，例如 CUT ID、仓库/路径、URL、commit SHA、章节、行范围或引用摘录。应保留足够上下文，以理解哪些内容支持该 Document 的声明。不能仅凭存在某个引用，就认定其内容确实支持某项声明。
 
-## 3. Canonical storage and repository topology
+## 3. 规范存储与仓库拓扑
 
-- KB uses **its own independent Git repository**. PC and ProjC each use separate Git repositories; KB does not share a repository, working tree, Git index, Commit queue or Remote with either service.
-- The KB repository contains only KB-owned canonical Markdown content and service-local repository instructions/configuration.
-- Git commits are the only authority for KB content history. No dual-primary content writes are permitted.
-- KB must remain able to read and operate on its knowledge corpus without PostgreSQL.
-- V1 does not require PostgreSQL, a vector database, embeddings or a separate full-text search service.
+- KB 使用**自己的独立 Git 仓库**。PC 和 ProjC 也各自使用独立 Git 仓库；KB 不与其他服务共享仓库、工作树、Git index、Commit 队列或 Remote。
+- KB 仓库仅包含 KB 所有的规范 Markdown 内容，以及服务本地仓库指令/配置。
+- Git commits 是 KB 内容历史的唯一权威。不允许双主内容写入。
+- 即使没有 PostgreSQL，KB 也必须能够读取并操作其知识语料库。
+- V1 不要求 PostgreSQL、向量数据库、embeddings 或独立全文搜索服务。
 
-The KB repository has this minimal layout:
+KB 仓库采用以下最小布局：
 
 ```text
 kb/
@@ -76,44 +76,44 @@ kb/
 └── AGENTS.md
 ```
 
-The layout is illustrative. It does not require domain-based top-level folders; the LLM may organize Documents based on knowledge structure.
+该布局仅供说明，不要求顶层目录必须按领域划分；LLM 可以依据知识结构组织 Documents。
 
-## 4. Navigation and retrieval
+## 4. 导航与检索
 
-The repository-level `INDEX.md` is a lightweight, LLM-maintained navigation index. It should expose enough information to find candidate Documents, including identity, title, path, summary and tags (and keywords where useful).
+仓库级 `INDEX.md` 是由 LLM 维护的轻量导航索引。它应暴露足够信息以定位候选 Documents，包括身份、标题、路径、摘要和 Tags（以及有用时的 Keywords）。
 
-- `INDEX.md` is derived navigation, not knowledge authority.
-- It must be regenerable by scanning Markdown Documents and their metadata.
-- If the index is missing or stale, the LLM uses the Markdown corpus as truth and repairs/rebuilds the index.
-- An index entry alone is insufficient evidence for a substantive answer; the LLM reads the relevant Document body and surrounding context.
-- PostgreSQL and other search infrastructure may be considered later only if observed scale or latency justifies them. They remain optional, rebuildable accelerators.
+- `INDEX.md` 是派生导航信息，不是知识权威。
+- 必须能够通过扫描 Markdown Documents 及其元数据重新生成。
+- 如果索引缺失或过期，LLM 应以 Markdown 语料库为事实依据，并修复/重建索引。
+- 索引条目本身不足以支持实质性答案；LLM 必须读取相关 Document 正文及周边上下文。
+- 只有在观察到的规模或延迟确有需要时，才可在后续考虑 PostgreSQL 和其他搜索基础设施。它们始终是可选、可重建的加速器。
 
-### 4.1 Query answering
+### 4.1 查询回答
 
-For a KB query, the LLM:
-1. uses `INDEX.md` and Document metadata to locate candidate Markdown files;
-2. reads relevant Document bodies and follows useful internal/provenance references;
-3. checks context and support rather than relying on titles, tags or summaries alone;
-4. synthesizes an answer grounded in the retrieved Markdown;
-5. provides traceable Document references (and exact Git commit/path/section when needed).
+对于 KB 查询，LLM 应：
+1. 使用 `INDEX.md` 和 Document 元数据定位候选 Markdown 文件；
+2. 读取相关 Document 正文，并沿着有用的内部/来源引用继续检索；
+3. 检查上下文和支持证据，而不是仅依赖标题、Tags 或摘要；
+4. 基于检索到的 Markdown 综合回答；
+5. 提供可追溯的 Document 引用（必要时包含精确 Git commit/路径/章节）。
 
-The normal query path is direct Markdown access, not a database query. The LLM may answer that the corpus does not contain enough support rather than inventing missing facts.
+正常查询路径是直接访问 Markdown，而不是查询数据库。若语料库没有足够支持，LLM 可以明确回答证据不足，不得臆造缺失事实。
 
-## 5. Document size governance and hierarchical splitting
+## 5. Document 大小治理与层级拆分
 
-A Markdown file reaching approximately **15 KB (15 KiB threshold is a planning convention, not a hard limit)** triggers the KB LLM to assess whether the Document should be split. The threshold is a review signal, not an automatic line-count split or an unconditional size cap.
+当 Markdown 文件达到约 **15 KB（15 KiB 阈值是规划约定，不是硬性限制）** 时，KB LLM 应评估是否需要拆分 Document。该阈值是评审信号，不是自动按行数拆分，也不是无条件的大小上限。
 
-The LLM considers topic independence, coherent sections, independent citation/use, maintenance boundaries and retrieval noise. It may keep a larger file intact when its content is cohesive.
+LLM 应考虑主题独立性、章节连贯性、能否独立引用/使用、维护边界和检索噪声。如果内容高度连贯，即使文件更大，也可以保持完整。
 
-When splitting a standalone file, the LLM first creates a directory named for the Document/topic and moves the Document's entry point to `index.md`. It then distributes the content into focused child Markdown files.
+拆分独立文件时，LLM 首先创建一个以 Document/主题命名的目录，并将 Document 入口文件移动为 `index.md`。然后把内容分配到聚焦的子 Markdown 文件中。
 
-Before:
+拆分前：
 
 ```text
 documents/architecture.md
 ```
 
-After first split:
+首次拆分后：
 
 ```text
 documents/architecture/
@@ -123,7 +123,7 @@ documents/architecture/
 └── cognition-boundaries.md
 ```
 
-If a child file later needs splitting, it is promoted in the same way:
+如果某个子文件之后还需要拆分，则以相同方式提升为目录：
 
 ```text
 documents/architecture/
@@ -137,147 +137,146 @@ documents/architecture/
     └── ranking.md
 ```
 
-Rules:
-- The directory is an organizational container, not a new domain object.
-- Each `index.md` is the entry-point Document for that directory/topic.
-- The index explains scope and navigates to child Documents; detailed knowledge belongs in focused files.
-- Preserve stable Document identity where a logical Document is continued through the directory promotion; define exact ID/path migration mechanics in implementation design.
-- Preserve all useful content, provenance and evidence references during splitting.
-- Update affected internal links and the repository `INDEX.md`.
-- Commit the structural move, child files, links and navigation-index update together as one coherent Git change.
-- Splitting must be semantic; never cut content mechanically just to meet 15 KB.
+规则：
+- 目录是组织容器，不是新的领域对象。
+- 每个 `index.md` 都是该目录/主题的入口 Document。
+- 索引说明范围并导航到子 Documents；详细知识应放在聚焦的文件中。
+- 当一个逻辑 Document 通过目录提升而延续时，应保留稳定的 Document 身份；精确 ID/路径迁移机制在实现设计中定义。
+- 拆分时保留所有有用内容、来源溯源和证据引用。
+- 更新受影响的内部链接及仓库 `INDEX.md`。
+- 结构性移动、子文件、链接和导航索引更新应作为一个完整 Git 变更一起提交。
+- 拆分必须基于语义；绝不能仅为满足 15 KB 而机械切割内容。
 
-## 6. Autonomous CUT curation
+## 6. 自治式 CUT 整理
 
-Every user-confirmed CUT is dispatched to KB under the central CUT Protocol. KB independently decides what, if anything, should enter its corpus.
+每个经用户确认的 CUT 都会依据中央 CUT 协议分发给 KB。KB 独立决定哪些内容（如果有）应进入其语料库。
 
-For each CUT, KB may:
-- create one or more Documents;
-- update one or more existing Documents;
-- make no content change and discard the CUT;
-- combine content curation with a separate AI-PM Task request when investigation, clarification or a user decision is needed.
+对于每个 CUT，KB 可以：
+- 创建一个或多个 Documents；
+- 更新一个或多个现有 Documents；
+- 不修改内容并丢弃 CUT；
+- 将内容整理与单独的 AI-PM Task 请求结合起来，以处理需要调查、澄清或用户决策的问题。
 
-There is no one-CUT/one-Document mapping. A CUT is an intake work request, not a command to create a file.
+CUT 与 Document 之间不存在一对一映射。CUT 是接入工作请求，不是创建文件的命令。
 
-The KB LLM autonomously:
-- evaluates reusable knowledge value and domain relevance;
-- locates existing relevant Documents and assesses overlap;
-- chooses create/update/discard;
-- organizes and rewrites Markdown;
-- manages tags and metadata;
-- maintains provenance/evidence records;
-- performs appropriate document splitting, merging, correction or deletion;
-- updates `INDEX.md`;
-- commits accepted knowledge changes to Git.
+KB LLM 自主负责：
+- 评估可复用知识价值和领域相关性；
+- 定位现有相关 Documents 并评估内容重叠；
+- 选择创建/更新/丢弃；
+- 组织并重写 Markdown；
+- 管理 Tags 和元数据；
+- 维护来源/证据记录；
+- 执行适当的文档拆分、合并、更正或删除；
+- 更新 `INDEX.md`；
+- 将接受的知识变更提交到 Git。
 
-No second general-purpose human confirmation gate is added after the user confirms a CUT. KB's autonomy does not authorize it to change PC- or ProjC-owned facts. It may explain or cite those facts, while preserving the owning authority and exact reference.
+用户确认 CUT 后，不再增加第二个通用人工确认关口。KB 的自治权不允许它改变 PC 或 ProjC 所有的事实。它可以解释或引用这些事实，同时保留其所有者权威和精确引用。
 
-### 6.1 Problems and AI-PM Tasks
+### 6.1 问题与 AI-PM Tasks
 
-When the KB LLM encounters missing information, unresolved contradictions, unverifiable claims, or a question requiring investigation/user judgment, it may independently request an AI-PM Task.
+当 KB LLM 遇到信息缺失、未解决矛盾、无法验证的声明，或需要调查/用户判断的问题时，可以独立请求 AI-PM 创建 Task。
 
-- Task creation is independent of the CUT outcome.
-- KB may create/update some Documents and request a Task in the same consumption.
-- KB may discard the CUT and still request a Task if the issue merits follow-up.
-- The consumed CUT is not reopened or mutated.
-- A later user discussion may produce a new CUT.
-- Task identity and lifecycle remain AI-PM-authoritative.
-- Follow the central `source + source_request_id` idempotency contract and maintain KB's service-local `todo.md` as a work-tracking aid, not as Task authority.
+- Task 创建与 CUT 结果相互独立。
+- KB 可以在同一次消费过程中更新一些 Documents，同时请求创建 Task。
+- 如果问题值得后续处理，即使 KB 丢弃 CUT，也可以请求创建 Task。
+- 已消费的 CUT 不会重新打开或修改。
+- 后续用户讨论可能产生新的 CUT。
+- Task 身份和生命周期仍由 AI-PM 负责。
+- 遵循中央的 `source + source_request_id` 幂等性契约，并将 KB 服务本地的 `todo.md` 作为工作跟踪辅助，而不是 Task 权威。
 
-### 6.2 Terminal outcomes and commit ordering
+### 6.2 终态结果与 Commit 顺序
 
-The per-service CUT outcomes remain `accepted`, `discarded` and `failed`.
+每个服务针对 CUT 的结果仍为 `accepted`、`discarded` 和 `failed`。
 
-- `accepted`: all intended authoritative Markdown changes and the corresponding `INDEX.md` update are committed to KB Git; record commit SHA and update locator, durably persist the terminal result, then callback AI-PM.
-- `discarded`: KB completed its evaluation and chose not to absorb the CUT; no content commit is required.
-- `failed`: KB determined it cannot complete the request after its own recovery process. Temporary Git/network/dependency failures are not immediate failure.
+- `accepted`：所有预期的权威 Markdown 变更及对应的 `INDEX.md` 更新均已提交到 KB Git；记录 commit SHA 和更新定位信息，持久化终态结果，然后回调 AI-PM。
+- `discarded`：KB 已完成评估并决定不吸收 CUT；不要求内容 commit。
+- `failed`：KB 在执行自身恢复流程后，判定无法完成请求。临时 Git/网络/依赖故障不能立即判为失败。
 
-The LLM must not report `accepted` before the authoritative Git commit and durable terminal result exist.
+权威 Git commit 和持久化终态结果存在之前，LLM 不得报告 `accepted`。
 
-## 7. Update, deletion and history
+## 7. 更新、删除与历史
 
-The KB LLM may autonomously create, update, reorganize, split, merge and delete Documents without a second user approval.
+KB LLM 可以自主创建、更新、重组、拆分、合并和删除 Documents，无需第二次用户批准。
 
-Deleting a Document removes it from the current corpus and navigation index. A normal deletion is a Git commit; prior Git history remains available for traceability and recovery. Deleting one Document must not delete provenance material or references still used by other Documents.
+删除 Document 会将其从当前语料库和导航索引中移除。正常删除通过 Git commit 完成；此前的 Git 历史仍可用于追溯和恢复。删除一个 Document 不得删除其他 Documents 仍在使用的来源材料或引用。
 
-A content correction is committed as a new Git state. Do not create a separate Document Revision object or duplicate Git's history model.
+内容更正通过新的 Git 状态提交。不要创建独立的 Document Revision 对象，也不要重复建模 Git 的历史机制。
 
-## 8. Explicit V1 non-goals
+## 8. V1 明确的非目标
 
-- PostgreSQL as a required query or content dependency.
-- Vector databases, embeddings or a mandatory RAG pipeline.
-- Standalone Source or Evidence domain objects.
-- KB-owned Memory or working-context lifecycle.
-- Separate Document Revision objects or a second revision state machine.
-- Fixed document categories or hierarchical tag taxonomies.
-- Mandatory human review/approval of KB curation after CUT confirmation.
-- Mechanical splitting based only on byte count.
-- A one-CUT/one-Document constraint.
-- KB ownership of PC, ProjC, Requirement or Task facts/lifecycles.
+- 将 PostgreSQL 作为必需的查询或内容依赖。
+- 向量数据库、embeddings 或强制 RAG 流水线。
+- 独立的 Source 或 Evidence 领域对象。
+- KB 所有的 Memory 或工作上下文生命周期。
+- 独立的 Document Revision 对象或第二套修订状态机。
+- 固定文档分类或层级 Tags 分类体系。
+- CUT 确认后对 KB 整理强制进行人工评审/审批。
+- 仅依据字节数进行机械拆分。
+- CUT 与 Document 一对一约束。
+- KB 拥有 PC、ProjC、Requirement 或 Task 的事实/生命周期。
 
-## 9. Open design/implementation details
+## 9. 开放的设计/实现细节
 
-The following are not yet authorized or specified by this design baseline:
-- exact Git write credentials, commit identity and protected-branch/write mechanism;
-- exact metadata schema validation and stable ID format;
-- exact provenance/evidence record syntax and locator normalization;
-- repository scanning, index regeneration and integrity-check implementation;
-- precise size calculation convention (UTF-8 bytes; 15 KB remains approximate until finalized);
-- link rewriting and stable identity/path handling when promoting a file into a directory;
-- LLM execution, tool permissions, resource limits and operational safeguards;
-- service APIs and transport details beyond the central CUT behavior.
+以下事项尚未由本设计基线授权或明确规定：
+- 精确的 Git 写入凭证、commit 身份和受保护分支/写入机制；
+- 精确的元数据模式校验和稳定 ID 格式；
+- 精确的来源/证据记录语法和定位符规范化；
+- 仓库扫描、索引重新生成和完整性检查实现；
+- 精确的大小计算约定（UTF-8 字节；15 KB 在最终确定前仍为近似值）；
+- 将文件提升为目录时的链接重写及稳定身份/路径处理；
+- LLM 执行、工具权限、资源限制和运行保障；
+- 除中央 CUT 行为以外的服务 API 和传输细节。
 
-Do not infer implementation authorization from this design baseline. Do not create database schemas, migrations, APIs or production code until the relevant contracts are designed and explicitly authorized.
+不得从本设计基线推断实现授权。相关契约完成设计并获得明确授权之前，不得创建数据库模式、迁移、API 或生产代码。
 
-## 10. Direct read/write directory
+## 10. 直接读写目录
 
-KB V1 uses the KB repository's canonical directory for both queries and CUT processing. There is no separate Read Worktree or Write Worktree.
+KB V1 对查询和 CUT 处理都使用 KB 仓库的规范目录。不存在独立的 Read Worktree 或 Write Worktree。
 
-- KB queries read Markdown directly from the KB-owned directory.
-- The KB Writer edits files directly in the KB repository's canonical directory. PC has its own independent repository and Writer.
-- Queries may observe uncommitted or partially updated Markdown while a CUT is being processed. This best-effort behavior is intentional for V1.
-- No Read Worktree pool, periodic Read synchronization, temporary-write-and-rename mechanism, read locks, snapshot pinning, directory rotation or query-drain coordination is required.
-- After each CUT, the KB service checks the actual Git diff against the recorded changed-file list and commits the CUT directly in the KB repository. Git remains the committed history and recovery mechanism; it is not a separate query snapshot mechanism.
+- KB 查询直接从 KB 所有的目录读取 Markdown。
+- KB Writer 直接在 KB 仓库的规范目录中编辑文件。PC 拥有自己的独立仓库和 Writer。
+- CUT 处理期间，查询可能观察到尚未提交或部分更新的 Markdown。V1 有意接受这种尽力而为的行为。
+- 不要求 Read Worktree 池、定期 Read 同步、临时写入后重命名机制、读锁、快照固定、目录轮换或查询 drain 协调。
+- 每个 CUT 处理结束后，KB 服务检查实际 Git diff 是否与记录的变更文件列表一致，并在 KB 仓库中直接提交该 CUT。Git 仍是已提交历史和恢复机制；它不是独立的查询快照机制。
 
-## 11. KB Writer and repository-local Git operations
+## 11. KB Writer 与仓库本地 Git 操作
 
-- KB has its own Writer and FIFO queue. It does not share a Writer, queue, working tree, Git index, Remote or Git lock with PC or ProjC.
-- The LLM reads and edits Markdown directly through bounded file tools. It does not generate or execute Python/shell programs to perform file changes, and it does not independently run Git commands.
-- After a CUT's file operations finish, the KB service records the changed-file list and checks it against the actual Git diff. The Git diff is authoritative; the LLM's list alone is not sufficient.
-- The KB service immediately commits the completed CUT in its own repository. One CUT produces at most one knowledge commit, and the commit message includes the complete CUT ID.
-- Git staging, Commit and Push are serialized within the KB repository only, using a lightweight repository-local lock. No global Commit Coordinator, global Git queue or cross-service Git lock is required.
-- KB configures and manages its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Do not store credentials or deployment-specific Remote URLs in Markdown or CUT content.
-- KB performs a scheduled `git push` once per minute. During Push, the LLM/Writer may continue reading and editing files; Commit waits until Push completes. A successful Push may synchronize multiple local CUT commits.
-- A failed Push does not roll back local commits or change any CUT's `accepted` result; retry at the next one-minute interval. Never force-push or reset local history. If the remote branch diverges, stop blind retries and report the conflict.
-- If Commit fails, preserve the failed CUT's Markdown changes. Do not automatically roll back or delete them. After repairing the cause, inspect the full Git history for the exact CUT ID before retrying: one match means Commit succeeded and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches require intervention as an integrity error. Later CUTs in the same KB directory wait behind the failed CUT.
+- KB 有自己的 Writer 和 FIFO 队列。它不与 PC 或 ProjC 共享 Writer、队列、工作树、Git index、Remote 或 Git 锁。
+- LLM 通过有界文件工具直接读取和编辑 Markdown。它不生成或执行 Python/shell 程序来修改文件，也不独立运行 Git 命令。
+- CUT 文件操作完成后，KB 服务记录变更文件列表，并将其与实际 Git diff 核对。Git diff 是权威依据；仅有 LLM 提供的列表并不足够。
+- KB 服务立即在自己的仓库中提交已完成的 CUT。一个 CUT 最多产生一个知识 commit，且 commit message 包含完整 CUT ID。
+- Git staging、Commit 和 Push 仅在 KB 仓库内部串行执行，并使用轻量级仓库本地锁。不需要全局 Commit Coordinator、全局 Git 队列或跨服务 Git 锁。
+- KB 通过运行时/部署配置设置并管理自己的 Git Remote URL、凭证和目标分支。不得将凭证或部署专属 Remote URL 存储在 Markdown 或 CUT 内容中。
+- KB 每分钟定时执行一次 `git push`。Push 期间，LLM/Writer 可以继续读取和编辑文件；Commit 必须等到 Push 完成。一次成功 Push 可以同步多个本地 CUT commits。
+- Push 失败不会回滚本地 commits，也不会改变任何 CUT 的 `accepted` 结果；在下一个一分钟周期重试。绝不 force-push 或 reset 本地历史。如果远端分支发生分叉，应停止盲目重试并报告冲突。
+- 如果 Commit 失败，保留失败 CUT 的 Markdown 变更。不要自动回滚或删除。修复原因后，重试前必须检查完整 Git 历史中是否存在精确 CUT ID：匹配一条表示 Commit 已成功，仅剩运行收尾工作；零条允许重试保留的变更；多条则属于完整性错误，需要人工介入。同一 KB 目录中后续 CUT 必须排在失败 CUT 之后等待处理。
 
+### 11.1 V1 RoomKit 文件系统实现与 KB 专属策略
 
-### 11.1 V1 RoomKit filesystem implementation and KB-specific policy
+跨服务文件系统契约定义在 [KB / PC / ProjC 独立重构架构基线](./KB-PC-PROJC-独立-重构-架构-基线-V1.md)的第 16.1 节。本节记录该契约在 KB 中的具体应用。
 
-The cross-service filesystem contract is defined in Section 16.1 of the [KB / PC / ProjC Independent Rewrite Architecture Baseline](./KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md). This section records its KB-specific application.
+- KB 仅将 [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) 的 Rust 文件系统组件作为库/组件使用；不采用更广泛的 RoomKit Agent 框架。
+- KB 仓库的规范工作目录是唯一 KB Workspace 根目录。KB 有一个服务所有的 Writer/FIFO 队列和一个 RoomKit Workspace 变更作用域。读取可以并发；变更在 KB Workspace 内串行执行。
+- KB 查询和 CUT 处理使用同一个真实目录。查询可能观察到未提交或中间状态的变更；V1 不提供快照隔离或独立 Read/Write Worktree。
+- LLM 仅获得中央契约定义的有界文件操作：`read`、`list`、`glob`、`grep`、`write`、`edit`、`diff`、受限的 `delete`，以及在文档重组需要时使用的 `move`。不暴露 `trash`、`patch`、`copy`、shell/进程执行和 Git 操作。
+- KB 可以在明确选择目标后自主删除 Document。只有在提供当前目录 revision，且目标位于 KB Workspace 之下时，才允许递归删除 Document 目录。KB Workspace/仓库根目录不可删除。删除会改变当前语料库和导航索引，不改变 Git 历史；先前 commits 和 CUT 接入记录仍然可用。
+- 对现有文件的每次变更都必须提供先前读取返回的精确 `expected_revision`。目录删除需要表示当前后代集合的 revision。revision 过期时必须 fail-closed；LLM 应重新读取并重新评估，不能强制覆盖或删除。
+- 新文件使用 `write`；局部修改使用 `edit`；有意重写整个文档时可使用完整内容的 `write`。写入采用同目录临时文件暂存，然后原子 rename。工具层不创建 Git commits。
+- KB 文件内容为 UTF-8 文本，Markdown 是主要格式。拒绝二进制和无效 UTF-8 文件；不自动转换编码。单文件硬限制为 1 MiB（1,048,576 UTF-8 字节）。原有约 15 KB 的语义拆分阈值仍是评审信号，不是硬上限。
+- `read` 每次读取一个文件。`list`、`glob` 和 `grep` 有界且分页（默认：每页 200 个条目/路径和 100 个匹配项；grep 响应文本上限为 256 KiB）。截断/续页必须明确标示。
+- KB 拒绝符号链接、硬链接、特殊文件系统对象和 Workspace 之外的路径。仅支持普通目录和常规文件。硬链接计数大于 1 的普通文件也会被拒绝。仍要求容器/OS 隔离，因为 RoomKit 路径检查不是安全沙箱。
+- 每次成功变更都会生成由 Worker 所有的只追加运行审计事件，其中包含 CUT ID、Workspace/Writer 身份、操作、相对路径、时间、变更前 revision 和变更后 revision（或 deleted 标记）。V1 不逐条审计读取操作。审计是运行证据；Markdown/Git 仍是知识权威。
+- KB Worker 核验仓库实际 Git diff 与 CUT 的操作/变更清单，将所有被接受的 Document 和 `INDEX.md` 变更一起提交；每个 CUT 最多一个 Commit，并在 Commit message 中包含完整 CUT ID。LLM 无权修改审计记录或执行 Git 操作。
+- KB Worker 保留现有的 commit 失败恢复行为：保留工作树变更，重试前在完整 Git 历史中检查精确 CUT ID，并在恢复安全之前暂停受影响 KB Workspace 中的后续 CUT。
 
-- KB uses the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) as a library/component only; it does not adopt the broader RoomKit Agent framework.
-- The KB repository's canonical working directory is the single KB Workspace root. KB has one service-owned Writer/FIFO queue and one RoomKit Workspace mutation scope. Reads may run concurrently; mutations serialize within the KB Workspace.
-- KB query and CUT processing use the same real directory. Queries may observe uncommitted or intermediate changes; V1 does not provide snapshot isolation or a separate Read/Write Worktree.
-- The LLM receives only the bounded file operations defined by the central contract: \`read\`, \`list\`, \`glob\`, \`grep\`, \`write\`, \`edit\`, \`diff\`, restricted \`delete\`, and \`move\` when document reorganization requires it. \`trash\`, \`patch\`, \`copy\`, shell/process execution and Git operations are not exposed.
-- KB may autonomously delete a Document after explicitly selecting its target. A Document directory may be recursively deleted only with a current directory revision and only when the target is beneath the KB Workspace. The KB Workspace/repository root cannot be deleted. Deletion changes the current corpus and navigation index, not Git history; prior commits and CUT intake records remain available.
-- Every mutation of an existing file requires the exact \`expected_revision\` returned by a prior read. Directory deletion requires a revision representing the current descendant set. Stale revisions fail closed; the LLM rereads and reassesses and cannot force an overwrite or deletion.
-- New files use \`write\`; localized modifications use \`edit\`; intentional whole-document rewrites may use full-content \`write\`. Writes use same-directory temporary-file staging followed by atomic rename. The tool layer does not create Git commits.
-- KB file content is UTF-8 text, with Markdown as the primary format. Binary and invalid UTF-8 files are rejected; no automatic encoding conversion occurs. The per-file hard limit is 1 MiB (1,048,576 UTF-8 bytes). The existing approximately 15 KB semantic split threshold remains a review signal, not a hard cap.
-- \`read\` reads one file per call. \`list\`, \`glob\` and \`grep\` are bounded and paginated (defaults: 200 entries/paths and 100 matches per page; grep response text is capped at 256 KiB). Truncation/continuation is explicit.
-- KB rejects symlinks, hard links, special filesystem objects and paths outside its Workspace. Only ordinary directories and regular files are supported. A regular file with hard-link count greater than one is rejected. Container/OS isolation remains required because RoomKit path checks are not a security sandbox.
-- Every successful mutation produces a Worker-owned append-only operational audit event containing CUT ID, Workspace/Writer identity, operation, relative path, time, pre-revision and post-revision (or deleted marker). Read operations are not individually audited in V1. The audit is operational evidence; Markdown/Git remain the knowledge authority.
-- The KB Worker verifies the actual repository Git diff against the CUT's operation/change manifest, commits all accepted Document and \`INDEX.md\` changes together in at most one Commit per CUT, and includes the complete CUT ID in the Commit message. The LLM cannot alter audit records or perform Git operations.
-- The KB Worker retains the existing commit-failure recovery behavior: preserve the working-tree changes, inspect full Git history for the exact CUT ID before retry, and pause subsequent CUTs in the affected KB Workspace until recovery is safe.
+## 12. 变更历史
 
-## 12. Change history
-
-- 2026-12-16: Initial KB V1 design decisions consolidated from Owner-confirmed discussion.
-- 2026-12-16: Owner superseded the two-Worktree model: V1 queries and Writers use the same directory; no Read Worktree or periodic synchronization.
-- 2026-12-16: Owner confirmed RoomKit Tools Rust filesystem component as KB's V1 file-operation implementation, with bounded tools, shared mutation scope, revision-checked edits/overwrites and same-directory temporary-file-and-rename writes; Git remains Worker-owned.
-- 2026-12-16: Owner confirmed three independent Git repositories, with KB managing its own Remote and one-minute Push; LLMs use bounded file tools to edit Markdown, and KB validates the changed-file list against Git diff before immediate per-CUT Commit.
-- 2026-12-16: Owner confirmed non-destructive commit recovery: preserve the current CUT's Markdown changes, do not automatically roll back, check full Git history by exact CUT ID before retry, and pause only subsequent work in the failed directory.
-- 2026-12-16: Owner confirmed restricted Document deletion through the KB file tools, with explicit target selection, revision-checked recursive directory deletion, Workspace-root protection and preserved Git history.
-- 2026-12-16: Owner confirmed the shared RoomKit Workspace is a file-operation context, not a Git Worktree; KB uses its single canonical repository directory for both queries and writes.
-- 2026-12-16: Owner confirmed symlink/hard-link prohibition, ordinary-file/directory-only filesystem objects, UTF-8 text-only content, 1 MiB per-file limit and bounded single-file read/paginated search behavior.
-- 2026-12-16: Owner delegated remaining RoomKit filesystem implementation defaults; KB's complete V1 application is recorded in Section 11.1 and the cross-service contract in the central architecture baseline.
+- 2026-12-16：整合 Owner 已确认讨论中的 KB V1 初始设计决策。
+- 2026-12-16：Owner 取代双 Worktree 模型：V1 查询和 Writer 使用同一目录；不设置 Read Worktree，也不做定期同步。
+- 2026-12-16：Owner 确认使用 RoomKit Tools Rust 文件系统组件实现 KB V1 文件操作，采用有界工具、共享变更作用域、经 revision 检查的编辑/覆盖，以及同目录临时文件后 rename 写入；Git 仍由 Worker 负责。
+- 2026-12-16：Owner 确认三个独立 Git 仓库，由 KB 管理自己的 Remote 并每分钟 Push 一次；LLM 使用有界文件工具编辑 Markdown，KB 在每个 CUT 立即 Commit 前，将变更文件列表与 Git diff 核对。
+- 2026-12-16：Owner 确认非破坏性 commit 恢复：保留当前 CUT 的 Markdown 变更，不自动回滚；重试前按精确 CUT ID 检查完整 Git 历史；只暂停失败目录中的后续工作。
+- 2026-12-16：Owner 确认通过 KB 文件工具受限删除 Document，包括明确选择目标、经 revision 检查的递归目录删除、Workspace 根目录保护，以及保留 Git 历史。
+- 2026-12-16：Owner 确认共享 RoomKit Workspace 是文件操作上下文，不是 Git Worktree；KB 对查询和写入均使用唯一规范仓库目录。
+- 2026-12-16：Owner 确认禁止符号链接/硬链接，仅支持普通文件/目录对象，只允许 UTF-8 文本内容，单文件限制 1 MiB，并采用有界单文件读取/分页搜索行为。
+- 2026-12-16：Owner 将剩余 RoomKit 文件系统实现默认值的确定工作委托给实施方；KB 的完整 V1 应用记录在第 11.1 节，跨服务契约记录在中央架构基线中。
