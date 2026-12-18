@@ -13,4 +13,4 @@
 
 | Artifact | Purpose | Verification |
 |---|---|---|
-| [d1-design-and-adversarial-review-2026-12-15.md](d1-design-and-adversarial-review-2026-12-15.md) | Current-state source trace, recommended SEM-side allocator design, transaction/epoch/idempotency analysis, adversarial scenarios, Owner decisions and implementation decomposition | Coordinator-authored design analysis; **not an independent third-party review** |
+| [D1-设计-与-对抗性-评审-2026-12-15.md](D1-设计-与-对抗性-评审-2026-12-15.md) | Current-state source trace, recommended SEM-side allocator design, transaction/epoch/idempotency analysis, adversarial scenarios, Owner decisions and implementation decomposition | Coordinator-authored design analysis; **not an independent third-party review** |

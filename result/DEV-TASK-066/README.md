@@ -12,5 +12,5 @@
 
 | Artifact | Purpose | Verification |
 |---|---|---|
-| [WP1-A-DEFECT-REPAIR-AND-FINAL-AUDIT-REPORT.md](WP1-A-DEFECT-REPAIR-AND-FINAL-AUDIT-REPORT.md) | 本轮最终交付报告：F-01~F-08 盘点与修复、新发现 F-09~F-16、逐缺陷测试映射、完整执行证据、责任边界、独立审计结论 | 执行 Agent 撰写；数字与退出码为本地原始捕获 |
-| [independent-audit-verdict-2026-12-16.md](independent-audit-verdict-2026-12-16.md) | 独立审计代理结论存档（针对 `6c093612` 的 A~J 逐项判定 + PASS WITH NOTES 总结论 + `bc6996d0` 处置记录） | 审计代理只读复核（未修改文件/未运行测试/未做 git 写操作），逐项附行号证据 |
+| [WP1-A-缺陷-修复-与-最终-审计-报告.md](WP1-A-缺陷-修复-与-最终-审计-报告.md) | 本轮最终交付报告：F-01~F-08 盘点与修复、新发现 F-09~F-16、逐缺陷测试映射、完整执行证据、责任边界、独立审计结论 | 执行 Agent 撰写；数字与退出码为本地原始捕获 |
+| [独立-审计-结论-2026-12-16.md](独立-审计-结论-2026-12-16.md) | 独立审计代理结论存档（针对 `6c093612` 的 A~J 逐项判定 + PASS WITH NOTES 总结论 + `bc6996d0` 处置记录） | 审计代理只读复核（未修改文件/未运行测试/未做 git 写操作），逐项附行号证据 |

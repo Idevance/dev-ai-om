@@ -9,7 +9,7 @@ Task: [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility 
 
 | Artifact | Purpose | Created | Provenance | Verification status |
 |---|---|---|---|---|
-| `codegraph-tag-feasibility-audit-2026-12-13.md` | Full feasibility audit report: CodeGraph actual implementation/APIs, Idevance PC/ProjC/Analysis/MCP inventory, minimal Tag model evaluation, Event→Location end-to-end flow, reuse/gaps/risks, Owner decision list, scope-compliance statement | 2026-12-13 | Static source audit, serial execution in the ZCode Harness session; no build/test/database execution; CodeGraph not installed/run/indexed | Audit verdict **PASS** (investigation complete); feasibility verdict **partially feasible / conditional**; findings are source-verified at the pinned baselines below; 7 explicit UNKNOWNs registered in report §7 |
+| `代码图谱-标签-可行性-审计-2026-12-13.md` | Full feasibility audit report: CodeGraph actual implementation/APIs, Idevance PC/ProjC/Analysis/MCP inventory, minimal Tag model evaluation, Event→Location end-to-end flow, reuse/gaps/risks, Owner decision list, scope-compliance statement | 2026-12-13 | Static source audit, serial execution in the ZCode Harness session; no build/test/database execution; CodeGraph not installed/run/indexed | Audit verdict **PASS** (investigation complete); feasibility verdict **partially feasible / conditional**; findings are source-verified at the pinned baselines below; 7 explicit UNKNOWNs registered in report §7 |
 
 ## Verified baselines inspected (task §4)
 
