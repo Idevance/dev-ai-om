@@ -165,7 +165,7 @@ The source audit verified the following prerequisites and gaps:
 - Project creation currently has no Team context; Project visibility requires Project Member. Project close/delete and basic-info updates currently use linked Product Owner as lifecycle manager. Target Project close/delete authority moves to the owning Team Owner; Product–Project association is not an authority edge.
 - Existing Product–Project links have `withdrawn_at` history. Only active links are evidence for proposed Project ownership; historical rows remain preserved and tenant-consistent.
 
-The ownership and integrity SQL reports are prepared in `docs/audit/` but have not been executed. No live database inventory, migration or source implementation is authorized by this baseline.
+The ownership and integrity SQL reports are prepared in `result/审计/` but have not been executed. No live database inventory, migration or source implementation is authorized by this baseline.
 
 
 ## 10. Greenfield implementation record — Team-wide collaboration（2026-12-09）
@@ -193,4 +193,4 @@ Owner 任务书 TEAM-COLLAB-GREENFIELD-001 将 §8 目标策略按 Greenfield �
   docproc 读取）登记待独立安全收口。
 
 状态词汇：本节所列为 **IMPLEMENTED（分支级，未合并）**；测试证据见
-[TEAM-COLLAB Greenfield Implementation Report 2026-12-09](../reviews/TEAM-COLLAB-GREENFIELD-IMPLEMENTATION-REPORT-2026-12-09.md) §7。
+[TEAM-COLLAB Greenfield Implementation Report 2026-12-09](../评审/团队-协作-GREENFIELD-实施-报告-2026-12-09.md) §7。

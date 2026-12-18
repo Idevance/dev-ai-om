@@ -3,8 +3,8 @@
 - Status: **Proposed**
 - Type: DISCOVERY + ANALYSIS + DESIGN + REVIEW
 - Goal: DEV-GOAL-001
-- Related Requirement: [DEV-REQ-003](../requirements/DEV-REQ-003-ai-collaboration-external-execution-workflow.md)
-- Related Owner-confirmed working direction: [DEV-DECISION-004](../decisions/DEV-DECISION-004-external-harness-human-specialist-execution.md)
+- Related Requirement: [DEV-REQ-003](../需求/DEV-REQ-003-AI-协作-外部-执行-workflow.md)
+- Related Owner-confirmed working direction: [DEV-DECISION-004](../决策/DEV-决策-004-外部-执行框架-人工-专家-执行.md)
 - Priority: P1
 - Repository: Idevance/dev-ai-om; source audit Idevance/ai-pm
 - Dependencies: DEV-TASK-031 accepted; DEV-TASK-032 WorkPackage contract stable; DEV-TASK-036 integration contracts stable; existing AI Collaboration Workspace decisions
@@ -26,7 +26,7 @@ Idevance is the project-management and collaboration control plane. It does not 
 4. Define response envelope and result types using the existing eight envelope types; do not invent a parallel response taxonomy.
 5. Define Task lifecycle, dispatch eligibility, external execution, retries, cancellation, revocation, evidence ingestion, review and acceptance.
 6. Define protected actions, default-deny permission intersection and mandatory human approval; AI cannot approve its own proposal.
-7. Define project knowledge/context retrieval and citations, source freshness, evidence provenance and result-to-task traceability by composing the existing PC, ProjC, KB and Retrieval services; do not introduce parallel cognition stores or duplicate proposal/revision/publication lifecycles. Use the [PC / ProjC / KB Implementation Baseline](../../capabilities/audits/IDEVANCE-PC-PROJC-KB-IMPLEMENTATION-BASELINE-2026-12-09.md) as initial evidence and refresh at activation.
+7. Define project knowledge/context retrieval and citations, source freshness, evidence provenance and result-to-task traceability by composing the existing PC, ProjC, KB and Retrieval services; do not introduce parallel cognition stores or duplicate proposal/revision/publication lifecycles. Use the [PC / ProjC / KB Implementation Baseline](../../能力/审计/Idevance-PC-PROJC-KB-实施-基线-2026-12-09.md) as initial evidence and refresh at activation.
 8. Define failure handling, partial results, blocked states, human intervention requests and audit history.
 9. Define read models and UI surfaces without adding a generic Workspace product concept.
 10. Define end-to-end acceptance scenarios and a non-overlapping implementation Task breakdown.
@@ -91,7 +91,7 @@ The following constraints were explicitly confirmed by the Owner during the Proj
 - Professional-capability allowlist semantics and artifact upload/acceptance contract.
 - Minimal Runner environment observation/warning contract.
 - Context/Sources/Results/Actions/History interaction contract.
-- Result/evidence/review/acceptance contract.
+- Result/证据/review/acceptance contract.
 - End-to-end acceptance scenarios and implementation Task graph.
 - Independent architecture/security review.
 
@@ -120,16 +120,16 @@ The Owner-confirmed constraints above are design inputs only. If they conflict w
 
 ## Cognition context loaded
 
-- `docs/cognition/README.md`
-- `docs/cognition/loading-policy.md`
-- `docs/cognition/kb.md`
-- `docs/cognition/project-cognition.md` (ProjC)
-- `docs/cognition/product-cognition.md` (PC)
-- `docs/governance/feature-development-workflow.md`
-- `docs/dev/agents/role-catalog.md`
-- `docs/capabilities/audits/AI-COLLABORATION-RUN-EXECUTION-CURRENT-STATE-2026-12-07.md`
-- `docs/dev/tasks/DEV-TASK-003-runner-integration-discovery.md`
-- `docs/dev/plans/DEV-PLAN-007-design-first-portfolio-batch-execution-v1.md`
+- `result/认知/README.md`
+- `result/认知/加载-策略.md`
+- `result/认知/KB.md`
+- `result/认知/project-认知.md` (ProjC)
+- `result/认知/产品-认知.md` (PC)
+- `result/治理/feature-开发-workflow.md`
+- `result/开发/智能体/角色-目录.md`
+- `result/能力/审计/AI-协作-运行-执行-当前-状态-2026-12-07.md`
+- `result/开发/任务/DEV-TASK-003-运行器-集成-发现.md`
+- `result/开发/计划/DEV-计划-007-设计-首个-组合-批次-执行-v1.md`
 
 Repository documentation was read from Idevance/dev-ai-om mainline; the latest observed commit at the time of this update was `ef49873a7409af16078a58f2e216845ee113d14c`. The AI collaboration current-state audit cites ai-pm commit `c966f7ca421691e0676ccd965f38b81b46a35fa5` (2026-12-07); treat it as a historical source baseline and refresh source/PR/CI/runtime evidence when DEV-TASK-037 becomes eligible for activation. Cognition domain indexes currently cite an older AI-PM source baseline; do not treat those references as proof of current runtime behavior.
 

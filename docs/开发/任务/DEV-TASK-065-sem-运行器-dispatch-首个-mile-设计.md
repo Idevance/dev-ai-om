@@ -70,9 +70,9 @@ This Task produces a design and review package only. It does not authorize imple
 Read and follow:
 
 - `Idevance/dev-ai-om/AGENTS.md`
-- `docs/cognition/README.md` and `docs/cognition/loading-policy.md`
-- `docs/cognition/product-cognition.md` and `docs/cognition/project-cognition.md`
-- `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md`
+- `result/认知/README.md` and `result/认知/加载-策略.md`
+- `result/认知/产品-认知.md` and `result/认知/project-认知.md`
+- `result/认知/执行-边界-SEM-运行器-执行框架-MCP.md`
 - `protocol/README.md`, `protocol/catalog/README.md`, `protocol/PROTOCOL-AUTHORING-STANDARD.md`
 - `protocol/IVP-SEM-PLATFORM-001.md`
 - `protocol/IVP-SEM-RUNNER-IDENTITY-001.md`
@@ -111,7 +111,7 @@ At dispatch, verify the current branch HEADs. Pin exact full SHAs, inspect the s
 4. **Concurrency and crash matrix** — competing submissions, competing workers, poll-vs-release, eligibility changes, process restart and ambiguous commit outcomes.
 5. **Idempotency matrix** — caller, anchor, payload comparison, duplicate response and recovery behavior at each boundary.
 6. **Adversarial review report** — findings classified by severity, evidence and disposition.
-7. **Protocol delta proposal** — exact sections/wording in the central protocols that need alignment; do not edit protocol docs in this Task.
+7. **Protocol delta proposal** — exact sections/wording in the central protocols that need alignment; do not edit protocol result in this Task.
 8. **Implementation Task proposal** — bounded implementation phases, prerequisites, tests, rollback and separate authorization gates; proposal only.
 9. **Result index** — coordinator archives reviewed artifacts under `result/DEV-TASK-065/README.md`.
 

@@ -10,7 +10,7 @@
 - Priority: P0 (authorization/audit hardening prerequisite; not a severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
-- Related audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md)
+- Related audit: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../能力/审计/SEM-制品-运行器-LMMS-当前-状态-2026-12-07.md)
 
 ## Objective
 
@@ -47,10 +47,10 @@ Specify a durable, auditable lifecycle for Artifact delegation grants issued by 
 ## Cognition loading
 
 Before design work, load all three indexes and relevant objects:
-- KB: `docs/cognition/kb.md`; relevant published security, identity, authorization and key-management decisions.
-- ProjC: `docs/cognition/project-cognition.md`; current AI-PM Artifact adapter, signer, auth/JWKS, migrations and Artifact Service modules at their exact default-branch commits.
-- PC: `docs/cognition/product-cognition.md`; Artifact, Delivery, Review and Acceptance capabilities and actors.
-- Also load [Cognition Loading Policy](../../cognition/loading-policy.md), DEV-TASK-004/005/006, the Artifact integration audit and current security/ADR records.
+- KB: `result/认知/KB.md`; relevant published security, identity, authorization and key-management decisions.
+- ProjC: `result/认知/project-认知.md`; current AI-PM Artifact adapter, signer, auth/JWKS, migrations and Artifact Service modules at their exact default-branch commits.
+- PC: `result/认知/产品-认知.md`; Artifact, Delivery, Review and Acceptance capabilities and actors.
+- Also load [Cognition Loading Policy](../../认知/加载-策略.md), DEV-TASK-004/005/006, the Artifact integration audit and current security/ADR records.
 
 If any cognition domain or authoritative security decision is unavailable, fail closed and list the missing evidence.
 

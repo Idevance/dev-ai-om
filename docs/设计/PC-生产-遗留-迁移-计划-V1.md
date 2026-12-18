@@ -2,9 +2,9 @@
 
 - Status: **Proposed migration strategy — design only; not approved for execution**
 - Version: V1.0-draft
-- Parent: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
-- Architecture: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
-- Static schema audit: [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md)
+- Parent: [Product-scoped PC Data Model V1](产品-范围限定-PC-数据-模型-V1.md)
+- Architecture: [Idevance Product Cognition Architecture V1](Idevance-产品-认知-架构-V1.md)
+- Static schema audit: [PC-PROD Static Schema Inventory V1](../审计/PC-生产-静态-模式-清单-V1.md)
 - Documentation authority: `Idevance/dev-ai-om`
 - Implementation authority: `Idevance/ai-pm`
 - Prepared: 2026-12-08
@@ -51,7 +51,7 @@ A static search of AI-PM source at `1e85c77d75cf145838f1068f3c1850fe07261f3d` co
 
 | Consumer family | Source evidence | Migration impact |
 |---|---|---|
-| PC object/revision/relationship/evidence/proposal services | `crates/pm-application/src/pc/{object,relationship,evidence,proposal,publish}.rs` | All tenant/project predicates, endpoint validation, CAS, proposal membership and publication transactions require Product-scope redesign |
+| PC object/revision/relationship/证据/proposal services | `crates/pm-application/src/pc/{object,relationship,evidence,proposal,publish}.rs` | All tenant/project predicates, endpoint validation, CAS, proposal membership and publication transactions require Product-scope redesign |
 | Capability projection / AI context | `crates/pm-ai/src/capability_projection.rs`, `crates/pm-ai/src/discovery_context.rs` | Context assembly and project-scoped filters must become Product-aware without leaking across Products |
 | Retrieval channels and traversal | `crates/pm-application/src/retrieval/{channels,traversal}.rs` | Query anchors, filtering, traversal and evidence provenance need Product scope |
 | KB indexing of PC content | `crates/pm-application/src/kb_service/indexer.rs` | Indexing predicates and re-index/reconciliation semantics must follow Product-owned PC |
@@ -65,7 +65,7 @@ This is a source search inventory, not an exhaustive proof that every consumer h
 
 ### 2.4 Historical runtime evidence — not current production state
 
-The repository contains a dated audit artifact, `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md`, which reported zero rows at that audit snapshot for core formal PC tables (including cognition objects/revisions/versions, proposals, approvals, evidence and relationships), while reporting one `pc.source` row. A separate checkpoint acceptance record documents eight draft PC objects and eight draft revisions in its test/acceptance context.
+The repository contains a dated audit artifact, `result/审计/four-domain-2026-11-15/00_evidence_baseline.md`, which reported zero rows at that audit snapshot for core formal PC tables (including cognition objects/revisions/versions, proposals, approvals, evidence and relationships), while reporting one `pc.source` row. A separate checkpoint acceptance record documents eight draft PC objects and eight draft revisions in its test/acceptance context.
 
 These are **historical, context-specific observations**. They do not establish current production counts, do not establish that the current runtime database matches the audit database, and do not authorize reading any database now. Any execution proposal must obtain a fresh, separately authorized, environment-identified read-only inventory and distinguish production, staging, development and test data.
 
@@ -81,19 +81,19 @@ The review identified three design-critical issues:
 4. PCGIT is not wired at the pinned source baseline: PostgreSQL `pc.document_revision.content` is the body authority and `git_commit_sha` is NULL. Historical import must preserve database content/hash and must not invent Git commits.
 5. The physical baseline/catalog marks `pc.evidence.object_revision_id` NOT NULL, while PC-01B's logical DDL permits relationship-revision-only Evidence through an XOR. This mismatch must be resolved before physical target design; do not assume both evidence subject branches are supported today.
 
-See [PC-PROD Static Schema Inventory V1](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md) for the table-by-table treatment, invariant inventory and discrepancy register. This remains static evidence only; no runtime database was accessed.
+See [PC-PROD Static Schema Inventory V1](../审计/PC-生产-静态-模式-清单-V1.md) for the table-by-table treatment, invariant inventory and discrepancy register. This remains static evidence only; no runtime database was accessed.
 
 ### 2.6 PC body authority and migration baseline
 
 The pinned AI-PM source identifies `migrations/0001_baseline.sql` as a 2026-11-09 squash snapshot of the old migration chain 0001–0065; the post-squash chain restarts at 0002. The old PC formal-model migration was absorbed into that baseline, and its fresh-schema DDL assertions remain in `crates/pm-infrastructure/tests/migration_0064.rs`.
 
-The PC body-authority audit is also material: at the pinned source baseline, `pc.document_revision.content` in PostgreSQL is authoritative, `git_commit_sha` is always NULL, and PCGIT is not wired. Consequently, legacy PC migration must preserve the exact PostgreSQL body/revision content and hash. It must not assume a PC Git repository or synthesize historical commit provenance. See the [static schema inventory](../audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md).
+The PC body-authority audit is also material: at the pinned source baseline, `pc.document_revision.content` in PostgreSQL is authoritative, `git_commit_sha` is always NULL, and PCGIT is not wired. Consequently, legacy PC migration must preserve the exact PostgreSQL body/revision content and hash. It must not assume a PC Git repository or synthesize historical commit provenance. See the [static schema inventory](../审计/PC-生产-静态-模式-清单-V1.md).
 
-Detailed physical dependency and table treatment: [PC-PROD Table Migration Mapping V1](../audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md). It records the 18-table disposition, 79-FK dependency graph, unique constraints, trigger invariants and proposed target build order.
+Detailed physical dependency and table treatment: [PC-PROD Table Migration Mapping V1](../审计/PC-生产-数据表-迁移-映射-V1.md). It records the 18-table disposition, 79-FK dependency graph, unique constraints, trigger invariants and proposed target build order.
 
-Source consumer impact: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md). It identifies the Project-bound service, retrieval, AI-context, visibility and event-contract paths that must be Product-aware.
+Source consumer impact: [PC-PROD Consumer Impact Inventory V1](../审计/PC-生产-消费者-影响-清单-V1.md). It identifies the Project-bound service, retrieval, AI-context, visibility and event-contract paths that must be Product-aware.
 
-Cross-domain request and reference resolution: [PC-PROD Context and Reference Contract V1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md). It proposes explicit Product context, split PC/ProjC target resolution, independent Product/Project visibility and Product-addressed events.
+Cross-domain request and reference resolution: [PC-PROD Context and Reference Contract V1](PC-生产-上下文-与-REFERENCE-契约-V1.md). It proposes explicit Product context, split PC/ProjC target resolution, independent Product/Project visibility and Product-addressed events.
 
 ## 3. Migration strategy alternatives
 

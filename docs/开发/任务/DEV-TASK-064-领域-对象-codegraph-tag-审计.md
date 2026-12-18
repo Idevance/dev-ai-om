@@ -64,7 +64,7 @@ This is a feasibility audit, not an architecture approval or implementation task
 - Do not design or implement a new code graph, indexer, symbol database or synchronization service.
 - Do not add PC/ProjC object types, relationship types, tags, tables, APIs or migrations.
 - Do not change product or architecture decisions.
-- Do not modify source code, tests, docs, workflows, configuration, branches or PRs.
+- Do not modify source code, tests, result, workflows, configuration, branches or PRs.
 - Do not run destructive operations, production/shared database operations, deployment or release.
 - Do not convert recommendations into implementation Tasks.
 
@@ -73,12 +73,12 @@ This is a feasibility audit, not an architecture approval or implementation task
 Read and follow:
 
 - `Idevance/dev-ai-om/AGENTS.md`
-- `docs/cognition/README.md`
-- `docs/cognition/loading-policy.md`
-- `docs/cognition/product-cognition.md`
-- `docs/cognition/project-cognition.md`
-- `docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md`
-- `docs/dev/standards/project-control-session-templates.md`
+- `result/认知/README.md`
+- `result/认知/加载-策略.md`
+- `result/认知/产品-认知.md`
+- `result/认知/project-认知.md`
+- `result/认知/执行-边界-SEM-运行器-执行框架-MCP.md`
+- `result/开发/规范/project-控制-会话-模板.md`
 - relevant PC/ProjC implementation baseline and current source/migration/test evidence in `Idevance/ai-pm`
 - reference project: https://github.com/colbymchenry/codegraph
 

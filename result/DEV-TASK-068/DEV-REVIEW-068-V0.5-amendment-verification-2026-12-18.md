@@ -3,10 +3,10 @@
 - Date: 2026-12-18
 - Parent: DEV-TASK-068; related result: [DEV-REVIEW-068-V0.5-IND](DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md)
 - Authorization: Owner instruction "授权修复问题" (2026-12-18)
-- Amended target: `docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md`
+- Amended target: `result/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md`
 - Blob before: `02c2e0b1aa3477edc25506b851b0a841dbaca43e` (reviewed target)
 - Blob after: `0a93f3803bec864a609d535bc8a840ae593cd6af` (+32/−9 lines; full re-read performed)
-- Baseline note target: `docs/cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md` §16 (one clearly-labeled note inserted before §16.1)
+- Baseline note target: `result/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md` §16 (one clearly-labeled note inserted before §16.1)
 - Source baseline unchanged: `Idevance/congition@ade66d5584856921bcddedcc451f46615bea211a`; no congition change.
 
 ## Condition checklist

@@ -3,7 +3,7 @@
 - Date: 2026-12-15
 - Status: **Supporting specification for IVP-SEM-RUNNER-IDENTITY-001 / IVP-SEM-RUNNER-DATA-001; Draft**
 - Evidence: state vocabularies are database CHECK constraints on `sem` main (`949bbc8`) — `migrations/0002_computer_identity.sql`, `migrations/0006_runner_data_channel.sql`, `migrations/0008_data_channel_r2_hardening.sql`; runtime transitions in `crates/sem-infrastructure/src/identity/{runner_api,data_api}.rs` and `execution_api.rs`.
-- Governing boundary: [Execution Boundary: SEM, Runner, Harness and MCP](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) — SEM infrastructure state is never business completion.
+- Governing boundary: [Execution Boundary: SEM, Runner, Harness and MCP](../result/认知/执行-边界-SEM-运行器-执行框架-MCP.md) — SEM infrastructure state is never business completion.
 
 The task-required Runner/execution lifecycle vocabularies (未注册/待授权/已注册/在线/离线/已禁用/已撤销; 待领取/已派发/已接受/执行中/已完成/失败/已取消/超时) are mapped onto the implemented SEM model below. Where a task vocabulary item has no V1 state, the mapping says so explicitly instead of inventing states.
 

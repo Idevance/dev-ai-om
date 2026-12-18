@@ -34,7 +34,7 @@ Resolve the recorded authority ambiguity for `POST/DELETE /v1/pm/task-runs/{run_
 
 ## 4. Inputs and constraints
 
-- Cognition loaded: KB `docs/cognition/kb.md`, PC `docs/cognition/product-cognition.md`, ProjC `docs/cognition/project-cognition.md`, loading policy `docs/cognition/loading-policy.md`; repository policy `AGENTS.md`.
+- Cognition loaded: KB `result/认知/KB.md`, PC `result/认知/产品-认知.md`, ProjC `result/认知/project-认知.md`, loading policy `result/认知/加载-策略.md`; repository policy `AGENTS.md`.
 - DEV-TASK-045 Owner decision: `project_member.role='owner'` is responsibility-only; AI Role, execution-policy, Team LLM project-policy and Project Member administration belong to the owning-Team Owner.
 - DEV-TASK-049 implementation removes Project Member Owner as a general Project administration grant.
 - DEV-TASK-051 currently accepts a TrustedHuman positive path for “tenant owner / project owner” in ACP-07 grant/revoke.
@@ -43,7 +43,7 @@ Resolve the recorded authority ambiguity for `POST/DELETE /v1/pm/task-runs/{run_
 
 ## 4.1 Source findings — verified 2026-12-12
 
-- Historical ACP-07 design `docs/scenarios/s03/ui/acp/smark-pm-s03-acp-slice-design-acp06-07-joint-v1.md` §3.3 says the authorizer is the Project Lead or a specifically authorized Approver.
+- Historical ACP-07 design `result/scenarios/s03/ui/acp/smark-pm-s03-acp-slice-design-acp06-07-joint-v1.md` §3.3 says the authorizer is the Project Lead or a specifically authorized Approver.
 - The later V1.3.1 continuation design §9.3 repeats “Project Lead; or project explicitly authorized Approver”. Its older A3 implementation model used `project_member.role='owner'` as Lead plus `core.approver_grant` as Approver.
 - The Greenfield implementation no longer has that old A3 model: `crates/pm-application/src/approver.rs` now documents that the old Lead/Approver dual track and `core.approver_grant` were removed with migration 0064; the current knowledge-governance helper is active human owning-Team membership.
 - Current ACP-07 REST guard in `apps/pm-api/src/pm_runs.rs::ensure_authorization_manager` allows either `ctx.team_role == Some("owner")` (resolved from the target run's Project owning Team) or `core.project_member.role='owner'` via `RunRepo::is_project_owner`. It does not resolve an explicit Approver grant. Its local variable `is_admin` is actually the owning-Team role, not a Tenant Admin.
@@ -95,7 +95,7 @@ Resolve the recorded authority ambiguity for `POST/DELETE /v1/pm/task-runs/{run_
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-12 | Project Control Session | Registered read-only reconciliation after discovering tension between DEV-TASK-045/049 and DEV-TASK-051; no code changes | ai-pm PR #55 HEAD `6f6614853118ff3a4880804742595385aaf342d9`; ACP-07 design `docs/scenarios/s03/ui/acp/smark-pm-s03-acp-slice-design-acp06-07-joint-v1.md` |
+| 2026-12-12 | Project Control Session | Registered read-only reconciliation after discovering tension between DEV-TASK-045/049 and DEV-TASK-051; no code changes | ai-pm PR #55 HEAD `6f6614853118ff3a4880804742595385aaf342d9`; ACP-07 design `result/scenarios/s03/ui/acp/smark-pm-s03-acp-slice-design-acp06-07-joint-v1.md` |
 
 ## 10. Status log
 

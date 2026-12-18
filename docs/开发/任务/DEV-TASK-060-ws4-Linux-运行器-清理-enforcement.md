@@ -33,10 +33,10 @@ Implement a Linux-specific V1.3 filesystem cleanup boundary separate from cgroup
 
 ## 4. Inputs and constraints
 
-- Cognition context: `docs/cognition/README.md`, `docs/cognition/loading-policy.md`, `docs/cognition/kb.md`, `docs/cognition/project-cognition.md` (ProjC), and `docs/cognition/product-cognition.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
-- Governing design: `docs/designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.md` (exact blob above); lifecycle design `docs/designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md`.
-- Owner decisions: `docs/dev/decisions/DEV-DECISION-PACKAGE-006-workspace-lifecycle-and-cleanup.md` and `docs/dev/decisions/DEV-DECISION-PACKAGE-007-ws0-owner-resolution.md`.
-- Cross-repository baseline and evidence: `docs/dev/plans/DEV-PLAN-007-WS0-cross-repository-contract-evidence-baseline.md`, `docs/dev/reports/DEV-TASK-056-ws0-interim-source-reconciliation-2026-12-12.md`, unified response aid and component evidence matrix.
+- Cognition context: `result/认知/README.md`, `result/认知/加载-策略.md`, `result/认知/KB.md`, `result/认知/project-认知.md` (ProjC), and `result/认知/产品-认知.md` (PC). Load relevant domain objects and target-repository ProjC evidence before execution; record exact revisions.
+- Governing design: `result/设计/运行器-清理-授权-PROTOCOL-设计-V1.3.md` (exact blob above); lifecycle design `result/设计/仓库-TASK-工作区-生命周期-设计-V1.md`.
+- Owner decisions: `result/开发/决策/DEV-决策-包-006-工作区-生命周期-与-清理.md` and `result/开发/决策/DEV-决策-包-007-ws0-负责人-解析.md`.
+- Cross-repository baseline and evidence: `result/开发/计划/DEV-计划-007-WS0-跨-仓库-契约-证据-基线.md`, `result/开发/报告/DEV-TASK-056-ws0-interim-来源-对账-2026-12-12.md`, unified response aid and component evidence matrix.
 - The approved design is a target contract, not proof that current implementations satisfy it. Current platform assessment states V1.3 cleanup is NOT DEMONSTRATED.
 - V1 resource scope is Run Worktrees and Runner execution directories only. Repository caches and mirrors are excluded.
 - All unknown or unsupported cases fail closed; retain the resource.
@@ -86,4 +86,4 @@ Do not mark **Completed** until every acceptance criterion is satisfied and requ
 
 - 2026-12-12: DEV-REVIEW-023 R-2 explicitly blocks destructive Linux enforcement until a separately reviewed capability specification and evidence prove per-resource mutation exclusion and writable-descriptor non-escape. Non-destructive capability analysis may proceed under its own scope; do not relax the cgroup/provisioning boundary.
 
-- 2026-12-12: Non-destructive capability evidence preparation is documented in [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md). This is a documentation artifact only; probes/tests, kernel/cgroup/host changes and destructive enforcement remain unauthorized. R-2 requires independent Linux evidence for mutation exclusion and writable-descriptor non-escape.
+- 2026-12-12: Non-destructive capability evidence preparation is documented in [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../计划/DEV-计划-007-R2-Windows-Linux-平台-capability-证据-计划.md). This is a documentation artifact only; probes/tests, kernel/cgroup/host changes and destructive enforcement remain unauthorized. R-2 requires independent Linux evidence for mutation exclusion and writable-descriptor non-escape.

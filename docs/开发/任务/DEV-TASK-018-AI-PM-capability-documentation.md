@@ -6,7 +6,7 @@
 - Status: **In Progress**
 - Authorization: **Authorized** — read-only source/test/CI capability audit and documentation in `dev-ai-om`; no product source changes, permission changes, merge, deployment or release
 - Last Updated: `2026-12-09`
-- Execution Links: [AI-PM capability baseline](../../capabilities/ai-pm-capability-baseline.md); cognition context indexes and source evidence are linked from the baseline
+- Execution Links: [AI-PM capability baseline](../../能力/AI-PM-capability-基线.md); cognition context indexes and source evidence are linked from the baseline
 - Owner: AI-PM product documentation
 - Created: 2026-12-07
 - Latest audited source baseline: `ai-pm/master` `c966f7ca421691e0676ccd965f38b81b46a35fa5`
@@ -15,16 +15,16 @@
 
 Produce a complete, evidence-backed documentation set in `dev-ai-om` for AI-PM capabilities that are actually implemented in the current default branch. The documentation must distinguish implemented behavior from partial implementation, approved design, Draft/PR-only proposals and unknowns.
 
-This task continues the initial baseline in [AI-PM capability inventory](../../capabilities/ai-pm-capability-baseline.md) and uses the mandatory [Cognition Loading Policy](../../cognition/loading-policy.md).
+This task continues the initial baseline in [AI-PM capability inventory](../../能力/AI-PM-capability-基线.md) and uses the mandatory [Cognition Loading Policy](../../认知/加载-策略.md).
 
 ## Progress
 
 ### Completed tranche — KB / PC / ProjC / Unified Retrieval
 
-Audit report: [Cognition Domains and Unified Retrieval — Current-State Audit](../../capabilities/audits/COGNITION-RETRIEVAL-CURRENT-STATE-2026-12-07.md).
+Audit report: [Cognition Domains and Unified Retrieval — Current-State Audit](../../能力/审计/认知-检索-当前-状态-2026-12-07.md).
 
 - Re-verified current `ai-pm/master` HEAD as `c966f7ca421691e0676ccd965f38b81b46a35fa5`.
-- Read the current root `AGENTS.md`, `docs/README.md`, four-domain authority matrix, KB document-to-memory flow, PC/ProjC current-state audit and retrieval implementation/design records.
+- Read the current root `AGENTS.md`, `result/README.md`, four-domain authority matrix, KB document-to-memory flow, PC/ProjC current-state audit and retrieval implementation/design records.
 - Traced KB document confirmation route → application service → migration guard/outbox → indexer.
 - Traced PC proposal/approval/publication code and lifecycle tests.
 - Traced ProjC analysis/formalization code, migrations 0025–0028 and model/formal-chain tests.
@@ -41,7 +41,7 @@ Key findings:
 
 ### Completed tranche — Requirements / Design / ADR / Planning / Work Items
 
-Audit report: [Requirements, Design, ADR and Planning — Current-State Audit](../../capabilities/audits/REQUIREMENTS-DESIGN-PLANNING-CURRENT-STATE-2026-12-07.md).
+Audit report: [Requirements, Design, ADR and Planning — Current-State Audit](../../能力/审计/需求-设计-规划-当前-状态-2026-12-07.md).
 
 - Reconfirmed source baseline `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`.
 - Traced Requirements unified service, REST adapter, project/tenant authorization, human confirmation, content hash and CAS checks, Finding/source traceability and requirement-level Acceptance Criteria.
@@ -63,7 +63,7 @@ Key findings:
 
 ### Completed tranche — AI Collaboration and Run/Execution
 
-Audit report: [AI Collaboration and Run/Execution — Current-State Audit](../../capabilities/audits/AI-COLLABORATION-RUN-EXECUTION-CURRENT-STATE-2026-12-07.md).
+Audit report: [AI Collaboration and Run/Execution — Current-State Audit](../../能力/审计/AI-协作-运行-执行-当前-状态-2026-12-07.md).
 
 - Traced principal-owned project conversations, the unified chat/interview send endpoint and handoff undo.
 - Traced assistant reply worker and provider resolution. Confirmed `AI_PM_CONVERSATION_REPLY` defaults off; no provider/error means skip with warning rather than fake success.
@@ -85,7 +85,7 @@ Key findings:
 
 ### Completed tranche — MCP Security and SMARK-MCP Migration
 
-Audit report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../capabilities/audits/MCP-SECURITY-AND-SMARK-MCP-STATUS-2026-12-07.md).
+Audit report: [MCP Security and SMARK-MCP Migration — Current-State Audit](../../能力/审计/MCP-安全-与-SMARK-MCP-状态-2026-12-07.md).
 
 - Rechecked AI-PM embedded MCP server, pm-api route mounting, 26 registered tools and stateless Streamable HTTP transport.
 - Traced human JWT authentication separately from Runner Client Registry cpk_ credential authentication.
@@ -107,7 +107,7 @@ Key findings:
 
 ### Completed tranche — SEM / Artifact / Runner / LMMS integrations
 
-Audit report: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../capabilities/audits/SEM-ARTIFACT-RUNNER-LMMS-CURRENT-STATE-2026-12-07.md).
+Audit report: [SEM, Artifact, Runner and LMMS Integration — Current-State Audit](../../能力/审计/SEM-制品-运行器-LMMS-当前-状态-2026-12-07.md).
 
 - Rechecked AI-PM, SEM, Artifact Service, Linux Runner, Windows Runner and LMMS default-branch HEADs.
 - Verified AI-PM manifest + lockfile resolve SEM SDK/protocol 0.1.0, Artifact SDK 0.1.0 and LMMS crates 1.9.0 from internal Kellnr.
@@ -133,7 +133,7 @@ Key findings:
 
 ### Completed tranche — S01–S05 Frontend / E2E Traceability
 
-Audit report: [S01–S05 Scenario, Frontend and E2E Traceability — Current-State Audit](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md).
+Audit report: [S01–S05 Scenario, Frontend and E2E Traceability — Current-State Audit](../../能力/审计/S01-S05-前端-端到端-可追溯性-2026-12-07.md).
 
 - Mapped S01 project creation/onboarding/Command Center routes, real-data adapter and P0-01/P0-02 E2E coverage.
 - Confirmed Command Center uses the real `/command-center` read model in release builds; `VITE_USE_MOCK=1` is the explicit preview/test fixture mode.
@@ -202,7 +202,7 @@ For each capability:
 - Domain/function documents for implemented areas, linked from a central index.
 - Requirement / UX scenario / code / test / CI traceability matrix where evidence exists.
 - Explicit known-gap and risk register with source links.
-- Updated status in `docs/capabilities/ai-pm-capability-baseline.md`.
+- Updated status in `result/能力/AI-PM-capability-基线.md`.
 
 ## Acceptance criteria
 
@@ -227,7 +227,7 @@ User explicitly authorized execution of the documentation and cognition-foundati
 
 ## Allowed actions
 
-- Read source/docs/migrations/tests/CI and open PR metadata.
+- Read source/result/migrations/tests/CI and open PR metadata.
 - Create/update documentation in `dev-ai-om` on a dedicated branch and submit a Draft PR.
 - Record source links, commit SHAs and test/CI evidence.
 
@@ -243,19 +243,19 @@ User explicitly authorized execution of the documentation and cognition-foundati
 
 The source-backed audit tranches and S01–S05 traceability report have identified distinct follow-up work. Existing discovery ownership is retained; no duplicate SEM/Runner/Artifact discovery tasks were created.
 
-- [DEV-TASK-002 — SEM integration discovery](DEV-TASK-002-sem-integration-discovery.md): SEM Data Channel R3 review, G1 gates and default-branch status.
-- [DEV-TASK-003 — Runner integration discovery](DEV-TASK-003-runner-integration-discovery.md): Linux/Windows host integration and real process lifecycle evidence.
-- [DEV-TASK-004 — Artifact integration discovery](DEV-TASK-004-artifact-integration-discovery.md): Artifact API, SDK, grant and delivery chain discovery.
-- [DEV-TASK-019 — S04 Task Plan UI governance design](DEV-TASK-019-s04-task-plan-ui-governance-design.md): design-only decomposition of missing UI governance commands.
-- [DEV-TASK-020 — Artifact delegation issuance ledger design](DEV-TASK-020-artifact-delegation-issuance-ledger-design.md): design-only durable grant issuance/revocation/audit contract.
-- [DEV-TASK-021 — S05 real Runner delivery and human Acceptance validation](DEV-TASK-021-s05-real-runner-delivery-acceptance-validation.md): validation planning for the real SEM/Runner → Delivery → Review → human Acceptance chain.
+- [DEV-TASK-002 — SEM integration discovery](DEV-TASK-002-sem-集成-发现.md): SEM Data Channel R3 review, G1 gates and default-branch status.
+- [DEV-TASK-003 — Runner integration discovery](DEV-TASK-003-运行器-集成-发现.md): Linux/Windows host integration and real process lifecycle evidence.
+- [DEV-TASK-004 — Artifact integration discovery](DEV-TASK-004-制品-集成-发现.md): Artifact API, SDK, grant and delivery chain discovery.
+- [DEV-TASK-019 — S04 Task Plan UI governance design](DEV-TASK-019-s04-task-计划-ui-治理-设计.md): design-only decomposition of missing UI governance commands.
+- [DEV-TASK-020 — Artifact delegation issuance ledger design](DEV-TASK-020-制品-委派-issuance-ledger-设计.md): design-only durable grant issuance/revocation/audit contract.
+- [DEV-TASK-021 — S05 real Runner delivery and human Acceptance validation](DEV-TASK-021-s05-real-运行器-交付-验收-validation.md): validation planning for the real SEM/Runner → Delivery → Review → human Acceptance chain.
 
 These follow-up records are not implementation authorization. DEV-TASK-018 remains **In progress** pending independent review of the documentation inventory and reproducibility of its principal evidence claims. No source tests, host execution or live acceptance were performed in this documentation tranche.
 
 
 ### 2026-12-08 — Ecosystem evidence inventory refresh
 
-- Added [Ecosystem Evidence Inventory and Baseline Refresh](../reports/ecosystem-evidence-inventory-2026-12-08.md).
+- Added [Ecosystem Evidence Inventory and Baseline Refresh](../报告/生态-证据-清单-2026-12-08.md).
 - Rechecked exact default-branch HEADs for AI-PM, SMARK-SEM, Artifact Service, Linux Runner, Windows Runner, SMARK-MCP and LMMS; all seven SHAs match the 2026-12-07 source baseline used by the existing integration audit.
 - Refreshed open Draft PR inventory and selected exact-head CI observations. AI-PM PR #48 has failed checks; Artifact Service PR #34 was still running at observation; SEM PR #28/#35 and SMARK-MCP PR #10 have successful selected CI checks but remain Draft.
 - Reconciled that DEV-TASK-001–006 and the DEV-TASK-018 audit tranches already cover current-state discovery; no duplicate discovery Task is required.
@@ -311,13 +311,13 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 - Read AI-PM PA-07 final implementation acceptance (2026-11-22): 12 VERIFIED, 5 PARTIAL, 3 NOT_IMPLEMENTED; accepted as APPROVED_WITH_LIMITATIONS, with internal-runner CI pending. This confirms the platform's Task/Run and legacy Runner history predates SEM's standalone repository.
 - Read AI-PM ART-00/ART-01/ART-02 (2026-11-24): Artifact Service was proposed after a source audit of existing Visualization, DocProc, SeeCode, File Service and RustFS assets. The architecture deliberately preserved AI-PM-owned VizSpec/business approvals and identified delegation + file upload lifecycle as pre-implementation blockers.
-- Read SEM `docs/migration/REPOSITORY-MIGRATION.md`: the initial SEM extraction copied 23 architecture docs and 6 deployment-audit docs from AI-PM; no independent SEM runtime implementation was identified to move as-is. Platform Worker, Run executor, MCP claim/reacquire/command paths and Platform migrations remained AI-PM-owned.
+- Read SEM `result/migration/REPOSITORY-MIGRATION.md`: the initial SEM extraction copied 23 architecture result and 6 deployment-audit result from AI-PM; no independent SEM runtime implementation was identified to move as-is. Platform Worker, Run executor, MCP claim/reacquire/command paths and Platform migrations remained AI-PM-owned.
 - Added this code-disposition evidence to the ecosystem chronology. Repository creation is not treated as the start of capability history, and repository separation is not treated as proof of runtime migration.
 
 
 ### 2026-12-08 — SEM R3 review status correction
 
-- Read the current main-branch DEV-TASK-023 and the addendum to `docs/reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md`.
+- Read the current main-branch DEV-TASK-023 and the addendum to `result/评审/SEM-数据-CHANNEL-R3-独立-REVIEW-2026-12-07.md`.
 - Confirmed the exact PR #28 head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1` passed the fresh independent R3 source review for R3-01 lock-order/deadlock and R3-02 per-Runner retention concurrency.
 - Exact-head CI run `47859635196` and contract validation run `47859635294` both succeeded.
 - Corrected the ecosystem report: R3 concurrency review is complete; PR #28 remains Draft/unmerged and protocol-owner decisions (§14.2/§14.3), validator coverage (§14.5), reconciliation boundary (§14.4), protocol freeze and merge authorization remain open.
@@ -341,7 +341,7 @@ These follow-up records are not implementation authorization. DEV-TASK-018 remai
 
 ### 2026-12-08 — Capability baseline cross-repository refresh
 
-- Updated `docs/capabilities/ai-pm-capability-baseline.md` with the current SEM R3 PASS / remaining protocol gates, Artifact PR #34 release posture, Artifact pure-signer gap, LMMS v1.9.0 publication qualification and SMARK-MCP coexistence boundary.
+- Updated `result/能力/AI-PM-capability-基线.md` with the current SEM R3 PASS / remaining protocol gates, Artifact PR #34 release posture, Artifact pure-signer gap, LMMS v1.9.0 publication qualification and SMARK-MCP coexistence boundary.
 - Kept overall capability baseline in progress; no integration or production readiness status was promoted based on Draft PRs, image pins or source tags.
 
 

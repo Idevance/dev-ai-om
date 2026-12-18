@@ -24,13 +24,13 @@
 |---|---|---|
 | architecture/adr-ide-001-repo-boundaries | #51 MERGED | squash 合并；分支 tip 与 mergeCommit diff=0 |
 | ci/tiered-testing | #58 MERGED | master 祖先 |
-| docs/archive-legacy-dev-governance | #46 MERGED | master 祖先 |
-| docs/conversation-work-intelligence-workspace-lifecycle | #41 MERGED | squash；tip 与 mergeCommit diff=0 |
-| docs/dev-ai-om-authority-pointers | #45 MERGED | master 祖先 |
-| docs/external-agent-orchestration-boundary | #28 MERGED | patch-id 吸收（cherry 无未匹配补丁） |
-| docs/knowledge-processing-boundary-v1 | #30 MERGED | 分支改动文件在 master 终态 diff=0 |
-| docs/markdown-content-contract-v1 | #31 MERGED | 分支改动文件在 master 终态 diff=0 |
-| docs/remove-stale-art01-errata-links | #47 MERGED | patch-id 吸收 |
+| result/archive-legacy-dev-governance | #46 MERGED | master 祖先 |
+| result/conversation-work-intelligence-workspace-lifecycle | #41 MERGED | squash；tip 与 mergeCommit diff=0 |
+| result/开发-ai-om-authority-pointers | #45 MERGED | master 祖先 |
+| result/external-agent-orchestration-boundary | #28 MERGED | patch-id 吸收（cherry 无未匹配补丁） |
+| result/knowledge-processing-boundary-v1 | #30 MERGED | 分支改动文件在 master 终态 diff=0 |
+| result/markdown-content-contract-v1 | #31 MERGED | 分支改动文件在 master 终态 diff=0 |
+| result/remove-stale-art01-errata-links | #47 MERGED | patch-id 吸收 |
 | feat/dev-task-024-025-sdk-consolidation | #53 MERGED | squash；tip 与 mergeCommit diff=0 |
 | feat/sem-artifact-integration-preview | #18 MERGED | master 祖先 |
 | fix/dev-task-016-sem-submit-claim-fence | #42 MERGED | master 祖先 |
@@ -69,11 +69,11 @@
 
 ## 5. 保留分支清单（35 个 = master + 34）
 
-**开发分支（16，开放 PR head/base）**：docs/adr-ide-002-frontend-repository、docs/ai-project-development-organization-plan、docs/approve-adr-ide-001-sdk-workspace-tasks、docs/audit-pdo-current-state、docs/external-agent-orchestration-consolidation、docs/pc-template-readiness-audit-v1、docs/pdo-01-planner-task-agent-boundary、docs/product-function-domain-object-2026-12-06、feat/auth-01-proposal-creator-identity、feat/pc-markdown-templates-v1、feat/pc-md-templates-v1、feat/pdo-03b-product-planner-read-scope（#25 base）、feat/pdo-03c-conversation-secret-gate、feat/runner-test-cleanup-v1、feat/team-wide-collaboration-greenfield、fix/mcp-trusted-human-and-tool-permissions
+**开发分支（16，开放 PR head/base）**：result/adr-ide-002-frontend-repository、result/ai-project-development-organization-plan、result/approve-adr-ide-001-sdk-workspace-tasks、result/审计-pdo-current-state、result/external-agent-orchestration-consolidation、result/pc-template-readiness-audit-v1、result/pdo-01-planner-task-agent-boundary、result/product-function-domain-object-2026-12-06、feat/auth-01-proposal-creator-identity、feat/pc-markdown-templates-v1、feat/pc-md-templates-v1、feat/pdo-03b-product-planner-read-scope（#25 base）、feat/pdo-03c-conversation-secret-gate、feat/runner-test-cleanup-v1、feat/team-wide-collaboration-greenfield、fix/mcp-trusted-human-and-tool-permissions
 
-**未合并有效工作（5）**：fix/idevance-sdk-dependencies（PR #49 已关闭但内容未合并，crates.io 发布待 Owner 恢复/授权）、fix/idevance-artifact-sdk-dependency（PR #50 同批次）、deps/ai-pm-54-registry-contracts（DEV-TASK-029 Blocked，DEV-TASK-029 文档引用 @c77c4cad）、docs/harness-task-dispatch-contract（DEV-TASK-008/017 In Review 引用）、feat/frontend-repo-confirm-dialog（12-03 前端功能，未被 ai-frontend 抽取仓确认吸收）
+**未合并有效工作（5）**：fix/idevance-sdk-dependencies（PR #49 已关闭但内容未合并，crates.io 发布待 Owner 恢复/授权）、fix/idevance-artifact-sdk-dependency（PR #50 同批次）、deps/ai-pm-54-registry-contracts（DEV-TASK-029 Blocked，DEV-TASK-029 文档引用 @c77c4cad）、result/harness-task-dispatch-contract（DEV-TASK-008/017 In Review 引用）、feat/frontend-repo-confirm-dialog（12-03 前端功能，未被 ai-frontend 抽取仓确认吸收）
 
-**未合并审查/设计/发现证据（13）**：review/pr48-mcp-trusted-human-independent-review（PR #48 开放，CHANGES REQUIRED 结论在此）、review/dev-task-017-f02-independent-review（DEV-TASK-017 引用，MERGE-FIX 报告确认"仍在预期分支"）、review/dev-task-018-pr42-final-merge-review（PR #42 终审 APPROVED_WITH_FOLLOW_UP，仅存在于此）、docs/dev-task-011-review（PR #40 复审记录）、docs/ev-task-009-dispatch（EV-TASK-009 派发+Phase A 设计记录，race fix 前身）、discovery/dev-task-015-harness-loop-readiness（**DEV-TASK-015 在任务登记册无记录，此分支为唯一执行痕迹**，DEV-TASK-039 未决事项相关）、design/dev-task-019-sem-reservation-liveness（3 份 SEM 设计文档）、discovery/dev-task-020-sem-idempotency（SEM 幂等发现报告）、planning/dev-task-019-020-sem-followups、docs/work-item-domain-design-proposal（15 提交架构提案）、test/sem-submit-claim-race-2026-12-07（DEV-TASK-007 In Progress 引用）、docs/ai-pm-self-managed-development-2026-12-06（**含 PR #39 未合并独立复审记录 74 行**）、master
+**未合并审查/设计/发现证据（13）**：review/pr48-mcp-trusted-human-independent-review（PR #48 开放，CHANGES REQUIRED 结论在此）、review/dev-task-017-f02-independent-review（DEV-TASK-017 引用，MERGE-FIX 报告确认"仍在预期分支"）、review/dev-task-018-pr42-final-merge-review（PR #42 终审 APPROVED_WITH_FOLLOW_UP，仅存在于此）、result/开发-task-011-review（PR #40 复审记录）、result/ev-task-009-dispatch（EV-TASK-009 派发+Phase A 设计记录，race fix 前身）、discovery/dev-task-015-harness-loop-readiness（**DEV-TASK-015 在任务登记册无记录，此分支为唯一执行痕迹**，DEV-TASK-039 未决事项相关）、design/dev-task-019-sem-reservation-liveness（3 份 SEM 设计文档）、discovery/dev-task-020-sem-idempotency（SEM 幂等发现报告）、planning/dev-task-019-020-sem-followups、result/work-item-domain-design-proposal（15 提交架构提案）、test/sem-submit-claim-race-2026-12-07（DEV-TASK-007 In Progress 引用）、result/ai-pm-self-managed-development-2026-12-06（**含 PR #39 未合并独立复审记录 74 行**）、master
 
 ## 6. master HEAD 与 CI 状态
 
@@ -97,9 +97,9 @@
 
 ## 9. 归档后更新（2026-12-12 同日）
 
-本报告归档至 dev-ai-om `docs/dev/reports/` 时，以下后续事实已核验：
+本报告归档至 dev-ai-om `result/开发/报告/` 时，以下后续事实已核验：
 
 - rustfmt 校正已 fast-forward 至 PR #55（新 HEAD `28dd6c97`），本地克隆同步至同头。
 - 新头 CI：**CI Tiered 与 PA-07 Blast Radius Regression 均 SUCCESS**（2026-12-12T05:30，@`28dd6c97`）。
 - Frontend CI workflow 状态 = `disabled_manually`（Owner 已禁用）。
-- dev-ai-om `docs/dev/tasks/DEV-TASK-055-...` 与 `docs/dev/tasks/STATUS-BOARD.md` 中对已删除暂存分支 `fix/dev-task-055-rustfmt` 的引用已同日刷新（2026-12-12 提交）。
+- dev-ai-om `result/开发/任务/DEV-TASK-055-...` 与 `result/开发/任务/状态-BOARD.md` 中对已删除暂存分支 `fix/dev-task-055-rustfmt` 的引用已同日刷新（2026-12-12 提交）。

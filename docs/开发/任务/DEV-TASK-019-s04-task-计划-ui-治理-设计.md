@@ -6,11 +6,11 @@
 - Status: **In Review**
 - Authorization: **Authorized** — design and documentation closure only; no source/API/UI/test implementation, PR merge, deployment or release
 - Last Updated: `2026-12-09`
-- Execution Links: [S04 governance design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md); [S01–S05 traceability audit](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md)
+- Execution Links: [S04 governance design V1](../../设计/S04-TASK-计划-UI-治理-设计-V1.md); [S01–S05 traceability audit](../../能力/审计/S01-S05-前端-端到端-可追溯性-2026-12-07.md)
 - Priority: P1 (workflow completeness; not a product-severity classification)
 - Created: 2026-12-07
 - Source baseline: `ai-pm/master @ c966f7ca421691e0676ccd965f38b81b46a35fa5`
-- Related audit: [S01–S05 Frontend and E2E Traceability](../../capabilities/audits/S01-S05-FRONTEND-E2E-TRACEABILITY-2026-12-07.md)
+- Related audit: [S01–S05 Frontend and E2E Traceability](../../能力/审计/S01-S05-前端-端到端-可追溯性-2026-12-07.md)
 
 ## Objective
 
@@ -48,10 +48,10 @@ Design the missing S04 Task Plan UI governance actions so that users can deliber
 ## Cognition loading
 
 Before design work, load all three indexes and the relevant objects:
-- KB: `docs/cognition/kb.md`, relevant published workflow/security decisions and the S04 audit evidence.
-- ProjC: `docs/cognition/project-cognition.md`; inspect current `ai-pm` frontend/router, Task Plan, Task, readiness and API modules at the exact target commit.
-- PC: `docs/cognition/product-cognition.md`; identify the Task Planning, Task Management, Execution Readiness and human approval capabilities/scenarios.
-- Also load [Cognition Loading Policy](../../cognition/loading-policy.md), related Requirements/Design/ADR and this Task's audit report.
+- KB: `result/认知/KB.md`, relevant published workflow/security decisions and the S04 audit evidence.
+- ProjC: `result/认知/project-认知.md`; inspect current `ai-pm` frontend/router, Task Plan, Task, readiness and API modules at the exact target commit.
+- PC: `result/认知/产品-认知.md`; identify the Task Planning, Task Management, Execution Readiness and human approval capabilities/scenarios.
+- Also load [Cognition Loading Policy](../../认知/加载-策略.md), related Requirements/Design/ADR and this Task's audit report.
 
 If any domain cannot be loaded, record the missing context and do not present the design as complete.
 
@@ -94,7 +94,7 @@ Proposed. No implementation agent assigned. No source changes performed.
 - Loaded KB, PC and ProjC indexes plus the cognition loading policy and S01–S05 audit.
 - Re-inspected AI-PM Task Plan REST/service, Task Dependency REST/API wrappers, Task Readiness and mark-ready/handoff surfaces at `c966f7ca421691e0676ccd965f38b81b46a35fa5`.
 - Corrected the S01–S05 audit: task dependency add/remove endpoints exist; the graph page does not wire them. The frontend remove helper also omits the mandatory reason parameter.
-- Drafted [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md).
+- Drafted [S04 Task Plan UI Governance Design V1](../../设计/S04-TASK-计划-UI-治理-设计-V1.md).
 - Design draft identifies separate governance stages: plan approval request, human approval decision, idempotent materialization, human Task Ready transition and read-only handoff eligibility preview.
 - Dependency editing, readiness-page Mark Ready and handoff preview are explicitly marked as Owner decisions; no product approval is inferred.
 
@@ -103,7 +103,7 @@ Design state: draft complete for review; no source code or tests changed or run.
 
 ## Owner decision update — 2026-12-07
 
-- **D-019-01 approved:** dependency edge management belongs in the selected Task detail/Inspector; the project Dependency Graph canvas remains read-only. See [§9.1 of the S04 governance design](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md#91-owner-decision-recorded--d-019-01-2026-12-07).
+- **D-019-01 approved:** dependency edge management belongs in the selected Task detail/Inspector; the project Dependency Graph canvas remains read-only. See [§9.1 of the S04 governance design](../../设计/S04-TASK-计划-UI-治理-设计-V1.md#91-owner-decision-recorded--d-019-01-2026-12-07).
 - **D-019-03 approved:** Execution Readiness may expose an explicit human-only Mark Ready action for selected eligible draft Tasks; confirmation must disclose the formal state transition and possible TaskReady execution enqueue.
 - **D-019-04 approved:** S04 may expose a read-only Handoff Preview using the existing GET eligibility/context endpoint; it must not create a Run or dispatch a Runner.
 - Approval is limited to the product interaction decision; no AI-PM implementation is authorized.
