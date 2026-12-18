@@ -1,124 +1,124 @@
-# AI Collaboration Workspace Interaction Baseline V1
+# AI 协作工作区交互基线 V1
 
-- Status: **Owner-confirmed product/UI decision baseline migrated from AI-PM**
-- Date: 2026-12-16
-- Source repository: `Idevance/ai-pm`
-- Source baseline: `master@a439adda81641dc140eee01c7d8e6cc9c559676e`
-- Primary source: `docs/product/ai-pm-ai-collaboration-workspace-v1.md` (blob `571f4b1288aff4f36b1022b80361fb52e4b4c829`)
-- Decision source: `docs/ui/ai-collab/smark-pm-aic-95-decision-record-v1.md` (blob `9bec50f7d08398912b9f2373757d9b639682063f`), DR-C1 through DR-C8
-- Related architecture: [Idevance AI-PM Product and System Architecture Baseline V1](../architecture/IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md)
-- Scope: product/UI interaction baseline only; not a backend API, database or implementation specification.
+- 状态：**由 Owner 确认的产品/UI 决策基线，已从 AI-PM 迁移**
+- 日期：2026-12-16
+- 来源仓库：`Idevance/ai-pm`
+- 来源基线：`master@a439adda81641dc140eee01c7d8e6cc9c559676e`
+- 主要来源：`docs/product/ai-pm-ai-collaboration-workspace-v1.md`（blob `571f4b1288aff4f36b1022b80361fb52e4b4c829`）
+- 决策来源：`docs/ui/ai-collab/smark-pm-aic-95-decision-record-v1.md`（blob `9bec50f7d08398912b9f2373757d9b639682063f`），DR-C1 至 DR-C8
+- 相关架构：[Idevance AI-PM 产品与系统架构基线 V1](../architecture/IDEVANCE-AI-PM-PRODUCT-AND-SYSTEM-ARCHITECTURE-BASELINE-V1.md)
+- 范围：仅定义产品/UI 交互基线；不是后端 API、数据库或实现规范。
 
-## 1. Workspace purpose
+## 1. 工作区目的
 
-The AI Collaboration Workspace combines the current Project's business workspace, AI conversation and managed context in one persistent interaction environment. The AI conversation remains bound to a Project. The Context Panel makes the information actually used by AI visible and traceable.
+AI 协作工作区将当前 Project 的业务工作区、AI 对话和受管理的上下文整合到一个持久化交互环境中。AI 对话始终绑定到某个 Project。Context Panel 使 AI 实际使用的信息可见且可追溯。
 
-This document migrates the confirmed interaction decisions. It does not claim that the complete UI or backend workflow is implemented.
+本文档迁移已确认的交互决策，但不声称完整 UI 或后端工作流已经实现。
 
-## 2. Global layout
+## 2. 全局布局
 
-The V1 desktop workspace uses four persistent regions:
+V1 桌面工作区采用四个持久区域：
 
-| Region | Width at 1440px | Responsibility |
+| 区域 | 1440px 时的宽度 | 职责 |
 |---|---:|---|
-| Navigation | 188px | Global navigation |
-| Main Area | 518px | Current Project business page |
-| AI Chat | 446px | Persistent Project-bound AI conversation |
-| Context Panel | 288px | Context, Sources, Results and Actions |
-| **Total** | **1440px** | |
+| Navigation | 188px | 全局导航 |
+| Main Area | 518px | 当前 Project 业务页面 |
+| AI Chat | 446px | 持久化且绑定 Project 的 AI 对话 |
+| Context Panel | 288px | Context、Sources、Results 和 Actions |
+| **总计** | **1440px** | |
 
-The 52px TopBar remains above the four-column content area. Do not add a fifth primary region. The Context Panel may collapse; the user may enter Focus Mode to temporarily expand the Main Area and restore the four-column layout afterward without losing Project, Conversation, Context or unsaved work.
+52px 高的 TopBar 位于四栏内容区上方。不得增加第五个主要区域。Context Panel 可以折叠；用户可以进入 Focus Mode，临时扩大 Main Area，之后恢复四栏布局，且不得丢失 Project、Conversation、Context 或未保存的工作。
 
-The 518px Main Area must not force side-by-side Original/Proposed diff. Use inline/unified diff, single-column switching or a separately expanded comparison view.
+518px 的 Main Area 不得强制采用 Original/Proposed 并排差异视图。应使用行内/统一差异视图、单列切换，或单独展开的比较视图。
 
-Responsive intent: retain four regions at 1440px; compress whitespace at 1280px; allow Context Panel collapse and AI Chat expansion at 1024px; never introduce horizontal overflow.
+响应式意图：在 1440px 时保留四个区域；在 1280px 时压缩留白；在 1024px 时允许折叠 Context Panel 并扩大 AI Chat；任何情况下都不得产生水平溢出。
 
-## 3. Context Panel and History
+## 3. Context Panel 与历史记录
 
-The Context Panel has exactly four primary tabs:
+Context Panel 恰好包含四个主要标签页：
 
-| Tab | Responsibility |
+| 标签页 | 职责 |
 |---|---|
-| Context | Current Project, available objects and attached context |
-| Sources | Information sources and versions actually used by AI |
-| Results | AI outputs and their lifecycle/status |
-| Actions | Pending authorization, execution tasks and action results |
+| Context | 当前 Project、可用对象和已附加上下文 |
+| Sources | AI 实际使用的信息来源及其版本 |
+| Results | AI 输出及其生命周期/状态 |
+| Actions | 待授权事项、执行任务和操作结果 |
 
-History is not a fifth tab. It opens as a History Drawer and groups Conversation History, AI Action History, Context Change History, Approval History and Execution History. Historical records preserve the state that existed when the event occurred; current Context must not overwrite historical state.
+History 不是第五个标签页，而是以 History Drawer 的形式打开，并归类展示 Conversation History、AI Action History、Context Change History、Approval History 和 Execution History。历史记录必须保留事件发生时的状态；当前 Context 不得覆盖历史状态。
 
-Context uses two orthogonal state dimensions:
+Context 使用两个相互正交的状态维度：
 
-- Attachment: `attached` or `detached`. Candidate search results such as Available are not persisted as attached context.
-- Lifecycle: `Active`, `Inactive`, `Pending` or `Unavailable`.
-- `read_only` is a writability attribute, not a lifecycle state.
+- 附加状态（Attachment）：`attached` 或 `detached`。Available 等候选搜索结果不会持久化为已附加上下文。
+- 生命周期（Lifecycle）：`Active`、`Inactive`、`Pending` 或 `Unavailable`。
+- `read_only` 是可写性属性，不是生命周期状态。
 
-AI may use an item only when it is attached and active, the object still exists, its version is valid and current authorization permits access. Pending does not auto-activate. Unavailable must explain why. Disable changes an item to Inactive; Remove removes it from the list and requires confirmation.
+只有同时满足以下条件时，AI 才能使用某个条目：该条目已附加且处于 active 状态、对象仍然存在、版本有效，并且当前授权允许访问。Pending 不会自动激活。Unavailable 必须说明原因。Disable 会将条目变为 Inactive；Remove 会将其从列表中移除，并要求确认。
 
-## 4. Approval and permission safety (DR-C2)
+## 4. 审批与权限安全（DR-C2）
 
-The confirmed rule is **Default Deny + Permission Intersection + Mandatory Human Approval**.
+已确认的规则是：**默认拒绝（Default Deny）+ 权限交集（Permission Intersection）+ 强制人工审批（Mandatory Human Approval）**。
 
-- No explicit permission policy means DENY.
-- Effective permission is the intersection of Team Policy, Project Policy and Action Policy. Any denial results in denial.
-- Formal Requirement approval, formal Requirement Revision confirmation, formal Knowledge confirmation, formal Decision approval and other protected formal approval/publication operations require an authorized human.
-- The protected human-approval requirement cannot be bypassed by `auto_accept`, retry, resume, alternate UI or a lower-level policy.
-- AI cannot approve its own Proposal or turn a non-formal Draft into a formal approved/published object.
-- Accepting a suggestion into a non-formal Draft is distinct from formal approval.
-- Execution authorization is not formal business approval.
-- UI controls do not replace backend authorization and transaction guards.
+- 未明确配置权限策略时，结果为 DENY。
+- 有效权限是 Team Policy、Project Policy 和 Action Policy 的交集。任意一项拒绝，最终结果即为拒绝。
+- 正式 Requirement 审批、正式 Requirement Revision 确认、正式 Knowledge 确认、正式 Decision 审批，以及其他受保护的正式审批/发布操作，都必须由获授权的人类执行。
+- 受保护操作的人工审批要求不得通过 `auto_accept`、重试、恢复执行、替代 UI 或更低层级的策略绕过。
+- AI 不得批准自己的 Proposal，也不得将非正式 Draft 转变为正式已批准/已发布对象。
+- 将建议采纳到非正式 Draft 中，与正式审批是两回事。
+- 执行授权不等同于正式业务审批。
+- UI 控件不能替代后端授权和事务保护机制。
 
-The UI must distinguish Approval Pending, Human Approval Required, Permission Denied, Approved and Rejected. Approval Pending is a hard blocking state: no formal result may be produced until the required human approval occurs.
+UI 必须区分 Approval Pending、Human Approval Required、Permission Denied、Approved 和 Rejected。Approval Pending 是硬阻断状态：在完成所需人工审批之前，不得产生任何正式结果。
 
-The source decision record identified DEF-P0-01 (default-allow policy behavior) and DEF-P0-02 (missing human guard on `confirm_baseline`) as defects requiring server-side fixes and automated tests. Their listing is not evidence that they have been fixed. Current implementation status must be rechecked from source/tests.
+来源决策记录将 DEF-P0-01（默认允许的策略行为）和 DEF-P0-02（`confirm_baseline` 缺少人工审批保护）列为需要服务端修复和自动化测试的缺陷。列出这些缺陷不代表它们已经修复。必须根据源代码/测试重新核验当前实现状态。
 
-## 5. Response Envelope and card mapping (DR-C4)
+## 5. Response Envelope 与卡片映射（DR-C4）
 
-Keep exactly the existing eight Response Envelope types. UI cards are a presentation mapping, not new backend contract types.
+必须恰好保留现有八种 Response Envelope 类型。UI 卡片只是展示层映射，不是新的后端契约类型。
 
-| UI card | Envelope mapping | Rule |
+| UI 卡片 | Envelope 映射 | 规则 |
 |---|---|---|
-| Analysis | informational | Show analysis, conclusion and evidence |
-| Proposal | proposal | Show proposed change and comparison |
-| Risk | recommendation | Render as Risk only with structured risk fields |
-| Question | question | Show question, choices and response |
-| Decision | decision | Show decision and alternatives |
-| Execution | action-request | Means request only; not authorization |
-| Progress | execution-result | Show actual execution state |
+| Analysis | informational | 展示分析、结论和证据 |
+| Proposal | proposal | 展示拟议变更及比较结果 |
+| Risk | recommendation | 只有具备结构化风险字段时才按 Risk 展示 |
+| Question | question | 展示问题、选项和答复 |
+| Decision | decision | 展示决策及备选方案 |
+| Execution | action-request | 仅表示请求，不代表授权 |
+| Progress | execution-result | 展示实际执行状态 |
 
-Risk rendering requires structured `severity`, `impact`, `likelihood`, `affected_objects`, `mitigation` and `status`. Without these fields, render a normal Recommendation. Progress status must come from actual execution state (Running, Partially Completed, Failed, Completed or Cancelled), never inferred from AI prose. Artifacts are embedded business outputs, not a new primary card type. Frontend must use one response-rendering contract and must not expand the Envelope allowlist independently.
+Risk 展示要求具备结构化字段 `severity`、`impact`、`likelihood`、`affected_objects`、`mitigation` 和 `status`。缺少这些字段时，应按普通 Recommendation 展示。Progress 状态必须来自实际执行状态（Running、Partially Completed、Failed、Completed 或 Cancelled），绝不能从 AI 自然语言描述中推断。Artifacts 是嵌入式业务输出，不是新的主要卡片类型。Frontend 必须使用统一的响应渲染契约，不得自行扩展 Envelope 允许列表。
 
-## 6. Project-bound conversations (DR-C6)
+## 6. 绑定 Project 的对话（DR-C6）
 
-V1 does not support a Conversation without a bound Project.
+V1 不支持未绑定 Project 的 Conversation。
 
-Global AI remains a navigation entry but is only a Project selector:
+Global AI 仍作为导航入口保留，但它仅是一个 Project 选择器：
 
-1. Show Project selection.
-2. User selects a Project.
-3. Create or restore that Project's Conversation.
-4. Enter that Project's AI Workspace.
+1. 显示 Project 选择界面。
+2. 用户选择一个 Project。
+3. 创建或恢复该 Project 的 Conversation。
+4. 进入该 Project 的 AI Workspace。
 
-Switching Project must not transfer or mix Conversation, Context, Sources, Results, Actions or History. Team-level conversations, multi-Project context and cross-Project knowledge search are outside V1 and require separate data-model and permission review.
+切换 Project 时，不得转移或混合 Conversation、Context、Sources、Results、Actions 或 History。团队级对话、多 Project 上下文和跨 Project 知识搜索均不属于 V1 范围，需要单独进行数据模型和权限审查。
 
-## 7. Visual direction (DR-C1)
+## 7. 视觉方向（DR-C1）
 
-Use the confirmed V2 “Slate & Muted Teal” dark design direction. Dark is the default target; light theme is a variant. Do not introduce purple or gradients. The source design-token file remains the visual token authority in the AI-PM implementation repository until its design-system assets are separately migrated and linked.
+采用已确认的 V2 “Slate & Muted Teal” 深色设计方向。深色是默认目标，浅色主题是一个变体。不得引入紫色或渐变。设计令牌源文件在其设计系统资产被单独迁移并建立链接之前，仍是 AI-PM 实现仓库中的视觉令牌权威来源。
 
-## 8. Implementation boundary and acceptance
+## 8. 实现边界与验收
 
-This baseline defines interaction and product behavior only. It does not establish that backend authorization, Conversation isolation, Context snapshots, response rendering or execution integration are complete.
+本基线仅定义交互和产品行为，不代表后端授权、Conversation 隔离、Context 快照、响应渲染或执行集成已经完成。
 
-Acceptance must separately verify:
+验收必须分别核验：
 
-- Four-column layout and responsive behavior.
-- Four primary Context tabs and History Drawer.
-- Project-bound Conversation and cross-Project isolation.
-- Context attachment/lifecycle behavior and permission revalidation.
-- Exact eight-type Response Envelope compatibility.
-- Default-deny policy and permission intersection on the server.
-- Mandatory human approval enforced by backend guards and automated tests.
-- Execution Action Request remains distinct from authorization and business approval.
+- 四栏布局及响应式行为。
+- 四个主要 Context 标签页和 History Drawer。
+- 绑定 Project 的 Conversation 及跨 Project 隔离。
+- Context 附加/生命周期行为和权限重新验证。
+- 与八种 Response Envelope 类型的精确兼容性。
+- 服务端的默认拒绝策略和权限交集。
+- 通过后端保护机制和自动化测试强制执行人工审批。
+- Execution Action Request 与授权、业务审批保持区分。
 
-## 9. Migration disposition
+## 9. 迁移处置
 
-The source UI design was marked “reviewed and approved with conditions”; DR-C1 through DR-C8 were explicitly confirmed. This rewrite carries those decisions forward. Figma prompt packs, page-level interaction specifications, backend DTOs, code facts, acceptance screenshots and the design-token CSS are not copied wholesale; they remain separate migration items and implementation evidence.
+来源 UI 设计的状态为“已评审并有条件批准”；DR-C1 至 DR-C8 均已明确确认。本次改写延续这些决策。Figma 提示词包、页面级交互规范、后端 DTO、代码事实、验收截图和设计令牌 CSS 不会被整体复制；它们仍作为独立迁移事项和实现证据处理。
