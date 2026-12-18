@@ -2,7 +2,7 @@
 
 ## 1. Repository purpose and authority
 
-This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/治理/DOCUMENTATION-权威-与-迁移-策略.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/治理/跨-仓库-DOCUMENTATION-迁移-REGISTER.md).
+This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/治理/文档-权威-与-迁移-策略.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/治理/跨-仓库-文档-迁移-登记册.md).
 
 - Project-level product/system architecture, cross-repository design, Owner decisions, ADRs, requirements, plans, Tasks, protocols, security/governance policies, audits, reviews and durable evidence are authoritative here.
 - Implementation repositories retain authority only for facts they directly prove: source code, migrations/schema-as-coded, tests, CI and runtime/host evidence, plus local build/test/operation instructions that do not redefine project-level behavior.
@@ -16,7 +16,7 @@ This repository is the single authoritative documentation and project-governance
 - **Terminology is strict:** PC = Product Cognition; ProjC = Project Cognition. Never use PC to mean Project Cognition.
 - Also load related Requirements, Design Revisions, ADRs, Tasks, risks and open review reports.
 - Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
-- Follow `docs/治理/feature-开发-workflow.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
+- Follow `docs/治理/功能-开发-工作流.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
 
 ## 1.2 Design-first development and audit-first review
 
