@@ -1,4 +1,4 @@
-# RoomKit 文件系统 V1 — Codex 实施任务书
+# RoomKit 文件系统 V1 — Codex 实施任务书索引
 
 - 状态：Owner 已授权的实施任务计划
 - 日期：2026-12-16
@@ -16,12 +16,12 @@
 
 | 顺序 | 任务书 | 范围 |
 |---|---|---|
-| 00 | [仓库与上游审计](./ROOMKIT-FS-V1-TASK-00-AUDIT.md) | 检查仓库、Rust 基线、RoomKit crate/API/许可证；不修改生产代码 |
-| 01 | [依赖与 Workspace 基础](./ROOMKIT-FS-V1-TASK-01-WORKSPACE.md) | 经批准的依赖及有界 Workspace/根目录模型 |
-| 02 | [读取与搜索操作](./ROOMKIT-FS-V1-TASK-02-READ-SEARCH.md) | read/list/glob/grep、UTF-8、大小校验和分页 |
-| 03 | [Revision 安全的变更操作](./ROOMKIT-FS-V1-TASK-03-MUTATIONS.md) | write/edit/diff、expected_revision 和 atomic temp+rename |
-| 04 | [移动/删除与变更审计](./ROOMKIT-FS-V1-TASK-04-MOVE-DELETE-AUDIT.md) | 受限的 move/delete 及只追加审计接口 |
-| 05 | [综合安全验证](./ROOMKIT-FS-V1-TASK-05-VERIFY.md) | 对抗性测试、并发测试和最终审计 |
+| 00 | [仓库与上游审计](./RoomKit-文件系统-V1-TASK-00-审计.md) | 检查仓库、Rust 基线、RoomKit crate/API/许可证；不修改生产代码 |
+| 01 | [依赖与 Workspace 基础](./RoomKit-文件系统-V1-TASK-01-工作区.md) | 经批准的依赖及有界 Workspace/根目录模型 |
+| 02 | [读取与搜索操作](./RoomKit-文件系统-V1-TASK-02-读取-检索.md) | read/list/glob/grep、UTF-8、大小校验和分页 |
+| 03 | [Revision 安全的变更操作](./RoomKit-文件系统-V1-TASK-03-变更.md) | write/edit/diff、expected_revision 和 atomic temp+rename |
+| 04 | [移动/删除与变更审计](./RoomKit-文件系统-V1-TASK-04-移动-删除-审计.md) | 受限的 move/delete 及只追加审计接口 |
+| 05 | [综合安全验证](./RoomKit-文件系统-V1-TASK-05-验证.md) | 对抗性测试、并发测试和最终审计 |
 
 ## 使用方法
 
@@ -29,7 +29,7 @@
 
 ## 每项任务的全局指令
 
-1. 首先阅读仓库 `AGENTS.md)，然后阅读当前中央架构基线和 KB V1 基线。中央文档具有最高约束力。
+1. 首先阅读仓库 `AGENTS.md`，然后阅读当前中央架构基线和 KB V1 基线。中央文档具有最高约束力。
 2. 仅在 Idevance/congition 中工作。不得在实现任务中修改 dev-ai-om。
 3. 不得移植 Idevance/ai-pm 中的旧代码。旧仓库仅作为历史证据。
 4. 不得将 PostgreSQL、数据库模式、迁移、服务 API、部署拓扑、服务/领域模型、新队列或全局 Coordinator 引入此文件系统组件。
