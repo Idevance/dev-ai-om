@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-075`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
-- Status: **Ready**
+- Status: **In Review**
 - Authorization: **Authorized** — Owner"按推荐执行"（DEV-决策-010）；排期在 DEV-TASK-074 之后
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
@@ -48,3 +48,9 @@
 ## 7. Status log
 
 - 2026-12-18: Created as **Ready / Authorized**（DEV-决策-010）。
+- 2026-12-18: Owner 答复"go"启动实现。Status 变更为 **In Progress**。
+- 2026-12-18: 增量 1：迁移 0068（聚合族 10 表，§4.1–4.9 契约直建）sqlx 套用验证通过，requirement_read 回归 3✓；分支 feat/workpackage-075 提交 ee9b1471（基线 6ff15c0e）。
+- 2026-12-18: 增量 2：聚合服务（创建/§30/OD-02 连续性/realizes 重钉/主归属）+ Git 钉投影（写协调器+幂等账本镜像 requirement_projection 机制）+ 0069 白名单迁移（doc_type=work-package + bind_work_package_projection）+ 集成测试 5/5；提交 dce8b259。
+- 2026-12-18: 增量 3：迁移 0070（证据/失效/评估三表+聚合指针）+ work_package_evaluation.rs（§6 两段式确定性评估、operation_id 幂等重放、Reopen §24、失效只影响未来评估）+ 集成测试 5/5；提交 393ab625。
+- 2026-12-18: 增量 4：迁移 0071（里程碑验收四表 §4.10 + milestone 三列复合唯一键）；提交 1d1c262c。rustfmt CI 配置全分支通过（修复 evaluation 模块格式）。
+- 2026-12-18: 增量 5：REST 面 pm_work_packages.rs 八条路由 + pm-api e2e 测试 2/2；提交 5debcf46。pm-api 全量 no-fail-fast 77 套件绿（org_model_phase1 两例基线既有，已 worktree 复证）。PR [ai-pm#68](https://github.com/Idevance/ai-pm/pull/68) 已开（base master，头 5debcf46）。Status 变更为 **In Review**。
