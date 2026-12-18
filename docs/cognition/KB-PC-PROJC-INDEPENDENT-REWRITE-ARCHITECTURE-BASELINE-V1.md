@@ -297,6 +297,8 @@ KB, PC and ProjC use **three independent Git repositories**, one per cognition s
 - Each service configures its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Credentials and URLs are not written into cognition Markdown or CUT content.
 - Each service attempts `git push` once per minute. A failed Push preserves local commits and does not change any CUT's `accepted` result; the next scheduled interval retries. Never force-push or reset local history. A remote divergence stops blind retries and is reported for resolution.
 
+> **V1 operating-model note (2026-12-18):** the Owner-confirmed [DEV-TASK-068 V0.5 scope amendment](../dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md) narrows the V1 Writer model to **one designated sequential Cognition Writer per product** (Single-Product / Single-Directory / Single-Writer). The per-Project Writer concurrency and per-Project lazy Writers described in §16.1.1/§16.2 remain the architecture capability for future designs but are not part of the V1 operating model; concurrent ProjC Project-directory mutation is deferred.
+
 ### 16.1 RoomKit file-operation layer and service boundaries
 
 - KB, PC and ProjC use the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) as a shared implementation component. This does not adopt the broader RoomKit Agent framework.
