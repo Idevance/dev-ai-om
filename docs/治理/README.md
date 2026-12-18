@@ -1,23 +1,23 @@
-# Idevance Governance
+# Idevance 治理
 
-This directory contains project-wide governance policies and cross-repository control records.
+本目录存放项目级治理策略和跨仓库控制记录。
 
-## Authority and documentation
+## 权威性与文档管理
 
-- [Documentation Authority and Migration Policy](文档-权威-与-迁移-策略.md) — establishes `Idevance/dev-ai-om` as the single project-level documentation authority and defines how local documents are reviewed and migrated.
-- [Cross-Repository Documentation Migration Register](跨-仓库-文档-迁移-登记册.md) — tracks source documents, review status, central destinations and migration evidence.
-- [SEM Authority Boundary Migration Review](评审/SEM-权威-边界-文档-迁移-评审-2026-12-16.md) — source review identifying conflicts that prevent a safe wholesale migration.
-- [AI-PM Product and Architecture Migration Review](评审/AI-PM-产品-与-架构-迁移-评审-2026-12-16.md) — complete AI-PM result tree inventory (1,261 files), first full-text review, migration outputs and remaining queue.
-- [AI-PM SEM Architecture Migration Review](评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — review of 12 substantive SEM architecture documents, reusable safety/resource decisions and WSS/HTTP, bootstrap and MCP identity conflicts.
-- [AI-PM KB / PC / ProjC Architecture Migration Review](评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — reconciliation of legacy KB/PC service, cognition, ProjC, retrieval and Markdown authority designs against the central cognition baselines.
+- [文档权威性与迁移策略](文档-权威-与-迁移-策略.md) — 确立 `Idevance/dev-ai-om` 为唯一项目级文档权威来源，并规定本地文档的审查与迁移方式。
+- [跨仓库文档迁移登记册](跨-仓库-文档-迁移-登记册.md) — 跟踪来源文档、评审状态、中央目标位置和迁移证据。
+- [SEM 权威边界迁移评审](评审/SEM-权威-边界-文档-迁移-评审-2026-12-16.md) — 识别阻止整体安全迁移的来源冲突。
+- [AI-PM 产品与架构迁移评审](评审/AI-PM-产品-与-架构-迁移-评审-2026-12-16.md) — 完整盘点 AI-PM 的 result 树（1,261 个文件），记录首轮全文审查、迁移产出和剩余队列。
+- [AI-PM SEM 架构迁移评审](评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — 审查 12 份实质性 SEM 架构文档，整理可复用的安全/资源决策，以及 WSS/HTTP、引导启动和 MCP 身份冲突。
+- [AI-PM KB / PC / ProjC 架构迁移评审](评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — 将历史 KB/PC 服务、认知、ProjC、检索和 Markdown 权威设计与中央认知基线进行对账。
 
-## Owner decisions
+## Owner 决策
 
-- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 Authorization Reconciliation](决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md) — revokes the earlier ai-pm Product PC persistence authorization, aligns DEV-TASK-066 with the independent cognition rewrite, and directs PR #64 closure without merge.
+- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 授权对账](决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md) — 撤销此前授予 ai-pm Product PC 持久化工作的授权，使 DEV-TASK-066 与独立认知重构保持一致，并指示关闭 PR #64，不得合并。
 
-## Rules
+## 规则
 
-- Do not create competing project-level architecture, decision, policy or protocol authorities in implementation repositories.
-- Preserve implementation repositories as the source of truth for code, migrations, tests, CI and runtime evidence.
-- Migrate documents incrementally; preserve provenance and status; never silently rewrite historical decisions.
-- A central Draft/Proposed document does not authorize implementation.
+- 不得在实现仓库中创建相互竞争的项目级架构、决策、策略或协议权威来源。
+- 实现仓库仍是代码、迁移、测试、CI 和运行时证据的事实来源。
+- 逐步迁移文档；保留来源信息和状态；不得悄悄改写历史决策。
+- 中央 Draft/Proposed 文档不构成实施授权。
