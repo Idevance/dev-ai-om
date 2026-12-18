@@ -116,6 +116,7 @@
 | 2026-12-18 | Project Control Session | 完成既有设计对照，识别出澄清收敛与修订内容结构两项缺口 | 讨论会话记录；源基线 `18552295` |
 | 2026-12-18 | Project Control Session | 交付设计候选稿 V1，状态 Proposed | 见 Execution Links |
 | 2026-12-18 | Idevance Owner | 对 OD-01 至 OD-06 按建议选项作出裁决 | [DEV-决策-009](../决策/DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md) |
+| 2026-12-18 | Project Control Session | 发起独立设计评审 DEV-REVIEW-071，目标为候选稿 blob `9f5068ea` | [评审请求](../评审/DEV-REVIEW-071-需求-澄清-收敛-与-修订-内容-结构-设计-独立-评审-请求-2026-12-18.md) |
 
 ## 11. Status log
 
@@ -123,6 +124,7 @@ Append-only.
 
 - 2026-12-18: Created as **In Review / Authorized（仅起草与登记）**。候选稿随本记录一并交付。作者自查认为 A1 至 A5 与 A8 已满足，这不是独立评审的结论；A6、A7 待独立评审与 Owner 裁决。授权来源见 §9。
 - 2026-12-18: Owner 对 OD-01 至 OD-06 按建议选项作出裁决，记录于 DEV-决策-009；A7 满足。Status 与 Authorization 不变，仍为 **In Review / Authorized**。
+- 2026-12-18: 发起独立设计评审 DEV-REVIEW-071，目标为候选稿 blob `9f5068ea`。Status 与 Authorization 不变。
 
 ## 12. Completion / closure
 
