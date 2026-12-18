@@ -1,112 +1,112 @@
-# AGENTS.md — dev-ai-om repository rules
+# AGENTS.md — dev-ai-om 仓库规则
 
-## 1. Repository purpose and authority
+## 1. 仓库用途与权威性
 
-This repository is the single authoritative documentation and project-governance home for Idevance, including AI-PM, SEM, Windows/Linux Runner and MCP. Follow [Documentation Authority and Migration Policy](docs/治理/文档-权威-与-迁移-策略.md) and track source-document disposition in the [Cross-Repository Documentation Migration Register](docs/治理/跨-仓库-文档-迁移-登记册.md).
+本仓库是 Idevance 的唯一权威文档与项目治理中心，涵盖 AI-PM、SEM、Windows/Linux Runner 和 MCP。请遵循[文档权威性与迁移策略](docs/治理/文档-权威-与-迁移-策略.md)，并在[跨仓库文档迁移登记册](docs/治理/跨-仓库-文档-迁移-登记册.md)中跟踪源文档的处置情况。
 
-- Project-level product/system architecture, cross-repository design, Owner decisions, ADRs, requirements, plans, Tasks, protocols, security/governance policies, audits, reviews and durable evidence are authoritative here.
-- Implementation repositories retain authority only for facts they directly prove: source code, migrations/schema-as-coded, tests, CI and runtime/host evidence, plus local build/test/operation instructions that do not redefine project-level behavior.
-- Legacy project-level documents outside this repository are migration sources, not competing authorities. Until reviewed and migrated, preserve their provenance and status; raise material ambiguity or conflict rather than silently treating a local copy as a new decision.
-- A specification describes intended behavior. Current code may be incomplete or different; do not silently weaken the target specification to match code.
+- 项目级产品/系统架构、跨仓库设计、负责人（Owner）决策、ADR、需求、计划、任务、协议、安全/治理策略、审计、评审和长期证据，均以本仓库为权威来源。
+- 实现仓库仅对其能够直接证明的事实具有权威性：源代码、迁移脚本/代码中的模式定义、测试、CI、运行时/宿主环境证据，以及不会重新定义项目级行为的本地构建/测试/操作说明。
+- 本仓库之外的旧项目级文档属于迁移来源，而非相互竞争的权威来源。在完成审查和迁移之前，应保留其来源信息和状态；如存在重大歧义或冲突，应明确提出，不得悄悄将本地副本视为新决策。
+- 规范描述的是预期行为。当前代码可能尚未完整实现，或与规范不同；不得为了匹配代码现状而擅自弱化目标规范。
 
-## 1.1 Cognition-first context loading
+## 1.1 认知优先的上下文加载
 
-- Before any new feature discovery, analysis, design, planning, implementation dispatch or review, read `docs/认知/README.md` and `docs/认知/加载-策略.md`.
-- Load the relevant KB, Project Cognition (ProjC) and Product Cognition (PC) context before proposing a solution. Load all three domain indexes; retrieve only the relevant objects/documents for the task.
-- **Terminology is strict:** PC = Product Cognition; ProjC = Project Cognition. Never use PC to mean Project Cognition.
-- Also load related Requirements, Design Revisions, ADRs, Tasks, risks and open review reports.
-- Record exact source revisions/commits actually consulted. If a domain cannot be loaded, disclose the missing context and do not claim a complete analysis.
-- Follow `docs/治理/功能-开发-工作流.md`. External Agent dispatches must carry the context packet and exact references; a link alone is not evidence of loading.
+- 在开展任何新功能发现、分析、设计、规划、实现派发或评审之前，先阅读 `docs/认知/README.md` 和 `docs/认知/加载-策略.md`。
+- 在提出解决方案之前，加载相关 KB、项目认知（ProjC）和产品认知（PC）上下文。先加载三个领域的全部索引，再仅检索当前任务相关的对象/文档。
+- **术语必须严格区分：** PC = 产品认知（Product Cognition）；ProjC = 项目认知（Project Cognition）。绝不得用 PC 表示项目认知。
+- 同时加载相关需求、设计修订、ADR、任务、风险和未关闭的评审报告。
+- 记录实际查阅的精确来源修订版本/提交。如果某个领域无法加载，必须披露缺失的上下文，不得声称分析完整。
+- 遵循 `docs/治理/功能-开发-工作流.md`。派发给外部智能体时，必须附带上下文包和精确引用；仅提供链接不能证明内容已加载。
 
-## 1.2 Design-first development and audit-first review
+## 1.2 设计优先开发与审计优先评审
 
-- This is an Idevance-wide mandatory workflow, not an optional checklist. It applies to work in this repository and to work performed in every Idevance implementation repository, including work delegated to external Agents.
-- **Before development or implementation planning:** read the applicable Owner-confirmed architecture baseline, service/domain design baseline, approved detailed design/contract, relevant ADRs/decisions, and the active Task. Read the canonical versions from `Idevance/dev-ai-om` first. A local `AGENTS.md`, README, copied design note or code comment may point to central material but must not override it.
-- Identify the exact document revision/commit and status (Approved/Owner-confirmed, Proposed, Draft, Superseded). A candidate or historical document is not an approved requirement. If the applicable design is missing, contradictory, stale or still open on a decision required by the work, stop at analysis/design and surface the gap; do not invent behavior or begin implementation against assumptions.
-- **Before any review or audit:** read the relevant prior audit reports and source-evidence reports first, including their exact source commit, scope, findings, limitations and unresolved items. Then read the governing design documents, the exact review target, prior review requests/results and the current implementation evidence. Do not review a candidate or code change in isolation from the audit trail.
-- For implementation reviews, inspect the exact code/test commit under review and reconcile it against both the central design and prior audit findings. For design reviews, read the audits that establish the current-state facts and constraints; if no relevant audit exists, explicitly record that absence and perform or request the necessary bounded discovery before reaching a verdict.
-- Record in the Task/PR/review report the exact central design documents, audit reports, source commits and review artifacts actually read. A link in a prompt or repository instruction is not evidence that its content was loaded.
-- If a required design or audit source cannot be accessed, disclose the missing source and its impact. Do not claim a complete review or pass a requirement whose evidence was not checked.
-- **Authority precedence:** `Idevance/dev-ai-om` is the sole project-level authority for architecture, Owner decisions, cross-repository contracts, protocols, governance, design baselines and audit/review records. Local repository instructions govern only local execution/build/test mechanics and repository-proven facts; when they conflict with central project-level material, the central material prevails. Local repositories should link to this rule rather than copy or redefine it.
+- 这是 Idevance 全域强制工作流，不是可选检查清单。它适用于本仓库，以及所有 Idevance 实现仓库中的工作，包括委派给外部智能体的工作。
+- **开发或制定实施计划之前：** 阅读适用的负责人确认架构基线、服务/领域设计基线、已批准的详细设计/契约、相关 ADR/决策，以及当前有效任务。首先阅读 `Idevance/dev-ai-om` 中的规范版本。本地 `AGENTS.md`、README、复制的设计说明或代码注释可以指向中心文档，但不得覆盖中心文档。
+- 确认所依据文档的精确修订版本/提交及状态（已批准/负责人已确认、提议中、草稿、已被取代）。候选文档或历史文档不等于已批准需求。如果适用设计缺失、相互矛盾、已经过时，或工作所需决策仍未确定，则停止在分析/设计阶段并明确指出缺口；不得臆造行为，也不得基于假设开始实施。
+- **开展任何评审或审计之前：** 首先阅读相关的既往审计报告和来源证据报告，包括其精确来源提交、范围、发现、局限和未解决事项。然后阅读约束性设计文档、精确评审目标、此前的评审请求/结果以及当前实现证据。不得脱离审计轨迹孤立评审候选方案或代码变更。
+- 对实现评审，应检查正在评审的精确代码/测试提交，并将其与中心设计及既往审计发现逐项核对。对设计评审，应阅读用于确定当前状态事实和约束的审计报告；如果不存在相关审计，必须明确记录这一缺失，并在得出结论前执行或要求必要且范围明确的现状调查。
+- 在任务/PR/评审报告中记录实际阅读过的中心设计文档、审计报告、源提交和评审材料的精确版本。提示或仓库说明中的链接，不代表其内容已经加载。
+- 如果无法访问必要的设计或审计来源，应披露缺失来源及其影响。不得声称评审完整，也不得通过缺少证据核验的要求。
+- **权威性优先级：** `Idevance/dev-ai-om` 是架构、负责人决策、跨仓库契约、协议、治理、设计基线以及审计/评审记录的唯一项目级权威来源。本地仓库说明仅约束本地执行/构建/测试机制及由仓库事实证明的内容；若与中心项目级材料冲突，以中心材料为准。本地仓库应链接到本规则，而不是复制或重新定义本规则。
 
-## 1.2 Mainline-only repository workflow
+## 1.2 仅主线仓库工作流
 
-- This repository is maintained directly on its default branch, `main`.
-- Do not create feature branches, task branches, release branches or pull requests in this repository.
-- Make documentation/governance changes as small, sequential commits directly to `main`; inspect the current mainline content and latest commit before every write.
-- Do not batch parallel writes to the same file. After each commit, verify the resulting mainline content and continue from the new HEAD.
-- This rule applies only to `dev-ai-om`; implementation repositories retain their own approved source-control workflows.
-- Mainline-only does not weaken approval gates: a commit or merged document does not itself approve a proposal, activate a Task, authorize implementation, or grant permission for destructive/irreversible actions.
+- 本仓库直接在默认分支 `main` 上维护。
+- 不得在本仓库创建功能分支、任务分支、发布分支或拉取请求。
+- 文档/治理变更应拆分为较小的提交，直接依次提交到 `main`；每次写入之前都要检查当前主线内容和最新提交。
+- 不得并行批量写入同一个文件。每次提交后，核验主线上的实际内容，再从新的 HEAD 继续。
+- 此规则仅适用于 `dev-ai-om`；实现仓库仍遵循各自已批准的源代码管理工作流。
+- 仅主线工作流不会削弱审批门禁：提交或合并文档本身并不代表提案已获批准、任务已激活、实施已获授权，也不代表破坏性/不可逆操作已获许可。
 
-## 1.3 Cross-repository protocol first
+## 1.3 跨仓库协议优先
 
-- The canonical Idevance communication protocol registry is `/protocol/` in this repository. Start at `protocol/README.md`, then consult `protocol/catalog/README.md` and the exact Protocol ID specification.
-- Before designing, implementing, changing, testing or reviewing any communication that crosses an independently maintained repository, service, process, agent, Runner, MCP server or independently deployed program, read the relevant protocol specification and record its Protocol ID and version in the Task/PR/change description.
-- This rule covers HTTP/REST, RPC, events/message buses, webhooks, MCP/tool calls, streaming, CLI/process invocation, file/artifact handoff and agent-to-agent/task handoff. Do not treat a transport as "internal" merely because both programs belong to Idevance.
-- If the required protocol does not exist, add a Draft specification from `protocol/PROTOCOL-TEMPLATE.md` and register it in `protocol/catalog/README.md` before implementing the integration. Mark unknown fields and behavior TBD; do not guess wire semantics or implement against an undocumented contract.
-- Every protocol specification must follow `protocol/PROTOCOL-AUTHORING-STANDARD.md` and be detailed enough for independent provider and consumer implementations, including schemas, identity/authority, errors, timeouts, retries, idempotency, ordering/state transitions, version compatibility, examples and conformance tests as applicable.
-- Any externally observable contract change must update the canonical protocol specification in the same change set, update the catalog if needed, and identify affected consumers, compatibility impact, rollout and rollback.
-- Each independent implementation repository must maintain a root `AGENTS.md` and README link to the central registry, identify the Protocol IDs it provides/consumes, and link local machine-readable schemas and generated clients to the canonical behavioral specification.
-- The provider owns the semantics of its API/resource/event. Consumers must not silently redefine them. Cross-domain relationship confirmation authority remains with the explicitly designated relationship owner.
-- A protocol's presence in the registry does not mean it is Approved or Active. Respect its explicit status; Draft/Proposed/TBD is not implementation authorization.
+- Idevance 的规范通信协议注册表位于本仓库的 `/protocol/`。从 `protocol/README.md` 开始，然后查阅 `protocol/catalog/README.md` 和对应的精确协议 ID 规范。
+- 在设计、实施、修改、测试或评审任何跨越独立维护的仓库、服务、进程、智能体、Runner、MCP 服务器或独立部署程序的通信之前，必须阅读相关协议规范，并在任务/PR/变更说明中记录协议 ID 和版本。
+- 本规则涵盖 HTTP/REST、RPC、事件/消息总线、Webhook、MCP/工具调用、流式传输、CLI/进程调用、文件/制品交接，以及智能体之间/任务之间的交接。不得仅因两个程序都属于 Idevance，就将通信方式视为“内部通信”。
+- 如果所需协议不存在，必须先根据 `protocol/PROTOCOL-TEMPLATE.md` 添加一份草案规范，并在 `protocol/catalog/README.md` 中登记，然后才能实施集成。未知字段和行为应标记为 TBD；不得猜测线路语义，也不得依据未文档化的契约实施。
+- 每份协议规范都必须遵循 `protocol/PROTOCOL-AUTHORING-STANDARD.md`，并详细到足以支持服务提供方和消费者独立实现；视情况应包括模式、身份/权威性、错误、超时、重试、幂等性、顺序/状态转换、版本兼容性、示例和一致性测试。
+- 任何对外可观察的契约变更，都必须在同一变更集中更新规范协议文档；必要时更新目录，并明确受影响的消费者、兼容性影响、发布和回滚方案。
+- 每个独立实现仓库都必须在根目录维护 `AGENTS.md`，并在 README 中链接中心协议注册表；标明自身提供/消费的协议 ID，并将本地机器可读模式及生成客户端链接到规范行为说明。
+- 服务提供方拥有其 API/资源/事件的语义定义权。消费者不得悄悄重新定义这些语义。跨领域关系的确认权仍属于明确指定的关系负责人。
+- 协议出现在注册表中，不代表它已获批准或已启用。必须遵守其明确状态；草案/提议中/TBD 不构成实施授权。
 
-## 2. Product and execution boundary
+## 2. 产品与执行边界
 
-Mandatory detailed rule: [Execution Boundary — SEM, Runner, Harness and MCP](docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md). The taskId-only bootstrap and Runner-does-not-execute rules below are not optional implementation preferences.
+强制详细规则见：[执行边界——SEM、Runner、Harness 与 MCP](docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md)。下述仅通过 `taskId` 引导启动，以及 Runner 不执行任务的规则，不是可选的实现偏好。
 
-AI-PM is a project-management, coordination and work-orchestration platform. It is not a replacement coding Agent or execution Harness.
+AI-PM 是项目管理、协作协调和工作编排平台，不是替代性编码智能体，也不是执行 Harness。
 
-- AI-PM manages Goals, context, requirements, task planning, dependencies, risks, authorization, scheduling, delivery integration, review and acceptance.
-- Professional engineering execution is delegated to mature external Agent tools through approved Runner/MCP integration.
-- **Hard execution boundary: Runner only starts and supervises the selected Harness; it is not the Task-content delivery channel and is not the execution agent.** Runner MUST NOT inject, forward, interpret, summarize, transform or repeatedly relay the business Task/prompt as the primary execution input. Its handoff is limited to the selected Harness identity/profile, `taskId`, and the minimum non-secret bootstrap/launch metadata explicitly defined by an approved protocol.
-- **After launch, the Harness takes over.** The Harness MUST use `idevance-mcp` to retrieve the Task and authorized context by `taskId`, perform the work through MCP capabilities, and submit progress/results through MCP. Runner MUST NOT participate in Task retrieval, planning, reasoning, tool orchestration, business retries, or result submission; it only supervises the local process and reports infrastructure/process facts.
-- The first target Harness is **OpenCode**, with both CLI and desktop forms considered. Do not hardwire OpenCode-specific business semantics into Runner; implement a replaceable Harness launch/profile adapter. The exact bootstrap invocation and `taskId` wire field must be specified in the relevant protocol before implementation.
-- Agent Role is a responsibility contract, not proof of an internal Agent service or execution engine.
-- The canonical role taxonomy and role names are maintained in `docs/开发/智能体/角色/README.md`. This repository-level policy defines cross-role boundaries; it is not a second role catalog. When older source documents use different role labels, use the role catalog as the canonical operational naming and preserve the source label only as provenance.
-- Task types describe work and deliverables; they do not define internal Agent species.
+- AI-PM 管理目标、上下文、需求、任务规划、依赖、风险、授权、调度、交付集成、评审和验收。
+- 专业工程执行通过已批准的 Runner/MCP 集成委派给成熟的外部智能体工具。
+- **严格执行边界：Runner 只负责启动和监督选定的 Harness；它不是任务内容的传递通道，也不是执行智能体。** Runner 不得将业务任务/提示词作为主要执行输入进行注入、转发、解释、总结、转换或反复中继。交接内容仅限于选定的 Harness 身份/配置档案、`taskId`，以及已批准协议明确规定的最少量非机密引导/启动元数据。
+- **启动后由 Harness 接管。** Harness 必须通过 `idevance-mcp`，依据 `taskId` 获取任务和已授权上下文，通过 MCP 能力执行工作，并通过 MCP 提交进度/结果。Runner 不得参与任务获取、规划、推理、工具编排、业务重试或结果提交；它只监督本地进程并报告基础设施/进程事实。
+- 首个目标 Harness 是 **OpenCode**，同时考虑 CLI 和桌面端形式。不得将 OpenCode 特有的业务语义硬编码进 Runner；应实现可替换的 Harness 启动/配置适配器。精确的引导调用方式和 `taskId` 线路字段，必须在实施前写入相关协议。
+- 智能体角色（Agent Role）是一种职责契约，并不能证明内部存在智能体服务或执行引擎。
+- 规范角色分类及角色名称由 `docs/开发/智能体/角色/README.md` 维护。本仓库级策略定义跨角色边界，不是第二套角色目录。旧来源文档使用不同角色标签时，应以角色目录作为规范操作名称，并仅将来源标签作为来源信息保留。
+- 任务类型描述工作和交付物，不定义内部智能体类别。
 
-## 3. Human authority and approval
+## 3. 人类权威与审批
 
-Human owners define Goals and authorization, provide required professional judgment, approve high-impact or irreversible actions and formal architecture/security changes, and perform final acceptance.
+人类负责人定义目标和授权，提供必要的专业判断，批准高影响或不可逆操作以及正式架构/安全变更，并执行最终验收。
 
-- Confidence, model output, repeated statements or task completion claims never create authority.
-- Do not expand Goal scope, grant permissions, make external commitments, perform destructive operations, release or accept final delivery without explicit authorization.
-- Agent submissions are candidate results/evidence, not automatically authoritative knowledge, decisions or accepted deliverables.
+- 信心程度、模型输出、重复陈述或任务完成声明，都不能产生权威性。
+- 未经明确授权，不得扩大目标范围、授予权限、作出外部承诺、执行破坏性操作、发布或验收最终交付物。
+- 智能体提交的是候选结果/证据，不会自动成为权威知识、决策或已验收交付物。
 
-## 4. Document lifecycle and status
+## 4. 文档生命周期与状态
 
-- Preserve each document's explicit status: Draft, Proposed, Approved, Active, Completed, Superseded or equivalent.
-- A file existing or being merged does not itself mean its contents are approved.
-- Distinguish facts, assumptions, proposals, decisions, unknowns and reported-but-unverified claims.
-- Record source baseline, owner, date, scope, dependencies and evidence for material decisions and reports.
-- Formal product/architecture decisions and their lifecycle are governed centrally in this repository. Local implementation repositories may contribute evidence and proposals but must not create competing project-level authority.
+- 保留每份文档明确标注的状态：草稿（Draft）、提议中（Proposed）、已批准（Approved）、已启用（Active）、已完成（Completed）、已被取代（Superseded）或等效状态。
+- 文件存在或已合并，本身并不意味着其内容已获批准。
+- 区分事实、假设、提案、决策、未知事项，以及已报告但未经核实的声明。
+- 对重要决策和报告，记录来源基线、负责人、日期、范围、依赖关系和证据。
+- 正式产品/架构决策及其生命周期由本仓库集中治理。本地实现仓库可以提供证据和提案，但不得建立相互竞争的项目级权威来源。
 
-## 5. Task and change discipline
+## 5. 任务与变更纪律
 
-Every executable Task must define objective, scope/non-goals, inputs, constraints, deliverables, acceptance criteria, dependencies, risks, authorization source, allowed tools/actions and evidence requirements.
+每个可执行任务都必须定义目标、范围/非目标、输入、约束、交付物、验收标准、依赖、风险、授权来源、允许使用的工具/操作以及证据要求。
 
-- Split work only when steps are independently dispatchable, owned, accepted or have their own lifecycle.
-- Parallel work requires explicit write boundaries, integration ownership and independent validation where appropriate.
-- Never treat a discovery/design task as implementation authorization.
-- Preserve stable Goal, Requirement, Work Item and Task identifiers.
+- 仅当各步骤可以独立派发、独立负责、独立验收或具有独立生命周期时，才拆分工作。
+- 并行工作必须明确写入边界、集成负责人，并在适当情况下进行独立验证。
+- 绝不得将发现/设计任务视为实施授权。
+- 保留稳定的目标、需求、工作项和任务标识符。
 
-## 6. Task result and evidence archive (dev-ai-om only)
+## 6. 任务结果与证据归档（仅适用于 dev-ai-om）
 
-- Task execution reports, independent reviews/audits, test reports and durable evidence intended for long-term project records belong under the repository-root `result/<TASK-ID>/` directory (for example, `result/DEV-TASK-030/`).
-- Keep Task contracts and governance/status records under `docs/开发/任务/`; do not move Task definitions into `result/`. Task files should contain concise conclusions and relative links to detailed results, not duplicate long reports.
-- Each populated Task result directory must include a `README.md` index describing each artifact, its purpose, creation date, source repository/branch/commit or other provenance, verification status and relevant links. Preserve exact source SHAs for reports tied to code.
-- Executors may generate and submit result artifacts. They may write to `result/<TASK-ID>/` in this repository only when the Task handoff explicitly authorizes that exact path and operation. Such permission does not authorize changes to Task definitions, status registers, governance documents or unrelated result directories.
-- Without explicit result-directory write authorization, the Project Control Session / designated documentation maintainer reviews and archives submitted artifacts to `result/<TASK-ID>/` through the approved mainline-only workflow.
-- Never commit secrets, credentials, personal data, unredacted sensitive logs, caches, build output or unrelated temporary files. Large logs/binary artifacts may remain in approved durable external storage; record the exact link, provenance and checksum in the result index.
-- This convention applies only to `Idevance/dev-ai-om`; it does not impose a result-directory layout on implementation repositories.
+- 面向长期项目记录的任务执行报告、独立评审/审计、测试报告和持久证据，应放在仓库根目录的 `result/<TASK-ID>/` 目录下（例如 `result/DEV-TASK-030/`）。
+- 任务契约和治理/状态记录应保留在 `docs/开发/任务/` 下；不得将任务定义移入 `result/`。任务文件应包含简明结论和指向详细结果的相对链接，不要重复粘贴长篇报告。
+- 每个已填充内容的任务结果目录都必须包含一个 `README.md` 索引，说明每项材料、其用途、创建日期、来源仓库/分支/提交或其他来源信息、验证状态及相关链接。与代码相关的报告必须保留精确的源 SHA。
+- 执行者可以生成并提交结果材料。只有在任务交接明确授权了本仓库中的精确路径和操作时，执行者才能写入 `result/<TASK-ID>/`。此类权限不授权其修改任务定义、状态登记册、治理文档或无关结果目录。
+- 如果没有明确的结果目录写入授权，则由项目控制会话/指定文档维护者审查提交的材料，并通过已批准的仅主线工作流将其归档到 `result/<TASK-ID>/`。
+- 绝不得提交密钥、凭据、个人数据、未脱敏的敏感日志、缓存、构建输出或无关临时文件。大型日志/二进制制品可以保留在已批准的持久外部存储中；应在结果索引中记录精确链接、来源信息和校验和。
+- 此约定仅适用于 `Idevance/dev-ai-om`；不要求实现仓库采用相同的结果目录布局。
 
-## 6. Cross-repository references
+## 6. 跨仓库引用
 
-- Prefer permanent links to exact commits, PRs, reviews and workflow runs for evidence.
-- For implementation references that intentionally track the current default branch, use canonical GitHub links and label them as moving references.
-- When source material is migrated, repair links and update indexes; do not leave broken relative paths to files that remain in another repository.
-- Do not duplicate source code or large logs merely to make a reference local.
+- 证据优先使用指向精确提交、PR、评审和工作流运行记录的永久链接。
+- 对于有意跟踪当前默认分支的实现引用，应使用规范 GitHub 链接，并明确标注其为会随主线变化的引用。
+- 迁移来源材料时，应修复链接并更新索引；不得留下指向仍位于其他仓库中的文件的失效相对路径。
+- 不要仅为了让引用变成本地引用而复制源代码或大型日志。
 
-## 7. Current execution reality
+## 7. 当前执行现实
 
-The full AI-PM management runtime is not assumed to be implemented. Where workflows are simulated with Markdown, Git, external Agent tools, MCP and human authorization, describe them as simulated/manual processes. Never present a target design as an available runtime capability.
+不得假设完整的 AI-PM 管理运行时已经实现。如果工作流是通过 Markdown、Git、外部智能体工具、MCP 和人工授权模拟完成的，应将其描述为模拟/人工流程。绝不得将目标设计描述为当前已经具备的运行时能力。
