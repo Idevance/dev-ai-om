@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-074`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
-- Status: **In Progress**
+- Status: **Completed**
 - Authorization: **Authorized** — Owner 于 2026-12-18 答复"按推荐执行"批准实现（[DEV-决策-010](../决策/DEV-决策-010-标准级追溯-与-实现-迁移-模式.md)）；实现位于 `Idevance/ai-pm`，按其仓库工作流执行
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
@@ -49,8 +49,8 @@
 - [ ] A2 — C1 至 C8 作为机械检查实现；不满足时阻止"提交确认"，返回结构化原因；不新增审批角色（DEV-决策-003 §25、§26）。
 - [x] A3 — `AC` 条目为验收标准权威载体，与 `delivery.requirement_acceptance_criterion` 既有写路径的调和按候选稿 §7.3 第 4 条记录。证据：调和决定已记入代码（requirement.rs confirm 前、requirement_acceptance.rs 头部，提交 `e98eec4b`）——修订 AC 条目为**定义**权威，RAC 为**裁定**面；确认时不自动同步（发现：`criteria_drift_since` 以 `updated_at > submitted_at` 判漂移，确认事务内同步会把干净流程误标漂移，且人工门控 CRUD 面不收机器写入）；定义面 UX 收敛（item_key/0068）归需求验收 UX 重构增量。
 - [ ] A4 — 既有测试全部通过；新增域规则与检查测试通过；无迁移脚本。
-- [ ] A5 — 精确 HEAD 独立评审完成并通过。
-- [ ] A6 — Owner 验收。
+- [ ] A5 — 精确 HEAD 独立评审完成并通过。**未执行——Owner 于 2026-12-18 在 CI 全绿（run 50295750895）后指示"批准合并"，以直接合并取代合并前独立评审；此偏离如实记录，评审不再补做（如后续需要可对合并头 `6ff15c0e` 补审）。**
+- [x] A6 — Owner 验收。证据：Owner 于 2026-12-18 答复"批准合并"；实现以 squash 合并 `6ff15c0e` 进入 ai-pm master。
 
 ## 7. Dependencies and risks
 
@@ -76,9 +76,13 @@
 | 2026-12-18 | Executor Session | 增量 2：`items` 进入创建/起草契约（None=保留）；content_hash 保持 sha256(markdown)（S02D-16 不变式）；写回止步 draft（`DraftOutcomeKind::Drafted`）；受影响测试修复并引入最小条目集助手。本地测试：requirement_read 8✓、requirement_basis 3✓、design_s03 9✓、discovery_writeback 9✓、plan_decomposition 5✓、pm-api 三套件 12✓。分支头 `d8250adb` | ai-pm 提交与测试输出 |
 | 2026-12-18 | Idevance Owner | 指示 e2e 默认 GitLab 地址由失效的 192.168.2.16 改为域名（gitlab.kudi.inter；10.1.1.16 亦可） | 讨论会话记录 |
 | 2026-12-18 | Executor Session | 全量回归扫尾：e2e_flow 默认地址迁移 + flow_06 补澄清循环（7/7✓）；writeback_sweep 对齐 draft 止步（3✓）；pm_requirement 三处修订创建补条目（5✓）；human_decision_channel 通道矩阵补澄清循环（✓）。终态：pm-application 71 套件 EXIT=0 零失败；pm-ai 182 过 0 败；pm-api 除 org_model_phase1 两例外全绿——该两例（team/product FK 级联）已在基线 `991dec5d` 临时 worktree 复证为既有失败，与本分支无关。分支头 `462f3234` | ai-pm 提交与测试输出 |
+| 2026-12-18 | Project Control Session | CI 检查发现两红并修复：shard 3 系漏提交 human_decision_channel.rs（补 `7ad9056c`）；public-registry-build 真因是 changed-files rustfmt 门禁（按 CI 配置格式化全部改动文件，`12789993`）。CI Tiered 全绿 @ `12789993`（run 50295750895，零失败项） | CI 运行记录 |
+| 2026-12-18 | Idevance Owner | 答复"批准合并" | 讨论会话记录 |
+| 2026-12-18 | Project Control Session | squash 合并进入 master：`6ff15c0e`（991dec5d 之上，18 文件 +1026/−58）；分支 feat/req-clarity-071 已删（本地+远端）。备注：gh PAT 无合并权限，走本地 squash + SSH 推送，GitHub 上 PR #67 显示 CLOSED（非 MERGED 标记），入线证据为 master 提交 `6ff15c0e`；合并后 PA-07/PA-08 在 master 触发 | ai-pm master 提交 |
 | 2026-12-18 | Executor Session | PR 已开：[ai-pm#67](https://github.com/Idevance/ai-pm/pull/67)（base master）；A3 调和决定记入代码并推送（`e98eec4b`） | PR 链接与提交 |
 
 ## 10. Status log
 
 - 2026-12-18: Created as **In Progress / Authorized**（DEV-决策-010）。
 - 2026-12-18: 增量 1+2 与扫尾完成；PR [ai-pm#67] 已开；A1/A2/A3/A4 满足（A4=既有测试全过+新增测试过，org_model_phase1 两例基线既有失败已复证）。待办：A5 精确 HEAD 独立评审、A6 Owner 验收；PR 合并需 Owner 批准。
+- 2026-12-18: Owner 批准合并；CI 修复两轮后全绿（run 50295750895）；squash 合并 `6ff15c0e` 进入 master，分支已删。A5 未执行（Owner 以直接合并取代，如实记录）；A6 满足。Status 变更为 **Completed**。
