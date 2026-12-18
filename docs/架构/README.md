@@ -1,25 +1,25 @@
-# Idevance Architecture
+# Idevance 架构
 
-This directory contains the central project-level architecture baselines and cross-system designs for Idevance.
+本目录存放 Idevance 项目级架构基线与跨系统设计。
 
-## Current baselines
+## 当前基线
 
-- [Cognition Retrieval Architecture Baseline V1](认知-检索-架构-基线-V1.md) — unified read-only retrieval across PC, KB and S02 Requirement endpoints; preserves domain ownership, deterministic policy validation, controlled traversal, evidence provenance and evaluation gates. Migration is partial; source implementation evidence remains authoritative.
-- [AI-PM Product and System Architecture Baseline V1](Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — migrated summary of Product/Project boundaries, five-stage lifecycle, PA-06 human/Agent authority, PA-07 task orchestration and the current SEM/Runner/Harness/MCP boundary. Detailed legacy source documents remain under migration review.
+- [认知检索架构基线 V1](认知-检索-架构-基线-V1.md) — 在 PC、KB 和 S02 Requirement endpoints 之间提供统一的只读检索；保留领域所有权、确定性策略校验、受控遍历、证据来源追踪和评估门禁。迁移尚未完成；实现事实仍以来源仓库证据为准。
+- [AI-PM 产品与系统架构基线 V1](Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — 从旧文档迁移整理而成，概述 Product/Project 边界、五阶段生命周期、PA-06 人类/Agent 权限边界、PA-07 任务编排，以及当前 SEM/Runner/Harness/MCP 职责边界。详细的历史来源文档仍处于迁移审查中。
 
-## Related authoritative records
+## 相关权威记录
 
-- [Execution Boundary: SEM, Runner, Harness and MCP](../认知/执行-边界-SEM-运行器-执行框架-MCP.md)
-- [AI-PM SEM Architecture Migration Review](../治理/评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — legacy SEM architecture reconciliation and protocol conflict disposition.
-- [DEV-DECISION-008 — Multi-Task Parallel Execution](../开发/决策/DEV-决策-008-多-任务-并行-执行.md)
-- [Repository / Task Workspace Lifecycle Design V1](../设计/仓库-任务-工作区-生命周期-设计-V1.md)
-- [Documentation Authority and Migration Policy](../治理/文档-权威-与-迁移-策略.md)
-- [Cross-Repository Documentation Migration Register](../治理/跨-仓库-文档-迁移-登记册.md)
+- [执行边界：SEM、Runner、Harness 与 MCP](../认知/执行-边界-SEM-运行器-执行框架-MCP.md)
+- [AI-PM SEM 架构迁移评审](../治理/评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — 对历史 SEM 架构进行对账，并处置协议冲突。
+- [DEV-DECISION-008 — 多任务并行执行](../开发/决策/DEV-决策-008-多-任务-并行-执行.md)
+- [仓库/任务工作区生命周期设计 V1](../设计/仓库-任务-工作区-生命周期-设计-V1.md)
+- [文档权威性与迁移策略](../治理/文档-权威-与-迁移-策略.md)
+- [跨仓库文档迁移登记册](../治理/跨-仓库-文档-迁移-登记册.md)
 
-## Maintenance rules
+## 维护规则
 
-- Project-level architecture authority is centralized in this repository.
-- Preserve each source document's original approval status and exact source revision.
-- A migration summary does not silently supersede every section of a source document.
-- Design intent is not implementation evidence; code, migrations, tests, CI and runtime facts must cite their exact implementation baseline.
-- Record unresolved conflicts and migration disposition in the central migration register.
+- 项目级架构权威统一集中在本仓库。
+- 保留每份来源文档原有的批准状态和精确来源修订版本。
+- 迁移摘要不得在未说明的情况下取代来源文档的全部章节。
+- 设计意图不等于实现证据；代码、迁移、测试、CI 和运行时事实必须引用精确的实现基线。
+- 将未解决的冲突及迁移处置结论记录在中央迁移登记册中。
