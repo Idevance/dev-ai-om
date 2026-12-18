@@ -1,75 +1,75 @@
-# PC Object Authoring Template
+# PC 对象编写模板
 
-- Status: Draft
-- Domain: Product Cognition (PC)
-- Object type: <existing canonical PC object type>
-- Stable ID: <canonical object ID>
-- Name: <name>
-- Owner/authority: <responsible owner>
-- Revision: <revision>
-- Last reviewed: YYYY-MM-DD
+- 状态：Draft
+- 领域：Product Cognition（PC，产品认知）
+- 对象类型：<现有规范 PC 对象类型>
+- 稳定 ID：<规范对象 ID>
+- 名称：<名称>
+- 负责人/权威方：<责任人>
+- 修订版本：<修订版本>
+- 最近评审日期：YYYY-MM-DD
 
-## Definition
+## 定义
 
-<One precise sentence defining this product concept.>
+<用一个精确句子定义该产品概念。>
 
-## Purpose and outcome
+## 目的与结果
 
-<Why it exists and the user/business outcome it supports.>
+<说明其存在的原因，以及它支持的用户/业务结果。>
 
-## Scope
+## 范围
 
-### In scope
-- <responsibility>
+### 范围内
+- <职责>
 
-### Out of scope
-- <explicit non-goal>
+### 范围外
+- <明确的非目标>
 
-## Actors and scenarios
+## 参与者与场景
 
-- Actors: <relevant actors>
-- Scenarios: <scenario references or concise descriptions>
+- 参与者：<相关参与者>
+- 场景：<场景引用或简要描述>
 
-## Expected behavior and rules
+## 预期行为与规则
 
-- <observable behavior>
-- <business invariant or constraint>
-- <exception/failure behavior>
+- <可观察行为>
+- <业务不变量或约束>
+- <异常/失败行为>
 
-## Relationships
+## 关系
 
-| Relation type | Target object | Rationale | Evidence |
+| 关系类型 | 目标对象 | 理由 | 证据 |
 |---|---|---|---|
-| <supported type> | <canonical ID> | <why related> | <source/revision> |
+| <受支持的类型> | <规范 ID> | <关联原因> | <来源/修订版本> |
 
-## Authoritative sources
+## 权威来源
 
-| Source type | Reference | Revision/commit | Authority/status |
+| 来源类型 | 引用 | 修订版本/提交 | 权威性/状态 |
 |---|---|---|---|
-| Requirement / Design / ADR / KB | <link or ID> | <exact revision> | <approved/draft/etc.> |
+| Requirement / Design / ADR / KB | <链接或 ID> | <精确修订版本> | <已批准/草稿等> |
 
-## Implementation coverage (reference only)
+## 实现覆盖情况（仅供参考）
 
-<Do not treat this section as proof of implementation. Link to ProjC modules and implementation evidence, or state UNKNOWN.>
+<不得将本节视为实现证明。请链接到 ProjC 模块和实现证据，或标记为 UNKNOWN。>
 
-- Related ProjC objects: <IDs>
-- Evidence: <repository, commit, paths, tests/CI>
-- Verification scope: <source_present / unit_tested / integration_tested / e2e_verified / runtime_observed / not_verified>
+- 相关 ProjC 对象：<ID>
+- 证据：<仓库、提交、路径、测试/CI>
+- 验证范围：<source_present / unit_tested / integration_tested / e2e_verified / runtime_observed / not_verified>
 
-## Change impact
+## 变更影响
 
-- Affected PC objects: <IDs>
-- Affected Requirements/Designs/ADRs: <IDs>
-- Open questions/conflicts: <items>
+- 受影响的 PC 对象：<ID>
+- 受影响的 Requirements/Designs/ADRs：<ID>
+- 未解决问题/冲突：<事项>
 
-## Governance
+## 治理
 
-- Proposal reference: <ID/link>
-- Human decision: <pending or decision reference>
-- Publication/version: <published version or not published>
+- 提案引用：<ID/链接>
+- 人工决策：<待决或决策引用>
+- 发布/版本：<已发布版本或尚未发布>
 
-## Provenance
+## 来源信息
 
-- Created from: <sources>
-- Inspected at: <date and exact revisions>
-- Authoring notes: <facts/inferences/proposals/unknowns clearly distinguished>
+- 创建依据：<来源>
+- 检查时间：<日期及精确修订版本>
+- 编写说明：<明确区分事实/推断/提案/未知事项>
