@@ -6,7 +6,7 @@
 
 ## Proposed Work Packages
 
-- [DEV-WI-001 — Conversation-to-Work Intelligence](DEV-WI-001-conversation-to-work-intelligence.md) — 关联 DEV-REQ-001，组织对话理解、来源追踪、对象提取与人工治理能力的调查和设计工作。
-- [DEV-WI-002 — Repository and Task Workspace Lifecycle](DEV-WI-002-repository-workspace-lifecycle.md) — 关联 DEV-REQ-002，组织 Repository / Worktree 生命周期及 Runner 授权回收机制的调查和设计工作。
+- [DEV-WI-001 — Conversation-to-Work Intelligence](DEV-WI-001-对话-至-工作-智能.md) — 关联 DEV-REQ-001，组织对话理解、来源追踪、对象提取与人工治理能力的调查和设计工作。
+- [DEV-WI-002 — Repository and Task Workspace Lifecycle](DEV-WI-002-仓库-工作区-生命周期.md) — 关联 DEV-REQ-002，组织 Repository / Worktree 生命周期及 Runner 授权回收机制的调查和设计工作。
 
 WorkPackage 是面向交付结果的工作聚合；上述记录当前为 Proposed。旧 `DEV-WI-*` 编号保留为兼容标识，不表示它们是 PA-05 的 WorkObjectEntry。WorkObjectEntry 是现有统一登记入口，不拥有被登记对象的业务状态。
