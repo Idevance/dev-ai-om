@@ -1,143 +1,144 @@
-# IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08 — Team-wide collaboration and Project ownership
+# IDEVANCE-DEC-ACCESS-TEAM-WIDE-2026-12-08 — 团队全域协作与 Project 归属
 
-- Status: **Owner-directed target decision**
-- Decision date: 2026-12-08
-- Scope: human collaboration, Product/Project ownership, PC/ProjC/KB access and Product–Project association maintenance
-- Supersedes: earlier P4-01 / P4-02 / PA membership-only access assumptions where explicitly listed below
-- Implementation: not yet authorized
+- 状态：**Owner 指定的目标决策**
+- 决策日期：2026-12-08
+- 范围：人类协作、Product/Project 归属、PC/ProjC/KB 访问，以及 Product–Project 关联维护
+- 取代：下文明确列出的早期 P4-01 / P4-02 / PA 仅基于成员身份的访问假设
+- 实施：尚未获得授权
 
-## 1. Context
+## 1. 背景
 
-The Owner's minimum product requirements are:
+Owner 提出的最低产品要求：
 
-1. Ask an LLM about current Product/Project state and business records, including relationships such as contract ↔ invoice.
-2. Ask why an architecture decision was made at the time its ADR was written.
-3. Keep permissions as permissive and simple as practical for a small AI-development team. Avoid complex authorization and frequent manual grants.
+1. 能够向 LLM 查询当前 Product/Project 状态和业务记录，包括合同 ↔ 发票等关系。
+2. 能够询问某项架构决策在其 ADR 编写时为何作出。
+3. 权限应尽可能宽松、简单，以适应小型 AI 开发团队。避免复杂授权和频繁的人工授权操作。
 
-The prior implementation direction had accumulated Product membership, Project membership, Product Owner, Project lifecycle manager, Product–Project dual-side authorization and Project approver gates. These gates were designed under earlier assumptions about product sensitivity and independent Product/Project boundaries. They create routine administrative work that conflicts with the Owner's current low-friction collaboration requirement.
+此前的实现方向逐渐累积了 Product 成员、Project 成员、Product Owner、Project 生命周期经理、Product–Project 双侧授权以及 Project 审批人门禁。这些门禁基于早期对 Product 敏感性和 Product/Project 独立边界的假设而设计。它们带来了日常管理负担，与 Owner 当前要求的低摩擦协作模式冲突。
 
-This decision changes the target policy; it does not rewrite the historical record of why earlier decisions were made.
+本决策改变目标策略，但不改写此前决策为何作出的历史记录。
 
-## 2. Decision
+## 2. 决策
 
-### 2.1 Team is the ordinary human collaboration boundary
+### 2.1 Team 是普通人类协作边界
 
-- An active human principal with a current core.team_member row may read and ordinarily collaborate across every Product and Project owned by that Team.
-- Team Owner and Team Member are peers for ordinary collaboration and knowledge confirmation.
-- Product Member and Project Member rows remain responsibility, ownership, assignment and reporting metadata. They are not routine read ACLs or prerequisites for ordinary PC/ProjC/KB collaboration.
-- No per-object ACL, per-document grant, per-edge grant, per-Product approver grant, per-Project approver grant or approval quorum is introduced for ordinary collaboration.
+- 具有当前有效 `core.team_member` 记录的活跃人类主体，可以读取并在普通协作范围内访问该 Team 拥有的全部 Product 和 Project。
+- 对普通协作和知识确认而言，Team Owner 与 Team Member 具有同等权限。
+- Product Member 和 Project Member 记录继续作为职责、归属、分配和报告元数据保留；它们不再是日常读取 ACL，也不是普通 PC/ProjC/KB 协作的前置条件。
+- 普通协作不引入逐对象 ACL、逐文档授权、逐关系边授权、逐 Product 审批人授权、逐 Project 审批人授权或审批人数门槛。
 
-### 2.2 Product and Project creation
+### 2.2 Product 和 Project 创建
 
-- Any active human Team Member may create a Product or Project in an explicit Team context.
-- The creator becomes the initial Product Owner or Project responsibility owner respectively. This owner record is responsibility/lifecycle metadata, not an access grant.
-- A human belonging to multiple Teams must explicitly select the Team when creating a Product or Project.
-- Product Owner retains Product lifecycle responsibilities.
-- Team Owner retains Team administration and protected Team operations, including Project close/delete and Project ownership transfer.
+- 任意活跃的人类 Team Member 均可在明确指定的 Team 上下文中创建 Product 或 Project。
+- 创建者分别成为初始 Product Owner 或 Project 责任 Owner。该 Owner 记录属于职责/生命周期元数据，不是访问授权。
+- 属于多个 Team 的人类用户创建 Product 或 Project 时，必须明确选择 Team。
+- Product Owner 保留 Product 生命周期职责。
+- Team Owner 保留 Team 管理及受保护的 Team 操作权限，包括关闭/删除 Project 和转移 Project 归属。
 
-### 2.3 Project ownership
+### 2.3 Project 归属
 
-- Each Project has exactly one owning Team in V1.
-- Add core.project.team_id as the canonical ownership relation.
-- core.project already has UNIQUE(tenant_id,id); core.team and core.product need composite (tenant_id,id) anchors before adding same-Tenant FKs.
-- Project ownership is not inferred from Product–Project links at runtime.
-- Product–Project links are semantic/business associations, not ownership, read grants or authority delegation.
-- Cross-Team sharing and cross-Team Product–Project links are out of V1.
+- V1 中每个 Project 恰好归属于一个 Team。
+- 增加 `core.project.team_id` 作为规范归属关系。
+- `core.project` 已有 `UNIQUE(tenant_id,id)`；添加同 Tenant 外键前，`core.team` 和 `core.product` 需要复合键 `(tenant_id,id)` 锚点。
+- 运行时不得根据 Product–Project 关联推断 Project 归属。
+- Product–Project 关联表达语义/业务关联，不代表归属、读取授权或权力委托。
+- 跨 Team 共享和跨 Team Product–Project 关联不纳入 V1。
 
-### 2.4 Product–Project association maintenance
+### 2.4 Product–Project 关联维护
 
-- Any active human Team Member of the shared owning Team may create or withdraw a same-Team, same-Tenant Product–Project link.
-- The earlier dual authorization intersection (Product Owner ∪ tenant admin) ∧ (Project Owner ∪ tenant admin) is superseded for ordinary link maintenance.
-- Preserve active/withdrawn history, immutable link identity, Product lifecycle checks, same-Team validation and audit.
-- An active link is required for new Project-originated Product implementation/evidence assertions, but not for Team Members to read Product PC.
+- 共同归属 Team 中的任意活跃人类 Team Member，均可创建或撤销同 Team、同 Tenant 的 Product–Project 关联。
+- 早期双重授权交集规则（Product Owner ∪ Tenant 管理员）∧（Project Owner ∪ Tenant 管理员）对普通关联维护不再适用。
+- 保留 active/withdrawn 历史、不可变关联身份、Product 生命周期检查、同 Team 校验和审计。
+- 新的 Project 来源 Product 实现/证据声明必须存在 active 关联；但 Team Member 读取 Product PC 不以该关联为前提。
 
-### 2.5 Project lifecycle and ordinary metadata
+### 2.5 Project 生命周期与普通元数据
 
-- Any active human Team Member may edit ordinary Project metadata such as name and description.
-- Only a Team Owner of the Project's owning Team may close or delete the Project.
-- A Product Owner of a linked Product does not gain Project close/delete authority through the association.
-- Product lifecycle transitions remain Product Owner-protected.
-- Team membership administration, Team ownership transfer, credentials/secrets, external sharing and destructive operations remain protected.
+- 任意活跃人类 Team Member 均可编辑普通 Project 元数据，例如名称和描述。
+- 只有 Project 所属 Team 的 Team Owner 可以关闭或删除 Project。
+- 已关联 Product 的 Product Owner 不会因此获得 Project 关闭/删除权限。
+- Product 生命周期转换仍受 Product Owner 保护。
+- Team 成员管理、Team 归属转移、凭据/密钥、外部共享和破坏性操作仍属于受保护操作。
 
-### 2.6 Formal knowledge confirmation
+### 2.6 正式知识确认
 
-- Any active human Team Member of the owning Team may confirm/publish ordinary PC, ProjC and KB knowledge.
-- One human confirmation is sufficient; author self-confirmation is allowed.
-- AI/Agent/Service principals may prepare drafts and proposals in explicit execution scope but cannot perform human confirmation or impersonate a human.
-- Preserve human identity, actor/time/reason, source and revision provenance, immutable decisions, CAS/expected-version checks, transaction locks and audit/outbox behavior.
+- 所属 Team 的任意活跃人类 Team Member 均可确认/发布普通 PC、ProjC 和 KB 知识。
+- 一名人类确认即可；允许作者自行确认。
+- AI/Agent/Service 主体可以在明确的执行范围内准备草稿和提案，但不能执行人类确认，也不能冒充人类。
+- 保留人类身份、执行者/时间/原因、来源与修订溯源、不可变决策、CAS/预期版本校验、事务锁以及审计/outbox 行为。
 
-### 2.7 Agent isolation
+### 2.7 Agent 隔离
 
-- Team-wide visibility is a human collaboration policy only.
-- Agent/Runner access remains explicitly bound to Project assignment, device binding, tool capabilities and execution authorization.
-- An Agent assigned to Project A cannot enumerate Project B merely because its human operator belongs to the same Team.
-- Service credentials must not widen retrieval beyond the authenticated caller's Team/Tenant scope.
+- Team 全域可见性仅适用于人类协作策略。
+- Agent/Runner 访问仍必须明确绑定 Project 分配、设备绑定、工具能力和执行授权。
+- 被分配到 Project A 的 Agent，不能仅因其人类操作者属于同一 Team，就枚举 Project B。
+- Service 凭据不得扩大检索范围，使其超出已认证调用方的 Team/Tenant 范围。
 
-## 3. Explicit supersession of earlier decisions
+## 3. 明确取代的早期决策
 
-| Earlier rule / design | New target rule |
+| 早期规则/设计 | 新目标规则 |
 |---|---|
-| Product list/profile restricted by Product Member or Product Owner | All active human Team Members can read Team-owned Products |
-| Product creation restricted to Team Owner | Any active human Team Member may create; creator becomes initial Product Owner |
-| Project read requires Project Member | Any active human Team Member of owning Team can read |
-| Project owner/member role used as ordinary access gate | Project membership is responsibility/assignment metadata only |
-| Project creation has no Team context | Project creation requires explicit owning Team |
-| Project close/delete and metadata edit use linked Product Owner | Team Owner protects close/delete; any Team Member edits ordinary metadata |
-| Product–Project link changes require Product/Project dual-owner authorization intersection | Any Team Member of the shared owning Team can maintain same-Team links |
-| Product Member / Project Lead / Project Approver gates for ordinary cognition | Owning-Team human membership is sufficient |
-| Per-Product / per-Project read or approver grants | Not part of V1 ordinary collaboration |
+| Product 列表/资料受 Product Member 或 Product Owner 限制 | 所有活跃人类 Team Member 均可读取 Team 拥有的 Product |
+| 只有 Team Owner 可以创建 Product | 任意活跃人类 Team Member 均可创建；创建者成为初始 Product Owner |
+| 读取 Project 必须是 Project Member | 所属 Team 的任意活跃人类 Team Member 均可读取 |
+| 使用 Project Owner/Member 角色作为普通访问门禁 | Project 成员身份仅作为职责/分配元数据 |
+| 创建 Project 时不要求 Team 上下文 | 创建 Project 必须明确指定归属 Team |
+| Project 关闭/删除和元数据编辑由关联 Product Owner 控制 | 关闭/删除由 Team Owner 保护；普通元数据可由任意 Team Member 编辑 |
+| 修改 Product–Project 关联需要 Product/Project 双 Owner 授权交集 | 共同归属 Team 的任意 Team Member 均可维护同 Team 关联 |
+| 普通认知操作需要 Product Member / Project Lead / Project Approver 门禁 | 所属 Team 的人类成员身份已足够 |
+| 逐 Product / 逐 Project 的读取授权或审批人授权 | 不属于 V1 普通协作模型 |
 
-The historical decision documents remain intact as evidence of the prior policy. This record is the current target authority for the superseded points.
+历史决策文档保持原样，作为此前策略的证据。本记录是上述被取代事项的当前目标权威来源。
 
-## 4. Rationale
+## 4. 理由
 
-1. **Matches the Owner's actual usage.** The Owner wants to ask an LLM about the whole product and project environment, not repeatedly identify which Product or Project membership grants access.
-2. **Removes duplicated authorization state.** Automatically adding every Team Member to every Product/Project would create many membership rows and synchronization problems. Team membership should be the single ordinary human collaboration source.
-3. **Keeps ownership distinct from access.** Product Owner and Team Owner roles remain meaningful for lifecycle and protected operations without restricting ordinary knowledge.
-4. **Preserves real security boundaries.** Tenant and Team isolation remain. Agent execution remains explicitly Project-bound. Credentials, external sharing, destructive operations and formal human decisions retain controls.
-5. **Reduces policy and implementation complexity.** One Team membership check replaces several routine role/grant combinations.
-6. **Makes cross-domain retrieval coherent.** A human Team Member can follow typed Product, Project, PC, ProjC and KB references without accidental permission holes, while every reference retains its owner and provenance.
+1. **符合 Owner 的实际使用方式。** Owner 希望向 LLM 查询整个 Product 和 Project 环境，而不是反复确认哪个 Product 或 Project 成员身份允许访问。
+2. **消除重复授权状态。** 自动将每位 Team Member 添加为每个 Product/Project 的成员会产生大量成员记录和同步问题。Team 成员身份应成为普通人类协作的单一来源。
+3. **保持归属与访问的区分。** Product Owner 和 Team Owner 对生命周期及受保护操作仍有明确职责，但不再限制普通知识访问。
+4. **保留真正的安全边界。** Tenant 和 Team 隔离仍然有效。Agent 执行仍明确绑定 Project。凭据、外部共享、破坏性操作和正式人类决策仍受控制。
+5. **降低策略与实现复杂度。** 一次 Team 成员校验即可替代多种日常角色/授权组合。
+6. **使跨领域检索保持一致。** 人类 Team Member 可以沿着有类型的 Product、Project、PC、ProjC 和 KB 引用进行检索，同时每个引用仍保留其 Owner 和来源信息。
 
-## 5. Alternatives considered
+## 5. 已考虑的替代方案
 
-### A. Keep Product/Project membership gates
+### A. 保留 Product/Project 成员门禁
 
-Rejected for V1. It preserves the current administrative friction and prevents the desired LLM-wide understanding.
+V1 不采用。它会保留当前管理摩擦，无法满足 LLM 全域理解的需求。
 
-### B. Automatically materialize Team membership into Product/Project membership rows
+### B. 将 Team 成员身份自动物化为 Product/Project 成员记录
 
-Rejected. It duplicates the same authorization fact, creates churn when Team membership changes and risks stale access after removal.
+不采用。它会重复存储同一授权事实；Team 成员变更时会造成大量记录变动，并在成员移除后产生访问残留风险。
 
-### C. Add a Team-to-Project many-to-many ACL or per-object ACL system
+### C. 增加 Team-to-Project 多对多 ACL 或逐对象 ACL 系统
 
-Rejected for V1. The required model is one owning Team per Project, not configurable shared access. Cross-Team sharing can be designed later if a concrete use case appears.
+V1 不采用。所需模型是每个 Project 归属一个 Team，而不是可配置的共享访问。若未来出现明确场景，再单独设计跨 Team 共享。
 
-### D. Allow Team-wide access to Agents as well as humans
+### D. 允许 Agent 与人类一样获得 Team 全域访问
 
-Rejected. Human collaboration and machine execution are different trust domains. Agent/Runner permissions remain explicitly scoped.
+不采用。人类协作和机器执行属于不同信任域。Agent/Runner 权限仍需明确限定范围。
 
-## 6. Consequences and implementation prerequisites
+## 6. 后果与实施前置条件
 
-- Add core.project.team_id, backfill every existing Project after explicit ownership reconciliation, then enforce NOT NULL.
-- Add missing composite tenant-integrity anchors/FKs: core.team and core.product need (tenant_id,id) unique keys; TeamMember, Product, ProductMember and Product–Project link relationships need same-Tenant composite FK enforcement. core.project already has (tenant_id,id).
-- Generate a read-only Project ownership candidate report and a separate same-Tenant integrity report before DDL.
-- Update Product list/profile, Product creation, Project creation, Project visibility, Project lifecycle, Product–Project link handlers, PC/ProjC/KB authorization, retrieval and UI.
-- Keep Project close/delete as Team Owner-only; Product lifecycle as Product Owner-only.
-- Add tests for Team-wide human access, cross-Team denial, cross-Tenant denial, Agent isolation, self-confirmation and concurrent membership revocation.
-- Preserve all historical owner/approval/link decisions and audit events; do not rewrite historical actors or decisions.
+- 增加 `core.project.team_id`；经明确归属对账后为所有现有 Project 回填，再施加 NOT NULL。
+- 增加缺失的 Tenant 完整性复合键/外键：`core.team` 和 `core.product` 需要 `(tenant_id,id)` 唯一键；TeamMember、Product、ProductMember 和 Product–Project 关联需要同 Tenant 复合外键约束。`core.project` 已有 `(tenant_id,id)`。
+- 在 DDL 之前生成只读 Project 归属候选报告，以及独立的同 Tenant 完整性报告。
+- 更新 Product 列表/资料、Product 创建、Project 创建、Project 可见性、Project 生命周期、Product–Project 关联处理器、PC/ProjC/KB 授权、检索和 UI。
+- Project 关闭/删除继续限定为 Team Owner；Product 生命周期继续限定为 Product Owner。
+- 增加 Team 全域人类访问、跨 Team 拒绝、跨 Tenant 拒绝、Agent 隔离、自我确认和并发撤销成员身份等测试。
+- 保留所有历史 Owner/审批/关联决策和审计事件；不得改写历史执行者或决策。
 
-## 7. Known source gaps
+## 7. 已知来源缺口
 
-The static source audit at 1e85c77d75cf145838f1068f3c1850fe07261f3d found:
-- core.project has no team_id; it does already have UNIQUE(tenant_id,id).
-- core.team and core.product lack composite (tenant_id,id) unique anchors.
-- Product/Team/Link foreign keys are separate single-column relationships rather than same-Tenant composite relationships.
-- Product list/profile currently gate ordinary Team Members by Product Member rows; Product creation is Team Owner-only.
-- Project creation currently has no Team context; Project visibility requires Project Member.
-- Project close/delete and basic-info updates currently use linked Product Owner as lifecycle manager.
-- PC/ProjC/KB formal/read paths still have narrower Project/Product membership or approver checks.
-- The source uses ai.project_agent_member for explicit Agent assignment; this boundary must be preserved.
+在源提交 `1e85c77d75cf145838f1068f3c1850fe07261f3d` 上进行的静态源代码审计发现：
 
-## 8. Non-authorization
+- `core.project` 没有 `team_id`；但它已经具有 `UNIQUE(tenant_id,id)`。
+- `core.team` 和 `core.product` 缺少复合 `(tenant_id,id)` 唯一锚点。
+- Product/Team/Link 外键是分离的单列关系，而不是同 Tenant 复合关系。
+- Product 列表/资料目前通过 Product Member 记录限制普通 Team Member；Product 创建目前仅允许 Team Owner。
+- Project 创建目前没有 Team 上下文；Project 可见性要求 Project Member 身份。
+- Project 关闭/删除和基本信息更新目前使用关联 Product Owner 作为生命周期管理者。
+- PC/ProjC/KB 正式操作和读取路径仍存在更严格的 Project/Product 成员或审批人校验。
+- 来源代码使用 `ai.project_agent_member` 进行明确的 Agent 分配；必须保留这一边界。
 
-This is a target policy decision and design authority only. It does not authorize live database inventory, DDL/DML, backfill, source/API/UI changes, permission rollout, publication or deployment. Those require separately scoped implementation authorization and a fresh source/runtime review.
+## 8. 非授权声明
+
+本文件仅是目标策略决策和设计权威，不授权实时数据库盘点、DDL/DML、数据回填、源代码/API/UI 变更、权限推广、发布或部署。上述工作均须另行明确实施授权，并重新审查最新源代码/运行时状态。
