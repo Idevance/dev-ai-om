@@ -4,14 +4,14 @@
 - Series label: `SJA-03` — Owner's service-JWT hardening series; predecessor SJA-01 / SJA-02 completed
 - Goal: `DEV-GOAL-001` (LMMS shared-platform hardening in `Idevance/infra`)
 - Type: `DISCOVERY + ANALYSIS + DESIGN + IMPLEMENTATION (Phase C) + DOCUMENTATION`
-- Status: **In Review** — Phase A–B design candidate (PR #77) and Phase C implementation (PR #78) delivered; independent review and Owner acceptance pending
-- Authorization: **Authorized (Phases A–B, then Phase C)** — Phase C implemented under the explicit Owner dispatch of 2026-12-18 against the Owner-accepted OD-1…OD-8 design; merge/release/deployment remain prohibited
+- Status: **In Review** — Phase C PR #78 merged at `9289d3dae5a3fca2de4674c4a4985e920da37e10`; independent exact-head review PASS; Owner authorized squash merge; explicit Task acceptance remains pending. Design-only PR #77 remains OPEN / Draft.
+- Authorization: **Authorized (Phases A–C; PR #78 merge separately authorized and completed)** — Owner accepted OD-1…OD-8, dispatched Phase C, reviewed the independent PASS result and explicitly authorized squash merge on 2026-12-18. Release/version bump/publication/deployment remain unauthorized.
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Priority: P1 (series context; implementation priority not independently re-ranked)
 - Implementation repository: `Idevance/infra`
 - Documentation authority: `Idevance/dev-ai-om`
-- Execution Links: [infra Draft PR #77](https://github.com/Idevance/infra/pull/77), branch `docs/sja-03-service-jwt-401-recovery-design`, exact head `fb8004af89116a79dbb08d366837b92448b1b012`; [infra Draft PR #78 (Phase C implementation)](https://github.com/Idevance/infra/pull/78), branch `feat/sja-03-service-jwt-401-recovery`, exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`, base `main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`
+- Execution Links: [infra PR #77](https://github.com/Idevance/infra/pull/77) remains OPEN / Draft at design head `fb8004af89116a79dbb08d366837b92448b1b012`; [infra PR #78](https://github.com/Idevance/infra/pull/78) CLOSED / MERGED (squash) from exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`, merge commit `9289d3dae5a3fca2de4674c4a4985e920da37e10`, now infra `main` HEAD.
 - Result Directory: `result/DEV-TASK-070/`
 - Related protocols: [IVP-LMMS-IAM-001](../../../protocol/IVP-LMMS-IAM-001.md), [IVP-LMMS-TOKEN-001](../../../protocol/IVP-LMMS-TOKEN-001.md)
 - Source baseline: `Idevance/infra main@879a267c781fff4a4c4678f64ff36c8047c5b8f1`; `Idevance/dev-ai-om main@470805b9ec3fa28a8470d685e3de8f0a8355b9ec` (2026-12-18)
@@ -77,7 +77,7 @@ The design must prevent a stale request's delayed 401 from invalidating a newer 
 2. [Result archive index](../../result/DEV-TASK-070/README.md).
 3. Documentation-only design candidate in infra [PR #77](https://github.com/Idevance/infra/pull/77), exact head `fb8004af89116a79dbb08d366837b92448b1b012).
 4. Owner decision record OD-1…OD-8 and a separate Phase C authorization before any implementation.
-5. Phase C implementation in infra [PR #78](https://github.com/Idevance/infra/pull/78), exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9` on branch `feat/sja-03-service-jwt-401-recovery` (base `879a267c781fff4a4c4678f64ff36c8047c5b8f1`): recovery primitive, five audited call paths, OD-3 handler-count proof and C-01…C-13 test matrix; Draft, awaiting independent review and Owner acceptance.
+5. Phase C implementation in infra [PR #78](https://github.com/Idevance/infra/pull/78), exact head `cdedbebc44fbd54c10279b2d31d774e19e000dd9` on branch `feat/sja-03-service-jwt-401-recovery` (base `879a267c781fff4a4c4678f64ff36c8047c5b8f1`): recovery primitive, five audited call paths, OD-3 handler-count proof and C-01…C-13 test matrix; squash-merged as `9289d3dae5a3fca2de4674c4a4985e920da37e10` after independent review PASS and Owner merge authorization.
 
 ## 6. Verification baseline
 
@@ -129,7 +129,8 @@ Conditional invalidation / delayed 401; concurrent same-key 401; independent key
 - [x] Evidence pinned to exact source and design commits; no production code or tests changed. — for Phase A–B; Phase C adds implementation evidence under §6/§10.
 - [x] Phase C: repository-wide call-site re-verification performed at the exact implementation base (OD-2); result recorded in §6.
 - [x] Phase C: OD-3 middleware-before-handler handler-count proof delivered with the real auth middleware; C-01…C-13 test matrix implemented and passing locally.
-- [ ] Phase C: independent review of infra PR #78 and Owner acceptance (open — no merge).
+- [x] Phase C: independent exact-head review of infra PR #78 — PASS; merge authorized and completed as `9289d3dae5a3fca2de4674c4a4985e920da37e10`.
+- [ ] Owner acceptance of DEV-TASK-070 as a completed Task (separate from PR merge) remains pending.
 
 ## 8. Dependencies and risks
 
@@ -156,7 +157,8 @@ Conditional invalidation / delayed 401; concurrent same-key 401; independent key
 | 2026-12-18 | Owner | Authorized SJA-03 Phase A–B audit and documentation-only design candidate; implementation not authorized | Project Control Session instruction “go” |
 | 2026-12-18 | Project Control Session | Phase B design candidate committed to infra task branch and submitted as Draft PR #77 | infra commit `fb8004af89116a79dbb08d366837b92448b1b012`; [PR #77](https://github.com/Idevance/infra/pull/77) |
 | 2026-12-18 | Owner | Accepted OD-1…OD-8 as recommended and separately dispatched Phase C implementation to a Rust implementation agent | Owner Phase C dispatch (DEV-TASK-070 implementation authorization prompt, 2026-12-18) |
-| 2026-12-18 | Phase C Implementation Agent | Re-verified baseline/call sites/OD-3 at exact base `879a267c`; implemented recovery primitive + five call paths + C-01…C-13 tests; local logic suite PASS, fmt/clippy clean; pushed branch and opened Draft PR #78 | infra commit `cdedbebc44fbd54c10279b2d31d774e19e000dd9` on `feat/sja-03-service-jwt-401-recovery`; [PR #78](https://github.com/Idevance/infra/pull/78) |
+| 2026-12-18 | Phase C Implementation Agent | Re-verified baseline/call sites/OD-3 at exact base `879a267c`; implemented recovery primitive + five call paths + C-01…C-13 tests; local logic suite PASS, fmt/clippy clean; opened PR #78 | infra head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`; [PR #78](https://github.com/Idevance/infra/pull/78) |
+| 2026-12-18 | Project Control Session | Independent review PASS; Owner authorized squash merge; PR #78 merged and `main` verified at `9289d3dae5a3fca2de4674c4a4985e920da37e10`; explicit Task acceptance not yet recorded | [PR #78](https://github.com/Idevance/infra/pull/78); infra `main@9289d3dae5a3fca2de4674c4a4985e920da37e10` |
 
 ## 11. Status log
 
@@ -165,8 +167,8 @@ Append-only.
 - 2026-12-18: Created as **Proposed / Not Authorized**; SJA-03 remained unstarted pending explicit Owner dispatch.
 - 2026-12-18: **Proposed / Not Authorized → In Progress / Authorized (Phases A–B only)** — Owner instruction “go” authorized the coordinator's stated next step: complete bounded call-site audit and design candidate; implementation remains prohibited.
 - 2026-12-18: **In Progress → In Review** — Phase A audit and Phase B documentation-only candidate delivered; Draft PR #77 opened at exact head `fb8004af89116a79dbb08d366837b92448b1b012`; OD-1…OD-8 and design disposition await Owner.
-- 2026-12-18: **In Review (Phase A–B) → In Review (Phase A–C)** — Owner accepted OD-1…OD-8 and dispatched Phase C; adversarial design review of PR #77 recorded as completed by the dispatch; Phase C implemented and delivered as infra Draft PR #78 (head `cdedbebc44fbd54c10279b2d31d774e19e000dd9`). Independent review of PR #78 and Owner acceptance remain open; no merge performed.
+- 2026-12-18: **In Review (Phase A–B) → In Review (Phase A–C; PR #78 merged)** — Owner accepted OD-1…OD-8 and dispatched Phase C; independent exact-head review PASS; Owner separately authorized squash merge; PR #78 merged as `9289d3dae5a3fca2de4674c4a4985e920da37e10`. Explicit Task acceptance remains pending; PR #77 remains an open Draft design artifact.
 
 ## 12. Completion / closure
 
-Not completed. Phase A–C deliverables are submitted for review: PR #77 (design candidate) and PR #78 (Phase C implementation) both await independent review and Owner acceptance. Merge, release and deployment are separate Owner gates.
+Not completed pending explicit Owner acceptance of DEV-TASK-070. Phase C implementation PR #78 is merged after independent review PASS and explicit merge authorization. PR #77 remains open / Draft as the design artifact. Release, version bump, publication and deployment were not performed.
