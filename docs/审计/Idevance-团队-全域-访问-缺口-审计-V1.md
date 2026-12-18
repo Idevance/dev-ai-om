@@ -41,7 +41,7 @@
 来源：
 - [0038 组织模型](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0038_org_model_phase1.sql)
 - [0040 Product 成员关系](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0040_product_membership.sql)
-- [Product application service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/product.rs)
+- [Product 应用服务](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/product.rs)
 
 ### 2.2 Project 所有权与可见性
 
@@ -55,7 +55,7 @@
 来源：
 - [0001 基线中的 Project Schema](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/migrations/0001_baseline.sql)
 - [Project 可见性 helper](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/support.rs)
-- [Project member application service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_member.rs)
+- [Project 成员应用服务](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/project_member.rs)
 
 ### 2.3 Product Cognition 正式治理
 
@@ -87,10 +87,10 @@
 - 目标策略是所属 Team 中任何 active 人类 Team Member 均可访问，不要求 Project Member，也不要求第二人确认。当前实现未达到该目标。
 
 来源：
-- [KB document API](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/kb_memory_api.rs)
-- [KB document confirmation service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/document.rs)
+- [KB 文档 API](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/kb_memory_api.rs)
+- [KB 文档确认服务](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/document.rs)
 
-### 2.6 KB Memory review
+### 2.6 KB Memory 审核
 
 - `apps/pm-api/src/knowledge_services.rs::k4_review_memory` 要求 `project_id`，并调用要求 Project 可见性的共享 guard。
 - KB service port 将调用方 Tenant、Project 和审计 Actor 绑定在一起。
@@ -100,28 +100,28 @@
 
 来源：
 - [KB/PC service routes 和 K4 review](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/knowledge_services.rs)
-- [KB memory review service](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/memory.rs)
-- [KB service port](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/port.rs)
+- [KB Memory 审核服务](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/memory.rs)
+- [KB 服务端口](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/kb_service/port.rs)
 
 ## 3. 缺口矩阵
 
 | 领域 | 当前源码行为 | 目标策略 | 缺口 |
 |---|---|---|---|
-| Team membership | `core.team_member` 是权威 Team membership；Owner/Member 两种角色 | 两种角色拥有平等的日常协作权限 | 需要小幅策略对齐 |
-| Product read | Product list/profile 将 Team Member 限制为只能访问 Product Member 记录；Team Owner 有更广的列表访问 | 所属 Team 的人类成员可读取该 Team 的所有 Product | 移除 Product Member 作为日常读取门禁 |
-| Product create | 仅 Team Owner 可创建；创建者可指定首位 Product Owner | 任何 active 人类 Team Member 都可创建；创建者成为初始 Product Owner | 简化 Team Owner 独占流程，同时保留生命周期 Owner |
-| Product–Project link | 当前 P4-02 设计要求 Product 侧和 Project 侧写入权限交集 | 共享所属 Team 的任何 active 人类 Team Member 都可创建/撤销同 Team 关联 | 以新规则取代双 Owner 权限交集；保留同 Team 完整性和关联历史 |
-| Project lifecycle | 根据 DR-PA-05，关闭/删除/基本信息变更由关联 Product Owner 控制 | 关闭/删除由 Team Owner 控制；普通名称/描述编辑由任意 Team Member 控制 | 将 Project 生命周期权威转到其所属 Team；Product link 不是授权边 |
-| Project ownership | `core.project` 没有 `team_id`；通过 Project Member 控制可见性 | 一个 owning Team；Team Member 可读取其所有 Project | **缺少 Team→Project 所有关联** |
-| Tenant integrity | Team/Product/Link 关系使用独立单列 FK；Project 已有 `UNIQUE(tenant_id,id)` | 复合 FK 强制 Team/Product/Project/Link 属于同一 Tenant | 增加 Team/Product 复合唯一 key 和复合 FK；先对账现有违规数据 |
-| Project read | 要求 `core.project_member` | 所属 Team membership 即足够 | 替换日常 Project Member 可见性门禁 |
-| PC approval/publication | Human + Project Lead 或 Project Approver | 人类 Team Member；一次确认；允许作者自行确认 | 用所属 Team membership 替换 Project 范围 A3 门禁 |
-| ProjC approval/publication | Human + Project Lead 或 Project Approver | 所属 Project Team 的人类 Team Member；一次确认 | 替换 Project 范围 A3 门禁 |
-| KB Document read | 通过 `project_id` 要求 Project Member | 所属 Team 的人类 Team Member | 需要 Team 所有权和可见性路径 |
-| KB Document confirmation | Interactive human + Project Member + writable Project | 人类 Team Member；一次确认；允许作者确认 | 替换 Project Member 门禁；保留人类和生命周期检查 |
-| KB Memory review | Human + Project 可见 route + CAS | 人类 Team Member；一次确认；允许作者确认 | 替换 route Project visibility 门禁；保留 CAS |
-| Agent/Service | 显式 Project/client auth 和 capability gates | 继续显式绑定 Project；不得继承 Team 全域权限 | 保留并测试隔离 |
-| Tenant/Team isolation | 领域行上有 Tenant 检查；存在 Team membership | Tenant 和 owning-Team 边界 | 增加一致的 Team 所有权检查 |
+| Team 成员关系 | `core.team_member` 是权威 Team membership；Owner/Member 两种角色 | 两种角色拥有平等的日常协作权限 | 需要小幅策略对齐 |
+| Product 读取 | Product list/profile 将 Team Member 限制为只能访问 Product Member 记录；Team Owner 有更广的列表访问 | 所属 Team 的人类成员可读取该 Team 的所有 Product | 移除 Product Member 作为日常读取门禁 |
+| Product 创建 | 仅 Team Owner 可创建；创建者可指定首位 Product Owner | 任何 active 人类 Team Member 都可创建；创建者成为初始 Product Owner | 简化 Team Owner 独占流程，同时保留生命周期 Owner |
+| Product–Project 关联 | 当前 P4-02 设计要求 Product 侧和 Project 侧写入权限交集 | 共享所属 Team 的任何 active 人类 Team Member 都可创建/撤销同 Team 关联 | 以新规则取代双 Owner 权限交集；保留同 Team 完整性和关联历史 |
+| Project 生命周期 | 根据 DR-PA-05，关闭/删除/基本信息变更由关联 Product Owner 控制 | 关闭/删除由 Team Owner 控制；普通名称/描述编辑由任意 Team Member 控制 | 将 Project 生命周期权威转到其所属 Team；Product link 不是授权边 |
+| Project 所有权 | `core.project` 没有 `team_id`；通过 Project Member 控制可见性 | 一个 owning Team；Team Member 可读取其所有 Project | **缺少 Team→Project 所有关联** |
+| Tenant 完整性 | Team/Product/Link 关系使用独立单列 FK；Project 已有 `UNIQUE(tenant_id,id)` | 复合 FK 强制 Team/Product/Project/Link 属于同一 Tenant | 增加 Team/Product 复合唯一 key 和复合 FK；先对账现有违规数据 |
+| Project 读取 | 要求 `core.project_member` | 所属 Team membership 即足够 | 替换日常 Project Member 可见性门禁 |
+| PC 审批/发布 | Human + Project Lead 或 Project Approver | 人类 Team Member；一次确认；允许作者自行确认 | 用所属 Team membership 替换 Project 范围 A3 门禁 |
+| ProjC 审批/发布 | Human + Project Lead 或 Project Approver | 所属 Project Team 的人类 Team Member；一次确认 | 替换 Project 范围 A3 门禁 |
+| KB Document 读取 | 通过 `project_id` 要求 Project Member | 所属 Team 的人类 Team Member | 需要 Team 所有权和可见性路径 |
+| KB Document 确认 | Interactive human + Project Member + writable Project | 人类 Team Member；一次确认；允许作者确认 | 替换 Project Member 门禁；保留人类和生命周期检查 |
+| KB Memory 审核 | Human + Project 可见 route + CAS | 人类 Team Member；一次确认；允许作者确认 | 替换 route Project visibility 门禁；保留 CAS |
+| Agent/Service 主体 | 显式 Project/client auth 和 capability gates | 继续显式绑定 Project；不得继承 Team 全域权限 | 保留并测试隔离 |
+| Tenant/Team 隔离 | 领域行上有 Tenant 检查；存在 Team membership | Tenant 和 owning-Team 边界 | 增加一致的 Team 所有权检查 |
 
 ## 4. 推荐的目标访问模型
 
