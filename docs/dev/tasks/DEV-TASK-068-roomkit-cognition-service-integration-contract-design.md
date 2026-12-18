@@ -251,3 +251,13 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 - Unexpected ownership-handle loss is distinct: the failed Writer cannot fabricate a quiescence record. Recovery then remains blocked until prior-process termination is independently proven. Missing/torn/stale/mismatched/non-terminal/inconsistent records, PID, timeout, ordinary journal identity and token reacquisition alone are insufficient.
 - Candidate V0.5 updated from blob `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704` to `6a3848e66b44ac17bcbc4c4048c1a73f04c90cd7` (commit `e664c4e7bb4a1bd0a5f03966b38e69681429d065`). Independent review request updated to target the exact new blob and adds mandatory crash-boundary, proof-integrity and post-release side-effect questions.
 - This amendment is documentation-only. It does not change Owner V1 scope, product topology, CUT Protocol V1, source baseline or implementation authorization. DEV-TASK-068 remains **In Review**; V0.5 remains **DRAFT pending independent re-review and Owner acceptance**. No source/tests, database/schema, API/MCP, deployment, implementation PR, merge or Task closure was performed.
+
+
+## 19. Owner-directed R1 simplification — 2026-12-18
+
+- The Owner determined that the V0.5 R1 ownership proof had become unnecessarily complex for the confirmed V1 single-Writer model.
+- Current R1 contract: one OS-managed exclusive lock per product directory, held for the Writer process lifetime. A second Writer must fail to acquire the lock and refuse to write. Orderly shutdown stops accepting new requests, waits for the current operation and its required journal completion evidence to become durable, then releases the lock. After process crash, the OS releases the lock; a replacement acquires it before journal recovery. If a running Writer unexpectedly loses lock ownership, it must stop and exit before recovery proceeds.
+- Remove from current V1 requirements: WriterQuiesced journal record, shutdown-finalization guard, Writer-generation terminality, final sequence binding and completion watermark. These are not implementation or review requirements.
+- R2 move two-path before/after-state requirements remain unchanged.
+- The prior §18 quiescence-proof amendment remains in the append-only history but is superseded by this section. The current candidate is 9540faf26009915649afd211cd3061dc45baf76d; the independent review request must target this exact blob and review only the simplified R1 plus retained R2 rules.
+- Status remains **In Review**. This documentation update does not grant implementation authorization or constitute Owner acceptance; independent re-review is still required.
