@@ -71,7 +71,7 @@ ProjC 来源接入幂等性与验证
 | G2-W — Windows 客户端 | smark-window-runner | 基于已冻结契约实现 SEM 注册、会话和数据通道客户端；按照获批的传输方式修正文档中过时的 WSS 描述；保留 Windows Job Object 与服务/会话差异 | G0/G1 已完成；Windows 传输和身份决策已获批准 | 精确 HEAD 的 CI；协议测试夹具测试；注册/撤销测试；心跳、分发、回执、进程 started/exited/uncertain 测试；真实 Windows 主机证据；文档与契约一致 | 互操作和 AI-PM 真实 Run |
 | G3 — 跨平台互操作 | SEM + 两个 Runner 仓库负责人 | 证明两个平台能够基于同一份冻结契约和测试夹具实现互操作 | G2-L 和 G2-W 已在精确提交上获接受 | 跨平台矩阵、重放/序列/围栏测试、重连/离线恢复、重复回执行为和平台专项资格验证 | AI-PM 真实 Run |
 | G4 — AI-PM 真实 Run | ai-pm | 将经过认证的 SEM/Runner 事件与服务端持有的 Run/Task/revision 绑定进行对账；验证真实进程生命周期和故障恢复 | G3 已完成；AI-PM 适配器契约和测试环境已获授权 | 真实主机端到端测试（不使用模拟执行器）；覆盖 start/exit/uncertain、重试、迟到/重复事件、围栏、取消/终止、对账和审计证据 | Delivery/Acceptance 验证 |
-| G5 — Delivery/Review/Acceptance | ai-pm | 证明执行完成、交付提交、评审和人工验收彼此独立且关联正确 | G4 已获接受 | 端到端记录和测试，证明状态转换彼此独立、证据关联正确、仅允许人工验收，且进程退出不会自动触发验收 | 认知接入 |
+| G5 — 交付/评审/验收 | ai-pm | 证明执行完成、交付提交、评审和人工验收彼此独立且关联正确 | G4 已获接受 | 端到端记录和测试，证明状态转换彼此独立、证据关联正确、仅允许人工验收，且进程退出不会自动触发验收 | 认知接入 |
 | G6-A — 证据传输扩展 | SEM + Runner + ai-pm | 仅当产品确实需要传输当前进程观测/回执之外的 Runner 产出内容时，才增加受限的测试/制品证据传输 | G0 线协议已冻结；明确的证据类别、大小限制、存储/获取责任和威胁模型均已获批准 | 带版本的信封、完整性/真实性声明、摘要验证、获取/保留策略、跨平台测试夹具和对抗性测试 | 仅影响测试/制品证据接入 |
 | G6-B — PC 可追溯性 | ai-pm PC | 若验证声明确有需要，则为现有 `test_result` 关联增加不可变的 Run/Delivery/attempt/verifier-definition/environment 引用 | G4/G5 证据模型稳定；已重新审计当前精确 PC schema/API | 迁移/API 契约、修订版固定语义、验证器身份/版本、环境快照身份、负向测试和兼容性策略 | PC 验证关联 |
 | G7 — ProjC 接入安全 | ai-pm ProjC | 为来源注册增加事务性自然键幂等机制，并明确设计 Runner 来源的 source/proposal 契约 | Runner 来源身份和证据信封已冻结；G4 已获接受；当前 ProjC schema 已重新审计 | 唯一/事务性来源接入身份；重试/并发测试；分别修改 source_kind/origin_kind 允许列表；审计/来源链；不得直接发布 | ProjC 试点 |
@@ -82,11 +82,11 @@ ProjC 来源接入幂等性与验证
 
 以下阻塞项来自 2026-12-07 第二轮独立评审记录。任何工作批次启动前，都必须依据仓库实时 HEAD 重新核验。
 
-1. **SEM PR #28 仍为草稿，合并前必须完成 R3 独立评审。** SEM PR #24 Data Channel V1 同样为草稿；R1 PR #25 和跨仓库 G1 PR #26 仍受评审门禁约束。
+1. **SEM PR #28 仍为草稿，合并前必须完成 R3 独立评审。** SEM PR #24 的 Data Channel V1 同样为草稿；R1 PR #25 和跨仓库 G1 PR #26 仍受评审门禁约束。
 2. **SEM 身份生命周期尚未关闭。** PR #33（撤销/重新注册设计）仍为草稿，并依赖单独的新一轮评审和 Owner 决策。
-3. **Data Channel 契约尚未冻结。** 当前 V1 覆盖绑定身份的会话、心跳/资源报告、拉取/长轮询分发、回执、进程观测和释放指令；不定义任意测试/制品传输，也不定义由 Runner 签名的证据信封。
-4. **不得夸大传输安全能力。** SEM internal-http 使用明文，不构成传输安全。经过签名的 SEM 回执也不能证明主机观测属实。
-5. 在受审计快照中，**两个 Runner 主线均不包含 SEM Data Channel 客户端**。
+3. **数据通道（Data Channel）契约尚未冻结。** 当前 V1 覆盖绑定身份的会话、心跳/资源报告、拉取/长轮询分发、回执、进程观测和释放指令；不定义任意测试/制品传输，也不定义由 Runner 签名的证据信封。
+4. **不得夸大传输安全能力。** SEM 的 `internal-http` 使用明文，不构成传输安全。经过签名的 SEM 回执也不能证明主机观测属实。
+5. 在受审计快照中，**两个 Runner 主线均不包含 SEM 数据通道客户端**。
 6. **Windows 传输文档存在不一致。** 其 README 描述 WSS，而较新的 SEM V1 方向是 HTTP/可替换传输。不得依据过时文档选择或实现传输方式；必须以冻结后的 SEM 契约为准进行对齐。
 7. **AI-PM 真实 Run 闭环尚未得到证明。** 受审计的 S05 端到端测试使用模拟执行器。真实进程生命周期、重试、迟到事件以及 Delivery/Review/Acceptance 仍需要真实集成证据。
 8. **ProjC 来源接入在数据库边界上不具备重试幂等性。** `projc.register_source` 缺少自然键唯一性约束/事务性接入台账；证据标识唯一性无法解决来源注册重复问题。
@@ -208,7 +208,7 @@ DEV-TASK-023 已提出，等待 SEM Owner 明确授权/分配实施人员。G0/G
 
 ## SEM R3 新一轮独立评审结果 — 2026-12-08
 
-上文此前的 R3 评审快照属于历史记录；对于 R3 并发发现，应以以下文件中的最新精确 HEAD 复审补充记录为准： [SEM Data Channel V1 R3 独立源码评审](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
+上文此前的 R3 评审快照属于历史记录；对于 R3 并发发现，应以以下文件中的最新精确 HEAD 复审补充记录为准：[SEM Data Channel V1 R3 独立源码评审](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md)。
 
 - SEM PR #28 精确 HEAD： `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`; PR 仍为开放/草稿/未合并状态。
 - 精确 HEAD 的 CI 运行 `47859635196`: 成功.
@@ -251,7 +251,7 @@ DEV-TASK-023 已提出，等待 SEM Owner 明确授权/分配实施人员。G0/G
 
 ## 实时刷新 — 2026-12-09
 
-2026-12-09 的完整刷新记录见 [Ledger §12](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md) ；逐项发现的对账记录见 [DEV-TASK-022 评审发现对账与 Owner 决策登记册](DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md). 门禁层面的变化：
+2026-12-09 的完整刷新记录见[实时证据台账 §12](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md)；逐项发现的对账记录见[DEV-TASK-022 评审发现对账与 Owner 决策登记册](DEV-TASK-022-REVIEW-RECONCILIATION-AND-OWNER-DECISIONS-2026-12-09.md)。门禁层面的变化：
 
 - 四个默认分支均已刷新（ai-pm `1e85c77d`、sem `73e64369`、linux-runner `59380b34`、window-runner 未变化）；相关仓库已重命名并归入 Idevance 组织。
 - **G0** — 仍受阻。身份子领域有所进展（IDL-OD-08 已决策；PR #34 双向密钥轮换已合并；撤销设计 PR #33 R6 和实现 PR #35 仍为草稿，但 CI 已核验通过），但 R6 评审按负责人指示由同一执行者完成，明确不属于独立评审；R3-X-01 和撤销路径静默期降级仍未解决。§18.6/§20.2 的 gate-1 要求现已明确要求独立的身份生命周期安全评审。
