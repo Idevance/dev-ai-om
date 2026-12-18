@@ -27,8 +27,8 @@ Owner 于 2026-12-17/18 登记（Project Control Session）的 service JWT 后�
 | Item | 内容 | 状态 |
 |---|---|---|
 | SJA-01 | `ServiceJwtCache` 冷启动 singleflight（消除并发重复 Mint） | **已完成**：[infra PR #75](https://github.com/Idevance/infra/pull/75) squash 合并 `main` 为 `e57c3530`（2026-12-17），PR head `fd8f8192`，5/5 CI 通过；发布门槛：含新增公开变体 `ServiceJwtError::TokenServiceUnavailableMessage` 的下一次 `digua_common_jwt` 发布必须为 **2.0.0 Major** 并附迁移说明，不得按 1.x 发布 |
-| SJA-02 | 后台续签正式接入（Background Service JWT Renewal Integration，P1） | [DEV-TASK-069](../tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md) In Progress — Phase A 审计完成（`result/DEV-TASK-069/`）；Phase B 设计与 Phases C–D 待 Owner 分步授权 |
-| SJA-03 | HTTP 401 一次性恢复 | 未启动 |
+| SJA-02 | 后台续签正式接入（Background Service JWT Renewal Integration，P1） | [DEV-TASK-069](../tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md) **Completed** — infra PR #76 squash-merged `879a267c`; DEV-REVIEW-069 exact-head PASS; Owner accepted 2026-12-18; no release/version bump/deployment |
+| SJA-03 | HTTP 401 一次性恢复 | [DEV-TASK-070](../tasks/DEV-TASK-070-sja-03-service-jwt-401-one-time-recovery.md) **In Review / Authorized (Phases A–B only)** — [infra Draft PR #77](https://github.com/Idevance/infra/pull/77), conditional invalidation + exact 401-only one-time replay design candidate; Owner OD-1…OD-8 pending; implementation not authorized |
 | SJA-04 | Bootstrap 凭证轮换 | 未启动 |
 | SJA-05 | JWT Provider 抽象 | 未启动 |
 | SJA-06 | HTTP Client 集成 | 未启动 |
