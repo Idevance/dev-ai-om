@@ -261,3 +261,12 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 - R2 move two-path before/after-state requirements remain unchanged.
 - The prior §18 quiescence-proof amendment remains in the append-only history but is superseded by this section. The current candidate is 9540faf26009915649afd211cd3061dc45baf76d; the independent review request must target this exact blob and review only the simplified R1 plus retained R2 rules.
 - Status remains **In Review**. This documentation update does not grant implementation authorization or constitute Owner acceptance; independent re-review is still required.
+
+
+## 20. V0.5 independent R1/R2 re-review — 2026-12-18
+
+- Independent re-review DEV-REVIEW-068-V0.5-R1/R2-IND-RE of exact candidate blob `9540faf26009915649afd211cd3061dc45baf76d` (HEAD `c0bab94f476ea059d59183973d5abbe8d68caf6b`): **PASS WITH CONDITIONS** — the Owner-directed R1 simplification (one process-lifetime OS exclusive lock plus orderly drain) is faithfully executed and achievable with real OS primitives; R2 move two-path recovery is correctly retained and consistent with IV-COG-REWRITE-001 §16.1.2–§16.1.3; no BLOCKER and no MAJOR findings.
+- Findings: F-1/F-2/F-3 (MINOR documentation precision) and observations O-1/O-2 (no change required; not applied). Fixes applied by the executor session as documentation-precision-only changes (no mechanism, scope, protocol or Owner-decision change): fix commit `17fa451` on the pre-rename path, re-landed byte-identical (candidate blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`) as commit `b3651f19` at the renamed path docs/认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md after the 2026-12-18 translation wave renamed docs/cognition/ on origin/main.
+- Targeted re-review by the same independent reviewer: F-1/F-2/F-3 all RESOLVED; no new problems (one non-blocking N-1 forward link resolved by archiving the full report at the linked path); final verdict for blob `f99cdfe6` = **PASS** (conditions discharged).
+- Full report: [DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md).
+- Status: V0.5 remains **DRAFT pending Owner acceptance**; DEV-TASK-068 remains **In Review**. This re-review does not authorize implementation, database/schema, API/MCP, deployment, CUT Protocol V1 freeze, implementation PR, merge or Task closure.
