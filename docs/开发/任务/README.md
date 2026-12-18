@@ -63,7 +63,7 @@ This convention is specific to `dev-ai-om`; implementation repositories are not 
 
 ## Operational status board
 
-See [Task Status Board](状态-BOARD.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.
+See [Task Status Board](状态-看板.md) for the current active queue, blocked work, dispatch gates and recent completions. Individual Task files remain the canonical status authority.
 
 ## Task Register
 
