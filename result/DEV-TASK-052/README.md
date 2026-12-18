@@ -1,6 +1,6 @@
 # DEV-TASK-052 — Execution Evidence
 
-- Task: [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../../docs/dev/tasks/DEV-TASK-052-window-runner-workspace-rollback-safety.md)
+- Task: [DEV-TASK-052 — Windows Runner Workspace Path and Rollback Safety](../../result/开发/任务/DEV-TASK-052-window-运行器-工作区-rollback-safety.md)
 - Status: **In Review · Authorized**
 - Date: 2026-12-11
 - Target repository: [Idevance/window-runner](https://github.com/Idevance/window-runner)

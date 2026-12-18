@@ -1,6 +1,6 @@
 # Task Result Archive
 
-This directory stores durable execution outputs and evidence for Tasks defined in `docs/dev/tasks/`.
+This directory stores durable execution outputs and evidence for Tasks defined in `result/开发/任务/`.
 
 ## Layout
 
@@ -20,7 +20,7 @@ Use only the artifacts that are relevant; do not create empty placeholder files.
 
 ## Archive rules
 
-- Keep Task contracts, lifecycle status and authorization records in `docs/dev/tasks/`; this directory is for results and evidence, not Task definitions.
+- Keep Task contracts, lifecycle status and authorization records in `result/开发/任务/`; this directory is for results and evidence, not Task definitions.
 - Store substantial implementation reports, independent reviews/audits, test reports, validation evidence and investigation deliverables here. Task files should link to them and retain only concise conclusions and acceptance mapping.
 - Executor writes require explicit path-specific authorization in the Task handoff. Otherwise the Project Control Session / designated documentation maintainer reviews and archives submissions.
 - Never commit secrets, credentials, personal data, unredacted sensitive logs, caches, build output or unrelated temporary files.

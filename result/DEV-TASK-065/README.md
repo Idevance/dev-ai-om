@@ -1,6 +1,6 @@
 # DEV-TASK-065 Result Archive
 
-- Task: [DEV-TASK-065 — SEM Runner Dispatch First-Mile (D-1) Design and Independent Review](../../docs/dev/tasks/DEV-TASK-065-sem-runner-dispatch-first-mile-design.md)
+- Task: [DEV-TASK-065 — SEM Runner Dispatch First-Mile (D-1) Design and Independent Review](../../result/开发/任务/DEV-TASK-065-sem-运行器-dispatch-首个-mile-设计.md)
 - Created: 2026-12-15
 - Status: Design report delivered; independent review and Owner decisions pending.
 - Source provenance:

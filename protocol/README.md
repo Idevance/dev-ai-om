@@ -21,7 +21,7 @@ Every independently running program that communicates with another program must 
 - [SEM-RUNNER-SURVEY-2026-12-15](SEM-RUNNER-SURVEY-2026-12-15.md) — three-repo current-state survey with exact-commit evidence.
 - [SEM-RUNNER-TRANSPORT-DECISION-2026-12-15](SEM-RUNNER-TRANSPORT-DECISION-2026-12-15.md) — HTTP long-poll vs WSS decision record (ratifies owner Scheme A, 2026-12-05).
 - [SEM-RUNNER-STATE-MACHINES](SEM-RUNNER-STATE-MACHINES.md) — identity/session/delivery/execution state machines and SEM ↔ AI-PM state mapping.
-- [Execution Boundary: SEM, Runner, Harness and MCP](../docs/cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md) — owner-confirmed taskId-only bootstrap; Runner launches/supervises, Harness retrieves Task through idevance-mcp; OpenCode is first target.
+- [Execution Boundary: SEM, Runner, Harness and MCP](../result/认知/执行-边界-SEM-运行器-执行框架-MCP.md) — owner-confirmed taskId-only bootstrap; Runner launches/supervises, Harness retrieves Task through idevance-mcp; OpenCode is first target.
 - [SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15](SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) — read-only audit of standalone Idevance/mcp design status, legacy AI-PM /mcp Task/Run tools, taskId/project scope and Harness identity gaps.
 - [SEM-RUNNER-ERROR-CODES](SEM-RUNNER-ERROR-CODES.md) — consolidated error-code table for both Runner channels.
 - [SEM-RUNNER-CONFORMANCE-TESTS](SEM-RUNNER-CONFORMANCE-TESTS.md) — 32-scenario cross-platform conformance specification.

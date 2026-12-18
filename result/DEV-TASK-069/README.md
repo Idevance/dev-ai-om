@@ -1,6 +1,6 @@
 # result/DEV-TASK-069 — SJA-02 Background Service JWT Renewal Integration
 
-Task record: [docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md](../../docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md). This directory archives durable Task evidence. Files are added here only by the phases the Task's authorization permits.
+Task record: [result/开发/任务/DEV-TASK-069-sja-02-background-服务-jwt-renewal.md](../../result/开发/任务/DEV-TASK-069-sja-02-background-服务-jwt-renewal.md). This directory archives durable Task evidence. Files are added here only by the phases the Task's authorization permits.
 
 | Artifact | Purpose | Created | Provenance | Verification status |
 |---|---|---|---|---|
@@ -9,4 +9,4 @@ Task record: [docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.
 | [phase-a-evidence/harness_main.rs](phase-a-evidence/harness_main.rs) | The 9 executable-evidence tests A1–A9 mapped to observations O-1…O-9 and acceptance scenarios T-2/T-3/T-4/T-5/T-6/T-8/T-9 | 2026-12-18 | Copy of the scratch crate's `src/main.rs`; library exercised only via its public API against the pinned checkout | 9 passed / 0 failed, 4 consecutive rounds, ~1.93 s per round |
 | [phase-a-evidence/RUN-LOG-2026-12-18.md](phase-a-evidence/RUN-LOG-2026-12-18.md) | Raw run record, including the two initial failures that became findings N-1 and N-2 | 2026-12-18 | Console output captured 2026-12-18 on the Windows host | Reproducible from the harness sources |
 
-Related central material: SJA-01 spec (`Idevance/infra docs/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` @ `e57c3530`); Protocol `IVP-LMMS-TOKEN-001`. No secrets, credentials, tokens or bootstrap values are recorded in this directory; the harness uses the repository's public test fixture key and a local mock origin only.
+Related central material: SJA-01 spec (`Idevance/infra result/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` @ `e57c3530`); Protocol `IVP-LMMS-TOKEN-001`. No secrets, credentials, tokens or bootstrap values are recorded in this directory; the harness uses the repository's public test fixture key and a local mock origin only.
