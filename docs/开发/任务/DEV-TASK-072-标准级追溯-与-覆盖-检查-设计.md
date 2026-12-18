@@ -121,12 +121,14 @@
 |---|---|---|---|
 | 2026-12-18 | Project Control Session | 在 `d4e31a9b` 上完成既有设计与既往审计的对照，确认判据级追溯、机械覆盖检查和按编号查影响三项没有规定 | 讨论会话记录；源基线 `d4e31a9b` |
 | 2026-12-18 | Project Control Session | 交付设计候选稿 V1，状态 Proposed | 见 Execution Links |
+| 2026-12-18 | Project Control Session | 发起独立设计评审 DEV-REVIEW-072，目标为候选稿 blob `8216aa5e` | [评审请求](../评审/DEV-REVIEW-072-标准级追溯-与-覆盖-检查-设计-独立-评审-请求-2026-12-18.md) |
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-18: Created as **In Review / Authorized（仅起草与登记）**。候选稿随本记录一并交付。作者自查认为 A1 至 A5 与 A8 已满足，这不是独立评审的结论；A6、A7 待独立评审与 Owner 裁决。授权来源见 §9。
+- 2026-12-18: 发起独立设计评审 DEV-REVIEW-072，目标为候选稿 blob `8216aa5e`。Status 与 Authorization 不变。
 
 ## 12. Completion / closure
 
