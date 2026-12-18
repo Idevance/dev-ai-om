@@ -128,7 +128,11 @@ Before implementation is authorized, the Owner must accept a detailed design tha
 - Consumer credential reload/adoption and no-plaintext logging guarantees.
 - Old/new overlap, retirement, failure and rollback semantics.
 - Exact 401 trigger matrix and bounded retry/backoff behavior.
-- Tests for concurrency, duplicate operation IDs, lost response, partial publish, consumer restart, stale secret version, rejected new credential, and break-glass recovery.
+- A mandatory Phase C automated test suite covering concurrency, duplicate operation IDs, lost response, partial publish, consumer restart, stale secret version, rejected new credential, overlap/retirement and break-glass recovery.
+- Stateful Fake Token Service tests must prove operation-ID replay, rotation count, response-loss recovery, concurrent requests and controller restart behavior; a success-only in-memory Mock is not sufficient.
+- Where idempotency relies on durable database state/transactions, an ephemeral-database integration test is required; an in-memory Fake alone cannot establish persistence guarantees.
+- Phase C tests must run in CI and pass before review/implementation acceptance; test definitions or mocked success responses are not evidence of execution.
+- Real-environment integration checks (workload identity, secret-manager permissions/delivery, actual Token Service integration, process-level consumer adoption/reload and successful mint) may be deferred until after test-server deployment, but are mandatory before automatic-rotation activation.
 - Explicit protocol updates / registration if any cross-process contract changes.
 - A rollout plan restricted to the two in-repository consumers, with no release/deployment performed until separately authorized.
 
@@ -150,38 +154,60 @@ Until these decisions and platform capability evidence are resolved, Phase B rem
 
 
 
-## 10. Owner-approved staged test-server rollout policy (2026-12-18)
+## 10. Owner-approved staged testing and test-server rollout policy (2026-12-18)
 
-The Owner agreed to the following rollout sequencing for the future Phase C implementation:
+The Owner agreed that real-environment SJA-04 rotation verification may be deferred until after test-server deployment. This does **not** defer Phase C automated tests that can be reliably exercised with Mock/Fake components.
 
-1. Complete implementation, code review and required CI first.
-2. Deploy the resulting build to the **test server** before completing the dedicated automatic-rotation test campaign.
-3. Defer the dedicated SJA-04 rotation tests to a later, separately scheduled test step; record the deferral explicitly rather than treating those tests as passed.
-4. Until the deferred tests pass and the Owner separately approves activation, automatic credential rotation must remain **disabled / fail-closed** on the test server. Deployment alone is not permission to rotate credentials.
-5. Use test-only identities and credentials. No production credential, production service, or production deployment is in scope.
+### Phase C — implementation, deterministic tests, review and CI
 
-This is a sequencing exception for the dedicated SJA-04 automatic-rotation test campaign only. It does **not** waive implementation CI, code review, deployment safety checks, basic startup/health verification, or the requirement to validate that the feature is disabled by default. It does not authorize a production deployment or live credential rotation.
+The following tests are mandatory in Phase C and required CI:
+
+1. Trigger classification: exact Bootstrap-mint 401 may trigger rotation; 403, 429, 5xx and transport errors must not.
+2. Concurrency and idempotency: concurrent requests for one owner and duplicate operation IDs converge on one durable operation.
+3. Lost response: Token Service commits rotation but response is lost; retry and controller restart recover the same operation result, without a second rotation.
+4. Partial publication: rotation succeeds but secret-manager publication fails; state/reconciliation remains observable and fail-closed.
+5. Consumer adoption: Fake secret provider/version source proves the consumer switches versions, remints successfully, and does not keep using stale credentials.
+6. Rejected replacement: a rejected new credential stops bounded automation and alerts; no infinite rotate loop.
+7. Consumer/controller restart at intermediate states, overlap/retirement, and break-glass recovery.
+
+**Test-double requirements:** use a stateful Fake Token Service that records operation IDs, state, rotation count and credential versions, and can inject concurrency, response loss and restarts. A Mock that simply returns success is insufficient to prove idempotency. Where correctness depends on durable database state or transaction semantics, add an integration test using an ephemeral test database; do not infer persistence correctness from an in-memory Fake.
+
+All Phase C tests must actually execute and pass in CI. No test may be marked passed merely because its scenario is specified or its dependencies are mocked. No live credentials or production services are needed for this automated test layer.
+
+### Phase D — test-server deployment with rotation disabled
+
+- Complete implementation, code review and required CI first.
+- Deploy to the test server with automatic rotation disabled by default / fail-closed.
+- Verify basic startup/health, configuration loading and disabled-by-default behavior.
+- Use test-only identities and credentials. No production credential, production service or production deployment is in scope.
+
+### Phase E — deferred real-environment integration verification
+
+These checks may be deferred until after Phase D, but are mandatory before automatic rotation is enabled:
+
+- Real control-plane/workload identity authentication and owner-scoped authorization.
+- Real secret-manager permissions, version publication, access isolation, audit and delivery.
+- Real Token Service rotation integration and durable idempotent operation-result behavior.
+- Actual consumer process adoption/reload of the published credential and successful Service-JWT mint using the replacement.
+- Operational reconciliation, alerting and break-glass recovery in the test environment.
+
+Mock/Fake tests cannot prove the real identity provider, secret-manager IAM, deployment wiring, or actual process-level credential delivery/reload. Phase E items must be recorded as **NOT RUN / DEFERRED** until executed; Phase C mocks do not satisfy them.
+
+### Phase F — separately approved test-server activation
+
+Enable automatic rotation on the test server only after Phase C CI and Phase E real-environment verification pass, and the Owner separately approves activation. Deployment alone is not permission to rotate credentials.
+
+Production deployment and production activation each require separate authorization.
 
 ### Updated phase sequence
 
 - Phase B: design candidate and Owner decisions.
-- Phase C: implementation, tests, review and CI; automatic rotation remains disabled by default.
+- Phase C: implementation + mandatory Mock/Fake and ephemeral-database tests + code review/CI; automatic rotation remains disabled by default.
 - Phase D: test-server deployment with automatic rotation disabled.
-- Phase E: deferred dedicated SJA-04 rotation tests, including idempotency, lost-response, partial publication, adoption, overlap and break-glass cases.
-- Phase F: enable automatic rotation on the test server only after Phase E passes and the Owner explicitly approves activation.
+- Phase E: deferred real-environment integration verification, mandatory before activation.
+- Phase F: test-server activation only after Phase C and Phase E pass and the Owner explicitly approves.
 - Production rollout remains a separate authorization gate.
 
 ### Execution log
 
-- 2026-12-18: Owner agreed to deploy to the test server before the dedicated SJA-04 rotation test campaign, with those tests deferred. The safeguards above define the boundary of that sequencing decision.
-
-## 11. Explicit stop conditions
-
-Stop and return to the Owner before implementation if the design requires:
-- a new protocol, endpoint, grant, role, workload identity or secret-manager integration;
-- a change to JWT claims, audience, TTL, Service-JWT mint semantics or existing authorization meaning;
-- secret material to be persisted outside an approved secret manager / encrypted operation-result store;
-- migration of external consumers or SJA-05/06/07 work;
-- any production/shared environment credential operation, rotation, revocation, deployment or restart.
-
-No source code, tests, OpenAPI, protocol record, database schema, credentials, secrets, branches or deployments in `Idevance/infra` are changed by this Phase B design candidate.
+- 2026-12-18: Owner approved the distinction between mandatory Phase C Mock/Fake automated testing and deferred Phase E real-environment integration verification; documentation update only. No implementation, test execution, credential operation or deployment was authorized.
