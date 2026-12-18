@@ -23,8 +23,8 @@ Follow central Idevance/dev-ai-om/AGENTS.md and Cognition Loading Policy. Read e
 5. Exact source baseline congition@ade66d5584856921bcddedcc451f46615bea211a.
 6. Central Cognition architecture, KB V1, PC V1 candidate, ProjC governance baseline and CUT Protocol V1.
 7. DEV-TASK-068 and the Owner V0.5 scope amendment.
-8. All fixer-side amendment/revision verification records, including the R1/R2 follow-up verification (claims to check, not independent evidence).
-9. Exact V0.5 candidate blob `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704` and author self-review.
+8. All fixer-side amendment/revision verification records, including the R1/R2 follow-up and R1 orderly-quiescence-proof verification records (claims to check, not independent evidence).
+9. Exact V0.5 candidate blob `6a3848e66b44ac17bcbc4c4048c1a73f04c90cd7` and author self-review.
 
 Record exact revisions read. Disclose unavailable evidence and reduce the verdict accordingly.
 
