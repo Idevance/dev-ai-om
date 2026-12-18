@@ -124,6 +124,8 @@
 | 2026-12-18 | Project Control Session | 发起独立设计评审 DEV-REVIEW-072，目标为候选稿 blob `8216aa5e` | [评审请求](../评审/DEV-REVIEW-072-标准级追溯-与-覆盖-检查-设计-独立-评审-请求-2026-12-18.md) |
 | 2026-12-18 | 独立评审者，未参与写作的全新上下文，只读 | 第一轮独立设计评审完成：PASS WITH CONDITIONS，发现 F-01 至 F-09（P2 两条，P3 七条），无 P1；出处核验与过度设计评估通过 | [评审报告原样归档](../../../result/DEV-TASK-072/DEV-REVIEW-072-独立-设计-评审-结果-2026-12-18.md) |
 | 2026-12-18 | Project Control Session | 按 F-01 至 F-09 修订候选稿，修订后 blob `3c246345` | [评审结果记录](../评审/DEV-REVIEW-072-标准级追溯-与-覆盖-检查-设计-独立-评审-结果-2026-12-18.md) |
+| 2026-12-18 | 独立评审者，同一位，只读 | 定向复核修订版 blob `3c246345`：F-01、F-02 与 F-04 至 F-09 关闭；F-03 两处残留、新发现 NEW-1（P3），结论 REVISE（窄域） | [定向复核报告](../../../result/DEV-TASK-072/DEV-REVIEW-072-定向-复核-结果-2026-12-18.md) |
+| 2026-12-18 | Project Control Session | 处置 F-03 残留与 NEW-1，修订后 blob `54e84b91` | [评审结果记录](../评审/DEV-REVIEW-072-标准级追溯-与-覆盖-检查-设计-独立-评审-结果-2026-12-18.md) |
 
 ## 11. Status log
 
@@ -132,6 +134,7 @@ Append-only.
 - 2026-12-18: Created as **In Review / Authorized（仅起草与登记）**。候选稿随本记录一并交付。作者自查认为 A1 至 A5 与 A8 已满足，这不是独立评审的结论；A6、A7 待独立评审与 Owner 裁决。授权来源见 §9。
 - 2026-12-18: 发起独立设计评审 DEV-REVIEW-072，目标为候选稿 blob `8216aa5e`。Status 与 Authorization 不变。
 - 2026-12-18: 独立设计评审第一轮结论 PASS WITH CONDITIONS（P2 两条 F-01、F-02，P3 七条，无 P1）；作者侧修订完成，修订后 blob `3c246345`，待同评审者定向复核。Status 与 Authorization 不变。
+- 2026-12-18: 同评审者定向复核判定 F-01、F-02 与 F-04 至 F-09 关闭，REVISE 窄域（F-03 两处残留、NEW-1，均文字级）；作者侧处置完成，修订后 blob `54e84b91`，待同评审者最终确认。Status 与 Authorization 不变。
 
 ## 12. Completion / closure
 
