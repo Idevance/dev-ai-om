@@ -1,132 +1,131 @@
-# Idevance Cognition System
+# Idevance 认知系统
 
-- Status: **Proposed baseline / documentation consolidation in progress**
-- Owner: AI-PM product governance
-- Implementation repository: [Idevance/congition](https://github.com/Idevance/congition) (independent rewrite; implementation not yet started)
-- Legacy implementation evidence: [Idevance/ai-pm](https://github.com/Idevance/ai-pm) (historical reference only for the new rewrite)
-- Last reviewed against: `Idevance/ai-pm/master` at `f040e94126f29132b48e8d1fde293a328c12ec42` (2026-12-16 documentation-authority alignment; not a code/runtime verification baseline)
+- 状态：**拟议基线 / 文档整合进行中**
+- 负责人：AI-PM 产品治理
+- 实现仓库：[Idevance/congition](https://github.com/Idevance/congition)（独立重写；尚未开始实现）
+- 遗留实现证据：[Idevance/ai-pm](https://github.com/Idevance/ai-pm)（仅作为新重写工作的历史参考）
+- 最近核对基线：`Idevance/ai-pm/master`，提交 `f040e94126f29132b48e8d1fde293a328c12ec42`（2026-12-16 文档权威性对齐；不是代码/运行时验证基线）
 
-This directory defines the product-level meaning, boundaries, source-of-truth rules and loading workflow for the three cognition domains. The independent rewrite target is `Idevance/congition`; legacy implementation details in `Idevance/ai-pm` are historical evidence, not constraints on the new design.
+本目录定义三个认知领域的产品级含义、边界、事实权威规则和加载工作流。独立重写目标是 `Idevance/congition`；`Idevance/ai-pm` 中的遗留实现细节属于历史证据，不构成新设计的约束。
 
-## The three domains
+## 三个领域
 
-| Domain | Canonical short name | Purpose | Primary authority |
+| 领域 | 规范简称 | 目的 | 主要权威 |
 |---|---|---|---|
-| Knowledge Base | **KB** | Shared knowledge assets, documents, revisions, memories, references and retrieval evidence | KB-owned Markdown/Git content; DB is governance/operational state and derived projection |
-| Product Cognition | **PC** | What a product is: vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | PC-owned Markdown/Git cognition facts; DB is governance/operational state and derived projection |
-| Project Cognition | **ProjC** | What a specific project/repository is: repositories, technology stack, repository modules and their evidence/relations | ProjC-owned Markdown/Git cognition facts; DB is governance/operational state and derived projection |
+| 知识库 | **KB** | 共享知识资产、文档、修订、记忆、引用和检索证据 | KB 所有的 Markdown/Git 内容；数据库保存治理/运行状态及派生投影 |
+| 产品认知 | **PC** | 描述产品是什么：愿景、业务领域、能力、模块、功能、参与者、场景、流程、规则和产品决策 | PC 所有的 Markdown/Git 认知事实；数据库保存治理/运行状态及派生投影 |
+| 项目认知 | **ProjC** | 描述特定项目/仓库是什么：仓库、技术栈、仓库模块及其证据/关系 | ProjC 所有的 Markdown/Git 认知事实；数据库保存治理/运行状态及派生投影 |
 
-**Terminology warning:** PC means Product Cognition, not Project Cognition. Project Cognition is ProjC. Do not collapse PC and ProjC or use the ambiguous abbreviation “PC” for a project.
+**术语警告：** PC 表示 Product Cognition（产品认知），不表示 Project Cognition（项目认知）。项目认知简称 ProjC。不得合并 PC 和 ProjC，也不得使用含糊的“PC”指代项目。
 
-**Historical naming clarification (Owner context, 2026-12-09):** The abbreviation was not unambiguous throughout the product's history. Early AI-PM/S01-04 materials used **PC** for *Project Cognition* before Product Cognition became a separate concept. Product Cognition was introduced later and the dedicated `pc.*` implementation uses PC for *Product Cognition*. Project technical cognition was subsequently separated into `projc.*` (ProjC). This historical overlap explains why older documents, legacy `ai.cognition_*` / `ai.project_knowledge` paths and newer `pc.*` / `projc.*` terminology can appear inconsistent.
+**历史命名说明（Owner 背景，2026-12-09）：** 在产品历史的早期阶段，该缩写并非始终具有唯一含义。Product Cognition 成为独立概念之前，早期 AI-PM/S01-04 资料曾使用 **PC** 表示 *Project Cognition*。后来引入 Product Cognition，专用的 `pc.*` 实现使用 PC 表示 *Product Cognition*。项目技术认知随后被拆分为 `projc.*`（ProjC）。这种历史重叠解释了为何旧文档、遗留的 `ai.cognition_*` / `ai.project_knowledge` 路径，以及较新的 `pc.*` / `projc.*` 术语可能看起来不一致。
 
-Canonical interpretation from the split onward:
-- `pc.*` = **Product Cognition (PC)**.
-- `projc.*` = **Project Cognition (ProjC)**.
-- Legacy `ai.cognition_*` / `ai.project_knowledge` references must be interpreted from their document/code date and context; do not mechanically rename or migrate them based on the abbreviation alone.
-- Historical documents retain their original wording; new documents and APIs must use the unambiguous names PC and ProjC.
+拆分后的规范解释：
+- `pc.*` = **Product Cognition（PC，产品认知）**。
+- `projc.*` = **Project Cognition（ProjC，项目认知）**。
+- 对遗留的 `ai.cognition_*` / `ai.project_knowledge` 引用，必须根据文档/代码日期和上下文判断；不得仅凭缩写机械重命名或迁移。
+- 历史文档保留其原始措辞；新文档和 API 必须使用无歧义的 PC 与 ProjC 名称。
 
+## 文档索引
 
-## Documents
+- [KB / PC / ProjC 独立重构架构基线 V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md) — Owner 已确认的 `Idevance/congition` 全新重写方向；涵盖三个独立权威、Markdown/Git 规范内容、CUT 集成和遗留证据边界。仅为设计基线，不授权实现。
 
-- [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md) — Owner-confirmed direction for a clean rewrite in `Idevance/congition`; three independent authorities, Markdown/Git canonical content, CUT integration and legacy-evidence boundary. Design baseline only; no implementation authorization.
+- [CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner 已确认的 AI-PM → KB / PC / ProjC 认知更新跨领域工作项契约；规定领域独立决策及 Markdown/Git 持久化。属于拟议设计基线；线路级绑定仍待确定。
 
-- [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner-confirmed cross-domain work-item contract for AI-PM → KB / PC / ProjC cognition updates; independent domain decisions and Markdown/Git persistence. Proposed design baseline; wire-level bindings remain TBD.
+- [AI-PM 产品与系统架构基线 V1](../架构/Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — AI-PM 的职责边界，包括 CUT 生命周期、分发和 Task 创建。
+- [KB Markdown + Git 存储拓扑 V1](../设计/KB-Markdown-Git-存储-拓扑-V1.md) — KB 规范内容目标，以及 Git/投影迁移依赖，包括 CUT accepted 结果要求。
 
-- [AI-PM Product and System Architecture Baseline V1](../架构/Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — AI-PM's responsibility boundary, including CUT lifecycle, dispatch and Task creation.
-- [KB Markdown + Git Storage Topology V1](../设计/KB-Markdown-Git-存储-拓扑-V1.md) — KB canonical-content target and Git/projection migration dependencies, including the CUT accepted-result requirement.
+- [Idevance 五条并行开发轨道架构 V1](../开发/决策/Idevance-五-并行-开发-轨道-架构-V1.md) — 五条并行开发轨道，以及 KB、PC、ProjC 的目标独立性；属于架构提案，不授权实现。
 
-- [Idevance Five Parallel Development Tracks Architecture V1](../开发/决策/Idevance-五-并行-开发-轨道-架构-V1.md) — five parallel development tracks and the target independence of KB, PC and ProjC; architecture proposal, not implementation authorization.
+- [KB V1 领域模型提案](KB-V1-领域-模型-提案.md) — 首轮 KB 所有概念、来源溯源、不可变修订、Team 所有权、Memory 边界和检索语义；等待 Owner 评审，尚未批准实现。
+- [KB — 知识库](KB.md)
+- [认知检索架构基线 V1](../架构/认知-检索-架构-基线-V1.md) — 跨领域检索契约；不合并 KB/PC/ProjC/S02 的所有权。
+- [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](研究/ORCA-智能体-编排-对比-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；属于 Research / Proposed，不构成架构决策或实现授权。
+- [Idevance Attempt → Workspace → Runner 生命周期对照研究](研究/Idevance-尝试-工作区-运行器-生命周期-研究-2026-12-11.md) — 对照 AI-PM Attempt、SEM Execution、Runner Process 与 Workspace 的身份、生命周期、Git 证据及恢复边界；属于 Research / Proposed，不构成架构决策或实现授权。
+- [Windows / Linux Runner Workspace 能力差距审计](研究/Idevance-Windows-Linux-运行器-工作区-缺口-审计-2026-12-11.md) — 基于默认分支源码和测试，审计两端 Workspace 实现、清理风险及 Git 能力差距；属于 Research / Proposed，不构成实现授权。
+- [KB Markdown + Git 存储拓扑与 Front Matter 设计 V1](../设计/KB-Markdown-Git-存储-拓扑-V1.md) — 拟议存储拓扑、Front Matter、Git/DB 投影及故障恢复设计；尚未批准实现。
+- [KB 记忆新鲜度与上下文组装设计 V1](../设计/KB-记忆-新鲜度-与-上下文-组装-V1.md) — 拟议工作记忆新鲜度、来源失效、刷新生命周期和跨领域上下文组装；仅为设计。
+- [KB 记忆新鲜度来源契约审计 — 2026-12-09](../能力/审计/KB-记忆-新鲜度-来源-契约-审计-2026-12-09.md) — 源码层版本令牌、精确修订固定、事件覆盖和实现缺口。
+- [产品认知 — PC](产品-认知.md)
+- [PC V1 服务设计 — 第一性原理候选稿](PC-V1-服务-设计-候选-2026-12-17.md) — DEV-TASK-067 下的 DRAFT；Product 所有的 PC 服务设计，涵盖 Markdown/Git 内容权威、治理、关系和可选辅助持久化；尚未批准实现。
+- [RoomKit 认知服务集成契约设计](../开发/任务/DEV-TASK-068-RoomKit-认知-服务-集成-契约-设计.md) — DEV-TASK-068 WP-0；共享文件系统/服务适配器、可信 Workspace 上下文、变更证据、Writer/队列和 Git 边界设计；仅为设计，不授权实现。
+- [RoomKit 认知服务集成契约候选 V0.1](RoomKit-认知-服务-集成-契约-候选-V0.1.md) — DEV-TASK-068 下的 DRAFT；已请求独立评审，尚未批准实现。
+- [RoomKit 认知服务集成契约候选 V0.3](RoomKit-认知-服务-集成-契约-候选-V0.3.md) — DEV-TASK-068 下的历史 DRAFT；独立增量评审结论为 PASS WITH CONDITIONS；后续评审已由 V0.4 取代；尚未批准实现。
+- [RoomKit 认知服务集成契约候选 V0.4](RoomKit-认知-服务-集成-契约-候选-V0.4.md) — DEV-TASK-068 下的历史 DRAFT；多主机 Writer 协调候选方案，后续评审已由 V0.5 取代；未授权实现。
+- [RoomKit 认知服务集成契约候选 V0.5](RoomKit-认知-服务-集成-契约-候选-V0.5.md) — **Owner 已接受的设计基线（2026-12-18）**，属于 DEV-TASK-068；范围为 Single-Product / Single-Directory / Single-Writer V1，采用仅通过 Git 进行跨网络同步、本地 journal/恢复和 fail-closed 完整性策略；R1 使用一个覆盖进程生命周期的 OS 独占锁及有序 drain；R2 保留精确的移动前/后配对；此前的 WriterQuiesced/finalization-guard/generation/watermark 设计已被取代；R1/R2 独立复审在三项 MINOR 修复及同一 Reviewer 定向复核后最终 PASS（评审候选 blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`；Owner 接受状态更新 blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`）；**尚未授权实现**——实现、数据库/模式、API/MCP、CUT 冻结和部署均需独立 Task 及明确授权。
+- [ProjC 数据模型与治理基线 V1](PROJC-数据-模型-与-治理-基线-V1.md) — 项目范围对象分类体系、关系权威、证据、提案/发布、冲突及实现证据。
+- [Idevance 产品认知架构 V1](../设计/Idevance-产品-认知-架构-V1.md) — 已批准的 PC 产品范围边界；详细数据模型和治理仍在推进。
+- [AI-PM KB / PC / ProjC 架构迁移评审](../治理/评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — 将遗留 KB/PC 服务架构、ProjC 对象注册表、检索设计和历史实现审计，与本目录的核心认知基线进行对照协调。
+- [Idevance AI 知识与访问基线 V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md) — 具有约束力的 Team 全域人类协作策略；规定 PC/ProjC/KB/业务记录/ADR 的统一 LLM 理解、一次人类确认以及不采用日常对象级 ACL。
+- [Team 全域访问缺口审计 V1](../审计/Idevance-团队-全域-访问-缺口-审计-V1.md) — 对当前 PC/ProjC/KB/Project 关口、Team 成员资格和缺失的 Project→Team 所有权关系进行静态源码审计；不改变运行时。
+- [Team 全域协作实施计划 V1](../设计/Idevance-团队-全域-协作-实施-计划-V1.md) — 关于 Project→Team 所有权、共享人类授权、PC/ProjC/KB 迁移、检索和 Agent 隔离的分阶段目标计划；仅为设计。
+- [Project Team 所有权模型 V1](../设计/项目-团队-归属-模型-V1.md) — 推荐的 Project 单一所属 Team 模型，涵盖同 Tenant 完整性、所有权协调，以及为何 Product–Project 关联不得充当 ACL。
+- [Team 全域访问决策](../决策/Idevance-DEC-访问-团队-全域-2026-12-08.md) — Owner 指示的决策，取代普通协作中的 Product/Project 成员资格关口和双所有者关联授权，同时保留 Team/Agent/安全边界。
+- [Project Team 所有权 Dry-run SQL](../审计/PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql) — 只读的 Project→Team 候选映射报告；已准备，尚未执行。
+- [Team/Product/Project Tenant 完整性 Dry-run SQL](../审计/TEAM-PRODUCT-PROJECT-TENANT-INTEGRITY-DRY-RUN-V1.sql) — 在添加组合约束前，对现有同 Tenant 外键违规进行只读报告；已准备，尚未执行。
+- [产品范围限定的 PC 数据模型 V1](../设计/产品-范围限定-PC-数据-模型-V1.md) — Product 所有的 PC 对象、修订、版本、提案、证据和 PC↔ProjC 关系的拟议逻辑数据模型；详细决策仍待确定。
+- [产品范围限定的 PC 治理与审批 V1](../设计/PC-生产-治理-与-审批-V1.md) — 历史 PC-PROD-14A–14C 的仅 Product Member 规则已被 Team 全域基线取代：所属 Team 的任何活跃人类 Team Member 均可批准/拒绝/发布普通 PC；一次确认即可，允许作者自行确认。
+- [PC-PROD 上下文与引用契约 V1](../设计/PC-生产-上下文-与-引用-契约-V1.md) — PC-PROD-15A–15F 上下文/引用契约；仅 Product Member 访问的假设已被 Team 全域基线取代，但显式 Product 上下文、多 Product 选择、类型化 ProjC 解析、面向 Product 的事件及关联语义仍是目标约束。
+- [PC-PROD 遗留迁移计划 V1](../设计/PC-生产-遗留-迁移-计划-V1.md) — 拟议的历史 PC 迁移策略；仅为设计，未授权运行时清点或迁移执行。
+- [PC-PROD 静态模式清单 V1](../审计/PC-生产-静态-模式-清单-V1.md) — 仅基于仓库的表/约束清单、所有权影响及模式/分类体系差异；未访问数据库。
+- [PC-PROD 数据表迁移映射 V1](../审计/PC-生产-数据表-迁移-映射-V1.md) — 逐表迁移处置、79-FK 依赖图，以及目标约束/触发器要求；仅为设计。
+- [PC-PROD 消费方影响清单 V1](../审计/PC-生产-消费者-影响-清单-V1.md) — PC 写入、AI 上下文、检索、索引、可视化、跨领域引用、事件和测试的静态影响清单。
+- [项目认知 — ProjC](项目-认知.md)
+- [认知内容编写规范](编写-规范.md) — 关于编写、证据、来源溯源、关系和评审的拟议通用规则。
+- 模板：
+  - [PC 对象模板](模板/PC-对象-模板.md)
+  - [ProjC 对象模板](模板/PROJC-对象-模板.md)
+  - [KB 文档模板](模板/KB-文档-模板.md)
+- [认知加载策略](加载-策略.md)
+- [功能开发工作流](../治理/功能-开发-工作流.md)
+- [AI-PM 已实现能力基线](../能力/AI-PM-能力-基线.md)
+- [PC / ProjC / KB 实施基线（2026-12-09）](../能力/审计/Idevance-PC-PROJC-KB-实施-基线-2026-12-09.md) — 静态源码审计，区分现有实现、目标迁移和剩余缺口。
 
-- [KB V1 Domain Model Proposal](KB-V1-领域-模型-提案.md) — first-pass KB-owned concepts, provenance, immutable revisions, Team ownership, Memory boundaries and retrieval semantics; Proposed for Owner review, not implementation-approved.
-- [KB — Knowledge Base](KB.md)
-- [Cognition Retrieval Architecture Baseline V1](../架构/认知-检索-架构-基线-V1.md) — cross-domain retrieval contract; does not merge KB/PC/ProjC/S02 ownership.
-- [Orca 与 Idevance：Agent 编排、执行边界及可借鉴能力对照研究](研究/ORCA-智能体-编排-对比-2026-12-11.md) — Orca Worker / Worktree / Review / Bot 能力对照；Research / Proposed，不构成架构决策或实现授权。
-- [Idevance Attempt → Workspace → Runner 生命周期对照研究](研究/Idevance-尝试-工作区-运行器-生命周期-研究-2026-12-11.md) — 对照 AI-PM Attempt、SEM Execution、Runner Process 与 Workspace 的身份、生命周期、Git 证据及恢复边界；Research / Proposed，不构成架构决策或实现授权。
-- [Windows / Linux Runner Workspace 能力差距审计](研究/Idevance-Windows-Linux-运行器-工作区-缺口-审计-2026-12-11.md) — 基于默认分支源码与测试审计两端 Workspace 实现、清理风险及 Git 能力差距；Research / Proposed，不构成实现授权。
-- [KB Markdown + Git Storage Topology and Front Matter Design V1](../设计/KB-Markdown-Git-存储-拓扑-V1.md) — proposed storage topology, Front Matter, Git/DB projection and failure-recovery design; not approved for implementation.
-- [KB Memory Freshness and Context Assembly Design V1](../设计/KB-记忆-新鲜度-与-上下文-组装-V1.md) — proposed working-memory freshness, source invalidation, refresh lifecycle and cross-domain context assembly; design only.
-- [KB Memory Freshness Source Contract Audit — 2026-12-09](../能力/审计/KB-记忆-新鲜度-来源-契约-审计-2026-12-09.md) — source-level version tokens, exact revision pins, event coverage and implementation gaps.
-- [Product Cognition — PC](产品-认知.md)
-- [PC V1 Service Design — First-Principles Candidate](PC-V1-服务-设计-候选-2026-12-17.md) — DRAFT under DEV-TASK-067; Product-owned PC service design, Markdown/Git content authority, governance, relationships and optional supporting persistence; not approved for implementation.
-- [RoomKit Cognition Service Integration Contract Design](../开发/任务/DEV-TASK-068-RoomKit-认知-服务-集成-契约-设计.md) — DEV-TASK-068 WP-0; shared filesystem/service adapter, trusted Workspace context, mutation evidence, Writer/queue and Git boundary design; design-only, no implementation authorization.
-- [RoomKit Cognition Service Integration Contract Candidate V0.1](RoomKit-认知-服务-集成-契约-候选-V0.1.md) — DRAFT under DEV-TASK-068; independent review requested, not approved for implementation.
-- [RoomKit Cognition Service Integration Contract Candidate V0.3](RoomKit-认知-服务-集成-契约-候选-V0.3.md) — historical DRAFT under DEV-TASK-068; independent incremental review completed PASS WITH CONDITIONS; superseded for future review by V0.4; not approved for implementation.
-- [RoomKit Cognition Service Integration Contract Candidate V0.4](RoomKit-认知-服务-集成-契约-候选-V0.4.md) — historical DRAFT under DEV-TASK-068; multi-host Writer coordination candidate, superseded for future review by V0.5; no implementation authorization.
-- [RoomKit Cognition Service Integration Contract Candidate V0.5](RoomKit-认知-服务-集成-契约-候选-V0.5.md) — **Owner-accepted design baseline (2026-12-18)** under DEV-TASK-068; Single-Product / Single-Directory / Single-Writer V1 scope, Git-only cross-network synchronization, local journal/recovery and fail-closed integrity; R1 uses one process-lifetime OS exclusive lock plus orderly drain; R2 retains exact move before/after pairs; previous WriterQuiesced/finalization-guard/generation/watermark design superseded; independent R1/R2 re-review final PASS after three MINOR fixes and same-reviewer targeted re-review (reviewed candidate blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`; Owner-acceptance status update blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`); **not authorized for implementation** — implementation, database/schema, API/MCP, CUT freeze and deployment require separate Tasks and explicit authorization.
-- [ProjC Data Model and Governance Baseline V1](PROJC-数据-模型-与-治理-基线-V1.md) — Project-scoped object taxonomy, relationship authority, evidence, proposal/publication, conflict and implementation evidence.
-- [Idevance Product Cognition Architecture V1](../设计/Idevance-产品-认知-架构-V1.md) — approved PC Product-scope boundary; detailed data model and governance remain in progress.
-- [AI-PM KB / PC / ProjC Architecture Migration Review](../治理/评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — reconciliation of legacy KB/PC service architecture, ProjC object registry, retrieval design and historical implementation audits against these central cognition baselines.
-- [Idevance AI Knowledge and Access Baseline V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md) — governing Team-wide human collaboration policy, unified LLM understanding across PC/ProjC/KB/business records/ADR, one-human confirmation and no routine object-level ACLs.
-- [Team-wide Access Gap Audit V1](../审计/Idevance-团队-全域-访问-缺口-审计-V1.md) — static source audit of current PC/ProjC/KB/Project gates, Team membership and the missing Project→Team ownership relation; no runtime changes.
-- [Team-wide Collaboration Implementation Plan V1](../设计/Idevance-团队-全域-协作-实施-计划-V1.md) — phased target plan for Project→Team ownership, shared human authorization, PC/ProjC/KB migration, retrieval and Agent isolation; design only.
-- [Project Team Ownership Model V1](../设计/项目-团队-归属-模型-V1.md) — recommended one-owning-Team model for Projects, including same-Tenant integrity, ownership reconciliation and why Product–Project links must not act as ACLs.
-- [Team-wide Collaboration Decision](../决策/Idevance-DEC-访问-团队-全域-2026-12-08.md) — Owner-directed decision superseding Product/Project membership gates and dual-owner link authorization for ordinary collaboration, while preserving Team/Agent/security boundaries.
-- [Project Team Ownership Dry-run SQL](../审计/PROJECT-TEAM-OWNERSHIP-DRY-RUN-V1.sql) — read-only Project→Team candidate mapping report; prepared, not executed.
-- [Team/Product/Project Tenant Integrity Dry-run SQL](../审计/TEAM-PRODUCT-PROJECT-TENANT-INTEGRITY-DRY-RUN-V1.sql) — read-only report for existing same-Tenant FK violations before adding composite constraints; prepared, not executed.
-- [Product-scoped PC Data Model V1](../设计/产品-范围限定-PC-数据-模型-V1.md) — proposed logical data model for Product-owned PC objects, revisions, versions, proposals, evidence and PC↔ProjC relationships; detailed decisions remain pending.
-- [Product-scoped PC Governance and Approval V1](../设计/PC-生产-治理-与-审批-V1.md) — Historical PC-PROD-14A–14C Product-Member-only rule superseded by Team-wide baseline: any active human Team Member in the owning Team may approve/reject/publish ordinary PC; one confirmation, author self-confirmation allowed.
-- [PC-PROD Context and Reference Contract V1](../设计/PC-生产-上下文-与-引用-契约-V1.md) — PC-PROD-15A–15F context/reference contract; Product-Member-only access assumptions superseded by Team-wide baseline, while explicit Product context, multi-Product selection, typed ProjC resolution, Product-addressed events and association semantics remain target constraints.
-- [PC-PROD Legacy Migration Plan V1](../设计/PC-生产-遗留-迁移-计划-V1.md) — proposed historical PC migration strategy; design only, no runtime inventory or migration execution authorized.
-- [PC-PROD Static Schema Inventory V1](../审计/PC-生产-静态-模式-清单-V1.md) — repository-only table/constraint inventory, ownership implications and schema/taxonomy discrepancies; no database access.
-- [PC-PROD Table Migration Mapping V1](../审计/PC-生产-数据表-迁移-映射-V1.md) — per-table migration disposition, 79-FK dependency graph and target constraint/trigger requirements; design only.
-- [PC-PROD Consumer Impact Inventory V1](../审计/PC-生产-消费者-影响-清单-V1.md) — static impact inventory for PC writes, AI context, retrieval, indexing, visualization, cross-domain references, events and tests.
-- [Project Cognition — ProjC](项目-认知.md)
-- [Cognition Authoring Standard](编写-规范.md) — proposed common rules for authoring, evidence, provenance, relationships and review
-- Templates:
-  - [PC object template](模板/PC-对象-模板.md)
-  - [ProjC object template](模板/PROJC-对象-模板.md)
-  - [KB document template](模板/KB-文档-模板.md)
-- [Cognition loading policy](加载-策略.md)
-- [Feature development workflow](../治理/功能-开发-工作流.md)
-- [AI-PM implemented capability baseline](../能力/AI-PM-能力-基线.md)
-- [PC / ProjC / KB Implementation Baseline (2026-12-09)](../能力/审计/Idevance-PC-PROJC-KB-实施-基线-2026-12-09.md) — static source audit distinguishing existing implementations from target migrations and remaining gaps.
+## 访问策略
 
-## Access policy
+Team 全域人类协作是目标默认策略：活跃的人类 Team Member 可以跨其 Team 所属的 Product 和 Project 读取并协作，无需 Product Member 或 Project Member 授权。Agent/Runner 访问仍明确绑定到 Project。Tenant 和 Team 隔离仍是强制要求。参见 [AI 知识与访问基线 V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md)。
 
-Team-wide human collaboration is the target default: active human Team Members can read and collaborate across Products and Projects owned by their Team without Product Member or Project Member grants. Agent/Runner access remains explicitly Project-bound. Tenant and Team isolation remain mandatory. See [AI Knowledge and Access Baseline V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md).
+## 跨领域关系
 
-## Cross-domain relationship
+- KB 保存可复用知识和证据，不是结构化产品认知或项目认知的替代品。
+- PC 描述产品语义和产品结构。
+- ProjC 描述技术/项目环境及仓库事实。
+- Requirements、Design、ADR、Tasks 和执行记录仍属于各自业务领域。它们可以链接到 KB、PC 和 ProjC，但不得被静默重新归类为认知对象。
+- 统一检索是一种跨领域读取/组装能力，不会合并所有权或正式确认权威。
 
-- KB holds reusable knowledge and evidence. It is not a substitute for structured product or project cognition.
-- PC describes product semantics and product structure.
-- ProjC describes the technical/project environment and repository facts.
-- Requirements, Design, ADR, Tasks and execution records remain their own business domains. They may link to KB, PC and ProjC; they must not be silently reclassified as cognition objects.
-- Unified Retrieval is a cross-domain read/assembly capability. It does not merge ownership or formal confirmation authority.
+## 状态术语
 
-## Status vocabulary
+所有能力文档均使用以下标签：
 
-Use the following labels in all capability documentation:
+- `IMPLEMENTED`：当前默认分支源码和测试为所述行为提供直接证据。
+- `PARTIALLY_IMPLEMENTED`：已有有意义的子集；必须明确列出缺失路径或约束。
+- `DESIGNED`：存在已批准或稳定的设计，但尚无实现证据。
+- `PROPOSED`：等待决策/批准的选项或草稿。
+- `UNKNOWN`：尚未充分检查证据。
+- `DEPRECATED`：已明确退役；保留来源和替代关系。
 
-- `IMPLEMENTED`: current default-branch source and tests provide direct evidence for the stated behavior.
-- `PARTIALLY_IMPLEMENTED`: a meaningful subset exists; explicitly list missing paths or constraints.
-- `DESIGNED`: an approved or stable design exists, but implementation is not proven.
-- `PROPOSED`: an option or draft awaiting decision/approval.
-- `UNKNOWN`: evidence has not been inspected sufficiently.
-- `DEPRECATED`: explicitly retired; retain provenance and replacement.
+文档已合并、存在模式表/路由、PR 描述或单项测试通过，本身都不能证明端到端能力。每项实现声明都必须标明证据和范围。
 
-A merged document, schema table, route, PR description or passing isolated test is not by itself proof of end-to-end capability. Every implementation claim must identify its evidence and scope.
+## 权威性与维护
 
-## Authority and maintenance
+- `Idevance/dev-ai-om` 拥有项目级认知契约、术语、跨领域边界、CUT 协议和 Owner 决策。
+- `Idevance/congition` 将拥有 KB/PC/ProjC 实现代码、服务本地技术文档、测试、构建配置和运行时证据。
+- 独立重写期间，`Idevance/ai-pm` 仍是遗留实现/证据来源；其现有代码、数据库迁移和 API 行为不约束新设计。
+- 详细的遗留设计记录在单独经过评审的迁移明确移动或重写之前，仍链接到其来源，保留精确 revision 和原始状态。核心 [AI-PM 产品与系统架构基线](../架构/Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) 和 [AI 协作工作区交互基线](../设计/AI-协作-工作区-交互-基线-V1.md) 是首批部分重写；其余 AI-PM 文档在[中央迁移登记册](../治理/跨-仓库-文档-迁移-登记册.md)中跟踪。
+- 对正式知识发布、正式认知决策/发布、产品/架构决策，以及相关领域契约所定义的最终验收，仍必须经过人类确认。
 
-- `Idevance/dev-ai-om` owns the project-level cognition contract, terminology, cross-domain boundaries, CUT protocol and Owner decisions.
-- `Idevance/congition` will own KB/PC/ProjC implementation code, service-local technical documentation, tests, build configuration and runtime evidence.
-- `Idevance/ai-pm` remains a legacy implementation/evidence source during the independent rewrite; its existing code, database migrations and API behavior do not constrain the new design.
-- Detailed legacy design records remain linked to their source with exact revision and original status until a separately reviewed migration explicitly moves or rewrites them. The central [AI-PM Product and System Architecture Baseline](../架构/Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) and [AI Collaboration Workspace Interaction Baseline](../设计/AI-协作-工作区-交互-基线-V1.md) are the first partial rewrites; remaining AI-PM documents are tracked in the [central migration register](../治理/跨-仓库-文档-迁移-登记册.md).
-- Human confirmation remains mandatory for formal knowledge publication, formal cognition decisions/publication, product/architecture decisions and final acceptance as defined by the relevant domain contract.
+- [执行边界：SEM、Runner、Harness 与 MCP](执行-边界-SEM-运行器-执行框架-MCP.md) — Owner 已确认的跨领域执行职责链、MCP Delivery 提交决策边界，以及进程退出、提交被接受和人工验收之间的区别。
 
-- [Execution Boundary: SEM, Runner, Harness and MCP](执行-边界-SEM-运行器-执行框架-MCP.md) — Owner-confirmed cross-domain execution responsibility chain, MCP Delivery submission decision boundary, and distinction between process exit, accepted submission and human acceptance.
+## CUT 集成——跨领域工作项契约
 
-## CUT integration — cross-domain work-item contract
+[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) 是认知更新候选内容的规范跨领域契约。
 
-The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) is the canonical cross-domain contract for cognition-update candidates.
+- AI-PM 将每个经用户确认的 CUT 分发给三个独立认知权威：KB、PC 和 ProjC。
+- AI-PM/LLM 不选择目标服务，也不判断领域价值。每个所有者服务自行决定 CUT 是否属于其领域，以及是否吸收或丢弃。
+- KB、PC 和 ProjC 分别拥有各自领域的决策、规范 Markdown/Git 事实、处理过程和最终结果。不存在跨服务事务、全局接受决策或回滚。
+- 每个由服务生成的请求 UUID 标识一个不可变的消费工作项。提交 ACK 表示已持久接收，不代表已接受。
+- `accepted` 要求领域所有的 Markdown 更新已提交到权威 Git，并记录 commit SHA；`discarded` 是正常完成的决策；`failed` 仅用于不可恢复的处理结果。
+- 服务可以独立请求 AI-PM 为后续问题创建 Task。服务自己的 `todo.md` 跟踪这些 Task ID；Task 身份和生命周期仍由 AI-PM 负责。
+- CUT 在用户确认后不可变，且是一次性工作项。后续修正必须创建新的 CUT。
 
-- Every user-confirmed CUT is dispatched by AI-PM to **all three** independent cognition authorities: KB, PC and ProjC.
-- AI-PM/LLM do not select target services or determine domain value. Each owning service decides whether the CUT belongs to its domain and whether to absorb or discard it.
-- KB, PC and ProjC independently own their domain decisions, canonical Markdown/Git facts, processing and final result. No cross-service transaction, global acceptance decision or rollback exists.
-- Each service-generated request UUID identifies one immutable consumption work item. Submission ACK means durable receipt, not acceptance.
-- `accepted` requires the domain-owned Markdown update to be committed to authoritative Git and the commit SHA to be recorded; `discarded` is a normal completed decision; `failed` is reserved for an unrecoverable processing outcome.
-- A service may independently request an AI-PM Task for a follow-up issue. Its own `todo.md` tracks those Task IDs; AI-PM remains authoritative for Task identity and lifecycle.
-- CUT is immutable after user confirmation and is a one-time work item. Later corrections require a new CUT.
-
-This protocol is a **Proposed design baseline**, not evidence that the asynchronous APIs, Git write path or migration to Git-canonical content are already implemented. Existing domain governance remains in force: CUT confirmation does not itself replace a domain's required formal human approval/publication gate. Current PostgreSQL-backed content paths are recorded as migration gaps where applicable.
+该协议属于**拟议设计基线**，不能证明异步 API、Git 写入路径或迁移到 Git 规范内容已经实现。现有领域治理仍然有效：确认 CUT 本身不会取代领域要求的正式人工审批/发布关口。适用情况下，当前由 PostgreSQL 支撑的内容路径仍被记录为迁移缺口。
