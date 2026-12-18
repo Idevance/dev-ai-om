@@ -4,7 +4,7 @@
 - Task status: In Review
 - Authorization: design/documentation only
 - Source discovery: DEV-TASK-012 report dated 2026-12-11
-- Design artifact: [Repository and Task Workspace Lifecycle Design V1](../../docs/设计/仓库-TASK-工作区-生命周期-设计-V1.md)
+- Design artifact: [Repository and Task Workspace Lifecycle Design V1](../../docs/设计/仓库-任务-工作区-生命周期-设计-V1.md)
 - Initial design commit: `093500ff348b55a3a3c713226a70e5137368627e`
 - Owner-decision alignment commit: `e1a8ed6658ff588bda632ebf7f8c8d5490bd1e07` (current design blob `e6c5bf08fc805c438b8620fe5d9c38be2d966563`)
 - Task activation commit: b30b2ed12c523d1021977d1e8cd69c7d1f069194
@@ -60,4 +60,4 @@ Disposition: **APPROVED**. Scope: D13-1…D13-6 and cross-task consistency rules
 
 ## Cross-task consistency review — 2026-12-12
 
-[DEV-REVIEW-022](../../docs/开发/评审/DEV-REVIEW-022-dev-task-013-014-负责人-决策-一致性-review.md) returned **PASS** for the exact approved DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. Review type: coordinating documentation consistency review, not independent security review or platform validation. Implementation remains unauthorized.
+[DEV-REVIEW-022](../../docs/开发/评审/DEV-REVIEW-022-dev-task-013-014-负责人-决策-一致性-评审.md) returned **PASS** for the exact approved DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. Review type: coordinating documentation consistency review, not independent security review or platform validation. Implementation remains unauthorized.

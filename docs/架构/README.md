@@ -10,11 +10,11 @@ This directory contains the central project-level architecture baselines and cro
 ## Related authoritative records
 
 - [Execution Boundary: SEM, Runner, Harness and MCP](../认知/执行-边界-SEM-运行器-执行框架-MCP.md)
-- [AI-PM SEM Architecture Migration Review](../治理/评审/AI-PM-SEM-架构-迁移-REVIEW-2026-12-16.md) — legacy SEM architecture reconciliation and protocol conflict disposition.
-- [DEV-DECISION-008 — Multi-Task Parallel Execution](../开发/决策/DEV-决策-008-多-task-并行-执行.md)
-- [Repository / Task Workspace Lifecycle Design V1](../设计/仓库-TASK-工作区-生命周期-设计-V1.md)
-- [Documentation Authority and Migration Policy](../治理/DOCUMENTATION-权威-与-迁移-策略.md)
-- [Cross-Repository Documentation Migration Register](../治理/跨-仓库-DOCUMENTATION-迁移-REGISTER.md)
+- [AI-PM SEM Architecture Migration Review](../治理/评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — legacy SEM architecture reconciliation and protocol conflict disposition.
+- [DEV-DECISION-008 — Multi-Task Parallel Execution](../开发/决策/DEV-决策-008-多-任务-并行-执行.md)
+- [Repository / Task Workspace Lifecycle Design V1](../设计/仓库-任务-工作区-生命周期-设计-V1.md)
+- [Documentation Authority and Migration Policy](../治理/文档-权威-与-迁移-策略.md)
+- [Cross-Repository Documentation Migration Register](../治理/跨-仓库-文档-迁移-登记册.md)
 
 ## Maintenance rules
 

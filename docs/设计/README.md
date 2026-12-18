@@ -17,4 +17,4 @@ This directory contains approved or proposed detailed design baselines. Each doc
 - Owner decisions and architecture baselines take precedence over subordinate designs.
 - Draft/Proposed documents are not implementation authorization.
 - Keep platform-specific implementation facts in implementation repositories and link them here.
-- Track source migrations and conflicts in the [central migration register](../治理/跨-仓库-DOCUMENTATION-迁移-REGISTER.md).
+- Track source migrations and conflicts in the [central migration register](../治理/跨-仓库-文档-迁移-登记册.md).
