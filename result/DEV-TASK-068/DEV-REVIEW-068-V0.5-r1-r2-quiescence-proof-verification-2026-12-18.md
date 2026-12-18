@@ -4,8 +4,8 @@
 - Parent: DEV-TASK-068
 - Activity: Owner-directed documentation amendment and fixer-side textual verification
 - Exact candidate before: `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704`
-- Exact candidate after: `5f23b805ef489ec6cf1f23a1964089fa51589360`
-- Candidate commit: `46bab4d73aa5af955d1ae3af8ae12e4d07e53222`
+- Exact candidate after: `6a3848e66b44ac17bcbc4c4048c1a73f04c90cd7`
+- Candidate commit: `e664c4e7bb4a1bd0a5f03966b38e69681429d065`
 - Review request blob after update: `2aad5135427484fa755d01bf11167644e6300ee7`
 - Independence: **Not independent** — the same session authored the amendment and performed this textual check.
 
@@ -15,7 +15,7 @@ The previous candidate required orderly shutdown/quiescence proof but did not de
 
 Normative requirements added to §2.1 and §6:
 
-1. The controller permanently closes the guard gate before quiescence finalization.
+1. The controller permanently closes the ordinary-operation guard gate before quiescence finalization; a separate single-use finalization guard pins the handle but authorizes only the one quiescence-record write and does not reopen ordinary operations.
 2. All in-flight guards and side-effect capabilities must drain; all required completion evidence must be durable.
 3. Only the ownership controller may issue the shutdown-finalization record. It is not an ordinary mutation and remains protected by the genuine OS ownership handle.
 4. The record binds product/canonical-directory identity, journal identity, unique Writer-instance generation, final durable journal sequence, final completed-operation sequence and completion watermark.
