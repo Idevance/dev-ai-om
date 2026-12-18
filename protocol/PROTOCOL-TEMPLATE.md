@@ -1,157 +1,157 @@
-# <Protocol ID> — <Protocol name>
+# <Protocol ID> — <协议名称>
 
-- Status: **Draft**
-- Version: `0.1.0`
-- Created / Updated: `YYYY-MM-DD`
-- Provider owner: <team/repository/role>
-- Consumer owner(s): <team/repository/role>
-- Protocol type: <API | RPC | Event | Webhook | MCP | CLI | File handoff | Stream | Agent handoff>
-- Transport / binding: <HTTP, gRPC, NATS, RabbitMQ, MCP, process, etc.>
-- Participating programs: <program/repository/process list>
-- Canonical machine-readable schema: <path or TBD>
-- Related decisions / requirements / tasks: <IDs or None>
+- 状态：**草稿（Draft）**
+- 版本：`0.1.0`
+- 创建/更新日期：`YYYY-MM-DD`
+- 提供方负责人：<团队/仓库/角色>
+- 消费方负责人：<团队/仓库/角色>
+- 协议类型：<API | RPC | Event | Webhook | MCP | CLI | File handoff | Stream | Agent handoff>
+- 传输方式/绑定：<HTTP、gRPC、NATS、RabbitMQ、MCP、进程等>
+- 参与程序：<程序/仓库/进程列表>
+- 规范机器可读模式：<路径或 TBD>
+- 相关决策/需求/任务：<ID 或 None>
 
-## 1. Purpose and boundaries
+## 1. 目的与边界
 
-- Problem solved:
-- In scope:
-- Out of scope:
-- Domain object owner(s):
-- Relationship owner, if cross-domain:
-- Authoritative source of truth:
+- 解决的问题：
+- 范围内：
+- 范围外：
+- 领域对象负责人：
+- 跨领域时的关系负责人：
+- 权威事实来源：
 
-## 2. Participants and trust boundaries
+## 2. 参与方与信任边界
 
-| Participant | Role | Repository | Process/deployment | Owns |
+| 参与方 | 角色 | 仓库 | 进程/部署 | 所有权 |
 |---|---|---|---|---|
-| <provider> | Provider | | | |
-| <consumer> | Consumer | | | |
+| <提供方> | 提供方 | | | |
+| <消费方> | 消费方 | | | |
 
-Describe trust boundaries, caller principal, service identity, tenant/team/project scope and authorization responsibility. Mark unknowns TBD.
+描述信任边界、调用方主体、服务身份、租户/团队/项目范围及授权责任。未知项标记为 TBD。
 
-## 3. Interaction lifecycle
+## 3. 交互生命周期
 
-Describe initiator, interaction type, sync/async behavior, acceptance vs completion semantics, operation identity, cancellation and terminal outcome.
+描述发起方、交互类型、同步/异步行为、接收与完成语义、操作身份、取消方式和终态结果。
 
-## 4. Transport and endpoint
+## 4. 传输方式与端点
 
-- Discovery/base address:
-- Method/route/topic/queue/tool/process:
-- Content type / serialization / encoding:
-- Connection and framing:
-- Payload limits:
-- Environment-specific configuration:
-- TLS/service identity expectations:
+- 服务发现/基础地址：
+- 方法/路由/主题/队列/工具/进程：
+- 内容类型/序列化/编码：
+- 连接和分帧：
+- 负载限制：
+- 环境特定配置：
+- TLS/服务身份要求：
 
-## 5. Wire contract
+## 5. 线路契约
 
-### 5.1 Request / command / event schema
+### 5.1 请求/命令/事件模式
 
-| Field | Wire type | Required | Nullable | Constraints / semantics | Example |
+| 字段 | 线路类型 | 必填 | 可空 | 约束/语义 | 示例 |
 |---|---|---:|---:|---|---|
 | | | | | | |
 
-### 5.2 Response / acknowledgement schema
+### 5.2 响应/确认模式
 
-| Field | Wire type | Required | Nullable | Constraints / semantics | Example |
+| 字段 | 线路类型 | 必填 | 可空 | 约束/语义 | 示例 |
 |---|---|---:|---:|---|---|
 | | | | | | |
 
-### 5.3 Identifiers and timestamps
+### 5.3 标识符与时间戳
 
-Define ID formats, scope, uniqueness, timestamp format/timezone, correlation and version tokens.
+定义 ID 格式、作用范围、唯一性、时间戳格式/时区、关联标识和版本令牌。
 
-### 5.4 Complete examples
+### 5.4 完整示例
 
-Provide valid request/response or publish/consume examples, plus invalid examples and expected rejection.
+提供有效的请求/响应或发布/消费示例，以及无效示例和预期拒绝行为。
 
-## 6. Identity, authority and permissions
+## 6. 身份、权威性与权限
 
-- Caller identity:
-- Service identity:
-- Authentication:
-- Authorization:
-- Scope:
-- Read/mutate side effects:
-- Object ownership:
-- Delegation semantics:
-- Audit requirements:
+- 调用方身份：
+- 服务身份：
+- 身份认证：
+- 授权：
+- 作用范围：
+- 读取/修改副作用：
+- 对象所有权：
+- 委派语义：
+- 审计要求：
 
-## 7. Errors and rejection behavior
+## 7. 错误与拒绝行为
 
-| Error code | Transport status | Meaning | Retryable | May have taken effect? | Caller action |
+| 错误码 | 传输状态 | 含义 | 可重试 | 可能已生效？ | 调用方操作 |
 |---|---|---|---:|---:|---|
 | | | | | | |
 
-Define canonical error envelope and unknown-error behavior.
+定义规范错误封装结构和未知错误的处理方式。
 
-## 8. Deadlines, retry and idempotency
+## 8. 截止时间、重试与幂等性
 
-- Connect/read/overall timeout:
-- Server deadline:
-- Retryable failures:
-- Backoff and jitter:
-- Maximum attempts / retry window:
-- Idempotency key:
-- Deduplication scope and retention:
-- Duplicate handling:
-- Cancellation:
-- Delivery guarantee and limitations:
+- 连接/读取/整体超时：
+- 服务端截止时间：
+- 可重试故障：
+- 退避和抖动：
+- 最大尝试次数/重试窗口：
+- 幂等键：
+- 去重范围和保留期限：
+- 重复请求处理：
+- 取消：
+- 投递保证及其限制：
 
-## 9. Ordering and state machine
+## 9. 顺序与状态机
 
-Include state diagram/table where relevant.
+在适用时附上状态图/状态表。
 
-| Current state | Input/event | Next state | Owner | Duplicate/stale behavior |
+| 当前状态 | 输入/事件 | 下一状态 | 负责人 | 重复/过期行为 |
 |---|---|---|---|---|
 | | | | | |
 
-Define sequence/version token, ordering key, out-of-order behavior and terminal states.
+定义序列/版本令牌、排序键、乱序处理方式和终态。
 
-## 10. Versioning and compatibility
+## 10. 版本与兼容性
 
-- Version location:
-- Supported versions:
-- Backward-compatible changes:
-- Breaking changes:
-- Deprecation window:
-- Consumer migration:
-- Rollback compatibility:
+- 版本位置：
+- 支持的版本：
+- 向后兼容的变更：
+- 破坏性变更：
+- 弃用窗口：
+- 消费者迁移：
+- 回滚兼容性：
 
-## 11. Observability and operations
+## 11. 可观测性与运维
 
-- Correlation/trace propagation:
-- Required log fields:
-- Metrics:
-- Audit events:
-- Redaction:
-- Dashboards/alerts/runbook:
-- Support trace procedure:
+- 关联/追踪传播：
+- 必需日志字段：
+- 指标：
+- 审计事件：
+- 脱敏：
+- 仪表板/告警/运行手册：
+- 支持追踪流程：
 
-## 12. Conformance and testing
+## 12. 一致性与测试
 
-- Provider contract tests:
-- Consumer contract tests:
-- Test vectors:
-- Happy-path cases:
-- Validation/error cases:
-- Timeout/retry/duplicate cases:
-- Ordering/replay cases:
-- Version compatibility cases:
-- Reproducible test command and environment:
+- 提供方契约测试：
+- 消费方契约测试：
+- 测试向量：
+- 成功路径场景：
+- 验证/错误场景：
+- 超时/重试/重复场景：
+- 顺序/重放场景：
+- 版本兼容场景：
+- 可复现的测试命令和环境：
 
-## 13. Rollout and migration
+## 13. 发布与迁移
 
-Describe provider-first/consumer-first order, feature flags, dual-version period, data migration if any, rollback and deprecation.
+描述提供方优先/消费方优先的顺序、功能开关、双版本运行期、数据迁移（如有）、回滚和弃用。
 
-## 14. Open questions and decisions
+## 14. 未决问题与决策
 
-| ID | Question | Owner | Blocking? | Resolution/evidence |
+| ID | 问题 | 负责人 | 是否阻塞 | 解决方案/证据 |
 |---|---|---|---:|---|
 | | | | | |
 
-## 15. Change history
+## 15. 变更历史
 
-| Version | Date | Change | Compatibility | Approver/evidence |
+| 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
-| 0.1.0 | | Initial draft | Not active | |
+| 0.1.0 | | 初始草稿 | 未启用 | |
