@@ -18,6 +18,7 @@
 
 | Task | Status | Authorization | Review / acceptance gate |
 |---|---|---|---|
+| [DEV-TASK-070 — SJA-03 HTTP 401 One-Time Service JWT Recovery](DEV-TASK-070-sja-03-service-jwt-401-one-time-recovery.md) | **In Review** | Owner Authorized (Phases A–B documentation only) | [Phase A audit](../../result/DEV-TASK-070/SJA03-PHASE-A-AUDIT-2026-12-18.md); infra [Draft PR #77](https://github.com/Idevance/infra/pull/77), exact head `fb8004af`; conditional invalidation + one 401-only replay candidate; OD-1…OD-8 pending; no implementation authority |
 | [DEV-TASK-008 — Harness Task Dispatch Contract](DEV-TASK-008-harness-task-dispatch-contract.md) | **In Review** | Authorized (documentation only) | Independent review of migrated standard; standard itself remains Proposed until explicit activation |
 | [DEV-TASK-016 — SEM Submit / Run Claim Concurrency Fix](DEV-TASK-016-sem-submit-claim-race-fix.md) | **In Review** | Authorized (bounded source fix/validation) | Validation evidence recorded; final Task acceptance pending |
 | [DEV-TASK-017 — Harness Dispatch Contract Review Remediation](DEV-TASK-017-harness-task-dispatch-contract-review-remediation.md) | **In Review** | Authorized (documentation only) | Independent review of migrated remediation record |
