@@ -155,7 +155,7 @@ DEV-TASK-001–006 是调查/规划任务，不授权关联仓库实现、PR 合
 
 ### DEV-TASK-019 design artifact
 
-- [S04 Task Plan UI Governance Design V1](../../designs/S04-TASK-PLAN-UI-GOVERNANCE-DESIGN-V1.md) — draft for Owner review; not approved for implementation.
+- [S04 Task Plan UI Governance Design V1](../../设计/S04-TASK-计划-UI-治理-设计-V1.md) — draft for Owner review; not approved for implementation.
 
 
 DEV-TASK-023 的 R3 并发整改已在 `smark-sem` PR #28 完成并通过 exact-head 独立复审；协议冻结、PR 合并、Runner/AI-PM 集成仍分别受各自门槛与授权约束。

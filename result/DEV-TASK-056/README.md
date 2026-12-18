@@ -12,7 +12,7 @@
 
 ## 副本关系与一致性
 
-- 本目录中的 DEV-REVIEW-027 是归档副本，与规范索引副本 [`result/DEV-TASK-056/DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md`](../../result/DEV-TASK-056/DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md) **字节相同**（同一 blob `46288e094c8150f362d77d9f5f003607533b7afc`，由 `git hash-object` 核对）。
+- 本目录中的 DEV-REVIEW-027 是归档副本，与规范索引副本 [`result/DEV-TASK-056/DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md`](DEV-REVIEW-027-dev-task-056-acceptance-evidence-audit.md) **字节相同**（同一 blob `46288e094c8150f362d77d9f5f003607533b7afc`，由 `git hash-object` 核对）。
 - 两份副本均为同一核查的不可变记录；如需引用，规范路径为 `result/开发/评审/`（审查索引所在处）；本目录副本满足仓库规则 §6 的结果归档要求。任何后续修订（不预期）应两份同步并重新核对 blob 一致。
 
 ## 相关链接

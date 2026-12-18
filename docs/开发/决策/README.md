@@ -2,7 +2,7 @@
 
 记录 AI-PM 自身开发过程中的执行与管理决策，例如计划排序、任务拆分、资源分配、风险响应和工作流调整。
 
-凡涉及正式产品语义、领域模型、系统架构或跨仓库行为的决策，统一由 `Idevance/dev-ai-om` 治理并记录。本目录可记录 Owner 决策及其执行影响；实现仓库中的旧决策文档按 [Documentation Authority and Migration Policy](../../governance/DOCUMENTATION-AUTHORITY-AND-MIGRATION-POLICY.md) 逐项审阅迁移，不再形成并行权威。
+凡涉及正式产品语义、领域模型、系统架构或跨仓库行为的决策，统一由 `Idevance/dev-ai-om` 治理并记录。本目录可记录 Owner 决策及其执行影响；实现仓库中的旧决策文档按 [Documentation Authority and Migration Policy](../../治理/DOCUMENTATION-权威-与-迁移-策略.md) 逐项审阅迁移，不再形成并行权威。
 
 ## Owner-confirmed working directions (formal approval pending)
 
