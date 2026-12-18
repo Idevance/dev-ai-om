@@ -1,6 +1,6 @@
 # DEV-TASK-064 — Result Index
 
-Task: [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit](../../docs/开发/任务/DEV-TASK-064-领域-对象-codegraph-tag-审计.md)
+Task: [DEV-TASK-064 — Domain Object ↔ CodeGraph Tag Association Feasibility Audit](../../docs/开发/任务/DEV-TASK-064-领域-对象-代码图谱-标签-审计.md)
 
 - Status of this directory: archived by coordinator instruction (2026-12-13) for GitHub transfer to expert review. The audit itself was executed read-only under the task's authorization; archival here was separately directed by the Owner.
 - Task status at archival: **In Review** — report delivered to the Project Control Session; independent/expert review and Owner acceptance are pending. Nothing in this directory constitutes acceptance or an architecture decision.

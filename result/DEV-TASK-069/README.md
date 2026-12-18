@@ -1,6 +1,6 @@
 # result/DEV-TASK-069 — SJA-02 Background Service JWT Renewal Integration
 
-Task record: [result/开发/任务/DEV-TASK-069-sja-02-background-服务-jwt-renewal.md](../../docs/开发/任务/DEV-TASK-069-sja-02-background-服务-jwt-renewal.md). This directory archives durable Task evidence. Files are added here only by the phases the Task's authorization permits.
+Task record: [result/开发/任务/DEV-TASK-069-sja-02-后台-服务-jwt-续期.md](../../docs/开发/任务/DEV-TASK-069-sja-02-后台-服务-jwt-续期.md). This directory archives durable Task evidence. Files are added here only by the phases the Task's authorization permits.
 
 | Artifact | Purpose | Created | Provenance | Verification status |
 |---|---|---|---|---|
