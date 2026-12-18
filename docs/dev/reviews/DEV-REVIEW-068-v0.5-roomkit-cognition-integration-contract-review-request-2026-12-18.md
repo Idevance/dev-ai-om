@@ -4,8 +4,10 @@
 - Parent Task: DEV-TASK-068
 - Exact target: docs/cognition/ROOMKIT-COGNITION-SERVICE-INTEGRATION-CONTRACT-CANDIDATE-V0.5.md
 - Owner decision: docs/dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md
-- Status: REQUEST PACKAGE READY — independent reviewer not yet assigned
+- Status: REQUEST PACKAGE UPDATED FOR THE AMENDED CANDIDATE — independent re-reviewer not yet assigned
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
+
+> Revision history of the review target since this request was first issued: the first independent review (DEV-REVIEW-068-V0.5-IND, PASS WITH CONDITIONS, blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e`) led to Owner-authorized conditions C1–C7 applied in place (blob `0a93f3803bec864a609d535bc8a840ae593cd6af`) and the C8 architecture-baseline note; the Owner then directed the R1/R2 targeted precision revision (blob `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31`, commit `60f5403`). The next independent review must target the exact current blob and verify the amended sections; the fixer-side amendment/revision verification records are claims to check, not evidence.
 
 ## 1. Independence and exact-target rule
 
@@ -79,6 +81,10 @@ Distinguish Owner-confirmed scope from detailed V0.5 design requirements. Do not
 2. Are external working-tree edits detected and not silently adopted?
 3. Is backup/restore for the sole Writer host an explicit open operational decision?
 4. Are deferred multi-writer/HA capabilities clearly future work rather than V1 blockers?
+
+### G. Post-review amendment verification (R1/R2, mandatory for the re-review)
+1. **R1 ownership-token closure (§2.1, §6, §12(19)):** Is the token normatively a genuine OS-managed exclusive resource with lock-file existence explicitly disqualified as ownership proof? Do acquisition, lifetime holding, non-release while side effects remain possible, unexpected-loss disqualification and per-boundary ownership re-verification form one consistent fail-closed loop? Does a superseded-but-still-live Writer provably lose the ability to produce side effects? Is supersession correctly distinguished from independently proven process termination everywhere (no residual "token acquisition = termination proof" or "confirmed no longer active" wording)? Are PID/journal identity strings explicitly insufficient for ownership? Is any cross-host lock, distributed lock, fencing, election or automatic takeover mechanism introduced (there must be none)?
+2. **R2 recovery pre-image semantics (§8, §12(21)):** Are both base cases defined — digest-verified base blob when the path exists at the recorded synchronization base, and base-absence as the legitimate pre-image when it does not (no read from a nonexistent blob)? Is current-state verification against the expected pre-image and journaled recovery preconditions required before any recovery action, with mismatch/unprovable/ambiguous entering recovery_blocked? Are create/replace-edit/delete/move recovery semantics mutually consistent and consistent with the §6 per-kind idempotency predicates? Are guessing, silent overwrite, automatic version substitution, history rewrite and unqualified checkout/reset all prohibited?
 
 ## 5. Required findings and verdict
 
