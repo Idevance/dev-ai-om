@@ -9,6 +9,10 @@
 
 - [ai-frontend → ai-pm-frontend 全量迁移盘点（2026-12-13）](AI-前端-至-AI-PM-前端-完整-树-清单-2026-12-13.md) — 精确 Git Tree/Blob 比较：源树 1,230 文件、1,190 blob 相同、40 个同路径差异、源路径缺失 0、目标独有 40；含全部差异路径清单与不覆盖/保留规则。
 
+- [ai-frontend → ai-pm-frontend 全量迁移差异审查报告（Workstream A，2026-12-13）](AI-前端-至-AI-PM-前端-全量-迁移-差异-审查-报告-Workstream-A-2026-12-13.md) — 只读差异审查证据报告：源 `Idevance/ai-pm@3b773457` 的 `ai-frontend/`，目标 `Idevance/ai-pm-frontend main@6fccd56`；方法为 Git blob 逐对比较加逐文件 diff，含差异清单与调用链取证。报告自身状态行为 Draft。该文件于 2026-12-13 在工作树中生成、未提交，2026-12-18 按 Owner 指示原样归档，内容未改动。
+
+- [AIPM-PR55 — PR #55 最终合并门禁报告（2026-12-13）](AIPM-PR55-最终-合并-门禁-报告-2026-12-13.md) — PR #55 在 head `4688bfd0` 上的合并门禁核查记录。报告自述为未提交的工作树文件，等待独立复审与 Owner 裁决。该文件于 2026-12-18 按 Owner 指示原样归档，内容未改动；归档不代表接受其结论。PR #55 其后已合并，最终 head `9be98170`，合并提交 `44bd2be6`，见 [Task 登记表](../任务/README.md) 的 PR #55 合并对账。
+
 - [DEV-TASK-058 — SEM V1 运行时能力核查报告（WS-2 有界准备，2026-12-13）](DEV-TASK-058-sem-v1-运行时-能力-验证-2026-12-13.md) — sem `main@73e64369` 只读取证：已实现能力（提交/快照/双分支释放受理/release_log/请求 Inbox/签名）与未实现能力（8 态 release_status、unbound_release_applied、事件投递/排序/ACK、process_exited）逐项区分；`dispatch_fence_id` 运行时 0 命中；EA-2（SEM V1 不分配 `binding_epoch`/`runner_id`）使 bound 分支不可达；含 bound/unbound 谓词与消息生命周期对照表。历史提交：[WS-2 OR-03 设计 V0.1](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.1.md)；Owner 五项处置记录于历史 V0.2；2026-12-14 协调方预审后形成当前 [V0.3](../计划/DEV-计划-007-WS2-or03-发布-完成-证据-设计-v0.3.md)（Proposed），澄清 dispatch-fence 线性化/迟到派发排除与 SEM execution / producer Inbox 双层序列；仍待独立复核与 Owner 精确 blob 确认。
 
 - [DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备，2026-12-13）](DEV-TASK-061-r1-Git-保留-证据-调查-2026-12-13.md) — ai-pm `master@3414acda`（较 `515e2d1c` 仅 ADR 文档提交）只读取证：Git adapter 仅服务准备路径（fetch+detach），V1.3.1 §S 七维度保留盘点 12 项词扫描全部 0 命中（对照词非零）；含覆盖矩阵、逐项差距、不可访问/未知/变化中内容的 fail-closed 映射与 Task Contract 草案；Owner 已接受调查结论并授权规格阶段，见 [Git 保留能力规格 V0.2](../计划/DEV-计划-007-WS5-Git-保留-能力-规范说明-v0.2.md)（Proposed；按 V1.3.1 §S 原始七项映射，补齐 J.2–J.3 mutation-exclusion/freeze、容器/子 Worktree 边界，并保留 N-4 未决；待独立复核与 Owner 精确 blob 确认；V0.1 保留历史）。
