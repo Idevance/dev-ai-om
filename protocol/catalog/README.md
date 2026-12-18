@@ -1,92 +1,94 @@
-# Protocol Catalog
+# 协议目录
 
-- Status: **Initial inventory; protocol details not yet ratified**
-- Last updated: 2026-12-15 (SEM D-1 merged; Windows/Linux Runner implementation task charters created)
+- 状态：**初始清单；协议细节尚未正式批准**
+- 最后更新：2026-12-15（SEM D-1 已合并；Windows/Linux Runner 实施任务章程已创建）
 
-This catalog makes communication relationships discoverable across repositories. A relationship listed here is not evidence that an API/event already exists or that its contract is approved.
+本目录用于发现跨仓库的通信关系。某项关系被列入目录，并不能证明对应 API/事件已经存在，也不代表其契约已获批准。
 
-## 1. Independent programs and expected communication surfaces
+## 1. 独立程序及预期通信界面
 
-| Program / track | Domain responsibility | Expected communication with | Protocol status |
+| 程序/轨道 | 领域职责 | 预期通信对象 | 协议状态 |
 |---|---|---|---|
-| KB | Knowledge Base | AI-PM/application, PC, ProjC, retrieval/context assembly consumers | To be inventoried; no wire contract assumed |
-| PC | Product Cognition | AI-PM/application, ProjC relationship references, retrieval/context assembly consumers | To be inventoried; no wire contract assumed |
-| ProjC | Project Cognition | AI-PM/application, PC relationship references, repository/code evidence producers | To be inventoried; no wire contract assumed |
-| SEM | Execution orchestration/state | AI-PM/application, Runner, execution-result consumers | Existing implementation must be inspected before documenting exact contract |
-| Runner | Process/execution worker | SEM, execution environment and artifact/evidence services | Existing implementation must be inspected before documenting exact contract |
-| Requirement | Requirement lifecycle | AI-PM/application, planning/orchestration and possibly SEM | New V1 contract; design required |
-| AI-PM/application | User-facing workflow and orchestration | All relevant domain services | Current integration paths must be inventoried; target contracts TBD |
+| KB | 知识库 | AI-PM/应用、PC、ProjC、检索/上下文组装消费者 | 待盘点；不预设线路契约 |
+| PC | 产品认知 | AI-PM/应用、ProjC 关系引用、检索/上下文组装消费者 | 待盘点；不预设线路契约 |
+| ProjC | 项目认知 | AI-PM/应用、PC 关系引用、仓库/代码证据生产方 | 待盘点；不预设线路契约 |
+| SEM | 执行编排/状态 | AI-PM/应用、Runner、执行结果消费者 | 记录精确契约前，必须先检查现有实现 |
+| Runner | 进程/执行工作节点 | SEM、执行环境、制品/证据服务 | 记录精确契约前，必须先检查现有实现 |
+| Requirement | 需求生命周期 | AI-PM/应用、规划/编排，可能还包括 SEM | 新 V1 契约；需要设计 |
+| AI-PM/应用 | 面向用户的工作流与编排 | 所有相关领域服务 | 必须先盘点当前集成路径；目标契约为 TBD |
 
-## 2. Detailed protocol records
+## 2. 详细协议记录
 
-| Protocol ID | Boundary | Central detailed record | Current status |
+| 协议 ID | 边界 | 中心详细记录 | 当前状态 |
 |---|---|---|---|
-| IVP-AI-PM-HTTP-001 | AI-PM backend ↔ Frontend/MCP consumers | [AI-PM HTTP API inventory](../IVP-AI-PM-HTTP-001.md) | Existing API; route-level extraction pending |
-| IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [Platform–SEM execution message protocol](../IVP-SEM-PLATFORM-001.md) | Draft; bilateral review pending |
-| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner enrollment and identity](../IVP-SEM-RUNNER-IDENTITY-001.md) | Draft; SEM server implemented/verified (`949bbc8`); Runner clients pending; wire-freeze blocked by conformance + owner items |
-| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner data/execution channel](../IVP-SEM-RUNNER-DATA-001.md) | Draft; HTTP long-poll ratified; SEM endpoints and D-1 delivery creation implemented/verified on main; Windows/Linux Runner clients and bilateral conformance remain Proposed |
-| SEM-D1-ADR-001 | SEM internal delivery allocation lifecycle | [D-1 async allocation / claim-time binding ADR](../SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) | Proposed; transactional outbox; provisional epoch 1; claim-time binding; capability matching deferred |
-| SEM-D1-IMPLEMENT-001 | SEM internal delivery allocation implementation | [D-1 implementation task](../SEM-D1-IMPLEMENTATION-TASK-001.md) | Completed and merged to `Idevance/sem` main (`89cb8d0`); production migration/deployment pending separate authorization |
-| SEM-D1-ROLLOUT-AUDIT-001 | SEM D-1 production rollout readiness | [Source-level rollout readiness audit](../SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15.md) | Source review recorded; rollout blocked pending production DB sizing/lock rehearsal, deployment configuration, TLS ingress, monitoring and explicit authorization |
-| SEM-D1-CROSS-REPO-AUDIT-001 | SEM D-1 cross-repository deployment and Runner readiness | [Cross-repository deployment audit](../SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15.md) | Read-only audit complete; preview Compose does not start allocator; Windows/Linux main lack SEM data-channel clients; production ingress/manifest and end-to-end staging remain open |
-| SMARK-MCP-PHASE2-REVIEW-001 | SMARK-MCP Phase 2 Gateway Shell independent implementation review | [Independent review report](../SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md) | Source review complete: Rust bootstrap exists, MCP transport/auth/Host/body/capability gates are not implemented; current branch diverged 19 ahead / 5 behind; Phase 2 remains paused pending explicit owner resume |
-| SEM-RUNNER-WINDOWS-IMPLEMENT-001 | SEM ↔ Windows Runner consumer implementation | [Windows Runner HTTP V1 implementation task](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) | In progress on Draft PR #13; Runner launches/supervises only, Harness fetches Task through idevance-mcp. MCP audit includes `feat/phase-2-gateway-shell`: Rust bootstrap exists, but Streamable HTTP/auth/capability registry/business adapters remain incomplete; branch paused at Gateway Bootstrap with PR #10 open/Draft. Prior DPAPI PromptBody consumer path is superseded for business execution; [progress](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md) · [MCP capability audit](../SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) |
-| SEM-RUNNER-LINUX-IMPLEMENT-001 | SEM ↔ Linux Runner consumer implementation | [Linux Runner HTTP V1 implementation task](../SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) | Proposed task charter; identity-only candidate re-review required; implementation not authorized |
-| IVP-MCP-AGENT-001 | External Agent ↔ MCP Gateway | [MCP Agent protocol](../IVP-MCP-AGENT-001.md) | Proposed V1; implementation gaps |
-| IVP-ARTIFACT-API-001 | AI-PM/platform clients ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | Approved OpenAPI; partial implementation/P0 gates |
-| IVP-LMMS-SERVICE-APIS-001 | Idevance consumers ↔ LMMS services | [LMMS API inventory](../IVP-LMMS-SERVICE-APIS-001.md) | Existing OpenAPI inventory; child extraction pending |
+| IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
+| IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [平台–SEM 执行消息协议](../IVP-SEM-PLATFORM-001.md) | 草稿；待双方审查 |
+| IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner 注册与身份](../IVP-SEM-RUNNER-IDENTITY-001.md) | 草稿；SEM 服务端已实现/验证（`949bbc8`）；Runner 客户端待完成；一致性验证及负责人事项完成前，不得冻结线路契约 |
+| IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner 数据/执行通道](../IVP-SEM-RUNNER-DATA-001.md) | 草稿；HTTP 长轮询已批准；SEM 端点和 D-1 交付创建已在 main 实现/验证；Windows/Linux Runner 客户端及双方一致性验证仍处于提议阶段 |
+| SEM-D1-ADR-001 | SEM 内部交付分配生命周期 | [D-1 异步分配/领取时绑定 ADR](../SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) | 提议中；事务性发件箱；临时 epoch 1；领取时绑定；能力匹配暂缓 |
+| SEM-D1-IMPLEMENT-001 | SEM 内部交付分配实施 | [D-1 实施任务](../SEM-D1-IMPLEMENTATION-TASK-001.md) | 已完成并合并到 `Idevance/sem` main（`89cb8d0`）；生产迁移/部署仍需单独授权 |
+| SEM-D1-ROLLOUT-AUDIT-001 | SEM D-1 生产发布就绪情况 | [基于源代码的发布就绪审计](../SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15.md) | 已记录源代码审查；生产发布仍受阻，待完成生产数据库容量评估/锁演练、部署配置、TLS 入口、监控及明确授权 |
+| SEM-D1-CROSS-REPO-AUDIT-001 | SEM D-1 跨仓库部署与 Runner 就绪情况 | [跨仓库部署审计](../SEM-D1-CROSS-REPOSITORY-DEPLOYMENT-AUDIT-2026-12-15.md) | 只读审计已完成；预览 Compose 不会启动分配器；Windows/Linux main 缺少 SEM 数据通道客户端；生产入口/清单及端到端预发布验证仍未完成 |
+| SMARK-MCP-PHASE2-REVIEW-001 | SMARK-MCP 第二阶段网关外壳独立实现评审 | [独立评审报告](../SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md) | 源代码评审完成：Rust 引导程序已存在，但 MCP 传输/身份认证/Host/请求体/能力门禁尚未实现；当前分支领先 19 个提交、落后 5 个提交；第二阶段仍暂停，等待负责人明确恢复 |
+| SEM-RUNNER-WINDOWS-IMPLEMENT-001 | SEM ↔ Windows Runner 消费方实现 | [Windows Runner HTTP V1 实施任务](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) | Draft PR #13 中实施；Runner 仅启动/监督，Harness 通过 idevance-mcp 获取任务。MCP 审计涉及 `feat/phase-2-gateway-shell`：Rust 引导程序已存在，但 Streamable HTTP/身份认证/能力注册表/业务适配器仍不完整；分支暂停在 Gateway Bootstrap，PR #10 仍为开启/Draft。此前基于 DPAPI PromptBody 的消费路径已被业务执行方案取代；[进度](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md) · [MCP 能力审计](../SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) |
+| SEM-RUNNER-LINUX-IMPLEMENT-001 | SEM ↔ Linux Runner 消费方实现 | [Linux Runner HTTP V1 实施任务](../SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) | 提议中的任务章程；需要重新审查仅身份候选方案；尚未获得实施授权 |
+| IVP-MCP-AGENT-001 | 外部智能体 ↔ MCP 网关 | [MCP 智能体协议](../IVP-MCP-AGENT-001.md) | 提议中的 V1；仍存在实现缺口 |
+| IVP-ARTIFACT-API-001 | AI-PM/平台客户端 ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | OpenAPI 已批准；实现部分完成/P0 门禁仍待处理 |
+| IVP-LMMS-SERVICE-APIS-001 | Idevance 消费方 ↔ LMMS 服务 | [LMMS API 清单](../IVP-LMMS-SERVICE-APIS-001.md) | 现有 OpenAPI 清单；待提取子协议 |
 
-### LMMS child protocol slots
+### LMMS 子协议位置
 
-| Protocol ID | Service | Source schema | Status |
+| 协议 ID | 服务 | 来源模式 | 状态 |
 |---|---|---|---|
-| IVP-LMMS-GATEWAY-001 | API Gateway | [Central inventory](../IVP-LMMS-GATEWAY-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | Route-level schema incomplete; inventory only |
-| IVP-LMMS-IAM-001 | IAM Service | [Central protocol](../IVP-LMMS-IAM-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
-| IVP-LMMS-TOKEN-001 | Token Service | [Central protocol](../IVP-LMMS-TOKEN-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
-| IVP-LMMS-FILE-001 | File Service | [Central protocol](../IVP-LMMS-FILE-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
-| IVP-LMMS-AUDIT-001 | Audit Service | [Central protocol](../IVP-LMMS-AUDIT-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
-| IVP-LMMS-NOTIFICATION-001 | Notification Service | [Central protocol](../IVP-LMMS-NOTIFICATION-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | Existing schema; operation inventory recorded; field review pending |
+| IVP-LMMS-GATEWAY-001 | API Gateway | [中心清单](../IVP-LMMS-GATEWAY-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/api-gateway/openapi.yaml) | 路由级模式不完整；目前仅有清单 |
+| IVP-LMMS-IAM-001 | IAM Service | [中心协议](../IVP-LMMS-IAM-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/iam-service/openapi.yaml) | 已有模式；已记录操作清单；字段审查待完成 |
+| IVP-LMMS-TOKEN-001 | Token Service | [中心协议](../IVP-LMMS-TOKEN-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/token-service/openapi.yaml) | 已有模式；已记录操作清单；字段审查待完成 |
+| IVP-LMMS-FILE-001 | File Service | [中心协议](../IVP-LMMS-FILE-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/file-service/openapi.yaml) | 已有模式；已记录操作清单；字段审查待完成 |
+| IVP-LMMS-AUDIT-001 | Audit Service | [中心协议](../IVP-LMMS-AUDIT-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/audit-service/openapi.yaml) | 已有模式；已记录操作清单；字段审查待完成 |
+| IVP-LMMS-NOTIFICATION-001 | Notification Service | [中心协议](../IVP-LMMS-NOTIFICATION-001.md) · [OpenAPI](https://github.com/Idevance/infra/blob/main/services/notification-service/openapi.yaml) | 已有模式；已记录操作清单；字段审查待完成 |
 
-## 3. Future domain-service protocol slots
+## 3. 未来领域服务协议位置
 
-The following are **future service-extraction slots**, not evidence of current independent service endpoints. KB, PC and ProjC are currently implemented within the AI-PM repository; their future separate services must receive new provider-owned API/event contracts before code is split. Requirement is a business domain being redesigned, not a confirmed independent service/API today.
+以下是**未来服务拆分的位置预留**，并不代表当前已存在独立服务端点。KB、PC 和 ProjC 目前仍在 AI-PM 仓库内部实现；在拆分代码之前，未来的独立服务必须获得新的、由提供方负责的 API/事件契约。Requirement 是正在重新设计的业务领域，目前并非已确认的独立服务/API。
 
-| Future Protocol ID | Target boundary | Current fact | Status |
+| 未来协议 ID | 目标边界 | 当前事实 | 状态 |
 |---|---|---|---|
-| IVP-KB-SERVICE-001 | AI-PM consumers ↔ future standalone KB service | KB currently resides within AI-PM; no separate KB repository/service verified | Future slot only |
-| IVP-PC-SERVICE-001 | AI-PM consumers ↔ future standalone PC service | Product Cognition currently resides within AI-PM; no separate PC repository/service verified | Future slot only |
-| IVP-PROJC-SERVICE-001 | AI-PM consumers ↔ future standalone ProjC service | Project Cognition currently resides within AI-PM; no separate ProjC repository/service verified | Future slot only |
-| IVP-REQUIREMENT-SERVICE-001 | AI-PM consumers ↔ future Requirement service | Requirement V1 business design is not yet a separate service contract | Future slot only |
+| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 KB 服务 | KB 当前位于 AI-PM 内；尚未核实存在独立 KB 仓库/服务 | 仅预留未来位置 |
+| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 PC 服务 | 产品认知当前位于 AI-PM 内；尚未核实存在独立 PC 仓库/服务 | 仅预留未来位置 |
+| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 ProjC 服务 | 项目认知当前位于 AI-PM 内；尚未核实存在独立 ProjC 仓库/服务 | 仅预留未来位置 |
+| IVP-REQUIREMENT-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 Requirement 服务 | Requirement V1 业务设计尚未形成独立服务契约 | 仅预留未来位置 |
 
-Do not implement these future slots until service boundaries, repository ownership and API/event contracts are separately approved.
+在服务边界、仓库所有权及 API/事件契约分别获得批准之前，不得实施这些未来位置预留的内容。
 
-## 4. Protocol ID allocation and future discovery
+## 4. 协议 ID 分配与后续发现
 
-Do not create a broad umbrella protocol when distinct independently versioned interactions exist. Allocate one stable Protocol ID per communication boundary and lifecycle. The detailed records above are the current verified first-pass inventory.
+当存在多个独立版本管理的交互时，不要创建宽泛的总括协议。每个通信边界和生命周期都应分配一个稳定的协议 ID。以上详细记录是当前经过核实的第一轮清单。
 
-For any newly discovered boundary:
-1. identify provider, consumer(s), owner and repository/process boundary;
-2. inspect current code and existing schemas before assigning a Protocol ID;
-3. create a detailed central specification from the protocol template;
-4. link provider-owned machine-readable schemas and conformance tests;
-5. mark unknowns explicitly and retain Draft/Inventory status until reviewed.
+发现任何新边界时：
 
-Future standalone KB, PC, ProjC and Requirement services are tracked separately in §3. Do not treat those future slots as existing APIs. SEM Runner identity and data channel are separate contracts; do not merge them into one generic Runner protocol.
+1. 确认提供方、消费者、负责人以及仓库/进程边界；
+2. 分配协议 ID 之前，先检查当前代码和现有模式；
+3. 使用协议模板创建中心详细规范；
+4. 链接由提供方负责的机器可读模式和一致性测试；
+5. 明确标记未知事项，在审查完成之前保留草稿/清单状态。
 
-## 5. Protocol status meanings
+未来独立的 KB、PC、ProjC 和 Requirement 服务在第 3 节单独跟踪。不得将这些未来预留位置视为现有 API。SEM Runner 身份契约与数据通道契约相互独立；不得将它们合并为一个通用 Runner 协议。
 
-- **Inventory slot**: expected communication boundary identified; exact existing implementation not yet verified.
-- **Draft**: protocol shape being authored; not for implementation assumptions.
-- **Proposed**: complete candidate awaiting owner/consumer review.
-- **Approved**: contract approved, but implementation may not yet be active.
-- **Active**: implemented and verified against the approved contract.
-- **Deprecated**: replacement exists; old contract remains supported during its stated window.
-- **Retired**: no supported consumers remain; historical specification retained.
+## 5. 协议状态含义
 
-## 6. Repository discovery requirement
+- **清单位置（Inventory slot）**：已识别预期通信边界，但尚未核实精确的现有实现。
+- **草稿（Draft）**：正在编写协议结构；不得据此假设可以实施。
+- **提议中（Proposed）**：候选契约已完整，等待负责人/消费者审查。
+- **已批准（Approved）**：契约已获批准，但实现可能尚未启用。
+- **已启用（Active）**：已按照批准的契约实现并验证。
+- **已弃用（Deprecated）**：已有替代方案；旧契约在明确的支持窗口内仍受支持。
+- **已退役（Retired）**：已无受支持的消费者；保留历史规范。
 
-Every participating repository must:
-- Link this catalog from its root README and root `AGENTS.md`.
-- State the Protocol IDs it implements or consumes.
-- Keep local OpenAPI/protobuf/AsyncAPI/JSON Schema or generated client artifacts in the implementation repository, with a link back to the canonical behavioral specification.
-- Update its local index when a protocol is added, changed, deprecated or retired.
+## 6. 仓库发现要求
+
+每个参与仓库都必须：
+
+- 在根 README 和根目录 `AGENTS.md` 中链接本目录。
+- 声明其实现或消费的协议 ID。
+- 在实现仓库中保留本地 OpenAPI/protobuf/AsyncAPI/JSON Schema 或生成客户端制品，并链接回规范行为说明。
+- 在新增、变更、弃用或退役协议时更新本地索引。
