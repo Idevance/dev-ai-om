@@ -8,7 +8,7 @@
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Execution Links: [设计候选稿 V1](../../设计/需求-澄清-收敛-与-修订-内容-结构-设计-V1-2026-12-18.md) — Proposed；未派发给外部执行者
-- Result Directory: `result/DEV-TASK-071/` — 尚未创建；独立评审报告归档时创建
+- Result Directory: [result/DEV-TASK-071/](../../../result/DEV-TASK-071/README.md) — 已归档独立设计评审的三份报告
 - Related Requirements / Work Items / Milestones / WorkPackages: 与 `DEV-REQ-001`、`DEV-WI-001`（均 Proposed）相邻但范围更窄；与 `DEV-TASK-010`、`DEV-TASK-011`（均 Proposed、Not Authorized）的关系见 §4
 - Source baseline: `Idevance/dev-ai-om` main @ `18552295173575a4562aaf335da25c52b0f6bf7f`（2026-12-18）
 
@@ -87,7 +87,7 @@
 - [ ] A3 — 收敛条件是可机械检查的陈述，每条给出检查对象与不满足时的处理。
 - [ ] A4 — 修订内容结构给出模板，并用一个贯穿示例走通。
 - [ ] A5 — 决策清单列出选项、建议与影响；未决事项与假设显式列出。
-- [ ] A6 — 独立设计评审完成，报告归档至 `result/DEV-TASK-071/`，评审发现已逐条处置。
+- [x] A6 — 独立设计评审完成，报告归档至 `result/DEV-TASK-071/`，评审发现已逐条处置。证据：[DEV-REVIEW-071 评审结果](../评审/DEV-REVIEW-071-需求-澄清-收敛-与-修订-内容-结构-设计-独立-评审-结果-2026-12-18.md)，结论 PASS，针对当前候选稿 blob `759d817b`。
 - [x] A7 — Owner 对 OD-01 至 OD-06 逐条裁决，并记录于权威决策位置。证据：[DEV-决策-009](../决策/DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md)（2026-12-18）。
 - [ ] A8 — 未发生任何实现、协议冻结、Task 激活或对既有设计的修改。
 - [ ] 证据链接到确切的提交或文档。
@@ -121,6 +121,7 @@
 | 2026-12-18 | Project Control Session | 按 F-01 至 F-11 修订候选稿，修订后 blob `ce5c100a`；F-12 记入未决事项 | [评审结果记录](../评审/DEV-REVIEW-071-需求-澄清-收敛-与-修订-内容-结构-设计-独立-评审-结果-2026-12-18.md) |
 | 2026-12-18 | 独立评审者，同一位，只读 | 定向复核修订版 blob `ce5c100a`：PASS；F-01 至 F-11 逐条关闭；新发现 F-13（P3） | [定向复核报告](../../../result/DEV-TASK-071/DEV-REVIEW-071-定向-复核-结果-2026-12-18.md) |
 | 2026-12-18 | Project Control Session | 按 F-13 在 C8 中补入规则“无例子”标注所依据的条目，修订后 blob `759d817b` | [评审结果记录](../评审/DEV-REVIEW-071-需求-澄清-收敛-与-修订-内容-结构-设计-独立-评审-结果-2026-12-18.md) |
+| 2026-12-18 | 独立评审者，同一位，只读 | 单点确认 F-13 已关闭、未引入新问题；当前候选稿 blob `759d817b` 结论 PASS | [F-13 修订的单点确认](../../../result/DEV-TASK-071/DEV-REVIEW-071-F13-修订-确认-2026-12-18.md) |
 
 ## 11. Status log
 
@@ -131,6 +132,7 @@ Append-only.
 - 2026-12-18: 发起独立设计评审 DEV-REVIEW-071，目标为候选稿 blob `9f5068ea`。Status 与 Authorization 不变。
 - 2026-12-18: 独立设计评审第一轮结论 PASS WITH CONDITIONS；作者侧修订完成，修订后 blob `ce5c100a`，待同评审者定向复核。Status 与 Authorization 不变。
 - 2026-12-18: 同评审者定向复核结论 PASS（blob `ce5c100a`）；F-13（P3）已按作者侧修订（blob `759d817b`），待同评审者确认。Status 与 Authorization 不变。
+- 2026-12-18: 同评审者确认 F-13 关闭且未引入新问题，当前候选稿 blob `759d817b` 的独立评审结论为 PASS；A6 满足。A1 至 A5、A8 及两条通用项经独立评审核验为满足，留待 Owner 验收时确认。Status 与 Authorization 不变，仍为 **In Review / Authorized**。
 
 ## 12. Completion / closure
 
