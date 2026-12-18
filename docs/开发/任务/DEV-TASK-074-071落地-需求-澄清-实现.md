@@ -1,0 +1,74 @@
+# DEV-TASK-074 — 071 落地：Requirement 澄清收敛与修订内容结构实现
+
+- Task ID: `DEV-TASK-074`
+- Goal: `DEV-GOAL-001`
+- Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
+- Status: **In Progress**
+- Authorization: **Authorized** — Owner 于 2026-12-18 答复"按推荐执行"批准实现（[DEV-决策-010](../决策/DEV-决策-010-标准级追溯-与-实现-迁移-模式.md)）；实现位于 `Idevance/ai-pm`，按其仓库工作流执行
+- Last Updated: `2026-12-18`
+- Owner: Idevance Owner / Project Control Session
+- Execution Links: ai-pm 分支 `feat/req-clarity-071`（创建后登记确切分支与基线）
+- Related design: [需求澄清收敛与修订内容结构设计 V1](../../设计/需求-澄清-收敛-与-修订-内容-结构-设计-V1-2026-12-18.md)（Owner 已接受；blob `759d817b`）；[DEV-决策-009](../决策/DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md)
+- Source baseline: `Idevance/ai-pm` `origin/master` @ `991dec5d7e061f9b6b3e0c14d07c24738582cd1c`（2026-12-18 调查）
+
+## 1. Objective
+
+在 ai-pm 实现 071 设计：Requirement 修订获得结构化内容（九章、条目 NG/R/EX/Q/A + D 引用）、跨修订稳定条目标识（含删除留痕）与 C1–C8 机械收敛检查，检查在修订提交确认之前执行。
+
+## 2. Scope
+
+- `delivery.requirement_revision`：内容结构化（条目化）与稳定条目键、删除留痕；`delivery.requirement_acceptance_criterion` 与条目 `AC` 的权威载体关系按候选稿 §7.3 第 4 条调和。
+- 应用服务：条目解析/写路径、C1–C8 检查（挂在"提交确认"动作前）、检查结果结构化返回。
+- REST：修订创建/编辑/提交确认路径的结构化内容与检查错误契约（加法演进）。
+- 测试：域规则、检查逐条、稳定标识与删除留痕、并发与幂等。
+
+## 3. Non-goals
+
+- 不实现 WorkPackage、指向、TR 检查（075/076）。
+- 不实现澄清对话的前端交互与 Workspace 信封 UI（后续任务）。
+- 不改 Milestone、TaskPlan、认知域。
+- 不做数据迁移与兼容层（ai-pm `AGENTS.md` 规则 1、DEV-决策-010 迁移模式）。
+
+## 4. Inputs and constraints
+
+- 设计基线：071 候选稿 blob `759d817b`（Owner 已接受）；DEV-决策-009。
+- ai-pm 现状调查（2026-12-18，`991dec5d`）：`requirement_revision` 已有 version/content(jsonb)/state/content_hash；`requirement_acceptance_criterion` 为 Requirement 级可变行（无稳定键）；修订状态机已有。
+- ai-pm 环境事实（Owner 记忆）：测试需 PG16 + `DATABASE_URL=postgres://…@127.0.0.1:5432`；`cargo test --test-threads 2`；严格 clippy/fmt 以 CI 门为准。
+- 授权边界：ai-pm 分支 + PR；合并需 Owner 批准；不动认知域与 SEM。
+
+## 5. Deliverables
+
+1. ai-pm 实现分支、提交与 PR。
+2. 本地测试证据（计数与结果）、CI 运行。
+3. `result/DEV-TASK-074/` 的证据索引与精确源 SHA。
+
+## 6. Acceptance criteria
+
+- [ ] A1 — 修订内容按九章结构与五类条目组织；条目键跨修订稳定、只增不减、删除留痕（071 §7.3）。
+- [ ] A2 — C1 至 C8 作为机械检查实现；不满足时阻止"提交确认"，返回结构化原因；不新增审批角色（DEV-决策-003 §25、§26）。
+- [ ] A3 — `AC` 条目为验收标准权威载体，与 `delivery.requirement_acceptance_criterion` 既有写路径的调和按候选稿 §7.3 第 4 条记录。
+- [ ] A4 — 既有测试全部通过；新增域规则与检查测试通过；无迁移脚本。
+- [ ] A5 — 精确 HEAD 独立评审完成并通过。
+- [ ] A6 — Owner 验收。
+
+## 7. Dependencies and risks
+
+- Dependencies：无阻塞依赖（不依赖 075/076）。
+- Risks：`requirement_acceptance_criterion` 调和可能暴露既有端点契约冲突——发现即停，报告后裁决；内容结构变更影响现有修订读取端点——加法演进，不改既有字段语义。
+
+## 8. Authorization boundary
+
+- Allowed：ai-pm 分支 `feat/req-clarity-071` 上的源码/schema（新迁移文件）/测试/文档改动；本地数据库操作（127.0.0.1 测试实例）；推送分支与开 PR。
+- Prohibited：直接改 `master`；合并 PR；部署/发布；认知域与 SEM 改动。
+- Authorization source：Owner"按推荐执行"（DEV-决策-010）。
+- Stop conditions：需要改既有已批准契约语义；CI 基线漂移无法解释。
+
+## 9. Execution and evidence
+
+| Date | Actor | Activity | Evidence |
+|---|---|---|---|
+| 2026-12-18 | Project Control Session | Owner 批准实现；Task 激活（In Progress） | DEV-决策-010 |
+
+## 10. Status log
+
+- 2026-12-18: Created as **In Progress / Authorized**（DEV-决策-010）。
