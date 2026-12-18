@@ -118,6 +118,8 @@
 | 2026-12-18 | Project Control Session | 交付设计候选稿 V1，状态 Proposed | 见 Execution Links |
 | 2026-12-18 | Project Control Session | 发起独立设计评审 DEV-REVIEW-073，目标为候选稿 blob `9138d084` | [评审请求](../评审/DEV-REVIEW-073-缺陷分流-设计-独立-评审-请求-2026-12-18.md) |
 | 2026-12-18 | Idevance Owner | 对 OD-01 至 OD-06 按建议选项裁决（DEV-决策-011）；批准实现 | 讨论会话记录；[DEV-决策-011](../决策/DEV-决策-011-缺陷分流-设计-决策.md) |
+| 2026-12-18 | 独立评审者，未参与写作的全新上下文，只读 | 第一轮独立设计评审完成：PASS WITH CONDITIONS，F-01（P2，唯一条件项）与 F-02 至 F-10（P3），无 P1 | [评审报告原样归档](../../../result/DEV-TASK-073/DEV-REVIEW-073-独立-设计-评审-结果-2026-12-18.md) |
+| 2026-12-18 | Project Control Session | 按 F-01 至 F-10 修订候选稿，修订后 blob `b2201b44` | [评审结果记录](../评审/DEV-REVIEW-073-缺陷分流-设计-独立-评审-结果-2026-12-18.md) |
 
 ## 11. Status log
 
@@ -126,6 +128,7 @@ Append-only.
 - 2026-12-18: Created as **In Review / Authorized（仅起草与登记）**。候选稿随本记录一并交付。作者自查认为 A1 至 A5 与 A8 已满足，这不是独立评审的结论；A6、A7 待独立评审与 Owner 裁决。授权来源见 §9。
 - 2026-12-18: 发起独立设计评审 DEV-REVIEW-073，目标为候选稿 blob `9138d084`。Status 与 Authorization 不变。
 - 2026-12-18: Owner 答复"按推荐执行"，对 OD-01 至 OD-06 按建议选项裁决，记录于 DEV-决策-011；A7 满足，并批准实现。候选稿验收与 Status 变更仍以 DEV-REVIEW-073 结论为前提。Status 与 Authorization 不变，仍为 **In Review / Authorized**。
+- 2026-12-18: 独立设计评审第一轮结论 PASS WITH CONDITIONS（P2 一条 F-01 为唯一条件项，P3 九条，无 P1）；作者侧修订完成，修订后 blob `b2201b44`，待同评审者定向复核。Status 与 Authorization 不变。
 
 ## 12. Completion / closure
 
