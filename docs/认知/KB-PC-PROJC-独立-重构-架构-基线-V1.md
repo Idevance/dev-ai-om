@@ -1,416 +1,414 @@
-# KB / PC / ProjC Independent Rewrite Architecture Baseline V1
+# KB / PC / ProjC 独立重构架构基线 V1
 
-- Baseline ID: `IV-COG-REWRITE-001`
-- Status: **Owner-confirmed architectural direction; detailed domain contracts remain to be designed**
-- Date: 2026-12-16
-- Canonical project documentation authority: `Idevance/dev-ai-om`
-- Implementation repository: [`Idevance/congition`](https://github.com/Idevance/congition)
-- Related cross-domain protocol: [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
+- 基线 ID：`IV-COG-REWRITE-001`
+- 状态：**Owner 已确认架构方向；详细领域契约仍待设计**
+- 日期：2026-12-16
+- 项目级规范文档权威：`Idevance/dev-ai-om`
+- 实现仓库：[`Idevance/congition`](https://github.com/Idevance/congition)
+- 相关跨领域协议：[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
 
-## 1. Purpose and decision
+## 1. 目的与决策
 
-KB (Knowledge Base), PC (Product Cognition) and ProjC (Project Cognition) will be independently rewritten in the new `Idevance/congition` repository.
+KB（Knowledge Base，知识库）、PC（Product Cognition，产品认知）和 ProjC（Project Cognition，项目认知）将在新的 `Idevance/congition` 仓库中独立重写。
 
-The rewrite is a clean architectural start, not a port or incremental refactor of the legacy KB/PC/ProjC implementation in `Idevance/ai-pm`. The legacy source, database, migrations, tests and historical design packages may be inspected as evidence of prior behavior, discovered constraints, defects and lessons. They do not prescribe the new service boundaries, domain models, storage topology, APIs, database schema or code structure.
+这次重写是全新的架构起点，不是对 `Idevance/ai-pm` 中遗留 KB/PC/ProjC 实现的移植或增量重构。可以检查遗留源码、数据库、迁移、测试和历史设计包，将其作为既往行为、已发现约束、缺陷和经验教训的证据。但它们不规定新服务边界、领域模型、存储拓扑、API、数据库模式或代码结构。
 
-The three services remain independent cognition authorities inside one repository. A monorepo is a source-control and delivery choice; it does not create a shared cognition authority or a unified domain model.
+三个服务在同一个仓库中保持为独立的认知权威。Monorepo 是源代码管理和交付方式的选择，不会因此产生共享认知权威或统一领域模型。
 
-This baseline establishes the boundaries and invariants for the rewrite. It does not approve implementation, database selection, schema creation, migration, deployment or API details.
+本基线确立重写工作的边界和不变量。不批准实现、数据库选型、模式创建、迁移、部署或 API 细节。
 
-## 2. Three independent cognition authorities
+## 2. 三个独立的认知权威
 
-| Service | Owns and decides | Does not own |
+| 服务 | 拥有并决定 | 不拥有 |
 |---|---|---|
-| **KB — Knowledge Base** | Reusable knowledge assets, source provenance, documents, revisions, working-context memories, evidence and KB retrieval semantics | Product meaning, product structure, project/repository technical truth, Task lifecycle |
-| **PC — Product Cognition** | Product-level meaning and structure: product vision, business domains, capabilities, modules, features, actors, scenarios, processes, rules and product decisions | Project/repository technical facts and implementation truth; KB document bodies |
-| **ProjC — Project Cognition** | Project/repository technical cognition: repositories, technology stack, repository modules, technical objects, project-specific relationships and evidence | Product-owned semantics and KB content |
+| **KB — Knowledge Base（知识库）** | 可复用知识资产、来源溯源、文档、修订、工作上下文记忆、证据和 KB 检索语义 | 产品含义、产品结构、项目/仓库技术事实、Task 生命周期 |
+| **PC — Product Cognition（产品认知）** | 产品级含义和结构：产品愿景、业务领域、能力、模块、功能、参与者、场景、流程、规则和产品决策 | 项目/仓库技术事实和实现事实；KB 文档正文 |
+| **ProjC — Project Cognition（项目认知）** | 项目/仓库技术认知：仓库、技术栈、仓库模块、技术对象、项目专属关系和证据 | Product 所有的语义和 KB 内容 |
 
-Each service is authoritative only within its own domain. Each independently determines whether incoming information belongs to its domain, whether it has value, how it should be represented, and whether it should be accepted or discarded.
+每个服务只在自己的领域内具有权威性。每个服务独立决定传入信息是否属于自己的领域、是否有价值、应如何表达，以及应接受还是丢弃。
 
-No service may write or revise another service's authoritative facts. A shared repository, transport, identity provider, library or retrieval facade does not change this rule.
+任何服务都不得写入或修订其他服务的权威事实。共享仓库、传输层、身份提供方、库或检索门面都不会改变这一规则。
 
-### 2.1 PC and ProjC are not interchangeable
+### 2.1 PC 与 ProjC 不可互换
 
-- PC means **Product Cognition**.
-- ProjC means **Project Cognition**.
-- ProjC owns technical DomainObjects and their authoritative definitions.
-- PC may hold typed references to ProjC objects when product capabilities are realized by project assets. It must not copy or redefine ProjC DomainObjects.
-- ProjC may hold typed references to PC objects when a technical object implements or supports a product capability. It must not become the authority for product semantics.
-- The cross-domain relationship contract must preserve independent endpoint ownership and authorization. A relationship does not transfer ownership.
+- PC 表示 **Product Cognition（产品认知）**。
+- ProjC 表示 **Project Cognition（项目认知）**。
+- ProjC 拥有技术 DomainObjects 及其权威定义。
+- 当产品能力由项目资产实现时，PC 可以持有指向 ProjC 对象的类型化引用；不得复制或重新定义 ProjC DomainObjects。
+- 当技术对象实现或支持某项产品能力时，ProjC 可以持有指向 PC 对象的类型化引用；不得成为产品语义的权威方。
+- 跨领域关系契约必须保留端点所有权和授权的独立性。关系不会转移所有权。
 
-### 2.2 KB is not a universal object registry
-### 2.3 Canonical file ownership boundaries
+### 2.2 KB 不是通用对象注册表
 
-Canonical Markdown files are placed under the service that owns the facts they express. Classification is by **authority and meaning**, not by file extension, author, or which service happens to consume the information.
+### 2.3 规范文件所有权边界
 
-| Service | Files and facts that belong to its canonical corpus | Must not become authoritative for |
+规范 Markdown 文件应放在拥有其所表达事实的服务之下。分类依据是**权威性和含义**，而不是文件扩展名、作者，或哪个服务恰好消费了这些信息。
+
+| 服务 | 属于其规范语料库的文件与事实 | 不得成为以下内容的权威方 |
 |---|---|---|
-| **KB** | Reusable knowledge documents and their immutable revisions; concise working-context Memory records and revisions; evidence/citation references and relevant attached artifacts that support those knowledge assets | Product definitions and decisions; project/repository technical facts; Requirement, Task, ADR, Delivery or Run lifecycle |
-| **PC** | Product-owned meaning: Product profile/vision; business domains and capabilities; feature modules and features; actors and scenarios; business processes; product pages/interactions where they define product behavior; domain objects, business rules and product decisions; PC-owned relationships and evidence | Actual repository structure, code modules, technology stack, implementation status or project technical contracts |
-| **ProjC** | Project/repository technical facts: Project and repository identity; technology stack and environment; repository modules; technical DomainObjects; technical dependencies and relationships; project-owned implementation assertions linking repository modules to PC features; API/interface contracts and implementation evidence owned by a Project, including exact repository/commit references | Product meaning, product capability definitions, business rules or product decisions |
+| **KB** | 可复用知识文档及其不可变修订；简洁的工作上下文 Memory 记录及修订；支持这些知识资产的证据/引用，以及相关附属制品 | 产品定义和决策；项目/仓库技术事实；Requirement、Task、ADR、Delivery 或 Run 生命周期 |
+| **PC** | Product 所有的含义：Product 档案/愿景；业务领域和能力；功能模块和功能；参与者和场景；业务流程；定义产品行为的产品页面/交互；领域对象、业务规则和产品决策；PC 所有的关系和证据 | 实际仓库结构、代码模块、技术栈、实现状态或项目技术契约 |
+| **ProjC** | 项目/仓库技术事实：Project 和仓库身份；技术栈和环境；仓库模块；技术 DomainObjects；技术依赖和关系；由 Project 所有、将仓库模块链接到 PC 功能的实现断言；由 Project 所有的 API/接口契约和实现证据，包括精确仓库/commit 引用 | 产品含义、产品能力定义、业务规则或产品决策 |
 
-Additional placement rules:
+其他归属规则：
 
-- A KB document may explain or summarize a PC or ProjC fact, but must link to the owning object and exact revision; it does not replace that authority.
-- A product feature definition belongs to PC. The repository module that implements it, the actual technology and the implementation evidence belong to ProjC.
-- A reusable guide, research synthesis, external standard copy or architecture explanation belongs to KB unless it is itself a formal PC product decision or a ProjC-owned technical fact.
-- CUT is an AI-PM-owned request object, not a KB/PC/ProjC knowledge file to be copied into each corpus as an authoritative fact. Services may retain its ID and relevant evidence/reference metadata with their own records.
-- A service's todo.md is its local work-tracking aid for AI-PM Task IDs; it is not the Task authority and does not transfer Task lifecycle ownership.
-- Cross-domain protocols, shared architecture decisions and Owner decisions belong in Idevance/dev-ai-om, not in any service's canonical cognition corpus.
-- Root-level repository instructions, build/test configuration and genuinely domain-neutral shared infrastructure may be shared. They must not contain shared cognition facts or define a common cognition object model.
-- The exact directory tree and file naming conventions remain service-specific design work. This boundary does not prescribe paths or front-matter schemas.
+- KB 文档可以解释或总结 PC/ProjC 事实，但必须链接到所有者对象及精确修订；它不能取代该权威。
+- 产品功能定义属于 PC。实现该功能的仓库模块、实际技术和实现证据属于 ProjC。
+- 可复用指南、研究综合报告、外部标准副本或架构解释属于 KB，除非它本身就是正式 PC 产品决策或 ProjC 所有的技术事实。
+- CUT 是 AI-PM 所有的请求对象，不是应复制到每个语料库并作为权威事实的 KB/PC/ProjC 知识文件。服务可以在自己的记录中保留其 ID 和相关证据/引用元数据。
+- 服务自己的 `todo.md` 是本地跟踪 AI-PM Task ID 的辅助工具；它不是 Task 权威，也不会转移 Task 生命周期所有权。
+- 跨领域协议、共享架构决策和 Owner 决策属于 `Idevance/dev-ai-om`，而不属于任何服务的规范认知语料库。
+- 根级仓库指令、构建/测试配置和真正与领域无关的共享基础设施可以共享，但不得包含共享认知事实或定义通用认知对象模型。
+- 精确目录树和文件命名约定仍属于各服务的设计工作。本边界不规定路径或 Front Matter 模式。
 
+- KB 拥有可复用知识文档、其修订和工作上下文记忆。来源溯源作为 CUT/证据元数据保留；V1 不定义独立 Source 对象或 Source 生命周期。
+- Requirements、Tasks、ADRs、交付记录和其他业务对象即使被 KB 索引或引用，仍由各自领域拥有。
+- 解释产品能力的文档不会成为 PC 能力的权威来源。
+- API 规范和外部服务契约可以作为 KB 材料保存，但 Idevance 自有外部服务/API 的权威身份、契约和实现关系属于 ProjC。
+- KB 对 PC/ProjC 对象的引用必须解析到其所有者服务；不得复制这些对象。
 
-- KB owns reusable knowledge documents, their revisions and working-context memories. Provenance is retained as CUT/evidence metadata; V1 does not define a standalone Source object or Source lifecycle.
-- Requirements, Tasks, ADRs, delivery records and other business objects retain their respective domain authorities even when KB indexes or references them.
-- A document explaining a product capability does not become the authoritative PC capability.
-- API specifications and external service contracts may be preserved as KB material, but the authoritative identity, contract and implementation relationships of an Idevance-owned external service/API belong to ProjC.
-- KB references to PC/ProjC objects must resolve to their owning service; they do not duplicate those objects.
+## 3. 规范内容权威：Markdown + Git
 
-## 3. Canonical content authority: Markdown + Git
+存储在 Git 中的 Markdown 文件是 KB、PC 和 ProjC 认知事实的规范权威。
 
-Markdown files stored in Git are the canonical authority for KB, PC and ProjC cognition facts.
+每个服务拥有并维护自己的规范 Markdown 内容和 Git 历史。服务接受的内容变更必须能够归因到该服务的权威，并对应精确 Git commit。
 
-Each service owns and maintains its own canonical Markdown content and Git history. A service's accepted content change must be attributable to that service's authority and exact Git commit.
+如果选择数据库，它也只是支持性基础设施。它可以提供：
+- 稳定身份查找和唯一性约束；
+- 工作流协调、处理租约和运行状态；
+- 授权输入和审计投影；
+- 解析后的元数据、关系索引和查询投影；
+- 全文、向量或其他可重建检索索引；
+- 缓存和面向性能的读取模型。
 
-The database, if selected, is supporting infrastructure only. It may provide:
-- stable identity lookup and uniqueness enforcement;
-- workflow coordination, processing leases and operational state;
-- authorization inputs and audit projections;
-- parsed metadata, relationship indexes and query projections;
-- full-text, vector or other rebuildable retrieval indexes;
-- caches and performance-oriented read models.
+数据库不得成为认知内容、已发布事实、领域关系或修订正文的竞争权威。派生状态必须能够从规范 Markdown/Git 以及明确标识的外部治理/身份记录中重建或协调。
 
-The database must not become a competing authority for cognition content, published facts, domain relationships or revision bodies. Derived state must be rebuildable or reconcilable from canonical Markdown/Git plus explicitly identified external governance/identity records.
+不允许双主写入模型。数据库投影不能覆盖规范 Git 内容。仅成功写入数据库，不能证明某项认知事实已被接受或发布。
 
-No dual-primary write model is permitted. A database projection cannot override canonical Git content. A successful database write alone cannot establish that a cognition fact was accepted or published.
+### 3.1 修订与治理不变量
 
-### 3.1 Revision and governance invariants
+- 保留规范内容历史；不得静默覆盖已发布/已接受的历史事实。
+- 内容变更通过明确的新修订或新的规范记录表示，并在领域要求时携带来源溯源和取代语义。
+- 治理由各领域独立负责，不设置面向所有认知更新的共享第二个人工确认关口。特别是，用户确认 CUT 后，即授权 KB 评估、整理并提交被接受的 KB 知识，无需另一个通用人工确认。
+- PC 和 ProjC 保留各自对正式产品/项目决策和发布的受保护人类决策要求；AI、Agent 和服务身份不能冒充人类或绕过这些受保护操作。
+- 必须能够解析精确修订身份和 Git 来源信息，以支持引用及跨领域引用。
+- 精确修订布局、Front Matter 模式、commit 协议、发布清单和投影恢复机制仍需由各服务分别设计。
 
-- Canonical content history is preserved; published/accepted historical facts are not silently overwritten.
-- Content changes are represented through explicit new revisions or new canonical records, with provenance and supersession semantics where the domain requires them.
-- Governance is domain-specific, not a shared second confirmation gate for all cognition updates. In particular, a user-confirmed CUT authorizes KB to evaluate, curate and commit accepted KB knowledge without another general-purpose human confirmation.
-- PC and ProjC retain their own protected human-decision requirements for formal product/project decisions and publication; AI, Agent and service identities cannot impersonate a human or bypass those protected actions.
-- Exact revision identity and Git provenance must be resolvable for citations and cross-domain references.
-- The precise revision layout, Front Matter schemas, commit protocol, publication manifests and projection recovery mechanisms remain to be designed per service.
+这些是内容权威要求，不是复用遗留模式或其修订状态机的命令。
 
-These are content-authority requirements, not a mandate to reuse the legacy schema or its revision state machine.
+## 4. 独立服务职责与共享基础设施
 
-## 4. Independent service responsibility and shared infrastructure
+在确有复用价值时，仓库可以包含共享技术基础设施，例如日志、配置、认证适配器、Git 传输客户端、事件投递工具、可观测性和测试辅助工具。
 
-The repository may contain shared technical infrastructure where reuse is genuinely useful, such as logging, configuration, authentication adapters, Git transport clients, event delivery utilities, observability and test helpers.
+共享基础设施必须保持领域中立，不得：
+- 为三个服务定义通用认知对象模型；
+- 拥有全局认知生命周期或发布状态；
+- 决定哪个服务应消费某个候选内容；
+- 合并、去重或解决跨领域语义冲突；
+- 创建第四个认知权威；
+- 让一个服务的事务或失败决定另一个服务的结果。
 
-Shared infrastructure must remain domain-neutral. It must not:
-- define a common cognition object model for all three services;
-- own a global cognition lifecycle or publication state;
-- decide which service should consume a candidate;
-- merge, deduplicate or resolve semantic conflicts across domains;
-- create a fourth cognition authority;
-- make one service's transaction or failure determine another service's outcome.
+每个服务拥有自己的领域模型、校验、业务规则、处理、Markdown/Git 写入、投影协调和最终决策。共享库可以支持这些操作，但不能替领域作出决策。
 
-Each service owns its domain model, validation, business rules, processing, Markdown/Git writes, projection reconciliation and final decision. Shared libraries may support these operations but cannot make the domain decisions.
+最终 package/process/deployment 拓扑仍开放。无论服务一起部署还是分别部署，实现都必须保留服务职责独立性。
 
-The final package/process/deployment topology is open. The implementation must preserve independent service responsibility regardless of whether the services are deployed together or separately.
+## 5. CUT 集成
 
-## 5. CUT integration
+[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) 规范 AI-PM → 认知服务更新请求，并继续作为跨领域契约。
 
-The [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) governs AI-PM → cognition-service update requests and remains the cross-domain contract.
+- 每个经用户确认的 CUT 都会分发给 **KB、PC 和 ProjC**。
+- AI-PM 和 LLM 不预先分类目标服务、不评估领域价值、不进行全局去重或解决冲突。
+- 每个服务独立决定 CUT 是否相关且对其领域有价值。
+- 每个服务可以独立接受、丢弃或以终态失败结束自己的请求。
+- `accepted` 要求服务的规范 Markdown 更新已提交到其权威 Git 历史，并在回调前记录 commit SHA/更新定位信息和持久化最终结果。
+- `discarded` 是正常完成的决策，不要求 Git 内容 commit。
+- 服务生成的请求 UUID、预留、持久提交 ACK、幂等重试和回调规则仍按 CUT V1 定义执行。
+- 服务可以单独请求 AI-PM 创建 Task。服务自己的 `todo.md` 跟踪返回的 Task ID 和完成情况；AI-PM 仍是 Task 身份和生命周期的权威方。
 
-- Every user-confirmed CUT is dispatched to **KB, PC and ProjC**.
-- AI-PM and the LLM do not pre-classify the target service, assess domain value, globally deduplicate or resolve conflicts.
-- Each service independently decides whether the CUT is relevant and valuable to its domain.
-- Each service may accept, discard or terminally fail its own request independently.
-- `accepted` requires the service's canonical Markdown update to be committed to its authoritative Git history, with commit SHA/update locator and durable final result recorded before callback.
-- `discarded` is a normal completed decision and does not require a Git content commit.
-- The service-generated request UUID, reservation, durable submission ACK, idempotent retry and callback rules remain as defined by CUT V1.
-- A service may separately request an AI-PM Task. The service's own `todo.md` tracks returned Task IDs and completion; AI-PM remains authoritative for Task identity and lifecycle.
+确认 CUT 不等同于领域发布批准。现有或新设计的受保护治理关口仍由所有者服务执行。
 
-CUT confirmation is not domain publication approval. Existing or newly designed protected governance gates remain enforced by the owning service.
+## 6. 各服务专属设计方向
 
-## 6. Service-specific design direction
+本节保留领域意图，同时让实现选择保持开放。
 
-This section preserves domain intent while leaving implementation choices open.
+### 6.1 KB — Knowledge Base（知识库）
 
-### 6.1 KB — Knowledge Base
+KB 应设计为持久、读取密集、以追加为主的知识语料库。其架构应优先考虑来源溯源、不可变历史、检索、引用、权威性过滤，以及区分当前知识和历史知识的能力。
 
-KB should be designed as a durable, read-heavy and append-oriented knowledge corpus. Its architecture should prioritize provenance, immutable history, retrieval, citations, authority filtering and the ability to distinguish current from historical knowledge.
+需要评估的概念领域包括：
+- 持久知识文档和明确的不可变修订；
+- 简洁、感知新鲜度的工作上下文记忆；
+- 由 CUT 携带并附加到相关文档或记忆内容的证据/来源溯源引用，不设置独立 Source 领域对象；
+- 作为内部服务工作流的摄取、整理、索引和协调；
+- 对规范内容进行检索和引用。
 
-The conceptual areas to evaluate include:
-- durable knowledge documents and explicit immutable revisions;
-- concise, freshness-aware working-context memories;
-- evidence/provenance references carried by the CUT and attached to relevant document or memory content, without a standalone Source domain object;
-- ingestion, curation, indexing and reconciliation as internal service workflows;
-- retrieval and citation over canonical content.
+Memory 是工作上下文，不是竞争性的 Task 状态台账，也不是 PC/ProjC 事实的替代品。Memory 应简洁、限定范围、感知新鲜度，并链接到精确的权威证据。
 
-Memory is working context, not a competing Task status ledger or replacement for PC/ProjC facts. A Memory should be compact, scoped, freshness-aware and linked to exact authoritative evidence.
+不得假设旧的 `kb.*` 表、旧的 `ai.project_document` 技术栈、遗留的 Project 绑定存储、现有检索实现或先前 Git 仓库拓扑必须沿用。应根据当前产品需求，从第一性原理重新评估所有权范围、语料库拓扑、Front Matter、修订模型、发布表示和投影设计。
 
-Do not assume the old `kb.*` tables, old `ai.project_document` stack, legacy project-bound storage, existing retrieval implementation or prior Git repository topology. Re-evaluate ownership scope, corpus topology, Front Matter, revision model, publication representation and projection design from first principles against current product requirements.
+### 6.2 PC — Product Cognition（产品认知）
 
-### 6.2 PC — Product Cognition
+PC 应描述 Product 是什么以及意味着什么。其模型应围绕产品所有的语义设计，并支持通过受治理、可追溯的修订不断演进。
 
-PC should describe what a Product is and means. Its model should be designed around product-owned semantics and the ability to evolve them through governed, traceable revisions.
+需要评估的概念领域包括：
+- Product 身份和范围；
+- 产品愿景、业务领域和能力；
+- 模块、功能、参与者、场景、流程和规则；
+- 产品级决策及其证据；
+- 对外部及 ProjC 所有技术对象的引用；
+- 提案、人类决策、发布和历史修订语义。
 
-The conceptual areas to evaluate include:
-- Product identity and scope;
-- product vision, business domains and capabilities;
-- modules, features, actors, scenarios, processes and rules;
-- product-level decisions and their evidence;
-- references to external and ProjC-owned technical objects;
-- proposal, human decision, publication and historical revision semantics.
+PC 在含义上采用 Product 范围。Product/Project 关联可以提供上下文或实现链接，但不会将产品事实所有权转移给 Project。
 
-PC is Product-scoped in meaning. Product/Project associations may provide context or implementation links but do not transfer product fact ownership to a Project.
+不得将旧的 Project 范围 `pc.*` 实现、表名、物理键、API 路由、分类体系或拟议迁移映射作为约束继承。此前 Owner 已确认的语义决策仍是相关输入，但详细物理/API 设计在新重写中采用前必须重新验证。
 
-Do not inherit the old project-scoped `pc.*` implementation, table names, physical keys, API routes, taxonomy or proposed migration map as constraints. Previously Owner-confirmed semantic decisions remain relevant inputs, but detailed physical/API designs must be revalidated for the clean rewrite before adoption.
+### 6.3 ProjC — Project Cognition（项目认知）
 
-### 6.3 ProjC — Project Cognition
+ProjC 应描述特定 Project 的技术和仓库现实，并提供明确证据和可追溯演进记录。
 
-ProjC should describe the technical and repository reality of a specific Project, with explicit evidence and traceable evolution.
+需要评估的概念领域包括：
+- Project 和仓库身份及关联；
+- 技术栈和技术环境；
+- 仓库模块和技术 DomainObjects；
+- 技术关系，包括指向 PC 所有产品能力的实现关系；
+- 源代码和外部证据、精确修订和来源溯源；
+- 候选分析、必要时的人类治理、发布和历史事实。
 
-The conceptual areas to evaluate include:
-- Project and repository identity and associations;
-- technology stack and technical environment;
-- repository modules and technical DomainObjects;
-- technical relationships, including implementation relationships to PC-owned product capabilities;
-- source-code and external evidence, exact revisions and provenance;
-- candidate analysis, human governance where required, publication and historical facts.
+ProjC 拥有其技术 DomainObjects 以及项目/仓库事实的权威定义。源代码是实现证据，不会自动授权重写正式契约或已发布认知。
 
-ProjC owns the authoritative definitions of its technical DomainObjects and project/repository facts. Source code is evidence of implementation, not automatic authorization to rewrite formal contracts or published cognition.
+不得将旧的 `projc.*` 表、对象分类体系、关系分类体系、DDL、触发器设计、路由布局或迁移顺序作为约束继承。此前 Owner 已确认的跨领域语义是重新验证的输入，不是复现遗留物理模型的命令。
 
-Do not inherit the old `projc.*` tables, object taxonomy, relationship taxonomy, DDL, trigger design, route layout or migration sequence as constraints. Previously Owner-confirmed cross-domain semantics are inputs for revalidation, not a mandate to reproduce the legacy physical model.
+## 7. 访问、授权与受保护操作
 
-## 7. Access, authorization and protected actions
+除非后续 Owner 决策明确取代，否则重写必须保留项目当前的中央安全与协作决策。
 
-The rewrite must preserve the project's current central security and collaboration decisions unless an explicit later Owner decision supersedes them.
+- Tenant 隔离和 Team 所有权边界仍是强制要求。
+- 人类协作遵循中央 Team 全域访问基线；不得从 Product–Project 关联推断普通访问权限。
+- Agent/Runner 访问仍明确绑定到已授权的 Project 上下文。
+- 每项操作都由所有者服务执行授权；引用或关系不是访问授权。
+- 适用默认拒绝和权限交集原则。
+- 受保护的正式审批/发布操作必须具备适用领域契约定义的授权人类决策。AI/服务主体不能批准自己的提案，也不能伪造人类确认。
 
-- Tenant isolation and Team ownership boundaries remain mandatory.
-- Human collaboration follows the central Team-wide access baseline; ordinary access must not be inferred from a Product–Project association.
-- Agent/Runner access remains explicitly bound to an authorized Project context.
-- Authorization is evaluated by the owning service for each operation; a reference or relationship is not an access grant.
-- Default-deny and permission intersection apply.
-- Protected formal approval/publication actions require the authorized human decision defined by the applicable domain contract. AI/service actors cannot approve their own proposals or manufacture human confirmation.
+详细的服务专属授权接口和持久化仍是开放设计事项。不得未经当前中央策略重新验证，就复制遗留访问谓词。
 
-Detailed service-specific authorization interfaces and persistence are open design items. Do not copy legacy access predicates without revalidating them against current central policy.
+## 8. 检索与跨领域引用
 
-## 8. Retrieval and cross-domain references
+检索可以提供统一的读取/组装体验，但不得统一写入权威。
 
-Retrieval may provide a unified read/assembly experience, but it must not unify write authority.
+- KB、PC 和 ProjC 仍各自独立拥有权威。
+- 跨领域引用是指向所有者控制的身份和精确修订的类型化引用。
+- 证据必须保留来源领域、对象身份、修订、权威状态和来源溯源。
+- 读取门面可以解析并组装多个服务的证据，但必须遵守各所有者的授权和权威规则。
+- 搜索索引、缓存、embeddings 和排序结果都是派生数据，永远不是权威。
+- 关系或成功检索不会授予读取被引用内容的权限。
 
-- KB, PC and ProjC remain independently authoritative.
-- Cross-domain references are typed references to owner-controlled identities and exact revisions.
-- Evidence must preserve source domain, object identity, revision, authority state and provenance.
-- A read facade may resolve and assemble evidence from multiple services, subject to each owner's authorization and authority rules.
-- Search indexes, caches, embeddings and ranking results are derived data, never authority.
-- A relationship or successful retrieval does not grant permission to read the referenced content.
+现有中央检索架构是需要审查的需求来源，不是保留遗留查询计划、索引、模式或实现通道的要求。
 
-The existing central retrieval architecture is a source of requirements to review, not a requirement to preserve legacy query plans, indexes, schemas or implementation channels.
+## 9. 遗留证据与决策优先级
 
-## 9. Legacy evidence and decision precedence
+重写期间适用以下优先级：
 
-The following precedence applies during the rewrite:
+1. `Idevance/dev-ai-om` 中当前由 Owner 确认的项目决策和中央策略。
+2. 本独立重构基线及后续 Owner 批准的服务专属契约。
+3. 历史设计文档和遗留实现证据，按其原始日期、范围和批准状态解释。
+4. 当前遗留代码/模式行为仅作为旧实现实际行为的证据，而不是设计指令。
 
-1. Current Owner-confirmed project decisions and central policies in `Idevance/dev-ai-om`.
-2. This independent rewrite baseline and later Owner-approved service-specific contracts.
-3. Historical design documents and legacy implementation evidence, interpreted with their original date, scope and approval status.
-4. Current legacy code/schema behavior as evidence of what the old implementation does, not as a design instruction.
+任何遗留实现细节都不会仅因存在于代码、迁移、测试或旧设计文档中，就自动成为新要求。
 
-No legacy implementation detail becomes a new requirement merely because it exists in code, migrations, tests or a former design document.
+如果旧设计与当前 Owner 已确认决策冲突，以当前决策为准。如果历史细节未被当前决策覆盖，则它只是评审输入，不是隐含决策。迁移过程中不得静默地将 Proposed 或 Draft 设计提升为 Approved。
 
-Where an older design conflicts with a current Owner-confirmed decision, the current decision governs. Where a historical detail is not covered by a current decision, it is an input for review, not an implicit decision. Do not silently upgrade Proposed or Draft designs to Approved during migration.
+## 10. 仓库权威与文档
 
-## 10. Repository authority and documentation
+`Idevance/dev-ai-om` 仍是项目级架构、跨仓库契约、Owner 决策和治理的唯一中央权威。
 
-`Idevance/dev-ai-om` remains the sole central authority for project-level architecture, cross-repository contracts, Owner decisions and governance.
+`Idevance/congition` 拥有：
+- KB、PC 和 ProjC 的实现源代码；
+- 不重新定义中央架构的服务本地技术文档；
+- 测试、构建配置和实现证据；
+- 服务专属运维手册。
 
-`Idevance/congition` owns:
-- implementation source code for KB, PC and ProjC;
-- service-local technical documentation that does not redefine central architecture;
-- tests, build configuration and implementation evidence;
-- service-specific operational runbooks.
+其根目录 `AGENTS.md` 必须指引贡献者查阅中央 `dev-ai-om` 文档，以了解项目级架构和决策。本地文档可以在已批准边界内细化实现，但不得创建竞争性的项目级权威。
 
-Its root `AGENTS.md` must direct contributors to the central `dev-ai-om` documentation for project-level architecture and decisions. Local documents may refine implementation details within the approved boundaries but may not create competing project-level authority.
+## 11. 实现前的开放设计工作
 
-## 11. Open design work before implementation
+本基线有意不决定以下事项：
 
-The following are intentionally not decided by this baseline:
+1. 服务 package、进程和部署拓扑。
+2. 各服务领域模型、对象分类体系和关系词汇。
+3. 规范 Markdown 目录布局和 Front Matter 模式。
+4. 稳定 ID 和修订身份格式。
+5. Git 凭证和受控写入机制。
+6. 人类提案/审批/发布表示及审计证据。
+7. 数据库选型，以及工作流状态和派生投影之间的精确边界。
+8. 事件投递、幂等性、投影重建和协调细节。
+9. 除已定义 CUT 行为外的服务 API 和事件契约。
+10. 跨领域类型化引用格式和检索接口。
+11. 各服务对值得保留的遗留材料所采用的迁移/导入策略。
+12. 部署、可观测性、备份、恢复和运维故障处理。
 
-1. Service package, process and deployment topology.
-2. Per-service domain models, object taxonomies and relationship vocabularies.
-3. Canonical Markdown directory layout and Front Matter schemas.
-4. Stable ID and revision identity formats.
-5. Git credentials and controlled write mechanism.
-6. Human proposal/approval/publication representation and audit evidence.
-7. Database selection and the exact boundary between workflow state and derived projections.
-8. Event delivery, idempotency, projection rebuild and reconciliation details.
-9. Service API and event contracts beyond the already-defined CUT behavior.
-10. Cross-domain typed reference formats and retrieval interfaces.
-11. Per-service migration/import policy for any legacy material worth preserving.
-12. Deployment, observability, backup, restore and operational recovery.
+这些事项必须在实现前完成设计和评审。不得仅为填补开放事项而创建模式、迁移、API 或服务代码。
 
-These must be designed and reviewed before their implementation. Do not create schema, migrations, APIs or service code merely to fill these open items.
+## 12. 明确的非目标
 
-## 12. Explicit non-goals
+- 不建立共享认知数据库或统一认知对象权威。
+- 不创建第四个认知服务或全局知识注册表。
+- 不让 AI-PM/LLM 进行全局目标分类、语义去重或跨领域冲突解决。
+- 不自动将源代码变更提升为正式认知事实。
+- 不假设应移植遗留 KB/PC/ProjC 代码、模式或 API。
+- 不允许 Markdown/Git 与数据库双主内容写入。
+- 本基线不构成实现授权。
 
-- No shared cognition database or unified cognition object authority.
-- No fourth cognition service or global knowledge registry.
-- No AI-PM/LLM global target classifier, semantic deduplication or cross-domain conflict resolver.
-- No automatic promotion of source-code changes into formal cognition facts.
-- No assumption that legacy KB/PC/ProjC code, schemas or APIs should be ported.
-- No dual-primary Markdown/Git and database content writes.
-- No implementation authorization implied by this baseline.
+## 13. 变更历史
 
-## 13. Change history
+- 2026-12-16：Owner 首次确认在 `Idevance/congition` 中独立重写 KB/PC/ProjC 的方向；确立三个独立权威、Markdown/Git 规范内容、CUT 集成、遗留证据处理和实现边界。
 
-- 2026-12-16: Initial Owner-confirmed direction for an independent KB/PC/ProjC rewrite in `Idevance/congition`; established three independent authorities, Markdown/Git canonical content, CUT integration, legacy-evidence treatment and implementation boundary.
+## 14. Owner 已确认的 KB V1 设计基线
 
+KB 专属详细决策维护在 [KB V1 服务设计基线](./KB-V1-设计-基线.md)。凡与本架构基线中较早的 KB 探索性方向冲突之处，以该文档为准。
 
-## 14. Owner-confirmed KB V1 design baseline
+对上述初始探索性文本的关键修正：
 
-The detailed KB-specific decisions are maintained in [KB V1 Service Design Baseline](./KB-V1-DESIGN-BASELINE.md). That document supersedes the earlier exploratory KB direction in this architecture baseline wherever they conflict.
+- KB 在 V1 中唯一的知识对象是 Document。Memory/工作上下文属于 AI-PM。
+- KB 不定义独立的 Source、Evidence 或 Document Revision 领域对象。
+- 单个 Git 仓库中的 Markdown 是 KB 知识内容的唯一权威；Git commit 历史是唯一内容历史权威。
+- PostgreSQL 不是 V1 的要求。正常检索路径直接读取 Markdown，使用仓库 `INDEX.md` 和每个 Document 的元数据导航。
+- Tags 完全由 LLM 管理；不存在固定分类树。
+- 来源溯源和证据引用直接记录在 Document Markdown 中，因此多个 Documents 可以引用同一来源/证据，每个 Document 也可以记录多个引用。
+- LLM 自主创建、更新、拆分、合并、重组和删除 Documents，或丢弃 CUT。遇到未解决问题时，它可以独立请求 AI-PM 创建 Tasks。
+- 约 15 KB 是软性的文档拆分评审阈值。拆分基于语义并采用层级结构：将文件提升为同名目录，将入口 Document 放在 `index.md`，并在其旁边放置聚焦的子 Documents。后续拆分重复此模式。
+- KB 查询回答使用元数据/索引查找候选项，读取 Markdown 正文作为证据，再由 LLM 综合回答并提供可追溯引用。
+- 在 KB 报告 `accepted` 之前，已接受的 CUT 变更及相应导航索引必须一起提交。
 
-Key corrections to the initial exploratory text above:
+第 2.3、3.1 和 6.1 节中较早的 KB 段落属于历史/探索性措辞，必须以本 Owner 已确认的 KB V1 基线为准。PC 和 ProjC 设计方向不变。
 
-- KB's only V1 knowledge object is Document. Memory/working context belongs to AI-PM.
-- KB does not define standalone Source, Evidence or Document Revision domain objects.
-- Markdown in one Git repository is the only KB knowledge-content authority; Git commit history is the only content-history authority.
-- PostgreSQL is not a V1 requirement. The normal retrieval path reads Markdown directly, using repository `INDEX.md` and per-Document metadata for navigation.
-- Tags are fully LLM-managed; there is no fixed category tree.
-- Provenance and evidence references are recorded directly in Document Markdown, allowing many Documents to refer to the same source/evidence and each Document to record multiple references.
-- The LLM autonomously creates, updates, splits, merges, reorganizes and deletes Documents, or discards a CUT. It may independently request AI-PM Tasks for unresolved issues.
-- Approximately 15 KB is a soft document-splitting review threshold. Splitting is semantic and hierarchical: promote the file to a same-named directory, place its entry Document at `index.md`, and put focused child Documents alongside it. Repeat this pattern for later splits.
-- KB query answering uses metadata/indexes to find candidates, reads Markdown bodies for evidence, and has the LLM synthesize an answer with traceable references.
-- Accepted CUT changes and the corresponding navigation index are committed together before KB reports `accepted`.
+## 15. 变更历史
 
-The earlier KB paragraphs in Sections 2.3, 3.1 and 6.1 are historical/exploratory wording and must be read subject to this Owner-confirmed KB V1 baseline. PC and ProjC design direction is unchanged.
+- 2026-12-16：加入 Owner 已确认的 KB V1 服务设计决策；取代探索性 KB Memory/修订/数据库假设。
 
-## 15. Change history
+## 16. Owner 已确认的三仓库 Git 拓扑
 
-- 2026-12-16: Added Owner-confirmed KB V1 service design decisions; superseded exploratory KB memory/revision/database assumptions.
+KB、PC 和 ProjC 使用**三个独立 Git 仓库**，每个认知服务一个。各仓库具有独立的工作树、Git 历史、Remotes、凭证、Commit 操作和定时 Push 操作。
 
-## 16. Owner-confirmed three-repository Git topology
+- KB 拥有并运作自己的 KB 仓库。
+- PC 拥有并运作自己的 PC 仓库。
+- ProjC 拥有并运作一个包含所有 Project 专属目录的 ProjC 仓库。V1 不为每个 Project 创建独立 Git 仓库。
+- 服务接受的内容变更提交到该服务自己的仓库。不需要跨服务 Commit 或 Push 协调。
+- 每个服务通过运行时/部署配置设置自己的 Git Remote URL、凭证和目标分支。不得将凭证和 URL 写入认知 Markdown 或 CUT 内容。
+- 每个服务每分钟尝试执行一次 `git push`。Push 失败会保留本地 commits，不改变任何 CUT 的 `accepted` 结果；下一个定时周期重试。绝不 force-push 或 reset 本地历史。远端分支发生分叉时，停止盲目重试并报告冲突以待解决。
 
-KB, PC and ProjC use **three independent Git repositories**, one per cognition service. The repositories have separate working trees, Git histories, Remotes, credentials, Commit operations and scheduled Push operations.
+> **V1 运行模型说明（2026-12-18）：** Owner 已确认的 [DEV-TASK-068 V0.5 范围修订](../dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md) 将 V1 Writer 模型缩小为**每个产品指定一个顺序执行的 Cognition Writer**（Single-Product / Single-Directory / Single-Writer）。§16.1.1/§16.2 描述的按 Project 并发 Writer 和按 Project 惰性 Writer 保留为未来设计的架构能力，但不属于 V1 运行模型；并发修改 ProjC Project 目录被延期。
 
-- KB owns and operates its KB repository.
-- PC owns and operates its PC repository.
-- ProjC owns and operates one ProjC repository containing all Project-specific directories. V1 does not create one Git repository per Project.
-- A service's accepted content change is committed to that service's own repository. No cross-service Commit or Push coordination is required.
-- Each service configures its own Git Remote URL, credentials and target branch through runtime/deployment configuration. Credentials and URLs are not written into cognition Markdown or CUT content.
-- Each service attempts `git push` once per minute. A failed Push preserves local commits and does not change any CUT's `accepted` result; the next scheduled interval retries. Never force-push or reset local history. A remote divergence stops blind retries and is reported for resolution.
+### 16.1 RoomKit 文件操作层与服务边界
 
-> **V1 operating-model note (2026-12-18):** the Owner-confirmed [DEV-TASK-068 V0.5 scope amendment](../dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md) narrows the V1 Writer model to **one designated sequential Cognition Writer per product** (Single-Product / Single-Directory / Single-Writer). The per-Project Writer concurrency and per-Project lazy Writers described in §16.1.1/§16.2 remain the architecture capability for future designs but are not part of the V1 operating model; concurrent ProjC Project-directory mutation is deferred.
+- KB、PC 和 ProjC 使用 [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) 的 Rust 文件系统组件作为共享实现组件。这不意味着采用更广泛的 RoomKit Agent 框架。
+- 该组件是服务自有工具背后的实现细节。每个服务仍负责调用方授权、CUT 所有权、Workspace 选择、操作策略、审计、Git diff 校验和恢复。
+- LLM 直接操作规范 Markdown 文件。它不生成或执行 Python、shell 或其他程序来修改语料库，也不运行 Git。
+- 文件系统组件不拥有 Git、CUT 生命周期、Task、发布、审批或跨服务权威。
 
-### 16.1 RoomKit file-operation layer and service boundaries
+#### 16.1.1 Workspace 模型
 
-- KB, PC and ProjC use the Rust filesystem component from [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) as a shared implementation component. This does not adopt the broader RoomKit Agent framework.
-- The component is an implementation detail behind service-owned tools. Each service remains responsible for caller authorization, CUT ownership, Workspace selection, operation policy, audit, Git diff validation and recovery.
-- The LLM operates on canonical Markdown files directly. It does not generate or execute Python, shell or other programs to modify the corpus, and it does not run Git.
-- The filesystem component has no Git, CUT lifecycle, Task, publication, approval or cross-service authority.
+- Workspace 是 RoomKit 文件操作上下文和授权边界，不是 Git Worktree。
+- KB 有一个以其 KB 仓库为根目录、由服务所有的 Workspace。PC 有一个以其 PC 仓库为根目录、由服务所有的 Workspace。
+- ProjC 每个 Project 有一个稳定、唯一的 Workspace，根目录位于单一 ProjC 仓库和单一 Git 工作树中该 Project 的固定目录。
+- ProjC 不会为每个 Project 创建 Git Worktree 或 Git 分支。不同 Project Workspaces 可以并发读取和修改各自目录。同一 Workspace 内的变更串行执行。
+- 一个 Workspace 不能选择、寻址或访问另一个 Workspace 或其他服务的仓库。Worker 根据经过认证的服务/Project 上下文推导根目录；LLM 不能提供任意根目录。
+- KB 和 PC 各有一个服务本地 Writer/FIFO 队列。ProjC 有一个逻辑 FIFO 队列，并且每个 Project 最多一个活动 Writer。Writer 停止后，Project 目录仍然持久保留。
+- 只读操作可以并发执行。查询有意使用同一个规范工作目录，因此可能观察到未提交或中间状态内容；V1 不承诺快照隔离。
+- Git staging、Commit 和 Push 在每个仓库边界内通过轻量锁串行执行。ProjC Project 文件变更可以并发，但 ProjC Git 操作在整个仓库范围内串行。
 
-#### 16.1.1 Workspace model
+#### 16.1.2 V1 工具接口
 
-- A Workspace is a RoomKit file-operation context and authorization boundary; it is not a Git Worktree.
-- KB has one service-owned Workspace rooted at its KB repository. PC has one service-owned Workspace rooted at its PC repository.
-- ProjC has one stable, unique Workspace per Project, rooted at that Project's fixed directory inside the single ProjC repository and single Git working tree.
-- ProjC does not create a Git Worktree or Git branch per Project. Different Project Workspaces may read and mutate their own directories concurrently. Mutations within one Workspace are serialized.
-- A Workspace cannot select, address or access another Workspace or another service's repository. The Worker derives the root from authenticated service/Project context; the LLM cannot supply an arbitrary root.
-- KB and PC each have one service-local Writer/FIFO queue. ProjC has one logical FIFO queue and at most one active Writer per Project. Project directories remain persistent when Writers stop.
-- Read-only operations may run concurrently. Queries intentionally use the same canonical working directory and may observe uncommitted or intermediate content; V1 does not promise snapshot isolation.
-- Git staging, Commit and Push are serialized by a lightweight lock at each repository boundary. ProjC Project file mutations may be concurrent, but ProjC Git operations are repository-wide and serialized.
+面向 LLM 的文件系统接口刻意保持精简：
 
-#### 16.1.2 V1 tool surface
-
-The LLM-facing filesystem surface is deliberately small:
-
-| Operation | V1 policy |
+| 操作 | V1 策略 |
 |---|---|
-| \`read\` | Open; one file per call |
-| \`list\` | Open; bounded and paginated |
-| \`glob\` | Open; bounded and paginated |
-| \`grep\` | Open; bounded and paginated |
-| \`write\` | Open; create a new file, or intentionally replace a whole file with a valid expected revision |
-| \`edit\` | Open; localized text edit with a valid expected revision |
-| \`diff\` | Open; preview proposed/current changes |
-| \`move\` | Available only where document reorganization requires it; source revision required and destination must not already exist |
-| \`delete\` | Restricted open; explicit target, valid revision and authorized Workspace required |
-| \`trash\` | Not exposed |
-| \`patch\` | Not exposed in V1 |
-| \`copy\` | Not exposed in V1 |
-| shell/process execution | Never exposed |
-| Git operations | Never exposed to the LLM or filesystem component |
+| `read` | 开放；每次一个文件 |
+| `list` | 开放；有界且分页 |
+| `glob` | 开放；有界且分页 |
+| `grep` | 开放；有界且分页 |
+| `write` | 开放；创建新文件，或使用有效 expected revision 有意替换整个文件 |
+| `edit` | 开放；使用有效 expected revision 进行局部文本编辑 |
+| `diff` | 开放；预览拟议/当前变更 |
+| `move` | 仅在文档重组需要时可用；要求源 revision，且目标必须尚不存在 |
+| `delete` | 受限开放；要求明确目标、有效 revision 和已授权 Workspace |
+| `trash` | 不暴露 |
+| `patch` | V1 不暴露 |
+| `copy` | V1 不暴露 |
+| shell/进程执行 | 绝不暴露 |
+| Git 操作 | 绝不向 LLM 或文件系统组件暴露 |
 
-A new file is created with \`write\`. A localized change uses \`edit\`. Full-content \`write\` over an existing file is allowed only when the LLM intentionally rewrites or reorganizes the complete document and supplies the revision it read. A create operation must fail if the path already exists; an overwrite must never be inferred from a create request.
+新文件通过 `write` 创建。局部变更使用 `edit`。只有在 LLM 有意重写或重组整个文档，并提供其读取到的 revision 时，才允许对现有文件执行完整内容 `write`。如果路径已存在，创建操作必须失败；绝不能从创建请求推断覆盖意图。
 
-#### 16.1.3 Revision and mutation safety
+#### 16.1.3 Revision 与变更安全
 
-- A successful \`read\` returns a revision token derived from the exact file content bytes and relevant file identity/version metadata. The token is opaque to the LLM.
-- Any mutation of an existing file, including \`edit\`, full replacement, \`move\` and \`delete\`, must carry the exact \`expected_revision\` obtained from the current read. A directory delete must carry a directory revision representing its current descendant set and revisions.
-- A missing, malformed or stale revision rejects the mutation. The LLM must reread and reassess; there is no force-overwrite or force-delete option.
-- Revision validation is performed again as close as possible to the filesystem mutation. Concurrent mutations in one Workspace are serialized, preventing two writers from both applying against the same old state.
-- A successful mutation is atomic at the individual-file level: write to a uniquely named temporary file in the same directory, flush the file, then rename it into place. Temporary files are cleaned up on failure where safe. A partial file must never be exposed as a completed write.
-- A multi-file CUT is not an atomic filesystem transaction. If processing fails partway through, preserve the resulting working-tree state for Worker recovery; do not silently roll back files. The Worker must not report \`accepted\` until all intended changes pass validation and the CUT Commit succeeds.
-- \`move\` does not overwrite an existing destination. A move is represented as a source removal and destination creation in Git diff and is validated as part of the CUT.
-- \`delete\` is an explicit LLM decision, not an implicit side effect of editing, splitting, merging or index maintenance. Recursive deletion is permitted only for a specifically targeted Document directory inside the Workspace. The Workspace root, repository root and Project root cannot be deleted through ordinary file tools.
-- Deleting a Document changes only the current working tree and navigation/index content. It does not erase Git history, CUT intake records or provenance material still referenced elsewhere.
+- 成功的 `read` 返回一个由精确文件内容字节及相关文件身份/版本元数据派生的 revision token。该 token 对 LLM 不透明。
+- 对现有文件的任何变更，包括 `edit`、完整替换、`move` 和 `delete`，都必须携带从当前读取结果获得的精确 `expected_revision`。目录删除必须携带代表其当前后代集合及各自 revision 的目录 revision。
+- revision 缺失、格式错误或过期时，拒绝变更。LLM 必须重新读取并重新评估；不存在强制覆盖或强制删除选项。
+- 尽可能贴近文件系统变更时再次校验 revision。同一 Workspace 内的并发变更串行执行，防止两个 Writer 都基于同一旧状态应用变更。
+- 单文件级别的成功变更必须是原子的：在同一目录写入唯一命名的临时文件，flush 文件，然后 rename 到目标位置。安全可行时，失败后清理临时文件。不得将部分写入的文件暴露为已完成写入。
+- 多文件 CUT 不是原子文件系统事务。如果处理在中途失败，保留产生的工作树状态供 Worker 恢复；不要静默回滚文件。所有预期变更通过校验且 CUT Commit 成功之前，Worker 不得报告 `accepted`。
+- `move` 不覆盖已有目标。Git diff 中将移动表示为源删除和目标创建，并作为 CUT 的一部分校验。
+- `delete` 是 LLM 的明确决策，不是编辑、拆分、合并或索引维护的隐式副作用。仅允许递归删除 Workspace 内明确指定的 Document 目录。普通文件工具不能删除 Workspace 根目录、仓库根目录或 Project 根目录。
+- 删除 Document 只改变当前工作树和导航/索引内容，不会删除 Git 历史、CUT 接入记录或仍被其他地方引用的来源材料。
 
-#### 16.1.4 Filesystem containment and object types
+#### 16.1.4 文件系统包含性与对象类型
 
-RoomKit path checks are not an OS sandbox. The service must enforce the following rules in the filesystem adapter and retain container/VM or OS-level service-account isolation as the outer boundary:
+RoomKit 路径检查不是 OS 沙箱。服务必须在文件系统适配器中执行以下规则，并保留容器/VM 或 OS 级服务账户隔离作为外层边界：
 
-- Resolve every operation beneath the Worker-selected Workspace root. Reject absolute paths, parent traversal, path-prefix tricks and any path that resolves outside the root.
-- Reject symlinks in every path component; do not create symlinks and do not follow existing symlinks. A symlink encountered during traversal or mutation causes the operation to fail closed.
-- Do not create hard links. Reject regular files whose hard-link count is greater than one. Do not treat a hard link as a safe alias or follow it.
-- Permit only ordinary directories and regular files. Reject FIFOs, sockets, character/block devices and all other special filesystem object types.
-- Use no-follow and race-resistant filesystem operations where supported; do not rely solely on a prior string-path check. Revalidate the target object immediately before mutation to reduce time-of-check/time-of-use races.
-- File tools must not change ownership, permissions, ACLs or other security metadata. They operate only on content and approved directory organization.
+- 将每项操作解析到 Worker 选择的 Workspace 根目录之下。拒绝绝对路径、父目录遍历、路径前缀技巧，以及任何解析到根目录之外的路径。
+- 拒绝所有路径组件中的符号链接；不创建符号链接，也不跟随现有符号链接。遍历或变更时遇到符号链接，操作必须 fail-closed。
+- 不创建硬链接。拒绝硬链接计数大于 1 的普通文件。不得将硬链接视为安全别名或跟随它。
+- 仅允许普通目录和常规文件。拒绝 FIFO、socket、字符/块设备及所有其他特殊文件系统对象类型。
+- 在支持时使用禁止跟随链接和抗竞态的文件系统操作；不能仅依赖事先的字符串路径检查。变更前立即重新验证目标对象，以降低检查时/使用时竞态。
+- 文件工具不得更改所有权、权限、ACL 或其他安全元数据。它们只操作内容和获准的目录组织结构。
 
-#### 16.1.5 Content and resource limits
+#### 16.1.5 内容与资源限制
 
-- File content is UTF-8 text; Markdown is the primary format. Validate actual bytes, not merely the filename extension. Reject binary content and any file that cannot be decoded as UTF-8. Do not automatically convert encodings.
-- The maximum size of one file is 1 MiB (1,048,576 UTF-8 bytes). \`read\` rejects a larger file; \`write\` and \`edit\` reject a resulting file larger than the limit. No automatic truncation or splitting occurs at the tool layer.
-- The KB 15 KB document-splitting threshold remains a semantic review signal and is not replaced by this hard tool limit.
-- \`read\` returns one file only. The LLM may issue multiple reads. No bulk-read operation is added in V1.
-- Default response bounds: \`list\` returns at most 200 entries per page; \`glob\` returns at most 200 paths per page; \`grep\` returns at most 100 matches per page and at most 256 KiB of match text per response. Results expose an explicit continuation cursor or truncation indicator; they must never silently imply that a bounded result is complete.
-- Search operations do not follow symlinks. Files over the 1 MiB limit or invalid UTF-8 files are not searched; the result reports the skipped path and reason rather than silently omitting it.
-- Enforce a bounded request/response size and execution deadline at the adapter boundary. Limits are configuration constants, not LLM-controlled parameters. V1 does not add a general-purpose archive, binary or media-processing interface.
+- 文件内容为 UTF-8 文本；Markdown 是主要格式。校验实际字节，而不只是文件扩展名。拒绝二进制内容和无法解码为 UTF-8 的文件。不自动转换编码。
+- 单个文件最大为 1 MiB（1,048,576 UTF-8 字节）。`read` 拒绝更大的文件；`write` 和 `edit` 拒绝结果超过限制的文件。工具层不自动截断或拆分。
+- KB 的 15 KB 文档拆分阈值仍是语义评审信号，不被此硬性工具限制取代。
+- `read` 每次只返回一个文件。LLM 可以多次调用 read。V1 不增加批量读取操作。
+- 默认响应边界：`list` 每页最多返回 200 个条目；`glob` 每页最多返回 200 条路径；`grep` 每页最多返回 100 个匹配项，每个响应中的匹配文本最多 256 KiB。结果必须暴露明确的续页游标或截断指示；绝不能静默暗示有界结果已经完整。
+- 搜索操作不跟随符号链接。超过 1 MiB 或 UTF-8 无效的文件不参与搜索；结果应报告被跳过的路径和原因，而不是静默省略。
+- 在适配器边界强制限制请求/响应大小和执行截止时间。限制是配置常量，不受 LLM 控制。V1 不增加通用归档、二进制或媒体处理接口。
 
-#### 16.1.6 Audit and Worker verification
+#### 16.1.6 审计与 Worker 校验
 
-- Every successful mutation operation (\`write\`, \`edit\`, \`move\`, \`delete\`) produces a structured audit event owned by the service Worker. Read-only calls are not individually audited in V1.
-- Each mutation event records at least: service identity, CUT ID, Workspace/Project ID where applicable, Writer/run identity, operation type, normalized relative path, operation time, pre-operation revision and post-operation revision. For deletion, the post-operation value is an explicit deleted/tombstone marker.
-- Audit records are append-only from the LLM's perspective. The LLM cannot create, edit or delete audit records. The audit sink is operational evidence, not a second authority for file content; Git remains the canonical content history.
-- The Worker records the CUT's changed-file manifest from actual successful operations, then compares it with the repository's actual Git diff. Git diff is authoritative; an LLM-reported file list or tool transcript alone is insufficient.
-- A CUT may produce at most one knowledge Commit. The Commit message includes the complete CUT ID. The Worker verifies that all changes in the staged diff belong to that CUT and the authorized service/Workspace scope before committing.
-- KB/PC each use their own repository-local Git lock. ProjC uses one repository-local lock shared by all Project Writers for staging, Commit and Push; file edits in separate Project Workspaces remain concurrent.
-- A Commit failure preserves modified files. Recovery checks full Git history for the exact CUT ID before retrying: one match means the Commit exists and only operational finalization remains; zero matches permits retrying the preserved changes; multiple matches are an integrity error. Pause later CUTs in the affected Workspace, while independent Workspaces may continue if repository-level Git state remains safe.
-- Each service pushes on its own one-minute schedule. Push failure does not reverse a local Commit or change a CUT's accepted outcome. Never force-push or reset local history; stop blind retries on remote divergence and report the conflict.
+- 每次成功的变更操作（`write`、`edit`、`move`、`delete`）都会产生由服务 Worker 所有的结构化审计事件。V1 不逐条审计只读调用。
+- 每个变更事件至少记录：服务身份、CUT ID、适用时的 Workspace/Project ID、Writer/run 身份、操作类型、规范化相对路径、操作时间、操作前 revision 和操作后 revision。删除操作的操作后值是明确的 deleted/tombstone 标记。
+- 从 LLM 视角看，审计记录只追加。LLM 不能创建、编辑或删除审计记录。审计接收端是运行证据，不是文件内容的第二权威；Git 仍是规范内容历史。
+- Worker 根据实际成功操作记录 CUT 的变更文件清单，然后与仓库实际 Git diff 比较。Git diff 是权威；仅有 LLM 报告的文件列表或工具调用记录不足以作为依据。
+- 一个 CUT 最多产生一个知识 Commit。Commit message 包含完整 CUT ID。提交前，Worker 验证暂存 diff 中的所有变更都属于该 CUT 以及已授权的服务/Workspace 范围。
+- KB/PC 各自使用仓库本地 Git 锁。ProjC 使用一个仓库本地锁，供所有 Project Writers 共享，用于 staging、Commit 和 Push；不同 Project Workspaces 中的文件编辑仍可并发。
+- Commit 失败时保留已修改文件。重试前检查完整 Git 历史中是否存在精确 CUT ID：匹配一条表示 Commit 已存在，仅剩运行收尾工作；零条允许重试保留的变更；多条属于完整性错误。如果仓库级 Git 状态仍然安全，可以暂停受影响 Workspace 的后续 CUT，同时允许独立 Workspace 继续。
+- 每个服务按自己的每分钟计划 Push。Push 失败不会撤销本地 Commit，也不会改变 CUT 的 accepted 结果。绝不 force-push 或 reset 本地历史；远端分叉时停止盲目重试并报告冲突。
 
-#### 16.1.7 Operational defaults
+#### 16.1.7 运维默认值
 
-- A Workspace mutation lock is held only for one filesystem mutation, not for the entire LLM reasoning session or CUT. This allows reads and independent Project Workspaces to make progress without permitting same-Workspace write races.
-- The Worker owns the CUT-level processing lease and ensures only one active Writer processes a given KB/PC queue or ProjC Project queue.
-- Temporary write files use an internal name that is not returned by normal list/glob/grep results. Startup recovery may remove only clearly abandoned temporary files created by this adapter; it must not delete arbitrary user files.
-- File operation failures are explicit and typed (for example: not found, outside Workspace, unsupported file type, invalid UTF-8, size limit, stale revision, destination exists, permission denied, I/O failure). The LLM receives a concise actionable error and may reread/replan; it cannot override a security or revision failure.
-- V1 does not promise cross-file transactions, snapshot reads, undo stacks, a trash/recycle bin, general binary file support, arbitrary permissions management or a user-selectable filesystem root.
+- Workspace 变更锁仅在单次文件系统变更期间持有，而不是覆盖整个 LLM 推理会话或 CUT。这样既允许读取和独立 Project Workspaces 推进，也不允许同一 Workspace 内发生写入竞态。
+- Worker 拥有 CUT 级处理租约，并确保每个 KB/PC 队列或 ProjC Project 队列只有一个活动 Writer 处理。
+- 临时写入文件使用内部名称，不会通过普通 list/glob/grep 结果返回。启动恢复只能删除由此适配器创建且明确遗留的临时文件；不得删除任意用户文件。
+- 文件操作失败必须明确且类型化（例如：不存在、Workspace 外部、不支持的文件类型、UTF-8 无效、大小超限、revision 过期、目标已存在、权限拒绝、I/O 失败）。LLM 收到简洁且可操作的错误，可以重新读取/规划；不能覆盖安全或 revision 失败。
+- V1 不承诺跨文件事务、快照读取、撤销栈、trash/回收站、通用二进制文件支持、任意权限管理或用户可选文件系统根目录。
 
-### 16.2 ProjC Project directory lifecycle
+### 16.2 ProjC Project 目录生命周期
 
-- Each ProjC Project has one stable, unique, persistent directory inside the single ProjC repository.
-- That directory is the Project's RoomKit Workspace and authorization boundary; it is not a Git Worktree, branch or separate repository.
-- A Project Writer starts lazily when that Project has pending work and may stop when its queue is empty; the directory remains.
-- A Project Writer may not modify KB, PC or another Project's directory. Different Project Workspaces may be read and edited concurrently.
-- Each Project Workspace serializes its own mutations. ProjC repository staging, Commit and Push operations serialize across all Projects under the single ProjC repository lock.
-- Project directory deletion is an explicit Project lifecycle operation, not part of ordinary CUT processing and not exposed through the ordinary Document \`delete\` tool.
+- 每个 ProjC Project 在单一 ProjC 仓库内都有一个稳定、唯一且持久的目录。
+- 该目录是 Project 的 RoomKit Workspace 和授权边界，不是 Git Worktree、分支或独立仓库。
+- Project 有待处理工作时，Project Writer 惰性启动；队列为空时可以停止，但目录仍然保留。
+- Project Writer 不得修改 KB、PC 或其他 Project 的目录。不同 Project Workspaces 可以并发读取和编辑。
+- 每个 Project Workspace 内的变更串行执行。ProjC 仓库的 staging、Commit 和 Push 操作在单一 ProjC 仓库锁下跨所有 Projects 串行执行。
+- Project 目录删除是明确的 Project 生命周期操作，不属于普通 CUT 处理，也不通过普通 Document `delete` 工具暴露。
 
-## 17. Change history
+## 17. 变更历史
 
-- 2026-12-16: Owner superseded the unified Git repository and global Commit Coordinator design. KB, PC and ProjC now use three independent Git repositories, each with its own working tree, Git history, Remote, credentials and one-minute Push schedule.
-- 2026-12-16: Owner confirmed ProjC remains one repository containing all Project directories, not one repository per Project. Project Writers may edit separate directories concurrently, while ProjC Git staging/Commit/Push operations serialize only within the ProjC repository.
-- 2026-12-16: Owner confirmed RoomKit Tools Rust filesystem component as the shared V1 file-operation layer for KB, PC and ProjC, with revision-checked mutations, same-directory temp-file-and-rename writes, bounded tools and no shell/Git authority. Service Workers retain Git diff validation and all Git lifecycle responsibilities.
-- 2026-12-16: Owner confirmed LLMs directly read/write Markdown through file tools; each CUT records changed files, validates them against actual Git diff, then commits immediately in its service repository. No generated Python editing scripts or global Coordinator are required.
-- 2026-12-16: Earlier unified-repository, shared KB/PC Writer, global Commit Coordinator, global Git queue and shared Remote decisions are superseded.
-
-- 2026-12-16: Owner confirmed restricted LLM delete within the authorized Workspace, including explicit recursive Document-directory deletion, revision validation, prohibition on deleting the Workspace/repository/Project root, and preservation of Git history.
-- 2026-12-16: Owner confirmed ProjC Workspace means a RoomKit file-operation authorization context rooted at each Project's persistent directory, not a Git Worktree; no additional Git Worktrees are created.
-- 2026-12-16: Owner confirmed symlink creation/following and hard-link creation/use are prohibited, and only regular files and ordinary directories are accepted.
-- 2026-12-16: Owner confirmed UTF-8 text-only content and a 1 MiB per-file hard limit; list/glob/grep are bounded and paginated, while read handles one file per call.
-- 2026-12-16: Owner delegated remaining RoomKit filesystem implementation defaults to the architecture owner; this section records the complete V1 tool, Workspace, revision, containment, content, resource, audit and recovery contract.
+- 2026-12-16：Owner 取代统一 Git 仓库和全局 Commit Coordinator 设计。KB、PC 和 ProjC 现使用三个独立 Git 仓库，每个仓库拥有自己的工作树、Git 历史、Remote、凭证和每分钟 Push 计划。
+- 2026-12-16：Owner 确认 ProjC 保持一个包含所有 Project 目录的仓库，而不是每个 Project 一个仓库。Project Writers 可以并发编辑不同目录，而 ProjC Git staging/Commit/Push 操作仅在 ProjC 仓库内串行。
+- 2026-12-16：Owner 确认 KB、PC 和 ProjC 共用 RoomKit Tools Rust 文件系统组件作为 V1 文件操作层，采用 revision 校验变更、同目录临时文件后 rename 写入、有界工具且不授予 shell/Git 权限。服务 Worker 保留 Git diff 校验和所有 Git 生命周期职责。
+- 2026-12-16：Owner 确认 LLM 通过文件工具直接读写 Markdown；每个 CUT 记录变更文件，与实际 Git diff 核对，然后立即在其服务仓库中提交。不需要生成 Python 编辑脚本或全局 Coordinator。
+- 2026-12-16：此前的统一仓库、KB/PC 共享 Writer、全局 Commit Coordinator、全局 Git 队列和共享 Remote 决策均已被取代。
+- 2026-12-16：Owner 确认允许 LLM 在已授权 Workspace 内受限删除，包括明确的递归 Document 目录删除、revision 校验、禁止删除 Workspace/仓库/Project 根目录，以及保留 Git 历史。
+- 2026-12-16：Owner 确认 ProjC Workspace 是以每个 Project 的持久目录为根的 RoomKit 文件操作授权上下文，不是 Git Worktree；不创建额外 Git Worktrees。
+- 2026-12-16：Owner 确认禁止创建/跟随符号链接和创建/使用硬链接，只接受普通文件和普通目录。
+- 2026-12-16：Owner 确认仅支持 UTF-8 文本内容，单文件硬限制为 1 MiB；list/glob/grep 有界且分页，read 每次处理一个文件。
+- 2026-12-16：Owner 将剩余 RoomKit 文件系统实现默认值委托给架构负责人；本节记录完整的 V1 工具、Workspace、revision、包含性、内容、资源、审计和恢复契约。
