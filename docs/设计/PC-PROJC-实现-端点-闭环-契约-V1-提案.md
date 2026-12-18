@@ -1,20 +1,20 @@
-# PC↔ProjC \`implements\` 端点闭环契约 V1
+# PC↔ProjC `implements` 端点闭环契约 V1
 
 - 日期：2026-12-16
 - 状态：**Owner 已批准的设计契约 — 2026-12-16 已批准；实施仍需单独授权**
 - 上级基线：[产品认知上下文与引用契约 V1.1](PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md)
 - 数据模型：[Product 范围 PC 数据模型 V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
 - 触发评审：[PC-PROD-13 implements 跨领域闭环评审](../governance/reviews/PC-PROD-13-IMPLEMENTS-CROSS-DOMAIN-CLOSURE-REVIEW-2026-12-16.md)
-- 已审查源码：\`Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42\`
+- 已审查源码：`Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42`
 - Owner 决策跟踪：[PC↔ProjC implements 端点闭环 — Owner 决策记录](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)（**Owner 已批准；D-1 至 D-5 于 2026-12-16 批准**）
 
-> 本文定义 Owner 已批准的逻辑契约，用于将 ProjC 的 \`implements\` 关系闭环到 Product 范围的 PC。D-1 至 D-5 已于 2026-12-16 明确批准，并记录在关联的 Owner 决策记录中。该批准不授权 API/Schema/服务/迁移变更、历史数据迁移、生产回填或切换。对于固定源码中尚未验证的物理名称，本契约使用逻辑实体名称，不臆造表名或列名。
+> 本文定义 Owner 已批准的逻辑契约，用于将 ProjC 的 `implements` 关系闭环到 Product 范围的 PC。D-1 至 D-5 已于 2026-12-16 明确批准，并记录在关联的 Owner 决策记录中。该批准不授权 API/Schema/服务/迁移变更、历史数据迁移、生产回填或切换。对于固定源码中尚未验证的物理名称，本契约使用逻辑实体名称，不臆造表名或列名。
 
 ## 1. 目的与非目标
 
 闭环以下跨领域断言：
 
-\`Project.ProjC.repository_module\` **implements** \`Product.PC.feature_module@exact_revision\`
+`Project.ProjC.repository_module` **implements** `Product.PC.feature_module@exact_revision`
 
 契约必须证明：
 
@@ -40,11 +40,11 @@
 |---|---|---|
 | 源仓库模块 | ProjC / Project | Project Cognition 生命周期和修订版权威 |
 | 目标功能模块 | PC / Product | Product Cognition 生命周期和修订版权威 |
-| \`implements\` 关系及其修订版 | ProjC / Project | ProjC 关系 proposal/approval/publication 生命周期 |
+| `implements` 关系及其修订版 | ProjC / Project | ProjC 关系 proposal/approval/publication 生命周期 |
 | Product–Project 关联 | Core 组织模型 | 同 Tenant、同 owning Team 的关联生命周期 |
 | 仓库证据 | 源 Project / Repository | 证据来源信息；不授予目标写入权 |
 
-关系类型的 \`owner_domain\` 仍为 \`project_cognition\`。目标的 owner kind 仍为 \`product\`。这是两个独立维度，绝不能合并为一个 Domain/owner 字段。
+关系类型的 `owner_domain` 仍为 `project_cognition`。目标的 owner kind 仍为 `product`。这是两个独立维度，绝不能合并为一个 Domain/owner 字段。
 
 ProjC 人类审批者根据 ProjC 治理确认实施断言。该行为不会因此赋予其编辑、提议、批准、拒绝、发布或撤回 Product PC 内容的权限。Product PC 变更继续通过 Product PC 治理生命周期。AI/service 主体只能在现有策略允许的范围内准备草稿；不能越过正式人工审批门禁。
 
@@ -55,13 +55,13 @@ ProjC 人类审批者根据 ProjC 治理确认实施断言。该行为不会因�
 关系草稿命令提供：
 
 - 已认证主体和可信 Tenant 上下文；
-- owning \`project_id\`（来自 ProjC 聚合上下文，不从目标推断）；
-- 源端点：ProjC \`repository_module\` 对象 ID 和精确源修订版 ID；
-- 目标端点：Product PC \`feature_module\` 对象 ID 和**必填的精确目标修订版 ID**；
-- 关系类型 \`implements\`；
+- owning `project_id`（来自 ProjC 聚合上下文，不从目标推断）；
+- 源端点：ProjC `repository_module` 对象 ID 和精确源修订版 ID；
+- 目标端点：Product PC `feature_module` 对象 ID 和**必填的精确目标修订版 ID**；
+- 关系类型 `implements`；
 - 证据引用和断言元数据。
 
-命令不接受调用方提供的权威 \`product_id\` 作为目标所有权证明。如果为了路由或 UI 选择而携带 Product 上下文，它也只能作为一致性提示；服务端必须从已加载的 PC 对象推导目标 Product，并拒绝不匹配的值。
+命令不接受调用方提供的权威 `product_id` 作为目标所有权证明。如果为了路由或 UI 选择而携带 Product 上下文，它也只能作为一致性提示；服务端必须从已加载的 PC 对象推导目标 Product，并拒绝不匹配的值。
 
 ### 3.2 已解析端点结果
 
@@ -69,11 +69,11 @@ ProjC 人类审批者根据 ProjC 治理确认实施断言。该行为不会因�
 
 | 字段 | 源端点 | 目标端点 |
 |---|---|---|
-| domain | \`project_cognition\` | \`product_cognition\` |
-| object type | \`repository_module\` | \`feature_module\` |
+| domain | `project_cognition` | `product_cognition` |
+| object type | `repository_module` | `feature_module` |
 | object ID | 已加载的 ProjC 对象 | 已加载的 PC 对象 |
 | 精确修订版 ID | 必填，且绑定到对象 | 必填，且绑定到对象 |
-| owner kind / ID | \`project\` / owning \`project_id\` | \`product\` / 已加载的 \`product_id\` |
+| owner kind / ID | `project` / owning `project_id` | `product` / 已加载的 `product_id` |
 | Tenant ID | 已加载 Project 的 Tenant | 已加载 Product 的 Tenant |
 | owning Team ID | 已加载 Project 的 Team | 已加载 Product 的 Team |
 | 生命周期状态 | ProjC 对象/修订版状态 | PC 对象/修订版发布状态 |
@@ -86,9 +86,9 @@ Resolver 输出由服务端推导，并在事务期间保持不变。原始四�
 以下逻辑顺序对本提案具有规范效力；物理查询布局和函数名称仍属于实施设计。
 
 1. **认证。** 从可信认证上下文取得主体、Tenant 和人类/service 分类。绝不信任调用方提供的 Tenant 身份。
-2. **加载源 Project。** 在已认证 Tenant 内解析关系所属的 Project。解析源 ProjC \`repository_module\` 和精确修订版；证明该修订版属于该对象和 Project。
-3. **加载目标 PC 对象。** 只解析 Product Cognition 注册表路径。目标类型必须为 \`feature_module\`；不得使用旧版 Project Cognition 回退或 \`ai.cognition_item\` 路径。
-4. **推导 Product 所有权。** 加载目标 PC 对象的所有者。要求 owner kind 为 \`product\`；从规范 Product 聚合推导 \`product_id\` 和 tenant/team。拒绝缺失所有者、错误 owner kind、Tenant 不匹配或不一致的反规范化所有者值。
+2. **加载源 Project。** 在已认证 Tenant 内解析关系所属的 Project。解析源 ProjC `repository_module` 和精确修订版；证明该修订版属于该对象和 Project。
+3. **加载目标 PC 对象。** 只解析 Product Cognition 注册表路径。目标类型必须为 `feature_module`；不得使用旧版 Project Cognition 回退或 `ai.cognition_item` 路径。
+4. **推导 Product 所有权。** 加载目标 PC 对象的所有者。要求 owner kind 为 `product`；从规范 Product 聚合推导 `product_id` 和 tenant/team。拒绝缺失所有者、错误 owner kind、Tenant 不匹配或不一致的反规范化所有者值。
 5. **解析精确目标修订版。** 修订版 ID 必须非空。证明它属于精确目标 PC 对象和推导出的 Product。要求修订版已正式发布/不可变。可以引用明确指定的历史已发布修订版；草稿、仅 proposal、已拒绝、发布前已撤回或其他未发布候选项都不能作为正式实施目标。后续发布的新修订版不会静默重定向此关系。
 6. **验证关联。** 要求推导出的 Product 与源 Project 之间存在当前有效的 Product–Project link。根据当前 V1 策略，两者必须属于同一 Tenant 和同一个 owning Team。此处即使 Project 关联多个 Product，也不存在歧义，因为 Product 是从显式目标对象推导的；绝不能从 Project 的 link 列表中选择 Product。
 7. **分别授权两个端点。** 按 Team-wide 协作基线，主体必须是 owning Team 的有效人类成员。检查该操作所需的源 Project ProjC 关系权威；检查目标 Product PC 可见性。关联本身不授予可见性或审批权。Service/AI 身份不能满足正式人工确认门禁。
@@ -101,7 +101,7 @@ Resolver 输出由服务端推导，并在事务期间保持不变。原始四�
 ### 5.1 目标修订版资格
 
 - 目标修订版必填且必须精确。
-- 只有已发布的 Product PC 修订版才符合正式 \`implements\` 断言资格。
+- 只有已发布的 Product PC 修订版才符合正式 `implements` 断言资格。
 - 可以显式固定一个历史已发布修订版；它代表 Project 在当时所针对的功能定义。
 - 草稿或 proposal 候选项不是正式目标修订版。
 - 断言快照保留精确目标修订版。Product 发布较新修订版时，不得重写该快照。
@@ -142,12 +142,12 @@ Resolver 输出由服务端推导，并在事务期间保持不变。原始四�
 
 建议的逻辑状态：
 
-- \`current\`：断言已发布，精确目标修订版仍符合资格，且同一个 Product–Project 关联实例仍有效；
-- \`association_inactive\`：断言已发布，但其关联后来已撤回；
-- \`target_superseded\`：断言引用了历史已发布目标修订版，而该修订版已不再是当前 Product 能力修订版；
-- \`target_unavailable\`：根据 Product 生命周期策略，目标已无法正式读取/不再符合资格；
-- \`historical_only\`：断言作为历史有效，但已不代表当前实施 coverage；
-- \`unresolved_legacy\`：旧引用无法安全映射到 Product 目标。
+- `current`：断言已发布，精确目标修订版仍符合资格，且同一个 Product–Project 关联实例仍有效；
+- `association_inactive`：断言已发布，但其关联后来已撤回；
+- `target_superseded`：断言引用了历史已发布目标修订版，而该修订版已不再是当前 Product 能力修订版；
+- `target_unavailable`：根据 Product 生命周期策略，目标已无法正式读取/不再符合资格；
+- `historical_only`：断言作为历史有效，但已不代表当前实施 coverage；
+- `unresolved_legacy`：旧引用无法安全映射到 Product 目标。
 
 这些是读取模型解释，不是新的关系生命周期状态，也不是重写不可变修订版的理由。如果多个条件同时适用，投影应保留全部原因，或定义确定性的优先级，同时不得丢失底层事实。
 
@@ -169,12 +169,12 @@ Resolver 输出由服务端推导，并在事务期间保持不变。原始四�
 ## 9. 旧数据迁移规则
 
 - 历史 Project 范围 PC 引用不是 Product PC 引用。
-- 绝不能通过标识符替换将 \`project_id\` 改写成 \`product_id\`。
+- 绝不能通过标识符替换将 `project_id` 改写成 `product_id`。
 - 绝不能把一个历史关系扇出到其 Project 关联的每个 Product。
 - 保留原始端点 domain/type/id/revision 和源 Project 来源信息。
 - 迁移候选项必须显式映射到一个 Product PC feature module 和一个精确的已发布 Product PC 修订版，并提供相关 Product–Project 关联在历史断言时点有效的证据。
 - 当前有效 link 状态不能证明历史关联。
-- 有歧义、多 Product、缺少修订版或无法验证的情况必须保持为 \`unresolved_legacy\`，并要求人工处置；不得静默导入为正式 Product 范围断言。
+- 有歧义、多 Product、缺少修订版或无法验证的情况必须保持为 `unresolved_legacy`，并要求人工处置；不得静默导入为正式 Product 范围断言。
 - 在单独的明确 Owner 决策取代 PC-01A §6.7 之前，禁止历史导入。
 
 ## 10. 最低验收矩阵
@@ -210,7 +210,7 @@ Resolver 输出由服务端推导，并在事务期间保持不变。原始四�
 2. 正式断言时间是 ProjC 关系发布/确认时间，并在该边界重新验证有效关联。
 3. 关系发布和 Product–Project 撤回共用关联行锁协议及有文档记录的全局锁顺序；精确 SQL/约束仍属于物理设计工作。
 4. 当前 coverage 状态是派生读取模型值；不得重写不可变关系历史。
-5. 当前已发布的新修订版会立即使旧固定修订版在当前 coverage 中成为 \`target_superseded\`；历史断言仍固定原目标，并作为历史保持有效。
+5. 当前已发布的新修订版会立即使旧固定修订版在当前 coverage 中成为 `target_superseded`；历史断言仍固定原目标，并作为历史保持有效。
 
 这些决策已纳入逻辑设计契约。物理/API 实施设计和实施就绪状态仍是独立门禁，需要各自的证据和授权。
 
