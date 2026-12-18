@@ -292,3 +292,39 @@ Owner explicitly permits deleting and rebuilding historical data and databases b
 This direction removes historical-data preservation as a design constraint for the test database. It does not remove the need for forward migrations, durable idempotency tests, or evidence that the test target is non-production.
 
 **Still required before Phase C implementation can safely choose its trust root and delivery mechanism:** an explicit design decision for the independent rotator identity and where its own bootstrap credential is held. The current repository audit has not evidenced an external workload identity or approved Secret Manager. No such root credential or external service will be assumed to exist.
+
+
+## 19. Owner direction — single-command Compose bootstrap (2026-12-18)
+
+Owner approved the deployment UX objective: the normal first-start path should be a single `docker compose up -d` invocation. Operators should not need to copy a JSON template, manually generate Bootstrap Tokens, or separately generate `AI_PM_SECRET_KEY`.
+
+A read-only source check against `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10` and the current `Idevance/ai-pm` deployment sources found:
+
+- `examples/docker-deploy-full/config/token-service/README.md` documents that Token Service can exclusively create a missing `service-bootstrap.json` with random secrets and Unix mode 0600.
+- The same deployment's `start.sh` and `start.ps1` currently reject a missing seed file and require operators to copy the example and fill tokens manually. This preflight prevents the documented Token Service first-boot generation path from being used through the normal launcher.
+- `examples/docker-deploy-full/.env.example` still requires `AI_PM_SECRET_KEY=__SET_BY_OPS__`; the launcher rejects the placeholder. AI-PM Compose passes the same key to `pm-api` and `ai-pm-worker`.
+- AI-PM's current consumers read `AI_PM_SECRET_KEY` as environment configuration; no `AI_PM_SECRET_KEY_FILE` contract was evidenced in the inspected source.
+
+### Design constraint
+
+Compose interpolation is evaluated before containers start. A one-shot init container cannot create a host `.env` file early enough for the same `docker compose up -d` invocation to interpolate it. Therefore a genuine single-command design must use file-based secret delivery from a persistent, access-controlled volume and make every consumer read its own secret file (or an equivalent Docker secret interface). Merely adding a generator container while retaining host `.env` interpolation does not meet the requirement.
+
+### Required target design
+
+- A Compose-managed, one-shot bootstrap initializer runs before dependent services and creates only missing first-install secret material.
+- It generates independent high-entropy Bootstrap Tokens for each owner, writes the Token Service seed JSON, and exposes only each consumer's own credential through a restricted file path.
+- It generates one stable `AI_PM_SECRET_KEY` and makes the same value available by read-only file mount to `pm-api` and `ai-pm-worker`.
+- Token Service signing-key persistence remains its existing independent lifecycle; it must not be regenerated because the application database is reset.
+- Existing secret files are never overwritten on ordinary restart/recreate. Missing or inconsistent partial state must fail closed with a recovery instruction rather than silently replacing a possibly data-critical key.
+- Consumers must gain explicit file-based configuration support (for example `SERVICE_BOOTSTRAP_TOKEN_FILE` and `AI_PM_SECRET_KEY_FILE`) or an equivalent secure file interface. File permissions, ownership, atomic creation, no-plaintext logs, and restart behavior require tests.
+- Database credentials remain a separate lifecycle and are not silently coupled to application encryption keys or Bootstrap Token generation. Any database password auto-generation must be separately designed with all dependent connection-string consumers and reset/recovery behavior.
+
+### Scope and authorization boundary
+
+This direction authorizes design and implementation planning for the single-command Compose bootstrap as part of the SJA-04 deployment foundation. It does not authorize changing production secrets, connecting to a live host, deleting an unidentified database, or enabling automatic rotation. Any disposable test database reset must be positively identified as non-production first.
+
+The implementation must be delivered in reviewable PRs, with first-boot/restart/no-overwrite/partial-state tests and secret-file permission tests. Normal deployment should ultimately be `docker compose up -d`; automatic Bootstrap rotation remains disabled by default and is a separate runtime capability.
+
+### Evidence limitation
+
+This was a repository-source inspection only. No secret values were read, no live environment was contacted, no database was deleted, and no source code or deployment was changed by this audit.
