@@ -72,6 +72,8 @@
 | 2026-12-18 | Project Control Session | Owner 批准实现；Task 激活（In Progress） | DEV-决策-010 |
 | 2026-12-18 | Project Control Session | ai-pm 现状调查（`991dec5d`）：Requirement 修订为 content JSONB+markdown；ready 入口为命令通道单点执法+REST 人类门（E2）；无 WorkPackage | 会话调查记录 |
 | 2026-12-18 | Executor Session | 增量 1：`requirement_clarity` 模块（条目模型、C1–C8、ID 连续性，11 单测全过）+ `submit_revision` 收敛门，分支 `feat/req-clarity-071` 提交 `f297463c`（基线 `991dec5d`） | ai-pm 提交与分支 |
+| 2026-12-18 | Idevance Owner | 裁决 discovery 写回分叉：采用建议（甲）——AI 提案止步 `draft`，不自动进入待确认队列 | 讨论会话记录 |
+| 2026-12-18 | Executor Session | 增量 2：`items` 进入创建/起草契约（None=保留）；content_hash 保持 sha256(markdown)（S02D-16 不变式）；写回止步 draft（`DraftOutcomeKind::Drafted`）；受影响测试修复并引入最小条目集助手。本地测试：requirement_read 8✓、requirement_basis 3✓、design_s03 9✓、discovery_writeback 9✓、plan_decomposition 5✓、pm-api 三套件 12✓。分支头 `d8250adb` | ai-pm 提交与测试输出 |
 
 ## 10. Status log
 
