@@ -1,59 +1,63 @@
-# RoomKit Filesystem V1 — Task 03: Revision-Safe Mutations
+# RoomKit 文件系统 V1 — 任务 03：Revision 安全的变更操作
 
-- Status: Execute only after Task 02 is DONE and reviewed
-- Depends on: Task 02
+- 状态：仅在 Task 02 已完成（DONE）并通过评审后执行
+- 依赖：Task 02
 
-## Objective
+## 目标
 
-Implement write/edit/diff with stale-write protection and atomic single-file replacement.
+实现 write/edit/diff，并提供过期写入保护和原子单文件替换。
 
-## Required revision contract
+## 必需的 Revision 契约
 
-- read returns an opaque revision tied to exact file bytes and relevant identity/version metadata.
-- Every mutation of an existing file requires expected_revision.
-- Missing, malformed or stale revisions fail closed with a typed conflict error.
-- No force-overwrite option exists.
-- Validate revision as close as possible to mutation; same-Workspace mutation serialization prevents same-scope write races.
-- New-file creation must fail if destination already exists. Never silently turn create into overwrite.
+- read 返回一个与精确文件字节及相关身份/版本元数据绑定的不透明 revision。
+- 对现有文件的每次变更都必须提供 expected_revision。
+- 缺失、格式错误或过期的 revision 必须 fail-closed，并返回类型化冲突错误。
+- 不存在强制覆盖选项。
+- 尽可能贴近变更时刻验证 revision；同一 Workspace 的变更串行化可防止同一作用域内的写入竞态。
+- 创建新文件时，如果目标已存在，必须失败。绝不允许静默地将创建操作变成覆盖操作。
 
 ## write
-- Create a new UTF-8 text file, or intentionally replace full content of an existing file when caller supplies current expected revision.
-- Reject resulting content over 1 MiB.
-- Validate UTF-8 and reject unsupported file types.
-- Missing parent directories are created automatically and reported in the operation result as `created_directories`, ordered outermost first (Owner decision, 2026-12-17; supersedes the earlier "must already exist in V1; do not create them implicitly" rule). Pre-existing directories are never re-reported as newly created, and a failed creation returns a typed error while removing the directories that the failed call itself had created. This is the V1 behavior contract for every mutating file operation that addresses a destination path (write, move); other operations never create directories.
+
+- 创建新的 UTF-8 文本文件；或者在调用方提供当前 expected_revision 时，有意替换现有文件的完整内容。
+- 拒绝超过 1 MiB 的结果内容。
+- 校验 UTF-8，并拒绝不支持的文件类型。
+- 自动创建缺失的父目录，并在操作结果中按从外到内的顺序通过 `created_directories` 报告（Owner 决策，2026-12-17；取代早期“V1 中父目录必须已存在，不得隐式创建”的规则）。已有目录绝不重新报告为新建目录；创建失败时返回类型化错误，并删除本次调用自身创建的目录。这是所有会涉及目标路径的 V1 变更文件操作（write、move）的行为契约；其他操作绝不创建目录。
 
 ## edit
-- Provide a small deterministic text-edit contract. Prefer explicit range/replace semantics with unambiguous match-count behavior.
-- Reject ambiguous edits (expected text matches zero or multiple times unless caller explicitly selects a deterministic occurrence).
-- Require expected_revision and validate resulting UTF-8 content and 1 MiB limit.
-- Do not add AST editing or general patch scripting.
 
-## atomicity
-- Stage content in a uniquely named temporary file in the same directory.
-- Write all bytes, flush and sync the temp file as supported, then atomically rename into place.
-- Recheck target identity/revision immediately before replacement.
-- Clean up only the temp file created by this operation after failure.
-- Do not expose partially written target files.
-- Document platform-specific durability/rename guarantees; do not overclaim identical crash durability on every OS/filesystem.
+- 提供小型、确定性的文本编辑契约。优先采用明确的范围/替换语义，并定义无歧义的匹配数量行为。
+- 拒绝有歧义的编辑（预期文本匹配 0 次或多次，除非调用方明确选择确定性的匹配项）。
+- 要求 expected_revision，并校验结果 UTF-8 内容和 1 MiB 限制。
+- 不增加 AST 编辑或通用补丁脚本功能。
+
+## 原子性
+
+- 在同一目录中使用唯一命名的临时文件暂存内容。
+- 写入全部字节；在支持的情况下 flush 并 sync 临时文件，然后原子 rename 到目标位置。
+- 替换前立即重新检查目标身份/revision。
+- 失败后只清理本次操作创建的临时文件。
+- 不得暴露部分写入的目标文件。
+- 记录平台特定的持久性/rename 保证；不得夸大所有 OS/文件系统上的崩溃持久性一致性。
 
 ## diff
-- Return a bounded preview of proposed/current changes.
-- Diff is informational; Worker later validates actual repository Git diff.
-- Do not expose a path outside Workspace.
 
-## Acceptance criteria
+- 返回有界的拟议变更/当前变更预览。
+- Diff 仅供参考；Worker 后续会校验实际仓库 Git diff。
+- 不得暴露 Workspace 之外的路径。
 
-- Tests cover create, intentional full replacement, localized edit, zero/multiple match behavior, stale revision, missing revision, concurrent stale writes, invalid UTF-8, size boundary and simulated write/rename failure.
-- Atomic replacement test confirms target is old-complete or new-complete, never partially written.
-- No force mode exists.
-- No Git, CUT or DB behavior is introduced.
+## 验收标准
 
-## Execution prompt
+- 测试覆盖创建、有意的完整替换、局部编辑、零/多匹配行为、过期 revision、缺失 revision、并发过期写入、无效 UTF-8、大小边界和模拟写入/rename 失败。
+- 原子替换测试确认目标文件要么完整保留旧内容，要么完整变成新内容，绝不会部分写入。
+- 不存在强制模式。
+- 不引入 Git、CUT 或数据库行为。
+
+## 执行提示
 
 ~~~text
-Execute only RoomKit Filesystem V1 Task 03 — Revision-Safe Mutations.
+仅执行 RoomKit 文件系统 V1 Task 03 — Revision-Safe Mutations（Revision 安全的变更操作）。
 
-Read governing instructions and prior task reports. Implement write/edit/diff using the established Workspace adapter. Existing-file mutations must require the exact expected_revision from read and reject stale/missing revisions. New-file creation must fail if the path already exists. Enforce UTF-8 and the 1 MiB resulting-file limit. Use same-directory temp-file staging, flush/sync where supported, revalidate immediately before atomic rename, and clean up only the operation's own temp file on failure.
+阅读治理指令和前序任务报告。使用已建立的 Workspace 适配器实现 write/edit/diff。对现有文件的变更必须要求 read 返回的精确 expected_revision，并拒绝过期/缺失 revision。创建新文件时，如果路径已存在必须失败。强制校验 UTF-8 和结果文件 1 MiB 限制。使用同目录临时文件暂存；在支持时 flush/sync；原子 rename 前立即重新验证；失败时仅清理本次操作自己的临时文件。
 
-Keep edit semantics deterministic and small; do not build a general patch language or AST editor. Add failure-injection and concurrency tests. Do not implement move/delete/audit or Git integration in this task. Return the required completion report and stop.
+保持 edit 语义确定且精简；不要构建通用补丁语言或 AST 编辑器。增加故障注入和并发测试。本任务不得实现 move/delete/audit 或 Git 集成。返回要求的完成报告，然后停止。
 ~~~
