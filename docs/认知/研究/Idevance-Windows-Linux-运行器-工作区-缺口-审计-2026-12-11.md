@@ -1,12 +1,12 @@
 # Windows / Linux Runner Workspace 能力差距审计 — 2026-12-11
 
-- Status: Research / Proposed
+- 状态：研究 / 提案
 - Scope: 当前默认分支源码、测试与架构文档静态审计
 - Repositories: `Idevance/window-runner`、`Idevance/linux-runner`
 - Related research: [Attempt → Workspace → Runner 生命周期对照研究](IDEVANCE-ATTEMPT-WORKSPACE-RUNNER-LIFECYCLE-RESEARCH-2026-12-11.md)
 - Decision status: 不批准新协议字段、状态机、API、数据库迁移、Git 策略、自动清理策略或并发模型。
 
-## 1. Executive summary
+## 1. 执行摘要
 
 本次检查从上一轮的文档对照升级为源码和测试证据审计。结论：
 
@@ -41,7 +41,7 @@
 
 两个仓库均继续采用一台 Computer 一个 Runner Supervisor、一个执行槽位的 V1 方向。本次没有发现同机多 Harness 已获批准或已实现的证据。
 
-## 4. Windows Runner — 实际实现
+## 4. Windows Runner——实际实现
 
 ### 4.1 Workspace 准备
 
@@ -84,7 +84,7 @@ Workspace 在 admission gate 前就已准备。源码返回 `WorkspacePreparatio
 
 其他集成测试覆盖真实 Supervisor 启动路径、stdout/stderr 文件落盘和进程退出。**当前没有看到专门测试以下情况：复用目录后 bootstrap 失败、复用目录后 admission rejection、DeliveryId 为点路径段、reparse point/symlink 路径攻击、并发重复创建或清理 TOCTOU。**
 
-## 5. Windows Runner — 发现的问题
+## 5. Windows Runner——发现的问题
 
 ### W-WORKSPACE-01：DeliveryId 的点路径段可造成目录别名
 
@@ -147,7 +147,7 @@ Workspace 在 admission gate 前就已准备。源码返回 `WorkspacePreparatio
 
 因此它是**本地工作目录准备器**，不是 Git Worktree 管理器。
 
-## 6. Linux Runner — 实际实现
+## 6. Linux Runner——实际实现
 
 ### 6.1 当前实现焦点
 
@@ -211,7 +211,7 @@ Linux 的 cgroup directory 清理不能替代以上能力。
 | durable Workspace journal / restart reconcile | 未发现独立 Workspace journal | 未发现独立 Workspace journal | OPEN |
 | reparse-point / symlink hardening | 未证明完整 | cgroup root 使用 canonicalize/direct-child check；不等于普通 Workspace 防护 | 平台 threat model OPEN |
 
-## 8. 建议的统一边界（Proposed）
+## 8. 建议的统一边界（提案）
 
 不建议把 Windows 当前实现直接复制到 Linux，也不建议把 Linux cgroup 状态机扩展成 Workspace 状态机。
 
