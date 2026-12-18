@@ -1,7 +1,7 @@
 # result/DEV-TASK-056 — WS-0 跨仓库契约证据收敛与基线确认 · 结果归档索引
 
 - 创建日期：2026-12-13
-- 所属 Task：[`DEV-TASK-056`](../../docs/开发/任务/DEV-TASK-056-ws0-契约-批准-closeout.md)（状态保持 In Review，待 Owner 最终关闭记录）
+- 所属 Task：[`DEV-TASK-056`](../../docs/开发/任务/DEV-TASK-056-ws0-契约-批准-收尾.md)（状态保持 In Review，待 Owner 最终关闭记录）
 - 归档依据：仓库规则 §6（Task 执行报告与独立审查证据归档于 `result/<TASK-ID>/`）；Owner 指示（2026-12-13）将 DEV-REVIEW-027 归档至本目录。
 
 ## 工件清单
@@ -17,10 +17,10 @@
 
 ## 相关链接
 
-- Task 定义：[`result/开发/任务/DEV-TASK-056-ws0-契约-批准-closeout.md`](../../docs/开发/任务/DEV-TASK-056-ws0-契约-批准-closeout.md)
+- Task 定义：[`result/开发/任务/DEV-TASK-056-ws0-契约-批准-收尾.md`](../../docs/开发/任务/DEV-TASK-056-ws0-契约-批准-收尾.md)
 - 已确认契约：[`result/开发/计划/DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.3.md`](../../docs/开发/计划/DEV-计划-007-WS0-统一-跨-仓库-契约-候选-v0.3.md)（精确 blob `e16dd376…`，保持不动）
 - 审查索引：[`result/开发/评审/README.md`](../../docs/开发/评审/README.md)
-- 关联报告：[WS-0 中期源码对账报告](../../docs/开发/报告/DEV-TASK-056-ws0-interim-来源-对账-2026-12-12.md)（其 28 个文件 blob 已由 DEV-REVIEW-027 复现核对）
+- 关联报告：[WS-0 中期源码对账报告](../../docs/开发/报告/DEV-TASK-056-ws0-临时-来源-对账-2026-12-12.md)（其 28 个文件 blob 已由 DEV-REVIEW-027 复现核对）
 
 ## 边界声明
 
