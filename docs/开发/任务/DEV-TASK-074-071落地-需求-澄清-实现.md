@@ -74,6 +74,8 @@
 | 2026-12-18 | Executor Session | 增量 1：`requirement_clarity` 模块（条目模型、C1–C8、ID 连续性，11 单测全过）+ `submit_revision` 收敛门，分支 `feat/req-clarity-071` 提交 `f297463c`（基线 `991dec5d`） | ai-pm 提交与分支 |
 | 2026-12-18 | Idevance Owner | 裁决 discovery 写回分叉：采用建议（甲）——AI 提案止步 `draft`，不自动进入待确认队列 | 讨论会话记录 |
 | 2026-12-18 | Executor Session | 增量 2：`items` 进入创建/起草契约（None=保留）；content_hash 保持 sha256(markdown)（S02D-16 不变式）；写回止步 draft（`DraftOutcomeKind::Drafted`）；受影响测试修复并引入最小条目集助手。本地测试：requirement_read 8✓、requirement_basis 3✓、design_s03 9✓、discovery_writeback 9✓、plan_decomposition 5✓、pm-api 三套件 12✓。分支头 `d8250adb` | ai-pm 提交与测试输出 |
+| 2026-12-18 | Idevance Owner | 指示 e2e 默认 GitLab 地址由失效的 192.168.2.16 改为域名（gitlab.kudi.inter；10.1.1.16 亦可） | 讨论会话记录 |
+| 2026-12-18 | Executor Session | 全量回归扫尾：e2e_flow 默认地址迁移 + flow_06 补澄清循环（7/7✓）；writeback_sweep 对齐 draft 止步（3✓）；pm_requirement 三处修订创建补条目（5✓）；human_decision_channel 通道矩阵补澄清循环（✓）。终态：pm-application 71 套件 EXIT=0 零失败；pm-ai 182 过 0 败；pm-api 除 org_model_phase1 两例外全绿——该两例（team/product FK 级联）已在基线 `991dec5d` 临时 worktree 复证为既有失败，与本分支无关。分支头 `462f3234` | ai-pm 提交与测试输出 |
 
 ## 10. Status log
 
