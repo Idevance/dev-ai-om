@@ -67,16 +67,16 @@ ProjC 来源接入幂等性与验证
 |---|---|---|---|---|---|
 | G0 — 契约权威 | SEM | 解决身份生命周期和数据通道契约决策；发布唯一权威协议版本及测试夹具 | 已刷新当前 SEM PR/评审状态；已记录 Owner 决策 | 已批准的协议规范、带版本的 schema、规范化/签名规则、错误/重试语义、兼容性策略和测试向量 | 所有 Runner 客户端 |
 | G1 — SEM R3 | SEM | 完成 Data Channel 加固 PR #28 的独立 R3 评审，并关闭所有阻塞性发现 | 已记录 PR #28 的精确 HEAD 和 CI；已列明 R2 发现项 | R3 处置结论已获接受；所需变更已在 SEM 负责人授权下合并；精确 HEAD 的 CI 已通过 | 线协议冻结及客户端 |
-| G2-L — Linux client | smark-linux-runner | 基于已冻结契约实现 SEM 注册、会话和数据通道客户端；保留 Linux 特有的监督行为 | G0/G1 已完成；Linux 平台要求和身份生命周期已获批准 | 精确 HEAD 的 CI；协议测试夹具测试；注册/撤销测试；心跳、分发、回执、进程 started/exited/uncertain 测试；真实 Linux 主机证据 | 互操作和 AI-PM 真实 Run |
-| G2-W — Windows client | smark-window-runner | 基于已冻结契约实现 SEM 注册、会话和数据通道客户端；按照获批的传输方式修正文档中过时的 WSS 描述；保留 Windows Job Object 与服务/会话差异 | G0/G1 已完成；Windows 传输和身份决策已获批准 | 精确 HEAD 的 CI；协议测试夹具测试；注册/撤销测试；心跳、分发、回执、进程 started/exited/uncertain 测试；真实 Windows 主机证据；文档与契约一致 | 互操作和 AI-PM 真实 Run |
-| G3 — Cross-platform interop | SEM + both Runner owners | 证明两个平台能够基于同一份冻结契约和测试夹具实现互操作 | G2-L 和 G2-W 已在精确提交上获接受 | 跨平台矩阵、重放/序列/围栏测试、重连/离线恢复、重复回执行为和平台专项资格验证 | AI-PM 真实 Run |
+| G2-L — Linux 客户端 | smark-linux-runner | 基于已冻结契约实现 SEM 注册、会话和数据通道客户端；保留 Linux 特有的监督行为 | G0/G1 已完成；Linux 平台要求和身份生命周期已获批准 | 精确 HEAD 的 CI；协议测试夹具测试；注册/撤销测试；心跳、分发、回执、进程 started/exited/uncertain 测试；真实 Linux 主机证据 | 互操作和 AI-PM 真实 Run |
+| G2-W — Windows 客户端 | smark-window-runner | 基于已冻结契约实现 SEM 注册、会话和数据通道客户端；按照获批的传输方式修正文档中过时的 WSS 描述；保留 Windows Job Object 与服务/会话差异 | G0/G1 已完成；Windows 传输和身份决策已获批准 | 精确 HEAD 的 CI；协议测试夹具测试；注册/撤销测试；心跳、分发、回执、进程 started/exited/uncertain 测试；真实 Windows 主机证据；文档与契约一致 | 互操作和 AI-PM 真实 Run |
+| G3 — 跨平台互操作 | SEM + 两个 Runner 仓库负责人 | 证明两个平台能够基于同一份冻结契约和测试夹具实现互操作 | G2-L 和 G2-W 已在精确提交上获接受 | 跨平台矩阵、重放/序列/围栏测试、重连/离线恢复、重复回执行为和平台专项资格验证 | AI-PM 真实 Run |
 | G4 — AI-PM 真实 Run | ai-pm | 将经过认证的 SEM/Runner 事件与服务端持有的 Run/Task/revision 绑定进行对账；验证真实进程生命周期和故障恢复 | G3 已完成；AI-PM 适配器契约和测试环境已获授权 | 真实主机端到端测试（不使用模拟执行器）；覆盖 start/exit/uncertain、重试、迟到/重复事件、围栏、取消/终止、对账和审计证据 | Delivery/Acceptance 验证 |
 | G5 — Delivery/Review/Acceptance | ai-pm | 证明执行完成、交付提交、评审和人工验收彼此独立且关联正确 | G4 已获接受 | 端到端记录和测试，证明状态转换彼此独立、证据关联正确、仅允许人工验收，且进程退出不会自动触发验收 | 认知接入 |
-| G6-A — 证据传输 extension | SEM + Runner + ai-pm | 仅当产品确实需要传输当前进程观测/回执之外的 Runner 产出内容时，才增加受限的测试/制品证据传输 | G0 线协议已冻结；明确的证据类别、大小限制、存储/获取责任和威胁模型均已获批准 | 带版本的信封、完整性/真实性声明、摘要验证、获取/保留策略、跨平台测试夹具和对抗性测试 | 仅阻塞测试/制品证据接入 |
-| G6-B — PC traceability | ai-pm PC | 若验证声明确有需要，则为现有 `test_result` 关联增加不可变的 Run/Delivery/attempt/verifier-definition/environment 引用 | G4/G5 证据模型稳定；已重新审计当前精确 PC schema/API | 迁移/API 契约、修订版固定语义、验证器身份/版本、环境快照身份、负向测试和兼容性策略 | PC 验证关联 |
-| G7 — ProjC intake safety | ai-pm ProjC | 为来源注册增加事务性自然键幂等机制，并明确设计 Runner 来源的 source/proposal 契约 | Runner source identity and evidence envelope frozen; G4 已获接受; current ProjC schema re-audited | 唯一/事务性来源接入身份；重试/并发测试；分别修改 source_kind/origin_kind 允许列表；审计/来源链；不得直接发布 | ProjC 试点 |
-| G8 — Quarantined pilot | ai-pm + SEM | 将符合条件的证据以受限、只读/隔离的流方式接入 ProjC 候选记录；不得自动发布或修改 PC 正式事实 | G4/G5/G7 已完成；适用时 G6 门禁也已完成；安全评审已通过 | 端到端证据来源链、去重、过期/已撤销身份拒绝、项目范围隔离、脱敏、冲突处理以及操作员回滚/禁用流程 | 扩大推广 |
-| G9 — Independent closure | Independent reviewers + Owner | 审查精确部署/发布版本、源码、CI、安全证据和运维控制 | G8 证据包已完成 | 发现项已解决；Owner 已明确决定范围和推广方式 | 任何扩大推广 |
+| G6-A — 证据传输扩展 | SEM + Runner + ai-pm | 仅当产品确实需要传输当前进程观测/回执之外的 Runner 产出内容时，才增加受限的测试/制品证据传输 | G0 线协议已冻结；明确的证据类别、大小限制、存储/获取责任和威胁模型均已获批准 | 带版本的信封、完整性/真实性声明、摘要验证、获取/保留策略、跨平台测试夹具和对抗性测试 | 仅影响测试/制品证据接入 |
+| G6-B — PC 可追溯性 | ai-pm PC | 若验证声明确有需要，则为现有 `test_result` 关联增加不可变的 Run/Delivery/attempt/verifier-definition/environment 引用 | G4/G5 证据模型稳定；已重新审计当前精确 PC schema/API | 迁移/API 契约、修订版固定语义、验证器身份/版本、环境快照身份、负向测试和兼容性策略 | PC 验证关联 |
+| G7 — ProjC 接入安全 | ai-pm ProjC | 为来源注册增加事务性自然键幂等机制，并明确设计 Runner 来源的 source/proposal 契约 | Runner 来源身份和证据信封已冻结；G4 已获接受；当前 ProjC schema 已重新审计 | 唯一/事务性来源接入身份；重试/并发测试；分别修改 source_kind/origin_kind 允许列表；审计/来源链；不得直接发布 | ProjC 试点 |
+| G8 — 隔离式试点 | ai-pm + SEM | 将符合条件的证据以受限、只读/隔离的流方式接入 ProjC 候选记录；不得自动发布或修改 PC 正式事实 | G4/G5/G7 已完成；适用时 G6 门禁也已完成；安全评审已通过 | 端到端证据来源链、去重、过期/已撤销身份拒绝、项目范围隔离、脱敏、冲突处理以及操作员回滚/禁用流程 | 扩大推广 |
+| G9 — 独立关闭 | 独立评审者 + Owner | 审查精确部署/发布版本、源码、CI、安全证据和运维控制 | G8 证据包已完成 | 发现项已解决；Owner 已明确决定范围和推广方式 | 任何扩大推广 |
 
 ## 4. 当前已知阻塞项
 
@@ -115,12 +115,12 @@ ProjC 来源接入幂等性与验证
 | Identity | 注册、密钥轮换/撤销、过期密钥拒绝 | 相同生命周期，并记录 Windows 服务身份/密钥存储约束 | 身份/密钥世代语义一致 |
 | Session | 连接、重连、过期和恢复 | 保持一致，并覆盖服务重启/会话边界行为 | 状态机和错误分类一致 |
 | Dispatch | 拉取/长轮询、有界授权、取消 | 保持一致，并映射 Job Object 生命周期 | 分发 ID、围栏和授权一致 |
-| Process lifecycle | started、exited、uncertain；cgroup/systemd 专属证据 | started、exited、uncertain；Job Object 专属证据 | 规范化事件含义一致，同时保留原生细节 |
-| Resource telemetry | SEM 运维报告 | SEM 运维报告 | 不得仅因数据可用就提升为 ProjC 信息 |
-| Evidence integrity | 按已批准契约执行摘要和签名/证明行为 | 使用相同契约和测试夹具 | 相同规范化载荷必须得到相同验证结果 |
-| Retry/replay | 重复、乱序、重放、过期世代 | Same | 幂等/拒绝语义具有确定性 |
-| Failure recovery | Runner 重启/离线缓冲/部分上传 | 服务重启/离线缓冲/部分上传 | 不得静默丢失，也不得跨 Run 重新分配 |
-| Privacy | 限定范围的仓库根目录和脱敏 | 限定范围的根目录和脱敏，并处理 Windows 路径/ACL | 默认拒绝；不得发生共享主机跨项目泄露 |
+| 进程生命周期 | started、exited、uncertain；cgroup/systemd 专属证据 | started、exited、uncertain；Job Object 专属证据 | 规范化事件含义一致，同时保留原生细节 |
+| 资源遥测 | SEM 运维报告 | SEM 运维报告 | 不得仅因数据可用就提升为 ProjC 信息 |
+| 证据完整性 | 按已批准契约执行摘要和签名/证明行为 | 使用相同契约和测试夹具 | 相同规范化载荷必须得到相同验证结果 |
+| 重试/重放 | 重复、乱序、重放、过期世代 | Same | 幂等/拒绝语义具有确定性 |
+| 故障恢复 | Runner 重启/离线缓冲/部分上传 | 服务重启/离线缓冲/部分上传 | 不得静默丢失，也不得跨 Run 重新分配 |
+| 隐私 | 限定范围的仓库根目录和脱敏 | 限定范围的根目录和脱敏，并处理 Windows 路径/ACL | 默认拒绝；不得发生共享主机跨项目泄露 |
 
 ## 7. 明确的执行顺序规则
 
@@ -169,7 +169,7 @@ ProjC 来源接入幂等性与验证
 
 ## 实时证据快照 — 2026-12-07
 
-实时刷新记录在 [DEV-TASK-022 实时跨仓库门禁证据台账](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md).
+实时刷新记录在 [DEV-TASK-022 实时跨仓库门禁证据台账](DEV-TASK-022-LIVE-CROSS-REPOSITORY-GATE-EVIDENCE-LEDGER-2026-12-07.md)。
 
 与历史审计相比的重要变化：
 - Linux 的 `feat/linux-sem-identity-v1` 和 Windows 的 `feat/windows-sem-identity-v1` 现在都包含 SEM Runner Identity 客户端，且精确 HEAD 的 CI 均已成功。这些只是身份功能分支，并非数据通道客户端；在本次快照时，两者均未合并，也没有开放 PR。
@@ -184,11 +184,11 @@ ProjC 来源接入幂等性与验证
 
 ## SEM Data Channel R3 评审快照 — 2026-12-07
 
-精确 HEAD 的只读评审记录在 [SEM Data Channel V1 R3 独立源码评审](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md).
+精确 HEAD 的只读评审记录在 [SEM Data Channel V1 R3 独立源码评审](../reviews/SEM-DATA-CHANNEL-R3-INDEPENDENT-REVIEW-2026-12-07.md)。
 
-- 目标：SEM PR #28，HEAD `a62e728b2a810165597a652b5e84898d04159b14`, 基线 PR #24 的 HEAD `22a363a923d971adcde70854ae37a0d2041ed050`.
+- 目标：SEM PR #28，HEAD 为 `a62e728b2a810165597a652b5e84898d04159b14`；基线 PR #24 的 HEAD 为 `22a363a923d971adcde70854ae37a0d2041ed050`。
 - 精确 HEAD 的 CI： `47538727335` and contract validation `47538727340` 均已成功。
-- R3 处置结论：**CHANGES_REQUIRED（需要修改）**。 R3-01 指出领取/释放路径在 execution↔delivery 行锁上的顺序反转可能导致死锁。 R3-02 指出并发资源报告插入/清理竞争可能超过 keep-last-N 保留上限。
+- R3 处置结论：**CHANGES_REQUIRED（需要修改）**。R3-01 指出领取/释放路径在 execution↔delivery 行锁上的顺序反转可能导致死锁。R3-02 指出并发资源报告插入/清理竞争可能超过 keep-last-N 保留上限。
 - PR #28 仍为开放/草稿/未合并状态。本次评审不构成 GitHub Review 事件或批准。
 - §14.2/§14.3 的 Owner 决策和 §14.5 验证器扩展仍未解决；Data Channel V1 仍为 DRAFT / NOT 冻结为线协议。
 
@@ -197,10 +197,10 @@ G0/G1 仍受阻。在两个发现均已修复、精确 HEAD 回归测试和 CI �
 
 ## SEM R3 整改任务登记 — 2026-12-07
 
-已登记 [DEV-TASK-023 — SEM Data Channel R3 Concurrency Remediation](../dev/tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md) 来源于精确 HEAD 的 R3 评审中的两项发现。
+已根据精确 HEAD 的 R3 评审中的两项发现，登记 [DEV-TASK-023 — SEM Data Channel R3 并发整改](../dev/tasks/DEV-TASK-023-sem-data-channel-r3-concurrency-remediation.md)。
 
-- R3-01: 统一领取/释放路径的 execution↔delivery 行锁顺序，并增加确定性的真实 PostgreSQL 并发回归测试。
-- R3-02: 按 Runner 串行化资源报告插入/清理，并增加并发 keep-last-N PostgreSQL 回归测试。
+- R3-01： 统一领取/释放路径的 execution↔delivery 行锁顺序，并增加确定性的真实 PostgreSQL 并发回归测试。
+- R3-02： 按 Runner 串行化资源报告插入/清理，并增加并发 keep-last-N PostgreSQL 回归测试。
 - 所需证明： 新的精确 PR HEAD、针对性 PostgreSQL 测试、完整 CI 和契约验证，随后进行新一轮独立评审。
 
 DEV-TASK-023 已提出，等待 SEM Owner 明确授权/分配实施人员。G0/G1 仍受阻；任务登记不会修改 SEM 源码，也不会授权 Runner Data Channel 集成、协议冻结、PR 合并或部署。
@@ -234,10 +234,10 @@ DEV-TASK-023 已提出，等待 SEM Owner 明确授权/分配实施人员。G0/G
 
 | Repository | Default branch head | 当前相关分支/PR 证据 | 门禁影响 |
 |---|---|---|---|
-| `smark-sem` | `main` `4c4bce7038d1d67b49fdea13e74bf94ce85810a9` | PR #28 head `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`, 开放/草稿; R3 评审通过，且精确 HEAD 的 CI/契约验证成功。 PR #23/#24/#25/#26 仍为开放/草稿状态。 PR #33 R6 head `2bb425f42b3666a771bcd865e03bed9a40f77854`, 开放/草稿; 精确 HEAD 的 `validate-contracts` 检查成功，但新一轮独立评审和 IDL-OD-08 Owner 决策仍未完成。 |
+| `smark-sem` | `main` `4c4bce7038d1d67b49fdea13e74bf94ce85810a9` | PR #28 HEAD `1e29520cfddf7f35e003f65fbcd84de1bacd62c1`, 开放/草稿; R3 评审通过，且精确 HEAD 的 CI/契约验证成功。 PR #23/#24/#25/#26 仍为开放/草稿状态。 PR #33 R6 head `2bb425f42b3666a771bcd865e03bed9a40f77854`, 开放/草稿; 精确 HEAD 的 `validate-contracts` 检查成功，但新一轮独立评审和 IDL-OD-08 Owner 决策仍未完成。 |
 | `smark-linux-runner` | `main` `0e135683adf4744a845b8d80a33857c07287e264` | 没有开放 PR。身份功能分支 `feat/linux-sem-identity-v1` at `f78dca33853ce7876f62606735aacaf55ad51083`; 精确 HEAD 的 Linux 检查成功。 |
 | `smark-window-runner` | `main` `1203a07472177485f56e3d086225e2fc8f06b460` | 没有开放 PR。身份功能分支 `feat/windows-sem-identity-v1` at `c287991336beafe836723aff20bd82463b844080`; 精确 HEAD 的 Windows 构建/测试检查成功。 |
-| `ai-pm` | `master` `c966f7ca421691e0676ccd965f38b81b46a35fa5` | PR #26（移除 Runner）仍为开放/草稿状态，HEAD 为 `86c0d3b7e70eced314ebe71afd84711f5b5badcb`; PR #48 也处于开放/草稿状态，但属于无关的 MCP 权限工作。 在本次查询的 Checks API 中，当前 master 的这一精确 SHA 没有检查运行记录。 |
+| `ai-pm` | `master` `c966f7ca421691e0676ccd965f38b81b46a35fa5` | PR #26（移除 Runner）仍为开放/草稿状态，HEAD 为 `86c0d3b7e70eced314ebe71afd84711f5b5badcb`；PR #48 也处于开放/草稿状态，但属于无关的 MCP 权限工作。在本次查询的 Checks API 中，当前 master 的这一精确 SHA 没有检查运行记录。 |
 
 ### 更新后的门禁评估
 
