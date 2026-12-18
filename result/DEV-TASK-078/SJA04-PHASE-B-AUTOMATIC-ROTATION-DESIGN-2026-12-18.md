@@ -304,3 +304,55 @@ The lack of historical-data preservation requirements simplifies test-database s
 ### Remaining trust-root decision
 
 The checked-in deployment audit has not evidenced an external workload identity or approved Secret Manager. Phase C cannot safely invent either. The implementation design must explicitly establish a rotator identity independent of the two target consumers, its bootstrap/trust-root lifecycle, and the restricted owner scope before code is written. No credential or secret values are to be requested or recorded in project documentation.
+
+
+## 14. Owner direction — one-command first-boot secret initialization (2026-12-18)
+
+The Owner clarified that the deployment should have one normal entry point: `docker compose up -d`. First-time generation of infrastructure secrets should happen automatically as part of Compose startup, not through a separate operator-run generator command.
+
+### Repository evidence recheck
+
+Against `Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10`:
+
+- `examples/docker-deploy-full/config/token-service/README.md` says a missing `service-bootstrap.json` is generated exclusively by Token Service, with random secrets and Unix 0600 permissions.
+- However, `examples/docker-deploy-full/start.sh` and `start.ps1` currently fail before Compose starts if that file is absent and instruct operators to copy the example and manually fill tokens. This makes the launcher behavior inconsistent with the Token Service first-boot capability.
+- `examples/docker-deploy-full/.env.example` has no generated `AI_PM_SECRET_KEY`; it remains an operator placeholder.
+- The AI-PM deployment currently injects `AI_PM_SECRET_KEY` into both `pm-api` and `ai-pm-worker` as an environment variable. No file-based key contract was found in the inspected AI-PM source.
+- The Token Service seed JSON and AI-PM encryption key have different consumers and lifecycle requirements. They must not be conflated into one undifferentiated secret.
+
+### Architectural consequence: Compose interpolation ordering
+
+Docker Compose resolves project interpolation and host `.env` values before starting services. A bootstrap container cannot create a host `.env` file early enough for that same `docker compose up -d` invocation to use it. Thus a one-shot init service plus the existing environment-variable-only consumers is not sufficient.
+
+To meet the Owner's one-command requirement, use a persistent, permission-restricted secret volume and file-based consumer contracts:
+
+1. A one-shot Compose initializer creates missing files atomically and with restrictive permissions.
+2. It creates the per-owner Bootstrap Token set and the Token Service seed JSON; each consumer receives only its own token file.
+3. It creates one stable AI-PM encryption key file, mounted read-only into both `pm-api` and `ai-pm-worker`.
+4. Consumers explicitly support file-based configuration (candidate names: `SERVICE_BOOTSTRAP_TOKEN_FILE`, `AI_PM_SECRET_KEY_FILE`) with fail-closed parsing and no secret-value logging.
+5. Token Service reads the seed JSON from the same persistent secret volume. Its JWT signing-key keystore remains independently persisted and is not regenerated when an application database is reset.
+6. Ordinary restarts/recreates preserve all generated values. Existing values are never overwritten. Incomplete or inconsistent state stops startup with a recovery message; it must not silently mint a replacement encryption key that would strand ciphertext.
+7. Database credentials are a separate concern. They must not be regenerated as a side effect of resetting application data or rotating Bootstrap Tokens. Auto-generating them requires a separate connection-string/file-delivery design for every dependent service.
+
+This architecture avoids host `.env` generation and makes `docker compose up -d` the single normal command. A wrapper script may remain as a convenience for image build/overlay selection, but it must not be required for secret correctness.
+
+### Required tests and safety invariants
+
+- Empty secret volume: all required files generated exactly once; all owner tokens are unique; generated seed schema is valid.
+- Restart/recreate: byte-for-byte stable secrets; initializer does not overwrite.
+- Concurrent Compose initialization: atomic exclusive creation; no duplicate or partially written files.
+- Partial/inconsistent state: fail closed; never regenerate an existing AI-PM encryption key or silently mismatch a consumer token with the seed.
+- File permissions/ownership and read-only consumer mounts.
+- Secret values absent from stdout/stderr, logs, health output, error messages, test snapshots and generated artifacts.
+- AI-PM key file is identical for `pm-api` and `ai-pm-worker`; a key change must be an explicit migration/rotation operation, not an initialization side effect.
+- Service consumers read their owner-specific token file and can mint Service JWTs.
+- Token Service signing-key persistence is unaffected by application DB reset.
+- Disposable database reset tests must target an explicitly identified non-production database.
+
+### SJA-04 relationship
+
+This is deployment-foundation work, not the runtime automatic-rotation mechanism itself. It supplies the initial trust material for the rotator and consumers. Runtime rotation must later update the same managed secret-file/version interface through a separately authorized, auditable operation. Automatic rotation remains disabled by default until Phase E real-environment checks pass and the Owner separately authorizes activation.
+
+### Authorization and execution boundary
+
+The Owner's "go" authorizes continuing the design/implementation work toward this Compose bootstrap objective in reviewable changes. It does not authorize live secret access, live host access, production changes, database deletion outside a positively identified disposable test database, or automatic-rotation activation. This repository recheck changed no source code and performed no deployment.
