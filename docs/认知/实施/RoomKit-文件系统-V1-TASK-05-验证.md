@@ -49,9 +49,9 @@
 ## 执行提示
 
 ~~~text
-仅执行 RoomKit Filesystem V1 Task 05 — Consolidated Security Verification（综合安全验证）。
+仅执行 RoomKit 文件系统 V1 Task 05——综合安全验证。
 
 阅读所有具有约束力的文档和任务报告。按照每一项 RoomKit 文件系统要求审计已完成的实现。将所有已知缺陷集中到一次修复处理中，然后重新运行完整的相关本地测试套件和综合安全审计。不得弱化测试，也不得用 GitHub Actions 代替本地测试证据。
 
-产出需求到代码再到测试的矩阵、依赖/许可证记录、精确命令及结果、平台限制，以及针对后续 KB/PC/ProjC Worker 集成的最终就绪评估。不得臆造不存在的 Worker、API、数据库模式或迁移。完成 Task 05 后停止。
+产出需求—代码—测试可追溯矩阵、依赖/许可证记录、精确命令及结果、平台限制，以及针对后续 KB/PC/ProjC Worker 集成的最终就绪评估。不得臆造不存在的 Worker、API、数据库模式或迁移。完成 Task 05 后停止。
 ~~~
