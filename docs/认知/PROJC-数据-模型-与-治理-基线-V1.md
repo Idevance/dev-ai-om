@@ -1,205 +1,205 @@
-# Project Cognition (ProjC) Data Model and Governance Baseline V1
+# 项目认知（ProjC）数据模型与治理基线 V1
 
-- Date: 2026-12-16
-- Status: **Architecture baseline migrated from frozen source decisions; detailed open items remain**
-- Domain: Project Cognition (ProjC), canonical schema **projc.**
-- Scope owner: **project_id** (Project-scoped)
-- Documentation authority: **Idevance/dev-ai-om**
-- Implementation authority: **Idevance/ai-pm**
-- Source implementation review baseline: **Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42**
-- Primary decision source: [ProjC Object Registry Addendum V1.3](https://github.com/Idevance/ai-pm/blob/master/result/架构/four-domain/object-registry-v1.1-projc-addendum.md), source blob **d36fdf4c58c1df225a21d853c5381bc39249e1fd**; underlying P3-11 architecture baseline frozen 2026-11-17 with bounded open items O-01…O-09.
-- Supporting implementation evidence: [P3-D04-02 Step 5 Batch 1 Implementation and Verification Report](https://github.com/Idevance/ai-pm/blob/master/result/审计/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md), blob **3606532976d64508242d5ace474f2f26688db3d4**; [P3-11 Code Evidence Package](https://github.com/Idevance/ai-pm/blob/master/result/审计/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md).
-- This is a domain/data-model baseline, not a claim that every ProjC object family has a production entry point or that every historical test has been rerun in this migration.
+- 日期：2026-12-16
+- 状态：**已从冻结的源决策迁移为架构基线；仍有详细开放事项**
+- 领域：项目认知（ProjC），规范 schema **projc.**
+- 范围所有者：**project_id**（Project 范围）
+- 文档权威：**Idevance/dev-ai-om**
+- 实现权威：**Idevance/ai-pm**
+- 源码实现评审基线：**Idevance/ai-pm@f040e94126f29132b48e8d1fde293a328c12ec42**
+- 主要决策来源：[ProjC 对象注册表补充文件 V1.3](https://github.com/Idevance/ai-pm/blob/master/result/架构/four-domain/object-registry-v1.1-projc-addendum.md)，源 blob **d36fdf4c58c1df225a21d853c5381bc39249e1fd**；其底层 P3-11 架构基线于 2026-11-17 冻结，并保留 O-01…O-09 有界开放事项。
+- 支持性实现证据：[P3-D04-02 Step 5 Batch 1 实现与验证报告](https://github.com/Idevance/ai-pm/blob/master/result/审计/ia-2026-11-16/P3-D04-02-Step5-Batch1-实施与验证报告-V1.0.md)，blob **3606532976d64508242d5ace474f2f26688db3d4**；[P3-11 代码证据包](https://github.com/Idevance/ai-pm/blob/master/result/审计/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md)。
+- 本文是领域/数据模型基线，并不声称每个 ProjC 对象族都具有生产入口，也不声称本次迁移重新运行了所有历史测试。
 
-> **Independent rewrite precedence (2026-12-16):** For the clean implementation in [`Idevance/congition`](https://github.com/Idevance/congition), the governing architecture is the [KB / PC / ProjC Independent Rewrite Architecture Baseline V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md). This document is retained as domain/history/design evidence. Its legacy implementation details, schema, API, storage topology, physical model and migration plan are not constraints on the new implementation unless a detail is separately revalidated and adopted in a new service-specific contract. Current Owner-confirmed domain boundaries, security policies and CUT behavior remain governing inputs. The status and implementation references below describe this document's historical scope; they do not establish the status of the new rewrite.
+> **独立重写优先原则（2026-12-16）：** 对于在 [`Idevance/congition`](https://github.com/Idevance/congition) 中进行的全新实现，具有约束力的架构是 [KB / PC / ProjC 独立重构架构基线 V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md)。本文档保留为领域、历史和设计证据。除非某项细节经过单独重新验证，并被纳入新的服务专属契约，否则本文档中的遗留实现细节、模式、API、存储拓扑、物理模型和迁移计划均不约束新实现。当前由 Owner 确认的领域边界、安全策略和 CUT 行为仍是具有约束力的输入。下文的状态和实现引用描述的是本文档的历史范围，不代表新重写项目的状态。
 
-## 1. Domain boundary and naming
+## 1. 领域边界与命名
 
-**ProjC means Project Cognition.** It captures the technical reality and structure of one Project and its repositories. It is not Product Cognition (PC), and the two domains must not be collapsed.
+**ProjC 表示 Project Cognition（项目认知）。** 它捕获单个 Project 及其仓库的技术现实和结构。它不是 Product Cognition（PC），两个领域不得合并。
 
-| Domain | Canonical owner | Owns |
+| 领域 | 规范所有者 | 所有内容 |
 |---|---|---|
-| Product Cognition (PC) | product_id (Owner-approved target boundary) | Product meaning: vision, capabilities, Product Feature Modules, product semantics and decisions |
-| Project Cognition (ProjC) | project_id | Project/repository facts: repositories, technology stacks, repository modules, technical observations and implementation assertions |
-| Knowledge Base (KB) | Independent KB domain | Documents, memories, revisions, sources and knowledge evidence |
+| 产品认知（PC） | product_id（Owner 批准的目标边界） | 产品含义：愿景、能力、Product Feature Modules、产品语义和决策 |
+| 项目认知（ProjC） | project_id | Project/仓库事实：仓库、技术栈、仓库模块、技术观察和实现断言 |
+| 知识库（KB） | 独立 KB 领域 | Documents、memories、修订、sources 和知识证据 |
 
-PC-PROD-01 approved Product-scoped PC on 2026-12-08. ProjC remains Project-scoped. A Product–Project association is not an implementation assertion, and it does not transfer ownership of either domain's objects.
+PC-PROD-01 于 2026-12-08 批准 PC 采用 Product 范围。ProjC 仍采用 Project 范围。Product–Project 关联不是实现断言，也不会转移任一领域对象的所有权。
 
-Historical documents used “PC” to mean Project Cognition before Product Cognition was split out. Preserve historical terminology when quoting old records; use PC for Product Cognition and ProjC for Project Cognition in all new documents.
+在 Product Cognition 被拆分出来之前，历史文档曾使用“PC”表示 Project Cognition。引用旧记录时保留历史术语；所有新文档中，PC 表示 Product Cognition，ProjC 表示 Project Cognition。
 
-## 2. Object taxonomy
+## 2. 对象分类体系
 
-The frozen ProjC registry defines three object types:
+冻结的 ProjC 注册表定义三种对象类型：
 
-| Type key | Layer | Meaning |
+| 类型键 | 层级 | 含义 |
 |---|---|---|
-| repository | L1_identity | Repository identity and repository-level technical facts |
-| tech_stack | L2_structure | Languages, frameworks, runtimes, infrastructure and technology choices |
-| repository_module | L2_structure | A technical module/component within a repository |
+| repository | L1_identity | 仓库身份及仓库级技术事实 |
+| tech_stack | L2_structure | 语言、框架、运行时、基础设施和技术选型 |
+| repository_module | L2_structure | 仓库内部的技术模块/组件 |
 
-All three are Project-scoped. The V1 registry sets object_type_singleton() to false; these are not Product Profile/Vision singleton objects.
+三种类型都采用 Project 范围。V1 注册表将 object_type_singleton() 设为 false；这些不是 Product Profile/Vision 单例对象。
 
-A ProjC repository_module is not a PC feature_module. The former describes code/repository structure; the latter describes a Product capability/module. Code structures, Rust types, SQL tables and repository facts must not be promoted to Product business concepts merely because their names resemble Product taxonomy entries.
+ProjC 的 repository_module 不等于 PC 的 feature_module。前者描述代码/仓库结构；后者描述 Product 能力/模块。不得仅因代码结构、Rust 类型、SQL 表和仓库事实的名称与 Product 分类条目相似，就将其提升为 Product 业务概念。
 
-## 3. Aggregate model
+## 3. 聚合模型
 
-The logical aggregate is independent from PC even where implementation patterns are deliberately mirrored.
+即使实现模式有意保持镜像，逻辑聚合也独立于 PC。
 
-| Aggregate | ProjC entities | Responsibility |
+| 聚合 | ProjC 实体 | 职责 |
 |---|---|---|
-| Object identity and revision | cognition_object, cognition_revision | Stable Project-scoped object identity and append-only revision history |
-| Document content | document, document_revision | Markdown/document body and revision content; current source addendum records PostgreSQL content authority and Git as a target-state deviation |
-| Published version | cognition_version, version_member | Immutable, complete published snapshot with version sequence and snapshot hash |
-| Proposal and approval | proposal, proposal_member, approval | Candidate change set, member set, approval anchor and formal decision facts |
-| Provenance | source, evidence | DomainRef-based source pointers and evidence attached to cognition revisions |
-| Typed relationship | relationship_type, relationship, relationship_revision | Project-owned typed relations and immutable endpoint semantics |
-| Conflict | conflict, conflict_object | Human-managed conflicts and the objects/relationships inside the freeze scope |
-| Idempotent write ledger | write_operation | Command idempotency, request fingerprint and recovery state |
-| Type registry | object_type | Controlled ProjC object taxonomy |
+| 对象身份与修订 | cognition_object、cognition_revision | 稳定的 Project 范围对象身份及只追加修订历史 |
+| 文档内容 | document、document_revision | Markdown/文档正文和修订内容；当前源补充文件记录 PostgreSQL 内容权威，以及 Git 相对目标状态的偏差 |
+| 已发布版本 | cognition_version、version_member | 具有版本序列和快照哈希的不可变完整发布快照 |
+| 提案与审批 | proposal、proposal_member、approval | 候选变更集、成员集合、审批锚点和正式决策事实 |
+| 来源溯源 | source、evidence | 基于 DomainRef 的来源指针，以及附加到认知修订的证据 |
+| 类型化关系 | relationship_type、relationship、relationship_revision | Project 所有的类型化关系和不可变端点语义 |
+| 冲突 | conflict、conflict_object | 人工管理的冲突，以及冻结范围内的对象/关系 |
+| 幂等写入台账 | write_operation | 命令幂等性、请求指纹和恢复状态 |
+| 类型注册表 | object_type | 受控的 ProjC 对象分类体系 |
 
-The implementation source describes 18 ProjC tables: 13 created by migration 0025 and 5 added by migration 0026. Later migrations add constraints and guards. This table inventory is an implementation fact at the cited source baseline, not a second schema authority; exact DDL remains in AI-PM migrations.
+实现源码描述共有 18 张 ProjC 表：13 张由 migration 0025 创建，另外 5 张由 migration 0026 添加。后续 migrations 增加了约束和保护。这份表清单是所引用源码基线上的实现事实，不是第二套模式权威；精确 DDL 仍以 AI-PM migrations 为准。
 
-## 4. Relationship model and authority
+## 4. 关系模型与权威性
 
-The frozen V1 relationship registry contains two initial relationship types:
+冻结的 V1 关系注册表包含两种初始关系类型：
 
-- **depends_on**: ProjC-internal relationship.
-- **implements**: a ProjC repository_module asserting implementation of a Product PC feature_module.
+- **depends_on**：ProjC 内部关系。
+- **implements**：ProjC repository_module 声明其实现了 Product PC feature_module。
 
-The implements relationship is Project-owned. Its confirmation authority is ProjC / the Project domain, represented by projc.relationship_type.owner_domain = 'project_cognition'. This is deliberately separate from the ownership domain of the target object. Never collapse relationship confirmation authority and endpoint object ownership into one Domain field.
+implements 关系归 Project 所有。其确认权属于 ProjC / Project 领域，由 `projc.relationship_type.owner_domain = 'project_cognition'` 表示。这与目标对象的所有权领域有意分开。绝不能将关系确认权威和端点对象所有权合并为同一个 Domain 字段。
 
-The Product–Project link and the implementation edge express different facts:
+Product–Project 链接与实现边表达不同事实：
 
-1. Product–Project association: this Project is associated with this Product.
-2. ProjC implements: this specific repository module implements this specific Product PC object, supported by evidence and revision references.
+1. Product–Project 关联：该 Project 与该 Product 相关联。
+2. ProjC implements：这个特定仓库模块实现了这个特定 Product PC 对象，并由证据和修订引用支持。
 
-A Product link does not imply implementation. One Product capability may be implemented by multiple Projects; one Project may contribute to multiple Products where policy permits. An implementation assertion does not approve, mutate or publish the referenced Product PC object.
+Product 链接不意味着已经实现。一个 Product 能力可以由多个 Projects 实现；在策略允许时，一个 Project 也可以为多个 Products 做出贡献。实现断言不会批准、修改或发布被引用的 Product PC 对象。
 
-**PC-PROD reconciliation dependency:** the old ProjC addendum's implements target is pc.feature_module, originally designed against Project-scoped PC. PC is now Product-scoped by Owner decision. The semantic relationship remains valid, but endpoint resolution, Product–Project association checks, revision pinning and cross-scope tenant validation must be reconciled against the approved Product-scoped PC model before claiming the end-to-end contract is complete.
+**PC-PROD 协调依赖：** 旧 ProjC 补充文件的 implements 目标是 pc.feature_module，最初基于 Project 范围的 PC 设计。PC 现已根据 Owner 决策改为 Product 范围。关系语义仍然有效，但在声称端到端契约完整之前，必须依据已批准的 Product 范围 PC 模型协调端点解析、Product–Project 关联检查、修订固定和跨范围 Tenant 校验。
 
-## 5. Source and evidence
+## 5. Source 与 Evidence
 
-- projc.source records a typed four-field target reference: target domain, type, ID and optional exact target revision, with an explicit missing-revision reason where appropriate.
-- projc.evidence records evidence against a ProjC cognition revision and uses a stable evidence identity/uniqueness rule.
-- Source and evidence are distinct: Source identifies where information came from; Evidence records the concrete support/refutation for a cognition revision.
-- Confidence is not formal confirmation. High confidence, a successful analysis run or a source pointer does not publish ProjC truth.
-- The frozen addendum rates SOURCE as **INTEGRATED**, not COMPLETE: the production analysis path registers it, but row-level idempotency relies on the caller's “one source per analysis” convention rather than a natural-key deduplication guarantee.
-- EVIDENCE is rated **COMPLETE** in the frozen addendum based on its evidence identity uniqueness protection.
+- `projc.source` 记录类型化的四字段目标引用：目标领域、类型、ID 和可选的精确目标修订；适当时还带有明确的缺失修订原因。
+- `projc.evidence` 针对 ProjC cognition revision 记录证据，并使用稳定的证据身份/唯一性规则。
+- Source 和 Evidence 不同：Source 标识信息来源；Evidence 记录针对某个认知修订的具体支持/反驳材料。
+- 置信度不等于正式确认。高置信度、成功的分析运行或来源指针都不会发布 ProjC 事实。
+- 冻结的补充文件将 SOURCE 评为 **INTEGRATED**，而非 COMPLETE：生产分析路径会注册它，但行级幂等性依赖调用方“每次分析一个 source”的约定，而不是自然键去重保证。
+- 冻结的补充文件基于 Evidence 身份唯一性保护，将 EVIDENCE 评为 **COMPLETE**。
 
-The cross-domain DomainRef contract uses target-side target_domain / target_type / target_id / target_revision_id plus revision_missing_reason on the owning storage record. The abstract contract naming revision_context versus stored target_revision_id remains an explicit O-09 reconciliation item. A reference-channel registry entry being ReadOnly does not mean all reference resolution or retrieval capabilities are open.
+跨领域 DomainRef 契约在所有者存储记录上使用目标侧 target_domain / target_type / target_id / target_revision_id，以及 revision_missing_reason。抽象契约中的 revision_context 与存储字段 target_revision_id 命名仍是明确的 O-09 协调事项。引用通道注册表中的条目标记为 ReadOnly，并不意味着所有引用解析或检索能力都已开放。
 
-## 6. Proposal, approval and publication lifecycle
+## 6. 提案、审批与发布生命周期
 
-The ProjC formalization path is:
+ProjC 正式化路径如下：
 
-1. Analysis or an authorized caller creates/updates a draft object; AI/service drafting is allowed and remains non-formal.
-2. A proposal captures the proposed object/relationship revision members, expected current version and proposal content hash.
-3. The proposal is submitted; the proposal member set is anchored and cannot be silently extended after submission.
-4. A human authorized under the current owning-Team governance model approves or rejects the proposal.
-5. Publication runs through the ProjC publish transaction, validates the approval anchor and expected version (CAS), checks unresolved L3 conflicts, creates the immutable version and complete version-member snapshot, records audit and outbox facts, advances proposal/object lifecycle and completes the idempotency ledger.
-6. Replays with the same completed operation identity return the prior publication receipt; stale expected-version attempts fail rather than overwriting a newer version.
+1. 分析或授权调用方创建/更新草稿对象；允许 AI/服务起草，但仍属于非正式内容。
+2. 提案捕获拟议对象/关系修订成员、预期当前版本和提案内容哈希。
+3. 提交提案；提案成员集合被锚定，提交后不能静默扩展。
+4. 当前所属 Team 治理模型授权的人类批准或拒绝提案。
+5. 通过 ProjC 发布事务执行发布：校验审批锚点和预期版本（CAS），检查未解决的 L3 冲突，创建不可变版本和完整 version-member 快照，记录审计及 outbox 事实，推进提案/对象生命周期，并完成幂等台账。
+6. 使用相同已完成操作身份重放时，返回先前的发布回执；过期的预期版本尝试必须失败，不得覆盖较新版本。
 
-The source implementation describes the publish operation as an atomic database transaction with an advisory lock, write-operation idempotency, proposal/approval row locks, canonical member hash, version/member insertion, endpoint closure, same-transaction audit/outbox and proposal transition.
+源码实现将发布操作描述为原子数据库事务，其中包含 advisory lock、write-operation 幂等性、proposal/approval 行锁、规范成员哈希、版本/成员插入、端点闭合、同事务 audit/outbox 和提案状态转换。
 
-### 6.1 Human decision gate
+### 6.1 人类决策关口
 
-The earlier P3-11 source documents use “human + A3” and older Project Lead/Approver role terminology. The current central Owner direction is Team-wide collaboration: any active human member of the Project's owning Team may create, review, confirm and publish ordinary ProjC changes, including author self-confirmation. Project Lead/Approver are not additional ordinary cognition gates. AI/Agent/Service principals may prepare proposals but cannot perform the formal human decision or publication.
+早期 P3-11 源文档使用“human + A3”以及较旧的 Project Lead/Approver 角色术语。当前中央 Owner 方向是 Team 全域协作：Project 所属 Team 的任何活跃人类成员都可以创建、评审、确认和发布普通 ProjC 变更，包括作者自行确认。Project Lead/Approver 不再是普通认知流程的额外关口。AI/Agent/Service 主体可以准备提案，但不能执行正式的人类决策或发布。
 
-This is the current central governance target and is reported implemented in merged AI-PM PR #55 (merge commit 44bd2be64838032f409708d817d80c7959c0ded3) according to the central cognition record. It supersedes older Project-role-only permission wording. It does not remove tenant/Team isolation, audit, CAS, lifecycle or protected-operation checks.
+根据中央认知记录，这是当前中央治理目标，并已通过合并的 AI-PM PR #55 实现（合并提交 44bd2be64838032f409708d817d80c7959c0ded3）。它取代旧的仅限 Project 角色的权限措辞。它不会取消 Tenant/Team 隔离、审计、CAS、生命周期或受保护操作检查。
 
-### 6.2 Conflict and L3 freeze
+### 6.2 冲突与 L3 冻结
 
-ProjC owns its own conflict and conflict_object records. The old pc.conflict path is Legacy / Not for New Use; it must not be renamed or repurposed as ProjC conflict storage.
+ProjC 拥有自己的 conflict 和 conflict_object 记录。旧的 pc.conflict 路径属于 Legacy / Not for New Use；不得将其重命名或改作 ProjC 冲突存储。
 
-Unresolved conflicts freeze the relevant scope at proposal submit, approval and publication. Human conflict resolution/dismissal releases the freeze when the conflict set is no longer unresolved. Conflict records and their scope are separate from proposal approval and publication state.
+未解决的冲突会在提案提交、审批和发布时冻结相关范围。人工解决/驳回冲突后，当冲突集合不再包含未解决项时，冻结解除。冲突记录及其范围与提案审批和发布状态相互独立。
 
-## 7. Analysis integration and event boundary
+## 7. 分析集成与事件边界
 
-The P3-11 implementation record defines a dual-domain analysis handoff:
+P3-11 实现记录定义了双领域分析交接：
 
-- mark_analyzed registers both pc_source_id and projc_source_id in the same transaction.
-- Missing ProjC source is a hard failure for a new analyzed report; the failure is recorded as analysis_report.analyze_gate_failed.
-- Historical rows predating the dual-source migration may be treated as explicit Legacy; close processing records projc_branch:"legacy_no_source" rather than silently pretending the ProjC branch ran.
-- Report close dispatches approved PC and ProjC proposals through separate publication paths/transactions and tracks ProjC applied, withdrawn and publish-failed counts independently.
-- ProjC event family includes projc.change_proposed and projc.cognition.version_published; event producer is ProjC service and Platform consumes for traceability.
+- `mark_analyzed` 在同一事务中注册 `pc_source_id` 和 `projc_source_id`。
+- 对新的已分析报告而言，缺少 ProjC source 属于硬失败；该失败记录在 `analysis_report.analyze_gate_failed` 中。
+- 双来源迁移之前的历史行可以作为显式 Legacy 处理；关闭处理记录 `projc_branch:"legacy_no_source"`，而不是静默假装 ProjC 分支已经运行。
+- 报告关闭时，通过独立的发布路径/事务分发已批准的 PC 和 ProjC 提案，并分别跟踪 ProjC applied、withdrawn 和 publish-failed 计数。
+- ProjC 事件族包括 `projc.change_proposed` 和 `projc.cognition.version_published`；事件生产方是 ProjC 服务，Platform 消费这些事件以实现可追溯性。
 
-These contracts preserve separate domain authority even though Analysis coordinates the workflow.
+这些契约在分析协调工作流的同时，保留了领域权威的独立性。
 
-## 8. Implementation evidence and status
+## 8. 实现证据与状态
 
-The frozen object-registry addendum V1.3 separates architecture decision status from implementation status. Its reported status is preserved below; it is not silently upgraded by this central rewrite.
+冻结的对象注册表补充文件 V1.3 将架构决策状态与实现状态分开。下表保留其报告状态；本中央重写不会静默提升这些状态。
 
-| Capability | Source addendum status | Qualification |
+| 能力 | 源补充文件状态 | 限定说明 |
 |---|---|---|
-| Object / Revision | COMPLETE | Analysis path creates the three registered object types; revision identity and content hash are recorded |
-| Version / Proposal | COMPLETE | T-2 formal proposal/publication path reported complete |
-| Source | INTEGRATED | Production analysis call path exists; idempotency depends on caller convention |
-| Evidence | COMPLETE | Evidence identity uniqueness reported |
-| Relationship | IMPLEMENTED | Service and tests exist; production drafting entry point was still pending in V1.3 |
-| Conflict | IMPLEMENTED | Service and L3 freeze consumers exist; production registration/resolution entry point was still pending in V1.3 |
-| Unified retrieval | Not implemented in the addendum | P3-10 was assigned; this baseline does not open a ProjC retrieval channel |
+| Object / Revision | COMPLETE | 分析路径创建三种已注册对象类型；记录修订身份和内容哈希 |
+| Version / Proposal | COMPLETE | T-2 正式提案/发布路径报告为完成 |
+| Source | INTEGRATED | 生产分析调用路径存在；幂等性依赖调用方约定 |
+| Evidence | COMPLETE | 已报告 Evidence 身份唯一性 |
+| Relationship | IMPLEMENTED | 服务和测试存在；V1.3 中生产起草入口仍待完成 |
+| Conflict | IMPLEMENTED | 服务和 L3 冻结消费者存在；V1.3 中生产注册/解决入口仍待完成 |
+| Unified retrieval | 补充文件中未实现 | 已分配 P3-10；本基线不开放 ProjC 检索通道 |
 
-Later implementation evidence must be applied as dated deltas, not by rewriting the historical V1.3 status column:
+后续实现证据必须作为带日期的增量应用，而不是重写历史 V1.3 状态列：
 
-- Migrations 0030 and 0035 add ProjC immutable guards for cognition revisions, version members and cognition-version deletion, with corresponding mirror-guard tests.
-- Migration 0036 adds Project-scoped primary/business identity constraints.
-- Migration 0037 adds 79 foreign-key edges and 12 FK-reference uniqueness constraints, after preflight orphan checks reported zero.
-- projc_mirror_guards.rs documents a full migration test fixture through 0037 and asserts the relevant guard/constraint inventory.
-- Current source files exist for ProjC object, proposal, publish, relationship, conflict and evidence services; projc_formal_chain.rs contains integration coverage for proposal, approval, publication, relation and conflict flows.
+- Migrations 0030 和 0035 为 cognition revisions、version members 和 cognition-version 删除增加 ProjC 不可变保护，并配有相应 mirror-guard 测试。
+- Migration 0036 增加 Project 范围的主身份/业务身份约束。
+- Migration 0037 增加 79 条外键边和 12 条 FK 引用唯一性约束；应用前预检报告孤儿记录为零。
+- `projc_mirror_guards.rs` 记录了覆盖至 0037 的完整迁移测试夹具，并断言相关保护/约束清单。
+- 当前源码中存在 ProjC object、proposal、publish、relationship、conflict 和 evidence 服务文件；`projc_formal_chain.rs` 包含提案、审批、发布、关系和冲突流程的集成覆盖。
 
-**Verification limit:** this migration inspected current default-branch files and historical implementation reports; it did not run Cargo tests, apply migrations to a live database, or inspect production runtime state. The 2026-11-18 PASS/acceptance claims remain attributed to their original report and environment. Do not treat source file presence as a fresh test pass.
+**验证限制：** 本次迁移检查了当前默认分支文件和历史实现报告；没有运行 Cargo 测试，没有将迁移应用到实时数据库，也没有检查生产运行时状态。2026-11-18 的 PASS/验收声明仍归属于其原始报告和环境。不得将源码文件存在视为新近测试通过。
 
-## 9. Cross-domain and retrieval constraints
+## 9. 跨领域与检索约束
 
-- ProjC is Project-scoped and must be filtered by tenant + Project.
-- PC is Product-scoped in the approved target model; cross-domain implements references require explicit association-aware authorization and exact revision semantics.
-- KB remains independent; evidence references do not grant KB write or publication authority.
-- Requirements, Design, ADR, Task, Delivery and Analysis remain owned by their respective domains.
-- A relationship's owner_domain identifies who confirms the relationship; it does not identify the endpoint's owning domain.
-- The Project Cognition target reference channel was recorded as ReadOnly in the frozen registry. Do not infer that general ProjC retrieval, graph expansion or cross-project traversal is enabled by the existence of DomainRef values or relation tables.
-- Complete cross-schema reference resolution remains Partial under O-01; O-02 and O-09 carry reference semantics and naming reconciliation. Preserve the O-01…O-09 open-item ledger from the frozen P3-D04 baseline.
+- ProjC 是 Project 范围，必须按 tenant + Project 过滤。
+- 已批准的目标模型中，PC 是 Product 范围；跨领域 implements 引用需要明确的关联感知授权和精确修订语义。
+- KB 保持独立；证据引用不会授予 KB 写入或发布权。
+- Requirements、Design、ADR、Task、Delivery 和 Analysis 仍由各自领域所有。
+- 关系的 owner_domain 标识谁有权确认该关系，不标识端点的所属领域。
+- 冻结注册表将 Project Cognition 目标引用通道记录为 ReadOnly。不得仅因存在 DomainRef 值或关系表，就推断一般 ProjC 检索、图扩展或跨 Project 遍历已经启用。
+- 完整的跨 schema 引用解析仍处于 O-01 定义的 Partial 状态；O-02 和 O-09 涉及引用语义及命名协调。保留冻结 P3-D04 基线中的 O-01…O-09 开放事项台账。
 
-## 10. Open items and non-goals
+## 10. 开放事项与非目标
 
-This baseline does not close the P3-D04 open items O-01…O-09. In particular:
-- O-01: complete cross-schema resolver and validation behavior.
-- O-02: reference integrity and failure semantics.
-- O-05: replacement/retirement of legacy S01-04 cognition channels and completion conditions.
-- O-06: production ProjC Conflict registration/resolution entry and product scenarios.
-- O-07: unified retrieval integration.
-- O-09: revision_context ↔ target_revision_id naming/semantic mapping.
-Other O-items remain tracked in the source decision ledger; do not assume the abbreviated list above replaces that ledger.
+本基线不关闭 P3-D04 的 O-01…O-09 开放事项。尤其包括：
+- O-01：完整的跨 schema 解析器及校验行为。
+- O-02：引用完整性和失败语义。
+- O-05：替换/退役遗留 S01-04 认知通道及其完成条件。
+- O-06：生产 ProjC Conflict 注册/解决入口和产品场景。
+- O-07：统一检索集成。
+- O-09：revision_context ↔ target_revision_id 命名/语义映射。
+其他 O 项仍在源决策台账中跟踪；不得假设上述缩略列表取代了该台账。
 
-Non-goals:
-1. Merge ProjC and PC schemas or their business authority.
-2. Treat repository_module as a Product feature_module.
-3. Treat a Product–Project association as an implements relationship.
-4. Allow AI/service principals to confirm or publish formal ProjC cognition.
-5. Use pc.conflict as ProjC conflict storage.
-6. Claim a complete cross-schema resolver or ProjC retrieval channel.
-7. Treat old audit snapshots as current implementation facts.
-8. Authorize schema/API/code changes or historical data migration.
+非目标：
+1. 合并 ProjC 和 PC 的 schema 或业务权威。
+2. 将 repository_module 视为 Product feature_module。
+3. 将 Product–Project 关联视为 implements 关系。
+4. 允许 AI/服务主体确认或发布正式 ProjC 认知。
+5. 使用 pc.conflict 作为 ProjC 冲突存储。
+6. 声称完整跨 schema 解析器或 ProjC 检索通道已经存在。
+7. 将旧审计快照视为当前实现事实。
+8. 授权 schema/API/代码变更或历史数据迁移。
 
-## 11. Source migration disposition
+## 11. 源迁移处置
 
-| Source | Material | Disposition |
+| 来源 | 材料 | 处置 |
 |---|---|---|
-| ProjC Object Registry Addendum V1.3 | Object taxonomy, owner_domain, DomainRef, R-01…R-10, implementation-state rubric, O-01…O-09 | Core domain decisions rewritten here; original frozen status and open items preserved |
-| P3-11 implementation and acceptance reports | 0025…0027, formal chain, worker handoff, close split, source/evidence integration | Historical acceptance claims retained with exact source baseline and environment attribution |
-| P3-D04-02 Step 5/6 evidence | 0029…0037 constraints/guards/FKs and corresponding tests | Later deltas incorporated; not re-executed by this migration |
-| P4-03 code evidence package | Earlier PC/ProjC code reality snapshot | Historical evidence only; where superseded by 0030…0037 or later Owner decisions, do not repeat as current truth |
-| PC-PROD central design family | Product-scoped PC and PC↔ProjC contract | PC scope transition and implements endpoint reconciliation remain cross-document dependencies |
+| ProjC 对象注册表补充文件 V1.3 | 对象分类体系、owner_domain、DomainRef、R-01…R-10、实现状态标准、O-01…O-09 | 核心领域决策在此重写；保留原始冻结状态和开放事项 |
+| P3-11 实现与验收报告 | 0025…0027、正式链路、Worker 交接、关闭拆分、Source/Evidence 集成 | 保留历史验收声明，并标明精确源基线和环境 |
+| P3-D04-02 Step 5/6 证据 | 0029…0037 约束/保护/外键及对应测试 | 纳入后续增量；本次迁移未重新执行 |
+| P4-03 代码证据包 | 早期 PC/ProjC 代码现实快照 | 仅作为历史证据；若已被 0030…0037 或后续 Owner 决策取代，不得重复描述为当前事实 |
+| PC-PROD 中央设计系列 | Product 范围 PC 和 PC↔ProjC 契约 | PC 范围转换及 implements 端点协调仍是跨文档依赖 |
 
-**Migration status: PARTIAL_MIGRATION.** ProjC's stable domain model and governance boundary are centralized. Detailed DDL, API/tool schemas, test mappings, migration execution logs and unresolved P3-D04 decision ledger remain in AI-PM as implementation evidence and decision history.
+**迁移状态：PARTIAL_MIGRATION。** ProjC 的稳定领域模型和治理边界已集中记录。详细 DDL、API/工具 schema、测试映射、迁移执行日志和未解决的 P3-D04 决策台账仍保留在 AI-PM，作为实现证据和决策历史。
 
-## CUT consumption and canonical content authority
+## CUT 消费与规范内容权威
 
-ProjC participates as an independent cognition authority under the [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md).
+ProjC 作为独立认知权威之一，参与 [CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)。
 
-Every user-confirmed CUT is delivered to ProjC by AI-PM. ProjC—not AI-PM or the LLM—decides whether the candidate belongs to Project Cognition and whether it should be absorbed. ProjC's final outcomes are `accepted`, `discarded` or terminal `failed`; these outcomes are independent of KB and PC.
+AI-PM 将每个经用户确认的 CUT 交付给 ProjC。由 ProjC（而不是 AI-PM 或 LLM）决定候选内容是否属于项目认知，以及是否应吸收。ProjC 的最终结果为 `accepted`、`discarded` 或终态 `failed`；这些结果独立于 KB 和 PC。
 
-For `accepted`, ProjC must commit the completed ProjC-owned Markdown update to its authoritative Git history, retain the commit SHA and update locator, persist the final request result, and then callback AI-PM. A temporary Git failure is an internal recovery concern, not an immediate `failed` result. `discarded` requires no Git commit.
+对于 `accepted`，ProjC 必须将完成的、由 ProjC 所有的 Markdown 更新提交到其权威 Git 历史，保留 commit SHA 和更新定位信息，持久化最终请求结果，然后回调 AI-PM。临时 Git 故障属于内部恢复事项，不应立即判定为 `failed`。`discarded` 不需要 Git commit。
 
-ProjC may separately request AI-PM Tasks for follow-up work. ProjC owns its `todo.md` tracking list; AI-PM remains the authority for Task identity and lifecycle. CUT consumption and follow-up Task creation are independent.
+ProjC 可以单独请求 AI-PM 创建后续 Tasks。ProjC 拥有自己的 `todo.md` 跟踪清单；AI-PM 仍是 Task 身份和生命周期的权威方。CUT 消费与后续 Task 创建相互独立。
 
-**Authority migration gap:** This baseline's current implementation evidence records PostgreSQL as the content store for `projc.document_revision.content`; a `git_commit_sha` field alone does not establish Git authority. Owner direction and CUT V1 require Markdown + Git to be the canonical authority for ProjC cognition facts, with PostgreSQL limited to explicitly classified operational/governance state and rebuildable projections. The Git write, commit evidence, reconciliation and recovery design must be completed as a migration before the CUT `accepted` contract can be claimed as implemented. This is a target contract, not a claim that the migration has occurred.
+**权威迁移缺口：** 本基线当前实现证据记录 PostgreSQL 是 `projc.document_revision.content` 的内容存储；仅有 `git_commit_sha` 字段并不能证明 Git 权威。Owner 方向和 CUT V1 要求 Markdown + Git 成为 ProjC 认知事实的规范权威，PostgreSQL 仅限于明确分类的运行/治理状态和可重建投影。必须先完成 Git 写入、commit 证据、协调和恢复设计并执行迁移，才能声称 CUT `accepted` 契约已经实现。这是目标契约，不是迁移已经发生的声明。
