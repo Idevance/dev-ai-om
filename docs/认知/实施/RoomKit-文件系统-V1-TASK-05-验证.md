@@ -1,57 +1,57 @@
-# RoomKit Filesystem V1 — Task 05: Consolidated Security Verification
+# RoomKit 文件系统 V1 — 任务 05：综合安全验证
 
-- Status: Execute only after Tasks 01–04 are DONE and reviewed
-- Depends on: Tasks 01–04
+- 状态：仅在 Tasks 01–04 均已完成（DONE）并通过评审后执行
+- 依赖：Tasks 01–04
 
-## Objective
+## 目标
 
-Perform a consolidated audit of the completed shared filesystem component. Fix all known defects in one remediation pass before rerunning the full test suite, then produce implementation evidence.
+对已完成的共享文件系统组件进行综合审计。在重新运行完整测试套件前，通过一次集中修复处理所有已知缺陷，然后产出实现证据。
 
-## Required verification
+## 必须验证的事项
 
-1. Review every public API/call path for Workspace-root escape, absolute/parent paths, symlink races, hard links, special files and root deletion.
-2. Verify every existing-file mutation requires expected_revision; no force mode exists.
-3. Verify same-Workspace mutations serialize and independent Workspaces remain independent.
-4. Verify atomic replacement and failure cleanup.
-5. Verify UTF-8 and 1 MiB enforcement on read/write/edit.
-6. Verify list/glob/grep pagination and response/memory/deadline bounds.
-7. Verify move/delete and directory snapshot revalidation.
-8. Verify audit events cannot be supplied or modified by LLM and are emitted only for successful mutations.
-9. Verify filesystem component has no Git, CUT lifecycle, Task, approval, publication, DB or shell authority.
-10. Review dependency tree for accidental RoomKit Agent framework or unnecessary dependencies.
-11. Run formatting, lint/clippy with warnings denied where repository conventions permit, unit, integration and security tests.
-12. Inspect actual command output and test reports. Do not rely on GitHub Actions as substitute for local test evidence.
+1. 检查每个公共 API/调用路径，确认不存在 Workspace 根目录逃逸、绝对路径/父目录路径越界、符号链接竞态、硬链接、特殊文件及根目录删除风险。
+2. 确认每次对既有文件的变更都要求提供 `expected_revision`；不存在强制覆盖模式。
+3. 确认同一 Workspace 内的变更会串行执行，彼此独立的 Workspace 仍保持相互独立。
+4. 验证原子替换及失败清理行为。
+5. 验证 read/write/edit 均执行 UTF-8 和 1 MiB 限制。
+6. 验证 list/glob/grep 的分页，以及响应大小、内存和截止时间上限。
+7. 验证 move/delete 操作及目录快照重新校验。
+8. 验证 LLM 无法提供或修改审计事件，并且只有成功的变更才会发出审计事件。
+9. 验证文件系统组件不具有 Git、CUT 生命周期、Task、审批、发布、数据库或 shell 权限。
+10. 检查依赖树，确认没有意外引入 RoomKit Agent 框架或不必要的依赖。
+11. 运行格式化、lint/clippy（在仓库约定允许时将警告视为错误）、单元测试、集成测试和安全测试。
+12. 检查实际命令输出和测试报告。不得以 GitHub Actions 代替本地测试证据。
 
-## Defect handling
+## 缺陷处理
 
-- Batch all known defects into one repair pass.
-- After repair, rerun the complete relevant test suite and consolidated audit.
-- Do not weaken tests or skip failing tests.
-- If a requirement cannot be met safely on a supported platform, mark BLOCKED/PARTIAL and describe the platform limitation. Do not silently downgrade security.
+- 将所有已知缺陷集中到一次修复处理中。
+- 修复后，重新运行完整的相关测试套件和综合审计。
+- 不得弱化测试或跳过失败测试。
+- 如果某项要求在受支持平台上无法安全满足，应标记为 BLOCKED/PARTIAL，并说明平台限制。不得悄悄降低安全标准。
 
-## Deliverables
+## 交付物
 
-- Implementation evidence report under repository's permitted implementation-evidence location, or concise report in task completion output if no evidence convention exists.
-- Requirement-to-code-to-test traceability matrix.
-- Exact dependency version and license.
-- Exact local commands and results.
-- Explicit limitations and unsupported platform cases.
-- Final statement whether component is ready for later service Worker integration.
+- 存放在仓库允许的实现证据目录中的实现证据报告；如果仓库没有相应约定，则在任务完成报告中提供简明报告。
+- 需求到代码再到测试的可追溯矩阵。
+- 精确的依赖版本和许可证。
+- 精确的本地命令及执行结果。
+- 明确列出的限制和不支持的平台情况。
+- 明确说明该组件是否已可供后续服务 Worker 集成。
 
-## Acceptance criteria
+## 验收标准
 
-- All required tests pass locally.
-- Security requirements map to concrete code and tests.
-- No unsupported guarantees are claimed.
-- No service APIs, DB schemas, migrations or domain lifecycle are added incidentally.
-- Result is a reusable shared filesystem component only, not a fourth cognition authority.
+- 所有必需测试均在本地通过。
+- 每项安全要求都能对应到具体代码和测试。
+- 不声称任何未经支持的保证。
+- 不附带增加服务 API、数据库模式、迁移或领域生命周期。
+- 最终产物仅是可复用的共享文件系统组件，而不是第四个认知权威。
 
-## Execution prompt
+## 执行提示
 
 ~~~text
-Execute only RoomKit Filesystem V1 Task 05 — Consolidated Security Verification.
+仅执行 RoomKit Filesystem V1 Task 05 — Consolidated Security Verification（综合安全验证）。
 
-Read all governing docs and task reports. Audit the completed implementation against every RoomKit filesystem requirement. Batch all known defects into one remediation pass, then rerun the full relevant local test suite and consolidated security audit. Do not weaken tests or substitute GitHub Actions for local test evidence.
+阅读所有具有约束力的文档和任务报告。按照每一项 RoomKit 文件系统要求审计已完成的实现。将所有已知缺陷集中到一次修复处理中，然后重新运行完整的相关本地测试套件和综合安全审计。不得弱化测试，也不得用 GitHub Actions 代替本地测试证据。
 
-Produce a requirement-to-code-to-test matrix, dependency/license record, exact commands/results, platform limitations, and a final readiness assessment for later KB/PC/ProjC Worker integration. Do not invent missing Workers, APIs, database schemas or migrations. Stop after Task 05.
+产出需求到代码再到测试的矩阵、依赖/许可证记录、精确命令及结果、平台限制，以及针对后续 KB/PC/ProjC Worker 集成的最终就绪评估。不得臆造不存在的 Worker、API、数据库模式或迁移。完成 Task 05 后停止。
 ~~~
