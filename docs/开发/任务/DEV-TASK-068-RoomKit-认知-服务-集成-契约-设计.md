@@ -167,6 +167,8 @@ Append-only.
 - 2026-12-17: WP-0 Candidate V0.1 and review request delivered; transitioned to **In Review / Authorized**.
 - 2026-12-17: Owner-authorized adversarial author self-review completed with **REVISE**. Candidate V0.1 is not accepted; independent-review requirement remains unsatisfied. V0.2 remediation is required before further acceptance consideration.
 
+- 2026-12-18: Owner accepted the V0.5 WP-0 design baseline after independent R1/R2 review final **PASS** and same-reviewer targeted re-review of F-1/F-2/F-3. Candidate status-update blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`; Task transitioned to **Accepted** (not Completed). Implementation and all source/schema/API/MCP/deployment/CUT-freeze work remain unauthorized without separate Tasks and explicit Owner authorization.
+
 ## 11. Completion / closure
 
 Do not mark Completed until the WP-0 candidate, evidence package, independent design review and required Owner decisions are recorded. Any service implementation requires separate implementation Tasks and explicit Owner authorization.
