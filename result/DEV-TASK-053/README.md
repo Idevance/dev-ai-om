@@ -1,6 +1,6 @@
 # DEV-TASK-053 — Result Archive: AI-PM 前端仓库迁移
 
-Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](../../result/开发/任务/DEV-TASK-053-前端-仓库-extraction.md)
+Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](../../docs/开发/任务/DEV-TASK-053-前端-仓库-extraction.md)
 
 - 归档日期：2026-12-12（第一轮迁移执行 + 第二轮 F-1～F-4 整改 + 第三轮 F-4 修复版验证器重跑 + 第三轮复审 F-4 补强执行）；2026-12-13 追加 r5 复验（Owner「F-4 第三轮验证」指令，PR #32 分支，证据性复验、不改验收状态）
 - 执行者：ZCode（Owner 授权的迁移执行，任务派发于 2026-12-12；第二轮整改、第三轮 F-4 重跑、第三轮复审补强、2026-12-13 r5 复验为同一 Task 的整改/验证执行）
@@ -110,4 +110,4 @@ Task: [DEV-TASK-053 — Extract AI-PM Frontend into an Independent Repository](.
 
 ## Post-acceptance source cleanup — 2026-12-12
 
-The source cleanup was authorized separately after DEV-TASK-053 migration acceptance and completed through [Idevance/ai-pm PR #60](https://github.com/Idevance/ai-pm/pull/60), merged as `515e2d1c30dd61e7642d45058529b6fb6e503d34`. The migrated `ai-frontend/` tree, frontend-only helper scripts/configuration and obsolete backend-repository frontend workflow were removed (1,236 files / 214,557 lines). The backend source tree remains intact. This does not enable the independent frontend CI or authorize release/publication/deployment. See the [post-migration boundary report](../../result/开发/报告/AI-PM-前端-separation-followup-2026-12-12.md).
+The source cleanup was authorized separately after DEV-TASK-053 migration acceptance and completed through [Idevance/ai-pm PR #60](https://github.com/Idevance/ai-pm/pull/60), merged as `515e2d1c30dd61e7642d45058529b6fb6e503d34`. The migrated `ai-frontend/` tree, frontend-only helper scripts/configuration and obsolete backend-repository frontend workflow were removed (1,236 files / 214,557 lines). The backend source tree remains intact. This does not enable the independent frontend CI or authorize release/publication/deployment. See the [post-migration boundary report](../../docs/开发/报告/AI-PM-前端-separation-followup-2026-12-12.md).

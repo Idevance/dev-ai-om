@@ -11,11 +11,11 @@ This directory contains the durable execution and Project Control Session accept
 
 ## Related canonical documents
 
-- [DEV-TASK-022 Task contract and status](../../result/开发/任务/DEV-TASK-022-运行器-证据-AI-PM-认知-集成-设计.md)
-- [V1.2 design candidate](../../result/设计/运行器-证据-AI-PM-认知-集成-设计-V1.md)
-- [2026-12-09 review reconciliation and Owner decision register](../../result/计划/DEV-TASK-022-REVIEW-对账-与-负责人-决策-2026-12-09.md)
-- [Cross-repository gate and delivery plan](../../result/计划/DEV-TASK-022-跨-仓库-门禁-与-交付-计划.md)
-- [Live cross-repository gate evidence ledger, §12](../../result/计划/DEV-TASK-022-实时-跨-仓库-门禁-证据-LEDGER-2026-12-07.md)
+- [DEV-TASK-022 Task contract and status](../../docs/开发/任务/DEV-TASK-022-运行器-证据-AI-PM-认知-集成-设计.md)
+- [V1.2 design candidate](../../docs/设计/运行器-证据-AI-PM-认知-集成-设计-V1.md)
+- [2026-12-09 review reconciliation and Owner decision register](../../docs/计划/DEV-TASK-022-REVIEW-对账-与-负责人-决策-2026-12-09.md)
+- [Cross-repository gate and delivery plan](../../docs/计划/DEV-TASK-022-跨-仓库-门禁-与-交付-计划.md)
+- [Live cross-repository gate evidence ledger, §12](../../docs/计划/DEV-TASK-022-实时-跨-仓库-门禁-证据-LEDGER-2026-12-07.md)
 
 ## Status boundary
 

@@ -1,6 +1,6 @@
 # result/DEV-TASK-070 — SJA-03 HTTP 401 One-Time Service JWT Recovery
 
-Task record: [DEV-TASK-070](../../result/开发/任务/DEV-TASK-070-sja-03-服务-jwt-401-one-time-recovery.md).
+Task record: [DEV-TASK-070](../../docs/开发/任务/DEV-TASK-070-sja-03-服务-jwt-401-one-time-recovery.md).
 
 | Artifact | Purpose | Created | Provenance | Verification status |
 |---|---|---|---|---|
