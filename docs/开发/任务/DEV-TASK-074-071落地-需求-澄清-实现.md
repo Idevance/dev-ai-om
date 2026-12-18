@@ -55,6 +55,7 @@
 
 - Dependencies：无阻塞依赖（不依赖 075/076）。
 - Risks：`requirement_acceptance_criterion` 调和可能暴露既有端点契约冲突——发现即停，报告后裁决；内容结构变更影响现有修订读取端点——加法演进，不改既有字段语义。
+- **已发现（增量 1，待 Owner 裁决）**：pm-ai `discovery_writeback` 以"create_requirement → update_draft → submit_revision"自动进入待确认队列；收敛门生效后其无 items 的提交会被 C5/C7 拦截。设计内自洽的处置是写回停在 `draft`（AI 提案不自动进入确认队列，经澄清循环后由人提交），可选在其草稿中保存尽力而为的结构化条目。这改变 discovery 写回的可见行为，已报告 Owner。
 
 ## 8. Authorization boundary
 
@@ -68,6 +69,8 @@
 | Date | Actor | Activity | Evidence |
 |---|---|---|---|
 | 2026-12-18 | Project Control Session | Owner 批准实现；Task 激活（In Progress） | DEV-决策-010 |
+| 2026-12-18 | Project Control Session | ai-pm 现状调查（`991dec5d`）：Requirement 修订为 content JSONB+markdown；ready 入口为命令通道单点执法+REST 人类门（E2）；无 WorkPackage | 会话调查记录 |
+| 2026-12-18 | Executor Session | 增量 1：`requirement_clarity` 模块（条目模型、C1–C8、ID 连续性，11 单测全过）+ `submit_revision` 收敛门，分支 `feat/req-clarity-071` 提交 `f297463c`（基线 `991dec5d`） | ai-pm 提交与分支 |
 
 ## 10. Status log
 
