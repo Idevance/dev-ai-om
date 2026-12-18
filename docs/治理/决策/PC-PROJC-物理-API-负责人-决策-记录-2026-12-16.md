@@ -122,7 +122,7 @@ Product 关联撤回路径在写入 `withdrawn_at` 前已经会对关联行执�
 
 全局锁顺序：
 
-`association rows (sorted UUID) → Project advisory lock → write-operation/idempotency → proposal → approval → remaining aggregate rows`.
+`关联记录（按 UUID 排序）→ Project advisory lock → 写操作/幂等性 → 提案 → 审批 → 其余聚合记录`。
 
 最终实施评审必须检查所有同时触及关联和 ProjC 聚合的事务路径，排查反向加锁和死锁。
 
