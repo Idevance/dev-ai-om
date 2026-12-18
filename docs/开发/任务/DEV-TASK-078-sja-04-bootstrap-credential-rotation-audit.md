@@ -95,10 +95,10 @@ This Task is **Phase A only**. It does not decide the SJA-04 solution.
 
 ## 9. Authorization boundary
 
-- Authorized actions: read-only source/document inspection of `Idevance/infra`; read central docs; create/update this Phase A Task record, the SJA-04 audit report and its result index, and the LMMS project/task indexes in `Idevance/dev-ai-om` main.
-- Prohibited actions: any write to `Idevance/infra`; implementation branches/PRs; protocol/OpenAPI/schema changes; secret/credential operations; production/shared environment access; merge/release/tag/publication/deployment; starting SJA-05…SJA-07.
-- Authorization source: Owner instruction “好继续” on 2026-12-18, responding to the explicit proposal to register SJA-04 and perform a read-only Phase A audit.
-- Stop conditions: if Phase A reveals a required wire/protocol change, new secret distribution authority, new privilege/grant, cross-repository consumer migration, or ambiguity about who may rotate/distribute credentials, stop before design/implementation and request Owner decision.
+- Phase A authorized actions: read-only source/document inspection of `Idevance/infra`; read central docs; create/update the Phase A Task record, audit report, result index and LMMS project/task indexes in `Idevance/dev-ai-om`.
+- Phase B authorized actions (Owner selected Option A and explicitly authorized continuation on 2026-12-18): source/document analysis, authority and threat-model comparison, protocol-impact assessment, candidate design, and central design/task documentation.
+- Prohibited actions: any write to `Idevance/infra`; implementation branches/PRs there; protocol/OpenAPI/schema changes; new endpoint/grant/identity; secret-manager integration; live secret/credential operations; production/shared environment access; deployment/restart; merge/release/tag/publication; starting SJA-05…SJA-07.
+- Phase B stop conditions: any required new wire/protocol contract, secret-distribution authority, privilege/grant, workload identity, secret-manager integration, external consumer migration, or unresolved authority boundary must be presented to the Owner before implementation. Phase C requires a separate explicit authorization.
 
 ## 10. Execution and evidence
 
@@ -114,7 +114,7 @@ Append-only.
 
 ## 12. Completion / closure
 
-Do not mark **Completed** until Phase A acceptance is recorded. Phase B design requires a separate Owner gate; Phase C implementation, PR merge, release and deployment require their own explicit gates.
+Do not mark **Completed** until the Owner accepts the final SJA-04 design and its required evidence. Phase B design is authorized by the Owner's 2026-12-18 instruction; Phase C implementation, PR merge, release and deployment require their own explicit gates.
 
 
 ## 13. Owner direction — Phase B objective (2026-12-18)
@@ -128,7 +128,7 @@ Target outcome for the next design phase:
 - Define concurrency, idempotency, overlap/grace, revocation, audit, retry/backoff, and rollback behavior.
 - Preserve fail-closed authorization; no consumer may gain self-rotation authority merely because its credential failed.
 
-This is an objective selection, **not approval of a specific mechanism**. Phase B must compare feasible authority and distribution models, identify protocol/security boundary changes, and present explicit trade-offs. No endpoint, secret manager, watcher, control-plane identity, grant, or wire contract is pre-approved. Phase B work itself is not started or authorized by this direction; it requires a separate Owner gate after this task's Phase A report is accepted.
+This is an objective selection, **not approval of a specific mechanism**. Phase B must compare feasible authority and distribution models, identify protocol/security boundary changes, and present explicit trade-offs. No endpoint, secret manager, watcher, control-plane identity, grant, or wire contract is pre-approved. The Owner subsequently authorized Phase B design on 2026-12-18; implementation remains separately gated.
 
 
 ## 14. Phase B authorization and delivery (2026-12-18)
