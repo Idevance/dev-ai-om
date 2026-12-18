@@ -151,3 +151,19 @@ Not authorized: any `Idevance/infra` source/test/OpenAPI/schema/protocol change;
 
 - 2026-12-18: Owner selected automatic rotation (Option A) and authorized Phase B design.
 - 2026-12-18: Phase B candidate drafted; no implementation or credential operation performed.
+
+
+## 15. Owner-approved test-server sequencing (2026-12-18)
+
+The Owner agreed that the future SJA-04 build may be deployed to the **test server before the dedicated automatic-rotation test campaign is completed**, with that specialized test campaign deferred.
+
+Conditions:
+- Implementation code review and required CI remain mandatory before deployment.
+- The test-server build must ship with automatic rotation disabled by default; deployment does not activate rotation.
+- Verify disabled-by-default behavior and basic startup/health before considering the deployment complete.
+- Deferred tests must remain explicitly **NOT RUN / DEFERRED**, never reported as passed.
+- Use test-only identities and credentials. No production credentials or production deployment.
+- After the dedicated rotation tests pass, activation on the test server requires separate Owner approval.
+- Production deployment and production activation each require separate authorization.
+
+Updated sequence: Phase C implementation/review/CI → Phase D test-server deployment with rotation disabled → Phase E deferred SJA-04 rotation tests → Phase F test-server activation after passing tests and explicit approval. This is a sequencing decision only; it does not authorize Phase C implementation, test-server deployment, credential rotation, or activation by itself.
