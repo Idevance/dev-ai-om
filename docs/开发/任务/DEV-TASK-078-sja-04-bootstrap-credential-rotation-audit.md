@@ -19,7 +19,7 @@
 
 Establish an evidence-backed current-state baseline for SJA-04: how Bootstrap credentials are created, seeded, stored, administered/rotated, distributed to consumers, loaded by service processes, and used for Service-JWT minting; identify exactly why SJA-03 recovery cannot recover from a rejected Bootstrap credential; and record the decisions/unknowns that must be resolved before design.
 
-This Task is **Phase A only**. It does not decide the SJA-04 solution.
+This Task was initially registered for Phase A discovery. By subsequent Owner direction on 2026-12-18, it also tracks the authorized Phase B design candidate and the separately gated future rollout sequence. It still does not authorize implementation or credential operations.
 
 ## 2. Scope
 
@@ -37,7 +37,8 @@ This Task is **Phase A only**. It does not decide the SJA-04 solution.
 
 ## 3. Non-goals
 
-- No SJA-04 design decision or implementation in this Phase A Task.
+- Phase A made no SJA-04 design decision. Phase B produced a candidate design only; it is not an approved protocol or implementation specification.
+- No implementation in the currently authorized phases.
 - No source code, tests, OpenAPI, protocol, database schema, migration, or deployment configuration changes in `Idevance/infra`.
 - No branch, PR, merge, release, tag, version bump, package publication, or deployment in the implementation repository.
 - No live credential read, creation, rotation, revocation, distribution, secret-store access, production/shared environment operation, or restart.
@@ -81,7 +82,7 @@ This Task is **Phase A only**. It does not decide the SJA-04 solution.
 - [ ] A3 — SJA-02/SJA-03 failure and recovery interaction is evidenced, including why current SJA-03 cannot recover a rejected Bootstrap credential.
 - [ ] A4 — In-repository and externally evidenced consumers are enumerated with explicit coverage limits.
 - [ ] A5 — Design questions, risks, unknowns and stop conditions are explicit; no design choice is silently made.
-- [ ] A6 — Task and project indexes point to the correct SJA lifecycle state; Owner accepts the Phase A report before any Phase B design work.
+- [ ] A6 — Task and project indexes point to the correct SJA lifecycle state; Phase A report is accepted as the evidence baseline for the separately Owner-authorized Phase B design.
 
 ## 8. Dependencies and risks
 
