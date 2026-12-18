@@ -1,349 +1,346 @@
-# Product Cognition Context and Reference Contract V1
+# 产品认知上下文与引用契约 V1
 
-- Status: **Target context/reference baseline adopted by Owner delegation; implementation remains separate**
-- Version: V1.1-draft
-- Source baseline: AI-PM master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d
-- Prepared: 2026-12-08
-- Parent: [Idevance Product Cognition Architecture V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
-- Related: [Product-scoped PC Data Model V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
-- Cross-domain relationship detail: [PC↔ProjC implements Endpoint Closure Contract V1](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md) (**Owner-approved design, 2026-12-16**)
-- Owner decision record: [PC↔ProjC implements Endpoint Closure — Owner Decision Record](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md) (**D-1 through D-5 approved, 2026-12-16**)
-- Physical/API readiness review: [PC↔ProjC implements Physical/API Contract — Design Readiness Review V1](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md) (**P-1 through P-5 approved design direction; physical/API specification still being finalized; implementation blocked**)
-- Physical/API Owner decisions: [PC↔ProjC implements Physical/API Contract — Owner Decision Record](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md) (**Owner-approved P-1 through P-5, 2026-12-16; design finalization only**)
-- Consumer evidence: [PC-PROD Consumer Impact Inventory V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
-- Source baseline: AI-PM `1e85c77d75cf145838f1068f3c1850fe07261f3d`
+- 状态：**经 Owner 委托采纳的目标上下文/引用基线；实施仍需单独授权**
+- 版本：V1.1-draft
+- 源码基线：AI-PM master @ `1e85c77d75cf145838f1068f3c1850fe07261f3d`
+- 编制日期：2026-12-08
+- 上级：[Idevance 产品认知架构 V1](IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md)
+- 相关：[Product 范围 PC 数据模型 V1](PRODUCT-SCOPED-PC-DATA-MODEL-V1.md)
+- 跨领域关系详情：[PC↔ProjC implements 端点闭环契约 V1](PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-CONTRACT-V1-PROPOSAL.md)（Owner 已批准设计，2026-12-16）
+- Owner 决策记录：[PC↔ProjC implements 端点闭环 — Owner 决策记录](../governance/decisions/PC-PROJC-IMPLEMENTS-ENDPOINT-CLOSURE-OWNER-DECISION-RECORD-2026-12-16.md)（D-1 至 D-5 已于 2026-12-16 批准）
+- 物理/API 就绪审查：[PC↔ProjC implements 物理/API 契约 — 设计就绪审查 V1](PC-PROJC-IMPLEMENTS-PHYSICAL-API-CONTRACT-DESIGN-REVIEW-V1-2026-12-16.md)（P-1 至 P-5 方向已批准；物理/API 规范仍在定稿；实施被阻止）
+- 物理/API Owner 决策：[PC↔ProjC implements 物理/API 契约 — Owner 决策记录](../governance/decisions/PC-PROJC-PHYSICAL-API-OWNER-DECISION-RECORD-2026-12-16.md)（P-1 至 P-5 于 2026-12-16 获批，仅限设计定稿）
+- 消费者证据：[PC-PROD 消费者影响清单 V1](../audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md)
 
-> **Decision boundary:** This document defines the proposed request/context and reference-resolution contract against the pinned AI-PM source baseline. PC-PROD-01 and the historical PC-PROD-14A–14C decision are recorded. The later Team-wide collaboration baseline supersedes Product-Member-only access. PC-PROD-15A–15F below are design recommendations; the Team-wide access rule is now the target policy; this document does not authorize API, schema, service, retrieval, UI, event or authorization changes.
+> **决策边界：**本文依据固定 AI-PM 源码基线定义拟议请求/上下文和引用解析契约。记录了 PC-PROD-01 和历史 PC-PROD-14A–14C 决策。后续 Team-wide 协作基线已取代仅 Product Member 访问规则。下文 PC-PROD-15A–15F 是设计建议；Team-wide 访问规则现为目标策略。本文不授权 API、Schema、服务、检索、UI、事件或授权变更。
 
-## 1. Problem statement
+## 1. 问题陈述
 
-AI-PM currently has several Project-bound services that also read or write Product Cognition using `project_id`. That was consistent with the old Project-scoped PC model. It is not safe after PC becomes Product-scoped because:
+AI-PM 当前有多个绑定 Project 的服务也使用 `project_id` 读写 Product Cognition。这符合旧 Project 范围 PC 模型，但 PC 改为 Product 范围后就不安全，因为：
 
-- one Product can link to many Projects;
-- one Project can link to many Products;
-- Product membership is independent of Project membership;
-- a Product–Project link records association, not Product PC ownership or implementation;
-- a Project-bound AI session may not have a unique Product context.
+- 一个 Product 可以关联多个 Project；
+- 一个 Project 可以关联多个 Product；
+- Product 成员资格独立于 Project 成员资格；
+- Product–Project link 记录的是关联，不是 Product PC 所有权或实施事实；
+- 绑定 Project 的 AI session 可能没有唯一 Product 上下文。
 
-The target contract must preserve the existing Project-bound execution model while adding a separate Product context for Product Cognition operations.
+目标契约必须保留现有 Project 范围执行模型，同时为 Product Cognition 操作增加独立 Product 上下文。
 
-## 2. Verified current reference model
+## 2. 已核验的当前引用模型
 
 ### 2.1 DomainRef
 
-The existing `kb-pc-contracts::DomainRef` is a four-tuple:
+现有 `kb-pc-contracts::DomainRef` 是四元组：
 
 - `target_domain`
 - `target_type`
 - `target_id`
 - `target_revision_id`
 
-This is a stable cross-domain identity/reference shape. It does not embed Product or Project ownership. The resolver must therefore load the target record and establish its actual owner scope before authorizing access.
+这是稳定的跨领域身份/引用结构，不包含 Product 或 Project 所有权。因此 Resolver 必须加载目标记录，并在授权访问前确定其真实所有者范围。
 
-### 2.2 Current target-resolution collision
+### 2.2 当前目标解析冲突
 
-At the pinned source baseline, `crates/pm-application/src/reference_targets.rs` maps:
+在固定源码基线上，`crates/pm-application/src/reference_targets.rs` 的映射为：
 
-- `TargetDomain::ProductCognition` → `pc.cognition_object`;
-- `TargetDomain::ProjectCognition` → `ai.cognition_item` only for type `cognition_item`, otherwise `pc.cognition_object`;
-- `pc.source.source_kind='project_cognition'` similarly falls back to `pc.cognition_object`;
-- `pc.source.source_kind='product_cognition'` → `pc.cognition_object`.
+- `TargetDomain::ProductCognition` → `pc.cognition_object`；
+- `TargetDomain::ProjectCognition` → 仅当类型为 `cognition_item` 时映射到 `ai.cognition_item`，否则映射到 `pc.cognition_object`；
+- `pc.source.source_kind='project_cognition'` 同样回退到 `pc.cognition_object`；
+- `pc.source.source_kind='product_cognition'` → `pc.cognition_object`。
 
-This is ambiguous: the same physical PC object table currently represents both Product Cognition and some Project Cognition references. The Product-scoped model must eliminate this fallback.
+这存在歧义：同一物理 PC object 表当前同时表示 Product Cognition 和部分 Project Cognition 引用。Product 范围模型必须消除该回退。
 
-### 2.3 ProjC is already a separate Project-owned schema
+### 2.3 ProjC 已是独立 Project 所有 Schema
 
-The pinned migrations establish:
+固定迁移建立：
 
-- `projc.cognition_object` and its revisions/documents/versions/proposals/evidence are Project-scoped.
-- `projc.relationship` and `projc.relationship_revision` are Project-scoped.
-- `projc.relationship_type.implements` describes a ProjC `repository_module` implementing a PC `feature_module`.
-- The `implements` assertion's confirmation authority is ProjC / Project authority, even though its target endpoint is Product PC.
+- `projc.cognition_object` 及其 revisions/documents/versions/proposals/evidence 均为 Project 范围；
+- `projc.relationship` 和 `projc.relationship_revision` 也是 Project 范围；
+- `projc.relationship_type.implements` 表示 ProjC `repository_module` 实现 PC `feature_module`；
+- `implements` 断言的确认权属于 ProjC/Project，即使目标端点属于 Product PC。
 
-Therefore the target resolver should map Project Cognition to ProjC for current formal objects, while retaining explicitly typed legacy `ai.cognition_item` references only where historical compatibility is required. It must not route Project Cognition to Product PC.
+因此，目标 Resolver 应将当前正式 Project Cognition 对象映射到 ProjC；只有在确有历史兼容需求时，才保留显式类型化的旧 `ai.cognition_item` 引用。Project Cognition 绝不能路由到 Product PC。
 
-## 3. Recommended context contract
+## 3. 推荐上下文契约
 
-### 3.1 Three distinct identifiers
+### 3.1 三种不同身份
 
-A command/query context must keep these fields separate:
+命令/查询上下文必须分开保存：
 
-| Field | Meaning | Authority |
+| 字段 | 含义 | 权威来源 |
 |---|---|---|
-| `tenant_id` | Authenticated tenant boundary | Authenticated principal/context |
-| `product_id` | Selected Product whose PC is being read or changed | Explicit Product context; validated against `core.product` |
-| `project_id` | Selected Project execution/repository context | Project-bound workspace/session |
-| `origin_project_id` | Project that produced a particular source/evidence observation | Source/evidence provenance; nullable |
+| `tenant_id` | 已认证 Tenant 边界 | 已认证主体/上下文 |
+| `product_id` | 正在读取/修改 PC 的选定 Product | 显式 Product 上下文；对照 `core.product` 验证 |
+| `project_id` | 选定的 Project 执行/Repository 上下文 | Project 范围 Workspace/session |
+| `origin_project_id` | 产生特定来源/证据观察的 Project | 来源/证据 provenance；可空 |
 
-`product_id` must never be substituted into a field named `project_id`, and `project_id` must not be treated as a Product alias.
+绝不能把 `product_id` 填进名为 `project_id` 的字段，也不能把 `project_id` 当作 Product 别名。
 
-### 3.2 Project-bound AI session
+### 3.2 绑定 Project 的 AI session
 
-Preserve the AI Collaboration Workspace rule that a V1 conversation is bound to a Project. Add an optional selected Product context:
+保留 AI Collaboration Workspace 的 V1 对话绑定 Project 规则，同时增加可选的 Product 上下文：
 
-- A Project-bound session may have no Product selected.
-- If the session invokes Product PC retrieval, proposal creation, approval, publication or a Product PC tool, it must have a selected `product_id`.
-- The UI may preselect a Product only when there is exactly one active Product link in the bound Project and it belongs to the same Team context. The request must still carry the resolved `product_id`; the server validates Team membership and does not authorize from a UI inference.
-- If multiple accessible Products are linked to the Project, require explicit Product selection.
-- If no Product is linked, Product PC actions are unavailable from that Project context; Project/ProjC workflows continue.
-- If the Project is linked to a Product and the caller is an active human member of the Product's owning Team, Product PC is accessible. Product membership and Project membership are not required as additional gates.
-- A Product workspace not anchored to a Project may be supported separately; it does not weaken the rule for Project-bound conversations.
+- Project-bound session 可以不选择 Product。
+- 如果 session 调用 Product PC retrieval、proposal 创建、审批、发布或 Product PC 工具，必须有选定的 `product_id`。
+- 只有当绑定 Project 恰好有一个有效 Product link，且该 Product 属于相同 Team 上下文时，UI 才可以预选 Product。请求仍必须携带解析后的 `product_id`；服务端验证 Team 成员资格，不能根据 UI 推断授权。
+- 如果 Project 关联多个可访问 Product，必须显式选择 Product。
+- 如果没有关联 Product，则该 Project 上下文不可用 Product PC 操作；Project/ProjC 工作流继续可用。
+- 如果 Project 关联 Product，且调用方是该 Product owning Team 的有效人类成员，则可访问 Product PC。Product membership 和 Project membership 不再是额外门禁。
+- 可单独支持不锚定 Project 的 Product workspace；它不改变 Project-bound conversation 规则。
 
-### 3.3 Server-side validation
+### 3.3 服务端验证
 
-For a Product PC operation, the server must:
+Product PC 操作时，服务端必须：
 
-1. Resolve `tenant_id` from trusted authentication context.
-2. Load `core.product` by `product_id` and tenant; fail closed if absent or tenant-mismatched.
-3. Validate active human membership in the Product's owning Team for ordinary read/collaboration and formal human confirmation. Product membership is not required. Apply the Product lifecycle gate to lifecycle-sensitive operations.
-4. Validate Product lifecycle state for the requested action.
-5. If `project_id` is supplied as the active Project context, verify the Project exists in the tenant. If the operation claims Project-specific implementation/source provenance, validate the relevant Product–Project association under the policy below.
-6. Keep the Product owner and origin Project distinct in every query, audit record, outbox event and reference-resolution result.
+1. 从可信认证上下文解析 `tenant_id`。
+2. 按 `product_id` 和 Tenant 加载 `core.product`；缺失或 Tenant 不匹配时 fail closed。
+3. 验证 owning Team 的有效人类成员资格，用于普通读取/协作和正式人工确认；不要求 Product membership。生命周期敏感操作另应用 Product lifecycle 门禁。
+4. 根据请求操作验证 Product 生命周期状态。
+5. 如果提供 `project_id` 作为活动 Project 上下文，验证该 Project 属于同一 Tenant。若操作声称具有 Project 专属实施/来源 provenance，则按下述策略验证 Product–Project 关联。
+6. 在每个查询、审计记录、outbox event 和引用解析结果中区分 Product owner 与来源 Project。
 
-The application service must accept `product_id` as a required parameter for Product PC operations. It must not derive a Product from an arbitrary Project link.
+应用服务必须将 `product_id` 作为 Product PC 操作必需参数，不得从任意 Project link 推导 Product。
 
-## 4. Product–Project association policy
+## 4. Product–Project 关联策略
 
-### 4.1 Association is a routing/context relationship, not semantic ownership
+### 4.1 关联是路由/上下文关系，不是语义所有权
 
-An active `core.product_project_link` may support:
+有效的 `core.product_project_link` 可以用于：
 
-- choosing a Product context for a Project-bound UI;
-- navigating from a Product to its contributing Projects;
-- allowing a Project-originated observation to be considered as Product evidence;
-- validating a ProjC implementation relationship between a Project repository module and a Product PC object.
+- 为 Project-bound UI 选择 Product 上下文；
+- 从 Product 导航到贡献项目；
+- 允许 Project 来源观察作为 Product 证据候选；
+- 验证 ProjC implementation relationship，即 Project repository module 与 Product PC object 之间的关系。
 
-It does not prove:
+它不能证明：
 
-- every PC object in that Project belongs to the Product;
-- the Project implements every Product capability;
-- Project Member status alone does not establish Product PC read or approval authority;
-- a Project-local fact should be copied into Product PC.
+- Project 中每个 PC object 都属于该 Product；
+- Project 实现该 Product 的每项能力；
+- 仅有 Project Member 身份就能获得 Product PC 读取/审批权；
+- Project 本地事实应复制到 Product PC。
 
-### 4.2 Link validity and historical provenance
+### 4.2 Link 有效性与历史 provenance
 
-For a new Project-originated implementation/evidence assertion, require an active Product–Project link at the assertion time. In V1, Product and Project must belong to the same Team and Tenant. Any active human Team Member of that owning Team may create or withdraw the association; Product Owner ∩ Project Owner dual-authorization is superseded by the Team-wide collaboration baseline. The link remains auditable and historical; it is not an access grant.
+新的 Project 来源 implementation/evidence assertion 必须在断言时有有效 Product–Project link。V1 中 Product 和 Project 必须属于同一 Team 和 Tenant。该 owning Team 的任何有效人类 Team Member 都可以创建或撤回关联；Product Owner ∩ Project Owner 双重授权已被 Team-wide 协作基线取代。Link 仍须审计和保留历史，但不是访问授权。
 
-For historical imported evidence:
-- preserve the source Project and source event time;
-- preserve whether the Product–Project link was active at that time if the historical evidence exists;
-- do not use a current active link as proof of historical association;
-- a later link withdrawal does not erase already published Product cognition or historical evidence, but it may make current implementation coverage stale or inactive.
+历史导入证据必须：
+- 保留源 Project 和源事件时间；
+- 如果历史证据存在，保留当时 Product–Project link 是否有效；
+- 不得用当前有效 link 证明历史关联；
+- 后续撤回 link 不会删除已发布 Product Cognition 或历史证据，但可能使当前实施 coverage 过期或无效。
 
-The current link schema and withdrawal history must be checked against the exact pinned migrations before physical design; do not infer effective-time semantics from a boolean active link alone.
+物理设计前必须依据精确固定迁移检查当前 link Schema 和撤回历史；不得仅凭 active link 布尔值推断有效时间语义。
 
-## 5. Domain reference resolution
+## 5. Domain reference 解析
 
-### 5.1 Target registry separation
+### 5.1 目标注册表分离
 
-Proposed resolution matrix:
+建议解析矩阵：
 
-| DomainRef target domain | Canonical domain | Formal target/read port | Owner scope | Authorization boundary |
+| DomainRef target domain | 规范领域 | 正式目标/读取端口 | 所有者范围 | 授权边界 |
 |---|---|---|---|---|
-| `pc` | Product Cognition | Product PC read port (provisionally `pcprod.*`; never current project-scoped `pc.*`) | Product (`product_id`) | Product read/approval policy |
-| `projc` | Project Cognition | `projc.cognition_object` | Project (`project_id`) | Project/ProjC policy |
-| legacy `projc/cognition_item` | Project Cognition legacy object | `ai.cognition_item` | Project | Explicit type-restricted legacy policy only |
-| `knowledge_base` | KB | KB-owned target tables | KB ownership policy | KB policy |
-| `requirement` | Requirement | `delivery.requirement` / revision | Project | Requirement policy |
-| `project_goal` | Project Goal | Project Goal document/aggregate | Project | Project policy |
-| `design` / `adr` | Design / ADR | Design domain | Project or Design's canonical owner | Design policy |
+| `pc` | Product Cognition | Product PC read port（暂定 `pcprod.*`；绝不是当前 Project 范围 `pc.*`） | Product（`product_id`） | Product 读取/审批策略 |
+| `projc` | Project Cognition | `projc.cognition_object` | Project（`project_id`） | Project/ProjC 策略 |
+| legacy `projc/cognition_item` | 旧 Project Cognition 对象 | `ai.cognition_item` | Project | 仅显式、类型受限的旧策略 |
+| `knowledge_base` | KB | KB 所有目标表 | KB 所有权策略 | KB 策略 |
+| `requirement` | Requirement | `delivery.requirement` / revision | Project | Requirement 策略 |
+| `project_goal` | Project Goal | Project Goal document/aggregate | Project | Project 策略 |
+| `design` / `adr` | Design / ADR | Design 领域 | Project 或 Design 规范所有者 | Design 策略 |
 
-The canonical Cognition DomainRef values are `pc` = Product Cognition and `projc` = Project Cognition. Neither domain may fall back to the other domain's store. The former `product_cognition` / `project_cognition` target labels are superseded as canonical DomainRef values by the [PC / ProjC Domain Naming Owner Decision Record](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md).
+规范 Cognition DomainRef 值为 `pc`（Product Cognition）和 `projc`（Project Cognition）。任一领域都不得回退到另一领域的存储。旧 `product_cognition` / `project_cognition` target 标签已被 [PC / ProjC Domain 命名 Owner 决策记录](../governance/decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md)中的规范值取代。
 
-### 5.2 Resolver output
+### 5.2 Resolver 输出
 
-The resolver should return a typed target result, not only a table name:
+Resolver 应返回类型化目标结果，而不只是表名：
 
-- target domain/type/ID/revision;
-- owner kind (`product`, `project`, `team`, or explicitly external);
-- owner ID (`product_id` or `project_id`);
-- tenant ID;
-- lifecycle/publication status;
-- authority domain;
-- origin metadata where available.
+- target domain/type/ID/revision；
+- owner kind（`product`、`project`、`team` 或明确的 external）；
+- owner ID（`product_id` 或 `project_id`）；
+- tenant ID；
+- lifecycle/publication 状态；
+- authority domain；
+- 可用时的 origin metadata。
 
-The resolver must reject owner-kind mismatches, cross-tenant references and wrong-domain type combinations before any write.
+Resolver 必须在任何写入前拒绝 owner-kind 不匹配、跨 Tenant 引用和错误领域类型组合。
 
 ### 5.3 PC ↔ ProjC implementation relationship
 
-The `implements` relationship remains ProjC-owned:
+`implements` 关系仍归 ProjC 所有：
 
-- source endpoint: Project-scoped ProjC `repository_module`;
-- target endpoint: Product-scoped PC `feature_module`;
-- relationship authority: ProjC / Project;
-- Product semantic authority: PC / Product;
-- evidence: repository, commit, code locator, test/build result and exact target PC revision;
-- Product–Project association: required to claim the Project as a contributor to that Product.
+- 源端点：Project 范围 ProjC `repository_module`；
+- 目标端点：Product 范围 PC `feature_module`；
+- 关系权威：ProjC/Project；
+- Product 语义权威：PC/Product；
+- 证据：Repository、commit、代码定位、test/build 结果和精确目标 PC revision；
+- Product–Project association：声称 Project 为该 Product 贡献实施时必需。
 
-A ProjC approver confirms the factual implementation assertion. That confirmation does not approve or modify the Product PC target. A Product PC approver can change the Product concept but cannot rewrite the Project's implementation fact.
+ProjC approver 确认实施事实，不批准或修改 Product PC 目标。Product PC approver 可以改变 Product 概念，但不能改写 Project 的实施事实。
 
-## 6. Retrieval, AI context and visualization
+## 6. Retrieval、AI 上下文和 Visualization
 
-### 6.1 Separate scope filters
+### 6.1 独立范围过滤
 
-- PC retrieval: `tenant_id + product_id`, with active human membership in the Product's owning Team.
-- ProjC retrieval: `tenant_id + project_id`, with active human membership in the Project's owning Team.
-- KB retrieval: follows KB ownership (target Team scope) and the owning Team's active human membership; current project-bound storage limitations remain an implementation gap.
-- Project execution/Requirements/Tasks/Analysis: remain Project-scoped.
+- PC retrieval：`tenant_id + product_id`，并要求 Product owning Team 的有效人类成员资格。
+- ProjC retrieval：`tenant_id + project_id`，并要求 Project owning Team 的有效人类成员资格。
+- KB retrieval：遵循 KB 所有权（目标 Team 范围）和 owning Team 的有效人类成员资格；当前 Project-bound 存储限制仍是实施缺口。
+- Project execution/Requirements/Tasks/Analysis：继续按 Project 范围。
 
-Cross-domain traversal must preserve both scopes and each hop's authority. A Project-to-Product link may make a Product candidate discoverable, but owning-Team membership/visibility must still be checked.
+跨领域遍历必须保留两个范围和每一跳的权威。Project→Product link 可以让 Product 候选可被发现，但仍须检查 owning-Team 成员资格/可见性。
 
-### 6.2 AI context assembly
+### 6.2 AI 上下文组装
 
-For a Project-bound session with selected Product:
+对于选定 Product 的 Project-bound session：
 
-- load Product PC from the selected Product only;
-- load Project ProjC from the bound Project only;
-- load KB evidence under KB policy;
-- label Product semantics, Project technical facts and KB evidence distinctly;
-- retain source Project and exact revision/commit for every implementation assertion.
+- 只加载选定 Product 的 Product PC；
+- 只加载绑定 Project 的 ProjC；
+- 按 KB 策略加载 KB 证据；
+- 明确标记 Product 语义、Project 技术事实和 KB 证据；
+- 每条实施断言保留来源 Project 和精确 revision/commit。
 
-If the selected Product is missing or inaccessible, omit Product PC and return a clear context-unavailable state. Never substitute another linked Product.
+如果选定 Product 缺失或不可访问，则省略 Product PC 并返回清晰的 context-unavailable 状态。绝不替换成其他关联 Product。
 
-### 6.3 Visualization and visibility
+### 6.3 Visualization 与可见性
 
-- Product PC nodes are visible to active human members of the Product's owning Team; Product Member status is not required.
-- ProjC nodes are visible to active human members of the Project's owning Team; Project Member status is not required.
-- A visualization edge crossing Product↔Project domains must validate both endpoints independently.
-- Product membership does not grant access to all linked Projects; Project membership does not grant access to Product PC.
-- Cross-domain visualization must not leak endpoint existence when either side is inaccessible.
+- Product PC 节点对 Product owning Team 的有效人类成员可见；不要求 Product Member 身份。
+- ProjC 节点对 Project owning Team 的有效人类成员可见；不要求 Project Member 身份。
+- 跨 Product↔Project 领域的可视化边必须独立验证两个端点。
+- Product membership 不授予所有关联 Project 的访问权；Project membership 不授予 Product PC 访问权。
+- 任一侧不可访问时，跨领域可视化不得泄露端点存在性。
 
-## 7. Events and API implications
+## 7. 事件和 API 影响
 
-### 7.1 Product-addressed PC events
+### 7.1 以 Product 为地址的 PC events
 
-PC events such as proposal-created, conflict-detected and cognition-version-published must identify the Product aggregate as their owner. The current Project-oriented outbox envelope cannot continue to imply that a Product version belongs to an arbitrary Project.
+PC proposal-created、conflict-detected 和 cognition-version-published 等事件必须标识 Product aggregate 为 owner。当前面向 Project 的 outbox envelope 不能继续暗示 Product version 属于任意 Project。
 
-Recommended event identity:
-- required: tenant + Product reference/ID + aggregate type/ID;
-- optional: origin Project reference/ID when the operation was initiated from a Project;
-- optional: source/implementation evidence refs;
-- versioned DomainRef for Product cognition object/revision/version/proposal.
+建议事件身份：
+- 必需：tenant + Product reference/ID + aggregate type/ID；
+- 可选：操作从 Project 发起时的 origin Project reference/ID；
+- 可选：source/implementation evidence refs；
+- Product cognition object/revision/version/proposal 的版本化 DomainRef。
 
-Event schema changes must follow the event contract's additive/versioning policy and update all consumers.
+Event Schema 变更必须遵循事件契约的 additive/versioning 策略，并更新所有消费者。
 
-### 7.2 API shape
+### 7.2 API 形态
 
-Product PC routes/commands should use Product identity in the path or request context. A Project-origin operation may additionally carry `origin_project_id`. Do not retain a required `project_id` solely because the old PC route used it as the owner key.
+Product PC routes/commands 应在路径或请求上下文中使用 Product 身份。Project 来源操作可以额外携带 `origin_project_id`。不得仅因为旧 PC route 将其用作 owner key，就继续要求 `project_id`。
 
-The exact route layout is deferred to the API design. This document only establishes the owner/context semantics.
+精确路由布局延后至 API 设计。本文只确定 owner/context 语义。
 
-## 8. Required tests
+## 8. 必需测试
 
-At minimum, add or adapt tests for:
+至少增加或调整以下测试：
 
-1. Project linked to zero Products: no Product PC context.
-2. Project linked to exactly one same-Team Product: unique Product context may be preselected for a Team Member, regardless of Product/Project Member rows.
-3. Team Member who is not a Project Member can read the Project's Product PC when the Product belongs to the same Team.
-4. Project linked to multiple same-Team Products: no implicit Product selection or fan-out.
-5. Team Member of Product A's owning Team can read Product A PC without Product Member status; a member of another Team cannot.
-6. Project Member status alone does not grant Product PC access when the caller is not a member of the Product's owning Team.
-7. Team Member of a Project's owning Team can read its ProjC without Project Member status; a person outside that Team cannot.
-8. Product PC reference resolves only to `pc.cognition_object`.
-9. Project Cognition reference resolves to ProjC or explicit legacy `ai.cognition_item`, never PC.
-10. A ProjC `implements` edge cannot change Product PC or bypass Product approval.
-11. A withdrawn Product–Project link blocks new implementation assertions but preserves historical evidence.
-12. Cross-tenant Product/Project/DomainRef references fail closed.
-13. Product-addressed outbox events identify Product and retain optional Project origin.
-14. Retrieval and visualization never return sibling Product data.
+1. Project 关联零个 Product：没有 Product PC 上下文。
+2. Project 关联恰好一个同 Team Product：Team Member 可预选唯一 Product，不论是否有 Product/Project Member 行。
+3. 不是 Project Member 的 Team Member，在 Product 属于同一 Team 时可读取该 Project 的 Product PC。
+4. Project 关联多个同 Team Product：不得隐式选择或扇出。
+5. Product A owning Team 的 Team Member 无需 Product Member 身份即可读取 Product A PC；其他 Team 成员不能读取。
+6. 仅有 Project Member 身份、但不属于 Product owning Team 时，不授予 Product PC 访问权。
+7. Project owning Team 的 Team Member 无需 Project Member 身份即可读取其 ProjC；Team 外人员不能读取。
+8. Product PC reference 仅解析到 `pc.cognition_object`（目标模型中通过 Product PC 读取端口解析）。
+9. Project Cognition reference 解析到 ProjC 或显式旧 `ai.cognition_item`，绝不解析到 PC。
+10. ProjC `implements` edge 不能修改 Product PC 或绕过 Product 审批。
+11. Product–Project link 撤回阻止新的实施断言，但保留历史证据。
+12. 跨 Tenant Product/Project/DomainRef 引用 fail closed。
+13. Product-addressed outbox events 标识 Product，并保留可选 Project origin。
+14. Retrieval 和 Visualization 不返回 sibling Product 数据。
 
-## 9. Owner decisions required
+## 9. Owner 决策需求
 
-The following is the recommended V1 policy package. These are proposals for Owner approval, not implementation instructions.
+以下为建议的 V1 策略包，是 Owner 决策建议，不是实施指令。
 
-| ID | Decision | Recommendation | Status |
+| ID | 决策 | 建议 | 状态 |
 |---|---|---|---|
-| PC-PROD-15A | Does every Project-bound PC action require explicit Product context? | Product PC actions require explicit product_id; non-PC Project actions do not. UI may preselect one uniquely linked active Product within the same Team; server validates it | **TARGET BASELINE — Owner delegation 2026-12-08** |
-| PC-PROD-15B | What grants ordinary Product PC read access? | Active human membership in the Product's owning Team; no Product Member or Project Member grant required | **SUPERSEDED by Team-wide baseline 2026-12-08** |
-| PC-PROD-15C | How to handle Project linked to multiple Products? | Require explicit selection among same-Team linked Products; never select first, merge, or fan out. If exactly one linked active Product is in the same Team context, UI may preselect it | **TARGET BASELINE — Owner delegation 2026-12-08** |
-| PC-PROD-15D | What should ProjC resolve to? | DomainRef `projc` resolves to ProjC; legacy `ai.cognition_item` is explicit and type-restricted only; never fall back to Product PC | **TARGET BASELINE — Owner delegation 2026-12-08** |
-| PC-PROD-15E | How should Product PC events identify ownership? | Product-addressed aggregate identity (tenant_id, product_id, aggregate type/ID); origin_project_id optional provenance, never owner | **TARGET BASELINE — Owner delegation 2026-12-08; event schema design still required** |
-| PC-PROD-15F | Should active Product–Project link be required for all Product PC reads? | No. Team Members may read Product PC independently of a Project link. An active link is required for new Project-originated implementation/evidence assertions | **TARGET BASELINE — Owner delegation 2026-12-08** |
+| PC-PROD-15A | 每个 Project-bound PC 操作是否要求显式 Product 上下文？ | Product PC 操作要求显式 `product_id`；非 PC Project 操作不要求。仅当同 Team 下恰好一个有效关联 Product 时 UI 可预选；服务端验证 | **目标基线 — Owner 委托，2026-12-08** |
+| PC-PROD-15B | 什么授予普通 Product PC 读取权？ | Product owning Team 的有效人类成员资格；不要求 Product Member 或 Project Member 授权 | **已被 2026-12-08 Team-wide 基线取代** |
+| PC-PROD-15C | Project 关联多个 Product 怎么办？ | 在同 Team 关联 Product 中显式选择；不选首个、不合并、不扇出。若恰有一个同 Team 有效 Product，可由 UI 预选 | **目标基线 — Owner 委托，2026-12-08** |
+| PC-PROD-15D | ProjC 应解析到哪里？ | DomainRef `projc` 解析到 ProjC；旧 `ai.cognition_item` 只允许显式、类型受限的旧路径；绝不回退 | **目标基线 — Owner 委托，2026-12-08** |
+| PC-PROD-15E | Product PC events 如何标识所有权？ | Product-addressed aggregate identity（tenant_id、product_id、aggregate type/ID）；origin_project_id 仅为可选来源，不是 owner | **目标基线 — Owner 委托，2026-12-08；仍需事件 Schema 设计** |
+| PC-PROD-15F | 所有 Product PC 读取是否要求有效 Product–Project link？ | 不要求。Team Member 可独立读取 Product PC；新的 Project 来源实施/证据断言必须有有效 link | **目标基线 — Owner 委托，2026-12-08** |
 
-### 9.1 Recommended policy semantics
+### 9.1 建议策略语义
 
-**Context selection**
-- Keep V1 AI Collaboration Workspace conversations Project-bound.
-- Product selection is a separate context dimension, not a replacement for the bound Project.
-- Only Product PC operations require a selected Product. Ordinary Project tasks, Requirements, delivery and ProjC operations remain usable without one.
-- A UI default is a convenience only. Every Product PC API/service call carries product_id, and the server derives tenant and principal from trusted authentication.
+**上下文选择**
+- V1 AI Collaboration Workspace 对话仍绑定 Project。
+- Product 选择是独立上下文维度，不替代绑定 Project。
+- 只有 Product PC 操作要求选定 Product。普通 Project tasks、Requirements、delivery 和 ProjC 操作无需 Product。
+- UI 默认值仅为便利。每次 Product PC API/service 调用都携带 product_id；服务端从可信认证推导 Tenant 和主体。
 
-**Read and write authorization**
-- V1 Product PC read and ordinary collaboration access is available to active human members of the Product's owning Team. Product Member and Project Member rows are not required.
-- Team Owner and Team Member have equal ordinary knowledge collaboration and confirmation rights. Team Owner retains Team administration and protected-operation authority.
-- Product/Project membership roles do not grant or restrict ordinary Team-member visibility; they remain responsibility/assignment/lifecycle metadata.
-- Any active human Team Member may approve/reject and publish ordinary Product PC proposals; one human confirmation is sufficient, including author self-confirmation.
-- AI retrieval must execute under the caller's validated Team/tenant context; an agent's service identity must not broaden visibility. Agent execution remains separately bound to its Project assignment.
+**读取和写入授权**
+- V1 Product PC 读取和普通协作对 Product owning Team 的有效人类成员开放。不要求 Product Member 或 Project Member 行。
+- Team Owner 和 Team Member 对普通知识协作/确认拥有相同权利；Team Owner 保留 Team 管理和受保护操作权。
+- Product/Project membership 角色不授予或限制普通 Team 成员可见性；它们仍是责任/指派/生命周期元数据。
+- 任何有效人类 Team Member 都可批准/拒绝并发布普通 Product PC proposal；一次人工确认足够，允许作者自我确认。
+- AI retrieval 必须在调用方已验证的 Team/Tenant 上下文中执行；Agent service identity 不得扩大可见性。Agent 执行仍单独绑定 Project assignment。
 
-**Multiple Product associations**
-- A Project linked to multiple Products never causes implicit fan-out, cross-Product merging or “first link wins”.
-- The user explicitly chooses one accessible Product for a Product PC operation.
-- If exactly one active linked Product is accessible to the current human, the UI may preselect it; server validation remains mandatory.
-- If zero same-Team Products are linked, Product PC is unavailable from that Project session. If multiple same-Team Products are linked, selection is required.
-- A Product PC result set is always filtered to one tenant_id + product_id; sibling Product records are never included.
+**多个 Product 关联**
+- 一个 Project 关联多个 Product 时，绝不隐式扇出、跨 Product 合并或“first link wins”。
+- 用户必须为 Product PC 操作显式选择一个可访问 Product。
+- 若当前人类仅有一个有效关联 Product 可访问，UI 可预选，但服务端仍须验证。
+- 若没有同 Team Product link，则该 Project session 不提供 Product PC；若有多个同 Team Product link，则必须选择。
+- Product PC 结果集始终按单一 `tenant_id + product_id` 过滤，绝不包含 sibling Product 记录。
 
-**Domain reference resolution**
-- `pc` resolves only to Product-owned Product Cognition records through the Product PC read port.
-- `projc` resolves only to Project-owned ProjC records through the ProjC read port.
-- The historical ai.cognition_item path is a separate explicit legacy target, permitted only for the exact legacy target type and compatibility route. It is not a general fallback.
-- Unknown domain/type combinations, wrong owner kinds, tenant mismatch, revision mismatch and missing targets fail closed. Resolver output includes typed owner kind/ID, tenant, lifecycle/publication status and authority domain.
-- A ProjC implements edge is a Project-owned assertion from repository_module to Product PC feature_module. It cannot mutate or approve the Product endpoint.
+**Domain reference 解析**
+- `pc` 仅通过 Product PC read port 解析 Product 所有的 Product Cognition 记录。
+- `projc` 仅通过 ProjC read port 解析 Project 所有的 ProjC 记录。
+- 历史 `ai.cognition_item` 路径是独立显式旧目标，仅允许精确旧 target type 和兼容路由，不是通用回退。
+- 未知 domain/type 组合、错误 owner kind、Tenant mismatch、revision mismatch 和目标缺失都 fail closed。Resolver 输出包括类型化 owner kind/ID、Tenant、生命周期/发布状态和 authority domain。
+- ProjC implements edge 是 Project 所有的 `repository_module` → Product PC `feature_module` 断言，不能修改或批准 Product endpoint。
 
-**Product–Project link semantics**
-- A Product–Project link is an association and a routing/context hint, not a grant, ownership transfer or proof that all Project facts belong to the Product.
-- Product and Project must share the same owning Team in V1. A cross-Team legacy link is a reconciliation conflict, not an authorization bridge.
-- Any active human Team Member of the shared owning Team may create or withdraw the link. The earlier P4-02 dual-owner write-authorization intersection is superseded for ordinary association maintenance; Team/Tenant integrity, Product lifecycle, active-link state, immutable history and audit remain.
-- Product PC read access is Product-owned and does not require an active Project link.
-- New Project-originated evidence or implements assertions require an active Product–Project link at assertion time.
-- Link withdrawal blocks new contribution assertions through that link; it does not erase previously published Product cognition or historical evidence. Current coverage may be marked stale/inactive.
-- Historical evidence migration must preserve source time and link history where available; a current link must not be projected backward as historical proof.
+**Product–Project link 语义**
+- Product–Project link 是关联和 provenance，不是访问授权、所有权转移或 Project 所有事实属于 Product 的证明。
+- V1 中 Product 和 Project 必须属于同一 owning Team。跨 Team 旧 link 是协调冲突，不是授权桥梁。
+- 同一 owning Team 的任何有效人类 Team Member 都可以创建/撤回 link。此前 P4-02 普通关联维护的双 Owner 写入授权交集已被取代；Team/Tenant 完整性、Product 生命周期、有效 link 状态、不可变历史和审计仍保留。
+- Product PC 读取归 Product 所有，不要求有效 Project link。
+- 新的 Project 来源 evidence 或 implements assertion 要求断言时 link 有效。
+- Link 撤回阻止通过该 link 创建新贡献断言；不删除已发布 Product Cognition 或历史证据。当前 coverage 可以标为 stale/inactive。
+- 历史证据迁移保留源时间和可得 link 历史；不得把当前 link 倒推为历史证明。
 
-**Event identity**
-- Product PC events are addressed to the Product aggregate: tenant, Product ID and cognition aggregate identity are required.
-- origin_project_id is optional and describes where an action or evidence originated; it is never used as the Product aggregate owner.
-- Event payloads carry typed/versioned DomainRefs for affected Product PC objects, revisions, proposals and versions.
-- Consumers must authorize against the Product aggregate, not infer Product ownership from the origin Project. Event schema evolution remains additive/versioned and requires consumer inventory before implementation.
+**事件身份**
+- Product PC events 以 Product aggregate 为地址：必须有 Tenant、Product ID 和 Cognition aggregate identity。
+- origin_project_id 是可选来源信息，不是 Product aggregate owner。
+- Event payload 携带受影响 Product PC objects、revisions、proposals 和 versions 的类型化/版本化 DomainRefs。
+- Consumer 必须针对 Product aggregate 授权，不能从 origin Project 推断 Product 所有权。事件 Schema 演进仍须 additive/versioned，并在实施前盘点消费者。
 
-## 10. Explicit non-authorization
+## 10. 明确不构成授权
 
-This proposal does not authorize:
+本提案不授权：
 
-- Changing `reference_targets.rs`, DomainRef, APIs, retrieval, AI context, visualization or outbox code.
-- Changing Product–Project links or Product membership.
-- Running a database query or data inventory.
-- Migrating historical PC data or rewriting ProjC references.
-- Publishing Product Cognition or approving implementation relationships.
+- 修改 `reference_targets.rs`、DomainRef、API、retrieval、AI context、visualization 或 outbox 代码；
+- 修改 Product–Project links 或 Product membership；
+- 执行数据库查询或数据盘点；
+- 迁移历史 PC 数据或重写 ProjC 引用；
+- 发布 Product Cognition 或批准实施关系。
 
-The historical Product approval authority decision PC-PROD-14A–14C was approved under the earlier Product-Member-only model and is superseded as a target access rule by the Team-wide baseline. The PC-PROD-15A–15F context/reference recommendations have been adopted for target design under Owner delegation. The next design stage is the physical/API/event contract, still without implementation authorization.
+历史 Product 审批权决策 PC-PROD-14A–14C 是在早期仅 Product Member 模型下批准的，作为目标访问规则已被 Team-wide 基线取代。PC-PROD-15A–15F 上下文/引用建议已在 Owner 委托下采纳为目标设计。下一设计阶段是物理/API/event 契约，仍不含实施授权。
 
+## 11. Owner 方向更新 — Team-wide 上下文与访问
 
-## 11. Owner direction update — Team-wide context and access
+[Idevance AI 知识与访问基线 V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) 是目标访问策略权威。
 
-The [Idevance AI Knowledge and Access Baseline V1.1](IDEVANCE-AI-KNOWLEDGE-AND-ACCESS-BASELINE-V1.md) is the governing target access policy.
+- Team 是普通协作边界。有效人类 Team Member 可跨该 Team 所有的 Products 和 Projects 读取/协作。
+- 普通 PC/ProjC/KB 读取或普通人工协作不要求 Product Member 或 Project Member。
+- PC 操作仍要求显式 `product_id`，以明确语义所有者。服务端验证调用方属于 Product owning Team。
+- Project-bound AI session 只有在恰好一个有效关联 Product 属于同一 Team 时才可预选。多个 Product 必须显式选择；不扇出或隐式合并。
+- Product PC 审批/发布对 owning Team 的任何有效人类 Team Member 开放。一次人工确认足够；允许作者自我确认。AI/service principal 不能执行正式人工确认。
+- Product–Project links 仍是关联/provenance，不是读取授权或所有权。新的 Project 来源实施/证据断言需要有效 link；Team Member 读取 Product PC 不需要。
+- ProjC 仍归 Project 所有。该 Project owning Team 的 Team Member 可以读取；Project 角色不构成第二道访问门槛。
+- KB 的目标 owner scope 是 Team。现有 `kb.document` / `kb.memory` Project 范围持久化和 Project Member 可见性是需要在源码审计中解决的实施缺口。
 
-- Team is the ordinary collaboration boundary. An active human Team Member can read and collaborate across all Products and Projects owned by that Team.
-- Product Member and Project Member membership are not prerequisites for ordinary PC/ProjC/KB reads or ordinary human collaboration.
-- PC operations still require an explicit product_id so that the semantic owner is unambiguous. The server validates that the caller belongs to the Product's owning Team.
-- A Project-bound AI session may preselect a Product only when exactly one active linked Product belongs to the same Team. Multiple Products require explicit selection; no fan-out or implicit merge.
-- Product PC approval/publication is available to any active human Team Member of the owning Team. One human confirmation is enough; author self-confirmation is allowed. AI/service principals cannot perform formal human confirmation.
-- Product–Project links remain association/provenance, not read grants or ownership. An active link is required for new Project-originated implementation/evidence assertions, not for Team Members to read Product PC.
-- ProjC remains Project-owned. Team Members of that Project's owning Team can read it; Project roles do not create a second access barrier.
-- KB's target owner scope is Team. Existing kb.document / kb.memory project-bound persistence and project-member visibility are implementation gaps to be addressed in the source audit.
+### 已取代的提案项
 
-### Superseded proposal items
+PC-PROD-15B 的仅 Product Member 读取限制已被取代。15A/15F 中此前 Product-Member 资格要求由 owning-Team 成员资格替换。PC-PROD-15C 多 Product 显式选择、15D 类型化领域解析、15E Product-addressed events，以及 15F 的关联/证据语义仍是有效目标设计约束。
 
-PC-PROD-15B's Product-Member-only read restriction is superseded. The prior Product-Member qualification in 15A/15F is replaced by owning-Team membership. PC-PROD-15C multi-Product explicit selection, 15D typed domain resolution, 15E Product-addressed events and the association/evidence semantics of 15F remain valid target design constraints.
+## 12. Owner 方向记录 — PC-PROD-15 上下文/引用基线
 
+2026-12-08，Owner 将详细上下文/引用设计委托给建议方案。因此目标策略已用于设计：
 
-## 12. Owner direction record — PC-PROD-15 context/reference baseline
+- 15A：Product PC 操作显式使用 Product identity；仅 Project 操作无需 Product 选择。
+- 15B：可见性遵循 Team-wide 基线；Product Member/Project Member 不作为普通读取授权。
+- 15C：多 Product Project 必须显式选择；不使用 first-link-wins、扇出或跨 Product 合并。
+- 15D：Product Cognition 只解析到 Product 所有 PC；Project Cognition 解析到 Project 所有 ProjC；仅允许显式类型化旧兼容，不回退。
+- 15E：Product PC events 以 Product 为地址；来源 Project 仅为 provenance。
+- 15F：Product–Project links 是关联/provenance，不是访问授权；新的 Project 来源实施/证据断言要求有效 link，但 Team Member 读取 Product PC 不要求 link。
 
-On 2026-12-08, the Owner delegated the detailed context/reference design to the recommended approach. The target policy is therefore adopted for design purposes:
-
-- 15A: explicit Product identity for Product PC operations; Project-only operations remain usable without Product selection.
-- 15B: Team-wide access baseline governs visibility; Product Member/Project Member are not ordinary read grants.
-- 15C: multi-Product Projects require explicit Product selection; no first-link-wins, fan-out or cross-Product merge.
-- 15D: Product Cognition resolves only to Product-owned PC; Project Cognition resolves to Project-owned ProjC; explicit typed legacy compatibility only, no fallback.
-- 15E: Product PC events are Product-addressed; origin Project is provenance only.
-- 15F: Product–Project links are association/provenance, not access grants; active link is required for new Project-originated implementation/evidence assertions, not for Team Members to read Product PC.
-
-This is a target design baseline only. It supersedes the earlier P4-02 dual-owner write-authorization intersection for ordinary same-Team link maintenance, but retains the same-Team boundary and immutable link history. It does not authorize API/schema/event changes, database inventory, migration, source implementation, publication or deployment.
+这只是目标设计基线。它取代普通同 Team link 维护此前 P4-02 双 Owner 写入授权交集，但保留同 Team 边界和不可变 link 历史。不授权 API/Schema/event 变更、数据库盘点、迁移、源码实施、发布或部署。
