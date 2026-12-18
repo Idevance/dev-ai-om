@@ -4,9 +4,9 @@
 - Status: **Reviewed; partial migration; protocol-specific material blocked pending reconciliation**
 - Source repository: `Idevance/ai-pm`
 - Source branch baseline: `master@f040e94126f29132b48e8d1fde293a328c12ec42`
-- Scope: `docs/architecture/server-execution-management/`
-- Governing architecture: [Execution Boundary: SEM, Runner, Harness and MCP](../../cognition/EXECUTION-BOUNDARY-SEM-RUNNER-HARNESS-MCP.md)
-- Related decisions: [DEV-DECISION-008](../../dev/decisions/DEV-DECISION-008-multi-task-parallel-execution.md), [Workspace Lifecycle Design](../../designs/REPOSITORY-TASK-WORKSPACE-LIFECYCLE-DESIGN-V1.md)
+- Scope: `result/架构/server-execution-management/`
+- Governing architecture: [Execution Boundary: SEM, Runner, Harness and MCP](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md)
+- Related decisions: [DEV-DECISION-008](../../开发/决策/DEV-决策-008-多-task-并行-执行.md), [Workspace Lifecycle Design](../../设计/仓库-TASK-工作区-生命周期-设计-V1.md)
 - Related protocol: central SEM↔Runner HTTP Data Channel V1 contract (HTTP POST/JSON + SEM-held long-poll); identity channel is a separate boundary.
 
 ## 1. Executive conclusion

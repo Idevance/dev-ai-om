@@ -3,7 +3,7 @@
 - Audit ID: IDEVANCE-KB-RECON-01
 - Observation date: 2026-12-09
 - Status: Read-only historical/document/source reconciliation; not an implementation acceptance
-- Related design Task: [DEV-TASK-035](../../dev/tasks/DEV-TASK-035-knowledge-base-authority-and-team-sharing-design.md)
+- Related design Task: [DEV-TASK-035](../../开发/任务/DEV-TASK-035-知识-base-权威-与-团队-共享-设计.md)
 - Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
 - Exact implementation baseline inspected: master @ 1e85c77d75cf145838f1068f3c1850fe07261f3d
 - Governance repository: Idevance/dev-ai-om
@@ -32,7 +32,7 @@ The Phase 3 ledger resolves the ownership dimension at Team level:
 - Concrete association-table implementation was explicitly deferred; the ledger specifically says not to create kb.document_project_binding and kb.memory_project_binding merely because the relationship appears N:M.
 - Existing kb.source_project is acknowledged as a real implementation precedent.
 
-Canonical record: [Phase3 baseline calibration and decision ledger, 2026-11-16](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/ia-2026-11-16/Phase3-%E5%9F%BA%E7%BA%BF%E6%A0%A1%E5%87%86%E4%B8%8E%E8%A3%81%E5%86%B3%E5%8F%B0%E8%B4%A6-v1.0.md).
+Canonical record: [Phase3 baseline calibration and decision ledger, 2026-11-16](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/审计/ia-2026-11-16/Phase3-%E5%9F%BA%E7%BA%BF%E6%A0%A1%E5%87%86%E4%B8%8E%E8%A3%81%E5%86%B3%E5%8F%B0%E8%B4%A6-v1.0.md).
 
 Historical “Team-owned” maps to the current implementation's core.tenant identity; the inspected architecture records that there is no separate core.team aggregate. This report uses Team for the business ownership concept and tenant_id for the physical key.
 
@@ -49,7 +49,7 @@ The same ledger records P3-KB-02, Team Knowledge Visibility, as pending. The 202
 
 This is an expert recommendation in the feedback record. Do not upgrade it to a formally approved policy without a corresponding formal decision record.
 
-Canonical record: [Phase3 expert feedback, 2026-11-16](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/ia-2026-11-16/Phase3-%E4%B8%93%E5%AE%B6%E5%8F%8D%E9%A6%88%E6%84%8F%E8%A7%81-V1.0.md).
+Canonical record: [Phase3 expert feedback, 2026-11-16](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/审计/ia-2026-11-16/Phase3-%E4%B8%93%E5%AE%B6%E5%8F%8D%E9%A6%88%E6%84%8F%E8%A7%81-V1.0.md).
 
 ### 2.3 Document, Extraction and Memory are distinct
 
@@ -86,7 +86,7 @@ The selected direction was a layered hybrid:
 
 The historical record warns against flattening successive policy versions into one wiki page: an old rule must not appear as the current rule merely because its text still matches a query.
 
-Reference: [KB/PC knowledge-layer model selection V1](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/architecture/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md).
+Reference: [KB/PC knowledge-layer model selection V1](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/架构/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md).
 
 ## 4. Current implementation evidence and gaps
 
@@ -132,7 +132,7 @@ Observed: the older KB audit maps document parsing to docproc.processing_job/art
 
 Gap: this is not the full Knowledge Extraction object/process required by P3-D02. There is no proven independent extraction identity that pins the exact source Document Revision, records extraction outputs/provenance and connects those outputs to Memory proposals and review outcomes. Do not label docproc parsing alone as completed Knowledge Extraction.
 
-Historical audit: [KB domain audit, 2026-11-15](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md).
+Historical audit: [KB domain audit, 2026-11-15](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/审计/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md).
 
 ### 4.5 Indexing and Retrieval
 
@@ -154,9 +154,9 @@ Legacy ai.project_document / ai.document_revision stores Git commit/hash referen
 **Authority clarification from the historical Phase 3 ledger:** the original target principle is Markdown + Git as the sole authority for Document/Memory content. PostgreSQL content storage is a known, acknowledged implementation deviation (KB-02), not a decision that PostgreSQL has become the authority. P3-D02.2 records that Git migration is not on the Phase 3 critical path; this does not abandon the target, and it prohibits PG/Git dual-primary writes. Therefore, distinguish physical carrier (current PG content column), logical authority (Markdown + Git revision history), and query projection (database/index). The older target DDL is useful historical evidence but is not itself an approved migration plan.
 
 References:
-- [KB domain audit](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md)
-- [Historical KB target DDL draft](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/architecture/knowledge-services/kb-document-target-ddl-draft-v1.md)
-- [Phase 3 decision ledger](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/audit/ia-2026-11-16/Phase3-%E5%9F%BA%E7%BA%BF%E6%A0%A1%E5%87%86%E4%B8%8E%E8%A3%81%E5%86%B3%E5%8F%B0%E8%B4%A6-v1.0.md)
+- [KB domain audit](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/审计/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md)
+- [Historical KB target DDL draft](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/架构/knowledge-services/kb-document-target-ddl-draft-v1.md)
+- [Phase 3 decision ledger](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/审计/ia-2026-11-16/Phase3-%E5%9F%BA%E7%BA%BF%E6%A0%A1%E5%87%86%E4%B8%8E%E8%A3%81%E5%86%B3%E5%8F%B0%E8%B4%A6-v1.0.md)
 
 ## 5. Reconciliation matrix
 

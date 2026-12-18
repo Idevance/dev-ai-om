@@ -4,9 +4,9 @@
 - Status: **Interim evidence refresh · Ratification blocked**
 - Authorization: Owner authorized DEV-TASK-056 read-only analysis/documentation by replying `ok` to the recommendation to start WS-0. No external contact, assignment, implementation, API/DB changes, tests, host operations, filesystem mutation, protocol freeze or physical cleanup.
 - Design baseline: DEV-TASK-014 V1.3; DEV-DECISION-PACKAGE-006; DEV-DECISION-PACKAGE-007 (OR-01…OR-09).
-- Prior evidence report: [WS-0 contract-owner ratification evidence](DEV-PLAN-007-WS0-contract-owner-ratification-evidence-2026-12-12.md)
-- Response pack: [WS-0 contract-owner response pack](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md)
-- Assignment matrix: [WS-0 contract-owner assignment matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md)
+- Prior evidence report: [WS-0 contract-owner ratification evidence](DEV-计划-007-WS0-契约-负责人-批准-证据-2026-12-12.md)
+- Response pack: [WS-0 contract-owner response pack](../计划/DEV-计划-007-WS0-契约-负责人-批准-响应-包.md)
+- Assignment matrix: [WS-0 contract-owner assignment matrix](../计划/DEV-计划-007-WS0-契约-负责人-assignment-矩阵.md)
 
 ## 1. Scope and method
 
@@ -80,7 +80,7 @@ This addendum supersedes the organizational assumptions in §§3 and 5 above. Th
 - The coordinating assistant consolidates exact source revisions, implementation facts, tests, platform capability evidence and contradictions for one Owner decision.
 - Optional independent LLM reviews are advisory technical evidence only and do not possess approval authority.
 
-The component evidence table in §3 is therefore historical as a five-person designation/ratification register; its component boundaries remain useful and are now maintained in the [WS-0 component evidence matrix](../plans/DEV-PLAN-007-WS0-contract-owner-assignment-matrix.md). The [unified response aid](../plans/DEV-PLAN-007-WS0-contract-owner-ratification-response-pack.md) replaces the former five response sheets.
+The component evidence table in §3 is therefore historical as a five-person designation/ratification register; its component boundaries remain useful and are now maintained in the [WS-0 component evidence matrix](../计划/DEV-计划-007-WS0-契约-负责人-assignment-矩阵.md). The [unified response aid](../计划/DEV-计划-007-WS0-契约-负责人-批准-响应-包.md) replaces the former five response sheets.
 
 ### DEV-REVIEW-023 disposition
 
@@ -95,7 +95,7 @@ The independent review of exact V1.3 blob `0457035547eb1eb467f00037e578c51ccef5a
 
 ### Updated implementation and authorization facts
 
-- [V1.3.1 bounded amendment](../../designs/RUNNER-CLEANUP-AUTHORIZATION-PROTOCOL-DESIGN-V1.3.1.md) records R-1…R-16 and scenarios 56–67. This earlier interim statement that exact-blob review was pending is superseded by §8.3: the Owner subsequently approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; the protocol remains not frozen.
+- [V1.3.1 bounded amendment](../../设计/运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) records R-1…R-16 and scenarios 56–67. This earlier interim statement that exact-blob review was pending is superseded by §8.3: the Owner subsequently approved exact blob `f9b794eee70b30f8a0b8626cf28002c702072ea7`; the protocol remains not frozen.
 - OR-01…OR-09 remain Owner-approved without semantic change.
 - Legacy `sem_released_at` remains Platform release-request disposition only. OR-03 requires a distinct authoritative SEM release-completion evidence projection before release completion can satisfy cleanup eligibility.
 - Non-destructive contract/model preparation and read-only platform capability work may proceed within their separately authorized documentation scope.
@@ -155,7 +155,7 @@ The following exact file blobs were read from those heads:
 - Keep cgroup `populated=0` + empty `cgroup.procs` as process-empty evidence only; it does not establish descriptor non-escape.
 - Future probes, if separately authorized, must use disposable isolated fixtures and must not target real Run Worktrees or execution directories.
 
-完整平台证据矩阵已整理为 [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../plans/DEV-PLAN-007-R2-windows-linux-platform-capability-evidence-plan.md)。该计划仅定义未来证据和隔离探针要求，未执行任何探针或测试。
+完整平台证据矩阵已整理为 [DEV-PLAN-007-R2 Windows/Linux Platform Capability Evidence Plan](../计划/DEV-计划-007-R2-Windows-Linux-平台-capability-证据-计划.md)。该计划仅定义未来证据和隔离探针要求，未执行任何探针或测试。
 
 **Shared evidence acceptance**
 - Each platform report must bind claims to exact OS/kernel/filesystem version, source commit, probe/test fixture revision, test output and failure/refusal cases.
@@ -178,7 +178,7 @@ The following test artifacts were inspected, but no tests were run by this DEV-T
 | Windows | `WindowRunner.Windows.Tests/WindowsJobObjectMembershipTests.cs` — `2904d3c5280913a3f52d951b515f24f59047294b` | Real Job Object empty-membership observation; injected query failures and incomplete member lists fail closed. | Workspace writer exclusion, writable file-handle non-escape, reparse/alias-safe deletion or a V1 cleanup protocol. |
 | Windows | `WindowRunner.Windows.Tests/ContainmentHandleP1RegressionTests.cs` — `759d430889f57e09733c78bc22a747b41d6a6a11` | A descendant surviving its root process remains visible to Job Object containment; failed membership observations do not become empty proof. | Filesystem handle/descriptor escape; the word “Handle” here refers to the process-containment handle, not arbitrary open file handles. |
 | Linux | `tests/exec_gate_behavior.rs` — `7fcff7e8e285973f8c2198cd74f1e0f55f238b2a` | The exec-gate tests verify that unrelated inherited descriptors are closed before the provider execs, including non-adjacent and high-numbered descriptor cases. | All-process writer exclusion, arbitrary already-open Workspace descriptors, descriptor transfer after launch, or filesystem cleanup safety. |
-| Linux | `docs/architecture/LNX-07-REAL-CGROUP-ACCEPTANCE-REPORT.md` — `46e4b87c5e326daf6d268afa2582964d8bf13b8b` | Historical real-kernel cgroup v2 acceptance: dedicated delegated subtree, kernel-reported `populated` + `cgroup.procs`, descendant containment and two-phase journal recovery. | Cleanup authorization, Workspace writable-descriptor non-escape or production systemd-host certification. The recorded run was WSL2/container-based; systemd was not present. |
+| Linux | `result/架构/LNX-07-REAL-CGROUP-ACCEPTANCE-REPORT.md` — `46e4b87c5e326daf6d268afa2582964d8bf13b8b` | Historical real-kernel cgroup v2 acceptance: dedicated delegated subtree, kernel-reported `populated` + `cgroup.procs`, descendant containment and two-phase journal recovery. | Cleanup authorization, Workspace writable-descriptor non-escape or production systemd-host certification. The recorded run was WSL2/container-based; systemd was not present. |
 | Linux | `tests/execution_orchestration.rs` — `359e40cf7829c17a495c985909a1ea396cedc860` | Broad orchestration/fault-injection tests against a fake containment boundary; the file itself documents the model's limits and separate ignored real-cgroup test. | Independent filesystem mutation/descriptor non-escape evidence. |
 
 Exact-head workflow observations:
@@ -199,9 +199,9 @@ A further targeted pass inspected the older process-cleanup ledger and the SEM p
 |---|---|---|
 | AI-PM process cleanup | `crates/pm-application/src/run_cleanup.rs` — `b3b7815bbb7907f20312fdcfa6c59b14831f543c` | `delivery.task_run_cleanup` is a separate Run/process-cleanup ledger keyed by `run_id`; the module comment says the local execution half was removed and the module now retains ledger/query behavior, not new process-termination actions. Its `claim_token` is not the OR-02 resource-generation `cleanup_fencing_token`. |
 | AI-PM process-cleanup fencing migration | `migrations/0054_task_run_cleanup_claim_fencing.sql` — `513b809d7624b4cc9ed13ac60db11de428a21238` | Adds a claim token and lease for the legacy process-cleanup worker ledger. It does not create canonical cleanup resource identity/generation or the V1 cleanup reservation/authorization model. |
-| SEM protocol draft | `docs/protocol/PLATFORM-SEM-EXECUTION-MESSAGE-PROTOCOL-DRAFT.md` — `f7b96d5dd4ace3b6a11b4a5b840aa91f751f219c` | Draft 0.2 describes `execution.release_status`, `execution.unbound_release_applied`, `harness.process_exited` and durable event semantics. Its own status is architecture review only, not normative and not implementation-authorizing. This is design evidence, not proof that current SEM emits/consumes these events. |
-| SEM draft event schema | `docs/protocol/json-schema/platform-sem-v1.schema.yaml` — `83664b081ba16dd2b43341c9e7dd650aa3b0c016` | The draft schema enumerates seven infrastructure-event variants, including release status and unbound-release-applied. The current `sem-protocol/src/lib.rs` exports generic Runner message/event envelopes and Runner identity primitives; the inspected execution API/tests do not implement this Platform callback event family. |
-| SEM release/exit proof design | `docs/architecture/server-execution-management/d05-linux-launch-release-exit-proof-addendum.md` — `2fcbce882d4f0fa3266c6aa0246f241deefa5c9e` | D-05 is explicitly DRAFT / CHALLENGE / NOT RATIFIED and Linux + systemd >=250 only. It specifies a future sequencer, positive exit proof and durable acknowledgement; it does not certify the current cross-platform runtime. |
+| SEM protocol draft | `result/protocol/PLATFORM-SEM-EXECUTION-MESSAGE-PROTOCOL-DRAFT.md` — `f7b96d5dd4ace3b6a11b4a5b840aa91f751f219c` | Draft 0.2 describes `execution.release_status`, `execution.unbound_release_applied`, `harness.process_exited` and durable event semantics. Its own status is architecture review only, not normative and not implementation-authorizing. This is design evidence, not proof that current SEM emits/consumes these events. |
+| SEM draft event schema | `result/protocol/json-schema/platform-sem-v1.schema.yaml` — `83664b081ba16dd2b43341c9e7dd650aa3b0c016` | The draft schema enumerates seven infrastructure-event variants, including release status and unbound-release-applied. The current `sem-protocol/src/lib.rs` exports generic Runner message/event envelopes and Runner identity primitives; the inspected execution API/tests do not implement this Platform callback event family. |
+| SEM release/exit proof design | `result/架构/server-execution-management/d05-linux-launch-release-exit-proof-addendum.md` — `2fcbce882d4f0fa3266c6aa0246f241deefa5c9e` | D-05 is explicitly DRAFT / CHALLENGE / NOT RATIFIED and Linux + systemd >=250 only. It specifies a future sequencer, positive exit proof and durable acknowledgement; it does not certify the current cross-platform runtime. |
 | SEM execution API tests | `crates/sem-infrastructure/tests/execution_api.rs` — `0c6c01ec6eb73c09eab9b1f24e03275e225d2301` | Tests cover submit idempotency, GET snapshot/ETag, unbound release fencing/idempotency, 202 acceptance and snapshot state `release_requested`; they do not exercise Runner callbacks, terminal release completion or process-empty evidence. |
 
 The current SEM source tree at `73e643695c7c54bb7bb6a6e1db2398b4c4fa360b` contains no execution callback/outbox sender path in the inspected tree inventory. The Platform protocol callback and D-05 exit-proof material are valuable design inputs, but remain draft-only and must be reconciled with OR-03/OR-05/OR-07 before implementation or protocol freeze.
@@ -223,7 +223,7 @@ This is a targeted implementation-evidence mapping from the files listed above, 
 | **OR-06 — identifier ownership** | Existing `run_id`, `execution_id`, `release_id`, request/message IDs and legacy row claim tokens exist for their original domains. | **Not implemented for V1 cleanup identifiers.** No evidence of the full reservation/authorization/cleanup-attempt/claim/journal/receipt ID family and uniqueness scopes was observed. |
 | **OR-07 — event ordering/deduplication/ACK** | AI-PM Outbox writes events transactionally with business state and documents at-least-once/idempotency-key behavior (`outbox.rs` blob `e00ef3ca`; worker `7578ec70`). SEM's current inbound `inbox` uses `request_id` as a primary idempotency key (`0001_sem_inbox.sql` blob `c753ceda`). The SEM draft schema defines `execution_event_sequence`, but current execution callback delivery/consumer path was not observed. Linux journal records state snapshots; Windows journal appends local JSON-line events. | **Partial, not OR-07 complete.** Existing request idempotency and generic outbox are not producer-scoped monotonic event sequences, cleanup-event durable Inbox commit-before-ACK, or gap/replay/reconciliation semantics. Runner sequence proof remains UNKNOWN. |
 | **OR-08 — V1 resource scope** | Legacy AI-PM `workspace_reclamation::stage_candidates` stages both `run_worktree` and `repository_mirror`; current module comments state physical deletion execution was removed. | **Not enforced as V1 allowlist in legacy candidate staging.** New V1 must exclude caches/mirrors at candidate selection, authorization and Runner validation; no destructive executor was observed. |
-| **OR-09 — legacy ledger disposition** | `workspace_reclamation` remains metadata candidate staging/bookkeeping; `task_run_cleanup` remains a separate process-cleanup ledger with row-claim fencing and operator query behavior. | **Legacy structures remain; new V1 resource/reservation/evidence/Inbox model not observed.** Do not migrate or reinterpret old IDs/claim tokens without a separately approved design and migration. |
+| **OR-09 — legacy ledger disposition** | `workspace_reclamation` remains metadata candidate staging/bookkeeping; `task_run_cleanup` remains a separate process-cleanup ledger with row-claim fencing and operator query behavior. | **Legacy structures remain; new V1 resource/reservation/证据/Inbox model not observed.** Do not migrate or reinterpret old IDs/claim tokens without a separately approved design and migration. |
 
 Additional exact evidence:
 - AI-PM Outbox append contract: `crates/pm-application/src/outbox.rs` blob `e00ef3caebfccb54dc6f8d00ebbd0e5413270a2e`; worker `crates/pm-infrastructure/src/outbox_worker.rs` blob `7578ec703144cbb16040f72ebf98ed85ff45ee94`.

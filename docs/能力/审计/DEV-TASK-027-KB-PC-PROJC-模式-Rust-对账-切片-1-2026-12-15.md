@@ -35,8 +35,8 @@ Evidence labels:
 | AI-PM | `crates/pm-application/src/projc/object.rs` | `c59ecb740eb52784bfa6856c30ecfd7b3c55dfdc` | ProjC draft object/revision write path |
 | AI-PM | `crates/pm-application/src/projc/proposal.rs` | `c0869270ee5fa2652e7decb97753b9ef0652a4df` | ProjC proposal/approval state transitions |
 | AI-PM | `crates/pm-application/src/projc/publish.rs` | `346a2a1ca659ddd5ae4eb838fc66bab82944a114` | ProjC publication transaction |
-| AI-PM | `docs/architecture/four-domain/lifecycle-matrix-v1.md` | `90c24df287e60d66ab24ec15b8296e463be6e8b2` | Existing lifecycle synthesis; used as a lead, not as a substitute for current source |
-| AI-PM | `docs/audit/four-domain-2026-11-15/00_evidence_baseline.md` | `2e7c6977b2961afac726f962ea42994242a72736` | Historical runtime evidence provenance and limitations |
+| AI-PM | `result/架构/four-domain/lifecycle-matrix-v1.md` | `90c24df287e60d66ab24ec15b8296e463be6e8b2` | Existing lifecycle synthesis; used as a lead, not as a substitute for current source |
+| AI-PM | `result/审计/four-domain-2026-11-15/00_evidence_baseline.md` | `2e7c6977b2961afac726f962ea42994242a72736` | Historical runtime evidence provenance and limitations |
 
 The ProjC migration files were re-fetched at the fixed source pin and their exact blob SHAs are recorded above. This establishes file identity, not yet a complete line-by-line DDL verdict.
 
@@ -76,7 +76,7 @@ PC is already a complete, separately governed business domain at the inspected s
 | `projc.cognition_object` + `projc.cognition_revision` | `projc/object.rs::upsert_object_draft` | Stable identity, content-addressed deduplication and append-only revisions; terminal objects reject draft revival | PARTIAL |
 | `projc.proposal` + members + `projc.approval` | `projc/proposal.rs` | Same broad proposal/approval lifecycle pattern as PC, but separate tables, vocabulary and audit/event prefixes; human governance gate | PASS for bounded lifecycle |
 | `projc.cognition_version` + members | `projc/publish.rs::publish_version` | Approved proposal publication with snapshot hash, member closure, audit and outbox | PASS for bounded lifecycle |
-| `projc.source/evidence/relationship/conflict` | ProjC services and dedicated schema | Project technical-cognition provenance, relationships and conflict handling remain ProjC-owned | PARTIAL |
+| `projc.source/证据/relationship/conflict` | ProjC services and dedicated schema | Project technical-cognition provenance, relationships and conflict handling remain ProjC-owned | PARTIAL |
 
 The base schema is introduced by migration 0025, formal-chain constraints by 0026 and FK completion by 0037. A full constraint-by-constraint reconciliation across those migrations is still open. The source demonstrates deliberate structural mirroring with PC, not a shared persistence model or shared approval authority.
 

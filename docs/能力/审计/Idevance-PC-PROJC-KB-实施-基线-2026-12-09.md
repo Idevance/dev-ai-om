@@ -1,7 +1,7 @@
 # AI-PM PC / ProjC / KB Implementation Baseline
 
 - Audit ID: `IDEVANCE-COG-BASELINE-01`
-- Related Task: [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](../../dev/tasks/DEV-TASK-027-domain-object-audit.md)
+- Related Task: [DEV-TASK-027 — Domain Object Inventory and Cross-Repository Sharing Audit](../../开发/任务/DEV-TASK-027-领域-对象-审计.md)
 - Observation date: 2026-12-09
 - Status: **Static source/document baseline; implementation evidence classified, not an end-to-end runtime acceptance**
 - Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
@@ -46,7 +46,7 @@ The Owner's design input on 2026-12-09 distinguishes their expected write/read p
 
 ## 1C. KB architecture evolution: llm_wiki inspiration to a hybrid
 
-The AI-PM repository contains a 2026-11-09 knowledge-layer selection record, `docs/architecture/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md`. It describes an **llm_wiki-inspired knowledge-production loop combined with PageIndex-style retrieval**, rather than a literal adoption of llm_wiki:
+The AI-PM repository contains a 2026-11-09 knowledge-layer selection record, `result/架构/knowledge-services/kb-pc-knowledge-layer-model-selection-v1.md`. It describes an **llm_wiki-inspired knowledge-production loop combined with PageIndex-style retrieval**, rather than a literal adoption of llm_wiki:
 
 - Borrow ingest / index / lint as knowledge operations; preserve immutable original sources and process incrementally by content hash.
 - Use hierarchical document/section navigation and anchors for retrieval, with keyword search and later gated vector channels.
@@ -120,13 +120,13 @@ Therefore:
 - DEV-TASK-033 should focus on Product-scoped target reconciliation, table/consumer migration, compatibility, authorization and rollout.
 
 Canonical target documents:
-- `docs/cognition/product-cognition.md`
-- `docs/designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md`
-- `docs/designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md`
-- `docs/designs/PC-PROD-CONTEXT-AND-REFERENCE-CONTRACT-V1.md`
-- `docs/audit/PC-PROD-STATIC-SCHEMA-INVENTORY-V1.md`
-- `docs/audit/PC-PROD-TABLE-MIGRATION-MAPPING-V1.md`
-- `docs/audit/PC-PROD-CONSUMER-IMPACT-INVENTORY-V1.md`
+- `result/认知/产品-认知.md`
+- `result/设计/Idevance-产品-认知-架构-V1.md`
+- `result/设计/产品-范围限定-PC-数据-模型-V1.md`
+- `result/设计/PC-生产-上下文-与-REFERENCE-契约-V1.md`
+- `result/审计/PC-生产-静态-模式-清单-V1.md`
+- `result/审计/PC-生产-数据表-迁移-映射-V1.md`
+- `result/审计/PC-生产-消费者-影响-清单-V1.md`
 
 ## 4. ProjC — Project Cognition
 
@@ -173,9 +173,9 @@ The inspected architecture evidence records:
 DEV-TASK-034 should therefore be a targeted implementation-gap and integration/bootstrap design, not a new ProjC domain design. DEV-TASK-028 remains separately gated and is not activated by this baseline.
 
 Canonical context:
-- `docs/cognition/project-cognition.md`
-- `docs/audit/ia-2026-11-16/P4-03-00-current-cognition-architecture-audit-v1.1.md`
-- `docs/audit/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md`
+- `result/认知/project-认知.md`
+- `result/审计/ia-2026-11-16/P4-03-00-current-cognition-architecture-audit-v1.1.md`
+- `result/审计/phase4-2026-11-16/P4-03-Phase2-V1.1-Independent-Review-Package/05-PC-ProjC-Code-Evidence.md`
 - `crates/pm-application/tests/projc_formal_chain.rs`
 
 ## 5. KB — Knowledge Base
@@ -219,11 +219,11 @@ Formalization boundaries already exist: AI can prepare candidates; document conf
 DEV-TASK-035 should focus on convergence and migration of the existing KB systems, ownership/storage authority, Team sharing, review integration and retrieval evidence. It must not create a third knowledge store or copy Requirements/Tasks into KB as generic content.
 
 Canonical context:
-- `docs/cognition/kb.md`
-- `docs/architecture/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md`
-- `docs/architecture/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md`
-- `docs/audit/kb-analysis-pc-2026-11-15/00_summary_report.md`
-- `docs/audit/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md`
+- `result/认知/KB.md`
+- `result/架构/knowledge-services/pc-kb-retrieval-technical-design-baseline-v1.md`
+- `result/架构/knowledge-services/pc-kb-unified-retrieval-implementation-taskbook-v1.md`
+- `result/审计/kb-analysis-pc-2026-11-15/00_summary_report.md`
+- `result/审计/kb-analysis-pc-2026-11-15/02_kb_domain_audit.md`
 - `crates/pm-application/src/kb_service/`
 - `crates/pm-application/src/retrieval/`
 

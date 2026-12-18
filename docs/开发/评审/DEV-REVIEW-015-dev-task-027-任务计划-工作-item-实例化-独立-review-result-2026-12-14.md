@@ -2,7 +2,7 @@
 
 - Date: 2026-12-14
 - Review type: **Independent adversarial source/migration/test-source re-validation (read-only)**
-- Subject: [DEV-REVIEW-015 §45 request](DEV-REVIEW-015-dev-task-027-domain-audit-independent-review-request-2026-12-09.md) §45, reviewing [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../capabilities/audits/DEV-TASK-027-TASKPLAN-WORK-ITEM-MATERIALIZATION-AUDIT-2026-12-14.md) (dev-ai-om blob `c2cb9e232905535678cc1d5979c2e96ff029a9ef` at `2085459`)
+- Subject: [DEV-REVIEW-015 §45 request](DEV-REVIEW-015-dev-task-027-领域-审计-独立-review-request-2026-12-09.md) §45, reviewing [DEV-TASK-027 TaskPlan Materialization / Work Item Projection Audit](../../能力/审计/DEV-TASK-027-任务计划-工作-ITEM-实例化-审计-2026-12-14.md) (dev-ai-om blob `c2cb9e232905535678cc1d5979c2e96ff029a9ef` at `2085459`)
 - Pinned AI-PM source baseline: `44bd2be64838032f409708d817d80c7959c0ded3` (= `origin/master` tip, re-fetched and verified during this review)
 - Original report blob pins: **6/6 independently verified MATCH** against `44bd2be6` (`git ls-tree 44bd2be6 -- <path>`): `pm_write/task.rs`=`d5b973ea`, `0051_pa05_work_item.sql`=`448622a7`, `0052_issue_risk_blocker.sql`=`d24fc6b9`, `task_plan.rs`=`2f97f266`, `plan_decomposition.rs`(tests)=`54541a62`, `e2e_flow.rs`(tests)=`50f54847`
 - Additional blobs independently consulted for this review (same baseline): `work_item.rs`=`659fb3d3`, `apps/pm-api/src/pm_plans.rs`=`69cc4932`, `task_products.rs`=`53fd8e69`, `command_executor/transition.rs`=`23c30d51`, `command_executor/audit.rs`=`f2c0ddd8`, `apps/pm-api/src/feeds.rs`=`7c22ac35`, `0050_task_code.sql`=`0b48a04a`, PA-05 decision doc=`37748f35`
@@ -70,7 +70,7 @@ Production `ensure_work_item` / `ensure_work_item_for_target` callers (`work_ite
 
 ## 6. Check 5 — PARTIAL: intended-contract adjudication (PA-05)
 
-The governing decision record is `docs/architecture/smark-pm-architecture-decisions/PA-05-work-item-and-activity-feed.md` (blob `37748f35`):
+The governing decision record is `result/架构/smark-pm-architecture-decisions/PA-05-work-item-and-activity-feed.md` (blob `37748f35`):
 
 - §PA-05-01/02: registry form adopted; Task/Requirement/ADR are explicitly registered target types; per-domain semantic mappings are declared service-side.
 - §252 (batch B wiring, five write points): "`create_task`（创建即注册+created 活动）→ `apply_task_transition` 单点（**自愈注册**+状态同步+语义变化记 status_changed）→ create_requirement / create_adr → link_task_requirement". **TaskPlan materialization is not among the wired points.**
@@ -83,16 +83,16 @@ The governing decision record is `docs/architecture/smark-pm-architecture-decisi
 Both pinned test files scanned in full; nothing executed:
 
 - `crates/pm-ai/tests/plan_decomposition.rs` (blob `54541a62`): `grep -i -E "work_item|governance\.audit|audit_log"` → **zero matches** in the entire file. `full_chain_plan_approve_materialize_ready_handoff` spans 334–507 (report: "around 335–500" ✓); `plan_lifecycle_and_resplit_preserves_materialized` (681) also exercises rematerialization and is equally unasserted.
-- `apps/pm-api/tests/e2e_flow.rs` (blob `50f54847`): zero `work_item` references in the entire file. FLOW-09 materializes via REST with `task_keys: ["t1","t2"]` at ≈960–968 and asserts `created.len() == 2` at ≈975 (report: "around 960–975" ✓). The report's "delivery rollup" wording is literal, not a paraphrase: at ≈1037–1046 the test GETs `/v1/pm/projects/{id}/delivery` and asserts "every materialized task must appear in the project delivery rollup" — a `delivery.task`-derived projection, not the Work Item registry.
+- `apps/pm-api/tests/e2e_flow.rs` (blob `50f54847`): zero `work_item` references in the entire file. FLOW-09 materializes via REST with `task_keys: ["t1","t2"]` at ≈960–968 and asserts `created.len() == 2` at ≈975 (report: "around 960–975" ✓). The report's "delivery rollup" wording is literal, not a paraphrase: at ≈1037–1046 the test GETs `/v1/pm/项目/{id}/delivery` and asserts "every materialized task must appear in the project delivery rollup" — a `delivery.task`-derived projection, not the Work Item registry.
 - No test anywhere asserts one `core.work_item` row, one `created` activity, or one per-Task `task.create` audit per materialized Task.
 
-Incidental: FLOW-11 (≈984–1001) immediately marks the materialized tasks ready via `POST /v1/pm/projects/{id}/tasks/mark-ready` — in the designed flow, the registry self-heal therefore fires one endpoint later (§8).
+Incidental: FLOW-11 (≈984–1001) immediately marks the materialized tasks ready via `POST /v1/pm/项目/{id}/任务/mark-ready` — in the designed flow, the registry self-heal therefore fires one endpoint later (§8).
 
 ## 8. Check 7 — PARTIAL: impact calibration (transient vs permanent components)
 
 Confirmed impacts, split by durability:
 
-1. **Transient — registry row (self-heals by design).** `prepare_handoff` gates on `status='ready'` (`task_plan.rs`, check at 1111–1114), and every ready-ing / dispatch / lifecycle path routes through `apply_task_transition` → `on_task_transition` → `ensure_work_item_for_target`. The designed S05 flow (materialize → mark-ready → handoff) therefore repairs registration one endpoint after materialization; e2e FLOW-11 exercises exactly that. During the window, `/v1/pm/work-items/{id}` 404s for the task and no feed can surface it; task lists, task detail and the project delivery rollup are unaffected (proven by FLOW-09/11 assertions passing against `delivery.*` tables).
+1. **Transient — registry row (self-heals by design).** `prepare_handoff` gates on `status='ready'` (`task_plan.rs`, check at 1111–1114), and every ready-ing / dispatch / lifecycle path routes through `apply_task_transition` → `on_task_transition` → `ensure_work_item_for_target`. The designed S05 flow (materialize → mark-ready → handoff) therefore repairs registration one endpoint after materialization; e2e FLOW-11 exercises exactly that. During the window, `/v1/pm/工作项/{id}` 404s for the task and no feed can surface it; task lists, task detail and the project delivery rollup are unaffected (proven by FLOW-09/11 assertions passing against `delivery.*` tables).
 2. **Permanent — Timeline `created` entry.** Because both `"draft"` and `"ready"` map to semantic `open` (`task_status_semantic`, `work_item.rs`:52–53), the mark-ready self-heal transition is a semantic no-op: `on_task_transition` returns before writing any activity (early return at 447–449). The first Activity Timeline entry for a plan-materialized task is its first *semantic-changing* transition (typically `claimed → running`). No production path ever backfills `created` (§6).
 3. **Permanent — per-Task governance audit.** Only the Plan-level `task_plan.materialized` record exists; `governance.audit_log` never receives per-Task `task.create` rows for plan-created tasks. Consumers keying on per-Task creation audit entries see nothing.
 4. **Not impacted (report's own boundaries, re-verified):** Task lifecycle status projection is intact once registered (`on_task_transition` explicitly UPDATEs status); nothing here breaks state transitions, and the finding is correctly separated from the Work Item Status Projection Audit's WI-PROJ-01/02.
@@ -111,4 +111,4 @@ Confirmed impacts, split by durability:
 - TP-WI-01 disposition per §7 of the audit stands as a **future implementation decision**, which must explicitly reconcile with PA-05's designed eventual-registration mechanism and decide activity/audit parity for the plan producer. It naturally belongs alongside the already-registered "no single Task creation funnel" producer-consolidation line in the DEV-TASK-027 task record; nothing in this review activates that work.
 - All findings are **source-level reachable paths** verified against pinned blobs at `44bd2be6`. No runtime reproduction, test execution, service start, or database query was performed. Runtime feed visibility, live self-heal behavior, production row counts and live-catalog equivalence remain **NOT VERIFIED**.
 - No code, schema, migration, API, test, branch or PR was changed in any implementation repository. DEV-TASK state untouched by this review beyond its own completion records in `dev-ai-om`.
-- Cognition context loaded per `docs/cognition/loading-policy.md` (KB/ProjC/PC domain indexes; ProjC evidence = ai-pm `44bd2be6` objects enumerated above; PA-05 consulted as the governing product decision record).
+- Cognition context loaded per `result/认知/加载-策略.md` (KB/ProjC/PC domain indexes; ProjC evidence = ai-pm `44bd2be6` objects enumerated above; PA-05 consulted as the governing product decision record).

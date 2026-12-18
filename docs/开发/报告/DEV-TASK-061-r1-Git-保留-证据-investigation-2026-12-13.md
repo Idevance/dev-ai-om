@@ -1,7 +1,7 @@
 # DEV-TASK-061 — WS-5 R-1 Git 保留证据调查报告（有界准备 · 2026-12-13）
 
 - Date: 2026-12-13
-- Task: [DEV-TASK-061](../tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md)（WS-5）· Status 保持 **Proposed · Bounded preparation authorized**（本报告不改变状态、不构成实现授权）
+- Task: [DEV-TASK-061](../任务/DEV-TASK-061-ws5-content-清单-Git-保留.md)（WS-5）· Status 保持 **Proposed · Bounded preparation authorized**（本报告不改变状态、不构成实现授权）
 - Authorization: Owner 2026-12-13 有界准备指示——仅 R-1 证据调查 + 任务契约准备（只读；不做变更文件系统的测试/探针）
 - Governing texts: V1.3.1 §S（blob `f96b8b4f…`，Owner 批准）；已确认契约 V0.3 blob `e16dd376…`；DEV-REVIEW-023 R-1（blob `288fc2f04e60`）
 - Reviewer qualification: 独立审查会话（DEV-REVIEW-024/026/027 同会话）；咨询证据，无批准权
@@ -10,7 +10,7 @@
 
 | 仓库 | 分支 | 本次核查时 HEAD（2026-12-13 `git ls-remote`） | 与历史基线关系 |
 |---|---|---|---|
-| `Idevance/ai-pm` | `master` | `3414acda66cee07e8936aaa8734e7ac4ebc5ebf9` | 较 `515e2d1c` 仅多 1 个 ADR 文档提交（ADR-IDE-001 批准记录，`docs/architecture/smark-pm-architecture-decisions/` 2 文件）；**全部 WS-5 相关源码 blob 重核未变**：`apps/ai-pm-runner/src/workspace.rs` `c978a05a91da`（`git rev-parse` 复核） |
+| `Idevance/ai-pm` | `master` | `3414acda66cee07e8936aaa8734e7ac4ebc5ebf9` | 较 `515e2d1c` 仅多 1 个 ADR 文档提交（ADR-IDE-001 批准记录，`result/架构/smark-pm-architecture-decisions/` 2 文件）；**全部 WS-5 相关源码 blob 重核未变**：`apps/ai-pm-runner/src/workspace.rs` `c978a05a91da`（`git rev-parse` 复核） |
 
 Method：只读源码取证（`git grep` 全部带对照词）+ 精确文件通读。未执行任何 git 命令于真实工作区、未修改任何文件。
 
@@ -72,7 +72,7 @@ V1.3.1 §S（`f96b8b4f…` L819-833）要求 `run_worktree` 的最小保留能�
 
 ## 6. 可派发的后续 Task Contract 草案（交付物 5）
 
-> 状态：**草案**，待 Owner 审查批准后并入 [DEV-TASK-061](../../docs/dev/tasks/DEV-TASK-061-ws5-content-inventory-git-preservation.md)（或由 Owner 指示另立 Task）。按《Harness Task Dispatch Contract》§2 节结构编写；本文本不构成派发，不扩大 2026-12-13 有界准备授权。
+> 状态：**草案**，待 Owner 审查批准后并入 [DEV-TASK-061](../../result/开发/任务/DEV-TASK-061-ws5-content-清单-Git-保留.md)（或由 Owner 指示另立 Task）。按《Harness Task Dispatch Contract》§2 节结构编写；本文本不构成派发，不扩大 2026-12-13 有界准备授权。
 
 **2.1 Task Information**
 - Task ID：DEV-TASK-061（WS-5 Content Inventory and Git Preservation Capability）；Type：DESIGN + DOCUMENTATION（本阶段）；Goal `DEV-GOAL-001`；关联 DEV-REQ-002 / DEV-WI-002 / DEV-PLAN-007。

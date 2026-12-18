@@ -1,6 +1,6 @@
 # DEV-TASK-027 Team / Product / Project Ownership and Authorization Boundary Audit
 
-- Task: [DEV-TASK-027](../../dev/tasks/DEV-TASK-027-domain-object-audit.md)
+- Task: [DEV-TASK-027](../../开发/任务/DEV-TASK-027-领域-对象-审计.md)
 - Observation date: 2026-12-09
 - Source baseline: [Idevance/ai-pm 1e85c77d75cf145838f1068f3c1850fe07261f3d](https://github.com/Idevance/ai-pm/commit/1e85c77d75cf145838f1068f3c1850fe07261f3d)
 - Scope: Team/Product/Project schema, membership, association lifecycle, API/service authorization and current implementation versus accepted P4-ORG / P4-PA decisions.
@@ -140,6 +140,6 @@ Pinned to AI-PM 1e85c77d75cf145838f1068f3c1850fe07261f3d:
 - [MCP / application Project membership guard](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/authz.rs)
 - [Project bootstrap](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/crates/pm-application/src/bootstrap.rs)
 - [Project lifecycle routes](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/apps/pm-api/src/project_lifecycle.rs)
-- [P4-PA accepted decisions DR-PA-01…06](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/docs/architecture/phase4/P4-PA-修订决策记录-v1.0.md)
+- [P4-PA accepted decisions DR-PA-01…06](https://github.com/Idevance/ai-pm/blob/1e85c77d75cf145838f1068f3c1850fe07261f3d/result/架构/phase4/P4-PA-修订决策记录-v1.0.md)
 
 No runtime tests were run. These findings are static source/decision alignment results; independent review and OPEN-6 resolution remain required.

@@ -2,7 +2,7 @@
 
 - Date: 2026-12-16
 - Status: **READ-ONLY AUDIT — AI-PM blockers confirmed; other repositories partially scoped**
-- Governing decision: [PC / ProjC Domain Naming Owner Decision Record](../decisions/PC-PROJC-DOMAIN-NAMING-OWNER-DECISION-RECORD-2026-12-16.md)
+- Governing decision: [PC / ProjC Domain Naming Owner Decision Record](../决策/PC-PROJC-领域-NAMING-负责人-决策-RECORD-2026-12-16.md)
 - Governing repository: `Idevance/dev-ai-om`
 - Audit type: default-branch source/document inspection; no code, schema, migration, test or runtime changes.
 
@@ -27,10 +27,10 @@ Important orthogonality:
 
 | Repository | Default branch baseline | Audit coverage |
 |---|---|---|
-| `Idevance/dev-ai-om` | `main@cefa0689b08ff0584d1ccbed7d4fac39225a8071` before this report | Central decisions/designs/register reviewed |
-| `Idevance/ai-pm` | `master@f040e94126f29132b48e8d1fde293a328c12ec42` | Code, migrations, API handlers, tests/docs search and targeted source reads |
+| `Idevance/dev-ai-om` | `main@cefa0689b08ff0584d1ccbed7d4fac39225a8071` before this report | Central decisions/设计/register reviewed |
+| `Idevance/ai-pm` | `master@f040e94126f29132b48e8d1fde293a328c12ec42` | Code, migrations, API handlers, tests/result search and targeted source reads |
 | `Idevance/ai-pm-frontend` | `main@e1fd14785a2d745d8ce3148ace152257813edd3b` | Repository tree, AGENTS/README and targeted API client reads |
-| `Idevance/mcp` | `main@232543fb6aa7d640284eaa7d94b255d287cfbe5a` | Full small repository tree, AGENTS/README and cognition-related upstream contract/capability docs |
+| `Idevance/mcp` | `main@232543fb6aa7d640284eaa7d94b255d287cfbe5a` | Full small repository tree, AGENTS/README and cognition-related upstream contract/capability result |
 | `Idevance/sem` | `main@147950fc7f217a43a7940d46640c080ba0d0e332` | AGENTS/README and repository path inventory |
 | `Idevance/window-runner` | `main@21e1e745429c01a54050de9d6d5cbbc8e10bf69d` | AGENTS/README and repository path inventory |
 | `Idevance/linux-runner` | `main@3fe611573d1a5fd9c02578652e0cf93ed73b2e35` | AGENTS/README and repository path inventory |
@@ -84,22 +84,22 @@ This is not a one-string rename. The Product PC aggregate, write lifecycle, appr
 
 - `projc.source.source_kind='product_cognition'` intentionally labels a source that points from ProjC to a Product Cognition object. Its physical resolver currently returns `pc.cognition_object`; this destination must move to the Product PC read port. The `source_kind` itself is a source classification, not DomainRef `target_domain`.
 - `projc.relationship_type.owner_domain='project_cognition'` records ProjC as relationship confirmation authority. It is not the target object domain. Preserve its semantics unless a separate owner decision explicitly changes the authority vocabulary.
-- `ai.cognition_item` and `/v1/pm/projects/{id}/cognition* ` are a legacy Project cognition workflow. Determine whether to retire, rehome or retain it as an explicitly legacy read path; do not alias it to Product PC.
+- `ai.cognition_item` and `/v1/pm/项目/{id}/cognition* ` are a legacy Project cognition workflow. Determine whether to retire, rehome or retain it as an explicitly legacy read path; do not alias it to Product PC.
 
 ## 4. Frontend findings
 
 Repository: `Idevance/ai-pm-frontend@e1fd14785a2d745d8ce3148ace152257813edd3b`.
 
 - [src/api/knowledge.ts](https://github.com/Idevance/ai-pm-frontend/blob/e1fd14785a2d745d8ce3148ace152257813edd3b/src/api/knowledge.ts): `/v1/pc/objects` and `/v1/pc/proposals` are called with `project_id`; `/v1/projc/objects` is also Project-keyed. After canonicalization, Product PC UI context and authorization must be Product-keyed, while ProjC remains Project-keyed.
-- [src/api/cognition.ts](https://github.com/Idevance/ai-pm-frontend/blob/e1fd14785a2d745d8ce3148ace152257813edd3b/src/api/cognition.ts): separate legacy `/v1/pm/projects/{id}/cognition` overview/run/decision/knowledge API. It must be explicitly classified as legacy project cognition or retired/replaced; it must not be relabeled as Product PC.
+- [src/api/cognition.ts](https://github.com/Idevance/ai-pm-frontend/blob/e1fd14785a2d745d8ce3148ace152257813edd3b/src/api/cognition.ts): separate legacy `/v1/pm/项目/{id}/cognition` overview/run/decision/knowledge API. It must be explicitly classified as legacy project cognition or retired/replaced; it must not be relabeled as Product PC.
 - [src/api/products.ts](https://github.com/Idevance/ai-pm-frontend/blob/e1fd14785a2d745d8ce3148ace152257813edd3b/src/api/products.ts) already exposes Product and Product–Project association fields, providing a possible Product-context entry point; its precise API behavior still needs coordinated review.
 
 ## 5. MCP findings
 
 Repository: `Idevance/mcp@232543fb6aa7d640284eaa7d94b255d287cfbe5a`.
 
-- [smark-mcp-upstream-contracts-v1.md](https://github.com/Idevance/mcp/blob/232543fb6aa7d640284eaa7d94b255d287cfbe5a/docs/architecture/smark-mcp-upstream-contracts-v1.md) explicitly models `PC` and `PC-J`, and labels them product cognition / project cognition. Its §5.4 tables and G-5 gap must be rewritten to the canonical two-domain model before it is reused as an active integration design.
-- [smark-mcp-agent-capability-catalog-v1.md](https://github.com/Idevance/mcp/blob/232543fb6aa7d640284eaa7d94b255d287cfbe5a/docs/api/smark-mcp-agent-capability-catalog-v1.md) consumes retrieval and knowledge APIs, but does not create a third Cognition domain. Recheck its context-layer wording and any product/project context assembly when the upstream API contract is revised.
+- [smark-mcp-upstream-contracts-v1.md](https://github.com/Idevance/mcp/blob/232543fb6aa7d640284eaa7d94b255d287cfbe5a/result/架构/smark-mcp-upstream-contracts-v1.md) explicitly models `PC` and `PC-J`, and labels them product cognition / project cognition. Its §5.4 tables and G-5 gap must be rewritten to the canonical two-domain model before it is reused as an active integration design.
+- [smark-mcp-agent-capability-catalog-v1.md](https://github.com/Idevance/mcp/blob/232543fb6aa7d640284eaa7d94b255d287cfbe5a/result/api/smark-mcp-agent-capability-catalog-v1.md) consumes retrieval and knowledge APIs, but does not create a third Cognition domain. Recheck its context-layer wording and any product/project context assembly when the upstream API contract is revised.
 - MCP `AGENTS.md` and README already place KB/PC/ProjC knowledge authority in AI-PM and require central documentation/protocol authority. No MCP code change is indicated by this audit alone.
 
 ## 6. SEM and Runner findings
@@ -115,12 +115,12 @@ Repositories: `Idevance/sem@147950fc7f217a43a7940d46640c080ba0d0e332`, `Idevance
 | Priority | Work package | Required closure |
 |---|---|---|
 | P0 | DomainRef/Registry and resolver contract | `pc` → Product PC read port; `projc` → ProjC read port; explicit legacy `ai.cognition_item` policy; no cross-domain fallback; correct four-field wire name |
-| P0 | Product PC aggregate and physical model | Define Product-keyed object/revision/version/proposal/approval/relationship/source/evidence/write ledger; reconcile approved P-1 namespace and logical names |
+| P0 | Product PC aggregate and physical model | Define Product-keyed object/revision/version/proposal/approval/relationship/source/证据/write ledger; reconcile approved P-1 namespace and logical names |
 | P0 | API and authorization | Product PC APIs use Product context/visibility; ProjC APIs stay Project-scoped; product-project association is not an access grant |
 | P1 | AI context, identity synthesis and retrieval | Separate Product PC from ProjC in discovery context, identity synthesis, retrieval channels, result provenance and tests |
 | P1 | Frontend | Product-context PC browsing/proposals and Product selection; keep ProjC project-context; classify legacy cognition endpoints |
 | P1 | MCP contract/document migration | Replace PC-J split with PC/ProjC two-domain mapping; update context assembly and capability descriptions; centralize behavioral contract |
-| P2 | Remaining repositories and source inventory | Repeat full code scan after code-search indexing is available; inventory all AI-PM local docs and generated schemas; distinguish history from active instructions |
+| P2 | Remaining repositories and source inventory | Repeat full code scan after code-search indexing is available; inventory all AI-PM local result and generated schemas; distinguish history from active instructions |
 
 ## 8. Non-actions and implementation gate
 

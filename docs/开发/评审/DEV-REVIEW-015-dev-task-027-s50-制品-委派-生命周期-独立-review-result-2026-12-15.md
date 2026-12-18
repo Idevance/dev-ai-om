@@ -1,7 +1,7 @@
 # DEV-REVIEW-015 §50 — Artifact Delegation 生命周期独立对抗审查结果 — 2026-12-15
 
 - 审查对象：DEV-TASK-027 §50 Artifact Delegation（LMMS 授权凭证）生命周期作者审计
-- 作者报告：docs/capabilities/audits/DEV-TASK-027-ARTIFACT-DELEGATION-LIFECYCLE-AUDIT-2026-12-15.md
+- 作者报告：result/能力/审计/DEV-TASK-027-制品-委派-生命周期-审计-2026-12-15.md
 - 审查性质：固定提交只读源码、迁移、测试源码与文档审查
 - 总体结论：作者审计的核心生命周期缺口成立；DELG-01/02 确认，DELG-03/04/05 收窄。未发现需要撤回的核心发现，但纠正了若干证据表述，并发现 AS 一份 V10 阻断清单已过期。
 - 本结果只关闭 DEV-REVIEW-015 §50，不验收 DEV-TASK-027，不授权实施或修复。
@@ -15,7 +15,7 @@
 | Idevance/sem | 73e643695c7c54bb7bb6a6e1db2398b4c4fa360b | e242eee7a1448abebda55b56ddf23033a135589c | 固定 pin 是当前 tip 的祖先；compare 显示 ahead 23 / behind 0，未替换固定 pin |
 | Idevance/dev-ai-om | 审查启动基线 6e5fe905e5117ab00c70b7a2275dcfd8e047120a | 同左 | 本结果仅写入此仓库 |
 
-SEM 边界搜索在当前 tip 未发现 delegation 实现命中；本审查不以此替代固定 pin，也不把 SEM 后续提交纳入本节结论。作者报告对 SEM 固定 pin 的 docs-only 结论未发现反证。
+SEM 边界搜索在当前 tip 未发现 delegation 实现命中；本审查不以此替代固定 pin，也不把 SEM 后续提交纳入本节结论。作者报告对 SEM 固定 pin 的 result-only 结论未发现反证。
 
 ## 2. 方法与证据完整性
 
@@ -131,7 +131,7 @@ ArtifactGateway::with_shared_signer 确实存在，但它属于单独的 Artifac
 
 ## 4. 新增审查观察：AS V10 阻断清单已过期
 
-artifact-service 固定基线 docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOCKERS.md 仍写着 V10“零生产调用点”、artifact_id / operation_id 目标比较未实现。
+artifact-service 固定基线 result/security/WP-LMMS-DELEGATION-03/REMAINING-BLOCKERS.md 仍写着 V10“零生产调用点”、artifact_id / operation_id 目标比较未实现。
 
 但同一固定基线的代码显示：
 
@@ -196,7 +196,7 @@ artifact-service 固定基线 docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOC
 | apps/pm-api/src/support.rs | a6ca2b9a847a1cf9c5809d212814b99b4d2bfaab |
 | crates/pm-infrastructure/tests/artifact_publisher.rs | 52dd0b5cf9d3a8b1abe526591bf36ea3d50beb25 |
 | crates/pm-infrastructure/tests/integration_sdk_smoke.rs | 74408f4252fe3eab33f65b477a7fea81d5466b74 |
-| docs/architecture/WP-LMMS-DELEGATION-01-AI-PM-INTEGRATION.md | 131344e9e6cda47842ed5dbf87fa70ee0ba260bc |
+| result/架构/WP-LMMS-DELEGATION-01-AI-PM-INTEGRATION.md | 131344e9e6cda47842ed5dbf87fa70ee0ba260bc |
 | migrations/0061_viz_artifact_service_ref.sql | f1807e3af7c5f5f63517b850e86e6d1ad489caae |
 
 ### artifact-service 固定 pin c83aa1c9
@@ -215,7 +215,7 @@ artifact-service 固定基线 docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOC
 | apps/artifact-api/src/auth.rs | 0ec2b8d6d28f66cc3793aeaece0d4405c77e87f6 |
 | apps/artifact-api/src/routes/mod.rs | 4bc6698caf075b969d9678b6c76048ad85436a21 |
 | apps/artifact-api/src/routes/artifacts.rs | 2c35fecee8334caaddacc6e3bc6460eb0458a913 |
-| docs/security/WP-LMMS-DELEGATION-03/REMAINING-BLOCKERS.md | 55e46528be8b94d9f5592218b5596a6de609b5c0 |
+| result/security/WP-LMMS-DELEGATION-03/REMAINING-BLOCKERS.md | 55e46528be8b94d9f5592218b5596a6de609b5c0 |
 
 ## 8. 范围与授权声明
 
