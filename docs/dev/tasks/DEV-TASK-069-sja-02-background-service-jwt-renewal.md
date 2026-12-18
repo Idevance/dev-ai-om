@@ -4,8 +4,8 @@
 - Series label: `SJA-02` — the Owner's service-JWT follow-up series `SJA-01` … `SJA-07`; this file is the central Task record for `SJA-02`
 - Goal: `DEV-GOAL-001` (umbrella development Goal; `Idevance/infra` is the LMMS shared-platform project registered under it in [docs/dev/projects](../projects/README.md)). The work itself is platform hardening inside `Idevance/infra`, not an AI-PM feature.
 - Type: `DISCOVERY + ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION` — executed as gated phases A–D (§2); authorization for one phase never carries into the next
-- Status: **In Progress** — Phase A (audit); Phases C–D remain Not Authorized
-- Authorization: **Authorized (Phases A–B only)** — Owner instruction "go" in the Project Control Session on 2026-12-18, endorsing the coordinator's recommendation to authorize the bounded audit (Phase A) and the minimal-change design (Phase B) first. Implementation (Phase C) and validation/review (Phase D) require separate authorization. The registration itself was not dispatch authorization.
+- Status: **In Progress** — Phase B (design) and Phase C (implementation) executing under the extended authorization; Phase D (independent review and Owner acceptance) remains a separate gate
+- Authorization: **Authorized (Phases A–C)** — Phase A–B were authorized by Owner "go" (2026-12-18); on 2026-12-18 the Owner instructed 「按照你的推荐进行修复」, which (1) adopts the Phase A report §5 recommendations as the OD-1…OD-8 decisions (with one recorded deviation: OD-3 takes an in-library single-start guard, because the Owner's acceptance scenario T-10 requires a hard no-duplicate-loops guarantee that call-site discipline alone cannot provide) and (2) authorizes the Phase B design spec and the Phase C implementation on a branch and Draft PR in `Idevance/infra` with local and CI validation. Phase D (independent exact-head review, Owner acceptance), PR merge, release and deployment remain separate, not-yet-authorized gates.
 - Last Updated: `2026-12-18`
 - Owner: Idevance Owner / Project Control Session
 - Priority: P1 (Owner-stated)
@@ -232,16 +232,16 @@ Checklist:
 - SJA-01, merged at `e57c3530`. No dependency on SJA-03…SJA-07.
 - Series order stated by the Owner: SJA-01 (merged) → SJA-02 (this Task) → SJA-03 one-time 401 recovery → SJA-04 bootstrap rotation → SJA-05 provider abstraction → SJA-06 HTTP client integration → SJA-07 service migration.
 
-**Owner decisions** (open; to be decided at the Phase B gate, not by the executor)
+**Owner decisions** (decided 2026-12-18 by Owner instruction 「按照你的推荐进行修复」, adopting the Phase A report §5 recommendations; deviations recorded inline)
 
-- **OD-1 — Validity semantics when renewal fails inside the window.** Keep today's behaviour, in which a token inside the skew window is not served even if a refresh fails, or allow request-path callers to use the still-unexpired token as a fallback while renewal keeps retrying.
-- **OD-2 — Shutdown signal source.** Reuse the existing `jwks_shutdown` watch sender through `subscribe()`, or introduce one service-level shutdown channel. Also decide the signalling point in `iam-service`, whose comment at `main.rs:116-117` says in-flight handlers drain before background refresh stops while the code signals at receipt of the shutdown signal.
-- **OD-3 — Where single-start is enforced.** An idempotent start guard inside the library, discipline at the construction site proven by a test, or both.
-- **OD-4 — Library edits allowed under "do not rewrite".** Which of O-1 (exit when the sender is dropped), O-2 (observable loop exit) and O-3 (configuration guard) are fixed in this Task and which are recorded as accepted limitations. Each fix must stay inside the complexity gate (§4.2) and, if it touches the public API, under the release gate (§4.4).
-- **OD-5 — Startup pre-warm.** Keep the first mint lazy (no pre-warm, as today), or add the startup refresh that the 2026-07-07 draft intended.
-- **OD-6 — Per-tenant key growth (O-7).** Confirm that idle-key eviction is deferred to SJA-07 or to a separate item, and that the loop must not be enabled for a per-tenant consumer until then.
-- **OD-7 — Observability level.** Structured log events only, or also a health or metric signal for "renewal loop alive / last renewal failed". State the required log level for transient versus permanent failures.
-- **OD-8 — Permanent auth failure (401).** Retry policy for a rejected bootstrap token until SJA-04 exists: keep retrying every tick, or back off, and at which log level.
+- **OD-1 — Validity semantics when renewal fails inside the window.** DECIDED: keep today's behaviour — a token inside the skew window is not served even when renewal fails (evidence A6/O-6); no fallback path. Changing `try_get_cached` semantics would alter `get()` for every consumer and is out of SJA-02 scope.
+- **OD-2 — Shutdown signal source.** DECIDED: subscribe the renewal loop's receiver from the existing `jwks_shutdown` watch sender in each service (no new channel). The `iam-service` comment/code mismatch is resolved by correcting the comment to match the actual sequence (background refresh stops at signal receipt, then axum drains, then consul deregistration); the code timing is unchanged.
+- **OD-3 — Where single-start is enforced.** DECIDED with deviation: an in-library idempotent single-start guard (`AtomicBool` swap in `spawn_refresh_loop`; a duplicate call logs a warning and returns a completed handle). This deviates from the Phase A recommendation (construction-site discipline) because the Owner's acceptance scenario T-10 requires a hard guarantee that no duplicate renewal loop can run; the guard is ~5 lines and is not a rewrite. Restart after a deliberate stop requires a new cache instance, which matches the service lifetime model.
+- **OD-4 — Library edits under "integrate, do not rewrite".** DECIDED: fix exactly three things: (a) N-1 sender-drop semantics — a closed shutdown channel now exits the loop (with a warn log) instead of silently stalling and spinning; (b) O-2 observability — `spawn_refresh_loop` returns the `tokio::task::JoinHandle<()>` so callers can observe/await loop exit (public API change, joins the already-active 2.0.0 Major release delta; no release is performed by this Task); (c) O-3 guard — a zero `refresh_skew` no longer produces a zero tick interval; the loop clamps the interval to a 1-second floor with a warning. Construction behaviour is unchanged (no panic), so consumers that construct with `refresh_skew = 0` but never run the loop are unaffected.
+- **OD-5 — Startup pre-warm.** DECIDED: keep the first mint lazy (evidence A1); no startup refresh.
+- **OD-6 — Per-tenant key growth (O-7).** DECIDED: idle-key eviction is deferred to SJA-07. The loop may be enabled only for caches whose key set is fixed (both in-scope services, per C-9); per-tenant consumers (AI-PM's `get_for_tenant` usage) must not enable the loop until SJA-07 resolves eviction. Library tests still prove per-tenant key renewal independence (T-7) so a later enablement is safe by construction.
+- **OD-7 — Observability level.** DECIDED: structured log events only — renewal success at `debug` (key), transient failure at `warn` (key + error classification via Display), permanent auth failure at `error` (see OD-8), loop start/stop logged. No new metric or health infrastructure in this Task.
+- **OD-8 — Permanent auth failure (401).** DECIDED: keep tick-cadence retry until SJA-04 (bootstrap rotation) exists; log `ServiceJwtError::AuthFailed` at `error` level (distinct from transient `warn`) so a rejected bootstrap token is not mistaken for an outage. No backoff in this Task.
 
 **Risks**
 
@@ -278,6 +278,7 @@ Append-only.
 
 - 2026-12-18: Created as **Proposed / Not Authorized**. Source: the Owner's SJA-02 problem list and SJA-01 merge facts, given in the Project Control Session on 2026-12-18. Registration is not dispatch authorization; SJA-02 is not started.
 - 2026-12-18: Proposed / Not Authorized → **In Progress / Authorized (Phases A–B only)**. Owner instruction "go" endorsed the coordinator's recommendation to authorize the Phase A audit and the Phase B design first; Phase C (implementation) and Phase D (validation/review) require separate authorization.
+- 2026-12-18: Authorized (Phases A–B) → **Authorized (Phases A–C)**. Owner instruction 「按照你的推荐进行修复」 adopted the Phase A §5 recommendations as the OD-1…OD-8 decisions (one recorded deviation: OD-3 takes an in-library single-start guard to satisfy T-10) and authorized Phase B design + Phase C implementation on a Draft PR in `Idevance/infra`. Phase D independent review, Owner acceptance, PR merge and release remain separate gates.
 
 ## 12. Completion / closure
 
