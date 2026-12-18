@@ -6,7 +6,7 @@
 - Inputs: DEV-TASK-012 discovery; DEV-TASK-013 lifecycle proposal
 - Original design: [V1](../../docs/设计/运行器-清理-授权-PROTOCOL-设计-V1.md)
 - Revised design: [V1.1](../../docs/设计/运行器-清理-授权-PROTOCOL-设计-V1.1.md)
-- Independent review: [DEV-REVIEW-017](../../docs/开发/评审/DEV-REVIEW-017-dev-task-014-清理-授权-设计-review.md)
+- Independent review: [DEV-REVIEW-017](../../docs/开发/评审/DEV-REVIEW-017-dev-task-014-清理-授权-设计-评审.md)
 - V1.1 design commit: `3d5f08e277f063678284538e1182edabaa47c539`
 - DEV-REVIEW-017 commit: `16beda181c19a5798e12f0fc062f444724abc808`
 - V1.1 Task update commit: `a1be8ed34c7745212c2da6fc407c5aa0729f566f`
@@ -42,7 +42,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 ## Second-pass review — DEV-REVIEW-018
 
-- Review report: [DEV-REVIEW-018](../../docs/开发/评审/DEV-REVIEW-018-dev-task-014-清理-授权-设计-v1-1-second-pass-review.md)
+- Review report: [DEV-REVIEW-018](../../docs/开发/评审/DEV-REVIEW-018-dev-task-014-清理-授权-设计-v1-1-第二-轮-评审.md)
 - Reviewed V1.1 blob: `603866e8486b5463762c51a106b77b28fda967bc`
 - Review commit: `abcd06cde631fc6b691d908dbcc52a59c9375742`
 - Verdict: **CHANGES_REQUIRED**
@@ -58,7 +58,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 - Design: [Runner Cleanup Authorization and Protocol Design V1.2](https://github.com/Idevance/dev-ai-om/blob/main/result/设计/运行器-清理-授权-PROTOCOL-设计-V1.2.md)
 - Design commit: `3b3ec9d152d53307a80ef225116ab2d50d0a3a71`
 - Design blob: `f8c3774ddc33dc2c367e7101404edbd96d34c439`
-- Input review: [DEV-REVIEW-018](../../docs/开发/评审/DEV-REVIEW-018-dev-task-014-清理-授权-设计-v1-1-second-pass-review.md), verdict CHANGES_REQUIRED.
+- Input review: [DEV-REVIEW-018](../../docs/开发/评审/DEV-REVIEW-018-dev-task-014-清理-授权-设计-v1-1-第二-轮-评审.md), verdict CHANGES_REQUIRED.
 - F-7 remediation: require a dedicated per-resource access boundary, close write admission, prove all writers are within the contained execution, revoke execution write capability, freeze and revalidate the full tree; unsupported boundaries refuse.
 - F-8 remediation: group entries by stable file identity, compare platform link counts with complete in-resource name counts, and refuse unknown/out-of-boundary aliases or unsupported filesystems.
 - F-9 remediation: atomic issuer-side reservation per resource generation, one designated fenced claimant, explicit claim/reservation states and evidence-based release; timeout alone never frees a reservation.
@@ -70,7 +70,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 ## Independent review handoff — DEV-REVIEW-019
 
-- Request/checklist: [DEV-REVIEW-019 — V1.2 Independent Review Request](../../docs/开发/评审/DEV-REVIEW-019-dev-task-014-v1-2-独立-review-request.md)
+- Request/checklist: [DEV-REVIEW-019 — V1.2 Independent Review Request](../../docs/开发/评审/DEV-REVIEW-019-dev-task-014-v1-2-独立-评审-请求.md)
 - Exact target: V1.2 blob `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`.
 - Review status: **Not pursued per Owner direction**; closed as a separate-review handoff, not completed as independent sign-off. Direct-access coordinating reviews DEV-REVIEW-020/021 were used instead; they are not independent reviews.
 - Scope: closure of F-1…F-9, full authorization-to-cleanup lifecycle, Windows/Linux enforcement feasibility, filesystem/link/handle boundaries, crash recovery, and scenarios 1–47.
@@ -79,7 +79,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 ## Direct-access review — DEV-REVIEW-020
 
-- Review report: [DEV-REVIEW-020](../../docs/开发/评审/DEV-REVIEW-020-dev-task-014-v1-2-direct-访问-review.md)
+- Review report: [DEV-REVIEW-020](../../docs/开发/评审/DEV-REVIEW-020-dev-task-014-v1-2-直接-访问-评审.md)
 - Exact reviewed V1.2 blob: `e325052d829ddee58c9e483ccdc9e3cb7d0eaa43`.
 - Verdict: **CHANGES_REQUIRED** — F-10 P2 (post-consume refusal/partial-deletion reconciliation, reservation terminalization and resource-generation transition); F-11 P2 (hard-link link-count evolution and crash-safe per-object unlink accounting).
 - Qualification: performed by the coordinating assistant through direct GitHub access at Owner direction; **not an independent review**. No separate reviewer identity was requested or supplied.
@@ -101,7 +101,7 @@ Second independent review of V1.1 against DEV-REVIEW-017 F-1…F-6. Only after r
 
 ## V1.3 direct-access design verification — DEV-REVIEW-021
 
-- Review report: [DEV-REVIEW-021](../../docs/开发/评审/DEV-REVIEW-021-dev-task-014-v1-3-direct-访问-设计-验证.md)
+- Review report: [DEV-REVIEW-021](../../docs/开发/评审/DEV-REVIEW-021-dev-task-014-v1-3-直接-访问-设计-验证.md)
 - Exact reviewed blob: `65f27cbb1ac47cf0a1546b60d83f8b22b01fe1e5`.
 - Verdict: **PASS — bounded design-text remediation only**. F-10 post-consume abort/partial-mutation generation lifecycle and F-11 hard-link per-unlink count/crash accounting are closed at design-text level; no new P1/P2 finding in scope.
 - Qualification: direct-access coordinating review, not independent sign-off.
@@ -131,12 +131,12 @@ Disposition: **APPROVED**. Scope: D14-1…D14-7, D13-1…D13-6 as upstream depen
 
 ## Cross-task consistency review — 2026-12-12
 
-[DEV-REVIEW-022](../../docs/开发/评审/DEV-REVIEW-022-dev-task-013-014-负责人-决策-一致性-review.md) returned **PASS** for exact DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. The review identified and corrected three stale historical-wording inconsistencies before the PASS. Review type: coordinating documentation consistency review, not independent security review, security certification or Windows/Linux capability validation. No protocol freeze or implementation authority is added.
+[DEV-REVIEW-022](../../docs/开发/评审/DEV-REVIEW-022-dev-task-013-014-负责人-决策-一致性-评审.md) returned **PASS** for exact DEV-TASK-014 V1.3 blob `0457035547eb1eb467f00037e578c51ccef5aefc`, DEV-TASK-013 design blob `c47dc2b370b54a7f7c8c7ea708217b0a507aed5e`, and decision package blob `438c6f0a5753054a3fe97d01255a298225003c4b`. The review identified and corrected three stale historical-wording inconsistencies before the PASS. Review type: coordinating documentation consistency review, not independent security review, security certification or Windows/Linux capability validation. No protocol freeze or implementation authority is added.
 
 
 ## Windows/Linux capability gap assessment — 2026-12-12
 
-[DEV-TASK-014 Platform Capability Gap Assessment](../../docs/开发/报告/DEV-TASK-014-平台-capability-缺口-评估-2026-12-12.md) records a read-only audit of current Windows Runner main, Windows Runner PR #12, Linux Runner main and AI-PM reclamation source. Neither platform demonstrates the full V1.3 cleanup contract. PR #12 is OPEN/unmerged and partial; Linux cgroup cleanup is process containment only; AI-PM reclamation remains metadata-only with legacy candidate-staging gaps. No source changes, tests or host operations were performed. This assessment does not authorize implementation or protocol freeze.
+[DEV-TASK-014 Platform Capability Gap Assessment](../../docs/开发/报告/DEV-TASK-014-平台-能力-缺口-评估-2026-12-12.md) records a read-only audit of current Windows Runner main, Windows Runner PR #12, Linux Runner main and AI-PM reclamation source. Neither platform demonstrates the full V1.3 cleanup contract. PR #12 is OPEN/unmerged and partial; Linux cgroup cleanup is process containment only; AI-PM reclamation remains metadata-only with legacy candidate-staging gaps. No source changes, tests or host operations were performed. This assessment does not authorize implementation or protocol freeze.
 
 
 ## Implementation decomposition plan — 2026-12-12
