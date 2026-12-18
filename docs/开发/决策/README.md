@@ -19,4 +19,7 @@
 - [DEV-DECISION-008 — Multi-Task Parallel Execution on a Computer](DEV-决策-008-多-任务-并行-执行.md) — 同一 Computer 支持多个独立 Task/Run 并行，使用独立 Workspace/Worktree/Session/process containment，并由资源感知与原子预留控制准入；仅批准设计/文档对齐，不授权实现。
 - [DEV-DECISION-009 — Requirement 澄清条目与修订内容结构](DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md) — Owner 于 2026-12-18 采用 DEV-TASK-071 候选稿六项决策的建议选项：澄清条目放在 Requirement 修订之内、收敛条件由系统机械检查、例子须经用户确认、条目标识跨修订稳定、Markdown + Git 权威加类型化投影、候选稿作为 DEV-TASK-011 的先行输入；仅确认设计方向，不授权实现。
 
+- [DEV-DECISION-010 — 标准级追溯设计决策与 WorkPackage 实现迁移模式](DEV-决策-010-标准级追溯-与-实现-迁移-模式.md) — Owner 于 2026-12-18 采用 DEV-TASK-072 七项决策的建议选项（类型化指向记录、编号跨修订稳定、无上游/支撑性登记、TR 检查挂既有动作、查表只出清单不改写状态、以 071 为前提），并裁决 WorkPackage 配套 schema 在 ai-pm 直建目标形态、不实施 DEV-计划-002 §6 的 M0–M6 渐进迁移；同会话批准 DEV-TASK-074 至 077 实现。
+- [DEV-DECISION-011 — 缺陷分流设计决策](DEV-决策-011-缺陷分流-设计-决策.md) — Owner 于 2026-12-18 采用 DEV-TASK-073 六项决策的建议选项（既有对象加类型化缺陷引用、机械组装+规划会话判定、任务书缺陷单列、意图对照由人确认、对照证据后关闭、以 071/072 为前提）；独立评审进行中，发现影响决策时按先例提交新决策请求。
+
 这些记录的状态与权限以各自正文为准；文档登记不自动授权实现或破坏性操作。
