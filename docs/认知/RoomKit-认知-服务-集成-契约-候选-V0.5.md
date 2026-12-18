@@ -1,307 +1,306 @@
-# RoomKit Cognition Service Integration Contract — Candidate V0.5
+# RoomKit 认知服务集成契约——候选稿 V0.5
 
-- Design ID: ROOMKIT-COGNITION-INTEGRATION-CONTRACT-CANDIDATE-V0.5
-- Status: OWNER-ACCEPTED DESIGN (2026-12-18) — R1 simplified to one OS exclusive lock plus orderly drain; R2 move pre-image/post-image rules retained; independent R1/R2 re-review PASS after three MINOR precision fixes; accepted by the Owner; implementation is not authorized and requires a separate Task and explicit authorization
-- Parent Task: DEV-TASK-068
-- Supersedes: V0.4 for future review; V0.1–V0.4 remain unchanged as historical candidates
-- Prepared: 2026-12-18
-- Governing architecture: IV-COG-REWRITE-001
-- Reconciliation decision: IV-COG-REWRITE-002
-- CUT protocol: IVP-AI-PM-COGNITION-CUT-001 v1.0 (Proposed; wire-level details TBD)
-- Implementation target: Idevance/congition
-- Source baseline: congition/main@ade66d5584856921bcddedcc451f46615bea211a
-- Revision input: Owner confirmation on 2026-12-18 — one independent directory/workspace per product; same-product concurrency is not a V1 problem to solve.
+- 设计 ID：ROOMKIT-COGNITION-INTEGRATION-CONTRACT-CANDIDATE-V0.5
+- 状态：**OWNER 已接受的设计（2026-12-18）**——R1 简化为一个 OS 独占锁加有序 drain；保留 R2 move 前像/后像规则；R1/R2 独立复审在三项 MINOR 精确性修复后 PASS；Owner 已接受；尚未授权实现，必须另设 Task 并获得明确授权
+- 父级 Task：DEV-TASK-068
+- 取代：未来评审以 V0.5 取代 V0.4；V0.1–V0.4 保持不变，作为历史候选稿
+- 编制日期：2026-12-18
+- 具有约束力的架构：IV-COG-REWRITE-001
+- 协调决策：IV-COG-REWRITE-002
+- CUT 协议：IVP-AI-PM-COGNITION-CUT-001 v1.0（Proposed；线路级细节 TBD）
+- 实现目标：Idevance/congition
+- 源码基线：congition/main@ade66d5584856921bcddedcc451f46615bea211a
+- 修订输入：Owner 于 2026-12-18 确认——每个产品一个独立目录/Workspace；同一产品内的并发不是 V1 需要解决的问题。
 
-> V0.5 is a documentation-only simplification. It deliberately removes distributed concurrency, cross-host Writer ownership, distributed fencing, repository-wide distributed Git locks and cross-host journal recovery from V1. It does not select a database, API, transport, deployment, process supervisor or implementation mechanism. It does not freeze CUT Protocol V1 or authorize source changes.
+> V0.5 是仅限文档的简化版本。它有意从 V1 中移除分布式并发、跨主机 Writer 所有权、分布式 fencing、仓库级分布式 Git 锁和跨主机 journal 恢复。它不选择数据库、API、传输、部署、进程监督器或实现机制，也不冻结 CUT Protocol V1，更不授权源码变更。
 
-## 1. Executive summary
+## 1. 执行摘要
 
-Each cognition product owns an independent content directory and independent Git repository:
+每个认知产品拥有独立内容目录和独立 Git 仓库：
 
-- KB owns its own directory and repository.
-- PC owns its own directory and repository.
-- ProjC owns its own directory and repository.
+- KB 拥有自己的目录和仓库。
+- PC 拥有自己的目录和仓库。
+- ProjC 拥有自己的目录和仓库。
 
-The product directories and repositories are separate. A product's Cognition service is the only writer of its own directory. V1 assumes one active service Writer for each product; requests for that product are processed sequentially. V1 does not support concurrent writers for the same product, whether on one host or across hosts.
+产品目录和仓库彼此分离。产品的 Cognition 服务是其目录的唯一 Writer。V1 假定每个产品只有一个活动服务 Writer；该产品的请求按顺序处理。V1 不支持同一产品的并发 Writer，无论是在同一主机还是跨主机。
 
-Cross-network directory access is prohibited. Hosts do not share or mount another host's working directory, Git metadata, index or worktree. Where a separate clone is used for distribution or backup, content and history move through Git synchronization only. A clone is a local copy, not a shared workspace and not a second authorized Writer.
+禁止跨网络直接访问目录。主机不得共享或挂载另一台主机的工作目录、Git 元数据、索引或 worktree。如果使用独立 clone 进行分发或备份，内容和历史只能通过 Git 同步。Clone 是本地副本，不是共享 Workspace，也不是第二个获授权的 Writer。
 
-The design retains the essential correctness controls:
-1. Trusted service context determines product, directory, repository and Project scope; an LLM cannot choose arbitrary paths or roots.
-2. All mutations are performed by the product's Cognition service through the bounded cognition-fs interface.
-3. Each mutation has a complete service-owned operation envelope and ordered evidence.
-4. A durable local operation journal supports restart recovery on the same product runtime/host. The journal is outside the canonical content directory and is not content authority.
-5. Git staging is isolated to the current CUT's explicit manifest; actual staged content must match journal/manifest evidence exactly.
-6. Git divergence, unexpected external edits, ambiguous recovery and integrity mismatches stop writes and require adjudication. No automatic force-push, destructive reset or silent adoption.
-7. An accepted CUT is immutable. Correcting accepted business content requires a new CUT that writes the desired value.
+设计保留必要的正确性控制：
+1. 可信服务上下文决定产品、目录、仓库和 Project 范围；LLM 不能选择任意路径或根目录。
+2. 所有变更都由产品的 Cognition 服务通过有界 cognition-fs 接口执行。
+3. 每次变更都有完整的、由服务拥有的操作信封和有序证据。
+4. 持久化本地操作 journal 支持同一产品运行时/主机上的重启恢复。Journal 位于规范内容目录之外，不是内容权威。
+5. Git 暂存仅针对当前 CUT 的显式清单；实际暂存内容必须与 journal/清单证据完全一致。
+6. Git 分叉、意外外部编辑、恢复歧义和完整性不匹配都会停止写入并要求裁决。不得自动 force-push、破坏性 reset 或静默接纳。
+7. 已接受的 CUT 不可变。更正已接受的业务内容必须创建新的 CUT，并写入期望值。
 
-The database is not selected by this candidate. Any operational persistence remains subordinate to the product's Markdown/Git content authority. KB must not be made dependent on PostgreSQL as its content authority.
+本候选稿不选择数据库。任何运行持久化都从属于产品的 Markdown/Git 内容权威。不得让 KB 依赖 PostgreSQL 作为内容权威。
 
-## 2. V1 operating assumptions and explicit exclusions
+## 2. V1 运行假设与明确排除项
 
-### 2.1 Operating assumptions
+### 2.1 运行假设
 
-- One product maps to one independent canonical content directory and one independent Git repository.
-- One designated Cognition service runtime owns write authority for that product directory.
-- That runtime has one active Writer process for the product; its queue is sequential/FIFO.
-- The single-Writer exclusion is physically enforced through a genuine operating-system-managed exclusive resource — for example, an exclusive OS-level file lock held open by the Writer process — not through the mere existence or absence of a lock file or any other on-disk marker. Writer ownership is the held OS resource itself; observing that a lock file exists is not ownership verification. The ownership handle is acquired before any journal write or write-capable Workspace open and remains held for the Writer's entire lifetime.
-- The OS exclusive lock handle is held for the Writer's entire lifetime. The handle is kept by the Writer runtime and is not exposed to mutation code or closed by unrelated code paths.
-- Every write operation runs only while the Writer holds that lock. The Writer does not begin a new operation after shutdown starts.
-- Orderly shutdown stops accepting new requests, waits for the current operation to finish, ensures its required journal completion record is durable, and then releases the OS lock. An in-flight Git staging/commit step of the current CUT is part of this drain; the lock is not released while a staging/commit sequence is in flight, and an interrupted commit remains handled by the §9 commit-recovery rules. The design does not add a separate shutdown journal record or a second shutdown-only capability.
-- If the Writer process crashes, the operating system releases its lock. A replacement Writer must first acquire the same OS exclusive lock, then run the existing journal recovery rules before accepting new requests. The lock is the single-Writer exclusion mechanism; lock-file existence, PID checks and timeouts are not substitutes for the OS lock.
-- If the Writer detects that it no longer holds the lock while still running, it stops starting operations and fail-closes. Recovery must not proceed on the assumption that an in-flight operation completed; the prior process must exit before recovery is allowed, and a replacement establishes that exit only through positive host-local process-supervision or OS termination evidence — never through a timeout. If prior-process exit cannot be established, recovery remains blocked for adjudication. The implementation must choose an OS lock primitive whose ownership and release behavior supports this process-lifetime rule.
-- The ownership lock is host-local. It does not introduce cross-host locks, distributed locks, fencing, Writer election or automatic takeover; those remain deferred per §2.2.
-- A restart may resume the same product runtime on the same host using its local durable journal and local Git clone.
-- Other clones, if present, are passive replicas for Git-based synchronization/backup; they do not write the same product's canonical content.
-- Only the Cognition service may modify its canonical working directory. Manual editor changes and unrelated-process mutations are prohibited.
-- Each product retains its own domain decision authority, Git history, remote and credentials.
+- 一个产品对应一个独立的规范内容目录和一个独立 Git 仓库。
+- 一个指定的 Cognition 服务运行时拥有该产品目录的写入权。
+- 该运行时针对该产品只有一个活动 Writer 进程；其队列按顺序/FIFO 执行。
+- 单 Writer 排他性通过真正由操作系统管理的独占资源在物理层强制执行——例如 Writer 进程持有并保持打开状态的 OS 级独占文件锁；不能仅凭锁文件或其他磁盘标记是否存在来判断。Writer 所有权就是被持有的 OS 资源本身；观察到锁文件存在并不能验证所有权。必须在任何 journal 写入或可写 Workspace 打开之前取得所有权句柄，并在 Writer 整个生命周期内持续持有。
+- OS 独占锁句柄在 Writer 整个生命周期内持有。句柄由 Writer 运行时保管，不暴露给变更代码，也不能由无关代码路径关闭。
+- 每次写操作只能在 Writer 持有该锁时运行。开始关闭后，Writer 不再启动新操作。
+- 有序关闭时，停止接受新请求，等待当前操作完成，确保其所需 journal 完成记录已持久化，然后释放 OS 锁。当前 CUT 正在进行的 Git staging/commit 步骤属于此 drain 的一部分；staging/commit 序列进行期间不得释放锁，中断的 commit 仍按 §9 的 commit 恢复规则处理。设计不增加独立的 shutdown journal 记录或第二种仅用于关闭的能力。
+- 如果 Writer 进程崩溃，操作系统释放其锁。替代 Writer 必须先取得同一个 OS 独占锁，再执行现有 journal 恢复规则，然后才能接受新请求。锁是单 Writer 排他机制；锁文件存在、PID 检查和超时都不能替代 OS 锁。
+- 如果 Writer 发现运行期间不再持有锁，必须停止启动操作并 fail-closed。恢复不能假定正在执行的操作已经完成；必须等前一个进程退出后才允许恢复，并且只能通过积极的主机本地进程监督证据或 OS 终止证据确认退出，绝不能依赖超时。如果无法确认前一个进程已退出，恢复必须保持阻塞并等待裁决。实现必须选择支持此进程生命周期规则的 OS 锁原语及其所有权/释放行为。
+- 所有权锁是主机本地的。不引入跨主机锁、分布式锁、fencing、Writer 选举或自动接管；这些均按 §2.2 延后。
+- 重启可以在同一主机上使用本地持久 journal 和本地 Git clone 恢复同一产品运行时。
+- 如果存在其他 clone，它们只是通过 Git 同步/备份的被动副本；不会写入同一产品的规范内容。
+- 只有 Cognition 服务可以修改其规范工作目录。禁止人工编辑器变更和无关进程修改。
+- 每个产品保留自己的领域决策权、Git 历史、remote 和凭证。
 
-### 2.2 Explicitly out of scope for V1
+### 2.2 V1 明确不在范围内
 
-V1 does not design or promise:
-- Multiple active Cognition service instances writing the same product.
-- Concurrent Writers for one product directory.
-- Cross-host Writer election, distributed FIFO lanes, distributed leases or fencing.
-- Automatic failover of an active Writer to another host.
-- Cross-host journal access or reconstruction of uncommitted post-image bytes.
-- Concurrent ProjC Project-directory mutations.
-- A repository-wide distributed Git lock or cross-host Git critical-section coordinator.
-- Shared/network-mounted working directories, worktrees, Git metadata or indexes.
+V1 不设计也不承诺：
+- 多个活动 Cognition 服务实例写入同一产品。
+- 一个产品目录存在多个并发 Writer。
+- 跨主机 Writer 选举、分布式 FIFO 通道、分布式租约或 fencing。
+- 活动 Writer 自动故障切换到另一台主机。
+- 跨主机 journal 访问或未提交后像字节的重建。
+- 并发 ProjC Project 目录变更。
+- 仓库级分布式 Git 锁或跨主机 Git 临界区协调器。
+- 共享/网络挂载的工作目录、worktree、Git 元数据或索引。
 
-These are deferred future capabilities. Their absence is an intentional scope decision, not an unresolved V1 implementation defect. If high availability or multi-writer operation is later required, it must be introduced by a separately authorized design and review.
+这些属于未来延期能力。它们的缺失是有意的范围决策，不是未解决的 V1 实现缺陷。如果以后需要高可用或多 Writer，必须通过单独授权的设计和评审引入。
 
-## 3. Product topology and ownership
+## 3. 产品拓扑与所有权
 
-| Product | Canonical directory | Git repository | V1 Writer model |
+| 产品 | 规范目录 | Git 仓库 | V1 Writer 模型 |
 |---|---|---|---|
-| KB | One KB-owned directory | Independent KB repository | One designated runtime; sequential requests |
-| PC | One PC-owned directory | Independent PC repository | One designated runtime; sequential requests |
-| ProjC | One ProjC-owned directory containing Project-scoped content | Independent ProjC repository | One designated runtime; sequential requests across the product |
+| KB | 一个 KB 所有的目录 | 独立 KB 仓库 | 一个指定运行时；请求顺序执行 |
+| PC | 一个 PC 所有的目录 | 独立 PC 仓库 | 一个指定运行时；请求顺序执行 |
+| ProjC | 一个 ProjC 所有、包含 Project 范围内容的目录 | 独立 ProjC 仓库 | 一个指定运行时；整个产品范围内请求顺序执行 |
 
-No cross-product shared directory or repository is introduced. The three products may operate independently because their directories, repositories and authorities are separate. V1 does not prescribe concurrent execution as a correctness feature; sequential processing within each product is sufficient.
+不引入跨产品共享目录或仓库。三个产品的目录、仓库和权威彼此独立，因此可以独立运行。V1 不将并发执行规定为正确性特性；每个产品内部顺序处理已经足够。
 
-A Workspace is a bounded filesystem-operation and authorization context, not a Git Worktree. The service derives its root from trusted product/Project context. The LLM cannot supply an arbitrary root, repository, service identity or Project scope.
+Workspace 是有界文件系统操作和授权上下文，不是 Git Worktree。服务根据可信产品/Project 上下文推导其根目录。LLM 不能提供任意根目录、仓库、服务身份或 Project 范围。
 
-Only the designated service Writer may mutate the product directory. A passive clone on another host does not gain write authority. Cross-network transfer occurs through Git; direct filesystem access to another host is prohibited.
+只有指定服务 Writer 可以修改产品目录。另一台主机上的被动 clone 不会获得写入权。跨网络传输只能通过 Git；禁止直接访问另一台主机的文件系统。
 
-## 4. Component responsibilities
+## 4. 组件职责
 
-- **cognition-fs:** bounded file operations, path/revision validation, per-Workspace mutation exclusion and returned mutation evidence. It does not own Git, CUT lifecycle, approval, publication, queues or cross-service authority.
-- **Product service adapter:** authentication/authorization, trusted directory derivation, operation-envelope validation and bounded LLM tool exposure.
-- **Product Writer:** sequential CUT consumption, domain decision, operation journal, mutation manifest, Git staging/commit and terminal result.
-- **Local operational persistence:** request identity, FIFO order, operation journal, recovery state, manifest and Git evidence. It is not canonical content authority.
-- **Git adapter:** isolated staging, exact diff validation, commit evidence, fetch/push and visible divergence handling. Git commands remain unavailable to the LLM.
-- **AI-PM:** CUT creation/confirmation/dispatch and Task lifecycle. It does not make the service's domain decision.
+- **cognition-fs：** 有界文件操作、路径/revision 校验、每个 Workspace 的变更互斥，以及返回变更证据。不拥有 Git、CUT 生命周期、审批、发布、队列或跨服务权威。
+- **产品服务适配器：** 认证/授权、可信目录推导、操作信封校验和有界 LLM 工具暴露。
+- **产品 Writer：** 顺序消费 CUT、领域决策、操作 journal、变更清单、Git staging/commit 和终态结果。
+- **本地运行持久化：** 请求身份、FIFO 顺序、操作 journal、恢复状态、清单和 Git 证据。它不是规范内容权威。
+- **Git 适配器：** 隔离暂存、精确 diff 校验、commit 证据、fetch/push 和可见分叉处理。LLM 无法使用 Git 命令。
+- **AI-PM：** CUT 创建/确认/分发和 Task 生命周期，不替服务作出领域决策。
 
-Within one process, exactly one write-capable Workspace instance may be opened for a given canonical product directory; a second write-capable open must be rejected by the service layer. cognition-fs permits unsynchronized sibling Workspace instances over the same root by design, so this rule is service-owned, not filesystem-enforced.
+在单个进程内，同一规范产品目录只能打开一个可写 Workspace 实例；第二次可写打开必须由服务层拒绝。cognition-fs 按设计允许同一根目录上的兄弟 Workspace 实例不同步，因此这条规则由服务拥有，不由文件系统强制执行。
 
-No universal shared Worker state machine or cross-service transaction is introduced. Neutral value types and conformance tests may be shared only after separate approval.
+不引入通用共享 Worker 状态机或跨服务事务。只有经过单独批准后，才可共享中立值类型和一致性测试。
 
-## 5. Trusted context and operation envelope
+## 5. 可信上下文与操作信封
 
-The service derives product identity, Project scope where applicable, canonical directory identity, repository identity, local Workspace root, CUT ID, service request ID, Writer identity and process identity from trusted server-side context. LLM input cannot select or override these values.
+服务从可信服务端上下文推导产品身份、适用时的 Project 范围、规范目录身份、仓库身份、本地 Workspace 根目录、CUT ID、服务请求 ID、Writer 身份和进程身份。LLM 输入不能选择或覆盖这些值。
 
-Each mutation carries an immutable service-owned envelope containing:
-- service request ID and CUT ID;
-- product and Workspace identity, and Project ID where applicable;
-- Writer/process identity;
-- unique operation ID and strictly increasing per-request operation sequence;
-- operation kind and normalized Workspace-relative source/destination paths;
-- expected precondition and intended postcondition, including content digest for byte-bearing operations;
-- enqueue sequence and manifest association.
+每次变更都携带一个不可变、由服务拥有的信封，其中包含：
+- 服务请求 ID 和 CUT ID；
+- 产品与 Workspace 身份，以及适用时的 Project ID；
+- Writer/进程身份；
+- 唯一操作 ID，以及每个请求内严格递增的操作序列号；
+- 操作类型和规范化的 Workspace 相对源/目标路径；
+- 预期前置条件和预期后置条件，涉及字节内容的操作还包括内容摘要；
+- 入队序列和清单关联。
 
-The adapter rejects missing or inconsistent trusted context before invoking mutation tools. It must not rely on cognition-fs's optional audit context as authorization.
+调用变更工具前，适配器必须拒绝缺失或不一致的可信上下文。不得依赖 cognition-fs 可选审计上下文作为授权依据。
 
-The cognition-fs Revision remains an optimistic-concurrency token scoped to the Workspace session. It is not a durable restart credential.
+cognition-fs Revision 仍是限定于 Workspace 会话的乐观并发令牌，不是可持久重启凭据。
 
-## 6. Sequential Writer and local recovery
+## 6. 顺序 Writer 与本地恢复
 
-There is one active Writer process for a product directory. Requests are accepted into a durable FIFO queue and processed one at a time. The OS exclusive lock defined in §2.1 prevents a second process from writing the same product directory. The Writer holds the lock for its lifetime. Orderly shutdown stops accepting new requests, waits for the current operation to finish and its completion evidence to become durable — an in-flight Git staging/commit step of the current CUT is part of this drain — then releases the lock. After a process crash, the OS releases the lock; a replacement must acquire it before reconciling the local journal. If lock ownership is unexpectedly lost while the prior process is still running, that process must stop and exit; recovery waits until that exit is established by positive host-local process-supervision or OS termination evidence and otherwise remains blocked for adjudication. No separate quiescence record, finalization guard, Writer generation or completion watermark is required.
+每个产品目录只有一个活动 Writer 进程。请求进入持久 FIFO 队列，并逐个处理。§2.1 定义的 OS 独占锁阻止第二个进程写入同一产品目录。Writer 在整个生命周期内持有锁。有序关闭时，停止接受新请求，等待当前操作完成及其完成证据持久化——当前 CUT 正在进行的 Git staging/commit 步骤属于此 drain——然后释放锁。进程崩溃后，OS 释放锁；替代进程必须先取得锁，再协调本地 journal。如果前一个进程仍在运行时意外失去锁所有权，该进程必须停止并退出；恢复必须等待积极的主机本地进程监督或 OS 终止证据确认退出，否则保持阻塞等待裁决。不需要独立的 quiescence 记录、finalization guard、Writer generation 或 completion watermark。
 
-The local journal is stored outside the canonical content directory and excluded from Git staging. It records immutable operation intent before filesystem side effects and completion evidence after the side effect. Each content-bearing operation records the exact intended post-image or a locally recoverable immutable payload plus its digest. The journal is operational recovery metadata, not a second content authority.
+本地 journal 存储在规范内容目录之外，并从 Git staging 中排除。它在文件系统副作用发生前记录不可变操作意图，在副作用发生后记录完成证据。每个承载内容的操作都记录精确预期后像，或可在本地恢复的不可变载荷及其摘要。Journal 是运行恢复元数据，不是第二个内容权威。
 
-Write-ahead sequence:
-1. Allocate operation ID and sequence.
-2. Persist complete OperationIntent and precondition.
-3. Confirm the local journal durability boundary.
-4. Execute one cognition-fs operation.
-5. Observe resulting path/bytes and capture MutationAuditEvent.
-6. Persist OperationCompleted with outcome, digest and path evidence.
-7. Only then begin the next mutation.
+写前序列：
+1. 分配操作 ID 和序列号。
+2. 持久化完整 OperationIntent 和前置条件。
+3. 确认本地 journal 的持久化边界。
+4. 执行一个 cognition-fs 操作。
+5. 观察结果路径/字节并捕获 MutationAuditEvent。
+6. 持久化包含结果、摘要和路径证据的 OperationCompleted。
+7. 只有之后才能开始下一次变更。
 
-If intent durability is unavailable, do not mutate. If completion cannot be persisted, stop the product Writer and recover before later requests proceed. Duplicate operation sequence numbers with different operation IDs, or duplicate operation IDs with different envelopes, are integrity errors that stop the product Writer.
+如果无法持久化意图，不得执行变更。如果无法持久化完成记录，停止产品 Writer，并在后续请求继续前完成恢复。不同操作 ID 使用重复操作序列号，或相同操作 ID 使用不同信封，均属于完整性错误，必须停止产品 Writer。
 
-On same-host process restart, reconcile the oldest unfinished operation before admitting later requests:
-- exact precondition holds and postcondition is absent: operation did not take effect; retry only if its operation-specific idempotency predicate permits;
-- exact postcondition holds: record recovered completion from observed bytes/path evidence;
-- neither or ambiguous state: preserve files and enter recovery_blocked; do not guess, overwrite, reset or release the Writer.
+同一主机进程重启时，在接纳后续请求前，先协调最早的未完成操作：
+- 精确前置条件成立且后置条件不存在：操作未生效；仅当该操作专属幂等谓词允许时才重试；
+- 精确后置条件成立：根据观察到的字节/路径证据记录恢复完成；
+- 两者都不成立或状态有歧义：保留文件并进入 recovery_blocked；不得猜测、覆盖、reset 或释放 Writer。
 
-Operation-specific idempotency predicates are mandatory:
-- create: target absent means not executed; target present with content digest equal to the intended post-image means executed; any other target state is ambiguous;
-- replace/edit: current digest equal to the recorded pre-image digest means not executed; current digest equal to the intended post-image digest means executed; otherwise ambiguous;
-- delete: target exists with recorded pre-image evidence means not executed; target absence means executed only when the journal proves the exact target and parent/path scope; an unexpected replacement or object type is ambiguous;
-- move: the source/destination pair must match one of the exact recorded before/after states; both present, both absent or conflicting destination content is ambiguous.
+必须具备操作专属幂等谓词：
+- create：目标不存在表示未执行；目标存在且内容摘要等于预期后像表示已执行；其他任何目标状态均有歧义；
+- replace/edit：当前摘要等于记录的前像摘要表示未执行；当前摘要等于预期后像摘要表示已执行；否则有歧义；
+- delete：目标存在且具有记录的前像证据表示未执行；仅当 journal 证明精确目标和父路径范围时，目标缺失才表示已执行；意外替换或对象类型变化均有歧义；
+- move：源/目标路径对必须与精确记录的前态/后态之一匹配；两者同时存在、两者都不存在或目标内容冲突均有歧义。
 
-Torn journal records or missing evidence fail closed unless verified prior records prove that no side effect could have occurred after the last complete intent.
+除非经验证的先前记录证明最后一个完整意图之后不可能发生副作用，否则 journal 撕裂记录或证据缺失都必须 fail-closed。
 
-Recovery actions are limited to: exact intent replay under the operation's idempotency predicate; evidence-backed recovered completion recorded from observed bytes; a journaled compensating forward operation in a controlled recovery context; or explicit adjudication. No unjournaled file mutation is permitted.
+恢复操作仅限于：依据操作幂等谓词精确重放意图；根据观察到的字节记录有证据支持的恢复完成；在受控恢复上下文中执行已写入 journal 的补偿性前向操作；或明确裁决。不允许任何未写入 journal 的文件变更。
 
-V1 recovery is local to the designated product runtime/host. It does not promise automatic cross-host takeover or cross-host reconstruction. Loss of the host before Git synchronization may require manual operational recovery; this is an acknowledged limitation of the single-runtime V1 topology.
+V1 恢复仅限于指定产品运行时/主机。不承诺自动跨主机接管或跨主机重建。如果唯一 Writer 主机在 Git 同步前丢失，可能需要人工运维恢复；这是单运行时 V1 拓扑已知的限制。
 
-## 7. Git mutation and synchronization
+## 7. Git 变更与同步
 
-Git is the canonical content/history authority. The service owns all Git operations for its product repository. Each CUT uses an isolated index or equivalent isolated staging mechanism and stages only explicit manifest paths.
+Git 是规范内容/历史权威。服务拥有其产品仓库的所有 Git 操作。每个 CUT 使用隔离 index 或等效隔离暂存机制，并且只暂存显式清单路径。
 
-Before the first mutation of a CUT, the Writer records the repository HEAD as the synchronization base in the request's durable operation envelope/manifest and verifies that the working tree differs from that base only by this CUT's journaled operations. Pre-existing dirty paths, untracked content or unpushed local commits block the CUT for reconciliation instead of being committed. All working-tree and parent comparisons in this section use that recorded base.
+在 CUT 的首次变更之前，Writer 将仓库 HEAD 记录为请求持久操作信封/清单中的同步基线，并验证工作树相对于该基线的差异仅来自此 CUT 已写入 journal 的操作。预先存在的脏路径、未跟踪内容或未推送的本地 commits 都会阻止 CUT，要求协调处理，而不是将其提交。此节中所有工作树和 parent 比较都使用该记录基线。
 
-Before commit:
-1. Finalize and durably record the mutation manifest.
-2. Verify actual working-tree changes relative to the recorded synchronization base are within the manifest.
-3. Verify staged paths exactly equal the authorized manifest paths.
-4. Verify staged content per operation kind: for create/replace, the staged Git blob digest equals the journal completion digest; for delete, the exact path is absent from the staged tree; for move, the source path is absent and the destination blob digest equals the journal completion digest.
-5. Reject pre-existing staged/untracked content or unrelated path changes.
-6. Create one coherent commit for the accepted CUT whose metadata durably binds the service request ID, CUT ID and manifest digest (exact trailer syntax remains open under §11.7), and verify its parent equals the recorded synchronization base together with its tree/path evidence.
-7. Persist commit evidence before persisting terminal accepted state.
+Commit 前：
+1. 完成并持久化变更清单。
+2. 验证相对于记录同步基线的实际工作树变更都包含在清单范围内。
+3. 验证暂存路径与获授权清单路径完全一致。
+4. 按操作类型验证暂存内容：对于 create/replace，暂存 Git blob 摘要必须等于 journal 完成摘要；对于 delete，精确路径必须从暂存树中消失；对于 move，源路径必须不存在，目标 blob 摘要必须等于 journal 完成摘要。
+5. 拒绝预先存在的暂存/未跟踪内容或无关路径变更。
+6. 为已接受的 CUT 创建一个完整 commit，其元数据持久绑定服务请求 ID、CUT ID 和清单摘要（精确 trailer 语法仍由 §11.7 开放），并结合其 tree/path 证据验证 parent 等于记录的同步基线。
+7. 在持久化终态 accepted 之前，先持久化 commit 证据。
 
-Any mismatch fails closed. Do not commit partial or unexplained changes.
+任何不匹配都必须 fail-closed。不得提交部分或无法解释的变更。
 
-Cross-network synchronization is Git-only. No NFS/SMB/network mount, remote filesystem access, shared working directory, shared Git metadata or shared index is allowed. A passive clone fetches/pulls through Git under an operationally controlled synchronization procedure; it does not mutate the canonical directory or become a second Writer.
+跨网络同步仅使用 Git。禁止 NFS/SMB/网络挂载、远程文件系统访问、共享工作目录、共享 Git 元数据或共享 index。被动 clone 在运维受控的同步流程下通过 Git fetch/pull；它不会修改规范目录，也不会成为第二个 Writer。
 
-Push remains distinct from CUT acceptance under the existing architecture semantics. A transient push failure retains the local commit and does not reverse acceptance. A non-fast-forward push or unexpected remote movement enters remote_diverged: preserve local and remote evidence, stop further writes/commit/push as appropriate, and require explicit reconciliation. V1 does not prescribe automatic merge, rebase, reset, force-push or silent history rewriting.
+根据现有架构语义，Push 与 CUT 接受是不同的。临时 Push 失败会保留本地 commit，不会撤销接受结果。non-fast-forward Push 或意外远端移动会进入 remote_diverged：保留本地和远端证据，适当停止进一步写入/commit/push，并要求明确协调。V1 不规定自动 merge、rebase、reset、force-push 或静默重写历史。
 
-V1 does not provide high-availability durability for an accepted local commit that has not yet reached the Git remote if the sole Writer host is permanently lost. This limitation must be documented operationally; changing acceptance semantics or adding replication-before-acceptance requires a separate Owner decision.
+如果唯一 Writer 主机永久丢失，V1 不为尚未到达 Git remote 的已接受本地 commit 提供高可用持久性。必须在运维文档中记录此限制；改变接受语义或在接受前增加复制，需要单独 Owner 决策。
 
-## 8. CUT lifecycle, acceptance and correction
+## 8. CUT 生命周期、接受与更正
 
-A service request ID is immutable for one service-local CUT consumption. Same ID/same payload returns the existing state; same ID/different payload conflicts.
+服务请求 ID 对一次服务本地 CUT 消费而言不可变。相同 ID/相同载荷返回现有状态；相同 ID/不同载荷产生冲突。
 
-An accepted CUT requires:
-- all intended mutations completed and journaled;
-- manifest finalized;
-- staged tree verified against the journal and manifest;
-- one coherent Git commit created and verified;
-- commit evidence durably recorded;
-- terminal accepted state durably persisted;
-- callback/outbox delivery attempted or queued for retry with the same request identity.
-
-Callback failure does not undo acceptance. A timeout must not create a second logical commit. The exact CUT wire contract remains governed by the Proposed CUT Protocol V1; this document does not freeze routes, schemas or transport.
-
-An accepted CUT is immutable. To correct accepted content, create a new CUT that writes the desired value. Do not discard, revert or rewrite the accepted CUT's history.
-
-If an interrupted non-accepted CUT partially mutated the working tree, reconcile its journaled effects before processing later work. A business discarded outcome is not an undo mechanism. Ambiguous partial state remains recovery_blocked.
-
-For uncommitted speculative edits and any compensating or recovery operation, the pre-image is anchored to the recorded synchronization base, and the journal records which of the two cases applies:
-- target path exists in the synchronization base: the pre-image is that base tree's Git blob for the path. The Writer reads the blob from the base tree, verifies its content digest against the journaled precondition, and only then uses it as the recovery pre-image.
-- target path does not exist in the synchronization base: the absence of the path at the base is the legitimate pre-image. The Writer must not read content from a nonexistent blob and must not treat base absence as a verification failure; recovery verifies that the current state is explained by this CUT's journaled operations on top of that absence.
-
-This definition applies to every operation kind without contradiction: create has a target-path-absence pre-image; replace/edit of a path that exists at the base uses that base blob; delete proves its recorded original content from the base blob before any compensating step. A move has a two-path pre-image and post-image, not merely a source pre-image: at the move's operation boundary the source must exist as the expected regular file with digest-verified content, and the destination must not exist. If the source exists at the synchronization base, its pre-image is the digest-verified base blob; if it was created by an earlier operation in the same CUT, its pre-image is that earlier operation's digest-verified journal post-image. The destination pre-image must be path-absence at the move boundary: if it was absent at the synchronization base, use recorded base-absence; if a prior operation in the same CUT created it, the journal proves it exists and the move must be rejected rather than overwrite it. A destination already present at the synchronization base also makes the move invalid. The move's post-image is the paired state source-absent plus destination-present with the expected content digest. Before recovery, classify only the exact recorded before-pair (source present with expected digest, destination absent) or exact after-pair (source absent, destination present with expected digest); any other pair, including both-present, both-absent, unexpected object type or conflicting destination content, is ambiguous and enters recovery_blocked. Where another operation's precondition refers to content created by an earlier operation of the same CUT, the journal's recorded post-image of that earlier operation is the pre-image source, digest-verified in the same way.
-
-Before any recovery action executes, the Writer must verify that the current state matches the expected pre-image and the operation's recorded recovery preconditions. A current state that does not match the expectation, cannot be proven to match, or is ambiguous enters recovery_blocked. Recovery must never guess, silently overwrite, automatically substitute another version as the pre-image, or rewrite Git history. Do not use an unqualified checkout/reset or infer a pre-image from the current working tree.
-
-Domain authority remains separate:
-- KB independently curates or discards its content under KB rules.
-- PC preserves its protected human decision/publication boundary.
-- ProjC owns Project-scoped technical cognition and its relationships.
-- AI-PM owns CUT dispatch and Task lifecycle, not the service domain decision.
+CUT 要达到 accepted，必须满足：
+- 所有预期变更均已完成并写入 journal；
+- 清单已完成；
+- 暂存树已根据 journal 和清单验证；
+- 已创建并验证一个完整 Git commit；
+- commit 证据已持久化；
+- 终态 accepted 已持久化；
+- 已尝试回调/outbox 投递，或已使用相同请求身份排队等待重试。
+
+回调失败不会撤销接受结果。超时不得创建第二个逻辑 commit。精确 CUT 线路契约仍由 Proposed CUT Protocol V1 约束；本文不冻结路由、schema 或传输方式。
+
+已接受的 CUT 不可变。要更正已接受的内容，应创建新的 CUT 写入期望值。不得丢弃、回滚或重写已接受 CUT 的历史。
+
+如果一个中断且未被接受的 CUT 部分修改了工作树，必须先协调其 journal 记录的影响，再处理后续工作。业务上的 discarded 结果不是撤销机制。部分状态有歧义时仍保持 recovery_blocked。
+
+对于未提交的试探性编辑及任何补偿/恢复操作，前像固定到记录的同步基线，journal 必须记录以下两种情况中的哪一种：
+- 目标路径存在于同步基线中：前像是该基线树中该路径对应的 Git blob。Writer 从基线树读取该 blob，根据 journal 前置条件校验其内容摘要，之后才能将其用作恢复前像。
+- 目标路径不存在于同步基线中：基线中该路径的缺失就是合法前像。Writer 不得读取不存在 blob 的内容，也不得将基线缺失视为校验失败；恢复应验证当前状态能否由该缺失状态叠加本 CUT 已写入 journal 的操作解释。
+
+该定义适用于所有操作类型，不会产生矛盾：create 的前像是目标路径不存在；对基线中已存在路径的 replace/edit 使用该基线 blob；delete 在任何补偿步骤前，必须从基线 blob 证明其记录的原始内容。move 具有双路径前像/后像，而不只是源路径前像：在 move 操作边界，源必须作为预期普通文件存在，且内容摘要已验证；目标必须不存在。如果源存在于同步基线，其前像就是摘要验证过的基线 blob；如果源由同一 CUT 中较早的操作创建，其前像就是该早期操作的、摘要验证过的 journal 后像。move 边界上的目标前像必须是路径缺失：如果它在同步基线中不存在，则使用记录的基线缺失；如果同一 CUT 中先前操作已创建该目标，journal 证明其存在，move 必须拒绝而不是覆盖它。同步基线中已存在的目标也会使 move 无效。move 的后像是源路径缺失、目标路径存在且内容摘要符合预期的成对状态。恢复前只能识别精确记录的前态对（源存在且摘要符合预期，目标不存在）或精确后态对（源不存在，目标存在且摘要符合预期）；任何其他路径对，包括两者同时存在、两者都不存在、意外对象类型或目标内容冲突，都有歧义并进入 recovery_blocked。如果另一个操作的前置条件引用同一 CUT 中较早操作创建的内容，则该早期操作记录的后像是前像来源，并以相同方式验证摘要。
+
+执行任何恢复操作之前，Writer 必须验证当前状态符合预期前像和该操作记录的恢复前置条件。如果当前状态不符合预期、无法证明符合预期或存在歧义，则进入 recovery_blocked。恢复绝不能猜测、静默覆盖、自动用其他版本替代前像或重写 Git 历史。不得使用无条件 checkout/reset，也不得从当前工作树推断前像。
+
+领域权威仍彼此独立：
+- KB 按 KB 规则独立整理或丢弃自己的内容。
+- PC 保留其受保护的人类决策/发布边界。
+- ProjC 拥有 Project 范围的技术认知及其关系。
+- AI-PM 拥有 CUT 分发和 Task 生命周期，而不是服务领域决策。
 
-## 9. Idempotency, divergence and error handling
+## 9. 幂等性、分叉与错误处理
 
-Commit recovery searches branch-reachable history for the exact service request ID, CUT ID and manifest digest, then verifies parent/tree/path evidence:
-- one exact match: recover commit evidence and continue terminal persistence;
-- no match: retry only after verifying current HEAD and exact manifest;
-- multiple/conflicting matches or ambiguous refs: stop for adjudication.
+Commit 恢复会在分支可达历史中搜索精确的服务请求 ID、CUT ID 和清单摘要，然后验证 parent/tree/path 证据：
+- 一个精确匹配：恢复 commit 证据并继续终态持久化；
+- 没有匹配：仅在验证当前 HEAD 和精确清单后重试；
+- 多个/冲突匹配或引用有歧义：停止并等待裁决。
 
-At minimum distinguish:
-- invalid authorization or trusted scope;
-- product Writer already active;
-- local journal unavailable or recovery pending/blocked;
-- operation pre/postcondition ambiguity;
-- unexpected working-tree edit or manifest mismatch;
-- staged digest mismatch;
-- ambiguous commit/ref outcome;
-- callback delivery pending;
-- push failure or remote_diverged;
-- local clone synchronization required.
+至少区分：
+- 授权或可信范围无效；
+- 产品 Writer 已处于活动状态；
+- 本地 journal 不可用或恢复待处理/阻塞；
+- 操作前置/后置条件有歧义；
+- 工作树发生意外编辑或清单不匹配；
+- 暂存摘要不匹配；
+- commit/ref 结果有歧义；
+- 回调投递待处理；
+- Push 失败或 remote_diverged；
+- 本地 clone 需要同步。
 
-No failure path may silently absorb external edits, commit unrelated content, discard accepted history or continue after ambiguous canonical state.
+任何失败路径都不得静默吸收外部编辑、提交无关内容、丢弃已接受历史，或在规范状态有歧义后继续执行。
 
-## 10. Alternatives and trade-offs
+## 10. 替代方案与权衡
 
-**A — One designated sequential Writer per product (recommended V1).** Smallest safe operating model. It avoids distributed coordination and cross-host recovery while retaining trusted context, journaling, exact Git evidence and fail-closed behavior.
+**A — 每个产品一个指定的顺序 Writer（V1 推荐）。** 最小且安全的运行模型。它避免分布式协调和跨主机恢复，同时保留可信上下文、journal、精确 Git 证据和 fail-closed 行为。
 
-**B — Multiple service instances with distributed Writer coordination.** Deferred. Requires distributed ownership, process fencing, journal reachability, failover and Git serialization; not justified by the current operating assumption.
+**B — 多服务实例配合分布式 Writer 协调。** 延期。需要分布式所有权、进程 fencing、journal 可达性、故障切换和 Git 串行化；当前运行假设没有证明其必要性。
 
-**C — Shared runtime/Worker across domains.** Not recommended. It risks merging KB, PC and ProjC domain lifecycle and authority.
+**C — 跨领域共享运行时/Worker。** 不推荐。它可能合并 KB、PC 和 ProjC 的领域生命周期与权威。
 
-V1 selects A as the Owner-confirmed scope direction. B may be reconsidered only through a separately authorized future design. This is not a database or deployment product selection.
+V1 选择 A，作为 Owner 已确认的范围方向。只有通过单独授权的未来设计，才可重新考虑 B。这不是数据库或部署产品选型。
 
-## 11. Open decisions (not frozen)
+## 11. 开放决策（尚未冻结）
 
-1. Exact authentication mechanism and identity claims.
-2. CUT reservation/submission/status/callback routes, schemas and payload limits.
-3. Canonical serialization and digest algorithm/version.
-4. Concrete local durable journal and operational coordination backend; no DB product is selected, and KB must not require PostgreSQL as content authority.
-5. Git library/process choice, isolated-index implementation and supported platform behavior.
-6. Git remote transport/authentication and server-side branch policy.
-7. Commit metadata/trailer syntax and commit identity policy.
-8. Callback/outbox transport and retry policy.
-9. Local journal encryption, access control, compaction and retention.
-10. OS/service-account enforcement that only the Cognition service mutates the canonical directory.
-11. Authorized remote-divergence adjudicator and bounded reconciliation procedure.
-12. Operational backup/restore procedure for the sole Writer host and locally accepted but not-yet-pushed commits.
+1. 精确认证机制和身份声明。
+2. CUT reservation/submission/status/callback 路由、schema 和载荷限制。
+3. 规范序列化和摘要算法/版本。
+4. 具体的本地持久 journal 和运行协调后端；未选择任何 DB 产品，KB 不得要求 PostgreSQL 作为内容权威。
+5. Git 库/进程选择、隔离 index 实现和受支持平台行为。
+6. Git remote 传输/认证及服务端分支策略。
+7. Commit 元数据/trailer 语法和 commit 身份策略。
+8. 回调/outbox 传输和重试策略。
+9. 本地 journal 加密、访问控制、压缩和保留。
+10. 确保只有 Cognition 服务可以修改规范目录的 OS/服务账户强制机制。
+11. 获授权的 remote-divergence 裁决者和有界协调流程。
+12. 唯一 Writer 主机及本地已接受但尚未推送 commits 的运维备份/恢复流程。
 
-No distributed lease/fencing backend, cross-host recovery payload store, multi-writer Git coordinator, database product/schema, API/MCP, deployment or CUT wire contract is selected.
+尚未选择任何分布式租约/fencing 后端、跨主机恢复载荷存储、多 Writer Git 协调器、数据库产品/schema、API/MCP、部署或 CUT 线路契约。
 
-## 12. Required conformance and fault-injection evidence
+## 12. 必需的一致性与故障注入证据
 
-Before implementation authorization, a separate implementation Task must define evidence for:
-1. A second Writer for the same product is not started while the designated Writer is active.
-2. Requests for one product execute sequentially in durable FIFO order.
-3. KB, PC and ProjC directories/repositories remain isolated.
-4. An LLM cannot select an arbitrary root, repository or Project.
-5. Missing operation envelope/CUT identity rejects mutation.
-6. Journal intent is durable before filesystem side effect.
-7. Crash after intent, after mutation and before completion is reconciled by exact pre/postcondition rules.
-8. Ambiguous/torn journal evidence blocks later requests.
-9. Manifest paths exactly match actual and staged Git paths.
-10. Staged content digest mismatch prevents commit.
-11. Pre-existing staged/untracked/unrelated content is not committed.
-12. Accepted CUT A→B followed by corrective CUT B→A preserves both commits.
-13. Commit creation/terminal persistence/outbox retry does not duplicate commits.
-14. Manual or unrelated-process working-tree mutation is detected and not silently absorbed.
-15. Git push failure preserves accepted local commit; non-fast-forward enters remote_diverged without automatic history rewrite.
-16. Cross-network content synchronization uses Git only; no remote filesystem or shared worktree is used.
-17. Passive clones do not acquire write authority for the canonical product directory.
-18. Host loss with an accepted but unpushed local commit is handled according to the documented backup/restore limitation and does not falsely claim HA durability.
-19. A duplicate launch of the product runtime fails to acquire the OS exclusive lock and refuses to write. The Writer holds the lock for its lifetime. Orderly shutdown stops accepting requests, waits for the current operation and its required durable journal completion evidence — an in-flight Git staging/commit step of the current CUT is part of the drain — then releases the lock. After process crash, the OS releases the lock; a replacement acquires it before journal recovery. If lock ownership is unexpectedly lost while the prior process remains alive, it must stop and exit, and recovery waits until process exit, established by positive host-local process-supervision or OS termination evidence (never a timeout) and otherwise blocked for adjudication. No separate shutdown record, finalization guard, Writer generation or completion watermark is required.
-20. A second write-capable Workspace open for the same canonical product directory within one process is rejected by the service layer.
-21. Recovery uses only the allowlisted actions; for a path present at the synchronization base it uses the digest-verified base Git blob as pre-image, and for a path absent at the base it uses recorded base-absence without attempting to read a nonexistent blob; current state is verified against the expected pre-image and journaled recovery preconditions before any recovery action. Move conformance verifies both paths: source-present/expected-digest plus destination-absent is the exact before-state; source-absent plus destination-present/expected-digest is the exact after-state; the destination must be absent at the move boundary and must never be overwritten. A base-existing destination or a destination created earlier in the same CUT rejects the move. Any other source/destination pair enters recovery_blocked. No guessing, silent overwrite, unqualified checkout/reset or unjournaled file mutation is permitted.
-22. Commit recovery locates the accepted commit by its bound service request ID, CUT ID and manifest digest, or fails closed when the identity cannot be found exactly once.
+获得实现授权前，单独的实现 Task 必须定义以下证据：
+1. 指定 Writer 活动期间，不会启动同一产品的第二个 Writer。
+2. 同一产品请求按持久 FIFO 顺序执行。
+3. KB、PC 和 ProjC 目录/仓库保持隔离。
+4. LLM 不能选择任意根目录、仓库或 Project。
+5. 缺失操作信封/CUT 身份时拒绝变更。
+6. Journal 意图在文件系统副作用前持久化。
+7. 意图后、变更后和完成前发生崩溃时，依据精确前/后置条件规则协调恢复。
+8. 有歧义/撕裂的 journal 证据会阻塞后续请求。
+9. 清单路径与实际 Git 路径及暂存 Git 路径完全一致。
+10. 暂存内容摘要不匹配时阻止 commit。
+11. 预先存在的暂存/未跟踪/无关内容不会被提交。
+12. 接受 CUT A→B 后，再通过更正 CUT B→A，两个 commits 都得到保留。
+13. Commit 创建/终态持久化/outbox 重试不会产生重复 commits。
+14. 检测到人工或无关进程修改工作树，且不会静默吸收。
+15. Git push 失败保留已接受的本地 commit；non-fast-forward 进入 remote_diverged，不自动重写历史。
+16. 跨网络内容同步仅使用 Git；不使用远程文件系统或共享 worktree。
+17. 被动 clone 不会获得规范产品目录的写入权。
+18. 对于已接受但尚未推送的本地 commit，在主机丢失时按文档化的备份/恢复限制处理，不得虚假声称具有 HA 持久性。
+19. 产品运行时重复启动时无法取得 OS 独占锁，并拒绝写入。Writer 在整个生命周期内持有锁。有序关闭停止接收请求，等待当前操作及其所需的持久 journal 完成证据——当前 CUT 正在进行的 Git staging/commit 步骤属于 drain——然后释放锁。进程崩溃后 OS 释放锁；替代进程在 journal 恢复前取得锁。如果前一个进程仍在运行时意外失去锁所有权，则必须停止并退出；恢复必须等待进程退出，并通过积极的主机本地进程监督或 OS 终止证据确认（绝不使用超时），否则阻塞等待裁决。不要求独立 shutdown 记录、finalization guard、Writer generation 或 completion watermark。
+20. 同一进程内，服务层拒绝对同一规范产品目录进行第二次可写 Workspace 打开。
+21. 恢复仅使用允许列表中的操作；对同步基线中存在的路径，使用摘要验证过的基线 Git blob 作为前像；对基线中不存在的路径，使用记录的基线缺失，不尝试读取不存在的 blob；执行任何恢复操作前，必须根据预期前像和 journal 恢复前置条件验证当前状态。Move 一致性必须验证两个路径：源存在且摘要符合预期、目标不存在，才是精确前态；源不存在、目标存在且摘要符合预期，才是精确后态；move 边界上目标必须不存在，绝不覆盖目标。基线中已存在的目标或同一 CUT 先前创建的目标都会使 move 被拒绝。任何其他源/目标路径对都进入 recovery_blocked。禁止猜测、静默覆盖、无条件 checkout/reset 或未写入 journal 的文件变更。
+22. Commit 恢复通过绑定的服务请求 ID、CUT ID 和清单摘要定位已接受 commit；如果无法恰好找到一次，则 fail-closed。
 
-These are future conformance requirements. No implementation tests are executed or changed by this documentation task.
+这些是未来的一致性要求。本次文档任务不会执行或修改任何实现测试。
 
-## 13. Historical review traceability
+## 13. 历史评审可追溯性
 
-- V0.1–V0.3 findings and V0.3 independent-review conditions remain historical evidence.
-- V0.4 introduced a multi-host coordination model to address the then-assumed multi-instance topology.
-- On 2026-12-18, the Owner clarified and confirmed that V1 should assume one independent directory per product and should not solve same-product concurrent writers.
-- Consequently V0.4 concerns that exist solely because of distributed multi-writer operation (cross-host fencing, distributed Writer lanes, repository-wide distributed Git lock, cross-host journal reachability/payload reconstruction and cross-host failover) are explicitly deferred, not carried as V1 blockers.
-- V0.4 remains unchanged as a historical candidate and is superseded by this V0.5 candidate for future review.
-- 2026-12-18: Independent design review DEV-REVIEW-068-V0.5-IND completed — PASS WITH CONDITIONS; Owner authorized the fix; conditions C1–C7 applied in place (see §14).
+- V0.1–V0.3 的发现和 V0.3 独立评审条件仍是历史证据。
+- V0.4 引入多主机协调模型，以应对当时假定的多实例拓扑。
+- 2026-12-18，Owner 澄清并确认 V1 应假设每个产品一个独立目录，不应解决同一产品的并发 Writer。
+- 因此，仅由分布式多 Writer 操作引起的 V0.4 事项（跨主机 fencing、分布式 Writer 通道、仓库级分布式 Git 锁、跨主机 journal 可达性/载荷重建和跨主机故障切换）明确延期，不作为 V1 阻塞项。
+- V0.4 保持不变，作为历史候选稿；未来评审由本 V0.5 候选稿取代。
+- 2026-12-18：独立设计评审 DEV-REVIEW-068-V0.5-IND 完成——PASS WITH CONDITIONS；Owner 授权修复；条件 C1–C7 已就地应用（见 §14）。
 
+**2026-12-18 Owner 指示的 R1 简化。** Owner 认为额外的 WriterQuiesced 证明机制相对于 V1 单 Writer 要求过于复杂，因此予以否决。当前 R1 规则有意限制为一个由 OS 管理、在 Writer 整个生命周期内持有的独占锁；有序关闭时停止新请求，drain 当前操作和持久完成证据，然后释放锁；进程崩溃后，OS 释放锁，替代进程在 journal 恢复前取得锁。如果前一个进程仍在运行时意外失去锁所有权，则必须先停止并退出，恢复才能继续。以下机制已从当前契约中移除，不属于 V1 要求：WriterQuiesced、shutdown-finalization guard、Writer-generation terminality、最终 journal/已完成操作序列绑定，以及 completion watermark。R2 move 双路径前态/后态规则保持不变。本决策取代 DEV-TASK-068 §18 quiescence-proof 修订（见下方 §14 记录）及其对应 R1 评审问题；不授权实现。
 
-**2026-12-18 Owner-directed R1 simplification.** The Owner rejected the added WriterQuiesced proof machinery as disproportionate to the V1 single-Writer requirement. The current R1 rule is intentionally limited to one OS-managed exclusive lock held for the Writer process lifetime; orderly shutdown stops new requests, drains the current operation and durable completion evidence, then releases the lock; after a process crash, the OS releases the lock and a replacement acquires it before journal recovery. If lock ownership is unexpectedly lost while the prior process remains alive, it must stop and exit before recovery proceeds. The following mechanisms are removed from the current contract and are not V1 requirements: WriterQuiesced, shutdown-finalization guard, Writer-generation terminality, final journal/completed-operation sequence binding and completion watermark. R2 move two-path before/after-state rules are unchanged. This supersedes the DEV-TASK-068 §18 quiescence-proof amendment (recorded in §14 below) and its corresponding R1 review questions; it does not authorize implementation.
+## 14. 来源与状态
 
-## 14. Provenance and status
+本候选稿基于 V0.4 契约、此前 V0.3 独立评审证据、已验证的 cognition-fs 源码事实，以及 Owner 于 2026-12-18 的范围确认。源码基线仍为 Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a；未修改源码。
 
-This candidate is based on the V0.4 contract, prior V0.3 independent review evidence, verified cognition-fs source facts and the Owner's 2026-12-18 scope confirmation. Source baseline remains Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a; no source changes were made.
+**2026-12-18 评审后修订（条件 C1–C7，Owner 已授权）。** 对 blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` 的独立设计评审 [DEV-REVIEW-068-V0.5-IND](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md) 返回 PASS WITH CONDITIONS，并确认 Owner 的 Single-Product / Single-Directory / Single-Writer 范围已忠实执行，没有分布式残留。以下本地正确性修订已就地应用——均未重新引入分布式机制：由资源强制执行的单 Writer 所有权令牌、重启终止关口和陈旧进程拒绝（§2.1、§6——评审条件 C1 / 发现 V5-01）；每个规范目录在每个进程中恰好一个可写 Workspace 实例（§4——C2 / V5-02）；操作专属幂等谓词和按操作类型进行暂存验证（§6、§7——C3 / V5-03）；commit 元数据绑定服务请求 ID、CUT ID 和清单摘要（§7——C4 / V5-04）；记录同步基线并在 CUT 前检查工作树干净状态（§6/§7——C5 / V5-05）；有界恢复操作允许列表及经摘要验证的同步基线前像规则（§6/§8——C6 / V5-06）；重复操作完整性规则（§6——C7 / V5-07）；§12(19)–(22) 增加一致性要求。本修订使 V0.5 作者自评中“保留一个可写 Workspace”的声明准确（评审发现 V5-02）。本段中的 R1（C1）机制措辞属于历史内容：Owner 指示的 R1 简化（§13）已用当前的进程生命周期 OS 独占锁规则取代它；此处描述的 C2–C7 内容仍然有效。
 
-**2026-12-18 post-review amendment (conditions C1–C7, Owner-authorized).** The independent design review [DEV-REVIEW-068-V0.5-IND](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-independent-review-result-2026-12-18.md) of blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e` returned PASS WITH CONDITIONS and confirmed the Owner Single-Product / Single-Directory / Single-Writer scope is faithfully executed with no distributed residue. The following local-correctness amendments are applied in place — none reintroduces a distributed mechanism: resource-enforced single-Writer ownership token, restart termination gate and stale-process rejection (§2.1, §6 — review condition C1 / finding V5-01); exactly one write-capable Workspace instance per canonical directory per process (§4 — C2 / V5-02); operation-specific idempotency predicates and per-kind staged verification (§6, §7 — C3 / V5-03); commit metadata binding of service request ID, CUT ID and manifest digest (§7 — C4 / V5-04); recorded synchronization base with pre-CUT clean-state check (§6/§7 — C5 / V5-05); bounded recovery action allowlist and digest-verified synchronization-base pre-image rule (§6/§8 — C6 / V5-06); duplicate-operation integrity rule (§6 — C7 / V5-07); conformance additions §12(19)–(22). Status of the V0.5 author self-review's "one write-capable Workspace" retention claim is hereby made accurate by this amendment (review finding V5-02). The R1 (C1) mechanism wording in this paragraph is historical: the Owner-directed R1 simplification (§13) replaced it with the current process-lifetime OS exclusive lock rule; the C2–C7 content described here remains current.
+**2026-12-18 R1/R2 定向修订（Owner 指示；对已应用 C1/C6 修订文本作精确性修复，不改变范围）。** **R1** 细化单 Writer 所有权令牌语义（§2.1、§6、§12(19)）：副作用要求通过封装的所有权控制器原子取得操作范围 guard；每个 guard 在完整副作用边界及所需的即时证据完成期间固定持有真正的 OS 管理句柄；有序关闭时关闭 guard gate，在释放句柄前 drain 正在执行的 guards 和持久完成证据；意外失去所有权时关闭 gate，并在正在执行的结果尚未证明前阻止恢复；替代 Writer 必须证明有序静默完成或前一个进程已独立确认终止，因为仅仅取得一个当前空闲的令牌，既不能证明前一个进程已终止，也不能证明其在途副作用已完成。不得存在检查/使用间隙或提前释放。不得引入跨主机锁、分布式锁、fencing、Writer 选举或自动接管。**R2** 定义两种恢复前像情况，并明确 move 双路径契约（§8、§12(21)）：源必须存在且摘要符合预期；在 move 边界目标必须不存在；基线已存在或同一 CUT 创建的目标都会使 move 被拒绝；恢复只识别精确的源存在/目标不存在前态，或源不存在/目标存在且摘要符合预期的后态；所有其他路径对都阻塞恢复。未改变 Owner 的 V1 范围决策、产品拓扑、CUT Protocol V1 语义或源码基线。本段中的 R1 操作范围 guard 措辞属于历史内容：Owner 指示的 R1 简化（§13）已用当前进程生命周期 OS 独占锁规则取代它；R2 move 双路径内容仍然有效。
 
-**2026-12-18 R1/R2 targeted revision (Owner-directed; precision fixes to the applied C1/C6 amendment text, no scope change).** **R1** refines the single-Writer ownership-token semantics (§2.1, §6, §12(19)): side effects require operation-scoped guards atomically acquired through an encapsulated ownership controller; each guard pins the genuine OS-managed handle through the complete side-effect boundary and required immediate evidence; orderly shutdown closes the guard gate, drains in-flight guards and durable completion evidence before releasing the handle; unexpected loss closes the gate and blocks recovery while an in-flight outcome remains unproven; a replacement Writer must establish orderly quiescence or independently proven prior-process termination, because acquiring a now-free token alone proves neither termination nor completion of in-flight effects. No check/use gap or premature release is permitted. No cross-host lock, distributed lock, fencing, Writer election or automatic takeover is introduced. **R2** defines both recovery pre-image cases and makes move's two-path contract explicit (§8, §12(21)): source must exist with the expected digest, destination must be absent at the move boundary; base-existing or same-CUT-created destinations reject the move; recovery recognizes only exact source-present/destination-absent before-state or source-absent/destination-present expected-digest after-state; all other pairs block recovery. No Owner V1 scope decision, product topology, CUT Protocol V1 semantics or source baseline changed. The R1 operation-scoped-guard wording in this paragraph is historical: the Owner-directed R1 simplification (§13) replaced it with the current process-lifetime OS exclusive lock rule; the R2 move two-path content remains current.
+**2026-12-18 R1 有序静默证明修订（历史内容；已被后续 Owner 指示的简化取代）。** 先前 R1 文本要求替代 Writer 建立可验证的有序静默证明，但没有定义证明内容。本修订定义由控制器生成的 `WriterQuiesced` 终态 journal 记录（§2.1、§6、§12(19)）：只有在 guard gate 永久关闭、所有在途 guards 和副作用能力均已 drain，且所需完成证据已持久化后才能创建；控制器在真正的 OS 句柄仍被持有时，通过仅控制器可用的关闭最终化路径写入；该记录绑定产品/规范目录身份、journal 身份、Writer 实例 generation、最终持久 journal 序列、已完成操作序列和 completion watermark；必须在释放句柄前持久化；替代 Writer 取得 OS 资源后，验证前一个 Writer generation 的完整终态记录，并确认取得资源后没有再归属于该 generation 的记录；只有替代 generation 取得令牌并验证证明后，才允许写入后续 journal 记录。意外失去句柄不能生成此证明；如果此前没有已完成的有效记录，恢复必须要求独立证明前一个进程已终止。§12(19) 增加崩溃边界一致性要求。此修订不改变 Owner V1 范围、拓扑、CUT Protocol V1 语义或源码基线。修复方验证归档于 [DEV-REVIEW-068 V0.5 R1 有序静默证明验证](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-r1-r2-quiescence-proof-verification-2026-12-18.md)；它不是独立评审。
 
-**2026-12-18 R1 orderly-quiescence proof amendment (historical; superseded by the later Owner-directed simplification).** The prior R1 text required a replacement Writer to establish orderly quiescence but did not define a verifiable proof. This amendment defines a controller-generated `WriterQuiesced` terminal journal record (§2.1, §6, §12(19)): it is created only after the guard gate is permanently closed, all in-flight guards and side-effect capabilities have drained, and required completion evidence is durable; the controller writes it through a controller-only shutdown-finalization path while the genuine OS handle is still held; it binds product/canonical-directory identity, journal identity, Writer-instance generation, final durable journal sequence, completed-operation sequence and completion watermark; it must become durable before handle release; a replacement validates the intact terminal record for the prior Writer generation and confirms no later record is attributed to that generation after acquiring the OS resource; subsequent journal records are permitted only under the replacement generation after token acquisition and proof validation. Unexpected handle loss cannot produce this proof; absent a previously completed valid record, recovery requires independently proven prior-process termination. Crash-boundary conformance requirements are added to §12(19). This does not change Owner V1 scope, topology, CUT Protocol V1 semantics or source baseline. Fixer-side verification is archived in [DEV-REVIEW-068 V0.5 R1 orderly-quiescence proof verification](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-r1-r2-quiescence-proof-verification-2026-12-18.md); it is not an independent review.
+**2026-12-18 R1/R2 独立复审（DEV-REVIEW-068-V0.5-R1/R2-IND-RE）——PASS WITH CONDITIONS；已应用精确性修复轮次。** 对精确 blob `9540faf26009915649afd211cd3061dc45baf76d`（HEAD `c0bab94f476ea059d59183973d5abbe8d68caf6b`）的独立复审返回 **PASS WITH CONDITIONS**：Owner 指示的 R1 简化得到忠实执行；R1 生命周期规则可通过真实 OS 原语实现；R2 被正确、完整保留，并与 IV-COG-REWRITE-001 §16.1.2–§16.1.3 一致；没有 BLOCKER，也没有 MAJOR 发现。复审返回三项 MINOR 文档精确性发现，并在本修订中应用：F-1（§14 历史 R1 措辞缺少取代标记）、F-2（§13 悬空的“§18”引用）、F-3（§2.1/§6/§12(19) 意外失锁时的退出证据和 Git drain 措辞）。观察项 O-1（§11 锁原语开放决策）和 O-2（重复的生命周期条目）无需修改，因此未应用。修复轮次仅涉及文档精确性，不改变机制、范围、协议或 Owner 决策；R2 内容不变。包含修复记录和定向复核确认的完整报告：[DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md)。
 
-**2026-12-18 independent R1/R2 re-review (DEV-REVIEW-068-V0.5-R1/R2-IND-RE) — PASS WITH CONDITIONS; precision fix round applied.** An independent re-review of exact blob `9540faf26009915649afd211cd3061dc45baf76d` (HEAD `c0bab94f476ea059d59183973d5abbe8d68caf6b`) returned **PASS WITH CONDITIONS**: the Owner-directed R1 simplification is faithfully executed, the R1 lifecycle rules are achievable with real OS primitives, and R2 is correctly and completely retained and consistent with IV-COG-REWRITE-001 §16.1.2–§16.1.3; no BLOCKER and no MAJOR findings. Three MINOR documentation-precision findings were returned and are applied by this revision: F-1 (§14 historical R1 wording lacked supersession markers), F-2 (§13 dangling "§18" reference), F-3 (§2.1/§6/§12(19) unexpected-loss exit-evidence and Git-drain wording). Observations O-1 (§11 lock-primitive open-decision entry) and O-2 (duplicate lifetime bullet) require no change and were not applied. The fix round is documentation-precision only: no mechanism, scope, protocol or Owner-decision change; R2 content unchanged. Full report including the fix record and targeted re-review confirmation: [DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md).
-
-Status: **OWNER-ACCEPTED DESIGN (2026-12-18)** — independent R1/R2 re-review PASS after all three MINOR findings were resolved and confirmed by targeted re-review. The Owner accepts this V0.5 design baseline. This acceptance does **not** authorize source implementation, database/schema selection, CUT Protocol V1 freeze, API/MCP, deployment, implementation PR, merge or runtime change; those require separately scoped Tasks and explicit authorization.
+状态：**OWNER 已接受的设计（2026-12-18）**——三项 MINOR 发现全部修复并经定向复核确认后，R1/R2 独立复审 PASS。Owner 接受此 V0.5 设计基线。此接受**不**授权源码实现、数据库/schema 选型、冻结 CUT Protocol V1、API/MCP、部署、实现 PR、合并或运行时变更；这些都需要单独定义范围的 Tasks 和明确授权。
