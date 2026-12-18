@@ -243,3 +243,35 @@ A technically preferable idempotency candidate for further design is: an indepen
 5. Register/review any new cross-process contract under `IVP-LMMS-TOKEN-001` before implementation.
 
 **Stop condition:** until these items have evidence and the Owner accepts the resulting design, Phase C remains blocked. This recheck changed documentation only; it did not access a live server, secret store, credential, or production environment and did not authorize implementation.
+
+
+## 17. Test-server deployment capability audit (2026-12-18)
+
+A bounded repository-only read-only audit was performed against the current Idevance/infra main@9289d3dae5a3fca2de4674c4a4985e920da37e10. No host, SSH session, GitLab variable value, secret store, credential, or running service was accessed.
+
+### Repository evidence
+
+- docs-site/runbooks/secret-rotation.md explicitly states that the platform currently has no automatic secret-rotation mechanism; Vault integration and rotation automation are listed as future roadmap items, not available capabilities. This runbook is marked draft / pending review.
+- examples/docker-deploy-full is a Docker Compose deployment unit. Its .env.example carries owner-specific bootstrap-token placeholders, and docker-compose-services.yml injects IAM_DEV_BT / NOTIFICATION_DEV_BT into the respective consumers as SERVICE_BOOTSTRAP_TOKEN. The token-service seed JSON is mounted read-only. This proves the checked-in deployment example uses environment/startup configuration, not a demonstrated live secret watcher or hot-reload channel.
+- config/token-service/README.md describes manual distribution of the one-time rotate response to consumer deployment configuration. It does not describe an automated Secret Manager publisher or process reload agent.
+- .gitlab-ci.yml declares a staging endpoint/host default (STAGING_BASE_URL / STAGING_HOST) but its current workflow is gated by LMMS_CI_ENABLED=true, and the current stage list is cleanup / test / build / e2e / perf with no deploy stage/job. The separate deployment manual still describes an SSH deployment flow; therefore the checked-in deployment documentation and current pipeline are not fully aligned.
+- The checked-in staging defaults identify an environment called staging, but the repository does not establish that this is the specific test server intended for SJA-04 Phase D. No live deployment identity, orchestrator state, secret-manager integration, or actual host configuration was verified.
+
+### Capability verdict
+
+| Capability | Audit result |
+|---|---|
+| Deployment topology | Docker Compose deployment examples are present; actual SJA-04 test-server topology is UNCONFIRMED. |
+| Independent control-plane/workload identity | NOT EVIDENCED in the inspected deployment files; actual external identity provider remains UNVERIFIED. |
+| Approved Secret Manager and owner-scoped policy | NOT EVIDENCED in the inspected deployment files; external service remains UNVERIFIED. |
+| Consumer secret delivery | Example uses owner-specific environment variables plus a read-only seed file; no automatic publisher is evidenced. |
+| Consumer hot reload/adoption | NOT EVIDENCED; current consumer environment configuration is startup-bound. |
+| Automated deployment wiring | Pipeline currently has no deploy stage/job; deployment manual and pipeline references are inconsistent. |
+
+These are repository-evidence findings only. “Not evidenced” must not be generalized into proof that an externally operated host or service does not exist.
+
+### Stop condition / required Owner input
+
+Before a host-specific audit can proceed, identify whether the intended SJA-04 test server is the repository's configured staging environment (STAGING_HOST / STAGING_BASE_URL) or a different host/topology. If it is different, provide only its environment name and the relevant non-secret deployment/configuration repository or path. Do not provide passwords, private keys, tokens, or secret values.
+
+Disposition: M2 remains blocked. The repository examples alone do not provide an independent rotator identity, approved Secret Manager, automated secret delivery, or consumer hot-reload proof. No live host was accessed and no deployment or credential operation was performed.
