@@ -11,6 +11,7 @@ This directory contains approved or proposed detailed design baselines. Each doc
 - [Idevance AI Knowledge and Access Baseline V1](Idevance-AI-知识-与-访问-基线-V1.md) — Team-wide human collaboration and Agent access boundaries.
 - [KB Markdown + Git Storage Topology V1](KB-Markdown-Git-存储-拓扑-V1.md) — proposed KB storage topology.
 - [KB Memory Freshness and Context Assembly V1](KB-记忆-新鲜度-与-上下文-组装-V1.md) — proposed freshness and context assembly model.
+- [Requirement Clarification Convergence and Revision Content Structure Design V1](需求-澄清-收敛-与-修订-内容-结构-设计-V1-2026-12-18.md) — Proposed (DEV-TASK-071); clarification items inside the Requirement, mechanical convergence checks and the Requirement Revision content structure; pending independent review and Owner decisions.
 
 ## Rules
 
