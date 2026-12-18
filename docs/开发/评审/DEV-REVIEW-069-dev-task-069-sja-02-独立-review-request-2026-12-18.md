@@ -12,10 +12,10 @@
 
 | Material | Location | Role |
 |---|---|---|
-| DEV-TASK-069 task contract | `docs/dev/tasks/DEV-TASK-069-sja-02-background-service-jwt-renewal.md` (dev-ai-om `main`) | Governing Task: scope, OD-1…OD-8 decided values (§8), acceptance criteria (§7), authorization boundary (§9) |
+| DEV-TASK-069 task contract | `result/开发/任务/DEV-TASK-069-sja-02-background-service-jwt-renewal.md` (dev-ai-om `main`) | Governing Task: scope, OD-1…OD-8 decided values (§8), acceptance criteria (§7), authorization boundary (§9) |
 | Phase A audit report | `result/DEV-TASK-069/SJA02-PHASE-A-AUDIT-2026-12-18.md` | Establishes the audited facts (C-1…C-11), findings N-1/N-2, harness evidence A1–A9 at `main@e57c3530` |
-| SJA-01 prior spec | `Idevance/infra @ e57c3530` `docs/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` | Prior audit trail: singleflight behaviour that must regress-test clean; 2.0.0 release gate (§4.1) |
-| Design under review | `Idevance/infra @ aea10495` `docs/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` (commit `e3d5cbf2`) | Phase B design the implementation must conform to |
+| SJA-01 prior spec | `Idevance/infra @ e57c3530` `result/superpowers/specs/2026-12-17-service-jwt-singleflight-design.md` | Prior audit trail: singleflight behaviour that must regress-test clean; 2.0.0 release gate (§4.1) |
+| Design under review | `Idevance/infra @ aea10495` `result/superpowers/specs/2026-12-18-service-jwt-background-renewal-design.md` (commit `e3d5cbf2`) | Phase B design the implementation must conform to |
 | Protocol baseline | `Idevance/dev-ai-om` `protocol/IVP-LMMS-TOKEN-001.md` | Wire contract that must remain untouched |
 
 ## 2. Review criteria (verdict per criterion)

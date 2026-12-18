@@ -10,7 +10,7 @@
 - Execution Links: None — not yet dispatched
 - Related Task: [DEV-TASK-027](DEV-TASK-027-domain-object-audit.md)
 - Source baseline: `Idevance/ai-pm@1e85c77d75cf145838f1068f3c1850fe07261f3d`
-- Evidence input: [RUNTIME-02 report](../reports/DEV-TASK-027-RUNTIME-02-mcp-delivery-terminalization-2026-12-09.md), report commit `1364806`
+- Evidence input: [RUNTIME-02 report](../报告/DEV-TASK-027-运行时-02-MCP-交付-终态化-2026-12-09.md), report commit `1364806`
 
 ## 1. Objective
 
@@ -40,7 +40,7 @@ Obtain an independent, evidence-based verdict on the author-executed RUNTIME-02 
 
 ## 5. Deliverables
 
-1. Independent review record under `docs/dev/reviews/`.
+1. Independent review record under `result/开发/评审/`.
 2. A verdict matrix separating static evidence, author-side runtime reproduction and independent reproduction.
 3. Corrections to any overstated claims and a clear READY / NOT READY recommendation for the relevant follow-up slice.
 
