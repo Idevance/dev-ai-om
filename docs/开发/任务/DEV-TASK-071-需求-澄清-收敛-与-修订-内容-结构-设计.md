@@ -88,7 +88,7 @@
 - [ ] A4 — 修订内容结构给出模板，并用一个贯穿示例走通。
 - [ ] A5 — 决策清单列出选项、建议与影响；未决事项与假设显式列出。
 - [ ] A6 — 独立设计评审完成，报告归档至 `result/DEV-TASK-071/`，评审发现已逐条处置。
-- [ ] A7 — Owner 对 OD-01 至 OD-06 逐条裁决，并记录于权威决策位置。
+- [x] A7 — Owner 对 OD-01 至 OD-06 逐条裁决，并记录于权威决策位置。证据：[DEV-决策-009](../决策/DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md)（2026-12-18）。
 - [ ] A8 — 未发生任何实现、协议冻结、Task 激活或对既有设计的修改。
 - [ ] 证据链接到确切的提交或文档。
 - [ ] 残余未知项、局限与后续工作已显式列出。
@@ -104,9 +104,9 @@
 
 ## 9. Authorization boundary
 
-- Authorized actions：在 `Idevance/dev-ai-om` 的 `main` 上创建本 Task 记录、设计候选稿及索引登记，均为文档类提交。
-- Prohibited actions：修改既有决策、计划或标准；任何实现、schema、API、MCP、部署或发布；激活 DEV-TASK-010 或 011；推送到 `origin`，此项需 Owner 另行指示。
-- Authorization source：Owner 在 2026-12-18 的讨论会话中同意起草“澄清收敛机制”与“Requirement 内容结构”两项，并以 Proposed 状态把文档落到 `main`；随后指示先获取最新主线。
+- Authorized actions：在 `Idevance/dev-ai-om` 的 `main` 上创建本 Task 记录、设计候选稿及索引登记；记录 Owner 对候选稿决策清单的裁决；发起并归档独立设计评审；推送到 `origin`。均为文档类操作。
+- Prohibited actions：修改既有决策、计划或标准；任何实现、schema、API、MCP、部署或发布；激活 DEV-TASK-010 或 011。
+- Authorization source：Owner 在 2026-12-18 的讨论会话中同意起草“澄清收敛机制”与“Requirement 内容结构”两项，并以 Proposed 状态把文档落到 `main`；随后指示先获取最新主线；同日答复“确认，按照推荐执行”，确认按建议选项裁决 OD-01 至 OD-06、安排独立设计评审并推送。
 - Stop conditions：需要修改既有决策才能继续；与 DEV-TASK-011 的关系需要裁决；发现与已批准设计冲突。
 
 ## 10. Execution and evidence
@@ -115,12 +115,14 @@
 |---|---|---|---|
 | 2026-12-18 | Project Control Session | 完成既有设计对照，识别出澄清收敛与修订内容结构两项缺口 | 讨论会话记录；源基线 `18552295` |
 | 2026-12-18 | Project Control Session | 交付设计候选稿 V1，状态 Proposed | 见 Execution Links |
+| 2026-12-18 | Idevance Owner | 对 OD-01 至 OD-06 按建议选项作出裁决 | [DEV-决策-009](../决策/DEV-决策-009-需求-澄清-条目-与-修订-内容-结构.md) |
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-18: Created as **In Review / Authorized（仅起草与登记）**。候选稿随本记录一并交付。作者自查认为 A1 至 A5 与 A8 已满足，这不是独立评审的结论；A6、A7 待独立评审与 Owner 裁决。授权来源见 §9。
+- 2026-12-18: Owner 对 OD-01 至 OD-06 按建议选项作出裁决，记录于 DEV-决策-009；A7 满足。Status 与 Authorization 不变，仍为 **In Review / Authorized**。
 
 ## 12. Completion / closure
 
