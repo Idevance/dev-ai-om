@@ -7,7 +7,7 @@
 - Status: REQUEST PACKAGE UPDATED FOR THE AMENDED CANDIDATE — independent re-reviewer not yet assigned
 - Source baseline: Idevance/congition/main@ade66d5584856921bcddedcc451f46615bea211a
 
-> Revision history of the review target since this request was first issued: the first independent review (DEV-REVIEW-068-V0.5-IND, PASS WITH CONDITIONS, blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e`) led to Owner-authorized conditions C1–C7 applied in place (blob `0a93f3803bec864a609d535bc8a840ae593cd6af`) and the C8 architecture-baseline note; the Owner then directed the R1/R2 targeted precision revision (blob `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31`, commit `60f5403`). The next independent review must target the exact current blob and verify the amended sections; the fixer-side amendment/revision verification records are claims to check, not evidence.
+> Revision history of the review target since this request was first issued: the first independent review (DEV-REVIEW-068-V0.5-IND, PASS WITH CONDITIONS, blob `02c2e0b1aa3477edc25506b851b0a841dbaca43e`) led to Owner-authorized conditions C1–C7 applied in place (blob `0a93f3803bec864a609d535bc8a840ae593cd6af`) and the C8 architecture-baseline note; the Owner then directed the R1/R2 targeted precision revision (blob `7e1c50e0ebb5f492ee00f7a584f7dde4ace30a31`, commit `60f5403`); a further Owner-directed follow-up closed the R1 operation-guard/check-use/quiescence gap and R2 move two-path pre-image/post-image gap (current blob `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704`, candidate commit `625b3cfb7ca4e94bbbab82b41f97c9c15b83f77f`). The follow-up fixer-side verification is archived at `result/DEV-TASK-068/DEV-REVIEW-068-V0.5-r1-r2-followup-revision-verification-2026-12-18.md`. The next independent review must target the exact current blob `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704` and verify the amended sections; all fixer-side amendment/revision verification records are claims to check, not independent evidence.
 
 ## 1. Independence and exact-target rule
 
@@ -23,7 +23,8 @@ Follow central Idevance/dev-ai-om/AGENTS.md and Cognition Loading Policy. Read e
 5. Exact source baseline congition@ade66d5584856921bcddedcc451f46615bea211a.
 6. Central Cognition architecture, KB V1, PC V1 candidate, ProjC governance baseline and CUT Protocol V1.
 7. DEV-TASK-068 and the Owner V0.5 scope amendment.
-8. Exact V0.5 candidate and author self-review.
+8. All fixer-side amendment/revision verification records, including the R1/R2 follow-up verification (claims to check, not independent evidence).
+9. Exact V0.5 candidate blob `c6cdd06a4551d3375507cb7cb4fa75bf9b5a5704` and author self-review.
 
 Record exact revisions read. Disclose unavailable evidence and reduce the verdict accordingly.
 
