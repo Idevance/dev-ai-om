@@ -275,7 +275,7 @@ Authorization remains limited to WP-0 analysis/design/documentation in Idevance/
 ## 21. Owner acceptance of V0.5 design — 2026-12-18
 
 - The Owner formally accepts the DEV-TASK-068 WP-0 V0.5 design baseline following the independent R1/R2 review and same-reviewer targeted re-review final verdict **PASS**.
-- Accepted Candidate: [RoomKit Cognition Service Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md). The reviewed pre-acceptance content was blob `1174aba9eee8f4857643a42400b6f8e7bca2f127`; the Owner-acceptance status amendment is recorded in the candidate's current mainline version.
+- Accepted Candidate: [RoomKit Cognition Service Integration Contract Candidate V0.5](../../认知/RoomKit-认知-服务-集成-契约-候选-V0.5.md). The reviewed pre-acceptance content was blob `1174aba9eee8f4857643a42400b6f8e7bca2f127`; the Owner-acceptance status amendment is recorded at candidate blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`.
 - Independent review evidence: [DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18](../../../result/DEV-TASK-068/DEV-REVIEW-068-V0.5-R1-R2-INDEPENDENT-REVIEW-2026-12-18.md), including Part B initial findings, Part C minimal fixes and Part D same-reviewer targeted re-review.
 - The three MINOR findings F-1/F-2/F-3 are resolved; O-1/O-2 remain non-blocking observations and were intentionally not converted into additional requirements.
 - **Task status: Accepted.** This records acceptance of the WP-0 design deliverable; it does not mark the Task Completed.
