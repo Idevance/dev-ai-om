@@ -4,7 +4,7 @@
 - Goal: `DEV-GOAL-001`
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W1；决策 D1（接 LMMS 登录，Owner 2026-12-19 采纳）
 - Type: IMPLEMENTATION + OPERATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（增量 1）
+- Status: **In Progress**（增量 1 交付完成：方案经独立评审闭环 DEV-REVIEW-076 最终 PASS @ blob `5b55f649`；待 Owner 确认方案与 §14.3 决定项；增量 2–4 未授权）
 - Authorization: **Authorized —— 仅增量 1**（Owner 2026-12-19「ok。同意」）。增量 2–4 仍为 Not Authorized；在 10.1.1.20 上的任何操作需 Owner 单独明确授权；PR 合并需 Owner 批准
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
@@ -91,4 +91,5 @@
 - 2026-12-19: Owner「ok。同意」——增量 1 激活。执行安排：起草会话对 ai-pm 仓库没有写入权限，部署方案与配置样例的草案先落在 `result/DEV-TASK-082/`，再提交进 ai-pm 仓库 `infrastructure/`；提交进 ai-pm 需 Owner 指定执行方或授予写入权限。增量 2–4 未授权。
 - 2026-12-19: 增量 1 候选稿建立并归档：[1.0-alpha-单机部署方案-草案-V1](../../../result/DEV-TASK-082/1.0-alpha-单机部署方案-草案-V1.md)（Draft，blob `aee56414`）与 [deploy-alpha/](../../../result/DEV-TASK-082/README.md) 六个资产文件。基线 ai-pm `ccd0fba8`、ai-pm-frontend `4712ff2`、infra `f7343c54`。起草者为控制会话委派的起草智能体；协调会话抽查通过（JWKS 默认值、`start.sh` 失效点行号、sem/artifact-service 为 public）。关键结论：registry 预构建 LMMS 镜像不可追溯，按 A-4 应从 infra `f7343c54` 构建；容器构建当前不需要 GitHub 凭据。
 - 2026-12-19: 发出独立评审请求 [DEV-REVIEW-076](../评审/DEV-REVIEW-076-单机部署方案-独立-评审-请求-2026-12-19.md)（目标为方案 blob `aee56414` 及 deploy-alpha 资产）。
-- 2026-12-19: 第一轮评审返回：**PASS WITH CONDITIONS**（P2 两条——F-01 镜像钉版依赖未实测的 compose env-file 优先级、F-02 头部链接层级；P3 五条；无 P1；事实底座经独立复核成立，含 git 层面核实基线出入；[报告](../../../result/DEV-TASK-082/DEV-REVIEW-076-独立-评审-结果-2026-12-19.md)）。作者侧已修订全部七条（`config | grep 'image:'` 钉版断言与未实测补录、头部链接、回滚卷清单补 `token-keys`、env 入库防线、§8 装配步骤与显式等待循环、SWAGGER 关闭途径更正、行号附注），修订后 blob `2fe893e6`，待同评审者定向复核。评审闭环并经 Owner 确认 §14.3 决定项后，方可为增量 2（预检）与 deploy-alpha 进 ai-pm 准备分派材料。
+- 2026-12-19: 第一轮评审返回：**PASS WITH CONDITIONS**（P2 两条——F-01 镜像钉版依赖未实测的 compose env-file 优先级、F-02 头部链接层级；P3 五条；无 P1；事实底座经独立复核成立，含 git 层面核实基线出入；[报告](../../../result/DEV-TASK-082/DEV-REVIEW-076-独立-评审-结果-2026-12-19.md)）。作者侧已修订全部七条（`config | grep 'image:'` 钉版断言与未实测补录、头部链接、回滚卷清单补 `token-keys`、env 入库防线、§8 装配步骤与显式等待循环、SWAGGER 关闭途径更正、行号附注），修订后 blob `2fe893e6`。
+- 2026-12-19: 同评审者定向复核（blob `2fe893e6`）：F-01/F-02 **CLOSED**；残留三条 P3（README 卷清单、失效引用）与 NEW-1（`!override` 误用提示）经处置（blob `5b55f649`）后同评审者单点确认 **全部 CLOSED**——**DEV-REVIEW-076 评审闭环，方案最终 PASS**（[定向复核](../../../result/DEV-TASK-082/DEV-REVIEW-076-定向-复核-结果-2026-12-19.md)、[单点确认](../../../result/DEV-TASK-082/DEV-REVIEW-076-单点-确认-结果-2026-12-19.md)）。**增量 1 交付完成，下一步在 Owner**：确认方案并裁决 §14.3 的 8 项（关键 4 项：LMMS 镜像来源、rabbitmq 附带、端口终值、首管理员）；确认后 deploy-alpha 进 ai-pm 的 PR 与增量 2（预检，需主机操作授权）才可启动。
