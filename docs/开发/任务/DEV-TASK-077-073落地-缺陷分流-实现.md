@@ -50,4 +50,4 @@
   - **增量 3（`34e3460f`）**：REST `pm_defect_triage.rs`（引用 GET/POST、判定 GET/POST、材料 GET，全部 §26 项目可见性）+ resolve 路由 closure_evidence query 参数（空 body 调用方不受影响）+ e2e 1/1。
   - **实现设计决策（如实记录）**：载体=Issue（OD-01 甲；评审发现/运行失败载体不在本任务范围）；OD-05 挂 resolved（cancelled 沿用既有 reason 机制，非缺陷关闭的对照依据在判定记录出处内）；C3 系统不校验确认人身份，由既有流程授权面承载；返工重派机制不在范围（§8 声明，实现偏离路由依赖 DEV-TASK-027-后续-05 激活）。
   - **测试证据（本地，DATABASE_URL=aipm@16433）**：pm-application 738/0（缺陷分流集成 5 例）；pm-api 231 过/2 败（org_model_phase1 两例基线既有）；REST e2e 1/1；rustfmt 按 CI 门禁口径（edition 2021 + base..head 全量 changed 清单）GATE-CLEAN。
-  - **CI**：PR #70 首轮即全绿——run  @ （12 job：Linux 4 shard、windows-mirror-lock、registry portability、doctests 全过；fmt 门禁纪律按 076 教训执行，零红轮）。待 Owner 验收合并。
+  - **CI**：PR #70 首轮即全绿——run `50430618770` @ `34e3460f`（12 job：Linux 4 shard、windows-mirror-lock、registry portability、doctests 全过；fmt 门禁纪律按 076 教训执行，零红轮）。待 Owner 验收合并。
