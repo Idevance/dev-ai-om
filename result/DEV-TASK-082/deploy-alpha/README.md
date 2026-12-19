@@ -104,7 +104,8 @@ A=/opt/idevance-alpha
 docker network create superpowers
 
 # 1) LMMS：先中间件，再 token-service，最后 iam-service 与 api-gateway；每步等健康后再进行下一步
-#    （等待循环与每步的判据见方案文档 §8.3；容器名形如 superpowers-full-postgres-1）
+#    （等待循环与每步的判据见方案文档 §8 第 3–6 步：显式 `until docker inspect … = healthy` 循环；
+#      容器名形如 superpowers-full-postgres-1，以 docker compose ps 实际输出为准）
 cd "$A/lmms"
 LM="docker compose -p superpowers-full --env-file .env --env-file .image.env --env-file $A/ai-pm/alpha.env \
   -f docker-compose-infra.yml -f docker-compose-services.yml -f docker-compose-services.prod.yml \
@@ -148,7 +149,7 @@ cd /opt/idevance-alpha/lmms   && docker compose -p superpowers-full --env-file .
   -f docker-compose-infra.yml -f docker-compose-services.yml -f docker-compose-services.prod.yml -f $A/ai-pm/lmms-overlay.yml down
 ```
 
-`down` 保留命名卷（ai-pm 的 `ai-pm-alpha_aipm_knowledge`；LMMS 的 `superpowers_postgres_data`、`superpowers_redis_data`）。删除卷须另行确认，不在本草案授权范围内。不要在 10.1.1.20 上运行 ai-pm 仓库的 `infrastructure/scripts/deploy-remote.sh`：它会自行安装软件包并执行 `docker image prune -f`，会波及本任务之外的主机资源（`deploy-remote.sh:38-60,323-324`）。
+`down` 保留命名卷（ai-pm 的 `ai-pm-alpha_aipm_knowledge`；LMMS 的 `superpowers_postgres_data`、`superpowers_redis_data`、`superpowers_token-keys`——token-service 的 JWT 签发密钥卷，删除会使已签发令牌全部失效并强制重新播种）。删除卷须另行确认，不在本草案授权范围内。不要在 10.1.1.20 上运行 ai-pm 仓库的 `infrastructure/scripts/deploy-remote.sh`：它会自行安装软件包并执行 `docker image prune -f`，会波及本任务之外的主机资源（`deploy-remote.sh:38-60,323-324`）。
 
 ## 9. 尚未评审与尚未核实的事项
 
