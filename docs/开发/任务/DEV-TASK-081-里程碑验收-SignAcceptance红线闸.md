@@ -6,7 +6,7 @@
 - Status: **In Progress**（增量 1/3 已合并 master `882e28c7`，Owner“合并”知情批准；增量 2/3 待实现——SignAcceptance 单事务红线扩展为红线级手术，单独提交全量回归）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 增量 1 已合并——ai-pm master squash `882e28c7`（[PR #73](https://github.com/Idevance/ai-pm/pull/73)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7861627789](https://github.com/Idevance/ai-pm/pull/73#issuecomment-7861627789)）；分支提交 `d51a0cca` 系列（实现+fmt），CI Tiered run 50448291485 全绿 @ `1eef59e6`；增量 2/3 后续 PR 登记
+- Execution Links: 增量 1 已合并——ai-pm master squash `882e28c7`（[PR #73](https://github.com/Idevance/ai-pm/pull/73)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7861627789](https://github.com/Idevance/ai-pm/pull/73#issuecomment-7861627789)）；分支提交 `a347e254`（实现）+ `1eef59e6`（fmt），CI Tiered run 50448291485 全绿 @ `1eef59e6`；增量 2/3 后续 PR 登记
 - Related design: [DEV-计划-005 v0.5](../../开发/计划/DEV-计划-005-工作包-应用-服务-契约-v0.5.md) §6.3（受保护操作单事务契约）、§6.4（Owner 确认规则，DEV-决策-003 §27）；[DEV-计划-006 v0.2](../../开发/计划/DEV-计划-006-工作包-证据-结果-物理-模型-v0.2.md) §8（验收证据类型化信封、可引用 WP 评估）；表基线 0071（里程碑验收四表 + 聚合指针）
 - Source baseline: `Idevance/ai-pm` `origin/master` `85b77149`（080 合并后）
 
