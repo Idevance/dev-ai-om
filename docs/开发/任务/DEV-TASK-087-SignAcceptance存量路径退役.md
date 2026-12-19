@@ -6,7 +6,7 @@
 - Status: **In Progress**（实现授权：Owner 2026-12-19 “go”按推荐顺序继续；**合并须 Owner 明确批准**——红线执行器改动）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/sign-acceptance-retire-legacy`（基线 ai-pm master `54d55c00`）；PR 开后登记
+- Execution Links: [ai-pm PR #78](https://github.com/Idevance/ai-pm/pull/78)——分支 `feat/sign-acceptance-retire-legacy`（基线 ai-pm master `54d55c00`），提交 `e5dcece1`；CI 见 §7
 - Related design: DEV-计划-005 v0.5 §6.3/§6.4；DEV-计划-006 §8；DEV-TASK-081 增量 2 记录（存量路径退役条件）
 - Source baseline: `Idevance/ai-pm` `origin/master` `54d55c00`（086 合并后）
 
@@ -42,3 +42,4 @@
 ## 7. Status log
 
 - 2026-12-19: Created as **In Progress**（增量池 #2，Owner “go”）。
+- 2026-12-19: 实现完成（提交 `e5dcece1`）：`acceptance_revision_id: Uuid` 必填（去 Option）+ executor 删除 legacy 翻转分支；全部构造点适配——AI 提案路径（fake_model/self_review/policy_engine 测试）占位 nil id（提案被红线拦/执行被拒，语义正确）；人类执行路径（command_executor 红线测试）夹具补基线提议/批准 + 证据；FakeModel e2e/supervision 的 `seed_world` 播种固定 id（44444444-4444-4444-8444-444444444444）approved 基线（零判据→证据覆盖平凡满足）并指向；`milestone_acceptance_signing.rs` 存量测试删除。**注：新增“退役后无基线引用直接拒绝”断言与删除存量测试等价，未单列。**测试 pm-domain 94/0 + pm-application 750/0 + pm-ai 182/0 + workspace clippy 0 错（分支树）；pm-api org_model_phase1 两例为已归档基线既有失败（074 起复证，Linux CI 通过，Windows 本地环境差异）。rustfmt GATE-CLEAN。PR #78 开。
