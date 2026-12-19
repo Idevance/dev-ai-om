@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-081`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（增量 1/3 已合并 master `882e28c7`；增量 2/3 实现完成待 CI/Owner 批准合并——见 §7）
+- Status: **In Progress**（增量 2/3 已合并 master `8f1201f6`，Owner 2026-12-19 答复“批准”；仅剩增量 3：reopen/reaccept + REST 全量 + e2e）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 增量 1 已合并——ai-pm master squash `882e28c7`（[PR #73](https://github.com/Idevance/ai-pm/pull/73)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7861627789](https://github.com/Idevance/ai-pm/pull/73#issuecomment-7861627789)）；分支提交 `a347e254`（实现）+ `1eef59e6`（fmt），CI Tiered run 50448291485 全绿 @ `1eef59e6`。增量 2：[PR #74](https://github.com/Idevance/ai-pm/pull/74)——分支 `feat/milestone-acceptance-081-inc2`（提交 `7c531edd` 实现 + `ce47b894` fmt），CI 双 run（Tiered 50461046267 + PA-07 50461046268）盯守中
+- Execution Links: 增量 1 已合并——ai-pm master squash `882e28c7`（[PR #73](https://github.com/Idevance/ai-pm/pull/73)，Closed 非 Merged；溯源评论 [7861627789](https://github.com/Idevance/ai-pm/pull/73#issuecomment-7861627789)）；增量 2 已合并——master squash `8f1201f6`（[PR #74](https://github.com/Idevance/ai-pm/pull/74)，Closed 非 Merged；溯源评论 [7863691886](https://github.com/Idevance/ai-pm/pull/74#issuecomment-7863691886)）；分支提交 `7c531edd`（实现）+ `ce47b894`（fmt）+ `967c7661`（pm-domain 测试构造点修复），CI Tiered run 50462593660 + PA-07 50462593595 全绿 @ `967c7661`；增量 3 后续 PR 登记
 - Related design: [DEV-计划-005 v0.5](../../开发/计划/DEV-计划-005-工作包-应用-服务-契约-v0.5.md) §6.3（受保护操作单事务契约）、§6.4（Owner 确认规则，DEV-决策-003 §27）；[DEV-计划-006 v0.2](../../开发/计划/DEV-计划-006-工作包-证据-结果-物理-模型-v0.2.md) §8（验收证据类型化信封、可引用 WP 评估）；表基线 0071（里程碑验收四表 + 聚合指针）
 - Source baseline: `Idevance/ai-pm` `origin/master` `85b77149`（080 合并后）
 
@@ -47,3 +47,4 @@
 - 2026-12-19: Created as **In Progress**。080 合并后按推荐顺序第 2 项。现状调查：`sign_acceptance` 命令已存在（executor.rs，行锁+revision guard+状态翻转+审计，无补偿）；0071 四表 + 聚合指针无服务；DEV-计划-005 §6.3/§6.4 为命令契约权威。
 - 2026-12-19: 增量 1 完成并经 Owner 知情批准合并（Owner 在“增量 1/3、增量 2/3 未实现”的明确说明下答复“合并”）：基线提议（人类门、修订号自增、判据冻结、content_hash 锚定、空/重/越界拒绝）+ 批准（哈希乐观核验 Conflict、指针同事务、幂等）+ 列表 + REST 三路由；现有 sign_acceptance 命令未改动。pm-application 747/0（新集成：提议/哈希不符/批准+指针/幂等/迁移/空判据）；rustfmt GATE-CLEAN；跨 crate 编译过。部分交付如实记录：A1 ✓；A2–A4（单事务验收、reopen/reaccept）待增量 2/3。
 - 2026-12-19: **增量 2 完成并经过程偏差与纠正（如实记录）**：实现 = 迁移 0074（证据补 criterion_key 判据映射列、验收记录补 command_payload_hash 幂等绑定列）+ `ProjectCommand::SignAcceptance` 载荷扩展（serde 默认兼容：acceptance_revision_id / evidence 类型化信封含判据键 / decision_reason）+ `sign_acceptance` 单事务重写（幂等查询**先于** revision 校验，载荷一致返回原结果、不符拒绝；基线必须 approved 且为当前指针；必需判据证据全覆盖；验收记录 RETURNING id + 证据 + 状态翻转 + 审计同事务；`None` 存量路径保持仅翻转，既有流程行为不变）。跨 crate 构造点（pm-ai fake_model/self_review、policy_engine/command_executor 测试）补默认字段——存量路径 None，行为不变。测试：新文件 `milestone_acceptance_signing.rs` 2 例（全流程+幂等+载荷不符+证据缺口+新基线再验收；存量路径不变）；pm-application 749/0；pm-ai 182/0；pm-api 231 过/2 败基线。**过程偏差**：本地停在 master 上提交并误推送 `ce47b894` 到 origin/master（绕过 CI 与合并批准）——立即 force-push 恢复 master 至 `85b77149`，提交移入分支 `feat/milestone-acceptance-081-inc2` 走 PR #74 + CI。教训：分支删除后必须显式切回非 master 工作分支再提交。A2/A3 候选满足，待 CI + Owner 批准合并后勾选。
+- 2026-12-19: Owner 答复 **“批准”** → CI 双 run 首轮全绿（Tiered run `50462593660` + PA-07 `50462593595` @ `967c7661`，零红轮）→ 本地 squash 合并入 master **`8f1201f6`**（squash 树与 CI 绿 head 逐字节一致后推送）；分支删本地+远端；PR #74 关闭（Closed 非 Merged）+ 溯源评论。验收勾选：A2 ✓（单事务验收：幂等重放先于 revision 校验、载荷哈希绑定、验收记录+证据+状态翻转+审计同事务——集成测试全覆盖）；A3 ✓（基线 approved+当前指针、必需判据证据全覆盖，0074 判据映射列承载）。→ 仅剩 A4/A6 相关的增量 3（reopen/reaccept + REST 全量 + e2e）。
