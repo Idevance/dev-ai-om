@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-081`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（实现授权：Owner 2026-12-19 “按照你的推荐继续把” + “go” 按推荐顺序继续；**合并须 Owner 明确批准**——SignAcceptance 是红线级动作）
+- Status: **In Progress**（增量 1/3 已合并 master `882e28c7`，Owner“合并”知情批准；增量 2/3 待实现——SignAcceptance 单事务红线扩展为红线级手术，单独提交全量回归）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/milestone-acceptance-081`（基线 ai-pm master `85b77149`）；PR 开后登记
+- Execution Links: 增量 1 已合并——ai-pm master squash `882e28c7`（[PR #73](https://github.com/Idevance/ai-pm/pull/73)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7861627789](https://github.com/Idevance/ai-pm/pull/73#issuecomment-7861627789)）；分支提交 `d51a0cca` 系列（实现+fmt），CI Tiered run 50448291485 全绿 @ `1eef59e6`；增量 2/3 后续 PR 登记
 - Related design: [DEV-计划-005 v0.5](../../开发/计划/DEV-计划-005-工作包-应用-服务-契约-v0.5.md) §6.3（受保护操作单事务契约）、§6.4（Owner 确认规则，DEV-决策-003 §27）；[DEV-计划-006 v0.2](../../开发/计划/DEV-计划-006-工作包-证据-结果-物理-模型-v0.2.md) §8（验收证据类型化信封、可引用 WP 评估）；表基线 0071（里程碑验收四表 + 聚合指针）
 - Source baseline: `Idevance/ai-pm` `origin/master` `85b77149`（080 合并后）
 
@@ -45,3 +45,4 @@
 ## 7. Status log
 
 - 2026-12-19: Created as **In Progress**。080 合并后按推荐顺序第 2 项。现状调查：`sign_acceptance` 命令已存在（executor.rs，行锁+revision guard+状态翻转+审计，无补偿）；0071 四表 + 聚合指针无服务；DEV-计划-005 §6.3/§6.4 为命令契约权威。
+- 2026-12-19: 增量 1 完成并经 Owner 知情批准合并（Owner 在“增量 1/3、增量 2/3 未实现”的明确说明下答复“合并”）：基线提议（人类门、修订号自增、判据冻结、content_hash 锚定、空/重/越界拒绝）+ 批准（哈希乐观核验 Conflict、指针同事务、幂等）+ 列表 + REST 三路由；现有 sign_acceptance 命令未改动。pm-application 747/0（新集成：提议/哈希不符/批准+指针/幂等/迁移/空判据）；rustfmt GATE-CLEAN；跨 crate 编译过。部分交付如实记录：A1 ✓；A2–A4（单事务验收、reopen/reaccept）待增量 2/3。
