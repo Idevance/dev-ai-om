@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-077`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
-- Status: **In Review**（实现完成，PR ai-pm#70 待 CI/Owner 验收合并）
+- Status: **Completed**（已合并 master `495681f4`，Owner 2026-12-19 答复"go"）
 - Authorization: **Authorized** — Owner"按推荐执行"（DEV-决策-011）；候选稿验收以 DEV-REVIEW-073 结论为前提
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: [ai-pm PR #70](https://github.com/Idevance/ai-pm/pull/70)（分支 `feat/defect-triage-077`，基线 master `345ba323`）；提交 `43386015`（增量 1）/ `e1ee46c3`+`0aff5b11`+`69b1b6b4`（增量 2）/ `34e3460f`（增量 3）
+- Execution Links: ai-pm master squash `495681f4`（[PR #70](https://github.com/Idevance/ai-pm/pull/70)，Closed 非 Merged：gh PAT 无合并权限，本地 squash + SSH 推送；分支已删；溯源评论 [7860164110](https://github.com/Idevance/ai-pm/pull/70#issuecomment-7860164110)）；分支提交 `43386015` / `e1ee46c3`+`0aff5b11`+`69b1b6b4` / `34e3460f`
 - Related design: [缺陷分流设计 V1](../../设计/缺陷分流-设计-V1-2026-12-18.md)（blob `4921fc23` 打磨版，评审三轮最终 PASS，Owner 已验收）；DEV-决策-011
 - Source baseline: `Idevance/ai-pm` `origin/master` `345ba323`（076 squash 合并后）
 
@@ -50,4 +50,5 @@
   - **增量 3（`34e3460f`）**：REST `pm_defect_triage.rs`（引用 GET/POST、判定 GET/POST、材料 GET，全部 §26 项目可见性）+ resolve 路由 closure_evidence query 参数（空 body 调用方不受影响）+ e2e 1/1。
   - **实现设计决策（如实记录）**：载体=Issue（OD-01 甲；评审发现/运行失败载体不在本任务范围）；OD-05 挂 resolved（cancelled 沿用既有 reason 机制，非缺陷关闭的对照依据在判定记录出处内）；C3 系统不校验确认人身份，由既有流程授权面承载；返工重派机制不在范围（§8 声明，实现偏离路由依赖 DEV-TASK-027-后续-05 激活）。
   - **测试证据（本地，DATABASE_URL=aipm@16433）**：pm-application 738/0（缺陷分流集成 5 例）；pm-api 231 过/2 败（org_model_phase1 两例基线既有）；REST e2e 1/1；rustfmt 按 CI 门禁口径（edition 2021 + base..head 全量 changed 清单）GATE-CLEAN。
-  - **CI**：PR #70 首轮即全绿——run `50430618770` @ `34e3460f`（12 job：Linux 4 shard、windows-mirror-lock、registry portability、doctests 全过；fmt 门禁纪律按 076 教训执行，零红轮）。待 Owner 验收合并。
+  - **CI**：PR #70 首轮即全绿——run `50430618770` @ `34e3460f`（12 job：Linux 4 shard、windows-mirror-lock、registry portability、doctests 全过；fmt 门禁纪律按 076 教训执行，零红轮）。零红轮）。
+- 2026-12-19: Owner 对"CI 绿待验收合并"答复 **"go"** → 本地 squash 合并入 master **`495681f4`**（squash 树与 CI 绿 head `34e3460f` 逐字节一致后推送）；分支删本地+远端；PR #70 关闭（Closed 非 Merged）+ 溯源评论。A4 独立评审经 Owner 以直接合并决定取代（同 074–076 型，如实记录）。→ **Completed**。验收核对：A1 ✓（defect_ref 五类引用钉住确切修订；无引用缺陷经 unref_kind 显式登记，P6 拦静默）；A2 ✓（判定记录含 C1–C3 出处+判定+路由+判定人；OD-05 关闭回填挂 transition_issue resolved 同事务）；A3 ✓（738/0 + 231 过/2 败基线既有 + REST e2e 1/1；记录追加不改写 P5 由不可变更新路径承载）；A4 ✓（Owner 直接决定取代）。
