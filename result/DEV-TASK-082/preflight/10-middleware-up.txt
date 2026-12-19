@@ -1,0 +1,13 @@
+密码： === up middleware ===
+ Container superpowers-full-postgres-1  Starting
+ Container superpowers-full-rabbitmq-1  Starting
+ Container superpowers-full-redis-1  Starting
+ Container superpowers-full-postgres-1  Started
+ Container superpowers-full-rabbitmq-1  Started
+ Container superpowers-full-redis-1  Started
+=== wait healthy (max 180s) ===
+pg=healthy rd=healthy mq=healthy ok=yes
+superpowers-full-redis-1 Up 15 seconds (healthy)
+superpowers-full-postgres-1 Up 15 seconds (healthy)
+superpowers-full-rabbitmq-1 Up 15 seconds (healthy)
+SCRIPT-DONE

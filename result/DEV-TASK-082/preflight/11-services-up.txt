@@ -1,0 +1,16 @@
+密码： === up token-service ===
+ Container superpowers-full-token-service-1  Created
+ Container superpowers-full-token-service-1  Starting
+ Container superpowers-full-token-service-1  Started
+=== wait token-service (max 90s, start_period 60s) ===
+token=healthy ok=yes
+=== up iam + api-gateway + iam-outbox-publisher ===
+ Container superpowers-full-iam-outbox-publisher-1  Started
+ Container superpowers-full-token-service-1  Healthy
+ Container superpowers-full-api-gateway-1  Starting
+ Container superpowers-full-api-gateway-1  Started
+=== wait (max 90s) ===
+iam=healthy gw=healthy outbox=running
+=== host health via gateway:3000 ===
+gateway-health HTTP 200
+SCRIPT-DONE

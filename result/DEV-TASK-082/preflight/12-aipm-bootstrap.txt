@@ -1,0 +1,32 @@
+密码： === setup-status ===
+HTTP 200 {"setup_required":true,"user_count":0}
+=== register first user ===
+REG-FAIL 422 Failed to deserialize the JSON body into the target type: missing field `username` at line 1 column 73
+=== fill admin pair ===
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(open('/tmp/first-admin-creds.txt'))
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/first-admin-creds.txt'
+subject=
+NO-SUBJECT-EXTRACTED
+=== up pm-api ===
+ Container ai-pm-alpha-pm-api-1  Created
+ Container ai-pm-alpha-pm-api-1  Starting
+ Container ai-pm-alpha-pm-api-1  Started
+=== wait pm-api (max 120s; migrations + jwks first pull) ===
+pm-api=healthy
+=== pm health via gateway ===
+PM-HEALTH HTTP 200 {"service":"pm-api","status":"ok"}
+=== up workers + frontend ===
+ Container ai-pm-alpha-ai-pm-worker-1  Starting
+ Container ai-pm-alpha-ai-pm-frontend-1  Started
+ Container ai-pm-alpha-pm-worker-1  Started
+ Container ai-pm-alpha-ai-pm-worker-1  Started
+ai-pm-alpha-ai-pm-worker-1 Up 5 seconds
+ai-pm-alpha-pm-worker-1 Up 5 seconds
+ai-pm-alpha-ai-pm-frontend-1 Up 5 seconds (health: starting)
+ai-pm-alpha-pm-api-1 Up 15 seconds (healthy)
+=== frontend probe ===
+FRONTEND HTTP 200 3262 bytes
+SCRIPT-DONE

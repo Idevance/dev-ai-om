@@ -1,0 +1,17 @@
+密码： === setup-status ===
+HTTP 200 {"setup_required":true,"user_count":0}
+=== register first user ===
+REG-HTTP 201
+REG-BODY: {"id":"Gs4ChSGACOE-hV2z_TsKt","username":"admin","email":"admin@idevance.local","phone":null,"nickname":"Idevance Owner","avatar":null,"status":"active","email_verified":false,"phone_verified":false,"last_login_at":null,"last_login_ip":null,"created_at":"2026-12-19T16:58:59.823877Z","updated_at":"2026-12-19T16:58:59.823877Z"}
+=== fill admin pair ===
+subject=Gs4ChSGACOE-hV2z_TsKt
+AI_PM_FIRST_ADMIN_TENANT=<set>
+AI_PM_FIRST_ADMIN_SUBJECT=<set>
+=== recreate pm-api (env changed) ===
+ Container ai-pm-alpha-pm-api-1  Recreated
+ Container ai-pm-alpha-pm-api-1  Starting
+ Container ai-pm-alpha-pm-api-1  Started
+pm-api=healthy
+=== pm health via gateway ===
+PM-HEALTH HTTP 200 {"service":"pm-api","status":"ok"}
+SCRIPT-DONE
