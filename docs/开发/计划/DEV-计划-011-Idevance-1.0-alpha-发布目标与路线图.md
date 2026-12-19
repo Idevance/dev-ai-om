@@ -68,9 +68,9 @@ Owner 追加纳入（2026-12-19，原话「这个也纳入。已经做个多次�
 
 | 编号 | 候选工作项 | 目标与交付物 | 验收要点 | 依赖 | 所属仓库 | 规模（判断） |
 |---|---|---|---|---|---|---|
-| W1 | 1.0 alpha 单机部署方案与首次部署 | 一份最小编排与部署说明；在 10.1.1.20 完成首次部署并留存证据 | 前端与后端可访问；镜像来源提交可追溯；迁移与启动日志留存；部署步骤可复现 | D1（已定）；候选契约见 [DEV-TASK-082](../任务/DEV-TASK-082-1.0-alpha-单机部署方案与首次部署.md) | ai-pm、ai-pm-frontend、infra | 中 |
-| W2 | 前端建项目补 `team_id` | `createProject` 请求体携带 `team_id` | DEV-REQ-004 B-1 至 B-3 | 无；候选契约见 [DEV-TASK-083](../任务/DEV-TASK-083-前端建项目-补-team-id.md) | ai-pm-frontend | 小 |
-| W3 | Harness 接入 `/mcp` 与团队级凭据 | 跨机访问 `/mcp` 的主机白名单；团队级凭据；各 Harness 的 MCP 配置样例 | DEV-REQ-004 C-1 至 C-8 | D8；增量 3 依赖 W1；候选契约见 [DEV-TASK-084](../任务/DEV-TASK-084-Harness-接入-MCP-与团队级凭据.md) | ai-pm、Harness 侧 | 小到中（含设计） |
+| W1 | 1.0 alpha 单机部署方案与首次部署 | 一份最小编排与部署说明；在 10.1.1.20 完成首次部署并留存证据 | 前端与后端可访问；镜像来源提交可追溯；迁移与启动日志留存；部署步骤可复现 | D1（已定）；契约 [DEV-TASK-082](../任务/DEV-TASK-082-1.0-alpha-单机部署方案与首次部署.md)（In Progress，增量 1；方案草案起草中，落 `result/DEV-TASK-082/`） | ai-pm、ai-pm-frontend、infra | 中 |
+| W2 | 前端建项目补 `team_id` | `createProject` 请求体携带 `team_id` | DEV-REQ-004 B-1 至 B-3 | 无；契约 [DEV-TASK-083](../任务/DEV-TASK-083-前端建项目-补-team-id.md)（In Review；设计稿 [前端建项目团队归属设计 V1](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) 在独立评审 DEV-REVIEW-074，实施待 Owner 分派） | ai-pm-frontend | 小 |
+| W3 | Harness 接入 `/mcp` 与团队级凭据 | 跨机访问 `/mcp` 的主机白名单；团队级凭据；各 Harness 的 MCP 配置样例 | DEV-REQ-004 C-1 至 C-8 | D8；增量 3 依赖 W1；契约 [DEV-TASK-084](../任务/DEV-TASK-084-Harness-接入-MCP-与团队级凭据.md)（In Review，增量 1；候选稿 [团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md) 在独立评审 DEV-REVIEW-075，含 OD-01 至 OD-11 待 Owner 决定） | ai-pm、Harness 侧 | 小到中（含设计） |
 | W4 | 规划功能界面 | WorkPackage、里程碑验收、追溯、缺陷分流、需求澄清的前端页面 | 按实际启用的功能逐项验收 | 无 | ai-pm-frontend | 中到大，可裁剪 |
 | W5 | 执行收尾 | `run_cleanup` 接入 worker 消费者；处置旧内嵌 Runner（ai-pm PR #26） | 终态 Run 的清理被调度且有审计；不存在竞争执行器 | 无 | ai-pm | 小到中 |
 | W6 | 治理文档引用约定 | 约定系统内任务如何引用 dev-ai-om 的规范与设计文档 | 一个真实任务的上下文可按引用追溯 | 无 | dev-ai-om、ai-pm | 小 |
@@ -193,3 +193,4 @@ Owner 于 2026-12-19 多次表态，原话见 §1.1。本计划据此记录范�
 - 2026-12-19：记录 Owner「按照你的建议」。D1 记为已采纳（接 LMMS 登录）；D6 记为已决定（独立网关移出 1.0 alpha，W8 移出）；§2、§4、§5、§7、§8、§9 同步修订；指向候选任务契约 DEV-TASK-082。
 - 2026-12-19：阶段 A 细化。新增需求 DEV-REQ-004（规则、例子与验证方法）并挂到本计划头部；§1.1 补记第 8、9 条原话；新增 D8（团队级凭据，Harness 无人值守，不做 Harness）；W2、W3、W7 行与 §9 同步，指向 DEV-TASK-083、084。
 - 2026-12-19：记录 Owner「ok。同意」。DEV-REQ-004 转 Accepted（阶段 A）；DEV-TASK-082 增量 1、DEV-TASK-083 全部、DEV-TASK-084 增量 1 激活；头部状态行与 §9 同步。
+- 2026-12-19：Owner 澄清分工——控制会话负责规则、设计、验收条件与任务契约；实现由 Owner 安排 LLM 执行者。§3.1 W1–W3 行同步：083 设计稿与 084 增量 1 候选稿分别进入独立评审（DEV-REVIEW-074、DEV-REVIEW-075）；082 增量 1 方案草案起草中。
