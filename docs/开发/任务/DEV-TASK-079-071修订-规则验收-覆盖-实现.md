@@ -7,7 +7,7 @@
 - Authorization: **Not authorized for merge** — 设计修订见 DEV-决策-012（Owner 委托项目控制会话裁决）；本任务沿 DEV-决策-010 同会话“批准实现”的方向准备候选分支，这**不构成实现授权**；合并须 Owner 明确批准
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/rule-coverage-u1`（基线 ai-pm master `495681f4`）；PR 见 §7
+- Execution Links: [ai-pm PR #71（Draft）](https://github.com/Idevance/ai-pm/pull/71)——分支 `feat/rule-coverage-u1`（基线 ai-pm master `495681f4`），提交 `35d883ee`（实现）+ `98e87792`（fmt）；CI 与复核见 §7
 - Related design: [需求澄清收敛与修订内容结构设计 V1](../../设计/需求-澄清-收敛-与-修订-内容-结构-设计-V1-2026-12-18.md) §6 C9（2026-12-19 修订）；[DEV-决策-012](../决策/DEV-决策-012-071修订-规则-验收-覆盖.md)；[标准级追溯与覆盖检查设计 V1](../../设计/标准级追溯-与-覆盖-检查-设计-V1-2026-12-18.md) §6 第 1 步；[缺陷分流设计 V1](../../设计/缺陷分流-设计-V1-2026-12-18.md) §5.1
 - Source baseline: `Idevance/ai-pm` `origin/master` `495681f4`（074–077 合并后）
 
@@ -48,3 +48,5 @@
 ## 7. Status log
 
 - 2026-12-19: Created as **In Review / 候选**（DEV-决策-012）。起因：Owner 对 U-1 答复“请你决策”，裁决委托给项目控制会话；裁决过程中查明已合并的 076 闭包（只走一跳）与 077 规则引用材料（只认直接指向）在 071 §9 的 `AC`→`EX`→`R` 形态下给出空结果，与已接受设计不符，纳入本任务修正。
+- 2026-12-19: 实现完成（ai-pm `35d883ee`：C9 + `NoAcceptanceMark`（向后兼容序列化）+ `acceptance_criteria_covering_rule` 单一覆盖关系 + C8 统一引用边表；076 闭包改沿引用传递到不动点、条目比较改解析后结构；077 规则引用按覆盖关系取交付方）。测试 pm-application **745/0**（clarity 16 单测 + 新集成 2 例：影响闭包 AC→EX→R、规则引用材料经覆盖例子；无既有夹具破损）；pm-api 231 过/2 败（org_model_phase1 基线既有）；rustfmt 按 CI 门禁口径 GATE-CLEAN（`98e87792`）；pm-api 提交前编译过。PR #71 开 **Draft**。
+- 2026-12-19: 设计复核归档：DEV-REVIEW-071 §6 **PASS WITH CONDITIONS** @ 修订后 blob `d5d12fef`（独立评审者，只读）；U1R-01…07 全部处置（02/03/04/06 改 071 文字、05 按第二种处置补依据登记方式并留 Owner 决定、07 改决策措辞、01 即归档本身）；处置提交 dev-ai-om `2b835d3c`。
