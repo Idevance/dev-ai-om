@@ -1,0 +1,90 @@
+# DEV-TASK-082 — 1.0 alpha 单机部署方案与首次部署
+
+- Task ID: `DEV-TASK-082`
+- Goal: `DEV-GOAL-001`
+- Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W1；决策 D1（接 LMMS 登录，Owner 2026-12-19 采纳）
+- Type: IMPLEMENTATION + OPERATION + VALIDATION + DOCUMENTATION
+- Status: **Proposed**
+- Authorization: **Not Authorized** —— 契约草案，待 Owner 激活；在 10.1.1.20 上的任何操作需 Owner 单独明确授权
+- Last Updated: `2026-12-19`
+- Owner: Idevance Owner / Project Control Session
+- Agent Assignment: 未分派
+- Related design / baselines: [1.0 alpha 现状差距盘点](../报告/Idevance-1.0-alpha-现状-差距-盘点-2026-12-19.md) §3.1–§3.4；infra `examples/docker-deploy-full`；ai-pm `infrastructure/full-dev/`（现状，多数入口已失效）
+- Result Directory: `result/DEV-TASK-082/` —— 协调会话管理；执行者未经明确授权不得写入
+- Source baseline: `Idevance/ai-pm` master `882e28c7`、`Idevance/ai-pm-frontend` main `4712ff2`、`Idevance/infra` main `59d90d52`（2026-12-19 取证提交）；激活时须重新核对默认分支 HEAD
+
+## 1. Objective
+
+产出一份可复现的 1.0 alpha 单机部署方案（最小编排、配置说明与部署 runbook），并据此在 10.1.1.20 完成首次部署：LMMS 平台服务、ai-pm 后端三个进程、ai-pm 前端与 PostgreSQL。部署完成后，团队可以经 LMMS 登录使用系统，外部 Harness 可以从开发机访问 `/mcp`。对应 DEV-计划-011 验收线第 1 条。
+
+## 2. Scope（分增量）
+
+- **增量 1，部署方案**：确定单机拓扑与镜像来源；在 ai-pm 仓库 `infrastructure/` 下提供 1.0 alpha 最小编排与配置样例，LMMS 部分复用 infra 的 `examples/docker-deploy-full`，不复制其服务定义；写明环境变量、密钥清单、启动顺序、健康检查与回滚方式；在文档中标注既有 `start.sh` 默认路径、`deploy-remote.sh` 与旧 runbook 的失效之处并指向新方案。
+- **增量 2，主机预检（只读）**：在 10.1.1.20 上只读核查 Docker 与 Compose 版本、资源、对 GitHub、镜像仓与 crates.io 的可达性、既有容器与端口占用。需主机操作授权。
+- **增量 3，构建与首次部署**：从默认分支构建后端与前端镜像并记录精确提交；部署 LMMS 栈、ai-pm 后端、前端与 PostgreSQL；引导首个管理员；配置 `/mcp` 跨机访问白名单（`AI_PM_MCP_ALLOWED_HOSTS`）。
+- **增量 4，验证与证据归档**：冒烟验证；证据归档到 `result/DEV-TASK-082/`。
+
+## 3. Non-goals
+
+- 不部署 sem、Runner、artifact-service、congition（分属 DEV-计划-011 的 W7、W9、W10）。
+- 不改 ai-pm 或前端的业务代码；前端建项目缺 `team_id` 的修复（W2）不在本任务内。
+- 不做生产级加固（W11）；不迁移任何既有数据，空库起步。
+- 不修改 LMMS 服务源码；不处置主机上既有的非本任务容器与数据。
+
+## 4. 输入上下文
+
+- 盘点报告 §3.1–§3.4：后端最小依赖、失效的部署脚本、infra 部署样例、镜像来源。
+- ai-pm：根 `Dockerfile` 的构建目标；`infrastructure/full-dev/` 下各 compose 切片；`.image.env`。
+- ai-pm-frontend：`Dockerfile`、`docker/nginx.conf`、`.env.production`（`/api` 反向代理）。
+- infra：`examples/docker-deploy-full/`、`docs-site/user-manual/06-deployment.md`。
+- 约束：鉴权接 LMMS 登录（D1）。内部版本，权限从宽，但不得把口令、令牌或私钥写入任何仓库。
+
+## 5. 交付物
+
+1. 部署方案文档与最小编排、配置样例（ai-pm 仓库，经 PR）。
+2. 部署 runbook：从零复现的步骤、镜像来源提交清单、回滚步骤。
+3. 10.1.1.20 上的首次部署。
+4. `result/DEV-TASK-082/README.md` 及证据：预检输出、镜像摘要与来源提交、健康检查响应、迁移与启动日志（脱敏）、冒烟验证结果。
+
+## 6. Acceptance criteria
+
+- [ ] A1 — 部署方案经复核，步骤可从零复现；每个镜像记录来源仓库、提交与标签。
+- [ ] A2 — LMMS 栈在 10.1.1.20 上健康：网关、IAM、令牌服务通过健康检查。
+- [ ] A3 — ai-pm 后端三个进程启动并保持运行；迁移全部应用；健康检查通过。
+- [ ] A4 — 前端可访问，可经 LMMS 登录进入系统。
+- [ ] A5 — 从一台开发机可访问 `/mcp`，并完成 MCP 初始化与工具列表读取。
+- [ ] A6 — 未使用任何来源提交不明的预构建镜像。
+- [ ] A7 — 证据归档完整，`result/DEV-TASK-082/README.md` 记录每项材料的来源与验证状态。
+- [ ] A8 — Owner 验收。
+
+前端建项目在 W2 完成前不可用（缺 `team_id`），因此 A4 的验证止于登录与页面可达，不含从界面建项目。
+
+## 7. Dependencies and risks
+
+- **Dependencies**：D1 已定。增量 1 的 PR 合并需 Owner 批准；增量 2–3 需主机操作授权。
+- **Risks**：
+  - 后端构建需从 GitHub 拉取 `Idevance/sem`、`Idevance/artifact-service` 两个 git 依赖；容器内构建需要 GitHub 凭据，或改为先在开发机 vendor 再构建。
+  - LMMS 镜像只存在于 `zhcoder-docker-registry.com:8000`；主机不可达时需由开发机传输镜像。
+  - 主机资源规格未知；默认编排的 30 个服务不适合直接照搬，须按最小依赖裁剪。
+  - 据 2026-12-05 的验收报告，主机上已有 sem 的原生二进制、PostgreSQL 16 容器与 18080 端口；预检须先确认，不得影响。
+  - 首个管理员引导依赖 LMMS IAM 的行为，其源码不在被审计仓库内，未核实。
+
+## 8. 影响和可逆性
+
+- 仓库侧：只新增部署资产与文档，不改业务代码；可通过还原提交撤销。
+- 主机侧：新增容器、卷与配置；空库起步，不触碰既有数据。回滚方式为停除本任务新增的 compose 项目；卷的删除须另行确认。
+
+## 9. 允许的操作与禁止事项
+
+- **允许**（激活并获相应授权后）：在 ai-pm 仓库新增与修改 `infrastructure/` 下的部署资产和文档；在开发机构建镜像；经 ssh 或 scp 在 10.1.1.20 上执行本任务范围内的 Docker 与 Compose 操作。
+- **禁止**：改动主机上既有的非本任务容器、卷与数据；把口令、令牌、私钥写入仓库或证据文件；使用来源提交不明的预构建镜像；在未获主机操作授权时登录 10.1.1.20；未经 Owner 批准合并 PR。
+
+## 10. Authorization boundary
+
+- 本契约依据 Owner 2026-12-19 的「按照你的建议」起草：Owner 采纳接 LMMS 登录，并同意起草 W1 的任务契约。
+- 契约的建立不等于激活。增量 1 需 Owner 激活；增量 2–3 涉及 10.1.1.20 主机操作，需 Owner 单独明确授权，并写明允许的命令类别；PR 合并需 Owner 批准。
+- 本任务不授权生产级加固、数据迁移、SEM 或 Runner 部署，也不授权 DEV-计划-011 中的其他工作项。
+
+## 11. Status log
+
+- 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-计划-011 W1；现状依据 1.0 alpha 现状差距盘点。
