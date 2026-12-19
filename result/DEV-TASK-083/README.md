@@ -1,8 +1,8 @@
 # result/DEV-TASK-083 — 前端建项目补 `team_id`
 
-- 任务：[DEV-TASK-083](../../docs/开发/任务/DEV-TASK-083-前端建项目-补-team-id.md)（In Progress；实施已交付，Draft PR 待创建）
+- 任务：[DEV-TASK-083](../../docs/开发/任务/DEV-TASK-083-前端建项目-补-team-id.md)（In Progress；实施已交付，PR 经 Owner 指示豁免）
 - 目录维护：项目控制会话（协调会话管理）
-- 当前状态：**实施完成并推送（分支 `fix/dev-task-083-project-create-team-id` @ `ca5c4db`，恰契约 §9 的 5 文件）；契约 §6.3 七条门禁全过（prettier 子步骤的基线预存 CRLF 环境问题除外，eslint prettier 规则过）；Draft PR 因 gh PAT 对 ai-pm-frontend 权限不足未能创建——待 Owner 经 Web UI 创建或补凭据后重试**。合并须 Owner 批准
+- 当前状态：**实施完成并推送（分支 `fix/dev-task-083-project-create-team-id` @ `ca5c4db`，恰契约 §9 的 5 文件）；契约 §6.3 七条门禁全过（prettier 子步骤的基线预存 CRLF 环境问题除外，eslint prettier 规则过）；Owner 指示「不用创建 PR了」——交付以分支为准，审查/合并/采用由 Owner 决定**
 
 ## 材料清单
 
