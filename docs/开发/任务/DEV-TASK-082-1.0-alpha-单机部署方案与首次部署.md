@@ -4,8 +4,8 @@
 - Goal: `DEV-GOAL-001`
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W1；决策 D1（接 LMMS 登录，Owner 2026-12-19 采纳）
 - Type: IMPLEMENTATION + OPERATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（增量 1 完成 + **Owner 2026-12-19 确认最终方案（blob `5b55f649`，三轮评审全部 CLOSED）与 §14.3 八项裁决**；增量 2 未授权——待增量 2 只读预检后部分终值再定案；增量 3–4 未授权）
-- Authorization: **Authorized —— 仅增量 1**（Owner 2026-12-19「ok。同意」）。增量 2–4 仍为 Not Authorized；在 10.1.1.20 上的任何操作需 Owner 单独明确授权；PR 合并需 Owner 批准
+- Status: **In Progress**（增量 1 完成 + Owner 确认方案与 §14.3 八项裁决；**增量 2 已授权——待 Owner 指定预检执行者及 SSH 访问方式**；增量 3–4 未授权）
+- Authorization: **Authorized —— 增量 1–2**（增量 1：Owner「ok。同意」；方案确认与 §14.3 裁决：「授权」；增量 2 只读预检：「含增量」，[DEV-决策-014](../决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-12 修订）。增量 2 范围严格限方案 §10 只读命令清单——不安装软件、不启动容器、不写主机文件、不触碰既有容器/卷/数据。增量 3–4 与 PR 合并仍各需 Owner 明确批准/授权；在 10.1.1.20 上的任何超出 §10 清单的操作需 Owner 单独授权
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
 - Agent Assignment: 未分派
@@ -93,3 +93,4 @@
 - 2026-12-19: 发出独立评审请求 [DEV-REVIEW-076](../评审/DEV-REVIEW-076-单机部署方案-独立-评审-请求-2026-12-19.md)（目标为方案 blob `aee56414` 及 deploy-alpha 资产）。
 - 2026-12-19: 第一轮评审返回：**PASS WITH CONDITIONS**（P2 两条——F-01 镜像钉版依赖未实测的 compose env-file 优先级、F-02 头部链接层级；P3 五条；无 P1；事实底座经独立复核成立，含 git 层面核实基线出入；[报告](../../../result/DEV-TASK-082/DEV-REVIEW-076-独立-评审-结果-2026-12-19.md)）。作者侧已修订全部七条（`config | grep 'image:'` 钉版断言与未实测补录、头部链接、回滚卷清单补 `token-keys`、env 入库防线、§8 装配步骤与显式等待循环、SWAGGER 关闭途径更正、行号附注），修订后 blob `2fe893e6`。
 - 2026-12-19: 同评审者定向复核（blob `2fe893e6`）：F-01/F-02 **CLOSED**；残留三条 P3（README 卷清单、失效引用）与 NEW-1（`!override` 误用提示）经处置（blob `5b55f649`）后同评审者单点确认 **全部 CLOSED**——**DEV-REVIEW-076 评审闭环，方案最终 PASS**（[定向复核](../../../result/DEV-TASK-082/DEV-REVIEW-076-定向-复核-结果-2026-12-19.md)、[单点确认](../../../result/DEV-TASK-082/DEV-REVIEW-076-单点-确认-结果-2026-12-19.md)）。**增量 1 交付完成，下一步在 Owner**：确认方案并裁决 §14.3 的 8 项（关键 4 项：LMMS 镜像来源、rabbitmq 附带、端口终值、首管理员）；确认后 deploy-alpha 进 ai-pm 的 PR 与增量 2（预检，需主机操作授权）才可启动。- 2026-12-19: **Owner 确认最终方案（blob `5b55f649`）与 §14.3 八项裁决（全部 ACCEPT）**：① LMMS 镜像从 infra `f7343c54` 构建（不用不可追溯的 registry 1.9.0 预构建镜像）；② 附带 RabbitMQ + iam-outbox-publisher（避免 outbox 长期积压）；③ 端口终值暂不定案——待增量 2 只读预检后确定前端 8092/网关 3000；④ 首管理员暂缓——待 Owner 指定实际账号后执行 §8；⑤ token-service Swagger 关闭——经 overlay 单键覆盖实现；⑥ alpha.env/seed 采用主机权限 0640，保管人及存放路径待定；⑦ deploy-alpha 提交 ai-pm 允许准备交付材料，执行方与写入授权未定，PR 合并须单独批准；⑧ 不含 Consul（维持无 Consul 默认方案）。**执行边界：不触碰 10.1.1.20、不启动增量 2、主机操作需单独授权。**
+- 2026-12-19: Owner 答复「含增量」（[DEV-决策-014](../决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-12 修订）——**增量 2（主机只读预检）启动授权成立**，上一条记录中「不启动增量 2」的执行边界自本条起解除。待 Owner 具名：预检执行者及其对 10.1.1.20 的 SSH 访问方式（控制会话无该主机凭据，无法代跑）。预检范围严格限方案 §10 只读清单：不安装软件、不启动容器、不写主机文件、不触碰既有容器/卷/数据；输出原样归档 `result/DEV-TASK-082/`。增量 3–4 未授权。
