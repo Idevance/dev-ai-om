@@ -32,6 +32,8 @@ Caller-supplied Project/Task IDs are selectors, not proof of access. If identity
 
 Exact token formats, audience, headers and upstream auth behavior follow the linked upstream contract and AI-PM implementation. The architecture remains a proposal until bilateral API and identity gaps close.
 
+**Dated note (2026-12-19, [DEV-决策-014](../docs/开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3/D14-6)**: upstream ai-pm now defines a **team-owned credential kind** (`owner_kind='team'` on `devenv.device`, migration 0075 in PR ai-pm#79; implementation of DEV-TASK-084 increment 2, designed in 《团队级 Harness 凭据设计 V1》 §4.1–§4.5) alongside the personal `cpk_` kind. When this gateway is ever implemented, credential pass-through MUST honor both kinds and their distinct authorization semantics (team credentials are explicit grants scoped to the owning team's projects, `/mcp` tool layer only; they cannot perform formal human decisions). The embedded `/mcp` route-level contract is recorded separately in [IVP-AI-PM-MCP-001](IVP-AI-PM-MCP-001.md) (Draft V0.1); this record stays Proposed and the gateway remains paused/out of 1.0 alpha.
+
 ## 3. Proposed V1 capabilities
 
 ### Task retrieval selector — owner-aligned design clarification (2026-12-15)
