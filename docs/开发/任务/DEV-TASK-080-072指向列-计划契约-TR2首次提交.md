@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-080`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（实现授权：Owner 2026-12-19 答复“按照你的推荐继续把”，委托项目控制会话从增量池按推荐择项继续；**合并须 Owner 明确批准**）
+- Status: **Completed**（Owner 答复“go”——对“合并等您批准”的答复——squash 合并 master `85b77149`）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: [ai-pm PR #72](https://github.com/Idevance/ai-pm/pull/72)——分支 `feat/plan-pointers-080`（基线 ai-pm master `ff1e8ff2`），提交 `ab04d86c`（实现）+ `845d0717`（fmt）；CI 见 §7
+- Execution Links: ai-pm master squash `85b77149`（[PR #72](https://github.com/Idevance/ai-pm/pull/72)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7861265889](https://github.com/Idevance/ai-pm/pull/72#issuecomment-7861265889)）；分支提交 `ab04d86c`（实现）+ `845d0717`（fmt）
 - Related design: [标准级追溯与覆盖检查设计 V1](../../设计/标准级追溯-与-覆盖-检查-设计-V1-2026-12-18.md) §7（任务书指向列）、§5 TR1/TR2/TR5；[缺陷分流设计 V1](../../设计/缺陷分流-设计-V1-2026-12-18.md) §5.1；DEV-决策-010/012
 - Source baseline: `Idevance/ai-pm` `origin/master` `ff1e8ff2`（079 合并后）
 
@@ -48,3 +48,4 @@
 
 - 2026-12-19: Created as **In Progress**。择项理由：增量池四项中本项设计已钉死（072 §7）、改动面最小，且直接闭合 076/DEV-TASK-076 记录的 F-01 类残余；里程碑验收闸与评估算子面随后，返工重派机制先立设计任务（DEV-TASK-027-后续-05 未授权）。
 - 2026-12-19: 实现完成（ai-pm `ab04d86c`）：`PlanTaskDraft.deliveries`（serde 默认空，无迁移）；`validate_plan_deliveries`（TR5 同型：越界/结果标准不在钉住修订 → 阻止）；`tr2_block_for_plan` 作用域 = 指向命名 WP ∪ 物化回链 WP，交付方含**指向列交付承诺**（经计划的路径上计划内容即交付计划——首次提交未覆盖必需结果标准即阻止）；`tr1_report_for_plan` 作用域同步。跨 crate：pm-ai `plan_decomposition` 构造点补 `deliveries: Vec::new()`（编译检查逮到，182/0 过）。测试 pm-application **746/0**（新集成 5 场景：无指向放行 / 部分指向首提阻止 / 补齐放行 / 无效指向拒 / 越界拒）；pm-api 231 过/2 败基线既有；rustfmt GATE-CLEAN（`845d0717`）。**过程事实**：本地 Docker Desktop 中途停止致 sqlx 测试库暂不可用，重启容器并清理 5 个泄漏 `_sqlx_test_%` 库后恢复。PR #72 开（CI 双 run：Tiered + PA-07，盯守中）。合并待 Owner 批准。
+- 2026-12-19: Owner 对“合并等您批准”答复 **“go”** → CI Tiered run `50445819664` @ `845d0717` 全绿 + PA-07 run `50445819634` 全绿（零红轮）→ 本地 squash 合并入 master **`85b77149`**（squash 树与 CI 绿 head 逐字节一致后推送）；分支删本地+远端；PR #72 关闭（Closed 非 Merged）+ 溯源评论。验收核对：A1 ✓（serde 默认空，旧内容透明——既有计划流测试全过）；A2 ✓（无效指向/越界拒）；A3 ✓（部分指向首提阻止 OC-2、补齐放行——076 记录的残余闭合）；A4 ✓（TR1 作用域含命名 WP）；A5 ✓（746/0 + pm-ai 182/0 + pm-api 231 过/2 败基线既有；GATE-CLEAN）；A6 ✓（Owner 明确批准合并）。→ **Completed**。
