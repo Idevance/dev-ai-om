@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-086`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（实现授权：Owner 2026-12-19 “继续推进”按推荐顺序；**合并须 Owner 明确批准**）
+- Status: **Completed**（Owner 2026-12-19 答复“全部批准”，变基后 squash 合并 master `54d55c00`）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/plan-criterion-marks-086`（基线 ai-pm master `ccd0fba8`）；PR 开后登记
+- Execution Links: ai-pm master squash `54d55c00`（[PR #77](https://github.com/Idevance/ai-pm/pull/77)，Closed 非 Merged：gh PAT 无合并权限；分支已删；溯源评论 [7864701872](https://github.com/Idevance/ai-pm/pull/77#issuecomment-7864701872)——**注：一条溯源评论曾误发至 Idevance/infra PR #77 并已删除，系 gh 仓库解析异常**）；分支提交 `cf4544f0`（实现）+ `dc8516bb`（fmt/变基后），CI Tiered run 50469730570 + PA-07 50469730576 全绿 @ `dc8516bb`（变基到含 #76 的新 master 后组合树经真实 CI 验证）
 - Related design: [标准级追溯与覆盖检查设计 V1](../../设计/标准级追溯-与-覆盖-检查-设计-V1-2026-12-18.md) §5 TR3、§7；DEV-决策-010/012/013；DEV-TASK-080（指向列）
 - Source baseline: `Idevance/ai-pm` `origin/master` `ccd0fba8`（081 合并后）
 
@@ -45,3 +45,4 @@
 ## 7. Status log
 
 - 2026-12-19: Created as **In Progress**（增量池 #1，Owner “继续推进”按推荐顺序）。
+- 2026-12-19: 实现完成并经 Owner 答复“全部批准”合并（#76 先合、本任务分支变基到新 master 后重跑 CI——组合树经真实 CI 验证而非文件不相交推断）：`PlanTaskDraft.supportive_criteria`（serde 默认空）+ `validate_plan_criterion_contract`（计划级 TR3：交付类任务建议逐条判据 指向/支撑性二选一、互斥、理由强制、越界拒）+ `materialize_plan` 支撑性随判据落库（计划口径与 ready 点 TR3 对齐）。测试新集成 6 场景；pm-application 751/0（080 既有测试按新口径适配——部分指向场景补支撑性标注）；rustfmt GATE-CLEAN；跨 crate 编译过（pm-ai 构造点补字段）。验收：A1 ✓（serde 默认）；A2 ✓（交付类逐条契约 + 无指向任务不受检）；A3 ✓（物化落库断言）；A4 ✓（751/0，基线既有失败——无，正确树全绿）；A5 ✓（GATE-CLEAN）；A6 ✓（Owner“全部批准”）。→ **Completed**。

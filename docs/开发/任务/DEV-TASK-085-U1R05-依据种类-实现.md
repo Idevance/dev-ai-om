@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-085`
 - Goal: `DEV-GOAL-001`
 - Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（实现授权：Owner 2026-12-19 对 U1R-05 推荐“好，按照你的推进执行”——含三步流程中的实现步；**合并须 Owner 明确批准**）
+- Status: **Completed**（Owner 2026-12-19 答复“全部批准”，squash 合并 master `b98df93e`）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/no-acceptance-basis-rac`（基线 ai-pm master `ccd0fba8`）；PR 开后登记
+- Execution Links: ai-pm master squash `b98df93e`（[PR #76](https://github.com/Idevance/ai-pm/pull/76)，Closed 非 Merged：gh PAT 无合并权限；分支已删）；CI Tiered run 50467762955 全绿（分支头 `a7eeefc7`）；设计复核 DEV-REVIEW-071 §7
 - Related design: [DEV-决策-013](../决策/DEV-决策-013-071修订-不单独验收-依据种类.md)；[需求澄清收敛与修订内容结构设计 V1](../../设计/需求-澄清-收敛-与-修订-内容-结构-设计-V1-2026-12-18.md) §6 C9
 - Source baseline: `Idevance/ai-pm` `origin/master` `ccd0fba8`（081 合并后）
 
@@ -40,3 +40,4 @@ C9 的“不单独验收”依据种类扩至 R/AC（DEV-决策-013）：R 依�
 ## 7. Status log
 
 - 2026-12-19: Created as **In Progress**（DEV-决策-013，Owner 直接裁决）。推荐内容：扩 R/AC、不扩 EX、防循环约束（R 依据要求所引规则自身满足 C9 覆盖）；EX 冗余/自相矛盾不加。
+- 2026-12-19: 实现完成并经 Owner 答复“全部批准”合并：`cites_valid_no_acceptance_basis`（NG/Q/D 现存；R 现存且自身满足 C9 覆盖——防互相豁免环；AC 现存；EX 拒）；C9 违例消息与 `NoAcceptanceMark` 文档同步；C3 的 `cites_ng_q_d` 不变（无例子依据仍限 NG/Q/D）。clarity 16/16（新增 2 例：R/AC 有效、防循环、EX 拒）；pm-application 750/0（分支树）；workspace clippy 0 错；rustfmt GATE-CLEAN。验收：A1 ✓（R 查覆盖防环、AC 查存在、EX 拒）；A2 ✓（750/0 + clippy + GATE-CLEAN）；A3 ✓（Owner“全部批准”）。→ **Completed**。
