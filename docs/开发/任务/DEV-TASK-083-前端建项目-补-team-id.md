@@ -6,7 +6,7 @@
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W2
 - Design: [前端建项目团队归属设计 V1](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md)（Proposed —— 待独立评审与 Owner 确认）
 - Type: IMPLEMENTATION + VALIDATION
-- Status: **In Review**（设计稿第一轮评审 PASS WITH CONDITIONS；作者侧已修订，待同评审者定向复核）
+- Status: **In Review**（设计稿独立评审闭环：DEV-REVIEW-074 最终 PASS @ blob `186a2b67`；待 Owner 确认设计后分派实施）
 - Authorization: **Authorized**（Owner 2026-12-19「ok。同意」，范围为本契约 §2 全部）。实施由 Owner 安排执行者；分派以设计稿经独立评审通过、Owner 确认为前提；PR 合并需 Owner 批准
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
@@ -171,7 +171,8 @@ pnpm build
 | 2026-12-19 | Owner | 「ok。同意」——激活 | [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) 状态日志 |
 | 2026-12-19 | Project Control Session | 设计稿建立；契约补全为可分派 | [设计稿](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) |
 | 2026-12-19 | 独立评审代理（DEV-REVIEW-074-IND） | 第一轮评审：**PASS WITH CONDITIONS**（P2 一条 F-01，P3 五条，无 P1；出处核验服务端 9/9、前端 10/10） | [评审报告](../../../result/DEV-TASK-083/DEV-REVIEW-074-独立-设计-评审-结果-2026-12-19.md) |
-| 2026-12-19 | Project Control Session | 作者侧修订 F-01 至 F-06 全部六条（设计稿 §5/§2.2/§4.2/§4.4/§7/§8）；待同评审者定向复核 | [设计稿](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) 修订后 blob |
+| 2026-12-19 | Project Control Session | 作者侧修订 F-01 至 F-06 全部六条（设计稿 §5/§2.2/§4.2/§4.4/§7/§8）；待同评审者定向复核 | [设计稿](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) 修订后 blob `186a2b67` |
+| 2026-12-19 | 独立评审代理（DEV-REVIEW-074-IND，同评审者） | 定向复核：F-01 至 F-06 全部 CLOSED，新发现 NEW-1（P3）已处置，总体判定 **PASS**——设计稿评审闭环 | [复核报告](../../../result/DEV-TASK-083/DEV-REVIEW-074-定向-复核-结果-2026-12-19.md) |
 
 ## 11. Status log
 
