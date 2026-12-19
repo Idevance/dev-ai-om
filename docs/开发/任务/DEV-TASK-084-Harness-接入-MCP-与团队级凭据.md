@@ -1,0 +1,79 @@
+# DEV-TASK-084 — Harness 接入 `/mcp` 与团队级凭据
+
+- Task ID: `DEV-TASK-084`
+- Goal: `DEV-GOAL-001`
+- Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) C-1 至 C-8
+- Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W3；决策 D2、D6、D8
+- Type: DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION
+- Status: **Proposed**
+- Authorization: **Not Authorized** —— 契约草案；设计、实现、合并分阶段，各自需 Owner 授权
+- Last Updated: `2026-12-19`
+- Owner: Idevance Owner / Project Control Session
+- Agent Assignment: 未分派
+- Source baseline: `Idevance/ai-pm` master `8f1201f6`；激活时重新核对
+- Related: [执行边界](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md)（含 2026-12-15 重申与 2026-12-19 附记）；[SEM ↔ Runner ↔ Harness ↔ MCP 能力与授权审计](../../../protocol/SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) F-04、F-05；ai-pm `docs/project-ai-team-v2/ai-pm-v05-client-registry-design-v1.md`、`crates/pm-application/src/device_credential.rs`、`apps/pm-api/src/auth.rs`、`crates/pm-mcp/src/caller.rs`
+- Result Directory: `result/DEV-TASK-084/` —— 协调会话管理；执行者未经明确授权不得写入
+
+## 1. Objective
+
+让团队的无人值守 Harness 能经 ai-pm 内嵌的 `/mcp` 读取并执行团队项目的任务，所用的凭据挂在团队名下。满足 DEV-REQ-004 的 C-1 至 C-8。
+
+## 2. Scope（分增量，逐段授权）
+
+- **增量 1，设计**：团队级凭据的设计稿，并经独立评审。至少回答：
+  - 凭据如何归属团队；
+  - 签发、撤销、轮换由谁执行、经什么接口；
+  - 权限码沿用现有四类还是调整；
+  - 项目可见范围（DEV-REQ-004 待确认项 2）；
+  - 如何保持「不得执行人工决策」与「只能访问 `/mcp`」两道现有约束；
+  - 审计如何归属；
+  - 现有个人归属的 `cpk_` 设备凭据与旧内嵌 Runner 如何处置。
+
+  沿用 Client Registry 的既有设计，不另起第二套凭据体系。
+- **增量 2，实现**：迁移、服务、REST、鉴权通道与测试，覆盖 C-3 至 C-7。
+- **增量 3，接入与实测**：`/mcp` 跨机访问配置（`AI_PM_MCP_ALLOWED_HOSTS`）；为 OpenCode、Codex、Z-Code、DeepSeek harness 各写一份 MCP 配置样例，只含服务地址与凭据占位，不含真实密钥；在一台开发机上用至少一种 Harness 完成 C-1、C-2、C-8。
+
+## 3. Non-goals
+
+- 不实现 Harness，不修改任何 Harness 产品的代码。
+- 不做独立 MCP 网关。
+- 不做 Runner 自动启动 Harness（属 W7）。
+- 不新增规划类 MCP 工具（DEV-计划-011 D3）。
+
+## 4. Acceptance criteria
+
+- [ ] 设计稿经独立评审，Owner 确认。
+- [ ] C-3 — 团队凭据可签发、撤销、轮换，不依赖个人账号。
+- [ ] C-4 — 停用或移除团队成员不影响团队凭据。
+- [ ] C-5 — 团队凭据只能访问所属团队的项目。
+- [ ] C-6 — 团队凭据不能执行正式人工决策。
+- [ ] C-7 — 团队凭据不能调用 REST 管理接口。
+- [ ] C-1、C-2、C-8 — 在开发机上用至少一种现成 Harness 实测通过。
+- [ ] 既有测试通过，CI 通过。
+- [ ] 证据归档到 `result/DEV-TASK-084/`；Owner 验收。
+
+## 5. Dependencies and risks
+
+- **Dependencies**：增量 2 依赖增量 1 的设计确认（设计优先）；增量 3 依赖 W1 部署完成（DEV-TASK-082）。
+- **Risks**：
+  - 改动鉴权通道，须保持失败关闭：凭据撤销即时生效，没有回退到真人令牌的路径。
+  - 审计只归到团队，分不出成员（DEV-REQ-004 待确认项 3）。
+  - 各 Harness 的 MCP 配置格式不同，且会随版本变化；配置样例须标明验证时的版本。
+  - `pm_claim_task` 要求项目已配置 `dev_agent` 执行者；团队凭据与该执行者的关系在增量 1 定清楚。
+
+## 6. 影响和可逆性
+
+新增迁移与鉴权分支；可通过还原提交与回滚迁移撤销。凭据明文只在签发时返回一次，撤销不可逆。
+
+## 7. 允许的操作与禁止事项
+
+- **允许**（获相应授权后）：在 ai-pm 仓库的功能分支上修改凭据、鉴权、MCP 调用方相关代码与文档并提交 PR；在开发机上配置并运行现成 Harness。
+- **禁止**：把真实凭据写入仓库、文档或证据；合并 PR；在未获授权时改动已部署环境。
+
+## 8. Authorization boundary
+
+契约依据 Owner 2026-12-19 的决定建立：团队级凭据、Harness 无人值守、不做 Harness。契约的建立不等于激活；设计、实现、合并各自需 Owner 明确授权。
+
+## 9. Status log
+
+- 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 C 组规则。
