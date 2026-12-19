@@ -1,0 +1,66 @@
+密码： {
+  "registry-mirrors": [
+    "https://registry.docker-cn.com",
+    "https://docker.mirrors.ustc.edu.cn",
+    "https://hub-mirror.c.163.com"
+  ],
+  "insecure-registries": [
+    "192.168.2.182:8000",
+    "zhcoder-docker-registry.com:8000"
+  ]
+}===images===
+192.168.2.182:8000/builder/rustfs:1.0.0-alpha.65
+192.168.2.182:8000/cognivance/ai-frontend-web:1.0.1
+192.168.2.182:8000/cognivance/ai-pm-worker:1.0.1
+192.168.2.182:8000/cognivance/artifact-api:0.1.1
+192.168.2.182:8000/cognivance/artifact-worker:0.1.1
+192.168.2.182:8000/cognivance/artifact-worker:0.1.2
+192.168.2.182:8000/cognivance/pm-worker:1.0.1
+192.168.2.182:8000/cognivance/sem-server:0.2.0
+192.168.2.182:8000/cognivance/sem-server:0.2.1
+192.168.2.182:8000/micro-server/api-gateway:1.9.0
+192.168.2.182:8000/micro-server/audit-service:1.9.0
+192.168.2.182:8000/micro-server/file-service:1.9.0
+192.168.2.182:8000/micro-server/iam-service:1.9.0
+192.168.2.182:8000/micro-server/notification-service:1.9.0
+192.168.2.182:8000/micro-server/token-service:1.9.0
+192.168.2.182:8000/official/grafana/grafana:10.4.0
+192.168.2.182:8000/official/hashicorp/consul:2.0.1
+192.168.2.182:8000/official/hashicorp/consul-template:0.32.0
+192.168.2.182:8000/official/jaegertracing/all-in-one:1.55
+192.168.2.182:8000/official/otel/opentelemetry-collector-contrib:0.96.0
+192.168.2.182:8000/official/postgres:16
+192.168.2.182:8000/official/prom/prometheus:v2.51.0
+192.168.2.182:8000/official/rabbitmq:3.13-management-alpine
+192.168.2.182:8000/official/redis:7-alpine
+192.168.2.182:8000/official/rustfs/rustfs:1.0.0-alpha.79
+quay.io/prometheus/alertmanager:v0.27.0
+rustfs/rustfs:1.0.0-alpha.65
+zhcoder-docker-registry.com:8000/cognivance/ai-frontend-web:1.0.1
+zhcoder-docker-registry.com:8000/cognivance/ai-frontend-web:1.0.2
+zhcoder-docker-registry.com:8000/cognivance/ai-pm-worker:1.0.1
+zhcoder-docker-registry.com:8000/cognivance/artifact-api:0.1.1
+zhcoder-docker-registry.com:8000/cognivance/artifact-worker:0.1.1
+zhcoder-docker-registry.com:8000/cognivance/artifact-worker:0.1.2
+zhcoder-docker-registry.com:8000/cognivance/pm-api:1.0.1
+zhcoder-docker-registry.com:8000/cognivance/pm-api:1.0.2
+zhcoder-docker-registry.com:8000/cognivance/pm-api:1.0.3
+zhcoder-docker-registry.com:8000/cognivance/pm-worker:1.0.1
+zhcoder-docker-registry.com:8000/cognivance/sem-server:0.2.0
+zhcoder-docker-registry.com:8000/cognivance/sem-server:0.2.1
+zhcoder-docker-registry.com:8000/micro-server/api-gateway:1.9.0
+zhcoder-docker-registry.com:8000/micro-server/audit-service:1.9.0
+zhcoder-docker-registry.com:8000/micro-server/file-service:1.9.0
+zhcoder-docker-registry.com:8000/micro-server/iam-service:1.9.0
+zhcoder-docker-registry.com:8000/micro-server/notification-service:1.9.0
+zhcoder-docker-registry.com:8000/micro-server/token-service:1.9.0
+zhcoder-docker-registry.com:8000/official/grafana/grafana:10.4.0
+zhcoder-docker-registry.com:8000/official/hashicorp/consul:2.0.1
+zhcoder-docker-registry.com:8000/official/hashicorp/consul-template:0.32.0
+zhcoder-docker-registry.com:8000/official/jaegertracing/all-in-one:1.55
+zhcoder-docker-registry.com:8000/official/otel/opentelemetry-collector-contrib:0.96.0
+zhcoder-docker-registry.com:8000/official/postgres:16
+zhcoder-docker-registry.com:8000/official/prom/prometheus:v2.51.0
+zhcoder-docker-registry.com:8000/official/rabbitmq:3.13-management-alpine
+zhcoder-docker-registry.com:8000/official/redis:7-alpine
+zhcoder-docker-registry.com:8000/official/rustfs/rustfs:1.0.0-alpha.79

@@ -1,0 +1,18 @@
+Linux pm 6.12.118+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.118-1 (2026-11-20) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+--- cpu/mem ---
+4
+               total        used        free      shared  buff/cache   available
+内存：         7.8Gi       7.0Gi       663Mi        15Mi       395Mi       803Mi
+--- disk ---
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/sda1        93G   19G   70G   22% /
+/dev/sda1        93G   19G   70G   22% /
+/dev/sda1        93G   19G   70G   22% /
+--- time ---
+               Local time: 六 2026-12-19 23:33:19 CST
+System clock synchronized: yes
+--- tools ---
+/usr/bin/openssl
+/usr/bin/docker

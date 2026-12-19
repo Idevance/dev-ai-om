@@ -1,0 +1,49 @@
+密码： === all-containers ===
+31
+superpowers-full-notification-service-1|zhcoder-docker-registry.com:8000/micro-server/notification-service:1.9.0|Up 2 weeks (healthy)
+superpowers-full-iam-outbox-publisher-1|zhcoder-docker-registry.com:8000/micro-server/iam-service:1.9.0|Up 2 weeks (healthy)
+superpowers-full-audit-service-1|zhcoder-docker-registry.com:8000/micro-server/audit-service:1.9.0|Up 2 weeks (healthy)
+superpowers-full-artifact-migrate-1|zhcoder-docker-registry.com:8000/cognivance/artifact-api:0.1.1|Exited (0) 2 weeks ago
+observability-grafana|zhcoder-docker-registry.com:8000/official/grafana/grafana:10.4.0|Up 2 weeks
+observability-jaeger|zhcoder-docker-registry.com:8000/official/jaegertracing/all-in-one:1.55|Up 2 weeks
+superpowers-full-consul-1|zhcoder-docker-registry.com:8000/official/hashicorp/consul:2.0.1|Up 2 weeks (healthy)
+observability-alertmanager|quay.io/prometheus/alertmanager:v0.27.0|Up 2 weeks
+superpowers-full-sem-postgres-1|zhcoder-docker-registry.com:8000/official/postgres:16|Up 2 weeks (healthy)
+superpowers-full-rabbitmq-1|zhcoder-docker-registry.com:8000/official/rabbitmq:3.13-management-alpine|Up 2 weeks (healthy)
+observability-prometheus|zhcoder-docker-registry.com:8000/official/prom/prometheus:v2.51.0|Up 2 weeks
+superpowers-full-artifact-postgres-1|zhcoder-docker-registry.com:8000/official/postgres:16|Up 2 weeks (healthy)
+superpowers-full-postgres-1|zhcoder-docker-registry.com:8000/official/postgres:16|Up 2 weeks (healthy)
+observability-consul-template|zhcoder-docker-registry.com:8000/official/hashicorp/consul-template:0.32.0|Up 2 weeks
+superpowers-full-redis-1|zhcoder-docker-registry.com:8000/official/redis:7-alpine|Up 2 weeks (healthy)
+=== volumes ===
+83e098364d1f432f6714a1d628b5e8f4b1876ae01ebda8540e8a5868e6713996
+a01f9305ea72519b6d5a97a8e7ca61cb60f636086687d1ab93dd5a20b9a4fbe4
+e54be709f74c57509387aa7c91ea50aa8de25a872eecf27850c56068773062e5
+efb79c9b64a6be8f1792fef6ba7a661b158350b6d887b82f11154bbdebd6e612
+infrastructure_aipm_knowledge
+superpowers_alertmanager_data
+superpowers_artifact_pg_data
+superpowers_consul_data
+superpowers_grafana_data
+superpowers_nginx_rendered
+superpowers_postgres_data
+superpowers_prometheus_data
+superpowers_rabbitmq_data
+superpowers_redis_data
+superpowers_rustfs-data
+superpowers_sem_pg_data
+superpowers_token-keys
+=== networks ===
+bridge
+host
+none
+superpowers
+=== ports ===
+LISTEN 0      4096         0.0.0.0:8092       0.0.0.0:*    users:(("docker-proxy",pid=3941,fd=7))  
+LISTEN 0      4096         0.0.0.0:3000       0.0.0.0:*    users:(("docker-proxy",pid=3271,fd=7))  
+LISTEN 0      4096         0.0.0.0:3001       0.0.0.0:*    users:(("docker-proxy",pid=4031,fd=7))  
+LISTEN 0      128          0.0.0.0:18080      0.0.0.0:*    users:(("sem-server",pid=330555,fd=10)) 
+LISTEN 0      4096            [::]:8092          [::]:*    users:(("docker-proxy",pid=3951,fd=7))  
+LISTEN 0      4096            [::]:3000          [::]:*    users:(("docker-proxy",pid=3293,fd=7))  
+LISTEN 0      4096            [::]:3001          [::]:*    users:(("docker-proxy",pid=4037,fd=7))  
+bash: -c: 行 6: 寻找匹配的 `"' 时遇到了未预期的 EOF

@@ -1,0 +1,11 @@
+密码： SEM-LIVE-DIR-REMOVED
+Total reclaimed space: 3.391GB
+=== final-ports ===
+0
+=== final-containers-images-volumes ===
+0
+0
+0
+=== disk ===
+/dev/sda1        93G  4.3G   84G    5% /
+CLEANUP-DONE

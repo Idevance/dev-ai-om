@@ -1,0 +1,6 @@
+github-api HTTP 200
+crates-index HTTP 200
+dockerhub HTTP ERR <urlopen error [Errno 104] Connection reset by peer>
+verdaccio HTTP 200
+zhcoder HTTP ERR <urlopen error [SSL: WRONG_VERSION_NUMBER] wrong version num
+github-clone HTTP 200
