@@ -5,8 +5,8 @@
 - Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) C-1 至 C-8
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W3；决策 D2、D6、D8
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **Proposed**
-- Authorization: **Not Authorized** —— 契约草案；设计、实现、合并分阶段，各自需 Owner 授权
+- Status: **In Progress**（增量 1）
+- Authorization: **Authorized —— 仅增量 1**（设计与独立评审；Owner 2026-12-19「ok。同意」）。增量 2、3 仍为 Not Authorized，各自需 Owner 授权
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
 - Agent Assignment: 未分派
@@ -77,3 +77,4 @@
 ## 9. Status log
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 C 组规则。
+- 2026-12-19: Owner「ok。同意」——增量 1（设计与独立评审）激活。增量 2、3 未授权。

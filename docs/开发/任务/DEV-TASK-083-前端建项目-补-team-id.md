@@ -5,8 +5,8 @@
 - Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) B-1、B-2、B-3
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W2
 - Type: IMPLEMENTATION + VALIDATION
-- Status: **Proposed**
-- Authorization: **Not Authorized** —— 契约草案，待 Owner 激活；PR 合并需 Owner 批准
+- Status: **In Progress**
+- Authorization: **Authorized**（Owner 2026-12-19「ok。同意」；范围为本契约 §2 全部，PR 合并仍需 Owner 批准）
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
 - Agent Assignment: 未分派
@@ -57,3 +57,4 @@
 ## 9. Status log
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 B 组规则。
+- 2026-12-19: Owner「ok。同意」——激活。由项目控制会话在 ai-pm-frontend 仓库的功能分支上执行，交付 Draft PR；合并需 Owner 批准。

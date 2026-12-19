@@ -4,8 +4,8 @@
 - Goal: `DEV-GOAL-001`
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W1；决策 D1（接 LMMS 登录，Owner 2026-12-19 采纳）
 - Type: IMPLEMENTATION + OPERATION + VALIDATION + DOCUMENTATION
-- Status: **Proposed**
-- Authorization: **Not Authorized** —— 契约草案，待 Owner 激活；在 10.1.1.20 上的任何操作需 Owner 单独明确授权
+- Status: **In Progress**（增量 1）
+- Authorization: **Authorized —— 仅增量 1**（Owner 2026-12-19「ok。同意」）。增量 2–4 仍为 Not Authorized；在 10.1.1.20 上的任何操作需 Owner 单独明确授权；PR 合并需 Owner 批准
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
 - Agent Assignment: 未分派
@@ -88,3 +88,4 @@
 ## 11. Status log
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-计划-011 W1；现状依据 1.0 alpha 现状差距盘点。
+- 2026-12-19: Owner「ok。同意」——增量 1 激活。执行安排：起草会话对 ai-pm 仓库没有写入权限，部署方案与配置样例的草案先落在 `result/DEV-TASK-082/`，再提交进 ai-pm 仓库 `infrastructure/`；提交进 ai-pm 需 Owner 指定执行方或授予写入权限。增量 2–4 未授权。
