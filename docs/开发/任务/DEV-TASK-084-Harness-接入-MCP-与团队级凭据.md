@@ -5,12 +5,13 @@
 - Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) C-1 至 C-8
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W3；决策 D2、D6、D8
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Status: **In Progress**（增量 1）
-- Authorization: **Authorized —— 仅增量 1**（设计与独立评审；Owner 2026-12-19「ok。同意」）。增量 2、3 仍为 Not Authorized，各自需 Owner 授权
+- Design: [团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft —— 增量 1 的候选稿，未经独立评审，未经 Owner 确认；含 OD-01 至 OD-11 共 11 项待 Owner 决定的问题）
+- Status: **In Progress**（增量 1：设计稿已起草，待独立评审）
+- Authorization: **Authorized —— 仅增量 1**（设计与独立评审；Owner 2026-12-19「ok。同意」）。增量 2、3 仍为 Not Authorized，各自需 Owner 授权。Owner 于 2026-12-19 澄清分工：控制会话负责规则、设计、验收条件与任务契约，实现由 Owner 安排 LLM 执行者
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Agent Assignment: 未分派
-- Source baseline: `Idevance/ai-pm` master `8f1201f6`；激活时重新核对
+- Agent Assignment: 未分派执行者。增量 1 的候选稿由控制会话委派的起草智能体写出，控制会话核验；独立评审另行派出
+- Source baseline: `Idevance/ai-pm` master `ccd0fba89e61ec8222ea45d4e51db6f68f174dc4`（2026-12-19 重新核对；与先前记录的 `8f1201f6` 只差 3 个里程碑验收相关文件，凭据、鉴权与 `/mcp` 路径无变化）；增量 2 分派时重新核对默认分支 HEAD
 - Related: [执行边界](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md)（含 2026-12-15 重申与 2026-12-19 附记）；[SEM ↔ Runner ↔ Harness ↔ MCP 能力与授权审计](../../../protocol/SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) F-04、F-05；ai-pm `docs/project-ai-team-v2/ai-pm-v05-client-registry-design-v1.md`、`crates/pm-application/src/device_credential.rs`、`apps/pm-api/src/auth.rs`、`crates/pm-mcp/src/caller.rs`
 - Result Directory: `result/DEV-TASK-084/` —— 协调会话管理；执行者未经明确授权不得写入
 
@@ -78,3 +79,4 @@
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 C 组规则。
 - 2026-12-19: Owner「ok。同意」——增量 1（设计与独立评审）激活。增量 2、3 未授权。
+- 2026-12-19: 增量 1 候选稿建立：[团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft）。起草者为控制会话委派的起草智能体，代码基线取 ai-pm master `ccd0fba8`；控制会话核验后关闭基线差异一项，并抽查鉴权路径的出处。候选稿列出 OD-01 至 OD-11 共 11 项待 Owner 决定的问题。下一步：独立评审（DEV-REVIEW-075），再由 Owner 确认设计；确认后才为增量 2 准备分派材料。
