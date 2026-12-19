@@ -277,7 +277,7 @@ Content-Type: application/json
 
 **发现的两处权限核对事项（评审重点）：**
 
-1. **TBD-D2（权限缺口嫌疑）：** `pm_discovery_submit_proposal` 的工具描述写明 "Requires PM_MCP_DOCUMENT_WRITE"（`crates/pm-mcp/src/server.rs:350`），但它**不在** HTTP 权限门表 `MCP_TOOL_PERMISSIONS`（`apps/pm-api/src/auth.rs:606-619`）中，工具层也没有权限码校验（`crates/pm-mcp/src/tools.rs:1311-1374` 只有 `authorize(AiPm)` 成员校验）。按快照实现，仅持 `PM_MCP_READ` 的 `cpk_` 调用方可以调用它。这是描述与执行的不一致：本记录如实登记现状，定性（补门或改描述）待评审裁决。
+1. **TBD-D2（权限缺口嫌疑）：** `pm_discovery_submit_proposal` 的工具描述写明 "Requires PM_MCP_DOCUMENT_WRITE"（`crates/pm-mcp/src/server.rs:350`），但它**不在** HTTP 权限门表 `MCP_TOOL_PERMISSIONS`（`apps/pm-api/src/auth.rs:606-619`）中，工具层也没有权限码校验（`crates/pm-mcp/src/tools.rs:1311-1374` 只有 `authorize(AiPm)` 成员校验）。按快照实现，仅持 `PM_MCP_READ` 的 `cpk_` 调用方可以调用它。这是描述与执行的不一致：本记录如实登记现状，定性（补门或改描述）待评审裁决。**更新（2026-12-19，DEV-REVIEW-077 F-02）：团队通道（通道③）按 OD-05 默认授予 `PM_MCP_DOCUMENT_WRITE`，使本缺口对团队凭据实质生效——持默认权限码的团队凭据即可调用 `pm_discovery_submit_proposal`。按设计 §4.5「行为面预告」，发现结论属「AI 可提案」边界，此行为本身合规；但描述与执行的不一致仍须在 ai-pm 侧定性（补门或改描述），建议经 073 缺陷分流线处理；裁决前本记录按「通道③可调用、语义为发现提案提交」如实描述。**
 2. `pm_submit_document` 的 `PM_MCP_DOCUMENT_WRITE` 执行点明确在 pm-api 中间件（`crates/pm-mcp/src/tools.rs:419-420` 注释），工具层不重复校验——形态与上一条不同，属有意分层。
 
 ### 6.4 工具层可见性谓词与执行主体
@@ -394,7 +394,7 @@ Run/Task 状态由 AI-PM 拥有并通过守卫状态机推进；消费方不得�
 - **向后兼容的变更（本协议预期）：** 新增工具（`tools/list` 结果追加）；新增可选入参字段（`schemars` 模式追加）；新增权限码到既有工具映射（仅影响通道②，且新增映射须在本记录同一变更集中登记）。消费方对未知工具名/未知字段必须容忍。
 - **破坏性变更：** 移除/更名工具；既有工具入参字段改义或删除；租约响应字段删除；错误前缀词表变更；通道矩阵收紧。此类变更须新主版本或明确迁移策略并经双方评审。
 - **弃用窗口：** 未定义——TBD（首个消费方接入后再定）。
-- **通道③兼容性影响与发布/回滚（引 DEV-TASK-084 设计 §4.12）：** 新增 `team_credential` 归属种类是纯增量：存量个人 `cpk_` 解析链与行为不变（存量行全部落个人归属）；迁移回滚 = 还原提交并删除新增列，已签发的团队凭据随之失效；对外可观察变更还包括设备 REST 字段（`owner_principal_id` 可空、新增 `owner_kind`/`owner_team_id`）——该 REST 变更归属本记录或 `IVP-AI-PM-HTTP-001` 扩写，随实现变更集一并定（设计 §4.12 第 1 条）；`IVP-MCP-AGENT-001` §2 须加日期注记录团队凭据种类的存在及授权语义（设计 §4.12 第 3 条），本记录登记的设备 REST 字段变更尚未发生——以增量 2 实现 + 授权为前提。
+- **通道③兼容性影响与发布/回滚（引 DEV-TASK-084 设计 §4.12）：** 新增 `team_credential` 归属种类是纯增量：存量个人 `cpk_` 解析链与行为不变（存量行全部落个人归属）；迁移回滚 = 还原提交并删除新增列，已签发的团队凭据随之失效；对外可观察变更还包括设备 REST 字段（`owner_principal_id` 可空、新增 `owner_kind`/`owner_team_id`）。**更新（2026-12-19，DEV-REVIEW-077 F-01）：上述设备 REST 变更已随 [ai-pm PR #79](https://github.com/Idevance/ai-pm/pull/79)（迁移 0075 + REST/onboarding 实现，基线 `a4d975df`）交付，合并后生效；本记录的设备 REST 字段登记自合并起即为现行行为的规范描述；`IVP-MCP-AGENT-001` §2 的日期注记已入档（dev-ai-om `9c1ca073`）；Q-13 的记录修订（通道③状态升级、§6.2/§12 校订）在 PR 合并 + 增量 3 接入实测后执行。**
 
 ## 11. 可观测性与运维
 
