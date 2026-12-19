@@ -147,6 +147,7 @@ V1 推荐方向：**默认采用 Team 范围内协作（Team-wide collaboration 
 - **人类确认：** 任何有效的人类 Team Member 都可以确认/发布普通 PC、ProjC 和 KB 知识变更。一次确认即足够。同一个人可以同时编写和确认提案；V1 不要求第二人参与确认仪式。
 - **AI 边界：** AI 和服务主体可以在其执行范围内准备草稿/提案，但不能冒充人类，也不能执行正式的人类确认/发布。
 - **Project 上下文：** 人类 Team Member 无需 Project Member 授权即可访问其 Team 拥有的 Projects。Agent/Runner 执行仍限定于明确的 Project 分配/绑定，不得利用人类的 Team 范围可见性扩大自身访问权限。
+  **补记（2026-12-19，[DEV-决策-014](../开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3）**：经 Owner 裁决（OD-02），团队级 Harness 凭据在 `/mcp` 工具层将本条的「明确的 Project 分配/绑定」放宽为「所属团队的归属」（DEV-REQ-004 C-5，Owner 确认的有意放宽）；`CallerScope` 枚举与 REST 可见性谓词不变，正式人工决策与跨团队/跨租户禁止不变。权威表述见[团队级 Harness 凭据设计 V1](团队级-Harness-凭据-设计-V1-2026-12-19.md) §4.4；实现未授权。
 - **安全：** Tenant 隔离、Team 隔离、同 Tenant 复合外键完整性、身份认证检查、凭据保护、可审计性和受保护操作控制仍是强制要求。
 - **实现事实：** 这是目标策略，不是当前行为。当前 AI-PM handlers 仍包含 Project Member 和 Product Member 门槛；必须先完成清单盘点，再通过单独的实施计划修改。
 
@@ -185,6 +186,7 @@ Owner 任务书 TEAM-COLLAB-GREENFIELD-001 按 Greenfield 原则直接实施 §8
   Owner）、Product 生命周期（Product Owner）、凭据/集成配置、成员管理。
 - **AI 边界不变**：Agent/Runner/Service 不继承 Team-wide 可见性；MCP 工具层与
   检索验证器按调用通道分流；设备绑定/显式 Project 指派原样保留。
+  **补记（2026-12-19，[DEV-决策-014](../开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3）**：「不继承 Team-wide 可见性」对团队级 Harness 凭据在 `/mcp` 工具层按 OD-02 定性为「以团队归属行为授权记录、以所属团队项目为范围的显式授权」（DEV-REQ-004 C-5）；MCP 工具层与检索验证器按通道分流的机制不变，REST 谓词不变。详见[团队级 Harness 凭据设计 V1](团队级-Harness-凭据-设计-V1-2026-12-19.md) §4.4；实现未授权。
 - **遗留**（详见实施报告 §9）：Project Team 转移 API 未实现（预留）；KB
   Team 化存储迁移与 PC Product-scoped 落库为独立后续迁移（可见性/确认已先按
   owning Team 放开）；三个既有租户级守卫缺口（update_task / audit SSE /

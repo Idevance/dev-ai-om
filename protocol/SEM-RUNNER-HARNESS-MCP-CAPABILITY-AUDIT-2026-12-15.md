@@ -97,6 +97,8 @@ The standalone gateway's own G-6 (per-agent-install credentials) is open and V1 
 
 Disposition: do not place user bearer tokens, CPK credentials, service keys or refresh tokens in Runner argv, environment, Task bootstrap, Task body, or ordinary files. Define the Harness-side credential acquisition/storage/refresh/revocation path and caller identity binding before remote execution is enabled.
 
+**Disposition update（2026-12-19，[DEV-决策-014](../开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3/D14-5）**：阶段 A 的凭据路径已定——团队级 Harness 凭据挂在团队名下、由 Team Owner 经 REST 签发（设计见[团队级 Harness 凭据设计 V1](../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)；**实现未授权**，DEV-TASK-084 增量 2）；凭据由人在开发机把一次性明文写入 Harness 的 MCP 配置，仍不得经 Runner argv/environment/任务正文/普通文件中转。内嵌 `/mcp` 的路由级协议记录按 OD-10 另立（IVP-AI-PM-MCP-001，起草中）；独立网关的身份模型（IVP-MCP-AGENT-001 G-6）保持开放且不在 1.0 alpha。
+
 ### F-06 — New gateway execution and context APIs are still upstream gaps
 
 The standalone gateway upstream contract registers:

@@ -85,6 +85,8 @@
 
 Team 全域人类协作是目标默认策略：活跃的人类 Team Member 可以跨其 Team 所属的 Product 和 Project 读取并协作，无需 Product Member 或 Project Member 授权。Agent/Runner 访问仍明确绑定到 Project。Tenant 和 Team 隔离仍是强制要求。参见 [AI 知识与访问基线 V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md)。
 
+**补记（2026-12-19，[DEV-决策-014](../开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3）**：「Agent/Runner 访问仍明确绑定到 Project」经 Owner 裁决（OD-02）在 `/mcp` 工具层对团队级 Harness 凭据有意放宽为「所属团队的项目」（DEV-REQ-004 C-5）；`CallerScope` 与 REST 谓词不变，人工决策与跨团队/跨租户禁止不变。权威表述见[团队级 Harness 凭据设计 V1](../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md) §4.4；实现未授权。
+
 ## 跨领域关系
 
 - KB 保存可复用知识和证据，不是结构化产品认知或项目认知的替代品。

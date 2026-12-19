@@ -7,6 +7,7 @@
 - Last Updated: `2026-12-09`
 - Priority: **P1** (potential privilege-boundary violation; blocks PR #55 acceptance until disposition)
 - Related: DEV-TASK-038, DEV-TASK-030, DEV-TASK-043
+- **处置指针（2026-12-19，[DEV-决策-014](../决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-3/D14-5）**：本任务确立的「机器凭据不继承团队权威」原则经 Owner 裁决获得有日期的例外与延续——团队级 Harness 凭据以团队归属为授权记录、限于 `/mcp` 工具层（OD-02，权威表述见[团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md) §4.4）；个人 `cpk_` 凭据保留并冻结（OD-07）。`CallerScope` 冻结（[DEV-决策-005](../决策/DEV-决策-005-调用方范围-授权-冻结.md)）不变。
 - Execution Links:
   - PR: [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55)
   - Exact baseline: `413d2fffcf568a8e51d43f077c7b198f08b134cc`
