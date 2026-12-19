@@ -89,3 +89,4 @@
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-计划-011 W1；现状依据 1.0 alpha 现状差距盘点。
 - 2026-12-19: Owner「ok。同意」——增量 1 激活。执行安排：起草会话对 ai-pm 仓库没有写入权限，部署方案与配置样例的草案先落在 `result/DEV-TASK-082/`，再提交进 ai-pm 仓库 `infrastructure/`；提交进 ai-pm 需 Owner 指定执行方或授予写入权限。增量 2–4 未授权。
+- 2026-12-19: 增量 1 候选稿建立并归档：[1.0-alpha-单机部署方案-草案-V1](../../../result/DEV-TASK-082/1.0-alpha-单机部署方案-草案-V1.md)（Draft，blob `aee56414`）与 [deploy-alpha/](../../../result/DEV-TASK-082/README.md) 六个资产文件。基线 ai-pm `ccd0fba8`、ai-pm-frontend `4712ff2`、infra `f7343c54`。起草者为控制会话委派的起草智能体；协调会话抽查通过（JWKS 默认值、`start.sh` 失效点行号、sem/artifact-service 为 public）。关键结论：registry 预构建 LMMS 镜像不可追溯，按 A-4 应从 infra `f7343c54` 构建；容器构建当前不需要 GitHub 凭据。下一步：独立评审（DEV-REVIEW-076），评审通过后连同待 Owner 决定项提交 Owner。
