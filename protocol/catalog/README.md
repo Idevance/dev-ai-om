@@ -32,7 +32,7 @@
 | SMARK-MCP-PHASE2-REVIEW-001 | SMARK-MCP 第二阶段网关外壳独立实现评审 | [独立评审报告](../SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md) | 源代码评审完成：Rust 引导程序已存在，但 MCP 传输/身份认证/Host/请求体/能力门禁尚未实现；当前分支领先 19 个提交、落后 5 个提交；第二阶段仍暂停，等待负责人明确恢复 |
 | SEM-RUNNER-WINDOWS-IMPLEMENT-001 | SEM ↔ Windows Runner 消费方实现 | [Windows Runner HTTP V1 实施任务](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-TASK-001.md) | Draft PR #13 中实施；Runner 仅启动/监督，Harness 通过 idevance-mcp 获取任务。MCP 审计涉及 `feat/phase-2-gateway-shell`：Rust 引导程序已存在，但 Streamable HTTP/身份认证/能力注册表/业务适配器仍不完整；分支暂停在 Gateway Bootstrap，PR #10 仍为开启/Draft。此前基于 DPAPI PromptBody 的消费路径已被业务执行方案取代；[进度](../SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md) · [MCP 能力审计](../SEM-RUNNER-HARNESS-MCP-CAPABILITY-AUDIT-2026-12-15.md) |
 | SEM-RUNNER-LINUX-IMPLEMENT-001 | SEM ↔ Linux Runner 消费方实现 | [Linux Runner HTTP V1 实施任务](../SEM-RUNNER-LINUX-IMPLEMENTATION-TASK-001.md) | 提议中的任务章程；需要重新审查仅身份候选方案；尚未获得实施授权 |
-| IVP-MCP-AGENT-001 | 外部智能体 ↔ MCP 网关 | [MCP 智能体协议](../IVP-MCP-AGENT-001.md) | 提议中的 V1；仍存在实现缺口 |
+| IVP-MCP-AGENT-001 | 外部智能体 ↔ MCP 网关 | [MCP 智能体协议](../IVP-MCP-AGENT-001.md) | 提议中的 V1；仍存在实现缺口。负责人 2026-12-19 决定 1.0 alpha 不实施独立网关、Harness 采用 ai-pm 内嵌 `/mcp`；本协议保持提议状态，网关保持暂停（见 [执行边界 2026-12-19 附记](../../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md)） |
 | IVP-ARTIFACT-API-001 | AI-PM/平台客户端 ↔ Artifact Service | [Artifact Service API](../IVP-ARTIFACT-API-001.md) | OpenAPI 已批准；实现部分完成/P0 门禁仍待处理 |
 | IVP-LMMS-SERVICE-APIS-001 | Idevance 消费方 ↔ LMMS 服务 | [LMMS API 清单](../IVP-LMMS-SERVICE-APIS-001.md) | 现有 OpenAPI 清单；待提取子协议 |
 

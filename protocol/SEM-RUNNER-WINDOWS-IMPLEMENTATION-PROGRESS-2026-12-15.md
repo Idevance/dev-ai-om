@@ -98,3 +98,7 @@ No source code, credentials, runtime endpoint or protocol wire fields were chang
 ### Follow-up: independent review of the actual MCP implementation branch
 
 Reviewed `Idevance/mcp/feat/phase-2-gateway-shell` directly. The branch contains the initial Rust workspace and health/readiness shell, but rmcp is only a dependency and no MCP endpoint, authentication, Host validation, body limits, capability registry, or AI-PM adapter is implemented. Current branch comparison is diverged (19 ahead / 5 behind); PR #10 remains open/Draft and the explicit owner pause is still binding. See [independent review](SMARK-MCP-PHASE-2-GATEWAY-SHELL-INDEPENDENT-REVIEW-2026-12-15.md). This does not authorize resuming Phase 2.
+
+## 7. Owner decision affecting this record (2026-12-19)
+
+Sections 4 (item 2) and 6 above treat the standalone Idevance/mcp gateway as the Harness provider path and state that the ai-pm embedded `/mcp` must not be substituted. On 2026-12-19 the Owner decided that 1.0 alpha uses the ai-pm embedded `/mcp` and does not implement the standalone gateway; the gateway stays paused. Those statements are no longer in force from that date. The original text is retained as a historical record. See the [Execution Boundary addendum of 2026-12-19](../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md) and [DEV-PLAN-011](../docs/开发/计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §6 (D2, D6).

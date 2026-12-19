@@ -117,3 +117,14 @@ MCP / AI-PM 拥有面向业务的提交决策以及 Task/Delivery 生命周期
 此前实现的 DPAPI 不透明 PromptBody inbox，以及从受保护信封到 Supervisor 的交接，并不是业务 Task 执行的目标架构。不得将其扩展为按 profile 区分的 Prompt 消费器。就此用途而言，应将该路径视为已被取代；现有代码的保留或删除只能通过单独评审、范围受限的变更完成。
 
 下一步设计工作是定义 SEM→Runner 的 Task 引用，以及 Runner→Harness 的 taskId 引导启动契约，然后实现 OpenCode 启动器适配器。仅凭本澄清并未授权任何协议线路变更。
+
+## 负责人决定：现阶段 `idevance-mcp` 的所指（2026-12-19）
+
+本节是负责人对上述职责链的补充说明。它不改变各组件的职责划分，也不改变 2026-12-15 重申的仅 TaskId 引导启动规则。
+
+- 1.0 alpha 的 Harness 采用 ai-pm 内嵌的 `/mcp` 接口获取 Task 与提交结果（负责人同意，2026-12-19）。在独立 MCP 网关（`Idevance/mcp`）实现并启用之前，本文件中的 `idevance-mcp` 指该接口。
+- 1.0 alpha 不实施独立 MCP 网关（负责人决定，2026-12-19）。该仓库保持负责人的暂停状态，待认知服务上线、需要统一入口时再评估。
+- 2026-12-15 的实施进度记录（[SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS](../../protocol/SEM-RUNNER-WINDOWS-IMPLEMENTATION-PROGRESS-2026-12-15.md)）中「以独立网关为 Harness 提供方、不得用 ai-pm 内嵌 `/mcp` 替代」的要求，自本决定起不再适用。该记录原文保留，并附指向本决定的说明。
+- 第 7 条强制规则不变：`taskId` 是选择器，不是授权。Harness 须以自身的凭据独立通过 MCP / AI-PM 的认证与授权，不得复用 Runner 的 SEM 身份。
+
+范围与决策记录见 [DEV-PLAN-011](../开发/计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §6（D2、D6）。本节不授权任何实现、协议冻结或部署。
