@@ -5,8 +5,8 @@
 - Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) C-1 至 C-8
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W3；决策 D2、D6、D8
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION
-- Design: [团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft —— 增量 1 的候选稿，未经独立评审，未经 Owner 确认；含 OD-01 至 OD-11 共 11 项待 Owner 决定的问题）
-- Status: **In Review**（增量 1：设计稿在独立评审中，DEV-REVIEW-075）
+- Design: [团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（独立评审 DEV-REVIEW-075 闭环：最终 PASS @ blob `985c4d7d`；含 OD-01 至 OD-11，评审者建议必须 Owner 裁决的为 OD-02、OD-03、OD-07）
+- Status: **In Review**（增量 1：设计稿评审闭环；待 Owner 确认设计与 OD-02/03/07 裁决，之后才准备增量 2 分派材料）
 - Authorization: **Authorized —— 仅增量 1**（设计与独立评审；Owner 2026-12-19「ok。同意」）。增量 2、3 仍为 Not Authorized，各自需 Owner 授权。Owner 于 2026-12-19 澄清分工：控制会话负责规则、设计、验收条件与任务契约，实现由 Owner 安排 LLM 执行者
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
@@ -81,4 +81,5 @@
 - 2026-12-19: Owner「ok。同意」——增量 1（设计与独立评审）激活。增量 2、3 未授权。
 - 2026-12-19: 增量 1 候选稿建立：[团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft）。起草者为控制会话委派的起草智能体，代码基线取 ai-pm master `ccd0fba8`；控制会话核验后关闭基线差异一项，并抽查鉴权路径的出处。候选稿列出 OD-01 至 OD-11 共 11 项待 Owner 决定的问题。下一步：独立评审（DEV-REVIEW-075），再由 Owner 确认设计；确认后才为增量 2 准备分派材料。
 - 2026-12-19: 发出独立评审请求 [DEV-REVIEW-075](../评审/DEV-REVIEW-075-团队级-Harness-凭据-设计-独立-评审-请求-2026-12-19.md)（目标为设计稿 blob `74b9b83d`）。**In Progress → In Review**；Authorization 不变（仅增量 1）。
-- 2026-12-19: 第一轮评审返回：**PASS WITH CONDITIONS**（P2 一条 F-01 为唯一条件项——鉴权链必改点遗漏 `resolve_principal`；P3 五条；52 条事实全部核对属实；评审者关闭 U-05，建议 OD 裁决收敛到 OD-02/03/07；[报告](../../../result/DEV-TASK-084/DEV-REVIEW-075-独立-设计-评审-结果-2026-12-19.md)）。作者侧已修订 F-01 至 F-06 全部六条（`resolve_principal` 必改点与团队凭据标记放行规定、默认权限码显式落点、`device_claim.rs` 与 onboarding 清单补入、段级匹配规范性约束、团队设备 `is_runner=false` 强制、四条新增测试用例），待同评审者定向复核。
+- 2026-12-19: 第一轮评审返回：**PASS WITH CONDITIONS**（P2 一条 F-01 为唯一条件项——鉴权链必改点遗漏 `resolve_principal`；P3 五条；52 条事实全部核对属实；评审者关闭 U-05，建议 OD 裁决收敛到 OD-02/03/07；[报告](../../../result/DEV-TASK-084/DEV-REVIEW-075-独立-设计-评审-结果-2026-12-19.md)）。作者侧已修订 F-01 至 F-06 全部六条（`resolve_principal` 必改点与团队凭据标记放行规定、默认权限码显式落点、`device_claim.rs` 与 onboarding 清单补入、段级匹配规范性约束、团队设备 `is_runner=false` 强制、四条新增测试用例）。
+- 2026-12-19: 同评审者定向复核（修订后 blob `985c4d7d`）：F-01 至 F-06 全部 CLOSED，总体判定 **PASS**；新发现两条 P3（正文评审编号系统性笔误、状态行陈旧）已随本次提交处置——设计稿评审闭环（[复核报告](../../../result/DEV-TASK-084/DEV-REVIEW-075-定向-复核-结果-2026-12-19.md)）。**下一步在 Owner**：确认设计并裁决 OD-02（授权定性）、OD-03（签发/撤销权限）、OD-07（存量个人 `cpk_` 处置）；确认后才准备增量 2 分派材料，实现仍需 Owner 授权。
