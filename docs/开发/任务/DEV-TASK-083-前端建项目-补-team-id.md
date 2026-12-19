@@ -4,13 +4,15 @@
 - Goal: `DEV-GOAL-001`
 - Requirement: [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) B-1、B-2、B-3
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W2
+- Design: [前端建项目团队归属设计 V1](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md)（Proposed —— 待独立评审与 Owner 确认）
 - Type: IMPLEMENTATION + VALIDATION
-- Status: **In Progress**
-- Authorization: **Authorized**（Owner 2026-12-19「ok。同意」；范围为本契约 §2 全部，PR 合并仍需 Owner 批准）
+- Status: **In Review**（设计稿评审中；未分派实施）
+- Authorization: **Authorized**（Owner 2026-12-19「ok。同意」，范围为本契约 §2 全部）。实施由 Owner 安排执行者；分派以设计稿经独立评审、Owner 确认为前提；PR 合并需 Owner 批准
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
+- Execution Links: 未分派 —— Owner 安排 LLM 执行；分派时须随带 §4 的上下文包
 - Agent Assignment: 未分派
-- Source baseline: `Idevance/ai-pm-frontend` main `4712ff2`；`Idevance/ai-pm` master `882e28c7`（建项目接口）；激活时重新核对
+- Source baseline: `Idevance/ai-pm-frontend` main `4712ff249bb51bee84952a299af6d2464db93334`；服务端契约取证自 `Idevance/ai-pm` master `ccd0fba89e61ec8222ea45d4e51db6f68f174dc4`（只读参照，本任务不改）；分派时重新核对两仓库默认分支 HEAD
 - Result Directory: `result/DEV-TASK-083/` —— 协调会话管理；执行者未经明确授权不得写入
 
 ## 1. Objective
@@ -19,42 +21,158 @@
 
 ## 2. Scope
 
-- `src/api/projects.ts` 的 `createProject` 请求体增加 `team_id`。
-- 建项目页（`src/views/project/create/ProjectCreateView.vue`）按 DEV-REQ-004 的 B-1、B-2 取得或选择团队。实现沿用前端现有的团队上下文机制（`teamStore`），不新增第二套团队选择状态；具体取法由执行者阅读现有代码后确定。
-- 补充或更新组件测试。
+- `src/api/projects.ts` 的 `createProject` 请求体增加必填 `team_id`。
+- 建项目页（`src/views/project/create/ProjectCreateView.vue`）按设计 §4.2 实现「所属团队」字段：单团队自动归属，多团队必须选择，无团队或团队上下文不可用时拦下提交。团队数据只取 `teamStore`，不新增第二套团队上下文；表单内只保留「多团队下用户的选择」这一项本地值。
+- 新增文案走 i18n，键与文案见设计 §4.5，中英同步。
+- 补充或更新组件测试，覆盖设计 §6 的适用项。
 
 ## 3. Non-goals
 
-- 不改后端。`POST /v1/pm/projects` 已要求 `team_id`，并校验创建者是该团队的有效成员（`apps/pm-api/src/pm_lists.rs`）。
-- 不处理 B-3 以外的权限逻辑；不做 TEAM-COLLAB 的其余前端迁移。
+- 不改后端。`POST /v1/pm/projects` 已要求 `team_id`，并校验创建者是该团队的有效成员（`apps/pm-api/src/pm_lists.rs`、`crates/pm-application/src/bootstrap.rs`，ai-pm master `ccd0fba8`）。
+- 不新增后端的 HTTP 级负向测试；B-3 的 HTTP 级负向用例在部署后的系统上执行，归阶段 A 验收。
+- 不改 `TeamSwitcher`，不引入切换当前团队；不改路由与守卫。
+- 不处理建项目页以外的页面；发现同类问题只记录，不在本任务扩大范围。
 
-## 4. Acceptance criteria
+## 4. 输入上下文包
 
-- [ ] B-1 — 只属于一个团队的用户建项目，项目自动归属该团队。
-- [ ] B-2 — 属于多个团队的用户建项目，必须选择团队才能提交。
-- [ ] B-3 — 非团队有效成员在该团队下建项目被拒绝，状态不变。
-- [ ] 既有测试通过，CI 通过。
+分派时把下列材料连同本契约交给执行者。链接不代表内容已加载，执行者须实际阅读并在交付说明里列出读过的版本。
+
+**治理材料（`Idevance/dev-ai-om` main）**
+
+| 材料 | 用途 |
+|---|---|
+| [前端建项目团队归属设计 V1](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) | 行为、请求体、文案、验证矩阵；实施依据 |
+| [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) B 组 | B-1、B-2、B-3 的规则、例子与验证方法 |
+| `AGENTS.md` §1.2、§3、§5 | 设计优先、人类权威、任务纪律 |
+
+**代码（`Idevance/ai-pm-frontend` main `4712ff2`）**
+
+| 路径 | 用途 |
+|---|---|
+| `src/api/projects.ts:4-12` | `createProject`，请求体缺 `team_id` |
+| `src/views/project/create/ProjectCreateView.vue` | 建项目页；`submit` 在 105-139 行，模板在 142-282 行 |
+| `src/stores/team.ts:22-87` | 团队上下文 store：`memberships`、`load()`、`loaded`、`error` |
+| `src/api/team.ts:31-48` | `TeamMembership`、`TeamContext` 类型 |
+| `src/components/ui/select/` | 通用下拉组件 |
+| `src/views/project/create/ProjectCreateView.test.ts:40-101` | 既有 4 个组件测试 |
+| `src/components/shell/test-utils.ts:19-42` | `mountShell` |
+| `src/components/shell/TopBar.test.ts:15-31` | 测试中替换团队上下文网络层的写法 |
+| `locales/zh-CN/s01/project-create.yaml`、`locales/en/s01/project-create.yaml` | 页面文案 |
+| `.github/workflows-paused/frontend-ci.yml` | 已暂停的 CI 步骤，本地门禁照此执行 |
+
+**服务端参照（`Idevance/ai-pm` master `ccd0fba8`，只读，不修改）**
+
+| 路径 | 事实 |
+|---|---|
+| `apps/pm-api/src/pm_lists.rs:113-126` | 请求体 `team_id: Uuid` 必填 |
+| `apps/pm-api/src/pm_lists.rs:221-235` | 非有效成员返回 400；机器或委托通道返回 403 |
+| `crates/pm-application/src/bootstrap.rs:290-316` | 团队存在性与成员校验 |
+| `apps/pm-api/src/principals.rs:42-59`、`:73` | `GET /v1/pm/me` 的 `memberships`、`team`、`onboarding_required` |
+
+**环境事实（2026-12-19 核实）**
+
+- 工具链：`.nvmrc` 为 `v24.16.0`；`packageManager` 为 `pnpm@11.29.1`；`engines` 要求 node `>=22.22.1`、pnpm `>=11`。
+- 仓库 CI 已暂停，没有自动门禁；以 §6 的本地命令替代，并在交付说明里如实写明。
+- 本地检出启用 `core.autocrlf`，工作区为 CRLF、索引为 LF。格式检查以 `pnpm lint` 里 eslint 的 prettier 规则为准。
+- 依赖安装若因内网包源失败，向协调会话确认 registry 地址，不要改动 lockfile。
+
+## 5. Deliverables
+
+1. ai-pm-frontend 的功能分支与 Draft PR：从 main 最新提交切出，只含 §9 写入边界内的文件。
+2. PR 说明：变更摘要；设计 §5 逐条验收结果；§6 各条命令及输出摘要；发现而未处理的问题。
+3. 证据材料（测试与门禁的完整输出）交协调会话归档到 `result/DEV-TASK-083/`。
+
+## 6. Verification baseline
+
+### 6.1 Source baseline
+
+- 仓库与分支：`Idevance/ai-pm-frontend`，默认分支 main，基线提交 `4712ff249bb1`。
+- 执行者开工前核对：工作区干净；`origin/main` 与上表提交一致，不一致则停下报告，不要自行改基线。
+- 开放 PR：2026-12-19 只有 #7（`audit/retired-domain-frontend-impact`，Draft，文档），与本任务无文件交集。
+
+### 6.2 Behavior / contract baseline
+
+- 当前行为：建项目页提交的请求体不含 `team_id`（`src/views/project/create/ProjectCreateView.vue:117-121`），而服务端列为必填。
+- 必须保持的不变量：
+  - 成员校验只由服务端承担；页面选项不是授权。
+  - 后端代码与接口契约不变。
+  - `teamStore` 仍是唯一的团队上下文来源。
+  - 既有的 Key 建议、必填校验、409 提示、创建后进入总控台四项行为不变。
+- 约束来源：设计 §4；DEV-REQ-004 B-1 至 B-3；契约 §3 的非目标。
+
+### 6.3 Test baseline
+
+- 既有测试：`src/views/project/create/ProjectCreateView.test.ts` 的 4 个用例。2026-12-19 控制会话在本地运行过该文件（同一文件加入新用例后 10/10 通过）；未在未改动的工作区单独运行，执行者开工时先跑一遍确认。
+- CI：已暂停，无最近结果。
+- 命令（均在仓库根目录）：
+
+```bash
+pnpm exec vitest run src/views/project/create/ProjectCreateView.test.ts
+pnpm typecheck
+pnpm check:i18n
+pnpm check:prism-tokens -- --changed-from origin/main
+pnpm lint
+pnpm test:unit
+pnpm build
+```
+
+- 环境假设：本机已装 `.nvmrc` 指定的 node 与 `pnpm@11.29.1`；单元测试不需要后端。
+
+### 6.4 Coverage matrix
+
+见设计 §6。要点：B-1、B-2 与三种拦截、服务端拒绝的界面表现由组件测试覆盖；回归项由既有 4 个用例覆盖；类型、规范、i18n、令牌、全量单测、生产构建各自适用；CI 不适用（已暂停）；并发、迁移、后端集成不适用（纯前端）。
+
+### 6.5 Exit criteria
+
+- §6.3 各条命令全部通过，输出可追溯。
+- 改动只落在 §9 的写入边界内。
+- B-1 的界面路径有组件测试证据；在真实系统上建项目的验证留到部署后的阶段 A 验收，交付说明里写明这一点。
+- 没有真实凭据进入任何文件。
+
+### 6.6 Baseline provenance
+
+- 来源链接与修订见页首 Source baseline 与 §4；核实日期 2026-12-19。
+- 已核实的事实见设计 §2。假设与未知：请求体缺 `team_id` 时服务端的具体状态码未实测；建项目页以外的页面未核对。
+
+## 7. Acceptance criteria
+
+- [ ] 设计稿经独立评审，Owner 确认。
+- [ ] B-1 — 只属于一个团队的用户建项目，不出现选择控件，项目归属该团队。
+- [ ] B-2 — 属于多个团队的用户建项目，必须选择团队才能提交；未选择时没有请求发出。
+- [ ] B-3 — 非团队有效成员在该团队下建项目被拒绝；界面显示原因，已填内容保留。HTTP 级负向证据在部署后的系统上取得。
+- [ ] 既有测试通过；§6.3 的本地门禁全部通过（CI 已暂停，如实记录）。
+- [ ] 证据链接到确切提交、PR 与命令输出；残余未知与后续工作写明。
 - [ ] Owner 验收。
 
-## 5. Dependencies and risks
+## 8. Dependencies and risks
 
-- **Dependencies**：无。可与 W1（DEV-TASK-082）并行。
-- **Risks**：前端其余页面是否同样缺少团队字段尚未核对；修复后可能暴露其他问题。发现时如实记录，不在本任务扩大范围。
+- **Dependencies**：无前置任务；可与 W1（DEV-TASK-082）并行。分派前提是设计稿定稿。
+- **Risks**：
+  - 多团队路径在 V1 现实下无法在真实系统上走到，只有组件测试证据。
+  - 前端其余页面是否同样缺少团队字段尚未核对；修复后可能暴露其他问题。发现时如实记录，不在本任务扩大范围。
+  - 仓库 CI 暂停，门禁结果只有本地输出。
 
-## 6. 影响和可逆性
+## 9. 允许的操作与禁止事项
 
-只改前端两个文件及其测试；可通过还原提交撤销。
+- **允许**：在 ai-pm-frontend 仓库的功能分支上修改下列文件并提交 Draft PR：
+  - `src/api/projects.ts`
+  - `src/views/project/create/ProjectCreateView.vue`
+  - `src/views/project/create/ProjectCreateView.test.ts`
+  - `locales/zh-CN/s01/project-create.yaml`
+  - `locales/en/s01/project-create.yaml`
+- **写入边界**：需要改动上述以外的文件时停下，向协调会话报告，不要自行扩大。
+- **禁止**：修改后端；合并 PR；改动无关页面；改动 lockfile；把凭据写入任何文件；未经明确授权写入 `Idevance/dev-ai-om`。
 
-## 7. 允许的操作与禁止事项
+## 10. 执行与证据
 
-- **允许**（激活后）：在 ai-pm-frontend 仓库的功能分支上修改 §2 所列文件并提交 PR。
-- **禁止**：修改后端；合并 PR；改动无关页面。
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-19 | Project Control Session | 建立契约并登记 | dev-ai-om 提交记录 |
+| 2026-12-19 | Owner | 「ok。同意」——激活 | [DEV-REQ-004](../需求/DEV-REQ-004-1.0-alpha-自举.md) 状态日志 |
+| 2026-12-19 | Project Control Session | 设计稿建立；契约补全为可分派 | [设计稿](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md) |
 
-## 8. Authorization boundary
-
-契约依据 Owner 2026-12-19 的确认建立（DEV-REQ-004 的细化范围包含 W2）。契约的建立不等于激活；激活与合并需 Owner 明确授权。
-
-## 9. Status log
+## 11. Status log
 
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 B 组规则。
-- 2026-12-19: Owner「ok。同意」——激活。由项目控制会话在 ai-pm-frontend 仓库的功能分支上执行，交付 Draft PR；合并需 Owner 批准。
+- 2026-12-19: Owner「ok。同意」——激活为 **In Progress / Authorized**。当时的执行安排写为由项目控制会话在 ai-pm-frontend 仓库的功能分支上执行并交付 Draft PR。
+- 2026-12-19: Owner 澄清分工（原话：「我希望制定规规则，写好设计和验收条件，写好任务。我会安排llm执行」）。**In Progress → In Review**；Authorization 不变（Authorized）。执行方由「项目控制会话」改为「Owner 安排的执行者」，分派前提是设计稿经独立评审、Owner 确认。过程记录：澄清之前，控制会话曾在 ai-pm-frontend 的一个本地分支上做过一版未经评审的实现，涉及 §9 写入边界内的 5 个文件；未提交、未推送、未开 PR；当时组件测试 10/10、typecheck、check:i18n、eslint 在本地通过，全量单测与构建未跑。该改动已存入该检出的 `git stash`（说明为 `DEV-TASK-083 control-session local draft (unreviewed, unpushed) 2026-12-19`），不作为交付物，也不构成设计或实现的依据。设计稿同日建立。
