@@ -6,7 +6,7 @@
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W3；决策 D2、D6、D8
 - Type: DESIGN + IMPLEMENTATION + VALIDATION + DOCUMENTATION
 - Design: [团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft —— 增量 1 的候选稿，未经独立评审，未经 Owner 确认；含 OD-01 至 OD-11 共 11 项待 Owner 决定的问题）
-- Status: **In Progress**（增量 1：设计稿已起草，待独立评审）
+- Status: **In Review**（增量 1：设计稿在独立评审中，DEV-REVIEW-075）
 - Authorization: **Authorized —— 仅增量 1**（设计与独立评审；Owner 2026-12-19「ok。同意」）。增量 2、3 仍为 Not Authorized，各自需 Owner 授权。Owner 于 2026-12-19 澄清分工：控制会话负责规则、设计、验收条件与任务契约，实现由 Owner 安排 LLM 执行者
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
@@ -80,3 +80,4 @@
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 C 组规则。
 - 2026-12-19: Owner「ok。同意」——增量 1（设计与独立评审）激活。增量 2、3 未授权。
 - 2026-12-19: 增量 1 候选稿建立：[团队级 Harness 凭据设计 V1](../../设计/团队级-Harness-凭据-设计-V1-2026-12-19.md)（Draft）。起草者为控制会话委派的起草智能体，代码基线取 ai-pm master `ccd0fba8`；控制会话核验后关闭基线差异一项，并抽查鉴权路径的出处。候选稿列出 OD-01 至 OD-11 共 11 项待 Owner 决定的问题。下一步：独立评审（DEV-REVIEW-075），再由 Owner 确认设计；确认后才为增量 2 准备分派材料。
+- 2026-12-19: 发出独立评审请求 [DEV-REVIEW-075](../评审/DEV-REVIEW-075-团队级-Harness-凭据-设计-独立-评审-请求-2026-12-19.md)（目标为设计稿 blob `74b9b83d`）。**In Progress → In Review**；Authorization 不变（仅增量 1）。
