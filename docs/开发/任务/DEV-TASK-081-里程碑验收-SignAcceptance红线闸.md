@@ -1,0 +1,47 @@
+# DEV-TASK-081 — 里程碑验收 REST/UX 与 SignAcceptance 红线闸接线
+
+- Task ID: `DEV-TASK-081`
+- Goal: `DEV-GOAL-001`
+- Type: IMPLEMENTATION + VALIDATION + DOCUMENTATION
+- Status: **In Progress**（实现授权：Owner 2026-12-19 “按照你的推荐继续把” + “go” 按推荐顺序继续；**合并须 Owner 明确批准**——SignAcceptance 是红线级动作）
+- Last Updated: `2026-12-19`
+- Owner: Idevance Owner / Project Control Session
+- Execution Links: 分支 `feat/milestone-acceptance-081`（基线 ai-pm master `85b77149`）；PR 开后登记
+- Related design: [DEV-计划-005 v0.5](../../开发/计划/DEV-计划-005-工作包-应用-服务-契约-v0.5.md) §6.3（受保护操作单事务契约）、§6.4（Owner 确认规则，DEV-决策-003 §27）；[DEV-计划-006 v0.2](../../开发/计划/DEV-计划-006-工作包-证据-结果-物理-模型-v0.2.md) §8（验收证据类型化信封、可引用 WP 评估）；表基线 0071（里程碑验收四表 + 聚合指针）
+- Source baseline: `Idevance/ai-pm` `origin/master` `85b77149`（080 合并后）
+
+## 1. Objective
+
+按 DEV-计划-005 §6.3/§6.4 与 DEV-计划-006 §8 落地里程碑验收：基线提议/批准、正式验收（SignAcceptance 扩展为单事务写入不可变验收记录 + 证据快照 + 指针）、reopen/reaccept。表已建（0071），现有 `sign_acceptance` 命令只翻状态。
+
+## 2. Scope（分增量）
+
+- **增量 1：验收基线提议与批准**——`work_package_milestone_acceptance.rs`：提议基线修订（判据 + content_hash，draft）→ 人类批准（baseline_status draft→approved + `current_acceptance_revision_id` 指针同事务 + 审计）；REST 路由（§26 项目可见性 + 人类门）。
+- **增量 2：正式验收**——SignAcceptance 扩展（§6.3 单事务：approval 幂等键 → 不可变 `milestone_acceptance` 记录 + 证据快照（类型化信封，可引用已通过 WP 评估的评估 ID + 快照哈希）+ milestone status='accepted' + 指针 + 审计同一事务）；执行器事务借用改造（§6.3 第 3 条）。
+- **增量 3：reopen/reaccept + REST 全量 + e2e**——reopen 强制理由、reaccept 新验收号；全部路由 + 端到端测试。
+
+## 3. Non-goals
+
+- 不做 UI 前端；不引入第二审批角色（§6.4：一次人类确认足够）；不改 Task `acceptance_criterion_verdict`（留在交付评审域，DEV-计划-006 §8）；Milestone 上游指向（072 U-2）不在范围。
+
+## 4. Acceptance criteria
+
+- [ ] A1 — 基线提议/批准：draft→approved 人类门；指针与批准同事务；不可变。
+- [ ] A2 — 正式验收单事务（§6.3 第 3 条）：approval 决定 + 不可变验收记录 + 证据 + 聚合状态/修订 + 审计同事务；approval_id 幂等重放返回原结果；payload 不符拒绝。
+- [ ] A3 — 验收前置：当前基线必须 approved；必需判据证据齐备（§8 类型化信封）。
+- [ ] A4 — reopen（强制理由）不抹除历史验收；reaccept 新验收号。
+- [ ] A5 — 既有测试全过（基线既有失败列明）；rustfmt CI 门禁口径。
+- [ ] A6 — Owner 批准合并。
+
+## 5. Dependencies and risks
+
+- Dependencies：0071 表族；命令通道红线架构（executor.rs `sign_acceptance`）。
+- Risks：执行器事务借用改造触碰红线闸——增量 2 单独提交并全量回归；`decide_approval` 通用路径不得被旁路复用（DEV-计划-003 §135 警示）。
+
+## 6. Authorization boundary
+
+- 分支 `feat/milestone-acceptance-081`；实现授权 = Owner 按推荐顺序继续；**合并须 Owner 明确批准**。
+
+## 7. Status log
+
+- 2026-12-19: Created as **In Progress**。080 合并后按推荐顺序第 2 项。现状调查：`sign_acceptance` 命令已存在（executor.rs，行锁+revision guard+状态翻转+审计，无补偿）；0071 四表 + 聚合指针无服务；DEV-计划-005 §6.3/§6.4 为命令契约权威。
