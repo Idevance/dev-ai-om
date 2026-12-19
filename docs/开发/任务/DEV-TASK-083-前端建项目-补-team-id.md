@@ -6,12 +6,12 @@
 - Plan: [DEV-计划-011](../计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §3.1 W2
 - Design: [前端建项目团队归属设计 V1](../../设计/前端-建项目-团队归属-设计-V1-2026-12-19.md)（**Owner 已确认 2026-12-19** @ blob `70290111`；独立评审 PASS）
 - Type: IMPLEMENTATION + VALIDATION
-- Status: **In Progress——设计已确认，可准备实现分派材料**（Owner 2026-12-19 ACCEPT 设计 blob `70290111`，独立评审 PASS；实现完成后必须经 PR 审查 + CI，合并由 Owner 单独批准——设计确认≠合并授权）
-- Authorization: **Authorized**（Owner 2026-12-19「ok。同意」+ 本日设计 ACCEPT：可准备实现分派材料）。实施由 Owner 安排执行者；实现完成后必须经 PR 审查 + CI，**合并由 Owner 单独批准（设计确认≠合并授权）**
+- Status: **In Progress——实现已交付并推送，Draft PR 待创建**（Owner 2026-12-19「分派 083，go」分派；执行智能体交付分支 `fix/dev-task-083-project-create-team-id` @ `ca5c4db`，§6.3 门禁全过；PR 创建因 gh PAT 对 ai-pm-frontend 权限不足受阻，待 Owner 经 Web UI 创建或补凭据；合并由 Owner 单独批准）
+- Authorization: **Authorized**（Owner 2026-12-19「ok。同意」+ 设计 ACCEPT +「分派 083，go」分派实施）。实现完成后必须经 PR 审查 + CI，**合并由 Owner 单独批准（设计确认≠合并授权）**
 - Last Updated: `2026-12-19`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 未分派 —— Owner 安排 LLM 执行；分派时须随带 §4 的上下文包
-- Agent Assignment: 未分派
+- Execution Links: 分支 [fix/dev-task-083-project-create-team-id](https://github.com/Idevance/ai-pm-frontend/tree/fix/dev-task-083-project-create-team-id)（基线 main `4712ff2`，HEAD `ca5c4db`）；Draft PR 待创建（正文已备：`result/DEV-TASK-083/DEV-TASK-083-PR-正文-2026-12-19.md`）
+- Agent Assignment: 控制会话执行智能体（Owner「分派 083，go」指示下分派）；实施已完成
 - Source baseline: `Idevance/ai-pm-frontend` main `4712ff249bb51bee84952a299af6d2464db93334`；服务端契约取证自 `Idevance/ai-pm` master `ccd0fba89e61ec8222ea45d4e51db6f68f174dc4`（只读参照，本任务不改）；分派时重新核对两仓库默认分支 HEAD
 - Result Directory: `result/DEV-TASK-083/` —— 协调会话管理；执行者未经明确授权不得写入
 
@@ -179,3 +179,4 @@ pnpm build
 - 2026-12-19: Created as **Proposed / Not Authorized**。来源：DEV-REQ-004 B 组规则。
 - 2026-12-19: Owner「ok。同意」——激活为 **In Progress / Authorized**。当时的执行安排写为由项目控制会话在 ai-pm-frontend 仓库的功能分支上执行并交付 Draft PR。
 - 2026-12-19: Owner 澄清分工（原话：「我希望制定规规则，写好设计和验收条件，写好任务。我会安排llm执行」）。**In Progress → In Review**；Authorization 不变（Authorized）。执行方由「项目控制会话」改为「Owner 安排的执行者」，分派前提是设计稿经独立评审、Owner 确认。过程记录：澄清之前，控制会话曾在 ai-pm-frontend 的一个本地分支上做过一版未经评审的实现，涉及 §9 写入边界内的 5 个文件；未提交、未推送、未开 PR；当时组件测试 10/10、typecheck、check:i18n、eslint 在本地通过，全量单测与构建未跑。该改动已存入该检出的 `git stash`（说明为 `DEV-TASK-083 control-session local draft (unreviewed, unpushed) 2026-12-19`），不作为交付物，也不构成设计或实现的依据。设计稿同日建立。- 2026-12-19: **Owner ACCEPT 设计（blob `70290111`）**：接受独立评审 PASS 结论、上下文包、验证基线及 5 文件写入边界；可准备实现分派材料。执行边界：设计确认≠PR 合并授权；所有代码变更保留独立审查、CI 与合并审批流程。
+- 2026-12-19: Owner「授权」确认设计（[DEV-决策-014](../决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) D14-1）后，又指示「分派 083，go」——控制会话分派执行智能体实施。**In Review → In Progress**。执行者交付：分支 `fix/dev-task-083-project-create-team-id`（基线 main `4712ff2`，两提交 `9a703e6`/`ca5c4db`，已推送）；契约 §6.3 门禁全过（视图测试 10/10、typecheck、check:i18n、check:prism-tokens、eslint、全量单测 236 文件/1563 用例、build；`pnpm lint` 内 prettier 子步骤失败为基线预存 CRLF 环境问题，按设计 §7 以 eslint prettier 规则为准）；改动恰为 §9 的 5 文件（379+/8−）；stash 仅只读查看、未 pop。Draft PR 创建受阻：gh fine-grained PAT 对 ai-pm-frontend 缺 Contents 权限（四种途径均 403/422，协调会话复现确认）。证据与 PR 正文归档 `result/DEV-TASK-083/`。下一步：Owner 经 Web UI 创建 Draft PR（正文文件已备）或补凭据后重试；审查与合并由 Owner 决定。
