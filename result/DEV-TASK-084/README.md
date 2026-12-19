@@ -2,7 +2,7 @@
 
 - 任务：[DEV-TASK-084](../../docs/开发/任务/DEV-TASK-084-Harness-接入-MCP-与团队级凭据.md)（In Progress，增量 2 已交付：[ai-pm PR #79](https://github.com/Idevance/ai-pm/pull/79) OPEN 待评审与批准）
 - 目录维护：项目控制会话（协调会话管理）
-- 当前状态：**增量 2 实现交付（PR ai-pm#79 @ `b3c58a86`，含变更集内文档补记 `b3c58a86`；基线 `a4d975df`）；CI tier-2 进行中；独立实现评审派发中；合并须 CI 绿 + 评审通过 + Owner 批准**。增量 3（接入实测）未授权
+- 当前状态：**增量 2 已完成合并（Owner 批准）：ai-pm master `81c7dc29`**（PR #79 squash；合并前 DEV-REVIEW-077 PASS + 单点确认全 CLOSED + CI tier-2 全绿 @ `626bdece`）；**增量 3（接入实测 C-1/C-2/C-8）未授权**，且依赖 W1 部署完成
 
 ## 材料清单
 
@@ -19,3 +19,9 @@
 
 - 评审结论不等于 Owner 验收，不构成实现授权；增量 2（实现）、增量 3（接入实测）仍为 Not Authorized。
 - Owner 的裁决面：设计确认 + **OD-02**（授权定性）、**OD-03**（签发/撤销权限）、**OD-07**（存量个人 `cpk_` 处置）；其余 OD 评审者建议工程默认（OD-05 建议实现时报备）。
+
+## 合并记录
+
+| 日期 | 事件 | 证据 |
+|---|---|---|
+| 2026-12-19 | Owner「批准」合并 PR #79；gh mergePullRequest/REST 均 403（本地 fine-grained PAT 缺权限），按 Owner 预批准在专用检出 `D:\projects\ai-pm-084` 手动 squash + SSH push | **ai-pm master `81c7dc29`**（ssh ls-remote 核验）；提交标题 `feat(mcp): 084——团队级 Harness 凭据：迁移 0075 + 服务/鉴权/工具/REST 全栈与验收套件（DEV-TASK-084）(#79)`；PR #79 已关闭（附合并说明）；远端分支已删除；合并前 CI tier-2 全绿 @ `626bdece`、DEV-REVIEW-077 PASS + 单点确认全 CLOSED |

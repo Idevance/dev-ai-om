@@ -70,7 +70,7 @@ Owner 追加纳入（2026-12-19，原话「这个也纳入。已经做个多次�
 |---|---|---|---|---|---|---|
 | W1 | 1.0 alpha 单机部署方案与首次部署 | 一份最小编排与部署说明；在 10.1.1.20 完成首次部署并留存证据 | 前端与后端可访问；镜像来源提交可追溯；迁移与启动日志留存；部署步骤可复现 | D1（已定）；契约 [DEV-TASK-082](../任务/DEV-TASK-082-1.0-alpha-单机部署方案与首次部署.md)（In Progress；增量 1 交付完成，方案 Owner 确认 + §14.3 裁决；**增量 2 已授权**（只读预检，待 Owner 指定执行者与 SSH）；增量 3–4 未授权） | ai-pm、ai-pm-frontend、infra | 中 |
 | W2 | 前端建项目补 `team_id` | `createProject` 请求体携带 `team_id` | DEV-REQ-004 B-1 至 B-3 | 无；契约 [DEV-TASK-083](../任务/DEV-TASK-083-前端建项目-补-team-id.md)（In Progress；设计 Owner 已确认 @ blob `70290111`，DEV-REVIEW-074 最终 PASS；Owner 指示「分派 083，go」——执行智能体实施中，交付 Draft PR；合并待 Owner） | ai-pm-frontend | 小 |
-| W3 | Harness 接入 `/mcp` 与团队级凭据 | 跨机访问 `/mcp` 的主机白名单；团队级凭据；各 Harness 的 MCP 配置样例 | DEV-REQ-004 C-1 至 C-8 | D8；增量 3 依赖 W1；契约 [DEV-TASK-084](../任务/DEV-TASK-084-Harness-接入-MCP-与团队级凭据.md)（In Progress；设计 Owner 已确认 @ blob `767518bc` + OD-02/03/07 裁决，DEV-REVIEW-075 最终 PASS；**增量 2 已授权**，分派材料就绪待执行者；协议记录 IVP-AI-PM-MCP-001（Draft）已登记；增量 3 未授权） | ai-pm、Harness 侧 | 小到中（含设计） |
+| W3 | Harness 接入 `/mcp` 与团队级凭据 | 跨机访问 `/mcp` 的主机白名单；团队级凭据；各 Harness 的 MCP 配置样例 | DEV-REQ-004 C-1 至 C-8 | D8；增量 3 依赖 W1；契约 [DEV-TASK-084](../任务/DEV-TASK-084-Harness-接入-MCP-与团队级凭据.md)（In Progress；增量 1 设计 Owner 确认 + DEV-REVIEW-075 最终 PASS；**增量 2 实现已完成合并——Owner 批准，ai-pm master `81c7dc29`**（PR #79 squash，DEV-REVIEW-077 PASS + CI 全绿）；**增量 3 未授权**，且依赖 W1 部署 | ai-pm、Harness 侧 | 小到中（含设计） |
 | W4 | 规划功能界面 | WorkPackage、里程碑验收、追溯、缺陷分流、需求澄清的前端页面 | 按实际启用的功能逐项验收 | 无 | ai-pm-frontend | 中到大，可裁剪 |
 | W5 | 执行收尾 | `run_cleanup` 接入 worker 消费者；处置旧内嵌 Runner（ai-pm PR #26） | 终态 Run 的清理被调度且有审计；不存在竞争执行器 | 无 | ai-pm | 小到中 |
 | W6 | 治理文档引用约定 | 约定系统内任务如何引用 dev-ai-om 的规范与设计文档 | 一个真实任务的上下文可按引用追溯 | 无 | dev-ai-om、ai-pm | 小 |
