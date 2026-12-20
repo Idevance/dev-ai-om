@@ -198,7 +198,6 @@ Derived 必须保留完整输入来源链。
 - Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
 - Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
 - Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。## 7. Cognitive Events、Snapshots 与版本
-
 采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
 
 - Message 是原始交流记录，不可变。
@@ -398,7 +397,6 @@ AI Assessment 与 Human Acceptance 分开：
 四种结果：- `Proceed`：信息足够，继续；
 - `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；- `Record Uncertainty`：记录未知及其影响，不打断；
 - `Ask User`：必须澄清后才能负责任地继续。
-
 当不确定性实质影响 Goal/范围/验收、权限或资源边界、人工/业务决定、重要结论/正式交付、安全或不可逆操作，或会造成重大返工时，优先询问。低影响未知项应记录或采用明确假设，不应频繁打断。
 
 提问要求：
@@ -598,7 +596,6 @@ LLM 应在讨论进行过程中持续识别有实质价值的认知变化，并�
 对具有时效性的认知项，可定义有效期或复核周期；不得将统一的固定期限机械应用于所有认知项。
 
 ## 16. 软件开发场景示例库与设计/测试追溯（新增原则，已确认方向）
-
 HCI-01 以软件开发协作为主要应用场景。认知模型不能只停留在抽象定义；必须用具体、可追溯的软件开发场景说明用户与 LLM 如何表达、理解、质疑、形成认知、使用证据、修订结论及处理授权。后续领域设计、交互设计、接口/数据设计和测试用例都应从这些场景推导，并反向检查设计是否完整覆盖场景。
 
 ### 16.1 示例的地位
@@ -798,7 +795,6 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 因此，讨论中形成新的领域认知不等于权威领域对象已经发生变化；讨论成果也不必然要求 Domain Model 发生 CRUD 变更。正式领域变更仍须遵循相应的授权、评审和执行边界。
 
 ### 19.4 讨论工作区 UI：Chat + Subject
-
 **决策：讨论界面采用左右两个职责分离的工作区域。**
 
 - 左侧 Chat：用户与 LLM 的交流入口，用于提问、讨论、质疑、推理和推进当前 Goal。
@@ -998,7 +994,6 @@ Subject 和 Public Outputs 不建立独立版本库。Subject 维护当前有效
 Context Builder 为每一次实际 LLM Model Execution 生成独立、不可变的 Context Manifest。Manifest 记录该次执行实际使用的上下文选择与来源关系，但不要求持久化完整 Context Package 正文。
 
 已确认原则：
-
 1. 每次实际 Model Execution 均有独立 Manifest；后续执行产生新 Manifest，不回写旧记录。
 2. Manifest 至少保留实际加载内容的来源身份、精确版本/revision 或可用的 content hash、选择结果及必要摘要。
 3. Manifest 可记录哪些内容被纳入、引用、排除、截断或未能解析，以及必要的构建策略/版本信息。
@@ -1062,24 +1057,25 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 
 本节确认跨 Subject 的默认认知边界与协作接口，不批准具体算法、schema、API 或实现。
 
-## 27. Published Public Output 的 Revision 引用与变更影响检查（用户已确认）
+## 27. Public Output 不采用 Revision / 独立版本管理（用户已确认）
 
-**决策：其他 Subject 可以自动发现和引用已 Published 的 Public Output；每次引用必须固定到该 Output 的具体 Revision。来源 Output 后续发生变化时，系统检查依赖该 Revision 的其他 Subject，并按实际影响决定是否需要 Review Required 或 Breaking Change。**
+**决策：Public Output 不建立 Revision，也不需要独立版本管理。每个 Output 保持稳定身份，其当前内容可以更新；变更历史通过所属 Conversation 的历史和必要通知追溯。**
 
-- 跨 Subject 默认发现范围是来源 Subject 已 Published 的 Public Outputs；发现和引用不代表当前 Subject 已采纳。
-- 引用必须绑定精确 Output Revision，不能只引用一个会随来源更新而改变指向的动态 Output 标识。
-- 来源 Output 发布新 Revision、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
-- 影响分析必须基于具体语义依赖和变化内容，不得因为存在引用关系就自动判定为 Breaking Change。
-- 影响结果至少沿用既有分类：无实质影响、Review Required、Breaking Change、Unknown Impact。需要复核时定位受影响 Subject 和具体依赖；确认不兼容时明确指出需要修复的成果。
-- 来源变化不得静默改变引用方固定的历史 Revision，也不得自动改写引用方的认知。引用方需通过自己的复核和认知更新流程处理。
-- 历史 Revision 应可用于解释引用当时的依据；当前有效性与历史可追溯性必须区分。
+- 其他 Subject 可以自动发现和引用来源 Subject 已 Published 的 Public Output；发现或引用不代表当前 Subject 已采纳。
+- 跨 Subject 引用指向 Output 本身，不绑定 Revision。来源 Subject 更新 Output 时，不创建新的 Output 版本，也不要求引用方切换引用目标。
+- Output 更新、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
+- 影响分析必须基于具体变化内容及语义依赖，不得因为存在引用关系就自动判定为 Breaking Change。
+- 影响结果沿用既有分类：无实质影响、Review Required、Breaking Change、Unknown Impact。需要复核时定位受影响 Subject 和具体依赖；确认不兼容时明确指出需要修复的成果。
+- 来源变化不得静默改写引用方的认知。引用方需通过自己的复核和认知更新流程处理。
+- Output 的历史变化通过所属 Conversation 的历史和必要通知追溯；不为 Public Output 单独建立版本库或版本历史机制。
 
 ### 27.1 尚待设计
 
-- Public Output Revision 的身份、内容完整性和不可变性规则；
-- 发布新 Revision 时，旧 Revision 的 Published / Superseded 语义及历史可见性；
-- Withdrawn、Superseded、Archived 等状态下，历史引用如何呈现和继续使用；
+- Public Output 稳定身份与可变内容的具体数据模型；
+- Draft、Published、Withdrawn、Superseded 等生命周期状态及其转换规则；
+- Draft 是否可通过来源 Subject 的显式定向共享而被其他 Subject 发现；
+- Output 变更事件和 Conversation 历史之间的关联及追溯方式；
 - Output 依赖图的关系类型、直接/间接影响分析及循环依赖处理；
 - Review Required 与 Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
 
-本节确认 Revision 固定引用与变更后影响检查原则，不批准具体 schema、API、算法或实现。
+本节确认不建立 Revision / 独立版本管理以及变更影响检查原则，不批准具体 schema、API、算法或实现。
