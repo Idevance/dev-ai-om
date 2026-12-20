@@ -101,7 +101,7 @@
 
 ```text
 Goal-chat -> AI-PM: SubmitCandidateHandoff(handoff_id=H, immutable_candidate_package)
-AI-PM -> Goal-chat: HandoffAccepted(handoff_id=H, receipt_id=R, cut_refs=[])
+AI-PM -> Goal-chat: HandoffAccepted(handoff_id=H, receipt_id=R)
 ```
 
 该逻辑示例只表示 durable Candidate Handoff acceptance，不表示 CUT 已创建、确认、冻结或分发。CUT identity references 如需后续呈现，应作为独立的 AI-PM 后续关联信息，不改变 receipt 语义。
@@ -197,14 +197,16 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 
 ## 13. 发布与迁移
 
-当前无协议实现或消费者可用性声明。实现顺序、开关、环境配置和回滚方案均 TBD。
+当前无协议实现或消费者可用性声明。Draft 0.2.1 是语义设计候选，不是已启用的 provider/consumer contract。实现顺序、开关、环境配置和回滚方案均 TBD。
 
-在进入实现前至少需要：
-- Owner 对本协议设计的单独接受；
-- Product/Project 身份和授权契约就绪并经验证；
-- 传输方式、精确 schema、错误码、超时/重试、去重保留期及审计字段收敛；
-- AI-PM provider-owned machine-readable schema；
-- Goal-chat consumer contract tests 与 AI-PM provider contract tests；
+进入实现前至少需要：
+- Owner 对语义协议及残余决策的明确接受；
+- workload issuer/client/audience/rotation 与 AI-PM 专用接收边界经证据验证；
+- Product/Project delegator eligibility 和 Product OwnerScope 可验证授权契约经 Owner 裁决并证明可用；
+- grant TTL、撤销/失效权威、持久化原子性、receipt/idempotency retention 与恢复窗口明确；
+- selection-evidence trust boundary 获 Owner 接受，或另行设计并接受更强证明；
+- 传输方式、精确 schema、错误码、超时/重试、审计字段和 provider-owned machine-readable schema 完成独立设计；
+- Goal-chat consumer 与 AI-PM provider contract tests 的设计/实施 Task 获得单独授权；
 - 明确实现 Task 和独立授权。
 
 ## 14. Owner decisions 与物理契约前置问题
