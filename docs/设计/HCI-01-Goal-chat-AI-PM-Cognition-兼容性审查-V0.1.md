@@ -474,3 +474,134 @@ CUT / Cognition 方向与 Goal-chat 设计兼容，但 CUT 传输绑定和 Cogni
 ## 修订记录补充
 
 - 2026-12-20：分别完成 Goal-chat / MainConversation 与 Subject / Message 的只读适配性评估。确认 Project-only Conversation 原样不适配 Product 级 Goal-chat；推荐扩展作用域后复用现有消息核心。确认现有消息无 Subject / Fork 能力；推荐同一 MainConversation 内按 Subject lineage 实现服务端消息可见性，不复制消息正文、不为每个 Subject 新建 Conversation。补充消息顺序与 ForkMessageId 因果边界风险。未修改实现仓库，未运行测试，未创建 PR。
+
+
+## 12. Product 归属依赖与 Goal-chat 聚合边界（2026-12-20 补充）
+
+本节只定义 HCI-01 Goal-chat 对 Product / Project 的依赖契约和领域边界，不替代 AI-PM Phase 4 的 Product Domain Model，也不提前裁决 Product–Project 基数、Product 权限或 Product schema。
+
+### 12.1 外部基线与事实边界
+
+本轮补充核对了 AI-PM：
+
+- `docs/architecture/phase4/P4-00-现状审计报告-v1.0.md`，master 文件 SHA `9413471e6b6a0e73e2b5d5981bb640f8a6cc74f8`；
+- `docs/architecture/phase4/Phase4-Product资产归属演进规划基线-V1.0.md`，master 文件 SHA `469e8d469869f205417be5e61446a1375a1cf79c`。
+
+两份文件的状态与证据必须区分：
+
+1. P4-00 审计报告是 Draft — 待人工确认的现状审计文件。它记录当前代码没有 Product 业务实体、Product 服务、仓储、路由或 UI；当前 `product_profile` / `product_vision` 是每个 Project 下各自独立的 PC 认知对象，不是 Product 身份。
+2. Phase 4 规划基线也是 Draft — 待确认。它提出 Product 是独立业务主体、Product 属于 Team、Project 是建设/交付/演进载体，并将 Product Domain Model、Product–Project Relationship、权限和迁移列为待裁决工作。
+3. P4-00 将 `core.tenant` 描述为 Team 的实际载体，但这不等于 Product 已存在，也不等于 Team→Product 权限已落地。
+4. Phase 4 尚未确认 Product 身份键、生命周期、Product–Project 基数、Product 级权限模型及 Product Cognition 的最终归属实现。HCI-01 不应把这些 Draft 规划写成已批准的 AI-PM 工程事实。
+
+因此，本节把 Product 视为 HCI-01 所依赖的外部领域主体；其正式身份和权限契约由 Product Domain Model 所属设计负责。
+
+### 12.2 Goal-chat 归属契约
+
+**推荐：每个 Goal-chat 在业务上有且只有一个主要归属主体（Owner Scope），取值为 Product 或 Project。**
+
+- 默认归属 Product。
+- 只有当主要目标明确属于某一个具体 Project，且该 Project 是目标本身的主要归属对象时，才归属该 Project。
+- 归属由 Goal-chat 的主要目标决定，不由代码修改范围、当前打开的 Repository、涉及的 Project 数量或执行任务数量决定。
+- 不确定是否属于某一个唯一 Project 时，归属 Product；不得为了满足现有 Project-only Conversation API 而任意指定一个 Project。
+- 一个 Goal-chat 不同时拥有 Product 和 Project 两个并列 Owner。若它归属 Product，相关 Project 是工作范围/关联对象，不是第二个 Owner。
+- 用户后续明确改变主要目标时，可以由用户决定调整归属；不能因某个 Project 在讨论中变得活跃就自动转移 Owner Scope。
+
+Owner Scope 是领域归属，不等同于消息容器、工作范围或访问授权。
+
+### 12.3 归属、工作范围与访问权限分离
+
+| 维度 | 回答的问题 | 推荐语义 |
+|---|---|---|
+| Owner Scope | Goal-chat 属于哪个业务主体？ | 一个 Product，或在明确例外下一个 Project |
+| Work Scope | 讨论涉及哪些实施和技术范围？ | 零个、一个或多个 Project / Repository / 业务对象；按讨论逐步发现和引用 |
+| Authorization | 当前用户是否有权访问讨论及其引用内容？ | 对 Goal-chat 本身和每个被引用 Project 分别执行授权；归属关系不能授予额外权限 |
+
+具体规则：
+
+1. Product-scoped Goal-chat 可以跨多个 Project 协作；Project 数量不改变 Product 归属。
+2. Project-scoped Goal-chat 的主要目标属于该 Project；如后续发现它实际是 Product 层面的目标，应由用户决定是否调整归属，而不是系统按关联数量自动改写。
+3. Product–Project 关联只帮助发现相关工作范围，不自动使所有关联 Project 的私有内容可读。
+4. 每次引入 Project / Repository 上下文，仍需执行该 Project 既有的可见性与授权检查。Product 归属不能绕过 `require_project_visible` 或其他 Project 权限边界。
+5. Goal-chat 的创建者/当前 principal 身份可作为当前单用户交互的主体身份；但它不能替代未来 Product 级授权模型，也不能自动赋予其他人类成员访问权。
+6. V1 不引入通用共享 ACL 或 Team 成员角色系统。若产品需求变成多人类共同参与同一 Goal-chat，应单独设计授权扩展。
+
+### 12.4 Product 归属与 Product–Project 关系的依赖
+
+Goal-chat 只需要知道：
+- 一个稳定、权威的 Product 身份（当 Owner Scope = Product）；
+- 或一个稳定、权威的 Project 身份（当 Owner Scope = Project）；
+- 以及讨论过程中按需引用的 Project / Repository 工作范围。
+
+Goal-chat 不需要自行定义：
+- Product 身份键及 Product 生命周期；
+- Product 是否属于 tenant / Team 的具体存储方式；
+- 一个 Product 是否关联多个 Project、一个 Project 是否服务多个 Product；
+- 主 Project / 次 Project 关系；
+- Product 角色、Team→Product 权限或关联审批；
+- Product Cognition 上移、PC 单例迁移及 Product 资产关联规则。
+
+这些属于 Phase 4 P4-01 / P4-02 / P4-03 / P4-04 / P4-06 的职责。HCI-01 只依赖稳定身份和可验证授权接口，不依赖具体 schema。
+
+**重要依赖门：** 在 Product Domain Model 和 Product 可见性/授权规则正式确定之前，Product-scoped Goal-chat 的持久化与跨 Project 上下文访问不能视为已具备实现条件。不得用 Project 的 `product_profile`、tenant_id、产品名称文本或任意 Project ID 伪造 Product 身份。也不得因 Product 尚未实现而把默认 Product 归属的 Goal-chat 静默降级成 Project-scoped。
+
+这不阻止 HCI-01 继续完成领域设计；它是进入 Product-scoped Goal-chat 工程实现前的外部依赖门。
+
+### 12.5 Goal-chat 聚合边界
+
+**推荐将 Goal-chat 定义为讨论领域的聚合根；MainConversation 是它唯一的主要消息流，而不是 Goal-chat 的替代身份。**
+
+概念边界如下：
+
+- **GoalChat**：拥有 Owner Scope、生命周期（Active / Completed / Cancelled）、来源 Goal-chat 关系，以及主要讨论方向。
+- **MainConversation**：承载用户与固定 LLM 软件团队的实际交互；一个 Goal-chat 对应一个主要 MainConversation。消息只保存一份。
+- **Goal**：Goal-chat 内可选的目标候选/已确认目标；一个 Goal-chat 可有零个或多个 Goal。Goal 不拥有 MainConversation。
+- **Subject**：Goal-chat 内的讨论主题和上下文边界；一个 Goal-chat 可有多个 Subject。Subject 通过 ParentSubjectId / ForkMessageId 表达派生，不是独立 Goal-chat，也不是独立 Conversation。
+- **Current Subject**：MainConversation 当前交互所使用的上下文焦点；是运行时/交互焦点，不是另一个聚合根。
+- **Work Scope References**：Goal-chat 讨论中涉及的 Project、Repository 和业务对象引用；它们不是 Goal-chat Owner，也不因此被复制或取得修改权。
+- **CUT**：Goal-chat 完成后由 LLM 形成的外部认知变更草稿；不属于 Goal-chat 内部的 CUT 生命周期。用户确认后进入现有 AI-PM / Cognition 权威流程。
+
+Goal-chat 完成或取消后，领域历史保留；继续探索应创建新的 Goal-chat，并通过来源关系及用户选择的历史继承保持连续性，不重新打开原聚合。
+
+### 12.6 Product-scoped 与 Project-scoped 的边界示例
+
+以下是解释性 Example，不是额外业务规则：
+
+| 场景 | Owner Scope | Work Scope |
+|---|---|---|
+| 讨论某产品的定位、核心用户、能力边界，未来可能由多个 Project 实施 | Product | 当前可能没有 Project，也可能逐步涉及多个 Project |
+| 讨论某产品跨 Project 的技术演进方案 | Product | Project A、Project B 等；各自权限独立检查 |
+| 只针对 Project A 的构建系统、代码结构或实施故障开展讨论 | Project A | 通常是 Project A 及其 Repository |
+| 用户尚未确定主要目标属于哪个唯一 Project | Product | 讨论过程中发现并引用相关 Project |
+
+不能仅凭“当前只涉及一个 Project”推断它一定应归属该 Project；关键是主要目标本身属于 Product 还是 Project。
+
+### 12.7 决策状态与待解决依赖
+
+| 项目 | 本节处理 |
+|---|---|
+| Goal-chat 默认归属 Product；明确的单 Project 目标可归属 Project | **HCI-01 领域规则，按既有设计确认** |
+| Owner Scope 与 Work Scope 分离 | **HCI-01 领域规则，推荐纳入协调基线** |
+| 一个 Goal-chat 一个主要 MainConversation | **HCI-01 已确认概念** |
+| Product 身份、生命周期和 Product–Project 基数 | **外部依赖：Phase 4 待裁决** |
+| Product 级访问授权 | **外部依赖：Phase 4 待裁决** |
+| 跨 Project 上下文逐 Project 授权 | **兼容性要求；具体接口待设计** |
+| Product-scoped Goal-chat 工程实现 | **Blocked on Product identity + authorization contract** |
+| Product / Project Owner Scope 的最终 schema、API、迁移 | **未设计，不作预判** |
+
+### 12.8 本节结论
+
+**HCI-01 可以并应当独立定义 Goal-chat 的归属规则和聚合边界，但不能越权定义 Product 本身。**
+
+推荐的稳定边界是：
+
+1. Goal-chat 归属一个 Product，或在明确例外下归属一个 Project；
+2. Owner Scope 与跨 Project Work Scope 分离；
+3. 授权始终在实际访问的主体和 Project 上逐项验证；
+4. Goal-chat 是讨论聚合根，MainConversation 是唯一主要消息流；Goal 和 Subject 是其内部领域对象；
+5. Product 身份及 Product 级权限依赖 Phase 4 正式领域模型；在依赖就绪前不伪造 Product 身份、不降级为 Project 归属；
+6. 本节不决定数据库 schema、API、migration 或实现拆分。
+
+## 修订记录补充
+
+- 2026-12-20：核对 AI-PM P4-00 现状审计和 Phase 4 Product 资产归属演进规划。明确 Product 业务主体当前不存在、Product–Project 关系与权限仍属 Phase 4 待裁决；补充 Goal-chat Owner Scope / Work Scope / Authorization 分离规则及 Goal-chat 聚合边界。未修改实现仓库，未运行测试，未创建 PR。
