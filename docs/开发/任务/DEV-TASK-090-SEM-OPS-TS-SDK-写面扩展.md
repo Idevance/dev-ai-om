@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-090`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: IMPLEMENTATION + VALIDATION（TS SDK）
-- Status: **交付完成（Delivered，[PR #42](https://github.com/Idevance/sem/pull/42) 待 Owner 批准合并）**
+- Status: **Completed**（Owner 2026-12-21 会话"批准"；merge commit [cdfc520](https://github.com/Idevance/sem/pull/42#issuecomment-7890382626)；分支已删）
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-14（SDK 设计，D-15 伴随指针已挂）、D-15 §2/§6；协议 `IVP-SEM-OPS-001`
@@ -52,4 +52,5 @@
 
 - 2026-12-20: Created as **Proposed**（T3；可与 T2 并行，契约源=088 定稿）。
 - 2026-12-20: Owner **"执行就可以了"** → In Progress；分支 `feat/ops-client-write-surface`。
-- 2026-12-20: **交付完成** → [PR #42](https://github.com/Idevance/sem/pull/42)。五方法+两类型化错误（409/422）；协议 §5.4 一次性码纪律入 JSDoc；客户端预检（ttl 60–3600/必填规则/UUID 形状）零网络 IO（测试断言）。验证：vitest 24/24、tsc --noEmit + dist 构建干净。不发布 registry（AGENTS 规则 1）。**待 Owner 批准合并。**
+- 2026-12-20: **交付完成** → [PR #42](https://github.com/Idevance/sem/pull/42)。五方法+两类型化错误（409/422）；协议 §5.4 一次性码纪律入 JSDoc；客户端预检（ttl 60–3600/必填规则/UUID 形状）零网络 IO（测试断言）。验证：vitest 24/24、tsc --noEmit + dist 构建干净。不发布 registry（AGENTS 规则 1）。- 2026-12-21: 首轮 CI `ops contract artifacts` 红——主线 OpenAPI（088 引入）`RunnerRevocationResult.replay` description 在 flow 映射内含未引逗号截断标量（redocly struct 规则）；随车修复（ff227a7）后 CI 7/7 pass（runs 50650601694 / 50650594091 / 50650601682）。**教训：schema 编辑后必须重跑 redocly 口径校验，PyYAML 解析通过不等于 redocly 通过。**
+- 2026-12-21: Owner 会话 **"批准"** → 手工 merge 入 main：merge commit **`cdfc520`**（SSH push），PR #42 merged；溯源评论 [7890382626](https://github.com/Idevance/sem/pull/42#issuecomment-7890382626)；分支删本地+远端。→ **Completed**。

@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-089`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: IMPLEMENTATION + VALIDATION
-- Status: **交付完成（Delivered，[PR #41](https://github.com/Idevance/sem/pull/41) 待 Owner 批准合并）**
+- Status: **Completed**（Owner 2026-12-21 会话"批准"；merge commit [dc63fea](https://github.com/Idevance/sem/pull/41#issuecomment-7890350533)，PR #41 由 GitHub 依 main 提交自动标记 merged；分支已删）
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-15 §2–§8（定稿版）、D-13 §5–§8；协议 `IVP-SEM-OPS-001`
@@ -59,4 +59,4 @@
 - 2026-12-20: Owner 会话 **"执行就可以了"** → In Progress（Owner 明示由控制会话执行实现）。
 - 2026-12-20: 首轮实现后 Owner 两点反馈并采纳：① 服务间 HTTP 用 **idevance_http_client**——JWKS 拉取改用平台统一件 **idevance_common_jwt 1.9**（JWKSCache+verify_token_with_issuer，与 gateway/pm-api 同源；本删手搓 JWT/JWKS 机制 ~200 行；idevance_http_client 保留给 T5 的凭据型服务间调用如令牌 introspection）；② ops 面在 **api-gateway 注册**——产出 `infrastructure/alpha-single-node/gateway/{sem.router.toml, egress_map.sem-server.toml, README.md}`（浏览器 `/v1/sem/ops/*` → sem-server `/ops/sem/v1/`，非 public=网关验 JWT，SEM 侧保留自验防御纵深）。
 - 2026-12-20: **增量边界（如实记录）**：`/runners` 列表与详情（六维）**暂缓**——D-13 的 connection_id/connection_epoch 在 V1 数据通道（runner_data_session）无对应概念，连接身份映射需一次设计决策，不臆造线路语义；六维中 liveness/capacity/supervisor_state/admission 输入/派发资格的数据源（runner_heartbeat_state/runner_resource_report/DataDispatchPolicy）已在 0006 迁移+data_api 落地，后续增量可接。归 089b 或并入 T4 前置设计小任务。
-- 2026-12-20: **交付完成** → 分支 `feat/sem-ops-v1-router`，[PR #41](https://github.com/Idevance/sem/pull/41)（base main）。验证：ops_surface 13/13、workspace 222/0、clippy 0、fmt clean（本机 wp6-pg16）。aud 过渡语义：SEM_OPS_EXPECT_AUD 未配置时不校验 aud（TBD ①/T5），协议 §6 的 aud=sem-ops 在测试面固定断言。**待 Owner 批准合并。**
+- 2026-12-20: **交付完成** → 分支 `feat/sem-ops-v1-router`，[PR #41](https://github.com/Idevance/sem/pull/41)（base main）。验证：ops_surface 13/13、workspace 222/0、clippy 0、fmt clean（本机 wp6-pg16）。aud 过渡语义：SEM_OPS_EXPECT_AUD 未配置时不校验 aud（TBD ①/T5），协议 §6 的 aud=sem-ops 在测试面固定断言。- 2026-12-21: Owner 会话 **"批准"** → 手工 merge 入 main：merge commit **`dc63fea`**（SSH push；gh PAT 无合并权限），GitHub 自动标记 PR #41 merged；溯源评论 [7890350533](https://github.com/Idevance/sem/pull/41#issuecomment-7890350533)；分支删本地+远端。→ **Completed**。091（前端）激活前置就绪。
