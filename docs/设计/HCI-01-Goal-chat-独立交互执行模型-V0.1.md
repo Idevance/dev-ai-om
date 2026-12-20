@@ -279,11 +279,14 @@ Execution 一旦开始，Subject 身份和上下文边界固定。用户可以�
 
 模型或专业角色可以提出 Goal、Subject 或其关系的整理建议，但不能仅凭内部分析自动执行需要用户决定的创建、确认、切换、派生、拆分或合并动作。相关动作继续遵守各自领域契约和用户授权门槛。
 
-### 8.3 CUT / Cognition
+### 8.3 Cognition 变更候选材料与 CUT
 
 - Execution 可以在讨论中形成阶段性认识或建议，但不能因此绕过 Goal-chat 完成条件。
-- 只有 Goal-chat Completed 后，用户选择最终成果并逐条确认 CUT 草稿，才进入既有 AI-PM / Cognition 流程。
-- Execution 不拥有 CUT 身份、生命周期、分发和处理结果跟踪职责。
+- Goal-chat Completed 后，用户选择最终成果；Goal-chat 将选定成果及来源关系整理为认知变更候选材料，交接给 AI-PM。
+- LLM 可协助整理符合 Cognition 所定义 CUT DTO 的候选内容，但该内容在 AI-PM 创建正式 CUT 对象前，不是 CUT 草案对象。
+- AI-PM 接收候选材料后创建并拥有正式 CUT 草案，负责用户逐条 Review / 确认的权威记录、内容冻结与 digest、生命周期和分发调度。
+- 用户确认界面可以由 Goal-chat 呈现，但权威确认操作和记录属于 AI-PM CUT workflow。
+- Execution / Goal-chat 不拥有 CUT 身份、状态、冻结、分发或消费结果跟踪职责。
 - 模型生成的内容不因写入最终团队回复而自动成为正式 Cognition。
 
 ### 8.4 旧 AI-PM Conversation 实现
