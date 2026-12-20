@@ -82,6 +82,7 @@ AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提
 | CM-06 | 自动发现跨 Subject 信息，但明确采用并记录来源版本 | User-confirmed principle; implementation semantics Proposed |
 | CM-07 | 来源变化触发 Review Required，不自动覆盖使用方认知 | User-confirmed principle |
 | CM-08 | 复用 Discovery 问答执行机制；HCI 提供通用询问策略 | User-confirmed direction |\n| CM-09 | 一次用户 Interaction 可组织为一个 Execution Group；其 Execution Graph 支持串行、并行分支和多路汇合 | User-confirmed |\n| CM-10 | Model Execution 与 Tool Execution 区分；每次 Model Execution 有独立 Manifest；Execution Graph 只表达因果/数据依赖，不代表认知认可 | User-confirmed |
+| CM-11 | Manifest + Immutable Context Artifacts + Verifiable Final Payload：Manifest 记录执行实际上下文清单；Artifact 保存必要的不可变内容；最终 payload 至少保存 hash 和精确组装记录 | User-confirmed |
 
 ### 4.1 Context Manifest 执行粒度 — 已确认
 
@@ -93,6 +94,17 @@ AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提
 - 共享缓存或共享上下文片段不得导致不同 Execution 共用同一份历史 Manifest。
 
 仍待设计：Execution 父子/因果关系、同一用户消息触发的多次调用如何分组、上下文复用与 Manifest 独立性的边界。
+
+### 4.3 Manifest 内容与持久化边界 — 已确认
+
+用户已确认采用 **Immutable Execution Context Manifest + Immutable Context Artifacts + Verifiable Final Payload**：
+
+- Manifest 至少记录 execution/group identity、Conversation/Goal/Subject 上下文范围、实际解析输入项、来源与精确版本/hash、Included/Referenced/Excluded/Truncated/Failed to Resolve 状态、选择原因、builder/policy 版本、预算与 omission 信息。
+- Manifest 还需记录最终实际提交给模型的 payload hash，以及可解释最终输入如何由输入项和提示模板组装的精确记录。
+- 每个输入必须引用可定位的不可变历史版本，或不可变 Context Artifact。Hash 只能验证一致性，不能恢复内容。
+- Context Artifact 与 Manifest 分离：Artifact 保存必要的实际内容快照或可恢复内容；Manifest 保存执行清单及引用。无法保证长期可访问的外部来源，在审计/复现需要下保存快照；不要求每次复制全部外部正文。
+- 最终 payload 原文是否持久化，由数据分类、隐私、安全和保留策略决定；不得仅凭 payload hash 声称可完整复现。
+- 审计可验证是基本要求；完整执行复现是有条件能力。历史 Manifest/Artifact/原始结果不可覆盖，后续来源状态和 Review Required 通过追加状态/事件表达。
 
 ### 4.2 Execution Group / Execution Graph — 已确认
 
