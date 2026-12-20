@@ -945,3 +945,60 @@ Breaking Change 不等于系统自动完成修复。LLM 应提出修复目标、
 - 具体通知呈现、修复任务拆分、阻塞传播和自动重新评估策略仍待设计。
 
 本节记录用户已确认的架构方向；Public Output 类型/状态 schema、依赖图数据结构、影响分析算法、修复工作流和 API 仍待设计，不构成实现授权。
+
+## 23. Conversation 处置、Subject 成果与 CUT 应用边界（用户已确认）
+
+### 23.1 Conversation 生命周期
+
+Conversation 是一次持续进行的讨论与认知形成过程。在最终处置前保持 Active：
+- 用户与 LLM 可以持续讨论；Goal 可以重新讨论、修改、拆分、替换或废弃。
+- Subject 可以动态创建、更新、拆分、合并、暂停、恢复或废弃。
+- Subject 的 Private Cognition 与当前 Public Outputs 持续演进。
+- 讨论形成的结论不因形成或发布就自动成为正式领域定义、正式项目认知或已授权开发工作。
+
+Conversation 最终处置有两条路径：
+- **Applied**：本次讨论成果经授权正式应用。
+- **Discarded**：本次讨论不再推进应用，保留历史。
+
+在最终处置前，Goal 可以被重新讨论甚至改写。Applied 后，原 Conversation 不再是当前可变工作空间，而成为历史参考；Discarded 后同样保留历史，不将其讨论成果写成正式认知。
+
+### 23.2 Subject 是应用成果的直接来源，不引入 Application Package
+
+**不建立 Application Package。** Subject 已经包含应用所需的成果和上下文：
+- Public Outputs：向 Goal 暴露的当前成果；
+- Private Cognition：Subject 内部认知、依据、未解决问题和必要来源；
+- Conversation History：成果形成过程及历史记录。
+
+正式应用时，直接以相关 Subject 作为 CUT 的输入和来源依据。不得为了传递成果而再创建一份重复的 Application Package。
+
+### 23.3 CUT 与正式认知变更
+
+PC / ProjC / KB 的正式更改由 CUT 发起。CUT 负责根据相关 Subject 的成果确定和执行获授权的正式认知变更，并记录本次变更来源于哪个 Subject。
+
+- Subject 是讨论成果的来源，不是正式认知库的写入机制。
+- CUT 是发起 PC / ProjC / KB 正式变更的机制。
+- 正式变更记录应能追溯到来源 Subject；通过 Subject 可进一步追溯所属 Conversation 及相关讨论历史。
+- 只有经相应授权并实际完成的正式变更，才能被描述为已应用；讨论同意或 Subject 发布本身不构成写入授权。
+
+### 23.4 Development Task 与 WorkPackage 的来源追溯
+
+Development Task 与 WorkPackage 直接记录其来源 Subject。由此可沿 Subject 追溯 Conversation，不需要 Application Package 作为中间来源对象。
+
+并非每个 Subject 或 Conversation 都必须产生 PC / ProjC / KB 变更，也不要求每次讨论都产生 Development Task / WorkPackage；按实际成果和开发需要决定。
+
+### 23.5 Applied 后的权威边界
+
+Conversation Applied 后：
+- PC / ProjC / KB 中已正式应用的内容成为相应范围内的权威认知。
+- CUT 及正式变更记录保存变更来源 Subject。
+- Development Task / WorkPackage 保存来源 Subject，承载后续开发管理。
+- Conversation 保留为历史参考，用于追溯当时的讨论、依据和未采纳内容；它不再是正式认知的权威来源。
+- 后续发现需要重新讨论的问题，应在新的工作交互中处理，不回写或改写原 Conversation 的历史。
+
+Conversation 历史记录不可被后续讨论改写；这不限制未来新 Conversation 重新讨论 Goal 或对既有成果形成不同判断。
+
+### 23.6 修订与版本原则
+
+Subject 和 Public Outputs 不建立独立版本库。Subject 维护当前有效的内部认知和对外成果；其变化通过所属 Conversation 的历史记录及必要的变更通知追溯。该原则不取消正式 PC / ProjC / KB 对象自身既有的版本、修订或变更记录机制。
+
+本节不定义 CUT 的内部算法、事务模型或具体接口，也不构成实现授权。
