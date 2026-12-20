@@ -707,3 +707,31 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 36.2 修订记录
 
 - 2026-12-20：用户确认有效潜在影响 Tag 按最近变化时间倒序排列。
+
+
+
+## 37. Tag 可删除或替代；【分析】建立专用变更分析 Conversation（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-47 | 潜在影响 Tag 可以删除，也可以由新的 Tag 替代；不要求同一影响事项始终保留原 Tag 身份 | User-confirmed |
+| SUB-48 | 用户确认当前 Subject 调整完成后点击【分析】，应启动一个新的、专门针对本次 Subject 变更的 Conversation | User-confirmed |
+| SUB-49 | 一次变更分析 Conversation 以一次已确认完成的 Subject 变更为单位，不以每个受影响 Subject 为单位 | User-confirmed |
+| SUB-50 | 一次变更分析 Conversation 可以覆盖多个受影响 Subject；整体影响报告、处理顺序建议及逐项处理均属于该 Conversation | User-confirmed |
+| SUB-51 | 变更分析 Conversation 的上下文围绕本次变更及其必要依赖构建；不无差别加载其他 Subject 的全部历史讨论 | User-confirmed |
+| SUB-52 | 进入某个受影响 Subject 时，按既定规则按需恢复该 Subject 的工作上下文；该 Subject 后续调整完成并再次点击【分析】时，针对新的变更启动新一轮独立分析 Conversation | User-confirmed |
+
+### 37.1 行为边界
+
+- Tag 是当前潜在影响的提示，不承担不可变历史身份；LLM 可删除不再适用的 Tag，也可用新的 Tag 替代旧 Tag。
+- 【分析】创建的 Conversation 只围绕本次已确认完成的 Subject 变更展开，至少关联变更来源、变更前后相关成果，以及本次分析所需的 Public Outputs 和显式依赖关系。
+- 同一轮分析可以涉及多个受影响 Subject，不为每个受影响 Subject 分别创建分析 Conversation。
+- 受影响 Subject 的完整工作上下文在用户确认切换进入时按需恢复，不预先将所有 Subject 的全部历史混入分析上下文。
+- 后续 Subject 调整产生的新涟漪影响属于新的变更分析轮次；不得混淆不同轮次的原始变更来源。
+- 点击【分析】仅授权本次跨 Subject 影响分析，不授权自动切换、修改 Private Cognition、自动 Fix 或工程执行；完整报告和逐项确认规则继续适用。
+
+本节确认 Tag 的可替代性和变更分析 Conversation 的创建粒度、上下文边界，不批准具体 UI、Conversation schema、事件、API、上下文装配算法或实现。
+
+### 37.2 修订记录
+
+- 2026-12-20：用户确认 Tag 可删除或替代；【分析】应启动专门针对本次 Subject 变更的新 Conversation，一次分析可处理多个受影响 Subject，且上下文只围绕本次变更及必要依赖构建。
