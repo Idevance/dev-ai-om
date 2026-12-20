@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-093`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **Proposed**
-- Authorization: **Not Authorized** — Task registration only; design execution/activation and all implementation remain separately controlled
+- Status: **In Progress**
+- Authorization: **Authorized — bounded design and documentation only**; no implementation, test-source changes, PR/merge, release or deployment
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner
-- Execution Links: None — not dispatched
+- Execution Links: Design/documentation work only; no implementation dispatch
 - Result Directory: `result/DEV-TASK-093/` — create only when durable execution/review artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: No directly applicable ID confirmed; do not infer one
 - Source baseline: `Idevance/dev-ai-om@main`, documentation baseline observed 2026-12-20; individual source document revisions are recorded in the HCI-01 design records
@@ -81,20 +81,22 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 
 ## 9. Authorization boundary
 
-- Authorized actions: **None under this Task at registration time.** This record only registers the proposed design-closure work.
+- Authorized actions: bounded analysis of the current HCI-01 design corpus; design reconciliation and documentation edits in `Idevance/dev-ai-om`; preparation of the Alpha design baseline and acceptance scenarios; cross-document consistency review and recording its disposition.
 - Prohibited actions: implementation or test-source changes; schema/database/API/MCP/runtime changes; creating or activating implementation Tasks; PR creation, merge, release, deployment or mutation of shared/production environments.
-- Authorization source: None. A separate explicit Owner activation must identify the exact design scope and permitted operations.
+- Authorization source: Owner's explicit `go` on 2026-12-20, in response to the recommendation to activate this bounded design Task. This authorization covers only the scope and permitted actions listed above.
 - Stop conditions: stop and present options if closing the design requires changing an already-approved AI-PM/Cognition contract, altering CUT/Task authority, or expanding beyond the 1.0 Alpha scope.
 
 ## 10. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-20 | Project control session | Registered bounded HCI-01 Goal-chat 1.0 Alpha design-closure proposal; no execution dispatched | This Task record |
+| 2026-12-20 | Project control session | Registered bounded HCI-01 Goal-chat 1.0 Alpha design-closure proposal | Commit `2781ffa4e88a1796f6409066d9828e4d1a2e5fb8` |
+| 2026-12-20 | Owner | Explicitly authorized activation for bounded design/documentation only (`go`); implementation and operational actions remain prohibited | Current conversation; Task record updated under this authorization |
 
 ## 11. Status log
 
-- 2026-12-20: Created as **Proposed / Not Authorized**. The Owner accepted the recommendation to register a formal Task before further design work. Registration does not activate the Task or authorize execution.
+- 2026-12-20: Created as **Proposed / Not Authorized**; registered only.
+- 2026-12-20: Owner explicitly replied `go` to the recommendation to activate bounded design work. Status changed to **In Progress / Authorized (bounded design and documentation only)**. No implementation or operational authority is granted.
 
 ## 12. Completion / closure
 
