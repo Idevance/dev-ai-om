@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat 1.0 Alpha 跨文档一致性审查 V0.1
 
 - 日期：2026-12-20
-- 状态：**PASS WITH CONDITIONS — DESIGN CONSISTENCY REVIEW**
+- 状态：**PASS WITH CONDITIONS — AI-APPROVED UNDER DELEGATED DESIGN-REVIEW AUTHORITY**
 - 任务：DEV-TASK-093
 - 审查对象：[HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md)
 - 审查类型：同一设计控制会话内的跨文档一致性审查；**不是独立评审**，不冒充独立 reviewer provenance
@@ -103,7 +103,7 @@ CUT 消费过程中独立发现的 Task 仍由 AI-PM 创建和管理；Goal-chat
 
 | 文件 | Blob SHA |
 |---|---|
-| Alpha 设计基线 V0.1 | `a91a3c626d96ac3233719943634fca90b7167008` |
+| Alpha 设计基线 V0.1 | `cfb583dc6b5a60532203cce138bd20366272c8c5` |
 | 独立领域模型 V0.1 | `e85b448538df0165faaf1039ad592774dc051778` |
 | 消息追加与 Subject 可见性契约 V0.1 | `dca93f2879e7c4c0d31c7abe640c548fc8667718` |
 | 独立交互执行模型 V0.1 | `80da2cf8ea414e3ff11171f71efd64e072f04940` |
@@ -121,10 +121,10 @@ The Alpha baseline SHA above is the exact blob reviewed. Any subsequent edit inv
 
 ## 7. 最终处置
 
-**PASS WITH CONDITIONS — suitable for Owner acceptance and independent review; not implementation-ready.**
+**PASS WITH CONDITIONS — accepted as the HCI-01 Goal-chat 1.0 Alpha design baseline under the Owner-delegated AI design-review authority; not implementation-ready.**
 
-本报告确认的是文档之间的设计一致性，不证明 Product、AI-PM Intake、CUT 或 Goal-chat runtime 已实现。DEV-TASK-093 继续 In Progress；待独立审查与 Owner acceptance 后才能考虑关闭设计任务。任何实现工作必须由独立 Task 和明确授权启动。
+本报告确认的是文档之间的设计一致性，不证明 Product、AI-PM Intake、CUT 或 Goal-chat runtime 已实现。本次不是独立 reviewer review；不伪造独立审查来源。DEV-TASK-093 可按本次委托设计审查结果关闭，五项条件保留为后续设计/工程依赖，不阻止 Alpha 领域设计基线成立。任何实现工作必须由独立 Task 和明确授权启动。
 
 ## 8. 修订记录
 
-- 2026-12-20：对 HCI-01 Goal-chat 1.0 Alpha 汇总基线及其支持文档执行跨文档一致性审查；记录三类文档修订、13 个验收场景的覆盖情况和五项条件。结论 PASS WITH CONDITIONS；本次不是独立评审，不授权实现。
+- 2026-12-20：对 HCI-01 Goal-chat 1.0 Alpha 汇总基线及其支持文档执行跨文档一致性审查；记录文档修订、13 个验收场景的覆盖情况和五项条件。结论 PASS WITH CONDITIONS，并在 Owner 委托设计审查权限内接受基线；本次不是独立评审，不授权实现。
