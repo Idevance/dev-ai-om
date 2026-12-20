@@ -1243,3 +1243,17 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - Tag 失效后从当前有效 Tag 列表中移除。
 
 本节确认排序依据与方向，不规定具体时间精度、UI 布局或实现。
+
+
+
+### 29.9 【分析】启动专用变更分析 Conversation（用户已确认）
+
+**决策：用户在确认当前 Subject 调整完成后点击【分析】，应启动一个新的、专门针对本次 Subject 变更的 Conversation。** 该 Conversation 以一次已确认完成的 Subject 变更为分析单位，而不是以每个受影响 Subject 为单位。
+
+- **独立上下文**：新 Conversation 的工作上下文围绕本次变更构建，明确变更来源 Subject、变更前后的相关成果，以及本次分析所需的 Public Outputs 和显式依赖关系。不得把其他 Subject 的全部历史讨论无差别混入本次分析上下文。
+- **一次变更，一次分析 Conversation**：一次分析可以识别并处理多个受影响 Subject；这些 Subject 的影响报告、优先级建议和后续处理都属于同一次变更分析 Conversation，不为每个受影响 Subject 分别创建一个分析 Conversation。
+- **按需恢复目标 Subject 上下文**：用户逐项确认切换到受影响 Subject 时，按既定规则恢复该 Subject 自身的工作上下文，并将本次变更及其影响作为复核依据；恢复上下文不意味着把其全部历史都预先装入分析 Conversation。
+- **涟漪效应开启新一轮**：在本次分析 Conversation 中讨论并完成某个受影响 Subject 的调整后，该调整可能产生新的潜在影响。用户确认该 Subject 调整完成并再次明确点击【分析】时，应针对这次新的 Subject 变更启动下一轮独立分析 Conversation，而不是把新的变更混作上一轮的原始分析起点。
+- **授权边界不变**：点击【分析】只授权对本次变更开展跨 Subject 影响分析；不授权自动切换 Subject、修改 Private Cognition、自动 Fix 或工程执行。整体报告和逐项确认规则继续适用。
+
+本节确认分析 Conversation 的创建时机、变更粒度和上下文边界，不批准具体 UI、Conversation schema、事件、API、上下文装配算法或实现。
