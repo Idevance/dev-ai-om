@@ -275,3 +275,42 @@ HCI 新增的是跨 Goal、Subject、一般讨论的决策策略：
 AI-PM 已有 Context Builder、对象级 Context Items、执行快照和历史上下文保留要求，HCI 应在此基础上演进。真正缺少的不是另一个泛化的“上下文存储”，而是把 Conversation、多个 Goal、多个 Subject、独立认知视角、跨 Subject 引用采用、来源版本和每次执行输入快照组合起来的统一语义与编排策略。
 
 本报告是定向只读检查结果，不证明完整实现已存在，也不授权新增服务、表、API 或代码实现。
+
+## 12. Outcome-Centric Retention 对 Context Builder 的影响（用户已确认原则）
+
+HCI 的上下文编排应以当前有效认知成果为主要输入，而不是将历史记录越积越多、每次全部注入。
+
+### 12.1 建议的默认上下文投影
+
+1. 读取 Active Goal 的当前定义、范围、验收条件和必要历史状态。
+2. 读取 Active Subject 的当前有效认知快照：相关事实、假设、立场、论证、结论、分歧、证据引用、未解决事项和依赖。
+3. 读取当前任务确实依赖的跨 Subject / Goal 引用，并校验其来源版本。
+4. 读取当前结论所需的必要外部证据和对象内容。
+5. 不默认读取完整 Conversation Message 历史、全部 Cognitive Events、所有历史版本或完整决策形成过程。
+
+### 12.2 Formation Record 按需读取
+
+结论形成过程应优先以精简 Formation Record / Decision Rationale 保存，并通过稳定引用关联源 Message、关键 Evidence、重要版本和必要的审议记录。默认 Context Builder 不注入这些完整形成记录。
+
+以下情形可按需检索相关记录：
+- 用户询问某个结论为什么成立、由谁提出或如何形成；
+- 当前讨论对某个决定或前提提出质疑；
+- 来源或证据变化，需判断既有结论是否仍成立；
+- Goal / Subject 被重新打开，或需要比较历史版本；
+- 正式审查、审计或争议处理需要追溯形成依据。
+
+因此，Context Builder 应区分 **Current Cognitive State** 与 **Historical / Formation Records** 两类来源，并允许按需检索，而不是将两者合并成一个不断增长的默认上下文。
+
+### 12.3 与 Manifest / Artifact 的关系
+
+Context Manifest 仍须记录每次 Model Execution 实际加载的材料、精确版本、选择/排除/截断情况和组装策略。Manifest 是执行输入审计记录，不是要求所有被引用正文永久保存，也不意味着历史 Manifest 或 Artifact 要自动进入后续上下文。
+
+当前 AI-PM 已有的 Analysis Run snapshot 和前端历史快照要求，可作为“保留当次执行事实”的实现先例；但 HCI 仍需区分执行审计保留与后续认知上下文加载。对原始 Message、Cognitive Event、Artifact 的保留期限、删除/匿名化和法律保留策略，本次不作实现现状推断或设计定案。
+
+### 12.4 当前差距与后续核验
+
+- 需确认 Cognition Service 是否能分别提供当前有效认知投影与历史/形成记录检索，而不是只提供完整历史或单一摘要。
+- 需定义 Formation Record 的最小字段、来源链接和更新策略。
+- 需确认 Context Builder 如何按任务意图触发历史检索，并避免默认把完整历史拉入模型上下文。
+- 需将“不可覆盖”“保留期限”“默认上下文加载”作为三个独立维度设计。
+- 不应在未定义数据分类和合规策略前，推断 Message / Event / Artifact 必须永久保存或可以任意删除。
