@@ -330,3 +330,31 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 
 - 2026-12-20：用户确认 Active 退出与认知项失效处理方向；明确 Archived / Superseded 是生命周期状态，Invalidated 是独立有效性维度。
 
+## 21. Subject DDD 认知与双栏工作区（用户已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| DDD-01 | Domain Object 只有一份权威定义；PC 可以引用 ProjC 中的 Domain Object，不产生 PC/ProjC 两份领域对象或双重所有权 | User-confirmed |
+| DDD-02 | Subject 不拥有 Domain Object；讨论期间 LLM 持续、增量维护当前 Subject 的领域认知，并保留讨论所需的完整 Domain Object 内容，而不只是 ID/引用 | User-confirmed |
+| DDD-03 | Subject 的完整领域工作认知不是第二份权威定义；每次 Model Execution 的实际输入仍由 Context Builder 按任务相关性组装，并由独立 Manifest/Artifact 记录 | User-confirmed principle; implementation details Proposed |
+| DDD-04 | 讨论阶段不提前强制把领域认知变化分类为新增/修改/删除；进入开发规划、生成 Development Task / WorkPackage 时，才比较当前权威模型与目标领域认知，确定实际领域或工程变更 | User-confirmed |
+| DDD-05 | 讨论 UI 分为左侧 Chat 与右侧独立 Subject Workspace；Chat 用于交流，Subject Workspace 持续展示和管理当前 Subject 的认知状态 | User-confirmed |
+| DDD-06 | 右侧 DDD 对象默认显示摘要；单击对象查看完整 Domain Object 详情。默认摘要是 UI 呈现策略，不缩减 Subject 所保留的完整领域认知 | User-confirmed |
+| DDD-07 | 用户可主动刷新当前 DDD 设计；刷新后比较权威对象版本与 Subject 工作认知，更新认知并定位受影响认知项进行复核；刷新不等于正式修改权威模型 | User-confirmed direction |
+| DDD-08 | 必须区分 Refresh、Cognitive Update、Formal Domain Change；刷新不授权修改权威领域对象，也不自动证明旧认知错误 | User-confirmed principle |
+
+### 21.1 尚待设计，不视为已确认
+
+- 权威 Domain Object 的具体身份、版本、快照与删除语义；
+- Subject 完整领域认知的持久化表示，以及与 Context Artifact / Manifest 的精确边界；
+- 主动刷新时的并发、失败、部分刷新、权限与来源不可用处理；
+- 领域对象变化到 Cognitive Item 的依赖定位和 Review Required 判定细则；
+- 右侧 Subject Workspace 的完整 IA、交互细节、响应式布局与可访问性；
+- Development Task / WorkPackage 如何承载目标领域认知、变更分析和授权信息；
+- 具体 schema、API、事件类型和自动化策略。
+
+本组决策记录的是讨论形成的架构方向，不批准数据库/API 契约、实现、迁移或部署。
+
+### 21.2 修订记录
+
+- 2026-12-20：用户确认单一权威 Domain Object、Subject 持续维护完整领域工作认知、变更分类推迟到开发规划阶段；确认 Chat + Subject 双栏工作区、DDD 摘要列表/单击详情，以及用户主动刷新和认知复核方向。
