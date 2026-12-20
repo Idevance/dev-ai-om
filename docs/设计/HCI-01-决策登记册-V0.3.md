@@ -197,8 +197,7 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 - Transient、Relevant、Cognitive、Decision、Evidence 等分类的正式定义及转换条件；
 - 原始 Message、Cognitive Event、Formation Record、Context Artifact 的保留期限；
 - 删除、匿名化、法律保留及用户撤回请求的处理；
-- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。本决策不改变 Human Decision / Business Approval 必须由有权的人明确作出的原则，也不授权实现或数据迁移。
-## 11. 认知价值与共识状态分离（已确认）
+- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。本决策不改变 Human Decision / Business Approval 必须由有权的人明确作出的原则，也不授权实现或数据迁移。## 11. 认知价值与共识状态分离（已确认）
 
 **决策：对 Goal 有持续价值的认知项，即使存在分歧、尚未解决或没有形成共同结论，也应保留在其来源主体的独立认知视角中。**
 
@@ -397,8 +396,7 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 | ID | 决策 | 状态 ||---|---|---|
 | CONV-01 | Conversation 在 Applied 或 Discarded 前保持 Active；期间 Goal 可重新讨论、修改、拆分、替换或废弃，Subject 可持续创建和调整 | User-confirmed || CONV-02 | Conversation 的最终处置分为 Applied 与 Discarded；两者均保留完整历史 | User-confirmed |
 | CONV-03 | Applied 后，Conversation 只作为历史参考；PC / ProjC / KB 中正式应用的内容才是相应范围的权威认知 | User-confirmed || CONV-04 | 不建立 Application Package；Subject 本身足以承载应用成果和追溯来源 | User-confirmed |
-| CONV-05 | PC / ProjC / KB 的正式变更由 CUT 发起；CUT 记录本次变更来源 Subject | User-confirmed |
-| CONV-06 | Development Task 与 WorkPackage 直接记录来源 Subject，不需要 Application Package 作为中间来源对象 | User-confirmed |
+| CONV-05 | PC / ProjC / KB 的正式变更由 CUT 发起；CUT 记录本次变更来源 Subject | User-confirmed || CONV-06 | Development Task 与 WorkPackage 直接记录来源 Subject，不需要 Application Package 作为中间来源对象 | User-confirmed |
 | CONV-07 | Subject 与 Public Outputs 不建立独立版本库；当前状态持续演进，变化通过 Conversation 历史及必要通知追溯 | User-confirmed |
 | CONV-08 | Subject / Conversation 的讨论与成果发布不自动构成正式认知写入或开发执行授权；正式应用仍受相应授权边界约束 | User-confirmed principle |
 
@@ -485,6 +483,7 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 | CTX-21 | 影响结果按实际语义影响区分无实质影响、Review Required、Breaking Change、Unknown Impact；不得仅因存在引用就自动认定 Breaking Change | User-confirmed |
 | CTX-22 | Public Output 的历史变化通过所属 Conversation 的历史和必要通知追溯，不另建 Output 版本历史 | User-confirmed |
 | CTX-23 | Draft 默认仅在来源 Subject 内可见；只有来源 Subject 显式定向共享后，指定其他 Subject 才可查看，并须明确标记 Draft / 未完成；共享不等于 Published 或接收方采纳 | User-confirmed |
+| CTX-24 | Published Output 修改后仍保持 Published，不要求重新发布或额外发布审批；系统自动检查依赖并在适用性可能变化或不确定时标记 Review Required | User-confirmed |
 
 ### 27.1 尚待设计
 
