@@ -887,3 +887,127 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 44.2 修订记录
 
 - 2026-12-20：用户确认已确认 Goal 不因调整而退回待确认；每次调整新增独立 Goal 调整对话，重新走澄清与确认流程；确认后重新评估 KB、PC、ProjC 和当前开发进度，决定认知与 WorkPackage 的保留、更新、取消、新增或重新安排。
+
+## 45. Goal-chat 领域模型更新（AI 设计审查批准；2026-12-20）
+
+本节依据用户授权由助手自动完成后续设计审批的指令形成。状态 **AI-approved under delegated design-review authority**，不冒充逐项 User-confirmed；不代表实现或工程授权。
+
+### 45.1 核心产品模型
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-01 | Goal-chat 是用户与软件团队共同探索 Idea、澄清问题并形成共同理解的讨论空间，不是需求录入工具 | AI-approved |
+| GCH-02 | 用户可从模糊想法、问题或困惑开始；创建 Goal-chat 不要求预先定义 Goal | AI-approved |
+| GCH-03 | Idea 是讨论起点，不新增独立持久化实体；Goal 是讨论中识别出的可选成果 | AI-approved |
+| GCH-04 | 一个 Goal-chat 有一个主要讨论方向，但可包含相关探索、多个 Goal；不因话题增多机械拆分 | AI-approved |
+| GCH-05 | 自然语言是默认交互入口；LLM 整理结构化信息，用户不承担字段、ID 或数据模型管理 | AI-approved |
+| GCH-06 | 自动理解、识别和整理不等于获得创建、确认、切换或正式变更权限 | AI-approved |
+| GCH-07 | Goal-chat 管理一次完整讨论；Subject 管理讨论内部主题和上下文边界 | AI-approved |
+| GCH-08 | 一个 Goal-chat 可以包含多个 Subject 和多个 Goal；Goal 与 Subject 是独立维度，不要求一对一映射 | AI-approved |
+| GCH-09 | Goal-chat 持有一个主要 MainConversation，承载该 Goal-chat 的讨论；不再按每个 Goal 创建 MainConversation | AI-approved |
+| GCH-10 | 出现独立 Idea 或确有上下文隔离需要时，Team Lead 可建议新建 Goal-chat；由用户决定 | AI-approved |
+
+Goal-chat 的价值不以是否产生 Goal、需求或开发任务衡量；没有产生 Goal 也可能是成功的探索。
+
+### 45.2 Goal 与 Subject
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-11 | Goal 第一阶段字段为 Title、Description、Background、Expected Outcome、Status；前四项可为空 | AI-approved |
+| GCH-12 | Goal 状态仅 Pending / Confirmed；只有用户明确确认才进入 Confirmed | AI-approved |
+| GCH-13 | 用户修改已确认 Goal 后，当前定义更新并回到 Pending；不另建 Goal 版本系统，讨论历史由 MainConversation 保留 | AI-approved |
+| GCH-14 | 普通对话认可不自动视为 Goal 确认；Goal 确认不触发 CUT、开发任务或 Goal-chat 完成 | AI-approved |
+| GCH-15 | Subject 字段为 Title、Description、Status；Status 仅 Active / Inactive | AI-approved |
+| GCH-16 | Subject 管理是 LLM 主动职责；创建、切换、拆分、合并等重要变更由用户决定 | AI-approved |
+| GCH-17 | 一个 Goal-chat 可有多个 Active Subject；MainConversation 同一时刻只有一个 Current Subject | AI-approved |
+| GCH-18 | Subject Status 与 Current Subject 正交；切换 Current Subject 不改变 Status；Inactive 不代表删除或禁止引用 | AI-approved |
+| GCH-19 | 不因每次话题变化创建 Subject；新主题时 LLM 提出名称、范围和关系建议，用户确认后创建/切换 | AI-approved |
+| GCH-20 | 不同 Subject 总数超过 20 时 Team Lead 提出拆分 Goal-chat 建议；20 是提醒阈值，不是硬限制或自动拆分 | AI-approved |
+
+### 45.3 Subject 派生、上下文与引用
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-21 | 不建立独立 Branch 实体；使用 ParentSubjectId、ForkMessageId 表达 Subject 派生 | AI-approved |
+| GCH-22 | 派生 Subject 从指定 MainConversation 消息节点继承必要共享历史，不复制 Parent 全部历史 | AI-approved |
+| GCH-23 | 消息只保存一次；派生后各路径独立演进，原 Subject 不受影响 | AI-approved |
+| GCH-24 | 切换 Subject 对 LLM 是实际上下文切换；默认只加载当前 Subject 及派生点前必要历史，不默认加载其他 Subject 全部历史 | AI-approved |
+| GCH-25 | 跨 Subject 采用引用而非复制；引用保留来源，不代表目标 Subject 自动接受来源观点 | AI-approved |
+| GCH-26 | 自动发现与明确采用分离，沿用 HCI-D16；不得将自动发现视为自动采用 | AI-approved; interaction detail open |
+| GCH-27 | 拆分从指定消息节点派生新 Subject；合并不做物理合并，而是用户选择主要 Subject 后，将整理并经用户确认的认识以引用引入 | AI-approved |
+| GCH-28 | 已产生消息不直接移动到其他 Subject；必要时引用或从适当历史节点派生 | AI-approved |
+
+HCI-D16 的 Automatic Discovery, Explicit Adoption 继续有效。不得静默采用；是否每次采用都必须单独交互，或可使用用户预先授权的策略，仍为 Open。
+
+### 45.4 Goal-chat 生命周期
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-29 | Goal-chat 只有 Active / Completed / Cancelled 三种状态 | AI-approved |
+| GCH-30 | Goal-chat 状态由用户决定；LLM 可建议完成或取消，不得自行改变状态 | AI-approved |
+| GCH-31 | 暂时停止讨论不改变状态；Completed / Cancelled 不重新打开 | AI-approved |
+| GCH-32 | 继续已结束的探索时创建新 Goal-chat，保留来源关系；可选择性继承旧 Subject、派生路径、成果和必要历史 | AI-approved |
+| GCH-33 | Completed 后整理成果，由用户选择采用内容；LLM 生成 CUT 草稿，用户逐条 Review / 确认后进入现有流程 | AI-approved |
+| GCH-34 | Cancelled 后不整理正式成果、不生成 CUT、不创建后继开发对象；保留讨论历史 | AI-approved |
+| GCH-35 | Goal-chat 完成是正式发起 Cognition 变更的必要前提，但不意味着必须修改认知或自动执行 | AI-approved |
+
+### 45.5 固定软件团队与协作
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-36 | 第一阶段固定八个角色：Team Lead、Product Manager、Business Analyst、UX Designer、UI / Visual Designer、Software Architect、Technical Lead、QA Engineer | AI-approved |
+| GCH-37 | 角色是职责契约，不要求八个独立运行时 Agent；用户面对统一团队界面 | AI-approved |
+| GCH-38 | Team Lead 组织沟通、协调角色、管理节奏和 Subject 边界；专业角色按需参与，不强制轮流发言 | AI-approved |
+| GCH-39 | 用户可要求专业视角参与，但不需分配 Agent 或管理内部协作 | AI-approved |
+| GCH-40 | 团队对专业判断负责，用户对最终方向和取舍负责；指出事实错误、呈现专业分歧，用户知情后仍坚持则尊重 | AI-approved |
+| GCH-41 | 团队主动提出有价值的替代方案，并评估 Idea 的真实性、价值、必要性、可行性和机会成本 | AI-approved |
+| GCH-42 | 团队可建议继续探索、重新思考或可能不值得实施；建议不是系统状态或探索门槛 | AI-approved |
+| GCH-43 | 区分事实、推测、假设、未知、建议和用户决定；关键事实主动验证 | AI-approved |
+| GCH-44 | 区分用户纠正、观点变化和新可能性；保留有价值的用户及 LLM 例子、背景和修正原因 | AI-approved |
+| GCH-45 | 维护轻量 Open Questions，不作为任务清单或讨论阻塞项 | AI-approved |
+| GCH-46 | 事件驱动总结，不每轮或定时总结；重要认识、纠正、分歧、Subject 切换或用户要求时总结 | AI-approved |
+
+### 45.6 Cognition / CUT 边界
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| GCH-47 | Goal-chat / Subject 承载讨论与历史；PC / ProjC / KB 继续作为正式权威认知来源 | AI-approved |
+| GCH-48 | 不新建平行 Fact Registry、Hypothesis Registry 或 Knowledge Store | AI-approved |
+| GCH-49 | Cognition 定义 CUT DTO 结构与语义；LLM 生成符合 DTO 的 CUT 内容草稿 | AI-approved |
+| GCH-50 | 用户逐条 Review / 确认 CUT 后，复用现有 AI-PM / Cognition 流程 | AI-approved |
+| GCH-51 | KB、PC、ProjC 各自判断是否接受 CUT，并维护自身权威认知 | AI-approved |
+| GCH-52 | 一个 Subject 可产生多个 CUT；多个 Subject 可共同形成一个 CUT；按可独立 Review 的完整业务认知变更确定粒度 | AI-approved |
+| GCH-53 | Goal-chat 不重复实现 CUT 分发、排序、依赖、结果追踪或生命周期，不维护 CUT 执行状态 | AI-approved |
+
+### 45.7 对既有决策的协调与替代
+
+本节是增量修订记录，不删除历史条目。旧条目保留作为历史轨迹；与新 Goal-chat 模型冲突的部分不再作为 Goal-chat 领域现行规则。
+
+| 旧决策 | 处理 |
+|---|---|
+| HCI-D06 Conversation → Goal → Multiple Subjects | 对 Goal-chat 领域由 GCH-07 至 GCH-10 更新；Conversation 作为技术术语仍需映射 |
+| HCI-D07 Multiple Goals per Conversation | 保留“一个讨论容器可涉及多个 Goal”的意图；术语和所有权按 GCH-08 / GCH-09 更新 |
+| HCI-D08 New Goal default / Goal Expansion | 按“一个 Goal-chat 一个主要 Idea、多个相关 Goal”重新解释；独立 Goal 不自动等于新 Goal-chat |
+| HCI-D09 Goal owns scope | 保留 Goal 描述目标本身的语义；Goal 不再拥有 MainConversation 或 Subject 集合 |
+| HCI-D10 至 HCI-D12 | 对 Goal-chat 的 Subject 状态、派生和合并由 GCH-15 至 GCH-28 更新 |
+| HCI-D13 / D14 | 保留分歧可并存、LLM 增量理解及用户可纠正原则；不因此新建平行知识库 |
+| HCI-D16 | 保留 Automatic Discovery, Explicit Adoption；采用交互细则仍 Open |
+| HCI-D17 / D18 | 保留成果综合、评估与人工接受分离原则；不让 LLM 自动完成 Goal-chat |
+| HCI-D19 | 保留历史保护原则；结束后通过新建 Goal-chat 继续 |
+| SUB-53 至 SUB-67 | “每个 Goal 唯一 MainConversation”及按 Goal 拆分/替换 MainConversation 的规则，对 Goal-chat 领域由 GCH-07 至 GCH-10 更新 |
+| SUB-68 至 SUB-70 | 保留完成后历史不覆盖及后续工作使用新讨论空间的意图；容器按 Goal-chat 模型执行 |
+| SUB-71 至 SUB-80 | 与 Goal 状态、Goal-chat 生命周期、CUT 前提冲突的部分按 GCH-11 至 GCH-14、GCH-29 至 GCH-35 协调 |
+
+### 45.8 仍需在总架构层协调的事项
+
+| 事项 | 状态 | 说明 |
+|---|---|---|
+| Goal-chat 与 Conversation 术语映射 | Open | 明确产品概念、技术容器与 MainConversation 的关系 |
+| 旧 per-Goal MainConversation 规则的全局替代 | Open | 检查其他文档和上下文装配约束，避免只更新登记册 |
+| 跨 Subject Explicit Adoption 的具体交互语义 | Open | 不得静默采用；逐次交互或预先授权策略待定 |
+| Technical Lead 完整 Role Contract | Proposed | 角色已纳入固定团队，详细契约统一维护于团队定义文档 |
+| Goal 与既有 Goal 生命周期条款的全局协调 | Open | 本节只确定 Goal-chat 领域规则，不静默删除总架构其他业务生命周期语义 |
+
+### 45.9 修订记录
+
+- 2026-12-20：依据用户授权助手自动完成后续设计审批，新增 GCH-01 至 GCH-53；标记为 AI-approved under delegated design-review authority，而非逐项 User-confirmed。明确旧决策保留、更新和待协调关系；未授权实现或工程操作。
