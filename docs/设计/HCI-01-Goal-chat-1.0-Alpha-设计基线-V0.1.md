@@ -1,0 +1,276 @@
+# HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1
+
+- 日期：2026-12-20
+- 状态：**DRAFT — CONSOLIDATED ALPHA DESIGN BASELINE; OWNER ACCEPTANCE PENDING**
+- 任务：DEV-TASK-093（In Progress；bounded design/documentation authorized）
+- 适用范围：HCI-01 Goal-chat 1.0 Alpha
+- 设计原则：自然语言优先、LLM 主动结构化、用户掌握重要决定、最小闭环、独立领域建模
+- 本文作用：统一当前 Goal-chat 设计的规范性结论、文档优先级、Alpha 范围和验收场景。本文不是 schema/API 规格，不代表实现完成或实现授权。
+
+## 1. 设计结论摘要
+
+Goal-chat 是用户与固定 LLM 软件团队围绕 Idea / 问题 / 目标开展自然语言讨论的独立工作空间。用户不需要预先填写 Goal、Subject、Project 归属或执行参数；LLM 根据讨论逐步理解和结构化，并在需要用户作出重要决定时提出清晰建议。
+
+1.0 Alpha 采用以下最小模型：
+
+- 一个 Goal-chat 聚合根；
+- 一个且仅一个 MainConversation；
+- 一份唯一、追加式的原始 Message 历史；
+- 多个 Subject，使用 ParentSubjectId / ForkMessageId 表达派生，不建立 Branch 实体；
+- 零个或多个 Goal；
+- 一个 CurrentSubjectId；
+- 一条用户消息触发一个 Execution；Execution 由 Team Lead 组织，最终最多追加一条团队回复；
+- 每次实际模型调用有独立、不可变的 Context Manifest；
+- Goal-chat Completed 后，用户选择成果，Goal-chat 交接认知变更候选材料给 AI-PM；AI-PM 创建并拥有正式 CUT。
+
+Goal-chat **独立建模，不采用 AI-PM 既有 Conversation 业务实现作为领域或运行时基础**。不迁移旧 Conversation 状态机、消息上下文假设、History Loader、Response Envelope 或旧交互业务流程。通用技术能力是否可复用，必须另行独立评估；本基线不以复用旧实现为前提，也不把复用作为 Alpha 的必要条件。
+
+## 2. 规范性决策
+
+### 2.1 Goal-chat 与生命周期
+
+- Goal-chat 是讨论空间，不是正式 Goal、Task、Requirement 或 CUT。
+- Goal-chat 状态只有 Active / Completed / Cancelled。
+- 只有用户可以确认 Completed 或 Cancelled；LLM 只能建议。
+- Completed / Cancelled 是终态，不重新打开；继续探索应创建新 Goal-chat，可选择引用旧成果或历史。
+- Cancelled 保留历史，不整理最终成果、不提交候选材料、不创建后继开发对象。
+- Completed 后整理成果，但用户可以选择零项或多项成果；Completed 不强制创建 Goal、CUT 或正式认知变更。
+
+### 2.2 Goal
+
+Goal 是 Goal-chat 内部逐步识别的目标，不是正式 Product Goal / Project Goal。
+
+固定五字段：Title、Description、Background、Expected Outcome、Status。字段可空；Status 为 Pending / Confirmed。
+
+- LLM 可以识别、整理和提出修改建议；只有用户明确确认才成为 Confirmed。
+- 用户修改已确认 Goal 后回到 Pending。
+- 普通对话认可不等于 Goal 确认。
+- Goal 确认不结束 Goal-chat，不触发 CUT 或开发 Task。
+- 不增加 Scope、Acceptance Criteria、Requirements、Tasks 等字段。
+
+### 2.3 Subject 与上下文
+
+Subject 是讨论主题和上下文边界，不是任务、Conversation 或独立 Branch。
+
+- 最小业务字段：Title、Description、Status（Active / Inactive）；派生关系使用 ParentSubjectId 与 ForkMessageId。
+- 根 Subject 的 ParentSubjectId / ForkMessageId 均为空；派生 Subject 两者同时存在。
+- 初始 Root Subject 由系统在自然语言讨论开始时自动建立，不要求用户填写或确认内部字段。
+- 用户提出新主题时，LLM 识别并提出 Subject 建议；重要创建、切换、派生、拆分、合并由用户决定。
+- Current Subject 与 Subject.Status 分离；切换不自动改变 Active / Inactive。
+- Subject 总数超过 20 时，Team Lead 提议拆分 Goal-chat；20 是提醒阈值，不是硬限制。
+- Subject.Parent 表达派生关系；不建立 Branch 实体。
+
+### 2.4 Message 与派生可见性
+
+- MainConversation 是 Goal-chat 唯一主要消息流。
+- 原始 Message 只保存一份，追加时固定 MessageId、Sequence、MainConversationId 和 SubjectId。
+- Sequence 在 MainConversation 内严格递增、唯一、不可重用；时间戳和随机 ID 不承担因果排序。
+- 子 Subject 继承 Parent 在 ForkMessageId（含）之前的可见历史，并递归遵循祖先 Fork 边界；子 Subject 不可见 Parent 在 Fork 之后的消息。
+- 派生后各 Subject 独立演进；不复制消息正文，不自动传播后续消息。
+- ForkMessageId 必须属于 Parent 当时可见历史，且有可靠顺序依据。
+- 所有读取、分页、LLM 上下文、工具上下文和执行恢复必须遵守同一服务端可见性规则；不能只靠 UI 过滤。
+
+### 2.5 跨 Subject 引用与采用
+
+- 切换 Subject 对 LLM 是真正的上下文切换；默认只使用当前 Subject 的可见历史。
+- 其他 Subject 的内容按需引用，不自动把其全部历史并入当前上下文。
+- 引用不复制正文、不改变来源、不代表当前 Subject 已接受该观点。
+- 不要求每次内部查阅都创建正式引用；只有实际影响判断、结论或用户要求保留时才建立来源引用。
+- LLM 可以发现其他 Subject 的相关内容；发现不等于采用。将其作为当前 Subject 的已接受结论或决定，必须由用户明确确认。
+- 每次跨 Subject 使用前是否都需要用户确认，或是否允许预先授权某类使用，仍是明确的后续决策；Alpha 不得假设已存在 blanket approval。只允许使用当前主体有权读取的材料。
+
+### 2.6 团队协作
+
+固定八个职责角色：Team Lead、Product Manager、Business Analyst、UX Designer、UI / Visual Designer、Software Architect、Technical Lead、QA Engineer。
+
+- 角色是职责契约，不代表八个独立运行时 Agent。
+- Team Lead 统一协调、控制节奏、按需选择专业角色并形成一条团队回复。
+- 专业角色可以主动提出问题、挑战判断和表达分歧；不要求每轮全部发言。
+- 用户拥有最终方向和取舍权；团队不得迎合错误事实，也不得代替用户决定。
+- 回复区分事实、推测、假设、未知、建议和用户决定。
+- 用户只面对统一团队界面，不需要管理 Agent 或工作流。
+
+### 2.7 Execution 与模型/工具
+
+- 一条需要团队处理的用户 Message 对应一个 Execution；一个 Execution 绑定唯一源用户消息和源 Subject。
+- 用户消息与 Execution 建立具有原子接受语义；重试不产生重复消息或执行。
+- Execution 状态：Queued / Running / Completed / Failed / Cancelled。
+- Completed 表示唯一最终团队回复已成功追加；一个 Execution 最多一条最终团队回复。
+- 执行开始时固定 SourceSubjectId 和可见历史边界；Subject 切换不得改变已开始执行的上下文。
+- 每次实际模型调用创建独立 Model Execution 和不可变 Context Manifest；Manifest 记录实际输入来源、顺序和必要转换。
+- LLM 提出的工具调用意图不是授权。服务端必须独立验证工具能力、资源授权、操作授权和必要用户确认。
+- Goal-chat Completed / Cancelled 后，异步 Worker 不得再写入讨论历史；终态 fencing 与最终写入必须有权威一致性边界。
+
+### 2.8 Product / Project 归属与授权
+
+- 每个 Goal-chat 只有一个 Owner Scope：默认 Product；只有主要目标明确属于唯一 Project 时才归属 Project。
+- Owner Scope、Work Scope 和 Authorization 是三个不同概念。
+- Product-scoped Goal-chat 可以涉及多个 Project；关联 Project 不自动可读或可写。
+- Product / Project 身份与权限由各自权威领域提供；授权不可验证时 fail closed，不伪造身份或静默降级。
+- V1 是单一用户与固定 LLM 团队的交互模型；不引入通用多人 ACL。
+
+### 2.9 Cognition 候选材料与 CUT
+
+- Goal-chat Completed 且用户选择成果后，Goal-chat 整理认知变更候选材料和来源关系。
+- 候选材料不是 CUT，不拥有 CUT ID、状态或生命周期。
+- 一个交接包可含零项或多项候选材料；候选材料与正式 CUT 不要求一对一。
+- AI-PM 接收并持久化候选材料后，负责创建零条、一条或多条正式 CUT 草案，并拥有 CUT 身份、生命周期、用户逐条确认、冻结、digest、分发和结果跟踪。
+- Cognition 定义 CUT DTO 结构与语义；KB / PC / ProjC 独立消费。
+- 用户在 Goal-chat 选择成果，不等于用户确认 CUT。CUT 的权威确认必须由 AI-PM 记录。
+- 1.0 Alpha 不设计自动拆分/合并算法、通用规则引擎或第二套 CUT workflow；不确定时优先少拆，由用户在正式 CUT Review 中判断。
+- Goal-chat 不等待 CUT 消费完成，也不镜像 CUT 状态。
+
+## 3. 1.0 Alpha 最小用户旅程
+
+1. 用户用自然语言开始讨论，不填写创建表单。
+2. 系统建立 Goal-chat、MainConversation 和初始 Root Subject；默认 Owner Scope 为 Product，只有证据明确时才归属 Project。
+3. Team Lead 理解输入并按需组织专业角色；LLM 逐步整理 Goal / Subject 候选。
+4. 用户继续讨论、改变想法、切换 Subject 或派生新 Subject；重要 Subject 变更由用户决定。
+5. 每条用户消息在当前 Subject 上形成一个 Execution；团队以统一回复回应。
+6. 用户可以继续探索，也可以主动取消或完成 Goal-chat。
+7. Cancelled：保留历史并结束，不交接正式候选材料。
+8. Completed：整理讨论成果，用户选择需要采用的成果；可以不选择任何成果。
+9. Goal-chat 将用户选定成果形成候选材料交接包，提交给 AI-PM。
+10. AI-PM 受理后创建正式 CUT 草案；用户在 AI-PM CUT workflow 中逐条 Review / 确认。Goal-chat 不管理后续 CUT 生命周期。
+
+## 4. 验收场景（Alpha）
+
+### AC-01 自然语言启动
+**Given** 用户只有模糊 Idea，没有完整 Goal 或 Subject 信息。
+**When** 用户直接发送自然语言消息。
+**Then** Goal-chat 开始讨论；系统自动建立初始 Root Subject；用户无需填写结构化表单。
+
+### AC-02 专业团队统一回复
+**Given** 用户提出一个需要多专业判断的问题。
+**When** Team Lead 组织按需专业分析。
+**Then** 用户收到一条统一团队回复；必要的分歧、依据和不确定性被说明；不强制八个角色逐一发言。
+
+### AC-03 Goal 识别与确认
+**Given** 讨论中出现一个可能的目标。
+**When** LLM 整理 Goal 候选并向用户呈现。
+**Then** Goal 可保留 Pending；只有用户明确确认后成为 Confirmed；Goal 确认不触发 CUT 或结束 Goal-chat。
+
+### AC-04 Subject 派生隔离
+**Given** Subject A 有 M1…M4，用户从 M2 派生 Subject B。
+**When** A 与 B 分别继续讨论。
+**Then** B 可见 M1、M2 及 B 自身消息，不可见 A 在 M2 之后的 M3、M4；消息正文不复制。
+
+### AC-05 Subject 切换与执行固定
+**Given** 用户在 Subject A 提交消息并开始 Execution。
+**When** 用户切换到 Subject B。
+**Then** 已开始的 Execution 仍绑定 A 的 SourceSubjectId 和历史边界；最终回复归属 A；B 的后续消息不会进入该 Execution。
+
+### AC-06 并发追加与幂等
+**Given** 用户提交消息时发生网络重试或 Subject 切换竞态。
+**When** 服务端处理提交。
+**Then** 同一提交最多产生一条 Message 和一个 Execution；过期 Subject 提交被拒绝，不静默写入另一个 Subject。
+
+### AC-07 Goal-chat 取消
+**Given** 用户主动取消 Active Goal-chat。
+**When** 取消生效。
+**Then** Goal-chat 进入 Cancelled 终态，保留历史，不整理正式成果、不提交候选材料、不创建 CUT；迟到 Worker 不得追加讨论消息。
+
+### AC-08 Goal-chat 完成但不交接
+**Given** 用户主动完成 Goal-chat。
+**When** 用户选择不将任何讨论成果交接。
+**Then** Goal-chat 进入 Completed；不创建 CUT，不触发正式 Cognition 变更。
+
+### AC-09 候选材料交接与 CUT 权威
+**Given** Goal-chat 已 Completed，用户选择一项或多项成果。
+**When** Goal-chat 向 AI-PM 提交候选材料。
+**Then** AI-PM 持久化受理材料并返回受理凭据；AI-PM 自行创建零到多条正式 CUT 草案；Goal-chat 不分配 CUT ID 或镜像 CUT 状态。
+
+### AC-10 CUT 确认边界
+**Given** AI-PM 已创建正式 CUT 草案。
+**When** 用户审阅并确认 CUT。
+**Then** AI-PM 保存权威确认记录并冻结内容；Goal-chat 中此前的成果选择不能替代该确认。
+
+### AC-11 跨 Subject 引用
+**Given** 当前 Subject 需要参考另一 Subject 的相关成果。
+**When** LLM 按需引用该来源。
+**Then** 来源身份和必要背景可追溯；不复制原始消息、不自动采用来源观点；需要把来源观点作为当前 Subject 的已接受决定时必须由用户确认。
+
+### AC-12 外部资源授权
+**Given** Goal-chat 归属 Product，但需要读取某 Project 的资料。
+**When** 服务端构建上下文或调用工具。
+**Then** 独立验证该 Project 的访问授权；Product 归属不授予隐式访问权；授权不确定时拒绝访问。
+
+## 5. 明确不属于 1.0 Alpha
+
+- 复用或迁移 AI-PM 旧 Conversation 业务实现作为 Goal-chat 基础；
+- per-Subject Conversation、消息复制或独立 Branch 实体；
+- 八个独立运行时 Agent、动态角色扩展或复杂 Agent 编排平台；
+- 通用工作流、审批、规则或自动 CUT 拆分/合并引擎；
+- 多人类共同编辑和通用 ACL；
+- 完整 HTTP / RPC / MCP schema、数据库 schema、迁移、ORM、队列和部署规格；
+- Goal-chat 对正式 Product Goal / Project Goal 的自动同步；
+- Goal-chat 自己拥有 CUT、Task 或正式认知状态。
+
+## 6. 依赖、未决事项与停止条件
+
+### 6.1 真实外部依赖
+
+- Product Owner Scope 需要正式 Product 身份与可验证授权接口；未就绪时 Product-scoped Goal-chat 不得伪造身份或降级。此依赖不阻止领域语义设计，但阻止相关工程创建/访问路径启用。
+- AI-PM 候选材料 Intake 的 wire contract / 实现尚未证实可用；CUT Protocol V1 的行为基线存在，但不能声称端到端已实现。
+- Goal-chat 自身的 schema、API、消息存储、执行器和部署均未在本任务范围实现或验证。
+
+### 6.2 保留的设计问题
+
+1. 跨 Subject 内容作为上下文使用时，用户逐次确认与预先授权策略的精确边界；Alpha 默认不自动采用来源观点。
+2. Product Domain 与 Goal-chat Owner Scope 的正式身份/授权接口。
+3. AI-PM Candidate Intake 的最小 wire contract 和可用性验证（后续独立接口/实现设计）。
+4. Goal-chat 对用户可见的取消当前 Execution 与取消整个 Goal-chat 的交互差异。
+5. Inactive Subject 与当前执行完成、当前 Subject 切换之间的边界体验。
+
+### 6.3 停止条件
+
+如设计需要改变已确认的 AI-PM/Cognition CUT 或 Task 权威、引入旧 Conversation 业务实现作为依赖、扩展为通用平台，或突破 DEV-TASK-093 授权边界，必须停止并单独提交决策/授权，不得自行推进。
+
+## 7. 文档优先级与冲突处置
+
+本基线在 HCI-01 Goal-chat 1.0 Alpha 范围内是规范性汇总文件。它不删除来源文件；来源文件继续保留其细节和证据。
+
+- 产品行为、Goal-chat / Goal / Subject 决策：以本基线为准，并回溯用户确认的讨论记录。
+- 领域不变量与对象关系：以《独立领域模型 V0.1》及本基线为准。
+- Message 追加、Sequence、Subject lineage / visibility：以《消息追加与 Subject 可见性契约 V0.1》为详细行为依据。
+- Execution、Context Manifest、团队处理：以《独立交互执行模型 V0.1》为详细行为依据。
+- 持久化、恢复、WriteEpoch fencing：以《执行持久化与上下文清单技术契约 V0.1》为详细行为依据。
+- Product / Project、模型、工具和外部授权边界：以《外部系统集成边界契约 V0.1》为详细行为依据。
+- 候选材料交接：以《AI-PM 认知变更候选材料接收契约 V0.1》为详细行为依据。
+- CUT 身份、用户确认、冻结、分发和 Task 权威：以《CUT Protocol Baseline V1》为准。
+- 团队职责：以《软件团队定义 V0.1》为详细依据。
+- 旧《AI-PM / Cognition 兼容性审查 V0.1》中关于复用现有 Conversation / Message 实现的建议，已被 Owner 后续“独立建模、不采用之前实现”的明确决定取代；该审查的代码事实仍可作为历史证据，不再作为当前架构推荐。
+
+若细节文件与本基线冲突，先记录冲突并修订细节文件；不得默默以旧建议覆盖本基线。用户明确确认的决定高于团队推断或历史技术建议。
+
+## 8. 源文件基线与证据
+
+以下为 2026-12-20 在 `Idevance/dev-ai-om@main` 实际读取的 blob SHA：
+
+| 文件 | Blob SHA |
+|---|---|
+| 独立领域模型 V0.1 | `e85b448538df0165faaf1039ad592774dc051778` |
+| 消息追加与 Subject 可见性契约 V0.1 | `dca93f2879e7c4c0d31c7abe640c548fc8667718` |
+| 独立交互执行模型 V0.1 | `80da2cf8ea414e3ff11171f71efd64e072f04940` |
+| 执行持久化与上下文清单技术契约 V0.1 | `eaafd8e3c0109858ed2fd208982229d5f5cc4267` |
+| 外部系统集成边界契约 V0.1 | `561d517a06132d4ef06f781e92747c1bdb778fe7` |
+| AI-PM / Cognition 兼容性审查 V0.1 | `3852fe8c9ec91f8523f9049c7cf8b4adee312968` |
+| 总架构协调修订 V0.1 | `09f3618ee792b4e644b950895ece93d76b30c2ca` |
+| 软件团队定义 V0.1 | `b540c52e2afc0143de701a1c89b924a78cb5f4f7` |
+| 技术设计基线总审查报告 V0.1 | `cd461479f6c83137760408055c894bcbbaff10f9` |
+| 候选材料接收契约 V0.1 | `fad3e335565af9cfd2a8c8c6a2d8787ba75f3656` |
+| CUT Protocol Baseline V1 | `8ad09c7ef54455652bf5aab6e584f4e1d362e4e4` |
+
+SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 Owner-approved 或实现验证通过。
+
+## 9. 审查状态与授权边界
+
+本文件是 DEV-TASK-093 授权范围内的设计整合稿，**尚待独立一致性审查及 Owner 最终接受**。当前技术设计总审查报告的 CONDITIONAL PASS 是前序文档审查结论，不自动转化为本基线的 PASS 或 Owner acceptance。
+
+允许：分析、设计协调、文档修订、记录验收场景、准备独立评审材料。
+
+不允许：代码实现、测试源码修改、数据库/schema/API/MCP 实施、创建实现 Task、PR、合并、发布、部署或对共享/生产环境执行操作。
+
+## 10. 修订记录
+
+- 2026-12-20：建立 Goal-chat 1.0 Alpha 汇总基线；明确独立建模，不采用旧 AI-PM Conversation 业务实现；汇总已确认领域/交互/CUT 边界并建立 12 个 Alpha 验收场景；保留尚未确认的跨 Subject 采用策略和外部依赖。
