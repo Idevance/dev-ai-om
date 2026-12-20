@@ -197,8 +197,7 @@ Derived 必须保留完整输入来源链。
 - Provisional Conclusion：可由用户或 AI 提出，保留证据和论证，可挑战、修订或推翻。
 - Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
 - Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
-- Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。## 7. Cognitive Events、Snapshots 与版本
-采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
+- Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。## 7. Cognitive Events、Snapshots 与版本采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
 
 - Message 是原始交流记录，不可变。
 - Cognitive Event 是重要认知变化的结构化记录，不是聊天记录副本。
@@ -398,7 +397,6 @@ AI Assessment 与 Human Acceptance 分开：
 - `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；- `Record Uncertainty`：记录未知及其影响，不打断；
 - `Ask User`：必须澄清后才能负责任地继续。
 当不确定性实质影响 Goal/范围/验收、权限或资源边界、人工/业务决定、重要结论/正式交付、安全或不可逆操作，或会造成重大返工时，优先询问。低影响未知项应记录或采用明确假设，不应频繁打断。
-
 提问要求：
 - 聚焦最重要的未知；
 - 说明 why_blocking，即不澄清会造成什么问题；
@@ -597,7 +595,6 @@ LLM 应在讨论进行过程中持续识别有实质价值的认知变化，并�
 
 ## 16. 软件开发场景示例库与设计/测试追溯（新增原则，已确认方向）
 HCI-01 以软件开发协作为主要应用场景。认知模型不能只停留在抽象定义；必须用具体、可追溯的软件开发场景说明用户与 LLM 如何表达、理解、质疑、形成认知、使用证据、修订结论及处理授权。后续领域设计、交互设计、接口/数据设计和测试用例都应从这些场景推导，并反向检查设计是否完整覆盖场景。
-
 ### 16.1 示例的地位
 
 示例是正式的设计输入和验证资产，不是装饰性说明，也不自动等同于需求或已确认决策。
@@ -797,8 +794,7 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 ### 19.4 讨论工作区 UI：Chat + Subject
 **决策：讨论界面采用左右两个职责分离的工作区域。**
 
-- 左侧 Chat：用户与 LLM 的交流入口，用于提问、讨论、质疑、推理和推进当前 Goal。
-- 右侧 Subject Workspace：持续呈现当前 Subject 的认知状态，尤其是当前讨论涉及的 DDD 对象；它不是 Chat 的附属摘要，而是独立、持续维护的认知工作界面。
+- 左侧 Chat：用户与 LLM 的交流入口，用于提问、讨论、质疑、推理和推进当前 Goal。- 右侧 Subject Workspace：持续呈现当前 Subject 的认知状态，尤其是当前讨论涉及的 DDD 对象；它不是 Chat 的附属摘要，而是独立、持续维护的认知工作界面。
 
 右侧可提供至少以下能力：
 - 浏览当前 Subject 涉及的领域对象；
@@ -997,8 +993,7 @@ Context Builder 为每一次实际 LLM Model Execution 生成独立、不可变�
 1. 每次实际 Model Execution 均有独立 Manifest；后续执行产生新 Manifest，不回写旧记录。
 2. Manifest 至少保留实际加载内容的来源身份、精确版本/revision 或可用的 content hash、选择结果及必要摘要。
 3. Manifest 可记录哪些内容被纳入、引用、排除、截断或未能解析，以及必要的构建策略/版本信息。
-4. 完整认知正文仍由 PC、ProjC、KB、Conversation、Goal、Subject 等原有权威来源维护；Manifest 不成为第二套认知存储。
-5. 不要求每次执行都复制或长期保存完整 Context Package。是否需要保存特定 Context Artifact、最终模型输入的可验证材料及其保留期限，仍须结合审计、复现和数据保留要求另行设计。
+4. 完整认知正文仍由 PC、ProjC、KB、Conversation、Goal、Subject 等原有权威来源维护；Manifest 不成为第二套认知存储。5. 不要求每次执行都复制或长期保存完整 Context Package。是否需要保存特定 Context Artifact、最终模型输入的可验证材料及其保留期限，仍须结合审计、复现和数据保留要求另行设计。
 6. Manifest 的不可变性针对已经完成的执行记录；来源对象后续变化时，不修改历史 Manifest，而是由新执行引用新版本。
 
 本决策确认 Manifest 与完整 Context Package 的持久化边界，不代表已经确定具体 schema、存储策略、保留期限或实现方案。
@@ -1061,7 +1056,9 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 
 **决策：Public Output 不建立 Revision，也不需要独立版本管理。每个 Output 保持稳定身份，其当前内容可以更新；变更历史通过所属 Conversation 的历史和必要通知追溯。**
 
-- 其他 Subject 可以自动发现和引用来源 Subject 已 Published 的 Public Output；发现或引用不代表当前 Subject 已采纳。
+- Draft 默认仅在来源 Subject 内可见，不进入其他 Subject 的常规自动发现范围。
+- 如果其他 Subject 需要提前参与未完成成果的讨论，来源 Subject 可以显式定向共享该 Draft。接收方只能看到被共享的 Draft 内容，并须明确标记其来源 Subject、Draft 状态及未完成性质；该共享不等于 Published，也不代表接收方已采纳。
+- Published 的 Public Output 才进入跨 Subject 默认自动发现范围；发现和引用仍不等于采纳。
 - 跨 Subject 引用指向 Output 本身，不绑定 Revision。来源 Subject 更新 Output 时，不创建新的 Output 版本，也不要求引用方切换引用目标。
 - Output 更新、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
 - 影响分析必须基于具体变化内容及语义依赖，不得因为存在引用关系就自动判定为 Breaking Change。
@@ -1073,7 +1070,7 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 
 - Public Output 稳定身份与可变内容的具体数据模型；
 - Draft、Published、Withdrawn、Superseded 等生命周期状态及其转换规则；
-- Draft 是否可通过来源 Subject 的显式定向共享而被其他 Subject 发现；
+- Draft 的定向共享权限、接收范围和通知机制；
 - Output 变更事件和 Conversation 历史之间的关联及追溯方式；
 - Output 依赖图的关系类型、直接/间接影响分析及循环依赖处理；
 - Review Required 与 Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
