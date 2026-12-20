@@ -3,12 +3,12 @@
 - Task ID: DEV-TASK-096
 - Goal: DEV-GOAL-001
 - Type: DISCOVERY + ANALYSIS + DESIGN + DOCUMENTATION
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions under delegated design-review authority**
 - Authorization: **Authorized — bounded design and documentation only**; no source/test/schema/API/token/credential/runtime changes, PR/merge, release or deployment
 - Last Updated: 2026-12-20
 - Owner: Idevance Owner; coordinating role: Team Lead
 - Execution Links: HCI-01 Alpha baseline; DEV-TASK-094 Candidate Intake discovery; DEV-TASK-095 OwnerScope identity/authorization audit
-- Result Directory: result/DEV-TASK-096/ — populate with design and evidence
+- Result Directory: [result/DEV-TASK-096/](../../../result/DEV-TASK-096/README.md) — design and review report archived
 - Related: HCI-01 Goal-chat 1.0 Alpha; C-01; IVP-AI-PM-CANDIDATE-INTAKE-001 OQ-01/OQ-02; DEV-TASK-095 OQ-01…OQ-06
 - Source baseline: AI-PM identity audit at 82529535f1356e0e9e5e7954f738a1336a89ca5c; exact central document blobs to be recorded in closeout
 
@@ -73,17 +73,17 @@ The design must preserve HCI-01's independent Goal-chat domain model. Existing s
 
 ## 7. Acceptance criteria
 
-- [ ] Service/workload identity is distinct from human principal and its authority boundary is explicit.
-- [ ] Delegation issuer/authority and user authorization ceremony are explicitly defined or recorded as an Owner decision.
-- [ ] Delegation is bound to tenant, OwnerScope kind/id, Goal-chat identity, delegating human and Candidate Handoff operation only.
-- [ ] Expiry, revocation and authority-change behavior are defined.
-- [ ] Product and Project eligibility are treated separately; unsupported Product scope remains fail-closed.
-- [ ] AI-PM independently validates service identity and delegation on each handoff.
-- [ ] Dual-principal audit records service caller and human delegator without impersonation.
-- [ ] No access to unselected/private Goal-chat content or unrelated resources is implied.
-- [ ] Candidate Intake protocol changes are minimal and do not alter CUT authority.
-- [ ] Design, evidence, residual risks and Owner decisions are archived and linked.
-- [ ] No implementation, credential, runtime, test, PR/merge/release/deployment operation occurs.
+- [x] Service/workload identity is distinct from human principal; conditional LMMS service-JWT reuse and a dedicated AI-PM audience are recommended without globally opening service REST access.
+- [x] AI-PM is recommended as resource-side delegation grant authority; human authorization ceremony is defined semantically and retained as an Owner decision.
+- [x] Delegation is bound to tenant, OwnerScope kind/id, Goal-chat identity, delegating human and Candidate Handoff operation only.
+- [x] Finite expiry, revocation, membership/authority loss and workload disablement invalidation semantics are defined; exact expiry and physical concurrency remain deferred.
+- [x] Product and Project eligibility are treated separately; recommended owning-Team active-human predicate is marked for Owner confirmation; unsupported scope remains fail-closed.
+- [x] AI-PM per-handoff workload, grant, scope, operation and current human eligibility validation sequence is defined.
+- [x] Dual-principal audit records service caller and human delegator without impersonation.
+- [x] No access to unselected/private Goal-chat content or unrelated resources is implied; Goal-chat selection-evidence trust boundary and compromised-runtime risk are explicit.
+- [x] Candidate Intake semantic delta is defined without altering CUT authority; Draft 0.1.0 is intentionally not modified before Owner direction.
+- [x] Design, evidence, residual risks and Owner decisions are archived and linked.
+- [x] No implementation, credential, runtime, test, PR/merge/release/deployment operation occurred.
 
 ## 8. Dependencies and risks
 
@@ -105,13 +105,17 @@ If authority cannot be verified, AI-PM must reject the handoff. Do not fall back
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-20 | Team Lead | Registered and activated bounded service-identity/delegation design after DEV-TASK-095 identified missing Goal-chat delegation path | DEV-TASK-095 closeout; Owner go |
+| 2026-12-20 | Team Lead | Delivered proposed workload identity + AI-PM persisted delegation grant model, Product/Project eligibility matrix, revocation, dual-principal audit and selection-evidence trust boundary | [Design V0.1](../../设计/HCI-01-Goal-chat-Service-Identity与Delegated-Authorization设计-V0.1.md); [review report](../../../result/DEV-TASK-096/Goal-chat-Service-Identity与Delegated-Authorization设计审查-2026-12-20.md) |
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-20: Created as In Progress / Authorized (bounded design and documentation only). No implementation or credential/runtime operation is authorized.
+- 2026-12-20: Transitioned In Progress → Completed under delegated AI design-review authority after all eleven documentation/design acceptance criteria were evidenced. Design status remains PROPOSED / not Owner-accepted / not implementation-ready; review is coordinating-session review, not independent reviewer provenance.
 
 ## 12. Completion / closure
 
-Complete after service identity and delegation design, Product/Project matrix, enforcement/audit sequence, protocol delta and residual Owner decisions are documented and reviewed. Implementation requires a separate Task and explicit authorization.
+**Closure: Completed · AI-approved with conditions.** All eleven acceptance criteria are satisfied by the design and closeout report. Recommended Alpha model is a dedicated Goal-chat workload identity plus an AI-PM-persisted narrow delegation grant. The Candidate Intake protocol remains Draft 0.1.0 and is not changed or activated.
+
+Conditions: Owner confirmation of D-01…D-06; LMMS workload issuer/client/audience/rotation verification; AI-PM narrow service-auth boundary and persisted grant implementation design; Product/Project eligibility confirmation; finite expiry and revocation concurrency/retention design; explicit acceptance of the Goal-chat selection-evidence trust boundary. These conditions block protocol approval and implementation, not completion of this bounded design Task. Implementation requires a separate Task and explicit authorization.
