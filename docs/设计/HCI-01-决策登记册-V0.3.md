@@ -81,7 +81,7 @@ AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提
 | CM-05 | Active Focus 是导航状态，不是 Goal/Subject lifecycle | Proposed |
 | CM-06 | 自动发现跨 Subject 信息，但明确采用并记录来源版本 | User-confirmed principle; implementation semantics Proposed |
 | CM-07 | 来源变化触发 Review Required，不自动覆盖使用方认知 | User-confirmed principle |
-| CM-08 | 复用 Discovery 问答执行机制；HCI 提供通用询问策略 | User-confirmed direction |
+| CM-08 | 复用 Discovery 问答执行机制；HCI 提供通用询问策略 | User-confirmed direction |\n| CM-09 | 一次用户 Interaction 可组织为一个 Execution Group；其 Execution Graph 支持串行、并行分支和多路汇合 | User-confirmed |\n| CM-10 | Model Execution 与 Tool Execution 区分；每次 Model Execution 有独立 Manifest；Execution Graph 只表达因果/数据依赖，不代表认知认可 | User-confirmed |
 
 ### 4.1 Context Manifest 执行粒度 — 已确认
 
@@ -93,6 +93,17 @@ AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提
 - 共享缓存或共享上下文片段不得导致不同 Execution 共用同一份历史 Manifest。
 
 仍待设计：Execution 父子/因果关系、同一用户消息触发的多次调用如何分组、上下文复用与 Manifest 独立性的边界。
+
+### 4.2 Execution Group / Execution Graph — 已确认
+
+用户已确认：
+- 一次用户发起的 Interaction 可以产生一个 Execution Group，组织该次交互触发的一组执行。
+- Execution Group 内使用有向 Execution Graph，支持串行、并行分支和多路汇合，不限于树。
+- Model Execution 与 Tool Execution 区分；每次 Model Execution 独立拥有不可变 Context Manifest。
+- Execution Graph 表达执行因果与数据依赖，不代表认知认可、立场赞同或结论继承。
+- Execution Group 不是 Goal、Subject 或 Conversation 的替代品；一个 Goal 可跨多次 Interaction，一次 Interaction 也可涉及多个 Goal。
+
+仍待设计：节点状态和标识、重试/取消、工具结果消费、跨组恢复/后台执行，以及结果版本引用。
 
 ## 5. Clarification & Inquiry — 策略边界
 
@@ -146,4 +157,4 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 
 ## 9. 修订记录
 
-- 2026-12-20：从四个连续讨论串提取并整合 HCI-D01…D23；记录 TM 和 CM 的确认状态；关联 AI-PM Context Mapping 只读分析。状态为 Working register，非最终批准。\n- 2026-12-20：用户确认 Context Manifest 以每次实际 AI Model Execution 为独立不可变记录；Execution 父子关系与上下文复用策略仍待讨论。
+- 2026-12-20：从四个连续讨论串提取并整合 HCI-D01…D23；记录 TM 和 CM 的确认状态；关联 AI-PM Context Mapping 只读分析。状态为 Working register，非最终批准。\n- 2026-12-20：用户确认 Context Manifest 以每次实际 AI Model Execution 为独立不可变记录；Execution 父子关系与上下文复用策略仍待讨论。\n- 2026-12-20：用户确认一次 Interaction 可组织为 Execution Group，内部采用支持并行与汇合的 Execution Graph；Model/Tool Execution 分型，图关系不代表认知认可。
