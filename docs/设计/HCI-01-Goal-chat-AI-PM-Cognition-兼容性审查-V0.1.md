@@ -754,3 +754,237 @@ Goal-chat 自己定义领域模型、消息模型、Subject 上下文、生命�
 ## 修订记录补充
 
 - 2026-12-20：根据产品负责人倾向重新创建 Goal-chat 容器的意见，补充专用领域容器方向。推荐独立 GoalChat 聚合和 MainConversation 身份，保留 Project Conversation 原语义；复用通用聊天运行能力；消息持久化复用与否待事务、授权、顺序及兼容性评估。未修改实现仓库，未运行测试，未创建 PR。
+
+
+## 14. GoalChat / MainConversation / Message 独立领域模型 V0.1（2026-12-20）
+
+### 14.1 设计目标与范围
+
+本节在第 13 节“Goal-chat 独立建模，不采用既有 AI-PM Conversation 实现”的决策下，定义三个核心概念的领域职责和不变量：
+
+- GoalChat：讨论领域聚合根；
+- MainConversation：GoalChat 唯一的主要消息流；
+- Message：消息流中的原始讨论记录。
+
+本节只定义领域模型，不定义数据库 schema、表结构、字段类型、REST API、事件总线、模型供应商协议或部署拓扑。后续工程设计必须遵守本节领域不变量，但可以在不改变语义的前提下选择技术实现。
+
+### 14.2 三个概念的职责边界
+
+| 概念 | 核心问题 | 负责内容 | 不负责内容 |
+|---|---|---|---|
+| GoalChat | 这次讨论空间是什么、属于谁、是否仍在进行？ | 身份、Owner Scope、生命周期、来源关系、主要讨论方向、内部领域对象的整体一致性 | 逐条消息内容、模型运行细节、CUT 生命周期 |
+| MainConversation | 这次讨论的主要交流流是什么？ | 唯一消息流身份、消息顺序、消息追加边界、消息流连续性 | Product / Project 业务归属的权威定义、Goal-chat 生命周期决策、Subject 独立生命周期 |
+| Message | 某个时刻实际发生了什么交流？ | 稳定身份、产生顺序、发言主体、内容、产生时的 Subject 归属及必要来源关系 | 修改 GoalChat 状态、改变 Current Subject、确认 Goal、创建 CUT |
+
+三者不能互相替代：
+
+- GoalChat 不是一条 Message，也不是 MainConversation 的别名；
+- MainConversation 不是 GoalChat 的聚合根替代品；
+- Message 不拥有 GoalChat，也不自行决定消息可见性；
+- Subject 是 GoalChat 内的主题/上下文边界，不是第四种 Conversation；
+- Current Subject 是当前交互焦点，不是消息流或聚合根。
+
+### 14.3 GoalChat：讨论领域聚合根
+
+GoalChat 是用户与固定 LLM 软件团队围绕一个主要 Idea / 工作目标开展讨论的独立空间。
+
+**身份与归属：**
+
+- 每个 GoalChat 有独立且稳定的 GoalChatId。
+- 每个 GoalChat 只有一个 Owner Scope：Product 或 Project。
+- 默认 Owner Scope 为 Product；只有主要目标明确属于一个具体 Project 时才归属该 Project。
+- Owner Scope 与 Work Scope、Authorization 分离；关联多个 Project 不改变 Owner Scope，也不自动授予访问权限。
+- GoalChat 可有可选的来源 GoalChat 关系，用于从已完成或已取消的讨论开启新讨论；来源关系不意味着共享完整上下文，也不重新打开来源对象。
+
+**生命周期：**
+
+- 状态只有 Active、Completed、Cancelled。
+- 只有用户明确操作才能将 Active 转为 Completed 或 Cancelled；LLM 只能建议。
+- Completed 与 Cancelled 都是终态；不重新打开。
+- 继续探索必须创建新的 GoalChat，并通过来源关系及用户选择的内容继承保持连续性。
+- Completed 后用户选择最终成果，LLM 可据此生成 CUT 草稿；Completed 本身不自动创建、确认或分发 CUT。
+- Cancelled 不整理正式最终成果、不生成 CUT；保留讨论历史供查阅。
+
+**内部领域对象：**
+
+- 一个 GoalChat 拥有一个 MainConversation。
+- 一个 GoalChat 可以拥有零个或多个 Goal。
+- 一个 GoalChat 可以拥有多个 Subject；一个时刻只有一个 Current Subject。
+- Goal、Subject 和 Subject lineage 都属于 GoalChat 的讨论领域，不另行创建独立聊天容器。
+- Work Scope References 记录讨论涉及的外部 Project、Repository 或业务对象身份，不复制其权威数据。
+
+### 14.4 MainConversation：唯一主要消息流
+
+MainConversation 是 GoalChat 内唯一主要、连续的交流消息流。
+
+**身份与数量约束：**
+
+1. 每个 GoalChat 恰好对应一个 MainConversation。
+2. 每个 MainConversation 只属于一个 GoalChat，不跨 GoalChat 共享。
+3. MainConversation 有独立稳定的身份 MainConversationId；不能使用 GoalChatId 或任意外部 Conversation ID 替代其身份。
+4. MainConversation 创建与 GoalChat 建立必须保持一致：不能出现已创建但没有主要消息流的 Active GoalChat，也不能出现脱离 GoalChat 的孤立 MainConversation。
+5. GoalChat 的来源关系不意味着新旧 GoalChat 共用同一个 MainConversation。
+
+**职责：**
+
+- 为 GoalChat 中所有 Subject 提供同一条原始消息流。
+- 维护消息的稳定追加顺序和消息身份。
+- 为消息追加、回复关联、Subject 归属和历史读取提供一致的领域边界。
+- 不自行决定 GoalChat 完成/取消；GoalChat 终态后不得继续追加普通讨论消息。
+- 不把 Subject 切换解释为新建 MainConversation；切换只改变后续交互的 Current Subject 焦点。
+
+**生命周期：**
+
+MainConversation 不另设一套与 GoalChat 并行的 Active / Completed / Cancelled 状态机。它的可追加性由所属 GoalChat 的生命周期约束：
+
+- GoalChat Active：允许在授权及交互规则下追加消息；
+- GoalChat Completed / Cancelled：普通讨论消息流只读；
+- 如完成后需要补充、修正或继续探索，应创建新的 GoalChat，而不是恢复旧 MainConversation 写入。
+
+MainConversation 的物理存储维护状态（例如可用性、迁移或归档）属于技术运维状态，不得改变 GoalChat 的业务生命周期语义。
+
+### 14.5 Message：不可混淆的原始讨论记录
+
+Message 是 MainConversation 中一次实际交流的权威记录。每条 Message 至少在领域语义上具备：
+
+- 稳定且唯一的 MessageId；
+- 所属 MainConversation；
+- 在该消息流中的可靠追加顺序；
+- 发言主体/来源；
+- 消息内容及内容表达类型；
+- 产生时间；
+- 产生时所属的 Subject；
+- 如属于回复，能够关联其所回应的消息或交互。
+
+以上是逻辑信息要求，不要求一一对应数据库列，也不代表现在决定具体字段名称或序列化格式。
+
+**发言主体：**
+
+- 能区分用户发言与软件团队发言。
+- 团队发言可保留 Team Lead 或专业角色的责任归属信息。
+- 固定八个团队角色是职责契约，不要求每个角色的内部推理都成为用户可见 Message。
+- 工具调用、模型内部步骤和执行日志不自动等同于用户可见讨论消息；是否形成可见结果由交互契约决定。
+- 系统生成的必要说明或生命周期记录，应能与用户/团队自然语言发言区分。
+
+**内容与历史：**
+
+- Message 记录实际表达，不是对当前认知状态的覆盖写入。
+- 用户后来纠正、补充或改变观点时，不能静默改写原始历史，使原表达消失。
+- 团队观点发生修正时，也应保留可理解的前后关系及修正原因。
+- 内容编辑、撤回、删除和隐私擦除策略尚未在本节决定；任何策略都必须保护必要的审计与来源语义，并明确区分“修改展示内容”和“改写历史事实”。
+
+### 14.6 消息顺序与并发不变量
+
+消息顺序是 Subject 派生、历史重建和模型上下文正确性的基础，不能仅依赖 created_at 时间戳或随机 ID 排序。
+
+领域契约必须保证：
+
+1. 同一 MainConversation 内每条成功追加的 Message 都有唯一、稳定、可比较的顺序位置。
+2. 顺序反映系统接受消息追加的确定顺序；并发请求不能产生无法解释的先后关系。
+3. 消息追加成功后，其身份和顺序位置保持稳定。
+4. 失败或被拒绝的追加不能留下会被当作有效历史的半成品消息。
+5. 回复任务必须绑定触发它的用户消息、该消息产生时的 Subject，以及构造上下文时使用的历史边界。
+6. Current Subject 在回复执行期间发生变化，不能改变已接收消息及其回复任务的 Subject 归属。
+7. Subject 派生必须引用一个已存在、属于同一 MainConversation、且在 Parent Subject 有效可见历史中的 Fork Message。
+8. Fork Message 的顺序边界必须明确，不能依赖模糊时间戳比较。
+9. 所有历史读取和模型上下文构建都必须遵循统一的消息顺序与 Subject 可见性规则。
+
+本节不指定采用数据库序列、逻辑时钟、流偏移量或其他技术实现；这些属于后续技术设计选项。
+
+### 14.7 Message 与 Subject 的关系
+
+每条 Message 在产生时固定归属于一个 Subject。该归属是消息历史事实，不随 Current Subject 后续切换而变化。
+
+- MainConversation 是所有 Subject 的共同消息流。
+- Subject 通过 ParentSubjectId / ForkMessageId 表达派生路径。
+- 派生 Subject 通过 lineage 读取派生点及之前的有效祖先历史。
+- 派生点之后的父 Subject 消息不自动进入子 Subject。
+- 子 Subject 后续消息归属于子 Subject，不反向进入父 Subject。
+- 嵌套派生按每层 Fork 边界递归计算可见历史。
+- 同一原始 Message 可以因派生关系被多个 Subject 的有效历史引用，但其原始内容只保存一份。
+- 跨 Subject 引用不改变 Message 的原始 Subject 归属，也不自动使来源内容成为目标 Subject 的有效上下文。
+
+Current Subject 的切换只影响之后新交互的默认 Subject 选择；不追溯修改已写入 Message 的归属。
+
+### 14.8 创建与关键操作的一致性
+
+**创建 GoalChat：**
+
+- 建立 GoalChat 身份、Owner Scope 和 Active 生命周期。
+- 同时建立其唯一 MainConversation 身份。
+- 使 GoalChat 与 MainConversation 的归属关系完整且可验证。
+- 初始 Subject 的创建时机与初始 Current Subject 的确定方式，需要在 Subject 模型设计中继续明确；不得因此允许消息在没有 Subject 归属时写入。
+
+**追加消息：**
+
+- 验证 GoalChat 仍为 Active。
+- 验证用户/系统主体对 GoalChat 有权交互。
+- 确定并固定本条消息的 Subject。
+- 分配可靠消息顺序并持久化 Message。
+- 后续回复任务绑定该 Message 和 Subject 上下文。
+
+**切换 Current Subject：**
+
+- 只更新当前交互焦点。
+- 不改变 GoalChat、MainConversation 或既有 Message 身份。
+- 不修改其他 Subject 的状态和消息归属。
+
+**完成或取消 GoalChat：**
+
+- 由用户触发明确的终态转换。
+- 终态转换与后续消息追加必须有一致性边界，防止完成/取消成功后仍接受普通讨论消息。
+- 完成后转入最终成果选择与 CUT 草稿流程；取消后不启动该流程。
+
+### 14.9 推荐的领域关系图
+
+```text
+GoalChat (Aggregate Root)
+│
+├── OwnerScope (Product | Project)
+├── Lifecycle (Active | Completed | Cancelled)
+├── SourceGoalChat? 
+│
+├── MainConversation (exactly one)
+│   └── Message Stream (ordered, append-oriented)
+│       ├── Message 1  [Subject A]
+│       ├── Message 2  [Subject A]
+│       ├── Message 3  [Subject B]
+│       └── Message 4  [Subject A]
+│
+├── Goals (zero or more)
+│
+├── Subjects (one or more during discussion)
+│   ├── ParentSubjectId?
+│   ├── ForkMessageId?
+│   └── CurrentSubject reference
+│
+└── Work Scope References
+```
+
+图中的 Message 序列只用于说明一个 MainConversation 内的统一消息流；Subject A/B 的可见历史仍需根据 lineage 与 Fork 边界计算，不能把图中所有消息都视为每个 Subject 均可见。
+
+### 14.10 本节明确不决定的事项
+
+以下事项留待后续独立设计，不从本节推断：
+
+- GoalChat、MainConversation、Message 的数据库 schema、表数量和存储技术；
+- GoalChat 与 MainConversation 是否在同一服务或同一部署单元；
+- Message 内容采用纯文本、富文本、分块内容或多模态结构；
+- 模型请求、流式输出、重试、取消、工具调用和后台执行协议；
+- 团队角色的可见发言呈现方式与内部执行记录格式；
+- Message 的编辑、撤回、删除和隐私擦除政策；
+- 初始 Subject 的精确创建时机；
+- 跨 Subject Public Outputs / Private Cognition 的完整契约；
+- 与外部 Product、Project、Repository、Cognition 的 API 和授权协议。
+
+### 14.11 本节结论
+
+**GoalChat 是讨论聚合根；MainConversation 是 GoalChat 唯一的主要消息流；Message 是具有稳定身份、可靠顺序和产生时 Subject 归属的原始讨论记录。**
+
+三者均由 Goal-chat 独立定义，不继承 AI-PM 旧 Conversation 实现。Subject 作为 GoalChat 内部的讨论主题，通过 lineage 共享同一 MainConversation 的原始消息历史；不创建 per-Subject Conversation，不复制消息正文。
+
+本节形成领域模型 V0.1，后续应继续设计 Subject / lineage / Fork 可见性契约，再进入 schema、API 和实现拆分。
+
+## 修订记录补充
+
+- 2026-12-20：定义 GoalChat、MainConversation、Message 的独立领域职责、不变量、消息顺序、Subject 归属及生命周期约束。未定义 schema/API/部署方案；未修改实现仓库，未运行测试，未创建 PR。
