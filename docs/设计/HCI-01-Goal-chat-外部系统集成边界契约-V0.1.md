@@ -173,75 +173,66 @@ V0.1 不建立复杂、通用的风险评分系统，但必须遵守以下原则
 
 | 参与方 | 权威职责 |
 |---|---|
-| Goal-chat | 讨论与探索；整理最终成果；生成符合 Cognition 定义的 CUT 草稿内容；取得用户逐条确认；提交交接请求 |
+| Goal-chat | 讨论与探索；整理最终成果；在 Completed 后根据用户选择形成认知变更候选材料及来源关系；将候选材料可靠交接给 AI-PM |
 | Cognition 规范 | 定义 CUT DTO 的结构和语义 |
-| AI-PM | CUT 身份、内容生命周期、用户确认记录、冻结与 digest、分发跟踪及跨服务请求关联 |
+| AI-PM | 接收候选材料；创建并拥有正式 CUT 对象；管理 CUT 生命周期、用户逐条 Review / 确认的权威记录、内容冻结与 digest、分发调度及跨服务请求关联 |
 | KB | 独立判断 CUT 是否及如何进入 KB 权威知识 |
 | PC | 独立判断 CUT 是否及如何进入 Product Cognition |
 | ProjC | 独立判断 CUT 是否及如何进入 Project Cognition |
-| 用户 | 选择 Goal-chat 最终成果；逐条 Review 并确认 CUT；保有最终内容决定权 |
+| 用户 | 选择 Goal-chat 最终成果；通过 AI-PM CUT workflow 逐条 Review / 确认正式 CUT；保有最终内容决定权 |
 
-CUT 是 AI-PM 用于提交用户确认认知更新候选的不可变一次性工作项，不是第四个认知系统，也不是要求 KB / PC / ProjC 必须接受的命令。
+CUT 是 AI-PM 创建和调度的不可变、一次性 Cognition Update 工作项，不是第四个认知系统，也不是要求 KB / PC / ProjC 必须接受的命令。Cognition 规范定义其 DTO，不因此拥有 CUT 对象的生命周期；AI-PM 拥有对象身份和调度生命周期。
 
-### 5.2 生成与确认的前置条件
+### 5.2 Goal-chat 成果与候选材料
 
-正式 CUT 交接必须满足：
+正式交接必须满足：
 
 1. Goal-chat 已由用户标记为 Completed。
 2. Goal-chat 已整理讨论成果，且由用户选择哪些成果进入正式整理。
-3. 未被用户选择的 Subject、派生路径和探索内容继续保留为讨论历史，不自动进入 CUT。
-4. LLM 根据选定成果生成符合 Cognition 所定义 CUT DTO 的草稿。
-5. 用户对每条 CUT 分别 Review 并明确确认。
-6. 用户编辑过的 CUT 草稿必须重新经过必要的 LLM 审阅与用户确认；编辑不能绕过确认门槛。
+3. 未被用户选择的 Subject、派生路径和探索内容继续保留为讨论历史，不自动进入交接材料。
+4. Goal-chat / LLM 根据选定成果整理认知变更候选材料，并附带 Goal-chat、Subject、派生路径和相关讨论成果的来源关系。
+5. 候选材料可以包含符合 Cognition 所定义 CUT DTO 的拟议内容，但在 AI-PM 创建正式 CUT 对象前，它不是 CUT，也不具有 CUT ID 或 CUT 状态。
 
-Goal Confirmed、Subject Inactive、团队回复中的 Recommendation / Decision，或普通对话中的认可，都不能替代 CUT 的逐条确认。
+Goal Confirmed、Subject Inactive、团队回复中的 Recommendation / Decision，或普通对话中的认可，都不能替代用户对最终成果的选择。Goal-chat Completed 是提交候选材料的必要前提，但不意味着必须产生 CUT，也不意味着任何认知变更自动执行。
 
-Goal-chat Completed 是进入正式认知变更流程的必要前提，但不意味着必须产生 CUT，也不意味着任何 CUT 自动执行。
+### 5.3 AI-PM CUT 创建、Review 与确认
 
-### 5.3 交接路径
+1. Goal-chat 将用户选定的认知变更候选材料及来源关系提交到 AI-PM 的候选材料接收入口。
+2. AI-PM 验证请求身份、来源关系及交接完整性，并基于候选材料创建具有正式身份的 CUT 草案。
+3. AI-PM 按 Cognition 定义的 CUT DTO 管理 CUT 内容；AI-PM 是 CUT 对象及其生命周期的权威所有者。
+4. 用户通过 AI-PM CUT workflow 逐条 Review / 确认正式 CUT。界面可以由 Goal-chat 呈现或承载，但权威确认动作和记录必须由 AI-PM 执行和保存。
+5. 用户编辑正式 CUT 草案后，必须重新经过 AI-PM workflow 规定的必要审阅与确认；不得绕过确认门槛。
+6. 用户确认后，AI-PM 冻结 CUT 内容并计算 digest。
 
-交接采用单一权威路径：
+Goal-chat 不能预先声称用户已经确认某个 CUT，也不能以自己的确认状态替代 AI-PM 的权威确认记录。
 
-1. Goal-chat 将用户已确认的 CUT 内容及来源关系提交到 AI-PM 的 CUT 权威入口。
-2. AI-PM 验证请求身份、用户确认记录、CUT 内容和必要来源信息。
-3. AI-PM 按 CUT Protocol Baseline V1 冻结 CUT 内容并计算内容 digest。
-4. AI-PM 分别向 KB、PC、ProjC 发起独立消费请求。
-5. 三个服务各自决定接受、丢弃或最终失败；任何一方都不能替其他服务作决定。
-6. AI-PM 负责收集并展示各服务的独立结果。
+### 5.4 AI-PM 分发与 Cognition 消费
+
+1. AI-PM 对每个已确认并冻结的 CUT 分别向 KB、PC、ProjC 发起独立消费请求。
+2. 三个服务各自决定接受、丢弃或最终失败；任何一方都不能替其他服务作决定。
+3. AI-PM 负责跟踪并展示各服务的独立结果。
 
 Goal-chat 不直接向 KB、PC、ProjC 分发 CUT，也不绕过 AI-PM 的 CUT 身份和分发权威。
 
-### 5.4 CUT 内容与来源
+### 5.5 候选材料粒度与来源
 
-- CUT DTO 结构由 Cognition 规范定义；LLM 负责生成符合该结构的内容。
-- 一个 Goal-chat 可以生成零条、一条或多条 CUT。
-- 一个 Subject 可以支持多条 CUT；多条 Subject 的成果也可以共同形成一条 CUT。
-- CUT 粒度以具有完整业务意义、可独立 Review 的认知变更为准，不按消息数或 Subject 数机械拆分。
-- 每条 CUT 应保留可追溯来源，包括 Goal-chat、相关 Subject、派生路径和讨论成果。
+- 一个 Goal-chat 可以交接零份、一份或多份认知变更候选材料。
+- 一个 Subject 可以支持多个候选变更；多个 Subject 的成果也可以共同支持一个候选变更。
+- AI-PM 根据候选材料创建 CUT；CUT 粒度以具有完整业务意义、可独立 Review 的认知变更为准，不按消息数或 Subject 数机械拆分。
+- 每个候选变更及其正式 CUT 应保留可追溯来源，包括 Goal-chat、相关 Subject、派生路径和讨论成果。
 - 来源关系是审计与理解依据，不代表所有相关讨论内容都被用户采纳。
 - CUT 可与 Requirement 或其他对象建立协议允许的关联，但不得把 Goal-chat Goal 自动等同于正式 Product Goal、Project Goal 或 Requirement。
 
-### 5.5 交接结果与生命周期隔离
+### 5.6 交接结果与生命周期隔离
 
-- 用户确认后，AI-PM 接管 CUT 的权威身份和生命周期。
-- Goal-chat 可以保留外部 CUT 身份引用及交接受理凭据，以支持来源追溯。
-- Goal-chat 不维护 CUT 的 Draft / Confirmed / Submitted / Accepted / Discarded / Failed 状态副本。
-- Goal-chat 不追踪 KB / PC / ProjC 的消费状态、Git commit 或回调。
+- Goal-chat 可以保留候选材料交接凭据，以及 AI-PM 返回的外部 CUT 身份引用，以支持来源追溯；这些引用不构成 CUT 对象副本。
+- Goal-chat 不创建或拥有 CUT，不维护 CUT 的 Draft / Confirmed / Submitted / Accepted / Discarded / Failed 状态副本。
+- Goal-chat 不冻结 CUT 内容，不负责 CUT 分发，也不追踪 KB / PC / ProjC 的消费状态、Git commit 或回调。
 - AI-PM 可以汇总展示三方结果，但不存在一个统一的全局接受/拒绝投票或回滚状态。
 - 三个 Cognition 服务的结果可能不同；某一服务接受不要求其他服务接受。
-- CUT 一经用户确认并由 AI-PM 冻结，不得原地修改或重新打开；后续修正通过新 CUT 表达。
+- CUT 一经用户确认并由 AI-PM 冻结，不得原地修改或重新打开；后续修正通过新的 AI-PM CUT 对象表达。
 
-### 5.6 未就绪的集成依赖
-
-CUT Protocol Baseline V1 是已确认的行为设计基线，但其 wire-level 路由、认证、字段 schema 和部署绑定仍 TBD。Cognition 新服务与 AI-PM 完整 CUT 端到端实现也不能仅凭协议文档视为已完成。
-
-因此：
-
-- 本契约定义目标责任边界，不声称现有接口已经可调用。
-- 在 AI-PM CUT intake contract、认证、幂等和恢复协议正式可用前，不启动 Goal-chat 到 CUT 的生产交接实现。
-- Goal-chat 不为填补外部接口空缺而复制 CUT 身份、冻结、分发或回调机制。
-- 任何端到端接入必须由 AI-PM / Cognition 各自负责的契约补齐后再开展。
-
+### 5.7 未就绪的集成依赖
 ## 6. 与正式 Goal、Project 和知识权威的边界
 
 Goal-chat 内的 Goal 是讨论中逐步识别的目标对象，状态为 Pending / Confirmed。它不是正式 Product Goal、Project Goal 或 Task。
