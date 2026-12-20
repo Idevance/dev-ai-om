@@ -422,3 +422,22 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 23.2 修订记录
 
 - 2026-12-20：用户明确 Conversation 可持续讨论，Goal 可在最终处置前反复改写；最终处置为 Applied 或 Discarded。用户否定 Application Package，确认 Subject 是成果来源；PC / ProjC / KB 正式变更由 CUT 发起并记录来源 Subject，Development Task / WorkPackage 直接记录来源 Subject。确认 Applied 后 Conversation 仅作为历史参考，以及 Subject / Public Outputs 不需要独立版本库。
+
+## 24. Context Manifest 持久化边界
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| CTX-01 | 每次实际 LLM Model Execution 生成独立、不可变的 Context Manifest；后续执行不回写旧 Manifest | User-confirmed |
+| CTX-02 | Manifest 记录该次执行实际使用上下文的来源身份、精确版本/revision 或可用 hash、选择结果及必要摘要 | User-confirmed |
+| CTX-03 | 不要求每次执行都持久化完整 Context Package 正文 | User-confirmed |
+| CTX-04 | PC、ProjC、KB、Conversation、Goal、Subject 等原有来源继续维护权威认知正文；Manifest 不构成第二套认知存储 | User-confirmed |
+| CTX-05 | Manifest 应能说明纳入、引用、排除、截断及解析失败等上下文选择情况；具体字段和存储方式仍待设计 | User-confirmed principle; implementation details Proposed |
+
+### 24.1 仍待设计
+
+- Context Artifact 与 Manifest 的精确职责边界，以及何种执行需要保存完整输入材料；
+- 最终模型输入的可验证性、复现要求与外部来源内容的捕获策略；
+- Manifest 与 Artifact 的保留期限、删除/匿名化及法律保留规则；
+- 具体 schema、索引、存储、权限与访问审计机制。
+
+本决策不批准具体 API、数据库 schema、迁移或实现。
