@@ -73,11 +73,25 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 ### 2.5 跨 Subject 引用与采用
 
 - 切换 Subject 对 LLM 是真正的上下文切换；默认只使用当前 Subject 的可见历史。
+- 跨 Subject 默认只通过来源 Subject 的 Public Outputs 发现、读取和引用；不默认扫描或读取其 Private Cognition。只有 Public Output 明确要求进一步调查，或影响分析确实需要深入核查时，才进入受权限和用户确认约束的显式调查流程。
 - 其他 Subject 的内容按需引用，不自动把其全部历史并入当前上下文。
 - 引用不复制正文、不改变来源、不代表当前 Subject 已接受该观点。
 - 不要求每次内部查阅都创建正式引用；只有实际影响判断、结论或用户要求保留时才建立来源引用。
-- LLM 可以发现其他 Subject 的相关内容；发现不等于采用。将其作为当前 Subject 的已接受结论或决定，必须由用户明确确认。
+- 发现、读取、深入调查或引用都不等于采用。将来源观点作为当前 Subject 的已接受结论或决定，必须遵守 Explicit Adoption 并由用户明确确认。
 - 每次跨 Subject 使用前是否都需要用户确认，或是否允许预先授权某类使用，仍是明确的后续决策；Alpha 不得假设已存在 blanket approval。只允许使用当前主体有权读取的材料。
+
+### 2.6 Subject Workspace 与工作认知
+
+1.0 Alpha 的交互工作区采用 Chat + Subject Workspace 的双区域方向：
+
+- Chat 是用户与统一 LLM 团队的自然语言讨论界面。
+- Subject Workspace 展示当前 Subject 的持续工作认知和相关领域对象；它不是第二条 Conversation。
+- DDD 对象默认展示摘要；用户点击对象可查看完整 Domain Object 详情。
+- Subject 不拥有 Domain Object，也不成为正式 Domain Object 的第二权威。正式 Domain Object 仍由其权威领域维护。
+- LLM 在讨论过程中持续、增量地维护当前 Subject 的领域工作认知；工作认知可保留理解当前问题所需的完整对象内容，而不只是对象 ID/引用，但不得冒充权威定义。
+- 讨论历史是来源与追溯记录，不要求每轮把全部历史加载进模型上下文。当前执行按任务相关性组装必要、相关和可发现上下文。
+- 用户可以主动刷新当前 DDD 设计。刷新比较权威对象版本与 Subject 工作认知，更新工作认知并定位受影响的认知项供复核；Refresh 不等于正式 Domain Change，也不授权修改权威对象。
+- 本阶段只固定上述交互和权威边界，不定义 Subject cognition 的物理 schema、完整 DDD 编辑器或自动同步算法。
 
 ### 2.6 团队协作
 
@@ -190,6 +204,12 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 **When** LLM 按需引用该来源。
 **Then** 来源身份和必要背景可追溯；不复制原始消息、不自动采用来源观点；需要把来源观点作为当前 Subject 的已接受决定时必须由用户确认。
 
+### AC-13 Subject Workspace 与权威领域对象
+
+**Given** 当前 Subject 正在讨论一个相关 Domain Object，且该对象由外部权威领域维护。
+**When** 用户查看 Subject Workspace 或主动刷新 DDD 设计。
+**Then** Workspace 默认展示摘要，点击可查看完整对象详情；刷新比较权威版本与 Subject 工作认知并提示受影响内容；不复制出第二份权威对象，也不直接修改正式 Domain Object。
+
 ### AC-12 外部资源授权
 **Given** Goal-chat 归属 Product，但需要读取某 Project 的资料。
 **When** 服务端构建上下文或调用工具。
@@ -258,6 +278,7 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 | 总架构协调修订 V0.1 | `406de7e2e8122adbce6f2deb1f97e16458cac399` |
 | 软件团队定义 V0.1 | `b540c52e2afc0143de701a1c89b924a78cb5f4f7` |
 | 决策登记册 V0.3（含 HCI-D24） | `13648fc2267ea59172b464dedcc4510462add9eb` |
+| Goal-chat 设计整合基线 V0.1 | `41472a0aa9511bf4267e7bf6df9f947d66b7aeac` |
 | 技术设计基线总审查报告 V0.1 | `cd461479f6c83137760408055c894bcbbaff10f9` |
 | 候选材料接收契约 V0.1 | `fad3e335565af9cfd2a8c8c6a2d8787ba75f3656` |
 | CUT Protocol Baseline V1 | `8ad09c7ef54455652bf5aab6e584f4e1d362e4e4` |
@@ -276,3 +297,4 @@ SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 
 
 - 2026-12-20：建立 Goal-chat 1.0 Alpha 汇总基线；明确独立建模，不采用旧 AI-PM Conversation 业务实现；汇总已确认领域/交互/CUT 边界并建立 12 个 Alpha 验收场景；保留尚未确认的跨 Subject 采用策略和外部依赖。
 - 2026-12-20：修订兼容性审查、总架构协调文件和决策登记册，新增 HCI-D24，明确旧 Conversation 复用建议已被 Owner 后续决定取代；关闭 Technical Lead Role Contract 的陈旧未决项；更新源文件 blob SHA。
+- 2026-12-20：补入 Chat + Subject Workspace、Subject 工作认知、DDD 摘要/详情、用户主动刷新和 Public Output 默认跨 Subject 协作边界；新增 AC-13。
