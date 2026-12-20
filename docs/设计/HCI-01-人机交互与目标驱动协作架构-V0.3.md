@@ -198,7 +198,6 @@ Derived 必须保留完整输入来源链。
 - Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
 - Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
 - Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。## 7. Cognitive Events、Snapshots 与版本采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
-
 - Message 是原始交流记录，不可变。
 - Cognitive Event 是重要认知变化的结构化记录，不是聊天记录副本。
 - 只有实质影响 Goal/Subject 的变化才需要事件，不要求每条消息产生事件。
@@ -397,8 +396,7 @@ AI Assessment 与 Human Acceptance 分开：
 - `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；- `Record Uncertainty`：记录未知及其影响，不打断；
 - `Ask User`：必须澄清后才能负责任地继续。
 当不确定性实质影响 Goal/范围/验收、权限或资源边界、人工/业务决定、重要结论/正式交付、安全或不可逆操作，或会造成重大返工时，优先询问。低影响未知项应记录或采用明确假设，不应频繁打断。
-提问要求：
-- 聚焦最重要的未知；
+提问要求：- 聚焦最重要的未知；
 - 说明 why_blocking，即不澄清会造成什么问题；
 - 简短、可回答；
 - 不重复询问上下文已有信息；
@@ -598,7 +596,6 @@ HCI-01 以软件开发协作为主要应用场景。认知模型不能只停留�
 ### 16.1 示例的地位
 
 示例是正式的设计输入和验证资产，不是装饰性说明，也不自动等同于需求或已确认决策。
-
 每个示例必须标明：
 - **来源**：User-provided、AI-authored、Observed-from-repository、Observed-from-execution 或 Derived；
 - **状态**：Candidate、Reviewed、Accepted、Rejected、Superseded；
@@ -797,8 +794,7 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 - 左侧 Chat：用户与 LLM 的交流入口，用于提问、讨论、质疑、推理和推进当前 Goal。- 右侧 Subject Workspace：持续呈现当前 Subject 的认知状态，尤其是当前讨论涉及的 DDD 对象；它不是 Chat 的附属摘要，而是独立、持续维护的认知工作界面。
 
 右侧可提供至少以下能力：
-- 浏览当前 Subject 涉及的领域对象；
-- 查看对象之间的关系、版本和必要的同步/复核状态；
+- 浏览当前 Subject 涉及的领域对象；- 查看对象之间的关系、版本和必要的同步/复核状态；
 - 主动刷新当前 DDD 设计；
 - 检查 Subject 当前形成的领域认知；
 - 查看领域模型变化可能影响的认知项，并进行纠正或复核。
@@ -997,7 +993,6 @@ Context Builder 为每一次实际 LLM Model Execution 生成独立、不可变�
 6. Manifest 的不可变性针对已经完成的执行记录；来源对象后续变化时，不修改历史 Manifest，而是由新执行引用新版本。
 
 本决策确认 Manifest 与完整 Context Package 的持久化边界，不代表已经确定具体 schema、存储策略、保留期限或实现方案。
-
 ## 25. 上下文分类、选择与预算不足处理（用户已确认）
 
 Context Builder 按当前 Model Execution 的任务需要，将候选上下文分为三类：
@@ -1059,6 +1054,9 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 - Draft 默认仅在来源 Subject 内可见，不进入其他 Subject 的常规自动发现范围。
 - 如果其他 Subject 需要提前参与未完成成果的讨论，来源 Subject 可以显式定向共享该 Draft。接收方只能看到被共享的 Draft 内容，并须明确标记其来源 Subject、Draft 状态及未完成性质；该共享不等于 Published，也不代表接收方已采纳。
 - Published 的 Public Output 才进入跨 Subject 默认自动发现范围；发现和引用仍不等于采纳。
+- Published Output 的内容发生修改后，生命周期状态仍保持 Published；修改本身不要求重新发布，也不引入额外的发布审批步骤。
+- Published Output 修改后，系统自动基于变更内容和已记录依赖执行影响分析；若相关认知或成果可能不再成立、适用性不确定或需要重新核查，则将相应依赖标记为 Review Required，并定位受影响的 Subject 与成果。
+- 保持 Published 只表示该 Output 继续处于对外发布状态，不表示其内容已验证、被认可，或修改后仍然适用于所有既有依赖。
 - 跨 Subject 引用指向 Output 本身，不绑定 Revision。来源 Subject 更新 Output 时，不创建新的 Output 版本，也不要求引用方切换引用目标。
 - Output 更新、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
 - 影响分析必须基于具体变化内容及语义依赖，不得因为存在引用关系就自动判定为 Breaking Change。
