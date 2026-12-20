@@ -1285,3 +1285,16 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - 唯一 MainConversation 是该 Goal 的权威讨论入口，不意味着其中的讨论内容自动成为已生效决策；仍须遵循用户确认及 Conversation 成果处置规则。
 
 本节确认每个 Goal 的 MainConversation 唯一性，不规定 Goal 拆分/替换后的关联模型、具体 UI、Conversation schema 或实现。
+
+
+
+### 29.12 Goal 拆分后各新 Goal 建立自己的 MainConversation（用户已确认）
+
+**决策：当一个 Goal 拆分为多个新 Goal 时，每个新 Goal 都应拥有自己的 MainConversation。** 原 Goal 的 MainConversation 保留原 Goal 的拆分讨论、决策及历史；各新 Goal 的讨论和维护则分别在其自己的唯一 MainConversation 中进行。
+
+- 每个新 Goal 分别建立一个 MainConversation，并遵循“一个 Goal 始终只有一个 MainConversation”的规则。
+- 原 Goal 的 MainConversation 不转移为任一新 Goal 的 MainConversation，也不因拆分而丢失原有讨论历史。
+- 新 Goal 的 MainConversation 应能追溯其来源 Goal 及相关拆分决策。
+- 新 Goal 之间的讨论保持分离；不得因为它们来自同一原 Goal 而合并到同一个 MainConversation。
+
+本节确认 Goal 拆分后的 MainConversation 归属原则，不规定新旧 Goal 的生命周期状态、领域对象迁移、成果继承或具体实现。
