@@ -197,8 +197,7 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 - Transient、Relevant、Cognitive、Decision、Evidence 等分类的正式定义及转换条件；
 - 原始 Message、Cognitive Event、Formation Record、Context Artifact 的保留期限；
 - 删除、匿名化、法律保留及用户撤回请求的处理；
-- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；
-- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。
+- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。
 
 本决策不改变 Human Decision / Business Approval 必须由有权的人明确作出的原则，也不授权实现或数据迁移。
 
@@ -398,7 +397,6 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 - 2026-12-20：用户确认 Goal Domain Context 只涵盖完成 Goal 相关的 Domain Object；确认 Subject Public / Private 成果边界，以及成果更新后需分析其他 Subject 的影响，并向用户报告 Breaking Change 和后续修复要求。
 
 ## 23. Conversation 最终处置、CUT 来源与 Subject 生命周期（用户已确认）
-
 | ID | 决策 | 状态 |
 |---|---|---|
 | CONV-01 | Conversation 在 Applied 或 Discarded 前保持 Active；期间 Goal 可重新讨论、修改、拆分、替换或废弃，Subject 可持续创建和调整 | User-confirmed |
@@ -461,3 +459,24 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 - Context Manifest 对发现但未加载、摘要、裁剪和失败解析的具体记录结构。
 
 本决策确认原则，不批准具体算法、schema、API 或实现。
+
+## 26. Subject Public Outputs 作为跨 Subject 默认协作接口
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| CTX-12 | 当前 Active Subject 的上下文可使用其自身 Private Cognition 与 Public Outputs，并按当前 Execution 任务相关性选择 | User-confirmed |
+| CTX-13 | 跨 Subject 默认只通过来源 Subject 的 Public Outputs 发现、读取和引用认知成果；不直接扫描或读取其 Private Cognition | User-confirmed |
+| CTX-14 | 只有 Public Output 明确要求进一步调查，或影响分析确实需要深入核查时，才进入显式跨 Subject 深入调查流程；该流程仍受权限、任务范围和来源追溯约束 | User-confirmed |
+| CTX-15 | 跨 Subject 的发现、读取、深入调查或引用均不等于当前 Subject 采纳；仍须 Explicit Adoption | User-confirmed |
+| CTX-16 | Public Output 的 Published 不等于 Goal Accepted，也不等于其他 Subject 已采纳；Goal 独立评估 | User-confirmed |
+| CTX-17 | Context Builder 可基于 Public Outputs 发现依赖、冲突和潜在影响并产生警示，但不得直接修改其他 Subject 的 Private Cognition 或代替其修复 | User-confirmed |
+
+### 26.1 尚待设计
+
+- 可供跨 Subject 使用的 Public Output 生命周期状态及 Draft 暴露规则；
+- Public Output 检索、相关性判定、版本选择和过期处理；
+- 深入调查的触发条件、请求/授权方式、最小披露范围及审计记录；
+- 深入调查结果如何以保留来源和采纳边界的方式返回当前 Subject；
+- Public Output 与上下文分类及用途角色的映射规则。
+
+本节确认跨 Subject 的默认协作接口和认知边界，不批准具体算法、schema、API 或实现。
