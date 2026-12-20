@@ -983,3 +983,17 @@ GoalChat (Aggregate Root)
 ## 修订记录补充
 
 - 2026-12-20：定义 GoalChat、MainConversation、Message 的独立领域职责、不变量、消息顺序、Subject 归属及生命周期约束。未定义 schema/API/部署方案；未修改实现仓库，未运行测试，未创建 PR。
+
+## 15. CUT 对象所有权与交接语义专项修订（2026-12-20）
+
+本节对本文早期章节中“Goal-chat 生成 CUT 草稿”“用户在 Goal-chat 确认 CUT”或“Goal-chat 提交已确认 CUT”等容易混淆对象所有权的表述作统一澄清；如与早期表述不一致，以本节及《外部系统集成边界契约 V0.1》第 5 节为准。
+
+1. **Goal-chat 不是 CUT 创建者或所有者。** Goal-chat Completed 后，用户选择最终讨论成果；Goal-chat / LLM 将其整理为认知变更候选材料及来源关系。候选材料可以包含拟议 CUT DTO 内容，但不是正式 CUT 对象，不具有 CUT ID 或 CUT 生命周期。
+2. **Cognition 定义 DTO，AI-PM 创建 CUT 对象。** Cognition 规范定义 CUT DTO 的结构和语义；AI-PM 接收候选材料后创建正式 CUT 草案，并拥有 CUT 身份、生命周期、用户确认权威记录、内容冻结与 digest 及分发调度。
+3. **用户逐条确认属于 AI-PM workflow。** Goal-chat 可以呈现或承载 Review / 确认界面，但权威确认动作和记录必须由 AI-PM 执行和保存。Goal-chat 不得将自身的用户交互记录当作 AI-PM 已确认凭据。
+4. **分发归 AI-PM。** AI-PM 向 KB、PC、ProjC 分别发起独立消费；三方各自判断。Goal-chat 不创建 CUT、不冻结内容、不分发，也不跟踪消费状态。
+5. **可靠交接的对象是候选材料。** Goal-chat → AI-PM 的幂等、重试、受理回执和恢复机制保护的是认知变更候选材料的交接；只有 AI-PM 接受材料并创建 CUT 后，才存在正式 CUT 对象身份。
+
+因此，本文早期出现的“Goal-chat 生成 CUT 草稿”应理解为“Goal-chat / LLM 整理拟议 CUT 内容材料”，不能解释为 Goal-chat 创建正式 CUT 草案对象；“用户确认 CUT”应理解为用户通过 AI-PM CUT workflow 确认正式 CUT，而不是 Goal-chat 自行记录权威确认。
+
+该修订不改变 CUT Protocol Baseline V1 的行为基线，也不声称 AI-PM CUT Intake 或 Cognition 消费端到端实现已经完成。接口 schema、认证、幂等、受理和恢复契约仍须后续设计。
