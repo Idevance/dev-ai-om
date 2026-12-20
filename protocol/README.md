@@ -13,7 +13,7 @@
 ## 详细协议记录
 
 - [CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM 将不可变且经用户确认的认知更新工作项分派给 KB、PC 和 ProjC，涵盖服务生成的请求 UUID、持久化 ACK、幂等回调和由服务发起的任务。KB 不增加第二个人工通用确认门禁；PC/ProjC 保留各自受保护的领域决策。行为基线已由负责人确认；传输绑定仍为 TBD。
-- [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.0（DEV-TASK-097）；语义基线已收敛但尚未 Owner 接受/启用；传输、身份物理绑定与 schema 仍 TBD，不代表实现可用。
+- [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.1（DEV-TASK-097/098）；语义基线及旧条款已统一，Owner 决策仍待裁决；传输、身份物理绑定与 schema 仍 TBD；未启用、不代表实现可用。
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM 后端 HTTP API 与前端消费者清单。
 - [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) — AI-PM ↔ SEM 执行消息契约。
