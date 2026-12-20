@@ -512,3 +512,24 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 影响分析的结果和后续动作应可见、可解释；不得把内部状态机或自动化行为作为用户必须猜测的黑盒。具体界面形式、影响分级算法、schema、API 和执行策略仍待设计。
 
 本节确认 Public Output 的最小状态模型与操作透明度原则，不批准具体 schema、API、算法或实现。
+
+
+## 28. Subject 边界管理与跨 Subject 分析的双重确认门槛（用户已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-09 | LLM 必须主动负责判断讨论是否仍属于当前 Subject；对独立新问题提出新建 Subject，对转向已有问题提出切换 Subject | User-confirmed |
+| SUB-10 | 新建 Subject 或切换当前 Subject 必须由用户确认；LLM 不得自行执行，也不得从沉默推断同意 | User-confirmed |
+| SUB-11 | 当前 Subject 调整期间只以轻量 Tag 提示可能受影响的其他 Subject；该提示不启动跨 Subject 深入分析 | User-confirmed |
+| SUB-12 | LLM 判断本 Subject 调整达到可整理状态后，应整理结果并请求用户确认本 Subject 调整完成；LLM 不得自行宣布完成 | User-confirmed |
+| SUB-13 | 用户确认本 Subject 调整完成后，仍须由用户明确执行【分析】才授权启动跨 Subject 影响分析；两次确认不可合并或相互推定 | User-confirmed |
+| SUB-14 | 跨 Subject 分析依据 Public Outputs 和显式成果依赖关系开展；分析不得静默修改其他 Subject 的 Private Cognition 或代替其修复 | User-confirmed |
+
+### 28.1 确认流程
+
+1. 当前 Subject 调整期间：LLM 主动维护讨论边界；只显示潜在影响 Tag，不执行跨 Subject 深入分析。
+2. 达到可整理状态：LLM 整理当前 Subject 的调整结果，请用户确认本 Subject 调整完成。
+3. 用户确认完成后：呈现明确的【分析】操作及可能涉及的 Subject。
+4. 用户明确执行【分析】：才开始跨 Subject 影响分析，并报告影响对象、依据、分类和后续建议。
+
+用户未确认本 Subject 完成时，继续当前 Subject；用户已确认完成但未执行【分析】时，不启动跨 Subject 分析。该流程确认的是交互与授权边界，不批准具体 UI、事件、schema、API、算法或实现。
