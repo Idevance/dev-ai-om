@@ -358,3 +358,41 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 21.2 修订记录
 
 - 2026-12-20：用户确认单一权威 Domain Object、Subject 持续维护完整领域工作认知、变更分类推迟到开发规划阶段；确认 Chat + Subject 双栏工作区、DDD 摘要列表/单击详情，以及用户主动刷新和认知复核方向。
+
+
+## 22. Subject Cognitive Boundary 与跨 Subject 影响分析（用户已确认方向）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-01 | Goal Domain Context 只包含完成该 Goal 有关的 Domain Object，不是整个 Domain Model，也不是第二份权威定义 | User-confirmed |
+| SUB-02 | Subject 是具有独立认知封装、对外成果接口和独立生命周期的协作单元；采用 Public / Private 类比表达认知边界 | User-confirmed direction |
+| SUB-03 | Subject Private Cognition 由 Subject 自己保留；Goal 默认消费 Public Outputs，不要求加载 Subject 全部内部讨论、推理和历史 | User-confirmed direction |
+| SUB-04 | Subject Public Outputs 是对 Goal 发布的成果接口，不限于结论；可包括结论、决策建议、约束、开放问题、依赖和 Outcome | User-confirmed direction; output taxonomy Proposed |
+| SUB-05 | Public Output 的 Published 不等于 Goal Accepted；Goal 独立进行综合、评估和验收 | User-confirmed |
+| SUB-06 | 已发布成果更新、撤回或替代时，Goal 必须重新评估 Goal Synthesis，并分析其他 Subject 是否受影响 | User-confirmed |
+| SUB-07 | 跨 Subject 影响分析应以成果级依赖为依据，区分无影响、待复核、Breaking Change、未知影响；不能无差别传播 | User-confirmed direction |
+| SUB-08 | Breaking Change 必须告知用户哪些 Subject 受影响、依据是什么、需要继续修复什么；修复由受影响 Subject 继续推进，不能静默改写认知或伪称完成 | User-confirmed |
+
+### 22.1 重要约束
+
+1. Private 不等于永远不可访问；它表示默认不作为 Goal 的常规输入。按需发现或请求时仍须保留来源、版本和采用边界。
+2. Public Outputs 是 Subject 的成果接口，不是 Goal 的共同结论。发布不等于认可、接受或验收。
+3. Subject 之间的依赖必须尽可能定位到具体 Public Output 及其版本；仅 References 不足以推断实质依赖。
+4. 成果变化触发影响分析，不代表所有引用方都受影响。必须检查具体语义依赖。
+5. Breaking Change 表示旧成果与新依赖不兼容，需要修复或重新设计；Review Required 表示需要复核，尚不能确定一定要修改。
+6. LLM 可提出修复目标、分析受影响成果并在对应 Subject 中继续推进，但不得越过 Subject 认知边界静默修改其他 Subject，也不得把未完成的修复报告为完成。
+7. 用户通知发生在当前用户发起的交互内，遵守 User-Initiated Interaction 原则，不授权后台主动 outreach。
+
+### 22.2 尚待设计
+
+- Public Output 的正式类型、字段、身份与版本模型；
+- Draft / Published / Updated / Withdrawn / Superseded 状态转换和发布规则；
+- Output 依赖关系的完整类型、方向、版本绑定及循环依赖处理；
+- 直接/间接影响传播、确定性判定、未知影响处理和复核关闭条件；
+- Breaking Change 如何转化为 Subject 内部修复工作、WorkPackage / Development Task，以及修复阻塞和完成判定；
+- Goal Synthesis 在多个受影响 Subject 分批修复期间的状态表达；
+- 用户通知的具体呈现与优先级策略。
+
+### 22.3 修订记录
+
+- 2026-12-20：用户确认 Goal Domain Context 只涵盖完成 Goal 相关的 Domain Object；确认 Subject Public / Private 成果边界，以及成果更新后需分析其他 Subject 的影响，并向用户报告 Breaking Change 和后续修复要求。
