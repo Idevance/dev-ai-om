@@ -177,6 +177,7 @@ Execution 内部可以按需采用顺序步骤、并行专业分析或工具调�
 - 一个 Execution 最多追加一条最终团队回复 Message。
 - 最终回复由 Team Lead 组织，Message.Author 使用 Team；可保留参与角色等必要来源元数据，但不为每个角色分别追加消息。
 - 最终回复归属于 Execution 的 SourceSubjectId，而不是回复完成时的 Current Subject。
+- 即使 Source Subject 在执行期间已不再是 Current Subject，或已被标记为 Inactive，仍可追加该 Execution 的最终回复；这是完成已接受交互的结果，不是向该 Subject 接受新的用户输入。前提是 GoalChat 仍为 Active，且该 Execution 未被取消。
 - 最终回复通过 ExecutionId 和 SourceUserMessageId 与触发它的用户消息建立明确因果关系。
 - 最终回复使用 MainConversation 的权威追加顺序分配 Sequence。
 - 最终回复追加成功与 Execution 标记 Completed 必须形成一个一致的领域结果，避免出现回复已写入但 Execution 仍显示未完成，或同一 Execution 重复追加两条回复。
@@ -217,9 +218,9 @@ Execution 采用最小状态集合：
 - Running → Completed
 - Running → Failed
 - Running → Cancelled
-- Failed → Running（用户或系统策略明确发起恢复/重试）
+- Failed → Running（用户或系统策略明确发起恢复/重试，且满足下述重试窗口）
 
-Completed 和 Cancelled 是终态；不得重新打开。Failed 可在固定上下文下重试。
+Completed 和 Cancelled 是终态；不得重新打开。Failed 表示本轮没有成功交付回复，但允许在受限条件下恢复同一个 Execution。
 
 ### 7.1 失败处理
 
@@ -238,7 +239,15 @@ Completed 和 Cancelled 是终态；不得重新打开。Failed 可在固定上�
 - 取消确认后，不得再追加该 Execution 的最终团队回复。
 - 已完成的 Execution 不接受取消。
 
-### 7.3 同一 Subject 的执行并发
+### 7.3 Failed 重试窗口
+
+- Failed 是一次处理尝试失败后的可见状态；同一 Execution 的恢复仍沿用原 SourceUserMessageId、SourceSubjectId 和历史边界，不创建第二个 Execution。
+- 只有在同一 Subject 尚未接受后续用户消息时，才允许将该 Failed Execution 恢复为 Running。
+- 一旦该 Subject 接受了后续用户消息，之前的 Failed Execution 不再允许恢复；用户如仍需要处理原问题，应在当前讨论中重新提出，形成新的用户 Message 和新的 Execution。
+- 因此，Failed 结束该 Subject 对新输入的阻塞；是否重试必须在接受下一条用户消息之前决定。系统不得在后续消息已被接受后，悄悄恢复旧 Execution 并造成回复交错。
+
+### 7.4 同一 Subject 的执行并发
+### 7.4 同一 Subject 的执行并发
 
 沿用消息追加与 Subject 可见性契约 V0.1 的简化约束：
 
@@ -248,6 +257,17 @@ Completed 和 Cancelled 是终态；不得重新打开。Failed 可在固定上�
 - 不引入同一 Subject 的消息排队、并发回复排序或多轮交错协调机制。
 
 此约束是 V0.1 的有意简化；未来若真实使用场景证明需要更高并发，再单独设计。
+
+### 7.5 GoalChat 终止与未完成 Execution
+
+GoalChat 进入终态与 Execution 执行必须有明确的先后和写入栅栏：
+
+- GoalChat 转为 Completed 前，必须不存在 Queued 或 Running 的 Execution。Failed、Completed、Cancelled 均视为已停止执行；用户可以在处理失败后决定是否继续讨论或完成 GoalChat。
+- GoalChat 转为 Cancelled 时，所有 Queued Execution 必须取消；所有 Running Execution 必须收到取消请求。
+- GoalChat 一旦进入 Completed 或 Cancelled，服务端必须拒绝所有尚未完成 Execution 的最终回复追加、工具结果写入 MainConversation 或其他新的讨论消息。
+- 正在运行的模型/工具调用应尽力停止。若外部副作用已发生或无法确认是否发生，执行记录必须如实保留并按工具副作用规则核验；GoalChat 终态不能被解释为外部副作用已撤销。
+- 取消请求的异步收敛可以晚于 GoalChat 状态转换，但任何迟到的 Worker 都不能越过终态写入栅栏。Execution 在停止确认后转为 Cancelled；不得在终态后追加最终团队回复。
+- GoalChat Completed 不自动取消已完成或 Failed 的 Execution，也不改变它们的历史状态；它只允许在没有 Queued / Running Execution 时发生。
 
 ## 8. 与 Goal-chat 其他领域行为的边界
 
