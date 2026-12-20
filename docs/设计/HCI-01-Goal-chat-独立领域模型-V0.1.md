@@ -39,7 +39,7 @@ GoalChat 是聚合根，负责维护一次持续讨论的身份、归属、生�
 - OwnerScope：讨论归属，取值为 Product 或 Project。
 - OwnerId：对应外部 Product 或 Project 的稳定身份引用。
 - Status：Active / Completed / Cancelled。
-- CurrentSubjectId：当前讨论焦点，必须引用本 GoalChat 中一个 Active Subject。
+- CurrentSubjectId：当前讨论焦点，必须引用本 GoalChat 中一个 Active Subject。GoalChat 开始接收讨论消息前，必须已有至少一个初始 Root Subject；其名称和描述由 LLM 根据用户自然语言逐步整理，不要求用户填写。
 
 OwnerScope 表达“这次讨论主要属于哪里”，不表达讨论涉及哪些 Project，也不授予对其他 Project 资源的访问权。
 
@@ -204,7 +204,7 @@ GoalChat 负责保证以下不变量：
 5. 根 Subject 无父节点和 ForkMessageId；派生 Subject 的父节点和 ForkMessageId 必须同时存在且有效。
 6. Subject lineage 不允许循环。
 7. ForkMessageId 必须处于 Parent 的可见历史中，并有可靠顺序依据。
-8. CurrentSubjectId 必须引用本 GoalChat 的 Active Subject。
+8. GoalChat 接收讨论消息时至少有一个 Active Subject；CurrentSubjectId 必须引用本 GoalChat 的 Active Subject。
 9. GoalChat 进入 Completed 或 Cancelled 后，不再接受新的讨论消息或 Subject / Goal 编辑；历史仍可读取。
 10. 终止状态不能通过重新打开原 GoalChat 撤销；继续讨论应创建新 GoalChat。
 
