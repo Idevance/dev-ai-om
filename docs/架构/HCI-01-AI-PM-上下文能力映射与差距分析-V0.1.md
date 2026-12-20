@@ -184,6 +184,14 @@ HCI 处置：这些语义与 Context Manifest、Evidence Provenance 和历史可
 - Snapshot 与 Run/Result 身份可靠关联；
 - 记录 builder/policy version、truncation 和 omission metadata。
 
+## 6.1 Context Manifest 执行粒度 — 用户已确认
+
+Context Manifest 以每一次实际 AI Model Execution 为基本单位。一个用户消息可以触发多个模型调用，每次调用均拥有独立、不可变的 Manifest。
+
+不可变的是该次执行实际使用的上下文事实、精确来源版本和输入选择记录；不要求将所有外部对象正文重复复制到 Manifest。需要结合保留策略保存足以审计或必要复现的输入材料。
+
+不同 Execution 可以在构建层复用缓存或相同上下文片段，但不能因此合并其 Manifest。父子/因果关系、消息级分组、共享上下文片段的身份与失效策略仍待设计。
+
 ## 7. Clarification / Discovery 复用
 
 当前 AI-PM Discovery 路径已存在专用访谈上下文投影和结构化问题机制。HCI 应复用已有的：
