@@ -520,3 +520,16 @@ HCI-01 V0.3 和决策登记册记录了此前讨论形成的架构决策，其�
 - 发布或部署。
 
 **最终原则：用户自然表达，软件团队主动思考；LLM 负责理解、分析、组织和建议，用户掌握重要决定与正式授权。**
+
+
+## 15. Subject Workspace interaction clarification (Owner-confirmed direction, 2026-12-20)
+
+The earlier §11 exclusion of UI visual/page layout does not exclude the already confirmed high-level interaction structure. The Goal-chat 1.0 Alpha interaction direction includes a two-region workspace:
+
+- Left / primary Chat area: natural-language discussion with the unified LLM software team.
+- Right Subject Workspace: persistent view of the current Subject's working cognition and relevant Domain Objects.
+- Domain Objects are shown as summaries by default; selecting an object opens its full details.
+- Subject does not own Domain Objects. Their authoritative definitions remain in the owning domain; Subject maintains working cognition needed for the current discussion, not a second authority.
+- The user may explicitly refresh the current DDD design. Refresh compares the authoritative object version with Subject working cognition, updates the working cognition and identifies affected items for review. Refresh is not a formal Domain Change and does not authorize mutation of the authoritative object.
+
+This clarification defines interaction responsibility and authority only. Detailed visual styling, responsive layout, component specification, physical persistence, schema, API and synchronization algorithms remain outside this document's scope and require their own bounded design if needed. This section supersedes any interpretation of §11 that would remove the confirmed Chat + Subject Workspace interaction model from the Alpha baseline.
