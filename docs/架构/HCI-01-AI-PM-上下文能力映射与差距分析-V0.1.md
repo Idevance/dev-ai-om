@@ -192,6 +192,24 @@ Context Manifest 以每一次实际 AI Model Execution 为基本单位。一个�
 
 不同 Execution 可以在构建层复用缓存或相同上下文片段，但不能因此合并其 Manifest。父子/因果关系、消息级分组、共享上下文片段的身份与失效策略仍待设计。
 
+### 6.3 Manifest 内容与持久化边界 — 用户已确认
+
+采用 **Immutable Execution Context Manifest + Immutable Context Artifacts + Verifiable Final Payload**。Manifest 是每次 Model Execution 的不可变上下文清单，不是完整上下文正文的重复副本。
+
+Manifest 至少记录：
+- Execution / Execution Group identity 与执行时间；
+- Conversation、Goal/Goal Revision、Subject/Subject Revision 和任务范围；
+- 实际解析的上下文项身份；
+- 来源身份、精确版本/revision、可用时的 content hash 和定位信息；
+- Selected、Included in Final Payload、Referenced、Excluded、Truncated、Failed to Resolve 等处理状态及原因；
+- Context Builder、组装策略/policy 版本、预算、排序、truncation/omission accounting；
+- 最终模型输入 payload hash 和精确组装记录；
+- 解释该次输入必要的模型/prompt 版本及执行参数（不包含敏感凭据）。
+
+Context Artifact 独立保存必要的实际内容快照，或指向可恢复的不可变版本。Manifest 引用 Artifact；二者职责不同。Hash 不能恢复内容，因此无法保证外部来源长期可访问时，应按数据分类和保留策略保存快照。普通内部对象优先引用其不可变版本，不要求每次复制全部正文。
+
+最终 payload 原文是否持久化，由数据分类、隐私、安全和保留策略决定；至少保存 hash 与精确组装记录。审计可验证是基本要求，完整执行复现是有条件能力。现有 Analysis Run `context_snapshot` 可作为实现先例，但不能据此假定所有 AI execution path 已具备上述完整能力；需进一步核对各路径是否能输出最终 payload hash、Artifact 保留和组装记录。
+
 ## 6.2 Execution Group 与 Execution Graph — 用户已确认
 
 HCI 执行组织采用 **Interaction → Execution Group → Execution Graph → Per-Execution Manifest**：
