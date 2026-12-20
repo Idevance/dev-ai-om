@@ -131,7 +131,7 @@ CONDITIONAL 的含义是：领域/技术设计基线可作为后续接口规格�
 - AI-PM 分别向 KB、PC、ProjC 调度消费；三方各自判断。
 - Goal-chat 不创建或拥有 CUT，不持有 CUT ID / 状态副本，不冻结、不分发，也不追踪消费结果。
 
-**仍未解决：** Goal-chat → AI-PM 候选材料 Intake Contract 的身份认证、DTO 映射、幂等、受理回执和不确定结果恢复；AI-PM CUT Intake 与 Cognition 消费端到端实现也未被本轮验证。此前“AI-PM Intake 不可用时的待投递材料”仅属于候选材料可靠交接机制，不属于 CUT 生命周期。
+**后续状态：**《HCI-01 Goal-chat → AI-PM 认知变更候选材料接收契约 V0.1》已建立领域 / 集成语义，明确 Handoff Identity、候选材料、来源、受理回执与幂等恢复原则。仍未解决的是 wire-level 身份认证、精确 DTO / schema、传输绑定、错误响应、超时 / 重试参数及 conformance tests；AI-PM CUT Intake 与 Cognition 消费端到端实现也未被本轮验证。该候选材料接收契约仍为 PROPOSED，不代表 API 已存在或实现已就绪。
 
 ### 3.9 独立建模与旧 Conversation 实现
 
