@@ -120,18 +120,18 @@ CONDITIONAL 的含义是：领域/技术设计基线可作为后续接口规格�
 
 ### 3.8 CUT / Cognition 集成
 
-**判定：PASS（修订后）**
+**判定：概念职责边界已修订对齐；Intake Contract OPEN**
 
 与 CUT Protocol Baseline V1 对照：
 
-- Cognition 规范定义 CUT DTO 结构与语义；LLM 负责生成符合 DTO 的草稿内容。
-- 用户逐条确认每条 CUT；用户编辑后的内容必须重新经过必要审阅和确认。
-- AI-PM 拥有 CUT 身份、确认记录、冻结与 digest、分发跟踪和跨服务请求关联。
-- 每个用户确认的 CUT 由 AI-PM 独立分发给 KB、PC、ProjC；三方各自判断，不存在全局接受/拒绝投票或跨服务回滚。
-- Goal-chat 不直接分发，不维护 CUT 消费状态副本，也不追踪三方消费结果。
-- Goal-chat Completed 是正式交接的必要前提，但不意味着必须产生 CUT。
+- Goal-chat Completed 后，用户选择最终讨论成果；Goal-chat / LLM 整理认知变更候选材料及来源关系。候选材料可包含拟议 CUT DTO 内容，但不是正式 CUT 对象。
+- Cognition 规范定义 CUT DTO 结构与语义。
+- AI-PM 接收候选材料后创建并拥有正式 CUT，负责 CUT 生命周期、用户逐条 Review / 确认的权威记录、冻结与 digest、分发调度和跨服务请求关联。
+- 用户确认界面可以由 Goal-chat 呈现，但权威确认动作和记录必须属于 AI-PM CUT workflow。
+- AI-PM 分别向 KB、PC、ProjC 调度消费；三方各自判断。
+- Goal-chat 不创建或拥有 CUT，不持有 CUT ID / 状态副本，不冻结、不分发，也不追踪消费结果。
 
-**本轮修订：**明确 AI-PM Intake 不可用时的待投递材料属于 Goal-chat → AI-PM 集成适配层的可靠性交付机制。它不是 GoalChat / CUT 生命周期状态；不得创建 CUT 身份、冻结内容或跟踪 Cognition 消费结果。交接重试使用同一稳定身份和完全相同内容，并以 AI-PM 受理凭据作为成功证据。
+**仍未解决：** Goal-chat → AI-PM 候选材料 Intake Contract 的身份认证、DTO 映射、幂等、受理回执和不确定结果恢复；AI-PM CUT Intake 与 Cognition 消费端到端实现也未被本轮验证。此前“AI-PM Intake 不可用时的待投递材料”仅属于候选材料可靠交接机制，不属于 CUT 生命周期。
 
 ### 3.9 独立建模与旧 Conversation 实现
 
