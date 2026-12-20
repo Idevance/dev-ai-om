@@ -8,7 +8,7 @@
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner; coordinating role: Team Lead
 - Execution Links: Read-only inspection of `Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`; protocol draft `IVP-AI-PM-CANDIDATE-INTAKE-001` registered in `Idevance/dev-ai-om`; no implementation branch or PR
-- Result Directory: `result/DEV-TASK-094/` — populate only if durable investigation artifacts are produced
+- Result Directory: [result/DEV-TASK-094/](../../../result/DEV-TASK-094/README.md) — closeout report and evidence index archived
 - Related Requirements / Work Items / Milestones / WorkPackages: HCI-01 Goal-chat 1.0 Alpha; no additional ID inferred
 - Source baseline: `Idevance/ai-pm@main` HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c`; central design/protocol baselines and source blob SHAs are pinned in the closeout report
 
