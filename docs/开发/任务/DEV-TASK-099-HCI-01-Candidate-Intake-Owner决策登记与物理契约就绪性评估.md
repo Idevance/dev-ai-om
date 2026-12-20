@@ -2,7 +2,7 @@
 
 - **Task ID:** DEV-TASK-099
 - **类型:** DESIGN + DOCUMENTATION + REVIEW
-- **Status:** In Progress
+- **Status:** Completed · AI-approved with conditions under explicit Owner delegation
 - **Authorization:** Authorized（bounded Owner-decision capture, protocol semantic update and documentation only）
 - **Last Updated:** 2026-12-21
 - **Execution Links:** `Idevance/dev-ai-om` main；本 Task 文档与 `result/DEV-TASK-099/`；无实现分支/PR
@@ -54,21 +54,29 @@ Owner 在 2026-12-21 明确回复“授权”，授权 Team Lead 按 DEV-TASK-09
 
 ## 7. 验收条件
 
-- [ ] Owner 决策授权来源和范围准确记录。
-- [ ] D-01、D-02、D-03、D-04、D-06、C-01、SEL-01 均有明确决策及条件。
-- [ ] 未把条件性决策误写为技术能力已实现或证据已满足。
-- [ ] Candidate Intake Protocol 与决策记录一致。
-- [ ] Product scope fail-closed 保留。
-- [ ] CUT 与 Candidate Handoff/Receipt 权威边界不变。
-- [ ] Task Register、状态看板、协议注册表和目录一致。
-- [ ] 未发生实现、测试执行、凭据访问、API/schema/config 变更、PR/merge/release/deployment。
+- [x] Owner 决策授权来源和范围准确记录。
+- [x] D-01、D-02、D-03、D-04、D-06、C-01、SEL-01 均有明确决策及条件。
+- [x] 未把条件性决策误写为技术能力已实现或证据已满足。
+- [x] Candidate Intake Protocol 与决策记录一致（Draft 0.2.2；§14/§16.11/§17 对账）。
+- [x] Product scope fail-closed 保留。
+- [x] CUT 与 Candidate Handoff/Receipt 权威边界不变。
+- [x] Task Register、状态看板、协议注册表和目录一致。
+- [x] 未发生实现、测试执行、凭据访问、API/schema/config 变更、PR/merge/release/deployment。
 
 ## 8. 状态日志
 
 | 日期 | 状态变化 | 原因 | Actor |
 |---|---|---|---|
 | 2026-12-21 | Proposed → In Progress | Owner 明确授权按 DEV-TASK-098 推荐方案登记决策。 | Owner / Team Lead |
+| 2026-12-21 | In Progress → Completed | D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 决策登记；协议 Draft 0.2.2 与治理索引更新并回读核验。 | Team Lead under explicit Owner delegation |
 
-## 9. 当前结论
+## 9. 完成结论
 
-本 Task 的决策登记完成后可关闭为 **Completed · AI-approved with conditions under explicit Owner delegation**。协议语义可标记为 Owner-accepted；但身份技术证据、Product 授权能力、TTL/撤销线性化和物理契约仍是独立门禁。**本 Task 不构成实现授权。**
+- **Completed · AI-approved with conditions under explicit Owner delegation**。
+- Candidate Intake Protocol Draft 0.2.2 已记录 Owner-accepted semantic baseline with conditions。
+- 决策证据：[Owner 决策记录与物理契约就绪性评估](../../../result/DEV-TASK-099/Candidate-Intake-Owner决策记录与物理契约就绪性评估-2026-12-21.md)。
+- 协议与治理索引已更新；Task 验收条件 8/8 完成。
+- 身份技术证据、Product 授权能力、TTL/撤销线性化和物理契约仍是独立门禁。
+- 未进行实现、测试执行、凭据访问、runtime probe、API/schema/config 变更、PR/merge/release/deployment。
+- 审查来源为同一设计控制会话内一致性审查，不是独立 reviewer review。
+- **本 Task 不构成实现授权。**
