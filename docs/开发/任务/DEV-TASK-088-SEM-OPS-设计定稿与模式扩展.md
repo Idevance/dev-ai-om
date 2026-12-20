@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-088`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: DESIGN + DOCUMENTATION（设计定稿，无运行时代码）
-- Status: **提议中（Proposed）——待 Owner 激活**
+- Status: **已激活（In Progress）——Owner 2026-12-20 会话激活；执行方=控制会话（DESIGN 型任务，职责面内）**
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-13（读面）/ D-14（SDK）/ **D-15（写面，方向已批准）** @ `Idevance/sem` `8f2b6cd`；中央协议 `IVP-SEM-OPS-001` v0.1.0 @ dev-ai-om `b84e3f2f`
