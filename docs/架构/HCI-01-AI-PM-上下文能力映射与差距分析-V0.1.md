@@ -2,7 +2,7 @@
 
 - 日期：2026-12-20
 - 状态：**Read-only source inspection；architecture mapping proposal；待 Owner 讨论**
-- 上级设计：[HCI-01 人机交互与目标驱动协作架构 V0.3](HCI-01-人机交互与目标驱动协作架构-V0.3.md)
+- 上级设计：[HCI-01 人机交互与目标驱动协作架构 V0.3](../设计/HCI-01-人机交互与目标驱动协作架构-V0.3.md)
 - 实现仓库：`Idevance/ai-pm`
 - 固定源码基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`
 - 中央仓库基线：`Idevance/dev-ai-om@2e3697ca9e760da035cfeea7227b6daf684aaeb3`
