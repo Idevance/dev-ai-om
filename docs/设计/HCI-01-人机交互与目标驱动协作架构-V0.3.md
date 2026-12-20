@@ -1039,38 +1039,51 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 
 ### 26.1 尚待设计
 
-- 哪些 Public Output 状态可供跨 Subject Context Builder 使用，以及 Draft 是否可在显式引用下暴露；
-- Public Output 的检索、相关性判定、版本选择与过期处理；
+- Public Output 生效状态与跨 Subject 可见性的具体实现；
+- 尚未生效内容的定向预览共享权限、接收范围和撤销机制；
+- Public Output 检索、相关性判定和失效引用处理；
 - 何种情形构成需要深入调查的充分条件、请求/授权方式和审计记录；
 - 深入调查时可访问的 Private Cognition 范围、最小披露原则及结果如何返回当前 Subject；
 - Public Output 与 Necessary / Relevant / Discoverable、Required Input / Constraint / Evidence / Warning 等上下文分类和角色的映射规则。
 
 本节确认跨 Subject 的默认认知边界与协作接口，不批准具体算法、schema、API 或实现。
 
-## 27. Public Output 不采用 Revision / 独立版本管理（用户已确认）
+## 27. Public Output 的简化状态与透明影响处理（用户已确认）
 
-**决策：Public Output 不建立 Revision，也不需要独立版本管理。每个 Output 保持稳定身份，其当前内容可以更新；变更历史通过所属 Conversation 的历史和必要通知追溯。**
+**核心决策：Public Output 只保留两个状态：生效（Effective）与失效（Ineffective）。** 不再使用 Published、Withdrawn、Superseded 等多个生命周期状态，也不引入 Revision 或独立版本管理。
 
-- Draft 默认仅在来源 Subject 内可见，不进入其他 Subject 的常规自动发现范围。
-- 如果其他 Subject 需要提前参与未完成成果的讨论，来源 Subject 可以显式定向共享该 Draft。接收方只能看到被共享的 Draft 内容，并须明确标记其来源 Subject、Draft 状态及未完成性质；该共享不等于 Published，也不代表接收方已采纳。
-- Published 的 Public Output 才进入跨 Subject 默认自动发现范围；发现和引用仍不等于采纳。
-- Published Output 的内容发生修改后，生命周期状态仍保持 Published；修改本身不要求重新发布，也不引入额外的发布审批步骤。
-- Published Output 修改后，系统自动基于变更内容和已记录依赖执行影响分析；若相关认知或成果可能不再成立、适用性不确定或需要重新核查，则将相应依赖标记为 Review Required，并定位受影响的 Subject 与成果。
-- 保持 Published 只表示该 Output 继续处于对外发布状态，不表示其内容已验证、被认可，或修改后仍然适用于所有既有依赖。
-- 跨 Subject 引用指向 Output 本身，不绑定 Revision。来源 Subject 更新 Output 时，不创建新的 Output 版本，也不要求引用方切换引用目标。
-- Output 更新、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
-- 影响分析必须基于具体变化内容及语义依赖，不得因为存在引用关系就自动判定为 Breaking Change。
-- 影响结果沿用既有分类：无实质影响、Review Required、Breaking Change、Unknown Impact。需要复核时定位受影响 Subject 和具体依赖；确认不兼容时明确指出需要修复的成果。
-- 来源变化不得静默改写引用方的认知。引用方需通过自己的复核和认知更新流程处理。
-- Output 的历史变化通过所属 Conversation 的历史和必要通知追溯；不为 Public Output 单独建立版本库或版本历史机制。
+| ID | 决策 | 状态 |
+|---|---|---|
+| CTX-18 | 生效的 Public Output 默认可被其他 Subject 发现和引用；发现或引用不等于采纳、认可或 Goal Accepted | User-confirmed |
+| CTX-19 | Public Output 不建立 Revision，也不采用独立版本管理；引用指向稳定的 Output 身份，内容可持续更新 | User-confirmed |
+| CTX-20 | Public Output 更新或生效状态改变时，系统检查依赖该 Output 的其他 Subject，判断其认知和成果是否仍适用 | User-confirmed |
+| CTX-21 | 影响结果按实际语义影响区分无实质影响、Review Required、Breaking Change、Unknown Impact；不得仅因存在引用就自动认定为 Breaking Change | User-confirmed |
+| CTX-22 | Public Output 的历史变化通过所属 Conversation 的历史和必要通知追溯，不另建 Output 版本历史 | User-confirmed |
+| CTX-23 | 尚未对外生效的工作内容默认仅在来源 Subject 内可见；如需提前让其他 Subject 参与，可显式定向共享，并清楚说明其尚未生效；共享不等于正式生效或接收方采纳 | User-confirmed |
+| CTX-24 | 生效的 Public Output 修改内容后仍保持生效，不要求重新发布或额外审批；系统自动检查依赖并在适用性可能变化或不确定时标记 Review Required | User-confirmed |
+| CTX-25 | Public Output 只允许在生效与失效之间切换；不再区分 Published、Withdrawn、Superseded 等多个生命周期状态 | User-confirmed |
+| CTX-26 | 失效的 Public Output 不再作为当前有效成果被其他 Subject 自动发现；既有引用保留并参与影响检查，历史仍可追溯；失效不等于删除 | User-confirmed |
+| CTX-27 | 状态切换和内容修改的影响必须向用户透明说明：会改变什么、影响哪些 Subject、系统将采取什么动作，以及系统不会自动修改或修复什么 | User-confirmed |
 
-### 27.1 尚待设计
+### 27.1 简化状态与行为规则
 
-- Public Output 稳定身份与可变内容的具体数据模型；
-- Draft、Published、Withdrawn、Superseded 等生命周期状态及其转换规则；
-- Draft 的定向共享权限、接收范围和通知机制；
-- Output 变更事件和 Conversation 历史之间的关联及追溯方式；
-- Output 依赖图的关系类型、直接/间接影响分析及循环依赖处理；
-- Review Required 与 Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
+1. **生效（Effective）**：Output 对外可见，其他 Subject 可以发现和引用；这不表示其他 Subject 已采纳，也不表示 Goal 已接受。
+2. **失效（Ineffective）**：Output 不再作为当前有效成果对外自动发现，但保留 Output 本身、历史引用和 Conversation 追溯关系；不删除既有引用。
+3. **内容修改**：生效 Output 修改后仍保持生效，不需要重新发布；系统检查依赖影响。
+4. **状态切换**：用户可在生效与失效之间切换。失效后可以再次生效；重新生效仍须检查既有依赖和适用性。
+5. **尚未生效的工作内容**：默认属于来源 Subject 的内部工作内容，不作为对外生效的 Public Output。若需要提前共享，只向指定 Subject 定向提供，并明确标注“尚未生效/预览”；这是可见性安排，不增加第三种 Output 生命周期状态。
+6. **影响检查**：按实际语义判断 No Material Impact、Review Required、Breaking Change 或 Unknown Impact。引用存在本身不代表发生 Breaking Change。
+7. **认知边界**：系统不得自动改写其他 Subject 的 Private Cognition，不得替其完成修复，也不得把未完成的修复报告为完成。
 
-本节确认不建立 Revision / 独立版本管理以及变更影响检查原则，不批准具体 schema、API、算法或实现。
+### 27.2 操作透明度（用户已确认）
+
+用户执行“生效 / 失效”切换或修改 Output 时，系统不得只改变状态而隐藏后果。应以用户可理解的方式说明：
+
+- **会改变什么**：例如该 Output 是否继续作为当前有效成果供其他 Subject 发现。
+- **会影响谁**：列出实际依赖该 Output 的 Subject，并说明依赖关系和影响依据。
+- **系统准备做什么**：例如执行影响分析、提示相关 Subject 复核、标记 Review Required，或报告 Breaking Change。
+- **系统不会做什么**：不会静默修改其他 Subject 的认知，不会自动替受影响 Subject 修复，也不会把“已提示/待复核”说成“已修复”。
+
+影响分析的结果和后续动作应可见、可解释；不得把内部状态机或自动化行为作为用户必须猜测的黑盒。具体界面形式、影响分级算法、schema、API 和执行策略仍待设计。
+
+本节确认 Public Output 的最小状态模型与操作透明度原则，不批准具体 schema、API、算法或实现。
