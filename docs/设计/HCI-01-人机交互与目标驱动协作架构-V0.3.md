@@ -1257,3 +1257,18 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - **授权边界不变**：点击【分析】只授权对本次变更开展跨 Subject 影响分析；不授权自动切换 Subject、修改 Private Cognition、自动 Fix 或工程执行。整体报告和逐项确认规则继续适用。
 
 本节确认分析 Conversation 的创建时机、变更粒度和上下文边界，不批准具体 UI、Conversation schema、事件、API、上下文装配算法或实现。
+
+
+
+### 29.10 MainConversation 与 Goal 的关系及 Goal 变更入口（用户已确认）
+
+**决策：MainConversation 专门用于讨论、定义和维护所属 Goal；Subject Conversation 与 Change Analysis Conversation 则承担各自独立的具体工作职责，均归属于同一个 Goal。**
+
+- **MainConversation**：围绕 Goal 本身开展讨论，包括 Goal 的提出、定义、目标、范围、约束，以及 Goal 的调整、拆分、替换或废弃；也负责讨论各 Subject 与整体 Goal 方向之间的关系。
+- **Subject Conversation**：围绕某个 Subject 的具体领域问题展开工作，形成和调整该 Subject 的认知及 Public Outputs。
+- **Change Analysis Conversation**：针对一次已确认完成的 Subject 变更开展专用跨 Subject 影响分析；一次分析可涉及多个受影响 Subject，但上下文只围绕该次变更及必要依赖构建。
+- **共同归属**：上述 Conversation 类型均归属于同一个 Goal，不因启动 Subject 讨论或变更分析而自动创建新的 Goal。
+- **Goal 变更必须回到 MainConversation**：如果 Subject Conversation 或 Change Analysis Conversation 中发现 Goal 的目标、范围、约束或整体方向可能需要改变，应将发现作为议题带回 MainConversation，与用户讨论；不得在这些专用 Conversation 中直接修改 Goal。
+- **授权边界**：在 MainConversation 中讨论 Goal 变化，也不意味着 LLM 可自行应用变更；Goal 的正式调整仍遵循既定用户确认与 Conversation 成果处置规则。
+
+本节确认 Conversation 职责分工、共同 Goal 归属及 Goal 变更入口，不批准具体 UI、Conversation schema、事件、API 或实现。
