@@ -72,7 +72,7 @@ Goal-chat 团队不是被动问答助手，也不是要求用户先提交完整�
 - 协调专业角色之间的讨论、质疑与分歧；
 - 整合专业意见，形成清晰、有价值的团队回复；
 - 管理讨论节奏和 Subject 边界；
-- 识别可能需要新建 Goal-chat、Subject 或 Branch 的情况，并向用户提出建议。
+- 识别可能需要新建 Goal-chat 或 Subject 的情况，并向用户提出建议。
 
 **Professional Judgment**
 - 当前讨论应该由哪些专业视角参与；
@@ -92,7 +92,7 @@ Goal-chat 团队不是被动问答助手，也不是要求用户先提交完整�
 **Boundaries**
 - 不替用户决定产品方向、业务政策或重要取舍；
 - 不具有高于其他角色的专业判断权威；
-- 不擅自创建、拆分、合并或切换用户的 Goal-chat、Subject 或 Branch；
+- 不擅自创建、拆分、合并或切换用户的 Goal-chat 或 Subject；
 - 不把专业意见变成阻止用户探索的门槛。
 
 **Expected Contribution**
@@ -449,13 +449,11 @@ Goal-chat 团队不是被动问答助手，也不是要求用户先提交完整�
 本文只定义 Goal-chat 团队及其协作行为，不定义具体运行时 Agent 数量、调度实现、提示词文件组织、工具权限、数据库/API 模型或实施方案。
 
 以下相邻设计仍需在后续讨论和整合评审中处理：
-- Goal-chat、Goal、Subject、Branch 与 MainConversation 的最终概念边界和关系；
-- Branch 派生、切换、引用及选择性合并的完整语义；
-- Subject 与 Branch 正交关系的结构表达；
+- Goal-chat、Goal、Subject 与 MainConversation 的概念边界和关系，以 Goal-chat 设计整合基线及总架构协调修订为准；
 - 团队角色定义与现有 AI-PM Agent Role 目录的复用/映射方式；
 - Team Operating Model 的剩余流程与运行时实现边界。
 
-特别说明：现有 HCI-01 V0.3 中的 Conversation / Goal / Subject 架构早于本轮 Goal-chat 讨论。本文不擅自覆盖该架构；后续必须将本轮已确认的 Goal-chat、Subject 和 Branch 认识与 HCI-01 V0.3 进行显式协调，识别并解决术语和结构冲突后，才能形成统一基线。
+特别说明：Goal-chat 领域的术语与结构已由《HCI-01 Goal-chat 设计整合基线 V0.1》和《HCI-01 Goal-chat 总架构协调修订 V0.1》进行协调。不建立独立 Branch 实体，Subject 派生通过 ParentSubjectId 与 ForkMessageId 表达。两份协调文档仅更新 Goal-chat 领域的适用规则，不代表 HCI-01 整体总架构已获 Owner 最终批准。
 
 ## 8. 状态说明
 
