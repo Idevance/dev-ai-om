@@ -1,0 +1,138 @@
+# HCI-01 决策登记册 V0.3
+
+- 日期：2026-12-20
+- 状态：**Working decision register；包含用户已确认原则与待裁决提案**
+- 上级设计：[HCI-01 人机交互与目标驱动协作架构 V0.3](HCI-01-人机交互与目标驱动协作架构-V0.3.md)
+- 关联上下文分析：[AI-PM 上下文能力映射与差距分析 V0.1](../架构/HCI-01-AI-PM-上下文能力映射与差距分析-V0.1.md)
+- 讨论来源：《改进人机交互方式》及 (1)、(2)、(3) 连续讨论串。
+
+本登记册区分 **User-confirmed**、**Proposed** 和 **Open**。用户确认某项方向不等于已经批准其物理实现、API、数据库或实施任务。
+
+## 1. 用户已确认的架构决策
+
+| ID | 决策 | 关键约束 | 状态 |
+|---|---|---|---|
+| HCI-D01 | Equal Collaborators | 人与 AI 认知/协作平等；最终授权权属于人 | User-confirmed |
+| HCI-D02 | User-Initiated Interaction | AI 不得主动 outreach；仅在用户发起的当前交互内主动协作 | User-confirmed |
+| HCI-D03 | Capability Request & Authorization | AI 可请求能力；请求不等于授权；人可 grant/deny/narrow/revoke | User-confirmed |
+| HCI-D04 | PC/ProjC/KB ordinary read boundary | 当前执行上下文已有权限时，不需要额外 HCI per-read prompt；不产生新权限 | User-confirmed |
+| HCI-D05 | Separate capability taxonomy | read、test、shell、write、commit、PR、merge 分离授权 | User-confirmed |
+| HCI-D06 | Goal-Centric Multi-Subject Architecture | Conversation → Goal → Multiple Subjects → Deliberation → Goal Assessment | User-confirmed |
+| HCI-D07 | Multiple Goals per Conversation | 一个 Conversation 可有多个独立 Goal | User-confirmed |
+| HCI-D08 | New Goal default | 明显不同的新想法默认新建 Goal；Goal Expansion 需用户确认 | User-confirmed |
+| HCI-D09 | Goal owns scope | Goal 管理范围、成果和验收；Subject 服务于 Goal | User-confirmed |
+| HCI-D10 | Dynamic Subject lifecycle | Subject 可创建、拆分、合并、暂停、恢复、废弃、重新审议 | User-confirmed |
+| HCI-D11 | Preserve-and-Derive split | 拆分保留原 Subject 并创建派生 Subject | User-confirmed |
+| HCI-D12 | Preserve-and-Integrate merge | 合并保留原 Subject 并创建整合 Subject | User-confirmed |
+| HCI-D13 | Independent Perspectives + Shared Deliberation | User Perspective、AI Perspective、Shared Deliberation State | User-confirmed |
+| HCI-D14 | LLM-maintained cognition | LLM 自动维护，用户可纠正；不要求每条消息产生事件或逐项审批 | User-confirmed |
+| HCI-D15 | Orthogonal cognition dimensions | Provenance、Epistemic Status、Endorsement 分开 | User-confirmed |
+| HCI-D16 | Automatic Discovery, Explicit Adoption | 自动发现跨 Subject 相关信息；明确采用后才进入当前认知空间 | User-confirmed |
+| HCI-D17 | Goal Synthesis & Assessment | Subject Outcomes、Goal Synthesis、Goal Assessment 分层 | User-confirmed |
+| HCI-D18 | Assessment ≠ Acceptance | 普通探索 Goal 可 AI 标记 Achieved；正式项目成果需人工验收 | User-confirmed |
+| HCI-D19 | Preserve completed history | Goal 完成保留历史；重新打开不覆盖原完成记录 | User-confirmed |
+| HCI-D20 | Evidence separation | Evidence 独立对象；Verification、Provenance、Endorsement 分开；Claim 显式关联 Evidence | User-confirmed |
+| HCI-D21 | Adaptive Argument Structuring | 重要性驱动结构化；LLM 维护 Argument Graph；不强制每条消息形式化 | User-confirmed |
+| HCI-D22 | Clarification direction | 区分必须澄清与可暂时假设/记录不确定性；避免每次不确定都打断用户 | User-confirmed direction |
+| HCI-D23 | Reuse existing AI-PM mechanisms | 优先复用 Discovery / Context Builder / Context Items / execution snapshots；不重复造同类系统 | User-confirmed direction |
+
+## 2. 重要不变量
+
+1. **认知变化不等于自动决策变化。** A change in knowledge does not silently change an established conclusion. It creates a review obligation, not an automatic decision.
+2. **共享引用，不共享所有权。** Subject/Goal 可引用其他认知项，但保留来源、版本和归属；使用方形成自己的解释。
+3. **分歧可持续存在。** 不因追求表面一致而删除用户或 AI 的独立立场。
+4. **AI 推断不等于事实。** AI suggestion 不等于 Human Decision。
+5. **沉默不是认可或授权。**
+6. **焦点切换不改变生命周期。** Active Focus 是导航状态。
+7. **证据失效只触发检查。** 不自动证明结论错误。
+8. **Assessment 不等于 Human Acceptance。**
+9. **UI confirmation 不等于后端授权。** 授权必须由可信后端/执行层在使用时验证。
+10. **设计归档不等于设计批准或实施授权。**
+
+## 3. Temporal & Version Model — TM 裁决状态
+
+以下五项已形成推荐设计，但在此前对话中，用户尚未逐项明确确认其完整规范化语义。因此保留为 Proposed，不能标为 User-confirmed。
+
+| ID | 建议 | 当前状态 | 尚需确认的重点 |
+|---|---|---|---|
+| TM-01 | Event Sourcing：Cognitive Events append-only，不覆盖历史 | Proposed | 事件不可变边界、纠错事件与补偿事件的表达 |
+| TM-02 | Bitemporal：区分 Valid Time 与 Recorded Time | Proposed | 不同认知项的有效时间区间、未知有效时间、时间精度 |
+| TM-03 | Item Version、Subject Revision、Goal Revision 分层 | Proposed | 修订粒度、聚合边界和并发冲突处理 |
+| TM-04 | Assessment/Synthesis 固定引用其评估/综合的精确版本 | Proposed | 是否还固定 Evidence version、Context Manifest 和 policy version |
+| TM-05 | 变化触发依赖检查和 Review Required，不自动覆盖既有结论/决定 | Proposed | 依赖传播范围、循环依赖、重新审议优先级与关闭条件 |
+
+补充技术约束建议：
+- Recorded Time 由可信服务端生成，LLM 不得伪造。
+- 事件顺序不能只依赖时间戳；需要每个聚合的可靠 sequence / expected revision 或等价并发控制。
+- Snapshot 可重建，必须标记已应用的事件序列/修订。
+- 用户修订历史观点与外部事实变化是不同事件。
+- Evidence invalidation 不自动证明 Conclusion 错误。
+
+## 4. Context Orchestration — CM 提案状态
+
+AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提案，待用户进一步讨论确认：
+
+| ID | 提案 | 状态 |
+|---|---|---|
+| CM-01 | 保留 Context Anchor / Context Items 既有语义，不将其改造成 Subject cognition | Proposed |
+| CM-02 | HCI Orchestration 组合 L1–L5，不创建平行 Context Store | Proposed |
+| CM-03 | Context Manifest 固定每次 AI execution 实际输入，历史结果不随当前上下文变化 | Proposed |
+| CM-04 | Cognitive Snapshot 与 per-execution Context Manifest 分离 | Proposed |
+| CM-05 | Active Focus 是导航状态，不是 Goal/Subject lifecycle | Proposed |
+| CM-06 | 自动发现跨 Subject 信息，但明确采用并记录来源版本 | User-confirmed principle; implementation semantics Proposed |
+| CM-07 | 来源变化触发 Review Required，不自动覆盖使用方认知 | User-confirmed principle |
+| CM-08 | 复用 Discovery 问答执行机制；HCI 提供通用询问策略 | User-confirmed direction |
+
+## 5. Clarification & Inquiry — 策略边界
+
+已确认的方向：
+- 不是每个未知都要问用户；
+- 能安全继续时可采用明确的暂定假设；
+- 非阻塞不确定性可以记录；
+- 影响目标、权限、重要结论或正式交付的未知需要澄清；
+- 复用 AI-PM 已有 Discovery / Interview question execution mechanism；
+- 不创建第二套通用 Question/Answer 系统。
+
+待进一步精化：
+- 不同风险/影响等级的判定标准；
+- 哪些不确定性必须阻塞，哪些允许继续；
+- 问题数量、重复抑制和 defer/decline 的通用行为；
+- HCI policy 与各业务 Discovery workflow 的接口边界。
+
+## 6. AI-PM 复用与缺口摘要
+
+| 领域 | 已核实存在的基础 | HCI 尚需补足/核验 |
+|---|---|---|
+| Conversation | Message、router、history | Goal/Subject-aware message selection |
+| Context Anchor | Conversation-level Project/Repository locator | 不能替代 Context Manifest |
+| Context Items | 对象级引用、版本/hash、生命周期 | cross-Subject adoption/dependency |
+| Discovery Context Builder | Discovery 专用只读 prompt projection、预算与 omission | 通用 Goal/Subject orchestrator |
+| Analysis Snapshot | Analysis Run 的 context_snapshot | 覆盖所有 AI execution paths 的 manifest audit |
+| Task RunContract | Task/Run 级 GoalSnapshot、scope、criteria、policy | 不等同于 HCI Conversation Goal |
+| Frontend Context UX | 历史执行上下文保留要求 | Goal/Subject Active Focus 和 cognition views |
+| Cognition service | 当前旧 S2/S3 注入路径已退役，源码指向独立 cognition service | 需核实当前接口与真实供给路径 |
+
+## 7. 来源与讨论归档说明
+
+本版本整合以下连续讨论串中的实质决策和设计演进：
+1. 《改进人机交互方式》
+2. 《改进人机交互方式 (1)》
+3. 《改进人机交互方式 (2)》
+4. 《改进人机交互方式 (3)》
+
+讨论内容已按架构主题归并，而不是逐条复制聊天记录。具体用户确认与待裁决边界以本登记册表格为准；若后续对话修改决策，应追加版本和决策历史，不覆盖既有决定。
+
+AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次是定向只读源码核对，不是完整实现审计。
+
+## 8. 尚未授权事项
+
+- 尚未批准 HCI-01 正式架构基线。
+- 尚未批准任何数据库 Schema / migration。
+- 尚未批准任何 API / protocol wire contract。
+- 尚未批准新增服务、表、Context Store 或权限系统。
+- 尚未授权代码实现、测试执行、写文件、commit 到实现仓库、PR、merge、发布或部署。
+- 本仓库文档提交遵守 dev-ai-om 仅 main 工作流；提交本身不提升文档状态。
+
+## 9. 修订记录
+
+- 2026-12-20：从四个连续讨论串提取并整合 HCI-D01…D23；记录 TM 和 CM 的确认状态；关联 AI-PM Context Mapping 只读分析。状态为 Working register，非最终批准。
