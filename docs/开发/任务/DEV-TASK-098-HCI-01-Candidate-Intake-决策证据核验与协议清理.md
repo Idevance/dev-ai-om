@@ -55,14 +55,14 @@ This Task does not make Owner decisions on the Owner's behalf and does not claim
 ## 6. Acceptance criteria
 
 - [x] No contradictory legacy TBD text remains where §16 has already established semantics.
-- [ ] Protocol status consistently says Draft / Owner acceptance pending / not activated / not implementation-ready.
-- [ ] Current AI-PM source HEAD and relevant source blob SHAs are recorded; DEV-TASK-095 evidence is either confirmed or explicitly superseded.
-- [ ] Implemented facts, design recommendations, assumptions and unknowns are clearly separated.
-- [ ] D-01/D-03/D-04/D-06 and Product/selection trust decisions each have evidence, recommendation, alternatives and consequences.
-- [ ] No numeric TTL, issuer readiness, eligibility rule or invalidation authority is silently promoted to Owner decision.
-- [ ] Candidate Handoff receipt and CUT lifecycle remain strictly separate.
-- [ ] Protocol registry, catalog, task record and result archive agree on version and status.
-- [ ] No implementation, credential, runtime, test, API/schema, PR/merge/release/deployment action occurs.
+- [x] Protocol status consistently says Draft / Owner acceptance pending / not activated / not implementation-ready.
+- [x] Current AI-PM source HEAD and relevant source blob SHAs are recorded; DEV-TASK-095 evidence is either confirmed or explicitly superseded.
+- [x] Implemented facts, design recommendations, assumptions and unknowns are clearly separated.
+- [x] D-01/D-03/D-04/D-06 and Product/selection trust decisions each have evidence, recommendation, alternatives and consequences.
+- [x] No numeric TTL, issuer readiness, eligibility rule or invalidation authority is silently promoted to Owner decision.
+- [x] Candidate Handoff receipt and CUT lifecycle remain strictly separate.
+- [x] Protocol registry, catalog, task record and result archive agree on version and status.
+- [x] No implementation, credential, runtime, test, API/schema, PR/merge/release/deployment action occurs.
 
 ## 7. Review and completion policy
 
