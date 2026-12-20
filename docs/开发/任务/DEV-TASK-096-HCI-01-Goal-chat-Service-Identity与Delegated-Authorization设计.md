@@ -75,7 +75,7 @@ The design must preserve HCI-01's independent Goal-chat domain model. Existing s
 
 - [x] Service/workload identity is distinct from human principal; conditional LMMS service-JWT reuse and a dedicated AI-PM audience are recommended without globally opening service REST access.
 - [x] AI-PM is recommended as resource-side delegation grant authority; human authorization ceremony is defined semantically and retained as an Owner decision.
-- [x] Delegation is bound to tenant, OwnerScope kind/id, Goal-chat identity, delegating human and Candidate Handoff operation only.
+- [x] Delegation is a one-time grant bound to tenant, OwnerScope kind/id, Goal-chat identity, delegating human, one handoff_id, its content fingerprint and Candidate Handoff operation only.
 - [x] Finite expiry, revocation, membership/authority loss and workload disablement invalidation semantics are defined; exact expiry and physical concurrency remain deferred.
 - [x] Product and Project eligibility are treated separately; recommended owning-Team active-human predicate is marked for Owner confirmation; unsupported scope remains fail-closed.
 - [x] AI-PM per-handoff workload, grant, scope, operation and current human eligibility validation sequence is defined.
