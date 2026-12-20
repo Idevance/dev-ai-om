@@ -9,6 +9,9 @@
 
 ## 相关权威记录
 
+- [HCI-01 AI-PM 上下文能力映射与差距分析 V0.1](HCI-01-AI-PM-上下文能力映射与差距分析-V0.1.md) — 基于固定 AI-PM 源码提交的定向只读检查，区分 Context Anchor、Context Items、Discovery Context Builder、Analysis Run Snapshot 与 Task RunContract，并映射到 HCI L1–L5；不是完整实现审计。
+- [HCI-01 人机交互与目标驱动协作架构 V0.3](../设计/HCI-01-人机交互与目标驱动协作架构-V0.3.md) — HCI-01 的 Proposed 总体设计入口。
+
 - [执行边界：SEM、Runner、Harness 与 MCP](../认知/执行-边界-SEM-运行器-执行框架-MCP.md)
 - [AI-PM SEM 架构迁移评审](../治理/评审/AI-PM-SEM-架构-迁移-评审-2026-12-16.md) — 对历史 SEM 架构进行对账，并处置协议冲突。
 - [DEV-DECISION-008 — 多任务并行执行](../开发/决策/DEV-决策-008-多-任务-并行-执行.md)
