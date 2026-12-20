@@ -751,11 +751,6 @@ Goal-chat 自己定义领域模型、消息模型、Subject 上下文、生命�
 ## 修订记录补充
 
 - 2026-12-20：产品负责人明确确认 Goal-chat 独立建模，不采用 AI-PM 之前的 Conversation 实现。修订此前“独立容器 + 复用旧 Chat Runtime”的建议，明确 Goal-chat 独立定义领域、消息、上下文和交互执行契约；保留与 AI-PM / Cognition 的显式集成边界。未修改实现仓库，未运行测试，未创建 PR。
-## 修订记录补充
-
-- 2026-12-20：根据产品负责人倾向重新创建 Goal-chat 容器的意见，补充专用领域容器方向。推荐独立 GoalChat 聚合和 MainConversation 身份，保留 Project Conversation 原语义；复用通用聊天运行能力；消息持久化复用与否待事务、授权、顺序及兼容性评估。未修改实现仓库，未运行测试，未创建 PR。
-
-
 ## 14. GoalChat / MainConversation / Message 独立领域模型 V0.1（2026-12-20）
 
 ### 14.1 设计目标与范围
