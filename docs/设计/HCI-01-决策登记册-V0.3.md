@@ -441,3 +441,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 - 具体 schema、索引、存储、权限与访问审计机制。
 
 本决策不批准具体 API、数据库 schema、迁移或实现。
+
+## 25. 上下文分类、选择与预算不足处理
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| CTX-06 | Context Builder 将候选上下文区分为 Necessary Context、Relevant Context、Discoverable Context | User-confirmed |
+| CTX-07 | Necessary Context 是完成当前任务所必需的信息，必须纳入执行上下文；无法完整加载时不得静默裁剪 | User-confirmed |
+| CTX-08 | Relevant Context 按相关性、重要性和可用预算选择、排序；摘要或省略须保留选择及转换记录 | User-confirmed |
+| CTX-09 | Discoverable Context 可以发现和提示，但发现不等于自动加载或采用；跨 Subject 内容仍须遵守 Explicit Adoption | User-confirmed |
+| CTX-10 | 上下文选择优先保证正确性、关键约束和认知边界，再优化 Token 成本；重要否定结论、未解决分歧、Review Required 和 Breaking Change 不得静默丢弃 | User-confirmed |
+| CTX-11 | 必要上下文无法完整加载时必须显式报告，并按影响选择记录不确定性、带明确假设继续、请求澄清或暂停受影响步骤 | User-confirmed |
+
+### 25.1 尚待设计
+
+- Necessary / Relevant / Discoverable 的具体判定规则和冲突处理；
+- Relevant Context 的相关性排序、摘要、裁剪和 Token 预算分配算法；
+- 必要上下文部分不可用时，任务级 Blocked 状态及恢复条件；
+- Context Manifest 对发现但未加载、摘要、裁剪和失败解析的具体记录结构。
+
+本决策确认原则，不批准具体算法、schema、API 或实现。
