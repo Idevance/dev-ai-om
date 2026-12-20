@@ -22,7 +22,7 @@
 | 协议 ID | 边界 | 中心详细记录 | 当前状态 |
 |---|---|---|---|
 | IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
-| IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.1.0；语义候选已登记，传输/身份/schema TBD；无实现可用性声明 |
+| IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.2.0（DEV-TASK-097）；语义基线已收敛，Owner acceptance pending；传输/身份物理绑定/schema TBD；未启用、无实现可用性声明 |
 | IVP-AI-PM-MCP-001 | 外部 Harness/Agent ↔ ai-pm 内嵌 `/mcp` | [内嵌 MCP 通信边界](../IVP-AI-PM-MCP-001.md) | 草稿 V0.1（OD-10，DEV-决策-014 D14-6）；通道矩阵/26 工具权限表/错误模型/生命周期按 ai-pm `ccd0fba8` 实读登记；通道③ `team_credential` 为 designed/pending（设计已确认、实现未授权）；未决问题 Q-1…Q-14（含 TBD-D2：`pm_discovery_submit_proposal` 描述要求 DOCUMENT_WRITE 但无执行点，待裁决）；未经评审，不得据其 TBD 或示例臆造线路行为 |
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [平台–SEM 执行消息协议](../IVP-SEM-PLATFORM-001.md) | 草稿；待双方审查 |
 | IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner 注册与身份](../IVP-SEM-RUNNER-IDENTITY-001.md) | 草稿；SEM 服务端已实现/验证（`949bbc8`）；Runner 客户端待完成；一致性验证及负责人事项完成前，不得冻结线路契约 |
