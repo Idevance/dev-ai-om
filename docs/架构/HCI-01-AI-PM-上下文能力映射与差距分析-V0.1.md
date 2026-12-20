@@ -77,7 +77,7 @@ HCI 处置：这是 L5 外部对象引用的重要基础。它不是 HCI Subject
 当前文件中可直接确认：
 - `InterviewContextBuilder` 是注入式 port。
 - 上下文是特定 tenant/project/session/interview kind 的只读投影。
-- 提示词分节和顺序由实现定义，当前源码注释列出 11 个 section：
+- 提示词分节和顺序由实现定义，当前源码注释声称 11 个 section，但 SECTION_ORDER 常量列出 9 个稳定 section keys：
   - `role_boundary`
   - `security_boundary`
   - `project_profile`
