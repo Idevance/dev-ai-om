@@ -563,3 +563,18 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 | SUB-23 | 无论接受推荐还是指定其他 Subject，切换进入目标 Subject 前均须单独确认；一次确认不授权后续切换，也不授权自动执行 Fix | User-confirmed |
 
 该决策确认 LLM 的建议责任和用户的选择权，不批准具体优先级算法、UI、schema、API 或实现。
+
+
+## 30. 待处理 Subject 的上下文恢复与 Fix 讨论（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-24 | 用户确认切换进入待处理 Subject 后，LLM 必须先恢复该 Subject 的工作上下文，再讨论修复；不得直接修改或执行 | User-confirmed |
+| SUB-25 | 恢复上下文时说明原目标与问题范围、本次跨 Subject 变化及影响来源，以及需要重新检查的结论、假设或 Public Outputs | User-confirmed |
+| SUB-26 | LLM 在恢复上下文并定位影响后提出具体 Fix 目标，与用户继续讨论；Fix 建议不构成修改或执行授权 | User-confirmed |
+
+处理顺序：恢复工作上下文 → 解释本次影响 → 定位待复核成果 → 提出 Fix 目标 → 与用户讨论。任何认知修改或工程执行仍须遵守相应授权边界。本决策不批准具体 UI、schema、API 或实现。
+
+### 30.1 修订记录
+
+- 2026-12-20：用户确认进入待处理 Subject 后，先恢复其工作上下文并解释影响，再定位需要重新检查的内容、提出 Fix 目标；不自动修改或执行。
