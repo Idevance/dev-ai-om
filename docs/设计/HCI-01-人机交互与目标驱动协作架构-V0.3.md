@@ -197,8 +197,7 @@ Derived 必须保留完整输入来源链。
 - Provisional Conclusion：可由用户或 AI 提出，保留证据和论证，可挑战、修订或推翻。
 - Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
 - Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
-- Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。
-## 7. Cognitive Events、Snapshots 与版本
+- Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。## 7. Cognitive Events、Snapshots 与版本
 
 采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
 
@@ -397,8 +396,7 @@ AI Assessment 与 Human Acceptance 分开：
 复用 AI-PM 已有的 Discovery / Interview 问题执行机制；HCI 定义跨 Goal、Subject 和一般协作的统一决策语义，不另建竞争性的 Question/Answer 子系统。
 
 四种结果：- `Proceed`：信息足够，继续；
-- `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；
-- `Record Uncertainty`：记录未知及其影响，不打断；
+- `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；- `Record Uncertainty`：记录未知及其影响，不打断；
 - `Ask User`：必须澄清后才能负责任地继续。
 
 当不确定性实质影响 Goal/范围/验收、权限或资源边界、人工/业务决定、重要结论/正式交付、安全或不可逆操作，或会造成重大返工时，优先询问。低影响未知项应记录或采用明确假设，不应频繁打断。
@@ -597,7 +595,6 @@ LLM 应在讨论进行过程中持续识别有实质价值的认知变化，并�
 - **方法变化**：测试方法、调查范围、验证能力或测量方式发生实质变化；
 - **时间敏感性**：认知项本身具有时效性，达到其明确设定的复核时间或有效期。
 触发条件只表示旧结论需要复核，不表示旧结论已经错误，也不自动撤销旧结论。系统应定位受影响的认知项及其依赖关系，标记 Review Required，并根据当前 Goal、任务紧迫性和影响程度安排复核。未完成复核前，Context Builder 必须同时呈现旧结论的适用范围与复核状态，不得将其无条件应用于变化后的条件。
-
 对具有时效性的认知项，可定义有效期或复核周期；不得将统一的固定期限机械应用于所有认知项。
 
 ## 16. 软件开发场景示例库与设计/测试追溯（新增原则，已确认方向）
@@ -798,7 +795,6 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 - 新增、修改或删除 Domain Object；
 - 修改对象之间的关系、业务规则或其他领域定义；
 - 或者无需修改领域模型，只需调整代码实现、测试或其他工程资产。
-
 因此，讨论中形成新的领域认知不等于权威领域对象已经发生变化；讨论成果也不必然要求 Domain Model 发生 CRUD 变更。正式领域变更仍须遵循相应的授权、评审和执行边界。
 
 ### 19.4 讨论工作区 UI：Chat + Subject
@@ -997,7 +993,6 @@ Conversation 历史记录不可被后续讨论改写；这不限制未来新 Con
 Subject 和 Public Outputs 不建立独立版本库。Subject 维护当前有效的内部认知和对外成果；其变化通过所属 Conversation 的历史记录及必要的变更通知追溯。该原则不取消正式 PC / ProjC / KB 对象自身既有的版本、修订或变更记录机制。
 
 本节不定义 CUT 的内部算法、事务模型或具体接口，也不构成实现授权。
-
 ## 24. Context Manifest 持久化边界（用户已确认）
 
 Context Builder 为每一次实际 LLM Model Execution 生成独立、不可变的 Context Manifest。Manifest 记录该次执行实际使用的上下文选择与来源关系，但不要求持久化完整 Context Package 正文。
@@ -1066,3 +1061,25 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 - Public Output 与 Necessary / Relevant / Discoverable、Required Input / Constraint / Evidence / Warning 等上下文分类和角色的映射规则。
 
 本节确认跨 Subject 的默认认知边界与协作接口，不批准具体算法、schema、API 或实现。
+
+## 27. Published Public Output 的 Revision 引用与变更影响检查（用户已确认）
+
+**决策：其他 Subject 可以自动发现和引用已 Published 的 Public Output；每次引用必须固定到该 Output 的具体 Revision。来源 Output 后续发生变化时，系统检查依赖该 Revision 的其他 Subject，并按实际影响决定是否需要 Review Required 或 Breaking Change。**
+
+- 跨 Subject 默认发现范围是来源 Subject 已 Published 的 Public Outputs；发现和引用不代表当前 Subject 已采纳。
+- 引用必须绑定精确 Output Revision，不能只引用一个会随来源更新而改变指向的动态 Output 标识。
+- 来源 Output 发布新 Revision、撤回或被 Superseded 时，系统根据已记录的 Output 依赖定位引用方，检查其既有认知和成果是否仍然适用。
+- 影响分析必须基于具体语义依赖和变化内容，不得因为存在引用关系就自动判定为 Breaking Change。
+- 影响结果至少沿用既有分类：无实质影响、Review Required、Breaking Change、Unknown Impact。需要复核时定位受影响 Subject 和具体依赖；确认不兼容时明确指出需要修复的成果。
+- 来源变化不得静默改变引用方固定的历史 Revision，也不得自动改写引用方的认知。引用方需通过自己的复核和认知更新流程处理。
+- 历史 Revision 应可用于解释引用当时的依据；当前有效性与历史可追溯性必须区分。
+
+### 27.1 尚待设计
+
+- Public Output Revision 的身份、内容完整性和不可变性规则；
+- 发布新 Revision 时，旧 Revision 的 Published / Superseded 语义及历史可见性；
+- Withdrawn、Superseded、Archived 等状态下，历史引用如何呈现和继续使用；
+- Output 依赖图的关系类型、直接/间接影响分析及循环依赖处理；
+- Review Required 与 Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
+
+本节确认 Revision 固定引用与变更后影响检查原则，不批准具体 schema、API、算法或实现。
