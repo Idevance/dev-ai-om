@@ -60,16 +60,16 @@ This Task resolves semantic ambiguity only. It does not claim that the protocol 
 ## 6. Acceptance criteria
 
 - [x] All authority and ownership boundaries are explicit and consistent with HCI-01 and CUT Protocol V1.
-- [ ] Goal-chat completion, selection and handoff eligibility are unambiguous.
-- [ ] Workload identity and one-time grant semantics incorporate DEV-TASK-096 without claiming unverified LMMS issuer/audience readiness.
-- [ ] Grant binds exactly one handoff and its immutable content fingerprint; replay and altered-content behavior are defined.
-- [ ] Product and Project scopes remain separate; unresolved identity/eligibility fails closed.
-- [ ] Durable receipt and idempotency behavior distinguish not-submitted, unknown outcome and accepted.
-- [ ] Receipt acceptance is clearly separated from CUT draft creation, user confirmation, freeze and dispatch.
-- [ ] Selection-evidence trust boundary and its limitation are explicit.
-- [ ] No transport/schema/JWT/database/API details are frozen or guessed.
-- [ ] Residual Owner decisions and implementation prerequisites are recorded.
-- [ ] Design review records its actual provenance and does not claim independent review.
+- [x] Goal-chat completion, selection and handoff eligibility are unambiguous.
+- [x] Workload identity and one-time grant semantics incorporate DEV-TASK-096 without claiming unverified LMMS issuer/audience readiness.
+- [x] Grant binds exactly one handoff and its immutable content fingerprint; replay and altered-content behavior are defined.
+- [x] Product and Project scopes remain separate; unresolved identity/eligibility fails closed.
+- [x] Durable receipt and idempotency behavior distinguish not-submitted, unknown outcome and accepted.
+- [x] Receipt acceptance is clearly separated from CUT draft creation, user confirmation, freeze and dispatch.
+- [x] Selection-evidence trust boundary and its limitation are explicit.
+- [x] No transport/schema/JWT/database/API details are frozen or guessed.
+- [x] Residual Owner decisions and implementation prerequisites are recorded.
+- [x] Design review records its actual provenance and does not claim independent review.
 
 ## 7. Dependencies and residual conditions
 
