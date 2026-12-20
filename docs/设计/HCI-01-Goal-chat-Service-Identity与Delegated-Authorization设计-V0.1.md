@@ -179,6 +179,8 @@ Audit 不得把 service 错标为 human actor。授权记录不得存储 human a
 
 Grant 只授权 Goal-chat 提交 handoff payload。它不赋予 AI-PM 持续读取 Goal-chat database、private Subject history、sibling Subjects、attachments 或 external repositories 的权利。来源引用仍只是 provenance。
 
+**Selection evidence trust boundary：** AI-PM 不读取 Goal-chat 私有消息库来重新判断用户是否选择了每一项材料；在本 Alpha 模型中，AI-PM 通过已认证 workload identity 信任 Goal-chat runtime 按自身权威选择记录生成 handoff，并对提交包做结构/来源/授权范围校验。因而 Goal-chat runtime 被攻陷时，攻击者可能在该 grant 的单一 Goal-chat/OwnerScope 范围内伪造选择材料。通过窄 scope、有限 expiry、撤销、双主体审计和服务端材料校验限制影响。若 Owner 要求 AI-PM 独立证明每次用户选择，必须另立签名选择凭据设计；不能暗中把它假定为现有能力。
+
 ## 8. Alternatives considered
 
 | Option | Assessment | Disposition |
