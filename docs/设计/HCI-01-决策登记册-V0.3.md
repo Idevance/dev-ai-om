@@ -670,3 +670,21 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 34.2 修订记录
 
 - 2026-12-20：用户确认潜在影响 Tag 不显示影响程度；正式影响分类仅在用户授权并完成跨 Subject 分析后呈现。
+
+
+## 35. 潜在影响 Tag 在当前 Subject 讨论界面持续可见（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-43 | 当前 Subject 存在有效潜在影响 Tag 时，在当前 Subject 讨论界面持续显示 | User-confirmed |
+| SUB-44 | Tag 持续显示不打断讨论，不自动触发跨 Subject 分析、Subject 切换或 Fix | User-confirmed |
+
+### 35.1 呈现边界
+
+- 用户无需进入 Subject 列表或其他页面才能发现当前 Subject 的有效潜在影响 Tag。
+- Tag 失效后不再显示。
+- 本决策不规定具体 UI 布局、位置、样式或实现。
+
+### 35.2 修订记录
+
+- 2026-12-20：用户确认当前 Subject 讨论界面持续显示有效潜在影响 Tag，且不打断讨论。
