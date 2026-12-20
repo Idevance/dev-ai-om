@@ -801,3 +801,24 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 40.2 修订记录
 
 - 2026-12-20：用户确认 Goal 拆分后每个新 Goal 分别建立自己的 MainConversation；原 Goal 的 MainConversation 保留拆分决策及历史。
+
+
+
+## 41. Goal 被替换时新 Goal 建立自己的 MainConversation（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-64 | 一个 Goal 被新的 Goal 替换时，新 Goal 建立自己的 MainConversation，并遵循每个 Goal 唯一 MainConversation 的规则 | User-confirmed |
+| SUB-65 | 原 Goal 的 MainConversation 保留替换讨论、决策及历史，不转移为新 Goal 的 MainConversation | User-confirmed |
+| SUB-66 | 新旧 Goal 之间应记录并可追溯替代关系及相关决策 | User-confirmed |
+| SUB-67 | Goal 替代关系不意味着新 Goal 自动继承原 Goal 的全部讨论、成果或领域对象；继承与迁移规则另行讨论 | User-confirmed |
+
+### 41.1 行为边界
+
+- 新 Goal 的 MainConversation 负责新 Goal 后续的讨论与维护。
+- 原 Goal 的 MainConversation 保留原 Goal 的历史及替换决策。
+- 本节不定义 Goal 状态迁移、成果继承、领域对象迁移或具体实现。
+
+### 41.2 修订记录
+
+- 2026-12-20：用户确认 Goal 被替换时，新 Goal 建立自己的 MainConversation；原 Goal 保留 MainConversation 和历史，并记录新旧 Goal 的替代关系。
