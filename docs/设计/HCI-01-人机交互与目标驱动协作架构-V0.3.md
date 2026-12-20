@@ -325,6 +325,19 @@ Context Manifest 内部记录：
 
 上下文选择不等于权限授权。外部资源读取继续遵守现有后端权限、租户、项目和对象可见性策略。
 
+### 10.1 Context Manifest 的执行粒度（已确认）
+
+Context Manifest 以**每一次实际 AI Model Execution** 为基本单位，而不是以用户消息、Conversation、Goal 或 Subject 为唯一单位。
+
+- 一条用户消息可以触发多个 AI Model Execution；每次实际模型调用均有独立 Manifest。
+- Manifest 固定该次执行实际使用的上下文输入、来源版本、排除/截断情况及构建策略版本。
+- 不可变的是该次执行的上下文事实与引用关系；不要求每次都复制全部外部对象正文。
+- 为支持历史审计和必要的复现，Manifest 必须保留精确对象版本/hash，并按保留策略保存足以重建或检查实际模型输入的材料。
+- 后续模型调用不得静默修改先前 Execution 的 Manifest。
+
+多个 Execution 之间的父子关系、共享上下文的物理复用方式，以及共享时如何保证各自 Manifest 完整，仍为 Open design questions；不得因共享缓存或输入片段而合并不同 Execution 的历史记录。
+
+
 ## 11. Goal Synthesis & Assessment
 
 三层：
