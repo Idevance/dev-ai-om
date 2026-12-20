@@ -277,3 +277,200 @@ CUT / Cognition 方向与 Goal-chat 设计兼容，但 CUT 传输绑定和 Cogni
 
 - 2026-12-20：读取 AI-PM master 代码基线、Conversation 相关迁移与服务、Context Item、Envelope、Chat Context、CUT Protocol V1、Cognition 独立重构架构基线及 Cognition README；形成只读兼容性审查结论。未触碰实现仓库。
 - 2026-12-20：根据 Owner 对 Conversation 复用策略的进一步明确，修订结论为“Goal-chat 与 Subject 分别评估；合用则复用，不合用才独立创建”；不再预设两者必须采用同一存储结构。
+
+
+## 11. Goal-chat 与 Subject 的 Conversation 适配性评估（2026-12-20 补充）
+
+本节是对第 1、5、6、7 节的证据化细化。审查仍为只读；没有修改 AI-PM 实现。AI-PM 代码按 `master` 当前默认分支核验，并通过 `fetch_commit(master)` 确认其 HEAD 为 `82529535f1356e0e9e5e7954f738a1336a89ca5c`。以下将代码事实（Observed）与架构推论（Inference）及推荐（Recommendation）分开。
+
+### 11.1 Goal-chat / MainConversation 适配性
+
+#### 11.1.1 现有模型事实（Observed）
+
+1. **Conversation 是强 Project 作用域。**
+   - `ai.conversation` 的 `tenant_id`、`project_id`、`principal_id` 均为 NOT NULL；状态 CHECK 仅允许 `active / archived`。
+   - `create_conversation` 必须接收 tenant、project、principal；创建后按这三个归属字段读取。
+   - `list_conversations`、内部 `fetch_conversation`、`append_message`、`list_messages` 均以 tenant + project + principal + conversation 作为访问边界。
+   - REST 路由固定为 `/v1/pm/projects/{project_id}/conversations`；创建、列表、追加、消息读取均先执行 `require_project_visible`。
+   - 现有 API 没有 Project-less Conversation 或跨 Project Conversation 的表达方式。
+
+2. **Conversation 是 Principal 私有，而非天然团队共享。**
+   - 查询与写入均检查 `principal_id`，跨属主按 404 隐藏。
+   - 这与单一用户通过统一界面和 LLM 软件团队讨论并不冲突；但不能据此推导出其他人类成员可访问同一 Goal-chat。
+   - 目前没有在 Conversation 这一层看到可用于 Goal-chat 的显式 participant / grant / share 关系。
+
+3. **Context Anchor 同样是 Project 语义。**
+   - `ContextAnchor` 的白名单仅有 `project_id`、`project_name`、`repository_name`、`default_branch`、`repository_role`。
+   - 锚点中的 project_id 必须与 Conversation.project_id 一致；仓库名和分支还会校验属于该 Project。
+   - 注释明确将其定义为线程级 Project / Repository 定位快照，而不是独立的讨论归属或领域对象。
+
+4. **模型上下文构建依赖单一 Project。**
+   - `conversation_reply` 的待回复记录携带 tenant_id、project_id、principal_id 和 context_anchor。
+   - `build_chat_context` 通过 tenant_id + project_id 读取项目画像、项目记录，并按锚点读取仓库事实。
+   - 因此，当前模型回复管线不只是 API URL 带有 project_id；它的模型选择、上下文注入和调用记录也把 Project 当作基础作用域。
+
+5. **Product 业务主体当前不存在。**
+   - AI-PM 的 Phase 4 现状审计报告记载：没有 Product 业务实体表、服务、仓储、路由或 UI；`product_profile` / `product_vision` 等只是每个 Project 下的 PC 认知对象单例，不是跨 Project 的 Product 身份。
+   - 同一审计还指出当前资产权限主要以 Project 成员可见性和 Project 级治理角色为基础；没有已落地的 Team / Product 级资产授权面。
+   - 因而，不能把现有 Project 的 product_profile 当成 Goal-chat 的 Product 归属 ID，也不能假设 Product 权限已经存在。
+
+6. **生命周期确实独立。**
+   - 当前 Conversation 的 active / archived 只有存储会话语义；数据库没有 Completed 与 Cancelled 的区别。
+   - Goal-chat 的 Active / Completed / Cancelled 不能无损映射到该状态列。即使底层 Conversation 在 Goal-chat 终止后归档，Goal-chat 仍需保留自己的终止原因和生命周期状态。
+
+#### 11.1.2 适配性判断（Inference）
+
+| 候选方式 | 适配性 | 主要问题 |
+|---|---|---|
+| 原样复用现有 Project Conversation | 不适配 Goal-chat 的默认归属 | 默认 Product 归属、跨 Project 工作范围和 Project-less 讨论均无法表达；不能伪造一个主 Project |
+| 通过兼容扩展复用 Conversation / Message 存储 | **有条件适配，优先候选** | 需要把讨论归属与工作范围分开；支持 Product / Project 作用域；保留现有 Project API 和权限语义；生命周期独立 |
+| 为 Goal-chat 另建一套 Conversation 与 Message 存储 | 可行但不优先 | 会复制消息分页、追加、上下文构建、模型回复、Envelope 和交互持久化等能力；不解决 Product 主体与权限模型本身 |
+
+关键区分：
+- **Goal-chat 归属**回答“这次讨论属于哪个 Product，或在明确情况下属于哪个 Project”；
+- **工作范围 / Context**回答“讨论过程中涉及哪些 Project、Repository 和业务对象”；
+- 归属不应由当前正在查看的 Repository 或本轮修改代码的 Project 推导；
+- Product 归属不应被压缩成一个任意 Project 的 project_id；
+- 当前 Goal-chat 是单用户与 LLM 软件团队的讨论模型，现有 principal ownership 可以作为 V1 的用户访问边界候选；如果未来要求多人类协作访问，再单独定义授权关系，不应为了尚未确认的需求提前引入通用共享 ACL。
+
+#### 11.1.3 推荐（Recommendation）
+
+**推荐复用现有 Conversation / Message 核心存储和聊天引擎，但不原样复用现有 Project-only Conversation 契约。**
+
+目标方向如下（仅为架构建议，不是已批准 schema）：
+
+1. Goal-chat 领域对象拥有自己的生命周期与归属语义；其 MainConversation 仍作为唯一原始消息流。
+2. 现有 Conversation 的作用域模型需要能够表达 Product-scoped 与 Project-scoped 讨论，同时保留现有 Project Conversation 的向后兼容路径。具体可采用作用域抽象或专用关联结构，尚不决定字段、表或迁移。
+3. Product 级 Goal-chat 的 Product 身份必须依赖正式 Product 主体或明确的稳定 Product 引用；在 Product 主体尚未落地前，不应把 Project 级 product_profile 冒充 Product。
+4. Goal-chat 归属与涉及的 Project 集合分开管理。跨 Project 的上下文注入仍逐个遵守各 Project 的可见性与授权，不因 Goal-chat 归属 Product 而绕过 Project 权限。
+5. Goal-chat lifecycle 与 Conversation active / archived 分离。底层归档可以是终止后的存储操作，但不能承担 Completed / Cancelled 的业务语义。
+6. V1 若仍是一位用户与 LLM 团队对话，保留 principal 级访问边界即可；若增加其他人类参与者，再定义显式授权机制。
+7. 不因 Goal-chat 领域对象独立，就另建一套 Message、模型调用或 Envelope 引擎。
+
+**结论：Goal-chat 层不是“原样复用”，而是“扩展归属语义后复用 Conversation / Message 核心”。** 目前不建议为 Goal-chat 单独复制消息存储与聊天引擎。Product 主体缺失是该方向的前置领域依赖，必须与 Product 建模协调。
+
+### 11.2 Subject / Message 历史适配性
+
+#### 11.2.1 现有消息模型事实（Observed）
+
+1. **消息具有独立身份，但没有 Subject 或 Fork 语义。**
+   - `ai.conversation_message` 有 UUID `id`、`conversation_id`、role、content、content_type、JSONB metadata、created_at。
+   - schema 没有 `subject_id`、`parent_message_id`、`fork_message_id`、message sequence 或 lineage 字段。
+   - 未发现现有 Conversation fork / branch / thread relation 实体。
+
+2. **metadata 是可扩展观测载体，不是现成的消息归属契约。**
+   - metadata 默认 `{}`，当前用于记录模型名、延迟、token 用量、上下文注入记账等。
+   - 交互写回会更新 metadata 中的 `envelope` 子树。
+   - 本轮没有发现对 message metadata 的统一 Subject schema 校验或数据库 CHECK。
+   - 因此 metadata 可以作为辅助观测信息，但不能仅凭写入 `metadata.subject_id` 就认为 Subject 归属、历史可见性和权限已得到权威保证。
+
+3. **消息读取是整个 Conversation 的线性读取。**
+   - `list_messages` 以 conversation_id 读取消息，使用 created_at 与 id 的双键排序和 keyset 游标；没有 Subject 过滤参数。
+   - `conversation_reply.load_history` 读取整个 Conversation 最近的 user / assistant 消息，按时间升序送入模型；不会按当前 Subject、ParentSubjectId 或 ForkMessageId 过滤。
+   - 当前上下文构建也以 Conversation 的 project_id 和 context_anchor 为入口，不接收 Current Subject 或 lineage 参数。
+
+4. **消息写入有部分可复用的串行化机制。**
+   - `append_message` 在事务中对 Conversation 行执行 `FOR UPDATE`，然后插入消息并刷新会话时间；同一应用写入路径因此按 Conversation 行串行化。
+   - AI 回复也通过 `append_message` 写回；DK-A 用户消息路径有自己的事务与 Conversation 行锁。
+   - 这为一个 MainConversation 内的顺序写入提供了可复用基础。
+   - 但当前没有独立的单调递增 message sequence。分页使用 `(created_at, id)` 是稳定、可重复的排序游标；id 是随机 UUID，不能单独代表真实因果先后。若两条消息拥有相同 created_at，UUID 次序只是确定性决胜键，不保证等于实际追加顺序。Fork 边界不能未经验证就把这个排序等同于严格的消息因果顺序。
+
+5. **原始消息只有一个现存存储位置。**
+   - 当前 Message 行归属一个 conversation_id，内容直接存储在该行。
+   - 没有发现共享消息前缀或 message-reference 存储能力。
+   - Subject 派生要求复用原消息，而不是复制消息正文；这需要新增可见性/引用关系，而不是复制 Conversation 历史。
+
+#### 11.2.2 三种候选方式比较（Inference）
+
+| 候选方式 | 适配性 | 主要问题 |
+|---|---|---|
+| 一个 MainConversation 内按 Subject 过滤消息 | **最符合当前产品模型，推荐** | 需要权威记录消息产生时的 Subject、Subject 父子派生关系、ForkMessageId 可见性规则；读取 API、AI worker、上下文构建必须统一执行过滤 |
+| 一个 Subject 一个 Conversation，共享消息前缀 | 当前结构不适配 | conversation_message 以单一 conversation_id 为归属；共享前缀需要跨 Conversation 消息引用或改变消息主归属。否则只能复制消息，违反“原始消息只保存一份” |
+| 完全独立的 Subject / Message 存储 | 技术上可行，但过度 | 会重新实现消息身份、追加、分页、模型回复、交互和消息唯一性；没有证据表明现有消息表无法通过 lineage 扩展支持 Subject |
+
+#### 11.2.3 ForkMessageId 的精确语义与风险
+
+已确认的领域语义是：
+- Subject 以 ParentSubjectId 表示派生关系；
+- ForkMessageId 指定从 Parent 的哪条 MainConversation 消息开始继承；
+- 派生前共享必要历史，派生后各自独立；
+- 原始消息只存一份；子 Subject 不复制 Parent 消息正文。
+
+要使该语义在工程上成立，至少必须满足：
+
+1. ForkMessageId 必须指向同一个 MainConversation 中、且属于 Parent Subject 当前可见历史的消息；不能只校验消息存在。
+2. 子 Subject 可见 Parent 在 ForkMessageId 及之前的有效历史，但不可见 Parent 在该 ForkMessageId 之后的消息。
+3. Parent 的祖先 Subject 历史需要递归按各层 ForkMessageId 截断；不能把 Parent 的全部消息无条件继承给后代。
+4. 派生后的消息必须明确归属于其产生时的 Subject；切换 Current Subject 后，旧 Subject 的后续消息不得进入新 Subject 历史。
+5. 嵌套派生（A → B → C）必须沿 lineage 逐层应用 fork 边界，得到唯一、可解释的可见消息集合。
+6. Fork 边界需要稳定的因果顺序依据。现有 `(created_at, id)` 可用于确定性分页，但随机 UUID 不能保证同时间戳消息的真实追加先后。工程设计需要增加可靠顺序依据，或采用不依赖模糊时间比较的明确消息引用关系；本审查不指定具体字段或表。
+7. 消息追加、创建派生 Subject、切换 Current Subject 与 AI worker 取待回复消息之间必须有一致的并发规则，避免用户消息写入后切换 Subject 导致回复加载错误 Subject 的上下文。
+
+#### 11.2.4 推荐（Recommendation）
+
+**推荐一个 Goal-chat 对应一个 MainConversation；所有 Subject 共享同一份原始消息存储，通过 Subject lineage 和消息归属/可见性规则实现分支。**
+
+具体方向（不是最终 schema）：
+
+- 继续复用 `ai.conversation_message` 的原始消息内容、消息 ID、role、content 和 metadata，不按 Subject 复制消息正文。
+- 为消息建立权威的“产生时所属 Subject”信息；可采用消息归属列或独立关联结构，具体方案待 schema 设计。
+- Subject 自身保存 ParentSubjectId 与 ForkMessageId 语义；派生历史由服务端按 lineage 解析。
+- `list_messages`、消息分页、MainConversation 的 AI history loader、待回复扫描、回复生成和上下文构建必须共用同一条 Subject 可见性规则。只在前端过滤消息不合格。
+- 用户消息写入时固定当前 Subject 身份；AI worker 必须以该条待回复消息的 Subject 身份构造历史，而不能在执行时简单读取“最新 Current Subject”。
+- ForkMessageId 必须锚定可验证的消息顺序；现有 created_at/id 游标不应直接被当成严格因果序号。
+- 跨 Subject 引用仍按既有“引用，不复制”原则处理；引用其他 Subject 不改变其消息归属和可见性。
+
+**结论：Subject 不需要独立 Conversation，也不需要第二套 Message 存储；需要在现有 MainConversation 消息存储上增加权威 lineage / visibility 能力。** 当前代码尚不具备这些能力，不能宣称仅添加一个 metadata 字段即可完成适配。
+
+### 11.3 两项评估后的统一架构决策建议
+
+| 层 | 推荐方向 | 当前能否原样复用 | 必须补足 |
+|---|---|---|---|
+| Goal-chat | 扩展 Conversation 归属作用域后复用消息存储与聊天引擎 | 否 | Product / Project 归属、工作范围与归属分离、Goal-chat 独立生命周期；Product 主体依赖 |
+| MainConversation | 作为 Goal-chat 唯一原始消息流 | 有条件 | 采用可表达 Product / Project 归属的 Conversation 作用域 |
+| Subject | 同一 MainConversation 内的主题与上下文边界 | 否 | Subject 身份、消息产生时归属、ParentSubjectId / ForkMessageId lineage、服务端可见性 |
+| Message | 继续复用现有原始消息存储 | 是（存储载体层面） | Subject attribution、可靠 fork 顺序、按 lineage 读取 |
+| Context Anchor / Context Item | 保持现有职责，作为 Project / Repository 定位和业务对象引用 | 部分复用 | 按需注入多个 Project 的上下文，并继续执行各自权限校验 |
+| 生命周期 | Goal-chat 自有生命周期；Conversation 存储状态独立 | 否 | 明确 Completed / Cancelled 与底层归档的映射，不把状态塞进 Envelope |
+
+整体推荐不是“完全复用现有 Conversation”，也不是“新建第二套聊天系统”，而是：
+
+**复用 AI-PM 现有消息与聊天执行基础设施；将 Goal-chat 的归属/生命周期和 Subject 的派生/可见性作为明确的领域扩展。** 只有在后续详细 schema 设计证明现有消息核心无法在不破坏其 Project Conversation 契约的前提下承载这些扩展时，才考虑为不适配的那一层独立存储；即便如此，也不复制聊天引擎和原始消息正文。
+
+### 11.4 对原审查结论的修订
+
+本次评估没有推翻“先评估复用，合用则复用，不合用才独立创建”的原则，而是将其具体化：
+
+- Goal-chat：现有 Project-only Conversation 原样不适配；推荐扩展归属作用域后复用 Conversation / Message 核心。
+- Subject：现有消息存储可复用，但必须新增 lineage 和服务端消息可见性；不推荐一个 Subject 一个 Conversation。
+- 两层分别评估，不要求使用同一种领域结构；但它们可以共享同一条 MainConversation 和同一份原始消息存储。
+- Product 主体当前不存在仍是 Goal-chat 默认 Product 归属的前置依赖；本轮没有设计 Product schema、Goal-chat schema、Subject schema、API 或 migration。
+- 团队协作在当前模型中指用户与固定 LLM 软件团队的统一对话；现有 principal ownership 可作为 V1 访问边界候选。多人类共享访问未被确认为 V1 需求，暂不设计通用 ACL。
+- 当前 Message 顺序的稳定分页语义不等于严格因果序号；ForkMessageId 的可验证顺序是详细设计必须解决的技术问题。
+
+### 11.5 后续设计顺序
+
+两项适配性评估已完成。后续建议依次进行：
+
+1. Product 归属依赖与 Goal-chat 聚合边界：确认 Goal-chat 与 Product 主体、Project 归属、跨 Project 工作范围的最小关系。
+2. Conversation scope 扩展方案：在不破坏现有 Project Conversation API / 权限的前提下，比较作用域抽象与专用关联结构；不先决定迁移细节。
+3. Subject lineage 与消息可见性契约：明确嵌套 Fork 的可见集合、消息归属、顺序保证、并发写入和 worker 上下文一致性。
+4. 生命周期映射：Goal-chat Completed / Cancelled 与底层 Conversation active / archived 的关系。
+5. 再进入 schema、API、迁移和实施拆分；实施仍需单独授权。
+
+### 11.6 本轮证据索引
+
+**AI-PM 基线：** `master` @ `82529535f1356e0e9e5e7954f738a1336a89ca5c`
+
+- [Conversation / Message schema](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e5e7954f738a1336a89ca5c/migrations/0001_baseline.sql)
+- [Context Anchor schema](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e5e7954f738a1336a89ca5c/migrations/0003_conversation_context_anchor.sql)
+- [Context Item schema](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e7954f738a1336a89ca5c/migrations/0019_conversation_context_item.sql)
+- [Conversation application service](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e7954f738a1336a89ca5c/crates/pm-application/src/ai_conversations.rs)
+- [Conversation REST API and Project visibility guard](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e7954f738a1336a89ca5c/apps/pm-api/src/ai_conversations.rs)
+- [Conversation reply worker and history builder](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e9e7954f738a1336a89ca5c/crates/pm-ai/src/conversation_reply.rs)
+- [Chat context builder](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e7954f738a1336a89ca5c/crates/pm-ai/src/chat_context.rs)
+- [Product / Project ownership current-state audit](https://github.com/Idevance/ai-pm/blob/82529535f1356e0e7954f738a1336a89ca5c/docs/architecture/phase4/P4-00-%E7%8E%B0%E7%8A%B6%E5%AE%A1%E8%AE%A1%E6%8A%A5%E5%91%8A-v1.0.md)
+
+## 修订记录补充
+
+- 2026-12-20：分别完成 Goal-chat / MainConversation 与 Subject / Message 的只读适配性评估。确认 Project-only Conversation 原样不适配 Product 级 Goal-chat；推荐扩展作用域后复用现有消息核心。确认现有消息无 Subject / Fork 能力；推荐同一 MainConversation 内按 Subject lineage 实现服务端消息可见性，不复制消息正文、不为每个 Subject 新建 Conversation。补充消息顺序与 ForkMessageId 因果边界风险。未修改实现仓库，未运行测试，未创建 PR。
