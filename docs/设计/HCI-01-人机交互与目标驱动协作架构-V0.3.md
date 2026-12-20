@@ -1311,3 +1311,16 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - 替代关系不意味着新 Goal 自动继承原 Goal 的全部讨论、成果或领域对象；继承与迁移规则另行讨论。
 
 本节确认 Goal 替换后的 MainConversation 归属和关系追溯原则，不定义 Goal 状态迁移、成果继承、领域对象迁移或具体实现。
+
+
+
+### 29.14 Goal 完成后保留 MainConversation；后续工作创建新 Goal（用户已确认）
+
+**决策：Goal 标记为 Completed 后，保留其原有 MainConversation 及完整讨论历史，不重新开启该 Goal。** 如果之后需要基于已完成 Goal 的成果继续开展新工作，应创建新的 Goal，并为新 Goal 建立自己的 MainConversation。
+
+- 已完成 Goal 的 MainConversation 保留该 Goal 的目标讨论、调整、决策及完成过程，作为完整历史。
+- 后续工作通过新 Goal 承载，不将已完成 Goal 重新打开为持续工作的入口。
+- 新 Goal 可以明确追溯其来源 Goal 及所复用的成果，但不因此自动继承原 Goal 的全部讨论、成果或领域对象。
+- 本节确认完成后的 MainConversation 保留和后续工作入口原则，不定义 Goal 完成判定、归档策略、成果复用或领域对象迁移规则。
+
+本节不批准具体 UI、Conversation schema 或实现。
