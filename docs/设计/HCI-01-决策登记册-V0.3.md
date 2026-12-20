@@ -781,3 +781,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 39.2 修订记录
 
 - 2026-12-20：用户确认每个 Goal 始终只有一个 MainConversation；暂停、恢复或调整不创建第二个 MainConversation。
+
+
+
+## 40. Goal 拆分后各新 Goal 建立自己的 MainConversation（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-61 | 一个 Goal 拆分为多个新 Goal 时，每个新 Goal 都建立自己的 MainConversation，并遵循每个 Goal 唯一 MainConversation 的规则 | User-confirmed |
+| SUB-62 | 原 Goal 的 MainConversation 保留原 Goal 的拆分讨论、决策及历史，不转移为任一新 Goal 的 MainConversation | User-confirmed |
+| SUB-63 | 每个新 Goal 的 MainConversation 应可追溯其来源 Goal 及相关拆分决策；不同新 Goal 的讨论分别保持独立 | User-confirmed |
+
+### 40.1 行为边界
+
+- 新 Goal 的 MainConversation 负责该新 Goal 后续的讨论与维护。
+- 原 Goal 的 MainConversation 保留原 Goal 的历史，不因拆分而丢失。
+- 本节不定义新旧 Goal 的生命周期状态、领域对象迁移、成果继承或具体实现。
+
+### 40.2 修订记录
+
+- 2026-12-20：用户确认 Goal 拆分后每个新 Goal 分别建立自己的 MainConversation；原 Goal 的 MainConversation 保留拆分决策及历史。
