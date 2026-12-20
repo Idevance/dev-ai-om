@@ -1298,3 +1298,16 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - 新 Goal 之间的讨论保持分离；不得因为它们来自同一原 Goal 而合并到同一个 MainConversation。
 
 本节确认 Goal 拆分后的 MainConversation 归属原则，不规定新旧 Goal 的生命周期状态、领域对象迁移、成果继承或具体实现。
+
+
+
+### 29.13 Goal 被替换时新 Goal 建立自己的 MainConversation（用户已确认）
+
+**决策：一个 Goal 被新的 Goal 替换时，被替换的原 Goal 保留自己的 MainConversation；新 Goal 建立自己的 MainConversation。** 原 MainConversation 保留替换讨论、决策及历史，并记录新旧 Goal 的替代关系。
+
+- 新 Goal 的 MainConversation 负责新 Goal 后续的讨论与维护，并遵循每个 Goal 唯一 MainConversation 的规则。
+- 原 Goal 的 MainConversation 不转移为新 Goal 的 MainConversation；原 Goal 的替换讨论、决策和历史继续保留。
+- 新旧 Goal 之间应能追溯替代关系及相关决策。
+- 替代关系不意味着新 Goal 自动继承原 Goal 的全部讨论、成果或领域对象；继承与迁移规则另行讨论。
+
+本节确认 Goal 替换后的 MainConversation 归属和关系追溯原则，不定义 Goal 状态迁移、成果继承、领域对象迁移或具体实现。
