@@ -338,6 +338,19 @@ Context Manifest 以**每一次实际 AI Model Execution** 为基本单位，而
 多个 Execution 之间的父子关系、共享上下文的物理复用方式，以及共享时如何保证各自 Manifest 完整，仍为 Open design questions；不得因共享缓存或输入片段而合并不同 Execution 的历史记录。
 
 
+### 10.2 Execution Group 与 Execution Graph（已确认）
+
+采用 **Interaction → Execution Group → Execution Graph → Per-Execution Manifest**。
+
+- 一次用户发起的 Interaction 可以产生一个 Execution Group；它是执行组织单位，不是 Goal、Subject 或 Conversation 的替代品。
+- 一个 Execution Group 可以包含多个 Model Execution 与 Tool Execution。
+- Execution Graph 是有向执行关系图，允许串行、并行分支和多路汇合，不限制为树。
+- Model Execution 与 Tool Execution 是不同类型的执行节点；每次 Model Execution 各自拥有独立 Context Manifest。
+- Execution Group 记录一次交互触发的执行集合；一个 Goal 可以跨多次 Interaction，一次 Interaction 也可能涉及多个 Goal。
+- Execution Graph 表达执行因果和数据依赖，不表达认知认可、立场赞同或结论继承。
+
+仍待设计：执行节点标识与状态、重试/取消语义、工具结果如何被模型消费、跨 Execution Group 的后台/恢复执行，以及结果版本引用规则。
+
 ## 11. Goal Synthesis & Assessment
 
 三层：
@@ -447,4 +460,4 @@ AI Assessment 与 Human Acceptance 分开：
 
 ## 18. 变更记录
 
-- 2026-12-20：整合四个连续 HCI 讨论串的实质决策，形成 V0.3。加入 Goal-Centric Multi-Subject、独立认知视角、事件/时间/版本、Evidence/Argument、Goal Synthesis/Assessment、Clarification Policy，以及 AI-PM 复用原则。状态保持 Proposed，待独立评审与 Owner 确认。
+- 2026-12-20：整合四个连续 HCI 讨论串的实质决策，形成 V0.3。加入 Goal-Centric Multi-Subject、独立认知视角、事件/时间/版本、Evidence/Argument、Goal Synthesis/Assessment、Clarification Policy，以及 AI-PM 复用原则。状态保持 Proposed，待独立评审与 Owner 确认。\n- 2026-12-20：补充用户已确认的 Execution Group / Execution Graph：一次 Interaction 对应执行组，执行图允许并行和多路汇合；每次 Model Execution 独立 Manifest。
