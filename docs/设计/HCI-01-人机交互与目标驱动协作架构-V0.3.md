@@ -1219,3 +1219,15 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - 用户明确授权【分析】并完成正式跨 Subject 影响分析后，才在正式报告中使用 No Material Impact、Review Required、Breaking Change、Unknown Impact 等分类。
 
 本节确认潜在提示与正式影响评估的呈现边界，不批准具体 UI、Tag schema、算法、事件、API 或实现。
+
+
+### 29.7 潜在影响 Tag 在当前 Subject 讨论界面持续可见（用户已确认）
+
+**决策：当前 Subject 存在有效的潜在影响 Tag 时，应在当前 Subject 的讨论界面持续显示。**
+
+- Tag 在当前 Subject 讨论期间持续可见，不要求用户主动打开 Subject 列表或其他页面才能发现。
+- Tag 的持续显示不构成讨论中断，不自动触发跨 Subject 深入分析、Subject 切换或 Fix。
+- Tag 仍遵守既定维护规则：LLM 根据明确依据新增、更新或使其失效。
+- 当 Tag 失效后，不再显示该 Tag。
+
+本节确认 Tag 在当前 Subject 讨论界面中的可见性与非打断性质，不规定具体 UI 布局、位置、样式或实现。
