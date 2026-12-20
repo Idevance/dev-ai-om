@@ -34,7 +34,7 @@
 | HCI-D20 | Evidence separation | Evidence 独立对象；Verification、Provenance、Endorsement 分开；Claim 显式关联 Evidence | User-confirmed |
 | HCI-D21 | Adaptive Argument Structuring | 重要性驱动结构化；LLM 维护 Argument Graph；不强制每条消息形式化 | User-confirmed |
 | HCI-D22 | Clarification direction | 区分必须澄清与可暂时假设/记录不确定性；避免每次不确定都打断用户 | User-confirmed direction |
-| HCI-D23 | Reuse existing AI-PM mechanisms | 优先复用 Discovery / Context Builder / Context Items / execution snapshots；不重复造同类系统 | User-confirmed direction |
+| HCI-D23 | Reuse existing AI-PM mechanisms | 历史方向：曾建议优先复用 Discovery / Context Builder / Context Items / execution snapshots；对 Goal-chat 的直接实现复用已由 HCI-D24 取代。通用能力仅可在独立评估后复用，不继承旧 Conversation 业务语义 | Superseded for Goal-chat by HCI-D24 |
 
 ## 2. 重要不变量
 
@@ -1011,3 +1011,20 @@ HCI-D16 的 Automatic Discovery, Explicit Adoption 继续有效。不得静默�
 ### 45.9 修订记录
 
 - 2026-12-20：依据用户授权助手自动完成后续设计审批，新增 GCH-01 至 GCH-53；标记为 AI-approved under delegated design-review authority，而非逐项 User-confirmed。明确旧决策保留、更新和待协调关系；未授权实现或工程操作。
+
+
+## 27. Goal-chat 独立建模与旧 Conversation 实现隔离（Owner 已确认）
+
+| ID | 决策 | 关键约束 | 状态 |
+|---|---|---|---|
+| HCI-D24 | Independent Goal-chat Domain and Runtime Modeling | Goal-chat 独立定义领域模型、聚合边界、身份、生命周期、消息/Subject 可见性和执行契约；不采用旧 AI-PM Conversation 业务实现作为基础，不继承旧 Conversation Runtime、History Loader、Response Envelope、Context Anchor / Context Item 的业务假设。任何低层通用能力复用必须另行独立评估，不构成默认依赖或预先批准 | User-confirmed |
+
+### 27.1 对既有复用决策的解释
+
+HCI-D23 是较早的通用能力复用方向，不能再被解释为 Goal-chat 必须复用旧 AI-PM Conversation 业务实现或其上下文/交互对象。对 Goal-chat，HCI-D24 优先。
+
+本决策不要求复制所有通用基础设施；它要求 Goal-chat 的领域与运行时契约独立成立。若后续工程希望复用某个低层组件，必须证明其不引入旧 Conversation 的 Project/Principal 作用域、生命周期、消息历史或上下文假设，并通过独立设计与授权。
+
+### 27.2 修订记录
+
+- 2026-12-20：Owner 明确“独立建模，不采用之前的实现”；新增 HCI-D24，限定旧 AI-PM Conversation 实现不得成为 Goal-chat 基础，并澄清 HCI-D23 对 Goal-chat 的适用边界。
