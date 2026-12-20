@@ -1,6 +1,6 @@
 # DEV-计划-012 — SEM 运维台（读+写面）与 Platform IAM 链路
 
-- 状态：**草稿（Draft）——计划批准并激活任务之前，不构成任何实现授权**
+- 状态：**已批准（Owner 2026-12-20 会话"go"；任务激活与合并授权仍逐任务单独给出）**
 - 创建日期：2026-12-20
 - 计划负责人（Owner 方向）：luqizheng（本会话记录裁决）
 - 设计基线：`Idevance/sem` D-13（读面，已刷新）、D-14（前端 SDK，已刷新）、**D-15（写面 + IAM 链路，新增）**（`0870edf` / `8f2b6cd`）
@@ -37,13 +37,13 @@
 
 ## 4. 工作分解与依赖
 
-| # | 工作项 | 仓库 | 关键交付物 | 依赖 |
-|---|---|---|---|---|
-| T1 | 设计定稿 + 机器可读模式扩展 | sem | D-13/D-14/D-15 定稿（409 冲突枚举与 CLI 事务对齐表回填）；OpenAPI/JSON Schema 扩展写面三端点；中央协议 TBD 回填 | Owner 批准本计划 |
-| T2 | SEM ops 路由实现 | sem | `/ops/sem/v1` 读+写路由、JWT/JWKS 验证（fail-closed）、限流、RFC9457、审计同事务；D-15 §8 十条验收全过 + 既有双边测试绿 | T1、协议批准 |
-| T3 | TS SDK 写面扩展 | sem | `@cognivance-sem/ops-client` 增补写方法与类型化错误，保持 transport-only 硬规则（不存令牌、不重试、不缓存） | T1 |
-| T4 | ai-pm-frontend 运维台页面 | ai-pm-frontend | 状态页（六维不坍缩，`display_summary` 用 SEM 预计算值）+ 注册向导（签码/撤销/审计）；一次性码单次展示纪律入验收 | T2/T3、协议批准 |
-| T5 | IAM 链路与 alpha 部署 | infra + 部署 | token-service `aud=sem-ops` 签发机制定案（回填协议 §6 TBD）；CORS/JWKS/issuer 部署配置；10.1.1.20 端到端验收 | T2、infra 侧授权 |
+| # | 工作项 | 任务契约 | 仓库 | 关键交付物 | 依赖 |
+|---|---|---|---|---|---|
+| T1 | 设计定稿 + 机器可读模式扩展 | `DEV-TASK-088`（提议中） | sem | D-15 定稿（409 冲突枚举与 CLI §9 事务对齐表回填）；OpenAPI/JSON Schema 扩展写面三端点；中央协议 TBD 回填 | Owner 批准本计划 ✓（2026-12-20） |
+| T2 | SEM ops 路由实现 | `DEV-TASK-089`（提议中） | sem | `/ops/sem/v1` 读+写路由、JWT/JWKS 验证（fail-closed）、限流、RFC9457、审计同事务；D-15 §8 十条验收全过 + 既有双边测试绿 | T1、协议批准 |
+| T3 | TS SDK 写面扩展 | `DEV-TASK-090`（提议中） | sem | `@cognivance-sem/ops-client` 增补写方法与类型化错误，保持 transport-only 硬规则（不存令牌、不重试、不缓存） | T1 |
+| T4 | ai-pm-frontend 运维台页面 | `DEV-TASK-091`（提议中） | ai-pm-frontend | 状态页（六维不坍缩，`display_summary` 用 SEM 预计算值）+ 注册向导（签码/撤销/审计）；一次性码单次展示纪律入验收 | T2/T3、协议批准 |
+| T5 | IAM 链路与 alpha 部署 | `DEV-TASK-092`（提议中） | infra + 部署 | token-service `aud=sem-ops` 签发机制定案（回填协议 §6 TBD）；CORS/JWKS/issuer 部署配置；10.1.1.20 端到端验收 | T2、infra 侧授权 |
 
 任务激活时按 §5 任务纪律另立 DEV-TASK 契约（目标/范围/输入/约束/交付物/验收标准/依赖/风险/授权来源/工具/证据要求）。
 
