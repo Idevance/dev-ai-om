@@ -1087,3 +1087,33 @@ Token Budget 是上下文编排约束，不是降低认知正确性、越过认�
 影响分析的结果和后续动作应可见、可解释；不得把内部状态机或自动化行为作为用户必须猜测的黑盒。具体界面形式、影响分级算法、schema、API 和执行策略仍待设计。
 
 本节确认 Public Output 的最小状态模型与操作透明度原则，不批准具体 schema、API、算法或实现。
+
+
+## 28. Subject 边界管理与跨 Subject 分析的双重确认门槛（用户已确认）
+
+### 28.1 LLM 负责维护当前 Subject 的讨论边界
+
+LLM 必须主动判断当前讨论是否仍属于当前 Subject，而不是被动等待用户发现主题偏移：
+
+- 讨论仍属于当前 Subject 的问题，应继续在当前 Subject 内推进。
+- 出现相对独立、需要持续研究的问题时，LLM 应提出创建新 Subject，并说明边界理由。
+- 讨论焦点转向一个已有 Subject 时，LLM 应提出切换到该 Subject，并说明目标 Subject 和切换理由。
+- 普通细节、临时问题或当前问题的必要组成部分，不应仅因主题有所扩展就机械拆分。
+- LLM 对边界判断负责，但创建新 Subject 或切换当前 Subject 必须由用户确认；LLM 不得自行执行，也不得从沉默推断同意。
+
+### 28.2 当前 Subject 调整期间只显示浅层潜在影响提示
+
+在当前 Subject 的调整尚未由用户确认完成之前，LLM 可以识别可能涉及的其他 Subject，并以轻量 Tag 提示“可能影响其他 Subject”，必要时列出可能涉及的 Subject。
+
+该 Tag 只表达潜在影响，不启动跨 Subject 深入影响分析，不读取其他 Subject 的 Private Cognition，也不要求用户立即处理。此阶段不得把初步猜测包装成已确认的 Breaking Change 或最终影响结论。
+
+### 28.3 本 Subject 完成与跨 Subject 分析分为两次明确确认
+
+采用两个互不替代的用户确认门槛：
+
+1. **本 Subject 调整完成确认**：LLM 判断当前 Subject 的调整已达到可整理、可供用户确认的程度，主动整理本 Subject 的调整结果，并向用户提出是否确认本 Subject 调整完成。LLM 不得自行宣布完成。用户未确认或暂缓时，继续留在当前 Subject，不启动跨 Subject 分析。
+2. **跨 Subject 分析授权**：用户确认本 Subject 调整完成后，系统向用户呈现明确的【分析】操作，并说明可能涉及的 Subject。只有用户明确执行【分析】，才启动跨 Subject 影响分析。确认本 Subject 调整完成本身不构成跨 Subject 分析授权。
+
+跨 Subject 分析应依据 Public Outputs 和显式成果依赖关系开展；确需深入调查时，仍遵守既有权限、最小披露、来源追溯和认知边界规则。分析结果应说明受影响 Subject、影响依据、影响分类及建议后续动作；不得静默修改其他 Subject 的 Private Cognition，也不得替其完成修复。
+
+本节确认 Subject 边界管理责任及两道用户确认门槛，不批准具体 UI、事件、schema、API、算法或实现。
