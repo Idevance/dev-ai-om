@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-091`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: IMPLEMENTATION + VALIDATION（前端）
-- Status: **提议中（Proposed）——待 Owner 激活**；激活前置：DEV-TASK-089（SEM 路由可用或本地 fixture）+ DEV-TASK-090（SDK 写面）+ 协议已批准
-- Last Updated: `2026-12-20`
+- Status: **已激活（In Progress）——Owner 2026-12-21 会话激活；执行方=控制会话派发开发子智能体（IMPLEMENTATION 型，`ai-pm-frontend`，分支 `feat/sem-ops-console`；合并须 Owner 批准）**
+- Last Updated: `2026-12-21`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-13/D-14/D-15；协议 `IVP-SEM-OPS-001` §5.4（一次性码展示纪律）
 - Source baseline: `Idevance/ai-pm-frontend` `origin/main` `9b0235d`（口令 trim 修复合并后）
@@ -58,3 +58,4 @@
 ## 9. Status log
 
 - 2026-12-20: Created as **Proposed**（T4；激活前置 089/090 + 协议批准）。
+- 2026-12-21: Owner 会话 **"激活 DEV-TASK-091"** → In Progress。激活前置核验：DEV-TASK-089 **Completed**（sem main `dc63fea`，PR #41）、DEV-TASK-090 **Completed**（sem main `cdfc520`，PR #42）、`IVP-SEM-OPS-001` **已批准**（Owner 2026-12-20 会话确认；开放 TBD ①② 归 T5/DEV-TASK-092，本任务按 §2 以 `TokenProvider` 注入形态开发，不受阻）。基线复核：`ai-pm-frontend` origin/main `9b0235d` 与 §6 一致；D-13/D-14/D-15 现位于 sem 仓 `docs/architecture/`（读面/SDK/写面三稿，088 定稿版随 089/090 合并主线）。执行方=控制会话派发开发子智能体；建议分支 `feat/sem-ops-console`；合并须 Owner 批准。
