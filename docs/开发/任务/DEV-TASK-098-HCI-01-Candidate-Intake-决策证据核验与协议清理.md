@@ -3,7 +3,8 @@
 - Task ID: `DEV-TASK-098`
 - Goal: `DEV-GOAL-001`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions under delegated design-review authority**
+- Design disposition: **Draft 0.2.1 decision-ready with conditions; NOT OWNER-ACCEPTED / NOT ACTIVATED / NOT IMPLEMENTATION-READY**
 - Authorization: **Authorized — bounded read-only evidence review, semantic consistency cleanup and documentation only** under continuing Owner delegation; no implementation authority.
 - Last Updated: 2026-12-21
 - Owner: Idevance Owner; coordinating role: Team Lead
@@ -53,7 +54,7 @@ This Task does not make Owner decisions on the Owner's behalf and does not claim
 
 ## 6. Acceptance criteria
 
-- [ ] No contradictory legacy TBD text remains where §16 has already established semantics.
+- [x] No contradictory legacy TBD text remains where §16 has already established semantics.
 - [ ] Protocol status consistently says Draft / Owner acceptance pending / not activated / not implementation-ready.
 - [ ] Current AI-PM source HEAD and relevant source blob SHAs are recorded; DEV-TASK-095 evidence is either confirmed or explicitly superseded.
 - [ ] Implemented facts, design recommendations, assumptions and unknowns are clearly separated.
@@ -78,3 +79,14 @@ Prohibited: implementation repository writes; test source or test execution; sec
 | Date | From → To | Reason / evidence | Actor |
 |---|---|---|---|
 | 2026-12-21 | Proposed → In Progress | Owner instruction “go” after DEV-TASK-097; bounded evidence/decision-readiness and semantic cleanup registered. | Team Lead |
+
+## 10. Completion and review disposition
+
+- **Completed · AI-approved with conditions** under delegated design-review authority.
+- Candidate Intake Protocol Draft 0.2.1 removes stale Draft 0.1.0 wording and aligns receipt, workload identity, grant, OwnerScope, decision and implementation-gate semantics.
+- Evidence report: [Candidate Intake Owner decision brief and evidence verification](../../../result/DEV-TASK-098/Candidate-Intake-Owner决策简报与证据核验-2026-12-21.md).
+- Evidence archive: [result/DEV-TASK-098](../../../result/DEV-TASK-098/README.md).
+- AI-PM source HEAD was confirmed unchanged at `82529535f1356e0e9e5e7954f738a1336a89ca5c`; relevant blob SHAs recorded in the report.
+- Review provenance: coordinating design session; not independent reviewer review.
+- Owner decisions D-01/D-02/D-03/D-04/D-06, C-01 and SEL-01 remain pending. No Owner acceptance is inferred.
+- No implementation, test execution, credential access, runtime probe, API/schema/token/database/config change, PR/merge, release or deployment occurred or was authorized.
