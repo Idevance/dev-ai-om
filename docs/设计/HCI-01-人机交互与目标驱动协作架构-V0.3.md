@@ -198,7 +198,6 @@ Derived 必须保留完整输入来源链。
 - Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
 - Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
 - Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。
-
 ## 7. Cognitive Events、Snapshots 与版本
 
 采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
@@ -397,8 +396,7 @@ AI Assessment 与 Human Acceptance 分开：
 
 复用 AI-PM 已有的 Discovery / Interview 问题执行机制；HCI 定义跨 Goal、Subject 和一般协作的统一决策语义，不另建竞争性的 Question/Answer 子系统。
 
-四种结果：
-- `Proceed`：信息足够，继续；
+四种结果：- `Proceed`：信息足够，继续；
 - `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；
 - `Record Uncertainty`：记录未知及其影响，不打断；
 - `Ask User`：必须澄清后才能负责任地继续。
@@ -598,7 +596,6 @@ LLM 应在讨论进行过程中持续识别有实质价值的认知变化，并�
 - **证据变化**：出现新证据、反证，或原证据失效、被修订；
 - **方法变化**：测试方法、调查范围、验证能力或测量方式发生实质变化；
 - **时间敏感性**：认知项本身具有时效性，达到其明确设定的复核时间或有效期。
-
 触发条件只表示旧结论需要复核，不表示旧结论已经错误，也不自动撤销旧结论。系统应定位受影响的认知项及其依赖关系，标记 Review Required，并根据当前 Goal、任务紧迫性和影响程度安排复核。未完成复核前，Context Builder 必须同时呈现旧结论的适用范围与复核状态，不得将其无条件应用于变化后的条件。
 
 对具有时效性的认知项，可定义有效期或复核周期；不得将统一的固定期限机械应用于所有认知项。
@@ -797,7 +794,6 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 ### 19.3 领域对象变更分类推迟到开发规划阶段
 
 **决策：讨论阶段不要求 LLM 将领域认知变化提前分类为 Domain Object 的新增、修改或删除。** 讨论阶段重点是持续形成和维护目标领域认知，而不是提前决定最终变更操作。
-
 当 Goal 达到可进入开发规划的状态，并生成 Development Task、WorkPackage 等开发管理对象时，LLM 才结合当前权威领域模型与讨论形成的目标领域认知，分析实际需要：
 - 新增、修改或删除 Domain Object；
 - 修改对象之间的关系、业务规则或其他领域定义；
@@ -998,7 +994,6 @@ Conversation Applied 后：
 Conversation 历史记录不可被后续讨论改写；这不限制未来新 Conversation 重新讨论 Goal 或对既有成果形成不同判断。
 
 ### 23.6 修订与版本原则
-
 Subject 和 Public Outputs 不建立独立版本库。Subject 维护当前有效的内部认知和对外成果；其变化通过所属 Conversation 的历史记录及必要的变更通知追溯。该原则不取消正式 PC / ProjC / KB 对象自身既有的版本、修订或变更记录机制。
 
 本节不定义 CUT 的内部算法、事务模型或具体接口，也不构成实现授权。
@@ -1047,3 +1042,27 @@ Context Builder 按当前 Model Execution 的任务需要，将候选上下文�
 Token Budget 是上下文编排约束，不是降低认知正确性、越过认知边界或静默丢失关键约束的理由。
 
 本节确认上下文分类与预算不足时的处理原则；相关性算法、优先级计算、压缩策略、Token 预算分配及具体 schema 仍待设计，不构成实现授权。
+
+## 26. Subject Public Outputs 作为跨 Subject 默认协作接口（用户已确认）
+
+**决策：Context Builder 在跨 Subject 获取认知信息时，默认以其他 Subject 的 Public Outputs 为边界；不直接读取其他 Subject 的 Private Cognition。**
+
+- 当前 Active Subject 的上下文可以使用该 Subject 自己的 Private Cognition 与 Public Outputs，并仍按当前 Execution 的任务相关性进行选择。
+- 对其他 Subject，Context Builder 默认只发现、读取和引用其已发布的 Public Outputs。Public Outputs 是 Subject 之间默认的认知协作接口。
+- 其他 Subject 的 Private Cognition 保持内部认知边界，不作为跨 Subject 的常规上下文来源；不因语义相似、共享 Domain Object 或一般相关性而自动读取。
+- 只有在 Public Output 明确提出进一步调查需求，或跨 Subject 影响分析确实需要深入核查时，才进入显式的跨 Subject 深入调查流程。该流程须遵守既有访问权限、任务范围和来源追溯规则；不能把例外变成默认扫描。
+- 深入读取、发现或引用其他 Subject 的 Private Cognition，均不等于当前 Subject 已采纳其中观点或结论。跨 Subject 认知仍遵守 Automatic Discovery, Explicit Adoption。
+- Public Output 的 Published 只表示成果已由来源 Subject 对外发布，不代表 Goal 已接受，也不代表其他 Subject 已采纳；Goal Acceptance 仍由 Goal 独立评估。
+- Context Builder 可基于 Public Output 识别潜在依赖、冲突或影响并产生 Warning / Review Required 线索，但不得直接修改来源 Subject 的 Private Cognition 或替其完成修复。
+
+这项边界进一步明确：Subject 通过 Public Outputs 协作，而不是通过共享或自动合并彼此的内部认知空间。
+
+### 26.1 尚待设计
+
+- 哪些 Public Output 状态可供跨 Subject Context Builder 使用，以及 Draft 是否可在显式引用下暴露；
+- Public Output 的检索、相关性判定、版本选择与过期处理；
+- 何种情形构成需要深入调查的充分条件、请求/授权方式和审计记录；
+- 深入调查时可访问的 Private Cognition 范围、最小披露原则及结果如何返回当前 Subject；
+- Public Output 与 Necessary / Relevant / Discoverable、Required Input / Constraint / Evidence / Warning 等上下文分类和角色的映射规则。
+
+本节确认跨 Subject 的默认认知边界与协作接口，不批准具体算法、schema、API 或实现。
