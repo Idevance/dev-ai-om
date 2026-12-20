@@ -351,6 +351,28 @@ Context Manifest 以**每一次实际 AI Model Execution** 为基本单位，而
 
 仍待设计：执行节点标识与状态、重试/取消语义、工具结果如何被模型消费、跨 Execution Group 的后台/恢复执行，以及结果版本引用规则。
 
+### 10.3 Manifest 内容、Artifact 与最终输入可验证性（已确认）
+
+采用 **Immutable Execution Context Manifest + Immutable Context Artifacts + Verifiable Final Payload**。Manifest 是一次 Model Execution 实际使用上下文的不可变清单，不是上下文正文的重复存储，也不能退化为无法恢复的对象 ID 列表。
+
+Manifest 至少记录以下信息：
+- **Execution identity**：`execution_id`、所属 `execution_group_id`、执行时间及可关联的模型调用标识。
+- **Context scope**：关联的 Conversation、Active Goal / Goal Revision、Active Subject / Subject Revision，以及当前任务/交互范围。
+- **Resolved inputs**：实际解析的 Message、认知项、Evidence、文件、代码和其他上下文项的稳定身份。
+- **Provenance and version**：每项来源身份、精确版本/revision、可用时的 content hash、定位信息和捕获时间。
+- **Selection and transformation**：Selected、Included in Final Payload、Referenced、Excluded、Truncated、Failed to Resolve 等状态及选择/排除原因、排序和处理记录。
+- **Build metadata**：Context Builder 版本、组装策略/policy 版本、预算、截断和 omission accounting。
+- **Execution configuration**：与解释该次输入必要相关的模型标识、system/developer prompt 版本或指纹、输出约束及执行参数。敏感凭据不得写入 Manifest。
+- **Final payload verification**：最终实际提交给模型的输入 payload hash，以及能够解释最终 payload 如何由上下文项和提示模板组装而成的精确记录。
+
+Manifest 中的每个输入引用必须能够定位到不可变历史版本，或对应的不可变 Context Artifact。**Hash 只能验证内容一致性，不能恢复内容**；如果历史版本不能保证长期可读取，就必须按数据分类和保留策略保存足以检查/恢复的 Artifact 快照。
+
+Context Artifact 与 Manifest 分离：Artifact 保存实际使用的必要内容快照或可恢复的不可变内容；Manifest 保存执行清单、来源、版本、选择过程及 Artifact 引用。普通内部对象优先引用其不可变版本；无法保证长期可访问的外部来源，在需要审计/复现时保存快照。不得为每次执行无条件复制所有外部对象正文。
+
+最终模型输入至少保存 payload hash 和精确组装记录。完整 payload 原文是否持久化，按数据分类、隐私、安全和保留策略决定；不得因有 hash 就声称能够完整复现。由此区分：**审计可验证是基本要求，完整执行复现是有条件能力**。
+
+Manifest、Artifact 和原始 Execution Result 的历史内容不可覆盖；来源当前状态、过期标记和下游 Review Required 属于可追加的后续状态/事件，不得改写历史执行事实。
+
 ## 11. Goal Synthesis & Assessment
 
 三层：
