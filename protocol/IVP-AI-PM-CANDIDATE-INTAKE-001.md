@@ -336,7 +336,7 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 - D-06：OwnerScope/tenant disablement、membership loss、workload disablement、安全暂停等额外失效条件；最终清单待 Owner 裁决。
 - Product/Project 授权能力证据、selection evidence trust boundary 接受程度、grant TTL/失效条件和 workload identity issuer readiness，均不得由本协议自行宣称已获 Owner 接受。
 
-### 16.12 V0.2.0 语义验收场景
+### 16.12 V0.2.1 语义验收场景
 
 1. Active、Cancelled 或未完成的 Goal-chat 不可交接；仅用户确认 Completed 后才可进入成果选择。
 2. Completed 但用户未选择任何成果时，不产生 handoff。
