@@ -735,3 +735,29 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 37.2 修订记录
 
 - 2026-12-20：用户确认 Tag 可删除或替代；【分析】应启动专门针对本次 Subject 变更的新 Conversation，一次分析可处理多个受影响 Subject，且上下文只围绕本次变更及必要依赖构建。
+
+
+
+## 38. MainConversation 专门维护 Goal；Goal 变更回到 MainConversation（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-53 | MainConversation 专门用于讨论、定义和维护所属 Goal，包括目标、范围、约束及 Goal 的调整、拆分、替换或废弃 | User-confirmed |
+| SUB-54 | Subject Conversation 负责某个 Subject 的具体领域问题；Change Analysis Conversation 负责一次 Subject 变更引起的专用跨 Subject 影响分析 | User-confirmed |
+| SUB-55 | MainConversation、Subject Conversation 和 Change Analysis Conversation 均归属于同一个 Goal；启动 Subject 讨论或变更分析不自动创建新 Goal | User-confirmed |
+| SUB-56 | Subject Conversation 或 Change Analysis Conversation 若发现 Goal 的目标、范围、约束或整体方向可能需要改变，必须将议题带回 MainConversation 讨论，不得直接修改 Goal | User-confirmed |
+| SUB-57 | MainConversation 中讨论 Goal 变化不构成自动应用授权；Goal 正式调整仍须遵循用户确认及 Conversation 成果处置规则 | User-confirmed |
+
+### 38.1 职责边界
+
+- MainConversation 回答“我们要实现什么 Goal，以及 Goal 是否需要变化”。
+- Subject Conversation 回答“为了实现 Goal，需要解决什么具体领域问题”。
+- Change Analysis Conversation 回答“某次 Subject 变更对其他 Subject 造成什么影响”。
+- 三类 Conversation 共享 Goal 归属，但各自保持明确的工作上下文边界。
+- 其他 Conversation 中发现的 Goal 级议题，应回到 MainConversation 讨论；不得越权直接改写 Goal。
+
+本决策确认 Conversation 职责分工、Goal 归属和 Goal 变更入口，不批准具体 UI、Conversation schema、事件、API 或实现。
+
+### 38.2 修订记录
+
+- 2026-12-20：用户确认 MainConversation 专门讨论和维护 Goal；Subject Conversation 与 Change Analysis Conversation 分别处理领域问题和变更影响分析；Goal 级变化必须回到 MainConversation 讨论。
