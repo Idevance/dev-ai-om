@@ -19,7 +19,7 @@ Goal-chat 的产品概念可以复用 AI-PM 已有的 Conversation 消息承载�
 3. **生命周期不匹配（阻断）**：当前 Conversation 只有 `active / archived`；Goal-chat 要求 `Active / Completed / Cancelled`。不能把 archived 直接解释为 Completed 或 Cancelled，也不能将 Goal 状态映射成 Conversation 状态。
 4. **Goal / Subject 领域对象尚未建立映射（阻断）**：现有 Context Item 是业务对象引用清单，支持 Requirement / Design / ADR / Knowledge / Document / Task；不是 Goal、Subject 或 Goal-chat 的领域模型。
 
-因此本轮判定为：**复用现有会话与执行基础设施的方向通过；直接复用现有 Conversation 实体作为完整 Goal-chat 领域实体不通过。** 需要先设计一个薄的 Goal-chat 领域映射/聚合层，再决定是否扩展或关联现有 Conversation。此处是设计缺口，不是要求建立第二套聊天系统。
+因此本轮判定为：**采用“先评估复用，合用则复用，不合用才独立创建”的架构原则。** 当前证据说明 Conversation 的消息存储能力有复用价值，但现有 Conversation 实体尚不能原样承载 Goal-chat 的完整语义。必须分别评估 Goal-chat 与 Subject 的存储适配性；不得预先规定二者必须共用一个 Conversation，也不得预先规定必须新建两套对话存储。若现有 Conversation 经最小、向后兼容的扩展即可满足要求，应优先复用；若必须扭曲其 Project 会话语义、破坏权限边界，或无法正确表达 Subject 派生历史，则应为不适配的那一层独立创建领域存储，并尽可能复用现有消息协议、模型调用、上下文构建和交互能力。
 
 ## 2. 已核实的 AI-PM 现有能力
 
@@ -115,11 +115,11 @@ Context Item 只保存对象定位与版本引用，不保存正文；具有 att
 
 | Goal-chat 概念 | 现有 AI-PM 候选 | 判定 | 说明 |
 |---|---|---|---|
-| Goal-chat | ai.conversation | 部分复用 | 消息容器能力可复用；Project 强绑定、单 Principal 访问和生命周期不匹配 |
-| MainConversation | ai.conversation + conversation_message | 部分复用 | 一对一底层线程是候选，但 Goal-chat 领域归属必须独立于 Project Conversation scope |
+| Goal-chat | ai.conversation | 候选复用，需适配性评估 | 消息容器能力可复用；Project 强绑定、单 Principal 访问和生命周期不匹配，评估可否通过兼容扩展解决 |
+| MainConversation | ai.conversation + conversation_message | 候选复用，非预先决定 | 评估一对一复用是否满足 Product / Project 归属、权限、生命周期和消息历史要求；不满足时再采用独立存储 |
 | Goal | Project Goal / Requirement / Task 等 | 不可直接映射 | 这些是不同权威、不同生命周期对象；Goal-chat Goal 五字段与 Pending / Confirmed 是新领域语义 |
-| Subject | conversation_context_item | 不可映射 | Context Item 是业务对象引用，不是讨论主题或上下文分支 |
-| Subject 派生 | 无现成等价实体 | 缺失 | ParentSubjectId / ForkMessageId、共享历史和分支隔离语义均未在 Conversation schema 中体现 |
+| Subject | ai.conversation / 独立 Subject 存储 | 尚待评估 | Context Item 不是 Subject；需评估 Conversation 是否能以共享消息引用/分支可见性承载 Subject，若不能则独立创建 Subject/消息关系存储 |
+| Subject 派生 | Conversation message / 独立 lineage 关系 | 缺失，需评估 | 当前 schema 未体现 ParentSubjectId / ForkMessageId；若无法以兼容方式表达共享前缀与派生后隔离，则独立实现分支关系，不复制原始消息 |
 | Current Subject | 无明确持久化字段 | 缺失 | 目前不能证明服务端每轮执行会基于当前 Subject 构造隔离上下文 |
 | Goal-chat Completed / Cancelled | conversation.status archived | 不可映射 | archived 没有表达完成与取消的语义差异 |
 | 跨 Subject 引用 | Context Item / Public Outputs | 部分复用 | 可复用对象引用和版本锚点原则；Subject 间认知引用不是现有 Context Item 的同义词 |
@@ -193,19 +193,16 @@ P0 表示进入 Goal-chat 详细工程设计前必须解决的模型缺口，不
 - conversation_interaction 的卡片交互持久化能力；
 - 现有模型调用、工具调用与 Execution Group / Execution Graph 执行组织能力。
 
-### 6.2 引入薄的 Goal-chat 领域归属与上下文层
+### 6.2 分层评估 Conversation 复用，不预设存储方案
 
-推荐概念结构（不是最终 schema/API）：
+采用以下决策规则：
 
-- GoalChat：一次讨论空间的领域身份、Product / Project 归属、生命周期和来源关系；
-- MainConversation：复用 AI-PM Conversation 作为消息载体的候选关联；
-- Goal：Goal-chat 内的目标候选和用户确认状态；
-- Subject：Goal-chat 内的讨论主题和上下文边界；
-- SubjectMessageLink（概念关系）：每条原始 Message 唯一归属实际产生它的 Subject；
-- Subject lineage：ParentSubjectId / ForkMessageId 表达派生路径；
-- CurrentSubject：每个 MainConversation 当前讨论焦点的明确状态。
+1. **Goal-chat / MainConversation 层**：先评估现有 AI-PM Conversation 是否能通过最小、向后兼容的调整，支持 Product 或 Project 归属、跨 Project 工作范围引用、团队授权访问，以及与 Goal-chat 分离的生命周期。若能满足，复用现有 Conversation 作为消息存储；若不能，才为 Goal-chat 创建独立的 Conversation 存储/适配层。
+2. **Subject 层**：单独评估现有 Conversation 是否能支持 Subject 的消息组织和上下文语义。Subject 是主题及上下文边界，不天然等于独立 Conversation。若现有 Conversation 可以在不复制消息的前提下，正确表达消息归属、ForkMessageId、共享历史和派生后隔离，则复用；若做不到，才建立独立的 Subject / lineage / message-reference 存储模型。
+3. **消息只保存一份**：无论复用还是独立创建领域存储，原始消息内容应只有一个权威存储位置。Subject 派生通过引用和可见性规则实现，不复制父分支消息正文。
+4. **能力复用优先**：即使 Goal-chat 或 Subject 需要独立存储，也应优先复用 AI-PM 已有消息协议、模型调用、Response Envelope、交互持久化、Context Item、上下文构建和执行组织能力；不因存储不适配而复制整套聊天引擎。
 
-此结构仅用于说明职责边界。不能据此直接创建数据库表；还需先解决 Product 级归属、Conversation 访问控制、消息历史可见性、派生消息查询和并发写入语义。
+候选领域概念仍包括：GoalChat、MainConversation、Goal、Subject、Subject lineage、CurrentSubject。它们是待映射的概念，不是已经决定要创建的数据库表或服务。最终选择应由适配性评估证据决定，而不是先选存储再强行调整领域概念。
 
 ### 6.3 状态分层
 
@@ -234,20 +231,20 @@ P0 表示进入 Goal-chat 详细工程设计前必须解决的模型缺口，不
 
 本轮只形成兼容性结论，不启动实现。后续建议按以下顺序进行设计：
 
-1. **归属与访问模型**：Goal-chat Product / Project 归属、一个 MainConversation 与一个或多个底层 Conversation 的关系、团队成员访问和单用户历史隔离。
-2. **Subject / Message 语义**：消息唯一归属、派生点、共享前缀可见性、Current Subject 和服务端上下文构造。
+1. **Goal-chat Conversation 适配性**：逐项评估 Product / Project 归属、跨 Project 工作范围、团队授权访问、生命周期分离；比较兼容扩展现有 Conversation 与独立存储的成本及兼容性。
+2. **Subject Conversation 适配性**：独立评估 Subject 是否适合使用现有 Conversation；验证消息唯一存储、ForkMessageId、共享前缀可见性、派生后隔离、Current Subject 和服务端上下文构造。无法满足时再设计独立 Subject / message-reference 存储。
 3. **生命周期映射**：Goal-chat Completed / Cancelled 与底层 Conversation active / archived 的关系，明确取消与完成不能混淆。
 4. **Goal / Subject 领域模型**：五字段 Goal、三字段 Subject、确认与派生关系的最小数据契约。
 5. **上下文复用**：Context Anchor / Context Item / Public Outputs 如何被安全组合，不扩展它们的现有语义。
 6. **CUT 接入边界**：等 AI-PM CUT wire contract 和 Cognition 服务契约准备好后，定义 Goal-chat 成果如何进入现有 AI-PM CUT 生命周期。
 
-优先解决第 1、2 项，因为它们决定现有 Conversation 是否可以作为 MainConversation 的底层载体。其余设计不要先行固化成 schema 或 API。
+优先解决第 1、2 项，因为它们决定 Goal-chat 与 Subject 是否适合复用现有 Conversation。两者必须分别评估，不能把“Goal-chat 复用”自动推导为“Subject 也必须复用”，也不能反向推导。其余设计不要先行固化成 schema 或 API。
 
 ## 8. 最终判定
 
-**CONDITIONAL PASS — REUSE THE EXISTING CONVERSATION INFRASTRUCTURE, BUT DO NOT TREAT THE CURRENT CONVERSATION ROW AS THE COMPLETE GOAL-CHAT DOMAIN OBJECT.**
+**CONDITIONAL PASS — EVALUATE CONVERSATION REUSE SEPARATELY FOR GOAL-CHAT AND SUBJECT; REUSE WHEN FIT, CREATE SEPARATE STORAGE ONLY WHEN THE EXISTING MODEL CANNOT FIT WITHOUT SEMANTIC DISTORTION.**
 
-可以复用消息、上下文锚点、Context Item、Envelope、交互记录和执行基础设施；必须补齐 Product 级归属、Subject / Message 归属、Goal-chat 生命周期和团队访问语义。
+可以优先复用消息、上下文锚点、Context Item、Envelope、交互记录和执行基础设施。Goal-chat 与 Subject 的 Conversation 适配性必须分别验证；当前 Conversation 不能原样承载全部领域语义，但这不等于必须独立创建。只有在 Product / Project 归属、权限、生命周期或 Subject 派生历史无法通过合理兼容扩展解决时，才为相应层独立创建存储。
 
 CUT / Cognition 方向与 Goal-chat 设计兼容，但 CUT 传输绑定和 Cognition 新服务实现尚未就绪。Goal-chat 设计必须依赖其规范行为基线，而不能声称复用一条已经完整落地的端到端链路。
 
@@ -279,3 +276,4 @@ CUT / Cognition 方向与 Goal-chat 设计兼容，但 CUT 传输绑定和 Cogni
 ## 修订记录
 
 - 2026-12-20：读取 AI-PM master 代码基线、Conversation 相关迁移与服务、Context Item、Envelope、Chat Context、CUT Protocol V1、Cognition 独立重构架构基线及 Cognition README；形成只读兼容性审查结论。未触碰实现仓库。
+- 2026-12-20：根据 Owner 对 Conversation 复用策略的进一步明确，修订结论为“Goal-chat 与 Subject 分别评估；合用则复用，不合用才独立创建”；不再预设两者必须采用同一存储结构。
