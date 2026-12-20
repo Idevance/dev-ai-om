@@ -822,3 +822,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 41.2 修订记录
 
 - 2026-12-20：用户确认 Goal 被替换时，新 Goal 建立自己的 MainConversation；原 Goal 保留 MainConversation 和历史，并记录新旧 Goal 的替代关系。
+
+
+
+## 42. Goal 完成后保留 MainConversation；后续工作创建新 Goal（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-68 | Goal 标记为 Completed 后，保留原有 MainConversation 及完整讨论历史，不重新开启该 Goal | User-confirmed |
+| SUB-69 | 基于已完成 Goal 的成果继续开展新工作时，应创建新的 Goal，并为新 Goal 建立自己的 MainConversation | User-confirmed |
+| SUB-70 | 新 Goal 可以追溯来源 Goal 及所复用成果，但不自动继承原 Goal 的全部讨论、成果或领域对象 | User-confirmed |
+
+### 42.1 行为边界
+
+- 已完成 Goal 的 MainConversation 保留该 Goal 的完整历史。
+- 后续工作由新 Goal 承载，不重新打开已完成 Goal。
+- 本节不定义 Goal 完成判定、归档策略、成果复用或领域对象迁移规则。
+
+### 42.2 修订记录
+
+- 2026-12-20：用户确认 Goal 完成后保留原 MainConversation；后续工作应创建新 Goal 和新的 MainConversation。
