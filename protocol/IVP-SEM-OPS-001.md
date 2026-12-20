@@ -1,15 +1,15 @@
 # IVP-SEM-OPS-001 — SEM 浏览器运维面协议（读 + 写）
 
-- 状态：**草稿（Draft）——不构成实现授权**
-- 版本：`0.1.0`
+- 状态：**草稿（Draft）——不构成实现授权**；v0.2.0 定稿回填（T1/DEV-TASK-088，2026-12-20），协议升"已批准"待 Owner 显式确认（088 A4）
+- 版本：`0.2.0`
 - 创建/更新日期：`2026-12-20`
 - 提供方负责人：`Idevance/sem`（smark-sem，cognivance-sem 设计线 D-13/D-14/D-15）
 - 消费方负责人：`Idevance/ai-pm-frontend`（SEM 运维台页面）；经 `@cognivance-sem/ops-client` SDK 访问
 - 协议类型：API（HTTP/JSON，浏览器直连）
 - 传输方式/绑定：HTTP（`/ops/sem/v1`，仅 GET=读 / POST=写），内网明文（internal-http；TLS 延期至 SEM 2.0，见 smark-sem AGENTS.md 规则 2）
 - 参与程序：`sem-server`（10.1.1.20:18080 部署实例）、`ai-pm-frontend`（浏览器端）、Platform IAM（签发操作员令牌，见 §6）
-- 规范机器可读模式：`Idevance/sem` `docs/protocol/openapi/sem-ops-v1-draft.yaml` + `docs/protocol/json-schema/sem-ops-v1.schema.yaml`（提供方拥有；写面端点待首个设计定稿任务扩展后登记修订号）
-- 相关决策/需求/任务：Owner 裁决 2026-12-20（完整运维台一步到位 + 平台 IAM 链路），中央计划 `docs/开发/计划/DEV-计划-012-SEM-运维台-读-写-面-与-IAM-链路.md`
+- 规范机器可读模式：`Idevance/sem` `docs/protocol/openapi/sem-ops-v1-draft.yaml` + `docs/protocol/json-schema/sem-ops-v1.schema.yaml`（提供方拥有；**draft.2 已扩展至全部 8 端点**，`Idevance/sem` `270aadd`，2026-12-20）
+- 相关决策/需求/任务：Owner 裁决 2026-12-20（完整运维台一步到位 + 平台 IAM 链路），中央计划 `docs/开发/计划/DEV-计划-012-SEM-运维台-读-写-面-与-IAM-链路.md`（已批准）；定稿任务 `docs/开发/任务/DEV-TASK-088-SEM-OPS-设计定稿与模式扩展.md`
 
 ## 1. 目的与边界
 
@@ -73,13 +73,13 @@
 |---|---|---:|---:|---|
 | `display_name` | string | `computer_id` 缺省时必填 | 否 | 新建 computer 的显示名 |
 | `computer_id` | UUID | 否 | — | 为既有 computer 追加注册码；该 computer 存在活跃 runner 时 409（B-same 需先撤 runner） |
-| `ttl_seconds` | integer | 否 | — | 默认 600，上限 86400 |
+| `ttl_seconds` | integer | 否 | — | 默认 600；夹取边界 **60–3600**（域常量 `ENROLLMENT_TTL_*_SECONDS`），越界 422 |
 
 响应 201：`computer_id`、`enrollment_code_id`、`code`（**明文一次性码，全系统仅此一次出现**；SEM 只存 SHA-256 哈希）、`expires_at`。签发有意非幂等（每次调用即新码）。
 
 ### 5.2 `POST /enrollments/{enrollment_code_id}/revocation`（撤销码）
 
-请求 `{ "reason": string? }`。未消费 → 撤销（审计 `enrollment.revoked`）200；已撤销 → 幂等 200；已消费 → 409。
+请求 `{ "reason": string? }`。未消费 → 撤销（审计 `enrollment.revoked`）200；已撤销 → **409 非幂等**（`CodeRevoked`，实现证据 `revoke_enrollment` `identity.rs:302`——v0.1.0 草稿曾写"幂等 200"，T1 取证后修正）；已消费 → 409（`CodeAlreadyConsumed`，含并发 CAS 输家）；未知 id → 404。
 
 ### 5.3 `POST /computers/{computer_id}/runners/revocation`（CAS 撤销 Runner）
 
@@ -130,8 +130,9 @@
 
 ## 10. 完整示例与 TBD 清单
 
-- 请求/响应完整示例由提供方 OpenAPI 扩展任务产出（写面三端点 + 错误样例）；读面示例沿用 D-13 fixtures。
-- TBD（实现前必须定案并回填）：① `aud=sem-ops` 令牌签发机制（infra 权威）；② JWKS/issuer/CORS/限流数值（部署配置）；③ 写面 OpenAPI/JSON Schema 扩展修订；④ 409 冲突枚举与 CLI 事务逐一对齐表。
+- 请求/响应模式：OpenAPI `1.0.0-draft.2` 覆盖全部 8 端点（含 NotFound/Conflict/InvalidBody/ServiceUnavailable 响应组件）；JSON Schema 26 定义、引用闭合（smark-sem `270aadd`，2026-12-20）。完整线路示例随 T2 一致性测试 fixtures 固化；读面示例沿用 D-13 fixtures。
+- **已关闭（T1/DEV-TASK-088，2026-12-20）**：③ 写面 OpenAPI/JSON Schema 扩展——完成；④ 409 冲突枚举与 CLI/应用事务逐一对齐——D-15 §4.4 定稿表（实现证据逐条引用文件+行号；三处设计修正：撤码对已撤销码 **409 非幂等**、TTL 夹取 **60–3600**、CAS 撤 Runner **世代回放幂等 200+replay 标记**；"为既有 computer 追加码"确认为新操作员语义——redeem 侧 B-same 已被 `uq_runner_active_per_computer` 支撑，缺的只是签发命令）。
+- 仍开放（实现/部署前必须定案）：① `aud=sem-ops` 令牌签发机制（infra 权威，T5/DEV-TASK-092）；② JWKS/issuer/CORS/限流数值（部署配置）。
 
 ## 11. 一致性测试要求
 
