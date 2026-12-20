@@ -232,7 +232,12 @@ Goal-chat 不直接向 KB、PC、ProjC 分发 CUT，也不绕过 AI-PM 的 CUT �
 - 三个 Cognition 服务的结果可能不同；某一服务接受不要求其他服务接受。
 - CUT 一经用户确认并由 AI-PM 冻结，不得原地修改或重新打开；后续修正通过新的 AI-PM CUT 对象表达。
 
-### 5.7 未就绪的集成依赖
+### 5.7 候选材料接收契约与未就绪依赖
+
+本节的 Goal-chat → AI-PM 交接语义由《[HCI-01 Goal-chat → AI-PM 认知变更候选材料接收契约 V0.1](./HCI-01-Goal-chat-AI-PM-认知变更候选材料接收契约-V0.1.md)》进一步细化。该契约明确交接对象是候选材料而不是 CUT，并区分 AI-PM 材料受理、正式 CUT 草案创建、用户逐条确认及后续分发。
+
+该契约仍为 PROPOSED 领域 / 集成契约；以下 wire-level 事项仍未确定：
+
 ## 6. 与正式 Goal、Project 和知识权威的边界
 
 Goal-chat 内的 Goal 是讨论中逐步识别的目标对象，状态为 Pending / Confirmed。它不是正式 Product Goal、Project Goal 或 Task。
