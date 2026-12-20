@@ -309,3 +309,24 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 
 - 2026-12-20：用户确认 Candidate → Active 可由 LLM 自动完成，但须明确目标认知空间、来源归属、依据、认知性质和不确定性；用户观点无需 AI 批准；跨 Subject 内容必须明确采用；Active 不等于验证或共识。
 
+## 19. Active 退出与认知项失效处理（用户已确认）
+
+**决策：认知项退出 Active 时，必须区分生命周期状态与内容有效性。**
+
+- **Archived**：不再属于当前 Active 状态，但仍有历史或参考价值；不表示错误或失效。
+- **Superseded**：被明确的新认知项替代；必须保留新旧关系、原适用范围和历史；不表示旧项在所有条件下错误。
+- **Invalidated**：不是与 Archived / Superseded 并列的生命周期状态，而是独立的有效性状态。失效依据、边界和影响范围必须记录；失效项可能仍需保持 Active，以提示当前工作不可继续把它当作有效前提。
+
+转换规则：
+- Active → Archived：不再需要，但没有明确替代项。
+- Active → Superseded：有明确替代项，记录替代关系。
+- 发现失效：标记 Invalidated 或 Review Required（依证据是否足以确认），检查受影响的论证、结论、Subject Outcome 和 Goal Synthesis；不自动删除或静默覆盖。
+- 归档项重新使用前检查适用范围、证据和版本；恢复有效须记录新复核依据，不抹除旧失效记录。
+- 用户修订观点时保留旧版本及修订关系，不静默改写。
+
+软件开发验证场景见架构文档第 18.4 节。具体字段、事件类型、转换守卫和自动化策略仍待后续设计；本决策不构成实现授权。
+
+## 20. 修订记录补充
+
+- 2026-12-20：用户确认 Active 退出与认知项失效处理方向；明确 Archived / Superseded 是生命周期状态，Invalidated 是独立有效性维度。
+
