@@ -847,3 +847,101 @@ Candidate 可以在当前讨论中被提及、评估或作为待核实线索，�
 三者不是同一个操作。刷新本身不授权修改权威 Domain Object，也不自动证明旧认知错误。
 
 本节记录用户已确认的概念方向和交互决策；具体数据结构、刷新冲突处理、对象版本协议、UI 组件和实现策略仍待后续设计，不构成实现授权。
+
+
+## 20. Subject 认知封装、Public Outputs 与跨 Subject 影响分析（用户已确认方向）
+
+### 20.1 Goal Domain Context 的范围
+
+**决策：Goal Domain Context 只包含完成当前 Goal 所涉及的 Domain Object，不要求包含整个 Domain Model。**
+
+- Goal Domain Context 记录目标相关的权威领域对象、关系、来源及精确版本。
+- 对象是否纳入以完成 Goal 的必要性和相关性为准；不因对象存在于权威 Domain Model 中就自动纳入。
+- Goal Domain Context 是目标范围内的领域参照与协调上下文，不是第二份权威 Domain Model。
+- 多个 Subject 可以分别引用 Goal Domain Context 中的同一权威对象，但各自维护独立的工作认知。
+
+### 20.2 Subject Cognitive Boundary：认知封装与成果接口
+
+**决策方向：Subject 是具有独立认知封装、对外成果接口和独立生命周期的协作单元。**
+
+借用 class 的 public/private 封装思想，但这是认知与协作边界，不是编程语言访问控制的直接映射。
+
+每个 Subject 包含：
+
+- **Private Cognition**：Subject 内部持续维护的认知状态，包括 User Perspective、AI Perspective、Shared Deliberation State、Claims、Assumptions、Arguments、Evidence、分歧、探索过程，以及有持续价值的形成依据和历史引用。它们默认不全部进入 Goal 的常规上下文。
+- **Public Outputs**：Subject 主动向所属 Goal 发布的成果接口。Goal 可消费这些成果，而不需要读取 Subject 的全部内部认知。
+- **Lifecycle**：Subject 独立创建、拆分、合并、暂停、恢复、结束或废弃；生命周期变化不得抹除已发布成果的来源和历史。
+
+Private 不等于不可访问或永不共享。Goal/其他 Subject 可以在需要时请求或发现相关内部信息，但发现不等于采用；跨边界采用仍须保留来源和版本，并遵守既有明确采用原则。
+
+### 20.3 Public Outputs 的候选类型
+
+Public Outputs 是 Subject 的对外成果，不只是最终结论。候选类型包括：
+
+- **Conclusion**：当前形成的结论；
+- **Decision Proposal**：提交 Goal 考虑的决策建议；
+- **Constraint**：对 Goal 或其他成果构成的约束；
+- **Open Issue**：尚未解决且影响 Goal 的问题；
+- **Dependency**：对其他 Subject 成果的依赖或请求；
+- **Outcome**：Subject 对 Goal 的阶段性或最终贡献。
+
+每个 Output 至少应有稳定身份、所属 Subject、版本、内容、来源/依据、状态和适用范围。具体类型与字段仍待后续规范化。
+
+### 20.4 Public Output 生命周期与 Goal 消费
+
+候选状态：
+
+- **Draft**：Subject 内部形成，尚未发布给 Goal；
+- **Published**：已发布，Goal 可以评估和消费；
+- **Updated**：已发布成果发生实质更新，原消费方需要重新评估；
+- **Withdrawn**：Subject 撤回该成果，保留撤回原因和历史；
+- **Superseded**：已有新成果取代，保留新旧关系。
+
+**Published 不等于 Accepted。** Subject 发布成果不代表 Goal 已认可；Goal 的采纳、综合和验收仍由 Goal Synthesis / Goal Assessment 处理。Goal 不得把一个 Subject 的成果自动描述为其他 Subject 的共同结论。
+
+### 20.5 跨 Subject 成果依赖
+
+**决策：Subject 之间必须能够表达成果级依赖，以支持变更影响分析；不能仅依赖粗粒度 Subject 之间的关系。**
+
+候选关系：
+
+- **Depends On**：某 Public Output 的成立或适用依赖另一个 Output；
+- **Constrains**：一个 Output 对另一个 Output 形成约束；
+- **Derived From**：一个 Output 从另一个 Output 推导而来；
+- **References**：仅引用来源，不表示存在实质依赖。
+
+关系应定位到具体 Output 及其版本，并保留来源。仅有 References 不应自动推断为实质依赖。
+
+### 20.6 Public Output 更新后的跨 Subject 影响分析
+
+**决策：Subject 更新、撤回或替代已发布成果时，Goal 不仅重新评估 Goal Synthesis，还必须分析其他 Subject 是否依赖该成果并受到影响。**
+
+建议流程：
+
+1. 记录 Public Output 的新版本、更新/撤回/替代状态及变化内容。
+2. 沿成果级依赖关系查找直接和间接受影响的 Public Outputs、Subject Outcomes 及 Goal Synthesis。
+3. 对每个候选影响进行语义分析，区分确定影响、待复核影响、未知影响和无影响。
+4. 检查影响是否破坏既有成果的前提、约束、推导或适用范围。
+5. 对受影响 Subject 标记 Review Required；若旧成果已不再兼容当前更新，则标记 Breaking Change，并明确需要继续修复的事项。
+6. 通知用户：哪些 Subject 受影响、影响依据、哪些成果需要复核或修复、修复依赖及当前阻塞。
+7. 受影响 Subject 在自己的认知边界内继续修复，并发布更新后的 Public Outputs。
+8. Goal 根据更新后的成果重新进行 Synthesis / Assessment；修复完成前，不得把受影响成果继续显示为无条件有效。
+
+影响判断候选状态：
+
+- **No Impact**：有依据地确认不受影响；
+- **Review Required**：需要受影响 Subject 复核，尚不能确定是否需要修改；
+- **Breaking Change**：原成果与更新后的依赖不兼容，需要修复或重新设计；
+- **Unknown Impact**：证据或依赖信息不足，无法可靠判断。
+
+Breaking Change 不等于系统自动完成修复。LLM 应提出修复目标、受影响成果和依赖关系，并在对应 Subject 中继续推进；不得静默改写其他 Subject 的认知或伪称修复完成。
+
+### 20.7 Goal 通知与人工可见性
+
+- 已发布成果发生实质更新、撤回或替代时，Goal 应收到状态变化并启动影响分析。
+- 有受影响 Subject 时，必须向用户明确报告受影响主体、影响等级、依据及待办修复。
+- 仅引用但无实质依赖的 Subject 不应被无差别标记为 Breaking Change。
+- 通知是当前交互内的协作反馈，不授权 AI 在后台主动联系用户或创建 unsolicited interaction。
+- 具体通知呈现、修复任务拆分、阻塞传播和自动重新评估策略仍待设计。
+
+本节记录用户已确认的架构方向；Public Output 类型/状态 schema、依赖图数据结构、影响分析算法、修复工作流和 API 仍待设计，不构成实现授权。
