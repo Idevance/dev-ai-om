@@ -1,0 +1,437 @@
+# HCI-01 人机交互与目标驱动协作架构 V0.3
+
+- 日期：2026-12-20
+- 版本：V0.3
+- 状态：**Proposed — consolidated discussion baseline；待独立设计评审与 Owner 最终确认**
+- 范围：HCI-01 P0 Architecture & Contract 的持续设计输入
+- 讨论来源：ChatGPT 连续讨论《改进人机交互方式》《改进人机交互方式 (1)》《改进人机交互方式 (2)》《改进人机交互方式 (3)》
+- 上一轮草案：HCI-01 P0 V0.1 / V0.2（此前在讨论中形成；本版本为整合修订，不代表已通过独立审查）
+- 关联实现仓库：`Idevance/ai-pm`、`Idevance/ai-pm-frontend`
+- 实现核对基线：`Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`
+- 中央文档仓库基线：`Idevance/dev-ai-om@2e3697ca9e760da035cfeea7227b6daf684aaeb3`
+
+> 本文记录讨论形成的架构方向、已确认原则和仍待确认的设计。它不是实现事实报告，不是 API/数据库契约，也不授权实现、迁移、发布或部署。
+
+## 1. 目标与协作立场
+
+HCI-01 的目标是让 AI-PM 支持人和 AI 作为平等认知协作者，共同理解问题、形成目标、组织研究与讨论、管理证据和分歧，并在适当的人类授权下推进决策与执行。
+
+**平等协作者（Equal Collaborators）**：
+- 认知层面平等：人和 AI 都可以提出问题、挑战观点、发现错误、提出方案、形成独立判断。
+- 协作层面平等：双方可在当前交互中积极推进讨论，而不是人只派任务、AI 只被动回答。
+- 权力层面不对等：AI 不拥有人的最终授权权；受保护操作、正式决定和业务审批仍由有权的人控制。
+
+核心原则：
+
+> The Human Controls Access. The AI Can Request and Use Authorized Capabilities.
+
+人控制访问权限；AI 可以提出能力请求，并在获得授权后使用相应能力。
+
+## 2. 交互发起与 AI 主动性边界
+
+用户发起交互。AI 不得主动联系用户、创建 unsolicited interaction、后台主动 outreach 或自行制造新的用户待办。
+
+在用户已经发起的当前交互内，AI 可以：
+- 主动分析、质疑、提出替代方案和风险；
+- 判断需要哪些上下文或能力；
+- 请求用户提供额外信息或授权；
+- 在已授权任务范围内连续推进，不必每个内部步骤都重新询问。
+
+边界：
+- 用户发起一次交互不等于授予无限任务范围或权限。
+- AI 可提出 Goal 范围扩张，但必须由用户明确确认。
+- 沉默不等于同意、认可或授权。
+- 新 Goal、新权限、新业务目标不能自动包含在既有授权中。
+- 读取 PC / ProjC / KB 不需要额外的 HCI per-read approval prompt，但只限当前 AI 执行上下文在既有后端策略下可访问的数据；不因此产生新权限。
+- 用户直接要求代码评审是明确的任务指令，不绕过 Provider 认证、连接、用户可见性或后端权限。
+
+## 3. Interaction Intensity
+
+参与积极程度是交互风格配置，不是权限配置。
+
+| 模式 | 行为 |
+|---|---|
+| Conservative | 回答明确问题，不主动扩展非必要讨论 |
+| Balanced（默认） | 提出必要问题、建议和明显风险 |
+| Collaborative | 深入讨论、主动质疑、比较替代方案 |
+| Expert | 独立形成判断，系统论证并主动寻找反例 |
+
+所有模式遵守相同的交互发起、授权、安全和 Human Gate 规则。
+
+## 4. Goal-Centric Multi-Subject Architecture
+
+架构采用 **Goal-Centric, Multi-Subject, Federated Cognition**（目标驱动、多主体、联邦式认知）。
+
+核心结构：
+
+`Conversation → Goal → Multiple Subjects → Deliberation → Goal Synthesis → Goal Assessment`
+
+### 4.1 Conversation
+
+Conversation 是连续交流容器，保存不可变 Message 历史。一个 Conversation 可以包含多个 Goal；Conversation 不等于单一 Goal、单一主题或单一 Subject。
+
+### 4.2 Goal
+
+Goal 定义需要完成的目标、范围、预期成果和验收条件。LLM 根据用户初始提示形成 Goal proposal：
+- 目标清楚、低风险时，可以暂定 Goal 并继续，不要求每次都中断用户确认。
+- 目标歧义会实质改变目标、范围或验收时，提出针对性澄清。
+- 必须区分 User Intent、Goal Interpretation、Acceptance Criteria。
+- AI 形成 Goal Interpretation 不等于用户批准所有范围，更不等于访问或执行授权。
+
+建议记录：
+- goal_id、conversation_id、origin_message_id；
+- title、user_intent、interpreted_intent；
+- in_scope、out_of_scope；
+- expected_outcomes、acceptance_criteria；
+- status、revision、created/recorded time；
+- 用户确认及历史。
+
+Goal 生命周期：`Proposed`、`Active`、`Paused`、`Achieved`、`Abandoned`、`Superseded`。
+
+Goal 变更类型：
+- Clarification：澄清既有含义；
+- Refinement：提高精度，不改变根本范围；
+- Expansion：扩展目标范围，必须向用户明确提议并确认；
+- Replacement：以新 Goal 替代旧 Goal，保留旧记录并建立 supersedes 关系。
+
+一个 Conversation 可以有多个独立 Goal。明显不同的新想法默认建立新 Goal；只有确属旧 Goal 的必要组成部分时，AI 才提出 Expansion。Goal 之间可通过 Supports、Depends on、Derived from、Supersedes 关联。可以引用其他 Goal 的 Subject、证据和结论，但不自动共享或覆盖可变认知状态。
+
+### 4.3 Subject
+
+Subject 是为完成 Goal 而建立的独立认知空间，围绕相对独立、需要持续演进的问题组织讨论。它不是人、不是一条消息，也不是简单 topic 标签。
+
+一个 Goal 可以动态拥有多个 Subject；无需一开始列全。Subject 的存在必须服务于 Goal，而不是 Goal 迁就 Subject。
+
+Subject 生命周期：`Proposed`、`Active`、`Paused`、`Concluded`、`Abandoned`、`Superseded`。
+
+LLM 管理 Subject 生命周期：
+- 当前问题属于当前 Subject，就继续；
+- 出现相对独立且需要持续研究的问题，可创建新 Subject；
+- 普通小细节、临时提问不必新建；
+- 可提出拆分、合并、暂停、恢复、废弃和重新审议；
+- 普通认知组织行为可自动执行并记录理由，但不能借此扩张 Goal、改变用户决定或获得新权限；
+- 废弃不等于删除，历史、原因和消息关联必须保留。
+
+### 4.4 Subject 拆分与合并
+
+**拆分：Preserve-and-Derive**
+1. 保留原 Subject 的全部认知内容、消息关联和历史。
+2. 原 Subject 标记 Superseded，记录原因。
+3. 创建两个或多个派生 Subject，记录 derivation 关系。
+4. 原 Subject 结论不会自动变成新 Subject 自己的结论；需要时通过带来源版本的引用继承。
+5. 原 Subject 不再作为活跃焦点，但仍可查询和审议。
+
+**合并：Preserve-and-Integrate**
+1. 保留原 Subject 的认知内容、历史和观点归属。
+2. 原 Subject 标记 Superseded。
+3. 创建新的整合 Subject。
+4. 保留来源、独立观点、冲突和原本明确形成的共同结论。
+5. 新结论在整合 Subject 中重新形成；合并不代表共识。
+
+部分重叠通常建立关系或共享引用，不直接合并。只有原 Subject 已不再具有独立问题边界时才整合。
+
+### 4.5 Discussion Graph
+
+Subject 之间使用显式关系图，不强制树形：
+- Decomposes
+- Constrains
+- Depends on
+- Informs
+- Conflicts with
+- Integrates
+- References
+- Supports
+- Derived from
+- Supersedes
+
+## 5. Subject 独立认知空间
+
+采用 **Independent Perspectives + Shared Deliberation State**。
+
+每个 Subject 包含三部分：
+
+**User Perspective**
+- 用户表达的事实判断、假设、立场、论证和结论；
+- 用户对自己观点的纠正、撤回和修订。
+
+**AI Perspective**
+- AI 独立形成的分析、假设、立场、论证、质疑和建议；
+- AI 对自身观点的修订历史。
+
+**Shared Deliberation State**
+- 双方共同讨论的工作空间：问题、证据、分歧、选项、暂定结论、未解决事项和阶段性共识。
+
+规则：
+- 保留分歧，不强制统一。
+- Shared Deliberation State 不是双方共同信念。
+- 只有双方明确 endorse，才能形成 Joint Conclusion。
+- AI 可以改变自己的观点，但不能更改用户观点；用户可以纠正自己的观点。
+- 不建立两套完全隔离的全量数据库；以有归属的认知项和共享协调层实现。
+- 观点、事实、结论和人工决定必须分开建模。
+- 用户表达不等于用户认可 AI 的解释；用户明确表达、明确认可、没有反对、AI 推断认可，是不同状态。
+- 沉默不是认可。
+
+## 6. 认知内容、来源和认可
+
+认知项至少有三个独立维度：
+
+### 6.1 Provenance：来源是谁/什么
+
+候选类型：`User`、`AI`、`Joint`、`External`、`Conversation`、`RepositoryEvidence`、`SystemObservation`、`Derived`。
+
+Derived 必须保留完整输入来源链。
+
+### 6.2 Epistemic Status：内容的认知性质
+
+`Question`、`Fact`、`Assumption`、`Position`、`Argument`、`Conclusion`。
+
+### 6.3 Endorsement：双方认可关系
+
+`Unendorsed`、`UserEndorsed`、`AIEndorsed`、`JointlyEndorsed`、`Contested`。
+
+三者不能合并。例如用户提出的 Position 后来得到 AI 认可，来源仍是 User，性质仍是 Position，认可关系才变为 Jointly Endorsed。
+
+状态规则：
+- User Position：用户表达即可记录，不需 AI 批准；AI 可质疑；用户可修订或撤回。
+- AI Position：AI 可独立提出；用户可质疑；AI 可自行修订。
+- Provisional Conclusion：可由用户或 AI 提出，保留证据和论证，可挑战、修订或推翻。
+- Joint Conclusion：双方明确认可，保留认可依据和版本；后续可重新审议；不等于业务审批。
+- Human Decision：由有权的人明确作出，记录决策者、时间、依据和历史；AI 不能代替。
+- Business Approval、Capability Authorization 与 Joint Conclusion 不可互相替代。
+
+## 7. Cognitive Events、Snapshots 与版本
+
+采用 **不可变 Cognitive Events + 可重建 Cognitive Snapshots**。
+
+- Message 是原始交流记录，不可变。
+- Cognitive Event 是重要认知变化的结构化记录，不是聊天记录副本。
+- 只有实质影响 Goal/Subject 的变化才需要事件，不要求每条消息产生事件。
+- LLM 负责自动维护认知结构；用户可纠正、补充、反对、撤回、修订结论和恢复历史版本。
+- AI 推断不等于已确认事实；AI 建议不等于人工决定。
+- Snapshot 是读取和展示优化的投影，可从事件重建，不是事实来源。
+
+事件例子：
+`GoalProposed`、`GoalConfirmed`、`GoalRevised`、`GoalExpanded`、`SubjectCreated`、`SubjectSplit`、`SubjectMerged`、`SubjectPaused`、`SubjectAbandoned`、`PositionExpressed`、`PositionChallenged`、`ArgumentAdded`、`EvidenceReferenced`、`ConclusionProposed`、`ConclusionEndorsed`、`ConclusionRevised`、`ReviewRequired`、`GoalSynthesisCreated`、`GoalAssessmentCreated`、`HumanAcceptanceRecorded`。
+
+### 7.1 时间语义
+
+区分：
+- Valid Time：内容在现实或被建模讨论中何时有效；
+- Recorded Time：系统何时收到、记录或知道该内容，由可信服务端生成，不由 LLM 伪造。
+
+发现错误的时间不等于错误开始存在的时间。用户修订过去观点与外部事实发生变化是不同事件。修订追加事件，不覆盖历史。
+
+### 7.2 版本维度
+
+至少区分：
+- Item Version
+- Subject Revision
+- Goal Revision
+
+Goal Synthesis 固定引用其使用的 Goal Revision、Subject Outcome revisions 和 Evidence versions。Goal Assessment 固定引用被评估的 Goal、Synthesis、验收标准及证据版本。
+
+事件顺序不能只依赖墙上时钟；并发追加需要可信的序列号/expected revision 或等价机制。Snapshot 必须标记其所投影到的事件序列/修订版，并可检测陈旧状态。
+
+**时间模型 TM-01 至 TM-05 的完整规范化状态见决策登记册；尚未获得用户对五项技术规则逐项的最终确认。**
+
+## 8. Evidence & Provenance
+
+Provenance、Evidence、Verification、Endorsement 分开管理。
+
+Evidence 是独立对象，Claim/Argument 通过显式关系引用，不把证据直接嵌入认知内容中。
+
+Evidence 关系：
+`Supports`、`Contradicts`、`Qualifies`、`DerivedFrom`、`Contextualizes`、`Supersedes`。
+
+Verification 状态：
+`Unverified`、`PartiallyVerified`、`Verified`、`Contradicted`、`Invalidated`、`Inconclusive`。
+
+Verified 只表示在指定范围和方法下完成验证，不等于绝对真实。
+
+证据定位建议：
+- Repository：commit/ref、path、line range、content hash；
+- CI：source commit、workflow/run、环境、测试结果；
+- Web/External：来源身份、捕获/观察时间、版本或 hash（可用时）；
+- User Statement：source Message 和相关摘录。
+
+来源可靠性依场景判断：
+- 用户陈述是用户意图、观点、个人报告的直接来源；不能仅因缺少外部证据否定用户对自身意图/决定的表达权。
+- AI 推理可支持分析和推导，不是独立外部事实验证。
+- 官方文档证明公开规范，不必然证明部署行为。
+- 源代码证明实现文本，不证明运行时必然正确。
+- CI 证明指定版本、环境和测试集下的结果，不证明所有场景。
+
+证据变化链：
+`EvidenceInvalidated → 识别依赖 Claim → 检查 Conclusion → 标记受影响 Subject Review Required → 检查 Goal Synthesis/Assessment`。
+
+证据失效不自动证明原结论错误，也不自动改变既有结论、用户观点或人工决定。
+
+## 9. Reasoning & Argument Model
+
+采用 **Adaptive Argument Structuring**：
+- LLM 维护 Argument Graph；
+- 按重要性结构化，不是逐条消息形式化；
+- 普通交流不强制建立 Argument；
+- 明确立场可形成 Claim；
+- 存在实质理由时形成 Argument / Premise；
+- 出现反对意见时形成 Counterargument；
+- 重要结论保留完整推理链；
+- 用户可纠正、补充或要求展开。
+
+基础对象：Claim、Argument、Premise、Inference、Evidence、Counterargument、Rebuttal、Qualification。
+
+分歧类型：
+- Factual
+- Interpretive
+- Assumption
+- Logical
+- Value
+- Scope
+
+AI 可检查前提支持、证据相关性、推理有效性、循环论证、隐藏假设、推理跳跃、反例、替代解释、适用范围和不确定性，但不能因为认为用户论证较弱而自动改变用户立场。
+
+不使用单一 0–100 总分。按 Premise Support、Inference Validity、Evidence Relevance、Counterargument Coverage、Scope Adequacy、Uncertainty 分维度定性评价，并给出理由和证据。
+
+## 10. Context Orchestration
+
+采用 **Automatic Discovery, Explicit Adoption**。
+
+上下文分层：
+- L1 Conversation Context：相关 Message、最新用户意图、当前交互状态；
+- L2 Goal Context：Goal 定义、范围、预期成果、验收条件、历史；
+- L3 Subject Context：当前 Subject 的 User Perspective、AI Perspective、Shared Deliberation State 和未解决问题；
+- L4 Referenced Context：其他 Subject/Goal 中被引用并采用的事实、证据、观点和结论，保留来源及版本；
+- L5 External Context：PC、ProjC、KB、项目对象、代码仓库等当前有权访问的外部资源。
+
+Active Focus 标识当前工作的 Goal / Subject：
+- 是导航状态，不是认知内容或生命周期变化；
+- 切换时保存原状态、加载新状态；
+- 不因切换自动暂停/结束原 Goal 或 Subject；
+- 不把 Subject B 的观点自动写入 Subject A。
+
+自动发现与明确采用：
+- LLM 可自动发现其他 Subject/Goal 中相关信息；
+- 发现不等于采用；
+- LLM 应说明拟采用内容和理由，形成带来源版本的引用；
+- 来源变化触发 Review Required，不自动覆盖使用方的解释或结论。
+
+Context Manifest 内部记录：
+- Active Goal / Active Subject；
+- Included Items / Referenced Items / Excluded Context；
+- Source Versions / hashes；
+- Context Reason；
+- assembly time、builder/policy version；
+- truncation/omission metadata。
+
+上下文选择不等于权限授权。外部资源读取继续遵守现有后端权限、租户、项目和对象可见性策略。
+
+## 11. Goal Synthesis & Assessment
+
+三层：
+1. Subject Outcomes：Findings、Conclusions、Evidence、Disagreements、Unresolved Issues、Dependencies、Limitations、Outcome Status。
+2. Goal Synthesis：跨 Subject 整合，识别依赖、冲突、缺口和共同成果，不强制统一结论。
+3. Goal Assessment：对照验收条件，评估完成程度、阻塞和剩余工作。
+
+验收条件状态：
+`Met`、`Partially Met`、`Not Met`、`Blocked`、`Not Applicable`。Not Applicable 必须说明原因，AI 不得单方面降低验收标准。
+
+Goal 整体评估：
+`Achieved`、`Partially Achieved`、`Not Achieved`、`Blocked`。
+
+AI Assessment 与 Human Acceptance 分开：
+- 普通探索 Goal 可由 AI 在验收条件满足时标记 Achieved；
+- 正式项目成果、架构基线和重要交付物必须人工验收；
+- Assessment 必须展示证据、缺口、不确定性和使用的精确版本；
+- Subject Outcome 变化时，标记 Synthesis Review Required，保留旧版本并重新综合；
+- Goal 完成后保留历史；重新打开追加新事件，不覆盖原完成记录。
+
+## 12. Clarification & Inquiry Policy
+
+复用 AI-PM 已有的 Discovery / Interview 问题执行机制；HCI 定义跨 Goal、Subject 和一般协作的统一决策语义，不另建竞争性的 Question/Answer 子系统。
+
+四种结果：
+- `Proceed`：信息足够，继续；
+- `Proceed with Assumption`：采用可逆、明确标记的暂定假设继续；
+- `Record Uncertainty`：记录未知及其影响，不打断；
+- `Ask User`：必须澄清后才能负责任地继续。
+
+当不确定性实质影响 Goal/范围/验收、权限或资源边界、人工/业务决定、重要结论/正式交付、安全或不可逆操作，或会造成重大返工时，优先询问。低影响未知项应记录或采用明确假设，不应频繁打断。
+
+提问要求：
+- 聚焦最重要的未知；
+- 说明 why_blocking，即不澄清会造成什么问题；
+- 简短、可回答；
+- 不重复询问上下文已有信息；
+- 已回答、延期或拒绝的问题，除非情况实质变化，不重复轰炸；
+- 优先一次一个关键问题；只有多个独立信息都确实阻塞时才紧凑合并提问；
+- 用户可 defer 或 decline；若非阻塞则带不确定性继续，若阻塞则暂停受影响步骤或标记 Blocked；
+- 沉默不能当作答案、同意或授权。
+
+## 13. Capability Request & Authorization
+
+能力请求至少说明：
+- 为什么需要；
+- 资源身份与精确范围；
+- 请求的操作；
+- 目的和预期结果；
+- 生命周期/过期时间；
+- 限制与副作用。
+
+授权结果：Grant、Deny、Narrow、Revoke。无响应不构成授权。
+
+能力至少区分：
+`read_code`、`read_history`、`read_metadata`、`static_analysis`、`build`、`run_tests`、`run_shell`、`write_files`、`create_commit`、`open_pull_request`、`merge_pull_request`。
+
+只读代码授权不隐含测试、Shell、写文件、提交、PR 或合并授权。后端/执行层必须在执行时验证授权主体、AI execution identity、资源、ref/path、操作、目的、期限和约束；过期/撤销必须生效。UI 确认不是权限执行机制；审计记录是证据，不是授权本身。
+
+## 14. AI-PM 现有能力复用原则
+
+对 AI-PM 做了只读源码核对。现有系统已有若干上下文与澄清能力，但它们各自服务不同执行范围，不应混为一个通用认知模型：
+
+- Conversation Context Anchor：会话级 Project/Repository locator。
+- Conversation Context Items：对象级引用/附件，保存对象身份与版本/hash，不是 Subject cognition。
+- InterviewContextBuilder：Discovery Interview 的只读上下文投影。
+- AnalysisContext / analysis_run.context_snapshot：特定分析执行的输入快照。
+- RunContract / GoalSnapshot：Task/Run 绑定的执行契约，不是一般 Conversation Goal/Subject。
+- 前端 Context Management / Conversation Continuity 设计：要求历史结果保留其原始上下文快照，不被当前上下文静默替换。
+- Discovery orchestration：结构化 findings/questions、blocking rationale、deferred、slot completeness 和人工介入流程；复用现有机制，HCI 增加通用策略层。
+
+当前源码核对和具体差距见配套文档《HCI-01 AI-PM 上下文能力映射与差距分析 V0.1》。
+
+## 15. 兼容性、安全和治理约束
+
+- 保留现有八类 Response Envelope，不新增第九类。
+- Conversation / Message 继续作为交流历史。
+- 复用现有 Context Item，不另造第二套 Context Item / Context Set。
+- 不把 Interaction write-back 当成 Capability Authorization。
+- 不将 PC/ProjC/KB 视为无条件读取；只在当前执行上下文已获权限时无需额外 HCI per-read prompt。
+- Backend owns HTTP/API contract；Frontend consumes approved/generated contract。
+- Discussion Agreement、Human Decision、Capability Authorization、Business Approval、Human Acceptance 分开管理。
+- 设计文档进主线不等于设计获批；Proposed/Draft 不授权实现。
+
+## 16. 明确非目标
+
+- 不替换 Conversation/Message。
+- 不把每条消息都持久化为认知事件。
+- 不强迫 User 与 AI 统一观点。
+- 不建立第二套通用 Discovery / Question-Answer 系统。
+- 不增加第九种 Response Envelope。
+- 不建立平行权限系统。
+- 不将 Context Anchor、Context Item、Task RunContract 或 Analysis Snapshot 误认为完整 HCI Context Orchestration。
+- 不在完成现状映射和差距审查前预先决定新表、新服务、API 或物理 schema。
+- 不允许 AI 主动 outreach 或创建用户未发起的新交互。
+
+## 17. 待完成事项与当前状态
+
+1. 完成 TM-01 至 TM-05 的明确裁决。
+2. 评审 Context Manifest、Active Focus、跨 Subject adoption 和依赖失效规则。
+3. 对 Cognition Service 当前接口进行专项核验，确认已退役的旧 PC/KB prompt sections 的替代供给路径。
+4. 完成 AI-PM route-by-route API/权限契约盘点。
+5. 定义 Cognitive Event 的并发追加、序列和 Snapshot 重建保证。
+6. 决定哪些认知项需要规范化持久化，哪些可以作为投影派生。
+7. 对 V0.3 进行独立设计评审。
+8. Owner 最终确认后，才可将相关内容提升为正式架构基线；实施仍需单独授权。
+
+## 18. 变更记录
+
+- 2026-12-20：整合四个连续 HCI 讨论串的实质决策，形成 V0.3。加入 Goal-Centric Multi-Subject、独立认知视角、事件/时间/版本、Evidence/Argument、Goal Synthesis/Assessment、Clarification Policy，以及 AI-PM 复用原则。状态保持 Proposed，待独立评审与 Owner 确认。
