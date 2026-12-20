@@ -47,6 +47,8 @@ DEV-TASK-098 完成了 Draft 0.2.0 的旧条款清理，协议版本提升为 **
 
 **后果：** D-01 未裁决/证据未齐时，Candidate Handoff workload authentication 不可实现；不能用 Team CPK 或个人 CPK 兜底。
 
+**替代方案与影响：** 使用 AI-PM/Identity 专用 workload credential，隔离性更强但新增签发、轮换和支持成本；继续使用现有通用 service JWT 且不增加专用边界则无法安全接入。
+
 **Owner decision:** Pending.
 
 ### D-02 — Delegation grant authority
@@ -77,6 +79,8 @@ DEV-TASK-098 完成了 Draft 0.2.0 的旧条款清理，协议版本提升为 **
 
 **后果：** Owner 未确认前，不能将推荐 predicate 写成已批准产品规则；身份/成员资格无法验证时 fail closed。
 
+**替代方案与影响：** Product 仅允许 Product Owner/Member、Project 仅允许显式 Project Member，授权面更窄但会偏离 TrustedHuman visibility 基线，且两种 OwnerScope 的用户资格规则不同；Alpha 暂不支持某一 scope 则更简单，但会限制产品范围。
+
 **Owner decision:** Pending.
 
 ### D-04 — Grant TTL, consumption and retention
@@ -88,6 +92,8 @@ DEV-TASK-098 完成了 Draft 0.2.0 的旧条款清理，协议版本提升为 **
 **推荐：** 保持短期、一次性、可撤销；不要在缺乏实际 UI 流程和运维窗口证据时拍定分钟数。先收集用户确认到提交的最大合理延迟、网络恢复窗口、服务端处理截止时间和审计保留要求，再由 Owner 决定 TTL 与 receipt retention。Grant TTL 和 receipt retention 是不同参数，不应强制设为同一数值。
 
 **后果：** D-04 未裁决，物理存储/并发/重试 contract 无法冻结。
+
+**替代方案与影响：** 采用较长 TTL 可降低用户授权后提交过期的概率，但扩大 grant 泄露/滥用窗口；采用极短 TTL 可缩小风险窗口，但更容易因用户停留或网络恢复而要求重新授权。应以真实 UX/恢复窗口证据选择，而非直接套用常数。
 
 **Owner decision:** Pending.
 
@@ -104,11 +110,15 @@ DEV-TASK-098 完成了 Draft 0.2.0 的旧条款清理，协议版本提升为 **
 
 **未知：** 当前没有证据证明所有候选信号均可被 AI-PM 实时观察；并发受理与撤销的线性化边界也未设计。
 
+**替代方案与影响：** 若 Alpha 只检查 grant 自身 revoke/expiry 与提交时可读取的身份/OwnerScope 状态，物理实现较简单，但不能承诺所有外部状态变化实时生效；若要求所有候选信号实时失效，则必须建设可靠事件/查询链路并定义并发线性化，成本更高。
+
 **Owner decision:** Pending.
 
 ### C-01 — Product OwnerScope authorization readiness
 
 **推荐：** Product-scoped handoff 继续 fail closed，直到稳定 Product identity、tenant/owning Team 解析、当前 human eligibility 与 Candidate Handoff operation authorization 可由 AI-PM 权威验证。不得把 Product Member 表、Team CPK 或 Project grant 当作替代品。
+
+**替代方案与影响：** Alpha 完全不提供 Product-scoped handoff，直到后续版本具备可验证能力；这是最保守且最易审计的选择，但限制 Product-level 使用场景。不得通过 Project grant 或 Team CPK 降级实现。
 
 **Owner decision:** Pending; source capability evidence required.
 
