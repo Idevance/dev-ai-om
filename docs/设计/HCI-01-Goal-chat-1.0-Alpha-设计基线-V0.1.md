@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1
 
 - 日期：2026-12-20
-- 状态：**DRAFT — CONSOLIDATED ALPHA DESIGN BASELINE; OWNER ACCEPTANCE PENDING**
+- 状态：**AI-APPROVED WITH CONDITIONS — DELEGATED DESIGN-REVIEW AUTHORITY; IMPLEMENTATION NOT AUTHORIZED**
 - 任务：DEV-TASK-093（In Progress；bounded design/documentation authorized）
 - 适用范围：HCI-01 Goal-chat 1.0 Alpha
 - 设计原则：自然语言优先、LLM 主动结构化、用户掌握重要决定、最小闭环、独立领域建模
@@ -287,9 +287,9 @@ SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 
 
 ## 9. 审查状态与授权边界
 
-本文件是 DEV-TASK-093 授权范围内的设计整合稿，**尚待独立一致性审查及 Owner 最终接受**。当前技术设计总审查报告的 CONDITIONAL PASS 是前序文档审查结论，不自动转化为本基线的 PASS 或 Owner acceptance。
+本文件已依据 Owner 对后续设计审查与文档审批的委托，在 DEV-TASK-093 范围内获 **AI design approval with conditions**。跨文档一致性审查结论为 PASS WITH CONDITIONS；本次审查不是独立 reviewer review，也不冒充 Owner 逐项签字。条件与开放事项见《HCI-01 Goal-chat 1.0 Alpha 跨文档一致性审查 V0.1》。
 
-允许：分析、设计协调、文档修订、记录验收场景、准备独立评审材料。
+允许：分析、设计协调、文档修订、记录验收场景和设计审查。
 
 不允许：代码实现、测试源码修改、数据库/schema/API/MCP 实施、创建实现 Task、PR、合并、发布、部署或对共享/生产环境执行操作。
 
@@ -298,3 +298,4 @@ SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 
 - 2026-12-20：建立 Goal-chat 1.0 Alpha 汇总基线；明确独立建模，不采用旧 AI-PM Conversation 业务实现；汇总已确认领域/交互/CUT 边界并建立 12 个 Alpha 验收场景；保留尚未确认的跨 Subject 采用策略和外部依赖。
 - 2026-12-20：修订兼容性审查、总架构协调文件和决策登记册，新增 HCI-D24，明确旧 Conversation 复用建议已被 Owner 后续决定取代；关闭 Technical Lead Role Contract 的陈旧未决项；更新源文件 blob SHA。
 - 2026-12-20：补入 Chat + Subject Workspace、Subject 工作认知、DDD 摘要/详情、用户主动刷新和 Public Output 默认跨 Subject 协作边界；新增 AC-13，并同步修订原设计整合基线的 UI 交互说明。
+- 2026-12-20：依据 DEV-TASK-093 跨文档一致性审查 PASS WITH CONDITIONS，在 Owner 委托的设计审查权限内接受本基线；不产生实现授权。
