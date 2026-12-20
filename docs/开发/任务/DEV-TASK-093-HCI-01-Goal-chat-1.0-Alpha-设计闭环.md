@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-093`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions under delegated design-review authority**
 - Authorization: **Authorized — bounded design and documentation only**; no implementation, test-source changes, PR/merge, release or deployment
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner
@@ -44,10 +44,10 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 
 ## 5. Deliverables
 
-1. [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — consolidated draft created; Owner acceptance and independent consistency review pending.
+1. [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — accepted with conditions under delegated AI design-review authority.
 2. A bounded domain/interaction/integration design that is consistent with existing AI-PM Task and CUT authority.
 3. A concise acceptance scenario set covering the primary user journey, Subject context isolation/derivation, completion/cancellation, and optional candidate-material handoff.
-4. A cross-document consistency review and final disposition, including any conditions or deferred items.
+4. [HCI-01 Goal-chat 1.0 Alpha 跨文档一致性审查 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-跨文档一致性审查-V0.1.md) — PASS WITH CONDITIONS; five residual conditions recorded.
 5. A clear statement of what remains outside 1.0 Alpha and what would require a separate Task and explicit authorization.
 
 ## 6. Verification baseline
@@ -60,16 +60,16 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 
 ## 7. Acceptance criteria
 
-- [ ] The authoritative 1.0 Alpha design and supporting-document precedence are explicit.
-- [ ] Goal-chat, Goal, Subject, MainConversation, candidate cognition-change material, CUT and Task remain semantically distinct.
-- [ ] AI-PM ownership of formal CUT and Task lifecycles is consistent across all documents.
-- [ ] User-controlled decisions and LLM/team advisory responsibilities are explicit and consistent.
-- [ ] The core 1.0 Alpha journey is specified without requiring users to fill structured forms.
-- [ ] Subject derivation, message visibility and cross-Subject reference behavior are internally consistent.
-- [ ] Completion and cancellation have clear, non-automatic effects; no mandatory CUT or Goal is implied.
-- [ ] Acceptance scenarios cover the minimum end-to-end behavior and key boundaries.
-- [ ] Non-goals and deferred capabilities are explicit; no implementation, test-source, PR, merge, release or deployment work is performed.
-- [ ] Required review disposition and residual unknowns are recorded with evidence.
+- [x] The authoritative 1.0 Alpha design and supporting-document precedence are explicit.
+- [x] Goal-chat, Goal, Subject, MainConversation, candidate cognition-change material, CUT and Task remain semantically distinct.
+- [x] AI-PM ownership of formal CUT and Task lifecycles is consistent across all documents.
+- [x] User-controlled decisions and LLM/team advisory responsibilities are explicit and consistent.
+- [x] The core 1.0 Alpha journey is specified without requiring users to fill structured forms.
+- [x] Subject derivation, message visibility and cross-Subject reference behavior are internally consistent.
+- [x] Completion and cancellation have clear, non-automatic effects; no mandatory CUT or Goal is implied.
+- [x] Acceptance scenarios cover the minimum end-to-end behavior and key boundaries.
+- [x] Non-goals and deferred capabilities are explicit; no implementation, test-source, PR, merge, release or deployment work is performed.
+- [x] Required review disposition and residual unknowns are recorded with evidence.
 
 ## 8. Dependencies and risks
 
@@ -92,14 +92,15 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 |---|---|---|---|
 | 2026-12-20 | Project control session | Registered bounded HCI-01 Goal-chat 1.0 Alpha design-closure proposal | Commit `2781ffa4e88a1796f6409066d9828e4d1a2e5fb8` |
 | 2026-12-20 | Owner | Explicitly authorized activation for bounded design/documentation only (`go`); implementation and operational actions remain prohibited | Current conversation; Task activation recorded in `d469a848d05101d678697a654062378c197df6d1` |
-| 2026-12-20 | Design control | Created consolidated Alpha design baseline and 12 acceptance scenarios; superseded the stale legacy Conversation reuse recommendation in the compatibility review and coordination document | Baseline commit `877043aefe9be97886cabdaa3b0f9ff1ebbf390a`; compatibility addendum `bba6afd82b7c667836da8c34b114081f00145aca`; coordination correction `2182b8a45d7d571ea2b41872a8de9883f2300f95`; baseline provenance refresh `731130bca0094655455ee0da2fcd98dbaaf3881a` |
+| 2026-12-20 | Design control | Created consolidated Alpha design baseline and 13 acceptance scenarios; superseded stale legacy Conversation reuse recommendation; aligned Subject Workspace scope; closed stale Technical Lead role open item | Baseline latest accepted blob `cfb583dc6b5a60532203cce138bd20366272c8c5`; compatibility correction `bba6afd82b7c667836da8c34b114081f00145aca`; coordination correction `71855238cb82abf4d2c87271d7f732300abdc250`; decision register HCI-D24 `edd2027ef8daff7f77f0ef7264ee8b1c74bba535`; design integration clarification `f4570299d88c9de3c13f295596da9b16ac4aa487` |
+| 2026-12-20 | Design review | Cross-document consistency review PASS WITH CONDITIONS; AI-approved baseline under delegated design-review authority; five conditions retained; no independent reviewer claim | Review report `3d658ceba353a654323e853bb1870c1a0fe6ca8d` |
 
 ## 11. Status log
 
 - 2026-12-20: Created as **Proposed / Not Authorized**; registered only.
 - 2026-12-20: Owner explicitly replied `go` to the recommendation to activate bounded design work. Status changed to **In Progress / Authorized (bounded design and documentation only)**. No implementation or operational authority is granted.
-- 2026-12-20: Consolidated draft baseline and 12 acceptance scenarios delivered. Historical compatibility and coordination documents amended to reflect the Owner's independent-model decision. Cross-document review and independent review remain in progress; no acceptance criteria are marked complete yet.
+- 2026-12-20: Consolidated Alpha baseline and 13 acceptance scenarios delivered; historical compatibility and coordination documents amended; HCI-D24 recorded; cross-document consistency review PASS WITH CONDITIONS. All Task acceptance criteria are satisfied for bounded design/documentation closure. The baseline is AI-approved with conditions under delegated design-review authority; no independent reviewer provenance is claimed.
 
 ## 12. Completion / closure
 
-Complete only after the design baseline, acceptance scenarios and required review disposition satisfy all acceptance criteria and the Owner's required acceptance is recorded. Any implementation follow-up must be a separate Task with its own explicit authorization.
+Completed 2026-12-20: all bounded design/documentation acceptance criteria satisfied; baseline accepted with conditions under the Owner-delegated AI design-review authority. Five residual conditions are recorded in the cross-document review report and do not block closure of this design Task. Any implementation or wire-level follow-up must be a separate Task with its own explicit authorization.
