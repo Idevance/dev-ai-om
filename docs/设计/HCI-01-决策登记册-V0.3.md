@@ -197,8 +197,7 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 - Transient、Relevant、Cognitive、Decision、Evidence 等分类的正式定义及转换条件；
 - 原始 Message、Cognitive Event、Formation Record、Context Artifact 的保留期限；
 - 删除、匿名化、法律保留及用户撤回请求的处理；
-- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。
-本决策不改变 Human Decision / Business Approval 必须由有权的人明确作出的原则，也不授权实现或数据迁移。
+- 哪些结论必须保存完整推理链或内容快照，哪些只需引用；- 由 AI 自动提取/更新认知成果的置信门槛和用户纠正机制细节。本决策不改变 Human Decision / Business Approval 必须由有权的人明确作出的原则，也不授权实现或数据迁移。
 
 ## 11. 认知价值与共识状态分离（已确认）
 
@@ -397,8 +396,7 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 
 ## 23. Conversation 最终处置、CUT 来源与 Subject 生命周期（用户已确认）
 | ID | 决策 | 状态 ||---|---|---|
-| CONV-01 | Conversation 在 Applied 或 Discarded 前保持 Active；期间 Goal 可重新讨论、修改、拆分、替换或废弃，Subject 可持续创建和调整 | User-confirmed |
-| CONV-02 | Conversation 的最终处置分为 Applied 与 Discarded；两者均保留完整历史 | User-confirmed |
+| CONV-01 | Conversation 在 Applied 或 Discarded 前保持 Active；期间 Goal 可重新讨论、修改、拆分、替换或废弃，Subject 可持续创建和调整 | User-confirmed || CONV-02 | Conversation 的最终处置分为 Applied 与 Discarded；两者均保留完整历史 | User-confirmed |
 | CONV-03 | Applied 后，Conversation 只作为历史参考；PC / ProjC / KB 中正式应用的内容才是相应范围的权威认知 | User-confirmed |
 | CONV-04 | 不建立 Application Package；Subject 本身足以承载应用成果和追溯来源 | User-confirmed |
 | CONV-05 | PC / ProjC / KB 的正式变更由 CUT 发起；CUT 记录本次变更来源 Subject | User-confirmed |
@@ -479,21 +477,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 
 本节确认跨 Subject 的默认协作接口和认知边界，不批准具体算法、schema、API 或实现。
 
-## 27. Published Public Output 的 Revision 引用与变更影响检查
+## 27. Public Output 不采用 Revision / 独立版本管理
 
 | ID | 决策 | 状态 |
 |---|---|---|
 | CTX-18 | 其他 Subject 可以自动发现和引用来源 Subject 已 Published 的 Public Outputs；发现或引用不等于采纳 | User-confirmed |
-| CTX-19 | 跨 Subject 引用必须固定到 Public Output 的具体 Revision，不得随来源更新而隐式改变引用内容 | User-confirmed |
-| CTX-20 | 来源 Output 发布新 Revision、撤回或被 Superseded 时，系统检查依赖该 Revision 的其他 Subject，判断其认知和成果是否仍适用 | User-confirmed |
+| CTX-19 | Public Output 不建立 Revision，也不采用独立版本管理；引用指向稳定的 Output 身份，而非某个版本 | User-confirmed |
+| CTX-20 | Public Output 更新、撤回或被 Superseded 时，系统检查依赖该 Output 的其他 Subject，判断其认知和成果是否仍适用 | User-confirmed |
 | CTX-21 | 影响结果按实际语义影响区分无实质影响、Review Required、Breaking Change、Unknown Impact；不得仅因存在引用就自动认定 Breaking Change | User-confirmed |
+| CTX-22 | Public Output 的历史变化通过所属 Conversation 的历史和必要通知追溯，不另建 Output 版本历史 | User-confirmed |
 
 ### 27.1 尚待设计
 
-- Public Output Revision 的身份、内容完整性和不可变性规则；
-- 发布新 Revision 后旧 Revision 的状态及历史可见性；
-- Withdrawn、Superseded、Archived 状态下历史引用的呈现和使用规则；
+- Public Output 稳定身份与可变内容的具体数据模型；
+- Draft、Published、Withdrawn、Superseded 等生命周期状态及其转换规则；
+- Draft 是否可通过来源 Subject 的显式定向共享而被其他 Subject 发现；
+- Output 变更事件和 Conversation 历史之间的关联及追溯方式；
 - Output 依赖图、影响传播和循环依赖处理；
 - Review Required / Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
 
-本节确认 Revision 固定引用与变更影响检查原则，不批准具体 schema、API、算法或实现。
+本节确认不建立 Revision / 独立版本管理以及变更影响检查原则，不批准具体 schema、API、算法或实现。
