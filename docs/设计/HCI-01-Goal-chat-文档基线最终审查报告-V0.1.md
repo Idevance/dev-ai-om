@@ -159,7 +159,7 @@ Goal-chat 领域按以下优先级解释：
 | Goal-chat / Goal / Subject 生命周期 | PASS |
 | Subject 派生与上下文边界 | PASS |
 | 团队职责与用户决策权 | PASS |
-| Cognition / CUT 权责边界 | PASS |
+| Cognition / CUT 权责边界 | PASS（按本报告第 10 节修订：候选材料由 Goal-chat 交接，正式 CUT 由 AI-PM 创建并拥有） |
 | V0.3 历史冲突条款的识别 | PASS |
 | 旧架构非 Goal-chat 场景兼容性 | OPEN |
 | Conversation 技术实体与 API 映射 | OPEN |
