@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-090`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: IMPLEMENTATION + VALIDATION（TS SDK）
-- Status: **提议中（Proposed）——待 Owner 激活**；激活前置：DEV-TASK-088 定稿（可与 DEV-TASK-089 并行）
+- Status: **交付完成（Delivered，[PR #42](https://github.com/Idevance/sem/pull/42) 待 Owner 批准合并）**
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-14（SDK 设计，D-15 伴随指针已挂）、D-15 §2/§6；协议 `IVP-SEM-OPS-001`
@@ -26,9 +26,9 @@
 
 ## 4. Acceptance criteria
 
-- [ ] A1 — 方法集与 OpenAPI 端点一一对应（schema-diff 断言），字段类型由 Schema 生成或逐字段对照。
-- [ ] A2 — 每个 problem type 有类型化错误断言；SDK 无任何自动重试/缓存/令牌存储路径。
-- [ ] A3 — 构建干净（ESM + d.ts + tree-shakeable exports）；既有读面测试全绿。
+- [x] A1 — 五方法与 OpenAPI draft.2 端点一一对应（路径/方法/查询/体），类型逐字段对照 sem-ops-v1.schema.yaml（ComputerSummary/AuditEvent/IssueEnrollmentResult/RevocationResult/RunnerRevocationResult）。
+- [x] A2 — 401/403/404/409/422/429(+Retry-After)/5xx 全类型化断言；5xx 单次调用断言（不重试）；无缓存/令牌存储路径（构造签名保持 TokenProvider 注入）。
+- [x] A3 — tsc --noEmit + dist 构建干净（ESM+d.ts）；vitest 24/24（含既有 16 例读面全绿 + 新增 8 例写面）。
 
 ## 5. Dependencies and risks
 
@@ -51,3 +51,5 @@
 ## 9. Status log
 
 - 2026-12-20: Created as **Proposed**（T3；可与 T2 并行，契约源=088 定稿）。
+- 2026-12-20: Owner **"执行就可以了"** → In Progress；分支 `feat/ops-client-write-surface`。
+- 2026-12-20: **交付完成** → [PR #42](https://github.com/Idevance/sem/pull/42)。五方法+两类型化错误（409/422）；协议 §5.4 一次性码纪律入 JSDoc；客户端预检（ttl 60–3600/必填规则/UUID 形状）零网络 IO（测试断言）。验证：vitest 24/24、tsc --noEmit + dist 构建干净。不发布 registry（AGENTS 规则 1）。**待 Owner 批准合并。**
