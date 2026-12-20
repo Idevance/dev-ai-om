@@ -1272,3 +1272,16 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - **授权边界**：在 MainConversation 中讨论 Goal 变化，也不意味着 LLM 可自行应用变更；Goal 的正式调整仍遵循既定用户确认与 Conversation 成果处置规则。
 
 本节确认 Conversation 职责分工、共同 Goal 归属及 Goal 变更入口，不批准具体 UI、Conversation schema、事件、API 或实现。
+
+
+
+### 29.11 每个 Goal 唯一的 MainConversation（用户已确认）
+
+**决策：一个 Goal 始终只有一个 MainConversation。** Goal 的讨论与维护历史集中在该 MainConversation 中，不因 Goal 暂停、恢复或调整而创建第二个 MainConversation。
+
+- Goal 暂停或恢复时，继续使用原 MainConversation。
+- Goal 的目标、范围、约束发生调整时，仍在原 MainConversation 中讨论和维护。
+- Goal 的拆分、替换或废弃等生命周期变化，也不因这些动作自动创建第二个 MainConversation；后续 Goal 关系及承接方式应遵循相应的 Goal 生命周期规则。
+- 唯一 MainConversation 是该 Goal 的权威讨论入口，不意味着其中的讨论内容自动成为已生效决策；仍须遵循用户确认及 Conversation 成果处置规则。
+
+本节确认每个 Goal 的 MainConversation 唯一性，不规定 Goal 拆分/替换后的关联模型、具体 UI、Conversation schema 或实现。
