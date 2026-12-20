@@ -1,7 +1,7 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.0 — consolidated semantic baseline; not Owner-accepted, not activated, not implementation-ready**
-- 版本：`0.2.0`
+- 状态：**Draft 0.2.1 — consolidated semantic baseline (legacy wording cleanup); not Owner-accepted, not activated, not implementation-ready**
+- 版本：`0.2.1`
 - 创建/更新日期：`2026-12-21`
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
 - 消费方负责人：Goal-chat（实现仓库/进程尚未确定）
@@ -9,7 +9,7 @@
 - 传输方式/绑定：TBD；本草案不指定 HTTP 路由、RPC、MCP 工具或消息总线
 - 参与程序：AI-PM；Goal-chat runtime（独立建模，部署/仓库待定）
 - 规范机器可读模式：TBD；本版本只定义最小交互语义，不可直接生成客户端
-- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-094；`IVP-AI-PM-COGNITION-CUT-001`
+- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…098；`IVP-AI-PM-COGNITION-CUT-001`
 
 ## 1. 目的与边界
 
@@ -35,7 +35,7 @@
 - Goal-chat 的用户成果选择只授权提交这些候选材料，不等于用户确认任何正式 CUT。
 - 来源引用是追溯信息，不自动授予 AI-PM 读取 Goal-chat 原始消息、附件、其他 Subject 或外部 Repository 的权限。
 - Product-scoped 身份和授权接口尚未证明可用。该路径在身份/授权契约未就绪前必须 fail closed。
-- Goal-chat runtime 的服务身份、用户委托凭据及其绑定方式均为 TBD；不得把现有用户 JWT 或 Harness credential 直接推定为合适凭据。
+- Goal-chat runtime 必须作为独立 workload principal 认证；用户授权通过 human-authenticated session 直接向 AI-PM 发起。推荐的 LMMS service JWT 复用仍需 issuer、dedicated client registration、AI-PM audience、rotation 与安全凭据交付证据；不得直接复用 human JWT、个人 CPK 或 Team CPK。一次性 handoff-bound grant 的语义见 §16。
 
 ## 3. 交互生命周期
 
@@ -44,9 +44,9 @@
 1. Goal-chat 必须先处于用户确认的 `Completed` 状态，且用户已明确选择本次要交接的讨论成果。
 2. Goal-chat 为一次逻辑交接生成并持久化稳定的 `handoff_id`，再提交完整候选材料包。
 3. AI-PM 验证调用方身份/授权、来源与选择证据、材料结构和幂等身份。
-4. AI-PM 将候选材料及来源引用持久化；只有持久化成功后才返回受理回执。
-5. AI-PM 可随后创建零条、一条或多条正式 CUT 草案。候选材料与 CUT 不要求一对一。
-6. Goal-chat 只记录 AI-PM 的受理回执及可选 CUT 外部引用；不镜像 CUT 状态，不等待 KB / PC / ProjC 消费完成。
+4. AI-PM 验证 workload identity、一次性 grant、delegating human 当前资格、精确 OwnerScope、handoff identity 和内容指纹。
+5. AI-PM 将候选包、grant 消费和受理记录可靠持久化；只有可恢复的 durable acceptance 完成后才返回 receipt。
+6. AI-PM 可在受理后创建零条、一条或多条正式 CUT 草案；receipt 不表示 CUT 已创建。Goal-chat 只记录 receipt 和可选 CUT identity references，不镜像 CUT 状态，也不等待 KB / PC / ProjC 消费完成。
 
 受理回执表示“AI-PM 已可靠持久化交接”，不表示 CUT 已创建、已确认、已冻结或已分发。
 
@@ -87,9 +87,8 @@
 | `handoff_id` | 对应请求的逻辑交接身份 | 必填 | 必须与请求一致 |
 | `receipt_id` | AI-PM 持久化受理凭据身份 | 必填 | AI-PM 分配；不等于 CUT ID |
 | `accepted_at` | AI-PM 持久化受理时间 | 必填 | 时区/精度 TBD |
-| `cut_refs` | AI-PM 已建立的零个或多个正式 CUT 外部引用 | 可选 | 不包含可变 CUT 状态副本；不代表用户确认 |
 
-受理成功响应只能在 AI-PM 已持久化请求和来源材料后返回。HTTP 状态码/响应封装 TBD。
+受理成功响应只能在 AI-PM 已持久化候选包、grant 消费记录和受理记录后返回。Receipt 不承诺 CUT 草案已创建；HTTP 状态码/响应封装 TBD。
 
 ### 5.3 标识符与时间戳
 
@@ -105,14 +104,14 @@ Goal-chat -> AI-PM: SubmitCandidateHandoff(handoff_id=H, immutable_candidate_pac
 AI-PM -> Goal-chat: HandoffAccepted(handoff_id=H, receipt_id=R, cut_refs=[])
 ```
 
-若 AI-PM 已为该 handoff 建立 CUT 草案，`cut_refs` 可以包含零个或多个引用；该引用不表示 CUT 已确认。
+该逻辑示例只表示 durable Candidate Handoff acceptance，不表示 CUT 已创建、确认、冻结或分发。CUT identity references 如需后续呈现，应作为独立的 AI-PM 后续关联信息，不改变 receipt 语义。
 
 ## 6. 身份、权威性与权限
 
-- 调用方身份：TBD；必须代表受授权的 Goal-chat runtime，不能由请求字段自报。
-- 服务身份：AI-PM 当前服务身份；具体验证方式 TBD。
-- 身份认证：TBD。
-- 授权：AI-PM 对 Goal-chat runtime、OwnerScope 和 Product/Project 范围独立授权；Product identity/authorization 未就绪时 fail closed。
+- 调用方身份：独立 Goal-chat workload principal；必须由 AI-PM 信任的服务身份通道认证，不能由请求字段自报。
+- 人类授权主体：delegating human，由 AI-PM 信任的现有人类认证通道证明；human credential 不传递给 Goal-chat runtime。
+- AI-PM 是资源侧 grant authority；签发并验证一次性 handoff-bound grant。Grant 绑定 tenant、human、workload、Goal-chat instance、精确 OwnerScope、handoff_id、内容指纹和唯一 submit operation。
+- LMMS service JWT 仅为条件性 workload identity 选项；issuer、dedicated client registration、AI-PM audience、rotation 和安全交付未证明前不得视为可用。Product/Project 资格按精确 OwnerScope 验证；Product 授权能力未证明时 Product-scoped handoff fail closed。
 - 作用范围：仅限调用方有权提交的 Goal-chat 及其已选择成果。
 - 读取/修改副作用：AI-PM 新增受理记录及来源引用；不直接修改 Goal-chat 原始消息/Subject，不直接写 KB/PC/ProjC 正式事实。
 - 对象所有权：AI-PM 拥有 Handoff Receipt 和 CUT；Goal-chat 拥有 Candidate Handoff 来源事实。
@@ -138,7 +137,7 @@ AI-PM -> Goal-chat: HandoffAccepted(handoff_id=H, receipt_id=R, cut_refs=[])
 - 可重试故障：网络中断、超时、暂时不可用且结果未知。
 - 退避和抖动：TBD。
 - 最大尝试次数/重试窗口：TBD。
-- 幂等键：`handoff_id`，作用域为经认证的 Goal-chat 调用方/OwnerScope；精确 scope TBD。
+- 幂等身份：`handoff_id`，并绑定 authenticated workload、tenant 和精确 OwnerScope；内容指纹必须与首次提交一致。
 - 去重范围和保留期限：TBD；必须至少覆盖可支持的恢复窗口。
 - 相同 `handoff_id` + 相同内容：返回原受理凭据和当前可提供的关联结果，不产生重复逻辑受理或重复 CUT。
 - 相同 `handoff_id` + 不同内容：拒绝；不得覆盖原始材料。
@@ -165,7 +164,7 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 ## 10. 版本与兼容性
 
 - 版本位置：协议版本字段及 provider-owned schema（具体位置 TBD）。
-- 支持的版本：当前只有 Draft 0.1.0，无可互操作实现。
+- 当前设计版本：Draft 0.2.1；无可互操作实现或启用声明。
 - 向后兼容的变更：待机器可读 schema 建立后定义。
 - 破坏性变更：需新主版本或明确迁移策略。
 - 弃用窗口、消费者迁移和回滚兼容性：TBD。
@@ -208,18 +207,19 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 - Goal-chat consumer contract tests 与 AI-PM provider contract tests；
 - 明确实现 Task 和独立授权。
 
-## 14. 未决问题与决策
+## 14. Owner decisions 与物理契约前置问题
 
-| ID | 问题 | 负责人 | 是否阻塞 | 解决方案/证据 |
+| ID | 决策/问题 | 负责人 | 阻塞性 | 当前建议/证据状态 |
 |---|---|---|---:|---|
-| OQ-01 | Goal-chat runtime 的服务身份、凭据签发/轮换和用户委托语义是什么？ | AI-PM / Identity owner | 是 | Product/Project authorization design and exact source evidence |
-| OQ-02 | Product OwnerScope 的稳定身份及可验证授权接口是什么？ | Product Domain / AI-PM | 是（Product scope） | C-01 closure; fail closed until ready |
-| OQ-03 | 传输采用 HTTP、MCP 还是同一部署内的受控调用？ | AI-PM + Goal-chat | 是 | Pin deployment/process boundary and provider interface |
-| OQ-04 | 具体线路字段类型、长度、编码、canonical serialization 与错误封装是什么？ | AI-PM | 是 | Freeze provider schema after OQ-01…03 |
-| OQ-05 | Handoff Receipt / idempotency record 的保留期和恢复窗口是什么？ | AI-PM | 是 | Define retention against operational recovery needs |
-| OQ-06 | CUT draft creation is synchronous or asynchronous after handoff persistence? | AI-PM | 否（receipt semantics unchanged） | Keep ACK separate; decide based on existing CUT workflow |
-| OQ-07 | 是否需要独立查询回执端点？ | AI-PM + Goal-chat | 否（Alpha 可先以同身份重试恢复） | Re-evaluate only if retry response cannot satisfy UX/recovery |
-| OQ-08 | 未来 Goal-chat 是否需要提交多个 Handoff 包之间的显式 lineage？ | Goal-chat + AI-PM | 否 | Alpha may omit unless a concrete correction workflow needs it |
+| D-01 | LMMS service JWT 是否作为 Goal-chat workload identity；issuer、dedicated client、AI-PM audience、rotation 与安全交付是否可证明？ | Identity owner + AI-PM | 是 | 条件性推荐；AI-PM 当前通用 business REST 拒绝 service JWT，不能直接开放；需专用窄边界与签发证据 |
+| D-02 | Delegation grant 的资源侧签发权威 | AI-PM / Owner | 设计裁决待确认 | 推荐 AI-PM 作为 resource-side grant authority |
+| D-03 | Product/Project delegator eligibility predicate | Owner + Product/Project domain owners | 是 | 推荐精确 OwnerScope owning Team 的 active human member；不得混淆 Product Member/Owner 责任角色、Project 显式成员与 human visibility |
+| D-04 | 一次性 grant 的精确 TTL、撤销及恢复保留策略 | Owner + AI-PM | 是 | 一 grant/一 handoff_id + fingerprint；有限期、可撤销、成功受理后消费；数值需依据工作流与安全证据决定 |
+| D-06 | grant invalidation/suspension triggers 及权威信号来源 | Owner + Identity/Domain owners | 是 | tenant/OwnerScope disablement、delegator membership/authority loss、workload disablement、grant revoke/expiry、安全暂停为候选条件 |
+| C-01 | Product OwnerScope 稳定身份与可验证授权接口是否可用 | Product Domain + AI-PM | 是（Product scope） | 未证明前 Product-scoped handoff fail closed |
+| SEL-01 | 是否接受 Goal-chat workload 构造 selection package 的信任边界 | Owner | 是 | fingerprint 证明包完整性，不证明 UI 展示与源消息语义对应；若要求独立证明，另立 signed selection-attestation 设计 |
+| PHY-01 | 传输、端点、schema、错误封装、canonical serialization、存储事务与测试物理绑定 | AI-PM + Goal-chat | 是（实现前） | 需另立物理契约设计；本版本不冻结 |
+
 
 ## 15. 变更历史
 
@@ -228,9 +228,9 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 | 0.1.0 | 2026-12-20 | Initial draft based on HCI-01 Candidate Intake V0.1 and read-only AI-PM source discovery at `82529535f1356e0e9e5e7954f738a1336a89ca5c`; no transport/schema freeze | 未启用；不代表可实现 | DEV-TASK-094; Owner approval pending |
 
 
-## 16. 语义基线 V0.2.0（DEV-TASK-097 收敛；优先于本文早期 TBD 表述）
+## 16. 语义基线 V0.2.1（DEV-TASK-097/098 收敛）
 
-本节为本协议当前有效的语义增量。若 §§1–15 中早期草案文字与本节冲突，以本节为准。它只收敛行为语义，不冻结物理传输或线路格式。
+本节为本协议当前有效的语义基线；§§1–15 已按 DEV-TASK-098 清理并与本节对齐。它只定义行为语义，不冻结物理传输或线路格式。
 
 ### 16.1 权威参与方与对象所有权
 
@@ -357,4 +357,5 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
-| 0.2.0 | 2026-12-21 | DEV-TASK-097 consolidated semantic baseline: workload identity, one-time handoff-bound grant, OwnerScope isolation, selection trust boundary, durable receipt/idempotency, strict CUT authority separation | 仅语义收敛；无 wire compatibility claim；未启用 | AI design review delegated authority; Owner acceptance pending |
+| 0.2.0 | 2026-12-21 | DEV-TASK-097 consolidated semantic baseline: workload identity, one-time handoff-bound grant, OwnerScope isolation, selection trust boundary, durable receipt/idempotency, strict CUT authority separation | 仅语义收敛；未启用 | AI design review delegated authority; Owner acceptance pending |
+| 0.2.1 | 2026-12-21 | DEV-TASK-098 removes stale Draft 0.1.0 TBD/conflicting wording; aligns receipt, identity, Owner decisions, version and implementation gates with §16 | 语义文字清理；无 wire compatibility claim；未启用 | AI design review delegated authority; Owner acceptance pending |
