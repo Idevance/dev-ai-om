@@ -761,3 +761,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 38.2 修订记录
 
 - 2026-12-20：用户确认 MainConversation 专门讨论和维护 Goal；Subject Conversation 与 Change Analysis Conversation 分别处理领域问题和变更影响分析；Goal 级变化必须回到 MainConversation 讨论。
+
+
+
+## 39. 每个 Goal 始终只有一个 MainConversation（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-58 | 一个 Goal 始终只有一个 MainConversation；Goal 的讨论与维护历史集中在该 Conversation 中 | User-confirmed |
+| SUB-59 | Goal 暂停、恢复或调整时继续使用原 MainConversation，不因此创建第二个 MainConversation | User-confirmed |
+| SUB-60 | Goal 的拆分、替换或废弃等生命周期变化，不自动创建第二个 MainConversation；后续 Goal 关系及承接方式遵循相应生命周期规则 | User-confirmed |
+
+### 39.1 行为边界
+
+- 唯一 MainConversation 是该 Goal 的权威讨论入口。
+- MainConversation 中的讨论不自动等于已生效决策，仍须遵循用户确认及 Conversation 成果处置规则。
+- 本节不定义 Goal 拆分/替换后的关联模型，也不批准具体 UI、Conversation schema 或实现。
+
+### 39.2 修订记录
+
+- 2026-12-20：用户确认每个 Goal 始终只有一个 MainConversation；暂停、恢复或调整不创建第二个 MainConversation。
