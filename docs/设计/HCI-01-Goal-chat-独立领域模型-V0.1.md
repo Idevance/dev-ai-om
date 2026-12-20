@@ -216,13 +216,14 @@ GoalChat 只保存 OwnerScope 与稳定 OwnerId 引用，不重新定义 Product
 
 Work Scope 可以引用多个 Project / Repository；每个引用仍需遵守其所属领域的授权规则。Product 归属不意味着自动获得所有 Project 的访问权限。
 
-### 10.2 Cognition / CUT
+### 10.2 Cognition 变更候选材料与 CUT
 
-- GoalChat 只负责讨论、选择最终成果并生成 CUT 草稿内容。
-- Cognition 定义 CUT DTO 的结构和语义；LLM 生成符合该 DTO 的内容。
-- 用户逐条 Review 并确认后，交由 AI-PM / Cognition 既有权威流程管理 CUT 身份、冻结、生命周期和分发。
-- KB、PC、ProjC 分别判断是否接受并更新自己的权威认知。
-- GoalChat 不另建 CUT 生命周期、分发器或处理结果跟踪机制。
+- GoalChat 只负责讨论、整理成果，并在 Completed 后由用户选择拟采用的最终成果，形成交接给 AI-PM 的认知变更候选材料及来源关系。
+- Goal-chat / LLM 可以协助整理符合 Cognition 所定义 CUT DTO 的候选内容；此时它只是内容材料，不是 CUT 对象，也不具有 CUT 身份或生命周期。
+- AI-PM 接收候选材料后，负责创建具有正式身份的 CUT 草案，并拥有 CUT 对象、用户逐条 Review / 确认的权威记录、内容冻结与 digest、生命周期及分发调度。
+- Cognition 定义 CUT DTO 的结构和语义；KB、PC、ProjC 分别消费 AI-PM 调度的 CUT，并独立判断是否接受及如何更新自身权威认知。
+- 用户确认界面可以由 Goal-chat 呈现，但确认动作及权威记录必须属于 AI-PM 的 CUT workflow；界面位置不改变对象所有权。
+- GoalChat 不创建或拥有 CUT，不保存 CUT 状态副本，不负责冻结、分发或跟踪消费结果。
 
 ### 10.3 团队角色与交互执行
 
