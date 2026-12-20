@@ -473,25 +473,42 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 
 本节确认跨 Subject 的默认协作接口和认知边界，不批准具体算法、schema、API 或实现。
 
-## 27. Public Output 不采用 Revision / 独立版本管理
+## 27. Public Output 的简化状态与透明影响处理（用户已确认）
+
+**核心决策：Public Output 只保留两个状态：生效（Effective）与失效（Ineffective）。** 不再使用 Published、Withdrawn、Superseded 等多个生命周期状态，也不引入 Revision 或独立版本管理。
 
 | ID | 决策 | 状态 |
 |---|---|---|
-| CTX-18 | 其他 Subject 可以自动发现和引用来源 Subject 已 Published 的 Public Outputs；发现或引用不等于采纳 | User-confirmed |
-| CTX-19 | Public Output 不建立 Revision，也不采用独立版本管理；引用指向稳定的 Output 身份，而非某个版本 | User-confirmed |
-| CTX-20 | Public Output 更新、撤回或被 Superseded 时，系统检查依赖该 Output 的其他 Subject，判断其认知和成果是否仍适用 | User-confirmed |
-| CTX-21 | 影响结果按实际语义影响区分无实质影响、Review Required、Breaking Change、Unknown Impact；不得仅因存在引用就自动认定 Breaking Change | User-confirmed |
+| CTX-18 | 生效的 Public Output 默认可被其他 Subject 发现和引用；发现或引用不等于采纳、认可或 Goal Accepted | User-confirmed |
+| CTX-19 | Public Output 不建立 Revision，也不采用独立版本管理；引用指向稳定的 Output 身份，内容可持续更新 | User-confirmed |
+| CTX-20 | Public Output 更新或生效状态改变时，系统检查依赖该 Output 的其他 Subject，判断其认知和成果是否仍适用 | User-confirmed |
+| CTX-21 | 影响结果按实际语义影响区分无实质影响、Review Required、Breaking Change、Unknown Impact；不得仅因存在引用就自动认定为 Breaking Change | User-confirmed |
 | CTX-22 | Public Output 的历史变化通过所属 Conversation 的历史和必要通知追溯，不另建 Output 版本历史 | User-confirmed |
-| CTX-23 | Draft 默认仅在来源 Subject 内可见；只有来源 Subject 显式定向共享后，指定其他 Subject 才可查看，并须明确标记 Draft / 未完成；共享不等于 Published 或接收方采纳 | User-confirmed |
-| CTX-24 | Published Output 修改后仍保持 Published，不要求重新发布或额外发布审批；系统自动检查依赖并在适用性可能变化或不确定时标记 Review Required | User-confirmed |
+| CTX-23 | 尚未对外生效的工作内容默认仅在来源 Subject 内可见；如需提前让其他 Subject 参与，可显式定向共享，并清楚说明其尚未生效；共享不等于正式生效或接收方采纳 | User-confirmed |
+| CTX-24 | 生效的 Public Output 修改内容后仍保持生效，不要求重新发布或额外审批；系统自动检查依赖并在适用性可能变化或不确定时标记 Review Required | User-confirmed |
+| CTX-25 | Public Output 只允许在生效与失效之间切换；不再区分 Published、Withdrawn、Superseded 等多个生命周期状态 | User-confirmed |
+| CTX-26 | 失效的 Public Output 不再作为当前有效成果被其他 Subject 自动发现；既有引用保留并参与影响检查，历史仍可追溯；失效不等于删除 | User-confirmed |
+| CTX-27 | 状态切换和内容修改的影响必须向用户透明说明：会改变什么、影响哪些 Subject、系统将采取什么动作，以及系统不会自动修改或修复什么 | User-confirmed |
 
-### 27.1 尚待设计
+### 27.1 简化状态与行为规则
 
-- Public Output 稳定身份与可变内容的具体数据模型；
-- Draft、Published、Withdrawn、Superseded 等生命周期状态及其转换规则；
-- Draft 定向共享的权限模型、接收范围、通知和撤销机制；
-- Output 变更事件和 Conversation 历史之间的关联及追溯方式；
-- Output 依赖图、影响传播和循环依赖处理；
-- Review Required / Breaking Change 的判定细则、修复闭环和 Goal Synthesis 更新规则。
+1. **生效（Effective）**：Output 对外可见，其他 Subject 可以发现和引用；这不表示其他 Subject 已采纳，也不表示 Goal 已接受。
+2. **失效（Ineffective）**：Output 不再作为当前有效成果对外自动发现，但保留 Output 本身、历史引用和 Conversation 追溯关系；不删除既有引用。
+3. **内容修改**：生效 Output 修改后仍保持生效，不需要重新发布；系统检查依赖影响。
+4. **状态切换**：用户可在生效与失效之间切换。失效后可以再次生效；重新生效仍须检查既有依赖和适用性。
+5. **尚未生效的工作内容**：默认属于来源 Subject 的内部工作内容，不作为对外生效的 Public Output。若需要提前共享，只向指定 Subject 定向提供，并明确标注“尚未生效/预览”；这是可见性安排，不增加第三种 Output 生命周期状态。
+6. **影响检查**：按实际语义判断 No Material Impact、Review Required、Breaking Change 或 Unknown Impact。引用存在本身不代表发生 Breaking Change。
+7. **认知边界**：系统不得自动改写其他 Subject 的 Private Cognition，不得替其完成修复，也不得把未完成的修复报告为完成。
 
-本节确认不建立 Revision / 独立版本管理以及变更影响检查原则，不批准具体 schema、API、算法或实现。
+### 27.2 操作透明度（用户已确认）
+
+用户执行“生效 / 失效”切换或修改 Output 时，系统不得只改变状态而隐藏后果。应以用户可理解的方式说明：
+
+- **会改变什么**：例如该 Output 是否继续作为当前有效成果供其他 Subject 发现。
+- **会影响谁**：列出实际依赖该 Output 的 Subject，并说明依赖关系和影响依据。
+- **系统准备做什么**：例如执行影响分析、提示相关 Subject 复核、标记 Review Required，或报告 Breaking Change。
+- **系统不会做什么**：不会静默修改其他 Subject 的认知，不会自动替受影响 Subject 修复，也不会把“已提示/待复核”说成“已修复”。
+
+影响分析的结果和后续动作应可见、可解释；不得把内部状态机或自动化行为作为用户必须猜测的黑盒。具体界面形式、影响分级算法、schema、API 和执行策略仍待设计。
+
+本节确认 Public Output 的最小状态模型与操作透明度原则，不批准具体 schema、API、算法或实现。
