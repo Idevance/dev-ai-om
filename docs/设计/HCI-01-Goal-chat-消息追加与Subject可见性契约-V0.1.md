@@ -198,7 +198,8 @@ Worker 不得在执行时重新读取“最新 Current Subject”来替换 Sourc
 ### 7.2 回复归属
 
 - 模型回复归属于触发它的 SourceSubjectId。
-- 工具调用、工具结果和执行产生的系统消息也归属于同一执行的 SourceSubjectId，除非它们是明确发起的独立用户交互。
+- 工具调用、工具结果和执行产生的系统消息在执行上下文中关联同一 SourceSubjectId，除非它们是明确发起的独立用户交互。
+- 上述“归属”表示执行来源和上下文关联，不表示这些内部记录必须作为 MainConversation Message 追加；工具调用请求、原始工具结果和内部系统记录默认保存在执行材料/审计边界内。只有 Team Lead 组织的最终团队回复，或明确设计为用户可见的讨论消息，才追加到 MainConversation。
 - 用户切换到其他 Subject，不会把已经开始的回复改写到新 Subject。
 - 原 Subject 变为 Inactive 或不再是 Current Subject，也不会自动改变已接受执行的来源身份。
 - 若 GoalChat 已 Completed / Cancelled，则未开始的执行不得继续产生新的讨论消息；正在执行的工作如何停止或收敛由生命周期执行规则另行定义，但不得在终态后写入新的讨论消息。
