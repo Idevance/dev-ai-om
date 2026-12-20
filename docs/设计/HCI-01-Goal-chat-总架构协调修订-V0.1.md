@@ -219,13 +219,12 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 1. Goal-chat 与 AI-PM 通用技术能力的集成边界；不再设计 Goal-chat 到旧 AI-PM Conversation 业务实体/API 的继承或映射。
 2. MainConversation 由 Goal-chat 独立领域模型拥有；不得直接复用旧 Conversation 实体作为其领域/运行时基础。若未来评估低层通用能力复用，须另有证据和授权，不能改变 Goal-chat 自身身份、生命周期、消息归属与上下文语义。
 3. 跨 Subject Explicit Adoption 的逐次确认与预先授权策略。
-4. Technical Lead 完整 Role Contract 的最终确认。
-5. Goal-chat 归属 Product / Project 的具体数据表达和既有 Project Goal 关联规则。
-6. Goal-chat 与现有 Goal Synthesis / Assessment / Development Task / WorkPackage 流程的精确接口边界。
-7. Subject 派生、消息可见性、Public Outputs、影响分析的 schema、API、存储和并发语义。
-8. 原 V0.3 中非 Goal-chat 场景是否仍需要 per-Goal MainConversation 或专用 Conversation 类型。
+4. Goal-chat 归属 Product / Project 的具体数据表达和既有 Project Goal 关联规则。
+5. Goal-chat 与现有 Goal Synthesis / Assessment / Development Task / WorkPackage 流程的精确接口边界。
+6. Subject 派生、消息可见性、Public Outputs、影响分析的 schema、API、存储和并发语义。
+7. 原 V0.3 中非 Goal-chat 场景是否仍需要 per-Goal MainConversation 或专用 Conversation 类型。
 
-这些开放事项不阻止当前概念基线成立，但在对应实现设计开始前必须完成必要的接口和兼容性审查。
+软件团队定义 V0.1 已包含完整的八个角色职责契约（含 Technical Lead），因此不再把 Technical Lead Role Contract 列为未决事项。其余开放事项不阻止当前概念基线成立，但在对应接口或实现设计开始前必须完成必要审查。
 
 ## 11. 审批与授权边界
 
@@ -241,3 +240,8 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 ## Owner decision clarification — independent Goal-chat model (2026-12-20)
 
 Owner clarified that Goal-chat is independently modeled and does not adopt the prior AI-PM Conversation implementation. This clarification supersedes any historical wording in this coordination document that could imply direct reuse of the old Conversation entity, lifecycle, history loader, or interaction runtime. MainConversation is a Goal-chat-owned domain concept. Generic low-level capabilities may only be considered through a separate, evidence-based assessment; no reuse is presumed or authorized by this design statement.
+
+
+## Team role contract closure note (2026-12-20)
+
+The eight-role definition, including the full Technical Lead Role Contract in §4.7 of 《HCI-01 Goal-chat 软件团队定义 V0.1》, is present in the current source document. The earlier open item asking for final Technical Lead Role Contract confirmation is therefore removed from this coordination document's open-item list. This is a document completeness reconciliation, not a new role or runtime-Agent authorization.
