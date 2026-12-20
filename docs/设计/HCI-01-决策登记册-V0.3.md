@@ -533,3 +533,13 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 4. 用户明确执行【分析】：才开始跨 Subject 影响分析，并报告影响对象、依据、分类和后续建议。
 
 用户未确认本 Subject 完成时，继续当前 Subject；用户已确认完成但未执行【分析】时，不启动跨 Subject 分析。该流程确认的是交互与授权边界，不批准具体 UI、事件、schema、API、算法或实现。
+
+### 28.2 Subject 创建与切换的逐项确认
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-15 | Subject 创建和切换必须逐项确认；每次只提出一个明确动作，不允许批量确认多个 Subject 动作 | User-confirmed |
+| SUB-16 | 每项创建/切换建议须说明唯一目标和理由；用户的确认只授权该项，不延伸授权其他动作 | User-confirmed |
+| SUB-17 | 多个 Subject 动作应依次提出；用户拒绝某项时保持当前 Subject，不推断其对其他动作的态度 | User-confirmed |
+
+该规则同时适用于新建 Subject 与切换到已有 Subject。它约束交互确认粒度，不批准具体 UI、事件、schema、API 或实现。
