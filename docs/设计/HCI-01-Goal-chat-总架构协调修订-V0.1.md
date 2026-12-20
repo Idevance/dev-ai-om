@@ -172,6 +172,8 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 8. Context Manifest、Execution Group / Execution Graph、Context Artifact、Necessary / Relevant / Discoverable Context 及预算不足处理原则继续有效。
 9. Clarification / Inquiry Policy、Capability Request / Authorization、Human Gate 与后端权限验证继续有效。
 10. 复用 AI-PM 现有 Context、Discovery、RunContract 等能力，不另建竞争系统。
+
+上述“复用”仅指在各自语义兼容且经独立评估后复用通用能力，不表示采用旧 AI-PM Conversation 业务实现。Owner 已明确 Goal-chat 独立建模、不采用之前的 Conversation 实现；该决定优先于本修订中任何可能被理解为旧 Conversation 复用的历史建议。
 11. 单一权威 Domain Object、Subject 工作认知与权威领域定义分离的原则继续有效。
 12. Subject Public Outputs、成果级依赖、影响分析、透明 Tag 与用户授权门槛继续有效。
 13. 示例驱动设计和测试追溯继续有效；Example 不自动成为正式需求或 Test Case。
@@ -214,8 +216,8 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 
 ## 10. 仍然开放的设计事项
 
-1. Goal-chat 与现有 AI-PM Conversation 实体、API、Response Envelope 的精确映射。
-2. MainConversation 是否直接复用现有 Conversation 实体，以及一对一/一对多映射。
+1. Goal-chat 与 AI-PM 通用技术能力的集成边界；不再设计 Goal-chat 到旧 AI-PM Conversation 业务实体/API 的继承或映射。
+2. MainConversation 由 Goal-chat 独立领域模型拥有；不得直接复用旧 Conversation 实体作为其领域/运行时基础。若未来评估低层通用能力复用，须另有证据和授权，不能改变 Goal-chat 自身身份、生命周期、消息归属与上下文语义。
 3. 跨 Subject Explicit Adoption 的逐次确认与预先授权策略。
 4. Technical Lead 完整 Role Contract 的最终确认。
 5. Goal-chat 归属 Product / Project 的具体数据表达和既有 Project Goal 关联规则。
@@ -234,3 +236,8 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 ## 12. 修订记录
 
 - 2026-12-20：根据 Goal-chat 设计整合基线 V0.1 和决策登记册 GCH-01 至 GCH-53，建立 Goal-chat 对总架构 V0.3 的领域协调层；保留旧架构历史和兼容能力，明确旧 per-Goal MainConversation 模型对 Goal-chat 领域不再适用；未授权实现。
+
+
+## Owner decision clarification — independent Goal-chat model (2026-12-20)
+
+Owner clarified that Goal-chat is independently modeled and does not adopt the prior AI-PM Conversation implementation. This clarification supersedes any historical wording in this coordination document that could imply direct reuse of the old Conversation entity, lifecycle, history loader, or interaction runtime. MainConversation is a Goal-chat-owned domain concept. Generic low-level capabilities may only be considered through a separate, evidence-based assessment; no reuse is presumed or authorized by this design statement.
