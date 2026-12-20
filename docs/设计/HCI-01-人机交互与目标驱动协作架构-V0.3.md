@@ -679,3 +679,57 @@ HCI-01 以软件开发协作为主要应用场景。认知模型不能只停留�
 
 本节确认的是“以软件开发场景示例驱动设计与测试”的方法原则。示例的具体内容仍按各自状态逐项审阅；本节不批准任何实现、数据库、API 或测试执行。
 
+## 17. Candidate → Active：认知项纳入当前认知状态（用户已确认原则）
+
+**决策：Candidate → Active 可以由 LLM 自动完成，但必须明确认知项进入哪个认知空间、属于哪个来源主体/视角、依据是什么，以及其认知性质和不确定性。** 自动晋升不代表事实已验证、另一方已认可或双方已达成共识。
+
+### 17.1 三个独立维度
+
+认知项的 Lifecycle、Epistemic Status、Endorsement/Verification 必须分开表达：
+
+- **Lifecycle**：Candidate、Active、Archived、Superseded（具体完整生命周期及状态转换仍需后续规范化）。
+- **Epistemic Status**：Question、Fact、Assumption、Position、Argument、Conclusion 等。
+- **Endorsement / Verification**：认可关系与证据验证状态分别记录，不得合并为一个可信度状态。
+
+因此，以下组合均可能成立：
+- Active + Assumption + Unendorsed；
+- Active + Fact + Verified；
+- Active + Position + Contested。
+
+Active 仅表示该认知项已纳入对应认知空间的当前有效状态，后续 Context Builder 可按任务相关性选取；不表示它必然进入每次执行上下文。
+
+### 17.2 自动晋升规则
+
+LLM 可在讨论过程中持续评估 Candidate。满足以下条件时，可以自动晋升为对应认知空间中的 Active：
+1. 与当前 Goal / Subject 有明确关联；
+2. 对后续讨论、设计、决策或验证具有持续价值；
+3. 来源、归属和必要的来源链可以识别；
+4. 能正确表达认知性质、证据状态和不确定性；
+5. 不违反独立认知视角、跨 Subject 明确采用、权限或人工决策边界。
+
+晋升记录至少说明目标认知空间、所属视角、来源、晋升理由、依据和状态。不能满足条件时可继续保持 Candidate；没有持续价值的临时信息不必进入长期认知状态。
+
+### 17.3 按来源区分的纳入规则
+
+- **用户明确表达且有持续价值的内容**：进入 User Perspective 的 Active，不需要 AI 批准；AI 可以质疑，但不能阻止用户观点被如实记录。
+- **LLM 独立形成且有持续价值的内容**：可以进入 AI Perspective 的 Active；必须标明 AI 来源、推理依据和不确定性，不得伪装为事实或用户观点。
+- **双方讨论中的问题、证据、分歧和工作结论**：可进入 Shared Deliberation State 的 Active；这不自动表示双方共同认可。
+- **跨 Subject / Goal 发现的内容**：发现时保持 Candidate；说明来源、版本和相关性。经当前 Subject 明确采用后，才能作为 Active Reference 纳入；引用保留来源归属和版本。
+- **External Evidence / Repository Evidence**：可以在与当前 Goal/Subject 相关且来源可定位时纳入 Active Evidence；Verification 状态独立记录。纳入不等于 Verified。
+- **Derived 内容**：必须保留来源链、推导关系和不确定性，不能把推导结果提升为未经验证的事实。
+
+### 17.4 软件开发场景验证
+
+以下示例对应第 16 节 SD-EX-01 至 SD-EX-04，作为 Candidate → Active 规则的初始验证场景：
+
+- **SD-EX-01 只读代码评审**：用户明确要求的评审目标进入 User Perspective Active；LLM 发现的额外目录/范围先作为 Candidate 或能力请求，不因认知晋升扩大代码访问权限。
+- **SD-EX-02 测试失败**：与当前 Goal 相关的失败记录可进入 Active Evidence / Negative Finding；推测根因仍标记 Assumption；一次失败不得推导为所有环境均不可行。
+- **SD-EX-03 跨 Subject 证据**：检索发现先是 Candidate；明确采用后建立带来源版本的 Active Reference；源版本变化触发 Review Required。
+- **SD-EX-04 双方分歧**：用户 Position 与 AI Position 分别进入各自 Perspective 的 Active；分歧进入 Shared Deliberation State；未获双方明确认可不得生成 Joint Conclusion。
+
+### 17.5 状态使用边界
+
+Candidate 可以在当前讨论中被提及、评估或作为待核实线索，但必须标明其候选状态；不得作为当前有效认知前提静默使用。Active 可以按任务相关性被 Context Builder 选取；Archived / Superseded 不作为当前默认认知，但可按需追溯。具体状态转换、归档条件、冲突合并、撤回和重新激活规则仍需后续讨论。
+
+本决策确认认知项自动纳入当前认知状态的原则与边界，不批准任何数据库 schema、API、实现或测试执行。
+
