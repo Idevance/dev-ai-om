@@ -10,7 +10,7 @@
 - 传输方式/绑定：TBD；本草案不指定 HTTP 路由、RPC、MCP 工具或消息总线
 - 参与程序：AI-PM；Goal-chat runtime（独立建模，部署/仓库待定）
 - 规范机器可读模式：TBD；本版本只定义最小交互语义，不可直接生成客户端
-- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…098；`IVP-AI-PM-COGNITION-CUT-001`
+- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…099；`IVP-AI-PM-COGNITION-CUT-001`
 
 ## 1. 目的与边界
 
@@ -205,7 +205,7 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 - workload issuer/client/audience/rotation 与 AI-PM 专用接收边界经证据验证；
 - Product/Project delegator eligibility 和 Product OwnerScope 可验证授权契约经 Owner 裁决并证明可用；
 - grant TTL、撤销/失效权威、持久化原子性、receipt/idempotency retention 与恢复窗口明确；
-- selection-evidence trust boundary 获 Owner 接受，或另行设计并接受更强证明；
+- selection-evidence trust boundary 已获 Owner 接受（DEV-TASK-099）；如要求独立语义证明，须另立并接受更强证明设计；
 - 传输方式、精确 schema、错误码、超时/重试、审计字段和 provider-owned machine-readable schema 完成独立设计；
 - Goal-chat consumer 与 AI-PM provider contract tests 的设计/实施 Task 获得单独授权；
 - 明确实现 Task 和独立授权。
@@ -273,7 +273,7 @@ Owner 于 2026-12-21 明确授权按 DEV-TASK-098 推荐方案作出并登记以
    - 唯一允许的 Candidate Handoff submit operation。
 5. Grant reference 是 opaque reference，不是 bearer credential；只有与已认证的匹配 Goal-chat workload identity 结合时才有效。
 6. AI-PM 在签发 grant 时验证 delegating human 对精确 OwnerScope 的当前资格；提交时再次验证 workload、tenant、Goal-chat、OwnerScope、operation、handoff_id、内容指纹及 human 当前资格。
-7. 推荐 Product 与 Project 均以**精确 OwnerScope owning Team 的 active human member**作为 delegator eligibility predicate。Product Member/Owner 责任角色不自动等于授权资格；Project Member 行不应被误作 TrustedHuman 的唯一资格来源。该资格规则仍需 Owner 接受，不能冒充既有已验证能力。
+7. **Owner 已接受** Product 与 Project 均以精确 OwnerScope owning Team 的 active human member 作为 delegator eligibility predicate。Product Member/Owner 责任角色不自动等于授权资格；Project Member 行不应被误作 TrustedHuman 的唯一资格来源。该决策不代表 Candidate Handoff operation authorization 已实现或已验证。
 8. Product grant 不扩展到 linked Projects；Project grant 不扩展到 Product。跨 scope 交接必须另行授权。无法解析身份、tenant、owning Team、成员资格或生命周期时 fail closed。
 9. Grant 状态语义为 `Active`、`Consumed`、`Revoked`、`Expired`。有效期必须有限且可撤销；精确时长与运行保留策略 TBD。成功持久化受理后原子消费。撤销/过期/资格丧失/OwnerScope 或 tenant 停用/workload 停用/安全暂停等条件触发拒绝；最终失效条件清单仍需 Owner 裁决。
 10. 对同一 `handoff_id`、同一指纹的幂等重试，AI-PM 返回原 receipt，不因 grant 已 Consumed 而拒绝恢复；不同内容不得复用 grant。
@@ -330,7 +330,7 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 
 以下内容明确保持 TBD，后续必须基于实现证据和 Owner 裁决确定：传输/端点/协议；服务身份 issuer/client registration/audience/凭据轮换与交付；token claims 与 grant reference 编码；JSON/DTO/字段类型/长度/nullability；canonical serialization 和指纹算法；错误码/响应封装；精确 grant TTL、receipt/idempotency retention、timeout/retry/backoff；存储事务和原子消费实现；审计 schema；contract tests 物理结构。不得从本节语义示例臆造这些绑定。
 
-### 16.11 Owner decisions 与实现前置条件
+### 16.11 Owner decisions 与实现前置条件（DEV-TASK-099）
 
 - D-01：Owner 有条件接受 LMMS service JWT 方向；专用 client registration、AI-PM audience 和窄接收边界必须落实，issuer/rotation/credential delivery/disable-revoke 证据未齐前不得启用。
 - D-02：Owner 接受 AI-PM 作为资源侧 grant authority。
