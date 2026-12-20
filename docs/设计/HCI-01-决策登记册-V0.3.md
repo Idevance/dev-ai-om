@@ -842,3 +842,24 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 42.2 修订记录
 
 - 2026-12-20：用户确认 Goal 完成后保留原 MainConversation；后续工作应创建新 Goal 和新的 MainConversation。
+
+
+
+## 43. Goal 只有待确认与已确认两种状态（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-71 | Goal 只有待确认（Pending Confirmation）和已确认（Confirmed）两种状态，不设置 Paused 状态 | User-confirmed |
+| SUB-72 | 待确认 Goal 在 MainConversation 中持续通过多轮对话澄清和调整；用户认知变化可以带来 Goal 的目标、范围或约束调整 | User-confirmed |
+| SUB-73 | Goal 经用户明确确认后，才可以进入正式产出与执行阶段，包括产生 KB、PC、ProjC 等正式认知，以及安排开发任务 | User-confirmed |
+| SUB-74 | LLM 不得因讨论看似成熟而自行将 Goal 从待确认改为已确认 | User-confirmed |
+
+### 43.1 行为边界
+
+- Goal 的讨论与认知调整不等同于暂停或恢复。
+- Subject 的工作推进状态不改变 Goal 的两种状态。
+- 本节不定义 KB、PC、ProjC 的具体生成/更新规则、Conversation 成果转化机制或开发任务组织方式。
+
+### 43.2 修订记录
+
+- 2026-12-20：用户明确 Goal 只有待确认和已确认两种状态；Goal 确认后才可进入正式认知产出及开发任务安排阶段。
