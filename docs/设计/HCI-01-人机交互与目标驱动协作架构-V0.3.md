@@ -1002,3 +1002,18 @@ Conversation 历史记录不可被后续讨论改写；这不限制未来新 Con
 Subject 和 Public Outputs 不建立独立版本库。Subject 维护当前有效的内部认知和对外成果；其变化通过所属 Conversation 的历史记录及必要的变更通知追溯。该原则不取消正式 PC / ProjC / KB 对象自身既有的版本、修订或变更记录机制。
 
 本节不定义 CUT 的内部算法、事务模型或具体接口，也不构成实现授权。
+
+## 24. Context Manifest 持久化边界（用户已确认）
+
+Context Builder 为每一次实际 LLM Model Execution 生成独立、不可变的 Context Manifest。Manifest 记录该次执行实际使用的上下文选择与来源关系，但不要求持久化完整 Context Package 正文。
+
+已确认原则：
+
+1. 每次实际 Model Execution 均有独立 Manifest；后续执行产生新 Manifest，不回写旧记录。
+2. Manifest 至少保留实际加载内容的来源身份、精确版本/revision 或可用的 content hash、选择结果及必要摘要。
+3. Manifest 可记录哪些内容被纳入、引用、排除、截断或未能解析，以及必要的构建策略/版本信息。
+4. 完整认知正文仍由 PC、ProjC、KB、Conversation、Goal、Subject 等原有权威来源维护；Manifest 不成为第二套认知存储。
+5. 不要求每次执行都复制或长期保存完整 Context Package。是否需要保存特定 Context Artifact、最终模型输入的可验证材料及其保留期限，仍须结合审计、复现和数据保留要求另行设计。
+6. Manifest 的不可变性针对已经完成的执行记录；来源对象后续变化时，不修改历史 Manifest，而是由新执行引用新版本。
+
+本决策确认 Manifest 与完整 Context Package 的持久化边界，不代表已经确定具体 schema、存储策略、保留期限或实现方案。
