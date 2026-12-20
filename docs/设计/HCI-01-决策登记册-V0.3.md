@@ -287,3 +287,25 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 
 - 2026-12-20：用户确认 HCI-01 应以软件开发为主要场景，将用户与 LLM 的例子完善并归档，作为后续设计和测试用例的验证来源；新增示例状态、来源标注和端到端追溯原则。
 
+## 17. Candidate → Active 认知纳入规则（用户已确认）
+
+**决策：LLM 可以自动将 Candidate 晋升为 Active，但必须明确其目标认知空间、来源主体/视角、晋升依据、认知性质及不确定性。** 晋升只表示纳入对应认知空间的当前有效状态，不代表事实验证、对方认可或双方共识。
+
+规则：
+- 用户明确表达且有持续价值的内容进入 User Perspective Active，不需要 AI 批准。
+- LLM 独立形成且有持续价值的内容可进入 AI Perspective Active，明确标注 AI 来源、推理依据和不确定性。
+- 双方讨论中的问题、证据和分歧可进入 Shared Deliberation State Active，不因此成为 Joint Conclusion。
+- 跨 Subject / Goal 内容发现时先保持 Candidate；经当前 Subject 明确采用后，才能作为 Active Reference，保留来源归属和版本。
+- External / Repository Evidence 可按相关性纳入 Active Evidence；Verification 独立记录，纳入不等于 Verified。
+- Derived 内容必须保留来源链和推导关系。
+- Candidate 可作为待核实线索参与讨论，但必须标明候选状态；不得静默作为当前有效认知前提。
+- Active 仅表示纳入当前认知状态，Context Builder 仍按当前任务相关性选择，不代表每次执行都加载。
+
+Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例如 Active + Assumption + Unendorsed、Active + Fact + Verified、Active + Position + Contested 均为合法组合。
+
+初始验证场景复用 SD-EX-01 至 SD-EX-04，详见架构文档第 17.4 节。状态转换的完整规范、归档/撤回/重新激活规则仍待讨论。
+
+## 18. 修订记录补充
+
+- 2026-12-20：用户确认 Candidate → Active 可由 LLM 自动完成，但须明确目标认知空间、来源归属、依据、认知性质和不确定性；用户观点无需 AI 批准；跨 Subject 内容必须明确采用；Active 不等于验证或共识。
+
