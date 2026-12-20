@@ -1,5 +1,20 @@
 # DEV-TASK-099 Evidence Archive
 
-- `Candidate-Intake-Owner决策记录与物理契约就绪性评估-2026-12-21.md` — Owner 决策、条件、剩余门禁和执行范围记录。
-- Provenance: Owner 明确授权按 DEV-TASK-098 推荐方案登记；同一设计控制会话内一致性审查，非独立 reviewer review。
-- Status: decision record created; protocol and governance index updates are tracked by DEV-TASK-099.
+- **Task status:** Completed · AI-approved with conditions under explicit Owner delegation.
+- **Protocol:** IVP-AI-PM-CANDIDATE-INTAKE-001 Draft 0.2.2 — Owner-accepted semantic baseline with conditions; not activated and not implementation-ready.
+- **Decision authority:** Owner explicitly authorized recording the DEV-TASK-098 recommended options for D-01, D-02, D-03, D-04, D-06, C-01 and SEL-01.
+- **Review provenance:** Same design-control session consistency review; not independent reviewer review.
+
+## Artifacts
+
+- [Candidate Intake Owner decision record and physical-contract readiness assessment](Candidate-Intake-Owner决策记录与物理契约就绪性评估-2026-12-21.md)
+
+## Remaining gates
+
+- Workload issuer/client/audience/rotation/credential-delivery and disable/revoke evidence.
+- Product stable identity and verifiable resource-side authorization; Product scope remains fail-closed.
+- Exact grant TTL, receipt/idempotency retention, invalidation signal authorities and revocation/acceptance concurrency linearization.
+- Physical transport/schema/canonicalization/digest/error/retry/transaction/audit contract.
+- Separate implementation Task and explicit implementation authorization.
+
+No source implementation, test execution, runtime probe, credential access, API/schema/token/database/configuration change, PR, merge, release or deployment occurred.
