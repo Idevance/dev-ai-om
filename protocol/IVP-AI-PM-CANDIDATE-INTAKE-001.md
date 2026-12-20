@@ -1,8 +1,8 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**草稿（Draft）— 语义候选；传输与身份绑定 TBD**
-- 版本：`0.1.0`
-- 创建/更新日期：`2026-12-20`
+- 状态：**Draft 0.2.0 — consolidated semantic baseline; not Owner-accepted, not activated, not implementation-ready**
+- 版本：`0.2.0`
+- 创建/更新日期：`2026-12-21`
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
 - 消费方负责人：Goal-chat（实现仓库/进程尚未确定）
 - 协议类型：API
@@ -226,3 +226,135 @@ AI-PM 内部受理记录至少必须区分“未持久化”与“已持久化�
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-20 | Initial draft based on HCI-01 Candidate Intake V0.1 and read-only AI-PM source discovery at `82529535f1356e0e9e5e7954f738a1336a89ca5c`; no transport/schema freeze | 未启用；不代表可实现 | DEV-TASK-094; Owner approval pending |
+
+
+## 16. 语义基线 V0.2.0（DEV-TASK-097 收敛；优先于本文早期 TBD 表述）
+
+本节为本协议当前有效的语义增量。若 §§1–15 中早期草案文字与本节冲突，以本节为准。它只收敛行为语义，不冻结物理传输或线路格式。
+
+### 16.1 权威参与方与对象所有权
+
+1. **Goal-chat** 是独立领域和运行时边界。它拥有 Goal-chat、Subject、Message、用户选择记录、候选成果来源事实、Candidate Handoff package 及其 provenance。
+2. **Goal-chat workload** 是独立服务主体（workload principal），必须通过受信任的服务身份通道认证；不得伪装成 delegating human，也不得把 human JWT/credential 传递给 runtime。
+3. **Delegating human** 是发起本次成果交接授权的人类主体。其身份由 AI-PM 信任的现有人类认证通道证明。
+4. **AI-PM** 是 Candidate Handoff 的资源侧授权权威和接收方；拥有 delegation grant 的签发/状态、Handoff Receipt、受理记录、正式 CUT 身份与生命周期、用户确认记录、冻结和分发权威。
+5. **KB、PC、ProjC** 不参与 Candidate Handoff 授权或受理；它们只按 CUT Protocol V1 独立消费经用户逐条确认并由 AI-PM 冻结/分发的正式 CUT。
+6. Candidate Handoff、Handoff Receipt、delegation grant 和 CUT 是不同对象；它们的 ID、状态和权威不得混用。
+
+### 16.2 Goal-chat 交接资格与选择授权
+
+1. Goal-chat 只有在用户明确将其状态置为 `Completed` 后，才可进入最终成果选择/交接阶段。LLM 可建议完成，不得代替用户完成。
+2. `Cancelled` 是终态，不得交接；取消保留历史，但不整理最终交接包。
+3. Completed 不自动意味着交接。用户可以选择零项成果；零项选择不创建 Handoff。
+4. 每次交接必须由用户在 Goal-chat UI 中明确选择本次要提交的成果。LLM 可整理、解释、提出选择建议，但不得将未选择成果静默加入候选包。
+5. 用户选择只授权将本次选定成果作为 Candidate Handoff 提交给 AI-PM；不授权 AI-PM 将其解释为正式 CUT，也不确认任何 CUT。
+6. 用户在首次提交前修改选择或候选包，形成新的逻辑 handoff，必须使用新的 `handoff_id` 和新的 delegation grant。已授权/已提交包不得被 runtime 原位替换。
+7. Goal-chat 的 Subject/Message lineage 用于来源追溯；引用本身不授予 AI-PM 读取私有消息、附件、其他 Subject 或外部 Repository 的权限。
+
+### 16.3 Workload identity 与一次性 delegated authorization
+
+1. Goal-chat runtime 必须作为独立 workload principal 认证。AI-PM 仅在专用 Candidate Handoff boundary 接受该 workload；不得因此全局放宽通用 business REST 的 service JWT 接受规则。
+2. 可以评估复用 LMMS service JWT 作为 workload identity，但必须先证明 issuer、专用 client registration、AI-PM 专用 audience、签发/轮换和安全凭据交付能力。未证明前不得声称该通道已就绪。
+3. AI-PM 是资源侧 delegation grant authority。人类授权操作必须由 human-authenticated session 直接向 AI-PM 发起；human credential 不得交给 Goal-chat runtime。
+4. 一个 grant **只授权一个 handoff**，且至少绑定：
+   - tenant；
+   - delegating human；
+   - authenticated Goal-chat workload identity；
+   - Goal-chat instance；
+   - 精确 OwnerScope kind 与 identity（Product 或 Project，二者不可互换）；
+   - 一个稳定 `handoff_id`；
+   - 本次完整候选包的内容指纹；
+   - 唯一允许的 Candidate Handoff submit operation。
+5. Grant reference 是 opaque reference，不是 bearer credential；只有与已认证的匹配 Goal-chat workload identity 结合时才有效。
+6. AI-PM 在签发 grant 时验证 delegating human 对精确 OwnerScope 的当前资格；提交时再次验证 workload、tenant、Goal-chat、OwnerScope、operation、handoff_id、内容指纹及 human 当前资格。
+7. 推荐 Product 与 Project 均以**精确 OwnerScope owning Team 的 active human member**作为 delegator eligibility predicate。Product Member/Owner 责任角色不自动等于授权资格；Project Member 行不应被误作 TrustedHuman 的唯一资格来源。该资格规则仍需 Owner 接受，不能冒充既有已验证能力。
+8. Product grant 不扩展到 linked Projects；Project grant 不扩展到 Product。跨 scope 交接必须另行授权。无法解析身份、tenant、owning Team、成员资格或生命周期时 fail closed。
+9. Grant 状态语义为 `Active`、`Consumed`、`Revoked`、`Expired`。有效期必须有限且可撤销；精确时长与运行保留策略 TBD。成功持久化受理后原子消费。撤销/过期/资格丧失/OwnerScope 或 tenant 停用/workload 停用/安全暂停等条件触发拒绝；最终失效条件清单仍需 Owner 裁决。
+10. 对同一 `handoff_id`、同一指纹的幂等重试，AI-PM 返回原 receipt，不因 grant 已 Consumed 而拒绝恢复；不同内容不得复用 grant。
+
+### 16.4 Selection evidence 与信任边界
+
+1. Goal-chat UI 必须向用户展示本次选定成果及将被交接的候选包内容；human-authenticated session 直接向 AI-PM 申请 grant，并绑定一个 `handoff_id` 与候选包内容指纹。
+2. AI-PM 将该指纹绑定到一次性 grant；提交时重新计算/核对指纹，确保 runtime 不能在授权后替换包内容。
+3. AI-PM 不读取 Goal-chat 私有消息库来重新解释用户选择，也不独立证明 UI 展示内容与源消息之间的语义对应关系。AI-PM 信任已认证的 Goal-chat workload 按其权威选择记录构造候选包及 provenance。
+4. 因此，内容指纹证明包的完整性/一致性，不证明 UI/授权展示本身正确，也不证明选择与源消息的语义对应关系。若 UI/授权展示被攻陷，仍可能诱导用户授权错误内容。
+5. 若 Owner 要求 AI-PM 独立证明选择与原始消息的对应关系，必须另立签名选择凭据或受控证明设计；当前协议不假定该机制存在。
+
+### 16.5 OwnerScope 语义
+
+- 一个 handoff grant 只绑定一个 OwnerScope。
+- Product 与 Project 是互斥且精确的授权范围；关联关系、父子关系或链接关系不构成授权传播。
+- 请求正文中的 OwnerScope、Product/Project ID、Goal-chat ID、selected outcome 或 provenance 仅为待验证上下文，不构成授权证据。
+- Product identity/authorization 资格和可验证接口尚未证明可用时，Product-scoped handoff 必须 fail closed；不得降级为无 scope 或借用 Project 授权。
+- 任何无法明确归属单一 OwnerScope 的包不得由服务端猜测归属；应拒绝或要求用户在 Goal-chat 侧明确选择精确 scope 后重新授权。
+
+### 16.6 Handoff package、指纹与持久化受理
+
+1. Goal-chat 在首次发送前持久化稳定 `handoff_id` 和不可变候选包。重试必须复用同一身份和完全相同内容。
+2. 候选包至少保留 selected outcomes、candidate materials、provenance、selection evidence reference、精确 OwnerScope context 和内容指纹语义。具体字段、类型、规范序列化与摘要算法不在本版本冻结。
+3. AI-PM 验证 workload identity、grant、tenant、delegator、OwnerScope、Goal-chat instance、handoff_id、submit operation、内容指纹、选择/完成条件以及来源引用的允许性。
+4. AI-PM 只有在候选包、授权消费记录和受理记录成功持久化后才返回 durable receipt。授权消费与受理持久化必须具有原子语义：不能出现 grant 已消费但无可恢复 receipt 的状态。
+5. AI-PM 无法确定是否完成持久化时，不得返回成功；Goal-chat 将结果视为 `outcome_unknown`，并以相同 handoff_id/内容重试。
+6. Handoff Receipt 至少在语义上标识 handoff、AI-PM receipt identity、durable acceptance time 和内容指纹。物理字段及是否携带 CUT refs 未冻结。
+
+### 16.7 幂等、重放与内容变更
+
+- `handoff_id` 是一次逻辑交接的稳定身份；去重还必须受 authenticated workload、tenant 和精确 OwnerScope 约束，不能跨主体/租户/范围误合并。
+- 同 handoff_id + 同内容指纹：返回原 receipt；不得重复逻辑受理，也不得重复创建 CUT 草案。
+- 同 handoff_id + 不同内容指纹：拒绝 idempotency conflict；原始包和 receipt 不得覆盖。
+- 已受理包的修正/补充是新的逻辑 handoff，使用新 handoff_id、新指纹、新 grant；可以保留前序 handoff 关系，但不得修改旧包。
+- 重试恢复必须在 grant 已 Consumed 后仍可识别同一 authenticated workload + 同一 handoff + 同一内容，并返回原 receipt；该恢复例外不允许更改内容或扩大 scope。
+- 去重记录保留期限至少覆盖已承诺的恢复窗口；具体期限、查询端点和重试预算 TBD。
+
+### 16.8 Receipt、CUT 草案与 CUT 确认严格分离
+
+1. Receipt 表示 AI-PM 已可靠持久化接受 Candidate Handoff。它不表示 CUT 已创建。
+2. AI-PM 后续可从一个 handoff 创建零个、一条或多条 CUT 草案；候选材料与 CUT 不要求一对一。CUT 的拆分/合并由 AI-PM/LLM 按业务意义形成，不确定时优先少拆。
+3. CUT 草案由 AI-PM 拥有。LLM 可以协助形成/审查；Goal-chat 不拥有 CUT ID、CUT 状态、冻结或分发权。
+4. 每个正式 CUT 必须由用户逐条明确确认。用户选择 Candidate Handoff、完成 Goal-chat、发放 delegation grant 或收到 receipt，均不能替代 CUT confirmation。
+5. 用户确认后，AI-PM 冻结 CUT 内容并计算其 digest；只有冻结后的 CUT 按 CUT Protocol V1 分发给 KB、PC、ProjC。
+6. CUT 后续修正使用新 CUT；不修改已确认/消费 CUT。KB、PC、ProjC 独立作出领域决定。
+7. Goal-chat 可显示 AI-PM 提供的 CUT 引用，但不得将可变 CUT 状态作为自身权威副本；也不等待 cognition services 消费结束。
+
+### 16.9 审计
+
+AI-PM 至少记录双主体审计事实：authenticated workload caller 与 delegating human；并关联 tenant、exact OwnerScope、Goal-chat instance、handoff_id、content fingerprint、grant identity/status transition、receipt identity、操作结果与时间。不得记录凭据秘密。审计必须能区分授权拒绝、受理、幂等重放、内容冲突、撤销/过期和未知结果恢复。
+
+### 16.10 仍然未冻结的物理绑定
+
+以下内容明确保持 TBD，后续必须基于实现证据和 Owner 裁决确定：传输/端点/协议；服务身份 issuer/client registration/audience/凭据轮换与交付；token claims 与 grant reference 编码；JSON/DTO/字段类型/长度/nullability；canonical serialization 和指纹算法；错误码/响应封装；精确 grant TTL、receipt/idempotency retention、timeout/retry/backoff；存储事务和原子消费实现；审计 schema；contract tests 物理结构。不得从本节语义示例臆造这些绑定。
+
+### 16.11 Owner decisions 与实现前置条件
+
+- D-01：LMMS service JWT 是否可作为 workload identity（推荐专用 client registration + AI-PM audience；须验证）。
+- D-02：grant issuer 为 AI-PM 资源侧 authority（本节设计基线）。
+- D-03：Product/Project delegator eligibility 推荐精确 OwnerScope owning Team 的 active human member；需 Owner 接受。
+- D-04：每 handoff_id + content fingerprint 一个一次性 grant；短期有限期、受理后消费；精确 TTL TBD。
+- D-05：Goal-chat UI 展示候选包；human-authenticated session 直接向 AI-PM 申请 grant；human credential 不交给 runtime。
+- D-06：OwnerScope/tenant disablement、membership loss、workload disablement、安全暂停等额外失效条件；最终清单待 Owner 裁决。
+- Product/Project 授权能力证据、selection evidence trust boundary 接受程度、grant TTL/失效条件和 workload identity issuer readiness，均不得由本协议自行宣称已获 Owner 接受。
+
+### 16.12 V0.2.0 语义验收场景
+
+1. Active、Cancelled 或未完成的 Goal-chat 不可交接；仅用户确认 Completed 后才可进入成果选择。
+2. Completed 但用户未选择任何成果时，不产生 handoff。
+3. 未选择成果不得静默加入候选包。
+4. 授权操作由 human-authenticated session 直接发起；runtime 不持有/转交 human credential。
+5. 未认证/错误 Goal-chat workload、错误 tenant、错误 Goal-chat instance 或错误 operation 被拒绝。
+6. grant 对 handoff_id、内容指纹或精确 OwnerScope 任一不匹配时拒绝。
+7. Product/Project scope 不互相扩展；授权资格/身份无法验证时 fail closed。
+8. grant 被撤销、过期、资格丧失或 OwnerScope/workload 停用时拒绝新受理。
+9. 授权后替换候选包内容导致指纹冲突；原包和 grant 不被覆盖。
+10. 同 handoff_id/同内容重试返回原 receipt，即使 grant 已 Consumed。
+11. 同 handoff_id/不同内容拒绝且不覆盖。
+12. receipt 只表示 durable handoff acceptance；不表示 CUT 已创建/确认/冻结/分发。
+13. 一个 handoff 可产生零/一/多个 CUT drafts；每个 CUT 逐条用户确认。
+14. Goal-chat 不持有 CUT authority，不镜像 cognition service consumption state。
+15. selection evidence trust boundary 明确呈现：fingerprint 不证明 UI 与源消息的语义对应关系。
+16. AI-PM durable acceptance 前失败不得返回成功；未知结果通过相同身份/内容重试恢复。
+
+### 16.13 变更历史
+
+| 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
+|---|---|---|---|---|
+| 0.2.0 | 2026-12-21 | DEV-TASK-097 consolidated semantic baseline: workload identity, one-time handoff-bound grant, OwnerScope isolation, selection trust boundary, durable receipt/idempotency, strict CUT authority separation | 仅语义收敛；无 wire compatibility claim；未启用 | AI design review delegated authority; Owner acceptance pending |
