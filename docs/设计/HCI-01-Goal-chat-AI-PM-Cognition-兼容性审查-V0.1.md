@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat × AI-PM / Cognition 工程架构兼容性审查 V0.1
 
 - 日期：2026-12-20
-- 状态：**READ-ONLY ARCHITECTURE REVIEW — CONDITIONAL PASS WITH BLOCKING MAPPING GAPS**
+- 状态：**HISTORICAL READ-ONLY ARCHITECTURE REVIEW — CONDITIONAL PASS; STORAGE-REUSE RECOMMENDATION SUPERSEDED BY OWNER DECISION**
 - 审查范围：Goal-chat 概念基线与 AI-PM 当前默认分支、Cognition 独立重构基线及 CUT 协议的兼容性
 - AI-PM 代码基线：`Idevance/ai-pm` `master`，审查时观测 commit `82529535f1356e0e9e5e7954f738a1336a89ca5c`
 - Cognition 规范基线：`Idevance/dev-ai-om` 当前 `main` 上的 IV-COG-REWRITE-001 与 CUT Protocol Baseline V1
@@ -997,3 +997,25 @@ GoalChat (Aggregate Root)
 因此，本文早期出现的“Goal-chat 生成 CUT 草稿”应理解为“Goal-chat / LLM 整理拟议 CUT 内容材料”，不能解释为 Goal-chat 创建正式 CUT 草案对象；“用户确认 CUT”应理解为用户通过 AI-PM CUT workflow 确认正式 CUT，而不是 Goal-chat 自行记录权威确认。
 
 该修订不改变 CUT Protocol Baseline V1 的行为基线，也不声称 AI-PM CUT Intake 或 Cognition 消费端到端实现已经完成。接口 schema、认证、幂等、受理和恢复契约仍须后续设计。
+
+
+## 13. Owner decision — independent Goal-chat modeling supersedes prior Conversation-reuse recommendation
+
+**Decision date: 2026-12-20.**
+
+The Owner subsequently clarified the architecture direction: **Goal-chat is to be independently modeled and must not adopt the previous AI-PM Conversation implementation as its foundation.** This decision supersedes the reuse recommendations in §§1, 6.1–6.2, 7, 8, 11.1.3, 11.3–11.5 and the related recommendations in the earlier change history.
+
+The current normative direction is:
+
+1. Goal-chat owns its own domain model, aggregate boundary, identity, lifecycle and persistence/interaction contracts.
+2. MainConversation is a Goal-chat domain concept and the single logical message stream. It is not an instruction to reuse the legacy `ai.conversation` entity or its Project/Principal-bound business semantics.
+3. Message, Subject lineage, Current Subject, Goal-chat lifecycle, Execution and Context Manifest must follow the Goal-chat contracts. The legacy Conversation schema, history loader, access assumptions, active/archived lifecycle and response workflow are not the source of truth.
+4. Do not create a migration or compatibility mapping that makes the old Conversation implementation the hidden authority for Goal-chat.
+5. General-purpose technical capabilities (for example, model-provider connectivity, generic message transport primitives or low-level libraries) may be evaluated independently when implementation design is authorized. Such evaluation must not import legacy Conversation business semantics or be treated as a pre-approved reuse decision.
+6. The legacy implementation facts recorded in this report remain historical evidence of the old system's limitations. They do not establish a requirement to extend or reuse that implementation.
+
+This decision does not mean that Goal-chat must build a second copy of every generic infrastructure capability. It means the new domain and runtime design must stand on its own; any low-level capability reuse is a separate, evidence-based engineering decision and is outside this design task's implementation scope.
+
+For Goal-chat 1.0 Alpha, the controlling consolidated document is 《HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1》. Where this historical review's earlier recommendation conflicts with that baseline, the baseline and the Owner decision prevail.
+
+No implementation, schema, API, migration, test, PR, merge, release or deployment is authorized by this addendum.
