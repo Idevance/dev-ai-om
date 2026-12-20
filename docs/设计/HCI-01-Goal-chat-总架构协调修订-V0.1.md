@@ -81,9 +81,10 @@ Goal-chat 只有 Active、Completed、Cancelled 三个状态。状态由用户�
 1. 整理最终讨论成果；
 2. 用户选择希望采用的认识；
 3. 未选择的 Subject / 派生路径保留为探索历史；
-4. LLM 根据用户选择的成果生成符合 Cognition CUT DTO 的 CUT 草稿；
-5. 用户逐条 Review 和确认；
-6. 用户确认后进入现有 AI-PM / Cognition 流程。
+4. Goal-chat / LLM 根据用户选择的成果整理认知变更候选材料及来源关系；材料可包含拟议 CUT DTO 内容，但不是正式 CUT 对象；
+5. 将候选材料交接给 AI-PM，由 AI-PM 创建并拥有正式 CUT 草案；
+6. 用户通过 AI-PM CUT workflow 逐条 Review 和确认；界面可以由 Goal-chat 呈现，但权威确认动作和记录属于 AI-PM；
+7. AI-PM 冻结已确认 CUT 并负责向 KB / PC / ProjC 分发。
 
 Completed 是正式发起 Cognition 变更的必要前提，但不表示必须产生 CUT 或必须修改正式认知，也不自动产生开发任务。
 
