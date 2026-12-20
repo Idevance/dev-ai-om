@@ -1324,3 +1324,16 @@ Tag 阶段尚未经过用户授权的正式跨 Subject 影响分析。此时展�
 - 本节确认完成后的 MainConversation 保留和后续工作入口原则，不定义 Goal 完成判定、归档策略、成果复用或领域对象迁移规则。
 
 本节不批准具体 UI、Conversation schema 或实现。
+
+
+
+### 29.15 Goal 只有待确认与已确认两种状态（用户已确认）
+
+**决策：Goal 只有两种状态：待确认（Pending Confirmation）和已确认（Confirmed）。** Goal 不设置 Paused 状态，也不把讨论推进状态建模为 Goal 生命周期状态。
+
+- **待确认（Pending Confirmation）**：Goal 仍处于 MainConversation 的多轮讨论与澄清过程中。用户可能随着讨论加深而调整对问题、目标、范围或约束的认知；MainConversation 持续维护这些变化。
+- **已确认（Confirmed）**：用户确认 Goal 后，才可以进入后续正式产出与执行阶段，包括产生 KB、PC、ProjC 等正式认知，以及安排开发任务。
+- Goal 从待确认转为已确认，必须由用户明确确认；LLM 不得因讨论看似成熟而自行确认。
+- Goal 的讨论与认知调整不等同于暂停或恢复；Subject 的工作推进状态也不改变 Goal 的这两种状态。
+
+本节确认 Goal 的状态集合及确认后的阶段门槛；KB、PC、ProjC 的具体生成/更新规则、Conversation 成果转化机制和开发任务组织方式另行讨论，不在此处预设。
