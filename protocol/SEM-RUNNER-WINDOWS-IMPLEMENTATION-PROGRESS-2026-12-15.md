@@ -102,3 +102,11 @@ Reviewed `Idevance/mcp/feat/phase-2-gateway-shell` directly. The branch contains
 ## 7. Owner decision affecting this record (2026-12-19)
 
 Sections 4 (item 2) and 6 above treat the standalone Idevance/mcp gateway as the Harness provider path and state that the ai-pm embedded `/mcp` must not be substituted. On 2026-12-19 the Owner decided that 1.0 alpha uses the ai-pm embedded `/mcp` and does not implement the standalone gateway; the gateway stays paused. Those statements are no longer in force from that date. The original text is retained as a historical record. See the [Execution Boundary addendum of 2026-12-19](../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md) and [DEV-PLAN-011](../docs/开发/计划/DEV-计划-011-Idevance-1.0-alpha-发布目标与路线图.md) §6 (D2, D6).
+
+## 8. 部署附录（2026-12-20，Owner 指示「sem runner 一起部署到 10.1.1.20」）
+
+- **SEM 服务端已部署**：10.1.1.20 容器 `sem-server`（镜像 `idevance/sem-server:git-8fd62dc`，自 sem main `8fd62dc` 构建；`docker/sem-server.Dockerfile` + 干净 git archive），通道模式 `internal-http`，端口 18080，专用网络 `sem`（与 1.0 alpha 栈隔离）；`sem-pg`（postgres:16，卷 sem_pg_data，库 sem_app）迁移 0001–0010 全应用。信任锚 `key_id=sem-identity-31480c9c`（public key/指纹按 Runbook A3 独立复算核对）。服务密钥/平台通道密钥仅存主机 root-only 路径。
+- **Linux Runner 已注册并认证通过**：`smark-identity-ctl` + `smark-exec-gate`（@`ae3d478`）安装于 `/opt/idevance-alpha/runner/`（身份库 root 0700/0600，符合协议 §6）；流程 unregistered → enroll（runner_id `d7ae56a8-…`, key_version 1）→ authenticate 断言验证通过，两次完整 auth，`last_authenticated_at` 更新；admin computer list 显示 active。审计事件链完整（computer.created / runner.enrolled / enrollment.redeemed(transport=internal-http) / runner.authenticated）。
+- **Windows Runner 已重建重部署**：`C:\idevance\window-runner\smark-window-runner.exe` 覆盖为 main `0edb7bb`（rustc 1.100.0 release；冒烟 foundation initialized OK）。UI 注册（操作员面板 redeem + 带外 pin 确认）留给 Owner：注册码经 `docker exec sem-server sem-server admin computer create-enrollment` 现场签发（TTL 10 分钟，首码已过期弃用）。
+- **通道连通性**：开发机 → `10.1.1.20:18080/internal/runner/v1/auth/challenges` 实测 200 签名 challenge（authority 校验通过）。
+- 合并记录：sem main `8fd62dc`（PR #35/#40）、linux-runner main `ae3d478`（r2 客户端，172 测试全绿）、window-runner main `0edb7bb`（PR #13 MERGED，C# 255/255）。执行偏差：Windows 注册码 TTL 过期一次（异步操作 vs 10 分钟窗口）；internal-http 为声明式受控明文，传输安全延期至 SEM 2.0（仓库 AGENTS 规则）。
