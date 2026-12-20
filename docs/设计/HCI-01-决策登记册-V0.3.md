@@ -76,12 +76,23 @@ AI-PM 已有上下文能力映射见配套分析文档。以下是 HCI 层的提
 |---|---|---|
 | CM-01 | 保留 Context Anchor / Context Items 既有语义，不将其改造成 Subject cognition | Proposed |
 | CM-02 | HCI Orchestration 组合 L1–L5，不创建平行 Context Store | Proposed |
-| CM-03 | Context Manifest 固定每次 AI execution 实际输入，历史结果不随当前上下文变化 | Proposed |
+| CM-03 | Context Manifest 固定每次实际 AI Model Execution 的输入；每次调用独立、不可变，历史结果不随当前上下文变化 | User-confirmed |
 | CM-04 | Cognitive Snapshot 与 per-execution Context Manifest 分离 | Proposed |
 | CM-05 | Active Focus 是导航状态，不是 Goal/Subject lifecycle | Proposed |
 | CM-06 | 自动发现跨 Subject 信息，但明确采用并记录来源版本 | User-confirmed principle; implementation semantics Proposed |
 | CM-07 | 来源变化触发 Review Required，不自动覆盖使用方认知 | User-confirmed principle |
 | CM-08 | 复用 Discovery 问答执行机制；HCI 提供通用询问策略 | User-confirmed direction |
+
+### 4.1 Context Manifest 执行粒度 — 已确认
+
+用户已确认：Context Manifest 的基本粒度是每一次实际 AI Model Execution。
+
+- 一个用户消息可以触发多个 Model Execution；每次调用各有独立 Manifest。
+- Manifest 固定该次执行实际使用的上下文事实、来源版本及 omission/truncation 信息。
+- 不要求复制全部外部正文；使用精确版本/hash 和适当的输入保留策略。
+- 共享缓存或共享上下文片段不得导致不同 Execution 共用同一份历史 Manifest。
+
+仍待设计：Execution 父子/因果关系、同一用户消息触发的多次调用如何分组、上下文复用与 Manifest 独立性的边界。
 
 ## 5. Clarification & Inquiry — 策略边界
 
@@ -135,4 +146,4 @@ AI-PM 现状核对基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`。本次�
 
 ## 9. 修订记录
 
-- 2026-12-20：从四个连续讨论串提取并整合 HCI-D01…D23；记录 TM 和 CM 的确认状态；关联 AI-PM Context Mapping 只读分析。状态为 Working register，非最终批准。
+- 2026-12-20：从四个连续讨论串提取并整合 HCI-D01…D23；记录 TM 和 CM 的确认状态；关联 AI-PM Context Mapping 只读分析。状态为 Working register，非最终批准。\n- 2026-12-20：用户确认 Context Manifest 以每次实际 AI Model Execution 为独立不可变记录；Execution 父子关系与上下文复用策略仍待讨论。
