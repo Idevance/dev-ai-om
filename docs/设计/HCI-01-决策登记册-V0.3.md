@@ -396,3 +396,29 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 22.3 修订记录
 
 - 2026-12-20：用户确认 Goal Domain Context 只涵盖完成 Goal 相关的 Domain Object；确认 Subject Public / Private 成果边界，以及成果更新后需分析其他 Subject 的影响，并向用户报告 Breaking Change 和后续修复要求。
+
+## 23. Conversation 最终处置、CUT 来源与 Subject 生命周期（用户已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| CONV-01 | Conversation 在 Applied 或 Discarded 前保持 Active；期间 Goal 可重新讨论、修改、拆分、替换或废弃，Subject 可持续创建和调整 | User-confirmed |
+| CONV-02 | Conversation 的最终处置分为 Applied 与 Discarded；两者均保留完整历史 | User-confirmed |
+| CONV-03 | Applied 后，Conversation 只作为历史参考；PC / ProjC / KB 中正式应用的内容才是相应范围的权威认知 | User-confirmed |
+| CONV-04 | 不建立 Application Package；Subject 本身足以承载应用成果和追溯来源 | User-confirmed |
+| CONV-05 | PC / ProjC / KB 的正式变更由 CUT 发起；CUT 记录本次变更来源 Subject | User-confirmed |
+| CONV-06 | Development Task 与 WorkPackage 直接记录来源 Subject，不需要 Application Package 作为中间来源对象 | User-confirmed |
+| CONV-07 | Subject 与 Public Outputs 不建立独立版本库；当前状态持续演进，变化通过 Conversation 历史及必要通知追溯 | User-confirmed |
+| CONV-08 | Subject / Conversation 的讨论与成果发布不自动构成正式认知写入或开发执行授权；正式应用仍受相应授权边界约束 | User-confirmed principle |
+
+### 23.1 重要边界
+
+1. Subject 是成果来源和应用输入；CUT 是 PC / ProjC / KB 正式变更的发起机制。
+2. CUT、正式变更记录、Development Task、WorkPackage 均可直接记录来源 Subject；通过 Subject 可追溯 Conversation。
+3. 不要求每个 Subject / Conversation 都产生领域库变更或开发管理对象。
+4. Applied 不表示开发任务已完成或代码已实现。
+5. Conversation 历史不可被后续讨论改写；未来可以在新的 Conversation 中重新讨论既有 Goal 或成果。
+6. 不建立 Subject / Public Output 独立版本库，不影响 PC / ProjC / KB 正式对象自身的版本与变更记录。
+
+### 23.2 修订记录
+
+- 2026-12-20：用户明确 Conversation 可持续讨论，Goal 可在最终处置前反复改写；最终处置为 Applied 或 Discarded。用户否定 Application Package，确认 Subject 是成果来源；PC / ProjC / KB 正式变更由 CUT 发起并记录来源 Subject，Development Task / WorkPackage 直接记录来源 Subject。确认 Applied 后 Conversation 仅作为历史参考，以及 Subject / Public Outputs 不需要独立版本库。
