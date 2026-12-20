@@ -543,3 +543,13 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 | SUB-17 | 多个 Subject 动作应依次提出；用户拒绝某项时保持当前 Subject，不推断其对其他动作的态度 | User-confirmed |
 
 该规则同时适用于新建 Subject 与切换到已有 Subject。它约束交互确认粒度，不批准具体 UI、事件、schema、API 或实现。
+
+## 29. 跨 Subject 影响分析报告与后续处理
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-18 | 跨 Subject 影响分析完成后，必须先向用户呈现完整整体报告，不得直接进入第一个待处理 Subject | User-confirmed |
+| SUB-19 | 报告逐项说明受影响 Subject、依赖依据、影响理由、可能失效的成果及建议动作，并区分 No Material Impact、Review Required、Breaking Change、Unknown Impact | User-confirmed |
+| SUB-20 | 完整报告呈现后，才组织待 Review、Fix 或进一步调查的 Subject，并可分析依赖关系、建议处理顺序；报告和排序建议不授权切换、修改或执行 Fix | User-confirmed |
+
+后续进入已有 Subject 仍须逐项提出并由用户单独确认切换。本决策确认结果呈现顺序与授权边界，不批准具体 UI、排序算法、schema、API 或实现。
