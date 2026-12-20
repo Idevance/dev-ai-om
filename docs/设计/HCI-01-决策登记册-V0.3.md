@@ -553,3 +553,13 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 | SUB-20 | 完整报告呈现后，才组织待 Review、Fix 或进一步调查的 Subject，并可分析依赖关系、建议处理顺序；报告和排序建议不授权切换、修改或执行 Fix | User-confirmed |
 
 后续进入已有 Subject 仍须逐项提出并由用户单独确认切换。本决策确认结果呈现顺序与授权边界，不批准具体 UI、排序算法、schema、API 或实现。
+
+### 29.1 待处理 Subject 的优先级建议与进入方式
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-21 | 完整影响报告呈现后，LLM 应结合影响程度、Subject 依赖关系和处理顺序推荐优先处理对象，并说明推荐依据 | User-confirmed |
+| SUB-22 | 用户可以接受推荐或自行指定其他待处理 Subject；推荐顺序不是强制顺序 | User-confirmed |
+| SUB-23 | 无论接受推荐还是指定其他 Subject，切换进入目标 Subject 前均须单独确认；一次确认不授权后续切换，也不授权自动执行 Fix | User-confirmed |
+
+该决策确认 LLM 的建议责任和用户的选择权，不批准具体优先级算法、UI、schema、API 或实现。
