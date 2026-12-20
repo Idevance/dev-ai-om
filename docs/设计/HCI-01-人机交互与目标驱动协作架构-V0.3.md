@@ -1129,3 +1129,15 @@ LLM 必须主动判断当前讨论是否仍属于当前 Subject，而不是被�
 - 用户拒绝某项动作时，保持当前 Subject 和讨论焦点；不得将拒绝解释为拒绝其他尚未提出的动作。
 
 该规则适用于新建 Subject 和切换到已有 Subject，确保每次用户确认对应唯一、明确的上下文变化。
+
+## 29. 跨 Subject 影响分析结果的呈现与后续处理入口（用户已确认）
+
+**决策：跨 Subject 影响分析完成后，必须先向用户呈现完整的整体影响分析报告；不得直接将用户带入第一个待处理 Subject。**
+
+- 报告应先呈现全貌，使用户了解本次分析涉及哪些 Subject、各自的影响及其依据。
+- 影响结果至少区分 No Material Impact、Review Required、Breaking Change、Unknown Impact。
+- 对每个受影响 Subject，说明相关 Public Output 或显式依赖关系、影响理由、可能不再成立的成果，以及建议的后续动作。
+- 完整报告呈现后，再组织需要继续 Review、Fix 或调查的 Subject；可分析它们之间的依赖关系并建议处理顺序。
+- 报告呈现和处理顺序建议本身不授权切换 Subject、修改其 Private Cognition 或执行 Fix。后续进入某个已有 Subject，仍须遵守逐项提出、用户逐项确认的切换规则。
+
+本节确认结果呈现顺序和用户决策边界，不批准具体报告 UI、排序算法、schema、API 或实现。
