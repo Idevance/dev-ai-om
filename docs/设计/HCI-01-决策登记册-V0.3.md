@@ -578,3 +578,29 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 30.1 修订记录
 
 - 2026-12-20：用户确认进入待处理 Subject 后，先恢复其工作上下文并解释影响，再定位需要重新检查的内容、提出 Fix 目标；不自动修改或执行。
+
+
+## 31. Subject 调整期间的持续涟漪影响反馈循环（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-27 | 每次 Subject 实质调整都可能继续影响其他 Subject；LLM 必须持续识别并提醒潜在影响 | User-confirmed |
+| SUB-28 | 当前 Subject 调整期间，潜在影响只更新为轻量 Tag，不打断当前讨论、不要求立即切换或处理，也不启动跨 Subject 深入分析 | User-confirmed |
+| SUB-29 | 若新发现的潜在影响会实质改变当前 Fix 方案、必要约束或正确性，LLM 必须在当前讨论中明确指出并与用户讨论 | User-confirmed |
+| SUB-30 | 其他 Subject 存在潜在影响，不构成阻止当前 Subject 合理演进的理由；不得因此冻结当前 Subject | User-confirmed |
+| SUB-31 | 用户确认当前 Subject 调整完成后，应基于最终成果重新整理潜在影响；只有用户明确点击【分析】才启动新一轮跨 Subject 深入分析 | User-confirmed |
+| SUB-32 | 新一轮分析发现其他 Subject 需要 Review / Fix 时，仍须先呈现完整报告，再由用户逐项确认切换；处理其他 Subject 后继续执行同一反馈循环 | User-confirmed |
+
+### 31.1 流程边界
+
+- 潜在影响提示是持续的，但在当前 Subject 调整期间保持轻量，不把初步线索包装成最终影响结论。
+- Tag 更新不打断当前 Fix 讨论；只有当潜在影响实质关系到当前 Fix 方案本身时，才必须在当前讨论中展开相关问题。
+- 当前 Subject 的合理演进不因跨 Subject 影响而被阻止；潜在影响通过提示和后续分析处理。
+- 本 Subject 完成确认与【分析】授权仍是两个独立门槛。
+- 跨 Subject 分析、完整报告、逐项确认切换、上下文恢复和 Fix 讨论继续遵守既有 SUB-09 至 SUB-26 决策。
+
+本决策确认持续反馈循环及其用户授权边界，不批准具体 UI、Tag schema、算法、事件、API 或实现。
+
+### 31.2 修订记录
+
+- 2026-12-20：用户确认 Subject 调整期间持续识别潜在跨 Subject 影响，以不打断当前 Fix 讨论的轻量 Tag 提示；不因潜在影响阻止当前 Subject 合理演进；本 Subject 完成后重新提供【分析】，由用户明确授权新一轮分析，并继续既定逐项确认处理流程。
