@@ -10,15 +10,15 @@
 
 推荐 Alpha 采用：
 
-**独立 Goal-chat workload identity + AI-PM 持久化、OwnerScope 绑定的窄权限 delegation grant。**
+**独立 Goal-chat workload identity + AI-PM 持久化、OwnerScope + handoff_id + 内容指纹绑定的一次性窄权限 delegation grant。**
 
 1. Goal-chat runtime 作为独立 service principal 认证；不伪装成 HumanActor。
 2. LMMS service JWT 可作为 workload identity 的条件复用方向，但必须有独立 client registration、AI-PM 专用 audience 和安全的 credential lifecycle；实现前必须核验。
 3. Human 使用现有 interactive identity channel，在授权操作中明确授权指定 Goal-chat instance。
-4. AI-PM 作为资源侧 grant authority，核验 human 对精确 Product/Project OwnerScope 的当前资格并持久化 grant。
-5. Grant 绑定一个 tenant、一个 delegating human、一个 workload、一个 Goal-chat、一个 OwnerScope 和 Candidate Handoff submit operation；有限期、可撤销。
-6. Runtime 后续只携带自身 service credential 与 opaque grant reference；不携带用户 JWT。Grant reference 本身不是 bearer credential。
-7. AI-PM 每次 handoff 重新验证 workload、grant、scope、operation 和 human 当前资格，持久化后才 ACK。
+4. AI-PM 作为资源侧 grant authority，核验 human 对精确 Product/Project OwnerScope 的当前资格并持久化一次性 grant。
+5. Grant 绑定一个 tenant、一个 delegating human、一个 workload、一个 Goal-chat、一个 OwnerScope、一个 handoff_id、候选包内容指纹和 Candidate Handoff submit operation；短期有限、可撤销、成功受理后消费。
+6. Runtime 只携带自身 service credential 与 opaque grant reference；不携带用户 JWT。Grant reference 本身不是 bearer credential。
+7. AI-PM 每次 handoff 重新验证 workload、grant、scope、operation、human 当前资格和内容指纹；持久化后才 ACK，并消费 grant。
 8. 审计必须同时记录 workload caller 与 delegating human。
 9. 不授予 AI-PM 读取 Goal-chat 私有对话、附件、其他 Subject 或外部 Repository 的权利。
 10. CUT 创建、确认、冻结和分发权仍完全属于 AI-PM；Goal-chat 用户选择只授权提交选定材料。
@@ -47,9 +47,7 @@
 
 ## 4. 设计风险与信任边界
 
-Goal-chat runtime 是候选材料和用户选择记录的权威来源。AI-PM 不通过此授权读取原始私有对话并重新验证每次点击选择；本 Alpha 设计信任已认证 Goal-chat workload 按自己的选择记录生成 handoff。
-
-因此，Goal-chat runtime 被攻陷时，攻击者可能在 grant 限定的单一 Goal-chat/OwnerScope 范围内伪造选择材料。影响通过 workload allowlist、单实例 scope、单一操作、有限 expiry、撤销、双主体审计和 AI-PM 材料校验限制。如果 Owner 要求 AI-PM 独立密码学证明每次用户选择，需要额外的签名选择凭据设计，当前没有假设该能力已存在。
+用户授权操作在 Goal-chat UI 展示本次选定成果，并由 human-authenticated session 直接向 AI-PM 授权一个 handoff_id 和候选包内容指纹。AI-PM 不读取 Goal-chat 私有消息库来重新解释选择，也无法单凭指纹证明 UI 展示与源消息的语义对应；它信任已认证 Goal-chat workload 按自身权威选择记录构造该包。授权后的 runtime 不能替换候选包内容；但若 UI/授权展示本身被攻陷，仍可能诱导用户授权错误内容。影响通过明确展示、一次性 grant、单一 Goal-chat/OwnerScope scope、短期 expiry、撤销、双主体审计和服务端校验限制。
 
 ## 5. Owner decisions / conditions
 
