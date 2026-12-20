@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-095`
 - Goal: `DEV-GOAL-001`
 - Type: `DISCOVERY + ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions under delegated design-review authority**
 - Authorization: **Authorized — bounded read-only discovery, analysis and documentation only**; no source/test changes, schema/API implementation, PR/merge, release or deployment
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner; coordinating role: Team Lead
 - Execution Links: Read-only inspection only; no implementation branch or PR
-- Result Directory: `result/DEV-TASK-095/` — populate when durable evidence is produced
+- Result Directory: [result/DEV-TASK-095/](../../../result/DEV-TASK-095/README.md) — closeout report and evidence index archived
 - Related Requirements / Work Items / Milestones / WorkPackages: HCI-01 Goal-chat 1.0 Alpha; C-01; DEV-TASK-094 OQ-01/OQ-02
 - Source baseline: Pin current `Idevance/ai-pm` and relevant identity/authorization source baselines to exact commit SHAs before conclusions
 
@@ -60,12 +60,11 @@ Produce an evidence-backed reuse/gap recommendation. Do not assume that Product 
 
 ## 5. Deliverables
 
-1. Exact-source capability inventory for Product/Project identities, membership, authentication, service credentials, delegation and authorization.
-2. Authorization matrix for human user, Goal-chat service identity, Product Owner/Member, Project-scoped user and machine/Harness principal.
-3. Evidence-backed mapping to Goal-chat OwnerScope and Candidate Intake OQ-01/OQ-02.
-4. Reuse/gap recommendation: reuse existing mechanism, require a small scoped delegation extension, or block until a prerequisite is completed.
-5. Minimal contract proposal only if a concrete gap is established; do not draft token claims or API schema without authoritative source evidence.
-6. Closeout report with exact source SHAs, unresolved decisions and fail-closed conditions.
+1. [Exact-source capability inventory and authorization matrix](../../../result/DEV-TASK-095/Goal-chat-OwnerScope-身份与授权能力审计-2026-12-20.md) covering human, service, personal CPK and team CPK channels.
+2. Product/Project OwnerScope mapping and reuse/gap conclusion: Product/Project identities exist, but no independent Goal-chat service identity + user delegation + OwnerScope authorization path is evidenced.
+3. Minimal semantic design recommendation: separate service caller and delegating human; bind scope/operation/expiry/revocation; dual-identity audit; no token claims or API schema frozen.
+4. Fail-closed conditions and six open questions documented.
+5. Result index: [DEV-TASK-095 evidence archive](../../../result/DEV-TASK-095/README.md).
 
 ## 6. Verification baseline
 
@@ -78,15 +77,15 @@ Produce an evidence-backed reuse/gap recommendation. Do not assume that Product 
 
 ## 7. Acceptance criteria
 
-- [ ] Current AI-PM identity and Product/Project authorization sources are pinned to exact commits and blobs.
-- [ ] Human, service/machine and delegated caller identities are distinguished.
-- [ ] Product Member/Owner responsibilities are not conflated with general authorization without evidence.
-- [ ] Goal-chat OwnerScope requirements are mapped to current authorization behavior.
-- [ ] Product and Project scopes have explicit access/denial conclusions.
-- [ ] Product-scoped fail-closed conditions are defined.
-- [ ] Any proposed delegation contract is minimal and all unsupported details remain TBD.
-- [ ] No source/test/credential/runtime/PR/merge/release/deployment operation occurs.
-- [ ] Evidence and residual risks are archived and linked.
+- [x] Current AI-PM identity and Product/Project authorization sources are pinned to exact commits and blobs.
+- [x] Human, service/machine and delegated caller identities are distinguished; no Goal-chat delegation implementation was found within the inspected boundary.
+- [x] Product Member/Owner responsibility records are distinguished from service authorization and Product profile access.
+- [x] Goal-chat OwnerScope requirements are mapped to current authorization behavior.
+- [x] Product and Project scopes have explicit access/denial conclusions; Project ExplicitGrant does not imply Product scope.
+- [x] Product-scoped fail-closed conditions are defined.
+- [x] Proposed delegation semantics are minimal; unsupported token claims, schema and APIs remain TBD.
+- [x] No source/test/credential/runtime/PR/merge/release/deployment operation occurred.
+- [x] Evidence and residual risks are archived and linked.
 
 ## 8. Dependencies and risks
 
@@ -106,13 +105,17 @@ Produce an evidence-backed reuse/gap recommendation. Do not assume that Product 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-20 | Team Lead | Registered and activated bounded read-only identity/authorization audit after DEV-TASK-094 identified OQ-01/OQ-02 as implementation blockers | DEV-TASK-094 closeout report; Owner `go` |
+| 2026-12-20 | Team Lead | Pinned AI-PM identity/authorization source at `82529535`; mapped interactive JWT, service JWT, personal CPK, team CPK, Product and Project scopes; delivered evidence report | [Closeout report](../../../result/DEV-TASK-095/Goal-chat-OwnerScope-身份与授权能力审计-2026-12-20.md); source blob SHAs recorded therein |
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-20: Created as **In Progress / Authorized (bounded read-only discovery, analysis and documentation only)**. No implementation or credential/runtime operations are authorized.
+- 2026-12-20: Transitioned **In Progress → Completed** under delegated AI design-review authority after all nine acceptance criteria were evidenced. Conclusion is conditional: no reusable Goal-chat service identity + user delegation + OwnerScope authorization path was found. This is coordinating-session review, not independent reviewer provenance.
 
 ## 12. Completion / closure
 
-Complete only after the identity/authorization matrix, exact-source evidence and reuse/gap recommendation are delivered. Any implementation or credential/runtime validation requires a separate Task and explicit authorization.
+**Closure: Completed · AI-approved with conditions.** All nine acceptance criteria are satisfied by the closeout report and evidence archive. Existing human authentication and Product/Project identity models remain intact; no existing CPK or service-token path is repurposed for Goal-chat.
+
+Conditions retained: (1) service identity issuer/rotation/revocation authority; (2) delegation issuer and user-authorized operation; (3) exact Product-scope eligibility; (4) exact Project-scope eligibility; (5) delegation expiry/revocation/audit policy; and (6) whether delegation is bound in Candidate Intake or a separate credential exchange. These block protocol approval and implementation. Any implementation or credential/runtime validation requires a separate Task and explicit authorization.
