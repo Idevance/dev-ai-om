@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-091`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: IMPLEMENTATION + VALIDATION（前端）
-- Status: **已激活（In Progress）——Owner 2026-12-21 会话激活；执行方=控制会话派发开发子智能体（IMPLEMENTATION 型，`ai-pm-frontend`，分支 `feat/sem-ops-console`；合并须 Owner 批准）**
+- Status: **交付完成（Delivered，[分支 `feat/sem-ops-console`](https://github.com/Idevance/ai-pm-frontend/tree/feat/sem-ops-console) @ `088aebf` 待 Owner 批准合并）**
 - Last Updated: `2026-12-21`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-13/D-14/D-15；协议 `IVP-SEM-OPS-001` §5.4（一次性码展示纪律）
@@ -59,3 +59,4 @@
 
 - 2026-12-20: Created as **Proposed**（T4；激活前置 089/090 + 协议批准）。
 - 2026-12-21: Owner 会话 **"激活 DEV-TASK-091"** → In Progress。激活前置核验：DEV-TASK-089 **Completed**（sem main `dc63fea`，PR #41）、DEV-TASK-090 **Completed**（sem main `cdfc520`，PR #42）、`IVP-SEM-OPS-001` **已批准**（Owner 2026-12-20 会话确认；开放 TBD ①② 归 T5/DEV-TASK-092，本任务按 §2 以 `TokenProvider` 注入形态开发，不受阻）。基线复核：`ai-pm-frontend` origin/main `9b0235d` 与 §6 一致；D-13/D-14/D-15 现位于 sem 仓 `docs/architecture/`（读面/SDK/写面三稿，088 定稿版随 089/090 合并主线）。执行方=控制会话派发开发子智能体；建议分支 `feat/sem-ops-console`；合并须 Owner 批准。
+- 2026-12-21: **交付完成** → 分支 `feat/sem-ops-console`（`460a149` vendor ops-client 为 workspace 包 / `73f0151` 运维台接线+视图+测试 / `088aebf` 导航+助手禁用+i18n），base=`9b0235d`，diff 38 文件 +5292/−3（控制会话独立核验一致，无 docs/hci 混入），已推 origin，**未合并未建 PR**。门禁：eslint --max-warnings 0 / 隔离 LF 克隆 prettier / vitest 1619 用例（新增 66）/ vue-tsc / build / prism-tokens / i18n 全绿。SDK 接入=vendor 源码 `packages/sem-ops-client`（上游未发 registry，README 含强制同步规程）。A1–A5 自评全过；**A5 以协议语义 Node fixture + 真实浏览器走查完成，非 Rust sem-server+Postgres 真后端**（fixture 未入仓）。**待 Owner 裁决的冲突**：本契约 §2「撤码（幂等 200 展示）」与已批准协议 v0.2.0 §5.2/D-15 §4.2（已撤销 → **409 非幂等**，CodeRevoked）矛盾——实现按协议定稿执行（409 如实展示），协议 §8 尚残留旧表述「幂等」待修订；另 SEM CORS 需暴露 `Retry-After` 响应头（归 089 侧/部署配置）。TokenProvider=`VITE_SEM_OPS_TEST_TOKEN` 注入桩（dev/test env only），T5 定案后仅替换 `src/api/semops/token.ts`。**待 Owner 批准合并。**
