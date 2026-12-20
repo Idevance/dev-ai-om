@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-088`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: DESIGN + DOCUMENTATION（设计定稿，无运行时代码）
-- Status: **交付完成（Delivered）——A1–A3 已达成；A4（协议升"已批准"）待 Owner 显式确认**
+- Status: **Completed**（A1–A4 全达成；Owner 2026-12-20 会话确认协议升"已批准"）
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-13（读面）/ D-14（SDK）/ **D-15（写面，方向已批准）** @ `Idevance/sem` `8f2b6cd`；中央协议 `IVP-SEM-OPS-001` v0.1.0 @ dev-ai-om `b84e3f2f`
@@ -31,7 +31,7 @@
 - [x] A1 — 冲突枚举表逐条引用实现证据（文件+行号），零臆造条目；取证中发现并修正三处设计偏差（见状态日志）。
 - [x] A2 — OpenAPI `1.0.0-draft.2`（8 路径）与 JSON Schema（26 定义）YAML 解析通过、内部引用闭合（脚本校验输出留档状态日志）。
 - [x] A3 — 中央协议 TBD 表更新；②部署值保留 TBD 并标注"部署配置"。
-- [ ] A4 — Owner 评审定稿后显式批准：D-15 → 定稿态（已完成）、`IVP-SEM-OPS-001` → 已批准（**待 Owner 确认**）。
+- [x] A4 — Owner 评审定稿后显式批准：D-15 → 定稿态（已完成）、`IVP-SEM-OPS-001` → 已批准（**Owner 2026-12-20 会话"确认"——协议状态行/§9/目录行已同步变更**）。
 
 ## 5. Dependencies and risks
 
@@ -65,3 +65,4 @@
   - JSON Schema `sem-ops-v1.schema.yaml`：26 `$defs`、顶层 oneOf 扩至 9 个响应载荷；解析与 `$ref` 闭合校验通过。
   - 中央协议 `IVP-SEM-OPS-001` → **v0.2.0**：TBD ③④ 关闭（含 §5.1 TTL、§5.2 非幂等同步修正），①（infra 签发机制）②（部署配置值）保持开放；目录行同步。dev-ai-om 本轮提交。
 - 验证脚本输出（留档）：`paths: 8 / responses: 8 / schemas: 24 / all refs resolve: True`；`defs: 26 / oneOf: 9 / refs resolve: True []`。
+- 2026-12-20: Owner 会话答复 **"确认"**（A4）→ `IVP-SEM-OPS-001` 状态行/§9/目录行升级为**已批准 v0.2.0**（已批准≠实现授权；TBD ①② 保持开放）→ **Completed**。后续：089（SEM 路由）与 090（TS SDK）激活前置全部满足，可并行派发。
