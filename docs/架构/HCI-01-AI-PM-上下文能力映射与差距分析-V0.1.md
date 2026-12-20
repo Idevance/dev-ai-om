@@ -86,8 +86,8 @@ HCI 处置：这是 L5 外部对象引用的重要基础。它不是 HCI Subject
   - `interview_state`
   - `slot_state`
   - `turn_task`
-  - `output_contract`
-  - 以及固定布局中的其余脚手架/结构分节。
+  - `output_contract`。
+- 当前实际 `SECTION_ORDER` 为 9 个稳定键；固定脚手架由 role/security/slot/turn/output 等 section 构成，数据投影 section 为 project profile、requirements、tasks 和 interview state。模块注释声称 11 节，需后续修正文档注释或确认是否存在未进入 `SECTION_ORDER` 的隐含结构。
 - 当前硬预算为 16,000 characters；分节具有固定 cap，scaffold 不裁剪，并记录 drop/truncation。
 - 当前注释明确指出旧的 S2 Product Cognition / S3 Knowledge Digest 章节已随旧 PC/KB 领域路径退役；新的 cognition context 由独立 cognition service 提供。**不能假定旧 S2/S3 仍在此路径注入。**
 - Builder 提供只读上下文投影，不是认知状态权威来源，也不建立新的业务对象副本。
