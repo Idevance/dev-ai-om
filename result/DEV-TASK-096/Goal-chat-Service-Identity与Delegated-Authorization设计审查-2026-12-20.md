@@ -56,7 +56,7 @@
 | D-01 | LMMS service JWT 是否作为 workload identity | 专用 client + AI-PM audience；实现前核验 issuer/rotation/registration | Owner confirmation required |
 | D-02 | Delegation issuer | AI-PM 作为资源侧 grant authority | Owner confirmation required |
 | D-03 | Product/Project human eligibility | 对确切 OwnerScope owning Team 的 active human member | Owner confirmation required |
-| D-04 | Grant cardinality/lifetime | 每个 Goal-chat 一个 OwnerScope grant，可覆盖多个用户选择的 handoff；有限期 | 期限 TBD；方向待确认 |
+| D-04 | Grant cardinality/lifetime | 每个 handoff_id + 内容指纹一个一次性 grant；短期有限期，持久化受理后消费 | 精确期限 TBD；方向待确认 |
 | D-05 | Human authorization ceremony | Goal-chat UI 发起 direct human-authenticated AI-PM authorization operation；不把 human JWT 传给 runtime | UX/identity integration TBD |
 | D-06 | 额外失效条件 | OwnerScope/tenant disablement、membership loss、workload disablement、安全暂停 | 推荐；物理语义待设计 |
 
