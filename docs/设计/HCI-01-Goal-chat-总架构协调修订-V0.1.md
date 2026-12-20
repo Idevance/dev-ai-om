@@ -192,7 +192,7 @@ PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-
 | 第 12–18 节保留、否定性成果、示例、认知项生命周期 | 作为通用认知设计原则保留；不得覆盖 Goal-chat 的状态集合及用户决策门槛 |
 | 第 19–20 节 Domain Object、Subject Cognition、Public Outputs | 原则保留，容器归属调整为 Goal-chat 内 Subject |
 | 第 23 节 Conversation Applied / Discarded 与 Application Package | Goal-chat 采用 Completed / Cancelled；不创建 Application Package；Completed 后复用 CUT 流程 |
-| 第 24–29 节 Context Manifest、Public Outputs、跨 Subject 分析与 MainConversation 细分 | 执行上下文、成果接口和分析授权规则保留；旧的 per-Goal MainConversation / 多类专用 Conversation 组织方式不再作为 Goal-chat 产品模型 |
+| 第 23 节 Conversation Applied / Discarded、Subject 直接应用及 CUT 应用边界 | Applied / Discarded 不再作为 Goal-chat 生命周期；改用 Goal-chat Completed / Cancelled。Subject 仍是认知来源，但仅在 Completed、用户选择成果并逐条确认 CUT 后进入现有 AI-PM / Cognition 流程；Goal-chat 不自行执行应用或 CUT 生命周期 |\n| 第 29.9 节专用 Change Analysis Conversation | 保留“一次明确授权的 Subject 变更分析可形成独立执行/分析上下文”的工作语义；不再创建独立用户可见 Conversation 容器，具体承载方式归入 Goal-chat MainConversation 内部执行组织，接口仍 Open |\n| 第 29.10–29.14 节 per-Goal MainConversation、Goal 拆分/替换/完成后的 Conversation 规则 | 对 Goal-chat 领域整体由本修订第 2、3 节取代：MainConversation 归属于 Goal-chat；Goal 拆分、替换或完成不创建 per-Goal MainConversation；Goal-chat 结束后通过新 Goal-chat 继续 |\n| 第 29.15–29.16 节 Goal 确认后进入正式产出、Goal 调整独立对话及重新评估 | Goal 状态仅 Pending / Confirmed；Goal 确认不触发 CUT 或开发；Goal 修改后回到 Pending；Goal-chat 完成才是正式发起 Cognition 变更的必要前提。Goal-chat 内调整继续在同一 MainConversation 讨论 |\n| 第 24–29 节其余 Context Manifest、Public Outputs、跨 Subject 分析与影响治理 | 执行上下文、成果接口、影响分析和授权原则保留；必须使用 Goal-chat / Subject 新归属，不得依赖 per-Goal MainConversation 或多类用户可见 Conversation 组织方式 |
 
 旧文档历史条款不删除。表中“更新”仅对 Goal-chat 领域生效；若 HCI-01 其他非 Goal-chat 业务场景仍需旧能力，应在相应领域单独说明，不能未经分析全局推断旧概念全部失效。
 
