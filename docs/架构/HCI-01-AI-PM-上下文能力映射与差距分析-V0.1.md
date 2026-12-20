@@ -1,0 +1,239 @@
+# HCI-01 AI-PM 上下文能力映射与差距分析 V0.1
+
+- 日期：2026-12-20
+- 状态：**Read-only source inspection；architecture mapping proposal；待 Owner 讨论**
+- 上级设计：[HCI-01 人机交互与目标驱动协作架构 V0.3](HCI-01-人机交互与目标驱动协作架构-V0.3.md)
+- 实现仓库：`Idevance/ai-pm`
+- 固定源码基线：`82529535f1356e0e9e5e7954f738a1336a89ca5c`
+- 中央仓库基线：`Idevance/dev-ai-om@2e3697ca9e760da035cfeea7227b6daf684aaeb3`
+- 核查类型：定向静态源码/文档读取；非完整 repository audit，非运行时验证，非授权审计。
+
+## 1. 结论摘要
+
+AI-PM 已经具备多种上下文组装、对象引用和执行快照机制。它们不是同一个 Context Builder，也不服务于同一生命周期。
+
+最重要的结论：
+
+1. **已有可复用的上下文构建与快照基础设施，不应重新创建第二套 Context Item 或通用 Context Store。**
+2. 已有 Context Anchor、Context Items、InterviewContextBuilder、AnalysisContext snapshot、Task RunContract 和前端历史快照要求，各自职责不同。
+3. HCI 的 L1–L5 Context Orchestration 不是把这些机制改名后就完成了。当前核查未发现完整的 Goal + Subject cognition-aware context orchestration。
+4. HCI 应新增的是逻辑编排和认知语义：Active Focus、Goal/Subject context composition、cross-Subject discovery/adoption、Context Manifest 和依赖变更的 Review Required。
+5. 现有 Discovery 访谈机制可承载澄清问题执行；HCI 应定义跨场景的提问决策策略，而不是另造一套 Question/Answer engine。
+
+## 2. 已核对的实现来源
+
+以下源码均在 `Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c` 读取。Blob SHA 是该基线下实际读取的文件对象标识。
+
+| 文件 | Blob SHA | 核查重点 |
+|---|---|---|
+| `migrations/0003_conversation_context_anchor.sql` | `27aa70d3faddb97227159d77beeb36ba8b215415` | Conversation-level context anchor |
+| `migrations/0019_conversation_context_item.sql` | `110f3237a3bc075f26b40f1ce820b230174a5a91` | Context Item identity/lifecycle/version model |
+| `crates/pm-application/src/ai_context_items.rs` | `0a4bc4a64764ad215b12d296a169e7bf425a5f86` | Context Item application behavior |
+| `crates/pm-ai/src/discovery_context.rs` | `04620630c4bb090337232c09344112ae7a0f4ba7` | InterviewContextBuilder and prompt projection |
+| `crates/pm-ai/src/context.rs` | `7ac03f8079e89015ee379bb618a2639fb347fcd5` | AnalysisContext and run snapshot persistence |
+| `crates/pm-ai/src/model.rs` | `be927e3cd663f701cbf967d3b5aaf54bd3b14068` | Analysis context data model |
+| `crates/pm-application/src/run_context.rs` | `1e4779059884bfad4eb76e183d3f7648d55c8694` | Task/Run execution contract |
+| `crates/pm-application/src/conversation_router.rs` | `5270bb4417c5354e34901ebee7de8a9df2769dc4` | Conversation routing and Discovery handoff boundaries |
+| `docs/ui/ai-collab/smark-pm-aic-ui-02-context-management-v1-3.md` | `98f9e180d0d30909fb31cf37a8fc883c92bed62d` | Context management UX requirements |
+| `docs/ui/ai-collab/smark-pm-aic-ui-07-conversation-continuity-v1-1.md` | `2748baeae8f86899043c275e8b4deb4f591008d9` | Historical result and conversation continuity |
+| `docs/product/ai-pm-dk-c-injection-acceptance-v1.md` | `76792c13d715f49966b11b8b04adc392cf76b316` | Historical design/acceptance evidence for discovery injection |
+
+注意：本报告只覆盖上表定向检查范围。没有完成所有 context injection call sites、Cognition Service interface、all route contracts、provider identity、authorization path 或 end-to-end runtime 的全仓盘点。不得将“本次未发现”表述成“系统绝对不存在”。
+
+## 3. 现有能力分解
+
+### 3.1 Conversation Context Anchor — 会话级定位
+
+来源：`migrations/0003_conversation_context_anchor.sql`
+
+- 存储在 `ai.conversation` 上的 nullable JSONB。
+- 用于记录 Conversation 的 Project/Repository 默认上下文定位信息。
+- 受结构/key whitelist 和 Project 一致性约束。
+- 表示线程级上下文范围提示，不是认知记忆、Subject 状态或每轮实际注入内容的完整记录。
+
+HCI 处置：复用为 L1/L5 的 scope locator，不将它扩展解释成 Subject memory 或 Context Manifest。
+
+### 3.2 Conversation Context Items — 对象级引用
+
+来源：`migrations/0019_conversation_context_item.sql`、`crates/pm-application/src/ai_context_items.rs`
+
+已核对语义：
+- 保存对象身份、版本/hash 引用，不复制对象正文作为另一份权威对象。
+- 对象类型覆盖 Requirement、Design、ADR、Knowledge、Document、Task 等。
+- Attachment 轴：`attached` / `detached`。
+- Lifecycle 轴：`active` / `inactive` / `pending` / `unavailable`。
+- `read_only` 是独立可写性属性。
+- Available 是候选查询结果，不是持久化状态。
+- 移除使用 soft detach，保留源对象和历史引用。
+- Pending → Active 需要人工动作。
+- 后端校验对象归属和版本/hash；注入时重新读取内容并验证版本/hash（SQL-07 契约）。
+
+HCI 处置：这是 L5 外部对象引用的重要基础。它不是 HCI Subject 的认知状态，也不能直接承担 cross-Subject cognitive adoption。
+
+### 3.3 InterviewContextBuilder — Discovery Interview 专用上下文投影
+
+来源：`crates/pm-ai/src/discovery_context.rs`，由 Discovery orchestration 注入/调用；生产 worker wiring 需结合对应 worker source 继续做完整路径审计。
+
+当前文件中可直接确认：
+- `InterviewContextBuilder` 是注入式 port。
+- 上下文是特定 tenant/project/session/interview kind 的只读投影。
+- 提示词分节和顺序由实现定义，当前源码注释列出 11 个 section：
+  - `role_boundary`
+  - `security_boundary`
+  - `project_profile`
+  - `requirements`
+  - `tasks`
+  - `interview_state`
+  - `slot_state`
+  - `turn_task`
+  - `output_contract`
+  - 以及固定布局中的其余脚手架/结构分节。
+- 当前硬预算为 16,000 characters；分节具有固定 cap，scaffold 不裁剪，并记录 drop/truncation。
+- 当前注释明确指出旧的 S2 Product Cognition / S3 Knowledge Digest 章节已随旧 PC/KB 领域路径退役；新的 cognition context 由独立 cognition service 提供。**不能假定旧 S2/S3 仍在此路径注入。**
+- Builder 提供只读上下文投影，不是认知状态权威来源，也不建立新的业务对象副本。
+
+历史设计文档 `ai-pm-dk-c-injection-acceptance-v1.md` 中存在较早预算/章节叙述。对当前实现判断以固定源码基线中的代码为准；不能直接把历史验收稿中的旧预算或章节结构当成当前行为。
+
+HCI 处置：复用只读 projection builder、分节预算和 omission accounting 的模式；不要把 Discovery 专用 Builder 直接等同于 HCI 全局 Context Orchestrator。
+
+### 3.4 AnalysisContext / analysis_run.context_snapshot — 分析执行输入快照
+
+来源：`crates/pm-ai/src/context.rs`、`crates/pm-ai/src/model.rs`
+
+- `AnalysisContext` 从入站事件、Project-scoped task/milestone/requirement references、project model configuration/policy version 组装。
+- `save_snapshot` 将序列化后的上下文保存到 `ai.analysis_run.context_snapshot` JSONB。
+- 该 snapshot 绑定特定 Analysis Run，保留该次分析的实际输入。
+- 对引用对象做 Project scope 校验；不合法或跨 Project 引用不会被当成可用上下文。
+
+HCI 处置：这是 per-execution Context Manifest 的重要实现先例。它不能直接代表 Conversation 下 Goal/Subject 的一般上下文模型。
+
+### 3.5 Task RunContract / GoalSnapshot — 执行契约快照
+
+来源：`crates/pm-application/src/run_context.rs`
+
+- `RunContract` 绑定 Run、Task、Acceptance Criteria、Repository scope、Knowledge references 和 Policy。
+- 可带正式 Project Goal 的 `GoalSnapshot` 身份/修订锚点。
+- 该契约受 Run/lease/generation 等执行生命周期约束。
+- 它描述一次受控 Task execution 的合同，不是一般对话中的 Goal/Subject cognitive state。
+
+HCI 处置：复用其精确版本锚定、scope 和 execution binding 思路；不把 Task GoalSnapshot 与 HCI Goal 视为同一个领域对象。
+
+### 3.6 Frontend Context Management / Conversation Continuity
+
+来源：
+- `docs/ui/ai-collab/smark-pm-aic-ui-02-context-management-v1-3.md`
+- `docs/ui/ai-collab/smark-pm-aic-ui-07-conversation-continuity-v1-1.md`
+
+已有 UI 设计要求包括：
+- Available ≠ Attached。
+- Attached + Active 才是 AI context 候选，仍受权限控制。
+- Pending 不得静默转为 Active。
+- 每次 AI execution 保留实际使用的 context snapshot。
+- 历史结果展示当时输入快照、对象修订版和来源引用。
+- 历史结果不能被当前 Context 静默替换。
+- Context sources、results、actions 和 history 要可区分。
+
+HCI 处置：这些语义与 Context Manifest、Evidence Provenance 和历史可追溯要求高度一致，应作为兼容性约束保留。
+
+## 4. HCI L1–L5 对照
+
+| HCI 层 | 现有 AI-PM 机制 | 复用程度 | 主要缺口 |
+|---|---|---|---|
+| L1 Conversation Context | Conversation/Message、router、history | 高 | 需要按 Active Goal/Subject 选择相关 Message 范围 |
+| L2 Goal Context | Task Run GoalSnapshot、Project Goal reads | 部分 | Conversation 可含多个独立 Goal；生命周期和修订语义不同于 Task Run |
+| L3 Subject Context | 本次检查文件未发现完整等价对象 | 未证实 | User/AI perspectives、Shared Deliberation State、Subject lifecycle/revision |
+| L4 Referenced Context | Context Items、对象 version/hash、Discovery projections | 部分 | cross-Subject/Goal reference、explicit adoption、dependency/review semantics |
+| L5 External Context | Context Anchor、Context Items、Discovery projection、Run snapshots | 强 | 需要按当前 Goal/Subject 统一组合不同来源 |
+| Context Manifest | Analysis Run snapshot、UI 历史快照要求 | 模式可复用 | 需要 Goal/Subject-aware manifest，记录采用引用、来源版本、排除和截断 |
+| Active Focus | 本次检查未发现完整 Goal + Subject focus 模型 | 未证实 | 导航焦点持久化/恢复，不触发生命周期变更 |
+| Automatic Discovery, Explicit Adoption | 候选检索、context selection 的部分基础 | 部分 | 发现与认知采用的语义边界尚未证实 |
+
+## 5. 推荐目标：组合现有能力，不建立平行上下文存储
+
+建议将 HCI Context Orchestration 定义为一个逻辑编排层，按需组合现有来源：
+
+1. 解析 Active Conversation 与相关 Message。
+2. 解析 Active Goal 及精确 Goal Revision。
+3. 解析 Active Subject 的 User Perspective、AI Perspective、Shared Deliberation State 及各自 revision。
+4. 解析明确采用的 cross-Subject / cross-Goal references，校验 source version。
+5. 解析符合权限和状态要求的 Context Items，重新读取对象正文并校验 version/hash。
+6. 通过既有后端策略读取允许访问的 PC、ProjC、KB、Project、Repository 等外部来源。
+7. 形成 Context Manifest：记录 included / referenced / excluded inputs、source versions、selection reason、truncation/omission。
+8. 将 manifest 与本次 AI execution / result 绑定。
+9. 由本次输出形成的认知事件、证据引用和 Argument 更新，固定关联其实际输入 manifest 与来源版本。
+
+这里的 Manifest 是每次执行的输入记录，不是新的权限 grant，也不是新的 Context Item。
+
+## 6. Snapshot 语义必须分开
+
+至少有三类不同 snapshot：
+
+| 类型 | 目的 | 权威性 |
+|---|---|---|
+| Cognitive Snapshot | 当前 Goal/Subject 认知状态的读取投影，可由 Cognitive Events 重建 | 非历史权威来源 |
+| Context Manifest / Run Snapshot | 固定某次 AI execution 实际使用的输入和来源版本 | 该次执行的历史输入记录 |
+| Task RunContract Snapshot | 固定一次受控 Task/Run 的目标、验收、仓库范围、知识引用和策略 | 该次执行的约束契约 |
+
+不可将它们合并为一个含义模糊的 `context_snapshot`。
+
+必须保证：
+- 历史结果展示原始 Manifest，而非当前上下文；
+- 源对象修订和 hash 可追溯；
+- 区分 source-current / source-stale；
+- source 变化触发依赖检查和 Review Required，不静默重写认知项；
+- Snapshot 与 Run/Result 身份可靠关联；
+- 记录 builder/policy version、truncation 和 omission metadata。
+
+## 7. Clarification / Discovery 复用
+
+当前 AI-PM Discovery 路径已存在专用访谈上下文投影和结构化问题机制。HCI 应复用已有的：
+- 对话路由到特定 discovery workflow；
+- structured findings/questions；
+- `why_blocking`；
+- deferred / unanswered question 状态；
+- slot completeness / missing information tracking；
+- 重复问题抑制及需要用户介入的状态；
+- 人工确认/复核门禁。
+
+HCI 新增的是跨 Goal、Subject、一般讨论的决策策略：
+`Proceed` / `Proceed with Assumption` / `Record Uncertainty` / `Ask User`。
+
+不要在 HCI 下另建一个与 Discovery Question/Answer 并行的问答系统。后续仍需沿当前固定 commit 继续核对 Discovery orchestration 的完整状态转换、最大问题数和重复抑制实现；本报告不将旧文档中描述的具体轮次上限当作已重新验证的当前实现事实。
+
+## 8. 安全与访问边界
+
+- PC / ProjC / KB 普通读取无需额外 HCI per-read prompt，仅当资源本来就在当前 AI execution context 可访问范围内；既有 tenant/project/principal/object visibility/classification/backend policy 继续生效。
+- 直接用户代码评审请求是任务指令，不绕过 Provider auth、Repository connection 或用户可见性。
+- 需要额外代码读取范围时，AI 请求最小化 capability grant。
+- read_code 不等于 read_history、run_tests、run_shell、write_files、create_commit、open_pull_request 或 merge_pull_request。
+- 后端/执行层在使用时验证授权；过期/撤销应生效。前端确认状态不是授权本身。
+
+## 9. 需要继续核验的缺口
+
+1. 当前 Cognition Service 的正式读取接口、上下文投影与授权边界；尤其确认旧 Discovery S2/S3 退役后的真实替代路径。
+2. 所有 AI execution entry points 是否都保存其真实输入 snapshot/manifest；哪些路径尚未覆盖。
+3. Context Item 注入、Context Anchor、AnalysisContext、RunContract 和各 UI path 的端到端关联。
+4. Discovery orchestrator 当前问题数量上限、重复问题处理、defer/decline、状态转换和人工复核条件。
+5. Active Focus 是否已有持久化字段/前端状态；若没有，决定其归属和恢复语义。
+6. Goal/Subject cognition persistence 是否已有可复用服务/接口；本次检查不足以证明不存在。
+7. Context Manifest 是否可扩展现有 Analysis Run snapshot pattern，还是需要新的执行结果关联；先做设计比较，不预设新表。
+8. Context builder 的 token/character budgets、priority、truncation、omission reason 和 prompt injection defense 在各路径是否一致。
+
+## 10. 建议的后续设计决策
+
+- **CM-01**：保留现有 Context Anchor / Context Items 语义，不将它们改造成 Subject cognition。
+- **CM-02**：HCI Context Orchestration 负责按 L1–L5 组合上下文，不创建平行 Context Store。
+- **CM-03**：Context Manifest 固定每次 AI execution 实际输入，历史结果不可随当前上下文变化。
+- **CM-04**：Cognitive Snapshot 与 per-execution Context Manifest 是不同对象/不同职责。
+- **CM-05**：Active Focus 是导航状态，不是 Goal/Subject lifecycle。
+- **CM-06**：自动发现跨 Subject 信息，但需明确采用并记录来源版本。
+- **CM-07**：源版本变化触发 Review Required，不自动覆盖使用方认知。
+- **CM-08**：复用 AI-PM Discovery 问答执行机制；HCI 提供通用询问策略。
+
+以上 CM 项是本报告的设计建议，**尚未获得用户逐项确认**。
+
+## 11. 当前结论
+
+AI-PM 已有 Context Builder、对象级 Context Items、执行快照和历史上下文保留要求，HCI 应在此基础上演进。真正缺少的不是另一个泛化的“上下文存储”，而是把 Conversation、多个 Goal、多个 Subject、独立认知视角、跨 Subject 引用采用、来源版本和每次执行输入快照组合起来的统一语义与编排策略。
+
+本报告是定向只读检查结果，不证明完整实现已存在，也不授权新增服务、表、API 或代码实现。
