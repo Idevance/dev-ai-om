@@ -26,6 +26,31 @@
 5. **交接受理不等于 CUT 创建或确认。** AI-PM 对候选材料的持久化受理，只证明材料已可靠交接；不表示 CUT 草案已经创建、用户已经确认或已开始分发。
 6. **不复制 CUT Protocol V1。** CUT 创建后的确认、冻结、服务 UUID、提交 ACK、三方分发、消费回调和结果跟踪，继续由 AI-PM 与 KB / PC / ProjC 按 CUT Protocol V1 负责。
 
+## 2.1 1.0 Alpha 范围（优先约束）
+
+本契约首先服务于 1.0 Alpha。实现和后续设计以能跑通最小闭环为准，不提前建设通用工作流平台。
+
+Alpha 只要求：
+
+1. 用户完成 Goal-chat，并选择需要交接的讨论成果。
+2. Goal-chat 将这些成果整理成一份简单的候选材料交接包，附必要来源。
+3. Goal-chat 将交接包提交给 AI-PM；AI-PM 接收并返回受理结果。
+4. AI-PM 根据材料创建 CUT 草案；用户在 AI-PM 的 CUT workflow 中逐条 Review / 确认。
+5. AI-PM 按现有 CUT Protocol 继续处理。
+
+Alpha 不要求：
+
+- 自动化、复杂或可配置的 CUT 拆分 / 合并算法；
+- 候选材料与 CUT 的一对一映射；
+- 多轮候选材料版本管理、撤回和复杂修订链；
+- Goal-chat 自己维护 CUT 工作流或 CUT 状态；
+- 独立的规则引擎、评分系统、编排引擎或通用审批框架；
+- 在没有实际集成需要前，先定义完整 HTTP / RPC schema。
+
+**默认策略：先保持候选材料简单、完整且可追溯。AI-PM / LLM 按业务意义形成 CUT；不确定时优先少拆，由用户在正式 CUT Review 中判断。** Alpha 中可以先采用简单的人工/LLM 辅助判断，不设计专门的自动拆分算法。
+
+除非实现最小闭环确实需要，否则本契约中的扩展性要求均不构成 Alpha 的必做项。
+
 ## 3. 双方责任
 
 | 参与方 | 负责 | 不负责 |
@@ -176,6 +201,6 @@ AI-PM 返回的 CUT 引用可以包含零个或多个 CUT ID。该返回结果�
 
 **Goal-chat → AI-PM：认知变更候选材料。AI-PM：创建并拥有正式 CUT。Cognition：定义 CUT DTO。KB / PC / ProjC：独立消费并作出领域决定。**
 
-下一步应与 AI-PM 现有 CUT 来源和创建 workflow 对齐，明确候选材料进入 AI-PM 后复用的内部入口，再设计最小 wire schema、身份认证、幂等接收、受理回执和恢复机制。不得先设计一套独立于 AI-PM CUT workflow 的 Goal-chat 专属 CUT 管理系统。
+下一步先验证 AI-PM 是否已有可复用的候选材料 / CUT 创建入口。只有为了跑通 1.0 Alpha 最小闭环而确有必要时，才补充最小 wire schema 和接收细节；其余复杂机制延后。不得先设计一套独立于 AI-PM CUT workflow 的 Goal-chat 专属 CUT 管理系统。
 
 本文为 PROPOSED 领域 / 集成契约。它不代表 API 已存在、不代表 AI-PM Intake 已实现，也不授权任何实现仓库代码修改、测试、PR、合并或部署。
