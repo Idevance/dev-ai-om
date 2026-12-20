@@ -192,6 +192,18 @@ Context Manifest 以每一次实际 AI Model Execution 为基本单位。一个�
 
 不同 Execution 可以在构建层复用缓存或相同上下文片段，但不能因此合并其 Manifest。父子/因果关系、消息级分组、共享上下文片段的身份与失效策略仍待设计。
 
+## 6.2 Execution Group 与 Execution Graph — 用户已确认
+
+HCI 执行组织采用 **Interaction → Execution Group → Execution Graph → Per-Execution Manifest**：
+
+- Interaction 是用户发起的交互；Execution Group 汇总该次交互触发的执行。
+- Execution Graph 支持串行、并行分支和多路汇合。
+- Model Execution 与 Tool Execution 分型；每个 Model Execution 有独立 Manifest。
+- 图中的因果/数据依赖关系不等于认知认可或结论继承。
+- Execution Group 不取代 Goal、Subject 或 Conversation；Goal 与 Interaction 之间不是一对一关系。
+
+当前 AI-PM 的 Analysis Run Snapshot / Task RunContract 是特定执行路径的快照或契约，不能据此推定已经存在覆盖所有模型与工具调用的通用 Execution Group / Graph。需要进一步盘点 worker、tool invocation、retry、resume、parallel orchestration 和 run/result identity，再决定复用现有执行记录还是补充 HCI 层关联语义。
+
 ## 7. Clarification / Discovery 复用
 
 当前 AI-PM Discovery 路径已存在专用访谈上下文投影和结构化问题机制。HCI 应复用已有的：
