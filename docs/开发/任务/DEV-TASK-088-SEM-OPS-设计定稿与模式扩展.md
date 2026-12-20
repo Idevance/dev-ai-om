@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-088`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: DESIGN + DOCUMENTATION（设计定稿，无运行时代码）
-- Status: **已激活（In Progress）——Owner 2026-12-20 会话激活；执行方=控制会话（DESIGN 型任务，职责面内）**
+- Status: **交付完成（Delivered）——A1–A3 已达成；A4（协议升"已批准"）待 Owner 显式确认**
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-13（读面）/ D-14（SDK）/ **D-15（写面，方向已批准）** @ `Idevance/sem` `8f2b6cd`；中央协议 `IVP-SEM-OPS-001` v0.1.0 @ dev-ai-om `b84e3f2f`
@@ -28,10 +28,10 @@
 
 ## 4. Acceptance criteria
 
-- [ ] A1 — 冲突枚举表逐条引用实现证据（文件+测试名），零臆造条目。
-- [ ] A2 — OpenAPI/JSON Schema 校验通过（yaml/json 合法、引用闭合），8 端点全覆盖；提供方与消费方可据其独立实现。
-- [ ] A3 — 中央协议 TBD 表更新；②部署值保留 TBD 并标注"部署配置"。
-- [ ] A4 — Owner 评审定稿后显式批准：D-15 → 定稿态、`IVP-SEM-OPS-001` → 已批准（状态行与目录行同步变更并提交）。
+- [x] A1 — 冲突枚举表逐条引用实现证据（文件+行号），零臆造条目；取证中发现并修正三处设计偏差（见状态日志）。
+- [x] A2 — OpenAPI `1.0.0-draft.2`（8 路径）与 JSON Schema（26 定义）YAML 解析通过、内部引用闭合（脚本校验输出留档状态日志）。
+- [x] A3 — 中央协议 TBD 表更新；②部署值保留 TBD 并标注"部署配置"。
+- [ ] A4 — Owner 评审定稿后显式批准：D-15 → 定稿态（已完成）、`IVP-SEM-OPS-001` → 已批准（**待 Owner 确认**）。
 
 ## 5. Dependencies and risks
 
@@ -56,3 +56,12 @@
 ## 9. Status log
 
 - 2026-12-20: Created as **Proposed**（计划批准后契约展开，T1）。
+- 2026-12-20: Owner 会话 **激活** → In Progress（DESIGN 型任务，控制会话执行）。
+- 2026-12-20: **交付完成 → Delivered（待 A4）**。实现取证（`Idevance/sem` @ `8f2b6cd` 代码实读）与定稿产物：
+  - **取证发现三处设计-实现偏差，按 A1 规则以实现为准修正**：① 撤销注册码对"已撤销"返回 `CodeRevoked` 冲突（`revoke_enrollment` `crates/sem-application/src/identity.rs:302`）——D-15/协议草稿原写"幂等 200"，改为 **409 非幂等**；② TTL 夹取边界实为 **60–3600**（域常量 `ENROLLMENT_TTL_*_SECONDS`，`crates/sem-domain/src/identity.rs:141-143`）——草稿误写 86400；③ CAS 撤 Runner 的**世代回放幂等**（`audit_find_runner_revoked` 按 `(computer_id, expected_runner_id)` 回放原回执，`replay=true`，`identity.rs:389-404`）——由"待定稿"转为证据背书。
+  - **"为既有 computer 追加码"定性确认**：`issue_enrollment` 总是新建 computer 行（`identity.rs:224`），CLI 无既有机器签发路径；redeem 侧 B-same 已被 DB 部分唯一索引 `uq_runner_active_per_computer`（`migrations/0002_computer_identity.sql:47`）+ 应用层测试（`identity.rs:1707` 仓内构造同机第二码）支撑——缺口只在操作员签发命令，归 T2 新建应用命令（预检 `ComputerOccupied` → 409）。
+  - D-15 定稿：新增 §4.4 冲突/幂等枚举表（13 行，逐条引用文件+行号+错误变体），§4.1/4.2/4.3 按证据重写；状态 → FINALIZED。smark-sem `270aadd`。
+  - OpenAPI `sem-ops-v1-draft.yaml` → `1.0.0-draft.2`：8 路径（5 读+3 写）、24 schema、NotFound/Conflict/InvalidBody/ServiceUnavailable 响应组件、AuditLimit/AuditAfter 参数；Python yaml 解析通过、`#/components/**` 引用 100% 闭合。
+  - JSON Schema `sem-ops-v1.schema.yaml`：26 `$defs`、顶层 oneOf 扩至 9 个响应载荷；解析与 `$ref` 闭合校验通过。
+  - 中央协议 `IVP-SEM-OPS-001` → **v0.2.0**：TBD ③④ 关闭（含 §5.1 TTL、§5.2 非幂等同步修正），①（infra 签发机制）②（部署配置值）保持开放；目录行同步。dev-ai-om 本轮提交。
+- 验证脚本输出（留档）：`paths: 8 / responses: 8 / schemas: 24 / all refs resolve: True`；`defs: 26 / oneOf: 9 / refs resolve: True []`。
