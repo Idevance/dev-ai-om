@@ -216,7 +216,7 @@ Owner 于 2026-12-21 明确授权按 DEV-TASK-098 推荐方案作出并登记以
 
 | ID | 决策/问题 | 负责人 | 阻塞性 | 当前建议/证据状态 |
 |---|---|---|---:|---|
-| D-01 | LMMS service JWT 是否作为 Goal-chat workload identity；issuer、dedicated client、AI-PM audience、rotation 与安全交付是否可证明？ | Identity owner + AI-PM | 是 | 条件性推荐；AI-PM 当前通用 business REST 拒绝 service JWT，不能直接开放；需专用窄边界与签发证据 |
+| D-01 | LMMS service JWT 是否作为 Goal-chat workload identity；issuer、dedicated client、AI-PM audience、rotation 与安全交付是否可证明？ | Identity owner + AI-PM | 是 | **Owner 有条件接受**：专用 client registration、AI-PM audience、专用 Candidate Handoff boundary；issuer/registration/audience/rotation/credential delivery/disable-revoke 证据未齐前不得启用；不得全局放宽通用 business REST |
 | D-02 | Delegation grant 的资源侧签发权威 | AI-PM / Owner | 已裁决 | **Owner 接受** AI-PM 作为 resource-side grant authority；human authorization 直接向 AI-PM 发起，runtime 不接触 human credential |
 | D-03 | Product/Project delegator eligibility predicate | Owner + Product/Project domain owners | 已裁决；验证仍阻塞 | **Owner 接受** Product/Project 统一采用精确 OwnerScope owning Team 的 active human member；AI-PM 仍须独立授权操作；资格不可验证时 fail closed |
 | D-04 | 一次性 grant 的精确 TTL、撤销及恢复保留策略 | Owner + AI-PM | 是 | **Owner 接受语义**：一 grant/一 handoff_id + fingerprint + submit operation；有限期、可撤销、durable acceptance 后消费；精确 TTL、receipt/idempotency retention 仍 TBD |
@@ -332,15 +332,17 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 
 ### 16.11 Owner decisions 与实现前置条件
 
-- D-01：LMMS service JWT 是否可作为 workload identity（推荐专用 client registration + AI-PM audience；须验证）。
-- D-02：grant issuer 为 AI-PM 资源侧 authority（本节设计基线）。
-- D-03：Product/Project delegator eligibility 推荐精确 OwnerScope owning Team 的 active human member；需 Owner 接受。
-- D-04：每 handoff_id + content fingerprint 一个一次性 grant；短期有限期、受理后消费；精确 TTL TBD。
+- D-01：Owner 有条件接受 LMMS service JWT 方向；专用 client registration、AI-PM audience 和窄接收边界必须落实，issuer/rotation/credential delivery/disable-revoke 证据未齐前不得启用。
+- D-02：Owner 接受 AI-PM 作为资源侧 grant authority。
+- D-03：Owner 接受 Product/Project 统一采用精确 OwnerScope owning Team active human member；AI-PM 对操作仍须独立授权。
+- D-04：Owner 接受一 handoff_id + fingerprint + submit operation 对应一个有限期、可撤销 grant，durable acceptance 后消费；精确 TTL/receipt retention 仍 TBD。
 - D-05：Goal-chat UI 展示候选包；human-authenticated session 直接向 AI-PM 申请 grant；human credential 不交给 runtime。
-- D-06：OwnerScope/tenant disablement、membership loss、workload disablement、安全暂停等额外失效条件；最终清单待 Owner 裁决。
-- Product/Project 授权能力证据、selection evidence trust boundary 接受程度、grant TTL/失效条件和 workload identity issuer readiness，均不得由本协议自行宣称已获 Owner 接受。
+- D-06：Owner 接受 grant revoke/expiry、资格丧失、OwnerScope/tenant disablement、workload disablement/revocation、安全暂停阻止新受理；权威信号源和并发线性化仍 TBD。
+- C-01：Owner 接受 Product-scoped handoff 在 Product identity 与授权能力未证明前 fail closed。
+- SEL-01：Owner 接受 Alpha selection trust boundary；fingerprint 仅证明包完整性，不证明 UI/source semantic correspondence。
+- Owner 决策不代表上述能力已经实现，也不解除物理契约和实现前置条件。
 
-### 16.12 V0.2.1 语义验收场景
+### 16.12 V0.2.2 语义验收场景
 
 1. Active、Cancelled 或未完成的 Goal-chat 不可交接；仅用户确认 Completed 后才可进入成果选择。
 2. Completed 但用户未选择任何成果时，不产生 handoff。
@@ -365,6 +367,7 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 |---|---|---|---|---|
 | 0.2.0 | 2026-12-21 | DEV-TASK-097 consolidated semantic baseline: workload identity, one-time handoff-bound grant, OwnerScope isolation, selection trust boundary, durable receipt/idempotency, strict CUT authority separation | 仅语义收敛；未启用 | AI design review delegated authority; Owner acceptance pending |
 | 0.2.1 | 2026-12-21 | DEV-TASK-098 removes stale Draft 0.1.0 TBD/conflicting wording; aligns receipt, identity, Owner decisions, version and implementation gates with §16 | 语义文字清理；无 wire compatibility claim；未启用 | AI design review delegated authority; Owner acceptance pending |
+| 0.2.2 | 2026-12-21 | DEV-TASK-099 records Owner decisions for D-01/D-02/D-03/D-04/D-06/C-01/SEL-01; retains explicit technical and physical-contract gates | 语义已接受（附条件）；未启用、未 implementation-ready | Owner delegated decision authorization |
 
 
 ## 17. Owner 决策落实与剩余门禁（DEV-TASK-099）
