@@ -62,6 +62,7 @@
 - Personal CPK 解析后注入 owner 的 AuthedPrincipal 与 HumanActor，auth_mode=client_credential。
 - Team CPK 解析后只注入 TeamCredentialActor、ClientChannel、DeviceClaim，不注入人类主体；resolve_principal / require_active 识别该标记后放行。
 - Team credential 的 Team-scoped Project 可见性仅由 MCP caller 层的 require_project_member_for_team 承载；不是 REST 通用授权机制。
+- **文档同步差异**：中央 IVP-AI-PM-MCP-001 的 §6.2/§12 仍将 team_credential 标为 designed/pending，但当前 AI-PM main 源码已包含 TeamCredentialActor 解析与 /mcp 路径；本 Task 以精确当前源代码作为实现事实依据。MCP 协议状态同步不属于本 Task，需另行处理。
 - IVP-AI-PM-MCP-001 定义的边界是外部 Harness/Agent ↔ AI-PM /mcp，工具清单没有 Goal-chat Candidate Handoff。不能把它当作 Goal-chat 服务身份协议。
 
 ### 4.3 Product / Project 授权
