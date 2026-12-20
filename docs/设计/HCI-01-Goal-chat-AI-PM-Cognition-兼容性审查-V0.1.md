@@ -607,108 +607,150 @@ Goal-chat 完成或取消后，领域历史保留；继续探索应创建新的 
 - 2026-12-20：核对 AI-PM P4-00 现状审计和 Phase 4 Product 资产归属演进规划。明确 Product 业务主体当前不存在、Product–Project 关系与权限仍属 Phase 4 待裁决；补充 Goal-chat Owner Scope / Work Scope / Authorization 分离规则及 Goal-chat 聚合边界。未修改实现仓库，未运行测试，未创建 PR。
 
 
-## 13. Goal-chat 专用领域容器方向（2026-12-20 补充）
+## 13. Goal-chat 独立建模与不采用既有 Conversation 实现（2026-12-20 确认）
 
-### 13.1 方向判断
+### 13.1 架构决策
 
-结合前述适配性证据，以及产品负责人提出的“倾向于重新创建”，本审查将后续架构方向调整为：
+根据产品负责人明确确认：
 
-**为 Goal-chat 建立独立的领域容器与 MainConversation 身份，不让现有 Project-bound `ai.conversation` 同时承担两种不同的产品语义。**
+**Goal-chat 独立建模、独立设计，不采用 AI-PM 之前的 Conversation 实现作为基础。**
 
-这里的“重新创建”有明确范围：
+这是对前述“独立领域容器 + 共享聊天运行能力”建议的进一步收敛和修订。此前关于复用 AI-PM Chat Runtime、Message Persistence、Response Envelope、Context Anchor、Context Item 或交互持久化实现的建议，不再作为 Goal-chat 的架构前提。
 
-- 重新建立 Goal-chat 自己的领域聚合、归属关系、生命周期和 MainConversation 身份；
-- 不把 Goal-chat 伪装成某个 Project 下的普通 AI Conversation；
-- 不改变现有 Project Conversation 的既有语义、权限边界和 API 契约；
-- 不重新开发一套 LLM 聊天引擎，不复制 Response Envelope、模型调用、工具调用和通用交互机制；
-- Subject 仍然是 MainConversation 内的主题与上下文边界，不为每个 Subject 创建独立 Conversation；
-- 原始消息在一个 Goal-chat 的 MainConversation 中只保存一份，Subject 派生通过 lineage 和可见性规则实现，不复制消息正文。
+本决策意味着：
 
-该方向是本轮架构推荐方向，尚不等于数据库 schema、API 或实现方案已获最终批准。
+- Goal-chat 拥有自己的领域模型、聚合边界、身份、生命周期和持久化模型；
+- MainConversation 是 Goal-chat 内部独立定义的主要消息流，不映射为既有 `ai.conversation`；
+- Goal、Subject、Subject lineage、Current Subject 按 HCI-01 已确认语义独立建模；
+- 消息、消息顺序、消息归属、历史可见性和上下文构建由 Goal-chat 自己定义契约；
+- 不直接采用既有 `ai.conversation` / `ai.conversation_message` schema、服务、API 或查询/授权假设；
+- 不直接采用既有 Conversation Runtime、历史加载器、Response Envelope、Context Anchor、Context Item 或 conversation_interaction 实现；
+- 不为了兼容旧模型而改变 Goal-chat 的领域语义；
+- 与 AI-PM、Cognition 的集成通过清晰、稳定、显式的边界契约完成，不要求 Goal-chat 内部模型与旧实现保持同构。
 
-### 13.2 为什么不继续扩展现有 ai.conversation 作为 Goal-chat 主实体
+### 13.2 “独立建模”与“复用”的边界
 
-现有 `ai.conversation` 的核心契约是 Project 工作区中的会话：Project ID 必填，查询和访问围绕 tenant、project、principal 展开，Context Anchor 也受 Project 约束。
+本决策中的“不采用之前的实现”，指不把 AI-PM 既有 Conversation 产品模型及其实现作为 Goal-chat 的实现基础。它不等于禁止使用通用基础设施或成熟的外部技术。
 
-Goal-chat 则具有不同的领域语义：
+| 能力 | 决策 |
+|---|---|
+| GoalChat / MainConversation 领域身份与聚合 | 独立定义 |
+| Goal / Subject / Subject lineage | 独立定义 |
+| Message Contract 与消息归属 | 独立定义 |
+| 消息顺序、追加、分页、幂等和并发语义 | 独立定义 |
+| Subject 历史可见性与上下文构建 | 独立定义 |
+| Goal-chat 生命周期与状态机 | 独立定义 |
+| AI-PM 旧 Conversation / Message schema、API、服务 | 不采用 |
+| AI-PM 旧 Chat Runtime / history loader | 不采用 |
+| AI-PM 旧 Envelope / interaction / Context Anchor / Context Item 实现 | 不直接采用；按 Goal-chat 需要重新定义自己的契约 |
+| 通用模型供应商 API、通用数据库、消息传输库等基础技术 | 可独立评估，不视为采用旧业务实现 |
+| Cognition CUT | 按既有权威边界，通过独立集成契约对接；不在 Goal-chat 内复制 CUT 生命周期 |
 
-1. 默认 Owner Scope 是 Product；只有主要目标明确属于单一 Project 时才归属该 Project。
-2. 一个 Goal-chat 可以跨多个 Project 工作，Owner Scope 不随 Work Scope 改变。
-3. Goal-chat 有独立的 Active / Completed / Cancelled 生命周期。
-4. Goal-chat 聚合内部拥有 Goal、Subject、Subject lineage 和 Current Subject。
-5. Goal-chat 完成后可产生 CUT 草稿，但 CUT 生命周期归 AI-PM 既有权威流程管理。
+任何通用技术或库的采用，都必须由 Goal-chat 自身需求和架构质量决定，不能以“旧系统已经这样做”为理由直接继承。
 
-若继续把现有 `ai.conversation` 作为 Goal-chat 的主身份，就必须把 Project Conversation 改造成同时支持 Project 会话和 Product 讨论空间的双重实体。这样会把 Goal-chat 的归属、生命周期与领域对象塞入原本不同的 Project 会话契约，并增加现有 API、授权和查询路径的兼容负担。
+### 13.3 独立领域结构
 
-独立领域容器可以让两种产品语义保持清晰，同时通过共享基础能力避免重复建设。
+Goal-chat 的逻辑领域结构以 HCI-01 已确认概念为基础：
 
-### 13.3 推荐的逻辑分层
+| 概念 | 职责 |
+|---|---|
+| GoalChat | 聚合根；管理 Owner Scope、生命周期、来源关系和主要讨论方向 |
+| MainConversation | 一个 Goal-chat 唯一的主要消息流 |
+| Message | MainConversation 中的原始讨论消息；具有稳定身份和可靠顺序 |
+| Goal | Goal-chat 内部的目标对象；五字段与 Pending / Confirmed 状态按既有定义 |
+| Subject | 讨论主题与上下文边界；具有 Title、Description、Active / Inactive |
+| Subject Lineage | 通过 ParentSubjectId / ForkMessageId 表达派生历史及可见性 |
+| Current Subject | 当前交互使用的上下文焦点，不是独立聚合根 |
+| Work Scope References | 讨论中引用的 Project、Repository 和业务对象；逐项执行授权 |
+| Completion Outputs | Goal-chat 完成时由用户选择的最终成果，供生成 CUT 草稿 |
+| CUT Integration | 将用户确认的 CUT 草稿交给 AI-PM / Cognition 权威流程，不接管其生命周期 |
 
-| 层 | Goal-chat 方向 | 与现有 AI-PM 的关系 |
-|---|---|---|
-| GoalChat Aggregate | 独立领域聚合根；拥有 Owner Scope、生命周期、来源关系及主要讨论方向 | 新领域模型 |
-| MainConversation | Goal-chat 唯一主要消息流，有独立身份；不再以 Project Conversation 身份代表 Goal-chat | 新领域身份 / 容器 |
-| Goal / Subject | Goal-chat 内部领域对象；Subject 通过 ParentSubjectId / ForkMessageId 派生 | 新领域模型 |
-| Message Contract | 统一消息身份、角色、内容、顺序和元数据语义 | 优先复用通用消息契约 |
-| Message Persistence | 由后续适配性和事务/授权证据决定是否复用底层存储能力，或采用专用持久化适配器 | 复用能力，不预设复用现有表 |
-| Conversation Runtime | 模型调用、工具调用、历史组装、流式回复等通用运行能力 | 优先复用并通过适配层接入 |
-| Response / Interaction | Envelope、交互状态和卡片交互能力 | 优先复用现有协议与通用服务 |
-| Project Context | Context Anchor / Context Item 所承担的 Project、Repository 与业务对象定位能力 | 按需复用；每个 Project 独立授权 |
+以上是领域概念和职责，不代表本节已经决定数据库表、字段类型、服务拆分或 API 形式。
 
-### 13.4 必须避免的两个极端
+### 13.4 独立消息与 Subject 上下文契约
 
-**极端 A：把现有 ai.conversation 直接改造成 Goal-chat。**
+既有消息实现不作为约束。Goal-chat 自行定义消息契约时，至少必须保证：
 
-不推荐。它会模糊 Project Conversation 与 Product-scoped Goal-chat 的身份边界，并可能迫使现有 Project API、Project 可见性校验和生命周期承担不属于它们的语义。
+1. 每条原始消息只保存一份，并具有稳定且唯一的身份。
+2. 每条消息在写入时固定其所属 MainConversation 和产生时的 Subject。
+3. 消息具有可靠、可验证的追加顺序；不能仅依赖时间戳或随机 UUID 推断因果顺序。
+4. Subject 派生通过 ParentSubjectId / ForkMessageId 建立共享历史边界，不复制父 Subject 的消息正文。
+5. 子 Subject 只能继承派生点及之前的有效祖先历史，不能读取父 Subject 派生点之后的消息。
+6. 嵌套派生沿 lineage 逐层应用 Fork 边界，产生确定、可解释的可见消息集合。
+7. 用户消息写入、Subject 切换、Subject 派生和模型回复任务之间具有一致的并发语义。
+8. 模型回复必须绑定触发该回复的用户消息及其 Subject 上下文，不能在执行时读取已变化的 Current Subject 并混入其他上下文。
+9. 所有消息读取入口、历史组装和模型上下文构建必须执行同一套服务端可见性规则；不能只靠前端过滤。
+10. 跨 Subject 引用遵循既有“引用，不复制”原则，并明确来源；引用本身不改变消息归属和可见性。
 
-**极端 B：从头复制完整聊天系统。**
+### 13.5 独立上下文与权限边界
 
-同样不推荐。Goal-chat 不需要另一套模型调用、消息协议、Envelope、工具执行、交互卡片和通用聊天运行时。复制这些能力会造成双重实现、协议漂移和长期维护成本。
+Goal-chat 自己定义上下文构建契约，至少区分：
 
-推荐中间路径：**独立领域容器 + 共享聊天运行能力 + 明确的存储适配边界。**
+- 当前 Subject 的有效讨论历史；
+- 当前 Goal-chat 内用户确认的 Goal 和相关领域信息；
+- 按需引用的其他 Subject 内容；
+- 外部 Project / Repository / 业务对象上下文；
+- 模型运行所需的系统指令、固定团队角色契约和工具能力。
 
-### 13.5 Message 存储复用的重新评估边界
+上下文不得因为数据可访问就自动全部注入。当前 Subject 是主要上下文边界；其他 Subject 和外部项目内容按需获取，并标注来源。
 
-独立 MainConversation 身份不自动意味着必须新建一套消息引擎或消息数据库表；但也不能仅因为现有 `ai.conversation_message` 已存在，就断言它可以直接承载 Goal-chat 消息。
+Goal-chat 的 Owner Scope、Work Scope 和 Authorization 继续分离。Product-scoped Goal-chat 不因此获得任何 Project 的隐式访问权；每次访问外部 Project / Repository 都必须调用其权威授权机制。Goal-chat 自己的领域访问控制也必须 fail-closed。
 
-当前消息表通过 `conversation_id` 关联 `ai.conversation`。若保留此外键和 Project Conversation 的访问假设，Goal-chat 专用 MainConversation 就无法仅凭一个新领域容器安全地复用该表。
+### 13.6 与 AI-PM / Cognition 的集成边界
 
-因此后续必须比较两种持久化路径：
+独立建模不意味着与现有系统隔绝：
 
-1. **通用消息持久化适配**：将消息核心从 Project Conversation 身份与授权查询中解耦，使 Project Conversation 和 Goal-chat MainConversation 可以使用同一套消息持久化能力，同时分别保留各自领域身份、归属和授权。
-2. **Goal-chat 专用消息持久化**：若前一路径会破坏现有外键、事务、权限或兼容性，则为 Goal-chat MainConversation 建立独立消息持久化实现；但必须继续复用相同的 Message Contract 和 Conversation Runtime，不复制完整聊天引擎。
+- Goal-chat 完成后，用户选择最终成果；
+- Goal-chat 负责根据最终成果形成符合 Cognition 所定义 CUT DTO 的草稿内容；
+- 用户逐条 Review 和确认；
+- CUT 的身份、生命周期、冻结、分发和处理结果仍由 AI-PM / Cognition 权威流程负责；
+- Goal-chat 通过明确的集成契约提交用户确认的 CUT，不在内部复制一套 CUT 生命周期；
+- Project、Repository 和其他外部对象通过稳定身份及授权接口引用，不复制其权威数据；
+- 既有 AI-PM Conversation 与 Goal-chat 可以并存，但不共享领域身份，不要求相互转换。
 
-选择依据至少包括：消息唯一性、事务一致性、可靠追加顺序、分页、幂等、并发写入、Subject 可见性过滤、worker 取历史的一致性、授权隔离、现有 Project Conversation 向后兼容。
+集成契约的具体协议、认证、幂等、错误处理和恢复机制，留待对应系统边界设计，不在本节假定其已实现。
 
-**本节不提前指定表名、schema、外键、API、迁移策略或服务拆分。** 这些必须在后续详细设计中基于现有代码和事务路径验证。
+### 13.7 对此前建议的明确废止
 
-### 13.6 现有 Project Conversation 的保护原则
+本次确认后，以下此前建议不再作为有效架构方向：
 
-- 现有 Project Conversation 保持 Project-scoped 产品语义，不因 Goal-chat 引入而被静默改造成 Product-scoped。
-- 现有 Project Conversation API 的路由、Project 可见性校验和 principal 访问边界不得被绕过。
-- Goal-chat 的 Owner Scope 不自动授予任何 Project 的读取或写入权限。
-- Goal-chat 引用 Project / Repository 上下文时，仍对每个实际访问对象执行原有授权检查。
-- Goal-chat 与 Project Conversation 可以共享通用底层能力，但不因此共享领域身份或生命周期。
-- 不要求把历史 Project Conversation 迁移成 Goal-chat，也不要求把 Goal-chat 映射成历史 Project Conversation。
+1. 通过扩展 `ai.conversation` 使其承载 Product-scoped Goal-chat；
+2. Goal-chat 独立领域容器，但复用既有 AI-PM Chat Runtime；
+3. 直接复用 `ai.conversation_message` 作为 Goal-chat 消息持久化；
+4. 直接复用既有历史加载器、Response Envelope、Context Anchor、Context Item 或交互持久化实现；
+5. 以旧 Conversation 的数据结构、状态、权限和 API 作为 Goal-chat 的设计起点。
 
-### 13.7 下一阶段必须完成的设计工作
+仍然有效的原则：
 
-1. 定义 GoalChat 与 MainConversation 的领域身份、所有权和生命周期边界。
-2. 设计独立 MainConversation 如何接入现有 Conversation Runtime，明确调用入口和适配层职责。
-3. 对比通用消息持久化适配与 Goal-chat 专用消息持久化两条路径，验证事务、授权、顺序、并发和历史读取。
-4. 将 Subject lineage / ForkMessageId / 消息可见性规则纳入统一历史读取契约，确保 API 与 AI worker 使用同一规则。
-5. 定义 Project Context 如何从 Goal-chat Work Scope 按需装配，并逐 Project 执行权限检查。
-6. 定义 Goal-chat lifecycle 与底层 MainConversation 存储生命周期之间的映射；不得复用 `active / archived` 作为 Goal-chat 的权威状态。
-7. 完成逻辑设计审查后，再决定 schema、API、迁移和实施任务；这些工作均不在本轮授权范围内。
+- 不复制原始消息；
+- 一个 Goal-chat 对应一个主要 MainConversation；
+- Subject 不是独立 Conversation；
+- Subject 派生通过引用和 lineage 实现；
+- Goal-chat 与 CUT 生命周期分离；
+- 复用稳定的外部业务身份和权威授权边界；
+- 实施前必须完成独立领域设计与审查。
 
-### 13.8 本轮结论
+### 13.8 后续设计顺序
 
-本轮推荐方向从“优先扩展现有 Conversation 归属作用域”调整为：
+1. 完成 GoalChat / MainConversation / Message 的独立领域模型。
+2. 完成 Subject lineage、ForkMessageId、消息顺序和上下文可见性契约。
+3. 完成 Goal-chat 生命周期、Goal / Subject 状态及完成/取消行为。
+4. 完成 Owner Scope、Work Scope、Authorization 和外部上下文引用模型。
+5. 定义独立的模型交互、工具调用、团队角色协作和回复执行契约。
+6. 定义与 AI-PM / Cognition 的 CUT 集成边界。
+7. 完成整体架构审查后，再开展 schema、API、迁移和实施拆分。
 
-**Goal-chat 建立独立领域容器和 MainConversation 身份；现有 AI-PM 聊天能力按模块复用；消息存储是否复用现有底层实现，留待事务、权限和兼容性评估后决定。**
+本阶段继续只进行设计与文档工作。任何实现仓库的代码修改、测试、PR、合并或部署仍需单独授权。
 
-这既尊重 Goal-chat 与 Project Conversation 的不同领域语义，也避免重复开发聊天运行时。下一步应先完成独立 MainConversation 与现有 Conversation Runtime 的适配架构，而不是直接进入数据库迁移或代码实现。
+### 13.9 本轮结论
 
+**确认采用 Goal-chat 独立建模路线，不采用 AI-PM 之前的 Conversation 实现作为基础。**
+
+Goal-chat 自己定义领域模型、消息模型、Subject 上下文、生命周期和交互执行契约；与 AI-PM / Cognition 通过明确的外部集成边界协作。通用基础设施可另行评估，但不得继承旧业务实现的模型和约束。
+
+## 修订记录补充
+
+- 2026-12-20：产品负责人明确确认 Goal-chat 独立建模，不采用 AI-PM 之前的 Conversation 实现。修订此前“独立容器 + 复用旧 Chat Runtime”的建议，明确 Goal-chat 独立定义领域、消息、上下文和交互执行契约；保留与 AI-PM / Cognition 的显式集成边界。未修改实现仓库，未运行测试，未创建 PR。
 ## 修订记录补充
 
 - 2026-12-20：根据产品负责人倾向重新创建 Goal-chat 容器的意见，补充专用领域容器方向。推荐独立 GoalChat 聚合和 MainConversation 身份，保留 Project Conversation 原语义；复用通用聊天运行能力；消息持久化复用与否待事务、授权、顺序及兼容性评估。未修改实现仓库，未运行测试，未创建 PR。
