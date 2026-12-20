@@ -257,6 +257,7 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 | AI-PM / Cognition 兼容性审查 V0.1 | `8045983434af148ebed77d75a62f910d37e3a74f` |
 | 总架构协调修订 V0.1 | `4f474b96e3ec4c31a245cb19307bd19b10def6a8` |
 | 软件团队定义 V0.1 | `b540c52e2afc0143de701a1c89b924a78cb5f4f7` |
+| 决策登记册 V0.3（含 HCI-D24） | `13648fc2267ea59172b464dedcc4510462add9eb` |
 | 技术设计基线总审查报告 V0.1 | `cd461479f6c83137760408055c894bcbbaff10f9` |
 | 候选材料接收契约 V0.1 | `fad3e335565af9cfd2a8c8c6a2d8787ba75f3656` |
 | CUT Protocol Baseline V1 | `8ad09c7ef54455652bf5aab6e584f4e1d362e4e4` |
@@ -274,4 +275,4 @@ SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 
 ## 10. 修订记录
 
 - 2026-12-20：建立 Goal-chat 1.0 Alpha 汇总基线；明确独立建模，不采用旧 AI-PM Conversation 业务实现；汇总已确认领域/交互/CUT 边界并建立 12 个 Alpha 验收场景；保留尚未确认的跨 Subject 采用策略和外部依赖。
-- 2026-12-20：修订兼容性审查与总架构协调文件，明确旧 Conversation 复用建议已被 Owner 后续决定取代；更新源文件 blob SHA。
+- 2026-12-20：修订兼容性审查、总架构协调文件和决策登记册，新增 HCI-D24，明确旧 Conversation 复用建议已被 Owner 后续决定取代；更新源文件 blob SHA。
