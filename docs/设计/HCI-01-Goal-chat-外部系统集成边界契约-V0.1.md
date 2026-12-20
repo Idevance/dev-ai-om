@@ -298,8 +298,9 @@ Goal-chat 的外部系统集成采用以下最小边界：
 - Owner Scope 说明讨论归属；Work Scope 说明涉及哪些资源；Authorization 决定能否访问或操作资源。
 - Product / Project / Repository 的身份和权限由各自权威系统提供；Product 依赖未就绪时 fail closed。
 - 模型供应商只提供推理；LLM 可以提出工具调用，但服务端独立验证能力、资源权限、操作权限和必要的人类确认。
-- Goal-chat 完成后，LLM 根据用户选择的成果生成符合 Cognition 定义的 CUT 草稿；用户逐条确认。
-- CUT 交由 AI-PM 权威流程冻结、分发和跟踪；KB、PC、ProjC 各自独立决定。
+- Goal-chat 完成后，Goal-chat 将用户选定成果整理为认知变更候选材料及来源关系，并交接给 AI-PM；候选材料不是 CUT 对象。
+- AI-PM 基于候选材料创建并拥有正式 CUT，负责用户逐条 Review / 确认的权威记录、冻结、分发和跟踪；KB、PC、ProjC 各自独立决定。
+- 用户确认界面可以由 Goal-chat 呈现，但权威确认动作和记录属于 AI-PM CUT workflow。
 - Goal-chat 不复制正式 Goal、知识事实或 CUT 生命周期，也不追踪外部消费结果。
 - 所有外部集成都通过明确身份、授权、幂等、受理与恢复契约完成。
 
