@@ -147,14 +147,15 @@ Subject 变更期间的轻量潜在影响 Tag、完成后用户明确启动跨 S
 
 Goal-chat 不建立平行认知管理系统：
 - Goal-chat / Subject：承载讨论、探索、阶段性认识和历史；
+- Goal-chat / LLM：在 Goal-chat Completed 且用户选择最终成果后，整理认知变更候选材料及来源关系；可包含拟议 CUT DTO 内容，但候选材料不是 CUT 对象；
 - Cognition：定义 CUT DTO 的结构与语义；
-- LLM：生成符合 DTO 的 CUT 内容草稿；
-- AI-PM / 现有流程：处理用户确认后的 CUT 生命周期和分发；
-- KB / PC / ProjC：各自判断是否接受 CUT，并维护各自权威认知。
+- AI-PM：接收候选材料，创建并拥有正式 CUT 对象，管理 CUT 生命周期、用户逐条 Review / 确认的权威记录、内容冻结与 digest，以及分发调度；
+- 用户：通过 AI-PM CUT workflow 逐条 Review / 确认正式 CUT；界面可以由 Goal-chat 呈现，但权威确认动作和记录属于 AI-PM；
+- KB / PC / ProjC：各自消费 AI-PM 调度的 CUT，独立判断是否接受并维护各自权威认知。
 
 PC 引用 ProjC 的 Domain Object，不产生第二份权威对象副本。Goal-chat 不建立独立 Fact Registry、Hypothesis Registry 或 Knowledge Store。
 
-只有 Goal-chat Completed 后，才能正式发起 Cognition 变更。用户选择最终成果并逐条确认 CUT 后，才进入现有流程。Goal-chat 不重新实现 CUT 分发、排序、依赖、结果追踪或执行状态管理。
+只有 Goal-chat Completed 后，才能向 AI-PM 交接用户选定的认知变更候选材料。AI-PM 基于候选材料创建正式 CUT，并在自己的 workflow 中完成用户逐条确认、冻结和分发。Goal-chat 不创建 CUT 对象，不把自己的界面确认记录当作权威凭据，也不重新实现 CUT 分发、排序、依赖、结果追踪或执行状态管理。
 
 ## 7. 总架构 V0.3 中继续有效的原则
 
