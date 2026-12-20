@@ -44,7 +44,7 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 
 ## 5. Deliverables
 
-1. An authoritative HCI-01 Goal-chat 1.0 Alpha design baseline with explicit document precedence and links to supporting contracts.
+1. [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — consolidated draft created; Owner acceptance and independent consistency review pending.
 2. A bounded domain/interaction/integration design that is consistent with existing AI-PM Task and CUT authority.
 3. A concise acceptance scenario set covering the primary user journey, Subject context isolation/derivation, completion/cancellation, and optional candidate-material handoff.
 4. A cross-document consistency review and final disposition, including any conditions or deferred items.
@@ -91,12 +91,14 @@ Close a coherent, minimal and internally consistent HCI-01 Goal-chat design base
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-20 | Project control session | Registered bounded HCI-01 Goal-chat 1.0 Alpha design-closure proposal | Commit `2781ffa4e88a1796f6409066d9828e4d1a2e5fb8` |
-| 2026-12-20 | Owner | Explicitly authorized activation for bounded design/documentation only (`go`); implementation and operational actions remain prohibited | Current conversation; Task record updated under this authorization |
+| 2026-12-20 | Owner | Explicitly authorized activation for bounded design/documentation only (`go`); implementation and operational actions remain prohibited | Current conversation; Task activation recorded in `d469a848d05101d678697a654062378c197df6d1` |
+| 2026-12-20 | Design control | Created consolidated Alpha design baseline and 12 acceptance scenarios; superseded the stale legacy Conversation reuse recommendation in the compatibility review and coordination document | Baseline commit `877043aefe9be97886cabdaa3b0f9ff1ebbf390a`; compatibility addendum `bba6afd82b7c667836da8c34b114081f00145aca`; coordination correction `2182b8a45d7d571ea2b41872a8de9883f2300f95`; baseline provenance refresh `731130bca0094655455ee0da2fcd98dbaaf3881a` |
 
 ## 11. Status log
 
 - 2026-12-20: Created as **Proposed / Not Authorized**; registered only.
 - 2026-12-20: Owner explicitly replied `go` to the recommendation to activate bounded design work. Status changed to **In Progress / Authorized (bounded design and documentation only)**. No implementation or operational authority is granted.
+- 2026-12-20: Consolidated draft baseline and 12 acceptance scenarios delivered. Historical compatibility and coordination documents amended to reflect the Owner's independent-model decision. Cross-document review and independent review remain in progress; no acceptance criteria are marked complete yet.
 
 ## 12. Completion / closure
 
