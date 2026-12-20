@@ -650,3 +650,23 @@ Lifecycle、Epistemic Status、Endorsement、Verification 是不同维度。例�
 ### 33.2 修订记录
 
 - 2026-12-20：用户确认每个潜在影响事项独立呈现，指出目标 Subject 和简短原因；不同影响分别维护，避免将独立影响合并或重复提示。
+
+
+## 34. 潜在影响 Tag 不显示影响程度（已确认）
+
+| ID | 决策 | 状态 |
+|---|---|---|
+| SUB-41 | 潜在影响 Tag 只提示可能受影响的 Subject 和简短原因，不显示影响程度或正式影响分类 | User-confirmed |
+| SUB-42 | No Material Impact、Review Required、Breaking Change、Unknown Impact 等分类仅在用户授权并完成正式跨 Subject 影响分析后用于正式报告，不提前用于潜在 Tag | User-confirmed |
+
+### 34.1 呈现边界
+
+- Tag 阶段尚未进行正式跨 Subject 影响分析，不显示高、中、低等程度，避免造成已完成评估的误解。
+- Tag 继续遵守 SUB-37 至 SUB-40 的独立呈现原则。
+- 正式影响分类仅用于用户授权后的分析结果。
+
+本决策确认潜在提示与正式影响评估的呈现边界，不批准具体 UI、Tag schema、算法、事件、API 或实现。
+
+### 34.2 修订记录
+
+- 2026-12-20：用户确认潜在影响 Tag 不显示影响程度；正式影响分类仅在用户授权并完成跨 Subject 分析后呈现。
