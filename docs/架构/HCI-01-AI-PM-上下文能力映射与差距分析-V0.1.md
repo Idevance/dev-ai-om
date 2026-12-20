@@ -314,3 +314,15 @@ Context Manifest 仍须记录每次 Model Execution 实际加载的材料、精�
 - 需确认 Context Builder 如何按任务意图触发历史检索，并避免默认把完整历史拉入模型上下文。
 - 需将“不可覆盖”“保留期限”“默认上下文加载”作为三个独立维度设计。
 - 不应在未定义数据分类和合规策略前，推断 Message / Event / Artifact 必须永久保存或可以任意删除。
+
+## 13. 认知提取必须保留有价值的分歧（用户已确认原则）
+
+Context Builder 消费的当前认知状态不能只包含双方共同认可的结论。只要某项内容对 Goal 有持续价值，即使存在争议或尚未解决，也应保留在其来源主体的独立认知视角中。
+
+- User Perspective 与 AI Perspective 中有价值的观点分别保留。
+- Shared Deliberation State 应能表达双方立场、冲突关系和未解决状态。
+- 认知项被保留不表示它已验证或被另一方认可。
+- Joint Conclusion 只能来自双方明确认可。
+- 下一次讨论应按当前任务需要加载相关分歧，而不是为了上下文简洁而把分歧压缩成虚假的共识。
+
+实现核验需关注 Cognition Service / Context Builder 是否会错误地只输出 endorsed 或 consensus 内容，导致未解决但重要的观点在后续执行中丢失。
