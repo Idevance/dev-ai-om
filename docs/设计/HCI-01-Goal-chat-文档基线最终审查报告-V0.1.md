@@ -178,3 +178,19 @@ Goal-chat 领域设计可以作为后续详细设计的概念输入；但在进�
 ## 9. 审查记录
 
 - 2026-12-20：读取 GitHub `main` 上 HCI-01 V0.3、Goal-chat 整合基线、决策登记册、团队定义和总架构协调修订；识别第 4、11、23、29.9–29.16 节与 Goal-chat 新模型之间的冲突；更新总架构协调修订的替代矩阵；形成条件通过审查报告。
+
+## 10. CUT 职责边界复核补充（2026-12-20）
+
+原审查表中的“Cognition / CUT 权责边界 PASS”仅表示当时识别到 Goal-chat 不应复制 CUT 生命周期；它没有充分区分候选内容与正式 CUT 对象，因此不能作为 Goal-chat 可以创建 CUT 或持有用户确认记录的依据。
+
+现明确修订为：
+
+- Goal-chat Completed 后，用户选择最终讨论成果；Goal-chat / LLM 整理认知变更候选材料及来源关系。候选材料不是 CUT 对象。
+- Cognition 定义 CUT DTO 结构和语义。
+- AI-PM 接收候选材料后创建并拥有正式 CUT，管理 CUT 生命周期、用户逐条 Review / 确认的权威记录、冻结与 digest、分发调度。
+- 用户确认界面可以由 Goal-chat 呈现，但权威确认动作和记录属于 AI-PM CUT workflow。
+- AI-PM 向 KB / PC / ProjC 分别调度消费，三方独立判断；Goal-chat 不创建、冻结、分发或跟踪 CUT。
+
+相关独立领域模型、交互执行模型、总架构协调修订、兼容性审查及外部系统集成边界契约已按该语义修订。此前对 CUT 边界的 PASS 应限定为“概念职责已修订对齐”，不代表 AI-PM Intake Contract 已完成或端到端实现已就绪。
+
+因此，原报告的 CONDITIONAL PASS 继续有效，但后续接口设计必须先明确 Goal-chat → AI-PM 交接的是认知变更候选材料，而不是 Goal-chat 创建的 CUT 对象。本文不构成实现授权。
