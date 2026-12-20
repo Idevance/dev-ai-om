@@ -51,10 +51,10 @@ DEV-TASK-095 对 AI-PM 精确源码基线 82529535f1356e0e9e5e7954f738a1336a89ca
 
 1. Human user 在 Goal-chat UI 中明确授权指定 Goal-chat instance。
 2. UI 通过人类认证会话向 AI-PM 发起授权操作。
-3. AI-PM 验证用户和 OwnerScope 资格，持久化窄权限 grant。
-4. AI-PM 返回 opaque grant reference 给 Goal-chat 应用；该 reference 不是 bearer credential。
-5. Goal-chat runtime 使用独立 service JWT、grant reference 和 Candidate Handoff 调用 AI-PM。
-6. AI-PM 验证 workload、grant、OwnerScope 和 handoff 后持久化 Receipt。
+3. AI-PM 验证用户和 OwnerScope 资格，并将授权绑定到这一次 handoff 的稳定 handoff_id 与内容指纹。
+4. AI-PM 返回一次性 opaque grant reference；该 reference 不是 bearer credential。
+5. Goal-chat runtime 使用独立 service JWT、grant reference 和完全相同的 Candidate Handoff 调用 AI-PM。
+6. AI-PM 验证 workload、grant、OwnerScope、handoff_id 和内容指纹，并在持久化 Receipt 时原子消费 grant。
 7. CUT workflow 仍由 AI-PM 独立负责。
 
 ### 3.1 Workload identity
@@ -71,12 +71,12 @@ DEV-TASK-095 对 AI-PM 精确源码基线 82529535f1356e0e9e5e7954f738a1336a89ca
 ### 3.2 Human delegation and grant issuer
 
 - AI-PM 是 Candidate Handoff 的 resource-side authorization decision point 和 grant authority。
-- Human 必须通过现有 human identity channel 认证，并明确授权一个具名 Goal-chat instance 在一个 OwnerScope 下提交用户选择的 Candidate Handoff。
+- Human 必须通过现有 human identity channel 认证，并明确授权一个具名 Goal-chat instance 在一个 OwnerScope 下提交本次明确选定的 Candidate Handoff。授权请求绑定 handoff_id 和候选包内容指纹，不是对该 Goal-chat 的长期/通用授权。
 - AI-PM 在签发 grant 前检查该 human 对确切 Product 或 Project OwnerScope 的当前资格。
-- AI-PM 持久化 delegation grant，并向 Goal-chat application 返回 opaque grant reference。该 reference 不是 bearer credential；只有与已认证的 Goal-chat workload identity 结合才有意义。
+- AI-PM 持久化一次性 delegation grant，并向 Goal-chat application 返回 opaque grant reference。该 reference 不是 bearer credential；只有与已认证的 Goal-chat workload identity 结合才有意义。
 - Human JWT 只用于授权操作，不转发给 runtime，也不包含在后续 handoff 请求中。
 - 授权界面必须明确展示目标 Product/Project、Goal-chat identity、允许操作和 expiry。笼统的“连接 AI-PM”授权不够。
-- Goal-chat 完成阶段的成果选择仍然独立：选择授权该次 handoff 的内容；delegation grant 只授权 runtime 传送此类已选择成果，不授权未选择材料。
+- Goal-chat 完成阶段的成果选择与授权合并为一次明确用户动作：用户确认本次选定成果并提交。AI-PM grant 绑定该 handoff_id 和内容指纹，runtime 不能用它提交另一份材料或后续 handoff。
 
 ### 3.3 Minimal grant semantics
 
@@ -90,15 +90,15 @@ DEV-TASK-095 对 AI-PM 精确源码基线 82529535f1356e0e9e5e7954f738a1336a89ca
 | Workload | Exact registered Goal-chat service/client identity |
 | Goal-chat | Exact Goal-chat instance ID |
 | OwnerScope | Exactly one kind and stable ID: Product or Project |
-| Operation | Candidate Handoff submission only |
+| Operation | One Candidate Handoff submission only |
 | Issued / expires | Grant creation and mandatory expiry |
-| Status | Active, Revoked or Expired |
+| Status | Active, Consumed, Revoked or Expired |
 | Revocation provenance | Revoker, time and reason/category where available |
-| Audit correlation | Grant ID, handoff_id and resulting receipt_id |
+| Audit correlation | Grant ID, handoff_id, content fingerprint and resulting receipt_id |
 
 不允许 wildcard Product/Project、all-Goal-chat、arbitrary API、general write、CUT-confirm、Cognition-publish 或 Task-create permission。
 
-一个 active grant 可覆盖同一个 Goal-chat instance 在过期/撤销前的多个 handoff。每次 handoff 仍必须在 Goal-chat 中经过新的用户成果选择，并使用独立稳定的 handoff_id。Grant 撤销后，后续 handoff 必须失败；已受理 Handoff Receipt 仍是不可变历史记录。
+一个 grant 只授权一个 handoff。它绑定一个 Goal-chat instance、一个 OwnerScope、一个 handoff_id 和一个候选包内容指纹；成功受理后变为 Consumed。用户修改所选成果或候选包时，必须生成新的 handoff_id 并重新授权。Grant 有短期有限 expiry；具体时长留待物理设计/Owner确认。已受理 Handoff Receipt 仍是不可变历史记录。
 
 ### 3.4 Grant scope and authority intersection
 
@@ -109,7 +109,7 @@ DEV-TASK-095 对 AI-PM 精确源码基线 82529535f1356e0e9e5e7954f738a1336a89ca
 - delegating human 对 OwnerScope 的当前资格；
 - exact Goal-chat ID and OwnerScope binding；
 - Candidate Handoff operation；
-- 本次用户选择证据包含的材料和来源引用。
+- 本次用户选择证据包含的材料和来源引用；grant 同时绑定该 handoff 的内容指纹。
 
 Grant 不得扩大 delegator 当前权限。AI-PM 在每次 handoff 提交时重新验证 human 的 OwnerScope 资格；即使 grant 尚未到期，成员资格撤销或 OwnerScope 访问丧失也会使其不可用。
 
@@ -137,11 +137,12 @@ Grant lifecycle 保持简单：
 规则：
 
 1. 仅在 authenticated human authorization ceremony 和成功的当前 OwnerScope eligibility check 后创建 grant。
-2. Grant 必须有有限 expiry；具体期限是 Owner/运营决策，不允许 indefinite grant。
+2. Grant 必须有短期有限 expiry；具体期限是 Owner/运营决策，不允许 indefinite grant。
 3. Human 可以 revoke；Goal-chat UI 可发起请求，但 AI-PM 记录并执行撤销。
 4. OwnerScope lifecycle closure、tenant disablement、human membership removal、workload identity disablement 或 security suspension 均使 grant 被拒绝。AI-PM 不得仅依赖客户端缓存状态。
-5. Reauthorization 创建新的 grant identity；revoked grant 不重新激活。
-6. Revocation 和 handoff use 必须有足够的事务/串行化语义，确保已经提交的 revoke 之后不会再受理 handoff。具体并发机制属于物理设计。
+5. Grant 成功受理后变为 Consumed；失败且未持久化时可在 expiry 前使用同一 grant 重试。
+6. Reauthorization 创建新的 grant identity；revoked/expired/consumed grant 不重新激活。用户修改内容时必须使用新 handoff_id 和新 grant。
+7. Revocation 和 handoff use 必须有足够的事务/串行化语义，确保已经提交的 revoke 之后不会再受理 handoff。具体并发机制属于物理设计。
 7. Grant reference 不是 secret，不能代替 workload authentication。不得记录 access token 或 credential material。
 
 ## 6. AI-PM enforcement sequence
@@ -154,10 +155,10 @@ Grant lifecycle 保持简单：
 4. 验证 grant workload identity 与 authenticated caller 一致。
 5. 验证 tenant、Goal-chat ID、OwnerScope kind/id 和 operation 与 grant 完全一致。
 6. 重新解析权威 Product/Project identity，验证 delegating human 仍有资格。
-7. 验证 handoff_id 幂等性和内容身份。
+7. 验证 handoff_id 幂等性和内容身份，并重新计算/核对 grant 绑定的内容指纹。
 8. 按 Candidate Intake contract 验证 Goal-chat completion、user selection evidence 和 source references；这只验证提交声明和引用，不授予更广泛的 source-read access。
-9. 持久化 handoff 和 audit record；只有可靠持久化后才能返回 durable receipt。
-10. 记录 workload caller 与 delegating human；相同身份/内容的幂等重试返回原 receipt。
+9. 在同一可靠受理边界内持久化 handoff、audit record 并消费 grant；只有持久化成功后才能返回 durable receipt。
+10. 记录 workload caller 与 delegating human；相同 handoff_id/内容的幂等重试返回原 receipt，即使 grant 已 Consumed 也不能产生第二次受理。
 
 任何不匹配、未知状态、查询失败或授权依赖不可用都必须拒绝/不可用，不得受理。服务器不得从 request OwnerScope、Product/Project ID、Goal-chat ID、selection text 或模型生成声明推断授权。
 
@@ -203,8 +204,8 @@ Grant 只授权 Goal-chat 提交 handoff payload。它不赋予 AI-PM 持续读�
 | Grant belongs to another Goal-chat or workload | Reject authorization |
 | Request OwnerScope differs from grant | Reject authorization; never auto-correct |
 | Product or Project identity cannot be resolved | Fail closed |
-| Replayed handoff_id with identical content | Return original receipt; no duplicate logical handoff |
-| Replayed handoff_id with different content | Idempotency conflict; preserve original |
+| Replayed handoff_id with identical content | Return original receipt; no duplicate logical handoff, even if original grant is Consumed |
+| Replayed handoff_id with different content | Idempotency conflict; preserve original; require a new handoff_id and fresh grant |
 | Grant revoked concurrently with submission | Enforce a clear serialization point; no acceptance after revocation commit |
 | Goal-chat selects one outcome but submits extra content | Reject or quarantine according to selection-evidence validation; never silently accept extras |
 | AI-PM authorization dependency unavailable | No handoff acceptance; return unavailable/unknown as appropriate |
@@ -214,7 +215,7 @@ Grant 只授权 Goal-chat 提交 handoff payload。它不赋予 AI-PM 持续读�
 Candidate Intake Draft 0.1.0 should eventually clarify:
 
 - Caller authentication is the dedicated Goal-chat workload identity; it is not a human JWT or CPK.
-- Delegation is represented by an AI-PM-issued opaque grant reference, bound to the authenticated workload and exact Goal-chat/OwnerScope.
+- Delegation is represented by an AI-PM-issued one-time opaque grant reference, bound to the authenticated workload, exact Goal-chat/OwnerScope, handoff_id and content fingerprint.
 - Delegating human identity is resolved from AI-PM's grant record, not trusted from request body.
 - Every handoff revalidates grant status, expiry and current human OwnerScope eligibility.
 - Handoff Receipt audit records both workload and delegating human identities.
@@ -230,7 +231,7 @@ Candidate Intake Draft 0.1.0 should eventually clarify:
 | D-01 | Is LMMS service JWT the preferred Goal-chat workload identity mechanism? | Yes, conditionally; dedicated client + AI-PM audience; verify issuer/rotation/registration before implementation | Workload identity binding |
 | D-02 | Who issues and enforces the human delegation? | AI-PM as resource-side grant authority, using an authenticated human authorization operation | Grant lifecycle |
 | D-03 | Human eligibility for Product and Project OwnerScope? | Active human member of the exact owning Team for both; Product Member/Owner role not required for basic eligibility | Product/Project authorization |
-| D-04 | Grant cardinality and lifetime? | One grant per Goal-chat instance and one OwnerScope, reusable for selected handoffs until finite expiry/revocation; exact expiry duration TBD | Persistence and UX |
+| D-04 | Grant cardinality and lifetime? | One grant per handoff_id/content fingerprint; short finite expiry; consumed on durable acceptance; exact expiry duration TBD | Persistence and UX |
 | D-05 | Where does the human authorization ceremony occur? | Goal-chat UI initiates a direct human-authenticated AI-PM authorization step; no human token passed to runtime | Grant issuance flow |
 | D-06 | What event invalidates grants beyond explicit revoke/expiry? | OwnerScope/tenant disablement, human membership loss, workload disablement and security suspension invalidate use | Runtime enforcement |
 
@@ -242,7 +243,7 @@ This is a proposed semantic design, not an approved identity protocol or impleme
 - AI-PM needs a narrow service-principal authentication path for Candidate Handoff; generic business REST service-token access remains denied.
 - AI-PM needs a durable delegation record and human-authenticated issue/revoke operations; no such Goal-chat-specific implementation is claimed.
 - Product/Project eligibility recommendation needs Owner confirmation.
-- Exact grant expiry, revocation concurrency, retention and audit policy need physical design.
+- Exact short grant expiry, revocation concurrency, retention and audit policy need physical design.
 - Goal-chat runtime deployment/repository and secure workload credential delivery are not established.
 
 No source, test, schema, token, credential, runtime, API or deployment changes are authorized by this document.
