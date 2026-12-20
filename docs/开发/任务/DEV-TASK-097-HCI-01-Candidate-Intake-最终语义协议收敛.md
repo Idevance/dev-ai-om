@@ -3,12 +3,13 @@
 - Task ID: `DEV-TASK-097`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions under delegated design-review authority**
 - Authorization: **Authorized — bounded semantic design and documentation only**, under the Owner's continuing delegation for design/documentation and AI design review; no implementation authority.
 - Last Updated: 2026-12-21
+- Design disposition: **AI-APPROVED WITH CONDITIONS; semantic protocol Draft 0.2.0; NOT OWNER-ACCEPTED / NOT ACTIVATED / NOT IMPLEMENTATION-READY**
 - Owner: Idevance Owner; coordinating role: Team Lead
 - Execution Links: HCI-01 Goal-chat 1.0 Alpha baseline; DEV-TASK-094 Candidate Intake discovery; DEV-TASK-095 OwnerScope identity/authorization audit; DEV-TASK-096 Service Identity and Delegated Authorization design; `IVP-AI-PM-CANDIDATE-INTAKE-001`; `IVP-AI-PM-COGNITION-CUT-001`
-- Result Directory: `result/DEV-TASK-097/` — semantic consolidation report and evidence index
+- Result Directory: [result/DEV-TASK-097/](../../../result/DEV-TASK-097/README.md) — semantic consolidation report and evidence index
 - Source baseline: `Idevance/dev-ai-om/main` at task registration; relevant source blobs are recorded in the execution report.
 
 ## 1. Goal
@@ -58,7 +59,7 @@ This Task resolves semantic ambiguity only. It does not claim that the protocol 
 
 ## 6. Acceptance criteria
 
-- [ ] All authority and ownership boundaries are explicit and consistent with HCI-01 and CUT Protocol V1.
+- [x] All authority and ownership boundaries are explicit and consistent with HCI-01 and CUT Protocol V1.
 - [ ] Goal-chat completion, selection and handoff eligibility are unambiguous.
 - [ ] Workload identity and one-time grant semantics incorporate DEV-TASK-096 without claiming unverified LMMS issuer/audience readiness.
 - [ ] Grant binds exactly one handoff and its immutable content fingerprint; replay and altered-content behavior are defined.
@@ -93,3 +94,13 @@ Not authorized: source or test implementation, API/DB/schema/token/credential ch
 | Date | From → To | Reason / evidence | Actor |
 |---|---|---|---|
 | 2026-12-21 | Proposed → In Progress | Owner instruction “go”; bounded semantic design/documentation Task registered. | Team Lead |
+| 2026-12-21 | In Progress → Completed | Protocol Draft 0.2.0 delivered; consistency review PASS WITH CONDITIONS; evidence archived. Five physical/Owner gates remain; no implementation authorized. | Team Lead (delegated design-review authority) |
+
+## 10. Completion and review disposition
+
+- **Completed · AI-approved with conditions** under the Owner's delegated design-review authority.
+- Semantic protocol Draft 0.2.0 is consolidated and recorded; this is not Owner acceptance, activation or implementation readiness.
+- Review report: [Candidate Intake semantic protocol consolidation and review](../../../result/DEV-TASK-097/Candidate-Intake-语义协议收敛与审查-2026-12-21.md).
+- Review provenance: coordinating design session; not independent reviewer review.
+- Remaining conditions: D-01, D-03, D-04, D-06; Product authorization evidence; Owner acceptance of selection trust boundary; physical transport/schema bindings. See report §4.
+- No implementation, test source, API/schema, token/credential, runtime, PR/merge, release or deployment work was performed or authorized.
