@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-114`
 - Goal: HCI-01 Goal-chat 1.0 Alpha
 - Type: **DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION**
-- Status: **In Review — Remediation Required**
+- Status: **In Review — V0.2 Remediation Candidate Ready; Re-review Required**
 - Authorization: **Authorized — Owner “go” 2026-12-21；仅限 AI-PM 只读源码/迁移约定核验与 dev-ai-om 实现准备设计文档**
 - Last Updated: 2026-12-21
 - Owner disposition: **Design V0.1 accepted with conditions** (Owner message “接受”, 2026-12-21); independent adversarial review completed with **FAIL WITH CONDITIONS**; V0.1 remediation and re-review required.
@@ -76,9 +76,11 @@
 
 ## 5. Deliverables
 
-1. [**Goal-chat 1.0 Alpha 实现准备设计候选**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.1.md)：G-3 物理模型、G-5 provenance 约束、G-4 Execution preflight、G-6 Handoff contract、G-1/G-2 验收矩阵、依赖/切片/未决项。
-2. [**AI-PM 源码与 migration 约定核验记录**](../../../result/DEV-TASK-114/实现准备设计与源码核验记录-2026-12-21.md)：精确源版本、文件级 SHA、适用惯例、证据和未知项。
-3. [**Independent adversarial review**](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md)：FAIL WITH CONDITIONS；3 项 P1、2 项 P2。\n4. [**Evidence archive index**](../../../result/DEV-TASK-114/README.md)。
+1. [**Goal-chat 1.0 Alpha 实现准备设计 V0.1（历史审查对象）**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.1.md)。
+2. [**Goal-chat 1.0 Alpha 实现准备设计 V0.2（修订候选，待复审）**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md)：补齐 Goal 持久化、Message submit idempotency、Worker claim 锁序、current_subject 同域 FK/初始化保证及审批状态。
+3. [**AI-PM 源码与 migration 约定核验记录**](../../../result/DEV-TASK-114/实现准备设计与源码核验记录-2026-12-21.md)：精确源版本、文件级 SHA、适用惯例、证据和未知项。
+4. [**Independent adversarial review**](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md)：FAIL WITH CONDITIONS；3 项 P1、2 项 P2。
+5. [**Evidence archive index**](../../../result/DEV-TASK-114/README.md)。
 4. 更新本 Task 与 Task Register / Status Board 的交付链接和状态。
 
 ## 6. Verification baseline
@@ -150,8 +152,11 @@ Append-only.
 
 - 2026-12-21: Created as **In Progress / Authorized**. Owner “go” authorizes the bounded read-only source/migration audit and dev-ai-om design/documentation scope only; implementation remains separately gated.
 - 2026-12-21: **In Review / Authorized** — source audit and V0.1 design candidate delivered; all deliverables linked; Owner accepted the design candidate with conditions. Independent adversarial review and closure of residual conditions remain pending. No AI-PM implementation or runtime action performed.
-- 2026-12-21: **Owner acceptance recorded** — Owner “接受” applies to the V0.1 design candidate only, with the previously stated conditions; it does not constitute independent-review PASS, schema/API freeze, implementation Task activation, or authorization for AI-PM code/schema/API/test/runtime changes, PR, merge, release or deployment.\n- 2026-12-21: **Independent adversarial review FAIL WITH CONDITIONS** — 3 P1 blockers (Goal persistence omitted; Message submit idempotency identity unspecified; Execution claim/lifecycle lock order not executable/closed) and 2 P2 issues (current_subject_id same-domain FK/cardinality guarantee; stale Owner-acceptance status in design document). Review report: [独立对抗性审查](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md). V0.1 must be retained as history and remediated in V0.2 before re-review; no implementation authorized.
+- 2026-12-21: **Owner acceptance recorded** — Owner “接受” applies to the V0.1 design candidate only, with the previously stated conditions; it does not constitute independent-review PASS, schema/API freeze, implementation Task activation, or authorization for AI-PM code/schema/API/test/runtime changes, PR, merge, release or deployment.
+- 2026-12-21: **Independent adversarial review FAIL WITH CONDITIONS** — 3 P1 blockers (Goal persistence omitted; Message submit idempotency identity unspecified; Execution claim/lifecycle lock order not executable/closed) and 2 P2 issues (current_subject_id same-domain FK/cardinality guarantee; stale Owner-acceptance status in design document). Review report: [独立对抗性审查](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md). V0.1 must be retained as history and remediated in V0.2 before re-review; no implementation authorized.
 
 ## 12. Completion / closure
 
 Do not mark **Completed** until AC-114-01…08 are satisfied, all findings in the independent adversarial review are closed and re-reviewed, and all acceptance conditions are dispositioned. Owner acceptance of the design candidate does not by itself close this Task. A completed design-preparation Task does not authorize implementation, schema/API freeze, tests, PR, merge, release or deployment.
+
+- 2026-12-21: **V0.2 remediation candidate prepared** — addressed F-114-01…05 in a new document while retaining V0.1 unchanged as historical review target. V0.2 is not yet independently accepted; re-review required. No AI-PM implementation/runtime action performed.
