@@ -1,8 +1,8 @@
 # IVP-SEM-RUNNER-IDENTITY-001 — Runner Enrollment and Identity HTTP Protocol
 
-- Status: **Draft** (server behaviors marked *Existing/Verified* are implemented and source-verified; client conformance pending — see §12/§14)
-- Version: `1.0.0-draft.3`
-- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-15 (central consolidation)
+- Status: **Draft** (server behaviors marked *Existing/Verified* are implemented and source-verified; both platform clients implemented with deterministic shared-vector conformance — live bilateral green run still pending, see §12/§14)
+- Version: `1.0.0-draft.4`
+- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-21 (consumer-evidence refresh)
 - Provider owner: SEM — `Idevance/sem` (Runner transport, identity, admission)
 - Consumer owner(s): Windows Runner — `Idevance/window-runner`; Linux Runner — `Idevance/linux-runner`
 - Protocol type: API
@@ -317,15 +317,15 @@ Environment/capability declaration (Windows/Linux consistency): `runner_metadata
 ## 12. Conformance and testing
 
 - Provider contract tests: `sem` `crates/sem-infrastructure/tests/runner_identity_auth_rotation.rs` (+ live-socket suite), protocol validator cross-checking OpenAPI ↔ error codes ↔ fixtures.
-- Consumer contract tests: Linux client `feat/linux-sem-identity-r2` `tests/sem_identity_crypto_vectors.rs`, `tests/sem_identity_shape.rs` against shared fixtures (**unmerged** — conformance not yet bilateral). Windows: none yet.
-- Test vectors: `linux-runner` `tests/fixtures/runner-identity-crypto-v1.json` (real Ed25519/JCS vectors), `tests/fixtures/runner-identity-v1-fixtures.json` (shape fixtures); central message samples [fixtures/runner-identity-samples.json](fixtures/runner-identity-samples.json).
+- Consumer contract tests (updated 2026-12-21, DEV-TASK-113): Linux client merged to `linux-runner` main as `ae3d478` (`feat/linux-sem-identity-r2`; independent R2 security review in `sem` `docs/reviews/LINUX_RUNNER_SECURITY_REVIEW.md` — 2×P1 fixed at `7d90146`, 2×P2 recorded); ~35 SEM identity tests. Windows client merged via PR #13 (`window-runner` main `0edb7bb`); SEM client deterministic tests 12/12 at `f76138c`, full C# suite 268/268 with the resident loop at `d7d159f`. Cross-platform vector equality: `runner-identity-crypto-v1.json` is sha256 byte-identical between both runner repositories (`01b54f84…`). **A live bilateral green run against a real sem-server remains outstanding** — deterministic tests do not substitute for it (§14 ID-1).
+- Test vectors: `linux-runner` `tests/fixtures/runner-identity-crypto-v1.json` (real Ed25519/JCS vectors; byte-identical copy consumed by `window-runner`), `tests/fixtures/runner-identity-v1-fixtures.json` (shape fixtures); central message samples [fixtures/runner-identity-samples.json](fixtures/runner-identity-samples.json).
 - Required cases: JCS byte-equality; domain separation negative (wrong prefix); nonce expiry/single-use; purpose/computer mismatch; authority mismatch; invalid signature; enrollment replay + conflict; rotation race (one winner, loser 412); stale key version rejection; session-of-old-key-version rejection (see [SEM-RUNNER-CONFORMANCE-TESTS.md](SEM-RUNNER-CONFORMANCE-TESTS.md) scenarios I-1…I-14).
 - Reproducible environment: `sem-server` against PostgreSQL (sqlx test harness); Linux client against the same server over loopback with `SEM_RUNNER_CHANNEL_MODE=internal-http`.
 
 ## 13. Rollout and migration
 
 - Provider-first: SEM endpoints are live behind the default-disabled gate; enabling requires explicit deployment configuration.
-- Consumer-first blocks: both Runner clients are future work; the unmerged Linux client is the reference implementation candidate.
+- Consumer-first blocks: closed — both Runner identity clients are implemented (Linux merged `ae3d478`, Windows merged PR #13 `0edb7bb`); the outstanding consumer work is the live bilateral green run (ID-1).
 - Feature flags: `SEM_RUNNER_CHANNEL_MODE` is the sole gate; no dual-version period is needed while V1 is the only version.
 - Data migration: none (identity tables already migrated 0002/0003/0004/0007/0008).
 - Rollback: disable the channel (`disabled` mode) — fail-closed, no partial state.
@@ -335,7 +335,7 @@ Environment/capability declaration (Windows/Linux consistency): `runner_metadata
 
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
-| ID-1 | Wire-freeze requires bilateral/cross-platform conformance evidence (Linux client merge + Windows client implementation + shared-vector green run) | SEM owner + both Runner owners | yes (for Approved) | `RUNNER-IDENTITY-PROTOCOL-REVIEW.md` "NOT APPROVED FOR PROTOCOL FREEZE"; survey §2/§3 |
+| ID-1 | Wire-freeze requires bilateral/cross-platform conformance evidence (Linux client merge + Windows client implementation + shared-vector green run) | SEM owner + both Runner owners | yes (for Approved) | `RUNNER-IDENTITY-PROTOCOL-REVIEW.md` "NOT APPROVED FOR PROTOCOL FREEZE"; client merge + implementation achieved 2026-12-15→21 (Linux `ae3d478`, Windows `0edb7bb`/`d7d159f`; shared vectors byte-identical) — outstanding: the live bilateral green run |
 | ID-2 | Residual review P1-class closure confirmation on the identity channel (authority gate done; remaining findings disposition) | SEM owner | yes (for Approved) | review result listed in §Header |
 | ID-3 | Trusted TLS ingress design (model, cert chain, token injection) before real-environment enrollment is Active | SEM owner | yes (for production use) | deferred past SEM 2.0 by owner (`AGENTS.md` rule 2); `https` mode gate exists but is unverified |
 | ID-4 | Service Identity Key rotation procedure (key_id rollover cadence, pinned-key update path) | SEM owner | no (documented later) | `service_key.rs` exists; rotation runbook TBD |
@@ -348,3 +348,4 @@ Environment/capability declaration (Windows/Linux consistency): `runner_metadata
 | 0.1.0 | 2026-12-03 | Initial central extraction (inventory only) | Not active | registry commits |
 | 1.0.0-draft.2 | 2026-12-15 | Draft referencing SEM implementation; transport gate pending | Not active | survey `949bbc8` |
 | 1.0.0-draft.3 | 2026-12-15 | Full behavioral contract from SEM source + owner Scheme A ratification; per-item Existing/Verified vs Proposed labels; fixtures linked | Not active; wire-freeze blocked by §14 ID-1/ID-2 | this repository's protocol task, 2026-12-15 |
+| 1.0.0-draft.4 | 2026-12-21 | Consumer-evidence refresh: both platform identity clients implemented and merged (Linux `ae3d478`, Windows PR #13 `0edb7bb` + resident loop `d7d159f`); deterministic shared-vector conformance recorded; §12/§13/§14 evidence updated; wire-freeze gates ID-1/ID-2 unchanged (live bilateral green run + residual review disposition outstanding) | No semantic change | DEV-TASK-113 |
