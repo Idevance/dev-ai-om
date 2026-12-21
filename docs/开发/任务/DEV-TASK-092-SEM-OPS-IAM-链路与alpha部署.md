@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-092`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: INTEGRATION + DEPLOYMENT + VALIDATION
-- Status: **已激活（In Progress）——Owner 2026-12-21 会话"授权"（含 infra 侧动工授权 + PR #43 部署前置合并）**
+- Status: **部署完成（Delivered 2026-12-21）——A1/A3/A4/A5 达成；A2 端到端浏览器验收待 Owner（操作员凭据在 Owner 手中）**
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-15 §3/§7；协议 `IVP-SEM-OPS-001` §6（TBD 回填对象）
@@ -55,4 +55,12 @@
 - 2026-12-20: Created as **Proposed**（T5；激活前置=089 完成 + infra 授权 + 部署窗口明示）。
 - 2026-12-21: Owner 会话 **"授权"** → In Progress（含 infra 侧动工授权；部署窗口=立即，Owner 即时指令下执行）。同批前置：PR #43（CORS expose Retry-After）已合 main `7d106d1`。
 - 2026-12-21: **TBD ① 定案（零 infra 代码改动）**：读 infra `token-service/src/issuer.rs`+gateway middleware 取证——平台令牌 issuer 权威盖写 `scope="access"`、固定 `aud="coder-micro-services"`，网关拒绝 scope≠access（"签 sem-ops scope"路径与网关模型冲突，废止）；令牌带 iam 注入 `roles`。定案：平台标准令牌即操作员令牌，SEM 侧 roles→scope 映射（`SEM_OPS_WRITE_ROLES` 默认 admin、`SEM_OPS_READ_ROLES` 默认 `*`、aud 默认 coder-micro-services）。协议 §6/§10 errata + 目录 + OpenAPI securitySchemes 回填。SEM 实现（roles 映射+新测试）`30898ce`；前端真实令牌接线（token.ts=平台会话令牌、base 默认 /gw 同源网关代理）ai-pm-frontend `520c7f7`。
+- 2026-12-21: **部署完成**（镜像构建→传输→装配→重启，全程本会话执行）：
+  - 镜像：`idevance/sem-server:git-30898ce`（sem main 30898ce，多阶段 Dockerfile，141MB）、`aipm/ai-pm-frontend:git-520c7f7`（fe main 520c7f7，含 092 Dockerfile 修复 adab37f，122MB）；基础镜像经国内源（rust:1-bookworm/debian:bookworm-slim 经 docker.1ms.run，nginx:1.31.11-alpine3.24 经 aityp 华为 SWR——Owner 指定，node:24-alpine 用本地 daocloud 缓存）；`docker save|scp|load` 传输（tar 70MB）。
+  - sem-server：`/home/kudi/run-sem.sh` 幂等重建（/opt 属 root 且主机无 sudo，脚本置 kudi 家目录；/opt data 卷不变）——env 增加 SEM_OPS_JWKS_URL/ISSUER/EXPECT_AUD/READ_ROLES/WRITE_ROLES（读=*/写=admin/aud=coder-micro-services/issuer=superpowers-token-service），`docker network connect superpowers sem-server`；启动日志 `ops surface enabled` + 服务身份密钥不变（key_id sem-identity-31480c9c/fingerprint d40b1361…，runner 信任无损）。
+  - 网关：`/home/kudi/gw-setup.sh`（容器 root 摆渡写 /opt）——routes/sem.router.toml 安装（/v1/sem/ops/*→sem-server /ops/sem/v1/*）、api-gateway.toml [egress_map] 追加 sem-server:8080、容器重启；仓库材料 egress 端口同步修正 18080→8080（cc76a1d）。
+  - 前端：ai-pm-alpha compose alpha.env IMAGE_AI_PM_FRONTEND → git-520c7f7，`up -d ai-pm-frontend` 重建（LMMS .env 双 env-file 加载）。
+  - **结构验证（宿主+容器实测）**：① 前端页面 200（zh-CN SPA）；② 网关 `/v1/sem/ops/computers` 无令牌 → **401**（路由已挂载+认证边界，部署前 404）；③ 同源 `/gw/v1/sem/ops/health` → 401（nginx→gateway 代理通）；④ SEM 直连伪造令牌 → **401 problem**（JWKS 经 token-service 拉取成功+验签拒伪——不可达会 503）；⑤ 服务 bundle 含 semops 代码（index.js 3 处命中）。
+  - 回滚预案：sem-server 重建回 `idevance/sem-server:git-8fd62dc`（原 env，无 SEM_OPS_*）+ `docker network disconnect superpowers sem-server`；删 routes/sem.router.toml + 摘 egress 行 + 重启网关；前端 alpha.env 回 git-9b0235d 重建。
+  - 残留：internal-http 残留风险声明不变（D-15 §7）；A2 端到端浏览器验收待 Owner（凭据唯一持有方）；/runners 六维增量仍未排期。
 
