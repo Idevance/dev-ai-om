@@ -159,3 +159,43 @@ Further read-only tracing of `apps/ai-pm-worker/src/main.rs` and the existing co
 - Therefore the likely minimal deployment shape is a Goal-chat-specific application/execution service plus a separately gated worker loop hosted by the existing worker process, only if durable asynchronous execution is selected. No new worker binary is required by the current evidence. The exact queue/claim/retry and process composition remain an implementation-level decision and must preserve Goal-chat Execution idempotency, Context Manifest immutability and terminal fencing.
 
 This closes the narrow question “is there an existing worker host/composition point?” with **yes**, but does not prove that the legacy conversation worker or task-run executor is reusable. G-4 is narrowed to a focused implementation-task preflight: decide whether Goal-chat execution is durable background work or request-bound work for Alpha, then trace only the selected path. Do not build a generic job framework.
+
+
+## 13. G-2 authorization mapping decision (source-verified design)
+
+### 13.1 Decision
+
+**G-2 is closed at the architecture-mapping level, with implementation enforcement required.** Goal-chat does not need its own ACL, membership table, sharing grant model or permission service. Cross-Goal-chat access is authorized against the **source Goal-chat's immutable OwnerScope**, using the existing AI-PM resource visibility rules for that scope. Output visibility eligibility is an additional filter, not a substitute for OwnerScope authorization.
+
+### 13.2 OwnerScope mapping
+
+| Source Goal-chat OwnerScope | Existing authority | Required check for a trusted interactive human |
+|---|---|---|
+| Product | `pm_application::product::product_profile` access rule / owning Team | Resolve source Product in caller tenant; require caller to be an active human member of the Product's owning Team. Product Owner/Member rows are responsibility/lifecycle records, **not** the Product read ACL. |
+| Project | `pm_application::authz::project_visibility_predicate(TrustedHuman, ...)` / `require_project_member` | Resolve source Project in caller tenant and require active human membership in its owning Team; deleted Project is invisible. |
+
+For non-interactive / explicit-grant channels, preserve the existing asymmetry: Product profile has no Product-scope explicit-grant access and remains hidden; Project uses the existing explicit `core.project_member` grant rule. Goal-chat must not promote a machine caller to TrustedHuman. Principal kind and auth mode remain server-derived, and the human principal must be active in the database.
+
+The source OwnerScope must be resolved from persisted Goal-chat data, never supplied by the search request as a claim. Tenant and source-resource joins must be part of the authorization-constrained query. Unknown scope, missing/deleted source resource, tenant mismatch, DB/authz error or unsupported channel fails closed and must not reveal Output existence.
+
+### 13.3 Discovery and read query boundary
+
+1. **Discover:** the database query first restricts source Goal-chats to OwnerScopes visible to the caller and Outputs eligible under the existing Public Output rule. Only then may it return minimum discovery fields (title, short summary, source Goal-chat/Subject and match evidence). Do not fetch full Output body for a “find/有没有” request.
+2. **Read:** a separate detail read re-evaluates the source OwnerScope authorization and Output eligibility before loading full content. A prior discover result or OutputReference is not a reusable authorization token.
+3. **Use/reference:** the current request's stated purpose scopes this read only after the same checks pass. It does not create a persistent grant or imply Explicit Adoption.
+4. **Failure:** no post-filter-only design; no global unscoped search followed by LLM filtering. If an authorization predicate cannot be applied in the query, return no discoverable result / deny the read.
+
+### 13.4 Public Output and maturity semantics
+
+The current HCI-01 baseline distinguishes Public Outputs from Private Cognition, but does not define an Output-level visibility field or a separate Output ACL. Draft/Confirmed describes Output maturity and must not be reused as a privacy flag. For Alpha, keep the existing semantic boundary: a retained Discussion Output is the shareable/public artifact; unretained Subject working cognition and private discussion context are not part of the cross-Subject/Goal-chat discovery corpus. Do not add a new visibility enum or per-Output permission model in this task. If product requirements later demand private retained Outputs, that is a new design decision, not an implicit interpretation of Draft.
+
+### 13.5 Evidence and remaining implementation proof
+
+Read-only source evidence at AI-PM observation commit `82529535f1356e0e9e5e7954f738a1336a89ca5c`:
+
+- `pm_application::product::product_profile` checks an active human member of `core.product.team_id`; `list_products` uses the same Team membership basis.
+- Product source comments explicitly state Product Owner/Member is not read ACL; Product membership is responsibility/lifecycle data.
+- `pm_application::authz::project_visibility_predicate` separates TrustedHuman Team-wide visibility from ExplicitGrant `core.project_member` visibility, with tenant pairing and deleted-project exclusion.
+- `CallerScope::from_auth_mode` derives scope from server-authenticated `auth_mode`; unknown/machine channels do not inherit human Team-wide access.
+
+This closes the architecture question without introducing a new authorization mechanism. The future implementation task must still prove query-level enforcement for both discovery and detail reads, including tenant isolation, deleted source resources, channel asymmetry, DB errors and non-disclosure. That is implementation validation, not an open design gap.
