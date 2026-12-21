@@ -8,8 +8,10 @@
 - Owner disposition: V0.2 **ACCEPTED WITH CONDITIONS** (2026-12-21)
 - Implementation repository: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
-- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); refresh exact HEAD before implementation.
+- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); current exact baseline is recorded in §8 below.
 - Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
+- Last Updated: `2026-12-21`
+- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e5e7954f738a1336a89ca5c`; no source commit yet.
 
 ## 1. Objective
 
