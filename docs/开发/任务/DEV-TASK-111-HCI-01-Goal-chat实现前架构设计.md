@@ -53,7 +53,7 @@
 - AC-111-01：明确 Goal-chat 作为 AI-PM 内部独立领域模块，不复用旧 ai_conversations 领域语义。
 - AC-111-02：所有关键领域对象的权威 owner、持久化职责及跨模块调用方向明确。
 - AC-111-03：Subject 历史可见性与 Output 可见性分离，服务端查询/上下文组装执行同一规则。
-- AC-111-04：跨 Goal-chat discover/read 必须通过权威授权；无法证明现有授权能力时明确标记阻塞，不虚构已有机制。
+- AC-111-04：跨 Goal-chat discover/read 必须通过权威授权；已完成 OwnerScope→Product/Project 权威可见性映射，查询级强制执行与安全测试列为实现验收要求。
 - AC-111-05：Candidate Handoff 只进入 AI-PM Candidate Intake；Receipt/CUT/Task 权威仍属于 AI-PM Core。
 - AC-111-06：实现顺序以最小垂直切片组织，未引入不必要服务、crate、框架或工作流。
 - AC-111-07：清楚列出物理 schema、索引、并发/事务细节等仍需实现设计确认的事项；本文不被误读为 schema/API freeze。
@@ -90,3 +90,26 @@
 - G-4 status: **Architecture decision CLOSED WITH IMPLEMENTATION PREFLIGHT**.
 - Remaining implementation preflight: claim-generation fencing, provider timeout vs lease/renewal, retry classification and uncertain post-call crash window, final append uniqueness/atomicity, cancellation fencing, and Goal-chat model role key.
 - Authorization remains bounded to read-only source inspection and dev-ai-om documentation. No AI-PM code/schema/API/test/runtime changes or implementation authorization.
+
+
+## 11. Overall architecture consistency review — 2026-12-21
+
+The architecture document was reconciled after the G-2 and G-4 follow-ups. Earlier open-status text in §§6, 9 and 12 is superseded by the final decisions in §§13 and 14; the current status is:
+
+| Gate | Architecture status | Remaining implementation proof |
+|---|---|---|
+| G-1 OwnerScope authorization | Mapping principles established; entry-by-entry review remains | Verify every Goal-chat read/write command/query against trusted principal and exact OwnerScope |
+| G-2 cross-Goal-chat Output discover/read | **Architecture mapping CLOSED** | Query-level authorization before discovery; detail re-check; tenant/deleted-resource/channel/error/non-disclosure tests |
+| G-3 physical persistence | **Not frozen by design** | Table/FK/tenant composite constraints/indexes/sequence and final-reply uniqueness in implementation design |
+| G-4 Execution runtime | **Architecture decision CLOSED: durable background Execution** | Claim-generation fencing; timeout/lease; retry/crash window; cancellation; model role key; dedicated off-by-default worker gate |
+| G-5 Output provenance | **Logical rule established; physical constraints open** | Same-GoalChat source binding and source visibility constraints; provenance preserved on edit |
+| G-6 Candidate Handoff | **Ownership and transaction boundary CLOSED** | Verify stable handoff identity, content binding, Receipt idempotency/conflict and atomic audit in implementation |
+
+Consistency conclusions:
+1. The Goal-chat domain owns discussion/Output/Execution state; Candidate Intake owns Receipt; AI-PM Core owns CUT and Task. No duplicate authority is introduced.
+2. Message visibility is Subject-fork based; Output visibility is a separate retained-artifact rule. Neither can be inferred from the other.
+3. API acceptance binds Message and Execution atomically; durable worker context is pinned to persisted source IDs; final reply and Completed are atomic and fenced.
+4. Handoff crosses application-module transaction boundaries through Candidate Intake and Receipt idempotency; no distributed/cross-domain transaction is required.
+5. Vertical-slice order remains: aggregate + persistence → Message/Subject → Execution → Workspace/Goal → Outputs → authorized cross-context discovery → Candidate Handoff. G-3 physical design must precede the relevant migrations; G-2 query enforcement precedes cross-context discovery; G-4 runtime preflight precedes Execution worker activation.
+
+This is a documentation consistency review, not an independent adversarial review or implementation acceptance. Task remains **In Progress — architecture candidate delivered; review/acceptance pending**. No AI-PM implementation is authorized.
