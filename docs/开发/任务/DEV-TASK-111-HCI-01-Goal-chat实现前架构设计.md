@@ -67,3 +67,11 @@
 | Date | From → To | Reason / evidence |
 |---|---|---|
 | 2026-12-21 | Proposed → In Progress | Owner “go”；开始 HCI-01 实现前架构设计；源码只读、文档范围。 |\n| 2026-12-21 | In Progress → In Progress | 追加核验 ai-pm-worker、ConversationReplyWorker、Team LLM 与 context 模块；确认旧 Conversation worker 不可直接复用，G-4 收窄为 Execution 模式选择；G-2 权威授权映射仍未证明。 |
+
+
+## 9. G-2 follow-up decision — 2026-12-21
+
+- **Architecture mapping: CLOSED.** Product OwnerScope maps to Product owning-Team active-human read access; Project OwnerScope maps to the existing Project visibility predicate. Product Owner/Member is not read ACL.
+- Discovery and detail reads must enforce source OwnerScope authorization and Public Output eligibility in the database query; detail reads re-check authorization. No LLM-side post-filter or persistent grant from OutputReference.
+- Public Output is the retained Output artifact boundary; unretained Subject working cognition/private discussion context is excluded. Draft/Confirmed remains maturity, not privacy. No new visibility enum or ACL.
+- Remaining implementation proof: query-level enforcement, tenant/deleted-resource/channel asymmetry, DB-error fail-closed and non-disclosure tests. This does not authorize implementation.
