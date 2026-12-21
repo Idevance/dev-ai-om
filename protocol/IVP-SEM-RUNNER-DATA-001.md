@@ -1,7 +1,7 @@
 # IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel (HTTP V1)
 
-- Status: **Draft** (HTTP long-poll transport ratified; SEM identity/data endpoints and D-1 delivery creation implemented on SEM main; both platform Runner data clients implemented 2026-12-21 — live bilateral conformance still pending, see §13/§14)
-- Version: `1.0.0-draft.4`
+- Status: **Approved** (v1.0.0, 2026-12-21: SEM endpoints + D-1 Existing/Verified; both platform clients implemented; core bilateral live conformance green, negatives by deterministic tests; production dispatch remains separately gated)
+- Version: `1.0.0 (Approved)`
 - Created / Updated: 2026-12-05 (SEM draft) / 2026-12-21 (consumer-evidence refresh)
 - Provider owner: SEM — `Idevance/sem`
 - Consumer owner(s): Windows Runner — `Idevance/window-runner`; Linux Runner — `Idevance/linux-runner`
@@ -326,7 +326,7 @@ Migration order (this document does not authorize production rollout): ① close
 | DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | closed 2026-12-21 (Owner ruling: freeze 45 s healthy band / 2× suspect/stale; 120 s resource freshness TTL as protocol constants — matches sem implementation and the 089b /runners mapping; no code change) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`); ruling recorded in this §14 row |
 | DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | closed 2026-12-21 (Owner ruling: confirm the implemented `sem-server admin runner revoke-session` shape) | draft §14.3; implemented and deployed as `sem-server admin runner revoke-session` |
 | DD-4 | Uncertain-execution reconciliation contract (operator procedure, slot release authority) | SEM owner | no (V1 explicitly excludes) | draft §14.4; out of V1 |
-| DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | yes (for Approved) | draft §14.6; both platform clients implemented 2026-12-21 (DEV-TASK-113: Windows `d7d159f`, Linux `feat/sem-data-channel` CI pending) — checklist execution (live bilateral run) outstanding |
+| DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | closed 2026-12-21 (Owner ruling: core bilateral live conformance PASS on both platforms per result/DEV-TASK-113/LIVE-CONFORMANCE-2026-12-21.md - I-1/I-7/I-10 + D-1/D-2/D-3/D-4; negative scenarios covered by deterministic tests; delivery-dependent scenarios deferred to D-1 platform integration) | draft §14.6; both platform clients implemented 2026-12-21 (DEV-TASK-113: Windows `d7d159f`, Linux `feat/sem-data-channel` CI pending) — checklist execution (live bilateral run) outstanding |
 | DD-6 | Error-code validator extension to this channel (mechanical cross-check) | SEM | no (debt) | draft §14.5 |
 | DD-7 | Post-V1 transport (WSS) evaluation trigger criteria | SEM owner | no | transport decision §6 |
 
@@ -338,6 +338,7 @@ Migration order (this document does not authorize production rollout): ① close
 | 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |
 | 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
 | 1.0.0-draft.4 | 2026-12-21 | Consumer-evidence refresh (DEV-TASK-113): both platform data-channel clients implemented (Windows resident loop `d7d159f`; Linux `feat/sem-data-channel` + daemon, CI pending); sections 12/13/14 evidence updated; broken change-history row repaired; wire-freeze gates DD-2/DD-3/DD-5 unchanged (live bilateral conformance + owner default freezes outstanding) | No semantic change | DEV-TASK-113 |
+| 1.0.0 | 2026-12-21 | **Approved**: all §14 gates closed (DD-2/DD-3 owner rulings + DD-5 core bilateral live PASS both platforms); negatives by deterministic tests; delivery scenarios deferred to D-1 platform integration; production dispatch separately gated | Wire frozen at schema_version 1 | Owner rulings 2026-12-21 |
 | 1.0.0-draft.4 (ruling errata, same day) | 2026-12-21 | §14 DD-2 CLOSED — Owner ruling freezes 45 s healthy band / 2× suspect-stale / 120 s resource TTL as protocol constants (matches implementation + /runners mapping); §14 DD-3 CLOSED — Owner confirms `sem-server admin runner revoke-session` shape; §13 defaults row → frozen. Remaining wire-freeze gate: DD-5 (live bilateral conformance) | No semantic change | Owner ruling 2026-12-21 (this session) |
 
 
