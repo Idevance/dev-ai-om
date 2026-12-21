@@ -1,8 +1,8 @@
 # IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel (HTTP V1)
 
-- Status: **Draft** (HTTP long-poll transport ratified; SEM identity/data endpoints and D-1 delivery creation are implemented on SEM main; Windows/Linux Runner clients remain Proposed — see §13/§14)
-- Version: `1.0.0-draft.3`
-- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-15 (central consolidation + transport ratification)
+- Status: **Draft** (HTTP long-poll transport ratified; SEM identity/data endpoints and D-1 delivery creation implemented on SEM main; both platform Runner data clients implemented 2026-12-21 — live bilateral conformance still pending, see §13/§14)
+- Version: `1.0.0-draft.4`
+- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-21 (consumer-evidence refresh)
 - Provider owner: SEM — `Idevance/sem`
 - Consumer owner(s): Windows Runner — `Idevance/window-runner`; Linux Runner — `Idevance/linux-runner`
 - Protocol type: API (command/observation channel with server-held long polling)
@@ -295,8 +295,8 @@ Runner-side loop (owner: Runner): `enrolled → authenticated → session active
 ## 12. Conformance and testing
 
 - Provider contract tests: `sem` `crates/sem-infrastructure/tests/runner_data_channel.rs` (+ live-socket variant) and `execution_api.rs` claim/release interplay; R2 hardening regressions (session revalidation, lock-order, keep-last-N race).
-- Consumer contract tests: none exist yet (both Runner data-channel clients are future work) — **required before Approved**.
-- Shared fixtures: central samples [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json) (this repo); SEM repo holds OpenAPI/JSON Schema + session-crypto vectors (`runner-data-session-crypto-v1.json` pattern).
+- Consumer contract tests (updated 2026-12-21, DEV-TASK-113): Windows client `window-runner` — data-channel client classes merged (PR #13, `0edb7bb`) plus resident data-channel loop with durable observation journal and release honoring (`feat/sem-resident-loop` `d7d159f`; 13 new deterministic loop/mapper/journal tests; full C# suite 268/268). Linux client `linux-runner` branch `feat/sem-data-channel` — wire/client/store/loop modules plus `smark-runner-daemon`, sharing the `runner-data-session-crypto-v1.json` vectors (PROVENANCE-recorded copy of the window-runner fixture); **Linux suite pending its CI run at archival time**. **A live bilateral green run against a real sem-server remains outstanding — required before Approved (DD-5).**
+- Shared fixtures: central samples [fixtures/runner-data-samples.json](fixtures/runner-data-samples.json) (this repo); SEM repo holds OpenAPI/JSON Schema + session-crypto vectors; `runner-data-session-crypto-v1.json` is now consumed by both runner repositories.
 - Required scenarios: the 18-scenario matrix in [SEM-RUNNER-CONFORMANCE-TESTS.md](SEM-RUNNER-CONFORMANCE-TESTS.md) (scenarios D-1…D-18 cover sessions, heartbeat bands, eligibility, duplicate claim, disconnect, restarts, duplicate receipts, version/type errors, auth failures, revocation, cross-platform compatibility, cancellation/release, timeout, result-retry recovery).
 - Reproducible environment: sem-server + PostgreSQL with `SEM_RUNNER_CHANNEL_MODE=internal-http` on loopback; Runners' conformance harnesses consume the same fixtures.
 
@@ -310,13 +310,13 @@ Runner-side loop (owner: Runner): `enrolled → authenticated → session active
 | Long-poll claim + binding + release handover | implemented | same | Existing/Verified (mechanics) |
 | Delivery creation (dispatch first mile) | implemented on SEM main via D-1 transactional outbox + allocator | platform-accepted execution → queued delivery: Computer selection, provisional epoch token, insert; binding remains at Runner claim | **Existing/Verified** (merged 2026-12-15; production rollout not authorized) |
 | Receipts/observations/fencing | implemented | same | Existing/Verified |
-| Runner clients (identity) | Linux identity-only unmerged candidate; Windows absent | mainline, conformed clients on both platforms | Proposed (Linux candidate requires re-review) |
-| Runner clients (data) | absent | sessions + heartbeat + resource + poll/receipt/observation | Proposed |
+| Runner clients (identity) | Linux merged to main (`ae3d478`); Windows merged (PR #13, `0edb7bb`) | mainline, conformed clients on both platforms | Implemented on both platforms; bilateral live green run pending (ID-1) |
+| Runner clients (data) | both implemented 2026-12-21: Windows resident loop (`feat/sem-resident-loop` `d7d159f`), Linux client + daemon (`feat/sem-data-channel`, CI pending) | sessions + heartbeat + resource + poll/receipt/observation | Implemented on both platforms; bilateral live conformance pending (DD-5) |
 | Log/stdout/progress channel | absent (by scope decision) | not part of V1; business outputs flow via MCP | Out of scope (change record required to add) |
 | Uncertain reconciliation | absent (by decision) | operator procedure; contract TBD | Proposed (future) |
 | TLS ingress | unverified `https` gate | trusted ingress before production enrollment | Proposed (owner-deferred) |
 
-Migration order (this document does not authorize production rollout): ① close remaining §14 owner items DD-2/DD-3 and consumer conformance gate DD-5 → ② review/implement both Runner identity clients → ③ implement both Runner data clients and conformance harnesses → ④ pass bilateral/cross-platform conformance using real D-1-created deliveries → ⑤ separately approve trusted TLS ingress/trust provisioning and production runtime configuration → ⑥ separately rehearse and authorize production migration/deployment → ⑦ promote protocol status only after evidence. D-1 delivery creation is already merged on SEM main; it does not by itself make production dispatch deployable.
+Migration order (this document does not authorize production rollout): ① close remaining §14 owner items DD-2/DD-3 and consumer conformance gate DD-5 → ② implemented both Runner identity clients (Linux `ae3d478`; Windows PR #13 `0edb7bb`) → ③ implemented both Runner data clients (2026-12-21 DEV-TASK-113: Windows `d7d159f`; Linux `feat/sem-data-channel` CI pending) → ④ pass bilateral/cross-platform conformance using real D-1-created deliveries (next step) → ⑤ separately approve trusted TLS ingress/trust provisioning and production runtime configuration → ⑥ separately rehearse and authorize production migration/deployment → ⑦ promote protocol status only after evidence. D-1 delivery creation is already merged on SEM main; it does not by itself make production dispatch deployable.
 
 ## 14. Open questions and decisions
 
@@ -326,7 +326,7 @@ Migration order (this document does not authorize production rollout): ① close
 | DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | yes (wire-freeze) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`) |
 | DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | yes (wire-freeze) | draft §14.3; implemented as `sem-server admin runner revoke-session` |
 | DD-4 | Uncertain-execution reconciliation contract (operator procedure, slot release authority) | SEM owner | no (V1 explicitly excludes) | draft §14.4; out of V1 |
-| DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | yes (for Approved) | draft §14.6 |
+| DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | yes (for Approved) | draft §14.6; both platform clients implemented 2026-12-21 (DEV-TASK-113: Windows `d7d159f`, Linux `feat/sem-data-channel` CI pending) — checklist execution (live bilateral run) outstanding |
 | DD-6 | Error-code validator extension to this channel (mechanical cross-check) | SEM | no (debt) | draft §14.5 |
 | DD-7 | Post-V1 transport (WSS) evaluation trigger criteria | SEM owner | no | transport decision §6 |
 
@@ -335,7 +335,9 @@ Migration order (this document does not authorize production rollout): ① close
 | Version | Date | Change | Compatibility | Approver/evidence |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-15 | Initial central record: conflict documented, no transport chosen | Not active | registry history |
-| 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |\n| 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
+| 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |
+| 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
+| 1.0.0-draft.4 | 2026-12-21 | Consumer-evidence refresh (DEV-TASK-113): both platform data-channel clients implemented (Windows resident loop `d7d159f`; Linux `feat/sem-data-channel` + daemon, CI pending); sections 12/13/14 evidence updated; broken change-history row repaired; wire-freeze gates DD-2/DD-3/DD-5 unchanged (live bilateral conformance + owner default freezes outstanding) | No semantic change | DEV-TASK-113 |
 
 
 ## 15. Owner-directed multi-execution admission amendment — Draft / provider ratification pending (2026-12-16)
