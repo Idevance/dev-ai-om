@@ -1,14 +1,14 @@
-# DEV-TASK-111 — 开发环境入口收敛：Runners 单入口（设备/执行器退役）
+# DEV-TASK-112 — 开发环境入口收敛：Runners 单入口（设备/执行器退役）
 
-- Task ID: `DEV-TASK-111`
+- Task ID: `DEV-TASK-112`
 - Goal: —（前端 IA 收敛；Owner 2026-12-21 SEM 运维台验收轮延伸裁决）
 - Type: `IMPLEMENTATION + VALIDATION`（前端）
-- Status: **In Progress**（Owner 同消息激活）
+- Status: **In Review**（实施交付于分支，待 Owner 合并指令）
 - Authorization: Owner 2026-12-21「要用 Runners。这样比较容易了解。……先同步然后开始实施」——方向裁决（三入口收敛到 Runners）+ 实施指令（083/089/090/105 先例：控制会话直接执行）
 - Last Updated: `2026-12-21`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: 分支 `feat/devenv-runners-consolidation`（实施后补 SHA）
-- Result Directory: `result/DEV-TASK-111/` — 走查证据产生时创建
+- Execution Links: [ai-pm-frontend feat/devenv-runners-consolidation @ `bd8f6a7`](https://github.com/Idevance/ai-pm-frontend/tree/feat/devenv-runners-consolidation)（12 文件 +52/−899；基线 main `7592869`）
+- Result Directory: `result/DEV-TASK-112/` — 走查证据产生时创建
 - Related: TB-015（Runners 详情路由已在位，同规则）；DEV-TASK-091/092（SEM 运维台=SEM 域，本任务不触及）；NAV-0303（执行器占位禁令）
 - Source baseline: `Idevance/ai-pm-frontend` `origin/main` `7592869`（2026-12-21 实核，含 105 详情路由）
 
@@ -40,7 +40,7 @@
 
 1. 菜单/路由收敛实现 + 退役清理 + i18n 同步（含测试）。
 2. 门禁证据；base..HEAD diff 清单。
-3. 本地 fixture 浏览器走查（菜单渲染 / 旧路径重定向 / Runners→详情 / 登记向导），证据归档 `result/DEV-TASK-111/`。
+3. 本地 fixture 浏览器走查（菜单渲染 / 旧路径重定向 / Runners→详情 / 登记向导），证据归档 `result/DEV-TASK-112/`。
 
 ## 6. Verification baseline
 
@@ -51,11 +51,11 @@
 
 ## 7. Acceptance criteria
 
-- [ ] A1 菜单：环境组单条目 Runners；无设备/执行器子项；SideNav 渲染与激活态正确。
-- [ ] A2 路由：runners(+/:deviceId) 原样；devenv 全部旧路径兼容重定向；BootstrapView/Executors 占位路由退役。
-- [ ] A3 能力不丢失：列表/登记（registerDevice 向导）/生命周期操作三面可达；无功能净损失。
-- [ ] A4 测试与门禁全绿（更新后 vitest 全量 / eslint / vue-tsc / build / 隔离 LF prettier）；diff 无无关混入。
-- [ ] A5 浏览器走查 + 证据归档 `result/DEV-TASK-111/`。
+- [x] A1 菜单：环境组单条目 Runners；无设备/执行器子项；SideNav 渲染与激活态正确。——单元测试 + 浏览器 DOM 快照（环境组仅 Runners 链接）
+- [x] A2 路由：runners(+/:deviceId) 原样；devenv 全部旧路径兼容重定向；BootstrapView/Executors 占位路由退役。——测试 + 浏览器（devenv/devices → /project/settings/runners 实跳）
+- [x] A3 能力不丢失：列表/登记（registerDevice 向导）/生命周期操作三面可达；无功能净损失。——浏览器走查：设备卡→详情（绑定/凭据区在位）、添加设备→三步向导打开
+- [x] A4 测试与门禁全绿：vitest 全量 **1624/1624**（−3 = BootstrapView 测试退役）/ eslint 0 警告 / vue-tsc / build / check:i18n / 隔离 LF prettier（8 变更文件）；diff 恰 12 文件无无关混入。
+- [x] A5 浏览器走查 + 证据归档 `result/DEV-TASK-112/`（本地 pm-api devices/projects fixture，未入仓）。
 
 ## 8. Dependencies and risks
 
@@ -74,7 +74,10 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-21 | 控制会话 | 契约登记 + Owner 同消息激活（Proposed → In Progress） | 本文件；dev-ai-om main 提交 |
+| 2026-12-21 | 控制会话 | 实施 + 门禁 + A5 走查 → 分支推送 | ai-pm-frontend `feat/devenv-runners-consolidation` @ `bd8f6a7`（origin） |
 
 ## 11. Status log
 
 - 2026-12-21: Created as **Proposed**，Owner 同消息裁决「要用 Runners（命名更易理解）」+「先同步然后开始实施」→ 激活为 **In Progress**。两仓已先同步（dev-ai-om `7c036b2a`；ai-pm-frontend main == origin/main `7592869`，即 sess_72d18c2a 会话的 105 合并/部署/清理后状态）。
+- 2026-12-21: **交付（Proposed → In Progress → In Review）**——分支 `feat/devenv-runners-consolidation` @ `bd8f6a7` 推 origin（12 文件 +52/−899：菜单/路由收敛、BootstrapView+测试+`s01.devenv.*` i18n 退役、4 个测试文件同步）。门禁：eslint 0 警告 / vitest 全量 **1624/1624** / vue-tsc / build / check:i18n / 隔离 LF prettier 全绿；diff 恰 12 文件。A5 本地 fixture 浏览器走查（pm-api devices+projects mock，未入仓）：devenv/devices 旧路径实跳重定向 → Runners 页（设备卡/指标/筛选）→ 卡片进详情（绑定/凭据区）→ 添加设备三步向导打开；菜单环境组仅 Runners 单链接；截图 3 张归档 `result/DEV-TASK-112/`。**待 Owner 合并指令**（合并后随下一轮 alpha 管道镜像上线）。
+- 2026-12-21: **任务号重编**——共享检出并发会话已占用 DEV-TASK-111（HCI-01 Goal-chat 实现前架构设计，主线在册），与本任务同号冲突；实现分支/提交不受影响（`bd8f6a7`），本契约与证据归档重编号为 **DEV-TASK-112**（走查截图曾误写入对方 result 目录，已移出，对方文件未动）。
