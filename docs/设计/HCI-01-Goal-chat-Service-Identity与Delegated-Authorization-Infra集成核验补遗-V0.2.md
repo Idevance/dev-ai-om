@@ -38,7 +38,7 @@ Goal-chat service owner
                                 └─ durable Candidate Handoff receipt
 ```
 
-- Goal-chat 必须是独立 service owner，不得复用 AI-PM 的 `pm-api` owner 或 bootstrap credential。
+- Goal-chat 必须是独立 service owner，不得复用 AI-PM 当前部署所配置的 owner 或 bootstrap credential。AI-PM 源码默认 owner 为 `pm-api`，但支持 `SERVICE_BOOTSTRAP_OWNER` 覆盖；Infra 集成指南部署示例使用 `ai-pm`，实际部署 owner 未在本次只读审计中核验。
 - 平台管理员必须为精确 Goal-chat owner 配置 `goal-chat → ai-pm` audience grant；本次未检查部署数据，不能声称该 grant 已配置。
 - Goal-chat 使用既有 LMMS service-JWT 能力；物理阶段再确定调用端具体 crate/API，不自建第二套 issuer/token 系统。
 - Service-JWT 只证明 workload caller；它不代表 human consent，也不替代 AI-PM 的 one-time delegated grant。
