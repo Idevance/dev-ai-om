@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-102`
 - Goal: HCI-01 Goal-chat 1.0 Alpha
 - Type: **DISCOVERY + ANALYSIS + DESIGN + DOCUMENTATION**
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions**
 - Authorization: **Authorized** — Owner 已授权持续推进设计/文档工作；本次明确指令 “go”，范围仅限进程内 Candidate Intake 物理契约设计与相关文档修订
 - Last Updated: 2026-12-21
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
@@ -59,14 +59,14 @@ Define the smallest safe in-process application contract for Goal-chat → AI-PM
 
 ## 7. Acceptance criteria
 
-- [ ] A minimal in-process module/application interface and trusted human-context path are specified.
-- [ ] Explicit consent, OwnerScope eligibility and tenant/scope/operation binding are specified.
-- [ ] Durable receipt and candidate package persistence are atomic; success is returned only after commit.
-- [ ] Idempotency, replay, concurrent duplicate and changed-payload behavior are specified.
-- [ ] Audit evidence and failure/retry semantics are specified.
-- [ ] CUT and Task authority remain exclusively with AI-PM.
-- [ ] Protocol Draft 0.2.5 and design evidence are consistent with DEV-TASK-101.
-- [ ] No implementation, test, schema, runtime, PR, merge, release or deployment action is performed.
+- [x] A minimal in-process module/application interface and trusted human-context path are specified.
+- [x] Explicit consent, OwnerScope eligibility and tenant/scope/operation binding are specified.
+- [x] Durable receipt and candidate package persistence are atomic; success is returned only after commit.
+- [x] Idempotency, replay, concurrent duplicate and changed-payload behavior are specified.
+- [x] Audit evidence and failure/retry semantics are specified.
+- [x] CUT and Task authority remain exclusively with AI-PM.
+- [x] Protocol Draft 0.2.5 and design evidence are consistent with DEV-TASK-101.
+- [x] No implementation, test, schema, runtime, PR, merge, release or deployment action is performed.
 
 ## 8. Dependencies and risks
 
@@ -89,7 +89,17 @@ Define the smallest safe in-process application contract for Goal-chat → AI-PM
 ## 11. Status log
 
 - 2026-12-21: Created as **In Progress / Authorized** under the Owner's standing design/documentation authorization and explicit “go”. Scope excludes implementation and deployment.
+- 2026-12-21: **In Progress → Completed**; design candidate reviewed and AI-approved with conditions. No independent reviewer review was performed; implementation remains unauthorized.
 
-## 12. Completion / closure
+## 12. Design review and completion
 
-Completion requires all acceptance criteria and a recorded design review outcome. Design completion does not authorize implementation.
+**Review outcome: AI-approved with conditions; consistency PASS WITH CONDITIONS.** The design record, protocol Draft 0.2.5 and HCI-01 baseline were read back from GitHub and checked for the same in-process boundary, trusted human context, OwnerScope authorization, atomic durable receipt, idempotency, audit and CUT/Task authority separation. This is a coordinating design review in the same control conversation, not an independent reviewer review.
+
+Conditions retained:
+
+1. Product-scoped authorization remains fail-closed until Product identity/owning-Team eligibility is proven.
+2. UI/source semantic correspondence is not proven by fingerprint; the SEL-01 trust boundary remains.
+3. Exact schema types/indexes, canonical serialization/fingerprint algorithm, error envelope, retention and transaction isolation remain implementation-level decisions requiring source-aware evidence.
+4. Implementation, tests, API/schema/migrations, PR/merge/release/deployment remain separately unauthorized.
+
+**Completed · AI-approved with conditions.** Design completion does not authorize implementation.
