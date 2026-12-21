@@ -1,9 +1,9 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.5 — in-process application contract candidate; explicit human consent retained; not activated, not implementation-ready**
-- 版本：`0.2.5`
+- 状态：**Draft 0.2.6 — source-audited in-process application contract; Project and Product owning-Team authorization evidenced; not activated, not implementation-ready**
+- 版本：`0.2.6`
 - 创建/更新日期：`2026-12-21`
-- Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约候选见 §20（DEV-TASK-102）。
+- Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约见 §20（DEV-TASK-102），实现前源码核验见 §21（DEV-TASK-103）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
 - 消费方负责人：Goal-chat（AI-PM System 内部独立领域模块）
 - 协议类型：API
@@ -35,8 +35,8 @@
 - AI-PM 必须认证调用方并独立授权本次交接；请求正文中的 OwnerScope、Goal-chat ID 或 Project/Product ID 不能自证权限。
 - Goal-chat 的用户成果选择只授权提交这些候选材料，不等于用户确认任何正式 CUT。
 - 来源引用是追溯信息，不自动授予 AI-PM 读取 Goal-chat 原始消息、附件、其他 Subject 或外部 Repository 的权限。
-- Product-scoped 身份和授权接口尚未证明可用。该路径在身份/授权契约未就绪前必须 fail closed。
-- Goal-chat runtime 必须作为独立 workload principal 认证；用户授权通过 human-authenticated session 直接向 AI-PM 发起。推荐的 LMMS service JWT 复用仍需 issuer、dedicated client registration、AI-PM audience、rotation 与安全凭据交付证据；不得直接复用 human JWT、个人 CPK 或 Team CPK。一次性 handoff-bound grant 的语义见 §16。
+- Product-scoped identity and owning-Team authorization are evidenced in AI-PM `pm-application::product::product_profile`; current Alpha uses the same TrustedHuman + active human owning-Team membership rule as Project scope. Product Member Owner is not the authorization source. See §21 / DEV-TASK-103.
+- Historical note: independent Goal-chat workload identity, service-JWT and opaque grant language in this earlier section is superseded for Alpha by DEV-TASK-101 and §20. Goal-chat is an in-process AI-PM domain module; explicit human consent and AI-PM-side authorization remain required.
 
 ## 3. 交互生命周期
 
@@ -463,7 +463,7 @@ CandidateIntake.submit(
 ### 20.3 OwnerScope authorization
 
 - Project scope：AI-PM 在当前 tenant 下验证目标 Project 可见、未删除，并验证 delegating human 对该 Project owning Team 的有效 human membership；如 Owner-only 操作策略适用，按 owning-Team Owner 规则执行。Project Member Owner 责任行不能单独授予 owning-Team authority。
-- Product scope：继续 fail closed，直到稳定 Product identity、owning Team 关系和可信 human membership 查询均被源码证明并另行接受。不得从关联 Project 推导 Product 权限。
+- Product scope：AI-PM 已有稳定 `core.product.id`、`team_id`、`tenant_id` 和 owning-Team active human membership 查询（`product::product_profile`）。必须先通过 trusted human decision gate，再按 exact Product identity 校验其 owning-Team membership；不得以 `product_member.role='owner'` 替代 Team membership，也不得从关联 Project 推导 Product 权限。Product receipt audit 使用 `governance.tenant_audit_log`，不使用 Project audit helper。见 §21。
 - OwnerScope kind 与 identity 必须精确匹配；Project 与 Product 不互换；跨 tenant、身份或资格无法验证时拒绝。
 
 ### 20.4 Submit command 与 fingerprint
@@ -520,14 +520,74 @@ Receipt 只表示 AI-PM 已 durable accept candidate package；不表示 CUT dra
 
 ### 20.8 错误与恢复
 
-未认证、非 human、非 interactive、inactive principal、OwnerScope 不匹配、资格无法验证、跨 tenant 或 Product 能力未证明均 fail closed。相同 handoff_id 不同内容或绑定冲突时拒绝且不覆盖。事务失败不得返回成功；结果未知通过相同 handoff_id/内容重试恢复。
+未认证、非 human、非 interactive、inactive principal、OwnerScope 不匹配、资格无法验证或跨 tenant 均 fail closed。Project 与 Product 均要求 owning-Team active human membership；Product 规则见 §20.3 / §21。相同 handoff_id 不同内容或绑定冲突时拒绝且不覆盖。事务失败不得返回成功；结果未知通过相同 handoff_id/内容重试恢复。
 
 精确错误码、response envelope、列类型/索引、retention、canonical serialization、fingerprint algorithm、retry backoff 和 isolation level 留待 implementation design 基于当时源码确定，不在此猜测。
 
 ### 20.9 设计状态与授权
 
-本节是 DEV-TASK-102 的设计候选，已在同一设计控制会话内完成一致性审查，结论 **AI-approved with conditions / PASS WITH CONDITIONS**；不是独立 reviewer review，也不是 wire/schema freeze 或 implementation-ready。条件包括 Product-scoped authorization fail-closed、selection UI/source semantic trust boundary、实现级 schema/fingerprint/retention/error/transaction 绑定仍需源码依据。它不授权代码、API/DTO、数据库/schema/migration、测试、PR、merge、release 或 deployment。实现必须另有明确授权。
+本节是 DEV-TASK-102 的设计候选，已在同一设计控制会话内完成一致性审查，结论 **AI-approved with conditions / PASS WITH CONDITIONS**；不是独立 reviewer review，也不是 wire/schema freeze 或 implementation-ready。条件包括 selection UI/source semantic trust boundary、实现级 schema/fingerprint/retention/error/transaction 绑定仍需源码依据；Project/Product 审计管线不同，均须在实现中证明与 receipt/package 的事务原子性。它不授权代码、API/DTO、数据库/schema/migration、测试、PR、merge、release 或 deployment。实现必须另有明确授权。
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.2.5 | 2026-12-21 | DEV-TASK-102: replaces Alpha service-workload/opaque-grant assumptions with a minimal in-process application interface; defines trusted human context, explicit consent, OwnerScope checks, durable atomic receipt, fingerprint, idempotency and audit | 语义/物理边界候选；不冻结 wire/schema；未启用、未 implementation-ready | Owner-authorized design/documentation work; DEV-TASK-101 and DEV-TASK-102 |
+| 0.2.6 | 2026-12-21 | DEV-TASK-103 source audit: verifies existing human decision gate, Project and Product owning-Team active-human authorization, pm-application module patterns, transaction/idempotency and distinct Project/Product audit pipelines; removes unsupported Product-authorization blocker | Source-audited application contract; no wire/schema freeze; not activated or implementation-ready | DEV-TASK-103; read-only AI-PM master source evidence in `result/DEV-TASK-103/` |
+
+
+## 21. 实现前置条件源码核验（DEV-TASK-103）
+
+本节记录 2026-12-21 对 AI-PM `master` 的只读源码核验。它补充并在 Product 授权能力问题上更新 DEV-TASK-102 的条件；不改变 Goal-chat 内部模块部署边界，不授权实现。
+
+### 21.1 可信人类调用上下文
+
+- `AuthedPrincipal` 和 `HumanActor` 均不是独立的“交互人类授权凭证”：二者不包含 principal kind；个人 CPK 也能产生相同主体类型，但其 `auth_mode=client_credential`。
+- 复用 `apps/pm-api/src/support.rs::require_human_decision_context`：只允许 `interactive` / `off`，并查 `core.principal.kind='human'`；inactive principal 由既有 `require_active` gate 拦截；off 只允许显式 dev/test 环境。
+- 认证适配层通过该 gate 后，才可显式构造/传递受控 actor/context。普通请求 DTO、UI 或 LLM 不得自报 principal、tenant、auth_mode、kind 或授权结果。
+- Candidate Intake application service 仍需独立校验精确 OwnerScope；human gate 不替代资源授权。
+
+### 21.2 Project / Product OwnerScope
+
+两类资源均已有权威 identity 与 owning-Team active human membership 规则：
+
+| Scope | 权威身份与关系 | 资格检查 |
+|---|---|---|
+| Project | `core.project.id`, `team_id`, `tenant_id`, status | 同租户、未删除；`core.team_member` + `core.principal.kind='human'` + `is_active` |
+| Product | `core.product.id`, `team_id`, `tenant_id`, status | exact Product；`CallerScope::TrustedHuman`；owning-Team active human membership |
+
+Product 读取的源码样板是 `pm-application::product::product_profile`。Project Member / Product Member Owner 角色是责任记录，不是 owning-Team authorization source。机器/委托通道 `ExplicitGrant` 不得获得 Team-wide Project/Product 可见性。
+
+因此，DEV-TASK-102 原先“Product identity / authorization 未证明”的条件已由 DEV-TASK-103 源码证据解除。Product scope 不再因为缺少独立 Product Member ACL 而 fail closed；它仍须经过统一 human gate 和 exact owning-Team membership check。
+
+### 21.3 Application module 与 audit
+
+- 推荐实现位置：`pm-application::candidate_intake`，沿用现有领域模块组织；不新增 crate，不引入通用 repository abstraction。
+- Project receipt audit 走 `governance.audit_log` / `pm_write::append_audit`。
+- Product receipt audit 走 `governance.tenant_audit_log` / Product module audit helper。
+- 不得为 Product 伪造 Project anchor，也不得把 Project audit helper 用于 Product。
+- Candidate package + receipt + scope-appropriate audit 必须在同一数据库事务中提交。现有 `interaction::report_interaction` 可参考其 transaction/idempotency/replay-audit pattern。
+- 未发现既有 Candidate Intake package/receipt 实现；持久化和幂等仍是新能力。Acceptance 本身不需要 Outbox。
+
+### 21.4 推荐最小调用形态（逻辑示意）
+
+```text
+authenticated AI-PM request
+  → require_human_decision_context
+  → controlled Goal-chat / AI-PM composition adapter
+  → pm-application::candidate_intake
+      → exact Project/Product + active human owning-Team membership check
+      → canonical package fingerprint
+      → package + receipt + scope-appropriate audit in one transaction
+      → idempotent receipt result
+```
+
+这是职责顺序示意，不是冻结 Rust API 或 schema。Goal-chat 继续是 AI-PM 内部领域模块；无 public endpoint、service-JWT、grant store、new crate 或 generic workflow。
+
+### 21.5 尚存实现门槛
+
+1. trusted actor/context 的构造路径必须由受控认证适配层掌握，不能依赖可由任意模块或 payload 伪造的公开字段。
+2. Project / Product 两条 audit pipeline 均须证明与 package/receipt 的事务原子性。
+3. receipt schema、唯一索引、fingerprint canonicalization、retention、错误 envelope、并发/事务测试仍需实现级设计。
+4. SEL-01 trust boundary 不变：fingerprint 不证明 UI selection 与来源语义忠实。
+5. 本节不是实现授权；代码、测试、API/DTO、schema/migration、PR/merge/release/deployment 仍需单独授权。
+
+源码文件 blob SHA 与详细发现见 `result/DEV-TASK-103/Candidate-Intake实现前置条件源码核验-2026-12-21.md`。
