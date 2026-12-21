@@ -13,7 +13,7 @@
 ## 详细协议记录
 
 - [CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM 将不可变且经用户确认的认知更新工作项分派给 KB、PC 和 ProjC，涵盖服务生成的请求 UUID、持久化 ACK、幂等回调和由服务发起的任务。KB 不增加第二个人工通用确认门禁；PC/ProjC 保留各自受保护的领域决策。行为基线已由负责人确认；传输绑定仍为 TBD。
-- [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.2（DEV-TASK-097/098/099）；Owner 已接受语义基线（附条件）；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份技术证据、Product 授权、TTL/撤销线性化与物理契约仍未完成；未启用、未 implementation-ready。
+- [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.3（DEV-TASK-097/098/099/100），已澄清 LMMS service identity 接入路径；未启用、未 implementation-ready；Owner 已接受语义基线（附条件）；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份技术证据、Product 授权、TTL/撤销线性化与物理契约仍未完成；未启用、未 implementation-ready。
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM 后端 HTTP API 与前端消费者清单。
 - [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) — AI-PM ↔ SEM 执行消息契约。
