@@ -127,6 +127,15 @@ Create body contains the selected Goal/Output/Message references and requested h
 
 All DTOs use snake_case JSON field names and UUID strings.
 
+Enum values are fixed to the HCI-01 Alpha baseline:
+- Goal-chat status: `active | completed | cancelled`.
+- Goal status: `pending | confirmed`.
+- Subject status: `active | inactive`.
+- Message speaker/kind pairs: `user/user` or `assistant/team_reply` only. Lifecycle/audit events are not chat Messages.
+- Execution status: `queued | running | completed | failed | cancelled`.
+- Output maturity: `draft | confirmed`.
+- Handoff sender state: `prepared | submitted`; submitted does not mean a receiver Receipt exists.
+
 - GoalChat: `id, owner_scope{kind,id}, status, current_subject_id, revision, created_at, updated_at`.
 - Goal: `id, title, description, background, expected_outcome, status, revision, created_at, updated_at`.
 - Subject: `id, parent_subject_id, fork_message_id, title, description, status, created_at`.
