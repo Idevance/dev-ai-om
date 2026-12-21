@@ -199,3 +199,52 @@ Read-only source evidence at AI-PM observation commit `82529535f1356e0e9e5e7954f
 - `CallerScope::from_auth_mode` derives scope from server-authenticated `auth_mode`; unknown/machine channels do not inherit human Team-wide access.
 
 This closes the architecture question without introducing a new authorization mechanism. The future implementation task must still prove query-level enforcement for both discovery and detail reads, including tenant isolation, deleted source resources, channel asymmetry, DB errors and non-disclosure. That is implementation validation, not an open design gap.
+
+
+## 14. G-4 Execution mode decision — durable background for Alpha (design recommendation)
+
+### 14.1 Decision
+
+**Recommend durable background Execution for HCI-01 Alpha**, hosted by a Goal-chat-specific worker loop inside the existing `ai-pm-worker` process. Do not create a new worker binary, generic job framework, message broker or separate service.
+
+The deciding requirement is not merely switching the visible Subject. A request-bound handler can preserve the accepted Message's source Subject if it captures immutable IDs before model invocation. However, it remains coupled to the HTTP request lifetime: browser navigation/refresh, network loss, API process restart or an upstream request deadline can interrupt the work before a durable final reply is committed. Durable Execution lets the user switch Subject or leave the page while the accepted execution continues and can be queried later.
+
+### 14.2 Minimal shape
+
+1. The API command validates the caller and current GoalChat/Subject, then atomically appends the user Message and creates one queued Execution bound to `GoalChatId + MainConversationId + SourceSubjectId + SourceMessageId`.
+2. The command returns the accepted Execution identity; it does not wait for the model.
+3. A Goal-chat-specific loop in existing `ai-pm-worker` claims queued/expired Executions using a short atomic database claim (concurrent workers must not claim the same Execution).
+4. The worker loads context using the persisted SourceSubject and SourceMessage boundary only. It never reads a mutable UI CurrentSubject value.
+5. Model provider resolution uses the existing Team LLM catalog/resolution path for the GoalChat OwnerScope's applicable project/tenant context. Persist the resolved model/provider identity and the actual Context Manifest for the call.
+6. On success, one transaction appends the final team reply and marks Execution Completed. On failure, record a bounded failure state/reason; retry policy must distinguish safe pre-call failures from uncertain post-call outcomes.
+7. Every terminal write is fenced by Execution identity/state and claim generation (or equivalent lease token). Completed/Cancelled Executions reject late worker writes.
+
+### 14.3 Reuse boundaries
+
+Source evidence at AI-PM observation commit `82529535f1356e0e9e5e7954f738a1336a89ca5c`:
+
+- `apps/ai-pm-worker/src/main.rs` (blob `dddde6f067455766bbc69ca8d871ad19ea56afa7`) already hosts independent loops; a Goal-chat loop can be composed there without a new binary.
+- `crates/pm-infrastructure/src/job_queue.rs` (blob `47760472c8bb79c12aac1dd76b0cc95aea25d4bf`) demonstrates atomic claim with `FOR UPDATE SKIP LOCKED`, lease expiry/reclaim, completion and exponential backoff. This is a pattern reference, not a mandate to put Goal-chat work into `integration.job` or reuse its project-AI gating.
+- `crates/pm-ai/src/conversation_reply.rs` (blob `f4267e77add883c32eeb1aeff58cd514d2700700`) is not reusable as the Goal-chat worker: it scans legacy conversation messages, uses in-memory cooldowns, and its append semantics are tied to `ai_conversations`.
+- `crates/pm-ai/src/conversation_model.rs` (blob `287a0883782008d779b587594aaee370ec72276c`) provides an OpenAI-compatible request adapter with provider-configured timeout and one retry for timeout/5xx. It can inform transport-level implementation, but it is not the Goal-chat orchestration contract.
+- `crates/pm-application/src/team_llm_catalog.rs` (blob `c4b53e600d7e90358e5c6a8a53593d991af4d69f`) provides strict model resolution through Project override → Team role policy → Team general, with explicit configuration failure and no silent fallback. Goal-chat must define its role key and project/tenant context; it must not assume the existing analysis role is the team-orchestration role.
+
+### 14.4 Alpha limits and implementation preflight
+
+Keep this deliberately small:
+
+- Use the Goal-chat Execution record itself as the durable work item; do not add a second generic job entity.
+- One worker loop and one claim/reclaim path; no separate queue service, outbox or event bus.
+- No parallel fan-out of multiple agents in Alpha. One accepted user Message creates one Execution.
+- A worker restart may reclaim an expired lease, but model-call uncertainty must not create duplicate final replies. The final append + Completed transition must be atomic and uniquely constrained.
+- Persist enough attempt/provider/model/latency/failure metadata to diagnose execution; do not introduce a generic observability subsystem.
+- Provider timeout must be bounded against the lease strategy. If model timeout can exceed the lease, either renew the lease while working or choose a safe lease bound; do not allow a second worker to run the same live call.
+- Cancellation semantics must be explicit: cancellation fences final writes, while provider cancellation/billing may not be guaranteed once the remote call has started.
+
+The implementation task must still confirm the actual provider timeout bounds, transaction/claim SQL, lease renewal or maximum lease, retry classification, duplicate-call handling after a crash between provider success and database commit, and the exact Goal-chat model role policy. These are implementation preflight details, not reasons to add generic infrastructure now.
+
+### 14.5 G-4 disposition
+
+**G-4 architecture decision: CLOSED WITH IMPLEMENTATION PREFLIGHT.** Existing worker host and model-resolution/HTTP adapter patterns are sufficient to support the recommended shape, but none of the legacy Conversation worker's domain logic is reused. The durable queue/claim/fencing implementation remains to be designed and validated in a separately authorized implementation task.
+
+This recommendation does not authorize source changes, migrations, API implementation, tests, PRs, merges or deployment.
