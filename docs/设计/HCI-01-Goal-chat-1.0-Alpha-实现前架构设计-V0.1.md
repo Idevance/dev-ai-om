@@ -1,0 +1,149 @@
+# HCI-01 Goal-chat 1.0 Alpha 实现前架构设计 V0.1
+
+- 日期：2026-12-21
+- 状态：**DESIGN CANDIDATE — NOT IMPLEMENTATION AUTHORIZATION**
+- Task：DEV-TASK-111
+- 源码观察基线：`Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`
+- 适用：HCI-01 Goal-chat 1.0 Alpha
+
+## 1. 结论
+
+Goal-chat 应实现为 AI-PM 进程内的独立领域模块，位于现有 Rust workspace 的应用架构内。Alpha 不需要新微服务、新 crate，也不需要通用 Repository / Workflow 框架。
+
+建议采用以下边界：
+
+- **Goal-chat domain/application**：拥有 Goal-chat、MainConversation、Message、Subject、Goal、Execution、Context Manifest、Discussion Output 及其来源/引用关系。
+- **AI-PM Core**：继续拥有正式 CUT、CUT 生命周期与确认、冻结、分发、Task 创建和调度。
+- **Candidate Intake**：作为 AI-PM Core 内部窄应用模块，接收 Goal-chat 已获用户授权的候选材料，持久化不可变 Receipt；不把候选材料直接变成 CUT。
+- **pm-api / composition adapter**：负责现有身份认证、请求入口、应用模块装配和错误映射；不得把 handler 变成领域逻辑容器。
+
+Goal-chat 独立建模，不采用现有 `ai_conversations` 的领域或运行时语义。旧模块可作为代码组织/SQLx 使用方式的参考，但不能继承其属主隔离、线程级 ContextAnchor、消息角色或生命周期假设。
+
+## 2. 源码事实与可复用边界
+
+在观察提交 `82529535f1356e0e9e5e7954f738a1336a89ca5c` 中核验：
+
+- 根 `Cargo.toml` 是 Rust workspace，members 为 `crates/*` 与 `apps/*`；SQLx/PostgreSQL、Tokio、Axum、Serde、UUID 等已经是工作区技术基础。
+- `crates/pm-application/src/lib.rs` 暴露多个领域应用模块，包括 `ai_conversations`、`discovery`、`interaction`、`product`、`project_member` 等；当前模式允许在 `pm-application` 内增加聚焦领域模块。
+- `pm-application::product` 直接使用 SQLx transaction，并在同一事务内写 Product 数据和 tenant audit；应用层直接使用 SQLx 是现有模式，不要求为 Goal-chat 引入统一 Repository abstraction。
+- `apps/pm-api/src/support.rs` 提供 `require_human_decision_context`；其约束包含 interactive/off 通道和数据库核验的 human principal。该门不是一般读取授权，也不能替代具体 OwnerScope 业务资格验证。
+- `pm-application::authz` 提供 CallerScope、Project visibility predicate、active human owning-Team membership 等现有授权原语。
+- `apps/pm-api/src/auth.rs` 负责身份认证与 principal 解析；Goal-chat 不应自行解析 JWT 或信任请求体中的 actor/OwnerScope。
+- `pm-application::ai_conversations` 是已有的最小对话记忆实现，按 principal 隔离，采用自身的消息角色和 ContextAnchor 语义；与 HCI-01 Goal-chat 的聚合、Subject 派生、消息唯一流、Execution、Manifest、Outputs 不同。
+
+**可复用的是底层技术与经核验的授权/审计原语，不是旧 Conversation 的业务模型。**
+
+## 3. 最小模块划分
+
+建议在现有 `pm-application` 内建立单一聚焦模块边界 `goal_chat`，内部按职责拆分文件即可；不要拆成多个 crate。模块内部建议只分为：
+
+1. **model / rules**：聚合与领域规则（GoalChat、Subject、Message、Goal、DiscussionOutput）。
+2. **commands**：创建/推进讨论、消息接受、Subject 操作、Output 保留/修改、完成/取消。
+3. **queries**：当前 Subject workspace、消息分页、Output 详情、受权成果发现。
+4. **execution**：Execution 生命周期、上下文边界、Context Manifest、最终回复提交。
+5. **handoff adapter**：把用户选定的候选材料调用到 AI-PM Candidate Intake；不持有 Receipt/CUT 的第二份权威状态。
+
+上述是逻辑职责，不要求为每项建立独立类型层或 Repository。实现时可按代码量合并文件，避免过度拆分。
+
+Candidate Intake 保持独立的 AI-PM Core 应用模块，沿用 DEV-TASK-103/104 的建议 `pm-application::candidate_intake`。Goal-chat 只能调用其应用入口，不得直接写 Receipt 表或审计表。
+
+## 4. 领域对象权威与关系
+
+| 对象 | 权威 owner | 最小职责 / 关系 |
+|---|---|---|
+| GoalChat | Goal-chat | 聚合根；OwnerScope、生命周期、CurrentSubjectId |
+| MainConversation | Goal-chat | 每个 Goal-chat 唯一消息流容器 |
+| Message | Goal-chat | 原始消息唯一存储；绑定 MainConversation、Sequence、Subject |
+| Subject | Goal-chat | 讨论上下文；ParentSubjectId/ForkMessageId 表达派生 |
+| Goal | Goal-chat | 内部目标理解；Pending/Confirmed |
+| Execution | Goal-chat | 一条用户 Message 对应一次团队执行；记录最终回复/失败状态 |
+| ModelExecution / ContextManifest | Goal-chat | 记录每次实际模型调用及其实际输入来源 |
+| DiscussionOutput | Goal-chat | 用户明确保留的可独立理解成果；owner=GoalChat，source=Subject/Message |
+| OutputReference | Goal-chat | 只记录引用关系，不复制正文、不转移 owner、不授权访问 |
+| CandidatePackage | Goal-chat（提交侧） | 完成后由用户选择的候选材料快照及来源 |
+| HandoffReceipt | AI-PM Candidate Intake | AI-PM 受理事实、不可变包快照、幂等身份与审计 |
+| CUT / Task | AI-PM Core | 正式认知变更候选与工作项权威 |
+
+GoalChat owner、Subject provenance、Workspace visibility 是三个不同概念。Output 归 GoalChat 所有不代表同 GoalChat 的所有 Subject 自动可见。当前 Subject 默认只显示自身 retained Outputs；其他 Subject/Goal-chat Outputs 必须经明确引用/提供流程，且每次 discover/read 都重新执行适用权限检查。
+
+## 5. 持久化建议（逻辑级，不是 schema freeze）
+
+Alpha 应先确保聚合边界和事务不变量，物理表可以在实现任务中结合 migration 习惯进一步确认。
+
+- GoalChat、Subject、Message、Goal、Execution、ModelExecution/ContextManifest、DiscussionOutput 及 OutputReference 属于 Goal-chat 持久化边界。
+- MainConversation 可作为 GoalChat 内部唯一消息流标识/容器；不必为了“一个且仅一个”额外造复杂聚合。
+- Message 追加必须在同一权威边界内分配严格递增 Sequence；唯一性由数据库约束兜底。Subject fork 的历史可见性由 Parent/ForkMessage 边界计算，不能通过复制消息实现。
+- DiscussionOutput 只在用户明确要求保留/确认时成为持久成果；未保留的 LLM 草稿不必进入 Output 列表。已保留 Output 的成熟度（Draft/Confirmed）不是采纳状态。
+- Output 内容修改保留来源 Subject/Message 关系；Alpha 不要求版本历史 UI。引用另一 Output 只存来源引用，不复制原文。
+- Execution 接受与源用户 Message 建立原子关系；重试不能重复接受同一消息。最终回复追加与 Completed 状态应原子化，保证每个 Execution 最多一条最终团队回复。
+- Goal-chat 进入 Completed/Cancelled 后，终态 fencing 必须阻止在途 worker 再写入讨论历史。
+- Candidate Intake 继续采用 DEV-TASK-104 的单一 Receipt aggregate 语义；Candidate package snapshot、Receipt、scope-specific audit 原子提交。不得把该 Receipt 与 Goal-chat Output 混成一个聚合。
+
+## 6. 授权和可见性调用边界
+
+### 6.1 请求入口
+
+pm-api 认证层产生可信 principal。涉及用户明确确认/交接的命令，先经过既有 `require_human_decision_context`，再把服务端产生的 actor/context 传入应用服务。请求 DTO 不得自报 human identity、OwnerScope 资格或用户同意。
+
+### 6.2 OwnerScope
+
+创建 Goal-chat 时，默认 Product OwnerScope；只有主要目标明确属于唯一 Project 才归属 Project。每次读取/写入都要按当前可信 principal 和 GoalChat 的精确 OwnerScope 验证适用 owning-Team active-human membership。Product 授权不能误用 `product_member.role='owner'`；Project/Product 审计也不能混用。
+
+DEV-TASK-103/104 已核验 Candidate Intake 的 Project/Product 资格与分离审计模式。Goal-chat 自身所有 CRUD 是否可直接复用同一授权函数，仍须逐个入口核对语义，不应机械套用“人工决策门”。
+
+### 6.3 Subject Message 可见性
+
+Message 查询、分页、上下文组装、恢复执行必须调用同一服务端可见性规则：当前 Subject 可见自身消息，以及按祖先 ForkMessageId（含）递归继承的历史；不可见 Parent 在 fork 后的消息。禁止只在 UI 做过滤。
+
+### 6.4 Discussion Output 可见性
+
+Output 可见性不能由 Message fork 规则推导。Workspace 默认列出当前 Subject 自身形成的 retained Outputs，以及通过既有授权流程明确提供/引用给当前 Subject 的 Outputs。不得因 GoalChat owner 相同自动列出其他 Subject Outputs。
+
+跨 Subject 默认遵循 Public Output 规则。跨 Goal-chat 发现和读取必须经过权威权限检查，并且同时满足内容可见性规则；“找一下”只允许最小必要发现信息，查看详情/参考/比较/分析才按目的读取完整内容。引用、读取不产生持久访问许可，也不代表 Explicit Adoption。
+
+**未完成的关键核验：** 当前观察到的 `CallerScope` / `project_visibility_predicate` 是 Project 可见性设施，不能据此宣称已存在 Goal-chat/Output 跨 Goal-chat discover/read 的完整权威授权能力。DEV-TASK-111 不新增 ACL 或全局授权框架；实现前必须明确 GoalChat 的 OwnerScope 到权威权限检查的映射，以及发现结果是否允许暴露最小元数据。无法证明时 fail closed。该项是实现前置条件，不得以 LLM 判断替代。
+
+## 7. Candidate Handoff 与 CUT/Task 边界
+
+用户确认 Goal-chat Completed 并选择 Outputs 后，Goal-chat 形成候选包快照，通过进程内应用接口调用 AI-PM Candidate Intake。
+
+- Goal-chat 负责来源事实、用户选择和稳定 handoff identity。
+- Candidate Intake 负责重新验证可信人类上下文、精确 OwnerScope、handoff/content binding、幂等/冲突、Receipt 和 scope-specific audit。
+- AI-PM Core 在 Receipt 持久化之后负责创建零个或多个正式 CUT 草案。
+- CUT 确认、冻结、digest、分发及正式 Task 创建继续由 AI-PM Core 管理。
+- Goal-chat 不直接创建 CUT/Task，不镜像 CUT 状态，也不等待 Cognition 消费完成。
+
+协议 Draft 0.2.7 仍是 Draft / 未激活 / 未 implementation-ready；本设计不把它升级为已冻结 API 或 schema。
+
+## 8. 最小实现顺序建议
+
+未来单独授权实现时，建议按垂直切片推进：
+
+1. **骨架与聚合持久化**：GoalChat、MainConversation、Subject、OwnerScope；建立最小迁移和应用服务，先完成创建/读取。
+2. **消息与 Subject 规则**：Message Sequence、追加、分页、fork 可见性及服务端查询测试。
+3. **Execution 闭环**：消息接受幂等、Execution 状态、固定 SourceSubject、Context Manifest、唯一最终回复、终态 fencing。
+4. **Workspace 与 Goal**：Goal 提议/用户确认、Subject workspace 查询；不做完整编辑器。
+5. **Discussion Output**：保留、修改、详情、当前 Subject 列表、来源引用；验证 Output visibility 独立于 Message visibility。
+6. **跨上下文发现**：先完成权威授权映射和 fail-closed 证明，再开放最小元数据 discover / purpose-bound read；授权边界未证明前不得实现为“先搜再过滤”。
+7. **Candidate Handoff**：调用已定义的 Candidate Intake，覆盖 Receipt 幂等/冲突与原子审计；不在 Goal-chat 中实现 CUT。
+
+以上顺序允许把 1–3 作为可运行最小闭环，再增量完成 Outputs 与 handoff；不要求一次性实现全部领域。
+
+## 9. 实现前必须关闭的事项
+
+| ID | 事项 | 当前判断 | 关闭方式 |
+|---|---|---|---|
+| G-1 | GoalChat OwnerScope 的创建/读取授权入口映射 | 部分可复用；须逐入口验证 | 精确映射现有 Product/Project owning-Team active-human 原语 |
+| G-2 | 跨 Goal-chat Output discover/read 权威权限 | **未证明，阻塞该切片** | 定义 OwnerScope 对应的权威资源检查与最小元数据披露规则；不得新增通用 ACL |
+| G-3 | Goal-chat 表/约束/索引与迁移布局 | 未冻结 | 实现 Task 中结合现有 migration 命名、FK、tenant 复合约束设计 |
+| G-4 | Execution worker / 模型调用的现有运行时装配点 | 本轮未完整追踪 | 在实现 Task 前只读追踪 Team LLM、worker、队列/恢复入口，确定最小接线位置 |
+| G-5 | Output 修改与来源 Message 约束 | 逻辑已明确，物理关系未定 | 约束来源 ID 同属 GoalChat 且可见；不要求完整版本历史 |
+| G-6 | Candidate Intake 与 Goal-chat 事务边界 | 已有协议方向 | 保持独立事务/应用调用；以 Receipt 幂等解决跨模块重试，不做跨域单事务耦合 |
+
+## 10. 不纳入 Alpha 的内容
+
+不引入新微服务/新 crate、全局 Output Library、通用搜索平台、通用 ACL、通用审批或 workflow 引擎、消息总线、Outbox（除非未来具体证据证明必要）、自动 Output 分类/标签/版本管理、八个独立 Agent runtime、第二套 CUT 或 Task 状态机。
+
+## 11. 本文状态
+
+本文件是实现前架构设计候选，不是物理 schema、API/DTO、Migration、索引或运行时契约冻结。所有未证明的授权/运行时细节必须在实现 Task 前通过源码核验关闭。任何实现仍需单独任务和明确授权。
