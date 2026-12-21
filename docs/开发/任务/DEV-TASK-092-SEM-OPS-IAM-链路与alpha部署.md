@@ -53,4 +53,4 @@
 ## 9. Status log
 
 - 2026-12-20: Created as **Proposed**（T5；激活前置=089 完成 + infra 授权 + 部署窗口明示）。
-- 2026-12-21: Owner 会话 **"授权"** → In Progress（含 infra 侧动工授权；部署窗口=立即，Owner 即时指令下执行）。同批前置：PR #43（CORS expose Retry-After）已合 main 。
+- 2026-12-21: Owner 会话 **"授权"** → In Progress（含 infra 侧动工授权；部署窗口=立即，Owner 即时指令下执行）。同批前置：PR #43（CORS expose Retry-After）已合 main `7d106d1`。
