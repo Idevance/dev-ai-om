@@ -2,20 +2,20 @@
 
 - Task ID: `DEV-TASK-115`
 - Type: **IMPLEMENTATION + MIGRATION + API + WORKER + TESTS + VALIDATION**
-- Status: **Proposed — Not Authorized**
+- Status: **In Progress — Authorized**
 - Design baseline: [HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2](../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md)
 - Design review: [DEV-TASK-114 V0.2 独立复审](../../../result/DEV-TASK-114/独立复审-V0.2-2026-12-21.md) — PASS WITH CONDITIONS
 - Owner disposition: V0.2 **ACCEPTED WITH CONDITIONS** (2026-12-21)
 - Implementation repository: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
-- Preflight observation: AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); no Goal-chat implementation branch found by branch search.
-- Authorization: **NOT GRANTED**. Owner acceptance of V0.2 is design acceptance only.
+- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e9e5e7954f738a1336a89ca5c` (2026-12-21); refresh exact HEAD before implementation.
+- Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
 
 ## 1. Objective
 
 在 AI-PM 现有单体应用/Worker 架构内，以最小垂直切片交付 Goal-chat 1.0 Alpha。严格落实 V0.2 设计和独立复审条件；不创建独立微服务、crate、worker binary、通用 Job/Workflow 框架或第二套 job entity。
 
-本 Task 是实施任务登记与实施边界定义，不代表已获准启动实现。只有 Owner 对本 Task 作出明确的实施授权后，才可创建 AI-PM 实现分支或修改代码。
+本 Task 已由 Owner 明确授权启动实施。可按 S0–S5 范围创建 AI-PM 实现分支并修改实现代码；所有 Mandatory implementation gates 与独立的运行时/接收端/合并发布门槛仍然有效。
 
 ## 2. Scope
 
@@ -107,17 +107,19 @@
 
 ## 7. Authorization boundary
 
-**当前授权：无实现授权。**
+**当前授权：Owner 已授权 DEV-TASK-115 实施（2026-12-21）。**
 
-允许的准备动作仅限：
-- 在 `dev-ai-om` 登记本 Task、验收矩阵、前置条件和只读核验结果；
-- 读取 AI-PM 公共仓库状态/提交/分支信息，不写 AI-PM；
-- 准备后续 Owner activation package。
+允许的实施动作：
+- 重新核验 AI-PM 当前 HEAD、migration ledger、SQLx 与相关源码；
+- 创建 AI-PM 实现分支并实施本 Task S0–S5 范围内的源码、migration、schema、API/DTO、Worker loop（默认关闭）与测试；
+- 在隔离/测试环境执行必要的 migration 与数据库/并发/故障验证；
+- 在 `dev-ai-om` 更新 Task、设计实现映射和证据归档。
 
-当前禁止：
-- AI-PM branch/commit/PR 或任何源码、migration、schema、API/DTO、test、config 修改；
-- 执行 migration、数据库写操作、Goal-chat Worker activation、provider call 或任何计费操作；
-- merge、release、deployment。
+仍需单独授权或满足独立门槛：
+- 生产/共享数据库 migration 或任何生产数据写入；
+- Goal-chat Worker runtime activation、真实 provider 调用或产生费用；
+- Candidate Intake 接收端实现（需已批准协议及独立 Task/授权）；
+- PR merge、release、deployment。
 
 ## 8. Preflight observation — 2026-12-21
 
@@ -130,3 +132,4 @@
 ## 9. Execution log
 
 - 2026-12-21: Created as **Proposed / Not Authorized** after Owner accepted V0.2 with conditions. No AI-PM implementation action performed.
+- 2026-12-21: **Owner activated DEV-TASK-115 — In Progress / Authorized.** Owner confirmed the Goal-chat 1.0 Alpha implementation Task Candidate after LLM summary. Authorization covers S0–S5 implementation scope (AI-PM source/migrations/schema/API/DTO/Worker implementation and tests) under this Task's boundaries. Production/shared DB migration execution, Worker runtime activation/provider calls, Candidate Intake receiver, merge, release and deployment remain separately gated. No implementation branch or source change is claimed by this status transition.
