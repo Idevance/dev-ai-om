@@ -103,3 +103,13 @@ No AI-PM source or migration change is claimed by this activation record.
 - Hard boundaries unchanged: no production/shared DB migration execution, no Worker runtime activation/provider calls, no Candidate Intake receiver, no merge/release/deployment.
 
 Next action: implement S1 persistence/domain foundation on Idevance/ai-pm:feat/dev-task-115-goal-chat-alpha.
+
+
+## S1 implementation started — 2026-12-21
+
+- Reverified implementation branch head before write: `82529535f1356e0e9e5e7954f738a1336a89ca5c`.
+- Reconciled the complete `migrations/` tree and migration ledger: latest applied migration was `0075_team_device_credential.sql`; selected `0076` as the next number.
+- Created `Idevance/ai-pm:migrations/0076_goal_chat.sql` from the Owner-frozen S0 PostgreSQL DDL candidate, removing the design-only transaction wrapper so SQLx owns migration transaction handling.
+- Updated AI-PM migration ledger with 0076 as implementation-in-progress. This does not mean the migration has been executed or validated.
+- Migration commit: `b7025a70988497c4453646cc5af7065d8c4395d0`; ledger commit: `417ee5e3ff8be019418243e4732f6327c6a2268f`.
+- Pending: PostgreSQL 16 execution/integration tests, Rust API/domain implementation, JCS dependency lock/compile/vector tests. No production/shared DB migration, Worker runtime activation/provider call, Candidate Intake receiver, merge, release or deployment.
