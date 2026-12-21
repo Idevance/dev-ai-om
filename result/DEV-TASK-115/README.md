@@ -76,3 +76,13 @@ No AI-PM source or migration change is claimed by this activation record.
 - [S0 adversarial review V0.2](S0-物理契约候选对抗性复核-V0.2.md): **NOT READY FOR DDL/API FREEZE**. Owner explicitly removed concurrency control from DEV-TASK-115 Alpha scope. F-115-S0-04 is OUT OF SCOPE, not a blocker: Goal-chat performs ordinary request-time authorization checks and does not guarantee strict ordering against concurrent revoke/deactivation. No OwnerScope/principal authorization locks, revoke-vs-request race tests, or strict authorization ordering are required. Ordinary Goal-chat transaction ordering and Worker task-claim/lease correctness remain in scope. Other areas require exact source verification, DDL proof, dependency validation, or semantic refinement.
 - Full `Idevance/ai-pm:migrations/` directory listing was inspected on master; latest migration is `0075_team_device_credential.sql`; `0076` is the next candidate only, subject to rechecking the latest implementation baseline before file creation.
 - AI-PM implementation branch remains unchanged at baseline. No migration/API/domain implementation, DB execution, Worker activation, provider invocation, Candidate Intake receiver, merge, release or deployment has been performed.
+
+
+## S0 semantic correction follow-up — 2026-12-21
+
+- [Semantic alignment review and correction record](S0-V0.3-语义对齐补充审查.md): two P1 semantic ambiguities were identified against HCI-01 V0.2 and the accepted Subject visibility contract.
+- Physical contract V0.3 corrected Output discovery eligibility: `retained_at IS NOT NULL` is the retention criterion; `draft | confirmed` remains independent maturity metadata and is not an access gate.
+- API/DTO V0.1 corrected Message reads to a Subject-scoped route. The server resolves recursive Parent/Fork visibility first, then applies ascending sequence pagination. Raw MainConversation history must not be returned to a Subject-scoped caller.
+- DDL candidate V0.1 documents that the retained index/query predicate must not add `maturity = 'confirmed'`.
+- These are author-side corrections only. Independent exact-content review is still required; S0 remains NOT FROZEN. No AI-PM implementation writes have started.
+- Owner's exclusion of permission-state-change concurrency remains unchanged and is not a blocker.
