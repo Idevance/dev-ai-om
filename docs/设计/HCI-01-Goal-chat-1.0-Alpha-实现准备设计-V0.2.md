@@ -1,8 +1,8 @@
 # HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2
 
 - 日期：2026-12-21
-- 关联任务：DEV-TASK-114（In Review — Remediation；design/documentation only）
-- 状态：**REVISED DESIGN CANDIDATE V0.2 — P1/P2 FINDINGS ADDRESSED IN DOCUMENT; RE-REVIEW REQUIRED; NO SCHEMA/API FREEZE; IMPLEMENTATION NOT AUTHORIZED**
+- 关联任务：DEV-TASK-114（In Review — Owner accepted V0.2 with conditions；design/documentation only）
+- 状态：**OWNER-ACCEPTED DESIGN V0.2 WITH CONDITIONS — INDEPENDENT RE-REVIEW PASS WITH CONDITIONS; NO SCHEMA/API FREEZE; IMPLEMENTATION NOT AUTHORIZED**
 - 适用范围：HCI-01 Goal-chat 1.0 Alpha
 - 上位基线：HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1；DEV-TASK-111 架构设计 V0.1
 - 源码基线：Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c（2026-12-21 当前默认分支最新提交核验）
@@ -18,7 +18,7 @@
 4. **G-6：** Goal-chat 侧持久化稳定 handoff identity 和不可变提交快照；AI-PM 侧使用一个 Receipt aggregate 保存已受理包快照。AI-PM 以 (tenant_id, handoff_id) 唯一约束裁决并发；相同绑定/指纹返回原 Receipt，内容或绑定变化则冲突；Receipt + scope-specific audit 同事务。
 5. **G-1/G-2：** 所有入口按可信 principal、auth_mode、tenant 和精确 OwnerScope 重新授权；跨 Goal-chat discovery 在数据库查询层先过滤授权与 retained eligibility，详情读取重新授权。DB/authz 错误 fail-closed，不泄露资源存在性。
 
-**V0.2 修订状态：** 本版本针对独立审查 F-114-01…05 做出文档修订，尚未通过复审。V0.1 保留为历史审查对象。Owner 对 V0.1 的有条件接受不自动延伸为 V0.2 接受；V0.2 不构成 Schema/API freeze、实现验收或实现授权。
+**V0.2 Owner disposition（2026-12-21）：ACCEPTED WITH CONDITIONS。** Owner 的本次 “go” 接受 V0.2 设计候选，并接受独立复审报告列明的条件。V0.1 保留为历史审查对象。该接受不构成 Schema/API freeze、实现验收或 AI-PM 代码实现授权；所有实现级 DDL、并发/故障测试及其他复审条件仍须在后续独立实现 Task 中落实与验证。
 
 ## 2. 已核验架构约束
 
