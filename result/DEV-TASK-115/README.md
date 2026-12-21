@@ -64,3 +64,12 @@ No AI-PM source or migration change is claimed by this activation record.
 - Adversarial review: [S0 physical contract candidate adversarial review V0.1](S0-物理契约候选对抗性复核-V0.1.md) — **FAIL WITH CONDITIONS** (4 P1, 3 P2).
 - P1 blockers: Product OwnerScope authorization predicate; reproducible submission fingerprint canonicalization; database-level cross-binding of Execution source Message/Subject/Conversation; membership/resource authorization TOCTOU closure.
 - No AI-PM source/migration changes committed. Implementation branch remains at baseline until the physical contract review gate is closed.
+
+
+## S0 physical contract candidate and review — V0.2 — 2026-12-21
+
+- Owner closed the Product OwnerScope semantic decision: active human Product Member (Owner or Member) + Product active; Team membership alone is insufficient; abandoned Product is inaccessible; machine channels default deny.
+- [S0 physical contract candidate V0.2](S0-物理契约候选-V0.2.md) records the exact authorization predicate, RFC 8785/JCS + SHA-256 submission envelope, Execution source composite binding, root-resource locking protocol, Message/Execution state matrix, and Subject/Output/Handoff boundaries.
+- [S0 adversarial review V0.2](S0-物理契约候选对抗性复核-V0.2.md): **NOT READY FOR DDL/API FREEZE**. F-115-S0-04 remains P1 OPEN because all existing Team/Product membership mutation paths have not yet been audited against the root-lock protocol. Other areas require exact source verification, DDL proof, dependency validation, or semantic refinement.
+- Full `Idevance/ai-pm:migrations/` directory listing was inspected on master; latest migration is `0075_team_device_credential.sql`; `0076` is the next candidate only, subject to rechecking the latest implementation baseline before file creation.
+- AI-PM implementation branch remains unchanged at baseline. No migration/API/domain implementation, DB execution, Worker activation, provider invocation, Candidate Intake receiver, merge, release or deployment has been performed.
