@@ -229,12 +229,9 @@ Owner 于 2026-12-21 明确授权按 DEV-TASK-098 推荐方案作出并登记以
 
 ## 15. 变更历史
 
-
-| 0.2.7 | 2026-12-21 | DEV-TASK-104 defines one receipt aggregate containing immutable accepted package snapshot; tenant-scoped unique handoff key; immutable replay/conflict semantics; atomic scope-specific audit | 未启用；不冻结物理 schema / migration / fingerprint algorithm | DEV-TASK-104; AI-approved with conditions |
-
-
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
+| 0.2.7 | 2026-12-21 | DEV-TASK-104 defines one receipt aggregate containing immutable accepted package snapshot; tenant-scoped unique handoff key; immutable replay/conflict semantics; atomic scope-specific audit | 未启用；不冻结物理 schema / migration / fingerprint algorithm | DEV-TASK-104; AI-approved with conditions |
 | 0.1.0 | 2026-12-20 | Initial draft based on HCI-01 Candidate Intake V0.1 and read-only AI-PM source discovery at `82529535f1356e0e9e5e7954f738a1336a89ca5c`; no transport/schema freeze | 未启用；不代表可实现 | DEV-TASK-094; Owner approval pending |
 | 0.2.2 | 2026-12-21 | DEV-TASK-099 records Owner decisions for D-01/D-02/D-03/D-04/D-06/C-01/SEL-01; semantics accepted with explicit evidence and physical-contract conditions | 语义已接受；未启用、未 implementation-ready | Owner delegated decision authorization; DEV-TASK-099 |
 
