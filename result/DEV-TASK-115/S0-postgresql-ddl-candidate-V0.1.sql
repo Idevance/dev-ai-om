@@ -246,6 +246,13 @@ CREATE TABLE goal_chat.execution (
         )
 );
 
+-- HCI-01 V0.1: one outstanding interaction per Subject. A new user Message
+-- is rejected while its Subject has a queued/running Execution. A terminal
+-- Execution releases the Subject for the next submission.
+CREATE UNIQUE INDEX uq_execution_one_active_per_subject
+    ON goal_chat.execution (tenant_id, goal_chat_id, source_subject_id)
+    WHERE status IN ('queued', 'running');
+
 -- Add after Execution exists: only assistant/team_reply rows may point to an Execution.
 ALTER TABLE goal_chat.message
     ADD CONSTRAINT fk_message_execution_same_conversation_subject
