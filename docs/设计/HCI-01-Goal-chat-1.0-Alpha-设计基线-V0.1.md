@@ -324,3 +324,16 @@ Following the Owner-confirmed deployment boundary in §11, DEV-TASK-102 defines 
 - Product-scoped intake remains fail-closed until Product identity and authorization are evidenced. Fingerprint does not prove UI/source semantic correspondence.
 
 The detailed candidate is recorded in [DEV-TASK-102 design evidence](../../result/DEV-TASK-102/Candidate-Intake-进程内物理契约设计记录-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The contract received AI design approval with conditions and consistency PASS WITH CONDITIONS in DEV-TASK-102; this was not an independent reviewer review. It is not an API/schema freeze or implementation authorization.
+
+
+## 13. Candidate Intake implementation preconditions — DEV-TASK-103 (2026-12-21)
+
+Read-only AI-PM source audit confirms the existing application and authorization capabilities:
+
+- Authentication adapter must first call the existing `require_human_decision_context`: `auth_mode ∈ {interactive, off}` and DB-verified `core.principal.kind='human'`; inactive principal is rejected by existing middleware. `AuthedPrincipal` / `HumanActor` alone are not credentials because they do not carry principal kind and CPK may produce a personal actor with a non-interactive auth_mode.
+- Project and Product OwnerScope are both supported by existing owning-Team active human membership rules. Product identity is `core.product.id`; Product authorization is not based on `product_member.role='owner'`.
+- Candidate Intake should be a focused `pm-application::candidate_intake` module; no new crate or generic repository abstraction is required by current patterns.
+- Project audit uses `governance.audit_log`; Product audit uses `governance.tenant_audit_log`. Both must be atomic with package and receipt persistence; do not invent a Project anchor for Product.
+- Candidate package/receipt/idempotency remains new capability. Existing transaction/replay/audit patterns can be reused; acceptance does not need Outbox.
+
+The detailed source evidence and blob SHAs are in [DEV-TASK-103 result](../../result/DEV-TASK-103/Candidate-Intake实现前置条件源码核验-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.6](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The previous Product authorization-unproven condition in DEV-TASK-102 is superseded by this source evidence. Implementation remains unauthorized.
