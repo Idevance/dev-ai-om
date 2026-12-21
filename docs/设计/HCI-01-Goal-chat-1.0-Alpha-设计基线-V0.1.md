@@ -310,7 +310,7 @@ Owner confirmed that Goal-chat 1.0 Alpha is an **independent domain module insid
 - Explicit human handoff authorization, trusted human identity, exact OwnerScope eligibility, handoff/content binding, replay protection, idempotency and audit remain required. The exact in-process authorization mechanism is to be minimized in the physical-contract design; process locality is not a substitute for user consent.
 - DEV-TASK-096/099/100 remain historical evidence. Their independent workload/service-JWT assumptions are superseded for the Alpha deployment model by DEV-TASK-101; DEV-TASK-100 remains useful evidence if a future service split is considered.
 
-See [Goal-chat internal-module deployment decision addendum V0.1](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) and [Candidate Intake Protocol Draft 0.2.4](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). This is a design decision only and does not authorize implementation.
+See [Goal-chat internal-module deployment decision addendum V0.1](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) and [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). This is a design decision only and does not authorize implementation.
 
 
 ## 12. Candidate Intake in-process contract — DEV-TASK-102 (2026-12-21)
@@ -323,4 +323,4 @@ Following the Owner-confirmed deployment boundary in §11, DEV-TASK-102 defines 
 - Same identity/content retries return the prior receipt; changed content or actor/scope/operation binding conflicts. CUT/Task authority remains with AI-PM.
 - Product-scoped intake remains fail-closed until Product identity and authorization are evidenced. Fingerprint does not prove UI/source semantic correspondence.
 
-The detailed candidate is recorded in [DEV-TASK-102 design evidence](../../result/DEV-TASK-102/Candidate-Intake-进程内物理契约设计记录-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The contract is a design candidate pending consistency review; it is not an API/schema freeze or implementation authorization.
+The detailed candidate is recorded in [DEV-TASK-102 design evidence](../../result/DEV-TASK-102/Candidate-Intake-进程内物理契约设计记录-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The contract received AI design approval with conditions and consistency PASS WITH CONDITIONS in DEV-TASK-102; this was not an independent reviewer review. It is not an API/schema freeze or implementation authorization.
