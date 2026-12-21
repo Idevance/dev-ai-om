@@ -3,14 +3,14 @@
 - Task ID: `DEV-TASK-105`
 - Goal: —（SEM 运维台程序增量；随 `DEV-计划-012`）
 - Type: `IMPLEMENTATION + VALIDATION`（前端）
-- Status: **Proposed**
-- Authorization: **Not Authorized** — 登记不是派发授权；激活须 Owner 明确指令
+- Status: **Completed**（2026-12-21；实施 `1dc7f4f` 经 Owner 合并指令以 merge `7592869` 入 ai-pm-frontend main，分支已删）
+- Authorization: **Owner 2026-12-21「激活，go」**（实现）；合并由 Owner 合并指令落地（并发会话执行）
 - Last Updated: `2026-12-21`
 - Owner: Idevance Owner / Project Control Session
-- Execution Links: None — not yet dispatched
+- Execution Links: ai-pm-frontend `origin/main` `7592869`（实施 `1dc7f4f`；分支已删）
 - Result Directory: `result/DEV-TASK-105/` — 产生持久执行证据时创建；本任务为代码变更，须保留精确源 SHA
 - Related: [DEV-TASK-091](DEV-TASK-091-SEM-运维台-前端页面.md)（运维台页面交付）、[DEV-TASK-092](DEV-TASK-092-SEM-OPS-IAM-链路与alpha部署.md)（部署与修复轮）、[TB-015](../../治理/技术-决策-基线-登记册.md#tb-015-前端列表-详情分离富详情必须可独立寻址详情路由)（前端列表-详情分离强制项）、协议 `IVP-SEM-OPS-001`（已批准）
-- Source baseline: `Idevance/ai-pm-frontend` `origin/main` `7b2e7b4`（2026-12-21 实核；与已部署镜像 `aipm/ai-pm-frontend:git-7b2e7b4` 同源）
+- Source baseline: `Idevance/ai-pm-frontend` `origin/main` `7b2e7b4`（登记时实核；激活时按 §6 前移核验更新为 `e62f844`——089b 六维增量，不触本任务面；已部署镜像 `aipm/ai-pm-frontend:git-7b2e7b4`）
 
 ## 1. Objective
 
@@ -62,13 +62,13 @@ Computers 页签的审计时间线从「列表行内展开」改为「独立详�
 
 ## 7. Acceptance criteria
 
-- [ ] A1 深链：详情 URL 直接打开/刷新可达，凭 `computerId` 重建完整视图；无效/不存在 ID 与 401/403/429（Retry-After）/503 均有用户可见分类反馈。
-- [ ] A2 分离：Computers 列表不再有行内展开详情行；「审计」动作跳转详情路由。
-- [ ] A3 只带 ID：URL 仅含稳定标识符，不含业务数据（display_name 等）。
-- [ ] A4 语义不变：游标分页、撤销此码（含 409 如实展示）、一次性码纪律、错误分类与 091/092 基线一致；既有相关测试迁移/新增后全量绿。
-- [ ] A5 门禁全绿（eslint/vitest/vue-tsc/build/隔离 LF prettier）；base..HEAD diff 核对无 docs/hci 等无关混入。
-- [ ] A6 浏览器走查：列表 → 详情 → 返回 → 深链直达全链路，证据归档 `result/DEV-TASK-105/`。
-- [ ] 证据链到精确 commit/SHA；残留学生未知显式列出。
+- [x] A1 深链：详情 URL 直接打开/刷新可达，凭 `computerId` 重建完整视图；无效/不存在 ID 与 401/403/429（Retry-After）/503 均有用户可见分类反馈。——测试 + fixture 浏览器走查（刷新重建、未知 ID 404 分类反馈、不伪造对象）
+- [x] A2 分离：Computers 列表不再有行内展开详情行；「审计」动作跳转详情路由。——测试 + 浏览器走查（返回后列表无时间线）
+- [x] A3 只带 ID：URL 仅含稳定标识符，不含业务数据（display_name 等）。——测试断言 fullPath/query + 走查 URL
+- [x] A4 语义不变：游标分页、撤销此码（含 409 如实展示）、一次性码纪律、错误分类与 091/092 基线一致；既有相关测试迁移/新增后全量绿。——AuditTimelinePanel 本体零改动（其 6 用例原样绿），全量 1627/1627
+- [x] A5 门禁全绿（eslint/vitest/vue-tsc/build/隔离 LF prettier）；base..HEAD diff 核对无无关混入。——实施 `1dc7f4f`，9 文件 +498/−46，diff 逐文件核对
+- [x] A6 浏览器走查：列表 → 详情 → 返回 → 深链直达全链路，证据归档 `result/DEV-TASK-105/`。——本地 fixture（Node mock SEM，未入仓，091 同例）+ 真实浏览器；截图 2 张；**真后端复核随 092 下一轮部署验收**（非残留义务，091 先例口径）
+- [x] 证据链到精确 commit/SHA；残留未知显式列出（无任务级残留；RunnersPanel 内嵌详情同属 TB-015 违例，归 Runners 详情增量另行处理）。
 
 ## 8. Dependencies and risks
 
@@ -88,11 +88,16 @@ Computers 页签的审计时间线从「列表行内展开」改为「独立详�
 |---|---|---|---|
 | 2026-12-21 | 控制会话 | 契约登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
 | 2026-12-21 | 控制会话 | TB-015 登记 + 本任务看板/索引登记行入主线 | dev-ai-om main `b00ba15c`（见状态日志竞合说明） |
+| 2026-12-21 | 控制会话（Owner「激活，go」） | 激活 + 基线前移核验（→`e62f844`）+ 实现/门禁/A6 走查 | ai-pm-frontend `1dc7f4f`（分支 feat/sem-ops-computer-detail-route） |
+| 2026-12-21 | 并发会话（Owner 合并指令） | merge 入 main，分支删除 | ai-pm-frontend `origin/main` `7592869`（父 `d44606d`+`1dc7f4f`）；合并头 semops+router 97/97 复跑 |
 
 ## 11. Status log
 
 - 2026-12-21: Created as **Proposed / Not Authorized**。来源：Owner 验收轮反馈「列表与详情同页不合理」→ 方向裁决「详情路由」（理由：URL 分享给同事协助）；规则登记 TB-015（技术决策基线登记册，同日）。同屏次要发现 F-2/F-3/F-4 未入核心范围，待 Owner 裁决（见 §13）。
 - 2026-12-21: **登记竞合留痕**——共享检出上并发会话先于本会话提交，TB-015 登记册条目与本任务在看板/README 索引中的登记行，被并入并发提交 `b00ba15c`（「docs(任务,092) 089b /runners 增量交付入档」）随 origin/main 推送；逐文件 diff 核验 +9/+1/+1 与本会话编辑内容一致，无丢失无冲突。历史不作重写（避免 force-push 碰撞并发会话）；提交归属以此说明为准。本契约文件随后单独提交。
+- 2026-12-21: Owner「激活，go」→ **In Progress**。激活前置核验：origin/main 前移至 `e62f844`（089b 六维增量；差集不触本任务面），基线按 §6 更新；控制会话直接执行（089/090/092 修复轮先例）。分支 `feat/sem-ops-computer-detail-route` @ `1dc7f4f`（9 文件 +498/−46，diff 逐文件核对无无关混入）。
+- 2026-12-21: **交付** → 门禁：eslint `--max-warnings 0`（变更路径）/ vitest 全量 **1627/1627**（245 文件；基线 1619，净增 8）/ vue-tsc / build / 隔离 LF 克隆 prettier（9 变更文件全过）。A6 本地 fixture 浏览器走查全链路：`?tab=computers` 深链直达（页签选中）、审计→详情路由（URL 只带 computerId）、深链硬刷新重建（h1=display_name + 身份/时间线齐全）、返回列表落 Computers 页签（列表无内嵌时间线）、未知 ID 深链 404 分类反馈（无伪造对象、不请求时间线）；截图 2 张归档 `result/DEV-TASK-105/`。附带核验发现：RunnersPanel 同样存在内嵌详情（`selectedId`+`RunnerDetailCard`）——TB-015 违例现状，归 Runners 详情增量（本任务 Non-goal）。
+- 2026-12-21: **合并 + Completed**——并发会话按 Owner 合并指令执行 merge：`7592869`（父 `d44606d` + `1dc7f4f`）推 origin/main，本地/远端分支已删；合并头复跑 semops+router 97/97。状态 Proposed → In Progress → **Completed**（真后端浏览器复核随 DEV-TASK-092 下一轮部署验收，非本任务残留义务；091 fixture 走查同口径）。
 
 ## 12. Completion / closure
 
