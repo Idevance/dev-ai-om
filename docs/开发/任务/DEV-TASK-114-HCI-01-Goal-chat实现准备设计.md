@@ -6,6 +6,7 @@
 - Status: **In Progress**
 - Authorization: **Authorized — Owner “go” 2026-12-21；仅限 AI-PM 只读源码/迁移约定核验与 dev-ai-om 实现准备设计文档**
 - Last Updated: 2026-12-21
+- Owner disposition: **Design V0.1 accepted with conditions** (Owner message “接受”, 2026-12-21); independent adversarial review and condition closure remain pending.
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
 - Repositories: `Idevance/ai-pm`（只读源码与迁移核验）；`Idevance/dev-ai-om`（任务/设计文档）
 - Execution Links: None — design preparation only; no code branch or PR
@@ -148,8 +149,9 @@
 Append-only.
 
 - 2026-12-21: Created as **In Progress / Authorized**. Owner “go” authorizes the bounded read-only source/migration audit and dev-ai-om design/documentation scope only; implementation remains separately gated.
-- 2026-12-21: **In Progress / Authorized** — source audit and V0.1 design candidate delivered; all deliverables linked; review/Owner acceptance pending. No AI-PM implementation or runtime action performed.
+- 2026-12-21: **In Review / Authorized** — source audit and V0.1 design candidate delivered; all deliverables linked; Owner accepted the design candidate with conditions. Independent adversarial review and closure of residual conditions remain pending. No AI-PM implementation or runtime action performed.
+- 2026-12-21: **Owner acceptance recorded** — Owner “接受” applies to the V0.1 design candidate only, with the previously stated conditions; it does not constitute independent-review PASS, schema/API freeze, implementation Task activation, or authorization for AI-PM code/schema/API/test/runtime changes, PR, merge, release or deployment.
 
 ## 12. Completion / closure
 
-Do not mark **Completed** until AC-114-01…08 are satisfied and the design deliverables are submitted for review/acceptance. A completed design-preparation Task does not authorize implementation, schema/API freeze, tests, PR, merge, release or deployment.
+Do not mark **Completed** until AC-114-01…08 are satisfied, the independent adversarial review is complete, and all acceptance conditions are dispositioned. Owner acceptance of the design candidate does not by itself close this Task. A completed design-preparation Task does not authorize implementation, schema/API freeze, tests, PR, merge, release or deployment.
