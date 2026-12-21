@@ -76,7 +76,7 @@
 
 ## 4. Mandatory implementation gates
 
-1. **Owner activation gate**：本 Task 当前 Proposed / Not Authorized。必须取得 Owner 对 DEV-TASK-115 的明确实施授权；V0.2 acceptance 不等于本 Task activation。
+1. **Owner activation gate — SATISFIED (2026-12-21)**：Owner 已确认经 LLM 概括的 DEV-TASK-115 实施 Task Candidate；本 Task 已转为 In Progress / Authorized。V0.2 design acceptance 与本次实施授权分别记录。
 2. **Exact baseline gate**：授权后重新核验 AI-PM HEAD、migration ledger、实际 migration 文件、SQLx 约定与相关源码；本登记时的 HEAD 仅为观察值。
 3. **Physical contract gate**：精确 DDL/API/DTO/transaction plan 必须与 V0.2 一致并通过独立设计审查；不得把 V0.2 概念性表格直接当作可执行 DDL。
 4. **Candidate Intake gate**：接收端实现需单独确认 Candidate Intake protocol 的 Owner acceptance、implementation readiness 与跨模块事务/audit 证据。
