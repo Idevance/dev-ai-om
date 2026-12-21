@@ -237,6 +237,19 @@ Candidate Intake Draft 0.1.0 should eventually clarify:
 
 ## 12. Acceptance and limitations
 
+---
+
+## DEV-TASK-100 技术接入澄清（2026-12-21）
+
+本文 V0.1 的历史设计方向“复用 LMMS service-JWT”保持有效。Infra 集成核验补遗 V0.2 已进一步确认 LMMS 既有 owner bootstrap、service-JWT 签发、精确 owner→audience grant，以及内部 `ServiceJwtCache` / `ResilientClient` 调用路径；同时确认 `idevance_http_client` 的 client_credentials SDK 是另一套机制。
+
+AI-PM 当前已有共享 JWKS 验签基础，但通用业务 principal resolver 仍拒绝 service token（`IAM_PERM_3003`），不能据此认为 Candidate Handoff inbound boundary 已实现。Goal-chat 需要独立 service owner 和精确 `goal-chat → ai-pm` audience grant；AI-PM 需要专用 Candidate Handoff narrow boundary。两项实际部署/实现状态均未由本次只读审计证明。
+
+详见：[Infra 集成核验补遗 V0.2](HCI-01-Goal-chat-Service-Identity与Delegated-Authorization-Infra集成核验补遗-V0.2.md) 与 [DEV-TASK-100 审计报告](../../result/DEV-TASK-100/LMMS-Service-Identity集成核验与Candidate-Intake修正审计-2026-12-21.md)。
+
+本澄清不撤销 DEV-TASK-099 Owner decisions，不改变 one-time delegated grant 语义，不授权实现/配置/凭据操作/测试/部署。
+
+
 This is a proposed semantic design, not an approved identity protocol or implementation-ready contract. The following remain conditions:
 
 - LMMS service JWT registration, audience and lifecycle must be verified against the current authoritative identity service contract.
