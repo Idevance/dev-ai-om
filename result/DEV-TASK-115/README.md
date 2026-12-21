@@ -62,7 +62,7 @@ No AI-PM source or migration change is claimed by this activation record.
 
 - Candidate: [S0 physical contract candidate V0.1](S0-物理契约候选与阻塞项-V0.1.md).
 - Adversarial review: [S0 physical contract candidate adversarial review V0.1](S0-物理契约候选对抗性复核-V0.1.md) — **FAIL WITH CONDITIONS** (4 P1, 3 P2).
-- P1 blockers: Product OwnerScope authorization predicate; reproducible submission fingerprint canonicalization; database-level cross-binding of Execution source Message/Subject/Conversation; membership/resource authorization TOCTOU closure.
+- Initial P1 review findings: Product OwnerScope authorization predicate (Owner decision now recorded); reproducible submission fingerprint canonicalization; database-level cross-binding of Execution source Message/Subject/Conversation. Authorization TOCTOU/concurrency is OUT OF SCOPE by Owner decision.
 - No AI-PM source/migration changes committed. Implementation branch remains at baseline until the physical contract review gate is closed.
 
 
