@@ -38,13 +38,13 @@ All routes are under `/v1/pm`. Resource IDs are UUIDs. Every handler revalidates
 | GET | `/goal-chats/{goal_chat_id}/subjects` | List same-Goal-chat Subjects |
 | POST | `/goal-chats/{goal_chat_id}/subjects` | Fork a Subject from a parent Subject and visible fork Message |
 | POST | `/goal-chats/{goal_chat_id}/subjects/{subject_id}/select` | Select current active Subject |
-| GET | `/goal-chats/{goal_chat_id}/messages?after_sequence=&limit=` | Read append-only MainConversation messages |
+| GET | `/goal-chats/{goal_chat_id}/subjects/{subject_id}/messages?after_sequence=&limit=` | Read the server-resolved visible history for the specified Subject lineage |
 | POST | `/goal-chats/{goal_chat_id}/messages` | Append user Message + queued Execution atomically |
 | GET | `/goal-chats/{goal_chat_id}/executions/{execution_id}` | Read Execution status |
 | POST | `/goal-chats/{goal_chat_id}/outputs` | Create an Output with immutable provenance |
 | PUT | `/goal-chats/{goal_chat_id}/outputs/{output_id}` | Edit Output content only; provenance fields are not accepted |
 | POST | `/goal-chats/{goal_chat_id}/outputs/{output_id}/retain` | Explicitly retain Output |
-| GET | `/goal-chat-outputs/discover?q=&limit=` | Search retained Outputs after OwnerScope authorization filtering |
+| GET | `/goal-chat-outputs/discover?q=&limit=` | Search retained Outputs (`retained_at IS NOT NULL`) after Subject/Public Output visibility and OwnerScope authorization filtering |
 | GET | `/goal-chats/{goal_chat_id}/outputs/{output_id}` | Read Output detail with fresh OwnerScope authorization |
 | POST | `/goal-chats/{goal_chat_id}/handoffs` | Create immutable sender-side Handoff snapshot; Goal-chat must be Completed |
 | POST | `/goal-chats/{goal_chat_id}/handoffs/{handoff_id}/mark-submitted` | Record caller-confirmed submission action; does not assert receiver Receipt |
@@ -115,7 +115,7 @@ Server verifies same Goal-chat and that fork_message_id is visible in the parent
 
 ### 3.5 Output create/edit/retain
 
-Create body contains `source_subject_id`, ordered `source_message_ids`, `title`, `content`, and `maturity` (`draft | confirmed`). Server validates every source Message belongs to the Goal-chat and is visible in the source Subject lineage. Retention is a separate explicit POST action setting `retained_at`.
+Create body contains `source_subject_id`, ordered `source_message_ids`, `title`, `content`, and `maturity` (`draft | confirmed`). Server validates every source Message belongs to the Goal-chat and is visible in the source Subject lineage. Retention is a separate explicit POST action setting `retained_at`. Maturity is independent metadata and does not gate discovery; a retained Draft Output is eligible wherever the applicable Subject/Public Output visibility and OwnerScope rules permit it.
 
 PUT body contains only `title`, `content`, and `maturity`; it cannot contain `source_subject_id`, `source_message_ids`, `tenant_id`, `goal_chat_id`, `retained_at`, or revision authority. Revision is server-managed.
 
@@ -145,7 +145,7 @@ Enum values are fixed to the HCI-01 Alpha baseline:
 - Output: `id, source_subject_id, title, content, maturity, retained_at, revision, sources[], created_at, updated_at`.
 - Handoff: `handoff_id, goal_chat_id, state, contract_version, fingerprint, created_at, submitted_at`. Do not expose full internal credential or unrelated tenant records.
 
-List endpoints return `{items: [...], next_cursor: ...}` where pagination is applicable. Message pagination uses sequence cursor, ordered ascending; the cursor is not an authorization token.
+### 4.1 Subject-scoped Message read semantics\n\n`GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/messages?after_sequence=&limit=` returns the visible history V(Subject), never the raw MainConversation. The server resolves the complete Parent Subject lineage recursively. For a root Subject, V(S) is its own messages. For a child Subject, V(S) is its own messages plus V(parent) truncated at and including the child's fork Message sequence; this cutoff is recursively applied at every ancestor edge.\n\nThe server applies `after_sequence` and `limit` to this resolved visible set, ordered by ascending MainConversation sequence. It must not paginate raw MainConversation rows and then filter. A cursor is a sequence position only, not an authorization token. The same authoritative visibility resolver must be reused by UI reads, model-context construction, execution recovery, summaries and tool context. `subject_id` must belong to the requested Goal-chat; inaccessible/foreign Subjects use the existing non-disclosure response.\n\nList endpoints return `{items: [...], next_cursor: ...}` where pagination is applicable.
 
 ## 5. Error mapping
 
@@ -168,7 +168,7 @@ List endpoints return `{items: [...], next_cursor: ...}` where pagination is app
    - non-human/machine/delegated channels default deny.
 5. Every list/detail/write/discovery/handoff endpoint rechecks exact OwnerScope at request time. No authorization locks or strict ordering against concurrent permission changes are required by Owner decision.
 6. For missing, tenant-mismatched, lifecycle-inaccessible, or unauthorized resources, return the same 404/non-disclosure shape.
-7. Discovery applies tenant + OwnerScope authorization + retained eligibility in the query before returning metadata. Detail retrieval checks again.
+7. Discovery applies tenant + applicable Subject/Public Output visibility + exact OwnerScope authorization + `retained_at IS NOT NULL` in the query before returning metadata. Maturity (`draft | confirmed`) is metadata only and never an eligibility gate. Detail retrieval checks again.\n8. Subject-scoped Message reads resolve recursive fork lineage on the server; pagination occurs after visibility resolution. Raw MainConversation history is never returned to a Subject-scoped caller.
 8. Worker routes are not exposed as public REST endpoints. Worker lifecycle transitions are internal application operations with claim/lease fencing.
 
 ## 7. Source-alignment findings and remaining work
@@ -176,4 +176,4 @@ List endpoints return `{items: [...], next_cursor: ...}` where pagination is app
 - Existing `ApiError` envelope and status mapping support this contract without a new error framework.
 - Existing API has no generated OpenAPI contract; do not invent an OpenAPI file or dependency for Alpha.
 - Route names and DTOs above are proposed; no source implementation exists yet.
-- Still required before freeze: compare every endpoint against HCI-01 baseline and DEV-TASK-115 task scope; verify Product/Project owner-scope handler coverage; verify request DTO serde behavior and pagination; implement route-level non-disclosure tests; independently review this exact document.
+- Still required before freeze: verify Product/Project owner-scope handler coverage; verify request DTO serde behavior and Subject-lineage pagination; implement route-level non-disclosure tests; independently review this exact document. The Subject read route and retained-vs-maturity semantics above are aligned to the accepted HCI-01 contracts.
