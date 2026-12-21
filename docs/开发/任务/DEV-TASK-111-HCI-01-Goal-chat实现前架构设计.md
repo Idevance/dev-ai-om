@@ -66,4 +66,4 @@
 
 | Date | From → To | Reason / evidence |
 |---|---|---|
-| 2026-12-21 | Proposed → In Progress | Owner “go”；开始 HCI-01 实现前架构设计；源码只读、文档范围。 |
+| 2026-12-21 | Proposed → In Progress | Owner “go”；开始 HCI-01 实现前架构设计；源码只读、文档范围。 |\n| 2026-12-21 | In Progress → In Progress | 追加核验 ai-pm-worker、ConversationReplyWorker、Team LLM 与 context 模块；确认旧 Conversation worker 不可直接复用，G-4 收窄为 Execution 模式选择；G-2 权威授权映射仍未证明。 |
