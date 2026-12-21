@@ -11,7 +11,7 @@
 - Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); current exact baseline is recorded in §8 below.
 - Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
 - Last Updated: `2026-12-21`
-- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; no source commit yet. [S0 physical contract candidate](../../../result/DEV-TASK-115/S0-物理契约候选与阻塞项-V0.1.md); [S0 adversarial review](../../../result/DEV-TASK-115/S0-物理契约候选对抗性复核-V0.1.md) — FAIL WITH CONDITIONS.
+- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; no source commit yet. [S0 physical contract candidate V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — SOURCE ALIGNMENT PARTIAL; NOT READY FOR DDL/API FREEZE.
 
 ## 1. Objective
 
@@ -60,8 +60,8 @@
 ### S5 — Verification and independent review
 
 - 单元/集成/数据库测试覆盖 DDL constraints、tenant isolation、GoalChat 初始化、sequence/idempotency、unknown commit replay、fingerprint mismatch、缺失 Execution fail-closed。
-- 并发/故障测试覆盖 claim/claim、claim/cancel、claim/finalize、lease expiry/reclaim、stale worker fencing、final reply uniqueness。
-- 授权测试覆盖 TrustedHuman/ExplicitGrant、Project/Product OwnerScope、deleted/tenant mismatch/unsupported channel/DB error、discovery/detail recheck/non-disclosure。
+- Worker/数据事务并发与故障测试覆盖 claim/claim、claim/cancel、claim/finalize、lease expiry/reclaim、stale worker fencing、final reply uniqueness。权限撤销、principal deactivation、OwnerScope lifecycle/ownership 变化与在途请求之间的权限并发不在 Alpha 范围内。
+- 授权测试覆盖 TrustedHuman/ExplicitGrant、Project/Product OwnerScope、deleted/tenant mismatch/unsupported channel/DB error、discovery/detail recheck/non-disclosure。测试验证请求处理时的授权结果；不覆盖撤权/停用/Product 生命周期变化与在途请求之间的竞态。
 - provenance/handoff 测试覆盖 lineage、retained eligibility、edit preservation、Receipt binding/duplicate/conflict（仅在接收端另获授权后）。
 - CI Debug/Release 及平台要求的完整门禁通过；独立审查针对精确 HEAD 进行，不由实现作者自审替代。
 
@@ -107,6 +107,19 @@
 - Candidate Intake protocol 当前未激活；不可跨模块假定已有 Receipt 实现。
 - 任何需要改变领域所有权、可见性、Goal 语义或 HCI-01 已接受行为的情况，立即停止并请求 Owner 决策。
 
+
+
+## 6.1 Owner decision — permission concurrency excluded
+
+Owner explicitly decided that DEV-TASK-115 1.0 Alpha does not need to handle concurrency between permission-state changes and in-flight Goal-chat requests. Therefore:
+- No OwnerScope/principal/membership authorization locks or strict authorization ordering.
+- No membership revoke-vs-write, principal deactivation-vs-request, or Product lifecycle-vs-request race tests.
+- Each request performs ordinary request-time principal and OwnerScope authorization checks.
+- A request that already passed its authorization check may finish if permissions or OwnerScope state change concurrently.
+- This exclusion does not remove ordinary database transaction integrity or Worker claim/lease correctness. Worker/data concurrency tests remain in scope.
+
+This is an explicit Alpha simplification, not an unresolved blocker. Revisit only if Owner changes this decision.
+
 ## 7. Authorization boundary
 
 **当前授权：Owner 已授权 DEV-TASK-115 实施（2026-12-21）。**
@@ -136,4 +149,4 @@
 - 2026-12-21: Created as **Proposed / Not Authorized** after Owner accepted V0.2 with conditions. No AI-PM implementation action performed.
 - 2026-12-21: **Owner activated DEV-TASK-115 — In Progress / Authorized.** Owner confirmed the Goal-chat 1.0 Alpha implementation Task Candidate after LLM summary. Authorization covers S0–S5 implementation scope (AI-PM source/migrations/schema/API/DTO/Worker implementation and tests) under this Task's boundaries. Production/shared DB migration execution, Worker runtime activation/provider calls, Candidate Intake receiver, merge, release and deployment remain separately gated.
 - 2026-12-21: **Implementation preflight refreshed.** AI-PM `master@82529535f1356e0e9e5e7954f738a1336a89ca5c`; migration ledger blob `9b235f3b4b108d50b43bac982d1d11f4cb5d3a86`; latest observed migration `0075_team_device_credential.sql` blob `5efc652094ae6dbf4490b526738de8f06376e801`; no `0076_` match returned by code search. Created branch `feat/dev-task-115-goal-chat-alpha` from the exact HEAD.
-- 2026-12-21: S0 physical contract candidate V0.1 and adversarial review recorded. Review result **FAIL WITH CONDITIONS**: 4 P1 and 3 P2 findings; Product OwnerScope authorization, submission fingerprint canonicalization, source-message composite binding and authz/write TOCTOU remain blockers. Migration directory full reconciliation remains open. No AI-PM source or migration change committed.
+- 2026-12-21: S0 V0.1/V0.2 candidates and reviews recorded as historical design evidence. Owner explicitly excluded permission-state TOCTOU/concurrency from Alpha; this is not a blocker. V0.3 source-alignment review partially verified OwnerScope and Worker retry defaults; JCS dependency, executable PostgreSQL DDL, API/DTO mapping and Output lineage remain open. No AI-PM source or migration change committed.
