@@ -54,5 +54,5 @@
 
 - 2026-12-20: Created as **Proposed**（T5；激活前置=089 完成 + infra 授权 + 部署窗口明示）。
 - 2026-12-21: Owner 会话 **"授权"** → In Progress（含 infra 侧动工授权；部署窗口=立即，Owner 即时指令下执行）。同批前置：PR #43（CORS expose Retry-After）已合 main `7d106d1`。
-- 2026-12-21: **TBD ① 定案（零 infra 代码改动）**：读 infra `token-service/src/issuer.rs`+gateway middleware 取证——平台令牌 issuer 权威盖写 `scope="access"`、固定 `aud="coder-micro-services"`，网关拒绝 scope≠access（"签 sem-ops scope"路径与网关模型冲突，废止）；令牌带 iam 注入 `roles`。定案：平台标准令牌即操作员令牌，SEM 侧 roles→scope 映射（`SEM_OPS_WRITE_ROLES` 默认 admin、`SEM_OPS_READ_ROLES` 默认 `*`、aud 默认 coder-micro-services）。协议 §6/§10 errata + 目录 + OpenAPI securitySchemes 回填。SEM 实现（roles 映射+新测试）`30898ce`；前端真实令牌接线（token.ts=平台会话令牌、base 默认 /gw 同源网关代理）ai-pm-frontend `520c7f7`。)
+- 2026-12-21: **TBD ① 定案（零 infra 代码改动）**：读 infra `token-service/src/issuer.rs`+gateway middleware 取证——平台令牌 issuer 权威盖写 `scope="access"`、固定 `aud="coder-micro-services"`，网关拒绝 scope≠access（"签 sem-ops scope"路径与网关模型冲突，废止）；令牌带 iam 注入 `roles`。定案：平台标准令牌即操作员令牌，SEM 侧 roles→scope 映射（`SEM_OPS_WRITE_ROLES` 默认 admin、`SEM_OPS_READ_ROLES` 默认 `*`、aud 默认 coder-micro-services）。协议 §6/§10 errata + 目录 + OpenAPI securitySchemes 回填。SEM 实现（roles 映射+新测试）`30898ce`；前端真实令牌接线（token.ts=平台会话令牌、base 默认 /gw 同源网关代理）ai-pm-frontend `520c7f7`。
 
