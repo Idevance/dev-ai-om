@@ -11,7 +11,7 @@
 - Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); current exact baseline is recorded in §8 below.
 - Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
 - Last Updated: `2026-12-21`
-- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; no source commit yet. [S0 physical contract candidate V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — SOURCE ALIGNMENT PARTIAL; NOT READY FOR DDL/API FREEZE.
+- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; no source commit yet. [S0 physical contract candidate V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — SOURCE ALIGNMENT PARTIAL; NOT READY FOR DDL/API FREEZE. [API/DTO contract candidate](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) — candidate only, not frozen.
 
 ## 1. Objective
 
