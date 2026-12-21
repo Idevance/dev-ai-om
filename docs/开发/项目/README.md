@@ -6,7 +6,7 @@
 
 | Project | Purpose | Repositories | Discovery Task |
 |---|---|---|---|
-| [SEM](sem.md) | 执行基础设施与执行消息/调度权威 | luqizheng/smark-sem | [DEV-TASK-002](../任务/DEV-TASK-002-sem-集成-发现.md) |
+| [SEM](sem.md) | 执行基础设施与执行消息/调度权威（协议关系见 [SEM 通信协议概览](../../架构/SEM-通信-协议-概览.md)） | luqizheng/smark-sem | [DEV-TASK-002](../任务/DEV-TASK-002-sem-集成-发现.md) |
 | [Runner](运行器.md) | Windows / Linux 执行端（一个 Project，两个仓库） | luqizheng/smark-window-runner, luqizheng/smark-linux-runner | [DEV-TASK-003](../任务/DEV-TASK-003-运行器-集成-发现.md) |
 | [Artifact](制品.md) | 通用 Artifact 存储、版本和引用服务 | luqizheng/smark-artifact-service | [DEV-TASK-004](../任务/DEV-TASK-004-制品-集成-发现.md) |
 | [LMMS](LMMS.md) | AI-PM 使用的 LMMS SDK / 服务集成 | luqizheng/lmms | [DEV-TASK-005](../任务/DEV-TASK-005-LMMS-集成-发现.md) |
