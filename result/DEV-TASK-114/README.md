@@ -2,7 +2,7 @@
 
 Date: 2026-12-21
 
-Status: **V0.1 independent review FAIL WITH CONDITIONS; V0.2 independent re-review PASS WITH CONDITIONS; awaiting Owner disposition of V0.2.**
+Status: **V0.1 independent review FAIL WITH CONDITIONS; V0.2 Owner-accepted with conditions after independent re-review PASS WITH CONDITIONS; implementation separately gated.**
 
 | Artifact | Purpose | Provenance | Status |
 |---|---|---|---|
@@ -16,7 +16,7 @@ No AI-PM source, schema, migration, API/DTO, tests, configuration, runtime, work
 
 ## V0.2 remediation candidate — 2026-12-21
 
-- [Goal-chat implementation preparation design V0.2](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — new remediation candidate addressing review findings F-114-01…05. It is **awaiting independent re-review** and is not an accepted/frozen implementation contract.
+- [Goal-chat implementation preparation design V0.2](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — new remediation candidate addressing review findings F-114-01…05. It is **Owner-accepted with conditions** after independent re-review PASS WITH CONDITIONS; it is not a frozen implementation contract.
 - V0.1 remains unchanged as the historical review target. The independent review result remains **FAIL WITH CONDITIONS** until V0.2 is re-reviewed; this does not authorize implementation.
 
-- [V0.2 independent re-review](独立复审-V0.2-2026-12-21.md) — **PASS WITH CONDITIONS**; F-114-01…05 closed in design/governance documentation; Owner disposition pending; no implementation authorization.
+- [V0.2 independent re-review](独立复审-V0.2-2026-12-21.md) — **PASS WITH CONDITIONS**; F-114-01…05 closed in design/governance documentation; Owner accepted V0.2 with conditions on 2026-12-21; no implementation authorization.
