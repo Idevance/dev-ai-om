@@ -16,6 +16,7 @@
 - [缺陷分流设计 V1](缺陷分流-设计-V1-2026-12-18.md) — 已接受（Owner 2026-12-18 验收，DEV-TASK-073 Completed，DEV-决策-011）；定义缺陷的类型化引用、三次对照（行为、转写、意图）与五类判定（规格缺口、规格缺陷、任务书缺陷、实现偏离、非缺陷）及其既有路由；OD-01 至 OD-06 已经 Owner 裁决（DEV-决策-011）。
 - [前端建项目团队归属设计 V1](前端-建项目-团队归属-设计-V1-2026-12-19.md) — Proposed（独立设计评审 DEV-REVIEW-074 最终 PASS @ blob `186a2b67`；待 Owner 确认；DEV-TASK-083）；规定 ai-pm-frontend 建项目页「所属团队」字段的取法：单团队自动归属、多团队必须选择、无团队或团队上下文不可用时拦下提交；请求体带必填 `team_id`；不改后端。
 - [团队级 Harness 凭据设计 V1](团队级-Harness-凭据-设计-V1-2026-12-19.md) — Draft（独立评审 DEV-REVIEW-075 最终 PASS @ blob `985c4d7d`；待 Owner 确认；DEV-TASK-084 增量 1）；在既有 Client Registry（`devenv.device` 上的 `cpk_` 凭据）上增加「团队归属」一种归属种类，满足 DEV-REQ-004 C-3 至 C-7：团队名下签发与撤销、不依赖个人在用状态、可见范围为所属团队的项目、不能执行正式人工决策、只能访问 `/mcp`；OD-02/03/07 待 Owner 裁决，其余 OD 评审者建议工程默认。
+- [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — **Owner 已确认（2026-12-22）**；定义 Goal-chat 内部 Conversation + Subject Workspace、Goal Header、Subject 创建/切换、Domain Context 和 Outputs 的用户可见交互；不包含代码实施授权。
 - [HCI-01 人机交互与目标驱动协作架构 V0.3](HCI-01-人机交互与目标驱动协作架构-V0.3.md) — Proposed；整合四个连续讨论串中的协作原则、Goal-Centric Multi-Subject、认知/证据/论证、澄清策略和 Goal Synthesis/Assessment；待独立设计评审与 Owner 最终确认。
 - [HCI-01 决策登记册 V0.3](HCI-01-决策登记册-V0.3.md) — 区分用户已确认原则、待裁决 TM 时间/版本提案和 Context Orchestration 提案。
 
