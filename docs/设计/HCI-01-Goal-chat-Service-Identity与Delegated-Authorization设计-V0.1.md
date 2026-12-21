@@ -268,3 +268,11 @@ No source, test, schema, token, credential, runtime, API or deployment changes a
 - Central Team Harness credential design: docs/设计/团队级-Harness-凭据-设计-V1-2026-12-19.md
 - Existing Artifact delegation design Task: DEV-TASK-020; its persisted issuance/revocation ledger is a separate workstream and not a reusable implementation.
 - Candidate Intake semantic protocol: protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md, Draft 0.1.0.
+
+## DEV-TASK-101 — Superseding deployment-boundary decision (2026-12-21)
+
+Owner subsequently confirmed that Goal-chat 1.0 Alpha is an in-process independent domain module within AI-PM, not a separately deployed service. Therefore this document's workload service-JWT and Goal-chat→AI-PM audience-grant design is retained as historical design for a possible future service split, but is **not applicable to the Alpha deployment model**.
+
+The business authorization properties remain: explicit user handoff consent, trusted human identity, exact OwnerScope eligibility, handoff/content binding, replay protection, idempotency and audit. The exact in-process mechanism should be simplified in the physical-contract design rather than mechanically retaining a service-oriented opaque grant.
+
+Current normative direction: [Goal-chat internal-module deployment decision addendum V0.1](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) and [Candidate Intake Protocol Draft 0.2.4](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md).
