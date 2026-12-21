@@ -149,6 +149,19 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 - Alpha 不引入通用知识库、复杂版本管理、自动分类或额外审批工作流。
 
 
+### 2.11 Discussion Output 的 Workspace 交互
+
+- Discussion Outputs 使用既有 Chat + Subject Workspace 双区域，不增加独立知识库页面或第二条 Conversation。
+- Chat 是形成和修改 Output 的主要交互面。LLM 发现潜在有价值内容时，可以说明保留理由并提出简洁草稿；用户可自然语言要求修改、保留、暂不保留或继续讨论。
+- LLM 提出草稿不等于持久保留；只有用户明确要求保留或明确确认后，才形成持久 Output。未保留草稿无需出现在 Workspace。
+- Subject Workspace 提供轻量“讨论成果”区域，只列出当前 Subject 可见/可用的已保留 Outputs；列表项显示标题、简短摘要、来源 Subject 和必要的成熟度提示。完整内容及相关 Message 来源按需查看。
+- 用户可在 Chat 中自然语言修改 Output。修改后的内容仍保留原始来源关系；Alpha 不要求完整版本历史 UI。
+- 用户可要求 LLM 在当前讨论中引用 Output；不得默认把所有 Outputs 注入每次上下文，且跨 Subject / Goal-chat 使用仍受现有可见性和授权规则约束。
+- 将 Output 作为当前 Subject 已接受结论或决定，必须是用户明确意图；意图不明确时 LLM 应说明采纳对象并请求确认。查看、保留、修改或引用都不代表采纳。
+- Candidate Handoff 的 Output 选择只出现在用户主动确认 Goal-chat Completed 后的交接流程中；用户可选择零项或多项。Active / Cancelled 不呈现或触发正式交接；选择材料不等于确认 CUT。
+- 空状态保持低干扰，不要求用户创建 Output。Alpha 不增加文件夹、标签、评分、强制分类、复杂筛选、批量管理或独立知识库导航。
+
+
 ## 3. 1.0 Alpha 最小用户旅程
 
 1. 用户用自然语言开始讨论，不填写创建表单。
@@ -246,6 +259,27 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 ### AC-17 完成但不交接
 
 **Given** Goal-chat Completed 且存在多个 Discussion Outputs，**When** 用户选择不交接任何 Output，**Then** Outputs 仍然保留，且不创建 CUT 或正式认知变更。
+
+
+### AC-18 LLM 建议不自动保存
+
+**Given** LLM 在讨论中识别到有价值内容，**When** LLM 只提出 Output 草稿而用户尚未要求保留，**Then** 不创建持久 Output。
+
+### AC-19 自然语言保留
+
+**Given** Chat 中展示了 Output 草稿，**When** 用户说“保留这个”或表达同等明确意图，**Then** LLM 整理并保留 Output，无需用户填写结构化表单。
+
+### AC-20 Workspace 轻量查看
+
+**Given** 当前 Subject 有已保留 Outputs，**When** 用户查看 Subject Workspace，**Then** 列表展示标题、摘要、来源 Subject 和必要成熟度；完整内容及 Message 来源按需查看。
+
+### AC-21 引用不等于采纳
+
+**Given** 用户要求在当前讨论中参考某 Output，**When** LLM 使用该 Output，**Then** 保留来源身份且不将其自动写为当前 Subject 的已接受结论。
+
+### AC-22 交接只发生在完成流程
+
+**Given** Goal-chat 仍为 Active 或已 Cancelled，**When** 用户查看 Discussion Outputs，**Then** 不提供或触发正式 Candidate Handoff；只有用户主动完成后才进入成果选择。
 
 ## 5. 明确不属于 1.0 Alpha
 
