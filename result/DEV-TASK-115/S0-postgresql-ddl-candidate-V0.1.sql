@@ -373,6 +373,9 @@ CREATE INDEX idx_execution_expired_lease
     ON goal_chat.execution (lease_expires_at)
     WHERE status = 'running';
 
+-- Retention alone determines whether an Output is retained-eligible. Do not add
+-- maturity='confirmed' to this index or to discovery predicates: maturity is
+-- independent metadata (draft/confirmed), not a privacy or access level.
 CREATE INDEX idx_output_retained
     ON goal_chat.output (tenant_id, retained_at DESC)
     WHERE retained_at IS NOT NULL;
