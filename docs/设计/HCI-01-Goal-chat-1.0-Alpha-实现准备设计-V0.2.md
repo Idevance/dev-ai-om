@@ -43,7 +43,7 @@
 | goal_chat.goal | id、tenant_id、goal_chat_id、title、description、background、expected_outcome、status（pending/confirmed）、revision、created_at、updated_at | UNIQUE(tenant_id,goal_chat_id,id)；复合 FK 到 Goal-chat；status CHECK；一个 Goal-chat 可有零到多个 Goal |
 | goal_chat.main_conversation | id、tenant_id、goal_chat_id、next_sequence | UNIQUE(tenant_id,id)；UNIQUE(tenant_id,goal_chat_id)，保证一对一 |
 | goal_chat.subject | id、tenant_id、goal_chat_id、parent_subject_id、fork_message_id、title、description、status | UNIQUE(tenant_id,goal_chat_id,id)；parent/fork 同时为空或同时非空；parent FK 同 Goal-chat |
-| goal_chat.message | id、tenant_id、goal_chat_id、conversation_id、subject_id、sequence、speaker/kind、content、metadata、created_at、execution_id? | 同域复合 FK；UNIQUE(tenant_id,conversation_id,sequence)；每个 execution 最多一条 team_reply 部分唯一索引 |
+| goal_chat.message | id、tenant_id、goal_chat_id、conversation_id、subject_id、sequence、speaker/kind、content、metadata、actor_principal_id、client_submission_id、request_payload_fingerprint、created_at、execution_id? | 同域复合 FK；UNIQUE(tenant_id,conversation_id,sequence)；用户消息 submission ID NOT NULL 且部分唯一；每个 execution 最多一条 team_reply 部分唯一索引 |
 | goal_chat.execution | id、tenant_id、goal_chat_id、conversation_id、source_subject_id、source_message_id、status、claim_generation、lease_token_hash、lease_owner、lease_expires_at、attempt_count、failure fields、timestamps | 一条源用户 Message 至多一条 Execution；租约状态 CHECK；同域复合 FK |
 | goal_chat.context_manifest | id、tenant_id、goal_chat_id、execution_id、call_no、provider/model identity、manifest JSON、fingerprint、created_at | UNIQUE(tenant_id,execution_id,call_no)；追加式/不可变 |
 | goal_chat.output | id、tenant_id、goal_chat_id、source_subject_id、title、content/summary、maturity、retained_at、revision、timestamps | 同 Goal-chat Subject FK；只持久化用户明确保留的 Output |
@@ -82,6 +82,21 @@ Goal-chat 的 Product/Project 归属不意味着关联 Project 可自动读写�
 GoalChat.current_subject_id 在 GoalChat 创建事务中允许暂时为空，但必须在事务提交前指向同域 Root Subject；因此该列可空仅用于事务内初始化阶段，提交后的业务约束为非空。若使用 DEFERRABLE FK，必须确认目标 PostgreSQL 约束定义支持该提交时检查；否则在插入 Root Subject 后立即更新指针。
 
 ForkMessage 的 FK 可以保证 Message 属于同一 Goal-chat，但不能单靠 FK 证明它处于 ParentSubject 当时可见的祖先 lineage；创建 Subject 时必须在事务中按服务端 lineage 规则验证 ForkMessage 可见。不要使用会错误限制 ForkMessage 只能来自 ParentSubject 直接发言的过窄 FK。
+
+### 3.4 Message 顺序、提交幂等与原子接受
+
+每个客户端提交必须携带稳定的 client_submission_id（UUID）；同一次逻辑提交的网络重试必须复用该 ID。对用户消息，client_submission_id、actor_principal_id 与 request_payload_fingerprint 均为 NOT NULL；非用户消息不携带 client_submission_id。数据库建立部分唯一索引 UNIQUE(tenant_id, conversation_id, client_submission_id) WHERE message_kind='user'。request_payload_fingerprint 是对规范化提交语义计算的稳定摘要，至少绑定 message content、subject_id、message kind、客户端提交的所有影响执行语义的 metadata/attachment references，以及请求契约版本；actor_principal_id 作为独立绑定字段比较，不由 fingerprint 代替。算法/序列化库留待实现级确定。
+
+事务流程：
+
+1. API 先按当前可信 principal 与 Goal-chat OwnerScope 重新授权，然后开始事务，按 §3.7 锁定 Goal-chat → MainConversation。
+2. 在分配 sequence 前，按 tenant + conversation + client_submission_id 查找已有用户 Message。
+3. 若已存在且 actor_principal_id、subject_id、message kind、request_payload_fingerprint 完全一致，返回该 Message 及其唯一 Execution；不得递增 sequence 或重复写入。
+4. 若已存在但任何绑定/内容不同，返回 Conflict；不得覆盖原记录或泄露未授权对象详情。
+5. 若不存在，对 next_sequence 原子递增，插入 user Message 与唯一 queued Execution，并绑定相同 source IDs。
+6. 同事务提交；任一步失败全部回滚。提交结果未知时客户端必须使用原 client_submission_id 和完全相同请求重试。
+
+UNIQUE(tenant_id, conversation_id, sequence) 与用户消息的 submission ID 部分唯一索引是数据库最终防线。每个 source user Message 通过 UNIQUE(tenant_id, goal_chat_id, source_message_id) 最多创建一个 Execution。由于所有提交先锁定同一 GoalChat/MainConversation 后再检查幂等键，应用层串行化与唯一约束共同处理并发重试；唯一约束冲突时回滚并在新事务中读取胜者、比较完整绑定，不得仅靠先查后插。若 replay 时已存在 Message 却缺少对应 Execution，视为持久化完整性故障并 fail closed，不得自动创建第二条 Message 或猜测补建 Execution。
 
 ### 3.5 Execution 与最终回复唯一性
 
