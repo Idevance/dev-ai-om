@@ -183,6 +183,28 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 - 发现和读取均须由权威权限边界验证；无法验证或无权访问时 fail closed，不泄露受限内容或其存在性。
 - Alpha 不建立全局知识库、独立搜索页面、后台订阅、自动推荐、复杂筛选或物理索引设计。
 
+
+### 2.14 Discussion Output 可见范围与发现/读取边界（DEV-TASK-110）
+
+- Output 的 Goal-chat ownership 不代表该 Goal-chat 内所有 Subject 自动拥有可见权。Subject Workspace 只列出当前 Subject 自身形成的 retained Outputs，以及通过既有授权流程明确引用/提供给当前 Subject 的 Outputs；不得因为 Subject 属于同一 Goal-chat 就自动列出、读取或注入其他 Subject 的全部 Outputs。
+- 跨 Subject 默认发现范围仍受 §2.5 的 Public Output 规则约束；跨 Goal-chat 发现还必须通过权威权限系统的 discover/read 检查。“当前用户有权发现”必须同时满足适用的可见性规则和权威授权检查。用户请求只限定本次操作目的，不覆盖可见性或权限。
+- “找一下/有没有”只授权本次发现，并只展示完成匹配所需的最小必要信息（例如标题、简短摘要、来源和匹配理由）；不得据此读取完整正文、采纳或交接。
+- 用户明确要求“查看详情”时，才在权限允许范围内读取完整详情；明确要求“参考/使用/比较/分析”时，可为该目的在本次请求中读取并引用所需内容。每次发现和读取均须通过权威权限检查；无法验证或无权访问时 fail closed，不泄露受限内容或其存在性。
+- 发现、读取和引用不创建持久访问授权，不改变 Output owner，不自动创建当前 Subject 的本地 Output，也不代表 Explicit Adoption。新综合成果仍须由用户明确要求保留，方可创建新的本地 Output 并保留来源引用。
+- 本节仅澄清既有逻辑语义；不新增可见性层级、授权机制、索引、实体、状态或 UI 页面。
+
+### AC-35 Workspace 可见范围不等于 Goal-chat 全量范围
+
+**Given** 同一 Goal-chat 中 Subject A 与 Subject B 各自拥有来源于自身讨论的 Outputs，**When** 用户查看 Subject B 的 Workspace，**Then** 默认只列出 B 自身形成的 Outputs；A 的 Output 只有在按授权流程明确引用/提供给 B 后才属于 B 的可用范围，不因 Goal-chat owner 相同而自动展示或注入。
+
+### AC-36 发现与完整读取分离
+
+**Given** 用户只说“找一下/有没有”某项旧成果，**When** LLM 执行发现，**Then** 只使用授权范围内完成匹配所需的最小信息并呈现匹配摘要；不自动读取完整正文、采纳或交接。用户明确要求查看详情或参考/使用/比较/分析后，才按相应目的和权限读取所需内容。
+
+### AC-37 跨上下文发现同时受可见性与授权约束
+
+**Given** 用户请求发现另一 Subject 或 Goal-chat 的 Output，**When** LLM 执行发现或读取，**Then** 跨 Subject 默认遵守 Public Output 规则，跨 Goal-chat 还须通过权威权限检查；用户请求不覆盖可见性或权限，无法验证或无权访问时 fail closed 且不泄露受限内容或其存在性。
+
 ## 3. 1.0 Alpha 最小用户旅程
 
 1. 用户用自然语言开始讨论，不填写创建表单。
@@ -466,3 +488,5 @@ The detailed source evidence and blob SHAs are in [DEV-TASK-103 result](../../re
 ### AC-34 新成果保留来源
 **Given** 当前讨论基于旧 Output 形成实质不同的新综合成果，**When** 用户明确要求保留，**Then** 创建新 Output 并记录来源 Output 引用，原 Output 保持不变。
 
+
+- 2026-12-21：依据 DEV-TASK-110 整体一致性评审，新增 §2.14 与 AC-35–37，明确 Workspace 可见范围、Public Output/权威授权约束及发现与完整读取分层；仅澄清既有语义，不新增机制；实现仍未授权。
