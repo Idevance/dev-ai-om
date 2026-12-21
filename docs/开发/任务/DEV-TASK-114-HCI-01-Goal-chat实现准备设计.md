@@ -3,10 +3,10 @@
 - Task ID: `DEV-TASK-114`
 - Goal: HCI-01 Goal-chat 1.0 Alpha
 - Type: **DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION**
-- Status: **In Review — V0.2 Re-review PASS WITH CONDITIONS; Awaiting Owner Disposition**
+- Status: **In Review — V0.2 Owner Accepted With Conditions; implementation separately gated**
 - Authorization: **Authorized — Owner “go” 2026-12-21；仅限 AI-PM 只读源码/迁移约定核验与 dev-ai-om 实现准备设计文档**
 - Last Updated: 2026-12-21
-- Owner disposition: **Design V0.1 accepted with conditions** (Owner message “接受”, 2026-12-21); V0.1 independent review **FAIL WITH CONDITIONS**; V0.2 independent re-review **PASS WITH CONDITIONS**; Owner disposition of V0.2 pending.
+- Owner disposition: **Design V0.2 accepted with conditions** (Owner message “go”, 2026-12-21); V0.1 independent review **FAIL WITH CONDITIONS**; V0.2 independent re-review **PASS WITH CONDITIONS**; implementation authorization remains separate and has not been granted.
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
 - Repositories: `Idevance/ai-pm`（只读源码与迁移核验）；`Idevance/dev-ai-om`（任务/设计文档）
 - Execution Links: None — design preparation only; no code branch or PR
@@ -160,6 +160,6 @@ Append-only.
 
 Do not mark **Completed** until AC-114-01…08 are satisfied, all findings in the independent adversarial review are closed and re-reviewed, and all acceptance conditions are dispositioned. Owner acceptance of the design candidate does not by itself close this Task. A completed design-preparation Task does not authorize implementation, schema/API freeze, tests, PR, merge, release or deployment.
 
-- 2026-12-21: **V0.2 remediation candidate prepared** — addressed F-114-01…05 in a new document while retaining V0.1 unchanged as historical review target. V0.2 is not yet independently accepted; re-review required. No AI-PM implementation/runtime action performed.
+- 2026-12-21: **V0.2 remediation candidate prepared** — addressed F-114-01…05 in a new document while retaining V0.1 unchanged as historical review target. V0.2 was accepted by Owner on 2026-12-21 with the independent re-review conditions; no schema/API freeze or implementation authorization. No AI-PM implementation/runtime action performed.
 
 - 2026-12-21: **V0.2 independent re-review PASS WITH CONDITIONS** — F-114-01…05 closed in design/governance documentation. Task now awaits Owner disposition of V0.2; no schema/API freeze or implementation authorization.
