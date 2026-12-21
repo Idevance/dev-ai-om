@@ -22,3 +22,18 @@
 - 生产注册完成：computer `18cf7a24` / runner `9f592a4e`（key v2），心跳 15s 节拍流入生产 sem-server（healthy/accepting），身份存于 WPF 默认 DPAPI 库。
 - disposable conformance 环境（sem-server-conf/sem-pg-conf @18081 + 数据目录）已拆除；如需复跑按 LIVE-CONFORMANCE 文档的环境节 + run-sem.sh 模式重建（独立 postgres + 独立信任锚 + SEM_SERVICE_KEY_PATH 数据目录 700 且属主=容器用户）。
 - 未完成项（开放）：linux alpha 主机 daemon 部署（需该主机访问方式）；ai-pm→SEM 派发桥核实/接通；bootstrap 协议批准后启用自动启动 Harness。
+
+- 分支清理（2026-12-21，Owner 授权）：window-runner 远端 13 个超换分支已删除（tips 记录如下，SHA 仍可从本地克隆对象恢复）；linux-runner integration/linux-identity-r2 已将 LNX-07 评审文档 cherry-pick 进 main（e2f6703）后删除，fix/lnx-07-real-cgroup-acceptance（tip e1f8390）已删（其交付内容经 PR #19 在 main）。
+  - origin d1b1628
+  - origin/docs/external-agent-boundary 134703d
+  - origin/docs/idevance-public-brand-2026-12-08 e6ac03b
+  - origin/docs/runner-boundary-readme-v2 3be3e91
+  - origin/docs/runner-boundary-readme-v2-clean e745f7f
+  - origin/docs/runner-responsibility-boundary-v1 fa6e8f8
+  - origin/feat/windows-csharp-wpf-spike-01 859e3dc
+  - origin/feat/windows-execution-engine-01 102fd79
+  - origin/feat/windows-runner-rewrite-01 a7f6697
+  - origin/feat/windows-sem-identity-r2 adc5174
+  - origin/feat/windows-sem-identity-v1 c287991
+  - origin/feat/windows-sem-mutual-key-rotation-v1 eb5382c
+  - origin/fix/workspace-path-and-rollback-safety cdc3ced
