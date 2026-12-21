@@ -311,3 +311,16 @@ Owner confirmed that Goal-chat 1.0 Alpha is an **independent domain module insid
 - DEV-TASK-096/099/100 remain historical evidence. Their independent workload/service-JWT assumptions are superseded for the Alpha deployment model by DEV-TASK-101; DEV-TASK-100 remains useful evidence if a future service split is considered.
 
 See [Goal-chat internal-module deployment decision addendum V0.1](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) and [Candidate Intake Protocol Draft 0.2.4](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). This is a design decision only and does not authorize implementation.
+
+
+## 12. Candidate Intake in-process contract — DEV-TASK-102 (2026-12-21)
+
+Following the Owner-confirmed deployment boundary in §11, DEV-TASK-102 defines the minimal Candidate Intake contract candidate:
+
+- Goal-chat calls AI-PM Candidate Intake through a controlled in-process application interface; no separate service identity, service-JWT, audience grant, public endpoint or opaque delegation-grant service is introduced.
+- AI-PM derives trusted human context from its authenticated request/application adapter, independently checks interactive-human channel and exact OwnerScope eligibility, and binds explicit user submit consent to the Goal-chat instance, handoff_id, package fingerprint and submit operation.
+- AI-PM computes the package fingerprint and atomically persists the recoverable candidate package, immutable Handoff Receipt and audit evidence. Success is returned only after commit.
+- Same identity/content retries return the prior receipt; changed content or actor/scope/operation binding conflicts. CUT/Task authority remains with AI-PM.
+- Product-scoped intake remains fail-closed until Product identity and authorization are evidenced. Fingerprint does not prove UI/source semantic correspondence.
+
+The detailed candidate is recorded in [DEV-TASK-102 design evidence](../../result/DEV-TASK-102/Candidate-Intake-进程内物理契约设计记录-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The contract is a design candidate pending consistency review; it is not an API/schema freeze or implementation authorization.
