@@ -79,9 +79,10 @@
 1. [**Goal-chat 1.0 Alpha 实现准备设计 V0.1（历史审查对象）**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.1.md)。
 2. [**Goal-chat 1.0 Alpha 实现准备设计 V0.2（修订候选，待复审）**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md)：补齐 Goal 持久化、Message submit idempotency、Worker claim 锁序、current_subject 同域 FK/初始化保证及审批状态。
 3. [**AI-PM 源码与 migration 约定核验记录**](../../../result/DEV-TASK-114/实现准备设计与源码核验记录-2026-12-21.md)：精确源版本、文件级 SHA、适用惯例、证据和未知项。
-4. [**Independent adversarial review V0.1**](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md)：FAIL WITH CONDITIONS；3 项 P1、2 项 P2。\n5. [**Independent re-review V0.2**](../../../result/DEV-TASK-114/独立复审-V0.2-2026-12-21.md)：PASS WITH CONDITIONS；F-114-01…05 在设计/治理文档层面关闭，等待 Owner 对 V0.2 作出处置。
+4. [**Independent adversarial review V0.1**](../../../result/DEV-TASK-114/独立对抗性审查-2026-12-21.md)：FAIL WITH CONDITIONS；3 项 P1、2 项 P2。
+5. [**Independent re-review V0.2**](../../../result/DEV-TASK-114/独立复审-V0.2-2026-12-21.md)：PASS WITH CONDITIONS；F-114-01…05 在设计/治理文档层面关闭，等待 Owner 对 V0.2 作出处置。
 6. [**Evidence archive index**](../../../result/DEV-TASK-114/README.md)。
-4. 更新本 Task 与 Task Register / Status Board 的交付链接和状态。
+7. 更新本 Task 与 Task Register / Status Board 的交付链接和状态。
 
 ## 6. Verification baseline
 
