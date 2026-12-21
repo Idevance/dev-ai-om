@@ -32,6 +32,8 @@
 
 - [CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner 已确认的 AI-PM → KB / PC / ProjC 认知更新跨领域工作项契约；规定领域独立决策及 Markdown/Git 持久化。属于拟议设计基线；线路级绑定仍待确定。
 
+- [KB / PC / ProjC 使用文档 V1 —— CUT 更新全链路](KB-PC-PROJC-使用-文档-V1.md) — 使用视角的端到端叙述：草稿→逐条确认→冻结→全量分发→各服务独立消费→终态回调，附三服务消费视角、使用红线与 FAQ。仅重组上述已确认基线，不引入新行为；服务本体尚未实现，不构成实现授权。待 Owner 评审。
+
 - [AI-PM 产品与系统架构基线 V1](../架构/Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — AI-PM 的职责边界，包括 CUT 生命周期、分发和 Task 创建。
 - [KB Markdown + Git 存储拓扑 V1](../设计/KB-Markdown-Git-存储-拓扑-V1.md) — KB 规范内容目标，以及 Git/投影迁移依赖，包括 CUT accepted 结果要求。
 
