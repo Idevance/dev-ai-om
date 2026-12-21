@@ -173,6 +173,16 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 - Subject fork 只按既有规则继承可见 Message 历史，不自动复制 Outputs。
 - 不增加全局知识库、Output 转移/归档状态、级联删除或自动同步机制。
 
+### 2.13 跨 Goal-chat 成果发现与复用
+
+- 用户以自然语言提出发现、回忆、比较或复用旧成果的意图；不要求用户知道 Output / Goal-chat / Subject 内部 ID，也不要求结构化搜索表单。
+- LLM 只在当前用户有权发现的 retained Outputs 范围内按需发现；不默认扫描全部历史 Goal-chat，也不把全部 Outputs 注入每次模型上下文。
+- “找一下”授权本次发现；用户明确要求“参考/使用”时，授权为该目的本次读取和引用；任何一次请求都不产生 blanket 或未来访问许可。
+- 匹配结果说明标题、摘要、来源 Goal-chat/Subject 和匹配理由；多个实质候选且歧义会影响判断时，只提出一个聚焦澄清问题。
+- 引用不等于采纳；Explicit Adoption 仍需用户明确确认。新综合成果只有用户明确要求保留才创建新 Output，并保留来源 Output 引用。
+- 发现和读取均须由权威权限边界验证；无法验证或无权访问时 fail closed，不泄露受限内容或其存在性。
+- Alpha 不建立全局知识库、独立搜索页面、后台订阅、自动推荐、复杂筛选或物理索引设计。
+
 ## 3. 1.0 Alpha 最小用户旅程
 
 1. 用户用自然语言开始讨论，不填写创建表单。
@@ -434,4 +444,25 @@ The detailed source evidence and blob SHAs are in [DEV-TASK-103 result](../../re
 ### AC-27 Subject fork 不复制 Outputs
 
 **Given** Subject B 从 Subject A 派生并继承部分 Message 历史，**When** B 建立后，**Then** A 的 Outputs 不被自动复制；B 只能按授权规则引用来源成果。
+
+### AC-28 自然语言发现
+**Given** 用户知道过去讨论过某主题但不知道 Output ID，**When** 用户用自然语言请求查找，**Then** LLM 在授权范围内发现并呈现匹配结果，不要求结构化表单或内部 ID。
+
+### AC-29 发现范围受限
+**Given** 用户请求寻找旧成果，**When** LLM 执行发现，**Then** 只搜索用户有权发现的 Outputs；不默认扫描不可访问的 Goal-chat 或泄露其内容/存在性。
+
+### AC-30 本次请求授权本次使用
+**Given** 用户明确要求参考某个旧成果，**When** LLM 匹配并读取该成果，**Then** 可为本次请求使用它，但不产生 blanket 或未来访问许可。
+
+### AC-31 引用不等于采纳
+**Given** 用户要求比较或参考旧 Output，**When** LLM 使用其内容，**Then** 明确来源且不自动将其变为当前已接受结论。
+
+### AC-32 歧义最小澄清
+**Given** 存在多个实质不同的可能匹配，**When** 选择会改变分析结果，**Then** LLM 只提出一个聚焦澄清问题；若匹配明确则直接继续并说明来源。
+
+### AC-33 权限无法验证时拒绝读取
+**Given** 旧 Output 的访问权限无法验证或已被拒绝，**When** 用户请求引用，**Then** 不读取或泄露受限内容，说明无法访问并请求用户提供授权内容或选择其他来源。
+
+### AC-34 新成果保留来源
+**Given** 当前讨论基于旧 Output 形成实质不同的新综合成果，**When** 用户明确要求保留，**Then** 创建新 Output 并记录来源 Output 引用，原 Output 保持不变。
 
