@@ -11,3 +11,9 @@ Status: **Owner accepted V0.1 with conditions; independent adversarial review FA
 | [Independent adversarial review](独立对抗性审查-2026-12-21.md) | Challenges persistence completeness, message idempotency, worker lock ordering, same-domain constraints and governance state | AI-PM HEAD 82529535; HCI-01 baseline; Candidate Intake Protocol 0.2.7 | **FAIL WITH CONDITIONS** — 3 P1, 2 P2; V0.2 remediation/re-review required |\n| [DEV-TASK-114](../../docs/开发/任务/DEV-TASK-114-HCI-01-Goal-chat实现准备设计.md) | Canonical task scope, acceptance and authorization | Owner “go” 2026-12-21; Owner accepted V0.1 with conditions | In Review — Remediation Required; implementation not authorized |
 
 No AI-PM source, schema, migration, API/DTO, tests, configuration, runtime, worker activation, provider call, PR, merge, release or deployment was performed.
+
+
+## V0.2 remediation candidate — 2026-12-21
+
+- [Goal-chat implementation preparation design V0.2](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — new remediation candidate addressing review findings F-114-01…05. It is **awaiting independent re-review** and is not an accepted/frozen implementation contract.
+- V0.1 remains unchanged as the historical review target. The independent review result remains **FAIL WITH CONDITIONS** until V0.2 is re-reviewed; this does not authorize implementation.
