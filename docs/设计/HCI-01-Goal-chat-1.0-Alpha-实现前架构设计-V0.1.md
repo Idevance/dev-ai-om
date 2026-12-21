@@ -101,7 +101,7 @@ Output 可见性不能由 Message fork 规则推导。Workspace 默认列出当�
 
 跨 Subject 默认遵循 Public Output 规则。跨 Goal-chat 发现和读取必须经过权威权限检查，并且同时满足内容可见性规则；“找一下”只允许最小必要发现信息，查看详情/参考/比较/分析才按目的读取完整内容。引用、读取不产生持久访问许可，也不代表 Explicit Adoption。
 
-**未完成的关键核验：** 当前观察到的 `CallerScope` / `project_visibility_predicate` 是 Project 可见性设施，不能据此宣称已存在 Goal-chat/Output 跨 Goal-chat discover/read 的完整权威授权能力。DEV-TASK-111 不新增 ACL 或全局授权框架；实现前必须明确 GoalChat 的 OwnerScope 到权威权限检查的映射，以及发现结果是否允许暴露最小元数据。无法证明时 fail closed。该项是实现前置条件，不得以 LLM 判断替代。
+**状态更新（G-2）：** 上述原始风险已由 §13 的源码核验与 OwnerScope 映射关闭。Product / Project 的权威资源可见性规则已明确，Alpha 不新增 Goal-chat ACL。跨 Goal-chat discover/read 的查询级强制执行、租户隔离、删除资源、通道不对称、DB 错误 fail-closed 与不披露测试仍是实现验收要求；这属于实现证明，不再是架构映射未决项。不得以 LLM 判断替代数据库授权。
 
 ## 7. Candidate Handoff 与 CUT/Task 边界
 
@@ -131,14 +131,14 @@ Output 可见性不能由 Message fork 规则推导。Workspace 默认列出当�
 
 ## 9. 实现前必须关闭的事项
 
-| ID | 事项 | 当前判断 | 关闭方式 |
+| ID | 事项 | 当前判断 | 实现前/实现阶段关闭方式 |
 |---|---|---|---|
-| G-1 | GoalChat OwnerScope 的创建/读取授权入口映射 | 部分可复用；须逐入口验证 | 精确映射现有 Product/Project owning-Team active-human 原语 |
-| G-2 | 跨 Goal-chat Output discover/read 权威权限 | **未证明，阻塞该切片** | 定义 OwnerScope 对应的权威资源检查与最小元数据披露规则；不得新增通用 ACL |
-| G-3 | Goal-chat 表/约束/索引与迁移布局 | 未冻结 | 实现 Task 中结合现有 migration 命名、FK、tenant 复合约束设计 |
-| G-4 | Execution worker / 模型调用的现有运行时装配点 | 本轮未完整追踪 | 在实现 Task 前只读追踪 Team LLM、worker、队列/恢复入口，确定最小接线位置 |
-| G-5 | Output 修改与来源 Message 约束 | 逻辑已明确，物理关系未定 | 约束来源 ID 同属 GoalChat 且可见；不要求完整版本历史 |
-| G-6 | Candidate Intake 与 Goal-chat 事务边界 | 已有协议方向 | 保持独立事务/应用调用；以 Receipt 幂等解决跨模块重试，不做跨域单事务耦合 |
+| G-1 | GoalChat OwnerScope 的创建/读取授权入口映射 | **架构原则明确；入口级实现核验待做** | 每个 CRUD/query/command 入口按可信 principal、精确 OwnerScope 与 owning-Team active-human 规则验证；不复用人工决策门替代资源授权 |
+| G-2 | 跨 Goal-chat Output discover/read 权威权限 | **架构映射已关闭（§13）；实现强制执行待验收** | 查询层先授权再发现，详情读取重新授权；覆盖 tenant、deleted resource、channel asymmetry、DB fail-closed 与 non-disclosure |
+| G-3 | Goal-chat 表/约束/索引与迁移布局 | **未冻结，留给独立实现设计** | 结合现有 migration、FK、tenant 复合约束、sequence uniqueness、Execution final-reply uniqueness 设计并评审 |
+| G-4 | Execution worker / 模型调用运行时装配 | **架构决策已关闭（§14）；实现前置核验待做** | Durable background Execution；现有 worker host 内增加专属 off-by-default loop；实现 claim-generation fencing、timeout/lease、retry 与 crash-window 处理 |
+| G-5 | Output 修改与来源 Message 约束 | **逻辑规则已明确；物理约束未冻结** | 实现时证明 source Message/Subject 属于同一 GoalChat 且满足来源可见性；修改保留 provenance；不要求 Alpha 版本历史 UI |
+| G-6 | Candidate Intake 与 Goal-chat 事务边界 | **架构边界已关闭；实现契约/故障语义待验收** | Goal-chat 与 Candidate Intake 分开事务；Receipt 幂等处理跨模块重试；验证 handoff identity、content binding、audit 原子性与冲突结果 |
 
 ## 10. 不纳入 Alpha 的内容
 
@@ -151,14 +151,15 @@ Output 可见性不能由 Message fork 规则推导。Workspace 默认列出当�
 
 ## 12. Runtime composition clarification (DEV-TASK-111 source follow-up)
 
-Further read-only tracing of `apps/ai-pm-worker/src/main.rs` and the existing conversation/LLM modules refines G-4:
+Further read-only tracing of `apps/ai-pm-worker/src/main.rs` and the existing conversation/LLM modules established the runtime composition boundary:
 
-- AI-PM already has an `ai-pm-worker` process with independently spawned loops. Its seventh loop runs `pm_ai::conversation_reply::ConversationReplyWorker`, gated by `AI_PM_CONVERSATION_REPLY` (default off); the module owns scan/re-entry/provider resolution/accounting details.
-- That loop is specifically the producer for legacy `ai_conversations` (Batch G / D-4). It is **not** a Goal-chat execution engine and must not be reused as Goal-chat business logic.
-- Existing `pm-ai::analysis_model` and `pm-application::team_llm_catalog` demonstrate model resolution and adapter patterns, but their current role/project analysis semantics are not automatically the Goal-chat team orchestration contract.
-- Therefore the likely minimal deployment shape is a Goal-chat-specific application/execution service plus a separately gated worker loop hosted by the existing worker process, only if durable asynchronous execution is selected. No new worker binary is required by the current evidence. The exact queue/claim/retry and process composition remain an implementation-level decision and must preserve Goal-chat Execution idempotency, Context Manifest immutability and terminal fencing.
+- AI-PM already has an `ai-pm-worker` process with independently spawned loops. Its legacy Conversation loop is gated by `AI_PM_CONVERSATION_REPLY` (default off) and is coupled to legacy `ai_conversations`.
+- The legacy loop is **not** a Goal-chat execution engine and must not be reused as Goal-chat business logic.
+- Existing `pm-ai` model adapters and `pm-application::team_llm_catalog` provide transport/model-resolution patterns, but Goal-chat must define its own orchestration role key and persisted execution contract.
+- **G-4 decision (superseding the earlier open question):** Alpha uses durable background Execution through one Goal-chat-specific loop hosted by the existing worker process. No new worker binary or generic job framework. The loop has a dedicated off-by-default activation gate.
+- The Goal-chat Execution record is the durable work item. Claim/reclaim, generation fencing, timeout/lease coordination, retry classification, crash-after-provider-success handling and atomic final reply/Completed remain implementation preflight requirements detailed in §14.
 
-This closes the narrow question “is there an existing worker host/composition point?” with **yes**, but does not prove that the legacy conversation worker or task-run executor is reusable. G-4 is narrowed to a focused implementation-task preflight: decide whether Goal-chat execution is durable background work or request-bound work for Alpha, then trace only the selected path. Do not build a generic job framework.
+This closes the worker-host and execution-mode architecture decisions. The selected path's concrete SQL/state transitions still require implementation design and validation; do not interpret this as implementation authorization.
 
 
 ## 13. G-2 authorization mapping decision (source-verified design)
