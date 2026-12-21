@@ -14,7 +14,7 @@
 
 ## 1. 目的与边界
 
-定义 Goal-chat 将用户选定的认知变更候选材料可靠交接给 AI-PM 的最小跨程序边界。
+定义 Goal-chat 将用户选定的认知变更候选材料可靠交接给 AI-PM 的最小模块交接边界。
 
 本协议只覆盖 **Goal-chat → AI-PM Candidate Handoff**。它不定义正式 CUT 的 DTO、生命周期、用户确认、冻结、分发或 KB / PC / ProjC 消费协议；这些继续由 `IVP-AI-PM-COGNITION-CUT-001` 负责。
 
