@@ -191,7 +191,7 @@ CREATE TABLE goal_chat.execution (
     lease_token_hash    bytea,
     lease_owner         text,
     lease_expires_at    timestamptz,
-    attempt_count       integer NOT NULL DEFAULT 0 CHECK (attempt_count BETWEEN 0 AND 3),
+    attempt_count       integer NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
     available_at        timestamptz NOT NULL DEFAULT now(),
     failure_code        text,
     failure_detail      text,
