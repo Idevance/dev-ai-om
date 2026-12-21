@@ -1,152 +1,83 @@
-# DEV-TASK-115 — HCI-01 Goal-chat 1.0 Alpha 实现
+# DEV-TASK-115 — HCI-01 Goal-chat 1.0 Alpha 开发交付文档
 
 - Task ID: `DEV-TASK-115`
-- Type: **IMPLEMENTATION + MIGRATION + API + WORKER + TESTS + VALIDATION**
-- Status: **In Progress — Authorized**
-- Design baseline: [HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2](../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md)
-- Design review: [DEV-TASK-114 V0.2 独立复审](../../../result/DEV-TASK-114/独立复审-V0.2-2026-12-21.md) — PASS WITH CONDITIONS
-- Owner disposition: V0.2 **ACCEPTED WITH CONDITIONS** (2026-12-21)
-- Implementation repository: `Idevance/ai-pm`
+- Type: **DESIGN + DOCUMENTATION + ACCEPTANCE CRITERIA**
+- Status: **In Review — Developer Handoff Ready**
+- Authorization: **Authorized — documentation and requirements handoff only (Owner, 2026-12-21)**
+- Product baseline: [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md)
+- Detailed design: [HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md)
+- Developer handoff: [开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md)
 - Governance repository: `Idevance/dev-ai-om`
-- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); current exact baseline is recorded in §8 below.
-- Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
-- Last Updated: `2026-12-21`
-- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; migration 0076_goal_chat.sql committed on the implementation branch (PostgreSQL 16 execution/integration tests pending). [S0 physical contract V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — frozen Alpha implementation baseline. [API/DTO V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) — frozen Alpha implementation baseline. PostgreSQL 16 integration validation pending.
+- Implementation owner: **Development team (separately assigned by engineering management)**
+- Last Updated: 2026-12-21
 
 ## 1. Objective
 
-在 AI-PM 现有单体应用/Worker 架构内，以最小垂直切片交付 Goal-chat 1.0 Alpha。严格落实 V0.2 设计和独立复审条件；不创建独立微服务、crate、worker binary、通用 Job/Workflow 框架或第二套 job entity。
+将 Owner 与 AI 讨论形成的 Goal-chat 1.0 Alpha 产品方案，整理成开发团队可直接理解、实现和验收的交付包。
 
-本 Task 已由 Owner 明确授权启动实施。可按 S0–S5 范围创建 AI-PM 实现分支并修改实现代码；所有 Mandatory implementation gates 与独立的运行时/接收端/合并发布门槛仍然有效。
+**本 Task 的交付是产品要求、交互设计、领域边界、验收标准和讨论决策记录；不负责编写或修改 AI-PM 代码。** 开发团队负责技术设计细化、代码实现、测试、运行和提交实现证据。
 
-## 2. Scope
+## 2. Deliverables
 
-### S0 — Implementation baseline and exact contract
+1. [开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md) — 面向开发团队的主交付文件，规定用户体验、产品语义、Alpha 范围和 HCI-01 至 HCI-24 验收场景。
+2. [设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — 产品目标、领域边界、核心旅程和历史验收场景。
+3. [实现准备设计 V0.2](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — 已接受的详细领域/工程设计参考。
+4. [S0 物理契约 V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md)、[API/DTO 参考 V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) 和 [DDL 草案](../../../result/DEV-TASK-115/S0-postgresql-ddl-candidate-V0.1.sql) — 技术讨论参考，不要求开发团队照抄。
+5. [讨论与决策归档](../../../result/DEV-TASK-115/README.md) — 记录 Owner 决策、边界和历史变更。
 
-- S0 物理语义 V0.3、API/DTO V0.1 已由 Owner 冻结为 Alpha 实现基线。
-- PostgreSQL 16 DDL 执行验证、JCS 锁版/编译/官方与项目向量测试在 S1 实现阶段完成。
-- 工程问题在实现和测试中修正；只有需要改变已确认产品语义或边界时才提交 Owner 决策。
-- 独立 exact-HEAD review 在可运行实现与测试完成后进行，不作为首个源码提交的前置门槛。
+## 3. Scope
 
-### S1 — Goal-chat persistence and domain foundation
+- 汇总自然语言优先、LLM 主动结构化、用户掌握重要决定的交互要求。
+- 明确 Goal、Subject、Message、Execution、Discussion Output、Workspace、完成/取消和 Candidate Handoff 的用户可观察行为。
+- 明确 AI-PM、CUT、Task 和 Goal-chat 的权威边界。
+- 整理 OwnerScope 访问规则及 Owner 对权限并发的简化决定。
+- 提供开发团队可验证的验收场景和交付证据要求。
+- 记录技术参考与产品规范之间的优先级，允许开发团队选择更简单的实现方式。
 
-- 新增独立 `goal_chat` schema 与最小领域表：GoalChat、Goal、MainConversation、Subject、Message、Execution、ContextManifest、Output、OutputSource、Handoff。
-- 实现 tenant composite anchors/FKs、同域复合 FK、OwnerScope Project/Product XOR、current_subject 同域复合 FK、Root/MainConversation 初始化完整性。
-- 实现 Message sequence 唯一性、用户 submission idempotency 部分唯一索引、source Message→Execution 唯一性、Execution→team reply 唯一性。
-- 已按最新分支 migration 目录与 ledger 对账确定 0076；migration 0076 已创建，须通过 PostgreSQL 16 migration integration tests。
+## 4. Non-goals
 
-### S2 — Goal-chat commands, queries and authorization
+- 不在本 Task 编写 migration、SQL、Rust、API、DTO、Worker 或测试代码。
+- 不负责决定开发团队内部模块结构、数据库物理表、crate、框架或具体技术实现。
+- 不执行数据库迁移，不启用 Worker/provider，不实现 Candidate Intake receiver。
+- 不负责 PR merge、release 或 deployment。
 
-- 实现创建 Goal-chat（原子创建唯一 MainConversation + Root Subject + current_subject）。
-- 实现 Goal 的增改与 Pending/Confirmed 规则；LLM 建议不得替代用户确认。
-- 实现 Subject/Message 读写、追加、幂等 replay 和 conflict。
-- 每个入口按可信 principal、auth_mode、tenant、精确 OwnerScope 重新授权；不新增 Goal-chat ACL/membership。
-- Cross-Goal-chat Output discovery 在查询层先授权过滤和 retained eligibility；详情读取重新授权；失败关闭且不泄露受限对象存在性。
+## 5. Owner-confirmed decisions
 
-### S3 — Durable Execution Worker
+- Goal-chat 是 AI-PM 系统内独立领域模块，不是独立微服务；不以旧 AI-PM Conversation 业务实现作为基础。
+- 用户只面对一个统一 LLM 软件团队界面；Chat + Subject Workspace 是 Alpha 的主要交互方向。
+- 用户不需要先填写 Goal、Subject 或执行参数；LLM 主动理解和结构化。
+- 重要决定由用户明确作出；LLM 建议、普通对话认可、查看、保留和引用均不自动构成用户确认或采纳。
+- Goal-chat 只有 Active / Completed / Cancelled；Completed / Cancelled 是终态。
+- Subject 通过 ParentSubject / ForkMessage 表达派生；消息只保存一份，子 Subject 遵循 fork 可见性边界。
+- Discussion Output 可在讨论过程中保留；保留与成熟度、采纳、交接分离；已保留成果在 Goal-chat 终态后继续存在。
+- Candidate Handoff 只发生在 Completed 后且用户明确选择并确认；AI-PM 拥有 Receipt、CUT 和正式 Task 权威。
+- Product-scoped access 要求 active human + 有效 Product Member（Owner/Member）+ Product normal；Team membership 本身不够。
+- Project-scoped interactive/off 人类请求按 Project owning Team active membership；其他通道需要显式 Project Member 授权。
+- 每个请求正常检查当前 principal 与 OwnerScope。Alpha 不要求权限撤销/停用/生命周期变化与在途请求之间的严格并发顺序，不引入授权锁或 TOCTOU fencing。
+- 普通数据完整性、消息幂等、Subject 可见性、Execution 生命周期和 Worker claim/lease 正确性仍然需要保证。
 
-- 在现有 `ai-pm-worker` 进程增加独立 Goal-chat loop，activation gate 独立且默认关闭；不新增 binary。
-- 实现候选 ID 预扫描、GoalChat→Execution 锁序、SKIP LOCKED、状态/lease recheck、claim_generation + token-hash fencing。
-- 实现 heartbeat、lease expiry/reclaim、retry 分类、failure、cancellation、finalize。
-- final team reply 与 Execution Completed 同事务；只保证 at-most-one persisted final reply，不声称 provider invocation/billing exactly-once。
-- Provider timeout 与 lease/heartbeat 协调；所有 worker-owned write 验证 generation/token/state/lease。
+## 6. Developer autonomy and change control
 
-### S4 — Output provenance and Candidate Handoff
+- 开发团队负责选择技术实现和实施顺序；技术参考文档不是必须逐字实现的代码规格。
+- 在不改变用户可观察行为、领域权威边界和本文件验收结果的前提下，开发团队可自行简化实现，无需重新审批产品设计。
+- 若实现需要改变 Goal/Subject/Output 语义、Subject 可见性、OwnerScope 授权、Goal-chat 生命周期或 AI-PM/CUT/Task 权威边界，须提交差异与影响，由 Owner 决定。
+- 不以完成所有技术细节设计为开工条件；工程问题由开发团队在实现和测试过程中验证。
+- 开发实现任务由开发团队/工程管理另行分派；DEV-TASK-115 不替代代码实现 Task。
 
-- 实现 retained Output、source Subject/Message provenance、source lineage 可见性校验和内容编辑时 provenance 保留。
-- 实现 Goal-chat 侧稳定 handoff identity 与不可变提交快照。
-- Candidate Intake 接收侧只按已获 Owner 接受并激活的协议实现；当前 Protocol Draft 0.2.7 未激活/未 implementation-ready，不能因本 Task 自动纳入或实现。若无已批准接收契约，Handoff 仅完成 Goal-chat 侧持久化/边界，不实现接收端，另行登记 Task。
+## 7. Acceptance
 
-### S5 — Verification and independent review
+本 Task 的文档交付验收：
+- [x] 主交付文件覆盖用户旅程、交互要求、产品边界和 Alpha 非目标。
+- [x] 主交付文件包含 HCI-01 至 HCI-24 用户可观察验收场景。
+- [x] 主交付文件明确开发团队技术实现自由度和变更控制边界。
+- [x] 相关设计、技术参考、Owner 决策和历史讨论可追溯。
+- [ ] Owner 对开发交付包最终验收。
 
-- 单元/集成/数据库测试覆盖 DDL constraints、tenant isolation、GoalChat 初始化、sequence/idempotency、unknown commit replay、fingerprint mismatch、缺失 Execution fail-closed。
-- Worker/数据事务并发与故障测试覆盖 claim/claim、claim/cancel、claim/finalize、lease expiry/reclaim、stale worker fencing、final reply uniqueness。权限撤销、principal deactivation、OwnerScope lifecycle/ownership 变化与在途请求之间的权限并发不在 Alpha 范围内。
-- 授权测试覆盖 TrustedHuman/ExplicitGrant、Project/Product OwnerScope、deleted/tenant mismatch/unsupported channel/DB error、discovery/detail recheck/non-disclosure。测试验证请求处理时的授权结果；不覆盖撤权/停用/Product 生命周期变化与在途请求之间的竞态。
-- provenance/handoff 测试覆盖 lineage、retained eligibility、edit preservation、Receipt binding/duplicate/conflict（仅在接收端另获授权后）。
-- CI Debug/Release 及平台要求的完整门禁通过；独立审查针对精确 HEAD 进行，不由实现作者自审替代。
+开发实现的验收按开发交付文件 §5 执行，由开发团队提供测试、可运行演示/截图、CI 和精确 commit 证据，再由 Owner 验收。
 
-## 3. Non-goals
+## 8. Execution log
 
-- 不创建微服务、crate、worker binary、generic job framework、broker、workflow engine、outbox 或第二套 job entity。
-- 不复用旧 `ai_conversations` 领域语义或退役的旧 intake/Kb/Pc/ProjC 模型。
-- 不新增 Goal-chat ACL、membership、sharing grant 或全局知识库。
-- 不宣称 exactly-once provider invocation/billing。
-- 不把 Candidate Intake Protocol Draft 0.2.7 视为已批准实现契约。
-- 不在本 Task 中自动授权 PR merge、release、deployment、生产 migration 或 provider 计费验证。
-
-## 4. Mandatory implementation gates
-
-1. **Owner activation gate — SATISFIED (2026-12-21)**：Owner 已确认经 LLM 概括的 DEV-TASK-115 实施 Task Candidate；本 Task 已转为 In Progress / Authorized。V0.2 design acceptance 与本次实施授权分别记录。
-2. **Exact baseline gate**：授权后重新核验 AI-PM HEAD、migration ledger、实际 migration 文件、SQLx 约定与相关源码；本登记时的 HEAD 仅为观察值。
-3. **Physical contract gate — SATISFIED FOR IMPLEMENTATION START**：S0 V0.3 physical semantics + API/DTO V0.1 are frozen as the Alpha implementation baseline. DDL must be validated by PostgreSQL 16 migration integration tests and JCS by locked compile/vector tests during implementation; these are implementation acceptance checks, not pre-write design gates.
-4. **Candidate Intake gate**：接收端实现需单独确认 Candidate Intake protocol 的 Owner acceptance、implementation readiness 与跨模块事务/audit 证据。
-5. **Worker activation gate**：Goal-chat Worker 默认关闭；启用运行时 gate、接入真实 provider 或产生费用需单独明确授权。
-6. **Review/merge/release gate**：精确 HEAD 独立审查 PASS，Owner acceptance、merge、release/deploy 均为独立决策，不因代码完成自动发生。
-
-## 5. Acceptance criteria
-
-- [ ] AC-115-01：所有持久化对象与同域/tenant FK、OwnerScope XOR、初始化完整性由精确 DDL 实现并验证。
-- [ ] AC-115-02：Goal CRUD/确认语义与 HCI-01 baseline/V0.2 一致；用户确认是唯一确认权威。
-- [ ] AC-115-03：Message append 原子创建 Execution；submission idempotency、fingerprint 绑定、冲突与未知 commit replay 正确。
-- [ ] AC-115-04：每个 API/query 入口实施可信 principal + exact OwnerScope 授权；查询层 discovery 过滤、detail recheck 和 fail-closed/non-disclosure 完整。
-- [ ] AC-115-05：Worker claim/lifecycle 锁序、generation/token/lease fencing、heartbeat/reclaim/retry/cancel/finalize 正确；旧 Worker stale write 被拒绝。
-- [ ] AC-115-06：final reply 与 Completed 原子提交，持久化最终回复至多一条。
-- [ ] AC-115-07：Output provenance/lineage/retained eligibility/edit preservation 正确。
-- [ ] AC-115-08：Handoff 仅实现已批准的发送侧契约；未批准的 Candidate Intake 接收端不被隐式实现。
-- [ ] AC-115-09：所有 targeted concurrency/fault/authz/provenance tests 与完整 CI 门禁通过，证据对应精确 HEAD。
-- [ ] AC-115-10：独立精确 HEAD review PASS；所有 P1/P2 findings 关闭；Owner 单独接受实现结果。
-- [ ] AC-115-11：默认关闭 Worker gate；无未授权 provider 调用、数据库副作用、merge/release/deployment。
-
-## 6. Risks and stop conditions
-
-- Migration ledger/SQLx state may change; recheck latest master and the full migrations directory immediately before assigning the migration number.
-- Fingerprint uses the frozen RFC 8785/JCS envelope in S0 V0.3; lock a compatible Rust crate version, compile and run official RFC 8785 vectors plus project golden tests during implementation.
-- PostgreSQL composite FKs, deferred initialization constraints, partial unique indexes and application transactions must be proven by PostgreSQL 16 migration/DB integration tests during S1.
-- Worker lock order 在真实 SQL/事务隔离下可能暴露死锁或饥饿；不得仅以伪代码视为验证通过。
-- Provider 成功但 DB final commit 未知的窗口无法保证 exactly-once 调用；必须保留不确定性与成本边界。
-- Candidate Intake protocol 当前未激活；不可跨模块假定已有 Receipt 实现。
-- 任何需要改变领域所有权、可见性、Goal 语义或 HCI-01 已接受行为的情况，立即停止并请求 Owner 决策。
-
-
-
-## 6.1 Owner decision — permission concurrency excluded
-
-Owner explicitly decided that DEV-TASK-115 1.0 Alpha does not need to handle concurrency between permission-state changes and in-flight Goal-chat requests. Therefore:
-- No OwnerScope/principal/membership authorization locks or strict authorization ordering.
-- No membership revoke-vs-write, principal deactivation-vs-request, or Product lifecycle-vs-request race tests.
-- Each request performs ordinary request-time principal and OwnerScope authorization checks.
-- A request that already passed its authorization check may finish if permissions or OwnerScope state change concurrently.
-- This exclusion does not remove ordinary database transaction integrity or Worker claim/lease correctness. Worker/data concurrency tests remain in scope.
-
-This is an explicit Alpha simplification, not an unresolved blocker. Revisit only if Owner changes this decision.
-
-## 7. Authorization boundary
-
-**当前授权：Owner 已授权 DEV-TASK-115 实施（2026-12-21）。**
-
-允许的实施动作：
-- 重新核验 AI-PM 当前 HEAD、migration ledger、SQLx 与相关源码；
-- 创建 AI-PM 实现分支并实施本 Task S0–S5 范围内的源码、migration、schema、API/DTO、Worker loop（默认关闭）与测试；
-- 在隔离/测试环境执行必要的 migration 与数据库/并发/故障验证；
-- 在 `dev-ai-om` 更新 Task、设计实现映射和证据归档。
-
-仍需单独授权或满足独立门槛：
-- 生产/共享数据库 migration 或任何生产数据写入；
-- Goal-chat Worker runtime activation、真实 provider 调用或产生费用；
-- Candidate Intake 接收端实现（需已批准协议及独立 Task/授权）；
-- PR merge、release、deployment。
-
-## 8. Preflight observation — 2026-12-21
-
-- AI-PM latest default-branch commit search returned `82529535f1356e0e9e5e7954f738a1336a89ca5c` (commit message: merge #80; timestamp 2026-12-20).
-- This matches the exact source baseline recorded by DEV-TASK-114 and its source audit. No newer commit was observed at preflight.
-- Branch search for `goal-chat` returned no matching branch in `Idevance/ai-pm`.
-- DEV-TASK-115 and DEV-TASK-116 searches in `Idevance/dev-ai-om` returned no matches; DEV-TASK-115 is available for this registration.
-- This is a read-only metadata preflight only. It does not verify current migration runtime state, compile compatibility, SQL correctness, DB behavior or test status.
-
-## 9. Execution log
-
-- 2026-12-21: Created as **Proposed / Not Authorized** after Owner accepted V0.2 with conditions. No AI-PM implementation action performed.
-- 2026-12-21: **Owner activated DEV-TASK-115 — In Progress / Authorized.** Owner confirmed the Goal-chat 1.0 Alpha implementation Task Candidate after LLM summary. Authorization covers S0–S5 implementation scope (AI-PM source/migrations/schema/API/DTO/Worker implementation and tests) under this Task's boundaries. Production/shared DB migration execution, Worker runtime activation/provider calls, Candidate Intake receiver, merge, release and deployment remain separately gated.
-- 2026-12-21: **Implementation preflight refreshed.** AI-PM `master@82529535f1356e0e9e5e7954f738a1336a89ca5c`; migration ledger blob `9b235f3b4b108d50b43bac982d1d11f4cb5d3a86`; latest observed migration `0075_team_device_credential.sql` blob `5efc652094ae6dbf4490b526738de8f06376e801`; no `0076_` match returned by code search. Created branch `feat/dev-task-115-goal-chat-alpha` from the exact HEAD.
-- 2026-12-21: S0 V0.1/V0.2 candidates and reviews recorded as historical design evidence. Owner explicitly excluded permission-state TOCTOU/concurrency from Alpha; this is not a blocker. V0.3 source-alignment review partially verified OwnerScope and Worker retry defaults; JCS dependency, executable PostgreSQL DDL, API/DTO mapping and Output lineage remain open. No AI-PM source or migration change committed.
+- 2026-12-21：Owner 授权 DEV-TASK-115。
+- 2026-12-21：完成 S0 语义收敛；Owner 明确排除权限并发/TOCTOU 控制。
+- 2026-12-21：曾在 AI-PM 实现分支短暂创建 migration 0076 草案；Owner 随后明确本 Task 不需要 AI 代写代码，已将该 migration 文件和 ledger 条目从分支撤回。未执行数据库迁移；当前分支不作为实现交付。
+- 2026-12-21：发布《开发交付要求与验收标准 V1.0》，DEV-TASK-115 调整为文档交付与开发交接任务。AI 侧后续工作限于完善需求、验收和决策文档。
