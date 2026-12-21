@@ -85,4 +85,6 @@ No AI-PM source or migration change is claimed by this activation record.
 - API/DTO V0.1 corrected Message reads to a Subject-scoped route. The server resolves recursive Parent/Fork visibility first, then applies ascending sequence pagination. Raw MainConversation history must not be returned to a Subject-scoped caller.
 - DDL candidate V0.1 documents that the retained index/query predicate must not add `maturity = 'confirmed'`.
 - These are author-side corrections only. Independent exact-content review is still required; S0 remains NOT FROZEN. No AI-PM implementation writes have started.
+- A third interaction-ordering gap was corrected: HCI-01 requires at most one queued/running Execution per Subject. Physical/API/DDL candidates now define a partial unique index and 409 for a new submission while that Subject is busy; idempotent replay is resolved first. This is ordinary interaction correctness, not permission concurrency.
+
 - Owner's exclusion of permission-state-change concurrency remains unchanged and is not a blocker.
