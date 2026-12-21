@@ -8,7 +8,7 @@
 - Owner disposition: V0.2 **ACCEPTED WITH CONDITIONS** (2026-12-21)
 - Implementation repository: `Idevance/ai-pm`
 - Governance repository: `Idevance/dev-ai-om`
-- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e9e5e7954f738a1336a89ca5c` (2026-12-21); refresh exact HEAD before implementation.
+- Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); refresh exact HEAD before implementation.
 - Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
 
 ## 1. Objective
