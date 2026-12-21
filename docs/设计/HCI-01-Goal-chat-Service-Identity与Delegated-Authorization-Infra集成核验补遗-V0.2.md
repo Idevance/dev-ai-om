@@ -64,3 +64,9 @@ Goal-chat service owner
 Infra 既有 service identity 足以作为 Goal-chat workload identity 的推荐接入基础；不需要另造 issuer。当前尚缺具体 owner/grant provisioning 证据和 AI-PM 专用接收边界，因此本补遗不宣称 Candidate Intake 已启用或 implementation-ready。
 
 **PASS WITH CONDITIONS。** 本补遗不授权实现、测试执行、配置变更、凭据操作、PR、合并、发布或部署。
+
+## DEV-TASK-101 部署边界后续决策（2026-12-21）
+
+Owner 后续确认 Goal-chat 1.0 Alpha 是 AI-PM 内部独立领域模块，不是独立微服务。因此本补遗记录的 Goal-chat owner provisioning、`goal-chat → ai-pm` audience grant 和 AI-PM service-token narrow inbound boundary **不再是 Alpha 的启用门禁**。它们保留为未来可能拆分服务时的基础设施参考。
+
+用户明确授权、trusted human identity、精确 OwnerScope 资格、handoff/content binding、防重放、幂等和审计仍然必须；物理契约应为进程内调用选择最简单且安全等价的机制。规范性当前决策见 [DEV-TASK-101 补遗](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) 和 [Candidate Intake Protocol Draft 0.2.4](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md)。
