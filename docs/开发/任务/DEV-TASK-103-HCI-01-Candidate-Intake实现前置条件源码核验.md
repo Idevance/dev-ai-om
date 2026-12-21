@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-103`
 - Goal: HCI-01 Goal-chat 1.0 Alpha
 - Type: **DISCOVERY + SOURCE AUDIT + DESIGN + DOCUMENTATION**
-- Status: **In Progress**
+- Status: **Completed · AI-approved with conditions**
 - Authorization: **Owner “go”** — design/documentation and read-only source inspection only
 - Last Updated: 2026-12-21
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
@@ -113,17 +113,19 @@ Repository ref used: `master`. GitHub file-content API returned per-file blob SH
 - [x] Product identity, owning-Team authorization and tenant audit pipeline inspected.
 - [x] Application module and transaction/idempotency patterns inspected.
 - [x] Reuse/new capability boundaries documented.
-- [x] Protocol Draft 0.2.6 and evidence record aligned with source findings.
+- [x] Protocol Draft 0.2.6 and evidence record aligned with source findings; protocol blob SHA `db08dbdc9918573e8354cf0192fae204b73c7689`.
 - [x] No code/tests/schema/runtime/PR/merge/release/deployment performed.
 
 ## 9. Review outcome
 
-**Completed · AI-approved with conditions; source consistency PASS WITH CONDITIONS.** The read-only source audit supersedes the prior assumption that Product authorization was unproven. It does not authorize implementation. This was a coordinating review in the same design-control conversation, not an independent reviewer review.
+**Completed · AI-approved with conditions; source consistency PASS WITH CONDITIONS.** The read-only source audit supersedes the prior assumption that Product authorization was unproven. Project and Product owning-Team membership authorization are evidenced; Project and Product audit pipelines differ and must remain separate. This was a coordinating review in the same design-control conversation, not an independent reviewer review.
+
+Conditions: trusted context must be created only by the controlled authenticated adapter; both scope-specific audit paths must be atomic with package/receipt; schema/fingerprint/retention/concurrency implementation details and SEL-01 remain future gates. No implementation authorization is granted.
 
 ## 10. Execution log
 
 | Date | Activity | Evidence |
 |---|---|---|
 | 2026-12-21 | Owner “go”; read-only source audit of auth, authz, Project/Product, application modules, audit and transaction patterns | Source blob SHAs in §4 |
-| 2026-12-21 | Recorded recommended application shape and conditions; updated Candidate Intake Protocol Draft 0.2.6 | `result/DEV-TASK-103/` |
+| 2026-12-21 | Recorded recommended application shape and conditions; updated Candidate Intake Protocol Draft 0.2.6 | `result/DEV-TASK-103/`; protocol blob `db08dbdc9918573e8354cf0192fae204b73c7689` |
 
