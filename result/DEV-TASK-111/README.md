@@ -6,3 +6,5 @@
 - [Source audit and architecture decision record](实现前架构设计与源码核验记录-2026-12-21.md)
 - Source observation: `Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`.
 - No AI-PM source, schema, migration, API, test, runtime, PR, merge, release or deployment changes.
+
+- G-4 follow-up: durable background Execution is the Alpha architecture recommendation; details and source evidence are in the architecture design §14 and source audit record §7. Implementation preflight remains; no AI-PM source/runtime changes.
