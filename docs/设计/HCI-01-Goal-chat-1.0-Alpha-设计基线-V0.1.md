@@ -162,6 +162,17 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 - 空状态保持低干扰，不要求用户创建 Output。Alpha 不增加文件夹、标签、评分、强制分类、复杂筛选、批量管理或独立知识库导航。
 
 
+### 2.12 Discussion Output 归属与生命周期
+
+- 每个已保留 Discussion Output 归属于且仅归属于一个 Goal-chat；不建立全局独立所有权。
+- 来源 Subject 记录 Output 形成时的讨论上下文及来源，不是 Output owner，也不决定 Output 生命周期。
+- Subject Active/Inactive、切换、派生、拆分或合并不转移、复制或删除既有 Outputs。
+- Goal-chat Completed / Cancelled 后，已明确保留的 Outputs 继续存在；Cancelled 仍不允许 Candidate Handoff。
+- 跨 Subject / Goal-chat 复用采用受权限约束的引用；引用不复制正文、不转移所有权、不自动授予访问权限，也不代表采纳。
+- 若当前讨论形成实质不同的新综合成果，且用户明确要求保留，则创建当前 Goal-chat 所有、当前 Subject 为来源的新 Output，并记录来源 Output 引用；不覆盖或修改原 Output。
+- Subject fork 只按既有规则继承可见 Message 历史，不自动复制 Outputs。
+- 不增加全局知识库、Output 转移/归档状态、级联删除或自动同步机制。
+
 ## 3. 1.0 Alpha 最小用户旅程
 
 1. 用户用自然语言开始讨论，不填写创建表单。
@@ -403,3 +414,24 @@ Read-only AI-PM source audit confirms the existing application and authorization
 - Candidate package/receipt/idempotency remains new capability. Existing transaction/replay/audit patterns can be reused; acceptance does not need Outbox.
 
 The detailed source evidence and blob SHAs are in [DEV-TASK-103 result](../../result/DEV-TASK-103/Candidate-Intake实现前置条件源码核验-2026-12-21.md) and [Candidate Intake Protocol Draft 0.2.6](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). The previous Product authorization-unproven condition in DEV-TASK-102 is superseded by this source evidence. Implementation remains unauthorized.
+
+### AC-23 Discussion Output 归属与来源分离
+
+**Given** 一个 Output 在 Subject A 中形成并被保留，**When** Subject A 状态变化或被派生，**Then** Output 仍归原 Goal-chat 所有，来源仍指向 Subject A，不自动复制或转移。
+
+### AC-24 Goal-chat 终态后的成果存续
+
+**Given** Goal-chat 有已保留 Outputs，**When** Goal-chat 进入 Completed 或 Cancelled，**Then** Outputs 继续存在；Cancelled 不触发 Candidate Handoff。
+
+### AC-25 跨 Goal-chat 引用保持原归属
+
+**Given** 当前 Goal-chat 获准引用另一 Goal-chat 的 Output，**When** LLM 在当前讨论中使用它，**Then** 原 Output 的 owner/source 不变，引用不隐式扩大访问权限或代表采纳。
+
+### AC-26 派生新成果
+
+**Given** 当前讨论基于来源 Output 形成实质不同的新认识，**When** 用户明确要求保留，**Then** 创建当前 Goal-chat/Subject 的新 Output 并记录来源 Output 引用，原 Output 不变。
+
+### AC-27 Subject fork 不复制 Outputs
+
+**Given** Subject B 从 Subject A 派生并继承部分 Message 历史，**When** B 建立后，**Then** A 的 Outputs 不被自动复制；B 只能按授权规则引用来源成果。
+
