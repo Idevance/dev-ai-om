@@ -56,3 +56,11 @@ No AI-PM source or migration change is claimed by this activation record.
 - Repository code search returned no `0076_` file; this is not a substitute for full tree reconciliation. Migration number must not be assigned until the actual `migrations/` tree and ledger are checked together.
 - Created implementation branch [`feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha) from the exact HEAD above.
 - Physical PostgreSQL DDL, transaction/API contract and independent design review remain mandatory before implementation source writes.
+
+
+## S0 physical contract candidate and review — 2026-12-21
+
+- Candidate: [S0 physical contract candidate V0.1](S0-物理契约候选与阻塞项-V0.1.md).
+- Adversarial review: [S0 physical contract candidate adversarial review V0.1](S0-物理契约候选对抗性复核-V0.1.md) — **FAIL WITH CONDITIONS** (4 P1, 3 P2).
+- P1 blockers: Product OwnerScope authorization predicate; reproducible submission fingerprint canonicalization; database-level cross-binding of Execution source Message/Subject/Conversation; membership/resource authorization TOCTOU closure.
+- No AI-PM source/migration changes committed. Implementation branch remains at baseline until the physical contract review gate is closed.
