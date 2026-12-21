@@ -111,6 +111,7 @@ Server verifies same Goal-chat and that fork_message_id is visible in the parent
 - The request subject_id must equal GoalChat.current_subject_id and that Subject must be active in the same Goal-chat. A client cannot append to a non-current Subject by supplying its ID.
 - `client_submission_id` must be reused byte-for-byte for retries of the same logical submission.
 - A matching replay returns the original Message and Execution without allocating another sequence; a binding/fingerprint mismatch returns 409.
+- If the Subject already has a `queued` or `running` Execution, reject a new non-replay submission with 409 `goal_chat_conflict`; do not persist a Message, allocate a sequence, or create an Execution. A matching idempotent replay is resolved before this active-execution check and returns its original result.
 - New acceptance returns 201; idempotent replay returns 200.
 
 ### 3.5 Output create/edit/retain
@@ -157,7 +158,7 @@ List endpoints return `{items: [...], next_cursor: ...}` where pagination is app
 
 - 404 `{"message":"goal_chat_not_found"}`: missing, cross-tenant, inaccessible OwnerScope, Product non-normal, missing Product Member, or hidden child resource. Keep indistinguishable.
 - 400 `{"message":"invalid_goal_chat_request"}`: malformed DTO, invalid enum, invalid UUID representation, invalid attachment shape.
-- 409 `{"message":"goal_chat_conflict"}`: idempotency key reused with different actor/subject/payload, duplicate/invalid state transition, current Subject no longer selectable, or immutable snapshot conflict.
+- 409 `{"message":"goal_chat_conflict"}`: idempotency key reused with different actor/subject/payload, Subject already has a queued/running Execution, duplicate/invalid state transition, current Subject no longer selectable, or immutable snapshot conflict.
 - 403 only for an explicitly rejected request channel before a resource-specific disclosure decision; do not use it to reveal a hidden resource.
 - 500 `{"message":"internal error"}`: database/provider orchestration internal error; details only in structured logs.
 
