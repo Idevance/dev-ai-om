@@ -4,8 +4,8 @@
 - 适用：Goal-chat 1.0 Alpha / DEV-TASK-115
 - 上位设计：HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2
 - 源码基线：`Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`
-- 状态：**FROZEN FOR GOAL-CHAT 1.0 ALPHA IMPLEMENTATION — 2026-12-21**
-- 冻结决策：Owner 已授权按本文 API/DTO 语义开始 Alpha 实现；路由/DTO 的实现细节可在保持外部语义兼容的前提下按现有代码约定调整，并由 route tests 固化。独立 exact-HEAD review 移至实现完成后。
+- 状态：**API/DTO TECHNICAL REFERENCE — NOT A REQUIRED IMPLEMENTATION BLUEPRINT**
+- Owner 已明确将技术实现交由开发团队。本文记录讨论时的 route/DTO 候选，不要求开发团队照抄路由或 DTO；只需满足开发交付要求与验收标准中的用户可观察行为和产品语义。独立 exact-HEAD review 移至实现完成后。
 - 原则：沿用现有 `/v1/pm/*` Axum handler 与 `AuthedPrincipal`；本仓没有可复用的统一 `ApiError` 类型，各模块自行映射常见 `{message}` 错误体；Goal-chat 在模块内实现本契约，不新增通用 API abstraction。
 
 ## 1. Existing API conventions confirmed
