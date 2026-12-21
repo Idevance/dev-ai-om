@@ -11,7 +11,7 @@
 - Preflight observation (historical): AI-PM default-branch HEAD `82529535f1356e0e9e5e7954f738a1336a89ca5c` (2026-12-21); current exact baseline is recorded in §8 below.
 - Authorization: **AUTHORIZED — Owner explicit confirmation of DEV-TASK-115 implementation Task Candidate (2026-12-21)**. Scope: execute S0–S5 within this Task's boundaries, including AI-PM source/migration/API/DTO/Worker implementation and tests. This does not authorize production/shared database migration execution, Worker runtime activation, provider calls/costs, Candidate Intake receiver implementation, PR merge, release or deployment.
 - Last Updated: `2026-12-21`
-- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; no source commit yet. [S0 physical contract candidate V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — SOURCE ALIGNMENT PARTIAL; NOT READY FOR DDL/API FREEZE. [API/DTO contract candidate](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) — candidate only, not frozen. [PostgreSQL DDL candidate](../../../result/DEV-TASK-115/S0-postgresql-ddl-candidate-V0.1.sql) — draft only, not executed.
+- Execution Links: [AI-PM branch `feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha), created from `master@82529535f1356e0e9e7954f738a1336a89ca5c`; migration 0076_goal_chat.sql committed on the implementation branch (PostgreSQL 16 execution/integration tests pending). [S0 physical contract V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md); [V0.3 source-alignment review](../../../result/DEV-TASK-115/S0-物理契约候选源码对照复核-V0.3.md) — frozen Alpha implementation baseline. [API/DTO V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) — frozen Alpha implementation baseline. PostgreSQL 16 integration validation pending.
 
 ## 1. Objective
 
@@ -23,17 +23,17 @@
 
 ### S0 — Implementation baseline and exact contract
 
-- 在实施授权后重新核验 AI-PM 默认分支 HEAD、migration ledger、实际 migration 目录、SQLx 状态/约定、相关 authz/Project/Product/Worker/LLM/HTTP adapter 文件。
-- 将 V0.2 的逻辑约束转成精确 PostgreSQL DDL、API/DTO 契约、事务边界和状态转换表。
-- 对每项 V0.2 条件记录实现位置、测试证据和独立审查证据。
-- 任何与 V0.2 或已确认 HCI-01 语义冲突的发现均停止并提交 Owner 决策；不得自行弱化约束。
+- S0 物理语义 V0.3、API/DTO V0.1 已由 Owner 冻结为 Alpha 实现基线。
+- PostgreSQL 16 DDL 执行验证、JCS 锁版/编译/官方与项目向量测试在 S1 实现阶段完成。
+- 工程问题在实现和测试中修正；只有需要改变已确认产品语义或边界时才提交 Owner 决策。
+- 独立 exact-HEAD review 在可运行实现与测试完成后进行，不作为首个源码提交的前置门槛。
 
 ### S1 — Goal-chat persistence and domain foundation
 
 - 新增独立 `goal_chat` schema 与最小领域表：GoalChat、Goal、MainConversation、Subject、Message、Execution、ContextManifest、Output、OutputSource、Handoff。
 - 实现 tenant composite anchors/FKs、同域复合 FK、OwnerScope Project/Product XOR、current_subject 同域复合 FK、Root/MainConversation 初始化完整性。
 - 实现 Message sequence 唯一性、用户 submission idempotency 部分唯一索引、source Message→Execution 唯一性、Execution→team reply 唯一性。
-- 精确确定 migration 编号/顺序；不得依据旧 ledger 推测编号。
+- 已按最新分支 migration 目录与 ledger 对账确定 0076；migration 0076 已创建，须通过 PostgreSQL 16 migration integration tests。
 
 ### S2 — Goal-chat commands, queries and authorization
 
