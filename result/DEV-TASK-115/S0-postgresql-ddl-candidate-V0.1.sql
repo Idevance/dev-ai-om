@@ -19,12 +19,16 @@ CREATE TABLE goal_chat.goal_chat (
     status              text NOT NULL DEFAULT 'active',
     created_by          uuid NOT NULL REFERENCES core.principal(id),
     revision            bigint NOT NULL DEFAULT 1 CHECK (revision >= 1),
+    finished_at         timestamptz,
     created_at          timestamptz NOT NULL DEFAULT now(),
     updated_at          timestamptz NOT NULL DEFAULT now(),
 
     CONSTRAINT uq_goal_chat_tenant_id UNIQUE (tenant_id, id),
     CONSTRAINT ck_goal_chat_status
-        CHECK (status IN ('active', 'completed', 'cancelled')),
+        CHECK (
+            (status = 'active' AND finished_at IS NULL)
+            OR (status IN ('completed', 'cancelled') AND finished_at IS NOT NULL)
+        ),
     CONSTRAINT ck_goal_chat_owner_scope_xor
         CHECK ((owner_project_id IS NOT NULL) <> (owner_product_id IS NOT NULL)),
     CONSTRAINT fk_goal_chat_project_tenant
