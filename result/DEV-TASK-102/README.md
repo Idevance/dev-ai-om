@@ -12,6 +12,6 @@
 | [Candidate Intake 进程内物理契约设计记录](Candidate-Intake-进程内物理契约设计记录-2026-12-21.md) | Internal application boundary, trusted human context, consent, receipt, atomicity, idempotency, audit and unresolved gates | Blob SHA `abf0979a4f18682b3fbe1a6b2f4a532d01a99037`; reviewed against Protocol 0.2.5 and HCI-01 baseline |
 | [Candidate Intake Protocol Draft 0.2.5](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Normative semantic alignment with the in-process contract | Blob SHA `fdf4e5e5e5ec87d01f1da5f13553b7a5fd588eb1`; read-back verified |
 
-HCI-01 baseline blob: `effbd6577e3f6ef5e7f5fd173f2de55e80fc1c96`. Task contract blob: `b0c7ecfc41a556573ffc0ca33a72d15f161641fa`.
+HCI-01 baseline blob: `71787f3e15657349d40c699c1c1b5ecd31510c61`. Task contract blob: `b0c7ecfc41a556573ffc0ca33a72d15f161641fa`.
 
 No code, tests, schema, migrations, runtime probes, PR, merge, release or deployment were performed.
