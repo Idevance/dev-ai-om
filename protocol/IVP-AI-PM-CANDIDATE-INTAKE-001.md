@@ -526,7 +526,7 @@ Receipt 只表示 AI-PM 已 durable accept candidate package；不表示 CUT dra
 
 ### 20.9 设计状态与授权
 
-本节是 DEV-TASK-102 的设计候选，尚待一致性审查；不是 wire/schema freeze，也不是 implementation-ready。它不授权代码、API/DTO、数据库/schema/migration、测试、PR、merge、release 或 deployment。实现必须另有明确授权。
+本节是 DEV-TASK-102 的设计候选，已在同一设计控制会话内完成一致性审查，结论 **AI-approved with conditions / PASS WITH CONDITIONS**；不是独立 reviewer review，也不是 wire/schema freeze 或 implementation-ready。条件包括 Product-scoped authorization fail-closed、selection UI/source semantic trust boundary、实现级 schema/fingerprint/retention/error/transaction 绑定仍需源码依据。它不授权代码、API/DTO、数据库/schema/migration、测试、PR、merge、release 或 deployment。实现必须另有明确授权。
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
