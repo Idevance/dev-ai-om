@@ -5,13 +5,13 @@
 - 上位设计：HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2
 - 源码基线：`Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`
 - 状态：**API CANDIDATE — NOT FROZEN — NOT INDEPENDENTLY REVIEWED**
-- 原则：沿用现有 `/v1/pm/*` Axum handler、`AuthedPrincipal`、`ApiError`；不新增 OpenAPI 框架或通用 API abstraction。
+- 原则：沿用现有 `/v1/pm/*` Axum handler 与 `AuthedPrincipal`；本仓没有可复用的统一 `ApiError` 类型，各模块自行映射常见 `{message}` 错误体；Goal-chat 在模块内实现本契约，不新增通用 API abstraction。
 
 ## 1. Existing API conventions confirmed
 
 - Route modules expose `router() -> Router<AppState>` and are composed by the existing pm-api router.
 - Authenticated handlers receive `Extension<AuthedPrincipal>`; actor/principal/tenant/auth_mode come from this server-resolved value, never from request DTO.
-- Existing shared error envelope is exactly `{"message":"..." }`:
+- Existing modules commonly use the `{ "message": "..." }` response shape, but there is no shared `ApiError` type; Goal-chat will implement its stable mapping locally:
   - 400 BadRequest
   - 404 NotFound
   - 409 Conflict
@@ -177,7 +177,7 @@ List endpoints return `{items: [...], next_cursor: ...}` where pagination is app
 6. For missing, tenant-mismatched, lifecycle-inaccessible, or unauthorized resources, return the same 404/non-disclosure shape.
 7. Discovery applies tenant + applicable Subject/Public Output visibility + exact OwnerScope authorization + `retained_at IS NOT NULL` in the query before returning metadata. Maturity (`draft | confirmed`) is metadata only and never an eligibility gate. Detail retrieval checks again.
 8. Subject-scoped Message reads resolve recursive fork lineage on the server; pagination occurs after visibility resolution. Raw MainConversation history is never returned to a Subject-scoped caller.
-8. Worker routes are not exposed as public REST endpoints. Worker lifecycle transitions are internal application operations with claim/lease fencing.
+9. Worker routes are not exposed as public REST endpoints. Worker lifecycle transitions are internal application operations with claim/lease fencing.
 
 ## 7. Source-alignment findings and remaining work
 
