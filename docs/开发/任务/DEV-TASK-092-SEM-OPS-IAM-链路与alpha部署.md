@@ -62,5 +62,6 @@
   - 前端：ai-pm-alpha compose alpha.env IMAGE_AI_PM_FRONTEND → git-520c7f7，`up -d ai-pm-frontend` 重建（LMMS .env 双 env-file 加载）。
   - **结构验证（宿主+容器实测）**：① 前端页面 200（zh-CN SPA）；② 网关 `/v1/sem/ops/computers` 无令牌 → **401**（路由已挂载+认证边界，部署前 404）；③ 同源 `/gw/v1/sem/ops/health` → 401（nginx→gateway 代理通）；④ SEM 直连伪造令牌 → **401 problem**（JWKS 经 token-service 拉取成功+验签拒伪——不可达会 503）；⑤ 服务 bundle 含 semops 代码（index.js 3 处命中）。
   - 回滚预案：sem-server 重建回 `idevance/sem-server:git-8fd62dc`（原 env，无 SEM_OPS_*）+ `docker network disconnect superpowers sem-server`；删 routes/sem.router.toml + 摘 egress 行 + 重启网关；前端 alpha.env 回 git-9b0235d 重建。
-  - 残留：internal-http 残留风险声明不变（D-15 §7）；A2 端到端浏览器验收待 Owner（凭据唯一持有方）；/runners 六维增量仍未排期。
+  - 2026-12-21: **部署实测缺陷修复一轮（Owner 浏览器实测反馈"运维台配置错误：SEM 基础地址未配置"）**——根因：SDK parseBaseUrl 只接受绝对 origin，"/gw" 同源前缀被拒（SemOpsConfigError → i18n semops.errors.config）。修复（三仓同批）：① SDK（上游 sem `d6a4413` + 前端 vendored 副本同步）——parseBaseUrl 允许单 `/` 同源相对前缀（拒 `//` 协议相对），新增 `apiBasePath` 选项（默认 `/ops/sem/v1` 直连不变；网关绑定 `/v1/sem/ops`），apiPath 修双前缀；② ai-pm-frontend `f2c512c`——client.ts 传 apiBasePath，绑定测试断言 `/gw/v1/sem/ops/health`；③ ai-pm-frontend `adab37f`——Dockerfile 依赖层补拷 vendor 包（091 缺陷，frozen-lockfile "(unknown)"）。前端镜像重建部署 `aipm/ai-pm-frontend:git-f2c512c`；复验 `/gw/v1/sem/ops/*` → 401 全链路通。
+- 残留：internal-http 残留风险声明不变（D-15 §7）；A2 端到端浏览器验收待 Owner（凭据唯一持有方）；/runners 六维增量仍未排期。
 
