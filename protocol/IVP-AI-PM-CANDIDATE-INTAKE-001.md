@@ -328,11 +328,11 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 
 ### 16.10 仍然未冻结的物理绑定
 
-以下内容明确保持 TBD，后续必须基于实现证据和 Owner 裁决确定：传输/端点/协议；服务身份 issuer/client registration/audience/凭据轮换与交付；token claims 与 grant reference 编码；JSON/DTO/字段类型/长度/nullability；canonical serialization 和指纹算法；错误码/响应封装；精确 grant TTL、receipt/idempotency retention、timeout/retry/backoff；存储事务和原子消费实现；审计 schema；contract tests 物理结构。不得从本节语义示例臆造这些绑定。
+以下内容明确保持 TBD，后续必须基于实现证据和 Owner 裁决确定：传输/端点/协议；既有 LMMS service identity 的具体接入参数与部署绑定（owner provisioning、audience grant、凭据交付/撤销、AI-PM narrow inbound route）；token claims 与 grant reference 编码；JSON/DTO/字段类型/长度/nullability；canonical serialization 和指纹算法；错误码/响应封装；精确 grant TTL、receipt/idempotency retention、timeout/retry/backoff；存储事务和原子消费实现；审计 schema；contract tests 物理结构。不得从本节语义示例臆造这些绑定。
 
 ### 16.11 Owner decisions 与实现前置条件（DEV-TASK-099）
 
-- D-01：Owner 有条件接受 LMMS service JWT 方向；专用 client registration、AI-PM audience 和窄接收边界必须落实，issuer/rotation/credential delivery/disable-revoke 证据未齐前不得启用。
+- D-01：Owner 有条件接受复用 LMMS 既有 service identity；owner bootstrap、service-JWT 签发和精确 audience grant 机制已由 DEV-TASK-100 源码核验。Goal-chat 独立 owner provisioning、`goal-chat → ai-pm` grant、专属凭据交付/撤销与 AI-PM Candidate Handoff narrow inbound boundary 仍须核验/落实；不得全局放宽通用 business REST。
 - D-02：Owner 接受 AI-PM 作为资源侧 grant authority。
 - D-03：Owner 接受 Product/Project 统一采用精确 OwnerScope owning Team active human member；AI-PM 对操作仍须独立授权。
 - D-04：Owner 接受一 handoff_id + fingerprint + submit operation 对应一个有限期、可撤销 grant，durable acceptance 后消费；精确 TTL/receipt retention 仍 TBD。
