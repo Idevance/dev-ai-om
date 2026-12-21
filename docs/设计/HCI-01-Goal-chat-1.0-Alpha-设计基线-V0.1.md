@@ -22,6 +22,7 @@ Goal-chat 是用户与固定 LLM 软件团队围绕 Idea / 问题 / 目标开展
 - 一条用户消息触发一个 Execution；Execution 由 Team Lead 组织，最终最多追加一条团队回复；
 - 每次实际模型调用有独立、不可变的 Context Manifest；
 - Goal-chat Completed 后，用户选择成果，Goal-chat 交接认知变更候选材料给 AI-PM；AI-PM 创建并拥有正式 CUT。
+- 讨论过程中可逐步形成并保留 Discussion Outputs；其保留独立于 Goal-chat 最终状态，且不自动代表采纳或交接。
 
 Goal-chat **独立建模，不采用 AI-PM 既有 Conversation 业务实现作为领域或运行时基础**。不迁移旧 Conversation 状态机、消息上下文假设、History Loader、Response Envelope 或旧交互业务流程。通用技术能力是否可复用，必须另行独立评估；本基线不以复用旧实现为前提，也不把复用作为 Alpha 的必要条件。
 
@@ -33,8 +34,8 @@ Goal-chat **独立建模，不采用 AI-PM 既有 Conversation 业务实现作�
 - Goal-chat 状态只有 Active / Completed / Cancelled。
 - 只有用户可以确认 Completed 或 Cancelled；LLM 只能建议。
 - Completed / Cancelled 是终态，不重新打开；继续探索应创建新 Goal-chat，可选择引用旧成果或历史。
-- Cancelled 保留历史，不整理最终成果、不提交候选材料、不创建后继开发对象。
-- Completed 后整理成果，但用户可以选择零项或多项成果；Completed 不强制创建 Goal、CUT 或正式认知变更。
+- Cancelled 保留历史及此前已明确保留的 Discussion Outputs；不要求整理最终交接包、不提交候选材料、不创建后继开发对象。
+- Completed 后可以继续整理成果；用户可以选择零项或多项 Outputs 用于交接。Completed 不强制创建 Goal、CUT 或正式认知变更。
 
 ### 2.2 Goal
 
@@ -134,6 +135,20 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 - 1.0 Alpha 不设计自动拆分/合并算法、通用规则引擎或第二套 CUT workflow；不确定时优先少拆，由用户在正式 CUT Review 中判断。
 - Goal-chat 不等待 CUT 消费完成，也不镜像 CUT 状态。
 
+
+### 2.10 Discussion Outputs（讨论成果）
+
+- Discussion Output 是用户与 LLM 在讨论过程中有意整理并保留的、可独立理解和复用的认知成果；它不是每条 Message 的副本，也不是正式 Domain Object、Goal、CUT 或 Task。
+- LLM 可以在讨论过程中识别并起草有价值的 Output；用户可以修改、要求保留或确认。无需等到 Goal-chat Completed 才能形成。
+- Alpha 只要求最小语义：标题、内容/摘要、来源 Subject 和相关源 Message 引用。物理 schema 不在本基线冻结。
+- Output 可以记录整理成熟度（例如草稿/已确认），但成熟度不等于正式采纳或决策批准。
+- 已明确保留的 Outputs 不因 Goal-chat Completed 或 Cancelled 而删除。Cancelled 不触发最终交接；此前未保留的临时草稿不要求转成独立成果。
+- 被否定的方案、反例和否定原因也可以保留；保留只代表有参考价值，不代表认可。
+- 保留、跨 Subject/Goal-chat 引用、Explicit Adoption 和 Candidate Handoff 是四种独立行为。引用不等于采纳；采纳不等于授权交接。
+- 跨 Subject/Goal-chat 发现和引用仍遵守既有可见性及授权规则。Candidate Intake / CUT / Task 权威边界不变。
+- Alpha 不引入通用知识库、复杂版本管理、自动分类或额外审批工作流。
+
+
 ## 3. 1.0 Alpha 最小用户旅程
 
 1. 用户用自然语言开始讨论，不填写创建表单。
@@ -214,6 +229,23 @@ Subject 是讨论主题和上下文边界，不是任务、Conversation 或独�
 **Given** Goal-chat 归属 Product，但需要读取某 Project 的资料。
 **When** 服务端构建上下文或调用工具。
 **Then** 独立验证该 Project 的访问授权；Product 归属不授予隐式访问权；授权不确定时拒绝访问。
+
+
+### AC-14 讨论中逐步形成成果
+
+**Given** Goal-chat 仍处于 Active，**When** 用户与 LLM 识别并整理一项有价值的认知，**Then** 可以形成独立 Discussion Output，不必等待 Goal-chat Completed。
+
+### AC-15 取消不否决已保留成果
+
+**Given** Active Goal-chat 已有用户明确保留的 Discussion Outputs，**When** 用户取消 Goal-chat，**Then** Goal-chat 进入 Cancelled 且不触发 Candidate Intake，但此前保留的 Outputs 继续存在并可在授权范围内引用。
+
+### AC-16 保留与采纳分离
+
+**Given** 当前 Subject 引用一个 Discussion Output，**When** 用户尚未明确采纳，**Then** 该 Output 不得被表述或写入为当前 Subject 的已接受决定。
+
+### AC-17 完成但不交接
+
+**Given** Goal-chat Completed 且存在多个 Discussion Outputs，**When** 用户选择不交接任何 Output，**Then** Outputs 仍然保留，且不创建 CUT 或正式认知变更。
 
 ## 5. 明确不属于 1.0 Alpha
 
