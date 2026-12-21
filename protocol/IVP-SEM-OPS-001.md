@@ -103,7 +103,7 @@
 - 副作用：仅 §5.2/§5.3 两个写端点 + 签发；全部同事务追加 `identity_audit_event`，`operator = sub` 逐字记录。
 - 委派语义：无（操作员直接操作；无代表他人语义）。
 - 审计要求：成功写必须恰好一条主审计事件；审计追加失败回滚业务变更（fixture 证明）。
-- **TBD**：前端获取 `aud=sem-ops` 令牌的具体机制（token exchange / 登录时 scope 请求）由 `Idevance/infra`（token-service 语义权威）在 IAM 集成任务中定案后回填本节；本协议不猜测线路语义。
+- **TBD ① 已定案（errata 2026-12-21，DEV-TASK-092；infra 权威事实为准）**：平台令牌即操作员令牌——token-service 以 issuer 权威盖写 `scope="access"`、固定 `aud="coder-micro-services"`（业务 claims 不可覆盖，且网关拒绝 scope≠access 的令牌，"签发 aud=sem-ops 令牌"与平台模型冲突，原 §6 草案语义废止）；操作员授权来自 iam 注入的 `roles` claim。SEM 期望 aud 默认 `coder-micro-services`（`SEM_OPS_EXPECT_AUD` 可覆盖），有效 ops scope = **roles→scope 映射**（`SEM_OPS_WRITE_ROLES` 默认 `admin`、`SEM_OPS_READ_ROLES` 默认 `*`）∪ 令牌显式 `sem-ops-*` scope 声明。实现：`Idevance/sem` `30898ce`。审计 `operator = sub` 不变。
 
 ## 7. 错误与拒绝行为
 
@@ -132,7 +132,7 @@
 
 - 请求/响应模式：OpenAPI `1.0.0-draft.2` 覆盖全部 8 端点（含 NotFound/Conflict/InvalidBody/ServiceUnavailable 响应组件）；JSON Schema 26 定义、引用闭合（smark-sem `270aadd`，2026-12-20）。完整线路示例随 T2 一致性测试 fixtures 固化；读面示例沿用 D-13 fixtures。
 - **已关闭（T1/DEV-TASK-088，2026-12-20）**：③ 写面 OpenAPI/JSON Schema 扩展——完成；④ 409 冲突枚举与 CLI/应用事务逐一对齐——D-15 §4.4 定稿表（实现证据逐条引用文件+行号；三处设计修正：撤码对已撤销码 **409 非幂等**、TTL 夹取 **60–3600**、CAS 撤 Runner **世代回放幂等 200+replay 标记**；"为既有 computer 追加码"确认为新操作员语义——redeem 侧 B-same 已被 `uq_runner_active_per_computer` 支撑，缺的只是签发命令）。
-- 仍开放（实现/部署前必须定案）：① `aud=sem-ops` 令牌签发机制（infra 权威，T5/DEV-TASK-092）；② JWKS/issuer/CORS/限流数值（部署配置）。
+- 仍开放：② JWKS/issuer/CORS/限流数值（部署配置，alpha 实配归 DEV-TASK-092）。① 已定案（2026-12-21，见 §6 errata）：平台标准令牌 + SEM roles→scope 映射，无 infra 代码改动。
 
 ## 11. 一致性测试要求
 

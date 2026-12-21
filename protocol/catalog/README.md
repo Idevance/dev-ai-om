@@ -27,7 +27,7 @@
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [平台–SEM 执行消息协议](../IVP-SEM-PLATFORM-001.md) | 草稿；待双方审查 |
 | IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner 注册与身份](../IVP-SEM-RUNNER-IDENTITY-001.md) | 草稿；SEM 服务端已实现/验证（`949bbc8`）；Runner 客户端待完成；一致性验证及负责人事项完成前，不得冻结线路契约 |
 | IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner 数据/执行通道](../IVP-SEM-RUNNER-DATA-001.md) | 草稿；HTTP 长轮询已批准；SEM 端点和 D-1 交付创建已在 main 实现/验证；Windows/Linux Runner 客户端及双方一致性验证仍处于提议阶段 |
-| IVP-SEM-OPS-001 | 浏览器运维台 ↔ SEM（经 Platform IAM） | [SEM 浏览器运维面协议（读+写）](../IVP-SEM-OPS-001.md) | **已批准 v0.2.0**（Owner 2026-12-20 确认，088 A4；已批准≠实现授权）：OpenAPI draft.2 全 8 端点 + JSON Schema 引用闭合（sem `270aadd`）；冲突/幂等枚举已对齐实现取证（D-15 §4.4）；两端实现与一致性测试未建立；仍开放 TBD：① `aud=sem-ops` 签发机制（infra 权威，T5）② 部署配置值；实现前不得据 TBD 臆造线路行为 |
+| IVP-SEM-OPS-001 | 浏览器运维台 ↔ SEM（经 Platform IAM） | [SEM 浏览器运维面协议（读+写）](../IVP-SEM-OPS-001.md) | **已批准 v0.2.0**（Owner 2026-12-20 确认，088 A4；已批准≠实现授权）：OpenAPI draft.2 全 8 端点 + JSON Schema 引用闭合（sem `270aadd`）；冲突/幂等枚举已对齐实现取证（D-15 §4.4）；两端实现与一致性测试未建立；TBD ①（操作员令牌机制）2026-12-21 定案：平台标准令牌（aud coder-micro-services/scope access/roles）+ SEM roles→scope 映射（sem `30898ce`）；② 部署配置值随 DEV-TASK-092 alpha 实配 |
 | SEM-D1-ADR-001 | SEM 内部交付分配生命周期 | [D-1 异步分配/领取时绑定 ADR](../SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) | 提议中；事务性发件箱；临时 epoch 1；领取时绑定；能力匹配暂缓 |
 | SEM-D1-IMPLEMENT-001 | SEM 内部交付分配实施 | [D-1 实施任务](../SEM-D1-IMPLEMENTATION-TASK-001.md) | 已完成并合并到 `Idevance/sem` main（`89cb8d0`）；生产迁移/部署仍需单独授权 |
 | SEM-D1-ROLLOUT-AUDIT-001 | SEM D-1 生产发布就绪情况 | [基于源代码的发布就绪审计](../SEM-D1-PRODUCTION-ROLLOUT-READINESS-AUDIT-2026-12-15.md) | 已记录源代码审查；生产发布仍受阻，待完成生产数据库容量评估/锁演练、部署配置、TLS 入口、监控及明确授权 |
