@@ -24,6 +24,8 @@ CREATE TABLE goal_chat.goal_chat (
     updated_at          timestamptz NOT NULL DEFAULT now(),
 
     CONSTRAINT uq_goal_chat_tenant_id UNIQUE (tenant_id, id),
+    CONSTRAINT uq_goal_chat_project_owner_binding UNIQUE (tenant_id, id, owner_project_id),
+    CONSTRAINT uq_goal_chat_product_owner_binding UNIQUE (tenant_id, id, owner_product_id),
     CONSTRAINT ck_goal_chat_status
         CHECK (
             (status = 'active' AND finished_at IS NULL)
@@ -198,6 +200,8 @@ CREATE TABLE goal_chat.execution (
     finished_at         timestamptz,
 
     CONSTRAINT uq_execution_scope_anchor UNIQUE (tenant_id, goal_chat_id, id),
+    CONSTRAINT uq_execution_reply_binding
+        UNIQUE (tenant_id, goal_chat_id, conversation_id, source_subject_id, id),
     CONSTRAINT uq_execution_one_per_source_message
         UNIQUE (tenant_id, goal_chat_id, source_message_id),
     CONSTRAINT ck_execution_status CHECK (
@@ -244,9 +248,11 @@ CREATE TABLE goal_chat.execution (
 
 -- Add after Execution exists: only assistant/team_reply rows may point to an Execution.
 ALTER TABLE goal_chat.message
-    ADD CONSTRAINT fk_message_execution
-    FOREIGN KEY (tenant_id, goal_chat_id, execution_id)
-    REFERENCES goal_chat.execution (tenant_id, goal_chat_id, id);
+    ADD CONSTRAINT fk_message_execution_same_conversation_subject
+    FOREIGN KEY (tenant_id, goal_chat_id, conversation_id, subject_id, execution_id)
+    REFERENCES goal_chat.execution (
+        tenant_id, goal_chat_id, conversation_id, source_subject_id, id
+    );
 
 -- ForkMessage can only be constrained to the same Goal-chat here. Parent-lineage
 -- visibility is an application predicate, not a claim made by this FK.
@@ -343,12 +349,12 @@ CREATE TABLE goal_chat.handoff (
     CONSTRAINT fk_handoff_goal_chat
         FOREIGN KEY (tenant_id, goal_chat_id)
         REFERENCES goal_chat.goal_chat (tenant_id, id),
-    CONSTRAINT fk_handoff_project_tenant
-        FOREIGN KEY (tenant_id, owner_project_id)
-        REFERENCES core.project (tenant_id, id),
-    CONSTRAINT fk_handoff_product_tenant
-        FOREIGN KEY (tenant_id, owner_product_id)
-        REFERENCES core.product (tenant_id, id)
+    CONSTRAINT fk_handoff_project_owner_binding
+        FOREIGN KEY (tenant_id, goal_chat_id, owner_project_id)
+        REFERENCES goal_chat.goal_chat (tenant_id, id, owner_project_id),
+    CONSTRAINT fk_handoff_product_owner_binding
+        FOREIGN KEY (tenant_id, goal_chat_id, owner_product_id)
+        REFERENCES goal_chat.goal_chat (tenant_id, id, owner_product_id)
 );
 
 CREATE INDEX idx_goal_chat_owner_project
