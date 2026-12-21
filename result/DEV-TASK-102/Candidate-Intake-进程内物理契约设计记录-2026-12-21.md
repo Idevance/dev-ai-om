@@ -1,7 +1,7 @@
 # DEV-TASK-102 — Candidate Intake 进程内物理契约设计记录
 
 - 日期：2026-12-21
-- 状态：设计候选；待一致性审查，不是实现规格冻结
+- 状态：**AI-approved with conditions；一致性 PASS WITH CONDITIONS**，不是实现规格冻结
 - 适用：Goal-chat 1.0 Alpha / AI-PM 单一部署边界
 - 前置 Owner 决策：DEV-TASK-101（Goal-chat 是 AI-PM 内部独立领域模块）
 
@@ -175,6 +175,15 @@ Alpha 不需要额外 Outbox：Candidate Intake acceptance 不会在事务内触
 11. receipt 与 package 和 audit 原子一致。
 12. receipt 不创建或确认 CUT，不创建正式 Task，不 dispatch cognition services。
 
-## 11. Review status
+## 11. Review outcome
 
-本记录是 DEV-TASK-102 的设计交付候选，待与 Protocol Draft 0.2.5、HCI-01 design baseline 和 AI-PM source patterns 做一致性审查。没有进行代码/测试/数据库操作。设计审查完成不自动授权实现。
+**AI-approved with conditions; consistency PASS WITH CONDITIONS.** The coordinating design review checked this record against Candidate Intake Protocol Draft 0.2.5, the HCI-01 design baseline and the inspected AI-PM authentication/transaction patterns. The protocol and baseline were read back from GitHub after updates. This was a review within the same design-control conversation, not an independent reviewer review.
+
+Conditions:
+
+1. Product-scoped authorization remains fail-closed until Product identity, owning-Team relation and active human eligibility can be verified.
+2. Package fingerprint establishes payload integrity/retry identity only; it does not prove UI/source semantic correspondence.
+3. Exact schema types/indexes, canonical serialization/fingerprint algorithm, retention, error envelope and transaction isolation require source-aware implementation design.
+4. No implementation, tests, API/DTO, schema/migrations, runtime probes, PR, merge, release or deployment is authorized.
+
+No code, tests or database operations were performed. Design approval does not authorize implementation.
