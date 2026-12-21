@@ -11,7 +11,7 @@
 - Execution Links: None — design preparation only; no code branch or PR
 - Result Directory: `result/DEV-TASK-114/` — create when durable design/audit artifacts are delivered
 - Related: DEV-TASK-111；HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093；Candidate Intake Protocol Draft 0.2.7
-- Source baseline: AI-PM observed source snapshot `82529535f1356e0e9e5e7954f738a1336a89ca5c` from DEV-TASK-111; executor must re-verify current default-branch HEAD and relevant file-level blob SHAs before detailed source conclusions. Do not assume the observed snapshot is still current.
+- Source baseline: AI-PM current default-branch latest commit verified 2026-12-21 as `82529535f1356e0e9e5e7954f738a1336a89ca5c`, identical to DEV-TASK-111 observation; file-level blob SHAs recorded in the DEV-TASK-114 source audit.
 
 ## 1. Objective
 
@@ -75,9 +75,10 @@
 
 ## 5. Deliverables
 
-1. **Goal-chat 1.0 Alpha 实现准备设计候选**：G-3 物理模型、G-5 provenance 约束、G-4 Execution preflight、G-6 Handoff contract、G-1/G-2 验收矩阵、依赖/切片/未决项。
-2. **AI-PM 源码与 migration 约定核验记录**：精确源版本、文件级 SHA、适用惯例、差异、证据和未知项。
-3. 更新本 Task 与 Task Register / Status Board 的交付链接和状态；必要时创建 `result/DEV-TASK-114/README.md` 索引。
+1. [**Goal-chat 1.0 Alpha 实现准备设计候选**](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.1.md)：G-3 物理模型、G-5 provenance 约束、G-4 Execution preflight、G-6 Handoff contract、G-1/G-2 验收矩阵、依赖/切片/未决项。
+2. [**AI-PM 源码与 migration 约定核验记录**](../../../result/DEV-TASK-114/实现准备设计与源码核验记录-2026-12-21.md)：精确源版本、文件级 SHA、适用惯例、证据和未知项。
+3. [**Evidence archive index**](../../../result/DEV-TASK-114/README.md)。
+4. 更新本 Task 与 Task Register / Status Board 的交付链接和状态。
 
 ## 6. Verification baseline
 
@@ -139,13 +140,15 @@
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-21 | Coordinating assistant | Registered and activated bounded design-preparation Task after Owner “go”; no AI-PM implementation actions | This Task record; source baseline to be re-verified at execution |
+| 2026-12-21 | Coordinating assistant | Registered and activated bounded design-preparation Task after Owner “go”; no AI-PM implementation actions | Task registration commit `dbafad91a13ac1a3b6876d056661168070891768` |
+| 2026-12-21 | Coordinating assistant | Re-verified current AI-PM default-branch latest commit; completed G-3/G-5/G-4/G-6 source and contract audit; delivered design candidate and evidence archive | [Design V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.1.md); [source audit](../../../result/DEV-TASK-114/实现准备设计与源码核验记录-2026-12-21.md); [archive](../../../result/DEV-TASK-114/README.md)
 
 ## 11. Status log
 
 Append-only.
 
 - 2026-12-21: Created as **In Progress / Authorized**. Owner “go” authorizes the bounded read-only source/migration audit and dev-ai-om design/documentation scope only; implementation remains separately gated.
+- 2026-12-21: **In Progress / Authorized** — source audit and V0.1 design candidate delivered; all deliverables linked; review/Owner acceptance pending. No AI-PM implementation or runtime action performed.
 
 ## 12. Completion / closure
 
