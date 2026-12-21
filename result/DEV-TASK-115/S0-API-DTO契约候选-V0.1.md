@@ -108,7 +108,7 @@ Server verifies same Goal-chat and that fork_message_id is visible in the parent
 
 - Server supplies tenant_id, goal_chat_id, conversation_id, actor_principal_id, `message_kind=user`, `speaker=user`, sequence, fingerprint and timestamps.
 - `metadata` is a JSON object; `attachments` is an ordered list of validated immutable attachment references. No arbitrary URL/path is accepted.
-- The request's subject must be the current active Subject or another explicitly allowed active same-Goal-chat Subject according to the command contract; the UI must not be able to write across Goal-chat boundaries.
+- The request subject_id must equal GoalChat.current_subject_id and that Subject must be active in the same Goal-chat. A client cannot append to a non-current Subject by supplying its ID.
 - `client_submission_id` must be reused byte-for-byte for retries of the same logical submission.
 - A matching replay returns the original Message and Execution without allocating another sequence; a binding/fingerprint mismatch returns 409.
 - New acceptance returns 201; idempotent replay returns 200.
