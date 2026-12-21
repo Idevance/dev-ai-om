@@ -7,4 +7,4 @@
 - Source observation: `Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`.
 - No AI-PM source, schema, migration, API, test, runtime, PR, merge, release or deployment changes.
 
-- G-4 follow-up: durable background Execution is the Alpha architecture recommendation; details and source evidence are in the architecture design §14 and source audit record §7. Implementation preflight remains; no AI-PM source/runtime changes.
+- G-4 follow-up: durable background Execution is the Alpha architecture recommendation; details and source evidence are in the architecture design §14 and source audit records §7–8. Current-source review found that existing job_queue completion/failure are not claim-generation fenced; Goal-chat must implement its own fencing. Implementation preflight remains; no AI-PM source/runtime changes.
