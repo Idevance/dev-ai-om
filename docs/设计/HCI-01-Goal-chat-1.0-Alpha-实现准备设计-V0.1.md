@@ -2,7 +2,7 @@
 
 - 日期：2026-12-21
 - 关联任务：DEV-TASK-114（In Progress；bounded read-only source audit + design）
-- 状态：**DESIGN CANDIDATE — AI-APPROVED WITH CONDITIONS; NOT OWNER-ACCEPTED; NO SCHEMA/API FREEZE; IMPLEMENTATION NOT AUTHORIZED**
+- 状态：**DESIGN CANDIDATE — OWNER-ACCEPTED WITH CONDITIONS; INDEPENDENT REVIEW FAIL WITH CONDITIONS; REMEDIATION REQUIRED; NO SCHEMA/API FREEZE; IMPLEMENTATION NOT AUTHORIZED**
 - 适用范围：HCI-01 Goal-chat 1.0 Alpha
 - 上位基线：HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1；DEV-TASK-111 架构设计 V0.1
 - 源码基线：Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c（2026-12-21 当前默认分支最新提交核验）
@@ -18,7 +18,7 @@
 4. **G-6：** Goal-chat 侧持久化稳定 handoff identity 和不可变提交快照；AI-PM 侧使用一个 Receipt aggregate 保存已受理包快照。AI-PM 以 (tenant_id, handoff_id) 唯一约束裁决并发；相同绑定/指纹返回原 Receipt，内容或绑定变化则冲突；Receipt + scope-specific audit 同事务。
 5. **G-1/G-2：** 所有入口按可信 principal、auth_mode、tenant 和精确 OwnerScope 重新授权；跨 Goal-chat discovery 在数据库查询层先过滤授权与 retained eligibility，详情读取重新授权。DB/authz 错误 fail-closed，不泄露资源存在性。
 
-**总体建议：PASS WITH CONDITIONS（实现准备设计候选）。** 这不是独立审查、Owner 接受、Schema/API freeze、实现验收或实现授权。DEV-TASK-114 保持 In Progress，等待审查与 Owner 决策。
+**总体建议：PASS WITH CONDITIONS（实现准备设计候选）。** Owner 于 2026-12-21 接受本 V0.1 候选设计但附带条件；随后独立对抗性审查结论为 **FAIL WITH CONDITIONS**（3 项 P1、2 项 P2）。V0.1 保留为历史审查对象，需修订为 V0.2 并复审；在缺口关闭前不得作为实现输入。该接受不构成 Schema/API freeze、实现验收或实现授权。
 
 ## 2. 已核验架构约束
 
@@ -364,3 +364,8 @@ Goal-chat sender-side handoff record 建议保存 prepared / outcome_unknown / a
 | 日期 | 版本 | 变更 |
 |---|---|---|
 | 2026-12-21 | V0.1 | 首次形成 G-3/G-5/G-4/G-6 实现准备设计候选；补充 G-1/G-2 实现验收矩阵；基于 AI-PM 当前源码只读核验。 |
+
+
+## 12. Review status correction — 2026-12-21
+
+Owner acceptance with conditions was recorded in DEV-TASK-114. The independent adversarial review is recorded at `result/DEV-TASK-114/独立对抗性审查-2026-12-21.md` and returned **FAIL WITH CONDITIONS** (3 P1, 2 P2). This V0.1 remains unchanged as the historical review target; remediation is to be made in a new V0.2 candidate. No implementation is authorized.
