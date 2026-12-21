@@ -78,7 +78,7 @@
 
 1. **Owner activation gate — SATISFIED (2026-12-21)**：Owner 已确认经 LLM 概括的 DEV-TASK-115 实施 Task Candidate；本 Task 已转为 In Progress / Authorized。V0.2 design acceptance 与本次实施授权分别记录。
 2. **Exact baseline gate**：授权后重新核验 AI-PM HEAD、migration ledger、实际 migration 文件、SQLx 约定与相关源码；本登记时的 HEAD 仅为观察值。
-3. **Physical contract gate**：精确 DDL/API/DTO/transaction plan 必须与 V0.2 一致并通过独立设计审查；不得把 V0.2 概念性表格直接当作可执行 DDL。
+3. **Physical contract gate — SATISFIED FOR IMPLEMENTATION START**：S0 V0.3 physical semantics + API/DTO V0.1 are frozen as the Alpha implementation baseline. DDL must be validated by PostgreSQL 16 migration integration tests and JCS by locked compile/vector tests during implementation; these are implementation acceptance checks, not pre-write design gates.
 4. **Candidate Intake gate**：接收端实现需单独确认 Candidate Intake protocol 的 Owner acceptance、implementation readiness 与跨模块事务/audit 证据。
 5. **Worker activation gate**：Goal-chat Worker 默认关闭；启用运行时 gate、接入真实 provider 或产生费用需单独明确授权。
 6. **Review/merge/release gate**：精确 HEAD 独立审查 PASS，Owner acceptance、merge、release/deploy 均为独立决策，不因代码完成自动发生。
@@ -99,9 +99,9 @@
 
 ## 6. Risks and stop conditions
 
-- Migration ledger/SQLx 状态与设计时观察可能变化；重新核验前不得分配 migration 编号。
-- V0.2 的 fingerprint canonical serialization/hash 尚未定案；必须在实现前冻结算法与版本，并加入兼容测试。
-- PostgreSQL 复合 FK、DEFERRABLE 初始化约束、partial unique indexes 与应用事务需用真实 migration/DB tests 证明。
+- Migration ledger/SQLx state may change; recheck latest master and the full migrations directory immediately before assigning the migration number.
+- Fingerprint uses the frozen RFC 8785/JCS envelope in S0 V0.3; lock a compatible Rust crate version, compile and run official RFC 8785 vectors plus project golden tests during implementation.
+- PostgreSQL composite FKs, deferred initialization constraints, partial unique indexes and application transactions must be proven by PostgreSQL 16 migration/DB integration tests during S1.
 - Worker lock order 在真实 SQL/事务隔离下可能暴露死锁或饥饿；不得仅以伪代码视为验证通过。
 - Provider 成功但 DB final commit 未知的窗口无法保证 exactly-once 调用；必须保留不确定性与成本边界。
 - Candidate Intake protocol 当前未激活；不可跨模块假定已有 Receipt 实现。
