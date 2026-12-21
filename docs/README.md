@@ -72,7 +72,7 @@ AI-PM ──创建 Task──▶ SEM ──派发──▶ Runner ──启动/�
 跨仓库通信的**线路契约权威在仓库根的 [`protocol/`](../protocol/README.md)**，不在 `docs/` 内。`docs/` 讲“是什么、为什么、各组件怎么串起来”；`protocol/` 讲“线上到底发什么字节”。
 
 - 找某条协议的规范正文、模式、错误码、一致性测试：去 [`protocol/`](../protocol/README.md)，从[协议目录](../protocol/catalog/README.md)按协议 ID 查。
-- 想理解 SEM 相关几条协议之间的关系与整条执行通信链：读 [SEM 通信协议概览](架构/SEM-通信-协议-概览.md)。
+- 想理解 SEM 相关几条协议之间的关系与整条执行通信链：读 [SEM 通信协议概览](架构/SEM-通信-协议-概览.md)；想从 Runner 视角看协议清单、生命周期与两平台实现对照：读 [Runner 通信协议概览](架构/Runner-通信-协议-概览.md)。
 - 新增或修改任何跨程序通信前，必须先按 [AGENTS.md §1.3](../AGENTS.md) 查阅或起草协议。
 
 ## 5. 写作提醒

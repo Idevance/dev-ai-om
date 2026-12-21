@@ -101,5 +101,6 @@
 | 某条协议的精确字段、模式、错误码、超时重试语义 | `protocol/` 对应规范正文（见 §1 表） |
 | 新增或修改跨程序通信前的流程 | [AGENTS.md §1.3](../../AGENTS.md)、[协议编写标准](../../protocol/PROTOCOL-AUTHORING-STANDARD.md) |
 | Runner 能做什么、不能做什么 | [执行边界](../认知/执行-边界-SEM-运行器-执行框架-MCP.md) |
+| Runner 视角的协议清单、生命周期与两平台实现对照 | [Runner 通信协议概览](Runner-通信-协议-概览.md) |
 | 协议是怎么对齐、实现、验证到今天这个状态的 | [DEV-TASK-113 任务契约](../开发/任务/DEV-TASK-113-SEM-Runner-双端常驻循环实现.md)、[结果归档](../../result/DEV-TASK-113/README.md) |
 | SEM 仓库自身的实现状态 | [SEM 项目登记](../开发/项目/sem.md) |
