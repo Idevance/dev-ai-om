@@ -88,3 +88,18 @@ No AI-PM source or migration change is claimed by this activation record.
 - A third interaction-ordering gap was corrected: HCI-01 requires at most one queued/running Execution per Subject. Physical/API/DDL candidates now define a partial unique index and 409 for a new submission while that Subject is busy; idempotent replay is resolved first. This is ordinary interaction correctness, not permission concurrency.
 
 - Owner's exclusion of permission-state-change concurrency remains unchanged and is not a blocker.
+
+
+## S0 freeze and S1 implementation authorization — 2026-12-21
+
+**Owner authorized the simplified path. S0 is FROZEN FOR GOAL-CHAT 1.0 ALPHA IMPLEMENTATION.** The V0.3 physical contract, API/DTO V0.1 and PostgreSQL DDL candidate are the implementation baseline. This freezes product semantics and structural constraints only; it does not claim that the DDL has been executed or that JCS has compiled/passed vectors.
+
+- S1–S5 implementation is already authorized under DEV-TASK-115. Begin implementation without another design-review gate.
+- Move PostgreSQL 16 migration execution/integration validation and JCS dependency lock/compile/RFC 8785 + project golden vectors into implementation CI.
+- Perform independent exact-HEAD review against the completed implementation and tests, not as a prerequisite to the first source write.
+- Product/Project OwnerScope is checked normally at request time. Permission-state concurrency/TOCTOU fencing and race tests remain OUT OF SCOPE by Owner decision.
+- Keep data integrity and interaction correctness: transactionality, idempotency, Subject lineage visibility, one active Execution per Subject, and Worker claim/lease fencing.
+- Retry policy: reuse existing configurable Run dispatch defaults initially where technically compatible; do not encode 3/5 as a Goal-chat database/business hard limit.
+- Hard boundaries unchanged: no production/shared DB migration execution, no Worker runtime activation/provider calls, no Candidate Intake receiver, no merge/release/deployment.
+
+Next action: implement S1 persistence/domain foundation on Idevance/ai-pm:feat/dev-task-115-goal-chat-alpha.
