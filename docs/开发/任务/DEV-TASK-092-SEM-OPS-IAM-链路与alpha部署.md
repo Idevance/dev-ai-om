@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-092`
 - Plan: `DEV-计划-012`（已批准 2026-12-20）
 - Type: INTEGRATION + DEPLOYMENT + VALIDATION
-- Status: **提议中（Proposed）——待 Owner 激活**；激活前置：DEV-TASK-089 完成（可部署镜像）+ **infra 仓库侧独立授权**（本契约不授权改动 `Idevance/infra`）
+- Status: **已激活（In Progress）——Owner 2026-12-21 会话"授权"（含 infra 侧动工授权 + PR #43 部署前置合并）**
 - Last Updated: `2026-12-20`
 - Owner: Idevance Owner / Project Control Session
 - Related design: D-15 §3/§7；协议 `IVP-SEM-OPS-001` §6（TBD 回填对象）
@@ -53,3 +53,4 @@
 ## 9. Status log
 
 - 2026-12-20: Created as **Proposed**（T5；激活前置=089 完成 + infra 授权 + 部署窗口明示）。
+- 2026-12-21: Owner 会话 **"授权"** → In Progress（含 infra 侧动工授权；部署窗口=立即，Owner 即时指令下执行）。同批前置：PR #43（CORS expose Retry-After）已合 main 。
