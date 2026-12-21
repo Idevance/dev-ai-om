@@ -67,6 +67,7 @@
 | Date | From → To | Reason / evidence |
 |---|---|---|
 | 2026-12-21 | Proposed → In Progress | Owner “go”；开始 HCI-01 实现前架构设计；源码只读、文档范围。 |\n| 2026-12-21 | In Progress → In Progress | 追加核验 ai-pm-worker、ConversationReplyWorker、Team LLM 与 context 模块；确认旧 Conversation worker 不可直接复用，G-4 收窄为 Execution 模式选择；G-2 权威授权映射仍未证明。 |
+| 2026-12-21 | In Progress → In Progress | 后续 G-2 源码核验已关闭 OwnerScope→Product/Project 映射；G-4 已选择 durable background Execution；整体一致性检查 PASS WITH CONDITIONS。前一条中的“G-2 仍未证明”是当时状态，已被 §9–11 后续决策取代。 |
 
 
 ## 9. G-2 follow-up decision — 2026-12-21
