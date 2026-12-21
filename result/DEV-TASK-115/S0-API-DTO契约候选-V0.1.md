@@ -145,7 +145,13 @@ Enum values are fixed to the HCI-01 Alpha baseline:
 - Output: `id, source_subject_id, title, content, maturity, retained_at, revision, sources[], created_at, updated_at`.
 - Handoff: `handoff_id, goal_chat_id, state, contract_version, fingerprint, created_at, submitted_at`. Do not expose full internal credential or unrelated tenant records.
 
-### 4.1 Subject-scoped Message read semantics\n\n`GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/messages?after_sequence=&limit=` returns the visible history V(Subject), never the raw MainConversation. The server resolves the complete Parent Subject lineage recursively. For a root Subject, V(S) is its own messages. For a child Subject, V(S) is its own messages plus V(parent) truncated at and including the child's fork Message sequence; this cutoff is recursively applied at every ancestor edge.\n\nThe server applies `after_sequence` and `limit` to this resolved visible set, ordered by ascending MainConversation sequence. It must not paginate raw MainConversation rows and then filter. A cursor is a sequence position only, not an authorization token. The same authoritative visibility resolver must be reused by UI reads, model-context construction, execution recovery, summaries and tool context. `subject_id` must belong to the requested Goal-chat; inaccessible/foreign Subjects use the existing non-disclosure response.\n\nList endpoints return `{items: [...], next_cursor: ...}` where pagination is applicable.
+### 4.1 Subject-scoped Message read semantics
+
+`GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/messages?after_sequence=&limit=` returns the visible history V(Subject), never the raw MainConversation. The server resolves the complete Parent Subject lineage recursively. For a root Subject, V(S) is its own messages. For a child Subject, V(S) is its own messages plus V(parent) truncated at and including the child's fork Message sequence; this cutoff is recursively applied at every ancestor edge.
+
+The server applies `after_sequence` and `limit` to this resolved visible set, ordered by ascending MainConversation sequence. It must not paginate raw MainConversation rows and then filter. A cursor is a sequence position only, not an authorization token. The same authoritative visibility resolver must be reused by UI reads, model-context construction, execution recovery, summaries and tool context. `subject_id` must belong to the requested Goal-chat; inaccessible/foreign Subjects use the existing non-disclosure response.
+
+List endpoints return `{items: [...], next_cursor: ...}` where pagination is applicable.
 
 ## 5. Error mapping
 
@@ -168,7 +174,8 @@ Enum values are fixed to the HCI-01 Alpha baseline:
    - non-human/machine/delegated channels default deny.
 5. Every list/detail/write/discovery/handoff endpoint rechecks exact OwnerScope at request time. No authorization locks or strict ordering against concurrent permission changes are required by Owner decision.
 6. For missing, tenant-mismatched, lifecycle-inaccessible, or unauthorized resources, return the same 404/non-disclosure shape.
-7. Discovery applies tenant + applicable Subject/Public Output visibility + exact OwnerScope authorization + `retained_at IS NOT NULL` in the query before returning metadata. Maturity (`draft | confirmed`) is metadata only and never an eligibility gate. Detail retrieval checks again.\n8. Subject-scoped Message reads resolve recursive fork lineage on the server; pagination occurs after visibility resolution. Raw MainConversation history is never returned to a Subject-scoped caller.
+7. Discovery applies tenant + applicable Subject/Public Output visibility + exact OwnerScope authorization + `retained_at IS NOT NULL` in the query before returning metadata. Maturity (`draft | confirmed`) is metadata only and never an eligibility gate. Detail retrieval checks again.
+8. Subject-scoped Message reads resolve recursive fork lineage on the server; pagination occurs after visibility resolution. Raw MainConversation history is never returned to a Subject-scoped caller.
 8. Worker routes are not exposed as public REST endpoints. Worker lifecycle transitions are internal application operations with claim/lease fencing.
 
 ## 7. Source-alignment findings and remaining work
