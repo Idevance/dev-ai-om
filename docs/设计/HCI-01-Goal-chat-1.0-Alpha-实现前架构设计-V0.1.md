@@ -147,3 +147,15 @@ Output 可见性不能由 Message fork 规则推导。Workspace 默认列出当�
 ## 11. 本文状态
 
 本文件是实现前架构设计候选，不是物理 schema、API/DTO、Migration、索引或运行时契约冻结。所有未证明的授权/运行时细节必须在实现 Task 前通过源码核验关闭。任何实现仍需单独任务和明确授权。
+
+
+## 12. Runtime composition clarification (DEV-TASK-111 source follow-up)
+
+Further read-only tracing of `apps/ai-pm-worker/src/main.rs` and the existing conversation/LLM modules refines G-4:
+
+- AI-PM already has an `ai-pm-worker` process with independently spawned loops. Its seventh loop runs `pm_ai::conversation_reply::ConversationReplyWorker`, gated by `AI_PM_CONVERSATION_REPLY` (default off); the module owns scan/re-entry/provider resolution/accounting details.
+- That loop is specifically the producer for legacy `ai_conversations` (Batch G / D-4). It is **not** a Goal-chat execution engine and must not be reused as Goal-chat business logic.
+- Existing `pm-ai::analysis_model` and `pm-application::team_llm_catalog` demonstrate model resolution and adapter patterns, but their current role/project analysis semantics are not automatically the Goal-chat team orchestration contract.
+- Therefore the likely minimal deployment shape is a Goal-chat-specific application/execution service plus a separately gated worker loop hosted by the existing worker process, only if durable asynchronous execution is selected. No new worker binary is required by the current evidence. The exact queue/claim/retry and process composition remain an implementation-level decision and must preserve Goal-chat Execution idempotency, Context Manifest immutability and terminal fencing.
+
+This closes the narrow question “is there an existing worker host/composition point?” with **yes**, but does not prove that the legacy conversation worker or task-run executor is reusable. G-4 is narrowed to a focused implementation-task preflight: decide whether Goal-chat execution is durable background work or request-bound work for Alpha, then trace only the selected path. Do not build a generic job framework.
