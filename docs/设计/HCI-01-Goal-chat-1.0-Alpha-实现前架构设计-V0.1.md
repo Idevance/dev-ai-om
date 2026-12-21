@@ -243,7 +243,22 @@ Keep this deliberately small:
 
 The implementation task must still confirm the actual provider timeout bounds, transaction/claim SQL, lease renewal or maximum lease, retry classification, duplicate-call handling after a crash between provider success and database commit, and the exact Goal-chat model role policy. These are implementation preflight details, not reasons to add generic infrastructure now.
 
-### 14.5 G-4 disposition
+### 14.5 Current-source fencing clarification (2026-12-21)
+
+A second read-only check against the current `Idevance/ai-pm` default branch confirmed the relevant files still have the following blob identities:
+
+- `apps/ai-pm-worker/src/main.rs`: `dddde6f067455766bbc69ca8d871ad19ea56afa7` — multiple independent loops are hosted in this process; the legacy Conversation loop is separately gated and defaults off.
+- `crates/pm-infrastructure/src/job_queue.rs`: `47760472c8bb79c12aac1dd76b0cc95aea25d4bf` — claim uses `FOR UPDATE SKIP LOCKED`, grants/reclaims a lease; however, `complete` and `fail` update by Job ID alone and do **not** predicate on current `lease_owner` or a claim generation/token.
+- `crates/pm-application/src/team_llm_catalog.rs`: `c4b53e600d7e90358e5c6a8a53593d991af4d69f` — strict role-based provider/model resolution remains available.
+- `crates/pm-ai/src/openai_adapter.rs`: `3109f3988772a096d3b8af3d2f9f1527eac019f1` — the HTTP client applies a whole-request timeout supplied by the caller; transport timeout is distinguished from unavailable/4xx output errors.
+
+This narrows reuse further: the existing job queue is a **claim/reclaim pattern reference only**, not a safe copy-paste implementation for Goal-chat fencing. Goal-chat must make every worker-owned state transition conditional on the current claim generation/token and expected Execution state, including completion, failure, lease renewal and cancellation interaction. A stale worker must affect zero rows after a newer claim has been issued.
+
+The model call is an external side effect and cannot generally be made exactly-once by a PostgreSQL transaction. If a worker receives provider success and crashes before committing the final reply, a later attempt may call the provider again. Alpha therefore promises **at-most-one persisted final team reply**, not exactly-once provider invocation or billing. Persist attempt identity and bounded call metadata; use atomic uniqueness + final append/Completed transaction to prevent duplicate conversation writes. Retry policy must explicitly classify the uncertain post-call window rather than pretending it is safely retryable.
+
+The existing provider timeout is caller-configured and the HTTP adapter enforces it per request. The Goal-chat implementation must read the effective timeout from the resolved provider and prove it is bounded by the lease strategy, or renew the lease with a fenced heartbeat. It must not assume the current worker's one-hour lease is universally safe. The Goal-chat worker should have its own explicit off-by-default activation gate, matching the existing caution around billable conversation work.
+
+### 14.6 G-4 disposition
 
 **G-4 architecture decision: CLOSED WITH IMPLEMENTATION PREFLIGHT.** Existing worker host and model-resolution/HTTP adapter patterns are sufficient to support the recommended shape, but none of the legacy Conversation worker's domain logic is reused. The durable queue/claim/fencing implementation remains to be designed and validated in a separately authorized implementation task.
 
