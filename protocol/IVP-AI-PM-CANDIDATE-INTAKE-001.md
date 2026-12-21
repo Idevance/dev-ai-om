@@ -1,7 +1,7 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.3 — Owner-accepted semantic baseline with conditions; LMMS integration clarified; not activated, not implementation-ready**
-- 版本：`0.2.3`
+- 状态：**Draft 0.2.4 — Owner-confirmed in-process Goal-chat module boundary; delegated authorization retained; not activated, not implementation-ready**
+- 版本：`0.2.4`
 - 创建/更新日期：`2026-12-21`
 - Owner 决策：DEV-TASK-099（2026-12-21）；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；Infra 集成核验与剩余门禁见 §18（DEV-TASK-100）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
@@ -10,7 +10,7 @@
 - 传输方式/绑定：TBD；本草案不指定 HTTP 路由、RPC、MCP 工具或消息总线
 - 参与程序：AI-PM；Goal-chat runtime（独立建模，部署/仓库待定）
 - 规范机器可读模式：TBD；本版本只定义最小交互语义，不可直接生成客户端
-- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…100；`IVP-AI-PM-COGNITION-CUT-001`
+- 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…101；`IVP-AI-PM-COGNITION-CUT-001`
 
 ## 1. 目的与边界
 
@@ -109,15 +109,16 @@ AI-PM -> Goal-chat: HandoffAccepted(handoff_id=H, receipt_id=R)
 
 ## 6. 身份、权威性与权限
 
-- 调用方身份：独立 Goal-chat workload principal；必须由 AI-PM 信任的服务身份通道认证，不能由请求字段自报。
-- 人类授权主体：delegating human，由 AI-PM 信任的现有人类认证通道证明；human credential 不传递给 Goal-chat runtime。
-- AI-PM 是资源侧 grant authority；签发并验证一次性 handoff-bound grant。Grant 绑定 tenant、human、workload、Goal-chat instance、精确 OwnerScope、handoff_id、内容指纹和唯一 submit operation。
-- LMMS service JWT 仅为条件性 workload identity 选项；issuer、dedicated client registration、AI-PM audience、rotation 和安全交付未证明前不得视为可用。Product/Project 资格按精确 OwnerScope 验证；Product 授权能力未证明时 Product-scoped handoff fail closed。
-- 作用范围：仅限调用方有权提交的 Goal-chat 及其已选择成果。
+- 部署边界：根据 DEV-TASK-101 Owner-confirmed decision，Goal-chat 1.0 Alpha 是 AI-PM System 内部独立领域模块，不是独立微服务；通过受控内部应用接口调用 AI-PM Candidate Intake。
+- 内部调用身份：不要求独立 Goal-chat workload principal、bootstrap credential、service-JWT 或 `goal-chat → ai-pm` audience grant。内部接口不得成为匿名入口或允许任意模块绕过领域授权。
+- 人类授权主体：delegating human 必须由可信的人类认证上下文证明；不得由 Goal-chat 请求字段自报，不得把 human credential 当作长期模块凭据。
+- AI-PM 是 Candidate Intake、Handoff Receipt、CUT 与 Task 的权威。AI-PM 必须验证用户对精确 OwnerScope 的当前资格；Product 授权能力未证明时 Product-scoped handoff fail closed。
+- 每次 handoff 的用户授权必须明确绑定 Goal-chat instance、精确 OwnerScope、handoff_id、候选包内容指纹和唯一 submit operation。实现可采用适合进程内调用的授权上下文/凭据；是否保留持久化 opaque one-time grant 由物理契约选择，不得省略授权、绑定、防重放和审计。
+- 作用范围：仅限用户明确选定并授权提交的 Goal-chat 成果。
 - 读取/修改副作用：AI-PM 新增受理记录及来源引用；不直接修改 Goal-chat 原始消息/Subject，不直接写 KB/PC/ProjC 正式事实。
 - 对象所有权：AI-PM 拥有 Handoff Receipt 和 CUT；Goal-chat 拥有 Candidate Handoff 来源事实。
 - 委派语义：用户选择成果 ≠ CUT 确认；AI-PM/LLM 创建 CUT 草案 ≠ 用户确认。
-- 审计要求：记录调用方主体、授权范围、handoff_id、receipt_id、结果、时间和来源定位；不得记录凭据秘密。
+- 审计要求：记录人类授权主体、内部调用模块、授权范围、handoff_id、receipt_id、结果、时间和来源定位；不得记录凭据秘密。
 
 ## 7. 错误与拒绝行为
 
@@ -216,7 +217,7 @@ Owner 于 2026-12-21 明确授权按 DEV-TASK-098 推荐方案作出并登记以
 
 | ID | 决策/问题 | 负责人 | 阻塞性 | 当前建议/证据状态 |
 |---|---|---|---:|---|
-| D-01 | LMMS service JWT 是否作为 Goal-chat workload identity；既有 Infra 接入路径与接收边界是否落实？ | Identity owner + AI-PM | 是 | **Owner 有条件接受**：复用 LMMS 既有 bootstrap owner + service-JWT + 精确 owner→audience grant；Goal-chat 独立 owner provisioning、`goal-chat → ai-pm` grant、专属凭据交付/撤销及 AI-PM Candidate Handoff narrow inbound boundary 仍须核验/落实；不得全局放宽通用 business REST。Infra 已有机制与 AI-PM 当前接收端证据见 §18。 |
+| D-01 | Goal-chat 是否作为独立 workload 服务接入 LMMS service identity？ | Owner | 已由 DEV-TASK-101 新决策取代 | **Alpha 不适用**：Owner 后续确认 Goal-chat 为 AI-PM 内部独立领域模块，不是独立微服务；不建立 Goal-chat service owner/bootstrap credential/service-JWT/audience grant。DEV-TASK-099 原 D-01 作为历史决策保留，不再作为 Alpha 部署前提。用户委托与 OwnerScope 授权仍须保留。 |
 | D-02 | Delegation grant 的资源侧签发权威 | AI-PM / Owner | 已裁决 | **Owner 接受** AI-PM 作为 resource-side grant authority；human authorization 直接向 AI-PM 发起，runtime 不接触 human credential |
 | D-03 | Product/Project delegator eligibility predicate | Owner + Product/Project domain owners | 已裁决；验证仍阻塞 | **Owner 接受** Product/Project 统一采用精确 OwnerScope owning Team 的 active human member；AI-PM 仍须独立授权操作；资格不可验证时 fail closed |
 | D-04 | 一次性 grant 的精确 TTL、撤销及恢复保留策略 | Owner + AI-PM | 是 | **Owner 接受语义**：一 grant/一 handoff_id + fingerprint + submit operation；有限期、可撤销、durable acceptance 后消费；精确 TTL、receipt/idempotency retention 仍 TBD |
@@ -384,43 +385,46 @@ AI-PM 至少记录双主体审计事实：authenticated workload caller 与 dele
 决策证据：result/DEV-TASK-099/Candidate-Intake-Owner决策记录与物理契约就绪性评估-2026-12-21.md。
 
 
-## 18. LMMS Service Identity 集成核验补充（DEV-TASK-100）
+## 18. LMMS Service Identity 集成核验历史证据（DEV-TASK-100）
 
-本节补充并在技术接入路径上优先于 §§14、16.3、16.10、16.11、17 中较早的泛化 issuer/registration 描述；不改变 DEV-TASK-099 已登记的 Owner semantic decisions。
+本节记录 DEV-TASK-100 对 Infra / AI-PM 源码的核验结果，作为未来可能拆分服务时的技术证据。**本节的独立 Goal-chat workload 接入方案已被 DEV-TASK-101 Owner-confirmed in-process architecture decision supersede，不适用于 Goal-chat 1.0 Alpha。**
 
-### 18.1 既有 Infra 能力
+### 18.1 历史核验结论
 
-1. LMMS token-service 已实现 service owner bootstrap token → service-JWT 签发流程。签发时验证 bootstrap token active / unexpired，并对精确 owner→audience grant 做 fail-closed 检查。
-2. service-JWT 当前 TTL 为 3600 秒，claims 包含 `iss=token-service`、canonical owner `sub`、目标 `aud`、`tid`、`iat`、`exp`、`roles=[service]`、`purpose=service`。
-3. Bootstrap owner/token provisioning 与 Audience Grant provisioning 是不同管理操作。owner 可通过部署 JSON seed 建立；新增 owner→audience grant 必须通过受控管理面配置并留审计。
-4. 内部 Rust 调用路径由 `idevance_common_jwt::ServiceJwtCache` 获取/缓存/刷新 service-JWT，`idevance_common_http::ResilientClient` 提供内部 HTTP 韧性调用。`ServiceJwtCache` 不管理 bootstrap secret 的创建或轮换。
-5. `idevance_http_client` 的 client_credentials SDK 与上述内部 service-JWT 路径不同，不得混称。
+1. LMMS token-service 已实现 service owner bootstrap token → service-JWT 签发流程，并对精确 owner→audience grant 做 fail-closed 检查。
+2. 内部 Rust 调用使用 `idevance_common_jwt::ServiceJwtCache` 和 `idevance_common_http::ResilientClient`；`idevance_http_client` 的 client_credentials SDK 是不同机制。
+3. AI-PM 有共享 JWKS 验签基础，但通用 inbound principal resolver 对 service token 返回 `IAM_PERM_3003`；DEV-TASK-100 未证明 Candidate Handoff 专用 inbound boundary 已存在。
+4. 若未来将 Goal-chat 拆为独立服务，可再评估独立 owner、audience grant 和 AI-PM narrow inbound boundary；不得把历史候选方案当作 Alpha 现行要求。
 
-### 18.2 Goal-chat → AI-PM 接入条件
+### 18.2 Alpha 当前身份边界
 
-- Goal-chat 必须使用独立 service owner，不得复用 AI-PM 的 `pm-api` owner 或其 bootstrap credential。
-- 平台管理员必须为精确 Goal-chat owner 配置 `goal-chat → ai-pm` audience grant。Infra 文档列出的现有 ai-pm grants 是 ai-pm 的出站授权；本次未检查实际部署管理面，不能声称 Goal-chat grant 已存在或 active。
-- Goal-chat 使用既有 LMMS service-JWT 能力取得 `aud=ai-pm` 的短期 token；物理契约阶段再确定具体 SDK/crate/API，不自建 issuer 或第二套 service-token 系统。
-- AI-PM 已有共享 JWKS 验签基础，但当前通用 inbound `resolve_principal` 对 service token 返回 `IAM_PERM_3003`。当前未证明 Candidate Handoff 专用 inbound boundary 已存在。
-- AI-PM 必须在专用 Candidate Handoff boundary 验证精确 issuer、audience、caller owner、service purpose、tenant 与 token validity；不得全局放宽通用 business REST。
-- LMMS service-JWT 只认证 Goal-chat workload，不证明 human consent，也不替代 AI-PM one-time delegated grant。
+- Goal-chat 与 AI-PM Core 在同一 AI-PM 系统/部署边界内，Goal-chat 作为独立领域模块通过受控内部应用接口调用 Candidate Intake。
+- 不建立 Goal-chat 独立 service owner、bootstrap credential、service-JWT 或 `goal-chat → ai-pm` audience grant。
+- 内部调用不得绕过 AI-PM 的领域权威和授权检查。
+- 用户授权主体必须来自可信的人类认证上下文；AI-PM 验证精确 OwnerScope 资格。
+- 用户明确授权仍绑定 Goal-chat instance、handoff_id、候选包内容指纹及 submit operation，并保留防重放、幂等和审计。
+- Service-to-service workload authentication 被移除，不代表用户授权被移除。
 
-### 18.3 D-01 条件的解释修正
+### 18.3 Owner decision precedence
 
-DEV-TASK-099 的 D-01 Owner decision 保持有效，不撤销、不重开。旧文中 issuer、registration、rotation、credential delivery 等“未证明”表述，现解释为对既有 Infra 机制的接入/部署核验，而不是要求 Goal-chat 自建身份体系。
+DEV-TASK-101 是后续 Owner-confirmed 部署边界决策，优先于 DEV-TASK-096/099/100 中基于独立 workload 假设的 Alpha 接入建议。历史记录不删除、不改写；本协议当前语义以 DEV-TASK-101 为准。
 
-实现前仍须证明：Goal-chat owner provisioning、精确 `goal-chat → ai-pm` audience grant、Goal-chat bootstrap secret 安全交付/轮换/撤销流程、AI-PM 专用 inbound verifier/route。任何一项未满足均不得启用 Candidate Intake。
-
-### 18.4 不变的独立业务授权
-
-即使 service-JWT 认证成功，AI-PM 仍须独立验证 DEV-TASK-099 已接受的 one-time delegated grant：delegating human、精确 OwnerScope、Goal-chat instance、handoff_id、package fingerprint、submit operation、当前资格、失效/撤销及 durable idempotent acceptance。Service identity 与 human delegation 是两层独立授权。
-
-Product scope fail-closed、grant TTL、receipt/idempotency retention、撤销/受理并发线性化和物理 wire contract 仍是剩余门禁。Candidate Handoff receipt 仍不等于 CUT 创建/确认/冻结/分发。
-
-### 18.5 证据与状态
-
-详细源码证据见 `result/DEV-TASK-100/LMMS-Service-Identity集成核验与Candidate-Intake修正审计-2026-12-21.md`。本次修订为语义/设计澄清，不代表部署配置已完成、AI-PM inbound acceptance 已实现、协议已启用或 implementation-ready。
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.2.3 | 2026-12-21 | DEV-TASK-100 clarified reuse of existing LMMS owner/bootstrap/service-JWT/audience-grant path; distinguished internal common-jwt/common-http from idevance-http-client client_credentials; documented AI-PM inbound service-token rejection and remaining narrow-boundary gate | 语义澄清；未冻结 wire/physical schema；未启用、未 implementation-ready | AI design review under Owner-authorized documentation scope; DEV-TASK-100 |
+
+
+## 19. Goal-chat Alpha 部署边界决策（DEV-TASK-101）
+
+Owner 于 2026-12-21 明确确认：Goal-chat 1.0 Alpha 是 AI-PM System 内部独立领域模块，不是独立微服务。
+
+- Goal-chat 与 AI-PM Core 同属 AI-PM 系统/部署边界，通过明确的内部应用接口协作。
+- Goal-chat 保持自身领域模型、生命周期、Subject、Goal、Workspace 和讨论整理职责。
+- AI-PM 保持 Candidate Intake、Handoff Receipt、CUT 和正式 Task 权威。
+- 不为 Goal-chat 创建独立 service owner、bootstrap credential、service-JWT 或 audience grant。
+- 用户明确选择与授权、可信 human identity、精确 OwnerScope 资格、handoff/content binding、防重放、幂等和审计仍然必须。
+- 原 one-time opaque delegation grant 是独立服务模型下的具体实现建议；Alpha 物理契约应选择最简单的等价进程内机制，并说明是否仍有必要持久化 grant。不得因进程内调用省略用户授权或安全属性。
+- 未来若出现独立部署的真实需求，可重新评估 DEV-TASK-100 所记录的 LMMS service identity 接入方式。
+
+详见 `docs/设计/HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md` 和 DEV-TASK-101。该决定不授权实现。
