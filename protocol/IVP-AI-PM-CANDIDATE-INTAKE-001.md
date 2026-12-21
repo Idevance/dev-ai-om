@@ -1,7 +1,7 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.6 — source-audited in-process application contract; Project and Product owning-Team authorization evidenced; not activated, not implementation-ready**
-- 版本：`0.2.6`
+- 状态：**Draft 0.2.7 — minimum persistence aggregate and idempotency semantics designed; not activated, not implementation-ready**
+- 版本：`0.2.7`
 - 创建/更新日期：`2026-12-21`
 - Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约见 §20（DEV-TASK-102），实现前源码核验见 §21（DEV-TASK-103）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
@@ -228,6 +228,10 @@ Owner 于 2026-12-21 明确授权按 DEV-TASK-098 推荐方案作出并登记以
 
 
 ## 15. 变更历史
+
+
+| 0.2.7 | 2026-12-21 | DEV-TASK-104 defines one receipt aggregate containing immutable accepted package snapshot; tenant-scoped unique handoff key; immutable replay/conflict semantics; atomic scope-specific audit | 未启用；不冻结物理 schema / migration / fingerprint algorithm | DEV-TASK-104; AI-approved with conditions |
+
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
@@ -591,3 +595,55 @@ authenticated AI-PM request
 5. 本节不是实现授权；代码、测试、API/DTO、schema/migration、PR/merge/release/deployment 仍需单独授权。
 
 源码文件 blob SHA 与详细发现见 `result/DEV-TASK-103/Candidate-Intake实现前置条件源码核验-2026-12-21.md`。
+
+
+## 22. 最小持久化模型（DEV-TASK-104，Draft 0.2.7）
+
+### 22.1 单一受理聚合
+
+Alpha 采用一个由 AI-PM 拥有的 **Candidate Handoff Receipt aggregate**。该聚合同时包含受理回执元数据和本次被接受的不可变候选材料包快照。候选包与回执不能独立受理、独立演进或独立删除，因此 Alpha 不建立两个独立管理的 CandidatePackage / HandoffReceipt 聚合。
+
+物理实现优先使用一个持久化记录承载完整 payload；若 payload 大小或数据库约束要求拆分存储，拆分部分仍属于同一聚合、同一事务，不得形成独立生命周期。此处不冻结表名、列类型或 JSON 结构。
+
+### 22.2 最小语义字段
+
+- `receipt_id`: AI-PM 分配的稳定回执身份。
+- `tenant_id`: 租户隔离及幂等键命名空间。
+- `handoff_id`: Goal-chat 生成并在重试中复用的逻辑交接身份。
+- `source_goal_chat_id`: 来源 Goal-chat 实例。
+- `owner_scope_kind` / `owner_scope_id`: 精确且互斥的 Project 或 Product 范围。
+- `actor_principal_id`: 经认证适配器和 human decision gate 得出的 delegating human。
+- `submit_operation`: 本次受理操作身份。
+- `contract_version`: 候选包解释版本。
+- `content_fingerprint`: 规范化候选包的内容指纹。
+- `package_payload`: 被接受的不可变候选包快照，含选择成果、候选材料、provenance 与 selection evidence reference。
+- `accepted_at`: AI-PM 持久化受理时间。
+
+这些是语义字段，不是冻结 DTO 或物理 schema。Receipt 成功提交即表示受理；不额外维护与 CUT 生命周期无关的重复状态。
+
+### 22.3 唯一性与幂等
+
+数据库必须以 **(`tenant_id`, `handoff_id`)** 建立唯一性约束，作为并发竞争的最终保护。幂等比较同时绑定 source Goal-chat、actor、精确 OwnerScope、submit operation、contract version 和 content fingerprint。
+
+- 完全相同的绑定与指纹：返回原 receipt，不新建、不更新时间、不重复受理。
+- 同一租户同一 handoff_id 但任何绑定或指纹不同：返回 conflict；禁止覆盖或重新绑定。
+- 并发首次提交必须依赖数据库唯一约束裁决；失败方读取胜者记录并执行相同绑定比较，不能仅靠应用层先查后写。
+- commit 结果对调用方未知时，使用相同请求重试以解析原 receipt；不得猜测成功。
+- 其他租户可有相同 handoff_id，但不得跨租户读取或复用 receipt。
+
+### 22.4 原子受理与审计
+
+一个事务必须包含受理记录/候选包快照和相应 scope 的审计记录，并在同一业务一致性边界内验证 tenant、精确 OwnerScope 与 TrustedHuman owning-Team eligibility。只有 commit 成功后才返回 receipt；任一写入或审计失败均整体回滚。
+
+- Project：使用现有 `governance.audit_log` / `pm_write::append_audit` 路径。
+- Product：使用现有 `governance.tenant_audit_log` / Product module audit helper。
+- 两条审计路径不可混用；不得为 Product 构造虚假的 Project anchor。
+- 审计记录引用 receipt/handoff、actor、tenant、scope 和 fingerprint 等必要信息，不复制整个候选包。
+
+### 22.5 保留与未冻结事项
+
+Receipt 至少应保留至支持的幂等恢复窗口结束，并满足适用审计保留要求。精确保留期限、payload 归档/删除、最大包大小、规范序列化、摘要算法、数据库隔离/锁策略和错误封装仍需实现级证据与决策。
+
+Fingerprint 只证明包完整性与重试一致性，不证明 UI 展示与源消息语义对应（SEL-01）。Receipt 已存在时，重试读取仍不得绕过当前读取授权或泄露包内容。
+
+本节不授权代码、DTO、schema、migration、测试或运行时实现。DEV-TASK-104 完成仅代表设计候选形成；实现需独立授权。
