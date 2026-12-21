@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-104`
 - Goal: HCI-01 Goal-chat 1.0 Alpha
 - Type: **DESIGN + DOCUMENTATION**
-- Status: **In Progress · Authorized (bounded design/documentation only)**
+- Status: **Completed · AI-approved with conditions**
 - Authorization: **Owner “go”**, 2026-12-21; scope limited to persistence model design and related governance documentation.
 - Last Updated: 2026-12-21
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
@@ -155,6 +155,11 @@ Conditions: physical representation, canonical fingerprinting, retention, exact 
 |---|---|---|
 | 2026-12-21 | Owner “go”; bounded persistence-model design using DEV-TASK-103 source findings | `result/DEV-TASK-104/`; Candidate Intake Protocol Draft 0.2.7 |
 
-## 11. Authorization boundary
+## 11. Status log
+
+- 2026-12-21: Created and started under Owner “go”; bounded persistence-model design/documentation only.
+- 2026-12-21: **In Progress → Completed**; design consistency PASS WITH CONDITIONS. No independent reviewer review was performed.
+
+## 12. Authorization boundary
 
 Authorized: design analysis and documentation updates in `Idevance/dev-ai-om`. Prohibited: source/API/DTO/schema/migration/test changes, DB/runtime probes, credentials, PR/merge/release/deployment and CUT/Task implementation. Design completion does not activate or authorize implementation.
