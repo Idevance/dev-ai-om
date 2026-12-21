@@ -6,7 +6,7 @@
 - Status: **In Review — V0.2 Re-review PASS WITH CONDITIONS; Awaiting Owner Disposition**
 - Authorization: **Authorized — Owner “go” 2026-12-21；仅限 AI-PM 只读源码/迁移约定核验与 dev-ai-om 实现准备设计文档**
 - Last Updated: 2026-12-21
-- Owner disposition: **Design V0.1 accepted with conditions** (Owner message “接受”, 2026-12-21); independent adversarial review completed with **FAIL WITH CONDITIONS**; V0.1 remediation and re-review required.
+- Owner disposition: **Design V0.1 accepted with conditions** (Owner message “接受”, 2026-12-21); V0.1 independent review **FAIL WITH CONDITIONS**; V0.2 independent re-review **PASS WITH CONDITIONS**; Owner disposition of V0.2 pending.
 - Owner: AI-PM / Goal-chat Owner；协调角色 Team Lead
 - Repositories: `Idevance/ai-pm`（只读源码与迁移核验）；`Idevance/dev-ai-om`（任务/设计文档）
 - Execution Links: None — design preparation only; no code branch or PR
