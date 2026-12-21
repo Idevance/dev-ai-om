@@ -14,3 +14,11 @@
 - 两份协议仍为 Draft（1.0.0-draft.3）；本轮为 Owner 指令授权的 Draft 实现对照，不构成 wire-freeze 或生产部署授权。
 - 自动启动 Harness 未实现（TB-007，taskId bootstrap 协议未批准）；window-runner 仅提供操作员手动启动按钮。
 - 双边 live 冒烟（对 disposable SEM 环境）为可选下一步，需 Owner 另行批准（真实 enrollment 属生产门）。
+
+## 2026-12-21 收尾处置（Owner 授权控制会话执行）
+
+- 双分支合并推 main（window `ee1bd23` / linux `08e5fb6`）后按清理惯例删除已合并分支（本地+远端）。
+- WPF Desktop Agent 部署替换 `C:\idevance\window-runner`（Rust 占位符移除），已驻留运行（PID 7940），登录自启已注册（Run\SmarkWindowRunnerSpike → WindowRunner.Desktop.exe --autostart）。
+- 生产注册完成：computer `18cf7a24` / runner `9f592a4e`（key v2），心跳 15s 节拍流入生产 sem-server（healthy/accepting），身份存于 WPF 默认 DPAPI 库。
+- disposable conformance 环境（sem-server-conf/sem-pg-conf @18081 + 数据目录）已拆除；如需复跑按 LIVE-CONFORMANCE 文档的环境节 + run-sem.sh 模式重建（独立 postgres + 独立信任锚 + SEM_SERVICE_KEY_PATH 数据目录 700 且属主=容器用户）。
+- 未完成项（开放）：linux alpha 主机 daemon 部署（需该主机访问方式）；ai-pm→SEM 派发桥核实/接通；bootstrap 协议批准后启用自动启动 Harness。
