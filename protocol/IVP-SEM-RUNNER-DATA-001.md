@@ -306,7 +306,7 @@ Runner-side loop (owner: Runner): `enrolled → authenticated → session active
 |---|---|---|---|
 | Gate + authority boundary | implemented | same | Existing/Verified |
 | Session issuance/revocation/expiry | implemented (TTL 600 s, key-bound) | same | Existing/Verified |
-| Heartbeat/resource/eligibility predicate | implemented (healthy-band fail-closed; 45 s/120 s env defaults) | same after owner freezes §14.2 defaults | Existing/Verified (defaults Proposed) |
+| Heartbeat/resource/eligibility predicate | implemented (healthy-band fail-closed; 45 s/120 s env defaults) | same; defaults frozen as protocol constants 2026-12-21 (DD-2 Owner ruling) | Existing/Verified (defaults frozen) |
 | Long-poll claim + binding + release handover | implemented | same | Existing/Verified (mechanics) |
 | Delivery creation (dispatch first mile) | implemented on SEM main via D-1 transactional outbox + allocator | platform-accepted execution → queued delivery: Computer selection, provisional epoch token, insert; binding remains at Runner claim | **Existing/Verified** (merged 2026-12-15; production rollout not authorized) |
 | Receipts/observations/fencing | implemented | same | Existing/Verified |
@@ -323,8 +323,8 @@ Migration order (this document does not authorize production rollout): ① close
 | ID | Question | Owner | Blocking? | Resolution/evidence |
 |---|---|---|---:|---|
 | DD-1 | Delivery creation design (Computer selection, epoch generation, platform→delivery bridge) | SEM owner | closed for implementation | D-1 implemented and merged to SEM main as PR #39, merge commit 89cb8d0beff937d55977da7e83818dfdd466ee04; production rollout remains separately gated |
-| DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | yes (wire-freeze) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`) |
-| DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | yes (wire-freeze) | draft §14.3; implemented as `sem-server admin runner revoke-session` |
+| DD-2 | Heartbeat liveness/resource TTL default freeze (45 s / 120 s) and suspect/stale band policy | SEM owner | closed 2026-12-21 (Owner ruling: freeze 45 s healthy band / 2× suspect/stale; 120 s resource freshness TTL as protocol constants — matches sem implementation and the 089b /runners mapping; no code change) | draft §14.2; env knobs exist (`SEM_DISPATCH_*`); ruling recorded in this §14 row |
+| DD-3 | Revoke-session CLI flag shape confirmation | SEM owner | closed 2026-12-21 (Owner ruling: confirm the implemented `sem-server admin runner revoke-session` shape) | draft §14.3; implemented and deployed as `sem-server admin runner revoke-session` |
 | DD-4 | Uncertain-execution reconciliation contract (operator procedure, slot release authority) | SEM owner | no (V1 explicitly excludes) | draft §14.4; out of V1 |
 | DD-5 | Runner data-channel client conformance checklist (both platforms) | Runner owners + SEM | yes (for Approved) | draft §14.6; both platform clients implemented 2026-12-21 (DEV-TASK-113: Windows `d7d159f`, Linux `feat/sem-data-channel` CI pending) — checklist execution (live bilateral run) outstanding |
 | DD-6 | Error-code validator extension to this channel (mechanical cross-check) | SEM | no (debt) | draft §14.5 |
@@ -338,6 +338,7 @@ Migration order (this document does not authorize production rollout): ① close
 | 1.0.0-draft.2 | 2026-12-15 | Full behavioral contract from SEM implementation; owner Scheme A ratified as the V1 transport; delivery creation marked Proposed; per-item Existing/Verified labels; fixtures linked | Not active; wire-freeze blocked by §14 DD-2/DD-3/DD-5 | this repository's protocol task, 2026-12-15 |
 | 1.0.0-draft.3 | 2026-12-15 | Reconciled post-merge D-1 status: delivery creation is Existing/Verified on SEM main; DD-1 closed for implementation; updated migration order to Runner clients, conformance, then separately authorized rollout | Still Draft; Runner clients and remaining owner/conformance gates open | SEM PR #39 merged; cross-repository audit 2026-12-15 |
 | 1.0.0-draft.4 | 2026-12-21 | Consumer-evidence refresh (DEV-TASK-113): both platform data-channel clients implemented (Windows resident loop `d7d159f`; Linux `feat/sem-data-channel` + daemon, CI pending); sections 12/13/14 evidence updated; broken change-history row repaired; wire-freeze gates DD-2/DD-3/DD-5 unchanged (live bilateral conformance + owner default freezes outstanding) | No semantic change | DEV-TASK-113 |
+| 1.0.0-draft.4 (ruling errata, same day) | 2026-12-21 | §14 DD-2 CLOSED — Owner ruling freezes 45 s healthy band / 2× suspect-stale / 120 s resource TTL as protocol constants (matches implementation + /runners mapping); §14 DD-3 CLOSED — Owner confirms `sem-server admin runner revoke-session` shape; §13 defaults row → frozen. Remaining wire-freeze gate: DD-5 (live bilateral conformance) | No semantic change | Owner ruling 2026-12-21 (this session) |
 
 
 ## 15. Owner-directed multi-execution admission amendment — Draft / provider ratification pending (2026-12-16)
