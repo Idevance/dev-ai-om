@@ -75,3 +75,14 @@
 - Discovery and detail reads must enforce source OwnerScope authorization and Public Output eligibility in the database query; detail reads re-check authorization. No LLM-side post-filter or persistent grant from OutputReference.
 - Public Output is the retained Output artifact boundary; unretained Subject working cognition/private discussion context is excluded. Draft/Confirmed remains maturity, not privacy. No new visibility enum or ACL.
 - Remaining implementation proof: query-level enforcement, tenant/deleted-resource/channel asymmetry, DB-error fail-closed and non-disclosure tests. This does not authorize implementation.
+
+
+## 10. G-4 Execution mode decision — 2026-12-21
+
+- **Architecture recommendation: durable background Execution for Alpha**, hosted as one Goal-chat-specific loop inside the existing `ai-pm-worker`; no new worker binary, generic job framework, broker or second job entity.
+- Reason: accepted work should continue across Subject switching, navigation, refresh and network loss. Request-bound execution can pin SourceSubject but remains coupled to the HTTP request lifetime.
+- Minimal flow: API atomically accepts user Message + queued Execution with immutable source IDs; returns Execution identity; worker claims/reclaims Execution; worker context is built only from persisted SourceSubject/SourceMessage; final reply append + Completed is atomic; terminal writes are fenced.
+- Reuse is limited to existing worker process composition, job-claim/lease patterns, Team LLM catalog resolution and HTTP adapter patterns. Legacy `ConversationReplyWorker` and its `ai_conversations` semantics are not reused.
+- G-4 status: **Architecture decision CLOSED WITH IMPLEMENTATION PREFLIGHT**.
+- Remaining implementation preflight: provider timeout vs lease/renewal, retry classification, crash after provider success but before DB commit, final append uniqueness/atomicity, cancellation fencing, and Goal-chat model role key.
+- Authorization remains bounded to read-only source inspection and dev-ai-om documentation. No AI-PM code/schema/API/test/runtime changes or implementation authorization.
