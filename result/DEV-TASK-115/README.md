@@ -4,7 +4,7 @@ Date: 2026-12-21
 
 ## Result
 
-**Task registered: Proposed — Not Authorized.** This records the implementation work package and its gates; it does not activate implementation.
+**Task activated: In Progress — Authorized (2026-12-21).** Owner explicitly confirmed the summarized Goal-chat 1.0 Alpha implementation Task Candidate. Authorization covers DEV-TASK-115 S0–S5 implementation scope under its boundaries.
 
 ## Read-only preflight
 
@@ -41,6 +41,8 @@ Candidate Intake receiver implementation is explicitly excluded until its protoc
 
 No AI-PM source, migration, schema, API/DTO, test, configuration or runtime was modified. No database migration, Worker activation, provider invocation, AI-PM branch/PR, merge, release or deployment was performed.
 
-## Next gate
+## Activation and remaining gates
 
-Owner must explicitly authorize DEV-TASK-115 implementation. Until then it remains **Proposed / Not Authorized**.
+Owner explicitly activated DEV-TASK-115 on 2026-12-21. Task status is **In Progress / Authorized**. Before implementation writes, refresh the exact AI-PM default-branch HEAD, migration ledger and related source contracts. Production/shared DB migration execution, Worker runtime activation/provider calls, Candidate Intake receiver implementation, PR merge, release and deployment remain separately gated.
+
+No AI-PM branch, source or migration change is claimed by this activation record.
