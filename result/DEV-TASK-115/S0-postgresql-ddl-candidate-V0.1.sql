@@ -47,7 +47,7 @@ CREATE TABLE goal_chat.main_conversation (
     CONSTRAINT uq_main_conversation_scope_anchor UNIQUE (tenant_id, goal_chat_id, id),
     CONSTRAINT fk_main_conversation_goal_chat
         FOREIGN KEY (tenant_id, goal_chat_id)
-        REFERENCES goal_chat.goal_chat (tenant_id, id) ON DELETE CASCADE
+        REFERENCES goal_chat.goal_chat (tenant_id, id)
 );
 
 CREATE TABLE goal_chat.subject (
@@ -68,7 +68,7 @@ CREATE TABLE goal_chat.subject (
         CHECK ((parent_subject_id IS NULL) = (fork_message_id IS NULL)),
     CONSTRAINT fk_subject_goal_chat
         FOREIGN KEY (tenant_id, goal_chat_id)
-        REFERENCES goal_chat.goal_chat (tenant_id, id) ON DELETE CASCADE,
+        REFERENCES goal_chat.goal_chat (tenant_id, id),
     CONSTRAINT fk_subject_parent_same_goal_chat
         FOREIGN KEY (tenant_id, goal_chat_id, parent_subject_id)
         REFERENCES goal_chat.subject (tenant_id, goal_chat_id, id)
@@ -77,6 +77,10 @@ CREATE TABLE goal_chat.subject (
 CREATE UNIQUE INDEX uq_subject_single_root
     ON goal_chat.subject (tenant_id, goal_chat_id)
     WHERE parent_subject_id IS NULL;
+
+CREATE INDEX idx_subject_parent
+    ON goal_chat.subject (tenant_id, goal_chat_id, parent_subject_id)
+    WHERE parent_subject_id IS NOT NULL;
 
 -- current_subject_id is NOT NULL. The deferred FK permits the create transaction
 -- to insert GoalChat first (with a pre-generated Root Subject ID), then insert Subject.
@@ -103,7 +107,7 @@ CREATE TABLE goal_chat.goal (
     CONSTRAINT ck_goal_status CHECK (status IN ('pending', 'confirmed')),
     CONSTRAINT fk_goal_goal_chat
         FOREIGN KEY (tenant_id, goal_chat_id)
-        REFERENCES goal_chat.goal_chat (tenant_id, id) ON DELETE CASCADE
+        REFERENCES goal_chat.goal_chat (tenant_id, id)
 );
 
 CREATE TABLE goal_chat.message (
@@ -164,6 +168,9 @@ CREATE UNIQUE INDEX uq_message_client_submission
 CREATE UNIQUE INDEX uq_message_one_team_reply_per_execution
     ON goal_chat.message (execution_id)
     WHERE message_kind = 'team_reply' AND execution_id IS NOT NULL;
+
+CREATE INDEX idx_message_subject_sequence
+    ON goal_chat.message (tenant_id, goal_chat_id, subject_id, sequence);
 
 CREATE TABLE goal_chat.execution (
     id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -262,7 +269,7 @@ CREATE TABLE goal_chat.context_manifest (
     CONSTRAINT ck_context_manifest_object CHECK (jsonb_typeof(manifest) = 'object'),
     CONSTRAINT fk_context_manifest_execution
         FOREIGN KEY (tenant_id, goal_chat_id, execution_id)
-        REFERENCES goal_chat.execution (tenant_id, goal_chat_id, id) ON DELETE CASCADE
+        REFERENCES goal_chat.execution (tenant_id, goal_chat_id, id)
 );
 
 CREATE TABLE goal_chat.output (
@@ -297,7 +304,7 @@ CREATE TABLE goal_chat.output_source (
         UNIQUE (tenant_id, goal_chat_id, output_id, source_message_id),
     CONSTRAINT fk_output_source_output
         FOREIGN KEY (tenant_id, goal_chat_id, output_id)
-        REFERENCES goal_chat.output (tenant_id, goal_chat_id, id) ON DELETE CASCADE,
+        REFERENCES goal_chat.output (tenant_id, goal_chat_id, id),
     CONSTRAINT fk_output_source_message
         FOREIGN KEY (tenant_id, goal_chat_id, source_message_id)
         REFERENCES goal_chat.message (tenant_id, goal_chat_id, id)
@@ -360,6 +367,11 @@ CREATE INDEX idx_output_retained
     ON goal_chat.output (tenant_id, retained_at DESC)
     WHERE retained_at IS NOT NULL;
 
+CREATE INDEX idx_handoff_goal_chat_created
+    ON goal_chat.handoff (tenant_id, goal_chat_id, created_at DESC);
+
+-- No child FK uses ON DELETE CASCADE: Goal-chat history, Messages, Manifests, Outputs and Handoffs are retained records; hard deletion is not an Alpha operation.
+--
 -- Creation transaction invariant:
 -- 1) pre-generate goal_chat_id, main_conversation_id, root_subject_id;
 -- 2) insert GoalChat with current_subject_id = root_subject_id;
