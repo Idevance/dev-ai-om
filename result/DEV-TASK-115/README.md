@@ -45,4 +45,14 @@ No AI-PM source, migration, schema, API/DTO, test, configuration or runtime was 
 
 Owner explicitly activated DEV-TASK-115 on 2026-12-21. Task status is **In Progress / Authorized**. Before implementation writes, refresh the exact AI-PM default-branch HEAD, migration ledger and related source contracts. Production/shared DB migration execution, Worker runtime activation/provider calls, Candidate Intake receiver implementation, PR merge, release and deployment remain separately gated.
 
-No AI-PM branch, source or migration change is claimed by this activation record.
+No AI-PM source or migration change is claimed by this activation record.
+
+## Post-activation source preflight — 2026-12-21
+
+- Default branch: `master`.
+- Exact HEAD: `82529535f1356e0e9e5e7954f738a1336a89ca5c` (reconfirmed as latest commit).
+- Migration ledger: `docs/reference/ai-pm-migration-ledger.md`, blob `9b235f3b4b108d50b43bac982d1d11f4cb5d3a86`.
+- Latest ledger entry: `0075_team_device_credential.sql`, blob `5efc652094ae6dbf4490b526738de8f06376e801`.
+- Repository code search returned no `0076_` file; this is not a substitute for full tree reconciliation. Migration number must not be assigned until the actual `migrations/` tree and ledger are checked together.
+- Created implementation branch [`feat/dev-task-115-goal-chat-alpha`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-115-goal-chat-alpha) from the exact HEAD above.
+- Physical PostgreSQL DDL, transaction/API contract and independent design review remain mandatory before implementation source writes.
