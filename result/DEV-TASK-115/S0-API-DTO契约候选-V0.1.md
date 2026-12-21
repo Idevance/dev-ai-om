@@ -4,7 +4,8 @@
 - 适用：Goal-chat 1.0 Alpha / DEV-TASK-115
 - 上位设计：HCI-01 Goal-chat 1.0 Alpha 实现准备设计 V0.2
 - 源码基线：`Idevance/ai-pm@82529535f1356e0e9e5e7954f738a1336a89ca5c`
-- 状态：**API CANDIDATE — NOT FROZEN — NOT INDEPENDENTLY REVIEWED**
+- 状态：**FROZEN FOR GOAL-CHAT 1.0 ALPHA IMPLEMENTATION — 2026-12-21**
+- 冻结决策：Owner 已授权按本文 API/DTO 语义开始 Alpha 实现；路由/DTO 的实现细节可在保持外部语义兼容的前提下按现有代码约定调整，并由 route tests 固化。独立 exact-HEAD review 移至实现完成后。
 - 原则：沿用现有 `/v1/pm/*` Axum handler 与 `AuthedPrincipal`；本仓没有可复用的统一 `ApiError` 类型，各模块自行映射常见 `{message}` 错误体；Goal-chat 在模块内实现本契约，不新增通用 API abstraction。
 
 ## 1. Existing API conventions confirmed
@@ -179,9 +180,10 @@ List endpoints return `{items: [...], next_cursor: ...}` where pagination is app
 8. Subject-scoped Message reads resolve recursive fork lineage on the server; pagination occurs after visibility resolution. Raw MainConversation history is never returned to a Subject-scoped caller.
 9. Worker routes are not exposed as public REST endpoints. Worker lifecycle transitions are internal application operations with claim/lease fencing.
 
-## 7. Source-alignment findings and remaining work
+## 7. Implementation verification (S1/S2)
 
 - Existing `ApiError` envelope and status mapping support this contract without a new error framework.
-- Existing API has no generated OpenAPI contract; do not invent an OpenAPI file or dependency for Alpha.
-- Route names and DTOs above are proposed; no source implementation exists yet.
-- Still required before freeze: verify Product/Project owner-scope handler coverage; verify request DTO serde behavior and Subject-lineage pagination; implement route-level non-disclosure tests; independently review this exact document. The Subject read route and retained-vs-maturity semantics above are aligned to the accepted HCI-01 contracts.
+- Existing API has no generated OpenAPI contract; do not add OpenAPI tooling solely for Alpha.
+- Implement route/DTO behavior against the frozen semantics above; use existing Axum/serde conventions and keep abstractions local to the Goal-chat module.
+- Verify Product/Project OwnerScope request-time authorization, DTO validation, Subject-lineage pagination and route-level non-disclosure through implementation tests.
+- These are implementation/test tasks, not S0 design-freeze prerequisites.
