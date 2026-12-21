@@ -39,7 +39,7 @@
 4. `idevance_http_client` 源码使用 `client_credentials` grant type、client_id/client_secret 和独立 token cache；它不能被描述为内部 bootstrap-token→service-JWT 路径的等价实现。
 5. AI-PM 已复用 LMMS 出站 service-JWT：`pm-api` 从 `SERVICE_BOOTSTRAP_FILE` 读取 owner token，默认 owner 为 `pm-api`，但可由 `SERVICE_BOOTSTRAP_OWNER` 覆盖；Infra 集成指南的部署示例使用 owner `ai-pm`。本次只读证据证明 AI-PM 具备按配置 owner 读取 bootstrap token 并通过 `digua_common_jwt::ServiceJwtCache` 获取 `aud=file-service` token 的能力，不能推断当前部署实际配置值。
 6. AI-PM inbound 已有 JWKS 验签基础：`require_bearer` 调用共享 `verify_token` 并解析 `tid/sub/roles/aud/purpose` 等 claims。但 `resolve_principal` 对 `roles` 含 `service` 的身份明确返回 `IAM_PERM_3003`，拒绝通用 business endpoints。未发现 Candidate Handoff 专用 inbound route/middleware 或 Goal-chat caller/audience allowlist。因此，已有共享验签基础不等于当前已接受 Goal-chat service-JWT。
-7. AI-PM 出站身份 owner 是 `pm-api`（多个进程共享），不能据此把 Goal-chat 注册为 `pm-api` 或复用 AI-PM bootstrap credential。Goal-chat 需要独立 service owner，并由管理员配置精确 `goal-chat → ai-pm` audience grant；实际部署是否已配置未被本次只读审计证明。
+7. AI-PM 源码默认 bootstrap owner 是 `pm-api`，但支持 `SERVICE_BOOTSTRAP_OWNER` 覆盖；Infra 集成指南部署示例使用 owner `ai-pm`，因此实际部署 owner 不能仅凭默认值推断。无论 AI-PM 实际 owner 采用哪个配置，Goal-chat 都需要独立 service owner，不能复用 AI-PM bootstrap credential；还需管理员配置精确 `goal-chat → ai-pm` audience grant，实际部署是否已配置未被本次只读审计证明。
 8. D-01 Owner semantic decision 无需撤销：复用 LMMS service identity 的方向已被有条件接受。旧条件中的 issuer/registration/rotation/credential delivery 应改写为既有 Infra 机制的接入与部署核验，而非 Goal-chat 自建第二套身份系统。
 
 ## 3. 修正后的最小接入路径
