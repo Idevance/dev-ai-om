@@ -82,6 +82,18 @@
 - **Architecture recommendation: durable background Execution for Alpha**, hosted as one Goal-chat-specific loop inside the existing `ai-pm-worker`; no new worker binary, generic job framework, broker or second job entity.
 - Reason: accepted work should continue across Subject switching, navigation, refresh and network loss. Request-bound execution can pin SourceSubject but remains coupled to the HTTP request lifetime.
 - Minimal flow: API atomically accepts user Message + queued Execution with immutable source IDs; returns Execution identity; worker claims/reclaims Execution; worker context is built only from persisted SourceSubject/SourceMessage; final reply append + Completed is atomic; terminal writes are fenced.
+- Reuse is limited to existing worker process composition, claim/reclaim pattern, Team LLM catalog resolution and HTTP adapter patterns. Legacy `ConversationReplyWorker` and its `ai_conversations` semantics are not reused.
+- **Current-source correction:** existing `job_queue::claim` is a useful atomic lease-claim pattern, but its `complete` / `fail` updates are keyed by Job ID only and do not check lease owner / claim generation. Goal-chat must implement claim-generation/token fencing on every worker-owned transition; do not copy those completion/failure functions as-is.
+- **Provider call semantics:** guarantee at-most-one persisted final team reply, not exactly-once provider invocation/billing. A crash after provider success but before DB commit may cause another provider call. Retry policy must classify this uncertain window.
+- **Timeout/lease:** use the resolved provider's actual whole-request timeout and either prove it fits the lease or renew the lease using a fenced heartbeat. Do not assume the current worker's one-hour lease is universally safe.
+- Goal-chat worker activation must be explicitly gated and off by default to prevent accidental billable calls.
+- G-4 status: **Architecture decision CLOSED WITH IMPLEMENTATION PREFLIGHT**.
+- Remaining implementation preflight: claim-generation fencing, provider timeout vs lease/renewal, retry classification and uncertain post-call crash window, final append uniqueness/atomicity, cancellation fencing, and Goal-chat model role key.
+- Authorization remains bounded to read-only source inspection and dev-ai-om documentation. No AI-PM code/schema/API/test/runtime changes or implementation authorization.
+
+- **Architecture recommendation: durable background Execution for Alpha**, hosted as one Goal-chat-specific loop inside the existing `ai-pm-worker`; no new worker binary, generic job framework, broker or second job entity.
+- Reason: accepted work should continue across Subject switching, navigation, refresh and network loss. Request-bound execution can pin SourceSubject but remains coupled to the HTTP request lifetime.
+- Minimal flow: API atomically accepts user Message + queued Execution with immutable source IDs; returns Execution identity; worker claims/reclaims Execution; worker context is built only from persisted SourceSubject/SourceMessage; final reply append + Completed is atomic; terminal writes are fenced.
 - Reuse is limited to existing worker process composition, job-claim/lease patterns, Team LLM catalog resolution and HTTP adapter patterns. Legacy `ConversationReplyWorker` and its `ai_conversations` semantics are not reused.
 - G-4 status: **Architecture decision CLOSED WITH IMPLEMENTATION PREFLIGHT**.
 - Remaining implementation preflight: provider timeout vs lease/renewal, retry classification, crash after provider success but before DB commit, final append uniqueness/atomicity, cancellation fencing, and Goal-chat model role key.
