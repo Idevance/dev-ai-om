@@ -299,3 +299,15 @@ SHA 只证明本次读取到的文件版本；不表示这些文档已经全部 
 - 2026-12-20：修订兼容性审查、总架构协调文件和决策登记册，新增 HCI-D24，明确旧 Conversation 复用建议已被 Owner 后续决定取代；关闭 Technical Lead Role Contract 的陈旧未决项；更新源文件 blob SHA。
 - 2026-12-20：补入 Chat + Subject Workspace、Subject 工作认知、DDD 摘要/详情、用户主动刷新和 Public Output 默认跨 Subject 协作边界；新增 AC-13，并同步修订原设计整合基线的 UI 交互说明。
 - 2026-12-20：依据 DEV-TASK-093 跨文档一致性审查 PASS WITH CONDITIONS，在 Owner 委托的设计审查权限内接受本基线；不产生实现授权。
+
+## 11. Owner-confirmed deployment boundary — DEV-TASK-101 (2026-12-21)
+
+Owner confirmed that Goal-chat 1.0 Alpha is an **independent domain module inside the AI-PM system**, not an independently deployed microservice.
+
+- Goal-chat and AI-PM Core share the AI-PM system/deployment boundary but retain separate domain responsibilities and collaborate through explicit internal application interfaces.
+- Goal-chat does not require a separate service owner, bootstrap credential, service-JWT, or Goal-chat→AI-PM audience grant for Alpha.
+- AI-PM retains Candidate Intake, Handoff Receipt, CUT and formal Task authority.
+- Explicit human handoff authorization, trusted human identity, exact OwnerScope eligibility, handoff/content binding, replay protection, idempotency and audit remain required. The exact in-process authorization mechanism is to be minimized in the physical-contract design; process locality is not a substitute for user consent.
+- DEV-TASK-096/099/100 remain historical evidence. Their independent workload/service-JWT assumptions are superseded for the Alpha deployment model by DEV-TASK-101; DEV-TASK-100 remains useful evidence if a future service split is considered.
+
+See [Goal-chat internal-module deployment decision addendum V0.1](HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md) and [Candidate Intake Protocol Draft 0.2.4](../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md). This is a design decision only and does not authorize implementation.
