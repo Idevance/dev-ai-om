@@ -162,4 +162,5 @@ Do not mark **Completed** until AC-114-01…08 are satisfied, all findings in th
 
 - 2026-12-21: **V0.2 remediation candidate prepared** — addressed F-114-01…05 in a new document while retaining V0.1 unchanged as historical review target. V0.2 was accepted by Owner on 2026-12-21 with the independent re-review conditions; no schema/API freeze or implementation authorization. No AI-PM implementation/runtime action performed.
 
-- 2026-12-21: **V0.2 independent re-review PASS WITH CONDITIONS** — F-114-01…05 closed in design/governance documentation. Task now awaits Owner disposition of V0.2; no schema/API freeze or implementation authorization.
+- 2026-12-21: **V0.2 independent re-review PASS WITH CONDITIONS** — F-114-01…05 closed in design/governance documentation. Task awaited Owner disposition; no schema/API freeze or implementation authorization.
+- 2026-12-21: **Owner ACCEPTED V0.2 WITH CONDITIONS** — Owner message “go” accepts the V0.2 design candidate and the conditions recorded by the independent re-review. Status remains In Review because acceptance conditions and implementation-readiness gates are not yet discharged. This is not schema/API freeze, implementation Task activation, or authorization for AI-PM source/schema/API/test/runtime changes, PR, merge, release or deployment.
