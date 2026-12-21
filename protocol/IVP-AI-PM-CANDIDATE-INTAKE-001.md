@@ -1,14 +1,14 @@
 # IVP-AI-PM-CANDIDATE-INTAKE-001 — Goal-chat → AI-PM 认知变更候选材料交接协议
 
-- 状态：**Draft 0.2.4 — Owner-confirmed in-process Goal-chat module boundary; delegated authorization retained; not activated, not implementation-ready**
-- 版本：`0.2.4`
+- 状态：**Draft 0.2.5 — in-process application contract candidate; explicit human consent retained; not activated, not implementation-ready**
+- 版本：`0.2.5`
 - 创建/更新日期：`2026-12-21`
-- Owner 决策：DEV-TASK-099（2026-12-21）；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；Infra 集成核验与剩余门禁见 §18（DEV-TASK-100）。
+- Owner 决策：DEV-TASK-099 的语义决策经 DEV-TASK-101 部署边界决策修订；本版进程内物理契约候选见 §20（DEV-TASK-102）。
 - 提供方负责人：AI-PM（`Idevance/ai-pm`）
-- 消费方负责人：Goal-chat（实现仓库/进程尚未确定）
+- 消费方负责人：Goal-chat（AI-PM System 内部独立领域模块）
 - 协议类型：API
-- 传输方式/绑定：TBD；本草案不指定 HTTP 路由、RPC、MCP 工具或消息总线
-- 参与程序：AI-PM；Goal-chat runtime（独立建模，部署/仓库待定）
+- 传输方式/绑定：同进程内部应用接口；不定义公共 HTTP/RPC/MCP/消息总线端点
+- 参与模块：AI-PM Core / Candidate Intake；Goal-chat domain module（同一 AI-PM 部署边界）
 - 规范机器可读模式：TBD；本版本只定义最小交互语义，不可直接生成客户端
 - 相关决策/需求/任务：HCI-01 Goal-chat 1.0 Alpha；DEV-TASK-093…101；`IVP-AI-PM-COGNITION-CUT-001`
 
@@ -428,3 +428,106 @@ Owner 于 2026-12-21 明确确认：Goal-chat 1.0 Alpha 是 AI-PM System 内部�
 - 未来若出现独立部署的真实需求，可重新评估 DEV-TASK-100 所记录的 LMMS service identity 接入方式。
 
 详见 `docs/设计/HCI-01-Goal-chat内部模块部署边界决策补遗-V0.1.md` 和 DEV-TASK-101。该决定不授权实现。
+
+
+## 20. Alpha 进程内 Candidate Intake 物理契约候选（DEV-TASK-102）
+
+**本节是 0.2.5 当前有效的 Alpha 交互与安全语义。** 若本协议早期 §§2–8、§16–17 中的 workload identity、service-JWT、opaque grant、HTTP/RPC transport 或独立 runtime 文字与本节冲突，均视为 DEV-TASK-096/099 独立服务假设下的历史候选，不适用于 Alpha。DEV-TASK-101 Owner-confirmed 部署边界与本节优先。历史章节保留以供追溯，不得据此实施旧方案。
+
+### 20.1 最小模块接口
+
+Goal-chat 与 AI-PM Core 同属一个 AI-PM 系统/部署边界。Goal-chat 通过受控内部 application interface 调用 Candidate Intake：
+
+```text
+CandidateIntake.submit(
+    trusted_human_context,
+    SubmitCandidateHandoff
+) -> HandoffReceipt
+```
+
+这只是逻辑接口，不是已冻结 Rust signature、公共 API 或 HTTP endpoint。
+
+- Goal-chat 管理讨论成果、用户选择和来源事实，并构造候选包。
+- AI-PM Candidate Intake 负责可信身份验证、OwnerScope 授权、consent 绑定、fingerprint、receipt、持久化、幂等和审计。
+- AI-PM Core 拥有 Handoff Receipt、CUT draft、逐条用户确认、冻结、分发和正式 Task 权威。
+- Goal-chat 不直接写 AI-PM 持久化记录，不创建 CUT/Task，不直接 dispatch KB/PC/ProjC。
+
+### 20.2 Trusted human context 与 consent
+
+1. Trusted human context 必须由 AI-PM authentication/application adapter 从当前已认证请求上下文提供；不能由 Goal-chat UI、LLM 或命令 payload 自报 actor、tenant、auth channel 或 role。
+2. AI-PM 复用现有可信身份来源与 Default Deny 规则：只允许 interactive human decision context（明确受限的 dev/test `off` 语义依现有规则）；查证 principal 是有效 human。机器凭据即使映射到 human principal，也不能获得交互人类决策权。
+3. `AuthedPrincipal` / `HumanActor` 的现有字段可作为来源证据，但普通模块可见的公开字段不应被误认为不可伪造凭证。实现必须通过受控 composition root / adapter 注入可信上下文，不能提供任意模块伪造 actor 的通用构造路径。
+4. 用户必须在 Goal-chat 明确选择成果并触发本次 Submit 动作。consent 是该交互请求中的明确行为证据，由 AI-PM 绑定到 actor、Goal-chat instance、tenant、exact OwnerScope、handoff_id、package fingerprint 和固定 submit operation；不接受独立 `authorized=true` 布尔值。
+5. 不创建独立 Goal-chat workload principal、bootstrap credential、service-JWT、audience grant 或持久化 opaque delegation grant。进程内授权由 trusted request context + 明确 consent + AI-PM 端独立校验与审计实现。若未来实现证据证明请求内绑定无法成立，须另行设计，不得私自恢复旧 grant 方案。
+
+### 20.3 OwnerScope authorization
+
+- Project scope：AI-PM 在当前 tenant 下验证目标 Project 可见、未删除，并验证 delegating human 对该 Project owning Team 的有效 human membership；如 Owner-only 操作策略适用，按 owning-Team Owner 规则执行。Project Member Owner 责任行不能单独授予 owning-Team authority。
+- Product scope：继续 fail closed，直到稳定 Product identity、owning Team 关系和可信 human membership 查询均被源码证明并另行接受。不得从关联 Project 推导 Product 权限。
+- OwnerScope kind 与 identity 必须精确匹配；Project 与 Product 不互换；跨 tenant、身份或资格无法验证时拒绝。
+
+### 20.4 Submit command 与 fingerprint
+
+逻辑 command 至少绑定：
+
+- tenant（以 trusted context 为权威）；
+- Goal-chat instance identity；
+- stable `handoff_id`（Goal-chat 为一次交接动作生成；未知结果重试必须复用）；
+- exact OwnerScope；
+- 固定 `SubmitCandidateHandoff` operation；
+- 用户明确选择的 candidate materials 与 provenance；
+- consent action evidence。
+
+AI-PM 是 package fingerprint 的权威计算方。AI-PM 对接收内容确定性规范化后计算 fingerprint；具体算法/序列化库属于实现级绑定，不在本版假定。fingerprint 覆盖所有影响交接语义的内容与绑定。它只证明提交包与重试包一致，不证明 UI 展示完整、来源真实或 LLM 摘要忠实；SEL-01 的 Alpha selection trust boundary 继续适用。
+
+### 20.5 Durable Handoff Receipt 与原子受理
+
+AI-PM 持久化事实必须足以恢复完整候选包，而不只是摘要 receipt。最小逻辑记录包含：
+
+- AI-PM receipt identity；
+- tenant、handoff_id、Goal-chat instance、delegating human；
+- exact OwnerScope 与 operation；
+- 可恢复的 candidate package + provenance；
+- server-computed fingerprint；
+- accepted timestamp；
+- consent/authorization audit evidence。
+
+首次受理由一个数据库事务完成：授权校验、规范化/fingerprint、唯一性仲裁、candidate package 与 receipt 写入、audit 写入。**只有事务 commit 成功后才返回 accepted receipt。** 失败整体回滚。若 audit store 与 receipt store 分离，仍须保持同一事务原子性。
+
+Alpha acceptance 不触发外部 cognition dispatch，因此当前不需要额外 Outbox、事件总线或通用工作流。后续 CUT drafting 是 AI-PM 独立后续流程。
+
+### 20.6 Idempotency 与 replay
+
+建议唯一业务键为 `(tenant_id, handoff_id)`；receipt_id 由 AI-PM 分配。
+
+| 情形 | 规范行为 |
+|---|---|
+| 首次有效提交 | 原子写入 package + receipt + audit，commit 后返回新 receipt |
+| 同 tenant / handoff_id / fingerprint / actor / scope / operation | 返回既有 receipt，不产生第二份 acceptance |
+| 同 handoff_id、不同 fingerprint | Conflict；不覆盖原 package 或 consent |
+| actor、tenant、scope 或 operation 不匹配 | 拒绝，不泄露既有 receipt 细节 |
+| 相同请求并发提交 | 数据库唯一约束作为最终仲裁；仅一个 durable receipt，另一请求核验后返回相同结果 |
+| commit 结果未知或响应丢失 | Goal-chat 用原 handoff_id 和原包重试；AI-PM 根据持久化事实返回既有 receipt 或完成首次受理 |
+| 新 handoff_id | 新交接动作，必须重新明确 consent |
+
+已 durable accepted 的 receipt 是历史事实，不因后续 membership 变化删除。首次受理时资格必须有效；幂等重放只能返回与原 actor/tenant/scope/operation 完全匹配的既有结果，不能借重试改变主体或目标。
+
+### 20.7 Audit 与结果语义
+
+审计至少记录 actor/tenant、Goal-chat instance、handoff_id、exact OwnerScope、operation、用户选择/provenance、server fingerprint、accept/replay outcome 与 receipt identity。审计不得信任 Goal-chat 自报的 actor 或授权结论。
+
+Receipt 只表示 AI-PM 已 durable accept candidate package；不表示 CUT draft 已创建、CUT 已获用户确认、冻结、分发或 Task 已创建。
+
+### 20.8 错误与恢复
+
+未认证、非 human、非 interactive、inactive principal、OwnerScope 不匹配、资格无法验证、跨 tenant 或 Product 能力未证明均 fail closed。相同 handoff_id 不同内容或绑定冲突时拒绝且不覆盖。事务失败不得返回成功；结果未知通过相同 handoff_id/内容重试恢复。
+
+精确错误码、response envelope、列类型/索引、retention、canonical serialization、fingerprint algorithm、retry backoff 和 isolation level 留待 implementation design 基于当时源码确定，不在此猜测。
+
+### 20.9 设计状态与授权
+
+本节是 DEV-TASK-102 的设计候选，尚待一致性审查；不是 wire/schema freeze，也不是 implementation-ready。它不授权代码、API/DTO、数据库/schema/migration、测试、PR、merge、release 或 deployment。实现必须另有明确授权。
+
+| 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
+|---|---|---|---|---|
+| 0.2.5 | 2026-12-21 | DEV-TASK-102: replaces Alpha service-workload/opaque-grant assumptions with a minimal in-process application interface; defines trusted human context, explicit consent, OwnerScope checks, durable atomic receipt, fingerprint, idempotency and audit | 语义/物理边界候选；不冻结 wire/schema；未启用、未 implementation-ready | Owner-authorized design/documentation work; DEV-TASK-101 and DEV-TASK-102 |
