@@ -136,3 +136,16 @@ After review:
 2. If CHANGES_REQUIRED or conditions require changes, keep the candidate DRAFT and prepare a separately bounded remediation proposal; do not self-close findings.
 3. If PASS/PASS WITH CONDITIONS, present the report and residual conditions to the Owner.
 4. Only after explicit Owner acceptance may the next design/task decomposition be proposed. Implementation remains separately unauthorized until an explicit Owner decision.
+
+---
+
+## Erratum — Figma status wording (2026-12-22)
+
+This addendum preserves the original request as a historical record and corrects the interpretation of its Figma metadata and shorthand references.
+
+- The four node IDs `385:3690`, `385:3722`, `385:3761`, and `385:3800` identify the four Cognition Explorer design frames inspected during author-side visual self-check.
+- The word `accepted` in the original metadata line (“accepted frames”), and the phrases “Figma visual acceptance”, “accepted Figma page/frames”, “accepted Figma frames”, and “accepted Figma visual design” in the original request, were inaccurate shorthand. They must be read as **Figma design frames / visual self-check artifacts only**.
+- No Owner formal design acceptance is evidenced by those frame IDs or by the original request. The current status is **Owner design acceptance pending**.
+- The original DEV-REVIEW-078 review verdict concerns the logical read-contract candidate only. It is not Owner acceptance of the Figma design, not API freeze and not implementation authorization.
+
+This erratum does not alter the original review target or the historical review scope. For any apparent conflict, this erratum and the current DEV-TASK-120 status govern.
