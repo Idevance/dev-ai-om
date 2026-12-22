@@ -203,16 +203,16 @@ AI-PM read composition / authorized client boundary (placement TBD)
 - **P3-03 — Overview recent-update provenance:** CLOSED in this V0.2 candidate by requiring source domain, source object identity and exact source revision for every recent-update row in §3.4; missing revision must be shown as unavailable, never synthesized.
 - **P3-04 — machine identity / Team-level credentials:** DEFERRED as a future explicit service-contract and Owner decision. No credential relaxation is authorized or implied by this candidate.
 
-## 11. 评审结论请求
+## 11. Owner 设计接受判断
 
-本候选稿请求独立评审以下事项：
+请 Owner 基于原 DEV-REVIEW-078 的 PASS WITH CONDITIONS 评审结果、已完成的 P2-01 文档修正，以及本 V0.2 对 P3-01…P3-04 的明确处置，判断是否接受本逻辑读取边界设计。判断重点：
 - 是否严格保持 KB/PC/ProjC 独立权威与不同读取语义；
 - 是否正确把 Explorer 限定为只读消费者，并将领域修改限制在 CUT；
 - 是否避免提前冻结 API 路由、DTO、身份、状态和部署细节；
 - 是否正确表达 PC/ProjC 受保护人类决策与 CUT 确认之间的区别；
 - 是否将当前实现证据、设计候选和未知事项清晰分开。
 
-**当前建议：V0.2 可提交 Owner 进行逻辑设计接受判断；本候选稿仍为 DRAFT，未获得 Owner 接受。不批准 API 冻结，不授权实现。**
+**当前建议：V0.2 提交 Owner 进行逻辑设计接受判断；本候选稿仍为 DRAFT，未获得 Owner 接受。不批准 API 冻结，不授权实现。**
 
 ## 12. 来源基线
 
@@ -220,4 +220,4 @@ AI-PM read composition / authorized client boundary (placement TBD)
 - `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`：README、AGENTS、Cargo workspace、`crates/cognition-fs` manifest 与 `src/lib.rs`。
 - Figma file `ai-pm` / page `385:3689` / frames `385:3690`, `385:3722`, `385:3761`, `385:3800`.
 
-本文 V0.2 为候选设计，不改变任何 Owner 决策或协议状态。P3-01 至 P3-03 已作文档处置；P3-04 保留为明确的未来决策项。后续修订必须重新核对上位来源及精确 revision。
+本文 V0.2 为候选设计，不改变任何 Owner 决策或协议状态。P3-01 至 P3-03 已作文档处置；P3-04 保留为明确的未来决策项。Owner 接受设计不等于 API 冻结或实现授权。后续修订必须重新核对上位来源及精确 revision。
