@@ -54,7 +54,7 @@
 
 ## 4. 设计—规范差异与 Figma 原型问题登记
 
-### 4.1 设计-规范差异（不阻塞本文三项交付；页签集合在实施派发前需 Owner 确认）
+### 4.1 设计-规范差异（不阻塞本文三项交付；页签集合以 Owner-confirmed UI V1.0 为准）
 
 | ID | 差异 | 处置立场（实现准备） |
 |---|---|---|
@@ -99,7 +99,7 @@ GoalChatWorkbenchView（整改：由 812 行单体拆分为编排容器 + 下列
 │  │   ├─ DomainObjectPreviewCard（2:97–2:111）
 │  │   │   ├─ ConceptPreviewBadge「概念预览」（2:99/2:100；持久性要求，见 §5.2）
 │  │   │   ├─ 模拟数据说明行「SVG 状态图层 · 展示对象激活关系（非真实 API 数据）」（2:101）
-│  │   │   ├─ DomainObjectVizCanvas（复用 DEV-TASK-118 D2 SVG Renderer，@3aaa919）
+│  │   │   ├─ DomainObjectVizCanvas（未来评估复用；须先通过 DEV-TASK-118 D2 验收及 Workspace 集成授权）
 │  │   │   └─ 图例 Root / Active Object / Related（2:109–2:111）
 │  │   └─ OutputsCard（2:112–2:125）
 │  │       ├─ OutputsCountBadge「{n} ITEMS」（2:114/2:115）
@@ -270,7 +270,7 @@ vite dev :8848（`/api` → `PM_API_URL`）；联调环境需开启 Worker 激�
 | 6 | Goal 状态与 Subject 切换相互独立 | §6.3 F-D：切换流程零 goals 写入；GoalSummaryCard 独立数据通道 + 说明行 | V1.0 §3.3；UI 规范 §10 |
 | 7 | Outputs 按来源 Subject 的 Workspace 维度呈现，不自动复制/同步/合并 | §5.2 OutputsCard 消费当前 Subject Workspace 中的 retained Outputs；Output Owner 仍是 Goal-chat，source_subject_id 是 provenance，不是 Subject 所有权 | V1.0 §3.6；Output 归属与生命周期补遗 §1–§5；补遗 §2.4；AC-35 |
 | 8 | Domain Object 仅明确标注的概念预览；不得把 cognition digest 伪装成正式对象 | §5.2 DomainObjectPreviewCard：概念预览徽标 + 「非真实 API 数据」说明持久化；`workspace.cognition` 仅按工作认知呈现 | UI 规范 §7.2/§13；可视化契约 §3.4 |
-| 9 | 激活状态展示先用 SVG；正式 API 未就绪前用模拟数据并明确标记 | 复用 DEV-TASK-118 D2 SVG Renderer + 夹具服务；GAP-API-03 登记；激活意图未接通时明确失败 | 可视化契约 §7/§9.2/§10；DEV-TASK-118 |
+| 9 | Domain Object 可视化资产与真实 API 分离 | DEV-TASK-118 D2 目前仅为独立 MVP/demo；不得集成正式 Workspace 或以 fixture 冒充真实 API；待独立验收与 Owner 另行授权 | 可视化契约 §7/§9.2/§10；DEV-TASK-118 §5/§6 |
 
 ## 9. 开放事项与 Owner 决策点
 
