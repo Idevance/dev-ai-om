@@ -8,8 +8,9 @@
 - Backend dependency: ai-pm Goal-chat 后端 S1–S5：[PR #81](https://github.com/Idevance/ai-pm/pull/81)（**Open，未合并**；分支 `feat/goal-chat-alpha-s1-foundation` @ `37fbe0f0`，base `master`，2026-12-21 REST 实测；同日 CI 11/11 绿——CI 绿不等于合并或验收）；产品语义以 DEV-TASK-115 交付包为准；派发与 R3 前须再次刷新实际状态，不得以本文记录值当作届时状态
 - 现有候选交付入口: [ai-pm-frontend PR #12](https://github.com/Idevance/ai-pm-frontend/pull/12) — **Open/Draft，未合并，未经独立评审；候选交付入口不构成验收**。分支 `feat/goal-chat-alpha-s6-frontend` @ `765d9aa84bc674f38c4d8158fc0520211d56f5fb`，base `main@d3ae5f0`，11 文件 +1882/-0（2026-12-21 REST 实测刷新；派发前须再次刷新）。是否沿用该分支由 R1 审计结论确定（R1 给出沿用/重开建议，Owner 派发 R2 时确认）；本契约不预先增设分支管理流程。
 - Normative baseline: [HCI-01 Goal-chat 1.0 Alpha 开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md)（OWNER-AUTHORIZED DEVELOPER HANDOFF，2026-12-21）——**唯一产品验收基准**
+- Acceptance supplement: [HCI-01 Subject Context 与 Output 引用集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md)（Owner 2026-12-22 提供）——V1.0 §5 的证据级集成验收补充（Subject 切换五项统一刷新、十场景 IA-01…IA-10、API/数据库/集成测试证据纪律；Figma 页面跳转不构成通过）；不改变 V1.0 唯一产品验收基准地位
 - Governance repository: `Idevance/dev-ai-om`（本文件制定基线 `main@acfa32ea`；V1.0 候选修订基线 `main@8e255e89`）
-- Last Updated: 2026-12-21
+- Last Updated: 2026-12-22
 
 ## 1. Objective
 
@@ -24,6 +25,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 | 来源 | 版本/状态 | 用途 |
 |---|---|---|
 | [开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md) | OWNER-AUTHORIZED DEVELOPER HANDOFF（2026-12-21） | 产品语义、§3.1–3.10 UX 要求、§4 非目标、§5 HCI-01…HCI-24 验收场景、§6 实现自由度——**规范性优先级第 1，唯一产品验收基准** |
+| [Subject Context 与 Output 引用集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md) | OWNER-DIRECTED（Owner 2026-12-22 提供） | V1.0 §5 的证据级补充：Subject 切换五项上下文统一刷新（禁止仅前端路由切换）、十场景 IA-01…IA-10、API/数据库/集成测试证据纪律；Figma 跳转不构成通过 |
 | [设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) / [实现准备设计 V0.2](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) | AI-APPROVED WITH CONDITIONS / OWNER-ACCEPTED WITH CONDITIONS | 上位产品语义与领域模型（规范性优先级 2/3） |
 | [S0 API/DTO 契约候选 V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) | 技术参考（V1.0 §7.4） | REST 面（`/v1/pm/goal-chats*`，无 SSE/事件流端点；轮询获取团队回复）；不要求照抄 |
 | [技术决策基线登记册](../../治理/技术-决策-基线-登记册.md) | 已批准（Owner 批准基线 `main@943a3f34`） | TB-006（协议优先）、TB-008（npm 作用域 idevance）、TB-010（前端令牌）、TB-012（前端部署走 ai-pm-alpha 管道）、TB-014（无已批事件契约）、TB-015（列表-详情分离，富详情必须可独立寻址） |
@@ -45,7 +47,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 
 按以下次序执行；每步交付独立可验收。
 
-- **R1 候选实现差距审计（只审计，不重新设计产品）**：对 PR #12 当前 HEAD（审计执行前实测刷新，不得沿用本文记录值）全量对照 V1.0 §2 产品原则、§3.1–3.10、§5 HCI-01…HCI-24、§5.1 通用质量项与 TB-015，**逐项标注 PASS / GAP / NOT APPLICABLE**。GAP 项必须给出：对应代码或文档证据（精确源 SHA）、简短差距说明、建议整改方向；标注 NOT APPLICABLE 时附一句理由（如属后端/流程侧场景）。产出差距审计报告（发现编号 `R1-116-xx`，避免与契约修订记录 F-116-01…05 混淆；记录精确源 SHA、逐场景结论、与后端 PR #81 的接口一致性核对）。重点核对项：创建入口与 §3.1/HCI-01 的差距（D-2）；执行中状态呈现是否依据后端返回的生命周期/消息状态渲染、有无前端自行推断（D-5）；proposal 卡片仅由真实 `team_reply` envelope 渲染且仅在用户点击后持久化（HCI-03/09/10）；幂等发言与冲突处理（HCI-08，`client_submission_id`，409 `goal_chat_conflict` 不覆盖原内容）；Subject 切换/派生的可见上下文呈现（HCI-05/06/07，服务端强制为前提）；discovery 最小披露（HCI-14/15）；终态保护（HCI-23）；交接「当前不可提交」明确态（§3.9，接收端未实现不得假装成功）；失败与状态反馈不混淆（HCI-22、§5.1）；UI 不暴露 Execution/Context Manifest/fingerprint/CUT ID 等实现术语（§5.1，含 i18n 文案）。**上报纪律**：只有产品语义冲突或验收基准不明确时才提交 Owner 裁决（V1.0 §6）；普通技术实现选择按实现自由度处理，不升级为产品决策。
+- **R1 候选实现差距审计（只审计，不重新设计产品）**：对 PR #12 当前 HEAD（审计执行前实测刷新，不得沿用本文记录值）全量对照 V1.0 §2 产品原则、§3.1–3.10、§5 HCI-01…HCI-24、§5.1 通用质量项与 TB-015，**逐项标注 PASS / GAP / NOT APPLICABLE**。GAP 项必须给出：对应代码或文档证据（精确源 SHA）、简短差距说明、建议整改方向；标注 NOT APPLICABLE 时附一句理由（如属后端/流程侧场景）。产出差距审计报告（发现编号 `R1-116-xx`，避免与契约修订记录 F-116-01…05 混淆；记录精确源 SHA、逐场景结论、与后端 PR #81 的接口一致性核对）。重点核对项：创建入口与 §3.1/HCI-01 的差距（D-2）；执行中状态呈现是否依据后端返回的生命周期/消息状态渲染、有无前端自行推断（D-5）；proposal 卡片仅由真实 `team_reply` envelope 渲染且仅在用户点击后持久化（HCI-03/09/10）；幂等发言与冲突处理（HCI-08，`client_submission_id`，409 `goal_chat_conflict` 不覆盖原内容）；Subject 切换/派生的可见上下文呈现（HCI-05/06/07，服务端强制为前提）；Subject 切换与 Output 三动作的集成验收补遗十场景（IA-01…IA-10：CurrentSubjectId/Workspace/可见消息集/cognition_digest/Outputs 五项统一刷新、父子与兄弟往返隔离、运行中 Execution 上下文保持、Output 引用/保留/采纳跨切换行为、未保留不误认持久化、兄弟 Child 不受其他 Child 的 Output 操作影响；前端只呈现服务端结果，不自行判定可见性）；discovery 最小披露（HCI-14/15）；终态保护（HCI-23）；交接「当前不可提交」明确态（§3.9，接收端未实现不得假装成功）；失败与状态反馈不混淆（HCI-22、§5.1）；UI 不暴露 Execution/Context Manifest/fingerprint/CUT ID 等实现术语（§5.1，含 i18n 文案）。**上报纪律**：只有产品语义冲突或验收基准不明确时才提交 Owner 裁决（V1.0 §6）；普通技术实现选择按实现自由度处理，不升级为产品决策。
 - **R2 整改**：按 R1 发现修复候选实现；补齐组件/视图测试（vitest + happy-dom）；按 D-4 状态管理能力要求落实共享状态一致性与终态守卫（实现方式自选）；补齐 TB-015 需要的详情寻址；i18n 双语补齐；如需参考 `fix/ai-interaction-findings` 中的同类修复，仅作参考、不要求复制（D-3）。
 - **R3 联调与 e2e（测试证据分级）**：建立三类证据并区分边界——
   1. **前端组件和视图测试**（vitest + happy-dom）：验证组件行为及页面状态；
@@ -69,6 +71,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 8. **接收端尚未实现时，不得伪造交接成功**；明确呈现「当前不可提交」（§3.9）。
 9. **不向用户暴露 CUT 等内部实现术语**（§5.1，含 i18n 文案）。
 10. **真实 LLM 旅程需要单独授权**，不属于本任务默认执行范围（§7）。
+11. **Subject 切换是上下文切换而非路由跳转**（[集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md) §2.1/§4）：切换必须统一刷新 CurrentSubjectId、Workspace 当前 Subject、可见消息集合、cognition_digest、Outputs 五项呈现；前端不建立独立 Conversation/Branch 呈现，不做本地可见性判定；IA 场景的通过证据以后端 API/数据库/集成测试为准，前端 stub 证据不得用于宣称 IA 通过。
 
 ## 5. Non-goals
 
@@ -104,7 +107,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 - 提交纪律：ai-pm-frontend 走特性分支 + PR（本仓库主线直推规则不适用）；提交前核对实际 diff 清单，不使用 `git add -A`。
 - 证据要求（对齐 V1.0 §5.2，归档 `result/DEV-TASK-116/`）：
   1. R1 差距审计报告（HCI-01…HCI-24 逐项 PASS/GAP/NOT APPLICABLE；GAP 三要素齐全；精确源 SHA）；
-  2. HCI-01…HCI-24 → 测试映射表及结果，**按 §4 R3 三类证据逐场景标注证据类别**（组件/视图测试、Playwright+stub、真实后端联调；多场景合一需显式标注）；真实后端联调证据单独列出，不得由 stub 证据替代或宣称；
+  2. HCI-01…HCI-24 及 IA-01…IA-10 → 测试映射表及结果，**按 §4 R3 三类证据逐场景标注证据类别**（组件/视图测试、Playwright+stub、真实后端联调；多场景合一需显式标注）；真实后端联调证据单独列出，不得由 stub 证据替代或宣称；IA 场景按[集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md) §5 以 API/数据库/集成测试为最终通过证据，前端侧仅标注自身可交付的证据类别；
   3. 主要页面与关键状态截图/录屏：首次讨论、Goal 建议/确认、Subject 切换/派生、Output 草稿/保留/详情、Completed/Cancelled、交接（含「当前不可提交」态）；
   4. 未实现项、限制与外部依赖清单；
   5. PR 与精确 commit、CI 全绿证据（vue-tsc / eslint / prettier / check:i18n / check:prism-tokens / vitest 全量 / 相关 playwright 配置）。
@@ -131,6 +134,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 
 - 2026-12-21：Owner 指示制定 goal-chat 前端任务契约；完成文档面与 ai-pm-frontend 现状面调查（S0–S5 计划无前端步骤；S6 分支 `765d9aa` 为未授权候选实现）；本契约以 Draft 建立，待 Owner 审批与派发。
 - 2026-12-21（V1.0 候选修订）：Owner 复审提出 F-116-01…05 与简化要求；本修订逐项落实（见 §11）。现状基线经 REST 实测刷新：ai-pm-frontend PR #12 Open/Draft，head `765d9aa` 未变，base `main@d3ae5f0`；ai-pm PR #81 Open 未合并，head `37fbe0f0`（同日 CI 11/11 绿，不构成合并或验收）。修订基线 `dev-ai-om main@8e255e89`；修订时实际查阅：HCI-01 V1.0 全文、状态看板 HCI-01 节、`docs/认知/README.md`、`docs/认知/加载-策略.md`。契约通过独立复核前不进入实施阶段。
+- 2026-12-22：Owner 提供《Subject Context 与 Output 引用集成验收补遗 V0.1》（F-116-06）；本契约挂接该补遗（文件头、§2 基线表、R1 重点核对项、§4.1 边界 11、§8 证据），契约仍处于「待独立复核 + Owner 审批派发」状态，本次挂接不改变该门禁。挂接时实际查阅：补遗 V0.1 全文（含逐字 Owner 原文与基线对照）、HCI-01 V1.0 §7/§8。
 
 ## 11. 修订记录（V1.0 候选，2026-12-21）
 
@@ -141,6 +145,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 | F-116-03 修正执行中状态定义 | 删除「最后一条用户消息后尚无 team reply」推断规则；改为以后端实际返回的生命周期/消息状态为唯一展示依据，前端不自行推断，不明确时用中性文案（如「等待回复」），不设第二套状态机 | D-5；§4 R1 核对项；§3；§5；§9 |
 | F-116-04 明确测试证据边界 | 建立三类证据（组件/视图测试；Playwright+HTTP Stub；真实后端联调）并在映射表逐场景标注；禁止以 stub 全绿宣称真实集成通过；真实 LLM 旅程维持单独授权 | §4 R3；§7；§8 证据；§9 |
 | F-116-05 调整 D-3 | `fix/ai-interaction-findings` 降为参考资料；HCI-01 V1.0 为唯一产品验收基准；不要求复制其实现、不依赖其合并 | D-3；§4 R2；§3；§5 |
+| F-116-06 挂接 Owner 集成验收补遗（2026-12-22） | 登记 Owner 提供的《Subject Context 与 Output 引用集成验收补遗 V0.1》：Subject 切换五项上下文统一刷新（禁止仅前端路由切换）、十场景 IA-01…IA-10、API/数据库/集成测试证据纪律、Figma 跳转不构成通过；R1 审计与场景映射表纳入 IA 场景；不改变 V1.0 唯一验收基准地位与本契约待复核门禁 | 文件头；§2；§4 R1；§4.1（新增边界 11）；§8 证据；§10；§11 |
 | Owner 简化：R1 收敛 | R1 只做差距审计（PASS/GAP/NOT APPLICABLE），不重新设计产品；GAP 三要素（证据/说明/整改方向）；仅语义冲突或基准不明才上报 Owner | §4 R1 |
 | Owner 简化：D-5 收敛 | 2.5s 降为观察值；轮询保留；页面不活跃不必持续全量刷新；轮询失败必须有明确反馈；不引入 SSE/WebSocket、不扩展为性能优化项目 | D-5；§5 |
 | Owner 简化：R4 强化 | 独立评审保留；必须针对任务契约及实际实现证据，不得以开发自评代替 | §4 R4；§9 |

@@ -20,10 +20,11 @@
 ## 2. Deliverables
 
 1. [开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md) — 面向开发团队的主交付文件，规定用户体验、产品语义、Alpha 范围和 HCI-01 至 HCI-24 验收场景。
-2. [设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — 产品目标、领域边界、核心旅程和历史验收场景。
-3. [实现准备设计 V0.2](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — 已接受的详细领域/工程设计参考。
-4. [S0 物理契约 V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md)、[API/DTO 参考 V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) 和 [DDL 草案](../../../result/DEV-TASK-115/S0-postgresql-ddl-candidate-V0.1.sql) — 技术讨论参考，不要求开发团队照抄。
-5. [讨论与决策归档](../../../result/DEV-TASK-115/README.md) — 记录 Owner 决策、边界和历史变更。
+2. [Subject Context 与 Output 引用集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md) — Owner 2026-12-22 提供的集成验收补充：十场景 IA-01…IA-10 与「API + 数据库记录 + 集成测试」证据纪律；作为 V1.0 §5 的证据级补充，不改变通过标准。
+3. [设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md) — 产品目标、领域边界、核心旅程和历史验收场景。
+4. [实现准备设计 V0.2](../../设计/HCI-01-Goal-chat-1.0-Alpha-实现准备设计-V0.2.md) — 已接受的详细领域/工程设计参考。
+5. [S0 物理契约 V0.3](../../../result/DEV-TASK-115/S0-物理契约候选-V0.3.md)、[API/DTO 参考 V0.1](../../../result/DEV-TASK-115/S0-API-DTO契约候选-V0.1.md) 和 [DDL 草案](../../../result/DEV-TASK-115/S0-postgresql-ddl-candidate-V0.1.sql) — 技术讨论参考，不要求开发团队照抄。
+6. [讨论与决策归档](../../../result/DEV-TASK-115/README.md) — 记录 Owner 决策、边界和历史变更。
 
 ## 3. Scope
 
@@ -81,3 +82,4 @@
 - 2026-12-21：完成 S0 语义收敛；Owner 明确排除权限并发/TOCTOU 控制。
 - 2026-12-21：曾在 AI-PM 实现分支短暂创建 migration 0076 草案；Owner 随后明确本 Task 不需要 AI 代写代码，已将该 migration 文件和 ledger 条目从分支撤回。未执行数据库迁移；当前分支不作为实现交付。
 - 2026-12-21：发布《开发交付要求与验收标准 V1.0》，DEV-TASK-115 调整为文档交付与开发交接任务。AI 侧后续工作限于完善需求、验收和决策文档。
+- 2026-12-22：登记 Owner 提供的《Subject Context 与 Output 引用集成验收补遗 V0.1》并纳入交付包（交付物 2）；开发实现的验收证据要求相应收紧（集成验收须以 API、数据库记录及集成测试为证据，十场景 IA-01…IA-10；Figma 页面跳转不构成通过）。
