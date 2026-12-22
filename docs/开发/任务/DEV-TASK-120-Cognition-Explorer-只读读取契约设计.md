@@ -33,7 +33,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 - Define the frontend consumption boundary: AI-PM frontend consumes service-owned read contracts; it never reads cognition Git repositories directly and never treats search/index/graph projections as authoritative content.
 - Define access-control requirements at the service boundary, including Tenant/Team isolation, Product scope for PC, Project scope for ProjC, and the rule that a relationship/reference is not authorization.
 - Define the CUT governance boundary in the design: Explorer exposes no domain mutation operation or CUT approval/dispatch control. AI-PM owns CUT identity/content lifecycle and user confirmation; confirmed CUTs go to all three domains; each domain independently decides. CUT confirmation does not bypass PC/ProjC protected human decision/publication requirements.
-- Map the four accepted Figma views to the logical read capabilities and identify all illustrative content that must be replaced by real API data later.
+- Map the four Figma views (visual self-check complete; Owner design acceptance pending) to the logical read capabilities and identify all illustrative content that must be replaced by real API data later.
 - Identify unresolved service-specific design dependencies, protocol TBDs, migration gaps and decisions that must be resolved before any API contract is frozen.
 
 ## 3. Non-goals
@@ -82,7 +82,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 1. Read-only source audit record with exact repositories, branches/SHAs, relevant paths, observed capabilities and explicit unknowns.
 2. Cognition Explorer V1 logical read-contract design, with separate KB, PC and ProjC responsibilities and no shared domain schema.
 3. Overview aggregation design and service authorization/data-provenance rules.
-4. Screen-to-read-capability mapping for the four accepted Figma frames.
+4. Screen-to-read-capability mapping for the four Figma frames (visual self-check complete; Owner design acceptance pending).
 5. CUT governance and prohibited-write boundary matrix.
 6. Open-decision register and a readiness recommendation identifying which service-specific designs or protocol bindings must be completed before implementation.
 7. Independent review request package and Owner-facing acceptance summary.
@@ -159,3 +159,6 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 ## 12. Completion / closure
 
 Complete only after the design package has been independently reviewed and Owner acceptance is recorded. A later implementation Task, if needed, must be separately registered and explicitly authorized.
+
+
+- 2026-12-22: Received independent review DEV-REVIEW-078-IND, verdict **PASS WITH CONDITIONS** (exact original target blob `373ed3f1db492121e23bee9c10b85e7acf420eba`). P2-01 found the phrase "visual acceptance ACCEPT WITH CONDITIONS" unsupported by a durable Owner acceptance record. Historical context confirms that wording was an assistant-authored visual self-check, not an explicit Owner acceptance. Remediation: candidate §9 now records author-side visual self-check only and keeps Owner design acceptance pending; P3-01 ProjC spelling corrected. The revised candidate is a new blob and requires targeted independent confirmation of P2-01 before Owner acceptance. Full review findings: 0 P1, 1 P2, 4 P3; architecture premises unchanged. Review verdict is advisory and does not authorize implementation.
