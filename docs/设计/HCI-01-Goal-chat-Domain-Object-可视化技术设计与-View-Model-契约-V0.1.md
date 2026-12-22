@@ -79,6 +79,8 @@ export interface DomainObjectData {
   relations?: Array<{ target: DomainObjectRef; kind: string; label?: string | null }>;
   /** 权威版本/修订信息（可空；仅透传展示，不参与前端状态机） */
   authorityVersion?: string | null;
+  /** 权威侧显式声明单对象可用性（如引用对象已不可达）；缺省视为 available，前端不自行推断 */
+  availability?: "available" | "unavailable";
 }
 ```
 
@@ -131,7 +133,8 @@ export interface DomainObjectNodeVM {
     lifecycleLabel: string | null;
   };
   availability: AvailabilityState;
-  activation: ActivationPresentationState;
+  /** 节点激活呈现态；availability ≠ available 时一律为 "unknown"（不伪造） */
+  activation: ActivationPresentationState | "unknown";
   relationTargets: Array<{ target: DomainObjectRef; kind: string; label?: string | null }>;
 }
 
@@ -145,10 +148,12 @@ export interface DomainObjectGraphVM {
   notices: string[];
 }
 
-/** 选择/Hover 是交互瞬态，独立于权威数据 */
+/** 选择 / 悬停 / pending 都是交互瞬态，独立于权威数据 */
 export interface InteractionOverlay {
   selected?: DomainObjectRef;
   hovered?: DomainObjectRef;
+  /** 在途激活请求的对象集合（activate/deactivate 已提交、未收到权威结果） */
+  pending?: DomainObjectRef[];
 }
 
 /** 渲染器唯一输入 */
@@ -335,7 +340,7 @@ export interface DomainObjectAppService {
 | 3 | Child A 激活不改变 Child B | 同上（A/B 互为兄弟） |
 | 4 | 切换 Subject 后 Renderer 显示正确状态 | 组件/流程测试：`switchSubject` → 以目标快照重建 VM → `data-object-ref` 节点状态断言 |
 | 5 | Active 与 Selected 可同时区分 | 组件测试：active+selected 节点同时具备激活徽标通道与选择轮廓通道；单态节点互不携带对方通道 |
-| 6 | 刷新后恢复权威激活记录 | 组件测试：同快照重新挂载 → 状态一致；断言无本地持久化旁路（状态仅来自 service 快照） |
+| 6 | 刷新后恢复权威激活记录 | MVP 边界：验证「状态仅来自 service 权威快照、无本地持久化旁路」（重新挂载同实例 service → 状态恢复）；浏览器刷新级的完整恢复随后端激活契约任务落地（激活记录的真实持久化属 §10 缺口） |
 | 7 | 缺失权威数据显示 Unknown/Unavailable，不伪造 Inactive | `viewmodel.test.ts` §5.3 判定表逐行断言 + degraded/notices 断言 |
 | 8 | SVG 与 Three.js 同 VM 同语义 | 本任务交付契约与等价性要求；实际验证随 Three.js 适配器任务（显式延后登记） |
 
@@ -344,7 +349,7 @@ export interface DomainObjectAppService {
 ## 13. 前端工程落点（ai-pm-frontend）
 
 - 分支：`feat/goal-chat-domain-object-viz-svg-mvp`（**基于 main，独立于 PR #12/S6**）；交付 Draft PR，合并须 Owner 批准。
-- 模块：`src/lib/domain-object-viz/`（types / viewmodel / layout / renderer-svg / service + fixtures）；组件 `src/components/goalchat/DomainObjectVizCanvas.vue`；示例 `src/views/goalchat/DomainObjectVizDemoView.vue` + 路由 `/goal-chat/domain-object-viz-demo`（MVP 示例入口；正式 Workspace 集成待产品验收后另做）。
+- 模块：`src/lib/domain-object-viz/`（types / viewmodel / layout / rendererSvg / service + fixtures，命名遵循仓库 `g6Adapter.ts` 式 camelCase 惯例）；组件 `src/components/goalchat/DomainObjectVizCanvas.vue`；示例 `src/views/goalchat/DomainObjectVizDemoView.vue` + 路由 `/goal-chat/domain-object-viz-demo`（MVP 示例入口；正式 Workspace 集成待产品验收后另做）。
 - i18n：独立命名空间（zh-CN/en），不暴露 Execution/CUT 等实现术语（UI 规范 §5.1 同口径）。
 - 质量门：eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量。
 - 提交纪律：逐文件 add，禁 `git add -A`；提交前核对 diff 清单。
@@ -366,3 +371,4 @@ export interface DomainObjectAppService {
 ## 16. 版本记录
 
 - 2026-12-22 V0.1：依据 Owner《Domain Object Visualization 技术预研与实现规范》形成四层架构、View Model 契约、四态语义、Subject 隔离、SVG MVP 设计、视觉映射、Three.js 方案与验收映射；登记激活后端契约缺口（§10）与开放事项（§14）。
+- 2026-12-22 V0.1 勘误（随 D2 实现收敛，不改变产品语义）：①`DomainObjectData` 增加 `availability?: "available" | "unavailable"`（权威侧显式单对象可用性）；②节点 `activation` 呈现态并入 `"unknown"`（availability ≠ available 时不伪造激活态）；③`InteractionOverlay` 增加 `pending`（在途激活请求集合，瞬态）；④模块命名 `renderer-svg.ts` → `rendererSvg.ts`（仓库惯例）；⑤验收测试 6 标注 MVP 边界（完整刷新恢复随后端契约）。

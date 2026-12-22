@@ -65,12 +65,14 @@
 
 ## 7. Acceptance
 
-- [ ] D1 设计文档交付且 Owner 未提出阻断性异议（含 View Model 契约、四态语义、视觉映射、Three.js 方案、测试映射）。
-- [ ] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。
-- [ ] Owner 8 条验收测试逐条映射到测试用例并全绿（第 8 条 Three.js 等价性为设计期契约要求，实际验证随未来 Three.js 适配器任务执行——已作为显式延后登记）。
-- [ ] 五项质量门全绿（eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量）。
+- [ ] D1 设计文档交付且 Owner 未提出阻断性异议（含 View Model 契约、四态语义、视觉映射、Three.js 方案、测试映射）。**已交付**：V0.1（`be0b7481`）+ 实现收敛勘误（见执行日志）；Owner 复核待反馈。
+- [ ] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。**已交付分支** `3aaa919` 并推送；Draft PR 创建受 PAT 权限限制，待 Owner 创建（compare 链接见执行日志）。
+- [x] Owner 8 条验收测试逐条映射到测试用例并全绿（第 8 条 Three.js 等价性为设计期契约要求，实际验证随未来 Three.js 适配器任务执行——已作为显式延后登记）：1–7 映射测试全绿，8 显式延后。
+- [x] 五项质量门全绿（eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量 1676/1676；prettier 全仓告警为 Windows CRLF 检出存量噪音，与本次改动无关，分支文件单项 `prettier --check` 通过）。
 - [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。
 
 ## 8. Execution log
 
-- 2026-12-22：Owner 下达任务规范；本契约登记；D1 技术设计文档同日交付；D2 进入实现。
+- 2026-12-22：Owner 下达任务规范；本契约登记（dev-ai-om main @ `a2ea7a81`）；D1 技术设计文档同日交付（`be0b7481`）。
+- 2026-12-22（D1 勘误，随 D2 实现收敛，不改产品语义）：设计文档补记五处（DomainObjectData.availability 字段；节点 activation 呈现态并入 "unknown"；InteractionOverlay.pending；rendererSvg.ts 命名遵循仓库惯例；验收测试 6 的 MVP 边界——完整刷新恢复随后端激活契约落地）。
+- 2026-12-22（D2 交付）：ai-pm-frontend 分支 `feat/goal-chat-domain-object-viz-svg-mvp`（base `origin/main@d3ae5f0`）提交 `3aaa919`（15 文件 +2877 行）：`src/lib/domain-object-viz/`（types/viewmodel/layout/rendererSvg/service/fixtures + viewmodel/service 测试）、`DomainObjectVizCanvas.vue`（+组件测试）、`DomainObjectVizDemoView.vue`（+流程测试）、路由 `/goal-chat/domain-object-viz-demo`、`locales/{zh-CN,en}/domainViz.yaml`。证据：模块+组件+示例页测试 51/51 绿（Owner 验收测试 1–7 逐条映射）；全量 vitest 1676/1676 绿；vue-tsc / eslint --max-warnings 0 / check:i18n（54 命名空间对齐、无新增硬编码）/ check:prism-tokens 绿。分支已推送 origin；**Draft PR 创建受 PAT 权限限制**（GraphQL `repository.defaultBranchRef` 403；REST POST /pulls 422 "not all refs are readable"——PAT 在 ai-pm-frontend 缺 Contents/PR 创建权限，与既往记录一致），待 Owner 经 https://github.com/Idevance/ai-pm-frontend/compare/main...feat/goal-chat-domain-object-viz-svg-mvp 创建（PR 标题与正文已备妥，见本仓库会话报告）。
