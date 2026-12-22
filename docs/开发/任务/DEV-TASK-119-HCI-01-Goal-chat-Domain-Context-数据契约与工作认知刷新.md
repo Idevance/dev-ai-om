@@ -1,0 +1,107 @@
+# DEV-TASK-119 — HCI-01 Goal-chat Domain Context 数据契约与工作认知刷新
+
+- Task ID: `DEV-TASK-119`
+- Type: **BACKEND DESIGN + BACKEND IMPLEMENTATION + TEST（ai-pm）**
+- Status: **Active — Owner 已下达任务契约（2026-12-22）；按 §4 交付，PR 合并与验收为 Owner 门禁**
+- Authorization: Owner 于 2026-12-22 将《HCI-01 — Domain Context 数据契约与工作认知刷新》任务契约直接下达给 HCI-01 开发牵头会话（全文要点登记于 §1/§4，以 Owner 原文为权威任务内容）。契约自带交付物清单（数据模型变更说明、API 契约、实现代码、迁移、自动化测试、CI 结果、PR 地址、未实现能力与风险）。
+- Implementation repo: `Idevance/ai-pm`（分支 `feat/goal-chat-domain-context`，基于 S1 栈分支 `feat/goal-chat-alpha-s1-foundation@37fbe0f0`，PR base 为该栈分支）
+- Related tasks: [DEV-TASK-118](DEV-TASK-118-HCI-01-Goal-chat-Domain-Object可视化技术预研与实现.md)（前端可视化；其 §10 后端契约缺口由本任务闭合——引用/详情/刷新比较契约与激活持久化一并设计）；[DEV-TASK-116](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md)（前端 S6 候选实现，`WorkspaceView.cognition` 形状保持兼容）
+- Governance repository: `Idevance/dev-ai-om`
+- Last Updated: 2026-12-22
+
+## 1. Objective（Owner 契约原文要点）
+
+补齐 Goal-chat Workspace 的 Domain Context 后端能力。**必须严格区分两种数据体系**：
+
+1. **Subject 工作认知（`cognition_digest`）**：LLM 根据当前 Subject 的讨论维护的非权威认知。
+2. **正式领域对象（Domain Objects）**：来自 KB、PC、ProjC 等正式权威来源的数据。
+
+两者不能混为一谈，也不能通过 LLM 推断建立正式领域对象。**Domain Context 是两种不同数据体系的并列展示，不是把 LLM 工作认知转换成正式领域对象的流程。**
+
+需要覆盖的后端能力（Owner 契约 §七）：
+
+1. Workspace 正式领域对象列表读取；
+2. 正式领域对象详情读取；
+3. 当前 Subject 工作认知完整内容读取；
+4. 当前 Subject 工作认知刷新（用户主动触发）；
+5. 刷新差异和受影响项返回。
+
+## 2. 上下文基线（认知加载披露）
+
+制定本契约与配套设计时实际查阅（精确来源）：
+
+| 来源 | 版本/状态 | 用途 |
+|---|---|---|
+| Owner《HCI-01 — Domain Context 数据契约与工作认知刷新》任务契约 | 2026-12-22 下达 | **权威任务内容**：现状约束、两种数据契约、刷新流程、数据安全约束、Subject 隔离、API 要求、14 条验收测试、交付与完成标准 |
+| [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) | OWNER-CONFIRMED（2026-12-22） | §7.2 Domain Context（工作认知 vs 正式领域对象权威边界、刷新五步、显式空态）、§13 后端依赖边界（正式领域对象引用/详情/刷新比较数据契约尚缺） |
+| [HCI-01 Goal-chat Domain Object 可视化技术设计与 View Model 契约 V0.1](../../设计/HCI-01-Goal-chat-Domain-Object-可视化技术设计与-View-Model-契约-V0.1.md) | PROPOSED（`be0b7481`+勘误 `f70df91f`） | §3 对象身份三元组/权威数据内容/激活记录；§10 后端契约缺口登记与建议表名；§10.3 与激活契约一并设计 |
+| [HCI-01 Goal-chat 独立领域模型 V0.1](../../设计/HCI-01-Goal-chat-独立领域模型-V0.1.md) | PROPOSED | Subject/派生/可见历史边界语义 |
+| [HCI-01 决策登记册 V0.3](../../设计/HCI-01-决策登记册-V0.3.md) §21 | User-confirmed | DDD-01 单一权威定义、DDD-07/DDD-08 刷新≠正式修改、§21.1 未设计事项（本任务闭合其中刷新并发/失败/权限/来源不可用部分） |
+| [技术决策基线登记册](../../治理/技术-决策-基线-登记册.md) | 已批准 | TB-001/002（出站 HTTP 与服务间认证——alpha 不触发）、TB-006（协议优先）、TB-015（详情独立寻址，前端适用） |
+| ai-pm 代码事实 | S1 分支 `feat/goal-chat-alpha-s1-foundation@37fbe0f0` 实读（subject-adjustments `8c22f543` 仅 CI 触发配置） | `get_workspace`（workspace.rs:508）、cognition_digest（migration 0077、finalize_completed execution.rs:413-427 唯一写入）、Subject/派生模型（0076）、`load_goal_chat` 授权模式、migration 序号至 0077 |
+| congition 仓库事实 | `main@d1a5048` 实读（2026-12-22） | 仅 cognition-fs 进程内库；无 KB/PC/ProjC 服务端/API/对象模型 |
+| protocol 注册表 | `protocol/catalog/README.md`（main@5cc57185 实读） | KB/PC/ProjC 行「待盘点；不预设线路契约」，读侧协议不存在 → **alpha 不实施任何跨仓库线路调用**（TB-006） |
+
+认知领域披露：本任务的正式领域对象权威来源问题在 alpha 无 KB/PC/ProjC 真实后端（congition 未实现、ai-pm 旧 schema 已由 migration 0067 删除、无读侧协议）。处理策略见 §4 与配套设计文档；KB/ProjC 领域无其他直接约束对象。
+
+## 3. 现状分类
+
+- **已设计（权威）**：UI 规范 §7.2/§13（Owner 确认）；可视化契约 V0.1 §3/§10（对象身份、权威数据内容、激活记录、REST 面建议）；Owner 本任务契约全文。
+- **已实现（代码事实）**：ai-pm S1–S5（PR #81，未合并）：Workspace 读取（outputs/cognition/goals）、cognition_digest 存储（0077）与 worker finalize 写入、Subject 派生与可见历史、fenced execution。
+- **缺口（本任务闭合）**：①正式领域对象列表/详情读取（含权威来源与版本）；②工作认知刷新（比较/受影响项/围栏/失败语义）；③激活记录持久化与 API；④cognition_digest 信封版本化（并发不旧盖新）。
+
+## 4. Scope 与交付
+
+- **D1 数据契约设计（本仓库）**：[HCI-01 Goal-chat Domain Context 数据契约与工作认知刷新 V0.1](../../设计/HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新-V0.1.md)（Draft）。含：领域对象身份/解析器注册表/availability 语义、激活记录持久化、认知摘要信封 v2、刷新流程与围栏/CAS 失败语义、REST 契约、TB-006 披露。
+- **D2 后端实现（ai-pm）**：migration 0078；pm-application 领域对象解析器注册表（alpha：`delivery` 权威域真实解析 requirement/work_package；`kb`/`pc`/`projc` 显式 unavailable，reason=`authoritative_source_not_connected`，不伪造）；激活/认知读取/刷新服务；worker 刷新认领分支（独立 env，默认 off）；pm-api REST 端点。
+- **D3 自动化测试**：Owner 14 条验收测试逐条映射（§6）。
+
+### 4.1 技术边界（实施全程不可弱化，源自 Owner 契约 §五/§六）
+
+1. 刷新只允许更新当前 Subject 的工作认知；禁止修改 KB/PC/ProjC 正式领域对象及其权威版本；禁止因刷新创建/删除正式对象或修改其他 Subject（含 Parent/兄弟 Child）的工作认知；禁止将工作认知提升为正式领域事实或改变正式对象激活状态。
+2. 刷新失败时不得覆盖原有有效工作认知；刷新必须有清晰失败状态与可追踪记录。
+3. 不得解析 cognition_digest 造出正式领域对象；不存在正式对象时不自动生成；不虚构对象版本、来源或激活状态。
+4. 每个 Subject 独立维护 cognition_digest；Child 派生后独立；Subject 切换不改变已启动 Execution 绑定的 SourceSubjectId 与历史边界。
+5. 所有接口验证 GoalChatId、SubjectId、当前用户访问权限、Subject 与 GoalChat 归属关系；不得只依赖前端传入的 SubjectId 作权限依据。
+6. 不把 API 返回静态 mock 数据视为完成；不擅自修改 Figma 设计。
+
+### 4.2 Owner 契约未裁定事项的默认处置（可否决）
+
+- **alpha 正式领域对象真实来源**：混合来源策略（delivery 权威域真实解析 + KB/PC/ProjC 显式不可用）——UI 规范 §7.2B 显式空态与验收第 12 条均已覆盖空集场景；congition 真源接入待读协议批准后另行任务。
+- **激活/绑定**：本任务内置最小激活记录持久化与 API（对齐可视化契约 §10.1 建议表与 §10.3「一并设计」）；激活按普通交互操作（O-3 提议）；deactivate 落显式 inactive 行（O-2 提议）。
+
+## 5. Non-goals
+
+- 不实现 ai-pm ↔ congition 的任何线路调用（无读侧协议，TB-006）；不为 KB/PC/ProjC 预设或伪造可用性。
+- 不实现 CUT 写侧、不修改正式领域对象权威数据结构、不引入新的领域生命周期。
+- 不做前端实现（DEV-TASK-118/116 职责）；不修改 `WorkspaceView.cognition.objects[]` 既有展示形状（前端 PR #12 兼容）。
+- 不实现 work_package 详情体（document store）富化——resolver v1 只暴露权威表直读字段（code/status/revision），富化列为风险与后续项。
+- 不改变聊天编排既有 fail-open 信封行为；刷新比较采用独立 fail-closed 解析。
+
+## 6. Acceptance（Owner 14 条验收 → 测试映射）
+
+| # | Owner 验收场景 | 测试落点 |
+|---|---|---|
+| 1 | Workspace 能读取真实正式领域对象列表 | API 测试：激活 delivery.requirement 真实种子行 → 列表含真实对象 |
+| 2 | 正式对象显示真实权威来源和版本 | 断言 authority=`delivery`、authority_version=真实 row_revision/revision、updated_at 真实 |
+| 3 | 详情与列表对象身份一致 | 同一 ref 走同一解析路径，列表项与详情身份字段一致 |
+| 4 | 工作认知明确是非权威内容 | 信封 `authority=non_authoritative_working_cognition` 断言（workspace/cognition 读取） |
+| 5 | 刷新只更新当前 Subject 工作认知 | 刷新后仅目标 subject digest/version 变化 |
+| 6 | 刷新不修改任何正式领域对象 | delivery 种子行 revision/updated_at 刷新前后一致 |
+| 7 | 刷新不修改 Parent 工作认知 | Parent digest/version 不变 |
+| 8 | 刷新不修改兄弟 Child 工作认知 | 兄弟 digest/version 不变 |
+| 9 | 版本无变化时比较结果正确表达 | change=`none`，受影响项按 LLM 结果如实呈现 |
+| 10 | 版本变化时识别差异 | 种子 revision 提升 → change=`changed` |
+| 11 | 比较失败时原工作认知不破坏 | stub 模型输出非法 → refresh failed，digest/version 不变 |
+| 12 | 不存在正式对象时不自动生成 | 空激活列表 → 列表空 + integrity=complete；digest 内容不产生对象 |
+| 13 | 无权限不能读取/刷新其他 Subject | 跨租户/跨 GoalChat 请求 → 404（不泄露存在性） |
+| 14 | 并发刷新不旧盖新 | 每 Subject 至多一条在途（部分唯一索引）+ CAS：digest version 变化后写回失败=failed/digest_superseded，原 digest 保留 |
+
+- [ ] D1 契约文档交付（Draft，Owner 复核待反馈）
+- [ ] D2 实现完成：迁移、服务、worker、REST、测试全绿，CI tiered 绿
+- [ ] PR 地址与 CI 结果登记；PR 合并、产品验收为 Owner 门禁
+- [ ] 「尚未实现能力与风险」清单随交付登记
+
+## 7. Execution log
+
+- 2026-12-22：Owner 下达任务契约；本契约登记（dev-ai-om main）；D1 数据契约设计文档同日交付（Draft）。D2 实现开工。
