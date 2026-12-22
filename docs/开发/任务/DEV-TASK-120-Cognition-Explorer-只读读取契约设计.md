@@ -154,7 +154,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 ## 11. Status log
 
 - 2026-12-22: Created as **In Progress / Authorized** for bounded read-only source inspection, logical read-contract design and central documentation only. Owner “go” authorizes this design phase; it does not authorize implementation, API/schema changes, CUT execution, PR/merge, release or deployment.
-- 2026-12-22: Prepared and registered [DEV-REVIEW-078](../评审/DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md), pinning D1 candidate blob `373ed3f1db492121e23bee9c10b85e7acf420eba`. Request is **PREPARED / NOT DISPATCHED**; independent review and Owner acceptance remain pending.
+- 2026-12-22: Prepared and registered [DEV-REVIEW-078](../评审/DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md), pinning original D1 candidate blob `373ed3f1db492121e23bee9c10b85e7acf420eba`. Independent review returned **PASS WITH CONDITIONS**. P2-01 was remediated in candidate blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed` (commit `c83ed9d40cced1813fa409d03334d1026a4763dd`); targeted independent confirmation and Owner design acceptance remain pending.
 
 ## 12. Completion / closure
 
