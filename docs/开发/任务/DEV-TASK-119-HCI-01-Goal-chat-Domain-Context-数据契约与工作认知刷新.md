@@ -97,11 +97,14 @@
 | 13 | 无权限不能读取/刷新其他 Subject | 跨租户/跨 GoalChat 请求 → 404（不泄露存在性） |
 | 14 | 并发刷新不旧盖新 | 每 Subject 至多一条在途（部分唯一索引）+ CAS：digest version 变化后写回失败=failed/digest_superseded，原 digest 保留 |
 
-- [ ] D1 契约文档交付（Draft，Owner 复核待反馈）
-- [ ] D2 实现完成：迁移、服务、worker、REST、测试全绿，CI tiered 绿
-- [ ] PR 地址与 CI 结果登记；PR 合并、产品验收为 Owner 门禁
-- [ ] 「尚未实现能力与风险」清单随交付登记
+- [x] D1 契约文档交付（Draft，Owner 复核待反馈）
+- [x] D2 实现完成：迁移、服务、worker、REST、测试全绿，CI tiered 绿
+- [x] PR 地址与 CI 结果登记；PR 合并、产品验收为 Owner 门禁
+- [x] 「尚未实现能力与风险」清单随交付登记
 
 ## 7. Execution log
 
-- 2026-12-22：Owner 下达任务契约；本契约登记（dev-ai-om main）；D1 数据契约设计文档同日交付（Draft）。D2 实现开工。
+- 2026-12-22：Owner 下达任务契约；本契约登记（dev-ai-om main@12df205c）；D1 数据契约设计文档同日交付（`a77159ed`，Draft）。
+- 2026-12-22（D2 交付）：ai-pm 分支 `feat/goal-chat-domain-context`（base `feat/goal-chat-alpha-s1-foundation@37fbe0f0`，栈式）7 提交推至 origin：`3225daf2`（migration 0078）→ `bf7e241a`（服务层四模块 + finalize/prompt 集成）→ `5a77c225`（workspace 信封 v2）→ `d42efaf5`（REST 8 端点）→ `03dbe2ac`（worker 第十条循环）→ `ae4df43b`（19 用例验收套件）→ `1944621e`（CI 触发配置随迁，零产品代码）。**PR [#83](https://github.com/Idevance/ai-pm/pull/83)**（base=S1 栈分支，依赖 PR #81）。
+- 2026-12-22（验证证据）：本地 nextest 全量 pm-application + pm-api + ai-pm-worker **1401/1401 绿**（DATABASE_URL=wp6-pg16，template1 重戳含 0078）；goal-chat 面 35 用例单独复跑全绿；`rustfmt_changed.py` 13 文件复验干净；clippy 三包全 target 新代码零警告（预存警告未触碰）。CI run `50978623588`（CI Tiered，pull_request）**completed success** 全作业绿（tier-2 全路径：public-registry-build / linux-test-archive / windows-mirror-lock / doctests / Linux 全量测试 4 分片）。
+- 2026-12-22（尚未实现能力与风险）：congition 真源接入待读侧协议批准（解析器为替换点，TB-006）；work_package 详情体（document store）富化未做；刷新 worker 默认关（`AI_PM_GOAL_CHAT_COGNITION_REFRESH=on` 显式开启，关闭时刷新单如实滞留 queued）；`relations` 关系面未提供；激活确认门（可视化契约 O-3）与 deactivate 显式 inactive 行（O-2）按设计提议落地，Owner 复核可推翻；Alpha 无刷新自动重试（失败终态可追踪，重触发=新单）。PR 合并、产品验收为 Owner 门禁。
