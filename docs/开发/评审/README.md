@@ -63,3 +63,5 @@
 
 - [DEV-REVIEW-078 — Cognition Explorer V1 只读读取契约候选 V0.1 独立设计评审请求（2026-12-22）](DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md) — DEV-TASK-120 的精确 blob 独立设计评审请求；目标候选稿 blob `373ed3f1db492121e23bee9c10b85e7acf420eba`；请求已准备并登记，尚未派发，评审结果待返回。
 - [DEV-REVIEW-078 — Cognition Explorer V1 只读读取契约独立设计评审结果（2026-12-22）](../../../result/DEV-TASK-120/DEV-REVIEW-078-独立设计评审结果-2026-12-22.md) — 原候选稿 blob `373ed3f1` 评审结论 **PASS WITH CONDITIONS**（P1 0 / P2 1 / P3 4）；P2-01 为视觉验收断言缺少 Owner 证据，已按作者侧自检方式进行有界文档修订，等待对新 blob 定向独立确认；不构成 Owner 设计接受或实现授权。
+
+- [DEV-REVIEW-078-R1 — Cognition Explorer P2-01 定向独立确认请求（2026-12-22）](DEV-REVIEW-078-P2-01-定向独立确认请求-2026-12-22.md) — 固定目标为修订后候选稿 blob `46f502a5`，只确认原 P2-01 是否关闭及修订是否引入新问题；**PREPARED / NOT DISPATCHED**，不构成 Owner 设计接受或实现授权。
