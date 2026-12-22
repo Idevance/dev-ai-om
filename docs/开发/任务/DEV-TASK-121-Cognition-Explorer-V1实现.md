@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-121`
 - Goal: `DEV-GOAL-001` — 持续开发与完善 AI-PM
 - Type: **DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION**
-- Status: **Proposed**
-- Authorization: **Not Authorized** — Task registration is not dispatch authorization; implementation requires a separate explicit Owner activation.
+- Status: **Blocked**
+- Authorization: **Authorized — bounded read-only source audit, readiness analysis and central documentation only** (Owner “go”, 2026-12-22). **Implementation remains Not Authorized** and requires a separate explicit Owner activation.
 - Last Updated: `2026-12-22`
 - Owner: Idevance Project Owner；AI-PM 产品治理负责协调
-- Execution Links: None — no implementation branch, PR or executor dispatched
+- Execution Links: [Readiness baseline audit](../../../result/DEV-TASK-121/READINESS-BASELINE-AUDIT-2026-12-22.md); no implementation branch/PR
 - Result Directory: `result/DEV-TASK-121/` — create/populate only after durable execution evidence exists and archive write scope is authorized
 - Related Requirements / Work Items / Milestones / WorkPackages: Cognition Explorer V1; parent DEV-TASK-120; IV-COG-REWRITE-001; CUT Protocol V1
 - Source baseline:
@@ -20,7 +20,7 @@
 
 Implement Cognition Explorer V1 in AI-PM as one unified, read-only experience over the three independent cognition authorities KB, PC and ProjC. Deliver the four accepted views (Overview, PC Explorer, ProjC Explorer, KB Explorer), consuming service-owned read capabilities while preserving domain ownership, authorization and source provenance.
 
-This Task is registered against the Owner-accepted logical design. Registration does not activate implementation. Before any source change, the Owner must explicitly authorize this Task and the coordinator must establish a fresh, evidence-backed implementation baseline.
+This Task is registered against the Owner-accepted logical design. A subsequent Owner “go” authorized only a bounded read-only readiness audit and central documentation. The audit found that the three provider services and their read APIs are not established. The Task is therefore **Blocked**. No implementation is authorized. After provider contracts and the fresh baseline are ready, the Owner must separately activate implementation.
 
 ## 2. Scope
 
@@ -131,21 +131,23 @@ A concrete baseline is **not yet established**. Before activation/dispatch, the 
 
 ## 9. Authorization boundary
 
-- Authorized actions **at registration time**: create this Task record and add navigation/status-register references in `Idevance/dev-ai-om` only.
-- Not authorized: any repository source/test/API/schema/migration/configuration change; any Figma modification; any write to KB/PC/ProjC; any CUT operation; branch/PR creation or update; merge, release, deployment, production/shared DB access or destructive operation.
-- Future implementation actions: remain **Not Authorized** until the Owner explicitly activates this Task with a scope-specific decision after reviewing the fresh baseline and dispatch-ready plan.
-- Authorization source: Owner “go” in the conversation following formal acceptance of DEV-TASK-120 D1 V0.2, 2026-12-22. This authorizes **Task registration only**, not implementation execution.
+- Authorized actions now: read-only inspection of GitHub repository metadata, default-branch source files, PR metadata and central design documents; create/update audit and Task-governance documentation in `Idevance/dev-ai-om` only.
+- Not authorized: any source/test/API/schema/migration/configuration change in implementation repositories; any Figma modification; any write to KB/PC/ProjC; any CUT operation; branch/PR creation or update; merge, release, deployment, production/shared DB access or destructive operation.
+- Implementation actions remain **Not Authorized** until the Owner explicitly activates a named implementation scope after the service-provider read contracts and dispatch-ready plan are accepted.
+- Authorization source: Owner “go” on 2026-12-22 following Task registration, interpreted narrowly as the next proposed read-only readiness audit and central documentation, not implementation.
 - Stop conditions: missing or contradictory domain contract; source drift; need for an unapproved shared schema or authority; unresolved authorization decision; need to bypass CUT or protected human gates; any request to change production/shared state.
 
 ## 10. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-22 | AI-PM coordination | Registered implementation Task as Proposed / Not Authorized; no implementation actions performed | Parent DEV-TASK-120; accepted D1 V0.2 blob `3ed4e5713b4060f16e76492e1b73c813d90eddd1`; Owner acceptance record blob `e43bd044feba7272a75f963424089730a3199de7` |
+| 2026-12-22 | AI-PM coordination | Registered Task as Proposed / Not Authorized; no implementation actions performed | Parent DEV-TASK-120; accepted D1 V0.2 blob `3ed4e5713b4060f16e76492e1b73c813d90eddd1`; Owner acceptance record blob `e43bd044feba7272a75f963424089730a3199de7` |
+| 2026-12-22 | AI-PM coordination | Owner authorized bounded read-only readiness audit; audit completed and Task moved to Blocked because KB/PC/ProjC service read APIs are not established | [Readiness audit](../../../result/DEV-TASK-121/READINESS-BASELINE-AUDIT-2026-12-22.md); exact default branch heads pinned in report |
 
 ## 11. Status log
 
-- 2026-12-22: Created as **Proposed / Not Authorized**. Owner “go” authorized creation of the implementation Task record only. Implementation, API/schema/test changes, branches/PRs, CUT operations, merge, release and deployment remain unauthorized. Activation requires a separate explicit Owner decision after fresh source baseline and dispatch-readiness review.
+- 2026-12-22: Created as **Proposed / Not Authorized**. Owner “go” authorized Task registration only.
+- 2026-12-22: Owner separately authorized a bounded read-only readiness audit and central documentation. Audit found no new KB/PC/ProjC service read APIs in `congition`; PC service design remains DRAFT; aggregation placement and service authorization contracts remain open. Task moved to **Blocked**. See [readiness audit](../../../result/DEV-TASK-121/READINESS-BASELINE-AUDIT-2026-12-22.md). Implementation/API/schema/test changes, branches/PRs, CUT operations, merge, release and deployment remain unauthorized.
 
 ## 12. Completion / closure
 
