@@ -77,7 +77,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 
 ## 5. Deliverables
 
-**D1 candidate delivered:** [Cognition Explorer V1 — Read-only Read Contract Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md) — logical per-domain read responsibilities, Overview composition boundary, access/provenance constraints, CUT-only mutation governance, Figma mapping and unresolved implementation prerequisites. DRAFT / pending independent review and Owner acceptance.
+**D1 candidate V0.2 delivered:** [Cognition Explorer V1 — 只读读取契约候选 V0.2](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.2.md) — incorporates the bounded DEV-REVIEW-078 P3 dispositions: P3-02 assigns functional owners to open decisions; P3-03 requires source domain/object/exact revision on Overview recent-update rows; P3-04 remains deferred to an explicit future service-contract and Owner decision. P3-01 spelling correction was already closed. DRAFT / Owner design acceptance pending; no API freeze or implementation authorization.
 
 1. Read-only source audit record with exact repositories, branches/SHAs, relevant paths, observed capabilities and explicit unknowns.
 2. Cognition Explorer V1 logical read-contract design, with separate KB, PC and ProjC responsibilities and no shared domain schema.
@@ -149,7 +149,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-22 | AI-PM coordination | Created Task under Owner “go”; bounded to read-only discovery and logical design; no implementation authority | Cognition Explorer Figma page `385:3689`; source baselines in header |
-| 2026-12-22 | AI-PM coordination | Delivered D1 logical read-contract candidate; kept all wire-level API details TBD and implementation unauthorized | [Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md); dev-ai-om commit `4e19d458ee3ea10378c28512d6b315fa4c37e60d` |
+| 2026-12-22 | AI-PM coordination | Delivered D1 logical read-contract candidate V0.1; kept all wire-level API details TBD and implementation unauthorized | [Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md); dev-ai-om commit `4e19d458ee3ea10378c28512d6b315fa4c37e60d` |
 
 ## 11. Status log
 
@@ -167,3 +167,7 @@ Complete only after the design package has been independently reviewed and Owner
 
 - 2026-12-22: Added an erratum to the historical DEV-REVIEW-078 request: its “accepted frames” / “Figma visual acceptance” wording refers only to the four author-side visual self-check frames; it is not Owner design acceptance. R1's same-reviewer factual recheck was recorded as **NOT INDEPENDENT**; it is not represented as independent confirmation.
 - 2026-12-22: Owner directed direct documentary remediation instead of recruiting another reviewer. P2-01's underlying false statement was removed from candidate blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed`; the historical review request's remaining “accepted frames” shorthand was corrected by the erratum. **P2-01 documentation remediation: CLOSED by direct correction; no R2 independent-review gate will be pursued.** This closure does not change the original review verdict or constitute Owner design acceptance. Owner design acceptance remains pending; no implementation/API freeze authorization is created.
+
+
+- 2026-12-22: Owner approved direct bounded documentary remediation instead of recruiting another independent R2 reviewer. P2-01 remediation is CLOSED by correction of the unsupported visual-acceptance statement and historical-request erratum; the same-reviewer R1 result remains NOT INDEPENDENT and is not described as an independent PASS. R2 was cancelled/superseded and Issue #45 closed.
+- 2026-12-22: Prepared [D1 candidate V0.2](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.2.md) (dev-ai-om commit `b627a3082ed4b4969ee6034ec4da12b4bc8adca9`). P3 disposition: P3-01 CLOSED (prior spelling correction); P3-02 CLOSED (functional owner roles assigned to open decisions); P3-03 CLOSED (Overview recent-update rows require source domain, object identity and exact source revision); P3-04 DEFERRED to explicit future service-contract design and Owner decision, with no Team-level machine-credential relaxation implied. The candidate remains DRAFT pending Owner design acceptance. No implementation/API freeze/CUT/PR/release authorization has been granted.
