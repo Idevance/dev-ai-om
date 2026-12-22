@@ -118,11 +118,28 @@ export interface SubjectActivationSnapshot {
 View Model 是纯 TypeScript 类型 + 纯函数，零框架依赖、零 I/O；SVG 与 Three.js 渲染器消费同一模型。
 
 ```ts
-/** 显示可用性——数据通道事实，不是业务状态 */
-export type AvailabilityState = "available" | "unknown" | "unavailable";
+/**
+ * 对象可用性——对象数据本身的权威可用性，仅二值，不含 "unknown"：
+ * - available：对象数据本身的权威可用性默认态；对象数据通道完整可用时
+ *   即为此态，无权威侧显式 unavailable 声明（缺省）亦视为 available；
+ * - unavailable：仅当权威对象数据明确声明该对象不可用时才成立
+ *   （DomainObjectData.availability === "unavailable"）。
+ * 激活通道为 partial / unavailable 或缺失时：availability 仍为 available，
+ * 节点 activation 呈现 unknown——不得从激活通道的不完整推导对象不可用，
+ * 也不得将 unknown 重新加入本类型（勘误⑥/R3，见 §5.3 判定表）。
+ */
+export type AvailabilityState = "available" | "unavailable";
 
-/** 激活的呈现态 = 权威态 + 客户端过渡态 pending（见 §5.2） */
-export type ActivationPresentationState = ActivationState | "pending";
+/**
+ * 激活呈现态 = 权威态 + pending 过渡态 + unknown（激活通道缺失/不可判定时）。
+ * 与 AvailabilityState 分属两个独立状态维度，不得互相推导：
+ * - active/inactive：由 complete 激活通道的权威记录推导；
+ * - pending：客户端过渡呈现态——意图已提交、未收到权威结果（§5.2，不持久化）；
+ * - unknown：无法从当前权威激活信息得出确定状态（通道非 complete、快照
+ *   缺失或与当前 Subject 不匹配），不伪造 inactive；对象权威不可用时
+ *   同样呈现 unknown（§5.3 判定表第 4 行）。
+ */
+export type ActivationPresentationState = ActivationState | "pending" | "unknown";
 
 export interface DomainObjectNodeVM {
   ref: DomainObjectRef;
@@ -133,8 +150,8 @@ export interface DomainObjectNodeVM {
     lifecycleLabel: string | null;
   };
   availability: AvailabilityState;
-  /** 节点激活呈现态；激活通道非 complete 或对象不可用时一律为 "unknown"（不伪造） */
-  activation: ActivationPresentationState | "unknown";
+  /** 节点激活呈现态；激活通道不可判定或对象权威不可用时呈现 unknown（不伪造 inactive，见 §5.2/§5.3） */
+  activation: ActivationPresentationState;
   relationTargets: Array<{ target: DomainObjectRef; kind: string; label?: string | null }>;
 }
 
@@ -142,7 +159,7 @@ export interface DomainObjectGraphVM {
   subjectId: string;
   nodes: DomainObjectNodeVM[];
   edges: Array<{ source: DomainObjectRef; target: DomainObjectRef; kind: string; label?: string | null }>;
-  /** 任一数据通道非 complete/available 时为 true，渲染器据此展示降级提示 */
+  /** 任一数据通道（对象/激活）非 complete、或激活快照与 Subject 不匹配时为 true；渲染层据此呈现降级提示（节点级 availability=unavailable 属对象事实，不触发图级降级） */
   degraded: boolean;
   /** 降级说明（i18n key 列表，由组件层解析文案） */
   notices: string[];
@@ -181,7 +198,7 @@ export function buildGraphVM(input: {
 2. **Subject 绑定**：`activations.subjectId !== subjectId` 的快照不得参与推导（防御性丢弃并记 notice）。
 3. **无副作用**：任何 Subject 的推导/更新不得读写其他 Subject 的快照（验收测试 2/3 的结构性保证：跨 Subject 同步逻辑在模块内不存在）。
 4. **edges 去重与存在性过滤**：关系目标不在 objects 集合内时保留节点侧提示、不渲染悬空边（目标以 notice 列出），不伪造节点。
-5. **degraded**：`objectsIntegrity !== "complete"` 或 `activations.integrity !== "complete"` 时置 true 并附对应 notice。
+5. **degraded**：`objectsIntegrity !== "complete"` 或 `activations.integrity !== "complete"` 时置 true 并附对应 notice；激活快照与 Subject 不匹配时同样置 true（不变量 2 的防御性丢弃伴随降级提示）。节点级 `availability === "unavailable"` 是对象事实呈现，不触发图级 degraded。
 
 ```ts
 /** VM + 交互瞬态 → 渲染输入；纯组合，无推导逻辑 */
@@ -377,3 +394,4 @@ export interface DomainObjectAppService {
 - 2026-12-22 V0.1：依据 Owner《Domain Object Visualization 技术预研与实现规范》形成四层架构、View Model 契约、四态语义、Subject 隔离、SVG MVP 设计、视觉映射、Three.js 方案与验收映射；登记激活后端契约缺口（§10）与开放事项（§14）。
 - 2026-12-22 V0.1 勘误（随 D2 实现收敛，不改变产品语义）：①`DomainObjectData` 增加 `availability?: "available" | "unavailable"`（权威侧显式单对象可用性）；②节点 `activation` 呈现态并入 `"unknown"`（availability ≠ available 时不伪造激活态）；③`InteractionOverlay` 增加 `pending`（在途激活请求集合，瞬态）；④模块命名 `renderer-svg.ts` → `rendererSvg.ts`（仓库惯例）；⑤验收测试 6 标注 MVP 边界（完整刷新恢复随后端契约）。
 - 2026-12-22 V0.1 勘误⑥（PR #13 独立评审 R1–R5 收敛，Owner 确认随 PR 评审进行）：availability 与激活通道解耦（R3）——availability 只由对象数据通道 + 权威显式声明决定，激活通道缺陷仅使 activation=unknown（§5.3 判定表重排）；配套实现修复：请求代次守卫（R1）、在途操作按 (subjectId,ref) 隔离（R2）、SVG 根节点 role=group+名称/描述（R4）、ARIA 逐状态输出（R5）。§10 缺口登记 DEV-TASK-119 承接。
+- 2026-12-22 V0.1 勘误⑦（本仓库文档一致性勘误，对齐 ai-pm-frontend PR #13 HEAD `d40c3cd` P2 类型收敛）：§4.1 `AvailabilityState` 收敛为二值 `"available" | "unavailable"`——`unknown` 不属于对象可用性维度，激活通道缺陷不改变 availability（勘误⑥落实到类型层，注释载明六条语义规则）；`ActivationPresentationState` 并入 `"unknown"` 呈现态、节点 `activation` 字段不再叠加 `"unknown"` 并集（与前端实现逐字对齐）；§4.1 `degraded` 注释与 §4.2 不变量 5 改为纯通道完整性 + Subject 匹配表述（`available` 不再作为通道状态词使用）。仅文档修订，不改变产品语义与前端契约。
