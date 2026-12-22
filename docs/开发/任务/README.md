@@ -304,7 +304,7 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 
 ## Cognition Explorer V1 — 2026-12-22
 
-- [DEV-TASK-120 — Cognition Explorer V1 只读读取契约与 CUT 边界设计](DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection, logical read-contract design and central documentation only)** — Owner “go” 2026-12-22；[Read-only Read Contract Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md) 已交付 DRAFT，待独立评审/Owner 接受；不授权实现、API/schema/migration、CUT 执行或部署。
+- [DEV-TASK-120 — Cognition Explorer V1 只读读取契约与 CUT 边界设计](DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Design Accepted — Owner ACCEPT 2026-12-22**；[D1 V0.2](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.2.md) exact blob `3ed4e5713b4060f16e76492e1b73c813d90eddd1`；[Owner acceptance record](../评审/DEV-TASK-120-Owner-设计接受记录-Cognition-Explorer-V1-只读读取契约-V0.2-2026-12-22.md)；API/wire freeze and implementation are not authorized.
 
 ## Cognition Explorer V1 — implementation Task registration (2026-12-22)
 
