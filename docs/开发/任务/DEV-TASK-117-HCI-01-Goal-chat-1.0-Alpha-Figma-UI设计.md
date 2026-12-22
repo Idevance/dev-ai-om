@@ -7,6 +7,7 @@
 - Product interaction baseline: [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — Owner-confirmed 2026-12-22
 - Parent product baseline: [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md)
 - Developer handoff: [HCI-01 Goal-chat 1.0 Alpha 开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md)
+- Acceptance boundary: [HCI-01 Subject Context 与 Output 引用集成验收补遗 V0.1](../../设计/HCI-01-Subject-Context-与-Output-引用-集成验收补遗-V0.1.md)（Owner 2026-12-22）——Figma 页面跳转/原型交互不构成 HCI-01…HCI-24 或 IA-01…IA-10 的验收证据；集成验收以 API、数据库记录及集成测试为准
 - Related implementation task: [DEV-TASK-116 — 前端实现](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md) — separate; not replaced by this task
 - Governance repository: `Idevance/dev-ai-om`
 - Design target: Figma Design
