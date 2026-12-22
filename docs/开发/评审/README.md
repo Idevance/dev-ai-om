@@ -67,5 +67,5 @@
 - [DEV-REVIEW-078-R1 — Cognition Explorer P2-01 定向独立确认请求（2026-12-22）](DEV-REVIEW-078-P2-01-定向独立确认请求-2026-12-22.md) — 固定目标为修订后候选稿 blob `46f502a5`，只确认原 P2-01 是否关闭及修订是否引入新问题；**PREPARED / NOT DISPATCHED**，不构成 Owner 设计接受或实现授权。
 
 - [DEV-REVIEW-078 原请求勘误 — Figma 状态措辞（2026-12-22）](DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md#erratum--figma-status-wording-2026-12-22) — 原请求中的 “accepted frames” / “Figma visual acceptance” 为不准确简称，现明确仅指四个作者侧视觉自检设计帧；**不代表 Owner 设计验收**。
-- [DEV-REVIEW-078-R2 — P2-01 全新独立确认请求（2026-12-22）](DEV-REVIEW-078-R2-P2-01-全新独立确认请求-2026-12-22.md) — 固定目标为候选稿 blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed`；要求评审者独立于候选作者/协调会话及原 DEV-REVIEW-078 评审者；R1 同评审者报告标记 **NOT INDEPENDENT**；R2 **PREPARED / NOT DISPATCHED**，P2-01 独立确认与 Owner 设计验收均待完成。
-- [DEV-REVIEW-078-R2 人工评审交接 Issue #45](https://github.com/Idevance/dev-ai-om/issues/45) — 招募全新独立评审者；当前 **OPEN / UNASSIGNED**，尚未派发给具体评审者，不代表评审已开始。
+- [DEV-REVIEW-078-R2 — P2-01 全新独立确认请求（2026-12-22）](DEV-REVIEW-078-R2-P2-01-全新独立确认请求-2026-12-22.md) — 固定目标为候选稿 blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed`；R1 同评审者报告标记 **NOT INDEPENDENT**。Owner 决定直接修正文档、不再招募新评审者；R2 已标记 **CANCELLED / SUPERSEDED**，不得派发。
+- [DEV-REVIEW-078-R2 人工评审交接 Issue #45](https://github.com/Idevance/dev-ai-om/issues/45) — Owner 决定不再招募独立评审者，Issue 已关闭（not planned）。P2-01 文档修复闭环不等于 Owner 设计验收。
