@@ -65,3 +65,6 @@
 - [DEV-REVIEW-078 — Cognition Explorer V1 只读读取契约独立设计评审结果（2026-12-22）](../../../result/DEV-TASK-120/DEV-REVIEW-078-独立设计评审结果-2026-12-22.md) — 原候选稿 blob `373ed3f1` 评审结论 **PASS WITH CONDITIONS**（P1 0 / P2 1 / P3 4）；P2-01 为视觉验收断言缺少 Owner 证据，已按作者侧自检方式进行有界文档修订，等待对新 blob 定向独立确认；不构成 Owner 设计接受或实现授权。
 
 - [DEV-REVIEW-078-R1 — Cognition Explorer P2-01 定向独立确认请求（2026-12-22）](DEV-REVIEW-078-P2-01-定向独立确认请求-2026-12-22.md) — 固定目标为修订后候选稿 blob `46f502a5`，只确认原 P2-01 是否关闭及修订是否引入新问题；**PREPARED / NOT DISPATCHED**，不构成 Owner 设计接受或实现授权。
+
+- [DEV-REVIEW-078 原请求勘误 — Figma 状态措辞（2026-12-22）](DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md#erratum--figma-status-wording-2026-12-22) — 原请求中的 “accepted frames” / “Figma visual acceptance” 为不准确简称，现明确仅指四个作者侧视觉自检设计帧；**不代表 Owner 设计验收**。
+- [DEV-REVIEW-078-R2 — P2-01 全新独立确认请求（2026-12-22）](DEV-REVIEW-078-R2-P2-01-全新独立确认请求-2026-12-22.md) — 固定目标为候选稿 blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed`；要求评审者独立于候选作者/协调会话及原 DEV-REVIEW-078 评审者；R1 同评审者报告标记 **NOT INDEPENDENT**；R2 **PREPARED / NOT DISPATCHED**，P2-01 独立确认与 Owner 设计验收均待完成。
