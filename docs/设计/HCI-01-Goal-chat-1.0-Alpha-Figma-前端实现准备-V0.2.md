@@ -104,7 +104,7 @@ GoalChatWorkbenchView（整改：由 812 行单体拆分为编排容器 + 下列
 │  │   └─ OutputsCard（2:112–2:125）
 │  │       ├─ OutputsCountBadge「{n} ITEMS」（2:114/2:115）
 │  │       ├─ OutputItem（标题 + 类型/更新时间 + 来源 Subject；点击→输出详情路由）
-│  │       └─ 隔离说明行「Outputs 按 Subject 隔离 · 不自动复制、不自动合并」（2:125）
+│  │       └─ 说明行「按来源 Subject 呈现 · Output 仍归 Goal-chat · 不自动复制/转移」（2:125）
 │  └─ （DomainContextTab：规范 §7.2 挂载点；内容待 GAP-API-02/04，当前仅空态/未接通态）
 └─ SubjectCreatedDialog（Figma 2:126 弹层）
     ├─ CreatedBadge「CREATED」（2:127/2:128）
@@ -350,9 +350,9 @@ GoalChat 创建与 Child 派生仍是不同语义，二者不得共用隐式切�
 这些动作互不蕴含。Discovery ≠ Reference；Reference ≠ Retain；Retain ≠ Adopt。前端不得以本地标记或按钮成功态模拟未实现的服务端能力。当前基线中 Reference / Adopt 的完整跨 Subject API 尚未得到实现证据；Retain 虽有既有接口，仍须满足 DEV-TASK-116/集成补遗要求的 API 响应、持久化记录和可重复集成测试证据。能力未就绪时应禁用或明确显示“尚未接通”，不得静默降级为另一动作。
 
 **来源追溯硬约束**
-- 创建 Output 时，唯一允许的来源输入是该 Output Draft 自身携带的 `source_message_ids`。
+- 创建 Output 时，唯一允许的来源输入是该 Output Draft 自身携带的 `source_message_ids`。此处 Draft 指前端从真实 team_reply/proposal 生成的草稿对象；不假定后端存在独立持久化 Draft 实体。
 - 不得从当前消息列表重新选择最近 N 条消息，不得按当前 Subject 消息顺序推断来源，不得在切换后用新 Subject 的消息替代草稿来源。
-- Draft 创建后来源 ID 集合应与草稿绑定；提交时必须将该 Draft 自身的 `source_message_ids` 原样交给服务端校验。当前 ai-pm S1 实现的 `create_output_tx` 会校验每条来源消息属于同一 Goal-chat 且在 `source_subject_id` 的可见 lineage 内；前端不得绕过该校验或静默删改来源。
+- 草稿对象从生成时起必须绑定自己的来源 ID 集合；调用 `POST …/outputs` 时必须将该 Draft 自身的 `source_message_ids` 原样提交。当前 ai-pm S1 实现的 `create_output_tx` 会校验每条来源消息属于同一 Goal-chat 且在 `source_subject_id` 的可见 lineage 内；前端不得绕过该校验或静默删改来源。
 - 多个 Draft 并存时，每个 Output 必须使用自身来源集合，禁止共享一个“最近消息”缓存。
 
 验收覆盖：Draft A/B 的来源集合不同、创建 Draft 后追加新消息、切换 Subject 后提交旧 Draft、来源消息不在可见 lineage、Reference/Retain/Adopt API 不可用时的 UI 行为。
