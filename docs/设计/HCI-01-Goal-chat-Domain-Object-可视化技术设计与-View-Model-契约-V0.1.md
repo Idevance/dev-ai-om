@@ -133,7 +133,7 @@ export interface DomainObjectNodeVM {
     lifecycleLabel: string | null;
   };
   availability: AvailabilityState;
-  /** 节点激活呈现态；availability ≠ available 时一律为 "unknown"（不伪造） */
+  /** 节点激活呈现态；激活通道非 complete 或对象不可用时一律为 "unknown"（不伪造） */
   activation: ActivationPresentationState | "unknown";
   relationTargets: Array<{ target: DomainObjectRef; kind: string; label?: string | null }>;
 }
@@ -217,13 +217,15 @@ export function computeLayout(nodes: DomainObjectNodeVM[], edges: RenderModel["v
 
 ### 5.3 Unknown ≠ Inactive 判定表（验收测试 7）
 
-| 数据通道事实 | 对象集合 | 激活通道 | 该对象呈现 |
+| 对象集合 | 激活通道 | availability（对象通道） | activation（激活呈现） |
 |---|---|---|---|
-| 正常 | complete | complete 且有 active 记录 | active |
-| 正常 | complete | complete 且无记录/记录 inactive | **inactive（合法推导）** |
-| 激活通道失败 | complete | partial / unavailable | **unknown（不伪造 inactive）** |
-| 对象通道失败 | partial / unavailable / null | 任意 | **unknown 或整图 unavailable + 降级提示** |
-| 后端契约未接通（MVP 现状） | 夹具或 null | 夹具或 null | 按上表；真实缺口以 notices 明示「激活能力未接通」 |
+| complete（有数据） | complete 且有 active 记录 | available | active |
+| complete（有数据） | complete 且无记录/记录 inactive | available | inactive（合法推导） |
+| complete（有数据） | partial / unavailable / null | **available** | **unknown（不伪造 inactive）** |
+| complete（有数据） | complete | unavailable（权威显式声明） | unknown |
+| partial / unavailable / null | 任意 | 整图降级：空图 + 明确说明（不伪造节点） | — |
+
+勘误⑥（PR #13 独立评审 R3）：availability 只由对象数据通道与权威显式可用性声明决定；激活通道缺陷**不改变 availability**，仅使 activation 呈现 unknown——两个通道独立推导，unknown 永不解释为 inactive。
 
 ## 6. Subject 隔离与切换（Owner 规范 §三）
 
@@ -314,6 +316,8 @@ export interface DomainObjectAppService {
 
 ## 10. 激活记录后端契约缺口登记（未来任务输入，本设计不冻结线协议）
 
+> **2026-12-22 更新**：本节登记的缺口已由 [DEV-TASK-119](../开发/任务/DEV-TASK-119-HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新.md) 承接设计——[Domain Context 数据契约与工作认知刷新 V0.1](HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新-V0.1.md) 将正式对象引用/详情/刷新比较契约与激活持久化（`goal_chat.subject_domain_object_activation`；deactivate 落显式 inactive＝O-2 提议、普通交互操作＋OwnerScope 授权＝O-3 提议，均被引用为**待 Owner 确认的提议**）一并设计；后端实现任务（ai-pm 分支 `feat/goal-chat-domain-context`）已 Active。以下原文保留为缺口登记历史。
+
 以下为**缺口登记与建议形态**，不是协议规范；实施前须按 TB-006 协议纪律在 `protocol/` 或对应 API 契约中定案，并经 Owner 批准：
 
 1. 持久化：Goal-chat 侧新增激活记录存储（设计建议：`goal_chat.subject_domain_object_activation`，绑定 `(tenant_id, goal_chat_id, subject_id, ref)`，state ∈ {active, inactive}；不修改正式领域对象权威结构）。物理设计属实现准备设计 V0.2 的后续增量。
@@ -372,3 +376,4 @@ export interface DomainObjectAppService {
 
 - 2026-12-22 V0.1：依据 Owner《Domain Object Visualization 技术预研与实现规范》形成四层架构、View Model 契约、四态语义、Subject 隔离、SVG MVP 设计、视觉映射、Three.js 方案与验收映射；登记激活后端契约缺口（§10）与开放事项（§14）。
 - 2026-12-22 V0.1 勘误（随 D2 实现收敛，不改变产品语义）：①`DomainObjectData` 增加 `availability?: "available" | "unavailable"`（权威侧显式单对象可用性）；②节点 `activation` 呈现态并入 `"unknown"`（availability ≠ available 时不伪造激活态）；③`InteractionOverlay` 增加 `pending`（在途激活请求集合，瞬态）；④模块命名 `renderer-svg.ts` → `rendererSvg.ts`（仓库惯例）；⑤验收测试 6 标注 MVP 边界（完整刷新恢复随后端契约）。
+- 2026-12-22 V0.1 勘误⑥（PR #13 独立评审 R1–R5 收敛，Owner 确认随 PR 评审进行）：availability 与激活通道解耦（R3）——availability 只由对象数据通道 + 权威显式声明决定，激活通道缺陷仅使 activation=unknown（§5.3 判定表重排）；配套实现修复：请求代次守卫（R1）、在途操作按 (subjectId,ref) 隔离（R2）、SVG 根节点 role=group+名称/描述（R4）、ARIA 逐状态输出（R5）。§10 缺口登记 DEV-TASK-119 承接。
