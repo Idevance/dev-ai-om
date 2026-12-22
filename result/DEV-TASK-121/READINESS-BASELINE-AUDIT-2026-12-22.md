@@ -19,10 +19,10 @@ The existing frontend `src/api/cognition.ts` is a legacy AI-PM project-cognition
 | Repository | Default branch | Latest observed commit | Current relevant state |
 |---|---|---|---|
 | `Idevance/ai-pm` | `master` | `82529535f1356e0e9e5e7954f738a1336a89ca5c` | Open PR #83 (Goal-chat Domain Context; stacked on PR #81), #82 and #81; these are Goal-chat work, not Cognition Explorer service APIs |
-| `Idevance/ai-pm-frontend` | `main` | `d3ae5f0aa620870b8f7ef3af49c? ` | Open PR #13 (Goal-chat Domain Object visualization MVP), #12 (Goal-chat S6 Draft), plus older HCI/retirement audit PRs; none implements Cognition Explorer |
+| `Idevance/ai-pm-frontend` | `main` | `d3ae5f0aa620870b8f7ef3af591ca1ddff8e45ff` | Open PR #13 (Goal-chat Domain Object visualization MVP), #12 (Goal-chat S6 Draft), plus older HCI/retirement audit PRs; none implements Cognition Explorer |
 | `Idevance/congition` | `main` | `3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` | No open PRs observed; workspace currently has one member crate, `crates/cognition-fs` |
 
-The frontend latest-commit value above is abbreviated for navigation only; exact observed SHA is `d3ae5f0aa620870b8f7ef3af49a86c7ef072279`? The repository search response exposed the short prefix `d3ae5f0aa620`; do not use an unverified reconstructed SHA as an implementation base. Re-fetch exact commit metadata before any future activation.
+Exact default-branch HEADs were subsequently verified through GitHub's branch-tip commit resources: `ai-pm-frontend/main@d3ae5f0aa620870b8f7ef3af591ca1ddff8e45ff`; `ai-pm/master@82529535f1356e0e9e5e7954f738a1336a89ca5c`; `congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`. These are audit snapshots only, not authorized implementation bases.
 
 ### Relevant open PRs inspected
 
