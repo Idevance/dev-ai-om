@@ -6,6 +6,7 @@
 - 上位基线：[HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（§7.2 Domain Context、§13 后端依赖边界）；[HCI-01 Goal-chat 独立领域模型 V0.1](HCI-01-Goal-chat-独立领域模型-V0.1.md)；[开发交付要求与验收标准 V1.0](HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md) §6
 - 实现仓库：`Idevance/ai-pm-frontend`
 - 文档性质：技术设计与前端契约；不定义数据库 schema、不改正式领域对象权威结构、不授权后端实现
+- 权威边界（Owner 明确，2026-12-22）：**ProjC 是领域对象的唯一权威来源/管理归属**；KB、PC 不与 ProjC 并列构成领域对象权威，不设计多权威源冲突检测或冲突解决流程。
 
 ## 1. 目标与范围
 
@@ -54,15 +55,15 @@
 对象身份使用稳定三元组，与任何渲染元素无关：
 
 ```ts
-export type AuthorityDomain = "KB" | "PC" | "PROJC" | (string & {});
+export type AuthorityDomain = "PROJC";
 export interface DomainObjectRef {
-  authority: AuthorityDomain;   // 权威领域（UI 规范 §7.2B：标明 KB/PC/ProjC 等）
+  authority: AuthorityDomain;   // 固定为 PROJC：领域对象由 ProjC 统一提供权威身份与管理
   objectType: string;           // 权威领域内的对象类型
   objectId: string;             // 权威领域内稳定 ID
 }
 ```
 
-- 规范字符串形如 `pc/requirement/<uuid>`（`refToString` / `refFromString` 由契约模块提供并负责规整）。
+- 规范字符串形如 `projc/requirement/<uuid>`（`refToString` / `refFromString` 由契约模块提供并负责规整）。
 - **SVG Element ID / Three.js Mesh ID 不得作为领域身份**：渲染器内部元素 ID 一律派生自节点序号（如 `dov-node-7`），并以 `Map<canonicalRef, elementId>` 维护反向映射；同一对象在不同 Renderer 中元素 ID 可以不同，领域身份不变。
 - 同一对象可被多个 Subject 引用；身份三元组本身不携带 Subject 信息。
 
@@ -107,7 +108,7 @@ export interface SubjectActivationSnapshot {
 
 ### 3.4 数据来源与现状缺口（重要披露）
 
-- 正式领域对象来自外部权威领域（KB/PC/ProjC 等），由后端提供引用、详情与刷新比较——**该数据契约尚未提供**（UI 规范 §13 已声明）；激活记录的持久化与 API 同样不存在（[DEV-TASK-118 §3](../开发/任务/DEV-TASK-118-HCI-01-Goal-chat-Domain-Object可视化技术预研与实现.md) 缺口①②）。未来后端契约要求见 §10。
+- 正式领域对象统一由 **ProjC 提供权威身份、对象数据与正式关系**，由后端提供引用、详情与刷新比较；KB、PC 不作为并列的领域对象权威来源，也不参与权威冲突裁决。具体数据契约仍以已批准的后端契约为准；激活记录的持久化与 API 缺口见 [DEV-TASK-118 §3](../开发/任务/DEV-TASK-118-HCI-01-Goal-chat-Domain-Object可视化技术预研与实现.md) 与 §10。
 - S6 候选分支中的 `WorkspaceView.cognition.objects[]` 是 LLM 维护的**工作认知展示形状**（UI 规范 §7.2A），不是本架构层①的数据来源；**禁止通过 cognition_digest 推断正式领域对象或其激活状态**。
 - MVP 处理：应用服务接口（§9.2）+ 夹具数据驱动 demo；权威数据缺失时按 §5 判定表降级为 Unknown / Unavailable，不伪造 Inactive（验收测试 7）。
 
@@ -146,7 +147,7 @@ export interface DomainObjectNodeVM {
   display: {
     title: string;
     typeLabel: string;
-    authorityLabel: string;      // 权威领域标签，如「产品认知（PC）」
+    authorityLabel: string;      // 固定表达 ProjC 权威归属（如「ProjC」），不显示多权威源分类
     lifecycleLabel: string | null;
   };
   availability: AvailabilityState;
@@ -194,7 +195,7 @@ export function buildGraphVM(input: {
 
 推导不变量：
 
-1. **单一数据来源**：nodes 只来自 `objects`（权威对象集合）；activations 只影响 activation 字段。
+1. **单一数据来源**：nodes 只来自 `objects`（ProjC 提供的权威对象集合）；activations 只影响 activation 字段。
 2. **Subject 绑定**：`activations.subjectId !== subjectId` 的快照不得参与推导（防御性丢弃并记 notice）。
 3. **无副作用**：任何 Subject 的推导/更新不得读写其他 Subject 的快照（验收测试 2/3 的结构性保证：跨 Subject 同步逻辑在模块内不存在）。
 4. **edges 去重与存在性过滤**：关系目标不在 objects 集合内时保留节点侧提示、不渲染悬空边（目标以 notice 列出），不伪造节点。
@@ -279,7 +280,7 @@ export interface DomainObjectVizRenderer {
 
 ### 7.1 SVG Renderer MVP 设计
 
-- **零新增运行时依赖**：不引入 d3/@svgdotjs/three；布局用确定性纯函数（MVP：按 authority+type 分组的网格布局，`computeLayout` 可整体替换），边为 `<path>`/`<line>`。
+- **零新增运行时依赖**：不引入 d3/@svgdotjs/three；布局用确定性纯函数（MVP：按 objectType 分组的网格布局，`computeLayout` 可整体替换），边为 `<path>`/`<line>`。
 - **Vue 集成**：`DomainObjectVizCanvas.vue` 包装 renderer 实例；props：`vm`、`selected`、`pendingRefs`；emits：`activate/deactivate/select/inspect`。pending 逻辑属调用方应用服务层，组件只呈现。
 - **测试与可达性钩子**：节点携带 `data-object-ref`（canonical ref 字符串）、`aria-pressed`（active）、`role="button"`、`tabindex`；文本不截断关键状态词（激活/等待/未知/不可用）。这些钩子同时是验收测试的选择器基础（不依赖像素断言）。
 - 与既有 `src/lib/viz/` 层的关系：ADR-VIZ-003（spec 零渲染器专属字段）的分层精神与本契约一致；但本 VM 是**领域语义契约**（激活/可用性等业务态），不是通用图 spec，不并入 `VizSpec` 通道，也不复用 G6（其状态机语义与「渲染器无业务状态」约束相抵触）。两套并存，未来是否收敛由独立决策另行评估。
@@ -302,7 +303,7 @@ SVG 与 Three.js 对同一 RenderModel 必须表达相同状态语义；语义�
 | unknown | 斜纹中性填充 | 中性 | 问号徽标 | 「未知」 |
 | unavailable | 中性灰半透明 | 中性 | 断链徽标 | 「不可用」 |
 
-- lifecycleStatus：节点角标文字透传权威 label（无 label 时显示 code；两者皆无则不显示角标）。
+- lifecycleStatus：节点角标文字透传 ProjC 权威 label（无 label 时显示 code；两者皆无则不显示角标）。
 - 颜色永远不是唯一提示：每个状态至少具备 徽标文字 / 轮廓形状 / aria 属性 之一以上的冗余通道。
 
 ## 9. 层④：Interaction 与应用服务缝隙
@@ -395,3 +396,5 @@ export interface DomainObjectAppService {
 - 2026-12-22 V0.1 勘误（随 D2 实现收敛，不改变产品语义）：①`DomainObjectData` 增加 `availability?: "available" | "unavailable"`（权威侧显式单对象可用性）；②节点 `activation` 呈现态并入 `"unknown"`（availability ≠ available 时不伪造激活态）；③`InteractionOverlay` 增加 `pending`（在途激活请求集合，瞬态）；④模块命名 `renderer-svg.ts` → `rendererSvg.ts`（仓库惯例）；⑤验收测试 6 标注 MVP 边界（完整刷新恢复随后端契约）。
 - 2026-12-22 V0.1 勘误⑥（PR #13 独立评审 R1–R5 收敛，Owner 确认随 PR 评审进行）：availability 与激活通道解耦（R3）——availability 只由对象数据通道 + 权威显式声明决定，激活通道缺陷仅使 activation=unknown（§5.3 判定表重排）；配套实现修复：请求代次守卫（R1）、在途操作按 (subjectId,ref) 隔离（R2）、SVG 根节点 role=group+名称/描述（R4）、ARIA 逐状态输出（R5）。§10 缺口登记 DEV-TASK-119 承接。
 - 2026-12-22 V0.1 勘误⑦（本仓库文档一致性勘误，对齐 ai-pm-frontend PR #13 HEAD `d40c3cd` P2 类型收敛）：§4.1 `AvailabilityState` 收敛为二值 `"available" | "unavailable"`——`unknown` 不属于对象可用性维度，激活通道缺陷不改变 availability（勘误⑥落实到类型层，注释载明六条语义规则）；`ActivationPresentationState` 并入 `"unknown"` 呈现态、节点 `activation` 字段不再叠加 `"unknown"` 并集（与前端实现逐字对齐）；§4.1 `degraded` 注释与 §4.2 不变量 5 改为纯通道完整性 + Subject 匹配表述（`available` 不再作为通道状态词使用）。仅文档修订，不改变产品语义与前端契约。
+
+- 2026-12-22 V0.1 勘误⑧（Owner 权威边界澄清）：领域对象统一以 ProjC 为唯一权威来源；`AuthorityDomain` 收敛为 `"PROJC"`，canonical ref 示例改为 `projc/...`；KB/PC 不再作为并列权威源或冲突参与方。布局分组不再按 authority 分类，节点主要表达对象类型、正式关系与 ProjC 归属。该勘误纠正此前将 KB/PC/ProjC 并列的模型表达，不新增后端能力或授权实现。
