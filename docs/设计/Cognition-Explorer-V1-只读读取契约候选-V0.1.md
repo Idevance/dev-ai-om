@@ -73,7 +73,7 @@ KB V1 已确认：唯一知识对象是 Document；Tags 由 KB LLM 管理；正�
 4. **Object detail**：读取技术对象详情、精确来源/修订和状态信息。
 5. **Git evidence/history**：读取服务提供的仓库、路径、commit 和其他精确实现证据引用。
 
-ProJc 端点、关系分类和状态呈现以 ProjC 新服务契约为准。旧 `projc.*` API/schema 和历史实现只作为审计证据，不自动成为新服务 API。
+ProjC 端点、关系分类和状态呈现以 ProjC 新服务契约为准。旧 `projc.*` API/schema 和历史实现只作为审计证据，不自动成为新服务 API。
 
 ### 3.4 Overview
 
@@ -167,7 +167,7 @@ AI-PM read composition / authorized client boundary (placement TBD)
 
 | 项目 | 状态 | 证据/限制 |
 |---|---|---|
-| Cognition Explorer Figma 四页 | **DESIGNED — Owner design acceptance pending** | `ai-pm` page `385:3689`；本次视觉验收为 ACCEPT WITH CONDITIONS |
+| Cognition Explorer Figma 四页 | **DESIGNED — Owner design acceptance pending** | `ai-pm` page `385:3689`；候选稿作者完成四页视觉自检；未发现 Owner 正式设计接受记录，本状态不代表 Owner 验收 |
 | `Idevance/congition` 服务仓库骨架 | **IMPLEMENTED — skeleton only** | main `3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` |
 | cognition-fs 文件操作适配器 | **IMPLEMENTED** | workspace Cargo manifest 仅有 `crates/cognition-fs`；`lib.rs` 提供文件系统工具；它不是领域服务 API |
 | KB 服务只读 API | **NOT ESTABLISHED** | KB 服务本体尚未实现；KB V1 领域设计已确认，API 细节开放 |
