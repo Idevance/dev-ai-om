@@ -1,7 +1,8 @@
 # HCI-01 Goal-chat 1.0 Alpha — Figma 前端实现准备 V0.2（组件划分 / 状态管理 / API 对接清单）
 
 - 日期：2026-12-22
-- 状态：**Draft — V0.2 技术修订候选；待独立复核与 Owner 审批；不构成实施授权**
+- 状态：**Draft — V0.2 技术修订候选（含 V0.2.1 复核修订）；待外部独立复核与 Owner 审批；不构成实施授权**
+- 复核修订：2026-12-22 自审发现并修正旧条款冲突、Subject select 竞态、Output 归属表述及 DEV-TASK-118 集成门禁；本自审不替代外部独立复核。
 - 触发来源：Owner 2026-12-22 指示「基于 HCI-01 Goal-chat Alpha 当前 Figma 设计，开展前端实现准备；先提交组件划分、状态管理设计和 API 对接清单；不擅自增加后端实体或 API」
 - 关联任务：[DEV-TASK-116 前端实现](../开发/任务/DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md)（本设计的消费方；其 R1–R4 门禁不变）、[DEV-TASK-117 Figma UI 设计](../开发/任务/DEV-TASK-117-HCI-01-Goal-chat-1.0-Alpha-Figma-UI设计.md)、[DEV-TASK-118 Domain Object 可视化](../开发/任务/DEV-TASK-118-HCI-01-Goal-chat-Domain-Object可视化技术预研与实现.md)、DEV-TASK-115（后端，PR #81/#82）
 - 设计输入（Figma）：文件 `DODJMSLTQG1fCTOvA0K4jN`（"Idevance — HCI-01 Goal-chat Alpha"），画板 `2:2` Goal-chat / Main Workspace、`2:126` Overlay / Subject created — ask to switch、`2:136` Goal-chat / Child B Active（2026-12-22 经 Figma API 全量抓取）
@@ -57,7 +58,7 @@
 
 | ID | 差异 | 处置立场（实现准备） |
 |---|---|---|
-| DIF-01 | **Workspace 页签集合**：Figma 为 Overview / Subjects / Outputs / Goal 四页签；UI 交互规范 V1.0 §2.2 为 Overview / Domain Context / Outputs 三页签，Goal 信息按 §4 收缩到 Goal Header | 组件设计按「页签容器可配置 + 内容卡片独立」处理：Figma 四卡片（Goal 摘要、Subjects 树、Domain Object 预览、Outputs）全部作为 Overview 聚合视图的组成（Figma 现状即如此）；规范的 Domain Context 页签作为独立挂载点保留；「Subjects / Goal」是否保留为独立聚焦页签，待 Owner 裁决后冻结页签集合（§9 OD-01） |
+| DIF-01 | **Workspace 页签集合**：Figma 四页签表达与 Owner-confirmed UI 交互规范 V1.0 §2.2 不一致 | 以规范为准：仅 Overview / Domain Context / Outputs 三页签；Subjects 树归入 Overview；Goal 置于 Goal Header。此项已由 Owner-confirmed V1.0 定义，不再作为待裁决事项；Figma 画板后续按 DEV-TASK-117 修正。 |
 | DIF-02 | **Domain Object 卡位置**：Figma 将「Domain Object 概念预览」卡置于 Overview；规范 §7.2B 将相关领域对象置于 Domain Context 页签 | 同一卡片组件两处可挂载：Overview 挂概念预览（当前后端契约缺口下的唯一合法形态），Domain Context 挂正式对象列表/详情（待 GAP-API-02 契约就绪）；不因位置差异产生两套组件 |
 | DIF-03 | **Goal 呈现**：Figma 画板未呈现独立 Goal Header 与「返回 Root」入口；规范 §4 要求 Goal 收缩到顶部 Header + 返回 Goal 主讨论上下文 | 实现需补 Goal Header 交互（返回 Root = 切换回 Root Subject 上下文的入口，走统一切换流程）；Figma 后续画板应补该状态（转 DEV-TASK-117 设计评审，§9 OD-03） |
 
@@ -91,9 +92,9 @@ GoalChatWorkbenchView（整改：由 812 行单体拆分为编排容器 + 下列
 │  ├─ WorkspaceTabs（页签容器；集合见 DIF-01）
 │  │   ├─ GoalSummaryCard（2:68–2:71：Goal 标题 + 状态 + 「Subject 切换不会改变 Goal」说明行）
 │  │   ├─ SubjectTreeCard（2:72–2:96）
-│  │   │   ├─ 概要行「{n} 个 Root · {m} 个 Child 正在探索」（2:74）
+│  │   │   ├─ 概要行「{n} 个 Root · {m} 个派生 Subject」（2:74）
 │  │   │   ├─ SubjectTreeNode（递归组件，多层派生；连接线/缩进导轨 2:75/2:81/2:88）
-│  │   │   │   └─ 徽标：ROOT / ACTIVE / EXPLORING（语义见 §5.2）
+│  │   │   │   └─ 徽标：ROOT / ACTIVE；非当前节点不使用 EXPLORING（语义见 §5.2）
 │  │   │   └─ CreateChildButton「＋ 从当前 Subject 派生新方案」（2:95/2:96）
 │  │   ├─ DomainObjectPreviewCard（2:97–2:111）
 │  │   │   ├─ ConceptPreviewBadge「概念预览」（2:99/2:100；持久性要求，见 §5.2）
@@ -118,26 +119,26 @@ GoalChatWorkbenchView（整改：由 812 行单体拆分为编排容器 + 下列
 
 - **SubjectTreeNode（递归）**：数据来自 `GET subjects`（扁平列表）按 `parent_subject_id` 在客户端组树——组树是**纯展示推导**，只表达派生关系（ParentSubjectId），不承担任何消息可见性判定（可见性由服务端强制，边界 1）。多层派生 = 节点递归 + 每层缩进导轨与连接线（Figma guide 形式）；深度无上限，≥3 层时保持同一视觉规则不换方案。点击节点 = 发起切换意图（§6.3 F-A），不直接改本地状态。
 - **徽标语义表（不引入新领域状态）**：
-  | Figma 徽标 | 数据来源 | 语义 |
+  | Figma 徽标/状态 | 数据来源 | 语义 |
   |---|---|---|
   | ROOT | `parent_subject_id === null` | 根节点呈现标记 |
-  | ACTIVE | `subject.id === goalChat.current_subject_id` | **当前上下文 Subject**（明确激活态，需求 3） |
-  | EXPLORING | 非 current 的呈现文案 | 「正在探索/尚未切换」的呈现标签 |
-  | （透传） | `subject.status`（`active\|inactive`） | Subject 自身 Active/Inactive 与「当前」是不同概念（UI 规范 §6.4）；如后端返回则仅透传展示，不得与 ACTIVE 徽标混用 |
-- **DomainObjectPreviewCard**：消费 DEV-TASK-118 契约的 `RenderModel`（`viewmodel.ts` 纯函数产出）；「概念预览」徽标与「非真实 API 数据」说明行是**持久性要求**——在后端引用/详情/激活契约（GAP-API-02/03）定案并接通前不得移除；数据源为 `FixtureDomainObjectAppService`（D2 已交付），激活意图（Activate/Deactivate）在契约未接通时呈现「未接通」明确失败，不伪造成功（可视化契约 §9.2）。禁止把 `workspace.cognition`（cognition_digest）渲染为正式 Domain Object（需求 8；UI 规范 §13）。
+  | ACTIVE | `subject.id === goalChat.current_subject_id` | **当前上下文 Subject**；仅为 UI 呈现标签，不对应领域状态 |
+  | 非当前节点 | `subject.id !== goalChat.current_subject_id` | 不显示徽标，或使用中性“非当前”辅助文案；不得使用 EXPLORING |
+  | Subject 状态 | `subject.status`（`active\|inactive`） | Subject 自身 Active/Inactive 是独立领域属性；若 API 返回，单独呈现，不得与当前上下文标签混用 |
+- **DomainObjectPreviewCard（目标组件，不代表当前可集成）**：目标 View Model 可参考 DEV-TASK-118 D1 契约；D2 SVG Renderer/fixture 目前属于独立 MVP 与 demo，不得因本准备文档直接嵌入正式 Workspace。只有 DEV-TASK-118 D2 完成独立评审、Owner 验收，并另行明确授权 Workspace 集成后，才可复用其 `RenderModel`/Renderer。当前真实 Workspace 的 Domain Context 按 GAP-API-02/03/04 呈现空态/Unavailable/尚未接通；不得以 fixture 冒充正式对象或真实激活状态。禁止把 `workspace.cognition`（cognition_digest）渲染为正式 Domain Object（需求 8；UI 规范 §13）。
 - **SubjectCreatedDialog**：纯呈现 + 两个意图事件；可见性由状态层 `pendingSwitchTargetId` 驱动（§6.3 F-B）；两按钮分别派发「切换」与「关闭」意图；无第三种隐式行为（无自动切换、无超时自动决策）。
 - **MessageComposer**：ContextChip 标题恒等于当前 Subject 标题（需求 5 的「发送到」语义）；发送绑定 `current_subject_id`（后端亦强制：非 current Subject 提交被拒，S0 §3.4）；`sending`、终态、活跃执行 409 三类禁用/反馈态见 §6。
 - **GoalSummaryCard**：只消费 Goals 数据（list/confirm 后刷新）；「Subject 切换不会改变 Goal」说明行持久呈现（需求 6 的用户可观察表达）。
-- **OutputsCard**：只消费 workspace.outputs（当前 Subject 自身 retained Outputs，AC-35/后端 WorkspaceView 语义）；「隔离说明行」持久呈现（需求 7）；Output 详情走独立路由（TB-015，PR #12 已有 `GoalChatOutputDetailView`）。
+- **OutputsCard**：只消费当前 Subject Workspace 返回的 retained Outputs；Output 的 Owner 是 Goal-chat，`source_subject_id` 记录来源/形成上下文而非 Subject 所有权。Workspace 可按当前 Subject 的来源维度筛选呈现，但 UI 不得表述为“Subject 拥有 Output”。「不自动复制、不自动转移」说明行持久呈现；Output 详情走独立路由（TB-015，PR #12 已有 `GoalChatOutputDetailView`）。
 
 ### 5.3 既有资产与整改基线
 
 - 以 PR #12 分支为整改基线（DEV-TASK-116 D-1 建议；R1 结论可推翻）：`src/api/goalchat.ts` 22 个函数与实测路由面一致（§7.1），保留；`GoalChatWorkbenchView.vue`（812 行单体、局部 ref、2.5s 轮询、前端推断执行状态）按本文 §5.1/§6 拆分整改；`fix/ai-interaction-findings` 仅为参考资料（D-3）。
-- 复用 DEV-TASK-118 D2（PR #13 Draft @ `3aaa919`）：`src/lib/domain-object-viz/{types,viewmodel,layout,rendererSvg,service,fixtures}.ts` + `DomainObjectVizCanvas.vue`；其独立 demo 路由保留，正式 Workspace 集成以本卡为挂载点（可视化契约 §13 的「正式集成待产品验收」边界不变——本卡在 Overview 的形态即「概念预览」）。
+- DEV-TASK-118 D2（PR #13 Draft @ `3aaa919`）交付的 `src/lib/domain-object-viz/*` 与 `DomainObjectVizCanvas.vue` 目前仅属于独立 MVP/demo；DEV-TASK-118 明确排除 Workspace 正式集成，且 PR #13 仍 Open/Draft、未合并、未 Owner 验收。此处仅登记未来可评估复用的资产，不构成集成许可；正式 Workspace 集成须待 D2 独立评审与 Owner 验收后另行授权。
 
 ### 5.4 视觉令牌与 i18n
 
-- 颜色一律走 prism tokens（TB-010；`check:prism-tokens` 门禁；禁裸 hex）。Figma 色值 → 语义映射：`#3363E8` 主色（主按钮/当前徽标/页签下划线）、`#1C2638` 主文字、`#6B788C` 次要文字、`#E0E5ED` 边框/分隔线、`#F6F8FC` 画布底、`#FFFFFF` 卡面、`#FBFCFE` 次级卡面、`#E8F0FF` 蓝底（当前/主徽标底）、`#E3F5F0`+`#148F7D` 激活绿（ACTIVE/CREATED）、`#F0EBFC`+`#6E52C7` 紫（EXPLORING/方向 B）、`#FFF5E0`+`#BF731A` 预览橙（概念预览）、`#E8EDF5` 灰底（Parent/ROOT 徽标）。具体 token 名以仓库 prism 清单为准，本文只锁定语义映射。
+- 颜色一律走 prism tokens（TB-010；`check:prism-tokens` 门禁；禁裸 hex）。Figma 色值 → 语义映射：`#3363E8` 主色（主按钮/当前徽标/页签下划线）、`#1C2638` 主文字、`#6B788C` 次要文字、`#E0E5ED` 边框/分隔线、`#F6F8FC` 画布底、`#FFFFFF` 卡面、`#FBFCFE` 次级卡面、`#E8F0FF` 蓝底（当前/主徽标底）、`#E3F5F0`+`#148F7D` 激活绿（ACTIVE/CREATED）、`#F0EBFC`+`#6E52C7` 紫（仅作方向 B 的视觉区分，不表达 Subject 正在探索或非当前状态）、`#FFF5E0`+`#BF731A` 预览橙（概念预览）、`#E8EDF5` 灰底（Parent/ROOT 徽标）。具体 token 名以仓库 prism 清单为准，本文只锁定语义映射。
 - i18n：`goalchat` 命名空间 zh-CN/en 双语补齐（PR #12 已有骨架）；文案不得暴露 Execution、CUT、fingerprint、Context Manifest 等实现术语（V1.0 §5.1）。
 
 ## 6. 状态管理设计（交付物 2）
@@ -161,20 +162,14 @@ DEV-TASK-116 D-4 是能力要求（共享一致 / 生命周期清晰 / 终态受
 
 **F-A Subject 切换（需求 3/5；补遗 §2.1 五项统一刷新；IA-01…IA-05 前端可观察面）**
 
+本节仅给出流程入口；切换一致性、并发与恢复的规范性契约以 §10.1 为准。不得按旧版“select 成功后逐组 GET、失败一律保留旧上下文”的简化流程实现。
+
 1. 入口：树节点点击 / Goal Header 返回 Root / 弹层「切换到新方案」。
-2. `switchingSubjectId = X`（树节点禁重复点击、composer 冻结发送）。
-3. `POST …/subjects/{X}/select` 成功 → **一次统一刷新**：`GET goal-chats/{id}`（新 `current_subject_id`）+ `GET subjects/{X}/messages`（新可见集）+ `GET subjects/{X}/workspace`（新 Outputs/cognition/goal 区）——五项呈现映射：
-
-   | 补遗五项 | 数据源 |
-   |---|---|
-   | CurrentSubjectId | `goalChat.current_subject_id` |
-   | Workspace 当前 Subject | WorkspaceHeader 徽标 + 三 Tab 全量重挂 |
-   | 可见消息集合 | `subjects/{X}/messages` 响应整体替换 |
-   | cognition_digest | `workspace.cognition` |
-   | Outputs | `workspace.outputs` |
-
-4. 可视化域以新 `subjectId` 重建 VM（复用 D2 契约 §6 流程），选择/悬停 overlay 清空。
-5. 失败：保持原 Subject 全部呈现不变 + 明确错误反馈（HCI-22）；`switchingSubjectId` 复位。
+2. 所有切换请求由单一协调器串行调度；同一 Goal-chat 同时最多一个 `select` 请求在途。用户在途期间再次选择目标时，只更新 `desiredSubjectId`，不得并发发送第二个 `select`。
+3. 当前请求完成后，协调器读取服务端权威 `current_subject_id`；若与最新 `desiredSubjectId` 不同，再发起下一次 select。旧请求响应即使 generation 过期，也必须完成服务端状态协调，不得仅丢弃响应后继续提交新快照。
+4. 每次选择成功后按 §10.1 暂存并验证目标 Subject 的消息、Workspace 与导航数据；仅一次原子 commit。
+5. Subject-scoped mutation 必须捕获调用时的 SubjectId；切换期间冻结新 mutation，并等待/隔离已发出的 mutation 响应，不得将旧 Subject 的迟到结果写入新 Subject 的当前视图。
+6. 可视化域只有在 DEV-TASK-118 集成门禁通过后才可按新 Subject 重建；未获授权前保持独立 demo，不接入正式 Workspace。
 
 **F-B 创建 Child（需求 4/5；AC-UI-05/06）**
 
@@ -210,7 +205,7 @@ DEV-TASK-116 D-4 是能力要求（共享一致 / 生命周期清晰 / 终态受
 
 ### 6.6 可测试性锚点（供 R2 vitest 断言）
 
-`subjects[] → 树`组树纯函数；五项统一刷新的 store 集成断言（IA-01…IA-05 前端可观察面：切换后五处呈现同步变化）；`pendingSwitchTargetId` 弹层状态机（创建后不自动切换、拒绝保持）；409 不覆盖 draft；终态守卫 getter；徽标推导（ROOT/ACTIVE/EXPLORING 互斥规则）。IA 场景的最终通过证据仍以 API/数据库/集成测试为准（补遗 §5.2），前端组件证据只标注自身类别。
+`subjects[] → 树`组树纯函数；五项统一刷新的 store 集成断言（IA-01…IA-05 前端可观察面：切换后五处呈现同步变化）；`pendingSwitchTargetId` 弹层状态机（创建后不自动切换、拒绝保持）；409 不覆盖 draft；终态守卫 getter；徽标推导（ROOT/ACTIVE；非当前节点不使用 EXPLORING）。IA 场景的最终通过证据仍以 API/数据库/集成测试为准（补遗 §5.2），前端组件证据只标注自身类别。
 
 ## 7. API 对接清单（交付物 3）
 
@@ -255,9 +250,9 @@ DEV-TASK-116 D-4 是能力要求（共享一致 / 生命周期清晰 / 终态受
 | ID | 缺口 | 对前端的影响 | 处置 |
 |---|---|---|---|
 | GAP-API-01 | `GET /goal-chats/{id}/executions/{eid}` 在 S0 候选（§2）中存在，实测路由面**未实现** | 刷新/重进后无法重查在途 execution；执行中呈现只能依赖提交响应 + 消息轮询（§6.5），状态不明用「等待回复」 | 不阻塞 R1/R2；如需补路由，属后端独立任务（Owner 决策，§9 OD-02） |
-| GAP-API-02 | 正式 Domain Object 引用/详情/刷新比较契约缺失（UI 规范 §13 已声明；无对应端点） | Domain Object 只能以「概念预览」形态呈现（需求 8）；Domain Context 正式区为未接通空态 | 待后端契约任务定案（DEV-TASK-118 §10 一并设计）；前端保持徽标与说明行 |
-| GAP-API-03 | Domain Object 激活记录持久化/API 缺失（可视化契约 §10 缺口①②） | 激活态展示走 `FixtureDomainObjectAppService` 夹具（需求 9 的「模拟数据明确标记」）；activate/deactivate 返回明确「未接通」失败 | 同上；本准备不冻结线协议 |
-| GAP-API-04 | cognition_digest 的「刷新比较」无 API（UI 规范 §7.2C；实测 workspace 仅返回 cognition 字段） | 「刷新工作认知」不提供伪造的比较结果；仅展示 workspace.cognition 现值 + 未接通说明 | 后端契约任务（与 GAP-API-02 同批）；前端不得解析 cognition_digest 猜测对象关系 |
+| GAP-API-02 | 正式 Domain Object 引用/详情/刷新比较契约缺失（UI 规范 §13 已声明；无对应端点） | Domain Context 正式区为未接通/Unavailable 空态；不得以 D2 fixture 冒充正式数据 | DEV-TASK-119 D1 仅为 Draft 设计；等待 D2 实际实现、验证与 Owner 验收；前端保持明确未接通态 |
+| GAP-API-03 | Domain Object 激活记录持久化/API 缺失（可视化契约 §10 缺口①②） | 正式 Workspace 不呈现模拟激活态；activate/deactivate 明确显示「尚未接通」 | DEV-TASK-119 D1 提出设计，D2 尚无可验证实现证据；不得把 DEV-TASK-118 D2 fixture 作为后端能力 |
+| GAP-API-04 | cognition_digest 的「刷新比较」无 API（UI 规范 §7.2C；实测 workspace 仅返回 cognition 字段） | 「刷新工作认知」不提供伪造的比较结果；仅展示 workspace.cognition 现值 + 未接通说明 | DEV-TASK-119 D1 已设计刷新契约但仍为 Draft；D2 实现/验证/Owner 验收前不得接入；前端不得解析 cognition_digest 猜测对象关系 |
 
 ### 7.5 联调环境事实（沿用 DEV-TASK-116 §7）
 
@@ -273,7 +268,7 @@ vite dev :8848（`/api` → `PM_API_URL`）；联调环境需开启 Worker 激�
 | 4 | 创建 Child 成功后展示切换确认、不得自动切换 | §6.3 F-B：fork 成功 → `pendingSwitchTargetId` 弹层（Figma 2:126）；无自动切换路径 | UI 规范 §5.4；AC-UI-06 |
 | 5 | 用户选择切换才调 select_subject；拒绝保持当前 | F-B 步骤 3 + F-A：切换按钮 → `POST …/select`；「留在当前方案」仅关弹层 | 需求原文；S0 §2（select 路由实测存在） |
 | 6 | Goal 状态与 Subject 切换相互独立 | §6.3 F-D：切换流程零 goals 写入；GoalSummaryCard 独立数据通道 + 说明行 | V1.0 §3.3；UI 规范 §10 |
-| 7 | Outputs 按 Subject 隔离，不自动复制/同步/合并 | §5.2 OutputsCard 只消费当前 Subject `workspace.outputs`；隔离说明行持久呈现；无任何跨 Subject 复制路径 | V1.0 §3.6；补遗 §2.4；AC-35（WorkspaceView 注释） |
+| 7 | Outputs 按来源 Subject 的 Workspace 维度呈现，不自动复制/同步/合并 | §5.2 OutputsCard 消费当前 Subject Workspace 中的 retained Outputs；Output Owner 仍是 Goal-chat，source_subject_id 是 provenance，不是 Subject 所有权 | V1.0 §3.6；Output 归属与生命周期补遗 §1–§5；补遗 §2.4；AC-35 |
 | 8 | Domain Object 仅明确标注的概念预览；不得把 cognition digest 伪装成正式对象 | §5.2 DomainObjectPreviewCard：概念预览徽标 + 「非真实 API 数据」说明持久化；`workspace.cognition` 仅按工作认知呈现 | UI 规范 §7.2/§13；可视化契约 §3.4 |
 | 9 | 激活状态展示先用 SVG；正式 API 未就绪前用模拟数据并明确标记 | 复用 DEV-TASK-118 D2 SVG Renderer + 夹具服务；GAP-API-03 登记；激活意图未接通时明确失败 | 可视化契约 §7/§9.2/§10；DEV-TASK-118 |
 
@@ -281,7 +276,7 @@ vite dev :8848（`/api` → `PM_API_URL`）；联调环境需开启 Worker 激�
 
 | # | 事项 | 本文立场 | 何时需要裁决 |
 |---|---|---|---|
-| OD-01 | Workspace 页签集合冻结（DIF-01/03：规范三页签 + Figma「Subjects/Goal」独立页签去留） | 建议以规范三页签为语义基线、Figma 四卡片为 Overview 组成；独立页签作可选聚焦视图 | DEV-TASK-116 R2 实施派发前（与 DEV-TASK-117 设计评审结论一并定） |
+| OD-01 | Workspace 页签集合 | **已由 Owner-confirmed UI 交互规范 V1.0 §2.2 确定为 Overview / Domain Context / Outputs；Subjects 树在 Overview，Goal 在 Header。不是待 Owner 裁决事项。** | 不再作为开放决策；Figma 原型修正仍由 DEV-TASK-117 处理 |
 | OD-02 | GAP-API-01（execution 查询路由缺失）是否立项后端补路由 | 不阻塞 R1/R2；前端已有兜底（中性文案 + 轮询） | R3 真实后端联调前 |
 | OD-03 | Figma 原型不一致项（FIG-01…04，§4.2）与 Goal Header 画板补缺（DIF-03）转 DEV-TASK-117 评审 | 设计侧修正，不影响实现准备 | DEV-TASK-117 设计评审时 |
 
@@ -304,31 +299,33 @@ vite dev :8848（`/api` → `PM_API_URL`）；联调环境需开启 Worker 激�
 
 ### 10.1 Subject 切换：服务端选择与前端呈现提交分离（P0）
 
-V0.1 §6.3 F-A 的“失败时保持原 Subject 全部呈现不变”仅适用于服务端 select 尚未成功的情况。服务端 select 成功后，不得仅回滚前端 currentSubjectId 并假定服务端也回滚。
+V0.1 §6.3 F-A 的旧流程不足以处理并发 select、网络超时和服务端已提交但响应丢失。`requestGeneration` 只能阻止过期响应覆盖前端，**不能撤销或阻止旧请求在服务端改变 `current_subject_id`**。本次核对的 ai-pm S1 `select_subject` 实现通过 GoalChat 行锁串行化数据库更新，但接口没有 expected-revision/CAS 参数；行锁不保证多个并发请求按用户意图顺序完成。
 
 **状态模型**
-- `committedContext`：当前完整呈现快照，包含 CurrentSubjectId、Workspace、可见消息集合、cognition_digest、Outputs，以及用于标识该快照的 SubjectId。
+- `committedContext`：最近一次完整且与服务端权威选择一致的呈现快照，包含 CurrentSubjectId、Workspace、可见消息集合、cognition_digest、Outputs 和 SubjectId。
 - `stagedContext`：目标 Subject 的待验证数据，未完成前不得部分写入 `committedContext`。
-- `requestGeneration`：每次切换递增的单调代次；所有异步响应在提交前校验 generation 和目标 SubjectId。
-- `serverSelectionState`：至少区分 `not_requested`、`select_succeeded`、`select_failed`、`reconciling`，仅为客户端请求协调状态，不是 Subject 领域状态。
+- `requestGeneration`：每次用户选择意图递增；仅用于隔离前端异步读取/呈现响应，不承担服务端写入排序。
+- `desiredSubjectId`：用户最新选择意图；同一 Goal-chat 只允许一个 select 请求在途，后续选择只更新该目标队列。
+- `serverSelectionState`：至少区分 `idle`、`select_pending`、`select_confirmed`、`select_rejected`、`outcome_unknown`、`reconciling`、`blocked`；均为客户端协调状态，不是 Subject 领域状态。
 
 **强制流程**
-1. 保存当前 `committedContext` 快照；递增 generation；冻结会改变 Subject 上下文的写操作，并显示切换反馈。
-2. 调用服务端 `POST …/subjects/{target}/select`。在其成功前，不得把目标 Subject 写入当前呈现快照。
-3. select 成功后，并行读取目标 Subject 所需的 GoalChat 当前选择、Subjects 导航数据、目标 Subject 可见消息、Workspace（含 cognition 与 Outputs）及其他规范要求的数据。
-4. 所有必需响应均成功、身份一致且通过校验后，执行一次原子 commit：整体替换 CurrentSubjectId、Workspace、可见消息集、cognition_digest、Outputs 和关联的视图模型。禁止逐字段提前更新。
-5. 任一响应返回时，若 generation 已过期或目标 SubjectId 不再匹配，丢弃该响应，不得覆盖较新的上下文。
-6. 若 select 失败：保留原 committedContext，解除冻结并报告错误。
-7. 若 select 已成功但数据加载/校验失败：不得谎称服务端仍选择旧 Subject。保持旧快照作为明确标注的 stale/last-known-good 只读呈现，阻止发送及其他依赖当前 Subject 的写操作；进入 `reconciling`，重新读取服务端权威 CurrentSubjectId 并加载其完整上下文。协调成功后一次性 commit；协调失败则保持阻断状态并提供重试，不允许旧快照继续作为可写当前上下文。
+1. 保存 `committedContext`；递增 generation，设置 `desiredSubjectId`；冻结新的 Subject-scoped mutation。冻结范围至少包括消息发送、派生/创建 Child、Output 创建/保留/引用/采纳、Domain Object 激活/停用、工作认知刷新，以及任何依赖当前 Subject 作为隐式目标的写操作。
+2. 已发出的 Subject-scoped mutation 必须携带调用时捕获的 SubjectId；协调器不得把迟到响应写入新 Subject 的当前视图。若其副作用会影响本次切换所依赖的数据，应等待其结束后再执行 select，或先完成服务端刷新/重新读取；不得假设取消前端请求即可撤销服务端副作用。Goal-chat 级 Goal 操作不因 Subject 切换自动改变归属，但不得从 stale Subject 快照推导其目标。
+3. 同一 Goal-chat 同时最多一个 `POST …/subjects/{target}/select` 在途。用户快速执行 A→B→C 时，B 请求完成前不得并发发送 C；只记录最新 `desiredSubjectId=C`。当前 select 结束后，重新 GET GoalChat 权威 `current_subject_id`：若与最新 desired 不同，再串行发起下一次 select。不得只因 B 的 generation 过期就丢弃其服务端结果而不协调。
+4. select 明确成功后，使用响应中的 GoalChat 标识/修订信息（若提供）并重新 GET GoalChat，确认服务端 `current_subject_id` 仍等于目标；再并行读取 Subjects 导航数据、目标 Subject 可见消息与 Workspace。消息响应的 `subject_id` 必须匹配目标；Workspace 以本次请求 URL 中的目标 SubjectId 绑定，若响应提供 subject_id 则必须一致。所有必需响应通过身份/代次校验后，执行一次原子 commit：整体替换 CurrentSubjectId、Workspace、可见消息集、cognition_digest、Outputs、Subjects 导航树和关联视图模型。
+5. 任一响应返回时，若 generation 已过期或目标不再等于最新 desired，禁止提交该 stagedContext；继续协调服务端当前选择。过期响应不得覆盖新快照，但其对应 select 的服务端结果仍须被纳入权威状态协调。
+6. 若 select 返回明确拒绝，先读取服务端权威 CurrentSubjectId；只有确认其仍与旧 `committedContext` 一致时，才可解除冻结并继续使用旧快照。若网络中断、超时或响应解析失败，结果属于 `outcome_unknown`，必须先 reconcile，不能直接假定 select 失败。
+7. 若 select 已成功但任一数据加载/身份校验失败，或 reconcile 显示服务端已选择其他 Subject：旧快照只能作为明确标注的 stale/last-known-good 只读内容；阻止所有 Subject-scoped 写操作，进入 `reconciling`。重新读取权威 CurrentSubjectId 并加载其完整上下文；协调成功后一次性 commit。协调失败则进入 `blocked`，持续阻断并提供重试；不得把旧快照继续呈现为可写的当前上下文。
+8. 每次原子 commit 前最后一次校验服务端 current_subject_id 与 staged SubjectId 一致。若发现多客户端/多标签页并发选择，前端单飞队列只能保证本 store 内排序；跨客户端的最终并发语义仍需后端提供 CAS/expected revision 或等效线性化契约。当前没有该接口证据时，不得宣称已解决跨客户端并发；将其列为 R1 核查项，不擅自新增 API。
 
 **五项一致性断言**
-- CurrentSubjectId 与 Workspace.subject_id 一致；
-- 消息响应的 subject_id 与当前提交 Subject 一致；
-- cognition_digest 来自该 Subject 的 Workspace；
-- Outputs 来自该 Subject 的 Workspace；
-- 五项在一次 commit 中切换，不允许混合代际。
+- `goalChat.current_subject_id` 是 CurrentSubjectId 的服务端权威值；
+- Workspace 请求必须使用同一目标 SubjectId，不能沿用旧缓存；
+- 消息响应的 `subject_id` 与本次提交 Subject 一致；
+- cognition_digest 与 Outputs 来自同一目标 Subject 的 Workspace/权威读取；
+- 五项与 Subjects 导航树在一次 commit 中切换，不允许混合代际。
 
-验收至少覆盖：旧请求迟到、新请求先完成、select 成功后某个并行请求失败、连续快速切换 A→B→C、刷新期间用户触发派生/发送、服务端选择与前端加载状态短暂不一致。测试必须证明旧 generation 无法覆盖新 generation。
+验收至少覆盖：同一客户端 A→B→C 的串行选择、旧读取迟到、select 成功后并行 GET 失败、select 超时但服务端实际成功、明确拒绝后 CurrentSubjectId 未变、另一标签页并发 select、切换期间派生/发送/Output mutation、旧 Subject mutation 迟到响应。测试必须区分前端 generation 保护与服务端选择顺序保证。
 
 ### 10.2 Child 创建后的选择行为
 
@@ -347,15 +344,15 @@ GoalChat 创建与 Child 派生仍是不同语义，二者不得共用隐式切�
 必须严格区分以下动作：
 - **Discovery**：发现/列出候选 Output，不建立关系；
 - **Reference**：在当前 Subject 中建立指向其他 Subject Output 的引用关系；
-- **Retain**：用户明确要求将 Output 保留到其所属 Subject 的 retained Outputs；
-- **Adopt**：用户明确采纳一个 Output，并按经批准的后端契约记录目标归属/采纳关系。
+- **Retain**：用户明确要求将 Output 标记为 retained。Output 的 Owner 是 Goal-chat；`source_subject_id` 只记录形成来源。当前 Workspace 可以按来源 Subject 展示 retained Outputs，但这不构成 Subject 所有权或转移。
+- **Adopt**：用户明确采纳一个 Output，并按经批准的契约记录用户采纳意图及发生采纳的讨论上下文；不得转移 Output 的 Goal-chat Owner、改变来源或复制正文。
 
 这些动作互不蕴含。Discovery ≠ Reference；Reference ≠ Retain；Retain ≠ Adopt。前端不得以本地标记或按钮成功态模拟未实现的服务端能力。当前基线中 Reference / Adopt 的完整跨 Subject API 尚未得到实现证据；Retain 虽有既有接口，仍须满足 DEV-TASK-116/集成补遗要求的 API 响应、持久化记录和可重复集成测试证据。能力未就绪时应禁用或明确显示“尚未接通”，不得静默降级为另一动作。
 
 **来源追溯硬约束**
 - 创建 Output 时，唯一允许的来源输入是该 Output Draft 自身携带的 `source_message_ids`。
 - 不得从当前消息列表重新选择最近 N 条消息，不得按当前 Subject 消息顺序推断来源，不得在切换后用新 Subject 的消息替代草稿来源。
-- Draft 创建后来源 ID 集合应与草稿绑定；提交时校验来源消息仍属于合法 lineage/权限范围。服务端拒绝时明确反馈，不得静默删改来源。
+- Draft 创建后来源 ID 集合应与草稿绑定；提交时必须将该 Draft 自身的 `source_message_ids` 原样交给服务端校验。当前 ai-pm S1 实现的 `create_output_tx` 会校验每条来源消息属于同一 Goal-chat 且在 `source_subject_id` 的可见 lineage 内；前端不得绕过该校验或静默删改来源。
 - 多个 Draft 并存时，每个 Output 必须使用自身来源集合，禁止共享一个“最近消息”缓存。
 
 验收覆盖：Draft A/B 的来源集合不同、创建 Draft 后追加新消息、切换 Subject 后提交旧 Draft、来源消息不在可见 lineage、Reference/Retain/Adopt API 不可用时的 UI 行为。
@@ -384,7 +381,7 @@ Subjects 树是 Overview 的组成部分，不设独立 Subjects 页签；Goal �
 
 ### 10.7 Domain Context 与 DEV-TASK-119 依赖状态刷新
 
-V0.1 §2 的旧基线引用 `ai-pm@8c22f543` 是历史实测快照，不代表最新实现状态。当前治理仓库 main 已包含《HCI-01 Goal-chat Domain Context 数据契约与工作认知刷新 V0.1》（DEV-TASK-119 D1，Draft）。该文档提出 DomainObjectResolver、显式激活记录、cognition_digest v2、refresh/CAS 和 migration 0078 等设计。
+V0.1 §2 的旧基线引用 `ai-pm@8c22f543` 是历史实测快照，不代表最新实现状态。当前治理仓库 main 中存在《HCI-01 Goal-chat Domain Context 数据契约与工作认知刷新 V0.1》（DEV-TASK-119 D1，blob `1b68d59e32028a4ebbd6d1d934526ea1a9d456ad`），状态明确为 **DRAFT / 待 Owner 评审**。该文档提出 DomainObjectResolver、显式激活记录、cognition_digest v2、refresh/CAS 和 migration 0078 等设计；它们目前只属于 DESIGNED，不是已实现事实。
 
 前端对接必须区分：
 - **DESIGNED**：DEV-TASK-119 D1 文档中已定义；
@@ -392,7 +389,7 @@ V0.1 §2 的旧基线引用 `ai-pm@8c22f543` 是历史实测快照，不代表�
 - **VALIDATED**：精确 HEAD 的自动化测试、CI、API 响应与数据库持久化证据通过；
 - **ACCEPTED**：Owner 对相应交付物明确验收。
 
-不得把 D1 设计文档、PR 描述或路由草案当作 IMPLEMENTED/VALIDATED。当前 Domain Context 的正式对象、激活和认知刷新 API 仍须在 DEV-TASK-119 D2 实际分支/PR 上按精确 HEAD 复核后才能接入。前端对未实现能力使用空态、Unavailable 或“尚未接通”表达，不能生成模拟的权威对象、版本、激活状态或刷新成功反馈。
+不得把 D1 设计文档、PR 描述或路由草案当作 IMPLEMENTED/VALIDATED。按本次复核时 ai-pm 最近 PR 清单，PR #81 是 S1–S5，PR #82 是测试补测（零产品代码/API/迁移变更）；未发现 DEV-TASK-119 D2 专属实现 PR/分支。因此正式对象、激活和认知刷新 API 当前仍按 GAP 处理，只有 D2 出现精确分支/PR、代码、迁移、测试、API 与数据库证据并完成 Owner 验收后才能接入。前端对未实现能力使用空态、Unavailable 或“尚未接通”表达，不能生成模拟的权威对象、版本、激活状态或刷新成功反馈。
 
 具体边界：
 - cognition_digest 是当前 Subject 的非权威工作认知；
@@ -404,18 +401,20 @@ V0.1 §2 的旧基线引用 `ai-pm@8c22f543` 是历史实测快照，不代表�
 
 ### 10.8 Execution 状态与查询能力缺口
 
-若当前后端没有可用的 Execution 查询端点，前端不得推断刷新后执行状态。使用中性“等待回复/状态待确认”表达；轮询/查询失败单独显示连接或刷新错误，不得冒充执行中、成功或失败。查询端点只有在后端实现并有精确 HEAD 证据后才能接入；本条不授权新增 API。
+本次复核对照 ai-pm PR #81 `37fbe0f0` 的 `pm_goal_chat.rs` 路由与 PR #82 测试补测范围，未发现 `GET …/executions/{eid}` 查询路由实现证据；PR #82 未新增产品 API。故 GAP-API-01 继续成立。刷新/重进后若无法从现有权威响应确认执行状态，前端使用中性“等待回复/状态待确认”；轮询/查询失败单独显示连接或刷新错误，不得冒充执行中、成功或失败。查询端点只有在后端实现并有精确 HEAD 证据后才能接入；本条不授权新增 API。
 
 ### 10.9 规范来源、版本与实施门禁
 
 V0.2 修订基线为 `dev-ai-om/main@a77159ed23070474b081dbfeee26aca664394311`。已纳入该基线中的 DEV-TASK-119 D1 候选设计；其状态仍为 Draft。相关前后端 PR 的状态必须在 R1 启动时刷新，不能沿用 V0.1 的旧 SHA 或 PR 状态作为当前事实。
 
-本版本仅是技术准备候选。后续门禁：
-1. 完成 V0.2 独立技术复核（当前作者自审不计作独立复核）；
-2. 将 V0.2 纳入 DEV-TASK-116 R1 全量审计，覆盖 HCI-01…24、V1.0 §2/§3.1–3.10/§5.1、TB-015 及全部前端变更文件；
+本版本仅是技术准备候选。本次复核属于作者自审，**不计作独立复核**。后续门禁：
+1. 由未参与本文撰写/修订的评审者完成外部独立技术复核；
+2. 将本版本纳入 DEV-TASK-116 R1 全量审计，覆盖 HCI-01…24、V1.0 §2/§3.1–3.10/§5.1、TB-015 及全部前端变更文件；
 3. R1 独立评审通过并经 Owner 明确批准后，才可讨论 R2 前端实施派发；
-4. 不因本文、PR 创建或 CI 通过而授权修改产品代码、API、Schema、migration、测试、部署或发布。
+4. DEV-TASK-118 D2 未经独立评审与 Owner 验收，不得集成 Workspace；DEV-TASK-119 D1 仍 Draft、D2 尚无实现证据，不得接入其设计 API；
+5. 不因本文、PR 创建或 CI 通过而授权修改产品代码、API、Schema、migration、测试、部署或发布。
 
 ### 10.10 V0.2 修订记录
 
 - 2026-12-22：以 `main@a77159ed23070474b081dbfeee26aca664394311` 为基线形成 V0.2；保留 V0.1 原文与历史文件；新增 Subject 切换原子提交/竞态保护、Output 动作与 provenance、Goal-chat 级归属、Subject 树与可见性边界、页签冻结、DEV-TASK-119 依赖状态披露、Execution 查询降级和实施门禁。状态 Draft，待独立复核及 Owner 审批。
+- 2026-12-22 V0.2.1 复核修订（本 PR 同一候选文件的技术修订）：①将旧 §4.1/§9 页签待裁决项对齐 Owner-confirmed UI V1.0；②清理 §5.1/§5.2/§5.4/§6.3/§8 中遗留 EXPLORING 与旧切换流程；③补足 select 单飞队列、超时不确定结果、权威 reconcile、Subject mutation 隔离及跨客户端并发限制；④纠正 Output Goal-chat 所有权与 Subject 来源 provenance 表述；⑤明确 DEV-TASK-118 D2 未验收前禁止 Workspace 集成；⑥标明 DEV-TASK-119 D1 仍 Draft 且当前无 D2 实现 PR 证据。未修改产品代码/API/数据库/测试；仍待外部独立复核与 Owner 审批。
