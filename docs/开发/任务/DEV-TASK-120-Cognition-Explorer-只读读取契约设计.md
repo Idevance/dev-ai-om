@@ -149,6 +149,7 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-22 | AI-PM coordination | Created Task under Owner “go”; bounded to read-only discovery and logical design; no implementation authority | Cognition Explorer Figma page `385:3689`; source baselines in header |
+| 2026-12-22 | AI-PM coordination | Delivered D1 logical read-contract candidate; kept all wire-level API details TBD and implementation unauthorized | [Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md); dev-ai-om commit `4e19d458ee3ea10378c28512d6b315fa4c37e60d` |
 
 ## 11. Status log
 
