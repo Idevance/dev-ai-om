@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-117`
 - Type: **UI DESIGN + FIGMA PROTOTYPE + DESIGN REVIEW**
-- Status: **Proposed — UI 交互规范已由 Owner 确认；Figma 设计尚未开始**
-- Authorization: **仅授权建立本设计任务契约与登记；Figma 文件创建、设计执行、评审和交付须按本任务后续明确派发**
+- Status: **In Progress — UI 规范已确认；Figma 核心页面与部分原型已开始调整；完整设计交付、独立评审与 Owner 最终验收尚未完成**
+- Authorization: **本任务原始登记仅授权建立任务契约。2026-12-22 Owner 后续指示推进规范修订与 Figma 原型对齐；该指示不授权前端/后端代码、API、数据库、部署或发布。后续设计范围仍受本任务与已确认规范约束**
 - Product interaction baseline: [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — Owner-confirmed 2026-12-22
 - Parent product baseline: [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md)
 - Developer handoff: [HCI-01 Goal-chat 1.0 Alpha 开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md)
@@ -26,7 +26,7 @@
 2. Goal 形成与确认：Goal 草稿、确认反馈及进入 Subject 工作区后的 Goal Header。
 3. Root Subject 工作区：Conversation + Subject Workspace 双区域。
 4. Subject 导航：轻量级父子树、当前 Subject 选中态。
-5. Subject 创建建议、用户确认/取消，以及创建后保持原 Subject 的状态。
+5. Subject 创建建议、用户确认/取消，以及创建成功后明确询问用户是否切换到新 Subject 的状态。
 6. Subject 上下文切换：消息历史、输入上下文和 Workspace 同步切换的原型表达。
 7. Workspace 的 Overview、Domain Context、Outputs 三个 Tab。
 8. Domain Context：Subject 工作认知、正式领域对象列表/详情、刷新比较结果及受影响内容。
@@ -75,13 +75,19 @@
 
 ### F2 — Create a derived Subject
 
-当前 Subject 讨论 → LLM 提议新 Subject → 用户确认或取消 → 创建完成后仍停留在原 Subject → 用户主动选择新 Subject。
+围绕当前 Subject 的问题/决策主题继续讨论 → LLM 提议一种候选解决方案方向 → 用户确认或取消创建 → 创建成功后系统明确询问是否切换到新 Subject → 用户选择切换或暂不切换。
+
+ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达针对同一问题的一种独立候选解决方案、手段或探索方向，不是任务拆分。同一 ParentSubject 可以派生多个 ChildSubject；ChildSubject 也可以继续派生，形成多层候选方向。
+
+派生只继承 ForkMessageId（含）之前按 lineage 可见的讨论上下文。派生后各方向独立演进：Sibling ChildSubject 之间不自动共享或同步消息、结论、工作认知、Outputs 或能力，也不反向改变 ParentSubject。用户若要组合不同方向，必须主动复制所需内容，或重新描述组合方案并创建新的 Subject；系统不得自动合并、同步或推断组合。
+
+创建成功后的切换询问必须提供两个明确选择：切换到新 Subject；暂时留在当前 Subject。选择切换时 Conversation、输入上下文与 Workspace 同步切换；选择暂时留在当前 Subject 时保持当前上下文。无论选择哪项，新 Subject 都已创建并保留。创建确认不代表方案正确、成熟、完成、批准或发布。
 
 ### F3 — Switch Subject context
 
 Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → 输入上下文切换 → Workspace 同步更新。
 
-设计注释必须说明 Fork 可见性由服务端保证，原消息不复制。
+设计注释必须说明 Fork 可见性由服务端保证，原消息不复制。不同 ChildSubject 的派生后内容彼此隔离；本原型不应暗示自动合并或同步。
 
 ### F4 — Domain Context
 
@@ -99,7 +105,10 @@ Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → �
 
 - [ ] Figma 文件可访问，页面与 Frame 命名清楚。
 - [ ] 初始 Goal-chat、Goal 确认和 Root Subject 工作区均有设计。
-- [ ] Subject 创建确认/取消、创建后不自动切换有完整原型。
+- [ ] Subject 创建确认/取消、创建成功后的明确切换询问，以及“切换 / 暂时留在当前 Subject”两种结果均有完整原型；不得自动切换。
+- [ ] ParentSubject 与 ChildSubject 的语义明确：Parent 是待解决问题/决策主题，Child 是同一问题的独立候选解决方案方向，不是任务拆分。
+- [ ] 同一 Parent 可派生多个 Child，Child 可继续派生；派生历史边界由 ForkMessageId 与 lineage 表达。
+- [ ] Sibling 方向相互隔离，不自动共享/同步/反向影响；组合方向只能由用户主动整理内容并创建新 Subject。
 - [ ] Subject 树和上下文切换原型覆盖当前 Subject、祖先可见历史边界及 Workspace 同步。
 - [ ] Overview、Domain Context、Outputs 三个 Tab 均有设计。
 - [ ] Domain Context 明确区分 Subject 工作认知与正式领域对象。
@@ -135,9 +144,9 @@ Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → �
 
 ## 10. Authorization boundary
 
-当前只登记任务契约，不表示 Figma 文件已经创建或设计已经开始。
+任务已进入设计推进阶段。当前 Figma 文件为 Owner 提供的既有文件；已对 Subject Workspace 示例与创建后选择状态进行初步调整，但这不代表完整设计交付已完成或通过验收。
 
-本任务登记不授权：
+本任务及后续推进不授权：
 - 修改产品交互规范或上位领域语义；
 - 前端/后端代码实现；
 - API、数据库或迁移修改；
@@ -149,4 +158,7 @@ Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → �
 ## 11. Execution log
 
 - 2026-12-22：Owner 确认《HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0》。
-- 2026-12-22：建立独立 Figma UI 设计任务契约；本次仅登记任务，未创建 Figma 文件，未开始设计，未触及代码实现。
+- 2026-12-22：建立独立 Figma UI 设计任务契约；初始登记时尚未开始设计。
+- 2026-12-22：Owner 明确 ParentSubject 是待解决问题/决策主题，ChildSubject 是针对同一问题的独立候选解决方案方向，不是任务拆分；多个方向相互隔离，组合由用户主动整理并创建新 Subject。
+- 2026-12-22：根据 Owner 后续推进指示，已在既有 Figma 文件 `ai-pm`（`hNlGqLEMQpOVCZ0o5u3DkT`）对 Subject Workspace 示例文案及创建后切换询问状态作初步对齐；保存版本 `2435627778023786992`。已保留“切换”与“暂时留在当前主题”两种选择。
+- 2026-12-22：设计任务状态更新为 In Progress。当前原型仅覆盖部分场景；多 Child 动态呈现、隔离语义的完整说明、UI-AC-01…15 覆盖映射、完整状态/视口检查、DEV-TASK-116 交付说明及独立设计评审仍待完成。
