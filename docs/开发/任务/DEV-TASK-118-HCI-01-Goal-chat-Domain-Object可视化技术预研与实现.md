@@ -1,0 +1,76 @@
+# DEV-TASK-118 — HCI-01 Goal-chat Domain Object 可视化技术预研与实现
+
+- Task ID: `DEV-TASK-118`
+- Type: **TECHNICAL DESIGN + FRONTEND IMPLEMENTATION (SVG MVP) + TEST**
+- Status: **Active — Owner 已下达任务规范（2026-12-22）；按 §4 交付次序执行**
+- Authorization: Owner 于 2026-12-22 通过 HCI-01 开发会话下达《HCI-01 — Domain Object Visualization 技术预研与实现规范》（全文精神已登记于 §2/§4，以 Owner 原文为权威任务内容）。该规范自带交付次序：先技术设计与 View Model 契约，随后 SVG Renderer MVP，独立分支和 PR 交付；**PR 合并、产品验收与扩大实现范围均为 Owner 门禁**。
+- Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + TS strict + reka-ui + prism tokens 门禁；vitest + happy-dom；质量门 eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens）
+- Related tasks: [DEV-TASK-116 — 前端实现](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md)（**相互独立**；MVP 不以 PR #12 为基线，Workspace 正式集成待 MVP 产品验收后另定）；[DEV-TASK-117 — Figma UI 设计](DEV-TASK-117-HCI-01-Goal-chat-1.0-Alpha-Figma-UI设计.md)（视觉细节可对齐 Figma 产出，但本任务视觉语义以 §4 状态映射为准）
+- Governance repository: `Idevance/dev-ai-om`
+- Last Updated: 2026-12-22
+
+## 1. Objective
+
+为 Goal-chat Workspace 建立统一的 Domain Object 可视化架构：Domain Object 是权威领域对象，Renderer 只是可视化层；SVG / Three.js 不得成为领域对象的数据来源或业务状态管理者。第一阶段交付技术设计 + View Model 契约与 SVG Renderer MVP；Three.js 仅作为独立 Renderer 适配器方案（设计，不实现）。
+
+## 2. 上下文基线（认知加载披露）
+
+制定本契约与技术设计时实际查阅（精确来源，均为 dev-ai-om `main@fccf5433`）：
+
+| 来源 | 版本/状态 | 用途 |
+|---|---|---|
+| Owner《Domain Object Visualization 技术预研与实现规范》 | 2026-12-22 下达 | **权威任务内容**：四层架构、四态分离、Subject 隔离、Renderer 选择、统一视觉规范、技术边界、8 条验收测试、交付次序 |
+| [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) | OWNER-CONFIRMED（2026-12-22） | §7.2 Domain Context（工作认知 vs 正式领域对象的权威边界）、§13 后端依赖边界（正式领域对象引用/详情/刷新比较的数据契约尚缺；禁止解析 cognition_digest 猜测正式对象） |
+| [HCI-01 Goal-chat 独立领域模型 V0.1](../../设计/HCI-01-Goal-chat-独立领域模型-V0.1.md) | PROPOSED | Subject/GoalChat 语义；**该模型当前没有激活记录实体**——本任务引入的 SubjectId×DomainObjectId 激活记录是新领域概念，后端持久化与 API 属未来独立任务（见 §6） |
+| [HCI-01 Goal-chat 1.0 Alpha 开发交付要求与验收标准 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md) | OWNER-AUTHORIZED DEVELOPER HANDOFF | §6 实现自由度（代码结构/库/测试框架由开发选择；不改产品语义无需重新审批） |
+| [技术决策基线登记册](../../治理/技术-决策-基线-登记册.md) | 已批准（`main@395a74bf`） | TB-006（协议优先：未来激活 API 契约须走协议纪律）、TB-015（列表-详情分离：Inspect 详情寻址要求） |
+| ai-pm-frontend 仓库事实 | 探查于 2026-12-22（本会话独立核查） | `src/lib/viz/` 已有渲染器插拔层（ADR-VIZ-003「spec 零渲染器专属字段」、`VizGraphRenderer` 契约、G6 5 适配器）；goal-chat S6（PR #12，未合并）无任何 Domain Object/activation 建模；图形渲染现状全走 G6，无 three/d3 直接依赖 |
+
+认知领域披露：PC 目录尚无 Goal-chat/HCI-01 条目；Goal-chat 产品语义以上表 HCI-01 文档链为权威来源。KB/ProjC 与本任务无直接约束对象。
+
+## 3. 现状分类
+
+- **已设计（权威）**：Owner 任务规范全文（架构/状态/隔离/视觉/边界/验收）；UI 交互规范 §7.2B 正式领域对象展示规则与 §13 前端依赖边界。
+- **已实现（代码事实）**：ai-pm-frontend 的 viz 插拔层与 G6 渲染器；goal-chat S6 候选分支（未合并、未评审）中 Domain Object 仅以 `WorkspaceView.cognition.objects[]` 匿名内联形状出现（工作认知展示，非权威数据层，不得作为本架构的数据来源）。
+- **缺口**：①激活记录（SubjectId×DomainObjectId）无任何持久化与 API；②正式领域对象引用/详情数据契约未提供（UI 规范 §13 已声明）；③可视化 View Model / SVG Renderer 无任何实现。MVP 前端必须以「契约缝隙 + 降级显示」处理 ①②（验收测试 7：缺失权威数据时显示 Unknown / Unavailable，不伪造 Inactive）。
+
+## 4. Scope 与交付次序
+
+- **D1 技术设计 + View Model 契约（本仓库）**：[HCI-01 Goal-chat Domain Object 可视化技术设计与 View Model 契约 V0.1](../../设计/HCI-01-Goal-chat-Domain-Object-可视化技术设计与-View-Model-契约-V0.1.md)。含：四层架构、View Model 类型定义全文、四态（lifecycle/activation/selection/visibility）语义与 Unknown≠Inactive 判定、Subject 隔离与切换流程、Renderer 契约与 SVG MVP 设计、统一视觉规范映射（颜色非唯一提示）、Three.js 适配方案、激活记录后端契约缺口登记、8 条验收测试映射。
+- **D2 SVG Renderer MVP（ai-pm-frontend，独立分支 + Draft PR）**：View Model 类型与纯函数（无框架依赖）、SVG 渲染器（零新增依赖、确定性布局）、Vue 包装组件、状态展示示例（demo 路由 + 固定夹具数据）、Subject 切换测试、激活隔离测试、降级显示测试；五项质量门全绿。MVP 不基于 PR #12 分支，不与其耦合。
+- **D3 Three.js 适配方案**：仅设计文档章节；不实现代码、不引入 three 依赖（Owner 规范 §四：不为简单状态高亮引入 Three.js）。
+
+### 4.1 技术边界（实施全程不可弱化，源自 Owner 规范 §六）
+
+1. Renderer 不负责业务状态变更；不直接访问数据库；不决定对象是否激活。
+2. 不允许通过视觉状态反向修改领域状态；激活操作必须经过应用服务和授权流程。
+3. 对象数据与渲染坐标分离；对象身份使用稳定 ID（authority/type/object_id 三元组），不使用 SVG Element ID 或 Three.js Mesh ID 作为领域身份。
+4. 禁止通过 cognition_digest 推断正式领域对象或其激活状态。
+5. 禁止将 Active 与 Selected 混为一谈；lifecycleStatus / activationState / selectionState / visibilityState 四态互不替代。
+6. 不修改正式 Domain Object 的权威数据结构，不擅自引入新的领域生命周期。
+
+## 5. Non-goals
+
+- 不实现 Three.js 代码与依赖；不做 Workspace（S6 工作台）正式集成；不做后端激活 API / 持久化实现（属未来独立后端任务，先在 D1 登记契约缺口与建议形态）。
+- 不改 PR #12 / DEV-TASK-116 的范围与结论；不解决其 R1/R2 事项。
+- 不实现正式领域对象引用/详情/刷新比较的数据契约本身（后端职责）；MVP 用夹具与降级态覆盖。
+- 不引入 SSE/WebSocket、图数据库、图布局重依赖（d3-force 等）；Alpha 保持零新增运行时依赖。
+- 不把 Goal/Output/Subject 等 GoalChat 内部对象纳入本 MVP 可视化范围（它们有各自 Workspace 呈现；扩展属「扩大实现范围」，待产品验收）。
+
+## 6. Dependencies
+
+- **后端契约缺口（已披露，不阻塞 MVP）**：激活记录持久化 + 正式领域对象引用 API 均不存在。MVP 通过应用服务接口 + 夹具/降级实现交付；真实后端契约须按 TB-006 协议纪律另立后端任务设计并经 Owner 批准后实施。MVP 中 Activate/Deactivate 意图在后端契约缺失时不得伪造成功。
+- **DEV-TASK-116**：独立推进；本任务 MVP 合并不以其为前提；Workspace 集成时机由 Owner 在 MVP 验收时决定。
+- **联调环境**：vite dev :8848；MVP 为纯前端组件与 demo，不依赖真实后端。
+
+## 7. Acceptance
+
+- [ ] D1 设计文档交付且 Owner 未提出阻断性异议（含 View Model 契约、四态语义、视觉映射、Three.js 方案、测试映射）。
+- [ ] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。
+- [ ] Owner 8 条验收测试逐条映射到测试用例并全绿（第 8 条 Three.js 等价性为设计期契约要求，实际验证随未来 Three.js 适配器任务执行——已作为显式延后登记）。
+- [ ] 五项质量门全绿（eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量）。
+- [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。
+
+## 8. Execution log
+
+- 2026-12-22：Owner 下达任务规范；本契约登记；D1 技术设计文档同日交付；D2 进入实现。
