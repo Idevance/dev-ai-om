@@ -77,6 +77,8 @@ The design must make it impossible to mistake Explorer reads for direct domain e
 
 ## 5. Deliverables
 
+**D1 candidate delivered:** [Cognition Explorer V1 — Read-only Read Contract Candidate V0.1](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.1.md) — logical per-domain read responsibilities, Overview composition boundary, access/provenance constraints, CUT-only mutation governance, Figma mapping and unresolved implementation prerequisites. DRAFT / pending independent review and Owner acceptance.
+
 1. Read-only source audit record with exact repositories, branches/SHAs, relevant paths, observed capabilities and explicit unknowns.
 2. Cognition Explorer V1 logical read-contract design, with separate KB, PC and ProjC responsibilities and no shared domain schema.
 3. Overview aggregation design and service authorization/data-provenance rules.
