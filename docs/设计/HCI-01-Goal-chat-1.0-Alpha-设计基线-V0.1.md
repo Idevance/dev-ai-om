@@ -65,7 +65,7 @@ Subject 是围绕一个问题或决策主题展开探索的上下文及其边界
 - 最小业务字段：Title、Description、Status（Active / Inactive）；派生关系使用 ParentSubjectId 与 ForkMessageId。
 - 根 Subject 的 ParentSubjectId / ForkMessageId 均为空；派生 Subject 两者同时存在。
 - 初始 Root Subject 由系统在自然语言讨论开始时自动建立，不要求用户填写或确认内部字段。
-- 用户提出新主题时，LLM 识别并提出 Subject 建议；重要创建、切换、派生、拆分、合并由用户决定。
+- 用户提出新的探索方向时，LLM 识别并提出 Subject 派生建议；Subject 的创建、派生和切换由用户决定。不同方案方向不通过系统拆分或合并 Subject 来处理；组合方向由用户主动整理内容并创建新的 Subject。
 - Current Subject 与 Subject.Status 分离；切换不自动改变 Active / Inactive。
 - Subject 总数超过 20 时，Team Lead 提议拆分 Goal-chat；20 是提醒阈值，不是硬限制。
 - Subject.Parent 表达派生关系；不建立 Branch 实体。
