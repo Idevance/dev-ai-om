@@ -110,7 +110,17 @@ Goal 可以随时在对话中继续讨论和修改。Goal 确认不结束 Goal-c
 
 ### 5.1 Subject 的基本定义
 
-Subject 表示一个独立讨论主题及其上下文边界。
+Subject 表示围绕一个问题或决策主题展开的独立探索上下文及其边界，不是任务、最终方案或可发布成果。
+
+**ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达针对该问题的一种独立解决手段或候选方案方向。** 同一个 ParentSubject 可以派生多个 ChildSubject，代表不同解法，而不是把问题拆成多个子任务。ChildSubject 也可以继续派生新的候选方向。
+
+不同 ChildSubject 派生后相互隔离：各自的后续讨论、结论、工作认知和 Outputs 不会自动共享或影响彼此，也不会自动回写 ParentSubject。派生只继承 ForkMessageId（含）之前按 lineage 可见的讨论上下文。
+
+如果用户希望组合两个方向的部分能力，必须由用户主动完成：自行复制需要的内容，或重新描述组合方案并创建一个新的 Subject。系统不得自动合并、同步或推断组合方案。
+
+最终通常由用户从候选方向中选择一个采用；不要求 ParentSubject 汇总所有方向，也不设置自动评分、自动胜出或 Subject 胜出状态。其他方向保留为探索记录。
+
+Subject 创建确认只代表用户同意创建该探索上下文，不代表确认方案正确、完成、批准或发布。Subject 没有 Confirmed / Approved / Published 生命周期。ParentSubject 不要求形成最终 Output；Output 保留也不等于方案胜出或正式采纳。
 
 Subject 不是独立 Conversation，也不需要独立消息存储。多个 Subject 共用同一个 MainConversation。
 
@@ -586,3 +596,13 @@ Figma 设计只针对 Goal-chat 内部 UI。
 
 后续设计和开发工作仍须遵循仓库治理规则、上位设计基线和开发交付要求。本文确认不自动授权 Figma 设计任务、API/数据库变更、代码实施或部署；相关工作按各自任务和授权流程推进。
 
+
+
+## 16. Subject 方案探索语义补充（2026-12-22）
+
+- ParentSubject 是待解决的问题/决策主题；ChildSubject 是针对同一问题的一种独立解决方案探索方向，不是任务拆分。
+- 同一 ParentSubject 可有多个候选 ChildSubject。各 ChildSubject 派生后相互隔离，不自动共享或影响彼此。
+- 用户组合不同方向时，必须主动复制内容或重新描述方案并创建新 Subject；系统不自动合并、同步或综合。
+- 最终方案由用户选择，通常一个方向胜出；不建立自动评分/胜出机制，也不增加 Subject 胜出状态。
+- Subject 创建确认不是方案确认；Subject 不存在确认、批准、完成或发布生命周期。ParentSubject 不要求形成最终 Output。
+- UI 应突出当前 Subject 的标题；在 Child 状态下，Conversation 导航区域只显示可点击的实际 ParentSubject 入口，不重复显示当前 Child 标题。多层派生时 Parent 入口必须指向直接父 Subject。
