@@ -157,13 +157,12 @@ Root Subject 的内部初始化与用户确认其可见主题是两个不同阶�
 
 用户确认创建后：
 
-1. 系统创建新的 Subject。
-2. 保存 ParentSubjectId 和 ForkMessageId。
-3. 保持当前 Subject 不变。
-4. 不自动切换 Conversation 上下文。
-5. 用户可以之后主动进入新 Subject。
+1. 系统创建新的 Subject，并保存 ParentSubjectId 和 ForkMessageId。
+2. 创建成功后，系统明确询问用户是否现在切换到新 Subject。
+3. 用户选择切换时，Conversation、输入框和 Subject Workspace 同步切换到新 Subject。
+4. 用户选择暂不切换时，继续留在原 Subject；新 Subject 仍然保留，可之后从导航进入。
 
-创建 Subject 不代表用户已经决定立即转移讨论。
+系统不得在用户作出切换选择前自动切换。创建 Subject 只确认创建新的探索上下文，不代表方案正确、成熟、完成、获批或用户决定立即转移讨论。
 
 ### 5.5 Subject 导航
 
@@ -344,11 +343,11 @@ Workspace 不应独立维护另一套 Subject 上下文。
 2. LLM 识别到另一个值得独立讨论的主题。
 3. LLM 提出创建 Subject 建议。
 4. 用户确认。
-5. 新 Subject 创建。
-6. 当前 Subject 保持不变。
-7. 用户可以主动切换到新 Subject。
+5. 新 Subject 创建成功。
+6. 系统询问用户是否现在切换到新 Subject。
+7. 用户选择切换时，Conversation、输入框和 Workspace 同步切换；选择暂不切换时，留在原 Subject，新 Subject 仍然保留。
 
-验收：未经用户确认不得创建；确认创建后不得自动切换。
+验收：未经用户确认不得创建；创建成功后必须询问是否切换，不得自动切换；两种选择结果均正确执行。
 
 ### Journey D：切换 Subject
 
@@ -465,13 +464,13 @@ When LLM 提出创建另一个 Subject，
 
 Then 必须经过用户明确确认才创建。
 
-### AC-UI-06 创建后不自动切换
+### AC-UI-06 创建成功后询问是否切换
 
 Given 用户确认创建新 Subject，
 
 When 创建成功，
 
-Then 保持原 Subject 为当前上下文。
+Then 系统询问用户是否现在切换到新 Subject；用户选择切换时 Conversation、输入框和 Workspace 同步切换，用户选择暂不切换时保持原 Subject；新 Subject 在两种情况下均保留。
 
 ### AC-UI-07 Subject 切换
 
