@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-125`
 - Goal: `DEV-GOAL-001`
 - Type: **BACKEND SECURITY REMEDIATION + TEST（ai-pm）**
-- Status: **SECOND INDEPENDENT REVIEW PASS（2026-12-23）；AWAITING OWNER DISPOSITION**（R1 TOCTOU 修复经第二轮独立复审确认关闭，见 §7；PR #84 维持 Draft，合并须 Owner 单独决定；PR #83 处置维持 CHANGES REQUIRED）
+- Status: **CANCELLED BY OWNER（2026-12-23）**（原授权模型已被 Owner 撤销；PR #84 已关闭且未合并。原第二轮独立复审 PASS 仅说明旧任务实现满足旧要求，不再构成当前产品要求的验收依据。）
 - Authorization: Owner 通过 [Idevance/dev-ai-om#48](https://github.com/Idevance/dev-ai-om/issues/48) 派发的有界修复任务（两个 P1 + 直接必要测试与证据；不合并、不 release、不扩展功能）
 - Dispatched identifier: 本任务在 Issue #48 中以 `DEV-TASK-124` 派发；**标识符冲突**：登记时核验发现主线 `a1a8fbc8` 已将 `DEV-TASK-124` 用于无关任务 [DEV-TASK-124 — DEV-REVIEW-080 IR-01/IR-02 有界契约修订](./DEV-TASK-124-DEV-REVIEW-080-IR-01-IR-02-有界契约修订.md)。按 Issue #48 §ID collision note 的预授权规则，本修复改登记为下一个未用标识 **DEV-TASK-125**，并在此显式记录冲突与父子关系：本任务是 HCI-01 Goal-chat Domain Context（DEV-TASK-119 / PR #83）R3 评审（[R3 评论](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977360524)）的 P1-01/P1-02 有界修复，与 DEV-REVIEW-080 IR 修订无关联。
 - Implementation repo: `Idevance/ai-pm`
@@ -100,3 +100,25 @@ PR #84 复审（R1）确认阻断问题：`resolve_requirement()` / `resolve_wor
 - 环境性失败受控实验（独立新增证据）：`team_device_credential_migration::s1_team_with_devices_cannot_be_deleted` 于同一 HEAD 下 wp6-pg16@5432 **PASS**、aipm-dev-postgres@16433 **FAIL**（行 252，`fk_device_owner_team_tenant` FK 未阻断 team 删除——实例 schema 状态差异）、base `2a9ea043` @ 16433 **同位 FAIL**、CI Linux 同 HEAD **PASS**——失败完全归因 DB 实例环境，base 即存在，与本 PR 无关联（交付声称升级为独立证实）。
 - 观察项（P3，不阻断）：OBS-1 `resolve_product_scoped` 的 `ExecutorMissing` 分支不可达（防御性匹配，无害）；OBS-2 ②授权与③最终读取两语句间的 membership 撤销窗口与全仓入口门禁同一既有请求期语义（非本修复引入，归属竞态已由行锁关闭）；OBS-3 提交路径屏障测试证明 fail-closed 结果，授权目标语义由代码构造 + PG 标准行版本行为 + 回滚路径绑定保证。
 - 状态：`SECOND INDEPENDENT REVIEW PASS / AWAITING OWNER DISPOSITION`；本登记不含合并授权。
+
+
+## 8. Owner 取消决定（2026-12-23）— 本节覆盖旧授权模型
+
+Owner 明确撤销本任务的授权前提，并取消 DEV-TASK-125。此前 §1–§7 所记录的 P1-01/P1-02 要求、实施结果及独立复审结论作为历史记录保留，不再代表当前有效产品授权策略。
+
+**当前有效规则**（已写入 [Idevance/ai-pm 根目录 AGENTS.md](https://github.com/Idevance/ai-pm/blob/master/AGENTS.md)，commit `277ff0b1922eb575d683e40dbe50e9477ebc1f26`）：
+
+> 用户是某 Product 的成员，即可访问该 Product 关联的全部 Project；Product membership + Product–Project association 即构成该 Product 上下文中的充分授权，不需要额外 Project membership/ACL 检查。
+
+边界：
+- 授权仅覆盖与该 Product 正式关联的 Project，不扩展到该 Product 之外的 Project。
+- 服务端仍须验证调用者的 Product membership，并保持 tenant isolation。
+- Product-scoped Goal-chat、domain-object resolution、delivery reads、refresh comparison、worker 等路径不得再要求独立 Project membership/ACL。
+- Project-scoped、非 Product 上下文的访问继续遵循其自身有效契约。
+- 该规则有意取代旧的“Product membership 不是 Project ACL”假设。
+
+**处置结果：**
+- DEV-TASK-125：CANCELLED BY OWNER。
+- [ai-pm PR #84](https://github.com/Idevance/ai-pm/pull/84)：已关闭，未合并；不应复活或合并。
+- PR #83 / PR #81：本决定不自动改变其状态或合并授权。
+- P1-02 legacy cognition digest 隔离曾与旧任务捆绑；不通过已取消 PR #84 合并。若未来仍需要处理，必须在新任务中按当前 Product 级授权模型重新评估。
