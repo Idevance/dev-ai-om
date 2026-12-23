@@ -7,7 +7,7 @@
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 于 2026-12-23 对控制会话提议「起草 CUT 线路集成契约设计任务的派发材料」答复「go」；设计依据 [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17-10（**本任务为 PC 服务实现的前置硬门**）
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（控制会话编写设计；执行方分配由 Owner 决定，控制会话可承担）
-- Execution Links: None — 尚未开工
+- Execution Links: [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（Draft 0.1.0）· [设计说明 V0.1](../../设计/PC-CUT-线路集成契约-设计说明-V0.1.md) · [DEV-REVIEW-128 评审请求](../评审/DEV-REVIEW-128-PC-CUT-线路集成契约-评审-请求-2026-12-23.md)——2026-12-23 交付，待独立评审
 - Result Directory: `result/DEV-TASK-128/` — 评审归档时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)（D17-10/P-10）、[PC V1 服务设计候选（已批准）](../../认知/PC-V1-服务-设计-候选-2026-12-17.md)、[CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)、[IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)
 - Source baseline: `Idevance/dev-ai-om` main（开工时实读并钉住精确 commit）；`Idevance/congition/main@4cfb019dc68e16a24d22d857da4e26b599bd5d46`
@@ -104,10 +104,17 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-23 | 控制会话 | 任务创建（Ready·Authorized，Owner「go」）；登记索引/看板 | 本文件；dev-ai-om 提交（见状态日志） |
+| 2026-12-23 | 执行会话（DEV-TASK-128 执行者） | §2.1 全部基线实读并钉住精确 blob（CUT V1 `8ad09c7e`、PC 候选 `fbc9efd1`、IV-COG-REWRITE-001 `91fae077`、DEV-决策-017 `6e77d367`、DEV-决策-015 `8122b405`、使用文档 V1 `0a2e80c6`、MCP-001 `bf364162`、CANDIDATE-INTAKE-001 `c114f2a4`、编写标准 `55601c52`、模板 `e078b9a3`、TB 册 `1de58f38`；congition `4cfb019d` 只读） | 设计说明 V0.1 §1 来源披露表 |
+| 2026-12-23 | 执行会话 | 交付物 1：协议草案 `protocol/IVP-AI-PM-PC-CUT-001.md`（Draft 0.1.0）——PC 边界四操作线路、TB-002/TB-004 鉴权链、JCS 单一 SHA-256 摘要（二选一定案方案 B）、reservation_key 幂等预留、回调重试/退避、长期 pending 规范块、错误模型 14 码、C-1…C-22 一致性清单 | 提交 `6d8f874c`，blob `eb4feeec` |
+| 2026-12-23 | 执行会话 | 交付物 2：`protocol/catalog/README.md` 目录登记行（Draft） | 提交 `b0ecd713`，blob `6c8b95b9` |
+| 2026-12-23 | 执行会话 | 交付物 3：设计说明 `docs/设计/PC-CUT-线路集成契约-设计说明-V0.1.md`——CUT V1 §14 12 项 TBD 逐项处置（定案 10/部分定案 1/跨边界披露 1，无静默缺口）、PC 候选 §8 十步与 §10 不变量逐条映射、错误恢复矩阵 22 行、修订提案 AMP-1（CUT payload 内容模型，不改基线正文）、跨边界统一点上报、6 项关键取舍 | 提交 `ee506a3c`，blob `33e59ed3` |
+| 2026-12-23 | 执行会话 | 交付物 4：评审请求 `docs/开发/评审/DEV-REVIEW-128-PC-CUT-线路集成契约-评审-请求-2026-12-23.md`（评审归独立代理；本执行会话不自审） | 提交 `df4823aa` |
+| 2026-12-23 | 执行会话 | 交付物 5：本文件 §Execution Links/§10/§11 回填 | 本提交 |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **Ready / Authorized**（Owner「go」授权本任务设立与设计执行授权；执行方可由控制会话承担（写设计属控制会话职责）或 Owner 另派，派发决定待 Owner）。Actor：控制会话。
+- 2026-12-23: **设计交付完成（Design Delivered — 待独立评审）**。执行会话按 §2.1 实读全部基线（blob 见 §10）后交付五项：协议草案 IVP-AI-PM-PC-CUT-001（Draft 0.1.0，提交 `6d8f874c`）、目录登记（`b0ecd713`）、设计说明 V0.1（`ee506a3c`）、评审请求 DEV-REVIEW-128（`df4823aa`）、本文件回填（见本行提交）。关键定案：传输 HTTP/REST 四路由；鉴权对齐 TB-002/TB-004；TBD-4 摘要二选一定案方案 B（CUT 冻结 payload 单一 SHA-256、JCS 规范化、无域前缀）；预留恢复 = AI-PM 供给 reservation_key 的幂等预留（CUT V1 §12 行 1 定案）；长期 pending = submitted 无时限 + 回调随时可被接受（§14.5 线路使能）；修订提案 AMP-1（CUT payload 内容模型）上报不改基线。TBD 处置：定案 10 / 部分定案 1（存储选型留 P-9）/ PC 定案+跨边界披露 1（ProjC 迁移缺口）——无静默缺口。残余开放项与责任方见设计说明 §9。协议保持 Draft：未经独立评审与 Owner 批准不得升级状态、不得实现。Actor：执行会话。
 
 ## 12. Completion / closure
 
