@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-123`
 - Goal: `DEV-GOAL-001` — 持续开发与完善 AI-PM
 - Type: **PRODUCT DESIGN + CONTRACT RECONCILIATION + INDEPENDENT REVIEW + DOCUMENTATION**
-- Status: **Active — Owner 2026-12-23 授权推进设计收敛**
+- Status: **Design accepted with conditions — independent review pending; implementation not authorized**
 - Authorization: Owner 2026-12-23 “请推进”；范围为产品交互/布局设计、相关契约只读核验与独立评审准备。**不包含实现授权**。
 - Design target: Goal-chat Domain Object Explorer
 - Governance repository: `Idevance/dev-ai-om`
@@ -109,7 +109,8 @@ Not authorized:
 - 2026-12-23: D2 source reconciliation completed. The unified Goal-chat object set conflicts with the existing Subject-scoped active-only list endpoint; relation fields, direction, multiplicity and cross-Subject activation summary lack current production contract evidence. See the linked source reconciliation report. Service-contract revision and implementation remain unauthorized.
 - 2026-12-23: D4 independent review request prepared: [DEV-REVIEW-079](../评审/DEV-REVIEW-079-Domain-Object-Explorer交互与布局设计独立评审请求-2026-12-23.md), pinned to design blob `de45e6b8b84155b529d6fba8c0eedb3f0041d240`. Independent review result pending.
 
-- 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report. Independent DEV-REVIEW-079 remains pending; Owner design acceptance and implementation authorization remain pending.
+- 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report.
+- 2026-12-23: Owner decision recorded as ACCEPT WITH CONDITIONS. Design document updated to blob `ee4b8ac20314f8d26736e9b8bf469879b9837a3e`; decision record committed. PR #46 remains Draft and unmerged. DEV-REVIEW-079 target updated to the accepted blob; independent reviewer assignment and review result remain pending. P1-01/P1-02 remain implementation prerequisites; implementation remains unauthorized.
 
 ## 11. Closure
 
