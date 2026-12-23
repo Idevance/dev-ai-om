@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-129`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + DOCUMENTATION`
-- Status: **Implemented / 待 Owner 验收**（执行完成：本地 platform 锚仓库 15 条正式条目 + INDEX 分区 + README 更新惯例；pc-catalog 全量校验零错误）
+- Status: **Completed**（Owner 验收 2026-12-23）
 - Authorization: **Authorized** — Owner 于 2026-12-23 对 SC-01…08 裁决包答复「全按推荐」（[DEV-决策-018](../决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md) D18-8）；执行前置满足后即可派发
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（控制会话可承担执行）
@@ -121,4 +121,4 @@
 
 ## 12. Completion / closure
 
-验收标准全满足并归档后，待 Owner 确认收尾标记 Completed。
+**Completed（Owner 验收 2026-12-23）**：15 条正式条目 + INDEX 分区 + README 更新惯例已写入 platform 锚仓库（`D:\idevance\pc-platform` main `5c623372`）；pc-catalog 全量校验零错误；TB-016 现状升级、result 归档完成。遗留（不阻塞本任务）：GitHub 远端建库后补推；全量 66 处显示名迁移与 SC-03 /mcp 摘要下发属后续任务。
