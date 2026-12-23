@@ -5,7 +5,7 @@
 - Type: `ANALYSIS + DESIGN`
 - Status: **In Progress**
 - Authorization: **Authorized** — bounded PC V1 analysis/design/documentation in `Idevance/dev-ai-om` only; no PC service implementation is authorized
-- Last Updated: `2026-12-17`
+- Last Updated: `2026-12-23`
 - Owner: Idevance Owner / Project Control Session
 - Execution Links: Design work activated by Owner instruction on 2026-12-17; central design artifacts only; no `Idevance/congition` source changes
 - Result Directory: `result/DEV-TASK-067/` — create when durable design/review artifacts are produced
@@ -142,3 +142,6 @@ Do not mark **Completed** until the design package, independent review and requi
 - 2026-12-23: Refreshed DEV-REVIEW-067 to the current candidate/source baselines; the review remains pending a genuinely independent reviewer. No implementation repository was changed.
 
 - 2026-12-23: Current candidate/source baselines reverified; DEV-REVIEW-067 adversarial review report delivered with verdict **CHANGES REQUIRED** (F-01 BLOCKER; F-02–F-07 MAJOR). Review was explicitly **NOT INDEPENDENT** because the reviewer participated in earlier design coordination; formal independent-review gate remains unsatisfied. Report: `result/DEV-TASK-067/DEV-REVIEW-067-PC-V1-SERVICE-DESIGN-REVIEW-REPORT-2026-12-23.md`. No implementation changes.
+
+
+- 2026-12-23: Applied a documentation-only remediation to the PC V1 candidate for review findings F-01–F-07. The candidate now defines a non-circular publication anchor (manifest members bind path/blob OIDs; the containing commit OID is stored externally after commit), a versioned canonical hash preimage proposal, conservative full-snapshot membership exit semantics, fail-closed Team authorization rechecks, protected-decision/CUT pending behavior, PC-to-AI-PM Task request ownership/idempotency, and cognition-fs adapter/token boundaries. Owner-controlled lifecycle, canonicalization, Team-change, and transport choices remain explicitly open. Candidate commit: `5e51da29f2bf3c32b5ea44a6414a3be9374a5c89`; blob: `2a99fd03b797e655e76f27b33fbb3fa12fdc9bc2`. No source code, API, schema, migration, branch, or implementation repository was changed. Independent review and Owner design acceptance remain outstanding.
