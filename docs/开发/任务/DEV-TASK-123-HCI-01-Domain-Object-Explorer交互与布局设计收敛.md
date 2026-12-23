@@ -120,6 +120,12 @@ Not authorized:
 
   - [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) prepared for non-author review of the two exact P1 contract blobs; review result pending.
 
+
+
+- 2026-12-23: DEV-REVIEW-080 非作者独立评审报告已提交，结论 **CHANGES REQUIRED**（独立性 INDEPENDENT）。IR-03 已由评审中的 P1-01 identity-boundary 增量修订实质解除；IR-01/IR-02 两项 P2 仍开放；IR-04/IR-05/IR-06 为非阻断 P3。报告 blob `e6803d48909ffab7ffe32c96033fff6f5736490f`。
+- 2026-12-23: Owner “go”后完成 IR-01/IR-02 作者侧有界文档修订：P1-01 明确 Subject 切换/activation 本身不改变 membership；Subject/CUT 驱动纳入与当前产品不变量冲突，未来改变须同步修订产品设计；新增 M-09，明确可见但非成员端点的关系组合规则，并在 Owner 决定前采用整条关系隐藏的保守候选。P1-01 新 blob `c8fbd4132c62d5e93a8d4f649398676a4634574f`，commit `7e360d062f3221a5278a1681e0774a669b32970a`。
+- 2026-12-23: DEV-REVIEW-080 请求已刷新到 P1-01 新 blob；P1-02 目标保持 `aad3865cf686e16ce208663f872fccb8dbf9b1e5`。定向复核待执行；若由原评审会话复核，必须标记 NOT INDEPENDENT。IR-01/IR-02 尚未被标记为已关闭，Owner 接受仍待定。无代码/API/DTO/schema/数据库/CUT/PR 生命周期变更。
+
 ## 11. Closure
 
 Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. P1-01/P1-02 contract candidates additionally require DEV-REVIEW-080 disposition and Owner acceptance before service-contract freeze or implementation. Implementation requires a separate Owner-authorized task.
