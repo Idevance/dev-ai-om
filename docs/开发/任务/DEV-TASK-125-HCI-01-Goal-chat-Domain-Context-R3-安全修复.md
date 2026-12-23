@@ -53,7 +53,7 @@
 
 ### CI
 
-- 修复 PR base 为 Goal-chat 栈分支（`feat/goal-chat-domain-context`），不在 ci.yml `pull_request` 触发过滤器内 → 以 `workflow_dispatch` 在修复分支 HEAD `af8145f5` 触发：[run 51240837574](https://github.com/Idevance/ai-pm/actions/runs/51240837574)。结果与结论以该 run 为准（完成后回填于本文件与 PR #84）。
+- 修复 PR base 为 Goal-chat 栈分支（`feat/goal-chat-domain-context`），不在 ci.yml `pull_request` 触发过滤器内 → 以 `workflow_dispatch` 在修复分支 HEAD `af8145f5` 触发：[run 51240837574](https://github.com/Idevance/ai-pm/actions/runs/51240837574)。**结果：conclusion=success（tier 2 全量门禁全绿，2026-12-23）**——triage 判 tier 2，Linux 全量测试 4 分片、Windows mirror lock、public-registry-build、workspace doctests、test-archive 全部通过。
 - 父 PR #83 自身对评审基线 `2a9ea04` 的全量 CI：[run 51005849516](https://github.com/Idevance/ai-pm/actions/runs/51005849516)（tier 2 全绿，供参照）。
 
 ## 4. 自检与披露
