@@ -5,7 +5,7 @@
 - 状态：**READY FOR INDEPENDENT REVIEW — reviewer assignment pending**
 - Type: Independent architecture / security / integration-boundary review
 - Parent Task: DEV-TASK-122
-- Exact target: [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md), blob f73ad982d0ac0852d8400b754da163a1ec2f4bfb
+- Exact target: [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md), blob 58dc2058dbf3314c4c6404eb29fb8b915430fef3
 - Consumer baseline: Cognition Explorer D1 V0.2 @ blob 3ed4e5713b4060f16e76492e1b73c813d90eddd1 (Owner accepted logical boundary)
 - Access decision: IV-ACCESS-001 (Owner decision; Product membership + associated Project access rule)
 - Requested reviewer: genuinely independent reviewer with architecture/security integration expertise; not the candidate author or a participant in its design authorship
@@ -27,6 +27,8 @@ The target is a DRAFT recommendation. The reviewer must distinguish facts proven
 7. Idevance/ai-pm master @ 277ff0b1922eb575d683e40dbe50e9477ebc1f26.
 8. Idevance/ai-pm-frontend main @ 2d0967860f4d5982a134b0fac0f8cae438e243ff.
 9. Exact source evidence referenced in the candidate: pm_cognition.rs @ 5cb53c95e0fa69f2ec2549afd4117f1cf4a7b81d; support.rs @ e37d4d83c0b9f748cf3c786456dca9daddf931e0; frontend cognition client @ 7be5aae6dd492184e3cf2287966845d15c26f768; legacy CognitionPage @ 940fefeeb23873b200ce689d8f000dad42c073e0; congition pc-catalog lib.rs @ a31989134f456b294a13bca7e4d959927579dde0.
+
+10. DEV-TASK-126 authorization update: the Task is **Activated** (Owner 2026-12-23), but its implementation PRs #81 and #83 remain OPEN / not merged. Current observed heads are #81 `37fbe0f0f4af53e95cd8559c92e7c91979fea28e` and #83 `2a9ea04336b320e1384ebc6ac2ea410faf246a04`; the target main baseline is `277ff0b1922eb575d683e40dbe50e9477ebc1f26`. Review the candidate's corrected distinction between policy acceptance, active implementation work and verified mainline runtime behavior. This Goal-chat task does not authorize Explorer BFF/provider implementation.
 
 If current heads have moved, disclose the delta and determine whether the source facts remain valid. Do not silently change the exact target blob.
 
