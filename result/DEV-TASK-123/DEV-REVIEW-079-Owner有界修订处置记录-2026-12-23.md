@@ -45,3 +45,13 @@
 - Domain Context blob：`dd0e5d1323d6b763a167e659eb98c9eac949e598`。
 - Explorer design blob：`e8829534eafcd2ca619ccae3419d949bc54b91bb`。
 - 结论：Explorer 与通用 Domain Context 的引用命名空间已分离；ProJc 全局 ID 唯一性未假定，仍待 ProjC 提供方证明。DEV-REVIEW-080 非作者独立评审与 Owner 接受仍未完成。
+
+
+## 6. DEV-REVIEW-080 后续独立评审与 IR-01 / IR-02 作者侧处置
+
+- 非作者独立评审报告：`DEV-REVIEW-080-INDEPENDENT-REVIEW-REPORT-2026-12-23.md`，blob `e6803d48909ffab7ffe32c96033fff6f5736490f`；结论 **CHANGES REQUIRED**，独立性 **INDEPENDENT**。
+- IR-01（P2）：原文将 Subject 切换时集合稳定作为无条件不变量，却把 Subject/CUT 驱动纳入列为候选。作者侧修订选择保留已接受的产品不变量：Subject 切换/activation 本身不得创建、移除或改变 membership；Subject/CUT 驱动纳入与当前不变量冲突，未来若改变必须同步修订契约与 Explorer 产品设计。
+- IR-02（P2）：原文未定义「对调用主体可见但不属于 Goal-chat membership」的关系端点。作者侧修订明确：任一端点不属于当前 membership 时，Explorer 隐藏整条关系，不显示悬空边、占位、详情、计数、筛选或搜索结果；P1-02 授权/可见性规则仍独立适用。新增 M-09 要求 Owner 在契约接受前确认该组合规则；当前隐藏行为仅是保守候选，不冒充最终 Owner 决定。
+- 修订后 P1-01 blob：`c8fbd4132c62d5e93a8d4f649398676a4634574f`；P1-02 保持 `aad3865cf686e16ce208663f872fccb8dbf9b1e5`。DEV-REVIEW-080 请求已刷新至新 P1-01 blob。
+- 状态：**作者侧整改已提交；定向复核待执行；IR-01/IR-02 未关闭；Owner 尚未接受 P1-01/P1-02**。如原独立评审者复核，须标记 NOT INDEPENDENT；若需要新的独立结论，应由另一全新会话完成。
+- 本次仅修改治理文档；未改变 API/DTO/schema/数据库/代码/ProjC 权威数据，未执行 CUT，未变更 PR #13 状态，未授权实现。
