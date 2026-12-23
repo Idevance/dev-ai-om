@@ -18,7 +18,7 @@
 ## 2. 权威边界
 
 1. **ProjC 是技术 DomainObject 身份、定义、正式修订及技术关系的唯一权威。**
-2. Goal-chat / AI-PM 拥有 Subject 与 DomainObject 之间的 activation 关系，以及 Goal-chat 对象集合的读取编排；不得复制或重新定义 ProjC 对象事实。
+2. Goal-chat / AI-PM 拥有 Subject 与 DomainObject 之间的 activation 关系、Goal-chat membership 纳入策略及对象集合读取编排；membership 策略须经 Owner 明确决定，不得复制或重新定义 ProjC 对象事实。
 3. KB 文档可以引用 ProjC 对象，但 KB 不是 DomainObject 注册表。
 4. PC 拥有 Product 语义；PC 对象不是本 Explorer 技术 DomainObject 节点集合的并列成员来源。PC 与 ProjC 的跨域关系仍按各自所有权解析。
 5. 前端只消费 AI-PM/服务提供的只读结果，不直接读取 Git、数据库、ProjC 工作树或 cognition-fs。
@@ -60,7 +60,8 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 ## 4. Subject activation 叠加
 
 - activation 是 AI-PM/Goal-chat 所有的关系，不是 ProjC DomainObject 的生命周期或属性。
-- 当前 Subject 的 activation 快照只决定该 Subject 的状态呈现；不得反向过滤对象成员集合。
+- 当前 Subject 的 activation 快照是独立状态叠加，不自动决定成员资格，也不自动过滤对象成员集合。
+- 若未来 Owner 明确批准以 Subject activation 作为 membership 触发条件，必须把它定义为单独的纳入/移除规则，并明确取消激活、历史激活、跨 Subject 激活及 scope 变化的处理；不能把 activation 状态本身直接等同于 membership。
 - 同一对象可被多个 Subject 独立激活；一条 Subject 的激活/取消激活不得传播到其他 Subject。
 - 当前 Subject 的完整 activation 结果可标示 Active / Inactive；若 activation 通道不可用或不完整，则呈现 Unknown / Unavailable，而不是推断 Inactive。
 - “其他 Subject 已激活”或“所有 Subject 均未激活”等跨 Subject 摘要，只有在 AI-PM 能证明其覆盖了该 Goal-chat 的完整 Subject 集合和完整 activation 数据时才可提供。部分数据不得被解释为全局 Inactive；覆盖不完整时必须保持 Unknown/Unavailable。
