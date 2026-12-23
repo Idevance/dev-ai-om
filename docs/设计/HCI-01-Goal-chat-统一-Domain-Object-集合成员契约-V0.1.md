@@ -11,7 +11,7 @@
 
 ## 1. 目的
 
-定义 Goal-chat Domain Object Explorer 的统一对象集合成员语义，使对象节点集合不随 Subject 切换而改变；Subject activation 作为独立的 AI-PM 关系/视图状态叠加到该集合上。
+定义 Goal-chat Domain Object Explorer 的统一对象集合成员语义。按当前已接受的产品设计，单独切换 Subject 不得改变已解析的对象节点集合；Subject activation 作为独立的 AI-PM 关系/视图状态叠加到该集合上。若未来另有经 Owner 明确授权的 membership 事件，集合变化必须归因于该独立事件，而不能被定义为 Subject 切换或 activation 的隐式副作用。
 
 本契约只定义逻辑职责和可观察语义，不规定线路、路由、字段命名、数据库表或部署拓扑。
 
@@ -25,7 +25,7 @@
 
 ## 3. 集合成员资格与 Goal-chat 视图
 
-本契约要求同一 Goal-chat 内的 Explorer 在切换 Subject 时保持其**已确定成员集合**稳定；但当前来源证据和已接受的产品设计尚未决定该集合由什么规则纳入成员。因此，本版本**不指定成员来源，也不把任何候选策略写成默认规则**。
+本契约要求同一 Goal-chat 内的 Explorer 在**仅切换当前 Subject、且没有独立 membership 事件发生**时保持其**已确定成员集合**稳定。当前来源证据和已接受的产品设计尚未决定该集合由什么规则纳入成员，因此本版本**不指定成员来源，也不把任何候选策略写成默认规则**。任何候选纳入策略若会使 Subject 切换本身改变集合，均与当前已接受的产品不变量冲突，不能在不修订产品设计和本节不变量的情况下被选用。
 
 必须区分三个概念：
 
@@ -33,7 +33,7 @@
 2. **Goal-chat Explorer membership**：某个技术 DomainObject 是否被纳入特定 Goal-chat 的 Explorer 集合。这是消费侧集合纳入策略，不能仅从 ProjC 对象存在这一事实推导。
 3. **Subject activation**：AI-PM/Goal-chat 拥有的 Subject 与对象之间的独立关系。除非 Owner 另行明确批准成员策略，否则 activation 本身既不自动创建成员资格，也不作为统一集合的完整来源。
 
-因此，当前唯一确定的不变量是：**Subject 切换不得自行改变已解析的 Goal-chat membership；membership 的建立、变化和完整性必须来自一个明确、经 Owner 接受的成员来源规则。**
+因此，当前唯一确定的不变量是：**Subject 切换和 Subject activation 状态变化本身不得创建、移除或改变已解析的 Goal-chat membership；membership 的建立、变化和完整性必须来自一个明确、经 Owner 接受的成员来源规则。若独立 membership 事件与 Subject 切换同时发生，集合变化必须由该事件单独解释，不得归因于切换动作。**
 
 ### 3.1 Project scope 是授权边界，不是成员规则
 
@@ -50,7 +50,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 
 - 显式 Goal-chat membership：用户或受控工作流将对象加入/移出特定 Goal-chat；
 - Project inventory 默认纳入：授权 Project 内满足规则的 ProjC 对象默认全部纳入；
-- Subject/CUT 驱动纳入：经明确批准的 Subject 激活或 CUT 相关事件可触发纳入，但必须定义其与取消激活、CUT 服务独立接受/丢弃语义的关系；
+- Subject/CUT 驱动纳入：**与当前已接受的 Subject 切换/activation 不改变对象集合不变量冲突，不属于本版本可直接选择的策略。** 若 Owner 未来希望允许 CUT 相关事件改变 membership，必须把它定义为独立、显式授权的 membership 事件（不得由 Subject 激活/取消激活自动触发），并同步修订本契约及 Explorer 产品设计；
 - 其他由 Owner 明确选择的纳入策略。
 
 无论最终选择何种策略，后续契约必须明确：成员创建/加入来源、移除与归档、Project scope 增删/变更时的重算或保留规则、跨 Project 同一对象去重与来源归属、无 Subject activation 对象的可见性、成员集合完整性，以及 canonical ref 的稳定性。不得用「曾经激活过」作为隐式成员资格规则。
@@ -74,8 +74,8 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 ## 4. Subject activation 叠加
 
 - activation 是 AI-PM/Goal-chat 所有的关系，不是 ProjC DomainObject 的生命周期或属性。
-- 当前 Subject 的 activation 快照是独立状态叠加，不自动决定成员资格，也不自动过滤对象成员集合。
-- 若未来 Owner 明确批准以 Subject activation 作为 membership 触发条件，必须把它定义为单独的纳入/移除规则，并明确取消激活、历史激活、跨 Subject 激活及 scope 变化的处理；不能把 activation 状态本身直接等同于 membership。
+- 当前 Subject 的 activation 快照是独立状态叠加，不决定成员资格，也不创建、移除或过滤对象成员集合。
+- 按当前已接受的产品设计，Subject activation / deactivation 不得作为 membership 触发条件。若 Owner 未来决定改变这一产品不变量，必须先显式修订本契约 §1/§3/§8 及 Explorer 产品设计，再另行授权后续实现；不能仅通过从 §3.2 候选清单中选择一项来隐式改变既有决定。
 - 同一对象可被多个 Subject 独立激活；一条 Subject 的激活/取消激活不得传播到其他 Subject。
 - 当前 Subject 的完整 activation 结果可标示 Active / Inactive；若 activation 通道不可用或不完整，则呈现 Unknown / Unavailable，而不是推断 Inactive。
 - “其他 Subject 已激活”或“所有 Subject 均未激活”等跨 Subject 摘要，只有在 AI-PM 能证明其覆盖了该 Goal-chat 的完整 Subject 集合和完整 activation 数据时才可提供。部分数据不得被解释为全局 Inactive；覆盖不完整时必须保持 Unknown/Unavailable。
@@ -119,7 +119,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 
 | 场景 | 预期 |
 |---|---|
-| 同一 Goal-chat 切换 Subject | 对象 canonical ref 集合不变 |
+| 同一 Goal-chat 仅切换 Subject（无独立 membership 事件） | 对象 canonical ref 集合不变；activation 变化不改变 membership |
 | 两个 Subject 对同一对象状态不同 | 节点只出现一次，各 Subject activation 独立 |
 | 对象未被任何 Subject 激活 | 是否保留由 Owner 接受的 membership 策略决定；不得仅因 ProjC 对象存在而推断纳入 |
 | 当前 Subject activation 通道失败 | 集合仍可独立呈现；activation 显示 Unknown/Unavailable |
@@ -127,7 +127,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 | 成员来源读取 unavailable | 不以 active refs、KB/PC、全量 ProjC inventory 或 fixture 回填；显示集合级不可用 |
 | Product-scoped Goal-chat | scope 由服务端授权上下文解析；Product–Project 链接不单独授予访问权 |
 | 同一对象被多个 Subject 激活 | 若该对象已是成员，canonical ref 只出现一次；各 Subject activation 独立 |
-| 关系指向集合外/不可读对象 | 不伪造节点；按 P1-02 的端点可见性规则处理 |
+| 关系任一端点不属于当前 Goal-chat membership 集合 | 即使该端点对调用主体可见且可解析，Explorer 也不渲染整条关系；不创建悬空边/占位端点，不显示关系详情、计数、筛选或搜索结果。P1-02 的端点授权/可见性规则仍独立适用；两类条件必须同时满足 |
 | 对象身份/修订缺失 | 明确缺失，不合成 canonical ref 或版本 |
 
 ## 9. 未决事项（实现前阻塞）
@@ -142,6 +142,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 | M-06 | Git/Markdown 规范内容到 ProjC 读取投影的权威恢复/一致性 | ProjC | 先解决 ProjC Markdown/Git 权威迁移设计；投影不得成为双主权威 |
 | M-07 | Goal-chat Explorer membership 的权威来源/纳入策略及成员生命周期（加入、移除、归档、scope 变化、无 Subject activation 对象） | AI-PM + Owner；ProjC 提供对象事实 | 比较显式 membership、Project inventory 默认纳入、Subject/CUT 驱动等候选；由 Owner 明确选择并修订本契约后才可冻结 |
 | M-08 | ProjC object identity 的唯一性作用域，以及跨 Project 同一 canonical object 的去重、归属及 membership 聚合规则 | ProjC（身份唯一性证明）+ AI-PM（消费侧聚合） | 明确 object ID 是全局唯一还是 Project-scoped；只有提供方证明同一稳定 ProjC identity 时才跨 Project 去重；不得仅因 object ID 字符串相同而合并，不得丢失来源 Project 或扩大授权范围 |
+| M-09 | Goal-chat membership 与 ProjC 关系端点的组合呈现规则（特别是“对调用主体可见但不属于当前 Goal-chat membership”的端点） | AI-PM + Owner；ProjC 提供关系端点事实 | 本版本采用保守候选默认：任一端点不属于当前 membership 时，Explorer 隐藏整条关系，且不以详情、计数、筛选、搜索或占位方式呈现；Owner 必须在契约接受前明确确认该规则或选择替代策略。P1-02 的端点授权/可见性谓词独立适用，不能替代 membership 判断 |
 
 ## 10. 明确非目标与授权边界
 
@@ -166,7 +167,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 - `Idevance/congition` README 与 AGENTS：clean rewrite skeleton；服务设计与 API 未建立；项目级设计只维护于 dev-ai-om。
 - `Idevance/dev-ai-om/protocol/catalog/README.md`：`IVP-PROJC-SERVICE-001` 为未来位置预留。
 
-本契约目前只确定 membership 与 ProjC 对象事实、Subject activation 的职责分离；成员纳入策略仍待 Owner 决策，M-01…M-08 尚未关闭。本文不是独立评审结论，不代表 Owner 接受，不是 API 冻结或实现授权。
+本契约目前只确定 membership 与 ProjC 对象事实、Subject activation 的职责分离；成员纳入策略仍待 Owner 决策，M-01…M-09 尚未关闭。本文不是独立评审结论，不代表 Owner 接受，不是 API 冻结或实现授权。
 
 ## 12. 版本记录
 
@@ -174,3 +175,4 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 - 2026-12-23 V0.1 修订：依据 DEV-REVIEW-080 作者侧审查，撤销「授权 Project scope 内全量 ProjC 对象自动成为成员」的默认规则；将 membership 纳入策略、生命周期和跨 Project 去重列为 Owner 待决，不改变 ProjC 对象事实权威。
 
 - 2026-12-23 V0.1 修订：针对 DEV-REVIEW-079 F-02，明确 Explorer 的 canonical identity 仅使用 `PROJC` / `projc/...`；将 DEV-TASK-119 的通用 `delivery/...` 引用命名空间与 Explorer 技术 DomainObject membership 分离；跨 Project identity 唯一性仍待 ProjC 提供方证明（M-08），未假设全局 ID 唯一。
+- 2026-12-23 V0.1 修订（DEV-REVIEW-080 IR-01/IR-02，作者侧有界整改，NOT INDEPENDENT）：明确 Subject 切换/activation 本身不改变 membership；将 Subject/CUT 驱动纳入标记为与当前产品不变量冲突，未来如变更须同步修订产品设计；明确任一关系端点不属于 Goal-chat membership 时 Explorer 隐藏整条关系，并新增 M-09 要求 Owner 接受前确认 membership × relation 组合规则。
