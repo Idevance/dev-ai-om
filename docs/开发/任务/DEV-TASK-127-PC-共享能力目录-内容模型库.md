@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-127`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现已合并 main、独立评审最终 PASS、证据已归档；待 Owner 最终验收后 Completed）
+- Status: **Completed**（Owner 最终验收：2026-12-23；技术交付、独立评审与证据归档均已完成）
 - Authorization: **Authorized** — Owner 于 2026-12-23 会话指示「创建任务并且实施，项目是 D:\projects\congition」；设计依据见授权来源
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（本会话为控制会话兼执行方，经 Owner 明确指示）
@@ -122,12 +122,14 @@
 | 2026-12-23 | 独立评审代理 | 定向复核：**PASS**，F-01…F-11 全 CLOSED；新 NOTE N-1/N-2 | 逐字存档 Re-Review |
 | 2026-12-23 | 控制会话（执行） | 快进合并至 congition main；N-1/N-2 小修 `4cfb019d`；main CI run `51296176622` **success** | congition main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`；CI run 链接见实施报告 |
 | 2026-12-23 | 控制会话 | 评审结果归档 + result/DEV-TASK-127 归档 + 本任务状态 In Progress→In Review | dev-ai-om 提交（见状态日志）；[评审结果](../评审/DEV-REVIEW-127-PC-共享能力目录-内容模型库-独立-评审-结果-2026-12-23.md) |
+| 2026-12-23 | Owner | **最终验收通过**；DEV-TASK-127 状态 In Review → Completed。验收仅覆盖 `pc-catalog` 内容模型/验证/加载能力，不接受 DRAFT 种子内容为正式目录，不裁决 SC-04/SC-05，也不授权 PC Service 实现 | Owner 明确确认：「确认」；本次会话记录 |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **In Progress / Authorized**（非 Proposed 起步：Owner 同会话先确认需求与落位（DEV-决策-015）后明确指示「创建任务并且实施」，创建即激活）。Actor：控制会话。
-- 2026-12-23: In Progress → **In Review**（实现合并 congition main `4cfb019d`、独立评审最终 PASS、result 归档完成；全部验收标准已勾验）。下一门禁：Owner 最终验收 → Completed。Actor：控制会话。
+- 2026-12-23: In Progress → **In Review**（实现合并 congition main `4cfb019d`、独立评审最终 PASS、result 归档完成；全部技术验收标准已勾验）。Actor：控制会话。
+- 2026-12-23: In Review → **Completed**（Owner 最终验收通过）。验收边界：接受 `pc-catalog` 内容模型、校验、INDEX 处理与加载能力；不将 15 条 DRAFT 种子语料升格为正式 PC 目录内容；不裁决 SC-04/SC-05/SC-08；不构成 PC Service 实现授权。Actor：Owner（确认）/控制会话（登记）。
 
 ## 12. Completion / closure
 
-全部验收标准已满足（§7 全勾）：实现合并（congition main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`，CI run `51296176622` success）、独立评审两轮闭环（最终 PASS）、证据归档于 [result/DEV-TASK-127/](../../../result/DEV-TASK-127/README.md)。**按本节既定门禁，Completed 标记待 Owner 最终验收**；验收通过后由控制会话或 Owner 更新状态。
+全部验收标准已满足（§7 全勾）：实现合并（congition main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`，CI run `51296176622` success）、独立评审两轮闭环（最终 PASS）、证据归档于 [result/DEV-TASK-127/](../../../result/DEV-TASK-127/README.md)。**Owner 已于 2026-12-23 明确最终验收通过，任务状态正式为 Completed。** 本次验收仅覆盖 `pc-catalog` 技术交付，不代表正式目录内容发布，不裁决 SC-04/SC-05/SC-08，也不授权 PC Service 实现。
