@@ -77,7 +77,7 @@ Do not freeze transport, HTTP routes, DTO field names, token formats, deployment
 2. PC V1 service-owned logical read contract candidate, after DEV-TASK-067 review/Owner decision prerequisites.
 3. [ProjC V1 service-owned logical read contract candidate](../../认知/ProjC-V1-服务读取契约候选-V0.1.md) — DRAFT @ `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`; includes and preserves the open items in the relationship sub-contract.
 4. Per-service authorization and exact-provenance matrices.
-5. [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md) — DRAFT @ `f73ad982d0ac0852d8400b754da163a1ec2f4bfb`; recommends AI-PM backend read composition/BFF, pending independent review and Owner decision.
+5. [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md) — DRAFT @ `58dc2058dbf3314c4c6404eb29fb8b915430fef3`; recommends AI-PM backend read composition/BFF, pending independent review and Owner decision.
 6. Traceability from each contract capability to the four accepted Explorer views.
 7. Open-decision register and review requests: [DEV-REVIEW-081 KB](../评审/DEV-REVIEW-081-KB-V1-服务读取契约-独立评审请求-2026-12-23.md), [DEV-REVIEW-082 ProjC](../评审/DEV-REVIEW-082-ProjC-V1-服务读取契约-独立评审请求-2026-12-23.md), [DEV-REVIEW-083 aggregation/identity](../评审/DEV-REVIEW-083-Cognition-Explorer-读取聚合与身份传播-独立评审请求-2026-12-23.md); all await independent reviewer assignment.
 
@@ -145,5 +145,8 @@ Complete only after all three service contracts have independent review and expl
 
 
 - 2026-12-23: Read-only source rebaseline completed. Current heads: congition/main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`; ai-pm/master `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; ai-pm-frontend/main `2d0967860f4d5982a134b0fac0f8cae438e243ff`. The three-commit congition delta adds pc-catalog (content-model library, not PC service/API); ai-pm delta is AGENTS-only IV-ACCESS-001 documentation; frontend delta is primarily Runner/SEM and leaves the legacy mutable Cognition page/client in place. No KB/PC/ProjC provider read API was found.
-- 2026-12-23: Delivered the aggregation/identity-propagation candidate @ blob `f73ad982d0ac0852d8400b754da163a1ec2f4bfb`. It recommends AI-PM backend read composition/BFF as a candidate only; current legacy pm_cognition endpoints and frontend CognitionPage are explicitly excluded as the new Explorer foundation. IV-ACCESS-001 runtime alignment remains unverified.
+- 2026-12-23: Delivered the aggregation/identity-propagation candidate @ blob `58dc2058dbf3314c4c6404eb29fb8b915430fef3`. It recommends AI-PM backend read composition/BFF as a candidate only; current legacy pm_cognition endpoints and frontend CognitionPage are explicitly excluded as the new Explorer foundation. IV-ACCESS-001 runtime alignment remains unverified.
 - 2026-12-23: Prepared independent review requests DEV-REVIEW-081 (KB), DEV-REVIEW-082 (ProjC) and DEV-REVIEW-083 (aggregation/identity). All are ready for an independent reviewer; no reviewer assignment or review result is claimed.
+
+
+- 2026-12-23: Corrected the IV-ACCESS-001 runtime status in the aggregation candidate. DEV-TASK-126 is Owner-Activated for HCI-01 authorization remediation; PR #81 and #83 are OPEN / unmerged at heads `37fbe0f0f4af53e95cd8559c92e7c91979fea28e` and `2a9ea04336b320e1384ebc6ac2ea410faf246a04`. Current ai-pm master remains `277ff0b1922eb575d683e40dbe50e9477ebc1f26` and its project visibility helper still uses the existing CallerScope predicate. The access policy is Owner-approved; runtime alignment is in progress, not yet proven on main. This Task does not authorize Explorer/provider implementation.
