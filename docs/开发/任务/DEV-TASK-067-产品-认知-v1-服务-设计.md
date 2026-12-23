@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-067`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN`
-- Status: **In Progress**
+- Status: **Completed**（设计交付 + 正式独立评审 PASS WITH FOLLOW-UP + Owner 决策闭环 DEV-决策-015/016/017，候选已批准；PC 服务实现属独立任务）
 - Authorization: **Authorized** — bounded PC V1 analysis/design/documentation in `Idevance/dev-ai-om` only; no PC service implementation is authorized
 - Last Updated: `2026-12-23`
 - Owner: Idevance Owner / Project Control Session
@@ -94,16 +94,16 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 7. Acceptance criteria
 
-- [ ] PC's authority and domain boundaries are explicit and consistent with IV-COG-REWRITE-001.
-- [ ] The design does not copy the PR #64 19-table schema or assume PostgreSQL/SQLx.
-- [ ] Markdown + Git remains the sole canonical authority for PC cognition content and content history.
-- [ ] Any proposed database or index is demonstrably rebuildable and cannot override canonical content.
-- [ ] Stable identity, revision, exact commit provenance, relationships and cross-domain references are specified.
-- [ ] Protected human decision/publication semantics are explicit and fail closed for AI/service identities.
-- [ ] CUT handling is consistent with CUT V1 and does not add an unauthorized second gate.
-- [ ] All material alternatives, trade-offs, assumptions, unresolved decisions and rejected legacy inputs are recorded.
-- [ ] Independent design review is completed; Owner decisions are listed separately from reviewer findings.
-- [ ] No implementation, schema, migration, API, deployment or production operation is performed under this Task.
+- [x] PC's authority and domain boundaries are explicit and consistent with IV-COG-REWRITE-001.
+- [x] The design does not copy the PR #64 19-table schema or assume PostgreSQL/SQLx.
+- [x] Markdown + Git remains the sole canonical authority for PC cognition content and content history.
+- [x] Any proposed database or index is demonstrably rebuildable and cannot override canonical content.
+- [x] Stable identity, revision, exact commit provenance, relationships and cross-domain references are specified.
+- [x] Protected human decision/publication semantics are explicit and fail closed for AI/service identities.
+- [x] CUT handling is consistent with CUT V1 and does not add an unauthorized second gate.
+- [x] All material alternatives, trade-offs, assumptions, unresolved decisions and rejected legacy inputs are recorded.
+- [x] Independent design review is completed; Owner decisions are listed separately from reviewer findings.
+- [x] No implementation, schema, migration, API, deployment or production operation is performed under this Task.
 
 ## 8. Dependencies and risks
 
