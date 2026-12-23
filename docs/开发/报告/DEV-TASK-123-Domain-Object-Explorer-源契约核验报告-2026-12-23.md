@@ -97,7 +97,7 @@ Owner 后续明确授权逻辑服务契约设计后，已在中央文档仓库�
 | P1-02 ProjC 关系契约 | [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md) | `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf` | DRAFT |
 
 关键语义：
-- P1-01：ProJC 是技术 DomainObject 成员权威；集合按服务端授权 Project scope 解析，与 Subject activation 分离；集合完整性不足时不得将缺失对象解释为不存在或 Inactive。
+- P1-01：ProjC 是技术 DomainObject 成员权威；集合按服务端授权 Project scope 解析，与 Subject activation 分离；集合完整性不足时不得将缺失对象解释为不存在或 Inactive。
 - P1-02：关系必须具有稳定身份/修订、明确 kind、端点角色、方向、多重性；aggregation/composition 只能由 ProjC 显式定义后表达。历史 `depends_on` / `implements` 不自动成为新重写的已批准 kind。
 
 未决项仍阻塞生产实现：P1-01 M-01…M-06；P1-02 R-01…R-10。两个候选均未冻结 API/DTO/schema，未创建服务协议，未修改源代码/数据库，未执行 CUT。独立评审和 Owner 接受仍待完成。
