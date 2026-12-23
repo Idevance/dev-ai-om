@@ -86,3 +86,18 @@ V0.1 可以继续作为产品交互候选，但以下内容必须标记为契约
 ## 7. 结论
 
 **设计方向可继续；生产契约尚未就绪。** 当前最关键的发现不是布局算法，而是 Goal-chat 统一对象集合与现有 Subject-scoped active-only 列表契约不一致。该问题应先在设计层明确，再决定是否需要修订 DEV-TASK-119 / 新建服务契约任务。UML 关系及 multiplicity 同样等待 ProjC 权威关系契约，不应由前端先行假设。
+
+## 8. P1-01 / P1-02 逻辑契约候选交付（2026-12-23）
+
+Owner 后续明确授权逻辑服务契约设计后，已在中央文档仓库提交以下候选：
+
+| 前置项 | 候选契约 | 精确 blob | 状态 |
+|---|---|---|---|
+| P1-01 统一对象集合成员来源 | [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md) | `e149c7504a24a8e7acd42245a66ccf0036319a0d` | DRAFT |
+| P1-02 ProjC 关系契约 | [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md) | `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf` | DRAFT |
+
+关键语义：
+- P1-01：ProJC 是技术 DomainObject 成员权威；集合按服务端授权 Project scope 解析，与 Subject activation 分离；集合完整性不足时不得将缺失对象解释为不存在或 Inactive。
+- P1-02：关系必须具有稳定身份/修订、明确 kind、端点角色、方向、多重性；aggregation/composition 只能由 ProjC 显式定义后表达。历史 `depends_on` / `implements` 不自动成为新重写的已批准 kind。
+
+未决项仍阻塞生产实现：P1-01 M-01…M-06；P1-02 R-01…R-10。两个候选均未冻结 API/DTO/schema，未创建服务协议，未修改源代码/数据库，未执行 CUT。独立评审和 Owner 接受仍待完成。
