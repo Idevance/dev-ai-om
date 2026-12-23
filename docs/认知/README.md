@@ -49,7 +49,7 @@
 - [KB 记忆新鲜度与上下文组装设计 V1](../设计/KB-记忆-新鲜度-与-上下文-组装-V1.md) — 拟议工作记忆新鲜度、来源失效、刷新生命周期和跨领域上下文组装；仅为设计。
 - [KB 记忆新鲜度来源契约审计 — 2026-12-09](../能力/审计/KB-记忆-新鲜度-来源-契约-审计-2026-12-09.md) — 源码层版本令牌、精确修订固定、事件覆盖和实现缺口。
 - [产品认知 — PC](产品-认知.md)
-- [PC V1 服务设计 — 第一性原理候选稿](PC-V1-服务-设计-候选-2026-12-17.md) — DEV-TASK-067 下的 DRAFT；Product 所有的 PC 服务设计，涵盖 Markdown/Git 内容权威、治理、关系和可选辅助持久化；尚未批准实现。
+- [PC V1 服务设计 — 第一性原理候选稿](PC-V1-服务-设计-候选-2026-12-17.md) — DEV-TASK-067 下的 DRAFT；Product 所有的 PC 服务设计，涵盖 Markdown/Git 内容权威、治理、关系和可选辅助持久化；2026-12-23 按 [DEV-决策-015](../开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) 完成 Owner 裁决修订（移除 `domain_object`、新增 `business_concept`、§15 产品级服务依赖引用语义），仍待复审，未批准实现。
 - [RoomKit 认知服务集成契约设计](../开发/任务/DEV-TASK-068-RoomKit-认知-服务-集成-契约-设计.md) — DEV-TASK-068 WP-0；共享文件系统/服务适配器、可信 Workspace 上下文、变更证据、Writer/队列和 Git 边界设计；仅为设计，不授权实现。
 - [RoomKit 认知服务集成契约候选 V0.1](RoomKit-认知-服务-集成-契约-候选-V0.1.md) — DEV-TASK-068 下的 DRAFT；已请求独立评审，尚未批准实现。
 - [RoomKit 认知服务集成契约候选 V0.3](RoomKit-认知-服务-集成-契约-候选-V0.3.md) — DEV-TASK-068 下的历史 DRAFT；独立增量评审结论为 PASS WITH CONDITIONS；后续评审已由 V0.4 取代；尚未批准实现。
@@ -57,6 +57,7 @@
 - [RoomKit 认知服务集成契约候选 V0.5](RoomKit-认知-服务-集成-契约-候选-V0.5.md) — **Owner 已接受的设计基线（2026-12-18）**，属于 DEV-TASK-068；范围为 Single-Product / Single-Directory / Single-Writer V1，采用仅通过 Git 进行跨网络同步、本地 journal/恢复和 fail-closed 完整性策略；R1 使用一个覆盖进程生命周期的 OS 独占锁及有序 drain；R2 保留精确的移动前/后配对；此前的 WriterQuiesced/finalization-guard/generation/watermark 设计已被取代；R1/R2 独立复审在三项 MINOR 修复及同一 Reviewer 定向复核后最终 PASS（评审候选 blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`；Owner 接受状态更新 blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`）；**尚未授权实现**——实现、数据库/模式、API/MCP、CUT 冻结和部署均需独立 Task 及明确授权。
 - [ProjC 数据模型与治理基线 V1](PROJC-数据-模型-与-治理-基线-V1.md) — 项目范围对象分类体系、关系权威、证据、提案/发布、冲突及实现证据。
 - [ProjC 技术关系逻辑与读取契约 V0.1](ProjC-技术关系逻辑与读取契约-V0.1.md) — P1-02 候选；关系身份/修订、kind 注册表、端点角色、方向、多重性与 aggregation/composition 语义；DRAFT，未冻结 API/Schema 或授权实现。
+- [ProjC V1 服务设计——派发输入候选（2026-12-23）](ProjC-V1-服务-设计-输入-候选-2026-12-23.md) — 为尚不存在的 ProjC V1 服务设计任务预登记 Owner 已确认输入（DomainObject 定义域、存储格式倾向、公开服务/组件对象类型、kind 扩展方向，依据 DEV-决策-015）；DRAFT，不授权实现或任务派发。
 - [Idevance 产品认知架构 V1](../设计/Idevance-产品-认知-架构-V1.md) — 已批准的 PC 产品范围边界；详细数据模型和治理仍在推进。
 - [AI-PM KB / PC / ProjC 架构迁移评审](../治理/评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — 将遗留 KB/PC 服务架构、ProjC 对象注册表、检索设计和历史实现审计，与本目录的核心认知基线进行对照协调。
 - [Idevance AI 知识与访问基线 V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md) — 具有约束力的 Team 全域人类协作策略；规定 PC/ProjC/KB/业务记录/ADR 的统一 LLM 理解、一次人类确认以及不采用日常对象级 ACL。
