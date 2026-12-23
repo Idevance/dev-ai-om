@@ -24,8 +24,10 @@ Use the Owner-confirmed [KB V1 design baseline](../../认知/KB-V1-设计-基线
 - Document discovery/search candidate listing and supported filters;
 - Document metadata and canonical Markdown retrieval;
 - exact source revision / Git commit provenance and citation identity;
-- current-vs-historical/deleted-document semantics as already governed by KB V1;
+- current-vs-historical/deleted-document semantics, preserving KB V1 open details as explicit TBDs;
 - authorization scope, bounded pagination, errors and unavailable behavior.
+
+Logical candidate delivered: [KB V1 服务读取契约候选 V0.1](../../认知/KB-V1-服务读取契约候选-V0.1.md), blob `d440e3e09c43737ccb30e6ba302ec8f584458226`; DRAFT, pending independent review and Owner acceptance.
 Do not introduce Memory, Source, Evidence or Revision as new KB domain objects; provenance/revision fields in a read response do not create such objects.
 
 ### 2.2 PC read contract
@@ -36,7 +38,9 @@ PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服
 
 Use the central [ProjC data model and governance baseline](../../认知/PROJC-数据-模型-与-治理-基线-V1.md) as a domain input, while retaining its explicit open decisions and historical implementation qualifications. Define Project/repository-scoped discovery, technical DomainObject detail, ProjC-owned relationships (including implements), evidence/source references, exact Git provenance, and reference-resolution semantics. Do not infer general retrieval or cross-Project traversal from legacy read-only reference channels.
 
-The relationship portion is now represented by the DRAFT [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `aad3865cf686e16ce208663f872fccb8dbf9b1e5`. It is a logical sub-contract candidate, not the complete ProjC read API. It explicitly defers O-01, O-02, O-07 and O-09; those items remain open and must not be reported as closed.
+The relationship portion is represented by the DRAFT [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `aad3865cf686e16ce208663f872fccb8dbf9b1e5`. It is a logical sub-contract candidate, not the complete ProjC read API. It explicitly defers O-01, O-02, O-07 and O-09; those items remain open and must not be reported as closed.
+
+The provider-level logical contract candidate is now [ProjC V1 服务读取契约候选 V0.1](../../认知/ProjC-V1-服务读取契约候选-V0.1.md), blob `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`. It explicitly separates ProjC inventory from Explorer membership and does not replace the future ProjC V1 domain service design task.
 
 ### 2.4 Cognition Explorer membership dependency
 
@@ -69,9 +73,9 @@ Do not freeze transport, HTTP routes, DTO field names, token formats, deployment
 
 ## 5. Deliverables
 
-1. KB V1 service-owned logical read contract candidate.
+1. [KB V1 service-owned logical read contract candidate](../../认知/KB-V1-服务读取契约候选-V0.1.md) — DRAFT @ `d440e3e09c43737ccb30e6ba302ec8f584458226`.
 2. PC V1 service-owned logical read contract candidate, after DEV-TASK-067 review/Owner decision prerequisites.
-3. ProjC V1 service-owned logical read contract candidate, including the relationship sub-contract, with explicit disposition of relevant O-01…O-09 items.
+3. [ProjC V1 service-owned logical read contract candidate](../../认知/ProjC-V1-服务读取契约候选-V0.1.md) — DRAFT @ `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`; includes and preserves the open items in the relationship sub-contract.
 4. Per-service authorization and exact-provenance matrices.
 5. A narrow aggregation-placement and partial-failure decision proposal for Cognition Explorer.
 6. Traceability from each contract capability to the four accepted Explorer views.
@@ -134,3 +138,7 @@ Complete only after all three service contracts have independent review and expl
 
 - 2026-12-23: DEV-REVIEW-080 second author-participated adversarial pass found F-06 (P1), F-07/F-08 (P2). Remediation aligned Explorer §3.3 and ProjC relationship contract §§5/10/12.1: dangling relations are hidden end-to-end by default; internal endpoint resolution/authorization states are not exposed as caller-enumerable signals; O-02 default hiding is decided while internal diagnostics/consistency remain deferred. Independent non-author review is still required.
 - 2026-12-23: DEV-TASK-125 在 P1-01 上完成 DEV-REVIEW-080 IR-02 消费侧关系过滤防旁路补充。P1-01 消费方依赖当前权威 blob 为 `7a5a9cf63f2ccf8e118b742d9f80e910dc7c4011`（上文 2026-12-23 记录所 pin 的 `84375eda…` 及后续 `31c3cb73…` / `c8fbd413…` 均已被取代）。消费方依赖语义更新：ProjC 提供方端点可见性门槛（P1-02）与 Goal-chat 消费方 membership 门槛是两个独立且须同时满足的门槛——即使 ProjC 返回关系，任一端点不属于当前 Goal-chat 已解析 membership 时，Explorer 隐藏整条关系，且消费侧过滤必须先于任何外部可观察的选择/聚合/排序/分页/缓存投影/呈现结果（显式覆盖分页总数、页边界、游标/续接、空页模式、排序/排名效应，关系元数据/摘要/分面/徽标/标签，以及缓存键/缓存复用/过期缓存投影）；membership 过滤是消费侧呈现规则，不是 ProjC 授权规则/ACL，不得要求 ProjC 接收 Goal-chat membership（P1-02 保持 `aad3865cf686e16ce208663f872fccb8dbf9b1e5` 未变）。M-07（membership 来源）与 M-09（组合规则及例外）保持 Owner 待决。DEV-TASK-124（IR-01/IR-02 有界契约修订）因 §2 基线漂移（P1-01 已被作者侧提交 `7e360d06` 取代）记 STOPPED，由 DEV-TASK-125 取代。定向复核待执行；原独立评审 CHANGES REQUIRED 结论未被关闭；本记录不构成 Owner 接受或实现授权。
+
+
+- 2026-12-23: 在 DEV-TASK-122 授权范围内交付两个提供方逻辑契约候选：KB V1 @ blob `d440e3e09c43737ccb30e6ba302ec8f584458226`、ProjC V1 @ blob `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7)。两者均为 DRAFT，未获独立评审或 Owner 接受；不冻结 API/DTO/Schema/Protocol，不授权实现。
+- 2026-12-23: PC 提供方契约继续受 DEV-TASK-067 前置门禁约束。当前 PC 候选 blob `785f1cb1bdcca8fe7056d51d700db77c32bfc325`；DEV-REVIEW-067 报告为 CHANGES REQUIRED / NOT INDEPENDENT，后续文档整改尚待真正独立复审与 Owner 接受。不得将 PC V1 DRAFT 当作已批准契约。
