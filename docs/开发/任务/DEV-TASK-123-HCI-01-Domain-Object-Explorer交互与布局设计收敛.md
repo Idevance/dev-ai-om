@@ -123,3 +123,5 @@ Not authorized:
 ## 11. Closure
 
 Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. P1-01/P1-02 contract candidates additionally require DEV-REVIEW-080 disposition and Owner acceptance before service-contract freeze or implementation. Implementation requires a separate Owner-authorized task.
+
+- 2026-12-23: DEV-REVIEW-080 author-participated review completed and recorded at [DEV-REVIEW-080 作者参与审查报告](../评审/DEV-REVIEW-080-作者参与审查报告-2026-12-23.md), verdict **CHANGES REQUIRED / NOT INDEPENDENT**. P1-01 candidate currently assumes all ProjC objects in authorized Project scope are Explorer members, conflicting with accepted design §10.2 which leaves Goal-chat membership source undecided. P1-01 remediation is required before external independent review. P1-02 logical framework retained with follow-up findings F-02…F-05; no API/schema/code/CUT implementation authorized.
