@@ -298,6 +298,8 @@ KB、PC 和 ProjC 使用**三个独立 Git 仓库**，每个认知服务一个�
 
 > **V1 运行模型说明（2026-12-18）：** Owner 已确认的 [DEV-TASK-068 V0.5 范围修订](../dev/tasks/DEV-TASK-068-V0.5-owner-scope-amendment-2026-12-18.md) 将 V1 Writer 模型缩小为**每个产品指定一个顺序执行的 Cognition Writer**（Single-Product / Single-Directory / Single-Writer）。§16.1.1/§16.2 描述的按 Project 并发 Writer 和按 Project 惰性 Writer 保留为未来设计的架构能力，但不属于 V1 运行模型；并发修改 ProjC Project 目录被延期。
 
+> **PC 锚点仓库拓扑修订（2026-12-23，DEV-决策-017 P-3）：** 本节"PC 拥有并运作自己的 PC 仓库"（单仓装所有产品）修订为 **PC 服务为每个锚点运作一个独立 Git 仓库**：锚点两类——`product:<id>`（单产品的产品认知）与 `platform:<tenant>`（平台级认知，如共享能力目录，DEV-决策-015 D15-8 的落点）；仓库根 = 锚点根（无 `products/` 层），PC 每 anchor 一个 Workspace（对称于 §16.1.1 中 ProjC 的每 Project 一 Workspace）。无产品的项目默认只有 ProjC、无 PC 内容；project 锚暂不引入。ProjC 维持"一仓多 Project 目录"不变。本修订由 PC V1 设计冻结裁决包（P-3）触发；原文保留于上方与本文件历史作为证据。KB 单仓不变。
+
 ### 16.1 RoomKit 文件操作层与服务边界
 
 - KB、PC 和 ProjC 使用 [RoomKit Tools](https://github.com/roomkit-live/roomkit-tools) 的 Rust 文件系统组件作为共享实现组件。这不意味着采用更广泛的 RoomKit Agent 框架。
