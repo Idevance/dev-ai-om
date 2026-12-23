@@ -36,7 +36,7 @@ PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服
 
 Use the central [ProjC data model and governance baseline](../../认知/PROJC-数据-模型-与-治理-基线-V1.md) as a domain input, while retaining its explicit open decisions and historical implementation qualifications. Define Project/repository-scoped discovery, technical DomainObject detail, ProjC-owned relationships (including implements), evidence/source references, exact Git provenance, and reference-resolution semantics. Do not infer general retrieval or cross-Project traversal from legacy read-only reference channels.
 
-The relationship portion is now represented by the DRAFT [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `c3b645ec64edd7954c92dbcce0bcb46ff337aede`. It is a logical sub-contract candidate, not the complete ProjC read API. It explicitly defers O-01, O-02, O-07 and O-09; those items remain open and must not be reported as closed.
+The relationship portion is now represented by the DRAFT [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `a351bc59619b4a2a1f6af211e171d3febaa96d9f`. It is a logical sub-contract candidate, not the complete ProjC read API. It explicitly defers O-01, O-02, O-07 and O-09; those items remain open and must not be reported as closed.
 
 ### 2.4 Cognition Explorer membership dependency
 
@@ -125,8 +125,8 @@ Any implementation or wire-level API work requires a separately named Task and e
 Complete only after all three service contracts have independent review and explicit Owner decisions, and the aggregation/authentication dependency is documented. Completion does not activate DEV-TASK-121 implementation.
 
 - 2026-12-23: Cognition Explorer P1-01/P1-02 logical candidates were delivered under DEV-TASK-123 and are now linked as inputs to this provider-contract task:
-  - P1-01 consumer requirement: [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), blob `14e8177d2ee2a298926fe0fe470f84118dbd0302`.
-  - ProjC relationship sub-contract: [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), blob `c3b645ec64edd7954c92dbcce0bcb46ff337aede`.
+  - P1-01 consumer requirement: [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), blob `84375edab2bfadf8787a79eb7033a4d2bc2a923f`.
+  - ProjC relationship sub-contract: [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), blob `a351bc59619b4a2a1f6af211e171d3febaa96d9f`.
   - DEV-REVIEW-080 requests non-author review of both exact candidates. The ProjC sub-contract is not the complete ProjC read contract; O-01/O-02/O-07/O-09 remain deferred. No service code, API, schema, database or canonical cognition content was changed.
 - 2026-12-23: DEV-REVIEW-080 author-side review returned CHANGES REQUIRED / NOT INDEPENDENT; the findings were remediated in the revised exact candidates now pinned above. A non-author independent review remains required before either candidate can be accepted or used to authorize implementation.
 
