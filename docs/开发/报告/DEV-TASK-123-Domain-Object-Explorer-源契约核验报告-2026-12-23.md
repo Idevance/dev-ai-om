@@ -106,3 +106,8 @@ Owner 后续明确授权逻辑服务契约设计后，已在中央文档仓库�
 ## 9. DEV-REVIEW-079 F-03 事实刷新（2026-12-23）
 
 重新读取 GitHub PR #13：状态 OPEN、Draft、未合并；当前 head 为 `3f87415c4b9a4b509778507842c9191bde64750a`。本报告 §1 与 §5 中此前的旧 head 引用已刷新为该 SHA。该事实刷新不改变 PR 状态，也不构成合并、Ready 或实现授权。
+
+
+## 10. F-02 canonical identity 边界修订（2026-12-23）
+
+Explorer 技术 DomainObject identity 固定为 `PROJC` / 小写 `projc/<object_type>/<object_id>`。DEV-TASK-119 Domain Context 的通用 authority resolver 仍可包含 `delivery/...`，但该引用命名空间不构成 Explorer membership，不能映射或合并为 ProjC identity。该边界已同步至 P1-01 候选（blob `31c3cb73978a5518adbafc36865b9288584ddc51`）、View Model（blob `9524af68bf1d0c6a4639e40e43a3b929e00723c2`）及 Domain Context（blob `dd0e5d1323d6b763a167e659eb98c9eac949e598`）。跨 Project objectId 唯一性仍未获 ProjC 提供方证明，不能仅凭字符串相同去重；见 P1-01 M-08。
