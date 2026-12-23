@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-116`
 - Type: **IMPLEMENTATION + TEST + REVIEW + EVIDENCE**（前端）
-- Status: **Draft — V1.0 候选修订版（2026-12-21）· 待独立复核 + Owner 审批与实施派发**
+- Status: **Draft — V1.0 候选修订版 · 独立复核已完成 = CHANGES REQUIRED（2026-12-23，[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md)：F-116-R1/R2 两项 Major + R3…R8 Minor/Info，待定向修订）→ 修订后提交 Owner 审批与实施派发**
 - Authorization: **未授权实施**。本任务契约经 Owner 指示制定（2026-12-21「goal-chat 前端也需要制定了」），并按 Owner 复审意见修订为 V1.0 候选（同日，处置记录见 §11）；契约存在不等于实施授权。实施派发、分支写入、PR 创建与合并均须 Owner 明确批准。
 - Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + vue-router 5 + Pinia 3 + vue-i18n 11 + reka-ui；vitest + happy-dom；Playwright；`@digua/http` 统一客户端，`sessionFetch` 401→refresh→replay；质量门 vue-tsc / eslint --max-warnings 0 / prettier / check:i18n / check:prism-tokens）
 - Backend dependency: ai-pm Goal-chat 后端 S1–S5：[PR #81](https://github.com/Idevance/ai-pm/pull/81)（**Open，未合并**；分支 `feat/goal-chat-alpha-s1-foundation` @ `37fbe0f0`，base `master`，2026-12-21 REST 实测；同日 CI 11/11 绿——CI 绿不等于合并或验收）；产品语义以 DEV-TASK-115 交付包为准；派发与 R3 前须再次刷新实际状态，不得以本文记录值当作届时状态
@@ -135,6 +135,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 - 2026-12-21：Owner 指示制定 goal-chat 前端任务契约；完成文档面与 ai-pm-frontend 现状面调查（S0–S5 计划无前端步骤；S6 分支 `765d9aa` 为未授权候选实现）；本契约以 Draft 建立，待 Owner 审批与派发。
 - 2026-12-21（V1.0 候选修订）：Owner 复审提出 F-116-01…05 与简化要求；本修订逐项落实（见 §11）。现状基线经 REST 实测刷新：ai-pm-frontend PR #12 Open/Draft，head `765d9aa` 未变，base `main@d3ae5f0`；ai-pm PR #81 Open 未合并，head `37fbe0f0`（同日 CI 11/11 绿，不构成合并或验收）。修订基线 `dev-ai-om main@8e255e89`；修订时实际查阅：HCI-01 V1.0 全文、状态看板 HCI-01 节、`docs/认知/README.md`、`docs/认知/加载-策略.md`。契约通过独立复核前不进入实施阶段。
 - 2026-12-22：Owner 提供《Subject Context 与 Output 引用集成验收补遗 V0.1》（F-116-06）；本契约挂接该补遗（文件头、§2 基线表、R1 重点核对项、§4.1 边界 11、§8 证据），契约仍处于「待独立复核 + Owner 审批派发」状态，本次挂接不改变该门禁。挂接时实际查阅：补遗 V0.1 全文（含逐字 Owner 原文与基线对照）、HCI-01 V1.0 §7/§8。
+- 2026-12-23（独立复核交付）：正式独立复核完成（独立代理 sess_68b934c8，只读；钉契约 blob `10be6264`）= **CHANGES REQUIRED**——F-116-R1/R2 两项 Major（UI 交互规范 V1.0 零挂接；与 118/119/122 线边界零引用）+ R3…R8 Minor/Info。评审结果：[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md)。契约进入「待定向修订」状态；R1/R2 修订落地并复核确认后，方可提交 Owner 审批与实施派发（R1 差距审计不受后端 PR #81 合并阻塞；R3 联调受其阻塞）。
 
 ## 11. 修订记录（V1.0 候选，2026-12-21）
 
