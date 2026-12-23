@@ -24,8 +24,8 @@
 - Explorer 节点集合属于 Goal-chat，不属于某个 Subject。
 - 切换 Root / Child Subject 时，节点集合保持一致；同一个 canonical ref 只对应一个节点。
 - 同一对象可被多个 Subject 激活，不复制节点。
-- 对象身份使用 ProjC canonical ref；不使用 SVG element ID 或布局坐标作为领域身份。
-- ProjC 仍是 Domain Object 身份、对象内容与正式关系的唯一权威来源；KB、PC 不构成并列对象权威。
+- 对象身份使用稳定 canonical ref；不使用 SVG element ID 或布局坐标作为领域身份。canonical ref 的 authority 编码、大小写规整与作用域，必须以经接受的 P1-01 membership/读取契约为准；在该契约完成跨文档统一前，不把 `projc/...` 或 `delivery/...` 任一形式写成已定案的 Alpha 解析规则。
+- ProjC 仍是 Domain Object 技术事实、对象内容与正式关系的唯一领域权威；KB、PC 不构成并列对象权威。**领域权威归属与当前 Alpha canonical ref 的 authority 前缀/可解析状态是两个不同问题**，不得仅凭前者推断后者。
 - Goal-chat 对象集合如何形成和读取，必须由服务契约明确；本设计不假设 ProjC 已提供 Goal-chat-scoped API。
 
 ### 2.2 Subject Activation
@@ -41,6 +41,7 @@
 |---|---|---|
 | 当前 Subject Active | 当前 Subject 明确激活 | 正常不透明度、强调描边/激活标识 |
 | 当前 Inactive、其他 Subject Active | 当前未激活但被其他 Subject 激活 | 中低不透明度 |
+| 当前 Inactive、跨 Subject 摘要 Unknown | 当前状态明确未激活，但其他 Subject 状态未知 | 保留 Inactive 标识；附加“跨 Subject 未知”标识，不套用其他 Subject Active 或全部 Inactive 的视觉样式 |
 | 所有 Subject Inactive | 已知没有 Subject 激活 | 更低不透明度 |
 | Pending | 激活操作在途 | 保持可辨识，等待标识，位置暂时稳定 |
 | Unknown | 无法确定当前 Subject 激活状态 | 独立问号/纹理；不得伪装 Inactive |
@@ -49,6 +50,8 @@
 透明度可从 Active 100%、其他 Subject Active 约 60%、全部未激活约 40% 开始调试；这些是视觉参数，不是领域语义。降低透明度不得使标题、边界或交互目标不可辨认。
 
 **数据约束**：区分「其他 Subject Active」与「所有 Subject Inactive」需要完整的 Goal-chat 激活摘要。只有当前 Subject 快照时，不能推断跨 Subject 状态，应显示 Unknown 或不显示跨 Subject 统计。
+
+**复合降级规则（F-01）**：当当前 Subject activation snapshot 完整、对象当前状态明确为 Inactive，但跨 Subject 摘要缺失、不完整或不可用时，当前状态仍呈现为 Inactive，并独立附加“跨 Subject 未知”标识；不得把它改写成当前 Subject Unknown，也不得呈现为“其他 Subject Active”或“所有 Subject Inactive”。
 
 ## 3. UML-inspired 关系表达
 
@@ -71,7 +74,7 @@
 
 支持 `1`、`0..1`、`*` / `0..*`、`1..*`、`m..n`。多重性标注在关系端点，描述该端点对应的对端对象数量。例如 `1 —— 1..*` 两端标注各自独立，不能交换。
 
-只有 ProjC 权威关系契约实际提供端点多重性时才显示数字。缺失时不补默认值、不从关系类型推断。当前上位技术契约的关系形状尚未明确方向和 multiplicity 字段，属于契约依赖，不得在 fixture 之外宣称为生产事实。
+端点 X 的多重性表示：针对对端的**单个对象实例**，与该单个对端实例相关联的 X 端对象数量下界/上界。两端分别按各自对端实例解释，不能互换。只有 ProjC 权威关系契约实际提供且明确其语义类型的端点多重性时才显示数字。缺失时不补默认值、不从关系类型推断。当前上位技术契约的关系形状尚未明确方向和 multiplicity 字段，属于契约依赖，不得在 fixture 之外宣称为生产事实。
 
 ### 3.3 悬空关系与端点可见性
 
@@ -86,9 +89,10 @@
 ### 4.1 布局优先级
 
 1. 当前 Subject Active：最高中心吸引权重。
-2. 多个 Subject 共同 Active 且当前 Subject Active：在当前 Active 集合内优先靠近中心。
-3. 仅其他 Subject Active：中低权重，位于激活核心外围。
-4. 所有 Subject Inactive：最低权重，优先位于外圈。
+2. 多个 Subject 共同 Active 且当前 Subject Active：在当前 Active 集合内优先靠近中心；此规则仅在跨 Subject 摘要完整时启用。
+3. 仅其他 Subject Active：中低权重，位于激活核心外围；此规则仅在跨 Subject 摘要完整时启用。
+4. 所有 Subject Inactive：最低权重，优先位于外圈；此规则仅在跨 Subject 摘要完整时启用。
+4a. 当前 Subject Inactive、跨 Subject 摘要 Unknown：保留当前已知 Inactive 状态，但不参与“仅其他 Subject Active / 所有 Subject Inactive / 多 Subject 共同 Active”的分类与权重推断；优先保持已有位置稳定。首次布局时使用中性、非中心吸引的保守位置，不得将其标为“所有 Subject Inactive”。
 5. Unknown / Unavailable：不参与激活权重推断，尽量保持位置稳定。
 6. Pending：请求完成前避免因短暂状态频繁移动。
 
@@ -125,6 +129,8 @@
 ## 6. 交互与详情
 
 - 单击节点：选择并显示只读详情。
+- V0.1 Explorer 不提供 Activate / Deactivate 操作入口；激活/取消激活意图由 Goal-chat 的其他已授权交互入口发起。Explorer 仅反映服务提供的权威状态。
+- Pending 仅表示 Explorer 从服务/应用状态接收到的外部激活或取消激活操作正在处理中；Explorer 不自行创建该操作，也不因显示 Pending 而推断操作来源或成功结果。
 - 拖动节点：手工调整位置并自动锁定。
 - Subject 切换：只改变激活视角和未锁定节点布局；对象集合不变。
 - 关系详情：显示 kind、label、方向（若权威提供）、两端 canonical ref、多重性（若权威提供）。
@@ -183,6 +189,7 @@
 | Goal-chat 统一对象集合来源 | 现有 Subject active-only 列表不足 | 需定义 Goal-chat-scoped 显式对象成员来源 |
 | 跨 Subject 激活摘要 | 未确认完整读取能力 | 缺失时不展示跨 Subject 名单/数量，不推断 |
 | ProjC 关系方向、kind、multiplicity | 当前 alpha 契约未提供关系面 | 只读核验；缺失时单独设计服务契约 |
+| canonical ref authority 编码与规整 | VM 契约勘误⑧将 AuthorityDomain 收敛为 `PROJC`；DEV-TASK-119 仍定义开放 authority 集合并记录 Alpha 可解析 `delivery/...`、`projc/...` unavailable | 存在跨契约张力；由 P1-01 membership/读取契约统一 canonical 形式、authority 分解、大小写规整与作用域；统一前不得假设可解析前缀或据此做跨来源去重 |
 | ProjC 读侧服务/协议 | congition clean rewrite 尚无服务 API | 依 TB-006 另行设计/批准 |
 | 布局偏好持久化 | 不属于 V0.1 | 仅会话内保留 |
 | 透明度、间距、动画时长 | 视觉调参项 | 浏览器验收后调整 |
@@ -195,7 +202,7 @@
 - DEV-TASK-119 §2.3 / §8 R-5 明确 alpha 不提供 `relations`。
 - `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` 是 clean rewrite skeleton；README 声明服务代码、schema、API 尚未建立。旧 ProjC 基线不自动构成新服务契约。
 - 因此，当前不能声称生产数据已提供 Association / Dependency / Aggregation / Composition、关系方向或端点 multiplicity；也不能从当前 Subject 快照推断其他 Subject 激活情况。
-- `Idevance/ai-pm` PR #83 当前 OPEN / unmerged，head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`；`Idevance/ai-pm-frontend` PR #13 当前 OPEN / Draft / unmerged，head `8459cdb72183800d80e1f2663a09f3baef0a5ab1`。本设计不改变两者状态。
+- `Idevance/ai-pm` PR #83 当前 OPEN / unmerged，head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`；`Idevance/ai-pm-frontend` PR #13 当前 OPEN / Draft / unmerged；本次 2026-12-23 复核 head `3f87415c4b9a4b509778507842c9191bde64750a`。本设计不改变两者状态。
 
 证据详见 [DEV-TASK-123 Source Contract Reconciliation Report](../开发/报告/DEV-TASK-123-Domain-Object-Explorer-源契约核验报告-2026-12-23.md)。本补遗不冻结新 API、不授权代码实现；数据能力须由服务契约另行明确。
 
@@ -289,3 +296,17 @@ Owner 接受本文件所定义的产品交互与布局方向，接受范围包�
 ### 10.3 作者参与的安全一致性修订（2026-12-23；NOT INDEPENDENT）
 
 依据 DEV-REVIEW-080 第二轮反方审查 F-06，§3.3 已改为端点不可见/不可确认时默认隐藏整条关系；删除来源节点或详情中的默认 unresolved 提示。该规则同时适用于节点/关系详情、计数、筛选与搜索。匿名悬空表示必须经过安全审查并由 Owner 明确批准。此为作者参与修订，不替代非作者独立评审。
+
+### 10.4 DEV-REVIEW-079 有界修订处置（2026-12-23）
+
+本节逐项记录独立评审发现的处置。修订不改变产品方向，不构成 P1 契约接受或实现授权。
+
+| Finding | 级别 | 处置 | 当前状态 |
+|---|---|---|---|
+| F-01 跨 Subject 摘要不可用时的复合降级映射 | P2 | §2.3 增加“当前 Subject Inactive + 跨 Subject Unknown”独立呈现；§4.1 禁止将该复合态归入其他 Subject Active 或全部 Inactive，并规定位置稳定/中性布局 | 已按设计层修订；待 Owner 确认 |
+| F-02 canonical authority / identity 跨契约不一致 | P2 | §2.1 明确领域权威与 canonical ref 前缀不是同一概念；§10 登记 VM 契约与 DEV-TASK-119 的 authority/解析差异。最终 canonical 形式、大小写、作用域与去重规则交由 P1-01 契约统一 | 已登记；**契约层仍未解决**，不得据此冻结身份格式 |
+| F-03 PR #13 head 引用过期 | P3 | §10.1 刷新为 2026-12-23 实测 head `3f87415c4b9a4b509778507842c9191bde64750a`；源契约核验报告同步刷新 | 已修订 |
+| F-04 multiplicity 端点语义基准不够精确 | P3 | §3.2 明确端点 X 的基数针对对端单个对象实例解释 | 已修订 |
+| F-05 Pending 意图来源未定义 | P3 | §6 明确 V0.1 Explorer 不提供 Activate/Deactivate 入口；Pending 仅反映外部已授权入口发起、由服务回报的在途操作 | 已修订 |
+
+F-02 仍是 P1-01 契约工作面中的未决一致性问题。即使本设计文档已登记该问题，也不代表 membership 契约、VM 契约或 DEV-TASK-119 已完成同步。上述文档修订须由 Owner 确认；DEV-REVIEW-080 仍独立进行，两个 P1 契约仍须分别经非作者评审和 Owner 接受。
