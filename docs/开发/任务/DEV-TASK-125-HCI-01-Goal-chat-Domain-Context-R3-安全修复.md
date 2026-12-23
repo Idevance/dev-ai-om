@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-125`
 - Goal: `DEV-GOAL-001`
 - Type: **BACKEND SECURITY REMEDIATION + TEST（ai-pm）**
-- Status: **IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW**（2026-12-23；R1 复审阻断项（resolver TOCTOU）已在原分支追加修复并交付，等待第二轮独立复审；PR #83 处置维持 CHANGES REQUIRED）
+- Status: **SECOND INDEPENDENT REVIEW PASS（2026-12-23）；AWAITING OWNER DISPOSITION**（R1 TOCTOU 修复经第二轮独立复审确认关闭，见 §7；PR #84 维持 Draft，合并须 Owner 单独决定；PR #83 处置维持 CHANGES REQUIRED）
 - Authorization: Owner 通过 [Idevance/dev-ai-om#48](https://github.com/Idevance/dev-ai-om/issues/48) 派发的有界修复任务（两个 P1 + 直接必要测试与证据；不合并、不 release、不扩展功能）
 - Dispatched identifier: 本任务在 Issue #48 中以 `DEV-TASK-124` 派发；**标识符冲突**：登记时核验发现主线 `a1a8fbc8` 已将 `DEV-TASK-124` 用于无关任务 [DEV-TASK-124 — DEV-REVIEW-080 IR-01/IR-02 有界契约修订](./DEV-TASK-124-DEV-REVIEW-080-IR-01-IR-02-有界契约修订.md)。按 Issue #48 §ID collision note 的预授权规则，本修复改登记为下一个未用标识 **DEV-TASK-125**，并在此显式记录冲突与父子关系：本任务是 HCI-01 Goal-chat Domain Context（DEV-TASK-119 / PR #83）R3 评审（[R3 评论](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977360524)）的 P1-01/P1-02 有界修复，与 DEV-REVIEW-080 IR 修订无关联。
 - Implementation repo: `Idevance/ai-pm`
@@ -83,5 +83,20 @@ PR #84 复审（R1）确认阻断问题：`resolve_requirement()` / `resolve_wor
 
 - **Verdict：`NOT INDEPENDENT`；未签发任何形式的 PASS。** 本轮不得计入第二轮独立复审。
 - [PR #84 独立性冲突声明](https://github.com/Idevance/ai-pm/pull/84#issuecomment-7981459398)（2026-12-23）；基线核验（HEAD/base/1 提交/3 文件/CI run 51255957698 绑定 `7aa72993`）与技术自查记录见该声明及实现者交付评论（§5 证据行），仅供真正独立复审人参考，不构成审查结论。
-- **第二轮独立复审状态：PENDING SECOND INDEPENDENT REVIEW（仍未完成）。** 需 Owner 将复审派发给未参与 PR #84 实现、R1 定位与修复的独立审查者，针对 HEAD `7aa72993` 逐项验证 `resolve_product_scoped` 并发语义（事务/行锁/授权绑定/最终读取原子性）、5 个屏障测试真实性与 P1-01/P1-02 回归完整性。
+- **第二轮独立复审状态：COMPLETED —— PASS（2026-12-23，见 §7）。** 复审已派发至未参与 PR #84 实现、R1 定位与修复的独立审查会话并完成；本轮（NOT INDEPENDENT）仅作独立性冲突记录保留。
 - 任务状态维持 §5 行的 `IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW`；本登记不含合并授权。
+
+## 7. 第二轮独立复审登记（PASS，2026-12-23）
+
+复审按 §2 独立性要求派发至未参与 PR #84 实现（af8145f5）、R1 问题定位与 R1 修复（7aa72993）的独立审查会话执行，针对 HEAD `7aa72993ac798d7c192071ba1686f50d5dce4267` 完成。完整报告：[PR #84 第二轮复审报告](https://github.com/Idevance/ai-pm/pull/84#issuecomment-7982578843)。
+
+- **Verdict：`PASS`**（无未关闭 P1/P2；三条 P3 观察项不阻断）。**本 PASS 不含合并授权**：PR #84 维持 Draft，合并须 Owner 单独决定；PR #83 处置维持 CHANGES REQUIRED。
+- 独立性：全新会话，与 §6 NOT INDEPENDENT 轮的实现会话非同一会话；作者侧材料仅作范围/基线参考，事实声称逐项独立核验。
+- 漂移核验：GitHub REST 实测 PR head/base 与审查基线零漂移；R1 恰 1 提交 3 文件（+636/−124）。
+- §4.A/§4.B/§4.C：`resolve_product_scoped` 单事务 + 对象行 `FOR SHARE`（READ COMMITTED 行版本行为核验，全仓无隔离级别覆盖）+ `require_project_member_on` 同谓词委托（diff 字节级核验，仅 pool→executor）+ 最终读取绑定已授权 Project 并原子复断 link；无 fallback/重试绕授权；list/detail/refresh comparison/worker/REST 五面经同一 choke point 继承修复（REST 处理器调用同一服务入口实测确认）。
+- §4.D：五个并发测试真实性确认——pg_stat_activity 屏障（active+Lock+`pg_blocking_pids` 锚定阻塞者）+ 被阻塞语句 SQL 文本二次取证（表名+FOR SHARE）+ 500×20ms 有界超时 panic 不降级 + 改属 `rows_affected==1` 前提断言 + 专用池 application_name 身份隔离。
+- §4.E：P1-01/P1-02 回归保持——R1 diff 对既有测试零删除零弱化（仅 1 行 import 重排）；P1-02 实现文件（cognition.rs/refresh.rs）不在 R1 diff 内，行为不变。
+- 证据核验：CI [run 51255957698](https://github.com/Idevance/ai-pm/actions/runs/51255957698) 绑定 `7aa72993`、workflow_dispatch、success，9 绿（triage + Linux 全量 4 分片 + doctests + test-archive + windows-mirror-lock + public-registry-build）+ 3 个 affected-closure 设计内 skip；套件计数独立清点 domain_context 17 / cognition_refresh 24 / pm-api 5，与交付声称一致；本地独立复跑（Windows，wp6-pg16@5432，--test-threads 2）17/17、24/24、5/5 全绿。
+- 环境性失败受控实验（独立新增证据）：`team_device_credential_migration::s1_team_with_devices_cannot_be_deleted` 于同一 HEAD 下 wp6-pg16@5432 **PASS**、aipm-dev-postgres@16433 **FAIL**（行 252，`fk_device_owner_team_tenant` FK 未阻断 team 删除——实例 schema 状态差异）、base `2a9ea043` @ 16433 **同位 FAIL**、CI Linux 同 HEAD **PASS**——失败完全归因 DB 实例环境，base 即存在，与本 PR 无关联（交付声称升级为独立证实）。
+- 观察项（P3，不阻断）：OBS-1 `resolve_product_scoped` 的 `ExecutorMissing` 分支不可达（防御性匹配，无害）；OBS-2 ②授权与③最终读取两语句间的 membership 撤销窗口与全仓入口门禁同一既有请求期语义（非本修复引入，归属竞态已由行锁关闭）；OBS-3 提交路径屏障测试证明 fail-closed 结果，授权目标语义由代码构造 + PG 标准行版本行为 + 回滚路径绑定保证。
+- 状态：`SECOND INDEPENDENT REVIEW PASS / AWAITING OWNER DISPOSITION`；本登记不含合并授权。
