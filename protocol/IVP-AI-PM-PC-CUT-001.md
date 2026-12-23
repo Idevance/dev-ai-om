@@ -1,7 +1,7 @@
 # IVP-AI-PM-PC-CUT-001 — AI-PM ↔ PC 服务 CUT 线路集成契约（PC 边界传输绑定）
 
 - 状态：**草稿（Draft）**——未经独立评审、未经 Owner 批准、不构成任何实现授权；不得据本记录的 TBD 或示例臆造未定义的线路行为
-- 版本：`0.1.0`
+- 版本：`0.1.1`
 - 创建/更新日期：`2026-12-23`
 - 提供方负责人：PC 服务 = `Idevance/congition`（预留/提交两侧；服务本体尚未实现，实现未授权）；AI-PM = `Idevance/ai-pm`（回调接收/Task 请求接收两侧；具体责任人 TBD）
 - 消费方负责人：AI-PM（作为 PC 预留/提交的调用方）；PC 服务（作为回调与 Task 请求的调用方）
@@ -62,7 +62,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 PC（Product Cognition）时，�
   - 提交：**先持久化后 ACK**（CUT 基线 §6.1）；ACK 表示 PC 已持久接管请求（AI-PM 跟踪态 = `submitted`），不表示 PC 已决定吸收或处理完成。PC 对同一 UUID 的重交按 §8.2 幂等仲裁，ACK 响应携带请求**当前**状态（含终态重放，见 §5.2）。
   - 回调：**先持久化终态后回调**（CUT 基线 §9 规则 1）；AI-PM ACK 表示已幂等记录该终态；PC 收到 ACK 前按 §8.3 重发。
   - Task 请求：AI-PM **先持久创建 Task 后响应**（对齐 CUT 基线 §11.1「首次请求创建一个 Task 并返回其 Task ID」）；响应携带 `task_ref` 才算成功。
-- **操作身份：** `request_uuid`（PC 签发，标识一次 PC 侧逻辑消费请求）；`reservation_key`（AI-PM 签发，仅用于预留操作的幂等重放，见 §8.1，不是请求身份）；`source_request_id`（PC 签发，标识一次逻辑 Task 创建请求）；`callback` 无独立身份，以 `request_uuid` + 终态三元组仲裁。
+- **操作身份：** `request_uuid`（PC 签发，标识一次 PC 侧逻辑消费请求）；`reservation_key`（AI-PM 签发，仅用于预留操作的幂等重放，见 §8.1，不是请求身份）；`source_request_id`（PC 签发，标识一次逻辑 Task 创建请求）；`callback` 无独立身份，以 `request_uuid` + 终态值二元组仲裁。
 - **异步性：** 提交后的 PC 域内处理时长不受本协议约束（可长期停留 `submitted`，§9.3）；AI-PM 不查询处理进度——本协议**刻意不定义**进度/状态查询端点（依据 CUT 基线 §7「AI-PM 不需要 processing 状态」，避免诱导 AI-PM 管理服务内部进度；丢失 ACK 的恢复手段是幂等重交，不是查询）。
 - **取消：** 本协议无取消语义。CUT 是一次性不可变工作项（CUT 基线 §3.3）；已提交请求不可撤销，终态不可重开。预留未使用即自然过期（§8.1）。
 
@@ -94,7 +94,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 PC（Product Cognition）时，�
 
 ## 5. 线路契约
 
-所有请求体首字段为 `contract_version`（当前 `"1.0"`，string，必填）。请求信封中的**未知字段一律拒绝**（`VALIDATION_FAILED`，400）——信封完全由本记录定义，从严利于互操作调试；`payload` 对象内部对 PC 不透明，其内部字段不受本规则约束（由 §5.6 规范化与摘要完整性约束）。响应 MAY 携带本记录未列出的附加字段，消费方必须容忍未知响应字段。
+所有请求体必含 `contract_version` 字段（当前 `"1.0"`，string，必填；JSON 对象无序，不要求其为物理首字段）。请求信封中的**未知字段一律拒绝**（`VALIDATION_FAILED`，400）——信封完全由本记录定义，从严利于互操作调试；`payload` 对象内部对 PC 不透明，其内部字段不受本规则约束（由 §5.6 规范化与摘要完整性约束）。响应 MAY 携带本记录未列出的附加字段，消费方必须容忍未知响应字段。
 
 ### 5.1 预留（AI-PM → PC）
 
@@ -157,7 +157,8 @@ AI-PM 把一条经用户确认的 CUT 分发给 PC（Product Cognition）时，�
 | `git_commit_sha` | string | `accepted` 必填，否则禁止 | 是 | 算法标记的完整 commit OID（`sha1:` 或 `sha256:` 前缀 + 十六进制；对齐 PC 候选 §14.2 OID 纪律）；指向 PC 权威仓库中包含该 CUT 更新的提交 |
 | `anchor_kind` | string | `accepted` 必填 | 是 | `product` / `platform`（PC 锚点拓扑 P-3 的两类锚点，供 AI-PM 诊断定位） |
 | `anchor_id` | string | `accepted` 必填 | 是 | 锚点标识（`product:<id>` / `platform:<tenant>` 形态；不透明 string） |
-| `changed_paths` | array[string] | `accepted` 必填 | 是 | 仓库相对路径清单（1–200 项；`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL/大小写碰撞——PC 候选 §14.2 路径纪律）——「足以定位更新」（CUT 基线 §8.1）的最小定位证据 |
+| `changed_paths` | array[string] | `accepted` 必填 | 是 | 仓库相对路径清单（1–200 项；`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL/大小写碰撞——PC 候选 §14.2 路径纪律）；超 200 项时填字典序前 200 项并置 `paths_truncated=true`——「足以定位更新」（CUT 基线 §8.1）的定位证据以 `git_commit_sha` 为权威，本清单为诊断性定位 |
+| `paths_truncated` | boolean | `accepted` 必填 | 否 | `true` = `changed_paths` 因上限截断、非完整清单（评审 F-8）；完整变更集恒以 `git_commit_sha` 指向的提交为准 |
 | `reason` | string | `discarded`/`failed` 必填 | 是 | 简明结论（≤ 500 字符；`failed` 的 reason 必须是终局性判定的可诊断描述；临时性失败永不产生本回调） |
 
 响应（200 = AI-PM 已幂等记录）：
@@ -209,7 +210,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 PC（Product Cognition）时，�
 
 ### 5.6 CUT payload 规范化与摘要（TBD-4 定案）
 
-- **规范化算法：RFC 8785 JSON Canonicalization Scheme（JCS）。** 输入必须是有效 JSON 数据模型：拒绝重复对象键、非有限数值、未配对 surrogate；标识符与时间戳一律字符串（避免数值精度分歧）；不做隐式 NFC/NFD Unicode 转换。
+- **规范化算法：RFC 8785 JSON Canonicalization Scheme（JCS）。** 输入必须是有效 JSON 数据模型。**解析级可执行约束（PC 接收侧在本版本强制）**：拒绝重复对象键、非有限数值、未配对 surrogate、不可按 RFC 8785 规范化的输入、规范化字节 > 1 MiB。**建模规则（强制时点 = AMP-1 冻结后，评审 F-2）**：「标识符与时间戳一律字符串」依赖 CUT payload 内容模型（AMP-1，未冻结），本版本 PC 接收侧**不**按此条拒绝 payload——该规则随 AMP-1 冻结并挂接后随版本升档生效，并列入 golden vectors 的建模类反例。解析级与建模级约束的 enforcement 归属以此划分为准。不做隐式 NFC/NFD Unicode 转换。
 - **摘要输入：** JCS 输出的 UTF-8 字节，无 BOM、无附加空白、无末尾换行；**无域分离前缀**（见下）。
 - **摘要值：** `sha256:` + 小写十六进制 SHA-256。
 - **计算责任：** AI-PM 在用户确认冻结 payload 时计算一次（CUT 基线 §3.2 步骤 6 / §6.2），对 KB/PC/ProjC 三服务提交**同一**摘要值；PC 在提交校验时对接收 payload **重算并比对**，不一致即拒绝（`PAYLOAD_DIGEST_MISMATCH`，400，不可重试——内容已变，重试无意义）。
@@ -302,7 +303,7 @@ Authorization: Bearer <PC_SERVICE_JWT>
 
 ### 6.3 租户与范围
 
-- 全部请求携带 `tenant_id`；PC 侧以「预留时记录的租户」为该请求的终身租户锚：提交租户不一致 → 拒绝；回调/Task 无租户字段（回调靠 UUID 归属原请求；Task 请求显式携带）。
+- 全部请求携带 `tenant_id`；PC 侧以「预留时记录的租户」为该请求的终身租户锚：提交租户不一致 → 拒绝；回调无租户字段（靠 UUID 归属原请求）；Task 请求显式携带 `tenant_id`（§5.4）。
 - 跨租户访问、未知租户、身份无法解析：一律 fail-closed 拒绝（401/403/404 按错误表）。
 - 本协议不引入 Product/Project 级 ACL 语义；PC 领域内 (tenant, product) 授权是 PC 域内事务（PC 候选 §6）。
 
@@ -327,6 +328,8 @@ Authorization: Bearer <PC_SERVICE_JWT>
 | `RESERVATION_EXPIRED` | 410 | 预留存在但已过期（CUT 基线 §5 强制拒绝） | 否 | 否 | 重新预留取得**新** UUID；旧 UUID 弃用 |
 | `RESERVATION_KEY_CONFLICT` | 409 | 同 `reservation_key` 携带不同 `tenant_id`/上下文 | 否 | 否 | 停止复用该 key；诊断 AI-PM 侧 key 管理 |
 | `IDEMPOTENCY_CONFLICT` | 409 | 同 UUID 异 payload/摘要（CUT 基线 §6.2） | 否 | 原请求已生效 | 绝不覆盖原请求；按 AI-PM 内部流程处置 |
+| `TASK_REQUEST_CONFLICT` | 409（AI-PM 侧） | 同 `(source, source_request_id)` 异内容指纹（CUT 基线 §11.1） | 否 | 原请求已生效（原 Task 不变） | 绝不覆盖原 Task；按 AI-PM 内部流程处置（§8.4） |
+| `VERSION_UNSUPPORTED` | 400 | `contract_version` ≠ 本记录支持的版本（当前仅 `"1.0"`；评审 F-1） | 否 | 否 | 调用方升级至双方约定的 `contract_version` 后重交；版本协商无自动机制（§10/§13） |
 | `RATE_LIMITED` | 429 | 超 §8.5 限额 | 是（按 `Retry-After` 头） | 否 | 退避后重试 |
 | `CALLBACK_CONFLICT` | 409（AI-PM 侧） | 同 UUID 但终态与已记录结果冲突（CUT 基线 §9） | 否 | AI-PM 已有记录 | PC 停止重发，转为诊断告警（重发无法修复身份冲突） |
 | `CALLBACK_UNKNOWN_REQUEST` | 404（AI-PM 侧） | UUID 不在 AI-PM 跟踪记录（CUT 基线 §9：拒收并暴露诊断） | 否 | 否 | PC 停止重发，转为诊断告警 |
@@ -345,7 +348,7 @@ Authorization: Bearer <PC_SERVICE_JWT>
 
 - 同 UUID + 同 payload（重算摘要一致）→ 返回既有 ACK/当前状态（含终态重放），不产生第二个逻辑请求、不重复处理。
 - 同 UUID + 异 payload/摘要 → 409 `IDEMPOTENCY_CONFLICT`，原请求保留。
-- ACK 丢失/超时 → **同 UUID 同 payload 重交**直至获得可验证 ACK；这是「是否已提交」的唯一判定手段（§4）。
+- ACK 丢失/超时 → **同 UUID 同 payload 重交**直至获得可验证 ACK；这是「是否已提交」的唯一判定手段（§4）。**AI-PM 侧规范（评审 F-7）：提交 ACK 未决（未知成功与否）期间，AI-PM 不得为同一 CUT 发起新预留**——同 UUID 同 payload 重交是唯一恢复路径；PC 侧对 CUT-ID 的 Git 历史查重（IV-COG-REWRITE-001 §16.1.6）只是域内最后防线，不豁免本规则。
 - 幂等仲裁的并发兜底：PC 侧对 `request_uuid` 建唯一约束；并发重交由唯一约束 + 既有记录比较仲裁，仅一个逻辑请求存在。
 - 幂等记录保留期限：请求记录（身份+payload+摘要+状态）自终态起保留 ≥ 180 天（部署可延长；不可短于）；支撑同窗口内的重交恢复。
 
@@ -401,6 +404,7 @@ Authorization: Bearer <PC_SERVICE_JWT>
 ## 10. 版本与兼容性
 
 - **版本位置：** 每个请求/响应体必填 `contract_version`（当前 `"1.0"`）；路由无版本段。
+- **版本门控（评审 F-1）：** 接收方收到 `contract_version` ≠ 其支持版本（当前 `"1.0"`）的请求时，必须以 400 `VERSION_UNSUPPORTED` 拒绝——**无自动协商、无降级路径**；版本升级按 §13 的两侧同步顺序执行，协商机制属未来设计（TBD，§14）。C-23 为对应一致性场景。
 - **向后兼容变更（可升次版本）：** 响应新增可选字段；请求新增**可选**字段（两侧同步发布，旧接收方按「未知请求字段拒绝」规则须先升级接收方再启用——发布顺序见 §13）；新增错误码（不可重试语义默认）。
 - **破坏性变更（必须升主版本并经双方评审）：** 删除/改义/必填化既有字段；摘要算法、规范化 profile、状态枚举、路由变更；鉴权机制变更；限额/时效参数的语义性收紧。
 - **未知字段处理：** 请求信封未知字段拒绝（§5 前言）；响应未知字段必须容忍。
@@ -436,7 +440,7 @@ Authorization: Bearer <PC_SERVICE_JWT>
 | C-11 | 回调冲突：同 UUID 异终态 | 409 `CALLBACK_CONFLICT`；既有记录保留；PC 停止重发 |
 | C-12 | 未知 UUID 回调 | 404 `CALLBACK_UNKNOWN_REQUEST`；PC 停止重发 |
 | C-13 | 回调重启恢复：投递未 ACK 时 PC 重启 | 从持久投递记录恢复重发直至 ACK |
-| C-14 | 长期 pending：`submitted` 存续超过任意阈值 | AI-PM 不转 `failed`；无自动终态；回调随时可被接受 |
+| C-14 | 长期 pending：`submitted` 存续 ≥ 24 小时（模拟阈值，经时钟注入/测试配置实现，无须真实等待） | AI-PM 不转 `failed`；无自动终态；回调随时可被接受 |
 | C-15 | 临时失败不终态：PC 内部 Git 临时故障期间提交的请求 | 请求保持 `submitted`；恢复后照常出终态 |
 | C-16 | Task 正路径 + 幂等重放 | 同键同内容 → 原 `task_ref`，`task_created=false` |
 | C-17 | Task 冲突：同键异内容 | 409 `TASK_REQUEST_CONFLICT`；原 Task 不变 |
@@ -445,6 +449,9 @@ Authorization: Bearer <PC_SERVICE_JWT>
 | C-20 | 限额：超预留速率或并发上限 | 429 + `Retry-After` |
 | C-21 | 请求信封未知字段 | 400 `VALIDATION_FAILED` |
 | C-22 | 规范化 golden vectors：§5.6 向量集跨语言逐字节一致 | 全部一致；含 1 MiB 边界 |
+| C-23 | 版本不匹配（评审 F-1）：`contract_version` = `"2.0"` | 400 `VERSION_UNSUPPORTED`；不持久化；无协商 |
+| C-24 | 负载上限（评审 F-4）：规范化 payload > 1 MiB / 请求体 > 1.25 MiB | 413 `PAYLOAD_TOO_LARGE`；不持久化 |
+| C-25 | 提交租户不一致（评审 F-4）：提交 `tenant_id` ≠ 预留时租户 | 400 `VALIDATION_FAILED`；不持久化 |
 
 ## 13. 发布与迁移
 
@@ -474,3 +481,4 @@ Authorization: Bearer <PC_SERVICE_JWT>
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-23 | 初始草稿：PC 边界四操作（预留/提交/回调/Task 请求）线路定案——HTTP/REST 传输与端点、TB-002/TB-004 鉴权链、JCS 规范化 + 单一 SHA-256 摘要（无前缀，二选一理由 §5.6）、reservation_key 幂等预留、提交/回调/Task 幂等与重试退避、长期非终态规范块、错误模型、C-1…C-22 一致性清单、修订提案 AMP-1 上报 | 未启用；Draft，不构成实现授权 | DEV-TASK-128 执行会话候选稿；来源基线见文件头；待 DEV-REVIEW-128 独立评审 + Owner 批准 |
+| 0.1.1 | 2026-12-23 | DEV-REVIEW-128 评审修复轮（PASS WITH FOLLOW-UP → F-1…F-8 全部落地）：F-1 版本门控显式化（非支持版本 → 400 `VERSION_UNSUPPORTED` + C-23，§10 互引 §13）；F-2 §5.6 拆分解析级/建模级约束（字符串强制时点 = AMP-1 冻结后）；F-3 错误表补 `TASK_REQUEST_CONFLICT`；F-4 C 清单增 C-23…C-25、C-14 改具体模拟阈值；F-5 §6.3/§3 措辞修正；F-6 §5 前言改「必含 contract_version」；F-7 §8.2 增 AI-PM 侧 ACK 未决期防双请求规范；F-8 回调增 `paths_truncated` 截断标记 | 未启用；Draft，不构成实现授权；语义（§5 字段定义/§7 行为/§9 状态机）不变 | DEV-REVIEW-128 独立评审（评审会话 sess_68b934c8 线同级先例；评审对象 blob `eb4feeec`/`33e59ed3`）；修复由控制会话按评审者处方执行，待定向复核 + Owner 批准 |
