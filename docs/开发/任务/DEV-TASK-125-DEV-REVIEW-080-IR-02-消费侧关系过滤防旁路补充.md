@@ -111,3 +111,17 @@ Return task/session identity, start/end time, baseline and final main HEAD, each
 ## 11. Baseline correction history
 
 - 2026-12-23: Corrected the execution baseline procedure because creating this task itself advanced `main` from the pre-task HEAD `7cb41caf` to task-creation commit `1c443982`. The correction commit must be the sole direct child of `1c443982` and may change only this task file. Harness must verify that exact parent/changed-path relationship and use the correction commit as its execution starting tip. This prevents the task's own setup commit from triggering a false stop while preserving strict stop-on-concurrency behavior.
+
+## 12. Execution log
+
+- 2026-12-23 **Started**：执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（ZCode harness）按控制会话派发 pickup（派发登记提交 `631cb793`）。逐字加载根 `AGENTS.md`、本契约及全部引用基线；起始 `origin/main@631cb793`。
+- 2026-12-23 **基线核验结果与经批准的重新钉定**：§5.1 三项实质钉定逐字节一致（P1-01 `c8fbd413`、P1-02 `aad3865c`、评审请求 `6ac9fcaf`）；但 main tip 未等于基线更正提交 `08e4a56e`——其上已有 32 个提交（含控制会话派发登记 `631cb793` 对本文件与 DEV-TASK-124 记录的编辑，及同名 ID 的另一 DEV-TASK-125 R3 安全修复任务文件的状态记录），加执行前新到提交 `b8ef64c7` 共 33 个，**均未触及上述三项钉定字节**。控制会话（即派发方，2026-12-23 同日）批准按当前 main 重新钉定执行，执行起点 tip `b8ef64c7248ddc7496d0bfd62a33caebadcae283`。同一裁定：DEV-TASK-124 因其 §2 基线漂移（P1-01 已被作者侧提交 `7e360d06` 从 `31c3cb73` 取代为 `c8fbd413`，触发其 §2/§8 停止条件）记 **STOPPED** 并由本任务取代（不宣称 Delivered）；DEV-TASK-122/123 的追加式同步属本任务交付的经授权范围扩展。
+- 2026-12-23 **Delivered — Pending Targeted Review**（执行会话交付；非独立复核，非 Owner 接受）：
+  - P1-01：`c8fbd413…` → `7a5a9cf63f2ccf8e118b742d9f80e910dc7c4011`，仅 §8 关系行 / M-09 / 版本记录（commit `314449bd0115ba1430ed74524f819cf6ee9325df`）；IR-01 文字未动。
+  - 评审请求：`6ac9fcaf…` → `27f7d338feca8479da86bf19efa02449d03b3c35`，仅 §1 blob 钉定与 §6.1 IR-02 复核清单（commit `7cf71fdcd50b0e46a069a76ae35c3fcb857e89f5`）。
+  - DEV-TASK-124 记录：`95b30bd6…` → `dc1cce76b5578a0f2c3622bc99f95eed86348374`，STOPPED/superseded 记录（commit `7808f65a4926450cfb2dd966c7203e8ace5b701b`）。
+  - 经授权扩展：DEV-TASK-122 `c4550aca…` → `99b4a184bd9487ee7892494dc23eade089e87f85`（commit `ac57aa3d`）；DEV-TASK-123 `5fec529b…` → `4f625027ae4f68109d86948f8f23fe4381ed74d1`（commit `6a0161dc`）。均为纯追加，未改动既有行。
+  - P1-02：保持 `aad3865cf686e16ce208663f872fccb8dbf9b1e5` 逐字节未变（A1 核验通过）。
+  - Issue #47 追加评论（未改正文与既有评论）：https://github.com/Idevance/dev-ai-om/issues/47#issuecomment-7986803899
+  - 结果归档：`result/DEV-TASK-125/`（README 索引与执行报告，含 A1–A10 验收矩阵与 Required return）。
+  - 状态：**Delivered / Pending Targeted Review**。定向复核待执行；原评审会话执行复核必须标记 **NOT INDEPENDENT**。原独立评审 CHANGES REQUIRED 结论未被关闭；M-07/M-09 保持 Owner 待决；无 API/DTO/schema/数据库/游标/缓存实现规定，无实现授权。
