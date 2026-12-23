@@ -179,3 +179,5 @@ Complete only after the design package has been independently reviewed and Owner
   - [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), blob `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf` — DRAFT; defines stable relation identity/revision, kind registry, endpoint roles, direction, multiplicity and explicit aggregation/composition requirements.
   - Neither candidate freezes routes/DTO/schema or creates an API protocol. `IVP-PROJC-SERVICE-001` remains a future inventory slot; no service API is asserted to exist.
   - Both candidates require independent review and Owner acceptance before any service contract freeze or implementation proposal. Open questions M-01…M-06 and R-01…R-10 remain explicit blockers.
+
+  - Independent review request [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) is prepared and pins both exact candidate blobs; non-author review is pending.
