@@ -23,33 +23,39 @@
 4. PC 拥有 Product 语义；PC 对象不是本 Explorer 技术 DomainObject 节点集合的并列成员来源。PC 与 ProjC 的跨域关系仍按各自所有权解析。
 5. 前端只消费 AI-PM/服务提供的只读结果，不直接读取 Git、数据库、ProjC 工作树或 cognition-fs。
 
-## 3. 集合定义
+## 3. 集合成员资格与 Goal-chat 视图
 
-对一个经过服务端授权的 Goal-chat 读取上下文，Explorer 的逻辑成员集合为：
+本契约要求同一 Goal-chat 内的 Explorer 在切换 Subject 时保持其**已确定成员集合**稳定；但当前来源证据和已接受的产品设计尚未决定该集合由什么规则纳入成员。因此，本版本**不指定成员来源，也不把任何候选策略写成默认规则**。
 
-**在该 Goal-chat 的有效 Project scope 集合内，由 ProjC 权威登记且可供该调用主体读取的技术 DomainObjects 的并集。**
+必须区分三个概念：
 
-该集合具有以下不变量：
+1. **ProjC 对象事实**：对象身份、定义、正式修订、对象类型及其权威可见性由 ProjC 拥有。
+2. **Goal-chat Explorer membership**：某个技术 DomainObject 是否被纳入特定 Goal-chat 的 Explorer 集合。这是消费侧集合纳入策略，不能仅从 ProjC 对象存在这一事实推导。
+3. **Subject activation**：AI-PM/Goal-chat 拥有的 Subject 与对象之间的独立关系。除非 Owner 另行明确批准成员策略，否则 activation 本身既不自动创建成员资格，也不作为统一集合的完整来源。
 
-- 集合成员资格由 ProjC 对象权威与 Goal-chat 已授权 Project scope 决定，不由当前 Subject 的 active refs 决定。
-- 切换 Subject、切换回此前 Subject、创建/删除 activation 记录，不改变集合成员身份。
-- 同一 ProjC canonical object ref 在集合中最多出现一次；跨 Project 的对象身份必须保持可区分。
-- 不因对象被当前 Subject 激活而创建对象；不因未被任何 Subject 激活而移除对象。
-- 不从 cognition_digest、LLM 推断、KB 文档、PC 对象或 HTML fixture 推导正式 DomainObject。
-- 未经 ProjC 权威提供的对象类型、对象状态、关系或修订不得由 AI-PM/前端补造。
+因此，当前唯一确定的不变量是：**Subject 切换不得自行改变已解析的 Goal-chat membership；membership 的建立、变化和完整性必须来自一个明确、经 Owner 接受的成员来源规则。**
 
-### 3.1 Project scope
+### 3.1 Project scope 是授权边界，不是成员规则
 
-- Project-scoped Goal-chat：使用其服务端已授权的 Project scope。
+- Project-scoped Goal-chat：使用服务端已授权的 Project scope 作为可查询边界；scope 内的所有对象是否自动成为成员，仍待 Owner 决定。
 - Product-scoped Goal-chat：只能使用 AI-PM 现有权威上下文解析出的 Project scope 集合；不能由前端根据 Product–Project 链接自行扩展。Product–Project 关联本身不是 ACL，读取仍须先通过服务端 Tenant/Team/主体授权。
 - 若 Goal-chat 上下文不能确定有效 Project scope，必须明确返回 scope 不完整/不可用；不得退化为全 ProjC 仓库扫描或使用 Subject active refs 猜测范围。
-- 多 Project 并集的具体 scope 解析规则必须与 AI-PM 已批准的授权/上下文契约保持一致；本文不新增权限。
+- 多 Project 并集的 scope 解析规则必须与 AI-PM 已批准的授权/上下文契约保持一致；scope 仅限制可访问范围，不决定该范围内哪些对象成为 Explorer 成员。
 
-### 3.2 ProjC 成员资格
+### 3.2 ProjC 对象事实与成员纳入策略分离
 
-ProjC 提供方应能在指定 Project scope 下表达其正式 DomainObject 集合及集合完整性。其规范内容权威仍为 ProjC 自有 Markdown/Git；数据库、索引、缓存或图投影只能作为可重建读取投影，必须可追溯到 ProjC 对象身份和精确来源修订。
+ProjC 是技术 DomainObject 身份、定义、正式修订及其权威可见性的唯一来源。ProjC 可以在经授权 Project scope 内提供对象发现/清单能力，但该清单**不因此自动等同于 Goal-chat Explorer membership**。
 
-旧 ProjC V1 基线列出的 `repository`、`tech_stack`、`repository_module` 是历史模型证据，不自动冻结为新重写的完整对象类型注册表。新服务对象类型与正式状态由 ProjC 专属设计另行确定。
+Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owner 比较的策略例子包括（仅列为候选，不表示推荐或已批准）：
+
+- 显式 Goal-chat membership：用户或受控工作流将对象加入/移出特定 Goal-chat；
+- Project inventory 默认纳入：授权 Project 内满足规则的 ProjC 对象默认全部纳入；
+- Subject/CUT 驱动纳入：经明确批准的 Subject 激活或 CUT 相关事件可触发纳入，但必须定义其与取消激活、CUT 服务独立接受/丢弃语义的关系；
+- 其他由 Owner 明确选择的纳入策略。
+
+无论最终选择何种策略，后续契约必须明确：成员创建/加入来源、移除与归档、Project scope 增删/变更时的重算或保留规则、跨 Project 同一对象去重与来源归属、无 Subject activation 对象的可见性、成员集合完整性，以及 canonical ref 的稳定性。不得用「曾经激活过」作为隐式成员资格规则。
+
+在 Owner 决定并完成契约修订前，本候选不声称全量 Project inventory、显式加入或其他来源已被选定，也不授权实现成员存储或生产 API。
 
 ## 4. Subject activation 叠加
 
@@ -100,12 +106,12 @@ ProjC 提供方应能在指定 Project scope 下表达其正式 DomainObject 集
 |---|---|
 | 同一 Goal-chat 切换 Subject | 对象 canonical ref 集合不变 |
 | 两个 Subject 对同一对象状态不同 | 节点只出现一次，各 Subject activation 独立 |
-| 对象未被任何 Subject 激活 | 只要 ProjC 集合完整且对象属于 scope，仍保留节点 |
+| 对象未被任何 Subject 激活 | 是否保留由 Owner 接受的 membership 策略决定；不得仅因 ProjC 对象存在而推断纳入 |
 | 当前 Subject activation 通道失败 | 集合仍可独立呈现；activation 显示 Unknown/Unavailable |
-| ProjC 集合读取 partial | 已知对象可显示，但不得将缺失对象判为不存在或 Inactive |
-| ProjC 集合读取 unavailable | 不以 active refs、KB/PC 或 fixture 回填 |
+| 成员来源读取 partial | 已知成员可显示，但不得将缺失对象判为不属于集合；显示集合不完整 |
+| 成员来源读取 unavailable | 不以 active refs、KB/PC、全量 ProjC inventory 或 fixture 回填；显示集合级不可用 |
 | Product-scoped Goal-chat | scope 由服务端授权上下文解析；Product–Project 链接不单独授予访问权 |
-| 同一对象来自多个 Subject | canonical ref 去重；不得复制节点 |
+| 同一对象被多个 Subject 激活 | 若该对象已是成员，canonical ref 只出现一次；各 Subject activation 独立 |
 | 关系指向集合外/不可读对象 | 不伪造节点；按 P1-02 的端点可见性规则处理 |
 | 对象身份/修订缺失 | 明确缺失，不合成 canonical ref 或版本 |
 
@@ -119,6 +125,8 @@ ProjC 提供方应能在指定 Project scope 下表达其正式 DomainObject 集
 | M-04 | 跨 Subject activation 完整摘要的读取来源与覆盖证明 | AI-PM | 与 Subject 集合读取/授权边界协调；不完整时保持 Unknown |
 | M-05 | 认证传播、服务身份、错误、超时与重试 | AI-PM + ProjC | 依据未来批准的服务协议另行设计；当前不得猜测 |
 | M-06 | Git/Markdown 规范内容到 ProjC 读取投影的权威恢复/一致性 | ProjC | 先解决 ProjC Markdown/Git 权威迁移设计；投影不得成为双主权威 |
+| M-07 | Goal-chat Explorer membership 的权威来源/纳入策略及成员生命周期（加入、移除、归档、scope 变化、无 Subject activation 对象） | AI-PM + Owner；ProjC 提供对象事实 | 比较显式 membership、Project inventory 默认纳入、Subject/CUT 驱动等候选；由 Owner 明确选择并修订本契约后才可冻结 |
+| M-08 | 跨 Project 同一 canonical object 的去重、归属及 membership 聚合规则 | AI-PM + ProjC | 明确对象全局身份与 Project-scoped membership 的区别；不得丢失来源 Project 或扩大授权范围 |
 
 ## 10. 明确非目标与授权边界
 
@@ -143,8 +151,9 @@ ProjC 提供方应能在指定 Project scope 下表达其正式 DomainObject 集
 - `Idevance/congition` README 与 AGENTS：clean rewrite skeleton；服务设计与 API 未建立；项目级设计只维护于 dev-ai-om。
 - `Idevance/dev-ai-om/protocol/catalog/README.md`：`IVP-PROJC-SERVICE-001` 为未来位置预留。
 
-本契约的 P1-01 逻辑语义已形成候选；M-01…M-06 尚未关闭。本文不是独立评审结论，不代表 Owner 接受，不是 API 冻结或实现授权。
+本契约目前只确定 membership 与 ProjC 对象事实、Subject activation 的职责分离；成员纳入策略仍待 Owner 决策，M-01…M-08 尚未关闭。本文不是独立评审结论，不代表 Owner 接受，不是 API 冻结或实现授权。
 
 ## 12. 版本记录
 
 - 2026-12-23 V0.1：首次形成统一集合成员逻辑候选；明确 ProjC 对象权威、Goal-chat scope 与 Subject activation 分离、完整性/Unknown 语义、只读边界及实现前置问题。
+- 2026-12-23 V0.1 修订：依据 DEV-REVIEW-080 作者侧审查，撤销「授权 Project scope 内全量 ProjC 对象自动成为成员」的默认规则；将 membership 纳入策略、生命周期和跨 Project 去重列为 Owner 待决，不改变 ProjC 对象事实权威。
