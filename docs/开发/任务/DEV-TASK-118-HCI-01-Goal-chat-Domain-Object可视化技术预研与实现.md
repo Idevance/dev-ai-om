@@ -7,7 +7,7 @@
 - Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + TS strict + reka-ui + prism tokens 门禁；vitest + happy-dom；质量门 eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens）
 - Related tasks: [DEV-TASK-116 — 前端实现](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md)（**相互独立**；MVP 不以 PR #12 为基线，Workspace 正式集成待 MVP 产品验收后另定）；[DEV-TASK-117 — Figma UI 设计](DEV-TASK-117-HCI-01-Goal-chat-1.0-Alpha-Figma-UI设计.md)（视觉细节可对齐 Figma 产出，但本任务视觉语义以 §4 状态映射为准）
 - Governance repository: `Idevance/dev-ai-om`
-- Last Updated: 2026-12-22
+- Last Updated: 2026-12-23
 
 ## 1. Objective
 
@@ -66,10 +66,10 @@
 ## 7. Acceptance
 
 - [ ] D1 设计文档交付且 Owner 未提出阻断性异议（含 View Model 契约、四态语义、视觉映射、Three.js 方案、测试映射）。**已交付**：V0.1（`be0b7481`）+ 实现收敛勘误（见执行日志）；Owner 复核待反馈。
-- [ ] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。**已交付分支** `3aaa919` 并推送；Draft PR 创建受 PAT 权限限制，待 Owner 创建（compare 链接见执行日志）。
+- [x] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。**已交付分支** `3aaa919` 并推送；PR #13 已由 Owner 建立（Draft）。2026-12-23 代码层最终验收 **ACCEPT** @ `3f87415`（见执行日志与 `result/DEV-TASK-118/` 报告）。
 - [x] Owner 8 条验收测试逐条映射到测试用例并全绿（第 8 条 Three.js 等价性为设计期契约要求，实际验证随未来 Three.js 适配器任务执行——已作为显式延后登记）：1–7 映射测试全绿，8 显式延后。
 - [x] 五项质量门全绿（eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量 1676/1676；prettier 全仓告警为 Windows CRLF 检出存量噪音，与本次改动无关，分支文件单项 `prettier --check` 通过）。
-- [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。
+- [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。（2026-12-23 状态：代码层验收已通过 @ `3f87415`；PR #13 仍 Draft/未合并，合并与产品验收仍为 Owner 门禁。）
 
 ## 8. Execution log
 
@@ -77,3 +77,7 @@
 - 2026-12-22（D1 勘误，随 D2 实现收敛，不改产品语义）：设计文档补记五处（DomainObjectData.availability 字段；节点 activation 呈现态并入 "unknown"；InteractionOverlay.pending；rendererSvg.ts 命名遵循仓库惯例；验收测试 6 的 MVP 边界——完整刷新恢复随后端激活契约落地）。
 - 2026-12-22（D2 交付）：ai-pm-frontend 分支 `feat/goal-chat-domain-object-viz-svg-mvp`（base `origin/main@d3ae5f0`）提交 `3aaa919`（15 文件 +2877 行）：`src/lib/domain-object-viz/`（types/viewmodel/layout/rendererSvg/service/fixtures + viewmodel/service 测试）、`DomainObjectVizCanvas.vue`（+组件测试）、`DomainObjectVizDemoView.vue`（+流程测试）、路由 `/goal-chat/domain-object-viz-demo`、`locales/{zh-CN,en}/domainViz.yaml`。证据：模块+组件+示例页测试 51/51 绿（Owner 验收测试 1–7 逐条映射）；全量 vitest 1676/1676 绿；vue-tsc / eslint --max-warnings 0 / check:i18n（54 命名空间对齐、无新增硬编码）/ check:prism-tokens 绿。分支已推送 origin；**Draft PR 创建受 PAT 权限限制**（GraphQL `repository.defaultBranchRef` 403；REST POST /pulls 422 "not all refs are readable"——PAT 在 ai-pm-frontend 缺 Contents/PR 创建权限，与既往记录一致），待 Owner 经 https://github.com/Idevance/ai-pm-frontend/compare/main...feat/goal-chat-domain-object-viz-svg-mvp 创建（PR 标题与正文已备妥，见本仓库会话报告）。
 - 2026-12-22（PR #13 建立并独立评审 → R1–R5 修复轮）：Owner 建立 [PR #13](https://github.com/Idevance/ai-pm-frontend/pull/13)（Draft @ `3aaa919`）；独立评审提出 5 项 P1（R1 Subject 异步加载竞态、R2 pending 未按 Subject 隔离、R3 availability 与激活通道混合、R4 SVG 根节点 role=img 扁平化交互后代、R5 unknown/pending 被暴露为 inactive）。**同分支单提交 `de9b719`（9 文件 +664/-46）完成全部修复**：R1 请求代次守卫（仅最新加载可提交 VM；切换清空旧 VM + loading 显式呈现）、R2 在途操作按 (subjectId,ref) 隔离且归属在提交时捕获（旧 Subject 完成只落服务权威、不触碰当前视图/错误）、R3 availability 只由对象数据通道+权威显式声明决定（激活通道缺陷仅 activation=unknown）、R4 根节点 role=group+aria-label/desc、R5 aria-pressed 仅对确定 active/inactive 输出 + pending 用 aria-busy。新增确定性测试 17 例（GatedService FIFO 放行，无随机时序/延长 timeout）：模块 68/68、全量 vitest 1693/1693、vue-tsc / eslint --max-warnings 0 / check:i18n（+2 key：canvas.label/description）/ check:prism-tokens 全绿；仓库无 Actions workflow（评审门禁第 9 项 CI = N/A）。PR #13 修复评论已发布（comment `7937696502`，含修复说明/测试/门禁/新 HEAD/未解决事项=无）。停止条件遵守：未合并、未转 Ready、未实现 Three.js/Workspace 集成/后端持久化、未动 DEV-TASK-116/PR #12/`src/lib/viz`、O-1…O-5 未写成既决。设计文档同步勘误⑥（`a77159ed` 后提交）。
+- 2026-12-22～23（后续修复轮，提交标签为 "DEV-TASK-120"，编号冲突披露见下）：`d40c3cd` AvailabilityState 收敛为二值 `available | unavailable`（P2 类型收敛，勘误⑦代码侧落地）；`7541cd0` 权威边界收敛 ProjC-only（勘误⑧代码侧落地：`authority="PROJC"`、canonical ref 为 `projc/...`，KB/PC 不再作为并列权威）；`c09d6a8`+`8459cdb` canonical ref 严格解析（拒绝边缘/段内空白，无隐式 trim）；`3f87415` `loadSubject`/`runActivation` Promise 拒绝捕获 + 权威快照恢复（R2 异常处理轮）。全程同分支 fast-forward，PR #13 保持 Draft/OPEN。
+- 2026-12-23（代码层最终验收归档）：产品负责人经 ChatGPT 独立最终验收裁定 **ACCEPT —— 代码与设计实现验收通过**，验收 HEAD `3f87415c4b9a4b509778507842c9191bde64750a`。归档核验：GitHub PR #13 OPEN/Draft/未合并，HEAD 与验收 SHA 一致（REST API 核验于 2026-12-23）；未合并、未转 Ready、未清理分支；已验收业务代码零修改。最终验收报告与下一阶段分析：`result/DEV-TASK-118/DEV-TASK-120-FINAL-ACCEPTANCE-AND-NEXT-STAGE.md`（文件名沿用派发名；索引见同目录 README）。
+- 2026-12-23（非阻断遗留两项登记，不建 R3、不在本任务内修复）：①`locales/{zh-CN,en}/domainViz.yaml` 的 `notices.activateOpFailed`/`deactivateOpFailed` 文案声称「已重新读取权威激活记录」，但恢复查询本身可能再次失败、文案可能不实——后续按 Owner 建议文案修改（见报告 §3）；②D1 设计文档对 availability 的历史定义存在残留，以当前代码语义为准（`AvailabilityState = available | unavailable`；activation 通道不完整时 `activation = unknown`；激活通道完整性不影响对象 availability），文档清理属 Owner 授权的独立文档勘误，不在本任务内修改设计文档。
+- 2026-12-23（编号冲突披露，待 Owner 裁定规范映射）：提交 `7541cd0`…`3f87415` 携带的 "DEV-TASK-120" 提交标签与本仓库登记册 [DEV-TASK-120](DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md)（Cognition Explorer 只读读取契约**设计**任务，独立 In Progress）冲突。PR #13 及其全部修复轮的登记归属是本任务（DEV-TASK-118）；本次归档按登记归属落入 DEV-TASK-118，未触碰登记册 DEV-TASK-120 文档及其 `result/DEV-TASK-120/` 目录。
