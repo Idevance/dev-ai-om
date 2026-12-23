@@ -4,7 +4,7 @@
 - Goal: `DEV-GOAL-001` — 持续开发与完善 AI-PM
 - Type: **PRODUCT DESIGN + CONTRACT RECONCILIATION + INDEPENDENT REVIEW + DOCUMENTATION**
 - Status: **Active — Owner 2026-12-23 授权推进设计收敛**
-- Authorization: Owner 2026-12-23 “请推进”；范围为产品交互/布局设计、相关契约只读核验与独立评审准备。**不包含实现授权**。
+- Authorization: Owner 2026-12-23 “请推进”，并于 2026-12-23 明确授权 P1-01/P1-02 的逻辑服务契约设计与中央文档交付；不包含 API/DTO/schema 冻结、源代码/数据库/API 实现、CUT 操作或前端实现授权。
 - Design target: Goal-chat Domain Object Explorer
 - Governance repository: `Idevance/dev-ai-om`
 - Future implementation repository: `Idevance/ai-pm-frontend`
@@ -34,7 +34,7 @@
 3. 只读核验 ProjC 当前关系模型/契约是否明确提供关系方向、kind、端点 multiplicity。
 4. 定义自动布局优先级、确定性、碰撞处理、Subject 切换过渡和手工位置锁定行为。
 5. 定义视觉状态、只读详情、关系线、多重性与悬空关系验收标准。
-6. 形成源契约核验报告并准备独立设计评审。
+6. 形成源契约核验报告并准备独立设计评审。\n7. 在 Owner 后续授权下，形成 P1-01 Goal-chat 统一对象集合成员逻辑契约与 P1-02 ProjC 关系逻辑/读取契约候选；仅限 dev-ai-om 中央文档，不冻结线路契约。
 
 ## 4. Non-goals
 
@@ -75,7 +75,7 @@
 - [ ] 多重性按端点呈现；无数据不推断默认值。
 - [ ] 悬空关系不伪造目标节点。
 - [ ] 详情只读，CUT 边界与 ProjC 唯一权威来源保持不变。
-- [ ] 与现有技术契约的矛盾/缺口已明确登记，未静默扩展 DTO/API。
+- [ ] 与现有技术契约的矛盾/缺口已明确登记，未静默扩展 DTO/API。\n- [ ] P1-01 统一对象集合成员契约与 P1-02 ProjC 关系逻辑/读取契约候选已交付，且未将候选误称为已批准或已实现。
 - [ ] 独立评审结果与 Owner 设计接受状态明确记录。
 - [ ] 未发生实现、合并、后端契约冻结或 CUT 操作。
 
@@ -114,3 +114,10 @@ Not authorized:
 ## 11. Closure
 
 Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. Implementation requires a separate Owner-authorized task.
+
+- 2026-12-23: Owner explicitly authorized P1-01/P1-02 **logical service-contract design only**. Delivered central candidates:
+  - [P1-01 — HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `e149c7504a24a8e7acd42245a66ccf0036319a0d`, status DRAFT.
+  - [P1-02 — ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf`, status DRAFT.
+  - P1-01 makes ProjC the sole technical DomainObject membership authority and keeps Subject activation separate. P1-02 specifies required relation identity/revision, kind, endpoints/roles, direction, multiplicity and explicit aggregation/composition semantics.
+  - Both documents explicitly leave wire/API/schema details TBD and preserve the no-code/no-database/no-CUT boundary. M-01…M-06 and R-01…R-10 remain implementation blockers.
+  - DEV-REVIEW-079 remains a separate independent review gate for the accepted product interaction/layout design; it is not replaced by these contract candidates.
