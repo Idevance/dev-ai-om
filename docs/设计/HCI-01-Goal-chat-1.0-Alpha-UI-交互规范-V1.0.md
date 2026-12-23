@@ -110,7 +110,17 @@ Goal 可以随时在对话中继续讨论和修改。Goal 确认不结束 Goal-c
 
 ### 5.1 Subject 的基本定义
 
-Subject 表示一个独立讨论主题及其上下文边界。
+Subject 表示围绕一个问题或决策主题展开的独立探索上下文及其边界，不是任务、最终方案或可发布成果。
+
+**ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达针对该问题的一种独立解决手段或候选方案方向。** 同一个 ParentSubject 可以派生多个 ChildSubject，代表不同解法，而不是把问题拆成多个子任务。ChildSubject 也可以继续派生新的候选方向。
+
+不同 ChildSubject 派生后相互隔离：各自的后续讨论、结论、工作认知和 Outputs 不会自动共享或影响彼此，也不会自动回写 ParentSubject。派生只继承 ForkMessageId（含）之前按 lineage 可见的讨论上下文。
+
+如果用户希望组合两个方向的部分能力，必须由用户主动完成：自行复制需要的内容，或重新描述组合方案并创建一个新的 Subject。系统不得自动合并、同步或推断组合方案。
+
+最终通常由用户从候选方向中选择一个采用；不要求 ParentSubject 汇总所有方向，也不设置自动评分、自动胜出或 Subject 胜出状态。其他方向保留为探索记录。
+
+Subject 创建确认只代表用户同意创建该探索上下文，不代表确认方案正确、完成、批准或发布。Subject 没有 Confirmed / Approved / Published 生命周期。ParentSubject 不要求形成最终 Output；Output 保留也不等于方案胜出或正式采纳。
 
 Subject 不是独立 Conversation，也不需要独立消息存储。多个 Subject 共用同一个 MainConversation。
 
@@ -147,13 +157,12 @@ Root Subject 的内部初始化与用户确认其可见主题是两个不同阶�
 
 用户确认创建后：
 
-1. 系统创建新的 Subject。
-2. 保存 ParentSubjectId 和 ForkMessageId。
-3. 保持当前 Subject 不变。
-4. 不自动切换 Conversation 上下文。
-5. 用户可以之后主动进入新 Subject。
+1. 系统创建新的 Subject，并保存 ParentSubjectId 和 ForkMessageId。
+2. 创建成功后，系统明确询问用户是否现在切换到新 Subject。
+3. 用户选择切换时，Conversation、输入框和 Subject Workspace 同步切换到新 Subject。
+4. 用户选择暂不切换时，继续留在原 Subject；新 Subject 仍然保留，可之后从导航进入。
 
-创建 Subject 不代表用户已经决定立即转移讨论。
+系统不得在用户作出切换选择前自动切换。创建 Subject 只确认创建新的探索上下文，不代表方案正确、成熟、完成、获批或用户决定立即转移讨论。
 
 ### 5.5 Subject 导航
 
@@ -334,11 +343,11 @@ Workspace 不应独立维护另一套 Subject 上下文。
 2. LLM 识别到另一个值得独立讨论的主题。
 3. LLM 提出创建 Subject 建议。
 4. 用户确认。
-5. 新 Subject 创建。
-6. 当前 Subject 保持不变。
-7. 用户可以主动切换到新 Subject。
+5. 新 Subject 创建成功。
+6. 系统询问用户是否现在切换到新 Subject。
+7. 用户选择切换时，Conversation、输入框和 Workspace 同步切换；选择暂不切换时，留在原 Subject，新 Subject 仍然保留。
 
-验收：未经用户确认不得创建；确认创建后不得自动切换。
+验收：未经用户确认不得创建；创建成功后必须询问是否切换，不得自动切换；两种选择结果均正确执行。
 
 ### Journey D：切换 Subject
 
@@ -455,13 +464,13 @@ When LLM 提出创建另一个 Subject，
 
 Then 必须经过用户明确确认才创建。
 
-### AC-UI-06 创建后不自动切换
+### AC-UI-06 创建成功后询问是否切换
 
 Given 用户确认创建新 Subject，
 
 When 创建成功，
 
-Then 保持原 Subject 为当前上下文。
+Then 系统询问用户是否现在切换到新 Subject；用户选择切换时 Conversation、输入框和 Workspace 同步切换，用户选择暂不切换时保持原 Subject；新 Subject 在两种情况下均保留。
 
 ### AC-UI-07 Subject 切换
 
@@ -586,3 +595,13 @@ Figma 设计只针对 Goal-chat 内部 UI。
 
 后续设计和开发工作仍须遵循仓库治理规则、上位设计基线和开发交付要求。本文确认不自动授权 Figma 设计任务、API/数据库变更、代码实施或部署；相关工作按各自任务和授权流程推进。
 
+
+
+## 16. Subject 方案探索语义补充（2026-12-22）
+
+- ParentSubject 是待解决的问题/决策主题；ChildSubject 是针对同一问题的一种独立解决方案探索方向，不是任务拆分。
+- 同一 ParentSubject 可有多个候选 ChildSubject。各 ChildSubject 派生后相互隔离，不自动共享或影响彼此。
+- 用户组合不同方向时，必须主动复制内容或重新描述方案并创建新 Subject；系统不自动合并、同步或综合。
+- 最终方案由用户选择，通常一个方向胜出；不建立自动评分/胜出机制，也不增加 Subject 胜出状态。
+- Subject 创建确认不是方案确认；Subject 不存在确认、批准、完成或发布生命周期。ParentSubject 不要求形成最终 Output。
+- UI 应突出当前 Subject 的标题；在 Child 状态下，Conversation 导航区域只显示可点击的实际 ParentSubject 入口，不重复显示当前 Child 标题。多层派生时 Parent 入口必须指向直接父 Subject。

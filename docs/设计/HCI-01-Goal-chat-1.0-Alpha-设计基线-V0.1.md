@@ -51,12 +51,21 @@ Goal 是 Goal-chat 内部逐步识别的目标，不是正式 Product Goal / Pro
 
 ### 2.3 Subject 与上下文
 
-Subject 是讨论主题和上下文边界，不是任务、Conversation 或独立 Branch。
+Subject 是围绕一个问题或决策主题展开探索的上下文及其边界，不是任务、Conversation、独立 Branch，也不是最终解决方案或可发布成果。
+
+**Subject 派生表达的是解决方案探索方向，而不是任务拆分。** ParentSubject 承载待解决的问题/决策主题；从 ParentSubject 派生的每个 ChildSubject，代表针对同一问题的一种独立解决手段、候选方案或探索方向。一个 ParentSubject 可以派生多个 ChildSubject；ChildSubject 也可以继续派生，形成多层方案探索。
+
+- 不同 ChildSubject 相互隔离：一个 ChildSubject 的后续消息、结论、工作认知、Outputs 或能力不会自动传播到另一个 ChildSubject，也不会反向改变 ParentSubject。
+- 派生只继承 ForkMessageId（含）之前按 lineage 可见的讨论上下文；派生之后各方向独立演进。
+- 方案之间的比较、借鉴或组合必须由用户主动发起。若用户希望组合 Subject A 与 Subject B 的部分能力，用户可以自行复制所需内容，或在当前上下文重新描述组合方案并创建新的 Subject；系统不得自动合并、同步或让来源 Subject 相互影响。
+- ParentSubject 不承担汇总、合并或收敛所有 ChildSubject 的职责。用户最终可以选择一个方向作为采用方案；通常一个问题最终只有一个方向胜出，但不设置自动胜出机制，也不要求在 Subject 上维护胜出状态。
+- Subject 创建确认只确认创建这个探索上下文，不确认其中方案正确、成熟、完成或获批。Subject 不存在 Confirmed、Approved、Published 等生命周期状态；Subject 也不是发布单位。
+- ParentSubject 即使派生出多个 ChildSubject，仍可保留为问题及探索来源上下文；不要求 ParentSubject 形成最终 Output。任何 Subject 均可形成值得保留的讨论材料，但 Output 保留不等于方案胜出、正式采纳或发布。
 
 - 最小业务字段：Title、Description、Status（Active / Inactive）；派生关系使用 ParentSubjectId 与 ForkMessageId。
 - 根 Subject 的 ParentSubjectId / ForkMessageId 均为空；派生 Subject 两者同时存在。
 - 初始 Root Subject 由系统在自然语言讨论开始时自动建立，不要求用户填写或确认内部字段。
-- 用户提出新主题时，LLM 识别并提出 Subject 建议；重要创建、切换、派生、拆分、合并由用户决定。
+- 用户提出新的探索方向时，LLM 识别并提出 Subject 派生建议；Subject 的创建、派生和切换由用户决定。不同方案方向不通过系统拆分或合并 Subject 来处理；组合方向由用户主动整理内容并创建新的 Subject。
 - Current Subject 与 Subject.Status 分离；切换不自动改变 Active / Inactive。
 - Subject 总数超过 20 时，Team Lead 提议拆分 Goal-chat；20 是提醒阈值，不是硬限制。
 - Subject.Parent 表达派生关系；不建立 Branch 实体。
@@ -490,3 +499,6 @@ The detailed source evidence and blob SHAs are in [DEV-TASK-103 result](../../re
 
 
 - 2026-12-21：依据 DEV-TASK-110 整体一致性评审，新增 §2.14 与 AC-35–37，明确 Workspace 可见范围、Public Output/权威授权约束及发现与完整读取分层；仅澄清既有语义，不新增机制；实现仍未授权。
+
+
+- 2026-12-22：明确 Subject 派生是针对同一问题的独立解决方案探索方向，不是任务拆分；ChildSubject 相互隔离，方案组合由用户主动复制或重新描述，不自动合并/同步；用户选择方案与 Subject 生命周期分离。实现授权状态不变。
