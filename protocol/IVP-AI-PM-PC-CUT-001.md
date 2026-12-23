@@ -1,6 +1,6 @@
 # IVP-AI-PM-PC-CUT-001 — AI-PM ↔ PC 服务 CUT 线路集成契约（PC 边界传输绑定）
 
-- 状态：**草稿（Draft）**——未经独立评审、未经 Owner 批准、不构成任何实现授权；不得据本记录的 TBD 或示例臆造未定义的线路行为
+- 状态：**已批准（Approved，2026-12-23 Owner 批准）**——经 DEV-REVIEW-128 独立评审（PASS WITH FOLLOW-UP）+ F-1…F-8 修复（0.1.1）+ 定向复核通过 + Owner 批准升入本状态；**Active 仍待 §13 ②–④**（PC 侧实现、双边符合性验证、Owner 验收）；实现须独立授权任务；不得据本记录的 TBD 或示例臆造未定义的线路行为
 - 版本：`0.1.1`
 - 创建/更新日期：`2026-12-23`
 - 提供方负责人：PC 服务 = `Idevance/congition`（预留/提交两侧；服务本体尚未实现，实现未授权）；AI-PM = `Idevance/ai-pm`（回调接收/Task 请求接收两侧；具体责任人 TBD）
@@ -455,8 +455,8 @@ Authorization: Bearer <PC_SERVICE_JWT>
 
 ## 13. 发布与迁移
 
-- **当前事实：** PC 服务本体与 AI-PM 侧回调/Task 接收端点**均未实现**；本记录为 Draft，激活前须独立评审 + Owner 批准（对齐 D17-10 的「设计 → 独立评审 → Owner 批准」链）。
-- **实现顺序（消费方=AI-PM 调用面 / 提供方=PC 侧先行冻结）：** ① 本记录经评审与 Owner 批准升级状态 → ② PC 侧实现（预留/提交/持久化/outbox/回调投递/Task 请求）与 AI-PM 侧接收端点各自实现并跑 C-1…C-25 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一仓库/任务，须单独授权（DEV-TASK-128 非目标）。
+- **当前事实：** PC 服务本体与 AI-PM 侧回调/Task 接收端点**均未实现**；本记录经 DEV-REVIEW-128 独立评审（PASS WITH FOLLOW-UP，F-1…F-8 已修复为 0.1.1 并定向复核通过）与 **Owner 批准（2026-12-23「go」）升为 Approved**——实现须独立授权任务；升 Active 仍待 §13 ②–④。
+- **实现顺序（消费方=AI-PM 调用面 / 提供方=PC 侧先行冻结）：** ① ~~本记录经评审与 Owner 批准升级状态~~（**已完成**，2026-12-23 Approved）→ ② PC 侧实现（预留/提交/持久化/outbox/回调投递/Task 请求）与 AI-PM 侧接收端点各自实现并跑 C-1…C-25 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一仓库/任务，须单独授权（DEV-TASK-128 非目标）。
 - **前置条件：** 每锚点仓库已建（Owner GitHub 动作，D17-3）——PC 在无锚仓库时不得对任何 CUT 报告 `accepted`；golden vectors 已产出并跨语言验证（§5.6）。
 - **回滚：** 功能开关/回滚方案随实现任务设计；协议层无独立回滚面。
 - **迁移：** 无数据迁移（PC 无遗留 CUT 存量；遗留 `pcprod.*` 不移植）。
@@ -482,3 +482,4 @@ Authorization: Bearer <PC_SERVICE_JWT>
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-23 | 初始草稿：PC 边界四操作（预留/提交/回调/Task 请求）线路定案——HTTP/REST 传输与端点、TB-002/TB-004 鉴权链、JCS 规范化 + 单一 SHA-256 摘要（无前缀，二选一理由 §5.6）、reservation_key 幂等预留、提交/回调/Task 幂等与重试退避、长期非终态规范块、错误模型、C-1…C-22 一致性清单、修订提案 AMP-1 上报 | 未启用；Draft，不构成实现授权 | DEV-TASK-128 执行会话候选稿；来源基线见文件头；待 DEV-REVIEW-128 独立评审 + Owner 批准 |
 | 0.1.1 | 2026-12-23 | DEV-REVIEW-128 评审修复轮（PASS WITH FOLLOW-UP → F-1…F-8 全部落地）：F-1 版本门控显式化（非支持版本 → 400 `VERSION_UNSUPPORTED` + C-23，§10 互引 §13）；F-2 §5.6 拆分解析级/建模级约束（字符串强制时点 = AMP-1 冻结后）；F-3 错误表补 `TASK_REQUEST_CONFLICT`；F-4 C 清单增 C-23…C-25、C-14 改具体模拟阈值；F-5 §6.3/§3 措辞修正；F-6 §5 前言改「必含 contract_version」；F-7 §8.2 增 AI-PM 侧 ACK 未决期防双请求规范；F-8 回调增 `paths_truncated` 截断标记 | 未启用；Draft，不构成实现授权；语义（§5 字段定义/§7 行为/§9 状态机）不变 | DEV-REVIEW-128 独立评审（评审会话 sess_68b934c8 线同级先例；评审对象 blob `eb4feeec`/`33e59ed3`）；修复由控制会话按评审者处方执行，待定向复核 + Owner 批准 |
+| — | 2026-12-23 | **Owner 批准状态转正：Draft → Approved**（DEV-REVIEW-128 闭环：评审 PASS WITH FOLLOW-UP + F-1…F-8 修复 0.1.1 + 定向复核通过；Active 待 §13 ②–④） | 版本不变（0.1.1）；状态升级非线路变更 | Owner「go」（会话记录）；DEV-决策-017 D17-10 链 |
