@@ -7,7 +7,7 @@
 - Authorization: **Authorized** — Owner 于 2026-12-23 对 SC-01…08 裁决包答复「全按推荐」（[DEV-决策-018](../决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md) D18-8）；执行前置满足后即可派发
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（控制会话可承担执行）
-- Execution Links: 本地仓库已备好：`D:/projects/pc-platform`（main 初始提交 `37d829a`，README/.gitattributes 骨架）；**剩余前置 = Owner 在 GitHub 建立空仓库 `Idevance/pc-platform`（Private、不初始化）**，随后由控制会话添加 SSH remote 并推送
+- Execution Links: **本地仓库（Owner 指定路径）：`D:\idevance\pc-platform`**（main 初始提交 `37d829a`，README/.gitattributes 骨架，2026-12-23 迁入）；GitHub 远端 `Idevance/pc-platform` 尚未建立——内容写入可先行在本地提交，远端建立后由控制会话补推（SSH）
 - Result Directory: `result/DEV-TASK-129/` — 派发后创建
 - Related Requirements / Work Items / Milestones / WorkPackages: [DEV-决策-018](../决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md)（D18-1…D18-8）、[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)（D17-3 锚点拓扑）、[TB-016](../../治理/技术-决策-基线-登记册.md)、[PC 共享能力目录设计输入候选 V0.1](../../认知/PC-共享能力目录-设计-输入-候选-V0.1-2026-12-23.md)
 - Source baseline: 种子语料 = `Idevance/congition/main@4cfb019dc68e16a24d22d857da4e26b599bd5d46` `crates/pc-catalog/fixtures/seed/`（15 条 DRAFT）；条目事实以各条 `evidence_commit` 指向的来源为准
