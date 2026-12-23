@@ -10,7 +10,7 @@
 - Execution Links: Design work activated by Owner instruction on 2026-12-17; central design artifacts only; no `Idevance/congition` source changes
 - Result Directory: `result/DEV-TASK-067/` — create when durable design/review artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `IV-COG-REWRITE-001`, `IV-COG-REWRITE-002`, CUT Protocol Baseline V1, Product Cognition (PC) domain baseline
-- Source baseline: `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002` (verified 2026-12-17); governing architecture and Owner decisions in `Idevance/dev-ai-om`
+- Source baseline: `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` (baseline refreshed 2026-12-23; 7 commits ahead of the original baseline); governing architecture and Owner decisions in `Idevance/dev-ai-om`
 
 ## 1. Objective
 
@@ -52,12 +52,12 @@ This Task is a **design-only successor** to the cancelled ai-pm Product PC WP1-A
 
 Governing sources:
 
-- [IV-COG-REWRITE-001 — KB / PC / ProjC Independent Rewrite Architecture Baseline V1](../../cognition/KB-PC-PROJC-INDEPENDENT-REWRITE-ARCHITECTURE-BASELINE-V1.md)
-- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 Authorization Reconciliation](../../governance/decisions/IV-COG-REWRITE-002-DEV-TASK-066-PR64-RECONCILIATION-2026-12-17.md)
+- [IV-COG-REWRITE-001 — KB / PC / ProjC Independent Rewrite Architecture Baseline V1](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)
+- [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 Authorization Reconciliation](../../治理/决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md)
 - [CUT Protocol Baseline V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)
-- [Product Cognition domain record](../../cognition/product-cognition.md)
-- [Product-scoped PC Data Model V1](../../designs/PRODUCT-SCOPED-PC-DATA-MODEL-V1.md) — historical/candidate input only
-- [Idevance Product Cognition Architecture V1](../../designs/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — historical/candidate input only
+- [Product Cognition domain record](../../认知/产品-认知.md)
+- [Product-scoped PC Data Model V1](../../设计/产品-范围限定-PC-数据-模型-V1.md) — historical/candidate input only
+- [Idevance Product Cognition Architecture V1](../../设计/IDEVANCE-PRODUCT-COGNITION-ARCHITECTURE-V1.md) — historical/candidate input only
 - [Product PC WP-1/WP-2 implementation package](../../designs/PRODUCT-PC-WP1-WP2-IMPLEMENTATION-TASK-PACKAGE-V1-2026-12-16.md) and PR #64 evidence — historical/candidate input only
 
 Fixed architecture constraints from IV-COG-REWRITE-001:
@@ -71,7 +71,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 5. Deliverables
 
-1. [PC V1 Service Design — First-Principles Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md) (DRAFT; independent review and Owner decisions pending).
+1. [PC V1 Service Design — First-Principles Candidate](../../认知/PC-V1-服务-设计-候选-2026-12-17.md) (DRAFT; independent review and Owner decisions pending).
 2. PC object/relationship inventory with ownership, identity, revision and evidence semantics.
 3. Markdown/front-matter and exact-revision reference proposal, including examples.
 4. Proposal → human decision → publication state model and protected-operation matrix.
@@ -82,7 +82,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 6. Verification baseline
 
-- **Source baseline:** `Idevance/congition/main@fe8f7001337ae21cdddd2f89ca8a82a86fb49002`, verified 2026-12-17. The repository README states that the clean rewrite's service code, database schema, migrations and deployment topology are not yet established by the initial skeleton. No open PRs were returned for `Idevance/congition` at the baseline check. Existing filesystem-layer work is in progress and must remain untouched.
+- **Source baseline:** `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`, re-verified 2026-12-23. Compared with the original baseline, seven commits changed AGENTS.md, Cargo metadata, and cognition-fs implementation/tests; no PC/KB/ProjC service code was identified in the changed-file list. The reviewer must inspect this delta rather than assume it is irrelevant. The repository README states that the clean rewrite's service code, database schema, migrations and deployment topology are not yet established by the initial skeleton. No open PRs were returned for `Idevance/congition` at the baseline check. Existing filesystem-layer work is in progress and must remain untouched.
 - **Architecture baseline:** IV-COG-REWRITE-001 is Owner-confirmed; IV-COG-REWRITE-002 cancels the former ai-pm WP1-A implementation authorization.
 - **Design verification:** every proposed element must map to a fixed architecture invariant or be explicitly marked as a new decision requiring Owner review. Show alternatives and trade-offs for genuinely open choices.
 - **Boundary coverage:** PC vs ProjC; PC vs KB; PC vs Requirements/Design/ADR; PC vs AI-PM Task/Delivery; human vs AI/service decision authority; service-local vs shared infrastructure.
@@ -124,8 +124,8 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 |---|---|---|---|
 | 2026-12-17 | Project Control Session | Registered the bounded PC service-design successor as Proposed / Not Authorized | IV-COG-REWRITE-002; congition main baseline `fe8f7001` |
 | 2026-12-17 | Idevance Owner / Project Control Session | Activated bounded PC V1 analysis/design/documentation only; implementation remains prohibited | Owner instruction “推进下一步” in the conversation; exact scope §9 |
-| 2026-12-17 | Project Control Session | Delivered first-principles PC V1 design candidate; not frozen or Owner-approved | [PC V1 Service Design Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md), commit `e7aa14b2` |
-| 2026-12-17 | Project Control Session | Prepared independent review request; review not yet performed | [DEV-REVIEW-067 request](../reviews/DEV-REVIEW-067-pc-v1-service-design-candidate-review-request-2026-12-17.md), commit `92082d1a` |
+| 2026-12-17 | Project Control Session | Delivered first-principles PC V1 design candidate; not frozen or Owner-approved | [PC V1 Service Design Candidate](../../cognition/PC-V1-SERVICE-DESIGN-CANDIDATE-2026-12-17.md), current target commit `1ad6a624914701d69ea2e87f398482c6581e4893` (candidate blob `a2a80961fb891ba31b26bb786573a01ce11d8a05`) |
+| 2026-12-17 | Project Control Session | Prepared independent review request; review not yet performed | [DEV-REVIEW-067 request](../reviews/DEV-REVIEW-067-pc-v1-service-design-candidate-review-request-2026-12-17.md), review request refresh commit `804f1f492168d55c9d8f513de5afd873b99906d6` |
 
 ## 11. Status log
 
@@ -138,3 +138,5 @@ Append-only.
 ## 12. Completion / closure
 
 Do not mark **Completed** until the design package, independent review and required Owner decisions are recorded. Any implementation requires a separate Task and explicit authorization.
+
+- 2026-12-23: Refreshed DEV-REVIEW-067 to the current candidate/source baselines; the review remains pending a genuinely independent reviewer. No implementation repository was changed.
