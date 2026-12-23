@@ -12,7 +12,7 @@
 | `Idevance/dev-ai-om` | `main@872deae647719c2871e3141e936781065b775149` | 读取 DEV-TASK-118/119、Domain Object 技术设计、Domain Context 数据契约及 ProjC 历史领域基线 |
 | `Idevance/congition` | `main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` | README 明确当前为 clean rewrite skeleton；无 KB/PC/ProjC 服务端、schema、API 或部署拓扑；递归 tree 69 项，无 ProjC/relationship 实现路径 |
 | `Idevance/ai-pm` PR #83 | head `2a9ea04336b320e1384ebc6ac2ea410faf246a04` | OPEN / unmerged / non-Draft / mergeable；DEV-TASK-119 的实现尚不能视为已合并到默认分支或生产可用契约 |
-| `Idevance/ai-pm-frontend` PR #13 | head `8459cdb72183800d80e1f2663a09f3baef0a5ab1` | OPEN / Draft / unmerged / mergeable；本次设计不改动该 PR |
+| `Idevance/ai-pm-frontend` PR #13 | head `3f87415c4b9a4b509778507842c9191bde64750a` | OPEN / Draft / unmerged / mergeable；本次设计不改动该 PR |
 
 ## 2. 统一对象集合与现有读取契约存在实质差异
 
@@ -69,7 +69,7 @@ DEV-TASK-119 的 Domain Context 数据契约 V0.1 §3/§6 明确：
 ## 5. 当前 PR 状态边界
 
 - ai-pm PR #83（DEV-TASK-119）当前 OPEN / unmerged，head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`。其文档/代码交付可作为候选实现证据，但不等同于已合并默认分支、已部署或已获 Owner 产品接受。
-- ai-pm-frontend PR #13（DEV-TASK-118）当前 OPEN / Draft / unmerged，head `8459cdb72183800d80e1f2663a09f3baef0a5ab1`。本任务不修改该 PR、不改变其 Draft 状态。
+- ai-pm-frontend PR #13（DEV-TASK-118）当前 OPEN / Draft / unmerged，head `3f87415c4b9a4b509778507842c9191bde64750a`。本任务不修改该 PR、不改变其 Draft 状态。
 - 本次只创建治理文档；未修改任何前端/后端代码、ProjC 数据、API、schema 或 PR 生命周期。
 
 ## 6. 对设计候选的影响
@@ -101,3 +101,8 @@ Owner 后续明确授权逻辑服务契约设计后，已在中央文档仓库�
 - P1-02：关系必须具有稳定身份/修订、明确 kind、端点角色、方向、多重性；aggregation/composition 只能由 ProjC 显式定义后表达。历史 `depends_on` / `implements` 不自动成为新重写的已批准 kind。
 
 未决项仍阻塞生产实现：P1-01 M-01…M-06；P1-02 R-01…R-10（另显式标注 O-01/O-02/O-07/O-09 均 DEFERRED）。两个候选均未冻结 API/DTO/schema，未创建服务协议，未修改源代码/数据库，未执行 CUT。独立评审和 Owner 接受仍待完成。
+
+
+## 9. DEV-REVIEW-079 F-03 事实刷新（2026-12-23）
+
+重新读取 GitHub PR #13：状态 OPEN、Draft、未合并；当前 head 为 `3f87415c4b9a4b509778507842c9191bde64750a`。本报告 §1 与 §5 中此前的旧 head 引用已刷新为该 SHA。该事实刷新不改变 PR 状态，也不构成合并、Ready 或实现授权。
