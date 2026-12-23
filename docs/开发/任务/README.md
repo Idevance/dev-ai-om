@@ -335,3 +335,4 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-127 — PC 共享能力目录内容模型库（Idevance/congition）](DEV-TASK-127-PC-共享能力目录-内容模型库.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Completed · Authorized** — Owner 2026-12-23 最终验收通过；已合并 congition main `4cfb019d`（CI 绿），独立评审最终 PASS（F-01…F-11 闭环 + 定向复核），result/DEV-TASK-127 已归档 | 验收仅覆盖 pc-catalog 内容模型/验证/加载能力；种子语料仍 DRAFT，SC-04/05/08 保持待决/待派发；不授权 PC Service 实现 |
+| [DEV-TASK-128 — PC CUT 线路集成契约设计（AI-PM ↔ PC 服务）](DEV-TASK-128-PC-CUT-线路集成契约设计.md) | ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（设计/文档）** — Owner 2026-12-23「go」；DEV-决策-017 D17-10 定其为 PC 服务实现前置硬门；产出 IVP-AI-PM-PC-CUT-001 草案 + CUT V1 §14 TBD 处置表（PC 边界） | 开工（执行方 = 控制会话或 Owner 指派）→ 独立评审 → 协议 Draft 转正须 Owner 批准 |
