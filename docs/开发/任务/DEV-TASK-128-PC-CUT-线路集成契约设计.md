@@ -113,6 +113,8 @@
 | 2026-12-23 | 独立评审代理（Owner 派发） | DEV-REVIEW-128 独立评审 = **PASS WITH FOLLOW-UP**（F-1 MAJOR + F-2…F-8 MINOR；评审对象 blob `eb4feeec`/`33e59ed3`） | 报告逐字存档 result/DEV-TASK-128/；结果文件 docs/开发/评审/ |
 | 2026-12-23 | 控制会话 | 修复轮：F-1…F-8 按评审者处方落地（协议升 0.1.1：版本门控显式化/解析级建模级拆分/错误表补 TASK_REQUEST_CONFLICT/C-23…C-25/C-14 具体阈值/措辞修正/ACK 未决期规范/paths_truncated）；设计说明 TBD-4/TBD-11 同步 | 协议 0.1.1 提交（SHA 见 git log）；[评审结果文件](../评审/DEV-REVIEW-128-PC-CUT-线路集成契约-独立-评审-结果-2026-12-23.md) §5 |
 | 2026-12-23 | 控制会话 | 状态更新：设计交付完成 → **In Review**（修复轮待定向复核 → Owner 批准协议转正）；看板移入 In Review | dev-ai-om `5d2429c5` 及后续提交 |
+| 2026-12-23 | 定向复核代理（全新实例） | 定向复核 = **通过**：F-1…F-8 全 CLOSED（file:line 逐项核验）；新发现 N-1/N-2 LOW（已由控制会话顺手修正 568195e7）；语义与 0.1.0 相比只增补不改 | 报告存档 result/DEV-TASK-128/；协议 HEAD `568195e7` |
+| 2026-12-23 | 控制会话 | N-1/N-2 修正提交；任务保持 In Review（待 Owner 批准 IVP-AI-PM-PC-CUT-001 升 Active/Draft 转正口径由 Owner 裁定） | dev-ai-om `568195e7` |
 
 ## 11. Status log
 
