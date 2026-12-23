@@ -12,7 +12,7 @@
 
 | 领域 | 规范简称 | 目的 | 主要权威 |
 |---|---|---|---|
-| 知识库 | **KB** | 共享知识资产、文档、修订、记忆、引用和检索证据 | KB 所有的 Markdown/Git 内容；数据库保存治理/运行状态及派生投影 |
+| 知识库 | **KB** | 可复用知识 Documents、Markdown 正文、来源溯源与发现/检索 | KB 自有 Markdown/Git 是内容与历史权威；V1 唯一知识对象是 Document，Source/Evidence/Memory/Revision 不另建为 KB 领域对象；索引/投影可重建 |
 | 产品认知 | **PC** | 描述产品是什么：愿景、业务领域、能力、模块、功能、参与者、场景、流程、规则和产品决策 | PC 所有的 Markdown/Git 认知事实；数据库保存治理/运行状态及派生投影 |
 | 项目认知 | **ProjC** | 描述特定项目/仓库是什么：仓库、技术栈、仓库模块及其证据/关系 | ProjC 所有的 Markdown/Git 认知事实；数据库保存治理/运行状态及派生投影 |
 
@@ -29,6 +29,8 @@
 ## 文档索引
 
 - [KB / PC / ProjC 独立重构架构基线 V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md) — Owner 已确认的 `Idevance/congition` 全新重写方向；涵盖三个独立权威、Markdown/Git 规范内容、CUT 集成和遗留证据边界。仅为设计基线，不授权实现。
+- [KB V1 服务读取契约候选 V0.1](KB-V1-服务读取契约候选-V0.1.md) — DEV-TASK-122 下的 KB 服务逻辑读取候选；Document discovery/search/read、正文来源与 Git provenance、授权/完整性边界；DRAFT，待独立评审与 Owner 接受，不冻结 API/DTO。
+- [ProjC V1 服务读取契约候选 V0.1](ProjC-V1-服务读取契约候选-V0.1.md) — DEV-TASK-122 下的 ProjC 服务逻辑读取候选；Project/Repository、技术对象、关系与 Git provenance；明确 inventory 不等同 Explorer membership；DRAFT，待独立评审与 Owner 接受，不替代完整 ProjC V1 服务设计任务。
 
 - [CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner 已确认的 AI-PM → KB / PC / ProjC 认知更新跨领域工作项契约；规定领域独立决策及 Markdown/Git 持久化。属于拟议设计基线；线路级绑定仍待确定。
 
