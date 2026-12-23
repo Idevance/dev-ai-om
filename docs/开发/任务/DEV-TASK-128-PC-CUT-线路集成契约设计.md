@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-128`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Review — 设计交付完成（2026-12-23，五项交付物，CUT V1 §14 TBD 处置无静默缺口）· 待 DEV-REVIEW-128 独立评审 → Owner 批准**
+- Status: **Completed**（2026-12-23：设计交付 → DEV-REVIEW-128 评审/修复/定向复核闭环 → Owner 批准 IVP-AI-PM-PC-CUT-001 升 Approved；Active 随 §13 ②–④ 实现）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 于 2026-12-23 对控制会话提议「起草 CUT 线路集成契约设计任务的派发材料」答复「go」；设计依据 [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17-10（**本任务为 PC 服务实现的前置硬门**）
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（控制会话编写设计；执行方分配由 Owner 决定，控制会话可承担）
@@ -115,6 +115,8 @@
 | 2026-12-23 | 控制会话 | 状态更新：设计交付完成 → **In Review**（修复轮待定向复核 → Owner 批准协议转正）；看板移入 In Review | dev-ai-om `5d2429c5` 及后续提交 |
 | 2026-12-23 | 定向复核代理（全新实例） | 定向复核 = **通过**：F-1…F-8 全 CLOSED（file:line 逐项核验）；新发现 N-1/N-2 LOW（已由控制会话顺手修正 568195e7）；语义与 0.1.0 相比只增补不改 | 报告存档 result/DEV-TASK-128/；协议 HEAD `568195e7` |
 | 2026-12-23 | 控制会话 | N-1/N-2 修正提交；任务保持 In Review（待 Owner 批准 IVP-AI-PM-PC-CUT-001 升 Active/Draft 转正口径由 Owner 裁定） | dev-ai-om `568195e7` |
+| 2026-12-23 | 控制会话 | 评审归档 + 修复轮 + 定向复核（全新代理）通过（全 CLOSED，N-1/N-2 LOW） | dev-ai-om 评审结果文件 + result/DEV-TASK-128/ 逐字存档 |
+| 2026-12-23 | Owner | **批准 IVP-AI-PM-PC-CUT-001 状态转正（Draft → Approved）**；任务 Completed | dev-ai-om 提交（协议批准行 + 变更历史行）；Active 待 §13 ②–④ 实现 |
 
 ## 11. Status log
 
@@ -123,4 +125,4 @@
 
 ## 12. Completion / closure
 
-全部验收标准满足、独立评审闭环、协议草案与设计说明归档后，待 Owner 确认收尾；届时 PC 服务实现任务的派发前置即全部就位。
+**Completed（Owner 批准 2026-12-23）**：五项交付物 + 独立评审闭环（PASS WITH FOLLOW-UP → 修复 0.1.1 → 定向复核通过）+ Owner 批准协议升 Approved。PC 服务实现任务的派发前置全部就位（Active 升级仍待 §13 ②–④ 实现，属实现任务范围）。
