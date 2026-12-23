@@ -14,7 +14,7 @@
 
 ## 1. Objective
 
-在 Owner 建立的 **platform 锚仓库**（建议名 `idevance/pc-platform`，Owner 可改；DEV-决策-017 D17-3 拓扑下承载平台级认知）中正式写入共享能力目录：把 [pc-catalog 种子语料](https://github.com/Idevance/congition/tree/main/crates/pc-catalog/fixtures/seed)（15 条 DRAFT）逐条复核来源后落为正式条目，渲染 INDEX.md「共享能力」分区，并登记持续更新惯例。完成后：TB-016「先查共享能力目录」的过渡执行依据第 ⑤ 项升级为正式目录（其余依据仍有效），目录进入可消费状态。
+在 **platform 锚仓库**（本地路径 `D:\idevance\pc-platform`，Owner 2026-12-23 指定；DEV-决策-017 D17-3 拓扑下承载平台级认知；GitHub 远端建立后补推）中正式写入共享能力目录：把 [pc-catalog 种子语料](https://github.com/Idevance/congition/tree/main/crates/pc-catalog/fixtures/seed)（15 条 DRAFT）逐条复核来源后落为正式条目，渲染 INDEX.md「共享能力」分区，并登记持续更新惯例。完成后：TB-016「先查共享能力目录」的过渡执行依据第 ⑤ 项升级为正式目录（其余依据仍有效），目录进入可消费状态。
 
 ## 2. Scope
 
@@ -48,7 +48,7 @@
 
 ## 4. Inputs and constraints
 
-- **执行前置（硬门）**：Owner 在 GitHub 建立 platform 锚仓库（建议名 `idevance/pc-platform`）并告知本会话仓库地址/授权方式。
+- **执行前置（已满足）**：platform 锚仓库本地路径由 Owner 指定为 `D:\idevance\pc-platform`（2026-12-23，骨架已迁入）；GitHub 远端为后置动作（内容本地提交先行，建库后补推）。
 - TB-016 合规声明：本任务即目录内容自身的首次正式写入（种子→正式），无既有条目可复用，理由成立。
 - 约束：认知内容 UTF-8 文本；条目校验必须过 pc-catalog 校验器；不写环境绝对 URL（D15-4）；显式路径 git add。
 
@@ -78,7 +78,7 @@
 
 ## 9. Authorization boundary
 
-- Authorized actions：Owner 建仓后对 platform 锚仓库的内容写入/推送；dev-ai-om 内 TB-016 现状更新、任务状态与归档。
+- Authorized actions：对 platform 锚仓库（本地 `D:\idevance\pc-platform`）的内容写入/提交；dev-ai-om 内 TB-016 现状更新、任务状态与归档。远端推送须仓库 remote 建立（Owner 动作）后执行。
 - Prohibited actions：写入种子之外条目；修改 pc-catalog/cognition-fs 代码；任何服务实现；协议变更。
 - Authorization source：Owner 2026-12-23「全按推荐」（DEV-决策-018 D18-8）。
 - Stop conditions：仓库不可用或授权不足；种子条目来源核验出现无法修正的矛盾。
