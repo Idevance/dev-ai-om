@@ -52,7 +52,7 @@
 - DEV-TASK-119 与 [Domain Context 数据契约 V0.1](../../设计/HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新-V0.1.md)。
 - `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`。
 - ai-pm PR #83 head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`。
-- ai-pm-frontend PR #13 head `8459cdb72183800d80e1f2663a09f3baef0a5ab1`。
+- ai-pm-frontend PR #13 head `8459cdb72183800d80e1f2663a09f3baef0a5ab1`.
 
 ## 6. Deliverables
 
@@ -107,6 +107,7 @@ Not authorized:
 - 2026-12-23: Created under Owner “请推进” for bounded product design, read-only contract reconciliation and independent review preparation.
 - 2026-12-23: D1 candidate V0.1 prepared.
 - 2026-12-23: D2 source reconciliation completed. The unified Goal-chat object set conflicts with the existing Subject-scoped active-only list endpoint; relation fields, direction, multiplicity and cross-Subject activation summary lack current production contract evidence. See the linked source reconciliation report. Service-contract revision and implementation remain unauthorized.
+- 2026-12-23: D4 independent review request prepared: [DEV-REVIEW-079](../评审/DEV-REVIEW-079-Domain-Object-Explorer交互与布局设计独立评审请求-2026-12-23.md), pinned to design blob `de45e6b8b84155b529d6fba8c0eedb3f0041d240`. Independent review result pending.
 
 ## 11. Closure
 
