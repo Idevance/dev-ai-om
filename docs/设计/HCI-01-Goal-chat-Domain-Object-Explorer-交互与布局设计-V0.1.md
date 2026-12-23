@@ -24,8 +24,8 @@
 - Explorer 节点集合属于 Goal-chat，不属于某个 Subject。
 - 切换 Root / Child Subject 时，节点集合保持一致；同一个 canonical ref 只对应一个节点。
 - 同一对象可被多个 Subject 激活，不复制节点。
-- 对象身份使用稳定 canonical ref；不使用 SVG element ID 或布局坐标作为领域身份。canonical ref 的 authority 编码、大小写规整与作用域，必须以经接受的 P1-01 membership/读取契约为准；在该契约完成跨文档统一前，不把 `projc/...` 或 `delivery/...` 任一形式写成已定案的 Alpha 解析规则。
-- ProjC 仍是 Domain Object 技术事实、对象内容与正式关系的唯一领域权威；KB、PC 不构成并列对象权威。**领域权威归属与当前 Alpha canonical ref 的 authority 前缀/可解析状态是两个不同问题**，不得仅凭前者推断后者。
+- 对象身份使用稳定 ProjC canonical ref：authority 固定为 `PROJC`，canonical 文本形式为小写 `projc/<object_type>/<object_id>`；不使用 SVG element ID 或布局坐标作为领域身份。DEV-TASK-119 的 `delivery/...` 是通用 Domain Context 引用，不属于 Explorer 技术 DomainObject membership。该身份边界已在 P1-01 候选中对齐，但 P1-01 仍待独立评审与 Owner 接受；跨 Project objectId 唯一性仍待 ProjC 提供方证明。
+- ProjC 仍是 Domain Object 技术事实、对象内容与正式关系的唯一领域权威；KB、PC 不构成并列对象权威。**领域权威归属与当前 Alpha canonical ref 的可解析状态是两个不同问题**；Explorer 的 identity namespace 固定为 ProjC，但这不意味着 ProjC Alpha 已可解析。通用 Domain Context 的 `delivery/...` 不属于 Explorer membership。
 - Goal-chat 对象集合如何形成和读取，必须由服务契约明确；本设计不假设 ProjC 已提供 Goal-chat-scoped API。
 
 ### 2.2 Subject Activation
@@ -189,7 +189,7 @@
 | Goal-chat 统一对象集合来源 | 现有 Subject active-only 列表不足 | 需定义 Goal-chat-scoped 显式对象成员来源 |
 | 跨 Subject 激活摘要 | 未确认完整读取能力 | 缺失时不展示跨 Subject 名单/数量，不推断 |
 | ProjC 关系方向、kind、multiplicity | 当前 alpha 契约未提供关系面 | 只读核验；缺失时单独设计服务契约 |
-| canonical ref authority 编码与规整 | VM 契约勘误⑧将 AuthorityDomain 收敛为 `PROJC`；DEV-TASK-119 仍定义开放 authority 集合并记录 Alpha 可解析 `delivery/...`、`projc/...` unavailable | 存在跨契约张力；由 P1-01 membership/读取契约统一 canonical 形式、authority 分解、大小写规整与作用域；统一前不得假设可解析前缀或据此做跨来源去重 |
+| canonical ref authority 编码与规整 | VM 契约勘误⑧将 Explorer AuthorityDomain 收敛为 `PROJC`；DEV-TASK-119 定义更宽泛的通用引用解析命名空间，Alpha 可解析 `delivery/...`、`projc/...` unavailable | 消费者边界已对齐：Explorer 只接受 `projc/...`；`delivery/...` 仅属通用 Domain Context，不属于 Explorer membership。跨 Project objectId 唯一性仍由 ProjC 提供方证明（P1-01 M-08） |
 | ProjC 读侧服务/协议 | congition clean rewrite 尚无服务 API | 依 TB-006 另行设计/批准 |
 | 布局偏好持久化 | 不属于 V0.1 | 仅会话内保留 |
 | 透明度、间距、动画时长 | 视觉调参项 | 浏览器验收后调整 |
@@ -310,3 +310,5 @@ Owner 接受本文件所定义的产品交互与布局方向，接受范围包�
 | F-05 Pending 意图来源未定义 | P3 | §6 明确 V0.1 Explorer 不提供 Activate/Deactivate 入口；Pending 仅反映外部已授权入口发起、由服务回报的在途操作 | 已修订 |
 
 F-02 仍是 P1-01 契约工作面中的未决一致性问题。即使本设计文档已登记该问题，也不代表 membership 契约、VM 契约或 DEV-TASK-119 已完成同步。上述文档修订须由 Owner 确认；DEV-REVIEW-080 仍独立进行，两个 P1 契约仍须分别经非作者评审和 Owner 接受。
+
+- 2026-12-23 F-02 修订补充：Explorer identity namespace 固定为 `PROJC` / `projc/...`；DEV-TASK-119 的 `delivery/...` 保持通用 Domain Context 引用用途，不进入 Explorer membership。跨 Project identity 唯一性未被推断，留在 P1-01 M-08 由 ProjC 提供方证明。该修订仍待 DEV-REVIEW-080 独立评审及 Owner 对 P1-01 的正式接受。
