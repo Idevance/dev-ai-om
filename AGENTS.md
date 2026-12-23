@@ -117,3 +117,10 @@ AI-PM 是项目管理、协作协调和工作编排平台，不是替代性编�
 ## 7. 当前执行现实
 
 不得假设完整的 AI-PM 管理运行时已经实现。如果工作流是通过 Markdown、Git、外部智能体工具、MCP 和人工授权模拟完成的，应将其描述为模拟/人工流程。绝不得将目标设计描述为当前已经具备的运行时能力。
+
+## 1.5 Product 成员对关联 Project 的访问授权
+
+- 依据 Owner 已批准决定 [IV-ACCESS-001](docs/治理/决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)，用户是某 Product 的有效成员，且目标 Project 与该 Product 存在有效关联时，即可访问该 Product 上下文中的该 Project 资源；**不得额外要求 Project membership / Project ACL 检查**。
+- Product membership + Product–Project association 是充分授权条件。Product membership 不授权访问未关联到该 Product 的 Project。
+- Tenant isolation、Product membership 的服务端验证及其他资源级约束继续有效；非 Product 上下文的 Project-scoped 访问仍遵循其自身契约。
+- 本规则适用于 Product-scoped Goal-chat、domain-object resolution、delivery reads、list/detail、refresh comparison、worker/background processing 等路径。与本规则冲突的旧文档/测试/实现必须修订，不得继续作为授权依据。
