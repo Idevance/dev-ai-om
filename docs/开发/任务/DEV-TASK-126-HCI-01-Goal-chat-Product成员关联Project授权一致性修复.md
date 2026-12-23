@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-126`
 - Goal: `DEV-GOAL-001`
 - Type: **SECURITY REMEDIATION + AUTHORIZATION CONSISTENCY + TEST + VALIDATION**
-- Status: **Proposed · Not Activated**
+- Status: **Activated — Owner 2026-12-23「好」批准控制会话建议（派发 124/125 + 激活 126）；实现窗口开启，按 §8 边界执行；合并/发布仍单独把门**
 - Owner authorization source: [IV-ACCESS-001 — Product 成员访问关联 Project 的授权规则](../决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)
 - Governance dispatch: [dev-ai-om Issue #49](https://github.com/Idevance/dev-ai-om/issues/49)
 - Implementation repository: `Idevance/ai-pm`
@@ -107,8 +107,6 @@ The implementer must report:
 
 ## 8. Authorization and gates
 
-**This registration records the bounded work request only. Status is Proposed / Not Activated.**
+**Activation record（2026-12-23）**: Owner 批准激活（对控制会话建议「派发 124/125 + 激活 126」答复「好」）。激活依据 = 本任务契约 + [IV-ACCESS-001](../决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)（已批准并登记，AGENTS §1.5 同步生效）。实现窗口开启：执行者（HCI-01 开发牵头线，PR #81/#83 栈属主）可按上文精确范围在既有 PR 栈内实施；本激活不授予 merge、release 或 deployment 权限，独立复审与 Owner 任务验收仍为独立门禁。
 
-The Owner's IV-ACCESS-001 decision authorizes the policy itself, but does not by itself activate this implementation task. Implementation, branch/PR changes, test execution requiring external host resources, merge, release and deployment remain separately gated. Do not begin implementation until the Owner explicitly activates DEV-TASK-126.
-
-After activation, implementation may update the existing PR stack only within the exact scope above. No merge authorization is implied. Independent review and Owner Task acceptance remain separate gates.
+历史登记状态：Proposed / Not Activated（2026-12-23 注册时；IV-ACCESS-001 当时仅授权策略本身，不构成实现激活）。

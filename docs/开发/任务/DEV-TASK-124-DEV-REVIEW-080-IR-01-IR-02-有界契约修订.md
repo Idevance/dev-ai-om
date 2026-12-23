@@ -3,8 +3,9 @@
 - Task ID: `DEV-TASK-124`
 - Goal: `DEV-GOAL-001`
 - Type: **DESIGN + DOCUMENTATION**
-- Status: **PROPOSED — READY FOR HARNESS EXECUTION; NOT STARTED**
+- Status: **DISPATCHED — Owner 2026-12-23 批准派发；执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（Idevance 工程，2026-12-23 建立）**
 - Authorization: **Owner-authorized, bounded documentation remediation only**（2026-12-23 本对话明确授权）。不得将本任务解释为 Owner 接受契约、冻结 API/协议或授权实现。
+- Dispatch record: 2026-12-23 控制会话按 Owner「好」派发至上述执行会话；上下文包 = 本契约文件（含 §2 钉定基线）+ 仓库 AGENTS.md 纪律（mainline-only / 显式路径 add / 禁 gh push）+ Required return 要求。
 - Owner: Idevance Owner / Project Control Session
 - Domain owner: AI-PM / Goal-chat（membership 与 Explorer 组合语义）；ProjC（仅拥有技术对象/关系事实及其提供方可见性规则）
 - Target repository: `Idevance/dev-ai-om`

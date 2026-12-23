@@ -3,8 +3,9 @@
 - Task ID: `DEV-TASK-125`
 - Goal: `DEV-GOAL-001`
 - Type: **BOUNDED DESIGN DOCUMENTATION REMEDIATION**
-- Status: **PROPOSED — READY FOR HARNESS EXECUTION; NOT STARTED**
+- Status: **DISPATCHED — Owner 2026-12-23 批准派发；执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（Idevance 工程，2026-12-23 建立）**
 - Authorization: **Owner-authorized, narrowly bounded P1-01 documentation supplement only** (2026-12-23, explicit “go” following the IR-02 targeted-review gap assessment).
+- Dispatch record: 2026-12-23 控制会话按 Owner「好」派发至上述执行会话（与 DEV-TASK-124 同会话顺序执行，避免并发编辑重叠文件）；上下文包 = 本契约文件（含执行基线规则）+ 仓库 AGENTS.md 纪律 + Required return 要求。
 - Target repository: `Idevance/dev-ai-om`
 - Target branch: `main`; follow repository main-only workflow; no branch / PR.
 - Pre-task main HEAD (before task-file creation): `7cb41caf279b83ece10aa84921f9fa22d0647155`
