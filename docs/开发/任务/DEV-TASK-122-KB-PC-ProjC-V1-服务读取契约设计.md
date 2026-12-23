@@ -40,7 +40,7 @@ The relationship portion is now represented by the DRAFT [ProjC 技术关系逻�
 
 ### 2.4 Cognition Explorer membership dependency
 
-The consumer-side P1-01 requirement is recorded in [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `e149c7504a24a8e7acd42245a66ccf0036319a0d`. It requires a ProjC-owned technical object inventory under an explicitly authorized Project scope, independent of Subject activation. This is a logical consumer requirement only; it does not assert that ProjC currently exposes an inventory API or define its wire representation.
+The consumer-side P1-01 requirement is recorded in [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md). It separates ProjC-owned technical object facts and authorized Project scope from Goal-chat membership policy. A ProjC inventory may be a candidate input to a future Owner-approved membership policy, but its contents do not automatically become Explorer members. The membership source, lifecycle, scope-change behavior, cross-Project deduplication and visibility of objects without Subject activation remain Owner/design decisions. This is a logical consumer requirement only; it does not assert that ProjC currently exposes an inventory API or define its wire representation.
 
 ## 3. Shared contract dimensions (without shared domain schema)
 
