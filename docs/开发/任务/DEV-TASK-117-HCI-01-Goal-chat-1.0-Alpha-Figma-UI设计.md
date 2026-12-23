@@ -11,7 +11,8 @@
 - Related implementation task: [DEV-TASK-116 — 前端实现](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md) — separate; not replaced by this task
 - Governance repository: `Idevance/dev-ai-om`
 - Design target: Figma Design
-- Last Updated: 2026-12-22
+- **设计基底（Owner 提供，2026-12-23）：现有 Figma 文件 [`ai-pm`](https://www.figma.com/design/hNlGqLEMQpOVCZ0o5u3DkT/ai-pm?node-id=293-3557)（node `293-3557`）已含 Goal-chat 三画板（双区域工作区/GOAL 头/建议探索方向/确认流程/三 Tab/工作认知"非权威"标注/产出空态与演示卡/Subject 切换提示/面包屑）——设计执行以该文件为基底**盘点 §2 十块的覆盖缺口后**补充**，不另起炉灶重建
+- Last Updated: `2026-12-23`
 
 ## 1. Objective
 
@@ -151,3 +152,4 @@ Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → �
 
 - 2026-12-22：Owner 确认《HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0》。
 - 2026-12-22：建立独立 Figma UI 设计任务契约；本次仅登记任务，未创建 Figma 文件，未开始设计，未触及代码实现。
+- 2026-12-23：Owner 提供现有 Figma 文件（`ai-pm`，node `293-3557`）作为设计基底，指示「可以参考，尝试补充」；派发提示词交 Owner（设计执行模式 = 现有文件缺口盘点 + 补充，不重建）。
