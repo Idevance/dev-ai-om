@@ -21,7 +21,7 @@
 
 | 协议 ID | 边界 | 中心详细记录 | 当前状态 |
 |---|---|---|---|
-| IVP-AI-PM-PC-CUT-001 | AI-PM ↔ PC 服务（CUT 线路：预留/提交/终态回调/PC 发起 Task 请求） | [AI-PM ↔ PC 服务 CUT 线路集成契约](../IVP-AI-PM-PC-CUT-001.md) | 草稿 0.1.0（2026-12-23，DEV-TASK-128 交付）；CUT 基线 §14 线路 TBD 的 PC 边界定案（HTTP/REST + TB-002 鉴权 + JCS 单一摘要 + 幂等/回调/长期 pending 规范块）；CUT payload 内容模型上报修订提案 AMP-1；未经独立评审与 Owner 批准，不构成实现授权；KB/ProjC 边界不在本记录内 |
+| IVP-AI-PM-PC-CUT-001 | AI-PM ↔ PC 服务（CUT 线路：预留/提交/终态回调/PC 发起 Task 请求） | [AI-PM ↔ PC 服务 CUT 线路集成契约](../IVP-AI-PM-PC-CUT-001.md) | **已批准 0.1.1**（2026-12-23，DEV-TASK-128 交付 + DEV-REVIEW-128 评审/修复/定向复核闭环 + Owner「go」批准转正）；CUT 基线 §14 线路 TBD 的 PC 边界定案（HTTP/REST + TB-002 鉴权 + JCS 单一摘要 + 幂等/回调/长期 pending 规范块）；CUT payload 内容模型上报修订提案 AMP-1；**Active 待实现+双边验证（§13 ②–④）**；KB/ProjC 边界不在本记录内 |
 | IVP-RUNNER-DIST-001 | smark-window-runner / smark-linux-runner ↔ ai-pm-frontend 镜像（构建期制品收纳）↔ 浏览器下载 | [Runner 分发制品交接](../IVP-RUNNER-DIST-001.md) | 草稿 0.1.0（2026-12-23，Owner 指示落地）；固定文件名 + manifest 模式 + SHA-256；TBD-1…5 开放 |
 | IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
 | IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.2.2（DEV-TASK-097/098/099）；Owner-accepted semantic baseline with conditions；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份证据、Product authorization、TTL/revocation linearization、physical schema/transport 仍未完成；未启用、未 implementation-ready |
