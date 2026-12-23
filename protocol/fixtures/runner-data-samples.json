@@ -77,7 +77,13 @@
           "draining": false,
           "active_execution_count": 0,
           "boot_id": "0197aaaa-bbbb-7ccc-8ddd-eeeeffff000c",
-          "runner_monotonic_uptime_ms": 360000
+          "runner_monotonic_uptime_ms": 360000,
+          "host_env": {
+            "ip": "10.1.1.20",
+            "os": "Ubuntu 22.04",
+            "os_version": "6.5.0-14-generic",
+            "arch": "x86_64"
+          }
         }
       }
     },

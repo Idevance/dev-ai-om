@@ -1,8 +1,8 @@
 # IVP-SEM-OPS-001 — SEM 浏览器运维面协议（读 + 写）
 
-- 状态：**已批准（Owner 2026-12-20 会话确认，DEV-TASK-088 A4）——已批准≠实现授权：SEM ops 路由未实现、前端页面未实现、一致性测试未建立；TBD ①② 仍开放**
-- 版本：`0.2.0`
-- 创建/更新日期：`2026-12-20`
+- 状态：**已批准（Owner 2026-12-20 会话确认，DEV-TASK-088 A4）——已批准≠实现授权：TBD ①② 仍开放。0.3.0（2026-12-23）：读面 Runner 对象增量新增 `host_env` + `device_id` 接线修复（§5.6；Owner 指示运维台展示真实 IP/OS/架构，SEM/Linux Runner 同修订实施）**
+- 版本：`0.3.0`
+- 创建/更新日期：`2026-12-20` / `2026-12-23`
 - 提供方负责人：`Idevance/sem`（smark-sem，cognivance-sem 设计线 D-13/D-14/D-15）
 - 消费方负责人：`Idevance/ai-pm-frontend`（SEM 运维台页面）；经 `@cognivance-sem/ops-client` SDK 访问
 - 协议类型：API（HTTP/JSON，浏览器直连）
@@ -90,9 +90,14 @@
 前端签发成功后：明文码仅展示一次、配对展示 `expires_at` 与"经受信通道交付、禁止进入日志/工单/聊天"警示；不做服务器端二次读取（协议无该端点，也不得增设）。
 
 ### 5.5 标识符与时间戳
-
 - `computer_id`/`runner_id`/`enrollment_code_id`：UUID；`event_id`：UUID（审计主键）。
 - 时间戳：RFC 3339 UTC（如 `expires_at`）；状态新鲜度语义（`fresh|stale|unknown`，绝不降级为零值）沿用 D-13 §6。
+
+### 5.6 Runner 读面 `host_env`（0.3.0 增量，2026-12-23）
+
+- `GET /runners` 与 `GET /runners/{runner_id}` 的 Runner 对象**增量新增** `host_env`：Runner 心跳上报的主机环境事实（`ip` / `os` / `os_version` / `arch`，均可空字符串 ≤128；见 [IVP-SEM-RUNNER-DATA-001](IVP-SEM-RUNNER-DATA-001.md) §5.2）。子字段 null = 未采集；对象为 null = 该 Runner 从未上报（旧 Agent 兼容）。消费方（运维台）对缺失值呈现"Not reported"，不得伪造或从其他维度推断。
+- 同修订修复：Runner 对象 `device_id` 由恒 null 改为真实 `computer_id`（`runner.computer_id`，服务端字段接线；语义为平台设备身份，从未变更）。
+- 兼容性：纯增量（字段级 additive），不触碰六维状态/ Computer / 写面既有语义；旧消费方忽略新字段即可。
 
 ## 6. 身份、权威性与权限
 
@@ -126,7 +131,7 @@
 ## 9. 版本与兼容
 
 - `/ops/sem/v1` 内只允许增量演进；字段删除/枚举收窄/scope 更名/切片引入 → 新主路径 `/ops/sem/v2`（D-13 §6 规则沿用）。
-- 本协议**已批准**（Owner 2026-12-20，DEV-TASK-088 A4）：v0.2.0 线路语义冻结为双方实现基线；实现现状不变——SEM 服务端未实现 ops 路由、前端未实现页面、双方一致性测试未建立；TBD ①（签发机制，T5）②（部署配置值）定案后按增量演进回填，不得破坏已批准语义。
+- 本协议**已批准**（Owner 2026-12-20，DEV-TASK-088 A4）：v0.2.0 线路语义冻结为双方实现基线；实现现状（2026-12-23 更新）——SEM ops 路由已实现并在 10.1.1.20:18080 部署运行、前端运维台已上线（DEV-TASK-091 系列，`@cognivance-sem/ops-client` SDK 同步）、集成测试建立（ops_surface 等）；v0.3.0 为纯增量（§5.6）。TBD ①（签发机制）已定案（2026-12-21，见 §6 errata）；②（部署配置值）定案后按增量演进回填，不得破坏已批准语义。
 
 ## 10. 完整示例与 TBD 清单
 

@@ -1,8 +1,8 @@
 # IVP-SEM-RUNNER-DATA-001 — SEM ↔ Runner Data and Execution Channel (HTTP V1)
 
-- Status: **Approved** (v1.0.0, 2026-12-21: SEM endpoints + D-1 Existing/Verified; both platform clients implemented; core bilateral live conformance green, negatives by deterministic tests; production dispatch remains separately gated)
-- Version: `1.0.0 (Approved)`
-- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-21 (consumer-evidence refresh)
+- Status: **Approved** (v1.0.0, 2026-12-21: SEM endpoints + D-1 Existing/Verified; both platform clients implemented; core bilateral live conformance green, negatives by deterministic tests; production dispatch remains separately gated). **1.1.0 additive (2026-12-23): heartbeat payload gains optional `host_env` (runner-reported IP/OS/OS-version/arch; §5.2), implemented in lockstep on sem-server + linux-runner**
+- Version: `1.1.0 (Approved)`
+- Created / Updated: 2026-12-05 (SEM draft) / 2026-12-23 (additive host_env)
 - Provider owner: SEM — `Idevance/sem`
 - Consumer owner(s): Windows Runner — `Idevance/window-runner`; Linux Runner — `Idevance/linux-runner`
 - Protocol type: API (command/observation channel with server-held long polling)
@@ -104,6 +104,7 @@ Payload (all required unless marked; unknown fields rejected):
 | `active_execution_count` | integer ≥ 0 | yes | no | V1 slot is 0 or 1 (C3) |
 | `boot_id` | UUID string | no (default null) | yes | changes on Runner/host restart — restart evidence, never process-exit evidence |
 | `runner_monotonic_uptime_ms` | integer | no (default null) | yes | uptime signal |
+| `host_env` | object | no (default absent) | n/a | **1.1.0 additive (2026-12-23)**: runner-collected host environment facts — `ip` / `os` / `os_version` / `arch`, each optional string ≤128 chars; sub-object unknown fields rejected. Absent sub-items stay absent (never fabricated as empty strings). SEM stores verbatim under heartbeat override semantics (absent → NULL, no stale retention) and exposes the object on the ops read surface ([IVP-SEM-OPS-001](IVP-SEM-OPS-001.md) §5.6). Implemented in lockstep on sem-server + linux-runner. |
 
 Result (200): `received_at` (unix seconds, **SEM server clock** — freshness decisions use this, never the client's clock) and `session_expires_at` (unix seconds). Heartbeat proves channel liveness and admission state only; it is never process-exit evidence (§4.1 uncertainty principle).
 
