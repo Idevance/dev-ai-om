@@ -64,6 +64,7 @@ export interface DomainObjectRef {
 ```
 
 - 规范字符串形如 `projc/requirement/<uuid>`（`refToString` / `refFromString` 由契约模块提供并负责规整）。
+- 本 View Model 的 `AuthorityDomain = "PROJC"` 是 Explorer 技术 DomainObject 的封闭身份域；canonical authority 前缀固定为小写 `projc/`。DEV-TASK-119 的通用 Domain Context resolver 可包含 `delivery/...`，但该命名空间不属于本 Explorer 的 DomainObject membership，不得映射、转换或与 `projc/...` 去重。该限制不宣称 ProjC 当前已可解析，也不证明 objectId 跨 Project 全局唯一；后者由 ProjC 提供方契约证明。
 - **SVG Element ID / Three.js Mesh ID 不得作为领域身份**：渲染器内部元素 ID 一律派生自节点序号（如 `dov-node-7`），并以 `Map<canonicalRef, elementId>` 维护反向映射；同一对象在不同 Renderer 中元素 ID 可以不同，领域身份不变。
 - 同一对象可被多个 Subject 引用；身份三元组本身不携带 Subject 信息。
 
