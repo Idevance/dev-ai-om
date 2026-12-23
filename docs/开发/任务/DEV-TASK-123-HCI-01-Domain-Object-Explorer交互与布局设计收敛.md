@@ -112,7 +112,7 @@ Not authorized:
 - 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report. Independent DEV-REVIEW-079 remains pending; Owner design acceptance is now recorded as ACCEPT WITH CONDITIONS in the design document §12; implementation authorization remains not granted.
 
 - 2026-12-23: Owner explicitly authorized P1-01/P1-02 **logical service-contract design only**. Delivered central candidates:
-  - [P1-01 — HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `84375edab2bfadf8787a79eb7033a4d2bc2a923f`, status DRAFT.
+  - [P1-01 — HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `31c3cb73978a5518adbafc36865b9288584ddc51`, status DRAFT.
   - [P1-02 — ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `a351bc59619b4a2a1f6af211e171d3febaa96d9f`, status DRAFT.
   - P1-01 makes ProjC the sole technical DomainObject membership authority and keeps Subject activation separate. P1-02 specifies required relation identity/revision, kind, endpoints/roles, direction, multiplicity and explicit aggregation/composition semantics.
   - Both documents explicitly leave wire/API/schema details TBD and preserve the no-code/no-database/no-CUT boundary. M-01…M-06 and R-01…R-10 remain implementation blockers.
@@ -131,3 +131,6 @@ Close only after D1–D4 are delivered, independent review disposition is record
 
 
 - 2026-12-23: DEV-REVIEW-079 bounded finding disposition authorized by Owner “go”. Design §2.1/§2.3/§3.2/§4.1/§6/§10.1/§10.4 updated for F-01 and F-03…F-05; F-02 identity/canonical-authority discrepancy explicitly registered and deferred to P1-01 contract reconciliation (not silently resolved). Source reconciliation report PR #13 head refreshed to live `3f87415c4b9a4b509778507842c9191bde64750a`. Owner confirmation pending. No code/API/DTO/schema/CUT/PR lifecycle change; DEV-REVIEW-080 remains independent and pending.
+
+
+- 2026-12-23: DEV-REVIEW-079 F-02 follow-up remediation completed across P1-01, View Model, Domain Context and Explorer design. Explorer identity is fixed to `PROJC` / lowercase `projc/...`; generic `delivery/...` refs remain valid only in the broader Domain Context resolver and are excluded from Explorer membership. ProjC cross-Project object ID uniqueness remains unproven and explicitly blocked in P1-01 M-08. New P1-01 blob `31c3cb73978a5518adbafc36865b9288584ddc51`; View Model blob `9524af68bf1d0c6a4639e40e43a3b929e00723c2`; Domain Context blob `dd0e5d1323d6b763a167e659eb98c9eac949e598`; Explorer design blob `e8829534eafcd2ca619ccae3419d949bc54b91bb`. DEV-REVIEW-080 request retargeted to the new exact P1-01 blob; independent review still pending. No API/DTO/schema/code/CUT/PR lifecycle change.
