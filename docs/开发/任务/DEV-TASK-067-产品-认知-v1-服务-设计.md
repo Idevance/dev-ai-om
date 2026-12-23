@@ -10,7 +10,7 @@
 - Execution Links: Design work activated by Owner instruction on 2026-12-17; central design artifacts only; no `Idevance/congition` source changes
 - Result Directory: `result/DEV-TASK-067/` — create when durable design/review artifacts are produced
 - Related Requirements / Work Items / Milestones / WorkPackages: `IV-COG-REWRITE-001`, `IV-COG-REWRITE-002`, CUT Protocol Baseline V1, Product Cognition (PC) domain baseline
-- Source baseline: `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` (baseline refreshed 2026-12-23; 7 commits ahead of the original baseline); governing architecture and Owner decisions in `Idevance/dev-ai-om`
+- Source baseline: `Idevance/congition/main@4cfb019dc68e16a24d22d857da4e26b599bd5d46` (reverified 2026-12-23; three commits after the prior `3cb4b9b8` audit baseline, adding the DEV-TASK-127 pc-catalog content-model library; no KB/PC/ProjC service API); governing architecture and Owner decisions in `Idevance/dev-ai-om`
 
 ## 1. Objective
 
@@ -82,7 +82,7 @@ Fixed architecture constraints from IV-COG-REWRITE-001:
 
 ## 6. Verification baseline
 
-- **Source baseline:** `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`, re-verified 2026-12-23. Compared with the original baseline, seven commits changed AGENTS.md, Cargo metadata, and cognition-fs implementation/tests; no PC/KB/ProjC service code was identified in the changed-file list. The reviewer must inspect this delta rather than assume it is irrelevant. The repository README states that the clean rewrite's service code, database schema, migrations and deployment topology are not yet established by the initial skeleton. No open PRs were returned for `Idevance/congition` at the baseline check. Existing filesystem-layer work is in progress and must remain untouched.
+- **Source baseline:** `Idevance/congition/main@4cfb019dc68e16a24d22d857da4e26b599bd5d46`, re-verified 2026-12-23. Compared with the prior `3cb4b9b8` audit baseline, three commits add DEV-TASK-127's `pc-catalog` content-model library (entry/frontmatter/index/model/loader, seed fixtures and tests) plus Cargo workspace metadata. `pc-catalog` explicitly states it is not the PC service, does not consume CUT and exposes no service API; it is a content-model/validation/loader library. No KB/PC/ProjC service API or service implementation was identified. The reviewer must inspect this delta and must not treat `pc-catalog` as an established PC service or Explorer provider. `cognition-fs` remains a low-level file-operation adapter and must remain untouched.
 - **Architecture baseline:** IV-COG-REWRITE-001 is Owner-confirmed; IV-COG-REWRITE-002 cancels the former ai-pm WP1-A implementation authorization.
 - **Design verification:** every proposed element must map to a fixed architecture invariant or be explicitly marked as a new decision requiring Owner review. Show alternatives and trade-offs for genuinely open choices.
 - **Boundary coverage:** PC vs ProjC; PC vs KB; PC vs Requirements/Design/ADR; PC vs AI-PM Task/Delivery; human vs AI/service decision authority; service-local vs shared infrastructure.
@@ -148,3 +148,6 @@ Do not mark **Completed** until the design package, independent review and requi
 
 
 - 2026-12-23: Follow-up hardening of the remediation: replaced underspecified “canonical JSON” language with a concrete RFC 8785 JCS candidate and explicit path/OID/time rules; added required cross-language golden vectors; specified Git-reachable immutable Proposal snapshot members; separated snapshot paths from intended canonical paths; clarified that publication commit parent may include intervening proposal/decision-only commits while Product version CAS must still match the exact expected base; and added crash recovery/idempotency rules for the post-commit/pre-receipt window. Candidate latest commit: `deb2a904a43bdd4a0dab369892c32778725ad165`; blob: `4d1cd2554166ec53792032295f4250c0798f13ce`. Documentation-only; no implementation authorization.
+
+
+- 2026-12-23: Refreshed the PC design source baseline to congition/main @ `4cfb019dc68e16a24d22d857da4e26b599bd5d46`. The three-commit delta adds the DEV-TASK-127 pc-catalog content-model library, not a PC service or provider read API. Updated the candidate's §14.7 evidence accordingly. Latest PC candidate blob: `e7ece0e28cf748d6a3ba2118ace15962abd1f181`. Formal independent review and Owner design acceptance remain outstanding; no implementation authorization.
