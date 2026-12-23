@@ -53,13 +53,13 @@
 
 ## 3. 未来领域服务协议位置
 
-以下是**未来服务拆分的位置预留**，并不代表当前已存在独立服务端点。KB、PC 和 ProjC 目前仍在 AI-PM 仓库内部实现；在拆分代码之前，未来的独立服务必须获得新的、由提供方负责的 API/事件契约。Requirement 是正在重新设计的业务领域，目前并非已确认的独立服务/API。
+以下是**未来服务拆分的位置预留**，并不代表当前已存在独立服务端点。KB/PC/ProjC 的遗留 AI-PM 内实现已于 2026-12-17 退役（ai-pm PR #65，squash `194f2b49`）；独立重写归宿为 [`Idevance/congition`](https://github.com/Idevance/congition)，当前（main `4cfb019d`，2026-12-23）仅落地了 `cognition-fs` 文件操作组件库与 `pc-catalog` 内容模型库，**三个认知服务本体与任何服务端点均尚未实现**。未来的独立服务必须获得新的、由提供方负责的 API/事件契约。Requirement 是正在重新设计的业务领域，目前并非已确认的独立服务/API。
 
 | 未来协议 ID | 目标边界 | 当前事实 | 状态 |
 |---|---|---|---|
-| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 KB 服务 | KB 当前位于 AI-PM 内；尚未核实存在独立 KB 仓库/服务 | 仅预留未来位置 |
-| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 PC 服务 | 产品认知当前位于 AI-PM 内；尚未核实存在独立 PC 仓库/服务 | 仅预留未来位置 |
-| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 ProjC 服务 | 项目认知当前位于 AI-PM 内；尚未核实存在独立 ProjC 仓库/服务 | 仅预留未来位置 |
+| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 KB 服务 | 遗留实现已退役；重写仓库 congition 仅有 cognition-fs，无 KB 服务端点 | 仅预留未来位置 |
+| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 PC 服务 | 遗留实现已退役；congition 仅有 cognition-fs 与 pc-catalog 内容模型库，无 PC 服务端点（PC V1 服务设计候选仍 DRAFT，独立评审进行中） | 仅预留未来位置 |
+| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 ProjC 服务 | 遗留实现已退役；congition 无 ProjC 服务端点（ProjC V1 服务设计尚未立项；读取契约候选评审中） | 仅预留未来位置 |
 | IVP-REQUIREMENT-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 Requirement 服务 | Requirement V1 业务设计尚未形成独立服务契约 | 仅预留未来位置 |
 
 在服务边界、仓库所有权及 API/事件契约分别获得批准之前，不得实施这些未来位置预留的内容。
