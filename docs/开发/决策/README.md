@@ -30,4 +30,6 @@
 - [DEV-DECISION-017 — PC V1 设计冻结裁决包（P-1…P-13）与 §16 锚点拓扑修订](DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) — **Owner 裁决**（2026-12-23 逐项过审：P-1 细化确认、P-2「a」、P-3「b」+ 锚点两要点委托、P-4「按推荐」、P-5「go」、P-6…P-13「后面的按照推进」）：page/interaction 边界 + 美术权威归 PC（文本规范，资产不入语料）；ULID/PC 服务生成；**每锚点一仓（product/platform）修订基线 §16**，无产品项目默认无 PC；结构化 Git 可解析修订引用；proposal snapshot-member + decision 独立记录；顺序整数版本 + manifest=JCS 字节存储；Evidence 内联；V1 Git-only；运行存储仅约束；CUT 集成契约为实现前必做任务；canonicalization 字段集冻结/golden vectors 归实现；保守默认与 fail-closed 冻结。候选升为**已批准**，不授权实现。
 - [DEV-DECISION-018 — 共享能力目录裁决包（SC-01…08）](DEV-决策-018-共享能力目录裁决包-SC01-08.md) — **Owner 裁决**（2026-12-23 答复「全按推荐」）：类型终名 `shared_capability` + 字段集按 pc-catalog 已实现 schema 冻结（关闭 DEV-REVIEW-067 §6 caveat）；服务与 SDK 分列；读取路径 A 为主（/mcp 摘要下发）+ B 辅（派发锚定）；designated 命中 = 提澄清并阻断、不得自动转自行实现；Redis/vditor/PostgreSQL 维持 optional；暂不进 Explorer 成员集合；跨 Product 引用维持延后；SC-08 登记 DEV-TASK-129（Ready，前置 = Owner 建 platform 锚仓库，建议名 `idevance/pc-platform`）。
 
+- [DEV-DECISION-019 — HCI-01 前端/集成线裁决与 ProjC V1 设计任务立项](DEV-决策-019-HCI-01前端线与立项裁决.md) — **Owner 裁决**（2026-12-23「按照你的推荐执行」）：OD-01 维持已确认三页签口径（D19-1）；GAP-API-01 后端补路由 R3 前立项（D19-2）；PR #13 先合并、#12 随 116 闭环（D19-3）；IA-06/08/10 顺延（D19-4）；083 分支留观（D19-5）；docs 分支无需合并（内容已在 main，D19-6）；**ProjC V1 服务领域与持久化设计立项 = DEV-TASK-131**（D19-7，Ready）。不授权实现。
+
 这些记录的状态与权限以各自正文为准；文档登记不自动授权实现或破坏性操作。
