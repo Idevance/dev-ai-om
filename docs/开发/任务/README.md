@@ -304,6 +304,8 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 
 ## Cognition Explorer V1 — 2026-12-22
 
+- [DEV-TASK-123 — HCI-01 Domain Object Explorer 交互与布局设计收敛](DEV-TASK-123-HCI-01-Domain-Object-Explorer交互与布局设计收敛.md) | PRODUCT DESIGN + CONTRACT RECONCILIATION + INDEPENDENT REVIEW + DOCUMENTATION | **Active · Owner 2026-12-23 authorized P1-01/P1-02 logical contract design only**；两个候选 DRAFT 已交付；[DEV-REVIEW-079](../评审/DEV-REVIEW-079-Domain-Object-Explorer交互与布局设计独立评审请求-2026-12-23.md) 与 [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) 等待非作者评审；不含 API/Schema/代码/CUT/前端实现授权。
+
 - [DEV-TASK-120 — Cognition Explorer V1 只读读取契约与 CUT 边界设计](DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Design Accepted — Owner ACCEPT 2026-12-22**；[D1 V0.2](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.2.md) exact blob `3ed4e5713b4060f16e76492e1b73c813d90eddd1`；[Owner acceptance record](../评审/DEV-TASK-120-Owner-设计接受记录-Cognition-Explorer-V1-只读读取契约-V0.2-2026-12-22.md)；API/wire freeze and implementation are not authorized.
 
 ## Cognition Explorer V1 — implementation Task registration (2026-12-22)
@@ -317,6 +319,6 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-122 — KB / PC / ProjC V1 服务读取契约设计](DEV-TASK-122-KB-PC-ProjC-V1-服务读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection and central design documentation only)** | Three independent provider contracts; PC is gated by DEV-TASK-067 review/Owner decision; ProjC O-01/O-02/O-07/O-09 implications must be resolved or explicitly deferred; no implementation/wire freeze |
+| [DEV-TASK-122 — KB / PC / ProjC V1 服务读取契约设计](DEV-TASK-122-KB-PC-ProjC-V1-服务读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection and central design documentation only)** | Three independent provider contracts; P1-02 ProjC relationship sub-contract DRAFT @ `30bb6604` explicitly defers O-01/O-02/O-07/O-09; P1-01 membership consumer contract linked from DEV-TASK-123; PC remains gated by DEV-TASK-067 review/Owner decision; DEV-REVIEW-080 pending; no implementation/wire freeze |
 
 DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It does not authorize changes to cognition service repositories or canonical KB/PC/ProjC content.
