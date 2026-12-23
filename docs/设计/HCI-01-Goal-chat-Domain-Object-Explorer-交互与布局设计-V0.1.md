@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat Domain Object Explorer 交互与布局设计 V0.1
 
 - 日期：2026-12-23
-- 状态：**PROPOSED — Owner 讨论形成的设计候选；待独立评审与 Owner 设计接受**
+- 状态：**ACCEPTED WITH CONDITIONS — Owner 有条件接受设计；独立评审及实现前置契约仍待完成**
 - 关联任务：[DEV-TASK-123](../开发/任务/DEV-TASK-123-HCI-01-Domain-Object-Explorer交互与布局设计收敛.md)
 - 上位技术契约：[Domain Object 可视化技术设计与 View Model 契约 V0.1](HCI-01-Goal-chat-Domain-Object-可视化技术设计与-View-Model-契约-V0.1.md)
 - 实现目标仓库（未来）：`Idevance/ai-pm-frontend`
@@ -252,6 +252,28 @@
 
 后续实现须在独立评审及 Owner 接受后另行创建并授权实现任务。
 
-## 12. 版本记录
+## 12. Owner 设计接受决定（2026-12-23）
 
-- 2026-12-23 V0.1：形成统一对象集合、Subject 独立激活、UML-inspired 关系与多重性、激活中心布局、透明度、手工拖动/锁定、碰撞处理及只读边界；同步登记源契约缺口。状态仍为 PROPOSED。
+**决定：ACCEPT WITH CONDITIONS。**
+
+Owner 接受本文件所定义的产品交互与布局方向，接受范围包括：
+
+- Goal-chat 统一 Domain Object 集合与 Subject 独立激活视角；
+- Active-centered 自动布局、状态透明度分层及 Subject 切换过渡；
+- 节点拖动自动锁定、手工解锁、重置布局与锁定节点避让；
+- UML-inspired 关系呈现规则及权威字段约束；
+- ProjC 权威边界、只读详情及 CUT 治理边界。
+
+**接受条件：**
+
+1. DEV-REVIEW-079 必须由非作者评审人基于本次接受的准确设计 blob 独立评审；作者侧审查不得替代该评审。若独立评审提出实质性问题，应先修订并重新提交 Owner 确认。
+2. P1-01（Goal-chat 统一对象集合成员来源）必须在实现任务启动前由正式服务契约明确，不能由前端猜测或用 Subject active-only 列表代替。
+3. P1-02（ProjC 关系契约）必须在任何生产关系可视化实现前明确权威关系身份、端点、kind、方向、多重性及语义；缺失字段不得推断。
+4. 本次接受不授权前端代码实现、API/DTO/schema 修改、ProjC 数据变更、CUT 操作、PR #13 合并或 Workspace 集成。相关工作须另行形成任务并获得明确授权。
+
+本决定接受的是产品设计方向，不代表上述数据能力已存在，也不代表实现条件已满足。
+
+## 13. 版本记录
+
+- 2026-12-23 V0.1：形成统一对象集合、Subject 独立激活、UML-inspired 关系与多重性、激活中心布局、透明度、手工拖动/锁定、碰撞处理及只读边界；同步登记源契约缺口。
+- 2026-12-23 Owner 决定：ACCEPTED WITH CONDITIONS；独立评审及 P1-01/P1-02 实现前置契约仍须完成。
