@@ -4,7 +4,7 @@
 - 状态：**DRAFT — 逻辑服务契约候选；待独立评审与 Owner 接受**
 - 版本：`0.1`
 - 日期：2026-12-23
-- 领域负责人：AI-PM（Goal-chat Subject 激活与 Explorer 组合）；ProjC（技术 DomainObject 身份、内容与集合成员）
+- 领域负责人：AI-PM / Goal-chat（Subject activation、Explorer membership 纳入策略与集合编排）；ProjC（技术 DomainObject 身份、定义、正式修订与技术关系）
 - 关联任务：[DEV-TASK-120](../开发/任务/DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md)、[DEV-TASK-123](../开发/任务/DEV-TASK-123-HCI-01-Domain-Object-Explorer交互与布局设计收敛.md)
 - 上位决策：[IV-COG-REWRITE-001](../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)、[Cognition Explorer V1 只读读取契约 V0.2](Cognition-Explorer-V1-只读读取契约候选-V0.2.md)、[Domain Context 数据契约 V0.1](HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新-V0.1.md)
 - 实现状态：**NOT IMPLEMENTED；本文不冻结 HTTP/API/DTO，也不授权实现**
