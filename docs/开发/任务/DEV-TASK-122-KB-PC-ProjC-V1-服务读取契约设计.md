@@ -27,12 +27,12 @@ Use the Owner-confirmed [KB V1 design baseline](../../认知/KB-V1-设计-基线
 - current-vs-historical/deleted-document semantics, preserving KB V1 open details as explicit TBDs;
 - authorization scope, bounded pagination, errors and unavailable behavior.
 
-Logical candidate delivered: [KB V1 服务读取契约候选 V0.1](../../认知/KB-V1-服务读取契约候选-V0.1.md), blob `d440e3e09c43737ccb30e6ba302ec8f584458226`; DRAFT, pending independent review and Owner acceptance.
+Logical candidate delivered: [KB V1 服务读取契约候选 V0.1](../../认知/KB-V1-服务读取契约候选-V0.1.md), blob `d440e3e09c43737ccb30e6ba302ec8f584458226`; DRAFT, pending independent review and Owner acceptance. Review request: [DEV-REVIEW-081](../评审/DEV-REVIEW-081-KB-V1-服务读取契约-独立评审请求-2026-12-23.md), reviewer assignment pending.
 Do not introduce Memory, Source, Evidence or Revision as new KB domain objects; provenance/revision fields in a read response do not create such objects.
 
 ### 2.2 PC read contract
 
-PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服务-设计.md). First complete/reconcile its pending independent review and Owner decision gates; do not treat the DRAFT candidate as approved. Then define Product-scoped discovery, Product/object detail, typed PC relationships, published/current/historical revision visibility, and exact Git provenance. Preserve PC's Product ownership and protected human decision/publication gates. PC may expose references to ProjC objects but must not redefine or copy ProjC technical authority.
+PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服务-设计.md). Current candidate blob `e7ece0e28cf748d6a3ba2118ace15962abd1f181` is DRAFT; source baseline is congition/main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`. DEV-REVIEW-067 remains CHANGES REQUIRED / NOT INDEPENDENT for its historical target; [refreshed review request](../评审/DEV-REVIEW-067-PC-v1-服务-设计-候选-评审-请求-2026-12-17.md) now pins the current candidate/source baseline and awaits a genuinely independent reviewer. Do not treat the candidate as approved. After the independent review and Owner decision, define Product-scoped discovery, Product/object detail, typed PC relationships, published/current/historical revision visibility and exact Git provenance. Preserve PC's Product ownership and protected human decision/publication gates. PC may expose references to ProjC objects but must not redefine or copy ProjC technical authority.
 
 ### 2.3 ProjC read contract
 
@@ -40,7 +40,7 @@ Use the central [ProjC data model and governance baseline](../../认知/PROJC-�
 
 The relationship portion is represented by the DRAFT [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `aad3865cf686e16ce208663f872fccb8dbf9b1e5`. It is a logical sub-contract candidate, not the complete ProjC read API. It explicitly defers O-01, O-02, O-07 and O-09; those items remain open and must not be reported as closed.
 
-The provider-level logical contract candidate is now [ProjC V1 服务读取契约候选 V0.1](../../认知/ProjC-V1-服务读取契约候选-V0.1.md), blob `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`. It explicitly separates ProjC inventory from Explorer membership and does not replace the future ProjC V1 domain service design task.
+The provider-level logical contract candidate is now [ProjC V1 服务读取契约候选 V0.1](../../认知/ProjC-V1-服务读取契约候选-V0.1.md), blob `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`. It explicitly separates ProjC inventory from Explorer membership and does not replace the future ProjC V1 domain service design task. Review request: [DEV-REVIEW-082](../评审/DEV-REVIEW-082-ProjC-V1-服务读取契约-独立评审请求-2026-12-23.md), reviewer assignment pending.
 
 ### 2.4 Cognition Explorer membership dependency
 
@@ -77,9 +77,9 @@ Do not freeze transport, HTTP routes, DTO field names, token formats, deployment
 2. PC V1 service-owned logical read contract candidate, after DEV-TASK-067 review/Owner decision prerequisites.
 3. [ProjC V1 service-owned logical read contract candidate](../../认知/ProjC-V1-服务读取契约候选-V0.1.md) — DRAFT @ `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7`; includes and preserves the open items in the relationship sub-contract.
 4. Per-service authorization and exact-provenance matrices.
-5. A narrow aggregation-placement and partial-failure decision proposal for Cognition Explorer.
+5. [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md) — DRAFT @ `f73ad982d0ac0852d8400b754da163a1ec2f4bfb`; recommends AI-PM backend read composition/BFF, pending independent review and Owner decision.
 6. Traceability from each contract capability to the four accepted Explorer views.
-7. Open-decision register and independent review requests for the service contracts.
+7. Open-decision register and review requests: [DEV-REVIEW-081 KB](../评审/DEV-REVIEW-081-KB-V1-服务读取契约-独立评审请求-2026-12-23.md), [DEV-REVIEW-082 ProjC](../评审/DEV-REVIEW-082-ProjC-V1-服务读取契约-独立评审请求-2026-12-23.md), [DEV-REVIEW-083 aggregation/identity](../评审/DEV-REVIEW-083-Cognition-Explorer-读取聚合与身份传播-独立评审请求-2026-12-23.md); all await independent reviewer assignment.
 
 ## 6. Acceptance criteria
 
@@ -142,3 +142,8 @@ Complete only after all three service contracts have independent review and expl
 
 - 2026-12-23: 在 DEV-TASK-122 授权范围内交付两个提供方逻辑契约候选：KB V1 @ blob `d440e3e09c43737ccb30e6ba302ec8f584458226`、ProjC V1 @ blob `4689b52ad2c64f1b94ac1f7181b629c19a1c87c7)。两者均为 DRAFT，未获独立评审或 Owner 接受；不冻结 API/DTO/Schema/Protocol，不授权实现。
 - 2026-12-23: PC 提供方契约继续受 DEV-TASK-067 前置门禁约束。当前 PC 候选 blob `785f1cb1bdcca8fe7056d51d700db77c32bfc325`；DEV-REVIEW-067 报告为 CHANGES REQUIRED / NOT INDEPENDENT，后续文档整改尚待真正独立复审与 Owner 接受。不得将 PC V1 DRAFT 当作已批准契约。
+
+
+- 2026-12-23: Read-only source rebaseline completed. Current heads: congition/main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`; ai-pm/master `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; ai-pm-frontend/main `2d0967860f4d5982a134b0fac0f8cae438e243ff`. The three-commit congition delta adds pc-catalog (content-model library, not PC service/API); ai-pm delta is AGENTS-only IV-ACCESS-001 documentation; frontend delta is primarily Runner/SEM and leaves the legacy mutable Cognition page/client in place. No KB/PC/ProjC provider read API was found.
+- 2026-12-23: Delivered the aggregation/identity-propagation candidate @ blob `f73ad982d0ac0852d8400b754da163a1ec2f4bfb`. It recommends AI-PM backend read composition/BFF as a candidate only; current legacy pm_cognition endpoints and frontend CognitionPage are explicitly excluded as the new Explorer foundation. IV-ACCESS-001 runtime alignment remains unverified.
+- 2026-12-23: Prepared independent review requests DEV-REVIEW-081 (KB), DEV-REVIEW-082 (ProjC) and DEV-REVIEW-083 (aggregation/identity). All are ready for an independent reviewer; no reviewer assignment or review result is claimed.
