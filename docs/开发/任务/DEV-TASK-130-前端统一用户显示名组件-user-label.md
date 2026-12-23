@@ -3,14 +3,14 @@
 - Task ID: `DEV-TASK-130`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION`
-- Status: **Ready**（派发提示词已交 Owner，2026-12-23）
-- Authorization: **Authorized** — Owner 于 2026-12-23 对「user-label 立项 + 派发」提议答复「ok，你给出提示词就可以」；依据共享能力目录 `designated` 条目（pc-catalog seed `cap-e0729d5b`）、[DEV-决策-018](../决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md) D18-4、P-1 边界裁决（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)）
+- Status: **Completed**（2026-12-23 Owner「请执行」授权合并落地；组件已入 main 并部署 alpha）
+- Authorization: **Authorized** — Owner 于 2026-12-23 对「user-label 立项 + 派发」提议答复「ok，你给出提示词就可以」；同日对 D18-4 澄清答复「/iam/users/simple 改为无需验证权限，可以通过id获取用户 nickname」；同日对交付报告 §5 答复「请执行」（合并 + 部署 + 目录翻转）。依据共享能力目录条目（pc-catalog seed `cap-e0729d5b`，已转 available）、[DEV-决策-018](../决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md) D18-4、P-1 边界裁决（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)）
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner
-- Execution Links: ai-pm-frontend（分支从开工时最新 origin/main 开出，命名 `feat/user-label-display-name`）
+- Execution Links: ai-pm-frontend main `9211a6102bfdadd44d1cf59968b9f396b11d02eb`（组件+试点+接线；feat/user-label-display-name @ `9211a61` ff 合并）；infra main `2f5057a6304d24be6f190429f03da6c644a07299`（IAM users/simple 放开，feat/iam-users-simple-open-read ff 合并）；congition main `42772cc471252e6cc014d64a4e5d57e3f518a044`（cap-e0729d5b 转 available）；核实记录 = ai-pm-frontend `docs/reports/DEV-TASK-130-display-name-route-verification-2026-12-23.md`（R2，含证据链与更正）
 - Result Directory: `result/DEV-TASK-130/` — 交付归档时创建
 - Related: [TB-016](../../治理/技术-决策-基线-登记册.md)、[PC 共享能力目录设计输入候选 V0.1](../../认知/PC-共享能力目录-设计-输入-候选-V0.1-2026-12-23.md) §7 user-label 行、[DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) D15-4
-- Source baseline: `Idevance/ai-pm-frontend` origin/main（开工时实读并钉住；`12cd413` 时核实：无 user-label 组件，display name 散落约 66 文件各自获取；IAM OpenAPI 含 `display_name` 字段；网关 OpenAPI 检索 `users` 无匹配）
+- Source baseline: `Idevance/ai-pm-frontend` origin/main（开工时实读并钉住 `2d096786`；增量 1 初版核实有 E6 漏报，R2 已更正——`GET /v1/pm/principals` 当时已存在）
 
 ## 1. Objective
 
@@ -82,10 +82,17 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-23 | 控制会话 | 任务立项（Ready）；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-23 | 执行会话 | 增量 1 核实（R1）+ 增量 2 组件 + 增量 3 试点；分支 `feat/user-label-display-name` 交付（`8194465`）；API 接线按 D18-4 阻断提澄清 | ai-pm-frontend 分支；核实记录 R1 |
+| 2026-12-23 | Owner | D18-4 澄清裁决：「/iam/users/simple 改为无需验证权限，可以通过id获取用户 nickname」 | 会话记录 |
+| 2026-12-23 | 执行会话 | R2：E6 更正（`GET /v1/pm/principals` 已存在）；ID 空间钉定（principal_id≠IAM user_id）；IAM 放开交 infra 分支；resolver 接 pm 目录；五门禁绿 | infra 分支 `2f5057a6`；ai-pm-frontend 分支 `9211a61`；核实记录 R2 |
+| 2026-12-23 | Owner | 对 R2 报告 §5 答复「请执行」（合并/部署/目录翻转授权） | 会话记录 |
+| 2026-12-23 | 执行会话 | 合并：ai-pm-frontend main `9211a61`（ff）；infra main `2f5057a6`（ff）；congition `42772cc`（cap-e0729d5b → available，pc-catalog 40/40） | 各仓库 main 提交 |
+| 2026-12-23 | 执行会话 | 部署：镜像 `idevance/iam-service:git-2f5057a`（120MB）+ `aipm/ai-pm-frontend:git-9211a61`（122MB，git archive 干净树构建，revision label 同步）经 save/load 上 10.1.1.20，`.image.env`/`.env` COMMIT 同步，`deploy-dc.sh up -d` 重建；复验 = 双容器 healthy、前端首页 200、`/gw/v1/iam/users/simple` 无令牌 401（路由存在+鉴权保留）、`/api/v1/pm/health` 200；已认证普通成员 200 行为由 rbac 测试断言（2/2）覆盖 | 宿主机 compose `/opt/idevance-alpha/idevance/compose`；deploy 仓库部署记录附页 |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **Ready / Authorized**（Owner 对立项+派发提议答复确认）。Actor：控制会话。
+- 2026-12-23: R1 交付（分支 + 澄清请求）→ 同日 Owner 裁决 → R2 落地（接线 + IAM 放开）→ Owner「请执行」→ **Completed**（三仓库合并 + alpha 部署 + 目录条目转 available）。Actor：执行会话。
 
 ## 12. Completion / closure
 
