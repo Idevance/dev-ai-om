@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-125`
 - Goal: `DEV-GOAL-001`
 - Type: **BACKEND SECURITY REMEDIATION + TEST（ai-pm）**
-- Status: **IMPLEMENTATION DELIVERED / PENDING INDEPENDENT REVIEW**（2026-12-23；修复 PR 已交付，等待针对修复 HEAD 的独立复审；PR #83 处置维持 CHANGES REQUIRED）
+- Status: **IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW**（2026-12-23；R1 复审阻断项（resolver TOCTOU）已在原分支追加修复并交付，等待第二轮独立复审；PR #83 处置维持 CHANGES REQUIRED）
 - Authorization: Owner 通过 [Idevance/dev-ai-om#48](https://github.com/Idevance/dev-ai-om/issues/48) 派发的有界修复任务（两个 P1 + 直接必要测试与证据；不合并、不 release、不扩展功能）
 - Dispatched identifier: 本任务在 Issue #48 中以 `DEV-TASK-124` 派发；**标识符冲突**：登记时核验发现主线 `a1a8fbc8` 已将 `DEV-TASK-124` 用于无关任务 [DEV-TASK-124 — DEV-REVIEW-080 IR-01/IR-02 有界契约修订](./DEV-TASK-124-DEV-REVIEW-080-IR-01-IR-02-有界契约修订.md)。按 Issue #48 §ID collision note 的预授权规则，本修复改登记为下一个未用标识 **DEV-TASK-125**，并在此显式记录冲突与父子关系：本任务是 HCI-01 Goal-chat Domain Context（DEV-TASK-119 / PR #83）R3 评审（[R3 评论](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977360524)）的 P1-01/P1-02 有界修复，与 DEV-REVIEW-080 IR 修订无关联。
 - Implementation repo: `Idevance/ai-pm`
 - Parent PR: [ai-pm#83](https://github.com/Idevance/ai-pm/pull/83)（`feat/goal-chat-domain-context` @ `2a9ea04336b320e1384ebc6ac2ea410faf246a04`，base `feat/goal-chat-alpha-s1-foundation`，未改动）
-- Remediation PR: [ai-pm#84](https://github.com/Idevance/ai-pm/pull/84)（base = `feat/goal-chat-domain-context`，head = `fix/goal-chat-domain-context-r3-security` @ `af8145f509c1a9f108477f83b8868afae3420709`，Draft）
+- Remediation PR: [ai-pm#84](https://github.com/Idevance/ai-pm/pull/84)（base = `feat/goal-chat-domain-context`，head = `fix/goal-chat-domain-context-r3-security` @ `7aa72993ac798d7c192071ba1686f50d5dce4267`（含 R1 追加提交），Draft）
 - Governance repository: `Idevance/dev-ai-om`
 - Last Updated: 2026-12-23
 
@@ -65,3 +65,14 @@
   2. Product-scope digest 内容的跨 principal 汇聚语义（多个 product member 各自授权 scope 的读取结果进入同一共享 Subject digest）——超出本任务范围，建议 Owner 后续决策。
   3. 权威契约文档 V0.1（DRAFT）未定义 Product-scope 解析授权语义；R3 评论即治理指令，中心文档修订待 Owner 门禁。
 - CI 通过不构成安全验收；PR #83 处置维持 CHANGES REQUIRED，等待独立复审针对 [ai-pm#84](https://github.com/Idevance/ai-pm/pull/84) HEAD `af8145f509c1a9f108477f83b8868afae3420709` 确认两个 P1 关闭且未引入新安全问题。
+
+## 5. R1 复审阻断项修复（DEV-TASK-125-R1，2026-12-23）
+
+PR #84 复审（R1）确认阻断问题：`resolve_requirement()` / `resolve_work_package()` 的 Product scope 处理为三条独立隐式事务语句（locate→authorize→read，各自快照），对象归属在语句间变化时授权检查与最终读取不一致（TOCTOU / check-use 竞态），最终读取可能跨越授权边界。修复已按有界任务要求在 PR #84 原分支追加单提交 `7aa72993`（3 文件，+636/−124），未改 base、未新建 PR、未扩大 P1-02 范围：
+
+- **R1 修复**：`DeliveryResolver::resolve_product_scoped`（`crates/pm-application/src/goal_chat/domain_object.rs`，两 resolver 共用）——单事务 ① 对象行 `FOR SHARE` 锁定归属（锁持有至事务结束，锁窗口内 `project_id` 不可变）；② 同事务以 `authz::require_project_member_on`（`authz.rs` 新增 executor 泛型委托变体，与 `require_project_member` 同一谓词实现）对已锁定 Project 独立授权；③ 最终读取单语句绑定 tenant + object + 已授权 Project 并原子复断 link。改属先提交 → 定位按最新行版本求值、授权针对新归属 Project（未授权 fail-closed）；不存在/未授权/link 失效统一 not-found 等价，无 fallback。并发语义证明见该函数文档。
+- **R2 测试**：5 个新增（`crates/pm-application/tests/goal_chat_domain_context.rs`）——4 个 pg_stat_activity 屏障确定性交错测试（requirement/work_package × 提交改属 fail-closed 零泄露 / 回滚授权针对 A 正常解析）+ 1 个预提交改属测试（已归属未授权 Project B → 两 resolver 均 fail-closed）。
+- **R3 回归**：P1-01/P1-02 既有安全断言全部保持（domain_context 17/17、cognition_refresh 24/24、pm-api domain context 5/5）；全量（skip q10）47 二进制全绿，唯一失败为基线既有环境性失败（同 §3 披露）；本任务文件 clippy/fmt 零新增。
+- **CI**：[run 51255957698](https://github.com/Idevance/ai-pm/actions/runs/51255957698)（workflow_dispatch @ `7aa72993`）conclusion=success，tier 2 九作业全绿。
+- **证据**：完整验证矩阵与范围自检见 [ai-pm#84 交付评论](https://github.com/Idevance/ai-pm/pull/84#issuecomment-7980708948)；全部绑定 HEAD `7aa72993ac798d7c192071ba1686f50d5dce4267`。
+- 状态：`IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW`；本状态不含合并授权。
