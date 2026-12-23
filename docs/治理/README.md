@@ -14,6 +14,7 @@
 
 ## Owner 决策
 
+- [IV-ACCESS-001 — Product 成员访问关联 Project 的授权规则](决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md) — Product membership + Product–Project association 构成充分授权；不要求额外 Project membership 检查（2026-12-23）。
 - [IV-COG-REWRITE-002 — DEV-TASK-066 / PR #64 授权对账](决策/IV-COG-重构-002-DEV-TASK-066-PR64-对账-2026-12-17.md) — 撤销此前授予 ai-pm Product PC 持久化工作的授权，使 DEV-TASK-066 与独立认知重构保持一致，并指示关闭 PR #64，不得合并。
 
 ## 规则
