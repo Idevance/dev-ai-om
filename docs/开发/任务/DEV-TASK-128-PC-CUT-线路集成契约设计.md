@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-128`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **Ready**
+- Status: **In Review — 设计交付完成（2026-12-23，五项交付物，CUT V1 §14 TBD 处置无静默缺口）· 待 DEV-REVIEW-128 独立评审 → Owner 批准**
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 于 2026-12-23 对控制会话提议「起草 CUT 线路集成契约设计任务的派发材料」答复「go」；设计依据 [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17-10（**本任务为 PC 服务实现的前置硬门**）
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（控制会话编写设计；执行方分配由 Owner 决定，控制会话可承担）
