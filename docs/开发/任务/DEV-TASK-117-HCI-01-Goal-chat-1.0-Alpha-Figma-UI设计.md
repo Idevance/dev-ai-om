@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-117`
 - Type: **UI DESIGN + FIGMA PROTOTYPE + DESIGN REVIEW**
-- Status: **Proposed — 设计执行轮已交付（缺口盘点 + 13 块补充 Frame 落地规格，见 [Figma 设计交付 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-Figma-设计交付-V1.0.md)）；Figma 写入受工具只读限制 BLOCKED 待派发落地；待独立设计评审与 Owner 验收**
+- Status: **In Review — 设计执行轮已交付（缺口盘点 + 13 块规格，见 [Figma 设计交付 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-Figma-设计交付-V1.0.md)）；D1 已裁定（自然语言为主）+ Figma Frame 落地暂缓、规格直供 Alpha 实现（Owner 裁决 2026-12-23）；待独立设计评审 + Owner 验收（Frame 补齐不阻塞 Alpha，延后由设计师补）**
 - Authorization: **仅授权建立本设计任务契约与登记；Figma 文件创建、设计执行、评审和交付须按本任务后续明确派发**
 - Product interaction baseline: [HCI-01 Goal-chat 1.0 Alpha UI 交互规范 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — Owner-confirmed 2026-12-22
 - Parent product baseline: [HCI-01 Goal-chat 1.0 Alpha 设计基线 V0.1](../../设计/HCI-01-Goal-chat-1.0-Alpha-设计基线-V0.1.md)
@@ -156,3 +156,5 @@ Subject 树选择目标 → Conversation 显示目标 Subject 可见历史 → �
 - 2026-12-23：设计执行轮交付。基线实读：dev-ai-om main `823c063b2d760000aee468249340f782b5ac5eed`（任务契约 blob `c2722208`、交互规范 blob `c56d8ede`、设计基线 blob `bf95c0d7`、开发交付 blob `29d5a7de`、补遗 blob `d78b5ca8`）。Figma 画布 `293-3557` 全部 27 个顶层节点枚举完毕，关键画板逐块实读。产出：①《[HCI-01 Goal-chat 1.0 Alpha Figma 设计交付 V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-Figma-设计交付-V1.0.md)》（Draft）——缺口盘点表（十块×覆盖状态×node id）、存量偏差清单 D1–D6（含 02/03 表单式确认板与自然语言优先规范冲突、主色不一致、编号冲突）、**13 块补充 Frame 落地规格**（编号 12–24：对话内 Goal 草稿确认/已确认、暂不创建反馈、Fork 历史边界、刷新加载/结果/不可用、Tab 内对象列表与空态、Output 草稿/保留列表/详情来源、加载与发送失败、不可用与内容过长）、UI-AC-01…15 覆盖映射（现有板 6/15 直接覆盖、4/15 经偏差板覆盖、5/15 依赖规格落地）、后端依赖标注清单（8 项，其中正式领域对象引用/详情/刷新比较 3 项未接通）、面向 DEV-TASK-116 的开发交付说明与原型串联表。②执行现实如实披露：本会话 Figma 集成与 REST API 均只读、无节点创建通道，**补充 Frame 未实际写入文件（BLOCKED）**——规格已细化到坐标/文案/样式级，待 Owner 派发具备 Figma 编辑能力的执行者按交付文档 §5 落地后回填 node id。未触及代码实现；不构成任何验收证据（补遗 §5.3）。
 
 - 2026-12-23（D1 裁决落地）：Owner 答复「按照自然语言为主」——02/03 表单式确认板废弃为历史参考、不得作为实现依据；对话内确认以规格 12/13 为规范设计；AC-UI-02/03 映射改指规格 12/13；交付文档 D1/AC 映射/§8/修订记录已同步。剩余待办不变：13 块 Frame 的 Figma 落地 + 独立设计评审 + Owner 验收。
+
+- 2026-12-23（Figma 落地方式裁决）：Owner 采纳控制会话推荐选项②——Figma Frame 落地暂缓；交付文档 §5 规格直供 Alpha 实现（DEV-TASK-116 实现以规格 + 现有画板为基准，不等待 Frame）；Frame 可由设计师后续补齐不阻塞 Alpha。状态 Proposed → In Review；剩余门 = 独立设计评审 + Owner 验收。
