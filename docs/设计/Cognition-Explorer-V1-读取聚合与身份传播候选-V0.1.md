@@ -94,7 +94,7 @@ AI-PM 组合层只编排读取，不成为第四认知权威，不建立共享 D
 
 ### 4.3 当前实现差距
 
-IV-ACCESS-001 已在中央决策与 ai-pm AGENTS 中记录，但当前 ai-pm support.rs::project_visible 仍使用既有 CallerScope predicate；相关运行时代码是否满足新规则尚未证明。DEV-TASK-126 当前为 Proposed / Not Activated，不能把政策记录误报为已实现。未来 Explorer BFF 不能在自己的 adapter 中再加一层 Project-member-only gate；必须依赖已批准、已实现且经测试的共享授权契约。
+IV-ACCESS-001 已在中央决策与 ai-pm AGENTS 中记录。DEV-TASK-126 已于 2026-12-23 经 Owner 单独激活，实施范围是 HCI-01 Goal-chat Product-scoped 授权一致性，现有 PR 栈为 #81 / #83；当前 GitHub 状态：PR #81 OPEN、head 37fbe0f0f4af53e95cd8559c92e7c91979fea28e、base 82529535f1356e0e9e5e7954f738a1336a89ca5c；PR #83 OPEN、head 2a9ea04336b320e1384ebc6ac2ea410faf246a04、base 37fbe0f0f4af53e95cd8559c92e7c91979fea28e；两者均未合并。当前 ai-pm master @ 277ff0b 的 support.rs::project_visible 仍使用既有 CallerScope predicate，因此不能声称新规则已在主线运行时实现。DEV-TASK-126 的激活不等于 Cognition Explorer BFF 或 provider API 的实施授权；Explorer 不得复制旧 Project-member-only gate，必须等待共享授权契约实现并经测试。
 
 ## 5. 四视图读取组合与失败语义
 
