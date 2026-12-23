@@ -127,7 +127,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 | 成员来源读取 unavailable | 不以 active refs、KB/PC、全量 ProjC inventory 或 fixture 回填；显示集合级不可用 |
 | Product-scoped Goal-chat | scope 由服务端授权上下文解析；Product–Project 链接不单独授予访问权 |
 | 同一对象被多个 Subject 激活 | 若该对象已是成员，canonical ref 只出现一次；各 Subject activation 独立 |
-| 关系任一端点不属于当前 Goal-chat membership 集合 | 即使该端点对调用主体可见且可解析，Explorer 也不渲染整条关系；不创建悬空边/占位端点，不显示关系详情、计数、筛选或搜索结果。P1-02 的端点授权/可见性规则仍独立适用；两类条件必须同时满足 |
+| 关系任一端点不属于当前 Goal-chat 已解析 membership 集合（即使该端点对调用主体可见、可解析，且该关系已由 ProjC 返回） | Explorer 隐藏整条关系；不创建悬空边/占位端点。**逻辑不泄露不变量**：消费侧 membership 过滤必须发生在任何外部可观察的选择、聚合、排序、分页、缓存/投影或呈现结果可能揭示被隐藏关系之前；被隐藏关系及其非成员端点不得经由关系详情、由关系派生的节点详情、计数、筛选、搜索结果，分页总数、页边界、游标/续接行为、空页模式、排序/排名效应，关系元数据、摘要、分面、徽标、标签或其他聚合/派生输出，以及缓存键、缓存复用或过期缓存投影（以其可能使被隐藏关系变得可观察为限）而可被观察。该过滤是 Goal-chat/Explorer 消费侧呈现规则，不是 ProjC 授权规则：不要求 ProjC 接收 Goal-chat membership，不改变 ProjC 关系权威，membership 不作为 ACL。P1-02 的提供方端点授权/可见性门槛独立适用：任一端点不可见、无权访问、缺失、已退役、解析失败或可见性无法确认时，ProjC 不返回该关系；即使 ProjC 返回了关系，仍须通过上述消费方门槛。两类条件必须同时满足。本行只陈述该逻辑不变量，不规定 HTTP/API/DTO/schema、数据库、游标、缓存实现或时序协议 |
 | 对象身份/修订缺失 | 明确缺失，不合成 canonical ref 或版本 |
 
 ## 9. 未决事项（实现前阻塞）
@@ -142,7 +142,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 | M-06 | Git/Markdown 规范内容到 ProjC 读取投影的权威恢复/一致性 | ProjC | 先解决 ProjC Markdown/Git 权威迁移设计；投影不得成为双主权威 |
 | M-07 | Goal-chat Explorer membership 的权威来源/纳入策略及成员生命周期（加入、移除、归档、scope 变化、无 Subject activation 对象） | AI-PM + Owner；ProjC 提供对象事实 | 比较显式 membership、Project inventory 默认纳入、Subject/CUT 驱动等候选；由 Owner 明确选择并修订本契约后才可冻结 |
 | M-08 | ProjC object identity 的唯一性作用域，以及跨 Project 同一 canonical object 的去重、归属及 membership 聚合规则 | ProjC（身份唯一性证明）+ AI-PM（消费侧聚合） | 明确 object ID 是全局唯一还是 Project-scoped；只有提供方证明同一稳定 ProjC identity 时才跨 Project 去重；不得仅因 object ID 字符串相同而合并，不得丢失来源 Project 或扩大授权范围 |
-| M-09 | Goal-chat membership 与 ProjC 关系端点的组合呈现规则（特别是“对调用主体可见但不属于当前 Goal-chat membership”的端点） | AI-PM + Owner；ProjC 提供关系端点事实 | 本版本采用保守候选默认：任一端点不属于当前 membership 时，Explorer 隐藏整条关系，且不以详情、计数、筛选、搜索或占位方式呈现；Owner 必须在契约接受前明确确认该规则或选择替代策略。P1-02 的端点授权/可见性谓词独立适用，不能替代 membership 判断 |
+| M-09 | Goal-chat membership 与 ProjC 关系端点的组合呈现规则（特别是“对调用主体可见但不属于当前 Goal-chat membership”的端点），以及是否允许任何非默认的关系表示例外（例如仅显示成员侧摘要或徽标） | AI-PM + Owner；ProjC 提供关系端点事实 | **待 Owner 决定。** 候选默认（保守规则，见 §8）：任一端点不属于当前 membership 时，Explorer 隐藏整条关系，且不以详情、计数、筛选、搜索、分页/元数据或占位方式呈现。Owner 必须在契约接受前明确确认该默认，或选择替代策略；任何例外必须先完成安全/隐私影响审查，证明不泄露非成员端点或关系存在性，并获 Owner 明确接受后方可启用——不得由消费方、实现或契约修订自行启用。该组合规则与最终 membership 来源（M-07）均保持待决。P1-02 的端点授权/可见性谓词独立适用，不能替代 membership 判断；membership 过滤不是 ProjC ACL |
 
 ## 10. 明确非目标与授权边界
 
@@ -176,3 +176,4 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 
 - 2026-12-23 V0.1 修订：针对 DEV-REVIEW-079 F-02，明确 Explorer 的 canonical identity 仅使用 `PROJC` / `projc/...`；将 DEV-TASK-119 的通用 `delivery/...` 引用命名空间与 Explorer 技术 DomainObject membership 分离；跨 Project identity 唯一性仍待 ProjC 提供方证明（M-08），未假设全局 ID 唯一。
 - 2026-12-23 V0.1 修订（DEV-REVIEW-080 IR-01/IR-02，作者侧有界整改，NOT INDEPENDENT）：明确 Subject 切换/activation 本身不改变 membership；将 Subject/CUT 驱动纳入标记为与当前产品不变量冲突，未来如变更须同步修订产品设计；明确任一关系端点不属于 Goal-chat membership 时 Explorer 隐藏整条关系，并新增 M-09 要求 Owner 接受前确认 membership × relation 组合规则。
+- 2026-12-23 V0.1 修订（DEV-TASK-125；DEV-REVIEW-080 IR-02 消费侧关系过滤防旁路补充；执行会话交付，待定向复核）：明确 ProjC 提供方可见性门槛与 Goal-chat 消费方 membership 门槛是两个独立且须同时满足的门槛；将消费侧整条关系隐藏的不泄露要求显式扩展到分页总数/页边界/游标/空页、排序/排名、关系元数据/摘要/分面/徽标/标签及缓存键/缓存复用/过期缓存投影，并声明 membership 过滤是消费侧呈现规则而非 ProjC 授权规则；M-09 补记例外前置条件（安全/隐私影响审查 + Owner 明确接受）并保持待决。本次仅改动 §8 关系行、M-09 与本版本记录；未改动 IR-01 文字，未改动 P1-02。
