@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-124`
 - Goal: `DEV-GOAL-001`
 - Type: **DESIGN + DOCUMENTATION**
-- Status: **DISPATCHED — Owner 2026-12-23 批准派发；执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（Idevance 工程，2026-12-23 建立）**
+- Status: **STOPPED — 2026-12-23 执行会话 pickup 后在 §2 基线核验处停止（见 §12）；superseded by [DEV-TASK-125](./DEV-TASK-125-DEV-REVIEW-080-IR-02-消费侧关系过滤防旁路补充.md)。原派发：Owner 2026-12-23 批准派发至执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（Idevance 工程，2026-12-23 建立）**
 - Authorization: **Owner-authorized, bounded documentation remediation only**（2026-12-23 本对话明确授权）。不得将本任务解释为 Owner 接受契约、冻结 API/协议或授权实现。
 - Dispatch record: 2026-12-23 控制会话按 Owner「好」派发至上述执行会话；上下文包 = 本契约文件（含 §2 钉定基线）+ 仓库 AGENTS.md 纪律（mainline-only / 显式路径 add / 禁 gh push）+ Required return 要求。
 - Owner: Idevance Owner / Project Control Session
@@ -189,8 +189,11 @@ Harness 必须返回：
 - [x] Allowed write set、验收标准、证据要求和停止条件完整。
 - [x] 不需要 API、Schema、服务代码或跨仓库实现权限。
 - **Readiness decision: READY FOR HARNESS EXECUTION**（2026-12-23，项目控制会话依据当前 dev-ai-om 文档、精确基线及 Owner 授权核验）。
-- **Execution state: NOT STARTED.** 本任务由 Harness 执行；当前会话只创建并核验任务契约，不执行 IR-01 / IR-02 修订。
+- **Execution state: STOPPED（2026-12-23）。** 本任务由 Harness 执行；创建会话只创建并核验任务契约。执行会话 pickup 后在 §2 基线核验处停止，未执行 IR-01 / IR-02 修订；详见 §12。
 
 ## 12. Status log
 
 - 2026-12-23: Owner authorized bounded remediation and specified Harness execution. Task created on `dev-ai-om/main` after verifying the current baseline. Readiness confirmed; awaiting Harness pickup. No contract or implementation files changed by task preparation.
+- 2026-12-23 **Started**：执行会话 `sess_4e9d6944-ec06-4060-b4a0-7c98ec054d53`（ZCode harness）按控制会话派发 pickup（派发登记提交 `631cb793`）。逐字加载根 `AGENTS.md`、本契约与 §2 所列基线；起始 `origin/main@631cb793`，核对期间主线前进至 `b8ef64c7`（其间提交均未触及 P1-01 / P1-02）。
+- 2026-12-23 **STOPPED — §2 基线核验未通过，未做任何契约修订。** P1-01 实测 blob `c8fbd4132c62d5e93a8d4f649398676a4634574f` ≠ 钉定 `31c3cb73978a5518adbafc36865b9288584ddc51`：作者侧提交 `7e360d062f3221a5278a1681e0774a669b32970a`（11:44:59，晚于本任务创建提交 `a1a8fbc8` 8 分钟）已在 P1-01 完成 IR-01 / IR-02 作者侧有界整改并新增 M-09。其余钉定漂移：评审请求 `2993e95f`→`6ac9fcaf`、DEV-TASK-123 `ae474b0b`→`5fec529b`、AGENTS.md `87638079`→`4b0eefd8`（新增 §1.5）、认知 README / 加载策略 / PC 设计候选（索引登记与 TB-016 补记）；P1-02 `aad3865c`、Explorer 设计 `e8829534`、独立评审报告 `e6803d48`、DEV-TASK-122 `c4550aca`、作者报告 `5d488486` 未变。触发 §2（“不得在漂移版本上继续”）与 §8 首条停止条件。
+- 2026-12-23 **处置（控制会话即派发方同日明确裁定）**：本任务记为 STOPPED，并由 [DEV-TASK-125](./DEV-TASK-125-DEV-REVIEW-080-IR-02-消费侧关系过滤防旁路补充.md) 取代——125 以 P1-01 `c8fbd413` 为目标补齐 IR-02 消费侧关系过滤防旁路语义（分页/游标/排序/元数据/聚合/缓存投影不泄露；membership 过滤是消费侧呈现规则而非 ProjC 授权规则；M-09 例外前置条件）。本任务 A1–A12 **未达成，亦不宣称达成**；§4 的 DEV-TASK-122/123 同步与 Issue #47 追加由 125 交付承接（122/123 同步系经同一裁定的授权范围扩展）。结果材料见 `result/DEV-TASK-125/`。本记录不改变本任务的授权与原始范围，不构成 Owner 接受、独立复核结论或实现授权。
