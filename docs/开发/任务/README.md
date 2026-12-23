@@ -319,7 +319,7 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-122 — KB / PC / ProjC V1 服务读取契约设计](DEV-TASK-122-KB-PC-ProjC-V1-服务读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection and central design documentation only)** | Three independent provider contracts; P1-02 ProjC relationship sub-contract DRAFT @ `30bb6604` explicitly defers O-01/O-02/O-07/O-09; P1-01 membership consumer contract linked from DEV-TASK-123; PC remains gated by DEV-TASK-067 review/Owner decision; DEV-REVIEW-080 pending; no implementation/wire freeze |
+| [DEV-TASK-122 — KB / PC / ProjC V1 服务读取契约设计](DEV-TASK-122-KB-PC-ProjC-V1-服务读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection and central design documentation only)** | KB logical read contract DRAFT @ `d440e3e0`; ProjC provider read contract DRAFT @ `4689b52a` (not a full ProjC service design); PC remains gated by DEV-TASK-067 (current candidate `785f1cb1`, DEV-REVIEW-067 CHANGES REQUIRED / NOT INDEPENDENT; independent review + Owner acceptance pending); P1-01 consumer membership current blob `7a5a9cf6`, P1-02 relationship sub-contract `aad3865c`; DEV-REVIEW-080 report CHANGES REQUIRED, targeted independent follow-up on latest P1-01 remains pending; no API/wire freeze or implementation |
 
 DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It does not authorize changes to cognition service repositories or canonical KB/PC/ProjC content.
 
