@@ -31,6 +31,7 @@
 - [KB / PC / ProjC 独立重构架构基线 V1](KB-PC-PROJC-独立-重构-架构-基线-V1.md) — Owner 已确认的 `Idevance/congition` 全新重写方向；涵盖三个独立权威、Markdown/Git 规范内容、CUT 集成和遗留证据边界。仅为设计基线，不授权实现。
 - [KB V1 服务读取契约候选 V0.1](KB-V1-服务读取契约候选-V0.1.md) — DEV-TASK-122 下的 KB 服务逻辑读取候选；Document discovery/search/read、正文来源与 Git provenance、授权/完整性边界；DRAFT，待独立评审与 Owner 接受，不冻结 API/DTO。
 - [ProjC V1 服务读取契约候选 V0.1](ProjC-V1-服务读取契约候选-V0.1.md) — DEV-TASK-122 下的 ProjC 服务逻辑读取候选；Project/Repository、技术对象、关系与 Git provenance；明确 inventory 不等同 Explorer membership；DRAFT，待独立评审与 Owner 接受，不替代完整 ProjC V1 服务设计任务。
+- [Cognition Explorer V1 读取聚合与身份传播候选 V0.1](../设计/Cognition-Explorer-V1-读取聚合与身份传播候选-V0.1.md) — DEV-TASK-122 源码审计与聚合位置分析；推荐 AI-PM backend read composition/BFF，要求 provider 独立授权、保留 partial availability 和精确 provenance；DRAFT，待独立评审与 Owner 决定，不授权实现。
 
 - [CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md) — Owner 已确认的 AI-PM → KB / PC / ProjC 认知更新跨领域工作项契约；规定领域独立决策及 Markdown/Git 持久化。属于拟议设计基线；线路级绑定仍待确定。
 
