@@ -111,10 +111,6 @@ Not authorized:
 
 - 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report. Independent DEV-REVIEW-079 remains pending; Owner design acceptance and implementation authorization remain pending.
 
-## 11. Closure
-
-Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. Implementation requires a separate Owner-authorized task.
-
 - 2026-12-23: Owner explicitly authorized P1-01/P1-02 **logical service-contract design only**. Delivered central candidates:
   - [P1-01 — HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `e149c7504a24a8e7acd42245a66ccf0036319a0d`, status DRAFT.
   - [P1-02 — ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf`, status DRAFT.
@@ -123,3 +119,7 @@ Close only after D1–D4 are delivered, independent review disposition is record
   - DEV-REVIEW-079 remains a separate independent review gate for the accepted product interaction/layout design; it is not replaced by these contract candidates.
 
   - [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) prepared for non-author review of the two exact P1 contract blobs; review result pending.
+
+## 11. Closure
+
+Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. P1-01/P1-02 contract candidates additionally require DEV-REVIEW-080 disposition and Owner acceptance before service-contract freeze or implementation. Implementation requires a separate Owner-authorized task.
