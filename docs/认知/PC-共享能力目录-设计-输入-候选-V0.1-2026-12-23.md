@@ -1,7 +1,7 @@
 # PC 共享能力目录——设计输入候选 V0.1
 
 - 文档 ID：`PC-SHARED-CAPABILITY-CATALOG-INPUT-2026-12-23`
-- 状态：**DRAFT / 设计输入候选——未经独立评审，未获 Owner 设计批准。不冻结对象类型、字段、读取路径线路或规则细节；不授权实现、协议变更或任务派发。**
+- 状态：**设计输入已获 Owner 决策闭环（2026-12-23，DEV-决策-018 SC-01…08 + DEV-决策-017 P-3 锚点拓扑）；字段集随 D18-1 冻结为 pc-catalog 已实现 schema。目录内容正式写入与 /mcp 读取落地分别属 DEV-TASK-129（前置：建 platform 锚仓库）与读取契约任务；本文不授权实现。**
 - 日期：2026-12-23
 - 编制：项目控制会话
 - 决策依据：[DEV-决策-015](../开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) §5（Owner 需求陈述）、D15-7（「优先复用」成为强制规则，已登记 [TB-016](../治理/技术-决策-基线-登记册.md)）、D15-8（落位方向确认并授权编写本候选）、D15-3/D15-4（分层权威；认知内容禁环境绝对 URL）
@@ -172,19 +172,21 @@ deploy `single-node-all-in-one` 的 compose 服务键（deploy main `dd3f8fe` �
 - **保鲜**：条目带 `evidence`（仓库与提交）和核验日期；提供方仓库前进后条目标记待复核。条目过期或缺失时，执行方必须回退到权威来源核对，不得据过期条目推断（与加载策略的失败关闭行为一致）。
 - **治理**：目录条目属 PC 内容，随 PC 治理（所属 Team 活跃人类成员一次确认；AI 可起草）。
 
-## 9. 开放决策
+## 9. 开放决策——**已全部处置（2026-12-23，DEV-决策-018「全按推荐」）**
 
-| ID | 事项 | 责任方 |
+| ID | 事项 | 处置 |
 |---|---|---|
-| SC-01 | 对象类型最终命名，及其与 `business_capability` 关系的表述 | Owner / PC 设计复审 |
-| SC-02 | 服务与其官方 SDK 合并为一条还是分列 | PC、ProjC 服务设计 |
-| SC-03 | 读取路径 A/B/C 的取舍（候选建议：A 为主、B 补充） | Owner + AI-PM（`/mcp` 协议修订） |
-| SC-04 | `designated` 条目被命中时的默认动作（候选建议：提澄清并阻断，不自动回退） | Owner |
-| SC-05 | Redis、vditor、PostgreSQL 等「已部署/已在用」事实是否升为强制 | Owner |
-| SC-06 | 本目录是否进入 Goal-chat Domain Object Explorer 成员集合（现状：Explorer 技术对象身份由 ProjC 独占） | HCI-01 / Owner |
-| SC-07 | 跨 Product 引用（另一产品复用 Idevance 平台能力）的授权模型 | Owner（PC 设计候选 §7.1 要求单独决策；本期不做） |
-| SC-08 | 首批内容的写入任务（含逐条来源核对） | Owner 派发 |
-| SC-09 | 协议目录 §3 关于 KB/PC/ProjC「仍在 AI-PM 仓库内部实现」的过时表述修订 | 控制会话（文档修订，待安排） |
+| SC-01 | 对象类型最终命名，及其与 `business_capability` 关系的表述 | **已决**：终名 `shared_capability`；字段集按 pc-catalog 已实现 schema 冻结（关闭 DEV-REVIEW-067 §6 caveat）；与 `business_capability` 互相引用不合并 |
+| SC-02 | 服务与其官方 SDK 合并或分列 | **已决**：分列；service 的 `how_to_use` 指向其官方 SDK 条目 |
+| SC-03 | 读取路径 A/B/C 取舍 | **已决（方向）**：A 为主（INDEX 分区摘要随 `/mcp` Run 执行契约下发）+ B 辅（派发锚定必读）；C 待规模；线路落地属读取契约/实现任务 |
+| SC-04 | `designated` 命中时的默认动作 | **已决**：提澄清/申请后续 Task 并阻断；等待不得自动转自行实现；临时替代仅凭澄清结论中的明确回退方案并登记 |
+| SC-05 | Redis、vditor、PostgreSQL 是否升为强制 | **已决**：维持 optional；强制化由 Owner 声明 + TB 登记随时升级 |
+| SC-06 | 是否进入 Domain Object Explorer 成员集合 | **已决**：暂不进；主通道 = TB-016 加载 + SC-03 /mcp 摘要；保留 re-evaluate 钩子 |
+| SC-07 | 跨 Product 引用授权模型 | **维持延后**（D15-8 既定） |
+| SC-08 | 首批内容写入任务 | **已登记**：[DEV-TASK-129](../开发/任务/DEV-TASK-129-PC-共享能力目录-内容写入.md)（Ready；执行前置 = Owner 建 platform 锚仓库，建议名 `idevance/pc-platform`） |
+| SC-09 | 协议目录 §3 过时表述修订 | **已完成**（2026-12-23，dev-ai-om `6d1d83dc`） |
+
+裁决记录：[DEV-决策-018](../开发/决策/DEV-决策-018-共享能力目录裁决包-SC01-08.md)。
 
 ## 10. 非目标与授权边界
 
@@ -203,3 +205,4 @@ deploy `single-node-all-in-one` 的 compose 服务键（deploy main `dd3f8fe` �
 ## 12. 版本记录
 
 - 2026-12-23 V0.1：依据 DEV-决策-015 §5/D15-7/D15-8 首次形成；现状对照、分层权威、候选对象类型、读取路径候选、`designated` 处置候选、首批条目清单、开放决策 SC-01…SC-09。
+- 2026-12-23 V0.1（决策闭环修订）：DEV-决策-018「全按推荐」关闭 SC-01…SC-08（字段集冻结为 pc-catalog 已实现 schema、读取路径 A 主 B 辅、designated 提澄清并阻断、optional 维持、暂不进 Explorer、SC-08 登记 DEV-TASK-129）；SC-09 已完成（6d1d83dc）；拓扑随 DEV-决策-017 P-3 锚点模型（目录住 platform 锚仓库）。状态由 DRAFT 升为决策闭环。
