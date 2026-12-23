@@ -1,0 +1,119 @@
+# DEV-TASK-122 — KB / PC / ProjC V1 Service-Owned Read Contracts
+
+- Task ID: `DEV-TASK-122`
+- Goal: `DEV-GOAL-001`
+- Type: **DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION**
+- Status: **In Progress**
+- Authorization: **Authorized — bounded read-only source inspection and central design/documentation in `Idevance/dev-ai-om` only**. No implementation, API/schema creation or service-repository writes are authorized.
+- Last Updated: `2026-12-23`
+- Owner: Idevance Owner / Project Control Session
+- Parent / consumer: [DEV-TASK-121 — Cognition Explorer V1 implementation](./DEV-TASK-121-Cognition-Explorer-V1实现.md)
+- Governing architecture: [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)
+- Accepted logical UI contract: [DEV-TASK-120 / Cognition Explorer V1 D1 V0.2](../../设计/Cognition-Explorer-V1-只读读取契约候选-V0.2.md)
+- Source repository: `Idevance/congition`; legacy repositories are evidence only, never a porting template.
+
+## 1. Objective
+
+Define three service-owned V1 read contracts required by Cognition Explorer. Each contract is designed by its owning domain and preserves independent authority, domain vocabulary, authorization and exact Git provenance. The result is a set of reviewable logical/service contracts, not an API implementation or wire-level freeze.
+
+## 2. Workstreams
+
+### 2.1 KB read contract
+
+Use the Owner-confirmed [KB V1 design baseline](../../认知/KB-V1-设计-基线.md). Preserve Document as the only KB knowledge object, Markdown/Git as canonical content/history, LLM-managed Tags, and rebuildable `INDEX.md`. Define:
+- Document discovery/search candidate listing and supported filters;
+- Document metadata and canonical Markdown retrieval;
+- exact source revision / Git commit provenance and citation identity;
+- current-vs-historical/deleted-document semantics as already governed by KB V1;
+- authorization scope, bounded pagination, errors and unavailable behavior.
+Do not introduce Memory, Source, Evidence or Revision as new KB domain objects; provenance/revision fields in a read response do not create such objects.
+
+### 2.2 PC read contract
+
+PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服务-设计.md). First complete/reconcile its pending independent review and Owner decision gates; do not treat the DRAFT candidate as approved. Then define Product-scoped discovery, Product/object detail, typed PC relationships, published/current/historical revision visibility, and exact Git provenance. Preserve PC's Product ownership and protected human decision/publication gates. PC may expose references to ProjC objects but must not redefine or copy ProjC technical authority.
+
+### 2.3 ProjC read contract
+
+Use the central [ProjC data model and governance baseline](../../认知/PROJC-数据-模型-与-治理-基线-V1.md) as a domain input, while retaining its explicit open decisions and historical implementation qualifications. Define Project/repository-scoped discovery, technical DomainObject detail, ProjC-owned relationships (including implements), evidence/source references, exact Git provenance, and reference-resolution semantics. Do not infer general retrieval or cross-Project traversal from legacy read-only reference channels. Resolve the relevant O-01/O-02/O-07/O-09 implications before claiming a complete contract.
+
+## 3. Shared contract dimensions (without shared domain schema)
+
+Each service contract must independently specify:
+1. Caller identity and authorization context; tenant/team plus Product or Project/repository scope as applicable; default-deny behavior.
+2. Operations and domain-owned request/response semantics, including exact object identity and exact source revision.
+3. Pagination, limits, filtering, sorting and deterministic ordering where needed.
+4. Not-found, forbidden, invalid-reference, stale-revision, partial/unavailable and internal-error semantics.
+5. Cross-domain reference resolution: ownership remains with the target service; a reference never grants access.
+6. Git provenance fields and how the service guarantees that returned revision identity maps to immutable canonical content.
+7. Read consistency, cache/index behavior and explicit distinction between authoritative content and rebuildable projections.
+8. Compatibility/versioning and observability requirements at logical contract level.
+
+These dimensions are a checklist, not a shared DTO, common object model, global lifecycle or central authorization bypass.
+
+## 4. Aggregation and frontend boundary
+
+After provider contracts and authorization are individually clear, record the minimum integration decision needed by DEV-TASK-121:
+- whether aggregation belongs in an AI-PM backend/BFF or in controlled provider requests;
+- how caller identity and scope are propagated without credential widening;
+- how partial provider failure is represented without implying complete results;
+- how Overview recent updates preserve source domain, object identity and exact revision;
+- frontend never reads Git directly and has no domain mutation or CUT lifecycle surface.
+
+Do not freeze transport, HTTP routes, DTO field names, token formats, deployment topology or machine credentials unless separately proposed and Owner-decided. P3-04 machine identity / Team credentials remains deferred.
+
+## 5. Deliverables
+
+1. KB V1 service-owned logical read contract candidate.
+2. PC V1 service-owned logical read contract candidate, after DEV-TASK-067 review/Owner decision prerequisites.
+3. ProjC V1 service-owned logical read contract candidate, with explicit disposition of relevant O-01…O-09 items.
+4. Per-service authorization and exact-provenance matrices.
+5. A narrow aggregation-placement and partial-failure decision proposal for Cognition Explorer.
+6. Traceability from each contract capability to the four accepted Explorer views.
+7. Open-decision register and independent review requests for the service contracts.
+
+## 6. Acceptance criteria
+
+- [ ] KB contract is consistent with the Owner-confirmed KB V1 baseline and does not invent new KB domain objects.
+- [ ] PC contract is based on a reviewed/Owner-decided PC V1 service design, not the current DRAFT candidate alone.
+- [ ] ProjC contract preserves ProjC ownership and resolves or explicitly defers every relevant open decision.
+- [ ] Each provider independently defines caller identity, scope enforcement, denial and failure behavior.
+- [ ] Exact source revision and Git provenance are unambiguous; no synthesized revision is presented as authoritative.
+- [ ] Cross-domain references do not transfer ownership or grant access.
+- [ ] No shared cognition schema/lifecycle, global conflict resolver or fourth authority is introduced.
+- [ ] Aggregation preserves partial availability and exact source provenance.
+- [ ] Each service contract receives independent review and explicit Owner decision before being treated as accepted.
+- [ ] DEV-TASK-121 remains blocked until the required provider contracts and authorization decisions are accepted.
+
+## 7. Dependencies and constraints
+
+- DEV-TASK-120 D1 V0.2 and Owner acceptance record.
+- IV-COG-REWRITE-001 and CUT Protocol V1 behavioral boundary.
+- KB V1 Owner-confirmed design baseline.
+- DEV-TASK-067 PC V1 design review and Owner decision.
+- ProjC data model/governance baseline and its O-01…O-09 ledger.
+- Fresh read-only baselines of `Idevance/congition`, `Idevance/ai-pm` and `Idevance/ai-pm-frontend` before any future integration dispatch.
+
+## 8. Authorization boundary
+
+Authorized now:
+- read-only inspection of central design documents and repository metadata/source;
+- author and revise logical contract/design/review documentation in `Idevance/dev-ai-om`;
+- prepare review requests and evidence records.
+
+Not authorized:
+- source, test, API, schema, migration, config or deployment changes in `Idevance/congition`, `Idevance/ai-pm` or `Idevance/ai-pm-frontend`;
+- direct writes to KB/PC/ProjC canonical content;
+- CUT creation, confirmation, dispatch or consumption;
+- Figma changes, branches/PRs in implementation repositories, merge, release or deployment;
+- credential creation or authorization relaxation.
+
+Any implementation or wire-level API work requires a separately named Task and explicit Owner activation.
+
+## 9. Status log
+
+- 2026-12-23: Registered and activated for bounded read-only discovery, contract design and central documentation only, following Owner instruction “go”. No implementation or service-authority writes authorized.
+- 2026-12-23: Work split into three domain-owned contract tracks under one coordination Task to avoid duplicating domain design Tasks; DEV-TASK-067 remains the PC design/review authority.
+
+## 10. Completion
+
+Complete only after all three service contracts have independent review and explicit Owner decisions, and the aggregation/authentication dependency is documented. Completion does not activate DEV-TASK-121 implementation.
