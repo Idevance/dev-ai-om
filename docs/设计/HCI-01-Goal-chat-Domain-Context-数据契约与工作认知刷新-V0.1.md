@@ -36,6 +36,8 @@ canonical := "<authority>/<object_type>/<object_id>"     例：delivery/requirem
 
 - `kb` / `pc` / `projc`：认知域权威（congition，alpha 未接通）。
 - `delivery`：ai-pm 自有交付域权威（alpha 唯一真实可解析来源；AGENTS.md 权威性规则下 ai-pm 是交付域事实权威）。
+
+**Explorer 边界说明（HCI-01）**：本节 authority 注册表服务于通用 Goal-chat Domain Context 引用解析，不等同于 HCI-01 Domain Object Explorer 的成员命名空间。Explorer 技术 DomainObject identity 由 ProjC 独占，使用 `PROJC` / `projc/<object_type>/<object_id>`；`delivery/...` 可继续作为通用 Domain Context 引用存在，但不属于 Explorer membership，不能被转换成 ProjC ref 或与其合并。此说明不改变本契约既有 `delivery` 解析行为，也不声称 ProjC Alpha 已接通。
 - 同一对象可被多个 Subject 引用；身份三元组不携带 Subject 信息。
 
 ### 2.2 解析器注册表与 availability 语义
