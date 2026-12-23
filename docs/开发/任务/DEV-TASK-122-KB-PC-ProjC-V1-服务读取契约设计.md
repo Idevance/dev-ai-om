@@ -32,7 +32,7 @@ Do not introduce Memory, Source, Evidence or Revision as new KB domain objects; 
 
 ### 2.2 PC read contract
 
-PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服务-设计.md). Current candidate blob `e7ece0e28cf748d6a3ba2118ace15962abd1f181` is DRAFT; source baseline is congition/main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`. DEV-REVIEW-067 remains CHANGES REQUIRED / NOT INDEPENDENT for its historical target; [refreshed review request](../评审/DEV-REVIEW-067-PC-v1-服务-设计-候选-评审-请求-2026-12-17.md) now pins the current candidate/source baseline and awaits a genuinely independent reviewer. Do not treat the candidate as approved. After the independent review and Owner decision, define Product-scoped discovery, Product/object detail, typed PC relationships, published/current/historical revision visibility and exact Git provenance. Preserve PC's Product ownership and protected human decision/publication gates. PC may expose references to ProjC objects but must not redefine or copy ProjC technical authority.
+PC service design is owned by [DEV-TASK-067](./DEV-TASK-067-产品-认知-v1-服务-设计.md). Current candidate blob `c6e0e6f0bcfbae63a3fd861b0caa0249c8fe3ac5` is DRAFT; source baseline is congition/main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`. DEV-REVIEW-067 remains CHANGES REQUIRED / NOT INDEPENDENT for its historical target; [refreshed review request](../评审/DEV-REVIEW-067-PC-v1-服务-设计-候选-评审-请求-2026-12-17.md) now pins the current candidate/source baseline and awaits a genuinely independent reviewer. Do not treat the candidate as approved. After the independent review and Owner decision, define Product-scoped discovery, Product/object detail, typed PC relationships, published/current/historical revision visibility and exact Git provenance. Preserve PC's Product ownership and protected human decision/publication gates. PC may expose references to ProjC objects but must not redefine or copy ProjC technical authority.
 
 ### 2.3 ProjC read contract
 
@@ -150,3 +150,6 @@ Complete only after all three service contracts have independent review and expl
 
 
 - 2026-12-23: Corrected the IV-ACCESS-001 runtime status in the aggregation candidate. DEV-TASK-126 is Owner-Activated for HCI-01 authorization remediation; PR #81 and #83 are OPEN / unmerged at heads `37fbe0f0f4af53e95cd8559c92e7c91979fea28e` and `2a9ea04336b320e1384ebc6ac2ea410faf246a04`. Current ai-pm master remains `277ff0b1922eb575d683e40dbe50e9477ebc1f26` and its project visibility helper still uses the existing CallerScope predicate. The access policy is Owner-approved; runtime alignment is in progress, not yet proven on main. This Task does not authorize Explorer/provider implementation.
+
+
+- 2026-12-23: DEV-TASK-127 supporting pc-catalog content-model library is In Review after independent review final PASS and CI run `51296176622` success; Owner final acceptance pending. PC candidate now records this as library evidence only, not PC service/API acceptance. Current PC candidate blob: `c6e0e6f0bcfbae63a3fd861b0caa0249c8fe3ac5`; DEV-REVIEW-067 refreshed request pins this exact blob and the current congition source baseline.
