@@ -76,3 +76,12 @@ PR #84 复审（R1）确认阻断问题：`resolve_requirement()` / `resolve_wor
 - **CI**：[run 51255957698](https://github.com/Idevance/ai-pm/actions/runs/51255957698)（workflow_dispatch @ `7aa72993`）conclusion=success，tier 2 九作业全绿。
 - **证据**：完整验证矩阵与范围自检见 [ai-pm#84 交付评论](https://github.com/Idevance/ai-pm/pull/84#issuecomment-7980708948)；全部绑定 HEAD `7aa72993ac798d7c192071ba1686f50d5dce4267`。
 - 状态：`IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW`；本状态不含合并授权。
+
+## 6. 第二轮独立复审登记（NOT INDEPENDENT，2026-12-23）
+
+第二轮复审任务（针对 HEAD `7aa72993ac798d7c192071ba1686f50d5dce4267`）派发至的审查执行者**即为 R1 修复的实现会话**——直接参与了修复的定位、设计、代码编写与提交，不满足复审任务 §2「未参与 R1 修复设计或代码编写」的独立性硬性前提。按任务 §2/§7 规则：
+
+- **Verdict：`NOT INDEPENDENT`；未签发任何形式的 PASS。** 本轮不得计入第二轮独立复审。
+- [PR #84 独立性冲突声明](https://github.com/Idevance/ai-pm/pull/84#issuecomment-7981459398)（2026-12-23）；基线核验（HEAD/base/1 提交/3 文件/CI run 51255957698 绑定 `7aa72993`）与技术自查记录见该声明及实现者交付评论（§5 证据行），仅供真正独立复审人参考，不构成审查结论。
+- **第二轮独立复审状态：PENDING SECOND INDEPENDENT REVIEW（仍未完成）。** 需 Owner 将复审派发给未参与 PR #84 实现、R1 定位与修复的独立审查者，针对 HEAD `7aa72993` 逐项验证 `resolve_product_scoped` 并发语义（事务/行锁/授权绑定/最终读取原子性）、5 个屏障测试真实性与 P1-01/P1-02 回归完整性。
+- 任务状态维持 §5 行的 `IMPLEMENTATION DELIVERED / PENDING SECOND INDEPENDENT REVIEW`；本登记不含合并授权。
