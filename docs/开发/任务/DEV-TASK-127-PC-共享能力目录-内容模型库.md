@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-127`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Progress**
+- Status: **In Review**（实现已合并 main、独立评审最终 PASS、证据已归档；待 Owner 最终验收后 Completed）
 - Authorization: **Authorized** — Owner 于 2026-12-23 会话指示「创建任务并且实施，项目是 D:\projects\congition」；设计依据见授权来源
 - Last Updated: `2026-12-23`
 - Owner: Idevance 项目 Owner（本会话为控制会话兼执行方，经 Owner 明确指示）
-- Execution Links: `Idevance/congition` 分支 `feat/pc-catalog-task-127`（实施开始后回填精确 SHA 与 PR）
+- Execution Links: `Idevance/congition` 分支 `feat/pc-catalog-task-127`（`3fc8454c1f28…` 实现 + `3cd5588fec5c…` 评审修复，快进合并）；main `4cfb019dc68e…`（复核 NOTE 小修）；CI run `51296176622` success；无 PR（gh PAT 建权不足，兜底见 §9/实施报告）
 - Result Directory: `result/DEV-TASK-127/` — 见 [Task result archive rule](README.md#task-result-and-evidence-archive)
 - Related Requirements / Work Items / Milestones / WorkPackages: [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（§5 需求、D15-7、D15-8）、[TB-016](../../治理/技术-决策-基线-登记册.md)、[PC 共享能力目录设计输入候选 V0.1](../../认知/PC-共享能力目录-设计-输入-候选-V0.1-2026-12-23.md)
 - Source baseline:
@@ -86,16 +86,16 @@
 
 ## 7. Acceptance criteria
 
-- [ ] `pc-catalog` crate 合入 congition main（PR squash），workspace 三门禁全绿，CI run 留档。
-- [ ] 候选 §4.2 字段表全部落地为模型字段 + 校验规则，且每条规则有正反例测试。
-- [ ] INDEX 分区渲染确定性（同输入同输出）与回读 round-trip 测试通过。
-- [ ] 加载器基于 cognition-fs 且其 permit/revision 纪律未被绕过或复制；坏文件按文件收集错误。
-- [ ] 种子夹具 ≥15 条，覆盖候选 §7 全部行 + 2 条 method 示例；user-label=designated、vditor/PostgreSQL/Redis=optional、TB 覆盖项=mandatory 带 tb_ref；全量校验测试通过。
-- [ ] 零新增外部依赖（Cargo.lock 除 path 成员外无新增节点）；无 `unsafe`。
-- [ ] crate 文档声明：非 PC 服务本体、SC 开放事项不抢答、种子语料迁移语义、D15-4 告警局限。
-- [ ] 独立评审（非作者）完成，BLOCKER/MAJOR 全部闭环并定向复核；记录归档。
-- [ ] `result/DEV-TASK-127/` 归档完整（精确 SHA、测试计数、CI 链接、评审结论）；任务索引/看板同步。
-- [ ] 残余未知显式列出（Windows CI 缺位 → 以本地验证替代并注明；ID 编码/布局/引用格式仍属 PC 设计开放项）。
+- [x] `pc-catalog` crate 合入 congition main（快进合并；gh PAT 无法建 PR 的兜底已按 §9 授权边界执行），workspace 三门禁全绿，CI run `51296176622` success 留档。
+- [x] 候选 §4.2 字段表全部落地为模型字段 + 校验规则，且每条规则有正反例测试。
+- [x] INDEX 分区渲染确定性（同输入同输出）与回读 round-trip 测试通过。
+- [x] 加载器基于 cognition-fs 且其 permit/revision 纪律未被绕过或复制；坏文件按文件收集错误。
+- [x] 种子夹具 ≥15 条，覆盖候选 §7 全部行 + 2 条 method 示例；user-label=designated、vditor/PostgreSQL/Redis=optional、TB 覆盖项=mandatory 带 tb_ref；全量校验测试通过。
+- [x] 零新增外部依赖（Cargo.lock 除 path 成员外无新增节点，+9 行实证）；无 `unsafe`。
+- [x] crate 文档声明：非 PC 服务本体、SC 开放事项不抢答、种子语料迁移语义、D15-4 告警局限。
+- [x] 独立评审（非作者）完成：Round 1 PASS WITH CONDITIONS（F-01…F-11）→ 修复 `3cd5588f` → 同评审者定向复核 **PASS** 全 CLOSED；N-1/N-2 以 main 小修 `4cfb019d` 闭环；记录归档。
+- [x] `result/DEV-TASK-127/` 归档完整（精确 SHA、测试计数、CI 链接、评审结论）；任务索引/看板同步。
+- [x] 残余未知显式列出（Windows CI 缺位 → 以本地验证替代并注明；ID 编码/布局/引用格式仍属 PC 设计开放项；scan_truncated 无夹具测试已披露）。
 
 ## 8. Dependencies and risks
 
@@ -113,12 +113,21 @@
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
-| 2026-12-23 | 控制会话 | 任务创建并激活（Proposed→In Progress·Authorized，Owner 会话指示）；登记索引/看板 | 本文件；dev-ai-om main 提交（见状态日志） |
+| 2026-12-23 | 控制会话 | 任务创建并激活（Proposed→In Progress·Authorized，Owner 会话指示）；登记索引/看板 | 本文件；dev-ai-om main `9ff0c5c2` |
+| 2026-12-23 | 控制会话（执行） | congition 分支 `feat/pc-catalog-task-127` 提交实现 `3fc8454c`（crate + 15 条种子夹具 + 测试） | congition `3fc8454c1f282641007921fa1a65458fc84e9a36` |
+| 2026-12-23 | 控制会话（执行） | 双平台门禁自验全绿（Windows rustc 1.100.1 + Linux 容器 uid 1000；fmt/clippy/test 31 套件） | 实施报告 §3 |
+| 2026-12-23 | 控制会话 | 推送分支；gh PAT 建权不足（GraphQL 403/REST 422），按 §9 兜底改走「评审后快进合并」；登记评审请求 | dev-ai-om `b8ef64c7`；[评审请求](../评审/DEV-REVIEW-127-PC-共享能力目录-内容模型库-评审-请求-2026-12-23.md) |
+| 2026-12-23 | 独立评审代理 | Round 1：**PASS WITH CONDITIONS**（F-01 MAJOR + F-02…F-11），评审人独立复跑 Windows 门禁 | [逐字存档 Round 1](../../../result/DEV-TASK-127/DEV-REVIEW-127-评审记录-逐字存档-2026-12-23.md) |
+| 2026-12-23 | 控制会话（执行） | 修复轮 `3cd5588f`（F-01…F-09 closed、F-10/F-11 addressed、+8 测试）；双平台门禁复验全绿 | congition `3cd5588fec5c784663d5938a514d923f8bef1ee4` |
+| 2026-12-23 | 独立评审代理 | 定向复核：**PASS**，F-01…F-11 全 CLOSED；新 NOTE N-1/N-2 | 逐字存档 Re-Review |
+| 2026-12-23 | 控制会话（执行） | 快进合并至 congition main；N-1/N-2 小修 `4cfb019d`；main CI run `51296176622` **success** | congition main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`；CI run 链接见实施报告 |
+| 2026-12-23 | 控制会话 | 评审结果归档 + result/DEV-TASK-127 归档 + 本任务状态 In Progress→In Review | dev-ai-om 提交（见状态日志）；[评审结果](../评审/DEV-REVIEW-127-PC-共享能力目录-内容模型库-独立-评审-结果-2026-12-23.md) |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **In Progress / Authorized**（非 Proposed 起步：Owner 同会话先确认需求与落位（DEV-决策-015）后明确指示「创建任务并且实施」，创建即激活）。Actor：控制会话。
+- 2026-12-23: In Progress → **In Review**（实现合并 congition main `4cfb019d`、独立评审最终 PASS、result 归档完成；全部验收标准已勾验）。下一门禁：Owner 最终验收 → Completed。Actor：控制会话。
 
 ## 12. Completion / closure
 
-待全部验收标准满足、独立评审闭环、PR 合并并由 Owner 或其授权流程确认后标记 **Completed**；结果与精确 SHA 归档于 `result/DEV-TASK-127/`。
+全部验收标准已满足（§7 全勾）：实现合并（congition main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`，CI run `51296176622` success）、独立评审两轮闭环（最终 PASS）、证据归档于 [result/DEV-TASK-127/](../../../result/DEV-TASK-127/README.md)。**按本节既定门禁，Completed 标记待 Owner 最终验收**；验收通过后由控制会话或 Owner 更新状态。

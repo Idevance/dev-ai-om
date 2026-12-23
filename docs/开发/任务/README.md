@@ -334,4 +334,4 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-127 — PC 共享能力目录内容模型库（Idevance/congition）](DEV-TASK-127-PC-共享能力目录-内容模型库.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **In Progress · Authorized** — Owner 2026-12-23「创建任务并且实施」；依据 DEV-决策-015 D15-7/D15-8 + TB-016 + 设计输入候选 V0.1；新 crate `pc-catalog`（模型/校验/INDEX 分区/cognition-fs 加载器/种子夹具），非 PC 服务本体 | PR 合并前独立评审；SC-04/05/08 等 Owner 待决不抢答；result 归档后收尾 |
+| [DEV-TASK-127 — PC 共享能力目录内容模型库（Idevance/congition）](DEV-TASK-127-PC-共享能力目录-内容模型库.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **In Review · Authorized** — Owner 2026-12-23「创建任务并且实施」；已合并 congition main `4cfb019d`（CI 绿），独立评审最终 PASS（F-01…F-11 闭环 + 定向复核），result/DEV-TASK-127 已归档 | Owner 最终验收 → Completed；后续目录内容写入属 SC-08 待派发 |
