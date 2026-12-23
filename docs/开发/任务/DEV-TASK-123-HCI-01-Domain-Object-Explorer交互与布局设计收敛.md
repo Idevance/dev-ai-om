@@ -113,7 +113,7 @@ Not authorized:
 
 - 2026-12-23: Owner explicitly authorized P1-01/P1-02 **logical service-contract design only**. Delivered central candidates:
   - [P1-01 — HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), exact blob `14e8177d2ee2a298926fe0fe470f84118dbd0302`, status DRAFT.
-  - [P1-02 — ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `088bea68dfc7856e4d1dca23e02f017365ca40e9`, status DRAFT.
+  - [P1-02 — ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), exact blob `c3b645ec64edd7954c92dbcce0bcb46ff337aede`, status DRAFT.
   - P1-01 makes ProjC the sole technical DomainObject membership authority and keeps Subject activation separate. P1-02 specifies required relation identity/revision, kind, endpoints/roles, direction, multiplicity and explicit aggregation/composition semantics.
   - Both documents explicitly leave wire/API/schema details TBD and preserve the no-code/no-database/no-CUT boundary. M-01…M-06 and R-01…R-10 remain implementation blockers.
   - DEV-REVIEW-079 remains a separate independent review gate for the accepted product interaction/layout design; it is not replaced by these contract candidates.
