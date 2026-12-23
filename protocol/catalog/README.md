@@ -21,6 +21,7 @@
 
 | 协议 ID | 边界 | 中心详细记录 | 当前状态 |
 |---|---|---|---|
+| IVP-RUNNER-DIST-001 | smark-window-runner / smark-linux-runner ↔ ai-pm-frontend 镜像（构建期制品收纳）↔ 浏览器下载 | [Runner 分发制品交接](../IVP-RUNNER-DIST-001.md) | 草稿 0.1.0（2026-12-23，Owner 指示落地）；固定文件名 + manifest 模式 + SHA-256；TBD-1…5 开放 |
 | IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
 | IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.2.2（DEV-TASK-097/098/099）；Owner-accepted semantic baseline with conditions；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份证据、Product authorization、TTL/revocation linearization、physical schema/transport 仍未完成；未启用、未 implementation-ready |
 | IVP-AI-PM-MCP-001 | 外部 Harness/Agent ↔ ai-pm 内嵌 `/mcp` | [内嵌 MCP 通信边界](../IVP-AI-PM-MCP-001.md) | 草稿 V0.1（OD-10，DEV-决策-014 D14-6）；通道矩阵/26 工具权限表/错误模型/生命周期按 ai-pm `ccd0fba8` 实读登记；通道③ `team_credential` 为 designed/pending（设计已确认、实现未授权）；未决问题 Q-1…Q-14（含 TBD-D2：`pm_discovery_submit_proposal` 描述要求 DOCUMENT_WRITE 但无执行点，待裁决）；未经评审，不得据其 TBD 或示例臆造线路行为 |
