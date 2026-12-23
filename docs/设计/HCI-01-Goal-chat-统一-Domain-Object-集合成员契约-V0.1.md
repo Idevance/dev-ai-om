@@ -57,6 +57,20 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 
 在 Owner 决定并完成契约修订前，本候选不声称全量 Project inventory、显式加入或其他来源已被选定，也不授权实现成员存储或生产 API。
 
+
+### 3.3 Explorer canonical identity 与 DEV-TASK-119 通用引用命名空间的边界
+
+本 Explorer 的技术 DomainObject identity 遵循上位 View Model 契约：
+
+- `authority` 固定为 `PROJC`；canonical ref 文本形式为全小写 `projc/<object_type>/<object_id>`。
+- `object_type` 与 `object_id` 是 ProjC 提供的稳定、不透明身份分量；消费者不得自行改写、大小写折叠 object ID 或从标题/路径推导 ID。
+- canonical ref 的 authority 前缀是身份命名空间，不等于服务当前是否已连接或可解析。ProjC 暂不可用时，仍保留 `projc/...` identity，并按 availability / integrity 如实呈现，不回退到其他 authority。
+- DEV-TASK-119 Domain Context 的 `authority` 注册表是更宽泛的通用引用/解析命名空间；其中 `delivery/...` 可供 Goal-chat Domain Context 的其他用途读取，但不因此成为本 Explorer 的技术 DomainObject 成员。不得把 `delivery/...` 静默转换为 `projc/...`，也不得把它与 ProjC ref 合并。
+- `tenant`、Goal-chat、Subject 与 Project scope 是授权/读取上下文，不拼入 canonical ref；任何跨 Tenant 合并一律禁止。服务端必须在授权上下文内解析 ref。
+- 多 Project 去重仅可在 ProjC 提供方证明两个来源指向同一稳定 ProjC identity 时执行。相同 object ID 字符串本身不足以证明跨 Project 同一对象；若 ProjC identity scope / uniqueness 尚未定义或无法证明，必须保留为不同或 unresolved 来源，不得合并。
+
+该规则解决消费者侧的 authority 枚举冲突，但不虚构 ProjC 全局 ID 唯一性、服务可用性或跨 Project 去重能力；后者仍是 M-02/M-08 的提供方阻塞项。
+
 ## 4. Subject activation 叠加
 
 - activation 是 AI-PM/Goal-chat 所有的关系，不是 ProjC DomainObject 的生命周期或属性。
@@ -81,7 +95,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 约束：
 
 1. 缺失对象只有在完整集合读取成功时，才可解释为不属于该集合；partial/unavailable/unknown 下不得推断不存在。
-2. 每个对象必须保留 ProjC canonical identity、所属 Project 和 ProjC 提供的精确来源修订/定位；无法提供时明确标注缺失，不合成版本。
+2. 每个对象必须保留 `PROJC` canonical identity（`projc/<object_type>/<object_id>`）、所属 Project 和 ProjC 提供的精确来源修订/定位；无法提供时明确标注缺失，不合成版本。`delivery/...` 等 DEV-TASK-119 通用引用不属于本 Explorer membership。
 3. 多 Project 组合不承诺跨 Project 原子快照；每个来源片段保留各自来源/修订和完整性。
 4. 同一对象在重复请求或 Subject 切换中保持相同 canonical identity；显示名称、布局坐标、选择态不是身份。
 5. 读取拒绝不得通过缓存、副本、关系引用或其他 Subject 的数据绕过。
@@ -127,7 +141,7 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 | M-05 | 认证传播、服务身份、错误、超时与重试 | AI-PM + ProjC | 依据未来批准的服务协议另行设计；当前不得猜测 |
 | M-06 | Git/Markdown 规范内容到 ProjC 读取投影的权威恢复/一致性 | ProjC | 先解决 ProjC Markdown/Git 权威迁移设计；投影不得成为双主权威 |
 | M-07 | Goal-chat Explorer membership 的权威来源/纳入策略及成员生命周期（加入、移除、归档、scope 变化、无 Subject activation 对象） | AI-PM + Owner；ProjC 提供对象事实 | 比较显式 membership、Project inventory 默认纳入、Subject/CUT 驱动等候选；由 Owner 明确选择并修订本契约后才可冻结 |
-| M-08 | 跨 Project 同一 canonical object 的去重、归属及 membership 聚合规则 | AI-PM + ProjC | 明确对象全局身份与 Project-scoped membership 的区别；不得丢失来源 Project 或扩大授权范围 |
+| M-08 | ProjC object identity 的唯一性作用域，以及跨 Project 同一 canonical object 的去重、归属及 membership 聚合规则 | ProjC（身份唯一性证明）+ AI-PM（消费侧聚合） | 明确 object ID 是全局唯一还是 Project-scoped；只有提供方证明同一稳定 ProjC identity 时才跨 Project 去重；不得仅因 object ID 字符串相同而合并，不得丢失来源 Project 或扩大授权范围 |
 
 ## 10. 明确非目标与授权边界
 
@@ -158,3 +172,5 @@ Goal-chat membership 必须由独立、明确的纳入规则决定。可供 Owne
 
 - 2026-12-23 V0.1：首次形成统一集合成员逻辑候选；明确 ProjC 对象权威、Goal-chat scope 与 Subject activation 分离、完整性/Unknown 语义、只读边界及实现前置问题。
 - 2026-12-23 V0.1 修订：依据 DEV-REVIEW-080 作者侧审查，撤销「授权 Project scope 内全量 ProjC 对象自动成为成员」的默认规则；将 membership 纳入策略、生命周期和跨 Project 去重列为 Owner 待决，不改变 ProjC 对象事实权威。
+
+- 2026-12-23 V0.1 修订：针对 DEV-REVIEW-079 F-02，明确 Explorer 的 canonical identity 仅使用 `PROJC` / `projc/...`；将 DEV-TASK-119 的通用 `delivery/...` 引用命名空间与 Explorer 技术 DomainObject membership 分离；跨 Project identity 唯一性仍待 ProjC 提供方证明（M-08），未假设全局 ID 唯一。
