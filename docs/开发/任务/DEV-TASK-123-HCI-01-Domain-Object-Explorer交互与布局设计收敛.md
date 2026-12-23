@@ -121,3 +121,5 @@ Close only after D1–D4 are delivered, independent review disposition is record
   - P1-01 makes ProjC the sole technical DomainObject membership authority and keeps Subject activation separate. P1-02 specifies required relation identity/revision, kind, endpoints/roles, direction, multiplicity and explicit aggregation/composition semantics.
   - Both documents explicitly leave wire/API/schema details TBD and preserve the no-code/no-database/no-CUT boundary. M-01…M-06 and R-01…R-10 remain implementation blockers.
   - DEV-REVIEW-079 remains a separate independent review gate for the accepted product interaction/layout design; it is not replaced by these contract candidates.
+
+  - [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) prepared for non-author review of the two exact P1 contract blobs; review result pending.
