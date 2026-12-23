@@ -6,7 +6,7 @@
 - Target repository: `Idevance/dev-ai-om`
 - Target branch: `docs/hci-01-domain-object-explorer-layout-v0.1`
 - Target document: `docs/设计/HCI-01-Goal-chat-Domain-Object-Explorer-交互与布局设计-V0.1.md`
-- Exact target blob SHA: `de45e6b8b84155b529d6fba8c0eedb3f0041d240`
+- Exact target blob SHA: `c303e20d08af5d93e2ccaeaa1466e5464ef243b8`
 - Related task: [DEV-TASK-123](../任务/DEV-TASK-123-HCI-01-Domain-Object-Explorer交互与布局设计收敛.md)
 - Supporting evidence: [Source Contract Reconciliation Report](../报告/DEV-TASK-123-Domain-Object-Explorer-源契约核验报告-2026-12-23.md)
 
@@ -49,4 +49,4 @@ The review must explicitly state whether the design is suitable for Owner design
 
 ## 5. Status
 
-**REQUEST PREPARED — independent review result pending.** This request does not itself constitute an independent review, Owner design acceptance, API freeze or implementation authorization.
+**REQUEST PREPARED — independent review result pending.** An author-side self-review is separately recorded as NOT INDEPENDENT and does not satisfy this request. This request does not itself constitute an independent review, Owner design acceptance, API freeze or implementation authorization.
