@@ -128,3 +128,4 @@ Complete only after all three service contracts have independent review and expl
   - P1-01 consumer requirement: [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md), blob `e149c7504a24a8e7acd42245a66ccf0036319a0d`.
   - ProjC relationship sub-contract: [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md), blob `30bb66044c72d5609a802f4e2020a38cc5c856cc`.
   - DEV-REVIEW-080 requests non-author review of both exact candidates. The ProjC sub-contract is not the complete ProjC read contract; O-01/O-02/O-07/O-09 remain deferred. No service code, API, schema, database or canonical cognition content was changed.
+- 2026-12-23: [DEV-REVIEW-080](../评审/DEV-REVIEW-080-P1-01-P1-02-逻辑契约独立评审请求-2026-12-23.md) prepared for independent review of the ProjC relationship sub-contract and HCI-01 membership consumer requirement; result pending.
