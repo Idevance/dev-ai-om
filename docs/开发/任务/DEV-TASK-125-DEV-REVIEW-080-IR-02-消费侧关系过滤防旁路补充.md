@@ -7,7 +7,9 @@
 - Authorization: **Owner-authorized, narrowly bounded P1-01 documentation supplement only** (2026-12-23, explicit “go” following the IR-02 targeted-review gap assessment).
 - Target repository: `Idevance/dev-ai-om`
 - Target branch: `main`; follow repository main-only workflow; no branch / PR.
-- Baseline main HEAD: `7cb41caf279b83ece10aa84921f9fa22d0647155`
+- Pre-task main HEAD (before task-file creation): `7cb41caf279b83ece10aa84921f9fa22d0647155`
+- Task-creation commit: `1c4439829f1bbf6226e0967daac61ec477b9ff38`
+- Execution baseline rule: after this baseline-correction commit, `main` must be exactly that single direct successor of the task-creation commit, with its only changed path being this DEV-TASK-125 file; Harness must verify the commit parent, changed-path list, and this file's resulting blob before proceeding. Any additional or unrelated commit means STOP.
 - P1-01 target blob: `c8fbd4132c62d5e93a8d4f649398676a4634574f`
 - P1-02 reference blob (read-only): `aad3865cf686e16ce208663f872fccb8dbf9b1e5`
 - DEV-TASK-124 record blob at task creation: `95b30bd6c5dd3d56d6f7b1f4640ce644b4bc1d72`
@@ -53,7 +55,7 @@ No other files or repositories may be modified.
 
 ## 5. Execution procedure
 
-1. Verify current `main` HEAD is exactly `7cb41caf279b83ece10aa84921f9fa22d0647155`, P1-01 blob is exactly `c8fbd4132c62d5e93a8d4f649398676a4634574f`, P1-02 blob is exactly `aad3865cf686e16ce208663f872fccb8dbf9b1e5`, and DEV-TASK-124 / review request blobs match the baselines above. If any differ, stop and report; do not rebase or retarget autonomously.
+1. Verify the task-creation commit `1c4439829f1bbf6226e0967daac61ec477b9ff38` is still the parent of the current `main` tip, and that the only commit after it is the single baseline-correction commit for this DEV-TASK-125 file (one changed path only). Verify the correction commit's resulting task-file blob and exact parent. The current `main` tip must equal that correction commit; if there are zero, multiple, unrelated, or additional commits, stop and report. Then verify P1-01 blob is exactly `c8fbd4132c62d5e93a8d4f649398676a4634574f`, P1-02 blob is exactly `aad3865cf686e16ce208663f872fccb8dbf9b1e5`, and DEV-TASK-124 / review request blobs match the baselines above. Do not rebase or retarget autonomously.
 2. Read current `AGENTS.md` and the exact P1-01/P1-02/request/task files. Follow main-only serial write rules; before each write re-fetch main HEAD and target blob.
 3. Make the smallest wording-only P1-01 change satisfying §2, limited to §8 relation row, M-09, and version history. Do not alter IR-01 language or P1-02.
 4. Update review request §1 to pin the resulting P1-01 blob, and §6.1 to explicitly require review of pagination, ordering, totals/cursors, metadata/aggregates, cache/projection and all other observable consumer paths.
@@ -99,8 +101,12 @@ Return task/session identity, start/end time, baseline and final main HEAD, each
 ## 10. Readiness
 
 - [x] Owner has authorized the narrow IR-02 supplement by “go”.
-- [x] Exact current main/P1-01/P1-02/task/request baselines recorded.
+- [x] P1-01/P1-02/task/request baselines recorded; main baseline explicitly accounts for the task-creation commit and requires the baseline-correction commit to be the sole direct successor.
 - [x] The supplement does not require an Owner choice about membership source or exceptions.
 - [x] No API/schema/implementation permission is included.
 - **Readiness: READY FOR HARNESS EXECUTION.**
 - **Execution state: NOT STARTED.**
+
+## 11. Baseline correction history
+
+- 2026-12-23: Corrected the execution baseline procedure because creating this task itself advanced `main` from the pre-task HEAD `7cb41caf` to task-creation commit `1c443982`. The correction commit must be the sole direct child of `1c443982` and may change only this task file. Harness must verify that exact parent/changed-path relationship and use the correction commit as its execution starting tip. This prevents the task's own setup commit from triggering a false stop while preserving strict stop-on-concurrency behavior.
