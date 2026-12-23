@@ -109,6 +109,8 @@ Not authorized:
 - 2026-12-23: D2 source reconciliation completed. The unified Goal-chat object set conflicts with the existing Subject-scoped active-only list endpoint; relation fields, direction, multiplicity and cross-Subject activation summary lack current production contract evidence. See the linked source reconciliation report. Service-contract revision and implementation remain unauthorized.
 - 2026-12-23: D4 independent review request prepared: [DEV-REVIEW-079](../评审/DEV-REVIEW-079-Domain-Object-Explorer交互与布局设计独立评审请求-2026-12-23.md), pinned to design blob `de45e6b8b84155b529d6fba8c0eedb3f0041d240`. Independent review result pending.
 
+- 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report. Independent DEV-REVIEW-079 remains pending; Owner design acceptance and implementation authorization remain pending.
+
 ## 11. Closure
 
 Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. Implementation requires a separate Owner-authorized task.
