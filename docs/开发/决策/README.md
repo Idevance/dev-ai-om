@@ -26,5 +26,6 @@
 - [DEV-DECISION-014 — 1.0 alpha 阶段 A：设计/方案确认与 OD 裁决（082/083/084）](DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md) — **Owner 裁决**（2026-12-19 对裁决包答复“授权”；口径与并行入档记录 `3120e4be` 对齐）：三项设计/方案确认；OD-02 授权定性、OD-03 签发限 Team Owner + 租户 Owner 兜底撤销、OD-07 个人 `cpk_` 保留并冻结、其余 8 项 OD 工程默认；部署 §14.3 #1/#2/#5/#11 按建议。**增量 2 均未授权**（D14-12）；「授权」是否含增量启动授权已作为两读分歧向 Owner 提出（§2）。
 
 - [DEV-DECISION-015 — DomainObject 权威归属与 PC/ProjC 跨域引用裁决](DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) — **Owner 裁决**（2026-12-23 对控制会话审计讨论答复「确认」）：DomainObject 单一概念、唯一权威 = ProjC（D15-1）；PC 分类体系移除 `domain_object`、业务语言概念改用 `business_concept`（D15-2）；产品级服务/组件依赖三层权威（协议注册表 / ProjC / PC，D15-3）；认知内容禁环境绝对 URL（D15-4）；DomainObject 存储格式倾向 Markdown+内嵌 YAML、随 ProjC 服务设计冻结（D15-5）；D15-6 初版 TB 提名同日撤销（Owner 澄清为举例）。§5 记录需求**共享能力目录**：D15-7「先查目录再实现」成为强制规则（登记 TB-016；目录落地前按其过渡执行依据）；D15-8 落位方向确认——目录内容归 PC、只做索引，读取走既有 `/mcp` 知识引用与 Domain Context，设计输入候选 V0.1 已形成（DRAFT，未经评审）。不授权实现、协议变更或任务派发。
+- [DEV-DECISION-016 — PC V1 设计 N-01 处置：manifest 决策绑定采用 decision_id + freeze-commit OID](DEV-决策-016-PC-设计-N01-decision绑定与发布锚定裁决.md) — **Owner 裁决**（2026-12-23 答复「按你推荐」）：关闭 DEV-REVIEW-067 独立评审 N-01（MAJOR）——不定义 `PC-DECISION` 哈希 preimage；manifest preimage 的决策绑定 = decision_id + 决策 freeze-commit OID（§14.9.3）；§14.9.6 回执字段同步；golden vectors 维持两条。不构成候选整体 ACCEPT，不授权实现。
 
 这些记录的状态与权限以各自正文为准；文档登记不自动授权实现或破坏性操作。
