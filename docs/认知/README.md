@@ -56,6 +56,7 @@
 - [RoomKit 认知服务集成契约候选 V0.4](RoomKit-认知-服务-集成-契约-候选-V0.4.md) — DEV-TASK-068 下的历史 DRAFT；多主机 Writer 协调候选方案，后续评审已由 V0.5 取代；未授权实现。
 - [RoomKit 认知服务集成契约候选 V0.5](RoomKit-认知-服务-集成-契约-候选-V0.5.md) — **Owner 已接受的设计基线（2026-12-18）**，属于 DEV-TASK-068；范围为 Single-Product / Single-Directory / Single-Writer V1，采用仅通过 Git 进行跨网络同步、本地 journal/恢复和 fail-closed 完整性策略；R1 使用一个覆盖进程生命周期的 OS 独占锁及有序 drain；R2 保留精确的移动前/后配对；此前的 WriterQuiesced/finalization-guard/generation/watermark 设计已被取代；R1/R2 独立复审在三项 MINOR 修复及同一 Reviewer 定向复核后最终 PASS（评审候选 blob `f99cdfe6b3a3ed2c8f187ee98682c38de2f06d18`；Owner 接受状态更新 blob `c4a42e4dfb5f06e50e78bd5a86b49196a4e48901`）；**尚未授权实现**——实现、数据库/模式、API/MCP、CUT 冻结和部署均需独立 Task 及明确授权。
 - [ProjC 数据模型与治理基线 V1](PROJC-数据-模型-与-治理-基线-V1.md) — 项目范围对象分类体系、关系权威、证据、提案/发布、冲突及实现证据。
+- [ProjC 技术关系逻辑与读取契约 V0.1](ProjC-技术关系逻辑与读取契约-V0.1.md) — P1-02 候选；关系身份/修订、kind 注册表、端点角色、方向、多重性与 aggregation/composition 语义；DRAFT，未冻结 API/Schema 或授权实现。
 - [Idevance 产品认知架构 V1](../设计/Idevance-产品-认知-架构-V1.md) — 已批准的 PC 产品范围边界；详细数据模型和治理仍在推进。
 - [AI-PM KB / PC / ProjC 架构迁移评审](../治理/评审/AI-PM-KB-PC-PROJC-架构-迁移-评审-2026-12-16.md) — 将遗留 KB/PC 服务架构、ProjC 对象注册表、检索设计和历史实现审计，与本目录的核心认知基线进行对照协调。
 - [Idevance AI 知识与访问基线 V1.1](../设计/Idevance-AI-知识-与-访问-基线-V1.md) — 具有约束力的 Team 全域人类协作策略；规定 PC/ProjC/KB/业务记录/ADR 的统一 LLM 理解、一次人类确认以及不采用日常对象级 ACL。
