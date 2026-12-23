@@ -1,0 +1,67 @@
+# DEV-TASK-125 — HCI-01 Goal-chat Domain Context R3 安全修复（PR #83）
+
+- Task ID: `DEV-TASK-125`
+- Goal: `DEV-GOAL-001`
+- Type: **BACKEND SECURITY REMEDIATION + TEST（ai-pm）**
+- Status: **IMPLEMENTATION DELIVERED / PENDING INDEPENDENT REVIEW**（2026-12-23；修复 PR 已交付，等待针对修复 HEAD 的独立复审；PR #83 处置维持 CHANGES REQUIRED）
+- Authorization: Owner 通过 [Idevance/dev-ai-om#48](https://github.com/Idevance/dev-ai-om/issues/48) 派发的有界修复任务（两个 P1 + 直接必要测试与证据；不合并、不 release、不扩展功能）
+- Dispatched identifier: 本任务在 Issue #48 中以 `DEV-TASK-124` 派发；**标识符冲突**：登记时核验发现主线 `a1a8fbc8` 已将 `DEV-TASK-124` 用于无关任务 [DEV-TASK-124 — DEV-REVIEW-080 IR-01/IR-02 有界契约修订](./DEV-TASK-124-DEV-REVIEW-080-IR-01-IR-02-有界契约修订.md)。按 Issue #48 §ID collision note 的预授权规则，本修复改登记为下一个未用标识 **DEV-TASK-125**，并在此显式记录冲突与父子关系：本任务是 HCI-01 Goal-chat Domain Context（DEV-TASK-119 / PR #83）R3 评审（[R3 评论](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977360524)）的 P1-01/P1-02 有界修复，与 DEV-REVIEW-080 IR 修订无关联。
+- Implementation repo: `Idevance/ai-pm`
+- Parent PR: [ai-pm#83](https://github.com/Idevance/ai-pm/pull/83)（`feat/goal-chat-domain-context` @ `2a9ea04336b320e1384ebc6ac2ea410faf246a04`，base `feat/goal-chat-alpha-s1-foundation`，未改动）
+- Remediation PR: [ai-pm#84](https://github.com/Idevance/ai-pm/pull/84)（base = `feat/goal-chat-domain-context`，head = `fix/goal-chat-domain-context-r3-security` @ `af8145f509c1a9f108477f83b8868afae3420709`，Draft）
+- Governance repository: `Idevance/dev-ai-om`
+- Last Updated: 2026-12-23
+
+## 1. Objective
+
+修复 PR #83 独立评审（R3，模拟评审基线 `2a9ea04`）确认的两个 P1 安全问题，不扩展产品功能：
+
+1. **P1-01**：Product membership 不得隐式授予 Project 读取权限——`core.product_project_link` 是关系约束而非 ACL；读取关联 Project 的 delivery 对象前必须独立执行调用者的服务端 Project 授权，覆盖 list / detail / refresh comparison / worker 全部路径；授权失败不得泄露对象字段、内容或版本。
+2. **P1-02**：阻断不可信历史 `cognition_digest` 污染 LLM 上下文——无可靠 provenance 的 legacy digest 必须 fail-closed 隔离，不得进入 LLM payload；保留 failure-preserves-original 语义；提供以当前授权 scope 重建的恢复路径。
+
+## 2. 上下文基线（认知加载披露）
+
+- [R3 技术要求](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977360524)与[派发关联](https://github.com/Idevance/ai-pm/pull/83#issuecomment-7977384730)全文；[Issue #48](https://github.com/Idevance/dev-ai-om/issues/48) 全文（含 ID collision note）。
+- 实现基线：ai-pm PR #83 head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`（= R3 评审基线，无漂移）；其上游栈 PR [#81](https://github.com/Idevance/ai-pm/pull/81)（`feat/goal-chat-alpha-s1-foundation` @ `37fbe0f`）依赖关系未改动。
+- 代码事实：`crates/pm-application/src/goal_chat/{domain_object,refresh,cognition}.rs` @ `2a9ea04`；权威 Project 授权口径 = `pm-application::authz::require_project_member`（`CallerScope` 按 `auth_mode` 分流）。
+- `docs/认知/README.md`（PC/ProjC 术语与「Product–Project 关联不得充当 ACL」基线）、`docs/治理/技术-决策-基线-登记册.md`（无本任务冲突强制项）已加载。
+
+## 3. 交付（实施结论摘要）
+
+单提交 `af8145f5`（5 文件，+1137/−46），详细证据见 [ai-pm#84 PR 描述](https://github.com/Idevance/ai-pm/pull/84)：
+
+### P1-01
+
+- `DomainObjectScope::Product` 改为携带 `ProductScopeCaller`（principal + `CallerScope`，由服务端 `auth_mode` 分流），构造缺失即 fail-closed。
+- `DeliveryResolver` Product 分支两步 fail-closed：① link 定位对象所属 Project；② `authz::require_project_member` 独立授权。任一失败 = not-found 等价（与不存在不可区分，零字段/零版本）。
+- 路径覆盖：list（`list_domain_objects`）、detail（`get_domain_object`）、refresh comparison（`build_compared_objects`）、worker（`run_cognition_refresh` 以刷新单 `created_by` 身份，TrustedHuman 口径与受控发现 `run_authorized_discovery` 一致；`created_by` 缺失 → 终态 failed `refresh_creator_missing`）。
+- 反例测试（Product member=true、link=true、Project authorization=false）：`product_membership_without_project_authorization_fails_closed`（list+detail）、`product_scope_refresh_comparison_requires_project_authorization`（worker + 全量 LLM payload 结构化断言）；正向（独立授权对象照常解析）同内置。
+
+### P1-02
+
+- 调查结论：`cognition_digest` 信封无 per-object provenance/scope/授权来源记录，历史越权读取时期（R1 前）写入的内容不可辨识，无法证明安全 → 全部无标记 digest 视为不可信。
+- 修复：`build_envelope` 服务端注入 `context_policy = caller_scope_authorized_v1`（LLM 同名声明不复制，不可伪造）；刷新执行时 `is_digest_trusted` 判据——不可信 digest 不得作为 `current_digest` 进入 LLM payload（payload 置 null + `current_digest_status.quarantined` 显式标注，并指示模型仅依据权威读取结果重建）。
+- 策略：不静默清数据——原 digest 原样保留；重建 = 刷新成功后以当前授权 scope 数据重写（或下一次 chat_finalize 全量重写）；刷新失败 → 原认知保留不变（验收 11/14 语义不变）；可信 digest 正常比较/保留行为不变。
+- 回归测试：`legacy_contaminated_digest_never_reaches_llm_payload`（PROJECT_B_SECRET_TITLE/DETAIL/VERSION_MARKER 三类标记经真实持久化 + refresh 调用链，捕获型 stub 全量 LLM payload 断言零泄露）、`trusted_current_scope_digest_still_reaches_llm_payload`（正向行为不变）、`failed_refresh_preserves_legacy_digest_unchanged`（失败保留）。
+
+### 验证（本地，Windows）
+
+- `cargo test -p pm-application --test goal_chat_cognition_refresh --test goal_chat_domain_context`：24 + 12 全部通过（含全部新增测试；DATABASE_URL=本机 PostgreSQL 16）。
+- `cargo test -p pm-application` 全量：除 `team_device_credential_migration::s1_team_with_devices_cannot_be_deleted` 外全部通过——该失败在基线 `2a9ea04` 同样复现（既有环境性失败，device-credential 域 FK 断言，与本任务改动无关联）。
+- `cargo fmt --all --check`：仅基线继承的 lib.rs 模块排序既有差异；本任务文件零新增差异。
+- `cargo clippy -p pm-application --all-targets`：0 error；本任务文件零新增 warning。
+
+### CI
+
+- 修复 PR base 为 Goal-chat 栈分支（`feat/goal-chat-domain-context`），不在 ci.yml `pull_request` 触发过滤器内 → 以 `workflow_dispatch` 在修复分支 HEAD `af8145f5` 触发：[run 51240837574](https://github.com/Idevance/ai-pm/actions/runs/51240837574)。结果与结论以该 run 为准（完成后回填于本文件与 PR #84）。
+- 父 PR #83 自身对评审基线 `2a9ea04` 的全量 CI：[run 51005849516](https://github.com/Idevance/ai-pm/actions/runs/51005849516)（tier 2 全绿，供参照）。
+
+## 4. 自检与披露
+
+- 未改动父 PR #83 的 base；未改动 PR #81 依赖或合并顺序。
+- 未修改范围外文件；未扩展 Cognition Explorer；未创建并行修复分支/PR；未合并任何 PR；未 release/deploy。
+- 已披露残余项：
+  1. `cognition_digest` 的 REST 读取面（`get_subject_cognition` / workspace 视图）对 GoalChat scope 授权调用者可见 legacy digest 原文——P1-02 范围为 LLM payload（R3 文本明确），REST 面隔离属 Owner 决策项（涉及已发布读取契约语义变更），本任务未擅自扩展；修复 HEAD 后新写入的 digest 均携带信任标记，legacy 内容随重建收敛。
+  2. Product-scope digest 内容的跨 principal 汇聚语义（多个 product member 各自授权 scope 的读取结果进入同一共享 Subject digest）——超出本任务范围，建议 Owner 后续决策。
+  3. 权威契约文档 V0.1（DRAFT）未定义 Product-scope 解析授权语义；R3 评论即治理指令，中心文档修订待 Owner 门禁。
+- CI 通过不构成安全验收；PR #83 处置维持 CHANGES REQUIRED，等待独立复审针对 [ai-pm#84](https://github.com/Idevance/ai-pm/pull/84) HEAD `af8145f509c1a9f108477f83b8868afae3420709` 确认两个 P1 关闭且未引入新安全问题。
