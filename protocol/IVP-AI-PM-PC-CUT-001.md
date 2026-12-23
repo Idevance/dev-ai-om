@@ -158,7 +158,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 PC（Product Cognition）时，�
 | `anchor_kind` | string | `accepted` 必填 | 是 | `product` / `platform`（PC 锚点拓扑 P-3 的两类锚点，供 AI-PM 诊断定位） |
 | `anchor_id` | string | `accepted` 必填 | 是 | 锚点标识（`product:<id>` / `platform:<tenant>` 形态；不透明 string） |
 | `changed_paths` | array[string] | `accepted` 必填 | 是 | 仓库相对路径清单（1–200 项；`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL/大小写碰撞——PC 候选 §14.2 路径纪律）；超 200 项时填字典序前 200 项并置 `paths_truncated=true`——「足以定位更新」（CUT 基线 §8.1）的定位证据以 `git_commit_sha` 为权威，本清单为诊断性定位 |
-| `paths_truncated` | boolean | `accepted` 必填 | 否 | `true` = `changed_paths` 因上限截断、非完整清单（评审 F-8）；完整变更集恒以 `git_commit_sha` 指向的提交为准 |
+| `paths_truncated` | boolean | `accepted` 必填 | 是 | `true` = `changed_paths` 因上限截断、非完整清单（评审 F-8）；完整变更集恒以 `git_commit_sha` 指向的提交为准；非 `accepted` 回调缺省（复核 N-2） |
 | `reason` | string | `discarded`/`failed` 必填 | 是 | 简明结论（≤ 500 字符；`failed` 的 reason 必须是终局性判定的可诊断描述；临时性失败永不产生本回调） |
 
 响应（200 = AI-PM 已幂等记录）：
@@ -456,7 +456,7 @@ Authorization: Bearer <PC_SERVICE_JWT>
 ## 13. 发布与迁移
 
 - **当前事实：** PC 服务本体与 AI-PM 侧回调/Task 接收端点**均未实现**；本记录为 Draft，激活前须独立评审 + Owner 批准（对齐 D17-10 的「设计 → 独立评审 → Owner 批准」链）。
-- **实现顺序（消费方=AI-PM 调用面 / 提供方=PC 侧先行冻结）：** ① 本记录经评审与 Owner 批准升级状态 → ② PC 侧实现（预留/提交/持久化/outbox/回调投递/Task 请求）与 AI-PM 侧接收端点各自实现并跑 C-1…C-22 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一仓库/任务，须单独授权（DEV-TASK-128 非目标）。
+- **实现顺序（消费方=AI-PM 调用面 / 提供方=PC 侧先行冻结）：** ① 本记录经评审与 Owner 批准升级状态 → ② PC 侧实现（预留/提交/持久化/outbox/回调投递/Task 请求）与 AI-PM 侧接收端点各自实现并跑 C-1…C-25 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一仓库/任务，须单独授权（DEV-TASK-128 非目标）。
 - **前置条件：** 每锚点仓库已建（Owner GitHub 动作，D17-3）——PC 在无锚仓库时不得对任何 CUT 报告 `accepted`；golden vectors 已产出并跨语言验证（§5.6）。
 - **回滚：** 功能开关/回滚方案随实现任务设计；协议层无独立回滚面。
 - **迁移：** 无数据迁移（PC 无遗留 CUT 存量；遗留 `pcprod.*` 不移植）。
