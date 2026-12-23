@@ -94,10 +94,10 @@ Owner 后续明确授权逻辑服务契约设计后，已在中央文档仓库�
 | 前置项 | 候选契约 | 精确 blob | 状态 |
 |---|---|---|---|
 | P1-01 统一对象集合成员来源 | [HCI-01 Goal-chat 统一 Domain Object 集合成员契约 V0.1](../../设计/HCI-01-Goal-chat-统一-Domain-Object-集合成员契约-V0.1.md) | `e149c7504a24a8e7acd42245a66ccf0036319a0d` | DRAFT |
-| P1-02 ProjC 关系契约 | [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md) | `a424f8ea56e4bab9b5af0db838f1e8e79052b8cf` | DRAFT |
+| P1-02 ProjC 关系契约 | [ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md) | `30bb66044c72d5609a802f4e2020a38cc5c856cc` | DRAFT |
 
 关键语义：
 - P1-01：ProjC 是技术 DomainObject 成员权威；集合按服务端授权 Project scope 解析，与 Subject activation 分离；集合完整性不足时不得将缺失对象解释为不存在或 Inactive。
 - P1-02：关系必须具有稳定身份/修订、明确 kind、端点角色、方向、多重性；aggregation/composition 只能由 ProjC 显式定义后表达。历史 `depends_on` / `implements` 不自动成为新重写的已批准 kind。
 
-未决项仍阻塞生产实现：P1-01 M-01…M-06；P1-02 R-01…R-10。两个候选均未冻结 API/DTO/schema，未创建服务协议，未修改源代码/数据库，未执行 CUT。独立评审和 Owner 接受仍待完成。
+未决项仍阻塞生产实现：P1-01 M-01…M-06；P1-02 R-01…R-10（另显式标注 O-01/O-02/O-07/O-09 均 DEFERRED）。两个候选均未冻结 API/DTO/schema，未创建服务协议，未修改源代码/数据库，未执行 CUT。独立评审和 Owner 接受仍待完成。
