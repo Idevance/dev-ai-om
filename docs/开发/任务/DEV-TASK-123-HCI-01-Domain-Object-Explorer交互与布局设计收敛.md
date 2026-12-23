@@ -1,0 +1,116 @@
+# DEV-TASK-123 — HCI-01 Domain Object Explorer 交互与布局设计收敛
+
+- Task ID: `DEV-TASK-123`
+- Goal: `DEV-GOAL-001` — 持续开发与完善 AI-PM
+- Type: **PRODUCT DESIGN + CONTRACT RECONCILIATION + INDEPENDENT REVIEW + DOCUMENTATION**
+- Status: **Active — Owner 2026-12-23 授权推进设计收敛**
+- Authorization: Owner 2026-12-23 “请推进”；范围为产品交互/布局设计、相关契约只读核验与独立评审准备。**不包含实现授权**。
+- Design target: Goal-chat Domain Object Explorer
+- Governance repository: `Idevance/dev-ai-om`
+- Future implementation repository: `Idevance/ai-pm-frontend`
+- Last Updated: 2026-12-23
+
+## 1. Objective
+
+将 Owner 与助手围绕 Domain Object Explorer HTML prototype V0.1–V0.5 形成的产品决定收敛为正式设计基线。设计必须与现有技术/View Model 契约保持一致；发现语义冲突或缺少权威数据支撑时，明确登记，不得擅自补造 ProjC/Goal-chat 能力。
+
+## 2. Governing decisions
+
+- Goal-chat 使用统一 Domain Object 集合；切换 Subject 不改变节点集合。
+- Subject activation 是 Goal-chat 侧独立关系；同一对象可被多个 Subject 激活，各 Subject 状态互不传播。
+- ProjC 是 Domain Object 唯一权威来源；KB、PC 不是并列对象权威。
+- 当前 Subject 激活对象向中心聚合；共同激活对象在当前激活集合内优先靠近中心。
+- 未激活对象保留并降低透明度；Unknown / Unavailable 不伪装为 Inactive。
+- 关系线采用 UML-inspired 表达并支持端点 multiplicity（如 `1..*`），但只表达权威契约实际提供的语义。
+- 用户可拖动对象避开遮挡；拖动后自动锁定，自动布局只调整未锁定对象；支持解除锁定与重置。
+- Subject 切换时未锁定节点平滑重新布局，锁定位置保留。
+- 对象详情只读；领域修改继续受 AI-PM CUT 与 ProjC 自身治理约束。
+- Alpha 简化优先，不引入重型布局依赖，不扩展为 UML 编辑器。
+
+## 3. Scope
+
+1. 编制 [Domain Object Explorer 交互与布局设计 V0.1](../../设计/HCI-01-Goal-chat-Domain-Object-Explorer-交互与布局设计-V0.1.md)。
+2. 对照 DEV-TASK-118 技术契约与 DEV-TASK-119 Domain Context 契约，核验统一对象集合和 Subject 激活读取语义。
+3. 只读核验 ProjC 当前关系模型/契约是否明确提供关系方向、kind、端点 multiplicity。
+4. 定义自动布局优先级、确定性、碰撞处理、Subject 切换过渡和手工位置锁定行为。
+5. 定义视觉状态、只读详情、关系线、多重性与悬空关系验收标准。
+6. 形成源契约核验报告并准备独立设计评审。
+
+## 4. Non-goals
+
+- 不修改 ai-pm-frontend 代码，不改 PR #13，不合并或转换 PR 状态。
+- 不实现 Workspace 正式集成，不启动后端激活 API/持久化实现。
+- 不修改 ProjC / PC / KB 权威内容、schema、API 或 Git 数据。
+- 不新增/冻结 CUT 协议或执行任何 CUT。
+- 不实现 Three.js，不引入 d3-force 等布局运行时依赖。
+- 不把 HTML fixture 的关系类型、方向、多重性或跨 Subject 统计当作生产证据。
+
+## 5. Source baselines
+
+- `Idevance/dev-ai-om/main@872deae647719c2871e3141e936781065b775149`（任务启动时）。
+- DEV-TASK-118 与 [Domain Object 可视化技术设计/View Model 契约 V0.1](../../设计/HCI-01-Goal-chat-Domain-Object-可视化技术设计与-View-Model-契约-V0.1.md)。
+- DEV-TASK-119 与 [Domain Context 数据契约 V0.1](../../设计/HCI-01-Goal-chat-Domain-Context-数据契约与工作认知刷新-V0.1.md)。
+- `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5`。
+- ai-pm PR #83 head `2a9ea04336b320e1384ebc6ac2ea410faf246a04`。
+- ai-pm-frontend PR #13 head `8459cdb72183800d80e1f2663a09f3baef0a5ab1`.
+
+## 6. Deliverables
+
+- D1：产品交互与布局设计候选 V0.1。
+- D2：统一对象集合 / Subject activation / ProjC relation contract reconciliation 记录。
+- D3：布局与手工交互验收矩阵。
+- D4：独立设计评审请求包及 Owner 决策摘要。
+
+## 7. Acceptance criteria
+
+- [ ] 切换 Subject 时 Goal-chat 统一 Domain Object 节点集合保持一致。
+- [ ] 激活状态按 Subject 独立；多个 Subject 可共享同一对象身份。
+- [ ] Active / 其他 Subject Active / 全部 Inactive / Pending / Unknown / Unavailable 语义清楚；数据不完整时不推断跨 Subject 状态。
+- [ ] 当前 Subject Active 对象中心聚合；共同激活对象获得更高中心优先级。
+- [ ] 未激活对象透明度降低但仍可读；关系与对象身份不因布局改变。
+- [ ] Subject 切换时未锁定节点平滑布局，锁定节点位置保持。
+- [ ] 手工拖动自动锁定；可解除锁定；重置只清除视图偏好。
+- [ ] 碰撞处理不得移动用户锁定节点；不能解决时明确提示。
+- [ ] UML relation kind / direction / aggregation / composition / multiplicity 仅按权威数据表达。
+- [ ] 多重性按端点呈现；无数据不推断默认值。
+- [ ] 悬空关系不伪造目标节点。
+- [ ] 详情只读，CUT 边界与 ProjC 唯一权威来源保持不变。
+- [ ] 与现有技术契约的矛盾/缺口已明确登记，未静默扩展 DTO/API。
+- [ ] 独立评审结果与 Owner 设计接受状态明确记录。
+- [ ] 未发生实现、合并、后端契约冻结或 CUT 操作。
+
+## 8. Current findings
+
+- DEV-TASK-119 Domain Context V0.1 的 Subject domain-object 列表只解析该 Subject 的 active refs；未定义 Goal-chat 全局对象集合或跨 Subject 激活摘要。
+- DEV-TASK-119 §2.3 / §8 R-5 明确 alpha 不提供 `relations`。
+- `Idevance/congition/main@3cb4b9b8e1b4e1256381e0c822c5cb244d1447f5` 是 clean rewrite skeleton；README 声明服务代码、schema、API 尚未建立。
+- 当前不能证明生产关系方向或 endpoint multiplicity 已可读取；旧 ProjC 历史基线不能自动作为新服务契约。
+- 详细证据见 [Source Contract Reconciliation Report](../报告/DEV-TASK-123-Domain-Object-Explorer-源契约核验报告-2026-12-23.md)。
+
+## 9. Authorization boundary
+
+Authorized:
+- Read-only GitHub inspection of relevant repositories, branches, PRs, docs and model contracts.
+- Create/update design, task and review-preparation documentation in `Idevance/dev-ai-om`.
+- Prepare independent review request and Owner decision summary.
+
+Not authorized:
+- Any frontend/backend source code, test, schema, migration, API or deployment changes.
+- Any ProjC/PC/KB authoritative content mutation.
+- PR #13 merge, ready-for-review transition, branch changes or Workspace integration.
+- CUT creation, confirmation, dispatch or consumption.
+- Production/shared database operations.
+- Creating/activating a subsequent implementation Task.
+
+## 10. Execution log
+
+- 2026-12-23: Created under Owner “请推进” for bounded product design, read-only contract reconciliation and independent review preparation.
+- 2026-12-23: D1 candidate V0.1 prepared.
+- 2026-12-23: D2 source reconciliation completed. The unified Goal-chat object set conflicts with the existing Subject-scoped active-only list endpoint; relation fields, direction, multiplicity and cross-Subject activation summary lack current production contract evidence. See the linked source reconciliation report. Service-contract revision and implementation remain unauthorized.
+- 2026-12-23: D4 independent review request prepared: [DEV-REVIEW-079](../评审/DEV-REVIEW-079-Domain-Object-Explorer交互与布局设计独立评审请求-2026-12-23.md), pinned to design blob `de45e6b8b84155b529d6fba8c0eedb3f0041d240`. Independent review result pending.
+
+- 2026-12-23: Author-side design review completed (NOT INDEPENDENT): no redesign-level defect identified; recorded P1-01 unified Goal-chat membership source and P1-02 ProjC relation contract as implementation prerequisites, and clarified P2-01 availability layers, P2-02 deterministic layout tie-break/collision fallback, and P2-03 Explorer-instance session lifetime. Details are in design §10.2 and the author self-check report. Independent DEV-REVIEW-079 remains pending; Owner design acceptance and implementation authorization remain pending.
+
+## 11. Closure
+
+Close only after D1–D4 are delivered, independent review disposition is recorded, and Owner design acceptance is explicit. Implementation requires a separate Owner-authorized task.
