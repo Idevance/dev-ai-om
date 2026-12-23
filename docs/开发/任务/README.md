@@ -311,3 +311,12 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-121 — Cognition Explorer V1 实现](DEV-TASK-121-Cognition-Explorer-V1实现.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **Blocked / Authorized — read-only readiness audit and central documentation only; implementation Not Authorized** | [Readiness audit](../../../result/DEV-TASK-121/READINESS-BASELINE-AUDIT-2026-12-22.md): congition contains only cognition-fs; KB/PC/ProjC service read APIs absent; PC service design remains DRAFT; provider contracts and aggregation/auth decisions must close before implementation |
+
+
+## Cognition Explorer V1 — provider read-contract design (2026-12-23)
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-122 — KB / PC / ProjC V1 服务读取契约设计](DEV-TASK-122-KB-PC-ProjC-V1-服务读取契约设计.md) | DISCOVERY + SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **In Progress · Authorized (bounded read-only source inspection and central design documentation only)** | Three independent provider contracts; PC is gated by DEV-TASK-067 review/Owner decision; ProjC O-01/O-02/O-07/O-09 implications must be resolved or explicitly deferred; no implementation/wire freeze |
+
+DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It does not authorize changes to cognition service repositories or canonical KB/PC/ProjC content.
