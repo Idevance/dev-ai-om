@@ -11,16 +11,16 @@
 | Finding | 级别 | 处置决定 | 文档落点 | 状态 |
 |---|---|---|---|---|
 | F-01 跨 Subject 摘要不可用时的复合状态 | P2 | 接受发现。当前 Subject Inactive 保持已知，不得被误写为 Unknown；跨 Subject 单独标记 Unknown；不使用依赖完整摘要的其他 Subject Active / All Inactive 分类或布局权重 | 设计 §2.3、§4.1、§10.4 | 已修订 |
-| F-02 canonical authority / identity 枚举不一致 | P2 | 接受发现并登记。明确区分领域权威归属与 canonical ref authority 前缀；不在本轮擅自选定 `projc/` 或 `delivery/`。由 P1-01 统一 authority 分解、大小写、tenant/scope 与 canonical 去重，并同步 VM 契约、DEV-TASK-119 | 设计 §2.1、§10、§10.4 | 已登记，契约层未解决 |
+| F-02 canonical authority / identity 枚举不一致 | P2 | 接受发现并修订消费者边界：Explorer 固定 `PROJC` / `projc/...`；DEV-TASK-119 的通用 `delivery/...` 不属于 Explorer membership；View Model、Domain Context、P1-01 与 Explorer 设计已同步。跨 Project objectId 唯一性不作假设，留由 ProjC 提供方证明（P1-01 M-08） | P1-01 §3.3/§5/§9；View Model §3.1；Domain Context §2.1；Explorer §2.1/§10.4 | 消费者侧边界已修订；提供方唯一性证明仍未解决 |
 | F-03 PR #13 head 过期 | P3 | 接受发现，按实时 PR 数据刷新引用 | 设计 §10.1；源契约核验报告 §1/§5 | 已修订为 `3f87415c4b9a4b509778507842c9191bde64750a` |
 | F-04 multiplicity 语义基准不精确 | P3 | 接受发现，明确端点 X 的基数针对对端单个对象实例 | 设计 §3.2 | 已修订 |
 | F-05 Pending 意图来源未定义 | P3 | 接受发现。V0.1 Explorer 不提供 Activate/Deactivate 入口；Pending 只反映 Goal-chat 其他授权入口发起并由服务回报的外部在途操作 | 设计 §6 | 已修订 |
 
 ## 2. 不在本轮解决的事项
 
-1. P1-01 membership 契约仍为 DRAFT；canonical ref 规范、authority 枚举、tenant/scope 与跨 Project 去重必须在该契约中完成统一，并同步相关上位文档。
+1. P1-01 membership 契约仍为 DRAFT；canonical identity namespace 已对齐为 `PROJC` / `projc/...`，但 ProjC objectId 的唯一性作用域及跨 Project 去重仍待提供方证明（M-08）。
 2. P1-02 ProjC 关系逻辑契约仍为 DRAFT，待 DEV-REVIEW-080 与 Owner 决策。
-3. F-02 的设计层风险登记已完成，但不得把它标记为契约层关闭。
+3. F-02 的消费者侧 authority 边界已修订并跨文档同步；跨 Project identity uniqueness 仍是未决提供方约束，不得宣称全部身份问题已关闭。
 4. Owner 对本次设计修订的确认尚未发生。
 
 ## 3. 授权边界
@@ -37,3 +37,11 @@
 - 设计更新 commit：`5bb9a0dde8fbf2a9ea1534bca7e0bc506ff8c789`，新 blob：`159d9eaee1dfaedf0b86357d7a45fdfe4e2ecb0b`
 - 源契约核验报告更新 commit：`5ab740e6a8520b1c8435dbab7cb8c69a916df33f`，新 blob：`48e5886ab9253912a9a323021a15a169fb069ed3`
 - DEV-TASK-123 更新 commit：`b4b3117838a0138084eed212ad395236758322a0`
+
+## 5. F-02 后续修订证据（2026-12-23）
+
+- P1-01 新 blob：`31c3cb73978a5518adbafc36865b9288584ddc51`（DEV-REVIEW-080 已重新钉定目标）。
+- View Model blob：`9524af68bf1d0c6a4639e40e43a3b929e00723c2`。
+- Domain Context blob：`dd0e5d1323d6b763a167e659eb98c9eac949e598`。
+- Explorer design blob：`e8829534eafcd2ca619ccae3419d949bc54b91bb`。
+- 结论：Explorer 与通用 Domain Context 的引用命名空间已分离；ProJc 全局 ID 唯一性未假定，仍待 ProjC 提供方证明。DEV-REVIEW-080 非作者独立评审与 Owner 接受仍未完成。
