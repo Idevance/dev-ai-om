@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-131`
 - Type: **Independent design review（独立设计评审）**
-- Status: **评审请求已发出；待独立代理执行；本文档不是评审结论**
+- Status: **独立评审已执行完毕（2026-12-24）：结论 CHANGES REQUIRED（F-1/F-2 两项 MAJOR + F-3…F-8 六项 MINOR，无 BLOCKER）；本文档不是评审结论，结论见报告**
 - Parent Task: [DEV-TASK-131 — ProjC V1 服务领域与持久化设计](../任务/DEV-TASK-131-ProjC-V1-服务领域与持久化设计.md)
 - 评审目标：[ProjC V1 服务设计候选 2026-12-24](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)，`Idevance/dev-ai-om/main` 提交 `b9c8ce40`，blob `47c03fbc377abcaf5049bc00f506b7079d1d379b`
 - 起草基线：`Idevance/dev-ai-om` main 开工 HEAD `4005ed29`（候选稿内 §16 已披露全部输入 blob）；`Idevance/congition/main@42772cc471252e6cc014d64a4e5d57e3f518a044`（只读参照）
@@ -97,4 +97,9 @@
 
 ## 6. 评审执行记录
 
-（待独立评审代理执行后回填：报告位置、结论、发现清单、独立性声明。）
+- 2026-12-24：独立评审代理（全新会话，与设计作者无会话连续性，报告头部自述独立性）执行完毕。
+- 结论：**CHANGES REQUIRED**（无 BLOCKER；2 MAJOR + 6 MINOR）。
+- 发现清单：F-1（MAJOR）§2/§5.1/§10 Writer 并发/惰性模型未披露基线 §16「V1 运行模型说明（2026-12-18）」Owner 注记，须披露并由 Owner 裁决；F-2（MAJOR）§5.4/§5.5 P-6 落点改动（每锚点→单仓每 Project 版本序列）的 CAS「当前 Project head」判定语义未定义；F-3…F-8（MINOR）§12-O8 笔误→O7、I-04 未显式承接、§4.3 spec_version 图示矛盾、冲突/L3 冻结未入 §12 台账、O-14 漏 DEV-TASK-122 DRAFT 前提、PCJ-R-05/06 映射漏 R-03/R-11。
+- 核对通过项：CUT 绑定七项与 IVP-AI-PM-PC-CUT-001 0.1.1 逐项一致；R-01…R-11 挂接 11 项有据；D-1…D-10 抽查 8 项真实无漂移；O-1…O-14 闭合率 13/14；congition 基线重钉披露经本地 git log 实测准确。
+- 报告：[DEV-REVIEW-131-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-131/DEV-REVIEW-131-独立评审结果-2026-12-24.md)（blob `5a71ffc2`；归档提交 `9d89d344`）。
+- 后续：修复轮（F-1 需 Owner 对 Writer 模型裁决后落稿）→ 定向复核 → Owner 批准。
