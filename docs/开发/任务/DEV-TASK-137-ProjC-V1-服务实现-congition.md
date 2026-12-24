@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-137`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现已交付 `2966af4` @ `feat/projc-service-task-137` + PROJC-CUT 草案 Draft 0.1.0 `8b6f1926`；双平台 92/92 全绿；待独立评审 + Owner 验收；未合并 main）
+- Status: **In Review**（实现 `2966af4` + 修复轮 `71f60b8`；DEV-REVIEW-141 评审 ACCEPT WITH CHANGES → 修复轮 → **定向复核通过**（6/6 CLOSED，blob `e113eeb1` @ `45df2821`），**达 Owner 验收质量**；待 Owner 验收 + 三项待裁：DV 裁决含 DV-9 / PROJC-CUT Draft 0.1.0 批准 / ProjC 锚仓库创建时点）
 - Authorization: **Authorized（实现，congition 仓内 + dev-ai-om 协议草案）**——依据 = ProjC V1 服务设计候选已批准（blob `e3f41c3d`）+ Owner 批准；CUT 消费实现有**硬前置**（见 §2.2 域 3）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -85,6 +85,7 @@
 
 - 2026-12-24: Created as **Ready**（Owner 批准 131 设计后立项；派发提示词交 Owner）。Actor：控制会话。
 - 2026-12-24: **CI 证据缺口登记（控制会话）**——工作流 roomkit-fs-unix.yml 仅 main/roomkit 分支触发，分支 push 无 run（136 先例一致）：**MSRV 1.94.0 门为合并时验证项**。合并流程（评审通过 + Owner 验收后）：手动 squash → push main 触发 CI → 核验 workspace 全测（cognition-fs+pc-catalog+pc-service+projc-service）+ fmt + clippy -D warnings @ 1.94.0 全绿方为合并完成；失败即为合并阻塞项回修复轮。本地双平台 92/0（1.100.1）为主评审证据。另：本地未推四笔（含 135 线 TBD-S1/OPS-001 草案 e555afa7 与本任务回填）已由控制会话 rebase 合流入主线（原 312e541b→e555afa7 等，内容不变）。Actor：控制会话。
+- 2026-12-24: DEV-REVIEW-141 定向复核**通过**（6/6 CLOSED，无 PARTIAL/新增发现；修复轮 `71f60b8` 仅触 crates/projc-service 七文件、上游 crate delta 0 行、独立 worktree 复跑 workspace 全绿 +1/+1 对账成立、fmt/clippy 通过）。**达 Owner 验收质量**——待 Owner 验收 + 三项待裁（DV-1…DV-9 裁决 / PROJC-CUT Draft 0.1.0 blob `8b6f1926` 批准 / ProjC 锚仓库创建时点）。报告 blob `e113eeb1` @ `45df2821`。Actor：原评审代理（定向复核）；记录：控制会话。
 - 2026-12-24: DEV-REVIEW-141 独立评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 1 MAJOR / 4 MINOR）：F-1（MAJOR）DEV-REVIEW-139 F-1 同款 172.16/12 缺陷经 DV-5 判例复制带入 projc-service（d15_4.rs:109）——pc-service 源头由 136 线协同修复；F-2 manifest 表示偏差须补 DV-9、F-3 authority 接缝空 tenant 须登记边界、F-4 崩溃孤儿文件恢复未定义、F-5 披露/工程小项。**硬前置门通过**（分支零 CUT 消费代码，门保持关闭）；DV-1…DV-8 表态（DV-5 方法恰当执行须改→F-1；其余恰当/知悉）；PROJC-CUT 草案达评审基线；Windows workspace 复跑 92/0。**尚未达验收**：修复轮 + 定向复核后提请。修复轮代理已由控制会话按 2026-12-24 授权直接启动。报告 blob `2968dc61` @ `c4315f15`。Actor：独立评审代理；记录：控制会话。
 
 ## 12. Completion / closure
