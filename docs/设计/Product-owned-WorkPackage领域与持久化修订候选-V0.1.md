@@ -182,3 +182,37 @@ Audited `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
 - `apps/pm-api/src/task_products.rs` blob `31f8a5dba9ee795b29ed3c631ea685fe5cf38328`: Task Product links are Task-scoped API resources and access is first checked against the Task's Project.
 
 **New compatibility issue:** one Task may serve multiple Products, while the existing WorkPackage domain rule defaults to one Primary WorkPackage per Task. A Product-owned WorkPackage design must state whether a shared Task's Primary WorkPackage is unique across all Products or whether a separately typed shared execution link is needed. Product-specific Task acceptance and WorkPackage outcome evaluation are separate concepts and must not be conflated.
+
+
+## 12. Approved-plan and document-adapter reconciliation (2026-12-24)
+
+The existing approved and proposed design layers do not yet implement the Product-owned scope:
+
+- DEV-PLAN-002 V1.1 remains the Owner-approved Project-scoped persistence baseline. It must be amended through a new version; historical V1.1 and DEV-TASK-075 records remain accurate.
+- DEV-PLAN-006 V0.2 approves the 14→18-table evidence/evaluation extension, not a change from Project ownership to Product ownership.
+- DEV-PLAN-003 V0.3 is a proposed technical integration package, not executable DDL or authority to change aggregate ownership.
+- The current WorkPackage Git projection is Project-context keyed. Migration 0069 only extends `ai.project_document.doc_type` to accept `work-package` and the knowledge-write command allowlist to accept `bind_work_package_projection`; it does not establish Product-level document ownership.
+
+### Candidate compatibility constraints
+
+1. Preserve Product–Project as N:M. A WorkPackage may include Tasks only from Projects with an effective association to its owning Product, unless an explicit, separately authorized exception is designed.
+2. Keep Task's `project_id` unchanged. Cross-Project WorkPackage membership must use a relation whose integrity checks both the WorkPackage Product and the Task Project's effective Product association.
+3. Do not conflate three independent relations: Product–Project association, Task–Product business-beneficiary (`task_product`), and WorkPackage–Task Primary assignment.
+4. Keep the current one-Primary-WorkPackage-per-delivery-Task invariant as the compatibility default until a deliberate Owner decision changes it. A Task serving multiple Products may therefore have Product links beyond the Product that owns its Primary WorkPackage; whether other Products need a typed non-primary execution/contribution link remains open.
+5. Requirement and Milestone are currently Project-scoped in the shipped schema. Product ownership of WorkPackage does not automatically make those aggregates Product-owned. Cross-Project realization/contribution needs explicit target identity, scope, authorization and revision pinning; do not use a loose UUID or infer owner Product from Project.
+6. Evidence remains immutable and source-provenance-bound. Product membership alone must not grant access to another Project's KB/PC/ProjC or other evidence source.
+7. Product document projection requires a stable Product-scoped key/path and concurrency boundary while retaining old Project-scoped document references for history. Migration 0069 is not a substitute for this design.
+8. Product–Project withdrawal must not cascade-delete Tasks, WorkPackages, evidence or history. The candidate direction is to retain historical links and block/flag new execution or require a controlled re-home; exact state transitions remain for review.
+9. Legacy Project-owned WorkPackages must not be assigned to a Product merely because their Project is linked to one. Where the Project has multiple Product links, mapping is ambiguous and requires explicit human confirmation. Even a single currently linked Product is not sufficient proof of historical ownership unless effective-time evidence supports it.
+
+### Remaining decisions before V0.2
+
+- Shared Task semantics across Products while preserving the Primary assignment invariant.
+- Product Task read-set reconciliation across `task_product`, Primary WorkPackage membership and explicitly classified legacy/admin Tasks.
+- Requirement and Milestone ownership/reference model.
+- Cross-Project evidence authorization and provenance contract.
+- Product document adapter/path and migration behavior.
+- Legacy mapping cohorts, temporal Product–Project history, controlled re-home and rollback.
+- Exact current ai-pm HEAD re-audit and test/route coverage.
+
+This section records compatibility constraints and candidate directions only. It does not freeze the unresolved choices or authorize implementation.
