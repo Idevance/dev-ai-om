@@ -224,3 +224,37 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - m-01: accepted_by must be derived from or equal the authenticated human actor at the application boundary.
 - Formal human Product Member-only acceptance is now explicit. Task/Product lock protocol improved, but no inherited condition is closed by assertion.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.6 is not Owner-accepted. Next candidate is V0.7 documentation remediation; implementation remains unauthorized.
+
+
+## 11. V0.7 targeted independent review — requested 2026-12-24
+
+### 11.1 Candidate and review boundary
+
+- Candidate: [Product-owned WorkPackage V0.7](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.7.md), dev-ai-om/main commit `f1285b03a2d18b67df931d059b838a5cc41495f2`.
+- V0.6 independent review verdict NEEDS REVISION applies to V0.6 only; it must not be carried forward or pre-judged for V0.7.
+- Review mode: independent, read-only review of domain consistency, physical child-record persistence, route/application coverage, authorization, actor identity, binding history and migration compatibility.
+- Reviewer MUST freshly recheck ai-pm default-branch HEAD and inspect exact current route definitions, migrations, application methods, internal entry points and tests. Prior V0.6 pins are orientation only, not proof of complete coverage.
+
+### 11.2 Mandatory V0.7 review questions
+
+1. Does §17 provide a coherent unbound persistence target for Task revisions, criteria, beneficiary relations, Product Acceptance, revision pointers, evidence and execution-only Run/claim records? Verify every physical table, NOT NULL, FK, unique index, tenant anchor and consumer.
+2. Are the logical identity and nullable Project-provenance rules compatible with existing schema and history? Identify any missing child table or hidden Project dependency.
+3. Does binding preserve historical provenance without filling old NULL Project fields, re-keying acceptance, inventing human actors or creating retroactive Run records?
+4. Does the Task revision / acceptance rule correctly prevent stale acceptance from satisfying completion after the Task contract changes? Verify against current revision and acceptance behavior; return ambiguity to Owner if it changes policy.
+5. Does §18 cover every existing Task HTTP route and alias, REST adapter, MCP tool, command path, intake/import, scheduler, Run claim/retry/dispatch, internal service, projection and administrative path? Add exact method/path/tool identifiers and source evidence.
+6. Can all routes resolve Task Owner before requiring Project visibility while preserving tenant isolation, fail-closed behavior, non-disclosing 404 and separate Project artifact authorization?
+7. Does formal Product Acceptance derive and persist the authenticated human principal, reject caller-supplied identity mismatch, preserve workflow `source`, and enforce Product membership for Owner and beneficiary Products?
+8. Prove direct Task PATCH and all status mutation paths cannot bypass the shared Completed gate, revision checks, audit/activity and registry behavior.
+9. Revalidate the Task/Product lock protocol against beneficiary add/withdraw, acceptance, completion, Run claim, Product lifecycle, Product–Project withdrawal/binding, WorkPackage Primary assignment and Git projection.
+10. Explicitly disposition V0.6 M-01, M-02 and m-01. Keep C-1…C-5 and evidence contract drift open unless independently evidenced as closed.
+11. Return any new Owner business decision explicitly. Do not decide on the Owner's behalf.
+
+### 11.3 Required output
+
+- Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT.
+- Findings classified Critical / Major / Minor / Observation, with exact repository, commit, file path, line/schema and test evidence.
+- Exact ai-pm HEAD and candidate blob/commit.
+- Route inventory and physical child-table inventory, including omissions and unverified paths.
+- Explicit V0.6 finding disposition and C-1…C-5/evidence-drift status.
+- State whether V0.7 is technically coherent for Owner Acceptance; do not treat review PASS as Owner Acceptance.
+- No implementation repository writes, SQL/DDL/migration/backfill/API/test changes, merge, release or deployment.
