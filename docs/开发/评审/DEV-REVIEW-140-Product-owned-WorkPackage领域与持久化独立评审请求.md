@@ -269,3 +269,20 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - V0.6 M-01 and M-02 remain OPEN; application acceptance actor identity m-01 remains OPEN. V0.7 review found unconfirmed Task-revision freshness policy and Product-native legacy cutover semantics requiring explicit disposition.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.7 is not eligible for Owner Acceptance.
 - Next step: V0.8 documentation remediation only. No ai-pm implementation, schema, migration, API, tests, merge, release or deployment were authorized.
+
+
+## 13. V0.8 targeted independent review — requested 2026-12-24
+
+- Candidate: [Product-owned WorkPackage V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md), documentation commit `32ab3604a885c80fadd1283adc18b8d7d8532a73`.
+- V0.7 verdict NEEDS REVISION applies to V0.7 only; V0.8 requires a fresh independent review.
+- Review scope: verify V0.8's physical Task persistence inventory, exact verified route/method/handler matrix, explicit unenumerated surfaces, acceptance actor identity contract, legacy compatibility matrix and unresolved Owner decision O-01.
+- Mandatory checks:
+  1. Recheck current ai-pm HEAD and every physical table named in V0.8 against migrations/schema; confirm NOT NULL, FK, tenant anchors, indexes, triggers/RLS and all Task-reference tables. Identify omissions rather than assuming the minimum inventory is exhaustive.
+  2. Verify each method/path/handler in §4 against route registration at exact HEAD; enumerate remaining aliases, TaskPlan/Run routes and nested resources. Do not promote unverified routes to verified facts.
+  3. Search every Task status write, creation, revision, acceptance, beneficiary, audit/activity/registry writer and all REST/MCP/intake/scheduler/event/admin callers.
+  4. Verify actor identity is derived from authenticated human principal at the application boundary; identify whether current code still permits accepted_by mismatch.
+  5. Verify compatibility matrix preserves all historical Task, beneficiary, acceptance, revision, Run and WP identities without guessed Owner or fabricated provenance.
+  6. Do not decide O-01. Confirm both options are accurately stated and the implementation gate blocks any new freshness rule pending Owner decision.
+  7. Keep C-1…C-5 and evidence contract drift OPEN unless exact independent evidence proves closure.
+- Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; finding severity counts; exact HEAD and candidate blob; physical table and route inventory; disposition of V0.7 findings; explicit Owner decision dependency.
+- Read-only review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
