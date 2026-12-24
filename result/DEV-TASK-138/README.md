@@ -1,0 +1,25 @@
+# result/DEV-TASK-138 — Runner Harness 盘点/检测与安装引导设计（归档骨架）
+
+- Task: [DEV-TASK-138](../../docs/开发/任务/DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)
+- 状态：**评审归档进行中**（本 README 为骨架；评审报告与闭环材料随独立评审/Owner 验收追加）
+
+## 已交付（2026-12-24，设计执行代理）
+
+| 交付物 | 路径 | 提交 / blob |
+|---|---|---|
+| 设计候选 V0.1（七域 + 执行边界修订提案 R-138-1…3 + OC-138-1…5 + 开放 O-138-1…8；七工具 web 实查取证表） | [docs/认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md](../../docs/认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md) | `049d1257` / blob `7175dca0bfcc4b4b773441ac0c522026fb4a8691` |
+| 协议增量提案草案 IVP-SEM-RUNNER-INSTALL-001 0.2.0（新增 harness_guidance/harness_discovery kind + discovery 端点 + reason_code ×5；0.1.0 已批准语义零改动） | [protocol/IVP-SEM-RUNNER-INSTALL-001-0.2.0-增量提案-草案-2026-12-24.md](../../protocol/IVP-SEM-RUNNER-INSTALL-001-0.2.0-增量提案-草案-2026-12-24.md) | `049d1257` / blob `dba6f748c029bd676b4fcc00a0f757b649b2eb7d` |
+| 独立评审请求 | [docs/开发/评审/DEV-REVIEW-138-Runner-Harness盘点与安装引导设计-评审-请求-2026-12-24.md](../../docs/开发/评审/DEV-REVIEW-138-Runner-Harness盘点与安装引导设计-评审-请求-2026-12-24.md) | 随任务回填提交（见 git log） |
+
+## 起草基线（钉住）
+
+- `Idevance/dev-ai-om` main 开工 HEAD：`df9f5fc5b18fa748b68634eb6a4b731791a6f3d9`（2026-12-24 14:45，fetch 后与 origin/main 一致）
+- 基线 blob 清单（全部于该 HEAD 实读）：设计候选 §1.1 表；关键项——133 已批准候选 `cc3818ff`、INSTALL-001 0.1.0 `f5ec0dba`、执行边界 `f39b0716`、TB 登记册 `fc7bd592`、DATA-001 `69cc356a`、OPS-001 `23261f0c`、DEV-决策-015 `8122b405`、138 契约 `01c62a46`
+- 七工具 web 实查时点：2026-12-24 14:45–15:30 GMT+8（URL/版本清单见设计候选 §1.2）
+
+## 待追加（评审/验收阶段）
+
+- [ ] `DEV-REVIEW-138-独立评审结果-2026-12-24.md`（独立评审代理产出；结论分级 + 停止条件判定）
+- [ ] 修复轮（如有 BLOCKER/MAJOR）+ 定向复核记录
+- [ ] Owner 批准记录（含 OC-138-1…5 边界裁定与 O-138-1…8 处置）
+- [ ] DEV-TASK-135 契约修订与解除暂停登记（依赖本任务 Owner 批准）
