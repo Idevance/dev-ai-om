@@ -34,9 +34,9 @@ Frame 22 已出现三个独立动作：「引用到当前讨论」「保留到�
 
 Frame 16 加载按钮现在是 Button 主组件 `13:32659` 的实例，实例文本为「刷新中…」。
 
-### 2.6 F-06 — PARTIAL（视口结构通过，滚动/展开交互未通过）
+### 2.6 F-06 — PARTIAL（展开/收起原型已连通；滚动播放验证待完成）
 
-Frame 24 的两个内容视口 `461:3678`（折叠态）与 `461:3679`（展开态）均设置 `clipsContent=true`。本轮后续整改已将二者的 `overflowDirection` 设置为 `VERTICAL`，回读确认配置生效。**但展开/收起控件尚未形成状态切换交互，也未通过真实原型播放验证内容滚动手感**。因此滚动容器配置通过，完整 F-06 仍为 PARTIAL。
+Frame 24 现拆分为两个明确原型状态：`456:4228`（24a 折叠态）与 `464:3731`（24b 展开态）。折叠态显示摘要、展开入口和 `461:3678`；展开态显示完整认知卡、收起入口和 `464:3780`。两视口均回读为 `clipsContent=true`、`overflowDirection=VERTICAL`。已验证 `456:4276` 的 `ON_CLICK → NAVIGATE_TO 464:3731`，以及 `464:3772` 的 `ON_CLICK → NAVIGATE_TO 456:4228`，形成双向状态切换。**仍未在 Figma 原型播放中实测滚动操作与长内容溢出体验**，因此完整 F-06 暂保持 PARTIAL（交互连线已完成，滚动行为的实际播放验收待完成）。
 
 ## 3. D5 原型串联复核
 
@@ -60,7 +60,7 @@ Frame 24 的两个内容视口 `461:3678`（折叠态）与 `461:3679`（展开�
 | F-03 | PASS | 刷新比较能力明确标注尚未接入 |
 | F-04 | PASS | 三动作独立呈现，并有原型变量反馈 |
 | F-05 | PASS | 使用 Button 主组件实例 |
-| F-06 | PARTIAL | 两个视口已设 `VERTICAL` overflow；展开/收起状态切换未完成 |
+| F-06 | PARTIAL | 展开/收起双向原型连接已完成；`VERTICAL` overflow 已配置，实际滚动播放验收待完成 |
 | F-07 / D6 | OPEN | Goal Header 返回 Root 仍未解决；本轮未改动 |
 | D5 | PARTIAL | 明确链路已补齐一部分；01/13/15/16/23 等流程仍有缺口或语义待裁定 |
 
@@ -70,7 +70,7 @@ Frame 24 的两个内容视口 `461:3678`（折叠态）与 `461:3679`（展开�
 
 剩余工作：
 1. 继续补齐 §8.3 的明确旅程：确认 01→12 与 13→Workspace 的触发点；由 Owner/交互规范裁定 Frame 15 的 Fork 边界入口/出口；明确 Frame 16/18/19 的刷新与列表关系及 Frame 23 重试状态表达。
-2. Frame 24 增加真正可验证的展开/收起状态切换，并通过原型播放检查两个 `VERTICAL` overflow 视口的滚动行为。
+2. 在 Figma 原型播放中实测 Frame 24 两个 `VERTICAL` overflow 视口的滚动行为与内容可达性；展开/收起双向状态切换已完成。
 3. D6 Goal Header 返回 Root 由 Owner 决定是否补可见 affordance 与导航。
 4. 完成后再次读取 Interactivity API 数据、回读几何并做截图复核。
 5. 组织意义上的独立设计评审人签署，以及 Owner 验收。
@@ -84,3 +84,13 @@ Figma 静态画板、页面跳转与原型内模拟成功均不构成 IA/HCI 后
 - 保留既有 Child created 两个分支（暂不切换/现在切换）、完整工作认知展开入口，以及旧 Output demo 详情入口，没有覆盖原有交互。
 - Frame 24 的 `461:3678` 与 `461:3679` 均回读为 `clipsContent=true`、`overflowDirection=VERTICAL`。
 - F-06 仍 PARTIAL；D5 从 FAIL/NOT WIRED 更新为 PARTIAL；D6 仍 OPEN。未将模拟交互解释为后端能力，也未将未定义分支擅自连线。
+
+
+## 7. Frame 24 展开/收起补充整改（2026-12-24）
+
+- 新增原型状态伴随画板 `464:3731`（24b 展开态）；原 `456:4228` 改名为 24a 折叠态，原始 node ID 保留。
+- 24a 隐藏完整认知卡/收起控件/展开态视口，仅显示摘要与展开入口；24b 隐藏摘要/展开入口，仅显示完整认知卡与收起入口。
+- 双向连接已回读：`456:4276`（展开）`ON_CLICK → NAVIGATE_TO 464:3731`；`464:3772`（收起）`ON_CLICK → NAVIGATE_TO 456:4228`。
+- 两个实际可见视口均配置 `clipsContent=true` 与 `overflowDirection=VERTICAL`。
+- Figma version：`2436371120865735836`，标题 `Goal-chat Frame 24 expand/collapse prototype states`。
+- F-06 更新为 PARTIAL：展开/收起原型连线完成；滚动行为仍需在 Figma 原型播放中实际操作验收。D5 其余流程缺口、D6 Owner 裁定、独立设计评审要求均未关闭。
