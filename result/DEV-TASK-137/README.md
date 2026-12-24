@@ -24,7 +24,7 @@
 |---|---|---|---|
 | Windows（rustc 1.100.1） | `cargo test -p projc-service` | **92 passed / 0 failed**（单元 85 + e2e 7 + doc-test 0） | `cargo fmt -p projc-service --check` 通过；`cargo clippy -p projc-service --all-targets` 零告警 |
 | Linux 容器 `10.1.1.182:8000/builder/rust:1.100.1-slim-musl-v4`，uid 1000 | `cargo test -p projc-service` | **85 + 7 passed / 0 failed** | `cargo clippy -p projc-service --all-targets -- -D warnings` 零告警；`cargo fmt -p projc-service --check` 通过 |
-| GitHub Actions | 待 push 后触发（分支未 push；136 先例为合并后 CI） | — | congition `.github/workflows/roomkit-fs-unix.yml` 覆盖 `cargo test --workspace` |
+| GitHub Actions | 分支已 push（`origin/feat/projc-service-task-137` @ `2966af4`）；workflow 仅在 main 与 `feat/roomkit-fs-v1-task-02-read-search` 触发，本分支不触发（136 先例同：合并 push main 后运行 `51534420824`） | 待合并 main 后产出 | 工作流 `.github/workflows/roomkit-fs-unix.yml` 覆盖 `cargo test --workspace` + fmt + clippy |
 
 Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_HOME=/tmp/cargo-home`；e2e 7 条在容器内 0.39s 全过（真实 git 行为跨平台一致）。
 
@@ -83,7 +83,7 @@ Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_
 
 - **CUT 消费代码**：Owner 批准 PROJC-CUT 前一律未写（硬前置门；本任务止于草案交付）。
 - 读取端点、O-14 挂接面刷新、ProjC 锚仓库远端创建、生产部署、ai-pm 侧消费端——全部按任务 Non-goals 未做。
-- GitHub Actions CI 链接：分支未 push，无 run；合并后由 CI 产出（同 136 先例）。
+- GitHub Actions CI 链接：分支已 push `origin/feat/projc-service-task-137`（`2966af4`），但工作流只在 main / roomkit 分支触发，本分支无 run；合并 push main 后产出（同 136 先例 run 51534420824）。
 
 ## 8. 独立评审材料索引
 
