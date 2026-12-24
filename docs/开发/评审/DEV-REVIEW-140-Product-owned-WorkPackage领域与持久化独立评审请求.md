@@ -182,3 +182,12 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - Explicit M-01…M-05 and m-01…m-04 disposition, plus C-1…C-5/evidence drift disposition.
 - State whether V0.5 is coherent for Owner Acceptance.
 - No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment.
+
+
+## 11. V0.5 review completed — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 4 Major / 2 Minor / 3 Observation).
+- Report: [DEV-REVIEW-140 report V0.4](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md).
+- Findings: M-01 unbound Task lifecycle/application remains Project-bound; M-02 formal Product Acceptance human Product Member-only authority not explicit; M-03 effective Product set consumer/locking contract incomplete; M-04 base Task owner/execution-context persistence target underspecified. Minor m-01 direct Task PATCH gate proof and m-02 historical `task_product` semantic conversion.
+- V0.5 is not eligible for Owner Acceptance. V0.6 remediation is required. C-1…C-5 and evidence contract drift remain open.
+- ai-pm source baseline remained `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; no implementation changes were made.
