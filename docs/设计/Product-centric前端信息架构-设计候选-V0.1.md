@@ -1,6 +1,7 @@
 # Product-centric 前端信息架构设计候选 V0.1
 
 - 日期：2026-12-24
+- 更新：2026-12-24 增补 §13 Owner 方向输入（全局可见性原则、两大参与方式）；状态不变
 - 状态：**DRAFT — SOURCE-AUDITED DESIGN CANDIDATE；待独立评审与 Owner 确认**
 - 任务：[DEV-TASK-139](../开发/任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - 治理 Issue：[dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
@@ -209,7 +210,7 @@ Project
 ## 9. Owner decisions still required
 
 1. **Product Task 的规范集合**：Owner 已确认 WorkPackage 属于 Product，且可跨 Project 组织 Tasks。仍需 DEV-TASK-140 审计后确定 Product Execution 的规范集合如何同时处理 Product-owned WorkPackages、WorkPackage primary Tasks、现有 `task_product` 显式关联和历史/administrative Tasks；不能把它们混为同一关系。
-2. **Product-wide aggregation**：是否接受为 Harness Inbox 和 Execution 建立 Product-scoped read model/API 的独立后续任务，而不是由前端逐 Project 拉取并合并？本候选推荐服务端聚合，以保证权限、分页和一致性。
+2. **Product-wide aggregation**：是否接受为 Harness Inbox 和 Execution 建立 Product-scoped read model/API 的独立后续任务，而不是由前端逐 Project 拉取并合并？本候选推荐服务端聚合，以保证权限、分页和一致性。Owner 方向输入（§13，2026-12-24）将全局聚合入口定位为两大核心参与方式的前提，进一步强化本推荐；本决策仍待正式确认。
 3. **Product 首页**：是否接受 Product Overview 作为默认首页，四区域作为主导航；现有 Members/Projects/Repositories/SSH Keys/Lifecycle 下沉为 Settings/管理入口？
 4. **Resources 初期范围**：是否先做 KB/PC/ProjC 的只读资源清单与状态，不在 Alpha 加入资源写入/治理操作？
 
@@ -248,5 +249,36 @@ Project
 - Product-wide queue/Run 聚合是否被误称为现有能力；
 - Goal-chat 与 CUT/Task 权威边界是否完整保留；
 - Resources 是否将 catalog、service、provider read API、运行时可用性错误等同；
-- Figma 范围是否只补充 Product-centric 页面，不修改现有 Goal-chat 画板。
+- Figma 范围是否只补充 Product-centric 页面，不修改现有 Goal-chat 画板；
+- Owner 方向输入（§13，2026-12-24）与候选结论的一致性：全局可见性是否被正确表达为现行授权模型的 UI 推论而非新增 ACL；两大参与方式是否对应一级区域；聚合能力是否如实登记为后端读契约缺口而非现有能力。
+
+## 13. Owner 方向输入（2026-12-24，会话记录）
+
+本节登记 Owner 于 2026-12-24 会话中给出的产品方向输入。状态：**方向输入，已登记；尚未形成独立正式决策记录（DEV-决策），不改变本候选 DRAFT 状态**。独立评审应对照本节检查候选结论（见 §12）；若 Owner 后续以正式决策确认本输入，应以 DEV-决策登记并被本节引用。
+
+### 13.1 输入要点（Owner，2026-12-24 会话）
+
+1. **用户不需要在前端区分 Project**：只要用户对 Project 拥有权限（直接授予，或经 Product 关联获得），相关内容就应出现在前端全局视图/聚合入口中，而不要求用户先进入某个 Project 上下文。
+2. **用户在本系统中最重要的两个参与方式**：
+   - **Goal-chat**——与 LLM 围绕 Product 目标的协作；
+   - **协助 Harness 处理 Task 中断**——即执行期 `interaction.required` 人工介入的响应。
+
+### 13.2 与现有权威基线的一致性核对（登记时核验）
+
+- 「权限驱动全局可见性」与已批准访问基线同向，不是新授权模型：[IV-ACCESS-001](../治理/决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)（dev-ai-om AGENTS.md §1.5）规定 Product membership + 有效关联 = 充分授权、禁止额外 Project ACL 检查；[Team 全域基线](Idevance-AI-知识-与-访问-基线-V1.md)进一步允许活跃 Team 成员跨所属 Product/Project 协作。第 13.1-1 条是现行授权模型在 UI 层的推论。
+- 「协助 Harness 处理中断」的写入链已实现且对全局入口零改造：Harness 经 `pm_report_interaction` 上报（[IVP-AI-PM-MCP-001](../../protocol/IVP-AI-PM-MCP-001.md) Draft，工具清单 B 组）；人类经 `POST /v1/pm/interactions/{interaction_id}/responses` 回复（ai-pm `apps/pm-api/src/pm_interactions.rs`，blob `0d4e7ac2b405b45e01f83997b822398db9bdf312`）——该端点仅做交互所属 Project 的可见性门 + 人类主体门，不要求调用方先处于任何 Project UI 上下文；介入链领域服务见 `crates/pm-application/src/interaction.rs`（blob `baec99495d5b52a94489a5103b3117cd6618b1bb`，与 DEV-TASK-027 审计钉值一致）。
+- 两个参与方式与本候选 §1 四区的前两区（Goal-chat、Harness Inbox）一一对应；区域次序与本输入一致。
+
+### 13.3 设计含义（强化候选结论，不改数据归属）
+
+1. **Project 维度降级**：Project 从「用户必须选择的容器」降级为聚合卡片上的筛选器与下钻链接（与 §7「不要求用户理解内部 ID」、§8 Product Execution 分组一致）。
+2. **聚合读面是唯一硬缺口**：全局 Inbox 需要新的可见性枚举与跨 Project 聚合读端点——现读面全部按 Project 收口（`GET /v1/pm/projects/{project_id}/waiting`、`/v1/pm/projects/{project_id}/delivery` 等，blob 见 §10 backend 组）；回复动作走既有 REST，无需改造。这强化 §9 决策 2（服务端聚合）的必要性。
+3. **聚合队列范围谓词需在后续读契约设计中明确**：直接 Project 授权 ∪ IV-ACCESS-001 Product 关联 ∪ Team 全域基线的并集口径，不得引入额外 Project ACL 门。
+4. **deadline 显性化**：人工介入默认 120s 超时（`AI_PM_HUMAN_INTERVENTION_TIMEOUT_SECS`，持久化后不重算、不顺延；超时 sweep 位于 ai-pm worker，`apps/ai-pm-worker/src/main.rs` blob `fc679dd80336b28590115113f4d51bd91df02c7b`）。全局入口的产品价值取决于用户能否在窗口期内看到介入：deadline 与超时/重试状态必须是 Harness Inbox 卡片的一级元素（并入 §8 第 3 项 Figma 约束）。
+
+### 13.4 边界
+
+- 本节不改变本候选 DRAFT 状态，不授权任何前端/后端实现、API 冻结或协议变更。
+- 数据归属边界不变（§5.1）：执行事实（Run/Interaction/交付评审）仍属 Project；WorkPackage 交付责任属 Product。
+- 本节引用 blob 钉自 ai-pm 本地检出 HEAD `7aa72993`（2026-12-24；`interaction.rs` blob 与 DEV-TASK-027 审计钉值一致）。
 
