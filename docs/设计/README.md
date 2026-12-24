@@ -5,6 +5,7 @@
 ## 当前设计
 
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.8](Product-owned-WorkPackage领域与持久化修订候选-V0.8.md) — **DRAFT / NOT OWNER-ACCEPTED**；已补充物理 Task 子表最小清单、已核实的 method/path/handler 授权矩阵、未枚举调用面、应用层验收人身份约束与历史兼容矩阵。O-01（验收是否随 Task Revision 变更失效）明确交还 Owner 裁决；C-1…C-5 与 evidence contract drift 仍开放，待 V0.8 独立评审。
+- [Product-centric 前端信息架构设计候选 V0.2](Product-centric前端信息架构-设计候选-V0.2.md) — **DRAFT — V0.1 评审条件整改版；待 Owner 确认**（DEV-TASK-139）；V0.1 独立评审 [DEV-REVIEW-144](../开发/评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)：PASS WITH CONDITIONS（0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE）；V0.2 完成 MINOR-1/2/3 条件整改（§11 DEV-TASK-140 实态引用、§6 Goal-chat OwnerScope 后端分支栈 provenance 披露、§13.2/§13.3-3 Team 全域基线 V1.2「目标架构、未实现」状态标注），按报告 §9 待定向复验；[V0.1](Product-centric前端信息架构-设计候选-V0.1.md) 保留为历史；§9 四项 Owner 开放决策待确认；不构成实现授权。
 
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
