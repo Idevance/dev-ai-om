@@ -134,3 +134,12 @@
 - m-01: enforce accepted_by == authenticated human actor at the application boundary.
 - V0.6 explicitly preserves human Product Member-only formal acceptance and improves participant locking, but C-1…C-5 and evidence contract drift remain open.
 - V0.6 is not Owner-accepted. Next candidate: V0.7 documentation remediation. No ai-pm implementation changes were made or authorized.
+
+
+## V0.7 remediation candidate — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.7](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.7.md), commit `f1285b03a2d18b67df931d059b838a5cc41495f2`.
+- V0.7 adds logical persistence contracts for unbound Task revisions, criteria, beneficiary links, Product Acceptance, revision pointers, evidence and execution-only records; it defines tenant-safe identity, nullable Project provenance and immutable binding history.
+- V0.7 adds the existing Task route-family migration and Owner-first authorization matrix, including detail, revisions, schedule, manual completion, PATCH, transition, Product links/acceptance, dependency, Run/dispatch, TaskPlan, repository/baseline, traceability and WorkPackage surfaces.
+- V0.6 verdict remains historical. V0.7 awaits targeted independent review. C-1…C-5 and evidence-contract drift remain OPEN.
+- No ai-pm implementation changes or Owner Acceptance; implementation remains unauthorized.
