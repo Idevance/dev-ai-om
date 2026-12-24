@@ -1,7 +1,7 @@
 # Product-owned WorkPackage 领域与持久化修订候选 V0.6
 
 - Date: 2026-12-24
-- Status: **DRAFT — TARGETED INDEPENDENT REVIEW REQUIRED; NOT OWNER-ACCEPTED**
+- Status: **DRAFT / NEEDS REVISION — INDEPENDENT REVIEW COMPLETED; NOT OWNER-ACCEPTED**
 - Supersedes: V0.5 as current candidate; V0.1–V0.5 remain historical artifacts.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Remediation: [V0.5 independent review report V0.4](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md), verdict NEEDS REVISION.
@@ -360,3 +360,15 @@ Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with Cr
 - V0.6 is a documentation candidate only.
 - No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment are authorized.
 - No Owner Acceptance is implied.
+
+
+## 16. V0.6 independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.6 independent review](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.6.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 3 Observation).
+- Major M-01: unbound Task essential child-record persistence remains underspecified. Existing `task_revision`, `task_product` and `task_product_acceptance` require Project provenance; the target does not define their unbound shape and constraints.
+- Major M-02: existing Task detail/revisions/schedule/update/beneficiary/acceptance routes still require Project visibility; V0.6 lacks route-by-route Owner-scope migration.
+- Minor m-01: acceptance application boundary must derive/verify `accepted_by` from the authenticated human actor.
+- Human Product Member-only formal acceptance is preserved at policy level. Effective Product resolver and Task/Product lock protocol improved, but C-3 remains open.
+- C-1…C-5 and evidence contract drift remain open. V0.6 is not eligible for Owner Acceptance.
+- ai-pm baseline rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation changes were made.
