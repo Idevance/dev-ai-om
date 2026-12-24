@@ -109,3 +109,20 @@ The following read-only source inspection was performed against `Idevance/ai-pm@
 The current evidence directly proves that the shipped DEV-TASK-075 implementation does **not** support one WorkPackage containing Tasks from multiple Projects. The limitation is enforced in both schema composite FKs and the REST/application path, not merely in UI grouping.
 
 Still pending: complete `task_product` and Product–Project association audit; exact DEV-PLAN-003/006 relation reconciliation; 0069 actual path/content; full route table and tests; requirement/milestone/evidence ownership analysis; data inventory/backfill and rollout design.
+
+
+### Product / Project / Task relation evidence (additional)
+
+| Source | Blob SHA | Verified fact |
+|---|---|---|
+| `migrations/0038_org_model_phase1.sql` | `2c02b885dcaa2437b038c453e1dc238985e31837` | `core.product_project_link` is a separate association table; no one-to-one ownership restriction is encoded. |
+| `migrations/0047_product_link_withdraw.sql` | `0307fc96b553151bdeb91098cd2f03927f988121` | Product–Project links use soft withdrawal and active-pair uniqueness. |
+| `docs/architecture/phase4/P4-02-product-project-relationship-design-v1.0.md` | `9bedbccf06f3233af29df5eda5218d057de8d0f9` | Frozen accepted cardinality is N:M: one Project may serve multiple Products; independent Projects are legal. |
+| `migrations/0044_run_start_gates.sql` | `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` | `delivery.task_product` is an explicit Task→Product business-beneficiary association with scope and withdrawal history; it is not WorkPackage ownership. |
+| `crates/pm-application/src/task_products.rs` | `53fd8e692b68f4ad82268a93c37f976ce55e1eed` | Service semantics explicitly describe which Products a Task serves; a Task may have multiple Product links; add/withdraw is independently audited. |
+| `apps/pm-api/src/task_products.rs` | `31f8a5dba9ee795b29ed3c631ea685fe5cf38328` | Task Product links are exposed via Task-scoped API; the API first resolves and authorizes the Task's Project. |
+
+Consequences:
+- Product–Project N:M is an existing accepted and implemented relationship; a Project may be associated with multiple Products.
+- `task_product` is a many-to-many business-beneficiary relation and currently participates in Product acceptance/run gating. It must not be dropped or reinterpreted as WorkPackage–Task.
+- A Task may serve multiple Products while the existing WorkPackage direction assigns at most one Primary WorkPackage per Task. The target model must explicitly decide how shared Tasks are represented (one Product-owned primary WorkPackage plus other Product links, or a reviewed shared-execution relation); do not silently violate the existing one-primary invariant.
