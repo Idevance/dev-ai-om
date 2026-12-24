@@ -152,3 +152,33 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - V0.4 is not eligible for Owner Acceptance. Request V0.5 remediation before another review.
 - V0.5 must explicitly resolve all M-01…M-05 and m-01…m-04, and retain C-1…C-5/evidence drift as open until evidenced.
 - This review did not modify ai-pm implementation repository.
+
+
+## 10. V0.5 targeted independent review — requested 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.5](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md).
+- V0.4 review verdict NEEDS REVISION applies only to V0.4 and must not be carried forward.
+- Candidate baseline: dev-ai-om V0.5 blob is recorded in the candidate's commit; governance main at request update time follows the V0.5 candidate commits.
+- ai-pm default branch `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; candidate lists exact inspected blob SHAs in V0.5 §12. Reviewer MUST independently recheck HEAD and every source blob.
+- Review mode: read-only, independent domain/persistence/API/application/authorization/compatibility review.
+
+### 10.1 Mandatory review questions
+
+1. Verify the canonical effective Product set (owner Product + active explicit beneficiaries) is consistent across Run Gate, Task Product Acceptance, completion transition, Product execution read models and withdrawal behavior; confirm no synthetic owner `task_product` row is introduced.
+2. Verify Product-native unbound Task status transitions, acceptance evidence, completion atomicity, beneficiary addition/withdrawal and binding history preservation against every completion/transition path.
+3. Validate the 22-object Product-root target mapping, `task_product_acceptance`, migration 0074, and all dependent APIs/application services; identify omissions and correct any source inventory count.
+4. Assess Product-root FK/index/unique design, source Project provenance, Product–Project link pinning and one-Primary-per-Task global uniqueness feasibility.
+5. Verify Product-owned WP API route families and endpoint-specific authorization, including IV-ACCESS-001, Team-wide TrustedHuman, tenant isolation, source evidence authorization and non-disclosing behavior.
+6. Verify same-non-null-Project dependency restriction for Alpha against dependency edge schema, project graph lock, cycle detection, read joins and Run dependency snapshots; assess unbound Task behavior.
+7. Audit all Task creation paths, immutable legacy Task code preservation, Product-native code generation, audit/activity and WorkObject registry paths.
+8. Reconcile C-1…C-5 and evidence contract drift. Keep any condition open unless exact evidence closes it.
+9. Return any new Owner business decision as an explicit decision request. Do not decide on Owner's behalf.
+
+### 10.2 Required output
+
+- Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT.
+- Critical / Major / Minor / Observation findings with exact source paths, blob SHAs and line/schema evidence.
+- Exact current ai-pm HEAD and dev-ai-om V0.5 candidate blob/commit.
+- Explicit M-01…M-05 and m-01…m-04 disposition, plus C-1…C-5/evidence drift disposition.
+- State whether V0.5 is coherent for Owner Acceptance.
+- No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment.
