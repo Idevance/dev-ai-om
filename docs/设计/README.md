@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.3](Product-owned-WorkPackage领域与持久化修订候选-V0.3.md) — **DRAFT，待 V0.3 定向独立评审与 Owner 接受**；Owner 已确认 Task 使用 `owner_project_id` / `owner_product_id` 二选一表示唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project context。V0.2 的独立评审结论 **PASS WITH CONDITIONS** 仅适用于 V0.2，不自动延伸到 V0.3；C-1…C-5 与 evidence 契约漂移继续作为后继物理蓝图强制输入。无实现授权。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.3](Product-owned-WorkPackage领域与持久化修订候选-V0.3.md) — **DRAFT / NEEDS REVISION**；Owner 已确认 Task 使用 `owner_project_id` / `owner_product_id` 二选一表示唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project context。V0.3 定向独立评审已完成，结论 **NEEDS REVISION**（0 Critical / 5 Major / 4 Minor / 3 Observation；[报告 V0.2](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md)）；C-1…C-5 与 evidence 契约漂移仍开放。待 V0.4 修订和新一轮评审；Owner Acceptance / 实现均未授权。
 
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
