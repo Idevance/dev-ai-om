@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.9 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **In Progress — V0.9 independently reviewed NEEDS REVISION; V0.10 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -383,3 +383,15 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - O-01 remains undecided; neither Option A nor Option B is selected. C-1…C-5 and evidence-contract drift remain OPEN.
 - V0.9 targeted independent review has been requested; Owner Acceptance and implementation authorization remain pending.
 - No ai-pm source, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment were made.
+
+
+## 25. V0.9 independent review — NEEDS REVISION — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.9](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md).
+- Exact candidate blob reviewed: `68046e3fb4d7877b215bd83f4680a4d7705db5f0`.
+- Exact implementation source HEAD: `Idevance/ai-pm/master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Verdict: **NEEDS REVISION** — 0 Critical / 1 Major / 1 Minor / 2 Observation.
+- M-01 remains Major: add `delivery.task_repository` as a named physical table; correct the exact known DDL/FK facts for `delivery.acceptance_criterion_verdict`; add `delivery.review_finding` as an indirect criterion/Run-dependent review record. C-1 remains OPEN.
+- V0.8 M-02 targeted route corrections are verified; full route and non-HTTP caller census remains OPEN.
+- Acceptance actor mismatch remains an implementation gate; O-01 remains undecided; O-02 and C-1…C-5/evidence-contract drift remain OPEN.
+- Next bounded step: V0.10 documentation-only remediation, followed by fresh independent review. No ai-pm implementation is authorized.
