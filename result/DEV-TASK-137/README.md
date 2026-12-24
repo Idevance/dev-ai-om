@@ -91,3 +91,4 @@ Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_
 |---|---|---|---|---|
 | [IVP-AI-PM-PROJC-CUT-001.md](../../protocol/IVP-AI-PM-PROJC-CUT-001.md) | ProjC 边界 CUT 线路契约（Draft 0.1.0，待评审 + Owner 批准） | 2026-12-24 | DEV-TASK-137 会话 | 双平台测试 92 条（代码侧）；草案侧待评审 |
 | [DEV-TASK-137 任务文件](../../docs/开发/任务/DEV-TASK-137-ProjC-V1-服务实现-congition.md) | 验收清单与状态回填 | 2026-12-24 | 控制会话 + 本归档回填 | — |
+| [DEV-REVIEW-141-实现独立评审-2026-12-24.md](./DEV-REVIEW-141-实现独立评审-2026-12-24.md) | 独立实现评审（全新代理）：代码 + PROJC-CUT 草案 + 本地测试复跑 | 2026-12-24 | DEV-REVIEW-141 评审会话（独立，无实现/草案会话连续性） | **ACCEPT WITH CHANGES**（0 BLOCKER / 1 MAJOR F-1 d15_4 172.16/12 判例复制缺陷 / 4 MINOR；硬前置门核验通过——分支零 CUT 消费代码；DV-1…DV-8 逐项表态；Windows workspace 复跑全绿 92/0，Linux 未复跑披露；评审对象 congition `2966af4`、草案 blob `8b6f1926`、设计 blob `4f38a0c0`、判例 `d3c1ea41`） |
