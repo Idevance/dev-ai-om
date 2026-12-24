@@ -1,0 +1,87 @@
+# DEV-TASK-136 — PC V1 服务实现（Idevance/congition）
+
+- Task ID: `DEV-TASK-136`
+- Goal: `DEV-GOAL-001`
+- Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
+- Status: **Ready**（立项材料就绪——设计/契约/地基全齐；执行派发须 Owner 开会话粘贴提示词）
+- Authorization: **Authorized（实现，congition 仓内）**——依据 = PC V1 服务设计候选已批准（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17 全包）+ [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md) **Approved 0.1.1**（Owner 批准）+ pc-catalog 已交付（DEV-TASK-127 Completed）+ platform 锚仓库已建（DEV-TASK-129 Completed）
+- Last Updated: `2026-12-24`
+- Owner: Idevance 项目 Owner
+- Execution Links: None — 尚未派发
+- Result Directory: `result/DEV-TASK-136/` — 执行归档时创建
+- Related: [PC V1 服务设计候选（已批准）](../../认知/PC-V1-服务-设计-候选-2026-12-17.md)（blob `fbc9efd1`）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1，blob `d3c1ea41`）· [CUT Protocol Baseline V1](../../../protocol/CUT-PROTOCOL-BASELINE-V1.md)· [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)（blob `91fae077`）· [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-1/2/3/4）· [DEV-决策-018](../决策/DEV-决策-018-PC-共享能力目录设计输入裁决.md)（P-1…P-13 冻结）· congition crates/cognition-fs + pc-catalog（`42772cc`）
+- Source baseline: congition main `42772cc`（cognition-fs + pc-catalog；无服务本体）；platform 锚仓库 `D:\idevance\pc-platform` main `5c623372`；dev-ai-om main 开工时钉住
+
+## 1. Objective
+
+在 congition 实现 PC（Product Cognition）服务本体 V1：锚仓库（`D:\idevance\pc-platform`，一锚一仓）的 Workspace/Writer/文件操作面、CUT 消费线路（registration/摘要提交/回调/Task 请求，IVP-AI-PM-PC-CUT-001 0.1.1）与共享能力目录消费（pc-catalog 加载 + TB-016 服务面）。完成 = 全量测试绿（Windows + Linux 容器）+ 契约测试对 CUT 0.1.1 全过 + 独立评审闭环 + Owner 验收。
+
+## 2. Scope
+
+### 2.1 上下文基线（认知加载披露）
+
+开工前实读并钉 blob：①PC V1 设计候选 blob `fbc9efd1` 全文（§2 决策清单/§4 领域边界/§5 表示/§6 CUT/§8 治理/§9/§10 运行不变量/§14 PC 判例/§15）；②IVP-AI-PM-PC-CUT-001 **Approved 0.1.1**（§4 分侧路由/§5 四操作/§5.6 JCS 摘要/§7 错误表/§10 版本门/§12 C-1…C-25 一致性清单）；③IV-COG-REWRITE-001 blob `91fae077` §16.1 全套文件操作契约 + §16 锚点拓扑（PC = 每锚点一仓）；④DEV-决策-017（P-1…P-13）/DEV-决策-015（D15-1/2/3/4）；⑤congition cognition-fs + pc-catalog 现状（复用面）；⑥TB-016/TB-002/TB-004（登记册）。
+
+### 2.2 实现域
+
+1. **锚仓库访问层**：基于 cognition-fs 的 PC 侧 Workspace/Writer（每锚点一仓拓扑；revision token；惰性启停/并发约束按设计已定案项）——不复制 cognition-fs 职责，只组合。
+2. **PC 内容面**：product 锚仓库的目录/文件布局、manifest、共享能力目录消费（pc-catalog loader 接入 + TB-016「先查目录」服务面）；D15-4 禁环境绝对 URL 的读取侧校验。
+3. **CUT 消费线路**：按 IVP 0.1.1 实现 registration、摘要提交（JCS + SHA-256 单摘要，无域前缀）、reservation_key 幂等、回调接收、长期 pending 呈现、Task 请求（TB-002/TB-004 认证链）；C-1…C-25 一致性清单逐条落地为测试。
+4. **服务接入面**：congition 服务进程形态 + 与 ai-pm 的 CUT HTTP 客户端/服务端两侧（按协议分侧）；错误模型 14 码；超时/重试/幂等按协议 §7/§8。
+5. **测试**：单元 + 集成（tempdir + cognition-fs）+ CUT 契约测试（对 0.1.1 C-1…C-25）+ 回调重试/幂等用例；Windows 本地全测 + Linux 非 root 容器验证（`10.1.1.182:8000/builder/rust:1.100.1-slim-musl-v4`，uid 1000，既有配方）。
+
+### 2.3 Documentation
+
+- congition feature 分支 + PR/合并（仓库惯例）；result/DEV-TASK-136/ 归档（源 SHA/测试计数/CI 链接）；任务/看板回填。
+
+## 3. Non-goals
+
+- 不实现 KB/ProjC 服务（各自另线：KB 基线已有、ProjC 设计 131 待 Owner 批准后立项）；不改 pc-catalog 内容模型 API（仅消费；扩展须另任务）；不改 CUT 协议语义（0.1.1 冻结，增量须修订提案）；platform 锚仓库内容写入（走 129 惯例，本任务只读 + 经 CUT 提交摘要）；/mcp 网关（执行边界 2026-12-19 决定维持内嵌 `/mcp`）；生产部署。
+
+## 4. Inputs and constraints
+
+- **TB-016 合规**：已查目录——「PC 服务实现」无既有任务覆盖（127 = 内容模型库、129 = 内容写入，均非服务本体），新建成立；实现须先查共享能力目录（TB-016 强制）。
+- 约束：设计已批准定案（P-1…P-13、D15 系）不得偏离——偏离 = 修订提案 + Owner 裁决；零新增外部依赖优先（沿 pc-catalog 先例，deny.toml/MSRV 门禁）；协议 0.1.1 语义冻结；共享工作树 fetch-first/显式路径；congition 分支 + 合并按仓库惯例（gh 不可用则手动 squash + SSH push 先例）。
+
+## 5. Deliverables
+
+1. congition 分支：PC 服务本体（锚仓库访问/内容面/CUT 消费/服务接入）+ 全量测试；2. C-1…C-25 一致性测试；3. 双平台验证证据（Windows + Linux 容器）；4. CI 绿记录；5. result/DEV-TASK-136/ 归档；6. 任务/看板回填。
+
+## 6. Verification baseline
+
+- congition `42772cc` 基线；workspace 全测双平台绿；`cargo fmt --check`/`clippy -D warnings`/`cargo deny` 按仓门禁；CUT 契约测试全过（对 0.1.1）。
+- Exit criteria：独立评审（全新代理）完成；BLOCKER/MAJOR 闭环并定向复核；Owner 验收。
+
+## 7. Acceptance criteria
+
+- [ ] 设计候选已批准定案逐项落地或显式偏差提案（不静默偏离）；
+- [ ] C-1…C-25 一致性清单全过；TB-016 服务面 + D15-4 校验落地；
+- [ ] 双平台全量测试绿 + CI 绿（记录 run 链接）；
+- [ ] 独立评审完成，BLOCKER/MAJOR 闭环并定向复核；
+- [ ] result/DEV-TASK-136/ 归档完整；任务/看板状态同步。
+
+## 8. Dependencies and risks
+
+- Dependencies：CUT 0.1.1（Approved——ai-pm 侧消费端实现属 ai-pm 线另任务）；pc-catalog/cognition-fs（已交付）；platform 锚仓库（已建）。
+- Risks：Git commit-push 机器的边界（本机 Git 依赖）；CUT 回调链路的联调依赖 ai-pm 侧进度；零依赖约束下的实现复杂度。
+
+## 9. Authorization boundary
+
+- Authorized：congition 仓内源码/测试/分支/合并（仓库惯例）；dev-ai-om 任务/result 归档。
+- Prohibited：ai-pm/其他仓源码改动；CUT/任何协议状态变更；platform 锚仓库内容改写（只读 + 经 CUT 提交）；生产部署；真实凭据操作。
+- Authorization source：Owner 2026-12-24「go」（立项材料交付；执行派发须 Owner 开会话粘贴提示词）。
+- Stop conditions：发现设计缺口/矛盾无法消化（上报 Owner）；ai-pm CUT 消费端缺失致联调不可行（先交付可测单侧）。
+
+## 10. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-24 | 控制会话 | 任务立项（Ready；前置全齐）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+
+## 11. Status log
+
+- 2026-12-24: Created as **Ready**（前置：PC 设计已批准 + CUT 0.1.1 Approved + pc-catalog + platform 仓库全齐；派发提示词交 Owner）。Actor：控制会话。
+
+## 12. Completion / closure
+
+实现经独立评审闭环 + Owner 验收后标记 Completed；ProjC（131 批准后）与 KB 线另有任务。
