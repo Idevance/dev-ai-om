@@ -11,7 +11,7 @@
 
 前端应从 Project-centric 迁移到 **Product-centric**：用户先选择 Product，再围绕该 Product 的目标协作、人工介入、执行观察和资源查看。
 
-这不是从 Project 改名为 Product。Product 是上层工作上下文；Project 继续作为 Task 的工程执行归属和 Product 内的组织/过滤维度。当前 Task 创建契约要求 `project_id`，Product 与 Task 通过独立关联表达；因此 UI 不应宣称 Task 可直接归属 Product。
+这不是从 Project 改名为 Product。**WorkPackage 属于 Product**，承载 Product-level outcome、交付责任、结果标准与证据；一个 WorkPackage 可以组织来自多个 Project 的 Tasks。**Project 仍是 Task 的执行上下文**，WorkPackage 关联不改变 Task 的 `project_id`。现有 Task 创建契约要求 `project_id`，现有 Product Task 读面使用 `task_product` 显式关联；该关联与 WorkPackage ownership / WorkPackage–Task primary assignment 不是同一关系。其长期权威语义由 DEV-TASK-140 进行独立审计和修订设计。
 
 Product 主工作区的四个一级区域：
 
@@ -51,7 +51,7 @@ Product 的成员、关联 Project、Repository、SSH Keys 等管理能力保留
 - 前端 `listProductTasks(productId)` 对应 `GET /v1/pm/products/{product_id}/tasks`。
 - 后端查询基于活跃 `delivery.task_product` 关联，返回 Task 与 Project ID、状态、优先级、依赖计数等字段。
 - 因此它表达的是**显式关联到 Product 的 Task 集合**，不是自动把该 Product 关联的每个 Project 中所有 Task 都纳入。
-- 当前 Task 创建接口要求 `project_id`；Product 是 Task 的额外关联维度，不是当前已证明的替代 Project 归属。
+- 当前 Task 创建接口要求 `project_id`；Task 保留 Project execution context。Product–Task `task_product` 是现有显式关联，不代表 WorkPackage 的 Product ownership，也不替代 Task 的 Project context。
 - Product Execution 应以 Product Task 关联集合为准，并按 Project 分组；不能用“关联 Project × 项目全部 Task”自行推导 Product 任务集合。
 
 ### 2.5 Harness Inbox 的数据基础存在，但目前 Project-scoped
@@ -98,7 +98,7 @@ Product Overview 可以作为进入 Product 的默认落地页，简洁展示四
 
 ### 3.4 Project 角色
 
-- Project 是 Task 的当前工程归属和执行上下文。
+- Project 是 Task 的当前工程归属和执行上下文；WorkPackage 不属于 Project，而属于 Product。一个 WorkPackage 可以跨多个 Project 组织 Tasks。
 - 在 Product Execution 中，Project 是分组、筛选和下钻维度。
 - 用户可从 Task 进入所属 Project；从 Product 的关联 Project 列表进入 Project 页面。
 - 只有显式 Product–Project association 的 Project 才能作为该 Product 的关联 Project 展示。
@@ -141,24 +141,36 @@ Product Overview 可以作为进入 Product 的默认落地页，简洁展示四
 ## 5. 关键领域关系（当前已知）
 
 ```
-Team
- ├─ Products
- │   ├─ Product Members
- │   ├─ Product–Project Associations
- │   └─ Product–Task Associations (task_product)
- │
- └─ Projects
-     └─ Tasks (task.project_id)
-         └─ Runs / Interactions / Waiting / Approvals
-
 Product
+ ├─ WorkPackages (Product-owned outcome aggregates)
+ │   ├─ outcome / criteria / evidence / delivery owner
+ │   └─ Primary Tasks (may span Projects)
+ │       ├─ Task A (project_id = Frontend Project)
+ │       ├─ Task B (project_id = User Service Project)
+ │       └─ Task C (project_id = Token Service Project)
+ ├─ Product Members
+ ├─ Product–Project Associations
+ ├─ Product–Task links (existing task_product; semantics under reconciliation)
  ├─ Goal-chat (OwnerScope = Product)
  ├─ Harness Inbox (Product-wide aggregation; contract gap)
- ├─ Execution (active Product–Task associations)
+ ├─ Execution (Product work, grouped by execution Project)
  └─ Resources (KB / PC / ProjC; provider-read capability audit required)
+
+Project
+ └─ Tasks (Task execution context; task.project_id)
+     └─ Runs / Interactions / Waiting / Approvals
 ```
 
-此图描述已知概念和建议 UI 投影，不声称所有关系都已具备跨域聚合 API。
+此图区分 Owner 已确认的目标领域关系与现有实现关系；WorkPackage Product scope 的持久化/API 修订及 `task_product` 的最终定位由 DEV-TASK-140 审计。它不声称当前系统已实现跨 Project WorkPackage.
+
+## 5.1 WorkPackage / Task 的 Product-level 领域边界（Owner 已确认；实现待修订）
+
+- WorkPackage belongs to Product；不能继续把 WorkPackage 的归属主体描述为 Project。
+- 一个 WorkPackage 可包含来自多个 Project 的 Tasks；密码修改场景可由 Frontend、User Service、Token Service 三个 Project 的 Tasks 共同交付。
+- Task 仍有自己的 `project_id`，Project 是执行上下文；WorkPackage–Task 关系不得迁移或重写 Task 的 Project 归属。
+- WorkPackage outcome、delivery owner、revision、outcome criteria、evidence 和派生状态属于 Product-level aggregate；Project 只用于 Task 分组、筛选和执行下钻。
+- 当前已批准的 DEV-PLAN-002 V1.1 与已合并 DEV-TASK-075 实现仍是历史 Project-scoped 物理形态。不得在前端设计中暗示这些表/API 已经 Product-scoped，也不得直接将 `project_id` 字段做概念替换。
+- 当前 `task_product`、WorkPackage–Task primary assignment 和 Product–Project association 是三种不同关系。Product Execution 的规范任务集合及兼容读取策略尚待 DEV-TASK-140 结论；不得直接把所有关联 Project 的 Tasks 纳入。
 
 ## 6. 能力缺口登记（初步）
 
@@ -196,7 +208,7 @@ Product
 
 ## 9. Owner decisions still required
 
-1. **Product Task 定义**：是否确认“Product 下所有任务”指显式关联到 Product 的 Task（当前 `task_product` 集合），而不是 Product 所关联 Projects 中的所有 Task？本候选推荐前者，因为这是当前领域关系和 API 已表达的语义。
+1. **Product Task 的规范集合**：Owner 已确认 WorkPackage 属于 Product，且可跨 Project 组织 Tasks。仍需 DEV-TASK-140 审计后确定 Product Execution 的规范集合如何同时处理 Product-owned WorkPackages、WorkPackage primary Tasks、现有 `task_product` 显式关联和历史/administrative Tasks；不能把它们混为同一关系。
 2. **Product-wide aggregation**：是否接受为 Harness Inbox 和 Execution 建立 Product-scoped read model/API 的独立后续任务，而不是由前端逐 Project 拉取并合并？本候选推荐服务端聚合，以保证权限、分页和一致性。
 3. **Product 首页**：是否接受 Product Overview 作为默认首页，四区域作为主导航；现有 Members/Projects/Repositories/SSH Keys/Lifecycle 下沉为 Settings/管理入口？
 4. **Resources 初期范围**：是否先做 KB/PC/ProjC 的只读资源清单与状态，不在 Alpha 加入资源写入/治理操作？
@@ -223,7 +235,11 @@ Product
 - `apps/pm-api/src/pm_execution.rs` — blob `107152b3d249f06875881165867e7a67ce7718e5`：waiting / overview / run-events endpoints 使用 Project ID。
 - `crates/pm-application/src/execution_read.rs` — blob `a929d605e872b042646d4f9333603431a80b984e`：HumanAttentionQueue 当前按 Project 查询 waiting / interactions / approvals。
 
-## 11. Review requirements
+## 11. WorkPackage domain clarification and dependency
+
+本候选受 Owner 2026-12-24 明确确认的 WorkPackage Product ownership 原则约束。跨 Project WorkPackage 的持久化、权限、API 与兼容策略由 [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) 独立设计；其候选 [V0.1](Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) 尚待源码审计、独立评审和 Owner 接受。DEV-TASK-139 不修改 DEV-PLAN-002、ai-pm API 或数据库，也不授权 WorkPackage 实现。
+
+## 12. Review requirements
 
 独立评审必须检查：
 
