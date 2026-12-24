@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.3 review NEEDS REVISION; V0.4 remediation required**
+- Status: **In Progress — V0.4 remediation candidate delivered; targeted independent review pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -255,3 +255,15 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - V0.2 C-1…C-5 and evidence-contract drift remain open.
 - Next design gate: V0.4 remediation candidate, then new targeted independent review.
 - No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made. Implementation remains unauthorized.
+
+
+## 16. V0.4 remediation candidate delivered — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.4](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.4.md); V0.1–V0.3 remain historical.
+- V0.3 targeted review verdict NEEDS REVISION (0 Critical / 5 Major / 4 Minor / 3 Observation) is preserved as historical and does not transfer to V0.4.
+- V0.4 proposes a minimal Product-native Task lifecycle: create/manage and assign to same-Product WorkPackage without Project context; bind to an active Product-associated Project before entering existing Project-scoped Ready/Run; binding does not change Task owner.
+- V0.4 specifies candidate WorkPackage Primary membership predicate, task_product as additional beneficiary relation with nullable execution-Project provenance, owner/execution authorization matrix, Project TaskPlan compatibility, dependency policy, Ready/Run gates, code namespace, audit and WorkObject registry requirements.
+- All technical policies remain candidate recommendations for independent review, not additional Owner-confirmed business decisions. Any new business decision must return to Owner.
+- V0.2 C-1…C-5 and evidence-contract drift remain open; no claim of closure. The next review must recheck current ai-pm HEAD and exact source evidence.
+- Next gate: targeted independent V0.4 review. Owner Acceptance remains pending; implementation authorization is not granted.
+- No ai-pm source, SQL, DDL, migration, backfill, API, tests, Figma, merge, release or deployment changes were made.
