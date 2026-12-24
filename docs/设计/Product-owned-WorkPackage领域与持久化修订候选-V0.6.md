@@ -327,7 +327,7 @@ ai-pm default branch `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
 | `crates/pm-application/src/pm_write/task.rs` | `d8b5a91117a3b9140b919295e22bb67264d6e17a` | Direct PATCH path; Project-keyed graph lock, Task lookup, criteria/revision/audit; no call to Product acceptance gate in this path |
 | `crates/pm-application/src/task_products.rs` | `53fd8e692b68f4ad82268a93c37f976ce55e1eed` | Product Gate reads task_product; formal acceptance human/member check; mandatory Project + active task_product; acceptance gate uses active beneficiaries |
 | `crates/pm-application/src/task_dependency.rs` | `c568f1e380d3ab4900252b56bf331a7a70a78e8e` | Project graph lock and same-Project dependency model |
-| `migrations/0044_run_start_gates.sql` | `690683073a052c362ed4a1bc8e4d7c26d1e0cda6` | task_product and Run Gate snapshots |
+| `migrations/0044_run_start_gates.sql` | `690683073a052c362ed4a1bc4e8d7c26d1e0cda6` | task_product and Run Gate snapshots |
 | `migrations/0045_task_product_acceptance.sql` | `af81384aafefc535100a2af85184b13d2adba40c` | Project-keyed Product acceptance history |
 | `migrations/0050_task_code.sql` | `0b48a04a167597990705b2b3cfb630cf484bd013` | Project-partitioned Task code uniqueness |
 | `migrations/0068_work_package_domain.sql` | `3366d72c485e7e1bf4960cff69f20b70c35a2d63` | Nine WP domain tables |
