@@ -1,6 +1,6 @@
-# DEV-REVIEW-139 — Product-centric 前端信息架构设计候选 V0.1 独立评审报告
+# DEV-REVIEW-144 — Product-centric 前端信息架构设计候选 V0.1 独立评审报告
 
-- Review: DEV-REVIEW-139（Product-centric 前端信息架构）
+- Review: DEV-REVIEW-144（Product-centric 前端信息架构；**原编号 DEV-REVIEW-139，2026-12-24 控制会话改号——MINOR-4 撞号结案，处置记录见[评审请求](DEV-REVIEW-144-Product-centric前端信息架构设计-评审-请求.md)**）
 - Date: 2026-12-24
 - Reviewer: 独立评审会话（与候选作者、§13 登记会话均不同会话；本报告全部核验为独立重做，未把登记文字当作已核实事实）
 - Candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
