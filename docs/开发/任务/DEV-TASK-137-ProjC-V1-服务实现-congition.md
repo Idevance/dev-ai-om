@@ -84,6 +84,7 @@
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（Owner 批准 131 设计后立项；派发提示词交 Owner）。Actor：控制会话。
+- 2026-12-24: **CI 证据缺口登记（控制会话）**——工作流 roomkit-fs-unix.yml 仅 main/roomkit 分支触发，分支 push 无 run（136 先例一致）：**MSRV 1.94.0 门为合并时验证项**。合并流程（评审通过 + Owner 验收后）：手动 squash → push main 触发 CI → 核验 workspace 全测（cognition-fs+pc-catalog+pc-service+projc-service）+ fmt + clippy -D warnings @ 1.94.0 全绿方为合并完成；失败即为合并阻塞项回修复轮。本地双平台 92/0（1.100.1）为主评审证据。另：本地未推四笔（含 135 线 TBD-S1/OPS-001 草案 e555afa7 与本任务回填）已由控制会话 rebase 合流入主线（原 312e541b→e555afa7 等，内容不变）。Actor：控制会话。
 
 ## 12. Completion / closure
 
