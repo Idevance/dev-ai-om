@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.3 design candidate registered; targeted independent review requested; Owner acceptance pending**
+- Status: **V0.4 remediation candidate delivered; targeted independent review requested; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -75,3 +75,13 @@
 - V0.2 C-1…C-5 and evidence-contract drift remain open.
 - Next: V0.4 remediation candidate and new independent review.
 - No ai-pm source or runtime implementation was changed or authorized.
+
+
+## V0.4 remediation candidate — 2026-12-24
+
+- Current candidate: [V0.4](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.4.md); V0.1–V0.3 retained as history.
+- V0.3 review verdict NEEDS REVISION remains historical and applies only to V0.3.
+- V0.4 defines the Product-native Task lifecycle before/after Project execution-context binding; same-Product WorkPackage Primary membership; task_product additional-beneficiary and nullable Project-provenance policy; owner/execution authorization; planning/dependency/Ready-Run boundary; Task code, audit and WorkObject registry scope.
+- Technical policies are candidate recommendations, not additional Owner decisions. V0.2 C-1…C-5 and evidence-contract drift remain open.
+- [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) now requests targeted independent review of V0.4 against a freshly checked ai-pm HEAD.
+- Owner acceptance pending; implementation not authorized. No ai-pm source or runtime changes.
