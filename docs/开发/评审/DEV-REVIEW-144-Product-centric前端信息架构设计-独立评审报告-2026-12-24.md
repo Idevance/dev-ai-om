@@ -195,3 +195,42 @@
 - workspace 结构（cognition-fs / pc-catalog / pc-service）；pc-service src 清单
 
 核验方法：`git fetch origin` 后以远端默认分支为准做 `git ls-tree` / `git cat-file -e` / `git cat-file -p` / `git grep` 逐 blob 比对；MSYS 环境下未使用 `git show <rev>:<path>`。未修改任何实现仓库。
+
+## 11. 定向复核（V0.2）——NEEDS REVISION
+
+- 日期：2026-12-24。复核会话：独立定向复核会话（fresh session，与候选作者、本报告 V0.1 评审、整改执行会话均无关）。
+- 复核范围：仅本报告 §9 三项修订条件的闭环核验 + 无越界改动核验 + 状态一致性核验；非整轮重审。
+- 复核基线：dev-ai-om main `286bee1a`（复核会话 `git pull --rebase` 拉取 `1f049d57..286bee1a`，其中含 DEV-TASK-140 会话新落的 V0.8 评审登记五提交 `4ae12a04`/`e3e780aa`/`0e68737e`/`d9ab0c70`/`286bee1a`）。候选 V0.2 blob 经 `git ls-tree HEAD` 实测为 `2a47136a151f39e40d49fe429147a691885352e3`（与任务文档 §8、result 索引 pin 一致），交付提交 `49808c78`。
+- 核验方法：`git fetch` 后 `git ls-tree` / `git cat-file -p <blob>` / `git diff <blob> <blob>` / `git log --follow`；MSYS 环境未使用 `git show <rev>:<path>`。
+
+### 11.1 逐条结论
+
+1. **MINOR-1（§11 DEV-TASK-140 实态引用）——NOT CLOSED（单句陈旧；其余子项闭环）**
+   - 已闭环子项：§11 三个链接（DEV-TASK-140 任务文档、[V0.7 评审报告](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md)、[V0.8 候选](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)）均指向当前 main 实存文件；V0.7 结论「NEEDS REVISION（0 Critical / 2 Major / 1 Minor / 2 Observation）」与 V0.7 报告头部逐字一致；V0.8 交付提交 `32ab3604` 与 V0.8 报告头部「Candidate delivery commit」一致；「已有多轮源码审计 / V0.1–V0.7 多轮定向独立评审」「Owner 接受尚未发生」与任务文档当前内容一致。
+   - 未闭环子项：§11「其当前候选 V0.8（V0.7 整改轮，文档提交 `32ab3604`）已交付、**定向独立评审待执行**」已被并发推进超越——按拉取后实态，DEV-TASK-140 任务文档（当前 blob `9f974357`，`0e68737e` 更新）Status 为「**V0.8 reviewed NEEDS REVISION; V0.9 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**」，§23 已登记 V0.8 targeted independent review result（[V0.8 评审报告](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md) verdict NEEDS REVISION，0 Critical / 2 Major / 1 Minor / 2 Observation），报告提交 `4ae12a04` 已落 main。即 V0.8 的定向独立评审**已执行**，V0.9 文档整改待执行。
+   - 溯源（如实记录）：V0.8 报告头部记「Governance repository baseline before report: main@320d0d00」——V0.8 评审在 V0.2 整改交付（`49808c78` 23:07）之后启动（`4ae12a04` 23:09），整改会话当时的描述并非失实，且 §11 已带「整改时核实的 main 实态」时间钉与「最新状态以其任务文档为准」委托句。但按本定向复核判定基线（以拉取后实态为准），该进度断言与任务文档当前内容不一致，构成与本报告 MINOR-1 同类的陈旧状态引用（读者会据 §11 误以为 V0.8 评审尚未发生）。
+   - 修法（单句级）：V0.2 增补版 §11 将「已交付、定向独立评审待执行」更新为「已交付并经定向独立评审，结论 NEEDS REVISION（0 Critical / 2 Major / 1 Minor / 2 Observation；V0.8 评审报告）；V0.9 文档整改待执行」，其余不动；并同步刷新 blob pin（任务文档 §8、result/DEV-TASK-139/README.md、docs/设计/README.md——result 索引 V0.2 行「当前候选 V0.8 待定向评审」括注同步陈旧，宜随该修法一并更新）。本复核不代改候选与索引。
+
+2. **MINOR-2（§6 Goal-chat OwnerScope 后端 provenance 披露）——CLOSED**
+   - V0.2 §6「Product-scoped Goal-chat」行已按要求披露：后端能力位于未合入 master 的 goal-chat 分支栈（ai-pm 本地 HEAD `7aa72993` / 分支栈 `feat/goal-chat-alpha-*`）、`origin/master@277ff0b1` 全树无 `/v1/pm/goal-chats` 后端代码、master 合入前属「已实现未合入默认分支」。
+   - 独立实测（`D:/projects/ai-pm` fetch 后）：origin/master 仍为 `277ff0b1`（与报告基线相同）；`git ls-tree origin/master -- apps/pm-api/src/pm_goal_chat.rs` 零输出（不存在）；`git grep "pm/goal-chats" origin/master` 零命中；ai-pm 本地 HEAD 实测 `7aa72993ac798d7c192071ba1686f50d5dce4267`，该 rev 下 `apps/pm-api/src/pm_goal_chat.rs` 存在（blob `5fb714c5`）且含 `OwnerScope::Product(id)` 解析（约行 152），引入提交 `a5ec989c` 实存，`feat/goal-chat-alpha-*` 分支栈本地与 origin 均在。披露属实。
+
+3. **MINOR-3（§13.2/§13.3-3 Team 全域基线目标态标注）——CLOSED**
+   - V0.2 §13.2 已在 [Team 全域基线](../../设计/Idevance-AI-知识-与-访问-基线-V1.md)引用处标注「版本状态标注（MINOR-3）：V1.2，Owner 方向已接受；目标架构基线——Team-scoped Project 可见性未实现」，并区分现行授权（IV-ACCESS-001）与「与 Owner 方向同向」；§13.3-3 已将聚合队列范围谓词并集口径明确为「目标态设计输入（MINOR-3 标注）」，写明 Team 全域基线不得被当作现行授权来源、现行授权仅 IV-ACCESS-001。
+   - 文件实态核对：`docs/设计/Idevance-AI-知识-与-访问-基线-V1.md` 当前 blob `2bcf7f1b`（与本报告 §10 钉值一致），头部「版本：V1.2」「状态：Owner 方向已接受；目标架构基线」，其 §7 明示源码无 `project.team_id`、Team 范围 Project 访问策略实施前需归属模型变更——与 §13.2/§13.3-3 标注逐项一致。
+
+### 11.2 无越界改动核验——通过
+
+- 整改会话三提交足迹（`git show --name-only`）：`49808c78`（仅新建候选 V0.2 文件）、`320d0d00`（仅 DEV-TASK-139 任务文档）、`1f049d57`（仅 `result/DEV-TASK-139/README.md` + `docs/设计/README.md`）。
+- 受保护文件 last-touch（`git log --follow -1`）：V0.1 原文件 `69ac267d`；DEV-REVIEW-144 请求/报告 `ec9f45d9`（改号随迁）；DEV-REVIEW-139-PC 服务实现请求 `69ac267d`；DEV-TASK-140 线文件（V0.8 候选 `32ab3604`；任务文档在整改窗口起点前的 last-touch 为 `2eeb05ee`，其后更新均来自 DEV-TASK-140 会话自身提交）——全部早于整改窗口起点 `49808c78`（23:07），未被整改触碰。
+- V0.1↔V0.2 blob diff（`d1dbb93d`→`2a47136a`，17 insertions / 8 deletions）：仅六处差异——头部标题/更新/状态三行、新增 §0 变更摘要、§6 MINOR-2 披露、§11 MINOR-1 改写、§13.2 与 §13.3-3 MINOR-3 标注，另文件末尾一个空行删除（纯空白差异，无内容影响）。无越界内容改动。
+
+### 11.3 状态一致性核验——通过（一处措辞陈旧记为发现）
+
+- DEV-TASK-139 任务文档头部 Design candidate 行指向 V0.2（V0.1 标注为历史）；§8 状态日志整改交付条目含候选 blob `2a47136a151f39e40d49fe429147a691885352e3` + 交付提交 `49808c78`——与实测 blob/提交一致。
+- `result/DEV-TASK-139/README.md` V0.2 行 pin（blob/提交/状态）一致；`docs/设计/README.md` V0.2 条目一致（拉取带入的 `286bee1a` 仅改 DEV-TASK-140 行，未触碰本线条目）。
+- 发现（如实记录，本复核不代改）：DEV-TASK-139 任务文档头部「Independent review」行仍写「V0.2 修订条件待整改」（整改前措辞；§8 状态日志已记整改交付，以后者为准），宜在下次触碰该文件时随迁改写。
+
+### 11.4 定向复核结论
+
+**NEEDS REVISION（定向）**：MINOR-2 / MINOR-3 闭环；MINOR-1 未闭环——§11「定向独立评审待执行」单句已被 DEV-TASK-140 并发推进超越（V0.8 评审已执行且 NEEDS REVISION、V0.9 文档整改待执行），与拉取后（main `286bee1a`）任务文档当前内容不一致。修法为 §11 单句更新 + blob pin 随迁；该单句修订完成并核验后，MINOR-1 即可闭环，无需扩大复核范围。
