@@ -48,6 +48,7 @@ Frame 24 现拆分为两个明确原型状态：`456:4228`（24a 折叠态）与
 - `456:4053`（Frame 20 明确保留）→ `456:4064`（Frame 21 保留列表）；`456:4111`、`456:4118`（Frame 21 两个详情入口）→ `456:4122`（Frame 22）。
 - `340:3703`（完整工作认知返回）→ `320:3634`（Domain Context）。原有 `340:3705` 展开完整工作认知 → `340:3689` 仍保留。
 - 原有 `365:10717`「暂不切换」→ `365:10589`、`365:10719`「现在切换」→ `365:10465` 均保留。
+- `456:3940`（Frame 18「稍后重试」）→ `456:3786`（Frame 16 刷新加载态），按 §5.7 注释明确连接。
 
 **D5：PARTIAL / REMEDIATION IN PROGRESS。** 尚未形成 §8.3 全旅程闭环：01→12 没有明确独立触发控件；13→第一个 Subject/Workspace 的明确用户动作未定义；Frame 15 Fork 边界板的入口/出口与 Child B/Child D 的关系不能从规格安全推断；16 刷新加载态没有可确认的用户触发/完成动作，不将其伪连到成功态；23 重试行为也没有可安全模拟的后端幂等结果。Frame 22 三个动作的 `SET_VARIABLE` 原型反馈仍只是模拟，不代表业务持久化。
 
@@ -69,7 +70,7 @@ Frame 24 现拆分为两个明确原型状态：`456:4228`（24a 折叠态）与
 **当前整体状态：NEEDS REMEDIATION。不得提交最终 Owner 验收。** 本轮已完成部分原型连线和滚动容器配置，但尚不足以关闭 D5/F-06。
 
 剩余工作：
-1. 继续补齐 §8.3 的明确旅程：确认 01→12 与 13→Workspace 的触发点；由 Owner/交互规范裁定 Frame 15 的 Fork 边界入口/出口；明确 Frame 16/18/19 的刷新与列表关系及 Frame 23 重试状态表达。
+1. 继续补齐 §8.3 的明确旅程：确认 01→12 与 13→Workspace 的触发点；由 Owner/交互规范裁定 Frame 15 的 Fork 边界入口/出口；明确 Frame 16 的完成分支如何呈现。Frame 18→16 重试连接已完成。
 2. 在 Figma 原型播放中实测 Frame 24 两个 `VERTICAL` overflow 视口的滚动行为与内容可达性；展开/收起双向状态切换已完成。
 3. D6 Goal Header 返回 Root 由 Owner 决定是否补可见 affordance 与导航。
 4. 完成后再次读取 Interactivity API 数据、回读几何并做截图复核。
@@ -93,4 +94,6 @@ Figma 静态画板、页面跳转与原型内模拟成功均不构成 IA/HCI 后
 - 双向连接已回读：`456:4276`（展开）`ON_CLICK → NAVIGATE_TO 464:3731`；`464:3772`（收起）`ON_CLICK → NAVIGATE_TO 456:4228`。
 - 两个实际可见视口均配置 `clipsContent=true` 与 `overflowDirection=VERTICAL`。
 - Figma version：`2436371120865735836`，标题 `Goal-chat Frame 24 expand/collapse prototype states`。
+- Figma version：`2436372740067643824`，标题 `Goal-chat refresh retry and Frame 24 state wiring`。
+- 新增 `456:3940`（Frame 18 Retry）`ON_CLICK → NAVIGATE_TO 456:3786`（Frame 16 loading），按规格明确文案连线。
 - F-06 更新为 PARTIAL：展开/收起原型连线完成；滚动行为仍需在 Figma 原型播放中实际操作验收。D5 其余流程缺口、D6 Owner 裁定、独立设计评审要求均未关闭。
