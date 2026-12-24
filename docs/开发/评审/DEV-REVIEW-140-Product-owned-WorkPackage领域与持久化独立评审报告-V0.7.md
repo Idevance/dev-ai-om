@@ -46,7 +46,7 @@ The latest commit search for `Idevance/ai-pm` master returned `277ff0b1922eb575d
 | `apps/pm-api/src/task_repositories.rs` | `d71bc7d07e476d78381fbbd4882e3ab62bcfa77c` | Task repository routes use Task→Project visibility |
 | `apps/pm-api/src/pm_acceptance.rs` | `04054bb63874f4c05c69df2085b45e7fd30d6fc2` | Review findings, criterion verdicts and review approvals are Task routes gated by Project visibility |
 | `apps/pm-api/src/pm_delivery.rs` | `d6da48f8b9d568f69ee945165c9e04f9a4625b9c` | Task delivery endpoint uses `require_task_project` |
-| `apps/pm-api/src/pm_execution.rs` | `107152b3d249f06875881165867e7a67ce7718e5` | Task collaboration endpoint exists; Run-associated endpoints remain Project-bound |
+| `apps/pm-api/src/pm_execution.rs` | `107152b3d249f06875881165867e7a67ce7718e5` | Task collaboration endpoint exists; Run-associated endpoints remain Project-bound |\n| `apps/pm-api/src/pm_traceability.rs` | `5a07c707007c8dec92f25270f759caec1d4f6980` | Task criterion delivery-reference/supportive/mismatch endpoints resolve Task→Project |\n| `crates/pm-application/src/pm_write/task_revision.rs` | `ed9bf8c427a3924c7df5e9f5c4b1f7464fc7276f` | Revision snapshot writer reads Project from Task and inserts mandatory Project provenance |
 | `apps/pm-api/src/pm_runs.rs` | `351468f869b745f0fc45e71699e07357eb16e1f6` | Run listing/detail/events/authorization routes are Project-scoped |
 | `apps/pm-api/src/pm_plans.rs` | `69cc493290293c8064e59edb4f8cde2c7b2bbbdf` | TaskPlan route family is Project-rooted |
 | `crates/pm-application/src/work_item.rs` | `659fb3d3feebc468220430ef4e3efb95ecbb2382` | Work Item registry/activity supports optional Project provenance at helper boundary; V0.7 still needs exact registry identity/Owner Product storage mapping |
