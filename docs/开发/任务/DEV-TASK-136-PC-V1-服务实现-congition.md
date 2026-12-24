@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-136`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现已交付 2026-12-24：congition main `2d95448`，双平台全测 + CI 绿；待独立评审 + Owner 验收）
+- Status: **In Review**（实现已交付；DEV-REVIEW-139 独立评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR F-1…F-2 / 6 MINOR；C-1…C-25 映射 25/25 真实、验证声明复现 380/0）；待修复轮 + 定向复核 + Owner 验收）
 - Authorization: **Authorized（实现，congition 仓内）**——依据 = PC V1 服务设计候选已批准（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17 全包）+ [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md) **Approved 0.1.1**（Owner 批准）+ pc-catalog 已交付（DEV-TASK-127 Completed）+ platform 锚仓库已建（DEV-TASK-129 Completed）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -83,6 +83,7 @@
 
 - 2026-12-24: Created as **Ready**（前置：PC 设计已批准 + CUT 0.1.1 Approved + pc-catalog + platform 仓库全齐；派发提示词交 Owner）。Actor：控制会话。
 - 2026-12-24: **Ready → In Review**。实现合并 congition main（`2d95448` + `f4c0027`），C-1…C-25 契约测试全过，双平台与 CI（MSRV 1.94.0）绿；偏差与待裁项 DV-1…DV-8 已归档（AMP-1 接缝、P-9 文件存储待追认、传递依赖 +3、AI-PM 对端为测试替身等）。未完成：独立评审、Owner 验收。Actor：实现代理。
+- 2026-12-24: DEV-REVIEW-139 独立评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR / 6 MINOR）：F-1 D15-4 校验器 172.16/12 私网段位运算错误（漏检 172.16–31、误报 172.128–190）、F-2 ULID 大写进 front matter/小写落盘与 parse 区分大小写比较矛盾（本服务写出的对象本 crate 读回解析失败）；F-3…F-8 六项 MINOR（C-15 标注失准/§14.2 两处未登记偏差/taskreq 无退避/回调 429 不透传 Retry-After/「14 码」勘误未执行/§11 观测最低集未实现未登记）。核对通过：设计忠实性四域无行为级静默偏离、C 映射 25/25 真实、验证复现（Windows 380/0 逐套件一致）+ CI 双 run success、工程纪律通过；§4 七项偏差逐项表态（P-9/文件名/锁文件/JWT/联调 → Owner 待裁 5 项）。**尚未达 Owner 验收质量**：修复轮 + 定向复核后提请。报告 blob `dd2de477` @ `cd34c8d6`。Actor：独立评审代理；记录：控制会话。
 
 ## 12. Completion / closure
 
