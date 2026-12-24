@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.6](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.2, V0.3 and V0.4 reviews completed; V0.4 NEEDS REVISION; V0.5 targeted independent review requested**
+- Status: **V0.6 independent review completed — NEEDS REVISION; V0.7 remediation required**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -213,3 +213,14 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 10. Return any business-rule change as an Owner decision request. Do not decide on Owner's behalf.
 
 Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical/Major/Minor/Observation counts; exact current source HEAD/blob evidence; explicit V0.5 finding disposition and inherited-condition disposition; state whether V0.6 is coherent for Owner Acceptance. Read-only only; no ai-pm implementation, schema, API, tests, merge, release or deployment.
+
+
+## 13. V0.6 review disposition — 2026-12-24
+
+- Report: [V0.6 independent review report](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.6.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 3 Observation).
+- M-01: target persistence for unbound Task child records is incomplete (Task Revision, acceptance criteria, task_product and task_product_acceptance still require Project provenance in current schema).
+- M-02: existing Task-facing API/auth routes remain Project-bound; route-by-route Product Owner scope conversion is missing.
+- m-01: accepted_by must be derived from or equal the authenticated human actor at the application boundary.
+- Formal human Product Member-only acceptance is now explicit. Task/Product lock protocol improved, but no inherited condition is closed by assertion.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.6 is not Owner-accepted. Next candidate is V0.7 documentation remediation; implementation remains unauthorized.
