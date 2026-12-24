@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-135`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Ready**（立项材料就绪；Owner 2026-12-24「go」批准设计 [DEV-TASK-133](DEV-TASK-133-无人值守MCP初始安装与注册设计.md) 与协议——执行派发须 Owner 开会话粘贴提示词）
+- Status: **Paused（Owner 2026-12-24 暂停）**——Owner 提出功能范围修订（①Harness 盘点：检测本机已装 opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy；②检测各 harness 是否已装 idevance MCP 工具；③未装则发起固定引导提示词让 harness 经 LLM 自装，并告知平台地址如 http://10.1.1.20）——须先经 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md) 设计修订 + Owner 批准后修订本契约再解除暂停
 - Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**；生产启用单独授权（协议 §13 ⑥）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -79,10 +79,12 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready；设计+协议已批准、实现可派发）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | **Owner**（记录：控制会话） | **暂停**（未派发）：提出三项功能修订——①Runner 盘点本机 OS 已装 harness（opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy 七项）；②检测各 harness 的 idevance MCP 注册；③未装则 Runner 发起固定引导提示词、让 harness 经 LLM 自装并告知平台地址（如 http://10.1.1.20）。属 133 已批准设计的范围修订——设计修订立项 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)；本任务暂停待其批准后修订契约 | 本文件 §11；DEV-TASK-138 |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（Owner「go」批准设计+协议后立项；派发提示词交 Owner）。Actor：控制会话。
+- 2026-12-24: **Ready → Paused**（Owner 暂停，未派发）：三项功能修订（Harness 盘点/idevance MCP 注册检测/引导提示词 LLM 自装+平台地址传递）超出已批准 133 设计范围——设计修订任务 DEV-TASK-138 立项；本任务待修订批准后修订契约再解除暂停。Actor：Owner；记录：控制会话。
 
 ## 12. Completion / closure
 
