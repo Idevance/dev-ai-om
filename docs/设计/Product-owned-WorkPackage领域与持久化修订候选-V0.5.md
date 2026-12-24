@@ -294,7 +294,7 @@ ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
 | `migrations/0073_defect_triage.sql` | `8ab2b718f787096e1198de2cc6a1433c5944e2d8` | defect_ref + defect_triage; defect_ref included in 22 |
 | `migrations/0074_milestone_acceptance_signing.sql` | `46e2fc05d12160227eb127f5ae5e94fae322db36` | criterion_key + command_payload_hash changes |
 | `crates/pm-application/src/task_products.rs` | `53fd8e692b68f4ad82268a93c37f976ce55e1eed` | Product link, Run Gate, acceptance and Project audit/activity consumers |
-| `crates/pm-application/src/task_dependency.rs` | `<reviewer must pin exact blob from current HEAD>` | Project graph lock and same-Project dependency policy |
+| `crates/pm-application/src/task_dependency.rs` | `c568f1e380d3ab4900252b56bf331a7a70a78e8e` | Project graph lock and same-Project dependency policy |
 | `crates/pm-application/src/work_package.rs` | `143f7e13620d4843dfa0f279854f0b9f61182e5d` | Project-scoped WP application API |
 | `crates/pm-application/src/work_package_evaluation.rs` | `573cb83e601387375599c96c53e6f86696daa7c9` | Project-scoped evidence/evaluation |
 | `crates/pm-application/src/task_plan.rs` | `002a4b00c3acf1283bbdfe3f54d3825a84a13726` | Project-scoped TaskPlan |
