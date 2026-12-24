@@ -10,8 +10,10 @@
 
 | Artifact | Purpose | Status |
 |---|---|---|
-| [Product-owned WorkPackage design candidate V0.1](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) | Product ownership, cross-Project Task model, persistence/migration questions and password-change scenario | DRAFT |
-| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | Requested; reviewer pending |
+| [Product-owned WorkPackage design candidate V0.1](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) | Historical initial candidate | Superseded |
+| [Product-owned WorkPackage design candidate V0.2](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) | Prior Product-owned WorkPackage candidate | Historical; independent review PASS WITH CONDITIONS applies only to V0.2 |
+| [Product-owned WorkPackage design candidate V0.3](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md) | Revised Task owner fields and optional execution context | DRAFT; targeted independent review pending |
+| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | V0.2 review complete; V0.3 targeted review requested |
 
 ## Verification status
 
@@ -50,3 +52,15 @@
 - **核验要点：** 21 张表计数属实（9+5+4+3 逐张枚举）；无 view/trigger 关联；Primary 全局唯一与 DEV-决策-003 §17.4/DEV-PLAN-002 V1.1 §4.8 无矛盾；现实现三层拒绝跨 Project 赋主且无直接测试（误导性用例名核验属实）；`run_evaluation` 不消费 Task 完成（正向事实）；`add_task_product` 不校验 Product–Project 关联（证实两关系须独立校验）；三列唯一锚 `(tenant_id,project_id,id)` 在 task/requirement/milestone 上不存在（V0.2 §5.2 披露属实）。
 - **评审请求已更新：** [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) §0 完成登记（评审人、时间、基线、结论、未决事项）。
 - **下一步：** Owner Acceptance（尚未完成）；条件 C-1…C-5 作为 DEV-PLAN-004 V0.5 候选的强制输入；V0.2 两条建议补遗（R2-F01 措辞、R1-F02 逐张点名）待 Owner 定承接方式；V0.5 后 targeted re-review。**实现仍未授权；本轮未改动 ai-pm 源码/SQL/migration/API/测试。**
+
+
+## V0.3 Owner-confirmed Task ownership revision — 2026-12-24
+
+- Current candidate: [V0.3](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md).
+- Owner confirmed Task business ownership is not a User/Assignee: `owner_project_id` and `owner_product_id` are mutually exclusive owner fields; exactly one is populated.
+- Existing `project_id` remains the optional Project execution context. Product-owned Task may have no Project context, or may execute in a Project without changing its Product ownership.
+- `task_product` remains a separate Product-beneficiary relation; no automatic link creation or semantic conflation is assumed.
+- V0.2 independent review verdict PASS WITH CONDITIONS remains historical and does not apply to V0.3.
+- DEV-REVIEW-140 request now asks for a targeted independent V0.3 review. Owner acceptance remains pending.
+- Source baseline rechecked: ai-pm latest commit on 2026-12-24 remains `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made. Implementation remains unauthorized.
