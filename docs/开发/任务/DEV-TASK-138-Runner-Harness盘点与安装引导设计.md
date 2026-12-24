@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-138`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Review**（设计候选 + 0.2.0 提案已交付；DEV-REVIEW-138 独立评审返回 **CHANGES REQUIRED**（4 MAJOR F-1…F-4 + 6 MINOR，无 BLOCKER，§5 停止条件均未触发）；待修复轮 + 定向复核 + Owner 批准含 OC-138-1…5）
+- Status: **In Review**（设计候选 r1（blob `1b5c282d`）+ 0.2.0 提案 r1（blob `54e9dcb6`）；评审 CHANGES REQUIRED → 修复轮 → **定向复核通过**（F-1…F-10 全 CLOSED，blob `dc98c078`）；**待 Owner 批准**含 OC-138-1…5）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）**——Owner 功能需求即设计立项授权；实现须独立授权任务
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -92,12 +92,14 @@
 | 2026-12-24 | 设计执行代理 | 设计候选 V0.1 + 协议 0.2.0 增量提案草案交付（commit `049d1257`；设计候选 blob `7175dca0` / 提案 blob `dba6f748`；开工基线 main `df9f5fc5`） | [设计候选](../../认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md) · [INSTALL-001 0.2.0 提案](../../../protocol/IVP-SEM-RUNNER-INSTALL-001-0.2.0-增量提案-草案-2026-12-24.md) |
 | 2026-12-24 | 设计执行代理 | DEV-REVIEW-138 独立评审请求 + result/DEV-TASK-138 归档骨架交付（commit `f65c21fb`）；待独立评审代理执行 + Owner 批准（含 OC-138-1…5） | [DEV-REVIEW-138 评审请求](../评审/DEV-REVIEW-138-Runner-Harness盘点与安装引导设计-评审-请求-2026-12-24.md) · [result/DEV-TASK-138](../../../result/DEV-TASK-138/README.md) |
 | 2026-12-24 | 独立评审代理（DEV-REVIEW-138，非作者全新会话） | 独立评审执行完毕：**CHANGES REQUIRED**（0 BLOCKER / 4 MAJOR / 6 MINOR）——F-1（MAJOR）引导路径 cpk_ 三处 TB-013 字面偏差未按 R-133-4/OC-4/OC-5 先例逐处枚举呈报（OC-138-4 材料不完整）、F-2（MAJOR）`ticket_redeem_failed` 依赖 harness 侧反馈与「Runner 监督仅限进程事实」规范张力、F-3（MAJOR）`harness_discovery` 状态机终态映射不完整（receipt 语义/重放幂等/失败 reason_code 通道）、F-4（MAJOR）trae 取证被官方文档推翻（同日抽核证实 Linux 支持 Ubuntu 20.04+ 且存在 TRAE CLI `traecli exec` 非交互模式）级联探测矩阵/谓词/通道矩阵/O-138-1/3；F-5…F-10 六项 MINOR；**§5 停止条件三项均未触发**（边界可修订消化/TB-013 非必然破界/0.2.0 零改动确认）；OC-138-1…5 覆盖完备无私定，但 OC-138-4 须按 F-1 补强后方可提交 Owner | [评审结果](../../../result/DEV-TASK-138/DEV-REVIEW-138-独立评审结果-2026-12-24.md)（blob `6e64be44`）；dev-ai-om main `3f4632a6` |
+| 2026-12-24 | 原独立评审代理（同会话定向复核） | 定向复核**通过**：F-1…F-10 全部 CLOSED（r1 blob `1b5c282d`/`54e9dcb6` @ `d7b528a6`）——F-1 cpk_ 三处偏差按 R-133-4/OC-4/OC-5 先例逐处枚举进 OC-138-4 材料、F-2 引导会话输出有限采集条款（不参与终态判定，终态唯一依据=复检谓词）、F-3 discovery 终态映射+重放幂等补全、F-4 trae 级联修订完整（TRAE CLI 证实可引导，取证补评审抽核来源）；F-5…F-10 全闭合；越界/状态前置门五项通过（0.1.0 语义零改动不变、OC 未私定、Draft 维持）；新引入问题检查未发现；**达「Owner 批准（含 OC-138-1…5）」质量** | [定向复核](../../../result/DEV-TASK-138/DEV-REVIEW-138-定向复核-2026-12-24.md)（blob `dc98c078`）；dev-ai-om main `39de4fc2` |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 三项功能需求 + 暂停 135；设计修订按设计先行流程立项）。Actor：控制会话。
 - 2026-12-24: Ready → **In Progress**——设计执行代理交付设计候选（七域定案 + R-138-1…3 边界修订提案 + OC-138-1…5 + O-138-1…8）与 INSTALL-001 0.2.0 增量提案草案（0.1.0 已批准语义零改动）+ 评审请求 + result 骨架；七工具 web 实查取证（检索时点 2026-12-24 14:45–15:30 GMT+8）。下一门：独立评审（DEV-REVIEW-138）→ BLOCKER/MAJOR 闭环 → Owner 批准（含 OC）→ 135 契约修订解除暂停。Actor：设计执行代理。
 - 2026-12-24: DEV-REVIEW-138 独立评审返回 **CHANGES REQUIRED**（4 MAJOR / 6 MINOR，无 BLOCKER；停止条件未触发）。**In Progress → In Review**：待修复轮（F-1…F-4 + MINOR；F-4 trae 取证级联修订；OC-138-4 材料按 F-1 补强）→ 定向复核 → Owner 批准（含 OC-138-1…5）→ 135 契约修订解除暂停。Actor：独立评审代理；记录：控制会话。
+- 2026-12-24: DEV-REVIEW-138 定向复核**通过**（F-1…F-10 全 CLOSED；达 Owner 批准质量）。**待 Owner 批准**（含 OC-138-1…5）；批准后修订 135 契约解除暂停。Actor：原评审代理（定向复核）；记录：控制会话。
 
 ## 12. Completion / closure
 

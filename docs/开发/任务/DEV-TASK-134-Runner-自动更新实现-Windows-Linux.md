@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-134`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Ready**（立项材料就绪；Owner 2026-12-24「go」批准设计 [DEV-TASK-132](DEV-TASK-132-Runner-自动更新功能设计.md)——执行派发须 Owner 开会话粘贴提示词）
+- Status: **In Review**（实现交付 2026-12-24：三仓 worktree 分支**未推送**（推送待 Owner 授权）；Windows.Tests 222/222、Linux 容器 213/0、前端 spec+semops 全绿/vue-tsc 0 error；O-5/O-10 定案；R-1…R-5 处置完毕（R-1/R-5 控制会话已落字）；偏差两项登记；待独立评审 + Owner 验收）
 - Authorization: **Authorized（实现，window-runner / linux-runner / ai-pm-frontend 三仓内）**——依据 = Owner 批准的设计候选（blob `d02f21d5`）+ [IVP-RUNNER-DIST-001](../../../protocol/IVP-RUNNER-DIST-001.md) **Approved 0.2.0**；生产部署/发布操作另行授权
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -77,10 +77,12 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready；设计已批准、实现可派发）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | 实现代理（DEV-TASK-134 派发） | 三仓交付（**worktree 分支未推送，推送待 Owner 授权**）：smark-window-runner `feat/dev-task-134-runner-self-update` @ `e252aaf`（基线 `e18a8bc`；Windows.Tests 222/222；1 例 Core.Tests 预存抖动基线复跑同败）；smark-linux-runner 同名分支 @ `7a2a563`（基线 `6bfcb6b`；容器 213/0 + clippy -D warnings 干净）；ai-pm-frontend `feat/dev-task-134-runner-manifest-020` @ `49098e8` + `5c2c259`（spec 18/18、semops+shell 99 例全绿、vue-tsc 0 error）。实现期定案：**O-5** drain 告警阈值 10 分钟（配置化 drain_alert_secs=600，告警不杀执行）；**O-10** install_dir 可配置（默认运行镜像父目录）+ D4-3 五写面 fail-closed 实测验证（部署侧最终归属仍留 Owner）。测试暴露并修复 2 个真 bug（precheck staging 探针误指真实制品路径致 rename ENOENT → 统一 .probe 后缀；make_manager 缺心跳回执致 drain 永久等待 → 补回执闭包）。偏差登记：①update_state/runner_version wire 上报挂 O-9 协议增量（本地状态机 + diagnostics 承载，SEM 协议记录未动——与设计域8 集成点声明一致）；②Postpone UI 未接线（evaluator/PostponeStore 逻辑完整，tray 仅加 Check for updates 菜单）。插单：ai-pm-frontend 分支 `5c2c259` @digua→@idevance 迁移（6 包名+47 imports+AGENTS/docs 共 52 文件，版本 1.8.1 不变零行为变更，pnpm-lock 重建，ops-client 仅补 dist 构建；1593/1595 通过+2 例定位为 ops-client 未构建，构建后 99/99；2 例 ECONNREFUSED :3000 为预存噪声）。过程事故：批量替换曾误触 D:/projects/ai-pm 主仓 4 文件，已 git checkout 还原并核实 0 modified | 三仓分支提交；本文件 §10/§11 回填；R-1/R-5 落字见 [设计候选](../../认知/Runner-自动更新-设计-候选-2026-12-24.md) |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（Owner「go」批准设计后立项；派发提示词交 Owner）。Actor：控制会话。
+- 2026-12-24: **Ready → In Review**——实现交付（三仓分支，未推送待 Owner 授权）；R-1/R-5 已由控制会话落字进设计候选（blob 随本提交演进）；独立评审 + Owner 验收待执行（评审范围含前端分支上的 @idevance 迁移插单提交 `5c2c259`）。Actor：实现代理；记录：控制会话。
 
 ## 12. Completion / closure
 
