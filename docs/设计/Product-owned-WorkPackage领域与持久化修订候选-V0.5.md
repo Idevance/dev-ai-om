@@ -1,7 +1,7 @@
 # Product-owned WorkPackage 领域与持久化修订候选 V0.5
 
 - Date: 2026-12-24
-- Status: **DRAFT — TARGETED INDEPENDENT REVIEW REQUIRED; NOT OWNER-ACCEPTED**
+- Status: **DRAFT / NEEDS REVISION — independent review completed; NOT OWNER-ACCEPTED**
 - Supersedes: V0.4 as the current candidate; V0.1–V0.4 remain historical review artifacts.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Remediation input: [V0.4 targeted independent review](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md), verdict NEEDS REVISION.
