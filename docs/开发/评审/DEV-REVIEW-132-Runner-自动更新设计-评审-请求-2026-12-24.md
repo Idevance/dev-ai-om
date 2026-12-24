@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-132`
 - Type: **Independent design review（独立设计评审，纯设计/文档）**
-- Status: **评审请求已发出；待独立代理执行；本文档不是评审结论**
+- Status: **独立评审已执行完毕（2026-12-24）：结论 CHANGES_REQUIRED（5 MAJOR / 9 MINOR / 7 NOTE，无 BLOCKER）；本文档不是评审结论，结论见报告**
 - Parent Task: [DEV-TASK-132 — Runner 自动更新功能设计](../任务/DEV-TASK-132-Runner-自动更新功能设计.md)
 - 评审目标（两份一体，精确 blob）：
   - 设计候选 [Runner-自动更新-设计-候选-2026-12-24](../../认知/Runner-自动更新-设计-候选-2026-12-24.md)，`Idevance/dev-ai-om/main` 提交 `13a8ea1a`，blob `a2c6e9783b9c5b5cc1d2472460a97de061308f41`
@@ -62,3 +62,13 @@
 - 结论取值：ACCEPT / ACCEPT WITH CHANGES / CHANGES_REQUIRED / REJECT；
 - 对「三处最薄弱点」（设计候选 §7）逐条表态：是否同意、是否有更严重遗漏；
 - 明确声明是否达到「Owner 批准后实现任务可立项」的质量。
+
+## 5. 评审执行记录
+
+- 2026-12-24：独立评审代理（全新会话，与设计作者无会话连续性）执行完毕。结论：**CHANGES_REQUIRED**（0 BLOCKER / 5 MAJOR / 9 MINOR / 7 NOTE）；评审声明当前候选未达「Owner 批准后实现任务可立项」质量，有界文本修订 + MAJOR 定向复核后可达。
+- MAJOR：M-1 防降级/回滚语义内部矛盾（lastApplied 写入时机未定义；域2 规则1「含相等拒绝」与域5.4「回滚后仍尝试同一新版本」按字面互斥）；M-2 drain 硬门未指明协议机制（未引用 `draining`/`accepting_work` 心跳旗标；在途长轮询竞态与 15s 可见性窗口未定义）；M-3 悬挂执行使 drain 无限阻塞且 update-pending 停轮询致 SEM release 路径不可达、无 drain 时长告警；M-4 Windows 崩溃窗口枚举不完整（自检 SHA 失配分支、步骤 3 与看门狗注册间崩溃）；M-5 Linux「无需 root」隐含服务账户对二进制目录 5 类写面可写、无 D3-2 对应前置检查。
+- MINOR 要点：m-4 看门狗 `Local\` 会话 Mutex 跨会话必误判（window-runner 仓库实查依据，SYSTEM 任务会误回滚健康版）；m-1 提案「语义不变」与「version 降级」自相矛盾；m-6 update_state 枚举缺 discovered/postponed；m-7 Linux 制品名与安装名映射未定义；m-8 身份 fail-closed 拒启动被误列为换二进制触发；m-9 required×无签名组合放大未披露。NOTE 七项（n-2 musl 仓库内不可验证等）。
+- 三薄弱点表态：①看门狗同意但 M-4/m-4 为更严重遗漏；②防降级取舍同意但 M-1 使域5.4 承诺按字面不成立；③无签名面同意且披露质量高，补 m-9。
+- 核验：两份目标 blob 零漂移；任务契约当前 blob `0196be2f` 与请求钉 `229b3e26` 差异仅状态回填（§2.2/§7/§9 零变化）；两 runner 仓库 HEAD 与钉住一致、工作树干净；八域无静默缺口、域6 对 Approved 协议零越权、域7 身份分离通过、required=true 无绕过路径。
+- 报告：[DEV-REVIEW-132-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-132/DEV-REVIEW-132-独立评审结果-2026-12-24.md)（blob `26058c7a`；归档提交 `4aa5cf7e`）。
+- 后续：修复轮（M-1…M-5 + MINOR/NOTE 处置）→ MAJOR 定向复核 → Owner 批准。
