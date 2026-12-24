@@ -72,3 +72,4 @@
 - 核验：两份目标 blob 零漂移；任务契约当前 blob `0196be2f` 与请求钉 `229b3e26` 差异仅状态回填（§2.2/§7/§9 零变化）；两 runner 仓库 HEAD 与钉住一致、工作树干净；八域无静默缺口、域6 对 Approved 协议零越权、域7 身份分离通过、required=true 无绕过路径。
 - 报告：[DEV-REVIEW-132-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-132/DEV-REVIEW-132-独立评审结果-2026-12-24.md)（blob `26058c7a`；归档提交 `4aa5cf7e`）。
 - 后续：修复轮（M-1…M-5 + MINOR/NOTE 处置）→ MAJOR 定向复核 → Owner 批准。
+- 2026-12-24 定向复核（原评审代理同会话）：**通过**——21/21 项 CLOSED（5 MAJOR / 9 MINOR / 7 NOTE 全采纳），drain 专项扫描无新洞，越界检查通过；残余 R-1…R-5 全 NOTE 级随实现任务随行；复核声明达「Owner 批准后实现任务可立项」质量。报告：[DEV-REVIEW-132-定向复核-2026-12-24.md](../../../result/DEV-TASK-132/DEV-REVIEW-132-定向复核-2026-12-24.md)（blob `dbbc611c`，归档提交 `f5c01a55`）。下一步 = Owner 批准（设计候选 + DIST-001 0.2.0 修订提案）。
