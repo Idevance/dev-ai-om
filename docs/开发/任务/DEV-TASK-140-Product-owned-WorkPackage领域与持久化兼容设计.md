@@ -143,7 +143,7 @@ Additional exact source evidence at `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50
 
 | Source | Blob SHA | Verified fact |
 |---|---|---|
-| `migrations/0069_wp_doc_type.sql` | Retrieved from exact audit ref; file content verified | Migration 0069 only adds `work-package` to `ai.project_document.doc_type` and `bind_work_package_projection` to the knowledge-write command whitelist. It does not create Product ownership or change the shared document container's Project context. |
+| `migrations/0069_wp_doc_type.sql` | `821b631246df8609d28712fc77db1a89e691e9db` | Migration 0069 only adds `work-package` to `ai.project_document.doc_type` and `bind_work_package_projection` to the knowledge-write command whitelist. It does not create Product ownership or change the shared document container's Project context. |
 | `apps/pm-api/src/pm_work_packages.rs` | `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638` | Create route is Project-nested; reads/writes resolve WorkPackage Project and require Project visibility; Task assignment rejects a Task from another Project. |
 | `apps/pm-api/src/task_products.rs` | `31f8a5dba9ee795b29ed3c631ea685fe5cf38328` | Task→Product links are a separate Task-scoped API resource; it first authorizes the Task's Project. Product acceptance endpoints are also Task-scoped. |
 | `crates/pm-application/src/work_package_projection.rs` | `8ab7ff30667577b3ebc78c00f9cbbb5fca2590e1` | Git projection coordinator is keyed/locked with Project context; Product-owned document path/key behavior is not implemented. |
@@ -158,3 +158,8 @@ Additional exact source evidence at `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50
 6. This source inspection is against the recorded exact ref above. It does not establish that the same commit is the current ai-pm default-branch HEAD; implementation activation must repeat the audit against the then-current HEAD.
 
 Still open before the independent review request is ready for a final candidate: complete 18-table/foreign-key inventory against the current source head, tests and route inventory, explicit Task-sharing policy, Requirement/Milestone target ownership, evidence authorization matrix, Product document adapter choice, legacy backfill cohorts and rollout/rollback sequence.
+
+
+### Exact source HEAD check
+
+On 2026-12-24, GitHub recent-commit lookup for `Idevance/ai-pm` returned `277ff0b1922eb575d683e40dbe50e9477ebc1f26` as the newest commit (2026-12-23T06:57:37Z), message `docs: define Product membership access to associated Projects`. This confirms that the audited source ref was the repository's latest commit at the time of this check, rather than merely an arbitrary historical ref. The current-head check should be repeated before any implementation Task is activated.
