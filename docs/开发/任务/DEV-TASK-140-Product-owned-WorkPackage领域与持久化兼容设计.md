@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.4 remediation candidate delivered; targeted independent review pending**
+- Status: **In Progress — V0.5 remediation candidate delivered; targeted independent review pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
