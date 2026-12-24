@@ -1,0 +1,644 @@
+{
+  "profile": "runner-install-v1-message-samples",
+  "protocol": "IVP-SEM-RUNNER-INSTALL-001",
+  "protocol_version": "0.2.0 (Approved 2026-12-24)",
+  "status": "TBD-S1 fixture (DEV-TASK-135); schema: sem docs/protocol/openapi/runner-install-channel-v1.yaml + json-schema/runner-install-channel-v1.schema.yaml",
+  "redaction_notice": "All sample credential/ticket values below are synthetic test values (never real secrets). TB-013: credential.value and guidance.setup_ticket must never appear in logs, audit, ops read surface, error messages, progress/result echoes, or Runner journals; journals persist InstallCredentialRedacted / ticket fingerprint only. Consumer contract tests MUST scan those surfaces for the sample values (TBD-C1 redaction assertions).",
+  "constants": {
+    "schema_version": 1,
+    "message_types": [
+      "runner.install.poll",
+      "runner.install.receipt",
+      "runner.install.progress",
+      "runner.install.result",
+      "runner.install.discovery",
+      "runner.harness.setup_redeem"
+    ],
+    "poll_wait_max_ms": 30000,
+    "credential_value_max_bytes": 8192,
+    "detail_max_chars": 256,
+    "result_timeout_secs_default": 21600,
+    "reason_code_registry": {
+      "hash_mismatch": [
+        "verify"
+      ],
+      "path_outside_root": [
+        "download",
+        "verify"
+      ],
+      "credential_unavailable": [
+        "configure"
+      ],
+      "install_failed": [
+        "install"
+      ],
+      "configure_failed": [
+        "configure"
+      ],
+      "validate_failed": [
+        "validate"
+      ],
+      "harness_not_detected": [
+        "probe"
+      ],
+      "no_guidance_channel": [
+        "probe"
+      ],
+      "template_hash_mismatch": [
+        "dispatch"
+      ],
+      "guidance_not_completed": [
+        "verify"
+      ],
+      "ticket_redeem_failed": [
+        "verify"
+      ]
+    },
+    "command_kinds": [
+      "harness_install",
+      "harness_guidance",
+      "harness_discovery"
+    ],
+    "guidance_phases": [
+      "probe",
+      "dispatch",
+      "guide",
+      "verify"
+    ],
+    "discovery_tool_ids": [
+      "opencode-cli",
+      "opencode-desktop",
+      "z-code",
+      "deepseek-harness",
+      "codex",
+      "trae",
+      "workbuddy"
+    ],
+    "discovery_triggers": [
+      "enroll_first_check",
+      "startup_first_check",
+      "command",
+      "manual_retry"
+    ],
+    "placeholder_vocabulary": [
+      "{{platform_base_url}}",
+      "{{setup_ticket}}",
+      "{{server_name}}"
+    ]
+  },
+  "identity_handles": {
+    "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+    "runner_id": "b3e2f2c0-1111-4a2d-9c11-7f5f0a2b3c4d",
+    "progress_id": "c4d3e3d1-2222-4a2d-9c11-7f5f0a2b3c4d",
+    "result_id": "d5e4f4e2-3333-4a2d-9c11-7f5f0a2b3c4d",
+    "retries_command_id": "a7f8d9c0-4444-4a2d-9c11-7f5f0a2b3c4d",
+    "guidance_command_id": "1c2d3e4f-5555-4a2d-9c11-7f5f0a2b3c4d",
+    "discovery_command_id": "2d3e4f50-6666-4a2d-9c11-7f5f0a2b3c4d",
+    "discovery_id": "3e4f5061-7777-4a2d-9c11-7f5f0a2b3c4d",
+    "guidance_progress_id": "4f506172-8888-4a2d-9c11-7f5f0a2b3c4d",
+    "guidance_result_id": "50617283-9999-4a2d-9c11-7f5f0a2b3c4d"
+  },
+  "positive": {
+    "poll_request": {
+      "message_type": "runner.install.poll",
+      "schema_version": 1,
+      "request_id": "e6f5a5f3-5555-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "wait_ms": 0
+      }
+    },
+    "poll_result_with_offer": {
+      "commands": [
+        {
+          "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+          "command_kind": "harness_install",
+          "artifact": {
+            "artifact_id": "opencode-cli-windows-x64",
+            "version": "2.5.0",
+            "download_url": "https://frontend.internal/download/opencode-cli-windows-x64-2.5.0",
+            "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "size_bytes": 4096
+          },
+          "target": {
+            "harness_profile": "opencode",
+            "install_dir": "C:\\Tools\\opencode-2.5.0",
+            "config_path": "C:\\Users\\op\\.config\\opencode\\opencode.json"
+          },
+          "mcp_registration": {
+            "server_name": "ai-pm",
+            "url": "http://10.1.1.20:18090/mcp",
+            "header_name": "Authorization",
+            "transport": "http"
+          },
+          "credential": {
+            "kind": "cpk_api_key",
+            "value": "SAMPLE-CREDENTIAL-VALUE-NOT-A-REAL-SECRET",
+            "key_id": "platform-key-1",
+            "fingerprint": "0123456789abcdef"
+          },
+          "validate": {
+            "version_command_args": [
+              "--version"
+            ],
+            "expect_exit_code": 0
+          },
+          "created_at": "2026-12-24T06:00:00Z"
+        }
+      ]
+    },
+    "poll_result_empty": {
+      "commands": []
+    },
+    "receipt_request": {
+      "message_type": "runner.install.receipt",
+      "schema_version": 1,
+      "request_id": "f7a6b6a4-6666-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d"
+      }
+    },
+    "receipt_result_accepted": {
+      "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+      "receipt": "accepted"
+    },
+    "receipt_result_duplicate": {
+      "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+      "receipt": "duplicate"
+    },
+    "progress_started_request": {
+      "message_type": "runner.install.progress",
+      "schema_version": 1,
+      "request_id": "a8b7c7b5-7777-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "progress_id": "c4d3e3d1-2222-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+        "phase": "download",
+        "status": "started",
+        "detail": "download started"
+      }
+    },
+    "progress_done_request": {
+      "message_type": "runner.install.progress",
+      "schema_version": 1,
+      "request_id": "b9c8d8c6-8888-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "progress_id": "c4d3e3d1-2222-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+        "phase": "verify",
+        "status": "done",
+        "detail": "sha256 verified"
+      }
+    },
+    "progress_result_201": {
+      "progress_id": "c4d3e3d1-2222-4a2d-9c11-7f5f0a2b3c4d",
+      "disposition": "accepted"
+    },
+    "progress_result_200_duplicate": {
+      "progress_id": "c4d3e3d1-2222-4a2d-9c11-7f5f0a2b3c4d",
+      "disposition": "duplicate"
+    },
+    "result_failed_request": {
+      "message_type": "runner.install.result",
+      "schema_version": 1,
+      "request_id": "cad9e9d7-9999-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "result_id": "d5e4f4e2-3333-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+        "outcome": "failed",
+        "phase": "verify",
+        "reason_code": "hash_mismatch",
+        "detail": "sha256 mismatch after download"
+      }
+    },
+    "result_succeeded_request": {
+      "message_type": "runner.install.result",
+      "schema_version": 1,
+      "request_id": "dbe0faf8-aaaa-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "result_id": "d5e4f4e2-3333-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+        "outcome": "succeeded",
+        "installed_version": "2.5.0"
+      }
+    },
+    "result_response_201": {
+      "result_id": "d5e4f4e2-3333-4a2d-9c11-7f5f0a2b3c4d",
+      "disposition": "accepted"
+    },
+    "journal_redacted_view": {
+      "description": "Runner local journal entry shape (protocol §5.6.1) — the credential redacted view, NEVER the value.",
+      "command_id": "0b9e6c1e-0f31-4a2d-9c11-7f5f0a2b3c4d",
+      "credential_redacted": {
+        "kind": "cpk_api_key",
+        "key_id": "platform-key-1",
+        "fingerprint": "0123456789abcdef",
+        "value_length": 39
+      },
+      "phases": {
+        "download": "done",
+        "verify": "done"
+      }
+    },
+    "poll_result_with_guidance_offer": {
+      "commands": [
+        {
+          "command_id": "1c2d3e4f-5555-4a2d-9c11-7f5f0a2b3c4d",
+          "command_kind": "harness_guidance",
+          "target": {
+            "harness_profile": "opencode"
+          },
+          "guidance": {
+            "template_id": "idevance-mcp-init",
+            "template_version": "1",
+            "template_sha256": "7b99f5eb2699d3b98e73ace7e3d4465bc512493ed880bc15a31d5f73b66d4751",
+            "template_body": "你的任务是为一台机器初始化 idevance MCP 注册。\n1. 访问 http://10.1.1.20:18090/internal/harness/v1/setup-tickets/redeem，携带一次性票据 SAMPLE-SETUP-TICKET-NOT-A-REAL-SECRET-0f31a9。\n2. 将注册信息写入你自身的 MCP 配置；API 密钥值只写入 MCP 配置本身。\n3. 确认工具列表出现 idevance 的工具。\n",
+            "platform_base_url": "http://10.1.1.20:18090",
+            "server_name": "idevance",
+            "setup_ticket": "SAMPLE-SETUP-TICKET-NOT-A-REAL-SECRET-0f31a9"
+          },
+          "created_at": "2026-12-24T06:00:00Z"
+        }
+      ]
+    },
+    "poll_result_with_discovery_offer": {
+      "commands": [
+        {
+          "command_id": "2d3e4f50-6666-4a2d-9c11-7f5f0a2b3c4d",
+          "command_kind": "harness_discovery",
+          "target": {
+            "harness_profile": "*"
+          },
+          "created_at": "2026-12-24T06:00:00Z"
+        }
+      ]
+    },
+    "guidance_progress_request": {
+      "message_type": "runner.install.progress",
+      "schema_version": 1,
+      "request_id": "61728394-aaaa-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "progress_id": "4f506172-8888-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "1c2d3e4f-5555-4a2d-9c11-7f5f0a2b3c4d",
+        "phase": "dispatch",
+        "status": "started",
+        "detail": "headless injection launched"
+      }
+    },
+    "guidance_result_request": {
+      "message_type": "runner.install.result",
+      "schema_version": 1,
+      "request_id": "728394a5-bbbb-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "result_id": "50617283-9999-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "1c2d3e4f-5555-4a2d-9c11-7f5f0a2b3c4d",
+        "outcome": "succeeded"
+      }
+    },
+    "guidance_result_failed_probe_request": {
+      "message_type": "runner.install.result",
+      "schema_version": 1,
+      "request_id": "8394a5b6-cccc-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "result_id": "94a5b6c7-dddd-4a2d-9c11-7f5f0a2b3c4d",
+        "command_id": "1c2d3e4f-5555-4a2d-9c11-7f5f0a2b3c4d",
+        "outcome": "failed",
+        "phase": "probe",
+        "reason_code": "no_guidance_channel"
+      }
+    },
+    "discovery_report_request_autonomous": {
+      "message_type": "runner.install.discovery",
+      "schema_version": 1,
+      "request_id": "a5b6c7d8-eeee-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "discovery_id": "3e4f5061-7777-4a2d-9c11-7f5f0a2b3c4d",
+        "trigger": "startup_first_check",
+        "sampled_at": "2026-12-24T06:00:00Z",
+        "tools": [
+          {
+            "tool_id": "opencode-cli",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec",
+              "config_present"
+            ],
+            "version": "2.5.0",
+            "config_paths": [
+              "C://Users//op//.config//opencode//opencode.json"
+            ],
+            "mcp_registered": true,
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "opencode-desktop",
+            "os": "windows",
+            "detected": "no",
+            "method": [],
+            "mcp_registered": null,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "z-code",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "config_present"
+            ],
+            "config_paths": [
+              "C://Users//op//.zcode//cli//config.json"
+            ],
+            "mcp_registered": false,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "deepseek-harness",
+            "os": "windows",
+            "detected": "unknown",
+            "method": [],
+            "mcp_registered": null,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "codex",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec"
+            ],
+            "version": "1.0.0",
+            "mcp_registered": null,
+            "predicate_detail": "config_parse_failed",
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "trae",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec"
+            ],
+            "version": "0.9.0",
+            "mcp_registered": null,
+            "predicate_detail": "global_path_unverified",
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "workbuddy",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "config_present"
+            ],
+            "config_paths": [
+              "C://Users//op//.workbuddy//mcp.json"
+            ],
+            "mcp_registered": true,
+            "predicate_detail": "trust_state_not_visible",
+            "guidance_channel": "none"
+          }
+        ]
+      }
+    },
+    "discovery_report_request_command_triggered": {
+      "message_type": "runner.install.discovery",
+      "schema_version": 1,
+      "request_id": "b6c7d8e9-ffff-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "discovery_id": "3e4f5061-7777-4a2d-9c11-7f5f0a2b3c4d",
+        "trigger": "command",
+        "command_id": "2d3e4f50-6666-4a2d-9c11-7f5f0a2b3c4d",
+        "sampled_at": "2026-12-24T06:00:00Z",
+        "tools": [
+          {
+            "tool_id": "opencode-cli",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec",
+              "config_present"
+            ],
+            "version": "2.5.0",
+            "config_paths": [
+              "C://Users//op//.config//opencode//opencode.json"
+            ],
+            "mcp_registered": true,
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "opencode-desktop",
+            "os": "windows",
+            "detected": "no",
+            "method": [],
+            "mcp_registered": null,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "z-code",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "config_present"
+            ],
+            "config_paths": [
+              "C://Users//op//.zcode//cli//config.json"
+            ],
+            "mcp_registered": false,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "deepseek-harness",
+            "os": "windows",
+            "detected": "unknown",
+            "method": [],
+            "mcp_registered": null,
+            "guidance_channel": "unverified"
+          },
+          {
+            "tool_id": "codex",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec"
+            ],
+            "version": "1.0.0",
+            "mcp_registered": null,
+            "predicate_detail": "config_parse_failed",
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "trae",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "exec"
+            ],
+            "version": "0.9.0",
+            "mcp_registered": null,
+            "predicate_detail": "global_path_unverified",
+            "guidance_channel": "cli_headless"
+          },
+          {
+            "tool_id": "workbuddy",
+            "os": "windows",
+            "detected": "yes",
+            "method": [
+              "config_present"
+            ],
+            "config_paths": [
+              "C://Users//op//.workbuddy//mcp.json"
+            ],
+            "mcp_registered": true,
+            "predicate_detail": "trust_state_not_visible",
+            "guidance_channel": "none"
+          }
+        ]
+      }
+    },
+    "discovery_report_result_accepted": {
+      "discovery_id": "3e4f5061-7777-4a2d-9c11-7f5f0a2b3c4d",
+      "disposition": "accepted",
+      "command_state": "succeeded"
+    },
+    "discovery_report_result_duplicate": {
+      "discovery_id": "3e4f5061-7777-4a2d-9c11-7f5f0a2b3c4d",
+      "disposition": "duplicate"
+    },
+    "setup_ticket_redeem_request": {
+      "message_type": "runner.harness.setup_redeem",
+      "schema_version": 1,
+      "request_id": "c7d8e9f0-1111-4a2d-9c11-7f5f0a2b3c4d",
+      "payload": {
+        "ticket": "SAMPLE-SETUP-TICKET-NOT-A-REAL-SECRET-0f31a9"
+      }
+    },
+    "setup_ticket_redeem_result": {
+      "server_name": "idevance",
+      "url": "http://10.1.1.20:18090/mcp",
+      "header_name": "Authorization",
+      "transport": "http",
+      "credential": {
+        "kind": "cpk_api_key",
+        "value": "SAMPLE-CREDENTIAL-VALUE-NOT-A-REAL-SECRET",
+        "key_id": "platform-key-1",
+        "fingerprint": "0123456789abcdef"
+      }
+    }
+  },
+  "negative": {
+    "command_unknown": {
+      "http_status": 404,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_UNKNOWN",
+        "detail": "install command unknown to this runner",
+        "retryable": false
+      }
+    },
+    "command_already_terminal_on_receipt": {
+      "http_status": 409,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_ALREADY_TERMINAL",
+        "detail": "install command is not in the offered state",
+        "retryable": false
+      }
+    },
+    "command_already_terminal_on_progress": {
+      "http_status": 409,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_ALREADY_TERMINAL",
+        "detail": "install command is terminal",
+        "retryable": false
+      }
+    },
+    "progress_conflict": {
+      "http_status": 409,
+      "error": {
+        "class": "protocol",
+        "code": "PROGRESS_CONFLICT",
+        "detail": "same progress id carries a different payload",
+        "retryable": false
+      }
+    },
+    "result_conflict": {
+      "http_status": 409,
+      "error": {
+        "class": "protocol",
+        "code": "PROGRESS_CONFLICT",
+        "detail": "same result id carries a different payload",
+        "retryable": false
+      }
+    },
+    "version_unsupported": {
+      "http_status": 400,
+      "error": {
+        "class": "protocol",
+        "code": "VERSION_UNSUPPORTED",
+        "detail": "message_type or schema_version is not supported by this channel",
+        "retryable": false
+      }
+    },
+    "command_invalid_unknown_field": {
+      "http_status": 400,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_INVALID",
+        "detail": "install command payload violates the field contract",
+        "retryable": false
+      },
+      "note": "deny_unknown_fields applies to the envelope AND every payload sub-object (artifact/target/mcp_registration/credential/validate)."
+    },
+    "command_invalid_detail_echoes_credential": {
+      "http_status": 400,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_INVALID",
+        "detail": "payload.detail must not contain credential values",
+        "retryable": false
+      },
+      "note": "SEM decrypts the stored credential and compares against detail (redaction server-side anchor; TB-013)."
+    },
+    "session_unknown": {
+      "http_status": 401,
+      "error": {
+        "class": "protocol",
+        "code": "SESSION_UNKNOWN",
+        "detail": "missing or malformed data-channel session header",
+        "retryable": false
+      }
+    },
+    "discovery_conflict": {
+      "http_status": 409,
+      "error": {
+        "class": "protocol",
+        "code": "DISCOVERY_CONFLICT",
+        "detail": "same discovery_id with a different payload hash",
+        "retryable": false
+      }
+    },
+    "ticket_unknown": {
+      "http_status": 404,
+      "error": {
+        "class": "protocol",
+        "code": "TICKET_UNKNOWN",
+        "detail": "setup ticket unknown, expired, or already redeemed (no oracle)",
+        "retryable": false
+      }
+    },
+    "guidance_template_hash_mismatch": {
+      "http_status": 200,
+      "note": "Runner dispatch phase refuses any injection when sha256(template_body) != template_sha256; reports failed at phase=dispatch with reason_code=template_hash_mismatch."
+    },
+    "discovery_report_command_id_pairing": {
+      "http_status": 400,
+      "error": {
+        "class": "protocol",
+        "code": "COMMAND_INVALID",
+        "detail": "command_id is required when trigger=command; absent otherwise",
+        "retryable": false
+      }
+    }
+  }
+}
