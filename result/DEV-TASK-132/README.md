@@ -9,7 +9,7 @@
 |---|---|---|
 | 设计候选（八域 + 决策清单 + 开放清单） | [docs/认知/Runner-自动更新-设计-候选-2026-12-24.md](../../docs/认知/Runner-自动更新-设计-候选-2026-12-24.md) | dev-ai-om `13a8ea1a`，blob `a2c6e9783b9c5b5cc1d2472460a97de061308f41` |
 | IVP-RUNNER-DIST-001 修订提案 0.2.0 | [docs/认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md](../../docs/认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md) | 提交 `13a8ea1a`，blob `275bc265fe158d29eb8a151e2973ef16e9cde685` |
-| 评审请求 | [docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md](../../docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md) | 见文件头（blob 在请求提交后钉住） |
+| 评审请求 | [docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md](../../docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md) | 提交 `e5cc13e6`，blob `646e1c8d9589f70a936305da62c5720b09792ca5` |
 
 ## 基线披露
 
