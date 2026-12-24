@@ -143,3 +143,12 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - Explicit disposition for all V0.3 Major findings and inherited V0.2 C-1…C-5/evidence drift.
 - State whether V0.4 is coherent for Owner Acceptance; return any new business decision to Owner.
 - No implementation repository writes, SQL/DDL/migration, backfill, API/test changes, Figma edits, merge, release or deployment.
+
+
+## 9. V0.4 review completed — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 5 Major / 4 Minor / 3 Observation). [Report V0.3](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md).
+- Source baseline rechecked: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- V0.4 is not eligible for Owner Acceptance. Request V0.5 remediation before another review.
+- V0.5 must explicitly resolve all M-01…M-05 and m-01…m-04, and retain C-1…C-5/evidence drift as open until evidenced.
+- This review did not modify ai-pm implementation repository.
