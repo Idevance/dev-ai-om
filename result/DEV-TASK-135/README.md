@@ -1,0 +1,43 @@
+# result/DEV-TASK-135 — 无人值守 MCP 初始安装实现（sem + 双 Runner）归档索引
+
+- 任务契约：[docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md](../../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)
+- 状态：**实现完成，待独立评审 + Owner 验收**（生产启用另授权，协议 §13 ⑥）
+- 归档日期：2026-12-24
+
+## 三仓交付（分支 `feat/install-channel`）
+
+| 仓 | 提交 | 测试 | 状态 |
+|---|---|---|---|
+| `Idevance/sem` | `46251c8`（0.1.0 四端点）→ `66fbd60`（0.2.0 五端点/模板库/ticket）→ `a5f8394`（TBD-S1 0.2.0 协议交付）→ `ffdf43d` + `63142c9`（O-3/O-8/O-9 定案登记+断链修复） | **268 passed / 0 failed**（`cargo test --workspace`，DATABASE_URL=postgres://postgres:postgres@127.0.0.1:16434/postgres）；clippy 0 warning；`cargo fmt --check` 通过 | PR [#44](https://github.com/Idevance/sem/pull/44) — CI 全绿（rust×2 + validate-contracts） |
+| `Idevance/window-runner` | `5e1d6b8`（0.1.0 执行器+18 tests）→ `4808720`（0.2.0 discovery/guidance/wire020，+19 tests） | **228 passed / 0 failed**（`dotnet test`） | [feat/install-channel](https://github.com/Idevance/window-runner/tree/feat/install-channel) 已推；PR 需 Owner 用 `https://github.com/Idevance/window-runner/pull/new/feat/install-channel` 新建（PAT 权限不足，CI workflow 仅 PR 触发）。⚠️ 与 DEV-TASK-134 平行 worktree（e252aaf）错峰：仅在本分支工作 |
+| `Idevance/linux-runner` | `7f7f6bf`（0.1.0 基线）→ `12b7a74`（0.2.0 wire020/discovery/guidance）→ `f5a1f6f`（fmt）→ `12c8d00`（clippy clean） | **155 passed / 0 failed**（`cargo test --lib`，rust:1 容器）；48 sem_install tests；clippy -D warnings 0；fmt 通过 | [feat/install-channel](https://github.com/Idevance/linux-runner/tree/feat/install-channel) 已推；CI 绿（run 51552778186）；PR 需 Owner 用 `https://github.com/Idevance/linux-runner/pull/new/feat/install-channel` 新建 |
+
+## 九域覆盖对照（任务契约 §2.2）
+
+| 域 | 交付 | 落点 |
+|---|---|---|
+| 1 SEM 五端点+状态机+审计+密文+模板库+ticket | ✅ 五端点（poll/receipts/progress/results/discovery）+ `harness_setup_routes`（/internal/harness/v1/setup-tickets/redeem）；三 kind 单槽（跨 kind）；guidance 铸造审计链五字段；AES-256-GCM CredentialVault（O-3）；stale 6h；模板库单源/版本化/sha256/占位符封闭自检；setup_ticket 一次性/15min TTL/绑定/吊销 | `migrations/0013_*.sql`；`sem-protocol/runner_install.rs`；`sem-infrastructure/identity/install_api.rs` |
+| 2/3 双 Runner 安装事务执行器 | ✅ 0.1.0 已基线（window `5e1d6b8` / linux `7f7f6bf`）；根护栏/白名单/journal/restart-resume/credential_unavailable | `linux src/sem_install/{wire,journal,executor,client}.rs`；`window SemRunner/SemInstall*.cs` |
+| 4 协议交付 TBD-S1 | ✅ OpenAPI（五端点+redeem 承载呈报+三 kind union+phase/reason 注册表+错误码）+ JSON Schema（oneOf 6/defs 5 新）+ fixtures（25 positive/13 negative 含 0.2.0） | sem `docs/protocol/openapi|json-schema/runner-install-channel-v1.*`；dev-ai-om `protocol/fixtures/runner-install-samples.json` |
+| 5 ops 0.4.0 提案草案 | ✅ Proposed 未批准：发起/撤回/读面 + `sem-ops-install` scope + §4A 盘点区块/命令历史/引导入口 TBD-OPS-0.4.0-4 | dev-ai-om `protocol/IVP-SEM-OPS-001-0.4.0-增量提案-草案-2026-12-24.md` |
+| 6 定案回填 | ✅ O-3/O-8/O-9 登记 + 残留处置 | sem `docs/architecture/runner-install-channel-v1-implementation-decisions.md` |
+| 7 harness_discovery | ✅ 七工具闭集三级探测双平台 + 文件级谓词（opencode/z-code/codex/trae/workbuddy/dsh）+ discovery 上报（自主+命令触发；`mcp_registered` null 透传；首报落 succeeded 映射） | sem `discovery_endpoint`；window `SemHarnessDiscovery.cs`；linux `discovery.rs` |
+| 8 harness_guidance | ✅ 模板 sha256 强制校验→headless 注入（opencode run/codex exec argv 直传无 shell）→guide 相位→verify 谓词唯一终态；probe 拒 no_guidance_channel/harness_not_detected；journal 只存 ticket 指纹 | window `SemGuidanceExecutor.cs`；linux `guidance.rs`；sem `mint_guidance_command`/`redeem_setup_ticket` |
+| 9 TBD-C1 扩展用例+redaction 扫描门 | ✅ guidance 全链/discovery 双路径映射/setup_ticket 一次性+脱敏/template 自检/单槽跨 kind（sem 8 新测试）；Runner 双端 journal ticket 指纹扫描断言；TB-013 三处扫描全绿 | sem `tests/runner_install_channel.rs`；window `SemGuidanceDiscoveryTests.cs`；linux `guidance.rs` tests |
+
+## O-3 / O-8 / O-9 定案与残留处置
+
+| 项 | 定案 | 残留/负责方 |
+|---|---|---|
+| O-3 | **AES-256-GCM** + `SEM_INSTALL_CREDENTIAL_KEY`（fail-closed）；`credential_blob`/`ticket_blob` 只存密文；`key_id` 预留轮换；两条路径（install offer OC-5 偏差 / guidance ticket 自拉取 D138-4）共用保险库 | 密钥轮换细则 + 平台 IAM `cpk_` 生成权威（O-3 原呈报项，Owner/IAM，不阻塞实现） |
+| O-8 | **第二命令拒绝不排队**：同 Runner 非终态命令 → 409 `INSTALL_SLOT_OCCUPIED`；跨 kind 单槽；重试 = 新命令 + `retries_command_id` | 无（已实现钉死） |
+| O-9 | **沿用既有独立门**：internal-http 明文（DATA-001 §2）；无新增 TLS 面/依赖；linux 客户端拒 https origin；window 客户端不构造传输层 | 生产前按既有 TLS 门执行（Owner 既有门；协议 §13 ⑥ 另授权） |
+
+## 归档清单
+
+- [x] 三仓实现 + 测试 + 分支推送（sem PR #44 CI 绿；window/linux 分支已推、PR 待 Owner 建）
+- [x] TBD-S1（OpenAPI/JSON Schema/fixtures）0.2.0
+- [x] OPS-001 0.4.0 提案草案（Proposed，未实现 ops 端点——红线遵守）
+- [x] O-3/O-8/O-9 实现级定案登记
+- [ ] 独立评审（待派发）
+- [ ] Owner 验收（Completed 前置；生产启用另授权）

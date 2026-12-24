@@ -85,6 +85,7 @@
 | 2026-12-24 | 控制会话 | 任务立项（Ready；设计+协议已批准、实现可派发）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
 | 2026-12-24 | **Owner**（记录：控制会话） | **暂停**（未派发）：提出三项功能修订——①Runner 盘点本机 OS 已装 harness（opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy 七项）；②检测各 harness 的 idevance MCP 注册；③未装则 Runner 发起固定引导提示词、让 harness 经 LLM 自装并告知平台地址（如 http://10.1.1.20）。属 133 已批准设计的范围修订——设计修订立项 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)；本任务暂停待其批准后修订契约 | 本文件 §11；DEV-TASK-138 |
 | 2026-12-24 | **Owner**（记录：控制会话） | **批准 138 + 解除暂停**：「批准 138（按推荐）」落地（设计候选 r1 + INSTALL-001 Approved 0.2.0 + OC-138-1…5 + 执行边界附记）；本契约按 138 设计修订（§2.2 增域 7/8/9、域 1 五端点+模板库+setup_ticket 端点）解除暂停转 **Ready** | 协议 §15「0.2.0（批准合并）」行；执行边界附记；本文件 §2.2；看板 |
+| 2026-12-24 | 实现代理 | 三仓 0.2.0 实现完成：sem 五端点+模板库+ticket（268 tests）PR #44 CI 绿；window 228 tests；linux 155 tests CI 绿；TBD-S1（OpenAPI/Schema/fixtures）0.2.0；OPS-001 0.4.0 草案扩盘点区块（Proposed）；O-3/O-8/O-9 定案登记；result/DEV-TASK-135 归档 | result/DEV-TASK-135/README.md；三仓 feat/install-channel 提交见 README |
 
 ## 11. Status log
 
