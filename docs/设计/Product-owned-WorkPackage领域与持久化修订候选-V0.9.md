@@ -27,11 +27,11 @@ All technical details below are candidate recommendations, not approved DDL or i
 
 | Finding | V0.8 response | Status |
 |---|---|---|
-| M-01 Physical Task child inventory incomplete | Add a named physical-table inventory with known constraints, scope classification, writer/consumer evidence and explicit unknowns | Partially addressed; full C-1 inventory remains OPEN |
-| M-02 Exact route and internal caller inventory incomplete | Add method/path/handler inventory for routes verified in the V0.7 report; distinguish verified routes from unenumerated MCP/internal paths | Partially addressed; full C-1/C-2 remains OPEN |
-| m-01 `accepted_by` actor mismatch | Normative application contract: remove caller authority over actor identity; persist only authenticated human principal | Design rule; requires implementation verification |
-| O-01 Acceptance revision freshness | Return to Owner as an explicit policy decision; V0.8 does not select either behavior | OPEN — Owner decision required |
-| O-02 Legacy compatibility/cutover | Add explicit compatibility matrix for legacy Project Tasks, historical beneficiaries/acceptances and Product-native Tasks | Candidate; parity evidence and C-1/C-4 remain OPEN |
+| M-01 Task-reference inventory omissions | V0.9 adds named baseline Task references and later-migration references, with conservative pre-bind scope and source pins | Documentation remediation delivered; full C-1 census remains OPEN |
+| M-02 Route method and missing endpoint rows | V0.9 corrects delivery-refs to POST and adds Task list and policy-override routes, while disclosing current Project guards | Verified subset corrected; full C-1/C-2 census remains OPEN |
+| m-01 `accepted_by` actor mismatch | Retain the authenticated-human-only application contract; current source mismatch remains an implementation gate | OPEN — no implementation changes |
+| O-01 Acceptance revision freshness | Preserve the two options; V0.9 makes no policy choice | OPEN — Owner decision required |
+| O-02 Legacy compatibility/cutover | Retain V0.8 matrix; expanded Task-reference inventory is not row-level migration/parity evidence | OPEN — C-1/C-4 evidence required |
 
 ## 3. Physical Task persistence inventory (known source facts)
 
