@@ -46,7 +46,7 @@
 ## 3. 交互生命周期
 
 - 发起者：命令铸造 = ops 操作员经 SEM 写面（OPS-001 增量，本协议不定义其线路）；命令消费 = Runner。SEM 从不主动推送（V1 无 server push）。
-- 主循环：Runner 在 data 常驻循环中**并行**轮询 `/install/poll`（与 executions/poll 互补，二者独立；安装投递不受执行派发 eligibility 门禁约束，但受本协议单槽约束）→ 收到命令 offer：先本地 durable journal 落命令 → `/install/receipts` 回执 → 执行安装事务（§5.3 相位）→ 逐相位 `/install/progress` → 终态 `/install/results`。
+- 主循环：Runner 在 data 常驻循环中**并行**轮询 `/install/poll`（与 executions/poll 互补，二者独立；安装投递不受执行派发 eligibility 门禁约束，但受本协议单槽约束）→ 收到命令 offer：先本地 durable journal 落命令（**凭据脱敏视图**，见 §5.6.1）→ `/install/receipts` 回执 → 执行安装事务（§5.3 相位）→ 逐相位 `/install/progress` → 终态 `/install/results`。
 - 同步/异步：每次 HTTP 同步；安装本身异步，经状态机 + progress 跟踪。
 - 接受点：poll 交出命令 = SEM 侧持久迁移 `queued→offered`（同事务写审计）；receipt = `offered→receipt_accepted`；progress = append-only 事实；result = 终态落定。均非业务完成事实。
 - 操作身份：`command_id`（SEM 铸造，per 命令）、`progress_id`（Runner 铸造，per 进度事实）、`result_id`（Runner 铸造，per 终态事实）。
@@ -71,7 +71,7 @@
 
 ### 5.0 封套
 
-沿用 identity 通道封套：`{message_type, schema_version, request_id, payload}`，`deny_unknown_fields`，`schema_version` 精确为 `1`。message_type 词表（本协议自有，**不**加入 DATA-001 冻结词表）：`runner.install.poll`、`runner.install.receipt`、`runner.install.progress`、`runner.install.result`。
+沿用 identity 通道封套：`{message_type, schema_version, request_id, payload}`，`deny_unknown_fields`，`schema_version` 精确为 `1`。**unknown-fields 约束（规范）**：`deny_unknown_fields` 不仅作用于封套顶层，同样作用于 payload 内全部子对象（`artifact`/`target`/`mcp_registration`/`credential`/`validate`）——任何一层出现未知字段均拒绝（400 `COMMAND_INVALID`）。message_type 词表（本协议自有，**不**加入 DATA-001 冻结词表）：`runner.install.poll`、`runner.install.receipt`、`runner.install.progress`、`runner.install.result`。
 
 ### 5.1 安装命令 offer（poll 响应 `commands[]`，至多一条）
 
@@ -79,11 +79,11 @@
 |---|---|---:|---:|---|
 | `command_id` | UUID string | 是 | 否 | 稳定命令身份；幂等与去重键 |
 | `command_kind` | enum | 是 | 否 | 0.1.0 仅 `harness_install`（`runner_update` 为 132 线预留，**本文档不定义其语义**） |
-| `artifact` | object | 是 | 否 | `{artifact_id: string, version: string, download_url: string(uri, https/http), sha256: string(64 位小写十六进制), size_bytes: int>0, signature: string?}`；sha256 强制比对；signature 本版保留不校验（设计候选 O-2） |
-| `target` | object | 是 | 否 | `{harness_profile: string(Runner 本地 profile 映射键，同 DATA-001 语义), install_dir: string(目标机绝对路径), config_path: string(Harness MCP 配置文件路径)}` |
-| `mcp_registration` | object | 是 | 否 | `{server_name: string, url: string, header_name: string, transport: enum`http`/`sse`}`——**不含凭据值**；凭据在独立字段 |
-| `credential` | object | 是 | 否 | `{kind: enum`cpk_api_key`/`none`, value: string(≤8KiB), key_id: string, fingerprint: string(sha256 前 16 位)}`；`kind=none` 时 value 为空串且不得含任何机密。**redaction 规范**：value 永不进入日志/审计/ops 读面/错误消息/progress/result 回显（同 DATA-001 §11 prompt.body 纪律；只记 key_id + fingerprint + 长度） |
-| `validate` | object | 是 | 否 | 字段化验证步骤白名单：`{version_command_args: array<string>(≤8 项, 每项 ≤64 字符, 仅字母数字-_.), expect_exit_code: int}`——无 shell 语义：参数数组逐项传递、不经 shell 拼接、不得含路径分隔符/重定向/管道字符（服务端与客户端双侧校验，违例 400） |
+| `artifact` | object | 是 | 否 | `{artifact_id: string, version: string, download_url: string(uri, https/http), sha256: string(64 位小写十六进制), size_bytes: int>0, signature: string?}`；sha256 强制比对；signature 本版保留不校验（设计候选 O-2）。**download_url 约束（规范）**：不得携带凭据类 query 参数；如未来引入带签名/令牌的带参 URL，其落日志/journal 形态须随协议修订显式定义，不得默认全量落盘 |
+| `target` | object | 是 | 否 | `{harness_profile: string(Runner 本地 profile 映射键，同 DATA-001 语义), install_dir: string(目标机绝对路径), config_path: string(Harness MCP 配置文件路径)}`。**根目录护栏（规范）**：install_dir 与 config_path 必须位于 Runner 端按 `harness_profile` 配置的**声明根目录**之下（Runner 端执行前校验；违例 → `failed(phase=download/verify, reason_code=path_outside_root)`，且不得做任何落盘写）。该护栏是 §2 信任边界内「SEM = 命令权威」前提下对指定路径写面的最小收口 |
+| `mcp_registration` | object | 是 | 否 | `{server_name: string(1..128 字符), url: string(uri, https/http), header_name: string(1..64 字符, 仅字母数字与 `-`，HTTP header 名安全子集), transport: enum`http`/`sse`}`——**不含凭据值**；凭据在独立字段 |
+| `credential` | object | 是 | 否 | `{kind: enum`cpk_api_key`/`none`, value: string(≤8KiB), key_id: string, fingerprint: string(sha256 前 16 位)}`；`kind=none` 时 value 为空串且不得含任何机密。**redaction 规范**：value 永不进入日志/审计/ops 读面/错误消息/progress/result 回显/journal（journal 只落 §5.6.1 的凭据脱敏视图；同 DATA-001 §11 prompt.body 纪律；只记 key_id + fingerprint + 长度） |
+| `validate` | object | 是 | 否 | 字段化验证步骤白名单：`{version_command_args: array<string>(≤8 项, 每项 ≤64 字符, 仅字母数字-_.), expect_exit_code: int}`——无 shell 语义：参数数组逐项传递、不经 shell 拼接、不得含路径分隔符/重定向/管道字符（服务端与客户端双侧校验，违例 400）。**可执行文件绑定（规范）**：`version_command_args` 传给**安装产物内**由 `artifact_id` + `harness_profile` 经 Runner 本地映射确定的主可执行文件，argv 直传；不经 shell、不经解释器、不经 PATH 查找——绑定目标只能是本次安装的产物，两端实现不得各自另定解释面 |
 | `created_at` | string(RFC 3339 UTC) | 是 | 否 | 命令创建时间 |
 | `retries_command_id` | UUID string | 否 | 是 | 重试链溯源（新命令引用被重试命令） |
 
@@ -91,7 +91,7 @@
 
 ### 5.2 回执（`/install/receipts`）
 
-请求：`{command_id: UUID}`。语义：Runner 已把命令**durable 落入本地 journal**。结果 200：`{command_id, receipt: "accepted"|"duplicate"}`。非 `offered` 状态 → 409 `COMMAND_ALREADY_TERMINAL`（`retracted`/`stale`）；他 Runner 的命令 → 404 `COMMAND_UNKNOWN`。
+请求：`{command_id: UUID}`。语义：Runner 已把命令**durable 落入本地 journal**。结果 200：`{command_id, receipt: "accepted"|"duplicate"}`。**stale 澄清（规范）**：`stale` 是**非终态提示位**（命令实际状态仍为 `offered`/`receipt_accepted`，见 §5.5），**不阻断** receipt/progress/result——stale 命令的回执/进度/结果照常受理，stale 仅在 ops 读面独立呈现供运维介入。仅终态（`retracted`/`succeeded`/`failed`）或非 `offered` 的 `queued` 命令 → 409 `COMMAND_ALREADY_TERMINAL`；他 Runner 的命令 → 404 `COMMAND_UNKNOWN`。
 
 ### 5.3 进度（`/install/progress`）
 
@@ -117,11 +117,22 @@
 | `command_id` | UUID | 是 | |
 | `outcome` | enum | 是 | `succeeded` \| `failed` |
 | `phase` | enum | 是（failed 必填）/ 否（succeeded 可省） | 失败定位（半安装清理语义的设计锚，见设计候选 §9.3） |
-| `reason_code` | enum | 是（failed） | 见 §7 |
+| `reason_code` | enum | 是（failed） | 见下方 reason_code 注册表 |
 | `installed_version` | string | 否 | succeeded 时回填实际版本 |
 | `detail` | string | 否 | ≤256 字符；同 §5.3 redaction 纪律 |
 
 结果 201/200 duplicate；终态重放 → 409 `COMMAND_ALREADY_TERMINAL`。
+
+**reason_code 注册表（闭集；新增值随协议修订演进）**：
+
+| reason_code | phase | 含义 |
+|---|---|---|
+| `hash_mismatch` | verify | sha256 或 size_bytes 比对不符 |
+| `path_outside_root` | download / verify | install_dir 或 config_path 越出 Runner 声明根目录（§5.1 根目录护栏），未做任何落盘写 |
+| `credential_unavailable` | configure | 重启后凭据不可得且 configure 未完成（§5.6.4 重启后凭据不可得语义） |
+| `install_failed` | install | 安装事务执行失败（解压/落盘等） |
+| `configure_failed` | configure | 配置写入失败（备份回滚已执行，设计候选 §9.3） |
+| `validate_failed` | validate | 版本/配置存在性验证失败 |
 
 ### 5.5 安装命令状态机（owner：SEM；PostgreSQL 持久）
 
@@ -133,22 +144,23 @@
 | `offered` | receipt | `receipt_accepted` | 幂等 replay = duplicate |
 | `receipt_accepted` | progress* | （不变，append 事实） | |
 | `receipt_accepted` | result succeeded/failed | `succeeded`/`failed`（终态） | 不可重开 |
-| 任意非终态 | 结果/回执超时窗（默认 6h，env 可调） | `stale` 提示位（**非终态**） | 不自动改状态；ops 读面呈现 stale 供运维介入；运维显式重发新命令或撤回 |
+| 任意非终态 | 结果/回执超时窗（默认 6h，env 可调） | `stale` 提示位（**非终态**） | 不自动改状态；ops 读面呈现 stale 供运维介入；**stale 不阻断 receipt/progress/result（见 §5.2）**；运维显式重发新命令或撤回 |
 
 ### 5.6 Runner 端本地事务与恢复（规范）
 
-1. offer 到达：先 durable journal 落 `{command_id, 全部 payload}`，再发 receipt。
+1. offer 到达：先 durable journal 落 **「payload 凭据脱敏视图」**——`credential.value` 与其他机密字段以 redacted 占位呈现（`{kind, key_id, fingerprint, value_length}`），**非明文**；其余 payload 字段（含 download_url，受 §5.1 禁凭据 query 约束）原样落盘——再发 receipt。journal 落盘形态与 §5.6.6、§11 日志纪律完全一致，不存在「journal 落全部 payload」与「journal 不得含凭据值」的规范互斥。
 2. 安装事务按 §5.3 相位执行；每相位 started/done 写 progress + journal。
-3. Runner 重启：journal 有非终态命令 → 续做（从最后 done 相位续）或按相位幂等性重做；SEM 端命令仍非终态，poll 重投不产生第二条。
-4. 失败清理按设计候选 §9.3 表执行（相位化清理 + configure 相位先备份后写）。
-5. journal/日志/诊断不得含 `credential.value`（违反即 TB-013 破界）；journal 记 `key_id + fingerprint` 足矣。
+3. Runner 重启：journal 有非终态命令 → 续做（从最后 done 相位续）或按相位幂等性重做。**措辞澄清（规范）**：已 receipt 的命令**不经 poll 重投**（poll 只投递 `queued→offered`；`receipt_accepted` 状态的命令不会产生第二条投递）——重启续做完全由本地 journal 驱动。
+4. **重启后凭据不可得（规范）**：凭据仅在 receipt 接受后于 Runner 瞬时内存存续（§6 边界；写入 Harness 配置后清零）。若 Runner 重启或凭据存续失败且凭据不可恢复：仅可续做**免凭据相位**（download / verify / install）；若 **configure 相位尚未完成**，命令落终态 `failed(phase=configure, reason_code=credential_unavailable)`（reason_code 注册表见 §5.4），由运维发起新安装命令重试——原命令已终态、单槽释放，**允许新安装单槽重入**，`retries_command_id` 链溯源。**不得由实现私定凭据持久化**：OS 级保护存续（如 Windows DPAPI 当前用户域持久化至命令终态）作为 OC-4 备选方案，仅可经 Owner 批准后随协议修订引入（设计候选 §4.2 R-133-4/OC-4）。
+5. 失败清理按设计候选 §9.3 表执行（相位化清理 + configure 相位先备份后写）。
+6. journal/日志/诊断不得含 `credential.value`（违反即 TB-013 破界）；journal 记 `key_id + fingerprint` 足矣——journal 的命令落盘统一采用 §5.6.1 的凭据脱敏视图。
 
 ## 6. 身份、权威性与权限
 
 - 调用方身份：会话绑定 `(computer_id, runner_id, key_version)`，逐端点从会话行重derive，不信 payload 自报字段（同 DATA-001 §6）。
 - 认证/授权：identity PoP + 会话活性 + key 版本现役，fail-closed；无新增授权维度。**人工授权面**在 ops 发起端点（roles→scope `sem-ops-install`，默认 admin；归 OPS-001 增量定义）。
 - 修改性操作：命令状态迁移、progress/result 事实追加。全部是基础设施事实；**永不**映射 AI-PM 业务事实。
-- 凭据边界：`credential.value` 仅存在于——SEM 密文存储（静态加密方案开放项 O-3）、命令 offer payload、Runner 写配置的瞬时内存、Harness MCP 配置文件。除此之外任何介质（日志/审计/ops 读面/认知/journal/错误消息）不得出现。
+- 凭据边界：`credential.value` 仅存在于——SEM 密文存储（静态加密方案开放项 O-3）、命令 offer payload、Runner 写配置的瞬时内存、Harness MCP 配置文件。除此之外任何介质（日志/审计/ops 读面/认知/journal/错误消息）不得出现——**journal 落盘为 §5.6.1 的凭据脱敏视图，视为不含凭据**。凭据不可持久化的次生语义（重启后凭据不可得 → `credential_unavailable` 终态）见 §5.6.4。
 
 ## 7. 错误与拒绝行为
 
@@ -161,7 +173,7 @@
 | 401 | `SESSION_UNKNOWN` | 受保护 | 会话头缺失/无效 | 否 | 重开会话 |
 | 403 | `SESSION_REVOKED` | 受保护 | 撤销/key 过代/停用 | 否 | 排查；恢复后重开会话 |
 | 404 | `COMMAND_UNKNOWN` | receipts/progress/results | 命令不存在或归属他 Runner | 否 | 丢弃本地条目；勿盲重试 |
-| 409 | `COMMAND_ALREADY_TERMINAL` | receipts/results | 命令已终态（retracted/succeeded/failed）或 receipt 于非 offered | 否 | 对账；不再调用 |
+| 409 | `COMMAND_ALREADY_TERMINAL` | receipts/progress/results | 命令已终态（retracted/succeeded/failed）或 receipt 于非 offered。**progress 于终态命令上 → 409 同码并丢弃该 progress**（乱序 progress 不改状态机的延伸） | 否 | 对账；不再调用 |
 | 409 | `PROGRESS_CONFLICT` | progress | 同 progress_id 异 payload | 否 | 排查本地事实重复 |
 | 410 | `SESSION_EXPIRED` | 受保护 | 会话过期 | 否 | 重开会话 |
 | 503 | `RUNNER_CHANNEL_DISABLED` 等 | 全部 | 门关闭 | 是（稍后） | 退避；不降级安全 |
@@ -172,12 +184,14 @@
 ## 8. 超时、重试、幂等与投递保证
 
 - 客户端超时：poll 同 DATA-001（connect ≤5s，overall ≥ wait_ms+10s）；receipt/progress/results ≤5s。
+- 客户端退避曲线（规范）：同 DATA-001 §8 先例——失败后指数退避 **1 s → 30 s**（带 jitter）；poll 每次响应后立即发起下一轮；receipt/progress/results 在命令非终态期间以退避持续重试（本地 durable journal 必须）。
 - 重试分类：5xx/网络故障可重试；4xx 确定性不可重试。
 - 幂等矩阵：poll = 状态机 claim 无副作用；receipt = 迁移守卫（duplicate 200）；progress/result = id + payload hash（409 冲突）。
 - 投递保证：命令 offer **at-least-once**（直至 receipt）；receipt/progress/result **效果上一次**（幂等锚重放）——不做 exactly-once 宣称。
 - 结果超时窗：6h（env `SEM_INSTALL_RESULT_TIMEOUT`，实现任务定默认值回填）后呈现 stale 提示位；SEM 不自动终态化（uncertain 不自动转事实的纪律延续）。
-- 单槽：同 Runner 至多一条非终态命令（SEM 铸造时与 poll 投递时双侧校验）；细则（第二命令拒绝 vs 排队）= 设计候选 O-8，实现期定案回填。
+- 单槽：同 Runner 至多一条非终态命令（SEM 铸造时与 poll 投递时双侧校验）；细则（第二命令拒绝 vs 排队）= 设计候选 O-8，实现期定案回填。`failed`/`succeeded`/`retracted` 终态释放单槽，允许新安装命令单槽重入（§5.6.4 重试即依赖此语义）。
 - 与执行派发互斥：V1 不强制互斥（安装与执行可并存）；Runner 实现应避免在活跃执行期间执行 install 相位（建议在 poll 消费时机上避让，属实现自由度）——**此为建议非门禁**，若未来定案互斥须修订本协议。
+- **draining/accepting_work 关系（一句话定案）**：`draining` 与 `accepting_work` 仅约束**执行派发**面，**不影响安装命令投递**——draining Runner 仍正常收安装 offer（机器准备面与执行面独立，此为有意设计）；若未来定案安装亦受 draining 约束，须修订本协议。
 
 ## 9. 顺序与生命周期
 
@@ -195,7 +209,7 @@
 ## 11. 可观测性与操作
 
 - 关联：`command_id` 贯穿 offer→receipt→progress→result；ops 读面呈现同一 id。
-- 必记日志字段：按 `command_id` + `runner_id`；**`credential.value` 与 `mcp_registration` 组合内容永不入日志**——只记 `credential.kind`/`key_id`/`fingerprint`/长度；`detail` 字段按 §5.3/§5.4 纪律落盘。
+- 必记日志字段：按 `command_id` + `runner_id`；**`credential.value` 与 `mcp_registration` 组合内容永不入日志**——只记 `credential.kind`/`key_id`/`fingerprint`/长度；`detail` 字段按 §5.3/§5.4 纪律落盘。`download_url` 可落日志/journal，但受 §5.1 禁凭据类 query 约束——如未来引入带签名/令牌的带参 URL，其日志形态须随协议修订显式定义，不得默认全量落盘。
 - 指标（提供方）：poll 结果计数（claimed/idle/invalid/error）、receipt 延迟、相位耗时分布、failed 按 (phase, reason_code) 计数、stale 提示计数。
 - 审计：命令铸造（operator=sub）、状态迁移、撤回、凭据下发事件（key_id + 指纹）入 SEM 安装审计账；Runner 本地 journal 为执行侧事实账。
 - 支持追踪链：command_id → 命令行 → progress 事实 → result → 审计行，单链可重建一次安装的完整历史。
@@ -216,13 +230,13 @@
 | ops 发起面 | 无 | OPS-001 0.4.0 增量提案 | Proposed（归 OPS-001） |
 | 制品收纳 | DIST-001 download/（runner 两项） | 新增 harness 制品类目 | Proposed（DIST-001 增量） |
 
-迁移顺序（本记录不授权任何实现/部署）：① 设计候选独立评审 + Owner 批准（含 OC-1…OC-4）→ ② O-3/O-4 凭据面定案 → ③ 实现授权任务立项（SEM + 双 Runner）→ ④ TBD-S1/TBD-C1 交付 → ⑤ OPS-001 0.4.0 定稿 → ⑥ 生产启用单独授权。
+迁移顺序（本记录不授权任何实现/部署）：① 设计候选独立评审 + Owner 批准（含 OC-1…OC-5）→ ② O-3/O-4 凭据面定案 → ③ 实现授权任务立项（SEM + 双 Runner）→ ④ TBD-S1/TBD-C1 交付 → ⑤ OPS-001 0.4.0 定稿 → ⑥ 生产启用单独授权。
 
 ## 14. 开放问题与决策
 
 | ID | 问题 | Owner | 阻塞? | 备注 |
 |---|---|---|---:|---|
-| OD-1 | 执行边界修订（R-133-1…4）与 OC-1…OC-4 | 项目 Owner | 是 | 设计候选 §4.2/§12 |
+| OD-1 | 执行边界修订（R-133-1…4）与 OC-1…OC-5 | 项目 Owner | 是 | 设计候选 §4.2/§12 |
 | OD-2 | 凭据权威/SEM 静态加密/轮换（O-3）+ TB-013 瞬时持有澄清（O-4） | Owner + 平台 | 是（实现级） | 设计候选 §7/§12 |
 | OD-3 | 制品签名取舍（O-2） | Owner + 安全评审 | 否 | 字段已预留 |
 | OD-4 | validate 步骤白名单边界修订通道 | SEM provider | 否 | 修订须走本协议变更记录 |
@@ -234,3 +248,4 @@
 | 版本 | 日期 | 变更 | 兼容性 | 审批/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-24 | 初稿：DEV-TASK-133 设计候选配套协议草案；四端点 + 状态机 + 凭据 redaction 纪律 + 白名单不变量 | Draft，不构成实施授权 | DEV-TASK-133；待独立评审 + Owner 批准 |
+| 0.1.0（修订轮 1） | 2026-12-24 | 修复轮：按 DEV-REVIEW-133 独立评审结果（blob `8ef71bd5`）F-1…F-8、F-11 修订——§5.6.1 journal 改凭据脱敏视图 + §5.6.4 重启后凭据不可得语义（`credential_unavailable` 终态 + 新安装单槽重入；OS 保护存续仅作 OC-4 备选呈报 Owner）；§5.1 download_url 禁凭据 query / target 根目录护栏（`path_outside_root`）/ mcp_registration 格式约束 / validate 可执行文件绑定；§5.0 子对象 deny_unknown_fields；§5.2/§5.5 stale 非阻断澄清；§5.4 reason_code 注册表；§7 progress 终态 409；§8 退避曲线 + draining 关系；§11 download_url 日志纪律；OC-1…OC-4 → OC-1…OC-5。版本维持 0.1.0，维持 Draft | Draft，不构成实施授权 | 依据：DEV-REVIEW-133（blob `8ef71bd5`）；仍待 Owner 批准（Draft→Approved 须 Owner 批准） |
