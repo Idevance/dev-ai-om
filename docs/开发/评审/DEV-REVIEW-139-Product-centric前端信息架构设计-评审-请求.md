@@ -1,0 +1,64 @@
+# DEV-REVIEW-139 — Product-centric 前端信息架构设计候选独立评审请求
+
+- Review ID: `DEV-REVIEW-139`
+- Parent Task: [DEV-TASK-139](../任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
+- Review Type: **Independent Product / Information Architecture / Cross-Repository Contract Review**
+- Status: **Requested — reviewer not yet assigned**
+- Candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
+- Candidate source branch: `docs/dev-task-139-product-centric-frontend-ia`
+- Review scope: design candidate and its cited frontend/backend source evidence; no implementation review is implied.
+
+## 1. Review objective
+
+Independently assess whether the Product-centric information architecture accurately reflects current Idevance domain boundaries and existing capabilities, and whether it can serve as a safe, minimal design baseline for later Figma supplementation and frontend implementation planning.
+
+The reviewer must be independent of the candidate author and use a fresh review session. Re-read the exact candidate and verify material claims against the referenced source blobs/current source as appropriate.
+
+## 2. Required review questions
+
+1. **Product / Project / Task semantics**
+   - Does the candidate distinguish Product–Project association, Task `project_id`, and Product–Task `task_product` association?
+   - Is the conclusion that Product Execution should initially use explicitly Product-linked Tasks supported?
+   - Are any claims about Task direct Product ownership unsupported?
+
+2. **Authorization**
+   - Does the candidate follow IV-ACCESS-001 exactly?
+   - Does it avoid conflating Product membership with owning-Team membership?
+   - Does it avoid introducing an additional Project membership / Project ACL gate for Product-context access?
+   - Is the Product Task read endpoint's current Team-member predicate correctly surfaced as a contract/authorization discrepancy requiring reconciliation?
+
+3. **Goal-chat / CUT boundary**
+   - Does the Product context default OwnerScope to Product without changing an existing Goal-chat's immutable OwnerScope?
+   - Are Goal-chat completion, Candidate Handoff, Receipt, CUT and formal Task authority boundaries preserved?
+
+4. **Harness Inbox / Execution**
+   - Does the candidate correctly distinguish machine readiness/installation from execution-time human intervention?
+   - Does it avoid presenting Project-scoped waiting/Run endpoints as Product-wide?
+   - Are response, continuation and approval operations grounded in existing contracts?
+   - Are Task, Run, Agent, Delivery, Review and human acceptance states kept distinct?
+
+5. **Resources**
+   - Does the candidate distinguish KB/PC/ProjC catalog, service, provider read contract and runtime availability?
+   - Are unavailable, not configured, no access, empty and error states separated?
+
+6. **Migration and Figma scope**
+   - Does the candidate preserve current Project workflows and deep links?
+   - Does it avoid changing existing Goal-chat Figma frames?
+   - Is the proposed Product navigation coherent and minimal?
+
+## 3. Required reviewer output
+
+- Verdict: PASS / PASS WITH CONDITIONS / CHANGES REQUIRED.
+- Findings classified BLOCKER / MAJOR / MINOR / NOTE, each with exact section and evidence.
+- Explicit confirmation of source claims that were independently verified.
+- Explicit list of Owner decisions still required; reviewer must not decide them on Owner's behalf.
+- Check that no implementation/API/protocol change is accidentally authorized by the design.
+- If changes are required, provide actionable corrections and perform a targeted re-review after remediation.
+
+## 4. Non-goals
+
+- No source code changes.
+- No Figma edits.
+- No API, DDL, protocol or authorization policy changes.
+- No implementation-task activation, merge, release or deployment authorization.
+
