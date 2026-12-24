@@ -1,7 +1,7 @@
 # Product-owned WorkPackage 领域与持久化修订候选 V0.4
 
 - Date: 2026-12-24
-- Status: **DRAFT — REMEDIATION CANDIDATE FOR TARGETED INDEPENDENT REVIEW; NOT OWNER-ACCEPTED**
+- Status: **DRAFT — NEEDS REVISION AFTER TARGETED INDEPENDENT REVIEW; NOT OWNER-ACCEPTED**
 - Supersedes: V0.3 as the current candidate; V0.1–V0.3 remain historical review artifacts.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Prior review: [V0.3 targeted independent review](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md) — NEEDS REVISION.
@@ -241,7 +241,14 @@ The V0.4 independent reviewer must recheck current ai-pm HEAD (do not assume V0.
 
 Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT. Classify findings Critical / Major / Minor / Observation with exact source evidence. Do not modify implementation repositories.
 
-## 12. Acceptance and authorization boundary
+## 12. V0.4 targeted review disposition — 2026-12-24
+
+- Independent review verdict: **NEEDS REVISION** (0 Critical / 5 Major / 4 Minor / 3 Observation). Report: [DEV-REVIEW-140 V0.3](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md).
+- Major issues: owner Product participation in run gate/acceptance; complete Product-owned WorkPackage schema/API scope; unbound Task Product acceptance lifecycle; cross-Project dependency graph/snapshot; Task code/audit/activity/registry compatibility.
+- Review rechecked ai-pm default branch `master` at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; source pins are in the report.
+- V0.4 does not qualify for Owner Acceptance. V0.5 remediation and another independent review are required.
+
+## 13. Acceptance and authorization boundary
 
 - V0.4 is **not Owner-accepted**.
 - V0.3 verdict NEEDS REVISION remains historical and applies only to V0.3.
@@ -250,9 +257,9 @@ Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT. Classif
 - No implementation is authorized.
 - No ai-pm source, SQL, DDL, migration, backfill, API, tests, Figma, merge, release or deployment changes are authorized or performed.
 
-## 13. Revision history
+## 14. Revision history
 
 - V0.1: initial Product-owned WorkPackage candidate.
 - V0.2: refined Product/Project/Task cross-scope and persistence requirements; independent review PASS WITH CONDITIONS.
 - V0.3: Owner-confirmed Task owner fields and optional Project execution context; independent review NEEDS REVISION.
-- V0.4: defines Product-native Task pre-execution lifecycle, Project binding, WorkPackage membership, beneficiary contract, authorization, planning/dependency/run boundary, code/audit/registry requirements; ready for targeted independent review only.
+- V0.4: defines Product-native Task pre-execution lifecycle, Project binding, WorkPackage membership, beneficiary contract, authorization, planning/dependency/run boundary, code/audit/registry requirements; targeted independent review completed: NEEDS REVISION; V0.5 remediation required.
