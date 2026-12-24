@@ -1,10 +1,10 @@
 # Runner Harness 盘点/检测与安装引导 — 设计候选 V0.1（DEV-TASK-133 已批准设计的范围修订）
 
-- 状态：**设计候选（Draft，r1 修复轮——待定向复核 + Owner 批准）**——批准≠实现授权；批准后修订 DEV-TASK-135 契约解除暂停
+- 状态：**已批准（Owner 2026-12-24「批准 138（按推荐）」）**——评审（CHANGES REQUIRED，blob `6e64be44`）+ 修复轮 r1（blob `1b5c282d`）+ 定向复核通过（F-1…F-10 全 CLOSED，blob `dc98c078`）闭环后 Owner 批准：**OC-138-1…5 全部确认**。配套协议已合并为 [IVP-SEM-RUNNER-INSTALL-001](../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.0**；执行边界附记（固定引导提示词合法化）随批准落地
 - 日期：`2026-12-24`
 - 任务：[DEV-TASK-138 — Runner Harness 盘点/检测与安装引导设计](../开发/任务/DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)
-- 协议交付：[IVP-SEM-RUNNER-INSTALL-001 0.2.0 增量提案草案](../../protocol/IVP-SEM-RUNNER-INSTALL-001-0.2.0-增量提案-草案-2026-12-24.md)（**修订提案，不改动已批准 0.1.0 语义**）
-- 性质：设计文档；纯设计/协议提案，零实现
+- 协议交付：[IVP-SEM-RUNNER-INSTALL-001](../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（0.2.0 增量已合并，Approved）
+- 性质：设计文档；已批准≠实现授权——实现随 [DEV-TASK-135](../开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) 契约修订后派发
 
 ## 1. 上下文基线（认知加载披露，开工时钉住）
 

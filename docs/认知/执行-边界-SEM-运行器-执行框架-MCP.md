@@ -139,3 +139,16 @@ MCP / AI-PM 拥有面向业务的提交决策以及 Task/Delivery 生命周期
 - **实现授权不变**：本节与协议批准均不构成实现授权——实现须独立授权任务（SEM + 双 Runner），生产启用另有单独授权（协议 §13 迁移顺序）。
 
 依据：[无人值守 MCP 初始安装设计候选](无人值守MCP初始安装-设计候选-2026-12-24.md) §4.2（R-133-1…4）/§12（OC-1…OC-5）；DEV-REVIEW-133 独立评审（blob `8ef71bd5`）+ 定向复核（blob `706495bb`）。
+
+## 负责人确认：固定安装引导提示词边界修订（2026-12-24，DEV-TASK-138）
+
+本节是负责人对上述职责链与 2026-12-24 机器准备面附记的进一步修订，随 [DEV-TASK-138](../开发/任务/DEV-TASK-138-Runner-Harness盘点与安装引导设计.md) 设计候选 r1（blob `1b5c282d`）的 Owner 批准生效（评审 CHANGES REQUIRED + 修复轮 + 定向复核通过 blob `dc98c078` 后，Owner 批准含 OC-138-1…5）。配套协议 [IVP-SEM-RUNNER-INSTALL-001](../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) 同日批准合并为 Approved 0.2.0（`harness_guidance`/`harness_discovery` + discovery 端点）。
+
+- **固定引导提示词 = 合法最小引导元数据（采纳 R-138-1，OC-138-1/2 确认）**：Runner 可向已检出 harness 注入**固定、版本化、零业务内容**的安装引导提示词（SEM 模板库单源铸造、sha256 校验、占位符词表封闭），由 harness 经其 LLM 自装 idevance MCP。**业务 Task 提示词仍然严禁**——隔离保证四机制（模板权威单源/字段封闭/生命周期分离/审计可核）为批准内容，可验证且实现须保持；「Runner 不得注入提示词」条款自本节起收窄为「不得注入业务 Task 提示词/业务内容」。
+- **headless 启动授权（采纳 R-138-3，OC-138-3 确认）**：Runner 可经已证实非交互通道（opencode `run`/codex `exec`）启动 harness 引导会话；引导会话是机器准备动作，不得成为业务执行循环入口。引导会话输出**有限采集**（默认关闭）：仅固定特征匹配用于 ticket 失败诊断、原文不落盘、redaction 同凭据纪律、不参与状态机终态判定（终态唯一依据 = 复检谓词）。
+- **路径关系（OC-138-3 确认）**：LLM 自装为主路径（有已证实通道的工具）、字段化命令安装（§133/INSTALL-001 `harness_install`）为 fallback——两者并存分工。
+- **凭据边界（OC-138-4 确认）**：`cpk_` 经 setup_ticket（一次性/15min TTL/绑定/兑换即吊销）由 harness 自拉取、平台→Harness 直达，Runner 与提示词零经手零持久化；引导路径三处非 MCP 配置位置偏差（平台端点响应体/harness LLM 上下文/harness 本地会话记录残余）已经 Owner 逐处批准；Runner 侧持久化介质一律不得落 `cpk_` 值（TB-013 持久化禁令不放宽）。
+- **触发权限（OC-138-5 确认）**：盘点自动上报（只读事实）+ enroll 后首检/启动首检；引导命令经 ops 确认后发，不自动发起。
+- **实现授权不变**：实现须独立授权任务（DEV-TASK-135 契约修订后派发）；生产启用另有单独授权。
+
+依据：[Runner Harness 盘点检测与安装引导设计候选](Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md)（r1 blob `1b5c282d`）§4.2/§6.2/§7.2/§12；DEV-REVIEW-138 独立评审（blob `6e64be44`）+ 定向复核（blob `dc98c078`）。

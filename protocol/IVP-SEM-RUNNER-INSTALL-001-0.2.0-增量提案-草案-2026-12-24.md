@@ -1,6 +1,6 @@
 # IVP-SEM-RUNNER-INSTALL-001 0.2.0 增量提案草案（Harness 盘点/检测与安装引导）
 
-- 状态：**Draft（修订提案草案，r1 修复轮——待定向复核 + Owner 批准）**——**本文件不改动 [IVP-SEM-RUNNER-INSTALL-001](IVP-SEM-RUNNER-INSTALL-001.md) 已批准 0.1.0 的任何语义**；0.1.0 文本保持 Approved 状态原样不动，本提案独立成文，批准后方可合并演进至 0.2.0
+- 状态：**已批准并合并（Owner 2026-12-24「批准 138（按推荐）」）**——本提案内容已合并入 [IVP-SEM-RUNNER-INSTALL-001](IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.0**（§15 变更历史「0.2.0（批准合并）」行）；本文件保留为批准依据的历史记录（r1 内容即合并内容）
 - 版本：`0.2.0（提案）`（基于 Approved `0.1.0`）
 - 创建日期：`2026-12-24`
 - 设计依据：[Runner Harness 盘点检测与安装引导设计候选](../docs/认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md)（DEV-TASK-138）

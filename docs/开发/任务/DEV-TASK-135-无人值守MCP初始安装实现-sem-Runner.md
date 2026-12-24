@@ -3,18 +3,18 @@
 - Task ID: `DEV-TASK-135`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Paused（Owner 2026-12-24 暂停）**——Owner 提出功能范围修订（①Harness 盘点：检测本机已装 opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy；②检测各 harness 是否已装 idevance MCP 工具；③未装则发起固定引导提示词让 harness 经 LLM 自装，并告知平台地址如 http://10.1.1.20）——须先经 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md) 设计修订 + Owner 批准后修订本契约再解除暂停
+- Status: **Ready（契约已修订——138 批准后解除暂停，Owner 2026-12-24「批准 138（按推荐）」）**——范围含 133 已批准设计 + 138 已批准设计修订（Harness 盘点/idevance MCP 注册检测/固定引导提示词 LLM 自装+setup_ticket cpk_ 自拉取+平台地址下发）；执行派发须 Owner 开会话粘贴提示词
 - Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**；生产启用单独授权（协议 §13 ⑥）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
 - Execution Links: None — 尚未派发
 - Result Directory: `result/DEV-TASK-135/` — 执行归档时创建
-- Related: [设计候选（已批准）](../../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（blob `b4879653`）· [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（Approved 0.1.0）· [IVP-SEM-RUNNER-DATA-001](../../../protocol/IVP-SEM-RUNNER-DATA-001.md)（Approved 1.1.0——会话/门/redaction 先例）· [IVP-SEM-OPS-001](../../../protocol/IVP-SEM-OPS-001.md)（Approved 0.3.0——ops 增量落点）· TB-013/TB-002/TB-004/TB-010（[登记册](../../治理/技术-决策-基线-登记册.md)）· 执行边界 2026-12-24 附记（机器准备面）
+- Related: [设计候选（已批准）](../../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（blob `b4879653`）· [138 设计候选（已批准）](../../认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md)（blob `1b5c282d`——范围修订与 OC-138-1…5）· [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（**Approved 0.2.0**）· [IVP-SEM-RUNNER-DATA-001](../../../protocol/IVP-SEM-RUNNER-DATA-001.md)（Approved 1.1.0——会话/门/redaction 先例）· [IVP-SEM-OPS-001](../../../protocol/IVP-SEM-OPS-001.md)（Approved 0.3.0——ops 增量落点）· TB-013/TB-002/TB-004/TB-010（[登记册](../../治理/技术-决策-基线-登记册.md)）· 执行边界 2026-12-24 附记（机器准备面）
 - Source baseline: 开工时钉住各仓 HEAD（设计基线：sem `2c9cc27`、window-runner `e18a8bc`、linux-runner `6bfcb6b`）
 
 ## 1. Objective
 
-按已批准设计与协议实现 web(ops) → SEM → Runner 的无人值守 MCP 初始安装链：SEM 四端点 + 状态机/单槽/审计/凭据密文存储，Runner 安装事务执行器 + journal 恢复 + 字段化白名单 + 根护栏 + 凭据写 Harness MCP config。完成 = TBD-S1/TBD-C1 交付 + 双平台契约测试绿 + 独立评审闭环 + Owner 验收（生产启用另行授权）。
+按已批准设计（133 + 138）与协议（INSTALL-001 Approved 0.2.0）实现 web(ops) → SEM → Runner 的无人值守 Harness 盘点、检测与 MCP 初始安装链：①SEM 五端点（poll/receipts/progress/results/discovery）+ 状态机/单槽/审计/凭据密文存储；②Runner 安装事务执行器（`harness_install` 字段化白名单路径）+ **Harness 盘点与 idevance MCP 注册检测**（`harness_discovery`）+ **固定引导提示词路径**（`harness_guidance`——harness 经其 LLM 自装，setup_ticket 自拉取 cpk_，平台地址经命令下发）。完成 = TBD-S1/TBD-C1（含 0.2.0 扩展）交付 + 双平台契约测试绿 + 独立评审闭环 + Owner 验收（生产启用另行授权）。
 
 ## 2. Scope
 
@@ -24,12 +24,16 @@
 
 ### 2.2 实现域
 
-1. **SEM（sem-server）**：`/internal/runner/v1/install` 四端点（poll/receipts/progress/results）+ 安装命令状态机（§5.5）+ 单槽双侧校验 + 审计账（operator=sub/key_id+指纹）+ 凭据密文存储（静态加密选型 = O-3 实现级定案）+ stale 提示位（6h 窗，env 可调）。
+1. **SEM（sem-server）**：`/internal/runner/v1/install` **五端点**（poll/receipts/progress/results/**discovery**）+ 安装命令状态机（§5.5，跨 kind 单槽）+ 单槽双侧校验 + 审计账（operator=sub/key_id+指纹；guidance 铸造审计链五字段 §5.7）+ 凭据密文存储（静态加密选型 = O-3 实现级定案）+ stale 提示位（6h 窗，env 可调）+ **SEM 模板库**（引导提示词模板单源/版本化/sha256/占位符封闭替换自检）+ **setup_ticket 签发与兑换端点**（一次性/15min TTL/绑定/兑换即吊销；兑换端点协议承载形态随 TBD-S1 定稿按 138 设计候选 O-138-5 呈报定案）。
 2. **Windows Runner**：安装事务执行器（download→verify→install→configure→validate 相位）+ durable journal（凭据脱敏视图 §5.6.1）+ 重启续做/`credential_unavailable` 终态（§5.6.4）+ 白名单/根护栏双侧校验 + 凭据只写 Harness MCP config（用户级目录、OS ACL）+ 失败清理表（设计 §9.3）。
 3. **Linux Runner**：同 2（跟随实现；musl 守护进程环境适配）。
 4. **协议交付物**：TBD-S1（sem 仓 OpenAPI/JSON Schema + `runner-install-samples.json` fixtures，参照 DATA-001 先例）+ TBD-C1（提供方契约测试 + 双平台消费方契约测试 + redaction 三处扫描断言）。
 5. **ops 发起面**：[IVP-SEM-OPS-001](../../../protocol/IVP-SEM-OPS-001.md) **0.4.0 增量提案草案**（发起/撤回/读面端点 + `sem-ops-install` scope，TB-010 errata 模式）——**提案须 Owner 批准后方可实现 ops 端点**；ops 前端交互随 ai-pm-frontend 另线或后续增量。
 6. **实现级定案回填**：O-3（SEM 静态加密方案）/O-8（第二命令拒绝 vs 排队细则）/O-9（TLS 门现状披露）；评审残留 3 条（expect_exit_code 值域/reason= 统一）随实现消化。
+
+7. **Harness 盘点与 MCP 注册检测（138 域①②，`harness_discovery`）**：七工具（opencode-cli/opencode-desktop/z-code/deepseek-harness/codex/trae/workbuddy）三级探测矩阵（exec/安装痕迹/config）双平台实现 + 文件级谓词（五工具 + trae TRAE CLI + workbuddy 信任闸门受限登记）+ discovery 端点上报（自主上报 enroll 首检/启动首检 + 命令触发；`mcp_registered=null`/`detected=unknown` 如实透传不推断）。
+8. **固定引导提示词路径（138 域③，`harness_guidance`）**：模板 sha256 强制校验 → headless 注入（已证实通道 opencode `run`/codex `exec`；其余工具 probe 相位 `no_guidance_channel` 拒绝）→ guide 相位进程事实监督（有限采集条款默认关闭）→ verify 复检谓词（终态唯一依据）；setup_ticket cpk_ 自拉取（Runner 与提示词零经手）；平台地址经 `platform_base_url` 命令字段下发（Runner 本地配置兜底同源，不硬编码）。
+9. **协议 0.2.0 交付物扩展**：TBD-S1 扩展（discovery/guidance schema + fixtures + ticket 兑换端点承载形态定稿呈报）；TBD-C1 扩展用例全落（协议 §12 0.2.0 增量：guidance 全链/discovery 双路径与终态映射/setup_ticket+有限采集零落盘扫描/单槽跨 kind 互斥）。
 
 ### 2.3 Documentation
 
@@ -80,11 +84,13 @@
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready；设计+协议已批准、实现可派发）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
 | 2026-12-24 | **Owner**（记录：控制会话） | **暂停**（未派发）：提出三项功能修订——①Runner 盘点本机 OS 已装 harness（opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy 七项）；②检测各 harness 的 idevance MCP 注册；③未装则 Runner 发起固定引导提示词、让 harness 经 LLM 自装并告知平台地址（如 http://10.1.1.20）。属 133 已批准设计的范围修订——设计修订立项 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)；本任务暂停待其批准后修订契约 | 本文件 §11；DEV-TASK-138 |
+| 2026-12-24 | **Owner**（记录：控制会话） | **批准 138 + 解除暂停**：「批准 138（按推荐）」落地（设计候选 r1 + INSTALL-001 Approved 0.2.0 + OC-138-1…5 + 执行边界附记）；本契约按 138 设计修订（§2.2 增域 7/8/9、域 1 五端点+模板库+setup_ticket 端点）解除暂停转 **Ready** | 协议 §15「0.2.0（批准合并）」行；执行边界附记；本文件 §2.2；看板 |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（Owner「go」批准设计+协议后立项；派发提示词交 Owner）。Actor：控制会话。
 - 2026-12-24: **Ready → Paused**（Owner 暂停，未派发）：三项功能修订（Harness 盘点/idevance MCP 注册检测/引导提示词 LLM 自装+平台地址传递）超出已批准 133 设计范围——设计修订任务 DEV-TASK-138 立项；本任务待修订批准后修订契约再解除暂停。Actor：Owner；记录：控制会话。
+- 2026-12-24: **Paused → Ready（契约修订解除暂停）**——Owner「批准 138（按推荐）」（设计候选 r1 blob `1b5c282d` 批准 + INSTALL-001 升 Approved 0.2.0 + OC-138-1…5 确认 + 执行边界附记落地）；本契约吸收 138 设计（§2.2 增域 7/8/9；域 1 五端点+模板库+ticket 端点）与 F-2 有限采集边界成文、F-4 trae 矩阵修订。Actor：Owner；记录：控制会话。
 
 ## 12. Completion / closure
 
