@@ -150,3 +150,21 @@ The following must be returned to the Owner with concrete alternatives and conse
 ## 11. Non-goals and authorization
 
 No source code, SQL, DDL, migration, database writes/backfill, REST/MCP/wire contract, runtime, Figma, merge, release or deployment changes are authorized. A later implementation Task requires a separately accepted design and explicit Owner activation.
+
+
+## 12. Initial exact-head source findings (partial)
+
+Audited `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
+
+- `migrations/0068_work_package_domain.sql` blob `3366d72c485e7e1bf4960cff69f20b70c35a2d63`: WorkPackage root, revisions, criteria, Requirement/Milestone relations, decomposition, Task assignment and responsibility all use `project_id`; the Task assignment FK and WorkPackage FK share the same project key.
+- `migrations/0070_work_package_evidence_evaluation.sql` blob `452286a06d59cbc639045ee091ee1d271114e8c1`: evidence/invalidation/evaluation are project-scoped.
+- `migrations/0071_work_package_milestone_acceptance.sql` blob `04f4fe2e4b8ed236c87c22f0d81df71895b55d11`: Milestone acceptance is also project-scoped.
+- `migrations/0072_work_package_traceability.sql` blob `d93b0c772e53353dd8fa8dc9f4bbfc7df7a1b529`: criterion traceability references are project-scoped.
+- `crates/pm-application/src/work_package.rs` blob `143f7e13620d4843dfa0f279854f0b9f61182e5d`: application operations take `project_id`; WorkPackage view exposes `project_id`; primary Task assignment is keyed by project.
+- `crates/pm-application/src/work_package_projection.rs` blob `8ab7ff30667577b3ebc78c00f9cbbb5fca2590e1`: Git projection writes are coordinated in project context.
+- `crates/pm-application/src/work_package_evaluation.rs` blob `573cb83e601387375599c96c53e6f86696daa7c9`: evidence/evaluation operations take project context.
+- `apps/pm-api/src/pm_work_packages.rs` blob `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638`: create route is project-nested; all operations resolve the WorkPackage's project and require project visibility; assigning a Task from another Project is explicitly rejected.
+
+**Interim conclusion:** the merged DEV-TASK-075 shape enforces Project-local WorkPackages and same-Project Tasks in schema and service/API code. Cross-Project membership requires a versioned domain/persistence/API/auth compatibility design, not a front-end-only change.
+
+This audit is partial. Product–Project association cardinality, `task_product`, Requirement/Milestone scope, migration 0069, tests and data backfill remain open; no final schema choice is made here.
