@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-132`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **Ready**（Owner 2026-12-24 提出功能需求并确认按设计先行流程立项；设计执行派发提示词已交 Owner）
+- Status: **In Review**（设计候选 + 协议修订提案已交付，2026-12-24；待 DEV-REVIEW-132 独立评审）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 功能需求即设计立项授权；实现须独立授权任务
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
-- Result Directory: `result/DEV-TASK-132/` — 评审归档时创建
+- Execution Links: [DEV-REVIEW-132 评审请求](../评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md)（2026-12-24 发出）
+- Result Directory: `result/DEV-TASK-132/` — 评审归档时创建（骨架已建立）
 - Related: [IVP-RUNNER-DIST-001](../../../protocol/IVP-RUNNER-DIST-001.md)（Runner 分发制品，Draft 0.1.0）、[DEV-决策-013/决策包-007](DEV-决策-包-007-ws0-负责人-解析.md)（WS-0 生命周期与清理）、[DEV-TASK-113](DEV-TASK-113-sem-runner-loops.md)（Runner resident loop 现状）
 - Source baseline: `Idevance/dev-ai-om` main（开工时钉住）；`Idevance/window-runner`（WPF Desktop Agent，部署 @ `C:\idevance\window-runner`，enrollment 面板已产品化）；`Idevance/linux-runner`（daemon + musl 静态构建）；`Idevance/ai-pm-frontend`（Runner 下载块已入 main）
 
@@ -97,10 +97,13 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready·Authorized 设计/文档）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | 设计执行代理（DEV-TASK-132） | 基线实读并钉住（dev-ai-om `9367e92d`；smark-window-runner `e18a8bc6`；smark-linux-runner `6bfcb6b4`）；产出设计候选（八域 16 项定案 + 9 项开放）与 IVP-RUNNER-DIST-001 0.2.0 修订提案（含 TBD-1 schema 草案、TBD-U1…3）；任务文件入库 | [设计候选](../../认知/Runner-自动更新-设计-候选-2026-12-24.md)·[修订提案](../../认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md)·[评审请求](../评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md)·dev-ai-om `13a8ea1a` |
+| 2026-12-24 | 设计执行代理（DEV-TASK-132） | 任务文件 §10/§11 回填；`result/DEV-TASK-132/` 骨架；看板行同步（Ready→In Review） | 本文件；`result/DEV-TASK-132/README.md`；看板提交 |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 功能需求按设计先行流程立项）。Actor：控制会话。
+- 2026-12-24: **Ready → In Review**（设计执行代理）：设计候选 + 修订提案 + 评审请求交付，提交 `13a8ea1a`；执行边界/实现授权未变——本任务仍限设计/文档，实现须独立授权。Actor：设计执行代理（DEV-TASK-132）。
 
 ## 12. Completion / closure
 

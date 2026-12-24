@@ -1,0 +1,28 @@
+# result/DEV-TASK-132 — Runner 自动更新功能设计（归档骨架）
+
+- Task: [DEV-TASK-132](../../docs/开发/任务/DEV-TASK-132-Runner-自动更新功能设计.md)（In Review）
+- 状态：**骨架**——评审/裁决材料按下方清单归档，暂缺。
+
+## 交付物索引
+
+| 材料 | 位置 | 精确版本 |
+|---|---|---|
+| 设计候选（八域 + 决策清单 + 开放清单） | [docs/认知/Runner-自动更新-设计-候选-2026-12-24.md](../../docs/认知/Runner-自动更新-设计-候选-2026-12-24.md) | dev-ai-om `13a8ea1a`，blob `a2c6e9783b9c5b5cc1d2472460a97de061308f41` |
+| IVP-RUNNER-DIST-001 修订提案 0.2.0 | [docs/认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md](../../docs/认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md) | 提交 `13a8ea1a`，blob `275bc265fe158d29eb8a151e2973ef16e9cde685` |
+| 评审请求 | [docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md](../../docs/开发/评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md) | 见文件头（blob 在请求提交后钉住） |
+
+## 基线披露
+
+- 起草开工：dev-ai-om main `9367e92d`；`Idevance/smark-window-runner@e18a8bc6`；`Idevance/smark-linux-runner@6bfcb6b4`（均 2026-12-23、工作树干净）。
+- 实查证据：Windows DPAPI 身份存 `%LOCALAPPDATA%\Idevance\WindowRunner\identity\`（安装目录外）；Linux 身份目录 0700 fail-closed、损坏拒启动、仅 SEM 管理员恢复；Windows 自启 = HKCU Run 键 + 单实例 Mutex；Linux = systemd daemon + musl 静态单文件。
+
+## 待归档（评审闭环时）
+
+- [ ] 独立评审报告（DEV-REVIEW-132 结果，独立代理产出）
+- [ ] BLOCKER/MAJOR 闭环记录与定向复核证据
+- [ ] Owner 批准/驳回记录（含精确裁决对象 blob）
+- [ ] 实现任务立项链接（批准后）
+
+## 边界声明
+
+本目录与全部交付物均在设计/文档授权内；不构成 window-runner/linux-runner/sem 任何实现授权或协议状态变更。
