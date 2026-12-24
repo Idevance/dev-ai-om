@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-116`
 - Type: **IMPLEMENTATION + TEST + REVIEW + EVIDENCE**（前端）
-- Status: **Draft — V1.0 候选修订二 · 修订完成待 Owner 审批派发（2026-12-23 定向修订闭环：[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md) F-116-R1…R8 已逐项处置，见 §11；契约存在不等于实施授权）**
+- Status: **Draft — V1.0 候选修订二 · 修订完成 + 定向复核通过（2026-12-24 归档，F-116-R1…R8 全 CLOSED 无新问题，见 §11/[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md) §6）· 待 Owner 审批实施派发（契约存在不等于实施授权）**
 - Authorization: **未授权实施**。本任务契约经 Owner 指示制定（2026-12-21「goal-chat 前端也需要制定了」），并按 Owner 复审意见修订为 V1.0 候选（同日，处置记录见 §11）；契约存在不等于实施授权。实施派发、分支写入、PR 创建与合并均须 Owner 明确批准。
 - Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + vue-router 5 + Pinia 3 + vue-i18n 11 + reka-ui；vitest + happy-dom；Playwright；`@digua/http` 统一客户端，`sessionFetch` 401→refresh→replay；质量门 vue-tsc / eslint --max-warnings 0 / prettier / check:i18n / check:prism-tokens）
 - Backend dependency: ai-pm Goal-chat 后端 S1–S5：[PR #81](https://github.com/Idevance/ai-pm/pull/81)（**Open，未合并**；分支 `feat/goal-chat-alpha-s1-foundation` @ `37fbe0f0`，base `master`，2026-12-21 REST 实测；同日 CI 11/11 绿——CI 绿不等于合并或验收）；**补测 PR #82**（Open @ `8c22f543`，base=#81 head；R3 前与 PR #81 一并核实状态）；**OD-02 裁决（DEV-决策-019 D19-2，2026-12-23）**：`GET /goal-chats/{id}/executions/{eid}` 查询路由在 116 R3 联调前由后端任务补齐（路由面登记 IVP-AI-PM-HTTP-001 随迁）；此前前端保持中性「等待回复」兜底（已实现）；产品语义以 DEV-TASK-115 交付包为准；**Domain Context 边界**：Workspace Domain Context（正式领域对象列表/详情/刷新比较、工作认知完整内容）后端数据来自 DEV-TASK-119（ai-pm PR #83，栈式依赖 PR #81，Open 未合并）/DEV-TASK-122（KB/PC/ProjC V1 服务读取契约，Draft）线，不在 PR #81 `/v1/pm/goal-chats*` 内；派发与 R3 前须再次刷新 PR #81/#82、PR #83 及同仓 ai-pm-frontend 在途线（PR #12/#13）实际状态，不得以本文记录值当作届时状态
@@ -146,6 +146,7 @@ DEV-TASK-115 与其历史实现计划（S0–S5）均明确将前端列为非目
 - 2026-12-22：Owner 提供《Subject Context 与 Output 引用集成验收补遗 V0.1》（F-116-06）；本契约挂接该补遗（文件头、§2 基线表、R1 重点核对项、§4.1 边界 11、§8 证据），契约仍处于「待独立复核 + Owner 审批派发」状态，本次挂接不改变该门禁。挂接时实际查阅：补遗 V0.1 全文（含逐字 Owner 原文与基线对照）、HCI-01 V1.0 §7/§8。
 - 2026-12-23（独立复核交付）：正式独立复核完成（独立代理 sess_68b934c8，只读；钉契约 blob `10be6264`）= **CHANGES REQUIRED**——F-116-R1/R2 两项 Major（UI 交互规范 V1.0 零挂接；与 118/119/122 线边界零引用）+ R3…R8 Minor/Info。评审结果：[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md)。契约进入「待定向修订」状态；R1/R2 修订落地并复核确认后，方可提交 Owner 审批与实施派发（R1 差距审计不受后端 PR #81 合并阻塞；R3 联调受其阻塞）。
 - 2026-12-23（V1.0 候选修订二：DEV-REVIEW-116 闭环）：逐项落实 F-116-R1…R8（见 §11）：补挂 UI 交互规范 V1.0 到文件头 N/§2/§4 R1/§8/§9 并导入 UI §13 依赖纪律；补 DEV-TASK-118（PR #13）/119（PR #83）/122 线边界与依赖声明；明确 tier-3 默认非 LLM 段；§8 证据补可运行 Alpha 环境/启动说明；R1 发现编号改 F-116-01…06；补 PR #82（Open @ `8c22f543`）；§4.1 边界 2 补 stub 合法说明；§9/§8.1 状态更新为「修订完成待 Owner 审批派发」。修订基线 `main@de552bfd`；修订时查阅：DEV-REVIEW-116 全文、UI 交互规范 V1.0、DEV-TASK-118/119/122 任务文件、本契约全文；PR/US 状态为文档记录值，派发与 R3 前按文件头/§7 实测刷新。未执行实现。
+- 2026-12-24（定向复核通过归档）：修订提交 `a7091ee2`（blob `ce01fbf5`）经全新实例定向复核 = **通过**——F-116-R1…R8 全 CLOSED（file:line 逐项核验），无新问题（N-0）；旧 §4.1 十一条边界/R1–R4/IA 十场景逐字保留，唯一语义变化（旧 R3「跑通主旅程」→ tier-3 默认非 LLM 段）即 F-116-R3 处方修正。复核报告追加于 [DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md) §6。契约 blob `ce01fbf5` 可提交 Owner 审批与实施派发。
 
 ## 11. 修订记录（V1.0 候选，2026-12-21）
 
