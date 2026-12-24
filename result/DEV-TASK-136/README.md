@@ -85,6 +85,7 @@ pc-service 包内 92 条构成：单元 58 + CUT 契约 `cut_contract` 24 + JCS 
 | 文件 | 用途 | 创建日期 | 来源 | 验证状态 |
 |---|---|---|---|---|
 | [DEV-REVIEW-139-实现独立评审-2026-12-24.md](DEV-REVIEW-139-实现独立评审-2026-12-24.md) | 独立实现评审报告（结论 **ACCEPT WITH CHANGES**：MAJOR F-1/F-2 + MINOR F-3…F-8；§4 七项偏差逐项表态；Owner 待裁项 5 项；未达 Owner 验收质量——MAJOR 闭环并定向复核后提请） | 2026-12-24 | 独立评审代理（全新会话，非实现者）；评审目标 congition `2d95448`+`f4c0027`（基线 `42772cc`）；输入 blob 清单见报告 §1 | 评审人本地复跑 Windows `cargo test --workspace` 380/0（rustc 1.100.1）；CI 只读核验 run `51534420824`/`51535518880` success |
+| [DEV-REVIEW-139-定向复核-2026-12-24.md](DEV-REVIEW-139-定向复核-2026-12-24.md) | 定向复核报告（原评审者同会话；**总判定：定向复核通过**——F-1…F-8 全部 CLOSED，无未闭合项；390/0 + fmt/clippy 独立复现；CUT 语义零改动；五项裁决留痕 `2f94d8c5` 核验；**达 Owner 验收质量**；移交：`25671d4` 合并 main + 看板回填） | 2026-12-24 | DEV-REVIEW-139 原评审者（同会话定向复核，非独立全量评审）；复核目标 congition `feat/pc-service-task-136-fixes` tip `25671d4`（父 `f4c0027`）+ 归档 blob `a4ef00fc` @ `d2908021` | 复核人本地复跑 Windows `cargo test --workspace` 390/0（rustc 1.100.1）+ fmt/clippy 门禁；逐项代码与测试断言实读核证（见报告 §2/§3） |
 
 ## 7. 修订记录（2026-12-24 修复轮，DEV-REVIEW-139 F-1…F-6/F-8 闭环登记）
 
