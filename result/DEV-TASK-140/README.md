@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.8 candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **V0.8 reviewed NEEDS REVISION; V0.9 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -165,3 +165,15 @@
 - O-01 is returned to Owner: choose whether acceptance of an older Task revision becomes stale (Option A) or remains effective until superseded (Option B). V0.8 intentionally makes no choice.
 - Targeted independent review requested; C-1…C-5 and evidence contract drift remain OPEN. Owner Acceptance and implementation authorization are not granted.
 - No ai-pm implementation repository writes were made.
+
+
+## V0.8 independent review — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.8 independent review](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- M-01: physical inventory still omits concrete Task-reference tables and consumers, including interaction/continuation/checkpoint/worker-command/review-approval and blocker references.
+- M-02: route matrix lists delivery-refs as GET although source registers POST; Task list and policy-override routes are omitted.
+- m-01: target authenticated-human actor rule is explicit, but current application function still permits `accepted_by` mismatch.
+- O-01 remains an Owner decision; reviewer selected neither A nor B. O-02 matrix remains a candidate pending parity/cutover evidence.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted.
+- Next step: V0.9 documentation-only remediation. No ai-pm implementation changes or authorization.
