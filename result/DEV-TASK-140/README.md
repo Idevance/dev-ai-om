@@ -1,0 +1,23 @@
+# result/DEV-TASK-140 — Product-owned WorkPackage 领域与持久化兼容设计
+
+- Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
+- Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
+- Status: **Design candidate V0.1 registered; independent review requested**
+- Source branch: `docs/dev-task-139-product-centric-frontend-ia`
+- Parent coordination: [DEV-TASK-139 / PR #51](https://github.com/Idevance/dev-ai-om/pull/51)
+
+## Artifacts
+
+| Artifact | Purpose | Status |
+|---|---|---|
+| [Product-owned WorkPackage design candidate V0.1](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) | Product ownership, cross-Project Task model, persistence/migration questions and password-change scenario | DRAFT |
+| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | Requested; reviewer pending |
+
+## Verification status
+
+- Owner principle: confirmed in conversation 2026-12-24.
+- Existing approved specification and merged implementation: historical project-scoped baseline; compatibility audit required.
+- Exact-head source audit: pending.
+- Independent review: pending.
+- Owner acceptance of technical amendment: pending.
+- Implementation authorization: **not granted**.
