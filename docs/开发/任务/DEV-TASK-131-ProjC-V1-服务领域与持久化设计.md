@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-131`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Review**（评审 CHANGES REQUIRED → 修复轮 v0.2（blob `e3f41c3d`）→ Owner 确认 F-1=选项 A → 定向复核**通过**（8/8 CLOSED，blob `ca044e10`）；**待 Owner 批准**候选稿）
+- Status: **Completed**（Owner 2026-12-24 批准设计候选 v0.2 blob `e3f41c3d`：评审 CHANGES REQUIRED → 修复轮（F-1 按 Owner 裁定选项 A 落稿）→ 定向复核通过 8/8 CLOSED 全闭环；Writer 模型 = V1 全仓单 Writer 顺序执行。ProjC 服务实现任务可立项）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 于 2026-12-23 裁决包（[DEV-决策-019](../决策/DEV-决策-019-HCI-01前端线与立项裁决.md)）批准立项；实现仓由 Owner 确认 `D:\projects\congition`（Idevance/congition）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -109,6 +109,7 @@
 | 2026-12-24 | 修复执行会话（DEV-TASK-131 修复轮） | 候选稿 v0.2 修订（+42/−17）：F-1 按选项 A 落稿（V1 全仓单 Writer 顺序执行、并发/惰性 Writer 为设计目标态分层表述 + 显式披露基线 §16 注记及出处，裁定原文记 §17）；F-2 「Project head」= 本 Project 最新发布版本序列 CAS + 其他 Project 中间发布不影响在途提案 + parent_commit_oid 取值规则；F-3…F-8 全处置；其余六域语义未动，状态维持 DRAFT。经控制会话归一入主线（共享工作树分支提交 `69749c7f` cherry-pick → 主线，树经一致性校验）——**F-1 裁定原文待 Owner 显式确认**（派发模板占位按示例落稿，若裁定不同则修 §17） | 候选 blob `47c03fbc`→`e3f41c3d`；dev-ai-om main `a3c74baf` |
 | 2026-12-24 | **Owner** | **F-1 裁定确认：选项 A**——ProjC V1 = 全仓单 Writer 顺序执行；每 Project 并发/惰性 Writer 保留为设计目标态、V1 不实现（与基线 §16「V1 运行模型说明（2026-12-18）」注记方向一致，无范围变更）。候选稿 §17 所记裁定原文与本次确认一致，无需修订。F-1/F-2 定向复核已派发（原评审代理） | 本文件 §11；候选稿 §17（blob `e3f41c3d`） |
 | 2026-12-24 | 原独立评审代理（同会话定向复核） | 定向复核**通过**：8/8 CLOSED——F-1 三点核证（基线 §16 注记披露与出处一致、§2/§5.1/§10 按选项 A 分层无残留旧表述、§17 与 Owner 确认逐点一致无需改稿）；F-2 闭环（Project head=最新发布版本序列 CAS、跨 Project 中间发布不影响在途提案、parent_commit_oid 取值自洽）；F-3…F-8 全闭合；越界检查（+42/−17 全部可归入处置+§17、六域零改动、维持 DRAFT、对基线/决策/协议零新冲突）；**修复后候选稿 blob `e3f41c3d` 达可提交 Owner 批准质量** | [定向复核](../../../result/DEV-TASK-131/DEV-REVIEW-131-定向复核-2026-12-24.md)（blob `ca044e10`）；dev-ai-om main `885ec7ea` |
+| 2026-12-24 | **Owner**（记录：控制会话） | **批准**设计候选 v0.2（blob `e3f41c3d`）：ProjC V1 服务设计定案——七域 + Writer 模型选项 A（V1 全仓单 Writer 顺序执行）+ DomainObject 存储格式（Markdown+内嵌 YAML golden 规则）+ CUT 另立记录建议与硬前置 + legacy 处置表。任务 **In Review → Completed**；ProjC 服务实现任务可立项（实现任务 DEV-TASK-137 随后立项） | 本文件；看板；候选稿头部状态行 |
 
 ## 11. Status log
 
@@ -118,6 +119,7 @@
 - 2026-12-24: 修复轮交付：候选稿 v0.2（blob `e3f41c3d` @ main `a3c74baf`），F-1…F-8 全处置；F-1 按选项 A（全仓单 Writer 顺序执行）落稿——**Owner 显式确认待回**，若裁定不同则修 §17 后再复核。维持 **In Review**：Owner 确认 F-1 → F-1/F-2 定向复核 → Owner 批准。Actor：修复执行会话；归一与记录：控制会话。
 - 2026-12-24: **Owner 确认 F-1 = 选项 A**（V1 全仓单 Writer 顺序执行；并发/惰性 Writer 为设计目标态，V1 不实现）——候选稿 §17 裁定原文与确认一致，无需修订。F-1/F-2 定向复核派发（原评审代理同会话定向复核）；通过后转 Owner 批准。Actor：Owner；记录：控制会话。
 - 2026-12-24: DEV-REVIEW-131 定向复核**通过**（8/8 CLOSED；候选稿 blob `e3f41c3d` 达可提交 Owner 批准质量）。维持 **In Review** → **待 Owner 批准**；批准后 ProjC 服务实现任务可立项。Actor：原评审代理（定向复核）；记录：控制会话。
+- 2026-12-24: **In Review → Completed**——Owner「批准」设计候选 v0.2（blob `e3f41c3d`）。ProjC 服务实现任务（DEV-TASK-137）随即立项；两份 DRAFT 上游评审前提（O-14）随实现任务盯守。Actor：Owner；记录：控制会话。
 
 ## 12. Completion / closure
 
