@@ -1,4 +1,4 @@
-| [DEV-TASK-139 — Product-centric 前端信息架构与人机协作入口设计](DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md) | SOURCE AUDIT + ANALYSIS + PRODUCT DESIGN + DOCUMENTATION | **In Review · Authorized（仅设计/文档）** — Owner 2026-12-24「go」；设计候选 V0.1 已交付，DEV-REVIEW-139 独立评审待执行；四区域：Goal-chat / Harness Inbox / Product-wide Execution / KB·PC·ProjC Resources；实现仓只读审计，实施未授权；[Issue #50](https://github.com/Idevance/dev-ai-om/issues/50) |
+| [DEV-TASK-139 — Product-centric 前端信息架构与人机协作入口设计](DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md) | SOURCE AUDIT + ANALYSIS + PRODUCT DESIGN + DOCUMENTATION | **In Review · Authorized（仅设计/文档）** — Owner 2026-12-24「go」；设计候选 V0.1 已交付，DEV-REVIEW-139 独立评审待执行；四区域：Goal-chat / Harness Inbox / Product-wide Execution / KB·PC·ProjC Resources；实现仓只读审计，实施未授权；[Issue #50](https://github.com/Idevance/dev-ai-om/issues/50) · [Draft PR #51](https://github.com/Idevance/dev-ai-om/pull/51) |
 # Tasks
 
 本目录保存 AI-PM 自身开发 Task 的执行契约和状态记录。Task 状态采用下方的受控生命周期字段；状态登记不自动授予执行、合并、部署、发布或验收权限。
