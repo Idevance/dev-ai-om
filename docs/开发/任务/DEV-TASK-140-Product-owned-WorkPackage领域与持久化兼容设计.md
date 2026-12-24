@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress**
+- Status: **In Progress — V0.3 review NEEDS REVISION; V0.4 remediation required**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -245,3 +245,13 @@ These decisions supersede V0.2 wording that treated Project execution context as
 - Next gate: independent targeted review of V0.3, then explicit Owner acceptance. No implementation authorization is granted.
 
 No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made.
+
+## 17. V0.3 targeted independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.2 — V0.3 targeted independent review](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md).
+- Verdict: **NEEDS REVISION** (Critical 0 / Major 5 / Minor 4 / Observation 3).
+- The Owner-confirmed domain principles are retained. V0.3 is not ready for Owner Acceptance.
+- Major blockers: nullable Project execution context is not supported across current Task authorization/run paths; WorkPackage–Task persistence remains same-Project; `task_product.project_id` is NOT NULL; Product-owner authorization is not concretely specified; Task planning/dependencies/repository/baseline/role bindings remain Project-bound.
+- V0.2 C-1…C-5 and evidence-contract drift remain open.
+- Next design gate: V0.4 remediation candidate, then new targeted independent review.
+- No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made. Implementation remains unauthorized.
