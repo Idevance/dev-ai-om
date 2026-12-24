@@ -85,3 +85,12 @@
 - Technical policies are candidate recommendations, not additional Owner decisions. V0.2 C-1…C-5 and evidence-contract drift remain open.
 - [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) now requests targeted independent review of V0.4 against a freshly checked ai-pm HEAD.
 - Owner acceptance pending; implementation not authorized. No ai-pm source or runtime changes.
+
+
+## V0.4 targeted independent review — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 5 Major / 4 Minor / 3 Observation).
+- Report: [DEV-REVIEW-140 V0.3](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md).
+- Rechecked ai-pm HEAD: `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Major blockers: Product owner run-gate/acceptance participation; Product-owned WP schema/API target; unbound Task acceptance lifecycle; cross-Project dependency graph; Task code/audit/activity/registry compatibility.
+- V0.4 not Owner-accepted. V0.5 remediation required. No implementation changes.
