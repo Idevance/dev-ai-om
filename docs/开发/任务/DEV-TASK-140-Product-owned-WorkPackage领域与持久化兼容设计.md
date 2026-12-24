@@ -336,3 +336,15 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - V0.6 remains historically NEEDS REVISION; that verdict is not transferred to V0.7. V0.7 is DRAFT and awaits a fresh targeted independent review.
 - C-1…C-5 and evidence contract drift remain OPEN. The full physical table/route/consumer census, authorization negative tests, global lock census and expand/contract plan remain required.
 - No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes were made. No implementation authorization or Owner Acceptance is implied.
+
+
+## V0.7 independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.7 independent review](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- V0.6 M-01 remains OPEN: V0.7's logical child-record mapping does not yet enumerate every physical Task child table, constraint, consumer and source-provenance dependency.
+- V0.6 M-02 remains OPEN: V0.7's route-family matrix does not provide the complete exact method/path/handler/internal caller inventory or endpoint-specific Owner/Project authorization behavior.
+- V0.6 m-01 remains OPEN: application Product Acceptance can still persist an `accepted_by` different from the verified human `actor.principal_id`.
+- O-01: Task-revision freshness semantics for Product Acceptance require an explicit Owner decision; current gate does not compare acceptance revision with current Task revision.
+- O-02: Product-native creation and Owner Product intrinsic acceptance require a legacy compatibility/cutover matrix.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.7 is not Owner-accepted; implementation remains unauthorized. No ai-pm implementation changes were made.
