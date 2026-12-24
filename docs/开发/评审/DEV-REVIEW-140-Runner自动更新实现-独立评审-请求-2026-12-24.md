@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Type: **Independent implementation review（独立实现/代码评审，跨三仓）**
-- Status: **评审请求已登记（2026-12-24）；实现分支当前仅在本地 worktree（推送待 Owner 授权），授权后即可派发评审代理；本文档不是评审结论**
+- Status: **评审闭环（2026-12-24）**——独立评审 **CHANGESREQUIRED**（0 BLOCKER / 4 MAJOR / 6 MINOR，报告 blob `731d7076`）→ 修复轮（三仓 tip window `508cd90` / linux `1d76931` / frontend `7cecf13`）→ 原评审者定向复核**通过**（12/12 项 CLOSED，报告 blob `c0cf11de` @ `2d3e2633`），达 Owner 验收质量；**Owner 验收待执行**；本文档不是评审结论，结论见报告
 - Parent Task: [DEV-TASK-134 — Runner 自动更新实现（Windows / Linux）](../任务/DEV-TASK-134-Runner-自动更新实现-Windows-Linux.md)
 - 评审目标（三仓分支，提交钉定；当前本地 worktree，推送后 blob/commit 不变）：
   - `Idevance/smark-window-runner` 分支 `feat/dev-task-134-runner-self-update` @ **`e252aaf`**（基线 main `e18a8bc`）
@@ -59,3 +59,5 @@
 ## 6. 状态日志
 
 - 2026-12-24: 评审请求由控制会话随实现交付登记（分支本地未推送，推送授权待 Owner）。Actor：控制会话。
+- 2026-12-24: 三仓分支经 Owner 授权推送；独立评审代理（非作者全新会话）执行完毕：**CHANGESREQUIRED**（0 BLOCKER / 4 MAJOR：W-1 看门狗健康谓词静默收窄 / L-1 锁目录配置缺位 / F-1 `--verify` 基准恒败 + CI 闸门缺位 / L-2 Linux 零触碰断言缺失；6 MINOR）。报告 [DEV-REVIEW-140-实现独立评审-2026-12-24.md](../../../result/DEV-TASK-134/DEV-REVIEW-140-实现独立评审-2026-12-24.md)（blob `731d7076`）。Actor：独立评审代理；记录：控制会话。
+- 2026-12-24: 修复轮交付（window `f030ad0`→`508cd90` / linux `1d76931` / frontend `7cecf13`）→ 原评审代理同会话定向复核：**通过**（4 MAJOR + 6 MINOR + 偏差②补记 + 登记仓侧 m-4 共 12/12 项 CLOSED；门禁全部本地复跑复现 229/229、222/0 + clippy、21/21、1664/1664、musl 独立复建；越界零违规；达 Owner 验收质量）。报告 [DEV-REVIEW-140-定向复核-2026-12-24.md](../../../result/DEV-TASK-134/DEV-REVIEW-140-定向复核-2026-12-24.md)（blob `c0cf11de` @ `2d3e2633`）。Actor：原评审代理；记录：控制会话。

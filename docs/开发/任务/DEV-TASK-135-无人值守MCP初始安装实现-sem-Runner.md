@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-135`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现三仓交付 `63142c9`/`4808720`/`12c8d00` + TBD-S1/OPS-001 0.4.0 草案；DEV-REVIEW-142 评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR F-1…F-2 / 5 MINOR；TB-013 亲验成立、九域 9/9、测试复现全一致）；待修复轮 + 定向复核 + PR 创建 + 双平台真机实测 + Owner 验收）
-- Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**；生产启用单独授权（协议 §13 ⑥）
+- Status: **In Review**（修复轮交付 + DEV-REVIEW-142 定向复核**通过**（2026-12-24，F-2 PARTIAL）：F-1/F-3/F-4/F-5/F-6/F-7 CLOSED；F-2 功能、单一事实源与 linux dispatch 用例成立，**window trae dispatch seam 用例缺位 + 提交信息两处声明失实**（非阻塞，残余修复轮已由控制会话派发）；三仓 tip 已推送 sem `981c56a` / window `700c664` / linux `aa4bfb5`；复核亲跑 sem 269/0、window 234/234、linux lib 165/0 + sem_install 58/58；TB-013 扫描 9/9 亲验；**验收前置**：残余修复单项复核、双平台真机无人值守安装实测、window/linux PR 创建、`download_failed` 协议增量批准 → Owner 验收）
+- Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**（范围修订后 **Approved 0.2.0**，见 138）；生产启用单独授权（协议 §13 ⑥）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
-- Result Directory: `result/DEV-TASK-135/` — 执行归档时创建
+- Execution Links: 实现代理（Owner 派发会话，2026-12-24）· 修复轮执行代理 + 残余修复执行代理（控制会话直接启动）· DEV-REVIEW-142 独立评审 + 定向复核代理
+- Result Directory: `result/DEV-TASK-135/` — [已归档](../../../result/DEV-TASK-135/README.md)（实现归档 + 独立评审 + 定向复核报告）
 - Related: [设计候选（已批准）](../../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（blob `b4879653`）· [138 设计候选（已批准）](../../认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md)（blob `1b5c282d`——范围修订与 OC-138-1…5）· [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（**Approved 0.2.0**）· [IVP-SEM-RUNNER-DATA-001](../../../protocol/IVP-SEM-RUNNER-DATA-001.md)（Approved 1.1.0——会话/门/redaction 先例）· [IVP-SEM-OPS-001](../../../protocol/IVP-SEM-OPS-001.md)（Approved 0.3.0——ops 增量落点）· TB-013/TB-002/TB-004/TB-010（[登记册](../../治理/技术-决策-基线-登记册.md)）· 执行边界 2026-12-24 附记（机器准备面）
 - Source baseline: 开工时钉住各仓 HEAD（设计基线：sem `2c9cc27`、window-runner `e18a8bc`、linux-runner `6bfcb6b`）
 
@@ -86,6 +86,8 @@
 | 2026-12-24 | **Owner**（记录：控制会话） | **暂停**（未派发）：提出三项功能修订——①Runner 盘点本机 OS 已装 harness（opencode cli/opencode desktop/z-code/deepseek harness/codex/trae/workbuddy 七项）；②检测各 harness 的 idevance MCP 注册；③未装则 Runner 发起固定引导提示词、让 harness 经 LLM 自装并告知平台地址（如 http://10.1.1.20）。属 133 已批准设计的范围修订——设计修订立项 [DEV-TASK-138](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)；本任务暂停待其批准后修订契约 | 本文件 §11；DEV-TASK-138 |
 | 2026-12-24 | **Owner**（记录：控制会话） | **批准 138 + 解除暂停**：「批准 138（按推荐）」落地（设计候选 r1 + INSTALL-001 Approved 0.2.0 + OC-138-1…5 + 执行边界附记）；本契约按 138 设计修订（§2.2 增域 7/8/9、域 1 五端点+模板库+setup_ticket 端点）解除暂停转 **Ready** | 协议 §15「0.2.0（批准合并）」行；执行边界附记；本文件 §2.2；看板 |
 | 2026-12-24 | 实现代理 | 三仓 0.2.0 实现完成：sem 五端点+模板库+ticket（268 tests）PR #44 CI 绿；window 228 tests；linux 155 tests CI 绿；TBD-S1（OpenAPI/Schema/fixtures）0.2.0；OPS-001 0.4.0 草案扩盘点区块（Proposed）；O-3/O-8/O-9 定案登记；result/DEV-TASK-135 归档 | result/DEV-TASK-135/README.md；三仓 feat/install-channel 提交见 README |
+| 2026-12-24 | 修复轮执行代理（控制会话按 2026-12-24 授权直接启动） | 修复轮交付（各为基线之上单笔修复提交，已推送）：sem `63142c9`→`981c56a`、window `4808720`→`700c664`、linux `12c8d00`→`aa4bfb5`。**F-1**：`assert_reportable` panic 消除 + 双端 durable 终态投递原语（linux `reporting.rs` / window `SemInstallTerminalDelivery.cs`——先持久 journal 后发送、发送失败 Deferred 保留重试源、不可上报决策不发送不落盘）+ `download_failed`@download 三端单点 **provisional** 注册（sem 枚举 + 迁移 0014 两表 CHECK + OpenAPI/JSON Schema 同步，四处成文）+ `hash_mismatch` 保持 verify 专属；**F-2**：双端 `PROVEN_CHANNELS += trae→traecli exec` + discovery `cli_headless` 标签由通道表单一事实源派生 + linux dispatch seam 用例；**F-3** sem results 接受面显式偏差登记（校验零放宽）；**F-4** window `ArgumentList` 数组注入；**F-5** `family_machine_plane_present` 真实家族级判定；**F-6** window 空壳 `limitedCaptureEnabled` 参数移除 + 有限采集未实现如实登记；**F-7** 8.3 短名归一 / 占位符残留拒绝三端对称 / linux 绝对路径契约 | 三仓分支（已推送）；注记文件 sem `cb6c2841` / window `9c066362` / linux `643e46a6` |
+| 2026-12-24 | 原独立评审代理（DEV-REVIEW-142 同会话定向复核） | 定向复核**通过**（F-2 PARTIAL）：前置门五项通过（tip 钉定一致 / 协议记录零改动 INSTALL-001 `d1fcba69`·DATA-001·OPS-001 / 文件域干净 / 134 线分支与 worktree 零触碰 / OPS-001 0.4.0 零实现红线）；F-1 四子项全锚 CLOSED；F-3…F-7 CLOSED；**F-2 PARTIAL**——功能、单一事实源、标签派生、linux dispatch 用例成立，**window trae dispatch seam 用例缺位且提交信息声称已交付（声明失实）**；F-4 附注记（提交信息「quoting-hostile bodies」措辞夸大——fixture 仅 LF 多行）。亲跑：sem **269/0**、window **234/234**（安装/引导域 46/46）、linux lib **165/0** + sem_install **58/58**（`--all-targets` 22 例失败全部为 134 域 exec_gate 跨容器缓存伪影，同 commit CI run `51563065737` 绿）；TB-013 journal 扫描 9/9 亲验 + 三仓 `cpk_` 复扫零泄漏。残余：真机实测（Owner 验收门）/ `download_failed` 增量待批 / window 两项小待办 / 生产启用另授权 | [定向复核](../../../result/DEV-TASK-135/DEV-REVIEW-142-定向复核-2026-12-24.md)（blob `f95426f2` @ `f8a093ed`） |
 
 ## 11. Status log
 
@@ -93,6 +95,7 @@
 - 2026-12-24: DEV-REVIEW-142 独立评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR / 5 MINOR）：F-1（MAJOR）download 相位失败被误标 hash_mismatch@download（协议闭集仅配 verify）——linux assert_reportable panic / window 异常致终态结果无法发送（滞留至 6h stale）；F-2（MAJOR）trae 通道不一致——discovery 报 cli_headless 而 PROVEN_CHANNELS 仅 opencode/codex，trae guidance 必失败；F-3…F-7 五项 MINOR（results 任意非终态接受/Arguments 拼接转义边界/死代码探测缝/有限采集空壳分支/根护栏短名归一等）。核对通过：**TB-013 亲验成立**（三仓 cpk_ 全量扫描逐行归类零泄漏、AES-256-GCM fail-closed、ticket 一次性/15min/绑定/兑换即吊销、8 场景锚+双端 journal 扫描断言亲跑通过）；测试复现全一致（sem 268/0 亲跑、linux 155/0 容器亲跑、window 安装/引导域 40/40、PR #44 三检查绿、fixtures 25 正/13 负字段级保真抽核全过）；九域 9/9；OPS-001 0.4.0 零实现红线亲证；DEV-REVIEW-133 残留 3 条 CLOSED。**验收前置**：修复轮+定向复核、双平台真机实测、window/linux PR 创建。修复轮代理已由控制会话按 2026-12-24 授权直接启动。报告 blob `c0b1ca52` @ `f7300fea`。Actor：独立评审代理；记录：控制会话。
 - 2026-12-24: **Ready → Paused**（Owner 暂停，未派发）：三项功能修订（Harness 盘点/idevance MCP 注册检测/引导提示词 LLM 自装+平台地址传递）超出已批准 133 设计范围——设计修订任务 DEV-TASK-138 立项；本任务待修订批准后修订契约再解除暂停。Actor：Owner；记录：控制会话。
 - 2026-12-24: **Paused → Ready（契约修订解除暂停）**——Owner「批准 138（按推荐）」（设计候选 r1 blob `1b5c282d` 批准 + INSTALL-001 升 Approved 0.2.0 + OC-138-1…5 确认 + 执行边界附记落地）；本契约吸收 138 设计（§2.2 增域 7/8/9；域 1 五端点+模板库+ticket 端点）与 F-2 有限采集边界成文、F-4 trae 矩阵修订。Actor：Owner；记录：控制会话。
+- 2026-12-24: 修复轮交付 → DEV-REVIEW-142 定向复核**通过**（F-2 PARTIAL：window trae dispatch seam 用例缺位 + 提交信息两处声明失实——非功能缺陷、非阻塞）。维持 **In Review**：残余修复（window 补 trae dispatch seam 用例 + quoting-hostile body 用例 + 追加式声明更正；控制会话已派）→ 142 原评审者单项复核；**验收前置**：双平台真机无人值守安装实测、window/linux PR 创建、`download_failed` 协议增量（INSTALL-001 minor，三端同发）批准 → Owner 验收。Actor：修复轮执行代理 + 原评审代理；记录：控制会话。
 
 ## 12. Completion / closure
 
