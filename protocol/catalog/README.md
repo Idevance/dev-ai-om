@@ -29,6 +29,7 @@
 | IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [平台–SEM 执行消息协议](../IVP-SEM-PLATFORM-001.md) | 草稿；待双方审查 |
 | IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner 注册与身份](../IVP-SEM-RUNNER-IDENTITY-001.md) | **已批准 v1.0.0**（2026-12-21 Owner 裁决；双边核心 live 符合性 PASS；生产 enrollment 仍由 TLS/运行时门独立把守） |
 | IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner 数据/执行通道](../IVP-SEM-RUNNER-DATA-001.md) | **已批准 v1.0.0**（2026-12-21 Owner 裁决；双边核心 live 符合性 PASS；生产派发仍由 D-1 集成与运行时门独立把守） |
+| IVP-SEM-RUNNER-INSTALL-001 | SEM ↔ Windows/Linux Runner（经 web ops 发起） | [Runner 安装命令通道](../IVP-SEM-RUNNER-INSTALL-001.md) | 草稿 0.1.0（2026-12-24，DEV-TASK-133 设计候选配套）；初始安装命令四端点 + 安装状态机 + 单槽 + 凭据 redaction 纪律 + 字段化白名单不变量；执行边界修订（OC-1…OC-4）待 Owner 确认；待独立评审 + Owner 批准 |
 | IVP-SEM-OPS-001 | 浏览器运维台 ↔ SEM（经 Platform IAM） | [SEM 浏览器运维面协议（读+写）](../IVP-SEM-OPS-001.md) | **已批准 v0.2.0**（Owner 2026-12-20 确认，088 A4；已批准≠实现授权）：OpenAPI draft.2 全 8 端点 + JSON Schema 引用闭合（sem `270aadd`）；冲突/幂等枚举已对齐实现取证（D-15 §4.4）；两端实现与一致性测试未建立；TBD ①（操作员令牌机制）2026-12-21 定案：平台标准令牌（aud coder-micro-services/scope access/roles）+ SEM roles→scope 映射（sem `30898ce`）；② 部署配置值随 DEV-TASK-092 alpha 实配 |
 | SEM-D1-ADR-001 | SEM 内部交付分配生命周期 | [D-1 异步分配/领取时绑定 ADR](../SEM-D1-ADR-001-ASYNC-ALLOCATION-CLAIM-BINDING.md) | 提议中；事务性发件箱；临时 epoch 1；领取时绑定；能力匹配暂缓 |
 | SEM-D1-IMPLEMENT-001 | SEM 内部交付分配实施 | [D-1 实施任务](../SEM-D1-IMPLEMENTATION-TASK-001.md) | 已完成并合并到 `Idevance/sem` main（`89cb8d0`）；生产迁移/部署仍需单独授权 |
