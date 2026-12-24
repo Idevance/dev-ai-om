@@ -15,7 +15,7 @@
 - Design candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
 - Independent review: [DEV-REVIEW-139](../评审/DEV-REVIEW-139-Product-centric前端信息架构设计-评审-请求.md)（requested; reviewer pending）
 - Result index: [result/DEV-TASK-139](../../../result/DEV-TASK-139/README.md)
-- Execution Links: [branch](https://github.com/Idevance/dev-ai-om/tree/docs/dev-task-139-product-centric-frontend-ia) · task commit `70b868d537045121afce8b60712913b9c5d1d280` · [issue #50](https://github.com/Idevance/dev-ai-om/issues/50)
+- Execution Links: [PR #51](https://github.com/Idevance/dev-ai-om/pull/51) · [branch](https://github.com/Idevance/dev-ai-om/tree/docs/dev-task-139-product-centric-frontend-ia) @ `571790e05767397b16d6f860ee16363d7df00310` · [issue #50](https://github.com/Idevance/dev-ai-om/issues/50)
 
 ## 1. Objective
 
