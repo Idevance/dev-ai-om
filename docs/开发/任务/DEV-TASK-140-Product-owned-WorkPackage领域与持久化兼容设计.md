@@ -348,3 +348,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - O-01: Task-revision freshness semantics for Product Acceptance require an explicit Owner decision; current gate does not compare acceptance revision with current Task revision.
 - O-02: Product-native creation and Owner Product intrinsic acceptance require a legacy compatibility/cutover matrix.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.7 is not Owner-accepted; implementation remains unauthorized. No ai-pm implementation changes were made.
+
+
+## 22. V0.8 remediation candidate delivered — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md), documentation commit `32ab3604a885c80fadd1283adc18b8d7d8532a73`.
+- V0.8 responds to V0.7 review with a source-grounded minimum physical Task child inventory, separating verified schema facts from unresolved table details; a verified method/path/handler matrix; an explicit unenumerated route/internal-caller list; an application-level authenticated-actor persistence contract; and a legacy compatibility/cutover matrix.
+- O-01 (whether acceptance tied to an older Task revision becomes stale) is explicitly returned to Owner with Option A / Option B. V0.8 does not choose either policy; no new freshness predicate may become normative before Owner decision.
+- O-02 receives a compatibility matrix, but C-1/C-4 and parity evidence remain open.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.8 is DRAFT / NOT OWNER-ACCEPTED and awaits targeted independent review.
+- No ai-pm implementation, SQL/DDL/migration/backfill/API/test/Figma, merge, release or deployment changes were made or authorized.
