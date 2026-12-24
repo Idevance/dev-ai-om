@@ -3,7 +3,7 @@
 - Review ID: `DEV-REVIEW-144`（**改号处置见下行**）
 - Parent Task: [DEV-TASK-139](../任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - Review Type: **Independent Product / Information Architecture / Cross-Repository Contract Review**
-- Status: **Completed — PASS WITH CONDITIONS（2026-12-24；独立评审报告：[DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24](DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)——0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE；V0.2 修订条件与开放 Owner 决策见报告 §6/§7/§9）**
+- Status: **Completed — PASS WITH CONDITIONS（2026-12-24；独立评审报告：[DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24](DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)——0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE；V0.2 修订条件与开放 Owner 决策见报告 §6/§7/§9）；V0.2 定向复核：NEEDS REVISION（2026-12-24；MINOR-2/3 闭环，MINOR-1 §11 单句陈旧未闭环，见报告 §11）**
 - **编号处置（2026-12-24，控制会话；MINOR-4 结案）**：本评审原编号 `DEV-REVIEW-139`，与同日 PC V1 服务实现评审（DEV-TASK-136 线，`DEV-REVIEW-139-PC-服务实现-独立评审-请求-2026-12-24.md`）撞号——两个会话同日各自启用了同一 ID。为消除双义：**本线（Product-centric IA）改号为 `DEV-REVIEW-144`**（142/143 已被占用或保留），DEV-TASK-136 线保留 `DEV-REVIEW-139`。git 历史提交信息中的 `DEV-REVIEW-139` 字样按父任务区分：DEV-TASK-136 = PC 服务实现评审；DEV-TASK-139 = 本线（现 DEV-REVIEW-144）。
 - Candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
 - Candidate source branch: `docs/dev-task-139-product-centric-frontend-ia`
