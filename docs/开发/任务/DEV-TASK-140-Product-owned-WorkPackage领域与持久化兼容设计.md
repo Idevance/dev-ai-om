@@ -89,3 +89,23 @@ This Task does not amend the approved DEV-PLAN-002 V1.1 or DEV-DECISION-003 by i
 ## 7. Status log
 
 - 2026-12-24: Owner confirmed Product-owned WorkPackage and cross-Project Task membership. Task registered for bounded read-only audit and design. No implementation authorization.
+
+
+## 8. Initial source evidence (partial; exact baseline)
+
+The following read-only source inspection was performed against `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. This is a partial audit, not a completed compatibility review.
+
+| Source | Blob SHA | Verified fact |
+|---|---|---|
+| `migrations/0068_work_package_domain.sql` | `3366d72c485e7e1bf4960cff69f20b70c35a2d63` | Aggregate root and core relation tables carry `project_id`; root FK targets `core.project`; code uniqueness is tenant+project+code; WorkPackage–Task assignment FK requires same project. |
+| `migrations/0070_work_package_evidence_evaluation.sql` | `452286a06d59cbc639045ee091ee1d271114e8c1` | Evidence, invalidation and evaluation records are tenant/project scoped and reference the WorkPackage through composite project-scoped FKs. |
+| `migrations/0071_work_package_milestone_acceptance.sql` | `04f4fe2e4b8ed236c87c22f0d81df71895b55d11` | Milestone acceptance revision/criteria/acceptance/evidence tables are tenant/project/milestone scoped. |
+| `migrations/0072_work_package_traceability.sql` | `d93b0c772e53353dd8fa8dc9f4bbfc7df7a1b529` | WorkPackage criterion upstream/decomposition and Task criterion delivery references carry `project_id`; their FKs preserve project-local scope. |
+| `crates/pm-application/src/work_package.rs` | `143f7e13620d4843dfa0f279854f0b9f61182e5d` | Create/revision/assignment/view service APIs pass `project_id`; WorkPackage view exposes `project_id`; primary Task assignment uses project_id in its key and lookup. |
+| `crates/pm-application/src/work_package_projection.rs` | `8ab7ff30667577b3ebc78c00f9cbbb5fca2590e1` | Git projection write coordinator and document projection are keyed/locked by project context; doc key is WorkPackage-ID based. |
+| `crates/pm-application/src/work_package_evaluation.rs` | `573cb83e601387375599c96c53e6f86696daa7c9` | Evidence registration and deterministic evaluation APIs accept `project_id`; evidence selection/recording is project-scoped. |
+| `apps/pm-api/src/pm_work_packages.rs` | `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638` | Create route is `/v1/pm/projects/{project_id}/work-packages`; all operations resolve WorkPackage's project and call `require_project_visible`; Task assignment rejects a Task whose `task.project_id` differs from the WorkPackage project. |
+
+The current evidence directly proves that the shipped DEV-TASK-075 implementation does **not** support one WorkPackage containing Tasks from multiple Projects. The limitation is enforced in both schema composite FKs and the REST/application path, not merely in UI grouping.
+
+Still pending: complete `task_product` and Product–Project association audit; exact DEV-PLAN-003/006 relation reconciliation; 0069 actual path/content; full route table and tests; requirement/milestone/evidence ownership analysis; data inventory/backfill and rollout design.
