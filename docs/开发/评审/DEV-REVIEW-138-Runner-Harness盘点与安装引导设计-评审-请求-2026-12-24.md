@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-138`
 - Type: **Independent design/protocol review（独立设计/协议评审）**
-- Status: **评审请求已发出（2026-12-24），待独立评审代理执行；本文档不是评审结论**
+- Status: **独立评审已执行完毕（2026-12-24）：结论 CHANGES REQUIRED（4 MAJOR F-1…F-4 + 6 MINOR，无 BLOCKER；§5 停止条件均未触发）；本文档不是评审结论，结论见报告**
 - Parent Task: [DEV-TASK-138 — Runner Harness 盘点/检测与安装引导设计](../任务/DEV-TASK-138-Runner-Harness盘点与安装引导设计.md)
 - 评审目标（两份一体，精确 blob）：
   - 设计候选 [Runner-Harness盘点检测与安装引导-设计候选-2026-12-24](../../认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md)，提交 `049d1257`，blob `7175dca0bfcc4b4b773441ac0c522026fb4a8691`（Draft V0.1）
@@ -71,3 +71,4 @@
 ## 6. 状态日志
 
 - 2026-12-24: 评审请求随设计候选/协议提案草案同批提交。Actor：设计执行代理。
+- 2026-12-24 独立评审执行完毕（全新代理，报告头部自述独立性）：**CHANGES REQUIRED**（0 BLOCKER / 4 MAJOR F-1…F-4 / 6 MINOR F-5…F-10）。要点：F-1 引导路径 cpk_ 三处 TB-013 字面偏差须按 R-133-4/OC-4/OC-5 先例逐处枚举呈报（OC-138-4 材料补强）；F-2 `ticket_redeem_failed` 与「Runner 监督仅限进程事实」规范张力须成文约束；F-3 `harness_discovery` 状态机终态映射补全；F-4 trae 取证被同日抽核推翻（官方文档证实 Linux Ubuntu 20.04+ 支持 + TRAE CLI `traecli exec` 非交互模式）级联修订矩阵/O-138-1/3。**§5 停止条件三项均未触发**；OC-138-1…5 覆盖完备无私定；0.2.0 逐节比对确认 0.1.0 零改动。报告：[DEV-REVIEW-138-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-138/DEV-REVIEW-138-独立评审结果-2026-12-24.md)（blob `6e64be44`，归档提交 `3f4632a6`；漂移检测两份目标 blob 与本请求回填一致）。后续：修复轮 → 定向复核 → Owner 批准（含 OC-138-1…5）→ 135 契约修订解除暂停。
