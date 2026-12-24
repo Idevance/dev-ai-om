@@ -4,7 +4,7 @@
 - Type: **Independent design review（独立设计评审）**
 - Status: **评审请求已发出；待独立代理执行；本文档不是评审结论**
 - Parent Task: [DEV-TASK-131 — ProjC V1 服务领域与持久化设计](../任务/DEV-TASK-131-ProjC-V1-服务领域与持久化设计.md)
-- 评审目标：[ProjC V1 服务设计候选 2026-12-24](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)，`Idevance/dev-ai-om/main` 提交 `a543b56f`，blob `47c03fbc377abcaf5049bc00f506b7079d1d379b`
+- 评审目标：[ProjC V1 服务设计候选 2026-12-24](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)，`Idevance/dev-ai-om/main` 提交 `b9c8ce40`，blob `47c03fbc377abcaf5049bc00f506b7079d1d379b`
 - 起草基线：`Idevance/dev-ai-om` main 开工 HEAD `4005ed29`（候选稿内 §16 已披露全部输入 blob）；`Idevance/congition/main@42772cc471252e6cc014d64a4e5d57e3f518a044`（只读参照）
 - 请求评审方：**真正独立的评审代理——不得为本设计作者或其起草参与者；同会话自审不构成合格独立评审**
 
