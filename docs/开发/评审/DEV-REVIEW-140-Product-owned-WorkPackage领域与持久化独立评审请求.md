@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md)
+- Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
 - Status: **Requested — reviewer not assigned**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
