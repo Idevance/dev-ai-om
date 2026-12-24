@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.6 candidate delivered; targeted independent review pending; Owner acceptance pending**
+- Status: **V0.6 reviewed NEEDS REVISION; V0.7 remediation required; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -123,3 +123,14 @@
 - V0.5 remains NEEDS REVISION as a historical candidate; its verdict is not transferred to V0.6.
 - [V0.6 targeted independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md). C-1…C-5 and evidence contract drift remain open.
 - ai-pm baseline: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation changes were made or authorized.
+
+
+## V0.6 independent review — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 3 Observation).
+- [V0.6 independent review report](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.6.md).
+- M-01: unbound Task child persistence is incomplete; existing Task Revision, beneficiary and Product Acceptance records require Project provenance, with no full owner-scoped target shape defined.
+- M-02: Task detail/revisions/schedule/update/Product link/acceptance APIs still require Project visibility; complete route inventory and Product Owner authorization contract are missing.
+- m-01: enforce accepted_by == authenticated human actor at the application boundary.
+- V0.6 explicitly preserves human Product Member-only formal acceptance and improves participant locking, but C-1…C-5 and evidence contract drift remain open.
+- V0.6 is not Owner-accepted. Next candidate: V0.7 documentation remediation. No ai-pm implementation changes were made or authorized.
