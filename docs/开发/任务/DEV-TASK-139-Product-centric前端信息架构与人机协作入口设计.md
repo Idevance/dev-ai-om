@@ -21,7 +21,7 @@
 
 设计 AI-PM 前端从 **Project-centric** 向 **Product-centric** 的信息架构调整，使 Product 成为用户组织工作和观察执行状态的主要入口。
 
-本任务只定义用户可见的信息架构、核心页面职责、导航/上下文关系、跨领域交互和能力缺口；不直接实现页面，不修改 API、数据库、权限、CUT 或其他领域协议。
+本任务只定义用户可见的信息架构、核心页面职责、导航/上下文关系、跨领域交互和能力缺口；不直接实现页面，不修改 API、数据库、权限、CUT 或其他领域协议。Owner 已确认 WorkPackage 属于 Product 且允许跨 Project Tasks；WorkPackage 的领域/持久化兼容修订另由 DEV-TASK-140 负责。
 
 设计必须围绕四个主要人机协作区域：
 
@@ -84,7 +84,7 @@
 
 1. `Idevance/ai-pm-frontend`：当前导航树、Product 列表/详情、Project switcher、Project 页面、Task/Execution 页面、Goal-chat 页面、通知/审核中心、资源相关页面、路由守卫和 stores。
 2. `Idevance/ai-pm`：Product / Project association、Task 查询、执行状态、Harness/Runner 反馈、通知、Goal-chat、Candidate Intake、CUT 的当前 API 和服务端权威边界。
-3. `Idevance/dev-ai-om`：HCI-01、IV-ACCESS-001、IVP 协议目录、DEV-TASK-122/126/128/131/136/137/138 当前状态。
+3. `Idevance/dev-ai-om`：HCI-01、IV-ACCESS-001、IVP 协议目录、DEV-TASK-122/126/128/131/136/137/138 当前状态，以及 DEV-DECISION-003 / DEV-PLAN-002 / DEV-PLAN-006 / DEV-TASK-075 的 WorkPackage 归属与实现基线（由 DEV-TASK-140 做专项修订设计）。
 4. `Idevance/congition`：KB/PC/ProjC 服务实际可读能力和当前契约；只读审计，不修改服务实现。
 5. Figma：既有应用壳与 Product 相关页面。只检查与本任务直接相关的画板；不覆盖 Goal-chat 当前已交付设计，不修改现有画板。
 
@@ -94,7 +94,7 @@
 
 1. **Product-centric IA design**：全局导航、Product 选择/上下文、Product 内导航、Project 作为组织维度的呈现方式。
 2. **Four-area interaction design**：Goal-chat、Harness Inbox、Execution、Resources 的页面职责、主要信息、关键状态和用户操作。
-3. **Task/Project relationship decision matrix**：列出已实现关系、查询覆盖范围、无法确认事项；对 Task 是否可直接归属 Product 给出证据结论或明确保留为 Owner decision。
+3. **Product / WorkPackage / Project / Task relationship decision matrix**：列出现有 Product–Project、Product–Task、WorkPackage–Task 关系和规范目标；准确区分已实现事实与 Owner 已确认但尚未实现的 Product-owned WorkPackage 边界，并关联 DEV-TASK-140。
 4. **Cross-area flow**：从 Goal-chat 讨论到候选交接、Task 执行、Harness 人工介入、Execution 状态回看、Resources 引用的端到端流程；只画出现有契约支持的链路，缺口显式标注。
 5. **Capability and contract gap register**：前端所需能力与现有 API/协议逐项对照，注明责任仓库、依赖任务和建议后续任务，不自行扩大实现范围。
 6. **Migration strategy**：Project-centric 现有入口如何逐步迁移到 Product-centric，哪些页面保留、下沉、汇总或仅作为深链，不破坏现有 Project 工作流。
@@ -104,7 +104,7 @@
 
 - 不修改 `ai-pm-frontend`、`ai-pm`、`congition` 的源码、测试、API、数据库或配置。
 - 不实现 Product 首页、Harness Inbox、Product-wide Execution 或 Resources 页面。
-- 不变更 IV-ACCESS-001、Goal-chat OwnerScope、CUT、Task、Harness/Runner、KB/PC/ProjC 的权威模型或协议。
+- 不变更 IV-ACCESS-001、Goal-chat OwnerScope、CUT、Task、Harness/Runner、KB/PC/ProjC 的权威模型或协议；WorkPackage Product ownership 的持久化/API 设计由 DEV-TASK-140 单独处理。
 - 不把 Harness 安装/检测/注册页面并入 Harness Inbox。
 - 不重新设计 Goal-chat 1.0 Alpha，也不覆盖既有 Figma Goal-chat 画板。
 - 不把尚未实现的 KB/PC/ProjC provider read APIs 描述为已可用。
@@ -134,4 +134,5 @@
 ## 8. Status log
 
 - 2026-12-24: Owner「go」授权启动 Product-centric 前端方向的设计推进；创建任务与只读审计窗口。Ready · Authorized（design/documentation only）。Actor：控制会话。
-- 2026-12-24: **Ready → In Review**——完成首轮前端/后端源码与协议只读核验，交付 Product-centric IA 设计候选 V0.1、DEV-REVIEW-139 请求和 result 索引；独立评审与 Owner 对四项开放决策的确认仍待完成。Actor：控制会话。
+- 2026-12-24: **Ready → In Review**——完成首轮前端/后端源码与协议只读核验，交付 Product-centric IA 设计候选 V0.1、DEV-REVIEW-139 请求和 result 索引；独立评审与其余开放决策仍待完成。Actor：控制会话。
+- 2026-12-24: Owner 明确确认 WorkPackage belongs to Product 且可跨 Project 组织 Tasks；发现 DEV-PLAN-002 V1.1 / DEV-TASK-075 为历史 Project-scoped 物理实现。建立 DEV-TASK-140 专项领域/持久化兼容设计；DEV-TASK-139 候选已更新为遵循该原则，未改实现/API/DDL。
