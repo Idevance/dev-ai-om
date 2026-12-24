@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.5 reviewed NEEDS REVISION; V0.6 remediation required; Owner acceptance pending**
+- Status: **V0.6 candidate delivered; targeted independent review pending; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -114,3 +114,12 @@
 - Minor findings: direct Task PATCH acceptance-gate proof and historical `task_product` semantic conversion.
 - C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted. V0.6 remediation is required.
 - ai-pm source baseline independently rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation repository writes were made.
+
+
+## V0.6 candidate — 2026-12-24
+
+- [V0.6 design candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md), commit `2c78610aa718e8a9e32a52177a60fdc2f15571b0`.
+- V0.6 responds to V0.5's 4 Major / 2 Minor findings with an owner-aware single Task lifecycle, shared Completed gate, direct PATCH bypass prevention, human Product Member-only acceptance, canonical Product participant resolver and lock protocol, base Task Owner XOR/nullable execution-context target, and historical beneficiary-preserving conversion.
+- V0.5 remains NEEDS REVISION as a historical candidate; its verdict is not transferred to V0.6.
+- [V0.6 targeted independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md). C-1…C-5 and evidence contract drift remain open.
+- ai-pm baseline: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation changes were made or authorized.
