@@ -5,7 +5,7 @@
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
 - Status: **In Progress**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
-- Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks。
+- Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
 - Implementation repository: `Idevance/ai-pm`
 - Related: DEV-DECISION-003; DEV-PLAN-002 V1.1; DEV-PLAN-003; DEV-PLAN-006; DEV-TASK-075; DEV-TASK-139; Product–Project association / IV-ACCESS-001
@@ -20,7 +20,7 @@
 **领域原则：**
 - WorkPackage belongs to Product；Product 是 WorkPackage 的归属主体和业务结果组织边界。
 - 一个 WorkPackage 可以组织来自多个 Project 的 Tasks。
-- Task 仍保留自己的 Project execution context；WorkPackage 关联不改变 Task 的 Project 归属。
+- Task 的业务归属与执行上下文分离；Task 通过 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 表示可空的 Project execution context；WorkPackage 关联不改变 Task 的业务归属或执行上下文。
 - WorkPackage identity、outcome、delivery ownership、revision、criteria、evidence 和生命周期均属于 Product-level aggregate。
 - Project 是执行组织/上下文，不再是 WorkPackage 的 owner scope。
 
@@ -220,3 +220,28 @@ DEV-PLAN-002 V1.1 and DEV-PLAN-004 V0.4's 18-table inventory do not list the thr
 ### Relational-anchor caveat added to V0.2
 
 The candidate now explicitly marks Product and association composite keys as required target anchors rather than existing facts. Existing `core.product_project_link` and `delivery.task_product` endpoint FKs are not by themselves sufficient for the new tenant-composite WorkPackage graph. A successor DDL blueprint must define stable link-row provenance, validate active links at assignment time under a consistent lock order, and retain withdrawn link identities for history. The existing link schemas do not prove complete historical effective intervals; uncertain backfill remains human-confirmation only.
+
+## 16. Owner-confirmed Task ownership model — V0.3 revision (2026-12-24)
+
+Owner confirmed the following additional domain decisions in this conversation:
+
+1. “Task Owner” means the business ownership scope, **not a User, Assignee or human responsible person**.
+2. Task persistence should expose two explicit owner fields:
+   - `owner_project_id`
+   - `owner_product_id`
+3. Exactly one owner field is populated for each Task. This is the unique business owner invariant; it does not restrict the number of assignees or beneficiaries.
+4. Existing `project_id` remains the Project execution-context field and is allowed to be null.
+5. A Product-owned Task may exist without any Project execution context.
+6. A Product-owned Task may also carry a Project execution context without becoming Project-owned.
+
+These decisions supersede V0.2 wording that treated Project execution context as universal for every Task. They do not change the separate meanings of Task Assignee, WorkPackage Delivery Owner or `task_product` beneficiary.
+
+### Current candidate and review boundary
+
+- Current design candidate: [Product-owned WorkPackage V0.3](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md).
+- V0.2 remains historical. Its independent review verdict **PASS WITH CONDITIONS** applies only to V0.2 and is not a review or acceptance of V0.3.
+- V0.3 retains the V0.2 C-1…C-5 conditions and adds explicit review questions about Project-owned Task execution-context equality, Product-owned Task with Project context, owner/beneficiary overlap, owner transfer and Product-native Task run/planning behavior.
+- The current source baseline was rechecked on 2026-12-24: ai-pm latest commit remains `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Next gate: independent targeted review of V0.3, then explicit Owner acceptance. No implementation authorization is granted.
+
+No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made.
