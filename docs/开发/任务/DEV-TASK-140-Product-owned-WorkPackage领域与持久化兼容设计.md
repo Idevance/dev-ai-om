@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.5 reviewed NEEDS REVISION; V0.6 remediation required**
+- Status: **In Progress — V0.6 candidate delivered; targeted independent review pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -300,3 +300,19 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Minor findings: direct Task PATCH acceptance-gate bypass proof; historical `task_product` semantic conversion.
 - C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted and not eligible for Owner Acceptance.
 - Next candidate required: V0.6 documentation remediation. Implementation remains unauthorized; no ai-pm source/schema/API/test changes were made.
+
+
+## 20. V0.6 candidate delivered — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.6](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md), created at commit `2c78610aa718e8a9e32a52177a60fdc2f15571b0`.
+- V0.6 addresses the four V0.5 Major findings and two Minor findings at the design-candidate level:
+  - one owner-aware Task lifecycle and transition transaction for Project-owned and Product-owned Tasks;
+  - direct PATCH cannot complete Task outside the shared completion gate;
+  - formal Product Acceptance remains human Product Member-only; Agent evidence/workflow cannot substitute;
+  - one effective Product resolver with candidate transaction/lock order across Run Gate, acceptance and completion;
+  - base `delivery.task` Owner XOR, tenant-safe FK, nullable execution context and exact binding provenance target;
+  - historical `task_product` rows preserved as beneficiaries, with no Owner inference.
+- V0.5's Product-root WorkPackage mapping, 22-object inventory, same-Project-only Alpha dependency restriction and no-guess migration principles are retained.
+- ai-pm source baseline rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. Exact newly rechecked source pins are recorded in V0.6 §13.
+- C-1…C-5 and evidence contract drift remain open. V0.6 is DRAFT / NOT OWNER-ACCEPTED.
+- Targeted independent review requested. No ai-pm implementation/schema/API/test/Figma changes were made; implementation remains unauthorized.
