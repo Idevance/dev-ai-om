@@ -3,7 +3,8 @@
 - Review ID: `DEV-REVIEW-139`
 - Parent Task: [DEV-TASK-139](../任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - Review Type: **Independent Product / Information Architecture / Cross-Repository Contract Review**
-- Status: **Requested — reviewer not yet assigned**
+- Status: **Completed — PASS WITH CONDITIONS（2026-12-24；独立评审报告：[DEV-REVIEW-139-Product-centric前端信息架构设计-独立评审报告-2026-12-24](DEV-REVIEW-139-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)——0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE；V0.2 修订条件与开放 Owner 决策见报告 §6/§7/§9）**
+- 注意：本仓库另有同日建立的 `DEV-REVIEW-139-PC-服务实现-独立评审-请求-2026-12-24.md`（DEV-TASK-136）使用了相同 Review ID `DEV-REVIEW-139`，撞号处置由控制会话另案登记（独立评审报告 MINOR-4）。
 - Candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
 - Candidate source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Review scope: design candidate and its cited frontend/backend source evidence; no implementation review is implied. Scope includes candidate §13 Owner direction input (2026-12-24; global permission-driven visibility + two primary participation modes Goal-chat / Harness-intervention response) — the reviewer must check candidate conclusions against it per §12, without treating §13 itself as an approved decision.
