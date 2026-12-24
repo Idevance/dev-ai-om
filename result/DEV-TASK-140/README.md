@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.8 reviewed NEEDS REVISION; V0.9 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **V0.9 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -177,3 +177,14 @@
 - O-01 remains an Owner decision; reviewer selected neither A nor B. O-02 matrix remains a candidate pending parity/cutover evidence.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted.
 - Next step: V0.9 documentation-only remediation. No ai-pm implementation changes or authorization.
+
+
+## V0.9 documentation remediation — 2026-12-24
+
+- [Product-owned WorkPackage V0.9](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md) created and refined on dev-ai-om/main.
+- Expanded the physical Task-reference inventory with baseline interaction/continuation/checkpoint/worker-command/review-approval/dependency/Run records and later-migration Run event/revision/Product acceptance/blocker/WorkPackage Task/traceability/defect references. Exact migration blob pins are included.
+- Corrected delivery-refs to POST; added GET Task list and PUT/DELETE policy-override routes. Current Project guards are disclosed as existing behavior.
+- V0.8 review findings M-01/M-02 received documentation remediation; full C-1/C-2 inventory and internal caller census remain OPEN.
+- O-01 remains an Owner decision; no Option A/B chosen. C-1…C-5 and evidence-contract drift remain OPEN.
+- [V0.9 independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
+- No ai-pm implementation changes, PR, merge, release or deployment.
