@@ -92,3 +92,28 @@ Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_
 | [IVP-AI-PM-PROJC-CUT-001.md](../../protocol/IVP-AI-PM-PROJC-CUT-001.md) | ProjC 边界 CUT 线路契约（Draft 0.1.0，待评审 + Owner 批准） | 2026-12-24 | DEV-TASK-137 会话 | 双平台测试 92 条（代码侧）；草案侧待评审 |
 | [DEV-TASK-137 任务文件](../../docs/开发/任务/DEV-TASK-137-ProjC-V1-服务实现-congition.md) | 验收清单与状态回填 | 2026-12-24 | 控制会话 + 本归档回填 | — |
 | [DEV-REVIEW-141-实现独立评审-2026-12-24.md](./DEV-REVIEW-141-实现独立评审-2026-12-24.md) | 独立实现评审（全新代理）：代码 + PROJC-CUT 草案 + 本地测试复跑 | 2026-12-24 | DEV-REVIEW-141 评审会话（独立，无实现/草案会话连续性） | **ACCEPT WITH CHANGES**（0 BLOCKER / 1 MAJOR F-1 d15_4 172.16/12 判例复制缺陷 / 4 MINOR；硬前置门核验通过——分支零 CUT 消费代码；DV-1…DV-8 逐项表态；Windows workspace 复跑全绿 92/0，Linux 未复跑披露；评审对象 congition `2966af4`、草案 blob `8b6f1926`、设计 blob `4f38a0c0`、判例 `d3c1ea41`） |
+
+## 9. 修复轮（2026-12-24）
+
+DEV-REVIEW-141（blob `2968dc61`）F-1…F-5 修复轮已在实现分支续提交落地（congition `feat/projc-service-task-137` @ `71f60b8`，父 = `2966af4`，plain push 同分支、远端已核验一致；变更 7 文件 +251/−7，全部位于 `crates/projc-service`）。本节为归档勘误与处置对照；F-2 表示偏差同时登记为 **DV-9**（见 §5 偏差表延伸，详下）。
+
+| # | 严重度 | 处置 | 修订位置（提交 `71f60b8`） |
+|---|---|---|---|
+| F-1 | MAJOR | **已修复**：172.16/12 第二八位组判定 `(128..191)` → `(16..=31)`（RFC 1918 = 172.16.0.0–172.31.255.255）；补成对边界测试 172.15（放行）/172.16（拒绝）/172.31（拒绝，含 .255.254 顶界）/172.32（放行）/172.128（放行），另含 172.17 与 172.16.0.15 环境地址正例。**缺陷来源备案**：经 DV-5 判例复制自 pc-service 原样带入（DEV-REVIEW-139 F-1 同款）；pc-service 源头由 136 线（`feat/pc-service-task-136-fixes`，并行修复中）协同修复，本分支不覆盖源头、两 crate 修复互不替代 | `crates/projc-service/src/object/d15_4.rs`（判定行 + `rfc1918_172_16_slash_12_boundaries`；文件 blob `c5913132`） |
+| F-2 | MINOR | **已登记为 DV-9**（见下）；表示冻结（manifest 字段集随评审意见进入 Owner 验收裁定）时一并确认形态；P-11/O-13 跨语言 preimage golden vectors 按确认后形态产出 | `crates/projc-service/src/publish/manifest.rs`（`PublishedMember` 文档 + 模块文档声明） |
+| F-3 | MINOR | **已登记显式边界**：两处 `require_active_human` 空租户为 V1 显式边界——DenyAll 默认下无行为风险（无任何证据可产生；提案/manifest preimage 仍绑定真实 `tenant_id`）；**authority 接线前必须传入真实租户上下文**，两处调用点已留 `TODO(authority-wiring)` 留痕（publish 侧传 `record.tenant_id`；record_decision 侧接线时须扩展接缝输入携带提案租户） | `crates/projc-service/src/publish/pipeline.rs`（模块文档边界声明 + 两处 TODO） |
+| F-4 | MINOR | **已实现恢复语义**：`publish()` 在幂等探测与序列 CAS 门之前探测-调和孤儿 manifest——工作树 `versions/v<n>.json` 无对应 publication commit（needle `PROJC-PUBLISH <project> v<n> `）即判孤儿并经 Workspace revision 校验删除（DV-4 纪律保持：文件层仍是 Project 文件唯一写者）；已提交版本保留（post-commit 崩溃经幂等探测走 `rebuild_receipt`）。补 e2e `orphan_manifest_from_crash_is_reconciled_on_retry` 覆盖 ⑨ 写盘后 commit 前崩溃窗口（含缺陷前置断言：孤儿使工作树 head 虚高至 2、needle 不存在；恢复后正常发布 v2 且字节为真实 manifest） | `crates/projc-service/src/publish/pipeline.rs`（`reconcile_orphan_manifests` + publish ④½ 步）；`crates/projc-service/tests/pipeline_e2e.rs` |
+| F-5 | MINOR | **三件全收口**：(a) `jcs.rs` MANIFEST_PREFIX 注释 15→18 字节（与实现及 DV-5 记载一致）；(b) `lib.rs` registry 披露措辞改为与实现一致——parse time 强制 UTF-8，≤1 MiB 不在该读路径单独强制（V1 如实披露）；(c) `find_commit_by_message` 的 `git log --grep` 补 `--fixed-strings`（needle 含 Project 目录名合法字符集中的 `.` 等正则元字符，防单字符宽化） | `jcs.rs` / `lib.rs` / `gitops.rs` |
+
+### DV-9 登记（F-2 表示偏差）
+
+- **项**：manifest 成员表示为**单一组合 `members` 数组 + 每项 `member_kind` 判别字段**（`"object"` | `"relationship"`，五元组 kind/id/type/path/blob_oid），与设计 §5.5 候选文本「完整对象成员数组、完整关系成员数组」（两数组）存在表示层偏差；JCS preimage 字节形态因此不同（语义等价：条目集合与每条目字段一致）。
+- **现状**：已在 `manifest.rs` `PublishedMember` 与模块文档双向声明；字段集仍为 §5.5 候选形态（本就待冻结）。
+- **定案时点与决定者**：manifest 字段集冻结（Owner 验收裁定）时一并确认；若改判两数组形态，preimage 与 golden vectors（P-11/O-13 义务）同步改形。评审意见倾向可接受单一组合数组（语义等价、条目级自描述），最终以 Owner 裁定为准。
+
+### 修复轮验证证据
+
+- 平台：Windows 本地复跑（rustc 1.100.1），worktree 检出 `feat/projc-service-task-137` @ `71f60b8` 干净树。
+- `cargo test --workspace`：**全绿，0 failed**。projc-service = **86 单元 + 8 e2e + 0 doc**（较 DEV-REVIEW-141 基线 +1 单元、+1 e2e）；cognition-fs 248（2 ignored）；pc-catalog 40；pc-service 92——四 crate 同跑全绿。
+- `cargo fmt --all --check` 通过；`cargo clippy -p projc-service --all-targets` 零告警。Linux 容器未复跑（与 DEV-REVIEW-141 同口径：以 Windows 复跑为主证据，CI 于合并 push main 后补强）。
+- 备注：136 线并行修复占用实现仓主工作树，本修复轮在独立 worktree 检出同一分支执行；未触碰 `feat/pc-service-task-136-fixes`、pc-service crate、PROJC-CUT 草案、main 及归档其余文件（本次仅追加本节）。
