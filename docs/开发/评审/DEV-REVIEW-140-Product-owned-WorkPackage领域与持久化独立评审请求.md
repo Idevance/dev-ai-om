@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.3](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.4](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.4.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.2 review completed; V0.3 targeted review completed — NEEDS REVISION; V0.4 review to follow**
+- Status: **V0.2 and V0.3 reviews completed; V0.3 NEEDS REVISION; V0.4 targeted independent review requested**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -109,3 +109,37 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - V0.3 is not ready for Owner Acceptance. Major findings cover execution/authorization compatibility, WorkPackage–Task persistence, `task_product` nullable Project conflict, Product owner guards, and Project-bound planning/dependency/repository/run contracts.
 - V0.2 conditions C-1…C-5 and evidence-contract drift remain open.
 - Required next step: prepare V0.4 remediation and request a fresh independent review. No implementation is authorized.
+
+
+## 8. V0.4 targeted independent review — requested 2026-12-24
+
+### 8.1 Review baseline and boundary
+
+- Current candidate: [V0.4](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.4.md).
+- V0.3 targeted review verdict NEEDS REVISION applies to V0.3 only; do not carry its verdict forward.
+- The V0.3 source pin 277ff0b1922eb575d683e40dbe50e9477ebc1f26 is historical. Reviewer MUST independently recheck the current ai-pm default-branch HEAD and pin every inspected source blob.
+- Review is read-only and covers domain coherence, API/application consumers, persistence, authorization, execution lifecycle and migration compatibility.
+
+### 8.2 Mandatory V0.4 questions
+
+1. Verify the Product-managed/unbound and execution-context-bound Task lifecycle against current status, TaskPlan, run-gate and runner code.
+2. Verify whether Product-native Task can be created/edited/assigned and included in Product WorkPackage before Project binding without inventing a Project.
+3. Review the proposed binding rule: active Product–Project association, audit, authorization, withdrawal race, and post-run immutability.
+4. Review Project-owned Task equality rule (owner_project_id = project_id) and whether any existing supported use case contradicts it.
+5. Verify same-Product owner identity as sufficient for WorkPackage Primary membership; assess Project-owned Task beneficiary and Product–Project requirements.
+6. Review task_product as additional beneficiary relation, nullable Project provenance for unbound Product-native Tasks, FK anchors, authorization, withdrawal history, and current run-gate/acceptance consumers.
+7. Review globally unique Primary assignment independent of nullable project_id and the full WorkPackage persistence inventory (at least 22 identified objects plus migration 0074 changes).
+8. Review owner-scope authorization matrix for Project-owned, Product-owned/unbound and Product-owned/bound Tasks; include IV-ACCESS-001, Team-wide TrustedHuman, tenant isolation and non-disclosing behavior.
+9. Review Product-native Task planning, cross-Project dependencies, repository/baseline/AI-role binding, Ready/Run gates and typed precondition behavior. If cross-Project dependencies are too broad for Alpha, recommend the smallest safe restriction and state its consequence.
+10. Review Task code uniqueness, audit scope, WorkObject registry and Product-native read projections.
+11. Reconcile C-1…C-5 and evidence-contract drift; identify exact future blueprint inputs without claiming they are closed.
+12. Confirm no Owner-confirmed principle has been weakened and distinguish all technical recommendations from Owner decisions.
+
+### 8.3 Required output
+
+- Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT.
+- Findings: Critical / Major / Minor / Observation with exact path, blob SHA and line/schema evidence.
+- Exact current ai-pm HEAD and dev-ai-om candidate commit/blob.
+- Explicit disposition for all V0.3 Major findings and inherited V0.2 C-1…C-5/evidence drift.
+- State whether V0.4 is coherent for Owner Acceptance; return any new business decision to Owner.
+- No implementation repository writes, SQL/DDL/migration, backfill, API/test changes, Figma edits, merge, release or deployment.
