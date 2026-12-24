@@ -201,3 +201,19 @@ Figma 静态画板、页面跳转与原型内模拟成功均不构成 IA/HCI 后
 | F5 | PASS（入口语义） | AI 在 Conversation 主动提出草稿；不从 Outputs Tab 进入；20→21→22 保持 |
 
 Figma version：`2436485482971847655`（Goal-chat F2 exploration + F4 refresh entry wiring）。本轮没有关闭 D5 全局缺口：F1 的 13 → Workspace 入口、F3 Fork 边界入口/出口仍待定义；F4 的后端结果分支不由静态原型代替。F-06 滚动播放验证仍需人工执行，D6 与独立设计评审仍待处理。Figma 原型不构成后端能力或 IA/HCI 验收证据。
+
+
+## 13. D6 Goal Header 返回 Root 行为落地（2026-12-24）
+
+本轮按 UI 交互规范 §4.2 实施 D6。规范明确：用户点击 Goal Header 后返回 Root Subject 对应的 Goal 主讨论上下文；Conversation 显示 Root Subject 可见历史，Workspace 显示 Root Subject 信息，输入框使用 Root Subject 上下文，不创建新 Conversation。
+
+- **目标画板：** `322:3588`（Workspace Parent · Overview），经画布节点结构核验为 Root/Parent Workspace；作为同页顶层 Frame 导航目标。
+- **覆盖范围：** 27 个非 Root、非废弃的 Goal Header Frame，包括 Workspace A/D 的 Overview、Domain Context、Outputs，Subject 探索/切换板，Frame 14–24，以及对象引用/搜索板。
+- **可视暗示：** 每个覆盖 Frame 的 Goal Header 左侧增加「←」箭头文本节点；不改变 Goal 标题、描述和原有版式层级。
+- **交互：** 每个 Frame 的 GOAL 标签、Goal 标题、Goal 描述及新增箭头均配置 `ON_CLICK → NAVIGATE_TO 322:3588`（INSTANT）。共新增 27 个箭头节点和 108 条交互。
+- **排除项：** Root 目标板 `322:3588` 不设置自跳转；明确废弃的 Legacy 02 板 `294:6` 不纳入。
+- **读回核验：** 已对 Workspace A、Child B、Output detail 三种代表性 Frame 回读交互，四个触发节点均指向 `322:3588`；Child B 截图确认箭头可见且未遮挡 Goal 标题。
+
+**结论：D6 — PASS / CLOSED（原型配置层）。** 此结论只确认 Figma 的可视入口和原型导航配置；实际产品运行时的 Root Subject 数据、消息历史及输入框上下文同步仍须由实现与后端验收。
+
+Figma version：`2436493372839294821`（Goal-chat D6 Goal Header return-to-Root wiring）。本轮未改变 F1/F3 的未定义业务动作，也未补造 F4 后端结果转换。D5 整体仍 PARTIAL；F-06 滚动播放验证及独立设计评审仍待处理。
