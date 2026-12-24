@@ -2,7 +2,8 @@
 
 - Task: [DEV-TASK-139](../../docs/开发/任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - Governance issue: [dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
-- Status: **设计候选已提交，独立评审待执行**
+- Status: **设计候选已提交；Draft PR #51 open；独立评审待执行**
+- PR: [#51](https://github.com/Idevance/dev-ai-om/pull/51)
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 
 ## Artifacts
