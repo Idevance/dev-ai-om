@@ -166,3 +166,38 @@ Figma 静态画板、页面跳转与原型内模拟成功均不构成 IA/HCI 后
 - **F5：** Frame 20 保留 `456:4053` → Frame 21 `456:4064`；Frame 21 两个详情入口 `456:4111` / `456:4118` → Frame 22 `456:4122`。既有 Outputs 演示详情入口 `341:3615` 仍导航至旧详情 `341:3617`，没有导航至 Frame 20；因此不可将旧演示入口视为 F5 新草稿路径的入口。
 
 **复验结论不变：** F2、F4、F5 均 PARTIAL。本轮未增加推测性连线；Figma 不变。下一步需要规格明确 Parent Workspace 的多方向探索入口、刷新动作的触发/完成语义，以及 Output 草稿的产生/进入路径，再实施对应交互。
+
+
+## 12. F2 / F4 源控件补齐与 F5 对话草稿表达复核（2026-12-24）
+
+本轮在现有 Goal-chat 画布内完成两个有明确规格依据的入口控件，并复核 Frame 20 的 Output 草稿起点表达。未新增 Frame，未改写既有 Subject 创建动作，也未模拟后端刷新结果。
+
+### F2 — PASS（Parent Workspace → Multi-child exploration 入口已连通）
+
+- 在 Parent Workspace `322:3588` 右侧 Overview 内容区新增 Primary Button 实例「查看探索方向」，node `469:3743`（父容器 `322:3714`）。
+- 交互读回：`ON_CLICK → NAVIGATE_TO 365:10403`（03 - Multi-child exploration），目标为同页顶层 Frame。
+- 原「确认创建主题」按钮 `322:3662` 保持原有 SET_VARIABLE 行为；没有把创建 Subject 改成打开探索树。
+- 截图复核：按钮位于右侧 Open questions 区域之后，未遮挡已有内容；使用现有 Primary Button 组件。
+
+### F4 — PARTIAL（主动刷新入口已连通，结果分支保持未模拟）
+
+- 在 Domain Context `320:3634` 工作认知摘要卡操作区新增 Primary Button 实例「刷新工作认知」，node `469:3745`。
+- 交互读回：`ON_CLICK → NAVIGATE_TO 456:3786`（Frame 16 · Refresh loading）。它是独立用户动作，不复用「展开完整工作认知」控件 `340:3705`。
+- 截图复核：刷新按钮位于摘要卡右侧操作区，与下方展开完整工作认知动作分离；没有覆盖摘要正文。
+- Frame 16 → Frame 17/18 仍未添加固定原型转换：刷新成功/失败结果必须由后端决定。Frame 18 Retry `456:3940` → Frame 16 `456:3786` 的既有连接保留。
+
+### F5 — Conversation 草稿起点表达已满足规格，不从 Outputs Tab 进入
+
+- Frame 20 `456:4008` 左侧 Conversation 已显示 AI 主动提出草稿的消息：「这段筛选标准值得单独保留。我先整理成一份产出草稿，你确认后才会保存。」（`456:4048`），下方是「产出草稿 · 尚未保留」卡（`456:4049`），并明确只有用户保留后才保存。
+- 该画板本身就是 Conversation 出现草稿的状态；不需要、也不应从 Outputs Tab `320:3711` 增加导航入口。既有 `20 → 21 → 22` 连接保持。
+- 截图复核确认右侧 Outputs 为空态，并说明未保留草稿不会出现在列表中。
+
+### 本轮结论
+
+| 路线 | 结果 | 说明 |
+|---|---|---|
+| F2 | PASS | 新增 Parent Workspace → Multi-child exploration 入口；既有内部分支保留 |
+| F4 | PARTIAL | 主动刷新入口与 Retry 已连；成功/失败结果由后端决定，未伪造转换 |
+| F5 | PASS（入口语义） | AI 在 Conversation 主动提出草稿；不从 Outputs Tab 进入；20→21→22 保持 |
+
+Figma version：`2436485482971847655`（Goal-chat F2 exploration + F4 refresh entry wiring）。本轮没有关闭 D5 全局缺口：F1 的 13 → Workspace 入口、F3 Fork 边界入口/出口仍待定义；F4 的后端结果分支不由静态原型代替。F-06 滚动播放验证仍需人工执行，D6 与独立设计评审仍待处理。Figma 原型不构成后端能力或 IA/HCI 验收证据。
