@@ -3,9 +3,19 @@
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **Requested — reviewer not assigned**
+- Status: **Completed — independent review delivered 2026-12-24**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
+
+## 0. 评审完成登记（2026-12-24）
+
+- **评审人身份：** 独立技术评审（外部智能体执行；非 V0.2 候选作者；直接读取 SQL migration、Rust 源码、测试与治理文档原文核验，未采信摘要转述）。
+- **评审时间：** 2026-12-24。
+- **评审基线：** dev-ai-om `main @ 622eb4c9`；候选 V0.2 blob `cd4d012fcca753d50e989a0c7198424580a84822`；ai-pm `origin/master @ 277ff0b1922eb575d683e40dbe50e9477ebc1f26`（逐文件按 pinned blob 读取核验）。
+- **评审报告：** [DEV-REVIEW-140 独立评审报告 V0.1](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md)。
+- **最终结论：PASS WITH CONDITIONS**（按评审工单四值刻度；本请求 §3 的 "CHANGES REQUIRED" 与 NEEDS REVISION 等价，未触发）。
+- **发现规模：** Critical 0；Major 6（R1-F01 defect_ref 表遗漏、R3-F03 撤回/赋主锁序、R5-F01 展开次序、R6-F01 Product 文档投影方案、R7-F01 IV-ACCESS-001 谓词未实现、R8-F01 evidence 契约漂移确认）；Minor 5；Observation 9。条件 C-1…C-5 已在报告 §2/§11/§12 成文。
+- **未解决事项（移交后续阶段）：** 上述 Major 条件全部留给 DEV-PLAN-004 V0.5 候选与实现设计阶段落实；V0.2 的两条建议补遗（R2-F01 措辞、R1-F02 逐张点名）待 Owner 决定由补遗或 V0.5 承接；V0.5 交付后应做 targeted re-review。**本结论不构成 Owner Acceptance，不构成实现授权。**
 
 ## 1. Review objective
 

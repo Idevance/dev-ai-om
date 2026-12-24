@@ -40,3 +40,13 @@
 - Recommended 1.0 Alpha Primary Task direction: one globally unique Primary WorkPackage per delivery Task; `task_product` may still identify multiple beneficiary Products; no shared-execution relation. This is a recommendation for independent review, not an additional Owner decision.
 - Current Product–Project link history preserves soft withdrawal but does not establish full historical effective intervals. Current association cannot prove legacy WorkPackage ownership.
 - No ai-pm source, SQL/DDL/migration, backfill, API, Figma or runtime changes were made. Implementation remains unauthorized.
+
+
+## Independent review delivered — 2026-12-24
+
+- **交付物：** [DEV-REVIEW-140 独立评审报告 V0.1](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md)（新增）。
+- **版本基线：** dev-ai-om `main @ 622eb4c9`（V0.2 blob `cd4d012fcca753d50e989a0c7198424580a84822`）；ai-pm `origin/master @ 277ff0b1922eb575d683e40dbe50e9477ebc1f26`（逐文件 pinned blob 直接读取；V0.2 既有 blob 断言全部复核一致）。
+- **结论：PASS WITH CONDITIONS**（工单四值刻度）。Critical 0；Major 6：R1-F01（`delivery.defect_ref` @ migration 0073 为 V0.2 清单外的第 22 张 WP 引用表）、R3-F03（撤回/赋主一致锁序未成文，TOCTOU 窗口）、R5-F01（跨表 expand 次序/幂等回滚未成文）、R6-F01（Product Git 文档投影 owner-scope 方案未决：`ai.project_document`/`ai.knowledge_write_operation`/写锁三处均 project-keyed）、R7-F01（IV-ACCESS-001 Product-context 谓词在 pinned HEAD 未实现——ai-pm 277ff0b1 为 docs-only 提交，PR #84 已关闭未合并）、R8-F01（0070 evidence 身份+intake 信任模型与 DEV-PLAN-004 V0.4 opaque key/receipt 契约漂移确认）。Minor 5、Observation 9；条件 C-1…C-5 见报告 §2。
+- **核验要点：** 21 张表计数属实（9+5+4+3 逐张枚举）；无 view/trigger 关联；Primary 全局唯一与 DEV-决策-003 §17.4/DEV-PLAN-002 V1.1 §4.8 无矛盾；现实现三层拒绝跨 Project 赋主且无直接测试（误导性用例名核验属实）；`run_evaluation` 不消费 Task 完成（正向事实）；`add_task_product` 不校验 Product–Project 关联（证实两关系须独立校验）；三列唯一锚 `(tenant_id,project_id,id)` 在 task/requirement/milestone 上不存在（V0.2 §5.2 披露属实）。
+- **评审请求已更新：** [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) §0 完成登记（评审人、时间、基线、结论、未决事项）。
+- **下一步：** Owner Acceptance（尚未完成）；条件 C-1…C-5 作为 DEV-PLAN-004 V0.5 候选的强制输入；V0.2 两条建议补遗（R2-F01 措辞、R1-F02 逐张点名）待 Owner 定承接方式；V0.5 后 targeted re-review。**实现仍未授权；本轮未改动 ai-pm 源码/SQL/migration/API/测试。**

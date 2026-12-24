@@ -89,6 +89,7 @@ This Task does not amend the approved DEV-PLAN-002 V1.1 or DEV-DECISION-003 by i
 ## 7. Status log
 
 - 2026-12-24: Owner confirmed Product-owned WorkPackage and cross-Project Task membership. Task registered for bounded read-only audit and design. No implementation authorization.
+- 2026-12-24: **DEV-REVIEW-140 独立评审完成 — PASS WITH CONDITIONS。** 评审基线：候选 V0.2 blob `cd4d012f`（HEAD 622eb4c9）× ai-pm `origin/master @ 277ff0b1`（逐 blob 直接读取核验，含 V0.2 全部既有 blob 断言复核一致）。报告：[DEV-REVIEW-140 独立评审报告 V0.1](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md)。发现：Critical 0 / Major 6 / Minor 5 / Observation 9；条件 C-1…C-5 成文于报告 §2。要点：① 新核验出第 22 张 WP 引用表 `delivery.defect_ref`（migration 0073）与 Milestone acceptance 现形（0071+0074），V0.5 蓝图必须补齐清单（R1-F01/R5-F02）；② 应用层消费面 `task_plan.rs`/`work_package_traceability.rs`/`defect_triage.rs` 须列入改造对象清单（R1-F03）；③ Primary 全局唯一策略与 DEV-决策-003 §17.4/DEV-PLAN-002 V1.1 §4.8 一致，无矛盾（§6 结论采纳，附 R2-F01 措辞、R2-F02 re-home API、R2-F03 分类字段三项条件）；④ IV-ACCESS-001 Product-context 谓词在 pinned HEAD 未实现（WorkPackage 路由仅 `require_project_visible`），授权矩阵为实现前置（R7-F01）；⑤ 撤回/赋主锁序协议、跨表 expand 次序、Product Git projection owner-scope 方案、evidence 契约调和均为实现阻断条件（R3-F03/R5-F01/R6-F01/R8-F01）。**Owner Acceptance 尚未完成；实现仍然禁止**（候选 §10 与本任务 §5 不变）。
 
 
 ## 8. Initial source evidence (partial; exact baseline)
@@ -212,7 +213,7 @@ DEV-PLAN-002 V1.1 and DEV-PLAN-004 V0.4's 18-table inventory do not list the thr
 
 - DEV-TASK-140 remains **In Progress / design only**.
 - DEV-REVIEW-140 now targets V0.2 and includes the 21-table discrepancy, Primary Task policy, cross-scope FK, Product Task read set, Product–Project temporal history, Git projection and evidence authorization gates.
-- Independent reviewer remains unassigned. Do not describe this as independently reviewed or accepted.
+- ~~Independent reviewer remains unassigned.~~ **Update 2026-12-24: 独立评审已完成，结论 PASS WITH CONDITIONS**（报告：[DEV-REVIEW-140 独立评审报告 V0.1](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md)；详见 §7 Status log 同日条目）。评审报告新增发现（含 `delivery.defect_ref` 表遗漏与 IV-ACCESS-001 实现缺口核验）不改变候选状态；**仍不得将候选描述为 Owner 已接受**；条件 C-1…C-5 为 DEV-PLAN-004 V0.5 的强制输入。
 - No source code, SQL, DDL, migration, backfill, API, Figma, merge, release or deployment changes were made or authorized.
 
 

@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.2](Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) — Draft，待 DEV-REVIEW-140 独立评审与 Owner 接受；明确 Product-owned WorkPackage、跨 Project Task provenance、单一 Primary WorkPackage 候选策略，以及 21 张现存表的兼容/迁移审计；不构成实现授权。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.2](Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) — Draft，独立评审已完成（2026-12-24，**PASS WITH CONDITIONS**，报告：[DEV-REVIEW-140 独立评审报告 V0.1](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md)；条件 C-1…C-5 为 DEV-PLAN-004 V0.5 强制输入），**待 Owner 接受**；明确 Product-owned WorkPackage、跨 Project Task provenance、单一 Primary WorkPackage 候选策略，以及 21 张现存表的兼容/迁移审计（评审另核验出 migration 0073 `defect_ref` 为清单外 WP 引用表，见报告 R1-F01）；不构成实现授权。
 
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
