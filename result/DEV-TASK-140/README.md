@@ -64,3 +64,14 @@
 - DEV-REVIEW-140 request now asks for a targeted independent V0.3 review. Owner acceptance remains pending.
 - Source baseline rechecked: ai-pm latest commit on 2026-12-24 remains `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
 - No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were made. Implementation remains unauthorized.
+
+
+## V0.3 targeted independent review — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.2](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md).
+- Verdict: **NEEDS REVISION** (Critical 0 / Major 5 / Minor 4 / Observation 3).
+- Owner-confirmed domain principles retained; V0.3 is not ready for Owner Acceptance.
+- Major findings: Task execution context nullable compatibility; Product WorkPackage membership across Project contexts; task_product schema currently requires Project; Product-owner authorization; Project-bound planning/dependency/repository/run lifecycle.
+- V0.2 C-1…C-5 and evidence-contract drift remain open.
+- Next: V0.4 remediation candidate and new independent review.
+- No ai-pm source or runtime implementation was changed or authorized.
