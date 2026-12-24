@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.8 reviewed NEEDS REVISION; V0.9 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **In Progress — V0.9 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -372,3 +372,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - O-01: accurately returned to Owner; reviewer does not choose Option A/B. O-02 compatibility matrix remains pending source parity and cutover evidence.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted.
 - Recommended next step: V0.9 documentation-only remediation to name/classify all Task-referencing persistence objects, correct/expand the route matrix, and preserve all implementation gaps as open gates. No ai-pm implementation or schema/API/test changes are authorized.
+
+
+## 24. V0.9 documentation remediation delivered — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.9](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md), created by documentation commit `c473f7191fae12f039e75b7d7ed0d92634d4a69f`; follow-up refinement commit `7af28ed6a3b37cac23cee2fbf1aa0b2c452e4eae`; finding-disposition commit `2533f8d2a737e7adab575159a9a2e9a987509727`.
+- V0.9 responds to the V0.8 independent review by adding named physical Task-reference objects from baseline `0001` and later migrations `0013`, `0042`, `0044`, `0045`, `0052`, `0068`, `0072`, `0073`, with exact blob pins and conservative pre-bind classification.
+- Corrected `POST /v1/pm/tasks/{task_id}/criteria/{criterion_id}/delivery-refs`; added `GET /v1/pm/tasks` and `PUT/DELETE /v1/pm/tasks/{task_id}/policy-override`. Current Project guards are explicitly distinguished from target Owner-first authorization.
+- The inventory remains an expanded verified subset, not a completed C-1 census. Full schema/consumer inventory, remaining routes and internal callers remain OPEN.
+- O-01 remains undecided; neither Option A nor Option B is selected. C-1…C-5 and evidence-contract drift remain OPEN.
+- V0.9 targeted independent review has been requested; Owner Acceptance and implementation authorization remain pending.
+- No ai-pm source, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment were made.
