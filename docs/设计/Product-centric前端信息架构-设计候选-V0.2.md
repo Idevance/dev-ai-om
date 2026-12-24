@@ -1,7 +1,7 @@
 # Product-centric 前端信息架构设计候选 V0.2
 
 - 日期：2026-12-24
-- 更新：2026-12-24 V0.2 —— 按 [DEV-REVIEW-144 独立评审报告](../开发/评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)（PASS WITH CONDITIONS）§9 修订条件完成 MINOR-1/2/3 整改（变更摘要见 §0）；状态不变
+- 更新：2026-12-24 V0.2 —— 按 [DEV-REVIEW-144 独立评审报告](../开发/评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)（PASS WITH CONDITIONS）§9 修订条件完成 MINOR-1/2/3 整改（变更摘要见 §0）；同日按报告 §11 定向复核（NEEDS REVISION）修法落地 MINOR-1 单句微整改（变更摘要见 §0 第 4 条）；状态不变
 - 状态：**DRAFT — V0.1 评审条件整改版；待 Owner 确认**
 - 任务：[DEV-TASK-139](../开发/任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - 治理 Issue：[dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
@@ -15,6 +15,7 @@
 1. **MINOR-1（§11）**：对 DEV-TASK-140 的状态引用已陈旧（评审期间该任务被并发推进）——按其当前 main 实态改写：已有多轮源码审计与 V0.1–V0.7 多轮定向独立评审（V0.7 结论 NEEDS REVISION，0 Critical / 2 Major / 1 Minor / 2 Observation）；当前候选 V0.8（V0.7 整改轮）已交付、定向独立评审待执行；Owner 接受尚未发生。引用改指当前最新候选 V0.8。依据：报告 §4 MINOR-1。
 2. **MINOR-2（§6）**：「Product-scoped Goal-chat」行补充后端 provenance 披露——`OwnerScope::Product` 后端能力位于未合入 master 的 goal-chat 分支栈（ai-pm 本地 HEAD `7aa72993` / `feat/goal-chat-alpha-*`），非 master 现状，避免读者据「现状核验」误以为后端 master 已具备该 API。依据：报告 §4 MINOR-2。
 3. **MINOR-3（§13.2 / §13.3-3）**：Team 全域基线引用处标注其版本状态（V1.2，Owner 方向已接受；目标架构基线；Team-scoped Project 可见性未实现）；§13.3-3 聚合队列范围谓词的并集口径明确为「目标态设计输入」——不得把 Team 全域基线当作现行授权来源，现行授权仅 IV-ACCESS-001（已批准生效）。依据：报告 §4 MINOR-3。
+4. **MINOR-1（§11，2026-12-24 定向复核微整改）**：[DEV-REVIEW-144 §11 定向复核](../开发/评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)（NEEDS REVISION，复核基线 main `286bee1a`）认定上文第 1 条整改中「V0.8 已交付、定向独立评审待执行」的进度句已被 DEV-TASK-140 并发推进超越；本次微整改按复核修法将 §11 进度句刷新为落笔时核实的 main 实态（V0.8/V0.9 均已定向独立评审、结论 NEEDS REVISION，V0.10 文档整改待执行），保留时间钉与「最新状态以其任务文档为准」委托句，其余不动。
 
 按报告 §9：本整改完成后无需整轮重审，做定向复验即可。报告 NOTE-1（`ProductOverviewView.vue` 钉值仅 `@digua/http`→`@idevance/http` import 级漂移）不属修订条件，V0.2 不刷新 §10 基线；该钉值的论断经评审核验不受漂移影响。
 
@@ -248,7 +249,7 @@ Project
 
 ## 11. WorkPackage domain clarification and dependency
 
-本候选受 Owner 2026-12-24 明确确认的 WorkPackage Product ownership 原则约束。跨 Project WorkPackage 的持久化、权限、API 与兼容策略由 [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) 独立设计。其进度（本候选 V0.2 于 2026-12-24 整改时核实的 main 实态）：已有多轮源码审计（候选 §13 记录精确源钉，ai-pm 默认分支基线重查 `277ff0b1`）与 V0.1–V0.7 多轮定向独立评审——V0.7 评审结论 **NEEDS REVISION**（0 Critical / 2 Major / 1 Minor / 2 Observation；[评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md)）；其当前候选 [V0.8](Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)（V0.7 整改轮，文档提交 `32ab3604`）已交付、定向独立评审待执行；**Owner 接受尚未发生**。DEV-TASK-139 所依赖的「待 DEV-TASK-140 结论」等待逻辑（§5.1 / §9-1）不变；DEV-TASK-140 的最新状态以其任务文档为准。DEV-TASK-139 不修改 DEV-PLAN-002、ai-pm API 或数据库，也不授权 WorkPackage 实现。
+本候选受 Owner 2026-12-24 明确确认的 WorkPackage Product ownership 原则约束。跨 Project WorkPackage 的持久化、权限、API 与兼容策略由 [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) 独立设计。其进度（本候选 V0.2 于 2026-12-24 定向复核微整改时核实的 main 实态）：已有多轮源码审计（候选 §13 记录精确源钉，ai-pm 默认分支基线重查 `277ff0b1`）与 V0.1–V0.9 多轮定向独立评审——V0.7 评审结论 **NEEDS REVISION**（0 Critical / 2 Major / 1 Minor / 2 Observation；[评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md)）；V0.8（V0.7 整改轮，文档提交 `32ab3604`）已交付并经定向独立评审，结论 **NEEDS REVISION**（0 Critical / 2 Major / 1 Minor / 2 Observation；[评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md)）；其当前候选 [V0.9](Product-owned-WorkPackage领域与持久化修订候选-V0.9.md)（V0.8 整改轮）已交付并经定向独立评审，结论 **NEEDS REVISION**（0 Critical / 1 Major / 1 Minor / 2 Observation；[评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md)）；V0.10 文档整改待执行；**Owner 接受尚未发生**。DEV-TASK-139 所依赖的「待 DEV-TASK-140 结论」等待逻辑（§5.1 / §9-1）不变；DEV-TASK-140 的最新状态以其任务文档为准。DEV-TASK-139 不修改 DEV-PLAN-002、ai-pm API 或数据库，也不授权 WorkPackage 实现。
 
 ## 12. Review requirements
 
