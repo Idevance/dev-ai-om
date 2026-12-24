@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.6](Product-owned-WorkPackage领域与持久化修订候选-V0.6.md) — **DRAFT / TARGETED INDEPENDENT REVIEW REQUIRED**；针对 V0.5 的 4 Major / 2 Minor findings，补充 owner-aware 单一 Task 生命周期、PATCH Completed 防绕过、human Product Member-only 正式验收、有效 Product 集合事务/锁协议、Task Owner XOR/可空执行上下文/绑定来源持久化，以及历史 task_product no-guess 转换。保留 Product-root WorkPackage、22 对象映射与 Alpha 同执行 Project 依赖限制。V0.5 的 NEEDS REVISION 仅适用于 V0.5；V0.6 尚待独立评审与 Owner Acceptance。C-1…C-5 和 evidence contract drift 仍开放；实现未授权。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.6](Product-owned-WorkPackage领域与持久化修订候选-V0.6.md) — **DRAFT / NEEDS REVISION**；独立评审 DEV-REVIEW-140 V0.6：0 Critical / 2 Major / 1 Minor / 3 Observation。Major：无 Project Task 的 revision/criteria/beneficiary/acceptance 子记录持久化契约不足；现有 Task API/auth 路由仍依赖 Project。human Product Member-only 正式验收已明确；Task/Product 锁协议有所完善但 C-3 未关闭。C-1…C-5 和 evidence contract drift 继续开放；V0.7 文档修订待推进，未授权实现。
 
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
