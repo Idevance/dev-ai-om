@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.3](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.2 review completed; V0.3 targeted independent review requested — pending**
+- Status: **V0.2 review completed; V0.3 targeted review completed — NEEDS REVISION; V0.4 review to follow**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -99,3 +99,13 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - Explicit statement whether V0.3 is technically coherent for Owner acceptance, and which open questions remain.
 - No source writes, SQL/DDL/migration, backfill, API/wire changes, test writes, Figma edits, implementation activation, merge, release or deployment.
 
+
+
+## 7. V0.3 targeted review completed — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.2](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md).
+- Verdict: **NEEDS REVISION** (Critical 0 / Major 5 / Minor 4 / Observation 3).
+- The Owner-confirmed Task owner/execution-context decisions are accepted as review inputs and are not challenged.
+- V0.3 is not ready for Owner Acceptance. Major findings cover execution/authorization compatibility, WorkPackage–Task persistence, `task_product` nullable Project conflict, Product owner guards, and Project-bound planning/dependency/repository/run contracts.
+- V0.2 conditions C-1…C-5 and evidence-contract drift remain open.
+- Required next step: prepare V0.4 remediation and request a fresh independent review. No implementation is authorized.
