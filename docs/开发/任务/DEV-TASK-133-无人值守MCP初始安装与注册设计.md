@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-133`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **Ready**（Owner 2026-12-24 提出功能需求并确认按设计先行流程立项；设计执行派发提示词已交 Owner）
+- Status: **In Review**（设计候选 + 协议草案已交付；DEV-REVIEW-133 独立评审返回 **APPROVE WITH CHANGES**（F-1 MAJOR + F-2…F-11 MINOR，无 BLOCKER，停止条件未触及）；待修复轮 + Owner 批准含 OC-1…OC-4）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 功能需求即设计立项授权；实现须独立授权任务
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
+- Execution Links: [设计候选](../../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（blob `a15e7968`）· [IVP-SEM-RUNNER-INSTALL-001 草案](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（blob `b3ff3055`）· [DEV-REVIEW-133 评审请求](../评审/DEV-REVIEW-133-无人值守MCP初始安装设计-评审-请求-2026-12-24.md)（blob `80a7faaf`）· [独立评审结果（APPROVE WITH CHANGES）](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`）
 - Result Directory: `result/DEV-TASK-133/` — 评审归档时创建
 - Related: [DEV-决策-019](../决策/DEV-决策-019-HCI-01前端线与立项裁决.md) D19-2（execution 查询路由——同属 SEM/Runner 线后端补齐）、[IVP-SEM-RUNNER-DATA-001](../../../protocol/IVP-SEM-RUNNER-DATA-001.md)（已批准 v1.0.0）、[IVP-RUNNER-DIST-001](../../../protocol/IVP-RUNNER-DIST-001.md)（分发制品）、[DEV-TASK-113](DEV-TASK-113-sem-runner-loops.md)（enrollment 现状）、TB-013（cpk_ 密钥边界）
 - Source baseline: `Idevance/dev-ai-om` main（开工时钉住）；`Idevance/window-runner`（WPF enrollment 面板已产品化 d1b1628）；`Idevance/sem`（SEM ops console 已上线）；生产 SEM 身份 `sem-identity-f3ed8b3a`（2026-12-23 切换后，Runner re-enroll pending Owner）
@@ -100,11 +100,13 @@
 | 2026-12-24 | 设计执行代理 | 设计候选 V0.1 落盘（八域定案 + 执行边界修订提案 R-133-1…4 + Owner 确认点 OC-1…OC-4 + 开放清单 O-1…O-9） | `docs/认知/无人值守MCP初始安装-设计候选-2026-12-24.md` @ `ea4ce40d`（blob `a15e7968`） |
 | 2026-12-24 | 设计执行代理 | 新协议草案 IVP-SEM-RUNNER-INSTALL-001 0.1.0 落盘并登记目录（裁定：不扩 DATA-001 冻结线路，新建记录复用 identity/data 会话与门） | `protocol/IVP-SEM-RUNNER-INSTALL-001.md` @ `4ab2b82f`（blob `b3ff3055`）；catalog 登记 |
 | 2026-12-24 | 设计执行代理 | DEV-REVIEW-133 独立评审请求发出；任务文件/看板回填；result 骨架建立 | `docs/开发/评审/DEV-REVIEW-133-无人值守MCP初始安装设计-评审-请求-2026-12-24.md`；本文件；看板 |
+| 2026-12-24 | 独立评审代理（DEV-REVIEW-133，非作者全新会话） | 独立评审执行完毕：**APPROVE WITH CHANGES**（0 BLOCKER / 1 MAJOR / 9 MINOR）——F-1（MAJOR）协议草案 §5.6.1 journal 落全 payload 与 §5.6.5 不得含 credential.value 规范互斥 + 重启恢复凭据不可得语义缺口；F-2…F-8/F-11 八项 MINOR（TB-013 线路确认点、download_url query 脱敏、install_dir 根护栏、version_command_args 可执行绑定、WS-0 引用编号、双命名体制成文、状态机文本歧义、卫生项合集）；F-9 catalog 相邻行版本陈旧（已由控制会话修正）；F-10 任务契约七/八域表述差（无需回改）；§5.1 OpenCode 盘点时效性经外查成立；评审目标与 10 份输入 blob 零漂移（起草提交经 rebase 重写 f918daf1/3b928cbf，blob 内容寻址证明零漂移）；**§9 停止条件未触及** | [评审结果](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`）；dev-ai-om main `25de9e54` |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 功能需求按设计先行流程立项）。Actor：控制会话。
 - 2026-12-24: 设计候选 + 协议草案交付，评审请求发出 → **In Review（待独立评审）**。执行边界修订提案（R-133-1…4 / OC-1…OC-4）待 Owner 确认；凭据面 O-3/O-4 为实现级阻塞项（设计不阻塞）。Actor：设计执行代理。
+- 2026-12-24: DEV-REVIEW-133 独立评审返回 **APPROVE WITH CHANGES**（F-1 凭据/journal 规范互斥为唯一 MAJOR；停止条件未触及）。维持 **In Review**：待修复轮（F-1 须定 journal 凭据脱敏视图 + 重启后凭据不可得语义；OC-4 备选呈报 Owner）→ 定向复核 → Owner 批准（含 OC-1…OC-4 与执行边界修订提案）。Actor：独立评审代理；记录：控制会话。
 
 ## 12. Completion / closure
 

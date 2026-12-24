@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-133`
 - Type: **Independent design/protocol review（独立设计/协议评审）**
-- Status: **评审请求已发出；待独立代理执行；本文档不是评审结论**
+- Status: **独立评审已执行完毕（2026-12-24）：结论 APPROVE WITH CHANGES（0 BLOCKER / 1 MAJOR F-1 / 9 MINOR；§9 停止条件未触及）；本文档不是评审结论，结论见报告**
 - Parent Task: [DEV-TASK-133 — 无人值守 MCP 初始安装与注册设计](../任务/DEV-TASK-133-无人值守MCP初始安装与注册设计.md)
 - 评审目标（两份一体，精确 blob）：
   - 设计候选 [无人值守MCP初始安装-设计候选-2026-12-24](../../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)，提交 `ea4ce40d`，blob `a15e7968e4c2520cea9818b80875bd309f0fb4c7`（Draft V0.1）
@@ -69,3 +69,13 @@
 
 - 本评审为纯文档评审；不授权实现、协议状态变更（Draft→Approved 需 Owner 批准）、任何仓库源码修改、真实凭据操作或对目标机的任何操作。
 - 评审发现若触及 §9 停止条件（Runner-as-installer 与执行边界实质冲突且 Owner 未裁定；凭据传递不可安全落地），在报告中显式上报，不自行裁定。
+
+## 6. 评审执行记录
+
+- 2026-12-24：独立评审代理（全新会话，与设计/协议作者无会话连续性，报告头部自述独立性）执行完毕。
+- 结论：**APPROVE WITH CHANGES**（0 BLOCKER / 1 MAJOR / 9 MINOR）。逐问题：A 执行边界忠实性 CONCERN、B 凭据面与安全 CHANGES_REQUIRED（F-1）、C 协议完整性与状态机 CONCERN、D 分发与平台现实性 CONCERN。**§9 停止条件未触及**（边界冲突已显式路由 Owner 门；凭据传递带条件可落地）。
+- F-1（MAJOR）：协议草案 §5.6.1「journal 落全部 payload」与 §5.6.5「journal 不得含 credential.value」规范互斥，且重启恢复需凭据而凭据不可持久化、receipt 后 poll 不重投——修复方向：journal 改落凭据脱敏视图 + 定义重启后凭据不可得语义（免凭据相位续做 / `failed(credential_unavailable)` + 运维重试，或将 OS 保护存续作为 OC-4 备选呈报 Owner）。
+- MINOR：F-2 TB-013 offer payload 线路传输无显式 Owner 确认点；F-3 download_url query 无脱敏约束；F-4 install_dir/config_path 无根护栏；F-5 version_command_args 可执行文件绑定未定义；F-6 §4.3 WS-0 引用编号错误（实为决策包-007）；F-7 双命名体制自相矛盾须成文；F-8 状态机文本歧义（stale 阻断性两处矛盾/progress 终态/poll 重投措辞）；F-9 catalog 相邻行版本陈旧（DATA-001 实为 1.1.0、OPS-001 实为 v0.3.0——已由控制会话修正登记）；F-10 任务契约 §2.2 七域 vs §7 八域表述差（设计以 D8 补足，无需回改）；F-11 卫生项合集。
+- 外部实查：OpenCode §5.1 盘点表时效性成立（npm v1.19.6、@opencode/cli v2 线、standalone 二进制、curl 脚本均在），四项排除判定维持。
+- 报告：[DEV-REVIEW-133-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`；归档提交 `25de9e54`）。评审目标与 10 份输入 blob 零漂移（起草提交 `ea4ce40d`/`4ab2b82f` 经 rebase 重写为 `f918daf1`/`3b928cbf`，blob 内容寻址证明零漂移）。
+- 后续：修复轮（F-1 修复方向须定案；OC-4 备选呈报 Owner）→ 定向复核 → Owner 批准（含 OC-1…OC-4 与执行边界修订提案）。
