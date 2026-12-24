@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.4 remediation candidate delivered; targeted independent review requested; Owner acceptance pending**
+- Status: **V0.5 remediation candidate delivered; targeted independent review requested; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -13,7 +13,7 @@
 | [Product-owned WorkPackage design candidate V0.1](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) | Historical initial candidate | Superseded |
 | [Product-owned WorkPackage design candidate V0.2](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) | Prior Product-owned WorkPackage candidate | Historical; independent review PASS WITH CONDITIONS applies only to V0.2 |
 | [Product-owned WorkPackage design candidate V0.3](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md) | Revised Task owner fields and optional execution context | DRAFT; targeted independent review pending |
-| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | V0.2 review complete; V0.3 targeted review requested |
+| [V0.5](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md) | Product-root schema/API, Run Gate and Task Product Acceptance remediation candidate | DRAFT; targeted independent review requested |\n| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | V0.5 targeted review requested |
 
 ## Verification status
 
@@ -94,3 +94,13 @@
 - Rechecked ai-pm HEAD: `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
 - Major blockers: Product owner run-gate/acceptance participation; Product-owned WP schema/API target; unbound Task acceptance lifecycle; cross-Project dependency graph; Task code/audit/activity/registry compatibility.
 - V0.4 not Owner-accepted. V0.5 remediation required. No implementation changes.
+
+
+## V0.5 remediation candidate — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.5](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md); V0.1–V0.4 retained as historical artifacts.
+- V0.4 review remains **NEEDS REVISION** for V0.4 only; no verdict is implied for V0.5.
+- V0.5 resolves the candidate design gaps by defining the effective Product participation set for Run Gate and Task Product Acceptance (owner Product + explicit active beneficiaries, without synthetic owner beneficiary rows); unbound Product-native Task acceptance/completion; Product-rooted WorkPackage target mapping for all 22 identified WP-related objects; inclusion of `task_product_acceptance` and migration 0074; same-execution-Project-only Task dependencies for Alpha; and Task code/audit/activity/registry compatibility.
+- ai-pm `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`. Exact source blob pins are in V0.5 §12; reviewer must independently recheck.
+- V0.5 is **DRAFT / NOT OWNER-ACCEPTED**. C-1…C-5 and evidence-contract drift remain open. A fresh targeted independent review is requested.
+- No ai-pm source, SQL/DDL/migration/backfill/API/tests/Figma/merge/release/deployment changes were made. Implementation remains unauthorized.
