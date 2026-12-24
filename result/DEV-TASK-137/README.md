@@ -93,6 +93,7 @@ Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_
 | [DEV-TASK-137 任务文件](../../docs/开发/任务/DEV-TASK-137-ProjC-V1-服务实现-congition.md) | 验收清单与状态回填 | 2026-12-24 | 控制会话 + 本归档回填 | — |
 | [DEV-REVIEW-141-实现独立评审-2026-12-24.md](./DEV-REVIEW-141-实现独立评审-2026-12-24.md) | 独立实现评审（全新代理）：代码 + PROJC-CUT 草案 + 本地测试复跑 | 2026-12-24 | DEV-REVIEW-141 评审会话（独立，无实现/草案会话连续性） | **ACCEPT WITH CHANGES**（0 BLOCKER / 1 MAJOR F-1 d15_4 172.16/12 判例复制缺陷 / 4 MINOR；硬前置门核验通过——分支零 CUT 消费代码；DV-1…DV-8 逐项表态；Windows workspace 复跑全绿 92/0，Linux 未复跑披露；评审对象 congition `2966af4`、草案 blob `8b6f1926`、设计 blob `4f38a0c0`、判例 `d3c1ea41`） |
 | [DEV-REVIEW-141-定向复核-2026-12-24.md](./DEV-REVIEW-141-定向复核-2026-12-24.md) | 修复轮定向复核（原评审者同会话，非独立全量）：F-1…F-5 逐项 + 越界/门检查 + 测试复跑 | 2026-12-24 | DEV-REVIEW-141 原评审会话 | **定向复核通过**（6/6 CLOSED，无新增发现；复核对象 congition `71f60b8`（d15_4 blob `c5913132`）+ 归档勘误 blob `e8b45f3b` @ `a7b4e9f3`；独立 worktree 复跑 workspace 全绿 projc-service 86+8（+1/+1 对账成立）；达 Owner 验收质量——待裁三项：DV 裁决含 DV-9 / PROJC-CUT 批准 / 锚仓库创建时点） |
+| [DEV-REVIEW-143-PROJC-CUT协议草案独立评审-2026-12-24.md](./DEV-REVIEW-143-PROJC-CUT协议草案独立评审-2026-12-24.md) | PROJC-CUT Draft 0.1.0 专门独立协议评审（DEV-REVIEW-143 请求线，独立于 141 评审者）：A–F 六问 + 差异全表 + `71f60b8` 实态绑定核对 | 2026-12-24 | DEV-REVIEW-143 评审会话（独立，非草案作者/141 评审者） | **APPROVE WITH CHANGES**（0 BLOCKER / 0 MAJOR / 6 MINOR M-1…M-6：示例缺 `paths_truncated`、§13 保护句丢失、`project_id` 形态细则不全、1 MiB 理由句平移、归档差异清单补记、版本空间独立声明；七项绑定条件实态核证可绑定、DV-9 对 CUT 无冻结次序耦合；建议 M 修复轮 + 定向复核后 Owner 批准；评审对象草案 blob `8b6f1926` @ `397230ed`、判例 `d3c1ea41`、实态 `71f60b8`） |
 
 ## 9. 修复轮（2026-12-24）
 
