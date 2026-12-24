@@ -45,3 +45,4 @@
 ## 独立评审
 
 - [DEV-REVIEW-142 实现独立评审（2026-12-24）](DEV-REVIEW-142-实现独立评审-2026-12-24.md) —— **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR F-1 download 失败路径 reason 配对违规+linux panic·window 发送不能 / F-2 trae 通道标签 vs 注入器不一致；5 MINOR）。全新会话独立代理；TB-013 三仓扫描亲验成立；sem 268/0 本地亲跑、linux 155/0 rust:1 容器亲跑、window 227+1 既有域 flaky（安装域 40/40）；PR #44 CI 绿核证；OPS-001 0.4.0 零实现红线亲证；DATA-001/IDENTITY 冻结零触碰。前置：MAJOR 修复轮 + 定向复核、双平台真机无人值守安装实测、window/linux PR 建立（Owner）。
+- [DEV-REVIEW-142 定向复核（2026-12-24，修复轮 r1）](DEV-REVIEW-142-定向复核-2026-12-24.md) —— **定向复核通过**（原评审者同会话）：F-1/F-3/F-4/F-5/F-6/F-7 CLOSED（download_failed 三端 provisional 注册四处成文、双端 durable 投递原语、panic/异常消除、trae 单一事实源、8.3 归一、占位符三端对称）；**F-2 PARTIAL**（功能/单一源/派生成立；window trae dispatch 用例缺位 + 提交信息两处声明失实须补正/更正——非阻塞入账项）。sem 269/0、window 234/234、linux lib 165/0+sem_install 58/58 亲跑；TB-013 journal 扫描 9 项亲验全绿；协议记录/134 线/ops 红线零触碰亲核。残余：双平台真机实测=验收门；`download_failed` 协议增量待 Owner 批准。
