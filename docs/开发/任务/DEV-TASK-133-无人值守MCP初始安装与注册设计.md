@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-133`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **In Review**（修复后经 DEV-REVIEW-133 定向复核**通过**（2026-12-24，F-1…F-11 全 CLOSED）；**待 Owner 批准**——含 OC-1…OC-5 确认点、F-1 修复方向确认与协议 Draft 0.1.0 状态升级）
+- Status: **Completed**（Owner 2026-12-24 批准：设计候选 blob `b4879653` + 协议 IVP-SEM-RUNNER-INSTALL-001 Approved 0.1.0；OC-1…OC-5 确认；F-1 修复方向确认；OC-4 备选 DPAPI 存续未采纳。实现任务可立项——SEM + window-runner 双仓）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 功能需求即设计立项授权；实现须独立授权任务
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -103,6 +103,7 @@
 | 2026-12-24 | 独立评审代理（DEV-REVIEW-133，非作者全新会话） | 独立评审执行完毕：**APPROVE WITH CHANGES**（0 BLOCKER / 1 MAJOR / 9 MINOR）——F-1（MAJOR）协议草案 §5.6.1 journal 落全 payload 与 §5.6.5 不得含 credential.value 规范互斥 + 重启恢复凭据不可得语义缺口；F-2…F-8/F-11 八项 MINOR（TB-013 线路确认点、download_url query 脱敏、install_dir 根护栏、version_command_args 可执行绑定、WS-0 引用编号、双命名体制成文、状态机文本歧义、卫生项合集）；F-9 catalog 相邻行版本陈旧（已由控制会话修正）；F-10 任务契约七/八域表述差（无需回改）；§5.1 OpenCode 盘点时效性经外查成立；评审目标与 10 份输入 blob 零漂移（起草提交经 rebase 重写 f918daf1/3b928cbf，blob 内容寻址证明零漂移）；**§9 停止条件未触及** | [评审结果](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`）；dev-ai-om main `25de9e54` |
 | 2026-12-24 | 修复执行会话（DEV-TASK-133 修复轮） | 按 DEV-REVIEW-133 修订两份（+63/−35：F-1 journal 凭据脱敏视图 + 重启凭据不可得语义、OC-4 备选呈报等）；经共享工作树提交链归一入主线（`75fb8caa`）。逐项处置对照与定向复核待修复会话报告回填/派发 | 设计候选 blob `a15e7968`→`b4879653`；协议 blob `b3ff3055`→`130baeeb`；dev-ai-om main `75fb8caa` |
 | 2026-12-24 | 原独立评审代理（同会话定向复核） | 定向复核**通过**：F-1（MAJOR）+ F-2…F-8/F-11 九项 CLOSED 逐项核证（journal 凭据脱敏视图化解 §5.6 互斥、§5.6.4 重启凭据不可得终态 + 单槽重入重试、OC-4 备选仅呈报未私定、根护栏/可执行绑定/双命名/stale 与 progress 语义全落）；TB-013 零回归（全文 cpk_ 仅剩 kind 枚举名非值）；Draft/0.1.0 未私改；F-9（catalog `b168de24`）/F-10 确认；3 条非阻塞残留观察（expect_exit_code 值域、reason=/reason_code 措辞统一——随实现任务消化；OC-5 措辞滞后——控制会话已同步） | [定向复核](../../../result/DEV-TASK-133/DEV-REVIEW-133-定向复核-2026-12-24.md)（blob `706495bb`）；dev-ai-om main `be81101f` |
+| 2026-12-24 | **Owner**（记录：控制会话） | **批准**（「go」）：①设计候选 + 协议 IVP-SEM-RUNNER-INSTALL-001 Draft 0.1.0 → **Approved**；②OC-1…OC-5 确认（含 OC-5 = offer payload 线路传输 + SEM 密文存储的 TB-013 偏差批准）；③F-1 修复方向确认；OC-4 备选（DPAPI 存续）未采纳、维持凭据瞬时持有语义。任务 **In Review → Completed**；实现任务（SEM + window-runner 双仓）可立项 | 协议 §15 变更历史「0.1.0（批准）」行；本文件；看板 |
 
 ## 11. Status log
 
@@ -111,6 +112,7 @@
 - 2026-12-24: DEV-REVIEW-133 独立评审返回 **APPROVE WITH CHANGES**（F-1 凭据/journal 规范互斥为唯一 MAJOR；停止条件未触及）。维持 **In Review**：待修复轮（F-1 须定 journal 凭据脱敏视图 + 重启后凭据不可得语义；OC-4 备选呈报 Owner）→ 定向复核 → Owner 批准（含 OC-1…OC-4 与执行边界修订提案）。Actor：独立评审代理；记录：控制会话。
 - 2026-12-24: 修复轮交付入主线（设计候选 blob `b4879653`、协议 blob `130baeeb` @ main `75fb8caa`）。维持 **In Review**：定向复核 → Owner 批准（含 OC-1…OC-4 与 F-1 修复方向确认）。Actor：修复执行会话；归一与记录：控制会话。
 - 2026-12-24: DEV-REVIEW-133 定向复核**通过**（11/11 CLOSED；3 条非阻塞残留观察登记于复核报告，OC-5 措辞滞后已同步）。**待 Owner 批准**：批准内容 = 设计候选 + 协议草案 0.1.0 状态升级 + OC-1…OC-5 确认点（含 F-1 修复方向）；批准后 SEM/window-runner 实现任务可立项。Actor：原评审代理（定向复核）；记录：控制会话。
+- 2026-12-24: **In Review → Completed**——Owner「go」批准（设计候选 + 协议 Approved 0.1.0 + OC-1…OC-5 + F-1 修复方向；DPAPI 备选未采纳）。实现任务立项由控制会话随后交付（迁移顺序 §13 ②：O-3/O-4 凭据面实现级定案随实现任务）。Actor：Owner；记录：控制会话。
 
 ## 12. Completion / closure
 

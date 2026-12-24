@@ -1,6 +1,6 @@
 # IVP-SEM-RUNNER-INSTALL-001 — SEM ↔ Runner 安装命令通道（Harness 运行时初始安装与注册）
 
-- 状态：**草稿（Draft）**
+- 状态：**已批准（Approved）**（Owner 2026-12-24 批准：OC-1…OC-5 确认、F-1 修复方向确认——journal 凭据脱敏视图 + `credential_unavailable` 终态语义；OC-4 备选 DPAPI 存续未采纳、维持凭据瞬时持有语义。已批准≠实现授权：实现须独立授权任务，迁移顺序见 §13）
 - 版本：`0.1.0`
 - 创建/更新日期：`2026-12-24`
 - 提供方负责人：Idevance/sem（sem-server）
@@ -59,7 +59,7 @@
 
 | 方法 | 路径 | 鉴权 | 用途 | 状态 |
 |---|---|---|---|---|
-| POST | `/install/poll` | 会话头 | 长轮询拉取安装命令 offer（`wait_ms` ≤ 30000，同 DATA-001 口径） | Proposed（本协议为 Draft） |
+| POST | `/install/poll` | 会话头 | 长轮询拉取安装命令 offer（`wait_ms` ≤ 30000，同 DATA-001 口径） | Approved（2026-12-24 Owner 批准） |
 | POST | `/install/receipts` | 会话头 | 命令的 durable 回执 | Proposed |
 | POST | `/install/progress` | 会话头 | append-only 相位进度事实 | Proposed |
 | POST | `/install/results` | 会话头 | 终态结果（succeeded/failed） | Proposed |
@@ -224,19 +224,19 @@
 
 | 能力 | 现状 | 目标 | 状态 |
 |---|---|---|---|
-| 安装端点家族 | 无 | 本协议四端点 | Proposed（本记录 Draft） |
+| 安装端点家族 | 无 | 本协议四端点 | Approved spec（2026-12-24 Owner 批准）；未实现（Proposed） |
 | 安装命令状态机/单槽/审计 | 无 | SEM 实现 | Proposed |
 | Runner 安装事务执行器 | 无 | 字段化白名单执行器 + journal | Proposed |
 | ops 发起面 | 无 | OPS-001 0.4.0 增量提案 | Proposed（归 OPS-001） |
 | 制品收纳 | DIST-001 download/（runner 两项） | 新增 harness 制品类目 | Proposed（DIST-001 增量） |
 
-迁移顺序（本记录不授权任何实现/部署）：① 设计候选独立评审 + Owner 批准（含 OC-1…OC-5）→ ② O-3/O-4 凭据面定案 → ③ 实现授权任务立项（SEM + 双 Runner）→ ④ TBD-S1/TBD-C1 交付 → ⑤ OPS-001 0.4.0 定稿 → ⑥ 生产启用单独授权。
+迁移顺序（本记录不授权任何实现/部署）：① 设计候选独立评审 + Owner 批准（含 OC-1…OC-5）——✅ 2026-12-24 完成（DEV-REVIEW-133 评审 + 定向复核通过；Owner 批准含 OC-1…OC-5 与 F-1 修复方向）→ ② O-3/O-4 凭据面定案 → ③ 实现授权任务立项（SEM + 双 Runner）→ ④ TBD-S1/TBD-C1 交付 → ⑤ OPS-001 0.4.0 定稿 → ⑥ 生产启用单独授权。
 
 ## 14. 开放问题与决策
 
 | ID | 问题 | Owner | 阻塞? | 备注 |
 |---|---|---|---:|---|
-| OD-1 | 执行边界修订（R-133-1…4）与 OC-1…OC-5 | 项目 Owner | 是 | 设计候选 §4.2/§12 |
+| OD-1 | 执行边界修订（R-133-1…4）与 OC-1…OC-5 | 项目 Owner | ~~是~~ ✅ 已解除（2026-12-24 Owner 批准确认） | 设计候选 §4.2/§12；执行边界文档附记随批准落地 |
 | OD-2 | 凭据权威/SEM 静态加密/轮换（O-3）+ TB-013 瞬时持有澄清（O-4） | Owner + 平台 | 是（实现级） | 设计候选 §7/§12 |
 | OD-3 | 制品签名取舍（O-2） | Owner + 安全评审 | 否 | 字段已预留 |
 | OD-4 | validate 步骤白名单边界修订通道 | SEM provider | 否 | 修订须走本协议变更记录 |
@@ -249,3 +249,4 @@
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-24 | 初稿：DEV-TASK-133 设计候选配套协议草案；四端点 + 状态机 + 凭据 redaction 纪律 + 白名单不变量 | Draft，不构成实施授权 | DEV-TASK-133；待独立评审 + Owner 批准 |
 | 0.1.0（修订轮 1） | 2026-12-24 | 修复轮：按 DEV-REVIEW-133 独立评审结果（blob `8ef71bd5`）F-1…F-8、F-11 修订——§5.6.1 journal 改凭据脱敏视图 + §5.6.4 重启后凭据不可得语义（`credential_unavailable` 终态 + 新安装单槽重入；OS 保护存续仅作 OC-4 备选呈报 Owner）；§5.1 download_url 禁凭据 query / target 根目录护栏（`path_outside_root`）/ mcp_registration 格式约束 / validate 可执行文件绑定；§5.0 子对象 deny_unknown_fields；§5.2/§5.5 stale 非阻断澄清；§5.4 reason_code 注册表；§7 progress 终态 409；§8 退避曲线 + draining 关系；§11 download_url 日志纪律；OC-1…OC-4 → OC-1…OC-5。版本维持 0.1.0，维持 Draft | Draft，不构成实施授权 | 依据：DEV-REVIEW-133（blob `8ef71bd5`）；仍待 Owner 批准（Draft→Approved 须 Owner 批准） |
+| 0.1.0（批准） | 2026-12-24 | **Owner 批准：Draft → Approved**。OC-1…OC-5 确认（OC-5 = offer payload 线路传输 + SEM 密文存储的 TB-013 偏差批准）；F-1 修复方向确认（journal 凭据脱敏视图 + `credential_unavailable` 终态 + 单槽重入重试）；OC-4 备选（DPAPI 存续）**未采纳**、维持凭据瞬时持有语义。已批准≠实现授权：实现须独立授权任务（§13 迁移顺序 ③ 起） | Approved，不构成实施授权 | Owner 2026-12-24「go」批准；依据 DEV-REVIEW-133 定向复核通过（blob `706495bb`）；记录：控制会话 |
