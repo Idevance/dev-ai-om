@@ -327,3 +327,13 @@ Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with Cr
 - V0.5 is a candidate for independent review, not Owner Acceptance.
 - No new business principle is asserted beyond the Owner-confirmed list in §1.
 - No ai-pm implementation, SQL/DDL/migration/backfill/API/test/Figma change, merge, release or deployment is authorized by this document.
+
+
+## 15. V0.5 independent review result — 2026-12-24
+
+- Targeted independent review verdict: **NEEDS REVISION** (0 Critical / 4 Major / 2 Minor / 3 Observation).
+- Report: [DEV-REVIEW-140 independent review report V0.4](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md).
+- The four Major findings concern: (M-01) Project-bound Task transition/application paths prevent the proposed unbound Task lifecycle from being reused as stated; (M-02) formal Product Acceptance's human Product Member-only authority is not explicitly preserved; (M-03) effective Product set consumer/locking/snapshot contract remains conceptual; (M-04) base Task owner/execution-context persistence target is underspecified.
+- Two Minor findings: prove direct Task PATCH cannot bypass Product acceptance; explicitly reconcile historical `task_product` service-affiliation rows with the Owner-confirmed beneficiary semantics.
+- C-1…C-5 and evidence contract drift remain open. V0.5 is not eligible for Owner Acceptance.
+- No ai-pm implementation or schema changes were made.
