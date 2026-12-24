@@ -1,6 +1,6 @@
 # IVP-RUNNER-DIST-001 修订提案 0.2.0 — Runner 自动更新消费（提案，未合并）
 
-- 状态：**修订提案（Proposal）修订版 r1——按 DEV-REVIEW-132 评审意见（blob `26058c7a`）完成有界修订；维持提案稿，未合并入协议记录，协议记录仍为 Draft 0.1.0，状态未变更**
+- 状态：**已批准并合并（Owner 2026-12-24「go」批准）**——修订已合入 [IVP-RUNNER-DIST-001](../../protocol/IVP-RUNNER-DIST-001.md) **Approved 0.2.0**（§11 修订记录）；本提案文档保留为批准依据的历史记录（r1 内容即合并内容）
 - 日期：2026-12-24
 - 提出来源：[DEV-TASK-132 — Runner 自动更新功能设计](../开发/任务/DEV-TASK-132-Runner-自动更新功能设计.md) §域1/§域6；设计候选见 [Runner-自动更新-设计-候选-2026-12-24](Runner-自动更新-设计-候选-2026-12-24.md)
 - 目标记录：[IVP-RUNNER-DIST-001](../../protocol/IVP-RUNNER-DIST-001.md)（Draft `0.1.0`）→ 修订为 `0.2.0`（Draft）
