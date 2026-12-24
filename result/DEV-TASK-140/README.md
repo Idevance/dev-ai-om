@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.5 remediation candidate delivered; targeted independent review requested; Owner acceptance pending**
+- Status: **V0.5 reviewed NEEDS REVISION; V0.6 remediation required; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -13,7 +13,7 @@
 | [Product-owned WorkPackage design candidate V0.1](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.1.md) | Historical initial candidate | Superseded |
 | [Product-owned WorkPackage design candidate V0.2](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) | Prior Product-owned WorkPackage candidate | Historical; independent review PASS WITH CONDITIONS applies only to V0.2 |
 | [Product-owned WorkPackage design candidate V0.3](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md) | Revised Task owner fields and optional execution context | DRAFT; targeted independent review pending |
-| [V0.5](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md) | Product-root schema/API, Run Gate and Task Product Acceptance remediation candidate | DRAFT; targeted independent review requested |\n| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | V0.5 targeted review requested |
+| [V0.5](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md) | Product-root schema/API, Run Gate and Task Product Acceptance remediation candidate | DRAFT / NEEDS REVISION; review report V0.4 |\n| [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) | Independent design review request | V0.5 targeted review requested |
 
 ## Verification status
 
@@ -104,3 +104,13 @@
 - ai-pm `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`. Exact source blob pins are in V0.5 §12; reviewer must independently recheck.
 - V0.5 is **DRAFT / NOT OWNER-ACCEPTED**. C-1…C-5 and evidence-contract drift remain open. A fresh targeted independent review is requested.
 - No ai-pm source, SQL/DDL/migration/backfill/API/tests/Figma/merge/release/deployment changes were made. Implementation remains unauthorized.
+
+
+## V0.5 targeted independent review — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 4 Major / 2 Minor / 3 Observation).
+- [Independent review report V0.4](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md).
+- Four Major findings: Project-bound transition/audit paths prevent the unbound Task lifecycle as proposed; human Product Member-only formal acceptance authority is not explicit; effective Product participant resolver consumers/locking are underspecified; base Task owner/execution-context persistence target is missing.
+- Minor findings: direct Task PATCH acceptance-gate proof and historical `task_product` semantic conversion.
+- C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted. V0.6 remediation is required.
+- ai-pm source baseline independently rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation repository writes were made.
