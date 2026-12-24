@@ -79,3 +79,4 @@
 - 外部实查：OpenCode §5.1 盘点表时效性成立（npm v1.19.6、@opencode/cli v2 线、standalone 二进制、curl 脚本均在），四项排除判定维持。
 - 报告：[DEV-REVIEW-133-独立评审结果-2026-12-24.md](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`；归档提交 `25de9e54`）。评审目标与 10 份输入 blob 零漂移（起草提交 `ea4ce40d`/`4ab2b82f` 经 rebase 重写为 `f918daf1`/`3b928cbf`，blob 内容寻址证明零漂移）。
 - 后续：修复轮（F-1 修复方向须定案；OC-4 备选呈报 Owner）→ 定向复核 → Owner 批准（含 OC-1…OC-4 与执行边界修订提案）。
+- 2026-12-24 定向复核（原评审代理同会话）：**通过**——F-1 及 F-2…F-8/F-11 九项 CLOSED 逐项核证；TB-013 零回归；Draft/0.1.0 未私改；3 条非阻塞残留观察登记于 [定向复核报告](../../../result/DEV-TASK-133/DEV-REVIEW-133-定向复核-2026-12-24.md)（blob `706495bb`，归档提交 `be81101f`）。下一步 = Owner 批准（含 OC-1…OC-5 确认点——修复轮新增 OC-5 管 payload 线路传输与 SEM 密文存储的 TB-013 偏差批准——与 F-1 修复方向确认）。
