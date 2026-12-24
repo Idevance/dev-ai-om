@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.9](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.9 targeted independent review requested — pending**
+- Status: **V0.9 targeted independent review completed — NEEDS REVISION**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -315,3 +315,15 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
   5. Keep O-01 undecided; keep C-1…C-5 and evidence-contract drift OPEN unless exact evidence proves closure.
 - Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with severity counts, exact candidate blob and source HEAD, table/route omission analysis and V0.8 finding dispositions.
 - Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
+
+
+## 16. V0.9 targeted independent review result — 2026-12-24
+
+- Candidate: [Product-owned WorkPackage V0.9](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md), blob `68046e3fb4d7877b215bd83f4680a4d7705db5f0`.
+- Fresh source baseline: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; matches the candidate's pinned baseline.
+- Verdict: **NEEDS REVISION** — 0 Critical / 1 Major / 1 Minor / 2 Observation.
+- Major M-01 remains: `delivery.task_repository` direct Task FK is absent from the physical inventory; `acceptance_criterion_verdict` schema is known but described as unknown; `review_finding` indirect Task-dependent review record is omitted.
+- V0.8 M-02 targeted corrections verified: delivery-refs POST, Task list GET, policy-override PUT/DELETE. Full route/internal caller census remains OPEN.
+- m-01 authenticated acceptance actor mismatch remains an implementation conformance gate; O-01 remains undecided; O-02/C-1…C-5/evidence contract drift remain OPEN.
+- Full report: [DEV-REVIEW-140 V0.9](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md).
+- Read-only source review; only this governance review record/report was written. No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
