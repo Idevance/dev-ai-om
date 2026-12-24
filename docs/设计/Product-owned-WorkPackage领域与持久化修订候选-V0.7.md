@@ -1,7 +1,7 @@
 # Product-owned WorkPackage 领域与持久化修订候选 V0.7
 
 - Date: 2026-12-24
-- Status: **DRAFT / READY FOR TARGETED INDEPENDENT REVIEW — NOT OWNER-ACCEPTED**
+- Status: **DRAFT / NEEDS REVISION — INDEPENDENT REVIEW COMPLETED; NOT OWNER-ACCEPTED**
 - Supersedes: V0.6 as current candidate; V0.1–V0.6 remain historical artifacts.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Remediation: [V0.6 independent review report](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.6.md), verdict NEEDS REVISION.
@@ -513,3 +513,16 @@ No entry point may infer Owner from `project_id`, `task_product`, current Produc
 - No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment are authorized.
 - The Owner-confirmed domain rules in §1 remain unchanged. Any proposed change to those rules must be returned to the Owner.
 - Independent review must freshly inspect the current ai-pm default-branch HEAD, exact route definitions, physical child-table constraints and all entry points; do not treat the prior source pins as proof of full coverage.
+
+
+## 21. V0.7 independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.7 independent review](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- M-01 remains OPEN: logical child-record mapping improved, but physical Task child-table/consumer inventory and exact tenant/FK/index/history mapping remain incomplete. Existing Project NOT NULL constraints were verified for `delivery.task`, `task_acceptance_criterion`, `task_revision`, `task_product` and `task_product_acceptance`; additional Project-rooted child tables and consumers are not individually dispositioned.
+- M-02 remains OPEN: route-family coverage improved, but exact route/method/handler and internal-call inventory remains incomplete. Existing Project-gated Task endpoints include Task detail/revisions/schedule/transitions, Task CRUD, Product links/acceptances, dependencies, repositories, traceability, review findings/verdicts/approvals, delivery and collaboration.
+- m-01 remains OPEN: application `record_product_acceptance` verifies a human actor but checks membership against `accepted_by.unwrap_or(actor.principal_id)` and persists the original optional value, so application callers can supply a different member identity.
+- O-01: the V0.7 rule that older-revision acceptance becomes stale is not Owner-confirmed and differs from the current acceptance gate, which does not compare `task_revision_id` to the current Task revision. Return this policy choice to Owner.
+- O-02: Product-native creation and intrinsic Owner Product acceptance need an explicit legacy compatibility/cutover matrix; current create and acceptance paths remain Project/beneficiary-bound.
+- ai-pm source HEAD freshly rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. No implementation changes were made.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.7 is not eligible for Owner Acceptance. V0.8 documentation remediation is required; no implementation authorization is implied.
