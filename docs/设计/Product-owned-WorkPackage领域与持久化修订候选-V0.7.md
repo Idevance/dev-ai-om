@@ -355,11 +355,11 @@ Reviewer must freshly verify ai-pm HEAD and all cited blobs, then answer:
 
 Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with Critical/Major/Minor/Observation findings and exact source evidence. V0.6 is not eligible for Owner Acceptance until review passes and the Owner explicitly accepts.
 
-## 15. Authorization boundary
+## 15. V0.6 authorization boundary — historical
 
-- V0.6 is a documentation candidate only.
-- No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment are authorized.
-- No Owner Acceptance is implied.
+- V0.6 was a documentation candidate only and was not Owner-accepted.
+- No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes, merge, release or deployment were authorized by V0.6.
+- V0.6 review findings are recorded in §16 and are remediated as a new candidate in §§17–20; no verdict is transferred.
 
 
 ## 16. V0.6 independent review result — 2026-12-24
