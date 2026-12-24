@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.6 reviewed NEEDS REVISION; V0.7 remediation required; Owner acceptance pending**
+- Status: **V0.7 reviewed NEEDS REVISION; V0.8 remediation required; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -143,3 +143,16 @@
 - V0.7 adds the existing Task route-family migration and Owner-first authorization matrix, including detail, revisions, schedule, manual completion, PATCH, transition, Product links/acceptance, dependency, Run/dispatch, TaskPlan, repository/baseline, traceability and WorkPackage surfaces.
 - V0.6 verdict remains historical. V0.7 awaits targeted independent review. C-1…C-5 and evidence-contract drift remain OPEN.
 - No ai-pm implementation changes or Owner Acceptance; implementation remains unauthorized.
+
+
+## V0.7 independent review — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.7 independent review](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md).
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- M-01: physical Task child-table/consumer mapping remains incomplete.
+- M-02: exact Task route/method/handler and internal caller authorization inventory remains incomplete.
+- m-01: application Product Acceptance still permits `accepted_by` to differ from the verified human actor.
+- O-01: acceptance freshness on Task revision changes requires Owner decision.
+- O-02: Product-native Task creation and Owner Product acceptance need an explicit compatibility/cutover matrix.
+- V0.6 findings are not transferred as a blanket verdict, but the same three findings remain open after V0.7 review. C-1…C-5 and evidence contract drift remain OPEN.
+- Next candidate: V0.8 documentation remediation. No ai-pm implementation was performed or authorized.
