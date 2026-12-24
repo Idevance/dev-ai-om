@@ -3,13 +3,16 @@
 - Task ID: `DEV-TASK-139`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + PRODUCT DESIGN + INFORMATION ARCHITECTURE + DOCUMENTATION**
-- Status: **Ready · Authorized（仅设计与文档；前端/后端实现未授权）**
+- Status: **Ready**
+- Authorization: **Authorized（仅设计与文档；前端/后端实现未授权）**
 - Owner authorization: Owner 2026-12-24「go」——推进 Product-centric 前端方向，先形成设计，不直接修改现有实现
 - Governance repository: `Idevance/dev-ai-om`
 - Frontend repository: `Idevance/ai-pm-frontend`
 - Backend/API repository: `Idevance/ai-pm`
 - Related design: HCI-01 Goal-chat 1.0 Alpha；IV-ACCESS-001；DEV-TASK-122（KB/PC/ProjC 读取契约）；DEV-TASK-126（Goal-chat Product 授权一致性）；DEV-TASK-138（Runner Harness 盘点/引导）
 - Last Updated: `2026-12-24`
+- Governance issue: [dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
+- Execution Links: [branch](https://github.com/Idevance/dev-ai-om/tree/docs/dev-task-139-product-centric-frontend-ia) · task commit `70b868d537045121afce8b60712913b9c5d1d280` · [issue #50](https://github.com/Idevance/dev-ai-om/issues/50)
 
 ## 1. Objective
 
