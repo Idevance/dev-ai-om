@@ -17,7 +17,7 @@
 
 - Owner principle: confirmed in conversation 2026-12-24.
 - Existing approved specification and merged implementation: historical project-scoped baseline; compatibility audit required.
-- Exact-head source audit: partial at ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; confirmed project-scoped root/child tables, same-project Task FK and REST assignment rejection; Product–Project / `task_product` and migration compatibility audit still pending.
+- Exact-head source audit: partial at ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; confirmed project-scoped WorkPackage tables/API, same-project Task FK and REST assignment rejection; Product–Project N:M and separate Task→Product business-beneficiary `task_product` relation also verified; full migration compatibility audit remains pending.
 - Independent review: pending.
 - Owner acceptance of technical amendment: pending.
 - Implementation authorization: **not granted**.
