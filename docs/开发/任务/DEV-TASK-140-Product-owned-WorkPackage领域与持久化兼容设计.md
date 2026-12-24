@@ -267,3 +267,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - V0.2 C-1…C-5 and evidence-contract drift remain open; no claim of closure. The next review must recheck current ai-pm HEAD and exact source evidence.
 - Next gate: targeted independent V0.4 review. Owner Acceptance remains pending; implementation authorization is not granted.
 - No ai-pm source, SQL, DDL, migration, backfill, API, tests, Figma, merge, release or deployment changes were made.
+
+
+## 17. V0.4 targeted independent review — 2026-12-24
+
+- Verdict: **NEEDS REVISION** (0 Critical / 5 Major / 4 Minor / 3 Observation). Report: [DEV-REVIEW-140 V0.3](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md).
+- ai-pm current default branch `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Main blockers: (1) owner Product participation in run-gate and Product acceptance is unresolved; (2) complete Product-owned WP schema/API conversion not specified; (3) Product-native unbound Task completion/acceptance lifecycle missing; (4) cross-Project dependencies lack global graph lock/snapshot design; (5) Task code/audit/activity/registry compatibility incomplete.
+- Minor: task_product semantics narrowed without resolving migration 0044/0045; task_product_acceptance omitted from impact inventory; TaskPlan/dependency policy incomplete; authorization predicates remain conceptual.
+- V0.4 is not eligible for Owner Acceptance. Next: V0.5 documentation remediation, then targeted independent re-review.
+- No ai-pm implementation files were changed.
