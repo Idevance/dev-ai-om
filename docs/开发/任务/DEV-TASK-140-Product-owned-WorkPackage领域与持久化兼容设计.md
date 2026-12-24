@@ -163,3 +163,18 @@ Still open before the independent review request is ready for a final candidate:
 ### Exact source HEAD check
 
 On 2026-12-24, GitHub recent-commit lookup for `Idevance/ai-pm` returned `277ff0b1922eb575d683e40dbe50e9477ebc1f26` as the newest commit (2026-12-23T06:57:37Z), message `docs: define Product membership access to associated Projects`. This confirms that the audited source ref was the repository's latest commit at the time of this check, rather than merely an arbitrary historical ref. The current-head check should be repeated before any implementation Task is activated.
+
+
+## 15. Test and route coverage audit (2026-12-24)
+
+Additional exact-head test/source inspection:
+
+| Source | Blob SHA | Finding |
+|---|---|---|
+| `crates/pm-application/tests/work_package.rs` | `8806737c387afe9d7f96f758d5b82b081ba222c2` | Tests same-Project Primary assignment, idempotent repeat assignment, and rejection when assigning the Task to a different WorkPackage. It does not exercise a Task from a different Project. |
+| `apps/pm-api/tests/pm_work_packages.rs` | `c646589f933101c81a30c3c3272c23a66c7b8df3` | End-to-end coverage includes create/evidence/evaluation. Test named `cross_project_work_package_is_404` creates two Projects but ultimately asserts `GET /v1/pm/work-packages/{id}` returns `200 OK`; its comments clarify it is not actually asserting cross-Project Task assignment or a 404. Treat the test name as misleading, not proof of cross-Project rejection. |
+| `apps/pm-api/src/pm_work_packages.rs` | `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638` | The assignment handler explicitly compares the Task's `project_id` to the WorkPackage's Project and returns NotFound on mismatch before calling the application service. |
+
+The code path enforces same-Project assignment, but the current tests inspected do not directly prove the cross-Project assignment rejection branch. This is a concrete test-coverage gap to carry into the future implementation/review checklist; it does not weaken the schema-level composite-FK evidence.
+
+The broader full 18-table route and test inventory is not yet closed. No claim of complete test coverage is made.
