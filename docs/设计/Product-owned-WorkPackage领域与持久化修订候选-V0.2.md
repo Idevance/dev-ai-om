@@ -155,3 +155,17 @@ No claim is made that this conceptual classification is a final table-by-table D
 Independent review must validate: all 21 tables; every composite FK and index; route/service authorization; Product–Project withdrawal; task_product coexistence; source evidence provenance; Git document adapter; Task producers and atomic assignment; legacy cohorts; concurrency/idempotency; rollback.
 
 This V0.2 candidate is not Owner-accepted and authorizes no implementation. A separate implementation Task and explicit Owner activation are required after independent review and Owner acceptance.
+
+
+### 5.2 Required relational anchors and temporal checks
+
+The keys above are target requirements, not claims that all referenced unique anchors already exist. The audited Product association migrations currently define simple endpoint FKs and a primary key on the association row; they do not establish every tenant-composite key required by the WorkPackage graph. Before a successor DDL blueprint is frozen, inventory and add (where absent) explicit unique anchors such as:
+
+- `core.product(tenant_id,id)`;
+- `core.product_project_link(tenant_id,id,product_id,project_id)` (or an equivalent immutable link identity with endpoint tuple);
+- `delivery.task_product(tenant_id,id,task_id,product_id)` (or equivalent);
+- `delivery.task(tenant_id,project_id,id)` and the Product-owned WorkPackage endpoint tuples.
+
+A Primary Task relation should retain the exact Product–Project link identity and Task–Product beneficiary link identity used at assignment time, alongside Task Project provenance. A transaction/trigger/service guard must verify both links are active when creating or changing the assignment. The FK to a historical link row proves provenance only; it does not prove that the link is currently active. Withdrawal must close eligibility for new assignments without erasing the historical link used by existing assignments. Re-check the two link rows under a consistent lock order to prevent a withdrawal/assignment race.
+
+Because `core.product_project_link` and `delivery.task_product` currently preserve withdrawal but not a complete temporal interval model, a future migration must either add immutable link events/effective timestamps or explicitly keep uncertain historical periods in the human-confirmation cohort. Do not fabricate `valid_from` from row creation time unless that timestamp is authoritative and retained for all existing rows.
