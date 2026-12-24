@@ -88,6 +88,7 @@
 - 2026-12-24: **Ready → In Review**——实现交付（三仓分支，未推送待 Owner 授权）；R-1/R-5 已由控制会话落字进设计候选（blob 随本提交演进）；独立评审 + Owner 验收待执行（评审范围含前端分支上的 @idevance 迁移插单提交 `5c2c259`）。Actor：实现代理；记录：控制会话。
 - 2026-12-24: DEV-REVIEW-140 独立评审返回 **CHANGESREQUIRED**（4 MAJOR / 6 MINOR，无 BLOCKER）。维持 **In Review**：修复轮（W-1 按设计 m-4 主谓词恢复/ L-1 权威配置读取/F-1 verify 基准/L-2 Linux 零触碰断言 + MINOR×6）→ 定向复核 → Owner 验收。设计侧 m-4/R-3 已由控制会话有界修订落字。Actor：独立评审代理；记录：控制会话。
 - 2026-12-24: 修复轮交付 → DEV-REVIEW-140 定向复核**通过**（12/12 项 CLOSED；达 Owner 验收质量）。维持 **In Review**：**待 Owner 验收**——待裁六项：①O-10/O-2 部署侧归属（Linux 安装目录与服务账户写权限、Windows 目录 ACL）；②O-7 部署 runbook（StartLimit 按 R-3 勘误后口径 = 6 次启动尝试）；③偏差追认三项（O-9 wire 上报挂协议增量 / Postpone UI 未接线 / m-3 两项：`auto_update=false` 手动模式、Linux CLI 手动检查）并安排 UI 接线任务；④O-3/m-9 残余（签名 TBD-U1 启用前 `required=true` 自动安装放大面）；⑤F-1/DIST-001 §4.2 合规定性（CI 恢复前第二道闸由 runbook 本地步骤承接）；⑥三仓合并/发布授权。Actor：修复轮执行代理 + 原评审代理；记录：控制会话。
+- 2026-12-24: **NOTE（非阻塞，既有缺陷具名）**：DEV-REVIEW-142 残余复核对 window-runner `feat/install-channel` @ `8319fbe` 复跑时具名复现一条**基线既有** flaky——`WindowRunner.Core.Tests` `SupervisorTimeoutAndJournalTests.JournalFailure_DoesNotAffectExecutionFacts`（`AppendAttempts` 期望 2 实得 1：槽位释放轮询与第二次 journal append 之间的竞态；全量 4 跑 3 失败、隔离单跑通过），在同码基点 `700c664` 与 `8319fbe` 均可复现，134 与 135 两分支均未触碰该文件。此即 134 交付声明中「1 例 Core.Tests 预存抖动（基线同败）」的具名（DEV-REVIEW-140 复跑未复现，93/93）。处置建议：随下一次触及 Core/Supervisor 的任务做稳定化（`AppendAttempts` 采样应在槽位释放谓词成立后进行，或为轮询加排序保证）；不影响 134/135 评审结论。Actor：原评审代理（观察，[报告](../../../result/DEV-TASK-135/DEV-REVIEW-142-残余复核-2026-12-24.md) §5 O-1，blob `9f8561bc`）；记录：控制会话。
 
 ## 12. Completion / closure
 
