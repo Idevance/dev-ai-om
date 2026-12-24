@@ -217,3 +217,33 @@ Figma version：`2436485482971847655`（Goal-chat F2 exploration + F4 refresh en
 **结论：D6 — PASS / CLOSED（原型配置层）。** 此结论只确认 Figma 的可视入口和原型导航配置；实际产品运行时的 Root Subject 数据、消息历史及输入框上下文同步仍须由实现与后端验收。
 
 Figma version：`2436493372839294821`（Goal-chat D6 Goal Header return-to-Root wiring）。本轮未改变 F1/F3 的未定义业务动作，也未补造 F4 后端结果转换。D5 整体仍 PARTIAL；F-06 滚动播放验证及独立设计评审仍待处理。
+
+
+## 14. F1 / F3 按已确认 UI 交互规范再核验（2026-12-24）
+
+本轮重新读取 UI 交互规范 §5.1–§6.2、Journey B/C/D、AC-UI-05–08，并对照 Frame 13、Frame 15、Child B 与 Child D 的实际节点文本和交互。结论是：两条路径都不能仅靠补一条导航解决，需区分缺少的状态与错误的路径假设。
+
+### F1 — BLOCKED：第一个 Root Subject 的提议/确认状态没有独立原型表达
+
+- UI 规范 §5.2 与 Journey B 明确：自然语言讨论逐步形成明确主题后，LLM 提出第一个 Subject 的标题和描述；用户确认后，才确定 Root Subject 可见标题/描述并进入 Subject Workspace。Root Subject 的后台初始化不要求 UI 呈现。
+- Frame 13（`456:3641`）表达的是 Goal 已确认，现有消息说明团队之后会建议第一个工作主题；它没有呈现一个具体的第一个 Subject 提议，也没有用户确认该 Subject 的控件。
+- 因此 `13 → 322:3588` 仍不能直接连接。若把 Goal 确认按钮或「返回修改 Goal」改成进入 Workspace，会绕过 UI 规范要求的第一个 Subject 用户确认。
+- 现有 Frame 14/Frame 04/Frame 09 是其他 Subject 或 Child 方向的创建提案，不应复用成第一个 Root Subject 的提议态。
+- **需要 Owner 决定设计承载方式：** 是否在现有 Conversation 流程中新增一个独立的「第一个 Subject 提议/确认」状态（可新增 Frame），确认后再进入 Root Workspace `322:3588`；或者指定现有、非废弃且语义匹配的 Frame/控件。未决定前不加导航。
+
+### F3 — BLOCKED：Frame 15 是 Child B 的可见历史说明态，不是通往 Child D 的切换步骤
+
+- UI 规范 §5.1、§5.4、§6.2 明确：ChildSubject 从其派生时的 ForkMessageId（含）继承可见历史；用户确认创建新 Subject 后，系统必须询问是否切换；用户明确选择切换后才同步 Conversation、输入框和 Workspace。
+- Frame 15（`456:3728`）的正文明确写「当前显示 Child B 的可见历史」，边界标记也是「Child B 从这里开始」；底部注释说明边界标记仅作解释，不承担访问控制。该 Frame 没有用户动作控件和导航交互。
+- Child D Frame（`365:10783`）的节点文案明确显示它是 Child A 的派生方向，路径为「问题主题 → Child A → Child D」，而非 Child B 的子级。把 Frame 15 直接接到 Child D 会制造错误的父子关系。
+- 当前 Child B Frame（`365:10465`）和 Child D Frame（`365:10783`）各自的树/方向选择及创建方向动作，不能证明 Frame 15 应作为二者之间的步骤；Frame 15 的内容也不代表新建 Child D 后的切换确认。
+- **需要 Owner 决定 Frame 15 的定位：** 它是否只是进入 Child B 后的可见历史解释状态（应由切换到 Child B 的动作进入，并留在 Child B 上下文）；还是要展示某次新建子主题后的切换确认/边界结果（则需明确目标 Child 的身份、父级和用户切换动作，并重新核对文案）。未决定前不连接到 Child D。
+
+### 当前决定
+
+- F1：不改 Figma；等待第一个 Root Subject 提议/确认状态的设计承载决策。
+- F3：不改 Figma；不把 Child B 边界说明态连接到 Child D。
+- D5 继续 PARTIAL。当前阻塞是 Owner 级流程语义/设计承载决策，不是未执行的连线工作。
+- F-06 仍需人工在 Figma Prototype Player 中测试 Frame 24 长内容滚动；当前工具只能回读 `clipsContent` 与 `overflowDirection`，不能代替播放验证。
+
+本轮未修改 Figma，未增加任何推测性交互。
