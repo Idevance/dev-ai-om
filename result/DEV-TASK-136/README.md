@@ -76,3 +76,9 @@ pc-service 包内 92 条构成：单元 58 + CUT 契约 `cut_contract` 24 + JCS 
 - 独立评审（全新代理）与 Owner 验收——任务退出条件，尚未进行。
 - 真实远端 `git push` 只在本地裸仓库上验证过，未对 GitHub 远端执行（任务禁止写入 platform 锚仓库内容）。
 - `cargo deny` 因仓库无策略文件未运行。
+
+## 6. 独立评审材料索引
+
+| 文件 | 用途 | 创建日期 | 来源 | 验证状态 |
+|---|---|---|---|---|
+| [DEV-REVIEW-139-实现独立评审-2026-12-24.md](DEV-REVIEW-139-实现独立评审-2026-12-24.md) | 独立实现评审报告（结论 **ACCEPT WITH CHANGES**：MAJOR F-1/F-2 + MINOR F-3…F-8；§4 七项偏差逐项表态；Owner 待裁项 5 项；未达 Owner 验收质量——MAJOR 闭环并定向复核后提请） | 2026-12-24 | 独立评审代理（全新会话，非实现者）；评审目标 congition `2d95448`+`f4c0027`（基线 `42772cc`）；输入 blob 清单见报告 §1 | 评审人本地复跑 Windows `cargo test --workspace` 380/0（rustc 1.100.1）；CI 只读核验 run `51534420824`/`51535518880` success |
