@@ -106,12 +106,14 @@
 | 2026-12-24 | 设计执行会话 | 交付②评审请求：[DEV-REVIEW-131-…评审-请求-2026-12-24.md](../评审/DEV-REVIEW-131-ProjC-V1-服务设计候选-评审-请求-2026-12-24.md)（提交 `ee738b29`）——评审目标 blob `47c03fbc`；A…G 七类评审问题 + 报告格式 10 项 | dev-ai-om main `ee738b29` |
 | 2026-12-24 | 设计执行会话 | 交付③任务 §10/§11 回填 + 看板状态同步（Ready → In Review）+ result/DEV-TASK-131/README.md 骨架 | 本文件；状态-看板；result/DEV-TASK-131/ |
 | 2026-12-24 | 独立评审代理（DEV-REVIEW-131，非作者全新会话） | 独立评审执行完毕：**CHANGES REQUIRED**（无 BLOCKER）——F-1（MAJOR）Writer 并发/惰性模型未披露基线 §16 Owner 注记、F-2（MAJOR）P-6 落点改动的单仓 CAS「当前 Project head」语义未定义 + F-3…F-8 六项 MINOR；核对要点：CUT 绑定七项与 IVP 0.1.1 逐项一致、R-01…R-11 挂接 11 项有据、D-1…D-10 抽查 8 项真实、O-1…O-14 闭合率 13/14、congition 重钉披露经实测准确；12 项输入实读钉 blob，目标 blob `47c03fbc` 开工复核未漂移 | [评审结果](../../../result/DEV-TASK-131/DEV-REVIEW-131-独立评审结果-2026-12-24.md)（blob `5a71ffc2`）；dev-ai-om main `9d89d344` |
+| 2026-12-24 | 修复执行会话（DEV-TASK-131 修复轮） | 候选稿 v0.2 修订（+42/−17）：F-1 按选项 A 落稿（V1 全仓单 Writer 顺序执行、并发/惰性 Writer 为设计目标态分层表述 + 显式披露基线 §16 注记及出处，裁定原文记 §17）；F-2 「Project head」= 本 Project 最新发布版本序列 CAS + 其他 Project 中间发布不影响在途提案 + parent_commit_oid 取值规则；F-3…F-8 全处置；其余六域语义未动，状态维持 DRAFT。经控制会话归一入主线（共享工作树分支提交 `69749c7f` cherry-pick → 主线，树经一致性校验）——**F-1 裁定原文待 Owner 显式确认**（派发模板占位按示例落稿，若裁定不同则修 §17） | 候选 blob `47c03fbc`→`e3f41c3d`；dev-ai-om main `a3c74baf` |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **Ready / Authorized**（Owner 裁决立项；设计执行按提示词模式由 Owner 开会话或指派）。Actor：控制会话。
 - 2026-12-24: **In Review**——设计候选 + 评审请求交付完毕（三笔提交：`b9c8ce40` 候选稿 / `ee738b29` 评审请求 / 本回填（rebase 后 SHA，blob 不变））；待独立代理执行 DEV-REVIEW-131（评审归独立代理，作者不自审），BLOCKER/MAJOR 闭环 + Owner 批准后转 Completed。Actor：设计执行会话。
 - 2026-12-24: DEV-REVIEW-131 独立评审返回 **CHANGES REQUIRED**（F-1/F-2 两项 MAJOR + F-3…F-8 六项 MINOR，无 BLOCKER）。维持 **In Review**：待修复轮（修订候选稿——F-1 需 Owner 对 ProjC V1 Writer 模型显式裁决后落稿；F-2 需补「当前 Project head」CAS 语义）→ 定向复核 → Owner 批准。Actor：独立评审代理；记录：控制会话。
+- 2026-12-24: 修复轮交付：候选稿 v0.2（blob `e3f41c3d` @ main `a3c74baf`），F-1…F-8 全处置；F-1 按选项 A（全仓单 Writer 顺序执行）落稿——**Owner 显式确认待回**，若裁定不同则修 §17 后再复核。维持 **In Review**：Owner 确认 F-1 → F-1/F-2 定向复核 → Owner 批准。Actor：修复执行会话；归一与记录：控制会话。
 
 ## 12. Completion / closure
 

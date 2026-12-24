@@ -101,12 +101,14 @@
 | 2026-12-24 | 设计执行代理 | 新协议草案 IVP-SEM-RUNNER-INSTALL-001 0.1.0 落盘并登记目录（裁定：不扩 DATA-001 冻结线路，新建记录复用 identity/data 会话与门） | `protocol/IVP-SEM-RUNNER-INSTALL-001.md` @ `4ab2b82f`（blob `b3ff3055`）；catalog 登记 |
 | 2026-12-24 | 设计执行代理 | DEV-REVIEW-133 独立评审请求发出；任务文件/看板回填；result 骨架建立 | `docs/开发/评审/DEV-REVIEW-133-无人值守MCP初始安装设计-评审-请求-2026-12-24.md`；本文件；看板 |
 | 2026-12-24 | 独立评审代理（DEV-REVIEW-133，非作者全新会话） | 独立评审执行完毕：**APPROVE WITH CHANGES**（0 BLOCKER / 1 MAJOR / 9 MINOR）——F-1（MAJOR）协议草案 §5.6.1 journal 落全 payload 与 §5.6.5 不得含 credential.value 规范互斥 + 重启恢复凭据不可得语义缺口；F-2…F-8/F-11 八项 MINOR（TB-013 线路确认点、download_url query 脱敏、install_dir 根护栏、version_command_args 可执行绑定、WS-0 引用编号、双命名体制成文、状态机文本歧义、卫生项合集）；F-9 catalog 相邻行版本陈旧（已由控制会话修正）；F-10 任务契约七/八域表述差（无需回改）；§5.1 OpenCode 盘点时效性经外查成立；评审目标与 10 份输入 blob 零漂移（起草提交经 rebase 重写 f918daf1/3b928cbf，blob 内容寻址证明零漂移）；**§9 停止条件未触及** | [评审结果](../../../result/DEV-TASK-133/DEV-REVIEW-133-独立评审结果-2026-12-24.md)（blob `8ef71bd5`）；dev-ai-om main `25de9e54` |
+| 2026-12-24 | 修复执行会话（DEV-TASK-133 修复轮） | 按 DEV-REVIEW-133 修订两份（+63/−35：F-1 journal 凭据脱敏视图 + 重启凭据不可得语义、OC-4 备选呈报等）；经共享工作树提交链归一入主线（`75fb8caa`）。逐项处置对照与定向复核待修复会话报告回填/派发 | 设计候选 blob `a15e7968`→`b4879653`；协议 blob `b3ff3055`→`130baeeb`；dev-ai-om main `75fb8caa` |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 功能需求按设计先行流程立项）。Actor：控制会话。
 - 2026-12-24: 设计候选 + 协议草案交付，评审请求发出 → **In Review（待独立评审）**。执行边界修订提案（R-133-1…4 / OC-1…OC-4）待 Owner 确认；凭据面 O-3/O-4 为实现级阻塞项（设计不阻塞）。Actor：设计执行代理。
 - 2026-12-24: DEV-REVIEW-133 独立评审返回 **APPROVE WITH CHANGES**（F-1 凭据/journal 规范互斥为唯一 MAJOR；停止条件未触及）。维持 **In Review**：待修复轮（F-1 须定 journal 凭据脱敏视图 + 重启后凭据不可得语义；OC-4 备选呈报 Owner）→ 定向复核 → Owner 批准（含 OC-1…OC-4 与执行边界修订提案）。Actor：独立评审代理；记录：控制会话。
+- 2026-12-24: 修复轮交付入主线（设计候选 blob `b4879653`、协议 blob `130baeeb` @ main `75fb8caa`）。维持 **In Review**：定向复核 → Owner 批准（含 OC-1…OC-4 与 F-1 修复方向确认）。Actor：修复执行会话；归一与记录：控制会话。
 
 ## 12. Completion / closure
 

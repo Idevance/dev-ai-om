@@ -100,12 +100,14 @@
 | 2026-12-24 | 设计执行代理（DEV-TASK-132） | 基线实读并钉住（dev-ai-om `9367e92d`；smark-window-runner `e18a8bc6`；smark-linux-runner `6bfcb6b4`）；产出设计候选（八域 16 项定案 + 9 项开放）与 IVP-RUNNER-DIST-001 0.2.0 修订提案（含 TBD-1 schema 草案、TBD-U1…3）；任务文件入库 | [设计候选](../../认知/Runner-自动更新-设计-候选-2026-12-24.md)·[修订提案](../../认知/Runner-自动更新-协议修订提案-IVP-RUNNER-DIST-001-0.2.0-2026-12-24.md)·[评审请求](../评审/DEV-REVIEW-132-Runner-自动更新设计-评审-请求-2026-12-24.md)·dev-ai-om `13a8ea1a` |
 | 2026-12-24 | 设计执行代理（DEV-TASK-132） | 任务文件 §10/§11 回填；`result/DEV-TASK-132/` 骨架；看板行同步（Ready→In Review） | 本文件；`result/DEV-TASK-132/README.md`；看板提交 |
 | 2026-12-24 | 独立评审代理（DEV-REVIEW-132，非作者全新会话） | 独立评审执行完毕：**CHANGES_REQUIRED**（0 BLOCKER / 5 MAJOR / 9 MINOR / 7 NOTE）——M-1 防降级/回滚语义矛盾（lastApplied 时机未定义，域2 与域5.4 按字面互斥）、M-2 drain 硬门未指明协议机制（未引用 draining/accepting_work 旗标 + 长轮询竞态）、M-3 悬挂执行使 drain 无限阻塞且 update-pending 停轮询致 release 路径不可达、M-4 Windows 崩溃窗口枚举不完整（自检 SHA 失配分支 + 步骤 3 与看门狗注册间）、M-5 Linux 权限模型缺口（服务账户 5 类写面无 D3-2 前置检查）；9 MINOR 含看门狗 `Local\` 会话 Mutex 跨会话误判（仓库实查依据）、update_state 枚举缺项等；7 NOTE；对 §7 三薄弱点逐条表态（两项「同意但有更严重遗漏」）；八域无静默缺口、域6 对 Approved 协议零越权、域7 身份分离严格通过、required=true 无绕过路径；两 runner 仓库 HEAD 与钉住一致 | [评审结果](../../../result/DEV-TASK-132/DEV-REVIEW-132-独立评审结果-2026-12-24.md)（blob `26058c7a`）；dev-ai-om main `4aa5cf7e` |
+| 2026-12-24 | 修复执行会话（DEV-TASK-132 修复轮） | 按 DEV-REVIEW-132 修订两份（+82/−38）；经共享工作树提交链归一入主线（`89798b02`）。逐项处置对照与 MAJOR 定向复核待修复会话报告回填/派发 | 设计候选 blob `a2c6e978`→`d02f21d5`；DIST-001 0.2.0 提案 blob `275bc265`→`eac1dd01`；dev-ai-om main `89798b02` |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 功能需求按设计先行流程立项）。Actor：控制会话。
 - 2026-12-24: **Ready → In Review**（设计执行代理）：设计候选 + 修订提案 + 评审请求交付，提交 `13a8ea1a`；执行边界/实现授权未变——本任务仍限设计/文档，实现须独立授权。Actor：设计执行代理（DEV-TASK-132）。
 - 2026-12-24: DEV-REVIEW-132 独立评审返回 **CHANGES_REQUIRED**（5 MAJOR / 9 MINOR / 7 NOTE，无 BLOCKER）。维持 **In Review**：待修复轮（M-1…M-5 有界文本修订——防降级/回滚语义、drain 协议机制、悬挂告警路径、Windows 崩溃窗补全、Linux 权限前置检查）→ MAJOR 定向复核 → Owner 批准。Actor：独立评审代理；记录：控制会话。
+- 2026-12-24: 修复轮交付入主线（设计候选 blob `d02f21d5`、DIST-001 0.2.0 提案 blob `eac1dd01` @ main `89798b02`）。维持 **In Review**：MAJOR 定向复核 → Owner 批准。Actor：修复执行会话；归一与记录：控制会话。
 
 ## 12. Completion / closure
 
