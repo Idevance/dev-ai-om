@@ -11,7 +11,7 @@
 - Related: DEV-DECISION-003; DEV-PLAN-002 V1.1; DEV-PLAN-003; DEV-PLAN-006; DEV-TASK-075; DEV-TASK-139; Product–Project association / IV-ACCESS-001
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
 - Last Updated: `2026-12-24`
-- Execution Links: branch `docs/dev-task-139-product-centric-frontend-ia`; [Draft PR #51](https://github.com/Idevance/dev-ai-om/pull/51)
+- Execution Links: branch `docs/dev-task-139-product-centric-frontend-ia`; accidental PR #51 was closed unmerged on 2026-12-24 per Owner authorization; dev-ai-om documentation continues without PR.
 
 ## 1. Objective
 
