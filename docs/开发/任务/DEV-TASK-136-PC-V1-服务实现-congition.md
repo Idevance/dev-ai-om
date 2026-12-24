@@ -27,7 +27,7 @@
 1. **锚仓库访问层**：基于 cognition-fs 的 PC 侧 Workspace/Writer（每锚点一仓拓扑；revision token；惰性启停/并发约束按设计已定案项）——不复制 cognition-fs 职责，只组合。
 2. **PC 内容面**：product 锚仓库的目录/文件布局、manifest、共享能力目录消费（pc-catalog loader 接入 + TB-016「先查目录」服务面）；D15-4 禁环境绝对 URL 的读取侧校验。
 3. **CUT 消费线路**：按 IVP 0.1.1 实现 registration、摘要提交（JCS + SHA-256 单摘要，无域前缀）、reservation_key 幂等、回调接收、长期 pending 呈现、Task 请求（TB-002/TB-004 认证链）；C-1…C-25 一致性清单逐条落地为测试。
-4. **服务接入面**：congition 服务进程形态 + 与 ai-pm 的 CUT HTTP 客户端/服务端两侧（按协议分侧）；错误模型 14 码；超时/重试/幂等按协议 §7/§8。
+4. **服务接入面**：congition 服务进程形态 + 与 ai-pm 的 CUT HTTP 客户端/服务端两侧（按协议分侧）；错误模型 16 码（2026-12-24 勘误：立项文本误写 14 码，CUT 契约 §7 实为 16 码，实现一致——DEV-REVIEW-139 F-7/DV-3）；超时/重试/幂等按协议 §7/§8。
 5. **测试**：单元 + 集成（tempdir + cognition-fs）+ CUT 契约测试（对 0.1.1 C-1…C-25）+ 回调重试/幂等用例；Windows 本地全测 + Linux 非 root 容器验证（`10.1.1.182:8000/builder/rust:1.100.1-slim-musl-v4`，uid 1000，既有配方）。
 
 ### 2.3 Documentation
