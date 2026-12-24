@@ -178,3 +178,39 @@ Additional exact-head test/source inspection:
 The code path enforces same-Project assignment, but the current tests inspected do not directly prove the cross-Project assignment rejection branch. This is a concrete test-coverage gap to carry into the future implementation/review checklist; it does not weaken the schema-level composite-FK evidence.
 
 The broader full 18-table route and test inventory is not yet closed. No claim of complete test coverage is made.
+
+
+## 16. V0.2 candidate and complete migration inventory reconciliation (2026-12-24)
+
+Created [Product-owned WorkPackage 领域与持久化修订候选 V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md), superseding V0.1 as the current review candidate while retaining V0.1 as history. V0.2 records the recommended 1.0 Alpha rule: one globally unique Primary WorkPackage per delivery Task; `task_product` remains a separate multi-Product beneficiary relation; no shared-execution relation is introduced. This is a technical recommendation for review, not a new Owner decision.
+
+### Newly closed audit item: 18 vs 21 table count
+
+The current migration set at `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26` creates:
+
+| Migration | Tables created | Count |
+|---|---|---:|
+| 0068 | WorkPackage root/revision/criterion, Requirement relation, decomposition, Milestone relation, Primary Task, Requirement responsibility, WorkPackage responsibility | 9 |
+| 0070 | Evidence, evidence invalidation, evaluation, evaluation criterion, evaluation evidence | 5 |
+| 0071 | Milestone acceptance revision/criterion/acceptance/evidence | 4 |
+| 0072 | `wp_criterion_upstream_ref`, `wp_criterion_decomposition_ref`, `task_criterion_delivery_ref` | 3 |
+| **Total** |  | **21** |
+
+DEV-PLAN-002 V1.1 and DEV-PLAN-004 V0.4's 18-table inventory do not list the three migration-0072 traceability tables. The V0.2 candidate makes this discrepancy an explicit review blocker and requires a 21-table successor blueprint or a separately reviewed consolidation. No table is silently dropped.
+
+### Further exact-source findings
+
+- `migrations/0038_org_model_phase1.sql` blob `2c02b885dcaa2437b038c453e1dc238985e31837`: `core.product_project_link` is an association table with Product/Project endpoint FKs; pair uniqueness initially existed.
+- `migrations/0047_product_link_withdraw.sql` blob `0307fc96b553151bdeb91098cd2f03927f988121`: current pair uniqueness is active-only and withdrawal is soft/historical; the schema does not provide a complete effective-from/effective-to interval suitable for reconstructing all past Product ownership.
+- `migrations/0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6`: `delivery.task_product` has independent Task/Product endpoints and soft withdrawal. It is not the Product–Project link or WorkPackage Primary assignment.
+- `apps/pm-api/src/pm_work_packages.rs` blob `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638`: route registration and handler logic remain Project-oriented; Task assignment explicitly rejects a different Task Project.
+- `crates/pm-application/src/work_package.rs` blob `143f7e13620d4843dfa0f279854f0b9f61182e5d`: all key service functions and the WorkPackage view use `project_id`.
+- `crates/pm-application/src/work_package_evaluation.rs` blob `573cb83e601387375599c96c53e6f86696daa7c9`: evidence/evaluation paths use Project scope; implemented evidence identity fields differ from the newer DEV-PLAN-004 V0.4 opaque-key design.
+- `crates/pm-application/src/work_package_projection.rs` blob `8ab7ff30667577b3ebc78c00f9cbbb5fca2590e1`: document key `wp-{work_package_id}` and write coordination are bound to the Project knowledge/document context.
+
+### Current disposition
+
+- DEV-TASK-140 remains **In Progress / design only**.
+- DEV-REVIEW-140 now targets V0.2 and includes the 21-table discrepancy, Primary Task policy, cross-scope FK, Product Task read set, Product–Project temporal history, Git projection and evidence authorization gates.
+- Independent reviewer remains unassigned. Do not describe this as independently reviewed or accepted.
+- No source code, SQL, DDL, migration, backfill, API, Figma, merge, release or deployment changes were made or authorized.
