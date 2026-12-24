@@ -247,3 +247,22 @@ Figma version：`2436493372839294821`（Goal-chat D6 Goal Header return-to-Root 
 - F-06 仍需人工在 Figma Prototype Player 中测试 Frame 24 长内容滚动；当前工具只能回读 `clipsContent` 与 `overflowDirection`，不能代替播放验证。
 
 本轮未修改 Figma，未增加任何推测性交互。
+
+
+## 15. F1 首个 Root Subject 提议/确认状态补齐（2026-12-24）
+
+Owner 已确认新增独立的「第一个 Subject 提议 / 用户确认」Frame。本轮在现有 Figma 文件的 goal-chat 画布内新增 Frame 25，没有新建文件，也没有修改原有 Frame 13。
+
+- **新增状态：** `25 - Conversation · First Subject proposal`，node `473:3743`（1440×900）。它承接 Goal 已确认后的持续自然语言讨论，表达 LLM 主动提出第一个 Subject 的标题和描述。
+- **提议内容：** 标题「独立创作者访谈对象与招募方式」；描述「围绕首轮访谈的对象范围、招募渠道与筛选标准，形成可讨论的访谈安排。」两项均明确标记为演示占位内容，不是真实领域对象。
+- **决策边界：** 卡片标记「ROOT SUBJECT · 建议 / 待确认」。说明文案明确用户可继续讨论或修改；只有明确确认后才确定 Root Subject 可见标题和描述。后台 Root Subject 初始化不要求用户操作；首个可见 Subject 就是 Root Subject，不额外创建第二个 Subject。
+- **显式确认：** 复用 Primary Button 组件 `13:32659`，实例 node `473:3777`，文案「确认并进入工作区」。交互读回为 `ON_CLICK → NAVIGATE_TO 322:3588`（INSTANT）。
+- **状态衔接：** 13 → 25 表示讨论逐渐形成明确主题后，LLM 主动提出建议的会话状态演进；不是 Goal 确认按钮触发的自动跳转。原型没有为 AI 自然语言事件虚构一个用户点击控件。
+- **视觉核查：** 画板尺寸 1440×900；新增黄色演示内容警示条；反馈说明与确认按钮已调整为不重叠；按钮文案缩短以适配既有组件文本槽。
+- **Figma version：** `2436504956362152777`（Goal-chat first Root Subject proposal state — layout fix）。
+
+### F1 结论
+
+**Owner 决策阻塞已解除；独立提议/确认状态与确认后进入 Workspace 的原型动作已落地。** 13 → 25 的 AI 会话状态演进不由点击原型模拟，因此 F1 的完整播放链路仍不应标记为完全连通；但不再存在缺少首个 Subject 提议/确认设计状态的问题。F3 保持原状，Frame 15 未连接 Child D。
+
+本轮仅新增 Frame 25 及其确认动作；未修改 Frame 15、Child B 或 Child D 的任何交互。F-06 的 Frame 24 滚动播放验证、F3 Owner 裁定和组织意义上的独立设计评审仍待处理。
