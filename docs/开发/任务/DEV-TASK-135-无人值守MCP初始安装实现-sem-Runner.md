@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-135`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（代码级评审**全部闭合**：DEV-REVIEW-142 独立评审 → 修复轮 → 定向复核通过 → 残余修复 → **残余复核 F-2 CLOSED、F-4 注记消解**（2026-12-24，blob `9f8561bc` @ `b6d5cf02`）——全部 MAJOR/MINOR 闭合，代码级交付已无已知未闭合项；三仓 tip sem `981c56a` / window `a178a7b` / linux `aa4bfb5`；门禁复现 sem 269/0、window 237/237 + 安装/引导域 49/49、linux lib 165/0 + sem_install 58/58；TB-013 扫描 9/9 亲验。**尚未达 Owner 验收——唯一开放门 = 双平台真机无人值守安装实测**；另待 window/linux PR 创建（Owner 网页操作）与 `download_failed` 协议增量 0.2.1 批准（提案 Draft，blob `199af1fe`）；生产启用另授权（协议 §13 ⑥））
+- Status: **In Review**（代码级评审**全部闭合**（DEV-REVIEW-142 全轮：独立评审→修复轮→定向复核→残余修复→残余复核，F-1…F-7 全 CLOSED）；**三仓已按 Owner 指令直接合并 main（2026-12-24，不走 PR）**：sem **`7431a84`**（PR #44 内容）、window-runner **`9a360f2`**、linux-runner **`01f2e64`**（合并前 fmt --check 先行）；[INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.1**（Owner「批准」，`download_failed` 转正式）；真机测试环境已授权 = **10.1.1.20（可部署可更新）+ 本机 window runner**；进行中 = SEM 部署更新 + 本机实测）
 - Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**（范围修订后 **Approved 0.2.0**，见 138）；生产启用单独授权（协议 §13 ⑥）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -101,6 +101,7 @@
 - 2026-12-24: 修复轮交付 → DEV-REVIEW-142 定向复核**通过**（F-2 PARTIAL：window trae dispatch seam 用例缺位 + 提交信息两处声明失实——非功能缺陷、非阻塞）。维持 **In Review**：残余修复（window 补 trae dispatch seam 用例 + quoting-hostile body 用例 + 追加式声明更正；控制会话已派）→ 142 原评审者单项复核；**验收前置**：双平台真机无人值守安装实测、window/linux PR 创建、`download_failed` 协议增量（INSTALL-001 minor，三端同发）批准 → Owner 验收。Actor：修复轮执行代理 + 原评审代理；记录：控制会话。
 - 2026-12-24: 残余修复交付（window `d8754c7`→`8319fbe`，生产代码零改动，237/237·49/49）→ 142 原评审者**残余单项复核进行中**（F-2 可否 CLOSED + 声明更正准确性 + 门禁复跑 + 0.2.1 提案核对）。INSTALL-001 0.2.1 增量提案草案已起草并登记目录（Draft，blob `199af1fe` @ `ff6cd0ce`）。Actor：残余修复执行代理；记录：控制会话。
 - 2026-12-24: 残余复核 **F-2 CLOSED、F-4 注记消解**（P-R1 记账项经 window `a178a7b` 勘误收口）。维持 **In Review**：代码级评审全部闭合；**未达 Owner 验收——唯一开放门 = 双平台真机无人值守安装实测**（环境待 Owner 指定：一次性 SEM 实例 + 分支构建的临时 Runner + 可写 MCP 注册的 harness；不触碰 10.1.1.20 现网 SEM 与已注册生产的 Desktop Agent）；另待 window/linux PR 创建（Owner 网页操作）与 `download_failed` 0.2.1 增量批准。Actor：原评审代理 + 残余修复执行代理；记录：控制会话。
+- 2026-12-24: **Owner 三项批复落地**：①「批准」→ [INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.1**（`download_failed` 转正式；协议记录 blob `575ac932` @ `622eb4c9`；提案文件转已批准并合并；目录同步）；②真机测试环境 = **10.1.1.20（Owner：测试环境、可部署可随便更新）+ 本机 window runner**——推翻此前「不触碰现网」的自我设限，部署/更新已授权；③「不需要创建 PR，直接合并到 main」→ 三仓 `feat/install-channel` 当日 squash 合并：sem **`7431a84`**（PR #44 内容随之入 main）、window-runner **`9a360f2`**、linux-runner **`01f2e64`**（合并检查单含 fmt --check 先行——134 线教训应用）；merge worktree 清理、分支保留。Actor：Owner；记录：控制会话。
 
 ## 12. Completion / closure
 
