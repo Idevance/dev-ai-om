@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.8 targeted independent review completed — NEEDS REVISION**
+- Status: **V0.9 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -300,3 +300,18 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - O-01 is correctly left for Owner decision; the review does not choose Option A or B. O-02 compatibility matrix remains unproven by row-level parity/cutover evidence.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted. Recommended next step: V0.9 documentation-only remediation; no implementation authorization.
 - No ai-pm source, schema, API, test, migration, PR, merge, release or deployment changes were made.
+
+
+## 15. V0.9 targeted independent review request — 2026-12-24
+
+- Candidate: [Product-owned WorkPackage V0.9](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md), blob `68046e3fb4d7877b215bd83f4680a4d7705db5f0` (re-fetch before review).
+- Remediation input: V0.8 review report, verdict NEEDS REVISION (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- Source baseline: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; recheck current HEAD before review and implementation.
+- Review scope:
+  1. Verify every newly named Task-reference table against the exact pinned migration and current schema; distinguish direct FK, Task ID without FK, nullable reference and indirect consumer.
+  2. Confirm no baseline Task-reference object remains omitted from the V0.9 named inventory; identify any additional references from migrations 0001–0075.
+  3. Verify delivery-refs is POST, Task list is GET, and policy-override is PUT/DELETE against exact router registrations.
+  4. Verify current Project guards and acceptance actor mismatch remain accurately described as current behavior, not target behavior.
+  5. Keep O-01 undecided; keep C-1…C-5 and evidence-contract drift OPEN unless exact evidence proves closure.
+- Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with severity counts, exact candidate blob and source HEAD, table/route omission analysis and V0.8 finding dispositions.
+- Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
