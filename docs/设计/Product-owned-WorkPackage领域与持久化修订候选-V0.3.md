@@ -1,11 +1,12 @@
 # Product-owned WorkPackage 领域与持久化修订候选 V0.3
 
 - Date: 2026-12-24
-- Status: **DRAFT — REVISED DOMAIN CANDIDATE FOR INDEPENDENT REVIEW; NOT OWNER-ACCEPTED**
+- Status: **DRAFT — NEEDS REVISION after V0.3 targeted independent review; NOT OWNER-ACCEPTED**
 - Supersedes: V0.2 as the current review candidate; V0.1/V0.2 remain historical review artifacts.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Prior review: [DEV-REVIEW-140 V0.2 review report](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.1.md) — PASS WITH CONDITIONS, applies to V0.2 only.
 - Source baseline: `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26` (rechecked as latest commit on 2026-12-24)
+- V0.3 independent review: [DEV-REVIEW-140 V0.2 report](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md) — **NEEDS REVISION** (Critical 0 / Major 5 / Minor 4 / Observation 3).
 - Authorization: governance design and read-only audit only. No source, SQL, DDL, migration, backfill, API, Figma, merge, release or deployment work is authorized.
 
 ## 1. Owner-confirmed domain principles
@@ -232,3 +233,17 @@ This V0.3 candidate is not Owner-accepted and authorizes no implementation. The 
 - V0.1: initial Product-owned WorkPackage design candidate.
 - V0.2: refined cross-Project WorkPackage membership, Primary Task recommendation, Product–Project/task_product integrity, evidence and Git projection requirements; independently reviewed PASS WITH CONDITIONS.
 - V0.3: Owner-confirmed Task ownership split into mutually exclusive Project/Product owner fields; existing `project_id` retained as optional execution context; Product-native Task without Project context explicitly supported; V0.2 review conditions carried forward and new technical questions exposed for targeted independent review.
+
+
+## 13. V0.3 independent review disposition
+
+The targeted independent review completed on 2026-12-24 with verdict **NEEDS REVISION**. The Owner-confirmed domain principles remain intact; the candidate is not yet ready for Owner Acceptance.
+
+Major findings:
+- M-01: nullable execution context is not supported end-to-end by current Task authorization and execution paths;
+- M-02: current WorkPackage–Task relation cannot represent cross-Project or Product-native Tasks;
+- M-03: current `task_product.project_id NOT NULL` conflicts with Product-native Tasks without Project context;
+- M-04: Product owner authorization predicates and endpoint matrix are not concrete;
+- M-05: planning, dependencies, repository/baseline/AI-role binding and Ready/run contracts remain Project-bound.
+
+See [independent review report V0.2](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.2.md) for source evidence, Minor findings and remediation requirements. The next design revision should be V0.4; V0.3 remains historical. No implementation is authorized.
