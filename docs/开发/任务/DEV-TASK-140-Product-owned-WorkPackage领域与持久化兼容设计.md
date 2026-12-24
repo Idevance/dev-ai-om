@@ -126,3 +126,35 @@ Consequences:
 - Product–Project N:M is an existing accepted and implemented relationship; a Project may be associated with multiple Products.
 - `task_product` is a many-to-many business-beneficiary relation and currently participates in Product acceptance/run gating. It must not be dropped or reinterpreted as WorkPackage–Task.
 - A Task may serve multiple Products while the existing WorkPackage direction assigns at most one Primary WorkPackage per Task. The target model must explicitly decide how shared Tasks are represented (one Product-owned primary WorkPackage plus other Product links, or a reviewed shared-execution relation); do not silently violate the existing one-primary invariant.
+
+
+## 14. Approved-plan reconciliation and Git document adapter audit
+
+The governance plan documents were re-read on 2026-12-24 from `Idevance/dev-ai-om/main`:
+
+| Document | Blob SHA | Authority / relevance |
+|---|---|---|
+| `DEV-计划-002-工作包-持久化-迁移-规格-v1.md` | `5f852f32cae739a0308ded542534f15ef5927952` | Owner-approved V1.1 persistence baseline; explicitly requires all business rows to be tenant- and project-scoped and same-project composite FKs. This remains the historical approved baseline to amend, not silently rewrite. |
+| `DEV-计划-003-工作包-18-数据表-技术-实施-包-v0.3.md` | `7b5f7f37d0e4994a0395cf20044bb98c137e9439` | Proposed 18-table integration package, not executable DDL. Authority order points to DEV-DECISION-003, DEV-PLAN-002, DEV-PLAN-006 and DEV-PLAN-005. It consolidates—not independently approves—a Product scope change. |
+| `DEV-计划-006-工作包-证据-结果-物理-模型-v0.2.md` | `c3764e4fecc04f0d1b8b8746b0968d571ae8af9f` | Owner-approved additive evidence/evaluation model (14→18 tables). It explicitly preserves the 14-table WorkPackage foundation and separates Task completion, WorkPackage outcome and Milestone acceptance. Its approval does not authorize DDL or implementation. |
+| `DEV-决策-003-需求-工作项-里程碑-模型.md` | `1c4e6b0d78f551ed6bd72fba112a96b7a5b47afd` | Domain authority for WorkPackage, Requirement, Milestone, responsibility and WorkObjectEntry distinctions. Its historical implementation mapping must be version-amended where it still assumes Project scope. |
+
+Additional exact source evidence at `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
+
+| Source | Blob SHA | Verified fact |
+|---|---|---|
+| `migrations/0069_wp_doc_type.sql` | Retrieved from exact audit ref; file content verified | Migration 0069 only adds `work-package` to `ai.project_document.doc_type` and `bind_work_package_projection` to the knowledge-write command whitelist. It does not create Product ownership or change the shared document container's Project context. |
+| `apps/pm-api/src/pm_work_packages.rs` | `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638` | Create route is Project-nested; reads/writes resolve WorkPackage Project and require Project visibility; Task assignment rejects a Task from another Project. |
+| `apps/pm-api/src/task_products.rs` | `31f8a5dba9ee795b29ed3c631ea685fe5cf38328` | Task→Product links are a separate Task-scoped API resource; it first authorizes the Task's Project. Product acceptance endpoints are also Task-scoped. |
+| `crates/pm-application/src/work_package_projection.rs` | `8ab7ff30667577b3ebc78c00f9cbbb5fca2590e1` | Git projection coordinator is keyed/locked with Project context; Product-owned document path/key behavior is not implemented. |
+
+### Reconciled conclusions
+
+1. DEV-PLAN-002 V1.1 and the shipped DEV-TASK-075 shape are Project-scoped. DEV-PLAN-006 V0.2 adds evidence/evaluation history but does not change that scope. DEV-PLAN-003 V0.3 is proposed and cannot be treated as an approval to change it.
+2. Migration 0069 is a document-type allowlist extension only. It is not evidence that WorkPackage Markdown is already Product-owned. A future Product-owned adapter must define canonical Product identity, stable document key/path, projection locking, conflict handling and compatibility with existing `ai.project_document` rows.
+3. Requirement and Milestone links in the shipped schema are Project-scoped. A Product-owned WorkPackage cannot safely reference arbitrary cross-Project Requirements/Milestones under current composite FKs. The target must either preserve them as explicit scoped references with owner/authorization rules, or separately amend those aggregates. No automatic Product ownership inference is valid.
+4. Evidence/evaluation history is immutable and revision-pinned. Cross-Project evidence needs an opaque source identity plus source-Project provenance, source authorization at intake/read, and a stable snapshot/hash; WorkPackage ownership must not confer blanket access to source Project content.
+5. Product Task visibility cannot be defined as every Task in every associated Project. Existing `task_product` has independent business-beneficiary and acceptance semantics; WorkPackage Primary Task membership is a distinct relation.
+6. This source inspection is against the recorded exact ref above. It does not establish that the same commit is the current ai-pm default-branch HEAD; implementation activation must repeat the audit against the then-current HEAD.
+
+Still open before the independent review request is ready for a final candidate: complete 18-table/foreign-key inventory against the current source head, tests and route inventory, explicit Task-sharing policy, Requirement/Milestone target ownership, evidence authorization matrix, Product document adapter choice, legacy backfill cohorts and rollout/rollback sequence.
