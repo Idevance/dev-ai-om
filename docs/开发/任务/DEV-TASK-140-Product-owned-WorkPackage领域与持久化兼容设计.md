@@ -1,0 +1,91 @@
+# DEV-TASK-140 — Product-owned WorkPackage 领域与持久化兼容设计
+
+- Task ID: `DEV-TASK-140`
+- Goal: `DEV-GOAL-001`
+- Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
+- Status: **In Progress**
+- Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
+- Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks。
+- Governance repository: `Idevance/dev-ai-om`
+- Implementation repository: `Idevance/ai-pm`
+- Related: DEV-DECISION-003; DEV-PLAN-002 V1.1; DEV-PLAN-003; DEV-PLAN-006; DEV-TASK-075; DEV-TASK-139; Product–Project association / IV-ACCESS-001
+- Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
+- Last Updated: `2026-12-24`
+- Execution Links: branch `docs/dev-task-139-product-centric-frontend-ia`; [Draft PR #51](https://github.com/Idevance/dev-ai-om/pull/51)
+
+## 1. Objective
+
+将 Owner 已确认的 WorkPackage Product 归属原则转化为可审查的领域与持久化修订候选，并查明它与现有批准设计及已合并实现之间的差异，形成兼容与迁移方案。
+
+**领域原则：**
+- WorkPackage belongs to Product；Product 是 WorkPackage 的归属主体和业务结果组织边界。
+- 一个 WorkPackage 可以组织来自多个 Project 的 Tasks。
+- Task 仍保留自己的 Project execution context；WorkPackage 关联不改变 Task 的 Project 归属。
+- WorkPackage identity、outcome、delivery ownership、revision、criteria、evidence 和生命周期均属于 Product-level aggregate。
+- Project 是执行组织/上下文，不再是 WorkPackage 的 owner scope。
+
+典型场景：一次密码修改业务结果横跨 Frontend、User Service、Token Service 三个 Project；对应 Tasks 分别在各自 Project 中执行，但由同一个 Product-owned WorkPackage 统一组织和验收。
+
+## 2. Exact reconciliation required
+
+只读核验并记录精确 commit、文件路径、API 路由、migration 和授权谓词：
+
+1. DEV-DECISION-003 全文，特别是 WorkPackage scope / relation / responsibility / API boundary。
+2. DEV-PLAN-002 V1.1 的所有 `project_id` 字段、同项目复合 FK、Project-local code uniqueness、关系约束和迁移阶段。
+3. DEV-PLAN-003、DEV-PLAN-006 对 18-table inventory、证据、评估、Milestone acceptance 和关系完整性的约束。
+4. DEV-TASK-075 已合并实现及 ai-pm 当前 HEAD：migrations 0068–0072、WorkPackage application service、projection/evaluation/traceability、REST routes、authorization helpers、tests。
+5. Product–Project association 的 cardinality/lifecycle/authorization；Project 是否允许关联多个 Product、关联变更如何影响历史 WorkPackages。
+6. Task `project_id`、Task–WorkPackage primary assignment、现有 `task_product` link、Product Task API 的语义及授权。
+7. Requirement、Milestone、evidence/source references 的归属与跨 Project 关系规则。
+8. WorkPackage document Git authority、WorkObjectEntry registry、audit/outbox/event identity 与 read projections。
+
+每条结论分类：已实现 / 已批准设计 / Owner 已确认原则 / 待修订候选 / 未知。不得将候选设计写成已批准事实。
+
+## 3. Required design outputs
+
+1. Product-owned WorkPackage aggregate boundary and invariants.
+2. Product / WorkPackage / Project / Task / Requirement / Milestone / Evidence relationship matrix.
+3. Cross-Project Task membership, Task primary WorkPackage, administrative/legacy Task exception handling.
+4. Authorization matrix for Product members, Project access, WorkPackage reads/writes, Task execution, and cross-project evidence references.
+5. Product–Project association cardinality and lifecycle impact analysis.
+6. Existing `task_product` relationship reconciliation: retain, derive, replace, or transitional coexistence; no assumption before evidence.
+7. Product-scoped WorkPackage identity/code uniqueness and document storage path implications.
+8. Versioned persistence/API/application-service amendment candidate; preserve existing history and compatibility.
+9. Data migration/backfill strategy with strict no-guess rules, ambiguity handling, dual-read/dual-write decision gates, rollback and observability.
+10. Product-centric frontend implications for Goal-chat, Harness Inbox, Execution and Resources.
+11. Independent review request and result archive.
+
+## 4. Migration safety principles
+
+- Do not rewrite approved DEV-PLAN-002 V1.1 in place as though it had always been Product-scoped.
+- Do not rewrite historical DEV-TASK-075 implementation records or claim its project-scoped implementation was Product-scoped.
+- Do not infer Product ownership from a Task's Project alone.
+- If a Project is associated with multiple Products, do not arbitrarily choose one Product for a WorkPackage.
+- Preserve existing WorkPackage IDs, revisions, evidence, evaluation snapshots, acceptance records, audit history and document provenance.
+- No destructive migration or data backfill in this Task.
+- Migration proposal must define legacy Project-scoped record compatibility, explicit owner confirmation for ambiguous mapping, and safe read/write transition.
+- Any source/schema/API/migration implementation requires a separate implementation Task and explicit Owner activation.
+
+## 5. Non-goals and authorization
+
+**Authorized:** read-only source/database-schema/migration/API/test inspection; design analysis; documentation and independent review request/result records in dev-ai-om.
+
+**Not authorized:** ai-pm source or test writes; SQL/DDL/migration changes; database writes/backfill; REST/MCP/wire changes; runtime behavior changes; Figma edits; PR merge; release/deployment.
+
+This Task does not amend the approved DEV-PLAN-002 V1.1 or DEV-DECISION-003 by itself. It produces a versioned amendment candidate for Owner review.
+
+## 6. Acceptance criteria
+
+- AC-01: Product ownership and cross-Project Task support are represented without changing Task's Project execution context.
+- AC-02: Every relevant existing project-scoped field, FK, uniqueness rule, route and authorization check is inventoried against exact source.
+- AC-03: WorkPackage-to-Task, WorkPackage-to-Requirement, WorkPackage-to-Milestone and evidence relations have explicit cross-scope integrity rules.
+- AC-04: Product–Project association changes and multi-Product Project edge cases are addressed.
+- AC-05: Existing `task_product` semantics are reconciled rather than silently conflated with WorkPackage membership.
+- AC-06: Migration/backfill is no-guess, history-preserving, reversible at the application rollout level, and handles ambiguous legacy data.
+- AC-07: Existing DEV-TASK-075 implementation is treated as shipped legacy shape requiring compatibility, not retroactively reclassified.
+- AC-08: Independent review closes BLOCKER/MAJOR findings.
+- AC-09: Owner accepts the versioned domain/persistence amendment before any implementation Task is proposed for activation.
+
+## 7. Status log
+
+- 2026-12-24: Owner confirmed Product-owned WorkPackage and cross-Project Task membership. Task registered for bounded read-only audit and design. No implementation authorization.
