@@ -156,3 +156,12 @@
 - O-02: Product-native Task creation and Owner Product acceptance need an explicit compatibility/cutover matrix.
 - V0.6 findings are not transferred as a blanket verdict, but the same three findings remain open after V0.7 review. C-1…C-5 and evidence contract drift remain OPEN.
 - Next candidate: V0.8 documentation remediation. No ai-pm implementation was performed or authorized.
+
+
+## V0.8 remediation candidate — 2026-12-24
+
+- [Product-owned WorkPackage V0.8](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md), committed to dev-ai-om/main at `32ab3604a885c80fadd1283adc18b8d7d8532a73`.
+- Adds source-grounded minimum physical Task child inventory (with explicit unknowns), verified method/path/handler route inventory, unenumerated internal caller checklist, application-level human actor identity contract, and legacy compatibility/cutover matrix.
+- O-01 is returned to Owner: choose whether acceptance of an older Task revision becomes stale (Option A) or remains effective until superseded (Option B). V0.8 intentionally makes no choice.
+- Targeted independent review requested; C-1…C-5 and evidence contract drift remain OPEN. Owner Acceptance and implementation authorization are not granted.
+- No ai-pm implementation repository writes were made.
