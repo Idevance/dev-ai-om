@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-134`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（修复轮交付 + DEV-REVIEW-140 定向复核**通过**（2026-12-24）：4 MAJOR（W-1/L-1/F-1/L-2）+ 6 MINOR + 偏差②补记 + 登记仓侧 m-4 共 **12/12 项 CLOSED**，达 Owner 验收质量；三仓 tip 已推送 window `508cd90` / linux `1d76931` / frontend `7cecf13`；门禁复现 Windows.Tests 229/229、Linux 容器 222/0 + clippy 干净、前端定向 21/21 + 全量 1664/1664、musl 独立复建成功；**待 Owner 验收**——待裁六项见定向复核报告 §6）
+- Status: **Completed**（Owner 2026-12-24「go」验收——六项裁决按推荐落字 §11；三仓 squash 合并：smark-window-runner main **`46e0cb3`**（自 `e18a8bc`）、smark-linux-runner main **`421727f`**（自 `6bfcb6b`）、ai-pm-frontend main **`9ce399b`**（自 `ea81507`，含 @idevance 迁移插单）；DEV-REVIEW-140 评审 + 定向复核全闭环（12/12 CLOSED）；遗留移交：UI 接线任务 / 签名任务（对外部署前）/ 前端 CI 恢复，立项节奏归 Owner）
 - Authorization: **Authorized（实现，window-runner / linux-runner / ai-pm-frontend 三仓内）**——依据 = Owner 批准的设计候选（blob `d02f21d5`）+ [IVP-RUNNER-DIST-001](../../../protocol/IVP-RUNNER-DIST-001.md) **Approved 0.2.0**；生产部署/发布操作另行授权
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -93,3 +93,16 @@
 ## 12. Completion / closure
 
 实现经独立评审闭环 + Owner 验收后标记 Completed。
+
+## 13. 验收与合并记录（2026-12-24，控制会话）
+
+- **Owner 验收（「go」）——六项裁决按推荐**：
+  1. **O-10/O-2 部署归属**：安装目录归运行 Runner 的账户所有（Linux = 服务账户、Windows = 运行 Desktop Agent 的用户）；目录权限检查写入部署 runbook；不改代码（实现侧 `install_dir` 可配置 + D4-3 fail-closed 已实测）。
+  2. **O-7 部署 runbook**：采纳——systemd StartLimit 按 R-3 勘误后 **6 次**启动尝试口径；musl 静态单文件排除声明经复核者独立复建证实。
+  3. **偏差追认三项**（O-9 wire 上报挂协议增量 / Postpone UI 未接线 / m-3 两项：`auto_update=false` 手动模式、Linux CLI 手动检查），并同意另立 **UI 接线任务**（立项待 Owner）。
+  4. **O-3/m-9 残余接受**：alpha 期间不发布 `required=true` 版本；签名任务（TBD-U1）在对外部署前立项。
+  5. **F-1/DIST-001 §4.2 临时缺口接受**：前端 CI 恢复前由发布 runbook 本地步骤（`pnpm sync-runner-downloads --verify`）承接；闭合条件 = 前端 CI 恢复并插入复验步骤（恢复时点归 Owner）。
+  6. **合并授权**：三仓手动 squash + SSH 推送。
+- **合并执行**（临时 detached worktree，逐仓 `merge --squash`；主检出与 135 线 `feat/install-channel` 零触碰；merge worktree 已清理；**分支保留未删**）：window-runner `46e0cb3`（e18a8bc→main）、linux-runner `421727f`（6bfcb6b→main）、ai-pm-frontend `9ce399b`（ea81507→main）。
+- **合并后验证**：linux-runner CI 首跑 **Format 步失败**（rustfmt 漂移 3 文件——修复轮门禁清单验证了 clippy 未验 fmt）→ fmt 修正提交 **`e22b9f5`**（纯 rustfmt，`cargo fmt --check` 本地过）→ CI 重跑 [success](https://github.com/Idevance/linux-runner/actions)（"linux" workflow 全绿）。window-runner workflow（C# Windows Desktop Agent Spike CI）不在 main push 触发——合并证据维持 DEV-REVIEW-140/定向复核本地复跑 **229/229**。前端 CI 维持有意 paused（第二道闸由 runbook 承接，见裁决 5）。**教训留痕：合并检查单 = 测试 + clippy + fmt。**
+- **遗留移交**（立项待 Owner）：①UI 接线任务（Postpone/通知面/手动模式）；②签名任务（对外部署前）；③前端 CI 恢复；④Core.Tests flaky 稳定化（`JournalFailure_DoesNotAffectExecutionFacts`，随下次触及 Supervisor 域的任务）。

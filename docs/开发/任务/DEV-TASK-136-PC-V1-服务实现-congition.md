@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-136`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现 `2d95448`+修复轮 `25671d4`；DEV-REVIEW-139 评审 ACCEPT WITH CHANGES → 修复轮 → **定向复核通过**（F-1…F-8 全 CLOSED，blob `c704fe1f` @ `4829dc56`，本地复跑 390/0），**达 Owner 验收质量**；五项裁决已留痕 `2f94d8c5`；待 Owner 验收 → 合并 congition main + MSRV 合并门）
+- Status: **Completed**（Owner 2026-12-24「go」验收——五项裁决已留痕 `2f94d8c5`；修复分支 `feat/pc-service-task-136-fixes` @ `25671d4` squash 合并 congition main **`60fe2bc`**（父 `f4c0027`）；**MSRV 1.94.0 合并门 CI [run 51576885435](https://github.com/Idevance/congition/actions/runs/51576885435) success**；DEV-REVIEW-139 评审 + 定向复核全闭环（F-1…F-8 CLOSED，390/0））
 - Authorization: **Authorized（实现，congition 仓内）**——依据 = PC V1 服务设计候选已批准（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17 全包）+ [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md) **Approved 0.1.1**（Owner 批准）+ pc-catalog 已交付（DEV-TASK-127 Completed）+ platform 锚仓库已建（DEV-TASK-129 Completed）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -90,3 +90,10 @@
 ## 12. Completion / closure
 
 实现经独立评审闭环 + Owner 验收后标记 Completed；ProjC（131 批准后）与 KB 线另有任务。
+
+## 13. 收尾记录（2026-12-24，控制会话）
+
+- **Owner 验收**：「go」（按控制会话推荐——五项裁决 `2f94d8c5` 已留痕并经 DEV-REVIEW-139 定向复核查证）。
+- **合并**：`feat/pc-service-task-136-fixes` @ `25671d4` 经临时 detached worktree squash 合并 congition main `60fe2bc`（父 `f4c0027`；plain SSH push；merge worktree 已清理；`feat/projc-service-task-137` 未触碰——137 仍 In Review，两分支文件面不相交）。
+- **MSRV 合并门**：CI run `51576885435`（RoomKit Filesystem Unix CI / Linux Unix-cfg tests and lint）= **success**，workspace（cognition-fs + pc-catalog + pc-service + projc-service）在 rustc 1.94.0 下全绿 + fmt + clippy。
+- **后续移交**（均已留痕，立项归 Owner 节奏）：common-jwt 平台库接入 = 部署前置门（DV-6/TB-002）；ai-pm 联调随 CUT 对端任务（DV-5）；共享代码提取（判例复制面）建议另立任务（DEV-REVIEW-143 D 建议同向）。
