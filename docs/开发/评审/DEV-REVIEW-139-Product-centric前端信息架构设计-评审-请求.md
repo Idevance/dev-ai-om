@@ -16,10 +16,11 @@ The reviewer must be independent of the candidate author and use a fresh review 
 
 ## 2. Required review questions
 
-1. **Product / Project / Task semantics**
-   - Does the candidate distinguish Product–Project association, Task `project_id`, and Product–Task `task_product` association?
-   - Is the conclusion that Product Execution should initially use explicitly Product-linked Tasks supported?
-   - Are any claims about Task direct Product ownership unsupported?
+1. **Product / WorkPackage / Project / Task semantics**
+   - Does the candidate correctly record Owner-confirmed Product ownership of WorkPackage and cross-Project Task membership?
+   - Does it distinguish Product–Project association, Task `project_id`, Product–Task `task_product`, and WorkPackage–Task primary assignment?
+   - Does it accurately describe the existing Project-scoped persistence implementation as historical/current implementation rather than target domain truth?
+   - Does Product Execution avoid including every Task from every associated Project?
 
 2. **Authorization**
    - Does the candidate follow IV-ACCESS-001 exactly?
@@ -41,7 +42,11 @@ The reviewer must be independent of the candidate author and use a fresh review 
    - Does the candidate distinguish KB/PC/ProjC catalog, service, provider read contract and runtime availability?
    - Are unavailable, not configured, no access, empty and error states separated?
 
-6. **Migration and Figma scope**
+6. **WorkPackage dependency**
+   - Does the IA correctly depend on DEV-TASK-140 for Product-owned WorkPackage persistence, authorization and compatibility design?
+   - Does it avoid implying that cross-Project WorkPackage support is already implemented?
+
+7. **Migration and Figma scope**
    - Does the candidate preserve current Project workflows and deep links?
    - Does it avoid changing existing Goal-chat Figma frames?
    - Is the proposed Product navigation coherent and minimal?
