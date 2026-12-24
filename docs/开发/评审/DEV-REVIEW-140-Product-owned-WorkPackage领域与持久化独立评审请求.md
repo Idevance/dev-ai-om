@@ -2,8 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **Completed — independent review delivered 2026-12-24**
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.3](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.3.md)
+- Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
+- Status: **V0.2 review completed; V0.3 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -59,3 +60,42 @@ No source writes, DDL, migration, database backfill, API/wire changes, Figma edi
 8. **Migration-0070 design drift:** compare existing evidence columns (`evidence_id`, `evidence_revision_id`, URI) with DEV-PLAN-004 V0.4 opaque source-key contract and identify required compatibility treatment.
 
 Review the candidate as a design proposal, not as approved DDL. Any issue that requires a new Owner business decision must be returned as an explicit decision request rather than silently resolved by the reviewer.
+
+
+## 6. V0.3 targeted independent review — requested 2026-12-24
+
+### 6.1 Review baseline and boundary
+
+- Current candidate: V0.3 (newly added after Owner-confirmed Task ownership decisions).
+- Historical review: the V0.1 report's **PASS WITH CONDITIONS** verdict applies only to V0.2. It must not be copied forward as the V0.3 verdict.
+- Source baseline: `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`, rechecked as latest commit on 2026-12-24.
+- Review type: independent domain, persistence, API/application-consumer, authorization and compatibility review. Read-only only.
+
+### 6.2 Mandatory V0.3 review questions
+
+1. Verify the Owner-confirmed split between unique business ownership and optional execution context:
+   - exactly one of `owner_project_id` / `owner_product_id`;
+   - existing `project_id` remains execution context and can be null;
+   - Product-owned Task without Project context is valid;
+   - Product-owned Task with Project context remains Product-owned.
+2. Assess the recommended 1.0 Alpha rule for Project-owned Tasks: should `project_id` equal `owner_project_id`, or is a distinct execution Project needed by an evidenced use case?
+3. Assess whether a Product-owned Task's non-null execution Project must have an active Product–Project association globally, or only for WorkPackage membership and Product-scoped operations.
+4. Reconcile Task owner fields with `task_product` beneficiary semantics. Do not infer beneficiary links from ownership. Explicitly decide whether Product ownership can satisfy the Primary WorkPackage beneficiary predicate or whether a separate active beneficiary row is required.
+5. Verify that globally unique Primary WorkPackage assignment remains enforceable when Task `project_id` is nullable and Task identity is no longer Project-dependent.
+6. Audit all consumers of Task `project_id`: creation, planning, run gates, runner dispatch, events, acceptance, task-product APIs, WorkPackage traceability and defect triage.
+7. Define Product-native Task creation and run/planning behavior before a Project execution context is selected.
+8. Review owner-scope authorization for Project-owned and Product-owned Tasks, including tenant isolation, IV-ACCESS-001, Team-wide TrustedHuman visibility, and non-disclosing 404 behavior.
+9. Review Task owner transfer / execution-context change lifecycle; distinguish confirmed domain rules from technical recommendations.
+10. Carry forward V0.2 review conditions C-1…C-5 and evidence-contract drift. Explicitly enumerate at least the 22 identified WorkPackage-related persistence/reference objects, include migration 0074 changes, and inspect application consumers.
+11. Validate migration cohorts without inferring Task owner from current Product–Project association, `task_product`, or current `project_id` absent proof that it historically represented ownership.
+12. Identify any new Owner business decision required. Do not decide it on the Owner's behalf.
+
+### 6.3 Required V0.3 output
+
+- Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT.
+- Findings classified Critical / Major / Minor / Observation with exact file/blob/line or schema evidence.
+- Exact pinned source and governance baselines.
+- Explicit disposition for every V0.2 condition C-1…C-5.
+- Explicit statement whether V0.3 is technically coherent for Owner acceptance, and which open questions remain.
+- No source writes, SQL/DDL/migration, backfill, API/wire changes, test writes, Figma edits, implementation activation, merge, release or deployment.
+
