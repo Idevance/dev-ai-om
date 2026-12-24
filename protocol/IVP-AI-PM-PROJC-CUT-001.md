@@ -85,7 +85,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 ProjC（Project Cognition）时�
 - **内容类型/序列化/编码：** `application/json; charset=utf-8`；请求/响应体均为单个 JSON 对象；字段名区分大小写。
 - **连接与分帧：** 每请求独立、无连接状态；无心跳、无流式分帧。
 - **负载限制：**
-  - CUT payload 规范化字节（§5.6）≤ **1 MiB**（1,048,576 字节；对齐 cognition-fs 单文件上限，IV-COG-REWRITE-001 §16.1.5——CUT 是 ProjC 生成 Markdown 的唯一内容来源，超过单文件上限的 payload 无法落入 ProjC 语料约束）。
+  - CUT payload 规范化字节（§5.6）≤ **1 MiB**（1,048,576 字节；对齐 cognition-fs 单文件上限，IV-COG-REWRITE-001 §16.1.5——CUT 派生的 Markdown 内容受同一 1 MiB 上限约束，超限 payload 无法落入 ProjC 语料约束）。
   - 提交请求体整体 ≤ 1.25 MiB（payload 上限 + 信封余量）；超限 413 `PAYLOAD_TOO_LARGE`。
   - 预留/回调/Task 请求/全部响应体 ≤ 64 KiB。
 - **环境特定配置：** 双向基址、token-service 地址、受众字面量、预留时效、告警通道——均为部署配置值，本记录只出现占位符。
@@ -155,7 +155,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 ProjC（Project Cognition）时�
 | `outcome` | string | 是 | 否 | `accepted` / `discarded` / `failed`（CUT 基线 §8 语义；线路不新增状态） |
 | `decided_at` | string | 是 | 否 | ProjC 持久化终态的时刻，RFC 3339 UTC |
 | `git_commit_sha` | string | `accepted` 必填，否则禁止 | 是 | 算法标记的完整 commit OID（`sha1:` 或 `sha256:` 前缀 + 十六进制；对齐 ProjC 候选 §5.4 OID 纪律与 PC 记录 §5.3 同款）；指向 ProjC 权威仓库中包含该 CUT 更新的提交（release/publication commit） |
-| `project_id` | string | `accepted` 必填，否则禁止 | 是 | ProjC Project 目录标识（小写目录名，如 `proj-a`；**无 `anchor_kind`/`anchor_id` 维度**——ProjC 是一仓多 Project 目录拓扑，见设计候选 §8.1 绑定条件第 4 项；不透明 string 但形态为 Project 目录名） |
+| `project_id` | string | `accepted` 必填，否则禁止 | 是 | ProjC Project 目录标识（小写目录名，如 `proj-a`；**无 `anchor_kind`/`anchor_id` 维度**——ProjC 是一仓多 Project 目录拓扑，见设计候选 §8.1 绑定条件第 4 项；不透明 string 但形态为 Project 目录名）；形态细则（与 ProjC 实现冻结的 `ProjectDirName::parse` 规则集一致，congition `crates/projc-service/src/topo/layout.rs`）：非空、≤ 128 字节、单路径组件安全——小写 `[a-z0-9._-]`（大写拒绝、不映射，O-2 lowercase-on-disk 纪律），字符集排除路径分隔符（`/`、`\`），无 Windows 设备名（如 `con`/`aux.md`）、无尾点、无遍历片段（`..`） |
 | `changed_paths` | array[string] | `accepted` 必填 | 是 | 仓库相对路径清单（1–200 项；`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL/大小写碰撞——对齐 ProjC 候选 §5.2/§16.2 路径纪律）；超 200 项时填字典序前 200 项并置 `paths_truncated=true`——「足以定位更新」（CUT 基线 §8.1）的定位证据以 `git_commit_sha` 为权威，本清单为诊断性定位；路径含 `projects/<project_id>/` 前缀（仓库相对，含 Project 目录段） |
 | `paths_truncated` | boolean | `accepted` 必填 | 是 | `true` = `changed_paths` 因上限截断、非完整清单；完整变更集恒以 `git_commit_sha` 指向的提交为准；非 `accepted` 回调缺省 |
 | `reason` | string | `discarded`/`failed` 必填 | 是 | 简明结论（≤ 500 字符；`failed` 的 reason 必须是终局性判定的可诊断描述；临时性失败永不产生本回调） |
@@ -183,7 +183,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 ProjC（Project Cognition）时�
 | `source` | string | 是 | 否 | 恒 `"projc"`（CUT 基线 §11.1 的来源服务身份；**`source="projc"` 命名空间与 `source="pc"` 天然隔离**——`(source, source_request_id)` 中 `source` 字面量即命名空间隔离键） |
 | `source_request_id` | string | 是 | 否 | ProjC 生成的 UUIDv4，**首次发送前持久化**；AI-PM 以 `(source, source_request_id)` 幂等去重 |
 | `tenant_id` | string | 是 | 否 | 租户上下文（AI-PM 校验其在 ProjC 服务许可范围内，§6.3） |
-| `project_id` | string | 否 | 是 | 关联 ProjC Project 标识（一仓多 Project 目录形态；平台级待办可省略）；不透明 string |
+| `project_id` | string | 否 | 是 | 关联 ProjC Project 标识（一仓多 Project 目录形态；平台级待办可省略）；不透明 string；提供时形态同 §5.3 `project_id`：非空、≤ 128 字节、单路径组件安全（小写 `[a-z0-9._-]`，无设备名/尾点/遍历片段） |
 | `source_cut_id` | string | 否 | 是 | 来源 CUT 标识（CUT 基线 §11.1「optional source CUT ID」；ProjC 从冻结 payload 的 `cut_id` 取用——该字段的存在性与定义归 AMP-1，未冻结前本字段置空或以域内已知值填充） |
 | `purpose` | string | 是 | 否 | 请求目的（≤ 200 字符） |
 | `title` | string | 是 | 否 | Task 标题（≤ 200 字符） |
@@ -273,7 +273,8 @@ Authorization: Bearer <PROJC_SERVICE_JWT>
   "decided_at": "2026-12-24T11:02:40.000Z",
   "git_commit_sha": "sha1:b89f4c1d...（完整 OID）",
   "project_id": "proj-a",
-  "changed_paths": ["projects/proj-a/objects/<ULID>.md", "projects/proj-a/versions/v3.json"] }
+  "changed_paths": ["projects/proj-a/objects/<ULID>.md", "projects/proj-a/versions/v3.json"],
+  "paths_truncated": false }
 ```
 
 ```json
@@ -406,6 +407,7 @@ Authorization: Bearer <PROJC_SERVICE_JWT>
 
 - **版本位置：** 每个请求/响应体必填 `contract_version`（当前 `"1.0"`）；路由无版本段。
 - **版本门控：** 接收方收到 `contract_version` ≠ 其支持版本（当前 `"1.0"`）的请求时，必须以 400 `VERSION_UNSUPPORTED` 拒绝——**无自动协商、无降级路径**；版本升级按 §13 的两侧同步顺序执行，协商机制属未来设计（TBD，§14）。C-23 为对应一致性场景。
+- **版本空间独立性：** 各边界契约版本空间独立；本记录的 `contract_version` 门控仅约束 ProjC 边界，与 PC 记录（`IVP-AI-PM-PC-CUT-001`）及未来 KB 绑定记录的版本号无联动义务，单侧升版不构成对侧门控变化。
 - **向后兼容变更（可升次版本）：** 响应新增可选字段；请求新增**可选**字段（两侧同步发布，旧接收方按「未知请求字段拒绝」规则须先升级接收方再启用——发布顺序见 §13）；新增错误码（不可重试语义默认）。
 - **破坏性变更（必须升主版本并经双方评审）：** 删除/改义/必填化既有字段；摘要算法、规范化 profile、状态枚举、路由变更；鉴权机制变更；限额/时效参数的语义性收紧。
 - **未知字段处理：** 请求信封未知字段拒绝（§5 前言）；响应未知字段必须容忍。
@@ -460,7 +462,7 @@ Authorization: Bearer <PROJC_SERVICE_JWT>
 
 - **当前事实：** ProjC 服务本体（锚点拓扑、DomainObject 定义域、发布协议、治理面）已由 DEV-TASK-137 实现并测试；**CUT 消费线路未实现**（本记录批准前不得写任何 CUT 消费代码——硬前置门）；AI-PM 侧 `/projc` 接收端点未实现。本记录为 **Draft**，未经独立评审与 Owner 批准，不构成实现授权。
 - **实现顺序（消费方=AI-PM 调用面 / 提供方=ProjC 侧先行冻结）：** ① 本记录经独立评审（MAJOR/MINOR 门）→ 修复 → 定向复核 → **Owner 批准**（Draft → Approved）→ ② ProjC 侧实现（预留/提交/持久化/outbox/回调投递/Task 请求）与 AI-PM 侧 `/projc` 接收端点各自实现并跑 C-1…C-27 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一仓库/任务，须单独授权。
-- **前置条件：** ProjC 锚仓库已建（Owner GitHub 动作——单仓建仓不适用于「每锚点一仓」的 PC 模式，按设计候选 §12 随实现任务核定）；golden vectors 已产出并跨语言验证（§5.6）；**CUT payload 内容模型（AMP-1）**的冻结时点与 PROJC-CUT 冻结时点的先后关系由 Owner 排序（§14 Q-3 / 设计候选 §12-O5）——本记录不阻塞于 AMP-1，但域内处理需 AMP-1 冻结后的 payload 语义（同 PC 记录 Q-3 口径）。
+- **前置条件：** ProjC 锚仓库已建（Owner GitHub 动作——单仓建仓不适用于「每锚点一仓」的 PC 模式，按设计候选 §12 随实现任务核定）——ProjC 权威仓库建立前，不得对任何 CUT 报告 `accepted`（PC 记录 §13 同款守卫）；golden vectors 已产出并跨语言验证（§5.6）；**CUT payload 内容模型（AMP-1）**的冻结时点与 PROJC-CUT 冻结时点的先后关系由 Owner 排序（§14 Q-3 / 设计候选 §12-O5）——本记录不阻塞于 AMP-1，但域内处理需 AMP-1 冻结后的 payload 语义（同 PC 记录 Q-3 口径）。
 - **回滚：** 功能开关/回滚方案随实现任务设计；协议层无独立回滚面。
 - **迁移：** 无数据迁移（ProjC 无遗留 CUT 存量）。
 
@@ -478,13 +480,14 @@ Authorization: Bearer <PROJC_SERVICE_JWT>
 | Q-8 | 弃用窗口与首个消费实现接入后的版本策略 | 两侧负责人 | 否 | 首次接入后补 |
 | Q-9 | ProjC 读取侧协议（`IVP-PROJC-SERVICE-001`）独立建立 | 另立任务 | 否 | 与本记录无关（DEV-TASK-137 非目标；目录位置预留） |
 | Q-10 | KB 边界绑定与本记录/PC 记录的复用/统一 | 后续边界任务 | 否 | 不阻塞 ProjC 边界；KB 不适用「project_id 定位」形状时另库定案 |
-| Q-11 | **`project_id` 校验形态与回调定位路径前缀** | ProjC 实现任务 + 评审 | 否（评审可裁） | §5.3 采用「Project 目录名（小写）+ `changed_paths` 含 `projects/<project_id>/` 前缀（仓库相对）」；评审若要求更严形态（如 ULID project_id）须修订本记录 |
+| Q-11 | **`project_id` 校验形态与回调定位路径前缀** | ProjC 实现任务 + 评审 | 否（评审可裁） | §5.3 采用「Project 目录名（小写）+ `changed_paths` 含 `projects/<project_id>/` 前缀（仓库相对）」；形态细则已按实现现状写全（非空、≤128 字节、单路径组件安全——小写 `[a-z0-9._-]`、无设备名/尾点/遍历片段；congition `layout.rs` `ProjectDirName::parse` 实态），随本记录批准由 Owner 定案（建议见 DEV-REVIEW-143 §9-1）；评审若要求更严形态（如 ULID project_id）须修订本记录 |
 
 ## 15. 变更历史
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-24 | 初始草稿：ProjC 边界四操作（预留/提交/回调/Task 请求）线路定案——复用 PC 0.1.1 形状；路由 `/v1/cut/{reservations,submissions}` + `/v1/cut/callbacks/projc` + `/v1/cut/task-requests/projc`，`service: "projc"`；TB-002/TB-004 鉴权链；JCS 规范化 + 单一 SHA-256 摘要（无前缀，二选一理由 §5.6）；回调定位字段 `git_commit_sha` + `project_id` + `changed_paths`（含 `paths_truncated`，**无 anchor 维度**）；Task 请求 `ref_kind` 枚举扩展 `cut`/`proposal`/`projc_object`/`projc_relationship`；`source="projc"` 命名空间隔离；长期非终态规范块；C-1…C-25 + C-26/C-27；修订提案 AMP-1 上报 | 未启用；Draft，不构成实现授权 | DEV-TASK-137 执行会话候选稿；来源基线见文件头；待独立评审 + Owner 批准 |
+| 0.1.0（修订轮 1） | 2026-12-24 | 依据 DEV-REVIEW-143（blob `33a52712`）M-1…M-6 修订：§5.7 accepted 回调示例补 `"paths_truncated": false`（M-1）；§13 前置条件补「ProjC 权威仓库建立前，不得对任何 CUT 报告 `accepted`」规范守卫（M-2，PC 0.1.1 §13 同款）；§5.3/§5.4 `project_id` 行 + Q-11 补线路形态细则——非空、≤128 字节、单路径组件安全（小写 `[a-z0-9._-]`、无设备名/尾点/遍历片段），规则集逐条以 congition `71f60b8` `crates/projc-service/src/topo/layout.rs` `ProjectDirName::parse` 实态为准（M-3，Q-11 保持开放，随批准由 Owner 定案）；§4 1 MiB 限额理由句收窄（M-4，限额数值不变）；§10 补「各边界契约版本空间独立」声明（M-6）；result 归档 README §6 追加登记两项未单列差异 ⑥⑦（M-5） | 零线路语义变更；未启用；维持 Draft 0.1.0，不构成实现授权、不构成批准 | 控制会话修复轮执行代理（Owner 授权直接启动）；依据 DEV-REVIEW-143 blob `33a52712` @ `2550a365`；待定向复核 + Owner 批准 |
 
 ## 16. 绑定条件对照（设计候选 §8.1 七项 → 本记录落点）
 

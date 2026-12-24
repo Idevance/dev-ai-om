@@ -77,6 +77,7 @@ Linux 容器内以 `git archive HEAD` 导出干净树（无 target/），`CARGO_
 - 文件：`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Draft 0.1.0，blob `8b6f1926` @ `d62f2321`）；目录登记：`protocol/catalog/README.md` 新增行。
 - 七项绑定条件对照表见草案 §16（单一摘要复用 / 长期非终态 / `/projc` 路由+`service:"projc"` / 回调定位 `git_commit_sha`+`project_id`+`changed_paths` 无 anchor 维度 / `ref_kind` 扩展 / AMP-1 挂接 + Owner 排序 / `source="projc"` 命名空间隔离）。
 - 相对 PC 0.1.1 的字段级差异：① 回调 §5.3 无 `anchor_kind`/`anchor_id`，以 `project_id` 替代（C-26/C-27 新增场景）；② Task 请求 §5.4 `related_refs.ref_kind` 枚举 = `cut`/`proposal`/`projc_object`/`projc_relationship`（不含 `pc_object`）；③ `service` 恒 `"projc"`；④ 路由 `/projc` 后缀；⑤ 回调 `changed_paths` 含 `projects/<project_id>/` 前缀。
+- 追加登记（DEV-REVIEW-143 M-5，2026-12-24）：两项未单列差异，追加于此、既有五项条目不变——⑥ Task 请求 `product_id` → `project_id`（wire 级：PC §5.4 为可选可空 `product_id`，本记录 §5.4 为可选可空 `project_id`，并增「一仓多 Project 目录形态；不透明 string」注；DEV-REVIEW-143 §3.2 差异表 ⑥）；⑦ §5.6 域内前缀字面量 `PC-PROPOSAL`/`PC-MANIFEST` → `PROJC-PROPOSAL`/`PROJC-MANIFEST`（引述级：仅用于 ProjC 域内 proposal/manifest 哈希，从不与 `payload_digest` 比较或互换；DEV-REVIEW-143 §3.2 差异表 ⑦）。
 - 待裁：Q-11 `project_id` 形态（见 DV-2）；Q-3 AMP-1 冻结时点排序（Owner，同 PC 记录 Q-3）。
 
 ## 7. 未做事项（按任务边界）
