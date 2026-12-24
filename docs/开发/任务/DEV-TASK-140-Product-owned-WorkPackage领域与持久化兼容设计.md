@@ -214,3 +214,8 @@ DEV-PLAN-002 V1.1 and DEV-PLAN-004 V0.4's 18-table inventory do not list the thr
 - DEV-REVIEW-140 now targets V0.2 and includes the 21-table discrepancy, Primary Task policy, cross-scope FK, Product Task read set, Product–Project temporal history, Git projection and evidence authorization gates.
 - Independent reviewer remains unassigned. Do not describe this as independently reviewed or accepted.
 - No source code, SQL, DDL, migration, backfill, API, Figma, merge, release or deployment changes were made or authorized.
+
+
+### Relational-anchor caveat added to V0.2
+
+The candidate now explicitly marks Product and association composite keys as required target anchors rather than existing facts. Existing `core.product_project_link` and `delivery.task_product` endpoint FKs are not by themselves sufficient for the new tenant-composite WorkPackage graph. A successor DDL blueprint must define stable link-row provenance, validate active links at assignment time under a consistent lock order, and retain withdrawn link identities for history. The existing link schemas do not prove complete historical effective intervals; uncertain backfill remains human-confirmation only.
