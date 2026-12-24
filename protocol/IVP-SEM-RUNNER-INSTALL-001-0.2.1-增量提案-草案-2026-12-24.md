@@ -1,6 +1,6 @@
 # IVP-SEM-RUNNER-INSTALL-001 0.2.1 增量提案草案（`download_failed` reason_code）
 
-- 状态：**Draft（提议中）——待 Owner 批准**。本文件不是协议记录，不构成对 [IVP-SEM-RUNNER-INSTALL-001](IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.0**（blob `d1fcba69`）的变更，也不构成实现/部署授权。批准后由控制会话按协议演进流程合并入协议记录（§5.4 注册表 + §12 一致性测试 + §15 变更历史「0.2.1（批准合并）」行 + 版本头）并同步目录
+- 状态：**已批准并合并（Owner 2026-12-24「批准」）**——本提案内容已合并入 [IVP-SEM-RUNNER-INSTALL-001](IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.2.1**（§5.4 注册表 + 0.2.1 规范段 + §12 增量 + §15 变更历史「0.2.1（批准合并）」行）；本文件保留为批准依据的历史记录（r0 内容即合并内容），文件名中的「草案」仅为原名保留
 - 版本：`0.2.1（提案）`（基于 Approved `0.2.0`）
 - 创建日期：`2026-12-24`
 - 提出来源：[DEV-TASK-135](../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) 修复轮（DEV-REVIEW-142 F-1②）——三端随分支注记的 provisional 注册呈报材料：sem `docs/install-channel-fix-round-notes.md`（blob `cb6c2841` @ `981c56a`）、smark-window-runner 同名文件（blob `9c066362` @ `700c664`）、smark-linux-runner 同名文件（blob `643e46a6` @ `aa4bfb5`）

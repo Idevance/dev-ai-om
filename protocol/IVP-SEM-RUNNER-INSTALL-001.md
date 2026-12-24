@@ -1,8 +1,8 @@
 # IVP-SEM-RUNNER-INSTALL-001 — SEM ↔ Runner 安装命令通道（Harness 运行时初始安装与注册）
 
-- 状态：**已批准（Approved）**（v0.1.0 Owner 2026-12-24 批准：OC-1…OC-5 确认、F-1 修复方向确认；**v0.2.0 Owner 2026-12-24 批准合并** DEV-TASK-138 增量提案（blob `54e9dcb6`，经 DEV-REVIEW-138 评审 + 修复轮 + 定向复核通过 blob `dc98c078`）：OC-138-1…5 确认——固定引导提示词边界合法化、隔离保证、LLM 自装为主+字段化 fallback+headless 授权、setup_ticket cpk_ 自拉取+三处偏差逐处批准、盘点自动上报+引导 ops 确认后发。已批准≠实现授权：实现须独立授权任务，迁移顺序见 §13）
-- 版本：`0.2.0`
-- 创建/更新日期：`2026-12-24`（0.1.0 批准 / 0.2.0 合并）
+- 状态：**已批准（Approved）**（v0.1.0 Owner 2026-12-24 批准：OC-1…OC-5 确认、F-1 修复方向确认；v0.2.0 Owner 2026-12-24 批准合并 DEV-TASK-138 增量提案（blob `54e9dcb6`）：OC-138-1…5 确认——固定引导提示词边界合法化、隔离保证、LLM 自装为主+字段化 fallback+headless 授权、setup_ticket cpk_ 自拉取+三处偏差逐处批准、盘点自动上报+引导 ops 确认后发；**v0.2.1 Owner 2026-12-24 批准合并** DEV-TASK-135 修复轮增量提案（blob `199af1fe`，依据 DEV-REVIEW-142 F-1② + 定向复核 + 残余复核提案核对无不符）：reason_code 注册表新增 `download_failed` @ download、仅 `harness_install`，additive。已批准≠生产启用授权：实现须独立授权任务，生产启用另授权（§13 ⑥））
+- 版本：`0.2.1`
+- 创建/更新日期：`2026-12-24`（0.1.0 批准 / 0.2.0 合并 / 0.2.1 合并）
 - 提供方负责人：Idevance/sem（sem-server）
 - 消费方负责人：Idevance/smark-window-runner、Idevance/smark-linux-runner
 - 协议类型：API（命令/回报通道；Runner 发起 pull，与 data 通道同形态）
@@ -130,6 +130,7 @@
 |---|---|---|
 | `hash_mismatch` | verify | sha256 或 size_bytes 比对不符 |
 | `path_outside_root` | download / verify | install_dir 或 config_path 越出 Runner 声明根目录（§5.1 根目录护栏），未做任何落盘写 |
+| `download_failed` | download | 下载相位失败（网络不可达/超时、`download_url` 守卫拒绝、下载事务失败——如临时文件写入/重命名失败）；**未触碰 install_dir / config_path**（无半安装状态）；仅 `harness_install` kind（0.2.1） |
 | `credential_unavailable` | configure | 重启后凭据不可得且 configure 未完成（§5.6.4 重启后凭据不可得语义） |
 | `install_failed` | install | 安装事务执行失败（解压/落盘等） |
 | `configure_failed` | configure | 配置写入失败（备份回滚已执行，设计候选 §9.3） |
@@ -141,6 +142,8 @@
 | `ticket_redeem_failed` | verify | guidance（0.2.0） | **可选诊断归类**：复检谓词为假（终态判定唯一依据）且 Runner 启用「引导会话输出有限采集」（§5.7，仅固定特征匹配、原文不落盘、redaction 同凭据纪律）且命中票据兑换失败特征时使用；**不参与状态机终态判定**（终态恒 failed），未启用采集时一律 `guidance_not_completed` |
 
 **0.2.0 guidance phase 词表细分**：`harness_guidance` 命令的 phase 词表 = `probe`（预检：工具已装+通道支持）→ `dispatch`（模板校验+headless 注入启动）→ `guide`（harness LLM 执行引导中；Runner 监督进程事实）→ `verify`（复检判定谓词）；`harness_install` 既有五 phase 词表一字不动。状态机（§5.5）对全部 kind 完全复用。**`harness_discovery` 命令不可 failed**：无任何 reason_code 通道——探测失效以 `detected=unknown` 如实上报仍落 `succeeded`（终态映射与重放幂等见 §5.8）。新增 reason_code 值走 §10 演进规则并须 SEM + 双 Runner 三端同发。
+
+**0.2.1 增量（`download_failed` 配对与拒绝语义，规范）**：download 相位合法配对 = `(download, download_failed)` 与 `(download, path_outside_root)`；`(download, hash_mismatch)` 非法——`hash_mismatch` 仍为 verify 专属（「下载成功但校验不符」唯一入口），`download_failed` 配任何非 download 相位亦非法。非法配对 → results 端点 **400 `COMMAND_INVALID`** 且命令**不落** `failed`；合法配对 → 201/200 duplicate、命令落终态 `failed(phase=download, reason_code=download_failed)`、终态重放 409（既有语义）。失败清理：download 相位失败不触碰 `install_dir`/`config_path`（设计候选 §9.3 清理表不新增行），临时下载文件清理由 Runner 本地事务负责；`detail` 纪律不变（≤256 字符、redaction 同 §5.3，不得含凭据 query）。**发布次序（规范）**：SEM 接受面先行，Runner 发送面同窗口跟进——旧 SEM 对未注册码 400（§7 4xx 确定性不可重试），Runner 先行将重现终态不可送达；SEM 先行为纯增量接受面。回滚：SEM 应用层回退即可，DB CHECK 扩容不收缩（既有终态行向前兼容）。
 
 ### 5.5 安装命令状态机（owner：SEM；PostgreSQL 持久）
 
@@ -280,6 +283,7 @@ ops 手动触发盘点用。payload 字段封闭清单：
 - TBD-C1（实现任务门）：提供方契约测试（sem-server：状态机迁移/单槽/404 oracle/凭据脱敏断言）+ 双平台消费方契约测试（offer→receipt→progress→result 全链 + journal 恢复 + 白名单拒绝用例）。
 - 必需场景：正常安装全链；hash_mismatch；configure 失败备份回滚；Runner 重启续做；重复 offer；重复 result；跨 Runner 命令 404；validate 白名单违例（两端）；凭据 redaction 断言（日志/审计/错误消息三处扫描）。
 - **0.2.0 增量**：guidance 全链（offer→receipt→probe not_detected 拒绝→dispatch hash 不符拒绝→guide 注入事件 journal 脱敏断言→verify 谓词真/假双用例；`ticket_redeem_failed` 仅在有限采集启用且特征命中时出现、未启用时归 `guidance_not_completed` 的分支用例）；discovery（自主上报+命令触发双路径、幂等重放、`mcp_registered=null` 透传、tool_id 闭集拒绝、命令终态映射与重放幂等用例——首报落 succeeded/重放 duplicate 不改终态/异 payload 409/探测失效仍落 succeeded）；`setup_ticket` 日志/审计/journal/ops 面零明文扫描 + 有限采集原文零落盘扫描断言；单槽跨 kind 互斥占位用例。
+- **0.2.1 增量**：download 相位失败全链——`(download, download_failed)` 终态 result 受理落库（sem 契约测试 `download_failed_reason_is_registered_for_install_results`：受理落库 + 误配对 400 双断言）；误配对 `(download, hash_mismatch)` 400 拒绝且命令不落 failed（三端一致拒绝）；双端 download 失败终态 e2e 送达（linux `download_failed_terminal_result_is_deliverable_end_to_end` / window `Download_failure_yields_download_failed_and_the_terminal_result_is_sendable`）；`download_failed` 仅 `harness_install` 的 kind 配对断言（三端）。
 - 完整请求/响应示例与 fixture：TBD-S1 随 OpenAPI 交付（参照 `fixtures/runner-data-samples.json` 先例建 `runner-install-samples.json`）。
 
 ## 13. 发布与迁移
@@ -316,3 +320,4 @@ ops 手动触发盘点用。payload 字段封闭清单：
 | 0.1.0（修订轮 1） | 2026-12-24 | 修复轮：按 DEV-REVIEW-133 独立评审结果（blob `8ef71bd5`）F-1…F-8、F-11 修订——§5.6.1 journal 改凭据脱敏视图 + §5.6.4 重启后凭据不可得语义（`credential_unavailable` 终态 + 新安装单槽重入；OS 保护存续仅作 OC-4 备选呈报 Owner）；§5.1 download_url 禁凭据 query / target 根目录护栏（`path_outside_root`）/ mcp_registration 格式约束 / validate 可执行文件绑定；§5.0 子对象 deny_unknown_fields；§5.2/§5.5 stale 非阻断澄清；§5.4 reason_code 注册表；§7 progress 终态 409；§8 退避曲线 + draining 关系；§11 download_url 日志纪律；OC-1…OC-4 → OC-1…OC-5。版本维持 0.1.0，维持 Draft | Draft，不构成实施授权 | 依据：DEV-REVIEW-133（blob `8ef71bd5`）；仍待 Owner 批准（Draft→Approved 须 Owner 批准） |
 | 0.1.0（批准） | 2026-12-24 | **Owner 批准：Draft → Approved**。OC-1…OC-5 确认（OC-5 = offer payload 线路传输 + SEM 密文存储的 TB-013 偏差批准）；F-1 修复方向确认（journal 凭据脱敏视图 + `credential_unavailable` 终态 + 单槽重入重试）；OC-4 备选（DPAPI 存续）**未采纳**、维持凭据瞬时持有语义。已批准≠实现授权：实现须独立授权任务（§13 迁移顺序 ③ 起） | Approved，不构成实施授权 | Owner 2026-12-24「go」批准；依据 DEV-REVIEW-133 定向复核通过（blob `706495bb`）；记录：控制会话 |
 | 0.2.0（批准合并） | 2026-12-24 | **Owner 批准合并** DEV-TASK-138 增量提案（r1 blob `54e9dcb6`，经 DEV-REVIEW-138 评审 CHANGES REQUIRED + 修复轮 + 定向复核通过 blob `dc98c078`）：`command_kind` 增 `harness_guidance`（固定引导提示词，§5.7）/`harness_discovery`（盘点命令，§5.8）+ discovery 端点（§5.9）+ guidance 四 phase 词表 + reason_code ×5 + 错误码 `DISCOVERY_CONFLICT` + OPS-001 读面落点声明 + TBD-C1 扩展；**OC-138-1…5 确认**（固定引导提示词边界合法化/四项隔离保证/LLM 自装为主+字段化 fallback+headless 授权 opencode·codex/setup_ticket cpk_ 自拉取+引导路径三处 TB-013 偏差逐处批准/盘点自动上报+引导 ops 确认后发）；`harness_install` 既有语义零改动；minor 演进须三端同发。已批准≠实现授权 | Approved，不构成实施授权 | Owner 2026-12-24「批准 138（按推荐）」；依据 DEV-REVIEW-138 定向复核通过（blob `dc98c078`）；记录：控制会话 |
+| 0.2.1（批准合并） | 2026-12-24 | **Owner 批准合并** DEV-TASK-135 修复轮增量提案（r0 blob `199af1fe`；依据 DEV-REVIEW-142 F-1②（MAJOR，协议闭集 download 相位无失败码）+ 定向复核 F-1 四子项 CLOSED + 残余复核对提案 H.2–H.5「无不符」核对）：§5.4 注册表新增 `download_failed` @ download（仅 `harness_install`）+ §5.4 末 0.2.1 配对闭集/提供方拒绝行为/清理语义/发布次序/回滚成文 + §12 一致性测试增量。additive（既有码语义零改动；封套/状态机/单槽/凭据纪律零改动）；实现 = 三端 provisional 注册（sem `981c56a` / window `feat/install-channel` / linux `aa4bfb5`）随批准转正式。已批准≠生产启用授权（§13 ⑥） | Approved，不构成生产启用授权 | Owner 2026-12-24「批准」；依据 DEV-REVIEW-142 残余复核（blob `9f8561bc`）+ [0.2.1 增量提案](IVP-SEM-RUNNER-INSTALL-001-0.2.1-增量提案-草案-2026-12-24.md)；记录：控制会话 |
