@@ -277,3 +277,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Minor: task_product semantics narrowed without resolving migration 0044/0045; task_product_acceptance omitted from impact inventory; TaskPlan/dependency policy incomplete; authorization predicates remain conceptual.
 - V0.4 is not eligible for Owner Acceptance. Next: V0.5 documentation remediation, then targeted independent re-review.
 - No ai-pm implementation files were changed.
+
+
+## 18. V0.5 remediation candidate delivered — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.5](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md); V0.1–V0.4 remain historical.
+- V0.4 targeted review verdict **NEEDS REVISION** remains historical and applies only to V0.4.
+- V0.5 defines one canonical effective Product set for Run Gate and Task Product Acceptance: intrinsic owner Product plus explicit active `task_product` beneficiaries, without a synthetic owner row.
+- Product-native unbound Task may be accepted and completed only after every effective Product participant has approved acceptance; acceptance is Task+Product anchored with optional Project provenance. Binding preserves acceptance history.
+- V0.5 maps all 22 identified WP-related objects (9+5+4+3+defect_ref), adds `task_product_acceptance` and migration 0074 impact, proposes Product-rooted WorkPackage schema/API scope, and restricts Task dependencies to the same non-null execution Project in Alpha.
+- Task code/audit/activity/registry compatibility is specified as a candidate matrix; the Product-native code prefix remains a proposal.
+- Inherited C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted; no implementation authorization is granted.
+- ai-pm HEAD rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; exact source pins are in V0.5 §12.
+- Next gate: fresh targeted independent review of V0.5. No ai-pm source, SQL, migration, API, tests, Figma, merge, release or deployment changes were made.
