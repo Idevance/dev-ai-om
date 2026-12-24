@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-138`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **Ready**（Owner 2026-12-24 功能需求 + 暂停 135 后立项；设计执行派发提示词已交 Owner）
+- Status: **In Progress**（设计候选已交付 2026-12-24，独立评审 + Owner 批准待执行；派发提示词已交 Owner）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）**——Owner 功能需求即设计立项授权；实现须独立授权任务
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
-- Result Directory: `result/DEV-TASK-138/` — 评审归档时创建
+- Execution Links: 设计执行代理会话（2026-12-24）——产出见 §10 证据行
+- Result Directory: `result/DEV-TASK-138/` — 已创建归档骨架
 - Related: [DEV-TASK-135](DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（Paused——本任务批准后修订其契约）· [DEV-TASK-133](DEV-TASK-133-无人值守MCP初始安装与注册设计.md)（设计已批准 blob `b4879653`——本任务为其范围修订）· [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md)（Approved 0.1.0——修订/并存关系须显式裁定）· [执行边界](../../认知/执行-边界-SEM-运行器-执行框架-MCP.md)（Runner 不注入提示词——本任务核心边界裁定面）· TB-013/TB-007（[登记册](../../治理/技术-决策-基线-登记册.md)；TB-007 bootstrap Draft）· [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) D15-4（禁环境 URL——认知内容域 vs 引导元数据域的区分）
 - Source baseline: dev-ai-om main 开工时钉住；七项 harness 工具官方文档 web 实查（开工时点钉 URL/版本）
 
@@ -89,10 +89,13 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready·Authorized 设计/文档；135 同日 Paused）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | 设计执行代理 | 设计候选 V0.1 + 协议 0.2.0 增量提案草案交付（commit `049d1257`；设计候选 blob `7175dca0` / 提案 blob `dba6f748`；开工基线 main `df9f5fc5`） | [设计候选](../../认知/Runner-Harness盘点检测与安装引导-设计候选-2026-12-24.md) · [INSTALL-001 0.2.0 提案](../../../protocol/IVP-SEM-RUNNER-INSTALL-001-0.2.0-增量提案-草案-2026-12-24.md) |
+| 2026-12-24 | 设计执行代理 | DEV-REVIEW-138 独立评审请求 + result/DEV-TASK-138 归档骨架交付（commit `f65c21fb`）；待独立评审代理执行 + Owner 批准（含 OC-138-1…5） | [DEV-REVIEW-138 评审请求](../评审/DEV-REVIEW-138-Runner-Harness盘点与安装引导设计-评审-请求-2026-12-24.md) · [result/DEV-TASK-138](../../../result/DEV-TASK-138/README.md) |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready / Authorized**（Owner 三项功能需求 + 暂停 135；设计修订按设计先行流程立项）。Actor：控制会话。
+- 2026-12-24: Ready → **In Progress**——设计执行代理交付设计候选（七域定案 + R-138-1…3 边界修订提案 + OC-138-1…5 + O-138-1…8）与 INSTALL-001 0.2.0 增量提案草案（0.1.0 已批准语义零改动）+ 评审请求 + result 骨架；七工具 web 实查取证（检索时点 2026-12-24 14:45–15:30 GMT+8）。下一门：独立评审（DEV-REVIEW-138）→ BLOCKER/MAJOR 闭环 → Owner 批准（含 OC）→ 135 契约修订解除暂停。Actor：设计执行代理。
 
 ## 12. Completion / closure
 
