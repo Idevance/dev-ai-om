@@ -2,7 +2,7 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.5](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.5.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.6](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
 - Status: **V0.2, V0.3 and V0.4 reviews completed; V0.4 NEEDS REVISION; V0.5 targeted independent review requested**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
@@ -191,3 +191,25 @@ Review the candidate as a design proposal, not as approved DDL. Any issue that r
 - Findings: M-01 unbound Task lifecycle/application remains Project-bound; M-02 formal Product Acceptance human Product Member-only authority not explicit; M-03 effective Product set consumer/locking contract incomplete; M-04 base Task owner/execution-context persistence target underspecified. Minor m-01 direct Task PATCH gate proof and m-02 historical `task_product` semantic conversion.
 - V0.5 is not eligible for Owner Acceptance. V0.6 remediation is required. C-1…C-5 and evidence contract drift remain open.
 - ai-pm source baseline remained `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; no implementation changes were made.
+
+
+## 12. V0.6 targeted independent review request — 2026-12-24
+
+- Candidate: [Product-owned WorkPackage V0.6](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md), candidate commit `2c78610aa718e8a9e32a52177a60fdc2f15571b0`.
+- Review V0.5 report V0.4 first; do not carry its verdict forward. V0.6 must be judged independently.
+- ai-pm source baseline rechecked at `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; exact pins and line-relevant paths in V0.6 §13.
+
+### Mandatory review questions
+
+1. Verify one owner-aware Task transition application boundary covers every Task status mutation path; direct PATCH cannot bypass Completed Product Acceptance, revision checks, audit/activity or registry.
+2. Verify unbound Product-owned Task can create/edit/assign/transition/complete without fabricated Project ID while preserving one domain state machine; enumerate every Task child table and classify owner/execution/source scope.
+3. Verify formal Product Acceptance remains human Product Member-only under DR-PA-06 / PA-06-05. Agent/service evidence and `platform_flow` origin must not become an accepting actor. Verify Owner Product acceptance without a synthetic `task_product` row.
+4. Verify the canonical effective Product set is consumed consistently by Run Gate, acceptance write/read, Completed gate and Product execution views.
+5. Independently analyze lock ordering and races for Run claim, completion, acceptance append, beneficiary add/withdraw, Product lifecycle, Project graph transitions and Product–Project binding/withdrawal. Identify every lock inversion or isolation assumption.
+6. Validate base Task Owner XOR, tenant-safe composite FKs, optional execution Project, Project-owner equality and exact Product–Project binding provenance.
+7. Verify Task code uniqueness, immutable legacy codes, owner-scope audit/activity/WorkObject registry and all create paths.
+8. Revalidate 22 WP-related objects, migration 0045, migration 0074, all WP API/application consumers and Product Git projection strategy.
+9. Reconcile C-1…C-5 and evidence contract drift; keep open unless exact evidence closes them.
+10. Return any business-rule change as an Owner decision request. Do not decide on Owner's behalf.
+
+Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical/Major/Minor/Observation counts; exact current source HEAD/blob evidence; explicit V0.5 finding disposition and inherited-condition disposition; state whether V0.6 is coherent for Owner Acceptance. Read-only only; no ai-pm implementation, schema, API, tests, merge, release or deployment.
