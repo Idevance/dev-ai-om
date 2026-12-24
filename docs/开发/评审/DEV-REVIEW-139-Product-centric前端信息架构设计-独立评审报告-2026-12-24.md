@@ -60,7 +60,8 @@
 ### 2.3 其他基线（本评审日实读）
 
 - `Idevance/congition` HEAD = `25671d4`（DEV-TASK-136 fix round；pc-service 实现已合入 main）。workspace = cognition-fs / pc-catalog / pc-service 三 crate。
-- `Idevance/dev-ai-om` main = `4c1cbfa0`；IV-ACCESS-001 blob `0dc743bab24f6e5354bc99bc00ff058b3c62519b`（Approved）；Team 全域基线当前为 **V1.2** blob `2bcf7f1b18365a16f79378cc171456d71a09ade6`（Owner 方向已接受；目标架构基线）；IVP-AI-PM-MCP-001 blob `bf364162a8a9844c0fa631f61df883874007b5e2`（Draft 0.1.0）；DEV-TASK-140 当前 V0.6 候选（任务 §20，blob `d575078eda2b25003ca5a369d4c666cb4cf72bbe`）。
+- `Idevance/dev-ai-om` 评审读基线 = `4c1cbfa0`；IV-ACCESS-001 blob `0dc743bab24f6e5354bc99bc00ff058b3c62519b`（Approved）；Team 全域基线当前为 **V1.2** blob `2bcf7f1b18365a16f79378cc171456d71a09ade6`（Owner 方向已接受；目标架构基线）；IVP-AI-PM-MCP-001 blob `bf364162a8a9844c0fa631f61df883874007b5e2`（Draft 0.1.0）。
+- **评审期间并发推进（须披露）**：本评审执行期间 dev-ai-om main 被其他会话推进（`80955aca`/`0cb79ba7` 2026-12-24 22:36，至 `689d6a8c`；本报告提交为 `61a2d913`）。DEV-TASK-140 任务文档随之从候选基线态（`4c1cbfa0` 时 blob `4cbf7a1e`：「V0.6 candidate delivered; targeted independent review pending」）推进到当前态（blob `d575078eda2b25003ca5a369d4c666cb4cf72bbe`）：**V0.6 定向评审已完成，结论 NEEDS REVISION（0 Critical / 5 Major / 4 Minor / 3 Observation）；V0.7 整改轮待执行；Owner acceptance pending**。候选与被引 dev-ai-om 文档的其余 blob 在当前 HEAD 均未变化（已逐个复核）；MINOR-1 的证据按当前态表述。
 
 ## 3. 已独立核验的源码论断清单
 
@@ -90,7 +91,7 @@
 ### MINOR-1 — §11 对 DEV-TASK-140 的引用已陈旧（应被发现的陈旧引用）
 
 - **位置**：候选 §11「其候选 V0.1 尚待源码审计、独立评审和 Owner 接受」。
-- **证据**：DEV-TASK-140 当前态（dev-ai-om main `4c1cbfa0`，任务 §20）：候选已推进至 **V0.6**（`2c78610a`），源码审计已完成多轮（V0.5/V0.6 §13 记录精确源钉，ai-pm 基线重查 `277ff0b1`），独立评审已产出 V0.1–V0.4 四份报告（最新对 V0.5 结论 NEEDS REVISION），V0.6 定向评审待执行；「Owner 接受」仍未发生。三个子断言中「尚待源码审计」已不成立、「尚待独立评审」部分不成立、「尚待 Owner 接受」成立。
+- **证据**：DEV-TASK-140 在候选基线（`4c1cbfa0`，任务 blob `4cbf7a1e`）时为「V0.6 候选已交付、定向独立评审待执行」；截至本报告提交（`61a2d913`，任务 blob `d575078e`，任务 §20 + result 索引）：候选 **V0.6**（`2c78610a`）定向评审**已完成**，结论 **NEEDS REVISION（0 Critical / 5 Major / 4 Minor / 3 Observation）**，V0.7 整改轮待执行；此前已有多轮源码审计（V0.5/V0.6 §13 记录精确源钉，ai-pm 基线重查 `277ff0b1`）与 V0.1–V0.4 评审报告；「Owner 接受」仍未发生。候选 §11 所引「V0.1」对象本身也已演进五代。三个子断言中「尚待源码审计」不成立、「尚待独立评审」不成立、「尚待 Owner 接受」成立。
 - **影响**：不改变 DEV-TASK-139 自身的依赖逻辑（§5.1/§9-1「待 DEV-TASK-140 结论」仍准确），但在「SOURCE-AUDITED」候选中误述兄弟任务状态，违反 AGENTS.md §1.2 精确修订记录要求。
 - **要求**：V0.2 修订 §11 为当前事实（V0.6 候选、定向评审待完成、未 Owner 接受），或改为不带进度断言的中性引用。
 
@@ -177,10 +178,10 @@
 
 ## 10. 本评审实读材料与精确版本
 
-**dev-ai-om（main `4c1cbfa083fffc1fa7119d325ce324dd3c2241db`）**
-- 候选 V0.1 blob `98ae2068`（§13 增补提交 `a3b88088`）
-- 评审请求 blob `f4b871c7`；任务契约 blob `91f344e6`
-- DEV-TASK-140 任务文档 blob `d575078e`（§20 V0.6 状态）；DEV-REVIEW-140 报告 V0.4（V0.5 结论 NEEDS REVISION，风格参照）
+**dev-ai-om（评审读基线 `4c1cbfa083fffc1fa7119d325ce324dd3c2241db`；评审期间并发推进至 `689d6a8c`，本报告提交 `61a2d913`）**
+- 候选 V0.1 blob `98ae2068`（§13 增补提交 `a3b88088`；在当前 HEAD 不变）
+- 评审请求 blob `f4b871c7`；任务契约 blob `91f344e6`（在当前 HEAD 不变）
+- DEV-TASK-140 任务文档：候选基线时 blob `4cbf7a1e`，评审期间经 `80955aca`/`0cb79ba7` 推进至 `d575078e`（V0.6 评审 NEEDS REVISION；V0.7 待整改）；DEV-REVIEW-140 报告 V0.1–V0.4（V0.5 结论 NEEDS REVISION；风格参照）
 - IV-ACCESS-001 blob `0dc743ba`；Team 全域基线 V1.2 blob `2bcf7f1b`；IVP-AI-PM-MCP-001 blob `bf364162`（+ catalog 登记）
 - DEV-TASK-027 审计 blob（行 1153 交叉验证 `baec9949`）；DEV-TASK-122/126/138 状态行；DEV-REVIEW-139（PC 服务实现）请求 `5dd03276`
 
