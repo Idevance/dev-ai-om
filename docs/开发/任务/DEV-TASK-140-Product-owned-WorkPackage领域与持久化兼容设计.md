@@ -290,3 +290,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Inherited C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted; no implementation authorization is granted.
 - ai-pm HEAD rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; exact source pins are in V0.5 §12.
 - Next gate: fresh targeted independent review of V0.5. No ai-pm source, SQL, migration, API, tests, Figma, merge, release or deployment changes were made.
+
+
+## 19. V0.5 independent review result — 2026-12-24
+
+- V0.5 targeted independent review: **NEEDS REVISION** (0 Critical / 4 Major / 2 Minor / 3 Observation).
+- Report: [DEV-REVIEW-140 report V0.4](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md).
+- Major findings: unbound Task lifecycle remains blocked by Project-bound application/transition/audit paths; formal Product Acceptance human Product Member-only authority is not explicitly preserved; canonical effective Product set consumers/transaction locking are underspecified; base `delivery.task` owner/execution-context persistence target is missing.
+- Minor findings: direct Task PATCH acceptance-gate bypass proof; historical `task_product` semantic conversion.
+- C-1…C-5 and evidence contract drift remain open. V0.5 is not Owner-accepted and not eligible for Owner Acceptance.
+- Next candidate required: V0.6 documentation remediation. Implementation remains unauthorized; no ai-pm source/schema/API/test changes were made.
