@@ -13,7 +13,7 @@
 - Last Updated: `2026-12-24`
 - Governance issue: [dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
 - Design candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
-- Independent review: [DEV-REVIEW-139](../评审/DEV-REVIEW-139-Product-centric前端信息架构设计-评审-请求.md)（**Completed 2026-12-24 — PASS WITH CONDITIONS**；报告：[独立评审报告](../评审/DEV-REVIEW-139-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)，0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE；V0.2 修订条件待整改，Owner 开放决策确认仍待完成）
+- Independent review: [DEV-REVIEW-144](../评审/DEV-REVIEW-144-Product-centric前端信息架构设计-评审-请求.md)（**Completed 2026-12-24 — PASS WITH CONDITIONS**；报告：[独立评审报告](../评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)，0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE；V0.2 修订条件待整改，Owner 开放决策确认仍待完成。原编号 DEV-REVIEW-139 与 DEV-TASK-136 PC 服务实现评审撞号，2026-12-24 控制会话改号为 DEV-REVIEW-144，处置记录见评审请求）
 - Result index: [result/DEV-TASK-139](../../../result/DEV-TASK-139/README.md)
 - Execution Links: [source branch](https://github.com/Idevance/dev-ai-om/tree/docs/dev-task-139-product-centric-frontend-ia) (working history retained); documentation is published directly to `main`; accidental PR #51 was closed unmerged per Owner authorization; [issue #50](https://github.com/Idevance/dev-ai-om/issues/50)
 
@@ -137,4 +137,5 @@
 - 2026-12-24: **Ready → In Review**——完成首轮前端/后端源码与协议只读核验，交付 Product-centric IA 设计候选 V0.1、DEV-REVIEW-139 请求和 result 索引；独立评审与其余开放决策仍待完成。Actor：控制会话。
 - 2026-12-24: Owner 明确确认 WorkPackage belongs to Product 且可跨 Project 组织 Tasks；发现 DEV-PLAN-002 V1.1 / DEV-TASK-075 为历史 Project-scoped 物理实现。建立 DEV-TASK-140 专项领域/持久化兼容设计；DEV-TASK-139 候选已更新为遵循该原则，未改实现/API/DDL。
 - 2026-12-24: Owner 会话方向输入登记于[设计候选 §13](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)——①用户不需在前端区分 Project，权限（直接或经 Product 关联）驱动全局聚合可见；②两大核心参与方式 = Goal-chat + 协助 Harness 处理 Task 中断。含义：Project 降级为筛选器/下钻；聚合读面（可见性枚举 + 跨 Project 介入队列）为唯一硬缺口，回复链零改造。候选保持 DRAFT；DEV-REVIEW-139 评审范围已纳入 §13 一致性检查。Actor：控制会话。
-- 2026-12-24: **独立评审完成（PASS WITH CONDITIONS），In Review 维持，评审完成待 Owner 确认**——独立评审报告（0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE）：候选领域语义、IV-ACCESS-001 表达、聚合缺口登记、§13 一致性与实现授权无泄漏均经独立源码核验成立；V0.2 修订条件：§11 DEV-TASK-140 状态引用更新（评审期间该任务已并发推进至「V0.6 评审 NEEDS REVISION / V0.7 待整改」）、§6 Goal-chat OwnerScope 后端能力分支栈 provenance 披露、§13.2/§13.3-3 Team 全域基线 V1.2「目标架构未实现」状态标注；另 DEV-REVIEW-139 与同日 PC 服务实现评审撞号，移交控制会话处置。§9 四项 Owner 决策维持开放。Actor：独立评审会话（commit `618ffbad`/`7ca2aac9`）。
+- 2026-12-24: **独立评审完成（PASS WITH CONDITIONS），In Review 维持，评审完成待 Owner 确认**——独立评审报告（0 BLOCKER / 0 MAJOR / 4 MINOR / 4 NOTE）：候选领域语义、IV-ACCESS-001 表达、聚合缺口登记、§13 一致性与实现授权无泄漏均经独立源码核验成立；V0.2 修订条件：§11 DEV-TASK-140 状态引用更新（评审期间该任务已并发推进至「V0.6 评审 NEEDS REVISION / V0.7 待整改」）、§6 Goal-chat OwnerScope 后端能力分支栈 provenance 披露、§13.2/§13.3-3 Team 全域基线 V1.2「目标架构未实现」状态标注；另评审 ID 与同日 PC 服务实现评审撞号，移交控制会话处置。§9 四项 Owner 决策维持开放。Actor：独立评审会话（commit `618ffbad`/`7ca2aac9`）。
+- 2026-12-24: **MINOR-4 撞号结案（控制会话）**——本线评审改号 **DEV-REVIEW-139 → DEV-REVIEW-144**（142/143 已占用或保留；DEV-TASK-136 PC 服务实现线保留 139）；请求/报告文件改名，任务文档、候选 §13、result 索引引用随迁；git 历史提交信息中的 DEV-REVIEW-139 字样按父任务区分（136=PC 服务实现；139=本线现 144）。Actor：控制会话。
