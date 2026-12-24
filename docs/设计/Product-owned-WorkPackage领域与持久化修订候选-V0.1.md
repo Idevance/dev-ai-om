@@ -72,7 +72,7 @@ A cross-Project WorkPackage does not imply unrestricted access to every Project 
 - explicit authority to inspect or operate on a Task in that Project;
 - evidence references whose source may have separate authorization.
 
-Do not silently assume one Project belongs to exactly one Product. If association cardinality is many-to-many, a Task may be associated with multiple Product WorkPackages only through explicit, validated relationships. If a Product–Project association is removed, the system must define whether existing WorkPackage/Task links are retained as historical facts, become blocked, or require a controlled re-home; never cascade-delete delivery history.
+**Existing accepted baseline: Product–Project is N:M.** One Project may serve multiple Products; independent Projects are also legal (P4-02 frozen design V1.0; migration 0038). Therefore a WorkPackage's Product cannot be inferred from its Project. A Task may also serve multiple Products through the separate `task_product` business-beneficiary relation. The target model must resolve whether a shared Task can have only one primary Product WorkPackage or needs an explicit shared-execution relation. If a Product–Project association is withdrawn, the system must define whether existing WorkPackage/Task links are retained as historical facts, become blocked, or require a controlled re-home; never cascade-delete delivery history.
 
 ## 6. Product Task semantics and `task_product`
 
@@ -140,8 +140,8 @@ The candidate must cite exact commits, paths, line ranges or migration names. Se
 ## 10. Open Owner decisions after technical audit
 
 The following must be returned to the Owner with concrete alternatives and consequences; do not guess:
-1. Can a Project be associated with more than one Product? If yes, are cross-Product Task relationships permitted, and under what explicit rules?
-2. What is the authoritative Product Task set: explicit `task_product`, WorkPackage primary Tasks, or a controlled combination?
+1. Product–Project N:M is already accepted and implemented. Given this, may a Task that serves multiple Products via `task_product` have a Primary WorkPackage in only one Product, or is an explicit shared-execution relationship required?
+2. What is the authoritative Product Task set: explicit `task_product`, WorkPackage primary Tasks, or a controlled combination? How do Product-specific Task acceptance and WorkPackage outcome evaluation coexist?
 3. Are Requirements Product-owned, Team-owned, or allowed to be shared across Products?
 4. Are Milestones Product-owned, Project-owned, or independently scoped? Can one Milestone accept contributions from multiple Projects?
 5. What is the policy for a Product–Project association being removed while active/completed WorkPackages still reference Tasks in that Project?
@@ -168,3 +168,17 @@ Audited `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
 **Interim conclusion:** the merged DEV-TASK-075 shape enforces Project-local WorkPackages and same-Project Tasks in schema and service/API code. Cross-Project membership requires a versioned domain/persistence/API/auth compatibility design, not a front-end-only change.
 
 This audit is partial. Product–Project association cardinality, `task_product`, Requirement/Milestone scope, migration 0069, tests and data backfill remain open; no final schema choice is made here.
+
+
+## 13. Additional exact-head Product relationship findings
+
+Audited `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
+
+- `migrations/0038_org_model_phase1.sql` blob `2c02b885dcaa2437b038c453e1dc238985e31837`: Product–Project link is an association table; no one-to-one restriction.
+- `migrations/0047_product_link_withdraw.sql` blob `0307fc96b553151bdeb91098cd2f03927f988121`: active Product–Project links are unique per pair and withdrawal is historical/soft.
+- Frozen `P4-02-product-project-relationship-design-v1.0.md` blob `9bedbccf06f3233af29df5eda5218d057de8d0f9`: accepted Product–Project cardinality is N:M; a Project may serve multiple Products.
+- `migrations/0044_run_start_gates.sql` blob `690683073a052c362ed4a1bc4e8d7c26d1e0cda6`: `delivery.task_product` is a separate Task→Product business-beneficiary association, with `scope` and withdrawal history.
+- `crates/pm-application/src/task_products.rs` blob `53fd8e692b68f4ad82268a93c37f976ce55e1eed`: service documentation explicitly says the relation means which Products a Task serves, distinct from technical Product dependency gates.
+- `apps/pm-api/src/task_products.rs` blob `31f8a5dba9ee795b29ed3c631ea685fe5cf38328`: Task Product links are Task-scoped API resources and access is first checked against the Task's Project.
+
+**New compatibility issue:** one Task may serve multiple Products, while the existing WorkPackage domain rule defaults to one Primary WorkPackage per Task. A Product-owned WorkPackage design must state whether a shared Task's Primary WorkPackage is unique across all Products or whether a separately typed shared execution link is needed. Product-specific Task acceptance and WorkPackage outcome evaluation are separate concepts and must not be conflated.
