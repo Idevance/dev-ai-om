@@ -184,7 +184,7 @@ Audited `Idevance/ai-pm@277ff0b1922eb575d683e40dbe50e9477ebc1f26`:
 **New compatibility issue:** one Task may serve multiple Products, while the existing WorkPackage domain rule defaults to one Primary WorkPackage per Task. A Product-owned WorkPackage design must state whether a shared Task's Primary WorkPackage is unique across all Products or whether a separately typed shared execution link is needed. Product-specific Task acceptance and WorkPackage outcome evaluation are separate concepts and must not be conflated.
 
 
-## 12. Approved-plan and document-adapter reconciliation (2026-12-24)
+## 13. Approved-plan and document-adapter reconciliation (2026-12-24)
 
 The existing approved and proposed design layers do not yet implement the Product-owned scope:
 
