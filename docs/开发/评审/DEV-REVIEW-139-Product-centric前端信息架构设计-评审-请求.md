@@ -6,7 +6,7 @@
 - Status: **Requested — reviewer not yet assigned**
 - Candidate: [Product-centric 前端信息架构设计候选 V0.1](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)
 - Candidate source branch: `docs/dev-task-139-product-centric-frontend-ia`
-- Review scope: design candidate and its cited frontend/backend source evidence; no implementation review is implied.
+- Review scope: design candidate and its cited frontend/backend source evidence; no implementation review is implied. Scope includes candidate §13 Owner direction input (2026-12-24; global permission-driven visibility + two primary participation modes Goal-chat / Harness-intervention response) — the reviewer must check candidate conclusions against it per §12, without treating §13 itself as an approved decision.
 
 ## 1. Review objective
 

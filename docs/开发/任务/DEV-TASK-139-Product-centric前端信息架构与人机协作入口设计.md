@@ -136,3 +136,4 @@
 - 2026-12-24: Owner「go」授权启动 Product-centric 前端方向的设计推进；创建任务与只读审计窗口。Ready · Authorized（design/documentation only）。Actor：控制会话。
 - 2026-12-24: **Ready → In Review**——完成首轮前端/后端源码与协议只读核验，交付 Product-centric IA 设计候选 V0.1、DEV-REVIEW-139 请求和 result 索引；独立评审与其余开放决策仍待完成。Actor：控制会话。
 - 2026-12-24: Owner 明确确认 WorkPackage belongs to Product 且可跨 Project 组织 Tasks；发现 DEV-PLAN-002 V1.1 / DEV-TASK-075 为历史 Project-scoped 物理实现。建立 DEV-TASK-140 专项领域/持久化兼容设计；DEV-TASK-139 候选已更新为遵循该原则，未改实现/API/DDL。
+- 2026-12-24: Owner 会话方向输入登记于[设计候选 §13](../../设计/Product-centric前端信息架构-设计候选-V0.1.md)——①用户不需在前端区分 Project，权限（直接或经 Product 关联）驱动全局聚合可见；②两大核心参与方式 = Goal-chat + 协助 Harness 处理 Task 中断。含义：Project 降级为筛选器/下钻；聚合读面（可见性枚举 + 跨 Project 介入队列）为唯一硬缺口，回复链零改造。候选保持 DRAFT；DEV-REVIEW-139 评审范围已纳入 §13 一致性检查。Actor：控制会话。
