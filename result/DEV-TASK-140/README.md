@@ -4,7 +4,7 @@
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
 - Status: **Design candidate V0.1 registered; independent review requested**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
-- Parent coordination: [DEV-TASK-139 / PR #51](https://github.com/Idevance/dev-ai-om/pull/51)
+- Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
 ## Artifacts
 
