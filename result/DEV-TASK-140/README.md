@@ -30,3 +30,13 @@
 - ai-pm HEAD check: `277ff0b1922eb575d683e40dbe50e9477ebc1f26` was the newest commit returned on 2026-12-24.
 - Test audit: application test blob `8806737c387afe9d7f96f758d5b82b081ba222c2` covers same-Project primary assignment/idempotency/conflict; API test blob `c646589f933101c81a30c3c3272c23a66c7b8df3` has a misleading `cross_project_work_package_is_404` name but asserts 200 for the WorkPackage GET. The REST handler's cross-Project Task rejection is explicit in source blob `d16cbfac4ac1c204dbcc9e11b6ac47bc40ebe638`, but the rejection branch lacks a direct test in the inspected tests.
 - Remaining: full 18-table FK/index inventory and tests/routes; final shared-Task policy; Requirement/Milestone reference scope; evidence authorization; Product Git document adapter; historical mapping and rollout. Independent review remains pending; no implementation authorization.
+
+
+## V0.2 candidate and complete inventory audit — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.2](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md). V0.1 retained as history.
+- Independent review request updated: [DEV-REVIEW-140](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md), now targets V0.2. Reviewer not assigned; no independent verdict yet.
+- Critical inventory reconciliation: migrations 0068/0070/0071 create 18 tables; migration 0072 creates 3 additional traceability tables. Actual current WorkPackage-related migration inventory is 21 tables. V0.2 requires all 21 in the successor physical blueprint.
+- Recommended 1.0 Alpha Primary Task direction: one globally unique Primary WorkPackage per delivery Task; `task_product` may still identify multiple beneficiary Products; no shared-execution relation. This is a recommendation for independent review, not an additional Owner decision.
+- Current Product–Project link history preserves soft withdrawal but does not establish full historical effective intervals. Current association cannot prove legacy WorkPackage ownership.
+- No ai-pm source, SQL/DDL/migration, backfill, API, Figma or runtime changes were made. Implementation remains unauthorized.
