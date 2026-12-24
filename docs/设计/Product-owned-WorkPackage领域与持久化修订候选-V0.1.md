@@ -1,0 +1,152 @@
+# Product-owned WorkPackage 领域与持久化修订候选 V0.1
+
+- Date: 2026-12-24
+- Status: **DRAFT — OWNER PRINCIPLE CONFIRMED; TECHNICAL DESIGN PENDING AUDIT / INDEPENDENT REVIEW**
+- Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
+- Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
+- Related Product-centric IA: [DEV-TASK-139 candidate](Product-centric前端信息架构-设计候选-V0.1.md)
+- This document does not authorize implementation, DDL, API changes, backfill, merge, release or deployment.
+
+## 1. Owner-confirmed domain principles
+
+On 2026-12-24, the Owner explicitly confirmed:
+
+1. **WorkPackage belongs to Product, not Project.**
+2. **One WorkPackage may include Tasks from multiple Projects.**
+3. **Task retains its own Project execution context.** Linking a Task to a WorkPackage does not move or re-parent that Task.
+4. WorkPackage is the durable Product-level outcome aggregate; Project is an execution/engineering context.
+
+Example: "change password" is one Product outcome. Frontend, User Service and Token Service may be separate Projects. Their respective Tasks are coordinated by one WorkPackage and collectively contribute to its outcome criteria and evidence.
+
+## 2. Conceptual target (not yet physical schema)
+
+```
+Product
+  └── WorkPackages
+        ├── outcome / scope / delivery owner / revisions
+        ├── outcome criteria / evidence / evaluation
+        ├── Requirement links
+        ├── WorkPackage decomposition (same Product)
+        ├── Milestone contribution links (scope to be decided)
+        └── Primary Tasks
+              ├── Task A — Project Frontend
+              ├── Task B — Project User Service
+              └── Task C — Project Token Service
+
+Project
+  └── Tasks (execution context remains Project-owned)
+```
+
+A Product may have many WorkPackages. A WorkPackage may have many Tasks across Projects. A delivery Task has one Primary WorkPackage by the existing domain direction; administrative and historical exceptions remain explicitly classified. The exact Product–Task read semantics and coexistence with `task_product` require audit.
+
+## 3. Existing approved baseline and shipped implementation (must not be rewritten retroactively)
+
+- DEV-DECISION-003 describes WorkPackage as a distinct Delivery aggregate, but its implementation-boundary recommendation currently says "project scope".
+- DEV-PLAN-002 V1.1 is an Owner-approved implementation design baseline whose WorkPackage tables and relation constraints are project-scoped.
+- DEV-PLAN-006 extends the physical model for evidence/evaluation and acceptance.
+- DEV-TASK-075 completed the initial implementation; ai-pm PR #68 was merged as `c878e013` according to the governance record.
+- The current source audit has already found `project_id` in WorkPackage tables, composite foreign keys, project-local code uniqueness, application service parameters, projection/evaluation/traceability operations and REST authorization/context helpers.
+
+These are historical facts about the existing baseline. The Owner's new Product ownership decision requires a versioned amendment and compatibility plan; it does not change the meaning of past commits or records.
+
+## 4. Relationship and integrity questions to close
+
+| Relationship | Target direction | Required analysis |
+|---|---|---|
+| Product → WorkPackage | Product owns WorkPackage | Product FK, tenant boundary, Product-local code uniqueness, lifecycle and authorization |
+| WorkPackage → Task | WorkPackage coordinates primary Tasks across Projects | Ensure every Task's Project is validly associated with the WorkPackage's Product; define behavior when association is removed |
+| Project → Task | Task retains Project execution context | No change to Task ownership/assignment semantics |
+| Product ↔ Project | Existing association | Determine cardinality (including one Project linked to multiple Products), effective dates and revocation semantics |
+| WorkPackage ↔ Requirement | Product-level realization | Confirm Requirement owner scope and cross-Product links; pin exact Requirement revision |
+| WorkPackage ↔ WorkPackage | Product-local decomposition DAG | Reject cross-Product edges, self-edge and cycles |
+| WorkPackage ↔ Milestone | Contribution to checkpoint | Determine Milestone owner scope; do not assume current Project-scoped Milestone can be shared across Projects |
+| Evidence → WorkPackage outcome | Evidence can originate from different Projects/services | Preserve provenance and source authorization; prevent cross-tenant or unauthorized content leakage |
+| WorkPackage → WorkObjectEntry | Optional registry projection | Registry remains non-authoritative and must not hold WorkPackage state |
+
+## 5. Product–Project association is a critical invariant
+
+A cross-Project WorkPackage does not imply unrestricted access to every Project in a Product. The design must distinguish:
+- Product membership and Product-owned WorkPackage access;
+- Task's execution Project;
+- a currently valid Product–Project association;
+- explicit authority to inspect or operate on a Task in that Project;
+- evidence references whose source may have separate authorization.
+
+Do not silently assume one Project belongs to exactly one Product. If association cardinality is many-to-many, a Task may be associated with multiple Product WorkPackages only through explicit, validated relationships. If a Product–Project association is removed, the system must define whether existing WorkPackage/Task links are retained as historical facts, become blocked, or require a controlled re-home; never cascade-delete delivery history.
+
+## 6. Product Task semantics and `task_product`
+
+Current Product Task reads are described as active explicit `task_product` links. This relation is not automatically equivalent to:
+- Product–Project association;
+- WorkPackage ownership;
+- WorkPackage–Task primary assignment.
+
+The audit must decide whether:
+1. `task_product` remains an explicit Product index/read projection;
+2. Product Task membership becomes derived from Product-owned WorkPackages plus explicitly classified Product-level administrative Tasks;
+3. a compatibility period supports both with consistency checks;
+4. legacy Product-linked Tasks without WorkPackage assignment remain visible without inventing a WorkPackage.
+
+No choice is frozen in V0.1. Product Execution must not silently broaden to every Task in every associated Project.
+
+## 7. Persistence and migration candidate constraints
+
+The technical design must compare alternatives rather than assume a simple column rename:
+
+- Product FK on the WorkPackage aggregate root;
+- Product scope on all authoritative WorkPackage child tables and typed relationship tables;
+- cross-Project Task references validated through Task.project_id + effective Product–Project association;
+- Product-local code uniqueness and revision identity;
+- Requirement/Milestone scope compatibility;
+- document Git path/key uniqueness and projection ownership;
+- evidence provenance and source access checks;
+- audit/outbox/event keys and replay semantics;
+- REST path and application service context changes;
+- legacy project-scoped API compatibility and client rollout.
+
+**No-guess backfill:** a WorkPackage's Product cannot be inferred from its Project if that Project can be associated with multiple Products. Even if a Project currently has one Product association, migration must record the evidence and define whether historical association is sufficient. Ambiguous records remain in a compatibility/legacy state until explicitly resolved; do not arbitrarily assign them.
+
+Preserve all existing WorkPackage IDs, revisions, criteria, evidence, evaluations, acceptance records, audit history and document provenance. Destructive down migrations are out of scope.
+
+## 8. Password-change acceptance scenario
+
+One Product-owned WorkPackage: "Secure password change end-to-end".
+
+| Project | Example Task | Evidence / outcome contribution |
+|---|---|---|
+| Frontend | Build password-change interaction and client-side validation | User can securely submit a change request; errors are handled |
+| User Service | Verify caller and update password credential | Credential update is committed and audited |
+| Token Service | Revoke or invalidate sessions/tokens after password change | Previously issued credentials are rejected under the defined revocation model |
+
+WorkPackage completion is derived from the required outcome criteria and evidence across all three Tasks. Completion is not inferred from all Tasks merely reaching a generic "done" status.
+
+Security note: a JWT is normally immutable after issuance. A service cannot rewrite a previously issued JWT's expiry claim in-place; early invalidation requires a server-enforced mechanism such as session/token versioning, revocation state, or short-lived access tokens plus refresh-token/session revocation. The exact security design belongs to the relevant implementation contract and is not frozen by this WorkPackage model.
+
+## 9. Required source audit
+
+Pin exact ai-pm HEAD and inspect:
+- migrations 0068–0072 and all WorkPackage-related constraints/indexes;
+- WorkPackage create/revise/evidence/evaluate/reopen/traceability application services;
+- all REST routes, path parameters, `wp_project_id` resolution, caller authorization and query predicates;
+- Task primary WorkPackage assignment and Task `project_id` constraints;
+- Product–Project association schema and write/read lifecycle;
+- `task_product` relation schema, Product Task endpoint and authorization;
+- Requirement and Milestone table scopes and relationship FKs;
+- Git document projection, WorkObjectEntry registration, audit/outbox/event references;
+- tests for cross-tenant, cross-project, authorization, association revocation, concurrency and idempotency.
+
+The candidate must cite exact commits, paths, line ranges or migration names. Search excerpts alone are not sufficient proof for final schema claims.
+
+## 10. Open Owner decisions after technical audit
+
+The following must be returned to the Owner with concrete alternatives and consequences; do not guess:
+1. Can a Project be associated with more than one Product? If yes, are cross-Product Task relationships permitted, and under what explicit rules?
+2. What is the authoritative Product Task set: explicit `task_product`, WorkPackage primary Tasks, or a controlled combination?
+3. Are Requirements Product-owned, Team-owned, or allowed to be shared across Products?
+4. Are Milestones Product-owned, Project-owned, or independently scoped? Can one Milestone accept contributions from multiple Projects?
+5. What is the policy for a Product–Project association being removed while active/completed WorkPackages still reference Tasks in that Project?
+6. Which legacy WorkPackages can be migrated automatically with sufficient evidence, and which require human confirmation?
+
+## 11. Non-goals and authorization
+
+No source code, SQL, DDL, migration, database writes/backfill, REST/MCP/wire contract, runtime, Figma, merge, release or deployment changes are authorized. A later implementation Task requires a separately accepted design and explicit Owner activation.
