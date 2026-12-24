@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-137`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Ready**（立项材料就绪——Owner 2026-12-24 批准设计 [DEV-TASK-131](DEV-TASK-131-ProjC-V1-服务领域与持久化设计.md)；执行派发须 Owner 开会话粘贴提示词）
+- Status: **In Review**（实现已交付 `2966af4` @ `feat/projc-service-task-137` + PROJC-CUT 草案 Draft 0.1.0 `8b6f1926`；双平台 92/92 全绿；待独立评审 + Owner 验收；未合并 main）
 - Authorization: **Authorized（实现，congition 仓内 + dev-ai-om 协议草案）**——依据 = ProjC V1 服务设计候选已批准（blob `e3f41c3d`）+ Owner 批准；CUT 消费实现有**硬前置**（见 §2.2 域 3）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
+- Execution Links: `feat/projc-service-task-137` @ `2966af4`（congition）；[result/DEV-TASK-137/](../../../../result/DEV-TASK-137/README.md)；[IVP-AI-PM-PROJC-CUT-001 Draft 0.1.0](../../../../protocol/IVP-AI-PM-PROJC-CUT-001.md)
 - Result Directory: `result/DEV-TASK-137/` — 执行归档时创建
 - Related: [ProjC V1 服务设计候选（已批准）](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)（blob `e3f41c3d`，Writer=选项 A/§17 裁定记录）· [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)（blob `91fae077`，§16.2 一仓多 Project/§16.1 文件操作契约/§16 V1 运行模型说明）· [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-1 DomainObject 唯一权威/D15-3/D15-4/D15-5）· [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)（D17-3/D17-10）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1——PROJC-CUT 形状判例）· congition crates/cognition-fs + pc-catalog（`42772cc`）· [DEV-TASK-136](DEV-TASK-136-PC-V1-服务实现-congition.md)（PC 侧姊妹实现）
 - Source baseline: congition main `42772cc`（无 ProjC 服务本体）；dev-ai-om main 开工时钉住；ProjC 锚仓库尚未创建（建仓 = Owner GitHub 动作，见 §8）
@@ -56,10 +56,10 @@
 
 ## 7. Acceptance criteria
 
-- [ ] 七域已批准定案逐项落地或显式偏差提案；Writer 全仓单写单实例可验证（无并发写入口）；
-- [ ] DomainObject golden 六规则 + 跨版本读取行为测试全过；D15-4 校验落地；
-- [ ] 发布协议 CAS 用例全过（Project head=版本序列；跨 Project 中间发布隔离）；
-- [ ] PROJC-CUT 草案交付并登记（CUT 代码实现 = Owner 批准该记录后的独立授权，本任务不实现）；
+- [x] 七域已批准定案逐项落地或显式偏差提案；Writer 全仓单写单实例可验证（无并发写入口）；
+- [x] DomainObject golden 六规则 + 跨版本读取行为测试全过；D15-4 校验落地；
+- [x] 发布协议 CAS 用例全过（Project head=版本序列；跨 Project 中间发布隔离）；
+- [x] PROJC-CUT 草案交付并登记（CUT 代码实现 = Owner 批准该记录后的独立授权，本任务不实现）；
 - [ ] 双平台全量测试绿 + CI 绿（记录 run 链接）；独立评审完成，BLOCKER/MAJOR 闭环并定向复核；
 - [ ] result/DEV-TASK-137/ 归档完整；任务/看板状态同步。
 
@@ -88,3 +88,10 @@
 ## 12. Completion / closure
 
 实现经独立评审闭环 + Owner 验收后标记 Completed；CUT 消费实现随 PROJC-CUT 批准另授权。
+
+## 9. 交付记录（2026-12-24，DEV-TASK-137 实现会话）
+
+- **代码**：`feat/projc-service-task-137` @ `2966af4`（基于 congition main `f4c0027`），新增 `crates/projc-service` 25 文件；七域实现与测试覆盖见 [result/DEV-TASK-137/README.md](../../../../result/DEV-TASK-137/README.md) §3；偏差/待裁见其 §5（DV-1…DV-8）。
+- **验证**：Windows `cargo test -p projc-service` **92/0**（85 单元 + 7 e2e + doc-test）；Linux 容器 `10.1.1.182:8000/builder/rust:1.100.1-slim-musl-v4`（uid 1000）**85 + 7 / 0**；双平台 fmt 通过 + clippy 零告警（Linux `-D warnings`）。CI：分支未 push，合并后产出（136 先例）。
+- **PROJC-CUT 草案**：`protocol/IVP-AI-PM-PROJC-CUT-001.md` Draft 0.1.0（blob `8b6f1926` @ `d62f2321`），`protocol/catalog/README.md` 已登记；七项绑定条件对照见草案 §16。**硬前置门保持关闭：Owner 批准前零 CUT 消费代码。**
+- **待办**：独立评审（全新代理）→ 定向复核 → Owner 验收 → 合并 squash + 回填 Completed；PROJC-CUT 评审与批准为独立线（批准后另立任务实现 CUT 消费）。
