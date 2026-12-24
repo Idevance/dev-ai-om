@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-131`
 - Goal: `DEV-GOAL-001`
 - Type: `ANALYSIS + DESIGN + DOCUMENTATION`
-- Status: **Ready**（Owner 2026-12-23 裁决立项：「按照你的推荐执行」；设计执行派发提示词已随本登记交付 Owner）
+- Status: **In Review**（设计候选 + 评审请求已交付 2026-12-24；待独立评审 + Owner 批准）
 - Authorization: **Authorized（设计/文档，dev-ai-om 内）** — Owner 于 2026-12-23 裁决包（[DEV-决策-019](../决策/DEV-决策-019-HCI-01前端线与立项裁决.md)）批准立项；实现仓由 Owner 确认 `D:\projects\congition`（Idevance/congition）
-- Last Updated: `2026-12-23`
+- Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
+- Execution Links: [设计候选](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)（blob `47c03fbc`）· [DEV-REVIEW-131 评审请求](../评审/DEV-REVIEW-131-ProjC-V1-服务设计候选-评审-请求-2026-12-24.md) · `result/DEV-TASK-131/`
 - Result Directory: `result/DEV-TASK-131/` — 评审归档时创建
 - Related Requirements / Work Items / Milestones / WorkPackages: [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md) §6.3/§16.2、[ProjC 数据模型与治理基线 V1](../../认知/PROJC-数据-模型-与-治理-基线-V1.md)（历史证据）、[ProjC 技术关系逻辑与读取契约 V0.1](../../认知/ProjC-技术关系逻辑与读取契约-V0.1.md)（DRAFT，DEV-REVIEW-082 评审中）、[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17-3/D17-10、[DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md) D15-1/D15-5、姊妹任务 [DEV-TASK-067](DEV-TASK-067-产品-认知-v1-服务-设计.md)（PC，已批准）/ [DEV-TASK-128](DEV-TASK-128-PC-CUT-线路集成契约设计.md)（CUT 契约，In Review）
 - Source baseline: `Idevance/dev-ai-om` main（开工时钉住）；`Idevance/congition` main `4cfb019dc68e16a24d22d857da4e26b599bd5d46`（pc-catalog + cognition-fs；无服务本体）
@@ -101,10 +101,15 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-23 | 控制会话 | 任务立项（Ready·Authorized 设计/文档）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | 设计执行会话（本任务执行者） | 必读清单 9 类实读并钉 blob（IV 基线 91fae077/历史基线 1a58e5bf/读取契约 aad3865c/决策-015 8122b405/决策-017 6e77d367/PC 候选 fbc9efd1/IVP 0.1.1 d3c1ea41/设计输入候选/服务读取契约候选）；congition 基线重钉 `42772cc`（较 4cfb019d 前进 2 提交，均 pc-catalog 内容模型登记，无服务本体——停止条件未触发） | 候选稿 §16 |
+| 2026-12-24 | 设计执行会话 | 交付①设计候选：[ProjC-V1-服务-设计-候选-2026-12-24.md](../../认知/ProjC-V1-服务-设计-候选-2026-12-24.md)（提交 `a543b56f`，blob `47c03fbc`）——七域定案/开放全覆盖 + §12 开放清单 O-1…O-14 + §13 与 PC 差异清单 D-1…D-10 | dev-ai-om main `a543b56f` |
+| 2026-12-24 | 设计执行会话 | 交付②评审请求：[DEV-REVIEW-131-…评审-请求-2026-12-24.md](../评审/DEV-REVIEW-131-ProjC-V1-服务设计候选-评审-请求-2026-12-24.md)（提交 `b825306f`）——评审目标 blob `47c03fbc`；A…G 七类评审问题 + 报告格式 10 项 | dev-ai-om main `b825306f` |
+| 2026-12-24 | 设计执行会话 | 交付③任务 §10/§11 回填 + 看板状态同步（Ready → In Review）+ result/DEV-TASK-131/README.md 骨架 | 本文件；状态-看板；result/DEV-TASK-131/ |
 
 ## 11. Status log
 
 - 2026-12-23: Created as **Ready / Authorized**（Owner 裁决立项；设计执行按提示词模式由 Owner 开会话或指派）。Actor：控制会话。
+- 2026-12-24: **In Review**——设计候选 + 评审请求交付完毕（三笔提交：`a543b56f` 候选稿 / `b825306f` 评审请求 / 本回填）；待独立代理执行 DEV-REVIEW-131（评审归独立代理，作者不自审），BLOCKER/MAJOR 闭环 + Owner 批准后转 Completed。Actor：设计执行会话。
 
 ## 12. Completion / closure
 
