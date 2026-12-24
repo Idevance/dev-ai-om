@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-135`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Ready（契约已修订——138 批准后解除暂停，Owner 2026-12-24「批准 138（按推荐）」）**——范围含 133 已批准设计 + 138 已批准设计修订（Harness 盘点/idevance MCP 注册检测/固定引导提示词 LLM 自装+setup_ticket cpk_ 自拉取+平台地址下发）；执行派发须 Owner 开会话粘贴提示词
+- Status: **In Review**（实现三仓交付 `63142c9`/`4808720`/`12c8d00` + TBD-S1/OPS-001 0.4.0 草案；DEV-REVIEW-142 评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR F-1…F-2 / 5 MINOR；TB-013 亲验成立、九域 9/9、测试复现全一致）；待修复轮 + 定向复核 + PR 创建 + 双平台真机实测 + Owner 验收）
 - Authorization: **Authorized（实现，sem / smark-window-runner / smark-linux-runner 三仓内）**——依据 = Owner 批准的设计候选（blob `b4879653`）+ [IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) **Approved 0.1.0**；生产启用单独授权（协议 §13 ⑥）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -90,6 +90,7 @@
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（Owner「go」批准设计+协议后立项；派发提示词交 Owner）。Actor：控制会话。
+- 2026-12-24: DEV-REVIEW-142 独立评审返回 **ACCEPT WITH CHANGES**（0 BLOCKER / 2 MAJOR / 5 MINOR）：F-1（MAJOR）download 相位失败被误标 hash_mismatch@download（协议闭集仅配 verify）——linux assert_reportable panic / window 异常致终态结果无法发送（滞留至 6h stale）；F-2（MAJOR）trae 通道不一致——discovery 报 cli_headless 而 PROVEN_CHANNELS 仅 opencode/codex，trae guidance 必失败；F-3…F-7 五项 MINOR（results 任意非终态接受/Arguments 拼接转义边界/死代码探测缝/有限采集空壳分支/根护栏短名归一等）。核对通过：**TB-013 亲验成立**（三仓 cpk_ 全量扫描逐行归类零泄漏、AES-256-GCM fail-closed、ticket 一次性/15min/绑定/兑换即吊销、8 场景锚+双端 journal 扫描断言亲跑通过）；测试复现全一致（sem 268/0 亲跑、linux 155/0 容器亲跑、window 安装/引导域 40/40、PR #44 三检查绿、fixtures 25 正/13 负字段级保真抽核全过）；九域 9/9；OPS-001 0.4.0 零实现红线亲证；DEV-REVIEW-133 残留 3 条 CLOSED。**验收前置**：修复轮+定向复核、双平台真机实测、window/linux PR 创建。修复轮代理已由控制会话按 2026-12-24 授权直接启动。报告 blob `c0b1ca52` @ `f7300fea`。Actor：独立评审代理；记录：控制会话。
 - 2026-12-24: **Ready → Paused**（Owner 暂停，未派发）：三项功能修订（Harness 盘点/idevance MCP 注册检测/引导提示词 LLM 自装+平台地址传递）超出已批准 133 设计范围——设计修订任务 DEV-TASK-138 立项；本任务待修订批准后修订契约再解除暂停。Actor：Owner；记录：控制会话。
 - 2026-12-24: **Paused → Ready（契约修订解除暂停）**——Owner「批准 138（按推荐）」（设计候选 r1 blob `1b5c282d` 批准 + INSTALL-001 升 Approved 0.2.0 + OC-138-1…5 确认 + 执行边界附记落地）；本契约吸收 138 设计（§2.2 增域 7/8/9；域 1 五端点+模板库+ticket 端点）与 F-2 有限采集边界成文、F-4 trae 矩阵修订。Actor：Owner；记录：控制会话。
 
