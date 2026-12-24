@@ -4,6 +4,8 @@
 
 ## 当前设计
 
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.2](Product-owned-WorkPackage领域与持久化修订候选-V0.2.md) — Draft，待 DEV-REVIEW-140 独立评审与 Owner 接受；明确 Product-owned WorkPackage、跨 Project Task provenance、单一 Primary WorkPackage 候选策略，以及 21 张现存表的兼容/迁移审计；不构成实现授权。
+
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
 - [AI 协作工作区交互基线 V1](AI-协作-工作区-交互-基线-V1.md) — 迁移 DR-C1…C8 交互决策，涵盖四栏布局、Context Panel、审批安全及绑定 Project 的 Conversation。
