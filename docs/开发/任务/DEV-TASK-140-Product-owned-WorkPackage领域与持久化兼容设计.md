@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.7 candidate delivered; targeted independent review pending; Owner acceptance pending**
+- Status: **In Progress — V0.8 reviewed NEEDS REVISION; V0.9 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -358,3 +358,17 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - O-02 receives a compatibility matrix, but C-1/C-4 and parity evidence remain open.
 - C-1…C-5 and evidence contract drift remain OPEN. V0.8 is DRAFT / NOT OWNER-ACCEPTED and awaits targeted independent review.
 - No ai-pm implementation, SQL/DDL/migration/backfill/API/test/Figma, merge, release or deployment changes were made or authorized.
+
+
+## 23. V0.8 targeted independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.8 independent review](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md).
+- Candidate: [Product-owned WorkPackage V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md), blob `5eef5682942a4a80b3e906d7072401e6c47891c6`.
+- ai-pm source HEAD freshly rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- M-01: V0.8's minimum persistence inventory is useful but omits concrete Task-referencing objects and consumers; C-1 remains OPEN.
+- M-02: route matrix has a GET/POST error for `delivery-refs`, and omits Task list and policy-override endpoints; C-1/C-2 remain OPEN.
+- m-01: candidate's authenticated actor rule is clear, but current application implementation still accepts and persists a caller-supplied `accepted_by` that may differ from the authenticated human actor.
+- O-01: accurately returned to Owner; reviewer does not choose Option A/B. O-02 compatibility matrix remains pending source parity and cutover evidence.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted.
+- Recommended next step: V0.9 documentation-only remediation to name/classify all Task-referencing persistence objects, correct/expand the route matrix, and preserve all implementation gaps as open gates. No ai-pm implementation or schema/API/test changes are authorized.
