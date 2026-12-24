@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.6 candidate delivered; targeted independent review pending**
+- Status: **In Progress — V0.6 reviewed NEEDS REVISION; V0.7 remediation required**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -316,3 +316,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - ai-pm source baseline rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`. Exact newly rechecked source pins are recorded in V0.6 §13.
 - C-1…C-5 and evidence contract drift remain open. V0.6 is DRAFT / NOT OWNER-ACCEPTED.
 - Targeted independent review requested. No ai-pm implementation/schema/API/test/Figma changes were made; implementation remains unauthorized.
+
+
+## 21. V0.6 independent review completed — 2026-12-24
+
+- [V0.6 independent review report](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.6.md): **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 3 Observation).
+- M-01: unbound Task lifecycle is still incomplete at persistence level. Existing Task Revision, Task Product beneficiary and Product Acceptance tables require Project provenance; V0.6 does not specify their owner-scoped target schema/constraints.
+- M-02: existing Task API/auth entry points (detail, revisions, schedule, update, Product links and Product Acceptance) remain Project-bound; route-by-route Owner scope conversion is missing.
+- m-01: formal acceptance application boundary should derive/verify accepted_by from authenticated actor.
+- V0.6 preserves human Product Member-only formal acceptance and materially improves the Product participant/lock protocol. C-1…C-5 and evidence contract drift remain open.
+- V0.6 is not Owner-accepted. Next candidate: V0.7 documentation remediation. Implementation remains unauthorized; no ai-pm source/schema/API/test changes were made.
