@@ -3,13 +3,13 @@
 - Task ID: `DEV-TASK-136`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **Ready**（立项材料就绪——设计/契约/地基全齐；执行派发须 Owner 开会话粘贴提示词）
+- Status: **In Review**（实现已交付 2026-12-24：congition main `2d95448`，双平台全测 + CI 绿；待独立评审 + Owner 验收）
 - Authorization: **Authorized（实现，congition 仓内）**——依据 = PC V1 服务设计候选已批准（[DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md) D17 全包）+ [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md) **Approved 0.1.1**（Owner 批准）+ pc-catalog 已交付（DEV-TASK-127 Completed）+ platform 锚仓库已建（DEV-TASK-129 Completed）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
-- Execution Links: None — 尚未派发
-- Result Directory: `result/DEV-TASK-136/` — 执行归档时创建
-- Related: [PC V1 服务设计候选（已批准）](../../认知/PC-V1-服务-设计-候选-2026-12-17.md)（blob `fbc9efd1`）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1，blob `d3c1ea41`）· [CUT Protocol Baseline V1](../../../protocol/CUT-PROTOCOL-BASELINE-V1.md)· [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)（blob `91fae077`）· [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-1/2/3/4）· [DEV-决策-018](../决策/DEV-决策-018-PC-共享能力目录设计输入裁决.md)（P-1…P-13 冻结）· congition crates/cognition-fs + pc-catalog（`42772cc`）
+- Execution Links: congition main `2d95448`（squash 自 `feat/pc-service-task-136`：`737ff8c` + `a70b00f`）+ 小修 `f4c0027`；CI [run 51534420824](https://github.com/Idevance/congition/actions/runs/51534420824) success
+- Result Directory: [result/DEV-TASK-136/](../../../result/DEV-TASK-136/README.md)（源 SHA/验证证据/C-1…C-25 覆盖表/偏差 DV-1…DV-8）
+- Related: [PC V1 服务设计候选（已批准）](../../认知/PC-V1-服务-设计-候选-2026-12-17.md)（blob `fbc9efd1`）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1，blob `d3c1ea41`）· [CUT Protocol Baseline V1](../../../protocol/CUT-PROTOCOL-BASELINE-V1.md)· [IV-COG-REWRITE-001](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)（blob `91fae077`）· [DEV-决策-015](../决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-1/2/3/4）· [DEV-决策-017](../决策/DEV-决策-017-PC-V1-设计冻结裁决包-与锚点拓扑修订.md)（P-1…P-13 冻结；原文误引 018，2026-12-24 按证据修正）· congition crates/cognition-fs + pc-catalog（`42772cc`）
 - Source baseline: congition main `42772cc`（cognition-fs + pc-catalog；无服务本体）；platform 锚仓库 `D:\idevance\pc-platform` main `5c623372`；dev-ai-om main 开工时钉住
 
 ## 1. Objective
@@ -54,9 +54,9 @@
 
 ## 7. Acceptance criteria
 
-- [ ] 设计候选已批准定案逐项落地或显式偏差提案（不静默偏离）；
-- [ ] C-1…C-25 一致性清单全过；TB-016 服务面 + D15-4 校验落地；
-- [ ] 双平台全量测试绿 + CI 绿（记录 run 链接）；
+- [x] 设计候选已批准定案逐项落地或显式偏差提案（不静默偏离）——偏差 DV-1…DV-8 见归档 §4；
+- [x] C-1…C-25 一致性清单全过；TB-016 服务面 + D15-4 校验落地；
+- [x] 双平台全量测试绿 + CI 绿（记录 run 链接）——Windows workspace 380 通过；Linux 容器 pc-service 92 通过；CI run `51534420824`；
 - [ ] 独立评审完成，BLOCKER/MAJOR 闭环并定向复核；
 - [ ] result/DEV-TASK-136/ 归档完整；任务/看板状态同步。
 
@@ -77,10 +77,12 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-24 | 控制会话 | 任务立项（Ready；前置全齐）；登记索引/看板；派发提示词交 Owner | 本文件；dev-ai-om 提交 |
+| 2026-12-24 | 实现代理 | 实现交付：Ready → **In Review**（congition main `2d95448` squash 合并 + `f4c0027`；C-1…C-25 全过；Windows workspace 380 / Linux 容器 92 / CI 1.94.0 绿）；归档与偏差 DV-1…DV-8 | [result/DEV-TASK-136](../../../result/DEV-TASK-136/README.md)；CI run `51534420824` |
 
 ## 11. Status log
 
 - 2026-12-24: Created as **Ready**（前置：PC 设计已批准 + CUT 0.1.1 Approved + pc-catalog + platform 仓库全齐；派发提示词交 Owner）。Actor：控制会话。
+- 2026-12-24: **Ready → In Review**。实现合并 congition main（`2d95448` + `f4c0027`），C-1…C-25 契约测试全过，双平台与 CI（MSRV 1.94.0）绿；偏差与待裁项 DV-1…DV-8 已归档（AMP-1 接缝、P-9 文件存储待追认、传递依赖 +3、AI-PM 对端为测试替身等）。未完成：独立评审、Owner 验收。Actor：实现代理。
 
 ## 12. Completion / closure
 
