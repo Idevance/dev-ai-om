@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.5](Product-owned-WorkPackage领域与持久化修订候选-V0.5.md) — **DRAFT / TARGETED INDEPENDENT REVIEW REQUIRED**；定义 Task Owner Product 与显式 beneficiary 的有效 Product 集合，统一 Run Gate / Task Product Acceptance；补充 unbound Product-native Task 验收与完成、22 个 WP 相关对象的 Product-root target mapping、API/授权路由、Alpha 同执行 Project 依赖限制，以及 Task code/audit/activity/registry 兼容矩阵。V0.4 定向独立评审结论 **NEEDS REVISION** 仅适用于 V0.4（0 Critical / 5 Major / 4 Minor / 3 Observation；[报告 V0.3](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.3.md)）；V0.5 尚待独立评审与 Owner Acceptance。C-1…C-5 与 evidence 契约漂移仍开放；未授权实现。历史候选 V0.1–V0.4 保留。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.5](Product-owned-WorkPackage领域与持久化修订候选-V0.5.md) — **DRAFT / NEEDS REVISION**；定义 Task Owner Product 与显式 beneficiary 的有效 Product 集合，统一 Run Gate / Task Product Acceptance；补充 unbound Product-native Task 验收与完成、22 个 WP 影响对象映射、API/授权路由、Alpha 同执行 Project 依赖限制及 Task code/audit/activity/registry 兼容矩阵。V0.5 定向独立评审结论 **NEEDS REVISION**（0 Critical / 4 Major / 2 Minor / 3 Observation；[报告 V0.4](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.4.md)）。主要问题：无 Project Task 仍受 Project-scoped 状态迁移/审计约束；未明确保留人类 Product Member-only 正式验收；有效 Product 集合的事务/锁协议不足；Task 基础表 owner/execution schema 不完整。C-1…C-5 与 evidence 契约漂移仍开放；Owner Acceptance / 实现均未授权。历史候选 V0.1–V0.4 保留。
 
 - [仓库 / 任务工作区生命周期设计 V1](仓库-任务-工作区-生命周期-设计-V1.md) — 定义 Workspace、Worktree、Run Attempt 的隔离、交接及清理责任归属。
 - [运行器清理授权协议设计 V1.3.1](运行器-清理-授权-PROTOCOL-设计-V1.3.1.md) — 对受限清理授权所作的修订。
