@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.6](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.6.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.7](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.7.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.6 independent review completed — NEEDS REVISION; V0.7 remediation required**
+- Status: **V0.7 independent review completed — NEEDS REVISION; V0.8 remediation required**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -258,3 +258,14 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Explicit V0.6 finding disposition and C-1…C-5/evidence-drift status.
 - State whether V0.7 is technically coherent for Owner Acceptance; do not treat review PASS as Owner Acceptance.
 - No implementation repository writes, SQL/DDL/migration/backfill/API/test changes, merge, release or deployment.
+
+
+## 12. V0.7 independent review result — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.7 independent review](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.7.md).
+- Candidate: [Product-owned WorkPackage V0.7](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.7.md), current blob `7599d5012116e3572de921ee1e1cf8a21ef55440`.
+- ai-pm source baseline freshly rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- V0.6 M-01 and M-02 remain OPEN; application acceptance actor identity m-01 remains OPEN. V0.7 review found unconfirmed Task-revision freshness policy and Product-native legacy cutover semantics requiring explicit disposition.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.7 is not eligible for Owner Acceptance.
+- Next step: V0.8 documentation remediation only. No ai-pm implementation, schema, migration, API, tests, merge, release or deployment were authorized.
