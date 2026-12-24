@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.8 targeted independent review requested — pending**
+- Status: **V0.8 targeted independent review completed — NEEDS REVISION**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -286,3 +286,17 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
   7. Keep C-1…C-5 and evidence contract drift OPEN unless exact independent evidence proves closure.
 - Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; finding severity counts; exact HEAD and candidate blob; physical table and route inventory; disposition of V0.7 findings; explicit Owner decision dependency.
 - Read-only review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
+
+
+## 14. V0.8 targeted independent review completed — 2026-12-24
+
+- Report: [DEV-REVIEW-140 V0.8 independent review](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md).
+- Candidate: V0.8 blob `5eef5682942a4a80b3e906d7072401e6c47891c6`; documentation delivery commit `32ab3604a885c80fadd1283adc18b8d7d8532a73`.
+- ai-pm source baseline freshly rechecked: `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- Verdict: **NEEDS REVISION** (0 Critical / 2 Major / 1 Minor / 2 Observation).
+- M-01: V0.8 names a minimum Task persistence inventory but omits concrete Task-referencing objects including `delivery.continuation`, `delivery.interaction_response`, `delivery.task_checkpoint`, `delivery.task_interaction`, `delivery.worker_command`, `governance.review_approval`, `delivery.blocker.blocked_task_id`, and other named execution/reference records. C-1 remains OPEN.
+- M-02: V0.8 route matrix incorrectly records delivery-refs as GET; source registers POST. Task list and policy-override routes are also missing from the matrix. C-1/C-2 remain OPEN.
+- m-01: authenticated-human actor persistence rule is clear in the candidate, but current application function still checks membership against `accepted_by.unwrap_or(actor.principal_id)` and persists the caller-supplied optional value.
+- O-01 is correctly left for Owner decision; the review does not choose Option A or B. O-02 compatibility matrix remains unproven by row-level parity/cutover evidence.
+- C-1…C-5 and evidence contract drift remain OPEN. V0.8 is not Owner-accepted. Recommended next step: V0.9 documentation-only remediation; no implementation authorization.
+- No ai-pm source, schema, API, test, migration, PR, merge, release or deployment changes were made.
