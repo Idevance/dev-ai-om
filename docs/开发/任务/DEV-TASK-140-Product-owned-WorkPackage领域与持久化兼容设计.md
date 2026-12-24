@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.6 reviewed NEEDS REVISION; V0.7 remediation required**
+- Status: **In Progress — V0.7 candidate delivered; targeted independent review pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -326,3 +326,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - m-01: formal acceptance application boundary should derive/verify accepted_by from authenticated actor.
 - V0.6 preserves human Product Member-only formal acceptance and materially improves the Product participant/lock protocol. C-1…C-5 and evidence contract drift remain open.
 - V0.6 is not Owner-accepted. Next candidate: V0.7 documentation remediation. Implementation remains unauthorized; no ai-pm source/schema/API/test changes were made.
+
+
+## V0.7 remediation candidate — 2026-12-24
+
+- Current candidate: [Product-owned WorkPackage V0.7](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.7.md), committed to dev-ai-om/main at `f1285b03a2d18b67df931d059b838a5cc41495f2`.
+- V0.7 addresses V0.6 review M-01 with a logical child-record contract for `task_revision`, Task criteria/revisions, `task_product`, `task_product_acceptance`, revision pointers, evidence references and execution-only Run/claim records. It defines tenant-safe logical keys, nullable Project provenance, actor identity derivation and binding/history rules without fabricating Project IDs.
+- V0.7 addresses V0.6 review M-02 with an existing Task route-family migration matrix covering Task detail, revisions/criteria, schedule, manual completion, PATCH, transition command, Product beneficiary/acceptance, dependencies, Run/dispatch/scheduler, TaskPlan/repository/baseline, traceability and WorkPackage membership. It also requires REST/MCP/intake/internal path parity and Owner-first authorization.
+- V0.6 remains historically NEEDS REVISION; that verdict is not transferred to V0.7. V0.7 is DRAFT and awaits a fresh targeted independent review.
+- C-1…C-5 and evidence contract drift remain OPEN. The full physical table/route/consumer census, authorization negative tests, global lock census and expand/contract plan remain required.
+- No ai-pm source, SQL/DDL/migration/backfill/API/test/Figma changes were made. No implementation authorization or Owner Acceptance is implied.
