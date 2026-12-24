@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.8](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.8.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.7 independent review completed — NEEDS REVISION; V0.8 remediation required**
+- Status: **V0.8 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
