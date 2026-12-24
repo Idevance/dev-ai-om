@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-116`
 - Type: **IMPLEMENTATION + TEST + REVIEW + EVIDENCE**（前端）
-- Status: **Draft — V1.0 候选修订二 · 修订完成 + 定向复核通过（2026-12-24 归档，F-116-R1…R8 全 CLOSED 无新问题，见 §11/[DEV-REVIEW-116 复核结果](../评审/DEV-REVIEW-116-前端实现契约-独立-复核-结果-2026-12-23.md) §6）· 待 Owner 审批实施派发（契约存在不等于实施授权）**
+- Status: **Draft — V1.0 候选修订二 · 修订完成 + 定向复核通过 + R1 差距审计已交付（2026-12-24：HCI-01…24 = PASS 7/GAP 15/NA 2；R1-116-01…20；PR #12 建议沿用，待 Owner 确认）** · R2 整改范围与分支策略待 Owner 确认后派发（契约存在不等于实施授权）
 - Authorization: **未授权实施**。本任务契约经 Owner 指示制定（2026-12-21「goal-chat 前端也需要制定了」），并按 Owner 复审意见修订为 V1.0 候选（同日，处置记录见 §11）；契约存在不等于实施授权。实施派发、分支写入、PR 创建与合并均须 Owner 明确批准。
 - Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + vue-router 5 + Pinia 3 + vue-i18n 11 + reka-ui；vitest + happy-dom；Playwright；`@digua/http` 统一客户端，`sessionFetch` 401→refresh→replay；质量门 vue-tsc / eslint --max-warnings 0 / prettier / check:i18n / check:prism-tokens）
 - Backend dependency: ai-pm Goal-chat 后端 S1–S5：[PR #81](https://github.com/Idevance/ai-pm/pull/81)（**Open，未合并**；分支 `feat/goal-chat-alpha-s1-foundation` @ `37fbe0f0`，base `master`，2026-12-21 REST 实测；同日 CI 11/11 绿——CI 绿不等于合并或验收）；**补测 PR #82**（Open @ `8c22f543`，base=#81 head；R3 前与 PR #81 一并核实状态）；**OD-02 裁决（DEV-决策-019 D19-2，2026-12-23）**：`GET /goal-chats/{id}/executions/{eid}` 查询路由在 116 R3 联调前由后端任务补齐（路由面登记 IVP-AI-PM-HTTP-001 随迁）；此前前端保持中性「等待回复」兜底（已实现）；产品语义以 DEV-TASK-115 交付包为准；**Domain Context 边界**：Workspace Domain Context（正式领域对象列表/详情/刷新比较、工作认知完整内容）后端数据来自 DEV-TASK-119（ai-pm PR #83，栈式依赖 PR #81，Open 未合并）/DEV-TASK-122（KB/PC/ProjC V1 服务读取契约，Draft）线，不在 PR #81 `/v1/pm/goal-chats*` 内；派发与 R3 前须再次刷新 PR #81/#82、PR #83 及同仓 ai-pm-frontend 在途线（PR #12/#13）实际状态，不得以本文记录值当作届时状态
