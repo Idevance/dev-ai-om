@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.9 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **V0.9 independently reviewed NEEDS REVISION; V0.10 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -188,3 +188,12 @@
 - O-01 remains an Owner decision; no Option A/B chosen. C-1…C-5 and evidence-contract drift remain OPEN.
 - [V0.9 independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
 - No ai-pm implementation changes, PR, merge, release or deployment.
+
+
+## V0.9 independent review result — 2026-12-24
+
+- [DEV-REVIEW-140 V0.9 report](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md): **NEEDS REVISION** (0 Critical / 1 Major / 1 Minor / 2 Observation).
+- Major M-01 remains: physical inventory omits `delivery.task_repository`; known `acceptance_criterion_verdict` schema is incorrectly called unknown; `review_finding` indirect Task-dependent record is omitted.
+- V0.8 M-02 targeted corrections verified; full route/caller census remains OPEN.
+- O-01 unresolved; O-02 and C-1…C-5/evidence-contract drift remain OPEN.
+- Next step is V0.10 documentation-only remediation. No ai-pm implementation changes or implementation authorization.
