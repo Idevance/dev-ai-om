@@ -7,7 +7,7 @@
 - Implementation repo: `Idevance/ai-pm-frontend`（Vue 3.5 + TS strict + reka-ui + prism tokens 门禁；vitest + happy-dom；质量门 eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens）
 - Related tasks: [DEV-TASK-116 — 前端实现](DEV-TASK-116-HCI-01-Goal-chat-1.0-Alpha-前端实现.md)（**相互独立**；MVP 不以 PR #12 为基线，Workspace 正式集成待 MVP 产品验收后另定）；[DEV-TASK-117 — Figma UI 设计](DEV-TASK-117-HCI-01-Goal-chat-1.0-Alpha-Figma-UI设计.md)（视觉细节可对齐 Figma 产出，但本任务视觉语义以 §4 状态映射为准）
 - Governance repository: `Idevance/dev-ai-om`
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-25
 
 ## 1. Objective
 
@@ -69,7 +69,7 @@
 - [x] D2 独立分支 + Draft PR：View Model 契约实现与 D1 文档一致；SVG 渲染器 + Vue 组件 + demo 示例可运行。**已交付分支** `3aaa919` 并推送；PR #13 已由 Owner 建立（Draft）。2026-12-23 代码层最终验收 **ACCEPT** @ `3f87415`（见执行日志与 `result/DEV-TASK-118/` 报告）。
 - [x] Owner 8 条验收测试逐条映射到测试用例并全绿（第 8 条 Three.js 等价性为设计期契约要求，实际验证随未来 Three.js 适配器任务执行——已作为显式延后登记）：1–7 映射测试全绿，8 显式延后。
 - [x] 五项质量门全绿（eslint --max-warnings 0 / vue-tsc / prettier / check:i18n / check:prism-tokens / vitest 全量 1676/1676；prettier 全仓告警为 Windows CRLF 检出存量噪音，与本次改动无关，分支文件单项 `prettier --check` 通过）。
-- [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。（2026-12-23 状态：代码层验收已通过 @ `3f87415`；PR #13 仍 Draft/未合并，合并与产品验收仍为 Owner 门禁。）
+- [ ] PR 合并、产品验收单独立 Owner 门禁；扩大实现范围（Three.js 实现、Workspace 集成、激活后端）待产品验收后另行授权。（2026-12-25 更新：PR #13 已按 Owner「先合并，一次性验收」指令完成 squash 合并入 main @ `91fc2dd`，见执行日志；**产品验收仍待 Owner**，扩大实现范围授权状态不变。）
 
 ## 8. Execution log
 
@@ -81,3 +81,10 @@
 - 2026-12-23（代码层最终验收归档）：产品负责人经 ChatGPT 独立最终验收裁定 **ACCEPT —— 代码与设计实现验收通过**，验收 HEAD `3f87415c4b9a4b509778507842c9191bde64750a`。归档核验：GitHub PR #13 OPEN/Draft/未合并，HEAD 与验收 SHA 一致（REST API 核验于 2026-12-23）；未合并、未转 Ready、未清理分支；已验收业务代码零修改。最终验收报告与下一阶段分析：`result/DEV-TASK-118/DEV-TASK-120-FINAL-ACCEPTANCE-AND-NEXT-STAGE.md`（文件名沿用派发名；索引见同目录 README）。
 - 2026-12-23（非阻断遗留两项登记，不建 R3、不在本任务内修复）：①`locales/{zh-CN,en}/domainViz.yaml` 的 `notices.activateOpFailed`/`deactivateOpFailed` 文案声称「已重新读取权威激活记录」，但恢复查询本身可能再次失败、文案可能不实——后续按 Owner 建议文案修改（见报告 §3）；②D1 设计文档对 availability 的历史定义存在残留，以当前代码语义为准（`AvailabilityState = available | unavailable`；activation 通道不完整时 `activation = unknown`；激活通道完整性不影响对象 availability），文档清理属 Owner 授权的独立文档勘误，不在本任务内修改设计文档。
 - 2026-12-23（编号冲突披露，待 Owner 裁定规范映射）：提交 `7541cd0`…`3f87415` 携带的 "DEV-TASK-120" 提交标签与本仓库登记册 [DEV-TASK-120](DEV-TASK-120-Cognition-Explorer-只读读取契约设计.md)（Cognition Explorer 只读读取契约**设计**任务，独立 In Progress）冲突。PR #13 及其全部修复轮的登记归属是本任务（DEV-TASK-118）；本次归档按登记归属落入 DEV-TASK-118，未触碰登记册 DEV-TASK-120 文档及其 `result/DEV-TASK-120/` 目录。
+- 2026-12-25（PR #13 squash 合并入 main——Owner「先合并，一次性验收」指令执行序列）：授权来源为 Owner 合并执行指令（2026-12-25）；合并会话在 ai-pm-frontend 亲跑全序列，事实登记如下。
+  - **侦察**：origin/main `b0957268`；分支 tip `3f87415` 与代码层 ACCEPT SHA 一致；merge-base `d3ae5f0`（2026-12-21）；分支无 IA 阶段 1/2 提交（预期）；分支 vs main 变更文件交叠仅 `src/router/index.ts`（符合已知）。
+  - **Rebase**：`3f87415` rebase 至 `origin/main@b0957268`，**7/7 提交零冲突自动合并**（router 双侧改动文本区不交叠）；事后核验双方语义共存——main 侧 `/goal-chat/:goalChatId` 参数路由、`/admin/sem-ops/runners/:runnerId` 等与分支侧 `/goal-chat/domain-object-viz-demo` 静态路由同文件并存，无 Goal-chat/IA 语义分歧。rebase 后分支 tip `96706f1`。
+  - **合并序列内修复 `d6c3533`（分支文件内，行为变化披露）**：rebase 后首次 `pnpm build` 被 build/release-guard mock 门禁拦截——`DomainObjectVizDemoView` chunk 静态包含 `src/lib/domain-object-viz/fixtures.ts`，命中「发布产物禁止 fixtures/demo 模块」闸（该 gate 在旧基线 `d3ae5f0` 与新 main 同字节存在，即分支原样在旧基线同样过不了发布构建）。修复为 demo 路由注册加 `import.meta.env.DEV` 内联门（同 `fsrRoutesReady` Review-Fix-6 已验证静态折叠形态）：**发布构建下 `/goal-chat/domain-object-viz-demo` 路由不存在（页面为纯 fixture 演示页，按 2026-11-08 发布前端禁止 mock 数据裁决不放行发布产物）；dev server 与单测（vitest DEV=true）行为不变**；已验收组件/测试代码零修改，产物经 grep 校验不含任何 domain-object-viz 模块。
+  - **门槛（rebase 后亲跑）**：pnpm install PASS；eslint 分支 13 个代码文件 0 error/0 warning，全量 `lint:eslint` 唯一红为 `src/styles/tokens.test.ts:248` 一处 prettier 格式违规——经三处字节比对（origin/main `b0957268`/分支 tip/工作区一致）确证为 **main 既有债务（#17 token V3 引入，非本分支或 rebase 引入）**，超出「只动本分支文件」授权边界，经合并执行会话 Owner 授权以独立 style 提交 `ef3e65a` 前置修复（3+/3- 纯格式，tokens 测试 13/13）；vue-tsc 0 错误；vitest 全量 **263 文件/1850 用例全绿**；build PASS；check:i18n 55 命名空间/6707 key 对齐、无新增硬编码。
+  - **Squash 合并**：`git merge --squash` 干净（14 新文件 + router 修改，与分支变更集一致）；单提交 `91fc2dd`「feat: Domain Object 可视化 SVG MVP（DEV-TASK-118，Owner 终验收 ACCEPT @ 3f87415；一次性验收序列）」推送成功（`ef3e65a..91fc2dd`）。**合并后 main @ `91fc2dd` 六项门槛复跑全绿**（eslint 全量 --no-cache / vue-tsc 0 错误 / vitest 263/1850 / build / check:i18n）。
+  - **PR #13 状态注记**：本地 squash 合并已完成（main `91fc2dd`）；GitHub 侧 PR #13 关闭/转由后续处理属 Owner 权限，本会话未操作；rebase 后的分支本地 tip（`d6c3533`）未推送 origin，远端分支仍停在 `3f87415`，分支清理未执行。2026-12-23 登记的两项非阻断遗留（i18n 文案①②）未触碰，仍待后续处理。
