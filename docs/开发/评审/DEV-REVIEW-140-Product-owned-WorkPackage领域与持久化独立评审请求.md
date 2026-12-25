@@ -331,7 +331,7 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 
 ## 17. V0.10 targeted independent review request — 2026-12-25
 
-- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `f6c5e62046c4478a4ab8f4662373ab65dc813d2a`.
+- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `606ff453ac9f92a549e8bf4d1b6ae85a2df6124f`.
 - Remediation input: V0.9 report NEEDS REVISION (0 Critical / 1 Major / 1 Minor / 2 Observation).
 - Fresh source baseline used for this remediation: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
 - Review scope:
