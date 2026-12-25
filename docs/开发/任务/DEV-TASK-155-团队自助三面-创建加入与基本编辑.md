@@ -1,0 +1,29 @@
+# DEV-TASK-155 — 团队自助三面：创建团队 / 申请加入 / 团队基本编辑（前端）
+
+- Status: **Authorized · Activated（Owner 2026-12-25「用户创建团队，或者用户申请加入团队，用户对自己的团队基本编辑。前端好像都没有，我认为是要添加的」）**
+- Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`；后端零改动——Phase A 审计已证后端双路径面齐备）
+- Execution Links: 控制会话派发（2026-12-25）；依赖事实 = [DEV-TASK-152 Phase A 审计](DEV-TASK-152-团队业务渠道打通-申请与自建双路径.md)（端点/守卫/身份流）+ Phase B 已合并件（`4796713`：B1 锚修正/B3 邀请管理卡/D2 noTeam 入口）
+- 相关：[DEV-决策-025](../决策/DEV-决策-025-全局项目列表过滤与产品列表口径-2026-12-25.md)；认领制语义（一租户一团，409 `team_already_exists`）
+
+## 1. Objective
+
+团队自助三面在 UI 完整可达可用：
+1. **创建团队**：真实入口 + 完整表单（name 必填 / slug / description）+ 诚实结果态（409 `team_already_exists` → 「本工作空间已有团队，转加入」引导；201 → 进入团队上下文）。
+2. **申请加入（受邀者接受面）**：用户侧粘贴邀请链接/token → **preview**（团队名/邀请人/角色/有效期，`GET /v1/pm/invitations|invitation-links/preview`）→ **accept**（`POST /v1/pm/invitations|invitation-links/accept`）→ 已是成员幂等提示 / 成功进入团队上下文；`/join?token=` 与 `/join`（手动粘贴）双入口；TeamSwitcher/设置页可达。
+3. **团队基本编辑**：Owner 对本队档案编辑（name/description；slug 服务端同步）——`PATCH /v1/pm/teams/{id}`，落 `SettingsTeamGeneralView`（或其团队档案区），非 Owner 只读展示。
+
+## 2. Scope 要点
+
+- 建队表单与 onboarding 流的复用/整理（`/onboarding/create` 保留为引导流；新增/强化入口：TeamSwitcher「创建团队」、设置域空态）。
+- 受邀者接受面为**新建**（现无页面）；email 邀请与链接两源统一到 token 语义（后端两 accept 端点）；`already_member` 幂等态、`invitation_tenant_mismatch`/REVOKED/EXPIRED/EXHAUSTED 错误态诚实呈现（引导找邀请人，不伪装）。
+- 编辑面：Owner-only（后端 `is_admin` 守卫）写、成员只读；slug 编辑项按后端行为（slug 同步 tenant 档案）如实呈现或收进高级项。
+- B2 边界：受邀者**必须已有同租户账号**（lmms 供给，Owner 裁决线）——接受面在有账号前提下实现，登录墙后逻辑；未登录 → 先登录再回跳（携带 token）。
+- i18n 双语全键；四态纪律（loading/ready/empty/failed + 业务错误分型）；零 mock 进生产路径（dev-mock 走既有 plugin 模式）。
+
+## 3. Non-goals
+
+零后端改动；不做「主动申请入队」（后端无该端点——现模型为邀请制，如需申请制另立裁决）；不做 SMTP 邮件送达（G2 已裁决复制分享）；B2 账号供给。
+
+## 4. Gates 与流程
+
+eslint 变更文件 `--max-warnings 0` + `vue-tsc` + vitest 全量 + `pnpm build` + `check:i18n`；测试：三面各自正反例（建队 201/409、join preview→accept→幂等/错误态、编辑 Owner 写/非 Owner 只读）+ 导航断言；独立评审 → Owner 验收 → 合并部署。
