@@ -614,3 +614,11 @@ O-01 Option A remains the rule for acceptance decisions on the current post-cuto
 - 规划要点：Change Surface Matrix（十层）、目标持久化设计（Task Owner XOR + 可空执行上下文 + product code 命名空间、WP 23 表 Product 锚处置矩阵（0071 Milestone 族不动）、exact-Revision Acceptance（Task 根锁 + 复合 FK + current-Revision 门 + accepted_by≡actor）、task_product provenance 可空、Evidence 最小来源授权（登记+使用双点）、`ai.project_document` Product 投影扩展）、四边界授权映射（`require_product_member` 新谓词 + IV-ACCESS-001 读/写分层调和，待 Owner 追认 R-02）、Fresh bootstrap 切换方案（精确丢弃边界 = ai-pm 应用库全部业务 schema；`_sqlx_migrations` 链重放重建；SEM 库不触碰；备份/二次确认/失败恢复/部署顺序/冒烟验证全链）、14 族测试计划（含 m-01 撤回四行为 TC-05）、T-01…T-08 任务拆分与依赖图。
 - 复审条件承接：m-01 → TC-05；m-02 → §7.0 显式声明；O-01 → §11 独立评审门禁（本文档与 V0.15 均待独立评审）；O-02 → §3 本轮实盘点。
 - **Implementation Authorization: NOT GRANTED。** 未修改 ai-pm 任何源码/SQL/migration/API/测试/运行数据；未执行任何 reset/bootstrap/deployment。
+
+## 40. 独立评审状态核验 — 2026-12-25
+
+- 报告：[DEV-TASK-140 独立评审状态核验报告](../评审/DEV-TASK-140-独立评审状态核验报告-2026-12-25.md)（GitHub 只读核验 + blob 精确锁定 + 治理一致性检查）。
+- 结论：**V0.15 外部独立评审 PENDING — EXTERNAL INDEPENDENT REVIEW NOT FOUND**（现存 V0.15 有界复审为 same-assistant，不满足门禁）；**实现规划 V0.1 独立评审 PENDING — INDEPENDENT PLANNING REVIEW NOT FOUND**（目标 blob `7b9d00675867fd2b4386a446e291e25f78b1ccb4` @ `773680e1`，交付以来零评审）。
+- 治理一致性：V0.15 blob `d4489ad0…` 与 DEV-DECISION-140 blob `09e3d511…` 未变；2 Minor/O-01 承接未遗漏；规划完成未被误认为实现授权；dev-ai-om `773680e1` 后零新提交 + ai-pm master 仍 `277ff0b1`（T-01…T-08 未启动，双重证明）；历史证据零覆盖。
+- Issue #52 状态：OPEN，仅 1 条评论（交付反馈 `issuecomment-8053672972`，2026-12-25T02:40:00Z），无专家响应/接单记录；催促评论草案已写入核验报告 §10.4，**未发布，待 Owner 决定**。
+- 实现授权申请前置门禁未闭合（两项独立评审 + 规划 R-02 Owner 追认）。**Implementation Authorization: NOT GRANTED。**
