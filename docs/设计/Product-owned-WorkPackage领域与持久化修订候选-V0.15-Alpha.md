@@ -1,6 +1,7 @@
 # Product-owned WorkPackage — Alpha 收敛设计候选 V0.15
 
 - Date: 2026-12-25
+- Owner operating context: **No real users; product remains under active development. Historical application business data retention is not required.**
 - Status: **DRAFT / ALPHA DESIGN CANDIDATE — NOT OWNER-ACCEPTED**
 - Supersedes: V0.14 as the proposed Alpha implementation baseline; V0.1–V0.14 remain historical and reviewable.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
@@ -75,7 +76,7 @@ The above is the Owner-decided O-01 Option A. It is retained, not reopened by th
 
 ## 5. Persistence and cutover strategy
 
-**Alpha does not require retention of historical application business data.** Existing business rows may be discarded at the approved cutover boundary. This does not permit rewriting already-applied migration files or erasing governance decisions, review reports, source history or deployment audit records.
+**There are currently no real users; the product remains in development. Alpha does not require retention of any historical application business data.** Existing business rows may be discarded or the database may be recreated at the approved cutover boundary. This does not permit rewriting already-applied migration files or erasing governance decisions, review reports, source history or deployment audit records.
 
 The implementation design must choose and document one explicit cutover mode: (a) fresh database/bootstrap for Alpha, or (b) controlled destructive reset/cutover of the designated application data. It must name the exact schemas/tables/data included and excluded, preconditions, operator confirmation, backup/restore expectations for operational recovery, failure recovery, post-cutover validation and deployment sequencing. No silent partial deletion is permitted.
 
@@ -183,7 +184,12 @@ These are bounded deliverables. They do not require a 425-file full census or a 
 
 ## 13. Owner clarification applied — 2026-12-25
 
-- Historical application business data does not need to be retained for Alpha. This applies to old WorkPackage, Task, Acceptance, beneficiary, evidence and projection rows unless a future explicit Owner decision names a dataset to import.
+- There are no real users and the product remains in development. No historical application business data needs to be retained for Alpha. This applies to old WorkPackage, Task, Acceptance, beneficiary, Evidence, evaluation, projection and related operational business rows. A future import/retention requirement would require a new explicit Owner decision.
 - Governance records (approved decisions, design candidates, review reports, task records, Git history and deployment/audit evidence) are not application business data and remain governed by the repository's normal immutable history.
 - Product–Project link withdrawal after Task binding: **withdrawal blocks future bindings only**; already-bound Tasks retain their execution Project. Project resource authorization remains independently enforced on every operation.
 - These clarifications do not constitute Owner Acceptance of V0.15 or implementation authorization.
+
+
+## 14. Strong Owner clarification — pre-launch development state
+
+The Owner confirms that the product has no users and is still under development. Therefore, **no historical application business data needs to be retained**. This is not limited to selected legacy tables: Alpha may recreate the database or destructively reset all designated application business data when implementing the approved model. No historical business-data migration, compatibility, legacy classification, backfill, dual-read or dual-write is required. The implementation plan must still state the reset scope and operational recovery/validation steps. This does not authorize implementation by itself and does not permit rewriting migration files already applied to environments or deleting governance/Git/audit evidence.
