@@ -327,3 +327,10 @@
 - 该候选把 Alpha 目标、领域边界、四类授权边界、exact-Revision Acceptance、兼容策略、Evidence 最小契约、Product 文档身份、实现范围与暂缓项集中为一份可确认基线。
 - V0.13 保留为详细历史候选及 PASS WITH CONDITIONS 独立评审证据；V0.14 尚未 Owner Acceptance。
 - 仅更新治理文档；未修改 ai-pm 实现、SQL/DDL、API、测试或运行数据；实现仍未授权。
+
+## V0.14 Alpha bounded independent review — NEEDS REVISION — 2026-12-25
+
+- [V0.14 Alpha bounded independent review report](../../docs/开发/评审/DEV-REVIEW-140-V0.14-Alpha有界独立评审报告-2026-12-25.md): **NEEDS REVISION** (Critical 0 / Major 1 / Minor 1 / Observation 1), candidate blob `7efd874fae0e0ab6bd9a4e9b24f7db725e8c7679`.
+- Owner clarification: Alpha need not retain historical business data. M-01 requires removing legacy business-row preservation/read-parity and legacy Acceptance retention; define controlled destructive cutover/reset with operational recovery. Keep governance documents and migration audit history, not old application business rows.
+- m-01: Product–Project link withdrawal semantics after Task binding remain unspecified.
+- V0.14 remains not Owner-accepted; implementation remains unauthorized; no ai-pm source/schema/API/test/runtime data changed.
