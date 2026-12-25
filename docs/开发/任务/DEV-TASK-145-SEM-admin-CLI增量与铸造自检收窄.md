@@ -1,6 +1,6 @@
 # DEV-TASK-145 — SEM admin CLI 增量（mint guidance / computer delete）与铸造自检语义收窄
 
-- Status: **Ready（已立项，Owner 授权实施）**（Owner 2026-12-25「135 按照你推荐执行」裁决 ③④：铸造自检收窄 + 两个 admin CLI 小增量立项；实现代理由控制会话按 2026-12-24 授权直接启动）
+- Status: **In Review（实现已交付，待独立评审）**——Owner 2026-12-25「135 按照你推荐执行」裁决 ③④ 授权实施；实现代理已交付（2026-12-25，分支 `feat/sem-admin-mint-computer-delete` @ `c0f775a`，基线 `7431a84`，3 提交未 push）；三子项全落：T-1 `admin guidance mint`（模板版本显式必填/凭据 stdin 或参数二选一/输出指纹 only）/ T-2 `admin computer delete`（迁移 0015 审计动作 + dry-run 默认 + FOR UPDATE 锚守卫 + 依赖序删除 17 表 fixture 验证）/ T-3 铸造自检收窄（**两处**宽谓词同口径收窄：install_api + sem-protocol `validate_guidance_shape`；新谓词 `leftover_registered_placeholders` 逐名扫描+点名报错；覆盖边界如实登记）。门禁：Windows 276/0 + Linux 容器 279/0（基线 269/0）+ fmt/clippy 双零；v4 权威模板经 CLI 铸出成功（旧自检必拒形态）；基线偶发 flaky 一例如实登记（TB-013 扫描命中 ticket 子串碰撞假设，15+ 连跑全绿，留评审核对）。独立评审待派。
 - Execution Links: 待派（实现代理；独立评审线照旧）
 - Domain: `Idevance/smark-sem`（sem-server admin CLI + 铸造自检谓词）
 - 相关任务/协议：[DEV-TASK-135](DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（Completed，遗留项归宿本任务）；[IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) Approved 0.2.1（占位符封闭集语义权威）
