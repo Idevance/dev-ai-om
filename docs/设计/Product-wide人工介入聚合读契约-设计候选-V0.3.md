@@ -206,6 +206,8 @@ Q(caller, P) = { p ∈ Links(P) ∩ Visible(caller) }
             WHERE pm.principal_id = caller AND p.id = project_ref [AND 同租户配对])
   ```
 
+  > **实现口径增注（2026-12-25，DEV-REVIEW-147 NOTE 随迁）**：上式已按本候选实现（ai-pm master `f94c6227`，`authz.rs`），实现版在 Product 支内**额外加 `pm → principal.kind='human' AND is_active` 查库核验**——较本式更严的 fail-closed（防非人类主体挂 Product 行借用人类可见性），与 TrustedHuman 现行支同款口径；同批实现另发现并修复 TrustedHuman 两支并集必须整体括号（否则 `OR` 抢占外层租户/软删约束，30+ 调用点均以 `AND {predicate}` 内嵌——DEV-REVIEW-147 实证为必要正确性修复）。本增注仅为 as-built 口径登记，不改变 D23-1 对本文的确认效力（原 blob `12ad69cf`）。
+
 - **唯一改点**：只改 `project_visibility_predicate`（authz.rs）一处——per-project 读面、回复端点门、聚合端点**同时**获得该支，天然满足「禁止额外 Project ACL」与「同一判定点」。禁止只在聚合端点内私加 product_member JOIN（那会破坏 §2.3-3 与 §4 的闭合论证）。
 - **授权边界**：该谓词扩展是 API/权限行为变更，需独立实现任务 + Owner 授权；本候选只登记缺口（GAP-2）与改点建议。届时须同步对账既有 Product-scoped 读面（tasks / feeds，DEV-REVIEW-144 NOTE-3）与测试。
 - **取舍待 Owner（OD-3）**：聚合端点首发即带该支（与谓词扩展同任务），或首发先用现行谓词、谓词扩展另行授权。本候选推荐**同任务落地**（否则 Product-only 成员在聚合面看不到其 IV-ACCESS-001 已授权的卡片，与已批准授权冲突）；但若谓词扩展排期在前，聚合端点首发用现行谓词也不构成违规（它不弱化任何现行面）。（V0.3 注：OD-3 已由 [DEV-决策-022](../开发/决策/DEV-决策-022-DEV-TASK-141聚合读契约OD裁决二-2026-12-25.md) D22-1 裁决——确认候选推荐「同任务落地」；谓词扩展本身仍需独立实现任务 + Owner 授权，见上条授权边界。）
