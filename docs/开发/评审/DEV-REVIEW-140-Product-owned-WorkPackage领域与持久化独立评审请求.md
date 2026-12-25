@@ -465,7 +465,7 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 
 ## 16. Owner Acceptance disposition — 2026-12-25
 
-- [Owner Acceptance decision](../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) records acceptance of exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107` as the DEV-TASK-140 Alpha design baseline, with conditions.
+- [Owner Acceptance decision](../../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) records acceptance of exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107` as the DEV-TASK-140 Alpha design baseline, with conditions.
 - Focused implementation planning is authorized. The two Minor findings and §11 deliverables are carried into that planning.
 - The bounded review remains honestly labeled same-assistant / NOT INDEPENDENT. Any separately required external review remains a distinct quality gate.
 - No implementation, schema, migration, API, test, runtime-data, destructive-reset, deployment or release authorization is granted.
