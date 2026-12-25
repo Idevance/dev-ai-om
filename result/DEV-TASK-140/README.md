@@ -334,3 +334,9 @@
 - Owner clarification: Alpha need not retain historical business data. M-01 requires removing legacy business-row preservation/read-parity and legacy Acceptance retention; define controlled destructive cutover/reset with operational recovery. Keep governance documents and migration audit history, not old application business rows.
 - m-01: Product–Project link withdrawal semantics after Task binding remain unspecified.
 - V0.14 remains not Owner-accepted; implementation remains unauthorized; no ai-pm source/schema/API/test/runtime data changed.
+
+
+## V0.15 Alpha candidate — 2026-12-25
+
+- [Product-owned WorkPackage V0.15 Alpha](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — exact blob `30eced2cce94831b3819931262f01fe0f57563b2`; DRAFT / not Owner-accepted. Historical application business data retention is not required; Product–Project link withdrawal blocks future bindings only, with existing bound Tasks retaining their execution Project and Project authorization remaining independent.
+- [V0.15 bounded re-review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md#14-v015-alpha-bounded-re-review-request--2026-12-25) — pending. V0.14 review remains NEEDS REVISION for its own historical blob; no implementation authorization.
