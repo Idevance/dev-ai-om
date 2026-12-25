@@ -301,3 +301,12 @@
 - 主要差距：acceptance Revision 可空且无同 Task/tenant FK；writer 不锁 Task/不验证 current Revision；Completed gate 忽略 Revision；accepted_by 与 actor 可不一致；traceability 投影不含 Revision。
 - 本轮不关闭 C-1；全 migration / 全路由 / 全消费者 / RLS 与测试盘点仍未完成。C-2…C-5、Evidence Contract Drift、O-02 仍 OPEN；Owner Acceptance 和实现授权未发生。
 - 无 ai-pm 修改或实现操作。
+
+
+## C-1 第四轮 Migration / REST / 应用消费者盘点 — 2026-12-25
+
+- [第四轮报告](../../docs/开发/评审/DEV-TASK-140-C1第四轮Migration与领域路由消费者盘点-2026-12-25.md) 已提交；ai-pm HEAD `277ff0b1922eb575d683e40dbe50e9477ebc1f26`，75 个 migration SQL 文件（0001–0075）。
+- 关键发现：Task / Requirement / Milestone / WorkPackage 均有 Project-scoped 持久化边界；Task.project_id NOT NULL、Task code unique 按 Project，多个 Run/Review/Repository/Continuation/Authorization/Waiting/Outbox 下游消费者依赖 Project；Product-native Task 需要系统性 schema/API/consumer 兼容，不能只 nullable 一列。
+- 盘点 Product/TaskProduct/Acceptance、WP、WP Traceability、Requirement、Milestone Acceptance、Issue Defect Triage REST surfaces 和主要应用服务；Product Membership 不等于 Project access。migration 无 RLS policy，隔离依赖复合 FK 与应用谓词。
+- C-1 仍 OPEN：完整 425 Rust 文件全读写者、动态 SQL、全部 REST/MCP method/path、所有 worker/consumer、负向授权/测试矩阵尚未闭环。C-2…C-5、Evidence Contract Drift、O-02 仍 OPEN；O-01 已决定。
+- 无 ai-pm 实现变更、PR、merge、backfill、release、deployment；无 Owner Acceptance 或实现授权。
