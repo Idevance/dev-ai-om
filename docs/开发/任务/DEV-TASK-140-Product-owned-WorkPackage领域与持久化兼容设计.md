@@ -504,3 +504,15 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
 - [V0.13 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) submitted.
 - No ai-pm source/schema/API/test/migration changes, PR, merge, release or deployment; no Owner Acceptance or implementation authorization.
+
+
+## 35. V0.13 targeted independent review — PASS WITH CONDITIONS — 2026-12-25
+
+- Report: [DEV-REVIEW-140 V0.13](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.13.md).
+- Exact candidate blob: `5e6a53df57ea53155dfa0a1cf488d4b55e689fd3`.
+- Source HEAD rechecked: ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; migration 0045 `af81384aafefc535100a2af85184b13d2adba40c`; migration 0042 `024ad98e84e77540c31d4a52554d6c9ddf64f228`; `task_products.rs` `53fd8e692b68f4ad82268a93c37f976ce55e1eed`.
+- Verdict: **PASS WITH CONDITIONS** (0 Critical / 0 Major / 0 Minor / 0 Observation). V0.12 M-01, m-01 and m-02 closed within targeted review scope.
+- V0.13 defines non-null exact Revision for new formal acceptance, tenant-safe same-Task composite FK, current-Revision-only gate, legacy-unbound exclusion, and Task-first write freshness/concurrency requirements.
+- Existing source remains nonconformant: current gate does not compare against current Revision and current write path accepts nullable Revision; actor identity mismatch also remains an implementation gate.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN. This targeted review is not exhaustive and does not close those conditions.
+- No ai-pm implementation/schema/API/test changes; no Owner Acceptance or implementation authorization.
