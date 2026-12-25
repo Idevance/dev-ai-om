@@ -354,3 +354,12 @@
 - [Owner Acceptance decision](../../docs/治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107` accepted as Alpha design baseline **WITH CONDITIONS**.
 - Focused implementation planning authorized; implementation and destructive reset execution remain unauthorized.
 - Same-assistant bounded review is not independent external review. Minor conditions and §11 deliverables remain in the implementation plan.
+
+
+## Alpha 实现规划 V0.1 交付 — 2026-12-25
+
+- 交付物：[DEV-TASK-140 Alpha 实现规划 V0.1](../../docs/开发/计划/DEV-TASK-140-Alpha实现规划-V0.1.md) — Proposed，待 Owner 审查与实现授权。任务契约侧记录见 [DEV-TASK-140 §39](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)。
+- 基线：V0.15 blob `d4489ad0…`（校验一致）× ai-pm `origin/master @ 277ff0b1`（2026-12-25 SSH fetch 实取，docs-only 提交，与既往 pinned 审计锚一致）。盘点方式：3 路并行只读盘点（detached worktree `D:/projects/ai-pm-ref-140`），有界于 V0.15 §8。
+- 内容：Change Surface Matrix 十层、目标持久化设计（Owner XOR/可空执行上下文、WP 23 表 Product 锚处置矩阵、exact-Revision Acceptance 锁序与复合 FK、beneficiary 独立、Evidence 最小来源授权、Product 文档投影扩展）、四边界授权映射（含 IV-ACCESS-001 分层调和）、Fresh bootstrap 切换方案、14 族测试计划、T-01…T-08 实施拆分。
+- 复审条件承接：m-01→TC-05；m-02→规划 §7.0；O-01→独立评审门禁（规划与 V0.15 均待独立评审）；O-02→本轮实盘点。
+- **Implementation Authorization: NOT GRANTED**；ai-pm 零改动；无 reset/bootstrap/deployment 执行。

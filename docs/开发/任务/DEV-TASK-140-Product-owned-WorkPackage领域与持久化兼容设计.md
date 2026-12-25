@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.15 Alpha 候选待有界复审与 Owner Acceptance；Owner 已确认当前无真实用户且仍在开发，任何历史应用业务数据均无需保留；实现未授权**
+- Status: **In Progress — V0.15 Alpha 设计基线已 Owner Acceptance（WITH CONDITIONS，2026-12-25）；Alpha 实现规划 V0.1 已交付待 Owner 审查；实现未授权**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -605,3 +605,12 @@ O-01 Option A remains the rule for acceptance decisions on the current post-cuto
 - Authorized: implementation planning, touched-surface matrix, bounded reset/cutover plan, test/evidence plan and preparation of an implementation authorization proposal.
 - Not authorized: ai-pm source/schema/DDL/migration/API/test/runtime-data changes, destructive reset/bootstrap execution, implementation PR/merge, deployment or release.
 - No historical application business data retention is required; governance records, Git history, applied migration history and required operational audit evidence remain protected.
+
+## 39. Alpha 实现规划 V0.1 交付 — 2026-12-25
+
+- 交付物：[DEV-TASK-140 Alpha 实现规划 V0.1](../计划/DEV-TASK-140-Alpha实现规划-V0.1.md)（Proposed，待 Owner 审查与实现授权）。
+- 设计基线：V0.15 blob `d4489ad061da89bac3bccd18d1827322f0705107`（HEAD 逐字校验一致）；Owner Acceptance 条件（DEV-DECISION-140 §2）四项全部承接（§0.1 映射表）。
+- 源码基线：ai-pm `origin/master @ 277ff0b1922eb575d683e40dbe50e9477ebc1f26`（2026-12-25 SSH fetch 实取；与 V0.15 pin 及 C-1 四轮盘点锚一致，该提交为 docs-only）。有界实盘点（3 路并行，只读 detached worktree）覆盖 Task 四条创建路径/唯一状态入口/Run 门禁/Revision/Acceptance 链、WP 23 表族与 REST/投影/Worker/MCP 面、组织模型/授权谓词/Evidence 链；关键新证据：`delivery.task` 无 owner 列且 code 唯一键为 `(project_id, lower(code))`（0050 触发器）、acceptance writer 不锁 Task 不校验 Revision、`require_product_visible` 不存在、IV-ACCESS-001 未实现、Evidence 登记无来源授权校验。
+- 规划要点：Change Surface Matrix（十层）、目标持久化设计（Task Owner XOR + 可空执行上下文 + product code 命名空间、WP 23 表 Product 锚处置矩阵（0071 Milestone 族不动）、exact-Revision Acceptance（Task 根锁 + 复合 FK + current-Revision 门 + accepted_by≡actor）、task_product provenance 可空、Evidence 最小来源授权（登记+使用双点）、`ai.project_document` Product 投影扩展）、四边界授权映射（`require_product_member` 新谓词 + IV-ACCESS-001 读/写分层调和，待 Owner 追认 R-02）、Fresh bootstrap 切换方案（精确丢弃边界 = ai-pm 应用库全部业务 schema；`_sqlx_migrations` 链重放重建；SEM 库不触碰；备份/二次确认/失败恢复/部署顺序/冒烟验证全链）、14 族测试计划（含 m-01 撤回四行为 TC-05）、T-01…T-08 任务拆分与依赖图。
+- 复审条件承接：m-01 → TC-05；m-02 → §7.0 显式声明；O-01 → §11 独立评审门禁（本文档与 V0.15 均待独立评审）；O-02 → §3 本轮实盘点。
+- **Implementation Authorization: NOT GRANTED。** 未修改 ai-pm 任何源码/SQL/migration/API/测试/运行数据；未执行任何 reset/bootstrap/deployment。
