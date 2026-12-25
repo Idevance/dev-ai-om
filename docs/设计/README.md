@@ -47,4 +47,4 @@
 
 ## DEV-TASK-140 — V0.15 Alpha review
 
-- [V0.15 Alpha 有界复审报告](../评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation), exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107`. Same-assistant bounded consistency review only; external independent review remains pending. V0.15 is not Owner-accepted; implementation is not authorized.
+- [V0.15 Alpha 有界复审报告](../开发/评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation), exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107`. Same-assistant bounded consistency review only; external independent review remains pending. V0.15 is not Owner-accepted; implementation is not authorized.
