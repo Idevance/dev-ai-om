@@ -1,6 +1,7 @@
 # IVP-SEM-PLATFORM-001 定稿提案草案（2026-12-25）— 派发桥载荷/触发/回流/身份条款化
 
-- 状态：**草案提案（Draft Proposal）——未评审、未批准；不构成实现授权，不改动 [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) 原记录文件**
+- 状态：**草案提案（Draft Proposal）——已经一轮独立评审（[DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)，PASS WITH CONDITIONS，报告 blob `d135066e`）并完成修订轮 1（2026-12-25：条件 A/B/C 实质回填 T-10/条件 D 勘误 R-9/条件 E–G 配套改述，见配套设计候选 V0.2 §0）；仍未批准、不构成实现授权，不改动 [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) 原记录文件**
+- 修订：`2026-12-25 修订轮 1` —— 依据 DEV-REVIEW-151 §7 条件 A–G + M2 主线执行轮登记（dev-ai-om `15e83ff5`）+ G-3 修复轮交付登记（dev-ai-om `5c22f06d`；修复提交 window-runner `feat/g3-verify-predicate` @ `d0d3c9e`）：§10 T-10 范围扩充（双 URL 约定/G-3 前置/服务主体子问题/租约续期）、§10+§6 T-9 增候选③叠加、§0+§9 R-9 勘误（原记录无 §15）；C1–C6 对应主干条款（R-1…R-8）零改动（评审口径：定向复核即可）
 - 提案目标：原记录 Draft 0.2 → **Draft 0.3**（评审 + 双边确认 + Owner 批准后方可 Approved；§7 既有 breaking 规则不动）
 - 作者：M3 设计代理（控制会话派发，2026-12-25）
 - 设计依据：[SEM 平台派发桥设计候选 V0.1](../docs/设计/SEM平台派发桥-设计候选-V0.1.md)（同日；含现状核验与全部 TBD 论证）
@@ -19,7 +20,7 @@
 | R-6 | §5（Authentication） | 登记 TB-002 与 D-04 关系待裁（T-9），不改 D-04 表述 | 登记 |
 | R-7 | §6/§8 | 与 INSTALL-001 的单槽/门禁兼容条款；实现状态证据更新 | 澄清 + 证据更新 |
 | R-8 | §9（Conformance） | 一致性测试增量（载荷红线断言、幂等重放、bootstrap 兼容矩阵） | 增量 |
-| R-9 | §15（变更历史，原记录） | 拟追加「0.3.0（提案）」行（由控制会话整合时落） | 记录 |
+| R-9 | 变更历史（**新增节**——原记录无 §15/变更历史节，仅 §1–§10；V0.2 按评审条件 D 勘误原「拟追加于原记录 §15」引用错位，系 DATA-001 §15 格式惯性误植） | 整合时新增「变更历史」节并落「0.3.0（提案）」行（由控制会话整合时落） | 记录 |
 
 ---
 
@@ -62,7 +63,7 @@
 
 - `prompt` remains wire-compatible (shape unchanged) and is reclassified as a **legacy compatibility field**. New dispatches MUST NOT place business Task content (title body, description, instructions, acceptance criteria, context or results) in `prompt.content_type/body`, or in any `bootstrap` member.
 - SEM continues to treat `prompt` as opaque and performs no content inspection; the enforcement anchors are the AI-PM producer discipline (§1A item 4) plus the conformance assertions in §9. This narrowing is a semantic change ratified by this revision; it is not a retroactive reinterpretation.
-- The dispatch command MUST NOT contain `cpk_` values or any credential redeemable for platform credentials. Harness business credentials travel exclusively through the separately governed credential chain (see §5A).
+- The dispatch command MUST NOT contain `cpk_` values or any credential redeemable for platform credentials. Harness business credentials travel exclusively through the separately governed credential chain (interface: TBD-CRED → §10 T-10; dual-URL convention per the companion design candidate V0.2 §8.2 — redeem base and MCP face MUST NOT be assumed co-located).
 
 **兼容与发布次序（规范）**：`bootstrap` 为 additive 可选——**SEM 接受面先行**支持（否则 ai-pm 先发将被旧 SEM 以 `deny_unknown_fields` 拒绝，400）；ai-pm 生产方随后启用。回滚 = ai-pm 停填 `bootstrap`（新旧 SEM 均接受无 `bootstrap` 提交）。
 
@@ -77,7 +78,7 @@
 **§3A Content-separation invariants (normative)**
 
 1. The dispatch command carries only: identifiers, the bootstrap reference object, `harness_profile`, and `runner_requirements`. Task bodies, business prompts, business context, acceptance criteria, business instructions and result payloads MUST NOT traverse this protocol in any field.
-2. No credential value (`cpk_` or otherwise) and no long-lived credential-granting material may traverse this protocol. Harness credential acquisition uses a separate governed chain; its interface is registered as TBD-CRED below (pending parallel verification line M2 and Owner ruling T-10).
+2. No credential value (`cpk_` or otherwise) and no long-lived credential-granting material may traverse this protocol. Harness credential acquisition uses a separate governed chain; its interface is registered as TBD-CRED below (Owner ruling T-10; the M2 verification line concluded 2026-12-25 with conclusions backfilled into the companion design candidate V0.2 §9 — the execution-path credential interface itself remains un-ratified). Invariant (revision round 1, DEV-REVIEW-151 condition B): guidance-verify ledger records MUST NOT be used as evidence of harness credential validity for the execution path; the Harness's own independent authentication via MCP is the only validity proof.
 3. SEM and Runner MUST NOT infer Task identity, approval, business status, completion or retry eligibility from any dispatch content. Existing §1 obligations are unchanged and now explicitly cover the `bootstrap` object.
 4. Runner SEM identity MUST NOT be reused as the Harness business identity; the Harness authenticates to AI-PM MCP under its own credential (Execution Boundary rule 7; IDENTITY-001 §1).
 
@@ -100,7 +101,7 @@
 
 > 提案文本（拟增补于原 §5 末）：
 
-- Platform-baseline relation (open, T-9): the platform-wide service-to-service baseline TB-002 (Bootstrap Token → Service JWT, precise-audience validation, grant control plane) and this channel's implemented D-04 HTTP Message Signature profile (RFC 9421 Ed25519 + RFC 9530 Content-Digest) have **no ratified relation** yet. Candidate ①: keep D-04 as this channel's concrete signature profile with TB-002 governing credential issuance outside the wire. Candidate ②: migrate the channel to TB-002. Until the Owner rules, §5 remains unchanged and neither candidate is implemented.
+- Platform-baseline relation (open, T-9): the platform-wide service-to-service baseline TB-002 (Bootstrap Token → Service JWT, precise-audience validation, grant control plane) and this channel's implemented D-04 HTTP Message Signature profile (RFC 9421 Ed25519 + RFC 9530 Content-Digest) have **no ratified relation** yet. Candidate ①: keep D-04 as this channel's concrete signature profile with TB-002 governing credential issuance outside the wire. Candidate ②: migrate the channel to TB-002. Candidate ③ (added in the 2026-12-25 revision round per DEV-REVIEW-151 §6): **layering** — D-04 remains the channel-integrity signature profile while a TB-002 Service JWT is carried as a request-level caller-identity assertion on top; trigger condition = the channel gains multiple producers needing in-channel identity distinction (1.0 alpha has a single producer, the ai-pm worker, so ③ is not needed now). Until the Owner rules, §5 remains unchanged and no candidate is implemented.
 
 事实锚：ai-pm worker `with_internal_http_keys` 成对密钥装配（blob `fc679dd8`）；SDK TLS-不可关/无自动重试/验证前不暴露响应体（blob `43aadf2f`）。
 
@@ -141,7 +142,7 @@ Required additions once this revision is ratified and implementation is separate
 
 ## 9. R-9 — 变更历史拟行（供控制会话整合）
 
-> 拟追加于原记录 §15：
+> 拟**新增「变更历史」节**（V0.2 勘误，评审条件 D：原记录仅 §1–§10、无 §15 变更历史节——原「拟追加于原记录 §15」为 DATA-001 格式惯性误植）：
 
 | 版本 | 日期 | 变更 | 兼容性 | 审批/证据 |
 |---|---|---|---|---|
@@ -159,8 +160,8 @@ Required additions once this revision is ratified and implementation is separate
 | T-6 | 快照 last_observation（§5） | SEM provider + Owner | §5 整条随裁生效/移除 |
 | T-7 | allocator dead 状态是否入平台快照 | SEM provider | 后续增量 |
 | T-8 | release grace 30s 常量化 | SEM provider | 后续增量 |
-| T-9 | TB-002 ↔ D-04 关系（候选①/②/其他） | Owner | §6 二选一后落定 §5 文本 |
-| T-10 | 执行路径 harness 凭据获取机制（setup_ticket 复用：时机/绑定维度/通道；redeem 面与 MCP 面同基） | Owner + 平台 | §3.2 红线的配套接口；M2 结论回填后随增量定稿 |
+| T-9 | TB-002 ↔ D-04 关系（候选① profile 保留 / 候选② 迁移 / 候选③ 叠加——D-04 通道完整性 + TB-002 Service JWT 请求级身份断言，触发条件 = 多生产者需通道内身份区分；修订轮 1 按评审 §6 增补，现在不必裁决） | Owner | §6 三候选裁定后落定 §5 文本 |
+| T-10 | 执行路径 harness 凭据获取机制（setup_ticket 复用：时机/绑定维度/通道）。**修订轮 1 范围扩充（DEV-REVIEW-151 条件 A/B/C，M2 结论 `15e83ff5` 回填）**：①双 URL 参数约定（`platform_base_url` = SEM 权威/redeem 基址 与 `mcp_url` = harness 配置的真实 MCP 面**两参数独立**——原「redeem 面与 MCP 面同基」表述已被 M2 实测否证：网关对 internal 路由 401，redeem 只能 SEM 直连 `:18080`；桥侧只锁「不得假设同基」，完整线路落点 = INSTALL-001 §5.7 占位符词表扩展，须 INSTALL-001 增量提案，归 135/145 线）；②接口不变量「guidance verify 账面不作凭据有效性证据锚——harness 经 /mcp 独立认证是唯一有效性证明」，且 **G-3 闭账（MAJOR，谓词前缀误判假成功/账面背离；修复 window `feat/g3-verify-predicate` `d0d3c9e` 已交付）为 T-10 裁决的前置事实状态**；③新子问题：自动化路径服务主体凭据形态（无设备服务身份 vs 设备凭据路径；剩余人工依赖 = 一条真实人类 JWT）；④cpk_ 租约 TTL vs 执行时长续期语义 | Owner + 平台 | §3.2 红线的配套接口；M2 结论已回填，接口形状随本裁决后增量定稿 |
 | T-11 | 回调面激活（bilateral 对齐 + 双端实现授权） | Owner + 双方 | §4 维持 Draft 直到裁定 |
 
 ## 11. 边界与不变式（本提案明确不动的东西）
