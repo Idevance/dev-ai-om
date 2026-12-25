@@ -347,3 +347,10 @@
 - Report: [V0.15 Alpha 有界复审报告](../../docs/开发/评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md).
 - Verdict: **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation). Same-assistant consistency review only; independent external review remains pending.
 - V0.15 remains DRAFT / NOT OWNER-ACCEPTED; implementation NOT AUTHORIZED. No ai-pm implementation changes.
+
+
+## V0.15 Alpha Owner Acceptance — 2026-12-25
+
+- [Owner Acceptance decision](../../docs/治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107` accepted as Alpha design baseline **WITH CONDITIONS**.
+- Focused implementation planning authorized; implementation and destructive reset execution remain unauthorized.
+- Same-assistant bounded review is not independent external review. Minor conditions and §11 deliverables remain in the implementation plan.
