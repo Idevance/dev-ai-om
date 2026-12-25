@@ -381,3 +381,13 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Full report: [DEV-REVIEW-140 V0.11](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.11.md).
 - Conditions remain: C-1…C-5 and Evidence Contract Drift OPEN; O-01 undecided; O-02 open; acceptance actor mismatch remains an implementation conformance gate.
 - This targeted verdict is not Owner Acceptance or implementation authorization. No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
+
+
+## 21. V0.12 targeted independent review request — O-01 decision incorporated — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md).
+- V0.12 records the Owner-approved O-01 Option A: Product Acceptance is bound to the exact Task Revision; older-revision acceptance remains immutable history but does not satisfy the current-revision gate; each required Product must re-accept the current revision through an authenticated human Product Member.
+- Review scope: verify internal consistency with the existing acceptance model, revision pointers, completion gate, historical records and O-02 compatibility matrix. Identify exact implementation paths that must enforce revision freshness, but do not modify ai-pm.
+- Keep C-1…C-5 and Evidence Contract Drift OPEN absent complete evidence. Do not infer overall Owner Acceptance or implementation authorization.
+- Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, severity counts, exact candidate blob and source HEAD, plus explicit disposition of O-01 and V0.11 conditions.
+- Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
