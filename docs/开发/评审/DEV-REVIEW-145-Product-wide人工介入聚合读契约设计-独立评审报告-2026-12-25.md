@@ -156,3 +156,45 @@
 - 4 个钉值 blob ls-tree 比对；`execution-plans.ts` L330-356、`HumanInterventionView.vue` L145-152 + 关键 import/加载行实读
 
 核验方法：`git pull --rebase`（dev-ai-om）、`git fetch origin`（两实现仓库）后以远端默认分支为准做 `git ls-tree` / `git cat-file -p` / `git cat-file -e` / `git grep` / `git branch -r --contains` / `git diff` 逐 blob 取证；MSYS 环境未使用 `git show <rev>:<path>`。未写入任何实现仓库；未触碰候选原文与 DEV-TASK-139/140 线文件；未代 Owner 决任何开放决策。本报告不授权任何实现。
+
+## 10. 定向复核（V0.2）——PASS
+
+- Date: 2026-12-25
+- Reviewer: V0.2 定向复核会话（fresh session，与候选作者会话、本报告 §1-9 的 V0.1 评审会话、V0.2 整改执行会话均无关；按本报告 §8/§9 做窄范围定向复验，非整轮重审）
+- 复核对象：候选 [V0.2](../../设计/Product-wide人工介入聚合读契约-设计候选-V0.2.md) blob `21fb756fadd2788c71a41b93ea7b9c81a57987e1`（提交 `3c29ab02`）+ MINOR-2 移交增注提交 `423b57ef`（3 files，+9/-0）+ 杂散文件事故闭环提交 `9a79cfe7`/`0462d3ca`
+- 方法：V0.1 blob `26044f22` ↔ V0.2 blob `21fb756f` 全量 diff（44+/15-）逐 hunk 核对；`git cat-file -p baec9949`（D:/projects/ai-pm）抽查行号；增注三文件 `git diff 423b57ef^ 423b57ef` 逐行核对；事故两提交逐个 `git diff-tree` 核验；全部 blob 钉值 `git hash-object` / `git cat-file -e` 实算比对。
+
+### 10.1 MINOR-1 收窄保真——CLOSED
+
+1. **命题如实收窄**：V0.2 §4 命题改为「可见性门（`require_project_visible`）与人工决策通道门（`require_human_decision_context`）按构造必然通过」，并明文撤销 V0.1 普适命题（「V0.1 的『必然通过其门链』普适命题不成立」）；§0.2 摘要句同步收窄；全文 grep 无残留普适门链主张。
+2. **两条拒绝路径披露与源码一致**：检查③——ai-pm `git cat-file -p baec9949` 实读 L1015 = 「检查③（R-ACP-10 已裁 a 分级）：needs_approval → 治理级（Lead/Approver）」注释，L1016 起为 `reason == "needs_approval"` → `ensure_governance_authorized` → `Forbidden("this interaction requires Project Lead or an authorized Approver")`，与 V0.2 披露及本报告 §4-MINOR-1 证据逐字一致（V0.2 引 L1015-1026 与本报告原引一致）；检查⑤——L1059 = 「检查⑤：deadline（belt-and-braces，§8.2 清扫间隙竞态兜底）」注释、L1060-1064 `Conflict("human intervention deadline has passed")`，V0.2 引 L1059-1064 精确命中（本报告原引 L1058-1062 为同块近似区间，V0.2 引用更精确，非漂移）。
+3. **「零改造复用既有 REST」结论保留未削弱**：§4 结论「回复链零改造复用既有 REST 成立（AC-03）」保留，并补强论证（两条路径系继承行为、非本契约引入）。
+4. **diff 范围合规**：44+/15- 全部落在整改范围——头部标题/状态/评审依据行、§0 重构（0.1 变更摘要逐条对应评审 + 0.2 收窄结论）、§4 收窄+披露+Inbox UI 呈现含义登记、NOTE-1（§3.2 limit 行）、NOTE-2（§3.4 + OD-2 指针）、NOTE-3（§4-3）、§8-4 已知答案注记、变更历史，以及 MINOR-2 移交落地交叉引用（§1.4/§2.5 各一句）与源基线「V0.2 落笔注记」（钉值未复检未改动的如实披露）；**零新增字段、零新增端点、零新增授权分支**（逐 hunk 核对确认，结论句含「含绕过检查③治理门的任何分支」的明文禁止）。
+5. **R-ACP-10「不质疑不改变」边界如实**：披露①明文「R-ACP-10 的治理分级本身是既裁行为，本契约不质疑其正当性，也不改变它」；结论句「本契约不改变也不绕过它们」。
+
+### 10.2 MINOR-2 三处增注——CLOSED（只加不改 + 引用真实）
+
+- `423b57ef` 实测 diff = 3 files、+9/-0，全部为纯追加行，无任何原句删改：
+  1. DEV-决策-020 文末「## 增注（2026-12-25，事实底座更新）」（+6 行）：TEAM-COLLAB 迁移 0063 + TrustedHuman 支经 PR #55（`44bd2be6`）2026-12-13 合入 master、D20-4「现行授权仅 IV-ACCESS-001」为登记时教义口径陈述、六项裁决内容不变——事实陈述与本报告 §3-5 核验一致；本复核在 ai-pm 独立重证：`git cat-file -p 44bd2be6`（committer GitHub，author/committer date 2026-12-13 19:13:59 +0800）、`git branch -r --contains 44bd2be6` 含 `origin/master`、迁移 0063 blob `9aa154f7` 在 `277ff0b1` 树实存且含 `team_id NOT NULL`。
+  2. 已验收基线 V0.2 §13.3-3 第 3 条下新增日期子弹（+1 行）：「Team-scoped Project 可见性未实现」陈述性陈旧订正、设计约束本体不变声明、链接本报告与 DEV-决策-020 增注；原条目文字未动。
+  3. Team 全域基线 V1.2 §7 段后新增日期引用块（+2 行）：§3.1/§7/§8/§10「无 team_id / 分支未合并」陈旧句披露、目标架构基线定位不变、原句按原文保留；原句未动。
+- 边界：三处增注均为带日期、带依据链接的事实订正，未改任何裁决/基线正文，符合本报告 §4-MINOR-2「下次触碰时订正」移交处置建议。
+
+### 10.3 杂散文件事故闭环——CLOSED
+
+- `9a79cfe7` 文件清单实核（`git diff-tree`）：3 个申报任务文件（DEV-TASK-141 任务 §7、`docs/设计/README.md`、`result/DEV-TASK-141/README.md`）+ 1 个杂散 `A .gitignore`——该杂散文件即事故本身（`0462d3ca` 提交信息已如实申报原因与处置），除它之外无其他误入文件。
+- `0462d3ca` 实核：仅 `D .gitignore`；被删内容实读 = 单行 `tmp`（`git cat-file -p 9a79cfe7:.gitignore`）。
+- 当前仓库：`git ls-tree HEAD` 根目录无 `.gitignore`；`git ls-files` 无 tracked 根级 `.gitignore`；本地 `D:/projects/dev-ai-om/.gitignore` 存在且为未跟踪态（`git status` 列于 Untracked）。
+- 累计效果（`9a79cfe7` + `0462d3ca`）= 恰好 3 个申报任务文件；事故闭环。
+
+### 10.4 状态一致性——CLOSED
+
+- V0.2 blob 钉值三方一致：DEV-TASK-141 任务 §7 日志（`21fb756fadd2788c71a41b93ea7b9c81a57987e1`，提交 `3c29ab02`）、`result/DEV-TASK-141/README.md`（V0.2 行同 pin）、`docs/设计/README.md`（`21fb756f` + `3c29ab02`），与 `git hash-object` 实算值逐一相符；候选头部状态行 = 「DRAFT — V0.1 评审条件整改版；待定向复核与 Owner 确认（OD-1…6）；不构成实现授权、API 冻结或协议变更」。
+- V0.1 历史标注到位：`docs/设计/README.md` 与 result 索引均标注「历史候选（blob `26044f22` 未改动）……由 V0.2 取代」；V0.1 blob 实存未动（`git cat-file -e` 实证）。
+- 本报告文件在复核起点实算 blob `32c5c381`（与候选 §0.1 引用一致）。
+
+### 10.5 定向复总结论
+
+**PASS —— MINOR-1 强制条件闭环（命题如实收窄、两条继承性拒绝路径披露与源码一致、零改造结论保留、diff 范围合规、R-ACP-10 边界如实）；MINOR-2 移交项三处增注落地合规（只加不改、带日期与依据、引用真实）；杂散文件事故闭环；状态一致。候选 V0.2（blob `21fb756f`）可呈 Owner 裁决 OD-1…6。本节为窄范围定向复验，不推翻本报告 §1-9 其余结论，亦不授权任何实现；Owner 对 OD-1…6 的确认仍是设计基线接受的前置条件（AC-06）。**
+
+（定向复核证据基线：dev-ai-om main `f2ea2405` 起复核、追加于 `0462d3ca` 之后；ai-pm 本地 `7aa72993` 检出仅作 `git cat-file` 对象取证（blob `baec9949` / `44bd2be6` / `9aa154f7`），基线仍以 `origin/master@277ff0b1` 为准。未写入任何实现仓库；未代 Owner 决任何开放决策。）
