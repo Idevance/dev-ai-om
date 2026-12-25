@@ -399,7 +399,7 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 
 ## 26. V0.10 documentation remediation delivered — 2026-12-25
 
-- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `f6c5e62046c4478a4ab8f4662373ab65dc813d2a`.
+- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `606ff453ac9f92a549e8bf4d1b6ae85a2df6124f`.
 - Remediation input: V0.9 independent review NEEDS REVISION.
 - Added `delivery.task_repository` with its baseline columns/defaults/role CHECK and composite Task FK with ON DELETE CASCADE; classified as Project execution/resource binding and unavailable pre-bind.
 - Replaced the inaccurate unknown-schema row for `delivery.acceptance_criterion_verdict` with exact baseline columns, CHECKs, PK/unique constraints and criterion/Run/tenant-Project FKs; classified as indirect Task dependency.
