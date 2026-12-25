@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.10 targeted independent review requested — pending**
+- Status: **V0.10 targeted independent review completed — NEEDS REVISION**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -342,3 +342,16 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
   5. Retain O-01 undecided; do not close C-1…C-5 or evidence-contract drift without complete source evidence.
 - Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, severity counts, exact candidate blob and source HEAD, per-object evidence and V0.9 finding dispositions.
 - Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
+
+
+## 18. V0.10 targeted independent review result — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), exact blob `606ff453ac9f92a549e8bf4d1b6ae85a2df6124f`.
+- Source HEAD rechecked: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- Verdict: **NEEDS REVISION** — 0 Critical / 1 Major / 0 Minor / 0 Observation.
+- M-01: `acceptance_criterion_verdict` also has `decided_by REFERENCES core.principal(id)`, omitted from the candidate's exact FK list; both `acceptance_criterion_verdict` and `review_finding` have immutable-update triggers omitted from their inventory facts.
+- V0.9's three named omissions are corrected at the targeted identification/classification level; the exact schema/trigger omissions above prevent PASS.
+- C-1…C-5 and evidence-contract drift remain OPEN; O-01 remains undecided; m-01 remains an implementation conformance gate; O-02 remains open.
+- Full report: [DEV-REVIEW-140 V0.10](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.10.md).
+- Read-only review. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
+- Recommended next step: V0.11 documentation-only correction, then fresh targeted review.
