@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.14 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.15 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.14 Alpha bounded independent review completed — NEEDS REVISION**
+- Status: **V0.15 Alpha bounded consistency review completed — PASS WITH CONDITIONS; external independent review pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -450,3 +450,14 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Review checks: (1) no residual historical business-data preservation requirement remains in normative Alpha sections; (2) exact-Revision Acceptance remains mandatory for all post-cutover Acceptance rows; (3) cutover boundary, operator confirmation, operational recovery and post-cutover validation are explicit; (4) no already-applied migration history is rewritten; (5) link-withdrawal semantics are consistent across domain, authorization, migration and tests; (6) touched-surface bounded evidence and four authorization boundaries remain intact.
 - Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with severity counts and exact candidate blob. Do not treat this review as Owner Acceptance or implementation authorization.
 - Documentation and read-only review only. No ai-pm source/schema/API/test/migration/runtime data changes, PR, merge, release or deployment.
+
+## 15. V0.15 Alpha bounded consistency review result — 2026-12-25
+
+- Candidate exact blob: `d4489ad061da89bac3bccd18d1827322f0705107`.
+- Report: [V0.15 Alpha bounded review report](DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md).
+- Verdict: **PASS WITH CONDITIONS** — Critical 0 / Major 0 / Minor 2 / Observation 2.
+- V0.14 M-01 historical business-data retention mismatch is closed in the V0.15 candidate; m-01 Product–Project link withdrawal behavior is defined. Exact-Revision Acceptance, authorization separation and unbound execution restrictions remain coherent at target-contract level.
+- Minor conditions: add an explicit four-part link-withdrawal test to the implementation evidence matrix; clarify “full cutover program” as excluding generalized migration work, not the bounded Alpha reset/cutover plan.
+- **Review independence limitation:** this report is a same-assistant consistency review, not an independent external review. The independent-review gate remains pending external confirmation.
+- ai-pm `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`, matching the candidate pin; no implementation source audit was performed.
+- C-1…C-5 and Evidence Contract Drift remain open/deferred as scoped. V0.15 remains DRAFT / NOT OWNER-ACCEPTED; implementation remains NOT AUTHORIZED. No ai-pm changes, PR, merge, release or deployment.
