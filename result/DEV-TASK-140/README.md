@@ -243,3 +243,12 @@
 - 已确认 migration 0070 `work_package_evidence` 的直接 evidence ID/URI 字段形态与 DEV-PLAN-006 V0.2 / DEV-PLAN-004 V0.4 的 opaque source key + validation receipt 契约存在 schema-level drift。
 - 本轮是预盘点，不是完整 census；C-1/C-2/Evidence Contract Drift 均保持 OPEN。所有实现路径、适配器、intake、reader/writer、消费者及测试仍需逐一核验。
 - 无 ai-pm 修改、PR、migration、backfill、API/test、merge、release 或 deployment；O-01 未裁决，Owner Acceptance 与实现授权仍 pending。
+
+
+## C-1 第二轮源码盘点 — 2026-12-25
+
+- [第二轮源码盘点与 Evidence Contract Drift 核验报告](../../docs/开发/评审/DEV-TASK-140-C1第二轮源码盘点与Evidence-Contract-Drift核验-2026-12-25.md) 已提交；ai-pm master HEAD 复核为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`。
+- 新确认：Task 根表 Project NOT NULL；WorkPackage 相关 23 表均 Project-scoped，`work_package_task` 强制 Task 与 WP 同 Project；正式 Task 创建至少有三条不同写路径。
+- 新确认：Task REST/WP REST/MCP execution surfaces 仍以 Project/Run 为边界；`task_product` 参与 Run 和 Completed 门禁；Product Acceptance service 存在 accepted_by 与 actor 不强制相等的内部调用风险。
+- Evidence Contract Drift 已确认运行时偏差：Evidence registration pass-through、evaluation existence-only skeleton、evaluation mapping receipt columns 未被 writer 填充、Milestone Acceptance evidence 无 receipt schema/writer。
+- C-1 与 Evidence Contract Drift 仍 OPEN；本轮非 exhaustive census。无 ai-pm 修改或实现操作；O-01 和 Owner Acceptance 均未发生。
