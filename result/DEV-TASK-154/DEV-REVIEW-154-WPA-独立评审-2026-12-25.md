@@ -153,3 +153,44 @@ WP-A 实现与契约权威（PLATFORM-001 0.3 + D27 + 任务档 + WP-B wire）�
 
 - 源 SHA：**`a5c70a3b52ab3494f1a5329aabbb72f837d041b7`**；基线：**`be7f88f0`**（origin/master）
 - 评审证据留档：门禁日志 `D:\projects\ai-pm-wt154-target\review-wpa-windows-test.log`（评审独立运行）；实现方运行日志位于其容器 target 目录（外部工作区，未提交）
+
+---
+
+## 9. C-1 修复定向复核（2026-12-26 续轮，同评审会话）
+
+- 复核对象：`feat/dispatch-bootstrap-fill` @ **`f18b179e5c7b6303e7534d6a14cfd4b3e8453457`**（rebase 到 origin/master **`3bf5ffe1`**——156 team application 合入后；worktree `ai-pm-wt154`，未 push）。修复提交 `f18b179e`（2 文件 +287/−6：`sem_dispatch.rs` + `tests/sem_dispatch.rs`）。本节范围 = 评审报告 C-1 复核项 a/b/c + 修复正确性；**§0–§8 其余结论不变**。
+- 范围外：rebase 携带的 156 内容零审查责任（自有评审线）。**rebase 保真核验**：`git range-diff be7f88f0..a5c70a3b 3bf5ffe1..77d0db3d` — 4 个 WP-A 提交全部 `=`（补丁逐字相同、仅基座变化），156 内容仅存在于新基座。
+
+### 9.1 判定
+
+**PASS —— C-1 闭环，可合并（O-7/O-8 新登记，非阻断）**
+
+### 9.2 复核项逐条
+
+- **a（reconcile 恢复 Run；§1A-4 违规消除）——成立**。`⑥.5` 捕获 `SemPortError::IdempotencyConflict` → `port.get_execution(run_id, None)`（port/SDK 既有读面，**零新增 client 方法**——修复仅触 2 文件，SDK 零改动）：
+  - 快照在场（`Modified`）→ 构造受理（`accepted_at` = 快照 `observed_at`，`reconciled=true`）流经 **⑦ 原样落账**：条件 UPDATE `SET executor_kind='sem' WHERE id AND project_id AND sem_request_id=$3 AND executor_kind IS NULL`（updated==1 才写）→ `sem_dispatch_submitted` 审计（after_data 增 `reconciled` 布尔，additive）+ `sem_submitted` run 事件，同事务提交 → `sync_round`（候选 = `executor_kind='sem' AND status IN queued/claimed/running`）接续驱动。测试 `dispatch_round_reconciles_409_to_accepted_execution`：submitted=1、`read_calls=[run_id]`、**本轮仅一次提交（409 后不再轮换重提）**、下一轮零候选零调用；审计 `reconciled=true` + `accepted_at` = 快照时刻。
+  - §1A-4 对照：409 + 快照在场路径**不再发出任何重试提交**（同键不同载荷的再 issuance 消除）；409 + 404 路径的重提见 c。其余提交失败（传输等）维持既有同键重试语义，注释明示「若此前已被受理，将在 409 reconcile 路径闭环」——歧义结局经一次 409 对账收口，不再无限循环。
+- **b（落账幂等）——成立**。⑦ 条件 UPDATE 的 `sem_request_id` 匹配 + `executor_kind IS NULL` 双条件保持；`if updated == 1` 包裹审计与事件（竞态 0 行 → 零双写、返回 false）；派发候选与 ② 锁内复核均排除 `executor_kind='sem'` 行 → 已落账 Run 不会再进入 prepare_and_submit。测试直接断言第二轮 `again=0` 且 `port.calls().len()` 不变。
+- **c（404 → 轮换重提语义正确）——成立**。GET 以 `execution_id`（= run_id）对账：404 = SEM 无 execution 行；SEM 受理面 inbox 与 execution 同事务插入（legacy 行亦 JOIN execution）→ 404 蕴含无 inbox 行 → **无已存 canonical payload**，重提是该 execution 的首次有效提交，INSERT 不可能冲突；且轮换后的新凭据本次随载荷到达 SEM → harness 认证有效。测试 `dispatch_round_rotates_and_resubmits_after_409_reconcile_404`：首轮跳过零落账（executor_kind NULL、queued），次轮同键 + value 必变重提成功（`reconciled=false` 正常落账）。
+- **4 新测试逐个读毕**：409-found / 409-404 / 409-GET 传输失败 / 直接 404（无 409 前提，断言**不触发读回** `read_calls().is_empty()`）四分支齐备；mock 增 `reads` 脚本面 + `read_calls` 记录，**未预置而调用 `get_execution` 即 panic**（`read script exhausted`）——8 项既有用例均未预置读脚本，延续「派发步不得读执行」不变式（panic 文案变化，语义不变式保持）；既有 8 项随迁零弱化（重试复用测试原断言全保留）。
+- 模块文档补 reconcile 纪律段（锚定 §1A-4/§3「AI-PM reconciles or retries with the same key」）✓；`NotModified` 防御分支（无条件读经 adapter 不可达；出现即视为在场、`accepted_at` 如实留空）✓。
+
+### 9.3 新登记观察（非阻断）
+
+- **O-7（reconcile 恢复路径的 SEM 侧凭据滞后）**：轮换先于提交（载荷需明文）不可移序；409 到达时本轮已撤销 SEM 持有的旧凭据 C1（`revoke` 在复用路径无条件先行），而 reconcile 后新凭据 C2 **无线路操作可送达 SEM**（执行行凭据为首次提交的 C1 密文）。恢复的执行被 claim 后，runner 兑换得 C1 → ai-pm `device_credential::resolve` 约束 A ④（`credential_revoked_at` 非空即拒，亲读）→ 401 → harness 无法自取任务上下文 → 该次执行失败。后果界定：**诚实失败 + 既有业务重试恢复**（失败 run 终态化；claim 侧 `attempt_no+1` + `supersedes_run_id` 新建 Run——亲读 claim.rs/port.rs——新 Run = 新 execution_id = 新设备新凭据），无卡死态；触发面 = 歧义结局窗口（SEM 已受理但响应丢失）。与 C-1 的「永久毒丸」对比为有界代价，不阻断合并。**建议后续改进（登记不实施）**：重试轮在轮换前先做 reconcile 探测（GET 在场 → 直接落账且**不触碰凭据** → C1 保持有效、恢复的执行反而可正常工作；404 → 才轮换重提）。
+- **O-8（accepted_at 溯源口径）**：reconcile 路径审计 `accepted_at` 复用快照 `observed_at`（SEM 快照观察时刻），非 SEM 受理原始时刻；`reconciled=true` 标记已如实区分来源；`NotModified` 防御分支留空。可接受。
+
+### 9.4 门禁亲跑（评审独立复跑，@ `f18b179e`）
+
+| 门禁 | 结果 |
+|---|---|
+| fmt（CI 同参 `3bf5ffe1..f18b179e`） | 变更 10 文件 clean（exit 0） |
+| clippy 变更四包 `-D warnings` | **PASS**（52.21s） |
+| Windows workspace 全测（nextest + doctest，DATABASE_URL → sem-test-pg-wt154） | **2015 tests run: 2015 passed, 0 failed, 1 skipped——一次全绿**（无 goal_chat/runner flake、无 53200）；4 新 reconcile 用例逐一 PASS；doctest 9 段全绿；脚本 exit 0 |
+| Linux 容器抽验（rust:1 + openssh/git identity 预装） | `sem_dispatch` **12/12**（4 新用例在内）、`integration_sdk_smoke` 10/10、pm-api `repositories` 11/11（ssh-keygen 环境面）、pm-application `delivery` 24/24（git 环境面）——**4 套件 57/57** |
+| 实现方 Linux 全量日志交叉核对（`linux-full-suite-c1.log`） | **229 套件 / 2017 nextest passed（+1 doctest）/ 0 FAILED / `LINUX_SUITE_EXIT=0`**——「一次全绿」实质成立；声明数字「2019/0」与本人清点差 1–2（计数口径），非实质 |
+| 实现方 Windows 53200 工件核验（`full-suite-c1.log`） | 15 targets / 85 failures——**344 处 panic 全部为 sqlx 迁移装配 `53200 out of shared memory`（hint=提高 max_locks_per_transaction），非 53200 panic 计 0** → 「有效 0 真失败」声明成立。定性：Postgres 锁表共享内存容量（`max_locks_per_transaction × max_connections` 启动期固定）在并行迁移风暴下耗尽，失败点在迁移应用（测试逻辑之前）、带 PG 原生 hint、且本评审独立全测（温模板库）一次全绿未复现——**环境工件成立，非代码缺陷**；`rerun-app` 196 / `rerun-api` 107 / `rerun-infra` 0 FAILED（重建后定向全绿）佐证 |
+
+### 9.5 结论
+
+C-1 复核项 a/b/c 全部成立，修复正确性核验通过（4 分支测试 + mock 不变式 + 零新增读面），rebase 保真 `=`，门禁独立复跑全绿。**C-1 闭环：`feat/dispatch-bootstrap-fill` @ `f18b179e` 可合并（控制会话 ff 动作）；O-7（凭据滞后 + reconcile-先行改进建议）随 v1 缺口清单跟踪。**
