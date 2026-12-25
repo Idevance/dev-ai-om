@@ -8,6 +8,7 @@
 - 上游评审：[DEV-REVIEW-140 V0.15 Alpha 有界复审报告（2026-12-25）](../评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — PASS WITH CONDITIONS（0C/0M/2 Minor/2 Observation）；同助手一致性复审，**非独立评审**
 - 实现仓库基线：`Idevance/ai-pm` `origin/master @ 277ff0b1922eb575d683e40dbe50e9477ebc1f26`（2026-12-25 fetch 实取；与 V0.15 pin 及 C-1 四轮盘点锚完全一致）
 - 授权边界：本文档仅为实现规划。**Implementation Authorization: NOT GRANTED**（见 §13）
+- **时点差增注（2026-12-25，控制会话；实现激活前必读）**：本规划落笔后，`ai-pm master` 已由 `277ff0b1` 前进至 **`5be8ccd8`**（同日并入：human-attention 聚合读面 `f94c6227` + goal-chat 后端栈 #81/#82/#83 `825e2f32`/`4dd73646`/`86b72450` + 测试对齐 `58954890`）。对本规划的直接影响：① **迁移编号**——master 已占用 0076/0077/0078（goal_chat schema），本规划「新迁移 0076+」一律顺延为 **0079+**（T-01/T-02/T-03 编号相应平移）；② **变更面追加**——`authz.rs` 谓词已被 GAP-2 Product 支扩展、`human_attention.rs` 与 goal_chat REST 为新增面，T-07 REST/谓词任务须基于当前 HEAD 重新对账；③ 其余结论（Owner XOR、Fresh bootstrap、8 任务拆分、评审门禁）不受影响。实现激活时的 HEAD 重复核（本规划自带要求）以此增注为起点。
 
 ---
 
