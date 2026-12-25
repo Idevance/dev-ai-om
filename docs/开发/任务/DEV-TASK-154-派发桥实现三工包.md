@@ -1,0 +1,35 @@
+# DEV-TASK-154 — 派发桥实现三工包（WP-B SEM 接受面 / WP-A ai-pm worker / WP-C window-runner 执行启动）
+
+- Status: **Authorized · Activated（[DEV-决策-027](../决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) §2，Owner 2026-12-25「按推荐」）；WP-B 先行（接受面先行惯例）**
+- Type: **IMPLEMENTATION**（三仓：`Idevance/sem` + `Idevance/ai-pm` + `Idevance/smark-window-runner`）
+- Execution Links: 控制会话派发（2026-12-25）；契约权威 = [PLATFORM-001 0.3（整合中）](../../protocol/IVP-SEM-PLATFORM-001.md) + [提案草案 V0.2](../../protocol/IVP-SEM-PLATFORM-001-定稿提案草案-2026-12-25.md)（blob `98312206`，语义稳定）+ [设计候选 V0.2](../../设计/SEM平台派发桥-设计候选-V0.1.md)（blob `0343e012`）
+- 相关：[DEV-决策-027](../决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md)（T-1…T-11 全批）；[DEV-TASK-135](DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（setup_ticket 面先例）；[DEV-TASK-153](DEV-TASK-153-G-3-R1同族谓词收窄与§5.7词表扩展.md)（双 URL 线路落点另线）
+
+## 1. Objective
+
+把「ai-pm Task → SEM harness 派发 → Runner 启动 opencode → taskId 经 /mcp 自取 → 结果回流」从契约变成三仓实现，端到端可演练。
+
+## 2. 工包
+
+### WP-B（先行）— SEM 接受面（`Idevance/sem`）
+1. execution 派发载荷新增可选 `bootstrap{bootstrap_reference, instruction_profile, launch_metadata{}}`（additive；deny_unknown_fields 兼容声明；`bootstrap_reference` v1 = execution_id 同值——D27-2；`instruction_profile` v1 词表单值 `opencode-cli-bootstrap-v1`——D27-3；`launch_metadata` 透传对象）。
+2. **执行路径 setup_ticket 签发**（D27-10）：claim 绑定时对 `(runner, execution)` 签发（复用 135 面模式）；票内凭据 = ai-pm 设备凭据（由派发载荷 credential 字段带入，服务主体经 ai-pm 设备 REST 预签发后随 execution 提交——WP-A 供给）；redeem 面 = 既有 `/internal/harness/v1/setup-tickets/redeem` 复用（`harness_profile` 维度核对按 execution 的 profile 放行）。
+3. `supervision_mode` v1 = `unattended` 单值声明性落库（D27-1，无线路映射）；T-7 allocator dead 不可见、T-8 grace 不常量化（D27-7/8）。
+4. 测试：载荷正反例（bootstrap 缺省 = 现行为零变化）、票签发/一次性/绑定核对、D-04 通道签名回归（D27-9 候选①）。
+
+### WP-A — ai-pm worker 派发侧（`Idevance/ai-pm`）
+1. **legacy 迁移（D27-4/D27-5）**：`sem_dispatch` 装配改写——`prompt_body` = 固定非业务占位文本（`prompt` 必填 string 保持）；`harness_profile` 经 **T-5 映射配置**（缺省 `opencode`；配置面：env/常量表由实现按仓库惯例定，可查可改）；新增 bootstrap 载荷填充（`bootstrap_reference` = execution_id、`instruction_profile` 单值、`launch_metadata` = {task_id, project_id, product_id?} 最小集）。
+2. **执行路径凭据供给（D27-10）**：worker 在提交 execution 时经 ai-pm 设备 REST（服务主体路径）签发 harness 设备凭据（v1 = 复用 M2 已证 REST 面；**服务主体形态 v1 = 设备凭据路径**），凭据进 execution 提交载荷（SEM WP-B 票签发消费）。
+3. env fail-closed 语义保持（`SEM_*` 缺失 → 派发步跳过）；测试：迁移断言（prompt 无业务内容/profile=映射值/bootstrap 字段齐）、T-5 映射行为、凭据签发失败 → 派发跳过不伪报。
+
+### WP-C — window-runner 执行启动（`Idevance/smark-window-runner`）
+1. **coordinator 三决策落地**（SEM-INTEGRATION §8.4/§9）：taskId 映射 = `bootstrap_reference`(=execution_id) ↔ run 上下文；监督模式 = unattended（D27-1）；引导适配器 = opencode 通道（T-3 `opencode-cli-bootstrap-v1` 模板落 runner 仓库）。
+2. **执行启动件**：delivery receipt 后启动 opencode（`run` 通道，argv 单项直传 bootstrap 指令——TB-007 规则 1 准许形态），bootstrapReference/taskId 供 harness 经 /mcp 自取上下文；进程监督 + 退出事实按 DATA-001 tagged facts 上报（不推断）。
+3. 凭据：claim 时收到票 → redeem（既有 redeem 面复用）→ 凭据进 harness 配置（M2 同构）。
+4. 测试：启动/监督/退出上报、票兑换链、四态纪律；真机演练归验收阶段。
+
+## 3. Non-goals
+回调面（T-11）、租约续期细节、服务主体新形态、多执行并行准入、**业务内容进任何命令字段**、Goal-chat 自动派发（D27-12 人工 ready）。
+
+## 4. Gates 与流程
+各工包独立分支/独立评审：sem（workspace 全测+fmt+clippy 容器配方）、ai-pm（workspace + 双门 + 基线债不动）、window-runner（dotnet 全量 + 域连跑）。发布次序：**WP-B SEM 接受面先行**（additive 无破坏）→ WP-A/WP-C 随后 → 部署 → 端到端演练（Owner 验收门）。
