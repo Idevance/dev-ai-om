@@ -583,3 +583,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 Owner explicitly confirms: the product has no users and remains under development. **No historical application business data needs to be retained.** This applies to all designated application business data, not only selected DEV-TASK-140 tables. Alpha may recreate the database or perform a controlled destructive reset; no historical business-data migration, compatibility layer, legacy classification, backfill, dual-read or dual-write is required. This supersedes earlier candidate/task wording that suggested historical business-row preservation or mandatory history compatibility. It does not authorize implementation by itself. Any implementation cutover must still state its exact reset boundary, environment scope, operator confirmation, deployment sequencing, operational recovery and post-reset validation. Already-applied migration history, governance decisions/reports, Git history and required deployment/audit evidence remain intact.
 
 O-01 Option A remains the rule for acceptance decisions on the current post-cutover dataset: every formal acceptance binds to the exact Task Revision and only that revision's approval satisfies its gate. It does not create an obligation to retain pre-cutover Acceptance rows.
+
+## 26. V0.15 Alpha bounded consistency re-review — PASS WITH CONDITIONS — 2026-12-25
+
+- Candidate exact blob: `d4489ad061da89bac3bccd18d1827322f0705107`.
+- Source baseline rechecked: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`, matching the candidate pin; no source implementation audit was performed in this review.
+- [V0.15 Alpha 有界复审报告](../评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md): **PASS WITH CONDITIONS** — Critical 0 / Major 0 / Minor 2 / Observation 2.
+- V0.14 M-01 historical business-data retention mismatch is closed in V0.15 candidate design; m-01 Product–Project link withdrawal semantics are defined. Exact-Revision Acceptance and four authorization boundaries remain coherent at design-contract level.
+- Minor conditions: explicitly test link withdrawal (future binding rejected; existing binding retained; no automatic suspension/unbinding; Project authorization independently enforced); clarify that “full cutover program” out of scope does not waive the bounded Alpha reset/cutover plan.
+- This was a same-assistant bounded consistency review, **not an independent external review**. Independent-review gate remains pending external confirmation.
+- C-1…C-5 and Evidence Contract Drift remain open/deferred as scoped; §11 design-freeze deliverables remain required.
+- V0.15 remains DRAFT / NOT OWNER-ACCEPTED; implementation remains NOT AUTHORIZED. No ai-pm source/schema/API/test/migration/runtime data changes, PR, merge, release or deployment.
