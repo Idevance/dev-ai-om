@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.9](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.9.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.9 targeted independent review completed — NEEDS REVISION**
+- Status: **V0.10 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -327,3 +327,18 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - m-01 authenticated acceptance actor mismatch remains an implementation conformance gate; O-01 remains undecided; O-02/C-1…C-5/evidence contract drift remain OPEN.
 - Full report: [DEV-REVIEW-140 V0.9](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md).
 - Read-only source review; only this governance review record/report was written. No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
+
+
+## 17. V0.10 targeted independent review request — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `f6c5e62046c4478a4ab8f4662373ab65dc813d2a`.
+- Remediation input: V0.9 report NEEDS REVISION (0 Critical / 1 Major / 1 Minor / 2 Observation).
+- Fresh source baseline used for this remediation: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- Review scope:
+  1. Verify `delivery.task_repository` exact baseline columns/defaults/CHECK/composite Task FK and delete action.
+  2. Verify `delivery.acceptance_criterion_verdict` exact columns, CHECKs, PK/unique constraints and criterion/Run/tenant-Project FKs; ensure it is classified as indirect Task dependency, not direct Task ID.
+  3. Verify `delivery.review_finding` exact columns, PK/unique constraints and criterion/Run/tenant-Project FKs.
+  4. Check whether V0.10's additions are internally consistent with the prior physical inventory and the explicit C-1 completeness caveat.
+  5. Retain O-01 undecided; do not close C-1…C-5 or evidence-contract drift without complete source evidence.
+- Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, severity counts, exact candidate blob and source HEAD, per-object evidence and V0.9 finding dispositions.
+- Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
