@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.13 documentation candidate pending targeted review; V0.12 NEEDS REVISION remediations incorporated; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
+- Status: **V0.13 targeted review PASS WITH CONDITIONS; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -281,3 +281,13 @@
 - O-01 Option A remains Owner-approved; no implementation conformance claimed.
 - [V0.13 targeted independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) submitted; pending review.
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN. No ai-pm implementation or schema changes, no Owner Acceptance or implementation authorization.
+
+
+## V0.13 targeted independent review — PASS WITH CONDITIONS — 2026-12-25
+
+- [DEV-REVIEW-140 V0.13 report](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.13.md): **PASS WITH CONDITIONS** (0 Critical / 0 Major / 0 Minor / 0 Observation).
+- Candidate blob: `5e6a53df57ea53155dfa0a1cf488d4b55e689fd3`.
+- V0.12 M-01/m-01/m-02 closed within targeted scope. O-01 Option A is approved and recorded.
+- Existing ai-pm implementation remains nonconformant with exact current-Revision gate/write freshness; actor identity mismatch remains an implementation gate.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; Owner Acceptance and implementation authorization remain pending.
+- No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
