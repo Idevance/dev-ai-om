@@ -38,3 +38,4 @@
 ## Status log
 
 - 2026-12-25: 155 合并落地（main `5108b74`，rebase 组合树 1933/1933）→ 本任务派发条件达成，实现代理派出（控制会话；双仓 ai-pm `feat/team-apply-approval` + ai-pm-frontend `feat/team-apply-ui`）。Actor：控制会话；记录：控制会话。
+- 2026-12-25: **实现交付**（ai-pm `feat/team-apply-approval` @ `3bf5ffe1`——基线 rebase 到 `be7f88f0`（C-2 清理后 master）零冲突，迁移 0082 + 六端点 + 白名单扩展 + 14 用例；ai-pm-frontend `feat/team-apply-ui` @ `a7caf3c`——基线 `5108b74`，/join 申请主路径五状态态 + 成员页批准区；门禁：ai-pm Windows 2000/0 + 容器（10 失败=已知环境族）+ clippy 全绿、前端五门 1944/1944）。取舍 8 条如实声明（无 tenant_id 列的租户收口/小写枚举/withdraw 不落 decided/approve 幂等/reject 后可重申/machine 403 零副作用/协议清单同待遇留归口/端到端走查待 B2）。独立评审已派。Actor：实现代理；记录：控制会话。
