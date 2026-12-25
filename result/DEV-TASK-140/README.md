@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.11 targeted review PASS WITH CONDITIONS; C-1…C-5 / Evidence Contract Drift and Owner decision O-01 remain open; Owner acceptance pending**
+- Status: **V0.12 targeted review NEEDS REVISION; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
