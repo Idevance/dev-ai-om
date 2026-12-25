@@ -83,4 +83,4 @@
 - [V0.15 Alpha 有界复审报告](DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation); exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107`. Same-assistant consistency review, not independent external review; independent gate pending.
 
 
-- [V0.15 Alpha 设计基线 Owner Acceptance](../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — Product Owner 接受精确候选 blob `d4489ad061da89bac3bccd18d1827322f0705107` 为 Alpha 设计基线（WITH CONDITIONS）；授权进入聚焦实现规划，不授权实现。
+- [V0.15 Alpha 设计基线 Owner Acceptance](../../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — Product Owner 接受精确候选 blob `d4489ad061da89bac3bccd18d1827322f0705107` 为 Alpha 设计基线（WITH CONDITIONS）；授权进入聚焦实现规划，不授权实现。
