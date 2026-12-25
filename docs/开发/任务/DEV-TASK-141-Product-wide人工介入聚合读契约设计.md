@@ -1,0 +1,56 @@
+# DEV-TASK-141 — Product-wide 人工介入聚合读契约设计
+
+- Task ID: `DEV-TASK-141`
+- Type: **SOURCE AUDIT + READ-CONTRACT DESIGN + DOCUMENTATION**
+- Status: **Ready · Authorized（仅设计与文档；前端/后端实现未授权）**
+- Owner authorization: [DEV-决策-020](../决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-4（Owner 2026-12-25「go」）——批准 Product-wide 人工介入聚合读面**设计任务**；实现另行授权
+- Last Updated: `2026-12-25`
+- Governance repository: `Idevance/dev-ai-om`
+- Backend/API repository: `Idevance/ai-pm`（只读审计）
+- Frontend repository: `Idevance/ai-pm-frontend`（只读审计）
+- Parent design: [DEV-TASK-139 设计基线 V0.2（已验收）](../../设计/Product-centric前端信息架构-设计候选-V0.2.md)（Owner 验收依据 [DEV-决策-020](../决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-1）
+
+## 1. Objective
+
+设计 Harness Inbox 的**跨 Project 聚合读面契约**（Product-wide Human Attention），弥合 DEV-TASK-139 已登记的唯一硬缺口：现读面全部按 Project 收口（`GET /v1/pm/projects/{project_id}/waiting`、`/v1/pm/projects/{project_id}/delivery` 等），没有"我需要处理什么"的租户/Product 级聚合端点。回复动作复用既有 `POST /v1/pm/interactions/{interaction_id}/responses`（零改造），本任务只设计**聚合读**契约。
+
+## 2. Scope
+
+1. **可见性枚举谓词设计**：聚合队列的数据集 = 用户可见 Project 的并集。现行授权仅 IV-ACCESS-001（Product membership + 有效关联 = 充分，禁止额外 Project ACL）；Team 全域基线 V1.2 为目标态设计输入（非现行授权来源）；直接 Project 授权为现行第三来源。谓词设计须区分现行授权实现口径与目标态，并给出演进路径。
+2. **聚合读端点候选契约**：队列对象模型（Interaction / waiting / approval 等需要人处理的事项类型及来源表）、分页/排序（deadline 升序优先）、payload 字段（Task/Project 出处标识、reason 四分类、deadline_at、状态）、幂等与一致性口径；明确与现有 `delivery.task_interaction` / waiting 投影的派生关系（不新建第二权威）。
+3. **回复上下文复用**：从聚合卡片发起回复仍走既有 REST；设计确认该路径在各可见性来源下的授权闭合（跨 Project 卡片直接回复的可见性门语义）。
+4. **deadline/超时事实契约**：120s 默认超时（`AI_PM_HUMAN_INTERVENTION_TIMEOUT_SECS`，持久化后不重算不顺延；sweep 在 ai-pm worker）、超时/重试链状态如何进入聚合 payload，支撑"deadline 一级元素"的设计约束。
+5. **范围与筛选维度**：租户级 vs Product 级聚合的取舍（或两读面分层）；Project 维度作为筛选器的线协议表达。
+
+## 3. Non-goals
+
+- 不实现任何后端/前端代码；不改 API、DDL、权限、CUT 或协议。
+- 不改 Interaction 链写入路径（`pm_report_interaction` / 回复 REST / 命令通道全部不动）。
+- 不设计 Execution / Resources / Goal-chat 区域（已由 DEV-TASK-139 基线覆盖其 IA 职责）。
+- 不裁决 Product Task 规范集合（§9-④，待 DEV-TASK-140）。
+
+## 4. Required source audit（开工钉 commit）
+
+1. `Idevance/ai-pm`：`delivery.task_interaction` / `task_waiting` / waiting 队列投影与 `execution_read.rs` HumanAttentionQueue 现状（精确 blob）；现有 per-project 端点谓词；`core.project.team_id` 等可用于可见性枚举的字段现状。
+2. `Idevance/ai-pm-frontend`：现 Inbox/waiting UI 入口与数据获取路径（精确 blob）。
+3. `Idevance/dev-ai-om`：IV-ACCESS-001、Team 全域基线 V1.2、DEV-TASK-139 基线 V0.2（§6/§13）、DEV-TASK-140 当前状态（只影响 §9-④ 引用，用钉时+委托表述）。
+
+每项结论标注：已实现且有证据 / 已定义未实现 / 仅设计候选 / 不支持或未知；引用精确 blob，mock 不作能力证据。
+
+## 5. Acceptance criteria
+
+- AC-01：可见性枚举谓词区分现行授权（IV-ACCESS-001 + 直接 Project 授权）与目标态（Team 基线），无额外 Project ACL。
+- AC-02：聚合读端点候选契约含对象模型、分页/排序、payload、幂等、一致性，且不新建第二权威（全部派生自现有表）。
+- AC-03：回复路径复用论证成立（既有 REST + 可见性门语义闭合）。
+- AC-04：deadline/超时/重试事实进入 payload 的契约明确。
+- AC-05：所有现状结论有精确 blob 证据；缺口显式登记。
+- AC-06：候选经独立评审 + Owner 确认后方可作为实现授权输入。
+
+## 6. Authorization and gates
+
+- **Authorized**：只读跨仓库审计；在 dev-ai-om 创建本任务设计候选、评审请求与结果归档。
+- **Not authorized**：任何实现仓库写操作；API/DDL/协议修订；实现派发；merge/release/deploy。
+
+## 7. Status log
+
+- 2026-12-25: 任务创建，依据 DEV-决策-020 D20-4（Owner「go」）；Ready · Authorized（design only）。Actor：控制会话。
