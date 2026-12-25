@@ -516,3 +516,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Existing source remains nonconformant: current gate does not compare against current Revision and current write path accepts nullable Revision; actor identity mismatch also remains an implementation gate.
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN. This targeted review is not exhaustive and does not close those conditions.
 - No ai-pm implementation/schema/API/test changes; no Owner Acceptance or implementation authorization.
+
+
+## C-1 第三轮源码盘点 — Product Acceptance / Task Revision 读写链 — 2026-12-25
+
+- [第三轮源码盘点报告](../评审/DEV-TASK-140-C1第三轮Product-Acceptance与Task-Revision读写链盘点-2026-12-25.md) 已提交；ai-pm master HEAD 再次核验为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`。
+- 补齐一个纵向证据切片：0042/0045 DDL → REST route/handler → 唯一生产 acceptance INSERT → Completed gate → traceability reader；另盘点 Revision snapshot helper 的正式 callers 与已命中的 Revision consumers。
+- 新确认：0045 acceptance Revision 可空、无 Revision FK/tenant+Task+Revision 复合约束、accepted_by 无 principal FK；0042 缺少 tenant+Task+Revision 唯一锚，Task current pointer 仅单列 FK。
+- 新确认：REST DTO 允许省略 task_revision_id；service 不锁 Task、不核验 Revision 归属/current pointer；acceptance_gate 忽略 Revision，仅取每 Product 最新 result；traceability 聚合读面未投影 task_revision_id。
+- 新确认：service 的 accepted_by membership subject 与 AuditActor 可不相等；NULL accepted_by 会被写成 NULL；platform_flow source 仍强制 human actor，未发现可信 platform caller。当前 REST handler 自身传同一 principal，不等于 REST 已暴露身份伪造。
+- C-1 仍 OPEN：本轮只完成 Product Acceptance / Revision 纵向切片，尚未完成 0001–0075 全 migration、全 Task/Project/Run 读写者、全部 REST/MCP routes、RLS/triggers/functions 与测试矩阵 census。Evidence Contract Drift、C-2…C-5、O-02 仍 OPEN；O-01 Option A 保持已决定。
+- 无 ai-pm source/schema/migration/API/test 变更；无 PR、merge、backfill、release、deployment；无 Owner Acceptance 或实现授权。
