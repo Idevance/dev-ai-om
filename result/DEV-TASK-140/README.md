@@ -310,3 +310,12 @@
 - 盘点 Product/TaskProduct/Acceptance、WP、WP Traceability、Requirement、Milestone Acceptance、Issue Defect Triage REST surfaces 和主要应用服务；Product Membership 不等于 Project access。migration 无 RLS policy，隔离依赖复合 FK 与应用谓词。
 - C-1 仍 OPEN：完整 425 Rust 文件全读写者、动态 SQL、全部 REST/MCP method/path、所有 worker/consumer、负向授权/测试矩阵尚未闭环。C-2…C-5、Evidence Contract Drift、O-02 仍 OPEN；O-01 已决定。
 - 无 ai-pm 实现变更、PR、merge、backfill、release、deployment；无 Owner Acceptance 或实现授权。
+
+
+## Alpha 复杂度收敛审查 — 2026-12-25
+
+- [Alpha 复杂度收敛审查报告](../../docs/开发/评审/DEV-TASK-140-Alpha复杂度收敛审查-2026-12-25.md) 已提交。
+- 建议停止 Round 5 全仓调用者普查，改为 Alpha 实际变更面的闭环审查；不再把全仓穷尽 census、全平台 Evidence 统一、全历史 backfill 和全系统锁序证明作为 Alpha 的一揽子前置条件。
+- Alpha 必须保留 Task Owner XOR、Product-owned 跨 Project WorkPackage、Product/Project 权限隔离、执行 Project 绑定门槛、task_product beneficiary 独立语义、真实 Product Member 对 exact Task Revision 验收，以及历史记录不推断式回填。
+- Alpha 设计冻结前仍需变更面清单、四边界授权矩阵、受影响事务并发测试、失败安全迁移、Product 文档稳定身份和 Evidence 最小来源授权契约。
+- 此为待 Owner 确认的范围建议，不代表 Owner Acceptance 或实现授权；ai-pm 未修改。
