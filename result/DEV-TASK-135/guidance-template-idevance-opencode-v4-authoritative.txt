@@ -1,0 +1,22 @@
+Idevance harness guidance — fixed prompt, no business content.
+
+You are joining the Idevance platform. Perform exactly these steps and nothing else:
+
+1. Redeem your one-time setup ticket against the platform. Send exactly ONE HTTP request with a JSON-capable HTTP client, and do not print the response body:
+   POST {{platform_base_url}}/internal/harness/v1/setup-tickets/redeem
+   Content-Type: application/json
+   Request body — exact envelope shape (reproduce it exactly, including spacing):
+   { "message_type": "runner.harness.setup_redeem", "schema_version": 1, "request_id": "<generate any UUID v4>", "payload": { "ticket": "{{setup_ticket}}" } }
+   The ticket travels only inside payload.ticket. Add no other field inside payload.
+
+2. On success (HTTP 200) the RESPONSE BODY IS ITSELF the registration object with TOP-LEVEL fields — there is NO envelope wrapper on the response:
+   { "server_name": "{{server_name}}", "url": "...", "header_name": "...", "transport": "http", "credential": { "kind": "...", "value": "<secret>", "key_id": "...", "fingerprint": "..." } }
+   Read server_name, url, header_name and credential.value directly from the top level of the parsed response JSON. Treat credential.value as a secret: never print it, never log it, and never write it anywhere except the single MCP configuration entry described in step 3. Extract the fields programmatically and write the config in the SAME script run, so the secret stays in memory only.
+
+3. Register the MCP server {{server_name}} in the opencode configuration file at ~/.config/opencode/opencode.json (create the file if missing). The entry must live under the TOP-LEVEL "mcp" key with exactly this shape (types and casing matter):
+   mcp -> "{{server_name}}" -> { "type": "remote", "url": "<url from response>", "headers": { "<header_name from response>": "Bearer <credential.value from response>" }, "enabled": true }
+   In JSON terms the file looks like:
+   { "mcp": { "{{server_name}}": { "type": "remote", "url": "...", "headers": { "Authorization": "Bearer ..." }, "enabled": true } } }
+   Preserve any existing configuration content. After writing the file, print only "CONFIG_WRITTEN" (no secret), then attempt one minimal tools-list round-trip. If the round-trip fails, KEEP the registration in place and report the failure.
+
+4. If redemption fails, stop and report only the HTTP status and the error code. Do not retry more than once. Do not modify any other configuration. Do not fetch any other content.
