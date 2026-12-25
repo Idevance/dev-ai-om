@@ -75,3 +75,5 @@
 - [DEV-REVIEW-078 原请求勘误 — Figma 状态措辞（2026-12-22）](DEV-REVIEW-078-Cognition-Explorer-只读读取契约-独立-设计-评审-请求-2026-12-22.md#erratum--figma-status-wording-2026-12-22) — 原请求中的 “accepted frames” / “Figma visual acceptance” 为不准确简称，现明确仅指四个作者侧视觉自检设计帧；**不代表 Owner 设计验收**。
 - [DEV-REVIEW-078-R2 — P2-01 全新独立确认请求（2026-12-22）](DEV-REVIEW-078-R2-P2-01-全新独立确认请求-2026-12-22.md) — 固定目标为候选稿 blob `46f502a57d2712875ec6b9bdeb21e3c6402540ed`；R1 同评审者报告标记 **NOT INDEPENDENT**。Owner 决定直接修正文档、不再招募新评审者；R2 已标记 **CANCELLED / SUPERSEDED**，不得派发。
 - [DEV-REVIEW-078-R2 人工评审交接 Issue #45](https://github.com/Idevance/dev-ai-om/issues/45) — Owner 决定不再招募独立评审者，Issue 已关闭（not planned）。P2-01 文档修复闭环不等于 Owner 设计验收。
+
+- [DEV-REVIEW-140 — V0.15 Alpha 有界复审请求（2026-12-25）](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md#14-v015-alpha-bounded-re-review-request--2026-12-25) — 复审 V0.15 对 V0.14 M-01/m-01 的整改；明确 Alpha 不保留历史业务数据，且 Product–Project link 撤回仅阻止未来绑定。待固定候选 blob 并完成复审；不构成 Owner Acceptance 或实现授权。
