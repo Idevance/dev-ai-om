@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.11](Product-owned-WorkPackage领域与持久化修订候选-V0.11.md) — **DRAFT / NOT OWNER-ACCEPTED；待 V0.11 定向独立评审**；补齐 V0.10 复审指出的 `acceptance_criterion_verdict.decided_by → core.principal(id)` 外键、两张 review 表的 immutable-update triggers 及触发函数行为；C-1…C-5 与 Evidence Contract Drift 仍开放，O-01 待 Owner 裁决。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.11](Product-owned-WorkPackage领域与持久化修订候选-V0.11.md) — **DRAFT / NOT OWNER-ACCEPTED；定向独立评审 PASS WITH CONDITIONS（0 Critical / 0 Major / 0 Minor / 0 Observation）**；V0.10 M-01 三项缺口已闭合；C-1…C-5 与 Evidence Contract Drift 仍开放，O-01 待 Owner 裁决；详见 [V0.11 独立评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.11.md)。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.10](Product-owned-WorkPackage领域与持久化修订候选-V0.10.md) — **历史候选；独立评审 NEEDS REVISION（0 Critical / 1 Major / 0 Minor / 0 Observation）**；V0.9 三项命名遗漏已定向补正，但仍漏列 acceptance_criterion_verdict.decided_by 的 principal FK 及两张 review 表的 immutable-update triggers；详见 [V0.10 独立评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.10.md)；C-1…C-5/evidence contract drift 仍开放，O-01 待 Owner 裁决。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.9](Product-owned-WorkPackage领域与持久化修订候选-V0.9.md) — 历史候选；独立评审 NEEDS REVISION（0 Critical / 1 Major / 1 Minor / 2 Observation），详见 [V0.9 独立评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.9.md)。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.8](Product-owned-WorkPackage领域与持久化修订候选-V0.8.md) — 历史候选；独立评审 NEEDS REVISION（0 Critical / 2 Major / 1 Minor / 2 Observation），详见 [V0.8 独立评审报告](../开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.8.md)。
