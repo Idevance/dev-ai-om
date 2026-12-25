@@ -549,3 +549,12 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Alpha 设计冻结前的最小证据：变更面清单、四边界授权矩阵、受影响事务并发测试、失败安全迁移方案、Product 文档稳定身份/路径、Evidence 来源身份与授权的最小契约。
 - 本报告是待 Owner 确认的范围建议，不改变 O-01 Option A，不构成 V0.13 Owner Acceptance，也不授予 ai-pm 实现授权。
 - 本轮只更新 dev-ai-om 治理文档；未修改 ai-pm 源码、SQL/DDL、API、测试或运行数据。
+
+
+## 37. V0.14 Alpha 收敛候选 — 2026-12-25
+
+- 新候选：[Product-owned WorkPackage V0.14 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md)。
+- V0.14 将 V0.13 的详细候选收敛为 Alpha 实施基线：保留 Task Owner XOR、可空 Project execution context、Product-owned 跨 Project WorkPackage、Product/Project 授权隔离、执行绑定门槛、task_product beneficiary 独立语义、exact-Revision Product Acceptance 和历史兼容。
+- 全仓 425 Rust 文件普查、平台级 Evidence 统一、全历史 backfill、全系统锁序证明、全量未触及 MCP/worker/admin/import census 与完整旧 API 删除计划不再作为 Alpha 前置条件；实际触及路径仍须提供安全证据。
+- V0.14 明确实现前仍需的有限交付：touched-surface matrix、四边界授权测试、受影响事务并发测试、失败安全迁移、Evidence 最小来源授权契约、Product/WP 稳定文档身份。
+- V0.14 为 DRAFT / NOT OWNER-ACCEPTED。该候选不构成实现授权；ai-pm 源码、SQL/DDL、API、测试和运行数据未修改。
