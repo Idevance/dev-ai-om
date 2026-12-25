@@ -1,6 +1,6 @@
 # DEV-TASK-145 — SEM admin CLI 增量（mint guidance / computer delete）与铸造自检语义收窄
 
-- Status: **In Review（实现已交付，待独立评审）**——Owner 2026-12-25「135 按照你推荐执行」裁决 ③④ 授权实施；实现代理已交付（2026-12-25，分支 `feat/sem-admin-mint-computer-delete` @ `c0f775a`，基线 `7431a84`，3 提交未 push）；三子项全落：T-1 `admin guidance mint`（模板版本显式必填/凭据 stdin 或参数二选一/输出指纹 only）/ T-2 `admin computer delete`（迁移 0015 审计动作 + dry-run 默认 + FOR UPDATE 锚守卫 + 依赖序删除 17 表 fixture 验证）/ T-3 铸造自检收窄（**两处**宽谓词同口径收窄：install_api + sem-protocol `validate_guidance_shape`；新谓词 `leftover_registered_placeholders` 逐名扫描+点名报错；覆盖边界如实登记）。门禁：Windows 276/0 + Linux 容器 279/0（基线 269/0）+ fmt/clippy 双零；v4 权威模板经 CLI 铸出成功（旧自检必拒形态）；基线偶发 flaky 一例如实登记（TB-013 扫描命中 ticket 子串碰撞假设，15+ 连跑全绿，留评审核对）。独立评审待派。
+- Status: **In Review（实现已交付，待独立评审）**——Owner 2026-12-25「135 按照你推荐执行」裁决 ③④ 授权实施；实现代理已交付（2026-12-25，分支 `feat/sem-admin-mint-computer-delete` @ `c0f775a`，基线 `7431a84`，3 提交未 push）；三子项全落：T-1 `admin guidance mint`（模板版本显式必填/凭据 stdin 或参数二选一/输出指纹 only）/ T-2 `admin computer delete`（迁移 0015 审计动作 + dry-run 默认 + FOR UPDATE 锚守卫 + 依赖序删除 17 表 fixture 验证）/ T-3 铸造自检收窄（**两处**宽谓词同口径收窄：install_api + sem-protocol `validate_guidance_shape`；新谓词 `leftover_registered_placeholders` 逐名扫描+点名报错；覆盖边界如实登记）。门禁：Windows 276/0 + Linux 容器 279/0（基线 269/0）+ fmt/clippy 双零；v4 权威模板经 CLI 铸出成功（替换产物零双括号——新久谓词均通过；真机被误拒形态是 v2，见 DEV-REVIEW-145 F-1 勘误）；基线偶发 flaky 一例如实登记（假设经评审代码路径**证伪**——F-2 改判机制未定案，35+ 连跑零复现）。**DEV-REVIEW-145 独立评审 PASS WITH CONDITIONS（0B/0M/2 MINOR，报告 blob @ `b33c26af`）**：F-1 声明勘误（非阻断）、F-2 flaky 改判登记；校正项——runner 双仓镜像校验仍持宽谓词（现役 v4 产物零双括号可正常消费，**跟进项仅在采用 compact JSON 模板前必须完成**）。待 Owner 验收（条件随验收落地）。
 - Execution Links: 待派（实现代理；独立评审线照旧）
 - Domain: `Idevance/smark-sem`（sem-server admin CLI + 铸造自检谓词）
 - 相关任务/协议：[DEV-TASK-135](DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（Completed，遗留项归宿本任务）；[IVP-SEM-RUNNER-INSTALL-001](../../../protocol/IVP-SEM-RUNNER-INSTALL-001.md) Approved 0.2.1（占位符封闭集语义权威）
@@ -33,3 +33,9 @@
 - 依赖：无外部前置（服务函数已在 main）。
 - 风险：computer delete 的 FK 级联误删（以 dry-run 默认 + 守卫 + 迁移核对缓解）；自检收窄后残留占位符漏检（以封闭集逐名扫描 + 负例覆盖缓解——扫描目标集从「任意双括号」变为「已注册占位符形态」，漏检面等于未知形态占位符，报告须如实登记该边界）。
 - 授权来源：Owner 2026-12-25 裁决（[135 §11](DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)）。
+
+## Status log
+
+- 2026-12-25: Owner 裁决 ③④ 立项激活；实现代理派发（控制会话）。
+- 2026-12-25: **实现交付**（分支 `feat/sem-admin-mint-computer-delete` @ `c0f775a`，基线 `7431a84`，3 提交未 push；T-1/T-2/T-3 全落；Windows 276/0 + 容器 279/0 + fmt/clippy 双零；scratch 库冒烟全链）。Actor：实现代理；记录：控制会话。
+- 2026-12-25: **DEV-REVIEW-145 独立评审 PASS WITH CONDITIONS（0B/0M/2 MINOR）**，报告 + 索引入档 dev-ai-om `b33c26af`。T-3 两处收窄同谓词核证、T-2 FK 图全量交叉核对无遗漏、T-1 TB-013 纪律核证；门禁亲跑与声明逐位一致；CLI 8 路径全复现。条件：**F-1**「v4 = 旧自检必拒形态」声明失实（v4 替换产物零双括号、新旧谓词均通过；真机被拒形态是 v2——代码零影响，提交信息/登记文字勘误随验收落地）；**F-2** flaky 假设证伪改判（该测试 payload 无 detail、扫描短路不触发；机制未定案，35+ 零复现）。校正：runner 双仓镜像校验仍持宽谓词——现役 v4 产物可正常消费，跟进项仅在采用 compact JSON 模板前必须完成（登记为后续小任务候选）。**待 Owner 验收**。Actor：独立评审代理；记录：控制会话。
