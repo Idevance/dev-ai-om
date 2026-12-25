@@ -385,7 +385,7 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 
 ## 21. V0.12 targeted independent review request — O-01 decision incorporated — 2026-12-25
 
-- Candidate: [Product-owned WorkPackage V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md).
+- Candidate: [Product-owned WorkPackage V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md), exact blob `c214f4e400db74ab8a655b80d8ef28af5a2b1c32`.
 - V0.12 records the Owner-approved O-01 Option A: Product Acceptance is bound to the exact Task Revision; older-revision acceptance remains immutable history but does not satisfy the current-revision gate; each required Product must re-accept the current revision through an authenticated human Product Member.
 - Review scope: verify internal consistency with the existing acceptance model, revision pointers, completion gate, historical records and O-02 compatibility matrix. Identify exact implementation paths that must enforce revision freshness, but do not modify ai-pm.
 - Keep C-1…C-5 and Evidence Contract Drift OPEN absent complete evidence. Do not infer overall Owner Acceptance or implementation authorization.
