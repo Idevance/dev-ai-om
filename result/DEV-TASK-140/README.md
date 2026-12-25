@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.10 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **V0.11 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -215,3 +215,13 @@
 - M-01: `acceptance_criterion_verdict.decided_by` principal FK omitted; immutable-update triggers on `acceptance_criterion_verdict` and `review_finding` omitted.
 - V0.9's three named omissions corrected at the targeted identification/classification level, but exact schema inventory is not yet complete. C-1…C-5 and evidence-contract drift remain OPEN; O-01 unresolved.
 - Next bounded step: V0.11 docs-only correction and fresh targeted review. No ai-pm implementation changes or authorization.
+
+
+## V0.11 documentation remediation — 2026-12-25
+
+- [Product-owned WorkPackage V0.11 candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.11.md) — blob `a1a828ffb0c182767df1b5a40146477941e886ba`.
+- Corrected the V0.10 M-01 omissions: nullable `acceptance_criterion_verdict.decided_by → core.principal(id)` FK; immutable-update triggers on `acceptance_criterion_verdict` and `review_finding`; exact `delivery.forbid_row_update()` exception behavior.
+- Source baseline rechecked at ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- [V0.11 targeted independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
+- C-1…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided; Owner Acceptance and implementation authorization not granted.
+- No ai-pm implementation changes, PR, merge, release or deployment.
