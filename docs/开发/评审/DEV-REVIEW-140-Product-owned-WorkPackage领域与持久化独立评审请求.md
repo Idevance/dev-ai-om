@@ -443,7 +443,7 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 
 ## 14. V0.15 Alpha bounded re-review request — 2026-12-25
 
-- Candidate: [Product-owned WorkPackage V0.15 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md), created by commit `59369055bdfa224355dd04f4e923e503a01703c6` (re-fetch exact blob before review).
+- Candidate: [Product-owned WorkPackage V0.15 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md), created by commit `59369055bdfa224355dd04f4e923e503a01703c6`; current candidate blob after lineage correction must be re-fetched and pinned before review.
 - Remediation basis: V0.14 report NEEDS REVISION (M-01 historical business-data retention; m-01 Product–Project link withdrawal semantics).
 - Owner clarification to enforce: historical application business data need not be retained for Alpha. No legacy Acceptance classification, historical beneficiary preservation, old Project-owned WorkPackage read parity, historical backfill, dual-read or dual-write requirement. Governance decisions/reports/Git history are not application business data and remain intact.
 - Product–Project withdrawal after Task binding: withdrawal blocks future bindings only; existing bound Tasks retain their execution Project; every subsequent Project operation continues to enforce that Project's own authorization.
