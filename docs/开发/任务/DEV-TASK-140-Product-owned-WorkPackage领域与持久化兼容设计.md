@@ -491,3 +491,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - O-01 is DECIDED — Option A approved. This finding does not reopen the Owner decision.
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; acceptance actor identity mismatch remains an implementation conformance gate.
 - Recommended next step: V0.13 documentation-only remediation and fresh targeted review. No ai-pm implementation, schema, API, migration or test changes; no Owner Acceptance or implementation authorization.
+
+
+## 34. V0.13 documentation remediation delivered — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.13](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md), blob `ada380922e523c55d7ce8e917bde9109c4819c24`.
+- Remediation input: V0.12 targeted independent review NEEDS REVISION (0 Critical / 1 Major / 2 Minor / 0 Observation).
+- M-01: specified non-null exact current Revision for every new formal acceptance; tenant-safe same-Task composite Revision FK anchor; current-Revision-only latest-decision gate; legacy null/unverifiable Revision exclusion; Task-first lock/freshness contract for acceptance, revision advancement and completion.
+- m-01: corrected current O-01 disposition to Owner-approved Option A; retained prior undecided state only as historical context.
+- m-02: review request header now identifies V0.13 as current and V0.13 targeted review as pending; V0.11/V0.12 results remain historical.
+- O-01 remains DECIDED. The candidate is documentation-only and does not assert implementation conformance.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
+- [V0.13 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) submitted.
+- No ai-pm source/schema/API/test/migration changes, PR, merge, release or deployment; no Owner Acceptance or implementation authorization.
