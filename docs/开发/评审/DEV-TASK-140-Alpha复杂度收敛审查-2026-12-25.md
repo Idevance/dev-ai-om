@@ -74,3 +74,8 @@ Product 可以创建并管理一个 WorkPackage，把来自不同 Project 的 Ta
 ## 9. 授权边界
 
 本报告只作 Alpha 范围分析。没有修改 `Idevance/ai-pm` 源码、SQL/DDL、migration、API、测试或运行数据；没有创建 PR、回填、合并、发布或部署。V0.13 仍是未获 Owner Acceptance 的设计候选；本报告不授予实现授权。
+
+
+## 10. Owner clarification — historical business data is not retained for Alpha (2026-12-25)
+
+The earlier recommendations in §§3–6 to preserve historical Project-owned business rows, retain legacy Acceptance cohorts, keep old records readable, and use additive compatibility-first migration are superseded for Alpha by the Owner clarification: **historical application business data need not be retained**. V0.15 may use fresh bootstrap or a controlled destructive reset/cutover. It must still define exact data-loss boundary, preconditions, operator confirmation, operational recovery, deployment sequencing and post-cutover validation; already-applied migration history and governance evidence must not be rewritten or erased. The semantic rules for newly created/current data remain mandatory. This clarification does not itself approve V0.15 or authorize implementation.
