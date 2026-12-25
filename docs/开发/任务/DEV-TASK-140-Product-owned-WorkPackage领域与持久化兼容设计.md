@@ -408,3 +408,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - [V0.10 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
 - This is a targeted correction only; C-1 remains OPEN pending complete schema/consumer census. O-01 remains undecided; C-2…C-5 and evidence-contract drift remain OPEN.
 - No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
+
+
+## 27. V0.10 targeted independent review — NEEDS REVISION — 2026-12-25
+
+- Report: [DEV-REVIEW-140 V0.10](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.10.md).
+- Exact candidate blob: `606ff453ac9f92a549e8bf4d1b6ae85a2df6124f`.
+- Rechecked ai-pm source HEAD: `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- Verdict: **NEEDS REVISION** (0 Critical / 1 Major / 0 Minor / 0 Observation).
+- M-01: candidate omits `acceptance_criterion_verdict.decided_by → core.principal(id)` FK and omits immutable-update triggers on both `acceptance_criterion_verdict` and `review_finding`. Exact physical constraint inventory remains incomplete.
+- The three V0.9 named omissions are corrected at the targeted identification/classification level; C-1 remains OPEN.
+- C-1…C-5 and evidence-contract drift remain OPEN; O-01 undecided; m-01 implementation gate and O-02 remain open.
+- Recommended next step: V0.11 documentation-only correction and fresh targeted independent review. No Owner Acceptance or implementation authorization.
+- No ai-pm source, SQL/DDL/migration, API, test, PR, merge, release or deployment changes.
