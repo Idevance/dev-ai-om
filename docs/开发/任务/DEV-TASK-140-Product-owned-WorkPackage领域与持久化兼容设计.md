@@ -527,3 +527,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - 新确认：service 的 accepted_by membership subject 与 AuditActor 可不相等；NULL accepted_by 会被写成 NULL；platform_flow source 仍强制 human actor，未发现可信 platform caller。当前 REST handler 自身传同一 principal，不等于 REST 已暴露身份伪造。
 - C-1 仍 OPEN：本轮只完成 Product Acceptance / Revision 纵向切片，尚未完成 0001–0075 全 migration、全 Task/Project/Run 读写者、全部 REST/MCP routes、RLS/triggers/functions 与测试矩阵 census。Evidence Contract Drift、C-2…C-5、O-02 仍 OPEN；O-01 Option A 保持已决定。
 - 无 ai-pm source/schema/migration/API/test 变更；无 PR、merge、backfill、release、deployment；无 Owner Acceptance 或实现授权。
+
+
+## C-1 第四轮 Migration 全量与领域路由/消费者盘点 — 2026-12-25
+
+- [第四轮盘点报告](../评审/DEV-TASK-140-C1第四轮Migration与领域路由消费者盘点-2026-12-25.md) 已提交。ai-pm pinned HEAD 仍为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`；Git tree 核验到 75 个 migration SQL 文件，0001–0075 连续且 tree 未截断。
+- 核验 Project-scoped Task/Requirement/Milestone 基线、Task/Run 下游表族、0038–0047 Product/Link/Membership/TaskProduct/Acceptance、0042/0045、0050 Task code trigger、0068–0074 WP/Evidence/Evaluation/Milestone Acceptance/Traceability/Defect schema evolution。
+- 确认 Task.project_id 当前 NOT NULL，Task code unique 以 Project 为键；多个 Task/Run/Review/Continuation/Repository/Policy/Authorization/Waiting/Outbox consumers 依赖 Project。Product-native Task 不是 nullable 一列就能完成。
+- 确认 migration 中无 RLS policy；租户隔离实际依赖 tenant/project columns、复合 FK/唯一锚和应用读写 predicate。触发器主要分布在 Design/Plan/Run Event/Docproc/ProjC/Proposal guards，Task 直接 trigger 是 0050 fill_task_code；0068–0074 未发现新 trigger。
+- 盘点主要 REST surfaces：Product、Task Product/Acceptance、WorkPackage、WP Traceability、Requirement、Milestone Acceptance、Issue Defect Triage；当前 WP/Task Product/Acceptance 均要求 Project 可见性，Product Membership 不授予 Project access。MCP 未发现 WP/Product Acceptance 工具路由。
+- 本轮覆盖 migration/schema evolution 与主要领域 REST/应用服务，不等于全 425 Rust 文件、全部 SQL 读写者、全部 REST/MCP method/path、动态 SQL 与测试矩阵全量闭环。
+- C-1 继续 OPEN；C-2…C-5、Evidence Contract Drift、O-02 继续 OPEN；O-01 Option A 保持 Owner 已决定。无 ai-pm source/schema/API/test/migration 变更，无实现、PR、merge、release、deployment、Owner Acceptance 或实现授权。
