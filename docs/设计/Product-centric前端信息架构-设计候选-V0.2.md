@@ -287,6 +287,7 @@ Project
 1. **Project 维度降级**：Project 从「用户必须选择的容器」降级为聚合卡片上的筛选器与下钻链接（与 §7「不要求用户理解内部 ID」、§8 Product Execution 分组一致）。
 2. **聚合读面是唯一硬缺口**：全局 Inbox 需要新的可见性枚举与跨 Project 聚合读端点——现读面全部按 Project 收口（`GET /v1/pm/projects/{project_id}/waiting`、`/v1/pm/projects/{project_id}/delivery` 等，blob 见 §10 backend 组）；回复动作走既有 REST，无需改造。这强化 §9 决策 2（服务端聚合）的必要性。
 3. **聚合队列范围谓词需在后续读契约设计中明确**：直接 Project 授权 ∪ IV-ACCESS-001 Product 关联 ∪ Team 全域基线的并集口径是**目标态设计输入（MINOR-3 标注）**，不是现行授权——Team 全域基线（V1.2，Owner 方向已接受；目标架构基线，Team-scoped Project 可见性未实现）**不得被聚合队列范围谓词当作现行授权来源**；现行授权仅 [IV-ACCESS-001](../治理/决策/IV-ACCESS-001-Product-成员访问关联-Project-2026-12-23.md)（已批准生效）。实际范围谓词以后续读契约审计核验时的现行授权为准，且不得引入额外 Project ACL 门。
+   - **增注（2026-12-25，[DEV-REVIEW-145](../开发/评审/DEV-REVIEW-145-Product-wide人工介入聚合读契约设计-独立评审报告-2026-12-25.md) MINOR-2 移交订正）**：本条注记中「Team-scoped Project 可见性未实现」为陈述性陈旧（已经 DEV-REVIEW-145 确认）——现行 `project_visibility_predicate` 已含 TrustedHuman owning-Team 支（TEAM-COLLAB 迁移 0063 经 PR #55 / 提交 `44bd2be6` 于 2026-12-13 合入 ai-pm master）；本条设计约束本体（并集口径是目标态输入、不得当现行授权来源、不得引入额外 Project ACL）不变；详见 [DEV-决策-020 增注](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)。
 4. **deadline 显性化**：人工介入默认 120s 超时（`AI_PM_HUMAN_INTERVENTION_TIMEOUT_SECS`，持久化后不重算、不顺延；超时 sweep 位于 ai-pm worker，`apps/ai-pm-worker/src/main.rs` blob `fc679dd80336b28590115113f4d51bd91df02c7b`）。全局入口的产品价值取决于用户能否在窗口期内看到介入：deadline 与超时/重试状态必须是 Harness Inbox 卡片的一级元素（并入 §8 第 3 项 Figma 约束）。
 
 ### 13.4 边界

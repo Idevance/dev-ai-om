@@ -135,6 +135,8 @@ V1 推荐方向：**默认采用 Team 范围内协作（Team-wide collaboration 
 
 本文档仅确立目标产品和架构方向。它不声称结构化合同/发票记录、统一检索、Team 范围授权或 ADR 决策理由检索已经实现。特别是，在检查过的源基线中不存在 Project-to-Team 所有权关系；在实现 Team 范围的 Project 可见性之前，必须先完成该关系的设计。Product 列表/档案、Product 创建、Project 可见性、Project 生命周期以及 Product–Project 链接操作也都需要与此目标保持一致。本文档不授权数据库变更、迁移、权限代码变更、发布或部署。这些工作必须基于新近完成的源代码审计，通过实施任务另行授权。
 
+> **2026-12-25 增注（实现状态更正，只加不改）**：本文 §3.1/§7/§8/§10 的『无 team_id / 分支未合并』实现状态句相对 ai-pm master 已陈旧（TEAM-COLLAB 已于 2026-12-13 经 PR #55 / 提交 `44bd2be6` 合入 master：迁移 0063 `core.project.team_id NOT NULL` + `authz.rs` TrustedHuman owning-Team 可见性支实存，经 [DEV-REVIEW-145](../开发/评审/DEV-REVIEW-145-Product-wide人工介入聚合读契约设计-独立评审报告-2026-12-25.md) 核验）；本文作为**目标架构基线**的授权定位不变，原句按原文保留，实现事实以上述核验为准（ai-pm `origin/master@277ff0b1`）。移交与定性详见 [DEV-决策-020 增注](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)。
+
 ## 8. Owner 方向更新——Team 范围协作
 
 2026-12-08，Owner 将详细架构和权限选择委托给推荐设计，并再次强调：对于小团队，权限应在实际可行范围内尽可能宽松、低摩擦。本节是 PC、ProjC、KB 和普通 Project 协作的约束性目标策略，并取代范围更窄的“仅 Product 成员”或“仅 Project 成员”访问提案。
