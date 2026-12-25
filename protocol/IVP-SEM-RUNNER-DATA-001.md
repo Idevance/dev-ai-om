@@ -263,7 +263,7 @@ Delivery state machine (owner: SEM, PostgreSQL; queued delivery carries a provis
 | `queued` | poll claim (eligibility + unbound execution) | `delivered` (+ execution bound) | first-bind-wins; exactly once; claim is the binding linearization point |
 | `queued` | release request (platform) | `retracted` (terminal) | never dispatched; slot freed |
 | `delivered` | receipt | `receipt_accepted` | idempotent |
-| `delivered`/`receipt_accepted` | release request | `release_requested_at` set; release offered once on next poll | handover not eligibility-gated |
+| `delivered`/`receipt_accepted` | release request | `release_requested_at` set; release offered once on next poll; **on bound-release acceptance the delivery terminalizes to `retracted` (release_requested_at anchors the release-vs-pre-claim-retraction distinction; 1.2.0)** | handover not eligibility-gated; terminalized delivery leaves the active-occupancy set (allocator/C3-uniqueness), no further handover; late receipts/observations are rejected `DELIVERY_ALREADY_TERMINAL` (design consequence, 1.2.0) |
 | `receipt_accepted` | operator reconciliation | `failed` (terminal) | no automatic path in V1 |
 
 
@@ -341,6 +341,7 @@ Migration order (this document does not authorize production rollout): ① close
 | 1.0.0-draft.4 | 2026-12-21 | Consumer-evidence refresh (DEV-TASK-113): both platform data-channel clients implemented (Windows resident loop `d7d159f`; Linux `feat/sem-data-channel` + daemon, CI pending); sections 12/13/14 evidence updated; broken change-history row repaired; wire-freeze gates DD-2/DD-3/DD-5 unchanged (live bilateral conformance + owner default freezes outstanding) | No semantic change | DEV-TASK-113 |
 | 1.0.0 | 2026-12-21 | **Approved**: all §14 gates closed (DD-2/DD-3 owner rulings + DD-5 core bilateral live PASS both platforms); negatives by deterministic tests; delivery scenarios deferred to D-1 platform integration; production dispatch separately gated | Wire frozen at schema_version 1 | Owner rulings 2026-12-21 |
 | 1.0.0-draft.4 (ruling errata, same day) | 2026-12-21 | §14 DD-2 CLOSED — Owner ruling freezes 45 s healthy band / 2× suspect-stale / 120 s resource TTL as protocol constants (matches implementation + /runners mapping); §14 DD-3 CLOSED — Owner confirms `sem-server admin runner revoke-session` shape; §13 defaults row → frozen. Remaining wire-freeze gate: DD-5 (live bilateral conformance) | No semantic change | Owner ruling 2026-12-21 (this session) |
+| 1.2.0 | 2026-12-26 | **additive：bound-release 受理即交付终结**——release 事务同语句 `state='retracted'` + `release_requested_at`（区分 pre-claim retraction 的锚点）；交接谓词拓宽至含 release-pending `retracted`（恰一次交接不变）；释放后 receipts/observations 拒收 `DELIVERY_ALREADY_TERMINAL`（设计后果，显式登记）；反亲和（尾随 uncertain）零弱化；迁移 0017 回填滞留行（服务前应用，首启解锁） | additive（状态机新增一条终态迁移边；wire 契约零变化——release offer 载荷不变、无新状态、无 schema CHECK 变更）；部署 = sem `1b2aaed` 已实现、迁移 0017 随部署上线 | DEV-TASK-154 断点 B 修复（[DEV-REVIEW-154-BP-B](../result/DEV-TASK-154/DEV-REVIEW-154-BP-B-独立评审-2026-12-25.md) PASS 附条件 C-1 本修订即其落地；真机演练断点实证） |
 
 
 ## 15. Owner-directed multi-execution admission amendment — Draft / provider ratification pending (2026-12-16)
