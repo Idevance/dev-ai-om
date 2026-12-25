@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.14 NEEDS REVISION；V0.15 Alpha 候选已形成，明确历史业务数据无需保留及 link 撤回语义；待有界复审与 Owner Acceptance；实现未授权**
+- Status: **In Progress — V0.15 Alpha 候选待有界复审与 Owner Acceptance；Owner 已确认当前无真实用户且仍在开发，任何历史应用业务数据均无需保留；实现未授权**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -576,3 +576,10 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Cutover must still define fresh bootstrap vs controlled destructive reset, exact data-loss boundary, preconditions, operator confirmation, operational backup/restore and failure recovery, deployment sequencing and post-cutover validation. Do not rewrite already-applied migration history.
 - Product–Project link withdrawal after Task binding: blocks future bindings only; already-bound Tasks retain their execution Project. Every Project resource/action continues to require the existing Project authorization; Product membership grants no Project access.
 - V0.15 is DRAFT / NOT OWNER-ACCEPTED. Implementation remains unauthorized.
+
+
+## 26. Owner confirmation — no users / no historical business-data retention — 2026-12-25
+
+Owner explicitly confirms: the product has no users and remains under development. **No historical application business data needs to be retained.** This applies to all designated application business data, not only selected DEV-TASK-140 tables. Alpha may recreate the database or perform a controlled destructive reset; no historical business-data migration, compatibility layer, legacy classification, backfill, dual-read or dual-write is required. This supersedes earlier candidate/task wording that suggested historical business-row preservation or mandatory history compatibility. It does not authorize implementation by itself. Any implementation cutover must still state its exact reset boundary, environment scope, operator confirmation, deployment sequencing, operational recovery and post-reset validation. Already-applied migration history, governance decisions/reports, Git history and required deployment/audit evidence remain intact.
+
+O-01 Option A remains the rule for acceptance decisions on the current post-cutover dataset: every formal acceptance binds to the exact Task Revision and only that revision's approval satisfies its gate. It does not create an obligation to retain pre-cutover Acceptance rows.
