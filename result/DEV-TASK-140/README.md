@@ -291,3 +291,13 @@
 - Existing ai-pm implementation remains nonconformant with exact current-Revision gate/write freshness; actor identity mismatch remains an implementation gate.
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; Owner Acceptance and implementation authorization remain pending.
 - No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
+
+
+## C-1 第三轮源码盘点 — 2026-12-25
+
+- [第三轮 Product Acceptance / Task Revision 读写链盘点](../../docs/开发/评审/DEV-TASK-140-C1第三轮Product-Acceptance与Task-Revision读写链盘点-2026-12-25.md) 已提交。
+- 精确基线：ai-pm master `277ff0b1922eb575d683e40dbe50e9477ebc1f26`；治理文档提交 `228bc63f1e9e7aaabc908c90a7510dff52b999a8`。
+- 证据链覆盖 migration 0042/0045、REST acceptance endpoint、应用层唯一生产 INSERT、Completed gate、traceability reader、Revision snapshot helper/callers/consumers。
+- 主要差距：acceptance Revision 可空且无同 Task/tenant FK；writer 不锁 Task/不验证 current Revision；Completed gate 忽略 Revision；accepted_by 与 actor 可不一致；traceability 投影不含 Revision。
+- 本轮不关闭 C-1；全 migration / 全路由 / 全消费者 / RLS 与测试盘点仍未完成。C-2…C-5、Evidence Contract Drift、O-02 仍 OPEN；Owner Acceptance 和实现授权未发生。
+- 无 ai-pm 修改或实现操作。
