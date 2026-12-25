@@ -43,4 +43,4 @@
 - 在[中央迁移登记册](../治理/跨-仓库-文档-迁移-登记册.md)中跟踪来源迁移及冲突。
 
 
-- **Product-owned WorkPackage V0.14 Alpha（2026-12-25）**：新增收敛候选，作为待 Owner 确认的 Alpha 实施基线；V0.13 保留为详细历史候选与独立评审证据。V0.14 尚未 Owner Acceptance，未授权实现。
+- **Product-owned WorkPackage V0.15 Alpha（2026-12-25）**：当前待有界复审的 Alpha 候选；已明确历史业务数据无需保留，并明确 Product–Project link 撤回只阻止未来绑定。V0.15 尚未 Owner Acceptance，未授权实现。V0.14 保留为 NEEDS REVISION 的历史候选及评审证据。
