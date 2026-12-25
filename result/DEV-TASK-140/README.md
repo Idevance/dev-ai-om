@@ -252,3 +252,12 @@
 - 新确认：Task REST/WP REST/MCP execution surfaces 仍以 Project/Run 为边界；`task_product` 参与 Run 和 Completed 门禁；Product Acceptance service 存在 accepted_by 与 actor 不强制相等的内部调用风险。
 - Evidence Contract Drift 已确认运行时偏差：Evidence registration pass-through、evaluation existence-only skeleton、evaluation mapping receipt columns 未被 writer 填充、Milestone Acceptance evidence 无 receipt schema/writer。
 - C-1 与 Evidence Contract Drift 仍 OPEN；本轮非 exhaustive census。无 ai-pm 修改或实现操作；O-01 和 Owner Acceptance 均未发生。
+
+
+## O-01 Owner decision — 2026-12-25
+
+- Owner approved **Option A — Product Acceptance is bound to the exact Task Revision**.
+- Older-revision acceptance remains immutable historical evidence and cannot satisfy the current-revision gate; each required Product must re-accept the current revision through an authenticated human Product Member.
+- No historical acceptance is rebound/deleted and no revision identity is fabricated.
+- [V0.12 design candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md) records the decision; [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) updated.
+- This resolves O-01 only. C-1…C-5 and Evidence Contract Drift remain OPEN; overall Owner Acceptance and implementation authorization remain pending. No ai-pm implementation changes.
