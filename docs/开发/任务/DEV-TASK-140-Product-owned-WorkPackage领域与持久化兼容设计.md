@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.13 targeted independent review PASS WITH CONDITIONS; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
+- Status: **In Progress — V0.13 targeted independent review PASS WITH CONDITIONS; Alpha complexity-reduction proposal recorded (Owner confirmation pending); full C-1…C-5 / Evidence Contract Drift / O-02 closure is no longer assumed as a blanket Alpha prerequisite; Owner acceptance and implementation authorization pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -538,3 +538,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - 盘点主要 REST surfaces：Product、Task Product/Acceptance、WorkPackage、WP Traceability、Requirement、Milestone Acceptance、Issue Defect Triage；当前 WP/Task Product/Acceptance 均要求 Project 可见性，Product Membership 不授予 Project access。MCP 未发现 WP/Product Acceptance 工具路由。
 - 本轮覆盖 migration/schema evolution 与主要领域 REST/应用服务，不等于全 425 Rust 文件、全部 SQL 读写者、全部 REST/MCP method/path、动态 SQL 与测试矩阵全量闭环。
 - C-1 继续 OPEN；C-2…C-5、Evidence Contract Drift、O-02 继续 OPEN；O-01 Option A 保持 Owner 已决定。无 ai-pm source/schema/API/test/migration 变更，无实现、PR、merge、release、deployment、Owner Acceptance 或实现授权。
+
+
+## 36. Alpha 复杂度收敛审查 — 2026-12-25
+
+- 报告：[DEV-TASK-140 Alpha 复杂度收敛审查](../评审/DEV-TASK-140-Alpha复杂度收敛审查-2026-12-25.md)。
+- 结论：此前把全仓兼容设计所需的穷尽证据与 Alpha 最小交付条件混为一体，导致审查范围持续膨胀。建议停止 Round 5 全仓调用者普查，改为只审计 Alpha 实际变更触及的表、读写路径、REST、projection、worker 与测试。
+- 必须保留：Task Owner XOR 与可空执行 Project；Product-owned WP 可跨 Project 组织 Task；Product/Project 权限隔离；Product-native Task 绑定有效 Product–Project link 后才能 Ready/Run；task_product beneficiary 语义独立；正式 Product Acceptance 由真实 Product Member 对 exact Task Revision 验收；历史数据不推断式回填。
+- 收敛/推迟：全仓 425 Rust 文件穷尽 census、全量 MCP/后台调用矩阵、全平台 Evidence 契约统一、全历史 backfill、全系统锁序证明与旧 API 删除计划。它们仅在 Alpha 实际触及相应路径或后续需要时重新打开。
+- Alpha 设计冻结前的最小证据：变更面清单、四边界授权矩阵、受影响事务并发测试、失败安全迁移方案、Product 文档稳定身份/路径、Evidence 来源身份与授权的最小契约。
+- 本报告是待 Owner 确认的范围建议，不改变 O-01 Option A，不构成 V0.13 Owner Acceptance，也不授予 ai-pm 实现授权。
+- 本轮只更新 dev-ai-om 治理文档；未修改 ai-pm 源码、SQL/DDL、API、测试或运行数据。
