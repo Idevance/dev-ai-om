@@ -558,3 +558,10 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - 全仓 425 Rust 文件普查、平台级 Evidence 统一、全历史 backfill、全系统锁序证明、全量未触及 MCP/worker/admin/import census 与完整旧 API 删除计划不再作为 Alpha 前置条件；实际触及路径仍须提供安全证据。
 - V0.14 明确实现前仍需的有限交付：touched-surface matrix、四边界授权测试、受影响事务并发测试、失败安全迁移、Evidence 最小来源授权契约、Product/WP 稳定文档身份。
 - V0.14 为 DRAFT / NOT OWNER-ACCEPTED。该候选不构成实现授权；ai-pm 源码、SQL/DDL、API、测试和运行数据未修改。
+
+## V0.14 Alpha bounded independent review — NEEDS REVISION — 2026-12-25
+
+- [V0.14 Alpha 有界独立评审报告](../评审/DEV-REVIEW-140-V0.14-Alpha有界独立评审报告-2026-12-25.md): **NEEDS REVISION** (Critical 0 / Major 1 / Minor 1 / Observation 1); exact candidate blob `7efd874fae0e0ab6bd9a4e9b24f7db725e8c7679`.
+- Owner clarified that Alpha does not need to retain historical business data. M-01: V0.14 §§2.4/4/5/9 and this task's §§3/4/6 still require historical row preservation, legacy Acceptance classification, old-record readability and history-preserving migration. These must be removed/re-scoped; governance documents and migration audit trail remain distinct from application business rows.
+- m-01: define behavior when Product–Project link is withdrawn after an already-bound Task exists.
+- Core Alpha domain boundaries and exact-Revision Acceptance remain coherent. No ai-pm source/schema/API/test/runtime data changed. Owner Acceptance pending; implementation unauthorized.
