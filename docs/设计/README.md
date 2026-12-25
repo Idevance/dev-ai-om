@@ -43,8 +43,11 @@
 - 在[中央迁移登记册](../治理/跨-仓库-文档-迁移-登记册.md)中跟踪来源迁移及冲突。
 
 
-- **Product-owned WorkPackage V0.15 Alpha（2026-12-25）**：当前待有界复审的 Alpha 候选；已明确历史业务数据无需保留，并明确 Product–Project link 撤回只阻止未来绑定。V0.15 尚未 Owner Acceptance，未授权实现。V0.14 保留为 NEEDS REVISION 的历史候选及评审证据。
+- **Product-owned WorkPackage V0.15 Alpha（2026-12-25）**：已由 Product Owner 接受为 DEV-TASK-140 Alpha 设计基线（WITH CONDITIONS）；精确候选 blob `d4489ad061da89bac3bccd18d1827322f0705107`。允许进入有界实现规划，尚未授权实现。历史业务数据无需保留；V0.14 保留为 NEEDS REVISION 的历史候选及评审证据。
 
 ## DEV-TASK-140 — V0.15 Alpha review
 
 - [V0.15 Alpha 有界复审报告](../开发/评审/DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation), exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107`. Same-assistant bounded consistency review only; external independent review remains pending. V0.15 is not Owner-accepted; implementation is not authorized.
+
+
+- [V0.15 Alpha 设计基线 Owner Acceptance](../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — **OWNER ACCEPTED AS ALPHA DESIGN BASELINE WITH CONDITIONS**；允许聚焦实现规划，不授权源码、Schema、Migration、API、测试或运行数据修改。
