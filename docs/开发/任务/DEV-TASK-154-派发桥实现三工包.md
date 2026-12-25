@@ -33,3 +33,7 @@
 
 ## 4. Gates 与流程
 各工包独立分支/独立评审：sem（workspace 全测+fmt+clippy 容器配方）、ai-pm（workspace + 双门 + 基线债不动）、window-runner（dotnet 全量 + 域连跑）。发布次序：**WP-B SEM 接受面先行**（additive 无破坏）→ WP-A/WP-C 随后 → 部署 → 端到端演练（Owner 验收门）。
+
+## Status log
+
+- 2026-12-25: WP-B 实现交付 `52b70b5`（6 提交）→ **DEV-REVIEW-154-WPB PASS WITH CONDITIONS**（报告 dev-ai-om `de940f18`：实体面全过；条件 C-1 SDK workspace 编译红/C-2 迁移重编号/C-3 勘误）→ 修复轮 → **评审者定向确认放行**（附录 `ff11cca5`：放宽核证链 + 初版评审缺口如实登记 + 补充建议 schema 双非空负例测试非阻断）。**合并**：sem main `c0f775ad` → **`7f1e5c0`**（rebase 后快进；组合树 Windows 286/0 + SDK 41/0 / Linux 容器 289/0 + SDK 41/0 + fmt/clippy 双 clean 全绿）。**跨工包口径钉定**：launch_metadata 按 0.3 字面发 `{}`（WP-A 口径）；credential = ExecutionRequest 顶层兄弟成员、与 bootstrap 成对在场；票随 claim 响应附带（redeem 复用零改动）。非阻断随记：schema 级双非空负例测试（下次 sem 触碰补）。Actor：实现代理 + 独立评审代理 + 控制会话；记录：控制会话。
