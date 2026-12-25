@@ -77,3 +77,7 @@
 - [DEV-REVIEW-078-R2 人工评审交接 Issue #45](https://github.com/Idevance/dev-ai-om/issues/45) — Owner 决定不再招募独立评审者，Issue 已关闭（not planned）。P2-01 文档修复闭环不等于 Owner 设计验收。
 
 - [DEV-REVIEW-140 — V0.15 Alpha 有界复审请求（2026-12-25）](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md#14-v015-alpha-bounded-re-review-request--2026-12-25) — 复审 V0.15 对 V0.14 M-01/m-01 的整改；明确 Alpha 不保留历史业务数据，且 Product–Project link 撤回仅阻止未来绑定。待固定候选 blob 并完成复审；不构成 Owner Acceptance 或实现授权。
+
+## DEV-TASK-140 — V0.15 Alpha bounded review
+
+- [V0.15 Alpha 有界复审报告](DEV-REVIEW-140-V0.15-Alpha有界复审报告-2026-12-25.md) — **PASS WITH CONDITIONS** (0 Critical / 0 Major / 2 Minor / 2 Observation); exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107`. Same-assistant consistency review, not independent external review; independent gate pending.
