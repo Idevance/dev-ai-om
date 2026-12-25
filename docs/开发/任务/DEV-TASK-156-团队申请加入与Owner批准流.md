@@ -34,3 +34,7 @@
 
 ## 4. Gates 与流程
 两仓各自门禁（ai-pm workspace 全测+fmt+clippy 容器配方；前端五门）→ 独立评审 → Owner 验收 → 合并部署 → 端到端走查（第二主体由 B2 供给后：申请 → 批准 → 入队 → 建项目验证下游）。
+
+## Status log
+
+- 2026-12-25: 155 合并落地（main `5108b74`，rebase 组合树 1933/1933）→ 本任务派发条件达成，实现代理派出（控制会话；双仓 ai-pm `feat/team-apply-approval` + ai-pm-frontend `feat/team-apply-ui`）。Actor：控制会话；记录：控制会话。
