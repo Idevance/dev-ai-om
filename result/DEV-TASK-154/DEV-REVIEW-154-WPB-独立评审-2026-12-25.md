@@ -144,7 +144,45 @@
 3. 合并登记同批落地 O-4 中心记录 additive 修订（含 launch_metadata=∅ 对 WP-A 的明示与 credential 成员收编）。
 4. Owner 验收门不因 O-1/O-2/O-5/O-6 阻断。
 
-## 12. 评审过程与环境记录
+## 12. 整改轮定向确认（2026-12-25 追加；C-1/C-2/C-3 闭环核证）
+
+整改提交链：6 原提交改写 rebase 至 sem `origin/main @ c0f775a`（新 SHA `f11bcc2`/`bd56be1`/`511a28e`/`9e588b5`/`17a2b12`/`784915a`）+ 三整改提交 `0c85092`（C-1）/`8cdbfd0`（C-2 重编号 0015→0016）/`7f1e5c0`（约束放宽，评审后新增语义变更，本节专项确认）。
+
+### 12.1 全树 delta 核证（无未声明变更）
+
+`git diff 52b70b5 7f1e5c0`（13 文件 +2029/−25）分解：(a) 145 rebase 内容（cli.rs/computer_admin.rs/runner_install.rs/identity_ports.rs/两测试文件/Cargo 与 0015_computer_deleted_audit_action.sql——DEV-REVIEW-145 已评审范围，其中 install_api.rs 的 19 行经逐行比对 = 145 T-3 自检收窄，非整改混入）；(b) 整改面仅两文件：client_wiremock.rs +2（恰为 `bootstrap: None, credential: None` 字面量，无语义）与迁移改名+放宽（下节）。**六个原语义提交内容与初版评审对象一致（除迁移改名/注释）。**
+
+### 12.2 `7f1e5c0` 约束放宽——可接受，确认
+
+- **定性属实**：`runner_setup_ticket.command_id` 自 0013 起即 nullable 且无形状约束——裸票行（双 NULL）是既有许可形态；145 FK 图谱测试的夹具 INSERT（列清单亲读，无 command_id/execution_id）合法使用该形态。初版 XOR CHECK（`(command_id IS NULL) = (execution_id IS NOT NULL)`）对该既有许可空间构成 retroactive 收紧，23514 失败为真回归。**初版评审缺口如实登记**：当时核验了存量行全部满足 XOR，但未核验「schema 既有许可空间被收窄」这一面——放宽整改定性正确。
+- **放宽形态核验**：`CHECK (NOT (command_id IS NOT NULL AND execution_id IS NOT NULL))`——双绑禁令（命令票/执行票互斥）为语义承重面，完整保留；裸票行恢复 0013 以来原状（非本分支引入的许可）；部分索引与 redeem 审计子选择不受影响；迁移注释如实记载成因与纪律归属。
+- **应用层纪律**：两个铸造函数保证逐路径绑定——执行路径 `mint_execution_setup_ticket_tx` 恒写 `execution_id`、`command_id NULL`（测试断言 row.command_id IS NULL）；安装路径铸造恒写 `command_id`（135 测试锚定）——本整改轮零触碰（树形 diff 已证）。
+- **原位修改安全**：0016 从未部署（分支未合并；sqlx::test 临时库逐测重建），部署库仅有主线 0001–0015。
+- **结论：①放宽可接受**——互斥不变量保留 + 应用层纪律有测试锚 + 未部署前提成立 + 文档如实；比初版 XOR 更正确（不 retroactively 收窄既有许可空间）。
+
+### 12.3 ②补充建议（均非阻断，不阻塞合并）
+
+1. **建议（登记即可）**：补一条 schema 级负例测试——INSERT 双非空（command_id + execution_id 同置）→ 断言 23514，把互斥不变量钉死在测试面，防未来约束编辑回归（当前测试仅锚定单侧绑定形态，无双绑直接断言）。
+2. 不需 DB 侧补强：裸票行仍受 `runner_id`/`computer_id` NOT NULL 约束（0013 既有），无孤儿面；部分索引 `WHERE execution_id IS NOT NULL` 语义不变。
+3. WP-A 派发无需因本放宽变更（领取面行为零改动）。
+
+### 12.4 整改头 `7f1e5c0` 门禁亲跑（全部评审自跑）
+
+| 门禁 | 结果 | C-1/C-2/C-3 对应 |
+|---|---|---|
+| Windows workspace 全量 | **286 通过 / 0 失败**（exit 0；含 `full_fk_graph_deleted_child_first_and_ledgers_retained … ok`——23514 触发测试经放宽后转绿；日志 `/d/review154-win-test-r2.log`） | C-2（rebase 组合树） |
+| Linux 容器全量（同 §8 配方，挂载 `/work`） | **289 通过 / 0 失败**（exit 0；含同测试 ok；日志 `/d/review154-container-test-r2.log`） | C-2 |
+| Windows fmt/clippy | 双 exit 0 | — |
+| Linux 容器 fmt/clippy | 双 exit 0 | — |
+| **SDK workspace 全量（Windows）** | **41 通过 / 0 失败**（16 protocol + 25 sdk client）+ `clippy --all-targets -D warnings` exit 0 + fmt exit 0 | **C-1 闭环** |
+| **SDK workspace 全量（Linux 容器）** | **41 通过 / 0 失败** + clippy exit 0 | C-1 双平台闭环 |
+| fixtures 校验器 | （本轮未复跑；本轮 delta 不触 fixtures/协议面——树形 diff 已证） | — |
+
+**C-3 勘误落定**：「SDK 16/0」之真实 SDK workspace 数字 = **41/0**（双平台）；按本节数字登记。
+
+**结论：C-1/C-2/C-3 全部闭环，7f1e5c0 确认放行——可合并（rebase 后 ff）。**
+
+## 13. 评审过程与环境记录
 
 - 实现仓全程只读：代码检视经 `git show`/worktree 只读；门禁在既有只读 worktree `smark-sem-wt154`（HEAD `52b70b5`，全程零改动——`git status` 复核 clean）+ 实现方外置容器缓存目录复用；测试库容器 `sem-test-pg-wt154` 沿用实现方保留实例（评审中唯一变更 = runtime_role 角色删除/复建实验，已复原并验证；评审后容器保留可用）。
 - 评审证据日志（仓外临时路径）：Windows 全量 `/d/review154-win-test.log`；容器全量两轮 `/d/review154-container-test.log`（277/5 挂载工件轮）与 `/d/review154-container-test2.log`（282/0）；fmt/clippy `/d/review154-fmtclippy.log`；实现方遗留 Windows 门禁日志 `/d/review154-win-test.log`（其 279 passed 与本评审逐位一致，交叉印证）。
