@@ -234,3 +234,12 @@
 - V0.10 M-01 closed within targeted scope: `decided_by` principal FK; immutable-update triggers on both review tables; trigger function exception behavior.
 - C-1…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided; O-02 open. Owner Acceptance and implementation authorization remain pending.
 - No ai-pm implementation changes, PR, merge, release or deployment.
+
+
+## C-1 / Evidence Contract Drift preflight — 2026-12-25
+
+- [只读预盘点报告](../../docs/开发/评审/DEV-TASK-140-C1与Evidence-Contract-Drift只读预盘点-2026-12-25.md) 已提交。ai-pm master 最新 HEAD 复核为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`。
+- 已确认 Task Product beneficiary writer 与 REST 路由仍要求 Project provenance；Task repository binding 与 Run API 为 Project execution surfaces；Task create DTO 的可选 Project 不能证明 Product-native 创建链路存在。
+- 已确认 migration 0070 `work_package_evidence` 的直接 evidence ID/URI 字段形态与 DEV-PLAN-006 V0.2 / DEV-PLAN-004 V0.4 的 opaque source key + validation receipt 契约存在 schema-level drift。
+- 本轮是预盘点，不是完整 census；C-1/C-2/Evidence Contract Drift 均保持 OPEN。所有实现路径、适配器、intake、reader/writer、消费者及测试仍需逐一核验。
+- 无 ai-pm 修改、PR、migration、backfill、API/test、merge、release 或 deployment；O-01 未裁决，Owner Acceptance 与实现授权仍 pending。
