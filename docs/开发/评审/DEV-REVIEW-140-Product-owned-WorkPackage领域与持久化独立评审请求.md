@@ -460,4 +460,12 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Minor conditions: add an explicit four-part link-withdrawal test to the implementation evidence matrix; clarify “full cutover program” as excluding generalized migration work, not the bounded Alpha reset/cutover plan.
 - **Review independence limitation:** this report is a same-assistant consistency review, not an independent external review. The independent-review gate remains pending external confirmation.
 - ai-pm `master` rechecked at `277ff0b1922eb575d683e40dbe50e9477ebc1f26`, matching the candidate pin; no implementation source audit was performed.
-- C-1…C-5 and Evidence Contract Drift remain open/deferred as scoped. V0.15 remains DRAFT / NOT OWNER-ACCEPTED; implementation remains NOT AUTHORIZED. No ai-pm changes, PR, merge, release or deployment.
+- C-1…C-5 and Evidence Contract Drift remain open/deferred as scoped. V0.15 was subsequently Owner-accepted as the Alpha design baseline with conditions; focused implementation planning is authorized, implementation remains NOT AUTHORIZED. No ai-pm changes, PR, merge, release or deployment.
+
+
+## 16. Owner Acceptance disposition — 2026-12-25
+
+- [Owner Acceptance decision](../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) records acceptance of exact candidate blob `d4489ad061da89bac3bccd18d1827322f0705107` as the DEV-TASK-140 Alpha design baseline, with conditions.
+- Focused implementation planning is authorized. The two Minor findings and §11 deliverables are carried into that planning.
+- The bounded review remains honestly labeled same-assistant / NOT INDEPENDENT. Any separately required external review remains a distinct quality gate.
+- No implementation, schema, migration, API, test, runtime-data, destructive-reset, deployment or release authorization is granted.
