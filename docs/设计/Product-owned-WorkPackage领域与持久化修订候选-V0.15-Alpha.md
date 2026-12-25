@@ -2,7 +2,7 @@
 
 - Date: 2026-12-25
 - Status: **DRAFT / ALPHA DESIGN CANDIDATE — NOT OWNER-ACCEPTED**
-- Supersedes: V0.13 only as the proposed Alpha implementation baseline; V0.1–V0.13 remain historical and reviewable.
+- Supersedes: V0.14 as the proposed Alpha implementation baseline; V0.1–V0.14 remain historical and reviewable.
 - Parent: [DEV-TASK-140](../开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Scope input: [Alpha 复杂度收敛审查](../开发/评审/DEV-TASK-140-Alpha复杂度收敛审查-2026-12-25.md)
 - Source baseline: historical ai-pm master `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; must be refreshed before implementation.
@@ -173,7 +173,7 @@ These are bounded deliverables. They do not require a 425-file full census or a 
 
 ## 12. Status and authorization
 
-- V0.14 is a proposed Alpha baseline, **not Owner-accepted** until the Owner explicitly accepts it.
+- V0.15 is a proposed Alpha baseline, **not Owner-accepted** until the Owner explicitly accepts it.
 - V0.14 remains a historical candidate with a NEEDS REVISION review; V0.13 remains earlier detailed design/review evidence. Neither imposes a historical business-data retention requirement on V0.15.
 - The Alpha complexity-reduction report is scope rationale, not an implementation approval.
 - No `Idevance/ai-pm` source, SQL/DDL, migration, API, test or runtime data was modified in preparing this candidate.
