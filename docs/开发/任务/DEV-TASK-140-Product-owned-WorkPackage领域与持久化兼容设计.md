@@ -622,3 +622,13 @@ O-01 Option A remains the rule for acceptance decisions on the current post-cuto
 - 治理一致性：V0.15 blob `d4489ad0…` 与 DEV-DECISION-140 blob `09e3d511…` 未变；2 Minor/O-01 承接未遗漏；规划完成未被误认为实现授权；dev-ai-om `773680e1` 后零新提交 + ai-pm master 仍 `277ff0b1`（T-01…T-08 未启动，双重证明）；历史证据零覆盖。
 - Issue #52 状态：OPEN，仅 1 条评论（交付反馈 `issuecomment-8053672972`，2026-12-25T02:40:00Z），无专家响应/接单记录；催促评论草案已写入核验报告 §10.4，**未发布，待 Owner 决定**。
 - 实现授权申请前置门禁未闭合（两项独立评审 + 规划 R-02 Owner 追认）。**Implementation Authorization: NOT GRANTED。**
+
+## 41. Alpha 全量实现交付 — 2026-12-25
+
+- **Owner 实现授权（2026-12-25，dispatch 明示）**：不再等待两项独立评审作为启动前置（两项评审仍 PENDING——V0.15 外部独立评审、实现规划 V0.1 独立评审——保持未完成状态，不得伪造结论）；授权至实现 + PR/CI 验证为止，**不含 merge/deployment/release**。
+- **交付**：ai-pm **PR #86** <https://github.com/Idevance/ai-pm/pull/86>（`feat/dev-task-140-alpha-product-workpackage`，base master @ `277ff0b1`，推送 tip `57fa240e`，约 20 个实现提交）。
+- **T-01…T-08 完成情况**：T-01/T-02/T-03 迁移（0076 owner XOR+可空上下文+PT 段 / 0077 WP 23 表 Product 锚+membership 全局唯一 / 0078 exact-Revision acceptance+beneficiary+Evidence 来源+投影 scope）；T-04 域/服务（unbound 拒绝×4 入口+绑定服务+TaskReadyHandler 防御+audit NULL 变体）；T-05 acceptance 重写（Task 根锁+actor≡accepted_by+current-Revision 门+owner∪beneficiary）；T-06a/b WP 全族 Product 化+Evidence 来源授权+Product 写锁/白名单；T-07 REST/DTO/谓词+IVP-AI-PM-HTTP-001 §7 随迁；T-08 cutover runbook 包（工具就绪，**执行未授权**）。
+- **关键决策（ADR 级）**：① 不建 owner 列唯一锚（无消费者）；② PT- 前缀产品 code 段；③ `work_package_task` PK=(tenant,task) 承载每 Task 一 WP；④ Product-scope 文档不写 `ai.document_revision`（Project 键未放宽），修订唯一台账=work_package_revision（V0.15 §7 最小适配器扩展条款）；⑤ Evidence 来源授权 scope 通道化留增量（fail-closed）；⑥ PA-07 product tasks 反查路由语义退役（旧列集运行期破损）；⑦ guard-pm-api-sql.sh 为本地工具非 CI 门禁（分支前既有红灯维持，apps 直写 SQL 沿仓内风格）。
+- **偏差/风险**：`POST /v1/pm/projects/{id}/work-packages` 退役（前端需迁移）；`GET /v1/pm/products/{id}/tasks` 语义更换；数据承载环境不可直接应用 0076+（空表前提，runbook §7）；规划 R-02（读面授权分层）仍待 Owner 追认。
+- **验证证据（本地）**：迁移冒烟（scratch 库全链重放+XOR/PT 行为）；全量 debug 套件 1883 用例 = 1882 绿 + 1 runner 时序闪失（crate 零改动、隔离复现通过、crate 全量 53/53）；分 crate 全绿（765/588/111/182/37/53）；rustfmt 变更文件门禁绿（117 文件）；既有测试适配 87 文件零删除零 ignore；release 全量套件结果随 CI 评论补录。CI：PR #86 流水线（结果补录）。
+- **两项独立评审仍未完成（PENDING，事实登记）**；R-02 追认仍开放。**最终 merge / cutover 执行 / deployment / release：未授权。**

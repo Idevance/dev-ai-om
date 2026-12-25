@@ -371,3 +371,12 @@
 - 结论：V0.15 外部独立评审 **PENDING**（NOT FOUND）；实现规划 V0.1 独立评审 **PENDING**（NOT FOUND，目标 blob `7b9d0067…` @ `773680e1`，@HEAD 未变）。
 - 一致性全绿：V0.15 blob `d4489ad0…` / DECISION blob `09e3d511…` 未变；ai-pm master 仍 `277ff0b1`，T-01…T-08 未启动；催促评论草案仅入报告 §10.4 未发布，待 Owner 决定。
 - **Implementation Authorization: NOT GRANTED**；本轮零实现动作。
+
+
+## Alpha 全量实现交付 — 2026-12-25
+
+- Owner 实现授权（同日 dispatch：两项独立评审不再作为启动前置，仍 PENDING 如实保留）；授权至实现+PR/CI，不含 merge/deploy/release。
+- 交付：ai-pm **PR #86**（feat/dev-task-140-alpha-product-workpackage @ 57fa240e，base 277ff0b1）：T-01…T-08 全落地——迁移 0076/0077/0078（冒烟通过）、Product-native Task 生命周期+绑定+unbound 全入口拒绝、exact-Revision Acceptance 重写、WP 23 表 Product 化+跨 Project membership+Evidence 来源授权+Product 文档投影、REST Product 面六路由+归属分流闸、cutover runbook 包（执行未授权）。
+- 任务契约侧记录：[DEV-TASK-140 §41](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)（含 7 项 ADR 级决策与偏差清单）；协议随迁 [IVP-AI-PM-HTTP-001 §7](../../protocol/IVP-AI-PM-HTTP-001.md)。
+- 验证：debug 1883 用例（1882 绿+1 时序闪失隔离通过）；分 crate 全绿（765/588/111/182/37/53）；rustfmt 门禁绿；既有测试适配 87 文件零删除；release 套件与 CI 结果随 PR 评论补录。
+- **merge / cutover 执行 / deployment / release：未授权。**
