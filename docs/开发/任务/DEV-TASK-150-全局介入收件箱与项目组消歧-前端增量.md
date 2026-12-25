@@ -1,6 +1,6 @@
 # DEV-TASK-150 — 全局介入收件箱与项目组消歧（前端增量）
 
-- Status: **Authorized · Activated（[DEV-决策-026](../决策/DEV-决策-026-全局介入收件箱与双上下文菜单主从-2026-12-25.md)，Owner 2026-12-25「go」）**
+- Status: **Paused（Owner 2026-12-25「收件箱暂停」——主线优先；授权未撤销，恢复待 Owner）**（原：Authorized · Activated，[DEV-决策-026](../决策/DEV-决策-026-全局介入收件箱与双上下文菜单主从-2026-12-25.md)，Owner 2026-12-25「go」）
 - Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`）
 - Execution Links: 控制会话派发（2026-12-25）；独立评审线照旧
 - 相关：[DEV-决策-026](../决策/DEV-决策-026-全局介入收件箱与双上下文菜单主从-2026-12-25.md)；[DEV-TASK-142](DEV-TASK-142-Product-centric前端IA实现-阶段1骨架-DRAFT未授权.md) 阶段 2（组件纪律与呈现件权威）；`ai-pm` master `f94c6227`（租户级端点已合入）
@@ -23,3 +23,8 @@
 ## 4. Gates
 
 基线 = fetch 后最新 origin/main（`02a9897` 或更新）；eslint 变更文件 `--max-warnings 0` + `vue-tsc` + vitest 全量 + `pnpm build` + `check:i18n` 全绿（CI 暂停，本地门为权威）；测试：白名单防呆、四态、归并/游标/披露复用件不回归、消歧标注双态、导航断言随迁；分支 `feat/global-interventions`（并发会话活跃，显式路径 add）。
+
+## Status log
+
+- 2026-12-25: Owner「go」激活 + 实现代理派出（控制会话）。
+- 2026-12-25: **Owner「收件箱暂停」→ Paused（主线优先：idevance 可部署 + 自己开发自己）**。实现代理即时停止，交接：分支 `feat/global-interventions` @ `02a9897`（=origin/main 基线，无新提交），worktree `D:/projects/wt-ai-pm-fe-150` clean 零改动；已完成仅调研（租户级端点契约实态：信封无顶层 product_id、卡片 product 字段 skip_serializing_if 缺席、6×3 CSV 白名单、非 TrustedHuman 404；前端消歧最小面=projectScoped 组标题动态化），实现量 0%。调研结论可直接复用为恢复上下文包。Actor：Owner；记录：控制会话。
