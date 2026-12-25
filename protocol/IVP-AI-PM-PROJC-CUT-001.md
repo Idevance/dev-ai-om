@@ -1,8 +1,8 @@
 # IVP-AI-PM-PROJC-CUT-001 — AI-PM ↔ ProjC 服务 CUT 线路集成契约（ProjC 边界传输绑定）
 
-- 状态：**Draft（未批准，不构成实现授权）**——待独立评审（MAJOR/MINOR 门）→ 修复 → 定向复核 → Owner 批准；**Owner 批准前 ProjC 服务实现不得写任何 CUT 消费代码**（DEV-TASK-137 阶段 2 硬前置门，同 DEV-决策-017 D17-10 同款门禁）；不得据本记录的 TBD 或示例臆造未定义的线路行为
-- 版本：`0.1.0`（草稿）
-- 创建/更新日期：`2026-12-24`
+- 状态：**Approved（已批准 0.1.0，2026-12-25 Owner「143 批准」）**——已批准≠实现授权、≠启用授权：CUT 消费实现须另立任务独立授权；**「ProjC 权威仓库建立前，不得对任何 CUT 报告 `accepted`」守卫（§13）随批准继续有效**；DEV-REVIEW-143 独立评审 M-1…M-6 修复轮已落（修订轮 1），其定向复核结果返回后随登记回填；不得据本记录的 TBD 或示例臆造未定义的线路行为
+- 版本：`0.1.0`（已批准）
+- 创建/更新日期：`2026-12-24`（批准 2026-12-25）
 - 提供方负责人：ProjC 服务 = `Idevance/congition`（预留/提交两侧）；AI-PM = `Idevance/ai-pm`（回调接收/Task 请求接收两侧）；具体责任人 TBD
 - 消费方负责人：AI-PM（作为 ProjC 预留/提交的调用方）；ProjC 服务（作为回调与 Task 请求的调用方）
 - 协议类型：API（HTTP/REST 请求/响应 + Webhook 式终态回调）
@@ -488,6 +488,7 @@ Authorization: Bearer <PROJC_SERVICE_JWT>
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-24 | 初始草稿：ProjC 边界四操作（预留/提交/回调/Task 请求）线路定案——复用 PC 0.1.1 形状；路由 `/v1/cut/{reservations,submissions}` + `/v1/cut/callbacks/projc` + `/v1/cut/task-requests/projc`，`service: "projc"`；TB-002/TB-004 鉴权链；JCS 规范化 + 单一 SHA-256 摘要（无前缀，二选一理由 §5.6）；回调定位字段 `git_commit_sha` + `project_id` + `changed_paths`（含 `paths_truncated`，**无 anchor 维度**）；Task 请求 `ref_kind` 枚举扩展 `cut`/`proposal`/`projc_object`/`projc_relationship`；`source="projc"` 命名空间隔离；长期非终态规范块；C-1…C-25 + C-26/C-27；修订提案 AMP-1 上报 | 未启用；Draft，不构成实现授权 | DEV-TASK-137 执行会话候选稿；来源基线见文件头；待独立评审 + Owner 批准 |
 | 0.1.0（修订轮 1） | 2026-12-24 | 依据 DEV-REVIEW-143（blob `33a52712`）M-1…M-6 修订：§5.7 accepted 回调示例补 `"paths_truncated": false`（M-1）；§13 前置条件补「ProjC 权威仓库建立前，不得对任何 CUT 报告 `accepted`」规范守卫（M-2，PC 0.1.1 §13 同款）；§5.3/§5.4 `project_id` 行 + Q-11 补线路形态细则——非空、≤128 字节、单路径组件安全（小写 `[a-z0-9._-]`、无设备名/尾点/遍历片段），规则集逐条以 congition `71f60b8` `crates/projc-service/src/topo/layout.rs` `ProjectDirName::parse` 实态为准（M-3，Q-11 保持开放，随批准由 Owner 定案）；§4 1 MiB 限额理由句收窄（M-4，限额数值不变）；§10 补「各边界契约版本空间独立」声明（M-6）；result 归档 README §6 追加登记两项未单列差异 ⑥⑦（M-5） | 零线路语义变更；未启用；维持 Draft 0.1.0，不构成实现授权、不构成批准 | 控制会话修复轮执行代理（Owner 授权直接启动）；依据 DEV-REVIEW-143 blob `33a52712` @ `2550a365`；待定向复核 + Owner 批准 |
+| 0.1.0（批准） | 2026-12-25 | Owner「143 批准」——Draft → **Approved**：0.1.0 全文（含修订轮 1 的 M-1…M-6）整体获批；**批准≠实现授权**（CUT 消费实现另立任务独立授权）、≠启用授权；§13「ProjC 权威仓库建立前，不得对任何 CUT 报告 `accepted`」守卫随批准继续有效；Q-11 `project_id` 线路形态细则随批准生效（M-3 所指 congition `71f60b8` 实态规则集）；DEV-REVIEW-143 续轮定向复核返回后随登记回填 | 未启用；Approved；CUT 消费实现待独立授权任务 | Owner；记录：控制会话 |
 
 ## 16. 绑定条件对照（设计候选 §8.1 七项 → 本记录落点）
 
