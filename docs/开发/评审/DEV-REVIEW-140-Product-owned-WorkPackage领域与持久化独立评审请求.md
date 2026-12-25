@@ -4,7 +4,7 @@
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.13](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.13 targeted independent review requested — pending**
+- Status: **V0.13 targeted independent review completed — PASS WITH CONDITIONS**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -416,3 +416,17 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Confirm no target wording falsely claims implementation conformance or closes C-1/C-2/C-3/C-4.
 - Inherited C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
 - Scope is documentation candidate + pinned source evidence only; no ai-pm implementation, SQL/DDL/migration/backfill/API/test/PR/merge/release/deployment.
+
+
+## 24. V0.13 targeted independent review result — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.13](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md), exact blob `5e6a53df57ea53155dfa0a1cf488d4b55e689fd3`.
+- Source HEAD rechecked: ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; migration 0045 `af81384aafefc535100a2af85184b13d2adba40c`; migration 0042 `024ad98e84e77540c31d4a52554d6c9ddf64f228`; `task_products.rs` `53fd8e692b68f4ad82268a93c37f976ce55e1eed`.
+- Verdict: **PASS WITH CONDITIONS** — 0 Critical / 0 Major / 0 Minor / 0 Observation.
+- V0.12 M-01 closed within targeted design scope: exact non-null Revision for new formal acceptance; tenant-safe same-Task composite FK; current-Revision-only latest-decision gate; explicit legacy-unbound null Revision history excluded from current gate; Task-first write freshness/concurrency contract.
+- V0.12 m-01 closed: O-01 Option A metadata is current and consistent.
+- V0.12 m-02 closed: V0.13 is the current candidate in this request header; earlier candidate verdicts remain historical.
+- O-01 remains DECIDED. Existing ai-pm source still does not conform to the target Revision gate/write contract; this remains an implementation gate.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
+- Full report: [DEV-REVIEW-140 V0.13](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.13.md).
+- No ai-pm implementation/schema/API/test changes, no PR/merge/release/deployment, no Owner Acceptance or implementation authorization.
