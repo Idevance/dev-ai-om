@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.11](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.11.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.11 targeted independent review completed — PASS WITH CONDITIONS**
+- Status: **V0.12 targeted independent review completed — NEEDS REVISION**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -391,3 +391,18 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Keep C-1…C-5 and Evidence Contract Drift OPEN absent complete evidence. Do not infer overall Owner Acceptance or implementation authorization.
 - Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, severity counts, exact candidate blob and source HEAD, plus explicit disposition of O-01 and V0.11 conditions.
 - Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
+
+
+## 22. V0.12 targeted independent review result — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md), exact blob `c214f4e400db74ab8a655b80d8ef28af5a2b1c32`.
+- Source HEAD rechecked: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; inspected source blobs: `task_products.rs` `53fd8e692b68f4ad82268a93c37f976ce55e1eed`, migration 0045 `af81384aafefc535100a2af85184b13d2adba40c`, migration 0042 `024ad98e84e77540c31d4a52554d6c9ddf64f228`.
+- Verdict: **NEEDS REVISION** — 0 Critical / 1 Major / 2 Minor / 0 Observation.
+- M-01: exact-revision acceptance decision is recorded, but the target persistence contract does not require a non-null exact Revision for new acceptance rows or define tenant-safe same-Task Revision FK; current `acceptance_gate` checks latest result only and does not compare `task_revision_id` with `current_task_revision_id`; current write path accepts a nullable Revision.
+- m-01: candidate §2/header retain stale O-01 undecided / returned-to-Owner metadata despite §§6 and 15 recording the approved decision.
+- m-02: request header still labels V0.11 as current while §21 requests V0.12.
+- O-01 business decision: **DECIDED — Option A approved**. M-01 is technical design/conformance work and does not reopen the Owner decision.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
+- Full report: [DEV-REVIEW-140 V0.12](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.12.md).
+- Read-only source review; no ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
+- Recommended next step: V0.13 documentation-only remediation, then fresh targeted review.
