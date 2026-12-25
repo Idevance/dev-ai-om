@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [Product-owned WorkPackage 领域与持久化修订候选 V0.15 Alpha](Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — **DRAFT / 待有界复审；尚未 Owner Acceptance；实现未授权**（DEV-TASK-140；V0.15 已明确 Alpha 无历史业务数据保留义务，Product–Project link 撤回只阻止新绑定，既有绑定保留且仍逐次执行 Project 授权）。
+- [Product-owned WorkPackage 领域与持久化修订候选 V0.15 Alpha](Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — **DRAFT / 待有界复审；尚未 Owner Acceptance；实现未授权**（DEV-TASK-140；V0.15 已记录 Owner 确认：当前无真实用户、仍处于开发阶段，任何历史应用业务数据均无需保留，Product–Project link 撤回只阻止新绑定，既有绑定保留且仍逐次执行 Project 授权）。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.14 Alpha](Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md) — **历史候选 / NEEDS REVISION**；详见 [V0.14 有界独立评审报告](../开发/评审/DEV-REVIEW-140-V0.14-Alpha有界独立评审报告-2026-12-25.md)。
 
 - [Product-wide 人工介入聚合读契约设计候选 V0.2](Product-wide人工介入聚合读契约-设计候选-V0.2.md) — **DRAFT — V0.1 评审条件整改版；待定向复核与 Owner 确认（OD-1…6）；不构成实现授权**（DEV-TASK-141，授权依据 [DEV-决策-020](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-4 design-only；候选 blob `21fb756f`，交付提交 `3c29ab02`，过程见 result/DEV-TASK-141）；按 [DEV-REVIEW-145](../开发/评审/DEV-REVIEW-145-Product-wide人工介入聚合读契约设计-独立评审报告-2026-12-25.md)（PASS WITH CONDITIONS）§8 条件整改：MINOR-1（强制）§0/§4「卡片可见 ⇒ 回复授权必然通过其门链」普适命题收窄为「可见性门 + 人工决策通道门按构造必然通过」并披露两条继承性拒绝路径（检查③ needs_approval 治理级回复门 403、检查⑤清扫间隙瞬态 Conflict；零改造复用既有 REST 结论不变）+ Inbox UI 呈现含义登记；NOTE-1/2/3 一句话级落实；零新增字段/端点/授权分支；设计内容主体（可见性谓词设计/端点契约/GAP-1…6/OD-1…6）与 V0.1 一致。
