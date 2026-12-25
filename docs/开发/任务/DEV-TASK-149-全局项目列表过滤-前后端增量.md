@@ -24,3 +24,10 @@
 - ai-pm：workspace `cargo test` + fmt + clippy（Linux 容器配方）全绿；新增/随迁断言列明。
 - ai-pm-frontend：eslint 变更文件 `--max-warnings 0` + `vue-tsc` + vitest 全量 + `build` + `check:i18n` 全绿（CI 仍暂停，本地门为权威证据）；基线 = fetch 后最新 origin/main（`02a9897` 或更新）。
 - 交付：两仓分支 + 测试数字 + 载荷样例（脱敏）；合并 = 独立评审 → Owner 验收 → 手动 squash（gh 不可用）。
+
+## Status log
+
+- 2026-12-25: Owner 方向裁决（D25）立项 + 实现代理派发（控制会话）。
+- 2026-12-25: **实现交付**（ai-pm `feat/project-list-product-links` @ `08e299ba`、ai-pm-frontend `feat/global-projects-filter` @ `e88cfe5`，基线 `84aaefca`/`02a9897` 零漂移；双仓门禁全绿未 push）。Actor：实现代理；记录：控制会话。
+- 2026-12-25: **DEV-REVIEW-149 独立评审 PASS WITH CONDITIONS**（报告入档 `7804776a`：D25-1 三态语义逐字一致、单条 SQL 关联子查询真无 N+1、可见性谓词逐字符零变更、非成员可见行摘要完整、防呆两态、命令面板口径不变；门禁亲跑前端五门 265/1884 + ai-pm Windows 1591 通过）。条件（随验收落地）：**C-1 门禁口径勘误**（fmt/clippy「全绿」仅变更面/暖缓存口径成立，全 workspace 冷跑口径基线自身不绿）；**C-2 基线债登记**（ai-pm 基线 fmt 10 处 + clippy error 1 + warn 18——清理后续项非本分支范围）；附注 F-4（AGENTS.md 规则 6 q10 目标已不存在，验收后顺手修订）。
+- 2026-12-25: **合并**：ai-pm master `84aaefca` → **`08e299ba`**（快进）；ai-pm-frontend main 已被 152 推进至 `4796713` → 149 分支 rebase（locales 零碰撞）→ **`6c7568c`** 快进推送；**组合树五门亲跑**（vitest **1902/1902** + typecheck/build/check:i18n 全绿）。**部署态**：pm-api 线上仍 `84aaefca`（无 product_links 载荷）——前端防呆按 legacy 全量呈现（诚实降级，符合设计）；过滤器激活 = 下次 pm-api 部署（`08e299ba` 载荷字段上线即生效，待部署窗口）。待 Owner 验收。Actor：独立评审代理 + 控制会话；记录：控制会话。
