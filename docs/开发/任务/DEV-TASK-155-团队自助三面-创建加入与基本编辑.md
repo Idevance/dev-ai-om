@@ -27,3 +27,8 @@
 ## 4. Gates 与流程
 
 eslint 变更文件 `--max-warnings 0` + `vue-tsc` + vitest 全量 + `pnpm build` + `check:i18n`；测试：三面各自正反例（建队 201/409、join preview→accept→幂等/错误态、编辑 Owner 写/非 Owner 只读）+ 导航断言；独立评审 → Owner 验收 → 合并部署。
+
+## Status log
+
+- 2026-12-25: Owner 方向立项 + 实现代理派发（控制会话）。
+- 2026-12-25: **实现交付**（分支 `feat/team-self-service` @ `0f37bef`，基线 `6c7568c` = 现行 main，5 提交 30 文件 +1787/−180，未 push）：面 1 创建团队（`/onboarding/create` 复用强化 + 409 认领制诚实结果面 + TeamSwitcher/AI 页/General 页三处入口 + 201 分流）；面 2 申请加入（**新建 `/join`**：单输入框双格式自适应——链接参数截取 + invitations/links preview 自动回退锁定 accept 端点；深链未登录 redirect 带 token；七态诚实分型；`/invitation/accept` 保留 accept_path 兼容）；面 3 基本编辑（Owner PATCH name/description，**slug 只读化**——旧实现 PATCH 下发 slug 会置空覆盖服务端同步值，修正；非 Owner 禁用只读）。顺带修复三处既有缺陷（错误对象直传 translateError 退化 / AuthLoadingView 深链吞没）。门禁：eslint 17 文件 0 / vue-tsc 0 / vitest **271 文件 1924 用例**（基线 269/1902）+ build + check:i18n 6771 对齐。独立评审已派。Actor：实现代理；记录：控制会话。
