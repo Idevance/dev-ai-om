@@ -2,14 +2,15 @@
 
 - Task: [DEV-TASK-141](../../docs/开发/任务/DEV-TASK-141-Product-wide人工介入聚合读契约设计.md)
 - Authorization: [DEV-决策-020](../../docs/开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-4（Owner 2026-12-25「go」）——design-only；实现未授权
-- Status: **In Progress — 设计候选 V0.1 已交付（2026-12-25），待独立评审 + Owner 确认（AC-06）**
+- Status: **In Progress — 设计候选 V0.1 已交付（2026-12-25）并经独立评审 DEV-REVIEW-145（PASS WITH CONDITIONS），V0.2 整改轮待执行；Owner 确认待（AC-06）；实现未授权**
 - Working mode: 仅主线（main 直接小提交）；无分支/PR
 
 ## Artifacts
 
 | Artifact | Purpose | Source / provenance | Status |
 |---|---|---|---|
-| [Product-wide 人工介入聚合读契约设计候选 V0.1](../../docs/设计/Product-wide人工介入聚合读契约-设计候选-V0.1.md) | 跨 Project 人工介入聚合读面契约：现状核验、可见性枚举谓词（现行授权/实现谓词/目标态三层）、聚合端点候选契约（对象模型/分页/payload/一致性）、回复复用闭合论证、deadline 事实契约、缺口登记 GAP-1…6、开放决策 OD-1…6、评审要求 | 设计执行会话 2026-12-25，dev-ai-om main 提交 `2934b431`，候选 blob `26044f22205a985b6921a35a1c13455dff0c834f`；源基线 ai-pm `origin/master@277ff0b1` + ai-pm-frontend `origin/main@9ce399b0`（blob 清单见候选「源基线」节）；dev-ai-om 落笔时 main `3d599a35` | DRAFT — 待独立评审与 Owner 确认 |
+| [Product-wide 人工介入聚合读契约设计候选 V0.1](../../docs/设计/Product-wide人工介入聚合读契约-设计候选-V0.1.md) | 跨 Project 人工介入聚合读面契约：现状核验、可见性枚举谓词（现行授权/实现谓词/目标态三层）、聚合端点候选契约（对象模型/分页/payload/一致性）、回复复用闭合论证、deadline 事实契约、缺口登记 GAP-1…6、开放决策 OD-1…6、评审要求 | 设计执行会话 2026-12-25，dev-ai-om main 提交 `2934b431`，候选 blob `26044f22205a985b6921a35a1c13455dff0c834f`；源基线 ai-pm `origin/master@277ff0b1` + ai-pm-frontend `origin/main@9ce399b0`（blob 清单见候选「源基线」节）；dev-ai-om 落笔时 main `3d599a35` | DRAFT — 独立评审已完成（见下行），V0.2 整改轮待执行；Owner 确认待（AC-06） |
+| [DEV-REVIEW-145 独立评审报告](../../docs/开发/评审/DEV-REVIEW-145-Product-wide人工介入聚合读契约设计-独立评审报告-2026-12-25.md) | 候选 V0.1 独立评审：verdict **PASS WITH CONDITIONS**（0 BLOCKER / 0 MAJOR / 2 MINOR / 3 NOTE）；§1.4 TEAM-COLLAB 已合入 master 发现独立证实为真；MINOR-1 回复闭合命题收窄（needs_approval 治理回复门披露）；MINOR-2 上游陈旧陈述移交；评审请求 blob `d1534268`（提交 `b1469115`，控制会话补登） | 独立评审会话 2026-12-25（fresh session，与候选作者/前序评审会话无关）；评审读基线 dev-ai-om main `a6fc4412`→`9906dee4`（评审期间并发推进，候选/任务 blob 未变）；复核源基线同候选（ai-pm `origin/master@277ff0b1` + ai-pm-frontend `origin/main@9ce399b0`，blob 逐一比对一致） | 完成 — V0.2 按 §8 修订条件整改后定向复验 |
 
 ## Source audit baseline（钉时 2026-12-25）
 
@@ -21,7 +22,7 @@
 ## Verification status
 
 - Source audit: completed（设计执行会话独立取证，全部结论带精确 blob；`git ls-tree` / `git cat-file -p` / `git grep`，MSYS 未用 `git show rev:path`）。
-- Independent review: pending（评审要求见候选 §8）。
+- Independent review: **completed（2026-12-25）**——DEV-REVIEW-145 verdict PASS WITH CONDITIONS（0 BLOCKER / 0 MAJOR / 2 MINOR / 3 NOTE）；V0.2 整改条件见报告 §8（MINOR-1 修订为强制条件；MINOR-2 移交控制会话/Owner，不阻塞候选）。（评审要求见候选 §8。）
 - Owner confirmation: pending（AC-06：候选经独立评审 + Owner 确认后方可作为实现授权输入）。
 - Implementation authorization: **not granted**.
 - 并发推进披露：DEV-TASK-140 线在 2026-12-25 高频推进（落笔时 main `3d599a35` 含其 V0.11 评审随迁提交）；本任务对其仅只读引用、用钉时 + 委托其任务文档表述，未修改其任何文件。
