@@ -430,3 +430,12 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
 - Full report: [DEV-REVIEW-140 V0.13](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.13.md).
 - No ai-pm implementation/schema/API/test changes, no PR/merge/release/deployment, no Owner Acceptance or implementation authorization.
+
+## 13. V0.14 Alpha bounded review — completed 2026-12-25
+
+- Candidate: [V0.14 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md), exact blob `7efd874fae0e0ab6bd9a4e9b24f7db725e8c7679`.
+- Report: [V0.14 Alpha bounded independent review](DEV-REVIEW-140-V0.14-Alpha有界独立评审报告-2026-12-25.md).
+- Verdict: **NEEDS REVISION** (Critical 0 / Major 1 / Minor 1 / Observation 1).
+- Major M-01: V0.14 and the governing task still require historical business-data preservation, contrary to Owner clarification that Alpha need not retain historical business data. Remove legacy-row preservation/read-parity requirements and define a safe destructive reset/cutover; retain operational migration recovery and governance audit trail.
+- Minor m-01: define Product–Project link withdrawal behavior after Task binding.
+- This bounded review does not close exhaustive C-1…C-5 or Evidence Contract Drift, does not constitute Owner Acceptance and does not authorize implementation. No ai-pm implementation changes.
