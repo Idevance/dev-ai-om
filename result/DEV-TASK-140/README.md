@@ -206,3 +206,12 @@
 - [V0.10 independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
 - C-1 remains OPEN pending full schema and consumer census. O-01 unresolved; C-2…C-5 and evidence-contract drift remain OPEN.
 - No ai-pm implementation changes or implementation authorization.
+
+
+## V0.10 targeted independent review — NEEDS REVISION — 2026-12-25
+
+- [DEV-REVIEW-140 V0.10 report](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.10.md): **NEEDS REVISION** (0 Critical / 1 Major / 0 Minor / 0 Observation).
+- Rechecked ai-pm HEAD `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline migration blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- M-01: `acceptance_criterion_verdict.decided_by` principal FK omitted; immutable-update triggers on `acceptance_criterion_verdict` and `review_finding` omitted.
+- V0.9's three named omissions corrected at the targeted identification/classification level, but exact schema inventory is not yet complete. C-1…C-5 and evidence-contract drift remain OPEN; O-01 unresolved.
+- Next bounded step: V0.11 docs-only correction and fresh targeted review. No ai-pm implementation changes or authorization.
