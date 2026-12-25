@@ -594,3 +594,14 @@ O-01 Option A remains the rule for acceptance decisions on the current post-cuto
 - This was a same-assistant bounded consistency review, **not an independent external review**. Independent-review gate remains pending external confirmation.
 - C-1…C-5 and Evidence Contract Drift remain open/deferred as scoped; §11 design-freeze deliverables remain required.
 - V0.15 remains DRAFT / NOT OWNER-ACCEPTED; implementation remains NOT AUTHORIZED. No ai-pm source/schema/API/test/migration/runtime data changes, PR, merge, release or deployment.
+
+## 27. V0.15 Alpha design baseline — Owner ACCEPTED WITH CONDITIONS — 2026-12-25
+
+- Decision: [V0.15 Alpha 设计基线 Owner Acceptance](../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md).
+- Accepted candidate exact blob: `d4489ad061da89bac3bccd18d1827322f0705107`.
+- The Product Owner explicitly accepted this exact V0.15 candidate as the DEV-TASK-140 Alpha design baseline and authorized focused implementation planning.
+- The candidate file/blob remains unchanged as the exact reviewed artifact; the Owner decision is recorded separately to preserve review-target integrity.
+- The two Minor review conditions and V0.15 §11 design-freeze deliverables are carried into the focused implementation design/evidence plan. Same-assistant review is not represented as independent review; any separately required external review remains a distinct quality gate.
+- Authorized: implementation planning, touched-surface matrix, bounded reset/cutover plan, test/evidence plan and preparation of an implementation authorization proposal.
+- Not authorized: ai-pm source/schema/DDL/migration/API/test/runtime-data changes, destructive reset/bootstrap execution, implementation PR/merge, deployment or release.
+- No historical application business data retention is required; governance records, Git history, applied migration history and required operational audit evidence remain protected.
