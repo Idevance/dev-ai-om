@@ -260,7 +260,7 @@ Conditions:
 | O-01 acceptance revision freshness | No policy selected. | OPEN — Owner decision |
 | O-02 legacy compatibility/cutover | Expanded Task-reference inventory only; no row-level migration/parity proof claimed. | OPEN |
 
-C-1…C-5 and evidence-contract drift remain OPEN. This V0.9 candidate is documentation-only and must receive a fresh independent review. It does not grant Owner Acceptance or implementation authorization.
+C-1…C-5 and evidence-contract drift remain OPEN. V0.9 remains a historical documentation candidate; V0.10 is the current documentation candidate and must receive a fresh independent review. Neither candidate grants Owner Acceptance or implementation authorization.
 
 
 ## 13. V0.9 independent review remediation record
