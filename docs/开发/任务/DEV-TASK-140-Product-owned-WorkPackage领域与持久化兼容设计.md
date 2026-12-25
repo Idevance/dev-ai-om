@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.9 independently reviewed NEEDS REVISION; V0.10 documentation remediation required; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **In Progress — V0.10 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -395,3 +395,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - V0.8 M-02 targeted route corrections are verified; full route and non-HTTP caller census remains OPEN.
 - Acceptance actor mismatch remains an implementation gate; O-01 remains undecided; O-02 and C-1…C-5/evidence-contract drift remain OPEN.
 - Next bounded step: V0.10 documentation-only remediation, followed by fresh independent review. No ai-pm implementation is authorized.
+
+
+## 26. V0.10 documentation remediation delivered — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md), blob `f6c5e62046c4478a4ab8f4662373ab65dc813d2a`.
+- Remediation input: V0.9 independent review NEEDS REVISION.
+- Added `delivery.task_repository` with its baseline columns/defaults/role CHECK and composite Task FK with ON DELETE CASCADE; classified as Project execution/resource binding and unavailable pre-bind.
+- Replaced the inaccurate unknown-schema row for `delivery.acceptance_criterion_verdict` with exact baseline columns, CHECKs, PK/unique constraints and criterion/Run/tenant-Project FKs; classified as indirect Task dependency.
+- Added `delivery.review_finding` with exact known columns, PK/unique constraints and criterion/Run/tenant-Project FKs; classified as indirect Task-dependent review record.
+- Source rechecked at ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- [V0.10 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
+- This is a targeted correction only; C-1 remains OPEN pending complete schema/consumer census. O-01 remains undecided; C-2…C-5 and evidence-contract drift remain OPEN.
+- No ai-pm implementation/schema/API/test changes, PR, merge, release or deployment.
