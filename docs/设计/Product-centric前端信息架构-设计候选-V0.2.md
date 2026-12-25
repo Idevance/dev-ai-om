@@ -2,7 +2,7 @@
 
 - 日期：2026-12-24
 - 更新：2026-12-24 V0.2 —— 按 [DEV-REVIEW-144 独立评审报告](../开发/评审/DEV-REVIEW-144-Product-centric前端信息架构设计-独立评审报告-2026-12-24.md)（PASS WITH CONDITIONS）§9 修订条件完成 MINOR-1/2/3 整改（变更摘要见 §0）；同日按报告 §11 定向复核（NEEDS REVISION）修法落地 MINOR-1 单句微整改（变更摘要见 §0 第 4 条）；状态不变
-- 状态：**DRAFT — V0.1 评审条件整改版；待 Owner 确认**
+- 状态：**已接受（Owner 2026-12-25「go」，[DEV-决策-020](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-1）——Product-centric 前端 IA 设计基线；设计接受 ≠ 实现授权**
 - 任务：[DEV-TASK-139](../开发/任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - 治理 Issue：[dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
 - 适用实现仓库：`Idevance/ai-pm-frontend`、`Idevance/ai-pm`
@@ -219,6 +219,8 @@ Project
 所有 Figma 页面应以现有 API/协议能力矩阵为依据；缺失能力用设计注释标识“依赖后端契约”，不可通过视觉稿暗示已实现。
 
 ## 9. Owner decisions still required
+
+> 裁决注记（2026-12-25，DEV-决策-020）：本节 ②③ 已按推荐项确认（D20-2/D20-3）；① 已确认并落地为 DEV-TASK-141（D20-4）；④ 维持开放，待 DEV-TASK-140 Owner 接受后另行裁决（D20-5）。下文原始问题文本保留作历史。
 
 1. **Product Task 的规范集合**：Owner 已确认 WorkPackage 属于 Product，且可跨 Project 组织 Tasks。仍需 DEV-TASK-140 审计后确定 Product Execution 的规范集合如何同时处理 Product-owned WorkPackages、WorkPackage primary Tasks、现有 `task_product` 显式关联和历史/administrative Tasks；不能把它们混为同一关系。
 2. **Product-wide aggregation**：是否接受为 Harness Inbox 和 Execution 建立 Product-scoped read model/API 的独立后续任务，而不是由前端逐 Project 拉取并合并？本候选推荐服务端聚合，以保证权限、分页和一致性。Owner 方向输入（§13，2026-12-24）将全局聚合入口定位为两大核心参与方式的前提，进一步强化本推荐；本决策仍待正式确认。

@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-139](../../docs/开发/任务/DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md)
 - Governance issue: [dev-ai-om#50](https://github.com/Idevance/dev-ai-om/issues/50)
-- Status: **设计候选已提交至 main；PR #51 已按 Owner 授权关闭（未合并）；独立评审完成（PASS WITH CONDITIONS，2026-12-24）；候选 V0.2 条件整改（MINOR-1/2/3）已交付并经定向复核（MINOR-2/3 闭环；MINOR-1 单句微整改已落地），Owner 开放决策确认仍待**
+- Status: **Completed（2026-12-25）——Owner「go」验收：V0.2 为 Product-centric 前端 IA 设计基线（[DEV-决策-020](../../docs/开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-1）；§9 ②③按推荐项确认、①落地 DEV-TASK-141（D20-4）、④维持开放（D20-5）；实现仍未授权**
 - Historical accidental PR: [#51](https://github.com/Idevance/dev-ai-om/pull/51) — closed unmerged; no PR workflow is used for dev-ai-om documentation.
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 
@@ -24,6 +24,6 @@
 - Independent review: **completed 2026-12-24 — PASS WITH CONDITIONS**（报告见 Artifacts；候选保持 DRAFT，V0.2 修订条件见报告 §9）. Review ID 原 DEV-REVIEW-139，撞号结案改号 DEV-REVIEW-144（处置见请求文件）.
 - V0.2 条件整改已交付（2026-12-24，MINOR-1/2/3；候选 blob `2a47136a151f39e40d49fe429147a691885352e3`），定向复核完成（见下条）；按报告 §9 无需整轮重审.
 - V0.2 定向复核：**MINOR-2/3 CLOSED、MINOR-1 微整改落地**（2026-12-24，DEV-REVIEW-144 报告 §11，verdict NEEDS REVISION 定向；MINOR-1 修法 = §11 单句刷新为落笔时 main 实态；当前候选 blob `dfef1739e25a9e61fff2cab5f0d73d30b1f2d035`，交付提交 `ab1aec00`）；按 §11.4 无需扩大复核范围；Owner 确认仍待.
-- Owner acceptance: pending（§9 四项开放决策 + 评审报告 §7）.
+- Owner acceptance: **ACCEPTED 2026-12-25**——[DEV-决策-020](../../docs/开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)（D20-1 基线验收；D20-2/3 §9-②③；D20-4 §9-①→DEV-TASK-141；D20-5 §9-④开放；D20-6 §13 正式化）. 验收对象 blob `dfef1739`；验收后状态注记版 blob `23ec8582`.
 - Implementation authorization: **not granted**.
 - WorkPackage Product ownership: Owner-confirmed; physical/domain compatibility design delegated to DEV-TASK-140; no implementation implied.
