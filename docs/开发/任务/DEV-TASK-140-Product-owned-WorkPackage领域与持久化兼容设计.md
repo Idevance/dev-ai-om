@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.14 Alpha bounded review NEEDS REVISION；历史业务数据无需保留；待修订后复审与 Owner Acceptance；实现未授权**
+- Status: **In Progress — V0.14 NEEDS REVISION；V0.15 Alpha 候选已形成，明确历史业务数据无需保留及 link 撤回语义；待有界复审与 Owner Acceptance；实现未授权**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -50,8 +50,8 @@
 5. Product–Project association cardinality and lifecycle impact analysis.
 6. Existing `task_product` relationship reconciliation: retain, derive, replace, or transitional coexistence; no assumption before evidence.
 7. Product-scoped WorkPackage identity/code uniqueness and document storage path implications.
-8. Versioned persistence/API/application-service amendment candidate; support the required current workflow; historical business-data retention is not required for Alpha.
-9. Data migration/backfill strategy with strict no-guess rules, ambiguity handling, dual-read/dual-write decision gates, rollback and observability.
+8. Versioned persistence/API/application-service amendment candidate; support the required current workflow; Alpha does not require retention of historical application business data.
+9. Explicit fresh-bootstrap or controlled destructive cutover strategy; define the data-loss boundary, preconditions, operator confirmation, operational recovery and post-cutover validation. No historical business-data backfill, dual-read or dual-write is required.
 10. Product-centric frontend implications for Goal-chat, Harness Inbox, Execution and Resources.
 11. Independent review request and result archive.
 
@@ -61,9 +61,10 @@
 - Do not rewrite historical DEV-TASK-075 implementation records or claim its project-scoped implementation was Product-scoped.
 - Do not infer Product ownership from a Task's Project alone.
 - If a Project is associated with multiple Products, do not arbitrarily choose one Product for a WorkPackage.
-- Preserve existing WorkPackage IDs, revisions, evidence, evaluation snapshots, acceptance records, audit history and document provenance.
-- No destructive migration or data backfill in this Task.
-- Migration proposal must define legacy Project-scoped record compatibility, explicit owner confirmation for ambiguous mapping, and safe read/write transition.
+- Historical application business rows (WorkPackage, Task, Acceptance, beneficiary, Evidence, evaluation and projections) do not need to be retained for Alpha; a fresh bootstrap or controlled destructive reset is permitted after explicit Owner-approved implementation activation.
+- Do not rewrite already-applied migration files or erase governance records, Git history, review reports or deployment/audit evidence.
+- No historical business-data backfill, legacy-row classification, dual-read or dual-write is required unless a later explicit Owner decision names a dataset to retain.
+- The cutover plan must define exact affected schemas/tables, excluded data, preconditions, operator confirmation, backup/restore for operational recovery, failure recovery and post-cutover validation.
 - Any source/schema/API/migration implementation requires a separate implementation Task and explicit Owner activation.
 
 ## 5. Non-goals and authorization
@@ -81,7 +82,7 @@ This Task does not amend the approved DEV-PLAN-002 V1.1 or DEV-DECISION-003 by i
 - AC-03: WorkPackage-to-Task, WorkPackage-to-Requirement, WorkPackage-to-Milestone and evidence relations have explicit cross-scope integrity rules.
 - AC-04: Product–Project association changes and multi-Product Project edge cases are addressed.
 - AC-05: Existing `task_product` semantics are reconciled rather than silently conflated with WorkPackage membership.
-- AC-06: Migration/backfill is no-guess, history-preserving, reversible at the application rollout level, and handles ambiguous legacy data.
+- AC-06: Alpha cutover has an explicit and bounded business-data loss boundary; fresh bootstrap or controlled destructive reset is recoverable operationally and validated after cutover. No historical business-data retention/backfill is required.
 - AC-07: Existing DEV-TASK-075 implementation is treated as shipped legacy shape requiring compatibility, not retroactively reclassified.
 - AC-08: Independent review closes BLOCKER/MAJOR findings.
 - AC-09: Owner accepts the versioned domain/persistence amendment before any implementation Task is proposed for activation.
@@ -565,3 +566,13 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Owner clarified that Alpha does not need to retain historical business data. M-01: V0.14 §§2.4/4/5/9 and this task's §§3/4/6 still require historical row preservation, legacy Acceptance classification, old-record readability and history-preserving migration. These must be removed/re-scoped; governance documents and migration audit trail remain distinct from application business rows.
 - m-01: define behavior when Product–Project link is withdrawn after an already-bound Task exists.
 - Core Alpha domain boundaries and exact-Revision Acceptance remain coherent. No ai-pm source/schema/API/test/runtime data changed. Owner Acceptance pending; implementation unauthorized.
+
+
+## 25. V0.15 Alpha remediation and Owner clarifications — 2026-12-25
+
+- V0.14 independent review result: **NEEDS REVISION** (0 Critical / 1 Major / 1 Minor / 1 Observation); report remains immutable historical evidence for V0.14 blob `7efd874f`.
+- V0.15 candidate: [Product-owned WorkPackage V0.15 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md), created by governance commit `59369055bdfa224355dd04f4e923e503a01703c6`.
+- Owner clarification: historical application business data does not need to be retained for Alpha. No old WorkPackage/Task/Acceptance/beneficiary/Evidence rows, legacy-unbound Acceptance cohort, history parity, backfill, dual-read or dual-write requirement is imposed. Governance documents, decisions, review reports and Git/deployment audit history remain governance evidence and are not application business data.
+- Cutover must still define fresh bootstrap vs controlled destructive reset, exact data-loss boundary, preconditions, operator confirmation, operational backup/restore and failure recovery, deployment sequencing and post-cutover validation. Do not rewrite already-applied migration history.
+- Product–Project link withdrawal after Task binding: blocks future bindings only; already-bound Tasks retain their execution Project. Every Project resource/action continues to require the existing Project authorization; Product membership grants no Project access.
+- V0.15 is DRAFT / NOT OWNER-ACCEPTED. Implementation remains unauthorized.
