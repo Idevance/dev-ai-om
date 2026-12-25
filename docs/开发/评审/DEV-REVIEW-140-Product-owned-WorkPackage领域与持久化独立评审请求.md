@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.10](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.11](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.11.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.10 targeted independent review completed — NEEDS REVISION**
+- Status: **V0.11 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -355,3 +355,18 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Full report: [DEV-REVIEW-140 V0.10](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.10.md).
 - Read-only review. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
 - Recommended next step: V0.11 documentation-only correction, then fresh targeted review.
+
+
+## 19. V0.11 targeted independent review request — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.11](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.11.md), exact blob `a1a828ffb0c182767df1b5a40146477941e886ba`.
+- Remediation input: V0.10 independent review NEEDS REVISION (0 Critical / 1 Major / 0 Minor / 0 Observation).
+- Source baseline rechecked: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; migration `migrations/0001_baseline.sql`, blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- Review scope:
+  1. Verify nullable `acceptance_criterion_verdict.decided_by → core.principal(id)` FK.
+  2. Verify `trg_criterion_verdict_immutable BEFORE UPDATE` and `trg_review_finding_immutable BEFORE UPDATE`, including invocation of `delivery.forbid_row_update()`.
+  3. Verify the function body raises an exception with `OLD.id`, `TG_TABLE_SCHEMA`, and `TG_TABLE_NAME`, so the trigger rejects UPDATE.
+  4. Confirm the three V0.10 M-01 corrections are reflected in the candidate's exact known schema facts without overstating full inventory completeness.
+  5. Keep C-1…C-5 and Evidence Contract Drift OPEN; keep O-01 undecided; do not infer Owner Acceptance or implementation authorization.
+- Required verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, severity counts, exact candidate blob/source HEAD and line-level evidence.
+- Read-only independent review only. No ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
