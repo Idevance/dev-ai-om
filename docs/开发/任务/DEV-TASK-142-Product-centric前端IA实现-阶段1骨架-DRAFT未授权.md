@@ -1,13 +1,12 @@
 # DEV-TASK-142 — Product-centric 前端 IA 实现 · 阶段 1 骨架（DRAFT 契约，未激活未授权）
 
-> **状态警示：本文件是 Draft 任务契约（拟稿），未激活、未授权、不可派发。**
-> 激活前提：① Owner 对本契约范围的明确授权（本契约本身不产生任何授权）；② 阶段 2（Harness Inbox 实区）另依赖 [DEV-TASK-141](DEV-TASK-141-Product-wide人工介入聚合读契约设计.md) 候选经独立评审 + Owner 确认后的实现授权。
+> **状态（2026-12-25 更新）：已激活——Owner「授权」+ [DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3。阶段 2（Harness Inbox 真实数据面）按 D23-4 在后端端点合入后派发。以下原始拟稿警示保留为历史。**
 > 依据链：设计基线 = [DEV-TASK-139 V0.2](../../设计/Product-centric前端信息架构-设计候选-V0.2.md)（Owner 已验收，[DEV-决策-020](../决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-1）；裁决 = D20-2（四区主导航 + Product Overview 默认工作区 + Settings 下沉）、D20-3（Resources 初期只读）。
 > 拟稿：控制会话，2026-12-25（Owner「推进」指示下的派发材料准备；design ACCEPT 可备派发材料 ≠ 实现授权，同 DEV-决策-014 先例）。
 
 - Task ID（拟）: `DEV-TASK-142`
 - Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`）
-- Status: **DRAFT — NOT AUTHORIZED / NOT ACTIVATED**
+- Status: **Authorized · Activated（[DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3，Owner 2026-12-25「授权」）**
 - 拟授权范围（激活后生效）: 仅 `ai-pm-frontend` 阶段 1 范围；不改 `ai-pm` 后端、不改 API/DDL/协议。
 
 ## 1. Objective（拟）
@@ -43,3 +42,7 @@
 - 实现仓库流程：`ai-pm-frontend` 按其 PR 工作流（Owner 合并）；dev-ai-om 侧交付记录直接 main。
 - 独立评审：阶段 1 交付后独立验证 + Owner 验收；本契约激活本身即 Owner 授权行为。
 - 证据：路由变更清单、四态展示截图/测试、深链回归记录、精确 commit。
+
+## Status log
+
+- 2026-12-25: Owner「授权」激活本任务（[DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3）；按 §2 阶段 1 范围执行。Actor：控制会话。
