@@ -261,3 +261,13 @@
 - No historical acceptance is rebound/deleted and no revision identity is fabricated.
 - [V0.12 design candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md) records the decision; [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) updated.
 - This resolves O-01 only. C-1…C-5 and Evidence Contract Drift remain OPEN; overall Owner Acceptance and implementation authorization remain pending. No ai-pm implementation changes.
+
+
+## V0.12 targeted independent review — NEEDS REVISION — 2026-12-25
+
+- [DEV-REVIEW-140 V0.12 report](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.12.md): **NEEDS REVISION** (0 Critical / 1 Major / 2 Minor / 0 Observation).
+- Candidate blob: `c214f4e400db74ab8a655b80d8ef28af5a2b1c32`; source HEAD: ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`.
+- O-01 Option A is approved. M-01 is a remaining technical contract gap: new acceptance must bind a non-null exact Task Revision with tenant-safe same-Task referential integrity; completion gate must compare acceptance Revision to current Task Revision; legacy null-revision history must never be treated as current acceptance.
+- m-01/m-02: stale O-01 metadata in V0.12 and stale V0.11 current-candidate header in review request.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
+- Next: V0.13 documentation-only remediation and fresh targeted review. No ai-pm implementation or schema changes, no Owner Acceptance or implementation authorization.
