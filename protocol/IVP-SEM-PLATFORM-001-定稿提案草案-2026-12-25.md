@@ -1,6 +1,6 @@
 # IVP-SEM-PLATFORM-001 定稿提案草案（2026-12-25）— 派发桥载荷/触发/回流/身份条款化
 
-- 状态：**草案提案（Draft Proposal）——已经一轮独立评审（[DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)，PASS WITH CONDITIONS，报告 blob `d135066e`）并完成修订轮 1（2026-12-25：条件 A/B/C 实质回填 T-10/条件 D 勘误 R-9/条件 E–G 配套改述，见配套设计候选 V0.2 §0）；仍未批准、不构成实现授权，不改动 [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) 原记录文件**
+- 状态：**已整合并批准（2026-12-25 如实化）——本提案 R-1…R-9 已经控制会话整合入 [IVP-SEM-PLATFORM-001](IVP-SEM-PLATFORM-001.md) 0.3（Approved 2026-12-25，整合后记录 blob `67c5081c`；Owner「按推荐」批准 T-1…T-11 裁决包 [DEV-决策-027](../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) + [DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md) PASS + 定向复核 PASS）。本文件转为整合依据候选文本（历史留档），不再独立流转；其规范效力以 0.3 记录为准。批准 ≠ 实现授权（实现归 DEV-TASK-154）**
 - 修订：`2026-12-25 修订轮 1` —— 依据 DEV-REVIEW-151 §7 条件 A–G + M2 主线执行轮登记（dev-ai-om `15e83ff5`）+ G-3 修复轮交付登记（dev-ai-om `5c22f06d`；修复提交 window-runner `feat/g3-verify-predicate` @ `d0d3c9e`）：§10 T-10 范围扩充（双 URL 约定/G-3 前置/服务主体子问题/租约续期）、§10+§6 T-9 增候选③叠加、§0+§9 R-9 勘误（原记录无 §15）；C1–C6 对应主干条款（R-1…R-8）零改动（评审口径：定向复核即可）
 - 提案目标：原记录 Draft 0.2 → **Draft 0.3**（评审 + 双边确认 + Owner 批准后方可 Approved；§7 既有 breaking 规则不动）
 - 作者：M3 设计代理（控制会话派发，2026-12-25）

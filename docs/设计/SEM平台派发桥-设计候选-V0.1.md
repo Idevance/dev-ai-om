@@ -36,7 +36,7 @@
 | [技术-决策-基线-登记册](../治理/技术-决策-基线-登记册.md) TB-002/TB-006/TB-007/TB-013 条目 | 登记册 working tree | `fc7bd592` |
 | [DEV-TASK-135](../开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（收尾节：guidance/setup_ticket/cpk_ 链、平台基址口径；V0.2 增：M2 执行轮 + G-3 修复轮登记行） | Completed（Owner 2026-12-25 验收）；V0.1 写作时点 blob `507988ad`，现行 main `6dd27876`（漂移 = `15e83ff5` M2 登记 + `5c22f06d` G-3 修复登记两行追加，已解释） | `507988ad`→`6dd27876` |
 | [无人值守 MCP 初始安装设计候选](../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（V0.2 先例与诚实口径来源） | Owner 批准（含 OC-1…OC-5） | `cc3818ff` |
-| [协议目录](../../protocol/catalog/README.md) | 登记册 working tree | `1dfb38a1` |
+| [协议目录](../../protocol/catalog/README.md) | 登记册 working tree（2026-12-25 0.3 整合轮重钉，原时点 `1dfb38a1`） | `4d06a7d0` |
 | **V0.2 增**：[DEV-REVIEW-151 独立评审报告](../../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)（修订轮直接依据） | PASS WITH CONDITIONS（提交 `b3cb1646`，origin/main 同 blob） | `d135066e` |
 | **V0.2 增**：DEV-TASK-135 档 [M2 主线执行轮登记（`15e83ff5`）](../../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) + [G-3 修复轮交付登记（`5c22f06d`）](../../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) | 控制会话登记（控制会话声称已机械核实配置形状 + SEM DB 终态；window 谓词代码经本候选评审线独立亲读佐证） | 135 档 `6dd27876` 内两行；window 修复提交 `d0d3c9e`（`feat/g3-verify-predicate`，本地在案）；G-3 谓词证据 = window-runner `9e264b6` `SemHarnessDiscovery.cs` blob `773fe63a` |
 
