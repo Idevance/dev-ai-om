@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.14 Alpha 收敛候选已形成，待 Owner Acceptance；V0.13 targeted independent review PASS WITH CONDITIONS；实现未授权**
+- Status: **In Progress — V0.14 Alpha bounded review NEEDS REVISION；历史业务数据无需保留；待修订后复审与 Owner Acceptance；实现未授权**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -50,7 +50,7 @@
 5. Product–Project association cardinality and lifecycle impact analysis.
 6. Existing `task_product` relationship reconciliation: retain, derive, replace, or transitional coexistence; no assumption before evidence.
 7. Product-scoped WorkPackage identity/code uniqueness and document storage path implications.
-8. Versioned persistence/API/application-service amendment candidate; preserve existing history and compatibility.
+8. Versioned persistence/API/application-service amendment candidate; support the required current workflow; historical business-data retention is not required for Alpha.
 9. Data migration/backfill strategy with strict no-guess rules, ambiguity handling, dual-read/dual-write decision gates, rollback and observability.
 10. Product-centric frontend implications for Goal-chat, Harness Inbox, Execution and Resources.
 11. Independent review request and result archive.
