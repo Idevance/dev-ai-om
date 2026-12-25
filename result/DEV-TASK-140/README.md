@@ -2,7 +2,7 @@
 
 - Task: [DEV-TASK-140](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Status: **V0.12 targeted review NEEDS REVISION; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
+- Status: **V0.13 documentation candidate pending targeted review; V0.12 NEEDS REVISION remediations incorporated; O-01 Option A decided; C-1…C-5 / Evidence Contract Drift and O-02 remain open; Owner acceptance pending**
 - Source branch: `docs/dev-task-139-product-centric-frontend-ia`
 - Parent coordination: DEV-TASK-139 (documentation maintained directly on `main`; accidental PR #51 closed unmerged).
 
@@ -271,3 +271,13 @@
 - m-01/m-02: stale O-01 metadata in V0.12 and stale V0.11 current-candidate header in review request.
 - C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
 - Next: V0.13 documentation-only remediation and fresh targeted review. No ai-pm implementation or schema changes, no Owner Acceptance or implementation authorization.
+
+
+## V0.13 documentation remediation — 2026-12-25
+
+- [Product-owned WorkPackage V0.13 candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md) — blob `ada380922e523c55d7ce8e917bde9109c4819c24`.
+- V0.12 M-01 target contract clarified: new formal acceptance has non-null exact Task Revision; target composite FK anchors tenant + Task + Revision; gate considers latest decision only within current Revision; null/unverifiable legacy rows never satisfy current gate; write freshness and revision advancement serialize on Task-first lock.
+- V0.12 m-01/m-02 corrected in current candidate metadata and review-request header.
+- O-01 Option A remains Owner-approved; no implementation conformance claimed.
+- [V0.13 targeted independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) submitted; pending review.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN. No ai-pm implementation or schema changes, no Owner Acceptance or implementation authorization.
