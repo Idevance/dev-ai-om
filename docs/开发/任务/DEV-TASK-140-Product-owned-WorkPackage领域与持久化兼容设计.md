@@ -456,3 +456,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - 确认 migration 0070 `work_package_evidence` 的 `evidence_id/evidence_revision_id/evidence_uri/content_hash/authority_status` 字段形态，与 Owner-approved DEV-PLAN-006 V0.2 / DEV-PLAN-004 V0.4 的 typed opaque source keys、adapter contract 与 validation receipt 契约存在 schema-level drift。
 - C-1、C-2 与 Evidence Contract Drift 均保持 OPEN；本报告未证明所有 writer/reader/consumer，也未设计数据转换或回填。
 - 未修改 ai-pm；未创建 PR；未执行 migration/backfill/API/test/merge/release/deploy。O-01 未裁决，Owner Acceptance 与实现授权均未发生。
+
+
+## 31. C-1 第二轮源码盘点与 Evidence Contract Drift 核验 — 2026-12-25
+
+- 报告：[C-1 第二轮源码盘点与 Evidence Contract Drift 核验](../评审/DEV-TASK-140-C1第二轮源码盘点与Evidence-Contract-Drift核验-2026-12-25.md)。ai-pm master 最新 HEAD 重新核验为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`。
+- 当前 Task 根表仍为 Project-rooted：`project_id NOT NULL`；`pm_write::create_task` 拒绝缺省 Project。正式创建至少有 REST/Discovery 共用服务、命令执行器直接 INSERT、TaskPlan materialize 直接 INSERT 三条路径，必须统一 Owner/Project 规则。
+- 当前 WorkPackage 领域相关表族在 migrations 0068/0070/0071/0072/0073 共 23 张，均 Project-scoped；0074 只扩展 Milestone Acceptance 两表。0068 `work_package_task` 复合 FK 强制 Task 与 WorkPackage 同 Project，跨 Project membership 当前不可表示。
+- 当前 Task REST、WorkPackage API 和 MCP Task execution tools 均以 Project/Run 为授权边界；MCP list/claim 明确需要 project_id，Run Context/Progress/Submit 需要 Run + lease。
+- `task_product` 当前还参与 Run Claim Product 状态门禁与 Task Completed Product Acceptance 门禁；其目标转为 beneficiary-only 时，这两种运行语义需显式裁决。
+- Product Acceptance service 仍接受独立 `accepted_by` 参数，成员校验和落库使用该值，而审计 actor 来自 `actor`；REST 当前传同一 principal，但内部服务没有强制二者相等。
+- Evidence Contract Drift 已从 schema 扩展到运行时：evidence registration 直接信任调用方输入；evaluation 只以未失效证据存在作为骨架支持条件；evaluation-evidence receipt 列未由 writer 填充；Milestone Acceptance evidence 也直接持久化调用方输入且无 receipt 字段。
+- C-1、C-2、C-3、C-4、C-5 与 Evidence Contract Drift 仍 OPEN；本轮是已核验子集，尚未完成 0001–0075 全迁移、全部 writer/reader/consumer/route/trigger/RLS 的 exhaustive census。
+- 无 ai-pm 写入；无 migration/backfill/API/test/PR/merge/release/deploy。O-01 未裁决；Owner Acceptance 和实现授权未发生。
