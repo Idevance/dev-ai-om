@@ -439,3 +439,14 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Major M-01: V0.14 and the governing task still require historical business-data preservation, contrary to Owner clarification that Alpha need not retain historical business data. Remove legacy-row preservation/read-parity requirements and define a safe destructive reset/cutover; retain operational migration recovery and governance audit trail.
 - Minor m-01: define Product–Project link withdrawal behavior after Task binding.
 - This bounded review does not close exhaustive C-1…C-5 or Evidence Contract Drift, does not constitute Owner Acceptance and does not authorize implementation. No ai-pm implementation changes.
+
+
+## 14. V0.15 Alpha bounded re-review request — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.15 Alpha](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md), created by commit `59369055bdfa224355dd04f4e923e503a01703c6` (re-fetch exact blob before review).
+- Remediation basis: V0.14 report NEEDS REVISION (M-01 historical business-data retention; m-01 Product–Project link withdrawal semantics).
+- Owner clarification to enforce: historical application business data need not be retained for Alpha. No legacy Acceptance classification, historical beneficiary preservation, old Project-owned WorkPackage read parity, historical backfill, dual-read or dual-write requirement. Governance decisions/reports/Git history are not application business data and remain intact.
+- Product–Project withdrawal after Task binding: withdrawal blocks future bindings only; existing bound Tasks retain their execution Project; every subsequent Project operation continues to enforce that Project's own authorization.
+- Review checks: (1) no residual historical business-data preservation requirement remains in normative Alpha sections; (2) exact-Revision Acceptance remains mandatory for all post-cutover Acceptance rows; (3) cutover boundary, operator confirmation, operational recovery and post-cutover validation are explicit; (4) no already-applied migration history is rewritten; (5) link-withdrawal semantics are consistent across domain, authorization, migration and tests; (6) touched-surface bounded evidence and four authorization boundaries remain intact.
+- Verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT, with severity counts and exact candidate blob. Do not treat this review as Owner Acceptance or implementation authorization.
+- Documentation and read-only review only. No ai-pm source/schema/API/test/migration/runtime data changes, PR, merge, release or deployment.
