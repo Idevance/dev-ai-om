@@ -445,3 +445,14 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - V0.10 M-01 closed within targeted scope: nullable `decided_by` principal FK, both immutable-update triggers and `delivery.forbid_row_update()` behavior verified.
 - C-1…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided; O-02 open; acceptance actor mismatch remains an implementation conformance gate.
 - No Owner Acceptance or implementation authorization. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
+
+
+## 30. C-1 / Evidence Contract Drift 只读预盘点 — 2026-12-25
+
+- 预盘点报告：[DEV-TASK-140 C-1 与 Evidence Contract Drift 只读预盘点](../评审/DEV-TASK-140-C1与Evidence-Contract-Drift只读预盘点-2026-12-25.md)。这是第一轮 source preflight，不是完整 C-1 census 或独立评审。
+- ai-pm 最新 master HEAD 再核验仍为 `277ff0b1922eb575d683e40dbe50e9477ebc1f26`。
+- 确认 Task Product beneficiary REST 与应用写路径仍以 Project 为前置，并把 Project provenance 写入 `task_product`；Product Acceptance REST 传当前 principal，但应用服务仍有可传入 `accepted_by` 的接口，需要完整调用方审计。
+- 确认 Task repository binding GET/POST/DELETE 仍 Project-scoped；Run APIs 是 Project execution surfaces。Task create handler 的可选 `project_id` 不构成 Product-native 创建已实现的证据，应用服务与其他创建入口仍需追查。
+- 确认 migration 0070 `work_package_evidence` 的 `evidence_id/evidence_revision_id/evidence_uri/content_hash/authority_status` 字段形态，与 Owner-approved DEV-PLAN-006 V0.2 / DEV-PLAN-004 V0.4 的 typed opaque source keys、adapter contract 与 validation receipt 契约存在 schema-level drift。
+- C-1、C-2 与 Evidence Contract Drift 均保持 OPEN；本报告未证明所有 writer/reader/consumer，也未设计数据转换或回填。
+- 未修改 ai-pm；未创建 PR；未执行 migration/backfill/API/test/merge/release/deploy。O-01 未裁决，Owner Acceptance 与实现授权均未发生。
