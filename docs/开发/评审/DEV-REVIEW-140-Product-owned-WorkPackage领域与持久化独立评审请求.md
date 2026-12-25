@@ -2,9 +2,9 @@
 
 - Review ID: `DEV-REVIEW-140`
 - Parent Task: [DEV-TASK-140](../任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)
-- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md)
+- Current Candidate: [Product-owned WorkPackage 领域与持久化修订候选 V0.13](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md)
 - Historical Candidate: [V0.2](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.2.md)
-- Status: **V0.12 targeted independent review completed — NEEDS REVISION**
+- Status: **V0.13 targeted independent review requested — pending**
 - Review type: Independent domain / persistence / authorization / migration compatibility review
 - Scope: Design candidate and exact source evidence only. No implementation review is implied.
 
@@ -406,3 +406,13 @@ Required output: PASS / PASS WITH CONDITIONS / NEEDS REVISION / REJECT; Critical
 - Full report: [DEV-REVIEW-140 V0.12](DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.12.md).
 - Read-only source review; no ai-pm writes, implementation, SQL/DDL/migration/backfill/API/test changes, PR, merge, release or deployment.
 - Recommended next step: V0.13 documentation-only remediation, then fresh targeted review.
+
+
+## 23. V0.13 targeted independent review request — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.13](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.13.md), exact blob to be pinned after commit.
+- Review focus: V0.12 M-01 exact-revision acceptance target contract; tenant-safe same-Task composite FK; exact current-Revision gate predicate; explicit legacy null/unverifiable Revision exclusion; write-time freshness and Task-first concurrency contract.
+- Verify V0.12 m-01/m-02 metadata corrections: current O-01 is decided Option A; V0.13 is current candidate while V0.11/V0.12 remain historical.
+- Confirm no target wording falsely claims implementation conformance or closes C-1/C-2/C-3/C-4.
+- Inherited C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; actor identity mismatch remains an implementation conformance gate.
+- Scope is documentation candidate + pinned source evidence only; no ai-pm implementation, SQL/DDL/migration/backfill/API/test/PR/merge/release/deployment.
