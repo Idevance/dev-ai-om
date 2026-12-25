@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.11 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **In Progress — V0.11 targeted review PASS WITH CONDITIONS; C-1…C-5 / Evidence Contract Drift and Owner decision O-01 remain open; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
@@ -433,4 +433,15 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Rechecked source baseline: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
 - [V0.11 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
 - Targeted corrections only; C-1 remains OPEN pending complete schema/consumer census. C-2…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided.
+- No Owner Acceptance or implementation authorization. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
+
+
+## 29. V0.11 targeted independent review — PASS WITH CONDITIONS — 2026-12-25
+
+- Report: [DEV-REVIEW-140 V0.11](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.11.md).
+- Exact candidate blob: `a1a828ffb0c182767df1b5a40146477941e886ba`.
+- Rechecked ai-pm source HEAD: `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- Verdict: **PASS WITH CONDITIONS** (0 Critical / 0 Major / 0 Minor / 0 Observation).
+- V0.10 M-01 closed within targeted scope: nullable `decided_by` principal FK, both immutable-update triggers and `delivery.forbid_row_update()` behavior verified.
+- C-1…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided; O-02 open; acceptance actor mismatch remains an implementation conformance gate.
 - No Owner Acceptance or implementation authorization. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
