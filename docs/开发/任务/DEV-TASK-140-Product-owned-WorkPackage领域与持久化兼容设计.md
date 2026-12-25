@@ -3,14 +3,14 @@
 - Task ID: `DEV-TASK-140`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress — V0.10 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
+- Status: **In Progress — V0.11 documentation candidate delivered; targeted independent review pending; Owner decision O-01 pending; Owner acceptance pending**
 - Authorization: **Authorized（只读审计与治理仓库设计文档；实现未授权）**
 - Owner authorization: Owner 2026-12-24 明确确认：WorkPackage 属于 Product；一个 WorkPackage 允许包含来自多个 Project 的 Tasks；Task 使用 `owner_project_id` / `owner_product_id` 二选一表达唯一业务归属，现有 `project_id` 保留为可空执行上下文，Product-owned Task 可无 Project 执行上下文。
 - Governance repository: `Idevance/dev-ai-om`
 - Implementation repository: `Idevance/ai-pm`
 - Related: DEV-DECISION-003; DEV-PLAN-002 V1.1; DEV-PLAN-003; DEV-PLAN-006; DEV-TASK-075; DEV-TASK-139; Product–Project association / IV-ACCESS-001
 - Governance issue: [dev-ai-om#52](https://github.com/Idevance/dev-ai-om/issues/52)
-- Last Updated: `2026-12-24`
+- Last Updated: `2026-12-25`
 - Execution Links: branch `docs/dev-task-139-product-centric-frontend-ia`; accidental PR #51 was closed unmerged on 2026-12-24 per Owner authorization; dev-ai-om documentation continues without PR.
 
 ## 1. Objective
@@ -421,3 +421,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - C-1…C-5 and evidence-contract drift remain OPEN; O-01 undecided; m-01 implementation gate and O-02 remain open.
 - Recommended next step: V0.11 documentation-only correction and fresh targeted independent review. No Owner Acceptance or implementation authorization.
 - No ai-pm source, SQL/DDL/migration, API, test, PR, merge, release or deployment changes.
+
+
+## 28. V0.11 documentation remediation delivered — 2026-12-25
+
+- Candidate: [Product-owned WorkPackage V0.11](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.11.md), blob `a1a828ffb0c182767df1b5a40146477941e886ba`.
+- Remediation input: V0.10 independent review NEEDS REVISION.
+- Added the nullable `acceptance_criterion_verdict.decided_by → core.principal(id)` FK to the exact known FK inventory.
+- Added `trg_criterion_verdict_immutable BEFORE UPDATE` and `trg_review_finding_immutable BEFORE UPDATE`, both invoking `delivery.forbid_row_update()`.
+- Recorded the function body behavior: it raises an exception identifying `OLD.id`, `TG_TABLE_SCHEMA`, and `TG_TABLE_NAME`, rejecting UPDATE.
+- Rechecked source baseline: ai-pm `master@277ff0b1922eb575d683e40dbe50e9477ebc1f26`; baseline blob `6f1e9e59a4a539a26bf83d1826c48ddaf9fea566`.
+- [V0.11 targeted independent review request](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
+- Targeted corrections only; C-1 remains OPEN pending complete schema/consumer census. C-2…C-5 and Evidence Contract Drift remain OPEN; O-01 undecided.
+- No Owner Acceptance or implementation authorization. No ai-pm source/schema/API/test changes, PR, merge, release or deployment.
