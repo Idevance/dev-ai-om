@@ -319,3 +319,11 @@
 - Alpha 必须保留 Task Owner XOR、Product-owned 跨 Project WorkPackage、Product/Project 权限隔离、执行 Project 绑定门槛、task_product beneficiary 独立语义、真实 Product Member 对 exact Task Revision 验收，以及历史记录不推断式回填。
 - Alpha 设计冻结前仍需变更面清单、四边界授权矩阵、受影响事务并发测试、失败安全迁移、Product 文档稳定身份和 Evidence 最小来源授权契约。
 - 此为待 Owner 确认的范围建议，不代表 Owner Acceptance 或实现授权；ai-pm 未修改。
+
+
+## V0.14 Alpha 收敛候选 — 2026-12-25
+
+- [V0.14 Alpha 设计候选](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md) 已提交。
+- 该候选把 Alpha 目标、领域边界、四类授权边界、exact-Revision Acceptance、兼容策略、Evidence 最小契约、Product 文档身份、实现范围与暂缓项集中为一份可确认基线。
+- V0.13 保留为详细历史候选及 PASS WITH CONDITIONS 独立评审证据；V0.14 尚未 Owner Acceptance。
+- 仅更新治理文档；未修改 ai-pm 实现、SQL/DDL、API、测试或运行数据；实现仍未授权。
