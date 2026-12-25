@@ -469,3 +469,12 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Evidence Contract Drift 已从 schema 扩展到运行时：evidence registration 直接信任调用方输入；evaluation 只以未失效证据存在作为骨架支持条件；evaluation-evidence receipt 列未由 writer 填充；Milestone Acceptance evidence 也直接持久化调用方输入且无 receipt 字段。
 - C-1、C-2、C-3、C-4、C-5 与 Evidence Contract Drift 仍 OPEN；本轮是已核验子集，尚未完成 0001–0075 全迁移、全部 writer/reader/consumer/route/trigger/RLS 的 exhaustive census。
 - 无 ai-pm 写入；无 migration/backfill/API/test/PR/merge/release/deploy。O-01 未裁决；Owner Acceptance 和实现授权未发生。
+
+
+## 32. O-01 Owner decision — Option A approved — 2026-12-25
+
+- Owner decision: Product Acceptance is bound to the exact Task Revision.
+- When a new Task Revision is created, prior acceptance remains immutable history for its original revision and does not satisfy the current-revision acceptance gate.
+- Each required Product must re-accept the current revision through an authenticated human Product Member; Agent/service actors cannot substitute.
+- Historical records are never silently rebound, deleted, or assigned fabricated revision identities.
+- Design candidate: [V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md). This resolves O-01 as a business decision only; C-1…C-5/Evidence Contract Drift and implementation conformance remain open. Overall Owner Acceptance and implementation authorization are not granted.
