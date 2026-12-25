@@ -478,3 +478,16 @@ No ai-pm source, SQL, DDL, migration, API, test, Figma or runtime changes were m
 - Each required Product must re-accept the current revision through an authenticated human Product Member; Agent/service actors cannot substitute.
 - Historical records are never silently rebound, deleted, or assigned fabricated revision identities.
 - Design candidate: [V0.12](../../设计/Product-owned-WorkPackage领域与持久化修订候选-V0.12.md). This resolves O-01 as a business decision only; C-1…C-5/Evidence Contract Drift and implementation conformance remain open. Overall Owner Acceptance and implementation authorization are not granted.
+
+
+## 33. V0.12 targeted independent review — NEEDS REVISION — 2026-12-25
+
+- Report: [DEV-REVIEW-140 V0.12](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审报告-V0.12.md).
+- Exact candidate blob: `c214f4e400db74ab8a655b80d8ef28af5a2b1c32`.
+- Source HEAD rechecked: ai-pm `277ff0b1922eb575d683e40dbe50e9477ebc1f26`; inspected `task_products.rs` blob `53fd8e692b68f4ad82268a93c37f976ce55e1eed`, migration 0045 blob `af81384aafefc535100a2af85184b13d2adba40c`, migration 0042 blob `024ad98e84e77540c31d4a52554d6c9ddf64f228`.
+- Verdict: **NEEDS REVISION** (0 Critical / 1 Major / 2 Minor / 0 Observation).
+- M-01: exact-Revision acceptance is an approved business rule, but target persistence does not yet require a non-null exact revision for new acceptance or define tenant-safe same-Task Revision FK; current `acceptance_gate` checks only latest result, not equality with `current_task_revision_id`; writer accepts null revision.
+- m-01/m-02: stale O-01 metadata remains in candidate §2/header; review-request header still labels V0.11 current.
+- O-01 is DECIDED — Option A approved. This finding does not reopen the Owner decision.
+- C-1…C-5, Evidence Contract Drift and O-02 remain OPEN; acceptance actor identity mismatch remains an implementation conformance gate.
+- Recommended next step: V0.13 documentation-only remediation and fresh targeted review. No ai-pm implementation, schema, API, migration or test changes; no Owner Acceptance or implementation authorization.
