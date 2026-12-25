@@ -201,7 +201,7 @@
 
 ## V0.10 documentation remediation — 2026-12-25
 
-- [Product-owned WorkPackage V0.10 candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md) — blob `f6c5e62046c4478a4ab8f4662373ab65dc813d2a`.
+- [Product-owned WorkPackage V0.10 candidate](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.10.md) — blob `606ff453ac9f92a549e8bf4d1b6ae85a2df6124f`.
 - Corrected the three V0.9 M-01 inventory defects: named `delivery.task_repository`; documented exact known DDL/FKs for `delivery.acceptance_criterion_verdict`; added `delivery.review_finding` as an indirect Task-dependent record.
 - [V0.10 independent review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) is pending.
 - C-1 remains OPEN pending full schema and consumer census. O-01 unresolved; C-2…C-5 and evidence-contract drift remain OPEN.
