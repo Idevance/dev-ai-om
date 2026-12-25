@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-137`
 - Goal: `DEV-GOAL-001`
 - Type: `IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION`
-- Status: **In Review**（实现 `2966af4` + 修复轮 `71f60b8`；DEV-REVIEW-141 评审 ACCEPT WITH CHANGES → 修复轮 → **定向复核通过**（6/6 CLOSED，blob `e113eeb1` @ `45df2821`），**达 Owner 验收质量**；**PROJC-CUT 已批准 0.1.0（Owner 2026-12-25「143 批准」，含修订轮 1 blob `6ae99aa1`）**；待 Owner 验收 + 两项待裁：DV 裁决含 DV-9 / ProjC 锚仓库创建时点；DEV-REVIEW-143 续轮复核后台进行中，返回后回填）
+- Status: **Completed（Owner 2026-12-25「按推荐」验收：DV-1…DV-9 按推荐全裁 + 锚仓库随首个 CUT 消费实现立项；实现 rebase 后快进合入 congition main `f8b748b`——组合树 projc-service 94/0 亲跑，CI run 51784556031）**；实现 `2966af4`+`71f60b8`→`f8b748b`（rebase 于 60fe2bc）；DEV-REVIEW-141 全闭环；PROJC-CUT Approved 0.1.0
 - Authorization: **Authorized（实现，congition 仓内 + dev-ai-om 协议草案）**——依据 = ProjC V1 服务设计候选已批准（blob `e3f41c3d`）+ Owner 批准；CUT 消费实现有**硬前置**（见 §2.2 域 3）
 - Last Updated: `2026-12-24`
 - Owner: Idevance 项目 Owner
@@ -99,3 +99,4 @@
 - **验证**：Windows `cargo test -p projc-service` **92/0**（85 单元 + 7 e2e + doc-test）；Linux 容器 `10.1.1.182:8000/builder/rust:1.100.1-slim-musl-v4`（uid 1000）**85 + 7 / 0**；双平台 fmt 通过 + clippy 零告警（Linux `-D warnings`）。CI：分支未 push，合并后产出（136 先例）。
 - **PROJC-CUT 草案**：`protocol/IVP-AI-PM-PROJC-CUT-001.md` Draft 0.1.0（blob `8b6f1926` @ `d62f2321`），`protocol/catalog/README.md` 已登记；七项绑定条件对照见草案 §16。**硬前置门保持关闭：Owner 批准前零 CUT 消费代码。**
 - **待办**：独立评审（全新代理）→ 定向复核 → Owner 验收 → 合并 squash + 回填 Completed；PROJC-CUT 评审与批准为独立线（批准后另立任务实现 CUT 消费）。
+- 2026-12-25: **Owner「按推荐」验收 → Completed + DV-1…DV-9 全裁 + 锚仓库时点裁定**。①**验收**：In Review → Completed；实现 rebase 于 congition main `60fe2bc`（136 已并入）→ 快进合入 **`f8b748b`**（2 提交重放零冲突；**组合树 projc-service 94/0 控制会话亲跑**——86 单元 + 8 e2e；CI run `51784556031` main push 触发）；事故备注：主检出（feat/pc-service-task-136-fixes）误 rebase 一次——git 跳过全部已并提交、分支指到 main tip，无内容损失（136 已 squash 合并、分支按清理惯例本应删除）。②**DV 全裁（按推荐）**：DV-1 确认 fence 冻结；DV-2 已随 PROJC-CUT 批准定案；DV-3 确认 fs 直写边界；DV-4 知悉（强化）；DV-5 确认判例复制维持（提取另立）；DV-6 维持三边界同 "1.0"；DV-7/DV-8 知悉；**DV-9 确认采纳单数组 + member_kind 形态**（golden vectors 按此产出）；F-3 authority 接缝 TODO 随 authority 接线任务。③**锚仓库时点**：随首个 CUT 消费实现立项创建（§13 守卫确保此前零 accepted 误报；建仓为 Owner GitHub UI 动作）。Actor：Owner；记录：控制会话。
