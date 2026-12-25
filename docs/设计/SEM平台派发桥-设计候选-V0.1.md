@@ -1,11 +1,26 @@
-# SEM 平台派发桥 — 设计候选 V0.1（AI-PM Task → SEM harness 派发 → taskId 自取 → 结果回流）
+# SEM 平台派发桥 — 设计候选 V0.2（AI-PM Task → SEM harness 派发 → taskId 自取 → 结果回流）
 
 - 状态：**草稿（Draft）——设计候选；非批准、非实现授权、非协议冻结**
-- 版本：`0.1`
+- 版本：`0.2`
 - 创建日期：`2026-12-25`
-- 作者：M3 设计代理（控制会话派发）
-- 配套协议修订提案：[IVP-SEM-PLATFORM-001 定稿提案草案 2026-12-25](../../protocol/IVP-SEM-PLATFORM-001-定稿提案草案-2026-12-25.md)（不改原协议记录文件——其现为 Proposed/Draft 0.2，整合权在评审后控制会话）
+- 更新：`2026-12-25 V0.2` —— 按 [DEV-REVIEW-151 独立评审](../../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)（**PASS WITH CONDITIONS**，报告 blob `d135066e`）§7 条件 A–G 完成修订轮：A/B/C 为 M2 凭据链结论回填（§3.9/§8.2/§9/§12 T-9/T-10 + 提案草案同步改述），D–G 为勘误/表述级；**C1–C6 主干设计零改动**（评审口径：定向复核即可，无需整轮重审）。V0.1 原文见 git 历史（提交 `2c5951f4`，文件 blob `2cd059ba`）。变更摘要见 §0。
+- 作者：M3 设计代理（控制会话派发；V0.2 修订轮同代理）
+- 配套协议修订提案：[IVP-SEM-PLATFORM-001 定稿提案草案 2026-12-25](../../protocol/IVP-SEM-PLATFORM-001-定稿提案草案-2026-12-25.md)（不改原协议记录文件——其现为 Proposed/Draft 0.2，整合权在评审后控制会话；2026-12-25 修订轮 1 随本候选 V0.2 同步修订：T-9/T-10 改述 + R-9 勘误）
 - 回答的问题：**ai-pm 里的一个 Task，如何（谁、何时、以什么载荷）变成 SEM 里的一次 harness 派发；Runner 启动 opencode 后如何凭 taskId 经 idevance-mcp 自取上下文干活并把结果交回 ai-pm。**
+
+## 0. V0.1 → V0.2 变更摘要（逐条对应 DEV-REVIEW-151 §7 条件 A–G）
+
+本版仅按独立评审 [DEV-REVIEW-151](../../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)（PASS WITH CONDITIONS，2026-12-25）§7 的七项修订/勘误条件做接口登记、证据状态更新与勘误；不改 C1–C6 主干设计结论、三态核验结论与实现授权边界。M2/G-3 事实源：dev-ai-om `15e83ff5`（M2 主线执行轮登记，135 档 blob `507988ad`→`6dd27876`）+ `5c22f06d`（G-3 修复轮交付登记，修复提交 = window-runner `feat/g3-verify-predicate` @ `d0d3c9e`）。
+
+1. **条件 A（§3.9/§8.2/§9 + 提案 T-10）——双 URL 约定条款化**：M2 实测否证「redeem 面与 MCP 面同基」假设（网关对 internal 路由 401 → redeem 只能 SEM 直连 `:18080`，DATA-001 internal-http 口径）；确立 `platform_base_url`（SEM 权威/redeem 基址）与 `mcp_url`（写入 harness 配置的真实 MCP 面）两参数独立。候选原「同基」表述全部改述为双 URL 约定；桥侧条款只锁「不得假设同基」；双 URL 的线路落点 = INSTALL-001 §5.7 占位符词表扩展，须 INSTALL-001 增量提案（协议原文明定词表扩展须修订），归 135/145 修复线——裁决范围扩入 T-10，不新立裁决点。依据：报告 §4 条件 A。
+2. **条件 B（§3.9/§9/§12 T-10）——G-3 登记 + T-10 增不变量**：G-3（MAJOR）verify 谓词前缀匹配 → 假成功（`24d705f6`）/真链账面 failed（`762c95bc`），账面与事实背离；修复轮 `d0d3c9e`（部署配置 `RegisteredMcpUrl` 序数全等方案，385/385）已交付、闭账待干净复铸。§3.9「已证」状态补限定；T-10 增接口不变量「guidance verify 账面不作凭据有效性证据锚」（harness 自身经 /mcp 的独立认证 = 唯一有效性证明）；**C4 本体不加条款**（评审判定：execution 观察面账面=事实纪律已由 DATA-001 §5.6 tagged facts 承载，S-1 原样透传；G-3 属 INSTALL 通道 guidance verify 谓词的实现缺陷，修复归 window-runner 修复轮 + 135 闭账线）。依据：报告 §4 条件 B。
+3. **条件 C（§9）——M2 三项结论回填接口表**：①/mcp 双凭据面（cpk_ 设备键 4 项验证链（权限真源 `devenv.device.granted_permissions`）/ lmms 平台 JWT）+ 26 工具往返真证（tools/list 26 与 A5 基线精确一致 + tools/call 200）；②cpk_ 签发纯 REST 程序化可达（`POST /v1/pm/devices` → `/credential`，明文仅一次；前置 = 活跃人类 JWT + 设备归属；默认权限含 `PM_MCP_READ`）——TBD 收窄为「租约 TTL vs 执行时长续期语义」；③剩余人工依赖 = 一条真实人类 JWT，自动化 = 服务主体——**服务主体凭据形态（无设备服务身份 vs 设备凭据路径）登记为 T-10 新子问题**。尾句「回填前凭据面不构成实现授权依据」按评审要求保留。依据：报告 §4 条件 C。
+4. **条件 D（提案 R-9）——勘误**：原记录（`b4646309`）仅 §1–§10、无 §15 变更历史节；整合时「拟追加于 §15」改「新增变更历史节」。依据：报告 §3.6/§4-D。
+5. **条件 E（§5.1）——勘误**：P-3 引 IVP-AI-PM-CANDIDATE-INTAKE-001 版本号陈旧（0.2.2 → 现行 0.2.7）——改引「Draft（未激活）」状态，不钉易漂版本。依据：报告 §4-E。
+6. **条件 F（§6.3）——表述**：L-2 否决理由①「语义重定义需主版本」改述——原 §7 为 "breaking **unless reviewed otherwise**"，经评审批准的语义收窄正是本提案所走通道；否决结论不变（4MiB 谓词不匹配 + 复用 legacy 字段结构性劣势仍成立）。依据：报告 §3.2/§4-F。
+7. **条件 G（§11）——表述**：SEM 侧回滚「平台通道 gate 关闭」标注**仅设计/部署面操作**（sem 现树无开关面实现），不与 ai-pm env gate（已实现）并列同态。依据：报告 §3.5/§4-G。
+
+另有随评审 §6 建议并入的非条件修订：T-9 登记文本补第三候选「叠加」（报告 §6：D-04 作通道签名 profile + TB-002 Service JWT 作请求级身份断言叠加；触发条件 = 通道出现多生产者需通道内身份区分；1.0 alpha 单生产者无此需求，现在不必裁决）；T-10 前置事实状态补记「G-3 闭账」。
 
 ## 1. 上下文基线（认知加载披露，开工时钉住）
 
@@ -19,11 +34,13 @@
 | [IVP-SEM-RUNNER-IDENTITY-001](../../protocol/IVP-SEM-RUNNER-IDENTITY-001.md) | Approved v1.0.0 | `b5a36c6b` |
 | [执行边界（TB-007 权威来源）](../认知/执行-边界-SEM-运行器-执行框架-MCP.md) | Owner 已确认基线（2026-12-09 确认 + 12-15 重申 + 12-19 idevance-mcp 所指 + 12-24 两则附记） | `abf4eb37` |
 | [技术-决策-基线-登记册](../治理/技术-决策-基线-登记册.md) TB-002/TB-006/TB-007/TB-013 条目 | 登记册 working tree | `fc7bd592` |
-| [DEV-TASK-135](../开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（收尾节：guidance/setup_ticket/cpk_ 链、平台基址口径） | Completed（Owner 2026-12-25 验收） | `507988ad` |
+| [DEV-TASK-135](../开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md)（收尾节：guidance/setup_ticket/cpk_ 链、平台基址口径；V0.2 增：M2 执行轮 + G-3 修复轮登记行） | Completed（Owner 2026-12-25 验收）；V0.1 写作时点 blob `507988ad`，现行 main `6dd27876`（漂移 = `15e83ff5` M2 登记 + `5c22f06d` G-3 修复登记两行追加，已解释） | `507988ad`→`6dd27876` |
 | [无人值守 MCP 初始安装设计候选](../认知/无人值守MCP初始安装-设计候选-2026-12-24.md)（V0.2 先例与诚实口径来源） | Owner 批准（含 OC-1…OC-5） | `cc3818ff` |
 | [协议目录](../../protocol/catalog/README.md) | 登记册 working tree | `1dfb38a1` |
+| **V0.2 增**：[DEV-REVIEW-151 独立评审报告](../../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)（修订轮直接依据） | PASS WITH CONDITIONS（提交 `b3cb1646`，origin/main 同 blob） | `d135066e` |
+| **V0.2 增**：DEV-TASK-135 档 [M2 主线执行轮登记（`15e83ff5`）](../../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) + [G-3 修复轮交付登记（`5c22f06d`）](../../docs/开发/任务/DEV-TASK-135-无人值守MCP初始安装实现-sem-Runner.md) | 控制会话登记（控制会话声称已机械核实配置形状 + SEM DB 终态；window 谓词代码经本候选评审线独立亲读佐证） | 135 档 `6dd27876` 内两行；window 修复提交 `d0d3c9e`（`feat/g3-verify-predicate`，本地在案）；G-3 谓词证据 = window-runner `9e264b6` `SemHarnessDiscovery.cs` blob `773fe63a` |
 
-**并行线边界声明**：M2 代理正在验证 MCP 面对齐与凭据链。本候选只在 §9 登记「凭据链联动」契约章节并留 TBD 接口（其结论随回填），不重复其验证工作，也不据此下结论。
+**并行线边界声明（V0.2 更新）**：M2 凭据链验证线结论已于 2026-12-25 落 main（`15e83ff5`）并经 DEV-REVIEW-151 判定须回填——§9 接口表已按评审条件 C 回填；M2 线遗留的逐工具权限语义核对（IVP-AI-PM-MCP-001 线）继续归其所有，本候选不重复、不抢先下结论。
 
 ### 1.1 实现仓库证据基线（亲读钉 commit + blob）
 
@@ -74,7 +91,7 @@ ai-pm Task(ready)
 | 3.6 | Runner delivery → harness 启动 | **【核心缺口】未实现（有意停用）** | `SemRunnerDeliveryCoordinator` 类注释明言：「deliberately does not launch a Harness … require the unresolved prompt/profile and process-identity integration decisions documented in SEM-INTEGRATION.md」（`8cdf296b`）。SEM-INTEGRATION §8.4：DPAPI 信封→profile 参数桥已被取代，不得扩展为 PromptBody 消费器；目标 = Runner 撰写的 Bootstrap Prompt（taskId 选择器 + 固定 MCP 检索指令 + 已批准非机密启动元数据），taskId 来源与映射须先由 SEM/Runner 协议定义。§5：Unattended/User-supervised 模式的线路映射未定，自动启动待 Owner 决定 |
 | 3.7 | harness 经 /mcp 取 Task/交结果 | MCP 面已实现有证据；**执行链全链验证归 M2** | pm-mcp `server.rs` 挂 /mcp，工具族含 `pm_get_task_context`/`pm_claim_task`/`pm_submit_result`/`pm_submit_evidence`/`pm_report_progress`/`pm_run_context`/discovery/document 族（`71763a8e`/`7cbb6777`）；调用人上下文经 pm-api 鉴权层注入 `HumanActor`/`TeamCredentialActor`/`DeviceClaim`/`ClientChannel`（cpk_ lease 身份），不可见即 404 防 ID 探测（`b45a9103`）。IVP-AI-PM-MCP-001 为 Draft V0.1 登记（26 工具权限表按 ai-pm `ccd0fba8` 读定）；本候选不重定义其语义 |
 | 3.8 | 执行事实回流 ai-pm | 读回面已实现；回调面未实现 | `sync_round` 轮询活跃 SEM Run → `get_execution` 快照 → `task_run` 状态推进（claimed 等映射 + `sem_released_externally` 失败归类）；取消/收尾经显式 `request_release`（先取 `binding_epoch` 再 bound/unbound 释放）（`3d320513`）。SEM 快照仅暴露 `infrastructure_state ∈ {accepted, release_requested}` + `binding_epoch/runner_id/observed_at/version`——投递/观察细事实（delivered/receipt_accepted/started/exited/uncertain）不过桥。SEM→AI-PM 回调端点 `POST /internal/cognivance/v1/sem-events`：ai-pm 仓库无任何实现（grep 零命中），SEM 侧仅 OpenAPI 草稿含该入口——两侧均未实现，维持 Draft |
-| 3.9 | 引导/凭据链（安装面，与执行派发分离） | 已实现有证据（135 真机 PASS） | guidance 模板单源 + setup_ticket（一次性/15min/绑定/兑换即吊销）+ SEM `POST /internal/harness/v1/setup-tickets/redeem`（无会话头——票本身是 bearer，`226849b2`）→ cpk_ 自拉 → harness MCP 配置落盘；全链真机 succeeded（DEV-TASK-135 收尾：`bce6f746` succeeded，审计六环）。已登记遗留：**redeem 面（SEM）与 MCP 面（ai-pm）同基要求**、铸造自检过宽、模板 v1–v4 并存（v4 为权威）——归 DEV-TASK-145 |
+| 3.9 | 引导/凭据链（安装面，与执行派发分离） | **凭据链通路已证有证据；G-3 后 verify 谓词闭账限定（V0.2）** | guidance 模板单源 + setup_ticket（一次性/15min/绑定/兑换即吊销）+ SEM `POST /internal/harness/v1/setup-tickets/redeem`（无会话头——票本身是 bearer，`226849b2`）→ cpk_ 自拉 → harness MCP 配置落盘；真机链路两证（DEV-TASK-135 收尾 `bce6f746` succeeded 审计六环；M2 轮 `762c95bc` 真实全链 redeem 200 + 配置落盘 + tools/list 26 精确一致 + tools/call 200——但**账面 failed**）。**G-3 限定（V0.2 补记，评审条件 B）**：guidance verify 谓词前缀匹配缺陷（`773fe63a` `UrlPrefixMatches(PlatformBaseUrl)` 实态）已实证假成功（M2 `24d705f6`：陈旧 `:18080/mcp` 条目前缀命中即终态 succeeded，未兑换未更新）与账面-事实背离（`762c95bc` 真链 failed）——修复轮 window `feat/g3-verify-predicate` @ `d0d3c9e`（`RegisteredMcpUrl` 序数全等 + 配置缺失中性化，385/385）已交付，**正式闭账待干净复铸**；闭账前「已证」限定为凭据链通路（签发→redeem→配置→MCP 往返），verify 账面不作为凭据有效性证据。双 URL 约定：`platform_base_url` = SEM 权威/redeem 基址（网关对 internal 路由 401 不可前置——M2 实测，redeem 走 SEM 直连 `:18080`，DATA-001 internal-http 口径）与 `mcp_url` = 写入 harness 配置的真实 MCP 面为**两个独立参数**；「redeem/MCP 同基」假设已被 M2 实测否证（原 135 遗留④以双参数约定收口）；线路落点 = INSTALL-001 §5.7 占位符词表扩展（须 INSTALL-001 增量提案，归 135/145 线）。其余遗留（铸造自检过宽、模板 v1–v4 并存 v4 为权威）——归 DEV-TASK-145 |
 | 3.10 | Runner→Harness 启动协议（Runner ↔ Harness bootstrap） | 仅设计（休眠分支） | `IVP-RUNNER-HARNESS-BOOTSTRAP-001` Draft 0.1.0 只存于休眠分支（尾 `20c53ed1`），演进到 `bootstrap_reference`（非裸 taskId）+ 每 execution 委派授权票工作基线，待 provider-owner 批准；main 无此文件、目录无登记行。本候选将其作为设计输入引用，不擅自升格其状态 |
 
 ## 4. 契约设计总览
@@ -104,7 +121,7 @@ C5 幂等/重试/单槽兼容（§10）与 C6 版本/兼容/回滚（§11）为�
 
 **候选 P-2（记录但不推荐）**：人工审批门独立通道（ops 台直发 SEM）。问题：绕过 task 模型将制造第二条授权路径，破坏「任务内容与授权以 ai-pm 为唯一权威」的边界，且与 SEM「不推断业务状态」的既有语义冲突（SEM 无法区分 ops 直发的执行与 worker 派发的执行谁更有权）。若未来确需，应作为 ai-pm 内 task 状态机的强制门而非新通道。
 
-**候选 P-3（记录并否决）**：Goal-chat 流直派 SEM。否决理由同 P-2，且 Goal-chat 候选材料协议（IVP-AI-PM-CANDIDATE-INTAKE-001 Draft 0.2.2）明确未启用。
+**候选 P-3（记录并否决）**：Goal-chat 流直派 SEM。否决理由同 P-2，且 Goal-chat 候选材料协议（IVP-AI-PM-CANDIDATE-INTAKE-001，Draft 状态、未激活/not implementation-ready——不钉易漂版本号，V0.2 按评审条件 E 由「Draft 0.2.2」改述）明确未启用。
 
 ### 5.2 触发时机与节奏（现状条款化 + 开放项）
 
@@ -156,7 +173,7 @@ C5 幂等/重试/单槽兼容（§10）与 C6 版本/兼容/回滚（§11）为�
 - `launch_metadata`：允许清单制（白名单字段、逐字段定义、deny_unknown_fields），v1 建议空对象起步，后续增量逐字段提案。**禁止**凭据类、业务类、自由文本类字段。
 - `prompt` 语义收窄（规范条款）：自激活版起，**新派发不得将业务 Task 内容置于 prompt**；`prompt` 降级为 legacy 兼容字段（ai-pm 迁移期填固定非业务占位文本或空串——具体口径列 T-4 待裁），存量已在途派发由自然生命周期消化。SEM 对 prompt 保持 opaque、不做内容审查（无内容语义能力），合规锚 = ai-pm 生产方纪律 + 一致性测试断言（§配套提案 §J）。
 
-**候选 L-2（记录）**：不新增字段、复用 `prompt` 重定义 `content_type` 为 `application/x-idevance-bootstrap-reference-v1`。否决理由：改变既有字段语义 = PLATFORM-001 §7 定义下的 breaking change，需主版本；且 prompt 的 4MiB 分配谓词与「小引用」形态不匹配。
+**候选 L-2（记录）**：不新增字段、复用 `prompt` 重定义 `content_type` 为 `application/x-idevance-bootstrap-reference-v1`。否决（结论 V0.2 不变；理由按评审条件 F 改述）：①原 §7 语义收窄通道说明——PLATFORM-001 §7 为 "breaking **unless reviewed otherwise**"，经评审批准的语义收窄正是本提案草案自身所走的通道，故「语义重定义必然需主版本」的理由不成立；真正的否决依据是：②`prompt` 的 4MiB 分配谓词与「小引用」形态不匹配（分配侧对 legacy 大载荷的额度设计与引用语义相悖）；③复用 legacy 字段相比新增干净字段存在结构性劣势——新旧语义共存期无法按字段区分意图，一致性断言与审计面模糊。
 
 **候选 L-3（记录）**：直接把 taskId 塞进现有 prompt body（裸 taskId 字符串）。否决理由：与 2026-12-15 重申规则 6「不得悄悄将 prompt body 重解释为 taskId」正面冲突。
 
@@ -211,22 +228,25 @@ C5 幂等/重试/单槽兼容（§10）与 C6 版本/兼容/回滚（§11）为�
 ### 8.2 harness 业务身份与 cpk_ 衔接（登记章，验证归 M2）
 
 - 既有权威链：`cpk_` = 平台 API 密钥（ai-pm pm-api 鉴权层解析为 `DeviceClaim`+`ClientChannel`，`ddb83486`）；TB-013 红线 = cpk_ 只落 Harness MCP 配置；IDENTITY-001 §1 = SEM Runner 凭据不得复用为 cpk_/委派 harness 凭据。
-- 安装面已证链（135 真机 PASS）：guidance 命令携 `setup_ticket`（票级 redaction）→ harness 在 SEM `/internal/harness/v1/setup-tickets/redeem` 一次性兑换 → cpk_ 自拉 → MCP 配置落盘。**兑换面在 SEM、MCP 面在 ai-pm**——生产需 redeem 面与 MCP 面同基（DEV-TASK-135 已登记遗留，归 145）。
+- 安装面凭据链通路已证（135 真机 + M2 复证；G-3 闭账限定见 §3.9）：guidance 命令携 `setup_ticket`（票级 redaction）→ harness 在 SEM `/internal/harness/v1/setup-tickets/redeem` 一次性兑换 → cpk_ 自拉 → MCP 配置落盘。
+- **双 URL 约定（V0.2 条款化，评审条件 A——原「同基」表述作废）**：`platform_base_url`（=SEM 权威/redeem 基址）与 `mcp_url`（=写入 harness 配置的真实 MCP 面，M2 实例 `http://10.1.1.20:8092/gw/mcp`）是**两个独立参数**，不得假设同基——网关对 internal 路由返回 401（无路由），redeem 只能 SEM 直连（`:18080`，DATA-001 internal-http 口径），而 harness 配置指向的 MCP 面在平台/网关侧。桥侧规范条款：**执行链任何设计不得假设 redeem 基址与 MCP 面同基**。线路落点：INSTALL-001 §5.7 guidance 载荷占位符词表封闭（仅 `{{platform_base_url}}/{{setup_ticket}}/{{server_name}}`）且无 `mcp_url` 字段——双 URL 约定的完整线路化须 INSTALL-001 增量提案（词表扩展须协议修订），归 135/145 修复线；裁决范围扩入 T-10（见 §12）。
 - **执行路径联动（本候选契约章节，接口 TBD）**：执行派发激活时，目标 harness 必须已持有效 MCP 凭据（或随派发取得）。候选机制 = **复用 setup_ticket 模式**（票签发时机：受理时/绑定 claim 时；票绑定维度：`(runner, execution)` 还是 `(runner, harness_profile)`；票的发放通道：执行派发载荷附带（违反 6.5 红线？不——票不是业务内容也不是 cpk_ 本体，但 INSTALL-001 guidance 的票走安装命令通道，执行路径票通道未定义）——全部列 **T-10**，接口形状待 M2 验证结论与 Owner 裁决后随增量提案定稿。本候选仅锁定两条不变量：
   1. 执行派发命令**永不**携带 cpk_ 值或可兑换 cpk_ 的长期凭据；
   2. harness 对 /mcp 的每次调用由 ai-pm 独立认证授权（taskId/引用是选择器不是授权——边界规则 7）。
 
-## 9. 凭据链联动章节（M2 接口留白）
+## 9. 凭据链联动章节（M2 结论已回填，V0.2）
 
-M2 代理正在验证：MCP 面工具权限与调用人身份链的对齐、cpk_ 设备凭据签发/租约链。本章只登记派发桥对 M2 结论的**消费接口**，不下结论：
+M2 凭据链对齐线结论已于 2026-12-25 落 main（`15e83ff5`，135 档 M2 执行轮登记行；控制会话已机械核实配置形状 + SEM DB 终态），并经 DEV-REVIEW-151 条件 C 判定须回填本章。逐行回填如下：
 
-| 接口点 | 本候选依赖 | M2 回填物 |
+| 接口点 | 本候选依赖 | M2 回填结论（2026-12-25） |
 |---|---|---|
-| /mcp 调用主体可见性谓词 | `bootstrap_reference` 解析依赖「凭据身份→project/task 可见性」既有口径（T-022 不可见即 404） | 26 工具权限表与通道矩阵的实态核对结论 |
-| cpk_ 租约生命周期 | 执行时长 > 票/租约 TTL 时的续期语义未定义 | cpk_ 签发/租约/吊销链证据 |
-| 执行路径凭据获取机制 | T-10 接口（§8.2） | MCP 面与凭据链联动验证结论 |
+| /mcp 调用主体可见性谓词 | `bootstrap_reference` 解析依赖「凭据身份→project/task 可见性」既有口径（T-022 不可见即 404） | **/mcp 双凭据面实态（ai-pm `84aaefca` 亲核）**：接受 `cpk_` 设备键（4 项验证链；权限真源 `devenv.device.granted_permissions`）或 lmms 平台 JWT。26 工具往返真证：`762c95bc` tools/list 26 与 A5 基线精确一致 + tools/call 200（线协议/opencode 自报/代码注册三视角一致）→ `bootstrap_reference` 经凭据身份解析的可行性获实证支撑；§13.1 薄弱点风险下降不消除——逐工具权限语义核对仍归 IVP-AI-PM-MCP-001/M2 线 |
+| cpk_ 签发/租约/吊销链 | 执行时长 > 票/租约 TTL 时的续期语义 | **纯 REST 程序化可达**：`POST /v1/pm/devices` → `/credential`（签发明文仅一次；前置 = 活跃人类 JWT + 设备归属；默认权限含 `PM_MCP_READ`）；真机实例：设备 `f74c718a` 签发（68 字符，指纹 `b3ff6be9`）。「真实凭据自动签发链」缺口消除；**回填后 TBD 收窄为**：cpk_ 租约 TTL vs 执行时长的续期/时长语义仍待 T-10/增量定稿 |
+| 执行路径凭据获取机制 | T-10 接口（§8.2） | **剩余人工依赖 = 一条真实人类 JWT；自动化 = 服务主体**——服务主体凭据形态（无设备服务身份 vs 设备凭据路径）是 **T-10 新子问题**（M2 登记原文指向 DEV-TASK-151 T-10 细化），见 §12 |
+| 双 URL 约定（V0.2 增行，条件 A） | 执行链不得假设 redeem 基址与 MCP 面同基（§8.2） | 网关对 internal 路由 401（无路由）→ redeem 只能 SEM 直连 `:18080`（DATA-001 internal-http 口径）；`platform_base_url` 与 `mcp_url` 两参数独立确立；线路落点归 INSTALL-001 §5.7 词表扩展增量（135/145 线） |
+| G-3 接口不变量（V0.2 增行，条件 B） | 执行路径凭据「已就绪」的判定依据 | **guidance verify 账面不作凭据有效性证据锚**：G-3（MAJOR，`773fe63a` 前缀谓词）已实证假成功/账面背离；修复 `d0d3c9e` 已交付、闭账待干净复铸。执行链（T-10 机制）不得以 guidance verify 账面作为 harness 凭据有效性的证据——harness 自身经 /mcp 的独立认证（§8.2 不变量 2）是唯一有效性证明 |
 
-在 M2 结论与 T-10 裁决前，**执行路径的凭据面不构成实现授权依据**。
+在 M2 结论与 T-10 裁决前，**执行路径的凭据面不构成实现授权依据**（评审条件 C 明令保留）。
 
 ## 10. C5 — 幂等/重试/单槽约束与 INSTALL-001 兼容
 
@@ -247,7 +267,7 @@ M2 代理正在验证：MCP 面工具权限与调用人身份链的对齐、cpk_
   - `bootstrap` 新增可选对象：minor-additive（发送侧先填、接收侧旧版拒之 → **发布次序 = SEM 接受面先行支持，ai-pm 生产方后启用**——与 INSTALL-001 0.2.1 发布次序先例同构）。
   - `prompt` 语义收窄：不改变 wire 形状（仍是 string），语义变化经本提案评审批准后生效；SEM 无内容审查能力，不构成兼容性风险。
   - `last_observation`（S-1 若裁）：响应侧 additive 可选，ai-pm 读取面先行容忍缺失。
-- **回滚**：ai-pm 侧回滚 = env gate（`SEM_*` 缺失即派发步跳过，fail-closed，已实现）；SEM 侧回滚 = 平台通道 gate 关闭（fail-closed）；载荷回滚 = ai-pm 停填 `bootstrap`（旧 SEM 与新 SEM 均接受无 `bootstrap` 的提交）。
+- **回滚**：ai-pm 侧回滚 = env gate（`SEM_*` 缺失即派发步跳过，fail-closed，**已实现有证据**，`fc679dd8`）；SEM 侧回滚 = 平台通道 gate 关闭（fail-closed）——**仅设计/部署面操作**（sem 现树 `execution_api.rs` 无开关面实现，V0.2 按评审条件 G 与 ai-pm env gate 区分状态标注；落地形态 = 部署配置域操作，实现须经独立授权）；载荷回滚 = ai-pm 停填 `bootstrap`（旧 SEM 与新 SEM 均接受无 `bootstrap` 的提交）。
 - **legacy 迁移窗口**：prompt-as-content → bootstrap_reference 的切换是 ai-pm 生产方变更（单侧），SEM/Runner 无需同步发版即可消化（opaque）；Runner 侧执行启动器在消费 `bootstrap` 前不得依赖 prompt 内容（本就是规范）。
 
 ## 12. TBD 清单与 Owner 裁决点（未决不臆造，逐条登记）
@@ -262,8 +282,8 @@ M2 代理正在验证：MCP 面工具权限与调用人身份链的对齐、cpk_
 | T-6 | 快照 `last_observation` 摘要对象（S-1）字段表 | 契约增量 | SEM provider + Owner | 否 |
 | T-7 | allocator `dead`（attempts/age 耗尽）是否可见于平台快照 | 契约增量 | SEM provider | 否 |
 | T-8 | release grace 默认 30s 是否协议常量化 | 契约细节 | SEM provider | 否 |
-| T-9 | TB-002（Service JWT）与 D-04（RFC 9421 签名）在 ai-pm↔SEM 通道的关系（候选① profile 保留 / 候选② 迁移） | 身份架构 | Owner | 否（D-04 现状维持） |
-| T-10 | 执行路径 harness 凭据获取机制（setup_ticket 复用：签发时机/绑定维度/发放通道）——接口留 M2 回填 | 凭据链 | Owner + 平台 | 是（执行链生产激活前置） |
+| T-9 | TB-002（Service JWT）与 D-04（RFC 9421 签名）在 ai-pm↔SEM 通道的关系（候选① D-04 作通道签名 profile 保留、TB-002 管凭据发放层 / 候选② 迁移 TB-002 / **候选③ 叠加（V0.2 增，评审 §6 建议）**：D-04 继续作通道完整性签名 profile，TB-002 Service JWT 作为请求级身份断言叠加于其上——触发条件 = 通道出现多生产者需通道内身份区分；1.0 alpha 单生产者（仅 ai-pm worker）无此需求，现在不必裁决） | 身份架构 | Owner | 否（D-04 现状维持） |
+| T-10 | 执行路径 harness 凭据获取机制（setup_ticket 复用：签发时机/绑定维度/发放通道）。**V0.2 范围扩充（条件 A/B/C）**：①双 URL 参数约定的桥侧「不得假设同基」条款 + 其线路落点（INSTALL-001 §5.7 占位符词表扩展/`mcp_url` 字段，须 INSTALL-001 增量提案，归 135/145 线）；②接口不变量「guidance verify 账面不作凭据有效性证据锚——harness 经 /mcp 独立认证是唯一有效性证明」，且 **G-3 闭账（干净复铸 succeeded）为 T-10 裁决的前置事实状态**；③新子问题：自动化路径的服务主体凭据形态（无设备服务身份 vs 设备凭据路径；M2 结论：剩余人工依赖 = 一条真实人类 JWT）；④cpk_ 租约 TTL vs 执行时长的续期/时长语义。M2 结论已回填（§9），接口形状仍待本裁决后随增量提案定稿 | 凭据链 | Owner + 平台 | 是（执行链生产激活前置） |
 | T-11 | 回调面 `/internal/cognivance/v1/sem-events` 激活（S-2）：bilateral 对齐评审 + 双端实现任务 | 回流架构 | Owner + 双方 | 否（v1 读回面够用） |
 | O-C1-a/b、O-C4-a | 派发尝试上限 / Goal-chat 授权门 / 业务超时策略 | ai-pm 内部 | Owner | 否 |
 
@@ -271,9 +291,9 @@ M2 代理正在验证：MCP 面工具权限与调用人身份链的对齐、cpk_
 
 ## 13. 最薄弱点（作者自陈，供评审定向）
 
-1. **载荷候选 L-1 的 `bootstrap_reference = execution_id 同值`** 依赖「ai-pm 鉴权层按凭据身份解析引用」的可见性谓词足够严——若 M2 发现 /mcp 侧引用解析存在越权面，v1 同值方案须让位 T-2 随机 token。
+1. **载荷候选 L-1 的 `bootstrap_reference = execution_id 同值`** 依赖「ai-pm 鉴权层按凭据身份解析引用」的可见性谓词足够严——M2 回填后风险**下降不消除**（26 工具往返真证支撑可行性；逐工具权限语义核对仍归 IVP-AI-PM-MCP-001/M2 线）：若后续发现 /mcp 侧引用解析存在越权面，v1 同值方案须让位 T-2 随机 token。
 2. **prompt 语义收窄无 SEM 侧强制点**（opaque 义务 vs 内容红线）：合规只剩生产方纪律 + 测试断言。若评审认为需要线路级强制，须重新设计（例如 SEM 对 prompt 内容做格式断言——但这与 opaque 原则冲突，本候选不做此提议）。
-3. **T-10 未决使「harness 拿什么凭据干执行活」在执行路径上无定稿**：安装路径已证，执行路径凭据获取只有候选方向。本候选诚实标注此为执行链生产激活的硬前置。
+3. **T-10 未决使「harness 拿什么凭据干执行活」在执行路径上无定稿**：安装路径凭据链通路已证（G-3 闭账限定见 §3.9），执行路径凭据获取经 M2 回填后方向更明确（§9），但服务主体凭据形态等子问题仍未裁决。本候选诚实标注此为执行链生产激活的硬前置，且裁决另有前置事实状态（G-3 闭账）。
 4. **监督模式 T-1 未决**：自动启动 opencode 的准入映射（无人值守 vs 用户监督）悬置——桥契约能定载荷，定不了「何时允许启动」。
 5. **ai-pm 现网 dispatch 已在发送业务 prompt**（§3.2）：在提案批准 + 迁移前，这一与目标边界冲突的存量形态持续存在。本候选只能指出并给出迁移窗口，无法单方消除。
 
