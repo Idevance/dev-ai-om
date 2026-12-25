@@ -1,12 +1,12 @@
 # DEV-TASK-142 — Product-centric 前端 IA 实现 · 阶段 1 骨架（DRAFT 契约，未激活未授权）
 
-> **状态（2026-12-25 更新）：已激活——Owner「授权」+ [DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3。阶段 2（Harness Inbox 真实数据面）按 D23-4 在后端端点合入后派发。以下原始拟稿警示保留为历史。**
+> **状态（2026-12-25 更新）：阶段 1 已合并入 `ai-pm-frontend` main（squash `51066b1`，[DEV-决策-024](../决策/DEV-决策-024-GoalChat入口方向与前端合并序列-2026-12-25.md) 方向 A 合并序列 + D24-1 小修）；Owner 终验收按 §5 Gates 待执行。阶段 2（Harness Inbox 真实数据面）待后端端点合入后派发（D23-4）。以下原始拟稿警示保留为历史。**
 > 依据链：设计基线 = [DEV-TASK-139 V0.2](../../设计/Product-centric前端信息架构-设计候选-V0.2.md)（Owner 已验收，[DEV-决策-020](../决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md) D20-1）；裁决 = D20-2（四区主导航 + Product Overview 默认工作区 + Settings 下沉）、D20-3（Resources 初期只读）。
 > 拟稿：控制会话，2026-12-25（Owner「推进」指示下的派发材料准备；design ACCEPT 可备派发材料 ≠ 实现授权，同 DEV-决策-014 先例）。
 
 - Task ID（拟）: `DEV-TASK-142`
 - Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`）
-- Status: **Authorized · Activated（[DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3，Owner 2026-12-25「授权」）**
+- Status: **Authorized · Activated（[DEV-决策-023](../决策/DEV-决策-023-聚合读契约确认与实现授权-2026-12-25.md) D23-3，Owner 2026-12-25「授权」）；阶段 1 已合并（`ai-pm-frontend` main squash `51066b1`，2026-12-25）；阶段 2 待后端端点合入后派发（D23-4）**
 - 拟授权范围（激活后生效）: 仅 `ai-pm-frontend` 阶段 1 范围；不改 `ai-pm` 后端、不改 API/DDL/协议。
 
 ## 1. Objective（拟）
@@ -56,3 +56,11 @@
   - **偏离与说明**：① `/products/:productId`（Overview）从 index.ts 手工注册改为导航派生（单源，路径与组件不变）；② ProductTabs 一级页签按 D20-2 重排为 Overview+四区+Settings（planned 三页签保留）；③ 新增 `check:i18n` 门执行（仓内既有门，初跑发现 resources-providers 硬编码中文，已改走 locales）；④ dev-ai-om 本地工作树含并发会话未提交改动（DEV-TASK-140 文件），本次未触碰，提交仅含本任务文件。
   - **合并建议**：squash 或 FF 合入 `main` 均可（三个提交同属一个授权范围，squash 可得单一交付点；FF 保留分层历史）。风险：并发会话活跃——合并前需以 origin/main 重新 fetch 并复跑门禁（改动集中在 navigation/shell/products 域，与 goal-chat-alpha 分支栈在 `GoalChatListView.vue`、`shell.ts`、`WorkspaceShell.vue` 存在潜在文本冲突，语义无冲突）；Owner 验收按 §5 Gates 执行（独立验证轮由控制会话派发）。
 - 2026-12-25: **DEV-REVIEW-146 独立验证 PASS WITH CONDITIONS（0B/0M/2m/3N，报告见 docs/开发/评审/DEV-REVIEW-146-前端IA阶段1-独立验证报告-2026-12-25.md）+ 勘误**——验证会话亲跑门槛全绿（vitest 253 文件/1697 测试、eslint/vue-tsc/build/check:i18n 全过）。勘误（以验证报告为准）：① 实际改动 **33 文件（18 新增 + 15 修改）**，非登记的 31（18/13）；② router.test.ts 深链断言为 **15 条路径存在性 + 5 条真视图绑定**，非"16 条"；③ **合并前置条件**：与 goal-chat-alpha 分支栈的文本冲突实为 `GoalChatListView.vue` **1 个文件**（双方自同基线 blob 双向改写，冲突必然），`shell.ts`/`WorkspaceShell.vue` s6 未触碰——实质分叉 = s6（ce72b5bb，按 R1-116-07 整体移除手动 OwnerScope 表单）vs 本分支 GoalChatListPanel 保留手选控件，**归属方向待 Owner 裁决后合并，禁止解冲突时静默择一**；④ 合并时基于最新 origin/main 复跑门禁（origin/main 已前进至 8821c56，与本分支零交集）。Actor：独立验证会话（报告 `741b90da`）+ 控制会话（勘误）。
+- 2026-12-25: **合并序列执行（[DEV-决策-024](../决策/DEV-决策-024-GoalChat入口方向与前端合并序列-2026-12-25.md) 方向 A，前端合并序列执行会话）——阶段 1 已合入 `ai-pm-frontend` main（squash `51066b1`）**。
+  - **侦察与裁决执行**：实测 PR #12（`feat/goal-chat-alpha-s6-frontend`）GitHub 状态已为 MERGED（2026-12-24，head 判定点 `a898228`），但其 tip `ce72b5bb` 及整个 R2 尾巴（8 提交 `882d518..ce72b5b`）未在 main；PR #13（DEV-TASK-118 可视化线，`feat/goal-chat-domain-object-viz-svg-mvp`）不含 #12 提交、非栈关系。控制会话裁决：**#13 排除出本序列**（属 DEV-TASK-118 自有线，保持 OPEN 待其自有线处置，本序列未触碰该分支）；方向 A 实质 = s6 移除手填方向先落地 + phase-1 适配。phase-1 分支侦察时仍在 `06a9b0a`（未被改动，与勘误④前提一致）。
+  - **s6 R2 尾巴并入 main（commit `9034da7`）**：s6 分支工作区亲跑门槛全绿（vitest **247 文件/1664 测试**、build、vue-tsc、eslint 变更 12 文件 `--max-warnings 0`、check:i18n 53 命名空间/6539 key 对齐）→ `git merge --no-ff` 入 main，与 main 新提交（token V3 `8821c56`、nav IA、user menu、runner-downloads）**零冲突自动合并**；合并态门槛复跑全绿（vitest **249 文件/1691 测试** + 四门）；SSH push `8821c56..9034da7`。提交正文注明「GitHub PR #12 台账不反映此尾巴合并，登记见 dev-ai-om」（PR #12 在 GitHub 已 MERGED，尾巴合并无 PR 记录）。
+  - **phase-1 rebase（预期冲突实测命中）**：rebase 到 `9034da7`——冲突仅 `GoalChatListView.vue` 1 文件（与 DEV-REVIEW-146 勘误③一致；`shell.ts`/`WorkspaceShell.vue` 无冲突，证实 s6 未触碰）。按 s6 方向解：保留本分支抽面板结构，语义取 R1-116-07 移除手填形态（`6111ca3`）；后续两提交干净落地（`a005170`/`f0842bc`）。
+  - **D24-1 小修（commit `51b5673`，5 文件）**：GoalChatListPanel **移除手选/手填 OwnerScope 控件 4 类**（归属类型下拉、scope ID 手填输入、手动加载按钮、使用当前项目按钮）——归属 = 入口 `initialScope ?? 当前项目上下文`（挂载一次性派生，不静默变更），无任何上下文时如实提示、创建禁用、不提供手填代位路径；GoalChatListView 全局入口保留包装结构、归属纯项目上下文派生（与 s6 形态一致）；ProductGoalChatView 注释与 productWorkspace `scopeLine` 双语文案移除「可显式切换归属」声明、改为上下文派生表述；**测试改写为上下文驱动断言**（删除锁定手选行为的下拉/输入框预填值断言，新增「不渲染任何手选控件」「无任何上下文如实提示且创建禁用」派生断言，面板 4 用例全为派生断言，无跳过/注释残留）；顺带适配 token V3（`--ws-danger` → `--ws-color-danger`，前者已被 `8821c56` 移除）。
+  - **分支门槛（最终树 `51b5673`，全绿）**：vitest **255 文件/1720 测试**（含改写面板 4 用例 + s6 视图 3 用例）；build 2.11s 通过；`vue-tsc --noEmit` 通过；eslint 变更 29 文件 `--max-warnings 0` 通过（1 处 prettier 换行经 `--fix` 后复跑绿，复跑后全量门槛在最终树上重跑）；check:i18n 通过（54 命名空间/6630 key 对齐，无新增硬编码中文）。
+  - **squash 合并入 main（commit `51066b1`）**：`git merge --squash` 单提交，squash 树与分支 `51b5673` 逐字节一致（`git diff` 空）；提交信息引 DEV-TASK-142 + DEV-REVIEW-146 PASS WITH CONDITIONS + DEV-决策-024；SSH push `9034da7..51066b1`。全程未用 gh merge、未 force-push、未动后端与其他仓库。
+  - **Owner 终验收**：按 §5 Gates 待执行；本条为合并执行登记，不构成验收。
