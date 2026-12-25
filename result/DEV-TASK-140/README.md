@@ -338,5 +338,5 @@
 
 ## V0.15 Alpha candidate — 2026-12-25
 
-- [Product-owned WorkPackage V0.15 Alpha](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — exact blob `30eced2cce94831b3819931262f01fe0f57563b2`; DRAFT / not Owner-accepted. Historical application business data retention is not required; Product–Project link withdrawal blocks future bindings only, with existing bound Tasks retaining their execution Project and Project authorization remaining independent.
+- [Product-owned WorkPackage V0.15 Alpha](../../docs/设计/Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — exact blob `d4489ad061da89bac3bccd18d1827322f0705107`; DRAFT / not Owner-accepted. Owner confirms no real users and product remains in development; no historical application business data retention is required; Product–Project link withdrawal blocks future bindings only, with existing bound Tasks retaining their execution Project and Project authorization remaining independent.
 - [V0.15 bounded re-review request](../../docs/开发/评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md#14-v015-alpha-bounded-re-review-request--2026-12-25) — pending. V0.14 review remains NEEDS REVISION for its own historical blob; no implementation authorization.
