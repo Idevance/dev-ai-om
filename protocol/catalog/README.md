@@ -1,7 +1,7 @@
 # 协议目录
 
 - 状态：**初始清单；协议细节尚未正式批准**
-- 最后更新：2026-12-25（IVP-SEM-PLATFORM-001 → **已批准 0.3**，Owner「按推荐」批准 T-1…T-11 裁决包（[DEV-决策-027](../../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md)）+ DEV-REVIEW-151 PASS + 修订轮定向复核 PASS；派发桥契约定稿，实现归 DEV-TASK-154）
+- 最后更新：2026-12-26（IVP-SEM-PLATFORM-001 → **已批准 0.3.1**：0.3 基线 + `credential` wire 成员 additive 收编，WP-B 实现实证）
 
 本目录用于发现跨仓库的通信关系。某项关系被列入目录，并不能证明对应 API/事件已经存在，也不代表其契约已获批准。
 
@@ -27,7 +27,7 @@
 | IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
 | IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.2.2（DEV-TASK-097/098/099）；Owner-accepted semantic baseline with conditions；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份证据、Product authorization、TTL/revocation linearization、physical schema/transport 仍未完成；未启用、未 implementation-ready |
 | IVP-AI-PM-MCP-001 | 外部 Harness/Agent ↔ ai-pm 内嵌 `/mcp` | [内嵌 MCP 通信边界](../IVP-AI-PM-MCP-001.md) | 草稿 V0.1（OD-10，DEV-决策-014 D14-6）；通道矩阵/26 工具权限表/错误模型/生命周期按 ai-pm `ccd0fba8` 实读登记；通道③ `team_credential` 为 designed/pending（设计已确认、实现未授权）；未决问题 Q-1…Q-14（含 TBD-D2：`pm_discovery_submit_proposal` 描述要求 DOCUMENT_WRITE 但无执行点，待裁决）；未经评审，不得据其 TBD 或示例臆造线路行为 |
-| IVP-SEM-PLATFORM-001 | AI-PM ↔ SEM | [平台–SEM 执行消息协议](../IVP-SEM-PLATFORM-001.md) | **已批准 0.3**（2026-12-25 Owner「按推荐」批准 T-1…T-11 裁决包（[DEV-决策-027](../../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) D27-1…D27-12）；依据链 DEV-REVIEW-151 PASS `d135066e`@`b3cb1646` + 修订轮 `98312206`@`119ebb88` + 定向复核 PASS `8b7e8983`，见记录 §11 变更历史；派发桥契约定稿：§1A 触发模型 / §3 `bootstrap` 载荷 + `prompt` 语义收窄 / §3A 内容分离红线 / §4 回调面如实化（v1 读回为主）/ §5 D-04 维持 + TB-002 候选① / §6/§8 兼容与证据 / §9 测试增量；**批准 ≠ 实现授权：实现归 DEV-TASK-154（SEM 接受面先行），Active 须实现+验证**；开放项：T-11 回调激活另立任务、凭据票 wire 成员与租约续期随实现增量） |
+| [IVP-SEM-PLATFORM-001](../IVP-SEM-PLATFORM-001.md) → **已批准 0.3.1**（0.3 基线 2026-12-25 Owner「按推荐」T-1…T-11（[DEV-决策-027](../../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md)）；**0.3.1 2026-12-26 additive：§3.1.1 `credential` wire 成员收编**（WP-B 实现+DEV-REVIEW-154-WPB PASS WITH CONDITIONS 修复轮闭环+评审定向确认放行；sem main `7f1e5c0` 已部署 10.1.1.20 实证；开放项凭据票 wire 成员移出））；**批准 ≠ 实现授权：实现归 DEV-TASK-154 三工包（WP-B/WP-C 已实现收口、WP-A 评审收口中），Active 须实现+验证** |
 | IVP-SEM-PLATFORM-001（定稿提案草案 2026-12-25） | AI-PM ↔ SEM（派发桥整合依据，历史候选文本） | [IVP-SEM-PLATFORM-001 定稿提案草案 2026-12-25](../IVP-SEM-PLATFORM-001-定稿提案草案-2026-12-25.md)（配套[设计候选 V0.2](../../docs/设计/SEM平台派发桥-设计候选-V0.1.md)） | **已整合（2026-12-25）**：经 [DEV-REVIEW-151](../../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md)（PASS WITH CONDITIONS，blob `d135066e` @ `b3cb1646`）+ 修订轮 1（blob `98312206` @ `119ebb88`）+ 定向复核 PASS（提交 `8b7e8983`）+ Owner「按推荐」批准（DEV-决策-027），R-1…R-9 已整合入 [IVP-SEM-PLATFORM-001 0.3](../IVP-SEM-PLATFORM-001.md)（Approved）；本文件保留为整合依据候选文本（历史留档），不再独立流转，规范效力以 0.3 记录为准 |
 | IVP-SEM-RUNNER-IDENTITY-001 | SEM ↔ Windows/Linux Runner | [Runner 注册与身份](../IVP-SEM-RUNNER-IDENTITY-001.md) | **已批准 v1.0.0**（2026-12-21 Owner 裁决；双边核心 live 符合性 PASS；生产 enrollment 仍由 TLS/运行时门独立把守） |
 | IVP-SEM-RUNNER-DATA-001 | SEM ↔ Windows/Linux Runner | [Runner 数据/执行通道](../IVP-SEM-RUNNER-DATA-001.md) | **已批准 v1.1.0**（v1.0.0 2026-12-21 Owner 裁决；1.1.0 additive 2026-12-23 heartbeat `host_env`，sem-server + linux-runner 同步实现；双边核心 live 符合性 PASS；生产派发仍由 D-1 集成与运行时门独立把守） |
