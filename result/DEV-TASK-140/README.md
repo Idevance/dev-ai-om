@@ -380,3 +380,4 @@
 - 任务契约侧记录：[DEV-TASK-140 §41](../../docs/开发/任务/DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md)（含 7 项 ADR 级决策与偏差清单）；协议随迁 [IVP-AI-PM-HTTP-001 §7](../../protocol/IVP-AI-PM-HTTP-001.md)。
 - 验证：debug 1883 用例（1882 绿+1 时序闪失隔离通过）；分 crate 全绿（765/588/111/182/37/53）；rustfmt 门禁绿；既有测试适配 87 文件零删除；release 套件与 CI 结果随 PR 评论补录。
 - **merge / cutover 执行 / deployment / release：未授权。**
+- **合流补录**：master 并入 Goal-chat 栈致迁移编号碰撞 → 重编号 0079/0080/0081、rebase `5be8ccd8`、goal-chat 兼容适配 4 文件、force-push tip `84aaefca`；合流后全量 debug 1982/1982 全绿、rustfmt 门禁 PASS（详见任务记录 §41 补录）。
