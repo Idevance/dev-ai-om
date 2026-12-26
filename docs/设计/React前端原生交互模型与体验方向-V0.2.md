@@ -131,10 +131,19 @@ Product 是默认上下文。用户可以在有权限的 Product 之间切换；
 - Subject fork 的历史可见边界必须准确；不能把 fork 后的消息混入源 Subject。创建新 Subject 必须经用户确认；创建成功后询问是否立即切换，不得自动切换。多个 Subject 共用 MainConversation，不建立独立 Conversation 或 Branch 实体。
 - Goal 由 LLM 整理为候选，用户明确确认后才成为 Confirmed。
 - Discussion Output 只在用户明确保留后持久化；它不是每条消息副本，也不是正式 CUT、Task 或已批准决策。
-- Subject 确认后，Goal-chat 内部采用已接受 HCI-01 交互规范的 Conversation + Subject Workspace 双区域：桌面端以 Conversation 为主画布、Subject Workspace 为辅助并列区域，含 Overview、Domain Context、Outputs 三个 Tab，并与当前 Subject 同步。Subject 导航采用轻量树/弹出导航，不强制占据第三个固定栏。初始空讨论阶段只显示 Conversation；不把 Workspace 固定扩展成全应用常驻侧栏。\n- 已保留 Output 在当前 Subject Workspace 的 Outputs Tab 中呈现，不另造独立知识库导航；跨 Subject / Goal-chat 的发现、读取和引用遵守现有可见性规则。
+- Subject 确认后，Goal-chat 内部采用已接受 HCI-01 交互规范的 Conversation + Subject Workspace 双区域：桌面端以 Conversation 为主画布、Subject Workspace 为辅助并列区域，含 Overview、Domain Context、Outputs 三个 Tab，并与当前 Subject 同步。Subject 导航采用轻量树/弹出导航，不强制占据第三个固定栏。初始空讨论阶段只显示 Conversation；不把 Workspace 固定扩展成全应用常驻侧栏。
+- 已保留 Output 在当前 Subject Workspace 的 Outputs Tab 中呈现，不另造独立知识库导航；跨 Subject / Goal-chat 的发现、读取和引用遵守现有可见性规则。
 - Goal-chat Completed 后才进入候选材料 handoff；Cancelled 不触发正式交接；选择 Output 不等于确认 CUT。
 
-#### 5.1.1 Subject Workspace 与 Goal Header\n\n- Goal-chat 初始状态只显示 Conversation，不要求用户填写 Goal / Subject / Project 表单。\n- 第一个 Subject 经用户确认后，显示简洁 Goal Header 和 Subject Workspace。点击 Goal Header 返回 Root Subject 的 Goal 主讨论上下文。\n- Subject Workspace 包含 Overview（工作认知摘要）、Domain Context（正式领域对象引用）和 Outputs（当前 Subject 可用的已保留成果）。\n- 切换 Subject 时，Conversation 历史、输入上下文和 Workspace 三者同步切换；查看 Output / Domain Object 详情不改变当前 Subject。\n- Workspace 只显示当前 Subject 自身形成的 Outputs，以及通过授权流程明确提供给当前 Subject 的 Outputs；不得因为同属一个 Goal-chat 自动共享。桌面端可在 Conversation 旁并列显示；窄屏改为独立 Tab/抽屉/页面，始终保持当前 Subject 一致。\n\n### 5.2 结构化响应
+#### 5.1.1 Subject Workspace 与 Goal Header
+
+- Goal-chat 初始状态只显示 Conversation，不要求用户填写 Goal / Subject / Project 表单。
+- 第一个 Subject 经用户确认后，显示简洁 Goal Header 和 Subject Workspace。点击 Goal Header 返回 Root Subject 的 Goal 主讨论上下文。
+- Subject Workspace 包含 Overview（工作认知摘要）、Domain Context（正式领域对象引用）和 Outputs（当前 Subject 可用的已保留成果）。
+- 切换 Subject 时，Conversation 历史、输入上下文和 Workspace 三者同步切换；查看 Output / Domain Object 详情不改变当前 Subject。
+- Workspace 只显示当前 Subject 自身形成的 Outputs，以及通过授权流程明确提供给当前 Subject 的 Outputs；不得因为同属一个 Goal-chat 自动共享。桌面端可在 Conversation 旁并列显示；窄屏改为独立 Tab/抽屉/页面，始终保持当前 Subject 一致。
+
+### 5.2 结构化响应
 
 八类 Response Envelope 在同一对话时间线中呈现为语义明确的响应块，而不是八种互不相干的页面：
 - informational：团队说明；
