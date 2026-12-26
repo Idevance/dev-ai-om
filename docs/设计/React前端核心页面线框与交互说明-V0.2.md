@@ -8,6 +8,30 @@
 
 本文定义关键页面的信息层级与操作，不规定像素尺寸或组件库。所有页面遵循服务端授权与数据为权威的原则。
 
+## 0. 全局 Shell（所有页面共同外框）
+
+以下是全局空间结构；后续各页面线框描述的都是 Main Area 内部内容，不代表省略或取消其他持久区域。
+
+~~~text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ TopBar: Idevance / Product selector / Account                              │
+├──────────┬───────────────────────┬──────────────────────┬───────────────────┤
+│ Navigation│ Main Area            │ Project-bound AI Chat│ Context Panel     │
+│ Overview  │ Product pages /      │ Project-owned        │ Context           │
+│ Goal-chat │ Product Goal-chat /  │ Goal-chat only       │ Sources           │
+│ Inbox     │ Inbox / Execution /  │                      │ Results           │
+│ Execution │ Resources / Settings │ Global AI → Project  │ Actions           │
+│ Resources │                       │ selector first       │ History Drawer    │
+└──────────┴───────────────────────┴──────────────────────┴───────────────────┘
+~~~
+
+行为：
+- 四区均属于 V1 Shell；Shell 区域不是额外的产品 IA 导航项。
+- Product-owned Goal-chat 位于 Main Area；Project-owned Goal-chat 位于持久 AI Chat 区域。
+- Context Panel 对应 Project-bound AI Chat；Goal-chat 内部 Subject Workspace 只属于当前 Goal-chat Main Area。
+- Focus Mode 临时扩大 Main Area，退出后恢复四区；不得丢失 Project、Conversation、Context 或未保存工作。
+- 窄屏可折叠区域，但不得混合 Product / Project 会话或丢失当前 OwnerScope 标识。
+
 ## 1. Product Overview
 
 ~~~text
