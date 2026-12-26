@@ -18,7 +18,7 @@
 - Goal-chat 是围绕 Product 目标开展讨论、分析、澄清和准备工作的主要入口。
 - Harness Inbox 聚合真正需要人介入的事项；不是普通通知列表。
 - Execution 用来观察 Task、Run、Agent、Delivery、Review 等执行事实，不制造第二套状态权威。
-- Resources 提供 KB / PC / ProjC 只读资源及其状态，不提供未授权的资源治理写操作。
+- Resources 提供当前后端实际存在的 Project knowledge / Cognition / Project Goal 只读视图；不将已退役的独立 PC / KB / ProjC 服务模型作为现行 provider。
 
 设计优先级：**清楚知道当前上下文 → 知道系统真实状态 → 知道下一步可做什么 → 明白操作结果是否已被服务端确认。**
 
@@ -76,7 +76,7 @@ Product-centric IA 与 Shell Layout 是两个不同维度：前者决定用户�
 3. **Needs your attention**：来自服务端 Human Attention 聚合读面的待处理项，展示类型、来源、截止时间、所需动作和当前处理状态。无数据时显示明确空态；接口不可用时显示“暂不可用”，不能伪装为空。
 4. **Active work**：Product 关联的活动 Task / Execution 摘要，显示当前状态和所属 Project；点击进入详情。
 5. **Recent outcomes**：近期已完成的结果/交付/评审入口；只展示后端真实可读取的数据。
-6. **Resources status**：KB / PC / ProjC 可用性摘要，只读，点击进入 Resources。
+6. **Resources status**：Project knowledge / Cognition 可用性摘要，只读，点击进入 Resources。
 
 ### 4.3 首屏排序
 
@@ -193,11 +193,17 @@ Inbox 是“现在需要人做什么”的工作队列，而不是所有事件�
 
 ## 8. Resources（初期只读）
 
-- 三类资源入口：KB、PC、ProjC。
-- 列表项展示名称、资源类型、归属 Product/Project、可用性/新鲜度（仅当服务端提供）、最近更新时间和来源。
-- 详情以只读方式展示摘要、引用和来源链；可从资源跳回引用它的 Goal-chat / Task。
-- 不显示创建、编辑、删除、同步、重建索引或权限治理操作。
-- 未接入的资源类别显示“尚未连接/暂不可用”，不得显示空列表暗示“没有资源”。
+当前 AI-PM main 可核实的资源读取能力为 Project knowledge / Cognition / Project Goal，而不是三个独立的 PC / KB / ProjC provider：
+- Project knowledge：文档列表、Markdown 正文、树/章节搜索、references、index state。
+- Cognition：项目认知 overview、runs、items、knowledge 统计；Resources 仅展示读取视图，不暴露启动 Run 或逐项 decision 控件。
+- Project Goal：读取正式项目 Goal。
+
+交互约束：
+- Resources 页面以 Project knowledge 为主，Cognition 作为独立只读分区；文档显示 Project scope、revision、来源和 references。
+- 只有服务端成功返回空集才显示 Empty；Git knowledge root / index unavailable 显示 Unavailable，不伪装为空。
+- 只读页面不显示文档提案、红线确认、否决、索引重建、Cognition start-run 或 item decision 等写操作。
+- 旧的独立 PC / KB / ProjC 服务化/检索设计已随旧领域退役删除（见 AI-PM main docs/README.md）；不得在 React 中复活为三个已连接 provider。
+- 如 Owner 仍希望保留 PC / KB / ProjC 三个产品概念，需由中央架构/协议基线明确它们当前的产品定义和服务提供方；本交互稿不自行推定。
 
 ## 9. 跨区导航与深链接
 
@@ -241,7 +247,7 @@ Inbox 是“现在需要人做什么”的工作队列，而不是所有事件�
 1. 当前后端 Human Attention 聚合端点、分页字段、deadline 和状态枚举在最新 main 的实际可用性；交互设计只消费真实契约。
 2. Goal-chat Subject / Message / Output / Execution 的最新前端可读写能力、流式传输和刷新恢复边界。
 3. Task、Run、Agent、Delivery、Review 当前有哪些稳定详情 API 和可访问的深链接。
-4. KB / PC / ProjC 的真实读取接口、权限和新鲜度字段；未接通类别如何诚实呈现。
+4. 当前 Project knowledge / Cognition 的读取字段、分页和 freshness 语义；PC / KB / ProjC 是否仍作为独立产品资源的中央架构裁决。
 5. 全局搜索是否已有可复用服务；未验证前仅保留为候选入口，不作为 MVP 必需能力。
 6. 现有 High-Fidelity Design System V1.0 的最新权威文件与 token 资产；React 侧只继承设计原则，不直接复制 Vue 组件。
 
@@ -258,4 +264,4 @@ DEV-TASK-165 需确认下列设计能由推荐架构承载：
 
 ## 14. 本版结论
 
-V0.1 建立了产品交互骨架和核心流程原则，尚未完成逐页高保真细化、真实 API 能力逐项映射、独立 UX 评审或 Owner 验收。当前仅作为后续设计工作的可讨论候选。
+V0.1 建立了产品交互骨架，并配套 [核心页面线框 V0.1](React前端核心页面线框-V0.1.md) 与 [API 能力映射审计](../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)。Resources 已按当前代码基线修订为 Project knowledge / Cognition / Project Goal；旧 PC / KB / ProjC 独立服务模型不再作为现行 provider 假设。尚未完成独立 UX 评审或 Owner 验收。当前仅作为后续设计工作的可讨论候选。
