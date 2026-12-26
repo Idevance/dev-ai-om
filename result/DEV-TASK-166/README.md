@@ -23,7 +23,7 @@ The interaction design may proceed in parallel with DEV-TASK-165, but must recor
 ## Current design candidates and audits
 
 - [React 前端交互设计候选 V0.1](../../docs/设计/React前端交互设计候选-V0.1.md) — first product-interaction draft; revised against verified API facts; not independently reviewed or Owner-accepted.
-- [API Capability Map V0.1](API-CAPABILITY-MAP-V0.1.md) — direct source audit of Goal-chat, Human Attention, Execution, Product-owned Task / WorkPackage, Response Envelope, Project Knowledge, Cognition and Project Goal.
+- [API Capability Map V0.1](API-CAPABILITY-MAP-V0.1.md) — direct source audit of Goal-chat, Human Attention, Execution, Product-owned Task / WorkPackage, Response Envelope, and current Project Knowledge / Cognition / Project Goal reads; explicitly reconciled with D20-3 Resources target and D20-6 deadline rule.
 - [React 前端原生交互模型与体验方向 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md) — current design direction; React-native interaction model, no Vue layout cloning, no persistent Chat rail.\n- [React 前端核心页面线框 V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — historical first-pass wireframes; layout superseded by V0.2.
 
 ## Deliverable index
