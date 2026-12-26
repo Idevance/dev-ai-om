@@ -1,8 +1,9 @@
 # React 前端原生交互模型与体验方向 V0.2
 
-- 日期：2026-12-26
+- 日期：2026-12-26（2026-12-27 同步 Owner AI Chat Scope 澄清）
 - 状态：**DESIGN CANDIDATE / OWNER 授权下的主设计方向 / 待独立 UX 评审与 Owner 验收**
 - 任务：DEV-TASK-166
+- Owner 澄清来源：[Issue #55 评论（2026-12-27 AI Chat Scope）](https://github.com/Idevance/dev-ai-om/issues/55#issuecomment-8106362634)
 - 目标仓库：[Idevance/frontend](https://github.com/Idevance/frontend)
 - 取代：[交互设计候选 V0.1](React前端交互设计候选-V0.1.md) 与 [核心页面线框 V0.1](React前端核心页面线框-V0.1.md) 的旧 Shell / 页面布局建议；V0.1 的源码事实审计与安全边界继续有效。
 - 正式 IA 决策：[DEV-决策-020](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)
@@ -23,7 +24,7 @@
 ### 明确决定
 
 - 不复制 Vue 版的 Shell、页面排列、组件或交互细节。
-- 保留 V1 Shell 的持久 Project-bound AI Chat 区域；不得将其删除或改为可选入口。Project-owned Goal-chat 显示在该区域。Product-owned Goal-chat 显示在 Product 主工作区。两者使用同一 Goal-chat 领域契约，但每个会话只有一个 OwnerScope，不能互相伪装、迁移或混合。
+- 保留 V1 Shell 的持久独立 AI Chat 入口；不得将其删除或改为可选入口。**AI Chat 不是 Goal-chat Discussion**：两者是不同的入口与会话体验，不得互相伪装、合并或迁移。AI Chat 会话 Scope 遵循 Owner 2026-12-27 确认的规则（见 §3.1）。Goal-chat 保持独立领域与既有交互规则（Subject Workspace、Domain Context / 正式领域对象、Output、讨论记录等，见 §5），其 Product / Project OwnerScope 语义不变。
 - 不将 Agent / LLM Team 作为用户需要管理的对象。用户面对统一的 Goal-chat 团队体验。
 - 不把 Subject、OwnerScope、Project ID、Execution ID 等内部概念变成用户必须填写的表单。
 - 不建立通用命令中心、通用 Agent 控制台或全局知识库，除非真实产品能力与后续决策明确需要。
@@ -52,28 +53,36 @@ Product 是默认上下文。用户可以在有权限的 Product 之间切换；
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ TopBar: Idevance / Product selector / Account                              │
 ├──────────┬───────────────────────┬──────────────────────┬───────────────────┤
-│ Navigation│ Main Area            │ Project-bound AI Chat│ Context Panel     │
-│           │ Product pages /      │ Project-owned        │ Context           │
-│ Overview  │ Product Goal-chat /  │ Goal-chat only       │ Sources           │
-│ Goal-chat │ Inbox / Execution /  │                      │ Results           │
-│ Inbox     │ Resources / Settings │ Global AI → Project  │ Actions           │
-│ Execution │                       │ selector first       │ History Drawer    │
+│ Navigation│ Main Area            │ AI Chat (independent)│ Context Panel     │
+│           │ Product pages /      │ Scope = Product or   │ Context           │
+│ Overview  │ Product Goal-chat /  │ independent Project  │ Sources           │
+│ Goal-chat │ Inbox / Execution /  │ (mutually exclusive) │ Results           │
+│ Inbox     │ Resources / Settings │ Scope selector first │ Actions           │
+│ Execution │                       │                      │ History Drawer    │
 │ Resources │                       │                      │                   │
 └──────────┴───────────────────────┴──────────────────────┴───────────────────┘
 ```
 
 Shell 区域不是产品 IA 导航项。以下桌面页面示意仅描述 Main Area 内部内容。
 
-### OwnerScope 与 Shell 区域映射
+### 3.1 AI Chat Scope 与 Shell 区域映射（Owner 2026-12-27 澄清）
 
-后端 Goal-chat 支持互斥的 `Project` / `Product` OwnerScope；单个 Goal-chat 只能属于其中之一，服务端按 scope 校验权限。
+V1 Shell 第三区是持久、独立的 AI Chat 入口。**AI Chat 不是 Goal-chat Discussion**；AI Chat 会话与 Goal-chat 会话分属不同入口，不得互相伪装、合并、转移或迁移。
 
-| OwnerScope | UI 位置 | 上下文规则 |
+每个 AI Chat 会话在创建时确定唯一 Scope，且永久不可变。Scope 二选一、互斥：
+
+| AI Chat Scope | 可选范围 | 会话能力边界 |
 |---|---|---|
-| Project | V1 持久 AI Chat | Global AI 先选 Project；Conversation 与 Context Panel 绑定该 Project |
-| Product | Product Goal-chat 的 Main Area | 使用 HCI-01 Conversation + Subject Workspace；不推断或附加 Project |
+| Product | 当前用户可访问的 Product | 可讨论该 Product 及其下属全部 Project；讨论某个 Project 不改变会话 Scope，也不把会话变成该 Project 的会话 |
+| Independent Project | 仅限与任何 Product 均无关联（Product-free）的 Project | 仅限于所选独立 Project；有 Product 关联的 Project 不得作为独立 Project Scope 提供给用户选择 |
 
-两种会话使用同一 Goal-chat 领域契约，但属于不同聚合实例。切换 Product / Project 不转移、合并或复制消息、Subject、Execution、Outputs、Context 或 History。路由上下文不是授权；所有读取和写入仍由服务端验证 OwnerScope。
+交互规则：
+- Scope 在创建会话时确定，之后不可变；切换当前 Scope 选择只影响新建会话或历史恢复的目标，不得重新指派或迁移既有会话。
+- Scope 选择器必须分组呈现 Product 与符合条件的独立 Project，且不得列出有 Product 关联的 Project。
+- 当前与历史会话必须可见标识其原始 Scope；从历史恢复的会话继续使用原始 Scope 与上下文。
+- AI Chat 会话的领域归属与后端读面不在本次 UX 同步授权范围内；相关契约确认前，UI 不得虚构已接通的会话能力。
+
+Goal-chat 不受本澄清影响：其 HCI-01 Conversation + Subject Workspace（Overview / Domain Context / Outputs）、正式领域对象引用、Output 保留/采纳与讨论记录等既有交互规则不变（§5）。Goal-chat 自身的 `Product` / `Project` OwnerScope 是 Goal-chat 领域契约的一部分，按服务端校验执行；本节的 AI Chat Scope 规则不改变、不取代 Goal-chat OwnerScope。
 
 ### 桌面布局
 
@@ -99,8 +108,8 @@ Shell 区域不是产品 IA 导航项。以下桌面页面示意仅描述 Main A
 - 左侧是轻量 Product 区域导航；当前区域突出显示。
 - 主画布根据用户任务自适应，不强制三栏/四栏。
 - 详情、来源、上下文、证据使用页内展开、抽屉或独立路由；仅在确实需要对照时才并排。
-- Project-bound AI Chat 是 V1 Shell 的持久区域，只呈现当前明确选定 Project 的 Project-owned Goal-chat；Global AI 入口先让用户选择 Project，再创建或恢复对应会话。
-- Context Panel 是 V1 Shell 的持久区域，恰好包含 Context、Sources、Results、Actions 四个主要标签；History 使用 Drawer，不是第五个标签。它对应 Project-bound Chat。Product Goal-chat 的 Subject Workspace 是其内部区域，不替代全局 Context Panel。
+- AI Chat 是 V1 Shell 的持久、独立入口，承载 Product / 独立 Project 两种互斥 Scope 的 AI Chat 会话（§3.1）；未选 Scope 时先显示 Scope 选择器，不创建无 Scope 的会话。AI Chat 不是 Goal-chat Discussion，不承载 Goal-chat 会话。
+- Context Panel 是 V1 Shell 的持久区域，恰好包含 Context、Sources、Results、Actions 四个主要标签；History 使用 Drawer，不是第五个标签。它对应 AI Chat 当前 Scope 的会话。Product Goal-chat 的 Subject Workspace 是其内部区域，不替代全局 Context Panel。
 - 顶部 Product 切换器只列出当前用户可访问 Product；无有效上下文时先完成 Product 选择。
 - 全局 Search 标记为候选，只有后端存在可用的统一搜索读面后才启用。
 
@@ -108,7 +117,7 @@ Shell 区域不是产品 IA 导航项。以下桌面页面示意仅描述 Main A
 
 - 桌面：保留 V1 四区语义；1440px 为参考基准，宽度可随视口调整，不把固定像素值当作所有尺寸的强制值。
 - 1280px：压缩留白；1024px：允许折叠 Context Panel 并扩大 AI Chat；不得水平溢出。
-- 平板/手机：Navigation、Context Panel、Project Chat 和 Goal-chat Subject Workspace 可按需折叠为抽屉、Tab 或独立页面，但必须保留各自身份和上下文；不得把不同 OwnerScope 会话混成一个单列时间线。Focus Mode 可临时扩大 Main Area，退出后恢复四区布局，且不丢失 Project、Conversation、Context 或未保存工作。
+- 平板/手机：Navigation、Context Panel、AI Chat 和 Goal-chat Subject Workspace 可按需折叠为抽屉、Tab 或独立页面，但必须保留各自身份、原始 Scope 和上下文；不得把不同 Scope（AI Chat 的 Product / 独立 Project）或不同入口（AI Chat / Goal-chat）的会话混成一个单列时间线。Focus Mode 可临时扩大 Main Area，退出后恢复四区布局，且不丢失 Scope 选择、Conversation、Context 或未保存工作。
 
 ## 4. Product Overview：行动摘要，不是指标仪表盘
 
@@ -128,6 +137,8 @@ Shell 区域不是产品 IA 导航项。以下桌面页面示意仅描述 Main A
 不做大屏 KPI、无业务意义的统计卡片、虚构趋势图或 Agent 数量看板。首页每一块都必须能回答“这帮助用户做什么决定/继续什么工作”。
 
 ## 5. Goal-chat：主协作工作空间
+
+> 本节为 Goal-chat 既有交互规则。2026-12-27 Owner AI Chat Scope 澄清不改变本节任何内容：Goal-chat 与 AI Chat 是分离入口，Goal-chat 的 Subject Workspace、Domain Context / 正式领域对象、Output、讨论记录等规则原样保留。
 
 ### 5.1 主画布
 
@@ -299,6 +310,7 @@ Resources 初期保持只读。禁止在此区域提供知识提案、红线确�
 4. 当前 Product-owned Task / WorkPackage 能力与 Execution 页面数据来源需与最新实现基线复核。
 5. Design System V1.0 的 tokens、组件规则与 React 独立视觉方向的继承范围需独立评估。
 6. 独立 UX reviewer 对主要旅程、认知负担、可访问性和状态诚实性进行评审。
+7. AI Chat 会话的领域归属与后端读面（Goal-chat 领域之外还是复用既有能力）需由后端/架构给出事实；未确认前 UI 按契约缺口诚实呈现，不虚构会话能力。
 
 ## 13. 授权与边界
 
@@ -307,13 +319,14 @@ Resources 初期保持只读。禁止在此区域提供知识提案、红线确�
 ## 14. 本轮设计决策记录
 
 - **D166-RD-01**：不复制旧 Vue 的页面和 Shell；React 使用轻导航 + 单一主画布。
-- **D166-RD-02**：不采用常驻 AI Chat 侧栏；Goal-chat 是独立完整工作空间。
+- **D166-RD-02**：不采用常驻 AI Chat 侧栏；Goal-chat 是独立完整工作空间。（**已被取代**：OD-03=A 与 Owner 2026-12-27 澄清确认 V1 Shell 保留持久独立 AI Chat 入口；Goal-chat 仍是独立完整工作空间，与 AI Chat 分离，见 §3.1。）
 - **D166-RD-03**：用户面向自然语言和产品任务，不面向 Agent 管理、内部 ID 或复杂表单。
 - **D166-RD-04**：保持已接受 Product-centric 四区 IA 与 Product Overview 默认入口。
 - **D166-RD-05**：Resources 正式目标和当前后端能力分层呈现；不自行改写 D20-3。
 - **D166-RD-06**：Human Attention 的期限按服务端真实 deadline 展示；区分 intervention、approval、waiting。
 - **D166-RD-07**：Execution 以只读追溯为主，不建设第二套任务管理或 Agent 控制台。
-- **D166-RD-08**：不建立常驻上下文面板、全局 Agent 控制台或无真实读面的通用搜索。
+- **D166-RD-08**：不建立常驻上下文面板、全局 Agent 控制台或无真实读面的通用搜索。（**部分已被取代**：常驻上下文面板由 OD-03=A 确认的 V1 Context Panel 保留；全局 Agent 控制台与无真实读面的通用搜索禁令仍有效。）
+- **D166-RD-09**（2026-12-27 Owner 澄清同步）：V1 Shell 保留持久独立 AI Chat 入口；AI Chat 不是 Goal-chat Discussion；每个 AI Chat 会话的 Scope 为 Product 或独立 Project，二者互斥且创建后永久不可变；有 Product 关联的 Project 不得作为独立 Project Scope 供选择；Product-bound 会话可讨论所属 Product 及其下属 Project 而不改变 Scope；历史会话永久保留原始 Scope，切换当前选择不重新指派或迁移既有会话；当前与历史会话必须可见标识原始 Scope。Goal-chat 既有交互规则不变。
 
 
 ## 15. 导航、深链接与恢复
@@ -324,6 +337,7 @@ Resources 初期保持只读。禁止在此区域提供知识提案、红线确�
 - 深链接打开先恢复身份与 Product 上下文；不可访问时采用不泄露资源存在性的错误状态。
 - 从 Inbox / Goal-chat 打开的 Task、Run、Artifact 或 Resource，提供明确的返回来源路径。
 - 浏览器后退/前进应恢复合理的区域、详情和筛选状态；刷新后以服务端数据为准，不把过期本地缓存显示为权威状态。
+- AI Chat 从历史恢复会话时，恢复其创建时的原始 Scope 与上下文并可见标识；当前 Scope 选择不得重写历史会话的归属。
 - 用户无需在 URL、表单或输入框中编辑 OwnerScope、Project ID、Task ID 等内部身份字段。
 
 ## 16. 可访问性与多语言
@@ -345,6 +359,7 @@ V0.2 进入 Owner 验收前，必须满足：
 4. D20-3 Resources 目标与当前 Project Knowledge / Cognition 后端读面映射得到中央架构澄清；未澄清时必须保留 Status not verified / Mapping pending 状态。
 5. Human Attention deadline 规则与 D20-6 及真实 DTO 一致；任何缺失的服务端 deadline 不得由客户端伪造。
 6. 所有交互只显示真实可用的操作；未实现、无权、失败、冲突、状态未知均有明确表达。
+7. AI Chat Scope 规则（Product / 独立 Project 互斥且不可变、Scope 选择器排除有 Product 关联的 Project、历史会话保留原始 Scope、未连接状态诚实呈现）在主要旅程、线框与状态矩阵中逐项覆盖。
 
 
 
