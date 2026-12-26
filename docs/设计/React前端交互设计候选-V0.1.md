@@ -32,7 +32,7 @@
 6. Goal-chat 使用自身独立领域模型；Product 上下文派生 OwnerScope，不提供手工输入/切换 OwnerScope 的控件。
 7. 执行事实仍属于 Project；WorkPackage 的交付责任属于 Product。前端展示关联关系，不重新定义 Task、Run 或 WorkPackage 的归属。
 8. Harness Inbox 的可见性与可执行性服从服务端授权。前端聚合只呈现服务端返回的范围，不推导额外 ACL。
-9. 默认人工介入 deadline 为 120 秒；持久化后不由前端重算或顺延。若服务端提供 deadline，Inbox 必须显著呈现剩余时间/截止时间和超时状态。
+9. deadline 只使用服务端真实返回的 deadline_at；NULL 时不展示倒计时。waiting 的 since/created_at 是等待起点，不是 deadline。客户端不得套用 120 秒默认值生成权威期限。
 10. AI 可提出、解释、整理和准备候选；受保护动作的正式确认由有权人类完成。未知写操作默认拒绝。
 
 ## 3. 全局工作区框架（候选）
