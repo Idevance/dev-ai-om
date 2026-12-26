@@ -60,7 +60,8 @@
 5. R-07…R-20 remediation & evidence matrix（含 R-15 后端缺口边界）。
 6. 更新 DEV-TASK-165 Result Archive、source provenance、decision/evidence links。
 7. Independent targeted re-review brief：至少覆盖 R-01、R-03、R-06，并随检 R-07…R-20；R-02/R-04/R-05/R-15 只核查是否被越权裁决。
-8. 将精确候选版本提交独立评审；本 Task 不包含 Owner 最终架构验收。
+8. CR-01…CR-04 response matrix，含精确修订位置、来源证据、未关闭事项和责任边界。
+9. 将精确候选版本提交独立评审；本 Task 不包含 Owner 最终架构验收。
 
 ## 6. Verification baseline
 

@@ -140,3 +140,46 @@ This section supersedes every earlier target pin in this brief. The previous `ac
 | ../DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md | 955ef718f39ad1948c2c5f94865f8598e2aaed74 |
 
 The Review Brief and Result Archive are governance handoff artifacts and may receive a subsequent pin-correction commit. The independent reviewer must use the exact candidate artifact blobs above and verify the current Owner Decision Record before review. Any subsequent change to a candidate artifact invalidates this pin and requires a new handoff.
+
+
+
+## Latest candidate for independent re-review — CR-01…CR-04 remediation
+
+This section supersedes the historical 68cf84ea6deea6eee4ab55aade103444301228a9 candidate pin above. The prior Round-2 report NOT READY FOR REVIEW — NO NEW CANDIDATE remains a correct historical baseline-gate result; this new candidate was created after that report.
+
+- Repository: Idevance/dev-ai-om
+- Branch: fix/dev-task-169-cr01-cr04-remediation
+- **Exact candidate commit:** 98960943bd00a2305218443e7c2085149ff7be92
+- Candidate commit message: docs(DEV-TASK-169): address CR-01 through CR-04
+- Review type requested: fresh independent targeted design/source review. The coordinator's remediation and self-check are not an independent verdict.
+
+| Candidate artifact | Exact blob SHA at candidate commit |
+|---|---|
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | 299e410134c0a5f8313c966c29223b53c05d46ca |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 19d2feddb3dd8a9a7aca2c6e4cd60db132881955 |
+| GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | 085a4c390963f2768779bc19a013d353b4c8791d |
+| PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 31434632857111eb1abad355b7eae653abe08c96 |
+| I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | b8e018a6d1e1f58171d9d9c6a7846d100b935a73 |
+| R-07-R-20-REMEDIATION-MATRIX-V0.1.md | 5e9cc1f82361df067ab7905f2a10ea342950130a |
+| SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | f8cd1b20b41cb4449c185c4e7fc9fbf48107cf60 |
+| CR-01-CR-04-RESPONSE-MATRIX-V0.1.md | 232153e482c820709069b74f27729c19116a01f9 |
+| DEV-TASK-169 Task contract | 3f28497a26e26111cbebcfa57aa91122eb29c119 |
+| Owner Decision Record (unchanged authoritative input) | 955ef718f39ad1948c2c5f94865f8598e2aaed74 |
+
+### Required independent review
+
+1. Re-fetch the exact commit and every blob above; do not review the historical candidate.
+2. Verify CR-01: OD-03=A and OD-04=B are consistently represented; V1 Shell + persistent Project-bound Chat remain explicit.
+3. Verify CR-02 against the pinned backend router and ForkSubjectRequest: fork requires resolved parent lineage and actual message ID; create is non-actionable for an existing Goal-chat; no endpoint is invented.
+4. Verify CR-03: OD-02=A remains compatibility direction only; detailed security/session design is explicitly deferred; objective evidence gates are complete enough to keep Connected Alpha blocked.
+5. Verify CR-04: the provisional mutation inventory is complete against the pinned router; the separate backend audit task must finalize and independently accept protected-write classification and audit evidence before any relevant protected write is enabled.
+6. Reassess R-01…R-20 individually, preserving original severity labels. Do not self-close findings or treat this response matrix as an independent verdict.
+7. Check all cross-document references and stale decision-state wording. Report any unverified item as UNKNOWN.
+
+Pinned backend source:
+- Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7
+- Router blob: 5fb714c51b4a559aa7e5278d955b15c645934888
+- Model prompt/parser blob: 7d92b21de74d0e27d759d36ab651e01a44b93f5b
+- ForkSubjectRequest blob: 142533750b448e6cbb3b8e14869c1ba14b9d82b2
+
+**Current gate:** candidate delivered / independent re-review pending / DEV-TASK-169 remains In Review. This is not Owner architecture acceptance and does not authorize implementation, backend task creation, merge, release, deployment, cutover or Vue retirement.

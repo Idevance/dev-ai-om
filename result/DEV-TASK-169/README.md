@@ -158,3 +158,16 @@ The Review Brief has been corrected in commit `fc6cc2093ed6d70775c1e43217493277c
 - Evidence: Issue #58 latest comment `8091779435` is the CR-01…CR-04 remediation request; no Round-2 candidate commit/branch; candidate artifact blobs unchanged from historical `68cf84ea6deea6eee4ab55aade103444301228a9`.
 - Source: `Idevance/dev-ai-om` `main`, review checkpoint 2026-12-26 19:30–19:33 +08:00.
 - Verification status: baseline-only; CR-01…CR-04 and R-01…R-20 not re-evaluated. Report archived by commit `227468dfaf7a148ed0bfa39ccbb432f1d9b2889e` (governance documentation only; no implementation authority).
+
+
+## CR-01…CR-04 remediation candidate — 2026-12-26
+
+- **Current candidate commit:** 98960943bd00a2305218443e7c2085149ff7be92 on fix/dev-task-169-cr01-cr04-remediation.
+- **Status:** design revision delivered; independent targeted re-review pending. DEV-TASK-169 remains In Review.
+- **Response matrix:** [CR-01…CR-04 Response Matrix V0.1](CR-01-CR-04-RESPONSE-MATRIX-V0.1.md), blob 232153e482c820709069b74f27729c19116a01f9.
+- **Review handoff:** [Independent Targeted Review Brief V0.1](INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md), latest candidate section pins the exact commit and blobs.
+- **Historical Round-2 baseline report:** 227468dfaf7a148ed0bfa39ccbb432f1d9b2889e correctly recorded that no new candidate existed at that earlier checkpoint; it is not a review of this new candidate.
+
+CR-01…CR-04 have been addressed in a coordinator-prepared design candidate, not independently closed. CR-03 deliberately defers detailed security/session design to a separately authorized task; Connected authentication remains blocked. CR-04 provides a provisional route inventory; the separate backend audit task must finalize and independently accept the protected-write classification and audit evidence before any relevant protected write is enabled. No backend task is created here.
+
+No implementation repository was modified. No API/schema/protocol, dependency, runtime configuration, merge, release, deployment, cutover or Vue retirement action was performed or authorized.
