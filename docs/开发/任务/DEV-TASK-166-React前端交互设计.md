@@ -7,7 +7,7 @@
 - Authorization: **Authorized — Owner 2026-12-26 明确确认「可以开始交互设计」；仅限产品交互设计、只读核查、设计文档与评审**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Product Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[Page Wireframes and E2E Spec V0.1](../../设计/React前端页面线框与端到端交互规格-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
+- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
 - Result Directory: `result/DEV-TASK-166/`
 - Target repository: [Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前空仓库）
 - Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
@@ -146,7 +146,7 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 
 
 ## 2026-12-26 继续进展
-- 已完成 Resources 服务边界审计：KB/PC/ProjC 为三个独立认知权威；pc-platform 是共享能力目录而非 Product PC API；当前 cognition workspace 未证明 KB 用户态读取 API 上线；ProjC manifest 明确读取端点属于后续 read task。
-- 已交付 [页面线框与端到端交互规格 V0.1](../../设计/React前端页面线框与端到端交互规格-V0.1.md)，覆盖 Product Overview、Goal-chat、Harness Inbox、Execution、Resources 及四条用户旅程。
+- 已完成 Resources API 映射：Project knowledge、Project Cognition 和 Project Goal 的只读接口均已在 AI-PM main 核实；新 KB/PC/ProjC clean rewrite 与当前 AI-PM 资源读面分开，不作为现行 UI provider。
+- 已交付 [核心页面线框 V0.1](../../设计/React前端核心页面线框-V0.1.md)，覆盖 Product Overview、Goal-chat、Harness Inbox、Execution、Resources 及关键旅程。
 - 已修订交互候选中遗留的 120 秒默认 deadline、未经证实 streaming、Artifact 类型遗漏等不一致。
 - 当前仍是设计候选；待 DEV-TASK-165 架构对齐、Product Overview 字段核验、现行 Design System 核验和独立 UX 评审；不含实现授权。
