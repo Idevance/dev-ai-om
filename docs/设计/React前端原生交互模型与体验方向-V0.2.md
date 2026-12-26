@@ -127,7 +127,7 @@ Product 是默认上下文。用户可以在有权限的 Product 之间切换；
 
 - 对话是主要交互方式；自然语言优先，不要求用户选择 Agent、填写复杂表单或预先定义完整 Goal。
 - 用户只看到统一团队回复。角色分歧、专业依据和不确定性由团队回复组织呈现；不让用户管理多个 Agent。
-- Subject 是讨论分支/上下文边界；用户通过自然语言表达切换或派生意图，必要时提供轻量树形 Subject 导航，不把内部 ID 暴露给用户。ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达一种独立解决手段或候选方案方向，不是子任务。
+- Subject 是讨论分支/上下文边界；用户通过自然语言表达切换或派生意图，必要时提供轻量树形 Subject 导航，不把内部 ID 暴露给用户。ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达一种独立解决手段或候选方案方向，不是子任务。当前处于 Child 时，Conversation 导航区域只显示可点击的直接 ParentSubject 入口，不重复显示当前 Child 标题；多层派生时 Parent 入口必须指向直接父 Subject。
 - Subject fork 的历史可见边界必须准确；不能把 fork 后的消息混入源 Subject。创建新 Subject 必须经用户确认；创建成功后询问是否立即切换，不得自动切换。多个 Subject 共用 MainConversation，不建立独立 Conversation 或 Branch 实体。
 - Goal 由 LLM 整理为候选，用户明确确认后才成为 Confirmed。
 - Discussion Output 只在用户明确保留后持久化；它不是每条消息副本，也不是正式 CUT、Task 或已批准决策。
@@ -308,3 +308,10 @@ V0.2 进入 Owner 验收前，必须满足：
 5. Human Attention deadline 规则与 D20-6 及真实 DTO 一致；任何缺失的服务端 deadline 不得由客户端伪造。
 6. 所有交互只显示真实可用的操作；未实现、无权、失败、冲突、状态未知均有明确表达。
 
+
+
+## 18. 页面线框与交互状态
+
+- [核心页面线框与交互说明 V0.2](React前端核心页面线框与交互说明-V0.2.md) 是本版本配套的页面级信息结构与响应式行为说明。
+- [交互状态矩阵 V0.1](../../result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md) 是页面状态、失败路径、权限和服务端确认点的配套规格。
+- 两份文档与本文共同构成当前交互候选；它们仍待独立 UX 评审和 Owner 验收。
