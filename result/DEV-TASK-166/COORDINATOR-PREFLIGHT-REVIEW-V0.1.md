@@ -9,7 +9,7 @@
 
 | 文档 | 检查版本 |
 |---|---|
-| React 原生交互模型 V0.2 | commit 4c26668de862a5b0afdf93b8823f5f2f1a7268f5 |
+| React 原生交互模型 V0.2 | commit 54c7a4a17755e1c66ec7e7f59cf47010fd13fda3 |
 | 核心页面线框与交互说明 V0.2 | commit c00ebd183e64a07f9997b908aced4041884915ed |
 | 交互状态矩阵 V0.1 | commit a6f613a7dce907e5125a186c87ab8357485dcdd8 |
 | API Capability Map V0.1 | blob 24f7133c32e7b5b364c9349f5765790bd7ba852e |
