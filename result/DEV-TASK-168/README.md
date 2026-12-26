@@ -1,7 +1,7 @@
 # DEV-TASK-168 — Result Archive（Goal-chat 多 LLM 成员协作架构与交互设计）
 
-- Status: **In Progress / Authorized — design only**（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）
-- Owner: Product Owner；执行：设计会话（2026-12-26）；Owner 指示：实现阶段由更低价模型按「实现者零设计决策」规格执行。
+- Status: **In Progress — 实现阶段（D30 授权，分支态）**（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；设计已 Owner 验收（DEV-决策-030），实现分支 `Idevance/ai-pm@feat/dev-task-168-t0-t1`（HEAD `7f55136f`，未合并 master、未部署）；评审链 T0T1/T2/T3T4 见 §3b
+- Owner: Product Owner；执行：设计会话（2026-12-26，glm-5.3-flash 直执开发）
 - Created: 2026-12-26
 
 ## 1. Scope of this archive
@@ -25,6 +25,22 @@
 | [EVIDENCE-A-GOAL-CHAT-BACKEND.md](EVIDENCE-A-GOAL-CHAT-BACKEND.md) | Goal-chat 后端源码证据（941 行）：模块地图、orchestration/execution 机制、schema 0076–0078 全表、HTTP 面全集、worker、provider 端口、测试清单、P0 风险点 | 2026-12-26 | VERIFIED（逐行读码）/ INFERRED 已标注 |
 | [EVIDENCE-B-ADJACENT-DOMAINS.md](EVIDENCE-B-ADJACENT-DOMAINS.md) | 邻接域证据（1039 行）：Team LLM Catalog 全表+解析链、Role 版本内容、Agent Registry 四层、Task Run fencing 对照（10 机制）、IV-ACCESS-001 谓词、CUT 不存在、记账/无配额 | 2026-12-26 | 同上 |
 | [EVIDENCE-C-GOVERNANCE-DIGEST.md](EVIDENCE-C-GOVERNANCE-DIGEST.md) | 治理与设计摘要（981 行）：HCI-01 设计族 39 份状态、决策登记册 V0.3 全量、Owner 决定 B1…B8、协议缺口、TB 适用性、任务编号陷阱、Z1…Z7 冲突清单 | 2026-12-26 | 文档实读 + blob SHA |
+
+## 3b. Implementation-phase artifacts（D30 授权后，分支态 `feat/dev-task-168-t0-t1`）
+
+| Artifact | 用途 | 创建日期 | 来源 / 验证状态 |
+|---|---|---|---|
+| [DISPATCH-T0-T1-PROMPT.md](DISPATCH-T0-T1-PROMPT.md) | 首批 T0+T1 派发提示词（基线 ai-pm master `a226774d`） | 2026-12-26 | 本会话产出；后因 Owner 改派 glm-5.3-flash 直执未走此路径 |
+| [INDEPENDENT-DESIGN-REVIEW-BRIEF-V0.1.md](INDEPENDENT-DESIGN-REVIEW-BRIEF-V0.1.md) | 设计独立评审简报 | 2026-12-26 | 本会话产出 |
+| [DEV-REVIEW-168-独立评审-2026-12-26.md](DEV-REVIEW-168-独立评审-2026-12-26.md) | 设计候选 V0.1 独立评审 = NEEDS REVISION（0/4/6/7） | 2026-12-26 | 独立评审子代理；修订轮闭环 |
+| [DEV-REVIEW-168-定向复核-2026-12-26.md](DEV-REVIEW-168-定向复核-2026-12-26.md) | 设计修订轮 1 定向复核（2 MINOR + 2 NOTE） | 2026-12-26 | 独立评审子代理；修订轮 2 收口 |
+| [DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md](DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md) | T0 `26878dbc`+T1 `f4b990cc` 评审 = PASS（0/0/0/5），37/37 实跑绿 | 2026-12-26 | 独立评审子代理亲跑 |
+| [DEV-REVIEW-168-T0T1-评审-临时归档-2026-12-26.md](DEV-REVIEW-168-T0T1-评审-临时归档-2026-12-26.md) | T0T1 评审临时归档（被上条正式版取代） | 2026-12-26 | superseded，保留留痕 |
+| [DEV-REVIEW-168-T2-独立评审-2026-12-26.md](DEV-REVIEW-168-T2-独立评审-2026-12-26.md) | T2 `9d3bf109` 评审 = NEEDS REVISION → 修复 `62993f05`+复核整改 `65c109fd` 全 CLOSED | 2026-12-26 | 独立评审子代理亲跑 |
+| [DEV-REVIEW-168-T2-独立评审报告-评审对象-9d3bf109.md](DEV-REVIEW-168-T2-独立评审报告-评审对象-9d3bf109.md) | T2 首轮评审报告（评审对象钉版 `9d3bf109`） | 2026-12-26 | 同上，钉版存档 |
+| [DEV-REVIEW-168-T2-定向复核-2026-12-26.md](DEV-REVIEW-168-T2-定向复核-2026-12-26.md) | T2 定向复核（RC-01 孤儿分派收敛 CLOSED；RC-03 预检缺口移交 T3） | 2026-12-26 | 独立复核子代理 |
+| [DEV-REVIEW-168-T3T4-独立评审-2026-12-26.md](DEV-REVIEW-168-T3T4-独立评审-2026-12-26.md) | T3/T4（`b4184d4f`+`d94c356b`+`4bc43f73`）评审 = NEEDS REVISION（0/4/6/4）：R-01…R-04 | 2026-12-26 | 独立评审子代理亲跑 82/0 |
+| [DEV-REVIEW-168-T3T4-修复轮定向复核-2026-12-27.md](DEV-REVIEW-168-T3T4-修复轮定向复核-2026-12-27.md) | 修复轮 `2b75139c`+`bcc337e1` 定向复核 = **PASS WITH CONDITIONS**：4 MAJOR+RC-03+TOCTOU 全 CLOSED；附条件 N-01/N-02（fix round 3 处置）+ N-04 申报留痕 + N-05 残差 | 2026-12-27 | 独立复核子代理亲跑 86/0 @ `bcc337e1` |
 
 ## 4. Key findings（设计直接依据）
 
