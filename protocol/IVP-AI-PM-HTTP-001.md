@@ -103,3 +103,24 @@ DEV-TASK-140 Alpha（Product-owned WorkPackage，V0.15 blob `d4489ad0…` Owner 
 **不变式（消费方不得绕过）**：Product membership 不授予任何 Project 执行面；binding 双侧授权；正式 Product Acceptance 仅认证人类 Product Member、绑定精确当前 Task Revision；Owner（XOR）一经创建不可变。MCP 面（`IVP-AI-PM-MCP-001`）零变化：26 工具不变，unbound Task 结构不可达。
 
 消费方行动：ai-pm-frontend 需迁移 WP 创建入口与 product tasks 读取；本节为 Existing-implementation inventory 增量，仍受 §5 路由级提取待办约束。
+
+## 8. DEV-TASK-168 Goal-chat 成员协作 delta（2026-12-26，分支 feat/dev-task-168-t0-t1 @ d94c356b，base master @ a226774d）
+
+Goal-chat 多 LLM 成员协作（设计 V0.1 修订轮 3 blob `b85067b4…`，DEV-决策-030 OD-1…6）对外可观察 REST 增量：
+
+**新增路由（Goal-chat 面，均经既有 ensure_scope_access 授权链）：**
+
+| Method & Path | 授权 | 语义摘要 |
+|---|---|---|
+| `GET /v1/pm/goal-chats/{goal_chat_id}/executions/{execution_id}` | OwnerScope（Project/Product 闸不变；D19-2 已批准补齐） | Execution 详情安全子集：status/attempt_count/时间戳 + collaboration_mode（报当前值；in-flight 按 claim 值走完）+ failure_code/detail + deadline_at；跨租户/越权 404 同口径 |
+| `GET /v1/pm/goal-chats/{goal_chat_id}/executions/{execution_id}/assignments` | OwnerScope | 成员参与视图（OD-2 安全子集）：seq_no/member_key/display_name/status/failure_code + summary（result_findings 前 240 Unicode 字符截断加「…」；执行中 null）；无 instruction/result_payload/plan 原文 |
+| `POST /v1/pm/goal-chats/{goal_chat_id}/executions/{execution_id}/cancel` | OwnerScope + active human | Execution 级取消（OD-3）：fenced 仅 queued/running；非终态 member_assignment 同事务 cancelled+finished_at；终态执行 409 `goal_chat_execution_not_active`；聚合终态 409 `goal_chat_not_active`；审计 `goal_chat_execution_cancelled` |
+| `PATCH /v1/pm/goal-chats/{goal_chat_id}/collaboration-mode` | OwnerScope | body `{"mode":"single_lead"\|"member_team"}`；任意时刻可切、影响下一次 Execution（in-flight 按 claim 值走完）；非法值 400 `invalid_collaboration_mode`；聚合终态 409 `goal_chat_not_active` |
+
+**行为变更：**
+
+- `POST /v1/pm/goal-chats`（create）body 增可选 `collaboration_mode`（缺省 `single_lead` = 现状行为不变；非法值 400）。
+- member_team 模式（Goal-chat 内部编排：plan→members→synthesis 三段）对 REST 契约的唯一可观察变化 = 上述读/取消/切换端点 + append 响应不变（ExecutionView 5 字段维持现状；详情走 GET 端点——实现精化偏差已登记）。
+- member_team 全程零 `goal_chat` schema 外写；成员结果为非权威中间产物；单条 team_reply 不变式保留。
+
+**不变式（消费方不得绕过）**：成员输出永不进 MainConversation（除 synthesis 的 participation 元数据注入，服务端计算）；execution 读取/取消授权与既有 Goal-chat OwnerScope 谓词完全一致（IV-ACCESS-001）；取消不等于 Goal-chat 生命周期取消。本节为 Existing-implementation inventory 增量（分支未合并前为分支态登记），仍受 §5 路由级提取待办约束。
