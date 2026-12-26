@@ -1,6 +1,7 @@
 # DEV-TASK-152 — 团队业务渠道打通：申请加入与自建团队双路径
 
-- Status: **Authorized · Activated（Owner 2026-12-25「主要要把这个业务渠道打通；可以申请 team，也可以自建团队」）**
+- Status: **Implemented · Reviewed PASS · Merged（B1 后端 `4796713` + Phase B 残留清偿 rebase `ff8f7ed` 合并 frontend main 已推；[DEV-REVIEW-152-B](../../result/DEV-TASK-152/DEV-REVIEW-152-B-独立评审-2026-12-26.md) PASS 双向红验；自建路径全链闭环，申请路径待 B2）**
+- Phase B 收口（2026-12-26）：mock 三旧锚迁移（tenants→teams 档案/members/PATCH，旧锚必红断言）+ 成员页无团队空态引导（create/join 双入口，零误加载）+ bob 种子 role 词表对齐；rebase `a8635e4` 后 vitest 1978 / i18n 6850 闭算吻合六门绿；LLM tenants 锚实为 fixtures 内部复用别名（对外契约=teams 与后端一致，评审 O-2 勘误）
 - Type: **SOURCE AUDIT + END-TO-END CHANNEL VERIFICATION + FIX（按审计结果定面）**
 - Execution Links: 控制会话派发（2026-12-25；Phase A 审计代理已派）；[DEV-决策-025](../决策/DEV-决策-025-全局项目列表过滤与产品列表口径-2026-12-25.md) 同日上下文
 - 背景事实（控制会话已核实）：10.1.1.20 线上后端 = master `84aaefca`、前端 = `02a9897`（均含 Team Onboarding 面）；库内唯一团队「System Team」属种子租户（`…0010`）且 owner 为无登录种子幽灵 `dev-off`——对真实用户结构性不可达（`guard_team` 租户比对直接 team not found）；admin（租户 `38c340be` owner）**当前无团队**；`core.project.team_id NOT NULL`（迁移 0063）→ 无团队 = 建不了项目/产品，主线数据面被此卡住
