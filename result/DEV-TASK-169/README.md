@@ -104,21 +104,20 @@ Owner formally decided **Option A** on 2026-12-26: accept REST-first Alpha degra
 
 The architecture V0.2, runtime V0.2 and independent review brief were aligned to this decision. This does not authorize implementation, backend changes, deployment or Connected Alpha release.
 
-## Final review target pin after OD-01
+## Final independent review target pin — all Owner decisions synchronized
 
-- Review target commit: `ac0adec249289f54727c77850cb013dcdda16f45`
-- Architecture V0.2 blob: `01f204ddbc2a5f9b4cd7efaf22f71c89877d5f60`
-- Runtime V0.2 blob: `d0cbc7f7f0f4ec77ac06ced6a2e59c60ad0fdefb`
-- Goal-chat contract blob: `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09`
+- Candidate review target commit: `68cf84ea6deea6eee4ab55aade103444301228a9`
+- Architecture V0.2 blob: `f1bbf325d2c6ceec399fb1e7d870cf993b86c68f`
+- Runtime V0.2 blob: `30ae630bb2704bbc61ff95c926ce37220b8c2ee5`
+- Goal-chat contract V0.2 blob: `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09`
 - Routing V0.2 blob: `53848156b57280aa60e0a8eee743416fd68f91c7`
-- i18n/theme blob: `41be9bd788028c24d8b11aee5ff9b482827f092f`
-- R-07…R-20 matrix blob: `496e9edec8e6e9253eab3a10c2b75aded5ad3ed4`
-- Source baseline blob: `7fc4a263812ce292f26a8f88c3f86c2b12218561`
-- Owner Decision Record blob: `5078077836b3655d9a9cdc2aab0a620655824ee4`
-- Review brief latest blob (governance handoff): `00a5b7a12628f326dd0010c98432cc8a2907ad63`
+- i18n/theme V0.1 blob: `41be9bd788028c24d8b11aee5ff9b482827f092f`
+- R-07…R-20 matrix V0.1 blob: `31cbd879261f33468b450f2477eab78b5dff2832`
+- Source baseline V0.1 blob: `d6f75c3f28db2fb6cf25e7694c9ee437b4ead470`
+- Owner Decision Record V0.1 blob: `955ef718f39ad1948c2c5f94865f8598e2aaed74`
+- Independent review brief latest blob: `ed1501f2be679ad6e4ab67a2f9358394feae101f`
 
-The earlier target `ad25e501...` is superseded. Independent review must use the exact target commit and blobs listed here.
-
+The exact review target commit contains the candidate artifacts and Owner Decision Record. The review brief is the subsequent handoff instruction and identifies that immutable target. Earlier target pins are superseded. Reviewer must verify every blob SHA and reopen all source refs independently.
 
 ## Owner decision synchronization — OD-01…OD-04 (2026-12-26)
 
