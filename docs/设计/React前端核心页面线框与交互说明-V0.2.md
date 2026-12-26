@@ -68,57 +68,62 @@
 
 ## 3. Goal-chat — Root Subject 已确认
 
+桌面端在 Goal-chat 内部采用 HCI-01 的双区域结构：Conversation 是主区域，Subject Workspace 是辅助区域。Subject tree 通过当前 Subject 选择器按需展开，不占据第三个固定栏。
+
 ~~~text
-┌──────────────────────────────────────────────────────────────┐
-│ Goal: [简洁 Goal 标题]                         [返回 Goal ↩] │
-├──────────────────────┬───────────────────────────────────────┤
-│ SUBJECTS             │ Conversation                           │
-│                      │                                       │
-│ ● Root Subject       │  当前 Subject 的可见讨论历史           │
-│   ├─ 方案方向 A      │                                       │
-│   └─ 方案方向 B      │  User / Team / Structured response     │
-│                      │                                       │
-│                      │                                       │
-│                      ├───────────────────────────────────────┤
-│                      │ 输入消息…                       [Send]│
-├──────────────────────┴───────────────────────────────────────┤
-│ Subject Workspace: [Overview] [Domain Context] [Outputs]     │
-│ 当前 Tab 内容；与 Conversation 当前 Subject 同步              │
-└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│ Goal: [简洁 Goal 标题]                                [返回 Goal ↩]  │
+│ Subject: [Root Subject ▾]                                            │
+├──────────────────────────────────────────────┬───────────────────────┤
+│ Conversation                                  │ Subject Workspace    │
+│                                               │ [Overview]           │
+│ 当前 Subject 的可见讨论历史                   │ [Domain Context]     │
+│                                               │ [Outputs]            │
+│ User / Team / Structured response             │                       │
+│                                               │ 当前 Subject 的信息   │
+│                                               │                       │
+│                                               │                       │
+│                                               │                       │
+├──────────────────────────────────────────────┤                       │
+│ 输入消息…                              [Send] │                       │
+└──────────────────────────────────────────────┴───────────────────────┘
 ~~~
 
 行为：
 - Goal Header 点击后返回 Root Subject 的可见历史、输入上下文和 Workspace。
-- Subject 导航只展示真实父子关系；不展示虚构 Branch。
-- Workspace 是 Goal-chat 内部辅助区，不是全应用常驻 Context Panel。
-- 小屏下 Subject 导航和 Workspace 作为独立覆盖页/抽屉，不压缩成不可读多栏。
+- Subject 选择器展开轻量父子树；不展示虚构 Branch 或内部 ID。
+- Workspace 与 Conversation 同步当前 Subject；查看 Workspace 内容不改变 Subject。
+- 初始未确认 Root Subject 时不显示 Workspace。
+- 小屏下 Workspace 改为 Tab/抽屉/独立页面，不压缩为窄列。
 
 ## 4. Goal-chat — Child Subject 视图
 
 ~~~text
-┌──────────────────────────────────────────────────────────────┐
-│ Goal: [简洁 Goal 标题]                         [返回 Goal ↩] │
-├──────────────────────────────────────────────────────────────┤
-│ Parent: [直接父 Subject 标题]  ← 可点击返回                    │
-├──────────────────────┬───────────────────────────────────────┤
-│ SUBJECTS             │ 当前 Child Subject                     │
-│                      │                                       │
-│   Root Subject       │ Child 标题                              │
-│     ├─ Parent P      │ 只显示 lineage 可见的父级历史            │
-│     │   ├─ Child A   │ + 当前 Child 自己的后续消息              │
-│     │   └─ ● Child B │                                       │
-│                      │                                       │
-├──────────────────────┴───────────────────────────────────────┤
-│ Workspace: [Overview] [Domain Context] [Outputs]             │
-└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│ Goal: [简洁 Goal 标题]                                [返回 Goal ↩]  │
+│ Parent: [直接父 Subject 标题] ← 可点击    Subject: [Child B ▾]      │
+├──────────────────────────────────────────────┬───────────────────────┤
+│ Conversation                                  │ Subject Workspace    │
+│                                               │ [Overview]           │
+│ 当前 Child B 的可见讨论历史                   │ [Domain Context]     │
+│                                               │ [Outputs]            │
+│ 只显示 Fork 边界内的祖先历史                  │                       │
+│ + 当前 Child B 自己的后续消息                 │ 当前 Child B 的信息   │
+│                                               │                       │
+│                                               │                       │
+├──────────────────────────────────────────────┤                       │
+│ 输入消息…                              [Send] │                       │
+└──────────────────────────────────────────────┴───────────────────────┘
 ~~~
 
 行为：
-- Conversation 导航区域突出显示当前 Child 标题；另显示可点击的直接 Parent Subject 入口。
-- 不重复显示当前 Child 标题作为 Parent 导航项。
+- 当前 Child 标题只在当前 Subject 选择器显示；Conversation 导航区域显示可点击的直接 Parent Subject 入口，不重复显示当前 Child 标题。
 - 多层派生时 Parent 入口必须指向直接父 Subject，而不是 Root。
+- Subject 选择器展开轻量树，显示真实父子关系。
 - Child B 不得显示兄弟 Child A 在共同 Fork 点之后的消息、认知或 Outputs。
 - 已启动 Execution 继续归属其 SourceSubjectId；切换后回复仍归属原 Subject。
+- Workspace 只显示当前 Child B 自身信息及经明确授权提供的内容。
+- 小屏下 Workspace 改为 Tab/抽屉/独立页面。
 
 ## 5. Subject 创建确认与创建后选择
 
