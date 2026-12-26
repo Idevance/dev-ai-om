@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-168`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Progress**
+- Status: **In Review — 设计候选 V0.1（修订轮 2）已交付；独立评审 + 定向复核闭环（无未解决 BLOCKER/MAJOR）；待 Owner 设计验收**
 - Authorization: **Authorized — Owner 2026-12-26 立项（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）**；范围仅限只读审计、领域/架构/交互设计、dev-ai-om 文档登记、独立评审与设计修订。**实现未授权。**
 - Last Updated: `2026-12-26`
 - Owner: Product Owner；执行：本会话（设计 LLM）；Owner 2026-12-26 指示：**实现阶段将由更低价模型执行**——本设计必须做到「实现者零设计决策」：DDL、DTO、状态迁移表、错误码、提示词、测试矩阵全部写死，实现者照规格落地。
@@ -108,15 +108,15 @@
 
 ## 7. Acceptance criteria
 
-- [ ] AC-168-01：覆盖 Issue #57 §设计范围 1–8 全部领域，且与 HCI-D24、CM-09/10、开发交付要求 V1.0、UI 规范 V1.0 一致（对照表给出）。
-- [ ] AC-168-02：Team membership / Team LLM policy / Project AI Role+Agent Registry / Goal-chat 成员 Runtime / 正式 Task·CUT 五层边界清晰（专节对照表）。
-- [ ] AC-168-03：成员身份、分派、DAG 协作、状态机、持久化、路由、失败处理、预算审计、synthesis 权威、UX 旅程相互一致；DDL/DTO/错误码/提示词完整到实现者零设计决策。
-- [ ] AC-168-04：Alpha 范围可实施、默认关闭开关、不破坏现行工作流；七项 P0 缺陷处置有明确归属。
-- [ ] AC-168-05：实施任务拆分含依赖图、逐任务目标/输入/输出/禁止事项/验收。
-- [ ] AC-168-06：风险与威胁模型覆盖 prompt 注入、越权、成本失控、stale write、幂等、失败隔离。
-- [ ] AC-168-07：OD-1…OD-6 Owner 决策点显式列出（含推荐项）。
-- [ ] AC-168-08：独立评审完成，无未解决 BLOCKER/MAJOR；评审报告归档。
-- [ ] AC-168-09：任务、登记册、看板、设计索引、result 索引一致。
+- [x] AC-168-01：覆盖 Issue #57 §设计范围 1–8 全部领域，且与 HCI-D24、CM-09/10、开发交付要求 V1.0、UI 规范 V1.0 一致（对照表给出）。——独立评审 §1-A 通过 + §16 对照表（评审确认引文逐字相符）
+- [x] AC-168-02：Team membership / Team LLM policy / Project AI Role+Agent Registry / Goal-chat 成员 Runtime / 正式 Task·CUT 五层边界清晰（专节对照表）。——设计 §1.3/§3.2 + 评审 §1-B 通过
+- [x] AC-168-03：成员身份、分派、DAG 协作、状态机、持久化、路由、失败处理、预算审计、synthesis 权威、UX 旅程相互一致；DDL/DTO/错误码/提示词完整到实现者零设计决策。——评审 C 组四项 MAJOR 修订轮 1/2 闭合 + 定向复核确认（R2-01…04 修正后无残留）
+- [x] AC-168-04：Alpha 范围可实施、默认关闭开关、不破坏现行工作流；七项 P0 缺陷处置有明确归属。——评审 PASS WITH NOTE（R-12 措辞已在修订轮 1 收窄）
+- [x] AC-168-05：实施任务拆分含依赖图、逐任务目标/输入/输出/禁止事项/验收。——评审 PASS（依赖 R-01…03 闭合后已完成）
+- [x] AC-168-06：风险与威胁模型覆盖 prompt 注入、越权、成本失控、stale write、幂等、失败隔离。——评审 PASS WITH CONDITION（R-10/R2 链已补：§15 R11/R12 行）
+- [x] AC-168-07：OD-1…OD-6 Owner 决策点显式列出（含推荐项）。——设计 §17
+- [x] AC-168-08：独立评审完成，无未解决 BLOCKER/MAJOR；评审报告归档。——NEEDS REVISION → 修订轮 1/2 → 定向复核无 BLOCKER/未关闭 MAJOR；两份报告已归档 result/DEV-TASK-168/
+- [x] AC-168-09：任务、登记册、看板、设计索引、result 索引一致。——本收尾提交同步四处导航行
 
 ## 8. Dependencies and risks
 
@@ -137,11 +137,18 @@
 | 2026-12-26 | 设计会话 | 同步主线；读取 Issue #57/#53 全文与全部评论；核验 DEV-TASK-164 审计证据 | 本文件头部基线 |
 | 2026-12-26 | 设计会话 | 三份只读取证包产出（ai-pm `a226774d` / dev-ai-om `ec9a90e3` 采集，逐文件 diff=0） | result/DEV-TASK-168/ |
 | 2026-12-26 | 设计会话 | 关键事实亲核（P0-1…P0-7）+ TB-016 目录检查 | result/DEV-TASK-168/README.md |
-| 2026-12-26 | 设计会话 | 任务登记（本提交）；设计候选 V0.1 撰写中 | 见 Status log |
+| 2026-12-26 | 设计会话 | 任务登记（`dac86d1b`）；取证包归档（`313d4c1a`→rebase 后 `4ba21426` 链） | 本文件头部基线；result/DEV-TASK-168/ |
+| 2026-12-26 | 设计会话 | 设计候选 V0.1 初版交付（提交 `862b59d5` 链，候选 blob `6b48fe2c1f12caa8df632a9dd2a1e51d37de55a0`）+ 评审简报（`cb148e8d`） | docs/设计/HCI-01-Goal-chat-多LLM成员协作架构与交互设计-V0.1.md；result/DEV-TASK-168/INDEPENDENT-DESIGN-REVIEW-BRIEF-V0.1.md |
+| 2026-12-26 | 独立评审子代理 | 独立评审 DEV-REVIEW-168 = **NEEDS REVISION**（0 BLOCKER / 4 MAJOR / 6 MINOR / 7 NOTE）；现状断言抽查 10/10 与 ai-pm `a226774d` 源码一致 | result/DEV-TASK-168/DEV-REVIEW-168-独立评审-2026-12-26.md（归档 `6c343e60`） |
+| 2026-12-26 | 设计会话 | 修订轮 1（R-01…R-10 修复 + R-11…R-17 处置 + §7.4 时序图 + §19 修订记录；修订版 blob `496994c3`） | 提交 `07baeb59` 链 |
+| 2026-12-26 | 原独立评审子代理 | 定向复核 = 无 BLOCKER / 无未关闭 MAJOR（4 MAJOR 全 CLOSED）；新发现 R2-01/R2-02 MINOR + R2-03/R2-04 NOTE（文本级处方） | result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md |
+| 2026-12-26 | 设计会话 | 修订轮 2（R2-01…R2-04 按处方文本级修正；修订版 blob `4956e6404fa989d4e5662f9f4a4ff290a202ecd8`）+ 任务收尾登记同步（本提交） | 提交 `7fcc5875` + 本提交；**无未解决 BLOCKER/MAJOR，满足 AC-168-08；待 Owner 验收** |
 
 ## 11. Status log
 
 - 2026-12-26: Created as **In Progress / Authorized（design only）** — Owner Issue #57 立项；本会话担任设计执行；实现另由 Owner 指定的低价模型承担（设计须实现者零设计决策）。
+- 2026-12-26: 设计候选 V0.1 交付（初版 blob `6b48fe2c`）；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR，新发现 2 MINOR + 2 NOTE 文本级）→ 修订轮 2（blob `4956e640`）。评审闭环：**无未解决 BLOCKER/MAJOR**。
+- 2026-12-26: Status → **In Review**。下一门 = Owner 设计验收（OD-1…OD-6 逐项裁决）；验收不构成实现授权。
 
 ## 12. Completion / closure
 

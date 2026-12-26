@@ -331,7 +331,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Progress · Authorized（design only）** — Owner 2026-12-26 [Issue #57](https://github.com/Idevance/dev-ai-om/issues/57) 立项；基线 ai-pm `a226774d` / frontend `0d314bfb` / dev-ai-om `eeaa45a0`；三份只读取证包已归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；设计候选 V0.1 撰写中 | 设计候选 → 独立评审（无未解决 BLOCKER/MAJOR）→ Owner 设计验收；实现未授权（Owner 指示实现将由低价模型按零设计决策规格执行） |
+| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **Owner 设计验收**（OD-1…OD-6 逐项裁决，设计 §17）；实现未授权（Owner 指示实现将由低价模型按零设计决策规格执行，T0–T6 逐包另授权） |
 
 
 ## HCI-01 Goal-chat Product authorization consistency — 2026-12-23

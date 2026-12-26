@@ -4,7 +4,7 @@
 
 ## 当前设计
 
-- [HCI-01 Goal-chat 多 LLM 成员协作架构与交互设计 V0.1](HCI-01-Goal-chat-多LLM成员协作架构与交互设计-V0.1.md) — **DESIGN CANDIDATE — 待独立评审与 Owner 验收；实现未授权**（DEV-TASK-168，[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；成员=职责契约+模型策略键（不接 Agent Registry）、collaboration_mode 默认关、plan→members→synthesis 三段编排、assignment DAG fenced 于父 Execution、七项 P0 缺陷修复归属、T0–T6 实施拆分与 OD-1…6 决策清单；证据包见 result/DEV-TASK-168/。
+- [HCI-01 Goal-chat 多 LLM 成员协作架构与交互设计 V0.1](HCI-01-Goal-chat-多LLM成员协作架构与交互设计-V0.1.md) — **DESIGN CANDIDATE（修订轮 2，blob `4956e640`）— 独立评审 + 定向复核闭环（无未解决 BLOCKER/MAJOR），待 Owner 验收；实现未授权**（DEV-TASK-168，[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；成员=职责契约+模型策略键（不接 Agent Registry）、collaboration_mode 默认关、plan→members→synthesis 三段编排（时序图 §7.4）、assignment DAG fenced 于父 Execution（重领恢复步）、生命周期调用预算 12（synthesis 豁免）、七项 P0 缺陷修复归属、T0–T6 实施拆分与 OD-1…6 决策清单；评审报告与证据包见 result/DEV-TASK-168/。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.15 Alpha](Product-owned-WorkPackage领域与持久化修订候选-V0.15-Alpha.md) — **DRAFT / 待有界复审；尚未 Owner Acceptance；实现未授权**（DEV-TASK-140；V0.15 已记录 Owner 确认：当前无真实用户、仍处于开发阶段，任何历史应用业务数据均无需保留，Product–Project link 撤回只阻止新绑定，既有绑定保留且仍逐次执行 Project 授权）。
 - [Product-owned WorkPackage 领域与持久化修订候选 V0.14 Alpha](Product-owned-WorkPackage领域与持久化修订候选-V0.14-Alpha.md) — **历史候选 / NEEDS REVISION**；详见 [V0.14 有界独立评审报告](../开发/评审/DEV-REVIEW-140-V0.14-Alpha有界独立评审报告-2026-12-25.md)。
 
