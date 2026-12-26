@@ -7,13 +7,14 @@
 - Authorization: **Authorized — Owner 2026-12-26「好的，我授权你执行」；仅限只读审计、架构设计、任务/治理文档与结果归档**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Frontend Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；实现仓库均无分支/PR（设计阶段）
+- Execution Links: [Governance issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Result archive](../../../result/DEV-TASK-164/README.md)；[Harness dispatch prompt](../../../result/DEV-TASK-164/DISPATCH-PROMPT.md)；实现仓库均无分支/PR（设计阶段）
 - Result Directory: `result/DEV-TASK-164/`
 - Related: DEV-TASK-139 / DEV-决策-020（Product-centric IA）；DEV-TASK-141 / DEV-决策-023（Product-wide Human Attention）；DEV-TASK-142（旧 Vue 前端 IA 阶段 1/2）；HCI-01 Goal-chat 1.0 Alpha；ADR-FE-001 / FSR V0.1（旧 Vue 前端局部架构）
 - Source baseline:
   - `Idevance/dev-ai-om/main@785e4f39b0d2f3de9bf847e9b154027d0e4128a2`（2026-12-26）
   - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`（2026-12-26）
   - `Idevance/ai-pm/master@0c4157dfd75345ffd0945e98ca2953529497b68d`（2026-12-26）
+  - `Idevance/pc-platform/main@5c623372496fa97e7eebe88aea4297ef202d4ab3`（共享能力目录，2026-12-26）
   - `Idevance/frontend/main`：空仓库，无首提交；默认分支 main，Private（2026-12-26 核验）
 
 ## 1. Objective
@@ -174,6 +175,15 @@
 - Response Envelope 是展示协议，不是通用业务命令或权限授予机制。
 - Task / Run / Execution / Human Attention / Delivery / Review 各自保持权威边界，不在前端创建第二套业务状态权威。
 
+### 4.6 Shared capability catalog (TB-016)
+
+已核验 `Idevance/pc-platform/main@5c623372496fa97e7eebe88aea4297ef202d4ab3`：`INDEX.md` 含 15 条正式共享能力条目。与 React 前端直接相关的条目：
+- `cap-e0729d5b` 用户显示名组件：available / prefer_reuse；实现位于旧 Vue 仓库，输入语义为 PM `principal_id`。React 侧必须给出合规复用/跨框架适配方案；若无法直接复用，按 TB-016 / DEV-决策-018 提交澄清，不得静默另造同类组件。
+- `cap-6d5f41aa` Markdown 呈现：available / optional；Vditor 可评估但不强制。
+- `cap-90d6c534` 跨程序通信协议优先：available / mandatory（TB-006）。
+- `cap-46c5a873` API 网关、`cap-d4a62b08` 用户与身份：available / prefer_reuse；遵循其权威来源与 ID 空间边界。
+- 当前目录没有已登记的 React UI primitives / React AI Interaction Runtime 条目；此项仅说明目录检索结果，不构成自行实现受限能力的授权。
+
 ## 5. Deliverables
 
 1. **React Frontend Architecture Design V0.1**：目标架构、分层图、依赖方向、模块边界、关键运行时流程与决策记录。
@@ -243,6 +253,7 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-26 | 项目控制会话 | 核验新仓库为空、旧 Vue 仓库与后端基线、DEV-TASK-139/141/142、HCI-01、FSR 与治理约束；创建治理 Issue #54 | GitHub 精确基线见头部与 §4；[Issue #54](https://github.com/Idevance/dev-ai-om/issues/54) |
+| 2026-12-26 | 项目控制会话 | 创建并核验 Task/索引/状态看板/项目仓库登记与初始结果归档；补充 TB-016 目录核查 | Task `cb2375d`→`c2469b1`；Task Register `5f60e54`；Status Board `acf263b`；Project Registry `f569c69`；Archive `19e630e`；Dispatch Prompt `ede5c64`；PC catalog `5c623372` |
 
 ## 11. Status log
 
