@@ -3,6 +3,9 @@
 你是 DEV-TASK-165 的架构设计执行团队。请先完整阅读任务契约：
 
 - `Idevance/dev-ai-om/docs/开发/任务/DEV-TASK-165-React前端架构与迁移设计.md`
+- `Idevance/dev-ai-om/docs/设计/React前端原生交互模型与体验方向-V0.2.md`
+- `Idevance/dev-ai-om/docs/设计/React前端核心页面线框与交互说明-V0.2.md`
+- `Idevance/dev-ai-om/result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md`
 - 结果索引：`Idevance/dev-ai-om/result/DEV-TASK-165/README.md`
 - 治理 Issue: https://github.com/Idevance/dev-ai-om/issues/54
 
@@ -20,8 +23,9 @@
 6. 旧 FSR 是旧 Vue 仓库范围的已接受架构输入。请评估框架无关原则与 Vue/Pinia 特定实现，不能把旧 ADR 当作新 React 仓库自动批准的架构。
 7. 复用共享能力目录。特别核查 user-label（Vue 实现、PM principal_id）、Vditor（optional）和跨程序协议优先（mandatory）；不得绕过 TB-016。
 8. 保留现有已验收四区 IA，不重新设计 Goal-chat / Harness Inbox / Execution / Resources 的产品职责。区分已实现、已批准但未实现、未批准和未知能力。
-9. 所有 API / auth / permission / response contracts 以 AI-PM 后端和中心协议为权威；Response Envelope 是展示协议，不是权限授予或通用命令执行协议。AI 不得批准自己的受保护提议。
-10. 给出新旧应用并行、部署入口切换、回滚、逐垂直切片迁移和旧 Vue 最终退役条件。
+9. 将 DEV-TASK-166 的 V0.2 交互模型、V0.2 页面线框和状态矩阵作为当前用户体验约束输入；重点核对 App Shell 与 Goal-chat 内部 Conversation + Subject Workspace 双区域的架构承载方式。不得因为“不设全局常驻 Chat 侧栏”而删除 Goal-chat 内部 HCI-01 Workspace。
+10. 所有 API / auth / permission / response contracts 以 AI-PM 后端和中心协议为权威；Response Envelope 是展示协议，不是权限授予或通用命令执行协议。AI 不得批准自己的受保护提议。
+11. 给出新旧应用并行、部署入口切换、回滚、逐垂直切片迁移和旧 Vue 最终退役条件。
 
 ## 交付
 
