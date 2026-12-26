@@ -1,6 +1,6 @@
 # DEV-TASK-163 — 断点 H 修复：SEM run 的 harness 认领放行（claim 谓词扩）
 
-- Status: **契约就绪 · 待批准激活（依赖 [DEV-决策-029](../决策/DEV-决策-029-断点H裁决-SEM-run的harness认领放行.md) D29-1 批复）**
+- Status: **Authorized · Activated（[DEV-决策-029](../决策/DEV-决策-029-断点H裁决-SEM-run的harness认领放行.md) D29-1 已批，Owner 2026-12-26「继续」按推荐；实现代理已派）**
 - Type: **IMPLEMENTATION**（`Idevance/ai-pm` 单仓：claim 候选谓词扩 + 测试；协议注记随交付）
 - Execution Links: 控制会话拟派（2026-12-26）；依据 = attempt 5/6 双实证（154 任务文件「attempt 6 终局与断点 H 定案」节）
 - 相关：[IVP-AI-PM-MCP-001](../../protocol/IVP-AI-PM-MCP-001.md) 0.2.0（`pm_claim_task` 语义注记随交付）；[DEV-TASK-154](DEV-TASK-154-派发桥实现三工包.md)

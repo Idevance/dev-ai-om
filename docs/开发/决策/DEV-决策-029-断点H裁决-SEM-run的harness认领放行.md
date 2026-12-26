@@ -1,6 +1,6 @@
 # DEV-决策-029 — 断点 H 裁决：SEM run 的 harness 认领放行（候选 1）
 
-- 状态：**提议中（Proposed）——待 Owner 裁决；未裁决不构成实现授权**
+- 状态：**已批准（Approved）——Owner 2026-12-26「继续」按推荐批复（控制会话登记口径：如实际意图不符，以 Owner 后续更正为准）；D29-1 生效，[DEV-TASK-163](../任务/DEV-TASK-163-SEM-run的harness认领放行.md) 激活**
 - 提案日期：2026-12-26
 - 提案人：项目控制会话（首链演练 attempt 5/6 两度实证后呈报）
 - 背景：`pm_claim_task` 候选谓词排除 SEM run（`claim.rs`：`executor_kind<>'sem' AND sem_request_id IS NULL`——原意防 ai-pm 自有无人值守 runner 通道抢占 SEM 已提交的 Run）。但 SEM 通道的合法执行者正是 harness（经 MCP），attempt 5/6 中模型按模板调 `pm_claim_task` 恒 `conflict`（run 不在候选）→ `pm_report_progress`/`pm_submit_result` 因无租约 blocked → **SEM run 的 claim/租约/submit 账面链不闭合**（`sync_round` 仅映射状态不签租约；`verify_lease` 硬依赖真租约）。
