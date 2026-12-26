@@ -7,7 +7,7 @@
 - Authorization: **Authorized — Owner 2026-12-26 明确确认「可以开始交互设计」；仅限产品交互设计、只读核查、设计文档与评审**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Product Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)；[Core Screen Wireframes V0.2](../../设计/React前端核心页面线框与交互说明-V0.2.md)；[Interaction State Matrix V0.1](../../../result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md)；[Historical Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
+- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)；[Core Screen Wireframes V0.2](../../设计/React前端核心页面线框与交互说明-V0.2.md)；[Interaction State Matrix V0.1](../../../result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md)；[Coordinator Preflight Review V0.1](../../../result/DEV-TASK-166/COORDINATOR-PREFLIGHT-REVIEW-V0.1.md)；[Historical Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
 - Result Directory: `result/DEV-TASK-166/`
 - Target repository: [Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前空仓库）
 - Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
@@ -157,3 +157,6 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 
 
 - 2026-12-26: Added Core Screen Wireframes V0.2 covering Overview, Goal-chat initial/Root/Child, Subject creation, Workspace tabs, Inbox, Execution, Resources and mobile behavior. Added Interaction State Matrix V0.1 covering loading/empty/unavailable/forbidden/conflict/unknown, Goal/Subject lifecycle, message submission, Output, Human Attention, Execution and Envelope rendering. Updated independent UX review brief to assess these detailed artifacts.
+
+
+- 2026-12-26: Refined Goal-chat desktop layout to HCI-01's internal two-region model: Conversation main area + Subject Workspace auxiliary area; Subject tree is lightweight/on-demand, not a third fixed rail. This is scoped inside Goal-chat and does not reintroduce an application-wide persistent Chat rail. Coordinator preflight recorded; it is explicitly not an independent UX review.
