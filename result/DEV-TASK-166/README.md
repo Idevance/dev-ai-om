@@ -20,6 +20,10 @@ The interaction design may proceed in parallel with DEV-TASK-165, but must recor
 - Server-side authorization and Human Gate remain authoritative.
 - Existing Vue frontend remains in service until React is accepted and migration gates are passed.
 
+## Current design candidate
+
+- [React 前端交互设计候选 V0.1](../../docs/设计/React前端交互设计候选-V0.1.md) — first product-interaction draft; not independently reviewed or Owner-accepted.
+
 ## Deliverable index
 
 - Interaction Design Brief
