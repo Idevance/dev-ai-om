@@ -4,7 +4,7 @@
 - Date: 2026-12-26
 - Status: **DESIGN CANDIDATE / disposition proposal; independent review pending**
 - Parent review: NEEDS REVISION — 0 BLOCKER / 6 MAJOR / 9 MINOR / 5 NOTE
-- Rule: original severity is preserved. This matrix does not close findings; independent reviewer confirms remediation. OD-01…OD-04 remain PENDING.
+- Rule: original severity is preserved. This matrix does not close findings; independent reviewer confirms remediation. OD-01…OD-04 are all decided; see the Owner Decision Record.
 
 | ID | Original severity | Proposed disposition | Evidence / remediation | Residual risk / owner |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@
 | R-12 | MINOR | **FIX — scope model specified** | Product Goal-chat derives OwnerScope=Product from Product route; Project Goal-chat entry derives OwnerScope=Project from Project route/query. Project Knowledge, Cognition and Project Goal read APIs are Project-scoped. Product Resources must select a visible associated Project and show per-Project scope/provenance; do not fan out and claim complete Product-wide coverage. | No Product-wide Resources API is inferred. Project visibility and Product membership remain server-authoritative. |
 | R-13 | MINOR | **FIX — consistency corrections required** | Use PR #7 (not PR #6); use exact wire field `client_submission_id` (one idempotency identifier, not two); type Execution status as queued/running/completed/failed/cancelled while acknowledging no read endpoint; distinguish Task/Run execution route blobs from Goal-chat execution read; use one pinned source manifest per artifact. | Re-pin refs before independent review; PR #7 is still unmerged and its current head may move. |
 | R-14 | MINOR | **FIX — runtime host and atomic switch specified** | Host Goal-chat runtime state above route-level page components, keyed by GoalChat ID; retain in-flight submission correlation across Subject route/view changes while not persisting sensitive payloads. Subject switch fetches chat/subject/message/workspace/handoff snapshot together and commits only when all required reads succeed; on failure keep prior coherent snapshot and show error. Sequence is server authority; late reply updates original Subject cache only. Refresh reconstructs durable data and returns in-flight state to unknown unless the server exposes it. | Exact cache/state library choice follows the accepted Shell and ecosystem design; this does not resolve OD-03. |
-| R-15 | NOTE | **RECORD / PENDING OWNER DECISION** | Goal-chat write paths have no audit rows in current module; do not claim Goal confirmation, Output retention, Domain Object activation or Handoff is audited. Keep audit display absent unless backend returns authoritative audit evidence. | OD-04 remains PENDING; no backend task is created or required by this disposition yet. |
+| R-15 | NOTE | **OWNER DECISION B — CONNECTED ALPHA GATE / BACKEND TASK REQUIRED** | Goal-chat write paths have no audit rows in current module. Before relevant protected writes are opened in Connected Alpha, backend must provide an audit model and queryable, verifiable evidence. Define actor, target/ownership, outcome, timestamp, correlation ID, retention and query surface; resolve Product-scoped ownership explicitly. Frontend must never equate request success with audit success. | Separate backend design/implementation task and independent review/acceptance required. This Owner decision does not itself create or authorize implementation. |
 | R-16 | NOTE | **FIX — optional capability clarified** | Vditor is optional under TB-016; no reuse obligation. If used, distinguish trusted editable documents from untrusted LLM Markdown read-only rendering; sanitize/render untrusted content with a safe renderer and no arbitrary HTML execution. Record the catalog lookup and reason if not reused. Assess asset self-hosting/CSP; avoid default unpkg at runtime. Distribution of private `@idevance/http` / `@idevance/contracts` packages must be verified for React CI. | Package distribution and supply-chain approach are implementation dispatch checks, not decided here. |
 | R-17 | NOTE | **FIX — security note added** | Existing global audit SSE accepts `access_token` as a query parameter on that route only. It is not Goal-chat generation streaming and React must not use it for that purpose. Never place tokens in ordinary app URLs, logs, telemetry or copied links. | If audit SSE is ever consumed, a separate security review is required. |
 | R-18 | NOTE | **FIX — inherited review handoffs recorded** | Carry forward DEV-REVIEW-144 NOTE-3 (Product-scoped read visibility predicate vs Product member expectations must be reconciled) and NOTE-4 (fixed first-100 item assumption is not a complete dataset); carry DEV-REVIEW-145 MINOR-1 via R-09. Do not solve permission differences in the client. | Recheck source predicate and pagination behavior before implementing Product-wide views. |
@@ -74,4 +74,12 @@ During parallel operation, React may surface the global Interventions list but m
 
 ## Closure rule
 
-Only an independent reviewer against a pinned commit may confirm that a finding is closed. This matrix is not a reviewer verdict. R-02, R-04, R-05 and R-15 remain tied to OD-01…OD-04 respectively and must not be represented as resolved.
+Only an independent reviewer against a pinned commit may confirm that a finding is closed. This matrix is not a reviewer verdict. R-02, R-04, R-05 and R-15 must be represented according to the recorded Owner decisions OD-01=A, OD-02=A, OD-03=A and OD-04=B. The decisions settle product direction, not implementation or evidence gates.
+
+
+## Owner decision synchronization — OD-01…OD-04
+
+- R-02 / OD-01=A: REST-first Alpha conditional polling and neutral unknown-state behavior as recorded; not implementation authorization.
+- R-04 / OD-02=A: existing Bearer/IAM refresh compatibility direction; mandatory security, lifecycle, deployment and private SDK/CI verification remain open gates.
+- R-05 / OD-03=A: retain V1 Shell with persistent Project-bound AI Chat; revise DEV-TASK-166 V0.2; preserve full Vue-to-React migration direction.
+- R-15 / OD-04=B: backend audit model and queryable/verifiable evidence are prerequisites before relevant protected Goal-chat writes are opened in Connected Alpha; create a separate backend task through governance. No backend implementation is authorized here.
