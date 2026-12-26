@@ -28,7 +28,7 @@
 2. 一级区域固定为 Goal-chat、Harness Inbox、Execution、Resources。
 3. Project 是筛选、分组和下钻维度，不要求用户先选择 Project 才能开始工作。
 4. Product Settings / 管理入口承载 Members、Projects、Repositories、SSH Keys、Lifecycle 等管理能力，不与四个协作区域混杂。
-5. Resources 初期仅 KB / PC / ProjC 只读清单和状态展示。
+5. Resources 初期以当前 AI-PM 已有的 Project knowledge、Project Cognition 和 Project Goal 读取视图为准；不将已退役的独立 PC / KB / ProjC 服务模型作为当前 provider。
 6. Goal-chat 使用自身独立领域模型；Product 上下文派生 OwnerScope，不提供手工输入/切换 OwnerScope 的控件。
 7. 执行事实仍属于 Project；WorkPackage 的交付责任属于 Product。前端展示关联关系，不重新定义 Task、Run 或 WorkPackage 的归属。
 8. Harness Inbox 的可见性与可执行性服从服务端授权。前端聚合只呈现服务端返回的范围，不推导额外 ACL。
