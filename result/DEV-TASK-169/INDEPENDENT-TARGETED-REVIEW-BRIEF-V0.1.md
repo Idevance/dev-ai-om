@@ -66,11 +66,11 @@ Review each disposition, evidence, residual risk and ownership in the matrix. Sp
 
 Owner decision state at review handoff (verify against the current Owner Decision Record):
 - **OD-01 / R-02: DECIDED — A (2026-12-26).** Owner accepted REST-first Alpha degradation and conditional polling of the existing message read endpoint. Verify the exact operational constraints in the Owner Decision Record; do not reinterpret this as implementation or release authorization.
-- **OD-02 / R-04: PENDING.**
-- **OD-03 / R-05: PENDING.**
-- **OD-04 / R-15: PENDING.**
+- **OD-02 / R-04: DECIDED — A (2026-12-26).** Verify Bearer/IAM refresh compatibility direction and ensure all security/deployment/private SDK validation gates remain explicit; no security acceptance or implementation authority.
+- **OD-03 / R-05: DECIDED — A (2026-12-26).** Verify V1 Shell with persistent Project-bound AI Chat remains the accepted baseline; V0.2 is still a candidate to revise and independently UX-review. Confirm the full Vue-to-React migration direction is not confused with Shell choice.
+- **OD-04 / R-15: DECIDED — B (2026-12-26).** Verify backend audit model plus queryable/verifiable evidence is a prerequisite before relevant protected Goal-chat writes are opened in Connected Alpha; a separate backend task is required and is not authorized by this decision.
 
-Reviewer must not recommend treating coordinator assumptions as Owner decisions. Do not upgrade or downgrade original finding severity labels. Confirm that the architecture/runtime artifacts accurately reflect OD-01=A while the other three decisions remain pending.
+Reviewer must not recommend treating coordinator assumptions as Owner decisions. Do not upgrade or downgrade original finding severity labels. Confirm that the architecture/runtime/matrix/archive artifacts accurately reflect OD-01=A, OD-02=A, OD-03=A and OD-04=B, without treating product decisions as implementation authorization or claiming unmet security/audit gates are satisfied.
 
 ## 5. Review method and output
 
@@ -103,3 +103,14 @@ Review target: `Idevance/dev-ai-om/main@ac0adec249289f54727c77850cb013dcdda16f45
 Pinned source refs at handoff: ai-pm master `a226774d64a5c0af5de09beeec98c89343aa85c7`; ai-pm-frontend main `0d314bfbf97491f30b6f740fa915785c638d4109`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`. The reviewer must independently reopen each source and report any drift.
 
 The review brief itself is a governance instruction artifact and may be updated independently of the pinned design candidate commit. Review the design artifacts and Owner Decision Record at the exact target commit above.
+
+
+## Owner decision update — all four decisions recorded (2026-12-26)
+
+The authoritative Owner Decision Record now records OD-01=A, OD-02=A, OD-03=A and OD-04=B. The reviewer must validate the candidate against all four decisions. Specific mandatory checks:
+
+1. OD-02=A is a compatibility direction only; XSS mitigations, token lifecycle, logout/tenant clearing, cross-app session behavior, deployment topology and private SDK/CI access remain evidence gates.
+2. OD-03=A retains the accepted V1 Shell with persistent Project-bound AI Chat. DEV-TASK-166 V0.2 must not be treated as accepted or as replacing V1. Full migration from Vue `Idevance/ai-pm-frontend` to React `Idevance/frontend` remains the strategic direction, but no cutover or retirement is authorized.
+3. OD-04=B blocks opening the relevant protected Goal-chat writes in Connected Alpha until backend audit capability and queryable, verifiable evidence pass independent review/acceptance. Confirm no candidate claims existing writes are audited. A separate backend task is required; this task does not create or authorize it.
+
+The prior review target pins below are historical and must be refreshed after the synchronized document updates; reviewer must use the new exact commit and blob SHAs recorded in the updated Result Archive.
