@@ -251,3 +251,27 @@ DEV-TASK-166 V0.1 必须修订：
 | Envelope decision DR-C1..C8 | `9bec50f7d08398912b9f2373757d9b639682063f` |
 
 本文件是源码映射初稿；未完成 Resources provider、Goal-chat streaming、完整前端页面逐项映射与独立评审，不得标记本审计为全部完成。
+
+
+## 10. Resources provider / service-read audit (2026-12-26)
+
+Sources read directly:
+- `Idevance/congition/README.md` blob `bacf054f1ebd611d4caf968aab8274a18d832843`
+- `Idevance/congition/AGENTS.md` blob `2d492658140b3d64d82ecd5b9a5bc1136ba2d027`
+- `Idevance/congition/Cargo.toml` blob `a9b580b26745331789decc83b90a49482ed8e8ae`
+- `Idevance/congition/crates/pc-service/Cargo.toml` blob `50300fccb371b76aca5c973654cd6cdb490c5922`
+- `Idevance/congition/crates/projc-service/Cargo.toml` blob `bbf805e739dfc994e2b50d2d3be913cf0dcc4c02`
+- `Idevance/pc-platform/README.md` blob `32b426de1b0b6bc677d09043255833599e135ae7`
+- `Idevance/pc-platform/INDEX.md` blob `8d6ef6873d8b96ede10f8f0db4cc0ea6e814e247`
+
+Findings:
+1. KB / PC / ProjC are three independent cognition authorities, sharing an implementation monorepo but not a domain model or unified authority. Their canonical cognition content is held in three independent Git repositories.
+2. `pc-platform` is a PC platform anchor whose current content is the shared capability catalog (TB-016). It is not a Product-owned PC knowledge/resource API.
+3. `congition` README states the clean rewrite design baseline is established but implementation has not started (README snapshot read in this audit). The workspace contains `cognition-fs`, `pc-catalog`, `pc-service`, and `projc-service`; no KB service crate was present in the workspace manifest.
+4. `pc-service` manifest describes a PC service/CUT consumption line. This does not by itself establish a user-facing Product Cognition read API or browser contract.
+5. `projc-service` manifest explicitly states the V1 service face has no HTTP line and that reading endpoints belong to a read implementation task.
+6. The old KB/PC/ProjC implementation in `Idevance/ai-pm` is historical evidence only under the new cognition repository's AGENTS instructions; it is not a current API contract for React.
+
+**Design consequence:** Resources V1 must not show a fake browse/search interface or infer “no resources” from absent APIs. It may show independent KB / PC / ProjC service tiles with a truthful “not connected to this workspace” state. Each provider is enabled separately only after its own auth/scope, list/search/detail, pagination, provenance/revision/freshness, error-state and deep-link contracts are designed and implemented. Do not treat pc-platform shared-capability entries as Product PC resources.
+
+This audit confirms an API-contract gap, not a user-data absence. It does not authorize adding service APIs or changing the cognition implementation.
