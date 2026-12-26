@@ -3,11 +3,11 @@
 - Task ID: `DEV-TASK-166`
 - Goal: `DEV-GOAL-001`
 - Type: **DISCOVERY + UX DESIGN + ANALYSIS + DOCUMENTATION**
-- Status: **Ready**
+- Status: **In Progress**
 - Authorization: **Authorized — Owner 2026-12-26 明确确认「可以开始交互设计」；仅限产品交互设计、只读核查、设计文档与评审**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Product Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
+- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
 - Result Directory: `result/DEV-TASK-166/`
 - Target repository: [Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前空仓库）
 - Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
@@ -136,6 +136,7 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 ## 9. Status log
 
 - 2026-12-26: Created as **Ready / Authorized** — Owner 明确授权开始 React 产品交互设计；范围限于只读核查、交互设计、文档与独立评审，不含实现。
+- 2026-12-26: Transitioned to **In Progress / Authorized** — 第一版《React 前端交互设计候选 V0.1》已交付，涵盖四区工作区、Product Overview、Goal-chat、Harness Inbox、Execution、Resources、状态反馈与跨区导航；真实 API 映射和独立 UX 评审仍待执行。
 
 ## 10. Completion
 
