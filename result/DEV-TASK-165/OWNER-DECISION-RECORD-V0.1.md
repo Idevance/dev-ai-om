@@ -18,7 +18,7 @@ DEV-TASK-165 仍限定为只读审计、架构设计与治理文档。后续架�
 | Decision | 关联 Finding | 需要 Owner 决定 | 当前状态 |
 |---|---|---|---|
 | OD-01 Alpha Goal-chat 等待与失败体验 | R-02 MAJOR | 是否接受当前 REST-first 后端条件下的 Alpha 降级体验，以及是否采用既有消息读端点条件轮询 | **DECIDED — A（2026-12-26）** |
-| OD-02 React/Vue 并行期认证与令牌策略 | R-04 MAJOR | 选择现有 Bearer 会话延续方案，或另行提出安全/后端改造 | PENDING |
+| OD-02 React/Vue 并行期认证与令牌策略 | R-04 MAJOR | 选择现有 Bearer 会话延续方案，或另行提出安全/后端改造 | **DECIDED — A（2026-12-26）** |
 | OD-03 Shell 决策基线 | R-05 MAJOR | DEV-TASK-166 React-native V0.2 是否正式取代 Owner 已确认的 V1 Shell 基线 | PENDING |
 | OD-04 Goal-chat 审计缺口 | R-15 NOTE | 是否接受当前缺口作为明确限制并另立后端任务，及前端呈现边界 | PENDING |
 
@@ -82,8 +82,20 @@ DEV-TASK-165 仍限定为只读审计、架构设计与治理文档。后续架�
 
 **协调方建议（非决定）：** 暂以 A 作为架构兼容性候选进行设计，不等于已经接受 localStorage 的安全风险；在安全审查、部署拓扑和 IAM/私有 registry 验证完成前，不得把 Connected 认证标记为可实施或已验收。C 若更符合 Owner 的安全目标，应另立后端/BFF 任务。
 
-**Owner 决定：** PENDING  
-**Owner 补充说明：** 待填写。
+**Owner 正式决定：** **A — 兼容现有 Bearer 会话模型。**  
+**裁决日期：** 2026-12-26  
+**Owner 原文：**「a」  
+**决定落实边界：**
+- React Connected 模式以现有 Bearer access/refresh token 与 IAM refresh 流程作为兼容性设计方向。
+- 修正架构候选中「绝不持久化任何凭据」的绝对化表述；明确区分会话令牌与其他敏感授权上下文。
+- 优先评估同源、不同路径部署，降低 React/Vue 并行期会话割裂。
+- 必须补充并验证 XSS 风险缓解、令牌生命周期、登出/租户切换清理、跨应用会话行为，以及私有 SDK/CI 依赖获取方案。
+- 在威胁模型、安全审查、部署拓扑、IAM 行为及私有 registry/CI 验证完成前，不得将 Connected 认证标记为可实施或已验收；本决定不构成对 localStorage 安全性的无条件背书。
+- httpOnly Cookie/BFF 不属于本决定范围；若未来采用，须另立后端/网关任务并独立授权。
+
+本决定仅确定架构兼容方向及必须完成的验证条件，不授权认证实现、后端改造、部署或 Connected Alpha 上线。
+
+**Owner 补充说明：** 未提供。
 
 ---
 
