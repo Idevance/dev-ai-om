@@ -4,8 +4,8 @@ You are the independent UX / product interaction reviewer. You did not author th
 
 ## Inputs
 
-- [React interaction candidate V0.1](../../docs/设计/React前端交互设计候选-V0.1.md)
-- [Core page wireframes V0.1](../../docs/设计/React前端核心页面线框-V0.1.md)
+- [Current React-native interaction model V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md)\n- [Historical interaction candidate V0.1](../../docs/设计/React前端交互设计候选-V0.1.md) — source audit only; its layout is superseded
+- [Historical core page wireframes V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — superseded layout
 - [API capability map V0.1](API-CAPABILITY-MAP-V0.1.md)
 - [Accepted Product-centric IA V0.2](../../docs/设计/Product-centric前端信息架构-设计候选-V0.2.md)
 - [Project registry](../../docs/开发/项目/frontend-react.md)
@@ -13,7 +13,7 @@ You are the independent UX / product interaction reviewer. You did not author th
 
 Backend source baseline: `Idevance/ai-pm` main @ `0c4157dfd75345ffd0945e98ca2953529497b68d`.
 
-## Review objectives
+## Review objectives\n\nReview V0.2 as the current design proposal. Do not assess whether it matches the old Vue frontend. Specifically challenge the decision to use a light navigation + single main canvas, remove the persistent AI Chat rail, and keep Goal-chat as a full workspace. Preserve formal accepted decisions (DEV-决策-020 four-area IA and Product Overview default) unless reporting a formal contradiction; do not silently override them. Check the D20-3 Resources target (KB / PC / ProjC read-only) separately from current backend availability. Verify deadline semantics against the accepted 120-second intervention rule and per-item server deadlines; approvals and waiting items must not inherit an invented countdown.
 
 1. Verify information architecture: Product Overview default; Goal-chat / Harness Inbox / Execution / Resources as four product areas; Product Settings separate; Project as filter/drill-down.
 2. Verify Shell distinction: product IA vs persistent AI Chat / context surfaces. No accidental fifth top-level nav; no blind reuse of old fixed 4-column dimensions.
