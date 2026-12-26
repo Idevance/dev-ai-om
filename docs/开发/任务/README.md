@@ -364,4 +364,4 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-169 — React 前端架构独立评审整改](DEV-TASK-169-React前端架构独立评审整改.md) | ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION | **In Progress · Authorized（仅架构设计修订/只读审计/治理文档）** — Owner 2026-12-26 授权；R-01/R-03/R-06 + R-07…R-20 处置；OD-01…OD-04（R-02/R-04/R-05/R-15）保持 PENDING；[Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；结果归档 [result/DEV-TASK-169](../../../result/DEV-TASK-169/README.md) | 重新固定源码基线 → 修订候选与整改矩阵 → 精确版本独立复核；不含实现授权 |
+| [DEV-TASK-169 — React 前端架构独立评审整改](DEV-TASK-169-React前端架构独立评审整改.md) | ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION | **In Review · Authorized（仅架构设计修订/只读审计/治理文档）** — 源码基线已复核；Architecture/Runtime/Goal-chat contract/Route/i18n-theme + R-07…R-20 矩阵候选已交付；OD-01…OD-04（R-02/R-04/R-05/R-15）保持 PENDING；[Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；结果归档 [result/DEV-TASK-169](../../../result/DEV-TASK-169/README.md) | 独立定向复核 R-01/R-03/R-06 + R-07…R-20；R-02/R-04/R-05/R-15 仅检查未越权裁决；不含实现授权 |
