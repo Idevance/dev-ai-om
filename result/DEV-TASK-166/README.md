@@ -27,6 +27,7 @@ The interaction design may proceed in parallel with DEV-TASK-165, but must recor
 - [React 前端原生交互模型与体验方向 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md) — current design direction; React-native interaction model, no Vue layout cloning, no persistent Chat rail.
 - [React 前端核心页面线框与交互说明 V0.2](../../docs/设计/React前端核心页面线框与交互说明-V0.2.md) — current page-level wireframes and responsive behavior.
 - [交互状态矩阵 V0.1](INTERACTION-STATE-MATRIX-V0.1.md) — success/failure/permission/state behavior across areas.
+- [Owner-confirmed Subject Workspace & Domain Object UX Decisions V0.1](OWNER-CONFIRMED-SUBJECT-WORKSPACE-AND-DOMAIN-OBJECT-UX-DECISIONS-V0.1.md) — 2026-12-27 incremental Owner-confirmed decisions for the Subject list, certainty/solidification, Subject Workspace, UML-style Domain Object graph, read-only detail modal, Properties/Relationships/Allowed Rules/Forbidden Rules. Design input only; backend lifecycle and implementation remain out of scope.
 - [React 前端核心页面线框 V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — historical first-pass wireframes; layout superseded.
 - [Owner-confirmed HCI-01 Goal-chat UI specification](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — required internal Goal-chat interaction behavior.
 
