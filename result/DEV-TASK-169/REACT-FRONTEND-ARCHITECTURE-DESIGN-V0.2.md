@@ -67,7 +67,7 @@ The accepted Product IA remains four Product zones: Goal-chat, Harness Inbox, Ex
 
 DEV-TASK-166 React-native V0.2 is the current UX candidate, but it is not independently reviewed or Owner-accepted. The Owner-confirmed V1 Shell baseline includes a persistent Project-bound AI Chat area. The candidate V0.2 proposes no permanent Chat rail. The two are in conflict; DEV-决策-020 did not itself decide the Chat rail question.
 
-**OD-03 remains PENDING.** This architecture does not mark V0.2 as having superseded V1. Route identity and application state ownership can be designed independently of the eventual Shell composition. The runtime host is described so it can be hosted either above the route-level Goal-chat view or in a persistent Shell region without changing Goal-chat domain identity.
+**OD-03 is DECIDED — A.** The Owner-confirmed V1 Shell remains the accepted product/UI baseline, including the persistent Project-bound AI Chat region. DEV-TASK-166 React-native V0.2 does not supersede V1 and must be revised around this constraint, then independently UX-reviewed and Owner-accepted. The migration target remains the React `Idevance/frontend`; the Vue `Idevance/ai-pm-frontend` is to be fully migrated and retired only after governed migration and acceptance. This Shell decision does not authorize implementation, cutover or retirement.
 
 ## 5. Goal-chat runtime and trust
 
@@ -93,7 +93,7 @@ OD-01 was decided by the Owner on 2026-12-26: **Option A — accept the REST-fir
 
 Subject switching stages a complete snapshot (GoalChat, Subject list, visible messages, Workspace, Handoffs) and swaps it atomically only after all required reads succeed. Failed reads retain the previous coherent snapshot. Late replies update the originating Subject cache only.
 
-Whether a global state manager is needed depends partly on OD-03's final Shell decision. This design does not make the absence of cross-route state a fixed premise.
+OD-03=A confirms the persistent V1 Shell Chat region. The runtime host must therefore support Chat continuity across route changes and Shell surfaces; do not assume a route-local-only lifecycle. The exact state/cache library remains an architecture choice for independent review.
 
 ## 7. API contracts, errors and protocol-first
 
@@ -158,11 +158,11 @@ Standalone mode emits no remote telemetry. Protected source maps are tied to rel
 | Decision | Finding | Status | Architecture impact |
 |---|---|---|---|
 | OD-01 | R-02 | **DECIDED — A (2026-12-26)** | Conditional polling of existing message read endpoint; 2500ms initial interval, pause while hidden, backoff on polling failures; neutral unknown state on failure/refresh; worker enabled before Connected Alpha |
-| OD-02 | R-04 | **PENDING** | Bearer token storage/refresh, app origin topology, private SDK/CI |
-| OD-03 | R-05 | **PENDING** | V1 Shell vs React V0.2 Chat rail; runtime host placement/state scope |
-| OD-04 | R-15 | **PENDING** | Goal-chat audit gap and backend follow-up |
+| OD-02 | R-04 | **DECIDED — A (2026-12-26)** | Existing Bearer access/refresh + IAM refresh compatibility direction; security, XSS, lifecycle, logout/tenant clearing, origin topology and private SDK/CI validation remain gates |
+| OD-03 | R-05 | **DECIDED — A (2026-12-26)** | V1 Shell retained, including persistent Project-bound AI Chat; V0.2 candidate must be revised; full Vue-to-React migration direction unchanged |
+| OD-04 | R-15 | **DECIDED — B (2026-12-26)** | Backend audit model plus queryable/verifiable evidence is a Connected Alpha prerequisite for protected Goal-chat writes; separate backend task required |
 
-OD-01 is resolved only by the separate Owner Decision Record. OD-02…OD-04 remain unresolved; no candidate assumption resolves them.
+OD-01…OD-04 are resolved only by the separate Owner Decision Record. This design reflects all four decisions but does not grant implementation authority. OD-02 security verification and OD-04 backend audit capability remain release/Connected Alpha gates.
 
 ## 14. Acceptance checklist
 
@@ -170,9 +170,9 @@ OD-01 is resolved only by the separate Owner Decision Record. OD-02…OD-04 rema
 - [ ] R-03 Product/Project URL context and route preservation independently reviewed.
 - [ ] R-06 i18n/theme strategy independently reviewed.
 - [ ] R-07…R-20 dispositions and residual risks reviewed.
-- [x] OD-01 recorded as Owner decision A; OD-02…OD-04 remain PENDING.
-- [ ] DEV-TASK-166 UX independent review completed and Shell conflict handled by Owner.
+- [x] OD-01=A, OD-02=A, OD-03=A and OD-04=B recorded in the Owner Decision Record and reflected here.
+- [ ] DEV-TASK-166 UX independent review completed and V1 Shell constraint reflected in the revised candidate.
 - [ ] Exact source baselines re-pinned before acceptance.
-- [ ] No implementation, PR merge, deployment or Vue retirement is inferred.
+- [ ] No implementation, PR merge, deployment or Vue retirement is inferred. OD-04 audit prerequisite and OD-02 security gates remain unmet until independently evidenced.
 
 **Not Owner-accepted. Not implementation-authorized.**
