@@ -44,6 +44,7 @@
 ## 3. Non-goals
 
 - 不修改 `Idevance/ai-pm`、`Idevance/ai-pm-frontend`、`Idevance/frontend`、`Idevance/congition` 任何源码、schema、迁移、API、协议、Prompt、Worker、Provider 配置。
+- **实现阶段范围（Owner 2026-12-26 裁定）：仅后台 `Idevance/ai-pm`（T0–T4 + T6）；168 不触碰任何前端仓库——前端消费由 DEV-TASK-169 React 迁移线按设计 §11 契约 + §12.4 承接规格实现（T5 前端包撤销）。**
 - 不引入通用 Agent 框架、工作流引擎、消息总线、成员消息通道、独立成员进程/服务。
 - 不让成员获得工具执行权（Alpha 成员零工具；受控 discovery 仍仅 Team Lead 可触发）。
 - 不创建/激活任何实现任务；不派发实现；不做部署/发布/真实 provider E2E。
@@ -149,6 +150,7 @@
 - 2026-12-26: Created as **In Progress / Authorized（design only）** — Owner Issue #57 立项；本会话担任设计执行；实现另由 Owner 指定的低价模型承担（设计须实现者零设计决策）。
 - 2026-12-26: 设计候选 V0.1 交付（初版 blob `6b48fe2c`）；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR，新发现 2 MINOR + 2 NOTE 文本级）→ 修订轮 2（blob `4956e640`）。评审闭环：**无未解决 BLOCKER/MAJOR**。
 - 2026-12-26: Status → **In Review**。下一门 = Owner 设计验收（OD-1…OD-6 逐项裁决）；验收不构成实现授权。
+- 2026-12-26: **Owner 范围裁定**：「暂时只改后台。前端正在迁移到 React 中（DEV-TASK-169）」→ 168 实现范围 = 仅后台 ai-pm（T0–T4+T6），T5 前端包撤销，168 不触碰任何前端仓库；设计修订轮 3 同步（§12.1/§12.4/§13.1/§14/§19）。设计验收仍待 Owner；实现须另行授权后按包派发（执行方 = 低价模型）。
 
 ## 12. Completion / closure
 

@@ -3,6 +3,7 @@
 - 状态：**DESIGN CANDIDATE — 待独立评审与 Owner 验收；不构成任何实现授权**
 - 修订：**修订轮 1（2026-12-26）**——独立评审 DEV-REVIEW-168 结论 NEEDS REVISION（0 BLOCKER / 4 MAJOR / 6 MINOR / 7 NOTE）；R-01…R-10 全部修复、R-11…R-17 NOTE 全部处置（见文末 §19 修订记录）。初版候选 blob `6b48fe2c1f12caa8df632a9dd2a1e51d37de55a0`。
 - 修订：**修订轮 2（2026-12-26）**——定向复核（[DEV-REVIEW-168-定向复核](../../result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md)）判定「仍需修订（限轻微）」：4 项 MAJOR 全部 CLOSED；R2-01/R2-02（MINOR）与 R2-03/R2-04（NOTE）按复核处方文本级修正（§7.2 算术句与测试描述、§10.1 复验 1 扩 queued、§13.2/§7.2 措辞）；R-17 后半（导航行）随任务收尾提交同步。**无未解决 BLOCKER/MAJOR，可提交 Owner 验收。**
+- 修订：**修订轮 3（2026-12-26，Owner 范围裁定）**——Owner 指示「暂时只改后台；前端正在迁移到 React（DEV-TASK-169）」：**168 实现范围 = 仅后台（ai-pm，T0–T4 + T6）；T5 前端包撤销**，前端消费由 DEV-TASK-169 React 迁移线按 §11 契约 + §12.4 承接规格实现；§1/§12/§13.1/§14 已同步。
 - 日期：2026-12-26
 - 任务：DEV-TASK-168（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）
 - 现状证据：`result/DEV-TASK-168/EVIDENCE-A/B/C`（引用简写「证据A §x」）；钉住基线 ai-pm `master@a226774d`、dev-ai-om `main@ec9a90e3`（取证）→ `eeaa45a0`（登记）
@@ -612,7 +613,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 
 ### 12.1 原则
 
-单一团队界面不变；成员披露 = 回复的元数据渲染（chips + 抽屉），不是 Agent 管理界面；轮询不引入 SSE/WebSocket（TB-014 现状边界 + 证据C A10-13）；失败诚实（HCI-22）；Alpha 落地面 = 现行 Vue 仓（`ai-pm-frontend`），React 线按同契约后续消化（DEV-TASK-165 Runtime 候选已把「execution 读端点/取消语义」列为前置闸，本设计补齐其 A-01/A-02 两闸的后端前提）。
+单一团队界面不变；成员披露 = 回复的元数据渲染（chips + 抽屉），不是 Agent 管理界面；轮询不引入 SSE/WebSocket（TB-014 现状边界 + 证据C A10-13）；失败诚实（HCI-22）。**Alpha 落地面（Owner 范围裁定 2026-12-26）：前端实现整体移出 DEV-TASK-168 范围**——168 只交付后端（ai-pm）；前端消费由 **DEV-TASK-169 React 迁移线**按本设计 §11 API 契约 + §12 交互规格承接（本节保留为交互规格与承接契约，Vue 仓 T5 包撤销；T5 的 i18n/组件规格转为 169 线的输入材料）。本设计已补齐 React 迁移线开放闸 A-01（execution 读端点）/A-02（逐轮取消）的后端前提。
 
 ### 12.2 旅程（member_team 已开启的 Goal-chat）
 
@@ -629,7 +630,9 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 
 `goalchat.mode.toggle 团队协作模式 / Team collaboration mode`；`goalchat.mode.on 多成员协作 / Multi-member collaboration`；`goalchat.mode.off 单一 Team Lead / Single team lead`；`goalchat.members.title 成员参与 / Member participation`；`goalchat.members.progress 团队协作中 · 成员 {done}/{total} 已完成 / Team collaborating · {done}/{total} members done`；`goalchat.members.status.pending 等待中 / Pending`；`goalchat.members.status.running 进行中 / Running`；`goalchat.members.status.completed 已完成 / Completed`；`goalchat.members.status.failed 未完成 / Failed`；`goalchat.members.status.skipped 未参与 / Skipped`；`goalchat.members.status.cancelled 已取消 / Cancelled`（修订轮 1 补 pending/cancelled 两键，R-05）；`goalchat.members.failure.<code>` 十一枚（§10.4 一码一键）；`goalchat.execution.cancel 取消本轮 / Cancel this round`；`goalchat.execution.cancel.confirm 确定取消本轮团队处理吗？/ Cancel this round?`。
 
-### 12.4 实施落点（Vue 仓，T5 包）
+### 12.4 实施落点（**已移出 168 范围**——Owner 2026-12-26 裁定：前端由 DEV-TASK-169 React 迁移线承接；以下保留为 169 线的承接规格）
+
+> 承接规格（原 T5 包内容，供 DEV-TASK-169 消费；**不在 168 实现授权内，168 不改任何前端仓库**）：
 
 - `src/api/goalchat.ts`：+`getExecution` / `listAssignments` / `cancelExecution` / `patchCollaborationMode` 四函数与类型（DTO 按 §11.2）。
 - `GoalChatWorkbenchView.vue`：执行态轮询扩展（member_team 且 running 时叠加 assignments 轮询）；回复卡参与 chips 渲染（读 envelope.participation）。
@@ -643,7 +646,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 
 ### 13.1 Alpha 范围（本设计全部章节 = Alpha）
 
-含：协作模式开关（默认关）、3 成员、plan→members→synthesis 三段、DAG ≤4、封顶三重 + deadline、usage 记账、最小审计、3 读/写端点 + PATCH、Vue chips/抽屉/开关、T0 七项缺陷修复。
+含（**仅后台，Owner 2026-12-26 范围裁定**）：协作模式开关（默认关）、3 成员、plan→members→synthesis 三段、DAG ≤4、封顶三重 + deadline、usage 记账、最小审计、3 读/写端点 + PATCH、T0 七项缺陷修复。前端呈现（chips/抽屉/开关）由 DEV-TASK-169 React 迁移线承接（§12.4）。
 
 ### 13.2 Alpha 明确不做
 
@@ -668,9 +671,9 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 ## 14. 实施任务拆分（Owner 逐包授权后派发；执行方 = 低价模型，规格零决策）
 
 依赖图：`T0 ─┐
-     T1 → T2 → {T3, T4} → T5
+     T1 → T2 → {T3, T4}
               T2 → T6（协议登记可与 T4 并行）`
-全部在 `Idevance/ai-pm`（T0–T4、T6）与 `Idevance/ai-pm-frontend`（T5）；主线/分支工作流按各仓规则；每包独立分支、独立验收、禁止跨包改动。
+全部在 `Idevance/ai-pm`（**168 仅后台**——Owner 2026-12-26 范围裁定；原 T5 前端包撤销，由 DEV-TASK-169 React 迁移线按 §12.4 承接规格消费）；主线/分支工作流按各仓规则；每包独立分支、独立验收、禁止跨包改动。
 
 | 包 | 仓 | 内容 | 输入 | 输出/验收（摘要） | 禁止 |
 |---|---|---|---|---|---|
@@ -680,7 +683,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 | **T3 worker** | ai-pm | member 分支装配（模式路由、两个 semaphore、deadline 领取/重领/终态化）、claim 扩展写 deadline_at | §7.2/§10.1 | 集成测试：模式路由正确、并发≤2、deadline 过期终态 | 不动 API |
 | **T4 API** | ai-pm | §11 全部端点/DTO/错误码 + `pm_goal_chat.rs` 路由注册 | §11 | 契约测试（含鉴权矩阵：跨租户 404、非 active human 403、终态 409） | 不动 worker |
 | **T6 协议登记** | dev-ai-om | Goal-chat 路由全集登记 `IVP-AI-PM-HTTP-001`（含 T4 新端点）+ catalog 状态行 | §11.4 + T4 实际路由 | 协议文档 + 目录行 + 版本历史 | 不改协议既有语义 |
-| **T5 前端** | ai-pm-frontend | §12 全部落点 + i18n | §11 DTO + §12.3 | 六门绿 + 组件测试（chips/抽屉/开关/取消确认）+ 诚实态用例 | 不动后端；不引入流式 |
+| ~~T5 前端~~ | ~~ai-pm-frontend~~ | **已撤销（Owner 2026-12-26 范围裁定）**——168 不改任何前端仓库 | — | 前端消费由 DEV-TASK-169 React 迁移线按 §11 DTO + §12.3/§12.4 承接规格实现 | 168 禁止触碰任何前端仓 |
 
 ### 14.1 T2/T3 测试矩阵（最低集；修订轮 1 对齐 R-01…R-04 裁决）
 
@@ -901,6 +904,17 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 | R-17 后半：登记册/看板行滞后 | NOTE | 随本任务收尾提交同步（任务文件/登记册/看板/设计索引四处状态更新） |
 
 **评审闭环状态：初版评审（NEEDS REVISION）→ 修订轮 1 → 定向复核（轻微仅文本）→ 修订轮 2 → 无未解决 BLOCKER/MAJOR，满足 AC-168-08，待 Owner 验收。**
+
+### 修订轮 3（2026-12-26）— Owner 范围裁定：仅后台
+
+Owner 指示（本任务会话，2026-12-26）：「暂时只改后台。前端正在迁移到 React 中（DEV-TASK-169）。」处置：
+
+| 项 | 处置 |
+|---|---|
+| 168 实现范围 | **仅 `Idevance/ai-pm` 后端**：T0（缺陷修复）、T1（迁移）、T2（应用层）、T3（worker）、T4（API）、T6（协议登记） |
+| T5 前端包 | **撤销**；168 禁止触碰任何前端仓库 |
+| 前端承接 | DEV-TASK-169 React 迁移线按 §11 API 契约 + §12.4 承接规格（chips/抽屉/开关/i18n 键表）实现；本设计 §12 保留为交互规格 |
+| 其余内容 | 领域模型/编排/持久化/路由/预算/审计/API 全部不变（本轮纯范围裁定，无机制改动） |
 
 ---
 

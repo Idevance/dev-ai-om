@@ -331,7 +331,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **Owner 设计验收**（OD-1…OD-6 逐项裁决，设计 §17）；实现未授权（Owner 指示实现将由低价模型按零设计决策规格执行，T0–T6 逐包另授权） |
+| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **Owner 设计验收**（OD-1…OD-6 逐项裁决，设计 §17）；实现未授权——Owner 2026-12-26 范围裁定「暂时只改后台」：授权后仅派发后台包 T0–T4+T6（ai-pm，低价模型执行），前端由 DEV-TASK-169 React 迁移线承接 |
 
 
 ## HCI-01 Goal-chat Product authorization consistency — 2026-12-23
