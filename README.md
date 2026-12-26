@@ -10,7 +10,7 @@
 
 | 组件 | 职责 |
 |---|---|
-| AI-PM | 项目管理、协作协调与工作编排中枢（`Idevance/ai-pm` + `Idevance/ai-pm-frontend`） |
+| AI-PM | 项目管理、协作协调与工作编排中枢（后端 `Idevance/ai-pm`；现行 Vue 前端 `Idevance/ai-pm-frontend`；新一代 React + TypeScript 前端 `Idevance/frontend`，并行设计/渐进迁移） |
 | SEM | 执行管理与调度基础设施：Runner 身份、派发、执行生命周期（`Idevance/sem`） |
 | Runner | 执行端，只负责启动并监督 Harness 进程（`Idevance/window-runner`、`Idevance/linux-runner`） |
 | MCP | Harness 的任务获取与结果提交边界（现阶段为 ai-pm 内嵌 `/mcp`） |
@@ -32,7 +32,7 @@
 - [架构基线](docs/架构/README.md) — 平台与各系统的架构基线、跨系统关系。
 - [SEM 通信协议概览](docs/架构/SEM-通信-协议-概览.md) — SEM 相关协议的关系与完整执行通信链。
 - [开发管理索引](docs/开发/README.md) · [运行模型](docs/开发/运行-模型.md) · [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
-- [受管理项目](docs/开发/项目/README.md) · [任务索引](docs/开发/任务/README.md)
+- [受管理项目](docs/开发/项目/README.md) · [React 前端项目说明](docs/开发/项目/frontend-react.md) · [任务索引](docs/开发/任务/README.md)
 - [迁移记录](迁移-2026-12-07.md)
 
 ## 跨仓库通信协议
