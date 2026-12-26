@@ -1,6 +1,6 @@
 # DEV-TASK-165 — Owner Decision Record V0.1
 
-- 状态：**PARTIALLY DECIDED — OD-01 / OD-02 / OD-03 DECIDED; OD-04 PENDING**
+- 状态：**ALL OWNER DECISIONS RECORDED — OD-01 / OD-02 / OD-03 / OD-04 DECIDED**
 - 创建日期：2026-12-26
 - 关联任务：[DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)
 - 独立评审：[INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md](./INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md)
@@ -152,8 +152,17 @@ V1 Shell 基线是否由 DEV-决策-020 与 DEV-TASK-166 React-native V0.2 正�
 
 **协调方建议（非决定）：** A 作为默认保守处理，并对高风险受保护动作保留单独的上线门槛评估。无论选择哪项，前端均不得把「请求成功」等同于「审计已记录」。
 
-**Owner 决定：** PENDING  
-**Owner 补充说明：** 待填写。
+**Owner 正式决定：** **B — 审计能力作为 Goal-chat Connected Alpha 前置条件。**  
+**裁决日期：** 2026-12-26  
+**Owner 原文：**「B」  
+**决定落实边界：**
+- 在开放相关 Goal-chat 受保护写操作之前，必须先完成后端审计模型，并提供可查询、可验证的审计证据。
+- 后端设计须明确审计主体、操作对象/归属、操作结果、时间、关联标识、保留策略及查询能力；Product-scoped Goal-chat 的归属问题必须得到明确处理，不能假设现有 project-scoped audit_log 可直接覆盖。
+- 相关受保护写操作在审计能力完成并通过独立评审/验收前，属于 Connected Alpha 上线阻塞项。
+- React 前端不得将请求成功、普通业务记录或 UI 展示等同于审计成功；只有服务端提供可验证事实时，才能显示审计已记录。
+- 需要另立后端设计/实现任务，按治理流程定义范围、契约、测试和验收；本裁决本身不启动该任务，也不授权后端实现、部署或开放相关操作。
+
+**Owner 补充说明：** 未提供。
 
 ---
 
