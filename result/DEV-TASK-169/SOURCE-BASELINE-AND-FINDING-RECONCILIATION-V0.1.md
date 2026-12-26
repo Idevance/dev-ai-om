@@ -104,9 +104,9 @@ At `ai-pm-frontend@0d314bfb...`:
 | Finding | Original severity | Proposed disposition in DEV-TASK-169 | Owner dependency |
 |---|---|---|---|
 | R-01 | MAJOR | Corrected by Goal-chat-specific contract; separate legacy envelope appendix; strict client projection validation | None |
-| R-02 | MAJOR | Remains pending; do not alter Alpha transport/availability decision in this Task | OD-01 |
+| R-02 | MAJOR | Owner decided OD-01=A: REST-first Alpha with conditional polling of the existing message read endpoint under explicit unknown-state and worker-readiness constraints | OD-01 |
 | R-03 | MAJOR | Corrected by Product/Project URL and route architecture | None |
-| R-04 | MAJOR | Remains pending; no token-storage or deployment topology decision | OD-02 |
+| R-04 | MAJOR | Owner decided OD-02=A: preserve Bearer/IAM refresh compatibility direction; security, lifecycle, origin topology and private SDK/CI verification remain mandatory gates | OD-02 |
 | R-05 | MAJOR | Owner decided OD-03=A: retain V1 Shell including persistent Project-bound AI Chat; revise V0.2 candidate and independently UX-review | OD-03 |
 | R-06 | MAJOR | Corrected by i18n/theme architecture decision | None |
 | R-07 | MINOR | Corrected by telemetry/diagnostics policy proposal | None |
