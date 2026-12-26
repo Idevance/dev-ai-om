@@ -24,9 +24,15 @@ The interaction design may proceed in parallel with DEV-TASK-165, but must recor
 
 - [React 前端交互设计候选 V0.1](../../docs/设计/React前端交互设计候选-V0.1.md) — first product-interaction draft; revised against verified API facts; not independently reviewed or Owner-accepted.
 - [API Capability Map V0.1](API-CAPABILITY-MAP-V0.1.md) — direct source audit of Goal-chat, Human Attention, Execution, Product-owned Task / WorkPackage, Response Envelope, and current Project Knowledge / Cognition / Project Goal reads; explicitly reconciled with D20-3 Resources target and D20-6 deadline rule.
-- [React 前端原生交互模型与体验方向 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md) — current design direction; React-native interaction model, no Vue layout cloning, no persistent Chat rail.\n- [React 前端核心页面线框与交互说明 V0.2](../../docs/设计/React前端核心页面线框与交互说明-V0.2.md) — current page-level wireframes and responsive behavior.\n- [交互状态矩阵 V0.1](INTERACTION-STATE-MATRIX-V0.1.md) — success/failure/permission/state behavior across areas.\n- [React 前端核心页面线框 V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — historical first-pass wireframes; layout superseded.\n- [Owner-confirmed HCI-01 Goal-chat UI specification](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — required internal Goal-chat interaction behavior.
+- [React 前端原生交互模型与体验方向 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md) — current design direction; React-native interaction model, no Vue layout cloning, no persistent Chat rail.
+- [React 前端核心页面线框与交互说明 V0.2](../../docs/设计/React前端核心页面线框与交互说明-V0.2.md) — current page-level wireframes and responsive behavior.
+- [交互状态矩阵 V0.1](INTERACTION-STATE-MATRIX-V0.1.md) — success/failure/permission/state behavior across areas.
+- [React 前端核心页面线框 V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — historical first-pass wireframes; layout superseded.
+- [Owner-confirmed HCI-01 Goal-chat UI specification](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — required internal Goal-chat interaction behavior.
 
-- [Coordinator Preflight Review V0.1](COORDINATOR-PREFLIGHT-REVIEW-V0.1.md) — internal consistency check only, not independent UX review.\n\n## Deliverable index
+- [Coordinator Preflight Review V0.1](COORDINATOR-PREFLIGHT-REVIEW-V0.1.md) — internal consistency check only, not independent UX review.
+
+## Deliverable index
 
 - Interaction Design Brief
 - Information Architecture & Navigation
