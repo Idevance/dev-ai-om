@@ -1,6 +1,6 @@
 # DEV-TASK-160 — 通知列表面契约漂移修复（SDK 裸数组 vs 提供方分页信封）
 
-- Status: **Authorized · Activated（Owner 2026-12-26 主线「go/按推荐」授权链；来源 = [DEV-REVIEW-159](../../result/DEV-TASK-159/DEV-REVIEW-159-独立评审-2026-12-26.md) 升级项 C-2）**
+- Status: **Implemented · Reviewed PASS · Merged（`15c6a85`+`a8635e4`；[DEV-REVIEW-160](../../result/DEV-TASK-160/DEV-REVIEW-160-独立评审-2026-12-26.md) PASS 0 阻断；六门全绿；fast-forward 合并 frontend main `1453c5f..a8635e4` 已推送；随下次前端部署）**
 - Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`；零后端——提供方 infra 侧契约为准）
 - Execution Links: 控制会话派发（2026-12-26）；依据 = DEV-REVIEW-159 C-2（评审者四版本服务端源码对照亲证）
 
