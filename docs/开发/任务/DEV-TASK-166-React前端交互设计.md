@@ -7,7 +7,7 @@
 - Authorization: **Authorized — Owner 2026-12-26 明确确认「可以开始交互设计」；仅限产品交互设计、只读核查、设计文档与评审**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Product Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)；[Historical Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
+- Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)；[Core Screen Wireframes V0.2](../../设计/React前端核心页面线框与交互说明-V0.2.md)；[Interaction State Matrix V0.1](../../../result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md)；[Historical Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
 - Result Directory: `result/DEV-TASK-166/`
 - Target repository: [Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前空仓库）
 - Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
@@ -154,3 +154,6 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 
 
 - 2026-12-26: **Resources audit correction recorded.** The first follow-up initially over-read the new cognition repository README/manifests as proof of absent user-facing resources. A subsequent direct inspection of the current AI-PM source corrected that inference: Project Knowledge (documents/search/body/references/index-state), Project Cognition (overview/knowledge GET), and Project Goal GET are present. The canonical Resources UI is documented in [Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md); the capability map records exact routes and source blobs. The new KB/PC/ProjC clean rewrite remains a separate architecture track and must not be conflated with current AI-PM Resources.
+
+
+- 2026-12-26: Added Core Screen Wireframes V0.2 covering Overview, Goal-chat initial/Root/Child, Subject creation, Workspace tabs, Inbox, Execution, Resources and mobile behavior. Added Interaction State Matrix V0.1 covering loading/empty/unavailable/forbidden/conflict/unknown, Goal/Subject lifecycle, message submission, Output, Human Attention, Execution and Envelope rendering. Updated independent UX review brief to assess these detailed artifacts.
