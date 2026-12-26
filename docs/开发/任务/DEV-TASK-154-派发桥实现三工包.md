@@ -97,3 +97,23 @@
 **模型行为（v4-pro，session `Execution 69cfd37b MCP workflow`，30 消息）**：resolve ✓ → get_task_context ✓ → 工作 ✓（含文件复验 read）→ **claim conflict ×3 持续** → progress/submit 无租约 blocked → reacquire/discover_runs 403（命令码正确拒绝）→ **诚实收尾报告**（"must report an honest outcome… 1-3 completed; 4 conflict; 5-6 blocked"）——161 纪律全生效：403 换道、不重试同错、不静默结束。
 
 **断点 H（新定案）**：`pm_claim_task` 候选谓词排除 SEM run（claim.rs：`executor_kind<>'sem' AND sem_request_id IS NULL`——防 ai-pm 自有 runner 抢占），但 SEM 通道合法执行者 = harness 经 MCP → **SEM run 的 claim/租约/submit 账面链不闭合**（sync_round 仅改状态不签租约；`pm_submit_result` verify_lease 硬依赖真租约）。attempt 5/6 两次独立实证。修复设计候选（呈报 Owner 裁决）：**claim 谓词对 SEM run 放行 harness 认领**（executor_kind='sem' 的 queued run 纳入候选、签发真租约、复用 resolve 同款可见性谓词）——方案 2（submit 豁免租约）否决（租约纪律弱化）。转 [DEV-决策-029](../决策/DEV-决策-029-断点H裁决-SEM-run的harness认领放行.md)（Proposed）+ [DEV-TASK-163](DEV-TASK-163-SEM-run的harness认领放行.md)（待批）。
+
+## 🏁 首链完整贯通终局（2026-12-26 17:51–17:54 CST，attempt 7 = run `2d0d69ba`）
+
+**零人工干预全链成立**——直插 queued run 后每一环系统自动/模型自主完成：
+
+| 时刻(UTC) | 审计事实 | 兑现的修复 |
+|---|---|---|
+| 09:51:53 | `sem_dispatch_submitted`（dispatcher 自动拾取） | 派发桥（WP-A） |
+| 09:51:54 | `sem_execution_claimed` + `sem_execution_running` | **断点 E 自愈首战**（162：SEM 态推进 + sync 回填） |
+| 09:52:14 | `claim_task_run`（真租约签发） | **断点 H 放行首战**（163：sync-claimed-no-lease 第二形态认领） |
+| 09:52:18 | `renew_run_lease` + `run_progress_reported` | started 续租；executor_kind 守卫保持 'sem' |
+| 09:53:49 | `delivery.submitted`（outcome=accepted） | **六步闭环第 6 步首次走通** |
+
+**账面终态**：task `23d07a2e` → **submitted**（交付待验收）；run `running`+真租约+`executor_kind='sem'`（翻转守卫生效）；SEM execution → `exited`（162 投影首战）；delivery `receipt_accepted`（待 run 终态后 sweep 自动释放——验收/integration 收尾写 run 终态时触发）；marker 双位更新；harness exit 0；模型收尾自述六步全通（session `Execution 2d0d69ba workflow`）。
+
+**RunStatus 无 submitted 变体 = 忠实设计**（执行边界「工具成功 ≠ 业务接受 ≠ 人工验收」三完成事实；MCP-001 §9.5「推进到 submitted」指 Task 态——已如实修正理解）。
+
+**run `running` 的 SEM 释放衔接登记**：run 终态（验收/integration 收尾写 succeeded 等）→ `release_terminal_round` 扫描（executor_kind='sem' 保持 ✓）→ SEM release → delivery retracted——闭环待第一次真实验收流走通时实证（属验收域，非本链缺口）。
+
+**主线目标达成宣告**：`idevance 能够部署，并且实现自己开发自己的` 首链——SEM 派发 → runner 交付 → harness 自主六步（含租约与提交）→ 平台账面闭环——于 2026-12-26 全部贯通。
