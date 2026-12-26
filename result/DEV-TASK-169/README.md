@@ -1,6 +1,6 @@
 # DEV-TASK-169 — Result Archive
 
-**Status:** In Progress / Authorized — architecture design remediation and governance documentation only  
+**Status:** In Review / Authorized — architecture design remediation and governance documentation only  
 **Governance:** [DEV-TASK-169](../../docs/开发/任务/DEV-TASK-169-React前端架构独立评审整改.md) · [Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)  
 **Parent:** [DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)
 
@@ -62,7 +62,7 @@ No source implementation or runtime test evidence is claimed.
 
 - Repository: `Idevance/dev-ai-om`
 - Branch: `main`
-- Exact review target commit: `ad25e501e3e1f44c4c2b486c92f357fb468abe90`
+- Exact review target commit: `ac0adec249289f54727c77850cb013dcdda16f45`
 - Current source refs rechecked at handoff:
   - `Idevance/ai-pm/master@a226774d64a5c0af5de09beeec98c89343aa85c7`
   - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`
@@ -71,14 +71,14 @@ No source implementation or runtime test evidence is claimed.
 
 | Artifact | Blob SHA |
 |---|---|
-| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | 41b12846e977e3d160b5e81d7a7c99adfb6e33d7 |
-| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 83e6f69a8be7e15d71ad567292d1eb7b1a2752ae |
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | 01f204ddbc2a5f9b4cd7efaf22f71c89877d5f60 |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | d0cbc7f7f0f4ec77ac06ced6a2e59c60ad0fdefb |
 | GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | bc2dffdfc1b6c4b7984579096ab0f0aea36aed09 |
 | PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 53848156b57280aa60e0a8eee743416fd68f91c7 |
 | I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | 41be9bd788028c24d8b11aee5ff9b482827f092f |
 | R-07-R-20-REMEDIATION-MATRIX-V0.1.md | 496e9edec8e6e9253eab3a10c2b75aded5ad3ed4 |
 | SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | 7fc4a263812ce292f26a8f88c3f86c2b12218561 |
-| INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md | 31117fc9eaee445994c74a45ae8ed3a346adede6 |
+| INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md | 4ca0c796acc488726465ebad470420ee61a37d54 |
 
 Review brief: [Independent Targeted Re-Review V0.1](INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md)
 
@@ -96,3 +96,25 @@ The architecture V0.2, runtime V0.2 and independent review brief were aligned to
 ## Updated review target
 
 The original review target was superseded by this decision-alignment update. Reviewer must use the final commit and exact blobs recorded below, not the earlier `ad25e501...` target.
+
+
+## Owner decision update — OD-01
+
+Owner formally decided **Option A** on 2026-12-26: accept REST-first Alpha degradation and use conditional polling of the existing message read endpoint. The Owner Decision Record is authoritative. OD-02, OD-03 and OD-04 remain PENDING.
+
+The architecture V0.2, runtime V0.2 and independent review brief were aligned to this decision. This does not authorize implementation, backend changes, deployment or Connected Alpha release.
+
+## Final review target pin after OD-01
+
+- Review target commit: `ac0adec249289f54727c77850cb013dcdda16f45`
+- Architecture V0.2 blob: `01f204ddbc2a5f9b4cd7efaf22f71c89877d5f60`
+- Runtime V0.2 blob: `d0cbc7f7f0f4ec77ac06ced6a2e59c60ad0fdefb`
+- Goal-chat contract blob: `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09`
+- Routing V0.2 blob: `53848156b57280aa60e0a8eee743416fd68f91c7`
+- i18n/theme blob: `41be9bd788028c24d8b11aee5ff9b482827f092f`
+- R-07…R-20 matrix blob: `496e9edec8e6e9253eab3a10c2b75aded5ad3ed4`
+- Source baseline blob: `7fc4a263812ce292f26a8f88c3f86c2b12218561`
+- Owner Decision Record blob: `5078077836b3655d9a9cdc2aab0a620655824ee4`
+- Review brief latest blob (governance handoff): `00a5b7a12628f326dd0010c98432cc8a2907ad63`
+
+The earlier target `ad25e501...` is superseded. Independent review must use the exact target commit and blobs listed here.
