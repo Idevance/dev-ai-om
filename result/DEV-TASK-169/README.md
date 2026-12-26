@@ -129,3 +129,23 @@ The Owner Decision Record is authoritative. All four decisions are now recorded:
 - **OD-04=B:** backend audit capability and queryable, verifiable evidence are prerequisites before opening the relevant protected Goal-chat writes in Connected Alpha. Define actor, target/ownership, outcome, timestamp, correlation identifiers, retention and query surface; Product-scoped ownership must be resolved explicitly. A separate backend task is required; this decision does not create or authorize implementation.
 
 The architecture candidate, runtime design, remediation matrix, source reconciliation and independent review brief must reflect these decisions. **No implementation, source-repository modification, merge, release, deployment, cutover or Vue retirement is authorized by this synchronization.**
+
+
+## Corrected independent review handoff pin — 2026-12-26
+
+The earlier `ac0adec249289f54727c77850cb013dcdda16f45` target block above is historical and superseded. The current candidate artifact snapshot is `68cf84ea6deea6eee4ab55aade103444301228a9` (Idevance/dev-ai-om/main). The following blob SHAs were independently re-fetched at that exact commit:
+
+| Artifact | Blob SHA |
+|---|---|
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | f1bbf325d2c6ceec399fb1e7d870cf993b86c68f |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 30ae630bb2704bbc61ff95c926ce37220b8c2ee5 |
+| GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | bc2dffdfc1b6c4b7984579096ab0f0aea36aed09 |
+| PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 53848156b57280aa60e0a8eee743416fd68f91c7 |
+| I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | 41be9bd788028c24d8b11aee5ff9b482827f092f |
+| R-07-R-20-REMEDIATION-MATRIX-V0.1.md | 31cbd879261f33468b450f2477eab78b5dff2832 |
+| SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | d6f75c3f28db2fb6cf25e7694c9ee437b4ead470 |
+| ../DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md | 955ef718f39ad1948c2c5f94865f8598e2aaed74 |
+
+The Review Brief has been corrected in commit `fc6cc2093ed6d70775c1e43217493277c1e43674`. This archive pin section is committed separately as a governance-only correction. Reviewers must use the candidate blobs above, verify the current Owner Decision Record, and stop if any candidate artifact has changed.
+
+**Review status: WAITING FOR INDEPENDENT REVIEWER.** No implementation, build/test, merge, release, deployment or Vue retirement authorization is granted.
