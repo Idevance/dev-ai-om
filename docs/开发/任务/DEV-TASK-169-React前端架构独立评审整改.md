@@ -31,13 +31,13 @@
 - **R-05 / OD-03**：DEV-TASK-166 V0.2 是否正式取代 Owner 已确认的 V1 Shell。
 - **R-15 / OD-04**：Goal-chat 写操作审计缺口的产品接受及后端立项方式。
 
-以上四项继续保持 **PENDING**。本 Task 可以记录影响、依赖和选项，不得替 Owner 选择选项、修改已批准基线或把建议写成决定。
+以上四项已由 Owner 于 2026-12-26 分别裁决：OD-01=A、OD-02=A、OD-03=A、OD-04=B。后续修订必须严格反映 Owner Decision Record；不得把决定扩大为实现授权。
 
 ## 3. Non-goals
 
 - 不修改 Idevance/frontend、Idevance/ai-pm-frontend、Idevance/ai-pm、Idevance/congition 的源码、依赖、配置、测试、API、schema、protocol、数据库或部署。
 - 不启动业务实现，不创建实现分支/PR，不执行 merge、release 或 deployment。
-- 不替 Owner 裁决尚未决定的事项；截至 2026-12-26，OD-01 已由 Owner 决定 A，OD-02…OD-04 仍待裁决。
+- 不替 Owner 裁决尚未决定的事项；截至 2026-12-26，OD-01=A、OD-02=A、OD-03=A、OD-04=B 均已由 Owner 正式裁决。
 - 不改变 Vue 前端现行生产入口或退役状态。
 - 不把架构修订、独立复核或设计接受解释为实现授权。
 
@@ -45,8 +45,8 @@
 
 - DEV-TASK-165 / Issue #54。
 - Independent Architecture Review Report V0.1，提交 634eefdb4ff89b846fabbe7e593900b85b33f2f3，Verdict NEEDS REVISION。
-- Owner Decision Record V0.1，当前版本记录 OD-01=A（2026-12-26）；OD-02…OD-04 仍 PENDING。原始创建提交 0ab2665d7867d8fd6e44779be319d8de1bf229ec。
-- DEV-TASK-166 / Issue #55 的 React-native UX 输入；Shell 是否替代旧 V1 基线仍由 OD-03 决定。
+- Owner Decision Record V0.1，当前版本记录 OD-01=A、OD-02=A、OD-03=A、OD-04=B（均为 2026-12-26）。原始创建提交 0ab2665d7867d8fd6e44779be319d8de1bf229ec。
+- DEV-TASK-166 / Issue #55 的 React-native UX 输入；OD-03=A 已确认 V1 Shell 继续作为 React 新前端基线；DEV-TASK-166 V0.2 须调整并独立 UX 评审。
 - DEV-TASK-167 / Issue #56 仅作为并行实现兼容性观察，不在本 Task 修改范围。
 - 后端 API、Goal-chat、Envelope、认证和授权事实以重新核验的源码/协议为准；不得虚构端点或 wire semantics。
 - 遵守 dev-ai-om 的 protocol-first、default-deny、server-authority、Human Gate 与任务授权边界。
@@ -76,7 +76,7 @@
 
 - [ ] R-01、R-03、R-06 的修订有真实源码/API/已批准决策证据，不引入虚构端点或协议。
 - [ ] R-07…R-20 每项都有明确 disposition、依据、剩余风险和责任边界。
-- [x] OD-01 已记录 Owner 决定 A；[ ] OD-02…OD-04 保持 PENDING，除非 Owner 在独立记录中另行裁决。
+- [x] OD-01=A、OD-02=A、OD-03=A、OD-04=B 均已记录；所有候选和评审材料必须与 Owner Decision Record 一致。
 - [ ] 设计候选、评审 brief、Result Archive 与 DEV-TASK-165 状态引用一致，精确 commit/blob 可复核。
 - [ ] 独立评审未完成前不得标记整改完成；不得自动推进实现。
 - [ ] 所有实现仓库保持未修改，Vue 生产入口保持不变。
@@ -85,7 +85,7 @@
 
 - Dependencies: DEV-TASK-165 / Issue #54；DEV-TASK-166 / Issue #55；DEV-TASK-167 / Issue #56（观察性依赖）；Owner Decision Record OD-01…OD-04。
 - Risks: 旧基线漂移；DEV-TASK-166 Shell 状态与 OD-03 冲突；Goal-chat payload 事实被误读；整改中不慎将建议写成 Owner 决策；架构候选与 DEV-TASK-167 App Shell 演进不同步。
-- Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对仍待决的 OD-02…OD-04 作实质选择时，记录证据并请求 Owner。
+- Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对仍待决的 已裁决事项之外的新 Owner 决策时，记录证据并请求 Owner。
 
 ## 9. Authorization boundary
 
@@ -110,3 +110,13 @@
 ## 12. Completion / closure
 
 只有完成 §7 全部验收标准、固定精确候选版本并通过所需独立复核后，才可提交 DEV-TASK-165 的 Owner 架构验收。DEV-TASK-169 完成不自动授权实现、PR 合并或部署。
+
+
+## Owner decision update — 2026-12-26
+
+All four Owner decisions are recorded in the authoritative Owner Decision Record: OD-01=A, OD-02=A, OD-03=A, OD-04=B. This does not expand the Task's authorization:
+
+- OD-03=A retains V1 Shell and persistent Project-bound AI Chat while the migration target remains React `Idevance/frontend`; Vue retirement remains gated by separately governed migration and acceptance.
+- OD-04=B requires a separate backend task for audit model/query evidence and blocks relevant protected Goal-chat writes from Connected Alpha until independently reviewed and accepted. This Task does not create or implement that backend task.
+- OD-02=A is not security approval; the specified verification gates remain open.
+- No implementation repository writes, implementation branches/PRs, merge, release, deployment, cutover or Vue retirement are authorized.
