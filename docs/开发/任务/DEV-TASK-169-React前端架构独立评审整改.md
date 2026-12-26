@@ -10,7 +10,7 @@
 - Execution Links: [Governance Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；[Parent DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Owner Decision Record](../../../result/DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md)
 - Result Directory: result/DEV-TASK-169/
 - Related: DEV-TASK-165（父架构设计）；DEV-TASK-166（UX 输入）；DEV-TASK-167（独立 App Shell 实现，仅观察兼容性）
-- Source baseline: Idevance/dev-ai-om/main at Task creation; parent review candidate set and review report are pinned in DEV-TASK-165 archive. All substantive source baselines must be re-pinned before design revision.
+- Source baseline (2026-12-26): dev-ai-om source snapshot eeaa45a0437136f9780fbbae22205421732ccf36; ai-pm master a226774d64a5c0af5de09beeec98c89343aa85c7; ai-pm-frontend main 0d314bfbf97491f30b6f740fa915785c638d4109; frontend main 1943af3de255cc8d052484d6cfa2ec4a38880a7e; frontend PR #7 head 4182394dd457aabf7ac0ce89745a38639c5024da. File-level blob SHAs and evidence are in result/DEV-TASK-169/SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md.
 
 ## 1. Objective
 
@@ -100,6 +100,8 @@
 |---|---|---|---|
 | 2026-12-26 | 项目控制会话 | 创建 DEV-TASK-169 治理 Issue | [Issue #58](https://github.com/Idevance/dev-ai-om/issues/58) |
 | 2026-12-26 | 项目控制会话 | 建立 Task 契约与 Result Archive 索引 | 本文件；[result/DEV-TASK-169/README.md](../../../result/DEV-TASK-169/README.md) |
+| 2026-12-26 | 项目控制会话 | 完成第一轮只读源码/决策基线复核 | [Source Baseline & Finding Reconciliation](../../../result/DEV-TASK-169/SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md) |
+| 2026-12-26 | 项目控制会话 | 交付 R-01 / R-03 / R-06 候选修订与 R-07…R-20 处置矩阵 | [Architecture V0.2](../../../result/DEV-TASK-169/REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md)；[Goal-chat contract V0.2](../../../result/DEV-TASK-169/GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md)；[Routing V0.2](../../../result/DEV-TASK-169/PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md)；[i18n/theme](../../../result/DEV-TASK-169/I18N-THEME-ARCHITECTURE-DECISION-V0.1.md)；[R-07…R-20 matrix](../../../result/DEV-TASK-169/R-07-R-20-REMEDIATION-MATRIX-V0.1.md)；[Runtime V0.2](../../../result/DEV-TASK-169/AI-INTERACTION-RUNTIME-DESIGN-V0.2.md)；[Review brief](../../../result/DEV-TASK-169/INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md) |
 
 ## 11. Status log
 
