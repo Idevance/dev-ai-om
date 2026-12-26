@@ -9,9 +9,9 @@
 
 | 文档 | 检查版本 |
 |---|---|
-| React 原生交互模型 V0.2 | commit 2123a44be4048ede1ad81bb7930c9f40d8bf8554 |
-| 核心页面线框与交互说明 V0.2 | commit 23924216f9b2655bb3ea459ef33d015e62f6563c |
-| 交互状态矩阵 V0.1 | commit c6eed7d468c8b705f9dde61cbd92dda990b433b8 |
+| React 原生交互模型 V0.2 | commit 4c26668de862a5b0afdf93b8823f5f2f1a7268f5 |
+| 核心页面线框与交互说明 V0.2 | commit c00ebd183e64a07f9997b908aced4041884915ed |
+| 交互状态矩阵 V0.1 | commit a6f613a7dce907e5125a186c87ab8357485dcdd8 |
 | API Capability Map V0.1 | blob 24f7133c32e7b5b364c9349f5765790bd7ba852e |
 | HCI-01 Goal-chat UI 规范 V1.0 | blob c56d8ede2666d95c8efbadb3ddf113c2fd09b99d |
 | DEV-决策-020 | blob a39c10869a420bd325d0dc3eee11e7f663f04799 |
