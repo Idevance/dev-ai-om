@@ -81,7 +81,7 @@ The Goal-chat runtime consumes `message.metadata.goal_chat_envelope`, not the le
 - Human Gate claims apply only to verified endpoints that invoke the backend gate; legacy Envelope interaction writeback is not a Human Gate action.
 - Goal-chat audit rows are currently absent; the UI must not claim audit evidence.
 
-R-02/OD-01 (polling, failure invisibility, 409 ambiguity, refresh recovery and worker activation) remains an explicit Owner decision dependency.
+OD-01 was decided by the Owner on 2026-12-26: **Option A — accept the REST-first Alpha degradation and use conditional polling of the existing message read endpoint**. The accepted constraints are recorded in the Owner Decision Record; this is a product decision, not implementation or release authorization.
 
 ## 6. Client/server state ownership
 
@@ -157,12 +157,12 @@ Standalone mode emits no remote telemetry. Protected source maps are tied to rel
 
 | Decision | Finding | Status | Architecture impact |
 |---|---|---|---|
-| OD-01 | R-02 | **PENDING** | REST polling/refresh/failure UX and Alpha degraded experience |
+| OD-01 | R-02 | **DECIDED — A (2026-12-26)** | Conditional polling of existing message read endpoint; 2500ms initial interval, pause while hidden, backoff on polling failures; neutral unknown state on failure/refresh; worker enabled before Connected Alpha |
 | OD-02 | R-04 | **PENDING** | Bearer token storage/refresh, app origin topology, private SDK/CI |
 | OD-03 | R-05 | **PENDING** | V1 Shell vs React V0.2 Chat rail; runtime host placement/state scope |
 | OD-04 | R-15 | **PENDING** | Goal-chat audit gap and backend follow-up |
 
-No decision in this table is resolved by the architecture candidate.
+OD-01 is resolved only by the separate Owner Decision Record. OD-02…OD-04 remain unresolved; no candidate assumption resolves them.
 
 ## 14. Acceptance checklist
 
@@ -170,7 +170,7 @@ No decision in this table is resolved by the architecture candidate.
 - [ ] R-03 Product/Project URL context and route preservation independently reviewed.
 - [ ] R-06 i18n/theme strategy independently reviewed.
 - [ ] R-07…R-20 dispositions and residual risks reviewed.
-- [ ] OD-01…OD-04 remain PENDING unless separately decided by Owner.
+- [x] OD-01 recorded as Owner decision A; OD-02…OD-04 remain PENDING.
 - [ ] DEV-TASK-166 UX independent review completed and Shell conflict handled by Owner.
 - [ ] Exact source baselines re-pinned before acceptance.
 - [ ] No implementation, PR merge, deployment or Vue retirement is inferred.
