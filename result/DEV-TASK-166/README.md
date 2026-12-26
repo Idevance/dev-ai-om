@@ -1,6 +1,6 @@
 # DEV-TASK-166 — Result Archive
 
-**Status:** In Progress / Authorized — React-native interaction model V0.2 and API capability audit delivered; independent UX review pending  
+**Status:** In Progress / Authorized — React-native interaction model V0.2, page wireframes V0.2, state matrix V0.1 and API capability audit delivered; coordinator preflight only, independent UX review pending  
 **Governance:** [DEV-TASK-166](../../docs/开发/任务/DEV-TASK-166-React前端交互设计.md) · [Issue #55](https://github.com/Idevance/dev-ai-om/issues/55)  
 **Project:** [Idevance/frontend](https://github.com/Idevance/frontend) · [Project profile](../../docs/开发/项目/frontend-react.md)
 
@@ -8,7 +8,7 @@
 
 This archive is for the React frontend's product interaction design. It is intentionally separate from DEV-TASK-165, which owns technical architecture, React ecosystem selection, Interaction Runtime architecture and Vue migration strategy.
 
-The interaction design may proceed in parallel with DEV-TASK-165, but must record technical assumptions and reconcile them against the accepted architecture before final UX acceptance. Owner has delegated interaction design decisions and explicitly stated that React need not copy the Vue frontend. V0.2 is the current layout/design direction; V0.1 shell and wireframes are historical/superseded.
+The interaction design may proceed in parallel with DEV-TASK-165, but must record technical assumptions and reconcile them against the accepted architecture before final UX acceptance. Owner has delegated interaction design decisions and explicitly stated that React need not copy the Vue frontend. V0.2 is the current layout/design direction; V0.1 shell and wireframes are historical/superseded. Goal-chat uses an internal Conversation + Subject Workspace two-region layout after Root Subject confirmation; this is not a global persistent Chat rail.
 
 ## Fixed product constraints
 
@@ -26,7 +26,7 @@ The interaction design may proceed in parallel with DEV-TASK-165, but must recor
 - [API Capability Map V0.1](API-CAPABILITY-MAP-V0.1.md) — direct source audit of Goal-chat, Human Attention, Execution, Product-owned Task / WorkPackage, Response Envelope, and current Project Knowledge / Cognition / Project Goal reads; explicitly reconciled with D20-3 Resources target and D20-6 deadline rule.
 - [React 前端原生交互模型与体验方向 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md) — current design direction; React-native interaction model, no Vue layout cloning, no persistent Chat rail.\n- [React 前端核心页面线框与交互说明 V0.2](../../docs/设计/React前端核心页面线框与交互说明-V0.2.md) — current page-level wireframes and responsive behavior.\n- [交互状态矩阵 V0.1](INTERACTION-STATE-MATRIX-V0.1.md) — success/failure/permission/state behavior across areas.\n- [React 前端核心页面线框 V0.1](../../docs/设计/React前端核心页面线框-V0.1.md) — historical first-pass wireframes; layout superseded.\n- [Owner-confirmed HCI-01 Goal-chat UI specification](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md) — required internal Goal-chat interaction behavior.
 
-## Deliverable index
+- [Coordinator Preflight Review V0.1](COORDINATOR-PREFLIGHT-REVIEW-V0.1.md) — internal consistency check only, not independent UX review.\n\n## Deliverable index
 
 - Interaction Design Brief
 - Information Architecture & Navigation
