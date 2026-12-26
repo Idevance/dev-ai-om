@@ -117,3 +117,26 @@ The reviewer must independently inspect the pinned snapshot, verify every blob S
 6. **R-07…R-20:** verify each disposition, evidence, residual risk, owner and dependency; preserve original severity and do not self-close findings.
 
 **Acceptance firewall:** all four Owner decisions are product/governance decisions only. They do not authorize source implementation, backend changes, implementation PRs, merge, release, deployment, cutover or Vue retirement. Independent review is not Owner architecture acceptance. DEV-TASK-169 remains In Review until independent review is complete.
+
+
+## Authoritative re-review target pin — corrected 2026-12-26
+
+This section supersedes every earlier target pin in this brief. The previous `ac0adec249289f54727c77850cb013dcdda16f45` target is historical and must not be reviewed.
+
+- Repository: `Idevance/dev-ai-om`
+- Branch: `main`
+- Authoritative candidate snapshot: `68cf84ea6deea6eee4ab55aade103444301228a9`
+- Candidate artifact blob SHAs re-fetched at that exact commit:
+
+| Artifact | Blob SHA |
+|---|---|
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | f1bbf325d2c6ceec399fb1e7d870cf993b86c68f |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 30ae630bb2704bbc61ff95c926ce37220b8c2ee5 |
+| GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | bc2dffdfc1b6c4b7984579096ab0f0aea36aed09 |
+| PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 53848156b57280aa60e0a8eee743416fd68f91c7 |
+| I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | 41be9bd788028c24d8b11aee5ff9b482827f092f |
+| R-07-R-20-REMEDIATION-MATRIX-V0.1.md | 31cbd879261f33468b450f2477eab78b5dff2832 |
+| SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | d6f75c3f28db2fb6cf25e7694c9ee437b4ead470 |
+| ../DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md | 955ef718f39ad1948c2c5f94865f8598e2aaed74 |
+
+The Review Brief and Result Archive are governance handoff artifacts and may receive a subsequent pin-correction commit. The independent reviewer must use the exact candidate artifact blobs above and verify the current Owner Decision Record before review. Any subsequent change to a candidate artifact invalidates this pin and requires a new handoff.
