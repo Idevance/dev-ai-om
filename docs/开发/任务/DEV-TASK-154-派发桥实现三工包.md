@@ -82,3 +82,10 @@
 **剩余缺口（转 [DEV-TASK-161](DEV-TASK-161-harness闭环纪律强化.md)）**：模型未走通 claim→submit 报告链（run 留 queued 无租约、无 submit 事件）——bootstrap 模板 MCP 序列泛化 + flash free 模型闭环纪律弱，非链路断点；`pm_claim_task` 对通道②设备凭据的授权适用性因模型未调用仍未实测。
 
 **收尾运维**：attempt 3/4/5 三次手工腾坑（置 failed → worker release → `bound_release_accepted` → delivery retracted）——断点 E（sync NoOp 死锁致 run 卡 queued、坑占、无自愈）在本轮三度实证，修复立项待 Owner 授权。
+
+### 安全轮换登记（2026-12-26，Owner 全权委托，控制会话执行；TB-013 指纹口径）
+
+- **admin 口令轮换**：官方面 `iam_reset_password` CLI 与现库 schema 版本偏差（decode 崩），改走精确复刻（infra main `password.rs` = 标准 PHC argon2id 默认参数 m=19456,t=2,p=1，Python argon2-cffi 同参生成）→ DB 更新 + refresh token 全撤销 28 条（CLI 同语义）→ 登录 200 验证（`/gw/v1/iam/auth/login` JWT 双发）。新口令 24 位随机，落本机用户目录 secret 文件（路径仅 Owner 可见，零聊天/零仓库）。回归：gateway/iam/token/pm-api healthy、SEM 心跳正常。
+- **SEM_INSTALL_CREDENTIAL_KEY 轮换**：备份 `.env.bak-20261226-installkey-rotate`；旧 fp16 `fc516f237eafbf8a` → 新 fp16 `6048cc36b1dd93a6`（len 44，仅 1 行变更、明文零终端）；sem-server 重建 → 心跳 healthy、ERROR=0。安全窗口成立（无在途密封凭据）；**新键兑换证明随 attempt 6**。
+- **161 交付并入**：模板六步 MCP 闭环序列 + `--model deepseek/deepseek-v4-pro`（[DEV-REVIEW-161](../../result/DEV-TASK-161/DEV-REVIEW-161-独立评审-2026-12-26.md) PASS；window main `82b764e..7974b5d` 已推；本机 runner 已更新 7974b5d + 显式 PATH 重启心跳 healthy）；opencode 凭据 store 修复（2.5.1 不读 auth.json——flash-only 根因，key 已导入 store 并实测 v4-pro 路由）。
+- **attempt 6（run `69cfd37b`）已投放**：预期模型按六步纪律自主 claim→progress→submit（绕过断点 E sync 缺口由模型账面推进）+ 新封装键兑换实证。
