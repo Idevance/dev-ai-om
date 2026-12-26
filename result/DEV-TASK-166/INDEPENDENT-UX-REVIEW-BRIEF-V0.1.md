@@ -1,0 +1,41 @@
+# DEV-TASK-166 Independent UX Review — Reviewer Brief V0.1
+
+You are the independent UX / product interaction reviewer. You did not author the React interaction candidate or the API capability map. Review them against source facts and accepted Owner decisions; do not implement anything.
+
+## Inputs
+
+- [React interaction candidate V0.1](../../docs/设计/React前端交互设计候选-V0.1.md)
+- [Core page wireframes V0.1](../../docs/设计/React前端核心页面线框-V0.1.md)
+- [API capability map V0.1](API-CAPABILITY-MAP-V0.1.md)
+- [Accepted Product-centric IA V0.2](../../docs/设计/Product-centric前端信息架构-设计候选-V0.2.md)
+- [Project registry](../../docs/开发/项目/frontend-react.md)
+- [DEV-TASK-166 contract](../../docs/开发/任务/DEV-TASK-166-React前端交互设计.md)
+
+Backend source baseline: `Idevance/ai-pm` main @ `0c4157dfd75345ffd0945e98ca2953529497b68d`.
+
+## Review objectives
+
+1. Verify information architecture: Product Overview default; Goal-chat / Harness Inbox / Execution / Resources as four product areas; Product Settings separate; Project as filter/drill-down.
+2. Verify Shell distinction: product IA vs persistent AI Chat / context surfaces. No accidental fifth top-level nav; no blind reuse of old fixed 4-column dimensions.
+3. Review Goal-chat flows against independent GoalChat / Subject / Message / Goal / Output / Handoff semantics. Flag assumptions about Subject creation/selection, streaming, cancellation, attachment, and execution recovery not backed by current contracts.
+4. Review Inbox carefully: Product/Tenant Human Attention is a read projection; visibility ≠ reply permission; trusted-human channel; approval role gate; deadline nullable; waiting since is not deadline; response idempotency and 403/409 states.
+5. Review Execution: Product-owned Task / Product-rooted WorkPackage; Task and Run separate; project-scoped event streams are not Product-wide consistent timeline; no client-side synthetic aggregation.
+6. Review Resources against current source: Project Knowledge document list/body/search/references/index-state; Project Goal; Cognition read overview/knowledge. The AI-PM docs index says old independent PC/KB/ProjC service/retrieval design was retired. Do not assume three live providers.
+7. Review all eight Response Envelope types including Artifact, invalid payload fail-closed and distinction between display status and business state.
+8. Review accessibility, responsive layout, keyboard/focus, loading/empty/unavailable/degraded/error states, deep links, and user comprehension.
+9. Identify missing critical user journeys, excessive cognitive load, duplicate concepts, inconsistent naming, and any UI that suggests a write action without a confirmed server capability.
+10. Confirm no implementation authorization is inferred.
+
+## Required output
+
+Create a review report under `result/DEV-TASK-166/independent-review/UX-REVIEW-V0.1.md` with:
+
+- Exact source/document commits reviewed (re-fetch and record current HEADs).
+- Overall verdict: PASS / PASS WITH CONDITIONS / REVISE / BLOCK.
+- Findings table with ID, severity (BLOCKER / MAJOR / MINOR / NOTE), evidence, user impact, and required remediation.
+- Separate assessment for each of the 10 objectives above.
+- Explicit check of each wireframe/page state.
+- Prioritized remediation list.
+- Any questions requiring Owner decision (do not make decisions on Owner's behalf).
+
+Do not modify the candidate, wireframes, application source, API, protocol, dependencies, or deployment. Do not create implementation tasks. The reviewer may propose design edits but must not apply them. This is a read-only independent review.
