@@ -12,7 +12,7 @@
 
 ## 1. 核心设计决定
 
-**React 采用“意图驱动的 Product 工作台”，而不是“传统后台 + 永驻聊天侧栏”。**
+**React 采用“意图驱动的 Product 工作台”，并置于 Owner 已确认的 V1 四区 Shell 中。**
 
 用户进入系统不是为了管理页面，而是为了两类主要工作：
 1. 与 LLM 团队围绕 Product 目标讨论、澄清、形成可复用成果；
@@ -23,13 +23,13 @@
 ### 明确决定
 
 - 不复制 Vue 版的 Shell、页面排列、组件或交互细节。
-- 不采用永久占据屏幕宽度的 AI Chat 侧栏。Goal-chat 自身就是完整工作空间；用户进入它时获得主要画布，而不是在每个业务页面都被聊天框挤占空间。
+- 保留 V1 Shell 的持久 Project-bound AI Chat 区域；不得将其删除或改为可选入口。Project-owned Goal-chat 显示在该区域。Product-owned Goal-chat 显示在 Product 主工作区。两者使用同一 Goal-chat 领域契约，但每个会话只有一个 OwnerScope，不能互相伪装、迁移或混合。
 - 不将 Agent / LLM Team 作为用户需要管理的对象。用户面对统一的 Goal-chat 团队体验。
 - 不把 Subject、OwnerScope、Project ID、Execution ID 等内部概念变成用户必须填写的表单。
 - 不建立通用命令中心、通用 Agent 控制台或全局知识库，除非真实产品能力与后续决策明确需要。
 - 不为了展示“AI 正在工作”而制造未经服务端/运行时确认的流式状态。
 - 产品 IA 保持 DEV-决策-020 已接受的四区：Goal-chat、Harness Inbox、Execution、Resources；Product Overview 为默认入口；管理能力归 Settings。
-- Project 是系统内部关联与筛选/下钻维度，不作为用户启动工作时的必选步骤。
+- Product 是 Product 工作区的默认上下文。Project 不作为 Product 工作的必选步骤；但进入 V1 Project-bound AI Chat 时，必须先选择一个有权访问的 Project。不得自动选择第一个 Project，也不得创建无 OwnerScope 的会话。
 
 ## 2. 用户心智模型
 
@@ -44,7 +44,36 @@
 
 Product 是默认上下文。用户可以在有权限的 Product 之间切换；Project 仅在来源、归属或筛选确有帮助时出现。
 
-## 3. 全局结构：轻导航 + 单一主画布
+## 3. 全局结构：V1 四区 Shell + 意图驱动的主画布
+
+### V1 Shell 区域结构
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ TopBar: Idevance / Product selector / Account                              │
+├──────────┬───────────────────────┬──────────────────────┬───────────────────┤
+│ Navigation│ Main Area            │ Project-bound AI Chat│ Context Panel     │
+│           │ Product pages /      │ Project-owned        │ Context           │
+│ Overview  │ Product Goal-chat /  │ Goal-chat only       │ Sources           │
+│ Goal-chat │ Inbox / Execution /  │                      │ Results           │
+│ Inbox     │ Resources / Settings │ Global AI → Project  │ Actions           │
+│ Execution │                       │ selector first       │ History Drawer    │
+│ Resources │                       │                      │                   │
+└──────────┴───────────────────────┴──────────────────────┴───────────────────┘
+```
+
+Shell 区域不是产品 IA 导航项。以下桌面页面示意仅描述 Main Area 内部内容。
+
+### OwnerScope 与 Shell 区域映射
+
+后端 Goal-chat 支持互斥的 `Project` / `Product` OwnerScope；单个 Goal-chat 只能属于其中之一，服务端按 scope 校验权限。
+
+| OwnerScope | UI 位置 | 上下文规则 |
+|---|---|---|
+| Project | V1 持久 AI Chat | Global AI 先选 Project；Conversation 与 Context Panel 绑定该 Project |
+| Product | Product Goal-chat 的 Main Area | 使用 HCI-01 Conversation + Subject Workspace；不推断或附加 Project |
+
+两种会话使用同一 Goal-chat 领域契约，但属于不同聚合实例。切换 Product / Project 不转移、合并或复制消息、Subject、Execution、Outputs、Context 或 History。路由上下文不是授权；所有读取和写入仍由服务端验证 OwnerScope。
 
 ### 桌面布局
 
@@ -70,16 +99,16 @@ Product 是默认上下文。用户可以在有权限的 Product 之间切换；
 - 左侧是轻量 Product 区域导航；当前区域突出显示。
 - 主画布根据用户任务自适应，不强制三栏/四栏。
 - 详情、来源、上下文、证据使用页内展开、抽屉或独立路由；仅在确实需要对照时才并排。
-- 不设置常驻 AI Chat 侧栏；从任何区域可以明确跳转到相关 Goal-chat，并携带可验证的来源引用。
-- 不设置常驻 Context Panel；上下文随当前任务出现，避免每页重复显示同一组元数据。
+- Project-bound AI Chat 是 V1 Shell 的持久区域，只呈现当前明确选定 Project 的 Project-owned Goal-chat；Global AI 入口先让用户选择 Project，再创建或恢复对应会话。
+- Context Panel 是 V1 Shell 的持久区域，恰好包含 Context、Sources、Results、Actions 四个主要标签；History 使用 Drawer，不是第五个标签。它对应 Project-bound Chat。Product Goal-chat 的 Subject Workspace 是其内部区域，不替代全局 Context Panel。
 - 顶部 Product 切换器只列出当前用户可访问 Product；无有效上下文时先完成 Product 选择。
 - 全局 Search 标记为候选，只有后端存在可用的统一搜索读面后才启用。
 
 ### 响应式
 
-- 桌面：轻导航 + 主画布；详情按需采用侧抽屉。
-- 平板：导航收起；详情采用覆盖层。
-- 手机：单列任务流；应用导航抽屉；Goal-chat 内 Subject 导航和 Workspace 使用独立抽屉/Tab/页面。不得把桌面 Conversation + Workspace 简单压缩成狭窄并列列。
+- 桌面：保留 V1 四区语义；1440px 为参考基准，宽度可随视口调整，不把固定像素值当作所有尺寸的强制值。
+- 1280px：压缩留白；1024px：允许折叠 Context Panel 并扩大 AI Chat；不得水平溢出。
+- 平板/手机：Navigation、Context Panel、Project Chat 和 Goal-chat Subject Workspace 可按需折叠为抽屉、Tab 或独立页面，但必须保留各自身份和上下文；不得把不同 OwnerScope 会话混成一个单列时间线。Focus Mode 可临时扩大 Main Area，退出后恢复四区布局，且不丢失 Project、Conversation、Context 或未保存工作。
 
 ## 4. Product Overview：行动摘要，不是指标仪表盘
 
