@@ -87,9 +87,9 @@ Review brief: [Independent Targeted Re-Review V0.1](INDEPENDENT-TARGETED-REVIEW-
 **In Review / Authorized (design and governance documentation only).** Waiting for an independent reviewer. No implementation repository has been modified; no build/test result is claimed.
 
 
-## Owner decision update — OD-01
+## Historical owner decision update — OD-01 only (superseded status snapshot)
 
-Owner formally decided **Option A** on 2026-12-26: accept REST-first Alpha degradation and use conditional polling of the existing message read endpoint. The Owner Decision Record is authoritative. OD-02, OD-03 and OD-04 remain PENDING.
+At this historical point, Owner had decided **OD-01=A**. The sentence below records the state at that time only; subsequent OD-02…OD-04 decisions are recorded in the authoritative Owner Decision Record and the current synchronization section at the end of this archive.
 
 The architecture V0.2, runtime V0.2 and independent review brief were aligned to this decision. This does not authorize implementation, backend changes, deployment or Connected Alpha release.
 
@@ -98,9 +98,9 @@ The architecture V0.2, runtime V0.2 and independent review brief were aligned to
 The original review target was superseded by this decision-alignment update. Reviewer must use the final commit and exact blobs recorded below, not the earlier `ad25e501...` target.
 
 
-## Owner decision update — OD-01
+## Historical owner decision update — OD-01 only (superseded status snapshot)
 
-Owner formally decided **Option A** on 2026-12-26: accept REST-first Alpha degradation and use conditional polling of the existing message read endpoint. The Owner Decision Record is authoritative. OD-02, OD-03 and OD-04 remain PENDING.
+At this historical point, Owner had decided **OD-01=A**. The sentence below records the state at that time only; subsequent OD-02…OD-04 decisions are recorded in the authoritative Owner Decision Record and the current synchronization section at the end of this archive.
 
 The architecture V0.2, runtime V0.2 and independent review brief were aligned to this decision. This does not authorize implementation, backend changes, deployment or Connected Alpha release.
 
