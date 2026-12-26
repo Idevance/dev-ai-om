@@ -1,0 +1,110 @@
+# DEV-TASK-169 — React 前端架构独立评审整改
+
+- Task ID: DEV-TASK-169
+- Goal: DEV-GOAL-001
+- Type: ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION
+- Status: In Progress
+- Authorization: Authorized — Owner 2026-12-26 明确授权启动不依赖 OD-01…OD-04 的独立整改 Task；仅限架构设计修订、只读审计、治理文档和结果归档
+- Last Updated: 2026-12-26
+- Owner: Idevance Frontend Owner；协调角色：项目控制会话
+- Execution Links: [Governance Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；[Parent DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Owner Decision Record](../../../result/DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md)
+- Result Directory: result/DEV-TASK-169/
+- Related: DEV-TASK-165（父架构设计）；DEV-TASK-166（UX 输入）；DEV-TASK-167（独立 App Shell 实现，仅观察兼容性）
+- Source baseline: Idevance/dev-ai-om/main at Task creation; parent review candidate set and review report are pinned in DEV-TASK-165 archive. All substantive source baselines must be re-pinned before design revision.
+
+## 1. Objective
+
+对 DEV-TASK-165 的独立架构评审报告（NEEDS REVISION）执行有界整改，形成可供独立复核的架构设计修订版。此 Task 只修订设计/治理产物，不触碰任何实现仓库。
+
+## 2. Scope
+
+1. **R-01 — Goal-chat structured response contract**：依据真实 metadata.goal_chat_envelope 与后端当前契约，重写 Goal-chat 结构化响应设计；不得将旧域八类 InteractionEnvelope 混作 Goal-chat 专属协议。
+2. **R-03 — Product / Project routing**：补全 Product URL、全局路由层、Product / Project 上下文派生及旧 Vue 路由映射；遵循已批准 DEV-决策-025/026，并核对 DEV-TASK-166 输入。
+3. **R-06 — i18n / themes**：补齐国际化与暗/亮主题方案，包括语言资源迁移、协议枚举显示、日期数字格式、语义 theme tokens、系统/用户偏好和验收策略。
+4. **R-07–R-20**：建立完整整改追踪矩阵，逐项区分设计修订、证据补充、接受限制、Owner 决策依赖或另立后端任务；保留原始 finding 级别与评审意见。
+5. 修订 DEV-TASK-165 候选设计、证据索引和独立复核请求，固定精确 blob/commit。
+
+### Explicitly pending Owner decisions — no unilateral resolution
+
+- **R-02 / OD-01**：REST-first Alpha 等待、完成检测、失败不可见、刷新后未知态等。
+- **R-04 / OD-02**：Bearer 认证、令牌存储/续期、部署拓扑与私有 SDK/CI。
+- **R-05 / OD-03**：DEV-TASK-166 V0.2 是否正式取代 Owner 已确认的 V1 Shell。
+- **R-15 / OD-04**：Goal-chat 写操作审计缺口的产品接受及后端立项方式。
+
+以上四项继续保持 **PENDING**。本 Task 可以记录影响、依赖和选项，不得替 Owner 选择选项、修改已批准基线或把建议写成决定。
+
+## 3. Non-goals
+
+- 不修改 Idevance/frontend、Idevance/ai-pm-frontend、Idevance/ai-pm、Idevance/congition 的源码、依赖、配置、测试、API、schema、protocol、数据库或部署。
+- 不启动业务实现，不创建实现分支/PR，不执行 merge、release 或 deployment。
+- 不替 Owner 裁决 OD-01…OD-04。
+- 不改变 Vue 前端现行生产入口或退役状态。
+- 不把架构修订、独立复核或设计接受解释为实现授权。
+
+## 4. Inputs and constraints
+
+- DEV-TASK-165 / Issue #54。
+- Independent Architecture Review Report V0.1，提交 634eefdb4ff89b846fabbe7e593900b85b33f2f3，Verdict NEEDS REVISION。
+- Owner Decision Record V0.1，提交 0ab2665d7867d8fd6e44779be319d8de1bf229ec；OD-01…OD-04 均 PENDING。
+- DEV-TASK-166 / Issue #55 的 React-native UX 输入；Shell 是否替代旧 V1 基线仍由 OD-03 决定。
+- DEV-TASK-167 / Issue #56 仅作为并行实现兼容性观察，不在本 Task 修改范围。
+- 后端 API、Goal-chat、Envelope、认证和授权事实以重新核验的源码/协议为准；不得虚构端点或 wire semantics。
+- 遵守 dev-ai-om 的 protocol-first、default-deny、server-authority、Human Gate 与任务授权边界。
+
+## 5. Deliverables
+
+1. 修订后的 React Frontend Architecture Design。
+2. 修订后的 AI Interaction Runtime / Goal-chat structured response contract。
+3. Product / Project route and context model + legacy route mapping。
+4. i18n / theme architecture decision。
+5. R-07…R-20 remediation & evidence matrix（含 R-15 后端缺口边界）。
+6. 更新 DEV-TASK-165 Result Archive、source provenance、decision/evidence links。
+7. Independent targeted re-review brief：至少覆盖 R-01、R-03、R-06，并随检 R-07…R-20；R-02/R-04/R-05/R-15 只核查是否被越权裁决。
+8. 将精确候选版本提交独立评审；本 Task 不包含 Owner 最终架构验收。
+
+## 6. Verification baseline
+
+- 先重新固定治理仓库、前后端、DEV-TASK-166 及相关协议/决策的精确 commit/blob；历史 SHA 只作为评审时证据，不自动视为当前 HEAD。
+- 对 R-01：逐项映射实际 Goal-chat payload/schema、后端解析/校验/持久化和 UI 消费；区分 Goal-chat envelope 与通用八类展示 Envelope；未知版本 fail-closed/降级行为明确。
+- 对 R-03：路由矩阵覆盖旧 Vue 路由族、React Product/Project URL、全局层、深链刷新/直达、上下文派生及授权边界；所有路径均有证据或标注未实现。
+- 对 R-06：列出语言资源来源、枚举翻译、locale formatting、HTML lang、语言偏好、硬编码检查、语义 tokens、主题偏好优先级、对比度和测试验收。
+- 对 R-07…R-20：每个 finding 记录原始级别、事实、修订/处置、证据、残余风险、责任方、是否需要 Owner 决策/独立后端 Task。
+- 设计任务不要求运行实现测试；不得把未运行测试描述为通过。必要时执行只读文档/源码一致性检查并记录方法。
+- 独立复核针对固定精确候选版本；任何后续改动必须更新 blob/commit 并重新评审相关范围。
+
+## 7. Acceptance criteria
+
+- [ ] R-01、R-03、R-06 的修订有真实源码/API/已批准决策证据，不引入虚构端点或协议。
+- [ ] R-07…R-20 每项都有明确 disposition、依据、剩余风险和责任边界。
+- [ ] OD-01…OD-04 均保持 PENDING，除非 Owner 在独立记录中另行明确裁决。
+- [ ] 设计候选、评审 brief、Result Archive 与 DEV-TASK-165 状态引用一致，精确 commit/blob 可复核。
+- [ ] 独立评审未完成前不得标记整改完成；不得自动推进实现。
+- [ ] 所有实现仓库保持未修改，Vue 生产入口保持不变。
+
+## 8. Dependencies and risks
+
+- Dependencies: DEV-TASK-165 / Issue #54；DEV-TASK-166 / Issue #55；DEV-TASK-167 / Issue #56（观察性依赖）；Owner Decision Record OD-01…OD-04。
+- Risks: 旧基线漂移；DEV-TASK-166 Shell 状态与 OD-03 冲突；Goal-chat payload 事实被误读；整改中不慎将建议写成 Owner 决策；架构候选与 DEV-TASK-167 App Shell 演进不同步。
+- Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对 OD-01…OD-04 作实质选择时，记录证据并请求 Owner。
+
+## 9. Authorization boundary
+
+- Authorized actions: 对相关仓库和治理材料进行只读审计；在 Idevance/dev-ai-om 内修订 DEV-TASK-165 架构候选、DEV-TASK-169 Task/Result Archive、评审 brief、索引及状态文档。
+- Prohibited actions: 实现仓库源码/配置/API/schema/protocol 写入；实现分支/PR；merge/release/deployment；生产路由更改；替 Owner 裁决 OD-01…OD-04。
+- Authorization source: Owner 2026-12-26 本对话明确回复「授权」，同意启动此前明确列出的独立整改并按 dev-ai-om 流程创建 Task。
+- Stop conditions: 见 §8；范围扩张必须另获 Owner 授权。
+
+## 10. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-26 | 项目控制会话 | 创建 DEV-TASK-169 治理 Issue | [Issue #58](https://github.com/Idevance/dev-ai-om/issues/58) |
+| 2026-12-26 | 项目控制会话 | 建立 Task 契约与 Result Archive 索引 | 本文件；[result/DEV-TASK-169/README.md](../../../result/DEV-TASK-169/README.md) |
+
+## 11. Status log
+
+- 2026-12-26: Created as **In Progress / Authorized** — Owner 明确授权独立设计整改；当前仅完成治理立项，实质整改尚未开始。OD-01…OD-04 保持 PENDING。
+
+## 12. Completion / closure
+
+只有完成 §7 全部验收标准、固定精确候选版本并通过所需独立复核后，才可提交 DEV-TASK-165 的 Owner 架构验收。DEV-TASK-169 完成不自动授权实现、PR 合并或部署。
