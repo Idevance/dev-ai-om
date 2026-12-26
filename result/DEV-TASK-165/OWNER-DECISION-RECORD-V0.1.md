@@ -19,8 +19,8 @@ DEV-TASK-165 仍限定为只读审计、架构设计与治理文档。后续架�
 |---|---|---|---|
 | OD-01 Alpha Goal-chat 等待与失败体验 | R-02 MAJOR | 是否接受当前 REST-first 后端条件下的 Alpha 降级体验，以及是否采用既有消息读端点条件轮询 | **DECIDED — A（2026-12-26）** |
 | OD-02 React/Vue 并行期认证与令牌策略 | R-04 MAJOR | 选择现有 Bearer 会话延续方案，或另行提出安全/后端改造 | **DECIDED — A（2026-12-26）** |
-| OD-03 Shell 决策基线 | R-05 MAJOR | DEV-TASK-166 React-native V0.2 是否正式取代 Owner 已确认的 V1 Shell 基线 | PENDING |
-| OD-04 Goal-chat 审计缺口 | R-15 NOTE | 是否接受当前缺口作为明确限制并另立后端任务，及前端呈现边界 | PENDING |
+| OD-03 Shell 决策基线 | R-05 MAJOR | DEV-TASK-166 React-native V0.2 是否正式取代 Owner 已确认的 V1 Shell 基线 | **DECIDED — A（2026-12-26）** |
+| OD-04 Goal-chat 审计缺口 | R-15 NOTE | 是否接受当前缺口作为明确限制并另立后端任务，及前端呈现边界 | **DECIDED — B（2026-12-26）** |
 
 ---
 
