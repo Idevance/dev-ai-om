@@ -282,3 +282,11 @@
 - Five architecture candidate artifacts delivered under result/DEV-TASK-165.
 - Independent architecture review, UX independent review and Owner acceptance remain pending.
 - DEV-TASK-167 is a separate implementation task. Its Draft PR #7 CI passed, but this does not change the scope or acceptance status of DEV-TASK-165.
+
+## Status log — 2026-12-26 (independent architecture review round)
+
+- Independent architecture review **completed**: verdict **NEEDS REVISION** — 0 BLOCKER / 6 MAJOR (R-01…R-06) / 9 MINOR (R-07…R-14, R-20) / 5 NOTE (R-15…R-19). Report archived: [INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md](../../result/DEV-TASK-165/INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md)（blob `c35c3a9c`，commit `9da9ca7f`）。
+- 评审对象核验：五份候选 blob 在评审时（dev-ai-om main `ec9a90e3`）与归档时（`eeaa45a0`）均与评审 Brief 表格逐项一致，候选文档未被评审或归档改动。
+- Reviewer independence: fresh LLM reviewer context（未参与候选撰写）；两名独立取证员仅编制事实卷宗（E1 后端/协议、E2 产品约束/复用），未读候选；控制会话做完整性抽查（不改 finding）并提出一处安全面，由评审人独立裁定为 R-20（MINOR，八类 Envelope 唯一写回端点未受统一人工决策门保护）。
+- MAJOR 摘要：R-01 Goal-chat 结构化响应契约错配（实际载荷 `metadata.goal_chat_envelope`，候选按旧域八类 `InteractionEnvelope` 设计）；R-02 REST-first 缺显式 Alpha 设计（完成检测/失败不可见/409 一码多义/刷新后在途态）；R-03 路由无 Product 标识与全局层、已批准 DEV-决策-025/026 未反映或标记；R-04 认证/令牌模型自相矛盾（后端 Bearer-only、现有会话 localStorage、候选禁持久化）；R-05 把未验收的 DEV-TASK-166 V0.2 当已接受约束并宣称 Owner 已确认 V1 Shell 基线被取代；R-06 i18n/主题缺失。R-02/R-04/R-05 含需 Owner 裁决事项。
+- 按任务 §9：本轮仅交付修复清单（报告 §16.2），不自行修改候选设计；整改后须由独立评审人复核（R-01/R-02 定向复核 + R-20 随检）。报告 §16.5：暂不提交 Owner 验收，须待 MAJOR 整改与独立复核关闭、且与 DEV-TASK-166 独立 UX 评审完成联合一致性核对后进行。本评审不是 Owner 验收，不构成实现授权。
