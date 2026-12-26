@@ -2,7 +2,7 @@
 
 - Task: DEV-TASK-169
 - Date: 2026-12-26
-- Status: **DESIGN CANDIDATE / targeted remediation of R-01, R-14 and R-20; R-02 remains Owner-pending**
+- Status: **DESIGN CANDIDATE / targeted remediation of R-01, R-14 and R-20; OD-01 decided A by Owner on 2026-12-26**
 - Backend baseline: `Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7`
 - Goal-chat parser: `orchestration.rs@7d92b21de74d0e27d759d36ab651e01a44b93f5b`
 - Related: [Goal-chat Structured Response Contract V0.2](GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md); [Owner Decision Record](../DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md)
@@ -73,7 +73,7 @@ See the dedicated [Goal-chat Structured Response Contract V0.2](GOAL-CHAT-STRUCT
 - Legacy eight-kind Envelope interaction writeback is not a Human Gate action. Its record does not apply a business effect (`recorded ≠ business effect`); do not render its status as formal approval.
 - Goal-chat audit rows are absent in the current backend path; do not claim actions are audited. R-15 remains pending OD-04.
 
-## 7. Alpha runtime limitations — explicitly pending OD-01 (R-02)
+## 7. Alpha runtime limitations — Owner decision OD-01 = A (R-02)
 
 The independent review identified unresolved Alpha behavior:
 - whether to poll the existing Subject message read endpoint for a subsequent `team_reply`;
@@ -84,7 +84,7 @@ The independent review identified unresolved Alpha behavior:
 
 The existing Vue UI polls the message read endpoint every 2500ms while a submission is waiting and treats a server-returned `team_reply` with a sequence after the submitted user message as completion evidence. This is a verified existing implementation pattern, not a React decision.
 
-**OD-01 remains PENDING.** This design records the evidence and alternatives but does not choose polling vs manual refresh or accept the degraded failure experience on the Owner's behalf. Do not implement a polling cadence, claim Alpha availability, or declare the REST-first experience accepted until OD-01 is recorded.
+**Owner decision recorded: A — accept REST-first Alpha degradation and use conditional polling of the existing message read endpoint.** The accepted behavior is: 2500ms initial polling interval; pause while the page is hidden; back off on polling failures; treat a subsequent server-returned `team_reply` as completion evidence; use a neutral unknown/waiting state when failure or refresh leaves the outcome unknown; disable another send while the same Subject has an in-flight submission; verify the execution worker is enabled before Connected Alpha is opened. Do not infer success or failure, and do not invent an execution-status API. This decision is recorded in [Owner Decision Record](../DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md); it is not implementation, deployment or release authorization.
 
 ## 8. Required backend/API follow-ups
 
@@ -103,7 +103,7 @@ The existing Vue UI polls the message read endpoint every 2500ms while a submiss
 - [ ] Subject switch is atomic; late replies remain scoped to their originating Subject.
 - [ ] `client_submission_id` is the only client idempotency identifier.
 - [ ] Human Gate claims are limited to verified gated endpoints.
-- [ ] R-02/OD-01 remains pending and is not silently decided.
+- [x] R-02/OD-01 follows the Owner's recorded A decision; runtime behavior remains subject to design review and separate implementation authorization.
 - [ ] R-15/OD-04 remains pending and no audit guarantee is fabricated.
 
 Independent review: pending.
