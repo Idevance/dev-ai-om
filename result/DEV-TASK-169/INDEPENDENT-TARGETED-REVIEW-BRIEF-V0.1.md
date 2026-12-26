@@ -85,20 +85,21 @@ Reviewer must not recommend treating coordinator assumptions as Owner decisions.
 This brief is not Owner acceptance and does not authorize code changes, merge or deployment.
 
 
-## 6. Exact review target pin (2026-12-26)
+## 6. Exact review target pin (2026-12-26; updated after OD-01 decision)
 
-Review target: update after this handoff commit; the exact final target commit and blob SHAs are recorded in the Result Archive.
+Review target: `Idevance/dev-ai-om/main@ac0adec249289f54727c77850cb013dcdda16f45`.
 
 | Target artifact | Exact blob SHA |
 |---|---|
-| Architecture V0.2 | `41b12846e977e3d160b5e81d7a7c99adfb6e33d7` |
-| Runtime V0.2 | `83e6f69a8be7e15d71ad567292d1eb7b1a2752ae` |
+| Architecture V0.2 (OD-01 aligned) | `01f204ddbc2a5f9b4cd7efaf22f71c89877d5f60` |
+| Runtime V0.2 (OD-01 aligned) | `d0cbc7f7f0f4ec77ac06ced6a2e59c60ad0fdefb` |
 | Goal-chat Contract V0.2 | `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09` |
 | Routing V0.2 | `53848156b57280aa60e0a8eee743416fd68f91c7` |
 | i18n / Theme V0.1 | `41be9bd788028c24d8b11aee5ff9b482827f092f` |
 | R-07…R-20 Matrix V0.1 | `496e9edec8e6e9253eab3a10c2b75aded5ad3ed4` |
 | Source Baseline V0.1 | `7fc4a263812ce292f26a8f88c3f86c2b12218561` |
+| Owner Decision Record V0.1 (OD-01=A) | `5078077836b3655d9a9cdc2aab0a620655824ee4` |
 
-Pinned source refs at handoff: ai-pm master `a226774d64a5c0af5de09beeec98c89343aa85c7`; ai-pm-frontend main `0d314bfbf97491f30b6f740fa915785c638d4109`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`. The source snapshot used for the detailed audit is documented in the Source Baseline artifact; reviewer must independently re-open each source and report any drift.
+Pinned source refs at handoff: ai-pm master `a226774d64a5c0af5de09beeec98c89343aa85c7`; ai-pm-frontend main `0d314bfbf97491f30b6f740fa915785c638d4109`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`. The reviewer must independently reopen each source and report any drift.
 
-The review brief itself is a governance instruction artifact and may be updated independently of the pinned design candidate commit. Review the design artifacts at the exact target commit above.
+The review brief itself is a governance instruction artifact and may be updated independently of the pinned design candidate commit. Review the design artifacts and Owner Decision Record at the exact target commit above.
