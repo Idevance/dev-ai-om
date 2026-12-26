@@ -127,14 +127,14 @@ Product 是默认上下文。用户可以在有权限的 Product 之间切换；
 
 - 对话是主要交互方式；自然语言优先，不要求用户选择 Agent、填写复杂表单或预先定义完整 Goal。
 - 用户只看到统一团队回复。角色分歧、专业依据和不确定性由团队回复组织呈现；不让用户管理多个 Agent。
-- Subject 是讨论分支/上下文边界；用户通过自然语言表达切换或派生意图，必要时提供明确的 Subject 切换控件，但不把内部 ID 暴露给用户。
-- Subject fork 的历史可见边界必须准确；不能把 fork 后的消息混入源 Subject。
+- Subject 是讨论分支/上下文边界；用户通过自然语言表达切换或派生意图，必要时提供轻量树形 Subject 导航，不把内部 ID 暴露给用户。ParentSubject 表达待解决的问题/决策主题；ChildSubject 表达一种独立解决手段或候选方案方向，不是子任务。
+- Subject fork 的历史可见边界必须准确；不能把 fork 后的消息混入源 Subject。创建新 Subject 必须经用户确认；创建成功后询问是否立即切换，不得自动切换。多个 Subject 共用 MainConversation，不建立独立 Conversation 或 Branch 实体。
 - Goal 由 LLM 整理为候选，用户明确确认后才成为 Confirmed。
 - Discussion Output 只在用户明确保留后持久化；它不是每条消息副本，也不是正式 CUT、Task 或已批准决策。
-- 已保留 Output 以轻量 Workspace/折叠区域呈现，不另造独立知识库导航；跨 Subject / Goal-chat 的发现、读取和引用遵守现有可见性规则。
+- Subject 确认后，Goal-chat 内部采用已接受 HCI-01 交互规范的 Conversation + Subject Workspace 双区域：Conversation 是主要交互区；Workspace 是辅助信息区，含 Overview、Domain Context、Outputs 三个 Tab，并与当前 Subject 同步。初始空讨论阶段只显示 Conversation；不把 Workspace 固定扩展成全应用常驻侧栏。\n- 已保留 Output 在当前 Subject Workspace 的 Outputs Tab 中呈现，不另造独立知识库导航；跨 Subject / Goal-chat 的发现、读取和引用遵守现有可见性规则。
 - Goal-chat Completed 后才进入候选材料 handoff；Cancelled 不触发正式交接；选择 Output 不等于确认 CUT。
 
-### 5.2 结构化响应
+#### 5.1.1 Subject Workspace 与 Goal Header\n\n- Goal-chat 初始状态只显示 Conversation，不要求用户填写 Goal / Subject / Project 表单。\n- 第一个 Subject 经用户确认后，显示简洁 Goal Header 和 Subject Workspace。点击 Goal Header 返回 Root Subject 的 Goal 主讨论上下文。\n- Subject Workspace 包含 Overview（工作认知摘要）、Domain Context（正式领域对象引用）和 Outputs（当前 Subject 可用的已保留成果）。\n- 切换 Subject 时，Conversation 历史、输入上下文和 Workspace 三者同步切换；查看 Output / Domain Object 详情不改变当前 Subject。\n- Workspace 只显示当前 Subject 自身形成的 Outputs，以及通过授权流程明确提供给当前 Subject 的 Outputs；不得因为同属一个 Goal-chat 自动共享。\n\n### 5.2 结构化响应
 
 八类 Response Envelope 在同一对话时间线中呈现为语义明确的响应块，而不是八种互不相干的页面：
 - informational：团队说明；
@@ -205,11 +205,11 @@ Resources 初期保持只读。禁止在此区域提供知识提案、红线确�
 ### A. 从目标讨论到可追溯执行
 1. 用户在 Product Overview 进入 Goal-chat，自然语言开始讨论。
 2. 团队澄清问题、整理 Goal 候选；用户决定是否确认。
-3. 团队提出 Recommendation / Proposal / Artifact 等；用户明确选择需要保留的 Discussion Output。
-4. 用户确认 Goal-chat 完成后，按规则选择候选材料交接。
-5. AI-PM 建立正式 CUT 草案；用户在权威 CUT 工作流中逐项审查。
-6. 后续 Task / Run 出现后，用户从来源链接进入 Execution 查看事实和证据。
-7. 返回 Goal-chat 时保留原 Subject 与 Output 来源，不把 CUT/Task 状态镜像成聊天状态。
+4. 团队提出 Recommendation / Proposal / Artifact 等；用户明确选择需要保留的 Discussion Output。
+5. 用户确认 Goal-chat 完成后，按规则选择候选材料交接。
+6. AI-PM 建立正式 CUT 草案；用户在权威 CUT 工作流中逐项审查。
+7. 后续 Task / Run 出现后，用户从来源链接进入 Execution 查看事实和证据。
+8. 返回 Goal-chat 时保留原 Subject 与 Output 来源，不把 CUT/Task 状态镜像成聊天状态。
 
 ### B. Harness 中断 → 人类响应
 1. 用户从 Overview 或 Inbox 看到需要自己处理的事项。
