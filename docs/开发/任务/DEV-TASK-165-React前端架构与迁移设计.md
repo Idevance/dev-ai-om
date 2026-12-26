@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-165`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION**
-- Status: **Ready**
+- Status: **In Progress**
 - Authorization: **Authorized — Owner 2026-12-26「好的，我授权你执行」；仅限只读审计、架构设计、任务/治理文档与结果归档**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Frontend Owner；协调角色：项目控制会话
@@ -11,11 +11,11 @@
 - Result Directory: `result/DEV-TASK-165/`
 - Related: DEV-TASK-139 / DEV-决策-020（Product-centric IA）；DEV-TASK-141 / DEV-决策-023（Product-wide Human Attention）；DEV-TASK-142（旧 Vue 前端 IA 阶段 1/2）；HCI-01 Goal-chat 1.0 Alpha；ADR-FE-001 / FSR V0.1（旧 Vue 前端局部架构）
 - Source baseline:
-  - `Idevance/dev-ai-om/main@0fdc63939f8dd8f1b9e8de733515eb6d6f1f8224（审计启动基线；候选文件已在后续提交）`（2026-12-26）
+  - `Idevance/dev-ai-om/main@0fdc63939f8dd8f1b9e8de733515eb6d6f1f8224`（审计启动基线；候选文件在后续提交创建，2026-12-26）
   - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`（2026-12-26）
   - `Idevance/ai-pm/master@0c4157dfd75345ffd0945e98ca2953529497b68d`（2026-12-26）
   - `Idevance/pc-platform/main@5c623372496fa97e7eebe88aea4297ef202d4ab3`（共享能力目录，2026-12-26）
-  - `Idevance/frontend/main@1943af3de255cc8d052484d6cfa2ec4a38880a7e：README-only；Draft PR #7 HEAD 4182394dd457aabf7ac0ce89745a38639c5024da（DEV-TASK-167，不属于本 Task）
+  - `Idevance/frontend/main@1943af3de255cc8d052484d6cfa2ec4a38880a7e`（README-only）；DEV-TASK-167 Draft PR #7 HEAD `4182394dd457aabf7ac0ce89745a38639c5024da`（不属于本 Task）
 
 ## 1. Objective
 
@@ -274,3 +274,11 @@
 - Delivered migration plan: [INCREMENTAL-MIGRATION-PLAN-V0.1.md](../../../result/DEV-TASK-165/INCREMENTAL-MIGRATION-PLAN-V0.1.md).
 - Candidate status only: independent architecture review and Owner acceptance are not complete. DEV-TASK-166 independent UX review remains a separate gate.
 - No source implementation, dependencies, backend API, protocol, deployment, merge or production route was changed by DEV-TASK-165.
+
+
+## Status log — 2026-12-26
+
+- Ready → In Progress: source audit and architecture design started under the existing design-only authorization.
+- Five architecture candidate artifacts delivered under result/DEV-TASK-165.
+- Independent architecture review, UX independent review and Owner acceptance remain pending.
+- DEV-TASK-167 is a separate implementation task. Its Draft PR #7 CI passed, but this does not change the scope or acceptance status of DEV-TASK-165.
