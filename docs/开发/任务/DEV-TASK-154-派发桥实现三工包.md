@@ -67,3 +67,18 @@
 - 合并：window main `644c454..82b764e` fast-forward 已推送（SSH）。
 - 本机部署：`C:\idevance\window-runner` 更新至 `82b764e` Release 构建（备份 `bak-20261226-bpf`；BUILD-INFO 登记）——**断点 A（644c454）+ 断点 F（82b764e）同装**；进程重启后心跳实证 `healthy / accepting_work=t / 新 boot_id`。
 - 复走前置链仅剩：Owner 侧新演练 task 创建并置 ready。
+
+## 首链演练终局（2026-12-26 14:14–14:32 CST，attempt 5 = run `ea9e2fa1`）——技术链全贯通
+
+**修复链闭环**：断点 PATH/shim（新定案：`C:\opencode-cli` 前缀仅存在于断点 C 当时启动会话，未持久化——attempt 3/4 执行的是 nvm shim `AppData\...\nvm\.nodejs\opencode.exe`，40ms exit 1 零输出零日志；wrapper 探针实证 CreateProcess 未触碰 `C:\opencode-cli\opencode.exe`）→ 用户注册表 PATH 本已正确（开机自启实例不受影响）→ runner 以显式 PATH 前缀重启 → attempt 5 真 harness `cli starting` → **存活 17.5 分钟 → exit 0**。
+
+**贯通事实链（逐环实证）**：
+1. dispatcher 自动拾取直插 run → SEM 提交受理（request `8b0aae6e`）→ execution `accepted` → 分配绑定 → delivery `delivered+receipt_accepted`
+2. bootstrap：redeem ✓ → MCP 配置重写（**Bearer 形态，断点 F 修复首战生效**）→ launch ✓
+3. **`mcp connected server=idevance tools=27`**（Bearer 鉴权过 iam，27 工具清单）
+4. **`pm_resolve_execution` 首战**：`ea9e2fa1` → `{attempt:5, project_id:9388dfaa(Idevance-Platform), task_id:23d07a2e, task:{title,description}}`（控制会话同凭据端到端验证；description 即真实工作指令：创建 `e2e-first-chain.txt` = "E2E first chain OK 2026-12-26" + 经 MCP 报告——**非占位文本**）
+5. 模型执行：探索期撞命令面 403（`IAM_PERM_3001 PM_MCP_COMMAND required` ×3，权限边界诚实拒绝）→ 跳出循环 → **marker 双位置逐字创建** ✓ → exit 0 干净收尾
+
+**剩余缺口（转 [DEV-TASK-161](DEV-TASK-161-harness闭环纪律强化.md)）**：模型未走通 claim→submit 报告链（run 留 queued 无租约、无 submit 事件）——bootstrap 模板 MCP 序列泛化 + flash free 模型闭环纪律弱，非链路断点；`pm_claim_task` 对通道②设备凭据的授权适用性因模型未调用仍未实测。
+
+**收尾运维**：attempt 3/4/5 三次手工腾坑（置 failed → worker release → `bound_release_accepted` → delivery retracted）——断点 E（sync NoOp 死锁致 run 卡 queued、坑占、无自愈）在本轮三度实证，修复立项待 Owner 授权。
