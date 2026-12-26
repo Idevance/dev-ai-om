@@ -27,7 +27,7 @@ The architecture has five properties:
 |---|---|---|
 | Idevance/dev-ai-om | main@0fdc63939f8dd8f1b9e8de733515eb6d6f1f8224 | Governance, approved decisions, interaction candidate and protocol index |
 | Idevance/frontend | main@1943af3de255cc8d052484d6cfa2ec4a38880a7e | Main still contains README only |
-| Idevance/frontend implementation candidate | Draft PR #6, head ef027ebb90ea18d0abd16c6e31f4c4654231cfc4 | Phase-1 App Shell candidate only; not merged |
+| Idevance/frontend implementation candidate | Draft PR #7, head 4182394dd457aabf7ac0ce89745a38639c5024da | Phase-1 App Shell candidate only; not merged; CI runs 51928096855 and 51928100367 passed |
 | Idevance/ai-pm-frontend | main@0d314bfbf97491f30b6f740fa915785c638d4109 | Existing Vue implementation and FSR evidence |
 | Idevance/ai-pm | master@0c4157dfd75345ffd0945e98ca2953529497b68d | API, authorization and Envelope implementation authority |
 | Idevance/congition | main@f8b748b2f7d07122db90796da9021b016a9e2cf8 | Cognition rewrite context; not a current browser API |
