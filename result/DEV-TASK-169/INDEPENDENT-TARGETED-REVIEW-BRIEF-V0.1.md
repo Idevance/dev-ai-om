@@ -64,13 +64,13 @@ Review each disposition, evidence, residual risk and ownership in the matrix. Sp
 
 ## 4. Owner decision firewall
 
-The following must remain **PENDING** unless a separate explicit Owner decision is found:
-- OD-01 / R-02
-- OD-02 / R-04
-- OD-03 / R-05
-- OD-04 / R-15
+Owner decision state at review handoff (verify against the current Owner Decision Record):
+- **OD-01 / R-02: DECIDED — A (2026-12-26).** Owner accepted REST-first Alpha degradation and conditional polling of the existing message read endpoint. Verify the exact operational constraints in the Owner Decision Record; do not reinterpret this as implementation or release authorization.
+- **OD-02 / R-04: PENDING.**
+- **OD-03 / R-05: PENDING.**
+- **OD-04 / R-15: PENDING.**
 
-Reviewer must not recommend treating coordinator assumptions as Owner decisions. It is acceptable to report that these findings remain open or partially remediated due to pending decisions. Do not upgrade or downgrade original severity labels.
+Reviewer must not recommend treating coordinator assumptions as Owner decisions. Do not upgrade or downgrade original finding severity labels. Confirm that the architecture/runtime artifacts accurately reflect OD-01=A while the other three decisions remain pending.
 
 ## 5. Review method and output
 
@@ -87,7 +87,7 @@ This brief is not Owner acceptance and does not authorize code changes, merge or
 
 ## 6. Exact review target pin (2026-12-26)
 
-Review target: `Idevance/dev-ai-om/main@ad25e501e3e1f44c4c2b486c92f357fb468abe90`.
+Review target: update after this handoff commit; the exact final target commit and blob SHAs are recorded in the Result Archive.
 
 | Target artifact | Exact blob SHA |
 |---|---|
