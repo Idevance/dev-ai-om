@@ -150,3 +150,6 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 - 已交付 [核心页面线框 V0.1](../../设计/React前端核心页面线框-V0.1.md)，覆盖 Product Overview、Goal-chat、Harness Inbox、Execution、Resources 及关键旅程。
 - 已修订交互候选中遗留的 120 秒默认 deadline、未经证实 streaming、Artifact 类型遗漏等不一致。
 - 当前仍是设计候选；待 DEV-TASK-165 架构对齐、Product Overview 字段核验、现行 Design System 核验和独立 UX 评审；不含实现授权。
+
+
+- 2026-12-26: **Resources audit correction recorded.** The first follow-up initially over-read the new cognition repository README/manifests as proof of absent user-facing resources. A subsequent direct inspection of the current AI-PM source corrected that inference: Project Knowledge (documents/search/body/references/index-state), Project Cognition (overview/knowledge GET), and Project Goal GET are present. The canonical Resources UI is documented in [Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md); the capability map records exact routes and source blobs. The new KB/PC/ProjC clean rewrite remains a separate architecture track and must not be conflated with current AI-PM Resources.
