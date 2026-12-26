@@ -38,6 +38,6 @@ Product Overview 是默认入口；Project 是筛选、分组和下钻维度。�
 | Work | Status | Scope |
 |---|---|---|
 | DEV-TASK-165 | Ready / Authorized | React 技术架构、Interaction Runtime、生态选型与 Vue 渐进迁移设计；不含实现 |
-| DEV-TASK-166 | Ready / Authorized | 产品交互流程、页面结构、状态与低保真交互规格；不含实现 |
+| DEV-TASK-166 | In Progress / Authorized | React 原生交互模型 V0.2、页面线框 V0.2、状态矩阵 V0.1 已交付；架构联合核对与独立 UX 评审待完成；不含实现 |
 
 交互设计可以与技术架构设计并行，但需把技术相关假设显式标注，并在架构决策确定后做一致性核对。任何代码、依赖、配置、API、协议或部署变更都需要单独实现任务和明确授权。
