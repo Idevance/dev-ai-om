@@ -1,24 +1,30 @@
 # React 前端交互状态矩阵 V0.1
 
-- 日期：2026-12-26
+- 日期：2026-12-26（2026-12-27 同步 Owner AI Chat Scope 澄清）
 - 状态：**DESIGN CANDIDATE / 待独立 UX 评审**
 - 任务：DEV-TASK-166
+- Owner 澄清来源：[Issue #55 评论（2026-12-27 AI Chat Scope）](https://github.com/Idevance/dev-ai-om/issues/55#issuecomment-8106362634)
 - 设计基线：[React 前端原生交互模型 V0.2](../../docs/设计/React前端原生交互模型与体验方向-V0.2.md)
 - 页面线框：[核心页面线框与交互说明 V0.2](../../docs/设计/React前端核心页面线框与交互说明-V0.2.md)
 
 本矩阵约束 UI 表达，不取代服务端 API、状态机、授权或业务规则。若服务端契约未提供某种操作/状态，UI 不得自行补造。
 
-## 0. Shell 与 Goal-chat OwnerScope
+## 0. Shell、AI Chat Scope 与 Goal-chat
+
+AI Chat 是 V1 Shell 持久独立入口，不是 Goal-chat Discussion。每个 AI Chat 会话的 Scope 为 Product 或独立 Project，互斥且创建后永久不可变；历史会话永久保留原始 Scope。Goal-chat 既有交互规则（Subject Workspace、Domain Context / 正式领域对象、Output、讨论记录）不变。
 
 | 场景 | 前置/触发 | 允许 UI 状态 | 成功后 | 失败/边界 |
 |---|---|---|---|---|
-| Project Chat 未选择 Project | 用户打开 Global AI / 持久 Chat 区域 | Project selector / Initial | 用户显式选择 Project 后读取或创建 Project-owned Goal-chat | 不自动选第一个 Project；不创建无 OwnerScope 会话 |
-| Project Chat 读取 | 已选择 Project | Loading / Empty / Unavailable / Forbidden | 只显示该 Project scope 的 Goal-chat | 不混入 Product-owned 会话或其他 Project 历史 |
-| Project 切换 | 用户显式选择另一个 Project | Switching / Loading | 恢复目标 Project 自己的会话与 Context | 不迁移、复制或混合来源 Project 的状态 |
-| Product Goal-chat 读取 | 当前 Product URL 已解析 | Loading / Empty / Unavailable / Forbidden | Main Area 显示该 Product scope 的 Goal-chat | 不放入 Project Chat 区域；不推断关联 Project |
-| Product / Project 同时存在 | 用户处于 Product 页面且 Project Chat 已选择 Project | 两个区域分别显示各自 scope 标签 | Product Goal-chat 与 Project Chat 独立工作 | 不共享 Subject、消息、Execution、Outputs、Context 或 History |
-| OwnerScope 不可访问 | 服务端返回 403/404 或资源不可见 | Forbidden / Not found（按契约） | 无 | 不用 URL、缓存标签或 Product-Project 关系推断授权 |
-| Focus Mode / 响应式折叠 | 用户进入 Focus Mode 或窄屏布局 | Expanded / Collapsed / Drawer | 恢复后回到原区域与 OwnerScope | 不丢失 Project、Conversation、Context 或草稿；不把两种会话合并 |
+| AI Chat 未选择 Scope | 用户打开 AI Chat 区域或新建会话 | Scope selector / Initial | 用户显式选择 Product 或符合条件的独立 Project 后创建会话 | 不自动选择；不创建无 Scope 会话；选择器不得列出有 Product 关联的 Project |
+| AI Chat 读取（已选 Scope） | 已选定 Scope | Loading / Empty / Unavailable / Forbidden | 只显示该 Scope 的会话列表与消息 | 不混入其他 Scope 会话或其他入口（Goal-chat）会话 |
+| AI Chat Scope 切换 | 用户显式切换当前 Scope 选择 | Switching / Loading | 只改变新建会话或历史恢复的目标 | 不重新指派、迁移或合并既有会话；历史会话永久保留原始 Scope |
+| AI Chat 历史恢复 | 用户从历史打开既有会话 | Loading / Restored | 会话以创建时的原始 Scope 与上下文恢复，并可见标识原始 Scope | 不以当前选择覆盖原始 Scope；不可访问时 Forbidden / Not found（按契约） |
+| Product-bound AI Chat 讨论下属 Project | 会话 Scope = Product | 会话正常工作，可引用/讨论该 Product 下属 Project | 引用与结果归属原 Product Scope | 不因讨论下属 Project 改变会话 Scope；不把会话呈现为该 Project 的会话 |
+| AI Chat 未连接 / 不可用 | AI Chat 后端能力未接通或服务不可用 | Not connected / Unavailable / Degraded | 说明状态依据并提供重试 | 不伪造已发送/回复/流式状态；状态未知标 Unknown |
+| Goal-chat 读取 | 当前 Product URL 已解析 | Loading / Empty / Unavailable / Forbidden | Main Area 显示该 Product scope 的 Goal-chat（HCI-01 规则不变） | Goal-chat 不进入 AI Chat 区域；不推断关联 Project |
+| Goal-chat 与 AI Chat 同时可见 | 用户处于 Goal-chat 且 AI Chat 已选 Scope | 两个入口分别显示各自 Scope / 身份标识 | Goal-chat 与 AI Chat 独立工作 | 不共享会话、Subject、消息、Execution、Outputs、Context 或 History |
+| Scope / OwnerScope 不可访问 | 服务端返回 403/404 或资源不可见 | Forbidden / Not found（按契约） | 无 | 不用 URL、缓存标签或 Product-Project 关系推断授权 |
+| Focus Mode / 响应式折叠 | 用户进入 Focus Mode 或窄屏布局 | Expanded / Collapsed / Drawer | 恢复后回到原区域与原始 Scope | 不丢失 Scope 选择、Conversation、Context 或草稿；不把不同 Scope / 入口会话合并 |
 
 ## 1. 全局数据状态
 
@@ -28,7 +34,7 @@
 | Loading | 请求中 | Skeleton / progress | 可安全取消的本地导航 | 显示 Empty |
 | Empty | 成功且无记录 | 明确空状态 | 创建/开始真实支持的流程 | 显示服务故障 |
 | Unavailable | 服务端明确不可用 | 能力不可用说明 | 重试/离开 | 显示为空 |
-| Not connected | 产品目标存在但 provider 未接通 | 未连接 | 查看说明 | 伪造 provider 数据 |
+| Not connected | 产品目标存在但 provider 未接通（含 AI Chat 能力未接通） | 未连接 | 查看说明 | 伪造 provider 数据 |
 | Mapping pending | 资源目标与实现映射未确认 | 映射待确认 | 查看可用当前实现 | 把实现能力重命名成正式 provider |
 | Degraded | 部分数据/能力可用 | 说明可用部分和缺口 | 使用可用部分 | 隐藏缺失部分 |
 | Stale | 缓存/快照可能过期 | 标明更新时间/可能过期 | 刷新 | 声称实时 |
