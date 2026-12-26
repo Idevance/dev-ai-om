@@ -147,4 +147,4 @@ PR #7 currently contains hardcoded English navigation labels and `lang="en"`. Th
 - Package versions and license/maintenance posture must be rechecked at implementation dispatch.
 - No account preference API, locale persistence API or theme synchronization endpoint is assumed.
 - The exact visual token values, including whether dark or light is the first-run default, remain subject to DEV-TASK-166 independent UX review and Owner acceptance where it changes the approved visual baseline.
-- No change is made to the Owner-confirmed V1 Shell or the pending OD-03 conflict.
+- OD-03=A retains the Owner-confirmed V1 Shell, including persistent Project-bound AI Chat; DEV-TASK-166 V0.2 must be revised and independently UX-reviewed. This document does not alter that Shell baseline.

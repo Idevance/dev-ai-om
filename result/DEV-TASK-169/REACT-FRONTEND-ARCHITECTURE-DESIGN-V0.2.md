@@ -83,6 +83,21 @@ The Goal-chat runtime consumes `message.metadata.goal_chat_envelope`, not the le
 
 OD-01 was decided by the Owner on 2026-12-26: **Option A — accept the REST-first Alpha degradation and use conditional polling of the existing message read endpoint**. The accepted constraints are recorded in the Owner Decision Record; this is a product decision, not implementation or release authorization.
 
+## 5.1 CR-03 — OD-02 security/session design boundary
+
+OD-02=A selects compatibility with the existing Bearer access/refresh token and IAM refresh flow as a **design direction only**. It does not approve localStorage or any other browser credential store. The detailed threat model and session design are explicitly deferred to a separately authorized security/integration task; DEV-TASK-169 does not create that task or implement authentication.
+
+Until that task passes independent security review, Connected Alpha remains blocked. Its minimum evidence package must include:
+
+1. **Threat model and XSS controls:** documented trust boundaries and attack scenarios; safe Markdown/HTML rendering policy; dependency and script-loading review; CSP strategy and report evidence; proof that tokens are not exposed to telemetry, logs, URLs, source maps or diagnostics.
+2. **Access/refresh lifecycle:** verified IAM request/response contract, expiry and refresh behavior, rotation/reuse behavior if applicable, concurrent refresh coordination, 401/retry rules, refresh failure and re-authentication behavior. No undocumented token semantics may be assumed.
+3. **Logout and tenant switch:** deterministic clearing of in-memory credentials, persisted session material if any, query caches, pending requests and cross-tab state; tests showing no previous-tenant data remains visible or can be replayed.
+4. **Cross-app origin/deployment topology:** exact production-like origin/path diagram for React and Vue, cookie/storage boundaries, deep-link handoff behavior and re-authentication behavior. Same-origin paths must not be treated as an automatic security boundary; different origins must not be assumed to share localStorage.
+5. **Private SDK and CI access:** reproducible registry authentication for local development and CI, least-privilege secret handling, lockfile/install proof, and evidence that registry credentials never enter build artifacts or logs.
+6. **Verification:** automated browser/integration tests for expiry, refresh races, logout, tenant switching, cross-app handoff and XSS-sensitive rendering; a reviewed security checklist and explicit Connected-use sign-off.
+
+Until all evidence is accepted, the architecture may describe only the compatibility target; Connected authentication, cross-app continuity and protected Connected Alpha use are **NOT VERIFIED / BLOCKED**. Do not state that localStorage is approved or that same-origin deployment has been selected.
+
 ## 6. Client/server state ownership
 
 - Server state: TanStack Query cache, keyed by tenant + resource identity + Product/Project/GoalChat/Subject scope as applicable.
@@ -162,7 +177,7 @@ Standalone mode emits no remote telemetry. Protected source maps are tied to rel
 | OD-03 | R-05 | **DECIDED — A (2026-12-26)** | V1 Shell retained, including persistent Project-bound AI Chat; V0.2 candidate must be revised; full Vue-to-React migration direction unchanged |
 | OD-04 | R-15 | **DECIDED — B (2026-12-26)** | Backend audit model plus queryable/verifiable evidence is a Connected Alpha prerequisite for protected Goal-chat writes; separate backend task required |
 
-OD-01…OD-04 are resolved only by the separate Owner Decision Record. This design reflects all four decisions but does not grant implementation authority. OD-02 security verification and OD-04 backend audit capability remain release/Connected Alpha gates.
+OD-01…OD-04 are resolved only by the separate Owner Decision Record. This design reflects all four decisions but does not grant implementation authority. OD-02 detailed security/session verification and OD-04 backend audit capability remain Connected Alpha gates; both require separate authorized work and independent evidence.
 
 ## 14. Acceptance checklist
 
@@ -172,6 +187,8 @@ OD-01…OD-04 are resolved only by the separate Owner Decision Record. This desi
 - [ ] R-07…R-20 dispositions and residual risks reviewed.
 - [x] OD-01=A, OD-02=A, OD-03=A and OD-04=B recorded in the Owner Decision Record and reflected here.
 - [ ] DEV-TASK-166 UX independent review completed and V1 Shell constraint reflected in the revised candidate.
+- [ ] OD-02 security/session evidence package completed and independently accepted by the separately authorized security/integration task.
+- [ ] OD-04 backend audit inventory, model and query evidence completed and independently accepted before any relevant protected write is enabled.
 - [ ] Exact source baselines re-pinned before acceptance.
 - [ ] No implementation, PR merge, deployment or Vue retirement is inferred. OD-04 audit prerequisite and OD-02 security gates remain unmet until independently evidenced.
 

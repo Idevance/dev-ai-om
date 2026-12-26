@@ -66,12 +66,12 @@ See the dedicated [Goal-chat Structured Response Contract V0.2](GOAL-CHAT-STRUCT
 ## 6. Human Gate and action safety
 
 - Goal creation and Goal confirmation are separate explicit user actions.
-- Subject suggestion is not Subject creation; user confirmation is required, and switching is a separate user choice.
+- Subject suggestion is not Subject creation. `action=fork` is actionable only when the server-returned visible message sequence resolves to a real `fork_message_id` in the selected parent Subject lineage and the user explicitly confirms; `action=create` is unsupported by the current API for an existing Goal-chat and must render as non-actionable clarification. Never map create to fork or synthesize lineage. A successful fork is followed by a separate user-controlled switch.
 - Output draft is not persisted Output; retention requires explicit user intent and server confirmation.
 - Tool-call-like text or structured metadata never authorizes tool execution.
 - Human Gate guarantees apply only to backend endpoints that actually call the unified human-decision channel gate and to Goal-chat endpoints with their verified active-human/OwnerScope checks. Do not generalize this to all write endpoints.
 - Legacy eight-kind Envelope interaction writeback is not a Human Gate action. Its record does not apply a business effect (`recorded ≠ business effect`); do not render its status as formal approval.
-- Goal-chat audit rows are absent in the current backend path; do not claim actions are audited. OD-04=B makes backend audit capability and queryable, verifiable evidence a prerequisite before the relevant protected writes are opened in Connected Alpha. A separate backend task is required; no implementation is authorized by this decision.
+- Goal-chat audit rows are absent in the current backend path; do not claim actions are audited. OD-04=B makes backend audit capability and queryable, verifiable evidence a prerequisite before relevant protected writes are opened in Connected Alpha. The separate backend audit task must classify the full source-derived mutation inventory in the Goal-chat contract, resolve Product-scoped ownership, and independently validate the audit model/query evidence before any relevant protected write is enabled. No backend task is created or implementation authorized here.
 
 ## 7. Alpha runtime limitations — Owner decision OD-01 = A (R-02)
 

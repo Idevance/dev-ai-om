@@ -92,7 +92,7 @@ The current Goal-chat router exposes these relevant routes:
 | Create Goal from a suggestion | `POST /v1/pm/goal-chats/{goal_chat_id}/goals` | Show draft; only explicit user action creates it |
 | Confirm Goal | `POST /v1/pm/goal-chats/{goal_chat_id}/goals/{goal_id}/confirm` | Separate explicit confirmation; ordinary chat acknowledgement is not confirmation |
 | Edit Goal | `PUT /v1/pm/goal-chats/{goal_chat_id}/goals/{goal_id}` | Edit is a domain write; server returns updated revision/status |
-| Create/fork Subject | `POST /v1/pm/goal-chats/{goal_chat_id}/subjects` | The current route is `fork_subject`; use its actual request semantics. No separate generic Subject-create route was found |
+| Fork Subject | `POST /v1/pm/goal-chats/{goal_chat_id}/subjects` | This route invokes `fork_subject` only; request requires `parent_subject_id` and `fork_message_id`. It is not a generic create route. |
 | Select Subject | `POST /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/select` | Only after user chooses to switch; creation must not auto-switch |
 | Create Output | `POST /v1/pm/goal-chats/{goal_chat_id}/outputs` | Draft suggestion alone does not persist an Output |
 | Retain Output | `POST /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}/retain` | Explicit retention action; retained status only after server confirmation |
@@ -102,11 +102,34 @@ The current Goal-chat router exposes these relevant routes:
 ### Important backend behavior
 
 - The model's `retain_action` is a special server-side instruction accepted only when the latest user message explicitly expresses retention intent; it is not a client-visible authorization token.
-- Subject suggestions are suggestions only. The user confirms creation; after successful creation the UI asks whether to switch. A switch calls the explicit select route.
+- Subject suggestions are suggestions only. The wire shape currently permits `action: create | fork`, but the available API does not support both actions: (a) `fork` may be offered only when the selected parent Subject and `fork_message_sequence` resolve to one actual, server-returned message ID visible in that parent's lineage; the UI must not synthesize `fork_message_id`; it then requires explicit user confirmation before calling `fork_subject`; (b) `create` is unsupported for an existing Goal-chat because no generic child-Subject create route exists. Root Subject creation occurs only during `POST /v1/pm/goal-chats` initialization. Render a non-actionable unsupported/clarification state for `create`; do not remap it to `fork`, create locally, or fabricate lineage. After a successful fork, offer a separate explicit Subject switch; never auto-switch.
 - Goal proposal creation and Goal confirmation are separate actions.
 - Output draft creation and Output retention are separate actions.
 - The Root Subject is created as part of Goal-chat initialization. The current router has no dedicated REST endpoint to persist a user confirmation of the Root Subject's visible title/description. HCI-01's Goal Header transition must therefore use the actual confirmed Goal/read model trigger already used by the Vue UI, or remain a tracked backend gap; the React client must not invent local-only confirmation persistence. See R-08 and DEV-决策-019.
-- Goal-chat write operations currently have no audit row in the Goal-chat module. The UI must not display an audited badge or claim an audit record exists. This is the R-15 backend gap, still pending OD-04.
+- Goal-chat write operations currently have no audit row in the Goal-chat module. The UI must not display an audited badge or claim an audit record exists. **OD-04=B is decided**: backend audit capability and queryable, verifiable evidence are prerequisites before relevant protected writes are opened in Connected Alpha. A separate backend task must produce and independently validate the final protected-write inventory before any such write is enabled; the current provisional route inventory is recorded below. This document does not create or authorize that backend task.
+
+## 5.1 OD-04 protected-write gate and provisional route inventory
+
+The pinned backend router `apps/pm-api/src/pm_goal_chat.rs` at `Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7` exposes the following mutating Goal-chat routes. This is a **source-derived provisional inventory**, not a claim that every route has already been classified as a protected write:
+
+- `POST /v1/pm/goal-chats` — create Goal-chat / initialization (Root Subject is initialized as part of this operation).
+- `POST /v1/pm/goal-chats/{goal_chat_id}/subjects` — fork Subject (`fork_subject`).
+- `POST /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/select` — select current Subject.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/goals` — create Goal.
+- `PUT /v1/pm/goal-chats/{goal_chat_id}/goals/{goal_id}` — update Goal.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/goals/{goal_id}/confirm` — confirm Goal.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/outputs` — create Output.
+- `PUT /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}` — update Output.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/outputs/{output_id}/retain` — retain Output.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/domain-objects/activate` — activate Domain Object.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/domain-objects/deactivate` — deactivate Domain Object.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/subjects/{subject_id}/cognition/refresh` — request cognition refresh.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/complete` and `POST /v1/pm/goal-chats/{goal_chat_id}/cancel` — lifecycle transitions.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/handoffs` — create Handoff.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/handoffs/{handoff_id}/mark-submitted` — mark Handoff submitted.
+- `POST /v1/pm/goal-chats/{goal_chat_id}/messages` — append message / initiate team execution.
+
+**Connected Alpha rule:** no relevant protected Goal-chat write may be enabled until the separate backend audit task (1) classifies this complete mutation inventory, including any additional routes discovered at its own pinned baseline; (2) identifies which operations are protected and their audit ownership; (3) defines Product-scoped ownership; and (4) supplies independently reviewed, queryable and verifiable audit evidence. The required evidence includes actor, operation/target, owner scope, outcome, timestamp, correlation identifiers, retention policy and query semantics. Until that gate passes, the frontend must not claim that a write is audited, and a successful HTTP response is not audit evidence.
 
 ## 6. Legacy eight-kind envelope: explicit exclusion
 
@@ -127,6 +150,6 @@ R-20 boundary:
 - [ ] Malformed/unknown fields cannot trigger actions; plain reply remains visible.
 - [ ] Every state transition is a user-confirmed call to a verified backend route.
 - [ ] Root Subject confirmation and Goal-chat audit gaps are disclosed, not papered over.
-- [ ] OD-04 remains pending; no audit remediation decision is implied.
+- [x] OD-04=B is decided; the Connected Alpha audit prerequisite and provisional mutation inventory are explicit. The separate backend task must finalize and independently validate the protected-write classification before any relevant protected write is enabled.
 
-Independent reviewer: pending.
+Independent reviewer: pending. No finding is self-closed by this candidate.

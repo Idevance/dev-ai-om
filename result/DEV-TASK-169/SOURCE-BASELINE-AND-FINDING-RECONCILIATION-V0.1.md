@@ -130,3 +130,12 @@ This table records a remediation proposal and evidence plan. It does not change 
 ## Owner decision synchronization — 2026-12-26
 
 The Owner Decision Record now contains all four decisions: OD-01=A, OD-02=A, OD-03=A and OD-04=B. This source reconciliation must be read with those decisions, not its original pending-state snapshot. In particular, OD-03 preserves the V1 Shell while the long-term migration target remains React `Idevance/frontend` and the Vue `Idevance/ai-pm-frontend` remains a migration source to be retired only after governed migration and acceptance. OD-04 establishes a backend audit prerequisite for relevant protected Goal-chat writes before Connected Alpha; a separate backend task is required. No implementation authorization is implied.
+
+
+## CR-02 source reconciliation addendum — Subject suggestions
+
+The model prompt at `Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7`, `crates/pm-application/src/goal_chat/orchestration.rs` (blob `7d92b21de74d0e27d759d36ab651e01a44b93f5b`), permits `subject_suggestions[].action` values `create` and `fork`. That is a model-output vocabulary, not proof that both actions have REST support. The API router at `apps/pm-api/src/pm_goal_chat.rs` (blob `5fb714c51b4a559aa7e5278d955b15c645934888`) registers `POST /v1/pm/goal-chats/{goal_chat_id}/subjects` to `fork_subject`. `ForkSubjectRequest` at `crates/pm-application/src/goal_chat/mod.rs` (blob `142533750b448e6cbb3b8e14869c1ba14b9d82b2`) requires `parent_subject_id` and `fork_message_id`. Therefore only a fully resolved `fork` suggestion can invoke this route; `create` is unsupported for an existing Goal-chat and must remain non-actionable. Root Subject initialization is part of Goal-chat creation. This addendum corrects the earlier overly broad statement that user confirmation alone could fulfill either suggestion action.
+
+## CR-04 source-derived mutation inventory
+
+The exact route registration is pinned to `Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7`, `apps/pm-api/src/pm_goal_chat.rs` blob `5fb714c51b4a559aa7e5278d955b15c645934888`. The Goal-chat contract lists every mutating route found at that baseline as a provisional inventory. The separate backend audit task must classify each route as protected/non-protected, discover any additions at its own baseline, and independently accept the final inventory before any relevant protected write is enabled in Connected Alpha. No current audit coverage is asserted.

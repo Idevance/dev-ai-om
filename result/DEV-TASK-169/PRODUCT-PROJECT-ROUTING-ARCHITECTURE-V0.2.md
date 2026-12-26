@@ -4,7 +4,7 @@
 - Date: 2026-12-26
 - Status: **DESIGN CANDIDATE / aligns with accepted DEV-020, DEV-025, DEV-026; independent review pending**
 - Sources: `ai-pm-frontend@0d314bfbf97491f30b6f740fa915785c638d4109`; DEV-决策-020; DEV-决策-025 blob `4b94868a00120ff8fa1204e2d336373e77425c99`; DEV-决策-026 blob `1907517e9dc9f98d5bde51dfeb8f74754272ec51`
-- UX dependency: DEV-TASK-166 V0.2 is still a candidate; OD-03 remains pending.
+- UX dependency: **OD-03=A is decided**. The Owner-confirmed V1 Shell, including persistent Project-bound AI Chat, remains the accepted baseline. DEV-TASK-166 V0.2 remains a candidate and must be revised to comply, then independently UX-reviewed and Owner-accepted.
 
 ## 1. Route hierarchy
 
@@ -152,7 +152,7 @@ The existing Vue router includes many Project leaf routes (tasks, execution, col
 ## 8. DEV-TASK-166 and DEV-TASK-167 compatibility
 
 - DEV-TASK-166 React-native V0.2 is the current UX candidate and replaces V0.1's layout suggestions, but is not yet independently reviewed or Owner-accepted.
-- Owner-confirmed V1 Shell baseline remains in force unless OD-03 is explicitly decided. This route architecture does not decide whether the visual Shell includes a persistent Chat rail; route identity and spatial composition are separable.
+- **OD-03=A confirms the V1 Shell baseline**, including the persistent Project-bound AI Chat region. Route identity and spatial composition remain separate design concerns, but this routing document must not be read as removing, making optional, or conditionally retaining the accepted Chat region. DEV-TASK-166 V0.2 must be revised around this baseline and independently UX-reviewed before Owner acceptance.
 - DEV-TASK-167 PR #7 is an unmerged implementation candidate whose current flat route table lacks Product route segments. The target architecture requires Product URL context. This is a known alignment item for a later implementation change, not permission for DEV-TASK-169 to modify PR #7.
 - D25/D26 semantics are accepted product decisions; their Vue-only implementation authorizations do not automatically authorize React implementation.
 
@@ -165,5 +165,5 @@ The existing Vue router includes many Project leaf routes (tasks, execution, col
 - [ ] D26 tenant-level Interventions is distinct from Product Harness Inbox and Notifications.
 - [ ] Project deep links and legacy route families are preserved or explicitly redirected.
 - [ ] Task / Run / Goal-chat / Output / Inbox deep links reconstruct from stable IDs.
-- [ ] DEV-TASK-166 V0.2 remains candidate and V1 Shell conflict remains pending OD-03.
+- [x] OD-03=A is reflected: V1 Shell and persistent Project-bound AI Chat remain accepted; DEV-TASK-166 V0.2 remains a candidate requiring revision and independent UX review.
 - [ ] No implementation authorization is inferred.

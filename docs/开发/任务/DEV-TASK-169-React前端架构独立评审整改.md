@@ -24,12 +24,12 @@
 4. **R-07–R-20**：建立完整整改追踪矩阵，逐项区分设计修订、证据补充、接受限制、Owner 决策依赖或另立后端任务；保留原始 finding 级别与评审意见。
 5. 修订 DEV-TASK-165 候选设计、证据索引和独立复核请求，固定精确 blob/commit。
 
-### Explicitly pending Owner decisions — no unilateral resolution
+### Owner decisions — authoritative and already decided
 
-- **R-02 / OD-01**：REST-first Alpha 等待、完成检测、失败不可见、刷新后未知态等；Owner 已于 2026-12-26 正式裁决 A，详见 Owner Decision Record。
-- **R-04 / OD-02**：Bearer 认证、令牌存储/续期、部署拓扑与私有 SDK/CI。
-- **R-05 / OD-03**：DEV-TASK-166 V0.2 是否正式取代 Owner 已确认的 V1 Shell。
-- **R-15 / OD-04**：Goal-chat 写操作审计缺口的产品接受及后端立项方式。
+- **OD-01=A / R-02**：REST-first Alpha 与既有消息读端点条件轮询，遵循 Owner Decision Record 中的等待、未知态和 worker-readiness 约束。
+- **OD-02=A / R-04**：兼容现有 Bearer access/refresh 与 IAM refresh 作为设计方向；安全、生命周期、登出/租户清理、跨应用拓扑和私有 SDK/CI 验证仍是 Connected gate。
+- **OD-03=A / R-05**：保留 V1 Shell，包括持久化 Project-bound AI Chat；DEV-TASK-166 V0.2 必须调整并独立 UX 评审。
+- **OD-04=B / R-15**：后端审计模型和可查询/可验证证据是相关受保护 Goal-chat 写操作进入 Connected Alpha 的前置条件；须另立后端任务，但本 Task 不创建或实现该任务。
 
 以上四项已由 Owner 于 2026-12-26 分别裁决：OD-01=A、OD-02=A、OD-03=A、OD-04=B。后续修订必须严格反映 Owner Decision Record；不得把决定扩大为实现授权。
 
@@ -84,7 +84,7 @@
 ## 8. Dependencies and risks
 
 - Dependencies: DEV-TASK-165 / Issue #54；DEV-TASK-166 / Issue #55；DEV-TASK-167 / Issue #56（观察性依赖）；Owner Decision Record OD-01…OD-04。
-- Risks: 旧基线漂移；DEV-TASK-166 Shell 状态与 OD-03 冲突；Goal-chat payload 事实被误读；整改中不慎将建议写成 Owner 决策；架构候选与 DEV-TASK-167 App Shell 演进不同步。
+- Risks: 旧基线漂移；DEV-TASK-166 V0.2 尚未按 OD-03=A 修订并独立 UX 评审；Goal-chat payload/action 事实被误读；OD-02 安全证据尚未通过；OD-04 后端审计 inventory/model/query evidence 尚未建立；架构候选与 DEV-TASK-167 App Shell 演进不同步。
 - Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对仍待决的 已裁决事项之外的新 Owner 决策时，记录证据并请求 Owner。
 
 ## 9. Authorization boundary
@@ -105,7 +105,9 @@
 
 ## 11. Status log
 
-- 2026-12-26: Created as **In Progress / Authorized** — Owner 明确授权独立设计整改；当前仅完成治理立项，实质整改尚未开始。OD-01…OD-04 保持 PENDING。
+- 2026-12-26: Created as **In Progress / Authorized** — Owner 明确授权独立设计整改。
+- 2026-12-26: First-pass candidate delivered; coordinator-led review identified CR-01…CR-04.
+- 2026-12-26: Owner confirmed all decisions OD-01=A, OD-02=A, OD-03=A, OD-04=B. Current remediation addresses CR-01…CR-04; independent re-review remains pending.
 
 ## 12. Completion / closure
 
@@ -122,4 +124,5 @@ All four Owner decisions are recorded in the authoritative Owner Decision Record
 - No implementation repository writes, implementation branches/PRs, merge, release, deployment, cutover or Vue retirement are authorized.
 
 
-- 2026-12-26: Owner completed OD-01…OD-04 decisions (A/A/A/B); synchronized the Owner Decision Record, architecture/runtime candidates, remediation matrix, source reconciliation and independent review handoff. See Result Archive for exact candidate pin.
+- 2026-12-26: Owner completed OD-01…OD-04 decisions (A/A/A/B).
+- 2026-12-26: CR-01…CR-04 remediation candidate prepared in a governance-only branch. Subject `create` is explicitly unsupported by the current API; OD-02 detailed security/session design is deferred to a separately authorized task; OD-04 requires the backend audit task to produce and independently validate the complete protected-write inventory. See Result Archive and updated Review Brief for exact candidate pin.
