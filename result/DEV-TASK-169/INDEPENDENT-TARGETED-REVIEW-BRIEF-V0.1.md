@@ -183,3 +183,44 @@ Pinned backend source:
 - ForkSubjectRequest blob: 142533750b448e6cbb3b8e14869c1ba14b9d82b2
 
 **Current gate:** candidate delivered / independent re-review pending / DEV-TASK-169 remains In Review. This is not Owner architecture acceptance and does not authorize implementation, backend task creation, merge, release, deployment, cutover or Vue retirement.
+
+
+
+## Final candidate pin after contract projection refinement — 2026-12-26
+
+This is the latest authoritative handoff section and supersedes the immediately preceding 98960943bd00a2305218443e7c2085149ff7be92 candidate pin. The final candidate now also separates the untrusted SubjectSuggestionWire from the client SubjectSuggestionView, whose only actionable variant is a fully resolved fork.
+
+- Repository: Idevance/dev-ai-om
+- Branch: fix/dev-task-169-cr01-cr04-remediation
+- **Exact candidate commit:** fdd6c3da6e915ab1261302c99475afcb04521e68
+
+| Candidate artifact | Exact blob SHA at candidate commit |
+|---|---|
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | 299e410134c0a5f8313c966c29223b53c05d46ca |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 19d2feddb3dd8a9a7aca2c6e4cd60db132881955 |
+| GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | fc4aba992c4c766f156df311b76e20f6b7b52420 |
+| PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 31434632857111eb1abad355b7eae653abe08c96 |
+| I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | b8e018a6d1e1f58171d9d9c6a7846d100b935a73 |
+| R-07-R-20-REMEDIATION-MATRIX-V0.1.md | 5e9cc1f82361df067ab7905f2a10ea342950130a |
+| SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | a39427b08b6d859160c5b07da5a99bea4d7eb67f |
+| CR-01-CR-04-RESPONSE-MATRIX-V0.1.md | 232153e482c820709069b74f27729c19116a01f9 |
+| DEV-TASK-169 Task contract | 6f121f5736493e8c4d123d60bc0963d982c53fb8 |
+| Owner Decision Record (unchanged authoritative input) | 955ef718f39ad1948c2c5f94865f8598e2aaed74 |
+
+### Review requirements
+
+- Verify every blob against this exact candidate commit before reviewing.
+- CR-01: verify OD-03=A / OD-04=B consistency and persistent V1 Shell Chat.
+- CR-02: verify wire action vs client projection. Only a fork with a server-resolved message ID in the selected parent lineage can be actionable; create is explicitly unsupported for an existing Goal-chat.
+- CR-03: verify detailed security/session design is deferred with objective evidence gates and Connected remains blocked; OD-02=A is compatibility direction only.
+- CR-04: verify all mutating routes in the provisional inventory against the pinned router. The separate backend audit task must finalize protected classification and independently accept audit model/query evidence.
+- Reassess R-01…R-20 individually; preserve original severity and do not self-close findings.
+- This candidate is a coordinator-prepared design revision, not an independent review or Owner acceptance.
+
+Pinned backend evidence remains:
+- Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7
+- Router blob 5fb714c51b4a559aa7e5278d955b15c645934888
+- Model prompt/parser blob 7d92b21de74d0e27d759d36ab651e01a44b93f5b
+- ForkSubjectRequest blob 142533750b448e6cbb3b8e14869c1ba14b9d82b2
+
+**Gate:** candidate delivered; independent re-review pending; DEV-TASK-169 remains In Review. No implementation, backend task creation, merge, release, deployment, cutover or Vue retirement is authorized.

@@ -171,3 +171,14 @@ The Review Brief has been corrected in commit `fc6cc2093ed6d70775c1e43217493277c
 CR-01…CR-04 have been addressed in a coordinator-prepared design candidate, not independently closed. CR-03 deliberately defers detailed security/session design to a separately authorized task; Connected authentication remains blocked. CR-04 provides a provisional route inventory; the separate backend audit task must finalize and independently accept the protected-write classification and audit evidence before any relevant protected write is enabled. No backend task is created here.
 
 No implementation repository was modified. No API/schema/protocol, dependency, runtime configuration, merge, release, deployment, cutover or Vue retirement action was performed or authorized.
+
+
+## Final CR-01…CR-04 candidate pin — 2026-12-26
+
+- **Authoritative candidate:** fdd6c3da6e915ab1261302c99475afcb04521e68 on fix/dev-task-169-cr01-cr04-remediation.
+- **Review status:** candidate delivered; independent targeted re-review pending; Task remains In Review.
+- **Final Goal-chat contract blob:** fc4aba992c4c766f156df311b76e20f6b7b52420.
+- **Final source reconciliation blob:** a39427b08b6d859160c5b07da5a99bea4d7eb67f.
+- See the latest section of INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md for the complete exact blob manifest and review instructions.
+
+The earlier 98960943bd00a2305218443e7c2085149ff7be92 candidate pin is superseded by fdd6c3da6e915ab1261302c99475afcb04521e68. The Round-2 NOT READY FOR REVIEW report remains historical and was not a review of this candidate.
