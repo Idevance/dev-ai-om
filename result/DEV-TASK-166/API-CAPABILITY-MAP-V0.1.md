@@ -156,7 +156,7 @@ React 设计候选应采用：
 - `apps/pm-api/src/documents.rs` blob `97ed3cf90d95e720069dcbfb1377b89fc3ea6796`
 - `apps/pm-api/src/pm_cognition.rs` blob `5cb53c95e0fa69f2ec2549afd4117f1cf4a7b81d`
 - `apps/pm-api/src/routes.rs` blob `203e93d58580f45d9a195cfa796fc9deab1bcf98`
-- `docs/README.md` blob `a7...（本轮读取内容确认旧 PC/KB/ProjC 服务化与检索设计已随旧领域退役删除；需在归档时补录精确 blob SHA）`
+- `docs/README.md` blob `794dbee5bc9ae4c8daaf4a7ce6d882f6686f53c6`（明确记载旧 PC/KB/ProjC 服务化与检索设计已随旧领域退役删除）
 
 ### 7.1 Current Project Knowledge read surface
 
