@@ -56,3 +56,8 @@ No catalog entry specifically establishes a React component library or a React A
 ## 6. Next step
 
 Dispatch the task using [DISPATCH-PROMPT.md](DISPATCH-PROMPT.md). The executor must verify the exact source heads again before work and stop if any pinned baseline has materially changed.
+
+
+## 7. Interaction design dependency
+
+DEV-TASK-166 has now delivered a React-native interaction candidate V0.2, core screen wireframes V0.2 and interaction state matrix V0.1. DEV-TASK-165 must treat these as the current UX input and explicitly reconcile its Shell/Router/Interaction Runtime design with them. Key distinction: no application-wide persistent AI Chat rail, while Goal-chat itself retains HCI-01's internal Conversation + Subject Workspace two-region layout after Root Subject confirmation. The interaction design remains a candidate, not an Owner-accepted final spec.
