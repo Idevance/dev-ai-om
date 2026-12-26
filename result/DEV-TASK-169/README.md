@@ -12,7 +12,7 @@ This Task addresses the independent architecture review findings for DEV-TASK-16
 - R-06: i18n and light/dark theme architecture.
 - R-07…R-20: disposition and evidence tracking.
 
-**OD-01 is DECIDED — A (2026-12-26); OD-02…OD-04 remain PENDING** (R-04, R-05, R-15). No implementation repository changes, implementation branches/PRs, merge, release, deployment, or Vue retirement are authorized.
+**OD-01…OD-04 are all DECIDED (2026-12-26): OD-01=A, OD-02=A, OD-03=A, OD-04=B.** No implementation repository changes, implementation branches/PRs, merge, release, deployment, or Vue retirement are authorized.
 
 ## Deliverables
 
@@ -55,7 +55,7 @@ No source implementation or runtime test evidence is claimed.
 
 ## Current gate
 
-**In Progress / Authorized.** First-pass candidate delivered; independent review not yet run. OD-01=A (Owner decision, 2026-12-26); OD-02…OD-04 remain PENDING. No source implementation, runtime test, build, merge or deployment evidence is claimed.
+**In Review / Authorized.** First-pass candidate delivered; Owner decisions OD-01…OD-04 are all recorded. Candidate documents and review brief require a synchronized revision and independent targeted re-review; no source implementation, runtime test, build, merge or deployment evidence is claimed. No source implementation, runtime test, build, merge or deployment evidence is claimed.
 
 
 ## Independent review target pin
@@ -118,3 +118,15 @@ The architecture V0.2, runtime V0.2 and independent review brief were aligned to
 - Review brief latest blob (governance handoff): `00a5b7a12628f326dd0010c98432cc8a2907ad63`
 
 The earlier target `ad25e501...` is superseded. Independent review must use the exact target commit and blobs listed here.
+
+
+## Owner decision synchronization — OD-01…OD-04 (2026-12-26)
+
+The Owner Decision Record is authoritative. All four decisions are now recorded:
+
+- **OD-01=A:** REST-first Alpha; conditional polling of the existing message read endpoint under the recorded constraints.
+- **OD-02=A:** preserve compatibility with the existing Bearer access/refresh and IAM refresh model as a design direction; security, deployment topology, token lifecycle, XSS mitigations and private SDK/CI validation remain mandatory gates. This is not security acceptance or implementation authorization.
+- **OD-03=A:** retain the Owner-confirmed V1 Shell, including the persistent Project-bound AI Chat region. DEV-TASK-166 V0.2 remains a candidate to be revised and independently UX-reviewed. This does not retain the Vue application: the strategic direction remains full migration from `Idevance/ai-pm-frontend` to `Idevance/frontend`, followed by governed retirement after migration and acceptance.
+- **OD-04=B:** backend audit capability and queryable, verifiable evidence are prerequisites before opening the relevant protected Goal-chat writes in Connected Alpha. Define actor, target/ownership, outcome, timestamp, correlation identifiers, retention and query surface; Product-scoped ownership must be resolved explicitly. A separate backend task is required; this decision does not create or authorize implementation.
+
+The architecture candidate, runtime design, remediation matrix, source reconciliation and independent review brief must reflect these decisions. **No implementation, source-repository modification, merge, release, deployment, cutover or Vue retirement is authorized by this synchronization.**
