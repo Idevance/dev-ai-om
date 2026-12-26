@@ -18,6 +18,7 @@
 |---|---|---|
 | [ai-pm](https://github.com/Idevance/ai-pm) | AI-PM backend：API、业务逻辑、数据库与服务端运行时 | master / public |
 | [ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) | AI-PM 独立 Web 前端：Vue 应用、页面与前端构建/测试；与后端分仓库、同属 AI-PM | main / private |
+| [frontend](https://github.com/Idevance/frontend) | AI-PM 下一代独立 Web 前端：React + TypeScript；当前为空仓库，架构设计由 DEV-TASK-164 执行；未授权实现或替换现行 Vue 应用 | main / private (empty) |
 | [smark-sem](https://github.com/luqizheng/smark-sem) | SEM 服务与协议 | main / public |
 | [smark-window-runner](https://github.com/luqizheng/smark-window-runner) | Windows Runner | main / private |
 | [smark-linux-runner](https://github.com/luqizheng/smark-linux-runner) | Linux Runner | main / private |
