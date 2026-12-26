@@ -1,0 +1,85 @@
+# DEV-TASK-169 — Independent Targeted Architecture Re-Review Brief V0.1
+
+- Review type: **INDEPENDENT TARGETED RE-REVIEW**
+- Status: **Ready for independent reviewer after source re-pin**
+- Parent task: DEV-TASK-165 / Issue #54
+- Remediation task: DEV-TASK-169 / Issue #58
+- Review target files (all in `result/DEV-TASK-169/`):
+  1. `REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md`
+  2. `AI-INTERACTION-RUNTIME-DESIGN-V0.2.md`
+  3. `GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md`
+  4. `PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md`
+  5. `I18N-THEME-ARCHITECTURE-DECISION-V0.1.md`
+  6. `R-07-R-20-REMEDIATION-MATRIX-V0.1.md`
+  7. `SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md`
+
+## 1. Reviewer independence
+
+Reviewer must use a fresh, independent context and must not have authored or coordinated DEV-TASK-169 remediation. Do not rely on the coordinator's summaries as evidence. Reopen the pinned source files and verify every material claim independently. Report any source baseline drift before evaluating the design.
+
+## 2. Required source re-pin
+
+Re-fetch current:
+- `Idevance/dev-ai-om` main and exact target blobs;
+- `Idevance/ai-pm` master and Goal-chat route/parser/execution files;
+- `Idevance/ai-pm-frontend` main route, Goal-chat UI/API, locale and theme files;
+- `Idevance/frontend` main and PR #7 current head/status (read-only);
+- DEV-决策-019/020/025/026, DEV-TASK-166 status and Owner Decision Record.
+
+If the backend parser, route table, message metadata, Vue consumption or approved decisions changed since the source report, stop and record the delta. Do not silently review against stale evidence.
+
+## 3. Required findings
+
+### R-01 — MAJOR
+- Confirm Goal-chat metadata path is `message.metadata.goal_chat_envelope`.
+- Confirm legacy eight-kind `InteractionEnvelope` belongs to `ai.conversation_message.metadata.envelope`, not Goal-chat.
+- Verify exact model keys, parser behavior, stripped fields (`retain_action`, `workspace_digest`), persisted fields and client validation strategy.
+- Verify actual REST endpoints and explicit user-confirmation rules; ensure no invented generic Subject-create endpoint.
+- Verify malformed structured payload cannot trigger writes.
+
+### R-03 — MAJOR
+- Verify Product URL segment and Project `project_id` query context.
+- Verify DEV-决策-025 D25-1…4 and DEV-决策-026 D26-1…3 are correctly represented.
+- Verify Global Interventions / Product Harness Inbox / Notifications remain separate.
+- Verify global Projects filter, Product list semantics, legacy `/project/*` preservation, Goal-chat/Output deep links and migration treatment for `/settings`, `/admin`, `/onboarding`, `/feeds`.
+- Verify route names explicitly marked candidate where decisions do not freeze the slug.
+
+### R-06 — MAJOR
+- Verify locale asset provenance, i18n library recommendation, key parity/hardcode checks, enum/error mapping, document lang and preference.
+- Verify semantic token layering, system/light/dark preference, first-paint handling and contrast requirements.
+- Verify old Vue token file is not copied as an unexamined Shell/layout decision.
+
+### R-07…R-20 — MINOR / NOTE
+Review each disposition, evidence, residual risk and ownership in the matrix. Special attention:
+- R-09 Human Attention deadline/generated_at/truncated/403 and Product/Tenant separation.
+- R-10 error shapes and absence of generated AI-PM DTOs.
+- R-11 protocol consumer registration and repo AGENTS/README baseline.
+- R-14 GoalChat-keyed runtime host and atomic Subject snapshot.
+- R-15 audit gap not silently accepted or fixed.
+- R-16 Vditor optional and trusted/untrusted Markdown distinction.
+- R-17 audit SSE query-token exception not reused for generation.
+- R-18 inherited DEV-REVIEW-144/145 items.
+- R-19 cross-app handoff and OD-02 session continuity dependency.
+- R-20 legacy envelope writeback is not Human Gate and recorded != business effect.
+
+## 4. Owner decision firewall
+
+The following must remain **PENDING** unless a separate explicit Owner decision is found:
+- OD-01 / R-02
+- OD-02 / R-04
+- OD-03 / R-05
+- OD-04 / R-15
+
+Reviewer must not recommend treating coordinator assumptions as Owner decisions. It is acceptable to report that these findings remain open or partially remediated due to pending decisions. Do not upgrade or downgrade original severity labels.
+
+## 5. Review method and output
+
+- Read-only static design/source review. Do not modify implementation repositories.
+- Do not run or claim tests/builds; this is not an implementation task.
+- Record exact reviewed commit and blob SHA for every target file.
+- For each R-01…R-20: verdict (CLOSED / PARTIAL / OPEN), evidence, residual risk and severity unchanged.
+- Reassess cross-document consistency and ensure DEV-TASK-165, DEV-TASK-169, archive and status references agree.
+- Overall verdict: PASS / PASS WITH CONDITIONS / NEEDS REVISION.
+- Any required remediation must be reported to the coordinator; no automatic implementation authorization follows.
+
+This brief is not Owner acceptance and does not authorize code changes, merge or deployment.
