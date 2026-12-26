@@ -253,25 +253,54 @@ DEV-TASK-166 V0.1 必须修订：
 本文件是源码映射初稿；未完成 Resources provider、Goal-chat streaming、完整前端页面逐项映射与独立评审，不得标记本审计为全部完成。
 
 
-## 10. Resources provider / service-read audit (2026-12-26)
+## 10. Resources / Project Knowledge / Cognition / Project Goal
 
-Sources read directly:
-- `Idevance/congition/README.md` blob `bacf054f1ebd611d4caf968aab8274a18d832843`
-- `Idevance/congition/AGENTS.md` blob `2d492658140b3d64d82ecd5b9a5bc1136ba2d027`
-- `Idevance/congition/Cargo.toml` blob `a9b580b26745331789decc83b90a49482ed8e8ae`
-- `Idevance/congition/crates/pc-service/Cargo.toml` blob `50300fccb371b76aca5c973654cd6cdb490c5922`
-- `Idevance/congition/crates/projc-service/Cargo.toml` blob `bbf805e739dfc994e2b50d2d3be913cf0dcc4c02`
-- `Idevance/pc-platform/README.md` blob `32b426de1b0b6bc677d09043255833599e135ae7`
-- `Idevance/pc-platform/INDEX.md` blob `8d6ef6873d8b96ede10f8f0db4cc0ea6e814e247`
+本节修正此前把新 `Idevance/congition` clean rewrite 的状态误当成当前 AI-PM Resources 能力的结论。React V1 的当前资源页面应以 `Idevance/ai-pm` main 中已存在的 Project-scoped 读取接口为准；新 KB / PC / ProjC 服务是独立架构演进方向，不得直接等同于当前 UI provider。
 
-Findings:
-1. KB / PC / ProjC are three independent cognition authorities, sharing an implementation monorepo but not a domain model or unified authority. Their canonical cognition content is held in three independent Git repositories.
-2. `pc-platform` is a PC platform anchor whose current content is the shared capability catalog (TB-016). It is not a Product-owned PC knowledge/resource API.
-3. `congition` README states the clean rewrite design baseline is established but implementation has not started (README snapshot read in this audit). The workspace contains `cognition-fs`, `pc-catalog`, `pc-service`, and `projc-service`; no KB service crate was present in the workspace manifest.
-4. `pc-service` manifest describes a PC service/CUT consumption line. This does not by itself establish a user-facing Product Cognition read API or browser contract.
-5. `projc-service` manifest explicitly states the V1 service face has no HTTP line and that reading endpoints belong to a read implementation task.
-6. The old KB/PC/ProjC implementation in `Idevance/ai-pm` is historical evidence only under the new cognition repository's AGENTS instructions; it is not a current API contract for React.
+源码：
+- `apps/pm-api/src/documents.rs` blob `97ed3cf90d95e720069dcbfb1377b89fc3ea6796`
+- `apps/pm-api/src/pm_cognition.rs` blob `5cb53c95e0fa69f2ec2549afd4117f1cf4a7b81d`
+- `apps/pm-api/src/routes.rs` blob `203e93d58580f45d9a195cfa796fc9deab1bcf98`
 
-**Design consequence:** Resources V1 must not show a fake browse/search interface or infer “no resources” from absent APIs. It may show independent KB / PC / ProjC service tiles with a truthful “not connected to this workspace” state. Each provider is enabled separately only after its own auth/scope, list/search/detail, pagination, provenance/revision/freshness, error-state and deep-link contracts are designed and implemented. Do not treat pc-platform shared-capability entries as Product PC resources.
+### 10.1 Project Knowledge（只读呈现子集）
 
-This audit confirms an API-contract gap, not a user-data absence. It does not authorize adding service APIs or changing the cognition implementation.
+已核实路由：
+- `GET /v1/pm/documents?project_id=` — 文档列表及最新 revision。
+- `GET /v1/pm/documents/{document_id}?project_id=` — 从 Git knowledge root 读取 Markdown 正文，并校验记录 revision hash。
+- `GET /v1/pm/documents/search?project_id=&q=` — Markdown tree / section search。
+- `GET /v1/pm/documents/{document_id}/references?project_id=` — 引用关系读取。
+- `GET /v1/pm/documents/{document_id}/index-state?project_id=` — 索引状态读取。
+
+所有读取按 Project scope 做成员/租户可见性检查。Search 必须从当前 Product context 解析一个有权访问的 Project；不得把裸 project_id 输入框作为普通用户的交互入口。
+
+知识域同时存在 proposal / redline confirm / veto / reindex / reference-add 等写路由，但 Resources V1 是只读区域，不展示这些写操作。
+
+### 10.2 Project Cognition（只读呈现子集）
+
+已核实路由：
+- `GET /v1/pm/projects/{project_id}/cognition` — runs（近序）、latest run items、knowledge_active / proposed 统计。
+- `GET /v1/pm/projects/{project_id}/cognition/knowledge` — 已确认 Active 项目知识。
+
+另有写路由：
+- `POST /v1/pm/projects/{project_id}/cognition/runs` — 启动认知 Run。
+- `POST /v1/pm/projects/{project_id}/cognition/items/{item_id}/decision` — 对单条认知做 confirm / reject / defer / investigate；正式决策要求交互式真人主体。
+
+Resources 仅呈现 GET 读面，不显示 start-run 或 decision 控件。Run / item 状态按原字段呈现，不把认知条目与正式知识混为一体。
+
+### 10.3 Project Goal
+
+已核实：
+- `GET /v1/pm/projects/{project_id}/goal` — 返回正式 Project Goal；未建立时明确返回 `missing: true`、`goal: null` 和 doc_key，不得臆测 Goal 内容。
+- 路由注册位于 `apps/pm-api/src/routes.rs`，处理器位于 `apps/pm-api/src/documents.rs`。
+
+### 10.4 与 KB / PC / ProjC clean rewrite 的边界
+
+另行核查了：
+- `Idevance/congition` README / AGENTS / workspace manifest；
+- `pc-service`、`projc-service` crate manifest 与 service lib；
+- `Idevance/pc-platform` README / INDEX。
+
+这些新服务是独立认知权威的 clean rewrite；`pc-platform` 是平台共享能力目录，不是 Product PC 资源 API。当前 React V1 不应把 KB / PC / ProjC 三个名称直接画成已经上线的三个用户态 provider，也不应将新服务的未完成读契约替代当前 AI-PM 的 Project Knowledge / Cognition / Project Goal 读取能力。
+
+**设计结论：** Resources 页面以 Project Knowledge 为主，Cognition 为独立只读分区，Project Goal 提供正式目标读取。写操作不出现在 Resources。Project scope 由 Product context 中用户可访问的 Project 集合驱动；资源详情显示 revision、来源、references 和索引状态。成功空集、Git root/index unavailable、stale index、forbidden 必须区分。
+
