@@ -72,7 +72,7 @@ reason_class 白名单：`needs_info`、`needs_decision`、`needs_approval`、`e
 - 聚合读面是纯派生投影：不新增状态，不把多张源表合成新的业务状态机。
 - 卡片显示不代表当前用户有权回复。needs_approval 回复还需通过应用服务的治理级角色门；非 Project Lead / 已授权 Approver 会 403。
 - 回复动作复用 `POST /v1/pm/interactions/{interaction_id}/responses`，body 包含 `response_payload` 和必需 `idempotency_key`；不要在前端实现第二套 Inbox reply endpoint。
-- deadline_at 可空，approval 来源没有 deadline 列；waiting 的时间来自 since/created_at。**不得对所有卡片统一显示 120 秒倒计时**，也不得在前端自行生成权威 deadline。仅对真实返回的 deadline_at 显示时间。
+- DEV-决策-020 D20-6 已接受默认人工介入 120 秒超时设计约束；Human Attention DTO 的 deadline_at 可空，approval 来源没有 deadline 列，waiting 的时间来自 since/created_at。UI 应对服务端实际返回的 interaction deadline 显著展示；不得在前端自行生成权威 deadline，也不得把 120 秒套给 approval / waiting。若适用的 interaction_required 项缺少 deadline_at，应记录后端读模型与已接受产品规则之间的契约缺口。
 
 ## 4. Execution / Product Task
 
@@ -194,14 +194,14 @@ Cognition 源码注释明确：V1 由人工启动 Run；当前只基于既有结
 
 ### 7.3 Product semantics correction
 
-本轮源码和仓库文档核查发现，当前 AI-PM 代码已将知识空间实现为 AI-PM Project knowledge + Cognition；旧独立 PC / KB / ProjC 服务化/检索设计已随旧领域退役删除。故 React Resources 不应继续把 PC、KB、ProjC 作为三个已连接 provider 展示。
+本轮源码和仓库文档核查发现，当前 AI-PM main 实际可用的资源读取实现为 AI-PM Project Knowledge + Cognition + Project Goal；当前源码中未发现旧独立 PC / KB / ProjC 服务化/检索 provider 的可用读取路由。此结论只描述当前仓库实现现状，**不改变 DEV-决策-020 D20-3 已接受的产品目标（KB / PC / ProjC 只读资源目录与状态）**。
 
-如 Owner 仍希望产品层保留这三个术语，需由中央架构/协议记录明确其现行语义、owner/provider 和读取契约；不能从历史架构文档推断其仍然运行。
+React Resources 必须同时呈现产品目标与实际接通状态：不得把缺失的 KB / PC / ProjC provider 伪装为已连接，也不得未经中央架构映射就把 Project Knowledge / Cognition 直接等同于 KB / PC / ProjC。后续需由中央架构明确目标资源与现有读取实现之间的 owner/provider/协议映射，或提出正式决策变更。
 
 ### 7.4 Required interaction changes
 
-1. Resources 首屏改为 Project Knowledge（文档列表/搜索/正文/引用）与 Cognition（只读概览/历史/条目）两个区块。
-2. Project Goal 可在 Overview 或 Resources 的 Project context 中展示；缺失时显示“尚未建立正式 Goal”，不由前端编造。
+1. Resources 保留 D20-3 定义的 KB / PC / ProjC 产品资源分类；当前后端 Project Knowledge / Cognition / Project Goal 仅以“当前实现能力/映射待确认”状态呈现，不自行重命名成正式资源类别。
+2. Project Goal 可作为当前已实现的 Project 上下文信息入口；缺失时显示“尚未建立正式 Goal”，不由前端编造。
 3. 区分 Empty（服务端成功返回空集合）与 Unavailable（Git knowledge root / index 不可用）。
 4. 文档搜索必须明确 Project scope；Product 上下文可提供 Project picker，但 Project UUID 不作为手工输入字段。
 5. 所有知识写入/审批/重建索引操作均不进入只读 Resources。
