@@ -12,7 +12,7 @@ This Task addresses the independent architecture review findings for DEV-TASK-16
 - R-06: i18n and light/dark theme architecture.
 - R-07…R-20: disposition and evidence tracking.
 
-**OD-01…OD-04 remain PENDING** (R-02, R-04, R-05, R-15). No implementation repository changes, implementation branches/PRs, merge, release, deployment, or Vue retirement are authorized.
+**OD-01 is DECIDED — A (2026-12-26); OD-02…OD-04 remain PENDING** (R-04, R-05, R-15). No implementation repository changes, implementation branches/PRs, merge, release, deployment, or Vue retirement are authorized.
 
 ## Deliverables
 
@@ -26,7 +26,7 @@ First-pass design remediation artifacts have been delivered. They are candidates
 | Goal-chat structured response contract | R-01 source-derived payload, validation and action mapping | Delivered — V0.2 candidate |
 | Product / Project routing architecture | R-03 URL context, D25/D26, route migration | Delivered — V0.2 candidate |
 | i18n / theme architecture | R-06 localization and theme proposal | Delivered — V0.1 candidate |
-| AI Interaction Runtime | R-01/R-14 correction; R-02 remains OD-01 pending | Delivered — V0.2 candidate |
+| AI Interaction Runtime | R-01/R-14 correction; R-02 aligned to Owner decision OD-01=A | Delivered — V0.2 candidate |
 | R-07…R-20 remediation matrix | Dispositions, evidence, risks and Owner dependencies | Delivered — V0.1 candidate |
 | Independent targeted re-review brief | Independent reviewer scope and acceptance firewall | Delivered — V0.1; review not yet run |
 
@@ -55,7 +55,7 @@ No source implementation or runtime test evidence is claimed.
 
 ## Current gate
 
-**In Progress / Authorized.** First-pass candidate delivered; independent review not yet run. OD-01…OD-04 remain PENDING. No source implementation, runtime test, build, merge or deployment evidence is claimed.
+**In Progress / Authorized.** First-pass candidate delivered; independent review not yet run. OD-01=A (Owner decision, 2026-12-26); OD-02…OD-04 remain PENDING. No source implementation, runtime test, build, merge or deployment evidence is claimed.
 
 
 ## Independent review target pin
@@ -85,3 +85,14 @@ Review brief: [Independent Targeted Re-Review V0.1](INDEPENDENT-TARGETED-REVIEW-
 ## Current status
 
 **In Review / Authorized (design and governance documentation only).** Waiting for an independent reviewer. No implementation repository has been modified; no build/test result is claimed.
+
+
+## Owner decision update — OD-01
+
+Owner formally decided **Option A** on 2026-12-26: accept REST-first Alpha degradation and use conditional polling of the existing message read endpoint. The Owner Decision Record is authoritative. OD-02, OD-03 and OD-04 remain PENDING.
+
+The architecture V0.2, runtime V0.2 and independent review brief were aligned to this decision. This does not authorize implementation, backend changes, deployment or Connected Alpha release.
+
+## Updated review target
+
+The original review target was superseded by this decision-alignment update. Reviewer must use the final commit and exact blobs recorded below, not the earlier `ad25e501...` target.
