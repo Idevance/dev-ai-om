@@ -17,7 +17,7 @@
 5. **Product Task 语义已演进**：当前 backend 的 Product Task 面注释明确为 `owner_product_id` / Product-owned Task；WorkPackage 根锚为 Product。不要沿用旧 V0.2 文档中所有 task_product 关系都是当前主集合的过时描述。
 6. **Response Envelope 八类契约有真实类型白名单、payload 必填字段和 11 个状态词**；校验失败按纯文本降级，不伪造卡片。Envelope 展示本身与交互写回是两个不同机制。
 7. **不能把旧 AI Collaboration Workspace 四栏布局直接当作 React 页面结构**。已接受的 Product-centric IA 定义四个产品一级区域；旧 DR-C8 的 Navigation / Main / AI Chat / Context Panel 是 Shell 布局裁决。React 需要明确组合关系，不能混淆导航分类与空间布局。
-8. Resources 的 KB / PC / ProjC 读取 API 本轮尚未完成逐服务核验；第一版只可展示已核实的只读资源入口或诚实的未连接/不可用状态。
+8. Resources 已核实当前 AI-PM Project Knowledge、Project Cognition、Project Goal 的只读 API；旧独立 PC/KB/ProjC provider 不是当前 UI 读面。详见 §7 和 §10。
 
 ## 2. Goal-chat API 能力
 
@@ -209,16 +209,12 @@ Cognition 源码注释明确：V1 由人工启动 Run；当前只基于既有结
 
 ## 8. 其余能力缺口
 
-本轮未完成 KB / PC / ProjC provider 的逐项 live read contract 核验。因此：
-- Resources 可先设计为只读目录壳与来源状态面；
-- 各类别只有在确认真实服务端读取接口、身份边界和返回字段后才展示可用内容；
-- 不得用 pc-platform 能力目录替代 PC 服务资源内容，也不得把设计候选当作已部署服务。
-
-另需核验：
-- Goal-chat 消息提交后 Execution 查询/恢复与流式更新机制；
-- Product Overview 可用的 Product profile、Product task、Human Attention、WorkPackage 及 feed 数据拼装；
-- Review approval 读面与决策写回端点的实际角色约束；
-- Resources 各 provider 的真实只读 API。
+本轮已完成 Resources 当前 AI-PM Project Knowledge / Cognition / Project Goal 的读取接口映射。仍需核验：
+- Goal-chat 消息提交后 execution 查询/恢复、轮询/订阅和迟到事件处理机制；
+- Product Overview 可用的 Product profile、Product Task、Human Attention、WorkPackage 与 feed 字段及一致性语义；
+- Review approval 详情读面与决策写回端点的实际角色约束；
+- Resources 文档列表/搜索/详情的完整 DTO 字段、分页边界、revision freshness 与 Git root/index degraded 错误矩阵；
+- 新 KB / PC / ProjC clean rewrite 与现有 AI-PM Project Knowledge/Cognition 的后续迁移/共存边界，须由中央架构决策，不由 React UI 自行裁决。
 
 ## 9. 设计候选修订要求（本次审计结论）
 
@@ -229,7 +225,7 @@ DEV-TASK-166 V0.1 必须修订：
 4. Inbox 卡片必须呈现“可见但不可回复”、403、冲突、幂等提交与服务端回执状态。
 5. 重新定义四个一级区域与常驻 AI Chat / Context 面板的关系；不冻结旧四栏像素尺寸。
 6. 八类 Envelope 全部逐项映射；Artifact 不能遗漏。
-7. Resources 只保留已证实的只读占位，未核实 provider 明确列为缺口。
+7. Resources 以 Project Knowledge（documents/search/references/index-state）、Cognition（overview/knowledge）和 Project Goal 的已核实 GET 读面为准；隐藏 proposal/redline/veto/reindex、run-start 和 item-decision 写操作。
 
 ## 10. Source inventory
 
