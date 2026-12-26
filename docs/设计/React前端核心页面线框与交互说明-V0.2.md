@@ -1,8 +1,9 @@
 # React 前端核心页面线框与交互说明 V0.2
 
-- 日期：2026-12-26
+- 日期：2026-12-26（2026-12-27 同步 Owner AI Chat Scope 澄清）
 - 状态：**DESIGN CANDIDATE / 待独立 UX 评审与 Owner 验收**
 - 任务：DEV-TASK-166
+- Owner 澄清来源：[Issue #55 评论（2026-12-27 AI Chat Scope）](https://github.com/Idevance/dev-ai-om/issues/55#issuecomment-8106362634)
 - 主设计：[React 前端原生交互模型与体验方向 V0.2](React前端原生交互模型与体验方向-V0.2.md)
 - 上位约束：DEV-决策-020、HCI-01 Goal-chat UI 交互规范 V1.0
 
@@ -16,21 +17,68 @@
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ TopBar: Idevance / Product selector / Account                              │
 ├──────────┬───────────────────────┬──────────────────────┬───────────────────┤
-│ Navigation│ Main Area            │ Project-bound AI Chat│ Context Panel     │
-│ Overview  │ Product pages /      │ Project-owned        │ Context           │
-│ Goal-chat │ Product Goal-chat /  │ Goal-chat only       │ Sources           │
-│ Inbox     │ Inbox / Execution /  │                      │ Results           │
-│ Execution │ Resources / Settings │ Global AI → Project  │ Actions           │
-│ Resources │                       │ selector first       │ History Drawer    │
+│ Navigation│ Main Area            │ AI Chat (independent)│ Context Panel     │
+│ Overview  │ Product pages /      │ Scope = Product or   │ Context           │
+│ Goal-chat │ Product Goal-chat /  │ independent Project  │ Sources           │
+│ Inbox     │ Inbox / Execution /  │ (mutually exclusive) │ Results           │
+│ Execution │ Resources / Settings │ Scope selector first │ Actions           │
+│ Resources │                       │                      │ History Drawer    │
 └──────────┴───────────────────────┴──────────────────────┴───────────────────┘
 ~~~
 
 行为：
 - 四区均属于 V1 Shell；Shell 区域不是额外的产品 IA 导航项。
-- Product-owned Goal-chat 位于 Main Area；Project-owned Goal-chat 位于持久 AI Chat 区域。
-- Context Panel 对应 Project-bound AI Chat；Goal-chat 内部 Subject Workspace 只属于当前 Goal-chat Main Area。
-- Focus Mode 临时扩大 Main Area，退出后恢复四区；不得丢失 Project、Conversation、Context 或未保存工作。
-- 窄屏可折叠区域，但不得混合 Product / Project 会话或丢失当前 OwnerScope 标识。
+- AI Chat 是持久、独立入口，不是 Goal-chat Discussion；其会话 Scope 为 Product 或独立 Project（互斥，创建后不可变，见 §0.1）。Goal-chat 位于 Main Area，保持 HCI-01 既有交互规则；AI Chat 不承载 Goal-chat 会话。
+- Context Panel 对应 AI Chat 当前 Scope 的会话；Goal-chat 内部 Subject Workspace 只属于当前 Goal-chat Main Area。
+- Focus Mode 临时扩大 Main Area，退出后恢复四区；不得丢失 Scope 选择、Conversation、Context 或未保存工作。
+- 窄屏可折叠区域，但不得混合不同 Scope（AI Chat 的 Product / 独立 Project）或不同入口（AI Chat / Goal-chat）的会话，且必须保留当前 Scope 标识。
+
+### 0.1 AI Chat — Scope 选择、切换、历史恢复与未连接状态
+
+Scope 选择（未选 Scope 或新建会话时）：
+
+~~~text
+┌────────────────────────────────────────────────────────────┐
+│ AI Chat · 选择会话 Scope                                    │
+├────────────────────────────────────────────────────────────┤
+│ Product                                                    │
+│ [当前用户可访问的 Product 列表 ▾]                          │
+│                                                            │
+│ Independent Project（仅限无 Product 关联的 Project）       │
+│ [符合条件的独立 Project 列表 ▾]                            │
+│ ※ 有 Product 关联的 Project 不在此列出，不可选             │
+├────────────────────────────────────────────────────────────┤
+│ [取消]                                       [开始会话]    │
+└────────────────────────────────────────────────────────────┘
+~~~
+
+行为：
+- Scope 必须显式选择；不自动选择任何 Product / Project，不创建无 Scope 的会话。
+- 选择器分组呈现 Product 与符合条件的独立 Project；有 Product 关联的 Project 不得作为独立 Project Scope 出现。
+- Scope 在会话创建时确定且永久不可变；会话的消息、历史、Context / Sources / Results / Actions 均归属原始 Scope。
+
+历史与恢复：
+
+~~~text
+┌────────────────────────────────────────────────────────────┐
+│ AI Chat · 历史                          [History Drawer ▾] │
+├────────────────────────────────────────────────────────────┤
+│ [Product] Alpha 平台        · 2026-12-26 · 会话标题…        │
+│ [Project] tools-repo（独立）· 2026-12-25 · 会话标题…        │
+│ [Product] Alpha 平台        · 2026-12-24 · 会话标题…        │
+└────────────────────────────────────────────────────────────┘
+~~~
+
+行为：
+- 每条会话（当前与历史）必须可见标识其原始 Scope。
+- 从历史恢复会话时，继续使用其创建时的原始 Scope 与上下文；不得迁移、重指派或按当前选择改写。
+- 切换当前 Scope 选择只改变新建会话的目标，不修改任何既有会话的 Scope 或内容。
+- Product-bound 会话可讨论该 Product 及其下属全部 Project；引用或讨论某个下属 Project 不改变会话 Scope，也不把会话呈现为该 Project 的会话。
+
+未连接 / 不可用状态：
+- AI Chat 后端能力未接通或服务不可用时，显示 Not connected / Unavailable / Degraded，并说明状态依据；不伪造已发送、已回复或流式状态。
+- 输入区在不可发送时禁用或明确提示原因；重试路径明确；恢复后以服务端权威数据重建会话列表与上下文。
+- 不显示未经传输契约支持的 token streaming；状态未知时如实标为 Unknown。
 
 ## 1. Product Overview
 
@@ -318,6 +366,7 @@
 - Inbox 列表与详情分离为路由；回复草稿在切换前保留。
 - Execution 先展示 Task / Run 核心状态，再按需展开证据。
 - 不把桌面两栏/三栏缩成狭窄并排区域。
+- AI Chat 的 Scope 选择器与历史在窄屏以抽屉/独立页面呈现；会话的原始 Scope 标识不得丢失。
 
 ## 12. 评审清单
 
@@ -330,5 +379,8 @@
 - [ ] Inbox 期限、权限、幂等和冲突处理正确。
 - [ ] Execution 不合并不同权威状态或伪造全局时间线。
 - [ ] Resources 区分正式目标与当前实现。
+- [ ] AI Chat 与 Goal-chat 是分离入口；AI Chat Scope 规则（Product / 独立 Project 互斥、创建后不可变、选择器排除有 Product 关联的 Project）逐项成立。
+- [ ] AI Chat 当前与历史会话可见标识原始 Scope；恢复不迁移、不重指派。
+- [ ] AI Chat 未连接 / 不可用 / 未知状态诚实呈现，不伪造发送、回复或流式状态。
 - [ ] 所有页面覆盖 Empty / Error / Forbidden / Conflict / Unknown。
 - [ ] 桌面、平板、手机布局可用且可访问。
