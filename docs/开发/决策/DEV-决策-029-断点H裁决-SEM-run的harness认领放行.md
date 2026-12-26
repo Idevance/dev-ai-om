@@ -17,6 +17,14 @@
 - 批准后授权 [DEV-TASK-163](../任务/DEV-TASK-163-SEM-run的harness认领放行.md) 实现（ai-pm 单仓）；MCP-001 0.2.0 additive 注记（`pm_claim_task` 对通道②/③下 SEM run 的可认领语义）随交付由控制会话整合。
 - 不变量：既有 27 工具零语义变化（仅 claim 候选扩）；租约签发/验证链零改动；通道矩阵零变化。
 
+## 2A. 实现扩展附记（D29-4；DEV-REVIEW-163 C-1 要求的 Owner 可见留痕，2026-12-26 控制会话整合）
+
+实现交付（DEV-TASK-163，ai-pm `0b63ef78`+`a226774d`）在 D29-1「放行 queued」基础上，将 **sync 映射的无租约 claimed/running 形态**同样纳入可认领（`executor_kind='sem'` 且租约三字段全 NULL 且 generation=0 且 executor_session IS NULL——"从未有任何执行权签发"五条件合取；claimed 经既有 B3-1 归一化重领；running 保持 running 事实直附租约）。
+
+**动因（实态）**：162 已部署（SEM 真实推进 bound/starting/running），sync_round 会把仍无租约的 SEM run 映射为 claimed/running——queued-only 门禁将使 attempt 7 重新撞 conflict，批复字面在部署后即不成立。语义核证（DEV-REVIEW-163）：五条件合取 = 从未签发执行权，不违反 D29-3「不重复认领」不变量本意；running 直附并发安全四层防线（Project 行锁/SKIP LOCKED/条件谓词 hash IS NULL 臂/认领后分支不可达）成立。
+
+**附记性质**：实现扩展的实现留痕（非新裁决）——实现在派发链中如实呈报、评审独立核证自洽；Owner 若否决本扩展，回滚路径 = ai-pm 回退 `a226774d`（不影响 0b63ef78 的 queued 放行）。另随交付登记：SEM run 首报 started 后 `executor_kind` 保持 `'sem'`（翻转守卫，sync/释放 sweep 持续覆盖——防释放链断裂）。
+
 ## 3. 登记口径
 
 本提案为控制会话按 Owner「按照你的推荐执行」授权链的**设计裁决呈报**；裁决本身待 Owner 批复（「批准 029」即 D29-1 生效 + 163 激活）。

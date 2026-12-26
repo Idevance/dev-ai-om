@@ -1,7 +1,7 @@
 # IVP-AI-PM-MCP-001 — 外部 Harness/Agent ↔ ai-pm 内嵌 `/mcp` 通信边界
 
 - 状态：**草稿（Draft）**——未经评审、未经批准、不构成任何实现授权；不得据本记录的 TBD 或示例臆造线路行为
-- 版本：`0.2.0`
+- 版本：`0.2.1`
 - 创建/更新日期：`2026-12-26`
 - 提供方负责人：Idevance/ai-pm（pm-api 鉴权层 + pm-mcp 工具层；具体责任人 TBD）
 - 消费方负责人：TBD（首个消费方为 OpenCode 等 Harness 的接入实现，派发前待定）
@@ -270,7 +270,7 @@ Content-Type: application/json
 | `pm_discovery_submit_answers` | 提交 AI 澄清问题和/或转达用户答案进发现会话；仅采集，最终知识仍走提案 | `ensure_member`（`tools.rs:1258`） | 否 |
 | `pm_discovery_submit_proposal` | 从发现会话提交知识库变更提案：走既有 `propose_document` 链（质量门、红线挂起、`base_revision_id` 乐观并发）并镜像到 `discovery_proposal` | `authorize(AiPm)`（`tools.rs:1319`） | 否 |
 | `pm_discovery_complete` | 把一轮发现标记为 `COMPLETED` 或 `REVIEW_REQUIRED`；只关闭采集轮，提案仍由人在 Web 控制台批准 | `ensure_member`（`tools.rs:1450`） | 否 |
-| `pm_claim_task` | 以执行者身份领取指定任务的 Run（Model A）：签发一次性租约明文并锁定各仓库基线；与 `AI_PM_RUN_DISPATCH` 开关无关（该开关只门控无人值守 worker） | `authorize(DevAgent)`（`tools.rs:701`） | 否 |
+| `pm_claim_task` | 以执行者身份领取指定任务的 Run（Model A）：签发一次性租约明文并锁定各仓库基线；与 `AI_PM_RUN_DISPATCH` 开关无关（该开关只门控无人值守 worker）。**0.2.1 候选语义扩展（D29-1/D29-4）**：SEM 已受理 Run（`executor_kind='sem'`）在 MCP 层可认领——三形态：queued；sync 映射的无租约 claimed（B3-1 归一化重领）；sync 映射的无租约 running（running 事实直附租约，租约三字段全 NULL 且 generation=0 为前提）；可见性仍为调用方既有谓词；签发真租约后进入统一租约生命周期；ai-pm 自有通道（worker 扫描/dispatch 重派）对 SEM Run 排除不变；SEM Run 首报 started 后 `executor_kind` 保持 `'sem'`（sync/释放 sweep 持续覆盖）。证据 ai-pm `a226774d` | `authorize(DevAgent)`（`tools.rs:701`） | 否 |
 | `pm_get_run_context` | 读所持 Run 的完整执行契约：目标、约束、验收标准、交付物、各仓基线、知识引用、git 分支与策略快照；要求租约令牌；**不续租** | `ensure_member` + `verify_lease`（`tools.rs:750`、`:751-759`） | 否 |
 | `pm_report_progress` | 所持 Run 的心跳与进度上报：续租（严格向前）；首个 `stage='started'` 经受守状态机把任务推进到 running；`blocked=true` 记 `run_blocked` 审计不改任务状态 | `authorize(DevAgent)`（`tools.rs:770`） | 否 |
 | `pm_submit_result` | 提交一次 Run 的交付：各仓提交、变更文件数与测试证据；平台对每个申报提交对照实际 git 工作区校验（须等于工作区 HEAD 且从锁定基线下行），记录交付清单并把任务推进到 `submitted`；业务驳回以 `outcome='rejected'` + 机器可读码回答，不是工具失败 | `authorize(DevAgent)`（`tools.rs:831`） | 否 |
@@ -470,3 +470,4 @@ Run/Task 状态由 AI-PM 拥有并通过守卫状态机推进；消费方不得�
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-19 | 初始草稿：登记 ai-pm 内嵌 `/mcp` 的传输、通道矩阵（①②已实现、③designed/pending）、26 工具清单与权限归类、执行生命周期线路、错误模型、幂等与一致性清单 | 未启用；Draft，不构成实现授权 | 起草智能体候选稿；来源基线 ai-pm `ccd0fba8` + dev-ai-om main `7e81fe35`；待 DEV-REVIEW 与 Owner 评审 |
 | 0.2.0 | 2026-12-26 | **additive（26→27）**：新增 D 类只读工具 `pm_resolve_execution`（执行引用解析，断点 D 候选 b 落地）——§6.3 D 表新增行、计数 14→15（`ensure_member` 16 处）；入参 `execution_id: UUID`，输出 `(project_id, task_id, run_id, attempt)` + task title/description + project_name；三通道可用（①interactive、②仅 `PM_MCP_READ`、③owning-team 谓词，C5-6 真实团队凭据 HTTP 链实证）；错误体同模板无存在性泄漏；既有 26 工具/12 项权限门/会话模型零改动 | 向后兼容（§10 预期 additive：`tools/list` 追加）；Draft 状态不变 | 依据 [DEV-决策-028](../docs/开发/决策/DEV-决策-028-断点D裁决-MCP执行解析工具-2026-12-26.md)（Owner「按照你推荐」批准候选 b）；实现 ai-pm master `0c4157df`（DEV-TASK-157）；[DEV-REVIEW-157](../../result/DEV-TASK-157/DEV-REVIEW-157-独立评审-2026-12-26.md) PASS（2022 passed/0 failed 门禁亲跑）；中心登记由控制会话按 §6 评审要素整合 |
+| 0.2.1 | 2026-12-26 | **additive（语义注记）**：`pm_claim_task` 候选扩展——SEM 已受理 Run 三形态可认领（queued / sync-claimed-no-lease / sync-running-no-lease，租约纪律不变），+ SEM Run executor_kind 翻转守卫。断点 H 修复（DEV-决策-029 D29-1/D29-4） | 向后兼容（候选集扩；既有非 SEM 认领零变化；权限矩阵零变化）；Draft 状态不变 | 依据 DEV-决策-029（Owner「继续」批复 D29-1 + D29-4 实现扩展附记）；实现 ai-pm master `a226774d`（DEV-TASK-163）；[DEV-REVIEW-163](../../result/DEV-TASK-163/DEV-REVIEW-163-独立评审-2026-12-26.md) PASS WITH CONDITIONS（2031/0 一次全绿；C-1 D29-4 附记已整合） |
