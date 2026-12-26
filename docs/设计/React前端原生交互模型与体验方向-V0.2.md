@@ -1,0 +1,278 @@
+# React 前端原生交互模型与体验方向 V0.2
+
+- 日期：2026-12-26
+- 状态：**DESIGN CANDIDATE / OWNER 授权下的主设计方向 / 待独立 UX 评审与 Owner 验收**
+- 任务：DEV-TASK-166
+- 目标仓库：[Idevance/frontend](https://github.com/Idevance/frontend)
+- 取代：[交互设计候选 V0.1](React前端交互设计候选-V0.1.md) 与 [核心页面线框 V0.1](React前端核心页面线框-V0.1.md) 的旧 Shell / 页面布局建议；V0.1 的源码事实审计与安全边界继续有效。
+- 正式 IA 决策：[DEV-决策-020](../开发/决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)
+- 后端能力审计：[API Capability Map](../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)
+
+> 本设计从用户任务与 AI-PM 领域模型重新出发，不以旧 Vue 页面、组件、导航布局或固定列宽为原型。它重做的是 React 的工作体验，不擅自重开已经正式接受的产品 IA、安全规则或领域权威。
+
+## 1. 核心设计决定
+
+**React 采用“意图驱动的 Product 工作台”，而不是“传统后台 + 永驻聊天侧栏”。**
+
+用户进入系统不是为了管理页面，而是为了两类主要工作：
+1. 与 LLM 团队围绕 Product 目标讨论、澄清、形成可复用成果；
+2. 在 Harness 执行被中断时及时响应，解除阻塞或完成必要的人类决策。
+
+其他能力围绕这两类工作提供可追溯的观察和材料支持。
+
+### 明确决定
+
+- 不复制 Vue 版的 Shell、页面排列、组件或交互细节。
+- 不采用永久占据屏幕宽度的 AI Chat 侧栏。Goal-chat 自身就是完整工作空间；用户进入它时获得主要画布，而不是在每个业务页面都被聊天框挤占空间。
+- 不将 Agent / LLM Team 作为用户需要管理的对象。用户面对统一的 Goal-chat 团队体验。
+- 不把 Subject、OwnerScope、Project ID、Execution ID 等内部概念变成用户必须填写的表单。
+- 不建立通用命令中心、通用 Agent 控制台或全局知识库，除非真实产品能力与后续决策明确需要。
+- 不为了展示“AI 正在工作”而制造未经服务端/运行时确认的流式状态。
+- 产品 IA 保持 DEV-决策-020 已接受的四区：Goal-chat、Harness Inbox、Execution、Resources；Product Overview 为默认入口；管理能力归 Settings。
+- Project 是系统内部关联与筛选/下钻维度，不作为用户启动工作时的必选步骤。
+
+## 2. 用户心智模型
+
+用户只需理解四件事：
+
+| 用户问题 | 产品提供的概念 | 用户不需要理解 |
+|---|---|---|
+| 我现在要和团队讨论什么？ | Goal-chat | LLM Agent 编排、OwnerScope |
+| 现在有什么事情需要我处理？ | Harness Inbox | interaction.required 事件协议、审批队列内部实现 |
+| 系统正在执行什么、结果如何？ | Execution | Task/Run/Worker 的内部状态机实现 |
+| 有哪些可引用的资料和认知？ | Resources | Provider、索引引擎、知识服务部署拓扑 |
+
+Product 是默认上下文。用户可以在有权限的 Product 之间切换；Project 仅在来源、归属或筛选确有帮助时出现。
+
+## 3. 全局结构：轻导航 + 单一主画布
+
+### 桌面布局
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ Idevance   Product: [当前 Product ▾]              Search*   Account  │
+├──────────┬───────────────────────────────────────────────────────────┤
+│          │                                                           │
+│ Overview │                    主工作画布                             │
+│          │                                                           │
+│ Goal-chat│  当前区域的完整内容；详情使用独立 URL                       │
+│          │  不预留固定宽度给 Chat / Context / Inspector                │
+│ Inbox    │                                                           │
+│          │                                                           │
+│ Execution│                                                           │
+│          │                                                           │
+│ Resources│                                                           │
+│          │                                                           │
+│ Settings │                                                           │
+└──────────┴───────────────────────────────────────────────────────────┘
+```
+
+- 左侧是轻量 Product 区域导航；当前区域突出显示。
+- 主画布根据用户任务自适应，不强制三栏/四栏。
+- 详情、来源、上下文、证据使用页内展开、抽屉或独立路由；仅在确实需要对照时才并排。
+- 不设置常驻 AI Chat 侧栏；从任何区域可以明确跳转到相关 Goal-chat，并携带可验证的来源引用。
+- 不设置常驻 Context Panel；上下文随当前任务出现，避免每页重复显示同一组元数据。
+- 顶部 Product 切换器只列出当前用户可访问 Product；无有效上下文时先完成 Product 选择。
+- 全局 Search 标记为候选，只有后端存在可用的统一搜索读面后才启用。
+
+### 响应式
+
+- 桌面：轻导航 + 主画布；详情按需采用侧抽屉。
+- 平板：导航收起；详情采用覆盖层。
+- 手机：单列任务流；导航抽屉；详情独立页面。不得把桌面多栏简单压缩成狭窄并列列。
+
+## 4. Product Overview：行动摘要，不是指标仪表盘
+
+首页只回答：
+1. 哪些事情需要我处理？
+2. 我上次和团队讨论到哪里？
+3. 当前 Product 有哪些正在进行的工作？
+4. 我如何继续？
+
+推荐顺序：
+1. **Needs your attention**：真实 Human Attention 项目；是最重要的首屏区域。
+2. **Continue Goal-chat**：最近讨论/明确的继续入口；不把所有 Subject 展开成复杂管理树。
+3. **Active work**：Product 范围内有权读取的 Task / WorkPackage 摘要；Task 与 Run 状态分开。
+4. **Recent outcomes**：有来源的已完成结果或交付。
+5. **Resources availability**：只呈现当前可用性和资源入口，不将缺失 Provider 伪装为已连接。
+
+不做大屏 KPI、无业务意义的统计卡片、虚构趋势图或 Agent 数量看板。首页每一块都必须能回答“这帮助用户做什么决定/继续什么工作”。
+
+## 5. Goal-chat：主协作工作空间
+
+### 5.1 主画布
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ Goal-chat  ·  Product context                       [Complete] [⋯]  │
+├──────────────────────────────────────────────────────────────────────┤
+│ Subject / 当前讨论标题                         [切换讨论 ▾] [Fork]  │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│                         讨论时间线                                   │
+│                                                                      │
+│  User message                                                        │
+│                                                                      │
+│  Team response                                                      │
+│  - 结论 / 分歧 / 依据 / 不确定性                                     │
+│  - 结构化结果（Recommendation / Proposal / Question / ...）          │
+│                                                                      │
+│  已保留的 Discussion Output（如有）                                  │
+│                                                                      │
+├──────────────────────────────────────────────────────────────────────┤
+│ 用自然语言继续讨论…                                                  │
+│                                                        [Send]        │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- 对话是主要交互方式；自然语言优先，不要求用户选择 Agent、填写复杂表单或预先定义完整 Goal。
+- 用户只看到统一团队回复。角色分歧、专业依据和不确定性由团队回复组织呈现；不让用户管理多个 Agent。
+- Subject 是讨论分支/上下文边界；用户通过自然语言表达切换或派生意图，必要时提供明确的 Subject 切换控件，但不把内部 ID 暴露给用户。
+- Subject fork 的历史可见边界必须准确；不能把 fork 后的消息混入源 Subject。
+- Goal 由 LLM 整理为候选，用户明确确认后才成为 Confirmed。
+- Discussion Output 只在用户明确保留后持久化；它不是每条消息副本，也不是正式 CUT、Task 或已批准决策。
+- 已保留 Output 以轻量 Workspace/折叠区域呈现，不另造独立知识库导航；跨 Subject / Goal-chat 的发现、读取和引用遵守现有可见性规则。
+- Goal-chat Completed 后才进入候选材料 handoff；Cancelled 不触发正式交接；选择 Output 不等于确认 CUT。
+
+### 5.2 结构化响应
+
+八类 Response Envelope 在同一对话时间线中呈现为语义明确的响应块，而不是八种互不相干的页面：
+- informational：团队说明；
+- recommendation：建议及利弊；
+- proposal：候选方案及影响；
+- question：等待用户补充的问题；
+- decision：决策内容与来源；不得将模型生成的文字伪装为 Owner 决策；
+- artifact：可打开的成果、版本与来源；
+- action-request：动作、影响、权限和人类确认要求；
+- execution-result：执行事实、状态和证据。
+
+Envelope 是展示契约，不是命令/权限。未知或无效 payload fail-closed，降级普通文本；未知写操作不显示。
+
+### 5.3 运行状态
+
+- 用户消息与 Execution 接受结果分开表达。
+- 提交成功由服务端确认；乐观 UI 只能标记“正在发送”，不能提前说“已开始执行”。
+- 仅在实际传输契约支持时展示 token streaming / tool progress；不以动画代替事实。
+- 一条用户消息对应一个 Execution；同一 Subject 内多个 Execution 的消息关联与顺序清楚。
+- 用户切换 Subject 不改变已开始 Execution 的源上下文。
+- Generation 的取消与 Goal-chat 生命周期 complete/cancel 不混淆。
+- 刷新后以服务端/运行时可恢复状态为准；不可恢复时标为状态未知，不伪造“仍在运行”。
+
+## 6. Harness Inbox：优先级明确的人工工作队列
+
+Inbox 是用户第二个核心入口。它只回答“为什么需要我、我能做什么、提交后发生了什么”。
+
+### 列表
+- 默认聚焦需要当前用户处理的事项；不做普通通知瀑布流。
+- 每项显示原因、来源、所需动作、服务端状态和真实期限（如有）。
+- Needs info / needs decision / needs approval / external dependency / no executor / waiting 等原因以可理解语言展示。
+- deadline_at 存在时展示截止时间；对适用的默认人工介入规则，按服务端权威期限展示。没有 deadline 的审批项不显示倒计时；waiting since 不等于 deadline。
+- 卡片可见与当前用户有权回复/审批是两件事；无权时可查看的项目清楚标识“当前账号不可处理”，不能提供假操作。
+- 列表刷新不能覆盖尚未提交的用户输入。
+
+### 详情与动作
+- 详情显示请求全文、必要上下文、来源 Task/Run/Project、历史和权限状态。
+- 回复 / 补充信息优先采用自然语言；结构化字段只在真实协议要求时出现。
+- 审批是明确的人类决策动作，显示影响和不可逆性；不把 AI 建议当作默认选项。
+- 提交时使用幂等语义；服务端确认前显示 submitting，收到 403 / 409 / 5xx 分别解释。
+- 并发冲突后保留草稿，重新加载权威状态；不自动重放可能产生副作用的请求。
+- 不设计批量批准/拒绝；除非未来明确证明批量语义与授权边界安全。
+
+## 7. Execution：只读观察与追溯
+
+Execution 不是第二个项目管理系统，也不是控制 Agent 的后台。
+
+- 列表展示有权读取的 Product Task / WorkPackage 关联；Project 作为来源信息或筛选器。
+- 详情以 Task 为入口，Run 是 Task 下的独立执行实例。
+- 分开展示 Task state、Run state、Agent 状态、waiting、delivery、review、acceptance；不合并为一个“总状态”。
+- Timeline 只聚合同一权威读面可保证一致性的事件；不同 Project 的事件流不拼成虚假的全局事务时间线。
+- Logs、Artifacts、Commits、Collaboration 和 authorization 作为按需展开的证据，而非默认全部展开。
+- 重试、取消、继续等控件只有在服务端契约和授权明确存在时才显示；请求已发出不等于状态已改变。
+- 目标是让用户看懂执行结果、阻塞点与证据，不要求用户操作 Agent 内部细节。
+
+## 8. Resources：产品目标与当前可用能力分离
+
+正式产品决策 DEV-决策-020 D20-3 的目标范围为 KB / PC / ProjC 只读资源目录和状态；当前 AI-PM main 可核实的后端读面则是 Project Knowledge、Cognition 和 Project Goal。二者不完全一致。
+
+本设计采用两层表达：
+1. **产品信息架构层**：保留 Resources 区域及 KB / PC / ProjC 作为正式目标资源概念，不自行修改 Owner 决策。
+2. **当前能力层**：只呈现已经接通并经服务端验证的资源；Project Knowledge / Cognition 可作为当前可用的项目知识能力展示，但必须明确其与正式 KB / PC / ProjC 资源定义的映射尚待中央架构确认。未接通资源显示 Not connected / Not available，不伪造数据。
+
+Resources 初期保持只读。禁止在此区域提供知识提案、红线确认、veto、索引重建、Cognition run-start 或 item decision 等写操作。搜索只在 Project 上下文与真实读取端点明确时开放。
+
+## 9. 核心跨区旅程
+
+### A. 从目标讨论到可追溯执行
+1. 用户在 Product Overview 进入 Goal-chat，自然语言开始讨论。
+2. 团队澄清问题、整理 Goal 候选；用户决定是否确认。
+3. 团队提出 Recommendation / Proposal / Artifact 等；用户明确选择需要保留的 Discussion Output。
+4. 用户确认 Goal-chat 完成后，按规则选择候选材料交接。
+5. AI-PM 建立正式 CUT 草案；用户在权威 CUT 工作流中逐项审查。
+6. 后续 Task / Run 出现后，用户从来源链接进入 Execution 查看事实和证据。
+7. 返回 Goal-chat 时保留原 Subject 与 Output 来源，不把 CUT/Task 状态镜像成聊天状态。
+
+### B. Harness 中断 → 人类响应
+1. 用户从 Overview 或 Inbox 看到需要自己处理的事项。
+2. 打开详情，理解原因、上下文、期限与当前权限。
+3. 以自然语言回复或执行有权的人类决策。
+4. 等待服务端确认；冲突/无权/失败时保留输入并解释。
+5. 返回 Execution 查看被解除的阻塞及后续 Run 状态。
+
+### C. 从执行结果查看资源
+1. 用户从 Task / Run 结果打开引用的 Artifact / Resource。
+2. Resources 显示其来源、Product/Project 归属、版本和可用性。
+3. 无权或未接通时如实说明，不泄露资源存在性。
+
+## 10. 页面状态与文案规则
+
+所有区域统一区分：
+- Loading：正在读取；
+- Empty：服务端成功返回空；
+- Unavailable：服务或资源不可用；
+- Not connected：目标资源/provider 尚未接通；
+- Degraded：部分能力可用并说明缺口；
+- Stale：数据可能过期；
+- Submitting：动作正在提交；
+- Accepted：服务端已接受请求；
+- Running：权威运行时确认执行中；
+- Completed / Failed / Cancelled：权威终态；
+- Forbidden：当前用户不可访问或不可执行；
+- Conflict：服务端状态已变化；
+- Unknown：无法确定真实状态。
+
+不使用一个绿色“成功”状态覆盖请求接受、执行完成和人工审批完成三种不同事实。
+
+## 11. 视觉方向
+
+视觉方向由 React 独立建立，不复刻旧 Vue 页面或组件：
+- 安静、清晰、内容优先；减少重卡片、仪表盘装饰和重复边框。
+- 主要层级靠排版、留白和明确的内容分组建立；颜色只承担状态语义。
+- 对话与长文本阅读优先；结构化响应在时间线中保持一致节奏。
+- Inbox 需要明确的紧急度与行动状态，但不使用未经服务端支持的假倒计时。
+- Execution 以证据层级、状态差异和可追溯性为主，不做复杂运营大屏。
+- 支持浅色/深色、键盘操作、屏幕阅读器、减少动态效果和中英文术语一致性。
+- 可评估既有设计系统的 tokens / 原则，但不继承 Vue 组件的结构和限制；是否复用具体 token 由设计系统审计和架构任务给出证据。
+
+## 12. 仍需联合确认的事项
+
+1. DEV-TASK-165 的 React 架构能否自然支持 Subject / Execution 生命周期、多个并发 Execution、状态恢复与结构化响应渲染。
+2. DEV-决策-020 D20-3 的 KB / PC / ProjC 目标资源与当前 Project Knowledge / Cognition 后端能力如何映射；由中央架构给出事实与决策，交互设计不擅自等同。
+3. 当前 Human Attention API 的 deadline_at、默认人工介入超时与 approval / waiting 类型的映射必须逐项对照当前后端源码。
+4. 当前 Product-owned Task / WorkPackage 能力与 Execution 页面数据来源需与最新实现基线复核。
+5. Design System V1.0 的 tokens、组件规则与 React 独立视觉方向的继承范围需独立评估。
+6. 独立 UX reviewer 对主要旅程、认知负担、可访问性和状态诚实性进行评审。
+
+## 13. 授权与边界
+
+本设计在 Owner 2026-12-26 授权下属于交互设计工作。它不授权修改 Idevance/frontend 源码、依赖、配置、API、协议、后端或 Vue 生产入口；不创建实现分支/PR，不部署，不改变既有正式决策。独立评审与 Owner 验收完成后，仍须另行获得实现授权。
+
+## 14. 本轮设计决策记录
+
+- **D166-RD-01**：不复制旧 Vue 的页面和 Shell；React 使用轻导航 + 单一主画布。
+- **D166-RD-02**：不采用常驻 AI Chat 侧栏；Goal-chat 是独立完整工作空间。
+- **D166-RD-03**：用户面向自然语言和产品任务，不面向 Agent 管理、内部 ID 或复杂表单。
+- **D166-RD-04**：保持已接受 Product-centric 四区 IA 与 Product Overview 默认入口。
+- **D166-RD-05**：Resources 正式目标和当前后端能力分层呈现；不自行改写 D20-3。
+- **D166-RD-06**：Human Attention 的期限按服务端真实 deadline 展示；区分 intervention、approval、waiting。
+- **D166-RD-07**：Execution 以只读追溯为主，不建设第二套任务管理或 Agent 控制台。
+- **D166-RD-08**：不建立常驻上下文面板、全局 Agent 控制台或无真实读面的通用搜索。
