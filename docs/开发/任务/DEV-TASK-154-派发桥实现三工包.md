@@ -89,3 +89,11 @@
 - **SEM_INSTALL_CREDENTIAL_KEY 轮换**：备份 `.env.bak-20261226-installkey-rotate`；旧 fp16 `fc516f237eafbf8a` → 新 fp16 `6048cc36b1dd93a6`（len 44，仅 1 行变更、明文零终端）；sem-server 重建 → 心跳 healthy、ERROR=0。安全窗口成立（无在途密封凭据）；**新键兑换证明随 attempt 6**。
 - **161 交付并入**：模板六步 MCP 闭环序列 + `--model deepseek/deepseek-v4-pro`（[DEV-REVIEW-161](../../result/DEV-TASK-161/DEV-REVIEW-161-独立评审-2026-12-26.md) PASS；window main `82b764e..7974b5d` 已推；本机 runner 已更新 7974b5d + 显式 PATH 重启心跳 healthy）；opencode 凭据 store 修复（2.5.1 不读 auth.json——flash-only 根因，key 已导入 store 并实测 v4-pro 路由）。
 - **attempt 6（run `69cfd37b`）已投放**：预期模型按六步纪律自主 claim→progress→submit（绕过断点 E sync 缺口由模型账面推进）+ 新封装键兑换实证。
+
+### attempt 6 终局与断点 H 定案（2026-12-26 15:13–15:31，run `69cfd37b`）
+
+**三重验证全部成立**：① 新模板渲染生效（`Complete the following steps, in order…`）；② `--model deepseek/deepseek-v4-pro` 生效（cli starting args 实证）；③ **新封装键兑换成功**（credential 新键密封 → bootstrap redeem → MCP connected）。harness 17 分钟 exit 0，marker 更新（dev-ai-om 目录 15:13:16）。
+
+**模型行为（v4-pro，session `Execution 69cfd37b MCP workflow`，30 消息）**：resolve ✓ → get_task_context ✓ → 工作 ✓（含文件复验 read）→ **claim conflict ×3 持续** → progress/submit 无租约 blocked → reacquire/discover_runs 403（命令码正确拒绝）→ **诚实收尾报告**（"must report an honest outcome… 1-3 completed; 4 conflict; 5-6 blocked"）——161 纪律全生效：403 换道、不重试同错、不静默结束。
+
+**断点 H（新定案）**：`pm_claim_task` 候选谓词排除 SEM run（claim.rs：`executor_kind<>'sem' AND sem_request_id IS NULL`——防 ai-pm 自有 runner 抢占），但 SEM 通道合法执行者 = harness 经 MCP → **SEM run 的 claim/租约/submit 账面链不闭合**（sync_round 仅改状态不签租约；`pm_submit_result` verify_lease 硬依赖真租约）。attempt 5/6 两次独立实证。修复设计候选（呈报 Owner 裁决）：**claim 谓词对 SEM run 放行 harness 认领**（executor_kind='sem' 的 queued run 纳入候选、签发真租约、复用 resolve 同款可见性谓词）——方案 2（submit 豁免租约）否决（租约纪律弱化）。转 [DEV-决策-029](../决策/DEV-决策-029-断点H裁决-SEM-run的harness认领放行.md)（Proposed）+ [DEV-TASK-163](DEV-TASK-163-SEM-run的harness认领放行.md)（待批）。

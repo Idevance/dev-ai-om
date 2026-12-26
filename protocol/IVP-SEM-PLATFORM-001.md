@@ -1,7 +1,7 @@
 # IVP-SEM-PLATFORM-001 — AI-PM ↔ SEM Execution Message Protocol
 
-- Status: **Approved**（已批准 0.3.2，2026-12-26 additive 修订：§3.1.1 `mcp_registration` **Authorization 值形态规则**（Bearer scheme 强制）——控制会话按断链复走实测断点 F 定案整合（Runner 修复轮随 [DEV-TASK-154](../docs/开发/任务/DEV-TASK-154-派发桥实现三工包.md) 收尾）；0.3.1 additive：`credential` wire 成员收编——WP-B 实现并经 [DEV-REVIEW-154-WPB](../result/DEV-TASK-154/DEV-REVIEW-154-WPB-独立评审-2026-12-25.md) PASS WITH CONDITIONS（修复轮闭环，评审定向确认放行）+ sem main `7f1e5c0` 合并部署实证；0.3 基线批准口径不变：2026-12-25 Owner「按推荐」批准 T-1…T-11 裁决包 [DEV-决策-027](../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) + [DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md) PASS WITH CONDITIONS + 修订轮 1 定向复核 PASS；**批准 ≠ 实现授权：实现归 [DEV-TASK-154](../docs/开发/任务/DEV-TASK-154-派发桥实现三工包.md)，另经其门禁（实现 → 独立评审 → Owner 验收 → 手动合并）**）
-- Contract version: 0.3.2（Approved 2026-12-26；0.2 → 0.3 → 0.3.1 → 0.3.2 变更明细见 §11 变更历史）
+- Status: **Approved**（已批准 0.3.3，2026-12-26 additive 修订：**§3.3.1 `infrastructure_state` 生命周期词表与触发节点表**（sem `c3500e5`/迁移 0018 实证，DEV-REVIEW-162 C-1 控制会话整合）——断点 E 修复的规范载体；0.3.2 additive：§3.1.1 `mcp_registration` **Authorization 值形态规则**（Bearer scheme 强制）——控制会话按断链复走实测断点 F 定案整合（Runner 修复轮随 [DEV-TASK-154](../docs/开发/任务/DEV-TASK-154-派发桥实现三工包.md) 收尾）；0.3.1 additive：`credential` wire 成员收编——WP-B 实现并经 [DEV-REVIEW-154-WPB](../result/DEV-TASK-154/DEV-REVIEW-154-WPB-独立评审-2026-12-25.md) PASS WITH CONDITIONS（修复轮闭环，评审定向确认放行）+ sem main `7f1e5c0` 合并部署实证；0.3 基线批准口径不变：2026-12-25 Owner「按推荐」批准 T-1…T-11 裁决包 [DEV-决策-027](../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) + [DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md) PASS WITH CONDITIONS + 修订轮 1 定向复核 PASS；**批准 ≠ 实现授权：实现归 [DEV-TASK-154](../docs/开发/任务/DEV-TASK-154-派发桥实现三工包.md)，另经其门禁（实现 → 独立评审 → Owner 验收 → 手动合并）**）
+- Contract version: 0.3.3（Approved 2026-12-26；0.2 → 0.3 → 0.3.1 → 0.3.2 → 0.3.3 变更明细见 §11 变更历史）
 - Provider: SEM (Idevance/sem)
 - Consumer: AI-PM (Idevance/ai-pm)
 - Transport: signed HTTP request/response; internal HTTP or HTTPS deployment profile as documented by SEM
@@ -112,6 +112,21 @@ Exact DTO fields, requiredness, size limits, signature coverage and response env
 
 依据：ai-pm 读回面现状仅见 `accepted/release_requested` 两态（+binding/runner），无法区分运行中/退出/不确定（blob `3d320513` sync_round）；观察事实权威在 DATA-001 §5.6 不动——本成员只是快照摘要投影，不新增事实源。
 
+### 3.3.1 `infrastructure_state` lifecycle vocabulary（0.3.3 additive；normative, 自 sem `c3500e5` 生效）
+
+SEM 自 0.3.3 起将 `execution.infrastructure_state` 随交付/执行生命周期**同事务推进**（迁移 `0018_execution_lifecycle_state.sql`，词表 CHECK 扩列 + 单调秩守卫 `sem_execution_state_rank`，零既有行改写；存量 `accepted` 行由下一次生命周期事件自然激活）：
+
+| 写点（触发节点） | 写出状态 | 秩 |
+|---|---|---|
+| 分配/绑定（claim 绑定事务） | `bound` | 2 |
+| 回执受理（receipt accepted） | `starting` | 3 |
+| observation `started` | `running` | 4 |
+| observation `exited` | `exited` | 4 |
+| release 受理（与 delivery 终态化 + release_log 同 commit） | `released` / `released_unbound` | 5 |
+| uncertain observation | **不推进**（fail-safe） | — |
+
+**ai-pm 消费语义（零改动，DEV-REVIEW-162 词表对照全收敛）**：`bound/starting→MarkClaimed`、`running→MarkRunning`、`released/released_unbound→MarkFailed(sem_released_externally)`、`exited→NoOp`（**有意**：完成事实归 `pm_submit_result` own，SEM 侧退出事实不产生 ai-pm 失败判定）、`accepted/release_requested→NoOp`。归一规则 `trim+lowercase+去 '_'` 下无孤儿态。兼容性：additive 超集（旧二进制仍可写 `accepted/release_requested` 不违新约束）；旧 SEM 二进制读新状态行会 parse 失败（回滚 runbook 须记：回退前确认无新状态行）；ai-pm 读回面为自有 String 结构不受影响。依据 = DEV-TASK-162（sem main `c3500e5`，[DEV-REVIEW-162](../result/DEV-TASK-162/DEV-REVIEW-162-独立评审-2026-12-26.md) PASS WITH CONDITIONS C-1 本节即整合）+ DEV-REVIEW-154 断点 E 定案。
+
 ## 3A. Content-separation invariants（normative；0.3 新增）
 
 1. The dispatch command carries only: identifiers, the bootstrap reference object, `harness_profile`, and `runner_requirements`. Task bodies, business prompts, business context, acceptance criteria, business instructions and result payloads MUST NOT traverse this protocol in any field.
@@ -211,6 +226,7 @@ SEM owns its API/event schema and infrastructure semantics. AI-PM owns callback 
 | 0.3 | 2026-12-25 | 派发桥定稿整合：R-1…R-9 全量应用（依据[定稿提案草案](IVP-SEM-PLATFORM-001-定稿提案草案-2026-12-25.md) blob `98312206`，修订轮 1 @ `119ebb88`），已裁决 TBD 按 [DEV-决策-027](../docs/开发/决策/DEV-决策-027-派发桥T裁决与实现授权-2026-12-25.md) D27-1…D27-12 改写为确定性条款——新增 §1A 触发模型（R-2）+ §3 `bootstrap` 载荷/`prompt` 语义收窄/`harness_profile`/`supervision_mode`（R-1；D27-2/3/4/5/1）+ §3.3 快照 `last_observation`（R-5；D27-6/7）+ §3A 内容分离红线（R-3；含 D27-10 执行路径凭据机制与双 URL 约定）+ §4 回调面如实化与 v1 读回为主（R-4；D27-11）+ §5 D-04 维持与 TB-002 关系候选①（R-6；D27-9）+ §6 安装通道兼容与 grace 不常量化（R-7；D27-8）+ §8 实现状态证据重写（R-7）+ §9 一致性测试增量（R-8）+ 本节（R-9） | additive（`bootstrap`/`last_observation` 可选成员）+ 经批准的 `prompt` 语义收窄（§7 reviewed-otherwise 通道）；发布次序 SEM 接受面先行；回滚 = ai-pm 停填 `bootstrap`；**批准 ≠ 实现授权（实现归 DEV-TASK-154，另经其门禁）** | Owner 2026-12-25「按推荐」批准 T-1…T-11 裁决包（DEV-决策-027 D27-1…D27-12）；依据链：[DEV-REVIEW-151](../result/DEV-TASK-151/DEV-REVIEW-151-设计独立评审-2026-12-25.md) PASS WITH CONDITIONS（报告 blob `d135066e` @ `b3cb1646`）→ 修订轮 1（提案 blob `98312206` @ `119ebb88`；配套[设计候选 V0.2](../docs/设计/SEM平台派发桥-设计候选-V0.1.md) blob `0343e012`）→ 定向复核 PASS（提交 `8b7e8983`）→ Owner 裁决 |
 | 0.3.1 | 2026-12-26 | additive 修订：**§3.1.1 `credential` wire 成员收编**（与 `bootstrap` 同层可选兄弟、成对在场纪律、封闭词表 `cpk_api_key`、value ≤8KiB vault 密文落库、mcp_registration 四字段 + 双 URL 约定条款化）+ claim 时 setup_ticket 派发语义成文（§3A-2 已裁机制的实现条款化）+ §11.1 该开放项移出（0.3.1 已收编标注）。依据 = DEV-TASK-154 WP-B 实现（sem main `7f1e5c0` 已合并部署、迁移 0016 上线）+ [DEV-REVIEW-154-WPB](../result/DEV-TASK-154/DEV-REVIEW-154-WPB-独立评审-2026-12-25.md) PASS WITH CONDITIONS（修复轮 C-1/C-2/C-3 闭环 + 评审者定向确认放行 + 约束放宽确认 `ff11cca5`） | additive（`credential` 可选兄弟成员，缺席 = 0.3 legacy 逐字节同形）；发布次序 SEM 接受面已先行（`7f1e5c0` 部署 10.1.1.20）；回滚 = ai-pm 停填 `credential`（成对纪律下 bootstrap 同停，回 0.3 形态）；**批准 ≠ 实现授权口径不变** | 控制会话按 WP-B 实现+评审收口整合（Owner 主线「go」授权下）；协议修订为控制会话整合权先例（0.3 整合同款） |
 | 0.3.2 | 2026-12-26 | additive 修订：**§3.1.1 `mcp_registration` Authorization 值形态规则**——`header_name = "Authorization"` 时 harness 配置写入的 header 值必须为 `Bearer <credential>`（RFC 9110 scheme + 单空格；其他 header 名裸值不受约束）。依据 = 首链演练断点 F 定案（控制会话 2026-12-26 实测：裸 cpk_ 值 → iam `401 IAM_AUTH_1005`；Bearer 形态 → ai-pm `0c4157df` /mcp initialize + tools/list 27 工具全通；harness started 9.5min → exited(1) 与裸值形态一致）；Runner 写出侧（MergeMcpEntry）修复轮随 DEV-TASK-154 收尾 | additive（值形态规则，不改 wire 字段集）；Runner 修复合并部署前现场 harness 配置沿用旧形态（断链复走前统一重置）；回滚 = Runner 停用 Bearer 前缀（回 0.3.1 形态） | 控制会话按断链复走实测断案整合（Owner 主线授权下；协议修订为控制会话整合权先例同款）；Runner 修复经 DEV-TASK-154 门禁另验收 |
+| 0.3.3 | 2026-12-26 | additive 修订：**§3.3.1 `infrastructure_state` 生命周期词表与触发节点表**（accepted/bound/starting/running/exited/released/released_unbound + release_requested 遗留只读；五写点同事务；单调秩守卫；exited NoOp = 完成事实归 submit_result）。依据 = DEV-TASK-162（sem `c3500e5`，迁移 0018 + 294 测试）+ [DEV-REVIEW-162](../result/DEV-TASK-162/DEV-REVIEW-162-独立评审-2026-12-26.md) PASS WITH CONDITIONS（C-1 本节整合闭环）+ 断点 E 三度实证（DEV-REVIEW-154 断链复走） | additive（词表超集；ai-pm 消费面零改动映射全收敛；旧 SEM 二进制读新态行 parse 失败——回滚 runbook 记录）；发布次序 sem 合并部署先行（0018 随 sqlx migrate） | 控制会话按 DEV-REVIEW-162 C-1 于合并节点整合（Owner 主线授权链；0.3.1/0.3.2 整合权先例同款） |
 | 0.2 | 先行版本 | 本记录 §1–§10 原文 | — | Proposed / bilateral review required（0.2 期状态如实保留；未批准） |
 
 ### 11.1 0.3.1 后仍开放项（未获批准/未实现，如实登记；0.3.1 已收编项移出）
