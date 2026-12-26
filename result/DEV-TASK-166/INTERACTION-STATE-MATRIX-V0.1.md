@@ -97,7 +97,7 @@
 
 | 资源/状态 | 成功路径 | 缺失/失败路径 | 禁止行为 |
 |---|---|---|---|
-| KB / PC / ProjC | 作为 D20-3 正式目标分类展示 | 未接通标 Not connected / Mapping pending | 不声称当前已连接 |
+| KB / PC / ProjC | 作为 D20-3 正式目标分类展示 | 未接通标 Status not verified / Mapping pending | 不声称当前已连接 |
 | Project Knowledge | 按实际 documents/search/references/index-state API 展示 | SERVICE_UNAVAILABLE 不显示为空 | 不自动等同 KB |
 | Cognition | 按当前 overview/knowledge 读面展示 | 明确 Empty / Unavailable | 不启用 run-start/item decision |
 | Project Goal | 按项目 Goal 读面展示 | 缺失如实标示 | 不从聊天文本伪造正式 Goal |
