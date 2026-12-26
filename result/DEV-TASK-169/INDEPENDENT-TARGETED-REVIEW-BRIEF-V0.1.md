@@ -85,32 +85,35 @@ Reviewer must not recommend treating coordinator assumptions as Owner decisions.
 This brief is not Owner acceptance and does not authorize code changes, merge or deployment.
 
 
-## 6. Exact review target pin (2026-12-26; updated after OD-01 decision)
+## 6. Exact review target pin — synchronized Owner decisions (2026-12-26)
 
-Review target: `Idevance/dev-ai-om/main@ac0adec249289f54727c77850cb013dcdda16f45`.
+**Review the exact candidate snapshot:** `Idevance/dev-ai-om/main@68cf84ea6deea6eee4ab55aade103444301228a9`.
 
-| Target artifact | Exact blob SHA |
+| Target artifact | Exact blob SHA at target commit |
 |---|---|
-| Architecture V0.2 (OD-01 aligned) | `01f204ddbc2a5f9b4cd7efaf22f71c89877d5f60` |
-| Runtime V0.2 (OD-01 aligned) | `d0cbc7f7f0f4ec77ac06ced6a2e59c60ad0fdefb` |
+| Architecture V0.2 (OD-01…OD-04 aligned) | `f1bbf325d2c6ceec399fb1e7d870cf993b86c68f` |
+| Runtime V0.2 (OD-01…OD-04 aligned) | `30ae630bb2704bbc61ff95c926ce37220b8c2ee5` |
 | Goal-chat Contract V0.2 | `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09` |
 | Routing V0.2 | `53848156b57280aa60e0a8eee743416fd68f91c7` |
 | i18n / Theme V0.1 | `41be9bd788028c24d8b11aee5ff9b482827f092f` |
-| R-07…R-20 Matrix V0.1 | `496e9edec8e6e9253eab3a10c2b75aded5ad3ed4` |
-| Source Baseline V0.1 | `7fc4a263812ce292f26a8f88c3f86c2b12218561` |
-| Owner Decision Record V0.1 (OD-01=A) | `5078077836b3655d9a9cdc2aab0a620655824ee4` |
+| R-07…R-20 Matrix V0.1 (OD-04=B aligned) | `31cbd879261f33468b450f2477eab78b5dff2832` |
+| Source Baseline V0.1 (all Owner decisions aligned) | `d6f75c3f28db2fb6cf25e7694c9ee437b4ead470` |
+| Owner Decision Record V0.1 (OD-01=A, OD-02=A, OD-03=A, OD-04=B) | `955ef718f39ad1948c2c5f94865f8598e2aaed74` |
 
-Pinned source refs at handoff: ai-pm master `a226774d64a5c0af5de09beeec98c89343aa85c7`; ai-pm-frontend main `0d314bfbf97491f30b6f740fa915785c638d4109`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`. The reviewer must independently reopen each source and report any drift.
+Pinned source refs at handoff (reviewer must independently reopen and report drift):
+- `Idevance/ai-pm@a226774d64a5c0af5de09beeec98c89343aa85c7`
+- `Idevance/ai-pm-frontend@0d314bfbf97491f30b6f740fa915785c638d4109`
+- `Idevance/frontend@1943af3de255cc8d052484d6cfa2ec4a38880a7e`
 
-The review brief itself is a governance instruction artifact and may be updated independently of the pinned design candidate commit. Review the design artifacts and Owner Decision Record at the exact target commit above.
+The reviewer must independently inspect the pinned snapshot, verify every blob SHA, and report any mismatch or source drift before judging remediation. This brief is the handoff instruction and is not itself part of the pinned design candidate snapshot.
 
+## 7. Review focus after Owner decisions
 
-## Owner decision update — all four decisions recorded (2026-12-26)
+1. **OD-01=A / R-02:** verify exact REST-first polling behavior, completion evidence, hidden-tab pause, backoff, unknown state, same-Subject in-flight constraint, 409 handling and worker-readiness gate.
+2. **OD-02=A / R-04:** confirm Bearer access/refresh plus IAM refresh is treated only as compatibility direction. Verify the design retains explicit gates for XSS mitigations, token lifetime, logout/tenant-switch clearing, cross-app behavior, same-origin/path topology and private SDK/CI access. No security approval may be inferred.
+3. **OD-03=A / R-05:** confirm V1 Shell remains accepted, including persistent Project-bound AI Chat; DEV-TASK-166 V0.2 is not treated as superseding V1 and must be revised/independently UX-reviewed. Confirm full Vue-to-React migration direction remains intact without inferring cutover or retirement authorization.
+4. **OD-04=B / R-15:** confirm relevant protected Goal-chat writes are blocked from Connected Alpha until backend audit model and queryable/verifiable evidence pass independent review/acceptance. Check actor, target/ownership, outcome, timestamp, correlation IDs, retention and query semantics; Product-scoped ownership must be addressed. No existing audit capability may be fabricated; a separate backend task is required but not authorized by this Task.
+5. **R-01 / R-03 / R-06:** re-review the corrected Goal-chat contract, Product/Project route model and i18n/theme architecture against pinned source evidence.
+6. **R-07…R-20:** verify each disposition, evidence, residual risk, owner and dependency; preserve original severity and do not self-close findings.
 
-The authoritative Owner Decision Record now records OD-01=A, OD-02=A, OD-03=A and OD-04=B. The reviewer must validate the candidate against all four decisions. Specific mandatory checks:
-
-1. OD-02=A is a compatibility direction only; XSS mitigations, token lifecycle, logout/tenant clearing, cross-app session behavior, deployment topology and private SDK/CI access remain evidence gates.
-2. OD-03=A retains the accepted V1 Shell with persistent Project-bound AI Chat. DEV-TASK-166 V0.2 must not be treated as accepted or as replacing V1. Full migration from Vue `Idevance/ai-pm-frontend` to React `Idevance/frontend` remains the strategic direction, but no cutover or retirement is authorized.
-3. OD-04=B blocks opening the relevant protected Goal-chat writes in Connected Alpha until backend audit capability and queryable, verifiable evidence pass independent review/acceptance. Confirm no candidate claims existing writes are audited. A separate backend task is required; this task does not create or authorize it.
-
-The prior review target pins below are historical and must be refreshed after the synchronized document updates; reviewer must use the new exact commit and blob SHAs recorded in the updated Result Archive.
+**Acceptance firewall:** all four Owner decisions are product/governance decisions only. They do not authorize source implementation, backend changes, implementation PRs, merge, release, deployment, cutover or Vue retirement. Independent review is not Owner architecture acceptance. DEV-TASK-169 remains In Review until independent review is complete.
