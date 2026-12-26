@@ -83,3 +83,21 @@ Reviewer must not recommend treating coordinator assumptions as Owner decisions.
 - Any required remediation must be reported to the coordinator; no automatic implementation authorization follows.
 
 This brief is not Owner acceptance and does not authorize code changes, merge or deployment.
+
+
+## 6. Exact review target pin (2026-12-26)
+
+Review target: `Idevance/dev-ai-om/main@aa5a3107d17fc85b6e9ce546fcb312592066d2fe`.
+
+| Target artifact | Exact blob SHA |
+|---|---|
+| Architecture V0.2 | `41b12846e977e3d160b5e81d7a7c99adfb6e33d7` |
+| Runtime V0.2 | `83e6f69a8be7e15d71ad567292d1eb7b1a2752ae` |
+| Goal-chat Contract V0.2 | `bc2dffdfc1b6c4b7984579096ab0f0aea36aed09` |
+| Routing V0.2 | `53848156b57280aa60e0a8eee743416fd68f91c7` |
+| i18n / Theme V0.1 | `41be9bd788028c24d8b11aee5ff9b482827f092f` |
+| R-07…R-20 Matrix V0.1 | `ba7d5b190fa3ef937ab2bc81daef53111c4916fc` |
+| Source Baseline V0.1 | `7fc4a263812ce292f26a8f88c3f86c2b12218561` |
+| This Review Brief V0.1 | `31117fc9eaee445994c74a45ae8ed3a346adede6` |
+
+Pinned source refs at handoff: ai-pm master `a226774d64a5c0af5de09beeec98c89343aa85c7`; ai-pm-frontend main `0d314bfbf97491f30b6f740fa915785c638d4109`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`. The source snapshot used for the detailed audit is documented in the Source Baseline artifact; reviewer must independently re-open each source and report any drift.
