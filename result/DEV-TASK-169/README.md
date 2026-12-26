@@ -56,3 +56,32 @@ No source implementation or runtime test evidence is claimed.
 ## Current gate
 
 **In Progress / Authorized.** First-pass candidate delivered; independent review not yet run. OD-01…OD-04 remain PENDING. No source implementation, runtime test, build, merge or deployment evidence is claimed.
+
+
+## Independent review target pin
+
+- Repository: `Idevance/dev-ai-om`
+- Branch: `main`
+- Exact review target commit: `aa5a3107d17fc85b6e9ce546fcb312592066d2fe`
+- Current source refs rechecked at handoff:
+  - `Idevance/ai-pm/master@a226774d64a5c0af5de09beeec98c89343aa85c7`
+  - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`
+  - `Idevance/frontend/main@1943af3de255cc8d052484d6cfa2ec4a38880a7e`
+- Exact candidate blob SHAs at the review target:
+
+| Artifact | Blob SHA |
+|---|---|
+| REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md | 41b12846e977e3d160b5e81d7a7c99adfb6e33d7 |
+| AI-INTERACTION-RUNTIME-DESIGN-V0.2.md | 83e6f69a8be7e15d71ad567292d1eb7b1a2752ae |
+| GOAL-CHAT-STRUCTURED-RESPONSE-CONTRACT-V0.2.md | bc2dffdfc1b6c4b7984579096ab0f0aea36aed09 |
+| PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md | 53848156b57280aa60e0a8eee743416fd68f91c7 |
+| I18N-THEME-ARCHITECTURE-DECISION-V0.1.md | 41be9bd788028c24d8b11aee5ff9b482827f092f |
+| R-07-R-20-REMEDIATION-MATRIX-V0.1.md | ba7d5b190fa3ef937ab2bc81daef53111c4916fc |
+| SOURCE-BASELINE-AND-FINDING-RECONCILIATION-V0.1.md | 7fc4a263812ce292f26a8f88c3f86c2b12218561 |
+| INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md | 31117fc9eaee445994c74a45ae8ed3a346adede6 |
+
+Review brief: [Independent Targeted Re-Review V0.1](INDEPENDENT-TARGETED-REVIEW-BRIEF-V0.1.md)
+
+## Current status
+
+**In Review / Authorized (design and governance documentation only).** Waiting for an independent reviewer. No implementation repository has been modified; no build/test result is claimed.
