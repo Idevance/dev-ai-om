@@ -1,14 +1,14 @@
 # React 前端产品交互设计候选 V0.1
 
 - 日期：2026-12-26
-- 状态：**DRAFT / 交互设计进行中 / 未经独立 UX 评审 / 未经 Owner 接受**
+- 状态：**SUPERSEDED FOR LAYOUT / 保留为第一轮领域与 API 审计记录；不得作为当前 Shell 或页面布局基线**
 - 任务：[DEV-TASK-166](../开发/任务/DEV-TASK-166-React前端交互设计.md)
 - 治理：[Issue #55](https://github.com/Idevance/dev-ai-om/issues/55)
 - 产品 IA 基线：[Product-centric 前端信息架构 V0.2](Product-centric前端信息架构-设计候选-V0.2.md)，已由 DEV-决策-020 接受
 - 并行架构任务：[DEV-TASK-165](../开发/任务/DEV-TASK-165-React前端架构与迁移设计.md)
 - 适用仓库：[Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前为空仓库）
 
-> 本文是第一轮产品交互候选，用于把已接受的四区 IA 落到用户旅程和页面行为。它不是实现规范，不冻结组件/路由/状态库，不授权源码、API、协议或部署变更。
+ > 本文已由 [React 前端原生交互模型与体验方向 V0.2](React前端原生交互模型与体验方向-V0.2.md) 取代其 Shell、页面布局和空间组织建议。本文中经源码核实的领域事实、API 能力与安全边界仍可引用；旧四列/常驻 Chat 布局不再是当前方案。\n\n> 本文是第一轮产品交互候选，用于把已接受的四区 IA 落到用户旅程和页面行为。它不是实现规范，不冻结组件/路由/状态库，不授权源码、API、协议或部署变更。
 
 ## 1. 设计目标
 
