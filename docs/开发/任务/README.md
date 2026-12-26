@@ -327,6 +327,13 @@ GitHub confirms [Idevance/ai-pm#55](https://github.com/Idevance/ai-pm/pull/55) m
 DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It does not authorize changes to cognition service repositories or canonical KB/PC/ProjC content.
 
 
+## HCI-01 Goal-chat multi-LLM member collaboration design — 2026-12-26
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Progress · Authorized（design only）** — Owner 2026-12-26 [Issue #57](https://github.com/Idevance/dev-ai-om/issues/57) 立项；基线 ai-pm `a226774d` / frontend `0d314bfb` / dev-ai-om `eeaa45a0`；三份只读取证包已归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；设计候选 V0.1 撰写中 | 设计候选 → 独立评审（无未解决 BLOCKER/MAJOR）→ Owner 设计验收；实现未授权（Owner 指示实现将由低价模型按零设计决策规格执行） |
+
+
 ## HCI-01 Goal-chat Product authorization consistency — 2026-12-23
 
 | Task | Type | Status / Authorization | Next gate |
