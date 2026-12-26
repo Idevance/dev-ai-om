@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-167`
 - Type: **IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION**
-- Status: **In Progress / Authorized — App Shell implementation submitted in Draft PR #2; CI pending**
+- Status: **In Progress / Authorized — Phase 1 implementation in Draft PR #7; CI lint/typecheck/tests/build PASS; independent review and Owner acceptance pending**
 - Owner authorization: 2026-12-26，用户明确「授权你可以修改代码，启动实现」
 - Implementation repository: [Idevance/frontend](https://github.com/Idevance/frontend)
 - Governance issue: [#56](https://github.com/Idevance/dev-ai-om/issues/56)
@@ -82,4 +82,4 @@ Owner's explicit 2026-12-26 instruction authorizes implementation in `Idevance/f
 
 ## 8. Status log
 
-- 2026-12-26: Activated after explicit Owner implementation authorization. Governance issue #56 created. Initial repository baseline commit `1943af3de255cc8d052484d6cfa2ec4a38880a7e` created on `main` (README only). Feature branch `feat/dev-task-167-app-shell-ci-fix` head `89f538d73317b8059b7b4993eb0ddfffc662c91f`; Draft PR #2 opened: https://github.com/Idevance/frontend/pull/2. Initial PR #1 was closed unmerged after first CI revealed Biome config incompatibility; fixes applied and PR #2 supersedes it. CI for PR #2 pending. No merge/deployment.
+- 2026-12-26: Activated after explicit Owner implementation authorization. Governance issue #56 created. Initial repository baseline commit `1943af3de255cc8d052484d6cfa2ec4a38880a7e` created on `main` (README only). Current branch `feat/dev-task-167-app-shell-release-candidate` HEAD `4182394dd457aabf7ac0ce89745a38639c5024da`; Draft PR #7: https://github.com/Idevance/frontend/pull/7. The tested dependency graph was locked by CI and committed as `ef027ebb90ea18d0abd16c6e31f4c4654231cfc4` (`package-lock.json`, 83,505 bytes, lockfileVersion 3). Final PR #7 CI runs `51928096855` and `51928100367` both completed success: npm ci, Biome lint, TypeScript strict typecheck, Vitest/Testing Library, production build. Earlier PRs #1–#6 were superseded and closed unmerged after iterative CI remediation. Independent review and Owner acceptance remain pending; no merge/deployment.
