@@ -358,3 +358,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | [DEV-TASK-138 — Runner Harness 盘点/检测与安装引导设计（135 设计修订）](DEV-TASK-138-Runner-Harness盘点与安装引导设计.md) | ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（设计/文档）** — Owner 2026-12-24 功能需求（①七项 harness 盘点 ②idevance MCP 注册检测 ③固定引导提示词 LLM 自装+平台地址传递）并暂停 135；七域设计含执行边界修订提案（提示词引导 vs 「Runner 不注入提示词」）+ 与 INSTALL-001 并存/取代裁定 | 派发提示词已交 Owner → 设计候选 → 独立评审 → Owner 批准（含 OC）→ 135 契约修订解除暂停 |
 | [DEV-TASK-139 — Product-centric 前端信息架构与人机协作入口设计](DEV-TASK-139-Product-centric前端信息架构与人机协作入口设计.md) | SOURCE AUDIT + ANALYSIS + PRODUCT DESIGN + DOCUMENTATION | **In Review · Authorized（仅设计/文档）** — Owner 2026-12-24「go」；四区域 IA 候选；WorkPackage Product ownership 已确认，专项兼容设计转 DEV-TASK-140；实现未授权；[Issue #50](https://github.com/Idevance/dev-ai-om/issues/50)；dev-ai-om 文档直接维护 main，误建 PR #51 已关闭未合并 |
 | [DEV-TASK-140 — Product-owned WorkPackage 领域与持久化兼容设计](DEV-TASK-140-Product-owned-WorkPackage领域与持久化兼容设计.md) | SOURCE AUDIT + DOMAIN ANALYSIS + PERSISTENCE DESIGN + COMPATIBILITY DESIGN + REVIEW | **In Progress · Authorized（只读审计/治理文档）** — Owner 2026-12-24 确认 Product-owned WorkPackage / cross-Project Tasks；新增确认 Task `owner_project_id` / `owner_product_id` 二选一，`project_id` 为可空执行上下文，Product Task 可无 Project context；V0.3 定向独立评审 NEEDS REVISION（0 Critical / 5 Major / 4 Minor / 3 Observation）；Owner 原则保留，需 V0.4 修订后复审；V0.2 PASS WITH CONDITIONS 仅适用于 V0.2；Owner Acceptance/实现未授权；[Issue #52](https://github.com/Idevance/dev-ai-om/issues/52)；[DEV-REVIEW-140](../评审/DEV-REVIEW-140-Product-owned-WorkPackage领域与持久化独立评审请求.md) |
+
+
+## React frontend architecture review remediation — 2026-12-26
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-169 — React 前端架构独立评审整改](DEV-TASK-169-React前端架构独立评审整改.md) | ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION | **In Progress · Authorized（仅架构设计修订/只读审计/治理文档）** — Owner 2026-12-26 授权；R-01/R-03/R-06 + R-07…R-20 处置；OD-01…OD-04（R-02/R-04/R-05/R-15）保持 PENDING；[Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；结果归档 [result/DEV-TASK-169](../../../result/DEV-TASK-169/README.md) | 重新固定源码基线 → 修订候选与整改矩阵 → 精确版本独立复核；不含实现授权 |
