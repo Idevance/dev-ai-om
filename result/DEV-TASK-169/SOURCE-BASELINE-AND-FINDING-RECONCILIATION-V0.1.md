@@ -79,7 +79,7 @@ At `ai-pm-frontend@0d314bfb...`, `GoalChatWorkbenchView.vue` reads the latest `t
   - Replies deep-link to the existing per-Project intervention UI.
   - Product→Project dual context keeps existing group ordering/flat presentation and adds a Project-name disambiguation label.
   - The decision's implementation authorization is DEV-TASK-150 in the Vue repository; DEV-TASK-150 is currently Paused. This design inherits the approved product semantics but does not reactivate that implementation task or imply the React route is implemented.
-- DEV-决策-020 remains the accepted four-zone Product IA. DEV-TASK-166 React V0.2 remains a design candidate pending independent UX review and Owner acceptance. DEV-TASK-167 PR #7 remains an unmerged implementation candidate. OD-03 remains pending.
+- DEV-决策-020 remains the accepted four-zone Product IA. DEV-TASK-166 React V0.2 remains a design candidate pending revision to comply with OD-03=A (V1 Shell retained), independent UX review and Owner acceptance. DEV-TASK-167 PR #7 remains an unmerged implementation candidate. The Vue-to-React full migration direction is unchanged; this does not authorize implementation or retirement.
 
 ### 3.2 Vue route evidence
 
@@ -107,7 +107,7 @@ At `ai-pm-frontend@0d314bfb...`:
 | R-02 | MAJOR | Remains pending; do not alter Alpha transport/availability decision in this Task | OD-01 |
 | R-03 | MAJOR | Corrected by Product/Project URL and route architecture | None |
 | R-04 | MAJOR | Remains pending; no token-storage or deployment topology decision | OD-02 |
-| R-05 | MAJOR | Corrected governance language: V0.2 candidate, V1 Shell conflict remains explicit | OD-03 |
+| R-05 | MAJOR | Owner decided OD-03=A: retain V1 Shell including persistent Project-bound AI Chat; revise V0.2 candidate and independently UX-review | OD-03 |
 | R-06 | MAJOR | Corrected by i18n/theme architecture decision | None |
 | R-07 | MINOR | Corrected by telemetry/diagnostics policy proposal | None |
 | R-08 | MINOR | Recorded as backend gap; current Goal Header trigger distinguished from unavailable Root Subject confirmation endpoint | No decision in this Task |
@@ -117,7 +117,7 @@ At `ai-pm-frontend@0d314bfb...`:
 | R-12 | MINOR | Corrected by Project-scoped Resources and Goal-chat entry model | None |
 | R-13 | MINOR | Corrected in revised source/evidence index; PR #7 and submission identifier normalized | None |
 | R-14 | MINOR | Corrected by GoalChat-keyed runtime host and atomic Subject snapshot replacement | None |
-| R-15 | NOTE | Record as backend audit gap; do not claim audited status or create backend task | OD-04 |
+| R-15 | NOTE | Owner decided OD-04=B: backend audit model and queryable/verifiable evidence are Connected Alpha prerequisites for protected writes; separate backend task required, not authorized by this decision | OD-04 |
 | R-16 | NOTE | Corrected: Vditor remains optional; separate trusted editor and untrusted read-only rendering | None |
 | R-17 | NOTE | Record audit SSE query-token exception; React must not use it for Goal-chat generation | None |
 | R-18 | NOTE | Corrected by carrying forward DEV-REVIEW-144 and DEV-REVIEW-145 handoff findings | None |
@@ -125,3 +125,8 @@ At `ai-pm-frontend@0d314bfb...`:
 | R-20 | MINOR | Corrected: legacy envelope interaction writeback is not Human Gate; recorded != business effect | No decision in this Task; keep backend gap visible |
 
 This table records a remediation proposal and evidence plan. It does not change the independent review's severity labels or close findings; only the independent reviewer may confirm closure.
+
+
+## Owner decision synchronization — 2026-12-26
+
+The Owner Decision Record now contains all four decisions: OD-01=A, OD-02=A, OD-03=A and OD-04=B. This source reconciliation must be read with those decisions, not its original pending-state snapshot. In particular, OD-03 preserves the V1 Shell while the long-term migration target remains React `Idevance/frontend` and the Vue `Idevance/ai-pm-frontend` remains a migration source to be retired only after governed migration and acceptance. OD-04 establishes a backend audit prerequisite for relevant protected Goal-chat writes before Connected Alpha; a separate backend task is required. No implementation authorization is implied.
