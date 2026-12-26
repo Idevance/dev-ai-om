@@ -1,12 +1,12 @@
 # React 前端核心页面线框 V0.1
 
 - 日期：2026-12-26
-- 状态：**DRAFT / 交互候选 / 未经独立 UX 评审 / 未经 Owner 接受**
+- 状态：**SUPERSEDED FOR LAYOUT / 历史线框，不作为当前 React 页面结构基线**
 - 任务：DEV-TASK-166
 - 依赖：[交互设计候选 V0.1](React前端交互设计候选-V0.1.md)、[API Capability Map V0.1](../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)
 - 目标仓库：[Idevance/frontend](https://github.com/Idevance/frontend)
 
-> 这是信息层级和交互关系线框，不是视觉稿或像素规格。页面只表达已核实的能力；未核实能力以明确的 unavailable / not connected 状态呈现。
+ > 本文已由 [React 前端原生交互模型与体验方向 V0.2](React前端原生交互模型与体验方向-V0.2.md) 取代。保留作第一轮信息结构审计记录，不要求实现其中的三栏/常驻 Chat 结构。\n\n> 这是信息层级和交互关系线框，不是视觉稿或像素规格。页面只表达已核实的能力；未核实能力以明确的 unavailable / not connected 状态呈现。
 
 ## 1. 全局 Shell
 
