@@ -1,0 +1,34 @@
+# DEV-TASK-166 — Result Archive
+
+**Status:** Ready / Authorized — product interaction design and review only  
+**Governance:** [DEV-TASK-166](../../docs/开发/任务/DEV-TASK-166-React前端交互设计.md) · [Issue #55](https://github.com/Idevance/dev-ai-om/issues/55)  
+**Project:** [Idevance/frontend](https://github.com/Idevance/frontend) · [Project profile](../../docs/开发/项目/frontend-react.md)
+
+## Scope
+
+This archive is for the React frontend's product interaction design. It is intentionally separate from DEV-TASK-165, which owns technical architecture, React ecosystem selection, Interaction Runtime architecture and Vue migration strategy.
+
+The interaction design may proceed in parallel with DEV-TASK-165, but must record technical assumptions and reconcile them against the accepted architecture before final UX acceptance.
+
+## Fixed product constraints
+
+- Product Overview is the default entry.
+- Four areas: Goal-chat, Harness Inbox, Execution, Resources.
+- Project is a filter/group/drill-down dimension.
+- Resources are initially read-only.
+- Goal-chat keeps its independent domain semantics.
+- Server-side authorization and Human Gate remain authoritative.
+- Existing Vue frontend remains in service until React is accepted and migration gates are passed.
+
+## Deliverable index
+
+- Interaction Design Brief
+- Information Architecture & Navigation
+- End-to-end User Flows
+- Key Screen Wireframes
+- Interaction State Matrix
+- Response Presentation Specification
+- Accessibility & Responsive Rules
+- Independent UX review package
+
+No implementation repository has been modified. This archive does not authorize React source, dependency, configuration, API, protocol, deployment or Vue production-entry changes.
