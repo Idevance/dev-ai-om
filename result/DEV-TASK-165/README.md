@@ -43,7 +43,8 @@ Earlier DEV-TASK-165 baselines that described the new repository as empty and de
 | [AI Interaction Runtime Design V0.1](AI-INTERACTION-RUNTIME-DESIGN-V0.1.md) | Message lifecycle, idempotency, ordering, reconnect, Envelope, Tool Calling and Human Gate boundaries | Candidate |
 | [Old-to-New Architecture Mapping V0.1](OLD-TO-NEW-ARCHITECTURE-MAPPING-V0.1.md) | Vue/Pinia/FSR/API current-state mapping to React-native target | Candidate |
 | [Incremental Migration Plan V0.1](INCREMENTAL-MIGRATION-PLAN-V0.1.md) | Parallel operation, slices, rollback and Vue retirement gates | Candidate |
-| [Independent Architecture Review Brief V0.1](INDEPENDENT-ARCHITECTURE-REVIEW-BRIEF-V0.1.md) | Exact blob set and independent review checklist for external reviewer | Prepared; not dispatched |
+| [Independent Architecture Review Brief V0.1](INDEPENDENT-ARCHITECTURE-REVIEW-BRIEF-V0.1.md) | Exact blob set and independent review checklist for external reviewer | Dispatched 2026-12-26 |
+| [Independent Architecture Review Report V0.1](INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md) | Independent architecture review of the five candidate blobs: verdict, per-dimension checks, findings R-01…R-20 with source evidence, remediation list | **Verdict: NEEDS REVISION**（0 BLOCKER / 6 MAJOR / 9 MINOR / 5 NOTE）；reviewed at dev-ai-om main `ec9a90e3`（candidates byte-identical at current main） |
 
 ## 5. Critical findings
 
@@ -63,15 +64,15 @@ Earlier DEV-TASK-165 baselines that described the new repository as empty and de
 - [x] TB-015 and TB-016 reviewed; shared-capability decisions recorded.
 - [x] Architecture, ecosystem, runtime, mapping and migration candidates delivered.
 - [x] Independent architecture review brief prepared with exact candidate blob SHAs.
-- [ ] Independent architecture review dispatched and completed.
-- [ ] BLOCKER / MAJOR findings remediated and independently rechecked.
+- [x] Independent architecture review dispatched and completed (2026-12-26) — **NEEDS REVISION**: R-01…R-06 MAJOR, R-07…R-14+R-20 MINOR, R-15…R-19 NOTE; remediation list in [report §16.2](INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md).
+- [ ] BLOCKER / MAJOR findings remediated and independently rechecked (R-01…R-06 open; R-02/R-04/R-05 contain items requiring Owner rulings).
 - [ ] DEV-TASK-166 independent UX review and final architecture/UX joint consistency check.
 - [ ] Owner acceptance of the architecture baseline.
 - [ ] Any implementation beyond DEV-TASK-167 requires its own explicit Task authorization.
 
 ## 7. Next step
 
-Submit the candidate package for an independent architecture review using the exact current blobs. The reviewer must not be the author of this candidate. In parallel, keep DEV-TASK-166 independent UX review as a separate acceptance gate. Do not merge PR #7 or start a connected business slice merely because this candidate exists.
+Independent architecture review is complete with verdict **NEEDS REVISION** (2026-12-26). The candidate documents are NOT modified by the review and remain at their reviewed blob SHAs. Next: the authorized fix executor remediates R-01…R-06 per the report's remediation list (three of them surface items requiring Owner rulings), then an independent reviewer re-verifies; DEV-TASK-166 independent UX review proceeds as a separate gate; only after both tracks close is the package submitted to Owner acceptance. Do not merge PR #7 or start a connected business slice merely because this candidate exists.
 
 ---
 All documents in this archive are design candidates until independent review and Owner acceptance.
