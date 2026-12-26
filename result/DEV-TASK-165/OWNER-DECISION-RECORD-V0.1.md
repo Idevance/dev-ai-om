@@ -1,6 +1,6 @@
 # DEV-TASK-165 — Owner Decision Record V0.1
 
-- 状态：**PARTIALLY DECIDED — OD-01 / OD-02 DECIDED; OD-03 / OD-04 PENDING**
+- 状态：**PARTIALLY DECIDED — OD-01 / OD-02 / OD-03 DECIDED; OD-04 PENDING**
 - 创建日期：2026-12-26
 - 关联任务：[DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)
 - 独立评审：[INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md](./INDEPENDENT-ARCHITECTURE-REVIEW-REPORT-V0.1.md)
@@ -119,8 +119,17 @@ V1 Shell 基线是否由 DEV-决策-020 与 DEV-TASK-166 React-native V0.2 正�
 
 **协调方建议（非决定）：** 在 Owner 明确选择前采用 C 作为治理状态；不得将待评审 V0.2 标记为 accepted，也不得将 V1 标记为 superseded。
 
-**Owner 决定：** PENDING  
-**Owner 补充说明：** 待填写。
+**Owner 正式决定：** **A — 维持已确认的 V1 Shell 基线。**  
+**裁决日期：** 2026-12-26  
+**Owner 原文：**「a」  
+**决定落实边界：**
+- 已确认的 V1 Shell 继续作为 React 新前端的正式产品/UI 决策基线，包括 Project 绑定的持久 AI Chat 区域。
+- DEV-TASK-166 React-native V0.2 不取代 V1；作为设计候选，须围绕与 V1 的冲突进行调整，并接受独立 UX 评审及 Owner 验收。
+- 不得将 V0.2 中取消全局常驻 AI Chat rail 的方案视为已接受决策。
+- 本决定不改变整体迁移方向：现有 Vue 前端 `Idevance/ai-pm-frontend` 的功能将逐步迁移至 `Idevance/frontend`，并在迁移与验收完成后退役；该迁移/退役仍须遵循相应任务、验收和发布治理。
+- 本决定仅确定 Shell 设计基线，不授权实现、切流、发布或 Vue 前端退役。
+
+**Owner 补充说明：** 明确 Vue 到 React 的全量迁移方向；本项选择 A 只表示保留 V1 Shell，不表示保留 Vue 前端。
 
 ---
 
