@@ -196,7 +196,7 @@ Execution 不是第二个项目管理系统，也不是控制 Agent 的后台。
 
 本设计采用两层表达：
 1. **产品信息架构层**：保留 Resources 区域及 KB / PC / ProjC 作为正式目标资源概念，不自行修改 Owner 决策。
-2. **当前能力层**：只呈现已经接通并经服务端验证的资源；Project Knowledge / Cognition 可作为当前可用的项目知识能力展示，但必须明确其与正式 KB / PC / ProjC 资源定义的映射尚待中央架构确认。未接通资源显示 Not connected / Not available，不伪造数据。
+2. **当前能力层**：只呈现已经接通并经服务端验证的资源；Project Knowledge / Cognition 可作为当前可用的项目知识能力展示，但必须明确其与正式 KB / PC / ProjC 资源定义的映射尚待中央架构确认。未核实或未接通的资源显示 Status not verified / Not connected / Not available，并说明状态依据，不伪造数据。
 
 Resources 初期保持只读。禁止在此区域提供知识提案、红线确认、veto、索引重建、Cognition run-start 或 item decision 等写操作。搜索只在 Project 上下文与真实读取端点明确时开放。
 
@@ -304,7 +304,7 @@ V0.2 进入 Owner 验收前，必须满足：
 1. 独立 UX 评审对主导航、Overview、Goal-chat、Inbox、Execution、Resources 给出 PASS 或 PASS WITH CONDITIONS；BLOCKER / MAJOR 关闭。
 2. 与 DEV-TASK-165 的 Shell、Router、AI Interaction Runtime 和状态恢复设计完成联合一致性审查。
 3. HCI-01 Goal-chat UI V1.0 的 Conversation / Subject Workspace / Goal Header / Subject fork 与 Output 语义逐项对齐。
-4. D20-3 Resources 目标与当前 Project Knowledge / Cognition 后端读面映射得到中央架构澄清；未澄清时必须保留 Not connected / Mapping pending 状态。
+4. D20-3 Resources 目标与当前 Project Knowledge / Cognition 后端读面映射得到中央架构澄清；未澄清时必须保留 Status not verified / Mapping pending 状态。
 5. Human Attention deadline 规则与 D20-6 及真实 DTO 一致；任何缺失的服务端 deadline 不得由客户端伪造。
 6. 所有交互只显示真实可用的操作；未实现、无权、失败、冲突、状态未知均有明确表达。
 
