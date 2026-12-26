@@ -1,63 +1,75 @@
 # DEV-TASK-165 — Result Archive
 
-**Status:** Ready / Authorized — P0 architecture design only  
+**Status:** In Progress / Authorized — source audit and architecture design only  
 **Governance:** [DEV-TASK-165](../../docs/开发/任务/DEV-TASK-165-React前端架构与迁移设计.md) · [Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)
 
-## 1. Scope of this archive
+## 1. Scope and current result
 
-This archive begins with the coordinator's source-baseline audit and handoff. It is **not** the completed React architecture design. The design team must produce the architecture candidate, ecosystem selection matrix, Interaction Runtime model, migration plan and implementation breakdown under DEV-TASK-165.
+The source-baseline audit and first architecture candidate package are delivered. This archive is **not** an accepted architecture: independent architecture review and Owner acceptance remain open.
 
-No implementation repository has been modified. No React source, dependencies, build configuration, API, schema, protocol, deployment or existing Vue production entry has been changed.
+No source code, dependency, API, schema, protocol, deployment or production route was modified by DEV-TASK-165. The separately authorized DEV-TASK-167 App Shell implementation remains in its own PR and review gates.
 
-## 2. Pinned source baselines
+## 2. Current source baselines
 
-| Repository | Ref / SHA | Verified facts |
+| Repository | Current ref / SHA | Evidence status |
 |---|---|---|
-| `Idevance/frontend` | `main`, empty repository | Private; default branch main; size 0; no initial commit or source files |
-| `Idevance/ai-pm-frontend` | `main@0d314bfbf97491f30b6f740fa915785c638d4109` | Current Vue 3 frontend; package manifest includes Vue 3.5.35, Pinia 3.0.4, Vue Router 5.1, Vite 8.0.10, TypeScript 6.0.3, Vitest 2.1.9, pnpm 11.29.1; CI workflow is paused per README |
-| `Idevance/ai-pm` | `master@0c4157dfd75345ffd0945e98ca2953529497b68d` | Backend/API authority; AI Response Envelope implementation at `crates/pm-application/src/ai_interaction_envelope.rs` |
-| `Idevance/dev-ai-om` | initial task base `785e4f39b0d2f3de9bf847e9b154027d0e4128a2` | Central product/system architecture, Owner decisions, governance and protocol authority |
-| `Idevance/pc-platform` | `main@5c623372496fa97e7eebe88aea4297ef202d4ab3` | Shared capability catalog with 15 registered entries in `INDEX.md` |
+| Idevance/dev-ai-om | main@0fdc63939f8dd8f1b9e8de733515eb6d6f1f8224 before this archive update; subsequent task-doc commits recorded in GitHub history | Governance and accepted product decisions |
+| Idevance/frontend | main@1943af3de255cc8d052484d6cfa2ec4a38880a7e | README-only main; App Shell exists in Draft PR #7, not merged |
+| Idevance/frontend PR #7 | Draft, branch feat/dev-task-167-app-shell-release-candidate, HEAD 4182394dd457aabf7ac0ce89745a38639c5024da | CI runs 51928096855 and 51928100367 passed; visual review, independent code review and Owner acceptance pending |
+| Idevance/ai-pm-frontend | main@0d314bfbf97491f30b6f740fa915785c638d4109 | Vue source and FSR evidence |
+| Idevance/ai-pm | master@0c4157dfd75345ffd0945e98ca2953529497b68d | Backend/API/authorization/Envelope authority |
+| Idevance/congition | main@f8b748b2f7d07122db90796da9021b016a9e2cf8 | Cognition rewrite context; not a current browser API |
+| Idevance/pc-platform | main@5c623372496fa97e7eebe88aea4297ef202d4ab3 | TB-016 shared capability catalog |
 
-## 3. Architecture inputs already identified
+Earlier DEV-TASK-165 baselines that described the new repository as empty and dev-ai-om at 785e4f39 are superseded. The frontend main branch is still README-only; PR #7 is the current App Shell candidate.
 
-- **Product-centric IA:** DEV-TASK-139 V0.2, blob `23bbce150cb7617e16231e6ca7d8d9883fb1bf9a`, accepted through DEV-决策-020. Four primary areas: Goal-chat, Harness Inbox, Execution, Resources. This IA is an input, not a design target to reopen.
-- **Human Attention:** DEV-TASK-141 / DEV-决策-023. The design must preserve the approved aggregation/read and authorization boundaries.
-- **Goal-chat:** HCI-01 1.0 Alpha and DEV-决策-024. Goal-chat retains its own domain model and context-derived OwnerScope; do not reuse old `ai_conversations` semantics by name alone.
-- **FSR:** old frontend ADR-FE-001 is Accepted within the scope of `ai-pm-frontend`; its framework-independent ideas (Provider contracts, explicit Standalone/Connected/Degraded modes, deterministic scenarios, server authority) require evaluation for React. Vue SFC, Pinia and Vue Router decisions are not automatically portable.
-- **AI Response Envelope:** eight existing response types are an established display contract. They are not a generic business-command engine and do not grant permissions.
-- **Human Gate:** AI may prepare/propose; protected formal approval remains an authorized human action and server-side enforcement. Unknown writes fail closed.
+## 3. Architecture input reconciliation
 
-## 4. Shared capability catalog pre-check (TB-016)
+- **Product-centric IA:** DEV-决策-020 is accepted. Four areas remain Goal-chat, Harness Inbox, Execution and Resources; Product Overview is default; Settings is separate.
+- **React-native UX:** DEV-TASK-166 V0.2 interaction model and wireframes plus state matrix V0.1 are treated as current design inputs. No global persistent Chat rail; Goal-chat retains its internal Conversation + Subject Workspace two-region model.
+- **Goal-chat:** independent domain model; do not reuse legacy ai_conversations semantics. Subject creation/selection, fork isolation and SourceSubjectId ownership remain server-governed.
+- **Human Gate:** visibility does not imply reply permission. Approval/write actions require exact backend authorization and confirmation.
+- **FSR:** reuse provider-contract, explicit Standalone/Connected/Degraded, deterministic-scenario and server-authority principles; do not copy Pinia/Vue implementation or claim the old FSR is complete.
+- **Protocol-first:** TB-006 / capability cap-90d6c534 is mandatory for cross-repository/service communication.
+- **TB-015:** rich details require stable, independently addressable URLs.
+- **TB-016:** capability reuse decisions are recorded in the selection matrix. In particular, user-label is available/prefer_reuse but Vue-only today; React must not create a competing resolver.
 
-The catalog was reachable and read at `Idevance/pc-platform/main@5c623372`.
+## 4. Delivered candidate documents
 
-| Entry | Status / constraint | Initial relevance to React |
+| Artifact | Purpose | Status |
 |---|---|---|
-| `cap-e0729d5b` User Display Name Component | available / prefer_reuse | Existing implementation is a Vue component and consumes PM `principal_id`; design team must determine a compliant cross-framework reuse path. Do not silently build a competing implementation. |
-| `cap-6d5f41aa` Markdown Rendering | available / optional | Vditor is an available optional package; assess reuse and integration cost. |
-| `cap-90d6c534` Cross-program Protocol First | available / mandatory | Must be followed for all cross-repository/service communication. |
-| `cap-46c5a873` API Gateway | available / prefer_reuse | Use documented provider route/contracts; deployment URLs remain environment configuration. |
-| `cap-d4a62b08` User and Identity | available / prefer_reuse | Identity/display-name authority; distinguish IAM user IDs from PM principal IDs. |
+| [React Frontend Architecture Design V0.1](REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.1.md) | Modular React architecture, feature boundaries, state ownership, security, test strategy and first-slice recommendation | Candidate |
+| [React Ecosystem Selection Matrix V0.1](REACT-ECOSYSTEM-SELECTION-MATRIX-V0.1.md) | Evidence-backed dependency recommendations and TB-016 reuse decisions | Candidate |
+| [AI Interaction Runtime Design V0.1](AI-INTERACTION-RUNTIME-DESIGN-V0.1.md) | Message lifecycle, idempotency, ordering, reconnect, Envelope, Tool Calling and Human Gate boundaries | Candidate |
+| [Old-to-New Architecture Mapping V0.1](OLD-TO-NEW-ARCHITECTURE-MAPPING-V0.1.md) | Vue/Pinia/FSR/API current-state mapping to React-native target | Candidate |
+| [Incremental Migration Plan V0.1](INCREMENTAL-MIGRATION-PLAN-V0.1.md) | Parallel operation, slices, rollback and Vue retirement gates | Candidate |
 
-No catalog entry specifically establishes a React component library or a React AI Interaction Runtime. The design team must record the exact entries checked and the reuse/adaptation decision. If the Vue-only user-label implementation cannot be consumed by React without creating a duplicate, raise the TB-016 clarification/follow-up rather than silently bypassing it.
+## 5. Critical findings
 
-## 5. Current delivery state
+1. Goal-chat message submission returns a Message and Execution reference, but the current Goal-chat router has no generation SSE/WebSocket subscription route. The global audit SSE is not a Goal-chat stream. Per-generation cancel is not established; GoalChat lifecycle cancel is not generation cancel.
+2. The API inventory IVP-AI-PM-HTTP-001 is not yet a complete route-level OpenAPI contract. Connected integration must consume backend-owned contracts and respect protocol-first.
+3. Human Attention is a read projection. Approval response can be role-gated; deadline_at may be null. Do not invent reply permission or countdowns.
+4. Execution facts remain Project-scoped in important read surfaces. Do not merge unrelated Project Run events into a false Product-wide consistent snapshot.
+5. Resources is read-only initially. Project Knowledge, Project Goal and Cognition reads must not be described as complete independent KB/PC/ProjC services.
+6. user-label (cap-e0729d5b) is available/prefer_reuse but its current implementation is Vue-only and keyed by PM principal_id. React person-name rendering needs an approved cross-framework reuse path or authoritative name hint.
+7. Vditor (cap-6d5f41aa) is optional/available; reuse through a React adapter is recommended after security/accessibility/asset verification.
 
-- [x] Governance issue #54 created.
-- [x] DEV-TASK-165 created and marked Ready / Authorized for P0 design/documentation only.
-- [x] Task Register updated.
-- [x] Status Board updated under Ready / authorized, not yet executing.
-- [x] Project repository registry updated with the new empty React repository.
-- [ ] React architecture candidate delivered.
-- [ ] Independent architecture review completed.
-- [ ] Owner design acceptance recorded.
+## 6. Review and acceptance state
 
-## 6. Next step
+- [x] Governance issue #54 and DEV-TASK-165 authorization.
+- [x] Current source heads rechecked; stale empty-repository baseline corrected.
+- [x] DEV-TASK-166 interaction model, wireframes and state matrix reconciled.
+- [x] TB-015 and TB-016 reviewed; shared-capability decisions recorded.
+- [x] Architecture, ecosystem, runtime, mapping and migration candidates delivered.
+- [ ] Independent architecture review.
+- [ ] BLOCKER / MAJOR findings remediated and independently rechecked.
+- [ ] DEV-TASK-166 independent UX review and final architecture/UX joint consistency check.
+- [ ] Owner acceptance of the architecture baseline.
+- [ ] Any implementation beyond DEV-TASK-167 requires its own explicit Task authorization.
 
-Dispatch the task using [DISPATCH-PROMPT.md](DISPATCH-PROMPT.md). The executor must verify the exact source heads again before work and stop if any pinned baseline has materially changed.
+## 7. Next step
 
+Submit the candidate package for an independent architecture review using the exact current blobs. The reviewer must not be the author of this candidate. In parallel, keep DEV-TASK-166 independent UX review as a separate acceptance gate. Do not merge PR #7 or start a connected business slice merely because this candidate exists.
 
-## 7. Interaction design dependency
-
-DEV-TASK-166 has now delivered a React-native interaction candidate V0.2, core screen wireframes V0.2 and interaction state matrix V0.1. DEV-TASK-165 must treat these as the current UX input and explicitly reconcile its Shell/Router/Interaction Runtime design with them. Key distinction: no application-wide persistent AI Chat rail, while Goal-chat itself retains HCI-01's internal Conversation + Subject Workspace two-region layout after Root Subject confirmation. The interaction design remains a candidate, not an Owner-accepted final spec.
+---
+All documents in this archive are design candidates until independent review and Owner acceptance.
