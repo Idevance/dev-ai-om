@@ -7,15 +7,15 @@
 - Authorization: **Authorized — Owner 2026-12-26「好的，我授权你执行」；仅限只读审计、架构设计、任务/治理文档与结果归档**
 - Last Updated: `2026-12-26`
 - Owner: Idevance Frontend Owner；协调角色：项目控制会话
-- Execution Links: [Governance issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Result archive](../../../result/DEV-TASK-165/README.md)；[Harness dispatch prompt](../../../result/DEV-TASK-165/DISPATCH-PROMPT.md)；实现仓库均无分支/PR（设计阶段）
+- Execution Links: [Governance issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Result archive](../../../result/DEV-TASK-165/README.md)；[Harness dispatch prompt](../../../result/DEV-TASK-165/DISPATCH-PROMPT.md)；新前端实现另属 DEV-TASK-167；当前 Draft PR #7，不在本 Task 范围
 - Result Directory: `result/DEV-TASK-165/`
 - Related: DEV-TASK-139 / DEV-决策-020（Product-centric IA）；DEV-TASK-141 / DEV-决策-023（Product-wide Human Attention）；DEV-TASK-142（旧 Vue 前端 IA 阶段 1/2）；HCI-01 Goal-chat 1.0 Alpha；ADR-FE-001 / FSR V0.1（旧 Vue 前端局部架构）
 - Source baseline:
-  - `Idevance/dev-ai-om/main@785e4f39b0d2f3de9bf847e9b154027d0e4128a2`（2026-12-26）
+  - `Idevance/dev-ai-om/main@0fdc63939f8dd8f1b9e8de733515eb6d6f1f8224（审计启动基线；候选文件已在后续提交）`（2026-12-26）
   - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`（2026-12-26）
   - `Idevance/ai-pm/master@0c4157dfd75345ffd0945e98ca2953529497b68d`（2026-12-26）
   - `Idevance/pc-platform/main@5c623372496fa97e7eebe88aea4297ef202d4ab3`（共享能力目录，2026-12-26）
-  - `Idevance/frontend/main`：空仓库，无首提交；默认分支 main，Private（2026-12-26 核验）
+  - `Idevance/frontend/main@1943af3de255cc8d052484d6cfa2ec4a38880a7e：README-only；Draft PR #7 HEAD 4182394dd457aabf7ac0ce89745a38639c5024da（DEV-TASK-167，不属于本 Task）
 
 ## 1. Objective
 
@@ -262,3 +262,15 @@
 ## 12. Completion / closure
 
 只有完成 §7 全部验收标准、独立架构评审及 Owner 验收后，才可标记 Completed。设计接受不自动授权任何实现；后续每个实现切片均须独立 Task 和明确授权。
+
+
+## 5. Execution update — 2026-12-26
+
+- Current source baselines were rechecked. The earlier empty-repository description is superseded: frontend main is README-only, while DEV-TASK-167 Draft PR #7 contains the App Shell candidate. Its CI runs 51928096855 and 51928100367 passed; independent code review and Owner acceptance remain pending.
+- Delivered architecture candidate: [REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.1.md](../../../result/DEV-TASK-165/REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.1.md).
+- Delivered ecosystem selection: [REACT-ECOSYSTEM-SELECTION-MATRIX-V0.1.md](../../../result/DEV-TASK-165/REACT-ECOSYSTEM-SELECTION-MATRIX-V0.1.md).
+- Delivered runtime design: [AI-INTERACTION-RUNTIME-DESIGN-V0.1.md](../../../result/DEV-TASK-165/AI-INTERACTION-RUNTIME-DESIGN-V0.1.md).
+- Delivered Vue-to-React mapping: [OLD-TO-NEW-ARCHITECTURE-MAPPING-V0.1.md](../../../result/DEV-TASK-165/OLD-TO-NEW-ARCHITECTURE-MAPPING-V0.1.md).
+- Delivered migration plan: [INCREMENTAL-MIGRATION-PLAN-V0.1.md](../../../result/DEV-TASK-165/INCREMENTAL-MIGRATION-PLAN-V0.1.md).
+- Candidate status only: independent architecture review and Owner acceptance are not complete. DEV-TASK-166 independent UX review remains a separate gate.
+- No source implementation, dependencies, backend API, protocol, deployment, merge or production route was changed by DEV-TASK-165.
