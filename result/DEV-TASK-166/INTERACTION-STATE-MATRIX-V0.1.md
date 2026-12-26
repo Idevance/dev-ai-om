@@ -8,6 +8,18 @@
 
 本矩阵约束 UI 表达，不取代服务端 API、状态机、授权或业务规则。若服务端契约未提供某种操作/状态，UI 不得自行补造。
 
+## 0. Shell 与 Goal-chat OwnerScope
+
+| 场景 | 前置/触发 | 允许 UI 状态 | 成功后 | 失败/边界 |
+|---|---|---|---|---|
+| Project Chat 未选择 Project | 用户打开 Global AI / 持久 Chat 区域 | Project selector / Initial | 用户显式选择 Project 后读取或创建 Project-owned Goal-chat | 不自动选第一个 Project；不创建无 OwnerScope 会话 |
+| Project Chat 读取 | 已选择 Project | Loading / Empty / Unavailable / Forbidden | 只显示该 Project scope 的 Goal-chat | 不混入 Product-owned 会话或其他 Project 历史 |
+| Project 切换 | 用户显式选择另一个 Project | Switching / Loading | 恢复目标 Project 自己的会话与 Context | 不迁移、复制或混合来源 Project 的状态 |
+| Product Goal-chat 读取 | 当前 Product URL 已解析 | Loading / Empty / Unavailable / Forbidden | Main Area 显示该 Product scope 的 Goal-chat | 不放入 Project Chat 区域；不推断关联 Project |
+| Product / Project 同时存在 | 用户处于 Product 页面且 Project Chat 已选择 Project | 两个区域分别显示各自 scope 标签 | Product Goal-chat 与 Project Chat 独立工作 | 不共享 Subject、消息、Execution、Outputs、Context 或 History |
+| OwnerScope 不可访问 | 服务端返回 403/404 或资源不可见 | Forbidden / Not found（按契约） | 无 | 不用 URL、缓存标签或 Product-Project 关系推断授权 |
+| Focus Mode / 响应式折叠 | 用户进入 Focus Mode 或窄屏布局 | Expanded / Collapsed / Drawer | 恢复后回到原区域与 OwnerScope | 不丢失 Project、Conversation、Context 或草稿；不把两种会话合并 |
+
 ## 1. 全局数据状态
 
 | 状态 | 触发条件 | UI 表达 | 用户可做什么 | 禁止行为 |
