@@ -43,6 +43,7 @@ Earlier DEV-TASK-165 baselines that described the new repository as empty and de
 | [AI Interaction Runtime Design V0.1](AI-INTERACTION-RUNTIME-DESIGN-V0.1.md) | Message lifecycle, idempotency, ordering, reconnect, Envelope, Tool Calling and Human Gate boundaries | Candidate |
 | [Old-to-New Architecture Mapping V0.1](OLD-TO-NEW-ARCHITECTURE-MAPPING-V0.1.md) | Vue/Pinia/FSR/API current-state mapping to React-native target | Candidate |
 | [Incremental Migration Plan V0.1](INCREMENTAL-MIGRATION-PLAN-V0.1.md) | Parallel operation, slices, rollback and Vue retirement gates | Candidate |
+| [Independent Architecture Review Brief V0.1](INDEPENDENT-ARCHITECTURE-REVIEW-BRIEF-V0.1.md) | Exact blob set and independent review checklist for external reviewer | Prepared; not dispatched |
 
 ## 5. Critical findings
 
@@ -61,7 +62,8 @@ Earlier DEV-TASK-165 baselines that described the new repository as empty and de
 - [x] DEV-TASK-166 interaction model, wireframes and state matrix reconciled.
 - [x] TB-015 and TB-016 reviewed; shared-capability decisions recorded.
 - [x] Architecture, ecosystem, runtime, mapping and migration candidates delivered.
-- [ ] Independent architecture review.
+- [x] Independent architecture review brief prepared with exact candidate blob SHAs.
+- [ ] Independent architecture review dispatched and completed.
 - [ ] BLOCKER / MAJOR findings remediated and independently rechecked.
 - [ ] DEV-TASK-166 independent UX review and final architecture/UX joint consistency check.
 - [ ] Owner acceptance of the architecture baseline.
