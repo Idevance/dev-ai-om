@@ -3,7 +3,7 @@
 - Repository: [Idevance/frontend](https://github.com/Idevance/frontend)
 - Role: AI-PM 下一代独立 Web 前端
 - Stack direction: **React + TypeScript**（Owner 已确定）
-- Status: **新建空仓库；交互设计已授权启动；尚未授权实现**
+- Status: **React App Shell implementation separately authorized under DEV-TASK-167; Draft PR #7 open, not merged; DEV-TASK-165 architecture candidate delivered, independent review pending**
 - Current frontend: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
 - Governance: [DEV-TASK-165 — React 架构与迁移设计](../任务/DEV-TASK-165-React前端架构与迁移设计.md)；[DEV-TASK-166 — React 产品交互设计](../任务/DEV-TASK-166-React前端交互设计.md)
 
@@ -37,7 +37,15 @@ Product Overview 是默认入口；Project 是筛选、分组和下钻维度。�
 
 | Work | Status | Scope |
 |---|---|---|
-| DEV-TASK-165 | Ready / Authorized | React 技术架构、Interaction Runtime、生态选型与 Vue 渐进迁移设计；不含实现 |
-| DEV-TASK-166 | In Progress / Authorized | React 原生交互模型 V0.2、页面线框 V0.2、状态矩阵 V0.1 已交付；架构联合核对与独立 UX 评审待完成；不含实现 |
+| DEV-TASK-165 | In Progress / Authorized | React 技术架构、Interaction Runtime、生态选型与 Vue 渐进迁移设计；不含实现 |
+| DEV-TASK-166 | In Progress / Authorized | React 原生交互模型 V0.2、页面线框 V0.2、状态矩阵 V0.1 已交付；与 DEV-TASK-165 候选已联合核对；独立 UX 评审待完成；不含实现 |
 
 交互设计可以与技术架构设计并行，但需把技术相关假设显式标注，并在架构决策确定后做一致性核对。任何代码、依赖、配置、API、协议或部署变更都需要单独实现任务和明确授权。
+
+
+## Implementation status (2026-12-26)
+
+- [DEV-TASK-167 / Issue #56](https://github.com/Idevance/dev-ai-om/issues/56) owns the separately authorized React App Shell implementation.
+- Current review target: [Idevance/frontend PR #7](https://github.com/Idevance/frontend/pull/7), Draft, HEAD 4182394dd457aabf7ac0ce89745a38639c5024da. CI runs 51928096855 and 51928100367 passed; independent code review, visual cross-device review and Owner acceptance remain pending.
+- frontend main remains README-only at 1943af3de255cc8d052484d6cfa2ec4a38880a7e. PR #7 has not been merged.
+- DEV-TASK-165 remains design-only. Its architecture candidate is not accepted and does not authorize changing PR #7 or adding backend integrations.
