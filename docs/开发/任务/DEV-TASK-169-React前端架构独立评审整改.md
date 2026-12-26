@@ -26,7 +26,7 @@
 
 ### Explicitly pending Owner decisions — no unilateral resolution
 
-- **R-02 / OD-01**：REST-first Alpha 等待、完成检测、失败不可见、刷新后未知态等。
+- **R-02 / OD-01**：REST-first Alpha 等待、完成检测、失败不可见、刷新后未知态等；Owner 已于 2026-12-26 正式裁决 A，详见 Owner Decision Record。
 - **R-04 / OD-02**：Bearer 认证、令牌存储/续期、部署拓扑与私有 SDK/CI。
 - **R-05 / OD-03**：DEV-TASK-166 V0.2 是否正式取代 Owner 已确认的 V1 Shell。
 - **R-15 / OD-04**：Goal-chat 写操作审计缺口的产品接受及后端立项方式。
@@ -37,7 +37,7 @@
 
 - 不修改 Idevance/frontend、Idevance/ai-pm-frontend、Idevance/ai-pm、Idevance/congition 的源码、依赖、配置、测试、API、schema、protocol、数据库或部署。
 - 不启动业务实现，不创建实现分支/PR，不执行 merge、release 或 deployment。
-- 不替 Owner 裁决 OD-01…OD-04。
+- 不替 Owner 裁决尚未决定的事项；截至 2026-12-26，OD-01 已由 Owner 决定 A，OD-02…OD-04 仍待裁决。
 - 不改变 Vue 前端现行生产入口或退役状态。
 - 不把架构修订、独立复核或设计接受解释为实现授权。
 
@@ -45,7 +45,7 @@
 
 - DEV-TASK-165 / Issue #54。
 - Independent Architecture Review Report V0.1，提交 634eefdb4ff89b846fabbe7e593900b85b33f2f3，Verdict NEEDS REVISION。
-- Owner Decision Record V0.1，提交 0ab2665d7867d8fd6e44779be319d8de1bf229ec；OD-01…OD-04 均 PENDING。
+- Owner Decision Record V0.1，当前版本记录 OD-01=A（2026-12-26）；OD-02…OD-04 仍 PENDING。原始创建提交 0ab2665d7867d8fd6e44779be319d8de1bf229ec。
 - DEV-TASK-166 / Issue #55 的 React-native UX 输入；Shell 是否替代旧 V1 基线仍由 OD-03 决定。
 - DEV-TASK-167 / Issue #56 仅作为并行实现兼容性观察，不在本 Task 修改范围。
 - 后端 API、Goal-chat、Envelope、认证和授权事实以重新核验的源码/协议为准；不得虚构端点或 wire semantics。
@@ -76,7 +76,7 @@
 
 - [ ] R-01、R-03、R-06 的修订有真实源码/API/已批准决策证据，不引入虚构端点或协议。
 - [ ] R-07…R-20 每项都有明确 disposition、依据、剩余风险和责任边界。
-- [ ] OD-01…OD-04 均保持 PENDING，除非 Owner 在独立记录中另行明确裁决。
+- [x] OD-01 已记录 Owner 决定 A；[ ] OD-02…OD-04 保持 PENDING，除非 Owner 在独立记录中另行裁决。
 - [ ] 设计候选、评审 brief、Result Archive 与 DEV-TASK-165 状态引用一致，精确 commit/blob 可复核。
 - [ ] 独立评审未完成前不得标记整改完成；不得自动推进实现。
 - [ ] 所有实现仓库保持未修改，Vue 生产入口保持不变。
@@ -85,12 +85,12 @@
 
 - Dependencies: DEV-TASK-165 / Issue #54；DEV-TASK-166 / Issue #55；DEV-TASK-167 / Issue #56（观察性依赖）；Owner Decision Record OD-01…OD-04。
 - Risks: 旧基线漂移；DEV-TASK-166 Shell 状态与 OD-03 冲突；Goal-chat payload 事实被误读；整改中不慎将建议写成 Owner 决策；架构候选与 DEV-TASK-167 App Shell 演进不同步。
-- Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对 OD-01…OD-04 作实质选择时，记录证据并请求 Owner。
+- Stop conditions: 发现必须改变 API/wire/认证/授权/审计语义才能完成设计；与已验收 IA/HCI-01 冲突；需要修改实现仓库；或需要对仍待决的 OD-02…OD-04 作实质选择时，记录证据并请求 Owner。
 
 ## 9. Authorization boundary
 
 - Authorized actions: 对相关仓库和治理材料进行只读审计；在 Idevance/dev-ai-om 内修订 DEV-TASK-165 架构候选、DEV-TASK-169 Task/Result Archive、评审 brief、索引及状态文档。
-- Prohibited actions: 实现仓库源码/配置/API/schema/protocol 写入；实现分支/PR；merge/release/deployment；生产路由更改；替 Owner 裁决 OD-01…OD-04。
+- Prohibited actions: 实现仓库源码/配置/API/schema/protocol 写入；实现分支/PR；merge/release/deployment；生产路由更改；替 Owner 裁决 OD-02…OD-04 或任何其他未授权事项。
 - Authorization source: Owner 2026-12-26 本对话明确回复「授权」，同意启动此前明确列出的独立整改并按 dev-ai-om 流程创建 Task。
 - Stop conditions: 见 §8；范围扩张必须另获 Owner 授权。
 
