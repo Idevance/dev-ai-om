@@ -364,4 +364,4 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-169 — React 前端架构独立评审整改](DEV-TASK-169-React前端架构独立评审整改.md) | ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION | **In Review · Authorized（仅架构设计修订/只读审计/治理文档）** — 源码基线已复核；Architecture/Runtime/Goal-chat contract/Route/i18n-theme + R-07…R-20 矩阵候选已交付；OD-01=A（R-02，2026-12-26）；OD-02…OD-04（R-04/R-05/R-15）保持 PENDING；[Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；结果归档 [result/DEV-TASK-169](../../../result/DEV-TASK-169/README.md) | 独立定向复核 R-01/R-03/R-06 + R-07…R-20；R-02/R-04/R-05/R-15 仅检查未越权裁决；不含实现授权 |
+| [DEV-TASK-169 — React 前端架构独立评审整改](DEV-TASK-169-React前端架构独立评审整改.md) | ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION | **In Review · Authorized（仅架构设计修订/只读审计/治理文档）** — CR-01…CR-04 候选已交付（candidate `fdd6c3da`）；OD-01=A、OD-02=A、OD-03=A、OD-04=B 均已裁决；CR response matrix 与精确 blob manifest 已归档；[Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；[Result Archive](../../../result/DEV-TASK-169/README.md) | 独立复核 R-01…R-20（保持原始级别）；独立评审通过后再提交 Owner 架构验收；不含实现授权 |
