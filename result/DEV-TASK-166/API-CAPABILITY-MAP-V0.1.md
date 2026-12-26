@@ -147,7 +147,67 @@ React 设计候选应采用：
 
 这是一项设计层的整合解释，最终由独立 UX 评审确认；如与 Owner 已接受决策冲突，必须提交 Owner 裁决，不能由设计团队静默覆盖。
 
-## 7. Resources 与其余能力缺口
+
+## 7. Resources / Knowledge / Cognition — follow-up source audit
+
+本节基于同一后端 main 基线的补充源码读取，修正本报告第 7 节原先“KB / PC / ProjC provider 尚未逐项核验”的表述。
+
+来源：
+- `apps/pm-api/src/documents.rs` blob `97ed3cf90d95e720069dcbfb1377b89fc3ea6796`
+- `apps/pm-api/src/pm_cognition.rs` blob `5cb53c95e0fa69f2ec2549afd4117f1cf4a7b81d`
+- `apps/pm-api/src/routes.rs` blob `203e93d58580f45d9a195cfa796fc9deab1bcf98`
+- `docs/README.md` blob `a7...（本轮读取内容确认旧 PC/KB/ProjC 服务化与检索设计已随旧领域退役删除；需在归档时补录精确 blob SHA）`
+
+### 7.1 Current Project Knowledge read surface
+
+| 能力 | 路径 | 方法 | 说明 |
+|---|---|---|---|
+| 文档列表 | `/v1/pm/documents?project_id=` | GET | Project-scoped documents + latest revision |
+| 文档正文 | `/v1/pm/documents/{document_id}?project_id=` | GET | 从 Git knowledge root 读取 Markdown，并校验记录 revision hash |
+| 文档搜索 | `/v1/pm/documents/search?project_id=&q=&limit=&offset=` | GET | Markdown tree section search；offset 分页 |
+| Project Goal | `/v1/pm/projects/{project_id}/goal` | GET | 正式 Goal；未建立时明确返回 missing=true / goal=null |
+| 引用 | `/v1/pm/documents/{document_id}/references?project_id=` | GET | 文档引用列表 |
+| Index state | `/v1/pm/documents/{document_id}/index-state?project_id=` | GET | 索引状态 |
+
+权限边界：
+- 文档读取通过 Project 可见性检查；跨租户或不可见 Project 按 NOT_FOUND 处理，避免泄露存在性。
+- Knowledge root / index 不可用返回 SERVICE_UNAVAILABLE（例如 KNOWLEDGE_INDEX_UNAVAILABLE），不能解释成“没有资源”。
+- 搜索、文档正文、列表均需 Project 上下文；Product UI 应从已选 Product 和其 Project 关联中选择有效 Project，不向用户暴露自由填写 UUID 的输入框。
+- 正文权威来自 Git knowledge root；响应带 revision/hash 一致性检查。
+
+写操作（提案、红线确认、veto、reindex、add reference、requirement migration）存在于后端，但不属于 Resources 的只读展示范围，React Resources 不得显示这些控件。
+
+### 7.2 Cognition read surface
+
+| 能力 | 路径 | 方法 | 说明 |
+|---|---|---|---|
+| Cognition overview | `/v1/pm/projects/{project_id}/cognition` | GET | 最近 runs、最新 run items、active knowledge count、proposed count |
+| Cognition knowledge | `/v1/pm/projects/{project_id}/cognition/knowledge` | GET | 项目知识读取视图 |
+
+同模块另有：
+- `POST /v1/pm/projects/{project_id}/cognition/runs`：启动 run；
+- `POST /v1/pm/projects/{project_id}/cognition/items/{item_id}/decision`：逐项确认/拒绝/暂缓等决策。
+
+Resources 只能展示 GET 读取结果；不得把 Run 启动或 item decision 操作放入只读资源页面。Cognition 写操作如未来要暴露，需在明确的工作流/权限设计中单独处理。
+
+Cognition 源码注释明确：V1 由人工启动 Run；当前只基于既有结构化事实同步派生认知条目，不虚构 LLM 输出；逐项确认是独立人类决策，AI 无确认入口。
+
+### 7.3 Product semantics correction
+
+本轮源码和仓库文档核查发现，当前 AI-PM 代码已将知识空间实现为 AI-PM Project knowledge + Cognition；旧独立 PC / KB / ProjC 服务化/检索设计已随旧领域退役删除。故 React Resources 不应继续把 PC、KB、ProjC 作为三个已连接 provider 展示。
+
+如 Owner 仍希望产品层保留这三个术语，需由中央架构/协议记录明确其现行语义、owner/provider 和读取契约；不能从历史架构文档推断其仍然运行。
+
+### 7.4 Required interaction changes
+
+1. Resources 首屏改为 Project Knowledge（文档列表/搜索/正文/引用）与 Cognition（只读概览/历史/条目）两个区块。
+2. Project Goal 可在 Overview 或 Resources 的 Project context 中展示；缺失时显示“尚未建立正式 Goal”，不由前端编造。
+3. 区分 Empty（服务端成功返回空集合）与 Unavailable（Git knowledge root / index 不可用）。
+4. 文档搜索必须明确 Project scope；Product 上下文可提供 Project picker，但 Project UUID 不作为手工输入字段。
+5. 所有知识写入/审批/重建索引操作均不进入只读 Resources。
+
+
+## 8. 其余能力缺口
 
 本轮未完成 KB / PC / ProjC provider 的逐项 live read contract 核验。因此：
 - Resources 可先设计为只读目录壳与来源状态面；
@@ -160,7 +220,7 @@ React 设计候选应采用：
 - Review approval 读面与决策写回端点的实际角色约束；
 - Resources 各 provider 的真实只读 API。
 
-## 8. 设计候选修订要求（本次审计结论）
+## 9. 设计候选修订要求（本次审计结论）
 
 DEV-TASK-166 V0.1 必须修订：
 1. 将“默认 120 秒 deadline”改为“仅显示服务端 deadline_at；NULL 不展示倒计时；waiting 的 since 单独呈现”。
@@ -171,7 +231,7 @@ DEV-TASK-166 V0.1 必须修订：
 6. 八类 Envelope 全部逐项映射；Artifact 不能遗漏。
 7. Resources 只保留已证实的只读占位，未核实 provider 明确列为缺口。
 
-## 9. Source inventory
+## 10. Source inventory
 
 | Source | Blob |
 |---|---|
@@ -183,6 +243,9 @@ DEV-TASK-166 V0.1 必须修订：
 | `pm_delivery.rs` | `d6da48f8b9d568f69ee945165c9e04f9a4625b9c` |
 | `products.rs` | `8843abdf731c587807d7ed54aa0f20555ef05a33` |
 | `task_products.rs` | `e618c72715a3ce3b7bdcc571e00e1da7463357ba` |
+| `documents.rs` | `97ed3cf90d95e720069dcbfb1377b89fc3ea6796` |
+| `pm_cognition.rs` | `5cb53c95e0fa69f2ec2549afd4117f1cf4a7b81d` |
+| `routes.rs` | `203e93d58580f45d9a195cfa796fc9deab1bcf98` |
 | old Vue `package.json` | `88015a8aa3b397adbdb0ee4442a93df9980337f2` |
 | Product-centric IA V0.2 | `23bbce150cb7617e16231e6ca7d8d9883fb1bf9a` |
 | Envelope decision DR-C1..C8 | `9bec50f7d08398912b9f2373757d9b639682063f` |
