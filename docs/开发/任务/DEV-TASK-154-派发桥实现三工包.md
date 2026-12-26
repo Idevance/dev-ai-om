@@ -59,3 +59,11 @@
 **腾坑运维（测试环境演练数据收尾，attempt1 同款先例，如实登记）**：`f0c13796` SQL 直写 `status='failed'`（2026-12-26 01:47Z 前后）→ worker `release_terminal_round` 自动发起 → release_log `68671770` **bound_release_accepted** 01:48:01Z → delivery `ed4c5f3a` **retracted**（relreq/reldel=t）→ computer 38695947 活跃坑腾出（uq_delivery_active_per_computer 不再含该行）——DATA-001 v1.2.0 受理即终结行为第二次实证。
 
 **复走前置链（剩余）**：断点 F 修复合入 + 本机 runner 更新（断点 A+F 同装）→ **新演练 task 由 Owner 侧创建并置 ready**（E2/DK-0：draft→ready 为人类动作，控制会话无 admin 口令；建好即自动全链：TaskReady→run→SEM 派发→分配→交付→harness→resolve→context→marker→sync 回填）。
+
+### 断点 F 闭环（2026-12-26 续）
+
+- 修复交付：window-runner `fix/merge-mcp-entry-bearer-scheme` @ `82b764e`（4 文件 +158/−5：`McpHeaderValue` helper 收口全仓恰有的 2 个 MCP headers 写点——安装链 `SemInstallExecutor.cs:470` + 执行引导链 `SemExecutionHarnessConfigWriter.cs:51`；`Authorization`（OrdinalIgnoreCase）→ `Bearer ` 前缀，其他头裸值；+4 新测试 +1 既有缺陷预言修正）。
+- 独立评审：[DEV-REVIEW-154-BP-F](../../result/DEV-TASK-154/DEV-REVIEW-154-BP-F-定向评审-2026-12-26.md) **PASS**（1 观察 O-1 措辞级随下次触碰收紧；门禁亲跑 Release 0 警 0 错 + Core 93/93 + Windows 312/312）。
+- 合并：window main `644c454..82b764e` fast-forward 已推送（SSH）。
+- 本机部署：`C:\idevance\window-runner` 更新至 `82b764e` Release 构建（备份 `bak-20261226-bpf`；BUILD-INFO 登记）——**断点 A（644c454）+ 断点 F（82b764e）同装**；进程重启后心跳实证 `healthy / accepting_work=t / 新 boot_id`。
+- 复走前置链仅剩：Owner 侧新演练 task 创建并置 ready。

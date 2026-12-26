@@ -1,6 +1,6 @@
 # DEV-TASK-158 — 自开发链执行事实可视化（Product Execution 区演练面板）
 
-- Status: **Authorized · Activated（Owner 2026-12-26「按照你建议执行」；控制会话推荐 #4）**
+- Status: **Implemented · Reviewed PASS · Merged（分支 `9b32887`→rebase `1453c5f`；[DEV-REVIEW-158](../../result/DEV-TASK-158/DEV-REVIEW-158-独立评审-2026-12-26.md) PASS 0 阻断；六门含新 `check:ui-states` 全绿 1965 tests；fast-forward 合并 frontend main `277d2a5..1453c5f` 已推送；随下次前端部署）**
 - Type: **FRONTEND IMPLEMENTATION**（`Idevance/ai-pm-frontend`；读面消费，后端零改动——数据源为 141 聚合读契约 + 既有 task-runs 端点）
 - Execution Links: 控制会话派发（2026-12-26）；依赖 = [DEV-TASK-141](DEV-TASK-141-Product-wide人工介入聚合读契约设计.md)（聚合读契约已交付 master）、[DEV-TASK-142](DEV-TASK-142-Product-centric前端IA实现-阶段1骨架-DRAFT未授权.md)（Execution 区组件纪律）、首链演练事实（bootstrap_reference=task_run 主键、execution/ticket/observation 生命周期）
 - 相关：[DEV-决策-020](../决策/DEV-决策-020-DEV-TASK-139设计验收与四区IA裁决-2026-12-25.md)；[PLATFORM-001 0.3.1](../../protocol/IVP-SEM-PLATFORM-001.md)（execution 状态语义 §8/§3.3）
