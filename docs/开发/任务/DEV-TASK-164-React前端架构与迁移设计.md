@@ -211,7 +211,7 @@
 - [ ] AC-164-12：完成独立架构评审；BLOCKER/MAJOR 关闭，条件项处理后提交 Owner 验收。
 - [ ] AC-164-13：任务、索引、状态看板、项目仓库登记与结果索引一致。
 
-## 7. Dependencies and risks
+## 8. Dependencies and risks
 
 - Dependencies: DEV-TASK-139 / DEV-决策-020（已验收 IA）；DEV-TASK-141 / DEV-决策-023（Human Attention）；DEV-TASK-142（旧前端阶段 1/2 as-built）；HCI-01 Goal-chat 设计。
 - Risks:
@@ -223,7 +223,7 @@
   - 新仓库依赖/CI 方案与私有 registry/self-hosted runner 的现实不兼容；
   - 共享能力目录当前 GitHub 可访问性有限，复用审计可能无法完全闭环。
 
-## 8. Authorization boundary
+## 9. Authorization boundary
 
 - Authorized actions:
   - 对 `Idevance/frontend`、`Idevance/ai-pm-frontend`、`Idevance/ai-pm`、`Idevance/congition` 及 `Idevance/dev-ai-om` 相关文件进行只读审计；
@@ -238,16 +238,16 @@
 - Authorization source: Owner 2026-12-26 当前会话明确授权执行 P0 React 前端架构设计。
 - Stop conditions: 发现与已验收 IA/HCI-01/后端协议的实质冲突；必须修改 API/wire/授权语义才能实现；需要更改生产路由/部署；需要访问不可用的共享能力目录并因此影响强制复用；或任何要求扩大到实现阶段的事项。记录证据并请求 Owner 决策。
 
-## 9. Execution and evidence
+## 10. Execution and evidence
 
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-26 | 项目控制会话 | 核验新仓库为空、旧 Vue 仓库与后端基线、DEV-TASK-139/141/142、HCI-01、FSR 与治理约束；创建治理 Issue #54 | GitHub 精确基线见头部与 §4；[Issue #54](https://github.com/Idevance/dev-ai-om/issues/54) |
 
-## 10. Status log
+## 11. Status log
 
 - 2026-12-26: Created as **Ready / Authorized** — Owner 明确授权执行 P0 架构设计；授权仅覆盖审计、设计、治理文档和结果归档，不含实现。Actor：项目控制会话。
 
-## 11. Completion / closure
+## 12. Completion / closure
 
 只有完成 §7 全部验收标准、独立架构评审及 Owner 验收后，才可标记 Completed。设计接受不自动授权任何实现；后续每个实现切片均须独立 Task 和明确授权。
