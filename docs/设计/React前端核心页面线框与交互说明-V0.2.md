@@ -261,7 +261,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │ Resources                              [Project filter ▾]     │
 ├──────────────────────────────────────────────────────────────┤
-│ KB                       Not connected / Mapping pending      │
+│ KB                       Status not verified / Mapping pending      │
 │ PC                       Not connected / Mapping pending      │
 │ ProjC                    Not connected / Mapping pending      │
 │                                                               │
