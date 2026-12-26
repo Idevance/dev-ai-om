@@ -1,6 +1,8 @@
 # DEV-TASK-168 实现派发 — T0（缺陷修复）+ T1（迁移 0083）
 
-> 用法：把本文件全文粘贴给实现会话（低价模型）。规格零决策——实现者不得做任何设计发挥；遇规格未覆盖的情形**立即停止并在报告中列明**，不得自行决策。授权依据：DEV-决策-030（Owner 2026-12-26「派发」）。
+> **状态更新（2026-12-26）**：Owner 指示改由 glm-5.3-flash 会话直接执行，本提示词的执行移交已取消；文件保留为 T0+T1 的规格记录。T0-1 在实现中发现一处规格精化（见下文「实现精化」注记），已按精化版落地。
+>
+> 用法（历史）：把本文件全文粘贴给实现会话（低价模型）。规格零决策——实现者不得做任何设计发挥；遇规格未覆盖的情形**立即停止并在报告中列明**，不得自行决策。授权依据：DEV-决策-030（Owner 2026-12-26「派发」）。
 
 你是实现工程师，在 Windows Git Bash 环境工作。只做 T0 与 T1 两包，每包一个独立 commit。
 
@@ -23,8 +25,12 @@
 
 ### T0-1 历史窗口取「最近 40 条」（P0-2）
 
+> **实现精化（2026-12-26，控制会话执行时发现）**：原规格「两种模式统一生效」会破坏 REST 游标分页首屏（`list_subject_messages` 复用同一 resolver，`after_sequence` 游标必须保持「升序、首屏最早」）。精化版：resolver 增加 `latest_window: bool` 参数——`false`（REST）行为不变；`true`（编排）取可见集**最近** N 条升序输出；`run_execution` 传 `true`。设计文档 §2.3 P0-2 行已同步。
+
 - 文件：`crates/pm-application/src/goal_chat/mod.rs`，函数 `visible_history_rows`（SQL 结尾现为 `ORDER BY m.sequence LIMIT $5`——升序取最早，缺陷）。
-- 改法：保持 WHERE 条件与列集不变，把取数包一层倒序内层 + 升序外层：
+- 改法（精化版）：保持 WHERE 条件与列集不变，按 `latest_window` 分流——
+  - `latest_window = false`：现有 SQL 原样（`ORDER BY m.sequence ASC LIMIT $5`）；
+  - `latest_window = true`：把取数包一层倒序内层 + 升序外层：
 
 ```sql
 SELECT * FROM (
@@ -33,7 +39,7 @@ SELECT * FROM (
 ) t ORDER BY t.sequence ASC
 ```
 
-- 函数既有注释写「最近 40 条」，本次使其成真；调用方（`orchestration.rs` 的 `visible_history_rows(pool, …, None, 40)` 与 REST 读面）签名不动。
+- 调用方：`list_subject_messages` 传 `false`；`orchestration.rs` 的 `run_execution` 传 `true`。
 - 新增验收测试（放仓内既有 goal_chat 应用层集成测试文件，如 `crates/pm-application/tests/goal_chat_execution.rs`，沿用其建库/造数惯例）：构造 45 条可见消息，断言返回的 sequence 集合 = 6..=45（最近 40 条），不含 1..=5。
 
 ### T0-2 执行级尝试上限 5（P0-3）

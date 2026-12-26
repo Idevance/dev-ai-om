@@ -331,7 +331,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **实现已授权（[DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)）**——设计验收通过 + OD-1…OD-6 按推荐；首批 T0+T1 派发提示词已交 Owner（低价模型执行，分支 feat/dev-task-168-t0-t1，基线 `a226774d`）；T2–T4+T6 续发待首批独立验证；仅后台，不合并/不部署 |
+| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **实现已授权（[DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)）**——设计验收通过 + OD 按推荐；**T0+T1 已实现推分支** `feat/dev-task-168-t0-t1`（`26878dbc`+`f4b990cc`，基线 `a226774d`；glm-5.3-flash 会话直执，Owner 改派）；自测 37/37 绿；独立评审进行中；T2–T4+T6 待评审通过续发；仅后台，不合并/不部署 |
 
 
 ## HCI-01 Goal-chat Product authorization consistency — 2026-12-23

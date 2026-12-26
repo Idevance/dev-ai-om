@@ -59,7 +59,7 @@ CUT：ai-pm 中不存在实现（0067 已退役 schema；证据B §8）——Goa
 | # | 缺陷 | 证据 | 修复归属 | 修复规格要点 |
 |---|---|---|---|---|
 | P0-1 | `goal_chat_team_lead` 在 Rust 常量 `ROLE_KEYS` 但不在 `ai.team_llm_model_policy`/`ai.project_ai_model_override` 的 role_key CHECK（0018 仅 7 值）→ 策略行写不进，Goal-chat 实际恒落 `general` | `0018_team_llm_catalog.sql:93-97,117-121`；迁移目录零命中 | T1 迁移 | 两处 CHECK 各追加 `goal_chat_team_lead` + 3 个成员键（§8.2） |
-| P0-2 | 可见历史取**最早** 40 条（`ORDER BY m.sequence LIMIT`），>40 条时触发消息被截掉；注释写「最近 40 条」 | `goal_chat/mod.rs:725-727`、`orchestration.rs:247-258` | T0 | resolver 改「最近 N 条」：内层 `ORDER BY m.sequence DESC LIMIT $5` 后外层 `ORDER BY m.sequence ASC`；两种模式统一生效；补 >40 条编排测试 |
+| P0-2 | 可见历史取**最早** 40 条（`ORDER BY m.sequence LIMIT`），>40 条时触发消息被截掉；注释写「最近 40 条」 | `goal_chat/mod.rs:725-727`、`orchestration.rs:247-258` | T0 | resolver 加 `latest_window` 参数分流：`false` = REST 游标分页语义不变（升序、首屏最早——**实现精化**：原规格「两种模式统一生效」会破坏 REST 游标分页首屏，T0 交回时发现并修正，2026-12-26）；`true` = 编排窗口取**最近** N 条（内层 DESC LIMIT、外层 ASC 输出）；补 >40 条编排测试 |
 | P0-3 | 可重试失败无 attempt 上限（1s→300s 退避无限重领） | `orchestration.rs:269-271`；worker 无比较 | T0 | `try_claim_one` 复验阶段：`attempt_count >= 5` 且状态为可重试 → 就地终态 `failed`，`failure_code='attempt_budget_exhausted'`；常量 `MAX_EXECUTION_ATTEMPTS=5` |
 | P0-4 | `fail_execution` 谓词缺 `lease_expires_at > now()`，与模块文档承诺不一致 | `execution.rs:517-547` | T0 | 两条 UPDATE（retryable/terminal）各补 `AND lease_expires_at > now()` |
 | P0-5 | `run_execution` 四处 `?` 早退未 `hb_task.abort()` → heartbeat 泄漏可致 Execution 卡 running | `orchestration.rs:366,369,448,451` | T0 | 四处早退前统一 abort（重构为 scope-guard 或显式调用）；补「manifest 失败 → 租约释放」测试 |
@@ -677,7 +677,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 
 | 包 | 仓 | 内容 | 输入 | 输出/验收（摘要） | 禁止 |
 |---|---|---|---|---|---|
-| **T0 缺陷修复** | ai-pm | P0-2/3/4/5/7（§2.3 规格逐字） | 证据A/B 对应行号 | 全量测试绿 + 新增用例：>40 条历史取最近、attempt=5 终态、fail_execution 过期租约零行、manifest 失败无泄漏 heartbeat、并发 semaphore 生效 | 不动 schema；不动 member 功能（未实现） |
+| **T0 缺陷修复** | ai-pm | P0-2/3/4/5/7（§2.3 规格逐字；P0-2 按**实现精化版**：resolver `latest_window` 参数分流，REST 分页不变） | 证据A/B 对应行号 | 全量测试绿 + 新增用例：>40 条历史取最近（编排路径）+ REST 游标分页回归不变、attempt=5 终态、fail_execution 过期租约零行、manifest 失败无泄漏 heartbeat、并发 semaphore 生效 | 不动 schema；不动 member 功能（未实现） |
 | **T1 迁移** | ai-pm | `0083`（§8.2/8.3 逐字）+ 种子三行（附录 B）+ 存量 DB 重放验证 | 本设计 §8 | 迁移上行/下行可重放；CHECK 词表 11 值；seed 后 `team_member` 3 行 | 不改应用代码 |
 | **T2 应用层** | ai-pm | `goal_chat/member.rs`（新模块：plan 校验/落库、assignment 状态机 SQL 全集、D7 隔离、审计三事件）；`orchestration.rs` member 分支（plan→members→synthesis 三段 + 现有单调用路径零改动）；端口透传 usage（P0-6）；manifest phase/member_key 扩展 | §5–§10 + 附录 A 提示词 | 单元+集成测试矩阵（§14.1）；`single_lead` 现有测试全部原样通过 | 不动 worker/API/前端；不接 Agent Registry |
 | **T3 worker** | ai-pm | member 分支装配（模式路由、两个 semaphore、deadline 领取/重领/终态化）、claim 扩展写 deadline_at | §7.2/§10.1 | 集成测试：模式路由正确、并发≤2、deadline 过期终态 | 不动 API |
