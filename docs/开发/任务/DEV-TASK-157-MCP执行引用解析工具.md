@@ -1,6 +1,6 @@
 # DEV-TASK-157 — MCP 执行引用解析工具（断点 D 候选 b 实现）
 
-- Status: **Authorized · Activated（[DEV-决策-028](../决策/DEV-决策-028-断点D裁决-MCP执行解析工具-2026-12-26.md) D28-1/D28-2，Owner 2026-12-26「按照你推荐」）**
+- Status: **Implemented · Reviewed PASS · Merged（ai-pm master `0c4157df`；[DEV-REVIEW-157](../../result/DEV-TASK-157/DEV-REVIEW-157-独立评审-2026-12-26.md) PASS 5 观察无条件项 2026-12-26；IVP-AI-PM-MCP-001 0.2.0 26→27 additive 已登记；待 pm-api 部署激活 + 断链复走）**
 - Type: **IMPLEMENTATION**（`Idevance/ai-pm` 单仓：crates/pm-mcp 工具 + 应用层解析 + 协议登记随交付）
 - Execution Links: 控制会话派发（2026-12-26）；契约 = [DEV-决策-028](../决策/DEV-决策-028-断点D裁决-MCP执行解析工具-2026-12-26.md) + [PLATFORM-001 0.3.1](../../protocol/IVP-SEM-PLATFORM-001.md) §3A/§11.1 + [IVP-AI-PM-MCP-001](../../protocol/IVP-AI-PM-MCP-001.md)（工具家族惯例）
 - 相关：[DEV-TASK-154](DEV-TASK-154-派发桥实现三工包.md)（bootstrap_reference=execution_id 首战实证；harness 经 /gw/mcp 鉴权全过但无解析路径——断点 D 实测记录）

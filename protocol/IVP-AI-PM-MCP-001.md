@@ -1,15 +1,15 @@
 # IVP-AI-PM-MCP-001 — 外部 Harness/Agent ↔ ai-pm 内嵌 `/mcp` 通信边界
 
 - 状态：**草稿（Draft）**——未经评审、未经批准、不构成任何实现授权；不得据本记录的 TBD 或示例臆造线路行为
-- 版本：`0.1.0`
-- 创建/更新日期：`2026-12-19`
+- 版本：`0.2.0`
+- 创建/更新日期：`2026-12-26`
 - 提供方负责人：Idevance/ai-pm（pm-api 鉴权层 + pm-mcp 工具层；具体责任人 TBD）
 - 消费方负责人：TBD（首个消费方为 OpenCode 等 Harness 的接入实现，派发前待定）
 - 协议类型：MCP
 - 传输方式/绑定：MCP Streamable HTTP（**无状态 JSON 模式**），作为路由挂在 ai-pm pm-api HTTP 服务的 `/mcp`
 - 参与程序：`Idevance/ai-pm`（`apps/pm-api`、`crates/pm-mcp`）；外部 Harness/Agent 客户端（目标 Harness：OpenCode CLI 与桌面端）
 - 规范机器可读模式：TBD——各工具入参 JSON Schema 由服务端在 `tools/list` 动态返回（由 `schemars` 从参数结构派生，`crates/pm-mcp/src/tools.rs` 各 `Args` 结构）；无静态机器可读制品
-- 相关决策/需求/任务：[DEV-决策-014](../docs/开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md)（D14-2 团队凭据设计确认；D14-6 采纳「为内嵌 `/mcp` 新建草案协议记录」（OD-10）——本记录即其产物；D14-12 增量 2 未授权）；DEV-REQ-004（1.0 alpha 自举）；DEV-计划-011（D2、D6）；DEV-TASK-084（Harness 接入 `/mcp` 与团队级凭据）；[执行边界：SEM、Runner、Harness 与 MCP](../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md) 2026-12-19 附记
+- 相关决策/需求/任务：[DEV-决策-014](../docs/开发/决策/DEV-决策-014-1.0-alpha-阶段A-设计确认与裁决.md)（D14-2 团队凭据设计确认；D14-6 采纳「为内嵌 `/mcp` 新建草案协议记录」（OD-10）——本记录即其产物；D14-12 增量 2 未授权）；DEV-REQ-004（1.0 alpha 自举）；DEV-计划-011（D2、D6）；DEV-TASK-084（Harness 接入 `/mcp` 与团队级凭据）；[DEV-决策-028](../docs/开发/决策/DEV-决策-028-断点D裁决-MCP执行解析工具-2026-12-26.md)（D28-1/D28-2：26→27 additive，`pm_resolve_execution`）；DEV-TASK-157（实现）；[执行边界：SEM、Runner、Harness 与 MCP](../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md) 2026-12-19 附记
 - 来源基线：`Idevance/ai-pm` master `ccd0fba89e61ec8222ea45d4e51db6f68f174dc4`（只读导出快照；本记录只读源码，未构建、未运行、未探测任何主机）；`Idevance/dev-ai-om` main `7e81fe3556eedbec0f41f768f13a15c19e36171b`（起草开工时 HEAD）
 - 起草者：项目控制会话委派的起草智能体（候选稿）
 
@@ -29,7 +29,7 @@
 
 ### 1.3 范围
 
-- 范围内：`/mcp` 路由的传输与端点语义；三类调用通道及其授权语义；26 个工具的清单、语义与权限；任务执行生命周期线路（领取/租约/续租/进度/提交）；HTTP 层与工具层错误模型；幂等与租约参数；一致性测试项。
+- 范围内：`/mcp` 路由的传输与端点语义；三类调用通道及其授权语义；27 个工具的清单、语义与权限；任务执行生命周期线路（领取/租约/续租/进度/提交）；HTTP 层与工具层错误模型；幂等与租约参数；一致性测试项。
 - 范围外：ai-pm REST 业务与管理路由（归 IVP-AI-PM-HTTP-001）；Runner ↔ SEM 通道（归 IVP-SEM-RUNNER-* 系列）；Runner → Harness 的 taskId 引导启动契约（归将来的引导协议，见执行边界 2026-12-15 重申 §「协议字段必须明确」）；独立网关（归 IVP-MCP-AGENT-001，保持 Proposed）；Harness 产品本身的配置与运行。
 - 领域对象负责人：Task、Run、Delivery、项目成员与审计记录由 AI-PM 拥有（[执行边界](../docs/认知/执行-边界-SEM-运行器-执行框架-MCP.md)职责表）；本协议的线路语义（工具名、参数、错误形态、租约签发）由提供方 ai-pm 拥有。
 - 权威事实来源：本记录 §3-§11 的线路事实来自 ai-pm 快照 `ccd0fba8` 的实读，附 `路径:行号`；规范描述与代码不一致时，以双方共同评审后的协议修订为准，不得悄悄把代码当作已批准协议（`AGENTS.md` §1.3）。
@@ -86,7 +86,7 @@ MCP 方法帧为 JSON-RPC 2.0；本记录只固定以下服务端可观察行为
 | `jsonrpc` | string | 是 | 恒 `"2.0"` | MCP 规范；rmcp 解析 |
 | `id` | number/string | 是（请求帧） | 请求关联 ID；响应原样回带 | MCP 规范 |
 | `method` | string | 是 | `initialize` / `notifications/initialized` / `tools/list` / `tools/call` / `ping` 等由 rmcp 支持的集合 | `crates/pm-mcp/src/server.rs:604-605`（ServerHandler 委托 rmcp 默认实现） |
-| `params.name` | string | `tools/call` 必填 | 工具名，须在 §6.3 的 26 个工具内 | `apps/pm-api/src/auth.rs:675-685`（权限门解析此字段） |
+| `params.name` | string | `tools/call` 必填 | 工具名，须在 §6.3 的 27 个工具内 | `apps/pm-api/src/auth.rs:675-685`（权限门解析此字段） |
 
 未知字段处理：JSON-RPC 帧的未知字段由 rmcp/MCP 规则处理，本快照未逐一核实——TBD。
 
@@ -98,7 +98,7 @@ MCP 方法帧为 JSON-RPC 2.0；本记录只固定以下服务端可观察行为
 | `result.isError` | boolean | 失败时 | 工具函数返回 `ToolError` 时，服务器回 HTTP 200 + `isError: true` 的工具结果，错误文本在 content 中（前缀见 §7.2） | `crates/pm-mcp/src/server.rs:64-70` |
 | HTTP 状态 | — | — | 工具层错误一律 HTTP 200 + `isError`；只有 HTTP 中间件层失败才产生 4xx（§7.1） | `crates/pm-mcp/src/server.rs:64-70`；`apps/pm-api/src/auth.rs:764-771` |
 
-工具入参 JSON Schema：每个工具的精确入参模式由 `tools/list` 返回（`schemars` 从 `Args` 结构派生，如 `ClaimTaskArgs` `crates/pm-mcp/src/tools.rs:580-591`）。本记录不在 §5.1/5.2 展开全部 26 个工具的字段表（以 `tools/list` 实际返回为准）；执行生命周期四工具的关键字段在 §9 固定。
+工具入参 JSON Schema：每个工具的精确入参模式由 `tools/list` 返回（`schemars` 从 `Args` 结构派生，如 `ClaimTaskArgs` `crates/pm-mcp/src/tools.rs:580-591`）。本记录不在 §5.1/5.2 展开全部 27 个工具的字段表（以 `tools/list` 实际返回为准）；执行生命周期四工具的关键字段在 §9 固定。
 
 ### 5.3 标识符与时间戳
 
@@ -225,9 +225,9 @@ Content-Type: application/json
 
 通道③（designed/pending，不得当作已可用）：授权定性为「以团队归属行为授权记录、以该团队项目为范围的显式授权」（DEV-决策-014 裁决，`dev-ai-om:docs/开发/决策/DEV-决策-014-*.md`；DEV-TASK-084 设计 §4.4）；签发/撤销由所属 Team Owner 经既有设备凭据 REST 形态执行；默认权限码 `PM_MCP_READ`、`PM_MCP_AGENT_REPORT`、`PM_MCP_DOCUMENT_WRITE`，`PM_MCP_COMMAND` 默认不授（设计 §4.3 OD-05）。其全部线路行为以增量 2 实现并在本记录升级状态后为准。
 
-### 6.3 工具清单（26 个）与权限归类
+### 6.3 工具清单（27 个）与权限归类
 
-注册于 `crates/pm-mcp/src/server.rs:73-601`；`tools/list` 清单恒为 26 个、无跨项目枚举类工具（DEV-TASK-084 设计 F-34）。HTTP 权限门表共 12 项（`apps/pm-api/src/auth.rs:606-619`），仅对通道②生效；其余 14 个工具在通道②只需 `PM_MCP_READ`，在通道①不做权限码校验。「工具层授权入口」列实读自 `crates/pm-mcp/src/tools.rs`（`ensure_member` 15 处、`authorize` 11 处，每工具恰一处）。「人工决策门」指 `ensure_human_decision_channel`（`crates/pm-mcp/src/caller.rs:105-112`：仅 `interactive`/`off` 放行，其余一律 `Forbidden`；调用点仅确认/否决两处，位于任何写入之前，`crates/pm-mcp/src/tools.rs:533`、`:559`）。
+注册于 `crates/pm-mcp/src/server.rs:73-601`；`tools/list` 清单恒为 27 个、无跨项目枚举类工具（DEV-TASK-084 设计 F-34；`pm_resolve_execution` 为单 execution_id 精确定位，非枚举类）。HTTP 权限门表共 12 项（`apps/pm-api/src/auth.rs:606-619`），仅对通道②生效（`pm_resolve_execution` 不在权限门表中——通道② fallback 仅 `PM_MCP_READ`，0.2.0 登记时实态）；其余 15 个工具在通道②只需 `PM_MCP_READ`，在通道①不做权限码校验。「工具层授权入口」列实读自 `crates/pm-mcp/src/tools.rs`（`ensure_member` 16 处、`authorize` 11 处，每工具恰一处）。「人工决策门」指 `ensure_human_decision_channel`（`crates/pm-mcp/src/caller.rs:105-112`：仅 `interactive`/`off` 放行，其余一律 `Forbidden`；调用点仅确认/否决两处，位于任何写入之前，`crates/pm-mcp/src/tools.rs:533`、`:559`）。
 
 **A. 需 `PM_MCP_DOCUMENT_WRITE`（5 个）**
 
@@ -256,7 +256,7 @@ Content-Type: application/json
 | `pm_discover_runs` | 发现**本凭据通道**拥有的等待恢复的 Run（shield=`start_wait` 且有可交付 continue 命令）；只读、分页、无副作用，只回摘要 | 要求 `ClientChannel`（`tools.rs:1737-1741`）+ `ensure_member`（`:1742`） | 否 |
 | `pm_reacquire_lease` | 同 owner 租约重领（R-16）：同 Run 重签租约（generation+1、新 token、deadline 不变）并原子重路由非终态命令；不创建会话 | 要求 `ClientChannel`（`tools.rs:1773-1777`）+ `authorize(DevAgent)`（`:1778`） | 否 |
 
-**D. 仅 `PM_MCP_READ`（14 个）**
+**D. 仅 `PM_MCP_READ`（15 个）**
 
 | 工具 | 一句话语义 | 工具层授权入口 | 人工决策门 |
 |---|---|---|---|
@@ -274,6 +274,7 @@ Content-Type: application/json
 | `pm_get_run_context` | 读所持 Run 的完整执行契约：目标、约束、验收标准、交付物、各仓基线、知识引用、git 分支与策略快照；要求租约令牌；**不续租** | `ensure_member` + `verify_lease`（`tools.rs:750`、`:751-759`） | 否 |
 | `pm_report_progress` | 所持 Run 的心跳与进度上报：续租（严格向前）；首个 `stage='started'` 经受守状态机把任务推进到 running；`blocked=true` 记 `run_blocked` 审计不改任务状态 | `authorize(DevAgent)`（`tools.rs:770`） | 否 |
 | `pm_submit_result` | 提交一次 Run 的交付：各仓提交、变更文件数与测试证据；平台对每个申报提交对照实际 git 工作区校验（须等于工作区 HEAD 且从锁定基线下行），记录交付清单并把任务推进到 `submitted`；业务驳回以 `outcome='rejected'` + 机器可读码回答，不是工具失败 | `authorize(DevAgent)`（`tools.rs:831`） | 否 |
+| `pm_resolve_execution`（0.2.0 新增，DEV-决策-028/D28-1） | 解析执行引用：入参 `execution_id`（UUID，= bootstrap_reference = task_run 主键），在 caller 可见性谓词下返回授权的 `(project_id, task_id, run_id, attempt)` 元组 + 任务工作上下文（`task.title`/`task.description`、`project_name`）；不可见/不存在一律同一错误体 `not found: execution <id> not found (or not visible)`（无存在性泄漏；selector never an authorization，D27-2）——Harness 据此由 execution_id 取得 project_id 与工作指令（断点 D 闭合）；只读、无审计写行（同 `pm_get_task_context` 家族） | `ensure_member`（通道③ owning-team 谓词复用，零新权限语义，D28-3） | 否 |
 
 **发现的两处权限核对事项（评审重点）：**
 
@@ -468,3 +469,4 @@ Run/Task 状态由 AI-PM 拥有并通过守卫状态机推进；消费方不得�
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-19 | 初始草稿：登记 ai-pm 内嵌 `/mcp` 的传输、通道矩阵（①②已实现、③designed/pending）、26 工具清单与权限归类、执行生命周期线路、错误模型、幂等与一致性清单 | 未启用；Draft，不构成实现授权 | 起草智能体候选稿；来源基线 ai-pm `ccd0fba8` + dev-ai-om main `7e81fe35`；待 DEV-REVIEW 与 Owner 评审 |
+| 0.2.0 | 2026-12-26 | **additive（26→27）**：新增 D 类只读工具 `pm_resolve_execution`（执行引用解析，断点 D 候选 b 落地）——§6.3 D 表新增行、计数 14→15（`ensure_member` 16 处）；入参 `execution_id: UUID`，输出 `(project_id, task_id, run_id, attempt)` + task title/description + project_name；三通道可用（①interactive、②仅 `PM_MCP_READ`、③owning-team 谓词，C5-6 真实团队凭据 HTTP 链实证）；错误体同模板无存在性泄漏；既有 26 工具/12 项权限门/会话模型零改动 | 向后兼容（§10 预期 additive：`tools/list` 追加）；Draft 状态不变 | 依据 [DEV-决策-028](../docs/开发/决策/DEV-决策-028-断点D裁决-MCP执行解析工具-2026-12-26.md)（Owner「按照你推荐」批准候选 b）；实现 ai-pm master `0c4157df`（DEV-TASK-157）；[DEV-REVIEW-157](../../result/DEV-TASK-157/DEV-REVIEW-157-独立评审-2026-12-26.md) PASS（2022 passed/0 failed 门禁亲跑）；中心登记由控制会话按 §6 评审要素整合 |
