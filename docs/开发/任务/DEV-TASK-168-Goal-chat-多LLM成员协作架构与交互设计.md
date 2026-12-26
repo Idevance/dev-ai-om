@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-168`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **In Review — 设计候选 V0.1（修订轮 2）已交付；独立评审 + 定向复核闭环（无未解决 BLOCKER/MAJOR）；待 Owner 设计验收**
-- Authorization: **Authorized — Owner 2026-12-26 立项（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）**；范围仅限只读审计、领域/架构/交互设计、dev-ai-om 文档登记、独立评审与设计修订。**实现未授权。**
+- Status: **实现已授权（T0+T1 已派发提示词交 Owner，低价模型执行）—— 设计候选 V0.1（修订轮 3）Owner 验收通过（DEV-决策-030）；实现分支待实现会话交回，独立验证后逐包推进**
+- Authorization: **Authorized — Owner 2026-12-26 立项（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；设计验收 + OD-1…OD-6 按推荐 + 后台实现派发授权见 [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)**。范围：仅后台 `Idevance/ai-pm`（T0–T4+T6）；不触碰任何前端仓库；不合并、不部署。
 - Last Updated: `2026-12-26`
 - Owner: Product Owner；执行：本会话（设计 LLM）；Owner 2026-12-26 指示：**实现阶段将由更低价模型执行**——本设计必须做到「实现者零设计决策」：DDL、DTO、状态迁移表、错误码、提示词、测试矩阵全部写死，实现者照规格落地。
 - Execution Links: [Issue #57（任务契约）](https://github.com/Idevance/dev-ai-om/issues/57)；[Issue #53（DEV-TASK-164 现状审计）](https://github.com/Idevance/dev-ai-om/issues/53)；[Result archive](../../../result/DEV-TASK-168/README.md)
@@ -151,6 +151,7 @@
 - 2026-12-26: 设计候选 V0.1 交付（初版 blob `6b48fe2c`）；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR，新发现 2 MINOR + 2 NOTE 文本级）→ 修订轮 2（blob `4956e640`）。评审闭环：**无未解决 BLOCKER/MAJOR**。
 - 2026-12-26: Status → **In Review**。下一门 = Owner 设计验收（OD-1…OD-6 逐项裁决）；验收不构成实现授权。
 - 2026-12-26: **Owner 范围裁定**：「暂时只改后台。前端正在迁移到 React 中（DEV-TASK-169）」→ 168 实现范围 = 仅后台 ai-pm（T0–T4+T6），T5 前端包撤销，168 不触碰任何前端仓库；设计修订轮 3 同步（§12.1/§12.4/§13.1/§14/§19）。设计验收仍待 Owner；实现须另行授权后按包派发（执行方 = 低价模型）。
+- 2026-12-26: **Owner 回复「派发」**（对本任务会话验收触发语的直接回应）→ [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)：设计验收通过（修订轮 3 blob `b85067b4`）、OD-1…OD-6 全部按推荐采纳、后台包实现派发授权（低价模型执行；不合并/不部署）。**首批 T0+T1 派发提示词已产出**（[result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md](../../../result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md)，基线 ai-pm master `a226774d`）并交 Owner 执行；T2/T3/T4/T6 提示词待首批独立验证后续发。
 
 ## 12. Completion / closure
 
