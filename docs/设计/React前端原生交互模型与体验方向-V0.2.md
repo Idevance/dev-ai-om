@@ -276,3 +276,35 @@ Resources 初期保持只读。禁止在此区域提供知识提案、红线确�
 - **D166-RD-06**：Human Attention 的期限按服务端真实 deadline 展示；区分 intervention、approval、waiting。
 - **D166-RD-07**：Execution 以只读追溯为主，不建设第二套任务管理或 Agent 控制台。
 - **D166-RD-08**：不建立常驻上下文面板、全局 Agent 控制台或无真实读面的通用搜索。
+
+
+## 15. 导航、深链接与恢复
+
+- Product 是全局工作上下文；跨 Product 切换必须明确反馈，并清理不属于新 Product 的局部选择/筛选状态。
+- Product Overview、Goal-chat Subject、Inbox item、Task / Run detail、Resource detail 均应有稳定可寻址路由；是否可直达仍以服务端授权为准。
+- URL 只放恢复页面所需的稳定标识符和视图定位，不放 access token、凭据或授权秘密。
+- 深链接打开先恢复身份与 Product 上下文；不可访问时采用不泄露资源存在性的错误状态。
+- 从 Inbox / Goal-chat 打开的 Task、Run、Artifact 或 Resource，提供明确的返回来源路径。
+- 浏览器后退/前进应恢复合理的区域、详情和筛选状态；刷新后以服务端数据为准，不把过期本地缓存显示为权威状态。
+- 用户无需在 URL、表单或输入框中编辑 OwnerScope、Project ID、Task ID 等内部身份字段。
+
+## 16. 可访问性与多语言
+
+- 所有导航、Subject tree、列表项、菜单、详情展开和受保护确认均可键盘访问；焦点顺序跟随视觉和任务顺序。
+- 打开 Dialog / Drawer 后将焦点移入；关闭后返回触发控件；避免焦点丢失。
+- 新消息、执行状态和服务端确认通过适当的 ARIA live 区域播报；不要逐 token 播报，也不要把滚动时间线变成持续噪声。
+- 状态不能只靠颜色表达；同时使用明确文本、图标/语义和可访问名称。
+- 支持系统减少动态效果设置；重要状态变化不依赖动画完成。
+- 中英文界面术语保持一致；内部协议枚举映射为用户语言，不直接把原始 reason_class 或错误码作为主文案。
+- 浅色/深色主题下保持对比度、焦点可见性、长文本可读性和图表/状态区分。
+
+## 17. 核心验收门
+
+V0.2 进入 Owner 验收前，必须满足：
+1. 独立 UX 评审对主导航、Overview、Goal-chat、Inbox、Execution、Resources 给出 PASS 或 PASS WITH CONDITIONS；BLOCKER / MAJOR 关闭。
+2. 与 DEV-TASK-165 的 Shell、Router、AI Interaction Runtime 和状态恢复设计完成联合一致性审查。
+3. HCI-01 Goal-chat UI V1.0 的 Conversation / Subject Workspace / Goal Header / Subject fork 与 Output 语义逐项对齐。
+4. D20-3 Resources 目标与当前 Project Knowledge / Cognition 后端读面映射得到中央架构澄清；未澄清时必须保留 Not connected / Mapping pending 状态。
+5. Human Attention deadline 规则与 D20-6 及真实 DTO 一致；任何缺失的服务端 deadline 不得由客户端伪造。
+6. 所有交互只显示真实可用的操作；未实现、无权、失败、冲突、状态未知均有明确表达。
+
