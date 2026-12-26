@@ -153,6 +153,7 @@
 - 2026-12-26: **Owner 范围裁定**：「暂时只改后台。前端正在迁移到 React 中（DEV-TASK-169）」→ 168 实现范围 = 仅后台 ai-pm（T0–T4+T6），T5 前端包撤销，168 不触碰任何前端仓库；设计修订轮 3 同步（§12.1/§12.4/§13.1/§14/§19）。设计验收仍待 Owner；实现须另行授权后按包派发（执行方 = 低价模型）。
 - 2026-12-26: **Owner 回复「派发」**（对本任务会话验收触发语的直接回应）→ [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)：设计验收通过（修订轮 3 blob `b85067b4`）、OD-1…OD-6 全部按推荐采纳、后台包实现派发授权（低价模型执行；不合并/不部署）。**首批 T0+T1 派发提示词已产出**（[result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md](../../../result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md)，基线 ai-pm master `a226774d`）并交 Owner 执行；T2/T3/T4/T6 提示词待首批独立验证后续发。
 - 2026-12-26: **Owner 改派**：「就用 glm-5.3-flash 执行开发」→ 本会话（glm-5.3-flash）直接按零决策规格实现。**T0+T1 已完成并推分支**：`feat/dev-task-168-t0-t1`（基线 `a226774d`，T0 = `26878dbc`，T1 = `f4b990cc`）；worktree `D:/projects/ai-pm-168`（共享 master 检出未动）。自测 **37/37 全绿**（goal_chat_execution 11 + team_llm_role_keys_t1 3 + pm-api 四套件 23），触碰文件 rustfmt 干净。实现发现并精化 P0-2 规格（原「两种模式统一生效」会破坏 REST 游标分页→resolver `latest_window` 参数分流；设计 §2.3/T0 行与派发提示词已同步留痕）。**独立评审已另派**（全新子代理：diff 范围纪律/五项规格逐条/DDL 对照/亲跑测试/对抗探查），报告将归档 result/DEV-TASK-168/。不合并/不部署（待 Owner + 评审）。
+- 2026-12-26: **T0+T1 独立评审 = PASS（0 BLOCKER / 0 MAJOR / 0 MINOR / 5 NOTE）**（全新评审子代理：diff 恰为 7 许可文件、五项规格逐条相符、0083 与设计 §8 逐字一致、亲跑 37/37 绿、fmt 干净）。报告归档 [DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md](../../../result/DEV-TASK-168/DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md)。R-01 NOTE（worker 排队期 claim>permit 租约空窗）带入 T2 评估。按 D30 授权与 Owner 直执指示，**续做 T2（应用层）**于同一分支。
 
 ## 12. Completion / closure
 
