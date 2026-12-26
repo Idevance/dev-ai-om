@@ -59,12 +59,28 @@ type GoalProposalView = {
   expectedOutcome: string | null;
 };
 
-type SubjectSuggestionView = {
+type SubjectSuggestionWire = {
   action: "create" | "fork";
   title: string;
-  forkMessageSequence: number | null;
+  fork_message_sequence: number | null;
   reason: string;
 };
+
+type SubjectSuggestionView =
+  | {
+      kind: "fork";
+      title: string;
+      parentSubjectId: string;
+      forkMessageId: string;
+      forkMessageSequence: number;
+      reason: string;
+    }
+  | {
+      kind: "unsupported_create";
+      title: string;
+      reason: string;
+      explanation: "No generic child-Subject create route exists for an existing Goal-chat.";
+    };
 
 type OutputDraftView = {
   title: string;
@@ -81,7 +97,7 @@ type GoalChatEnvelopeView = {
 };
 ```
 
-This is a validated client projection, not a duplicate source-of-truth DTO. Optional backend fields remain optional until verified; absent collections project to empty arrays for display only.
+SubjectSuggestionWire is the untrusted wire shape. The client view model deliberately does not expose an actionable create operation: map create to unsupported_create; map fork to kind=fork only after resolving the owning parent Subject and a unique server-returned message ID for fork_message_sequence within that parent's visible lineage. A missing, ambiguous or out-of-lineage anchor remains non-actionable. This is a validated client projection, not a duplicate source-of-truth DTO. Optional backend fields remain optional until verified; absent collections project to empty arrays for display only.
 
 ## 5. Human-confirmed actions and real routes
 

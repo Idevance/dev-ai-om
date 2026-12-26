@@ -40,7 +40,7 @@ Source: `ai-pm@a226774d...`, `crates/pm-application/src/goal_chat/orchestration.
 The team lead prompt requests one JSON object with:
 - `reply`: Markdown string;
 - `goal_proposals[]`: title, description, background, expected_outcome (nullable);
-- `subject_suggestions[]`: action (`create` or `fork`), title, fork_message_sequence (nullable integer), reason;
+- `subject_suggestions[]`: model-output action (`create` or `fork`), title, fork_message_sequence (nullable integer), reason. This vocabulary does not imply both operations exist: the current API supports fork only, while create is non-actionable for an existing Goal-chat.
 - `output_drafts[]`: title, content, maturity (`draft` or `confirmed`), source_message_ids;
 - `retain_action`: null or an Output retention request;
 - `discovery_query`: null or a search query;
