@@ -2,7 +2,7 @@
 
 - Task ID: `DEV-TASK-167`
 - Type: **IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION**
-- Status: **Activated / Authorized — Phase 1 implementation**
+- Status: **In Progress / Authorized — App Shell implementation submitted in Draft PR #2; CI pending**
 - Owner authorization: 2026-12-26，用户明确「授权你可以修改代码，启动实现」
 - Implementation repository: [Idevance/frontend](https://github.com/Idevance/frontend)
 - Governance issue: [#56](https://github.com/Idevance/dev-ai-om/issues/56)
@@ -82,4 +82,4 @@ Owner's explicit 2026-12-26 instruction authorizes implementation in `Idevance/f
 
 ## 8. Status log
 
-- 2026-12-26: Activated after explicit Owner implementation authorization. Governance issue #56 created. Initial implementation begins with an empty-repository baseline and a separate feature branch.
+- 2026-12-26: Activated after explicit Owner implementation authorization. Governance issue #56 created. Initial repository baseline commit `1943af3de255cc8d052484d6cfa2ec4a38880a7e` created on `main` (README only). Feature branch `feat/dev-task-167-app-shell-ci-fix` head `89f538d73317b8059b7b4993eb0ddfffc662c91f`; Draft PR #2 opened: https://github.com/Idevance/frontend/pull/2. Initial PR #1 was closed unmerged after first CI revealed Biome config incompatibility; fixes applied and PR #2 supersedes it. CI for PR #2 pending. No merge/deployment.
