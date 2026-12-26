@@ -1,7 +1,8 @@
 # HCI-01 — Goal-chat 多 LLM 成员协作架构与交互设计 V0.1
 
 - 状态：**DESIGN CANDIDATE — 待独立评审与 Owner 验收；不构成任何实现授权**
-- 修订：**修订轮 1（2026-12-26）**——独立评审 DEV-REVIEW-168 结论 NEEDS REVISION（0 BLOCKER / 4 MAJOR / 6 MINOR / 7 NOTE）；R-01…R-10 全部修复、R-11…R-17 NOTE 全部处置（见文末 §19 修订记录）；**定向复核待执行**。初版候选 blob `6b48fe2c1f12caa8df632a9dd2a1e51d37de55a0`。
+- 修订：**修订轮 1（2026-12-26）**——独立评审 DEV-REVIEW-168 结论 NEEDS REVISION（0 BLOCKER / 4 MAJOR / 6 MINOR / 7 NOTE）；R-01…R-10 全部修复、R-11…R-17 NOTE 全部处置（见文末 §19 修订记录）。初版候选 blob `6b48fe2c1f12caa8df632a9dd2a1e51d37de55a0`。
+- 修订：**修订轮 2（2026-12-26）**——定向复核（[DEV-REVIEW-168-定向复核](../../result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md)）判定「仍需修订（限轻微）」：4 项 MAJOR 全部 CLOSED；R2-01/R2-02（MINOR）与 R2-03/R2-04（NOTE）按复核处方文本级修正（§7.2 算术句与测试描述、§10.1 复验 1 扩 queued、§13.2/§7.2 措辞）；R-17 后半（导航行）随任务收尾提交同步。**无未解决 BLOCKER/MAJOR，可提交 Owner 验收。**
 - 日期：2026-12-26
 - 任务：DEV-TASK-168（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）
 - 现状证据：`result/DEV-TASK-168/EVIDENCE-A/B/C`（引用简写「证据A §x」）；钉住基线 ai-pm `master@a226774d`、dev-ai-om `main@ec9a90e3`（取证）→ `eeaa45a0`（登记）
@@ -246,7 +247,7 @@ member_team Execution 被 claim 后（现有 `try_claim_one` 不变），worker 
 | 上限 | 值 | 施加点 | 超出行为 |
 |---|---|---|---|
 | 单 Execution 成员 assignment 数 | 4 | V1 应用层校验 + plan 提示词规则 4（双重；**无 DB 约束**——跨行计数不可用 CHECK 表达） | plan 修正重试 |
-| 单 Execution **生命周期**模型调用尝试总数 | **12**（含全部重试/修正调用；按 `goal_chat.context_manifest` 的 `MAX(call_no)` 计） | worker 在**每次非 synthesis 调用发起前**检查：`MAX(call_no) >= 11` → 不发起该调用 | 剩余 `pending` assignment 就地置 `skipped`（`failure_code='call_budget_exhausted'`）并**直接进入 synthesis**；synthesis 调用**豁免**该预检（保证 D7 最终回复）。最坏链 = plan 4（2 次/claim×2 claim）+ 成员 8（4×2 生命周期）+ synthesis 1 = 12，恰合 |
+| 单 Execution **生命周期**成功调用数上限 | **12**（`call_no` 口径：按 `goal_chat.context_manifest` 的 `MAX(call_no)` 计，**仅成功调用入账**——provider 瞬时失败的尝试不落 manifest 不计数；失败尝试由下两行 attempt 上限另行约束。修订轮 2 措辞修正，R2-04） | worker 在**每次非 synthesis 调用发起前**检查：`MAX(call_no) >= 11` → 不发起该调用 | 剩余 `pending` assignment 就地置 `skipped`（`failure_code='call_budget_exhausted'`）并**直接进入 synthesis**；synthesis 调用**豁免**该预检（保证 D7 最终回复）。可实现最坏 = 11 次非合成成功调用 + 1 次 synthesis = 12；plan 4 + 成员 8 的名义上界 13 被预检在第 12 次非合成调用处截断（修订轮 2 算术修正，R2-01） |
 | plan 调用尝试 | 每 claim 尝试 ≤2（1 次修正）；生命周期 ≤4 | §6.2 | 超出 → `member_plan_unparseable` 终态（现状失败分类） |
 | 单 assignment 尝试（**生命周期**，attempt_count 持久于行） | 2 | 发起成员调用前 `attempt_count < 2` 才执行；重领恢复步（§7.3）对 `attempt_count >= 2` 的 pending 节点终态化 | 终态 `failed`（transient/解析类则按 §10.4 分类码；重领恢复步中的耗尽 → `attempt_budget_exhausted`） |
 | 单 Execution 尝试（重领） | 5 | P0-3 修复 | 终态 `attempt_budget_exhausted` |
@@ -493,6 +494,7 @@ OR (status = 'running' AND lease_expires_at <= now())
 ```sql
 -- 复验 1（新增，先于现有 queued/running 复验；在本 try_claim_one 事务已持 Execution 行锁后执行）：
 -- member_team 且总账已过 → 不授租约，直接终态化（行锁在手，无需 generation 谓词）
+-- 谓词覆盖 queued + running 两态（修订轮 2，R2-02：retryable 回队后 deadline 到期的 queued 行不再被放行重领浪费 plan 调用）
 UPDATE goal_chat.execution
    SET status = 'failed', finished_at = now(),
        failure_code = 'execution_deadline_exceeded',
@@ -500,7 +502,7 @@ UPDATE goal_chat.execution
        lease_token_hash = NULL, lease_owner = NULL, lease_expires_at = NULL,
        updated_at = now()
  WHERE id = $3 AND tenant_id = $1 AND goal_chat_id = $2
-   AND status = 'running'
+   AND status IN ('queued', 'running')
    AND deadline_at IS NOT NULL AND deadline_at <= now();
 ```
 
@@ -645,7 +647,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 
 ### 13.2 Alpha 明确不做
 
-用户手选/排除成员 UI；成员管理 CRUD API；成员工具调用与受控 discovery（member_team 下）；成员间自由互询/多轮辩论；跨 Subject 成员上下文；租户级配额/计费；流式；Execution 用户 retry API；成员失败自动重派；八职责全员上线；React 端实现（契约先行）。
+用户手选/排除成员 UI；成员管理 CRUD API；成员级工具调用与成员级受控 discovery（成员段/synthesis 段不支持 discovery——`need_members=false` 退化路径保留现状 discovery，见 D8；修订轮 2 措辞同步，R2-03）；成员间自由互询/多轮辩论；跨 Subject 成员上下文；租户级配额/计费；流式；Execution 用户 retry API；成员失败自动重派；八职责全员上线；React 端实现（契约先行）。
 
 ### 13.3 演进路线（每项独立立项+授权）
 
@@ -686,7 +688,7 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 2. DAG：线性 3 节点顺序；菱形并行（1→{2,3}→4）并发≤2；上游 failed → 下游 skipped 传递闭包；member_team synthesis 带 `discovery_query` → 被忽略且 manifest 记 `discovery_ignored=true`。
 3. fencing：旧 worker assignment 写零行（generation/token 失配）；**重领恢复步**（running→pending；attempt≥2 → `attempt_budget_exhausted`；completed 复用不重跑）；**deadline 总账**（重领不重置；过期重领 → 复验 1 终态化 `execution_deadline_exceeded` 不授新租约）。
 4. 隔离：单成员 `model_configuration` → failed → 下游 skipped → synthesis 仍 completed 且 participation 如实；全成员失败同。
-5. 预算：**生命周期 12**——构造 4+8 非合成调用后预算预检触发 → 剩余 pending 置 `skipped(call_budget_exhausted)` → synthesis 照常完成（D7 硬保证）；assignment attempt=2 耗尽；execution attempt=5 耗尽（P0-3 用例复用）。
+5. 预算：**生命周期 12（call_no 口径）**——构造 11 次非合成成功调用（stub 注入/T2 直接种 manifest 行）后，第 12 次（成员）调用被预检阻止 → 剩余 pending 置 `skipped(call_budget_exhausted)` → synthesis 照常完成（D7 硬保证；修订轮 2 测试描述修正，R2-01）；assignment attempt=2 耗尽；execution attempt=5 耗尽（P0-3 用例复用）。
 6. 幂等：append 重放不变；plan 事务重入（唯一冲突回读）；cancel 后迟到 worker 零行。
 7. 权威：member_team 全程零 `goal_chat` 外写（复用证据B §8.3 的检索式做断言测试）；retain 仍仅 lineage 校验路径。
 8. single_lead 回归：现有全部 Goal-chat 测试不改一行断言通过（工作流不破坏的硬证据；T0 缺陷修复的行为变化以 T0 新增用例单独证明）。
@@ -884,7 +886,21 @@ Project scope 用 `append_audit`（project_id 取 OwnerScope）；Product scope 
 | R-16 `context` 键 → `context_spec` 列映射未注 | NOTE | V5 注明映射（§6.3） |
 | R-17 worker 审计 actor 未钉；导航行滞后 | NOTE | §10.5 钉死 actor = `AuditActor::principal(goal_chat.created_by)`；登记册/看板行随本修订同步更新（任务收尾提交） |
 
-修订后全文一致性由定向复核确认（结果归档 `result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md`，待执行）。
+修订后全文一致性由定向复核确认（结果归档 `result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md`）。
+
+### 修订轮 2（2026-12-26）— 定向复核 R2-01…R2-04 文本级修正
+
+定向复核判定：无 BLOCKER、无未关闭 MAJOR（R-02/R-03/R-04 CLOSED，R-01 机制闭环仅余论证句）；新发现 2 MINOR + 2 NOTE，全部按下表修正。
+
+| 发现 | severity | 处置（落点章节） |
+|---|---|---|
+| R2-01 假算术句（4+8+1=13≠12）+ 名义链不可达 + §14.1-5 测试不可构造 | MINOR | 最坏链句改为「可实现最坏 = 11 非合成 + synthesis = 12；名义上界 13 被预检截断」（§7.2）；§14.1-5 改为「构造 11 次非合成 → 第 12 次被阻止 → skipped → synthesis 照常」（§14.1） |
+| R2-02 复验 1 不含 queued，deadline 已过的 queued 行被放行浪费 ≤2 次 plan 调用 | MINOR | 复验 1 谓词扩为 `status IN ('queued','running')`（§10.1 SQL 逐字更新） |
+| R2-03 §13.2 discovery 措辞未随 D8 两点式同步 | NOTE | 改为「成员级工具调用与成员级受控 discovery」并注明 D8 退化路径例外（§13.2） |
+| R2-04 预算行「尝试总数（含全部重试）」与 call_no 计量不符 | NOTE | 标题改「成功调用数上限（call_no 口径）」+ 注明瞬时失败尝试不计、由 attempt 上限另行约束（§7.2） |
+| R-17 后半：登记册/看板行滞后 | NOTE | 随本任务收尾提交同步（任务文件/登记册/看板/设计索引四处状态更新） |
+
+**评审闭环状态：初版评审（NEEDS REVISION）→ 修订轮 1 → 定向复核（轻微仅文本）→ 修订轮 2 → 无未解决 BLOCKER/MAJOR，满足 AC-168-08，待 Owner 验收。**
 
 ---
 
