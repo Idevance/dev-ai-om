@@ -29,6 +29,7 @@ First-pass design remediation artifacts have been delivered. They are candidates
 | AI Interaction Runtime | R-01/R-14 correction; R-02 aligned to Owner decision OD-01=A | Delivered — V0.2 candidate |
 | R-07…R-20 remediation matrix | Dispositions, evidence, risks and Owner dependencies | Delivered — V0.1 candidate |
 | Independent targeted re-review brief | Independent reviewer scope and acceptance firewall | Delivered — V0.1; review not yet run |
+| CR-01…CR-04 response matrix | Exact remediation response, source evidence, residual gates and review boundary | Delivered — V0.1; independent verification pending |
 
 ## Evidence
 
