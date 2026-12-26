@@ -71,7 +71,7 @@ See the dedicated [Goal-chat Structured Response Contract V0.2](GOAL-CHAT-STRUCT
 - Tool-call-like text or structured metadata never authorizes tool execution.
 - Human Gate guarantees apply only to backend endpoints that actually call the unified human-decision channel gate and to Goal-chat endpoints with their verified active-human/OwnerScope checks. Do not generalize this to all write endpoints.
 - Legacy eight-kind Envelope interaction writeback is not a Human Gate action. Its record does not apply a business effect (`recorded ≠ business effect`); do not render its status as formal approval.
-- Goal-chat audit rows are absent in the current backend path; do not claim actions are audited. R-15 remains pending OD-04.
+- Goal-chat audit rows are absent in the current backend path; do not claim actions are audited. OD-04=B makes backend audit capability and queryable, verifiable evidence a prerequisite before the relevant protected writes are opened in Connected Alpha. A separate backend task is required; no implementation is authorized by this decision.
 
 ## 7. Alpha runtime limitations — Owner decision OD-01 = A (R-02)
 
@@ -92,7 +92,7 @@ The existing Vue UI polls the message read endpoint every 2500ms while a submiss
 - A safe way to distinguish terminal execution failure from a long-running wait.
 - Explicit Root Subject visible-title confirmation persistence, if HCI-01 requires a separate confirmation fact (R-08).
 - Machine-readable versioned Goal-chat structured response schema or shared fixtures; current message metadata is unversioned and only partially parsed.
-- Goal-chat audit representation for protected writes (R-15; OD-04 pending).
+- Goal-chat audit representation for protected writes (R-15; OD-04=B; Connected Alpha gate and separate backend task required).
 - Per-generation cancellation and tool activity contracts only if later product scope requires them.
 
 ## 9. Acceptance checklist
@@ -104,6 +104,13 @@ The existing Vue UI polls the message read endpoint every 2500ms while a submiss
 - [ ] `client_submission_id` is the only client idempotency identifier.
 - [ ] Human Gate claims are limited to verified gated endpoints.
 - [x] R-02/OD-01 follows the Owner's recorded A decision; runtime behavior remains subject to design review and separate implementation authorization.
-- [ ] R-15/OD-04 remains pending and no audit guarantee is fabricated.
+- [x] R-15/OD-04 reflects Owner decision B: no protected Goal-chat write is opened in Connected Alpha until backend audit capability and verifiable query evidence pass independent review; no audit guarantee is fabricated.
 
 Independent review: pending.
+
+
+## 9. Owner decision synchronization — OD-02 / OD-03 / OD-04
+
+- **OD-02=A:** runtime design assumes compatibility with the existing Bearer access/refresh and IAM refresh model only as a design direction. It must not imply security acceptance. XSS mitigations, token lifecycle, logout and tenant-switch clearing, cross-app session behavior, deployment topology and private SDK/CI access require verification before Connected use.
+- **OD-03=A:** the accepted V1 Shell includes a persistent Project-bound AI Chat region. The Goal-chat runtime host must preserve the required cross-route continuity within that Shell; DEV-TASK-166 V0.2 must be revised and independently UX-reviewed. The Vue application remains a migration source, not the future Shell.
+- **OD-04=B:** current Goal-chat write paths lack audit evidence. Backend audit model and a queryable, verifiable audit surface are mandatory before relevant protected writes are enabled in Connected Alpha. Define actor, target/ownership, outcome, timestamp, correlation IDs, retention and query semantics; explicitly resolve Product-scoped ownership. This requires a separate backend task and is not implementation authorization.
