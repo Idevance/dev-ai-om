@@ -379,3 +379,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-172 — HCI-01 OQ 裁决收敛与 V0.3 设计修订](DEV-TASK-172-HCI-01-OQ裁决收敛与V0.3设计修订.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Completed — Design Accepted With Conditions** — V0.3 `236a6153203aab8647ac760277f4fdefaad18d23` / blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`; independent review PASS (0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT); [Issue #62](https://github.com/Idevance/dev-ai-om/issues/62); [Owner acceptance](../../../result/DEV-TASK-172/OWNER-DESIGN-ACCEPTANCE.md) | MINOR-1 mandatory next-version remediation; NIT-1/NIT-2 follow-up; OQ-07…OQ-11 remain OPEN; implementation NOT authorized |
+
+
+## HCI-01 V0.4 implementation-readiness design — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-174 — HCI-01 V0.4 实现就绪设计：物理模型、API 与 UI 契约收敛](DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md) | SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（只读源码审计、技术设计与文档候选）** — Owner 2026-12-27 指示按 dev-ai-om 规范派发；[Issue #66](https://github.com/Idevance/dev-ai-om/issues/66) | Owner 选择执行会话后按 DEV-PLAN-009 手工交接；Project Control Session 直接评审；Owner 接受技术契约后，再分别登记 Backend / React Frontend 实现 Tasks；本 Task 不授权代码实现 |
