@@ -1,8 +1,8 @@
 # HCI-01 Goal-chat 1.0 Alpha — Vue 3 UI 交互规范 V2.1 候选（对齐 V0.4 + DEV-决策-032）
 
 - 日期：2026-12-27（继承 V2.0 修订轮 1–3；本版按项目级权威 DEV-决策-032 更新 U-5/U-6 状态与 Vue 3 前端方向，并保留 V0.4 领域语义权威）
-- 状态：**DRAFT — Vue 3 对齐候选 V2.1（PR #70 分支候选，未合并、未进入 main、未获 Owner 接受）；待项目控制会话复审；不构成实现授权**
-- 取代目标：本候选获 Owner 接受并进入 main 后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
+- 状态：**OWNER-ACCEPTED — Vue 3 UI 交互规范 V2.1（PR #70 已由 Owner 授权并于 2026-12-27 合并进入 main；独立复审 F-1 至 F-6 全部 PASS）。本规范仅确立 UI 交互设计基线，不构成 DEV-TASK-177 激活或任何实现、迁移、发布、部署授权。**
+- 版本关系：本规范已获 Owner 接受并进入 main，作为 Vue 3 UI 交互规范 V2.1；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
 - 领域语义权威：**HCI-01 V0.4 accepted candidate（保持领域语义权威；Owner ACCEPT 2026-12-27，blob `c7a42492…`，保存在 `docs/dev-task-173-minor-remediation` 分支，截至本候选修订时尚未合并入 main）+ ODR（`result/DEV-TASK-173/OWNER-DECISION-RECORD.md`，blob `cce8a78c…`，同分支）**；本文不得引入 V0.4 之外的产品语义。U-5/U-6 与前端方向的项目级权威为 [DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)（D32-1 U-5 Option A 映射保留；D32-2 U-6 Alpha 不提供引用移除；D32-3 Vue 3 唯一规划前端）与 [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)（React 线暂停、历史背景）。非 canonical 的 `OWNER-DECISION-ADDENDUM-2026-12-27.md` / 前端方向补遗 V0.1 仅作历史参考，不得替代 DEV-032 作为权威依据。
 - 前端方向：**Vue 3 为主且为唯一规划方向**（DEV-决策-032 D32-3）；主仓库为 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)。不规划双前端；旧 React 前端方向（OQ-04/ODC-11、`Idevance/frontend`、PR #7、DEV-TASK-165/167）已被 DEV-决策-031/032 supersede，仅为历史背景，不得列为 Vue 3 实现依赖或能力证据。
 - 上位文档：开发交付要求与验收标准 V1.0（按冲突矩阵 C-09 的 V1.1 候选要点修订后继续有效）。
@@ -245,4 +245,4 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - **U-6 已决（DEV-032 D32-2）：Alpha 不提供引用移除、撤销或删除能力。** 引用创建后持续保留；不改变来源对象或消息所有权；不得提供移除/撤销/删除控件、API、删除状态或等价隐式清理、可移除暗示；将来如需改变语义，须由 Owner 另行提出并接受新的产品决策。
 - **前端方向已决（DEV-032 D32-3）：Vue 3 为唯一规划方向。** 本规范目标实现仓库为 `Idevance/ai-pm-frontend`；旧 React 前端方向（`Idevance/frontend`、PR #7、DEV-TASK-165/167 依赖、OD-01…OD-04）已被 DEV-031/032 supersede，仅作历史背景，不依赖 React app shell，不形成双端策略。
 - **轮询权威分层（F-3 澄清）**：V0.4 保持领域语义权威但未规定客户端轮询参数；HTTP 契约候选仍为 `DRAFT` 且不自动批准客户端调度策略；§5.3 的 REST-first 条件轮询与初始 2500ms、页面隐藏暂停、失败退避仅为 V2.1 候选建议，未经单独接受不构成强制契约或实现授权；OD-01 等旧 React 线历史决定不作为 Vue 3 权威依据。
-- **语义与状态边界**：HCI-01 V0.4 保持领域语义权威；本文为 PR #70 分支 `DRAFT` 候选，**未进入 main、未获 Owner 接受**；本版仅更新 UI 设计候选（含 F-3 轮询权威澄清），不授权任何实现、迁移、数据分诊、合并、发布或部署。
+- **语义与状态边界**：HCI-01 V0.4 保持领域语义权威；本文 V2.1 已获 Owner 接受并通过 PR #70 合并进入 `main`（2026-12-27）。本次接受不改变 §5.3.2 中轮询参数仍属候选建议的限定，也不授权 DEV-TASK-177 激活或任何实现、迁移、数据分诊、发布或部署。
