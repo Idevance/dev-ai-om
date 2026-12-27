@@ -1,10 +1,10 @@
 # DEV-TASK-170 — Remediation Round 4 Report
 
-**Status:** ROUND4_CANDIDATE_PENDING_FINAL_SNAPSHOT_VALIDATION
+**Status:** READY_FOR_INDEPENDENT_REVIEW
 **Base candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559` (historical immutable V0.5 candidate)
 **Branch:** `docs/dev-task-170-auth-session-remediation`
-**Round 4 candidate target:** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
-**Candidate parent:** `ROUND4_PARENT_SHA_PENDING_HANDOFF`
+**Round 4 candidate target:** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
+**Candidate parent:** `d18d7f916359153f7a5481c3771ea9573d6e9f0a`
 **Boundary:** documentation-only; V0.5 architecture preserved; design not accepted.
 
 ## R4-01 — Candidate provenance and evidence integrity
@@ -51,18 +51,18 @@ Design V0.5 §0 now distinguishes V0.1 original design, V0.2 prior consolidated/
 
 | Check | Result |
 |---|---|
-| Historical V0.5 commit lineage and predecessor/handoff relationship | Verified by exact commit comparisons |
-| Historical V0.5 Git Blob SHA-1 + file-content SHA-256 | Recomputed at exact `387637...` snapshot; see Round 3 correction |
-| Round 4 candidate exact parent and immutable SHA | Pending final manifest commit |
-| Round 4 candidate path/Blob SHA-1 manifest | Pending final manifest commit |
-| Round 4 exact-content SHA-256 values | Recomputed from exact pre-manifest candidate tree; final snapshot verification pending |
-| Cross-document links | Pending final handoff snapshot |
-| Search for legacy `single-tab pilot` wording | Pending |
-| G-04/G-05/G-07 mandatory Production Pilot conditions | Documentation revised; validation pending |
-| G-01/G-02/G-03 persistent/multi-tab blockers | Documentation revised; validation pending |
-| Design revision history | Documentation revised; validation pending |
-| Historical evidence preservation | No historical commits rewritten; validation pending |
-| Diff scope | Documentation-only expected; final compare pending |
+| Historical V0.5 commit lineage and predecessor/handoff relationship | PASS — 45f0ff is two commits before 387637; 99086 is one handoff child after 387637 |
+| Historical V0.5 Git Blob SHA-1 + file-content SHA-256 | PASS — 9/9 paths recomputed at exact `387637...` snapshot; see Round 3 correction |
+| Round 4 candidate exact parent and immutable SHA | PASS — candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f`; parent `d18d7f916359153f7a5481c3771ea9573d6e9f0a` |
+| Round 4 candidate path/Blob SHA-1 manifest | PASS — 11 changed artifact paths; manifest itself explicitly self-excluded |
+| Round 4 exact-content SHA-256 values | PASS — all 11 manifest entries re-fetched at exact candidate tree; SHA-1 and SHA-256 values match |
+| Cross-document links | PASS — all local file links in the reviewed current documents resolved; the task-directory link points to an existing directory with README |
+| Search for legacy `single-tab pilot` wording | PASS — no operative single-tab Pilot category or downgrade remains; the phrase occurs only as a literal search term in the validation checklist |
+| G-04/G-05/G-07 mandatory Production Pilot conditions | PASS — mandatory regardless of one-tab/multi-tab frontend mode across all current docs |
+| G-01/G-02/G-03 persistent/multi-tab blockers | PASS — remain OPEN and block persistent or multi-tab session modes across all current docs |
+| Design revision history | PASS — V0.1–V0.5 roles and changes distinguished; V0.5 not framed as merely a V0.2 correction |
+| Historical evidence preservation | PASS — no historical commit rewritten; V0.1–V0.4 files untouched; Round 3 report at base 387 preserved; prior 99086 handoff edit documented |
+| Diff scope | PASS — 12 Markdown paths only (3 added, 9 modified), 313 insertions / 76 deletions; no source/code/schema/migration changes |
 
 ## Governance attestation
 
@@ -72,4 +72,4 @@ Design V0.5 §0 now distinguishes V0.1 original design, V0.2 prior consolidated/
 - No React frontend, IAM backend, database schema/migration, dependency, runtime configuration or deployment code was modified.
 - No implementation started; no merge, release or deployment; no design acceptance or self-approval.
 
-The final status may be set to `READY_FOR_INDEPENDENT_REVIEW` only after every validation check above passes and the sole candidate SHA is pinned consistently in the Brief, Mapping, this report and both READMEs.
+**Final status: `READY_FOR_INDEPENDENT_REVIEW`.** All required checks pass. The sole candidate SHA is pinned consistently in the Brief, Mapping, this report and both READMEs. The SHA-1/SHA-256 rows above and in the manifest refer to the exact candidate tree. The Round 4 report version in the candidate tree is the pre-handoff snapshot identified by its manifest row; this later handoff-child revision adds the final target pin and validation results without changing the immutable candidate.
