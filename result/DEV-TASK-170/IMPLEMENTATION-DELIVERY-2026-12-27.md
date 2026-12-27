@@ -182,3 +182,11 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 - **合并态四门全绿**：vitest **186/186（18 文件，auth 162 + button 24）**、biome 0/0、tsc -b 干净、build 成功。
 - **main 态浏览器冒烟 PASS**：admin 登录 → Overview/AccountMenu → Settings 真实 profile（users/me 200，status active，last sign-in = 本次登录）→ 截图留证。中途排障：按钮分支曾删除 `vite.config.ts` 导致运行中的 dev server 丢失 `/gw` 代理（404），重启恢复（僵尸 vite 进程 61072/17488 已 taskkill）。
 - **开发模式变更（Owner 指令）**：frontend 自此全部直接在 main 开发，不再开功能分支；checkout 已切至 main。待办遗留：auth 页面按钮按新 AGENTS.md 规范迁移到共享 Button（后续任务）；旧功能分支（167-shell/170-auth/175-button）已全部被 main 包含或 squash 覆盖，清理归 Owner。
+
+## 附：账户入口迁至左上角下拉（2026-12-27，frontend main @ `e2eeb3c`）
+
+- Owner 指令：用户 setting 放到左上角、下拉菜单；且 frontend 自此全部直接在 main 提交（本改动即直接提交 main）。
+- `AccountMenu` 重写为顶栏最左下拉：触发器 = 头像+昵称+箭头（aria-haspopup/expanded），面板含账号标识 + Settings + Sign out；Escape/外点/导航/登出均关闭。按钮遵循 main 新规走共享 `Button`（bare 变体，复合控件自持皮肤）。
+- `AppShell`：侧栏底部账户入口移除（保留 Settings 导航链接）。
+- 测试 +4（下拉开合/Escape/外点/Settings 导航/匿名不渲染）+ 2 处 sign-out 测试适配（先开下拉、按 menuitem 角色查询）。全量 **190/190（19 文件）**，四门绿。
+- 浏览器实测（真实 IAM）：登录 → 左上下拉展开（截图留证）→ Settings → Sign out 全通。
