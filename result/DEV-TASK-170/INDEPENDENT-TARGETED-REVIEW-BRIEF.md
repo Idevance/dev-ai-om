@@ -4,7 +4,7 @@
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
-**Review target (sole immutable candidate commit):** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
+**Review target (sole immutable Round 4 candidate commit):** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
 **Date:** 2026-12-27
 **Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
 **Current executor status:** **READY_FOR_INDEPENDENT_REVIEW** (design not accepted; gates remain open) (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
@@ -158,3 +158,14 @@ G-04 is the cross-device concurrent Refresh/Logout race. G-05 client sequencing 
 ## 11. R3-03 — Logout result contract
 
 Confirm fields `iamLogoutResponse`, `refreshRowRevocationOperation`, `globalRefreshCredentialState`, `currentAccessJwtInvalidation`, and `otherDeviceAccessJwtValidity` do not overstate guarantees. HTTP 204 is a received response; the row operation completed; a concurrent Refresh may create a successor; Access JWT invalidation remains unconfirmed; other devices' Access JWTs may remain valid until natural expiry. No field, enum or UI copy may claim global credential/session invalidation.
+
+
+## 12. Round 4 — provenance, terminology and version history
+
+The sole Round 4 immutable review target is `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`. Do not review the historical V0.5 base `387637bd7a3523fc6aabfd1d707fa16d53efc559`, the predecessor `45f0ff509c692da945561233a5968e575fc99393`, or the handoff-only child `99086fede7eb60c95936ef097754864d9cfd683f` as the Round 4 target.
+
+The historical V0.5 candidate is `387637bd7a3523fc6aabfd1d707fa16d53efc559`. Commit `45f0ff509c692da945561233a5968e575fc99393` is its ancestor by two commits, not the V0.5 candidate. Commit `99086fede7eb60c95936ef097754864d9cfd683f` is a one-commit child of the V0.5 candidate used for handoff/index pinning. The Round 3 report is preserved as historical evidence; see the separately versioned Round 3 provenance correction.
+
+Verify the R4-01 provenance correction, both snapshot-specific manifests, Git Blob SHA-1 versus file-content SHA-256 distinction, R4-02 canonical environment definitions, and R4-03 revision history. The same three environment categories and production prerequisites must appear consistently in Design V0.5, Register V1.2, Plan V1.2, Matrix V1.2, this Brief, Mapping V0.5 and both READMEs.
+
+G-04/G-05/G-07 are mandatory for every Production Pilot regardless of tab mode. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. No client-side mutex, request ordering, auth epoch, abort or BroadcastChannel substitutes for server-side fencing.
