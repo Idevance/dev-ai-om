@@ -261,4 +261,14 @@ Pinned authority: `Idevance/infra` commit `2f5057a6304d24be6f190429f03da6c644a07
 
 The source evidence in §8 establishes that Refresh and Logout are separate, non-transactional backend operations. A same-tab client mutex can serialize local dispatch decisions but cannot guarantee server-side order for already-dispatched requests. An in-flight Refresh may persist a successor credential after Logout's refresh-row revocation operation unless the backend adds atomic generation/fencing. HTTP 204 means the Logout response was received; it does not prove global refresh credential absence after concurrent Refresh, current Access JWT invalidation, or invalidation of other devices' Access JWTs.
 
-G-04 server-side fencing, G-05 refresh-authenticated or expired-access-safe Logout, and G-07 distinct refresh error codes remain mandatory for production Pilot. Local development/testing may use mocks or isolated non-production synthetic accounts. Controlled internal evaluation requires isolated non-production infrastructure, written risk acceptance, manual monitoring and no production data. Production Pilot remains prohibited until backend capabilities are independently verified, applicable gates are satisfied and Owner authorization is recorded. B-03 remains OPEN. This section records a design boundary, not new source evidence.
+### Environment categories and Pilot authorization
+
+These categories are distinct and must not be conflated:
+
+1. **Local development/testing** — mocks or isolated non-production IAM only; synthetic accounts/data only; client state-machine implementation and testing. Passing client tests makes no claim of production safety.
+2. **Controlled internal evaluation** — isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data and no external users. This is **NOT a production Pilot**.
+3. **Production Pilot** — prohibited until **all** of the following are satisfied: G-04 server-side fencing is implemented and independently verified; G-05 refresh-authenticated or equivalent expired-access-safe Logout is implemented and independently verified; G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
+
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of whether the frontend uses one tab or multiple tabs. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel can coordinate client state only; they cannot replace server-side fencing or stop already-dispatched backend work. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. No gate is waived or closed.
+
+G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel do not replace server-side fencing. B-03 remains OPEN. This section records a design boundary, not new source evidence.
