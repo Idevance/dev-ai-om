@@ -162,7 +162,7 @@ Confirm fields `iamLogoutResponse`, `refreshRowRevocationOperation`, `globalRefr
 
 ## 12. Round 4 — provenance, terminology and version history
 
-The sole Round 4 immutable review target is `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`. Do not review the historical V0.5 base `387637bd7a3523fc6aabfd1d707fa16d53efc559`, the predecessor `45f0ff509c692da945561233a5968e575fc99393`, or the handoff-only child `99086fede7eb60c95936ef097754864d9cfd683f` as the Round 4 target.
+The sole Round 4 immutable review target is `a6f63c56648c867dfab0094a0d792157c32f6d9f`. Do not review the historical V0.5 base `387637bd7a3523fc6aabfd1d707fa16d53efc559`, the predecessor `45f0ff509c692da945561233a5968e575fc99393`, or the handoff-only child `99086fede7eb60c95936ef097754864d9cfd683f` as the Round 4 target.
 
 The historical V0.5 candidate is `387637bd7a3523fc6aabfd1d707fa16d53efc559`. Commit `45f0ff509c692da945561233a5968e575fc99393` is its ancestor by two commits, not the V0.5 candidate. Commit `99086fede7eb60c95936ef097754864d9cfd683f` is a one-commit child of the V0.5 candidate used for handoff/index pinning. The Round 3 report is preserved as historical evidence; see the separately versioned Round 3 provenance correction.
 
