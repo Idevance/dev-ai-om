@@ -52,7 +52,7 @@
 | R-08 | All refresh failures (including DB/JWT internal errors after consume) collapse to `401 token expired`; client cannot distinguish retry/terminal/system outage | M§2 API-02; M§8 | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner + Gateway Owner | Distinct error codes (G-07) with contract doc; gateway preserves status mapping | Backend error-code tests per failure branch; OpenAPI update |
 | R-20 | Logout Redis blacklist is best-effort (failure swallowed); revoked access token can remain accepted until 15-min expiry; gateway fails closed only on Redis read errors | M§2 API-03; S1 `auth_svc.rs:432-463` | Medium | **OPEN** | IAM Backend Owner + Gateway Owner | Redis failure during logout surfaced/alerted or durable denylist; max access TTL policy documented | Fault-injection test Redis down during logout; monitoring/alert definition |
 | R-25 | Refresh TTL hard-coded 30-day sliding; config `refresh_token_ttl_days: 7` ignored; no absolute lifetime, max-active-session cap or cleanup found; orphan tokens persist up to 30 days | M§2/§10 U-10; S1 config/auth_svc | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner | Honor config, add absolute lifetime, cap/count, cleanup job, document token inventory | Config behavior tests; DB cleanup test/job config; policy document |
-| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.4 §5.2–§5.4 | Medium | **OPEN** | React Frontend Owner | UI uses structured result: 204 confirms refresh-row revocation only; Access Token invalidation remains unconfirmed even after 204. No all-device claim. | Component tests for all logout cases in V0.4 §5.3; independent review |
+| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.4 §5.2–§5.4 | Medium | **OPEN** | React Frontend Owner | HTTP 204 confirms active refresh-row revocation only; Access Token invalidation remains unconfirmed even after 204; no all-device immediate logout claim. | Component tests for all V0.4 §5.3 cases plus Redis failure and other-device JWT tests; independent review |
 
 ### 3.2 Forgot / Reset password
 
@@ -121,7 +121,7 @@
 | D-17 | Do not take a runtime dependency on published `iam-services@1.10.1` until R-22 closed; prefer vendored typed adapter in `src/auth/api` per Matrix contracts | Conflicting docs, HTTP registry, no integrity, UNKNOWN provenance (M§4) | CANDIDATE | B-06, R-22 |
 | D-18 | Integrate through `ProtectedAppBoundary` + `/auth/*` routes; do not redesign App Shell; route map reconciled with DEV-TASK-169 Shell ownership | Task prohibition on Shell redesign | CANDIDATE | B-05, R-23 |
 | D-19 | Cookie adapter backend requirements = V0.3 §6.2 checklist (Set-Cookie attributes, cookie-only refresh, cookie logout, CSRF+Origin, CORS, plus G-01/G-02/G-04) | Future capability planning, not implementation | CANDIDATE | B-01, R-29 |
-| D-20 | UI copy distinguishes `refresh_credentials_revoked` (refresh rows revoked; Access Token invalidation unconfirmed) vs `unconfirmed` (refresh-row revocation itself unconfirmed) ("已在此设备退出；服务器撤销未确认…") | Honest status (V0.3 §5.3) | CANDIDATE | R-26 |
+| D-20 | IAM 204 means active refresh credentials revoked only; current-JTI blacklist is best-effort and other devices' existing Access JWTs may remain valid until expiry. Access Token invalidation is always unconfirmed under current handler. Without received 204, refresh-row revocation itself is unconfirmed. | V0.4 §5.2–§5.4 | CANDIDATE | R-20/R-26/R-30 |
 
 ---
 
@@ -162,3 +162,6 @@ All six capabilities must be explicitly tracked: G-01 transactional refresh; G-0
 ### Refresh error contract
 
 Service-level IAM refresh errors map to 401. Request extraction, malformed JSON, or missing required fields may be rejected before handler, including 422; wrong content type may be 415. The React adapter must preserve this distinction.
+
+
+**Current status attestation:** B-01…B-08 **OPEN**; OD-AUTH-01…05 **PENDING**; Connected Authentication **BLOCKED**. This register does not close gates or decide Owner items.
