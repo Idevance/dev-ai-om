@@ -1,10 +1,20 @@
 # AI-PM SDK V1 — 架构决策与待确认问题
 
-- 文档状态：**Proposed（全部决策均为提案，待产品负责人确认）**
+- 文档状态：**Proposed（部分决定已获 Owner 确认，其余仍待产品负责人确认）**
 - 日期：2026-12-27
-- 说明：这里的"决策"是**推荐方案**，用于让 Owner 明确接受/修改/拒绝；任何一条在被接受前不产生实施授权，也不得对外表述为已批准架构。
+- 说明：除 §0 已记录 Owner 确认的方向外，其余"决策"仍是**推荐方案**，待 Owner 明确接受/修改/拒绝；整体架构在被确认前不得对外表述为已完全批准。
 
-## 1. 关键决策（提案）
+## 0. Owner 已确认决定（2026-12-27 补充）
+
+以下方向由 Owner 在本轮对话中明确，作为后续文档与实施规划输入（仍未授权任何代码迁移/发布）：
+
+1. **契约包加领域前缀**：区分 AI-PM 与 Infra，采用 `@idevance/ai-pm-contracts` / `@idevance/infra-contracts`（统一复数 `contracts`；不使用共享 `@idevance/contracts` 作为新契约包）。
+2. **废弃 `@idevance/contracts@1.9.0`**：不再作为发布/消费目标。处置方式为停止继续发布、由新包替代并在 registry 标记 deprecated（实际 `npm deprecate` 属发布执行动作，需 registry 凭据与发布流程单独执行，本文档不声称已执行）；已发布版本保留可读、不覆盖删除。前端现有 workspace 快照 `@idevance/contracts@1.8.1` 同步淘汰。
+3. **Infra npm 包从 `Idevance/infra` 迁移到 `Idevance/ai-pm-frontend` 项目**：infra 仓库不再发布 TypeScript npm 包；其 npm 包源码迁入 `ai-pm-frontend` workspace，由目标 `infra-contracts` / `infra-sdk`（以及内部 `@idevance/http` 合并）承接；infra 仓库继续保留服务实现、服务 OpenAPI 与 `contracts/*.yaml` 等 provider 契约真源。
+
+上述第 1、2 条已解决原 `SDK-AD-003`/`SDK-AD-010` 中的命名冲突方向；第 3 条改变 `SDK-AD-009` 的既有包依赖前提，并同步更新本文档、`PACKAGE-BOUNDARIES.md`、`TARGET-ARCHITECTURE.md`、`MIGRATION-ROADMAP.md` 与 `BACKEND-CAPABILITY-MAPPING.md`。
+
+## 1. 关键决策（提案，含已确认项修订）
 
 ### SDK-AD-001 — 规划文档权威落盘于 `dev-ai-om`，实施事实留在各实现仓库
 
@@ -22,12 +32,13 @@
 
 ### SDK-AD-003 — 契约包按领域拆分：`ai-pm-contracts` 与 `infra-contracts` 分立
 
-- **决定**：
-  - `infra-contracts` 只承载 infra 域错误码/权限码与 IAM/Audit/Notification/File 契约，由 infra `contracts/` + OpenAPI 生成/同步。
+- **决定（Owner 已确认，2026-12-27）**：
+  - 契约包按领域加前缀：`@idevance/ai-pm-contracts` 与 `@idevance/infra-contracts` 分立（统一复数 `contracts`）。
+  - `infra-contracts` 只承载 infra 域错误码/权限码与 IAM/Audit/Notification/File 契约；契约真源仍为 infra 仓库 `contracts/` + 服务 OpenAPI，`ai-pm-frontend` 负责生成/同步与包构建发布。
   - `ai-pm-contracts` 承载 AI-PM 域公开类型/DTO/错误/状态模型；不混入 infra 错误码。
-  - 现有前端 `@idevance/contracts@1.8.1`（混放 infra 生成客户端 + PM 权限快照，版本落后 infra `@idevance/contracts@1.9.0`）在迁移中拆分/替代，不直接改名。
-- **理由**：同名 `@idevance/contracts` 在 infra 与前端仓库各自存在不同版本与内容，作为公共包会冲突；AI-PM 与 Infra 的发布节奏与 owner 不同。
-- **备选**：合并为单一 `@idevance/contracts`（由 infra 统一拥有）；无法表达 AI-PM 域模型与独立版本节奏，且当前 AI-PM 无契约源，不推荐。
+  - **废弃 `@idevance/contracts@1.9.0`**（不再发布/消费，registry 标记 deprecated 需发布流程执行）；前端现有 `@idevance/contracts@1.8.1` 快照同步淘汰，不直接改名。
+- **理由**：同名 `@idevance/contracts` 在 infra 与前端仓库各自存在不同版本与内容，作为公共包会冲突；AI-PM 与 Infra 的契约域与版本节奏不同；统一领域前缀后 owner 与消费方关系清晰。
+- **备选**：合并为单一 `@idevance/contracts`；已被 Owner 决定排除。
 
 ### SDK-AD-004 — SDK 传输以默认 `fetch` + 可注入 transport 为准；`@idevance/http` 保留为 web 过渡适配器
 
@@ -67,19 +78,29 @@
 - **理由**：后端已有 `require_human`/`require_human_conn`/`require_human_decision_context`、Goal Chat `is_active_human`、`ensure_scope_access`、交互回复 human 校验等强制点；产品约束明确 Human Gate 必须由后端强制执行。
 - **缺口注明**：部分审批路由尚未逐条确认复用同一入口；Goal Chat"使用记录触发只读"后端未实现（见 `BACKEND-CAPABILITY-MAPPING.md` §3.2）。这两项均不得由 SDK 补造。
 
-### SDK-AD-009 — `infra-sdk` 推荐"薄聚合既有 SDK"，不重写四个服务客户端
+### SDK-AD-009 — Infra npm 包迁入 `ai-pm-frontend`，保持既有客户端行为合并进 `infra-sdk`
 
-- **决定**（推荐）：`infra-sdk` 作为统一入口/命名空间聚合 `@idevance/iam-services`、`@idevance/audit-services`、`@idevance/notification-services` 与 `file`（Node 子路径），统一初始化、AuthProvider、错误类型与类型导出；其契约来自 `infra-contracts`。不复制/重写服务逻辑。
-- **理由**：`infra/sdk` 已有成熟实现与协议约束（尤其 file-service 的安全边界），重写风险高且无收益；外部消费者需要的是统一包入口与类型。
-- **备选**：在 `infra-sdk` 内重写全部客户端（仅依赖 fetch）；工作量大、需重新验证全部服务行为与安全边界，不推荐。
-- **前置**：必须先解决无 scope `*-services@1.10.1` vs `@idevance/*@1.9.0` 的 canonical 归属；否则不得固化聚合目标版本。
+- **决定（Owner 已确认迁移范围，2026-12-27）**：
+  - **Infra 的 TypeScript npm 包从 `Idevance/infra` 迁移到 `Idevance/ai-pm-frontend` workspace**，infra 仓库不再作为 npm 发布源；infra 仓库保留服务实现、OpenAPI、`contracts/*.yaml` 等 provider 契约真源（`sdk/java`、`sdk/rust` 等非 npm SDK 不在此次迁移，除非另行决定）。
+  - 既有 infra npm 包映射如下：
+    - `@idevance/contracts@1.9.0`：**废弃**，内容按域重建到 `@idevance/infra-contracts` / `@idevance/ai-pm-contracts`。
+    - `@idevance/iam-services@1.9.0`、`@idevance/audit-services@1.9.0`、`@idevance/notification-services@1.9.0`、`@idevance/file-services@1.9.0`：源码迁入 `packages/infra-sdk`，统一由 `@idevance/infra-sdk` 的 `iam`/`audit`/`notifications`/`file` 命名空间导出（`file` 仅 Node 服务端子路径）；保留既有服务客户端行为与安全约束，**不重写业务逻辑**。旧包名停止作为主发布目标（是否发布 deprecated 兼容转发包见 Q5-1）。
+    - `@idevance/http@1.9.0`：迁入 `ai-pm-frontend`，与现有 `@idevance/http@1.8.1` 合并为单一内部 `@idevance/http`（V1 不进入公开 SDK 五包；是否公开发布见 Q6）。
+    - `@idevance/cli@0.0.0`（private）：不是公开发布 npm 包，不纳入本次迁移，源码留在 infra。
+    - 前端现用无 scope `config-services`/`prue-services@1.10.1`：在 infra 迁移清单中未找到对应源码，继续查明归属与源，不在 V1 `infra-sdk` 中虚构实现（见 Q5-2）。
+- **理由**：Owner 明确要求 infra npm 包统一由 `ai-pm-frontend` workspace 管理，避免 infra 与前端两套包/版本分裂；保留既有客户端实现与协议约束（尤其 `file-service` 安全边界）可降低重写风险；infra 继续拥有 API/契约真源，符合 provider-owned 原则。
+- **备选**：继续在 infra 仓库维护并发布独立 `@idevance/*-services`，`infra-sdk` 仅做外部依赖包装；已被 Owner 迁移决定取代，仅作为过渡期兼容方案评估。
+- **前置/待确认**：`config/prue` 源与归属；旧包名是否提供兼容转发发布；前端 `*-services@1.10.1` 与 infra `1.9.0` 的行为差异核对（迁移前必须 diff/契约测试）。
 - **范围边界**：Organization 映射为 IAM org-units/tenants（不新建服务）；Membership 不暴露 `membership-bootstrap`，不定义通用 membership API；Storage 无独立服务，不自造；`config/prue` 待确认归属前不纳入。
 
-### SDK-AD-010 — 包命名统一 `@idevance/`，解决同名冲突后再发布
+### SDK-AD-010 — 包命名统一 `@idevance/` 领域前缀；废弃 `@idevance/contracts@1.9.0`
 
-- **决定**：目标五包统一 `@idevance/` scope（TB-008）：`@idevance/ai-pm-contracts`、`@idevance/ai-pm-sdk`、`@idevance/ai-pm-vue`、`@idevance/infra-contracts`、`@idevance/infra-sdk`。在前端 `@idevance/contracts@1.8.1` 与 infra `@idevance/contracts@1.9.0` 冲突解决前，不向同一 registry 发布任一 `@idevance/contracts` 新版本；`@cognivance-sem/ops-client` 不纳入 V1 五包，另行按治理处理。
-- **理由**：同名不同内容/版本无法在同一 registry 共存；前端依赖的无 scope 包 1.10.1 与 infra 1.9.0 名称不一致，贸然发布会造成消费者安装错配。
-- **待 Owner 确认**：最终 package 名与 registry 归属（见 Q5）。
+- **决定（Owner 已确认，2026-12-27）**：
+  - 目标五包统一 `@idevance/` scope（TB-008）并使用领域前缀：`@idevance/ai-pm-contracts`、`@idevance/ai-pm-sdk`、`@idevance/ai-pm-vue`、`@idevance/infra-contracts`、`@idevance/infra-sdk`；契约类统一复数 `-contracts`，命名模式固定为 `@idevance/<domain>-<kind>`。
+  - **`@idevance/contracts@1.9.0` 废弃**：不再发布新版本/不继续作为消费目标；registry deprecated 标记与旧版本保留按发布流程处理（实际 `npm deprecate` 需 registry 凭据与单独发布执行，本规划未执行）。前端 `@idevance/contracts@1.8.1` workspace 快照同步停止使用并由新包替代。
+  - `@cognivance-sem/ops-client` 不纳入 V1 五包，另行按治理处理。
+- **理由**：Owner 决定以领域前缀区分 AI-PM 与 Infra 契约；旧 `@idevance/contracts` 同名不同内容/版本冲突，必须退出；前端无 scope 包 `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的命名/版本漂移在 infra npm 包迁移中收敛。
+- **待 Owner 确认**：旧包是否需要 deprecated 兼容转发包；registry 归属与发布流程；`config/prue` 归属（见 Q5）。
 
 ### SDK-AD-011 — 独立版本、ESM-only 输出、发布前必须先通过外部消费者验证
 
@@ -113,8 +134,8 @@
 | Q2 | Goal Chat 的 SDK 会话体验：是否允许按当前主线先出 `/experimental` Goal Chat SDK，还是等 V0.4 HTTP 契约接受后再做稳定版？"Conversation 是否复用"按当前结论（不复用旧项目 Conversation、Goal Chat 自有 main_conversation 且不对外暴露 id）是否确认？若希望统一 `aiPm.conversations`，是否作为 V0.4 后端契约需求提出？ | 等 V0.4 后稳定；如业务需要可先 experimental；不把旧项目 Conversation 当 Goal Chat | 决定 Phase 3B 时间与返工风险；影响前端 Goal Chat 模块边界 |
 | Q3 | "未产生 KB/PC/ProjC 或开发管理使用记录（如 Work Package、Task）的 Goal Chat 才可继续写入"由谁实现？当前后端仅有 active 守卫、无使用记录联动。是否另立后端任务补齐（含错误码/事务/入口清单），在补齐前 SDK 不承诺该约束？ | 另立 AI-PM 后端任务 + 产品给出使用记录清单/冻结语义；SDK 仅透传 | 不决则 SDK 无法向消费者表达该产品规则，且与当前说明不一致 |
 | Q4 | 产品定位提到"未来其他产品、第三方、AI Agent 可通过 SDK 使用 AI-PM"，但 Goal Chat/人工决策入口当前要求 active human，Product-scope 还要求交互人类通道；Agent 是否只需使用 MCP/其他业务 API，还是需要后端设计 agent 可用的 Goal Chat 身份与审计？ | 明确 Agent 使用边界：V1 SDK 不绕过 human gate；如要 Agent 用 Goal Chat，先做身份/审计设计 | 影响 SDK 对外承诺、安全模型与后续协议 |
-| Q5 | `infra-sdk` 采用薄聚合现有 `@idevance/*-services` 还是重写？canonical 包名/版本以 infra `@idevance/*@1.9.0` 为准还是前端无 scope `*-services@1.10.1`？`config-services`/`prue-services` 归属谁？`@idevance/contracts` 同名冲突如何处置？ | 薄聚合；以 infra 侧 canonical 更新后的 `@idevance/*` 为准；`config/prue` 先保持现状并查明归属；`infra-contracts`/`ai-pm-contracts` 分立 | 决定 Phase 4 成本、发布可行性与前端依赖治理 |
-| Q6 | `@idevance/http` 长期定位：保留为公共包、仅 `apps/web` 内部使用，还是最终并入 `infra-sdk`/web？ | 过渡期保留在 web；Phase 7 再评估，V1 不公开 | 影响外部消费者依赖面与单飞刷新共享方式 |
+| Q5 | **已确认部分**：`@idevance/contracts@1.9.0` 废弃；契约包按领域加前缀；infra npm 包从 infra 迁入 `ai-pm-frontend` 并合并入 `infra-contracts`/`infra-sdk`。**剩余待确认**：① 旧包名（`@idevance/iam-services` 等）是否需要发布 deprecated 兼容转发包，还是直接停止发布；② 前端无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 行为不一致时以哪套为准；③ `config-services`/`prue-services` 源与归属；④ `@idevance/contracts@1.9.0` registry deprecated 标记及旧包保留/下线由谁执行。 | 推荐：不新增兼容转发包（目标只保留五包；如需过渡，旧包只 deprecated 指向新包）；以行为差异审查后确定的 canonical 行为为准；`config/prue` 先保持现状并查明归属；registry deprecated 由 infra/发布 owner 按发布流程执行 | 决定 Phase 4 迁移成本、旧消费者兼容策略与前端依赖清理范围 |
+| Q6 | `@idevance/http` 从 infra `@idevance/http@1.9.0` 与前端 `@idevance/http@1.8.1` 合并到 `ai-pm-frontend` 后，长期定位是公开包、仅 `apps/web` 内部使用，还是并入 web 内部目录？ | 过渡期保留为 `ai-pm-frontend` 内部包；Phase 7 再评估是否公开；V1 不列入公开 SDK 五包 | 影响外部消费者依赖面与单飞刷新共享方式 |
 | Q7 | AI-PM provider 契约源由谁产出、采用何种格式（OpenAPI 3.1 / JSON Schema/其他）？是否作为独立后端任务尽快启动，以解阻 Phase 2？ | 由 AI-PM 后端产出 OpenAPI（或等价 schema）+ 生成脚本，项目控制会话登记协议增量 | 不产出则 `ai-pm-contracts`/SDK 只能手写投影或有漂移风险 |
 | Q8 | 是否在 Phase 1 前/同时决定启用 GitHub Actions CI（当前 workflows-paused），还是接受本地全量门禁+exact SHA 作为阶段验收？ | 建议另立任务评估并启用 CI；在此之前本地全量门禁 | 影响多包测试/发布验证的可靠性与人工成本 |
 | Q9 | 旧 Alpha Goal Chat 前端实现与 V0.4 新 UI（DEV-TASK-177）的关系：SDK 化范围是否仅覆盖稳定域，Goal Chat 前端/SDK 协同由 V0.4 实现任务统一受理？ | V0.4 HTTP 契约复核接受/登记、`DEV-TASK-176` API 落地与 `DEV-TASK-177` 激活门满足后，由相应实现任务统一受理 Goal Chat 前端与 SDK 3B | 避免本次 SDK 迁移与 V0.4 UI 重写冲突或重复实现 |
@@ -125,6 +146,7 @@
 - 未宣布架构已获批准，未宣布任何 Phase 1+ 已授权。
 - 未修改产品定义（包括"Conversation 是否复用"与"使用记录触发只读"仍按产品原约束记录；当前实现差异已如实披露，不擅自改写产品定义）。
 - 未修改 `protocol/**` 或任何跨仓库协议状态。
+- 已记录 Owner 对命名、`@idevance/contracts@1.9.0` 废弃及 infra npm 包迁入 `ai-pm-frontend` 的决定；但未在 infra/ai-pm-frontend 仓库执行任何源码迁移、包发布、registry deprecated 标记或数据库改动。
 - 未对 `ai-pm` / `infra` 提出任何代码/数据库改动。
 
 **状态：`ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`**

@@ -12,9 +12,9 @@
 |---|---|---|---|---|---|
 | Phase 0 | Architecture & Backend Capability Assessment | — | 已完成（本次） | 是（文档评审） | **规划完成，待 Owner 接受** |
 | Phase 1 | pnpm Workspace Foundation | Phase 0 接受；CI/本地门禁口径确认 | 2–4 | 是 | 未授权 |
-| Phase 2 | Contracts Extraction | Phase 1；AI-PM provider 契约源；infra canonical 包确认 | 5–10（不含后端补契约工时） | 是 | 未授权 |
+| Phase 2 | Contracts Extraction | Phase 1；AI-PM provider 契约源；infra 契约生成源与迁移清单确认 | 5–10（不含后端补契约工时） | 是 | 未授权 |
 | Phase 3 | AI-PM Core SDK | Phase 2（至少稳定域契约）；Phase 3B Goal Chat 另需 V0.4 HTTP 契约接受 | 8–15（3A 稳定域 5–8；3B Goal Chat 3–7） | 是（3A/3B 可拆分验收） | 未授权 |
-| Phase 4 | Infra SDK | Phase 1；infra owner 确认 canonical 名称/版本/所有权 | 5–8 | 是 | 未授权 |
+| Phase 4 | Infra SDK（含 infra npm 包迁入） | Phase 1；infra 提供 npm 源码与行为基线；`config/prue` 归属可暂不阻塞 | 6–10 | 是 | 未授权 |
 | Phase 5 | Vue SDK | Phase 3A（3B 可后补）+ Phase 4（若同时包装 infra UI 才需要） | 4–7 | 是 | 未授权 |
 | Phase 6 | Official Web Client Migration | Phase 3、4、5；apps/web 已在 Phase 1 就位 | 10–20（按域分批） | 是（按域） | 未授权 |
 | Phase 7 | Independent Package Build & Release Validation | Phase 2–5 包可用；CI 或本地等价门禁；发布 dry-run 授权 | 3–5 | 是 | 未授权 |
@@ -22,7 +22,7 @@
 关键顺序调整（相对任务推荐顺序）：
 
 - **Phase 3 拆为 3A（稳定域：Projects/Products/Teams/旧项目 Conversation/Context/Actions）与 3B（Goal Chat）**：Goal Chat 等 V0.4 契约接受后再稳定，避免在过渡物理模型上返工。
-- **Phase 4 可与 Phase 3 并行**：`infra-sdk` 不依赖 AI-PM，只需 infra 包归属确认；但不得因并行削弱各包独立验收。
+- **Phase 4 可与 Phase 3 并行**：`infra-sdk` 不依赖 AI-PM，只需 infra 提供 npm 源码与行为基线；但不得因并行削弱各包独立验收。
 - Phase 2 的 AI-PM 契约生成依赖后端契约源，属于跨仓库前置条件；若后端未提供，应在 Phase 2 任务中明确"仅先建立 infra-contracts + 稳定子域手写公开投影并标注非权威"或暂停，不得悄悄手写全部 DTO。
 
 ## 2. Phase 0 — Architecture & Backend Capability Assessment
@@ -57,18 +57,18 @@
 - 输入条件：
   - Phase 1 完成。
   - AI-PM 后端提供或确认 provider-owned 契约源（OpenAPI 3.1 / JSON Schema + 生成脚本）；若未提供，本阶段对 AI-PM 部分只允许先落"已冻结的稳定子域投影 + 明确 TODO"，或等待后端任务。
-  - Infra owner 确认 `@idevance/contracts` 命名冲突处置与 `infra-contracts` 的归属/生成管道；确认 `config/prue` 归属（不阻塞 `infra-contracts` 的 iam/audit/notification/file 部分）。
-  - 目标包名由 Owner 确认：`@idevance/ai-pm-contracts`、`@idevance/infra-contracts`。
+  - Infra 契约来源与生成输入可用（infra 仓库 `contracts/*.yaml` 与服务 OpenAPI 作为 provider 真源，不再由 infra 发布 npm 包）；`@idevance/contracts@1.9.0` 废弃与 registry deprecated 标记的执行责任/发布流程明确；`config/prue` 归属确认（不阻塞 iam/audit/notification/file 部分）。
+  - 目标包名已由 Owner 确认：`@idevance/ai-pm-contracts`、`@idevance/infra-contracts`（复数 `contracts`，领域前缀区分）。
 - 工作范围：
-  1. 建立 `packages/infra-contracts`：从 infra `contracts/`（error-codes/permissions/events）与各服务 OpenAPI 生成/同步类型、错误码、权限码；提供漂移检查脚本。
-  2. 建立 `packages/ai-pm-contracts`：先落稳定域（已确认的 `projects/products/teams` 等公开模型、错误基础类型、分页模型）；Goal Chat 模型仅在 V0.4 HTTP 契约接受后进入（或先放 `/experimental` 子路径并标注不稳定）。
-  3. 处理旧 `packages/contracts`：将现有引用逐步切换到新包（或临时再导出层）；不得保留两份互相竞争的同名 `@idevance/contracts` 生成源。
+  1. 建立 `packages/infra-contracts`（在 `ai-pm-frontend` workspace）：从 infra 仓库 `contracts/`（error-codes/permissions/events）与各服务 OpenAPI 同步/生成类型、错误码、权限码；提供漂移检查脚本；infra 保留契约真源，前端不再依赖旧 `@idevance/contracts@1.9.0`。
+  2. 建立 `packages/ai-pm-contracts`：先落稳定域（已确认的 `projects/products/teams` 等公开模型、错误基础类型、分页模型）；Goal Chat 模型仅在 V0.4 HTTP 契约接受/登记后进入（或先放 `/experimental` 子路径并标注不稳定）。
+  3. 处理旧 `packages/contracts`（`@idevance/contracts@1.8.1`）与 infra `@idevance/contracts@1.9.0`：Owner 已决定废弃 infra 1.9.0；将现有引用逐步切换到新包（或临时再导出层）；不得保留两份互相竞争的同名 `@idevance/contracts` 生成源；不发布新的 `@idevance/contracts` 版本。
   4. 建立契约测试基线：schema 校验样例、版本映射说明。
-- 不包含：不实现 HTTP SDK 逻辑；不改页面；不发布包；不修改后端仓库（后端契约源由单独后端任务产出）。
+- 不包含：不实现 HTTP SDK 逻辑；不改页面；不发布包（包括不实际执行 registry `npm deprecate`，该动作由发布流程在获得凭据/授权后执行）；不修改后端仓库；不将 infra 的 Java/Rust SDK 或 private `@idevance/cli` 纳入迁移。
 - 交付物：`ai-pm-contracts`、`infra-contracts` 两个可独立 `typecheck/build/test` 的包；生成/漂移检查脚本与文档；旧包去留决策落地记录。
 - 测试要求：包构建生成 `.d.ts` 且 `exports` 可解析；漂移检查在人为改动生成物时失败；消费样例（类型级）编译通过；禁止依赖检查通过（contracts 无 SDK/Vue 依赖）。
-- 验收标准：新契约包可独立构建测试；旧 `@idevance/contracts` 不再作为生成真源；无 provider 契约支撑的类型未冒充权威（有显式标记与缺口记录）。
-- 回滚策略：新包独立，无运行时引用时可 revert；旧包在迁移完成前保持兼容再导出，任何切换按提交粒度可回退。
+- 验收标准：新契约包可独立构建测试；旧 `@idevance/contracts`（前端 1.8.1 与 infra 1.9.0）不再作为生成真源/消费目标，替代指引清晰；无 provider 契约支撑的类型未冒充权威（有显式标记与缺口记录）。
+- 工作量：5–10 人日（不含后端补契约工时）。
 
 ## 5. Phase 3 — AI-PM Core SDK
 
@@ -105,21 +105,24 @@
 - 工作量：3–7 人日（取决于 V0.4 契约复杂度；迁移旧模型返工风险已通过门禁规避）。
 - 回滚策略：3B 独立子路径/版本发布；未稳定前可整体撤回 experimental 导出；3A 不受影响。
 
-## 6. Phase 4 — Infra SDK
+## 6. Phase 4 — Infra SDK（含 infra npm 包迁入）
 
-- 输入条件：Phase 1；infra owner 确认既有 `@idevance/*-services@1.9.0` 与前端无 scope `*-services@1.10.1` 的 canonical 名称、版本与发布归属；确认 `config-services`/`prue-services` 归属；`infra-contracts`（Phase 2）可用。可与 Phase 3 并行。
+- 输入条件：
+  - Phase 1；**Owner 已决定 Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**（`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0`、`@idevance/http@1.9.0`；`@idevance/contracts@1.9.0` 废弃；private `@idevance/cli` 不迁移）。
+  - infra 提供 npm 源码迁移清单与行为基线；确认无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的差异基线（以哪一版行为为准）；确认 `config-services`/`prue-services` 归属；`infra-contracts`（Phase 2）可用。可与 Phase 3 并行。
 - 工作范围：
-  1. 建立 `packages/infra-sdk`：`createInfraClient`、`AuthProvider` 适配、统一错误类型（保留服务 `code`/`request_id`）、服务命名空间 `iam`/`audit`/`notifications`。
-  2. 方案按 Owner 决策执行（推荐**薄聚合现有 SDK**，不复制实现）：内部包装 canonical 的 iam/audit/notification 客户端；若决定重写则需更新决策与估算。
-  3. `file` 仅 Node 服务端子路径导出，复用既有协议限制（service-jwt、Node 22+），明确浏览器 import 禁止策略。
+  1. 建立 `packages/infra-sdk`（在 `ai-pm-frontend` workspace）：将迁入的 iam/audit/notification/file 客户端源码整合为命名空间 `iam`/`audit`/`notifications`/`file`，提供 `createInfraClient`、`AuthProvider` 适配、统一错误类型（保留服务 `code`/`request_id`）；**保留既有客户端行为与安全边界，不重写业务逻辑**；不把旧 npm 包名作为运行期依赖。
+  2. 合并 `@idevance/http`：将 infra `@idevance/http@1.9.0` 与前端 `@idevance/http@1.8.1` 合并为单一内部包（差异核对后择一/兼容），供 `apps/web` 与 SDK transport 适配使用；V1 不作为公开 SDK 五包之一（是否公开发布另行确认）。
+  3. `file` 仅 Node 服务端子路径导出，保留既有协议限制（`aud=file-service` service-jwt、Node 22+），明确浏览器 import 禁止策略。
   4. 不暴露 `membership-bootstrap` 内部接口；不新增 Organization/Membership/Storage 假服务。
-  5. 前端 IAM/audit/notification 包装层试点切换至 `infra-sdk`（或先保持原依赖并行验证）。
-- 不包含：不重写 infra 服务或既有 SDK 业务逻辑；不迁移 `config/prue`（无源前除外，保持原状）；不改 infra 仓库（若需改 canonical 包由 infra 任务承担）；不发布包。
-- 交付物：`@idevance/infra-sdk` 包 + 命名空间导出 + `file` 子路径环境守卫 + 测试 + 文档；前端试点提交。
-- 测试要求：包单测/类型构建；浏览器构建产物静态检查不包含 `file` Node 专属模块；禁止依赖检查（无 AI-PM/Vue）；与现有 web 认证单飞刷新协同冒烟（401 刷新一次）。
-- 验收标准：外部 Node/浏览器消费者可独立导入 `iam/audit/notifications`；`file` 仅服务端可用且鉴权语义与现有 SDK 一致；包名/版本无冲突。
-- 工作量：5–8 人日（取决于聚合 vs 重写及 infra 配合）。
-- 回滚策略：新包与旧依赖并行，可逐域切回；不改现有无 scope 依赖版本直到试点通过。
+  5. 处理旧 npm 包收口：infra 停止发布 TS npm 包；旧包名是否发布 deprecated 兼容转发包按 Owner 决策（Q5-1）；若不发布，文档给出迁移指引；如发布，转发包只做 re-export 并标记 deprecated。
+  6. 前端 IAM/audit/notification 包装层试点切换至 `infra-sdk`（先并行验证再替换无 scope `*-services@1.10.1`）；`config/prue` 未确认前保持现状。
+- 不包含：不重写 infra 服务或既有客户端业务逻辑；不迁移 `config/prue`（无源前保持原状）；不改 infra 服务源码/数据库（只迁出 npm 包源码并调整 manifest/ownership）；不发布 npm（除非单独授权）；不迁移 Java/Rust SDK。
+- 交付物：`@idevance/infra-sdk` 包 + 命名空间导出 + `file` 子路径环境守卫 + 测试 + 文档；合并后的内部 `@idevance/http`；旧包 deprecated/迁移指引；前端试点提交。
+- 测试要求：包单测/类型构建；浏览器构建产物静态检查不包含 `file` Node 专属模块；禁止依赖检查（无 AI-PM/Vue）；与现有 web 认证单飞刷新协同冒烟（401 刷新一次）；对 1.10.1 vs 1.9.0 行为差异做回归测试/清单确认。
+- 验收标准：外部 Node/浏览器消费者可独立导入 `iam/audit/notifications`；`file` 仅服务端可用且鉴权语义与现有 SDK 一致；`infra-sdk` 不再依赖旧 `@idevance/*-services` 运行期包；`@idevance/http` 合并后 web 行为一致；旧包退出路径/迁移指引明确。
+- 工作量：6–10 人日（含源码迁入、行为差异核对与合并；不含 infra 服务侧改动）。
+- 回滚策略：迁移按客户端分批，旧前端无 scope 依赖与新包并行验证，可逐域切回；旧包停止发布前保留现有 lockfile 可构建；`@idevance/http` 合并先并行比较再切换。
 
 ## 7. Phase 5 — Vue SDK
 
@@ -173,8 +176,8 @@
 |---|---|---|
 | Goal Chat V0.4 HTTP 契约/协议增量未定（领域语义已 Owner-accepted candidate） | 3B 返工、错误契约固化 | Phase 3 拆分 3A/3B；3B 硬门禁（HTTP 契约复核接受/登记 + DEV-TASK-176 API 落地 + DEV-TASK-177 激活门）；先 `/experimental` |
 | AI-PM 无 provider 契约源 | contracts 手写漂移、SDK 错误 | Phase 2 先补契约源或只做可验证子域；契约/漂移测试；不将手写类型称权威 |
-| `@idevance/contracts` 同名冲突与版本漂移 | 发包失败/消费者装错包 | Phase 2 前由 Owner 定名；停用重复生成源；`ai-pm-contracts`/`infra-contracts` 分立 |
-| 前端无 scope 依赖 1.10.1 与 infra 1.9.0 差异 | infra-sdk 行为回退 | Phase 4 先核对 canonical/行为差异，薄聚合+并行验证，不直接改版本 |
+| `@idevance/contracts` 同名冲突与版本漂移（Owner 已决定废弃 1.9.0） | 发包失败/消费者装错包 | 停止向 `@idevance/contracts` 发布新版本；`ai-pm-contracts`/`infra-contracts` 分立；registry deprecated 标记由发布流程执行；前端旧 1.8.1 快照替换后删除 |
+| 前端无 scope 依赖 1.10.1 与 infra 1.9.0 差异（Owner 已决定迁入 `ai-pm-frontend`） | infra-sdk 行为回退或前端回归 | Phase 4 先 diff/行为基线确认，迁入源码保留行为，分批替换并并行验证；旧包名兼容策略由 Owner 确认 |
 | CI 暂停 | 回归难以及时发现 | Phase 1 决定启用或本地等价门禁；每阶段固定 exact SHA 跑全量脚本；CI 启用另立任务 |
 | 产品约束"使用记录冻结"缺失 | SDK 承诺超出后端能力 | 映射文档明确 `未实现`；在契约/文档中不承诺；由产品裁决后另立后端任务 |
 | Agent 定位与 human-only 冲突 | 对外承诺无法落地 | 列为待 Owner 决策；SDK 不绕过；先限定 Agent 可用域或设计新身份方案 |

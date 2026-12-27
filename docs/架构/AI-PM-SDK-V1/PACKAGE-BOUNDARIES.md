@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — Package 边界
 
-- 文档状态：**Proposed（待产品负责人接受）**
+- 文档状态：**Proposed（待产品负责人接受；含 Owner 2026-12-27 已确认的命名/废弃/Infra npm 包迁移方向）**
 - 日期：2026-12-27
 - 配套文档：`TARGET-ARCHITECTURE.md`、`SDK-API-DESIGN.md`、`BACKEND-CAPABILITY-MAPPING.md`
 
@@ -11,11 +11,11 @@
 | `@idevance/ai-pm-contracts` | 契约/类型库 | 私有 registry 或 npm（后续授权） | 任意 TS 环境 | 无运行期依赖（可 devDepend on typescript） | 任何 SDK、Vue、Pinia、axios、DOM、Node 专属模块 |
 | `@idevance/ai-pm-sdk` | 框架无关 SDK | 同上 | 浏览器 + Node ≥ 18（默认 `fetch`） | `@idevance/ai-pm-contracts`；可选注入外部 transport | Vue、Pinia、`@idevance/ai-pm-vue`、`apps/web`、DOM/localStorage；V1 不依赖 `infra-sdk` |
 | `@idevance/ai-pm-vue` | Vue 3 集成 SDK | 同上 | 浏览器 / Vue 3 应用 | `@idevance/ai-pm-sdk`、`@idevance/ai-pm-contracts`；`vue` 作为 peer | `@idevance/infra-sdk`（除非未来明确需要且经决策）、`apps/web`、页面组件/样式 |
-| `@idevance/infra-contracts` | 契约/类型库 | 同上（建议由 infra 管道拥有） | 任意 TS 环境 | 无运行期依赖 | Vue、AI-PM 任何包、SDK 实现 |
-| `@idevance/infra-sdk` | 框架无关 SDK | 同上 | 浏览器（iam/audit/notifications）；`file` 子路径仅 Node ≥ 22 服务端 | `@idevance/infra-contracts`；内部可复用/包装既有 `@idevance/*-services`（待决策） | AI-PM 任何包、Vue、Pinia、`apps/web` |
+| `@idevance/infra-contracts` | 契约/类型库 | 同上（由 `ai-pm-frontend` 仓库构建/发布；契约真源为 infra） | 任意 TS 环境 | 无运行期依赖 | Vue、AI-PM 任何包、SDK 实现 |
+| `@idevance/infra-sdk` | 框架无关 SDK | 同上 | 浏览器（iam/audit/notifications）；`file` 子路径仅 Node ≥ 22 服务端 | `@idevance/infra-contracts`；内部由迁入的 infra npm 包源码合并（不依赖旧 npm 包名） | AI-PM 任何包、Vue、Pinia、`apps/web` |
 | `apps/web` | 官方 Vue 3 应用（private） | 否 | 浏览器 | 上述全部目标包 + 过渡期内部包 `@idevance/http`、`@cognivance-sem/ops-client` | 跨仓库相对路径导入后端源码；从 `ai-pm-sdk` 反向导入 web 内容 |
 
-> 目标包名统一使用 `@idevance/` scope（TB-008）。现状 `@cognivance-sem/ops-client` 属于 vendored 过渡资产，不纳入本 V1 五包，另行治理。
+> 目标包名统一使用 `@idevance/` scope（TB-008）与领域前缀；契约包统一复数 `-contracts`。**Owner 已确认（2026-12-27）**：废弃 `@idevance/contracts@1.9.0`；Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`，由 `infra-contracts` / `infra-sdk`（及内部 `@idevance/http`）承接；infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI provider 契约真源。现状 `@cognivance-sem/ops-client` 属于 vendored 过渡资产，不纳入本 V1 五包，另行治理。
 
 ## 2. 各 Package 职责边界
 
@@ -81,7 +81,7 @@
 
 **拥有（Public）**
 
-- Infra 错误码/错误消息与权限码（来源：infra `contracts/error-codes.yaml`、`contracts/permissions.yaml` 与 `codegen`）。
+- Infra 错误码/错误消息与权限码（**生成源**为 infra `contracts/error-codes.yaml`、`contracts/permissions.yaml` 与 `codegen`；包目录/构建/发布在 `ai-pm-frontend` workspace，infra 不再发布 npm 包）。
 - IAM、Audit、Notification、File 等服务的公开请求/响应类型与枚举（由 infra 各服务 `openapi.yaml` 生成/同步）。
 - 统一响应信封类型 `{ code: "OK", message, data, request_id }`、分页 `{items,total,page,size}` 等约定类型（作为类型，不强制其他服务运行时使用）。
 
@@ -90,12 +90,14 @@
 - 不包含 AI-PM 域错误码/权限码（如 `PM_*`）——它们属于 AI-PM 契约域；当前前端 `packages/contracts` 混放两类，要在迁移中拆分，不做简单改名。
 - 不包含 SDK 客户端实现；不依赖 AI-PM 或 Vue。
 - 不虚造 Organization/Membership/Storage 服务接口：以 infra 真实服务为准（见 `BACKEND-CAPABILITY-MAPPING.md` §4）。
+- 不承接已废弃的 `@idevance/contracts@1.9.0` 旧包名；不把 infra `packages/contracts` 原快照直接搬到新包（由 provider 真源重新生成/拆分）。
 
 ### 2.5 `infra-sdk`
 
 **拥有（Public）**
 
 - `createInfraClient({ baseUrl, authProvider, transport?, fetch? })`，返回 `InfraClient`。
+- 源码由 infra 迁移的 `@idevance/iam-services`、`@idevance/audit-services`、`@idevance/notification-services`、`@idevance/file-services@1.9.0` 合并而来（保留既有行为/安全约束，不重写业务逻辑）。
 - 按服务域名组织的命名空间（TypeScript `exports` 子路径 + 主入口聚合）：
   - `iam`：`auth`（login/refresh/logout/setupStatus/register/changePassword/sessions）、`users`、`roles`、`permissions`、`orgUnits`、`tokens`、`apiKeys`（以现有 `@idevance/iam-services` 已实现能力为上限）。
   - `audit`：登录/操作日志查询、导出、保留策略与统计。
@@ -108,10 +110,10 @@
 
 - 不依赖 AI-PM 任何包；不包含 Team/Product/Project membership、Goal Chat、Task、Work Package 等 AI-PM 业务。
 - 不把 IAM `membership-bootstrap`（内部投影接口）包装成公共 membership API；不新增组织/成员服务。
-- 不重新实现业务规则；若采用聚合方案，内部委托既有 `@idevance/*-services`，不复制一份实现。
-- 不包含 AI-PM 专属审批/人工门。
+- 不重新实现业务规则；迁入源码后保留既有客户端行为，不复制/重写第二份实现。
+- 不包含 AI-PM 专属审批/人工门；不以旧 npm 包名作为运行期依赖（旧名是否发布兼容转发包见决策 Q5-1）。
 
-**现状差距**：`@idevance/iam-services` 等四包在 `infra/sdk` 为 `@idevance/*@1.9.0`，前端现用无 scope 的 `*-services@1.10.1`；`config-services`、`prue-services` 在 `infra/sdk` 中找不到源。Phase 4 必须先确认 canonical 名称/版本/所有权，再决定聚合或兼容别名。
+**现状差距与迁移基线**：`@idevance/iam-services` 等四包在 `infra/sdk` 为 `@idevance/*@1.9.0`，前端现用无 scope 的 `*-services@1.10.1`；`config-services`、`prue-services` 在 `infra/sdk` 中找不到源。Owner 已决定将 infra npm 包迁入 `ai-pm-frontend`；Phase 4 需先核对 1.10.1 与 1.9.0 行为差异、确定 canonical 行为，再迁移合并到 `infra-sdk`，并处理 `config/prue` 归属。
 
 ### 2.6 `apps/web`
 
@@ -132,10 +134,11 @@
 
 | 现有资产 | 处置方向 | 约束 |
 |---|---|---|
-| `packages/contracts` (`@idevance/contracts@1.8.1`) | Phase 2 拆分为 `infra-contracts`（infra 部分由 infra 1.9.x+ 真源重新生成）与 `ai-pm-contracts`（PM 错误码/权限/域类型重建真源）；过渡期可保留兼容再导出，最终 deprecated | 不得继续手改生成物；不得让前端快照冒充 provider 真源；与 infra 同名冲突必须解决 |
-| `packages/http` (`@idevance/http@1.8.1`) | Phase 1 原位保留；Phase 3 以 `transport` 适配器形式供 SDK 使用；Phase 7 评估是否成为公开包或并入 web 内部 | 不得让 `ai-pm-sdk`/`infra-sdk` 硬依赖 axios；不得要求外部消费者安装它 |
+| `packages/contracts` (`@idevance/contracts@1.8.1`) | 旧快照：Phase 2 拆分为 `infra-contracts` / `ai-pm-contracts` 后淘汰；infra 同名 `@idevance/contracts@1.9.0` 按 Owner 决定**废弃**（不再发布/消费，registry deprecated 标记由发布流程执行） | 不得继续手改生成物；不得让前端快照或 infra 旧快照冒充 provider 真源；不再向 `@idevance/contracts` 发布新版本 |
+| `packages/http` (`@idevance/http@1.8.1`) + infra `@idevance/http@1.9.0` | Owner 决定将 infra npm 包迁入 `ai-pm-frontend`：与前端 `packages/http` 合并为单一内部 `@idevance/http`；Phase 3 以 `transport` 适配器形式供 SDK 使用；是否公开见 Q6 | 不得让 `ai-pm-sdk`/`infra-sdk` 硬依赖 axios；不得要求外部消费者安装它；合并前先核对 1.8.1/1.9.0 行为差异 |
+| 前端无 scope `*-services@1.10.1` + infra `@idevance/*-services@1.9.0`（iam/audit/notification/file） | Phase 4：infra 源码迁入 `packages/infra-sdk` 并统一命名空间导出；旧包名停止作为主发布目标；确认行为基线后替换前端无 scope 依赖；是否发布 deprecated 兼容转发包见 Q5-1 | 不得未经核实直接改依赖版本；须保留 `file` 仅 Node 服务端/service-jwt 安全边界；`config/prue` 无源前不假装已迁移 |
+| `@idevance/cli@0.0.0`（infra，private） | 非公开发布 npm 包，不纳入本次迁移，源码留在 infra | 不发布 |
 | `packages/sem-ops-client` (`@cognivance-sem/ops-client@0.1.0`) | 不进入 V1 五包；保留 vendored 同步流程与协议 `IVP-SEM-OPS-001` | 不发布；scope/命名统一问题另行治理（TB-008） |
-| 无 scope `*-services@1.10.1` | Phase 4 由 `infra-sdk` 统一，确认与 infra `@idevance/*@1.9.0` 的演进关系后再替换 | 不得未经核实直接改依赖版本；`config/prue` 无源前不假装已迁移 |
 
 ## 4. 跨包领域边界规则
 

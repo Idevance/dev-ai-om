@@ -1,6 +1,6 @@
 # AI-PM SDK Architecture V1 — 规划文档索引
 
-- 状态：**Proposed（待产品负责人接受）**
+- 状态：**Proposed（待产品负责人接受；含 Owner 2026-12-27 已确认的命名/废弃/Infra npm 包迁移方向）**
 - 最终状态：`ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`
 - 规划日期：2026-12-27
 - 范围：`Idevance/ai-pm-frontend`、`Idevance/ai-pm`、`Idevance/infra`（仅调查与规划；**不迁移代码、不改 API/后端/前端实现**）
@@ -32,11 +32,13 @@
 - **Goal Chat 产品约束差异**：已关闭只读只有部分实现（多数写入口 `active` 守卫，409 `goal_chat_not_active`；`retain_output` 仅拒 `cancelled`）；"未产生 KB/PC/ProjC 或 Work Package/Task 使用记录才可写"**未实现/未接线**。
 - **Conversation 关系**：Goal Chat 不复用旧项目 Conversation（迁移 0076 注释），`GoalChatView` 无 `conversationId`；SDK 分设 `goalChats` 与 `projectConversations`，不按原示例提供 `conversations.get(goalChat.conversationId)`。
 - **Human Gate**：审批决定、交互回复、Goal Chat 入口均有后端 human 校验（静态源码证据）；SDK 只表达操作/状态/错误，不做安全边界。
-- **关键阻塞/待决**：AI-PM 契约源缺失；`@idevance/contracts` 前端 1.8.1 与 infra 1.9.0 同名冲突；无 scope SDK 1.10.1 vs infra `@idevance/*` 1.9.0 漂移；Goal Chat V0.4 HTTP 契约/协议增量仍未接受且 DEV-TASK-176/177 尚未落地；"使用记录触发冻结"未实现；AI Agent 定位与 human-only 入口冲突；CI 仍暂停（需 Owner 决策）。
+- **Owner 已确认（2026-12-27）**：契约包按领域前缀命名 `@idevance/ai-pm-contracts` / `@idevance/infra-contracts`（复数 `contracts`）；**废弃 `@idevance/contracts@1.9.0`**，不再向其发布新版本；**Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**——`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0` 并入 `packages/infra-sdk`，`@idevance/http`（infra 1.9.0 与前端 1.8.1 合并）成为 workspace 内部包，infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI 契约真源；private `@idevance/cli` 与 Java/Rust SDK 不在此次迁移。
+- **关键阻塞/待决**：AI-PM 契约源缺失；`@idevance/contracts@1.9.0` 废弃方向已定但 registry `npm deprecate` 标记尚未执行（属发布流程）；旧 `@idevance/contracts`/无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的行为基准及旧包名兼容转发策略待确认；`config-services`/`prue-services` 源码归属未明；Goal Chat V0.4 HTTP 契约/协议增量仍未接受且 DEV-TASK-176/177 尚未落地；"使用记录触发冻结"未实现；AI Agent 定位与 human-only 入口冲突；CI 仍暂停（需 Owner 决策）。
 
 ## 边界声明
 
 - 本目录仅为规划，**不构成 Phase 1 实施授权**；未创建任何 `apps/`/`packages/` 代码，未改动 `ai-pm-frontend`、`ai-pm`、`infra` 业务实现，未修改 `protocol/**`。
+- Owner 已确认的命名/废弃/迁移方向仅记录为架构决策，**未执行源码迁移、npm 发布或 registry deprecated 标记**；这些属于后续授权任务/发布流程。
 - 任何对外表述不得声称本架构已获产品负责人批准；待确认问题见 `ARCHITECTURE-DECISIONS.md` §2。
 
 **ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE**
