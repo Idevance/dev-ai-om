@@ -3,7 +3,7 @@
 - Date: 2026-12-27
 - Authority: Owner responses in the current HCI-01 OQ-01…OQ-06 review conversation.
 - Task: [DEV-TASK-172](../../docs/开发/任务/DEV-TASK-172-HCI-01-OQ裁决收敛与V0.3设计修订.md) · [Issue #62](https://github.com/Idevance/dev-ai-om/issues/62)
-- Status: **Owner decisions recorded; V0.3 design reconciliation pending.**
+- Status: **Owner decisions recorded; V0.3 candidate delivered (commit `236a6153`, blob `fb33b4fd`) — pending non-author independent review and Owner acceptance.**
 - This record supplements, and does not rewrite, the immutable DEV-TASK-171 Owner Decision Record Supplement or V0.2 acceptance record.
 
 ## 1. OQ decisions
