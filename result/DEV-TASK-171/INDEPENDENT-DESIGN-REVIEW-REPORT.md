@@ -2,8 +2,8 @@
 
 - Status: **PENDING — NOT PERFORMED**
 - Target: HCI-01 V0.2
-- Target commit: Pending
-- Target document Blob SHA: Pending
+- Target commit: 6945d180bee7dfa19286182e6f98e7b19f574a2d
+- Target document Blob SHA: 85dd7becf46440f11482454e47995519ea2001f7
 - Reviewer: **Not yet appointed**
 - Author: ChatGPT (GPT-6)
 - Independence: **Not established**
@@ -18,8 +18,8 @@ A non-author reviewer must complete this report using the scope and severity rul
 
 ## Review target
 
-- Candidate commit: Pending
-- Candidate Blob SHA: Pending
+- Candidate commit: 6945d180bee7dfa19286182e6f98e7b19f574a2d
+- Candidate Blob SHA: 85dd7becf46440f11482454e47995519ea2001f7
 
 ## Review outcome
 
