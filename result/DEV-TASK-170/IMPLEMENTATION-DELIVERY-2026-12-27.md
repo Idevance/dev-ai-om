@@ -157,3 +157,12 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 2. **`AGENTS.md`（9b9b34b）**：Owner 本人在 R1 期间直推该分支的提交（author leo.lu），非本任务变更，compare 范围将其计入而已。
 
 当前状态：`R1.1 REMEDIATED — PENDING RE-REVIEW`。
+
+## 附：真实登录链路贯通（2026-12-27 13:5x，Owner 指令「你来操作」）
+
+- **解锁方式**：admin 旧口令不可恢复（12-20 轮换值与聊天传入值均不匹配，DB updated_at/last_login_at 同微秒证明 12-26 后未改密）。按 infra `iam_reset_password` CLI 的语义手工等价执行（argon2id PHC m=19456 + UPDATE + 撤销全部 refresh row），新口令已交接 Owner（8524efdac8b1a2f85f8451e8，登录 curl 200）。
+- **浏览器实测全链路 PASS**（vite dev /gw 代理 → 10.1.1.20 alpha）：登录 200 → Overview 渲染 + AccountMenu 显示真实账号（admin/tenant_admin）→ Settings 拉取真实 profile（GET /v1/iam/users/me 200：email、status active、last sign-in、47 项权限 chips）→ Sign out → 受保护 UI 即时隐藏 → /login 显示 204 结构化通知（「服务器已撤销 refresh 凭证；已签发 access token 不保证立即失效」）。
+- **发现 infra 缺陷 A（CLI 在 PG 部署损坏）**：`services/iam-service/src/bin/reset-password.rs` 按 `(String,String)` 解码 `(id, tenant_id)`，而 tenant_id 列为 BIGINT → 直接解码失败，CLI 在 Postgres 部署完全不可用。未修改 infra，仅报告。
+- **发现 infra 缺陷 B（部署级，Vue/React 同时受影响）**：本部署 token-service 签发的登录 JWT **不含 `iat`**；网关 `middleware/mod.rs:117` `claims["iat"].as_i64().unwrap_or(0)` + `perm_epoch::is_revoked(epoch, iat)` → 只要该用户存在 perm_epoch 条目（任意权限变更盖章，15 分钟 TTL），**所有业务端点 401 "permissions changed, re-authenticate"**，刚重新登录也一样。实测：登录 200 → users/me 401 → 客户端 refresh 200 → 重放仍 401。清除该 Redis 标记后同一 token 立即 200。修复属 infra（token-service 补 iat 或网关改缺失语义），已报告不代改。
+- **前端小修 @ `162aa6d`**：按 WP-05.9（最多一次重放；第二次 401 即终态）——refresh 成功后重放仍 401 时端ownership 本会话（epoch 绑定）并抛 SessionEndedError，不再停留半认证态。+1 测试，全量 **163/163**，四门绿。已推送 feat/dev-task-170-auth。
+- **分支状态**：共享 checkout 已被并行会话切至 `feat/dev-task-175-button-system`（基于 7419a4a，不含 R1.1+）；本任务后续工作经 worktree 在 `feat/dev-task-170-auth` 上进行，现 HEAD `162aa6d`。合并时需与 175 的按钮迁移协调（auth 页面使用原生 button class，AGENTS.md 新规要求共享 Button——届时一并整改）。
