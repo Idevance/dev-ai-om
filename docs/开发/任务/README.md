@@ -415,3 +415,9 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-178 — React 前端第二批公共 UI 组件实施](DEV-TASK-178-React前端第二批公共UI组件实施.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Paused（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) 暂停令 2026-12-27；原 In Progress · Authorized（Input / Card / Badge / Tabs / StatusNotice））** — Phase A–G 已交付入 [PR #11](https://github.com/Idevance/frontend/pull/11)（OPEN，按 D31-3 保持原样：不合并、不关闭）；[Issue #68](https://github.com/Idevance/dev-ai-om/issues/68) | Project Control Session 验收随暂停令冻结；后续批组件路线冻结；恢复/处置归 Owner 决定 |
+
+## DEV-TASK-168 residual close-out — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **Proposed · Not Authorized** — 仅任务契约登记（设计输入 [残余收口设计 V0.1](../../设计/HCI-01-Goal-chat-多LLM成员协作-实现现状与残余收口设计-V0.1.md)，登记 G-01…G-11）；未授权任何代码 / 部署 / 真实 LLM 调用 | Owner 激活决定（OD-1…OD-5）+ 建 Governance Issue + 重新核验 ai-pm / ai-pm-frontend 基线 |
