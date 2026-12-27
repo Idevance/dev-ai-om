@@ -393,7 +393,7 @@ The client algorithm and the security authorization decision are separate:
 |---|---|---|
 | Local development/testing | Implement and test the single-tab memory-only state machine against mocks or isolated non-production IAM. | Synthetic accounts/data only; exercise G-04/G-05 failure cases; passing client tests does not prove production safety. |
 | Controlled internal evaluation | Narrow evaluation in isolated non-production infrastructure. | Synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and stop procedure; no production tenant/data or external users. This is not a production Pilot. |
-| Production Pilot | Not authorized by this candidate. | G-04 server-side fencing, G-05 refresh-authenticated/expired-access-safe Logout, and G-07 distinct refresh errors must be implemented and independently verified. B-02 and other applicable gates plus explicit Owner authorization are also required. |
+| Production Pilot | Not authorized by this candidate. | G-04 server-side fencing, G-05 refresh-authenticated/expired-access-safe Logout, and G-07 distinct refresh errors must be implemented and independently verified. B-02 and all other applicable security gates plus explicit Owner authorization are also required. |
 
 **G-04 — cross-device concurrent Refresh and Logout:** an in-flight Refresh may persist a successor refresh credential after Logout performs its refresh-row revocation. Without a backend generation/fencing check or equivalent atomic operation, the successor may survive.
 
