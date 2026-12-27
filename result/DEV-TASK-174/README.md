@@ -81,5 +81,6 @@ Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe
 ## Owner decisions and current frontend direction (2026-12-27)
 
 - [Owner Decision Addendum](OWNER-DECISION-ADDENDUM-2026-12-27.md): U-5 preserve/map data; U-6 no Alpha reference removal; Vue 3 is the primary frontend direction.
+- [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md): React frontend line paused; `ai-pm-frontend` is the sole primary development frontend.
 - [HCI-01 frontend direction amendment V0.1](../../docs/设计/HCI-01-Goal-chat-前端方向与实现就绪决策补遗-V0.1.md).
 - [Vue 3 UI interaction spec V2.1 candidate](UI-INTERACTION-SPEC-V2.1-CANDIDATE.md). Historical React UI V2.0 remains unchanged.
