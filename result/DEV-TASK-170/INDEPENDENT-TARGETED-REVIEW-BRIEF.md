@@ -4,7 +4,7 @@
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
-**Review target (sole candidate commit):** `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)`
+**Review target (sole candidate commit):** `90c4fec96478fa9bb07cfe1118ad8889ff54379c`
 **Date:** 2026-12-27
 **Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
 **Current executor status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW** (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
@@ -121,5 +121,5 @@ Reviewer constraints: read-only with respect to source and gates; do not merge; 
 ## 7. Handoff / status
 
 - Current state: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
-- Next action: independent targeted review of commit `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)` using this brief; verdict reported on Issue #60.
+- Next action: independent targeted review of commit `90c4fec96478fa9bb07cfe1118ad8889ff54379c` using this brief; verdict reported on Issue #60.
 - No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).

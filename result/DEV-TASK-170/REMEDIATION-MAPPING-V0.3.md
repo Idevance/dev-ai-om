@@ -3,7 +3,7 @@
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Review outcome being remediated:** REJECTED — REWORK AND RESUBMIT (independent targeted review of candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior design branch stays intact)
-**Candidate commit (sole target for next review):** `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)`
+**Candidate commit (sole target for next review):** `90c4fec96478fa9bb07cfe1118ad8889ff54379c`
 **Status of this remediation:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW** (executor does not accept the design, does not close gates, does not decide Owner items)
 **Date:** 2026-12-27
 
@@ -148,6 +148,6 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 - No production code, schema, database migration, deployment config, IAM, `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` repos modified.
 - No implementation branch/PR created; no Connected Authentication started; no merge/release/deploy.
 - No gate closed; no acceptance declared; no Owner decision made.
-- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use candidate `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)` as the sole review target.
+- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use candidate `90c4fec96478fa9bb07cfe1118ad8889ff54379c` as the sole review target.
 
 **Final status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
