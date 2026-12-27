@@ -109,11 +109,11 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 |---|---|---|---|---|---|---|
 | Backend pin `2f5057a6304d24be6f190429f03da6c644a07299`; S2/S3/S4/S5 pins | §2 | §1 | §6 | preamble | target/pins | YES |
 | JSON-only refresh; cookie/CORS/Origin/CSRF absent; runtime confirms | §2, §6 | §2, §3, §6 | R-01/R-14/R-29 | §0 item 2 | required checks | YES |
-| Refresh S1–S9 non-transactional; all failures 401; replay revokes all; no grace/idempotency/fencing | §4.1/§4.2 | §8 | R-02…R-08/R-30 | WP-04/05/06 | required checks | YES |
+| Refresh S1–S9 non-transactional; service-level IAM failures map to 401; pre-handler extraction/parse failures may return 422; replay revokes all; no grace/idempotency/fencing | §4.1/§4.2 | §8 | R-02…R-08/R-30 | WP-04/05/06 | required checks | YES |
 | Retry policy & uncertain → re-login; old token never reused after dispatch | §4.3 | §8 | D-04 | WP-05 | verdict scope | YES |
 | Baseline memory-only single-tab; no localStorage/sessionStorage sharing; cross-tab non-secret broadcast only | §3, §4.7 | — | D-02/D-03/D-11 | WP-05/11 | gates/checks | YES |
 | Web Locks boundary: secure context only, unavailable on current HTTP, cannot sync tokens | §4.6 | §6 R1 | R-10/D-07 | WP-05 | required checks | YES |
-| LogoutTransaction immediate hide/cleanup, one-shot temp, mutex, honest revoked/unconfirmed, 204-only claim | §5 | §2 API-03/§8 | R-26/D-05/D-06/D-20 | WP-06/07 | required checks | YES |
+| LogoutTransaction immediate hide/cleanup, one-shot temp, mutex, split refresh-credential/access-token result; 204 confirms refresh-row revocation only | §5 | §2 API-03/§8 | R-26/D-05/D-06/D-20 | WP-06/07 | required checks | YES |
 | Two independent strategies: JSON current vs Cookie future (not available); no generic refresh(refreshToken) | §6 | §3/§4 | D-01/D-19/R-29 | WP-02/03 | required checks | YES |
 | Forgot enumeration; reset token only via mail; SMTP unset/default localhost; Forgot not safe; Reset disabled/unlinked; API existence ≠ recovery | §7 | §9 | R-11/R-12/R-13/D-08/D-09 | WP-10 | required checks | YES |
 | `iam_users.username` unique per tenant (V1.0 error fixed); ai-pm `tid` 1:1 mirror; Product/Project tenant scoped; no tenant switch | §2 item 7, §9 | §5 | R-24/D-10 | WP-01/07 | required checks | YES |
