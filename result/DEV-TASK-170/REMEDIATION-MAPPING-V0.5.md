@@ -132,7 +132,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 |---|---|---|
 | B-01 Cookie Refresh / CSRF / Origin / CORS or Owner interim acceptance | **OPEN** (unchanged) | Register §2; V0.5 §6.2 |
 | B-02 TLS + security headers + exposure | **OPEN** (unchanged; runtime reinforces) | Register §2; Matrix §6/§7 |
-| B-03 Refresh concurrency/recovery protocol acceptance + backend gaps | **OPEN**; G-04/G-05/G-07 mandatory for single-tab memory-only pilot; G-01/G-02/G-03 block persistent/multi-tab | Register §2; V0.5 §4.5/§10 |
+| B-03 Refresh concurrency/recovery protocol acceptance + backend gaps | **OPEN**; G-04/G-05/G-07 mandatory for every Production Pilot regardless of tab mode; G-01/G-02/G-03 block persistent/multi-tab session modes | Register §2; V0.5 §4.5/§10 |
 | B-04 Forgot/Reset hardening | **OPEN** (expanded uniform mail/tests/public URL) | Register §2; V0.5 §7.2 |
 | B-05 React Shell + IAM adapter/SDK | **OPEN** | Register §2; Plan §0.5 |
 | B-06 Dependency registry integrity/license/provenance | **OPEN** (V-09 confirms risks) | Register §2, R-22 |
@@ -157,7 +157,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 | Finding | Correction | Evidence | Required regression proof | Status |
 |---|---|---|---|---|
 | R2-01 Logout | Separate refresh-row revocation from Access Token invalidation. 204 confirms refresh rows only; current JTI blacklist is best-effort; other devices' JWTs may remain valid until expiry; no logout `perm_epoch` stamp. | Design V0.5 §5.1–§5.5; Register R-20/R-26/R-30/D-20/OD-AUTH-02; Plan WP-06 | 204 returns `logout_response_204` with row operation `completed`, global state `unconfirmed`, current Access JWT invalidation `unconfirmed`, and other-device JWT validity `may_remain_valid_until_expiry`; test Redis failure, successor race, other-device JWT and lost response; no `perm_epoch` assumption. | Documentation addressed; implementation tests pending |
-| R2-02 B-03 | All six gates tracked. G-04/G-05/G-07 mandatory for single-tab memory-only; G-01/G-02/G-03 remain blockers for persistent/multi-tab. No silent closure. | Design V0.5 §10; Register §2; Mapping §8; Brief §7 | Reviewer confirms identical scope and all B-01…B-08 OPEN. | Documentation addressed; B-03 OPEN |
+| R2-02 B-03 | All six gates tracked. G-04/G-05/G-07 mandatory for every Production Pilot regardless of tab mode; G-01/G-02/G-03 remain blockers for persistent/multi-tab session modes. No silent closure. | Design V0.5 §10; Register §2; Mapping §8; Brief §7 | Reviewer confirms identical scope and all B-01…B-08 OPEN. | Documentation addressed; B-03 OPEN |
 | R2-03 Refresh errors | Service-level IAM errors map to 401; extraction/malformed/missing input may fail before handler including 422; content-type may be 415. | Design V0.5 §6.1; API Matrix API-02; Plan WP-02/WP-06 | Adapter preserves 401 vs 422/415. | Documentation addressed |
 
 
@@ -176,6 +176,6 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 - [x] Logout result reports only response and operation; global credential state remains unconfirmed.
 - [x] Concurrent Refresh successor possibility and Access JWT limitations explicit.
 - [x] G-04/G-05/G-07 remain mandatory for production Pilot; no frontend-only workaround is represented as backend security.
-- [x] Local testing, controlled internal evaluation and production Pilot separated.
+- [x] Local development/testing, controlled internal evaluation and Production Pilot separated using identical definitions.
 - [x] B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
 - [x] No implementation, merge, release or deployment authorized.
