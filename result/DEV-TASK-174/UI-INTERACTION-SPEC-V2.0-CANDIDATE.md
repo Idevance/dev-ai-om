@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat 1.0 Alpha — UI 交互规范 V2.0 候选（对齐 V0.4）
 
-- 日期：2026-12-27（修订轮 1：R5 统一时间线、AC-UI-206 废除「移除」暗示；**修订轮 2：B3 时间线分页/过滤/并发新增/游标稳定语义、`legacy_inactive` 仅迁移存量只读展示**；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；待项目控制会话复审与 Owner 设计验收；不构成实现授权**
+- 日期：2026-12-27（修订轮 1：R5 统一时间线、AC-UI-206 废除「移除」暗示；修订轮 2：B3 时间线分页/过滤/并发新增/游标稳定语义、`legacy_inactive` 仅迁移存量只读展示；**修订轮 3：B3 单 `sequence` 排序键与游标绑定 GoalChat/Discussion/kind 的契约同步**；修订记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）；待项目控制会话复审与 Owner 设计验收；不构成实现授权**
 - 取代目标：本候选获 Owner 接受后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
 - 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492…`）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)；本文不得引入 V0.4 之外的产品语义。
 - 前端方向：**React 唯一**（OQ-04）；Vue 仓库处置不在本文范围。
@@ -86,7 +86,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 
 ### 5.1 消息流（R5 修订：统一时间线；修订轮 2 B3：分页/过滤/并发新增/刷新语义）
 
-- 当前 Discussion 主时间线 = **统一时间线**：自有消息与显式引用条目按服务端统一序号（`sequence`，单一递增序列，数据库级跨类型唯一）单一序列呈现（API 契约 §3.1 `timeline`）；可见性由服务端保证，前端不得隐藏/过滤模拟隔离。
+- 当前 Discussion 主时间线 = **统一时间线**：自有消息与显式引用条目按服务端统一序号（`sequence ASC`，单一递增序列，数据库级跨类型唯一且严格追加、不可修改/删除；排序键仅 `sequence`，不保留 `(sequence,id)` 双排序语义）单一序列呈现（API 契约 §3.1 `timeline`）；可见性由服务端保证，前端不得隐藏/过滤模拟隔离。
 - 自有消息作者区分为 User / Team（AI 统一团队回复，可带参与角色元数据）/ System；每条团队回复对应一次 Execution（唯一最终回复）。
 - **分页**：首屏请求无 `cursor`；「加载更多」/触顶加载使用服务端返回的 `next_cursor` 原样回传（不透明串，前端不得解析、拼接或构造）。`next_cursor=null` 即到底，不再请求。不得整流拉取后前端过滤；不得在前端按 `sequence` 排序或去重（顺序与身份由服务端 `entries` 权威给出；条目身份用 `entry_kind + sequence`）。
 - **kind 过滤**（如「全部 / 仅消息 / 仅引用」）：切换过滤 = 以新过滤参数从首屏（无游标）重新加载；同一过滤下加载更多沿用该过滤对应的 `next_cursor`。过滤只缩小同一有序流，不改变已返回条目的顺序；服务端对「游标与过滤不匹配」返回 400 `invalid_cursor`，前端应提示并回到首屏重新加载，不得静默重试旧游标。
@@ -219,5 +219,5 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 | AC-UI-218 | Execution 等待语义 | 同 Discussion 在途期间禁用发送；轮询完成事实；刷新后中性未知 |
 | AC-UI-219 | 终态保护 | Completed/Cancelled 后拒绝新写入；继续探索新建 Goal-chat |
 | AC-UI-220 | OwnerScope 拒绝 | 无权/跨 tenant 拒绝且不泄露存在性 |
-| AC-UI-221 | 时间线分页/过滤/刷新稳定（B3） | 「加载更多」原样使用 `next_cursor`；切换 kind 过滤从首屏重载且游标不跨过滤复用（`invalid_cursor` 时回退首屏）；分页期间并发新增只出现在后续页或刷新后，已加载页不重排不重复；同一游标重复请求幂等合并；前端不做本地排序或自造序号 |
+| AC-UI-221 | 时间线分页/过滤/刷新稳定（B3 修订轮 3） | 「加载更多」原样使用 `next_cursor`（游标绑定 GoalChat/Discussion/生效 kind，客户端不解析构造）；切换 kind 过滤从首屏重载且游标不跨过滤/跨 Discussion 复用（`invalid_cursor` 时回退首屏）；分页期间并发新增只出现在后续页或刷新后，已加载页不重排不重复；同一游标重复请求幂等合并（按 `entry_kind+sequence`）；前端不做本地排序或自造序号，排序与身份完全以服务端 `sequence ASC` 为准 |
 | AC-UI-222 | legacy_inactive 只读展示（B2） | 迁移存量 `legacy_inactive` 的 Subject/Discussion 可只读浏览与历史引用实时渲染，标注历史保留；无写入、无指针选择、无废除入口；不呈现为 abolished（无 abolished_at 语义）；不出现于新写路径 |
