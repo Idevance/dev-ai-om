@@ -10,7 +10,7 @@
 - 前序独立复审：DEV-TASK-171 **PASS**（0 BLOCKER / 0 MAJOR / 2 MINOR / 4 NIT），[报告](../../result/DEV-TASK-171/INDEPENDENT-DESIGN-REVIEW-REPORT.md)
 - 追溯矩阵：[OQ-01…OQ-11 → 原始 ODC-01…ODC-12](../../result/DEV-TASK-173/OQ-TO-ODC-TRACEABILITY-MATRIX.md)
 
-> **版本与权威性声明**：V0.3 是独立新候选，不覆盖、不改写 V0.1 或 V0.2。V0.3 只落实 [DEV-TASK-172 Owner Decision Record](../../result/DEV-TASK-172/OWNER-DECISION-RECORD.md) 明确记录的六项裁决（OQ-01…OQ-06）与前序复审 MINOR-2 强制整改，并显式保留尚未回答的问题。文中设计候选、建议、假设均不等同于 Owner 决策。本文不授权修改任何实现仓库、代码、数据库、Migration、API 实现、协议、Prompt、Worker、Provider、配置或 Runtime，不授权实现任务、合并、发布或部署，也不授权删除 Vue 仓库或任何前端代码变更。
+> **版本与权威性声明**：V0.4 是基于已接受 V0.3 形成的独立新候选，不覆盖、不改写 V0.1、V0.2 或 V0.3。V0.4 继承 V0.3 已落实的 OQ-01…OQ-06，并落实 [DEV-TASK-173 Owner Decision Record](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md) 对 OQ-07…OQ-11 的五项裁决；修复 DEV-TASK-172 MINOR-1，并处理 NIT-1/NIT-2。本文不授权任何实现、迁移、代码、API、协议或部署工作。文中设计候选、建议、假设均不等同于 Owner 决策。本文不授权修改任何实现仓库、代码、数据库、Migration、API 实现、协议、Prompt、Worker、Provider、配置或 Runtime，不授权实现任务、合并、发布或部署，也不授权删除 Vue 仓库或任何前端代码变更。
 
 ## 0. 阅读指引与证据纪律
 
@@ -31,7 +31,7 @@ V0.3 已落实 OQ-01…OQ-06。V0.4 在此基础上落实 Owner 对 OQ-07…OQ-1
 
 | 标签 | 含义 |
 |---|---|
-| 【Owner 已确认】 | Owner Decision Record（DEV-TASK-172）或前序决策记录明确记载的裁决；按原意落实 |
+| 【Owner 已确认】 | Owner Decision Record（DEV-TASK-172/173）或前序决策记录明确记载的裁决；按原意落实 |
 | 【Owner 已表达·边界未定】 | Owner 已表达方向或结果，但细节没有被明确回答；不得扩大解释 |
 | 【设计候选】 | 为使领域描述可读而提出的模型表达；不自动成为产品决策 |
 | 【设计假设】 | 当前用于说明概念的假设；需要 Owner 确认后方可成为约束 |
@@ -249,7 +249,7 @@ Subject 派生关系只表达"此探索方向源自哪个 Subject/方向"的来�
 
 ### 5.4 Subject 分支选择与恢复
 
-【Owner 已确认，OQ-06；细节建模中未决项以【待 Owner 决定】标注】
+【Owner 已确认，OQ-06/OQ-07…OQ-10；本节相关分支规则已全部裁决】
 
 #### 5.4.1 概念
 
@@ -268,7 +268,7 @@ Subject 派生关系只表达"此探索方向源自哪个 Subject/方向"的来�
 6. **不新增 Subject 生命周期状态来表示分支选择**（不引入 selected/current/active_branch 等状态值）；分支选择与 Subject 生命周期是两个独立维度（§7.7）。
 7. 分支选择与显式废除是两个不同操作：只有用户明确执行废除操作并满足 §7.4 守卫，Subject 才进入既有 abolished 不可逆终态；未选≠abolished，恢复≠abolished→active。
 8. 分支选择、取消选择与恢复仅由用户执行；AI 可以比较分支、说明利弊、给出建议，但**不得自行选择、取消、恢复或废除任何分支**。
-9. 不推导自动级联规则：分支选择不自动级联到后代、祖先、无关 Subject 或其他分支层级；也不存在自动废除或自动恢复。跨层级细节未决项见 OQ-10。
+9. 不推导自动级联规则：当前方向或最终结论的选择、改选、清空均只作用于该 Subject 的直接子分支指针，不级联到后代、祖先、无关 Subject 或其他层级；也不存在自动废除或自动恢复（OQ-10）。
 10. 分支选择不改变消息归属：各分支的消息继续归属各自的 SubjectDiscussion；选择切换不产生任何 Message 迁移。
 11. 分支选择不改变 Output 所有权：Output 的权威 owner 始终是 GoalChat（§6.2，MINOR-2 整改）。
 
@@ -460,7 +460,7 @@ Goal-chat Workspace
 【Owner 已确认，OQ-02/OQ-03/OQ-06；呈现细节属 UI 规范修订范围】
 
 - 分支选择、取消选择与恢复是用户在 Subjects 区域或父 Subject 详情内执行的操作；AI 不得触发这些操作（§5.4.2 规则 8）。
-- 分支选择动作与 §8.3 的 Discussion 导航切换是两个独立的用户动作：选择某分支为当前方向本身不隐式切换当前消息流；用户显式打开该分支的讨论时，按 §8.3/§9.1 语义切换。两者是否合并为一次交互由 UI 规范修订（V1.1）决定，本版不预设。
+- 设置当前方向或最终结论与 §8.3 的 Discussion 导航切换是不同操作：设置方向/结论本身不隐式切换当前消息流；用户显式打开某分支讨论时，按 §8.3/§9.1 切换。恢复只重新打开原分支，不构成方向或结论选择。
 - 未选分支在 Subjects 区域保持可见（其 Subject 仍为 active 且历史完整保留，§5.4.2 规则 3）；不得将未选分支呈现为已废除、已归档或已删除。
 - 外部引用内容（GoalDiscussion 或来源 SubjectDiscussion 的消息）呈现时必须携带来源标识，与当前 Discussion 自有消息在视觉与语义上区分（§4.3/§4.4.3）。
 - AI 命名建议仅以建议形态呈现：不预填正式名称输入框为已确认状态，不自动提交；正式名称变更必须经用户确认动作（§9.7）。
@@ -537,27 +537,31 @@ sequenceDiagram
     end
 ~~~
 
-### 9.4 分支选择与取消选择
+### 9.4 当前方向与最终结论的独立选择
 
 ~~~mermaid
 sequenceDiagram
     actor User
     participant UI as Workspace
     participant API as Domain API
-    User->>UI: 在父 Subject P 下选择子分支 B 为当前方向
-    UI->>API: 提交分支选择（P, B，用户身份）
-    API->>API: 校验 B 是 P 的子分支且属于当前 GoalChat
-    API->>API: 记录/更新 P 的当前方向指针（§5.4.3）
+    User->>UI: 在父 Subject P 下将子分支 B 设为当前方向
+    UI->>API: 提交当前方向选择（P, B，用户身份）
+    API->>API: 校验 B 是 P 的直接子分支且属于当前 GoalChat
+    API->>API: 仅更新 P 的 current_direction 指针（§5.4.3）
     Note over API: 不改变任何 Subject/SubjectDiscussion 生命周期状态
     API->>API: 兄弟分支的 Subject、Discussion、历史与 Output 原样保留
     API-->>UI: 选择成功
     UI->>UI: 更新分支导航的当前方向标识
-    User->>UI: （可选）取消选择
-    UI->>API: 清空 P 的当前方向（用户身份）
-    API-->>UI: 各分支保持原状；均可再次被选择
+    User->>UI: （独立操作）将子分支 C 设为最终结论
+    UI->>API: 提交最终结论选择（P, C，用户身份）
+    API->>API: 仅更新 P 的 final_conclusion 指针
+    Note over API: 不隐式修改 current_direction
+    User->>UI: （可选）分别清空当前方向或最终结论
+    UI->>API: 提交对应指针清空（用户身份）
+    API-->>UI: 只清空指定维度；另一维度保持不变
 ~~~
 
-选择与取消不触发任何生命周期转换（§7.7）；AI 身份不得提交此请求（§5.4.2 规则 8）。
+当前方向与最终结论的选择、改选、清空均不触发生命周期转换；每次操作只更新指定指针。AI 身份不得提交此请求（§5.4.2/§5.4.3）。
 
 ### 9.5 分支恢复
 
@@ -574,12 +578,9 @@ sequenceDiagram
     User->>UI: 在 B 中发送新消息
     UI->>API: 写入 B 的原 SubjectDiscussion
     API-->>UI: 新消息归属原 Discussion；历史连续
-    opt 用户同时将 B 设为当前方向
-        UI->>API: 按 §9.4 提交分支选择（P, B）
-    end
 ~~~
 
-恢复不需要状态复原操作：未选分支从未离开 active（§7.7）；"恢复"即重新启用原有 Subject 与原 Discussion。
+恢复不需要状态复原操作：未选分支从未离开 active（§7.7）；恢复只重新打开原有 Subject 与原 Discussion，不改变父级或该分支内部的当前方向/最终结论。
 
 ### 9.6 GoalDiscussion 消息显式引用
 
@@ -707,7 +708,8 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 | AC-05 | 消息写入 | 用户在 B 发送消息，只写入 B 的 SubjectDiscussion。 |
 | AC-06 | 异步回复 | 在 A 发起 Execution 后切换到 B；A 的回复仍写回 A。 |
 | AC-07 | Goal 历史不自动继承 | 新建 Subject 后读取其上下文：不含 GoalDiscussion 历史消息（无自动继承）；用户显式引用 GoalDiscussion 消息后，引用条目保留来源标识、原消息归属不变、正文不复制；自有消息与外部引用在 UI 与模型上下文中可区分。 |
-| AC-08 | 最终方向选择 | AI 可比较/推荐；最终 Subject 由用户选择。 |
+| AC-08 | 最终结论的明确选择 | 最终结论必须由用户明确选择并持久化；AI 可比较/推荐，但不得写入或推断最终结论。 |
+| AC-09 | 最终结论改选与未定 | 用户可改选其他仍存在的直接子分支，也可暂不选择；同一 Subject 同时最多一个最终结论；旧分支不被废除。 |
 | AC-09 | 选择最终方向 | 用户选择一个最终方向后，其他 Subject 不被自动废除、关闭、合并或淘汰。 |
 | AC-10 | 废除权限 | AI、Worker、自动化流程不能自行废除 Subject。 |
 | AC-11 | 废除二次确认 | 确认前展示不可逆、历史保留和在途 Execution 限制；无二次确认不得废除。 |
@@ -719,13 +721,19 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 | AC-17 | 上下文隔离 | GoalDiscussion 与 SubjectDiscussion 的消息时间线、输入目标和上下文身份清晰区分。 |
 | AC-18 | Root Subject 退役 | 目标模型无 Root Subject、无兼容实体、无映射层、无双模型。 |
 | AC-19 | 分支选择 | 用户在父 Subject P 下选择子分支 B 为当前方向：B 与兄弟分支的 Subject/SubjectDiscussion 状态均不变；兄弟分支历史完整；不新增生命周期状态值。 |
-| AC-20 | 取消选择 | 用户取消当前方向后，各分支 Subject/Discussion 保持原状；任一分支可被再次选择。 |
-| AC-21 | 分支恢复 | 用户恢复未选分支 B：沿用原 Subject 与原 SubjectDiscussion，历史完整连续；不创建新 Subject、不新建 Discussion、不复制历史；新消息写入原 Discussion。 |
-| AC-22 | 分支操作权限 | AI、Worker、自动化流程不能自行执行分支选择、取消选择或恢复；AI 建议不产生选择状态变化。 |
+| AC-20 | 清空当前方向 | 用户清空当前方向后，各分支 Subject/Discussion 保持原状；最终结论不变，任一分支可再次被选择。 |
+| AC-21 | 分支恢复不隐式选择 | 用户恢复未选分支 B：沿用原 Subject 与原 SubjectDiscussion，历史完整连续；不创建新 Subject、不新建 Discussion、不复制历史；新消息写入原 Discussion；当前方向与最终结论指针均保持原值。 |
+| AC-22 | 分支操作权限 | AI、Worker、自动化流程不能自行设置/改选/清空当前方向或最终结论，也不能自行恢复/废除分支；AI 建议不产生持久化状态变化。 |
 | AC-23 | 正式命名确认 | AI 命名建议未经用户确认不成为正式名称；用户确认采纳后生效；用户直接输入的名称即生效来源；AI 不能在无确认的情况下修改既有正式名称。 |
 | AC-24 | GoalDiscussion 无 member_team | Goal 层讨论上下文不含 member_team 维度；团队成员关系解析来自具体 Subject 或执行工作对象；不存在 GoalDiscussion 层级的团队权限继承。 |
 | AC-25 | Output 所有权不变量 | **Setup：** 父 Subject P 下至少有两个 active 子分支 S 与 T；S 当前方向已选中；S 拥有历史 Output（owner=GoalChat，provenance=Subject S）；无 queued/running Execution。依次清空当前方向、恢复 S、将当前方向切换至 T、将最终结论设为 S 后再废除 S。每一步之后 Output owner 仍为 GoalChat、provenance 不变、无复制或转移；废除 S 后指向 S 的当前方向/最终结论指针均清除，且不自动改选。 |
 | AC-26 | 前端方向声明 | 设计口径中 React 是唯一后续前端方向；不存在 Vue 冻结维护、双端兼容或双端迁移策略条目；本声明不触发任何仓库删除或代码变更。 |
+| AC-27 | 当前方向与最终结论独立 | 对同一父 Subject 分别设置当前方向 B、最终结论 C；切换或清空任一项后，另一项保持不变；两项均可为空。 |
+| AC-28 | 多层分支指针隔离 | 对 P→B→C 的嵌套分支，P 的当前方向/最终结论与 B 的当前方向/最终结论可同时存在；切换 P 的指针不改变 B 的指针。 |
+| AC-29 | 恢复保留内部指针 | 恢复 B 时，B 内部原有当前方向与最终结论保持不变；恢复不隐式设置 P 的当前方向或最终结论。 |
+| AC-30 | 废除清理指针 | 废除被 P 当前方向或最终结论指向的 B 后，仅清除指向 B 的对应指针；若两者均指向 B 则均清除；不自动选择替代分支。 |
+| AC-31 | 不自动级联 | 对多层嵌套分支废除或选择，不自动改写祖先、后代、兄弟或无关 Subject 的指针；仅按直接父子关系清除指向被废除目标的指针。 |
+| AC-32 | 放弃 fork_anchor | 创建派生 Subject 时只记录来源 Subject 关系，不要求来源消息锚点；需要引用消息时必须走显式上下文引用机制。 |
 
 ## 13. 原始 ODC 处置状态（经 OQ-01…OQ-06 裁决后的终态）
 
