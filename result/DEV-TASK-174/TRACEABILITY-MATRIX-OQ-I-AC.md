@@ -1,21 +1,21 @@
 # DEV-TASK-174 — OQ / I / AC 完整追溯矩阵
 
-- 日期：2026-12-27
-- 状态：**DRAFT — DEV-TASK-174 交付候选**
+- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审同步——PM 元素登记扩充 PM-13/PM-14/PM-10-B、API-1 改为统一时间线读面、新增 §6 修订轮新增断言登记；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）**
 - 语义来源：HCI-01 V0.4 accepted candidate（I-01…I-28、AC-01…AC-32、§14 OQ 归档）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（OQ-07…OQ-11 + 跨域要求 + MINOR-2 澄清）
 - 设计元素代号：
-  - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针；PM-4 message XOR 归属；PM-5 context_reference；PM-6 execution 源绑定；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id）；PM-10 直接子级 FK+active 目标触发器；PM-11 废除事务；PM-12 migration 重建）
-  - **API-x** = [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 路由族（API-1 Discussion/消息读；API-2 消息追加；API-3 显式引用创建；API-4 Subject 创建/派生；API-5 当前方向/最终结论指针；API-6 废除；API-7 正式命名；API-8 Execution 族（既有兼容）；API-9 Output 族；API-10 Goal 族；API-11 错误信封与幂等）
-  - **UI-§x** = [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) 章节
-  - **RC-§x** = [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) 节
+  - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列；PM-4 message XOR 归属；PM-5 context_reference（统一序列空间，R5）；PM-6 execution 源绑定；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 migration 重建（R2/R6 修订：root 迁出 + inactive fail-closed）；**PM-13 1:1 恰好一个互指 FK（R1）**；**PM-14 全局锁序与并发交错矩阵（R3）**）
+  - **API-x** = [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 路由族（API-1 Discussion 读面：**统一时间线 timeline（R5）**+引用投影；API-2 消息追加；API-3 显式引用创建；API-4 Subject 创建/派生（client_request_id 幂等，R7-5）；API-5 当前方向/最终结论指针；API-6 废除；API-7 正式命名（服务端确认事实，R7-2）；API-8 Execution 族（既有兼容）；API-9 Output 族；API-10 Goal 族；API-11 错误信封与幂等）
+  - **UI-§x** = [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) 章节（§5 为统一时间线呈现，R5）
+  - **RC-§x** = [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) 节（§B §4/§5/§7 为 R5 统一序列语义）
   - 后续测试代号：**BT-xx**（ai-pm 集成/领域测试，Backend Task 交付）、**CT-xx**（API 契约测试）、**FT-xx**（frontend vitest 交互测试）；具体测试标识符由实现 Task 定义，本矩阵锁定「必须覆盖的断言」。
 
 ## 1. OQ-01…OQ-11 → 设计元素
 
 | OQ | 裁决要点 | 物理模型 | API | UI | 规范候选 | 后续测试断言（BT/CT/FT） |
 |---|---|---|---|---|---|---|
-| OQ-01 | 一等 Discussion；GoalChat↔GoalDiscussion 1:1；Subject↔SubjectDiscussion 1:1；Message 恰属一个 Discussion；不复用 Root Subject | PM-1/PM-2（UNIQUE 1:1 约束）；PM-4（XOR CHECK） | API-1/2 | UI-§2/§4 | RC-§A/§B | BT：建 GoalChat 必产生唯一 GoalDiscussion、建 Subject 必产生唯一 SubjectDiscussion、双 Discussion 写入互斥；CT：路由存在性与 404 口径；FT：初始态无 Root 概念（AC-UI-201） |
-| OQ-02 | 新 Subject 零继承；显式引用保留所有权；区分自有/引用 | PM-5（引用表，无正文复制）；PM-4 | API-3；API-4（创建无引用副作用） | UI-§5.2/§6 | RC-§B§4/RC-§F3 | BT：新 SubjectDiscussion 消息数为 0、无自动引用行；引用后源消息 discussion 归属不变；CT：引用创建/校验/错误码；FT：来源标识呈现（AC-UI-206/203） |
+| OQ-01 | 一等 Discussion；GoalChat↔GoalDiscussion 1:1；Subject↔SubjectDiscussion 1:1；Message 恰属一个 Discussion；不复用 Root Subject | PM-1/PM-2 + **PM-13（双向互指 FK「恰好一个」，R1）**；PM-4（XOR CHECK） | API-1/2 | UI-§2/§4 | RC-§A/§B | BT：建 GoalChat 必产生唯一 GoalDiscussion、建 Subject 必产生唯一 SubjectDiscussion、双 Discussion 写入互斥（BT-GC-02/03、BT-SJ-03，R1）；CT：路由存在性与 404 口径；FT：初始态无 Root 概念（AC-UI-201） |
+| OQ-02 | 新 Subject 零继承；显式引用保留所有权；区分自有/引用 | PM-5（引用表，无正文复制，统一序列占号 R5）；PM-4 | API-3；API-4（创建无引用副作用） | UI-§5.2/§6 | RC-§B§4/RC-§F3 | BT：新 SubjectDiscussion 消息数为 0、无自动引用行；引用后源消息 discussion 归属不变；引用实时读取全量正文（无快照列）；CT：引用创建/校验/错误码 + timeline 双类条目同序列（R5）；FT：来源标识与状态徽标呈现（AC-UI-206 修订版/203） |
 | OQ-03 | Name 用户控制；AI 建议须确认；直接输入即确认 | PM-3（name 列 + 确认来源字段） | API-7（用户确认事实；AI/Worker 拒绝） | UI-§9 | RC-§F/RC-§A | BT：AI 身份提交改名 403、无确认事实 4xx；FT：建议不预填不自动提交（AC-UI-215） |
 | OQ-04 | Vue 放弃；React 唯一方向 | N/A（无后端影响） | N/A | UI-§1/§14 | RC-§F | N/A 设计断言；实现 Task 落位 frontend 仓库（见任务拆分） |
 | OQ-05 | GoalDiscussion 不设 member_team；无层级团队权限继承 | PM-1（无 member 列）；与 GoalChat 级 collaboration_mode（DEV-TASK-168）明确分层 | API-1（GoalDiscussion 读面无 member 字段） | UI-§2.2 | RC-§A | BT：goal_discussion schema 无 member 列；member_team 行为仍为 GoalChat 级（回归既有测试）；CT：GoalDiscussion DTO 无 member_team 字段 |
@@ -106,3 +106,18 @@
 
 - OQ 11/11、I 28/28、AC 32/32 全覆盖；每行给出≥1 个物理/API/UI/规范落点与测试断言；无隐藏 N/A。
 - 本矩阵为设计期锁定「断言」，不预写测试代码；测试标识符（BT/CT/FT-xx）由后续实现 Task 命名并回填映射。
+
+## 6. 修订轮 1 新增断言登记（R1–R6 闭环测试落点；物理模型 PM-13/PM-14/§4 已定义用例细节）
+
+| 修订项 | 新增断言（落点） | 承接 |
+|---|---|---|
+| R1 恰好一个 | BT-GC-02 聚合互指成立+拆对提交失败；BT-GC-03 并发 8 事务聚合创建全成功且互指完整；BT-SJ-03 同 Subject 重复 SD 被拒；BT-MIG-04 迁移后 NOT NULL/FK 生效 | PM-13 |
+| R2 Root 迁出 | BT-MIG-01 迁移确定性；BT-MIG-05 root 归档完整性（计数+字段抽样+legacy 行=预检数）；迁移后 schema 断言：subject 无双 NULL 行、无 `uq_subject_single_root`、无 fork/current_subject 列（并入 AC-18 的 BT-DB-01） | PM-12 §4 |
+| R3 锁序 | BT-CONC-01…10 交错矩阵全绿（≥50 次重复/例，真实并发连接）；死锁=设计缺陷返工 | PM-14 |
+| R4 指针约束覆盖转换 | BT-ABS-08 翻状态不清指针→数据库异常回滚；BT-ABS-09 同事务先清后翻→通过；BT-PTR-08 并发指针 vs 废除无失效指针（=BT-CONC-01） | PM-10-B/PM-11 |
+| R5 统一时间线 | CT：timeline 双类条目同序列返回、统一游标 keyset、并发追加稳定（BT-CONC-09 序号互斥）；引用 target_sequence 唯一索引生效；FT：统一时间线呈现、引用条目带来源标识与状态徽标（AC-UI-205/206 修订版） | PM-5/API-1/UI §5 |
+| R6 inactive fail-closed | BT-MIG-02 inactive 种子→G-2 中止且全库回滚；BT-MIG-03 非终态 execution 种子→G-1 中止；分诊路径为 Owner 显式操作（无自动测试路径——设计断言：迁移永不伪造 abolished） | PM-12 §4.1/§4.5 |
+| R7 命名信任 | CT：命名请求携带 `name_confirmed_by_user` 字段被忽略（不参与判定）；active-human 才可命名；服务端写入 `official_name_confirmed_by/at`；BT-NAME-01 原断言保留（AI 403、无服务端确认不生效） | API-7/PM-12 |
+| R8 文档审计 | 非测试项；落点=冲突矩阵 §5 附录 + 后续文档修订任务清单（5.2） | V04-CONFLICT-MATRIX §5 |
+
+- U-1…U-6 逐项性质分类见 [V04-CONFLICT-MATRIX.md §3](V04-CONFLICT-MATRIX.md)（修订轮 1 更新版）；分类不改变本表断言落点。
