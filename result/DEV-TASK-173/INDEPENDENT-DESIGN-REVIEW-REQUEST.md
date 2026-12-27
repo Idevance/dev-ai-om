@@ -1,5 +1,7 @@
 # DEV-TASK-173 — Independent Design Review Request
 
+> **SUPERSEDED — 2026-12-27:** The Owner waived independent review as a prerequisite and authorized ChatGPT direct design review. This document is retained for historical audit only; its PENDING status and separate-review requirement are not active gates. The current V0.4 candidate is tracked by PR #65. This supersession does not constitute Owner Design Acceptance or implementation authorization.
+
 - Review target: HCI-01 Goal-chat / Discussion domain model and interaction coordination design V0.4
 - Candidate file: `docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.4.md`
 - Source baseline: accepted V0.3 commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`
@@ -9,7 +11,7 @@
 - Reviewer: Must be a separate execution session that did not author or revise V0.4.
 - Candidate commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
 - Candidate document blob SHA: `b51f0b18613e5389b76364e426d21333bb1a98dc`
-- Review status: **PENDING — DO NOT PRE-FILL A PASS RESULT.**
+- Historical review status at the time this request was issued: **PENDING** (superseded; not an active review gate).
 
 ## 1. Independence requirement
 
