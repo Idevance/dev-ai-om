@@ -94,7 +94,8 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 
 - 被显式引用进入当前 Discussion 的外部内容（GoalDiscussion 或来源 SubjectDiscussion 消息）必须**携带来源标识**（来源 Discussion 名称 + 来源消息定位），与自有消息在视觉与语义上区分；不得伪装成本 Discussion 消息。
 - 引用由用户显式发起（选择器：从 GoalDiscussion 或来源 SubjectDiscussion 选取消息）；新建 Subject 不自动建立引用。
-- 引用不可复制正文归属、不转移所有权；用户移除引用只影响当前 Discussion 的上下文清单，不影响来源消息。
+- 引用不可复制正文归属、不转移所有权。
+- **引用的生命周期（能否移除/撤销）V0.4 未定义**：本文不引入移除/撤销语义；Alpha 实现按「创建后持久存在」呈现；若需要移除能力，须作为新增产品语义提交 Owner 决策（见冲突矩阵 U-6）。
 
 ### 5.3 Execution 状态呈现（OD-01=A REST-first）
 

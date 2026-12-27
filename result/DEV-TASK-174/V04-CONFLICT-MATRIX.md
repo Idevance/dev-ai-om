@@ -87,6 +87,7 @@
 | U-3 | 废除/分支操作等用户专属操作的 REST 身份判定口径：人类 active 身份（DEV-TASK-168 cancel 先例 = OwnerScope + active human）是否直接复用 | DEV-TASK-168 取消端点已确立「OwnerScope + active human」先例 | API 授权列 | 候选沿用该先例并逐端点列明；不新增身份机制 |
 | U-4 | abolished Subject 的归档 Discussion 历史读取入口形态（V0.4 NIT-4 要求只读历史可追溯） | V0.4 §4.4.7 只定义只读性 | UI/API 读面 | 候选按「同一 Discussion 读端点按 archived 状态只读放行」设计；满足 NIT-4 |
 | U-5 | 10.1.1.20 alpha 环境 goal-chat 旧表（0076–0078/0083）中是否存在需保留的业务数据 | alpha 为 Owner 声明 TEST 环境（部署登记）；V0.4 D-02/D-03 声明无历史数据迁移需求 | Migration 重建策略的数据处置 | 物理模型候选提供 rebuild 方案 + 明确「丢弃 alpha goal-chat 测试数据」为 Owner 知情点；不自行执行 |
+| U-6 | 显式引用的移除/撤销语义 | V0.4 仅定义引用由用户显式发起、保留来源身份；未定义移除 | 引用表是否含 removed_at、UI 是否提供移除入口、模型上下文是否还纳入已移除引用 | 候选按「创建后持久存在」设计；移除能力须 Owner 决策后增量补充 |
 
 ## 4. 矩阵完备性声明
 
