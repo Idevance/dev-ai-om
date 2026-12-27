@@ -1,6 +1,6 @@
 # DEV-TASK-170 — Independent Targeted Review Brief
 
-**Brief version:** V2.0 (revision after REJECTED — REWORK AND RESUBMIT on prior candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
+**Brief version:** V2.1 (Remediation Round 2; exact V0.4 candidate SHA is recorded in Issue #60)
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
@@ -15,7 +15,7 @@
 
 | Artifact | Role |
 |---|---|
-| [`REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md`](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | Revised authentication & session security design (REV-170-01…04) |
+| [`REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md`](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | Revised authentication & session security design (REV-170-01…04) |
 | [`IAM-API-CONTRACT-EVIDENCE-MATRIX.md`](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | V1.1 evidence matrix incl. V-02/V-09/V-11 re-checks, runtime §6, config parity §7, refresh mechanics §8, reset scope §9, UNKNOWNs §10 |
 | [`SECURITY-RISKS-AND-DECISIONS-REGISTER.md`](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | V1.1 risks with owner/closure/verification evidence, gates B-01…B-08, candidate decisions, pending Owner decisions |
 | [`REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md`](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | V1.1 implementation plan split current-capable vs backend-dependent |
@@ -57,9 +57,9 @@ Verify:
 1. Immediate protected UI hiding and public auth/cache clearing on logout start.
 2. Server-revocation temp credentials isolated in private one-shot transaction, not destroyed before use, restricted to logout, never in public state/storage/logs, cleaned in all paths.
 3. Explicit refresh↔logout mutual exclusion; in-flight refresh result quarantined, never re-installs session; cross-tab behavior defined.
-4. Honest UI status: `revoked` only on definitive 204; otherwise `unconfirmed`; no "all devices" claim otherwise.
+4. Structured result: 204 confirms active refresh-token row revocation only; Access Token invalidation remains `unconfirmed` even after 204 because only the current JTI blacklist is attempted best-effort and other devices' existing Access JWTs may remain valid until expiry. No generic `revoked` state and no all-device immediate sign-out claim.
 5. Covers access expired, refresh present, refresh failure, logout request failure (401/500/network/timeout), lost response, missing tokens.
-6. Discloses server race gap G-04 (orphan successor inserted after logout revoke-all).
+6. Discloses G-04 race, lack of logout `perm_epoch` stamp, and backend requirements for immediate all-device Access Token invalidation: reliable user-wide invalidation, generation semantics, Redis-failure behavior, and tests rejecting other devices' existing JWTs.
 
 ### 3.3 REV-170-03 — JSON vs Cookie refresh contract separation
 Verify:
@@ -121,5 +121,15 @@ Reviewer constraints: read-only with respect to source and gates; do not merge; 
 ## 7. Handoff / status
 
 - Current state: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
-- Next action: independent targeted review of commit `90c4fec96478fa9bb07cfe1118ad8889ff54379c` using this brief; verdict reported on Issue #60.
+- Next action: independently review the exact new immutable V0.4 candidate SHA recorded in Issue #60; do not substitute the prior rejected candidate `90c4fec96478fa9bb07cfe1118ad8889ff54379c`.
 - No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).
+
+## 7. R2-02 — B-03 gate consistency
+
+Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory for the selected single-tab memory-only pilot. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab sessions. Confirm identical wording in Design V0.4 §10, Register §2, Mapping §8 and this Brief. No gate may be silently waived or closed.
+
+## 8. R2-03 — Refresh error contract accuracy
+
+Verify service-level IAM refresh errors map to 401, while extraction/malformed JSON/missing fields may be rejected before handler (including 422; wrong content type may be 415). Confirm API Matrix API-02 and React adapter requirements preserve this distinction.
+
+## 9. Handoff / status
