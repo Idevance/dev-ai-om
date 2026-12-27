@@ -6,7 +6,9 @@
 **Base commit:** `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
 **Date:** 2026-12-27
 
-> **Review target pin:** the exact deliverables commit SHA and blob SHAs are recorded in [README.md — Review target pin](README.md#review-target-pin). The reviewer must verify those exact blobs at that commit; later commits must not silently change the reviewed content.
+> **Review target pin:** candidate documents commit **`9da30898ec9946d84fc336c4f40c6615e099edaf`** (child of base `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`); blob SHAs are listed in [README.md — Review target pin](README.md#review-target-pin). The reviewer must verify those exact blobs at that commit; later commits must not silently change the reviewed content.
+>
+> Pinned blobs at `9da30898…`: V0.2 `cbaa543ac945a73d967c970d13c53c10eeee2842`; Evidence Matrix `391c6c5e1c2093ec47300c37392988b1f6ade269`; Risks & Decisions Register `a27fd4cfc9e64c69ab7be070212dc1149abdc469`; Implementation Plan `275b6c176721f00bc37058758bd8d245ace64694`; this Brief `a361825cefff54ab9e1b0435bea9c754e5c28590`; V0.1 (historical) `2e7896e5dc20ce1053581b0ba9db610117ec155b`. This Brief was updated only in this pin header and §9 after content freeze; its substantive sections are identical to blob `a361825cefff54ab9e1b0435bea9c754e5c28590`.
 
 ---
 
