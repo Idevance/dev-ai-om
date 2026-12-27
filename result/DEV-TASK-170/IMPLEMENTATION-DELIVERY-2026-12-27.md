@@ -127,3 +127,18 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 | 真实登录 | ⛔ 被后端拒绝 |
 
 **真实登录被拒的根因定位（服务端证据）**：Owner 提供的口令经 curl 直连与前端代理均 401；iam 库 `iam_login_logs` 全部记为 `bad_password`（用户存在、id `a1sRK9ZectDGaM26q7F4I` 匹配、tenant 1/default active、最近成功登录 2026-12-26）。即：账号、租户、传输链全部正确，**口令值与存储哈希不匹配**（疑似再次轮换或聊天传输变形）。成功登录后的 profile/登出/会话路径待 Owner 确认现行口令后补测；等价路径已由 151 项单测/组件测试覆盖。
+
+## 附：R1 定向安全修复（2026-12-27）
+
+**状态：`R1 REMEDIATED — PENDING RE-REVIEW`**
+
+- 修复前 HEAD：`f62e786`（= e13b43c + dev 代理提交）；期间 Owner 直推 `9b9b34b`（frontend AGENTS.md）。
+- 修复后 HEAD：`7419a4a`（rebase 到 9b9b34b 之上，已推送）。
+- 变更：`src/auth/session/{sessionMachine,sessionService}.ts` + 两个测试文件，+391/−18。
+- 修复内容（四处不一致窗口）：
+  1. 登录失败 × token store：`LOGIN_START` 同步清 store、失败再清；`requireCredentials` 拒绝在非 authenticated 状态发放凭据 → `unavailable` 重登录失败后机器=anonymous 且 store=空。
+  2. 登录允许状态矩阵：仅 anonymous / reauth_required / unavailable 可发起；authenticating / authenticated / signing_out 一律忽略或抛专用错误（SignInInProgressError / SignInBlockedError / SessionEndedError）。
+  3. 登录×登出竞态：登录结果在机器已离开 authenticating 时整体丢弃（永不安装），并对刚铸造的服务端凭证补一次 best-effort、仅撤销方向的 logout。
+  4. 失败副作用 epoch 归属：`fetchProfile`/`updateProfile`/`changePassword`/`performRefresh` 的终态 endSession 与不确定路径 best-effort logout 均绑定发起时的 epoch —— 延迟返回的旧刷新既不能终止新会话，也不能用旧 token 撤销新会话凭证。
+- 测试：新增 8 项（机器 LOGIN_START 矩阵 + 7 项服务层场景），全量 **159/159（15 文件）**；lint 0/0、tsc -b 干净、build 成功。
+- 契约与安全基线未动：无任何存储 API/Cookie/跨 tab 共享；IAM API 形状不变。
