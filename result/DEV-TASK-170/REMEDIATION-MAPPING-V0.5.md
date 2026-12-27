@@ -4,7 +4,7 @@
 **Review outcome being remediated:** REJECTED — REWORK AND RESUBMIT (independent targeted review of candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior design branch stays intact)
 **Current candidate commit (sole Round 4 target):** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
-**Status:** **READY_FOR_INDEPENDENT_REVIEW** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
+**Status:** **ROUND4_FINAL_VALIDATION_PENDING** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
 **Date:** 2026-12-27
 
 ---
