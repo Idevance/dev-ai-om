@@ -1,7 +1,7 @@
 # React 前端原生交互模型与体验方向 V0.2
 
 - 日期：2026-12-26（2026-12-27 同步 Owner AI Chat Scope 澄清）
-- 状态：**DESIGN CANDIDATE / OWNER 授权下的主设计方向 / 待独立 UX 评审与 Owner 验收**
+- 状态：**PAUSED（[DEV-决策-031](../开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27：React 前端线暂停，ai-pm-frontend 回归唯一主线前端）**/ 原 DESIGN CANDIDATE · OWNER 授权下的主设计方向 · 待独立 UX 评审与 Owner 验收（评审随暂停令冻结；恢复须 Owner 明确决定）
 - 任务：DEV-TASK-166
 - Owner 澄清来源：[Issue #55 评论（2026-12-27 AI Chat Scope）](https://github.com/Idevance/dev-ai-om/issues/55#issuecomment-8106362634)
 - 目标仓库：[Idevance/frontend](https://github.com/Idevance/frontend)

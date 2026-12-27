@@ -10,7 +10,7 @@
 
 | 组件 | 职责 |
 |---|---|
-| AI-PM | 项目管理、协作协调与工作编排中枢（后端 `Idevance/ai-pm`；React + TypeScript 前端 `Idevance/frontend` 为唯一后续前端方向；Vue 前端 `Idevance/ai-pm-frontend` 已放弃） |
+| AI-PM | 项目管理、协作协调与工作编排中枢（后端 `Idevance/ai-pm`；**主线前端 `Idevance/ai-pm-frontend`**（Vue 3，开发与运行的现行应用）；React 前端 `Idevance/frontend` 项目线**已暂停**——[DEV-决策-031](docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27） |
 | SEM | 执行管理与调度基础设施：Runner 身份、派发、执行生命周期（`Idevance/sem`） |
 | Runner | 执行端，只负责启动并监督 Harness 进程（`Idevance/window-runner`、`Idevance/linux-runner`） |
 | MCP | Harness 的任务获取与结果提交边界（现阶段为 ai-pm 内嵌 `/mcp`） |
