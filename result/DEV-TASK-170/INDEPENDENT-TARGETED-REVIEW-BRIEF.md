@@ -127,7 +127,7 @@ Reviewer constraints: read-only with respect to source and gates; do not merge; 
 
 ## 7. R2-02 — B-03 gate consistency
 
-Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory for the selected single-tab memory-only pilot. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab sessions. Confirm identical wording in Design V0.5 §10, Register §2, Mapping §8 and this Brief. No gate may be silently waived or closed.
+Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of whether the frontend uses one tab or multiple tabs. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Confirm identical wording in Design V0.5 §10, Register §2, Mapping §8 and this Brief. No gate may be silently waived or closed.
 
 ## 8. R2-03 — Refresh error contract accuracy
 
@@ -141,9 +141,19 @@ Verify service-level IAM refresh errors map to 401, while extraction/malformed J
 
 ## 10. R3-04 — Single-tab feasibility versus production Pilot authorization
 
-Verify Design V0.5 §10.1, Register V1.2 Round 3 and Plan V1.2 §0.1. Local development/testing may use mocks or isolated non-production IAM with synthetic accounts/data only. Controlled internal evaluation requires isolated non-production infrastructure, synthetic/non-sensitive accounts, written risk acceptance, named operators/manual monitoring/stop procedure and no production data or external users; this is not a production Pilot. Production Pilot is prohibited until G-04 server-side fencing, G-05 refresh-authenticated or equivalent expired-access-safe Logout, and G-07 distinct refresh errors are implemented and independently verified; B-02 and other applicable gates are satisfied; explicit Owner authorization is recorded.
+Verify Design V0.5 §10.1, Register V1.2 Round 3, Plan V1.2 §0.1 and Matrix V1.2 §12. The following three categories must have identical meanings throughout the candidate:
 
-G-04 is the cross-device concurrent Refresh/Logout race. G-05 client sequencing does not solve the server-side race: mutexes/epochs/aborts/broadcasts cannot control already-dispatched backend work. G-07 prevents generic 401 from being treated as a typed retryable failure. These conditions remain mandatory and must not be downgraded because the client algorithm is single-tab/memory-only.
+### Environment categories and Pilot authorization
+
+These categories are distinct and must not be conflated:
+
+1. **Local development/testing** — mocks or isolated non-production IAM only; synthetic accounts/data only; client state-machine implementation and testing. Passing client tests makes no claim of production safety.
+2. **Controlled internal evaluation** — isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data and no external users. This is **NOT a production Pilot**.
+3. **Production Pilot** — prohibited until **all** of the following are satisfied: G-04 server-side fencing is implemented and independently verified; G-05 refresh-authenticated or equivalent expired-access-safe Logout is implemented and independently verified; G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
+
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of whether the frontend uses one tab or multiple tabs. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel can coordinate client state only; they cannot replace server-side fencing or stop already-dispatched backend work. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. No gate is waived or closed.
+
+G-04 is the cross-device concurrent Refresh/Logout race. G-05 client sequencing does not solve the server-side race: mutexes/epochs/aborts/broadcasts cannot control already-dispatched backend work. G-07 prevents generic 401 from being treated as a typed retryable failure. These conditions remain mandatory for every Production Pilot and must not be downgraded because the client algorithm is single-tab/memory-only.
 
 ## 11. R3-03 — Logout result contract
 
