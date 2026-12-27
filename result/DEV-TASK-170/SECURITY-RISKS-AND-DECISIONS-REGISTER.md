@@ -1,6 +1,6 @@
 # DEV-TASK-170 — Security Risks and Decisions Register
 
-**Version:** V1.1 (remediation update; supersedes V1.0 at rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
+**Version:** V1.2 (Remediation Round 2; aligned to Design V0.4)
 **Status:** Register of OPEN risks, candidate design decisions and PENDING owner decisions — accompanies Authentication & Session Security Design V0.3 (candidate)
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Date:** 2026-12-27
@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | **B-01** Refresh credential protection: HttpOnly Cookie Refresh + CSRF/Origin/CORS (or Owner-approved interim model) | **OPEN** | IAM Backend Owner (implementation) / Idevance Owner (interim acceptance) | Either backend implements Cookie Refresh per V0.3 §6.2 (Set-Cookie attributes, cookie-only refresh, cookie logout, CSRF+Origin, CORS if cross-origin, rotation/fencing gaps G-01/G-02/G-04 disposition) **or** Owner explicitly accepts interim JSON memory-only model with residual risks | Backend source/test/captured HTTP evidence of Set-Cookie/refresh/logout/CSRF; or Owner decision record for OD-AUTH-01; independent review sign-off |
 | **B-02** Transport & browser security baseline | **OPEN** | Deploy/Platform Owner (+ Frontend for CSP) | HTTPS terminates all auth traffic; security headers CSP (script-src 'self'), Referrer-Policy, X-Content-Type-Options, frame-ancestors, HSTS; direct gateway port not publicly exposed; `?token=` query path disabled or accepted | Deployment config + runtime header capture (curl -I) + CSP report-only→enforced evidence + port scan from untrusted host; staging smoke |
-| **B-03** Refresh concurrency & failure-recovery protocol acceptance | **OPEN** | IAM Backend Owner + React Frontend Owner + Security Reviewer | Independent review accepts V0.3 §4–§5; backend gaps G-01/G-02/G-03/G-04/G-05/G-07 either implemented (required for shared/persistent/multi-tab) or explicitly waived in writing for single-tab memory baseline; no frontend-only guarantee claimed | Review verdict; backend protocol spec/PR with deterministic tests for concurrent refresh, lost response/grace, family replay, logout-race fencing; frontend state-machine tests if implemented later |
+| **B-03** Refresh concurrency & failure-recovery protocol acceptance | **OPEN** | IAM Backend Owner + React Frontend Owner + Security Reviewer | Independent review accepts V0.4 §4–§5 and records pilot scope. Mandatory for the selected single-tab memory-only pilot: G-04 logout/password-change fencing, G-05 refresh-authenticated logout, and G-07 distinct refresh error codes. G-01 transactional refresh, G-02 idempotency/grace, and G-03 session family remain OPEN and block persistent or multi-tab sessions; they are not required to operate a strictly single-tab memory-only pilot. No gate is waived or closed. | Review verdict; backend protocol spec/PR with deterministic tests for concurrent refresh, lost response/grace, family replay, logout-race fencing; frontend state-machine tests if implemented later |
 | **B-04** Forgot/Reset password recovery hardening | **OPEN** | IAM Backend Owner + Deploy/Platform Owner | Uniform forgot response for known/unknown/disabled/mail-configured/unconfigured/failed; SMTP configured & verified; `IAM_PUBLIC_BASE_URL` HTTPS origin; reset/forgot integration tests (single-use, expiry, reissue, delivery failure, revoke-all); deployment smoke; page launch decision (OD-AUTH-05) | Source/tests; deployment env; captured HTTP parity/timing evidence; email delivery capture; independent review |
 | **B-05** React App Shell contract & IAM client dependency | **OPEN** | React Frontend Owner + Idevance Owner | DEV-TASK-169 App Shell accepted; `/auth/*` route integration accepted; IAM adapter vendored or SDK corrected (non-rotation doc fixed) with exact provenance | Shell acceptance record; adapter source pin/commit; if SDK used: corrected release with changelog |
 | **B-06** Dependency registry integrity & license | **OPEN** | Idevance Owner / Platform (registry) + React Frontend Owner | HTTPS registry with auth or vendored adapter; `integrity` pinned in lockfile; `UNLICENSED` package distribution clarified; tarball provenance pinned to known commit/tag | Registry config, lockfile diff with integrity, license decision, tarball sha512 and reproducible build record |
@@ -52,7 +52,7 @@
 | R-08 | All refresh failures (including DB/JWT internal errors after consume) collapse to `401 token expired`; client cannot distinguish retry/terminal/system outage | M§2 API-02; M§8 | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner + Gateway Owner | Distinct error codes (G-07) with contract doc; gateway preserves status mapping | Backend error-code tests per failure branch; OpenAPI update |
 | R-20 | Logout Redis blacklist is best-effort (failure swallowed); revoked access token can remain accepted until 15-min expiry; gateway fails closed only on Redis read errors | M§2 API-03; S1 `auth_svc.rs:432-463` | Medium | **OPEN** | IAM Backend Owner + Gateway Owner | Redis failure during logout surfaced/alerted or durable denylist; max access TTL policy documented | Fault-injection test Redis down during logout; monitoring/alert definition |
 | R-25 | Refresh TTL hard-coded 30-day sliding; config `refresh_token_ttl_days: 7` ignored; no absolute lifetime, max-active-session cap or cleanup found; orphan tokens persist up to 30 days | M§2/§10 U-10; S1 config/auth_svc | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner | Honor config, add absolute lifetime, cap/count, cleanup job, document token inventory | Config behavior tests; DB cleanup test/job config; policy document |
-| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.3 §5.3/§5.4 | Medium | **MITIGATED-BY-DESIGN** (verification pending) | React Frontend Owner | UI only claims all-device revocation on HTTP 204 + no concurrent refresh race; otherwise unconfirmed wording; temp credential cleanup | Component tests for all logout cases in V0.3 §5.3; code review |
+| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.3 §5.3/§5.4 | Medium | **MITIGATED-BY-DESIGN** (verification pending) | React Frontend Owner | HTTP 204 confirms active refresh-row revocation only; current-JTI blacklist is best-effort and other devices' existing Access JWTs may remain valid until expiry. Access Token invalidation remains unconfirmed even after 204. | Component tests for all logout cases in V0.3 §5.3; code review |
 
 ### 3.2 Forgot / Reset password
 
@@ -121,7 +121,7 @@
 | D-17 | Do not take a runtime dependency on published `iam-services@1.10.1` until R-22 closed; prefer vendored typed adapter in `src/auth/api` per Matrix contracts | Conflicting docs, HTTP registry, no integrity, UNKNOWN provenance (M§4) | CANDIDATE | B-06, R-22 |
 | D-18 | Integrate through `ProtectedAppBoundary` + `/auth/*` routes; do not redesign App Shell; route map reconciled with DEV-TASK-169 Shell ownership | Task prohibition on Shell redesign | CANDIDATE | B-05, R-23 |
 | D-19 | Cookie adapter backend requirements = V0.3 §6.2 checklist (Set-Cookie attributes, cookie-only refresh, cookie logout, CSRF+Origin, CORS, plus G-01/G-02/G-04) | Future capability planning, not implementation | CANDIDATE | B-01, R-29 |
-| D-20 | UI copy distinguishes `revoked` ("所有设备上的会话已撤销") vs `unconfirmed` ("已在此设备退出；服务器撤销未确认…") | Honest status (V0.3 §5.3) | CANDIDATE | R-26 |
+| D-20 | UI copy distinguishes `refresh_credentials_revoked` (refresh rows revoked; Access Token invalidation unconfirmed) vs `unconfirmed` (refresh-row revocation itself unconfirmed) ("已在此设备退出；服务器撤销未确认…") | Honest status (V0.3 §5.3) | CANDIDATE | R-26 |
 
 ---
 
@@ -130,7 +130,7 @@
 | ID | Decision needed | Options | Executor recommendation (candidate only) | Status |
 |---|---|---|---|---|
 | **OD-AUTH-01** | How to handle refresh token storage with JSON-only backend | A) Block Connected Auth until Cookie Refresh + HTTPS (B-01/B-02) — strongest; B) Approve single-tab memory-only session (reload/tab close → login) and accept re-login-per-tab; C) Approve per-tab `sessionStorage` (reload survival) with explicit acceptance of duplicate-tab replay / all-device logout risk and no cross-tab sync | **B** for interim single-tab pilot; **A** as target before broader release; **C not recommended** | **PENDING** — no executor decision |
-| **OD-AUTH-02** | Product semantics of "Log out" (this device vs all devices; current backend revokes all refresh sessions) and acceptable unconfirmed state | A) Single "退出登录" that revokes all refresh sessions with honest revoked/unconfirmed status; B) Clarify product promise and add future per-session logout after backend family support; C) Only allow logout when online/valid access, otherwise show unconfirmed + password-change guidance | **A + C wording** (honest all-device attempt + unconfirmed notice) | **PENDING** |
+| **OD-AUTH-02** | Product promise for Logout given refresh-credential vs already-issued Access Token semantics | A) Label action “退出当前设备” and disclose IAM 204 revokes active refresh credentials but existing Access JWTs may remain valid until expiry; B) Require immediate all-device Access Token invalidation, making backend user-wide invalidation a prerequisite; C) Define separate current-device and future all-device actions after backend support | Recommend A for current backend; B is a backend requirement if immediate invalidation is required. Recommendation only; Owner decision remains PENDING. | **PENDING** |
 | **OD-AUTH-03** | Tenant scope for V1 | A) Single default tenant (`default`), no selector; B) Show tenant selector with errors when invalid; C) Support `?tenant=`/workspace deep link | **A** | **PENDING** |
 | **OD-AUTH-04** | Exclude from V1: setup/first-admin, invitations, session list/management, profile editing | A) Exclude all (V1 = login/logout/expired/profile read/change password); B) Include any subset after backend/UX review | **A** | **PENDING** |
 | **OD-AUTH-05** | Forgot Password page UX while B-04 OPEN | A) Hide page + link; direct URL shows "contact administrator"; B) Show form with guaranteed-neutral response warning but not functional; C) Publish only after backend/deploy fix | **A** | **PENDING** |
@@ -141,7 +141,24 @@
 
 - Backend and pins: `Idevance/infra` `2f5057a6304d24be6f190429f03da6c644a07299`; `iam-services@1.10.1` sha1 `25378378547c38ae7c61c560f00e4e72e8dc98bd`.
 - `iam_users.username` unique **per tenant** `(tenant_id, username)` — not global.
-- JSON-only refresh verified; cookie/CORS/CSRF absent in source and runtime; all refresh failures `401 token expired`; replay revokes all user refresh tokens; refresh non-transactional; logout requires valid access token.
+- JSON-only refresh verified; cookie/CORS/CSRF absent in source and runtime; service-level IAM refresh errors map to `401 token expired`; request extraction / malformed JSON / missing required fields may be rejected before handler, including `422`; replay revokes all user refresh tokens; refresh non-transactional; logout requires valid access token.
 - Forgot: unknown/disabled 204, existing+mail unconfigured 500 `IAM_EXT_9201`, delivery failure 502 `IAM_EXT_9202`; reset token only from email; 30-min TTL; documented deployment SMTP unset/default public base URL localhost.
 - Runtime 10.1.1.20: plain HTTP nginx 8092 serving Vue/Pinia build, no security headers; gateway direct 3000; OPTIONS 405 no CORS; cookie-only refresh 422; `?token=` advertised; container-level UNKNOWN (SSH denied).
 - **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING.
+
+## 7. Remediation Round 2 — logout and contract accuracy
+
+**Authoritative source:** `Idevance/infra` commit `2f5057a6304d24be6f190429f03da6c644a07299`; `services/iam-service/src/service/auth_svc.rs:432-463`; `services/api-gateway/src/middleware/mod.rs:309-365`.
+
+- Logout revokes all active refresh-token rows for the user, then attempts to blacklist only the current request's access-token `jti`.
+- Redis blacklist failure is swallowed; IAM can still return 204. This handler does not stamp `perm_epoch`.
+- Other devices' existing Access JWTs are not individually blacklisted by this handler and may remain usable until natural expiry. The current device's Access JWT may also remain usable if the Redis blacklist write fails.
+- Therefore 204 confirms refresh-row revocation only. Access Token invalidation remains unconfirmed. R-20, R-26 and R-30 remain OPEN / verification pending.
+
+### B-03 scope (OPEN)
+
+All six capabilities must be explicitly tracked: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory for the selected single-tab memory-only pilot. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab sessions. This split does not waive or close any gate.
+
+### Refresh error contract
+
+Service-level IAM refresh errors map to 401. Request extraction, malformed JSON, or missing required fields may be rejected before handler, including 422; wrong content type may be 415. The React adapter must preserve this distinction.
