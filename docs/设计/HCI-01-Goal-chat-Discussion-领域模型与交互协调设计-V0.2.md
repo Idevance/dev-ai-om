@@ -85,6 +85,7 @@ V0.2 将这些决定统一落实到领域模型、消息归属、生命周期、
 ~~~mermaid
 erDiagram
     GOAL_CHAT ||--|| GOAL_DISCUSSION : owns
+    GOAL_CHAT ||--o{ GOAL : contains
     GOAL_CHAT ||--o{ SUBJECT : contains
     SUBJECT ||--|| SUBJECT_DISCUSSION : owns
     SUBJECT o|--o{ SUBJECT : derives_from
@@ -102,6 +103,7 @@ erDiagram
 | 实体 | 职责 | 身份与关系 |
 |---|---|---|
 | GoalChat | Goal 讨论空间聚合根，承载 Goal 与多个探索 Subject | 与唯一 GoalDiscussion 一对一 |
+| Goal | GoalChat 内部目标对象，沿用既有五字段及 pending/confirmed 语义；一个 GoalChat 可有关联 Goal 记录，Goal 与 GoalDiscussion 不建立归属 FK，多个 Goal 记录共享该 GoalChat 的 GoalDiscussion | 关系语义沿用 V0.1 §5.3 A4；本版不修改 Goal 字段或生命周期 |
 | GoalDiscussion | Goal 层面的讨论历史与上下文边界 | 由 GoalChat 拥有；不属于任何 Subject |
 | Subject | 一个探索方向/解决问题的方法 | 属于一个 GoalChat；可记录来源 Subject；派生不是 Discussion 关系 |
 | SubjectDiscussion | 一个 Subject 自己的讨论历史 | 与一个 Subject 一对一；拥有该方向的消息 |
