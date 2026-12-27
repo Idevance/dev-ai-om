@@ -1,8 +1,8 @@
 # DEV-TASK-174 — 既有 HCI-01 规范 V0.4 对齐修订候选
 
-- 日期：2026-12-27（修订轮 1：R5/R7；**修订轮 2：B3 统一时间线登记表与游标语义、B2 `legacy_inactive` 仅迁移存量只读**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；各文档的新版本正文以本文件为底稿，待项目控制会话评审与 Owner 设计验收后由控制会话按 dev-ai-om 规则整合落位；历史版本字节不变**
-- 语义权威：HCI-01 V0.4 accepted candidate + ODR（见[冲突矩阵](V04-CONFLICT-MATRIX.md)头部引用）。
+- 日期：2026-12-27（修订轮 1：R5/R7；**修订轮 2：B3 统一时间线登记表与游标语义、B2 `legacy_inactive` 仅迁移存量只读**；**修订轮 6：同步 DEV-决策-032 D32-1/D32-2（U-5 Option A 映射保留、迁移前盘点与可恢复备份及恢复验证证据、legacy_inactive 只读保留；Alpha 不提供引用移除）**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)、[REVISION-ROUND-6-REPORT.md](REVISION-ROUND-6-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 6）；各文档的新版本正文以本文件为底稿，待项目控制会话评审与 Owner 设计验收后由控制会话按 dev-ai-om 规则整合落位；历史版本字节不变**
+- 语义权威：HCI-01 V0.4 accepted candidate + ODR（见[冲突矩阵](V04-CONFLICT-MATRIX.md)头部引用）+ [DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)（U-5/U-6 已决）
 - 每节对应冲突矩阵 C-xx 行；「重锚定」= 保留原规范约束力，仅替换消息流/归属/可见性载体。
 
 ## §A 独立领域模型候选要点（取代《独立领域模型 V0.1》，冲突 C-01）
@@ -11,10 +11,10 @@
 
 1. **GoalChat**（聚合根）：OwnerScope（Product/Project XOR）+ OwnerId + Status（Active/Completed/Cancelled）+ WriteEpoch（异步写入栅栏代次，继承执行持久化契约 §5）。**无 CurrentSubjectId**；GoalChat 级不再持久化"当前 Subject"。
 2. **GoalDiscussion**：GoalChat 一对一拥有；独立持久身份；不依附任何 Subject；**无 member_team**（OQ-05）；拥有自身 DiscussionSequence 空间。
-3. **Subject**：属一个 GoalChat；`derived_from_subject_id` 可空（仅来源关系，无 fork 锚点，OQ-11）；Status 的 V0.4 生命周期仅 `active`/`abolished`；**迁移存量额外保留 `legacy_inactive`**——仅由 Owner 分诊台账（阶段 B，迁移 0084）对旧 `inactive` 行决策产生，是只读历史保留态，不是 V0.4 生命周期状态，不可被指针引用/不可废除/不可追加消息，其最终处置留 Owner（U-5）；两个可为空的用户指针 `current_direction_child_subject_id` / `final_conclusion_child_subject_id`（仅指向本 GoalChat 内自己的 active 直接子分支，§5.4.3）；无 Root Subject；Name 用户控制（OQ-03）。
+3. **Subject**：属一个 GoalChat；`derived_from_subject_id` 可空（仅来源关系，无 fork 锚点，OQ-11）；Status 的 V0.4 生命周期仅 `active`/`abolished`；**迁移存量额外保留 `legacy_inactive`**——仅由 Owner 分诊台账（阶段 B，迁移 0084）对旧 `inactive` 行决策产生，是只读历史保留态，不是 V0.4 生命周期状态，不可被指针引用/不可废除/不可追加消息；不伪造 `abolished_at`（DEV-决策-032 D32-1：映射保留；逐行结果由 Owner 授权分诊决定，不由系统推断）；两个可为空的用户指针 `current_direction_child_subject_id` / `final_conclusion_child_subject_id`（仅指向本 GoalChat 内自己的 active 直接子分支，§5.4.3）；无 Root Subject；Name 用户控制（OQ-03）。
 4. **SubjectDiscussion**：Subject 一对一拥有；Status 仅 `active`/`archived`；archived 事件 = 所属 Subject 成功废除，或迁移时 Owner 将旧 inactive 分诊为 `abolished`/`legacy_inactive`（`archived_at = 分诊 decided_at`，两类均为只读历史）。
 5. **Message**：恰属一个 Discussion（goal 或 subject 二选一，物理上单表单归属列）；作者 User/Team/System；写入权威 Discussion 的统一 Sequence 空间（通过 `discussion_timeline_entry` 登记行分配；归属写入后不可变）。
-6. **Explicit Context Reference**：来源 Discussion+Message 身份 → 目标 Discussion 的显式引用记录；不复制正文、不转移所有权；引用范围仅限同一 GoalChat 内（Alpha 边界，跨 GoalChat 引用仍走既有发现/授权契约）；引用条目在目标 Discussion 的**统一序列空间**中占号（与消息共用统一登记表 `discussion_timeline_entry` 的数据库级跨类型唯一序号，R5/B3，物理承载见 PM-15）；引用记录字段 `sequence` 与消息同义；创建后持久存在（U-6 无移除语义）。
+6. **Explicit Context Reference**：来源 Discussion+Message 身份 → 目标 Discussion 的显式引用记录；不复制正文、不转移所有权；引用范围仅限同一 GoalChat 内（Alpha 边界，跨 GoalChat 引用仍走既有发现/授权契约）；引用条目在目标 Discussion 的**统一序列空间**中占号（与消息共用统一登记表 `discussion_timeline_entry` 的数据库级跨类型唯一序号，R5/B3，物理承载见 PM-15）；引用记录字段 `sequence` 与消息同义；引用创建后持续保留（DEV-决策-032 D32-2：Alpha 不提供引用移除/撤销/删除；不改变来源对象或消息所有权；不提供删除状态、端点或等价隐式清理）。
 7. **Execution / Model Execution / Tool Invocation / Context Manifest / Output**：语义不变（执行模型与技术契约保留），归属键重锚定（见 §C/§D）。
 8. **Goal**：五字段 + pending/confirmed 不变；与 GoalDiscussion 不建归属 FK（V0.4 §3.2）。
 
@@ -35,7 +35,7 @@
 **§3 Sequence**：Sequence 在**单个 Discussion 内**跨条目类型唯一严格递增不可复用（`message` 与 `context_reference` 两类条目共用一个数据库级唯一序号空间，由 `discussion_timeline_entry` 的 `(tenant_id, discussion_kind, discussion_id, sequence)` 唯一约束强制；只读登记不复制正文）；是服务端接受顺序的权威表达；因果仍靠 Execution 关联表达（保留 V0.1 §3.2 全部要求）。
 
 **§4 可见性（整节替换；R5 修订；B3 同步）**：
-- Discussion D 的可见集 `V(D) = Own(D) ∪ Refs(D)`；`Own(D)` 为 discussion_id=D 的全部消息；`Refs(D)` 为用户显式创建的引用记录所指向的来源消息条目，呈现时必须保留来源 Discussion/Message 身份，引用条目的序号字段为 `sequence`（目标 Discussion 统一序号）。引用记录**创建后持久存在**（Alpha 无移除/撤销语义，U-6；来源不可删除，故 Refs(D) 无失效成员）。
+- Discussion D 的可见集 `V(D) = Own(D) ∪ Refs(D)`；`Own(D)` 为 discussion_id=D 的全部消息；`Refs(D)` 为用户显式创建的引用记录所指向的来源消息条目，呈现时必须保留来源 Discussion/Message 身份，引用条目的序号字段为 `sequence`（目标 Discussion 统一序号）。引用记录**创建后持续保留**（DEV-决策-032 D32-2：Alpha 不提供引用移除/撤销/删除，不改变来源对象或消息所有权；来源不可删除，故 Refs(D) 无失效成员）。
 - **无递归、无 Fork 截断、无 lineage 可见性**；派生边不产生任何可见性（V0.4 I-04/§5.1）。
 - 同一消息可被多个 Discussion 显式引用，但原始记录只有一份，归属不变（V0.1 §4.2.6 语义在引用语境下保留）。
 - 引用创建校验：来源与目标 Discussion 必须属于同一 GoalChat；来源消息已提交且确定 Sequence；引用记录创建后其来源身份不得被静默改写；引用只能由用户显式发起（或用户确认后由 AI 整理，范围不超出用户确认内容，V0.4 §4.3）。
