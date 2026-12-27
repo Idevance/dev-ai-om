@@ -34,7 +34,7 @@
 - [开发管理索引](docs/开发/README.md) · [运行模型](docs/开发/运行-模型.md) · [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
 - [受管理项目](docs/开发/项目/README.md) · [React 前端项目说明](docs/开发/项目/frontend-react.md) · [任务索引](docs/开发/任务/README.md)
 - [DEV-TASK-171 设计修订与复审归档](result/DEV-TASK-171/README.md) — HCI-01 V0.2 已获 Owner ACCEPT WITH CONDITIONS；作为不可变历史版本保留。
-- [DEV-TASK-172 OQ 裁决与 V0.3 修订归档](result/DEV-TASK-172/README.md) — OQ-01…OQ-06 已裁决；V0.3 设计修订已授权，独立复审与 Owner 验收待完成；实现未授权。
+- [DEV-TASK-172 OQ 裁决与 V0.3 修订归档](result/DEV-TASK-172/README.md) — OQ-01…OQ-06 已裁决；V0.3 候选已交付（commit `236a6153…` / blob `fb33b4fd…`），待非作者独立复审与 Owner 验收；实现未授权。
 - [迁移记录](迁移-2026-12-07.md)
 
 ## 跨仓库通信协议

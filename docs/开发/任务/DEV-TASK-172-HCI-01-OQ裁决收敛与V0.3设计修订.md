@@ -157,3 +157,4 @@ Resolve MINOR-2 by stating the Output ownership invariant explicitly in normativ
 ## 11. Status log
 
 - 2026-12-27: Created as **Ready — Authorized (design/documentation/review only)** after Owner “go”. Issue #62 registered. Implementation remains unauthorized.
+- 2026-12-27: Design-execution session delivered the immutable V0.3 candidate (commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`) incorporating OQ-01…OQ-06 and resolving DEV-TASK-171 MINOR-2; OQ-to-ODC traceability matrix delivered (commit `474235894f0c7c6cf0310456c4e0f5c2ea025cd0`); independent review request pinned to the exact candidate; remaining open questions registered as OQ-07…OQ-11. Task status: **V0.3 delivered — pending non-author independent review and Owner design acceptance; not Completed; implementation NOT authorized.**
