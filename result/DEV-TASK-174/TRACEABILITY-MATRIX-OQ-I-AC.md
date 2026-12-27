@@ -271,7 +271,7 @@
 
 ### 7.7 修订轮 5 B2-1 事务隔离保证 / B3-1 schema USAGE 权限闭环测试登记（全部「已定义、尚未执行」）
 
-> **状态**：本轮未连接任何 PostgreSQL、未执行迁移或测试；以下全部为「已定义、尚未执行」→ 必须由后续 Backend 实现任务（建议 DEV-TASK-176，未激活）在隔离测试 PostgreSQL 上实际执行。
+> **状态**：本轮未连接任何 PostgreSQL、未执行迁移或测试；以下全部为「已定义、尚未执行」。截至修订轮 5 时，DEV-TASK-176 尚未激活，因此当时要求由后续 Backend 实现任务（建议 DEV-TASK-176）在隔离测试 PostgreSQL 上实际执行。此后 DEV-TASK-176 已由 Owner 另行注册、接受并激活。数据库测试是否实际执行，仍须以 DEV-TASK-176 的真实测试证据为准。
 > **可执行脚本**：`result/DEV-TASK-174/TEST-ROUND-5-ISOLATION-AND-CAPABILITY.sh`（驱动 + 环境前置检查 + 双会话并发交错的 psql 编排）与 `result/DEV-TASK-174/TEST-ROUND-5-ISOLATION-AND-CAPABILITY.sql`（单用例 SQL 断言主体，使用 psql 变量注入测试环境 fixture ID/DSN）。脚本头部注明环境前置：独立测试库、已应用 0076–0083 旧 schema + 0084 + 分诊 fixture + 0085 的测试实例或按段落分别执行；`dblink` 扩展可用（用于脚本内单连接发起第二会话）或由 shell 启动独立 psql 会话；测试账户具有管理员/bootstrap 权限仅用于构造 fixture 和负向权限条件（显式标注管理员信任边界，不声称防御超级用户）。
 > **信任边界**：BT-ISO-01…08 的受控入口调用分别以 `aipm_triage_verifier`/`aipm_triage_authorizer` 运行期角色连接（或 SET LOCAL ROLE 已被授予的能力角色）；G-2 以 `aipm_migrator` 在测试库事务中验错后 ROLLBACK；需要 `REVOKE USAGE`/`REVOKE INSERT`/修改角色成员关系的负向用例由测试管理员执行，**标注为管理员信任边界**；超级用户/属主可绕过一切约束，不纳入防御声明。
 
