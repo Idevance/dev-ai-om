@@ -28,9 +28,9 @@
 | Source commit | ff23d3a487382a44e794520f223fb2ef1d45101c |
 | V0.1 design blob | 940db5e00603741988ac1a478728a66342f6c3c6 |
 | Owner decision supplement blob | cc798c1fd8e61c13995a6e8895ca3171a90da07f |
-| V0.2 candidate commit | 6945d180bee7dfa19286182e6f98e7b19f574a2d |
-| V0.2 candidate blob | 85dd7becf46440f11482454e47995519ea2001f7 |
-| Review target commit | 6945d180bee7dfa19286182e6f98e7b19f574a2d (review pending) |
+| V0.2 candidate commit | b194de163562ae139f2c080affe9c9a2b95fa2ec |
+| V0.2 candidate blob | 89d982c169cf58de893a82864d95787ec4dd2252 |
+| Review target commit | b194de163562ae139f2c080affe9c9a2b95fa2ec (review pending) |
 | Review report commit/blob | Pending |
 
 ## Acceptance status
