@@ -1,25 +1,25 @@
-# DEV-TASK-174 — 后续实现 Task 拆分提案（Backend / React Frontend）
+# DEV-TASK-174 — 后续实现 Task 拆分提案（Backend / Vue 3 Frontend）
 
 - 日期：2026-12-27（修订轮 1：编号冲突修正、R1–R8 验收增项；修订轮 2：B1/B2/B3——两阶段迁移 0084+0085、Owner 分诊 runbook、统一时间线登记表、BT-MIG/BT-TL 套件；修订轮 3：B2 能力角色与可信 ODR 验证服务、完整快照摘要、B3 严格追加写入函数/不可变性/新游标契约与 BT-AUTH/BT-SNAP/BT-TL-12…21 测试套件；**修订轮 4：B2-1 并发串行化、B2-2 Subject 归属二次验证、B3-1 专用函数执行角色 aipm_timeline_fn 与 BT-TXN/BT-TOCTOU/BT-CAP 测试套件**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
 - 状态：**DRAFT — 拆分建议（修订轮 4）；不创建、不激活任何实现 Task；待 DEV-TASK-174 设计验收后由 Owner 决定登记与授权（DEV-PLAN-009：设计验收 ≠ 实现授权）**
 - 前置依赖（验收门）：本目录全部设计候选获 Owner 接受；冲突矩阵处置方案（含既有文档新版本落位）经控制会话整合。
-- **Task 编号（修订轮 1 修正）**：原建议号 **DEV-TASK-175 已被占用**——origin/main `50a449d0` 已登记 [DEV-TASK-175 — React 前端统一 Button / IconButton 公共组件实施]（Owner 2026-12-27「go」，Issue #67，frontend 分支已建）；DEV-TASK-176 未被占用。因此本轮建议号调整为：**DEV-TASK-176（Backend）/ DEV-TASK-177（React Frontend）**；正式编号仍以登记册开工时实况顺延为准。原 175（Backend）/176（React）建议号废止，避免与已授权任务撞号。
+- **Task 编号（修订轮 1 修正）**：原建议号 **DEV-TASK-175 已被占用**——origin/main `50a449d0` 已登记 [DEV-TASK-175 — Vue 3 前端统一 Button / IconButton 公共组件实施]（Owner 2026-12-27「go」，Issue #67，frontend 分支已建）；DEV-TASK-176 未被占用。因此本轮建议号调整为：**DEV-TASK-176（Backend）/ DEV-TASK-177（Vue 3 Frontend）**；正式编号仍以登记册开工时实况顺延为准。原 175（Backend）/176（React）建议号废止，避免与已授权任务撞号。
 
 ## 0. 依赖与排序总览
 
 ```text
 DEV-TASK-174 设计候选 ──Owner 验收──┐
                                     ├─→ [176 Backend 实现]（ai-pm）──→ [协议 §9 随合并落中央文件（控制会话）]
-DEV-TASK-165 架构候选修订闭环 ──────┤                                        │
-DEV-TASK-167 PR #7 验收合并 ────────┴─→ [177 React Frontend 实现]（frontend）←┘（消费被接受 API 契约）
+Vue 3 前端架构/组件基线审计 ──────┤                                        │
+Vue 3 `ai-pm-frontend` 基线审计 ──┴─→ [177 Vue 3 Frontend 实现]（ai-pm-frontend）←┘（消费被接受 API 契约）
 并行项：PR #82 处置裁决（Owner）；alpha 数据处置知情点（Owner）；
-        DEV-TASK-175（Button 公共组件，已授权在途）= frontend 基础设施，与 177 正交（可被 177 复用，非阻塞前置）
+        DEV-TASK-175（Button 公共组件，已授权在途）仍按自身仓库/分支/范围执行；不得假定其产物与 Vue 3 `ai-pm-frontend` 兼容或可复用，须经组件/API 兼容性审计
 ```
 
 - **先后依赖**：177 的 API 消费以被接受的 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 为准；176 先行或与 177 的契约无关部分（shell 内交互框架/无 API 部分）并行，集成联调依赖 176 合并。
 - **DEV-TASK-175（Button 组件，修订轮 1 新登记事实）**：Owner 已授权在途（frontend 分支自 `feat/dev-task-170-auth@7419a4ac` 切出）；属 shell 级公共组件基础设施，与本拆分的 Goal-chat 交互线正交；177 可复用其产物（若已合并），但**不构成 177 的前置**——两侧合并顺序由 Owner 排期裁决。
-- **DEV-TASK-165 处置**：其架构候选当前 NEEDS REVISION（0/6/9/5）+ OD-01…04 已决未闭环；177 不得在架构候选被接受前开始技术选型落地；177 的 UI 交互实现不受阻塞，但技术栈结论（状态归属/数据层）必须引用 165 被接受版本。**建议 165 修订闭环作为 177 的开工前置**。
-- **DEV-TASK-167 / PR #7 处置**：PR #7（Draft @ `68ee9f13`，CI 绿）是 shell 基础；**177 的前置 = PR #7 获 Owner 验收合并**（或 Owner 明确指示基于 PR #7 分支续作）；不得把 Draft PR 内容当作 main 能力。
+- **既有 React 架构任务处置**：DEV-TASK-165 属既有 React 方向架构工作，不作为 HCI-01 Vue 3 实现的技术前置；177 必须独立审计 `ai-pm-frontend` 的状态归属、API client、路由、Human Gate、消息生命周期和测试体系，并在任务登记时固定接受的架构基线。
+- **DEV-TASK-167 / PR #7 处置**：此前 React PR #7 不构成 Vue 3 实现前置；不得把 React app shell 假定为当前 HCI-01 前端能力。
 
 ## 1. DEV-TASK-176（建议号，修订轮 1 改）— Goal-chat V0.4 后端实现
 
@@ -42,17 +42,17 @@ DEV-TASK-167 PR #7 验收合并 ────────┴─→ [177 React Fro
 2. **alpha 数据处置与 inactive 分诊授权（B2 修订轮 3 更新）**：物理模型候选 §4 映射保留方案 vs 清空重建备选 B（Owner 指定其一，随迁移设计定案）；若采用映射保留且库中存在旧 `inactive` 行——Owner 必须先裁决能力角色拆分与可信 ODR 验证服务载体（外部 Owner Decision Record 的受控仓路径、commit SHA、文件 SHA-256、Owner `core.principal.id`），随后在 TEST/升级环境按阶段 A（0084）→ 阶段 B runbook **逐行**决定 outcome（`abolished` 或 `legacy_inactive`）、由可信会话记录 `decided_by`/`decided_at`/`rationale` 并授权分诊批次（批次 tenant/purpose/target/authorized_by/authorization_ref 由 DB 从持久化 Owner 决策派生），然后才允许执行阶段 C（0085）；未分诊、快照冲突或授权撤销行 fail-closed 阻止 0085。系统不推断 Owner 授权；Backend 实现 Task 只交付角色/服务/runbook/函数与演练证据，不代决定。
 3. T-B 拆片为一次派发还是逐片派发（DEV-PLAN-009 并行/串行规则）。
 
-## 2. DEV-TASK-177（建议号，修订轮 1 改）— Goal-chat React 前端实现
+## 2. DEV-TASK-177（建议号，修订轮 1 改）— Goal-chat Vue 3 前端实现
 
 | 项 | 内容 |
 |---|---|
-| 仓库 | `Idevance/frontend`（React 唯一方向，OQ-04；不修改 ai-pm-frontend Vue 仓库——其退役/处置另行立项） |
+| 仓库 | `Idevance/ai-pm-frontend`（Vue 3 主方向；复用其现有 app shell、路由、Pinia stores、HTTP/contracts packages、设计 Token、组件与 Vitest 护栏） |
 | 基线（派发时核验） | `main@1943af3de255cc8d052484d6cfa2ec4a38880a7e`（README-only）+ DEV-TASK-167 PR #7 状态；**开工前置：PR #7 已验收合并或 Owner 明确续作指示** |
 | Goal | 按 [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md)（修订轮 3）实现 Goal-chat 工作区（双 Discussion 导航 + 固定三区 Context Panel + Subject 详情抽屉 + **统一时间线**/引用呈现/分支指针/废除/命名/执行轮询交互）；时间线消费不透明 `next_cursor`（绑定 GoalChat/Discussion/生效 kind；加载更多/刷新/并发新增/kind 过滤/`invalid_cursor` 回退首屏），排序与身份完全以服务端单 `sequence ASC` 为准，条目身份=`entry_kind+sequence`，引用字段 `sequence`；`legacy_inactive` 仅只读历史展示（AC-UI-221/222） |
 | 权威输入 | UI V2.0 候选（修订轮 2：§5 统一时间线分页/过滤/刷新语义、§13 legacy_inactive、AC-UI-206/221/222）；HTTP 契约候选（被接受版：timeline 读面与游标 §3.1、`ReferenceView.sequence`、`invalid_cursor`/`invalid_limit`、`client_request_id` 幂等、命名无客户端确认标记）；DEV-TASK-165 被接受架构（状态归属/API client/错误边界）；OD-01…04（REST-first 条件轮询 2500ms、Bearer 会话延续、shell 基线、审计缺口边界）；追溯矩阵 FT 断言（AC-UI-201…222 修订版 + §7 FT-TL-01/FT-LI-01） |
 | 文件/模块边界 | `src/pages/GoalChatPage.tsx` 及 `src/features/goal-chat/*`（新建）；API client 层（按 165 架构）；shell 侵入最小化（复用 AppShell/router/navigation，不改四区结构；可复用 DEV-TASK-175 Button 公共组件产物，若已合并）；**不发明** SSE/流式端点；不连后端未提供的能力（缺能力如实标注）；**不解析/构造游标，不在前端本地排序或自造序号** |
 | 拆片建议 | T-F1 Discussion 导航 + 统一时间线（消息+引用混合序列、`next_cursor` 分页、加载更多/刷新/并发新增/kind 过滤/`invalid_cursor` 处理、幂等/重放/冲突呈现）；T-F2 Subject 树 + 详情抽屉（Overview/Domain Context/Outputs；legacy_inactive 只读展示）；T-F3 指针双控件 + 恢复 + 废除流程（六项确认 + 409 呈现）；T-F4 命名确认 + 引用呈现/创建（无移除入口，U-6）；T-F5 执行轮询与等待语义（OD-01=A）+ i18n + FT 套件（AC-UI-201…222） |
-| 测试基线 | `npm test`（Vitest 5.1.2 + RTL，jsdom）；`npm run lint`（Biome）/`typecheck`（tsc -b）/`build`；CI `Frontend CI` 单 job verify；既有 32 用例零回归；FT-TL-01/FT-LI-01 需模拟分页游标/过滤/刷新/并发新增与 legacy_inactive fixtures |
+| 测试基线 | 以 `Idevance/ai-pm-frontend` 开工时核验的脚本为准；当前 package.json 声明 `pnpm typecheck`、`pnpm test:unit`（Vitest）、`pnpm lint`、`pnpm build` 及 UI/i18n/token 检查脚本。必须先固定精确 main commit、pnpm lock 与 CI 状态；不得沿用 React 仓库的 npm/RTL/Biome 命令。FT-TL-01/FT-LI-01 使用该仓库现有测试工具和 fixtures 实现。 |
 | 验收标准 | ① AC-UI-201…222 FT 断言全覆盖绿（含 AC-UI-206 修订版：无移除暗示 + 来源状态徽标；**AC-UI-221 时间线分页/过滤/刷新/并发新增/重复游标稳定；AC-UI-222 legacy_inactive 只读**；FT-TL-01、FT-LI-01）；② 工程四门（lint/typecheck/test/build）绿；③ URL 方案满足 TB-015（discussion/subject 可寻址、刷新重建）；④ 对后端契约的消费与被接受版一致（集成联调随 176 合并进行，冲突以被接受契约为准返工）；⑤ 无对未合并分支能力的依赖声明残留；⑥ 不出现引用 `target_sequence` 字段或「引用失效/移除」暗示 |
 | 风险/回滚 | PR #7 未合并为最大排期风险；165 架构修订未闭环则技术栈悬置（交互层不悬置）；abolished 历史只读与灰显细节需与 NIT-4 断言对齐；与 DEV-TASK-175（Button）合并顺序的协调（正交，非阻塞） |
 | 禁止 | 不改 ai-pm 后端/迁移；不自建授权逻辑（后端权威）；不引入 V0.4 之外交互（无移除引用、无自动恢复/改选）；不把 Draft/候选描述为已接受 |
@@ -81,3 +81,12 @@ DEV-TASK-167 PR #7 验收合并 ────────┴─→ [177 React Fro
 - **T-B1（迁移与分诊服务实现）**：所有受控写入事务（`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage`）必须在 `BEGIN` 后第一条语句前以 `READ COMMITTED` 开启并在函数内首句断言隔离级别；可信服务连接池不得把默认隔离级别改为 REPEATABLE READ/SERIALIZABLE；撤销/关闭/批次/分诊入口对 `triage_transaction_isolation_unsupported` 一律 ROLLBACK 并以 READ COMMITTED 新事务重试（禁止原事务继续）。既有 B2-1 行锁重检、B2-2 归属二次验证与 B3-1 `aipm_timeline_fn` 能力隔离设计不变。
 - **T-B2/T-B5（测试执行）**：在隔离测试 PostgreSQL 上执行新增可执行脚本 `TEST-ROUND-5-ISOLATION-AND-CAPABILITY.sh` / `.sql`，覆盖 BT-ISO-01…08（READ COMMITTED 双向并发与批次关闭、REPEATABLE READ/SERIALIZABLE 拒绝、多分诊并发、回滚重试、撤销/关闭提交后 G-2 行为）与 BT-CAP-07…12（统一函数成功路径、app 直写/旧 GUC/SET ROLE 拒绝、缺 schema USAGE 断言检出、移除/恢复 `aipm_timeline_fn` 权限的负向与恢复测试）；同时重跑既有 BT-TXN/BT-CAP/BT-TL 回归。需要管理员/bootstrap 权限构造负向条件的用例必须标注管理员信任边界，不冒充普通角色隔离证据；当前状态全部「已定义、尚未执行」。
 - 本增量仅更新 `result/DEV-TASK-174/**` 候选；不创建/激活 176/177。
+
+
+## 5. Owner Decision Addendum 对齐（2026-12-27）
+
+- U-5 已接受 Option A（映射保留）。数据盘点、可恢复备份和逐行 Owner 授权是正式迁移前置；Backend 实现方不得代 Owner 决定旧 `inactive` 行的去向。
+- U-6 已接受 Alpha 不提供显式引用移除；API/UI 不提供移除入口。
+- Vue 3 是 HCI-01 的主且唯一规划前端方向；目标仓库为 `Idevance/ai-pm-frontend`。DEV-TASK-176/177 仍是拆分提案，不因本补遗自动登记或激活。
+- 既有 DEV-TASK-175 Button 任务不在本补遗范围内；复用关系未经兼容性审计不得假定。
+- 权威记录：[OWNER-DECISION-ADDENDUM-2026-12-27.md](OWNER-DECISION-ADDENDUM-2026-12-27.md)。
