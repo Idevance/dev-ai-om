@@ -142,3 +142,18 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
   4. 失败副作用 epoch 归属：`fetchProfile`/`updateProfile`/`changePassword`/`performRefresh` 的终态 endSession 与不确定路径 best-effort logout 均绑定发起时的 epoch —— 延迟返回的旧刷新既不能终止新会话，也不能用旧 token 撤销新会话凭证。
 - 测试：新增 8 项（机器 LOGIN_START 矩阵 + 7 项服务层场景），全量 **159/159（15 文件）**；lint 0/0、tsc -b 干净、build 成功。
 - 契约与安全基线未动：无任何存储 API/Cookie/跨 tab 共享；IAM API 形状不变。
+
+## 附：R1.1 复审整改（2026-12-27，响应 R1 NOT ACCEPTED）
+
+- **复审发现成立**：R1 修复的成功路径有 epoch 归属校验，但 catch 中的失败清理（store.clear + LOGIN_FAILURE）无条件执行。旧登录 A 迟到失败时：(a) 若新登录 B 在飞，LOGIN_FAILURE 把 B 的 authenticating 打回 anonymous，B 随后被误判 stale 丢弃；(b) 若 B 已成功，store.clear 清掉 B 凭据却留下 authenticated 空壳会话。
+- **修复**（frontend `4962b2f`）：失败清理与成功路径同样绑定 epoch 归属——仅当机器 epoch 未变且仍处 authenticating（即本登录仍拥有流程）时才执行 store.clear + LOGIN_FAILURE；否则零副作用（既不清 store 也不动机器状态）。
+- **测试 +3 并做了失效性反跑验证**：三项新测试对修复前实现（7419a4a）全部失败、对修复后实现全部通过——A 迟到失败×B 在飞（B 存活并完成）/ A 迟到失败×B 已成功（会话、凭据、profile 读取完好）/ A 迟到**成功**×B 已成功（结果丢弃不安装 + best-effort 撤销 A 新铸凭证）。
+- **四门**：vitest **162/162**（15 文件 = 151 原始 + 8 R1 + 3 R1.1）、biome 0/0、tsc -b 干净、build 成功。
+- **HEAD 链**：e13b43c（实施）→ f62e786（dev 代理）→ 9b9b34b（Owner 直推 AGENTS.md）→ 7419a4a（R1）→ **4962b2f（R1.1，已推送）**。
+
+### 变更清单澄清（响应复审两项记录疑问）
+
+1. **`vite.config.ts`（f62e786，在 R1 报告基线 e13b43c 之后、R1 之前追加）**：dev-server-only 的同源 `/gw` 代理（→ `http://10.1.1.20:8092`，Owner 声明的 TEST 环境网关），用途是让本地 dev server 能直连真实 IAM 做冒烟测试（复现生产 nginx 拓扑，避免 CORS 改造）；对 build/CI 零影响。**不属 R1 修复内容**——它先于 R1 提交进入分支，GitHub compare 因此将其计入。是否保留在共享分支属 Owner 决定：保留理由是任何开发者可用同一拓扑连真实后端；如要求移除或改为环境变量门控，可在验收时提出，我另行提交。
+2. **`AGENTS.md`（9b9b34b）**：Owner 本人在 R1 期间直推该分支的提交（author leo.lu），非本任务变更，compare 范围将其计入而已。
+
+当前状态：`R1.1 REMEDIATED — PENDING RE-REVIEW`。
