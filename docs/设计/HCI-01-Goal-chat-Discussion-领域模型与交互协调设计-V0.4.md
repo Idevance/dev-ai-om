@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat / Discussion 领域模型与交互协调设计 V0.4
 
 - 日期：2026-12-27
-- 状态：**DESIGN CANDIDATE V0.4 — 待 DEV-TASK-173 定向独立设计复审与 Owner 验收；不构成实现授权**
+- 状态：**DESIGN CANDIDATE V0.4 — ChatGPT 直接设计评审完成（PASS WITH CONDITIONS）；待 Owner Design Acceptance；不构成实现授权**
 - 任务：DEV-TASK-173（[GitHub Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)）
 - 精确来源基线：V0.3 accepted candidate commit `236a6153203aab8647ac760277f4fdefaad18d23`；V0.3 blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`（不可变）
 - V0.2 source blob：89d982c169cf58de893a82864d95787ec4dd2252（不可变历史候选）
@@ -403,7 +403,9 @@ Subject 成功废除时，其 SubjectDiscussion 同步归档。归档不是删�
 1. 此操作不可逆，原 Subject 不能恢复。
 2. 该 Subject 的 SubjectDiscussion 将变为 archived / 只读。
 3. 历史消息、Execution、Output 将保留，不会因废除而删除。
-4. 若存在 queued/running Execution，操作会被拒绝，且系统不会自动取消这些 Execution。
+4. 若被废除 Subject 是其直接父 Subject 的当前方向和/或最终结论目标，对应指针将在废除成功时清除。
+5. 系统不会自动选择其他分支作为替代；其他分支及其指针、历史保持不变。
+6. 若存在 queued/running Execution，操作会被拒绝，且系统不会自动取消这些 Execution。
 
 确认按钮应表达明确的废除意图；普通关闭弹窗、切换 Subject 或 AI 建议均不构成确认。
 
@@ -548,7 +550,7 @@ sequenceDiagram
     participant API as Domain API
     User->>UI: 在父 Subject P 下将子分支 B 设为当前方向
     UI->>API: 提交当前方向选择（P, B，用户身份）
-    API->>API: 校验 B 是 P 的直接子分支且属于当前 GoalChat
+    API->>API: 校验 B 是 P 的 active 直接子分支且属于当前 GoalChat
     API->>API: 仅更新 P 的 current_direction 指针（§5.4.3）
     Note over API: 不改变任何 Subject/SubjectDiscussion 生命周期状态
     API->>API: 兄弟分支的 Subject、Discussion、历史与 Output 原样保留
@@ -556,6 +558,7 @@ sequenceDiagram
     UI->>UI: 更新分支导航的当前方向标识
     User->>UI: （独立操作）将子分支 C 设为最终结论
     UI->>API: 提交最终结论选择（P, C，用户身份）
+    API->>API: 校验 C 是 P 的 active 直接子分支且属于当前 GoalChat
     API->>API: 仅更新 P 的 final_conclusion 指针
     Note over API: 不隐式修改 current_direction
     User->>UI: （可选）分别清空当前方向或最终结论
@@ -655,7 +658,7 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 | I-21 | 正式 Goal/Subject Name 只能经用户确认建立或变更；AI 建议不产生正式名称变更（OQ-03）。 |
 | I-22 | GoalDiscussion 不设置 member_team；不引入 GoalDiscussion 层级的团队权限继承；团队成员关系由具体 Subject 或执行工作对象管理（OQ-05）。 |
 | I-23 | 显式引用内容必须保留来源标识并与自有消息区分；引用不复制正文、不转移消息所有权（OQ-02）。 |
-| I-24 | 每个 Subject 的当前方向与最终结论分别独立持久化；各自只能指向该 Subject 的直接子分支，且均允许为空（OQ-07/OQ-08/OQ-10）。 |
+| I-24 | 每个 Subject 的当前方向与最终结论分别独立持久化；各自只能指向该 Subject 的 `active` 直接子分支，且均允许为空；`abolished` 历史 Subject 不可作为指针目标（OQ-07/OQ-08/OQ-10）。 |
 | I-25 | 恢复分支只恢复对原 Subject/Discussion 的访问与继续讨论，不改变当前方向或最终结论；任何方向/结论变更必须由用户通过独立操作明确完成（MINOR-1 修复）。 |
 | I-26 | 当前方向与最终结论互不隐式同步；改选/清空其中一项不改变另一项。 |
 | I-27 | 若当前方向或最终结论所指向的直接子分支被明确废除，只清除指向该分支的对应指针，不自动选择替代分支；不发生跨层级自动级联（OQ-09/OQ-10）。 |
@@ -671,8 +674,8 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 | SubjectDiscussion | Subject 一对一 | 每个探索方向独立 |
 | Message | 必须关联一个 Discussion | 不再以共享 MainConversation + SubjectId 组合表达消息归属 |
 | Subject derivation | Subject 到 Subject 的来源引用 | 不建立 Discussion 父子身份；分支 Subject 经此边表达（§5.4.1） |
-| Current direction | 每个 Subject 独立持久化的当前方向指针；仅指向直接子分支；可为空 | 与最终结论独立；用户操作；非生命周期状态（OQ-07/OQ-08/OQ-10） |
-| Final conclusion | 每个 Subject 独立持久化的最终结论指针；仅指向直接子分支；可为空、可改选 | 必须由用户明确确认；与当前方向独立；非生命周期状态（OQ-07） |
+| Current direction | 每个 Subject 独立持久化的当前方向指针；仅指向同一 GoalChat 内该 Subject 的 `active` 直接子分支；可为空 | 与最终结论独立；用户操作；非生命周期状态；`abolished` 目标不可选（OQ-07/OQ-08/OQ-10） |
+| Final conclusion | 每个 Subject 独立持久化的最终结论指针；仅指向同一 GoalChat 内该 Subject 的 `active` 直接子分支；可为空、可改选 | 必须由用户明确确认；与当前方向独立；非生命周期状态；`abolished` 目标不可选（OQ-07） |
 | Subject derivation anchor | 不建模 fork_anchor | 派生关系只表达来源 Subject；历史消息通过显式上下文引用（OQ-11） |
 | Explicit context reference | 引用保留来源 Discussion 与消息身份 | 引用不复制正文、不转移所有权；区分自有与引用（OQ-02） |
 | Formal name change | 正式名称建立/变更需携带用户确认事实 | AI 建议请求不产生正式名称变更（OQ-03） |
@@ -827,7 +830,7 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 - [x] DEV-TASK-172 MINOR-1：恢复与选择独立；恢复不改变当前方向或最终结论，选择必须由独立用户操作完成。
 - [x] DEV-TASK-172 NIT-1：AC-25 补充 Setup 前置条件。
 - [x] DEV-TASK-172 NIT-2：追溯矩阵中 OQ-06 行只引用分支选择规范本体，不再将 §15 作为宽泛指针证据。
-- [ ] DEV-TASK-173 定向独立设计复审完成（另见[复审请求](../../result/DEV-TASK-173/INDEPENDENT-DESIGN-REVIEW-REQUEST.md)）。
+- [x] DEV-TASK-173 ChatGPT 直接设计评审完成：PASS WITH CONDITIONS（0 BLOCKER / 0 MAJOR / 3 MINOR / 2 NIT）；不以独立复审作为前置条件。
 - [ ] Owner 对 V0.4 设计验收完成。
 
-**最终状态：V0.4 设计候选提交 DEV-TASK-173 定向独立复审；不构成任何实现授权。**
+**最终状态：V0.4 设计候选已完成 ChatGPT 直接设计评审，等待 Owner Design Acceptance；不构成任何实现授权。**
