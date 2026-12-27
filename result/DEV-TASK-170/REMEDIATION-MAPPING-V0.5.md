@@ -190,3 +190,14 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 | R4-03 Design version history | Replace stale V0.2-only summary with V0.1–V0.5 lineage and revision-specific changes; preserve all historical design files and review outcomes. | Design §0; task README | Verify historical artifacts unchanged and version lineage is consistent. | Documentation revised; validation pending |
 
 The sole Round 4 review target is `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`. The historical Round 3 report is not overwritten. Round 4 does not change architecture, close gates, approve Owner decisions, authorize implementation or accept the design.
+
+
+### R4-02 canonical environment definitions
+
+The following exact definitions are normative across the Design, Register, Plan, Matrix, Brief, Mapping and both READMEs:
+
+- **Local development/testing:** mocks or isolated non-production IAM; synthetic accounts/data only; client state-machine implementation and testing; no claim of production safety.
+- **Controlled internal evaluation:** isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data and no external users. This is **NOT a production Pilot**.
+- **Production Pilot:** prohibited until G-04 server-side fencing, G-05 refresh-authenticated or equivalent expired-access-safe Logout, and G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
+
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of one-tab or multi-tab frontend mode. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel do not replace server-side fencing.
