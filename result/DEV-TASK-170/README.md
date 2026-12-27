@@ -1,14 +1,14 @@
 # DEV-TASK-170 — Result Archive
 
-**Status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW** — design revision V0.3 submitted for independent targeted re-review; **no security gate closed, no implementation authorized, no Owner decision made**
+**Status:** **READY_FOR_INDEPENDENT_REVIEW** — Round 3 V0.5 is the sole current review candidate; design not accepted; no gate closed, no implementation authorized, no Owner decision made
 **Task:** [DEV-TASK-170](../../docs/开发/任务/) · [Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
-**Working branch:** `docs/dev-task-170-auth-session-remediation` (revision) · Previous branch: `docs/dev-task-170-auth-session-design` · **Base:** `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
+**Working branch:** `docs/dev-task-170-auth-session-remediation` (revision) · Previous branch: `docs/dev-task-170-auth-session-design` · **Round 3 base candidate:** `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
 **Previous rejected candidate / review target:** `9da30898ec9946d84fc336c4f40c6615e099edaf` on `docs/dev-task-170-auth-session-design` (review outcome: REJECTED — REWORK AND RESUBMIT)
 **Date:** 2026-12-27
 
 ## Scope
 
-Design execution for DEV-TASK-170: authoritative IAM backend evidence verification, Authentication & Session Security Design revision (V0.1 → V0.2 → **V0.3 remediation**), IAM API Contract Evidence Matrix, Security Risks and Decisions Register, React Authentication Implementation Plan, Independent Targeted Review Brief, and this revision's item-by-item Remediation Mapping.
+Design execution for DEV-TASK-170: authoritative IAM backend evidence verification, Authentication & Session Security Design revision (V0.1 → V0.2 → V0.3 → V0.4 → **V0.5 remediation**), IAM API Contract Evidence Matrix, Security Risks and Decisions Register, React Authentication Implementation Plan, Independent Targeted Review Brief, and this revision's item-by-item Remediation Mapping.
 
 Authorized actions performed in the revision task: read-only inspection of pinned source repositories, published SDK tarball verification, read-only black-box HTTP runtime observation on `10.1.1.20`, and documentation/evidence artifacts in this directory only. Prohibited actions (source changes in `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; IAM backend/DB/schema/deploy changes; auth implementation branch/PR; merge/publish/deploy; self-approval/gate closure; deciding OD-AUTH-01…05) were not performed.
 
@@ -18,12 +18,14 @@ Authorized actions performed in the revision task: read-only inspection of pinne
 |---|---|---|
 | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md) | Original design candidate (historical baseline) | Historical, unchanged |
 | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md) | Prior design candidate submitted to first review | Historical, unchanged (rejected candidate `9da30898…`) |
-| [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | **Revised Authentication & Session Security Design** — remediation of REV-170-01…04, updated evidence V-02/V-09/V-11 | **Delivered — V0.3 candidate** |
-| [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | Verified API/session/security behavior, V-02/V-09/V-11 re-checks, runtime black-box §6, config vs runtime §7, refresh mechanics §8, forgot/reset scope §9, UNKNOWN list §10 | **Delivered — V1.1** |
+| [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | Historical remediation candidate | Historical, unchanged |
+| [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md) | Round 2 candidate | Historical, unchanged |
+| [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) | Round 3 candidate addressing R3-01…R3-04 | **Current sole review candidate** |
+| [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | Verified API/session/security behavior, V-02/V-09/V-11 re-checks, runtime black-box §6, config vs runtime §7, refresh mechanics §8, forgot/reset scope §9, UNKNOWN list §10 | **Delivered — V1.2** |
 | [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | Risks with owner/closure condition/verification evidence, gates B-01…B-08 (all OPEN), candidate decisions, Owner decisions OD-AUTH-01…05 (all PENDING) | **Delivered — V1.1** |
 | [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | Post-acceptance React plan split current-capable vs backend-dependent; work packages WP-00…WP-12 | **Delivered — V1.1 (not authorized)** |
-| [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) | Re-review instructions for V0.3, mandatory REV/V checks, finding format, verdict options | **Delivered — V2.0; re-review not yet performed** |
-| [REMEDIATION-MAPPING-V0.3.md](REMEDIATION-MAPPING-V0.3.md) | Item-by-item mapping of REV-170-01…04, V-02/V-09/V-11 evidence, cross-document consistency matrix, gate/Owner attestations | **Delivered — V0.3** |
+| [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) | Re-review instructions for V0.3, mandatory REV/V checks, finding format, verdict options | **Delivered — V3.0; current review brief** |
+| [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.3.md) | Item-by-item mapping of REV-170-01…04, V-02/V-09/V-11 evidence, cross-document consistency matrix, gate/Owner attestations | **Historical — V0.3** |
 | README.md (this file) | Index, provenance and review target pin | Handoff index commit |
 
 ## Evidence inputs (source baseline, all re-verifiable)
@@ -42,7 +44,7 @@ Evidence classes (`SOURCE` / `TEST` / `CONFIG` / `ARTIFACT` / `RUNTIME` / `UNKNO
 
 ## Current gate
 
-**REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW.** **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
+**READY_FOR_INDEPENDENT_REVIEW.** Design acceptance is pending. **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
 
 - **B-01** HttpOnly refresh cookie + CSRF/Origin/CORS backend capability or Owner `OD-AUTH-01` interim storage decision
 - **B-02** TLS + security headers + exposure hardening
@@ -60,8 +62,8 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 - Repository: `Idevance/dev-ai-om`
 - Revision branch: `docs/dev-task-170-auth-session-remediation`
 - Base commit: `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
-- **Candidate documents commit (immutable content target, sole review target): `90c4fec96478fa9bb07cfe1118ad8889ff54379c`**
-- Handoff index commit: the child commit in which README/pin lines are updated (docs-only; no design-content change to the candidate documents)
+- **Round 3 candidate documents commit (immutable content target, sole review target): `TO_BE_PINNED_AFTER_CANDIDATE_COMMIT`**
+- Handoff/index commit: child commit pinning the candidate SHA in the Brief, Mapping and READMEs; docs-only metadata update
 
 Exact blob SHAs at candidate commit `90c4fec96478fa9bb07cfe1118ad8889ff54379c`:
 
@@ -87,3 +89,7 @@ Reviewer must verify these blobs at the candidate commit and reopen all source p
 - Independent targeted re-review: **requested, not yet performed**. Design executor does not approve this candidate and does not announce ACCEPT / ACCEPT WITH CONDITIONS.
 
 [End of file.]
+
+## Round 3 remediation report
+
+See [REMEDIATION-REPORT-ROUND-3.md](REMEDIATION-REPORT-ROUND-3.md) for the R3-01…R3-04 file/section mapping and validation record.

@@ -1,25 +1,35 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
-**Version:** V1.2 (Remediation Round 2; aligned to Design V0.4)
-**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.4 pending; Owner decisions OD-AUTH-01…05 pending.
+**Version:** V1.2 (Round 3 alignment)
+**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.5 pending; Owner decisions OD-AUTH-01…05 pending.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
 **Date:** 2026-12-27
-**Companions:** [Design V0.3](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) · [Matrix V1.1](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.1](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.3](REMEDIATION-MAPPING-V0.3.md) · [Review Brief V2.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
+**Companions:** [Design V0.5](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) · [Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.5](REMEDIATION-MAPPING-V0.5.md) · [Review Brief V2.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
 
 ---
 
 ## 0. Plan boundaries and preconditions
 
-1. **No code in this task.** This plan becomes executable only after: (a) independent review of V0.3 passes; (b) Idevance Owner explicitly authorizes an implementation task; (c) decisions/conditions required for the chosen scope are recorded.
+1. **No code in this task.** This plan becomes executable only after: (a) independent review of V0.5 passes; (b) Idevance Owner explicitly authorizes an implementation task; (c) decisions/conditions required for the chosen scope are recorded.
 2. **Current backend capability boundary:** JSON Refresh only; no Cookie/CORS/CSRF; refresh non-transactional with all-user replay revocation and no grace/idempotency; logout requires valid access token; Forgot password enumeration under mail failure; documented deployment SMTP unset.
 3. **Therefore plan work is split into:**
-   - **A. Implementable now with current backend (if approved):** single-tab memory-only auth, JSON adapter, state machine, LogoutTransaction, React provider/guards/pages, change password, profile read, honest unconfirmed state, hidden/disabled Forgot/Reset. Subject to B-05 (Shell/SDK), B-02 (TLS/headers for real deployment), B-03 acceptance of §4–§5 protocol, and OD-AUTH-01/02/03/04/05.
+   - **A. Implementable now with current backend (if approved):** single-tab memory-only auth, JSON adapter, state machine, LogoutTransaction, React provider/guards/pages, change password, profile read, honest unconfirmed state, hidden/disabled Forgot/Reset. Technically implementable for local development/testing only; this is not a production-Pilot safety determination. Controlled internal evaluation requires isolated non-production infrastructure, synthetic/non-sensitive accounts, written risk acceptance, manual monitoring and no production user data. Production Pilot is prohibited until G-04/G-05/G-07 are implemented and independently verified, B-02 and all other applicable gates are satisfied, and explicit Owner authorization is recorded. Subject to B-05, B-02, B-03 and OD-AUTH-01/02/03/04/05.
    - **B. Backend-dependent (blocked; requires backend design/implementation task):** Cookie Refresh, CSRF/Origin/CORS, transactional/idempotent refresh, grace, family revocation, logout/refresh fencing, refresh-authenticated logout, distinct error codes, Forgot/Reset hardening, TTL/cleanup.
 4. **Prohibited in implementation follow-up unless separately authorized:** modifying `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` during *this* task; Vue/Pinia migration; AI Chat/Streaming/Tool Calling/Human Gate.
 5. **Dependency policy:** do not take a runtime dependency on published `iam-services@1.10.1` (conflicting non-rotation docs, HTTP private registry, missing lockfile integrity, UNKNOWN provenance — R-22/B-06). Implement a vendored typed `src/auth/api` adapter matching Matrix contracts; revisit SDK only after correction.
 
 ---
+
+## 0.1 Pilot boundary — feasibility versus authorization
+
+The single-tab memory-only client state machine, JSON adapter and local LogoutTransaction are technically implementable. This is a statement about client implementation/testability, not a finding that the current backend makes the flow safe for production.
+
+- **Local development/testing:** mocks or isolated non-production IAM; synthetic accounts/data only. Test concurrent Refresh/Logout interleavings and prove the client does not resurrect local state.
+- **Controlled internal evaluation:** isolated non-production environment only; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and stop procedure; no production tenants/data or external users. This is not a production Pilot.
+- **Production Pilot:** prohibited until G-04 server-side fencing prevents a successor refresh credential being committed after Logout/password-change revocation; G-05 provides refresh-authenticated or equivalent expired-access-safe Logout; G-07 exposes distinct refresh error codes; all three are independently verified. B-02 and other applicable gates plus explicit Owner authorization are also required.
+
+Client-side sequencing does not resolve the backend race: mutex/epoch/abort/BroadcastChannel can control local state and request initiation, but cannot cancel or atomically order backend operations already in flight. The backend must enforce ordering/fencing.
 
 ## 1. Target module architecture (within `Idevance/frontend`, React)
 
@@ -53,7 +63,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 ### WP-00 — Preconditions & contract freeze (no code)
 
 - **Type:** Governance.
-- **Entry:** Independent review accepts V0.3 remediation; Owner authorizes implementation task; B-05 Shell contract revision accepted; OD-AUTH-01…05 recorded (or explicitly deferred with chosen interim defaults).
+- **Entry:** Independent review accepts V0.5 remediation; Owner authorizes implementation task; B-05 Shell contract revision accepted; OD-AUTH-01…05 recorded (or explicitly deferred with chosen interim defaults).
 - **Deliverables:** recorded decision links; frozen route map (`/login`, `/auth/session-expired`, `/auth/forgot-password` gated, `/auth/reset-password` gated, protected mount points).
 - **Exit evidence:** decision record + review verdict link; no code before this.
 
@@ -73,7 +83,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 - **Type:** A.
 - **REV coverage:** REV-170-03 JSON contract; REV-170-01 inputs.
-- **Interface:** `JsonRefreshStrategy` exactly as V0.3 §6.1 — separate methods, explicit `refresh({refreshToken})`; **no generic `refresh(refreshToken)` shared with cookie**.
+- **Interface:** `JsonRefreshStrategy` exactly as V0.5 §6.1 — separate methods, explicit `refresh({refreshToken})`; **no generic `refresh(refreshToken)` shared with cookie**.
 - **Endpoints:**
   - `POST /gw/v1/iam/auth/login` `{username,password}` — no `tenant_slug` in V1 (OD-AUTH-03 default).
   - `POST /gw/v1/iam/auth/refresh` `{refresh_token}` → strict `LoginResponse` (new refresh required and `!== presented`; identical token → protocol violation).
@@ -87,13 +97,13 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 - **Type:** B (backend-dependent; contract only).
 - **REV coverage:** REV-170-03 cookie contract.
-- **Tasks:** define `CookieRefreshStrategy` interface matching V0.3 §6.2 (`refresh({csrfToken})`, `logout({csrfToken})`, `credentials:"include"` etc.) as types + documentation; adapter implementation **not enabled** and not exported to app; unit test only that app composition refuses cookie mode unless build flag + B-01 closure recorded.
+- **Tasks:** define `CookieRefreshStrategy` interface matching V0.5 §6.2 (`refresh({csrfToken})`, `logout({csrfToken})`, `credentials:"include"` etc.) as types + documentation; adapter implementation **not enabled** and not exported to app; unit test only that app composition refuses cookie mode unless build flag + B-01 closure recorded.
 - **Dependency:** backend Cookie/CSRF/Origin/CORS implementation + HTTPS + G-01/G-02/G-04; R-29.
 
 ### WP-04 — Auth state machine (pure)
 
 - **Type:** A.
-- **REV coverage:** REV-170-01 state outcomes; REV-170-02 signing_out; V0.3 §8.
+- **REV coverage:** REV-170-01 state outcomes; REV-170-02 signing_out; V0.5 §8.
 - **States:** `initializing | anonymous | authenticating | authenticated | refreshing (internal flag) | reauth_required | signing_out | unavailable`.
 - **Events:** `BOOT_COMPLETE`, `LOGIN_START`, `LOGIN_SUCCESS`, `LOGIN_FAILURE`, `LOGIN_UNAVAILABLE`, `REFRESH_START`, `REFRESH_SUCCESS`, `REFRESH_TERMINAL_401`, `REFRESH_UNCERTAIN`, `REFRESH_PREDISPATCH_FAIL`, `LOGOUT_START`, `LOGOUT_RESULT_REVOKED`, `LOGOUT_RESULT_UNCONFIRMED`, `CLEAR_NOTICE`, `BROADCAST_SESSION_ENDED`.
 - **Guards:** epoch increments on every leaving-auth transition; `authenticated` requires fresh `LoginResponse`; `reauth_required` cannot enter `authenticated` without login; `signing_out` ignores refresh completions except quarantine token handoff flag; late async events tagged with epoch and dropped if stale.
@@ -123,10 +133,10 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - **Tasks:**
   1. `beginLogout()` synchronous: epoch++, state `signing_out`, snapshot credentials into private `LogoutTransaction`, clear public user/profile, `queryClient.clear()`/domain caches, clear refresh token from store; protected boundary renders no protected UI.
   2. Gate: block new refresh; abort/wait in-flight refresh (bounded grace) and quarantine; single logout promise for repeated clicks.
-  3. `LogoutTransaction.revokeAllOnce` implements V0.4 §5.2–§5.5 structured result: received 204 → `refresh_credentials_revoked` plus `accessTokenInvalidation: unconfirmed`; non-204/network/lost response → `unconfirmed`; never retry a dispatched refresh.
+  3. `LogoutTransaction.revokeAllOnce` implements V0.5 §5.2–§5.5 structured result: received 204 → `refresh_credentials_revoked` plus `accessTokenInvalidation: unconfirmed`; non-204/network/lost response → `unconfirmed`; never retry a dispatched refresh.
   4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with structured notice `{kind:'logout', refreshCredentials:'revoked'|'unconfirmed', accessTokenInvalidation:'unconfirmed'}`.
-  5. UI notice components use V0.4 §5.4 wording: 204 means refresh credentials revoked, not Access Token invalidation; other devices' existing Access JWTs may remain valid until expiry.
-- **Tests (V0.3 §5.3 matrix fully enumerated):**
+  5. UI notice components use V0.5 §5.4 wording: 204 means refresh credentials revoked, not Access Token invalidation; other devices' existing Access JWTs may remain valid until expiry.
+- **Tests (V0.5 §5.3 matrix fully enumerated):**
   - valid access + refresh → single logout call 204 → `refresh_credentials_revoked` + `accessTokenInvalidation: unconfirmed`, no refresh call.
   - access expired, refresh present, refresh 200, logout 204 → calls order refresh→logout; state never `authenticated`; tokens never in public state; result still says Access Token invalidation `unconfirmed`.
   - access expired, refresh 401 → no logout call; `unconfirmed`; no retry; tokens disposed.
@@ -234,7 +244,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - [ ] WP-00 prerequisites recorded (review verdict, Owner authorization, decisions).
 - [ ] WP-01…WP-11 code + unit/component tests pass; lint/typecheck pass.
 - [ ] No token in storage/URL/context/logs; no SDK `iam-services` runtime dependency; no Vue/Pinia; no AI Chat scope touched.
-- [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.4 §4.3/§5.3.
+- [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.5 §4.3/§5.3.
 - [ ] Forgot hidden / Reset disabled without flag; no false "recovery available" copy.
 - [ ] UI never claims all-device Access Token invalidation, including after 204; never retries refresh after dispatch.
 - [ ] Staging verification evidence (after B-07) attached.
@@ -254,7 +264,7 @@ No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Id
 
 ### WP-06 — R2 regression additions (required)
 
-Map executable tests to Design V0.4 §5.3–§5.4:
+Map executable tests to Design V0.5 §5.3–§5.4:
 - IAM logout returns 204: result is `refresh_credentials_revoked`, while `accessTokenInvalidation` remains `unconfirmed`.
 - Current-device Redis blacklist failure is not represented as confirmed Access Token invalidation.
 - Another device's pre-existing Access JWT remains explicitly potentially valid until expiry after 204; UI never says “all devices signed out”.

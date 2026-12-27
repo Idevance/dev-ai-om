@@ -1,13 +1,13 @@
 # DEV-TASK-170 — Independent Targeted Review Brief
 
-**Brief version:** V2.1 (Remediation Round 2; exact V0.4 candidate SHA is recorded in Issue #60)
+**Brief version:** V3.0 (Remediation Round 3; sole review target pinned below)
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
-**Review target (sole candidate commit):** `90c4fec96478fa9bb07cfe1118ad8889ff54379c`
+**Review target (sole immutable candidate commit):** `TO_BE_PINNED_AFTER_CANDIDATE_COMMIT`
 **Date:** 2026-12-27
 **Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
-**Current executor status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW** (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
+**Current executor status:** **READY_FOR_INDEPENDENT_REVIEW** (design not accepted; gates remain open) (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
 
 ---
 
@@ -15,11 +15,11 @@
 
 | Artifact | Role |
 |---|---|
-| [`REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md`](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | Revised authentication & session security design (REV-170-01…04) |
-| [`IAM-API-CONTRACT-EVIDENCE-MATRIX.md`](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | V1.1 evidence matrix incl. V-02/V-09/V-11 re-checks, runtime §6, config parity §7, refresh mechanics §8, reset scope §9, UNKNOWNs §10 |
-| [`SECURITY-RISKS-AND-DECISIONS-REGISTER.md`](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | V1.1 risks with owner/closure/verification evidence, gates B-01…B-08, candidate decisions, pending Owner decisions |
-| [`REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md`](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | V1.1 implementation plan split current-capable vs backend-dependent |
-| [`REMEDIATION-MAPPING-V0.3.md`](REMEDIATION-MAPPING-V0.3.md) | Item-by-item remediation mapping, consistency matrix, gate/Owner attestations |
+| [`REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md`](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) | Revised authentication & session security design (REV-170-01…04) |
+| [`IAM-API-CONTRACT-EVIDENCE-MATRIX.md`](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | V1.2 evidence matrix incl. V-02/V-09/V-11 re-checks, runtime §6, config parity §7, refresh mechanics §8, reset scope §9, UNKNOWNs §10 |
+| [`SECURITY-RISKS-AND-DECISIONS-REGISTER.md`](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | V1.2 risks with owner/closure/verification evidence, gates B-01…B-08, candidate decisions, pending Owner decisions |
+| [`REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md`](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | V1.2 implementation plan split current-capable vs backend-dependent |
+| [`REMEDIATION-MAPPING-V0.5.md`](REMEDIATION-MAPPING-V0.3.md) | Item-by-item remediation mapping, consistency matrix, gate/Owner attestations |
 | [`README.md`](README.md) | Document index and candidate pin |
 
 Historical, **not modified**: `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md`, `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md`.
@@ -91,7 +91,7 @@ Verify:
 
 ## 5. Document consistency, gates, and boundaries
 
-1. **Consistency:** same fact/decision/risk status across V0.3, Matrix V1.1, Register V1.1, Plan V1.1, Mapping, Brief (use Mapping §7 as checklist, spot-check independently).
+1. **Consistency:** same fact/decision/risk status across Design V0.5, Matrix V1.2, Register V1.2, Plan V1.2, Mapping V0.5, Mapping, Brief (use Mapping §7 as checklist, spot-check independently).
 2. **UNKNOWN integrity:** no UNKNOWN promoted to VERIFIED; U-01…U-10 remain tracked where relevant.
 3. **Gates:** B-01…B-08 all OPEN; none silently closed or downgraded. Check closure criteria and required verification evidence columns exist for each risk.
 4. **Owner decisions:** OD-AUTH-01…05 remain PENDING; no option chosen by executor; recommendations clearly labeled candidate only.
@@ -122,12 +122,12 @@ Reviewer constraints: read-only with respect to source and gates; do not merge; 
 ## 7. Handoff / status
 
 - Current state: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
-- Next action: independently review the exact new immutable V0.4 candidate SHA recorded in Issue #60; do not substitute the prior rejected candidate `90c4fec96478fa9bb07cfe1118ad8889ff54379c`.
+- Next action: independently review the exact new immutable V0.5 candidate SHA recorded in Issue #60; do not substitute the prior rejected candidate `90c4fec96478fa9bb07cfe1118ad8889ff54379c`.
 - No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).
 
 ## 7. R2-02 — B-03 gate consistency
 
-Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory for the selected single-tab memory-only pilot. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab sessions. Confirm identical wording in Design V0.4 §10, Register §2, Mapping §8 and this Brief. No gate may be silently waived or closed.
+Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refresh; G-02 idempotency/grace; G-03 session family; G-04 logout/password-change fencing; G-05 refresh-authenticated logout; G-07 distinct refresh error codes. G-04/G-05/G-07 are mandatory for the selected single-tab memory-only pilot. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab sessions. Confirm identical wording in Design V0.5 §10, Register §2, Mapping §8 and this Brief. No gate may be silently waived or closed.
 
 ## 8. R2-03 — Refresh error contract accuracy
 
@@ -137,3 +137,14 @@ Verify service-level IAM refresh errors map to 401, while extraction/malformed J
 
 
 **Current status attestation:** B-01…B-08 **OPEN**; OD-AUTH-01…05 **PENDING**; Connected Authentication **BLOCKED**. Reviewer must not close gates or substitute an Owner decision.
+
+
+## 10. R3-04 — Single-tab feasibility versus production Pilot authorization
+
+Verify Design V0.5 §10.1, Register V1.2 Round 3 and Plan V1.2 §0.1. Local development/testing may use mocks or isolated non-production IAM with synthetic accounts/data only. Controlled internal evaluation requires isolated non-production infrastructure, synthetic/non-sensitive accounts, written risk acceptance, named operators/manual monitoring/stop procedure and no production data or external users; this is not a production Pilot. Production Pilot is prohibited until G-04 server-side fencing, G-05 refresh-authenticated or equivalent expired-access-safe Logout, and G-07 distinct refresh errors are implemented and independently verified; B-02 and other applicable gates are satisfied; explicit Owner authorization is recorded.
+
+G-04 is the cross-device concurrent Refresh/Logout race. G-05 client sequencing does not solve the server-side race: mutexes/epochs/aborts/broadcasts cannot control already-dispatched backend work. G-07 prevents generic 401 from being treated as a typed retryable failure. These conditions remain mandatory and must not be downgraded because the client algorithm is single-tab/memory-only.
+
+## 11. R3-03 — Logout result contract
+
+Confirm fields `iamLogoutResponse`, `refreshRowRevocationOperation`, `globalRefreshCredentialState`, `currentAccessJwtInvalidation`, and `otherDeviceAccessJwtValidity` do not overstate guarantees. HTTP 204 is a received response; the row operation completed; a concurrent Refresh may create a successor; Access JWT invalidation remains unconfirmed; other devices' Access JWTs may remain valid until natural expiry. No field, enum or UI copy may claim global credential/session invalidation.

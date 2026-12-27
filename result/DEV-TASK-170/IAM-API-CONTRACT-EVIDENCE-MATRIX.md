@@ -1,7 +1,7 @@
 # DEV-TASK-170 — IAM API Contract Evidence Matrix
 
-**Version:** V1.1 (remediation update; supersedes V1.0 at rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
-**Status:** Evidence artifact — accompanies Authentication & Session Security Design V0.3 (candidate; independent re-review pending)
+**Version:** V1.2 (Round 3 alignment)
+**Status:** Evidence artifact — accompanies Authentication & Session Security Design V0.5 (candidate; independent re-review pending)
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Date:** 2026-12-27
 **Rule:** every row cites pinned source, test, configuration, published artifact or runtime observation. Evidence class is explicit: `SOURCE` / `TEST` / `CONFIG` / `ARTIFACT` / `RUNTIME` / `UNKNOWN`. No inference is promoted to VERIFIED.
@@ -255,3 +255,10 @@ Pinned authority: `Idevance/infra` commit `2f5057a6304d24be6f190429f03da6c644a07
 - `services/api-gateway/src/middleware/mod.rs:309-365`: gateway blacklist enforcement.
 - 204 confirms refresh-row revocation only. Current access JWT may remain usable if Redis write fails; other devices' existing access JWTs may remain usable until natural expiry. No all-device immediate Access Token invalidation exists.
 - Service-level IAM refresh errors map to 401. Request extraction, malformed JSON, missing required fields may fail before handler including 422; wrong content type may be 415. React adapter preserves the distinction.
+
+
+## 12. Round 3 — logout concurrency and Pilot boundary
+
+The source evidence in §8 establishes that Refresh and Logout are separate, non-transactional backend operations. A same-tab client mutex can serialize local dispatch decisions but cannot guarantee server-side order for already-dispatched requests. An in-flight Refresh may persist a successor credential after Logout's refresh-row revocation operation unless the backend adds atomic generation/fencing. HTTP 204 means the Logout response was received; it does not prove global refresh credential absence after concurrent Refresh, current Access JWT invalidation, or invalidation of other devices' Access JWTs.
+
+G-04 server-side fencing, G-05 refresh-authenticated or expired-access-safe Logout, and G-07 distinct refresh error codes remain mandatory for production Pilot. Local development/testing may use mocks or isolated non-production synthetic accounts. Controlled internal evaluation requires isolated non-production infrastructure, written risk acceptance, manual monitoring and no production data. Production Pilot remains prohibited until backend capabilities are independently verified, applicable gates are satisfied and Owner authorization is recorded. B-03 remains OPEN. This section records a design boundary, not new source evidence.
