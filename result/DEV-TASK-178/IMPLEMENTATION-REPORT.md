@@ -15,7 +15,7 @@
 | 起始基线 | `main @ 2c371ad94a7f8a89be726ef42d6ea7c765fc587d`（任务固定基线，与调度时 origin/main 一致，无漂移） |
 | 最终 HEAD | `3ea874d`（fix(ci): keep lockfile tarball URLs on registry.npmjs.org） |
 | 提交序列 | `3d1310e` Phase A+B → `3ede558` Phase C+D → `e6db07a` Phase E+F → `40ceaa1` Badge 变体收敛 → `3ea874d` lockfile 修复 |
-| Draft PR | **未能创建** — gh PAT 对 Idevance/frontend 返回 403（与 ai-pm-frontend/linux-runner/window-runner/congition 同类已知权限限制）。PR 标题与正文材料已备：【本目录 `PR-BODY.md`】。需要 Owner 在 UI 中创建（正文文件可直接粘贴），或授权可创建 PR 的凭据。 |
+| Draft PR | **[PR #11](https://github.com/Idevance/frontend/pull/11) 已由 Owner 在 UI 创建**（2026-12-27；head=`3ea874d`，base=`main`；正文采用本目录 `PR-BODY.md` 材料）。gh PAT 事后修正：标题黏连与正文 HEAD 过期已通过 `gh pr edit` 修复（2026-12-27，edit 对 frontend 有效）；`pr ready --undo` 转 Draft 为 403（convertPullRequestToDraft 权限缺失）——**PR 当前为 Ready 状态，按任务纪律应保留 Review 状态直至控制会话验收，请 Owner 酌情在 UI 转为 Draft 或直接评审**。 |
 
 ## 2. 技术栈与版本（实际落地）
 
@@ -108,7 +108,8 @@ npx -y shadcn@latest add button input card badge tabs alert dropdown-menu -y
 | Run | 结果 | 提交 |
 |---|---|---|
 | [52087457002](https://github.com/Idevance/frontend/actions/runs/52087457002) | ❌→❌ rerun（npm ci 崩溃） | `40ceaa1`（见 §8 事件） |
-| **[52091062060](https://github.com/Idevance/frontend/actions/runs/52091062060)** | ✅ **SUCCESS**（Install / Lint / Typecheck / Test / Build 全过，42s） | `3ea874d` 最终 HEAD |
+| **[52091062060](https://github.com/Idevance/frontend/actions/runs/52091062060)** | ✅ **SUCCESS**（Install / Lint / Typecheck / Test / Build 全过，42s） | `3ea874d` 最终 HEAD（push 事件） |
+| [52091500918](https://github.com/Idevance/frontend/actions/runs/52091500918) | ✅ **SUCCESS**（pull_request 事件，60s） | PR #11（同 HEAD） |
 
 ### 事件记录：lockfile 内网 registry 指针
 
@@ -162,7 +163,7 @@ src/auth/pages/{LoginPage,ForgotPasswordPage,ResetPasswordPage}.tsx
 
 ## 10. 已知限制与待办
 
-1. **Draft PR 未创建**——PAT 403；材料在 `PR-BODY.md`，需 Owner 在 UI 创建或改用带 PR 权限的凭据。
+1. **PR #11 已创建（Owner，UI）但为 READY 非 Draft**——`convertPullRequestToDraft` 对 PAT 为 403，转 Draft 需 Owner 在 UI 操作；标题/正文修正（HEAD 过期）已由 `gh pr edit` 完成。
 2. **Bundle +50%**（325.7→511.3 kB，gzip ≈100→152 kB）：Base UI menu/card/tabs 原语 + lucide-react 全量 icon 包（生成组件直接 `import { Icon } from "lucide-react"`，tree-shaking 在 rolldown 下未完全生效）。建议后续任务做按需 icon 引入/vendor 拆分；build 有 chunk-size 警告（非错误）。
 3. **Badge 仅 chip 一个变体**——top-bar scope、preview pill 未并入公共组件（调用点纪律；需设计决定后再扩 variant）。
 4. **`cn` 包**（^0.5.2）是 shadcn 4.x 生成件的选择；与经典 `clsx + tailwind-merge` 双件方案不同，如对 merge 语义有要求需单一决定后统一。
@@ -176,7 +177,7 @@ src/auth/pages/{LoginPage,ForgotPasswordPage,ResetPasswordPage}.tsx
 | 前置条件 | 状态 |
 |---|---|
 | fetch 最新远端、目标分支含已实施公共组件 | ✅ `3ea874d` 就绪 |
-| **DEV-TASK-178 实施已完成并经过项目控制验收** | ⛔ **未成立** —— 尚无 Draft PR（PAT 权限受限，报告已交付）、无验收记录（Issue #68 仍为 IN PROGRESS / 未 accepted）。按 Phase G 指令「如果公共组件实施尚未验收，停止执行，不要提前在旧组件体系上实施」**已暂停实施** |
+| **DEV-TASK-178 实施已完成并经过项目控制验收** | ⛔ **未成立** —— PR #11 已就绪（CI 绿），但**验收记录尚未产生**（控制会话未评审/Owner 未确认接受；Issue #68 未更新）。按 Phase G 指令「如果公共组件实施尚未验收，停止执行，不要提前在旧组件体系上实施」**已暂停实施** |
 | main / 目标分支未预期变化 | 无（基线→最终 HEAD 提交链均为本任务授权内容；main 基线 CI 红问题源自 e2eeb3c8 的 AccountMenu lint，本分支已随迁移修复，但 main 本身未动） |
 
 **结论**：Phase G 需在项目控制会话完成对 DEV-TASK-178 的代码验收（建议以 Owner 创建 Draft PR → 控制会话评审 → Owner 确认接受为链条）之后启动。
