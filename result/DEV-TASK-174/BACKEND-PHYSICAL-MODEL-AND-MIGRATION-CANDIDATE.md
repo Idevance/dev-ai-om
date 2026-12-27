@@ -1,7 +1,7 @@
 # DEV-TASK-174 — Goal-chat V0.4 后端物理数据模型与 Migration 策略候选
 
-- 日期：2026-12-27（修订轮 1：R1–R8；修订轮 2：B1 迁移顺序、B2 inactive 分诊、B3 统一时间线跨类型序号；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加/不可变性/分页契约**；记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）；待项目控制会话复审与 Owner 设计验收；不构成实现/迁移授权**
+- 日期：2026-12-27（修订轮 1：R1–R8；修订轮 2：B1 迁移顺序、B2 inactive 分诊、B3 统一时间线跨类型序号；修订轮 3：B2 授权可信性与完整快照、B3 严格追加/不可变性/分页契约；**修订轮 4：B2-1 分诊/撤销/批次关闭并发串行化、B2-2 Subject 归属二次验证、B3-1 Timeline 函数能力隔离（专用函数执行角色）**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 4）；待项目控制会话复审与 Owner 设计验收；不构成实现/迁移授权**
 - 语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492…`）+ ODR + [修订候选](V04-REVISION-CANDIDATES.md)
 - 实现基线（审计）：`Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`（PR #87 已合并）；goal-chat 代码面 = `crates/pm-application/src/goal_chat/*` + `apps/pm-api/src/pm_goal_chat.rs`；旧迁移 = `0076/0077/0078/0083`（本轮逐表复核实际列名/约束名/索引名）。
 - 设计原则：**数据库级保证 V0.4 全部结构性不变量（1:1 恰好一个、恰属一个、直接子级、active 目标、废除不留指针、统一时间线跨类型序号唯一）；行为不变量（守卫、清指针、owner 不变）由事务 + 约束共同保证；保持 DEV-TASK-168 已合并成员协作行为零回归。**
@@ -14,6 +14,10 @@
   - **B2 快照完整性**：全量固化旧 `subject` 行 13 项快照字段 + 规范化 SHA-256 `snapshot_digest`；G-2/S3-7 逐字段精确比较 + 摘要复核（不再只比较 `updated_at`），S0 锁 `goal_chat` 与全部 inactive `subject` 行至 COMMIT，S3-7 事务内二次验证，冲突 fail-closed。
   - **B3 严格追加与不可变性**：新增 `append_discussion_timeline_entry(...)`（SECURITY DEFINER，锁目标 Discussion 行，仅分配 `next_sequence + 1`，同事务写登记行），撤销应用角色对登记表的 INSERT/UPDATE/DELETE 与 `next_sequence` 列 UPDATE；BEFORE 触发器强制 `NEW.sequence = next_sequence` 且禁止 UPDATE/DELETE；登记条目、子行身份锚与 `next_sequence` 均不可变；删除策略=不允许物理删除（撤销/隐藏语义不做，U-6 保持未决）。
   - **B3 分页契约**：排序键仅 `sequence ASC`（不再保留 `(sequence,id)` 双排序语义），不透明游标含 `{v,g,d,s,k}`，绑定 GoalChat + Discussion + 生效 kind；详见 HTTP 契约 §3.1。
+- **修订轮 4 要点（B2-1 / B2-2 / B3-1 阻塞收敛；不重新打开已冻结内容）**：
+  - **B2-1 授权撤销/批次关闭与分诊并发串行化**：`record_subject_legacy_triage` 对 `subject_triage_batch`、`subject_triage_owner_decision` 分别取 `FOR SHARE`；`close_triage_batch` 对批次行取 `FOR UPDATE`；`revoke_owner_decision` 对决策行取 `FOR UPDATE`；`open_triage_batch` 对决策行取 `FOR SHARE`。取得行锁后以新语句快照重检关闭/撤销事件（不再依赖加锁前普通 SELECT）。先取得锁的一方决定事务先后；已提交分诊行不删除，撤销后由 0085 G-2/S3-7/A10 拒绝。治理锁序 `batch → decision → goal_chat → subject → discussion` 与 PM-14 兼容、无环。
+  - **B2-2 Subject 归属二次验证**：初次读取 Subject 仅确定候选 GoalChat 锁对象；按 PM-14 锁 GoalChat 与 Subject 后，重新比较 `id`/`tenant_id`/`goal_chat_id`，并再次验证 Subject tenant = 批次 tenant、决策 tenant/purpose/target_migration；不一致 fail-closed `triage_subject_ownership_changed`，调用方必须 ROLLBACK 并在新事务重新开始；禁止在锁定旧 GoalChat 后静默接受已移动 Subject。
+  - **B3-1 Timeline 函数能力隔离**：废弃可伪造 GUC `goal_chat.timeline_allocated`；新增专用函数执行角色 `aipm_timeline_fn`（NOLOGIN/非特权/非 app 成员），`append_discussion_timeline_entry` 改为由其持有（SECURITY DEFINER + 锁定 search_path）；触发器以 `current_user = 'aipm_timeline_fn'` 验证可信执行能力；`next_sequence` 守卫拒绝应用直写/回退/跳变并只允许函数精确 +1；应用角色无 entry 直写与 `next_sequence` 更新权限且不可 `SET ROLE`；表属主/迁移角色与 DBA/超级用户属受信边界，明确不声称防御超级用户。
 
 ## 1. 现状（被替换对象）摘要
 
@@ -298,27 +302,39 @@ CREATE TABLE goal_chat.discussion_timeline_entry (
 | 跨类型唯一 | `uq_timeline_entry_discussion_sequence (tenant_id, discussion_kind, discussion_id, sequence)` | 同一 Discussion 内所有 kind 共用一个序号空间，重复（同类或跨类）INSERT 立即被唯一索引拒绝 |
 | 无孤儿 Entry | 延迟 FK + CHECK + 上述互指唯一 | 提交时不存在无子条目的 Entry，也不存在无 Entry 的子条目 |
 
-**B3 严格追加写入函数与调用路径（修订轮 3；完整 DDL 见 SQL 候选 §3 S9）**：
+**B3 严格追加写入函数与调用路径（修订轮 3；**修订轮 4 B3-1 函数能力隔离**；完整 DDL 见 SQL 候选 §3 S9）**：
 
-修订轮 2 的 `trg_timeline_entry_sequence_guard` 仅断言 `NEW.sequence <= next_sequence`，无法阻止直接 SQL 插入旧序号（如 next_sequence=10 时插 sequence=7），破坏严格追加与 keyset 分页。修订轮 3 改为**唯一权威写入函数 + 严格相等守卫 + 权限收敛**：
+修订轮 2 的 `trg_timeline_entry_sequence_guard` 仅断言 `NEW.sequence <= next_sequence`，无法阻止直接 SQL 插入旧序号（如 next_sequence=10 时插 sequence=7），破坏严格追加与 keyset 分页。修订轮 3 改为**唯一权威写入函数 + 严格相等守卫 + 权限收敛**。修订轮 4 复审指出：`goal_chat.timeline_allocated` 是调用者可自行设置的 GUC，可伪造，不能作为「唯一合法追加函数」的安全证明；故修订轮 4 改为**专用函数执行角色 + 函数所有权 + current_user 能力校验**：
 
 ```sql
 goal_chat.append_discussion_timeline_entry(
     p_tenant_id, p_goal_chat_id, p_discussion_kind, p_discussion_id,
     p_entry_kind, p_entry_id, p_message_id, p_context_reference_id)
 RETURNS goal_chat.discussion_timeline_entry
--- SECURITY DEFINER，SET search_path = goal_chat, core, pg_temp，仅授予 aipm_app EXECUTE
+-- SECURITY DEFINER；owner = aipm_timeline_fn（专用函数执行角色，NOLOGIN/NOSUPERUSER/NOINHERIT）；
+-- SET search_path = goal_chat, core, pg_temp（函数 proconfig 锁定）；仅授予 aipm_app EXECUTE；
+-- 不再设置/读取任何 GUC 凭据（原 goal_chat.timeline_allocated 已废弃，设置无效果）
 -- 1) goal_chat 行 FOR UPDATE（R3 首锁；校验 status='active'）
 -- 2) 目标 Discussion：subject 路径按 PM-14 锁序先锁 subject 行再锁 subject_discussion 行；
 --    校验 status='active'（archived/legacy_inactive → discussion_archived）
 -- 3) UPDATE discussion SET next_sequence = next_sequence + 1 RETURNING → 唯一合法 v_seq
 -- 4) 防御断言 v_seq = max(entry.sequence) + 1（同 Discussion 行锁下稳定）
--- 5) SET LOCAL goal_chat.timeline_allocated = '1'；INSERT discussion_timeline_entry(sequence=v_seq)
+-- 5) INSERT discussion_timeline_entry(sequence=v_seq) —— 触发器校验 current_user = 'aipm_timeline_fn'
 -- 6) RETURN entry；与调用方同事务的 message / context_reference / execution 共同 COMMIT
 ```
 
-- **数据库级不可绕过**：`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON discussion_timeline_entry FROM PUBLIC, aipm_app`；`REVOKE UPDATE ON goal_discussion/subject_discussion FROM PUBLIC, aipm_app`（仅授予 `subject_discussion(status, archived_at)` 列更新）；`REVOKE DELETE ON message/context_reference FROM PUBLIC, aipm_app`；`REVOKE EXECUTE ... FROM PUBLIC` 后仅向 `aipm_app` 授权 `append_discussion_timeline_entry`。
-- **严格相等守卫**：`trg_timeline_entry_strict_append`（BEFORE INSERT OR UPDATE OR DELETE）在 INSERT 时要求 `current_setting('goal_chat.timeline_allocated',true)='1'` 且 `NEW.sequence = 目标 Discussion.next_sequence`（严格相等，既拒旧序号 7，也拒 >next_sequence）；在 UPDATE/DELETE 时无条件 RAISE `timeline_entry_immutable`。`trg_*_next_sequence_guard` 要求 `next_sequence` 只能由分配函数 +1，禁止回退或人工改写。
+**B3-1 能力隔离与角色/所有权矩阵（修订轮 4 新增）**：
+
+| 角色 | 登录/属性 | 所有权 / 权限 | 可做什么 | 不可做什么 / 边界 |
+|---|---|---|---|---|
+| `aipm_app` | LOGIN 运行期应用角色（非超级用户、非 BYPASSRLS） | 无表/函数所有权；`SELECT` 时间线与讨论表、`UPDATE(subject_discussion.status, archived_at)`、`EXECUTE append_discussion_timeline_entry` 等 | 经统一函数取号并同事务写 message/context_reference；正常业务读写 | 不能直接 INSERT/UPDATE/DELETE `discussion_timeline_entry`；不能 UPDATE `next_sequence`；**不是** `aipm_timeline_fn` 成员（不能 `SET ROLE`）；设置旧 GUC 无效 |
+| `aipm_timeline_fn` | **NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE** 专用函数执行角色 | `append_discussion_timeline_entry` 属主（SECURITY DEFINER）；表权限仅：`discussion_timeline_entry` INSERT/SELECT；`goal_discussion`/`subject_discussion` SELECT + `UPDATE(next_sequence)`；`goal_chat`/`subject` SELECT + 行锁最小列 UPDATE(id) | 仅在执行所拥有的 append 函数时以 `current_user='aipm_timeline_fn'` 通过触发器能力校验，取号 + 插入 entry | 无登录会话；未被任何 app/分诊角色持有成员资格；不能被 `SET ROLE` 冒用；无 UPDATE/DELETE entry、无 schema CREATE |
+| `aipm_migrator` | 迁移/DDL 属主（LOGIN 仅迁移期，受信任） | schema/表/触发器/守卫函数属主；可在部署 bootstrap 持有 `aipm_timeline_fn` 成员资格用于 `ALTER FUNCTION ... OWNER TO`；不用于运行期连接 | 执行 0084/0085 DDL 与 S4 历史回填（S9 触发器建立之前） | 运行期直接 INSERT entry 也会被触发器 `current_user <> 'aipm_timeline_fn'` 拒绝；但其属主 DDL 能力（DISABLE TRIGGER/ALTER OWNER/DROP）属受信边界 |
+| 数据库管理员 / 超级用户 | DBA | 可为任意角色、改写/禁用触发器、改函数属主 | — | **明确不防御**：拥有超级用户权限的管理员可绕过所有数据库约束；测试若需用属主/DBA 构造负向条件，必须标注为管理员信任边界测试 |
+
+- **可信能力来源**：`current_user` 校验（`SECURITY DEFINER` 函数体内恒为函数属主 `aipm_timeline_fn`），不是可伪造 GUC。应用/普通角色无法 `SET ROLE aipm_timeline_fn`（无成员资格，0084 §1.0 与 0085 S12 A11 / D-7 校验并拒绝迁移）；直接 SQL 的 `current_user` 是会话角色（如 `aipm_app`），在入口先被权限拒绝，纵深触发器亦拒绝。
+- **权限收敛**：`REVOKE CREATE ON SCHEMA goal_chat FROM PUBLIC, aipm_app`；`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON discussion_timeline_entry FROM PUBLIC, aipm_app, 分诊角色, aipm_timeline_fn`，再仅向 `aipm_timeline_fn` 授予 `INSERT, SELECT`；`REVOKE UPDATE ON goal_discussion/subject_discussion FROM PUBLIC, aipm_app, 分诊角色`，仅向 `aipm_app` 授予 `subject_discussion(status, archived_at)`、向 `aipm_timeline_fn` 授予 `UPDATE(next_sequence)`；`REVOKE DELETE ON message/context_reference FROM PUBLIC, aipm_app, 分诊角色`；`REVOKE ALL ON FUNCTION append... FROM PUBLIC,...` 后仅向 `aipm_app` 授予 EXECUTE，最后 `ALTER FUNCTION ... OWNER TO aipm_timeline_fn`。`aipm_timeline_fn` 对 `goal_chat`/`subject` 的列级 `UPDATE(id)` 仅用于满足 PostgreSQL `SELECT ... FOR UPDATE` 所需的「至少一列 UPDATE」权限，函数本身不修改这些列。
+- **严格相等守卫**：`trg_timeline_entry_strict_append`（BEFORE INSERT OR UPDATE OR DELETE）在 INSERT 时要求 `current_user = 'aipm_timeline_fn'`（否则 `timeline_entry_direct_insert_forbidden`）且 `NEW.sequence = 目标 Discussion.next_sequence`（严格相等，既拒旧序号 7，也拒 >next_sequence）；在 UPDATE/DELETE 时无条件 RAISE `timeline_entry_immutable`。`trg_*_next_sequence_guard`（BEFORE INSERT OR UPDATE）要求 INSERT 初值只能为 0、UPDATE 的 `next_sequence` 只能由 `current_user='aipm_timeline_fn'` 精确 +1，禁止回退、跳变或人工改写。
 - **回滚语义**：取号、更新 `next_sequence`、登记行与子行同一事务；回滚撤销全部三者，不留下空洞或孤儿；已提交序列恒为 1..n 连续、单调递增、不可复用。
 - **`uq_timeline_entry_discussion_sequence` 保留**为跨类型唯一最终兜底（B3 修订轮 2 成果不回退）。
 
@@ -453,7 +469,7 @@ ALTER TABLE goal_chat.output
 |---|---|
 | 创建 GoalChat | 预生成双 id；INSERT goal_discussion（next_sequence=0）+ INSERT goal_chat（携带 goal_discussion_id）；DEFERRED FK 提交边界校验；不创建 Subject（AC-01）；collaboration_mode 缺省 single_lead |
 | 创建 Subject / 派生 | goal_chat 行 FOR UPDATE（active）→ 预生成 subject_id + sd_id → INSERT subject（subject_discussion_id=sd_id）+ INSERT subject_discussion（subject_id=sid）；零继承；派生仅写 derived_from_subject_id；幂等 `client_request_id` |
-| 追加消息 | 幂等命中先重放（不取号）→ 同事务调用 `append_discussion_timeline_entry(entry_kind='message')`（内部按 PM-14 锁序：goal_chat 首锁 → subject → 目标 SD/GD；只分配 `next_sequence+1` 并写登记行）→ INSERT message（同 `entry_id`/`v_seq`/Discussion 锚）→（需要时）INSERT execution（queued）→ COMMIT（延迟 FK 校验 exactly-one） |
+| 追加消息 | 幂等命中先重放（不取号）→ 同事务调用 `append_discussion_timeline_entry(entry_kind='message')`（SECURITY DEFINER，owner=`aipm_timeline_fn`；内部按 PM-14 锁序：goal_chat 首锁 → subject → 目标 SD/GD；只分配 `next_sequence+1` 并以 `current_user=aipm_timeline_fn` 通过能力守卫写登记行；不依赖 GUC）→ INSERT message（同 `entry_id`/`v_seq`/Discussion 锚）→（需要时）INSERT execution（queued）→ COMMIT（延迟 FK 校验 exactly-one） |
 | 创建引用 | 同对命中先重放（不取号）→ 同事务调用 `append_discussion_timeline_entry(entry_kind='context_reference')` → INSERT context_reference（同 `entry_id`/`v_seq`/目标 Discussion 锚/source_message_id）→ COMMIT |
 | 指针设置/改选/清空 | goal_chat 行 FOR UPDATE → subject 行 UPDATE；PM-10 触发器 + 直接子级 FK 兜底；不触碰其他行 |
 | 正式命名 | goal_chat 行 FOR UPDATE → subject 行 UPDATE（title + official_name_confirmed_by=调用者 principal + at=now()）；active human 服务端实核（R7-2） |
@@ -496,10 +512,14 @@ ALTER TABLE goal_chat.subject
 
 ### PM-14 全局锁序与并发交错（R3；B3 更新）
 
-全局锁序不变：`goal_chat 行 (FOR UPDATE) → 直接父 subject → 目标子 subject → subject_discussion → goal_discussion / message / execution / member_assignment / output / context_reference / discussion_timeline_entry`（新行 INSERT 的 FK 校验取 KEY SHARE）。
+全局锁序不变：`goal_chat 行 (FOR UPDATE) → 直接父 subject → 目标子 subject → subject_discussion → goal_discussion / message / execution / member_assignment / output / context_reference / discussion_timeline_entry`（新行 INSERT 的 FK 校验取 KEY SHARE）。**分诊治理锁（修订轮 4）**位于域锁之前：`subject_triage_batch FOR SHARE → subject_triage_owner_decision FOR SHARE → goal_chat FOR UPDATE → subject FOR UPDATE → INSERT subject_legacy_triage`；`revoke_owner_decision` 仅取决策行 `FOR UPDATE`，`close_triage_batch` 仅取批次行 `FOR UPDATE`，`open_triage_batch` 仅取决策行 `FOR SHARE`——三者均不取任何域锁，故与 PM-14 域锁及彼此无环。
 
 | 写路径 | 显式取锁（顺序） | 隐式锁 | 串行化点 |
 |---|---|---|---|
+| 分诊 `record_subject_legacy_triage`（修订轮 4） | batch FOR SHARE → decision FOR SHARE → goal_chat FOR UPDATE（按初次读取候选）→ subject FOR UPDATE | decision/batch FK、ledger INSERT | 决策行锁与撤销互斥；批次行锁与关闭互斥；Subject 行锁串行化同 Subject 分诊；锁后二次归属验证 |
+| 授权撤销 `revoke_owner_decision`（修订轮 4） | decision FOR UPDATE | revocation FK（decision KEY SHARE 已被 UPDATE 覆盖） | 决策行：撤销先持锁则分诊等待后看到撤销；分诊先持 SHARE 则撤销等待其提交，已提交分诊行保留并由 G-2 拒绝 |
+| 批次关闭 `close_triage_batch`（修订轮 4） | batch FOR UPDATE | closure FK | 批次行：关闭先持锁则新分诊等待后 `triage_batch_closed`；分诊先持 SHARE 则关闭等待其提交，既有分诊有效仅阻止新增 |
+| 建立批次 `open_triage_batch`（修订轮 4） | decision FOR SHARE | batch INSERT/FK | 决策行：与撤销互斥；撤销已提交则拒绝开批次 |
 | 创建 GoalChat 聚合 | 无（全新行 INSERT×2） | goal_chat 行 KEY SHARE（discussion FK） | 新聚合无竞争 |
 | 创建 Subject/派生 | goal_chat FOR UPDATE → INSERT subject + SD | goal_chat/subject KEY SHARE | goal_chat 行 |
 | 追加消息 | goal_chat FOR UPDATE → 目标 Discussion 行 UPDATE 取号（行锁）→ INSERT entry → INSERT message → INSERT execution | discussion KEY SHARE、entry/message FK | goal_chat 行 + discussion 行锁；`uq_timeline_entry_discussion_sequence` 唯一索引兜底 |
@@ -533,7 +553,7 @@ ALTER TABLE goal_chat.subject
   2. `migrations/0085_goal_chat_v04_discussion_model.sql` —— 阶段 C：正式 V0.4 迁移（即任务书所称「正式 Migration 0084」正文；编号顺延 1；实现 Task 开工时以 `ls migrations/` 复核取号）。
 - 完整可执行 SQL、逐步前置/结果/断言、依赖顺序核对表：[MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md)。
 - **非 goal_chat 表零触碰**（除 `core.principal(id)` / `core.tenant(id)` 原有 FK 引用与 0085 中 `goal_chat` schema 内对象外，0079–0083 及其他域不动）。
-- **B2/B3 能力角色前置（修订轮 3）**：0084 校验 `aipm_migrator`、`aipm_app`、`aipm_triage_verifier`、`aipm_triage_authorizer` 四个数据库能力角色已存在并收敛 GRANT/REVOKE；沿用 `core.principal.id` 唯一人类身份体系，不创建第二套用户身份；当前单角色部署事实（`apps/pm-api/src/main.rs` 同一 `DATABASE_URL` 同时跑迁移与业务）下分诊与严格追加不可获得数据库级隔离，角色分离为硬前置（见 SQL 候选 §0）。
+- **B2/B3 能力角色前置（修订轮 3，修订轮 4 增补 `aipm_timeline_fn`）**：0084 校验 `aipm_migrator`、`aipm_app`、`aipm_triage_verifier`、`aipm_triage_authorizer`、`aipm_timeline_fn` 五个数据库能力角色已存在并收敛 GRANT/REVOKE；`aipm_timeline_fn` 必须 `NOLOGIN`、非特权、且不是 `aipm_app`/分诊角色的成员（不可 SET ROLE），仅 `aipm_migrator` 可为转移函数属主持有其成员资格；运行时/分诊角色不得为超级用户/BYPASSRLS。沿用 `core.principal.id` 唯一人类身份体系，不创建第二套用户身份；当前单角色部署事实（`apps/pm-api/src/main.rs` 同一 `DATABASE_URL` 同时跑迁移与业务）下分诊与严格追加不可获得数据库级隔离，角色分离为硬前置（见 SQL 候选 §0）。**管理员信任边界**：`aipm_migrator`（属主 DDL 能力）与 DBA/超级用户为受信边界，不声称防御超级用户。
 - 0085 单一事务 DDL+DML（sqlx 默认事务；手工 `psql --single-transaction`）：任一步失败整体回滚，不产生半迁移态。
 - 不做任何数据库写入/迁移执行（本任务仅设计）。
 
@@ -594,10 +614,10 @@ ALTER TABLE goal_chat.subject
 | S6 | output provenance 回填 + 断言非空 → 拆旧 FK/列 → 新 XOR/FK | S3 | provenance 恰一；owner 不动 |
 | S7 | goal_chat.goal_discussion_id 回填 + 拆 current_subject_id + NOT NULL/UNIQUE/DEFERRABLE FK | S2 | 1:1 恰一 |
 | S8 | DELETE live root 行 → subject 最终约束（NOT NULL/UNIQUE/DEFERRABLE FK/child_addressable/双指针 FK/幂等索引/指针反查索引） | S5/S6/S7 已解除全部对 root 的引用 | live root=0；归档计数=快照 |
-| S9 | **B3 统一写入函数 `append_discussion_timeline_entry` + 严格追加/不可变触发器（sequence = next_sequence）+ next_sequence 单调守卫 + 权限收敛** | S4 历史回填与 next_sequence 完成 | 旧序号直插、跳号直插、UPDATE/DELETE、应用直写 next_sequence 全部被拒 |
+| S9 | **B3 统一写入函数 `append_discussion_timeline_entry`（owner=`aipm_timeline_fn`，SECURITY DEFINER，search_path 锁定，无 GUC 凭据）+ 严格追加/不可变/能力守卫触发器（`current_user='aipm_timeline_fn'`）+ next_sequence 单调守卫（INSERT 仅 0 / 函数精确 +1）+ 权限收敛与函数所有权转移** | S4 历史回填与 next_sequence 完成；`aipm_timeline_fn` 角色存在且 migrator 可转移属主 | 旧序号直插、跳号直插、UPDATE/DELETE、应用直写 entry/next_sequence、伪造 GUC 直插、SET ROLE 冒充全部被拒（普通角色） |
 | S10 | PM-10 / PM-10-B 触发器 | S3 状态改判完成 | 运行期指针/废除路径受约束 |
 | S11 | DROP 阶段 A 记录函数；DROP main_conversation | S4/S5 旧 FK 拆除 | 旧表不存在 |
-| S12 | 事务尾不变量断言（DO 块，A1–A10，含迁移后快照/授权来源复核与台账签名） | S1–S11 | 任一 RAISE 整体回滚；COMMIT 再校验 DEFERRABLE FK |
+| S12 | 事务尾不变量断言（DO 块，A1–A11，含迁移后快照/授权来源复核、台账签名、B3-1 能力隔离断言） | S1–S11 | 任一 RAISE 整体回滚；COMMIT 再校验 DEFERRABLE FK |
 
 **阶段 D（后核验）**：结构残留、Root 清零/归档对账、统一序号 gapless/无重复、跨类型冲突、inactive/分诊映射核对、Output owner 签名对比（详见 SQL 候选 §4）。
 
@@ -606,7 +626,10 @@ ALTER TABLE goal_chat.subject
 - G-0/G-1/G-2 SQL 见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) §3 S0；G-2 在无 inactive 行时直接通过（台账空合法）；存在 inactive 时逐行要求：① 有效 Owner 授权决策（未撤销、purpose/target_migration 匹配、tenant 一致）；② **完整快照逐字段精确比较 + 规范化 SHA-256 摘要一致**（`subject_triage_snapshot_matches`，覆盖 Subject ID、tenant_id、goal_chat_id、原始 status、is_root、parent_subject_id、fork_message_id、title、description、created_at、updated_at、cognition_digest、cognition_digest_version，共 13 项）；③ S0 按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行至 COMMIT，S3-7 事务内二次验证；冲突 RAISE `migration_0085_triage_snapshot_conflict`，授权撤销 RAISE `migration_0085_triage_authorization_revoked`，缺决策 RAISE `migration_0085_inactive_untriaged`，指向非 inactive 行的过期决策 RAISE `migration_0085_stale_triage_decision`。
 - 迁移前盘点 SQL（只读、迁移前留档）：在 SQL 候选 §4 D-1/D-2/D-5/D-6 的迁移前对应查询（旧列名版本）。
 - 事务尾断言 A1–A9（SQL 候选 §3 S12）：①旧表旧列旧索引不存在；②1:1 恰一（GoalChat↔GD、Subject↔SD 数量与互指）；③Root 清零/归档计数=快照/无孤儿/无 inactive root 无分诊；④Message↔entry 1:1 完整、计数=快照；⑤统一序号每 Discussion 1..n 连续无重复、next_sequence=max；⑥Execution 计数与源锚一致、Output 计数与 owner 签名不变；⑦无 inactive；abolished/legacy_inactive 数量=分诊计数；abolished_at=decided_at（不伪造）；非 active 的 SD 必 archived；⑧双指针全 NULL；⑨最终 Subject 数=旧非 root 数。
-- **inactive 分诊程序**（B2 修订轮 3）：见 SQL 候选 §2 阶段 B；分诊记录字段满足任务书要求（原始 Subject ID、tenant/goal_chat、原始 status、完整快照字段与 `snapshot_digest`、分诊结果、`decided_by` FK `core.principal`、`decided_at`、rationale、批次/版本、授权决策 FK），且以 append-only 台账保留历史改判。`record_subject_legacy_triage` 不接受 `p_decided_by`，由 DB 从可信服务设置的已认证 `core.principal` 派生并实核，防止普通调用者伪造决策人。
+- **inactive 分诊程序**（B2 修订轮 3；**并发与归属二次验证修订轮 4**）：见 SQL 候选 §2 阶段 B；分诊记录字段满足任务书要求（原始 Subject ID、tenant/goal_chat、原始 status、完整快照字段与 `snapshot_digest`、分诊结果、`decided_by` FK `core.principal`、`decided_at`、rationale、批次/版本、授权决策 FK），且以 append-only 台账保留历史改判。`record_subject_legacy_triage` 不接受 `p_decided_by`，由 DB 从可信服务设置的已认证 `core.principal` 派生并实核，防止普通调用者伪造决策人。
+- **B2-1 并发串行化规则（修订轮 4）**：`record_subject_legacy_triage` 先 `SELECT ... FROM subject_triage_batch WHERE batch_id=? FOR SHARE`，再 `SELECT ... FROM subject_triage_owner_decision WHERE decision_id=b.authorization_ref FOR SHARE`，取得两个锁后以新语句快照执行 `EXISTS(closure)` 与 `EXISTS(revocation)` 重检（READ COMMITTED 下等待锁后的下一条语句可见对端已提交事件）；`revoke_owner_decision` 对决策行 `FOR UPDATE` 后再检查已有撤销并 INSERT；`close_triage_batch` 对批次行 `FOR UPDATE` 后再检查已有关闭并 INSERT；`open_triage_batch` 对决策行 `FOR SHARE` 后重检撤销再 INSERT 批次。**先后关系**：同一行锁上先取得锁的事务决定顺序——分诊先持 SHARE 提交则撤销/关闭等待后生效（既有分诊行保留；关闭仅阻止新增）；撤销/关闭先持 UPDATE 提交则分诊等待后读到事件并 fail-closed。**G-2 后续拒绝**：已提交分诊行永不删除；撤销后 `subject_triage_owner_decision_effective` 不再返回该决策，G-2 `v_revoked` 命中并 RAISE `migration_0085_triage_authorization_revoked`，S3-7 二次验证同样拒绝，S12 A10 断言迁移提交时 `subject_triage_authorization_revocation` 为 0。**事务重启规则**：任何失败（含 `triage_subject_ownership_changed`、`triage_subject_not_inactive`、`triage_authorization_revoked`、`triage_batch_closed` 及锁等待后的归属/状态变化）都必须 ROLLBACK 后在新事务重新读取/加锁/验证；禁止同事务捕获异常后继续。
+- **B2-2 Subject 归属二次验证（修订轮 4）**：初次普通 SELECT 只取 `(id, tenant_id, goal_chat_id)` 作为候选锁定对象；随后 `goal_chat ... WHERE tenant_id=候选.tenant_id AND id=候选.goal_chat_id FOR UPDATE` → `subject WHERE id=? FOR UPDATE`；锁定后比较 `s.id/s.tenant_id/s.goal_chat_id` 与候选三元组，任一不同 RAISE `triage_subject_ownership_changed`（fail-closed，且不得在锁定旧 GoalChat 后改用新归属静默重试）；再验证 `s.tenant_id = b.tenant_id = d.tenant_id`、`d.purpose='v04_inactive_triage'`、`d.target_migration='0085_goal_chat_v04_discussion_model'`、`s.status='inactive'`；快照与摘要只从已锁定行计算（父级关系/标题等变化无需依赖 `updated_at`，锁定行即权威；若已有旧 revision，摘要不同则追加新 revision 而非静默复用）。任一验证失败不插入 `subject_legacy_triage`。
+- **B3-1 能力隔离（修订轮 4）**：详见 PM-15 角色/所有权矩阵；`append_discussion_timeline_entry` 属主 `aipm_timeline_fn`（NOLOGIN 专用函数执行角色）；触发器验证 `current_user='aipm_timeline_fn'` 而非 GUC；应用角色直写 entry/next_sequence 权限已 REVOKE 且非 `aipm_timeline_fn` 成员；`next_sequence` INSERT 初值仅 0、UPDATE 仅函数 +1；`aipm_migrator`（属主）与 DBA/超级用户为受信边界（属主可 DISABLE TRIGGER，超级用户可绕过一切），不声称防御超级用户。
 - ** abolished_at 赋值规则**：仅 `outcome='abolished'` 且 Owner 在 `decided_at` 明确决定的行，`abolished_at = decided_at`；不取旧 `updated_at`、不取迁移 `now()`；`legacy_inactive` 恒 NULL；正常废除事务仍写 `now()`。
 - **新 state CHECK 建立时点**：0085 S3-7 写入新状态值之前先 S3-4 删旧 CHECK，写入完成后再 S3-8 加新 CHECK（同一事务，对外不可见中间态）。
 
@@ -629,6 +652,11 @@ ALTER TABLE goal_chat.subject
   - BT-MIG-10 Output owner 不变：迁移前后输出计数 + owner 签名 md5 一致；provenance XOR 成立且指向正确 Discussion。
   - BT-MIG-11 DDL/DML 顺序可执行：从旧 schema 直接跑文件无「先使用后创建」错误（含 root + 直接子行 + 多 subject 消息 + execution + output + activation/refresh 丰富 fixture）。
 - **修订轮 3 新增 B3 严格追加/不可变测试要求（BT-TL-12…21，定义见追溯矩阵 §7.2）**：直接 SQL 插旧 sequence（如 7 < next_sequence=10）、直接 SQL 插 >next_sequence、Message/Reference/混合并发、取号后回滚、修改已登记条目的 sequence/Discussion 归属/entry_kind、删除已登记条目、删除关联 Message/Reference、归档后追加、分页期间持续新增、kind 过滤分页、同游标重复请求；每项必须证明**数据库约束/函数权限有效**，而非仅应用服务调用正确。
+- **修订轮 4 新增测试要求（定义见追溯矩阵 §7.6；全部「已定义但尚未执行」→ 需 Backend 实现在真实 PostgreSQL 上执行）**：
+  - **B2-1 真实双事务并发（BT-TXN-01…05）**：分诊先锁→撤销随后；撤销先锁→分诊随后；批次关闭 vs 分诊（双向）；多分诊并发（不同 Subject 并发 / 同 Subject 串行 revision 连续）；事务回滚后重试（分诊回滚 / 撤销回滚均无残留，重试成功）。
+  - **B2-2 TOCTOU 二次验证（BT-TOCTOU-01…06）**：首次读取后 tenant_id 变化、goal_chat_id 变化、status 变化、父级关系变化、快照变化但 `updated_at` 不变、锁定期间另一事务尝试修改归属；所有失败路径断言 `subject_legacy_triage` 无新增行。
+  - **B3-1 能力隔离（BT-CAP-01…06 + BT-TL 既有项重标注）**：aipm_app 直插 entry / 直改 next_sequence 被拒；普通角色设旧 GUC 后直插被拒；普通角色不能 `SET ROLE aipm_timeline_fn`；仅统一函数可走正常写入；函数属主/search_path/权限目录断言；旧/超前序号、Entry UPDATE/DELETE、并发连续、回滚无空洞、归档后拒绝、游标稳定。
+  - **管理员信任边界声明**：需要表属主/超级用户构造的负向断言（如属主直插被触发器拒绝、属主 DISABLE TRIGGER）必须标注为「属主/管理员边界测试」，不得当作普通 SQL 角色隔离证据；超级用户可绕过一切约束，不纳入防御声明。
 - fixtures 测试分级：**全部为「已定义但尚未执行」→ 需实现任务阶段（Backend 实现 Task）在真实 PostgreSQL 上执行**（本任务无数据库访问与迁移授权）。
 
 **Owner 知情点（更新）**：① 测试数据映射保留但旧序列重编号为统一序号（不再保留旧全局 sequence）；② root 整行迁出至 `subject_legacy_root`；③ 备选 B 仍可选；④ fork 可见性历史不转换；⑤ 存量命名确认人置 NULL；⑥ inactive 存在时：先跑阶段 A（0084），由 Owner 逐行分诊（Outcome 由 Owner 指定，不自动推断），再由阶段 C（0085）迁移；未分诊 fail-closed；⑦ `legacy_inactive` 为只读历史保留态，非 V0.4 生命周期状态，不进入新写路径，其最终处置留 Owner（U-5）。
@@ -638,7 +666,7 @@ ALTER TABLE goal_chat.subject
 | 用途 | 索引/约束 |
 |---|---|
 | 统一时间线跨类型唯一序号（权威） | `discussion_timeline_entry.uq_timeline_entry_discussion_sequence (tenant_id, discussion_kind, discussion_id, sequence)` |
-| 严格追加分配与不可变（B3） | `append_discussion_timeline_entry` + `trg_timeline_entry_strict_append` + `trg_*_next_sequence_guard` + `trg_*_timeline_immutable` + 列/表级 REVOKE |
+| 严格追加分配与不可变（B3） | `append_discussion_timeline_entry`（owner=`aipm_timeline_fn`，SECURITY DEFINER，search_path 锁定，无 GUC 凭据）+ `trg_timeline_entry_strict_append`（`current_user='aipm_timeline_fn'`）+ `trg_*_next_sequence_guard`（INSERT 仅 0 / 函数精确 +1）+ `trg_*_timeline_immutable` + 列/表级 REVOKE + 角色成员隔离 |
 | B2 授权与完整快照追溯 | `subject_triage_owner_decision` → `subject_triage_batch.authorization_ref` → `subject_legacy_triage.migration_batch` + `snapshot_digest` + `subject_triage_snapshot_matches*` |
 | 时间线 keyset 分页扫描路径 | 上条唯一索引即 `WHERE tenant_id=? AND discussion_kind=? AND discussion_id=? AND sequence > ? ORDER BY sequence LIMIT ?` 的扫描路径（覆盖两类条目，无需 UNION 两表各自索引再排序） |
 | 子表锚定/互指 | `uq_message_timeline_entry`、`uq_context_reference_timeline_entry`、`uq_timeline_entry_addressable`（FK 目标） |

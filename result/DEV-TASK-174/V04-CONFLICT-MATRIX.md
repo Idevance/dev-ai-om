@@ -148,3 +148,10 @@
 - **B2（授权可信性与完整快照）**：见 §3 U-5 行更新。身份复用 `core.principal`（human + is_active）与既有 JWT/OwnerScope 链；能力角色 `aipm_triage_verifier`/`aipm_triage_authorizer` 仅为数据库能力边界，不是第二套用户身份；`authorization_ref` 指向持久化的外部 ODR 验证结论（含 git commit SHA + 内容 SHA-256 + 验证人/时间），外部文件真实性由可信验证服务完成，PostgreSQL 不验证任意外部文件；授权撤销与批次关闭均为 append-only 事件；完整 13 项快照 + 规范化 SHA-256 摘要在 G-2、S3-7 与 S12 逐字段复核，不再只依赖 `updated_at`。现行单角色部署下须先完成角色分离，否则数据库无法阻断开户绕过——已列为实现前置依赖，不虚构已存在接口。
 - **B3（严格追加、不可变性与分页契约）**：统一写入函数 `append_discussion_timeline_entry` 是运行期唯一合法序号分配入口（仅分配 `next_sequence+1`）；应用角色撤销对 `discussion_timeline_entry` 的直接 INSERT/UPDATE/DELETE 与 `next_sequence` 列 UPDATE；BEFORE 触发器强制 `sequence == next_sequence` 且禁止已登记条目修改/物理删除；子表身份锚不可变、禁止删除。HTTP/UI/IVP 统一排序键仅 `sequence ASC`、游标 `{v,g,d,s,k}` 绑定 GoalChat/Discussion/生效 kind，已发出游标不会遗漏晚到旧序号。
 - 冻结项核对：B1（S0–S12 可执行顺序）、R1（恰一关系）、R3（GoalChat 普适首锁及锁序）、R4（指针/废除保护）、R7（命名确认/终态/幂等）、R8（全量审计与欠账清单）语义未变；U-1…U-6 分类原则不变；**U-5、U-6 仍为待 Owner 决策事项**，未写成已接受决定。
+
+## 8. 修订轮 4 附记（B2-1 / B2-2 / B3-1；不重新打开 R1–R8 / U-1…U-6 分类，不改变已接受产品语义）
+
+- **B2-1（分诊与授权撤销、批次关闭并发串行化）**：属数据库事务实现层修正，不改 U-5 产品分类、不改台账字段语义。`record_subject_legacy_triage` 对批次/决策行取 `FOR SHARE` 并在锁后重检关闭/撤销事件；`revoke_owner_decision` 对决策行取 `FOR UPDATE`；`close_triage_batch` 对批次行取 `FOR UPDATE`；`open_triage_batch` 对决策行取 `FOR SHARE`。先取锁方决定先后；已提交分诊行不删除，撤销后由 G-2/S3-7/A10 拒绝。治理锁序插入 PM-14 域锁之前且无环。
+- **B2-2（Subject 归属二次验证）**：初次读取仅确定候选 GoalChat；锁定 GoalChat+Subject 后重新比较 `id`/`tenant_id`/`goal_chat_id` 并复核 Subject tenant = 批次 tenant、决策 tenant/purpose/target_migration、`status='inactive'`；不一致 fail-closed 要求回滚并新事务重试；快照始终取自锁定行，不依赖 `updated_at`。
+- **B3-1（Timeline 函数能力隔离）**：撤销「GUC = 合法追加凭据」假设；新增专用函数执行角色 `aipm_timeline_fn`（NOLOGIN/非特权）拥有 `append_discussion_timeline_entry`（SECURITY DEFINER + 锁定 search_path）；触发器验证 `current_user='aipm_timeline_fn'`；`aipm_app` 无 entry 直写/`next_sequence` 更新权限且不可 `SET ROLE`；属主 `aipm_migrator` 与 DBA/超级用户为受信边界（不声称防御超级用户）。HTTP/UI/游标/跨类型唯一性语义不变。
+- 冻结项核对：B1 迁移顺序、R1/R3/R4/R7/R8、HCI-01 V0.4 已接受产品语义、Timeline 跨类型唯一性、keyset pagination `{v,g,d,s,k}` 契约、U-5/U-6 Owner 决策状态均未修改；仅更新实现层并发/归属验证与函数所有权/权限设计。**U-5、U-6 仍为待 Owner 决策事项**。

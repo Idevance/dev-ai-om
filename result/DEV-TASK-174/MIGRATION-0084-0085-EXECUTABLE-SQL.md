@@ -1,8 +1,8 @@
 # DEV-TASK-174 — Migration 0084（阶段 A 准备）/ 0085（正式 V0.4 迁移）可执行 SQL 候选
 
-- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**）
+- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**；**修订轮 4：B2-1 分诊/撤销/批次关闭并发串行化、B2-2 Subject 归属二次验证、B3-1 Timeline 函数能力隔离（专用函数执行角色）**）
 - 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**
-- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)
+- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)（修订轮 4）、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)（修订轮 3）
 - 编号说明：原任务书所称「正式 Migration 0084」在本文为 **`0085_goal_chat_v04_discussion_model.sql`**。原因：inactive 分诊需要一张在正式迁移回滚后仍然存在的分诊台账，阶段 A 必须是独立、先提交的迁移（`0084_goal_chat_inactive_triage_prep.sql`）；sqlx 迁移编号为纯数字，无法插入 `0084a`。实现任务开工时以 `ls migrations/` 复核取号；若控制会话/Owner 要求保留 0084 名称，等价做法是把阶段 A 作为 0084、正式迁移为 0085（本文即采用此做法）。
 
 ## 0. 阶段总览、事务边界与角色前置
@@ -32,9 +32,11 @@
   1. `aipm_migrator`：DDL 属主（执行 0084/0085 及函数属主），不用于应用运行时连接；
   2. `aipm_app`：应用运行时角色，只有业务表常规 DML 与 `append_discussion_timeline_entry` 等受控函数 EXECUTE，**无**分诊台账写入、无 `discussion_timeline_entry` 直接 INSERT/UPDATE/DELETE、无 `next_sequence` 列 UPDATE；
   3. `aipm_triage_verifier`：仅可信 Owner 决策验证服务可持；拥有写入 `subject_triage_owner_decision` / `subject_triage_authorization_revocation` 的受控函数 EXECUTE；
-  4. `aipm_triage_authorizer`：仅 Owner 授权分诊会话/服务可持；拥有 `open_triage_batch` / `close_triage_batch` / `record_subject_legacy_triage` 的受控函数 EXECUTE。
+  4. `aipm_triage_authorizer`：仅 Owner 授权分诊会话/服务可持；拥有 `open_triage_batch` / `close_triage_batch` / `record_subject_legacy_triage` 的受控函数 EXECUTE；
+  5. `aipm_timeline_fn`（修订轮 4 B3-1 新增）：**专用函数执行角色**（`NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE`），拥有 `append_discussion_timeline_entry`（SECURITY DEFINER）及该函数所需最小表权限（`discussion_timeline_entry` INSERT/SELECT；`goal_discussion`/`subject_discussion` SELECT 与 `UPDATE(next_sequence)`；`goal_chat`/`subject` SELECT 与行锁所需最小列级 UPDATE）。**不得**授予 `aipm_app`/`aipm_triage_verifier`/`aipm_triage_authorizer` 成员资格（不可 `SET ROLE` 到该角色）；仅 `aipm_migrator` 可在部署 bootstrap 中持有成员资格，用于 0085 S9 `ALTER FUNCTION ... OWNER TO aipm_timeline_fn`（迁移角色是受信任 DDL 角色，不用于运行时连接）。运行期写入 Timeline Entry / 递增 `next_sequence` 的能力只能通过 EXECUTE 该统一函数间接取得。
   - 角色是**能力边界**而非第二套用户身份：人类身份始终是 `core.principal(id)`（由 lmms RS256 JWT → `core.principal_identity` 映射 → `is_active_human` DB 核验），授权批次内的 `authorized_by`/`decided_by`/`verified_by` 全部 FK 到 `core.principal(id)`。`SET LOCAL app.owner_principal_id` 仅由可信服务在 JWT 鉴权与 OwnerScope 核验通过后于事务内设置，函数内再次查 `core.principal`（`kind='human' AND is_active`）；GUC 本身不是安全边界，真正的数据库边界是 `REVOKE ... FROM PUBLIC, aipm_app` + 仅授予能力角色 EXECUTE。
-  - 以下 DDL 中的 `CREATE ROLE` / `GRANT` / `REVOKE` 为**目标态规格**；因现有部署未建这些角色，实现任务需按 `infrastructure/` 的部署角色创建流程先建角色再启用 0084（本任务不执行也不假设其已存在）。
+  - **信任边界（修订轮 4 明示）**：本设计只防御非特权 SQL 角色（`aipm_app` 及任意未获授权的普通角色）。`aipm_migrator`（表/函数属主，可 DISABLE TRIGGER、ALTER OWNER、DROP 对象）与数据库超级用户/DBA 属于受信管理员边界；**不声称能够防御拥有超级用户权限的管理员**。测试中需要属主/DBA 权限构造负向用例时，必须明确标注为「管理员/属主信任边界测试」，不得伪装为普通角色测试。
+  - 以下 DDL 中的 `CREATE ROLE` / `GRANT` / `REVOKE` 为**目标态规格**；因现有部署未建这些角色，实现任务需按 `infrastructure/` 的部署角色创建流程先建角色再启用 0084（本任务不执行也不假设其已存在）。部署 bootstrap 约束：5 个角色全部存在；`aipm_timeline_fn` 为 `NOLOGIN` 非特权角色；`aipm_app`/两个分诊角色**不得**为 `aipm_timeline_fn` 成员或超级用户（0084 §1.0 运行时校验，违反即 fail-closed）。
 - 失败回滚范围：0085 内全部 DDL/DML（含新表、回填、DROP 列、DROP main_conversation）随事务回滚，无任何半迁移态；0084 台账与 Owner 分诊记录（已提交）保留。恢复方式=修正阻断原因（如补分诊）后重跑 0085；不需要 journal/前滚。0084 自身失败则整体回滚，重跑即可（脚本为幂等形态）。
 - **本任务未执行以下任何 SQL**；验证分级见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)。
 
@@ -57,14 +59,48 @@
 -- 0084_goal_chat_inactive_triage_prep.sql — Stage A (additive only; old app compatible)
 -- 不改 goal_chat.subject / goal_chat.message / ... 任何既有表。
 
--- 0) 角色前置校验（能力角色而非第二套用户身份；缺失即 fail-closed）
+-- 部署 bootstrap（由 DBA 在 0084 之前执行，不在 migrations 内）：
+--   CREATE ROLE aipm_migrator LOGIN; CREATE ROLE aipm_app LOGIN;
+--   CREATE ROLE aipm_triage_verifier LOGIN; CREATE ROLE aipm_triage_authorizer LOGIN;
+--   CREATE ROLE aipm_timeline_fn NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE;
+--   GRANT aipm_timeline_fn TO aipm_migrator;  -- 仅用于 0085 S9 ALTER FUNCTION ... OWNER TO；禁止授予 aipm_app/分诊角色
+
+-- 0) 角色前置校验（能力角色而非第二套用户身份；缺失或违反能力隔离即 fail-closed）
 DO $roles$
+DECLARE
+    v_missing text;
 BEGIN
-    IF NOT (SELECT bool_and(rolname IS NOT NULL)
-              FROM (VALUES ('aipm_migrator'), ('aipm_app'),
-                           ('aipm_triage_verifier'), ('aipm_triage_authorizer')) AS r(rolname)
-              LEFT JOIN pg_roles ON pg_roles.rolname = r.rolname) THEN
-        RAISE EXCEPTION 'migration_0084_role_precondition_failed: required DB capability roles missing';
+    SELECT string_agg(r.rolname, ',')
+      INTO v_missing
+      FROM (VALUES ('aipm_migrator'), ('aipm_app'),
+                   ('aipm_triage_verifier'), ('aipm_triage_authorizer'),
+                   ('aipm_timeline_fn')) AS r(rolname)
+      LEFT JOIN pg_roles pr ON pr.rolname = r.rolname
+     WHERE pr.rolname IS NULL;
+    IF v_missing IS NOT NULL THEN
+        RAISE EXCEPTION 'migration_0084_role_precondition_failed: required DB capability roles missing: %', v_missing;
+    END IF;
+    -- aipm_timeline_fn 必须为不可登录、非特权的专用函数执行角色
+    IF EXISTS (SELECT 1 FROM pg_roles
+                WHERE rolname = 'aipm_timeline_fn'
+                  AND (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls)) THEN
+        RAISE EXCEPTION 'migration_0084_role_precondition_failed: aipm_timeline_fn must be NOLOGIN non-privileged role';
+    END IF;
+    -- 应用/分诊角色不得是 aipm_timeline_fn 的成员（不能 SET ROLE 冒充函数执行能力）
+    IF EXISTS (
+        SELECT 1
+          FROM pg_auth_members m
+          JOIN pg_roles granted ON granted.oid = m.roleid
+          JOIN pg_roles member  ON member.oid  = m.member
+         WHERE granted.rolname = 'aipm_timeline_fn'
+           AND member.rolname IN ('aipm_app', 'aipm_triage_verifier', 'aipm_triage_authorizer')) THEN
+        RAISE EXCEPTION 'migration_0084_role_precondition_failed: app/triage roles must not be members of aipm_timeline_fn';
+    END IF;
+    -- 运行时/分诊角色不得为超级用户或 BYPASSRLS（管理员信任边界另行声明）
+    IF EXISTS (SELECT 1 FROM pg_roles
+                WHERE rolname IN ('aipm_app', 'aipm_triage_verifier', 'aipm_triage_authorizer')
+                  AND (rolsuper OR rolbypassrls)) THEN
+        RAISE EXCEPTION 'migration_0084_role_precondition_failed: runtime/triage roles must not be superuser/BYPASSRLS';
     END IF;
 END $roles$;
 
@@ -395,6 +431,11 @@ BEGIN
 END $$;
 
 -- 11.2 授权撤销（append-only；撤销后不可恢复，需重新出具 Owner 决策）
+--      B2-1 并发：必须先锁定决策行 FOR UPDATE（与 record_subject_legacy_triage 的 FOR SHARE 互斥）。
+--      先取得该行锁的一方决定事务先后：
+--        · 撤销先取得锁 → 分诊的 FOR SHARE 等待；撤销提交后分诊取得锁，锁后语句读到撤销行 → 抛错、无台账行；
+--        · 分诊先取得锁 → 撤销等待分诊提交；分诊行保留（append-only 不删除），撤销随后生效，
+--          已提交分诊行由 0085 G-2 / S3-7 / S12 A10 以「授权已撤销」拒绝。
 CREATE OR REPLACE FUNCTION goal_chat.revoke_owner_decision(
     p_decision_id uuid, p_reason text)
 RETURNS goal_chat.subject_triage_authorization_revocation
@@ -404,8 +445,9 @@ DECLARE
     d       goal_chat.subject_triage_owner_decision%ROWTYPE;
     v_row   goal_chat.subject_triage_authorization_revocation%ROWTYPE;
 BEGIN
-    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
-     WHERE decision_id = p_decision_id;
+    -- 决策行锁（唯一串行化点；不再以无锁 effective 视图 SELECT 作为授权判断）
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision
+     WHERE decision_id = p_decision_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_decision_not_found_or_revoked:%', p_decision_id; END IF;
     IF v_actor <> d.owner_principal_id
        AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
@@ -415,6 +457,11 @@ BEGIN
     IF p_reason IS NULL OR length(btrim(p_reason)) = 0 THEN
         RAISE EXCEPTION 'triage_revoke_reason_required';
     END IF;
+    -- 取得锁后的新语句快照可见所有先前已提交的撤销（含等待锁期间提交的并发撤销）
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_authorization_revocation r
+                WHERE r.decision_id = p_decision_id) THEN
+        RAISE EXCEPTION 'triage_decision_already_revoked:%', p_decision_id;
+    END IF;
     INSERT INTO goal_chat.subject_triage_authorization_revocation
         (decision_id, tenant_id, revoked_by, reason)
     VALUES (p_decision_id, d.tenant_id, v_actor, p_reason)
@@ -423,6 +470,8 @@ BEGIN
 END $$;
 
 -- 11.3 建立批次：tenant/purpose/target/authorized_by/authorization_ref 全部从有效 Owner 决策派生
+--      B2-1 并发：对决策行取 FOR SHARE（与撤销 FOR UPDATE 互斥）；取得锁后再检查撤销行，
+--      避免「撤销并发提交的同时开出新批次」。
 CREATE OR REPLACE FUNCTION goal_chat.open_triage_batch(
     p_batch_id text, p_decision_id uuid)
 RETURNS goal_chat.subject_triage_batch
@@ -432,13 +481,23 @@ DECLARE
     d       goal_chat.subject_triage_owner_decision%ROWTYPE;
     v_row   goal_chat.subject_triage_batch%ROWTYPE;
 BEGIN
-    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
-     WHERE decision_id = p_decision_id;
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision
+     WHERE decision_id = p_decision_id FOR SHARE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_decision_not_found_or_revoked:%', p_decision_id; END IF;
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_authorization_revocation r
+                WHERE r.decision_id = p_decision_id) THEN
+        RAISE EXCEPTION 'triage_authorization_revoked:%', p_decision_id;
+    END IF;
     IF v_actor <> d.owner_principal_id
        AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
                         WHERE dd.decision_id = p_decision_id AND dd.principal_id = v_actor) THEN
         RAISE EXCEPTION 'triage_batch_open_forbidden';
+    END IF;
+    IF p_batch_id IS NULL OR length(btrim(p_batch_id)) = 0 THEN
+        RAISE EXCEPTION 'triage_batch_id_required';
+    END IF;
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_batch b WHERE b.batch_id = p_batch_id) THEN
+        RAISE EXCEPTION 'triage_batch_exists:%', p_batch_id;
     END IF;
     INSERT INTO goal_chat.subject_triage_batch
         (batch_id, tenant_id, purpose, target_migration, authorized_by,
@@ -451,6 +510,9 @@ BEGIN
 END $$;
 
 -- 11.4 关闭批次：只阻止后续新增分诊，既有决定继续有效（除非其授权被撤销）
+--      B2-1 并发：必须先锁定批次行 FOR UPDATE（与分诊的 FOR SHARE 互斥）。
+--        · 分诊先持有批次行 SHARE → 关闭等待其提交；分诊行有效，关闭随后阻止新分诊；
+--        · 关闭先持有批次行 UPDATE → 分诊等待其提交；分诊取得锁后读到关闭事件 → 抛 triage_batch_closed、无台账行。
 CREATE OR REPLACE FUNCTION goal_chat.close_triage_batch(
     p_batch_id text, p_reason text)
 RETURNS goal_chat.subject_triage_batch_closure
@@ -460,7 +522,8 @@ DECLARE
     b       goal_chat.subject_triage_batch%ROWTYPE;
     v_row   goal_chat.subject_triage_batch_closure%ROWTYPE;
 BEGIN
-    SELECT * INTO b FROM goal_chat.subject_triage_batch WHERE batch_id = p_batch_id;
+    SELECT * INTO b FROM goal_chat.subject_triage_batch
+     WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_batch_not_found:%', p_batch_id; END IF;
     IF v_actor <> b.authorized_by
        AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
@@ -470,14 +533,26 @@ BEGIN
     IF p_reason IS NULL OR length(btrim(p_reason)) = 0 THEN
         RAISE EXCEPTION 'triage_batch_close_reason_required';
     END IF;
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_batch_closure c
+                WHERE c.batch_id = p_batch_id) THEN
+        RAISE EXCEPTION 'triage_batch_already_closed:%', p_batch_id;
+    END IF;
     INSERT INTO goal_chat.subject_triage_batch_closure (batch_id, tenant_id, closed_by, reason)
     VALUES (p_batch_id, b.tenant_id, v_actor, p_reason)
     RETURNING * INTO v_row;
     RETURN v_row;
 END $$;
 
--- 11.5 逐行分诊：不接受 p_decided_by 参数；decided_by 从可信会话身份派生并实核；
---      完整快照由 DB 从锁定的 subject 行生成；同一决定幂等，改判追加 revision。
+-- 11.5 逐行分诊（B2-1 并发串行化 + B2-2 Subject 归属二次验证）
+--      不接受 p_decided_by 参数；decided_by 从可信会话身份派生并实核；
+--      授权锁序：subject_triage_batch FOR SHARE → subject_triage_owner_decision FOR SHARE
+--        （与 close_triage_batch 的 batch FOR UPDATE、revoke_owner_decision 的 decision FOR UPDATE 互斥；
+--         多个分诊事务可同时持有 SHARE，同一 Subject 由 Subject 行锁串行化）；
+--      域锁序仍遵守 PM-14：goal_chat 首锁 → subject 行锁；
+--      初次读取 Subject 仅用于确定候选 GoalChat 锁定对象；锁定后二次比较 id/tenant_id/goal_chat_id，
+--      且再次验证 Subject tenant = batch tenant、决策 tenant/purpose/target_migration；
+--      任何不一致 fail-closed，调用方必须 ROLLBACK 并在新事务中重新开始重试（不得在同一事务内继续）。
+--      完整快照由 DB 从已锁定（FOR UPDATE）的 subject 行生成；同一决定幂等，改判追加 revision。
 CREATE OR REPLACE FUNCTION goal_chat.record_subject_legacy_triage(
     p_subject_id      uuid,
     p_outcome         text,
@@ -487,37 +562,93 @@ CREATE OR REPLACE FUNCTION goal_chat.record_subject_legacy_triage(
 ) RETURNS goal_chat.subject_legacy_triage
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_actor uuid := goal_chat.triage_actor_principal_id();
-    gc      goal_chat.goal_chat%ROWTYPE;
-    s       goal_chat.subject%ROWTYPE;
-    b       goal_chat.subject_triage_batch%ROWTYPE;
-    d       goal_chat.subject_triage_owner_decision%ROWTYPE;
-    v_last  goal_chat.subject_legacy_triage%ROWTYPE;
-    v_digest text;
-    v_next  integer;
-    v_row   goal_chat.subject_legacy_triage%ROWTYPE;
+    v_actor          uuid := goal_chat.triage_actor_principal_id();
+    b                goal_chat.subject_triage_batch%ROWTYPE;
+    d                goal_chat.subject_triage_owner_decision%ROWTYPE;
+    v_cand_id        uuid;
+    v_cand_tenant_id uuid;
+    v_cand_goal_chat uuid;
+    gc               goal_chat.goal_chat%ROWTYPE;
+    s                goal_chat.subject%ROWTYPE;
+    v_last           goal_chat.subject_legacy_triage%ROWTYPE;
+    v_digest         text;
+    v_next           integer;
+    v_row            goal_chat.subject_legacy_triage%ROWTYPE;
 BEGIN
-    SELECT * INTO b FROM goal_chat.subject_triage_batch WHERE batch_id = p_migration_batch;
+    -- 1) 治理锁（batch → decision；revoke/close 各自只取其中一个，不持有域锁 → 无环）
+    SELECT * INTO b FROM goal_chat.subject_triage_batch
+     WHERE batch_id = p_migration_batch FOR SHARE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_batch_not_authorized:%', p_migration_batch; END IF;
-    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_batch_closure WHERE batch_id = b.batch_id) THEN
+
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision
+     WHERE decision_id = b.authorization_ref FOR SHARE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_authorization_revoked:%', b.authorization_ref; END IF;
+
+    -- 2) 取得治理锁后重新检查关闭/撤销（新语句快照可见等待锁期间提交的并发事件）
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_batch_closure c
+                WHERE c.batch_id = b.batch_id) THEN
         RAISE EXCEPTION 'triage_batch_closed:%', p_migration_batch;
     END IF;
-    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
-     WHERE decision_id = b.authorization_ref AND tenant_id = b.tenant_id;
-    IF NOT FOUND THEN RAISE EXCEPTION 'triage_authorization_revoked:%', b.authorization_ref; END IF;
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_authorization_revocation r
+                WHERE r.decision_id = d.decision_id) THEN
+        RAISE EXCEPTION 'triage_authorization_revoked:%', d.decision_id;
+    END IF;
+
+    -- 3) 授权决策范围验证（tenant / purpose / target_migration）
+    IF d.tenant_id <> b.tenant_id THEN
+        RAISE EXCEPTION 'triage_authorization_tenant_mismatch: decision=%, batch=%', d.tenant_id, b.tenant_id;
+    END IF;
+    IF d.purpose <> 'v04_inactive_triage' THEN
+        RAISE EXCEPTION 'triage_authorization_purpose_mismatch:%', d.purpose;
+    END IF;
+    IF d.target_migration <> '0085_goal_chat_v04_discussion_model' THEN
+        RAISE EXCEPTION 'triage_authorization_target_mismatch:%', d.target_migration;
+    END IF;
     IF v_actor <> d.owner_principal_id
        AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
                         WHERE dd.decision_id = d.decision_id AND dd.principal_id = v_actor) THEN
         RAISE EXCEPTION 'triage_decided_by_not_authorized:%', v_actor;
     END IF;
 
-    -- 锁序与 PM-14 一致：goal_chat 首锁 → subject 行锁
-    SELECT * INTO s FROM goal_chat.subject WHERE id = p_subject_id;
+    -- 4) 初次读取 Subject：仅用于确定候选锁定对象（GoalChat 行）与稍后归属变化比对
+    SELECT s0.id, s0.tenant_id, s0.goal_chat_id
+      INTO v_cand_id, v_cand_tenant_id, v_cand_goal_chat
+      FROM goal_chat.subject s0
+     WHERE s0.id = p_subject_id;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_subject_not_found:%', p_subject_id; END IF;
-    IF s.tenant_id <> b.tenant_id THEN RAISE EXCEPTION 'triage_tenant_mismatch'; END IF;
-    SELECT * INTO gc FROM goal_chat.goal_chat WHERE tenant_id = s.tenant_id AND id = s.goal_chat_id FOR UPDATE;
+
+    -- 5) 按 PM-14 锁序：先锁候选 GoalChat 行（FOR UPDATE），再锁 Subject 行（FOR UPDATE）
+    SELECT * INTO gc FROM goal_chat.goal_chat
+     WHERE tenant_id = v_cand_tenant_id AND id = v_cand_goal_chat FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'triage_subject_goal_chat_missing:%', v_cand_goal_chat;
+    END IF;
     SELECT * INTO s FROM goal_chat.subject WHERE id = p_subject_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_subject_not_found:%', p_subject_id; END IF;
+
+    -- 6) B2-2 二次归属验证：锁定后的 Subject 归属必须与初次读取候选完全一致；
+    --    不一致即 fail-closed（不得在锁定旧 GoalChat 后静默接受已移动到其他 GoalChat 的 Subject）。
+    --    调用方收到本错误必须 ROLLBACK 当前事务并在新事务中重新读取/重新加锁/重新验证。
+    IF s.id <> v_cand_id
+       OR s.tenant_id <> v_cand_tenant_id
+       OR s.goal_chat_id <> v_cand_goal_chat THEN
+        RAISE EXCEPTION 'triage_subject_ownership_changed: subject=% candidate=(tenant=%,goal_chat=%) locked=(tenant=%,goal_chat=%)',
+            p_subject_id, v_cand_tenant_id, v_cand_goal_chat, s.tenant_id, s.goal_chat_id;
+    END IF;
+
+    -- 7) 锁定后再次验证：Subject tenant 与授权批次 tenant 一致；决策 tenant/purpose/target_migration 复核
+    IF s.tenant_id <> b.tenant_id THEN
+        RAISE EXCEPTION 'triage_tenant_mismatch: subject=%, batch=%', s.tenant_id, b.tenant_id;
+    END IF;
+    IF d.tenant_id <> s.tenant_id THEN
+        RAISE EXCEPTION 'triage_decision_tenant_mismatch: decision=%, subject=%', d.tenant_id, s.tenant_id;
+    END IF;
+    IF d.purpose <> 'v04_inactive_triage'
+       OR d.target_migration <> '0085_goal_chat_v04_discussion_model' THEN
+        RAISE EXCEPTION 'triage_decision_scope_mismatch: purpose=%, target=%', d.purpose, d.target_migration;
+    END IF;
     IF s.status <> 'inactive' THEN RAISE EXCEPTION 'triage_subject_not_inactive:%', p_subject_id; END IF;
+
     IF p_outcome IS NULL OR p_outcome NOT IN ('abolished', 'legacy_inactive') THEN
         RAISE EXCEPTION 'triage_outcome_invalid';
     END IF;
@@ -527,6 +658,8 @@ BEGIN
     IF p_decided_at IS NULL OR p_decided_at < b.authorized_at OR p_decided_at > now() THEN
         RAISE EXCEPTION 'triage_decided_at_invalid';
     END IF;
+
+    -- 8) 完整快照与规范化摘要仅从已锁定（FOR UPDATE）的 Subject 行计算（不依赖 updated_at）
     v_digest := goal_chat.subject_triage_snapshot_digest(s);
 
     SELECT * INTO v_last FROM goal_chat.subject_legacy_triage
@@ -644,6 +777,10 @@ SELECT goal_chat.close_triage_batch('v04-0085-batch-01', 'Owner 分诊完成，�
 ```
 
 - 重试：同一决定（同 outcome/decided_by/decided_at/rationale/batch/snapshot_digest）重复执行 B-3 幂等（函数返回既有 revision，不追加）；改判或快照变化后追加新 revision（append-only 保留历史）。
+- **并发与事务重启规则（修订轮 4 B2-1/B2-2）**：
+  - 分诊与撤销在决策行上串行化（分诊 `FOR SHARE` vs 撤销 `FOR UPDATE`）；分诊与批次关闭在批次行上串行化（分诊 `FOR SHARE` vs 关闭 `FOR UPDATE`）；先取得行锁的一方决定事务先后（详见 §1.11.2/§1.11.4/§1.11.5 注释）。
+  - 任何 `triage_subject_ownership_changed` / `triage_subject_not_inactive` / `triage_authorization_revoked` / `triage_batch_closed` / 锁等待后重检失败：PostgreSQL 事务已中止（或语义已失效），**调用方必须 `ROLLBACK` 并在新事务中重新读取、重新加锁、重新验证**；不得在同一事务内捕获异常后继续，也不得在锁定旧 GoalChat 后换用新归属静默重试。
+  - 已经提交的分诊行在后续撤销发生后**不被删除**（append-only 审计保留）；其 `pending_reason` 变为 `authorization_revoked`，0085 S0 G-2 / S3-7 抛 `migration_0085_triage_authorization_revoked` 全回滚，S12 A10 断言提交时无撤销行。须重新出具 Owner 决策与新批次并追加新 revision（最新有效 revision 生效）后才可迁移。
 - fail-closed：只要 `pending_before_0085 > 0`，0085 的 G-2 抛 `migration_0085_inactive_untriaged` / `migration_0085_triage_snapshot_conflict` / `migration_0085_triage_authorization_revoked` 并整体回滚。
 - 不得由迁移、脚本或实现任务代填 `decided_by`/`rationale`/`outcome` 或伪造外部 ODR 验证结论；批次字段与身份均由 DB 受控函数派生，直写台账/决策表因权限收敛与 append-only 触发器被拒。
 
@@ -652,7 +789,7 @@ SELECT goal_chat.close_triage_batch('v04-0085-batch-01', 'Owner 分诊完成，�
 ## 3. 阶段 C：`migrations/0085_goal_chat_v04_discussion_model.sql`（正式迁移，单一事务）
 
 > 执行方式：`psql -v ON_ERROR_STOP=1 --single-transaction -f migrations/0085_goal_chat_v04_discussion_model.sql`，或 sqlx 默认事务迁移。**文件内不写 BEGIN/COMMIT**。每个步骤前的 `--- 前置 / 结果` 为设计说明；SQL 按顺序直接执行。
-> 关键顺序约束（B1 + 修订轮 3 B2/B3）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 S3/S1 完成，之后才被使用；`uq_message_sequence` 在重编号前删除；S0 G-2 先按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行并做**完整快照逐字段 + SHA-256 摘要 + 授权有效性**验证；S3-7 改判前做事务内二次验证；统一写入函数 `append_discussion_timeline_entry` 与严格追加/不可变触发器在 S4 历史回填完成后于 S9 建立；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建。注：修订轮 2 报告 §1 中的步骤编号（S4-1/S4-3/S4-9）为笔误，以本文件 S1–S12 实际编号为准。
+> 关键顺序约束（B1 + 修订轮 3/4 B2/B3）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 S3/S1 完成，之后才被使用；`uq_message_sequence` 在重编号前删除；S0 G-2 先按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行并做**完整快照逐字段 + SHA-256 摘要 + 授权有效性**验证；S3-7 改判前做事务内二次验证；统一写入函数 `append_discussion_timeline_entry`（属主为专用函数执行角色 `aipm_timeline_fn`）与严格追加/不可变/能力守卫触发器在 S4 历史回填完成后于 S9 建立；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建。注：修订轮 2 报告 §1 中的步骤编号（S4-1/S4-3/S4-9）为笔误，以本文件 S1–S12 实际编号为准。
 
 ```sql
 -- =====================================================================
@@ -1418,14 +1555,19 @@ CREATE INDEX idx_subject_pointer_final
     WHERE final_conclusion_child_subject_id IS NOT NULL;
 
 -- ---------------------------------------------------------------------
--- S9  B3 严格追加写入函数 + 不可变性触发器 + 权限收敛（必须在历史回填完成后创建）
---     前置：全部历史 timeline entry 已插入、next_sequence = max(sequence)
+-- S9  B3 严格追加写入函数 + 不可变性/能力守卫触发器 + 函数所有权与权限收敛
+--     （修订轮 4 B3-1：必须在历史回填完成后创建）
+--     前置：全部历史 timeline entry 已插入、next_sequence = max(sequence)；角色 aipm_timeline_fn 已存在
 --     结果：应用角色无法直接 INSERT entry / UPDATE next_sequence / 修改或删除已登记条目；
+--           统一函数由专用函数执行角色 aipm_timeline_fn 持有（SECURITY DEFINER，search_path 锁定）；
+--           触发器以 current_user = aipm_timeline_fn 验证可信执行能力（不再信任任何 GUC）；
 --           唯一合法取号入口为 append_discussion_timeline_entry，只取得 next_sequence + 1
 -- ---------------------------------------------------------------------
 
 -- S9-1 统一写入函数：锁序遵守 PM-14（goal_chat 首锁 → 目标 subject → 目标 SD/GD），
---      同一事务内取号 + 更新 next_sequence + 创建登记行；回滚同时撤销三者
+--      同一事务内取号 + 更新 next_sequence + 创建登记行；回滚同时撤销三者。
+--      函数最终由 S9-5 ALTER FUNCTION ... OWNER TO aipm_timeline_fn 转移给专用函数执行角色；
+--      仅授予 aipm_app EXECUTE（REVOKE EXECUTE FROM PUBLIC）。函数内不使用任何调用者可设置的 GUC 凭据。
 CREATE OR REPLACE FUNCTION goal_chat.append_discussion_timeline_entry(
     p_tenant_id            uuid,
     p_goal_chat_id         uuid,
@@ -1507,9 +1649,9 @@ BEGIN
         RAISE EXCEPTION 'timeline_sequence_drift: next=% max=%', v_next, v_max;
     END IF;
 
-    -- 事务内分配凭据：供 BEFORE INSERT 守卫做纵深防御（非独立安全边界）
-    PERFORM set_config('goal_chat.timeline_allocated', '1', true);
-
+    -- 不再设置任何 GUC 分配凭据（原 goal_chat.timeline_allocated 已废弃）。
+    -- 可信执行能力来自函数所有权：本函数 SECURITY DEFINER 且 owner = aipm_timeline_fn（NOLOGIN），
+    -- 函数体内 current_user 恒为 aipm_timeline_fn，供 BEFORE 触发器验证。
     INSERT INTO goal_chat.discussion_timeline_entry
         (id, tenant_id, goal_chat_id, discussion_kind, discussion_id,
          goal_discussion_id, subject_discussion_id, sequence, entry_kind,
@@ -1523,8 +1665,12 @@ BEGIN
     RETURN v_row;
 END $$;
 
--- S9-2 严格追加 + 不可变守卫（BEFORE INSERT 要求 sequence == 当前 next_sequence 且有分配凭据；
---      UPDATE / DELETE 无条件拒绝，含数据库属主在内均不可改写已登记历史）
+-- S9-2 严格追加 + 不可变守卫（B3-1 能力隔离：不再信任 GUC；以 current_user 验证可信执行能力）
+--      仅当调用生效角色为专用函数执行角色 aipm_timeline_fn 时才可能通过 INSERT——
+--      该角色 NOLOGIN、未授予应用/分诊角色成员资格（应用无法 SET ROLE）；
+--      直接 SQL 会话（aipm_app/普通角色/表属主 aipm_migrator）的 current_user 均不等于该角色而被拒绝。
+--      放置 GUC（如 SET LOCAL goal_chat.timeline_allocated='1'）不再产生任何效果。
+--      UPDATE / DELETE 无条件拒绝：已登记条目不可变、禁止物理删除。
 CREATE OR REPLACE FUNCTION goal_chat.enforce_timeline_entry_strict_append() RETURNS trigger AS $$
 DECLARE
     v_next bigint;
@@ -1532,8 +1678,8 @@ BEGIN
     IF TG_OP = 'UPDATE' OR TG_OP = 'DELETE' THEN
         RAISE EXCEPTION 'timeline_entry_immutable';
     END IF;
-    IF current_setting('goal_chat.timeline_allocated', true) <> '1' THEN
-        RAISE EXCEPTION 'timeline_entry_direct_insert_forbidden';
+    IF current_user <> 'aipm_timeline_fn' THEN
+        RAISE EXCEPTION 'timeline_entry_direct_insert_forbidden: current_user=%', current_user;
     END IF;
     IF NEW.discussion_kind = 'goal' THEN
         SELECT next_sequence INTO v_next FROM goal_chat.goal_discussion
@@ -1600,36 +1746,70 @@ CREATE TRIGGER trg_context_reference_timeline_immutable
     BEFORE UPDATE OR DELETE ON goal_chat.context_reference
     FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_timeline_child_immutable();
 
--- S9-4 Discussion.next_sequence 只能由统一写入函数递增，禁止回退或人工修改
+-- S9-4 Discussion.next_sequence：INSERT 仅允许初值 0；UPDATE 仅允许由 aipm_timeline_fn 精确 +1
+--      （B3-1：不再读取 GUC；以 current_user 验证可信执行能力；禁止回退/跳变/人工修改）
 CREATE OR REPLACE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic() RETURNS trigger AS $$
 BEGIN
-    IF NEW.next_sequence <> OLD.next_sequence
-       AND (NEW.next_sequence <> OLD.next_sequence + 1
-            OR current_setting('goal_chat.timeline_allocated', true) <> '1') THEN
-        RAISE EXCEPTION 'timeline_next_sequence_write_forbidden';
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.next_sequence <> 0 THEN
+            RAISE EXCEPTION 'timeline_next_sequence_initial_forbidden: got=%', NEW.next_sequence;
+        END IF;
+        RETURN NEW;
+    END IF;
+    IF NEW.next_sequence IS DISTINCT FROM OLD.next_sequence THEN
+        IF current_user <> 'aipm_timeline_fn' THEN
+            RAISE EXCEPTION 'timeline_next_sequence_write_forbidden: current_user=%', current_user;
+        END IF;
+        IF NEW.next_sequence <> OLD.next_sequence + 1 THEN
+            RAISE EXCEPTION 'timeline_next_sequence_write_forbidden: delta must be +1';
+        END IF;
     END IF;
     RETURN NEW;
 END $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp;
 
 CREATE TRIGGER trg_goal_discussion_next_sequence_guard
-    BEFORE UPDATE ON goal_chat.goal_discussion
+    BEFORE INSERT OR UPDATE ON goal_chat.goal_discussion
     FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic();
 CREATE TRIGGER trg_subject_discussion_next_sequence_guard
-    BEFORE UPDATE ON goal_chat.subject_discussion
+    BEFORE INSERT OR UPDATE ON goal_chat.subject_discussion
     FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic();
 
--- S9-5 权限收敛：应用角色失去直写 entry / next_sequence / 删除子行的能力
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON goal_chat.discussion_timeline_entry FROM PUBLIC, aipm_app;
-GRANT SELECT ON goal_chat.discussion_timeline_entry TO aipm_app;
-REVOKE UPDATE ON goal_chat.goal_discussion FROM PUBLIC, aipm_app;
-REVOKE UPDATE ON goal_chat.subject_discussion FROM PUBLIC, aipm_app;
+-- S9-5 函数所有权与权限收敛（B3-1 能力隔离核心）
+--      · 表/触发器/辅助函数属主 = aipm_migrator（迁移角色，受信任 DDL 边界）
+--      · append_discussion_timeline_entry 的 owner = aipm_timeline_fn（专用函数执行角色，NOLOGIN）
+--      · aipm_app 仅可 EXECUTE append 函数与 SELECT；无 entry 直写、无 next_sequence 列更新权限
+--      · aipm_timeline_fn 仅有 append 路径所需最小权限；无登录、未被 app/分诊角色持有成员资格
+REVOKE CREATE ON SCHEMA goal_chat FROM PUBLIC, aipm_app;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON goal_chat.discussion_timeline_entry
+    FROM PUBLIC, aipm_app, aipm_triage_verifier, aipm_triage_authorizer, aipm_timeline_fn;
+GRANT SELECT ON goal_chat.discussion_timeline_entry
+    TO aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
+GRANT INSERT, SELECT ON goal_chat.discussion_timeline_entry TO aipm_timeline_fn;
+
+REVOKE UPDATE ON goal_chat.goal_discussion, goal_chat.subject_discussion
+    FROM PUBLIC, aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
 GRANT UPDATE (status, archived_at) ON goal_chat.subject_discussion TO aipm_app;
-REVOKE DELETE ON goal_chat.message, goal_chat.context_reference FROM PUBLIC, aipm_app;
-REVOKE EXECUTE ON FUNCTION goal_chat.append_discussion_timeline_entry(
-    uuid, uuid, text, uuid, text, uuid, uuid, uuid) FROM PUBLIC;
+GRANT SELECT ON goal_chat.goal_discussion, goal_chat.subject_discussion TO aipm_timeline_fn;
+GRANT UPDATE (next_sequence) ON goal_chat.goal_discussion, goal_chat.subject_discussion TO aipm_timeline_fn;
+
+-- 行锁（FOR UPDATE）所需最小列级 UPDATE 权限（PostgreSQL 要求 SELECT + 至少一列 UPDATE；函数不修改这些列）
+GRANT SELECT ON goal_chat.goal_chat, goal_chat.subject TO aipm_timeline_fn;
+GRANT UPDATE (id) ON goal_chat.goal_chat, goal_chat.subject TO aipm_timeline_fn;
+
+REVOKE DELETE ON goal_chat.message, goal_chat.context_reference
+    FROM PUBLIC, aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
+REVOKE EXECUTE ON FUNCTION goal_chat.enforce_timeline_entry_strict_append() FROM PUBLIC, aipm_app;
+REVOKE EXECUTE ON FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic() FROM PUBLIC, aipm_app;
+
+REVOKE ALL ON FUNCTION goal_chat.append_discussion_timeline_entry(
+    uuid, uuid, text, uuid, text, uuid, uuid, uuid) FROM PUBLIC, aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
 GRANT EXECUTE ON FUNCTION goal_chat.append_discussion_timeline_entry(
     uuid, uuid, text, uuid, text, uuid, uuid, uuid) TO aipm_app;
--- 调用路径：消息追加 / 显式引用创建 / Worker 最终回复均须先调用本函数取号，
+-- 函数所有权转移给专用函数执行角色（要求迁移角色 aipm_migrator 在部署 bootstrap 中被授予
+-- aipm_timeline_fn 成员资格；该成员资格绝不授予 aipm_app/分诊角色）
+ALTER FUNCTION goal_chat.append_discussion_timeline_entry(
+    uuid, uuid, text, uuid, text, uuid, uuid, uuid) OWNER TO aipm_timeline_fn;
+-- 调用路径：消息追加 / 显式引用创建 / Worker 最终回复均须先调用本函数取号（aipm_app EXECUTE），
 -- 再在同一事务插入对应子行（message / context_reference）；参见物理模型 PM-12 与 HTTP 契约 §3.2/§3.3。
 
 -- ---------------------------------------------------------------------
@@ -1894,6 +2074,29 @@ BEGIN
        FROM goal_chat.subject_legacy_triage t) IS DISTINCT FROM snap.triage_ledger_sig_old THEN
         RAISE EXCEPTION 'assert_failed: triage ledger changed during 0085';
     END IF;
+
+    -- A11 B3-1 能力隔离：append 函数 owner = aipm_timeline_fn（NOLOGIN 非特权），search_path 已锁定；
+    --     aipm_app 无 entry 直写 / next_sequence 更新权限，且不是 aipm_timeline_fn 成员
+    SELECT count(*) INTO v
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    JOIN pg_roles r ON r.oid = p.proowner
+    WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
+      AND (r.rolname <> 'aipm_timeline_fn' OR r.rolcanlogin OR r.rolsuper
+           OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'));
+    IF v <> 1 THEN
+        RAISE EXCEPTION 'assert_failed: timeline append function ownership/search_path capability mismatch';
+    END IF;
+    IF has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'INSERT')
+       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'UPDATE')
+       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'DELETE')
+       OR has_column_privilege('aipm_app', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
+       OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE') THEN
+        RAISE EXCEPTION 'assert_failed: aipm_app retains timeline write capability';
+    END IF;
+    IF pg_has_role('aipm_app', 'aipm_timeline_fn', 'MEMBER') THEN
+        RAISE EXCEPTION 'assert_failed: aipm_app is member of aipm_timeline_fn';
+    END IF;
 END $assert$;
 ```
 
@@ -1957,22 +2160,53 @@ WHERE s.status = 'inactive'
 SELECT md5(COALESCE(string_agg(tenant_id::text||':'||goal_chat_id::text||':'||id::text, ',' ORDER BY id), '')) AS output_owner_sig_after
 FROM goal_chat.output;
 
--- D-7 B3 严格追加 / 不可变性对象在位检查（应返回 0 行）
+-- D-7 B3 严格追加 / 不可变性 / 能力隔离对象在位检查（应返回 0 行）
 SELECT 'missing_strict_append_function' AS check_item, count(*) AS violations
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
+UNION ALL
+SELECT 'append_function_wrong_owner_or_search_path', count(*)
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+JOIN pg_roles r ON r.oid = p.proowner
+WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
+  AND (r.rolname <> 'aipm_timeline_fn' OR r.rolcanlogin OR r.rolsuper
+       OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'))
+UNION ALL
+SELECT 'timeline_fn_role_unsafe', count(*)
+FROM pg_roles
+WHERE rolname = 'aipm_timeline_fn'
+  AND (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls)
+UNION ALL
+SELECT 'app_member_of_timeline_fn', count(*)
+FROM pg_auth_members m
+JOIN pg_roles granted ON granted.oid = m.roleid
+JOIN pg_roles member ON member.oid = m.member
+WHERE granted.rolname = 'aipm_timeline_fn'
+  AND member.rolname IN ('aipm_app', 'aipm_triage_verifier', 'aipm_triage_authorizer')
 UNION ALL
 SELECT 'missing_strict_append_trigger', count(*)
 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
   AND t.tgname = 'trg_timeline_entry_strict_append'
 UNION ALL
+SELECT 'missing_next_sequence_guard', count(*)
+FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'goal_chat'
+  AND c.relname IN ('goal_discussion', 'subject_discussion')
+  AND t.tgname IN ('trg_goal_discussion_next_sequence_guard',
+                   'trg_subject_discussion_next_sequence_guard')
+  AND t.tgenabled = 'O'
+UNION ALL
 SELECT 'app_has_direct_entry_write', count(*)
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
   AND (has_table_privilege('aipm_app', c.oid, 'INSERT')
     OR has_table_privilege('aipm_app', c.oid, 'UPDATE')
-    OR has_table_privilege('aipm_app', c.oid, 'DELETE'));
+    OR has_table_privilege('aipm_app', c.oid, 'DELETE'))
+UNION ALL
+SELECT 'app_has_next_sequence_update', count(*)
+WHERE has_column_privilege('aipm_app', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
+   OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE');
 ```
 
 ---
@@ -1981,7 +2215,7 @@ WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
 
 | 对象 | 创建位置 | 首次使用位置 | 核对 |
 |---|---|---|---|
-| 能力角色 `aipm_migrator/app/triage_verifier/triage_authorizer` | 部署前置（0084 前） | 0084 §1.0 校验 + §1.10 GRANT/REVOKE | 先建后用 ✅ |
+| 能力角色 `aipm_migrator/app/triage_verifier/triage_authorizer/timeline_fn` | 部署前置（0084 前 DBA bootstrap） | 0084 §1.0 校验（含 timeline_fn NOLOGIN/非特权/非 app 成员）+ 0084 §1.10 GRANT/REVOKE + 0085 S9-5 表权限与函数所有权 | 先建后用 ✅ |
 | `subject_triage_owner_decision` / `_revocation` / `_delegate` / `_batch` / `_batch_closure` / `subject_legacy_triage` + 视图 + 受控函数 | 迁移 0084 §1 | 0084 §2 runbook；0085 S0 G-2 / S2 / S3-5 / S3-7 / S12 A7/A10 | 先建后用 ✅ |
 | `subject_triage_snapshot*` 摘要/逐字段比较函数 | 迁移 0084 §1.8 | 0084 §1.9 视图、§1.11.5；0085 S0 G-2 / S3-7 / S12 A7；§4 D-5 | 先建后用 ✅ |
 | `goal_chat.goal_discussion` | 0085 S1-1 | S2 回填 / S4 entry FK / S5 execution FK / S6 output FK / S7 goal_chat FK | ✅ |
@@ -2005,7 +2239,7 @@ WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
 | `goal_chat.goal_discussion_id` 列 | 0085 S1-8 | S7 回填 + S7 NOT NULL/UNIQUE/FK | ✅ |
 | `goal_chat.current_subject_id` 删除 | 0085 S7（S8 删除 root 之前） | — | ✅ |
 | root 行删除 | 0085 S8（message/execution/output/current_subject/activation/refresh/子行引用全部解除之后） | — | ✅ |
-| `append_discussion_timeline_entry` + 严格追加/不可变触发器 + 权限收敛 | 0085 S9（历史 entry 插入 S4-3 与 next_sequence 回填 S4-5 之后） | 运行期新写入（PM-12/§3.2/§3.3） | ✅ |
+| `append_discussion_timeline_entry` + 严格追加/不可变/单调/能力守卫触发器 + 函数所有权（owner=aipm_timeline_fn）与权限收敛 | 0085 S9（历史 entry 插入 S4-3 与 next_sequence 回填 S4-5 之后） | 函数/触发器在 S9-5 后由运行期调用；S12 A11 复核所有权与权限 | ✅ |
 | PM-10 / PM-10-B 触发器 | 0085 S10（状态改判 S3-7 之后） | 运行期写入 | ✅ |
 | `main_conversation` DROP 与阶段 A 记录函数 DROP | 0085 S11（message/execution 旧 FK 拆除之后） | — | ✅ |
 | 事务尾断言（含 A7/A10 授权与快照复核） | 0085 S12（全部 DDL/DML 之后） | COMMIT 前 | ✅ |

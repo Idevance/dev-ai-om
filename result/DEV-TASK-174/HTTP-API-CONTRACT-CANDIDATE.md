@@ -1,7 +1,7 @@
 # DEV-TASK-174 — Goal-chat V0.4 HTTP API 契约候选（provider-owned）
 
-- 日期：2026-12-27（修订轮 1：R5/R7；修订轮 2：B3 统一时间线游标编码/解码、kind 过滤、引用字段统一 `sequence`；**修订轮 3：B3 严格追加/不可变性下的 keyset 分页完整契约、B2 授权语义同步**；记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 日期：2026-12-27（修订轮 1：R5/R7；修订轮 2：B3 统一时间线游标编码/解码、kind 过滤、引用字段统一 `sequence`；修订轮 3：B3 严格追加/不可变性下的 keyset 分页完整契约、B2 授权语义同步；**修订轮 4：B3-1 统一追加函数所有权/能力隔离同步（owner=aipm_timeline_fn，无 GUC 凭据；HTTP 语义不变），B2-1/B2-2 为 DB 内部并发/归属约束，REST 面无新增端点**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 4）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
 - 修订轮 1 要点：R5 = Discussion 读面统一为「时间线」单一呈现模型；R7-2 = 命名确认不信任客户端布尔标记；R7-5 = Subject 创建幂等键与锁序列对齐。
 - 修订轮 2 要点：B3 = 统一时间线序号由数据库级 `discussion_timeline_entry` 唯一约束保证（物理模型 PM-15）；`ReferenceView` 字段 `target_sequence` 统一更名为 `sequence`（与 `message` 条目同义）；新增 400 `invalid_cursor`；`legacy_inactive` 仅迁移存量只读可见。
 - 修订轮 3 要点：B3 = 序号只能由数据库统一写入函数 `append_discussion_timeline_entry` 分配（`next_sequence+1`），已登记条目不可修改/删除；排序键**仅 `sequence ASC`**（`(sequence,id)` 不再保留），不透明游标显式绑定 `g`(goal_chat_id)、`d`(discussion_id)、`k`(生效 kind 过滤) 与 `s`(最后返回条目的真实 sequence)；B2 = 分诊授权通过可信服务与能力角色在数据库侧收敛，Alpha REST 面**不暴露** Owner 分诊写端点。
@@ -193,8 +193,8 @@ ReferenceView（timeline 内引用条目）= `{id, sequence, created_by, created
 |---|---|---|---|
 | 创建 GoalChat | 现行行为（无幂等键；不新增） | 新聚合，无竞争 | — |
 | 创建 Subject/派生 | `client_request_id`（同租户同 GoalChat 作用域唯一；命中重放） | goal_chat 行锁串行（PM-14） | GoalChat active；derived 存在 active |
-| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放；命中重放不取新序列 | 调用 `append_discussion_timeline_entry`（goal_chat 首锁 → subject → Discussion 行锁，只分配 `next_sequence+1` 并写登记行）→ INSERT message；严格追加触发器 + 权限收敛兜底（PM-14/PM-15/S9） | GoalChat active；Discussion 可写（SD active 且 Subject active）；同 Discussion 无在途执行 |
-| 创建引用 | 同对唯一索引 `uq_context_reference_unique_pair` 幂等（返回既有，不取新序号、不写 entry） | 调用 `append_discussion_timeline_entry` → INSERT context_reference（同一分配函数与严格追加守卫） | GoalChat active；目标 Discussion 可写；来源同 GoalChat 且来源≠目标 |
+| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放；命中重放不取新序列 | 调用 `append_discussion_timeline_entry`（SECURITY DEFINER，owner=`aipm_timeline_fn`，无 GUC 凭据；goal_chat 首锁 → subject → Discussion 行锁，只分配 `next_sequence+1` 并写登记行）→ INSERT message；严格追加触发器 `current_user='aipm_timeline_fn'` 能力校验 + 权限收敛兜底（PM-14/PM-15/S9） | GoalChat active；Discussion 可写（SD active 且 Subject active）；同 Discussion 无在途执行 |
+| 创建引用 | 同对唯一索引 `uq_context_reference_unique_pair` 幂等（返回既有，不取新序号、不写 entry） | 调用 `append_discussion_timeline_entry`（同一函数属主/能力路径）→ INSERT context_reference（同一分配函数与严格追加守卫） | GoalChat active；目标 Discussion 可写；来源同 GoalChat 且来源≠目标 |
 | timeline 读取 | 只读；游标无服务端状态（同一游标重复请求结果一致） | 无需行锁；keyset 扫描 `uq_timeline_entry_discussion_sequence`，排序键仅 `sequence ASC` | 任意状态可读（含 archived/abolished/终态） |
 | 指针 PUT | 天然幂等（同值重复=成功） | goal_chat 行锁 → subject 行锁 + FK/触发器（PM-14） | 父 active；目标 active 直接子分支 |
 | 废除 | 状态前置幂等拒绝（重复=409） | goal_chat → 父 subject → 目标 subject → SD 行锁链（PM-11/PM-14） | active + 无在途 + confirm |
@@ -203,6 +203,8 @@ ReferenceView（timeline 内引用条目）= `{id, sequence, created_by, created
 | GoalChat 完成/取消 | 既有 | goal_chat 行锁 + write_epoch++ | 无 queued/running |
 
 终态统一前置（R7-3，物理模型 PM-12）：GoalChat ∈ {completed, cancelled} 时上表全部用户写返回 `409 goal_chat_not_active`；读取类全放行；Worker 权威写由 write_epoch 栅栏拒绝。
+
+数据库内部治理并发（修订轮 4 B2-1/B2-2，不暴露 REST 端点）：分诊 `record_subject_legacy_triage` 与 `revoke_owner_decision` 在决策行（FOR SHARE vs FOR UPDATE）、与 `close_triage_batch` 在批次行（FOR SHARE vs FOR UPDATE）串行化；`open_triage_batch` 对决策行取 FOR SHARE 并重检撤销；Subject 归属锁定后二次验证不一致 fail-closed，调用方必须回滚并在新事务重试（详见物理模型 PM-14/§4.5 与 SQL 候选 §1.11）。
 
 过期客户端（stale view）行为：所有 409/404 携带 code，客户端重取最新视图后由用户重试；服务端不猜测意图（V0.4 §4.2 精神）。
 

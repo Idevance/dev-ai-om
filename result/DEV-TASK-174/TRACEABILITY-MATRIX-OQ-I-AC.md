@@ -1,8 +1,8 @@
 # DEV-TASK-174 — OQ / I / AC 完整追溯矩阵
 
-- 日期：2026-12-27（修订轮 1：PM-13/14/10-B、API-1 统一时间线、§6 断言登记；修订轮 2：B1/B2/B3——PM-15 统一时间线登记表、迁移阶段 A/B/C（0084/0085）、§7 BT-MIG / BT-TL / BT-CONC-09；**修订轮 3：B2 授权可信性/完整快照与 B3 严格追加/不可变性/分页契约测试断言登记（BT-AUTH / BT-SNAP / BT-TL-12…21）**；记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）**
-- 基线：修订轮 3 实际基线 `origin/main=1e7dbef6adb8f6fba552983e711c8888f9920d63`（修订轮 2 交付已包含在当前主线历史中）。本矩阵所有 BT/CT/FT 断言均为**已定义、尚未执行**（需实现任务阶段在真实环境执行）。
+- 日期：2026-12-27（修订轮 1：PM-13/14/10-B、API-1 统一时间线、§6 断言登记；修订轮 2：B1/B2/B3——PM-15 统一时间线登记表、迁移阶段 A/B/C（0084/0085）、§7 BT-MIG / BT-TL / BT-CONC-09；修订轮 3：B2 授权可信性/完整快照与 B3 严格追加/不可变性/分页契约测试断言登记（BT-AUTH / BT-SNAP / BT-TL-12…21）；**修订轮 4：B2-1 并发串行化 BT-TXN-01…05、B2-2 归属二次验证 BT-TOCTOU-01…06、B3-1 函数能力隔离 BT-CAP-01…06（§7.6）**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 4）**
+- 基线：修订轮 3 最终提交 `118e9f628c90a2a0b44314ee514e2ec1a1149dfb`；修订轮 4 实际工作基线 `origin/main`（见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md) §1）。本矩阵所有 BT/CT/FT 断言均为**已定义、尚未执行**（需实现任务阶段在真实环境执行）。
 - 语义来源：HCI-01 V0.4 accepted candidate（I-01…I-28、AC-01…AC-32、§14 OQ 归档）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（OQ-07…OQ-11 + 跨域要求 + MINOR-2 澄清）
 - 设计元素代号：
   - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列（B2 修正状态/形状 CHECK + client_request_id）；PM-4 message 恰属一个 Discussion + timeline_entry 锚定（B3）；PM-5 context_reference（统一序列 `sequence`、1:1 绑定登记表，B3）；PM-6 execution 源绑定（归一化源 Discussion）；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 其他写路径事务（含统一时间线取号配方，B3）；**PM-13 1:1 恰好一个互指 FK（R1，B1 修正 FK 列）**；**PM-14 全局锁序与并发交错矩阵（R3）**；**PM-15 discussion_timeline_entry 统一登记表（B3）**）
@@ -178,7 +178,7 @@
 | BT-AUTH-01 | 无授权角色创建分诊批次 | DB-权限 | `aipm_app` / PUBLIC 调用 `open_triage_batch` 与直插 `subject_triage_batch` 均被拒（permission denied）；仅 `aipm_triage_authorizer` 且带有效 Owner 决策时可创建 |
 | BT-AUTH-02 | 无授权角色执行分诊 | DB-权限；服务端集成 | `aipm_app` / PUBLIC 调用 `record_subject_legacy_triage` 与直插 `subject_legacy_triage` 均被拒；普通 REST/服务调用无法进入分诊函数 |
 | BT-AUTH-03 | 普通用户伪造 `decided_by` | DB-权限；服务端集成 | 函数签名不存在 `p_decided_by` 参数；`aipm_app` 直插台账伪造 `decided_by` 被权限拒绝，即使用 `SET LOCAL app.owner_principal_id` 伪造 GUC 仍因无 EXECUTE 与 `core.principal` 实核被拒；`decided_by` 恒等于已认证 Owner/受托 principal 且 `REFERENCES core.principal(id)` |
-| BT-AUTH-04 | 授权被撤销后继续分诊 | DB-权限；服务端集成；PG-并发 | `revoke_owner_decision` 后（`aipm_triage_verifier`），`record_subject_legacy_triage` 抛 `triage_authorization_revoked`；并发进行中的分诊事务在提交前读取有效决策视图并因撤销行可见而失败；G-2 抛 `migration_0085_triage_authorization_revoked` 全回滚 |
+| BT-AUTH-04 | 授权被撤销后继续分诊 | DB-权限；服务端集成；PG-并发 | `revoke_owner_decision` 后（`aipm_triage_verifier`），`record_subject_legacy_triage` 在决策行 `FOR SHARE` 锁后重检撤销行抛 `triage_authorization_revoked`；并发撤销先持决策行 `FOR UPDATE` 时，分诊等待其提交后读到撤销行失败且无台账行；分诊先持 `FOR SHARE` 提交后撤销生效，已提交行保留（append-only）并由 G-2 抛 `migration_0085_triage_authorization_revoked` 全回滚（另见 §7.6 BT-TXN-01/02） |
 | BT-AUTH-05 | 重复提交同一决策 | DB-约束；服务端集成 | 相同 outcome/decided_by/decided_at/rationale/batch/snapshot_digest 重复调用返回既有 revision，台账行数不增；改判或快照变更后追加新 revision 且 effective 视图取最新；并发重复提交由 `(subject_id, decision_revision)` 唯一约束与锁定保证无重复行 |
 | BT-AUTH-06 | 批次关闭后新增分诊 | DB-权限；服务端集成 | `close_triage_batch` 后新分诊调用抛 `triage_batch_closed`；既有已提交决定继续有效（未被撤销前提） |
 | BT-AUTH-07 | 授权来源追溯与 append-only | DB-约束；DB-权限 | 每行 `decided_by` FK `core.principal(id)`、`migration_batch` → `authorization_ref` → `subject_triage_owner_decision`（git commit SHA + 文件 SHA-256 + `verified_by`）；所有 6 张治理表 UPDATE/DELETE/TRUNCATE 被 `subject_legacy_triage_append_only` 拒绝；DB 不读取外部文件（由可信服务侧验证） |
@@ -216,3 +216,55 @@
 | 16 | 重复请求同一游标 | BT-TL-07 | 服务端集成 | 无并发变化时字节等价；非法/跨 Discussion/跨 GoalChat/错 kind 游标→400 `invalid_cursor`；`limit` 越界→400 `invalid_limit` |
 
 **执行分级（修订轮 3）**：BT-AUTH-01…08、BT-SNAP-01…08、BT-TL-01…21、BT-MIG-01…11、CT-TL-01、FT-TL-01、FT-LI-01 全部为**已定义但尚未执行**。本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT 类由 Backend 实现任务在真实 PostgreSQL + 并发连接下执行，FT 类由 React 实现任务执行。
+
+### 7.6 修订轮 4 B2-1 / B2-2 / B3-1 测试登记（全部「已定义、尚未执行」）
+
+> 环境与角色：真实 PostgreSQL + 独立连接（每用例 ≥50 次交错/可重复）；必须完成 0084 角色前置（5 个角色已分离，`aipm_app` 非超级用户且非 `aipm_timeline_fn` 成员）。**双事务测试**用两个独立数据库会话（session A/B）以显式 `BEGIN; ...` 控制持锁与 COMMIT/ROLLBACK，通过 `pg_locks`/`pg_stat_activity` 确认等待关系，不得用单连接模拟。**不得将尚未执行的测试写成通过**；涉及属主/DBA 构造权限的断言必须标注「属主/管理员信任边界」。
+
+#### 7.6.1 B2-1 分诊与撤销/批次关闭并发（PG-并发；双事务）
+
+| ID | 场景 | 断言（通过条件） |
+|---|---|---|
+| BT-TXN-01 | 分诊先取得锁，撤销随后发生 | Session A `BEGIN` 调 `record_subject_legacy_triage` 成功（已持 batch/decision SHARE + subject 行锁，暂不 COMMIT）；Session B `BEGIN` 调 `revoke_owner_decision` → 在决策行 `FOR UPDATE` 上阻塞（`pg_locks` 可见 granted=false）；A COMMIT（台账 revision n 落库）→ B 取得锁、插入撤销、COMMIT；验证台账行仍存在未被删除、`subject_legacy_triage_pending.pending_reason='authorization_revoked'`；随后 0085 S0 G-2 抛 `migration_0085_triage_authorization_revoked` 并整体回滚 |
+| BT-TXN-02 | 撤销先取得锁，分诊随后发生 | Session A `BEGIN` 调 `revoke_owner_decision`（持决策行 `FOR UPDATE`，暂不 COMMIT）；Session B `BEGIN` 调 `record_subject_legacy_triage` → 在决策行 `FOR SHARE` 上阻塞；A COMMIT 后 B 取得锁，锁后重检撤销行抛 `triage_authorization_revoked`，B ROLLBACK；断言 `subject_legacy_triage` 该 Subject 无新增行 |
+| BT-TXN-03 | 批次关闭与分诊并发（双向） | (a) A 分诊持 batch SHARE 未提交；B `close_triage_batch` 在 batch 行 `FOR UPDATE` 阻塞；A COMMIT（分诊行有效）→ B COMMIT（关闭事件落库）；已提交分诊仍有效且 pending 非 closed；(b) A `close_triage_batch` 持 batch `FOR UPDATE` 未提交；B 分诊在 batch `FOR SHARE` 阻塞；A COMMIT 后 B 重检 closure 抛 `triage_batch_closed` 且无台账行 |
+| BT-TXN-04 | 多个分诊请求并发 | (a) 同批次不同 Subject 的 N=8 个分诊事务并发（均可持 batch/decision SHARE）全部成功，无阻塞/死锁，无丢行；(b) 同一 Subject 的 N 个分诊并发（不同 decided_at/outcome）由 `subject` 行锁串行化：revision 连续 1..k、无重复无空洞、唯一约束无冲突、effective 仅取最新且无死锁；观察期内 `pg_stat_activity wait_event='deadlock'` 零、锁等待结束后全部完成 |
+| BT-TXN-05 | 事务回滚后重试 | (a) A 分诊取号/持锁后未提交即 ROLLBACK → 无台账行、无 revision 消耗；B（等待撤销/关闭）随后继续；新事务重试分诊成功且 revision 从同一号开始；(b) A `revoke_owner_decision` 插入后 ROLLBACK → 无撤销行；随后分诊成功（未撤销）；重复撤销测试：已提交撤销后再次撤销抛 `triage_decision_already_revoked` 且不产生第二行；`open_triage_batch` 在撤销提交后调用抛 `triage_authorization_revoked` |
+
+#### 7.6.2 B2-2 Subject 归属二次验证 / TOCTOU（PG-并发 + DB-约束；双事务）
+
+> 注入方式：在 A 会话执行「初次读取候选」与「锁定 GoalChat/Subject」之间，由 B 会话提交对 Subject 的修改（可通过在测试事务中先对 `goal_chat` 或 `subject` 行施加竞争锁让 A 等待来实现确定性交错；或使用测试专用执行顺序钩子，但不得修改被测函数逻辑）。
+
+| ID | 场景 | 类别 | 断言（通过条件） |
+|---|---|---|---|
+| BT-TOCTOU-01 | Subject `tenant_id` 在首次读取后变化 | PG-并发；DB-约束 | A 初读候选 (T1,G1)；B 将 Subject 归属改为 T2（若 FK 允许须同步改 `(tenant_id, goal_chat_id)` 或使用同租户新 GoalChat 子场景）；A 锁旧 GoalChat+Subject 后比较失败 → 抛 `triage_subject_ownership_changed`（或 `triage_tenant_mismatch`），A 回滚；`subject_legacy_triage` 零新增行 |
+| BT-TOCTOU-02 | Subject `goal_chat_id` 在首次读取后变化 | PG-并发；DB-约束 | A 初读候选 G1；B 将 Subject 移至同租户 G2 并提交；A 按候选锁定 G1 后锁 Subject 发现 `goal_chat_id=G2<>G1` → `triage_subject_ownership_changed`（明确不是仅有 `triage_tenant_mismatch`）；不得在锁定 G1 后静默接受归属 G2；零台账行 |
+| BT-TOCTOU-03 | Subject 状态变化 | PG-并发；DB-约束 | B 在 A 初读后把 Subject 从 `inactive` 改为 `active` 并提交；A 锁定后 `s.status<>'inactive'` → `triage_subject_not_inactive`；零台账行 |
+| BT-TOCTOU-04 | Subject 父级关系变化 | PG-并发；DB-约束 | B 在 A 初读后修改 `parent_subject_id`/`fork_message_id`（保持 `updated_at` 不变）并提交；A 锁定后所有权三元组（id/tenant/goal_chat）不变但快照由锁定行重算：`snapshot_digest` 包含新父级关系（非陈旧值）；若已有旧 revision 且摘要不同则追加新 revision（不静默复用旧摘要）；若同时触发状态/归属校验失败则零台账行。另断言：旧 revision 的 `snapshot_digest` 与修改后 Subject 不匹配，G-2 拒绝 `migration_0085_triage_snapshot_conflict` |
+| BT-TOCTOU-05 | 快照变化但 `updated_at` 不变 | PG-并发；DB-约束 | B 在 A 初读后更新 title/description/cognition_digest 等但显式保持 `updated_at` 原值；A 锁定行后摘要反映新内容（不依赖 `updated_at`）；若与既有 revision 的幂等六元组不匹配且摘要不同 → 追加新 revision；若本次验证失败（如同时状态变化）零台账行；G-2 对旧摘要拒绝 |
+| BT-TOCTOU-06 | 锁定期间另一事务尝试修改归属 | PG-并发 | A 持 GoalChat `FOR UPDATE` + Subject `FOR UPDATE`（暂停在写入台账前）；B 尝试 UPDATE Subject 的 `tenant_id`/`goal_chat_id`/`status`/`parent_subject_id` → B 阻塞在 Subject 行锁直至 A COMMIT/ROLLBACK，无脏写/无写偏斜；A COMMIT 后 B 基于新版本执行（若无 WHERE 失配）；B 随后对同一 Subject 的归属修改不得使 A 已写台账快照被静默接受：后续分诊/0085 G-2 检出冲突并 fail-closed；所有失败路径零新增行、无死锁 |
+
+#### 7.6.3 B3-1 Timeline 函数能力隔离（DB-权限 / DB-约束 / PG-并发）
+
+> **信任边界标注**：BT-CAP-01/02/04 为「普通应用角色（aipm_app）」测试；BT-CAP-03 为「普通非授权角色（aipm_app 或测试用无授予角色）」测试；需要表属主/测试提权角色绕过表权限以触及触发器的用例（如 BT-TL-13/14/15/18 的属主侧）标注为「**属主/管理员信任边界测试**」——它们证明防御纵深，不得冒充普通角色隔离证据；超级用户可 DISABLE TRIGGER/改属主，**明确不防御**，不构造「阻止超级用户」的通过声明。
+
+| ID | 场景 | 类别 | 断言（通过条件） |
+|---|---|---|---|
+| BT-CAP-01 | `aipm_app` 直接 INSERT Entry 被拒绝 | DB-权限 | `aipm_app` 执行 `INSERT INTO goal_chat.discussion_timeline_entry ...` 被 `permission denied`（REVOKE INSERT）；且 `has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'INSERT')` = false |
+| BT-CAP-02 | `aipm_app` 直接 UPDATE `next_sequence` 被拒绝 | DB-权限 | `aipm_app` 对 `goal_discussion`/`subject_discussion` 执行 `UPDATE ... SET next_sequence = next_sequence + 1` 被 `permission denied`（列级 REVOKE）；`has_column_privilege(... 'next_sequence','UPDATE')` = false；`UPDATE subject_discussion SET status='archived', archived_at=now()` 仍允许（列权限保留） |
+| BT-CAP-03 | 非授权角色自行设置原 GUC 后直接 INSERT 仍被拒绝 | DB-权限；DB-约束 | 普通角色会话执行 `SET LOCAL goal_chat.timeline_allocated='1'` 后直接 INSERT entry：被表权限拒绝；若以「属主/管理员边界」角色持表权限直插，仍被触发器 `timeline_entry_direct_insert_forbidden` 拒绝（current_user 非 aipm_timeline_fn）；证明 GUC 不再是凭据、放置 GUC 无效 |
+| BT-CAP-04 | 非授权角色不能 `SET ROLE` 到函数执行角色 | DB-权限 | `aipm_app`/分诊角色执行 `SET ROLE aipm_timeline_fn` 被拒（`permission denied to set role`）；`pg_auth_members` 中 `aipm_timeline_fn` 无可授予成员为 app/分诊角色；0084 角色前置与 0085 S12 A11/D-7 对该违规 fail-closed |
+| BT-CAP-05 | 只有统一追加函数能够通过正常运行期写入路径 | DB-权限；服务端集成 | `aipm_app` `EXECUTE append_discussion_timeline_entry(...)` 成功（函数属主 aipm_timeline_fn，SECURITY DEFINER；函数内 current_user=aipm_timeline_fn 通过触发器），返回 entry 与 `next_sequence+1`，同事务 Message/Reference 提交成功；同一会话直接 INSERT entry / UPDATE next_sequence 均失败；`aipm_app` 无其他可写入 entry 的函数 EXECUTE（目录检查） |
+| BT-CAP-06 | 函数所有权/安全属性目录断言（含 A11/D-7） | DB-约束；DB-权限 | `pg_proc.proowner` → `aipm_timeline_fn` 且 `rolcanlogin=false, rolsuper=false, rolcreatedb=false, rolcreaterole=false, rolbypassrls=false`；`proconfig` 含显式 `search_path=`（锁定 goal_chat, core, pg_temp）；`aipm_timeline_fn` 非 app/分诊成员；`aipm_app` 无 entry INSERT/UPDATE/DELETE 与 next_sequence UPDATE；`aipm_timeline_fn` 无 entry UPDATE/DELETE、无 schema CREATE；`trg_timeline_entry_strict_append` 与两个 next_sequence 守卫 trigger `tgenabled='O'`；0085 S12 A11 与 §4 D-7 查询返回 0 违规 |
+
+**既有 BT-TL 项在修订轮 4 能力隔离下的重标注（不改变原断言，仅明确角色/边界）**：
+
+| 既有 ID | 修订轮 4 重标注 |
+|---|---|
+| BT-TL-01…04（双消息/双引用/混合并发/回滚） | 并发连接以 `aipm_app` 执行 `append_discussion_timeline_entry` + 子行写入；断言序号连续、无空洞、`next_sequence=max`；回滚后 `next_sequence` 与 entry 均回到回滚前值（无错误递增） |
+| BT-TL-12（正常追加） | 普通路径经统一函数；`aipm_app` 成功且 `current_user` 触发器校验通过 |
+| BT-TL-13/14（旧/超前 sequence 直插） | `aipm_app` 直插先被权限拒绝（普通角色证据）；「属主/管理员边界」持表权限直插被 `timeline_entry_direct_insert_forbidden`（能力守卫）或（若由 fn 角色测试）`timeline_entry_sequence_must_equal_next_sequence` 严格相等拒绝——需分别记录两类断言结果，不混写 |
+| BT-TL-15/16/17/18（已登记 Entry UPDATE/DELETE） | `aipm_app` UPDATE/DELETE 先被权限拒绝；属主/管理员边界触发 `timeline_entry_immutable` 拒绝；已登记条目不可变、无物理删除、序号不回收 |
+| BT-TL-05/06/07（分页游标稳定/kind 过滤/重复游标） | 历史分页游标 `{v,g,d,s,k}` 与既有 entry 不变性在能力隔离后保持不变（入口查询权限只读 SELECT 未收紧） |
+| BT-TL-20（归档后追加） | 函数检测 Discussion/Subject 归档抛 `discussion_archived`（409），不分配 `next_sequence`；既有 entry 与游标读取仍可 |
+| BT-TL-21（同目标引用重复） | 仍由 `uq_context_reference_unique_pair` 拒绝，且不消耗序号（函数调用顺序先检查重放） |

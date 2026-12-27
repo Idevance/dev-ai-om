@@ -127,3 +127,14 @@
 - **B3**：0085 S9 新增 `append_discussion_timeline_entry`（运行期唯一合法取号入口，仅分配 `next_sequence+1`）+ 严格相等/不可变/单调守卫触发器 + 应用角色直写权限收敛；消息追加、显式引用、Worker 最终回复全链路改走同一函数；已登记条目与子行身份锚禁止修改/物理删除；排序键仅 `sequence ASC`，游标 `{v,g,d,s,k}` 绑定 GoalChat/Discussion/生效 kind；HTTP/UI/IVP/追溯矩阵/任务拆分同步。
 - **测试分级**：本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT-AUTH-01…08、BT-SNAP-01…08、BT-MIG-01…11、BT-TL-01…21、CT-TL-01、FT-TL-01、FT-LI-01 全部为「已定义但尚未执行」，需实现任务阶段在真实 PostgreSQL + 并发连接下执行。
 - **边界遵守**：写入严格限于 `result/DEV-TASK-174/**`；未改任何实现仓库、中央协议、HCI-01 V0.4、ODR、Task Register、Status Board；未创建/激活 Task；未执行迁移或连接数据库；未合并/部署/发布；未自行宣布 PASS/ACCEPT/COMPLETED。本轮交付状态：**`REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`**。
+
+## 14. 修订轮 4 附记（2026-12-27；B2-1 / B2-2 / B3-1 阻塞修复）
+
+项目控制会话对修订轮 3 的复审结论为 **NEEDS REVISION**（仅三个阻塞：B2-1 分诊与 Owner Decision 撤销/批次关闭并发竞争；B2-2 Subject 归属首次读取与加锁之间 TOCTOU；B3-1 Timeline Entry 严格追加依赖可伪造 GUC）。本轮仅修复这三个阻塞并同步关联文档，**不重新打开 B1/R1/R3/R4/R7/R8、HCI-01 V0.4 已接受语义、Timeline 跨类型唯一性、keyset pagination `{v,g,d,s,k}` 契约、U-5/U-6 Owner 决策状态，不创建/激活任何 Task**。逐项说明、锁序与权限矩阵、测试定义与执行分级见 **[REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)**（主报告）：
+
+- **基线与工作区**：实际工作基线 `origin/main=118e9f628c90a2a0b44314ee514e2ec1a1149dfb`（修订轮 3 最终提交，已 fetch 并确认属于最新 `origin/main` 历史；`result/DEV-TASK-174/**` 零漂移）。因主工作区 `C:\projects\idevance\dev-ai-om` 被另一会话占用在 `docs/dev-task-170-auth-session-remediation`，本轮在独立 worktree `C:\projects\idevance\wt-174-r2`（分支 `main`）工作，未覆盖其他任务提交或工作区。
+- **B2-1**：`record_subject_legacy_triage` 对批次/决策行取 `FOR SHARE` 并在取得锁后以新语句快照重检 closure/revocation；`revoke_owner_decision` 对决策行 `FOR UPDATE`、`close_triage_batch` 对批次行 `FOR UPDATE`、`open_triage_batch` 对决策行 `FOR SHARE` 并重检撤销；先取锁方决定事务先后；已提交分诊行永久保留，撤销后由 0085 G-2/S3-7/S12 A10 拒绝；治理锁序 `batch → decision → goal_chat → subject → discussion` 兼容 PM-14、无环。
+- **B2-2**：初次读取仅确定候选 GoalChat；锁定 GoalChat+Subject 后比较 `id`/`tenant_id`/`goal_chat_id` 三元组并复核 Subject tenant = 批次 tenant、决策 tenant/purpose/target_migration、`status='inactive'`；不一致 fail-closed 要求 ROLLBACK 后新事务重试；快照由锁定行计算（父级/标题变化不依赖 `updated_at`）；失败路径零台账行。
+- **B3-1**：移除 `goal_chat.timeline_allocated` GUC 凭据；新增专用函数执行角色 `aipm_timeline_fn`（NOLOGIN/NOINHERIT/非特权），`append_discussion_timeline_entry` 改为其持有（SECURITY DEFINER + 锁定 search_path）；严格追加与 `next_sequence` 守卫改用 `current_user='aipm_timeline_fn'` 能力校验，INSERT 初值仅 0 / UPDATE 仅函数 +1；应用角色直写权限 REVOKE 且非该角色成员（不可 SET ROLE）；0084 §1.0 与 0085 S12 A11/D-7 校验角色与权限；明确区分 aipm_app / aipm_timeline_fn / aipm_migrator / DBA·超级用户信任边界，不声称防御超级用户。
+- **测试分级**：本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT-TXN-01…05、BT-TOCTOU-01…06、BT-CAP-01…06 及既有 BT-AUTH/BT-SNAP/BT-MIG/BT-TL/CT-TL/FT 全部为「已定义但尚未执行」，需实现任务阶段在真实 PostgreSQL + 独立连接下执行；属主/DBA 构造的负向断言显式标注管理员信任边界。
+- **边界遵守**：写入严格限于 `result/DEV-TASK-174/**`（新增 1 文件 `REVISION-ROUND-4-REPORT.md`）；未改任何实现仓库、中央协议、HCI-01 V0.4、ODR、Task Register、Status Board；未创建/激活 Task；未执行迁移或连接数据库；未合并/部署/发布；未自行宣布 PASS/ACCEPT/COMPLETED。本轮交付状态：**`REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`**。
