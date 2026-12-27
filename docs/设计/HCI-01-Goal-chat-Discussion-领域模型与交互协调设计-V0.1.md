@@ -513,3 +513,192 @@ Subject 级执行保持绑定 `source_subject_id`（不变式沿用）；goal �
 ### 8.5 Goal 修改的连锁处理（实现 C-09）
 
 Goal 编辑 → 回 pending（沿用【已实现】B-16）；重新确认后：LLM 在 GoalDiscussion 中逐项输出受影响 Subjects 说明；用户对每个受影响 Subject 决定「废除 / 澄清（保持原状）」；**无任何自动修改/废除**。该流程复用 §8.4 的影响分析机制。
+
+## 9. React 全局 Shell 与 Goal-chat 内部 UI 信息架构
+
+### 9.1 审计域 E 结论：两个层级的边界
+
+全局层（React 新前端，OD-03=A 权威）与 Goal-chat 内部层（收敛补充权威）是两个互不隶属的架构层级；Goal-chat 的全部内部布局都发生在 Main Area 之内。
+
+```text
+┌────────────────────────────────────────────────────────────────────────────┐
+│ TopBar：Idevance / Product selector / Account                              │
+├──────────┬─────────────────────────────┬──────────────────┬────────────────┤
+│ Navigation│ Main Area                  │ AI Chat（全局）   │ Context Panel │
+│ Overview  │  ┌───────────────────────┐ │ 持久独立入口      │ （全局）       │
+│ Goal-chat │  │ Goal-chat Main Area   │ │ Scope=Product 或 │ Context       │
+│ Inbox     │  │ （内部双栏，见 9.2）    │ │ 独立 Project     │ Sources       │
+│ Execution │  └───────────────────────┘ │ 互斥·不可变       │ Results       │
+│ Resources │  或 Inbox/Execution/       │ 不是 Goal-chat   │ Actions       │
+│ Settings  │  Resources/Resources 页面  │ Discussion       │ History Drawer│
+└──────────┴─────────────────────────────┴──────────────────┴────────────────┘
+         ↑ 全局四区 = V1 Shell（OD-03=A，Owner 已确认）；
+           Goal-chat 内部 Chat 与内部 Context Panel 只存在于 Main Area 内，
+           不是第五个全局区域，也不替代全局 AI Chat / 全局 Context Panel。
+```
+
+区域职责归属表（审计域 E 要求逐区明确）：
+
+| 区域 | 层级 | 职责 | 权威依据 | 归属 |
+|---|---|---|---|---|
+| Navigation | 全局 | Product 区导航（Overview/Goal-chat/Inbox/Execution/Resources/Settings） | DEV-决策-020 四区 IA + OD-03=A | 不变 |
+| Main Area | 全局 | 当前 Product 页面；Goal-chat 是其中一个完整工作空间 | DEV-决策-020 + D166-RD-02（Goal-chat 独立完整工作空间，未变） | 不变 |
+| AI Chat | 全局 | 持久独立 AI 对话入口；Scope=Product 或独立 Project（互斥、不可变）；**不承载 Goal-chat 会话** | OD-03=A + D166-RD-09（2026-12-27） | 不变 |
+| Context Panel（全局） | 全局 | 恰好 Context/Sources/Results/Actions 四标签 + History Drawer；对应 AI Chat 当前 Scope 会话 | V1 基线 §3 + OD-03=A | 不变 |
+| Goal-chat Chat（内部） | Main Area 内 | 当前 Discussion（Goal 级或 Subject 级）的对话时间线；ChatGPT 式交互（C-13） | 收敛补充 §6/§7【Owner 已确认】 | **新布局（本轮协调）** |
+| Goal-chat Context Panel（内部） | Main Area 内 | 固定顺序 Goal / Subjects / 待用户处理事项；上下文视图，非第二编辑工作流 | 收敛补充 §6.1【Owner 已确认】 | **新布局（本轮协调）** |
+| 原 Subject Workspace（Overview/Domain Context/Outputs） | Main Area 内 | 当前 Subject 工作认知、正式领域对象引用、Outputs | UI 规范 V1.0 §7【Owner 已确认（2026-12-22）】 | **能力必须保留；承载位置待 Owner（ODC-06）** |
+
+### 9.2 Goal-chat Main Area 内部信息架构（【本次新设计】，实现收敛补充 §6/§8）
+
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Goal-chat · Product context                        [Complete] [⋯]        │
+├────────────────────────────────────────────┬─────────────────────────────┤
+│ 标题栏（当前 Discussion 识别）：             │ 内部 Context Panel（固定顺序）│
+│  · Goal 级：「Goal 名称 · Goal Discussion」 │ 1. Goal（顶部：名称/状态/    │
+│  · Subject 级：「Goal 名称 / Subject 名称」 │    简短 Purpose；未确认时    │
+│  （仅识别，不做切换菜单，C-14）              │    「正在明确目标」）         │
+├────────────────────────────────────────────┤ 2. Subjects（有效列表；当前  │
+│                                            │    讨论对象高亮；废除项不在  │
+│  Chat（当前 Discussion 时间线）              │    列表；历史经历史入口）    │
+│  · 用户/团队消息按时间顺序；继承上下文折叠区 │ 3. 待用户处理事项（始终可见： │
+│    （ODC-05 方案 A 时）                     │    待确认提议/正式变更确认/  │
+│  · 输入框固定底部；复制/重新生成；           │    废除确认/Goal 确认…；点击 │
+│    自动滚动与暂停（C-13）                    │    跳转对应 Discussion）     │
+│                                            │ ── 附加区（ODC-06 待定）：   │
+│                                            │  当前 Subject 详情（Overview │
+│                                            │  /Domain Context/Outputs 能 │
+│                                            │  力保留的承载位置）          │
+├────────────────────────────────────────────┤ （分隔线可拖动/键盘/双击复位；│
+│ 输入想法、问题或目标…              [Send]   │  Panel 可收起恢复，C-18）    │
+└────────────────────────────────────────────┴─────────────────────────────┘
+```
+
+### 9.3 原 Subject Workspace 能力的保留方案（审计域 E 要求 4；ODC-06）
+
+收敛补充 §6.1 固定了内部双栏与 Panel 三区顺序，但未规定 Overview / Domain Context / Outputs 三个既有能力区的去向。任务约束「不丢失原 Workspace 的必要能力」+「不得混淆 Goal-chat 内部 Context Panel 与全局 Context Panel」。两个候选：
+
+- **方案 A（推荐）**：内部 Context Panel 的 Subjects 区每个 Subject 条目可展开「Subject 详情」抽屉/子面板，承载 Overview（摘要）与 Domain Context / Outputs 两个按需展开区；不在 Panel 固定顺序中增加第四个常驻区（保住 C-17 的固定三区顺序）；Domain Context 的「工作认知 + 正式领域对象 + 刷新比较」契约与 Outputs 的「保留/采纳分离」契约原样沿用（UI 规范 V1.0 §7 与 Output 补遗不修订其内容语义）。
+- **方案 B**：Domain Context / Outputs 作为 Chat 内结构化视图 + Panel 入口（点击进入覆盖层/独立路由子页）。
+两者都不新增第三个固定栏（不违反双栏确认）；差异在信息可见性与交互深度。**待 Owner 裁决**；正式决定应写入 UI 规范 V1.1（§15 Phase 0）。
+
+### 9.4 路由、深链接与状态恢复
+
+- React：`/goal-chat/:goalChatId(?discussion=goal|<subjectId>)` 形态的稳定深链接【本次新设计·候选，待 Owner/169 路由矩阵确认】；不改变认证与路由契约（DEV-TASK-167 Phase 1 路由表 + DEV-决策-025/026 Product/Project URL 规则不变）；discussion 参数缺失时恢复服务端记录的 CurrentScope。
+- 切换 Discussion 是 Goal-chat 内部状态变化：**不触发路由级离开/脏检查**（C-11；Vue 的 `dirty-guard.ts` 与 React 对应机制须把 Goal-chat 内部切换列为豁免路径——现有 Goal-chat 生命周期 Complete/Cancel 确认保留）。
+- 状态托管：169 Architecture V0.2 的「GoalChat-keyed runtime host + 原子快照切换」模式沿用，快照键从 per-Subject 扩展为 per-Discussion【本次新设计·候选】。
+- 移动端：本轮不设计（C-19）；React 线框文档中既有响应式降级章节待 V1.1 修订时按「本轮不验收移动端」对齐。
+
+### 9.5 Vue 前端（现生产）的处置边界
+
+Vue Goal-chat 工作台当前实现旧模型（§3.3）。本文不给 Vue 实现派发任何修改。Vue 线的协调策略（冻结/渐进适配）**待 Owner 裁决**（ODC-11）：推荐「冻结新功能、仅修关键缺陷」，React 成为新交互模型的目标实现线（与 OD-03=A 的迁移方向一致）；Vue Goal-chat 双区域在迁移完成前继续服务存量用户，不受本轮协调影响。
+
+## 10. 完整用户交互流程
+
+### 10.1 主流程（编号供验收引用；全部为【本次新设计】对 Owner 约束的编排）
+
+- **F1 新建 Goal-chat**：用户从 Overview/Goal-chat 入口创建 → 进入 GoalDiscussion；右侧 Goal 区显示「正在明确目标」、Subjects 空态（收敛补充 §3.1）。后台只创建 GoalChat + GoalDiscussion（**不再创建 Root Subject**——与【已实现】B-1 行为相反，见 §13 R-3）。
+- **F2 Goal 逐步确认**：自然语言讨论（条件轮询，OD-01=A）→ LLM 提出 Goal 结构化提议 → 用户明确确认 → Goal confirmed；确认动作记录审计（OD-04=B 前置）。
+- **F3 Goal 确认前创建 Subject**：LLM 识别潜在 Subject → Proposal（pending）出现在 Panel「待处理事项」→ 用户接受 → 创建 Subject（不跳转，留在 GoalDiscussion）；拒绝 → 记录保留，不重提。
+- **F4 Goal 确认后创建 Subject**：LLM 依据讨论直接创建（审计 creator=LLM + 依据 Goal revision）→ 用户留在当前 Discussion → Panel Subjects 列表出现新 Subject；**不再弹出「是否切换」对话框**（与 UI 规范 V1.0 §5.4/AC-UI-06 冲突，见 §13 R-5 与 ODC 不另列——该冲突由收敛补充 C-04 直接裁决：不自动跳转 + C-14 切换经 Panel；旧规范条文待修订）。
+- **F5 切换 Discussion**：用户点击 Panel Subjects 条目（或 Goal 区返回 GoalDiscussion）→ Chat 时间线、输入上下文、标题栏、Panel 高亮原子同步（沿用集成验收补遗 §2.1「统一更新」原则，容器改为 Discussion）；其他 Discussion 历史保留；无离开检查。
+- **F6 Subject 内工作**：Purpose/Context 由 LLM 维护；用户自然语言纠正；Name 手动改名 → 用户控制生效（LLM 停止自动改名）；正式业务定义变更走既有确认流程。
+- **F7 废除 Subject**：用户发起 → 守卫检查（在途执行 → 提示先取消）→ LLM 输出影响分析（仅提示）→ 用户确认 → abolished + Panel 移除 + Discussion archived + 审计留痕；CurrentScope 回退 GoalDiscussion。
+- **F8 待处理事项处理**：Panel 待处理区点击条目 → 跳转其所属 Discussion 处理（提议接受/变更确认/废除确认/Goal 修改影响处理）。
+
+### 10.2 时序图：F4 + F5（创建后不跳转 → Panel 切换）
+
+```text
+用户            React前端            ai-pm 后端              Worker
+ │ 创建 Subject 触发 │                     │                     │
+ │（对话消息发出）   │──POST /messages──▶ │ 绑定 D_G；Execution  │
+ │                 │                     │ （源=GoalDiscussion）│
+ │                 │                     │────────claim────────▶│
+ │                 │◀─201 (msg in D_G)──│                      │ LLM 编排
+ │                 │◀─(2.5s 轮询) 读 D_G 消息                   │
+ │                 │                     │                     │ create_subject
+ │                 │                     │◀─(同事务) 追加 team_reply 到 D_G
+ │                 │                     │   + subject 落库（审计 creator=LLM）
+ │ 停留在 Goal 级   │◀─轮询得 g4/team_reply+subjects 列表更新     │
+ │ 点击 Panel 中 S1 │──GET D_S1 元数据/消息▶│ 校验 scope 归属；     │
+ │                 │◀─D_S1 消息集(空)+继承引用──│                  │
+ │ Chat/标题/Panel  │  原子切换到 Subject 视图                    │
+ │ 发消息           │──POST /messages(scope=S1)▶│ 绑定 D_S1；     │
+ │                 │                     │ Execution 源=D_S1 ──▶│
+```
+
+### 10.3 与全局区域的交互边界
+
+- 全局 AI Chat 与 Goal-chat：两个入口互不承载对方会话（C-20）；从全局 AI Chat 不能进入或展示 Goal-chat Discussion；反向亦然。
+- 全局 Context Panel 只反映 AI Chat 会话的 Context/Sources/Results/Actions；Goal-chat 的 Goal/Subjects/待处理事项只出现在内部 Panel。
+- Harness Inbox / Execution 页与 Goal-chat 的关系不变（来源链接、Human Attention 聚合等遵循既有 IA）。
+
+## 11. 后端持久化和 API 影响分析
+
+### 11.1 Schema 影响清单（【本次新设计】；全部需独立 Migration + Owner 批准后实施）
+
+| 对象 | 变更 | 内容 | 兼容性处理 |
+|---|---|---|---|
+| `goal_chat.discussion`（新表） | 新增 | `id, tenant_id, goal_chat_id, kind('goal_level'|'subject'), subject_id (nullable, UNIQUE per gc), inherited_from_discussion_id, inherited_boundary_sequence, status('active'|'archived'), created_at`；`uq_discussion_one_goal_level_per_gc`（partial unique WHERE kind='goal_level'）；FK (tenant, goal_chat) | 新表，无存量影响 |
+| `goal_chat.subject` | 演化 | `title→name`（保留列名或改名，迁移决定）、`description→purpose`、新增 `context`、`name_controlled_by_user bool default false`、`origin('normal'|'legacy_root')`、`abolished_at/by`、status CHECK 增 `'abolished'`（`inactive` 冻结） | 存量 Root 行标 `origin='legacy_root'`；存量数据零删除 |
+| `goal_chat.subject_proposal`（新表） | 新增 | `id, tenant_id, goal_chat_id, name/purpose/context 草稿, status('pending'|'accepted'|'rejected'), source_message_ref, proposed_by, decided_at/by` | 新表 |
+| `goal_chat.message` | 演化 | 新增 `discussion_id NOT NULL`（FK）；`subject_id` 改 nullable（CHECK：goal 级消息 subject_id NULL 且 discussion.kind='goal_level'）；`conversation_id` 迁移期保留只读 | 迁移脚本按 §11.3 填充 discussion_id |
+| `goal_chat.execution` | 演化 | 新增 `source_discussion_id NOT NULL`（FK）；`source_subject_id` 改 nullable（CHECK 与 discussion kind 联动） | 存量行回填 = 源 subject 的 discussion |
+| `goal_chat.output` | 演化 | 新增 `source_discussion_id`；`source_subject_id` 改 nullable（goal 级 Output） | 存量行回填 |
+| `goal_chat.output_source` | 不变 | provenance 引用天然覆盖（message 引用带 discussion 上下文） | 无 |
+| 单飞索引 | 改造 | 现有 `uq_execution_one_active_per_subject` 保留（subject 级）；新增 `uq_execution_one_active_per_goal_discussion`（partial unique WHERE discussion kind='goal_level' AND status IN ('queued','running')） | 无存量冲突（goal 级执行是新事物） |
+| `goal_chat.goal_chat` | 演化 | `current_subject_id` 语义扩展：迁移期保留列（legacy root 可空指向），新增 `current_scope_kind` + `current_discussion_id`（目标态权威字段） | 双写过渡或一次切换，§11.3 |
+
+### 11.2 API 影响清单（目标态；全部为【本次新设计·候选】，协议登记与实现另行授权）
+
+| 类别 | 端点（形态示意） | 说明 |
+|---|---|---|
+| 新增 | `GET /goal-chats/{id}/discussions`、`GET .../discussions/{did}/messages` | Discussion 列表与按 Discussion 消息分页（sequence 游标）；subject 级 discussions 附继承引用元数据 |
+| 新增 | `POST .../subjects`（plain create：goal 级直接创建 / 提议接受后的创建） | 现状只有 fork 语义的 `POST /subjects`（B-14/169 契约 V0.2 已核实无泛化 create）；新模型必须有 plain create + 创建来源（llm_direct|proposal_accept|user） |
+| 新增 | `POST .../subject-proposals/{pid}/accept`、`/reject` | 提议接受/拒绝（接受内部执行 plain create） |
+| 新增 | `PATCH .../subjects/{sid}/name`（或 `RENAME`） | 改名 + `name_controlled_by_user` 语义（用户/LLM 两入口分别授权） |
+| 新增 | `POST .../subjects/{sid}/abolish` | 废除（守卫：无在途执行；用户 only） |
+| 新增 | `GET .../pending-items` | Panel 待处理事项读面（提议/待确认变更/废除确认等聚合；数据来源为各既有域对象的状态投影，不新建业务状态） |
+| 语义变化 | `POST /messages` | 请求携带 scope（goal 或 subject）或由服务端按 CurrentScope 解析；stale 拒绝；幂等键沿用 |
+| 语义变化 | `POST .../subjects`（fork 派生） | 请求改为 `{parent_subject_id, anchor_message_id}`；服务端换算 fork_anchor；保留兄弟隔离语义 |
+| 语义变化 | `GET .../subjects/{sid}/messages` | 过渡期保留（内部转发到该 subject 的 discussion 读面），目标态由 discussion 端点替代 |
+| 保留不变 | goals CRUD/confirm、outputs CRUD/retain、workspace、cognition、domain-objects、handoffs、executions 读/assignments/cancel/collaboration-mode（168 T4）、complete/cancel | 归属语义内部调整（见 §7），wire 形态尽量不变；Output 读面增加来源 discussion 字段 |
+| 前置缺口 | 操作审计（OD-04=B） | 全部新写端点上线前必须有审计模型 + 可查询证据（独立后端任务） |
+| 协议 | Goal-chat 路由族登记 IVP-AI-PM-HTTP-001 的状态需在实现前重新核验登记内容覆盖新端点 | 168 T6 已登记（登记态以 dev-ai-om protocol/ 现状为准，实现前复核） |
+
+### 11.3 数据迁移策略（候选 M1–M3；ODC-02/ODC-03）
+
+- **M1（推荐）——一次性映射迁移**：新 migration 中按 §5.3 A7 映射创建 discussion 行并回填 message/execution/output 的 discussion 关联；Root Subject 行标 legacy；`current_subject_id` 指向 Root 的存量 GoalChat 切到 GoalDiscussion。优点：一步到位、resolver 单轨。风险：迁移脚本复杂度；需要逐 GoalChat 校验（每聚合恰一 GoalDiscussion、每 subject 恰一 discussion、fork 边界换算正确）。
+- **M2——双轨过渡**：保留 MainConversation 写路径，新 GoalChat 才走 Discussion 模型；旧 GoalChat 经视图适配。优点：风险分散；缺点：双 resolver 长期共存，违背「不得仅做假分离」的精神与单一实现共用原则，验收面翻倍。不推荐。
+- **M3——延迟迁移（只对新 GoalChat 生效）**：存量 Goal-chat 冻结在旧模型只读。优点：零迁移风险；缺点：两套行为长期并存，切换 Discussion/废除等新能力对存量不可用。仅在 Owner 明确接受存量不可用时选择。
+- 迁移前置校验（无论 M1/M3）：`uq_subject_single_root` 全量唯一性核对；fork_message 均在 parent 当时可见集（沿用既有校验的存量核验）；无孤儿 subject；`main_conversation` 与 message 计数一致。
+
+## 12. DEV-TASK-168 / DEV-TASK-169 兼容性分析
+
+### 12.1 DEV-TASK-168（多 LLM 成员协作；设计 Owner 验收 DEV-决策-030；实现已合入 master `05cbe10f`）
+
+| 分类 | 逐项 |
+|---|---|
+| **可直接复用（不受影响）** | collaboration_mode 开关与单飞；team_member 目录与 member_assignment DAG（fencing 继承父 Execution、锁序 GoalChat→Execution→Assignment）；三段编排 plan→members(≤4)→synthesis；usage/deadline/尝试与调用预算；失败隔离（optional 成员 skipped 传播 + synthesis 照常）；execution 读端点/参与视图/执行级取消/协作模式切换四路由；「成员结果永不进 MainConversation、成员无 Goal/Subject/Output 写权限」的边界——成员层工作在 Execution 之内，与 Discussion 身份正交 |
+| **需要扩展（非破坏）** | Execution 的上下文来源 `context_spec IN ('history','history+upstream')` 需重述为 Discussion 语义：`history` = 源 Discussion 的 Visible(D)（含继承前缀）；`history+upstream` = 同上 + 计划段上游成员结果（不变）；member_assignment 的锚点是 execution（不直接引用 message/subject），新增 `source_discussion_id` 后 wire 无变化 |
+| **与新产品要求冲突（需协调）** | 无结构性冲突。需 Owner 确认两点：(1) member_team 模式是否允许在 Goal 级 Discussion 上开启（当前实现假定 Subject 语境；Goal 级执行是新事物，见 ODC-12）；(2) 「同 Subject 在途禁发送」（OD-01=A）在目标模型中表述为「同 Discussion 在途禁发送」——语义泛化而非冲突 |
+| **不应修改** | 已合入 master 的 168 实现语义（claim/lease/finalize/assignment 状态机/预算/取消）不得因 UI 改版被重写；DEV-决策-030 的范围边界；168 评审链的结论记录 |
+| **需独立决策** | ODC-12（Goal 级 × member_team）；执行级取消在 goal 级执行上的守卫复用（实现层自然继承，无新决策） |
+
+### 12.2 DEV-TASK-169（React 架构整改；In Review；候选 V0.2 已交付，独立复核未完成）
+
+| 分类 | 逐项 |
+|---|---|
+| **可直接复用** | OD-01…OD-04 裁决边界（REST-first 轮询、Bearer 方向、V1 Shell、审计前置）；分层架构与依赖方向；Goal-chat Structured Response Contract V0.2 的 `metadata.goal_chat_envelope` 契约分离与不可信输入校验规则（envelope 结构与新模型正交）；路由不变式（Product= :productId、Project= ?project_id、无隐藏全局上下文）；i18n/theme 方案；遥测边界；Legacy 八类 Envelope 隔离 |
+| **需要扩展（候选修订）** | Runtime host 快照键 per-Subject → per-Discussion；TanStack Query 缓存键增加 discussion scope；路由矩阵增加 discussion 深链接；AI Interaction Runtime 增加 CurrentScope 状态与原子切换；Goal-chat 契约文档（169）需增补：plain create subject、proposal accept/reject、rename、abolish、pending-items、discussions 读面等端点事实（当前契约 V0.2 §5 明确记录「无泛化 Subject-create 路由」——该缺口由本文 §11.2 的新端点闭合，属后端依赖登记而非 169 的修改义务） |
+| **与新产品要求冲突** | 169 候选与 166 V0.2 的 Goal-chat 章节按旧模型编写（Root Subject 确认流转、fork 锚点 UI、创建后询问切换、Conversation+Workspace 双区域）：在 Owner 批准本文协调方向后，这些章节须随 UI 规范 V1.1 一并修订并重新独立评审——这是文档修订义务，不是 169 已交付裁决（OD-01…04）的冲突 |
+| **不应修改** | OD-03=A 的 Shell 裁决与 D166-RD-09 的 AI Chat Scope 规则；OD-04=B 的审计前置；169 已交付候选的评审基线（blob/commit 锚定纪律——修订必须重钉版本并重评相关范围）；PR #7 的实现分支（本文不触碰） |
+| **需独立决策** | React Goal-chat URL 形态（§9.4 候选）；React 侧实现切片的派发（另行授权） |
+
+### 12.3 与其他在途线的边界核对
+
+- **DEV-TASK-166**：V0.2 交互模型/线框的 Goal-chat 章节（§3/§4/§5）与新模型冲突（§13）；Shell 与 AI Chat Scope 章节不受影响。修订时机：Owner 批准本协调后。
+- **DEV-TASK-167**：Phase 1 App Shell（Draft PR #7）不受影响（Goal-chat 页为初始占位）；后续 Goal-chat 实现切片须按本文协调结果 + V1.1 规范重新设计。
+- **HCI-01 集成验收补遗（OWNER-DIRECTED）**：其 §2.1「每次切换统一更新…不得仅前端路由切换」在目标模型下原样适用（容器 = Discussion）；其 §2.2「所有消息仍属于同一个 MainConversation」表述须随修订更新——该补遗自述「与现有基线无语义冲突」，本文的协调修订使其两处条文需要同步版本化。
+- **统一 Domain-Object 集合成员契约（DRAFT）**：其不变量「Subject 切换不改变已解析对象集合」在 Discussion 模型下仍成立（切换 Discussion = 切换 Subject 或回到 Goal 级；activation 关系仍按 Subject 记录）；M-01…M-09 未决事项不受本文影响。
