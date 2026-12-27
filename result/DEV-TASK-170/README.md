@@ -44,7 +44,7 @@ Evidence classes (`SOURCE` / `TEST` / `CONFIG` / `ARTIFACT` / `RUNTIME` / `UNKNO
 
 ## Current gate
 
-**READY_FOR_INDEPENDENT_REVIEW.** Design acceptance is pending. **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
+**ROUND4_REMEDIATION_IN_PROGRESS.** Design acceptance is pending. **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
 
 - **B-01** HttpOnly refresh cookie + CSRF/Origin/CORS backend capability or Owner `OD-AUTH-01` interim storage decision
 - **B-02** TLS + security headers + exposure hardening
@@ -61,27 +61,21 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 
 - Repository: `Idevance/dev-ai-om`
 - Revision branch: `docs/dev-task-170-auth-session-remediation`
-- Round 3 parent/base candidate: `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
-- **Round 3 candidate documents commit (immutable content target, sole review target): `387637bd7a3523fc6aabfd1d707fa16d53efc559`**
-- Handoff/index commit: child commit pinning the candidate SHA in the Brief, Mapping and READMEs; docs-only metadata update
+- Round 4 base candidate (historical V0.5 content snapshot): `387637bd7a3523fc6aabfd1d707fa16d53efc559`
+- Predecessor `45f0ff509c692da945561233a5968e575fc99393` is an ancestor two commits before the V0.5 candidate; it is not the V0.5 candidate.
+- Handoff/index child `99086fede7eb60c95936ef097754864d9cfd683f` is one commit after the V0.5 candidate and only pins/repairs handoff metadata; it is not the historical V0.5 content candidate.
+- **Round 4 sole immutable review target:** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
+- The Round 3 report is preserved as historical evidence. Its provenance correction is a separate addendum; the Round 4 report and Round 4 candidate manifest are separate files.
+- Historical V0.5 snapshot-specific Git Blob SHA-1 and file-content SHA-256 values are recorded in [Round 3 provenance correction](REMEDIATION-REPORT-ROUND-3-CORRECTION.md).
+- Round 4 candidate file paths and Blob SHA-1 values are recorded in [Round 4 manifest](REMEDIATION-MANIFEST-ROUND-4.md); file-content SHA-256 values and snapshot identity are recorded in [Round 4 report](REMEDIATION-REPORT-ROUND-4.md).
 
-Current candidate blob manifest at `387637bd7a3523fc6aabfd1d707fa16d53efc559`:
+## B-03 environment and Pilot boundary
 
-| Artifact | Blob SHA |
-|---|---|
-| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `b48cf9ba63a5cf436e248c3cda93d2c9052b3795` |
-| IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `656a4043c83fde17ee06f2f3fc8e8438accbb14f` |
-| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `86e3ea3000711fb18e80f3189984cfbc937a79b2` |
-| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `5d1bc02812c80755ed7dc56f593383af00edcf50` |
-| REMEDIATION-MAPPING-V0.5.md | `9c84f35584e01c99714e66dd4b8fcac4e6fac5c1` |
-| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `846fbdc63df5e66af0ccb8f74322adc1882fde16` |
-| README.md (task index at candidate commit) | `16b27652f77b094bdd684fef7c462477c9782e3a` |
-| REMEDIATION-REPORT-ROUND-3.md | `648bc15ae12bf52c9d9fa92a01ed675a4ba846f2` |
-| README.md (repository root) | `347692d20728fab5cf7d108896261cace771beaf` |
+- **Local development/testing:** mocks or isolated non-production IAM; synthetic accounts/data only; client state-machine implementation and testing; no claim of production safety.
+- **Controlled internal evaluation:** isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data or external users. This is **NOT a production Pilot**.
+- **Production Pilot:** prohibited until G-04 server-side fencing, G-05 refresh-authenticated or equivalent expired-access-safe Logout, and G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
 
-Historical V0.3 candidate blob manifest at `90c4fec96478fa9bb07cfe1118ad8889ff54379c` is preserved in prior Issue #60 handoff evidence. The candidate content is frozen; corrections belong to a new documented revision, not silent edits.
-
-Reviewer must verify the exact current blob SHAs at the candidate commit and reopen all source pins independently. The candidate commit content is frozen; corrections belong to a new documented revision, not silent edits.
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of one-tab or multi-tab frontend mode. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel do not replace server-side fencing.
 
 ## Verification status
 
