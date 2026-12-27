@@ -90,7 +90,7 @@
 
 - 输入条件（硬门禁）：
   - V0.4 领域语义已获 Owner 接受（accepted candidate，2026-12-27；当前保存在 `docs/dev-task-173-minor-remediation` 分支，合入 main 的状态以任务登记为准）；Vue 3 UI 规范 V2.1 已 Owner-accepted 并合并入 main；
-  - **V0.4 HTTP 契约修订候选完成项目控制会话/Owner 复核并接受/登记（当前 blob `ba3af590…` 仍为 DRAFT）；中央 `IVP-AI-PM-HTTP-001` 增量完成登记（当前 PROPOSAL/DRAFT）；`ai-pm` 侧（DEV-TASK-176 已激活）落地相应 API 或提供可验证测试实例**；
+  - **V0.4 HTTP 契约修订轮 6 的 accepted baseline blob `ba3af590…` 已获 Owner 接受（候选文档自身仍标 DRAFT）；中央 `IVP-AI-PM-HTTP-001` 增量完成整合/登记（当前 PROPOSAL/DRAFT）；`ai-pm` 侧（DEV-TASK-176 已激活）落地相应 API 或提供可验证测试实例**；
   - `DEV-TASK-177` 的激活门满足（当前仍 `Proposed / Not Authorized`；或明确由本任务承担 SDK 侧契约验证）。
   - 此前不得启动 3B 稳定实现；如业务急切，只能以 `/experimental` 子路径按当前主线实现并明确"可能随 V0.4 破坏性变更"。
 - 工作范围：

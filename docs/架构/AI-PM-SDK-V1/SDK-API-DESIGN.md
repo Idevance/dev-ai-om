@@ -116,7 +116,7 @@ V1 以读能力起步；写能力（创建产品/成员任命/生命周期/关�
 
 ### 3.3 `goalChats`（当前主线模型；V0.4 HTTP 契约接受/登记前标记实验性）
 
-> 状态注（2026-12-27 最新主线）：V0.4 领域语义已 Owner-accepted candidate（尚未合入 main），Vue 3 UI V2.1 已 Owner-accepted 并合并入 main，DEV-TASK-174 Backend baseline 已接受、DEV-TASK-176 已激活；但修订后的 V0.4 HTTP 契约候选仍为 DRAFT、中央 `IVP-AI-PM-HTTP-001` 增量仍 PROPOSAL/DRAFT，`DEV-TASK-174` 完整设计包未 COMPLETED、`DEV-TASK-177` 仍 `Proposed / Not Authorized`。因此本节按当前 `ai-pm` master 过渡模型设计仅作 `/experimental` 参考，稳定导出须等正式 HTTP 契约接受/登记与后端实现可验证。
+> 状态注（2026-12-27 最新主线）：V0.4 领域语义已 Owner-accepted candidate（尚未合入 main），Vue 3 UI V2.1 已 Owner-accepted 并合并入 main，DEV-TASK-174 Backend baseline 已接受、DEV-TASK-176 已激活；Owner 已接受修订轮 6 的 V0.4 HTTP 契约 accepted baseline blob `ba3af590…`（候选文档自身仍标 DRAFT），但中央 `IVP-AI-PM-HTTP-001` 增量仍 PROPOSAL/DRAFT，`DEV-TASK-174` 完整设计包未 COMPLETED、`DEV-TASK-177` 仍 `Proposed / Not Authorized`。因此本节按当前 `ai-pm` master 过渡模型设计仅作 `/experimental` 参考，稳定导出须等中央协议增量登记与后端实现可验证。
 
 后端依据：`pm_goal_chat.rs` 的 30 条 Goal Chat 路由 + `pm-application/src/goal_chat/*`。
 

@@ -67,8 +67,8 @@
 
 ### SDK-AD-007 — Goal Chat SDK 稳定化受 V0.4 契约门禁约束
 
-- **决定**：在 V0.4 领域语义已接受（accepted candidate）、V0.4 HTTP 契约修订候选完成项目控制会话/Owner 复核并接受/登记（`IVP-AI-PM-HTTP-001` 增量）且进入 `ai-pm` 实现前，不将 Goal Chat 当前 MainConversation/Subject 过渡模型冻结为 `ai-pm-sdk` 稳定 API；如需先交付，只能放 `/experimental` 子路径并明确可能破坏性变更。
-- **理由**：截至 2026-12-27 最新主线，DEV-TASK-177 的四道门中：V0.4 领域语义已 Owner ACCEPT（accepted candidate，尚未合入 main）、Vue 3 UI 规范已 Owner-accepted 并合并入 main（PR #70，`dc50bd8e`）；但**HTTP 契约修订候选（blob `ba3af590…`）仍为 DRAFT，中央 IVP 增量仍为 PROPOSAL/DRAFT，DEV-TASK-174 完整设计包未 COMPLETED**；`DEV-TASK-176` 已激活，`DEV-TASK-177` 仍 `Proposed / Not Authorized`；当前 `ai-pm` master 仍是过渡实现，V0.4 将改变物理模型与 API。
+- **决定**：在 V0.4 领域语义已接受（accepted candidate）、V0.4 HTTP 契约修订轮 6 accepted baseline blob 已获 Owner 接受且其 `IVP-AI-PM-HTTP-001` 增量完成整合/登记、并进入 `ai-pm` 实现前，不将 Goal Chat 当前 MainConversation/Subject 过渡模型冻结为 `ai-pm-sdk` 稳定 API；如需先交付，只能放 `/experimental` 子路径并明确可能破坏性变更。
+- **理由**：截至 2026-12-27 最新主线，DEV-TASK-177 的四道门中：V0.4 领域语义已 Owner ACCEPT（accepted candidate，尚未合入 main）、Vue 3 UI 规范已 Owner-accepted 并合并入 main（PR #70，`dc50bd8e`）；**HTTP 契约修订轮 6 accepted baseline blob `ba3af590…` 已由 Owner 接受（替换 `fae469d8…`；候选文档自身仍标 DRAFT），中央 IVP 增量仍为 PROPOSAL/DRAFT、DEV-TASK-174 完整设计包未 COMPLETED**；`DEV-TASK-176` 已激活，`DEV-TASK-177` 仍 `Proposed / Not Authorized`；当前 `ai-pm` master 仍是过渡实现，V0.4 将改变物理模型与 API。
 - **备选**：先按当前主线固化 Goal Chat SDK，等 V0.4 再出 breaking major；会造成已发布公共 SDK 返工与外部消费者破坏，不推荐。
 - **关联**：Phase 3 拆分 3A（稳定域）/3B（Goal Chat）。
 

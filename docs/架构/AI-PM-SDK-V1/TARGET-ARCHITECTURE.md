@@ -19,7 +19,7 @@
 4. **现有资产可复用但需重组**：当前 `@idevance/http`（axios、token 注入、单飞刷新、错误文案）与 `packages/contracts`（1.8.1 契约快照）是重要过渡资产；但它们与目标五包不是一一对应关系，不能简单改名。
 5. **后端不是"缺接口"，而是"契约源缺失 + 领域仍在演进"**：
    - AI-PM 后端已有大量真实 HTTP 路由（`pm-api` 共抽取 363 条，其中 Goal Chat 30 条），但目标基线上**未找到可提交的 OpenAPI/机器可读契约源**；前端 `packages/contracts` README 指向的 `ai-pm/contracts/` 在当前 `ai-pm` 基线已不存在。
-   - Goal Chat 正处在 V0.4 物理模型重设计窗口：V0.4 领域语义已由 Owner 于 2026-12-27 接受（accepted candidate blob `c7a42492…`，尚保存在 `docs/dev-task-173-minor-remediation` 分支、未合入 main）；Vue 3 UI 交互规范 V2.1 已由 Owner 接受并合并入 main（PR #70，merge `dc50bd8e`）；DEV-TASK-174 的 Backend baseline 已获 Owner 接受、DEV-TASK-176 已激活，但**修订后的 HTTP 契约候选（blob `ba3af590…`）仍为 DRAFT，中央 `IVP-AI-PM-HTTP-001` 增量仍为 PROPOSAL/DRAFT，DEV-TASK-174 完整设计包尚未 COMPLETED，DEV-TASK-177 仍为 `Proposed / Not Authorized`**；当前 `ai-pm` 主线仍是 `goal_chat.main_conversation + subject` 模型。**V1 不应在 V0.4 HTTP 契约完成复核/接受/登记前冻结稳定的 Goal Chat 公共 DTO**。
+   - Goal Chat 正处在 V0.4 物理模型重设计窗口：V0.4 领域语义已由 Owner 于 2026-12-27 接受（accepted candidate blob `c7a42492…`，尚保存在 `docs/dev-task-173-minor-remediation` 分支、未合入 main）；Vue 3 UI 交互规范 V2.1 已由 Owner 接受并合并入 main（PR #70，merge `dc50bd8e`）；DEV-TASK-174 的 Backend baseline 已获 Owner 接受、DEV-TASK-176 已激活；Owner 已于 2026-12-27 接受修订轮 6 的 HTTP 契约 accepted baseline blob `ba3af590…`（替换 `fae469d8…`；候选文档自身仍标 DRAFT），中央 `IVP-AI-PM-HTTP-001` 增量仍为 PROPOSAL/DRAFT、DEV-TASK-174 完整设计包尚未 COMPLETED、DEV-TASK-177 仍为 `Proposed / Not Authorized`；当前 `ai-pm` 主线仍是 `goal_chat.main_conversation + subject` 模型。**V1 不应在中央协议增量登记且 V0.4 后端实现可验证前冻结稳定的 Goal Chat 公共 DTO**。
 6. **必须纠正目标示例中的两处现实偏差**（详见 `SDK-API-DESIGN.md`、`BACKEND-CAPABILITY-MAPPING.md`）：
    - `aiPm.goalChats.create({ projectId, subject })` 当前后端不支持：创建请求只接受 `owner_scope {kind, id}` 与可选 `collaboration_mode`，且 DB CHECK 强制 Project/Product 二选一。
    - `aiPm.conversations.get(goalChat.conversationId)` 当前后端不存在这种关系：`GoalChatView` 不暴露 `conversationId`；Goal Chat 使用独立 schema 的 `goal_chat.main_conversation`，项目 `Conversation` 是另一套 `/v1/pm/projects/{project_id}/conversations` 业务对象。
@@ -34,7 +34,7 @@
 | `Idevance/infra` | `main` @ `2f5057a6304d24be6f190429f03da6c644a07299` | 浅克隆；2026-12-23 最新提交 |
 | `Idevance/dev-ai-om` | `main` @ `419c8a9edcb051b6558e6ecc3f22aa56c4f6acb5` | 本次调查初始基线；推送前核对 `origin/main` 已前进到 `8614b89c`（UI V2.1 接受状态同步），已 rebase 并同步相关状态；本规划文档落盘于该 main |
 
-治理/设计输入：`AGENTS.md`、`docs/认知/README.md`、`docs/认知/加载-策略.md`、`docs/治理/技术-决策-基线-登记册.md`、`docs/治理/功能-开发-工作流.md`、`protocol/catalog/README.md`、`DEV-TASK-174/176/177`、`DEV-决策-031/032`、`result/DEV-TASK-174/README.md`（最新主线状态：Backend baseline accepted、Vue 3 UI V2.1 Owner-accepted/merged、HTTP 契约候选仍 DRAFT、DEV-TASK-177 Proposed/Not Authorized）。
+治理/设计输入：`AGENTS.md`、`docs/认知/README.md`、`docs/认知/加载-策略.md`、`docs/治理/技术-决策-基线-登记册.md`、`docs/治理/功能-开发-工作流.md`、`protocol/catalog/README.md`、`DEV-TASK-174/176/177`、`DEV-决策-031/032`、`result/DEV-TASK-174/README.md`（最新主线状态：Backend baseline accepted、Vue 3 UI V2.1 Owner-accepted/merged、HTTP 契约修订轮 6 accepted baseline blob `ba3af590…`（候选文档仍标 DRAFT）、中央 IVP 增量仍 PROPOSAL/DRAFT、DEV-TASK-177 Proposed/Not Authorized）。
 
 ## 3. 现状概要
 
@@ -57,7 +57,7 @@
 - Rust workspace，apps：`pm-api`、`pm-worker`、`ai-pm-worker`、`ai-pm-runner`；services：`notification-service`、`token-service`；crates：`pm-domain`、`pm-application`、`pm-infrastructure`、`pm-ai`、`pm-mcp`、`idevance-sem-sdk`、`idevance-artifact-client`。
 - `pm-api` 模块包含：`pm_goal_chat`、`ai_conversations`、`ai_context_items`、`pm_interactions`、`products`、`project_info`、`project_members`、`team_members`、`team_llm_*`、`pm_work_packages`、`pm_writes`、`pm_reviews`、`human_attention`、`runs` 等。
 - 业务前缀统一经 api-gateway：`/v1/pm/...`；`pm-api` 直接返回 `{"message": ...}` 形态错误，而 infra 服务统一 `{code:"OK", message, data, request_id}` —— **两类服务错误信封不同**。
-- Goal Chat 独立 schema `goal_chat`（迁移 `0076`–`0083`，注释明确"不采用旧 `ai.conversation` 业务实现"）；V0.4 目标设计（DEV-TASK-174）提出 GoalDiscussion / SubjectDiscussion 等新物理模型，其领域语义 Owner 已接受（accepted candidate 尚未合入 main；见 `result/DEV-TASK-174/README.md`），但**目标模型尚未进入 `ai-pm` master（仍为 MainConversation/Subject）；V0.4 HTTP 契约候选仍为 DRAFT、中央协议增量尚未接受**。
+- Goal Chat 独立 schema `goal_chat`（迁移 `0076`–`0083`，注释明确"不采用旧 `ai.conversation` 业务实现"）；V0.4 目标设计（DEV-TASK-174）提出 GoalDiscussion / SubjectDiscussion 等新物理模型，其领域语义 Owner 已接受（accepted candidate 尚未合入 main；见 `result/DEV-TASK-174/README.md`），但**目标模型尚未进入 `ai-pm` master（仍为 MainConversation/Subject）；V0.4 HTTP 契约修订轮 6 baseline blob 已获 Owner 接受（文档仍标 DRAFT），中央协议增量尚未接受/登记**。
 - **契约源缺口**：`ai-pm` @ `05cbe10f` 仓库根无 `contracts/` 目录、无 `gen-ts.js`、无 `libs/common-error`；没有可提交的 OpenAPI 文件。前端 `packages/contracts` 仍是旧契约编译产物快照。
 - **MCP**：`pm-mcp` 未发现 Goal Chat 工具；外部 Agent 当前经内嵌 `/mcp` 与 `pm_*` 工具接入（`protocol/IVP-AI-PM-MCP-001` 草案 V0.2）。
 
