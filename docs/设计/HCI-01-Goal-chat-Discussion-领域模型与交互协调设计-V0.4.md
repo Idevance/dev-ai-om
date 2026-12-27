@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat / Discussion 领域模型与交互协调设计 V0.4
 
 - 日期：2026-12-27
-- 状态：**DESIGN CANDIDATE V0.4 — ChatGPT 直接设计评审完成（PASS WITH CONDITIONS）；待 Owner Design Acceptance；不构成实现授权**
+- 状态：**OWNER DESIGN ACCEPTED — V0.4（2026-12-27）；不构成实现授权**
 - 任务：DEV-TASK-173（[GitHub Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)）
 - 精确来源基线：V0.3 accepted candidate commit `236a6153203aab8647ac760277f4fdefaad18d23`；V0.3 blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`（不可变）
 - V0.2 source blob：89d982c169cf58de893a82864d95787ec4dd2252（不可变历史候选）
@@ -831,6 +831,6 @@ AI 不得绕过确认直接应用建议名称；AI/自动化身份不能满足�
 - [x] DEV-TASK-172 NIT-1：AC-25 补充 Setup 前置条件。
 - [x] DEV-TASK-172 NIT-2：追溯矩阵中 OQ-06 行只引用分支选择规范本体，不再将 §15 作为宽泛指针证据。
 - [x] DEV-TASK-173 ChatGPT 直接设计评审完成：PASS WITH CONDITIONS（0 BLOCKER / 0 MAJOR / 3 MINOR / 2 NIT）；不以独立复审作为前置条件。
-- [ ] Owner 对 V0.4 设计验收完成。
+- [x] Owner 对 V0.4 设计验收完成：**ACCEPT（2026-12-27）**。
 
-**最终状态：V0.4 设计候选已完成 ChatGPT 直接设计评审，等待 Owner Design Acceptance；不构成任何实现授权。**
+**最终状态：V0.4 已获 Owner Design Acceptance：ACCEPT（2026-12-27）。设计验收完成不构成任何实现授权；实现仍须另行授权。**
