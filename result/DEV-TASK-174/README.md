@@ -68,11 +68,18 @@
 | [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md) | ai-pm/frontend/PR/CI 源码与验证基线审计（零漂移矩阵、27 路由面、能力分级、PR#82 内容包含证明、T4-b 残余登记） | Executor 2026-12-27；只读审计（未因修订轮变更；inactive 代码证据增补见物理模型 §4.1 与修订轮报告） |
 | [V04-CONFLICT-MATRIX.md](V04-CONFLICT-MATRIX.md) | V0.4 × 既有权威文档冲突矩阵（13 冲突处置 + 9 兼容 + 未决 U-1…U-6 分类化；§5 全文审计附录；§6 修订轮 2 附记；§7 修订轮 3 附记 B2/B3；§8 修订轮 4 附记 B2-1/B2-2/B3-1） | Executor 2026-12-27；修订轮 1/2/3/4/5 更新 |
 | [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) | 消息可见性/执行模型/执行持久化/Output/交付要求/集成验收/设计基线 修订候选（§A–§H；§A/§B 为 R5/B3 统一序列语义、`legacy_inactive` 仅迁移存量只读） | Executor 2026-12-27；修订轮 1/2 更新（修订轮 3 核验无语义冲突，未改） |
-| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | React UI 交互规范 V2.0 候选（对齐 V0.4；AC-UI-201…222；§5 单 `sequence ASC` 与游标绑定语义、§13 legacy_inactive、AC-UI-221/222） | Executor 2026-12-27；修订轮 1/2/3 更新 |
+| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | 历史 React UI 交互规范 V2.0 候选（保留历史，不再作为当前前端方向） | Executor 2026-12-27；修订轮 1/2/3 更新 |
 | [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) | 物理数据模型 + Migration 策略候选（PM-1…PM-15：PM-15 B3-1 函数能力隔离/角色所有权矩阵、授权可信性与完整快照、B2-1 并发串行化与 B2-2 归属二次验证、恰一互指 FK、废除侧触发器、全局锁序、阶段 A/C 迁移摘要） | Executor 2026-12-27；修订轮 1/2/3/4 重大更新 |
 | [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) | HTTP API 契约候选（统一 timeline 读面 + `{v,g,d,s,k}` 游标编码/解码、单 `sequence ASC`、kind 过滤、`invalid_cursor`、ReferenceView `sequence`、DTO/错误码/授权/幂等/终态矩阵；同步 B3-1 能力隔离与 B2 内部并发说明，HTTP 语义不变） | Executor 2026-12-27；修订轮 1/2/3/4/5 更新 |
 | [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md) | `IVP-AI-PM-HTTP-001` §9 精确增量提案（PROPOSAL/Draft；严格追加/不可变性、游标与分页契约、`invalid_cursor`、`ReferenceView.sequence`、`legacy_inactive` 只读；含 §8 勘误建议） | Executor 2026-12-27；修订轮 1/2/3 更新；中央文件由控制会话整合 |
 | [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 §6 修订轮 1 断言、§7 修订轮 2 BT-MIG/BT-TL、§7.4 BT-AUTH/BT-SNAP、§7.5 B3 16 项严格追加/不可变/分页断言、§7.6 修订轮 4 BT-TXN/BT-TOCTOU/BT-CAP 与既有项重标注；全部已定义未执行） | Executor 2026-12-27；修订轮 1/2/3/4/5 更新 |
-| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（建议号 176/177 仅为候选不激活；能力角色含 `aipm_timeline_fn` 与可信 ODR 验证服务、两阶段迁移、BT-AUTH/BT-SNAP/BT-MIG/BT-TL/BT-TXN/BT-TOCTOU/BT-CAP 套件、UI 断言、Owner 决策点、§4 修订轮 4 增量） | Executor 2026-12-27；修订轮 1/2/3/4 更新；未创建/激活任何 Task |
+| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / Vue 3 Frontend 后续实现 Task 拆分提案（建议号 176/177 仅为候选不激活；目标仓库 `Idevance/ai-pm-frontend`） | Executor 2026-12-27；Owner 决策补遗后更新；未创建/激活任何 Task |
 
 Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。修订轮 1 提交链见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) §9（基线 `50a449d0`）。
+
+
+## Owner decisions and current frontend direction (2026-12-27)
+
+- [Owner Decision Addendum](OWNER-DECISION-ADDENDUM-2026-12-27.md): U-5 preserve/map data; U-6 no Alpha reference removal; Vue 3 is the primary frontend direction.
+- [HCI-01 frontend direction amendment V0.1](../../docs/设计/HCI-01-Goal-chat-前端方向与实现就绪决策补遗-V0.1.md).
+- [Vue 3 UI interaction spec V2.1 candidate](UI-INTERACTION-SPEC-V2.1-CANDIDATE.md). Historical React UI V2.0 remains unchanged.
