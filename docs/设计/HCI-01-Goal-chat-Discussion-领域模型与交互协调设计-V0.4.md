@@ -403,8 +403,8 @@ Subject 成功废除时，其 SubjectDiscussion 同步归档。归档不是删�
 1. 此操作不可逆，原 Subject 不能恢复。
 2. 该 Subject 的 SubjectDiscussion 将变为 archived / 只读。
 3. 历史消息、Execution、Output 将保留，不会因废除而删除。
-4. 若被废除 Subject 是其直接父 Subject 的当前方向和/或最终结论目标，对应指针将在废除成功时清除。
-5. 系统不会自动选择其他分支作为替代；其他分支及其指针、历史保持不变。
+4. 若被废除 Subject 是其直接父 Subject 的当前方向和/或最终结论目标，废除成功时清除指向该 Subject 的对应指针；若当前方向与最终结论两个指针均指向该 Subject，则两个指针均清除。
+5. 指针清除后系统不会自动选择或改选其他分支作为替代；未指向被废除 Subject 的其他指针、其他分支及其历史保持不变。
 6. 若存在 queued/running Execution，操作会被拒绝，且系统不会自动取消这些 Execution。
 
 确认按钮应表达明确的废除意图；普通关闭弹窗、切换 Subject 或 AI 建议均不构成确认。
