@@ -1,6 +1,6 @@
 # DEV-TASK-174 — Owner Decision Addendum (2026-12-27)
 
-- Authority: explicit Owner decisions in the Project Control conversation on 2026-12-27.
+- Authority: explicit Owner decisions in the Project Control conversation on 2026-12-27, corroborated by [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md), which records the React line pause and Vue 3 `ai-pm-frontend` return as the sole primary frontend.
 - Applies to: DEV-TASK-174 implementation-readiness design and subsequent HCI-01 design alignment.
 - Status: **OWNER DECISIONS ACCEPTED — documentation alignment required; implementation NOT AUTHORIZED by this record.**
 - Supersession: this addendum supersedes only the earlier unresolved U-5/U-6 status and the prior React-only frontend direction (V0.4 OQ-04 / ODC-11). All other accepted V0.4 domain semantics remain unchanged.
@@ -33,8 +33,8 @@
 1. Supersede the earlier V0.4 OQ-04 / ODC-11 decision that React was the unique future direction and Vue had been abandoned.
 2. Use the existing `Idevance/ai-pm-frontend` repository as the primary frontend source of truth. Its current main-branch package manifest identifies it as an independent Vue frontend and declares Vue 3, Vite, Vue Router, Pinia, VueUse, Reka UI, and Vitest.
 3. HCI-01 UI specifications and future frontend task proposals must target Vue 3 and the existing `ai-pm-frontend` architecture. They must not assume the React app shell or React-specific DEV-TASK-165/167 work as implementation prerequisites.
-4. Do not create a dual-frontend strategy. Existing React-oriented documents and work remain historical or separately scoped until explicitly reconciled; this decision does not authorize deleting repositories, branches, PRs, or code.
-5. The existing DEV-TASK-175 Button task remains governed by its own scope and authorization. This addendum neither retargets nor cancels that task.
+4. Do not create a dual-frontend strategy. Existing React-oriented documents and work remain paused/historical under DEV-决策-031 until explicitly resumed or reconciled; this decision does not authorize deleting repositories, branches, PRs, or code.
+5. DEV-TASK-175 (React Button) is separately **Paused / Authorization Suspended** under DEV-决策-031; this addendum does not retarget, resume, or cancel it. Any resumption requires a separate explicit Owner decision.
 6. This is a design-direction decision only. It does not authorize source-code changes, migration, merge, release, deployment, or repository cleanup.
 
 ## 4. Required documentation alignment
@@ -46,4 +46,4 @@
 
 ## 5. Explicit non-authorization
 
-No implementation task is activated by this addendum. DEV-TASK-176/177 remain proposals only. No database connection, migration execution, row-level triage, code change, PR merge, release, deployment, or repository deletion is authorized.
+No implementation task is activated by this addendum. DEV-TASK-176/177 remain proposals only. The React-line tasks listed in DEV-决策-031 remain paused until the Owner explicitly resumes that line. No database connection, migration execution, row-level triage, code change, PR merge, release, deployment, or repository deletion is authorized.
