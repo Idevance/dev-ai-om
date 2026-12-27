@@ -1,5 +1,7 @@
 # DEV-TASK-173 — Independent Review MINOR Remediation Record
 
+> **HISTORICAL RECORD — 2026-12-27:** The follow-up independent review requirement recorded below was superseded when the Owner waived independent review as a prerequisite and authorized ChatGPT direct design review. The original four-MINOR remediation evidence remains historical; current candidate status is tracked in the V0.4 document and PR #65. Owner Design Acceptance remains pending; implementation remains **NOT AUTHORIZED**.
+
 - Scope: bounded remediation of the four MINOR findings from the independent review of V0.4.
 - Source review: `result/DEV-TASK-173/INDEPENDENT-DESIGN-REVIEW-REPORT.md`, report blob `2736263f`.
 - Original immutable V0.4 candidate: commit `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`, blob `b51f0b18613e5389b76364e426d21333bb1a98dc`.
