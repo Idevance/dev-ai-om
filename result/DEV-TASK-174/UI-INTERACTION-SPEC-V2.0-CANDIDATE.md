@@ -1,10 +1,12 @@
-# HCI-01 Goal-chat 1.0 Alpha — UI 交互规范 V2.0 候选（对齐 V0.4）
+# HCI-01 Goal-chat 1.0 Alpha — UI 交互规范 V2.0 候选（对齐 V0.4；**历史 React 候选，已被 DEV-031/032 supersede**）
 
-- 日期：2026-12-27（修订轮 1：R5 统一时间线、AC-UI-206 废除「移除」暗示；修订轮 2：B3 时间线分页/过滤/并发新增/游标稳定语义、`legacy_inactive` 仅迁移存量只读展示；**修订轮 3：B3 单 `sequence` 排序键与游标绑定 GoalChat/Discussion/kind 的契约同步**；修订记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）；待项目控制会话复审与 Owner 设计验收；不构成实现授权**
+> **修订轮 6 历史状态标注（2026-12-27）**：本文件为**历史 React UI 交互规范 V2.0 候选**，已被 [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) / [DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) supersede；不再是 HCI-01 当前前端方向或规范输入。当前唯一规划前端方向为 Vue 3 `Idevance/ai-pm-frontend`（D32-3）；U-5/U-6 当前决策以 DEV-032 D32-1/D32-2 为准。UI V2.1 候选仅存在于 PR #70 分支（**未合并、未获 Owner 接受，待项目控制会话复核**）。以下历史正文保留作历史记录；其中 React/PR #7/DEV-TASK-165/167/OD 依赖与「Vue 退役」等表述不再有效，不得作为 Vue 3 实现依赖或能力证据。
+
+- 日期：2026-12-27（修订轮 1：R5 统一时间线、AC-UI-206 废除「移除」暗示；修订轮 2：B3 时间线分页/过滤/并发新增/游标稳定语义、`legacy_inactive` 仅迁移存量只读展示；**修订轮 3：B3 单 `sequence` 排序键与游标绑定 GoalChat/Discussion/kind 的契约同步**；**修订轮 6：标记为历史 React 候选并同步 U-6/前端方向注记，不重写历史正文**；修订记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)、[REVISION-ROUND-6-REPORT.md](REVISION-ROUND-6-REPORT.md)）
+- 状态：**DRAFT — 历史 React 候选（原修订轮 3 交付；已被 DEV-031/032 supersede，仅保留历史；不构成实现授权）**
 - 取代目标：本候选获 Owner 接受后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
-- 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492…`）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)；本文不得引入 V0.4 之外的产品语义。
-- 前端方向：**React 唯一**（OQ-04）；Vue 仓库处置不在本文范围。
+- 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492…`）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)；当前 U-5/U-6/前端方向补以 DEV-决策-032 为项目级权威；本文不得引入 V0.4 之外的产品语义。
+- 前端方向：**历史记录：原 React 唯一（OQ-04，已被 DEV-032 D32-3 supersede）**；当前唯一规划前端方向为 Vue 3 `Idevance/ai-pm-frontend`。
 - 上位文档：开发交付要求与验收标准 V1.0（按冲突矩阵 C-09 的 V1.1 候选要点修订后继续有效）。
 
 ## 1. 文档目的与范围
@@ -100,7 +102,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - 引用正文为**实时读取**（服务端返回全量来源消息，前端不本地缓存副本作为权威）；来源分支 abolished/archived 时正文照常渲染并显示「来源分支已废除/已归档」标识（历史保留可读，NIT-4）；来源为迁移存量的 `legacy_inactive` 时同样实时渲染，并显示「历史保留（legacy_inactive）」且不提供任何写入/指针/废除入口；引用永不断链（来源消息无删除路径）。UI 不引入引用「失效/已删除」状态。
 - 引用由用户显式发起（选择器：从 GoalDiscussion 或来源 SubjectDiscussion 选取消息）；新建 Subject 不自动建立引用。
 - 引用不可复制正文归属、不转移所有权。
-- **引用的生命周期（能否移除/撤销）V0.4 未定义**：本文不引入移除/撤销语义；Alpha 实现按「创建后持久存在」呈现，UI 不提供任何移除入口、不渲染可移除暗示；若需要移除能力，须作为新增产品语义提交 Owner 决策（见冲突矩阵 U-6）。
+- **引用的生命周期（历史记录；已由 DEV-决策-032 D32-2 裁决）**：DEV-032 决定 Alpha 不提供引用移除/撤销/删除能力；引用创建后持续保留；不改变来源对象或消息所有权；UI 不提供任何移除/撤销入口、不渲染可移除暗示、不做等价隐式清理；不得定义删除状态、`removed_at` 或删除端点。本 V2.0 原「V0.4 未定义、若需要移除再提交 Owner 决策」的未决表述不再有效；将来如需改变语义，须由 Owner 另行提出并接受新的产品决策。
 
 ### 5.3 Execution 状态呈现（OD-01=A REST-first）
 

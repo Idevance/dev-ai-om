@@ -1,5 +1,7 @@
 # Task Execution Handoff — DEV-TASK-174
 
+> **修订轮 6 历史状态标注（2026-12-27）**：本文件为原轮派发任务书（历史记录），不重写原文。其中 React Frontend 方向、PR #7/DEV-TASK-165/167 相关表述已被 DEV-决策-031/032 supersede；当前 HCI-01 唯一规划前端方向为 Vue 3 `Idevance/ai-pm-frontend`（DEV-032 D32-3），U-5/U-6 已由 DEV-032 D32-1/D32-2 裁决。历史记录不得作为 Vue 3 实现依赖或能力证据。
+
 ## 1. Task identity and authority
 
 - Task ID / title: DEV-TASK-174 — HCI-01 V0.4 实现就绪设计：物理模型、API 与 UI 契约收敛

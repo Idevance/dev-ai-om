@@ -1,7 +1,9 @@
 # DEV-TASK-174 — 源码与验证基线审计报告
 
+> **修订轮 6 历史状态标注（2026-12-27）**：本文件为原轮只读源码审计基线，保留作历史证据，不重写审计结论。其中 `Idevance/frontend` React/PR #7/DEV-TASK-165/167 相关基线仅为当时历史背景，已被 DEV-决策-031/032 supersede，不得列为 Vue 3 `Idevance/ai-pm-frontend` 实现依赖或能力证据。当前前端方向项目级权威为 DEV-决策-032 D32-3。
+
 - 日期：2026-12-27
-- 状态：**DRAFT — DEV-TASK-174 交付候选**
+- 状态：**DRAFT — DEV-TASK-174 交付候选（历史审计基线；修订轮 6 加注）**
 - 审计方式：只读（`git show/ls-tree/grep <sha>` + `gh` 只读查询 + 审计子代理×3）；未修改任何实现仓库；未 checkout 未建分支。
 - 结论速览：任务契约 §4 全部钉定基线**零漂移**；Goal-chat 实现面已完整定位；PR #82 陈旧 OPEN（内容已全量在 master）；frontend PR #7 Draft 未合并；CI 绿基线三条全部复核一致。
 
