@@ -166,3 +166,11 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 - **发现 infra 缺陷 B（部署级，Vue/React 同时受影响）**：本部署 token-service 签发的登录 JWT **不含 `iat`**；网关 `middleware/mod.rs:117` `claims["iat"].as_i64().unwrap_or(0)` + `perm_epoch::is_revoked(epoch, iat)` → 只要该用户存在 perm_epoch 条目（任意权限变更盖章，15 分钟 TTL），**所有业务端点 401 "permissions changed, re-authenticate"**，刚重新登录也一样。实测：登录 200 → users/me 401 → 客户端 refresh 200 → 重放仍 401。清除该 Redis 标记后同一 token 立即 200。修复属 infra（token-service 补 iat 或网关改缺失语义），已报告不代改。
 - **前端小修 @ `162aa6d`**：按 WP-05.9（最多一次重放；第二次 401 即终态）——refresh 成功后重放仍 401 时端ownership 本会话（epoch 绑定）并抛 SessionEndedError，不再停留半认证态。+1 测试，全量 **163/163**，四门绿。已推送 feat/dev-task-170-auth。
 - **分支状态**：共享 checkout 已被并行会话切至 `feat/dev-task-175-button-system`（基于 7419a4a，不含 R1.1+）；本任务后续工作经 worktree 在 `feat/dev-task-170-auth` 上进行，现 HEAD `162aa6d`。合并时需与 175 的按钮迁移协调（auth 页面使用原生 button class，AGENTS.md 新规要求共享 Button——届时一并整改）。
+
+## 附：infra 两缺陷修复已交付（2026-12-27，Owner 指令「infra 一起 fix」）
+
+- **PR**：[Idevance/infra#97](https://github.com/Idevance/infra/pull/97)（`fix/auth-jwt-iat-and-reset-cli-pg`，基于 main @ 2f5057a6 = 部署镜像同源提交；单 commit，含 spec 文档；合并归 Owner）
+- **缺陷 1（P1）修复**：`token-service/src/issuer.rs` 四个签发方法统一补 `issued_at`（`iat`）——网关 perm_epoch 检查不再把缺失 iat 当 0 拒绝；新增回归测试 `every_issuance_path_stamps_iat`（四路径验签断言）；`routes/refresh.rs` 过时注释更新（代码 `exp - now` 不变）。兼容：旧无 iat token 在剩余 TTL 内仍可能 401（≤15 分钟自然过渡）；旧网关不受影响。
+- **缺陷 2（P2）修复**：`iam-service/src/bin/reset-password.rs` 解码元组 `(String,String)` → `(String,i64)`，CLI 在 PG 部署恢复可用。
+- **验证**：`cargo test -p token_service --lib` 127 passed；`cargo check -p iam_service --bins` 通过；rustfmt --check（改动文件）干净；clippy -p token_service -D warnings 干净；仓库门禁脚本（service-standard/spec/contracts/db-naming/openapi drift）全过。
+- **生效条件**：Owner 合并 #97 并重新部署 token-service 镜像；此后改密/权限变更 → 重新登录 → 业务端点立即可用，不再有 15 分钟窗口。
