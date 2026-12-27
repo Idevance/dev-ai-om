@@ -386,3 +386,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-174 — HCI-01 V0.4 实现就绪设计：物理模型、API 与 UI 契约收敛](DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md) | SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（只读源码审计、技术设计与文档候选）** — Owner 2026-12-27 指示按 dev-ai-om 规范派发；[Issue #66](https://github.com/Idevance/dev-ai-om/issues/66) | Owner 选择执行会话后按 DEV-PLAN-009 手工交接；Project Control Session 直接评审；Owner 接受技术契约后，再分别登记 Backend / React Frontend 实现 Tasks；本 Task 不授权代码实现 |
+
+
+## React shared UI primitives — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-175 — React 前端统一 Button / IconButton 公共组件实施](DEV-TASK-175-React前端统一Button公共组件实施.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Ready · Authorized（仅公共 Button/IconButton、现有按钮迁移、测试及 frontend AGENTS.md 护栏）** — Owner 2026-12-27「go」；[Issue #67](https://github.com/Idevance/dev-ai-om/issues/67)；frontend 分支 [feat/dev-task-175-button-system](https://github.com/Idevance/frontend/tree/feat/dev-task-175-button-system) 从 feat/dev-task-170-auth@7419a4ac75dd0164335542a89e50f7f7e7c5d6c7 创建；[handoff](../../../result/DEV-TASK-175/DISPATCH-PROMPT.md) | Owner 选择执行会话并按 DEV-PLAN-009 手工交接 → 实施/验证 → Project Control Session 直接代码验收；不含合并/发布/部署 |
