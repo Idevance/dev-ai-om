@@ -129,3 +129,70 @@
 ## 12. Completion / closure
 
 Do not mark Completed until all acceptance criteria are evidence-backed and Project Control Session records code acceptance. Merge remains a separate Owner decision.
+
+
+---
+
+## 13. Owner amendment — adopt mature third-party UI foundations (2026-12-27)
+
+**This section supersedes conflicting implementation constraints in §§2–9.** The original no-dependency / no-shadcn / no-Radix / no-Tailwind constraints are withdrawn by explicit Owner decision.
+
+Owner decision: “可以引入，尽量采用成熟的第三方库解决。尽量不要自己写。”
+
+### 13.1 Approved technical direction
+
+- Adopt **shadcn/ui** as the source-managed component system.
+- For a new integration, use **Base UI** as the shadcn primitive foundation (the current shadcn default), unless a concrete compatibility finding justifies Radix.
+- Adopt **Tailwind CSS v4** as the component styling utility layer required by the current shadcn setup.
+- Preserve Idevance product ownership of component contracts, design tokens, themes, and usage governance.
+- Keep existing CSS Custom Properties as the canonical design-token values; map them into shadcn/Tailwind theme variables rather than replacing the Idevance visual language with stock shadcn defaults.
+- Use the shadcn CLI to generate/add upstream components. Do not hand-reimplement primitives already provided by shadcn/Base UI.
+- Keep Idevance wrappers thin and semantic. Feature/business pages import from the Idevance shared component entry point, not directly from generated primitive files.
+- Existing Button / IconButton remain the only business-facing button API. Rebase their implementation on the generated shadcn component where practical, preserving the accepted public contract and accessibility rules.
+
+### 13.2 Component sourcing policy
+
+Prefer upstream/generated implementations for:
+- Button, Input, Textarea, Label, Checkbox, Radio Group, Select, Combobox;
+- Card, Badge, Alert (used by the Idevance StatusNotice wrapper);
+- Tabs, Accordion, Collapsible;
+- Dialog, Alert Dialog, Drawer/Sheet, Popover, Tooltip, Dropdown Menu;
+- Table, Scroll Area, Separator, Skeleton, Avatar, Command;
+- Toast/notifications via the currently recommended shadcn integration (Sonner).
+
+Only add a component when a real product use case exists. Do not install the entire catalogue pre-emptively. Avoid bespoke focus management, keyboard navigation, portal positioning, collision handling, ARIA state machines, and form primitives when the selected library already provides them.
+
+### 13.3 Styling and dependency integration
+
+- Use Tailwind CSS v4 and the Vite integration documented by shadcn.
+- Configure shadcn for the existing React + TypeScript + Vite project; preserve current build/test scripts and path aliases where possible.
+- Keep the current Idevance palette, typography, radius, spacing, and surface tokens. No stock theme replacement or visual redesign is authorized.
+- Use the official shadcn CLI and lock exact resolved package versions in the package manager lockfile.
+- Record each direct dependency, why it is needed, and whether it is runtime or development-only.
+- Do not add parallel component libraries (e.g. Mantine, MUI, Ant Design, Chakra) or a second primitive foundation without a separate decision.
+- Do not introduce form/state/data libraries (React Hook Form, Zod, TanStack Query, etc.) merely because they are popular; add them only when a concrete use case justifies them.
+
+### 13.4 Revised execution sequence
+
+1. Hold PR #10; do not merge the previous bespoke implementation.
+2. Re-read latest frontend/main and create a fresh implementation branch from its exact HEAD.
+3. Inspect current components, styles, tests, Vite/TypeScript configuration and package manager before changing anything.
+4. Initialize shadcn with Base UI and Tailwind v4 using the official Vite existing-project instructions; verify compatibility with React 19 and the repository's Vite version.
+5. Add only the components needed by the current real call sites. Preserve the accepted Idevance Button/IconButton API; replace internals rather than creating a competing button API.
+6. Migrate current second-batch call sites to generated components or thin Idevance wrappers. Remove duplicate hand-written implementations where safe.
+7. Validate lint, typecheck, all tests, production build, accessibility/keyboard behavior, and visual token preservation.
+8. Report dependency and bundle impact, exact generated upstream component provenance, changed files, and acceptance evidence. Keep PR draft until Project Control Session accepts the result.
+
+### 13.5 Revised acceptance additions
+
+- AC-178-11: shadcn is configured using Base UI and Tailwind v4, or a documented evidence-based exception is approved.
+- AC-178-12: The current real call sites use generated/upstream components through Idevance wrappers; no unnecessary hand-built equivalents remain.
+- AC-178-13: Existing Idevance design tokens and accepted Button/IconButton public contracts are preserved.
+- AC-178-14: Dependencies are minimal, justified, locked, and pass security/license/build checks available in the repository.
+- AC-178-15: Business pages do not import raw generated primitives directly; shared Idevance exports remain the governance boundary.
+
+### 13.6 Status
+
+- 2026-12-27: Owner approved third-party component foundations and directed minimizing bespoke implementation.
+- PR #10 is **HOLD / SUPERSEDED APPROACH**. Its current implementation is not accepted and must not be merged.
+- A fresh branch must start from the latest frontend/main HEAD; do not continue from the old DEV-TASK-178 base.
