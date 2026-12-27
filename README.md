@@ -10,7 +10,7 @@
 
 | 组件 | 职责 |
 |---|---|
-| AI-PM | 项目管理、协作协调与工作编排中枢（后端 `Idevance/ai-pm`；现行 Vue 前端 `Idevance/ai-pm-frontend`；新一代 React + TypeScript 前端 `Idevance/frontend`，并行设计/渐进迁移） |
+| AI-PM | 项目管理、协作协调与工作编排中枢（后端 `Idevance/ai-pm`；React + TypeScript 前端 `Idevance/frontend` 为唯一后续前端方向；Vue 前端 `Idevance/ai-pm-frontend` 已放弃） |
 | SEM | 执行管理与调度基础设施：Runner 身份、派发、执行生命周期（`Idevance/sem`） |
 | Runner | 执行端，只负责启动并监督 Harness 进程（`Idevance/window-runner`、`Idevance/linux-runner`） |
 | MCP | Harness 的任务获取与结果提交边界（现阶段为 ai-pm 内嵌 `/mcp`） |
@@ -33,7 +33,8 @@
 - [SEM 通信协议概览](docs/架构/SEM-通信-协议-概览.md) — SEM 相关协议的关系与完整执行通信链。
 - [开发管理索引](docs/开发/README.md) · [运行模型](docs/开发/运行-模型.md) · [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
 - [受管理项目](docs/开发/项目/README.md) · [React 前端项目说明](docs/开发/项目/frontend-react.md) · [任务索引](docs/开发/任务/README.md)
-- [DEV-TASK-171 设计修订与复审归档](result/DEV-TASK-171/README.md) — HCI-01 V0.2 已获 Owner ACCEPT WITH CONDITIONS；开放问题与下一版强制修订继续追踪；实现未授权。
+- [DEV-TASK-171 设计修订与复审归档](result/DEV-TASK-171/README.md) — HCI-01 V0.2 已获 Owner ACCEPT WITH CONDITIONS；作为不可变历史版本保留。
+- [DEV-TASK-172 OQ 裁决与 V0.3 修订归档](result/DEV-TASK-172/README.md) — OQ-01…OQ-06 已裁决；V0.3 设计修订已授权，独立复审与 Owner 验收待完成；实现未授权。
 - [迁移记录](迁移-2026-12-07.md)
 
 ## 跨仓库通信协议
