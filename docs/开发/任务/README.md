@@ -372,3 +372,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-171 — HCI-01 Goal-chat / Discussion 领域模型设计裁决收敛与 V0.2 修订](DEV-TASK-171-HCI-01-Goal-chat-Discussion设计裁决收敛与V0.2修订.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Completed — Design Accepted With Conditions** — Owner 2026-12-27 accepted V0.2 `b194de16` / blob `89d982c1`; independent review PASS (0 BLOCKER / 0 MAJOR / 2 MINOR / 4 NIT); OQ-01…OQ-06 and original ODC-05/10/11/12 remain OPEN; MINOR-2 mandatory next-version remediation; [Issue #61](https://github.com/Idevance/dev-ai-om/issues/61); [Owner acceptance](../../../result/DEV-TASK-171/OWNER-DESIGN-ACCEPTANCE.md) | V0.2 is the current design baseline; implementation is NOT authorized and requires a separate Task and explicit Owner authorization |
+
+
+## HCI-01 Goal-chat / Discussion decision closure and V0.3 — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-172 — HCI-01 OQ 裁决收敛与 V0.3 设计修订](DEV-TASK-172-HCI-01-OQ裁决收敛与V0.3设计修订.md) | ANALYSIS + DESIGN + REVIEW + DOCUMENTATION | **Ready — Authorized（design/documentation/independent review only）** — Owner OQ-01…OQ-06 decisions recorded; [Issue #62](https://github.com/Idevance/dev-ai-om/issues/62); [decision record](../../../result/DEV-TASK-172/OWNER-DECISION-RECORD.md) | Design team to deliver immutable V0.3, traceability and review package; non-author reviewer appointment and Owner acceptance pending; implementation NOT authorized |
