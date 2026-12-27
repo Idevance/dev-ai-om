@@ -1,5 +1,7 @@
 # DEV-TASK-170 — Remediation Round 4 V2 Report (R4-01 Provenance, Integrity and Pre-Freeze Validation)
 
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This V2 report is superseded by [REMEDIATION-REPORT-ROUND-4-V3.md](REMEDIATION-REPORT-ROUND-4-V3.md). The V2 chain was rejected as complete after the evidence-ordering defect: the frozen V2 R4-03 report claimed the Issue #60 handoff "PASS (verified after delivery)" although the handoff comment was published after both the V2 candidate freeze (01:51:07 UTC) and its attestation (01:52:29 UTC). The content below is preserved exactly as frozen in V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc`; the V2 commits remain immutable historical records.
+
 **Status:** FROZEN_CANDIDATE_AWAITING_POST_FREEZE_ATTESTATION — this frozen snapshot does not self-declare `READY_FOR_INDEPENDENT_REVIEW`; the final declaration (if every post-freeze check passes) is recorded only in `POST-FREEZE-VALIDATION-ATTESTATION-ROUND-4-V2.md` (a separate post-freeze commit, NOT part of this snapshot) and in the Issue #60 handoff comment.
 **Review branch:** `docs/dev-task-170-auth-session-r4-recandidate`
 **Candidate parent commit:** `f45545c573748e7c58336330254d4ff92c7e40d8` (tip of the historical branch `docs/dev-task-170-auth-session-remediation`)

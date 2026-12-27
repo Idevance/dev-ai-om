@@ -268,7 +268,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 ## 7. Prohibition checklist (unchanged)
 
-No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **Frozen Round 4 V2 candidate** (final review-readiness declaration, if post-freeze checks pass, is recorded in the separate post-freeze attestation commit and the Issue #60 handoff); design not accepted; implementation not authorized.
+No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **Frozen Round 4 V3 candidate** — POST_FREEZE_HANDOFF_VERIFICATION_PENDING (the Issue #60 handoff for this candidate does not exist at freeze time and is not claimed as verified; final declaration, if all checks pass, only in the post-handoff attestation commit created after the handoff exists); design not accepted; implementation not authorized.
 
 ### WP-06 — R2 regression additions (required)
 

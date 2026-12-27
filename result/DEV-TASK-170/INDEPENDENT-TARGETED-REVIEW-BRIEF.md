@@ -1,13 +1,13 @@
 # DEV-TASK-170 — Independent Targeted Review Brief
 
-**Brief version:** V3.1 (Round 4 V2 re-candidate; sole review target identification below)
+**Brief version:** V3.2 (Round 4 V3 re-candidate; sole review target identification below)
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
-**Review branch:** `docs/dev-task-170-auth-session-r4-recandidate` (parent commit `f45545c573748e7c58336330254d4ff92c7e40d8` on the historical branch `docs/dev-task-170-auth-session-remediation`; prior branches `docs/dev-task-170-auth-session-remediation` and `docs/dev-task-170-auth-session-design` remain history)
-**Review target:** the single frozen **Round 4 V2 candidate commit** on the review branch above, created after all candidate evidence was completed (two-stage non-circular procedure). Its exact commit SHA, parent and full verification results are recorded in `POST-FREEZE-VALIDATION-ATTESTATION-ROUND-4-V2.md` (a separate post-freeze commit) and in the Issue #60 handoff comment; the candidate snapshot itself intentionally does not and cannot contain its own commit SHA. Candidate inventory and per-file hashes: [REMEDIATION-MANIFEST-ROUND-4-V2.md](REMEDIATION-MANIFEST-ROUND-4-V2.md).
+**Review branch:** `docs/dev-task-170-auth-session-r4-v3` (parent commit `c447f770f609461b497523755a4de3dae13eca5c` = tip of the preserved V2 evidence chain on `docs/dev-task-170-auth-session-r4-recandidate`; all prior branches remain history)
+**Review target:** the single frozen **Round 4 V3 candidate commit** on the review branch above, created after all candidate evidence was completed under the corrected evidence-ordering procedure (candidate freeze → snapshot verification → Issue #60 handoff publication → handoff retrieval/verification → post-handoff attestation). Its exact commit SHA and full verification results are recorded in the candidate snapshot-verification results (identified in the Issue #60 handoff) and in `POST-HANDOFF-VALIDATION-ATTESTATION-ROUND-4-V3.md` (a separate post-handoff commit created strictly after the handoff comment exists); the candidate snapshot itself intentionally does not and cannot contain its own commit SHA. Candidate inventory and per-file hashes: [REMEDIATION-MANIFEST-ROUND-4-V3.md](REMEDIATION-MANIFEST-ROUND-4-V3.md).
 **Date:** 2026-12-27
 **Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
-**Current executor status:** **FROZEN_CANDIDATE_AWAITING_POST_FREEZE_ATTESTATION** inside this snapshot by construction (a frozen snapshot cannot truthfully self-declare final review readiness before post-freeze verification exists). The final `READY_FOR_INDEPENDENT_REVIEW` declaration, if all post-freeze checks pass, is recorded only in the post-freeze attestation commit and the Issue #60 handoff. Design not accepted; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING.
+**Current executor status:** **POST_FREEZE_HANDOFF_VERIFICATION_PENDING** inside this snapshot by construction — the Issue #60 handoff comment for this candidate does not exist at freeze time and no document in this snapshot claims it has been published or verified. The final `READY_FOR_INDEPENDENT_REVIEW` declaration, if all post-freeze and post-handoff checks pass, is recorded only in the post-handoff attestation commit, created after the handoff comment is published and retrieved. Design not accepted; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING.
 
 ---
 
@@ -19,15 +19,15 @@
 | [`IAM-API-CONTRACT-EVIDENCE-MATRIX.md`](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | V1.2 evidence matrix incl. V-02/V-09/V-11 re-checks, runtime §6, config parity §7, refresh mechanics §8, reset scope §9, UNKNOWNs §10 |
 | [`SECURITY-RISKS-AND-DECISIONS-REGISTER.md`](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | V1.2 risks with owner/closure/verification evidence, gates B-01…B-08, candidate decisions, pending Owner decisions |
 | [`REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md`](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | V1.2 implementation plan split current-capable vs backend-dependent |
-| [`REMEDIATION-MAPPING-V0.6.md`](REMEDIATION-MAPPING-V0.6.md) | Item-by-item remediation mapping (REV-170-01…04, R2/R3/R4 rounds), consistency matrix, gate/Owner attestations |
-| [`REMEDIATION-MANIFEST-ROUND-4-V2.md`](REMEDIATION-MANIFEST-ROUND-4-V2.md) | Snapshot-consistent candidate inventory with Git Blob SHA-1 and file-content SHA-256 per file |
-| [`REMEDIATION-REPORT-ROUND-4-V2.md`](REMEDIATION-REPORT-ROUND-4-V2.md) | R4-01 provenance/integrity report and pre-freeze validation record for the V2 candidate |
-| [`R4-02-TERMINOLOGY-VERIFICATION-MATRIX.md`](R4-02-TERMINOLOGY-VERIFICATION-MATRIX.md) | Line-by-line Pilot terminology and G-04/G-05/G-07 verification matrix |
-| [`R4-03-VERSION-HISTORY-VERIFICATION.md`](R4-03-VERSION-HISTORY-VERIFICATION.md) | Cross-document version-history verification report |
-| [`CROSS-DOCUMENT-LINK-AND-CONSISTENCY-REPORT.md`](CROSS-DOCUMENT-LINK-AND-CONSISTENCY-REPORT.md) | Link resolution and cross-document consistency report |
+| [`REMEDIATION-MAPPING-V0.7.md`](REMEDIATION-MAPPING-V0.7.md) | Item-by-item remediation mapping (REV-170-01…04, R2/R3/R4 rounds), consistency matrix, gate/Owner attestations, V3 evidence-ordering correction (§14) |
+| [`REMEDIATION-MANIFEST-ROUND-4-V3.md`](REMEDIATION-MANIFEST-ROUND-4-V3.md) | Snapshot-consistent candidate inventory with Git Blob SHA-1 and file-content SHA-256 per file |
+| [`REMEDIATION-REPORT-ROUND-4-V3.md`](REMEDIATION-REPORT-ROUND-4-V3.md) | R4-01 provenance/integrity report, candidate-time validation record and V2-reuse ledger for the V3 candidate |
+| [`R4-02-TERMINOLOGY-VERIFICATION-MATRIX.md`](R4-02-TERMINOLOGY-VERIFICATION-MATRIX.md) | Line-by-line Pilot terminology and G-04/G-05/G-07 verification matrix (regenerated against the V3 content) |
+| [`R4-03-VERSION-HISTORY-VERIFICATION.md`](R4-03-VERSION-HISTORY-VERIFICATION.md) | Cross-document version-history and evidence-ordering verification report |
+| [`CROSS-DOCUMENT-LINK-AND-CONSISTENCY-REPORT.md`](CROSS-DOCUMENT-LINK-AND-CONSISTENCY-REPORT.md) | Link resolution and cross-document consistency report (V3) |
 | [`README.md`](README.md) | Document index and candidate pin |
 
-Historical, **not modified by the V2 re-candidate**: `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md` … `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md`, `REMEDIATION-MAPPING-V0.3.md`, `REMEDIATION-MAPPING-V0.4.md`, `REMEDIATION-MAPPING-V0.5.md`, `REMEDIATION-REPORT-ROUND-3.md`, `REMEDIATION-REPORT-ROUND-3-CORRECTION.md`. Withdrawn historical records (retained with explicit superseded/withdrawn banners, content preserved below the banner): `REMEDIATION-REPORT-ROUND-4.md`, `REMEDIATION-MANIFEST-ROUND-4.md`. The withdrawn Round 4 candidate snapshot is `a6f63c56648c867dfab0094a0d792157c32f6d9f` — historical, not a review target.
+Historical, **not modified by the V3 re-candidate**: `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md` … `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md`, `REMEDIATION-MAPPING-V0.3.md`, `REMEDIATION-MAPPING-V0.4.md`, `REMEDIATION-MAPPING-V0.5.md`, `REMEDIATION-MAPPING-V0.6.md`, `REMEDIATION-REPORT-ROUND-3.md`, `REMEDIATION-REPORT-ROUND-3-CORRECTION.md`. Withdrawn/superseded historical records (retained with explicit banners, content preserved below the banner): `REMEDIATION-REPORT-ROUND-4.md`, `REMEDIATION-MANIFEST-ROUND-4.md` (V1), `REMEDIATION-REPORT-ROUND-4-V2.md`, `REMEDIATION-MANIFEST-ROUND-4-V2.md`, `POST-FREEZE-VALIDATION-ATTESTATION-ROUND-4-V2.md` (V2 chain). Withdrawn V1 candidate snapshot `a6f63c56648c867dfab0094a0d792157c32f6d9f` and superseded V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc` (with attestation child `c447f770…` and handoff comment `8109122546`) are historical, not review targets.
 
 ---
 
@@ -96,7 +96,7 @@ Verify:
 
 ## 5. Document consistency, gates, and boundaries
 
-1. **Consistency:** same fact/decision/risk status across Design V0.5, Matrix V1.2, Register V1.2, Plan V1.2, Mapping V0.6, Brief and both READMEs (use Mapping §7 as checklist, spot-check independently).
+1. **Consistency:** same fact/decision/risk status across Design V0.5, Matrix V1.2, Register V1.2, Plan V1.2, Mapping V0.7, Brief and both READMEs (use Mapping §7 as checklist, spot-check independently).
 2. **UNKNOWN integrity:** no UNKNOWN promoted to VERIFIED; U-01…U-10 remain tracked where relevant.
 3. **Gates:** B-01…B-08 all OPEN; none silently closed or downgraded. Check closure criteria and required verification evidence columns exist for each risk.
 4. **Owner decisions:** OD-AUTH-01…05 remain PENDING; no option chosen by executor; recommendations clearly labeled candidate only.
@@ -153,15 +153,17 @@ G-04 is the cross-device concurrent Refresh/Logout race. G-05 client sequencing 
 Confirm fields `iamLogoutResponse`, `refreshRowRevocationOperation`, `globalRefreshCredentialState`, `currentAccessJwtInvalidation`, and `otherDeviceAccessJwtValidity` do not overstate guarantees. HTTP 204 is a received response; the row operation completed; a concurrent Refresh may create a successor; Access JWT invalidation remains unconfirmed; other devices' Access JWTs may remain valid until natural expiry. No field, enum or UI copy may claim global credential/session invalidation.
 
 
-## 11. Round 4 V2 — provenance, snapshot integrity, terminology and version history
+## 11. Round 4 V3 — provenance, snapshot integrity, terminology, version history and evidence ordering
 
-The withdrawn Round 4 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f` is **not** a review target: its frozen snapshot still contained the placeholder snapshot values `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF` in the report and manifest, a final status of `ROUND4_CANDIDATE_PENDING_FINAL_SNAPSHOT_VALIDATION`, and its "final" validation existed only in later handoff-child commits outside the snapshot. Its `READY_FOR_INDEPENDENT_REVIEW` declaration is withdrawn.
+The withdrawn Round 4 V1 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f` is **not** a review target: its frozen snapshot still contained the placeholder snapshot values `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF` in the report and manifest, a final status of `ROUND4_CANDIDATE_PENDING_FINAL_SNAPSHOT_VALIDATION`, and its "final" validation existed only in later handoff-child commits outside the snapshot. Its `READY_FOR_INDEPENDENT_REVIEW` declaration is withdrawn.
 
-The sole current review target is the frozen **Round 4 V2 candidate commit** identified in this Brief's header, [REMEDIATION-MANIFEST-ROUND-4-V2.md](REMEDIATION-MANIFEST-ROUND-4-V2.md), [REMEDIATION-REPORT-ROUND-4-V2.md](REMEDIATION-REPORT-ROUND-4-V2.md) and the post-freeze attestation. Do not review the historical V0.5 base `387637bd7a3523fc6aabfd1d707fa16d53efc559`, its ancestor `45f0ff509c692da945561233a5968e575fc99393`, the handoff-only child `99086fede7eb60c95936ef097754864d9cfd683f`, the earlier remediation candidates `90c4fec96478fa9bb07cfe1118ad8889ff54379c` / `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`, or the withdrawn Round 4 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f`.
+The Round 4 V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc` (attestation child `c447f770f609461b497523755a4de3dae13eca5c`, handoff comment `8109122546`) is likewise **not** a review target: it is superseded by the V3 re-candidate after the evidence-ordering defect — the frozen V2 R4-03 report claimed the Issue #60 handoff "PASS (verified after delivery)" although the handoff comment was published after both the candidate freeze and the attestation. All V2 commits and files remain preserved historical records.
+
+The sole current review target is the frozen **Round 4 V3 candidate commit** identified in this Brief's header, [REMEDIATION-MANIFEST-ROUND-4-V3.md](REMEDIATION-MANIFEST-ROUND-4-V3.md), [REMEDIATION-REPORT-ROUND-4-V3.md](REMEDIATION-REPORT-ROUND-4-V3.md) and the post-handoff attestation. Do not review the historical V0.5 base `387637bd7a3523fc6aabfd1d707fa16d53efc559`, its ancestor `45f0ff509c692da945561233a5968e575fc99393`, the handoff-only child `99086fede7eb60c95936ef097754864d9cfd683f`, the earlier remediation candidates `90c4fec96478fa9bb07cfe1118ad8889ff54379c` / `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`, the withdrawn V1 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f`, or the superseded V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc`.
 
 The historical V0.5 candidate is `387637bd7a3523fc6aabfd1d707fa16d53efc559`. Commit `45f0ff509c692da945561233a5968e575fc99393` is its ancestor by two commits, not the V0.5 candidate. Commit `99086fede7eb60c95936ef097754864d9cfd683f` is a one-commit child of the V0.5 candidate used for handoff/index pinning. The Round 3 report is preserved as historical evidence; see the separately versioned Round 3 provenance correction.
 
-Verify: the R4-V2 two-stage non-circular procedure (Stage A freeze, Stage B post-freeze attestation); that the manifest is snapshot-consistent with no pending placeholders inside the frozen candidate; Git Blob SHA-1 versus file-content SHA-256 distinction; R4-02 canonical environment definitions with the line-by-line verification matrix; and R4-03 revision history. The same three environment categories and production prerequisites must appear consistently in Design V0.5, Register V1.2, Plan V1.2, Matrix V1.2, this Brief, Mapping V0.6 and both READMEs.
+Verify: the corrected evidence-ordering procedure (freeze → snapshot verification → handoff publication → handoff retrieval/verification → post-handoff attestation, with `POST_FREEZE_HANDOFF_VERIFICATION_PENDING` as the candidate-time handoff status); that the manifest is snapshot-consistent with no pending placeholders inside the frozen candidate; Git Blob SHA-1 versus file-content SHA-256 distinction; R4-02 canonical environment definitions with the line-by-line verification matrix; and R4-03 version history plus evidence ordering. The same three environment categories and production prerequisites must appear consistently in Design V0.5, Register V1.2, Plan V1.2, Matrix V1.2, this Brief, Mapping V0.7 and both READMEs.
 
 G-04/G-05/G-07 are mandatory for every Production Pilot regardless of tab mode. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. No client-side mutex, request ordering, auth epoch, abort or BroadcastChannel substitutes for server-side fencing.
 
@@ -169,7 +171,7 @@ G-04/G-05/G-07 are mandatory for every Production Pilot regardless of tab mode. 
 
 ## 12. Handoff / status
 
-- Current state: the Round 4 V2 candidate is **frozen** on the review branch; post-freeze verification is recorded in the separate attestation commit. The final review-readiness declaration (`READY_FOR_INDEPENDENT_REVIEW`), if all post-freeze checks pass, is recorded in `POST-FREEZE-VALIDATION-ATTESTATION-ROUND-4-V2.md` and the Issue #60 handoff comment — never inside the frozen snapshot itself.
+- Current state: the Round 4 V3 candidate is **frozen** on the review branch with candidate-time status `POST_FREEZE_HANDOFF_VERIFICATION_PENDING`. The Issue #60 handoff comment for this candidate is published only after the frozen snapshot has been verified from Git objects; it is then retrieved and verified, and only afterwards is the post-handoff attestation commit created (a strict descendant of the candidate, modifying no candidate file). The final review-readiness declaration (`READY_FOR_INDEPENDENT_REVIEW`), if all checks pass, is recorded in `POST-HANDOFF-VALIDATION-ATTESTATION-ROUND-4-V3.md` — never inside the frozen snapshot itself, and never before the handoff comment exists and has been verified.
 - Design is not accepted and all security/Owner gates remain open.
 - No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).
 

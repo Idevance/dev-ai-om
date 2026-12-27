@@ -1,5 +1,7 @@
 # DEV-TASK-170 — Round 4 V2 Candidate Manifest
 
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This manifest describes the **superseded** Round 4 V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc`. Its 23 hash entries were verified 23/23 against that frozen snapshot (see the V2 attestation); the chain was superseded by the V3 re-candidate after the evidence-ordering defect. Retained as historical evidence; superseded by [REMEDIATION-MANIFEST-ROUND-4-V3.md](REMEDIATION-MANIFEST-ROUND-4-V3.md).
+
 **Candidate branch:** `docs/dev-task-170-auth-session-r4-recandidate`
 **Candidate parent commit:** `f45545c573748e7c58336330254d4ff92c7e40d8` (tip of the historical branch `docs/dev-task-170-auth-session-remediation`)
 **Historical V0.5 content candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559` (predecessor `45f0ff509c692da945561233a5968e575fc99393` is NOT the V0.5 candidate)

@@ -1,5 +1,7 @@
 # DEV-TASK-170 — Post-Freeze Validation Attestation (Round 4 V2 Candidate, Stage B)
 
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This V2 attestation remains a true record of the V2 snapshot verification (manifest 23/23 hash match against `d8014644c44c4cf2cb947378c5bf987941a426dc`), but the V2 chain was superseded by the V3 re-candidate after the evidence-ordering defect: this attestation (01:52:29 UTC) predates the V2 handoff comment (01:53:08 UTC) and the frozen V2 R4-03 report had already claimed that handoff as verified. The V3 candidate uses a corrected ordering in which the post-handoff attestation is created strictly after the handoff comment exists and is retrieved. Superseded by `POST-HANDOFF-VALIDATION-ATTESTATION-ROUND-4-V3.md`.
+
 **Document class:** post-freeze validation attestation. This file was created **after** the candidate froze, in a separate commit. It is **NOT part of the frozen candidate snapshot** and must never be misrepresented as such.
 **Frozen candidate commit (sole Round 4 V2 review target):** `d8014644c44c4cf2cb947378c5bf987941a426dc`
 **Candidate branch:** `docs/dev-task-170-auth-session-r4-recandidate`

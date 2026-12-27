@@ -144,7 +144,7 @@
 - JSON-only refresh verified; cookie/CORS/CSRF absent in source and runtime; service-level IAM refresh errors map to `401 token expired`; request extraction / malformed JSON / missing required fields may be rejected before handler, including `422`; replay revokes all user refresh tokens; refresh non-transactional; logout requires valid access token.
 - Forgot: unknown/disabled 204, existing+mail unconfigured 500 `IAM_EXT_9201`, delivery failure 502 `IAM_EXT_9202`; reset token only from email; 30-min TTL; documented deployment SMTP unset/default public base URL localhost.
 - Runtime 10.1.1.20: plain HTTP nginx 8092 serving Vue/Pinia build, no security headers; gateway direct 3000; OPTIONS 405 no CORS; cookie-only refresh 422; `?token=` advertised; container-level UNKNOWN (SSH denied).
-- **Frozen Round 4 V2 candidate** (status declared in the separate post-freeze attestation commit and the Issue #60 handoff, never inside the frozen snapshot); design not accepted; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING.
+- **Frozen Round 4 V3 candidate** — POST_FREEZE_HANDOFF_VERIFICATION_PENDING (the Issue #60 handoff for this candidate does not exist at freeze time and is not claimed as verified; final declaration, if all checks pass, only in the post-handoff attestation commit created after the handoff exists); design not accepted; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING.
 
 ## 7. Remediation Round 2 — logout and contract accuracy
 
