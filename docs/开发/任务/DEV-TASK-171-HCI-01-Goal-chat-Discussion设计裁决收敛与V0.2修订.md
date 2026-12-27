@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-171`
 - Goal: HCI-01 Goal-chat / Discussion domain model and interaction coordination design closure
 - Type: `ANALYSIS + DESIGN + REVIEW + DOCUMENTATION`
-- Status: **Ready**
+- Status: **Completed — Design Accepted With Conditions (2026-12-27)**
 - Authorization: **Authorized** — bounded design reconciliation and documentation revision only
 - Last Updated: `2026-12-27`
 - Owner: Idevance Owner; coordinator: ChatGPT; execution: designated design team
@@ -129,6 +129,8 @@ The original V0.1 remains immutable as the historical review target.
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-27 | Coordinator | Registered bounded design revision task after Owner authorization | Owner “go”; Issue #61 |
+| 2026-12-27 | Design team | Delivered immutable V0.2, traceability matrix, and review package; independent review completed PASS | Candidate commit `b194de163562ae139f2c080affe9c9a2b95fa2ec`, blob `89d982c169cf58de893a82864d95787ec4dd2252`; independent review report commit `78b2eee00fcf2b3d7bf398445c9e417ce51f5662` |
+| 2026-12-27 | Owner | **ACCEPT WITH CONDITIONS** — accepted V0.2 as current design baseline; retained OQ-01…OQ-06 and original ODC-05/10/11/12 as OPEN; required MINOR-2 remediation in next design revision | [Owner Design Acceptance](../../../result/DEV-TASK-171/OWNER-DESIGN-ACCEPTANCE.md), commit `16a810e6c34bc255ee07e16f24f60158759b4842` |
 
 ## 11. Status log
 
@@ -136,4 +138,4 @@ The original V0.1 remains immutable as the historical review target.
 
 ## 12. Completion / closure
 
-Do not mark **Completed** until the V0.2 candidate, traceability matrix, independent review and required Owner design acceptance are evidenced. Design acceptance does not authorize implementation. Any implementation work requires a separate Task and explicit Owner authorization.
+**Completion recorded 2026-12-27:** V0.2 candidate, traceability matrix, independent review (PASS), and Owner design acceptance (ACCEPT WITH CONDITIONS) are evidenced in [result/DEV-TASK-171](../../../result/DEV-TASK-171/README.md). OQ-01…OQ-06 and original ODC-05/10/11/12 remain OPEN; MINOR-2 is a mandatory next-version remediation. Task completion does not mean all open questions are resolved and does not authorize implementation. Any implementation work requires a separate Task and explicit Owner authorization.
