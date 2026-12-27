@@ -89,14 +89,17 @@ erDiagram
     GOAL_CHAT ||--o{ SUBJECT : contains
     SUBJECT ||--|| SUBJECT_DISCUSSION : owns
     SUBJECT o|--o{ SUBJECT : derives_from
-    DISCUSSION ||--o{ MESSAGE : owns
-    DISCUSSION ||--o{ EXECUTION : source_of
+    GOAL_DISCUSSION ||--o{ MESSAGE : owns
+    SUBJECT_DISCUSSION ||--o{ MESSAGE : owns
+    GOAL_DISCUSSION ||--o{ EXECUTION : source_of
+    SUBJECT_DISCUSSION ||--o{ EXECUTION : source_of
     GOAL_CHAT ||--o{ OUTPUT : owns
     EXECUTION o|--o{ OUTPUT : produces
-    DISCUSSION o|--o{ OUTPUT : provenance
+    GOAL_DISCUSSION o|--o{ OUTPUT : provenance
+    SUBJECT_DISCUSSION o|--o{ OUTPUT : provenance
 ~~~
 
-图中 DISCUSSION 是 GoalDiscussion 与 SubjectDiscussion 的概念父类/集合称呼，不表示必须建立第三种可实例化 Discussion 实体。【设计候选】实际存储形态不在本任务决定。
+图中分别列出 GoalDiscussion 与 SubjectDiscussion；每条 Message 在两类 Discussion 中择一归属，不存在第三种可实例化的通用 Discussion 记录。实际存储形态不在本任务决定。
 
 ### 3.2 实体职责
 
