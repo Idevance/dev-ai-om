@@ -11,16 +11,30 @@
 
 ---
 
-## 0. What changed from V0.2 (remediation summary)
+## 0. Revision history and V0.5 change summary
 
-| Review finding | V0.2 weakness | V0.3 correction |
+V0.5 is a successor design candidate built through successive review and remediation rounds. It is **not merely a correction to V0.2**. Each historical revision remains a distinct artifact; this section summarizes lineage without rewriting prior outcomes.
+
+| Revision | Role and review history | Material change introduced |
 |---|---|---|
-| **REV-170-01** Refresh concurrency & failure recovery | Relied on "single-flight + Web Locks + rotation persistence"; did not analyze ambiguous network/timeout/server post-consume failure, duplicate-tab copied `sessionStorage`, Web Locks limits, logout/refresh race | §4 fully redesigned against the real non-transactional refresh sequence; explicit per-scenario matrix; retry prohibition rules; `refreshing_uncertain` → re-login; backend capability gaps G-01…G-09; Web Locks boundary stated; cross-tab sharing conclusion |
-| **REV-170-02** Logout credential lifecycle | "Clear local immediately, then refresh if needed" risked destroying credential needed for revocation and did not isolate temp credentials or define refresh/logout mutex | §5 defines `LogoutTransaction` (immediate UI hide + cache clear; private one-shot temp credentials; refresh/logout mutual exclusion; all-cases matrix; cleanup guarantees; honest unconfirmed state; backend race gap) |
-| **REV-170-03** JSON vs Cookie refresh contracts | One `IamApiAdapter.refresh(refreshToken)` implied generic refresh; cookie mode conflated | §6 defines two independent contracts: `JsonRefreshStrategy` (current, explicit token) and `CookieRefreshStrategy` (future backend capability, JS never sees token, credentials/CSRF/Origin/attributes/logout requirements). No shared ambiguous `refresh(refreshToken)` |
-| **REV-170-04** Forgot / Reset scope | Forgot gated, but Reset page treated as normal V1 item without separating token acquisition/mail | §7 scope matrix: Reset API exists ≠ recovery usable; token only via Forgot email; mail unconfigured in documented deployment; Forgot page NOT safe; Reset page allowed only behind disabled flag/unlinked until B-04 closes |
-| V-02 / V-09 / V-11 / runtime | Re-check requested; one tenant fact wrong in V1.0 | Matrix V1.2 §3–§7: fresh source/cli/artifact/runtime evidence; **correction:** IAM username unique per tenant `(tenant_id, username)`, not global; runtime black-box observations recorded separately; SDK tarball hashes verified but provenance untagged; deployment vs runtime differences listed |
-| Consistency | Risks lacked owner/closure/verification columns | Register V1.2 adds Owner, closure condition, required verification evidence to every risk; gates B-01…B-08 remain OPEN; Owner decisions remain undecided |
+| **V0.1** | Original design baseline. | Initial React authentication/session model and proposed integration boundary. |
+| **V0.2** | First consolidated design candidate; submitted for independent review and rejected for rework. | Consolidated the initial token/session, refresh, logout, recovery and React integration proposal. The rejected review outcome remains historical. |
+| **V0.3** | First remediation successor to V0.2. | Reworked refresh concurrency/failure analysis, logout credential lifecycle, JSON-versus-Cookie contract separation, and Forgot/Reset scope against the identified review findings. |
+| **V0.4** | Subsequent remediation candidate (Round 2); retained as historical. | Continued remediation of the V0.3 design and its review findings; it is not the current candidate. |
+| **V0.5** | Current design successor, developed through the Round 3 remediation cycle; this Round 4 work corrects documentation provenance and B-03 Pilot terminology without changing its architecture. | Carries the consolidated V0.3/V0.4 design work forward; adds refreshed V1.2 evidence alignment, corrected logout-result semantics, explicit environment boundaries, and the complete production-Pilot prerequisite statement. |
+
+The V0.1–V0.4 design files and their review outcomes are historical evidence and remain unchanged. V0.5 preserves the existing architecture and decision status; Round 4 does not authorize implementation, close security gates, or accept the design.
+
+### V0.5 review-finding coverage
+
+| Review finding | Earlier weakness / review concern | Successor design treatment |
+|---|---|---|
+| **REV-170-01** Refresh concurrency & failure recovery | Incomplete analysis of non-transactional refresh, ambiguous post-dispatch outcomes, duplicate-tab behavior and logout/refresh races. | §4 analyzes the real backend sequence, scenario matrix, retry prohibition, backend capability gaps and Web Locks boundary. |
+| **REV-170-02** Logout credential lifecycle | Temporary revocation credentials and refresh/logout ordering were underspecified. | §5 defines the private one-shot LogoutTransaction, mutual exclusion, cleanup, result semantics and server-side race disclosure. |
+| **REV-170-03** JSON vs Cookie refresh contracts | The original adapter abstraction conflated incompatible refresh mechanisms. | §6 defines independent current JSON and future Cookie contracts. |
+| **REV-170-04** Forgot / Reset scope | Reset API existence was conflated with a usable recovery journey. | §7 separates API existence, mail delivery, page launch safety and B-04 closure evidence. |
+| **V-02 / V-09 / V-11 / runtime** | Re-checks and evidence-class distinctions were required. | Matrix V1.2 records source, test, config, artifact, runtime and unknown evidence separately, including the per-tenant username uniqueness correction. |
+| **R3-03 / R3-04** | Logout response semantics and the B-03 environment boundary required precision. | §5 records the structured logout result; §10.1 separates local testing, controlled internal evaluation and Production Pilot prerequisites. |
 
 ---
 
