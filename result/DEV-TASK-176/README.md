@@ -17,6 +17,11 @@
 
 ## Execution artifacts
 
+- [Source preflight](PREFLIGHT-2026-12-27.md): verified current `ai-pm/master@05cbe10f`, migration inventory through 0083, Goal-chat code/test surfaces, and PR #82 boundary.
+- [Executor handoff prompt](DISPATCH-PROMPT.md): prepared for the authorized implementation branch.
+
+**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no code commits yet).
+
 | Artifact | Status |
 |---|---|
 | Source baseline audit / branch and migration inventory | Pending |
