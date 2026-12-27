@@ -188,7 +188,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 ## 14. 依赖与边界声明
 
 1. **后端依赖**：本规范全部数据与行为以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md)（被接受后）为准；后端未提供的能力按依赖/未实现标注，不伪造（V1.0 §13 原则保留）。
-2. **DEV-TASK-165 / DEV-TASK-167**：此前面向 React 的架构与 app-shell 工作保留为历史/独立范围，不作为 HCI-01 Vue 3 实现的前置依赖。未来实现任务须对 `Idevance/ai-pm-frontend` 当前 main 做独立架构与源码审计，确认状态归属、API client、路由、Human Gate、消息生命周期、幂等/重连与测试护栏。
+2. **DEV-TASK-165 / DEV-TASK-167**：此前面向 React 的架构与 app-shell 工作已按 DEV-决策-031 暂停，保留为历史证据，不作为 HCI-01 Vue 3 实现的前置依赖。未来实现任务须对 `Idevance/ai-pm-frontend` 当前 main 做独立架构与源码审计，确认状态归属、API client、路由、Human Gate、消息生命周期、幂等/重连与测试护栏。
 3. **Vue 3 基线**：`ai-pm-frontend` README 与 package manifest 已确认 Vue 3 主栈；此处不把单次读取当作未来实现基线，开工时必须重新固定精确 commit、锁文件、脚本、CI 状态和可复用组件。
 4. **Figma**（Frame 落地 Owner 裁定暂缓，规格直供）：V1.0 规格中的 fork 可见性/Root Subject Frame（如「15 - Context switch · Fork visibility boundary」）与 V0.4 冲突，需按本文重新对齐后再另行授权落地；本候选不修改 Figma 文件。
 5. **桌面端**：[桌面端交互讨论收敛补充 V0.1] 的布局/可调整/收起能力保留；其 Discussion 导航与 Goal 级讨论表述按本文 §4 对齐。
