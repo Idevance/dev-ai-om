@@ -1,286 +1,253 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
-**Status:** Planning artifact V1.0 — **NOT authorized for implementation**; Connected Authentication is BLOCKED by gates B-01…B-08
-**Companion:** [Authentication & Session Security Design V0.2](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md) · [Evidence Matrix](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Risks & Decisions Register](SECURITY-RISKS-AND-DECISIONS-REGISTER.md)
-**Target repository:** `Idevance/frontend` (currently bootstrap-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`)
-**Reference (read-only evidence):** `Idevance/ai-pm-frontend` @ `0d314bfbf97491f30b6f740fa915785c638d4109`
+**Version:** V1.1 (remediation update; supersedes V1.0 at rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
+**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.3 pending; Owner decisions OD-AUTH-01…05 pending.
+**Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
+**Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
 **Date:** 2026-12-27
+**Companions:** [Design V0.3](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) · [Matrix V1.1](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.1](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.3](REMEDIATION-MAPPING-V0.3.md) · [Review Brief V2.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
 
 ---
 
-## 0. Preconditions (all must be satisfied before any slice starts)
+## 0. Plan boundaries and preconditions
 
-| Precondition | Gate | Evidence required |
-|---|---|---|
-| HttpOnly cookie refresh backend/gateway design landed **or** Owner `OD-AUTH-01` decision recorded (default interim = memory-only; `sessionStorage` only if explicitly accepted; `localStorage` forbidden) | B-01 | Backend design/PR or signed Owner decision in dev-ai-om |
-| TLS + security headers plan at ingress | B-02 | Deployment config + staging verification |
-| Independent review accepts refresh protocol (rotation persistence, single-flight, cross-tab lock, terminal 401) | B-03 | Review report verdict |
-| Forgot Password backend uniformity + SMTP + public base URL + tests (otherwise keep UI gated/hidden) | B-04 | Backend PR + tests + env evidence |
-| React App Shell contract accepted (routing, providers, API client, error envelope, i18n, ProtectedAppBoundary slot) | B-05 | DEV-TASK-169 / Shell task acceptance |
-| SDK dependency resolved: pinned tarball integrity + HTTPS registry **or** vendored minimal typed adapter | B-06 | Lockfile with integrity / vendored code reviewed |
-| Staging smoke test of IAM/gateway/nginx behaviors passes | B-07 | Test report pinned to commits |
-| Owner decisions `OD-AUTH-02..05` recorded | B-08 | Decision record |
-
-Implementation must not start on unapproved assumptions. This plan is the work breakdown for the **post-acceptance** implementation; it contains no code changes to any repository.
+1. **No code in this task.** This plan becomes executable only after: (a) independent review of V0.3 passes; (b) Idevance Owner explicitly authorizes an implementation task; (c) decisions/conditions required for the chosen scope are recorded.
+2. **Current backend capability boundary:** JSON Refresh only; no Cookie/CORS/CSRF; refresh non-transactional with all-user replay revocation and no grace/idempotency; logout requires valid access token; Forgot password enumeration under mail failure; documented deployment SMTP unset.
+3. **Therefore plan work is split into:**
+   - **A. Implementable now with current backend (if approved):** single-tab memory-only auth, JSON adapter, state machine, LogoutTransaction, React provider/guards/pages, change password, profile read, honest unconfirmed state, hidden/disabled Forgot/Reset. Subject to B-05 (Shell/SDK), B-02 (TLS/headers for real deployment), B-03 acceptance of §4–§5 protocol, and OD-AUTH-01/02/03/04/05.
+   - **B. Backend-dependent (blocked; requires backend design/implementation task):** Cookie Refresh, CSRF/Origin/CORS, transactional/idempotent refresh, grace, family revocation, logout/refresh fencing, refresh-authenticated logout, distinct error codes, Forgot/Reset hardening, TTL/cleanup.
+4. **Prohibited in implementation follow-up unless separately authorized:** modifying `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` during *this* task; Vue/Pinia migration; AI Chat/Streaming/Tool Calling/Human Gate.
+5. **Dependency policy:** do not take a runtime dependency on published `iam-services@1.10.1` (conflicting non-rotation docs, HTTP private registry, missing lockfile integrity, UNKNOWN provenance — R-22/B-06). Implement a vendored typed `src/auth/api` adapter matching Matrix contracts; revisit SDK only after correction.
 
 ---
 
-## 1. Scope and non-goals
-
-**In scope (V1 auth slice):**
-1. Typed IAM API adapter + runtime response validation + error normalization.
-2. Framework-native Auth state machine + AuthProvider + typed hooks.
-3. SessionService: memory-only access token, rotation-aware refresh, single-flight + cross-tab lock, epoch guarding, terminal 401 handling, BroadcastChannel non-secret notifications.
-4. Storage adapter per approved model (cookie when B-01 lands; memory; optional per-tab `sessionStorage` only if `OD-AUTH-01=C`).
-5. Protected route boundary + redirect validator + session-expiry navigation.
-6. Login page; Logout flow; SessionExpired/Unauthorized pages.
-7. Current user profile display (`/iam/users/me` + login roles hints).
-8. Change Password flow.
-9. Reset Password flow; Forgot Password page only when B-04 closed (otherwise hidden/contact-admin).
-10. Cache isolation on identity change (QueryClient + user-scoped stores).
-
-**Explicit non-goals:** Vue/Pinia migration; AI Chat messaging/streaming; Tool Calling; Human Gate; Goal-chat runtime; tenant switching/admin; setup/first-admin registration; invitation acceptance; session management UI; profile editing; backend/IAM/gateway/schema/deployment modifications; SSO/OAuth.
-
----
-
-## 2. Proposed module layout (adapt names to repo conventions at implementation time)
+## 1. Target module architecture (within `Idevance/frontend`, React)
 
 ```
 src/auth/
-  contracts/
-    dto.ts                 // LoginRequest, LoginResponse, RefreshRequest, UserInfo, UserResponse,
-                           // ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordRequest
-    errors.ts              // AuthErrorKind, normalizeHttpError, plain-text vs JSON envelope handling
-    validators.ts          // runtime guards: isLoginResponse, isRefreshResponse, isUserResponse
-  api/
-    iamAdapter.ts          // baseUrl '/gw'; auth.login/refresh/logout/changePassword/forgot/reset; users.me
-    http.ts                // fetch wrapper: credentials per model, timeout, no token logging, redaction
-  session/
-    authMachine.ts         // pure reducer: states/events/guards
-    sessionService.ts      // access token in closure, refresh single-flight, lock, epoch, listeners
-    tokenStorage.ts        // StorageAdapter: MemoryStorage | SessionStorageAdapter | CookieMode(no-op JS token)
-    crossTab.ts            // Web Locks helper + BroadcastChannel('idevance-auth')
-    redact.ts              // log/error redaction helpers
-  state/
-    AuthProvider.tsx
-    useAuth.ts
-  routes/
-    RequireAuth.tsx
-    RequireAnonymous.tsx
-    redirect.ts            // validateRedirectTarget
-    SessionExpiryBridge.tsx
-src/pages/auth/
-  LoginPage.tsx
-  ForgotPasswordPage.tsx   // hidden unless gate B-04 cleared
-  ResetPasswordPage.tsx
-  SessionExpiredPage.tsx
-  UnauthorizedPage.tsx
+  contracts/     types.ts, validators.ts, errors.ts (wire types, LoginResponse/UserResponse/UserInfo, strict runtime checks)
+  api/           jsonIamStrategy.ts (CURRENT)
+                 cookieIamStrategy.ts (FUTURE; not exported/enabled until B-01)
+                 httpClient.ts (base URL /gw, JSON content-type, plain-text+JSON error normalization, no retry)
+  session/       sessionMachine.ts (pure state machine)
+                 sessionService.ts (epoch, coordinators, strict refresh protocol, quarantine)
+                 logoutTransaction.ts (one-shot private credential holder)
+                 storage.ts (MemoryTokenStore only in baseline; PersistentTokenStore NOT enabled; no localStorage)
+                 broadcast.ts (non-secret session-ended events; guarded for unsupported env)
+  state/         AuthProvider.tsx, AuthContext.ts, selectors
+  routes/        RequireAuth.tsx, RequireAnonymous.tsx, redirect.ts, sessionNotice.ts
+  pages/         LoginPage.tsx, SessionExpiredPage.tsx, ForgotPasswordPage.tsx (gated), ResetPasswordPage.tsx (gated), UnauthorizedPage.tsx
+  index.ts       public barrel (components/hooks only; never tokens)
 src/features/account/
-  AccountMenu.tsx
-  ChangePasswordDialog.tsx
+  AccountMenu.tsx, ChangePasswordDialog.tsx, ProfileSummary.tsx
 src/app/
-  ProtectedAppBoundary.tsx
+  ProtectedAppBoundary.tsx (integrates existing DEV-TASK-169 App Shell; does not redesign Shell)
 ```
 
-No other module may import `sessionService` internals; external modules use `useAuth()` for UI state and `authedFetch` from the API client layer.
+Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` as established by implementation task. No new state library; React context + reducer/internal coordinator.
 
 ---
 
-## 3. Contracts (implementation-level, from verified backend)
+## 2. Work packages
 
-### 3.1 DTOs (exact fields, verified)
+### WP-00 — Preconditions & contract freeze (no code)
 
-```ts
-interface LoginRequest { username: string; password: string /* tenant_slug omitted in V1 */ }
+- **Type:** Governance.
+- **Entry:** Independent review accepts V0.3 remediation; Owner authorizes implementation task; B-05 Shell contract revision accepted; OD-AUTH-01…05 recorded (or explicitly deferred with chosen interim defaults).
+- **Deliverables:** recorded decision links; frozen route map (`/login`, `/auth/session-expired`, `/auth/forgot-password` gated, `/auth/reset-password` gated, protected mount points).
+- **Exit evidence:** decision record + review verdict link; no code before this.
 
-interface UserInfo {
-  id: string; username: string; nickname: string;
-  email?: string | null; phone?: string | null; avatar?: string | null;
-  roles: string[]; permissions: string[];
-}
+### WP-01 — Contracts, errors, validators, HTTP client (current backend)
 
-interface LoginResponse {
-  access_token: string; refresh_token: string;
-  token_type: "Bearer"; expires_in: number; user: UserInfo;
-}
+- **Type:** A (frontend-only, current backend).
+- **REV coverage:** foundational for REV-170-01/03.
+- **Tasks:**
+  1. Define `LoginResponse`, `UserInfo`, `UserResponse`, error types.
+  2. Strict `parseLoginResponse`: `access_token` non-empty string; `refresh_token` non-empty string; `token_type === "Bearer"`; `expires_in` integer 1–3600; `user` fields valid; reject malformed `200` as protocol error.
+  3. `parseUserResponse` for `/iam/users/me` (id, username, email?, phone?, nickname?, avatar?, status, …). Handle `email: null`, `phone: null`, `last_login_at: null`, `email_verified` boolean.
+  4. HTTP client: `credentials: "omit"`, explicit `Authorization` header, `Content-Type: application/json`; 15s timeout via `AbortController`; normalize `text/plain` error bodies (`invalid credentials`, `token expired`, `internal error`, `Failed to deserialize…`) and JSON `{code,message}`; classify `{kind, status, ambiguous}`; **no automatic retry**.
+  5. Single-origin base `/gw`, no token query param ever.
+- **Tests:** validator success/failure matrix; error normalization for 400/401/415/422/500 plain + JSON; timeout abort → ambiguous.
 
-interface RefreshRequest { refresh_token: string }
-// Response = LoginResponse; refresh_token MUST be a new non-empty value.
+### WP-02 — JSON Refresh strategy adapter (current only)
 
-interface UserResponse {
-  id: string; username: string; email?: string | null; phone?: string | null;
-  nickname: string; avatar?: string | null; status: string;
-  email_verified: boolean; phone_verified: boolean;
-  last_login_at?: string | null; last_login_ip?: string | null;
-  created_at: string; updated_at: string;
-}
+- **Type:** A.
+- **REV coverage:** REV-170-03 JSON contract; REV-170-01 inputs.
+- **Interface:** `JsonRefreshStrategy` exactly as V0.3 §6.1 — separate methods, explicit `refresh({refreshToken})`; **no generic `refresh(refreshToken)` shared with cookie**.
+- **Endpoints:**
+  - `POST /gw/v1/iam/auth/login` `{username,password}` — no `tenant_slug` in V1 (OD-AUTH-03 default).
+  - `POST /gw/v1/iam/auth/refresh` `{refresh_token}` → strict `LoginResponse` (new refresh required and `!== presented`; identical token → protocol violation).
+  - `POST /gw/v1/iam/auth/logout` Bearer access only, no body → expect `204` (204 only = revoked; any other status/network = failure).
+  - `GET /gw/v1/iam/users/me` Bearer.
+  - `POST /gw/v1/iam/auth/password` (or `PUT`; use `POST`, verify in staging against gateway router) Bearer `{old_password,new_password}` → 200; 400/401/500 mapping.
+- **Tests:** mock fetch assertions on exact paths/headers/bodies; refresh rejects missing/different/identical token cases; logout treats 200-only? no—only 204 as revoked; non-204 failure.
+- **Deliverable:** `src/auth/api/jsonIamStrategy.ts` + tests. No SDK runtime import.
 
-interface ChangePasswordRequest { old_password: string; new_password: string }
-interface ForgotPasswordRequest { email: string }
-interface ResetPasswordRequest { token: string; new_password: string }
-```
+### WP-03 — Cookie Refresh contract stub (future, disabled)
 
-### 3.2 Validation rules
+- **Type:** B (backend-dependent; contract only).
+- **REV coverage:** REV-170-03 cookie contract.
+- **Tasks:** define `CookieRefreshStrategy` interface matching V0.3 §6.2 (`refresh({csrfToken})`, `logout({csrfToken})`, `credentials:"include"` etc.) as types + documentation; adapter implementation **not enabled** and not exported to app; unit test only that app composition refuses cookie mode unless build flag + B-01 closure recorded.
+- **Dependency:** backend Cookie/CSRF/Origin/CORS implementation + HTTPS + G-01/G-02/G-04; R-29.
 
-- `isLoginResponse`: `access_token` non-empty; `refresh_token` non-empty; `token_type === "Bearer"`; `expires_in` integer `> 0 && <= 3600`; `user.id`/`user.username` non-empty; `roles`/`permissions` string arrays (default `[]` only if absent? **No** — require arrays to detect drift).
-- `isRefreshResponse`: as above **plus** `refresh_token !== presentedToken`; mixed rotation violates backend contract → terminal protocol error (do not accept silently). Exception path only if backend explicitly changes contract and design is revised.
-- `isUserResponse`: `id`, `username`, `nickname`, `status` strings; booleans verified flags; timestamps strings.
-- Never substitute `expires_in ?? 0` or keep old refresh token.
-- HTTP error normalization:
-  - `401` on login → `invalid_credentials`.
-  - `401` on refresh → `session_terminated` (terminal; all causes indistinguishable).
-  - `401` on protected API → trigger refresh flow once; else terminal.
-  - `400`/JSON `{code:"IAM_AUTH_1009"}` on reset → `reset_token_invalid`.
-  - `400` password change → `validation_error` (message generic).
-  - `401` password change → `wrong_current_password`.
-  - `500 IAM_EXT_9201` / `502 IAM_EXT_9202` on forgot → service error; UI must stay neutral/gated (B-04 issue).
-  - `503` (gateway Redis fail-closed) / network / timeout → `unavailable`, retryable; never treated as signed-out.
-  - Plain-text error bodies parsed only by status; JSON bodies by `code`.
+### WP-04 — Auth state machine (pure)
 
-### 3.3 Adapter surface
+- **Type:** A.
+- **REV coverage:** REV-170-01 state outcomes; REV-170-02 signing_out; V0.3 §8.
+- **States:** `initializing | anonymous | authenticating | authenticated | refreshing (internal flag) | reauth_required | signing_out | unavailable`.
+- **Events:** `BOOT_COMPLETE`, `LOGIN_START`, `LOGIN_SUCCESS`, `LOGIN_FAILURE`, `LOGIN_UNAVAILABLE`, `REFRESH_START`, `REFRESH_SUCCESS`, `REFRESH_TERMINAL_401`, `REFRESH_UNCERTAIN`, `REFRESH_PREDISPATCH_FAIL`, `LOGOUT_START`, `LOGOUT_RESULT_REVOKED`, `LOGOUT_RESULT_UNCONFIRMED`, `CLEAR_NOTICE`, `BROADCAST_SESSION_ENDED`.
+- **Guards:** epoch increments on every leaving-auth transition; `authenticated` requires fresh `LoginResponse`; `reauth_required` cannot enter `authenticated` without login; `signing_out` ignores refresh completions except quarantine token handoff flag; late async events tagged with epoch and dropped if stale.
+- **Tests:** exhaustive transition table incl. illegal events ignored; epoch stale event drop; `LOGOUT_START` while `refreshing`; `REFRESH_UNCERTAIN` while `signing_out`; no path `reauth_required → authenticated` automatic.
 
-```ts
-interface IamApiAdapter {
-  login(input: LoginRequest): Promise<LoginResponse>;
-  refresh(refreshToken: string): Promise<LoginResponse>;
-  logout(accessToken: string): Promise<void>;            // 204 expected
-  me(accessToken: string): Promise<UserResponse>;
-  changePassword(accessToken: string, input: ChangePasswordRequest): Promise<void>;
-  forgotPassword(input: ForgotPasswordRequest): Promise<void>;
-  resetPassword(input: ResetPasswordRequest): Promise<void>;
-}
-```
+### WP-05 — Token store & SessionService refresh protocol
 
-Base URL fixed to same-origin `/gw`; no env override to absolute cross-origin URL in production builds (dev Vite proxy `/gw` → `http://127.0.0.1:3000` with prefix strip). If wrapping `iam-services@1.10.1`, adapter still owns validation and ignores the SDK's non-rotation comment; if provenance B-06 is unresolved, implement `fetch`-based adapter directly from the matrix contract.
+- **Type:** A (memory-only baseline); persistent/cookie modes blocked (B-01/B-03/B-08).
+- **REV coverage:** REV-170-01 all.
+- **Tasks:**
+  1. `MemoryTokenStore` closure only; tokens cleared by `dispose()`; no storage APIs referenced in code path; lint/test asserts `localStorage`/`sessionStorage`/`document.cookie`/IndexedDB not used by auth modules (baseline).
+  2. Refresh trigger: before expiry (e.g., 60s) or on 401 from API call (max one wake-up). Single-flight per tab: concurrent callers await same promise. **Never a retry loop.**
+  3. Precondition guard: state `authenticated`, not `loggingOut`, epoch unchanged; capture `epoch`, `oldRefresh`, `oldAccess`.
+  4. Dispatch refresh exactly once; on `200` strict parse; check epoch unchanged and not logging-out → atomically replace tokens + user + epoch-bound auth state; else quarantine result (only for LogoutTransaction if waiting) and drop.
+  5. On `401`/4xx: terminal — clear tokens/caches, increment epoch, broadcast `session-ended` non-secret (reason `expired`), state `reauth_required` (notice session expired), **never retry old or new token**; UI shows login.
+  6. On timeout/abort/network error/5xx/429 after dispatch: `refreshing_uncertain` → clear public state/caches, increment epoch, broadcast; if an unexpired access token exists, queue optional single best-effort logout notice path (see LogoutTransaction) but never block; state `reauth_required` with reason `session_uncertain`; message explains need to sign in; include guidance that if account may have another active session user can change password after login; **do not retry refresh**.
+  7. The only permitted retry: proven pre-dispatch offline (`navigator.onLine === false` observed before `fetch` is constructed and no request started) → transition `unavailable` with retry button; any subsequent attempt is a new user action, still uses captured refresh only if no dispatch ever occurred. Document that this branch cannot fire after dispatch.
+  8. Journal hook interface `RefreshJournal` no-op in memory baseline; if persistent mode ever approved, implementation requires durable `in_flight` marker written before dispatch and cleared after validated 200/terminal cleanup; interface tests via fake journal; persistent implementation **not shipped**.
+  9. API request wrapper: attaches access token from memory; on `401` once triggers single-flight refresh (guarded), then retries only if HTTP method replay-safe or caller provided idempotency key; max 1 replay; unsafe second 401 → terminal.
+- **Tests:** state + adapter mocks: refresh 200 success installs; 401 clears and no second call; timeout causes no retry and `reauth_required`; 5xx same; epoch changed by logout before resolve drops token & no storage; concurrent callers single fetch; callback triggered after terminal gets session error without fetch; malformed 200 (missing/identical refresh) terminal.
+- **Explicit statement in code comments/ADR:** Web Locks/`sessionStorage` cross-tab are not implemented for JSON mode; backend gaps G-01/G-02/G-03/G-04/G-05/G-07 remain OPEN.
 
----
+### WP-06 — LogoutTransaction & logout coordinator
 
-## 4. State machine and event contract
+- **Type:** A.
+- **REV coverage:** REV-170-02 all cases.
+- **Tasks:**
+  1. `beginLogout()` synchronous: epoch++, state `signing_out`, snapshot credentials into private `LogoutTransaction`, clear public user/profile, `queryClient.clear()`/domain caches, clear refresh token from store; protected boundary renders no protected UI.
+  2. Gate: block new refresh; abort/wait in-flight refresh (bounded grace) and quarantine; single logout promise for repeated clicks.
+  3. `LogoutTransaction.revokeAllOnce` implements exact V0.3 §5.3 algorithm: valid access → one logout; `401` with refresh → one refresh (no state install) then one logout; `204` → `revoked`; else `unconfirmed`; never retry; timeout bounded.
+  4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with notice `{kind:'logout', revocation:'revoked'|'unconfirmed'}`.
+  5. UI notice components with exact wording (`revoked` all-device vs `unconfirmed` local-only + guidance); no claim all devices unless 204.
+- **Tests (V0.3 §5.3 matrix fully enumerated):**
+  - valid access + refresh → single logout call 204 → `revoked`, no refresh call.
+  - access expired, refresh present, refresh 200, logout 204 → calls order refresh→logout; state never `authenticated`; tokens never in public state; both disposed.
+  - access expired, refresh 401 → no logout call; `unconfirmed`; no retry; tokens disposed.
+  - access expired, refresh network error/5xx → no logout call; `unconfirmed`; no retry.
+  - access valid, logout 500/network → `unconfirmed`; no auto retry.
+  - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → revoked; if any fail → unconfirmed).
+  - no tokens → `unconfirmed`.
+  - logout 204 response lost (network reject after request) → `unconfirmed`.
+  - logout during in-flight refresh: refresh resolves 200 after logout start → not installed; not persisted; used only if transaction needs it; disposed; state remains signed out.
+  - double click sign-out coalesces one transaction.
 
-```
-Events: BOOT_REQUESTED | BOOT_RESOLVED(session,user) | BOOT_UNAVAILABLE
-        LOGIN_SUBMITTED | LOGIN_SUCCEEDED(session,user) | LOGIN_FAILED(kind)
-        REFRESH_STARTED | REFRESH_SUCCEEDED(session,user) | REFRESH_TERMINATED | REFRESH_UNAVAILABLE
-        PROFILE_LOADED(profile) | PROFILE_FAILED
-        LOGOUT_REQUESTED | LOGOUT_COMMITTED(revocation) | SESSION_ENDED(reason)
-        PASSWORD_CHANGED | EP...
-```
+### WP-07 — AuthProvider, protected boundary, route guards, redirect
 
-Transitions exactly as V0.2 §4.3. Implementation invariants (unit-tested):
-- `initializing` renders no protected children.
-- `authenticated` requires a server-validated session in current epoch (boot restore via refresh or login success); cached user alone never suffices.
-- Every clearing transition: `epoch++`, clear tokens, profile, `queryClient.clear()`, broadcast `session-ended`, clear user-scoped stores.
-- Async completions carry epoch; mismatch is dropped.
-- `signing_out` clears locally first; `revocation` outcome stored for notice only.
-- `unavailable` has no redirects; shows retry; `retrySession()` re-runs boot restore.
-- Profile failure sets `profileStatus="degraded"` and retains authenticated status (profile is display, not auth proof).
+- **Type:** A.
+- **Tasks:**
+  1. `AuthProvider` wraps app; exposes `{status, user, notice, revocationNotice, signIn, signOut, refreshProfile, changePassword}`; no tokens; context state minimal (no profile caching in context? user profile allowed public but cleared).
+  2. `RequireAuth`: only `authenticated` renders outlet; `initializing` renders neutral splash (in memory baseline initial is immediately anonymous); `signing_out` renders no protected UI; `reauth_required`/`anonymous` redirect `/login` with internal state reason; `unavailable` renders retry screen.
+  3. `RequireAnonymous`: redirects authenticated to validated `from` or `/`; `signing_out` shows signing-out state.
+  4. Internal redirect store; strict `validateReturnTo` same-origin path only; reject absolute URLs, `//`, backslashes, control/encoded, `/auth`, `/api`, `/gw`; default `/`.
+  5. Route integration: `/login` public; protected Shell mount; `/auth/session-expired` optional guide page; Home/landing placeholder compatible with App Shell contract B-05; no Shell redesign.
+  6. Profile fetch after login/refresh: GET `/iam/users/me`; failure non-auth (5xx) → show retry, keep session; 401 → single refresh path; 404 → treat as fatal identity → sign out local.
+- **Tests:** guard rendering per state including signing_out hides protected child; malicious redirect matrix; login → validates returnTo → navigate; launch directly to protected URL preserves intended target; logout → protected redirects and no cached content.
 
----
+### WP-08 — Login page
 
-## 5. SessionService responsibilities
+- **Type:** A.
+- **Tasks:** centered shadcn-style card; username + password; client checks required only (username non-empty, password non-empty); submit disabled during request; **no retry**; on `401` show generic "用户名或密码错误" (also covers disabled/unknown tenant); `429` "请求过于频繁，请稍后再试"; network/5xx/other → "登录服务暂时不可用，请稍后重试"; 415/422 → unexpected-error generic with log code (no raw internals); success → `authenticating → authenticated` then render Shell; notice carrying prior session expired/uncertain if redirected; no password reset link as working recovery when B-04 OPEN (either absent or points to hidden contact-admin notice per OD-AUTH-05); no self-registration link; no tenant field.
+- **Tests:** validation; pending disables; each error status message; double submit blocked; success calls login once and resets form password; session-expired notice from state; no autocomplete leakage (`autoComplete="username"`/`current-password`).
 
-1. **Memory token vault**: private variable access token + expiry monotonic deadline (`performance.now() + expires_in*1000 - skewMs(30s)`), never exposed via context/global; only `authedFetch` can read internally.
-2. **Boot restore**: if approved storage holds refresh credential (cookie or sessionStorage) → single refresh call to establish session; no access-token storage. If memory-only model → `anonymous` immediately.
-3. **Refresh**: V0.2 §4.4 steps exactly; single-flight promise + `navigator.locks.request('idevance-auth-refresh')`; re-check token generation inside lock; strict response validation; atomic install of both tokens before resolving.
-4. **Request retry**: `authedFetch` attaches Bearer; on 401 (unless path in no-refresh exact allowlist) performs refresh once and replays request at most once only if request is replay-safe (GET/HEAD/OPTIONS), or has caller-supplied idempotency key; otherwise returns `AuthError{session_expired}` for caller decision (no blind duplicate POST/PATCH). A second 401 is terminal.
-5. **Terminal handling**: clear all, broadcast, notify provider, navigate via SessionExpiryBridge (protected route only).
-6. **Logout**: V0.2 §4.5; `finally` clears locally.
-7. **Storage adapter**:
-   - `CookieMode` (future B-01): JS never sees refresh token; `credentials:"include"` on `/v1/iam/auth/*`; CSRF header per backend design.
-   - `MemoryStorage` (interim default): refresh token only in memory; reload → anonymous.
-   - `SessionStorageAdapter` (only `OD-AUTH-01=C`): key `idevance.auth.refresh`; per-tab; cleared on logout/terminal; detects duplicated-tab ownership via exclusive Web Lock while refreshing only (documented limitation R-24).
-   - `LocalStorage`: **not implemented / forbidden**.
-8. **Cross-tab**: BroadcastChannel `'idevance-auth'` messages only `{type:'session-ended'}` and `{type:'logout-succeeded'}` — never tokens; listeners clear local state.
-9. **Logging**: never log bodies/headers for auth endpoints; error telemetry redacts `access_token|refresh_token|password|new_password|token`.
+### WP-09 — Current user profile & Change Password dialog
 
----
+- **Type:** A.
+- **Tasks:**
+  1. Profile display: username, nickname, email/phone (or fallback `—`), status; roles/permissions chips if present from last LoginResponse `UserInfo` as "权限信息（来自最近登录）" display-only; no authorization gate based on roles; no profile editing (OD-AUTH-04 recommendation) .
+  2. `ChangePasswordDialog`: fields old/new/confirm; match; lengths new 8–128, old required 6–128 mirrored with messages; on submit disable; call API; outcomes:
+     - `200`: clear session locally immediately without logout network call (server already revoked all refresh tokens + `perm_epoch`), broadcast `session-ended`, state `anonymous` notice "密码已修改，请使用新密码重新登录"; close dialog.
+     - `400`: generic input/policy error (or map code if known) — keep session, allow correct.
+     - `401`: `invalid credentials` means old password wrong → inline error; distinguish from expired access handled by wrapper (wrapper single refresh replay allowed for safe? change password is POST unsafe — do **not** auto-refresh replay; on 401 before handler may be wrong old password; if access expired 401 also same body? verify in staging; plan: if wrapper identifies expired token via proactive refresh before expiry then retry only once by fresh user click; no blind replay).
+     - `500`: "修改失败，请稍后重试" keep session.
+     - `503`: "服务暂时不可用（会话校验服务异常），请稍后重试" keep session, if access still valid.
+     - network/timeout: keep session if no evidence token revoked; show retryable error; if access locally expired → session service handles uncertainty.
+  3. On 200, all caches cleared; no auto-login.
+- **Tests:** validation; success clears and forces login; 401 wrong old keeps session and inline error; 503 keeps session; no token logging.
 
-## 6. Routing, guards, redirects
+### WP-10 — Forgot / Reset pages (gated per REV-170-04)
 
-- Route metadata: `publicAuth: true` on `/auth/login`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/session-expired`, `/auth/unauthorized`.
-- `RequireAuth` wraps App Shell; uses state machine statuses; redirect logic in `redirect.ts`.
-- `validateRedirectTarget(raw)` (unit-tested matrix): accept only same-origin pathname starting single `/`; reject: non-string, empty, length>1024, missing leading `/`, prefix `//`, contains `\` or `%5c` (case-insensitive), contains control chars 0x00–0x1F/0x7F, scheme-like `^[a-zA-Z][a-zA-Z0-9+.-]*:` after decoding, `/auth` prefix, `/api`/`/gw` prefix, `new URL` origin mismatch, path normalization escaping root (`..`). Return `/` fallback.
-- Session-expiry bridge subscribes to SessionService `session-ended`; if current route protected and not exempt (`/auth/*` always exempt), navigate `/auth/login?redirect=<validated current fullPath>&notice=expired` (or `/auth/session-expired` per Shell route table).
-- Logged-in visiting `/auth/login` → redirect safely to validated `redirect` or default workspace; no flash of login form during `initializing`.
+- **Type:** A (UI) with hard gates; core recovery B-04.
+- **Tasks:**
+  1. `ForgotPasswordPage`: default while B-04 OPEN/OD-AUTH-05 recommendation A = hidden/unlinked; direct URL renders "密码找回暂未开放，请联系管理员重置账号密码" neutral page; form code exists only behind compile-time flag `VITE_AUTH_RECOVERY_ENABLED=false` default; no submit to API when disabled.
+     - When enabled later: submit email → disabled button → regardless of 204/500/502 show identical neutral confirmation; validation only for obvious malformed email local (avoid server-leak); no "email not found" copy; rate-limit 429 generic.
+  2. `ResetPasswordPage`: implemented behind same flag; default disabled: direct URL renders neutral invalid-link message without ever reading token into state more than cleaning URL? Plan: strip token from URL immediately and do not call API; show "重置链接暂不可用"; no token persistence/logging.
+     - When enabled: parse `token` once from `location.search`, immediately `history.replaceState` to remove; validate token & password (8–128) + confirm; submit once; `204` → navigate `/login` with notice "密码已重置，请使用新密码登录"; `400 IAM_AUTH_1009` → neutral "链接无效或已过期，请重新申请"; `400 IAM_SYS_9005` → input validation message; network/5xx → "服务暂时不可用，请稍后重试" (do not claim token invalid); no auto-login.
+  3. B-04/B-07 blocking note in code (`AUTH_RECOVERY_ENABLED` requires recorded closure); tests assert flag false disables API calls.
+- **Tests:** disabled mode no fetch + neutral content; URL token stripped; enabled-mode unit tests for uniform forgot responses and reset statuses.
 
----
+### WP-11 — Multi-tab & cross-context behavior (baseline)
 
-## 7. Feature flows (acceptance behavior)
+- **Type:** A for non-secret cleanup; B for shared sessions.
+- **Tasks:** `BroadcastChannel('idevance-auth')` guarded (absent → no-op) posts `{type:'session-ended', reason, ts}` on logout/terminal expiry/uncertain/change-password success; never tokens/user PII; receiving tabs in authenticated state clear state/caches → anonymous notice; tabs in signing_out ignore idempotently; no shared tokens; document that duplicate tab cannot resume session (memory baseline requires login).
+- **Tests:** mock channel clears other state; no secret field in payload; channel unavailable doesn't throw; cross-tab shared token not implemented by design (test asserts no storage writes).
 
-| Flow | Steps | Error states | Key rules |
-|---|---|---|---|
-| Login | submit `username`+`password` → adapter.login → store memory → load profile (best effort) → redirect validated | 401 generic; 5xx/network unavailable; validation empty | no email; no auto-retry; button disabled pending |
-| Boot | `initializing` → (storage model?) refresh → authenticated/anonymous/unavailable | refresh 401 → clear anonymous (no error toast if never had session) | no cached-user unlock |
-| Logout | local clear → if access expired & refresh exists refresh → logout → notice | 204 revoked; else unconfirmed | all-device copy; broadcast |
-| Profile | merge `UserResponse` identity fields with login `roles/permissions` hints | `/me` failure → degraded chip, no logout | never infer roles from `/me` |
-| Change Password | validate length (new 8–128, old 6–128) → POST → on 200 clear+broadcast → login notice | 401 wrong current; 400 generic validation; 503 unavailable | no trim; warn all sessions end |
-| Reset Password | read+strip `?token=` → validate + length → POST `{token,new_password}` → login notice | 400 IAM_AUTH_1009 neutral invalid | never store/log token; no third-party scripts on page |
-| Forgot Password | **gated until B-04**; afterward email → uniform ack | malformed email inline only | never reveal existence |
-| Session expired | terminal refresh/401 → clear → notice + redirect | unavailable retry screen | no redirect loop |
+### WP-12 — Security hardening checks, docs, staging verification (post B-07)
 
----
-
-## 8. Shell integration checklist (B-05 dependency)
-
-- [ ] App Shell accepts an `AuthProvider` wrapper at root above router/QueryClient.
-- [ ] Router exposes route metadata for public auth routes and a protected boundary slot.
-- [ ] API client factory accepts a credential provider (from SessionService) without exposing tokens to callers.
-- [ ] QueryClient instance accessible for `clear()` on identity change.
-- [ ] i18n namespace + keys for auth pages/errors; locale switch does not remount SessionService.
-- [ ] User menu slot in App Shell consumes `useAuth().user` + account actions (Profile, Change Password, Logout).
-- [ ] No AI Chat, streaming, tool calling, Goal-chat state imported by auth modules.
-- [ ] Product/Project route context untouched by auth transitions except cache clear on identity change.
-
----
-
-## 9. Test plan (required evidence for implementation acceptance)
-
-**Unit (Vitest/RTL or repo equivalent):**
-- `authMachine`: every transition/event; illegal event ignored; clearing invariants; epoch guard.
-- `validators`: accepted fixtures from verified backend shapes; rejected: missing `refresh_token`, same `refresh_token`, `token_type` wrong, `expires_in` 0/negative/non-int, malformed `user`; `UserResponse` shape.
-- `redirect`: table of attacks (`//evil`, `/\evil`, `%5c`, `%2f%2f`, `https://x`, `javascript:`, control chars, `/auth/login`, `/api/...`, `..` traversal) and valid deep links.
-- `SessionService`: single-flight concurrent 401; rotation replace-before-resolve; second refresh reuses new token; refresh 401 terminal no retry; 503/network `unavailable` no auto-loop; stale epoch response ignored; logout expired-access refresh-then-logout; logout failure unconfirmed; token never logged (spy logger).
-- `StorageAdapter`: memory; sessionStorage (if approved) per-tab key, clear on terminal; assert no localStorage usage.
-- `CrossTab`: mock BroadcastChannel + Web Locks; other tab session-ended clears state; no tokens in messages.
-
-**Component:**
-- Login states/messages; ProtectedAppBoundary boot hidden content; ChangePasswordDialog validation + success notice; ResetPasswordPage token stripping before effects; ForgotPassword gated/hidden until flag; AccountMenu logout copy.
-
-**Browser E2E (Playwright against staging after B-07):**
-- Cold login → reload (per storage option) → protected route; expired access token triggers one refresh with rotated token persisted; two tabs concurrent 401 do **not** trigger replay revocation (verify user remains signed in); forced server revocation (password change in other tab/device) → next request terminal → login notice; logout from one tab → other tab receives session-ended and clears; expired-access logout flow; password change re-login; reset flow with token strip; redirect attack URLs; no auth token in console/network logs captured.
-
-**Security checks:**
-- CSP/headers present (B-02); `Referrer-Policy: no-referrer` on `/auth/*`; no token in URL/history/localStorage; no `?token=` usage; dependency lockfile integrity; bundle has no test credentials.
+- **Type:** A (frontend checks) + B/deploy dependent (runtime).
+- **Tasks:**
+  1. Code guards tests: tokens never in `localStorage`/`sessionStorage`/`document.cookie`/URL/console/analytics; context value has no tokens; error messages don't echo bodies.
+  2. Content Security Policy compatibility: no inline scripts/eval/dangerouslySetInnerHTML; CSP report verification with Deploy.
+  3. Staging E2E executed only after B-07 operator runtime access & B-02 HTTPS: login success/failure, refresh rotation baseline (single tab), refresh ambiguity (simulate timeout in dev proxy → requires re-login, no retry), logout matrix (valid/expired access, failure simulated), change password, forgot hidden, reset disabled, multi-tab baseline independent sessions.
+  4. Evidence bundle: test logs, network traces (redacted), screenshots, known limitations.
+- **Deliverables:** staging report + updated risk statuses (only reviewer closes).
 
 ---
 
-## 10. Delivery slices & evidence gates
+## 3. Current-frontend vs backend-dependent matrix
 
-| Slice | Outputs | Exit evidence | Blocked by |
-|---|---|---|---|
-| 0 — Prerequisites record | Decisions + gate closure evidence appended to dev-ai-om task result | Owner decisions, backend PR links, staging report | B-01…B-08 |
-| A — Contracts & adapter | `src/auth/contracts`, `src/auth/api`, fixture tests | CI unit tests; dependency integrity; independent review of adapter vs Matrix | B-05, B-06 |
-| B — Session core | `authMachine`, `sessionService`, storage adapter, crossTab | Unit tests incl. rotation/race/terminal/stale-epoch | B-01/B-03 |
-| C — Router & Login | guards, redirect, LoginPage, SessionExpired, boot boundary | Component + browser tests; redirect attack suite | B-05 |
-| D — Account & recovery | AccountMenu, ChangePassword, ResetPassword, Forgot gated | Flow tests; token-strip test; neutral error tests | B-04 for Forgot only |
-| E — Hardening & proof | Security tests, staging E2E, a11y, log redaction audit | E2E report with pinned commits, 2-tab proof, header scan, independent review request | B-02, B-07 |
-
-Each slice PR must cite the verified Matrix rows it implements, link tests to acceptance criteria, and must not reintroduce `localStorage` tokens, SDK non-rotation assumptions, or suffix path whitelists.
-
----
-
-## 11. Traceability to risks
-
-| Plan element | Mitigates | Evidence link |
+| Capability | Implement now? (if authorized) | Blocking items |
 |---|---|---|
-| Memory-only access token | R-01, R-09 | V0.2 §4.1; Register D-01 |
-| Storage adapter decision & no localStorage | R-01, R-09, R-24 | Register D-02/OD-AUTH-01 |
-| Rotation validation + terminal 401 + no retry | R-02, R-03 | V0.2 §4.4; Matrix C-01 |
-| Web Locks + single-flight + BroadcastChannel non-secret | R-02, R-26 | V0.2 §4.4/D-05 |
-| Logout refresh-then-logout + unconfirmed copy | R-07, R-08 | V0.2 §4.5 |
-| Change/Reset re-login + 503 retryable | R-16, R-18 | V0.2 §4.6 |
-| Forgot gate + reset token stripping | R-11, R-13 | V0.2 §4.7/§4.9 |
-| Redirect validator | R-18 | V0.2 §4.9 |
-| Cache clear + epoch + tenant note | R-18, R-25 | V0.2 §4.11 |
-| Adapter from verified contract / provenance checks | R-03, R-04 | V0.2 §6.2/D-14 |
-| Staging smoke + parity | R-21, R-22 | Register B-07 |
+| JSON adapter (login/refresh/logout/me/change-password) | Yes — current backend | B-05/B-06 (no broken SDK); B-03 protocol accepted |
+| Single-tab memory-only session | Yes | OD-AUTH-01 approval of interim; B-03 acceptance |
+| Login / Logout / Expiry / Change Password / Profile | Yes | B-05 Shell route contract; logout notice semantics OD-AUTH-02 |
+| LogoutTransaction + honest unconfirmed + cleanup | Yes (client behavior) | Backend fencing G-04 cannot be closed by frontend (R-06/R-30 remain OPEN) |
+| Reload survival / persistent session | **No** | B-01/B-03 + OD-AUTH-01 option C risk; backend G-01/G-02/G-03 |
+| Cross-tab shared session / auto-refresh | **No** | Cookie mode + HTTPS + Web Locks OR backend grace/family + shared storage; G-01/G-02/G-03/G-06 |
+| Automatic recovery from timeout/lost response | **No** | Backend G-01/G-02/G-03/G-07 |
+| Guaranteed logout revocation with in-flight refresh | **No** | Backend G-04 |
+| Logout with expired access without refresh workaround | Partial client workaround §5.3; full solution backend | G-05 |
+| Cookie Refresh strategy implementation | **No** (stub types only) | Backend G-06/CSRF/CORS/Origin + B-01/B-02 |
+| Forgot Password page live | **No** | B-04 (G-09), OD-AUTH-05 |
+| Reset Password page live | **No** (disabled/unlinked only) | B-04 (token acquisition/mail), B-07 |
+| `?token=` / query auth | Never used by client | Gateway cleanup B-07 |
+
+---
+
+## 4. Test & verification plan (summary)
+
+- **Unit (WP-01/02/04/05/06/07/08/09/10/11):** response validators; error normalization; state transition exhaustive; refresh protocol single-flight/terminal/uncertain/no-retry; token-store no-storage assertions; LogoutTransaction full case matrix incl. race with refresh; guard rendering; redirect validator; login/change password messages; recovery flags; broadcast payload non-secret.
+- **Component/integration (React Testing Library + mocked `fetch`):** login→protected content→profile; access 401→single refresh→replay safe; refresh 401→login redirect and protected hidden; refresh timeout→reauth_required and no retry; logout immediate hides protected UI before network resolves; logout unconfirmed copy; change password 200→login; forbidden cache leak between users (A logout → B login).
+- **Runtime-dependent (only after B-02/B-07):** staging valid-token rotation/replay/logout E2E and timeout simulation; multi-tab baseline; CSP header check.
+- **Gates for verification:** tests do not close B-01…B-08; evidence goes to reviewer.
+
+---
+
+## 5. Definition of Done (for later implementation task, not this one)
+
+- [ ] WP-00 prerequisites recorded (review verdict, Owner authorization, decisions).
+- [ ] WP-01…WP-11 code + unit/component tests pass; lint/typecheck pass.
+- [ ] No token in storage/URL/context/logs; no SDK `iam-services` runtime dependency; no Vue/Pinia; no AI Chat scope touched.
+- [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.3 §4.3/§5.3.
+- [ ] Forgot hidden / Reset disabled without flag; no false "recovery available" copy.
+- [ ] UI never claims all-device logout without 204; never retries refresh after dispatch.
+- [ ] Staging verification evidence (after B-07) attached.
+- [ ] Risks/gates status updated only by independent reviewer/Owner; no self-closure.
+
+---
+
+## 6. Ordering and dependencies
+
+`WP-00 → WP-01 → WP-02 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09 → WP-10 → WP-11 → WP-12`; WP-03 only after WP-01/02 types and backend G-06/G-01/G-02/G-04. Parallelizable: WP-07/08/09/10 UI scaffolding after WP-04 contracts, but protocol WP-05/06 must land before wiring auth state to routes.
+
+---
+
+## 7. Prohibition checklist (unchanged)
+
+No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**; implementation not authorized.

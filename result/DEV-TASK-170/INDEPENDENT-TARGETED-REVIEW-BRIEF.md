@@ -1,131 +1,125 @@
 # DEV-TASK-170 — Independent Targeted Review Brief
 
-**Status:** Review request V1.0 — submitted by design executor; **awaiting an independent reviewer not involved in authoring this candidate**
-**Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
-**Handoff branch:** `docs/dev-task-170-auth-session-design`
-**Base commit:** `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
+**Brief version:** V2.0 (revision after REJECTED — REWORK AND RESUBMIT on prior candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
+**Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
+**Repository:** `Idevance/dev-ai-om`
+**Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
+**Review target (sole candidate commit):** `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)`
 **Date:** 2026-12-27
-
-> **Review target pin:** candidate documents commit **`9da30898ec9946d84fc336c4f40c6615e099edaf`** (child of base `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`); blob SHAs are listed in [README.md — Review target pin](README.md#review-target-pin). The reviewer must verify those exact blobs at that commit; later commits must not silently change the reviewed content.
->
-> Pinned blobs at `9da30898…`: V0.2 `cbaa543ac945a73d967c970d13c53c10eeee2842`; Evidence Matrix `391c6c5e1c2093ec47300c37392988b1f6ade269`; Risks & Decisions Register `a27fd4cfc9e64c69ab7be070212dc1149abdc469`; Implementation Plan `275b6c176721f00bc37058758bd8d245ace64694`; this Brief `a361825cefff54ab9e1b0435bea9c754e5c28590`; V0.1 (historical) `2e7896e5dc20ce1053581b0ba9db610117ec155b`. This Brief was updated only in this pin header and §9 after content freeze; its substantive sections are identical to blob `a361825cefff54ab9e1b0435bea9c754e5c28590`.
+**Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
+**Current executor status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW** (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
 
 ---
 
-## 1. Purpose
+## 1. Artifacts under review (at the target commit)
 
-Obtain an independent, targeted review of the DEV-TASK-170 design revision that:
-1. Verifies the **authoritative-source claims** in the [IAM API Contract Evidence Matrix](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) against the pinned source repositories (not against the author's summary).
-2. Judges whether the corrected design in [Authentication & Session Security Design V0.2](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md) is internally consistent with the verified backend, honestly discloses every limitation, and resolves the token-storage / refresh / session-lifecycle questions without inventing capabilities.
-3. Judges whether [Security Risks and Decisions Register](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) correctly separates verified facts, design decisions, Owner decisions and open blockers.
-4. Judges whether the [React Authentication Implementation Plan](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) is compatible with the current React App Shell state (DEV-TASK-169 V0.2; `Idevance/frontend` bootstrap-only) and does not cross task boundaries (no Vue migration, no AI Chat/Streaming/Tool Calling/Human Gate, no backend changes).
-
-The reviewer is **not** asked to approve Connected Authentication implementation, close security gates, or merge anything. This is a design-candidate review only.
-
----
-
-## 2. Review inputs (immutable pins to reopen independently)
-
-| Input | Pin | Notes |
-|---|---|---|
-| Candidate documents | `Idevance/dev-ai-om` @ review target commit in README pin; branch `docs/dev-task-170-auth-session-design` | Blob SHAs listed in README |
-| IAM backend + gateway + shared libs + SDK source | `Idevance/infra` @ `2f5057a6304d24be6f190429f03da6c644a07299` | Authoritative source; reopen files/lines cited in Matrix §6 |
-| Reference Vue client | `Idevance/ai-pm-frontend` @ `0d314bfbf97491f30b6f740fa915785c638d4109` | Frontend evidence only — not backend fact |
-| IAM consumer (tenant mapping) | `Idevance/ai-pm` @ `05cbe10f7d5f5ba563361345653bb682d8cdc5db` | `apps/pm-api/src/auth.rs`, project tenant schema |
-| Deployment scenario | `Idevance/deploy` @ `751a5bfc9d2b7274fd7ddc1b4d21248dd7cc518f` | `scenarios/single-node-all-in-one`; documented target, not live probe |
-| React target repo | `Idevance/frontend` @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e` | README-only bootstrap |
-| Published SDK artifact | `iam-services@1.10.1`, tarball SHA-1 `25378378547c38ae7c61c560f00e4e72e8dc98bd`, registry `http://10.1.1.12:14873/iam-services` | Downloaded and inspected by author; reviewer should re-download or verify hash if registry reachable |
-| Prior design baseline | `result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md` | Superseded; kept for diff inspection |
-| Architecture dependency | `result/DEV-TASK-169/REACT-FRONTEND-ARCHITECTURE-DESIGN-V0.2.md`, `PRODUCT-PROJECT-ROUTING-ARCHITECTURE-V0.2.md` | OD-02=A and Shell context |
-
----
-
-## 3. Mandatory reviewer verification tasks
-
-The reviewer must independently reopen the source and attempt to **falsify** each central claim; do not accept the Matrix text at face value.
-
-| # | Claim to verify | Where source must be checked |
-|---|---|---|
-| V-01 | Login route/DTO/response exactly `{username,password,tenant_slug?}` → `LoginResponse`; no tenant/email login; errors collapse to 401 plain text | `infra/.../routes/auth.rs`, `dto/auth.rs`, `service/auth_svc.rs` |
-| V-02 | Refresh is JSON-only; no cookie read/write anywhere in iam-service or gateway; no CORS/OPTIONS/Origin/CSRF | `routes/auth.rs`, `dto/auth.rs`; repo search in `services/iam-service`, `services/api-gateway` |
-| V-03 | Refresh rotates every time; replay revokes **all** user refresh tokens; no session family column; response `401 token expired` indistinguishable | `service/auth_svc.rs`, `migrations/postgres/V001__init.sql`, `tests/refresh_rotation_fix_e_test.rs` |
-| V-04 | Effective refresh TTL is hard-coded 30 days sliding; config `refresh_token_ttl_days: 7` unused | `service/auth_svc.rs`, `config/config.default.yaml`, config struct |
-| V-05 | Logout requires valid Bearer; revokes all user refresh tokens; blacklists current `jti` best-effort; expired access token → 401 and no revocation | `routes/auth.rs`, `service/auth_svc.rs`, `libs/jwt-ctx/src/principal.rs` |
-| V-06 | Change password sets 90-day expiry, revokes all refresh tokens, stamps `perm_epoch`; gateway rejects old access tokens (fail-closed 503 on Redis error) | `service/auth_svc.rs`, `service/perm_change.rs`, gateway `middleware/mod.rs` |
-| V-07 | Reset token TTL 30 min, single-use conditional consume, reissue consumes prior, revokes all refresh tokens, `perm_epoch`; reset link carries `?token=` | `service/self_service.rs` |
-| V-08 | Forgot password returns 204 for unknown/disabled, 500 `IAM_EXT_9201` for existing when SMTP unconfigured, 502 `IAM_EXT_9202` on delivery failure; documented deployment lacks SMTP env/config mount and public base URL | `service/self_service.rs`, `error.rs`, `config/config.default.yaml`, `deploy/scenarios/single-node-all-in-one/docker-compose.lmms.yml`, `.env.example` |
-| V-09 | Published SDK 1.10.1 README/types claim IAM refresh does not rotate (contradicts backend); package provenance: unscoped name, `UNLICENSED`, no v1.10.1 tag in infra, lockfile entry lacks integrity | Extract 1.10.1 tarball; `infra/sdk/iam-services/package.json`; `ai-pm-frontend/package.json`, `.npmrc`, `pnpm-lock.yaml` |
-| V-10 | Gateway accepts `?token=` query access tokens; protected-route checks including blacklist/perm_epoch; gateways/nginx have no CSP/Referrer-Policy/HSTS; nginx serves plaintext 80 and proxies `/gw` same-origin | gateway `middleware/mod.rs`, `config/routes/*.toml`, `config/rate-limits.toml`; `ai-pm-frontend/docker/nginx.conf`; deploy compose |
-| V-11 | Tenant identity model: IAM tenant BIGINT slug default seeded; JWT `tid`; ai-pm mirrors `tid` 1:1 to `core.tenant` and Project rows are tenant-scoped | `iam` migrations/service, `ai-pm` `apps/pm-api/src/auth.rs`, migrations |
-| V-12 | `/iam/users/me` returns `UserResponse` without roles/permissions; login/refresh `UserInfo` has roles/permissions | `dto/user.rs`, `dto/auth.rs`, `routes/users.rs` |
-| V-13 | Password policy server-side is length-only (old 6–128, new 8–128); Vue UI rule is not backend policy | `dto/auth.rs`, `routes/auth.rs`, `service/auth_svc.rs` |
-
----
-
-## 4. Review questions (answer each explicitly)
-
-1. Does every API/security statement in V0.2 map to a pinned source/test/config line, and is any statement promoted beyond evidence?
-2. Are the corrected conclusions on **token storage** (memory-only access; HttpOnly cookie unavailable; no default browser-readable refresh persistence; Owner decision required) honest, complete and implementable?
-3. Is the refresh protocol adequate for **rotation + user-wide replay revocation + multi-tab**? Are single-flight, cross-tab lock, rotation replacement, terminal-401 and no-retry rules sufficient, or is a backend session family/grace window required before any persistent mode?
-4. Are logout / change-password / reset-password session-revocation semantics described consistently across V0.2, Register and Plan (no contradictory definitions)? Is the expired-access-token logout gap handled honestly?
-5. Is the **Forgot Password** gate justified given the enumeration evidence? Is Reset Password token handling (query token, strip, neutral errors) adequate?
-6. Are CORS/CSRF/Origin/TLS/security-header limitations correctly stated, and does the same-origin `/gw` constraint follow from evidence?
-7. Is redirect safety stricter than the reference and correct (backslash/encoded/control/scheme attacks)?
-8. Are tenant / Product / Project boundaries and cache isolation accurately derived without claiming multi-tenant UX that does not exist?
-9. Does the React plan fit the current App Shell state (bootstrap-only, DEV-TASK-169 V0.2) without migration of Vue/Pinia and without mixing AI Chat/streaming/tool calling/human gate?
-10. Are all unresolved items marked UNKNOWN/blocked with precise gate IDs (B-01…B-08), and are Owner decisions minimal and actually necessary?
-11. Were any prohibited actions taken (source modifications in frontend/ai-pm-frontend/infra/deploy; implementation branch/PR; gate closure/self-approval; merge/publish/deploy)?
-12. Is anything in the evidence conflict register (C-01…C-07) mis-resolved or missing?
-
----
-
-## 5. Required finding format
-
-Each finding must contain:
-- **ID** (`REV-170-<nn>`)
-- **Severity** (`blocker` / `major` / `minor` / `observation`)
-- **Document & location** (file + section/line)
-- **Claim under review**
-- **Evidence** (pinned commit + file/line/test or reproduction command)
-- **Impact**
-- **Required correction** (or acceptance rationale)
-- **Category** (`evidence-error`, `design-gap`, `scope-creep`, `process-violation`, `clarity`)
-
----
-
-## 6. Verdict options and meaning
-
-| Verdict | Meaning |
+| Artifact | Role |
 |---|---|
-| `APPROVED_FOR_DESIGN_HANDOFF` | Candidate documents are accurate and internally complete for design handoff; open gates remain open and must still be closed by their owners before implementation. **Does not approve Connected Authentication implementation or close any security gate.** |
-| `APPROVED_WITH_CONDITIONS` | Acceptable after listed corrections; conditions must be re-checked by reviewer. |
-| `REJECTED` | Material evidence errors or design contradictions; rework and resubmit. |
-| `INCOMPLETE` | Evidence insufficient to judge; specify missing verification. |
+| [`REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md`](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md) | Revised authentication & session security design (REV-170-01…04) |
+| [`IAM-API-CONTRACT-EVIDENCE-MATRIX.md`](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | V1.1 evidence matrix incl. V-02/V-09/V-11 re-checks, runtime §6, config parity §7, refresh mechanics §8, reset scope §9, UNKNOWNs §10 |
+| [`SECURITY-RISKS-AND-DECISIONS-REGISTER.md`](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | V1.1 risks with owner/closure/verification evidence, gates B-01…B-08, candidate decisions, pending Owner decisions |
+| [`REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md`](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | V1.1 implementation plan split current-capable vs backend-dependent |
+| [`REMEDIATION-MAPPING-V0.3.md`](REMEDIATION-MAPPING-V0.3.md) | Item-by-item remediation mapping, consistency matrix, gate/Owner attestations |
+| [`README.md`](README.md) | Document index and candidate pin |
 
-**Firewall:** Even with `APPROVED_FOR_DESIGN_HANDOFF`, Connected Authentication remains BLOCKED until B-01…B-08 are individually resolved with evidence and any backend/deployment changes are separately authorized. The design executor cannot self-approve; the reviewer must be independent of the authoring session.
-
----
-
-## 7. Out-of-scope / prohibited reviewer-side actions
-
-- Do not modify implementation repositories (`Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`) or backend API/schema/deploy configs.
-- Do not create implementation branches/PRs or start Connected Authentication implementation.
-- Do not merge/release/deploy or close security gates on behalf of the Owner.
-- Review report goes to `result/DEV-TASK-170/` (new file, e.g. `INDEPENDENT-REVIEW-REPORT-V1.0.md`) via the approved repository workflow, and a summary comment on Issue #60.
+Historical, **not modified**: `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.1.md`, `REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.2.md`.
 
 ---
 
-## 8. Expected reviewer deliverable
+## 2. Authoritative evidence pins the reviewer should check
 
-1. Review report with verdict, finding table, per-question answers (§4), and a short "verified / contradicted / unverifiable" reconciliation table against V-01…V-13.
-2. Explicit statement of which gates (if any) the evidence in this candidate **opens for Owner decision** vs still blocks (none should be closed by review alone unless Owner authority is separately recorded).
-3. Issue #60 comment linking the report commit and listing any required corrections.
+| Source | Pin / identity | Evidence class |
+|---|---|---|
+| `Idevance/infra` | `2f5057a6304d24be6f190429f03da6c644a07299` | SOURCE / TEST / CONFIG |
+| `Idevance/ai-pm-frontend` | `0d314bfbf97491f30b6f740fa915785c638d4109` | SOURCE (frontend evidence only) |
+| `Idevance/ai-pm` | `05cbe10f7d5f5ba563361345653bb682d8cdc5db` | SOURCE / migrations (tenant model) |
+| `Idevance/deploy` | `751a5bfc9d2b7274fd7ddc1b4d21248dd7cc518f` | CONFIG (documented deployment) |
+| `Idevance/frontend` | `1943af3de255cc8d052484d6cfa2ec4a38880a7e` | SOURCE (README-only bootstrap) |
+| Published `iam-services@1.10.1` (Verdaccio `http://10.1.1.12:14873/iam-services`) | Tarball 17,592 bytes; SHA-1 `25378378547c38ae7c61c560f00e4e72e8dc98bd`; SHA-512 `V/mbUuoMpmfbDG60IWH8fP2TNhBLVs7Neb1opsguoOqtLtx0vVXvyzvCOJ6eXA9+SeH6JrRMSEvRxESUYgtivg==`; registry gitHead `c8299d17b5446c0dda675f5a5e909c4e868589ff` (does not match tarball tree) | ARTIFACT |
+| Runtime black-box on `10.1.1.20` | observed 2026-12-27 08:31–08:32 CST (00:31–00:32 UTC), ports 8092/3000; SSH denied; container state UNKNOWN | RUNTIME |
+
+Evidence classes must remain separate; any claim not supported by SOURCE/TEST/CONFIG/ARTIFACT/RUNTIME must stay `UNKNOWN`.
 
 ---
 
-## 9. Handoff metadata
+## 3. Mandatory checks — prior findings
 
-- Author role: design execution agent (not reviewer).
-- Prepared artifacts: V0.2 design, Evidence Matrix, Risks & Decisions Register, React Implementation Plan, this Brief, README index.
-- Review target: see [README.md — Review target pin](README.md#review-target-pin).
-- Issue: https://github.com/Idevance/dev-ai-om/issues/60
+### 3.1 REV-170-01 — Refresh concurrency & failure recovery protocol
+Verify the revised design ≥:
+1. Uses real backend S1–S9 non-transactional sequence; does not assume transactional refresh, grace, or idempotency.
+2. Individually analyzes all nine required scenarios: two-tab simultaneous refresh; duplicated tab sharing initial `sessionStorage`; Web Locks serializes but cannot sync token; refresh timeout; server consumed old token with response lost; failure after consume; 5xx/network/browser close; Web Locks unavailable; logout concurrent with refresh.
+3. States which errors allow retry and which states forbid old refresh token reuse (only validated 200 proceeds; proven pre-dispatch offline exception; post-dispatch ambiguity never retries).
+4. States whether cross-tab sharing is allowed (baseline NO) and what would enable it; whether re-login is required (yes after terminal/uncertain); whether backend change is required for expected UX (yes, G-01…G-09 list + consequences table); Web Locks capability boundary explicit (secure context, current HTTP lacks it, no token sync/atomicity/recovery).
+5. Does not present "use Web Locks"/"serialize refresh" as the solution; no fabricated safety guarantees.
+
+### 3.2 REV-170-02 — Logout credential lifecycle
+Verify:
+1. Immediate protected UI hiding and public auth/cache clearing on logout start.
+2. Server-revocation temp credentials isolated in private one-shot transaction, not destroyed before use, restricted to logout, never in public state/storage/logs, cleaned in all paths.
+3. Explicit refresh↔logout mutual exclusion; in-flight refresh result quarantined, never re-installs session; cross-tab behavior defined.
+4. Honest UI status: `revoked` only on definitive 204; otherwise `unconfirmed`; no "all devices" claim otherwise.
+5. Covers access expired, refresh present, refresh failure, logout request failure (401/500/network/timeout), lost response, missing tokens.
+6. Discloses server race gap G-04 (orphan successor inserted after logout revoke-all).
+
+### 3.3 REV-170-03 — JSON vs Cookie refresh contract separation
+Verify:
+1. Two independent contracts; no shared ambiguous `refresh(refreshToken)`.
+2. JSON contract matches real wire (`{refresh_token}` body, new refresh in response, logout Bearer/204, plain-text errors) and states storage/concurrency risks.
+3. Cookie contract is clearly FUTURE / NOT AVAILABLE; JS never touches refresh token; defines `credentials`, CSRF token + Origin/Referer validation, cookie attributes (HttpOnly/Secure/SameSite/Path/Max-Age, rotation/clear), CORS if cross-origin, cookie-authenticated logout, and the server capabilities that must be added.
+4. No claim that Cookie Refresh exists today.
+
+### 3.4 REV-170-04 — Forgot / Reset scope
+Verify:
+1. Distinguishes Reset API existence (source yes; runtime valid-token E2E UNKNOWN) from complete recovery usability.
+2. States token acquisition only via Forgot email; mail sending not configured in documented deployment (SMTP unset, public base URL localhost) and runtime env UNKNOWN.
+3. States Forgot page NOT safe to launch (enumeration 500/502 vs 204); Reset page independently implementable only disabled/unlinked; allowed statuses before B-04 closes.
+4. B-04 closure conditions listed (uniform status/body/timing, SMTP+HTTPS public URL, integration tests, deployment smoke).
+
+---
+
+## 4. Mandatory checks — evidence clarifications
+
+| Item | What reviewer must verify |
+|---|---|
+| **V-02** | Cookie/CORS/Origin/CSRF absence independently re-checked in IAM + gateway with method (rg search + runtime OPTIONS/cookie-only refresh 422). Runtime evidence not conflated with source. |
+| **V-09** | Published package tarball hash/ integrity match; contents enumerated; conflict between SDK non-rotation docs and backend rotation/replay clearly flagged; provenance (`gitHead` mismatch) marked UNKNOWN not VERIFIED; lockfile/private HTTP registry risk recorded. |
+| **V-11** | IAM tenant model and ai-pm mapping accurate, including **correction that IAM username is unique per tenant `(tenant_id, username)`** and that V1.0's "globally UNIQUE" was wrong; Product/Project scoping and no tenant switch described. |
+| **Runtime vs deployment** | SOURCE/TEST/CONFIG/RUNTIME/UNKNOWN explicitly separated; runtime observations (plain HTTP, no security headers, Vue build served, direct 3000, OPTIONS 405, JSON-only, `?token=`) contrasted with deploy docs; doc discrepancies (`520c7f7` vs `9211a61`; `f7343c5` vs `2f5057a`) and container-level UNKNOWN listed, not smoothed over. |
+
+---
+
+## 5. Document consistency, gates, and boundaries
+
+1. **Consistency:** same fact/decision/risk status across V0.3, Matrix V1.1, Register V1.1, Plan V1.1, Mapping, Brief (use Mapping §7 as checklist, spot-check independently).
+2. **UNKNOWN integrity:** no UNKNOWN promoted to VERIFIED; U-01…U-10 remain tracked where relevant.
+3. **Gates:** B-01…B-08 all OPEN; none silently closed or downgraded. Check closure criteria and required verification evidence columns exist for each risk.
+4. **Owner decisions:** OD-AUTH-01…05 remain PENDING; no option chosen by executor; recommendations clearly labeled candidate only.
+5. **Plan boundary:** implementation plan distinguishes current-capable frontend work from backend-dependent items; does not implement Cookie mode, persistent cross-tab, refresh recovery, guaranteed logout, Forgot live; no implementation authorization implied; no SDK runtime dependency on broken 1.10.1 without B-05/B-06; no Vue/Pinia migration; no AI Chat/Streaming/Tool Calling/Human Gate mixed in.
+6. **Git scope:** review commit diff against baseline confirms only `result/DEV-TASK-170/` docs changed; no changes to implementation repos, no migration/deploy changes, no implementation branch/PR.
+
+---
+
+## 6. Verdict options and required reviewer output
+
+Reviewer must return exactly one verdict for the target candidate:
+- `ACCEPTED` — all REV/V checks satisfied, evidence integrity intact; design may proceed to Owner/implementation authorization gates (gates themselves remain governed separately).
+- `ACCEPTED WITH CONDITIONS` — only non-blocking follow-ups; list each with owner/closure evidence.
+- `REJECTED — REWORK AND RESUBMIT` — any REV requirement unmet or evidence fabricated/conflated.
+- `INCOMPLETE` — evidence insufficient to judge.
+
+Required output structure:
+1. Target commit SHA reviewed and reviewer identity/independence statement.
+2. Verdict.
+3. Findings list: ID, severity, requirement/REV ID, file + section/line, what is wrong/missing, required correction.
+4. Per-requirement checklist: REV-170-01 (9 scenarios, retry rules, cross-tab, backend gaps, Web Locks), REV-170-02 (lifecycle/mutex/cases/honesty), REV-170-03 (two contracts/cookie requirements), REV-170-04 (API vs recovery/mail/pages/B-04 status), V-02, V-09, V-11, runtime-vs-deploy, consistency, gate/Owner status — each PASS / FAIL / UNKNOWN with evidence citation.
+5. Confirmation that reviewer did not modify code/gates/owner decisions and that findings are independent of executor claims.
+
+Reviewer constraints: read-only with respect to source and gates; do not merge; do not announce acceptance on behalf of Owner; do not authorize implementation; do not close B-01…B-08 (may recommend closure evidence only); if external runtime verification is impossible from reviewer environment, mark those checks `UNKNOWN — reviewer could not independently reproduce` rather than failing the evidence silently, and state impact.
+
+---
+
+## 7. Handoff / status
+
+- Current state: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
+- Next action: independent targeted review of commit `the remediation content commit containing this file (SHA pinned in the README handoff index and Issue #60)` using this brief; verdict reported on Issue #60.
+- No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).
