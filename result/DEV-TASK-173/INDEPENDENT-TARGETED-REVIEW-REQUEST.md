@@ -1,5 +1,7 @@
 # DEV-TASK-173 — Independent Targeted Design Review Request
 
+> **SUPERSEDED — 2026-12-27:** The Owner subsequently waived independent review as a prerequisite and authorized ChatGPT direct design review. This request is retained as historical audit evidence only; do not execute it as an outstanding review gate. See the current V0.4 candidate and PR #65 for the active status. This supersession does not constitute Owner Design Acceptance or implementation authorization.
+
 ## 1. Review identity — exact candidate
 
 Repository: `Idevance/dev-ai-om`
