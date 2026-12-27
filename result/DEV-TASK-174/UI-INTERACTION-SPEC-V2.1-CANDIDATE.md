@@ -42,7 +42,7 @@ Goal-chat 工作区由两个顶层区域组成（V0.4 §8.4 示意）：
 
 - 运行于 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) 现有 Vue 3 app shell。已检查的 main 基线（2026-12-27 核验）声明 Vue `^3.5.35`、Vite `^8.0.10`、Vue Router `^5.1.0`、Pinia `^3.0.4`、VueUse、Reka UI，测试使用 Vitest 与 `@vue/test-utils`；架构、路由、状态管理（Pinia stores）、组件体系、HTTP client/contracts packages、公共组件、设计 Token 与测试基线一律以 Vue 3 实现任务开工时重新核验并固定的 `ai-pm-frontend` main 为准。
 - Goal-chat 应由 Vue 3 实现任务在激活时重新审计的 `ai-pm-frontend` 路由与 Shell 结构中承载为独立路由区，与全局 AI Chat 区严格分离；不得假定 React PR #7 的 React Shell 分区（如「四区」）或测试基线可直接沿用；Goal-chat 内部保持「当前 Discussion + Context Panel」双区域模型，不设全局持久 Chat rail。
-- Goal-chat 区域外的认证、令牌、审计、轮询等沿用被接受的 V0.4 领域语义、provider-owned HTTP 契约及 `ai-pm-frontend` 开工时源码审计确定的现有机制，不在本文重定义。历史 React 线的 OD-01…OD-04（DEV-TASK-165/169 Owner Decision Record）仅属历史背景，不作为 Vue 3 实现依赖或能力证据。
+- Goal-chat 区域外的认证、令牌、审计等沿用被接受的 V0.4 领域语义、provider-owned HTTP 契约及 `ai-pm-frontend` 开工时源码审计确定的现有机制，不在本文重定义；客户端是否及如何轮询属于前端工程实现与 §5.3 候选方案范畴，不由 V0.4 或 HTTP 契约规定。历史 React 线的 OD-01…OD-04（DEV-TASK-165/169 Owner Decision Record）仅属历史背景，不作为 Vue 3 实现依赖、能力证据或权威依据。
 
 ## 3. Goal-chat 初始状态
 
@@ -90,7 +90,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - 自有消息作者区分为 User / Team（AI 统一团队回复，可带参与角色元数据）/ System；每条团队回复对应一次 Execution（唯一最终回复）。
 - **分页**：首屏请求无 `cursor`；「加载更多」/触顶加载使用服务端返回的 `next_cursor` 原样回传（不透明串，前端不得解析、拼接或构造）。`next_cursor=null` 即到底，不再请求。不得整流拉取后前端过滤；不得在前端按 `sequence` 排序或去重（顺序与身份由服务端 `entries` 权威给出；条目身份用 `entry_kind + sequence`）。
 - **kind 过滤**（如「全部 / 仅消息 / 仅引用」）：切换过滤 = 以新过滤参数从首屏（无游标）重新加载；同一过滤下加载更多沿用该过滤对应的 `next_cursor`。过滤只缩小同一有序流，不改变已返回条目的顺序；服务端对「游标与过滤不匹配」返回 400 `invalid_cursor`，前端应提示并回到首屏重新加载，不得静默重试旧游标。
-- **刷新**：手动刷新/状态轮询完成刷新/切回当前 Discussion 时，重置游标并从首屏重新加载（或等价地以服务端最新页替换已加载集合）；刷新后若在途 Execution 完成，新的 team_reply 依其统一 `sequence` 出现在末尾。
+- **刷新**：手动刷新/状态轮询完成刷新（若实现采用 §5.3 候选条件轮询）/切回当前 Discussion 时，重置游标并从首屏重新加载（或等价地以服务端最新页替换已加载集合）；刷新后若在途 Execution 完成，新的 team_reply 依其统一 `sequence` 出现在末尾。
 - **并发新增**：分页期间其他成员/异步回复新增的条目只会取得比现有条目更大的 `sequence`，因此只出现在当前已加载前缀之后的页或下次刷新；已加载页不重排、不重复。前端不做乐观插入的自造序号；提交成功后的用户消息以服务端响应中的 `sequence`/条目为准。同一游标重复请求（如网络重试）返回相同页，前端幂等合并即可（按 `entry_kind + sequence` 去重）。
 - 错误态：`invalid_cursor` 清理本地游标并重新首屏加载；其他读失败按统一错误呈现，保留已加载内容不丢。
 
@@ -102,12 +102,27 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - 引用不可复制正文归属、不转移所有权。
 - **引用的生命周期**：Owner 已决定 Alpha 不提供显式引用移除；引用创建后持续存在。UI 不提供任何移除入口、不渲染可移除暗示。未来若需新增移除能力，必须作为新的产品决策提交 Owner。
 
-### 5.3 Execution 状态呈现（REST-first 条件轮询；以被接受 HTTP 契约/V0.4 为准）
+### 5.3 Execution 状态呈现（V2.1 候选交互方案；权威分层见本节）
 
-- 无流式/进度/工具活动展示；同一 Discussion 存在 queued/running Execution 期间禁用发送，明确显示「处理中」。
-- 采用既有消息读端点条件轮询（初始 2500ms、页面隐藏暂停、失败退避）；服务端消息集中出现 team_reply 即完成事实。
-- 刷新/重连后若末条为用户消息且无对应回复，显示中性「状态未知 / 等待回复」；不推断成功/失败；执行失败在消息面不可见时不得伪造失败结论。
-- 异步回复写回源 Discussion：用户切走后，回复不出现在当前浏览的其他 Discussion；回到源 Discussion 可见（V0.4 §9.2）。
+> **权威分层（F-3 澄清）**：本节区分四个层次——① HCI-01 V0.4 已接受的领域语义；② Owner 接受并登记的 provider-owned HTTP API 契约（服务端行为）；③ V2.1 提出的客户端交互候选方案；④ 实现任务开工时须重新核验的前端工程约束。REST-first 条件轮询及其参数仅属于第 ③ 层候选建议，不是 V0.4 已接受的产品语义，也不是 HTTP 契约已批准/强制的客户端调度策略；旧 React 线 OD-01…OD-04 的历史决定不作为 Vue 3 的权威依据。
+
+#### 5.3.1 已接受的语义与契约（本节不得改写）
+
+- **V0.4 已接受领域语义**：Execution 绑定触发它的源 Discussion 与源 Message，最终回复归属源 Discussion；Execution 完成时即使用户已切换到其他 Discussion，回复也只写回源 Discussion（V0.4 §6.1、§9.2、I-08、AC-06）。同一 Subject 存在 queued/running Execution 时阻止废除且不自动取消（V0.4 §7.4、I-11、AC-12）。既有 Execution 的 fencing、lease、claim generation、唯一最终回复、重试、取消、预算与审计不变量不因本规范被重新定义（V0.4 §6.1）。**V0.4 未规定客户端轮询间隔、页面可见性调度或失败退避参数。**
+- **Owner 接受并登记的 HTTP API 契约**：服务端行为以 §1/§14.1 所述被 Owner 接受并登记的 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 版本为准（该候选当前整体仍为 `DRAFT`；既有 Owner 接受 baseline blob `fae469d8…`，修订轮 6 新 blob `ba3af590…` 待核对）。沿用既有 Goal-chat REST 面的时间线/消息读取与 Execution 读取/取消端点语义（如 §3.1 `GET .../discussions/{did}/timeline`、消息追加 `POST .../discussions/{did}/messages`）；同一 Discussion 存在 queued/running Execution 时消息追加返回 409 `discussion_execution_conflict`（U-2 串行简化）。**HTTP 契约只约束服务端行为，不定义也不自动批准客户端轮询调度策略或参数。**
+- **完成事实**：以服务端时间线/消息读取结果中出现对应 `team_reply`（唯一最终回复）作为 Execution 完成事实；不在客户端伪造成功/失败结论。
+
+#### 5.3.2 V2.1 提出的客户端交互候选方案（候选建议；未经单独接受不构成强制契约或实现授权）
+
+- **REST-first 条件轮询（V2.1 候选交互方案）**：建议使用既有 Discussion 消息/时间线读端点进行条件轮询来观察在途 Execution 的完成事实。保留该方案作为 V2.1 候选，但不将其表述为 V0.4 或 HTTP 契约的强制要求；也不以旧 React 线 OD-01 的历史决定作为其权威依据。
+- **候选参数（仅建议值，非强制契约）**：初始间隔 `2500ms`、页面隐藏时暂停轮询、失败时退避（含退避策略与恢复时机）。以上参数均为 **V2.1 候选建议**，未经 Owner/项目控制会话单独接受不得视为强制契约或已批准协议；实现任务可在保持候选交互目标（及时获知完成事实、避免无谓请求）的前提下，基于开工核验的前端工程实际能力调整参数并记录理由。
+- **候选 UI 行为（建议）**：本候选不引入流式/进度/工具活动展示（属于 V2.1 候选范围建议，不是 V0.4 已接受语义）；同一 Discussion 存在 queued/running Execution 时禁用发送并明确显示「处理中」（与既有 HTTP 409 `discussion_execution_conflict` 契约一致）；刷新/重连后若末条为用户消息且无对应回复，显示中性「状态未知 / 等待回复」，不推断成功/失败、不伪造失败结论。
+- **异步回复（沿用 V0.4 已接受语义）**：回复写回源 Discussion；用户切走后，回复不出现在当前浏览的其他 Discussion，回到源 Discussion 可见（V0.4 §9.2）。
+
+#### 5.3.3 实现任务开工时需重新核验的前端工程约束（未验证；不虚构能力）
+
+- Vue 3 实现任务开工时须对 `Idevance/ai-pm-frontend` 当前 main 重新做源码审计并固定基线：现有 HTTP client 与 contracts/DTO、路由与组件生命周期、Pinia 状态归属、页面可见性（Page Visibility）处理、认证令牌刷新与轮询/重试的交互、既有轮询/退避/取消或 composable 能力、以及 Vitest 测试基础设施。
+- 若 §5.3.2 候选参数/机制与现有 Vue 3 工程实际能力存在差异，须记录为**开工时核验项**，由实现任务提出适配方案或另行提交对候选参数的评审；不得在开工前把候选描述为已验证的实现能力，也不构成实现授权。
 
 ## 6. Subject 创建与派生（分支）
 
@@ -187,13 +202,14 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 
 ## 14. 依赖与边界声明
 
-1. **后端依赖**：本规范全部数据与行为以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md)（被 Owner 接受并登记的版本；该候选当前仍为 `DRAFT`，不得当作已接受契约）为准；后端未提供的能力按依赖/未实现标注，不伪造（V1.0 §13 原则保留）。
+1. **后端与契约依赖**：本规范的领域语义以 HCI-01 V0.4 accepted candidate 为权威；全部服务端数据与 API 线路行为以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md)（被 Owner 接受并登记的版本；该候选当前仍为 `DRAFT`，不得当作已接受契约）为准；后端未提供的能力按依赖/未实现标注，不伪造（V1.0 §13 原则保留）。**HTTP 契约只约束服务端行为，不定义也不自动批准客户端轮询调度策略；§5.3 的 REST-first 条件轮询与参数为 V2.1 候选建议，不是已接受契约。**
 2. **DEV-TASK-165 / DEV-TASK-167**：此前面向 React 的架构与 app-shell 工作已按 DEV-决策-031 暂停，保留为历史证据，不作为 HCI-01 Vue 3 实现的前置依赖。未来实现任务须对 `Idevance/ai-pm-frontend` 当前 main 做独立架构与源码审计，确认状态归属、API client、路由、Human Gate、消息生命周期、幂等/重连与测试护栏。
 3. **Vue 3 基线**：`ai-pm-frontend` README 与 package manifest 已确认 Vue 3 主栈；此处不把单次读取当作未来实现基线，开工时必须重新固定精确 commit、锁文件、脚本、CI 状态和可复用组件。
 4. **Figma**（Frame 落地 Owner 裁定暂缓，规格直供）：V1.0 规格中的 fork 可见性/Root Subject Frame（如「15 - Context switch · Fork visibility boundary」）与 V0.4 冲突，需按本文重新对齐后再另行授权落地；本候选不修改 Figma 文件。
 5. **桌面端**：[桌面端交互讨论收敛补充 V0.1] 的布局/可调整/收起能力保留；其 Discussion 导航与 Goal 级讨论表述按本文 §4 对齐。
 6. **国际化**：Vue 3 实现沿用 `ai-pm-frontend` 现有 i18n 机制与 zh/en 资源组织；具体命名空间与文案校验按该仓库开工时基线执行。
 7. **TB-015**：§4.2 URL 方案满足详情可独立寻址；Subject 详情抽屉属轻量预览+操作入口复合体，其 Outputs/Domain Context 明细如需独立深链，由实现 Task 按 TB-015 判定法逐项复核。
+8. **客户端轮询候选状态（F-3 澄清）**：§5.3.2 的 REST-first 条件轮询、初始 2500ms、页面隐藏暂停、失败退避等均为 V2.1 候选建议，未经单独接受不得视为强制契约或实现授权；与 Vue 3 工程实际能力的差异列为开工时核验项（§5.3.3），不虚构已验证能力，不改写 V0.4 领域语义或 HTTP 契约。
 
 ## 15. UI 验收标准（AC-UI-2xx 系列；与 V0.4 AC 的映射见追溯矩阵）
 
@@ -216,7 +232,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 | AC-UI-215 | 命名确认 | AI 建议不预填/不自动提交；用户输入即生效；AI 无改名通道 |
 | AC-UI-216 | Output 四动作分离 | 保留/引用/采纳/交接互不自动触发；草稿不持久化 |
 | AC-UI-217 | 权威边界 | 工作认知与正式领域对象区分；刷新不改权威对象；缺能力如实标注 |
-| AC-UI-218 | Execution 等待语义 | 同 Discussion 在途期间禁用发送；轮询完成事实；刷新后中性未知 |
+| AC-UI-218 | Execution 等待语义（V2.1 候选方案核验） | 按 §5.3 候选交互方案：同 Discussion 在途期间禁用发送；以既有读端点条件轮询确认 `team_reply` 完成事实；刷新后中性未知；初始 2500ms/页面隐藏暂停/失败退避等参数为候选建议、非已接受契约 |
 | AC-UI-219 | 终态保护 | Completed/Cancelled 后拒绝新写入；继续探索新建 Goal-chat |
 | AC-UI-220 | OwnerScope 拒绝 | 无权/跨 tenant 拒绝且不泄露存在性 |
 | AC-UI-221 | 时间线分页/过滤/刷新稳定（B3 修订轮 3） | 「加载更多」原样使用 `next_cursor`（游标绑定 GoalChat/Discussion/生效 kind，客户端不解析构造）；切换 kind 过滤从首屏重载且游标不跨过滤/跨 Discussion 复用（`invalid_cursor` 时回退首屏）；分页期间并发新增只出现在后续页或刷新后，已加载页不重排不重复；同一游标重复请求幂等合并（按 `entry_kind+sequence`）；前端不做本地排序或自造序号，排序与身份完全以服务端 `sequence ASC` 为准 |
@@ -228,4 +244,5 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - **U-5 已决（DEV-032 D32-1）：旧 Alpha 数据映射保留（Option A），不存在「清空重建」候选。** UI 仅将迁移后 `legacy_inactive` 作为历史只读内容呈现；不得提供写入、指针选择或废除入口，不呈现为 abolished、不伪造 `abolished_at`。所有旧 `inactive` 行在迁移前由 Owner 逐行授权分诊；UI/AI 不代替分诊。迁移前盘点、可恢复备份及恢复验证证据属迁移前置，不在本 UI 规范中执行。
 - **U-6 已决（DEV-032 D32-2）：Alpha 不提供引用移除、撤销或删除能力。** 引用创建后持续保留；不改变来源对象或消息所有权；不得提供移除/撤销/删除控件、API、删除状态或等价隐式清理、可移除暗示；将来如需改变语义，须由 Owner 另行提出并接受新的产品决策。
 - **前端方向已决（DEV-032 D32-3）：Vue 3 为唯一规划方向。** 本规范目标实现仓库为 `Idevance/ai-pm-frontend`；旧 React 前端方向（`Idevance/frontend`、PR #7、DEV-TASK-165/167 依赖、OD-01…OD-04）已被 DEV-031/032 supersede，仅作历史背景，不依赖 React app shell，不形成双端策略。
-- **语义与状态边界**：HCI-01 V0.4 保持领域语义权威；本文为 PR #70 分支 `DRAFT` 候选，**未进入 main、未获 Owner 接受**；本版仅更新 UI 设计候选，不授权任何实现、迁移、数据分诊、合并、发布或部署。
+- **轮询权威分层（F-3 澄清）**：V0.4 保持领域语义权威但未规定客户端轮询参数；HTTP 契约候选仍为 `DRAFT` 且不自动批准客户端调度策略；§5.3 的 REST-first 条件轮询与初始 2500ms、页面隐藏暂停、失败退避仅为 V2.1 候选建议，未经单独接受不构成强制契约或实现授权；OD-01 等旧 React 线历史决定不作为 Vue 3 权威依据。
+- **语义与状态边界**：HCI-01 V0.4 保持领域语义权威；本文为 PR #70 分支 `DRAFT` 候选，**未进入 main、未获 Owner 接受**；本版仅更新 UI 设计候选（含 F-3 轮询权威澄清），不授权任何实现、迁移、数据分诊、合并、发布或部署。
