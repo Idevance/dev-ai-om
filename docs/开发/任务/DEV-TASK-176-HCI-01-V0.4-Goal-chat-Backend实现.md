@@ -120,9 +120,9 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 
 - Governance: [dev-ai-om Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
 - Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
-- Branch: Not yet created — create only after exact base revalidation.
-- PR: None.
-- Exact implementation HEAD: None.
+- Branch: [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend), created from verified `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`.
+- PR: None (not yet opened; implementation not started).
+- Exact implementation HEAD: `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no implementation commits).
 - Result archive: [result/DEV-TASK-176/README.md](../../../result/DEV-TASK-176/README.md)
 
 ## 9. Status log
@@ -130,3 +130,4 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 | Date | Actor | From → To | Reason / evidence |
 |---|---|---|---|
 | 2026-12-27 | Owner / Project Control | Proposed → In Progress; Not Authorized → Authorized | Owner “go” explicitly accepted DEV-TASK-174 Backend design baseline and authorized this bounded Backend implementation; Issue #72 created. No merge/deploy/production authority. |
+| 2026-12-27 | Project Control | Preflight completed; implementation branch created | `Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`; migrations verified through 0083 (0084/0085 absent); branch `feat/dev-task-176-hci01-v04-backend` at exact base; PR #82 read-only and untouched; [preflight report](../../../result/DEV-TASK-176/PREFLIGHT-2026-12-27.md), [executor handoff](../../../result/DEV-TASK-176/DISPATCH-PROMPT.md). No PostgreSQL connection or tests run. |
