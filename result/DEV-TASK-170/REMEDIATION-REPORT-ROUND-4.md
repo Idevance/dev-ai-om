@@ -1,6 +1,8 @@
 # DEV-TASK-170 — Remediation Round 4 Report
 
-**Status:** READY_FOR_INDEPENDENT_REVIEW
+> **[WITHDRAWN 2026-12-27 — HISTORICAL RECORD]** The `READY_FOR_INDEPENDENT_REVIEW` declaration below is **withdrawn** and MUST NOT be reused. The Round 4 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f` described here was withdrawn as a review target: its frozen snapshot still contained the placeholder snapshot values `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF` / `ROUND4_PARENT_SHA_PENDING_HANDOFF` in this report and in the companion manifest, and a final status of `ROUND4_CANDIDATE_PENDING_FINAL_SNAPSHOT_VALIDATION`; the "final" validation evidence existed only in later handoff-child commits, not inside the candidate snapshot itself. This file is retained below exactly as published at branch tip `f45545c573748e7c58336330254d4ff92c7e40d8` as historical evidence; it is superseded by [REMEDIATION-REPORT-ROUND-4-V2.md](REMEDIATION-REPORT-ROUND-4-V2.md). The content below is the tip revision (post-candidate handoff-child revision) of this report; the frozen-candidate revision is inspectable at commit `a6f63c56648c867dfab0094a0d792157c32f6d9f`.
+
+**Status (withdrawn):** READY_FOR_INDEPENDENT_REVIEW — superseded by the Round 4 V2 re-candidate procedure
 **Base candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559` (historical immutable V0.5 candidate)
 **Branch:** `docs/dev-task-170-auth-session-remediation`
 **Round 4 candidate target:** `a6f63c56648c867dfab0094a0d792157c32f6d9f`

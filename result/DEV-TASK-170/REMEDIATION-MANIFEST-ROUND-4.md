@@ -1,6 +1,8 @@
 # DEV-TASK-170 — Round 4 Candidate Manifest
 
-**Snapshot:** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This manifest describes the **withdrawn** Round 4 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f`. At that candidate's frozen snapshot this manifest still carried the placeholder value `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF` in its Snapshot field (inspectable at commit `a6f63c56648c867dfab0094a0d792157c32f6d9f`); the Snapshot value below was filled in only by a later handoff-child commit outside the frozen snapshot. This manifest is retained as historical evidence and is superseded by [REMEDIATION-MANIFEST-ROUND-4-V2.md](REMEDIATION-MANIFEST-ROUND-4-V2.md).
+
+**Snapshot (withdrawn candidate):** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
 **Parent:** `d18d7f916359153f7a5481c3771ea9573d6e9f0a`
 **Base V0.5 candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Manifest scope:** all changed documentation paths in the Round 4 candidate diff against the historical V0.5 base, excluding this manifest file itself (a manifest cannot contain its own Blob SHA without a self-reference). Every value below was fetched from the exact pre-manifest tree; this manifest update is the final candidate commit and does not change the listed files.

@@ -1,11 +1,11 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
-**Version:** V1.2 (Round 3 alignment)
-**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.5 pending; Owner decisions OD-AUTH-01…05 pending.
+**Version:** V1.2 (Round 3 alignment; Round 4 V2 re-candidate status updates only)
+**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of the Round 4 V2 candidate pending; Owner decisions OD-AUTH-01…05 pending.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
 **Date:** 2026-12-27
-**Companions:** [Design V0.5](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) · [Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.5](REMEDIATION-MAPPING-V0.5.md) · [Review Brief V3.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
+**Companions:** [Design V0.5](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) · [Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.6](REMEDIATION-MAPPING-V0.6.md) · [Review Brief V3.1](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
 
 ---
 
@@ -268,7 +268,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 ## 7. Prohibition checklist (unchanged)
 
-No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **READY_FOR_INDEPENDENT_REVIEW**; design not accepted; implementation not authorized.
+No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **Frozen Round 4 V2 candidate** (final review-readiness declaration, if post-freeze checks pass, is recorded in the separate post-freeze attestation commit and the Issue #60 handoff); design not accepted; implementation not authorized.
 
 ### WP-06 — R2 regression additions (required)
 

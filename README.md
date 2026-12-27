@@ -69,16 +69,17 @@
 5. 正式架构决策、权限或安全边界变更、破坏性或不可逆操作、发布及最终验收，仍必须经过人工批准。
 
 
-## DEV-TASK-170 — Authentication design handoff (Round 4 remediation)
+## DEV-TASK-170 — Authentication design handoff (Round 4 V2 re-candidate)
 
-- Current candidate: [Authentication & Session Security Design V0.5](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) — Round 4 sole immutable review target `a6f63c56648c867dfab0094a0d792157c32f6d9f`
-- Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md), [Independent Review Brief V3.0](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
-- Status: **READY_FOR_INDEPENDENT_REVIEW**. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
+- Current candidate: [Authentication & Session Security Design V0.5](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) — frozen **Round 4 V2 candidate** on branch `docs/dev-task-170-auth-session-r4-recandidate` (parent `f45545c573748e7c58336330254d4ff92c7e40d8`); the exact candidate commit SHA is recorded in the `result/DEV-TASK-170/POST-FREEZE-VALIDATION-ATTESTATION-ROUND-4-V2.md` and the Issue #60 handoff, never inside the frozen snapshot.
+- Candidate evidence: [Round 4 V2 manifest](result/DEV-TASK-170/REMEDIATION-MANIFEST-ROUND-4-V2.md) (per-file Blob SHA-1 + SHA-256, no placeholders) · [Round 4 V2 report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4-V2.md) · [R4-02 terminology matrix](result/DEV-TASK-170/R4-02-TERMINOLOGY-VERIFICATION-MATRIX.md) · [R4-03 version-history verification](result/DEV-TASK-170/R4-03-VERSION-HISTORY-VERIFICATION.md) · [link/consistency report](result/DEV-TASK-170/CROSS-DOCUMENT-LINK-AND-CONSISTENCY-REPORT.md).
+- Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping V0.6](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.6.md), [Independent Review Brief V3.1](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
+- Status: **frozen candidate awaiting post-freeze attestation** (final review-readiness declaration only in the attestation commit + Issue #60). B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED. This is a pending-independent-review handoff, not design acceptance.
+- Withdrawn Round 4 V1 candidate `a6f63c56648c867dfab0094a0d792157c32f6d9f` is NOT a review target (frozen snapshot contained placeholder snapshot values; READY declaration withdrawn). Its [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md) and [manifest](result/DEV-TASK-170/REMEDIATION-MANIFEST-ROUND-4.md) are retained with withdrawn/superseded banners.
 - R3-03: HTTP 204 confirms only that the Logout handler returned; the refresh-row revocation operation completed, but a concurrent Refresh may create a successor. Global refresh credential state and Access JWT invalidation remain unconfirmed; other devices' Access JWTs may remain valid until natural expiry.
 - R4 B-03 boundary: local development/testing, controlled internal evaluation and Production Pilot are distinct. G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of tab mode; client coordination does not replace server-side fencing. G-01/G-02/G-03 remain OPEN and block persistent/multi-tab modes.
 
-- Round 3 report (historical): [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md).
-- Round 3 provenance correction: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md). Round 4 report: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md). Round 4 manifest: [manifest](result/DEV-TASK-170/REMEDIATION-MANIFEST-ROUND-4.md).
+- Round 3 report (historical): [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md). Round 3 provenance correction: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md). Historical V0.5 content candidate: `387637bd7a3523fc6aabfd1d707fa16d53efc559` (predecessor `45f0ff509c692da945561233a5968e575fc99393` is NOT the V0.5 candidate).
 
 
 ### DEV-TASK-170 B-03 environment boundary
