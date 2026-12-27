@@ -44,7 +44,7 @@ Evidence classes (`SOURCE` / `TEST` / `CONFIG` / `ARTIFACT` / `RUNTIME` / `UNKNO
 
 ## Current gate
 
-**ROUND4_REMEDIATION_IN_PROGRESS.** Design acceptance is pending. **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
+**READY_FOR_INDEPENDENT_REVIEW.** Design acceptance is pending. **Connected Authentication remains BLOCKED** by gates B-01…B-08 (all OPEN):
 
 - **B-01** HttpOnly refresh cookie + CSRF/Origin/CORS backend capability or Owner `OD-AUTH-01` interim storage decision
 - **B-02** TLS + security headers + exposure hardening
