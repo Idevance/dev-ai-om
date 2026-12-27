@@ -27,7 +27,7 @@
 | Candidate commit | `236a6153203aab8647ac760277f4fdefaad18d23` |
 | Candidate blob SHA | `fb33b4fd729957eafc29bbabbfd96ce918e5dca6` |
 | Candidate size | 794 lines |
-| Candidate status | DELIVERED — awaiting non-author independent review; not yet Owner-accepted |
+| Candidate status | **OWNER ACCEPTED WITH CONDITIONS**; exact candidate remains immutable |
 
 ## Artifacts
 
