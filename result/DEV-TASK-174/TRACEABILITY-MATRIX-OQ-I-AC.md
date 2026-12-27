@@ -7,7 +7,7 @@
 - 设计元素代号：
   - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列（B2 修正状态/形状 CHECK + client_request_id）；PM-4 message 恰属一个 Discussion + timeline_entry 锚定（B3）；PM-5 context_reference（统一序列 `sequence`、1:1 绑定登记表，B3）；PM-6 execution 源绑定（归一化源 Discussion）；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 其他写路径事务（含统一时间线取号配方，B3）；**PM-13 1:1 恰好一个互指 FK（R1，B1 修正 FK 列）**；**PM-14 全局锁序与并发交错矩阵（R3）**；**PM-15 discussion_timeline_entry 统一登记表（B3）**）
   - **API-x** = [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 路由族（API-1 Discussion 读面：**统一时间线 timeline（R5）**+引用投影；API-2 消息追加；API-3 显式引用创建；API-4 Subject 创建/派生（client_request_id 幂等，R7-5）；API-5 当前方向/最终结论指针；API-6 废除；API-7 正式命名（服务端确认事实，R7-2）；API-8 Execution 族（既有兼容）；API-9 Output 族；API-10 Goal 族；API-11 错误信封与幂等）
-  - **UI-§x** = [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) 章节（§5 为统一时间线呈现，R5）
+  - **UI-§x** = [UI-INTERACTION-SPEC-V2.1-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) 章节（§5 为统一时间线呈现，R5）
   - **RC-§x** = [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) 节（§B §4/§5/§7 为 R5 统一序列语义）
   - 后续测试代号：**BT-xx**（ai-pm 集成/领域测试，Backend Task 交付）、**CT-xx**（API 契约测试）、**FT-xx**（frontend vitest 交互测试）；具体测试标识符由实现 Task 定义，本矩阵锁定「必须覆盖的断言」。
 
@@ -18,7 +18,7 @@
 | OQ-01 | 一等 Discussion；GoalChat↔GoalDiscussion 1:1；Subject↔SubjectDiscussion 1:1；Message 恰属一个 Discussion；不复用 Root Subject | PM-1/PM-2 + **PM-13（双向互指 FK「恰好一个」，R1）**；PM-4（XOR CHECK） | API-1/2 | UI-§2/§4 | RC-§A/§B | BT：建 GoalChat 必产生唯一 GoalDiscussion、建 Subject 必产生唯一 SubjectDiscussion、双 Discussion 写入互斥（BT-GC-02/03、BT-SJ-03，R1）；CT：路由存在性与 404 口径；FT：初始态无 Root 概念（AC-UI-201） |
 | OQ-02 | 新 Subject 零继承；显式引用保留所有权；区分自有/引用 | PM-5（引用表，无正文复制，统一序列占号 R5）；PM-4 | API-3；API-4（创建无引用副作用） | UI-§5.2/§6 | RC-§B§4/RC-§F3 | BT：新 SubjectDiscussion 消息数为 0、无自动引用行；引用后源消息 discussion 归属不变；引用实时读取全量正文（无快照列）；CT：引用创建/校验/错误码 + timeline 双类条目同序列（R5）；FT：来源标识与状态徽标呈现（AC-UI-206 修订版/203） |
 | OQ-03 | Name 用户控制；AI 建议须确认；直接输入即确认 | PM-3（name 列 + 确认来源字段） | API-7（用户确认事实；AI/Worker 拒绝） | UI-§9 | RC-§F/RC-§A | BT：AI 身份提交改名 403、无确认事实 4xx；FT：建议不预填不自动提交（AC-UI-215） |
-| OQ-04 | Vue 放弃；React 唯一方向 | N/A（无后端影响） | N/A | UI-§1/§14 | RC-§F | N/A 设计断言；实现 Task 落位 frontend 仓库（见任务拆分） |
+| OQ-04 | Vue 3 为主且为唯一规划方向；旧 React 唯一方向裁决已 supersede | N/A（无后端影响） | N/A | UI V2.1 §1/§14 | 前端方向补遗 V0.1 | N/A 设计断言；后续实现 Task 落位 `Idevance/ai-pm-frontend`（Vue 3） |
 | OQ-05 | GoalDiscussion 不设 member_team；无层级团队权限继承 | PM-1（无 member 列）；与 GoalChat 级 collaboration_mode（DEV-TASK-168）明确分层 | API-1（GoalDiscussion 读面无 member 字段） | UI-§2.2 | RC-§A | BT：goal_discussion schema 无 member 列；member_team 行为仍为 GoalChat 级（回归既有测试）；CT：GoalDiscussion DTO 无 member_team 字段 |
 | OQ-06 | 分支选择/恢复独立于生命周期；未选分支保留可恢复；无新生命周期状态 | PM-3（指针列，非状态列）；PM-2 | API-5；API-1（恢复=读原 Discussion，无状态端点） | UI-§6/§7 | RC-§B/§C | BT：选择/恢复前后 subject/discussion 状态不变、消息归属不变；FT：未选分支可见可恢复（AC-UI-210/211） |
 | OQ-07 | 最终结论用户明确选择并持久化；可空可改选；abolished 不可为目标；最多一个；与当前方向独立 | PM-3（final_conclusion 列 + active 目标触发器 PM-10） | API-5 | UI-§7.1/7.2 | RC-§A | BT：非 active 目标写入被拒；改选不废除旧分支；CT：400/409/422 错误码；FT：独立控件互不影响（AC-UI-208） |
@@ -89,7 +89,7 @@
 | AC-23 | 命名确认 | 建议不生效；确认生效；直接输入生效；AI 无改名 | BT-NAME-01；FT-UI-215 |
 | AC-24 | 无 member_team | Goal 层无该维度；解析来自 Subject/执行对象 | BT-DB-02；CT DTO 断言 |
 | AC-25 | Output 所有权全场景 | Setup：P 下 S/T 两 active 子分支、S 有 Output、无在途；清空→恢复→切方向至 T→设 S 为结论→废除 S；每步 owner/provenance 不变；废除后结论指针（指向 S）清除、方向指针（指向 T）保持；无自动改选 | BT-OUT-01（全序列长用例） |
-| AC-26 | React 唯一方向声明 | 文档层断言；不触发仓库删除 | N/A（治理检查项；无测试） |
+| AC-26 | Vue 3 主方向声明 | 文档层断言；不触发仓库删除 | N/A（治理检查项；无测试） |
 | AC-27 | 双指针独立 | 互不干扰；均可空 | BT-PTR-06 |
 | AC-28 | 多层指针隔离 | P→B→C 各层独立 | BT-PTR-07 |
 | AC-29 | 恢复保留内部指针 | B 内部指针不变；P 指针不变 | BT-RST-02 |
@@ -125,7 +125,7 @@
 
 ## 7. 修订轮 2 测试断言登记（B1/B2/B3；全部为「已定义、尚未执行」——需实现任务阶段在真实 PostgreSQL 落地）
 
-> 本任务未连接任何数据库、未执行迁移；以下仅设计断言。执行责任：Backend 实现 Task（迁移/仓储/并发）与 React 实现 Task（UI 语义）；BT 类由实现 Task 在真实 PostgreSQL 上执行并回填结果。
+> 本任务未连接任何数据库、未执行迁移；以下仅设计断言。执行责任：Backend 实现 Task（迁移/仓储/并发）与 Vue 3 实现 Task（UI 语义）；BT 类由实现 Task 在真实 PostgreSQL 上执行并回填结果。
 
 ### 7.1 B1/B2 迁移与分诊（BT-MIG，fixtures 在 0076–0083 旧 schema 上按顺序实际执行 0084→分诊→0085 文件）
 
@@ -164,10 +164,10 @@
 | ID | 断言 |
 |---|---|
 | CT-TL-01 | `GET .../timeline` 响应 `entries` 按 `sequence` 严格升序、`next_cursor` 为 base64url 不透明串；`kind`/`cursor` 交互与 §3.1 编码解码一致；ReferenceView 字段为 `sequence`（无 `target_sequence`）；来源消息实时读取（不复制列）。 |
-| FT-TL-01（AC-UI-221） | 加载更多原样使用 `next_cursor`；同游标重复请求幂等合并（按 `entry_kind+sequence`）；kind 过滤切换从头加载、不跨过滤复用游标；`invalid_cursor` 回退首屏；并发新增仅在后续页/刷新后出现；不本地排序/自造序号（React 实现 Task 阶段执行）。 |
-| FT-LI-01（AC-UI-222） | `legacy_inactive` Subject/Discussion 只读浏览、无写入/指针/废除入口、不显示 abolished 语义；历史引用实时渲染带「历史保留（legacy_inactive）」标识（React 实现 Task 阶段执行）。 |
+| FT-TL-01（AC-UI-221） | 加载更多原样使用 `next_cursor`；同游标重复请求幂等合并（按 `entry_kind+sequence`）；kind 过滤切换从头加载、不跨过滤复用游标；`invalid_cursor` 回退首屏；并发新增仅在后续页/刷新后出现；不本地排序/自造序号（Vue 3 实现 Task 阶段执行）。 |
+| FT-LI-01（AC-UI-222） | `legacy_inactive` Subject/Discussion 只读浏览、无写入/指针/废除入口、不显示 abolished 语义；历史引用实时渲染带「历史保留（legacy_inactive）」标识（Vue 3 实现 Task 阶段执行）。 |
 
-**执行分级**：上述 BT-MIG / BT-TL / CT-TL / FT 全部为**已定义但尚未执行**；BT 类归实现任务阶段（真实 PostgreSQL + 并发连接）；FT 类归 React 实现任务阶段。本轮仅完成静态设计与 SQL 顺序审查（见 [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)），不得表述为测试已通过。
+**执行分级**：上述 BT-MIG / BT-TL / CT-TL / FT 全部为**已定义但尚未执行**；BT 类归实现任务阶段（真实 PostgreSQL + 并发连接）；FT 类归 Vue 3 实现任务阶段。本轮仅完成静态设计与 SQL 顺序审查（见 [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)），不得表述为测试已通过。
 
 ### 7.4 修订轮 3 B2 授权可信性与分诊快照测试（BT-AUTH / BT-SNAP；全部「已定义、尚未执行」）
 
@@ -215,7 +215,7 @@
 | 15 | kind 过滤后继续分页 | BT-TL-06 | DB-约束；服务端集成 | 过滤游标 `{v,g,d,s,k}` 携带真实 `sequence` 与 `k`；请求 `kind` 与 `k` 不一致→400 `invalid_cursor`；过滤续页无跳号漏项 |
 | 16 | 重复请求同一游标 | BT-TL-07 | 服务端集成 | 无并发变化时字节等价；非法/跨 Discussion/跨 GoalChat/错 kind 游标→400 `invalid_cursor`；`limit` 越界→400 `invalid_limit` |
 
-**执行分级（修订轮 3）**：BT-AUTH-01…08、BT-SNAP-01…08、BT-TL-01…21、BT-MIG-01…11、CT-TL-01、FT-TL-01、FT-LI-01 全部为**已定义但尚未执行**。本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT 类由 Backend 实现任务在真实 PostgreSQL + 并发连接下执行，FT 类由 React 实现任务执行。
+**执行分级（修订轮 3）**：BT-AUTH-01…08、BT-SNAP-01…08、BT-TL-01…21、BT-MIG-01…11、CT-TL-01、FT-TL-01、FT-LI-01 全部为**已定义但尚未执行**。本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT 类由 Backend 实现任务在真实 PostgreSQL + 并发连接下执行，FT 类由 Vue 3 实现任务执行。
 
 ### 7.6 修订轮 4 B2-1 / B2-2 / B3-1 测试登记（全部「已定义、尚未执行」）
 
@@ -300,3 +300,11 @@
 | BT-CAP-10 | 普通非授权角色自行设置旧 GUC 后直接 INSERT 仍失败；`aipm_app` 无法 `SET ROLE aipm_timeline_fn` | DB-权限；DB-约束 | 普通角色会话 `SET LOCAL goal_chat.timeline_allocated='1'` 后直接 INSERT entry 被表权限拒绝；`aipm_app` 与分诊角色执行 `SET ROLE aipm_timeline_fn` 被拒（`permission denied to set role`）；`pg_auth_members` 无授权给 app/分诊角色的成员行；若以管理员边界表属主会话设 GUC 直插，仍被触发器 `timeline_entry_direct_insert_forbidden` 拒绝（标注管理员信任边界测试） |
 | BT-CAP-11 | 缺少 schema USAGE 时权限断言能够发现问题 | DB-权限；管理员信任边界（构造负向） | 测试管理员在测试库事务内 `REVOKE USAGE ON SCHEMA goal_chat FROM aipm_timeline_fn`（或 `core`）后执行 0085 S12 A11 逻辑 / §4 D-7 查询：A11 抛 `assert_failed[A11-2]: aipm_timeline_fn lacks USAGE on goal_chat/core schema`、D-7 返回 `timeline_fn_missing_schema_usage` 行；ROLLBACK 恢复后断言通过（零违规）；`has_schema_privilege('aipm_timeline_fn','goal_chat','USAGE')` 实际 catalog 结果与断言一致 |
 | BT-CAP-12 | 移除函数执行角色必要权限后测试明确失败；恢复权限后完整调用路径成功 | DB-权限；管理员信任边界（构造负向） | 测试管理员在测试库中 `REVOKE INSERT ON goal_chat.discussion_timeline_entry FROM aipm_timeline_fn`（或 `REVOKE USAGE ON SCHEMA goal_chat` / `REVOKE UPDATE(next_sequence)`）：`aipm_app` 调 append 明确失败（`permission denied`），A11/D-7 断言失败；随后 `GRANT` 恢复并重跑 A11/D-7 零违规，`aipm_app` 调 append 完整成功且 sequence 连续；恢复动作记录为管理员信任边界操作 |
+
+
+## 8. Owner Decision Addendum 对齐（2026-12-27）
+
+- **U-5（已决）**：Alpha 旧数据采用映射保留；迁移前盘点与可恢复备份；旧 `inactive` 行逐行 Owner 授权；正式迁移必须 fail-closed。Backend 断言须覆盖无分诊、部分分诊、快照冲突、授权撤销与批次关闭后的既有决定有效性。所有 BT 仍须在真实 PostgreSQL 中执行，当前仅为设计断言。
+- **U-6（已决）**：Alpha 引用创建后持续存在；不存在移除/撤销 API 或 UI；FT 应验证无移除入口且引用可持续读取。
+- **前端方向（已决）**：Vue 3 为主；后续 FT 由 `Idevance/ai-pm-frontend` 的 Vitest/浏览器测试体系执行，开工时重新核验命令和 CI。此前 React 实现任务标签仅为历史文字，不构成当前实现方向。
+- 权威记录：[OWNER-DECISION-ADDENDUM-2026-12-27.md](OWNER-DECISION-ADDENDUM-2026-12-27.md)。
