@@ -15,7 +15,7 @@
 **ACCEPT — CLOSED**
 
 - A final conclusion must be explicitly selected and persisted by the user. It must never be inferred from recent activity, Execution outcomes, or AI judgment.
-- The user may change the final conclusion to another existing direct child Branch Subject.
+- The user may change the final conclusion to another `active` direct child Branch Subject. An `abolished` Subject remains historical but is not a selectable target.
 - The previous branch remains intact, including its Subject, Discussion, Execution, Output, and history; changing the final conclusion does not abolish or supersede it.
 - An unset final conclusion is valid. The system must not force convergence or let AI select automatically.
 - At most one direct child Branch Subject may be the final conclusion of a given parent Subject at a time.
