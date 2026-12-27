@@ -17,7 +17,7 @@
 | Repository | Role | Default branch / visibility |
 |---|---|---|
 | [ai-pm](https://github.com/Idevance/ai-pm) | AI-PM backend：API、业务逻辑、数据库与服务端运行时 | master / public |
-| [ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) | AI-PM 独立 Web 前端：Vue 应用、页面与前端构建/测试；与后端分仓库、同属 AI-PM。**唯一主线开发前端**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) 主线回归，2026-12-27） | main / private |
+| [ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) | AI-PM 独立 Web 前端：Vue 应用、页面与前端构建/测试；与后端分仓库、同属 AI-PM。**唯一主线开发前端**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)；HCI-01 具体 Owner 决策见 [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)，2026-12-27） | main / private |
 | [frontend](https://github.com/Idevance/frontend) | **项目线已暂停**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）：AI-PM 下一代独立 Web 前端（React + TypeScript）；[项目说明](frontend-react.md)；已交付 App Shell / IAM 认证 / Button（PR #7/#8/#9 MERGED）与 PR #11（OPEN 待处置）；恢复/处置归 Owner 决定 | main / private |
 | [smark-sem](https://github.com/luqizheng/smark-sem) | SEM 服务与协议 | main / public |
 | [smark-window-runner](https://github.com/luqizheng/smark-window-runner) | Windows Runner | main / private |
