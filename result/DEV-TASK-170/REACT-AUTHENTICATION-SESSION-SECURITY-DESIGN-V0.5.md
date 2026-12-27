@@ -28,10 +28,10 @@
 
 The React frontend authenticates against the existing IAM via the same-origin `/gw` api-gateway using the **JSON Refresh contract only** — the sole contract the backend currently supports. Cookie Refresh remains a **future backend capability** and is designed as a separate contract, not assumed.
 
-**Bottom line on what is safe with today's backend (no backend change):**
+**Technical implementation boundary with today's backend (not a production safety approval):**
 
-- Only a **single-tab, memory-only session** is supportable without pretending safety: access token in memory; refresh token in memory; no browser persistence; reload/tab close requires re-login; no cross-tab token sharing; on any refresh failure or ambiguity the user must sign in again. This still depends on B-05/B-06 (React Shell/SDK dependency) and B-02 for deployment hardening, but requires no backend change for the session algorithm itself.
-- **Persistent sessions, cross-tab shared sessions, duplicate-tab recovery, network-loss-safe refresh recovery, and logout/refresh concurrency guarantees are NOT achievable with current backend behavior.** They require backend changes (rotation transaction + idempotency/grace, session family, fencing against logout/password change, refresh-authenticated logout, cookie refresh/CSRF) enumerated in §4.5 G-01…G-09. The frontend must not fabricate these guarantees.
+- The **single-tab, memory-only client algorithm is technically implementable** against the current JSON Refresh contract: access and refresh tokens stay in memory; reload/tab close requires re-login; no cross-tab token sharing; refresh failure/ambiguity requires re-login. This describes client algorithm feasibility only. It does **not** establish that the current backend makes Logout safe against concurrent Refresh, provides reliable expired-access Logout, or supplies typed refresh failures. It is not sufficient authorization for a production Pilot. Local development/testing and tightly controlled non-production internal evaluation have separate restrictions in §10.1; production Pilot requires G-04/G-05/G-07 backend support and independent verification.
+- **Persistent sessions, cross-tab shared sessions, duplicate-tab recovery, network-loss-safe refresh recovery, and server-side logout/refresh concurrency guarantees are NOT achievable with current backend behavior.** They require backend changes enumerated in §4.5 G-01…G-09. In particular, client-side sequencing cannot replace G-04 fencing or G-05 refresh-authenticated Logout. The frontend must not fabricate these guarantees.
 - **Connected Authentication remains BLOCKED** by B-01…B-08. Owner decisions `OD-AUTH-01…05` remain pending and are not decided here.
 
 ---

@@ -4,7 +4,7 @@
 **Review outcome being remediated:** REJECTED — REWORK AND RESUBMIT (independent targeted review of candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior design branch stays intact)
 **Current candidate commit (sole target):** `TO_BE_PINNED_AFTER_CANDIDATE_COMMIT`
-**Status:** **READY_FOR_INDEPENDENT_REVIEW** (documentation remediation complete; design not accepted; gates remain open) (executor does not accept the design, does not close gates, does not decide Owner items)
+**Status:** **READY_FOR_INDEPENDENT_REVIEW** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
 **Date:** 2026-12-27
 
 ---
@@ -17,7 +17,7 @@
 | IAM API Contract Evidence Matrix | Updated V1.1 → **V1.2** (correction + V-02/V-09/V-11 + runtime §6 + config parity §7 + refresh mechanics §8 + forgot/reset scope §9) | [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) |
 | Security Risks and Decisions Register | Updated V1.1 → **V1.2** (owner/closure condition/verification evidence per risk; gates OPEN; Owner decisions pending) | [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) |
 | React Authentication Implementation Plan | Updated V1.1 → **V1.2** (work packages split current-capable vs backend-dependent; REV-01/02 protocol tests; recovery gating) | [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) |
-| Independent Targeted Review Brief | Updated V1.0 → **V2.1 → **V3.0** (new target pin, REV/V/N checks, verdict options, gate/Owner constraints) | [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) |
+| Independent Targeted Review Brief | Updated V2.1 → **V3.0** (new target pin, REV/V/N checks, verdict options, gate/Owner constraints) | [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) |
 | Remediation Mapping | New V0.5 successor (V0.4 preserved unchanged) | [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.5.md) |
 | Index | Updated pin/links | [README.md](README.md) |
 
@@ -49,7 +49,7 @@
 
 ## 3. REV-170-02 — Logout credential lifecycle
 
-| Required item | V0.4 remediation | Evidence location | Status |
+| Required item | V0.4 historical remediation | Evidence location | Status |
 |---|---|---|---|
 | Immediately hide protected UI | `signOut()` synchronously `epoch++`, state `signing_out`, protected boundary renders no protected UI | V0.5 §5.1, §5.3 step 1; Plan WP-06/07 | **ADDRESSED** |
 | Immediately clear public auth state & user caches | Public `user/profile` null; `QueryClient.clear()`/domain caches; storage refresh removed; epoch increment | V0.5 §5.1/§5.5; Plan WP-06 | **ADDRESSED** |
