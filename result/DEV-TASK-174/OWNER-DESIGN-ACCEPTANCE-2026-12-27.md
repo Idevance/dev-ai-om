@@ -38,3 +38,13 @@ The accepted contract is read together with the HCI-01 V0.4 accepted semantic ba
 ## Result
 
 The Backend portion of DEV-TASK-174 is now the accepted implementation baseline. DEV-TASK-176 may proceed. Any required semantic change must be raised as an explicit change request and accepted before implementation diverges from this baseline.
+
+
+## Owner acceptance update — HTTP contract revision round 6 (2026-12-27)
+
+- **Decision:** **ACCEPTED — replacement HTTP contract baseline blob**.
+- **Prior accepted blob:** `fae469d80883e2918d9956544ff19435bed97deb` (baseline commit `131bfa038cc04aa8ceaa8ffb50666e9dd434a2c1`).
+- **New accepted blob:** `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` (`result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md`, verified at `954b046bb043aa5d439c75f1292b2e6ee4fbc1e7)).
+- **Review basis:** exact line-level comparison of the old and new blobs. Changes are limited to (1) explicit status separation between the provider-owned DRAFT candidate, previously accepted Backend baseline, central IVP inventory, and unapproved IVP delta proposal; (2) alignment of U-6 wording with DEV-032 D32-2 (no reference removal/revocation/deletion or implicit cleanup); (3) alignment of Consumer wording with DEV-032 D32-3 (Vue 3 `Idevance/ai-pm-frontend` as the sole planned HCI-01 frontend; React is historical/paused); and (4) a revision-round 6 decision/status note. No HTTP route, DTO, error-code, authorization, or idempotency behavior was changed.
+- **Acceptance effect:** the new blob replaces the prior HTTP contract blob in the accepted Backend design baseline. The candidate document itself remains labeled provider-owned `DRAFT`; this record fixes the accepted design artifact and does not turn the candidate into an approved central protocol.
+- **Unchanged boundaries:** the central `protocol/IVP-AI-PM-HTTP-001.md` remains Existing implementation inventory / full route-level extraction pending; `IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md` remains `PROPOSAL / DRAFT`; no implementation, migration, database operation, test execution, deployment, release, or DEV-TASK-177 activation is authorized by this update.
