@@ -260,7 +260,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 ## 7. Prohibition checklist (unchanged)
 
-No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**; implementation not authorized.
+No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **READY_FOR_INDEPENDENT_REVIEW**; design not accepted; implementation not authorized.
 
 ### WP-06 — R2 regression additions (required)
 

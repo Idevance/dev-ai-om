@@ -121,8 +121,8 @@ Reviewer constraints: read-only with respect to source and gates; do not merge; 
 
 ## 7. Handoff / status
 
-- Current state: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
-- Next action: independently review the exact new immutable V0.5 candidate SHA recorded in Issue #60; do not substitute historical candidates `90c4fec96478fa9bb07cfe1118ad8889ff54379c` or `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`.
+- Current state: **READY_FOR_INDEPENDENT_REVIEW**; design is not accepted and all security/Owner gates remain open.
+- Next action: independently review the exact new immutable V0.5 candidate SHA recorded in Issue #60; do not substitute historical/superseded candidate commits `90c4fec96478fa9bb07cfe1118ad8889ff54379c`, `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`, `b4f13c630e89d7716d9c06f66830955a15549c7e`, or `9df1732717af14f797f308b363bcec8e5735b1cf`.
 - No implementation until: review verdict + Owner authorization + gate decisions recorded (at minimum B-03/B-05/B-08 and OD-AUTH-01…05 as scoped; B-01/B-02/B-04/B-06/B-07 as applicable to chosen pilot scope).
 
 ## 7. R2-02 — B-03 gate consistency

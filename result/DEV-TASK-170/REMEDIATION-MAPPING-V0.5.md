@@ -121,7 +121,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 | Runtime 10.1.1.20: plain HTTP nginx Vue build no security headers; gateway 3000 direct; OPTIONS 405; `?token=`; container UNKNOWN | §2 item 9 | §6/§7 | R-15/R-16/R-17/R-31/R-32 | WP-12 | required checks | YES |
 | Gates B-01…B-08 all OPEN | §10 | — | §2 | status | explicit | YES |
 | Owner OD-AUTH-01…05 PENDING, not decided | §10 | — | §5 | status | explicit | YES |
-| Status `REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW` | §11 | header | §6 | §7 | final | YES |
+| Status `READY_FOR_INDEPENDENT_REVIEW` | §11 | header | §6 | §7 | final | YES |
 | UNKNOWN never shown as VERIFIED (U-01…U-10 carried) | §2/§10 refs | §10 | R-17/R-31 | §0 | required checks | YES |
 
 ---
@@ -148,9 +148,9 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 - No production code, schema, database migration, deployment config, IAM, `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` repos modified.
 - No implementation branch/PR created; no Connected Authentication started; no merge/release/deploy.
 - No gate closed; no acceptance declared; no Owner decision made.
-- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use candidate `b4f13c630e89d7716d9c06f66830955a15549c7e` as the sole review target.
+- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use the exact candidate SHA pinned in Brief V3.0 as the sole review target.
 
-**Final status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
+**Final status:** **READY_FOR_INDEPENDENT_REVIEW**. Design not accepted; gates remain open.
 
 ## 3.1 Remediation Round 2 — R2-01/R2-02/R2-03
 
