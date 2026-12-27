@@ -9,7 +9,7 @@
 - Verification: handoff prompt checked against DEV-PLAN-009 active manual handoff template and the DEV-TASK-174 contract. Executor ran 2026-12-27 from dev-ai-om main `27e8b142` — **all pinned baselines re-verified zero drift**（见执行报告 §2）；no source repository modified.
 - 修订轮 1 基线（2026-12-27）：dev-ai-om `origin/main=50a449d0`（自 `f44ef2b4` 前进 5 提交：DEV-TASK-175 登记 5 提交 + DEV-TASK-170 R1.1 记录；**result/DEV-TASK-174/** 内容零变化，无基线漂移）；ai-pm 代码证据基线 `05cbe10f`（另以本地 HEAD `a226774d` 全量复核 inactive 写入点，两版结论一致）。修订轮 1 最终提交 `faf20d4388a34e9b60237fcf3d7b7098b852e667`。
 - **修订轮 2 基线（2026-12-27）**：主工作区 `C:\projects\idevance\dev-ai-om` 当时被另一会话占用（分支 `docs/dev-task-170-auth-session-remediation`，工作区干净），本轮使用独立 worktree（分支 `main`）操作；实际基线 `origin/main=2bdf78726055d0568fd07983f67e54baabd70cd4`（已确认修订轮 1 最终提交 `faf20d43` 为其祖先；`result/DEV-TASK-174/` 与修订轮 1 交付零漂移）。**本轮实际基线 SHA 记为 `2bdf78726055d0568fd07983f67e54baabd70cd4`。**
-- 修订轮 2 提交链与最终 HEAD SHA 见 **[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)** §0/§3（交付末端 HEAD 以 `git log -1` 与该报告为准）。
+- 修订轮 2 提交链与最终 HEAD SHA 见 **[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)** §0（交付末端 HEAD 以 `git log -1` 为准）。
 
 ## 修订轮 1（2026-12-27，R1–R8）
 
