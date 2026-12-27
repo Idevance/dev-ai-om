@@ -1,0 +1,98 @@
+# DEV-TASK-174 执行报告（返回项目控制会话）
+
+- 日期：2026-12-27
+- 按 DISPATCH-PROMPT §10 结构逐项报告。
+
+## 1. Task 身份与执行者
+
+- Task：DEV-TASK-174 — HCI-01 V0.4 实现就绪设计（物理模型、API 与 UI 契约收敛）
+- 执行环境：ZCode 执行会话（Owner 于 2026-12-27 按 dev-ai-om 规范派发）；底层模型 GLM（glm-5.3-flash，会话内自述模型标识）；执行方式 = 主会话直执 + 3 个只读审计子代理（ai-pm 数据层 / ai-pm HTTP+执行面 / frontend PR#7）。
+- 会话标识：主会话执行记录见本目录提交链（85961aa4 起）；无外部 Agent Assignment 记录。
+
+## 2. 实读基线与漂移
+
+全部钉定基线零漂移（逐项核验表见 [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md) §1）。要点：
+
+- V0.4 accepted blob `c7a42492…` / live blob `331f7522…`（`git hash-object` 提取物逐字节一致）/ ODR blob `cce8a78c…` 三者精确复验。
+- ai-pm `origin/master` = `05cbe10f`（0 漂移）；PR #87 MERGED + run `52017888341` completed/success（本次 gh 实核）。
+- frontend `origin/main` = `1943af3d`（0 漂移）；PR #7 OPEN/Draft @ `68ee9f13`，两 CI run success（本次实核）。
+- dev-ai-om main 自 bb81434a 推进至 `27e8b142`（本任务契约与归档创建提交在链上）；执行自 `27e8b142` 起，推送前再 fetch 确认。
+- **审计新证（与契约表述的差异澄清）**：PR #82 head `8c22f543` 经本地历史核验为 master@05cbe10f 的祖先（经合并 `4dd73646` 进入；内容=测试补测 + CI 配置，零产品代码）——GitHub OPEN 状态为陈旧登记，不构成实现基线差异（详见审计报告 §6）。
+
+## 3. KB / PC / ProjC 认知来源（实读清单）
+
+| 领域 | 实读来源 | 版本 | 相关发现 / N-A 说明 |
+|---|---|---|---|
+| 认知入口 | `docs/认知/README.md`、`docs/认知/加载-策略.md` | main `27e8b142`（工作树） | 三领域索引与术语纪律（PC=产品认知）；加载策略全文执行 |
+| KB | `docs/认知/` 索引（README 文档索引节，KB 相关 12+ 条目） | 同上 | **HCI-01/GUI 领域无直接适用 KB 条目——N/A 理由**：KB 索引全部为认知服务（Document/CUT/RoomKit FS）领域，检索「Goal-chat/Discussion/UI/HTTP」零命中（索引级检索）；Goal-chat 相关约束全部在 docs/设计/ 权威文档族（已逐份加载） |
+| PC | 认知 README PC 节 + PC 决策链（DEV-决策-015/017/018 引用条目）+ [PC-共享能力目录-设计-输入-候选 V0.1] 索引条目 | 同上 | PC 服务本体未实现（congition 仅 cognition-fs）；对 Goal-chat UI/HTTP 设计的直接适用来源 = HCI-01 设计族 + DEV-决策族（均实读）；PC/ProjC 读取路径属后续任务，非本任务范围 |
+| ProjC | 认知 README ProjC 节 + ai-pm 实仓库审计（本报告 §5）+ TB 登记册 | 同上 + ai-pm `05cbe10f` | ai-pm 仓库技术事实以源码审计为准（服务层裸 SQL、迁移链、CI 工作流、测试命令） |
+
+披露：KB 领域无适用条目为**索引级检索结论**（未逐篇全文检索 KB 正文——KB 服务本体未实现，docs/认知/KB 系列均为服务设计文档，与 HCI-01 无关）；PC/ProjC 无独立服务，以文档+源码为权威载体，均已加载。无领域加载失败。
+
+## 4. 共享能力目录核对（TB-016，pc-platform `main@5c623372` 实读 objects/）
+
+| 条目 | 状态 | 本任务处置 |
+|---|---|---|
+| cap-90d6c534 跨程序通信协议优先（mandatory/available） | 实读 | **命中并遵守**：IVP-AI-PM-HTTP-001 §9 增量提案按 TB-006 产出为 Proposal；未改中央协议 |
+| cap-9f21a3d5 idevance_http_client（mandatory/available，适用时） | 实读 | 本任务为设计任务，无出站 HTTP 实现；**对后续实现 Task 的约束已写入**：175 若新增出站 HTTP（LLM provider 面）必须走共享传输（既有实现已符合） |
+| cap-2e84b7c1 idevance_file_sdk（mandatory/available，适用时） | 实读 | Goal-chat Output 为 DB 行 + ai-pm 已切共享 SDK；V0.4 模型不新增文件传输面——N/A（无新文件路径） |
+| cap-b5a3f2c7 服务间认证（mandatory/available，适用时） | 实读 | Goal-chat 为 ai-pm 进程内 REST 面，无新服务间调用——N/A（tb_ref 语义以 TB-002 为准） |
+| cap-a9c0e713 PostgreSQL（optional/available） | 实读 | **命中（现状沿用）**：物理模型候选基于现行 PostgreSQL 迁移链（可选不升级为强制，符合 D18-5） |
+| cap-6d5f41aa vditor（optional/available） | 实读 | UI V2.0 候选未指定渲染组件（属 165/176 技术选型）；本任务不裁决——如实标注 |
+
+复用/新建结论：本设计**零新建同类能力**；全部复用既有通道（协议增量提案、既有迁移链、既有授权链）。
+
+## 5. 源码审计发现（路径/符号/提交）
+
+完整内容见 [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md)（§2–§8）。关键定位：
+
+- Goal-chat 面：`crates/pm-application/src/goal_chat/{mod,execution,orchestration,member,workspace,cognition,refresh,domain_object,activation,discovery,lifecycle,ops,fingerprint}.rs` + `apps/pm-api/src/pm_goal_chat.rs`（27 路由，router 挂 `routes.rs:399`）+ `apps/ai-pm-worker/src/main.rs:388–448`。
+- 迁移：0076（10 表全量 DDL）/0077/0078/0083；旧语义符号坐落：`goal_chat.main_conversation`（0076:72–85）、`uq_subject_single_root`、`subject.fork_message_id`（0076:96）、`goal_chat.current_subject_id`（0076:18 + deferred FK）、递归可见性 CTE `message_visible_in_subject`（mod.rs:640–676）；`fork_anchor` 全库 0 命中。
+- 授权：`OwnerScope`（mod.rs:80 XOR）→ `load_goal_chat` → `ensure_scope_access`（mod.rs:236–316）+ `is_active_human`（mod.rs:220–233）；fail-closed 404；TOCTOU 锁豁免（开发交付要求 §3.10）。
+- 执行：claim/lease（300s/60s）/四元组 fencing/`Superseded`/attempt≤5/deadline 900s/成员预算 12·11·2·4·2/`finalize_completed` 单事务唯一回复；member_team TOCTOU 收敛（ClaimedExecution 携带 collaboration_mode）。
+- 测试 ≈88（分布见审计报告 §8）；CI=ci.yml tiered + PA-08 + PA-07。
+
+## 6. 交付物与提交
+
+| 交付物 | 提交 |
+|---|---|
+| V04-CONFLICT-MATRIX.md | `85961aa4`（+U-6 增补 `994c8fb8` 内） |
+| UI-INTERACTION-SPEC-V2.0-CANDIDATE.md | `587c3d3d`（引用生命周期修正 `994c8fb8` 内） |
+| V04-REVISION-CANDIDATES.md | `90875f9f` |
+| BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md | `994c8fb8` |
+| TRACEABILITY-MATRIX-OQ-I-AC.md | `4fb82601` |
+| HTTP-API-CONTRACT-CANDIDATE.md | `52159b1c`（退役清单/信封钉定/审计边界 `30e0559c` 内） |
+| IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md | `38936fab` |
+| FOLLOWUP-TASK-DECOMPOSITION.md | `30e0559c`（PR#82 处置精化） |
+| SOURCE-AUDIT-BASELINES-2026-12-27.md | `2b72be06` |
+| README.md + 本报告 | 收尾提交（推送前最后 commit） |
+
+工作分支：`main`（dev-ai-om 仅主线工作流；独立 worktree 执行，逐小步提交，推送前 fetch 复核）。
+
+## 7. 追溯完备性与未决事项
+
+- OQ 11/11、I 28/28、AC 32/32 全覆盖（[TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md)）；N/A 仅 AC-26（纯治理断言）与 build/release/runtime 类（设计任务边界），均附理由。
+- 未决 Owner/控制会话事项：冲突矩阵 §3 U-1…U-6（当前 Discussion 持久化、同 Discussion 串行沿用、REST 身份口径先例、abolished 只读入口形态、alpha 数据处置知情点、引用移除语义）+ 任务拆分文档 5 个 Owner 决策点（PR#82 关闭、alpha 数据方案、拆片粒度、PR#7 验收时点、175/176 排期）。
+- 无隐藏假设：全部超出 V0.4/ODR 字面的技术选择均标注为「候选 + Owner 知情点/决策点」（如：不持久化当前 Discussion、 abolish 拒绝码语义、引用不可移除、成员协作零回归边界）。
+
+## 8. 测试/CI 证据；未运行命令及原因
+
+- 实核（gh 只读）：ai-pm run `52017888341` success@05cbe10f；frontend runs `52026732751`/`52026726757` success@68ee9f13；PR #65/#82/#87/#81/#83 状态查询。
+- 未运行任何实现仓库测试/构建/迁移：**本任务为 DESIGN/AUDIT 任务，契约 §9 明令无实现仓库写操作、无迁移执行**；测试命令与 fixtures 已如实登记（审计报告 §8）供 175/176 直接使用。
+- 本地测试环境事实（记忆登记，开工时需探针确认）：ai-pm 本地多套 dev 库（aipm-dev-postgres@16433 等）——未验证当前在位状态（非本任务义务）。
+
+## 9. 越界确认
+
+- 未修改任何实现仓库（ai-pm / frontend / ai-pm-frontend / congition / deploy / docs / mcp / sem / runner 仓库零写入；子代理同为只读 git 查询）。
+- 未创建实现分支/PR、未合并、未部署、未触任何数据库。
+- 未修改 V0.4/ODR/V0.1–V0.3 历史候选、中央 `protocol/`、`docs/设计/`、任务定义、治理登记册、状态板。
+- 写入严格限于 `result/DEV-TASK-174/**`（11 个文件）+ 主线小步提交；未使用 `git add -A`，全部显式路径暂存。
+- 原仓库主工作区（另一会话的 DEV-TASK-170 在途分支与未跟踪文件）零扰动（独立 worktree `.worktrees/m174` 执行，结束后由控制会话决定是否清理）。
+
+## 10. 风险、局限与建议下一关口
+
+- **局限**：① 冲突矩阵 §1.3 类文档为结构级核对（标题+抽样节），未逐字通读；② ai-pm 非 goal-chat 路由面为机械提取；③ ai-pm 迁移台账疑滞后（0076–0083 未登记，提请控制会话注意）；④ alpha 环境实际数据未检（边界禁令）。
+- **风险**：① 迁移重建为 175 最大风险项（已给确定性映射+静止守卫+单事务+TEST 先行建议）；② PR #7/165 未闭环为 176 排期关键路径；③ 物理模型中「直接子级复合 FK」为非常规技巧（已给出完整 DDL 与论证，175 实现时需验证 PG 版本行为——标准 PostgreSQL 特性，无版本风险预期）。
+- **建议下一关口**：控制会话按任务契约 §12 直接评审本目录候选 → Owner 设计验收（含 U-1…U-6 与 5 个任务拆分决策点裁决）→ 通过后登记/激活 DEV-TASK-175（建议号）并同步 IVP §9 至中央协议（随 175 合并）。
+- 本执行不自行宣布验收；不要求独立评审；Task 状态未改动（仍 Ready→In Progress 由控制会话登记）。
