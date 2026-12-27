@@ -21,6 +21,7 @@
 - [Executor handoff prompt](DISPATCH-PROMPT.md): prepared for the authorized implementation branch.
 - [IVP route extraction — Phase 1](IVP-ROUTE-LEVEL-EXTRACTION-PHASE-1.md): verified provider router/module census and mapped current Goal-chat routes against the accepted HCI-01 V0.4 contract. Partial only; full per-route DTO/status/auth/idempotency/domain extraction and central-IVP reconciliation remain pending. No central protocol file was edited.
 - [IVP Goal-chat route extraction — Phase 2A](IVP-GOAL-CHAT-ROUTE-EXTRACTION-PHASE-2A.md): extracted existing Goal-chat handlers, DTO/request shapes, global and OwnerScope authorization, error envelope, status behavior, idempotency and key state guards. Partial only; remaining provider-wide route inventory and central-IVP reconciliation are pending.
+- [Provider-wide router census — Phase 2B](IVP-PROVIDER-WIDE-ROUTER-CENSUS-PHASE-2B.md): records all 54 mounted domain router modules, direct root routes and structural gaps in central IVP §§2/7/8. Exact per-route extraction for the other modules and full contract reconciliation remain pending.
 
 **Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no code commits yet).
 
