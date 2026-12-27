@@ -1,7 +1,7 @@
 # DEV-TASK-174 — V0.4 与既有权威文档冲突矩阵
 
-- 日期：2026-12-27
-- 状态：**DRAFT — DEV-TASK-174 交付候选；待项目控制会话评审与 Owner 设计验收**
+- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审更新——§3 未决矩阵逐项分类化、新增 §5 七类旧概念定向全文审计附录（R8）、§4 完备性声明更新；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）；待项目控制会话复审与 Owner 设计验收**
 - 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492b93a0b3c5539c52626ba736a57320341` @ commit `a9b115f94452170d81f761425f79fe93c5af2228`；现 live blob `331f752224e0f5ac849b6ea21ef606473287f8d4` @ `35cc5316517ffb7e487131a94d96d94a15c88118` 仅为验收后状态/清单更新）+ [Owner Decision Record](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（blob `cce8a78c94b18f0c20174a2ff8044e0a46aa8b20` @ `e3f1b8f4727a02f97f5ffd33482a841a7beef812`）
 - 处置动词定义：
   - **Keep**：与 V0.4 一致或正交，无需修订；
@@ -78,18 +78,60 @@
 | OQ-10 多层嵌套隔离 | 同上 | 物理模型（直接子级 CHECK/触发校验）；API 校验规则 |
 | OQ-11 fork_anchor 放弃 | C-01/C-02/C-07/C-08 | 物理模型无 fork 列；派生 API 无锚点参数 |
 
-## 3. 未决事项（Unresolved — 须 Owner/控制会话裁决，不得由本任务推断）
+## 3. 未决事项矩阵（修订轮 1 更新：逐项标注性质分类；技术建议≠Owner 已批准产品决策）
 
-| # | 缺口 | 现状 | 影响 | 建议 |
-|---|---|---|---|---|
-| U-1 | 「当前 Discussion」是否需要服务端持久化（如 GoalChat 级 current_discussion_id，供重进恢复） | V0.4 仅定义交互目标概念（§4.1/§8.3）；旧模型有持久化 CurrentSubjectId；React shell 会话态为客户端态 | 物理 schema 是否含该列、API 是否暴露切换写端点 | 物理模型候选按「不持久化、写请求显式携带目标 Discussion、UI 客户端态记忆」设计；若 Owner 要求重进恢复再补列（增量迁移，低风险） |
-| U-2 | 同一 Discussion 并发串行（每 Discussion 至多一个未完成 Execution）是否沿用旧「同一 Subject 串行」V1 简化 | 消息可见性 V0.1 §7.4/执行模型 §7.4 为 V0.1 刻意简化；V0.4 未重定义 | API 409 语义与 UI 发送禁用 | 候选按「沿用串行简化、重锚定到 Discussion」设计并显式标注为 V1 简化沿用；若 Owner 要并发再改 |
-| U-3 | 废除/分支操作等用户专属操作的 REST 身份判定口径：人类 active 身份（DEV-TASK-168 cancel 先例 = OwnerScope + active human）是否直接复用 | DEV-TASK-168 取消端点已确立「OwnerScope + active human」先例 | API 授权列 | 候选沿用该先例并逐端点列明；不新增身份机制 |
-| U-4 | abolished Subject 的归档 Discussion 历史读取入口形态（V0.4 NIT-4 要求只读历史可追溯） | V0.4 §4.4.7 只定义只读性 | UI/API 读面 | 候选按「同一 Discussion 读端点按 archived 状态只读放行」设计；满足 NIT-4 |
-| U-5 | 10.1.1.20 alpha 环境 goal-chat 旧表（0076–0078/0083）中是否存在需保留的业务数据 | alpha 为 Owner 声明 TEST 环境（部署登记）；V0.4 D-02/D-03 声明无历史数据迁移需求 | Migration 重建策略的数据处置 | 物理模型候选提供 rebuild 方案 + 明确「丢弃 alpha goal-chat 测试数据」为 Owner 知情点；不自行执行 |
-| U-6 | 显式引用的移除/撤销语义 | V0.4 仅定义引用由用户显式发起、保留来源身份；未定义移除 | 引用表是否含 removed_at、UI 是否提供移除入口、模型上下文是否还纳入已移除引用 | 候选按「创建后持久存在」设计；移除能力须 Owner 决策后增量补充 |
+> 项目控制会话提出的 U-1…U-6 技术建议在本轮已作为**候选方案分析**采纳/完善；下表区分「产品决策 / 可作 Alpha 技术默认 / 未决」，不得将技术默认误读为 Owner 已批准的产品决定。每项标注：对 API/DB/UI 的影响、是否需 Owner 决策、推荐选项。
 
-## 4. 矩阵完备性声明
+| # | 缺口 | 性质分类 | 现状/证据 | 对 API / DB / UI 的影响 | 本轮推荐（候选） | 需 Owner 决策？ |
+|---|---|---|---|---|---|---|
+| U-1 | 「当前 Discussion」是否服务端持久化（GoalChat 级 current_discussion_id，供重进恢复） | 产品行为（UX 恢复体验）+ 可作 Alpha 技术默认 | V0.4 仅定义交互目标概念（§4.1/§8.3）；旧 CurrentSubjectId 已废除 | DB：无该列（PM-9）；API：无切换写端点，写请求显式携带目标；UI：URL `?discussion=` 恢复（TB-015） | **默认不持久化**，URL/客户端态承担恢复；Owner 若要求再补列（增量迁移无破坏） | 验收时确认默认即可；改行为才需决策 |
+| U-2 | 同一 Discussion 串行（至多一个未完成 Execution）是否沿用 V1 简化 | 技术默认（沿用既有已实现行为）；并发放宽属产品行为 | V0.1 §7.4 刻意简化；V0.4 未重定义；DEV-TASK-168 已按聚合级串行实现 | DB：per-Discussion 部分唯一索引（PM-6）；API：409 `discussion_execution_conflict`；UI：在途禁用发送（AC-UI-218） | **沿用串行、重锚定到 Discussion**；放宽需 Owner 决策后改索引/守卫 | 验收确认默认；放宽才需决策 |
+| U-3 | 用户专属操作 REST 身份口径 | 技术默认（复用先例，无新语义） | DEV-TASK-168 取消端点先例 = OwnerScope + active human（is_active_human DB 实核） | API：授权列逐端点列明；写类全 active-human-only；DB：无新身份机制；UI：AI 无提交通道 | **沿用先例** | 验收确认；无需单独决策 |
+| U-4 | abolished Subject 归档历史读取入口形态 | 技术默认 | V0.4 NIT-4 只定义只读性 | API：同一 timeline/元数据读端点按 archived 放行只读；DB：archived 无写路径；UI：灰显历史条目 + 只读时间线 | **同一端点放行只读**（无独立 archive 端点） | 无需；验收确认 |
+| U-5 | alpha/本地库旧 goal-chat 数据处置 | 数据处置 Owner 知情点（R6 修订后规则收紧） | 修订轮 1 证据：旧 inactive 无代码写入点（物理模型 §4.1）；root 行整行迁出（§4.2）；迁移 fail-closed 守卫（§4.4 G-1/G-2） | DB：映射矩阵 §4.3 + 分诊 §4.5.3；备份/回滚 §4.6；API/UI：无影响 | **映射保留方案**（备选 B=清空重建仍可选）；inactive 若存在→迁移中止→Owner 分诊 | **是**：数据方案二选一 + （若触发）分诊改判授权 |
+| U-6 | 显式引用的移除/撤销语义 | **产品决策（未决）**；Alpha 技术默认=不提供 | V0.4 仅定义显式发起+保留来源身份；未定义移除；AC-UI-206 原「移除」措辞已废止（R5） | DB：无 removed_at 列（PM-5，增量可补）；API：无移除端点；UI：无移除入口、无可移除暗示 | **Alpha 不提供移除**；引用持久存在；Owner 日后若定义移除，可无破坏增量补充（列+端点+过滤规则） | **是**（移除语义属新增产品行为；Alpha 默认仅需知情确认） |
+
+## 4. 矩阵完备性声明（修订轮 1 更新）
 
 - 覆盖：docs/设计/ 下 HCI-01 全部 45 份文档按标题逐一经 §1.1/§1.2/§1.3 三类归类（1.1 十三类冲突逐条实读正文；1.2/1.3 至少实读标题结构+关键节）；DEV-TASK-115/165/168 result 交付物按引用关系核对。
-- 局限：§1.3 类文档为结构级核对（标题+抽样节），未逐字通读；如后续评审发现其中某份含实质 V0.4 冲突，按本矩阵同规则补录处置行即可，不构成方法缺陷。
+- **修订轮 1 补强（R8）**：原「§1.3 结构级核对」局限已针对七类旧概念（Root Subject / MainConversation / Fork·fork_anchor / CurrentSubject / inactive / 旧消息归属 / 旧 Output provenance）以**定向全文审计**补齐——699 个 docs/** markdown 全量 grep 扫描 + 命中语义逐文件分类（§5）。七类概念的「已兼容」判定此后有全文证据支撑；未检查而标记兼容的文档不存在。
+- 剩余局限：§5 审计只针对上述七类概念族；非概念性语义冲突（如与 V0.4 无关的其他规则漂移）仍以原结构级核对为准，后续文档修订任务落地时自然消解。
+
+## 5. 修订轮 1 附录（R8）：七类旧概念定向全文审计
+
+- 方法：独立审计子代理在权威快照（origin/main `50a449d0` worktree）上对 `docs/**` 全量 699 个 markdown 做七类概念全文 grep（含中文变体：根主题/主对话/分叉/当前主题/当前 Subject 等）+ 逐命中语义判定；根级 `*.md`（README/AGENTS.md 等）零命中；`result/**` 按仓库约定属历史归档，不入扫描面。
+- 结构事实（影响整合落位）：**accepted V0.4 文件本体不在 docs/（位于未合并的 PR #65 分支 `docs/dev-task-173-minor-remediation`）；docs/ 全域无任何文件带「已被 V0.4 取代」标注**——§1.1 全部 Revise/Supersede 处置的落位（新版本文件与 supersede 横幅）属控制会话在 Owner 设计验收后的整合动作，本任务仅在 result/ 交付候选。
+- 概念⑦（旧 Output 归属=Subject）**全文零活跃命中**：语料已统一为「owner=GoalChat、Subject 仅为 provenance」（与 V0.4 同向）。
+
+### 5.1 处置修正对照表（对 §1.2/§1.3 原判定的全文审计升级）
+
+| 原矩阵行 | 原处置 | R8 全文审计处置 | 依据（命中/代表行） |
+|---|---|---|---|
+| K-01 决策登记册 V0.3 | Keep + 术语对齐 | 维持「不独立改版」结论，**但新增**：登记行 GCH-15/18、SUB-53/55、§38 将 MainConversation/CurrentSubject/Active-Inactive 硬编码为 user-confirmed 决策（75 命中）→ 需「V0.4 轮决策登记册修订」后续任务 | L741-747/920/923 |
+| K-02 软件团队定义 V0.1 | Keep | **升级 Revise（轻）**：L452/456 把术语锚定到两份已被取代的协调基线并保留 ParentSubjectId/ForkMessageId 表述 | 上游 supersede 后术语失锚 |
+| K-07 外部系统集成边界契约 V0.1 | Keep | **升级 Revise（轻）**：L14 MainConversation 实体表述；L196「Subject Inactive…不能替代用户选择」 | ②×2 ⑤×1 |
+| §1.3 设计整合基线 V0.1 | Keep / 历史层 | **升级 Supersede**：L116/122-126 以规范口吻定义 CurrentSubject/MainConversation + Active/Inactive（30 命中）——结构级核对漏判 | 全文审计推翻原判定 |
+| §1.3 总架构协调修订 V0.1 | 未单列 | **新增 Supersede**：L30「一个 Goal-chat 有一个主要 MainConversation」等 27 命中 | 全文审计新发现 |
+| §1.3 人机交互与目标驱动协作架构 V0.3 | Keep / 历史层（全局架构） | **升级 Revise 或 Supersede**：72 命中（②×30 ④×40），§29.10「MainConversation 专门维护 Goal」为 user-confirmed 决策节——须 Owner 层面决定改版或整体取代 | L1263-1267 |
+| §1.3 兼容性审查 V0.1 | Keep / 历史层 | 维持 **Historical**（自带 HISTORICAL READ-ONLY 横幅；其存储复用建议已被 Owner 决策取代）——✓ 一致 | 90+ 命中均为历史叙述 |
+| §1.3 内部模块部署边界决策补遗 / 跨 Goal-chat 成果发现与复用补遗 | Keep / 历史层 | 部署补遗=Historical（L22 交接表旧词）；发现补遗=Compatible（「当前 Subject 为来源」provenance 与 V0.4 相容） | ✓/轻 |
+| §1.3 认知变更候选材料接收契约 V0.1 | Keep / 历史层 | **升级 Revise（轻）**：L110-111「不得复制整段 MainConversation…遵守 ForkMessageId 契约」 | provenance 语义可平移 |
+| K-04 独立保留补遗 / K-05 Workspace 交互设计补遗 | Keep（+容器对齐） | 维持 **Compatible**（Output owner 已是 GoalChat 口径；「当前 Subject 可见 Outputs」随 C-05 候选换容器）——✓ 一致 | 逐行复核 |
+| K-03 多 LLM 成员协作 V0.1 | Keep + 一致性核对通过 | 维持 Keep，但标注 **Revise（轻，随落位）**：「成员结果永不进 MainConversation」（L23/732）措辞随实现事实失效（行为本身保留） | ②×2 |
+
+### 5.2 全文审计新增的需修订文档（原矩阵未单列；随 Owner 设计验收后由控制会话排期）
+
+| 文档 | 状态（实读） | 命中语义 | 建议处置 | 是否需要后续文档修订任务 |
+|---|---|---|---|---|
+| `docs/设计/React前端原生交互模型与体验方向-V0.2.md` | LIVE 主设计方向（Owner 授权） | L181「点击 Goal Header 返回 Root Subject」 | Revise（对齐 UI V2.0 候选） | **是**（React 设计线，与 DEV-TASK-166/169 相邻） |
+| `docs/设计/React前端核心页面线框与交互说明-V0.2.md` | LIVE 线框候选 | §3「Root Subject 已确认」、Subject 下拉=Root（25 命中） | Revise（对齐 UI V2.0 候选） | **是**（同上） |
+| `docs/开发/任务/DEV-TASK-166-React前端交互设计.md` | **In Progress** | L143 修订注记仍锚定旧 UI V1.0（Root Subject 确认后结构） | 任务内对齐（不修改本任务边界外的任务文件——仅登记） | **是**（由 166 责任会话按被接受的 UI 候选重对齐） |
+| `docs/设计/HCI-01-决策登记册-V0.3.md` | Working register | 75 命中（见 5.1） | V0.4 轮登记册修订（新 round，不改历史行） | **是** |
+| `docs/设计/HCI-01-人机交互与目标驱动协作架构-V0.3.md` | Proposed 全局架构 | 72 命中；§29.10 旧决策节 | Revise 或 Supersede（Owner 层面定改版策略） | **是** |
+| `docs/设计/HCI-01-Goal-chat-1.0-Alpha-Figma-设计交付-V1.0.md` + 前端实现准备 V0.1/V0.2 + Review 2026-12-24 + Frame-Node-IDs | Draft/历史 | 31/23/39/19/1 命中（Root Subject 工作区、`active|inactive`、当前主题 chip） | 设计交付 V1.0=Revise（需 V0.4 对齐的 Frame 轮）；准备 V0.1/V0.2=Supersede；Review/Node-IDs=Historical | **是**（Figma 落地本被 Owner 暂缓，压力低） |
+| 其余 5.1 表升级行对应的文档 | 见 5.1 | 见 5.1 | 见 5.1 | **是**（同 5.1 处置） |
+
+### 5.3 历史记录类与无关噪声（无动作声明）
+
+- **Historical（命中属历史叙述，不修订）**：Discussion 设计候选 V0.1/V0.2/V0.3（retirement 语言本身）、全部评审报告（跨文档一致性×2、技术设计基线总审查、文档基线最终审查）、Figma Review/Frame-Node-IDs、React 前端交互设计候选 V0.1（自带 SUPERSEDED FOR LAYOUT）、DEV-TASK-093/108/109/110/111/115/116/117/168/171/172 记录、DEV-REVIEW-079/080 系列、DEV-TASK-123 源契约核验。
+- **Compatible（同名异义噪声，无动作）**：全部「fork/分叉」命中中非 Goal-chat 语义（git 分叉、进程 fork、CI fork、vendor fork）；全部「inactive」命中中 principal/账号、任务状态、context-item lifecycle（0019 域）、subject_domain_object_activation.state（领域对象绑定，与 subject.status 无关）；Domain-Context/Domain-Object/Explorer 系列（其「当前 Subject」= 工作认知/激活上下文，随 C-05 候选容器平移）；`docs/架构/上下文能力映射` V0.1；`protocol/IVP-AI-PM-HTTP-001.md` L126 的 MainConversation 命中为既有实现 inventory 的**事实描述**（其 §9 增量提案已按 K-09 处置）。
