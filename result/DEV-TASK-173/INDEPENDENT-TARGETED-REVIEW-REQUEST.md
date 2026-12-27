@@ -10,6 +10,7 @@ Revised HCI-01 V0.4 design document:
 
 - Candidate commit: `db46f0d0bfd0e575e77751e246b7ee683615c3f3`
 - Candidate document blob: `c40ed5f80fb7029ab7394636bad013eb07cb27de`
+- Supporting review artifacts snapshot (Owner Decision Record, traceability matrix, change log, remediation record): PR head commit `98b6d121db1b8a7755185742f42a4c989035deb6` (ancestor of the review branch head).
 - Original V0.4 candidate (immutable): `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d` / `b51f0b18613e5389b76364e426d21333bb1a98dc`
 
 The review must verify that the exact candidate commit contains the exact document blob. If identity cannot be verified, stop with `BLOCKED — CANDIDATE IDENTITY NOT VERIFIED`.
