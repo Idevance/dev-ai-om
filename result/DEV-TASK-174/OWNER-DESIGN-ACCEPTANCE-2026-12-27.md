@@ -14,7 +14,7 @@ Baseline commit: `131bfa038cc04aa8ceaa8ffb50666e9dd434a2c1` (main, verified 2026
 | Artifact | Blob SHA | Accepted role |
 |---|---|---|
 | `result/DEV-TASK-174/BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md` | `3266f171d1db3362c100d635b4e5f3c3180bc4a8` | Backend physical model, invariants, role boundaries, two-stage migration and executable DB behavior |
-| `result/DEV-TASK-174/MIGRATION-0084-0085-EXECUTABLE-SQL.md` | To be pinned in task evidence before implementation; same accepted main baseline | Migration 0084 preparation, Owner triage phase, atomic 0085 migration and post-checks |
+| `result/DEV-TASK-174/MIGRATION-0084-0085-EXECUTABLE-SQL.md` | `92ec3044db09263bb532a92cb43a4d62df786c64` | Migration 0084 preparation, Owner triage phase, atomic 0085 migration and post-checks |
 | `result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md` | `fae469d80883e2918d9956544ff19435bed97deb` | Provider-owned REST routes, DTOs, authorization, errors, idempotency and opaque timeline cursor |
 | `result/DEV-TASK-174/TRACEABILITY-MATRIX-OQ-I-AC.md` | `5a384678ea9285a2158aeb7d54075954d40a55f1` | Required backend/API invariants and BT/CT assertions, including revision-round 5 tests |
 
