@@ -1,7 +1,7 @@
 # DEV-TASK-174 — V0.4 与既有权威文档冲突矩阵
 
-- 日期：2026-12-27（修订轮 1：R8 全文审计附录；**修订轮 2：B1/B2/B3 修复——U-5 分诊方案与迁移编号更新、统一时间线物理承载更新**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；待项目控制会话复审与 Owner 设计验收**
+- 日期：2026-12-27（修订轮 1：R8 全文审计附录；修订轮 2：B1/B2/B3 修复——U-5 分诊方案与迁移编号更新、统一时间线物理承载更新；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加/不可变性/分页契约**；记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）；待项目控制会话复审与 Owner 设计验收**
 - 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492b93a0b3c5539c52626ba736a57320341` @ commit `a9b115f94452170d81f761425f79fe93c5af2228`；现 live blob `331f752224e0f5ac849b6ea21ef606473287f8d4` @ `35cc5316517ffb7e487131a94d96d94a15c88118` 仅为验收后状态/清单更新）+ [Owner Decision Record](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（blob `cce8a78c94b18f0c20174a2ff8044e0a46aa8b20` @ `e3f1b8f4727a02f97f5ffd33482a841a7beef812`）
 - 处置动词定义：
   - **Keep**：与 V0.4 一致或正交，无需修订；
@@ -88,7 +88,7 @@
 | U-2 | 同一 Discussion 串行（至多一个未完成 Execution）是否沿用 V1 简化 | 技术默认（沿用既有已实现行为）；并发放宽属产品行为 | V0.1 §7.4 刻意简化；V0.4 未重定义；DEV-TASK-168 已按聚合级串行实现 | DB：per-Discussion 部分唯一索引（PM-6）；API：409 `discussion_execution_conflict`；UI：在途禁用发送（AC-UI-218） | **沿用串行、重锚定到 Discussion**；放宽需 Owner 决策后改索引/守卫 | 验收确认默认；放宽才需决策 |
 | U-3 | 用户专属操作 REST 身份口径 | 技术默认（复用先例，无新语义） | DEV-TASK-168 取消端点先例 = OwnerScope + active human（is_active_human DB 实核） | API：授权列逐端点列明；写类全 active-human-only；DB：无新身份机制；UI：AI 无提交通道 | **沿用先例** | 验收确认；无需单独决策 |
 | U-4 | abolished Subject 归档历史读取入口形态 | 技术默认 | V0.4 NIT-4 只定义只读性 | API：同一 timeline/元数据读端点按 archived 放行只读；DB：archived 无写路径；UI：灰显历史条目 + 只读时间线 | **同一端点放行只读**（无独立 archive 端点） | 无需；验收确认 |
-| U-5 | alpha/本地库旧 goal-chat 数据处置（含旧 `inactive` 行分诊） | 数据处置 Owner 知情点 + **逐行 Owner 授权**（B2） | 旧 `chk_subject_status CHECK (status IN ('active','inactive'))`：回滚后旧 schema 不允许写 `legacy_inactive`/`abolished`；旧 inactive 无代码写入点（物理模型 §4.1） | **两阶段迁移**：阶段 A `0084_goal_chat_inactive_triage_prep.sql`（只追加分诊台账表/视图/受控函数，不改旧表/旧 CHECK，旧应用读写不变）；阶段 B Owner 逐行调用 `record_subject_legacy_triage`（outcome ∈ `abolished`\|`legacy_inactive`、decided_by、decided_at、rationale、批次）；阶段 C `0085_goal_chat_v04_discussion_model.sql`（G-2 只拒未分诊/快照过期行；已分诊按决定映射；`abolished_at = decided_at` 不伪造；`legacy_inactive` 独立保留态、SD archived 只读） | **映射保留方案**（备选 B=清空重建仍可选）；**Owner 必须逐行分诊并授权批次**，台账保留决策依据；未决记录 fail-closed 阻止 0085 | **是**：数据方案二选一 + 分诊逐行决定（系统不推断授权） |
+| U-5 | alpha/本地库旧 goal-chat 数据处置（含旧 `inactive` 行分诊） | 数据处置 Owner 知情点 + **逐行 Owner 授权**（B2 修订轮 3：可信身份+完整快照） | 旧 `chk_subject_status CHECK (status IN ('active','inactive'))`：回滚后旧 schema 不允许写 `legacy_inactive`/`abolished`；旧 inactive 无代码写入点（物理模型 §4.1）；`pm-api` 现以单一迁移角色运行（`0066` 已明示），无现成分诊授权服务/角色 | **两阶段迁移**：阶段 A `0084_goal_chat_inactive_triage_prep.sql`（只追加 Owner 决策验证/撤销/受托/批次/关闭/分诊台账表 + 规范化快照摘要函数 + 角色权限收敛 + 受控 SECURITY DEFINER 函数，不改旧表/旧 CHECK）；阶段 B 可信验证服务核验外部 ODR（git commit SHA + 文件 SHA-256）落库 → `open_triage_batch` → Owner 逐行调用 `record_subject_legacy_triage`（无 `p_decided_by` 参数，身份由 DB 从 `core.principal` 派生并实核；完整快照由 DB 从锁定行生成）→ 关闭批次；阶段 C `0085`（S0 锁行 + 完整快照逐字段/摘要/授权 G-2 + S3-7 二次验证；`abolished_at=decided_at` 不伪造；`legacy_inactive` 独立保留态、SD archived 只读） | **映射保留方案**（备选 B=清空重建仍可选）；**Owner 必须逐行分诊并授权批次**；外部 ODR 真实性由可信服务验证并落库，DB 不读外部文件；未决/快照冲突/授权撤销 fail-closed 阻止 0085 | **是**：数据方案二选一 + 分诊逐行决定 + ODR 载体与可信验证服务落地（系统不推断授权） |
 | U-6 | 显式引用的移除/撤销语义 | **产品决策（未决）**；Alpha 技术默认=不提供 | V0.4 仅定义显式发起+保留来源身份；未定义移除；AC-UI-206 原「移除」措辞已废止（R5）；引用序号由统一登记表 `discussion_timeline_entry` 承载（PM-15） | DB：`context_reference` 无 removed_at 列（PM-5，增量可补）；API：无移除端点；UI：无移除入口、无可移除暗示 | **Alpha 不提供移除**；引用持久存在；Owner 日后若定义移除，可无破坏增量补充（列+端点+过滤规则） | **是**（移除语义属新增产品行为；Alpha 默认仅需知情确认） |
 
 ## 4. 矩阵完备性声明（修订轮 1 更新）
@@ -142,3 +142,9 @@
 - **B2（inactive 分诊）**：见 §3 U-5 行更新。不再要求在执行迁移回滚后改写旧 schema 不允许的新状态值；分诊在旧 schema 之上通过阶段 A 追加台账完成，阶段 C `G-2` 只拒绝未分诊（或快照不一致）的 inactive 行；`abolished_at` 只取 Owner `decided_at`；`legacy_inactive` 为独立只读保留态，不伪装 abolished。本附记不构成 Owner 已授权任何分诊决定。
 - **B3（统一时间线）**：新增 `discussion_timeline_entry` 统一登记表（物理模型 PM-15），`(tenant_id, discussion_kind, discussion_id, sequence)` 单条唯一约束跨 `message`/`context_reference` 生效，解决独立唯一索引不能互斥的根因；两类条目以延迟复合 FK + UNIQUE + CHECK 形成 1:1 恰好一个；`context_reference.target_sequence` 统一改名为 `sequence`；HTTP 契约 §3.1 补齐 `cursor` 编码/解码/`kind` 绑定/`invalid_cursor`，UI V2.0 §5/§13/AC-UI-221/222 同步。
 - 冻结项核对：R1（1:1 恰一关系）、R3（GoalChat 首锁与全局锁序）、R4（指针/废除完整性）、R7（命名确认/终态矩阵/幂等）未改变语义；R8 的全量审计结论未受影响。U-5 与 U-6 仍为 Owner 决策，未擅自决定。
+
+## 7. 修订轮 3 附记（B2/B3；不重新打开 R1–R8 / U-1…U-6 分类）
+
+- **B2（授权可信性与完整快照）**：见 §3 U-5 行更新。身份复用 `core.principal`（human + is_active）与既有 JWT/OwnerScope 链；能力角色 `aipm_triage_verifier`/`aipm_triage_authorizer` 仅为数据库能力边界，不是第二套用户身份；`authorization_ref` 指向持久化的外部 ODR 验证结论（含 git commit SHA + 内容 SHA-256 + 验证人/时间），外部文件真实性由可信验证服务完成，PostgreSQL 不验证任意外部文件；授权撤销与批次关闭均为 append-only 事件；完整 13 项快照 + 规范化 SHA-256 摘要在 G-2、S3-7 与 S12 逐字段复核，不再只依赖 `updated_at`。现行单角色部署下须先完成角色分离，否则数据库无法阻断开户绕过——已列为实现前置依赖，不虚构已存在接口。
+- **B3（严格追加、不可变性与分页契约）**：统一写入函数 `append_discussion_timeline_entry` 是运行期唯一合法序号分配入口（仅分配 `next_sequence+1`）；应用角色撤销对 `discussion_timeline_entry` 的直接 INSERT/UPDATE/DELETE 与 `next_sequence` 列 UPDATE；BEFORE 触发器强制 `sequence == next_sequence` 且禁止已登记条目修改/物理删除；子表身份锚不可变、禁止删除。HTTP/UI/IVP 统一排序键仅 `sequence ASC`、游标 `{v,g,d,s,k}` 绑定 GoalChat/Discussion/生效 kind，已发出游标不会遗漏晚到旧序号。
+- 冻结项核对：B1（S0–S12 可执行顺序）、R1（恰一关系）、R3（GoalChat 普适首锁及锁序）、R4（指针/废除保护）、R7（命名确认/终态/幂等）、R8（全量审计与欠账清单）语义未变；U-1…U-6 分类原则不变；**U-5、U-6 仍为待 Owner 决策事项**，未写成已接受决定。

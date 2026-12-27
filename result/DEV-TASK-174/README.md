@@ -3,13 +3,14 @@
 - Task: [DEV-TASK-174](../../docs/开发/任务/DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md)
 - Governance issue: [#66](https://github.com/Idevance/dev-ai-om/issues/66)
 - Created: 2026-12-27
-- Status: **Executor delivery complete → 项目控制会话评审提出 R1–R8 → 修订轮 1 已交付 → 项目控制会话复审 NEEDS REVISION（B1/B2/B3）→ 修订轮 2 已交付（2026-12-27）→ 状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`；待控制会话第二轮复审与 Owner 设计验收**
+- Status: **Executor delivery complete → 项目控制会话评审提出 R1–R8 → 修订轮 1 已交付 → 项目控制会话复审 NEEDS REVISION（B1/B2/B3）→ 修订轮 2 已交付 → 项目控制会话第二轮复审 NEEDS REVISION（B2/B3）→ 修订轮 3 已交付（2026-12-27）→ 状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`；待控制会话第三轮复审与 Owner 设计验收**
 - Authority: Owner instruction 2026-12-27; scope restricted to read-only source audit and technical/documentation design（修订轮 1 授权边界同原任务：仅 `result/DEV-TASK-174/**`）.
 - Source baseline at handoff preparation: dev-ai-om main `bb81434ad5b7c61b2844c1ce0031cb055464f837`; ai-pm master `05cbe10f7d5f5ba563361345653bb682d8cdc5db`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`; React PR #7 `68ee9f13d7ab2f05ce59e9adb5e60d446f71f140`; pc-platform main `5c623372496fa97e7eebe88aea4297ef202d4ab3`.
 - Verification: handoff prompt checked against DEV-PLAN-009 active manual handoff template and the DEV-TASK-174 contract. Executor ran 2026-12-27 from dev-ai-om main `27e8b142` — **all pinned baselines re-verified zero drift**（见执行报告 §2）；no source repository modified.
 - 修订轮 1 基线（2026-12-27）：dev-ai-om `origin/main=50a449d0`（自 `f44ef2b4` 前进 5 提交：DEV-TASK-175 登记 5 提交 + DEV-TASK-170 R1.1 记录；**result/DEV-TASK-174/** 内容零变化，无基线漂移）；ai-pm 代码证据基线 `05cbe10f`（另以本地 HEAD `a226774d` 全量复核 inactive 写入点，两版结论一致）。修订轮 1 最终提交 `faf20d4388a34e9b60237fcf3d7b7098b852e667`。
 - **修订轮 2 基线（2026-12-27）**：主工作区 `C:\projects\idevance\dev-ai-om` 当时被另一会话占用（分支 `docs/dev-task-170-auth-session-remediation`，工作区干净），本轮使用独立 worktree（分支 `main`）操作；实际基线 `origin/main=2bdf78726055d0568fd07983f67e54baabd70cd4`（已确认修订轮 1 最终提交 `faf20d43` 为其祖先；`result/DEV-TASK-174/` 与修订轮 1 交付零漂移）。**本轮实际基线 SHA 记为 `2bdf78726055d0568fd07983f67e54baabd70cd4`。**
 - 修订轮 2 提交链与最终 HEAD SHA 见 **[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)** §0（交付末端 HEAD 以 `git log -1` 为准）。
+- **修订轮 3 基线（2026-12-27）**：主工作区 `D:\projects\dev-ai-om` 被另一会话占用（`docs/dev-task-170-auth-session-r4-v41` 且工作区有未提交改动），本轮使用独立 worktree `D:\projects\dev-ai-om-wt174-r3`（分支 `docs/dev-task-174-revision-round-3`）；实际基线 `origin/main=1e7dbef6adb8f6fba552983e711c8888f9920d63`（已确认修订轮 2 交付 `1e7dbef6` 为主线 HEAD；`result/DEV-TASK-174/` 与修订轮 2 交付零漂移）。**本轮实际基线 SHA 记为 `1e7dbef6adb8f6fba552983e711c8888f9920d63`。** 提交链与最终 HEAD SHA 见 **[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)** §0/§1。
 
 ## 修订轮 1（2026-12-27，R1–R8）
 
@@ -24,6 +25,13 @@
 - **B3**：新增 `goal_chat.discussion_timeline_entry` 统一登记表（PM-15），`UNIQUE (tenant_id, discussion_kind, discussion_id, sequence)` 数据库级跨类型唯一；Message/ContextReference 通过延迟复合 FK + UNIQUE + CHECK 与登记行 1:1 恰好一个；`next_sequence` 在 Discussion 行锁下递增、回滚不留空洞；`context_reference.target_sequence` 统一更名 `sequence`；HTTP timeline 游标编码/解码、kind 过滤与 `invalid_cursor`、UI §5/AC-UI-221/222、IVP 增量提案同步。
 - 同步修正的既有缺陷：PM-3 `chk_subject_legacy_inactive_shape` 逻辑错误（已废止并改为 `(status='abolished') = (abolished_at IS NOT NULL)` + 状态 CHECK）、PM-13 `fk_goal_chat_goal_discussion` FK 列数错误、PM-3 补 `subject.client_request_id` 幂等列。
 
+## 修订轮 3（2026-12-27，B2/B3）
+
+按项目控制会话第二轮直接复审结论 **NEEDS REVISION**（仅两个阻塞：B2 inactive 分诊的 Owner 授权可信性与分诊快照完整性；B3 统一 Timeline 严格追加、不可变性及 keyset pagination 稳定性）完成修复；**B1 已通过静态审查不重新打开，其他冻结内容保持不变，U-5/U-6 仍为待 Owner 决策事项**。逐项设计、权限矩阵、快照比较矩阵、事务流程、测试定义与执行分级、跨文档一致性核验见 **[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)**。
+
+- **B2**：复用 `core.principal`（human + is_active）与 JWT/OwnerScope 身份链；能力角色 `aipm_triage_verifier`/`aipm_triage_authorizer` 收敛受控函数权限；`authorization_ref` → 持久化的外部 Owner Decision Record 验证结论（git commit SHA + 文件 SHA-256 + 验证人/时间，外部文件由可信服务验证）；`decided_by` 从可信会话身份由 DB 派生，函数无 `p_decided_by` 参数；授权撤销与批次关闭 append-only；13 项完整快照 + SHA-256 摘要在 G-2/S3-7/S12 逐字段复核，S0 锁 `goal_chat`+全部 inactive `subject` 行至 COMMIT。
+- **B3**：`append_discussion_timeline_entry` 为运行期唯一合法取号入口（仅分配 `next_sequence+1`）；应用角色撤销 entry 直接 INSERT/UPDATE/DELETE 与 `next_sequence` 列 UPDATE；BEFORE 触发器强制 `sequence = next_sequence` 且禁止已登记条目 UPDATE/DELETE，子表身份锚不可变；排序键仅 `sequence ASC`，游标 `{v,g,d,s,k}` 绑定 GoalChat/Discussion/生效 kind；HTTP/UI/IVP/追溯矩阵同步。
+
 ## Artifacts
 
 | Artifact | Purpose | Provenance / status |
@@ -31,16 +39,17 @@
 | [DISPATCH-PROMPT.md](DISPATCH-PROMPT.md) | Complete manual execution handoff for an Owner-selected external executor | Project Control Session authored 2026-12-27; dispatched to executor session 2026-12-27 |
 | [EXECUTION-REPORT-2026-12-27.md](EXECUTION-REPORT-2026-12-27.md) | Full executor execution report（基线核验/认知加载/共享能力/审计发现/交付清单/未决项；§11 为修订轮 1 附记） | Executor 2026-12-27；修订轮 1 同日增补 |
 | [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) | 修订轮 1 报告（R1–R8 逐项处理结果、证据、修改文件、遗留风险、未决事项；历史记录保持不重写） | Executor 2026-12-27 |
-| [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md) | **修订轮 2 报告（B1/B2/B3 逐项修复、关键 SQL、迁移阶段与事务边界、并发完整性论证、BT-MIG/BT-TL 测试设计及执行分级、跨文档一致性、权限边界；状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`）** | Executor 2026-12-27；本轮新增 |
-| [MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md) | **完整可执行迁移 SQL：阶段 A（0084 准备 DDL）/阶段 B（Owner 分诊 runbook）/阶段 C（0085 S0–S12 单事务 DDL+DML）/阶段 D（后核验 SQL）+ 顺序依赖核对表** | Executor 2026-12-27；本轮新增（未在数据库执行） |
+| [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md) | 修订轮 2 报告（B1/B2/B3 逐项修复、关键 SQL、迁移阶段与事务边界、并发完整性论证、BT-MIG/BT-TL 测试设计及执行分级、跨文档一致性、权限边界；状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`） | Executor 2026-12-27；修订轮 2 新增 |
+| [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md) | **修订轮 3 报告（B2 授权机制与权限矩阵、快照比较矩阵、G-2/迁移事务二次验证、B3 序号分配事务、不可变性与删除策略、Keyset Pagination 完整契约、测试定义与执行分级、跨文档一致性、HCI-01 V0.4 核验、冻结范围与未解决事项；状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`）** | Executor 2026-12-27；本轮新增 |
+| [MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md) | **完整可执行迁移 SQL：阶段 A（0084 授权/分诊准备 DDL 与角色权限收敛）/阶段 B（可信 Owner 分诊 runbook）/阶段 C（0085 S0–S12 单事务 DDL+DML，含严格追加写入函数与不可变触发器）/阶段 D（后核验 SQL）+ 顺序依赖核对表** | Executor 2026-12-27；修订轮 2 新增、修订轮 3 重大更新（未在数据库执行） |
 | [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md) | ai-pm/frontend/PR/CI 源码与验证基线审计（零漂移矩阵、27 路由面、能力分级、PR#82 内容包含证明、T4-b 残余登记） | Executor 2026-12-27；只读审计（未因修订轮变更；inactive 代码证据增补见物理模型 §4.1 与修订轮报告） |
-| [V04-CONFLICT-MATRIX.md](V04-CONFLICT-MATRIX.md) | V0.4 × 既有权威文档冲突矩阵（13 冲突处置 + 9 兼容 + 未决 U-1…U-6 分类化；§5 七类旧概念 699 文件全文审计附录；§6 修订轮 2 附记 B1/B2/B3 + U-5 分诊更新） | Executor 2026-12-27；修订轮 1/2 更新 |
-| [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) | 消息可见性/执行模型/执行持久化/Output/交付要求/集成验收/设计基线 修订候选（§A–§H；§A/§B 为 R5/B3 统一序列语义、`legacy_inactive` 仅迁移存量只读） | Executor 2026-12-27；修订轮 1/2 更新 |
-| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | React UI 交互规范 V2.0 候选（对齐 V0.4；AC-UI-201…222；§5 统一时间线分页/过滤/刷新/并发新增语义、§13 legacy_inactive、AC-UI-221/222） | Executor 2026-12-27；修订轮 1/2 更新 |
-| [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) | 物理数据模型 + Migration 策略候选（PM-1…PM-15：PM-15 统一时间线登记表、恰一互指 FK、废除侧触发器、全局锁序、root 迁 legacy archive、inactive 分诊台账映射、阶段 A/C 迁移摘要） | Executor 2026-12-27；修订轮 1/2 重大更新 |
-| [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) | HTTP API 契约候选（统一 timeline 读面 + 游标编码/解码/kind 过滤/`invalid_cursor`、ReferenceView `sequence`、DTO/错误码/授权/幂等/终态矩阵/命名信任修正） | Executor 2026-12-27；修订轮 1/2 更新 |
-| [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md) | `IVP-AI-PM-HTTP-001` §9 精确增量提案（PROPOSAL/Draft；统一时间线 DB 级跨类型唯一、游标语义、`invalid_cursor`、`ReferenceView.sequence`、`legacy_inactive` 只读；含 §8 勘误建议） | Executor 2026-12-27；修订轮 1/2 更新；中央文件由控制会话整合 |
-| [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 BT/CT/FT 断言落点 + §6 修订轮 1 断言 + §7 修订轮 2 BT-MIG/BT-TL/CT-TL/FT 断言登记；全部已定义未执行） | Executor 2026-12-27；修订轮 1/2 更新 |
-| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（建议号 176/177 仅为候选不激活；两阶段迁移 0084+0085、Owner 分诊 runbook、BT-MIG/BT-TL 套件、统一时间线 UI 断言、Owner 决策点） | Executor 2026-12-27；修订轮 1/2 更新；未创建/激活任何 Task |
+| [V04-CONFLICT-MATRIX.md](V04-CONFLICT-MATRIX.md) | V0.4 × 既有权威文档冲突矩阵（13 冲突处置 + 9 兼容 + 未决 U-1…U-6 分类化；§5 全文审计附录；§6 修订轮 2 附记；§7 修订轮 3 附记 B2/B3） | Executor 2026-12-27；修订轮 1/2/3 更新 |
+| [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) | 消息可见性/执行模型/执行持久化/Output/交付要求/集成验收/设计基线 修订候选（§A–§H；§A/§B 为 R5/B3 统一序列语义、`legacy_inactive` 仅迁移存量只读） | Executor 2026-12-27；修订轮 1/2 更新（修订轮 3 核验无语义冲突，未改） |
+| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | React UI 交互规范 V2.0 候选（对齐 V0.4；AC-UI-201…222；§5 单 `sequence ASC` 与游标绑定语义、§13 legacy_inactive、AC-UI-221/222） | Executor 2026-12-27；修订轮 1/2/3 更新 |
+| [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) | 物理数据模型 + Migration 策略候选（PM-1…PM-15：PM-15 严格追加写入函数/不可变性、授权可信性与完整快照、恰一互指 FK、废除侧触发器、全局锁序、阶段 A/C 迁移摘要） | Executor 2026-12-27；修订轮 1/2/3 重大更新 |
+| [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) | HTTP API 契约候选（统一 timeline 读面 + `{v,g,d,s,k}` 游标编码/解码、单 `sequence ASC`、kind 过滤、`invalid_cursor`、ReferenceView `sequence`、DTO/错误码/授权/幂等/终态矩阵） | Executor 2026-12-27；修订轮 1/2/3 更新 |
+| [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md) | `IVP-AI-PM-HTTP-001` §9 精确增量提案（PROPOSAL/Draft；严格追加/不可变性、游标与分页契约、`invalid_cursor`、`ReferenceView.sequence`、`legacy_inactive` 只读；含 §8 勘误建议） | Executor 2026-12-27；修订轮 1/2/3 更新；中央文件由控制会话整合 |
+| [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 §6 修订轮 1 断言、§7 修订轮 2 BT-MIG/BT-TL、§7.4 BT-AUTH/BT-SNAP、§7.5 B3 16 项严格追加/不可变/分页断言登记；全部已定义未执行） | Executor 2026-12-27；修订轮 1/2/3 更新 |
+| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（建议号 176/177 仅为候选不激活；能力角色与可信 ODR 验证服务、两阶段迁移、BT-AUTH/BT-SNAP/BT-MIG/BT-TL 套件、UI 断言、Owner 决策点） | Executor 2026-12-27；修订轮 1/2/3 更新；未创建/激活任何 Task |
 
 Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。修订轮 1 提交链见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) §9（基线 `50a449d0`）。

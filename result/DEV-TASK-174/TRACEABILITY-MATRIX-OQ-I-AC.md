@@ -1,8 +1,8 @@
 # DEV-TASK-174 — OQ / I / AC 完整追溯矩阵
 
-- 日期：2026-12-27（修订轮 1：PM-13/14/10-B、API-1 统一时间线、§6 断言登记；**修订轮 2：B1/B2/B3——新增 PM-15 统一时间线登记表、迁移阶段 A/B/C（0084/0085）、§6 R5/R6 更新、新增 §7 修订轮 2 测试断言登记（BT-MIG / BT-TL / BT-CONC-09）**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）**
-- 基线：本轮实际基线 `origin/main=2bdf78726055d0568fd07983f67e54baabd70cd4`（修订轮 1 交付 `faf20d4388a34e9b60237fcf3d7b7098b852e667` 已包含在当前主线历史中）。本矩阵所有 BT/CT/FT 断言均为**已定义、尚未执行**（需实现任务阶段在真实环境执行）。
+- 日期：2026-12-27（修订轮 1：PM-13/14/10-B、API-1 统一时间线、§6 断言登记；修订轮 2：B1/B2/B3——PM-15 统一时间线登记表、迁移阶段 A/B/C（0084/0085）、§7 BT-MIG / BT-TL / BT-CONC-09；**修订轮 3：B2 授权可信性/完整快照与 B3 严格追加/不可变性/分页契约测试断言登记（BT-AUTH / BT-SNAP / BT-TL-12…21）**；记录见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 3）**
+- 基线：修订轮 3 实际基线 `origin/main=1e7dbef6adb8f6fba552983e711c8888f9920d63`（修订轮 2 交付已包含在当前主线历史中）。本矩阵所有 BT/CT/FT 断言均为**已定义、尚未执行**（需实现任务阶段在真实环境执行）。
 - 语义来源：HCI-01 V0.4 accepted candidate（I-01…I-28、AC-01…AC-32、§14 OQ 归档）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（OQ-07…OQ-11 + 跨域要求 + MINOR-2 澄清）
 - 设计元素代号：
   - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列（B2 修正状态/形状 CHECK + client_request_id）；PM-4 message 恰属一个 Discussion + timeline_entry 锚定（B3）；PM-5 context_reference（统一序列 `sequence`、1:1 绑定登记表，B3）；PM-6 execution 源绑定（归一化源 Discussion）；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 其他写路径事务（含统一时间线取号配方，B3）；**PM-13 1:1 恰好一个互指 FK（R1，B1 修正 FK 列）**；**PM-14 全局锁序与并发交错矩阵（R3）**；**PM-15 discussion_timeline_entry 统一登记表（B3）**）
@@ -116,8 +116,8 @@
 | R2 Root 迁出 | BT-MIG-01 迁移确定性 + 每条 message 对应 1 条 timeline entry；BT-MIG-08 root 归档完整性（计数+字段抽样+legacy 行=预检数）；迁移后 schema 断言：subject 无双 NULL 行、无 `uq_subject_single_root`、无 fork/current_subject 列（并入 AC-18 的 BT-DB-01） | PM-12 §4 |
 | R3 锁序 | BT-CONC-01…10 交错矩阵全绿（≥50 次重复/例，真实并发连接）；死锁=设计缺陷返工 | PM-14 |
 | R4 指针约束覆盖转换 | BT-ABS-08 翻状态不清指针→数据库异常回滚；BT-ABS-09 同事务先清后翻→通过；BT-PTR-08 并发指针 vs 废除无失效指针（=BT-CONC-01） | PM-10-B/PM-11 |
-| R5 统一时间线（B3 更新） | CT：timeline 双类条目同序列返回、统一游标 keyset + `kind` 绑定、并发追加稳定（BT-CONC-09 序号互斥）；DB 级 `uq_timeline_entry_discussion_sequence` 拒绝跨类型重复；引用字段 `sequence`；BT-TL-01…11 全绿；FT：统一时间线呈现、引用条目带来源标识与状态徽标、分页/过滤/刷新稳定（AC-UI-205/206/221 修订版） | PM-15/PM-4/PM-5/API-1/UI §5 |
-| R6 inactive fail-closed（B2 更新） | 移入 §7 BT-MIG：BT-MIG-02（无 inactive / 全部已分诊）、BT-MIG-03（部分未分诊→G-2 中止全回滚）、BT-MIG-04（分诊中断重试/幂等/改判）、BT-MIG-05（正式迁移中断重试）；分诊路径为 Owner 显式授权操作（测试 fixtures 仅模拟 Owner 调用函数，迁移永不伪造 abolished/abolished_at） | PM-12 §4.1/§4.5、MIGRATION-0084-0085-EXECUTABLE-SQL |
+| R5 统一时间线（B3 修订轮 3 更新） | CT：timeline 双类条目同序列返回、单 `sequence ASC` 排序键、游标 `{v,g,d,s,k}` keyset + `kind` 绑定、并发追加稳定（BT-CONC-09 序号互斥）；DB 级 `uq_timeline_entry_discussion_sequence` 拒绝跨类型重复、`append_discussion_timeline_entry` 严格追加与不可变（BT-TL-12…21）；引用字段 `sequence`；BT-TL-01…21 全绿；FT：统一时间线呈现、引用条目带来源标识与状态徽标、分页/过滤/刷新稳定（AC-UI-205/206/221 修订版） | PM-15/PM-4/PM-5/API-1/UI §5 |
+| R6 inactive fail-closed（B2 修订轮 3 更新） | 移入 §7 BT-MIG / BT-AUTH / BT-SNAP：BT-MIG-02、BT-MIG-03、BT-MIG-04、BT-MIG-05；BT-AUTH-01…12（授权可信性）；BT-SNAP-01…07（完整快照与迁移二次验证）；分诊路径为 Owner 显式授权操作（测试 fixtures 仅模拟已认证 Owner 主体调用受控函数，迁移永不伪造 decided_by/abolished/abolished_at） | PM-12 §4.1/§4.5、MIGRATION-0084-0085-EXECUTABLE-SQL |
 | R7 命名信任 | CT：命名请求携带 `name_confirmed_by_user` 字段被忽略（不参与判定）；active-human 才可命名；服务端写入 `official_name_confirmed_by/at`；BT-NAME-01 原断言保留（AI 403、无服务端确认不生效） | API-7/PM-12 |
 | R8 文档审计 | 非测试项；落点=冲突矩阵 §5 附录 + 后续文档修订任务清单（5.2） | V04-CONFLICT-MATRIX §5 |
 
@@ -155,8 +155,8 @@
 | BT-TL-06 按 kind 过滤后继续分页 | 交替消息/引用序列中用 `kind=message` / `context_reference` 分页：每页仅含目标 kind、序保持递增、`next_cursor` 携带真实 sequence 与 `k`；继续分页续上后续匹配项无跳号漏项；携带 `cursor.k` 与请求 `kind` 不一致 → 400 `invalid_cursor`；切换过滤从头加载结果正确 |
 | BT-TL-07 相同游标重复请求 | 同一有效 cursor 重复调用返回字节等价页（无并发变化时）；malformed/坏版本/跨 Discussion/非正整数 sequence/非法 kind cursor → 400 `invalid_cursor`；`limit` 越界 → 400 `invalid_limit` |
 | BT-TL-08 迁移历史记录无重复无遗漏 | 迁移后每 Discussion 的 entry 数=旧消息数，sequence 1..n 连续，无重复无遗漏；`next_sequence=max`；重复执行迁移（失败重试）不产生重复 entry 或重复序号（迁移前回滚保证） |
-| BT-TL-09 exactly-one 数据库拒绝 | 直接 SQL 尝试：①仅插 entry(message kind) 不插 message → 提交被延迟 FK 拒绝；②仅插 message 不插 entry → NOT NULL/FK 拒绝；③entry 同时带 message_id 与 context_reference_id 或都不带 → CHECK 拒绝；④两个 message 指向同一 entry（或 message 指向别的 message 的 entry）→ UNIQUE/复合 FK 拒绝；⑤entry.sequence 与 message.sequence 不一致或 Discussion 不一致 → `fk_message_timeline_entry_anchor` 拒绝；⑥kind 与子表不匹配 → 复合 FK 拒绝；⑦直接插入 entry 且 sequence > discussion.next_sequence → 守卫触发器拒绝 |
-| BT-TL-10 删除/归档行为 | 归档/废除（status 翻转）不删除任何 entry/message/reference，读取完整（NIT-4）；Alpha 无 DELETE 路径回归；若事务内单删 child 或 entry 未清对侧 → 提交被延迟/立即 FK 拒绝 |
+| BT-TL-09 exactly-one 数据库拒绝 | 直接 SQL 尝试：①仅插 entry(message kind) 不插 message → 提交被延迟 FK 拒绝；②仅插 message 不插 entry → NOT NULL/FK 拒绝；③entry 同时带 message_id 与 context_reference_id 或都不带 → CHECK 拒绝；④两个 message 指向同一 entry（或 message 指向别的 message 的 entry）→ UNIQUE/复合 FK 拒绝；⑤entry.sequence 与 message.sequence 不一致或 Discussion 不一致 → `fk_message_timeline_entry_anchor` 拒绝；⑥kind 与子表不匹配 → 复合 FK 拒绝；⑦应用角色直接插入 entry（任意 sequence）→ 表权限 REVOKE 拒绝；⑧属主级直插且 sequence ≠ discussion.next_sequence → `trg_timeline_entry_strict_append` 拒绝 |
+| BT-TL-10 删除/归档行为 | 归档/废除（status 翻转）不删除任何 entry/message/reference，读取完整（NIT-4）；应用角色 DELETE entry/message/reference 被 REVOKE 拒绝；属主级 DELETE 被 `timeline_entry_immutable` / `timeline_child_immutable` 触发器拒绝；归档后追加被 `append_discussion_timeline_entry` 拒绝（409 `discussion_archived`）；已发出游标在归档后仍可读 |
 | BT-TL-11 并发与全局锁序组合 | BT-CONC-09：Message 追加 vs Reference 创建并发（含同源消息/同目标/不同目标）无死锁、序号唯一连续；BT-CONC-10 全矩阵回归，断言无 entry 与子行失配、无跨类型重号；Worker finalize 取号与用户追加/引用并发同序 |
 
 ### 7.3 路径 B3 API/UI/IVP 一致性断言
@@ -168,3 +168,51 @@
 | FT-LI-01（AC-UI-222） | `legacy_inactive` Subject/Discussion 只读浏览、无写入/指针/废除入口、不显示 abolished 语义；历史引用实时渲染带「历史保留（legacy_inactive）」标识（React 实现 Task 阶段执行）。 |
 
 **执行分级**：上述 BT-MIG / BT-TL / CT-TL / FT 全部为**已定义但尚未执行**；BT 类归实现任务阶段（真实 PostgreSQL + 并发连接）；FT 类归 React 实现任务阶段。本轮仅完成静态设计与 SQL 顺序审查（见 [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)），不得表述为测试已通过。
+
+### 7.4 修订轮 3 B2 授权可信性与分诊快照测试（BT-AUTH / BT-SNAP；全部「已定义、尚未执行」）
+
+> 类别缩写：**DB-约束** = 数据库约束测试；**DB-权限** = 数据库函数权限测试；**服务端集成** = 服务端集成测试；**PG-并发** = 真实 PostgreSQL 并发测试。所有用例必须在完成角色分离（0084 角色前置）的 PostgreSQL 上以真实角色 `aipm_app` / `aipm_triage_verifier` / `aipm_triage_authorizer` / `aipm_migrator` 执行；**不得将尚未执行的测试写成通过**。
+
+| ID | 场景（任务书必测项） | 类别 | 断言（通过条件） |
+|---|---|---|---|
+| BT-AUTH-01 | 无授权角色创建分诊批次 | DB-权限 | `aipm_app` / PUBLIC 调用 `open_triage_batch` 与直插 `subject_triage_batch` 均被拒（permission denied）；仅 `aipm_triage_authorizer` 且带有效 Owner 决策时可创建 |
+| BT-AUTH-02 | 无授权角色执行分诊 | DB-权限；服务端集成 | `aipm_app` / PUBLIC 调用 `record_subject_legacy_triage` 与直插 `subject_legacy_triage` 均被拒；普通 REST/服务调用无法进入分诊函数 |
+| BT-AUTH-03 | 普通用户伪造 `decided_by` | DB-权限；服务端集成 | 函数签名不存在 `p_decided_by` 参数；`aipm_app` 直插台账伪造 `decided_by` 被权限拒绝，即使用 `SET LOCAL app.owner_principal_id` 伪造 GUC 仍因无 EXECUTE 与 `core.principal` 实核被拒；`decided_by` 恒等于已认证 Owner/受托 principal 且 `REFERENCES core.principal(id)` |
+| BT-AUTH-04 | 授权被撤销后继续分诊 | DB-权限；服务端集成；PG-并发 | `revoke_owner_decision` 后（`aipm_triage_verifier`），`record_subject_legacy_triage` 抛 `triage_authorization_revoked`；并发进行中的分诊事务在提交前读取有效决策视图并因撤销行可见而失败；G-2 抛 `migration_0085_triage_authorization_revoked` 全回滚 |
+| BT-AUTH-05 | 重复提交同一决策 | DB-约束；服务端集成 | 相同 outcome/decided_by/decided_at/rationale/batch/snapshot_digest 重复调用返回既有 revision，台账行数不增；改判或快照变更后追加新 revision 且 effective 视图取最新；并发重复提交由 `(subject_id, decision_revision)` 唯一约束与锁定保证无重复行 |
+| BT-AUTH-06 | 批次关闭后新增分诊 | DB-权限；服务端集成 | `close_triage_batch` 后新分诊调用抛 `triage_batch_closed`；既有已提交决定继续有效（未被撤销前提） |
+| BT-AUTH-07 | 授权来源追溯与 append-only | DB-约束；DB-权限 | 每行 `decided_by` FK `core.principal(id)`、`migration_batch` → `authorization_ref` → `subject_triage_owner_decision`（git commit SHA + 文件 SHA-256 + `verified_by`）；所有 6 张治理表 UPDATE/DELETE/TRUNCATE 被 `subject_legacy_triage_append_only` 拒绝；DB 不读取外部文件（由可信服务侧验证） |
+| BT-AUTH-08 | 外部 ODR 验证伪造 | DB-权限；服务端集成 | 非 `aipm_triage_verifier` 角色无法调用 `record_owner_decision_verification`；非法 SHA-256/git SHA 格式被 CHECK 拒绝；`owner_principal_id` 非 active human 被拒绝 |
+| BT-SNAP-01 | 修改 `title` 后快照校验失败 | DB-约束；服务端集成 | 分诊后更新 `subject.title`（即使 `updated_at` 有意保持原值）→ `subject_triage_snapshot_matches` 返回 false、pending 列出 `changed_fields` 含 `title`、0085 G-2 抛 `migration_0085_triage_snapshot_conflict` 全回滚 |
+| BT-SNAP-02 | 修改父级关系后快照校验失败 | DB-约束；服务端集成 | 修改 `parent_subject_id` / `fork_message_id`（含 `is_root` 重算）→ G-2 拒绝并列出 `parent_subject_id`/`fork_message_id`/`is_root` 变更 |
+| BT-SNAP-03 | 修改 `status` 后快照校验失败 | DB-约束；服务端集成 | 分诊后 `status` 不再为 `inactive` → G-2 抛 `migration_0085_stale_triage_decision` 全回滚（不静默按旧决定映射） |
+| BT-SNAP-04 | 修改 `tenant_id` / `goal_chat_id` 归属后校验失败 | DB-约束；服务端集成 | 归属任一变化 → 逐字段比较与 `snapshot_digest` 同时失败，G-2 拒绝；授权决策 tenant 与 subject tenant 不一致亦拒绝 |
+| BT-SNAP-05 | 分诊完成后、正式迁移前数据发生变化 | PG-并发；服务端集成 | 在阶段 B 与阶段 C 之间并发更新 description / cognition_digest / digest_version / created_at / title → pending 视图准确标记 `snapshot_changed_retriage_required`；重新分诊追加 revision 后 0085 成功且映射使用新快照，`abolished_at` 仍取新 `decided_at` |
+| BT-SNAP-06 | 正式迁移事务中出现快照冲突 | PG-并发 | 0085 S0 持 `goal_chat` 与 inactive `subject` 行锁期间，另一连接尝试修改 `title`/`parent_subject_id` 被阻塞至 0085 COMMIT/ROLLBACK；若通过竞争窗口先提交变更，S0 G-2 或 S3-7 二次验证抛 `migration_0085_triage_snapshot_conflict` / `migration_0085_triage_secondary_verification_failed` 并整体回滚 |
+| BT-SNAP-07 | 迁移回滚后重新执行 | 服务端集成；PG-并发 | 在 S5 后注入错误（或 BT-SNAP-06 冲突）→ 0085 DDL/DML 全回滚至「旧 schema + 0084 台账」；台账与授权决策保留、快照一致；修正后重跑 0085 成功，A1–A10 断言全绿，无重复/半迁移对象 |
+| BT-SNAP-08 | 仅 `updated_at` 不变的其他字段变化 | DB-约束 | 显式绕过 `updated_at` 更新 `title`/`description`/`cognition_digest` 等 → 摘要与逐字段比较仍检出（证明不依赖 `updated_at`） |
+
+### 7.5 修订轮 3 B3 严格追加与不可变性测试映射（16 项必测项逐项落点；全部「已定义、尚未执行」）
+
+> 类别：**DB-约束** / **DB-权限** / **服务端集成** / **PG-并发**。所有用例必须证明**数据库约束与函数权限有效**，不能只证明应用服务使用正确；例如 BT-TL-13/14 需以能直接持有表权限的角色（如属主/测试提权角色）验证触发器严格相等守卫，同时以 `aipm_app` 验证表权限 REVOKE。
+
+| # | 任务书必测场景 | 用例 ID | 类别 | 断言要点 |
+|---|---|---|---|---|
+| 1 | 正常追加 | BT-TL-12 | DB-权限；服务端集成 | 通过 `append_discussion_timeline_entry` 取得 `next_sequence+1`，登记行与 Message/Reference 同事务提交，1:1 互指，`next_sequence=max`，`has_more`/`next_cursor` 与序号一致 |
+| 2 | 直接 SQL 插入旧 sequence | BT-TL-13 | DB-权限；DB-约束 | `aipm_app` 直插 entry 被 REVOKE 拒绝；属主级绕过权限直插 `sequence=7`（`next_sequence=10`）被 `timeline_entry_direct_insert_forbidden` / `timeline_entry_sequence_must_equal_next_sequence` 拒绝 |
+| 3 | 直接 SQL 插入大于 next_sequence 的 sequence | BT-TL-14 | DB-权限；DB-约束 | 同上，`sequence=11`（`next_sequence=10`）被严格相等守卫拒绝；直接 `UPDATE next_sequence` 被权限与 `timeline_next_sequence_write_forbidden` 拒绝 |
+| 4 | 两个并发 Message 追加 | BT-TL-01 | PG-并发 | 真实并发连接 ≥50 次/例，序号 1..n 无重无漏无空洞，`next_sequence=max` |
+| 5 | 两个并发 Reference 追加 | BT-TL-02 | PG-并发 | 同上；每条 reference 恰 1 条 `context_reference` entry |
+| 6 | Message 与 Reference 并发追加 | BT-TL-03 | PG-并发 | 混合序号 1..(N+M) 无重无漏，跨类型不撞号 |
+| 7 | 分配序号后事务回滚 | BT-TL-04 | PG-并发；DB-约束 | 取号后回滚释放序号，后续事务复用该序号，已提交序列连续无空洞、无孤儿 |
+| 8 | 修改已登记条目的 sequence | BT-TL-15 | DB-约束；DB-权限 | `aipm_app` 更新被权限拒绝；属主级更新被 `timeline_entry_immutable` 拒绝；子表 `sequence` 修改被 `timeline_child_identity_immutable` 与列权限拒绝 |
+| 9 | 修改已登记条目的 Discussion 归属 | BT-TL-16 | DB-约束；DB-权限 | 更新 entry 的 `discussion_kind`/`discussion_id`/锚列或子表 Discussion 锚被触发器与复合 FK 拒绝 |
+| 10 | 修改 entry_kind | BT-TL-17 | DB-约束；DB-权限 | 更新 `entry_kind` 或替换 `message_id`/`context_reference_id` 被不可变触发器、CHECK 与复合 FK 拒绝 |
+| 11 | 删除已登记条目 | BT-TL-18 | DB-约束；DB-权限 | `aipm_app` DELETE 被 REVOKE 拒绝；属主级 DELETE 被 `timeline_entry_immutable` 拒绝；序号不回收不复用 |
+| 12 | 删除关联 Message / Reference | BT-TL-19 | DB-约束；DB-权限 | 单删任一子行被 REVOKE + `timeline_child_immutable` + 延迟 FK 拒绝；来源消息无删除路径，引用永不断链 |
+| 13 | Discussion 归档后追加 | BT-TL-20 | DB-约束；服务端集成 | `append_discussion_timeline_entry` 检测 `sd.status='archived'` 或 `subject.status<>'active'` 抛 `discussion_archived`（409）；历史 entry 与既有游标读取仍完整 |
+| 14 | 分页过程中持续新增条目 | BT-TL-05 | PG-并发；服务端集成 | 原 `next_cursor` 继续分页时已返回前缀不变、无遗漏旧序号，新增仅以更大 `sequence` 出现于后续页 |
+| 15 | kind 过滤后继续分页 | BT-TL-06 | DB-约束；服务端集成 | 过滤游标 `{v,g,d,s,k}` 携带真实 `sequence` 与 `k`；请求 `kind` 与 `k` 不一致→400 `invalid_cursor`；过滤续页无跳号漏项 |
+| 16 | 重复请求同一游标 | BT-TL-07 | 服务端集成 | 无并发变化时字节等价；非法/跨 Discussion/跨 GoalChat/错 kind 游标→400 `invalid_cursor`；`limit` 越界→400 `invalid_limit` |
+
+**执行分级（修订轮 3）**：BT-AUTH-01…08、BT-SNAP-01…08、BT-TL-01…21、BT-MIG-01…11、CT-TL-01、FT-TL-01、FT-LI-01 全部为**已定义但尚未执行**。本轮**未连接任何 PostgreSQL、未执行任何迁移或 SQL 测试**；BT 类由 Backend 实现任务在真实 PostgreSQL + 并发连接下执行，FT 类由 React 实现任务执行。
