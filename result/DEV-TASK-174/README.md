@@ -24,4 +24,4 @@
 | [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 BT/CT/FT 测试断言落点） | Executor 2026-12-27 |
 | [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（175/176 建议号；依赖排序与 Owner 决策点） | Executor 2026-12-27；未创建/激活任何 Task |
 
-Executor commits: 85961aa4 → 587c3d3d → 90875f9f → 994c8fb8 → 4fb82601 → 52159b1c → 38936fab → 30e0559c → 2b72be06 →（README+报告收尾提交）。
+Executor commits（rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。

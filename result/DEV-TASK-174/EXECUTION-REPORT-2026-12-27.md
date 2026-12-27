@@ -55,20 +55,20 @@
 
 ## 6. 交付物与提交
 
-| 交付物 | 提交 |
+| 交付物 | 提交（rebase 后最终 SHA，origin/main=`b91e34e6`） |
 |---|---|
-| V04-CONFLICT-MATRIX.md | `85961aa4`（+U-6 增补 `994c8fb8` 内） |
-| UI-INTERACTION-SPEC-V2.0-CANDIDATE.md | `587c3d3d`（引用生命周期修正 `994c8fb8` 内） |
-| V04-REVISION-CANDIDATES.md | `90875f9f` |
-| BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md | `994c8fb8` |
-| TRACEABILITY-MATRIX-OQ-I-AC.md | `4fb82601` |
-| HTTP-API-CONTRACT-CANDIDATE.md | `52159b1c`（退役清单/信封钉定/审计边界 `30e0559c` 内） |
-| IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md | `38936fab` |
-| FOLLOWUP-TASK-DECOMPOSITION.md | `30e0559c`（PR#82 处置精化） |
-| SOURCE-AUDIT-BASELINES-2026-12-27.md | `2b72be06` |
-| README.md + 本报告 | 收尾提交（推送前最后 commit） |
+| V04-CONFLICT-MATRIX.md | `e2ffe9a1`（+U-6 增补 `18c2e2e8` 内） |
+| UI-INTERACTION-SPEC-V2.0-CANDIDATE.md | `2d8bd4bb`（引用生命周期修正 `18c2e2e8` 内） |
+| V04-REVISION-CANDIDATES.md | `96420349` |
+| BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md | `18c2e2e8` |
+| TRACEABILITY-MATRIX-OQ-I-AC.md | `4e1214cc` |
+| HTTP-API-CONTRACT-CANDIDATE.md | `b167fa12`（退役清单/信封钉定/审计边界 `eed98b5d` 内） |
+| IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md | `e980f9f6` |
+| FOLLOWUP-TASK-DECOMPOSITION.md | `eed98b5d`（PR#82 处置精化） |
+| SOURCE-AUDIT-BASELINES-2026-12-27.md | `f93c390c` |
+| README.md + 本报告 | `b91e34e6` |
 
-工作分支：`main`（dev-ai-om 仅主线工作流；独立 worktree 执行，逐小步提交，推送前 fetch 复核）。
+工作分支：`main`（dev-ai-om 仅主线工作流；独立 worktree 执行，逐小步提交，推送前 fetch 复核）。执行期间他会话推进主线 +2（`ff02f13b`/`907b124a`，DEV-TASK-170 线），rebase 零冲突后推送；本文所引 SHA 均为 rebase 后最终值。
 
 ## 7. 追溯完备性与未决事项
 
