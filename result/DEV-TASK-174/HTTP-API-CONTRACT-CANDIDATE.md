@@ -1,8 +1,9 @@
 # DEV-TASK-174 — Goal-chat V0.4 HTTP API 契约候选（provider-owned）
 
-- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审 R5/R7 修订，修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
-- 修订轮 1 要点：R5 = Discussion 读面统一为「时间线」单一呈现模型（自有消息 + 显式引用共用统一序号与游标，§3.1 重写）；R7-2 = 命名确认不再信任客户端布尔标记（§3.7 重写）；R7-5 = Subject 创建补幂等键、全表锁序/幂等列对齐物理模型 PM-14。
+- 日期：2026-12-27（修订轮 1：R5/R7；**修订轮 2：B3 统一时间线游标编码/解码、kind 过滤、引用字段统一 `sequence`**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 修订轮 1 要点：R5 = Discussion 读面统一为「时间线」单一呈现模型；R7-2 = 命名确认不信任客户端布尔标记；R7-5 = Subject 创建幂等键与锁序列对齐。
+- 修订轮 2 要点：B3 = 统一时间线序号由数据库级 `discussion_timeline_entry` 唯一约束保证（物理模型 PM-15）；`cursor` 采用显式可编解码的不透明串（绑定 discussion + 有效 kind 过滤）；`ReferenceView` 字段 `target_sequence` 统一更名为 `sequence`（与 `message` 条目同义）；新增 400 `invalid_cursor`；`legacy_inactive` 仅迁移存量只读可见。
 - 协议挂接：`IVP-AI-PM-HTTP-001`（现状态：Existing implementation inventory / full route-level extraction pending；本候选为其 §9 增量提案的正文依据，见 [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md)）
 - Provider：AI-PM backend（Idevance/ai-pm）；Consumers：Idevance/frontend（React）、ai-pm-frontend（遗留，过渡）、`/mcp` 外其他授权集成
 - 语义权威：HCI-01 V0.4 + ODR；物理约束见[物理模型候选](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md)
@@ -29,18 +30,46 @@
 
 ## 3. 新增/变更路由（V0.4 增量面）
 
-### 3.1 Discussion 读面（R5 修订：统一时间线呈现模型）
+### 3.1 Discussion 读面（R5 + 修订轮 2 B3：统一时间线呈现模型、统一分页游标）
 
-**唯一消息呈现模型（与修订候选 §B §4/§5、UI 规范 §5、物理模型 PM-5 同一套语义）**：Discussion 可见集 = 自有消息 ∪ 显式引用条目，两类条目共用同一 Discussion 序号空间（消息 sequence 与引用 target_sequence 由同一 `next_sequence` 取号，Discussion 内跨类唯一且严格递增）；排序键 `(sequence ASC, id ASC)`；分页游标 = 该统一序号的 keyset（`sequence > cursor`），并发新增只出现在游标之后、已返回页永不重排。
+**唯一消息呈现模型（与修订候选 §B §4/§5、UI 规范 §5、物理模型 PM-5/PM-15 同一套语义）**：Discussion 可见集 = 自有消息 ∪ 显式引用条目。两类条目在数据库 `goal_chat.discussion_timeline_entry` 中登记，共用 `(tenant_id, discussion_kind, discussion_id, sequence)` 唯一序号空间——数据库级约束保证同一 Discussion 内跨类型不重复；`message.sequence` 与 `context_reference.sequence` 是登记行序号（被复合 FK 钉死）。排序键 = `sequence ASC`（Discussion 内唯一，等价于 `(sequence, id)`）；分页游标 = 最后返回条目的统一 `sequence` 的 keyset（`sequence > cursor.sequence`）。
 
 | 路由 | 语义 |
 |---|---|
-| `GET /v1/pm/goal-chats/{gcid}/discussions` | 该 GoalChat 的全部 Discussion：`{goal_discussion: {id, created_at}, subject_discussions: [{id, subject_id, subject_title, status: active\|archived, abolished_subject_status: active\|abolished\|legacy_inactive, archived_at}]}`；I-01/I-02 直接投影 |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}` | 单 Discussion 元数据（kind 由响应形状表达：含 subject 绑定 = SubjectDiscussion）；archived/终态只读标识 `writable:false` |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/timeline?limit=&cursor=&kind=` | **统一时间线分页**（自有消息 + 引用条目单一序列）；`cursor` = 统一序号的不透明游标；`kind` 可选过滤 `message\|context_reference`（缺省=全部，两种条目同序列返回）；响应 `{entries: [TimelineEntryView], next_cursor}`。TimelineEntryView = `{entry_kind: 'message'\|'context_reference', sequence, message?: MessageView, reference?: ReferenceView}`。MessageView = `{id, sequence, speaker: user\|team\|system, message_kind, content, metadata, attachments, actor_principal_id, created_at, execution_id?}`（team_reply 携带 execution_id）。**abolished/archived Discussion 读取照常放行**（只读历史，NIT-4） |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/context-references` | 显式引用**投影列表**（统一时间线的只读派生视图，非独立可见性面）：`{references: [{id, target_sequence, source_message_id, source_discussion: {id, kind, subject_title?, status: active\|archived\|abolished\|legacy_inactive}, source_message: {id, sequence, speaker, content_excerpt(≤240ch), created_at}, created_by, created_at}]}`；I-23 来源标识 |
+| `GET /v1/pm/goal-chats/{gcid}/discussions` | 该 GoalChat 的全部 Discussion：`{goal_discussion: {id, created_at}, subject_discussions: [{id, subject_id, subject_title, status: active\|archived, abolished_subject_status: active\|abolished\|legacy_inactive, archived_at}]}`；I-01/I-02 直接投影（`legacy_inactive` 仅迁移存量出现，只读） |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}` | 单 Discussion 元数据（kind 由响应形状表达：含 subject 绑定 = SubjectDiscussion）；archived/终态只读标识 `writable:false`（SubjectDiscussion 可写 ⇔ `sd.status='active' AND subject.status='active' AND goal_chat.status='active'`） |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/timeline?limit=&cursor=&kind=` | **统一时间线分页**（自有消息 + 引用条目单一序列）；`limit` 1..100（默认 50）；`kind` 可选 `message\|context_reference`（缺省=全部）；`cursor` 见下方编解码；响应 `{entries: [TimelineEntryView], next_cursor: string\|null, has_more: bool}`。TimelineEntryView = `{entry_kind: 'message'\|'context_reference', sequence, message?: MessageView, reference?: ReferenceView}`。MessageView = `{id, sequence, speaker: user\|team\|system, message_kind, content, metadata, attachments, actor_principal_id, created_at, execution_id?}`（team_reply 携带 execution_id）。**abolished/archived/legacy_inactive 对应 Discussion 读取照常放行**（只读历史，NIT-4） |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/context-references` | 显式引用**投影列表**（统一时间线的只读派生视图，非独立可见性面）：`{references: [{id, sequence, source_message_id, source_discussion: {id, kind, subject_title?, status: active\|archived\|abolished\|legacy_inactive}, source_message: {id, sequence, speaker, content_excerpt(≤240ch), created_at}, created_by, created_at}]}`；按 `sequence ASC` 排序；I-23 来源标识 |
 
-ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, created_at, source_discussion: {id, kind, subject_title?, status}, source_message: MessageView}`——**来源正文实时读取全量返回**（消息不可变且无删除路径，实时读取永远稳定；V0.4 §4.3「不复制正文」禁止内容快照/复制列）。呈现规则：来源 abolished/archived 时正文照常返回 + 附 `source_discussion.status` 供 UI 打「来源分支已废除/已归档」标识（UI 规范 §5.2）；引用永不断链（来源消息无删除路径，FK 保证存在）。
+**统一游标编码/解码（B3 明确化；不透明串，客户端不得解析构造）**：
+
+- 编码：`cursor = base64url_nopad( UTF-8( JSON: {"v":1,"d":"<discussion_id>","s":<last_sequence>,"k":"all"|"message"|"context_reference"} ) )`。
+  - `v`：游标版本，当前 1；`d`：该游标所属 Discussion ID（绑定路径 `did`）；`s`：最后一条已返回条目的 `sequence`（整数 ≥1）；`k`：生成该游标时实际生效的 kind 过滤（缺省 `"all"`）。
+- 解码与校验（服务端）：
+  1. base64url 解码失败、非合法 JSON、`v≠1`、缺失字段、`s` 非正整数、`k∉{all,message,context_reference}` → `400 invalid_cursor`；
+  2. `d ≠ 路径 did` → `400 invalid_cursor`（禁止跨 Discussion 复用游标）；
+  3. 请求显式给出 `kind` 且与 `cursor.k` 不一致（`cursor.k='all'` 时请求 kind 亦视为不一致，因过滤集合不同）→ `400 invalid_cursor`（切换 kind 过滤必须从第一页重新开始）；
+  4. 未给 `cursor` → 从 `sequence > 0` 开始；`cursor` 存在而 `kind` 省略 → 使用 `cursor.k`；`cursor` 与 `kind` 同时省略 → `k='all'`。
+- 查询语义（单 SQL，等价的键集分页）：
+  ```sql
+  SELECT e.entry_kind, e.sequence, e.id
+  FROM goal_chat.discussion_timeline_entry e
+  WHERE e.tenant_id = $tenant AND e.goal_chat_id = $gc
+    AND e.discussion_kind = $kind AND e.discussion_id = $did
+    AND e.sequence > $cursor_sequence_or_0
+    AND ($filter_kind IS NULL OR e.entry_kind = $filter_kind)
+  ORDER BY e.sequence ASC
+  LIMIT $limit + 1;        -- 多取 1 行判断 has_more；返回前 $limit 行
+  ```
+  条目正文经 1:1 关联读取：`message` 条目 join `goal_chat.message`；`context_reference` 条目 join `goal_chat.context_reference` 并按其 `source_message_id` 实时读取来源消息（不复制正文）。
+- 分页稳定性：
+  - 已返回页永不重排；新条目只能取得比游标更大的 `sequence`（Discussion 行锁下 `next_sequence` 单调递增，回滚的取号一并撤销、不产生可见空洞），因此加载更多只会返回 `sequence > cursor.s` 的条目，不会重复或漏掉已返回前缀之后的旧条目。
+  - 相同游标重复请求（无并发新条目时）返回完全相同的页；有并发新增时仅在其后追加，前缀页内容不变。
+  - `kind` 过滤只缩小同一有序流（`sequence` 仍来自同一登记表），游标携带最后返回条目的真实 `sequence` 与生效过滤 `k`；过滤期间新增另一类型条目不改变本过滤的后续页，缺失类型不导致跳号或漏项。
+  - `next_cursor`：有下一页时 = 以本页最后一条（`sequence`、生效 `k`、`did`）编码；无下一页时 `null`；`has_more` 表示是否还有更多匹配条目。空结果：`entries: []`, `next_cursor: null`, `has_more: false`。
+- 错误：`400 invalid_cursor`（上述任一校验失败）；`404 discussion_not_found`（含跨 GoalChat/越权同口径）；`400 invalid_limit`（limit 越界/非整数）。
+
+ReferenceView（timeline 内引用条目）= `{id, sequence, created_by, created_at, source_discussion: {id, kind, subject_title?, status}, source_message: MessageView}`——`sequence` 即引用在目标 Discussion 统一时间线中的序号（原 `target_sequence` 命名废止）；**来源正文实时读取全量返回**（消息不可变且无删除路径，实时读取永远稳定；V0.4 §4.3「不复制正文」禁止内容快照/复制列）。呈现规则：来源 abolished/archived/legacy_inactive 时正文照常返回 + 附 `source_discussion.status` 供 UI 打来源状态标识（UI 规范 §5.2）；引用永不断链。
 
 读授权：OwnerScope；timeline 与引用投影同按目标 Discussion 鉴权（无单独来源 Discussion 授权语义——同 GoalChat 内引用，来源内容已通过创建时校验）。
 
@@ -49,9 +78,9 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 `POST /v1/pm/goal-chats/{gcid}/discussions/{did}/messages`
 
 - Body：`{content: string, client_submission_id: uuid}`（幂等键，Discussion 作用域唯一；`request_payload_fingerprint` 服务端按现行 JCS SHA-256 规则计算）。
-- 服务端绑定：目标 Discussion 由路径解析（客户端不能以 lineage/当前态改变归属，V0.4 §11.2）；kind=user；speaker=user；同事务创建 Execution（queued，锚定该 Discussion+消息）。
-- 成功：`201 {message: MessageView, execution: ExecutionView\|null, replay: false}`；幂等重放（同 client_submission_id 同指纹）：`200 {...同载荷, replay: true}`；同键异文：`409 idempotency_conflict`（沿用既有语义）。
-- 错误：404 `discussion_not_found`（含跨 GoalChat/越权同口径）；409 `discussion_archived`（sd archived）；409 `goal_chat_not_active`（gd 随终态关闭/任意写于终态 GoalChat）；409 `discussion_execution_conflict`（同 Discussion 已有 queued/running Execution——V1 串行简化沿用，U-2）；400 `invalid_message`（空/超长 content）。
+- 服务端绑定：目标 Discussion 由路径解析（客户端不能以 lineage/当前态改变归属，V0.4 §11.2）；kind=user；speaker=user；目标 Discussion 行锁下 `next_sequence++` 取得统一序号并写 `discussion_timeline_entry(entry_kind='message')` + `message`（1:1 互指，PM-15）；同事务创建 Execution（queued，锚定该 Discussion+消息）。
+- 成功：`201 {message: MessageView, execution: ExecutionView\|null, replay: false}`；幂等重放（同 client_submission_id 同指纹）：`200 {...同载荷, replay: true}`（不取新序号、不新增 timeline entry）；同键异文：`409 idempotency_conflict`（沿用既有语义）。
+- 错误：404 `discussion_not_found`（含跨 GoalChat/越权同口径）；409 `discussion_archived`（sd archived，含 legacy_inactive）；409 `goal_chat_not_active`（gd 随终态关闭/任意写于终态 GoalChat）；409 `discussion_execution_conflict`（同 Discussion 已有 queued/running Execution——V1 串行简化沿用，U-2）；400 `invalid_message`（空/超长 content）。
 - 并发：goal_chat 行锁串行化（物理模型 PM-12）；无乐观头要求。
 
 ### 3.3 显式引用创建
@@ -60,8 +89,8 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 
 - Body：`{source_message_id: uuid}`；用户专属（active human）。
 - 校验：来源消息存在且属于**同 GoalChat**；来源 Discussion ≠ 目标 Discussion（同 Discussion 自引用 400）；不复制正文、不改归属（I-23/OQ-02）。
-- 行为（R5）：目标 Discussion 行锁下从统一 `next_sequence` 取号写入 `target_sequence`——引用条目进入目标 Discussion 统一时间线（§3.1）；**不触发同 Discussion Execution 串行守卫**（引用不发起执行；在途 Execution 的可见集快照边界不含其后创建的引用，属预期语义）；写前置 = GoalChat active + 目标 Discussion 可写（archived/终态 409 同消息追加口径）。
-- 成功：`201 {reference: ReferenceView}`（形状同 §3.1）；重复同对幂等返回既有引用（`201`/`200 existing:true`，不取新序号）。
+- 行为（R5 + 修订轮 2 B3）：目标 Discussion 行锁下 `next_sequence = next_sequence + 1 RETURNING` 取统一序号，先写 `discussion_timeline_entry(entry_kind='context_reference', sequence)` 再写 `context_reference(timeline_entry_id, sequence)`（同一序号、复合延迟 FK 钉死）——引用条目进入目标 Discussion 统一时间线（§3.1）；**不触发同 Discussion Execution 串行守卫**（引用不发起执行；在途 Execution 的可见集快照边界不含其后创建的引用，属预期语义）；写前置 = GoalChat active + 目标 Discussion 可写（`sd.status='active' AND subject.status='active'`；archived/legacy_inactive/终态 409 同消息追加口径）。
+- 成功：`201 {reference: ReferenceView}`（形状同 §3.1，字段为 `sequence`）；重复同对幂等返回既有引用（`200 {reference: ReferenceView, existing: true}`，不取新序号、不新增 timeline entry）。
 - 错误：404 `message_not_found`；400 `invalid_context_reference`（自引用/跨 GoalChat 由 404 口径 fail-closed）；409 `discussion_archived`/`goal_chat_not_active`；403。
 - U-6：无移除/撤销端点（未定义语义，不设；引用创建后持久存在）。
 
@@ -72,7 +101,7 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 - Body：`{derived_from_subject_id?: uuid, title?: string, description?: string, client_request_id?: uuid}`；用户专属。
 - 行为：原子创建 subject + 一对一 subject_discussion（PM-13 互指配方）；**零历史继承、零自动引用**（I-07/AC-07）；derived_from 仅来源关系；无消息锚点字段（OQ-11）。
 - 幂等（R7-5 补齐）：`client_request_id` 同租户同 GoalChat 作用域唯一（`uq_subject_client_request`）；命中即重放返回原 Subject（`replay: true`）；缺省行为不变（无幂等键的重复提交会产生两个独立 Subject，与 V1 口径一致，由客户端自行决定是否携带）。
-- 成功：`201 {subject: SubjectView, subject_discussion_id, replay: bool}`；SubjectView = `{id, derived_from_subject_id: null\|uuid, legacy_root_subject_id?, title, description, status: active\|abolished\|legacy_inactive, abolished_at?, official_name_confirmed_at?, current_direction_child_subject_id?, final_conclusion_child_subject_id?, subject_discussion_id, created_at, updated_at}`（`legacy_inactive` 仅迁移存量可见，只读；`official_name_confirmed_*` 由命名路由/创建动作服务端写入，见 §3.7）。
+- 成功：`201 {subject: SubjectView, subject_discussion_id, replay: bool}`；SubjectView = `{id, derived_from_subject_id: null\|uuid, legacy_root_subject_id?, title, description, status: active\|abolished\|legacy_inactive, abolished_at?, official_name_confirmed_at?, current_direction_child_subject_id?, final_conclusion_child_subject_id?, subject_discussion_id, created_at, updated_at}`（`legacy_inactive` 仅迁移存量可见：分诊保留的只读历史态，其 SD 为 archived，不可指针引用/不可废除/不可追加消息，非 V0.4 生命周期状态；`official_name_confirmed_*` 由命名路由/创建动作服务端写入，见 §3.7）。
 - 命名：title/description 由用户直接提供即为用户确认（OQ-03 直接输入路径）；留空则 AI 可后经 §3.7 建议流程由用户确认补名。
 - 错误：404 `derived_subject_not_found`（fail-closed）；400 `invalid_subject`。
 
@@ -138,7 +167,9 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 | `goal_chat_not_found` | 404 | 聚合不存在/越权/跨租户 fail-closed | OwnerScope |
 | `goal_chat_not_active` | 409 | GoalChat 终态后写入/终态转换前置不满足 | I-08/终态栅栏 |
 | `discussion_not_found` | 404 | Discussion 不存在/越权 | I-01/02 |
-| `discussion_archived` | 409 | archived SubjectDiscussion 写入 | I-10/NIT-4 |
+| `discussion_archived` | 409 | archived SubjectDiscussion（含 legacy_inactive 只读保留的 SD）写入 | I-10/NIT-4 |
+| `invalid_cursor` | 400 | timeline 游标解码失败/版本不符/绑定 Discussion 不符/与 kind 过滤不一致 | §3.1 B3 |
+| `invalid_limit` | 400 | timeline `limit` 非整数或越界（1..100） | §3.1 B3 |
 | `discussion_execution_conflict` | 409 | 同 Discussion 在途执行（串行简化，U-2） | 交互执行 §7.4 |
 | `idempotency_conflict` | 409 | 同幂等键异指纹 | 2.4 |
 | `invalid_message` / `invalid_subject` / `invalid_context_reference` / `pointer_target_not_direct_child` / `abolish_not_confirmed` | 400 | 校验失败（各自语义；R7-2 后命名路由无 `name_not_confirmed`——确认事实由服务端身份上下文生成） | §3 各节 |
@@ -155,8 +186,9 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 |---|---|---|---|
 | 创建 GoalChat | 现行行为（无幂等键；不新增） | 新聚合，无竞争 | — |
 | 创建 Subject/派生 | `client_request_id`（同租户同 GoalChat 作用域唯一；命中重放） | goal_chat 行锁串行（PM-14） | GoalChat active；derived 存在 active |
-| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放 | goal_chat 行锁 → discussion 行锁取号（PM-14） | GoalChat active；Discussion 可写；同 Discussion 无在途执行 |
-| 创建引用 | 同对唯一表达式索引幂等（返回既有，不取新序号） | goal_chat 行锁 → 目标 discussion 行锁取号（PM-14） | GoalChat active；目标 Discussion 可写；来源同 GoalChat |
+| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放；命中重放不取新序列 | goal_chat 行锁 → discussion 行锁 `next_sequence++` 取号 → INSERT timeline entry → INSERT message（PM-14/PM-15） | GoalChat active；Discussion 可写（SD active 且 Subject active）；同 Discussion 无在途执行 |
+| 创建引用 | 同对唯一索引 `uq_context_reference_unique_pair` 幂等（返回既有，不取新序号、不写 entry） | goal_chat 行锁 → 目标 discussion 行锁 `next_sequence++` 取号 → INSERT entry → INSERT reference（PM-14/PM-15） | GoalChat active；目标 Discussion 可写；来源同 GoalChat 且来源≠目标 |
+| timeline 读取 | 只读；游标无服务端状态（同一游标重复请求结果一致） | 无需行锁；keyset 扫描 `uq_timeline_entry_discussion_sequence` | 任意状态可读（含 archived/abolished/终态） |
 | 指针 PUT | 天然幂等（同值重复=成功） | goal_chat 行锁 → subject 行锁 + FK/触发器（PM-14） | 父 active；目标 active 直接子分支 |
 | 废除 | 状态前置幂等拒绝（重复=409） | goal_chat → 父 subject → 目标 subject → SD 行锁链（PM-11/PM-14） | active + 无在途 + confirm |
 | 命名 PUT | 天然幂等（同值重复=成功并刷新确认时间） | goal_chat 行锁 → subject 行锁 | active human（确认事实服务端生成，R7-2）；GoalChat active |
@@ -172,12 +204,12 @@ ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, 
 - Output 创建：owner=路径 GoalChat（不可传 owner）；provenance 由服务端从创建时上下文推导（当前 Discussion/Subject），不可由调用方改写为其他 GoalChat 资源；响应回显 provenance（§3.9）。废除/选择/恢复/清空不产生任何 Output 写路径（I-09；无端点）。
 - Execution 读取安全子集不变（lease/token/owner 永不出 API）；执行级取消规则不变；回复路由由服务端按源 Discussion 锚执行（无任何“重定向回复”端点，I-08）。
 - Context Manifest：纯内部 + 审计读面（既有）；引用条目（跨 Discussion 材料）随 manifest jsonb 记录来源身份；无外部写端点。
-- 消息可见性统一执行（RC-§B §5，R5 统一时间线语义）：REST timeline 读取、模型上下文组装、Execution 回复追加共用同一 Discussion 解析器与统一序号空间；本候选不新增任何绕过 Discussion 边界的读端点；`context-references` 列表是 timeline 的只读投影，不构成第二可见性面。
+- 消息可见性统一执行（RC-§B §5，R5 + 修订轮 2 B3 统一时间线语义）：REST timeline 读取、模型上下文组装、Execution 回复追加共用同一 Discussion 解析器与 `discussion_timeline_entry` 统一序号空间；本候选不新增任何绕过 Discussion 边界的读端点；`context-references` 列表是 timeline 的只读投影，不构成第二可见性面。任何「复制正文/快照/引用失效状态」均不引入（实时读取来源消息）。
 
 ## 7. 兼容与消费方迁移点（供 IVP 增量提案与实现 Task 引用）
 
 1. `current_subject_id` 移除 → frontend/ai-pm-frontend 消费方改用 §3.1 discussions 读面（GoalDiscussion 默认态）。
 2. fork Subject 路由退役 → 新 `POST subjects`（derived_from 可选、`client_request_id` 幂等可选）。
-3. 旧消息按 subject 查询 → 统一时间线读面 `GET .../discussions/{did}/timeline`（R5：含自有消息与引用条目；discussion id 由 §3.1 列表/详情获得；写入路由 `POST .../discussions/{did}/messages` 路径不变）。
+3. 旧消息按 subject 查询 → 统一时间线读面 `GET .../discussions/{did}/timeline`（R5/B3：含自有消息与引用条目；统一 `sequence` 与 `cursor` 编解码见 §3.1；`kind` 过滤绑定在游标 `k` 中；discussion id 由 §3.1 列表/详情获得；写入路由 `POST .../discussions/{did}/messages` 路径不变）。
 4. `goal_chat_conflict`（在途执行）→ `discussion_execution_conflict`（保留旧码一版本兼容期）。
 5. 新增路由全部 additive；无破坏性 header/语义变更；timeline 响应形状为新增面（无旧消费方）。

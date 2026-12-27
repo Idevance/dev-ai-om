@@ -1,7 +1,7 @@
 # HCI-01 Goal-chat 1.0 Alpha — UI 交互规范 V2.0 候选（对齐 V0.4）
 
-- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审 R5 修订——§5 改为统一时间线呈现、AC-UI-206 废除「移除」暗示；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）；待项目控制会话复审与 Owner 设计验收；不构成实现授权**
+- 日期：2026-12-27（修订轮 1：R5 统一时间线、AC-UI-206 废除「移除」暗示；**修订轮 2：B3 时间线分页/过滤/并发新增/游标稳定语义、`legacy_inactive` 仅迁移存量只读展示**；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；待项目控制会话复审与 Owner 设计验收；不构成实现授权**
 - 取代目标：本候选获 Owner 接受后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
 - 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492…`）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)；本文不得引入 V0.4 之外的产品语义。
 - 前端方向：**React 唯一**（OQ-04）；Vue 仓库处置不在本文范围。
@@ -84,16 +84,20 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 
 ## 5. 消息呈现与显式引用
 
-### 5.1 消息流（R5 修订：统一时间线）
+### 5.1 消息流（R5 修订：统一时间线；修订轮 2 B3：分页/过滤/并发新增/刷新语义）
 
-- 当前 Discussion 主时间线 = **统一时间线**：自有消息与显式引用条目按服务端统一序号单一序列呈现（API 契约 §3.1 `timeline`）；可见性由服务端保证，前端不得隐藏/过滤模拟隔离。
+- 当前 Discussion 主时间线 = **统一时间线**：自有消息与显式引用条目按服务端统一序号（`sequence`，单一递增序列，数据库级跨类型唯一）单一序列呈现（API 契约 §3.1 `timeline`）；可见性由服务端保证，前端不得隐藏/过滤模拟隔离。
 - 自有消息作者区分为 User / Team（AI 统一团队回复，可带参与角色元数据）/ System；每条团队回复对应一次 Execution（唯一最终回复）。
-- 分页/游标遵循 API 契约的**统一序号稳定游标**（消息与引用共用）；不得整流拉取后前端过滤；并发新增只出现在游标之后，已加载页不重排。
+- **分页**：首屏请求无 `cursor`；「加载更多」/触顶加载使用服务端返回的 `next_cursor` 原样回传（不透明串，前端不得解析、拼接或构造）。`next_cursor=null` 即到底，不再请求。不得整流拉取后前端过滤；不得在前端按 `sequence` 排序或去重（顺序与身份由服务端 `entries` 权威给出；条目身份用 `entry_kind + sequence`）。
+- **kind 过滤**（如「全部 / 仅消息 / 仅引用」）：切换过滤 = 以新过滤参数从首屏（无游标）重新加载；同一过滤下加载更多沿用该过滤对应的 `next_cursor`。过滤只缩小同一有序流，不改变已返回条目的顺序；服务端对「游标与过滤不匹配」返回 400 `invalid_cursor`，前端应提示并回到首屏重新加载，不得静默重试旧游标。
+- **刷新**：手动刷新/状态轮询完成刷新/切回当前 Discussion 时，重置游标并从首屏重新加载（或等价地以服务端最新页替换已加载集合）；刷新后若在途 Execution 完成，新的 team_reply 依其统一 `sequence` 出现在末尾。
+- **并发新增**：分页期间其他成员/异步回复新增的条目只会取得比现有条目更大的 `sequence`，因此只出现在当前已加载前缀之后的页或下次刷新；已加载页不重排、不重复。前端不做乐观插入的自造序号；提交成功后的用户消息以服务端响应中的 `sequence`/条目为准。同一游标重复请求（如网络重试）返回相同页，前端幂等合并即可（按 `entry_kind + sequence` 去重）。
+- 错误态：`invalid_cursor` 清理本地游标并重新首屏加载；其他读失败按统一错误呈现，保留已加载内容不丢。
 
-### 5.2 显式引用呈现（V0.4 §4.3/§8.5；R5 修订）
+### 5.2 显式引用呈现（V0.4 §4.3/§8.5；R5 修订；修订轮 2 字段统一 `sequence`）
 
-- 引用条目在时间线中按统一序号排序出现，必须**携带来源标识**（来源 Discussion 名称 + 来源消息定位 + 来源分支状态），与自有消息在视觉与语义上区分；不得伪装成本 Discussion 消息。
-- 引用正文为**实时读取**（服务端返回全量来源消息，前端不本地缓存副本作为权威）；来源分支 abolished/archived 时正文照常渲染并显示「来源分支已废除/已归档」标识（历史保留可读，NIT-4）；引用永不断链（来源消息无删除路径）。
+- 引用条目在时间线中按统一序号排序出现（字段 `sequence`，与消息同义；不使用 `target_sequence`），必须**携带来源标识**（来源 Discussion 名称 + 来源消息定位 + 来源分支状态），与自有消息在视觉与语义上区分；不得伪装成本 Discussion 消息。
+- 引用正文为**实时读取**（服务端返回全量来源消息，前端不本地缓存副本作为权威）；来源分支 abolished/archived 时正文照常渲染并显示「来源分支已废除/已归档」标识（历史保留可读，NIT-4）；来源为迁移存量的 `legacy_inactive` 时同样实时渲染，并显示「历史保留（legacy_inactive）」且不提供任何写入/指针/废除入口；引用永不断链（来源消息无删除路径）。UI 不引入引用「失效/已删除」状态。
 - 引用由用户显式发起（选择器：从 GoalDiscussion 或来源 SubjectDiscussion 选取消息）；新建 Subject 不自动建立引用。
 - 引用不可复制正文归属、不转移所有权。
 - **引用的生命周期（能否移除/撤销）V0.4 未定义**：本文不引入移除/撤销语义；Alpha 实现按「创建后持久存在」呈现，UI 不提供任何移除入口、不渲染可移除暗示；若需要移除能力，须作为新增产品语义提交 Owner 决策（见冲突矩阵 U-6）。
@@ -176,7 +180,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 | GoalDiscussion / SubjectDiscussion | 各自独立持久身份；当前 Discussion 是客户端阅读/写入目标 |
 | Message | 恰属一个 Discussion；归属不可变 |
 | 分支选择（当前方向/最终结论） | 父 Subject 的两个独立持久指针；非生命周期状态 |
-| Subject 生命周期 | active / abolished；SubjectDiscussion：active / archived |
+| Subject 生命周期 | active / abolished（V0.4）；`legacy_inactive` 仅作迁移存量只读历史保留态出现（非 V0.4 生命周期、不可写入/指针/废除，UI 只读展示）；SubjectDiscussion：active / archived（archived 来源：所属 Subject 废除，或迁移分诊为 abolished/legacy_inactive） |
 | Outputs | GoalChat 所有；来源 Discussion/Subject 为 provenance |
 
 不得混淆：当前 Discussion 与 Subject 生命周期；未选分支与 abolished；引用内容与自有消息；AI 建议与用户确认；保留与采纳；恢复与选择。
@@ -215,3 +219,5 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 | AC-UI-218 | Execution 等待语义 | 同 Discussion 在途期间禁用发送；轮询完成事实；刷新后中性未知 |
 | AC-UI-219 | 终态保护 | Completed/Cancelled 后拒绝新写入；继续探索新建 Goal-chat |
 | AC-UI-220 | OwnerScope 拒绝 | 无权/跨 tenant 拒绝且不泄露存在性 |
+| AC-UI-221 | 时间线分页/过滤/刷新稳定（B3） | 「加载更多」原样使用 `next_cursor`；切换 kind 过滤从首屏重载且游标不跨过滤复用（`invalid_cursor` 时回退首屏）；分页期间并发新增只出现在后续页或刷新后，已加载页不重排不重复；同一游标重复请求幂等合并；前端不做本地排序或自造序号 |
+| AC-UI-222 | legacy_inactive 只读展示（B2） | 迁移存量 `legacy_inactive` 的 Subject/Discussion 可只读浏览与历史引用实时渲染，标注历史保留；无写入、无指针选择、无废除入口；不呈现为 abolished（无 abolished_at 语义）；不出现于新写路径 |
