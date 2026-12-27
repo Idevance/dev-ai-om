@@ -11,8 +11,8 @@
 
 既有 Goal-chat REST 面按路由清单（`apps/pm-api/src/pm_goal_chat.rs`；详见源审计报告 §4）：GoalChat 创建/详情/列表、Subject 创建（fork 语义，将退役）/列表、消息读取/追加、Execution 读取（D19-2 详情+参与视图）/执行级取消、collaboration-mode 切换、Goal 读写确认、Output CRUD、Workspace 视图、Domain Context / cognition / refresh、discovery、handoff、audit。
 
-- **保留且行为不变**：GoalChat 创建（含 collaboration_mode）、Goal 族、Output 族（响应增量字段见 §6）、Workspace/Domain Context/cognition/refresh、discovery、handoff、Execution 详情/参与视图/执行级取消、collaboration-mode PATCH。
-- **退役**：fork Subject 创建路由（`fork_message_id` 语义，OQ-11）→ 由 §3.4 新 Subject 创建路由取代（增量期可保留路由位但返回 410/由实现 Task 决定移除节奏——默认：迁移合并后同 PR 移除，前端消费方同步切换）。
+- **保留且行为不变**：GoalChat 创建（含 collaboration_mode）/列表/详情、Goal 族（list/create/update/confirm）、Output 族（create/get/update/retain；响应增量字段见 §6）、`GET /v1/pm/goal-chat-outputs/discover`（跨 GoalChat 发现，160 字符最小披露）、Workspace/Domain Context/cognition/refresh、handoff 族、complete/cancel GoalChat、Execution 详情/参与视图/执行级取消（DEV-TASK-168 ★4 路由）、collaboration-mode PATCH。member_team 无成员管理 REST（种子目录 `goal_chat.team_member` 三行，设计 §5.1 明示无管理 API）——本候选不新增。
+- **退役（随迁移合并同 PR 移除，消费方同步切换）**：① `POST .../subjects`（fork 语义，`fork_message_id`，OQ-11）→ 由 §3.4 取代；② `POST .../subjects/{subject_id}/select`（current-subject 切换，`goal_chat.current_subject_id` 随 U-1 缺省移除）→ 由 Discussion 读面（§3.1）取代；③ `GET .../subjects/{subject_id}/messages` → 由 `GET .../discussions/{did}/messages` 取代；④ `POST .../messages`（body 携带 `subject_id` 的追加）→ 由 `POST .../discussions/{did}/messages` 取代。
 - **行为变更**：消息读取/追加/Execution 锚从 MainConversation+Subject 重锚定到 Discussion（§3.1–3.3、§5）；`goal_chat_conflict` 的在途执行冲突码细化为 `discussion_execution_conflict`（旧码保留兼容期映射）。
 
 ## 2. 授权矩阵（全端点）
@@ -95,7 +95,7 @@
 | Goal 正式名称 | 沿用既有 Goal upsert/confirm 路由（确认动作即用户确认事实；本候选不新增 Goal 路由） |
 
 - 用户专属；`name_confirmed_by_user ≠ true` → 400 `name_not_confirmed`；AI/Worker → 403（I-21：AI 建议永不直接生效；用户采纳 = 用户自己发本请求）。
-- 成功：`200 SubjectView`（title 更新 + updated_at）；审计沿用现行 audit 面（命名操作记录）。
+- 成功：`200 SubjectView`（title 更新 + updated_at）。命名操作审计：V0.4 §3.4 明示属既有审计任务范围、本候选不定义审计 schema；现行 goal-chat 命名/创建类写路径未接 `governance.audit_log`（审计缺口 OD-04=B 已接受并另立任务）——本端点审计跟随该任务落位，不构成阻塞。
 - AI 建议的线下载体：AI 建议仅存在于 team_reply 消息内容/结构化 envelope（现行 TeamEnvelope 机制），**无建议落库端点**——建议不是资源，不产生持久名称。
 
 ### 3.8 Subject 废除（D-07…D-11/OQ-09）
@@ -123,7 +123,7 @@
 
 ## 4. 错误信封与错误码登记
 
-沿用 ai-pm 既有错误信封结构（`GoalChatError` → HTTP 映射：Validation→400 / Conflict→409 / NotFound→404 / Forbidden→403 / Db→500；信封字段以实现现行 shape 为准——实现 Task 须以路由级契约测试锁定 shape，本候选登记 code 词汇表）：
+沿用 ai-pm 既有错误信封（`apps/pm-api/src/support.rs`：`ApiError` → body `{"message": "<machine code>"}`；`GoalChatError` 映射 Validation→400 / Conflict→409 / NotFound→404 / Forbidden→403 / Db→500）——实现 Task 须以路由级契约测试锁定本节 code 词汇表：
 
 | code | HTTP | 语义 | 引用不变量 |
 |---|---|---|---|
