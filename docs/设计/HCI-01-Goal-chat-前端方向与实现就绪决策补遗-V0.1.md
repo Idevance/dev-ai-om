@@ -3,7 +3,7 @@
 - 日期：2026-12-27
 - 状态：**OWNER DECISION ACCEPTED — DESIGN AMENDMENT; implementation NOT AUTHORIZED**
 - 基础设计：HCI-01 V0.4 accepted candidate, blob `f99181f9f4cf115e4a5a12e542153d6733784f3f` on `docs/dev-task-173-minor-remediation`.
-- Owner authority: [DEV-TASK-174 Owner Decision Addendum](../../result/DEV-TASK-174/OWNER-DECISION-ADDENDUM-2026-12-27.md).
+- Owner authority: [DEV-TASK-174 Owner Decision Addendum](../../result/DEV-TASK-174/OWNER-DECISION-ADDENDUM-2026-12-27.md) and [DEV-决策-031](../开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md).
 - Scope: supersedes the V0.4 frontend-direction decision only; all other V0.4 domain semantics remain unchanged.
 
 ## 1. Supersession of the previous frontend decision
@@ -15,7 +15,7 @@ V0.4 OQ-04 / ODC-11 recorded “Vue abandoned; React is the sole future frontend
 - Primary repository: `Idevance/ai-pm-frontend`.
 - The existing repository is an independent Vue 3 application. Its inspected `main` branch package manifest declares Vue `^3.5.35`, Vite `^8.0.10`, Vue Router `^5.1.0`, Pinia `^3.0.4`, VueUse, Reka UI, and Vitest. The repository README identifies this repository as the frontend source of truth.
 - The UI design must consume the existing Vue 3 application shell, routing, stores, contracts, HTTP package, component conventions, design tokens, and test infrastructure after a fresh baseline audit at implementation-task start.
-- React is not the primary implementation target. React-specific architecture documents and app-shell work are historical/separately scoped evidence, not prerequisites for HCI-01 Vue implementation.
+- React is not the primary implementation target. The `Idevance/frontend` React line and its tasks 165/166/167/169/170/175/178 are **Paused / Authorization Suspended** under DEV-决策-031; their artifacts remain historical evidence, not prerequisites for HCI-01 Vue implementation.
 - No dual-frontend strategy is introduced.
 - This decision does not authorize deleting or modifying the React repository, Vue repository, branches, PRs, or source code. Any implementation requires a separate task and explicit authorization.
 
