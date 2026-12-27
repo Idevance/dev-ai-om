@@ -1,6 +1,6 @@
 # DEV-TASK-170 — Round 4 Candidate Manifest
 
-**Snapshot:** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
+**Snapshot:** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
 **Parent:** `d18d7f916359153f7a5481c3771ea9573d6e9f0a`
 **Base V0.5 candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Manifest scope:** all changed documentation paths in the Round 4 candidate diff against the historical V0.5 base, excluding this manifest file itself (a manifest cannot contain its own Blob SHA without a self-reference). Every value below was fetched from the exact pre-manifest tree; this manifest update is the final candidate commit and does not change the listed files.
