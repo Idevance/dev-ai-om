@@ -393,3 +393,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-175 — React 前端统一 Button / IconButton 公共组件实施](DEV-TASK-175-React前端统一Button公共组件实施.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Ready · Authorized（仅公共 Button/IconButton、现有按钮迁移、测试及 frontend AGENTS.md 护栏）** — Owner 2026-12-27「go」；[Issue #67](https://github.com/Idevance/dev-ai-om/issues/67)；frontend 分支 [feat/dev-task-175-button-system](https://github.com/Idevance/frontend/tree/feat/dev-task-175-button-system) 从 feat/dev-task-170-auth@7419a4ac75dd0164335542a89e50f7f7e7c5d6c7 创建；[handoff](../../../result/DEV-TASK-175/DISPATCH-PROMPT.md) | Owner 选择执行会话并按 DEV-PLAN-009 手工交接 → 实施/验证 → Project Control Session 直接代码验收；不含合并/发布/部署 |
+
+
+## React shared UI primitives — second batch — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-178 — React 前端第二批公共 UI 组件实施](DEV-TASK-178-React前端第二批公共UI组件实施.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **In Progress · Authorized（Input / Card / Badge / Tabs / StatusNotice）** — Owner 2026-12-27「获取 main 最新代码。然后继续执行公共组件」；[Issue #68](https://github.com/Idevance/dev-ai-om/issues/68)；frontend branch [feat/dev-task-178-shared-ui-primitives](https://github.com/Idevance/frontend/tree/feat/dev-task-178-shared-ui-primitives) 从 main@e2eeb3c81475263546bbd9b641c2e3f29e92dce6 创建 | 组件实现与适用用法迁移 → 测试/lint/typecheck/build → Project Control Session 直接代码验收；不含合并/发布/部署 |
