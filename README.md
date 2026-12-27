@@ -33,6 +33,7 @@
 - [SEM 通信协议概览](docs/架构/SEM-通信-协议-概览.md) — SEM 相关协议的关系与完整执行通信链。
 - [开发管理索引](docs/开发/README.md) · [运行模型](docs/开发/运行-模型.md) · [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
 - [受管理项目](docs/开发/项目/README.md) · [React 前端项目说明](docs/开发/项目/frontend-react.md) · [任务索引](docs/开发/任务/README.md)
+- [DEV-TASK-171 设计修订与复审归档](result/DEV-TASK-171/README.md) — HCI-01 V0.2 候选、决策追溯矩阵与独立复审状态。
 - [迁移记录](迁移-2026-12-07.md)
 
 ## 跨仓库通信协议
