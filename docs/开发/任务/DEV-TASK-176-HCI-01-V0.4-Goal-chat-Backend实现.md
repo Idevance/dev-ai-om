@@ -34,6 +34,10 @@ Historical source audit baseline: `Idevance/ai-pm/master@05cbe10f7d5f5ba56336134
 - GoalChat, Subject and Discussion use the accepted independent HCI-01 V0.4 model; do not silently reuse legacy Conversation storage or import legacy implementation semantics.
 - Vue 3 `Idevance/ai-pm-frontend` is the sole active frontend direction. Backend work must not modify either frontend repository.
 
+## 3.1 Explicit resolution of the repository Greenfield rule
+
+The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.md` state the default Greenfield rule: do not preserve/migrate never-released historical data or behavior. The Owner's explicit U-5 decision for this Task creates a **narrow, task-specific exception**: preserve/map only the existing Alpha/local GoalChat dataset identified by the pre-migration inventory, with a verified backup and per-row Owner decisions for legacy inactive Subjects. This is not a general reversal of the Greenfield policy and does not authorize production data operations, broad compatibility layers, dual writes, or preservation of unrelated legacy behavior. If the actual source dataset or environment cannot be identified as the Owner-approved Alpha/local data, stop and request clarification rather than extending the exception.
+
 ## 4. Scope and work packages
 
 ### T-B0 — Capability roles and trusted Owner Decision Record verification
