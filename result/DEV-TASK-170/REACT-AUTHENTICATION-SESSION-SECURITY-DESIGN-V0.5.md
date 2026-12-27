@@ -395,7 +395,7 @@ Owner decisions remain **PENDING** (not decided by executor): `OD-AUTH-01` refre
 
 ## 11. Final status
 
-**REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW.**
+**READY_FOR_INDEPENDENT_REVIEW.** This is a review handoff only; the design is not accepted.
 
 - REV-170-01…04 addressed with redesigned sections §4–§7 and explicit backend capability gaps; no frontend-only fake guarantees.
 - V-02/V-09/V-11 re-checked with fresh source/artifact/runtime evidence; one V1.0 factual error corrected (per-tenant username uniqueness); runtime evidence separated from deployment config; container-level runtime remains UNKNOWN.
