@@ -76,3 +76,11 @@
 | [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（建议号 176/177 仅为候选不激活；能力角色含 `aipm_timeline_fn` 与可信 ODR 验证服务、两阶段迁移、BT-AUTH/BT-SNAP/BT-MIG/BT-TL/BT-TXN/BT-TOCTOU/BT-CAP 套件、UI 断言、Owner 决策点、§4 修订轮 4 增量） | Executor 2026-12-27；修订轮 1/2/3/4 更新；未创建/激活任何 Task |
 
 Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。修订轮 1 提交链见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) §9（基线 `50a449d0`）。
+
+
+## Owner direction update — 2026-12-27
+
+- [DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) is the project-level authority for HCI-01: Vue 3 `Idevance/ai-pm-frontend` is the sole planned frontend direction; U-5 uses Alpha data mapping/retention; U-6 means Alpha has no Context Reference removal capability.
+- The historical React Frontend implementation proposal in [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) is superseded for HCI-01. Its historical wording is retained as provenance and must not be used as current direction.
+- **DEV-TASK-177 — HCI-01 V0.4 Goal-chat Vue 3 Frontend Implementation** has been formally registered as **Proposed / Not Authorized**: [Task contract](../../docs/开发/任务/DEV-TASK-177-HCI-01-V0.4-Goal-chat-Vue3前端实现.md), [Governance Issue #71](https://github.com/Idevance/dev-ai-om/issues/71).
+- DEV-TASK-174 static design review PASS does not equal complete Owner design acceptance. The Vue 3 UI specification and provider-owned HTTP contract also remain acceptance gates. No implementation, database migration, backend/API change, merge, release or deployment is authorized by this registration.
