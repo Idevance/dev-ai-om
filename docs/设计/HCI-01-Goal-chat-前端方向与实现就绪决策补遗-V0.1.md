@@ -44,7 +44,7 @@ The detailed decision and authorization boundary are recorded in the linked Owne
 
 ## 4. Implementation boundary
 
-This amendment is design-only. It does not activate DEV-TASK-176/177 or authorize source changes, database migration, row-level triage, merge, release, deployment, or repository cleanup. Existing DEV-TASK-175 remains under its own authorization and scope.
+This amendment is design-only. It does not activate DEV-TASK-176/177 or authorize source changes, database migration, row-level triage, merge, release, deployment, or repository cleanup. DEV-TASK-175 is paused/suspended under DEV-决策-031; this amendment does not resume or retarget it.
 
 ## 5. Verification basis
 
