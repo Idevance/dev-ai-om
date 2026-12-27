@@ -38,7 +38,7 @@ DEV-TASK-174 设计候选 ──Owner 验收──┬─→ [176 Backend 实现]
 
 **Owner 决策点（登记时需裁决）**：
 1. **PR #82 处置**：GitHub 上 OPEN 的 stacked 分支 `feat/goal-chat-alpha-subject-adjustments`（head `8c22f543`，base `feat/goal-chat-alpha-s1-foundation`）经审计确认其头提交**已通过合并 `4dd73646` 完全进入 master**（内容=测试 A-F 补测 + CI 触发配置，零产品代码差异；`git merge-base 05cbe10f 8c22f543` = `8c22f543` 本身）——PR OPEN 状态为陈旧登记。建议=关闭并留档（contained-in-master），须 Owner 裁决；176 不涉该分支。
-2. **alpha 数据处置与 inactive 分诊授权（B2 修订轮 3 更新）**：物理模型候选 §4 映射保留方案 vs 清空重建备选 B（Owner 指定其一，随迁移设计定案）；若采用映射保留且库中存在旧 `inactive` 行——Owner 必须先裁决能力角色拆分与可信 ODR 验证服务载体（外部 Owner Decision Record 的受控仓路径、commit SHA、文件 SHA-256、Owner `core.principal.id`），随后在 TEST/升级环境按阶段 A（0084）→ 阶段 B runbook **逐行**决定 outcome（`abolished` 或 `legacy_inactive`）、由可信会话记录 `decided_by`/`decided_at`/`rationale` 并授权分诊批次（批次 tenant/purpose/target/authorized_by/authorization_ref 由 DB 从持久化 Owner 决策派生），然后才允许执行阶段 C（0085）；未分诊、快照冲突或授权撤销行 fail-closed 阻止 0085。系统不推断 Owner 授权；Backend 实现 Task 只交付角色/服务/runbook/函数与演练证据，不代决定。
+2. **alpha 数据处置与 inactive 分诊授权（B2 修订轮 3 更新；U-5 已裁决）**：Owner 已接受 Option A 映射保留；不再保留清空重建作为待选择方案。若采用映射保留且库中存在旧 `inactive` 行——Owner 必须先裁决能力角色拆分与可信 ODR 验证服务载体（外部 Owner Decision Record 的受控仓路径、commit SHA、文件 SHA-256、Owner `core.principal.id`），随后在 TEST/升级环境按阶段 A（0084）→ 阶段 B runbook **逐行**决定 outcome（`abolished` 或 `legacy_inactive`）、由可信会话记录 `decided_by`/`decided_at`/`rationale` 并授权分诊批次（批次 tenant/purpose/target/authorized_by/authorization_ref 由 DB 从持久化 Owner 决策派生），然后才允许执行阶段 C（0085）；未分诊、快照冲突或授权撤销行 fail-closed 阻止 0085。系统不推断 Owner 授权；Backend 实现 Task 只交付角色/服务/runbook/函数与演练证据，不代决定。
 3. T-B 拆片为一次派发还是逐片派发（DEV-PLAN-009 并行/串行规则）。
 
 ## 2. DEV-TASK-177（建议号，修订轮 1 改）— Goal-chat Vue 3 前端实现
@@ -46,18 +46,18 @@ DEV-TASK-174 设计候选 ──Owner 验收──┬─→ [176 Backend 实现]
 | 项 | 内容 |
 |---|---|
 | 仓库 | `Idevance/ai-pm-frontend`（Vue 3 主方向；复用其现有 app shell、路由、Pinia stores、HTTP/contracts packages、设计 Token、组件与 Vitest 护栏） |
-| 基线（派发时核验） | `main@1943af3de255cc8d052484d6cfa2ec4a38880a7e`（README-only）+ DEV-TASK-167 PR #7 状态；**开工前置：PR #7 已验收合并或 Owner 明确续作指示** |
-| Goal | 按 [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md)（修订轮 3）实现 Goal-chat 工作区（双 Discussion 导航 + 固定三区 Context Panel + Subject 详情抽屉 + **统一时间线**/引用呈现/分支指针/废除/命名/执行轮询交互）；时间线消费不透明 `next_cursor`（绑定 GoalChat/Discussion/生效 kind；加载更多/刷新/并发新增/kind 过滤/`invalid_cursor` 回退首屏），排序与身份完全以服务端单 `sequence ASC` 为准，条目身份=`entry_kind+sequence`，引用字段 `sequence`；`legacy_inactive` 仅只读历史展示（AC-UI-221/222） |
-| 权威输入 | UI V2.0 候选（修订轮 2：§5 统一时间线分页/过滤/刷新语义、§13 legacy_inactive、AC-UI-206/221/222）；HTTP 契约候选（被接受版：timeline 读面与游标 §3.1、`ReferenceView.sequence`、`invalid_cursor`/`invalid_limit`、`client_request_id` 幂等、命名无客户端确认标记）；DEV-TASK-165 被接受架构（状态归属/API client/错误边界）；OD-01…04（REST-first 条件轮询 2500ms、Bearer 会话延续、shell 基线、审计缺口边界）；追溯矩阵 FT 断言（AC-UI-201…222 修订版 + §7 FT-TL-01/FT-LI-01） |
-| 文件/模块边界 | `src/pages/GoalChatPage.tsx` 及 `src/features/goal-chat/*`（新建）；API client 层（按 165 架构）；shell 侵入最小化（复用 AppShell/router/navigation，不改四区结构；可复用 DEV-TASK-175 Button 公共组件产物，若已合并）；**不发明** SSE/流式端点；不连后端未提供的能力（缺能力如实标注）；**不解析/构造游标，不在前端本地排序或自造序号** |
+| 基线（派发时核验） | `Idevance/ai-pm-frontend` 的 main；设计期已核验 README blob `788e4f1077a5506ffa9c99162dbe0d5e57ede9f6` 与 package.json blob `88015a8aa3b397adbdb0ee4442a93df9980337f2`。开工时必须重新读取并固定精确 main commit、pnpm-lock、CI 与工作树；不依赖 React PR #7 |
+| Goal | 按 [UI-INTERACTION-SPEC-V2.1-CANDIDATE.md](UI-INTERACTION-SPEC-V2.1-CANDIDATE.md)（Vue 3 对齐候选）实现 Goal-chat 工作区（双 Discussion 导航 + 固定三区 Context Panel + Subject 详情抽屉 + **统一时间线**/引用呈现/分支指针/废除/命名/执行轮询交互）；时间线消费不透明 `next_cursor`（绑定 GoalChat/Discussion/生效 kind；加载更多/刷新/并发新增/kind 过滤/`invalid_cursor` 回退首屏），排序与身份完全以服务端单 `sequence ASC` 为准，条目身份=`entry_kind+sequence`，引用字段 `sequence`；`legacy_inactive` 仅只读历史展示（AC-UI-221/222） |
+| 权威输入 | UI V2.1 Vue 3 候选 + HCI-01 V0.4 + 前端方向补遗 V0.1 + DEV-决策-031；HTTP 契约候选（被接受版：timeline 读面与游标 §3.1、`ReferenceView.sequence`、`invalid_cursor`/`invalid_limit`、`client_request_id` 幂等、命名无客户端确认标记）；追溯矩阵 FT 断言（AC-UI-201…222 + FT-TL-01/FT-LI-01）。DEV-TASK-165/167 React 架构与 Shell 已按 Owner 决策暂停，不作为本任务的接受架构或实现前置 |
+| 文件/模块边界 | 开工前先审计 `Idevance/ai-pm-frontend` 的现有路由、页面模块、stores、HTTP/contracts packages、公共组件、design tokens 与测试目录；**具体文件路径由审计结果确定，不预先假定 React 项目结构**。复用现有 Vue 3 shell/组件和 API packages；不得导入后端源码；**不发明** SSE/流式端点；**不解析/构造游标，不在前端本地排序或自造序号** |
 | 拆片建议 | T-F1 Discussion 导航 + 统一时间线（消息+引用混合序列、`next_cursor` 分页、加载更多/刷新/并发新增/kind 过滤/`invalid_cursor` 处理、幂等/重放/冲突呈现）；T-F2 Subject 树 + 详情抽屉（Overview/Domain Context/Outputs；legacy_inactive 只读展示）；T-F3 指针双控件 + 恢复 + 废除流程（六项确认 + 409 呈现）；T-F4 命名确认 + 引用呈现/创建（无移除入口，U-6）；T-F5 执行轮询与等待语义（OD-01=A）+ i18n + FT 套件（AC-UI-201…222） |
 | 测试基线 | 以 `Idevance/ai-pm-frontend` 开工时核验的脚本为准；当前 package.json 声明 `pnpm typecheck`、`pnpm test:unit`（Vitest）、`pnpm lint`、`pnpm build` 及 UI/i18n/token 检查脚本。必须先固定精确 main commit、pnpm lock 与 CI 状态；不得沿用 React 仓库的 npm/RTL/Biome 命令。FT-TL-01/FT-LI-01 使用该仓库现有测试工具和 fixtures 实现。 |
 | 验收标准 | ① AC-UI-201…222 FT 断言全覆盖绿（含 AC-UI-206 修订版：无移除暗示 + 来源状态徽标；**AC-UI-221 时间线分页/过滤/刷新/并发新增/重复游标稳定；AC-UI-222 legacy_inactive 只读**；FT-TL-01、FT-LI-01）；② 工程四门（lint/typecheck/test/build）绿；③ URL 方案满足 TB-015（discussion/subject 可寻址、刷新重建）；④ 对后端契约的消费与被接受版一致（集成联调随 176 合并进行，冲突以被接受契约为准返工）；⑤ 无对未合并分支能力的依赖声明残留；⑥ 不出现引用 `target_sequence` 字段或「引用失效/移除」暗示 |
-| 风险/回滚 | PR #7 未合并为最大排期风险；165 架构修订未闭环则技术栈悬置（交互层不悬置）；abolished 历史只读与灰显细节需与 NIT-4 断言对齐；与 DEV-TASK-175（Button）合并顺序的协调（正交，非阻塞） |
+| 风险/回滚 | 最大风险转为 Vue 3 `ai-pm-frontend` 现有架构/组件/契约与候选 UI 的适配差异；需在开工前完成源码审计并基线固定；abolished 历史只读与灰显细节需与 NIT-4 断言对齐；React 线任务均暂停，不构成排期依赖 |
 | 禁止 | 不改 ai-pm 后端/迁移；不自建授权逻辑（后端权威）；不引入 V0.4 之外交互（无移除引用、无自动恢复/改选）；不把 Draft/候选描述为已接受 |
 | 交付报告 | 同 DEV-PLAN-009 §7；附截图/录屏关键状态（首次讨论、切换、统一时间线引用呈现、分支选择、废除确认、命名确认） |
 
-**Owner 决策点（登记时需裁决）**：177 与 176 的串/并行排期（推荐：176 先行 ≥T-B2 合并后 177 集成联调，交互开发可先行）；PR #7 验收时点；177 与 DEV-TASK-175（Button）的合并顺序。
+**Owner 决策点（登记时需裁决）**：176 与 177 的串/并行排期（推荐：176 先行 ≥T-B2 合并后 177 集成联调，UI 无后端依赖部分可先行）；`ai-pm-frontend` 的精确开工基线与可复用组件审计结果；DEV-TASK-175 React Button 任务已按 DEV-决策-031 暂停，不列为 177 的依赖。
 
 ## 3. 两条实现线的共同边界
 
