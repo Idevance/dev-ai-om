@@ -174,3 +174,11 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 - **缺陷 2（P2）修复**：`iam-service/src/bin/reset-password.rs` 解码元组 `(String,String)` → `(String,i64)`，CLI 在 PG 部署恢复可用。
 - **验证**：`cargo test -p token_service --lib` 127 passed；`cargo check -p iam_service --bins` 通过；rustfmt --check（改动文件）干净；clippy -p token_service -D warnings 干净；仓库门禁脚本（service-standard/spec/contracts/db-naming/openapi drift）全过。
 - **生效条件**：Owner 合并 #97 并重新部署 token-service 镜像；此后改密/权限变更 → 重新登录 → 业务端点立即可用，不再有 15 分钟窗口。
+
+## 附：frontend 转入 main 直接开发（2026-12-27，Owner 指令）
+
+- Owner 已在 GitHub 将三分支合入 main：App Shell（537e4e5）+ 认证至 R1.1（9a87b18）+ 按钮系统 DEV-TASK-175（da43974，PR #9 squash）。
+- 本会话补合并 `162aa6d`（replay-401 fail-closed，Owner 合并时未包含的最新 auth 修复）→ **main @ `5035a7d`**，已推送。
+- **合并态四门全绿**：vitest **186/186（18 文件，auth 162 + button 24）**、biome 0/0、tsc -b 干净、build 成功。
+- **main 态浏览器冒烟 PASS**：admin 登录 → Overview/AccountMenu → Settings 真实 profile（users/me 200，status active，last sign-in = 本次登录）→ 截图留证。中途排障：按钮分支曾删除 `vite.config.ts` 导致运行中的 dev server 丢失 `/gw` 代理（404），重启恢复（僵尸 vite 进程 61072/17488 已 taskkill）。
+- **开发模式变更（Owner 指令）**：frontend 自此全部直接在 main 开发，不再开功能分支；checkout 已切至 main。待办遗留：auth 页面按钮按新 AGENTS.md 规范迁移到共享 Button（后续任务）；旧功能分支（167-shell/170-auth/175-button）已全部被 main 包含或 squash 覆盖，清理归 Owner。
