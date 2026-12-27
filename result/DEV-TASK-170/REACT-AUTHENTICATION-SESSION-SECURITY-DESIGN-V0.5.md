@@ -1,7 +1,7 @@
 # DEV-TASK-170 — React Authentication & Session Security Design
 
-**Version:** V0.5 (Remediation Round 3; supersedes V0.4 for current review; V0.1–V0.4 retained unchanged)
-**Status:** Design candidate — Round 3 remediation complete, **ready for independent review**. Not accepted; no gate closed; Connected Authentication remains **BLOCKED**.
+**Version:** V0.5 (Round 4 documentation remediation; supersedes V0.4; V0.1–V0.4 retained unchanged)
+**Status:** Design candidate — Round 4 documentation remediation; final snapshot validation determines review readiness. Not accepted; no gate closed; Connected Authentication remains **BLOCKED**.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Design target:** `Idevance/frontend` (React; `1943af3de255cc8d052484d6cfa2ec4a38880a7e` — README-only bootstrap)
 **Reference (evidence only):** `Idevance/ai-pm-frontend` @ `0d314bfbf97491f30b6f740fa915785c638d4109`
