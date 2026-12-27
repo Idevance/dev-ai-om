@@ -1,7 +1,7 @@
 # DEV-TASK-170 — Security Risks and Decisions Register
 
 **Version:** V1.2 (Remediation Round 2; aligned to Design V0.4)
-**Status:** Register of OPEN risks, candidate design decisions and PENDING owner decisions — accompanies Authentication & Session Security Design V0.3 (candidate)
+**Status:** Register of OPEN risks, candidate design decisions and PENDING owner decisions — accompanies Authentication & Session Security Design V0.4 (candidate)
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Date:** 2026-12-27
 **Evidence references:** `M#` = [IAM API Contract Evidence Matrix V1.1](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) sections; `V0.3 §` = design sections.
@@ -52,7 +52,7 @@
 | R-08 | All refresh failures (including DB/JWT internal errors after consume) collapse to `401 token expired`; client cannot distinguish retry/terminal/system outage | M§2 API-02; M§8 | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner + Gateway Owner | Distinct error codes (G-07) with contract doc; gateway preserves status mapping | Backend error-code tests per failure branch; OpenAPI update |
 | R-20 | Logout Redis blacklist is best-effort (failure swallowed); revoked access token can remain accepted until 15-min expiry; gateway fails closed only on Redis read errors | M§2 API-03; S1 `auth_svc.rs:432-463` | Medium | **OPEN** | IAM Backend Owner + Gateway Owner | Redis failure during logout surfaced/alerted or durable denylist; max access TTL policy documented | Fault-injection test Redis down during logout; monitoring/alert definition |
 | R-25 | Refresh TTL hard-coded 30-day sliding; config `refresh_token_ttl_days: 7` ignored; no absolute lifetime, max-active-session cap or cleanup found; orphan tokens persist up to 30 days | M§2/§10 U-10; S1 config/auth_svc | Medium | **OPEN / BLOCKED** (B-03) | IAM Backend Owner | Honor config, add absolute lifetime, cap/count, cleanup job, document token inventory | Config behavior tests; DB cleanup test/job config; policy document |
-| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.3 §5.3/§5.4 | Medium | **MITIGATED-BY-DESIGN** (verification pending) | React Frontend Owner | HTTP 204 confirms active refresh-row revocation only; current-JTI blacklist is best-effort and other devices' existing Access JWTs may remain valid until expiry. Access Token invalidation remains unconfirmed even after 204. | Component tests for all logout cases in V0.3 §5.3; code review |
+| R-26 | Frontend might display "signed out on all devices" while server revocation unconfirmed or raced | V0.4 §5.2–§5.4 | Medium | **OPEN** | React Frontend Owner | UI uses structured result: 204 confirms refresh-row revocation only; Access Token invalidation remains unconfirmed even after 204. No all-device claim. | Component tests for all logout cases in V0.4 §5.3; independent review |
 
 ### 3.2 Forgot / Reset password
 
