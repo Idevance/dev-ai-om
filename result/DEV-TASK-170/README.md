@@ -23,9 +23,9 @@ Authorized actions performed in the revision task: read-only inspection of pinne
 | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) | Round 3 candidate addressing R3-01…R3-04 | **Current sole review candidate** |
 | [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | Verified API/session/security behavior, V-02/V-09/V-11 re-checks, runtime black-box §6, config vs runtime §7, refresh mechanics §8, forgot/reset scope §9, UNKNOWN list §10 | **Delivered — V1.2** |
 | [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | Risks with owner/closure condition/verification evidence, gates B-01…B-08 (all OPEN), candidate decisions, Owner decisions OD-AUTH-01…05 (all PENDING) | **Delivered — V1.2** |
-| [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | Post-acceptance React plan split current-capable vs backend-dependent; work packages WP-00…WP-12 | **Delivered — V1.1 (not authorized)** |
-| [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) | Re-review instructions for V0.3, mandatory REV/V checks, finding format, verdict options | **Delivered — V3.0; current review brief** |
-| [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.5.md) | Item-by-item mapping of REV-170-01…04, V-02/V-09/V-11 evidence, cross-document consistency matrix, gate/Owner attestations | **Historical — V0.3** |
+| [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | Post-acceptance React plan split current-capable vs backend-dependent; work packages WP-00…WP-12 | **Delivered — V1.2 (not authorized)** |
+| [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) | Re-review instructions for V0.5, mandatory R3/REV/V checks, finding format, verdict options | **Delivered — V3.0; current review brief** |
+| [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.5.md) | Item-by-item mapping of REV-170-01…04 and R3-01…04, evidence, cross-document consistency matrix, gate/Owner attestations | **Current Mapping V0.5** |
 | README.md (this file) | Index, provenance and review target pin | Handoff index commit |
 
 ## Evidence inputs (source baseline, all re-verifiable)
@@ -61,23 +61,27 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 
 - Repository: `Idevance/dev-ai-om`
 - Revision branch: `docs/dev-task-170-auth-session-remediation`
-- Base commit: `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
-- **Round 3 candidate documents commit (immutable content target, sole review target): `b4f13c630e89d7716d9c06f66830955a15549c7e`**
+- Round 3 parent/base candidate: `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
+- **Round 3 candidate documents commit (immutable content target, sole review target): `45f0ff509c692da945561233a5968e575fc99393`**
 - Handoff/index commit: child commit pinning the candidate SHA in the Brief, Mapping and READMEs; docs-only metadata update
 
-Exact blob SHAs at the Round 3 candidate commit are pinned in the final handoff index commit; historical blob manifest below is retained only as the prior V0.3 candidate record:
+Current candidate blob manifest at `45f0ff509c692da945561233a5968e575fc99393`:
 
 | Artifact | Blob SHA |
 |---|---|
-| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.3.md | `426ce62f5fea2c05844a5f9aa5d9eff53155becf` |
-| IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `7bf6d3d044a945069ab15c9d3b86eccd3a4ba6f9` |
-| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `d6d64072b7ba57e649ae9d2711d6d3bb9c7b253d` |
-| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `bb4f07ba4c0ec6b5286b041c7a7e3e2c77dd7118` |
-| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `a5e5e128c892cf9d4adfbd5e000550c8a639de4a` |
-| REMEDIATION-MAPPING-V0.3.md | `dc63f614453c498c6b36a6e9ea355656f9c0a7ee` |
-| README.md (this file, historical at candidate commit — pin recorded in handoff child commit) | `c9e86e1241dabd21a4225dbee53479e9c2215b94` |
+| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `4bde692bb279d43223441a2b0e50535cfa766bcb` |
+| IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `656a4043c83fde17ee06f2f3fc8e8438accbb14f` |
+| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `32ad34e8c6a78d33a2235cf6b5583204d359aab0` |
+| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `4aba38a47f8cae3bfacc56d74a915a1053672248` |
+| REMEDIATION-MAPPING-V0.5.md | `27192ce83f8ac3770a6292a6557975cae22c2a1a` |
+| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `25d5d059bba3746b036d634c9c8c821d34151533` |
+| README.md (task index at candidate commit) | `f449a700b78a0df7768e4eb3251abd6eadf7151b` |
+| REMEDIATION-REPORT-ROUND-3.md | `bb991d8c317143aa1f36c44db114abd7dee72ba1` |
+| README.md (repository root) | `6d10b4c797dacf4ce24cf1d3530b3340c11fa4ff` |
 
-Reviewer must verify these blobs at the candidate commit and reopen all source pins independently. The candidate commit content is frozen; corrections belong to a new documented revision, not silent edits.
+Historical V0.3 candidate blob manifest at `90c4fec96478fa9bb07cfe1118ad8889ff54379c` is preserved in prior Issue #60 handoff evidence. The candidate content is frozen; corrections belong to a new documented revision, not silent edits.
+
+Reviewer must verify the exact current blob SHAs at the candidate commit and reopen all source pins independently. The candidate commit content is frozen; corrections belong to a new documented revision, not silent edits.
 
 ## Verification status
 
