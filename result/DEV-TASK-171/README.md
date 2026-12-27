@@ -3,7 +3,7 @@
 - Task: DEV-TASK-171 — HCI-01 V0.2 设计修订与独立复审
 - GitHub Issue: [#61](https://github.com/Idevance/dev-ai-om/issues/61)
 - 日期：2026-12-27
-- 状态：**独立复审 PASS（2026-12-27，0 BLOCKER / 0 MAJOR / 2 MINOR / 4 NIT）— 待 Owner 设计验收；实现未授权**
+- 状态：**Completed — Owner ACCEPT WITH CONDITIONS（2026-12-27）；V0.2 为当前设计基线；OQ-01…OQ-06 及原始 ODC-05/10/11/12 继续 OPEN；实现未授权**
 - 授权：仅治理仓库设计/文档/独立复审/归档；实现未授权。
 - 执行负责人：ChatGPT（GPT-6）
 - 独立审查者：Owner（已确认担任；非作者）；作者不得自审。
@@ -19,7 +19,7 @@
 | [D-to-ODC traceability matrix](D-TO-ODC-TRACEABILITY-MATRIX.md) | D-01…D-12 映射至设计章节及原始 ODC-01…ODC-12 处置 | blob 165af58d00102bac9920388683a2a7dcfd2496d8 |
 | [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | 定义非作者独立性、复审范围、严重度和通过标准 | commit bfb526fdf51cc60783c002e697bc96e444a2745f; blob 4ab3c0e3b6f91e990e06e3dc7a1e20408b385a4e; Owner confirmed as independent reviewer; review PERFORMED — PASS |
 | [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | 独立审查结论与发现闭环 | **final PASS report**; commit 78b2eee00fcf2b3d7bf398445c9e417ce51f5662; blob 3f39e5cb4215cc3a7abe86db910fce9784c1abf5; authored by the appointed non-author reviewer |
-| This index | Artifact map, provenance, status and acceptance boundary | Updated as commits/review are produced |
+| [Owner Design Acceptance](OWNER-DESIGN-ACCEPTANCE.md) | Owner acceptance decision and retained conditions | **ACCEPT WITH CONDITIONS**; commit `16a810e6c34bc255ee07e16f24f60158759b4842` |\n| This index | Artifact map, provenance, status and acceptance boundary | Updated as commits/review/Owner acceptance are produced |
 
 ## Exact versions
 
@@ -32,7 +32,7 @@
 | V0.2 candidate blob | 89d982c169cf58de893a82864d95787ec4dd2252 |
 | Review target commit | b194de163562ae139f2c080affe9c9a2b95fa2ec (**review PASS 2026-12-27**) |
 | Review request current blob | 4ab3c0e3b6f91e990e06e3dc7a1e20408b385a4e |
-| Review report final commit/blob | 78b2eee00fcf2b3d7bf398445c9e417ce51f5662 / 3f39e5cb4215cc3a7abe86db910fce9784c1abf5 (PASS; supersedes placeholder a52bef2b/493d106b) |
+| Review report final commit/blob | 78b2eee00fcf2b3d7bf398445c9e417ce51f5662 / 3f39e5cb4215cc3a7abe86db910fce9784c1abf5 (PASS; supersedes placeholder a52bef2b/493d106b) |\n| Owner design acceptance commit | 16a810e6c34bc255ee07e16f24f60158759b4842 (ACCEPT WITH CONDITIONS) |
 
 ## Acceptance status
 
