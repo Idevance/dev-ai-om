@@ -7,8 +7,8 @@
 - Traceability Matrix: [OQ-TO-ODC-TRACEABILITY-MATRIX.md](OQ-TO-ODC-TRACEABILITY-MATRIX.md)
 - Author: DEV-TASK-173 design revision execution
 - Reviewer: Must be a separate execution session that did not author or revise V0.4.
-- Candidate commit: `c52125f283293fdff5954f4bbe5d0b9b2889fe72`
-- Candidate document blob SHA: `b5223bf84855aa582b6784a0e19eb0985093e03e`
+- Candidate commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
+- Candidate document blob SHA: `b51f0b18613e5389b76364e426d21333bb1a98dc`
 - Review status: **PENDING — DO NOT PRE-FILL A PASS RESULT.**
 
 ## 1. Independence requirement
