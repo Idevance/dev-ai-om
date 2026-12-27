@@ -3,7 +3,7 @@
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Review outcome being remediated:** REJECTED — REWORK AND RESUBMIT (independent targeted review of candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior design branch stays intact)
-**Current candidate commit (sole target):** `45f0ff509c692da945561233a5968e575fc99393`
+**Current candidate commit (sole target):** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Status:** **READY_FOR_INDEPENDENT_REVIEW** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
 **Date:** 2026-12-27
 

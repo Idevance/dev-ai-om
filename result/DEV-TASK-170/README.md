@@ -62,22 +62,22 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 - Repository: `Idevance/dev-ai-om`
 - Revision branch: `docs/dev-task-170-auth-session-remediation`
 - Round 3 parent/base candidate: `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
-- **Round 3 candidate documents commit (immutable content target, sole review target): `45f0ff509c692da945561233a5968e575fc99393`**
+- **Round 3 candidate documents commit (immutable content target, sole review target): `387637bd7a3523fc6aabfd1d707fa16d53efc559`**
 - Handoff/index commit: child commit pinning the candidate SHA in the Brief, Mapping and READMEs; docs-only metadata update
 
-Current candidate blob manifest at `45f0ff509c692da945561233a5968e575fc99393`:
+Current candidate blob manifest at `387637bd7a3523fc6aabfd1d707fa16d53efc559`:
 
 | Artifact | Blob SHA |
 |---|---|
-| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `4bde692bb279d43223441a2b0e50535cfa766bcb` |
+| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `b48cf9ba63a5cf436e248c3cda93d2c9052b3795` |
 | IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `656a4043c83fde17ee06f2f3fc8e8438accbb14f` |
-| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `32ad34e8c6a78d33a2235cf6b5583204d359aab0` |
-| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `4aba38a47f8cae3bfacc56d74a915a1053672248` |
-| REMEDIATION-MAPPING-V0.5.md | `27192ce83f8ac3770a6292a6557975cae22c2a1a` |
-| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `25d5d059bba3746b036d634c9c8c821d34151533` |
-| README.md (task index at candidate commit) | `f449a700b78a0df7768e4eb3251abd6eadf7151b` |
-| REMEDIATION-REPORT-ROUND-3.md | `bb991d8c317143aa1f36c44db114abd7dee72ba1` |
-| README.md (repository root) | `6d10b4c797dacf4ce24cf1d3530b3340c11fa4ff` |
+| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `86e3ea3000711fb18e80f3189984cfbc937a79b2` |
+| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `5d1bc02812c80755ed7dc56f593383af00edcf50` |
+| REMEDIATION-MAPPING-V0.5.md | `9c84f35584e01c99714e66dd4b8fcac4e6fac5c1` |
+| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `846fbdc63df5e66af0ccb8f74322adc1882fde16` |
+| README.md (task index at candidate commit) | `16b27652f77b094bdd684fef7c462477c9782e3a` |
+| REMEDIATION-REPORT-ROUND-3.md | `648bc15ae12bf52c9d9fa92a01ed675a4ba846f2` |
+| README.md (repository root) | `347692d20728fab5cf7d108896261cace771beaf` |
 
 Historical V0.3 candidate blob manifest at `90c4fec96478fa9bb07cfe1118ad8889ff54379c` is preserved in prior Issue #60 handoff evidence. The candidate content is frozen; corrections belong to a new documented revision, not silent edits.
 

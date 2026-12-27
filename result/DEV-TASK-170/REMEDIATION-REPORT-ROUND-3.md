@@ -3,7 +3,7 @@
 **Status:** READY_FOR_INDEPENDENT_REVIEW
 **Base candidate:** `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
 **Branch:** `docs/dev-task-170-auth-session-remediation`
-**Candidate target:** `45f0ff509c692da945561233a5968e575fc99393`
+**Candidate target:** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Boundary:** documentation-only; design not accepted.
 
 ## R3-01 — Review Brief candidate and version alignment
@@ -38,20 +38,20 @@
 
 ## Candidate integrity and Git validation
 
-Candidate commit: `45f0ff509c692da945561233a5968e575fc99393` (parent/base `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`). Git compare reports 9 changed Markdown files only: 3 added and 6 modified; 744 insertions / 82 deletions. No application source, tests, schema, dependencies, config or deployment files changed.
+Candidate commit: `45f0ff509c692da945561233a5968e575fc99393` (parent/base `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`). Git compare reports 9 changed Markdown files only: 3 added and 6 modified; 788 insertions / 102 deletions. No application source, tests, schema, dependencies, config or deployment files changed.
 
 ### Candidate blob SHA-1 and recomputed SHA-256
 
 | Candidate artifact | Git blob SHA-1 | Recomputed SHA-256 |
 |---|---|---|
-| result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `4bde692bb279d43223441a2b0e50535cfa766bcb` | `29bac83c569264518322c74785706cc42af9fb46710892f179839852545379d0` |
-| result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `656a4043c83fde17ee06f2f3fc8e8438accbb14f` | `a61666cdf5b48af7b29e665674f16fa4d08d9e65f339aa9f2802ca20e41bf607` |
-| result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `32ad34e8c6a78d33a2235cf6b5583204d359aab0` | `0e1a6c87cff859d4a53493a923c85aa249fd99d39c72c3958e56f313fead7ab3` |
-| result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `4aba38a47f8cae3bfacc56d74a915a1053672248` | `16aac6bd3d57705c66308c6292ab200e95fb784364aaaa8022fe22c8fa6a6c86` |
-| result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md | `27192ce83f8ac3770a6292a6557975cae22c2a1a` | `76203f57b26219f4edf4d3078242214528966d22881cfa676b905f563107be7b` |
-| result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `25d5d059bba3746b036d634c9c8c821d34151533` | `ebd3c53ffc6bf7ba564cd4edf5974490328100dbe7b793269694c0586e237c84` |
-| result/DEV-TASK-170/README.md | `f449a700b78a0df7768e4eb3251abd6eadf7151b` | `23346b13257fb345aecd9c48d6d94a733ee7df00d6b0f49bfa712c97b50f472f` |
-| result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md | `bb991d8c317143aa1f36c44db114abd7dee72ba1` | `3ae28de870c23cf91dbda9b67493602054d165c6440a93ecc0fa7152a316defe` |
-| README.md | `6d10b4c797dacf4ce24cf1d3530b3340c11fa4ff` | `e3878b4ed9ecf6398c4dffa78b6396a508cf40a425f54b634cc29a2b7fb12056` |
+| REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md | `b48cf9ba63a5cf436e248c3cda93d2c9052b3795` | `a9d74094802bb3af0c0f01df68acaa0b0ba1c67df1ca9d90f0803ea53bd857e0` |
+| IAM-API-CONTRACT-EVIDENCE-MATRIX.md | `656a4043c83fde17ee06f2f3fc8e8438accbb14f` | `a61666cdf5b48af7b29e665674f16fa4d08d9e65f339aa9f2802ca20e41bf607` |
+| SECURITY-RISKS-AND-DECISIONS-REGISTER.md | `86e3ea3000711fb18e80f3189984cfbc937a79b2` | `d5dbb2909535b625f490b3fd9f0c15824a391ed9d3f1be274ed581597f65eb1a` |
+| REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md | `5d1bc02812c80755ed7dc56f593383af00edcf50` | `dae96aeb1daf90dada094e741d0f3191986ab6c813775e6067fc4b8ef051a1c5` |
+| REMEDIATION-MAPPING-V0.5.md | `9c84f35584e01c99714e66dd4b8fcac4e6fac5c1` | `baefa137884cabba70e17326e4ae6e548b800d9591beb6e2af6433a5a26cf106` |
+| INDEPENDENT-TARGETED-REVIEW-BRIEF.md | `846fbdc63df5e66af0ccb8f74322adc1882fde16` | `824fed96c47ee8e1ad00d08cc1961c2d874fe8110e459c451b294e8aeef034df` |
+| README.md (task index) | `16b27652f77b094bdd684fef7c462477c9782e3a` | `0784ca28a51f9e9d90e459b308ae6e7e542e60e94648e41428d79fc67870bce4` |
+| REMEDIATION-REPORT-ROUND-3.md | `648bc15ae12bf52c9d9fa92a01ed675a4ba846f2` | `748f26d765fd7a08aa479df721df2f8e1ecbcb5cac419aae3c7dc4c4b2bb714b` |
+| README.md (repository root) | `347692d20728fab5cf7d108896261cace771beaf` | `40f5e2ce97fa40a2c48fbf5c4cd4b27da3e3590d5705e021a15dcdc50dfc1cdc` |
 
 The baseline evidence set contains no file-level SHA-256 digest manifest for external evidence payloads. SHA-256 mentions in the source evidence describe token hashing/storage, not file digests. The published SDK tarball is external to this repository and its pre-existing SHA-1/SHA-512 values are retained as historical artifact evidence; no new SHA-256 for that tarball is asserted. All nine text artifacts in the candidate tree were re-hashed from the fetched candidate contents above.
