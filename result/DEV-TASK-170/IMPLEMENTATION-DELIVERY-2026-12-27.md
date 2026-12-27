@@ -112,3 +112,18 @@ src/app/router.tsx / main.tsx / AppShell.tsx / pages/SettingsPage.tsx   接线�
 - `Idevance/infra` 契约源码：本地 checkout @ `e60c2012a80011b8d422ab96e1eebd3b7d9a27d1`（含 routes/dto/service/libs 与网关路由表）
 - `Idevance/ai-pm-frontend` 行为参考：本地 checkout @ `491f8e3c`（src/api/auth.ts、src/api/base/{session,token-storage}.ts、src/router/session-guard.ts）
 - 设计约束参考：DEV-TASK-170 计划 V1.4 / 设计 V0.6 §4–§8 / 登记册 V1.4（分支 `docs/dev-task-170-auth-session-r4-v41` 工作区，未合并 main；其治理门禁状态由该分支文档自身标注，本实施按 Owner 直接授权执行）
+
+## 附：真实后端冒烟测试（2026-12-27，10.1.1.20 测试环境）
+
+实施分支追加 `f62e786`（vite dev 同源 `/gw` 代理 → `http://10.1.1.20:8092`，仅 dev 生效；四门重跑仍全绿）。
+
+| 验证项 | 结果 |
+|---|---|
+| 匿名访问 `/` | ✅ 重定向 `/login` |
+| 登录页渲染/autoComplete/忘记口令中性脚注 | ✅（恢复旗标默认关闭） |
+| 错误口令（真实 IAM） | ✅ 401 → 诚实文案「Incorrect username or password…」，留在表单，不自动重试 |
+| 前端传输链（vite `/gw` 代理 → 网关 → iam → PG） | ✅ 与 curl 直连行为逐字节一致 |
+| 匿名深链 `/resources` | ✅ → `/login?redirect=%2Fresources`（目标保留） |
+| 真实登录 | ⛔ 被后端拒绝 |
+
+**真实登录被拒的根因定位（服务端证据）**：Owner 提供的口令经 curl 直连与前端代理均 401；iam 库 `iam_login_logs` 全部记为 `bad_password`（用户存在、id `a1sRK9ZectDGaM26q7F4I` 匹配、tenant 1/default active、最近成功登录 2026-12-26）。即：账号、租户、传输链全部正确，**口令值与存储哈希不匹配**（疑似再次轮换或聊天传输变形）。成功登录后的 profile/登出/会话路径待 Owner 确认现行口令后补测；等价路径已由 151 项单测/组件测试覆盖。
