@@ -4,10 +4,10 @@
 **Task / Issue:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Repository:** `Idevance/dev-ai-om`
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior branch `docs/dev-task-170-auth-session-design` remains history)
-**Review target (sole immutable Round 4 candidate commit):** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
+**Review target (sole immutable Round 4 candidate commit):** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
 **Date:** 2026-12-27
 **Reviewer requirement:** independent reviewer who did **not** author the design; must not modify production code or merge; this review is a design/evidence gate, not implementation authorization.
-**Current executor status:** **ROUND4_FINAL_VALIDATION_PENDING** (design not accepted; gates remain open) (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
+**Current executor status:** **READY_FOR_INDEPENDENT_REVIEW** (design not accepted; gates remain open) (no self-acceptance; B-01…B-08 OPEN; OD-AUTH-01…05 PENDING)
 
 ---
 
