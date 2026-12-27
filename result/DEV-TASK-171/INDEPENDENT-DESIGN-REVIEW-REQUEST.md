@@ -1,8 +1,8 @@
 # DEV-TASK-171 独立设计复审请求
 
 - 目标候选：HCI-01 Goal-chat / Discussion 领域模型与交互协调设计 V0.2
-- 候选精确 commit：待 V0.2 文档提交后登记
-- 候选文档 Blob SHA：待提交后登记
+- 候选精确 commit：6945d180bee7dfa19286182e6f98e7b19f574a2d
+- 候选文档 Blob SHA：85dd7becf46440f11482454e47995519ea2001f7
 - 源 commit：ff23d3a487382a44e794520f223fb2ef1d45101c
 - 源 V0.1 Blob：940db5e00603741988ac1a478728a66342f6c3c6
 - Owner Decision Supplement Blob：cc798c1fd8e61c13995a6e8895ca3171a90da07f
