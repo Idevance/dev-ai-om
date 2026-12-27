@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — 实施路线图
 
-- 文档状态：**Proposed（待产品负责人接受）**
+- 文档状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权，本文档本身不授权任何 Phase）**
 - 日期：2026-12-27
 - 重要：本文件只做实施规划。**Phase 0 之外均未获实施授权；不得将本路线图视为已批准的代码迁移计划。**
 - 所有阶段遵循：先有输入条件与契约，再实施；每阶段可独立验收、独立回滚；不跨阶段搭车扩展范围。
@@ -10,7 +10,7 @@
 
 | 阶段 | 名称 | 前置依赖 | 估算（人日） | 可独立验收 | 当前状态 |
 |---|---|---|---|---|---|
-| Phase 0 | Architecture & Backend Capability Assessment | — | 已完成（本次） | 是（文档评审） | **规划完成，待 Owner 接受** |
+| Phase 0 | Architecture & Backend Capability Assessment | — | 已完成（本次） | 是（文档评审） | **已完成：Owner 2026-12-27 接受架构（Q1）** |
 | Phase 1 | pnpm Workspace Foundation | Phase 0 接受；CI/本地门禁口径确认 | 2–4 | 是 | 未授权 |
 | Phase 2 | Contracts Extraction | Phase 1；AI-PM provider 契约源；infra 契约生成源与迁移清单确认 | 5–10（不含后端补契约工时） | 是 | 未授权 |
 | Phase 3 | AI-PM Core SDK | Phase 2（至少稳定域契约）；Phase 3B Goal Chat 另需 V0.4 HTTP 契约接受 | 8–15（3A 稳定域 5–8；3B Goal Chat 3–7） | 是（3A/3B 可拆分验收） | 未授权 |
@@ -32,12 +32,12 @@
 - 不包含：任何代码/配置/依赖/API/数据库修改；不发布包；不修改 `protocol/**`。
 - 交付物：`docs/架构/AI-PM-SDK-V1/` 下 6 份文档 + `README.md` 索引 + `docs/架构/README.md` 链接更新。
 - 测试要求：文档交叉引用完整；SHA、文件路径、状态标签可核对；不出现"已实现"但无源码证据的断言。
-- 验收标准：6 份文档经产品负责人审阅；待决问题得到答复或明确保持开放；最终状态保持 `ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`。
+- 验收标准：6 份文档经产品负责人审阅并接受；Q1–Q10 已获 Owner 答复并记录；架构状态为 `ARCHITECTURE ACCEPTED (2026-12-27)`；Phase 1+ 尚未授权。
 - 回滚策略：文档提交可整体 revert；不影响任何运行时。
 
 ## 3. Phase 1 — pnpm Workspace Foundation
 
-- 输入条件：Phase 0 接受；确认当前 CI 仍暂停（`.github/workflows-paused`），并决定是否在本阶段启用 CI 或继续本地等价门禁（待 Owner 决策）；`ai-pm-frontend` 最新 main。
+- 输入条件：Phase 0 接受（已完成）；**Owner 已决定 CI 保持暂停、等待重启（Q8）**，本阶段及后续阶段采用"本地全量门禁 + exact SHA"验收，不启用/不新建 workflow；`ai-pm-frontend` 最新 main；Phase 1 需另行授权。
 - 工作范围：
   1. 将根 Vue 应用迁入 `apps/web`（Vite 根、`index.html`、`src/`、`public/`、`build/`、`docker/`、`scripts/` 中仅 web 相关的部分、`e2e/` 等按依赖明确归属），根 `package.json` 改为 workspace 根脚本与公共 devDependencies。
   2. `pnpm-workspace.yaml` 改为 `apps/*`、`packages/*`（过渡期保留现有 3 个包位置或一并归位，需在任务中选定并一次完成）。
@@ -64,7 +64,7 @@
   2. 建立 `packages/ai-pm-contracts`：先落稳定域（已确认的 `projects/products/teams` 等公开模型、错误基础类型、分页模型）；Goal Chat 模型仅在 V0.4 HTTP 契约接受/登记后进入（或先放 `/experimental` 子路径并标注不稳定）。
   3. 处理旧 `packages/contracts`（`@idevance/contracts@1.8.1`）与 infra `@idevance/contracts@1.9.0`：Owner 已决定废弃 infra 1.9.0；将现有引用逐步切换到新包（或临时再导出层）；不得保留两份互相竞争的同名 `@idevance/contracts` 生成源；不发布新的 `@idevance/contracts` 版本。
   4. 建立契约测试基线：schema 校验样例、版本映射说明。
-- 不包含：不实现 HTTP SDK 逻辑；不改页面；不发布包（包括不实际执行 registry `npm deprecate`，该动作由发布流程在获得凭据/授权后执行）；不修改后端仓库；不将 infra 的 Java/Rust SDK 或 private `@idevance/cli` 纳入迁移。
+- 不包含：不实现 HTTP SDK 逻辑；不改页面；不发布包（包括不实际执行 registry `npm deprecate`，该动作由发布流程在获得凭据/授权后执行）；不修改后端仓库；不迁移非 npm 资产（Go/Rust 服务、Java/Rust SDK 等）；infra 的 private workspace 包按 Owner 决定纳入 `ai-pm-frontend` 迁移范围（不属于公开 SDK 五包，具体落点在实施阶段确定）。
 - 交付物：`ai-pm-contracts`、`infra-contracts` 两个可独立 `typecheck/build/test` 的包；生成/漂移检查脚本与文档；旧包去留决策落地记录。
 - 测试要求：包构建生成 `.d.ts` 且 `exports` 可解析；漂移检查在人为改动生成物时失败；消费样例（类型级）编译通过；禁止依赖检查通过（contracts 无 SDK/Vue 依赖）。
 - 验收标准：新契约包可独立构建测试；旧 `@idevance/contracts`（前端 1.8.1 与 infra 1.9.0）不再作为生成真源/消费目标，替代指引清晰；无 provider 契约支撑的类型未冒充权威（有显式标记与缺口记录）。
@@ -108,7 +108,7 @@
 ## 6. Phase 4 — Infra SDK（含 infra npm 包迁入）
 
 - 输入条件：
-  - Phase 1；**Owner 已决定 Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**（`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0`、`@idevance/http@1.9.0`；`@idevance/contracts@1.9.0` 废弃；private `@idevance/cli` 不迁移）。
+  - Phase 1；**Owner 已决定 infra 仓库所有 npm package 从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**（公开发布包：`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0`、`@idevance/http@1.9.0`、`@idevance/contracts@1.9.0`（废弃）；private workspace 包：`@idevance/cli`、`docs-site`、`token-server`、`e2e` 等；保持 private 包不发布）。
   - infra 提供 npm 源码迁移清单与行为基线；确认无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的差异基线（以哪一版行为为准）；确认 `config-services`/`prue-services` 归属；`infra-contracts`（Phase 2）可用。可与 Phase 3 并行。
 - 工作范围：
   1. 建立 `packages/infra-sdk`（在 `ai-pm-frontend` workspace）：将迁入的 iam/audit/notification/file 客户端源码整合为命名空间 `iam`/`audit`/`notifications`/`file`，提供 `createInfraClient`、`AuthProvider` 适配、统一错误类型（保留服务 `code`/`request_id`）；**保留既有客户端行为与安全边界，不重写业务逻辑**；不把旧 npm 包名作为运行期依赖。
@@ -117,7 +117,7 @@
   4. 不暴露 `membership-bootstrap` 内部接口；不新增 Organization/Membership/Storage 假服务。
   5. 处理旧 npm 包收口：infra 停止发布 TS npm 包；旧包名是否发布 deprecated 兼容转发包按 Owner 决策（Q5-1）；若不发布，文档给出迁移指引；如发布，转发包只做 re-export 并标记 deprecated。
   6. 前端 IAM/audit/notification 包装层试点切换至 `infra-sdk`（先并行验证再替换无 scope `*-services@1.10.1`）；`config/prue` 未确认前保持现状。
-- 不包含：不重写 infra 服务或既有客户端业务逻辑；不迁移 `config/prue`（无源前保持原状）；不改 infra 服务源码/数据库（只迁出 npm 包源码并调整 manifest/ownership）；不发布 npm（除非单独授权）；不迁移 Java/Rust SDK。
+- 不包含：不重写 infra 服务或既有客户端业务逻辑；`config/prue` 保持现状并查明归属前不纳入；不改 infra 服务源码/数据库（只迁出 npm 包源码并调整 manifest/ownership；非 npm 资产不迁移）；不发布 npm（除非单独授权）；不迁移 Java/Rust SDK；不发布旧包名的兼容转发包（Owner 按推荐确认）。
 - 交付物：`@idevance/infra-sdk` 包 + 命名空间导出 + `file` 子路径环境守卫 + 测试 + 文档；合并后的内部 `@idevance/http`；旧包 deprecated/迁移指引；前端试点提交。
 - 测试要求：包单测/类型构建；浏览器构建产物静态检查不包含 `file` Node 专属模块；禁止依赖检查（无 AI-PM/Vue）；与现有 web 认证单飞刷新协同冒烟（401 刷新一次）；对 1.10.1 vs 1.9.0 行为差异做回归测试/清单确认。
 - 验收标准：外部 Node/浏览器消费者可独立导入 `iam/audit/notifications`；`file` 仅服务端可用且鉴权语义与现有 SDK 一致；`infra-sdk` 不再依赖旧 `@idevance/*-services` 运行期包；`@idevance/http` 合并后 web 行为一致；旧包退出路径/迁移指引明确。
@@ -178,9 +178,9 @@
 | AI-PM 无 provider 契约源 | contracts 手写漂移、SDK 错误 | Phase 2 先补契约源或只做可验证子域；契约/漂移测试；不将手写类型称权威 |
 | `@idevance/contracts` 同名冲突与版本漂移（Owner 已决定废弃 1.9.0） | 发包失败/消费者装错包 | 停止向 `@idevance/contracts` 发布新版本；`ai-pm-contracts`/`infra-contracts` 分立；registry deprecated 标记由发布流程执行；前端旧 1.8.1 快照替换后删除 |
 | 前端无 scope 依赖 1.10.1 与 infra 1.9.0 差异（Owner 已决定迁入 `ai-pm-frontend`） | infra-sdk 行为回退或前端回归 | Phase 4 先 diff/行为基线确认，迁入源码保留行为，分批替换并并行验证；旧包名兼容策略由 Owner 确认 |
-| CI 暂停 | 回归难以及时发现 | Phase 1 决定启用或本地等价门禁；每阶段固定 exact SHA 跑全量脚本；CI 启用另立任务 |
+| CI 暂停（Owner 决定保持暂停待重启） | 回归难以及时发现 | 继续"本地全量门禁 + exact SHA"；每阶段固定 exact SHA 跑全量脚本；CI 重启另议 |
 | 产品约束"使用记录冻结"缺失 | SDK 承诺超出后端能力 | 映射文档明确 `未实现`；在契约/文档中不承诺；由产品裁决后另立后端任务 |
-| Agent 定位与 human-only 冲突 | 对外承诺无法落地 | 列为待 Owner 决策；SDK 不绕过；先限定 Agent 可用域或设计新身份方案 |
+| Agent 定位与 human-only 冲突 | 对外承诺无法落地 | Owner 已按推荐决策（Q4）：V1 SDK 不绕过 human gate；如要 Agent 使用 Goal Chat，先做身份/审计设计 |
 | 迁移批次过大 | 页面回归难定位 | 按域小步、保持页面导入不变、每域独立验证与回滚 |
 | 文档/契约与实现漂移 | 长期维护成本 | provider-owned + 生成 + 漂移检查；`docs/sdk` 尽量由类型生成 |
 
@@ -194,4 +194,4 @@
 - 修改 `ai-pm`/`infra` 仓库代码或 `protocol/**`；
 - 启用 CI、发布 npm/私有 registry、删除旧包。
 
-**状态：Proposed；等待产品负责人接受后再按阶段单独授权。**
+**状态：Accepted（Owner 2026-12-27 接受目标架构与 5 包边界）；Phase 1+ 实施另行授权。**

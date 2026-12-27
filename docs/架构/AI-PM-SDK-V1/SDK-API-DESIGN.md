@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — SDK API 设计
 
-- 文档状态：**Proposed（待产品负责人接受）**
+- 文档状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权）**
 - 日期：2026-12-27
 - 定位：目标使用体验与公开接口设计；所有方法必须对应 `BACKEND-CAPABILITY-MAPPING.md` 中列出的真实后端能力，未验证能力不得纳入稳定 API。
 - 说明：本设计中的入口/方法为**规划提案**，不是当前已实现接口。
@@ -259,7 +259,7 @@ import { createInfraFileClient } from '@idevance/infra-sdk/file';
 ### 4.4 外部应用 / AI Agent
 
 - 其他应用：仅安装所需包（`@idevance/ai-pm-sdk` 或 `@idevance/infra-sdk`），不依赖 `ai-pm-frontend` 仓库或 web 应用。
-- AI Agent：可使用 SDK 的框架无关客户端，但**能否调用取决于后端 principal 能力**：当前 Goal Chat 所有入口与人工决策入口要求 DB 核验 active human，Product-scope 还要求交互式人类通道；非 human/agent 主体将被 403。Agent 是否应具备 Goal Chat 权限属于待 Owner 决策与后端能力问题，SDK 不绕过。
+- AI Agent：可使用 SDK 的框架无关客户端，但**能否调用取决于后端 principal 能力**：当前 Goal Chat 所有入口与人工决策入口要求 DB 核验 active human，Product-scope 还要求交互式人类通道；非 human/agent 主体将被 403。Agent 是否应具备 Goal Chat 权限按 Owner Q4 决策：V1 SDK 不绕过 human gate；如要 Agent 使用 Goal Chat，先由后端完成身份/审计设计。
 
 ## 5. 版本、兼容与发布接口约定
 
@@ -281,4 +281,4 @@ import { createInfraFileClient } from '@idevance/infra-sdk/file';
 | 集成测试 | 对真实 `pm-api`/infra 测试实例（wiremock 或测试库）跑最低冒烟：Goal Chat 创建/消息/409、审批 human gate 403、Conversation context-items | Phase 7 前完成；需环境授权 |
 | 边界测试 | 禁止依赖静态扫描（`ai-pm-sdk` 无 vue/pinia/window；`infra-sdk` 无 `@idevance/ai-pm-*`） | Phase 1+ |
 
-**状态：Proposed，待产品负责人接受；本文件不构成实现或发布授权。**
+**状态：Accepted（Owner 2026-12-27 接受目标架构与 5 包边界）；本文件不构成实现或发布授权。**

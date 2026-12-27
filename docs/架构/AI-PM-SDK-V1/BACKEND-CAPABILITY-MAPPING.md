@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — 后端能力映射
 
-- 文档状态：**Proposed（待产品负责人接受）**
+- 文档状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权）**
 - 日期：2026-12-27
 - 方法：只读静态源码检查（未运行服务、未做完整安全审计）；状态标签仅描述在固定提交中观察到的代码/迁移/配置事实。
 - 基线：
@@ -29,7 +29,7 @@
 | 审计（登录/操作日志、导出、保留） | `infra` `services/audit-service` + `sdk/audit-services` 1.9.0；前端 `audit-services@1.10.1` | `IMPLEMENTED` | 归 `infra-sdk.audit` | 与 `ai-pm` 的 `audit_stream`/`/audit-logs`（业务审计读面）边界需文档化，不混为同一 API |
 | 通知（公告、未读数） | `infra` `services/notification-service` + `sdk/notification-services` 1.9.0；前端 `notification-services@1.10.1` | `IMPLEMENTED`（不含 WS） | 归 `infra-sdk.notifications` | AI-PM 的 `/v1/pm/notifications*` 若存在属于 AI-PM 域，需单独契约确认（基线未将其列入 V1） |
 | 文件 / 存储 | `infra` `services/file-service` + `sdk/file-services` 1.9.0：仅 Node 22+、multipart/list/info/download/presign、只接受 `aud=file-service` service-jwt；网关不暴露 `/v1/file/*` | `IMPLEMENTED`（服务端内部 SDK） | 归 `infra-sdk/file` 子路径，仅服务端；**浏览器不直连** | 文件访问策略 TB-009（ai-pm 统一 `idevance_file_sdk`）；浏览器上传/下载需业务后端签发授权或短 TTL presigned URL，SDK 不绕过 |
-| 配置 / PRUE | 前端依赖 `config-services@1.10.1`、`prue-services@1.10.1`；在 `infra/sdk` 未找到对应源码；infra 契约错误码含 `CFG_` 前缀，存在 `@idevance/config-services` 生成客户端证据于 `packages/contracts/src/sdk/config` | `UNKNOWN`（源/所有权不明） | **不纳入 V1 infra-sdk**；待确认 owner 与 canonical 包后再定 | 需确认 `config-services`/`prue-services` 的仓库归属、OpenAPI 与版本 |
+| 配置 / PRUE | 前端依赖 `config-services@1.10.1`、`prue-services@1.10.1`；在 `infra/sdk` 未找到对应源码；infra 契约错误码含 `CFG_` 前缀，存在 `@idevance/config-services` 生成客户端证据于 `packages/contracts/src/sdk/config` | `UNKNOWN`（源/所有权不明） | Owner 决策（2026-12-27）：`config/prue` 先保持现状并查明归属，不纳入 V1 `infra-sdk` | 需确认 `config-services`/`prue-services` 的仓库归属、OpenAPI 与版本 |
 | Team / Product / Project 管理 | `ai-pm` `pm-api`：`products.rs`、`project_info.rs`、`project_members.rs`、`team_members.rs`、`team_llm_*`、`pm_work_packages.rs`；路由如 `/v1/pm/teams...`、`/v1/pm/projects...`、`/v1/pm/products...` | `IMPLEMENTED`（路由级源码存在；无提交契约） | `ai-pm-sdk` V1 读能力（projects/products/teams 列表/详情/成员/关联项目等），写能力按 Phase 3 逐项纳入 | 缺 OpenAPI/JSON Schema 契约源；分页/错误信封按路由不完全一致 |
 | Goal Chat 聚合与生命周期 | `pm-api/src/pm_goal_chat.rs` 30 条路由；`pm-application/src/goal_chat/{mod,lifecycle,workspace,execution,member,orchestration,activation,cognition,discovery,domain_object,fingerprint,ops,refresh}.rs`；迁移 `0076`–`0083` | `PARTIALLY_IMPLEMENTED` / 演进中：当前主线实现 GoalChat + MainConversation + Subject + Goals/Outputs/Handoff + 成员协作；V0.4 领域语义已 Owner-accepted candidate，但目标模型未合入 `ai-pm` master | `ai-pm-sdk` 提供 `goalChats` **实验性**子路径（中央协议增量登记且后端实现可验证前不冻结稳定契约） | `DEV-TASK-174` Backend baseline accepted、DEV-TASK-176 已激活；HTTP 契约修订轮 6 accepted baseline blob `ba3af590…`（文档仍标 DRAFT）；中央 IVP 增量仍 PROPOSAL/DRAFT；`DEV-TASK-174` 未 COMPLETED；`DEV-TASK-177` 仍 Proposed/Not Authorized |
 | Goal Chat 只读/使用记录约束 | 多个写入口 `status != "active"` → 409 `goal_chat_not_active`；`complete/cancel` 仅 active→terminal；`create_handoff` 要求 completed；`mark_handoff_submitted` 仅改 handoff state；`retain_output` 仅拒 `cancelled`；未发现 Goal Chat 与 KB/PC/ProjC/WP/Task 使用记录联动 | `PARTIALLY_IMPLEMENTED`（仅"关闭只读"部分；"使用记录触发冻结"缺失） | SDK 只暴露服务端状态与错误，不实现本地冻结 | 需产品/后端任务补齐：使用记录判定来源、原子冻结语义、哪些入口受限、错误码契约 |
@@ -127,7 +127,7 @@
 | `@idevance/contracts` 同名冲突（**Owner 已决定废弃 1.9.0**） | 前端 `@idevance/contracts@1.8.1` 与 infra `packages/contracts` `@idevance/contracts@1.9.0` 同名不同内容；Owner 2026-12-27 决定废弃 `@idevance/contracts@1.9.0`，契约按域改为 `@idevance/ai-pm-contracts` / `@idevance/infra-contracts` | 冲突方向已定：不再向 `@idevance/contracts` 发布新版本；旧版本按发布流程标记 deprecated（实际 registry 操作未在本规划执行）；前端旧 1.8.1 快照需随之替换/清理 | 发布 owner 执行 registry deprecated 标记；前端/Phase 2 执行替换 |
 | infra npm 包归属与版本漂移（**Owner 已决定迁入 `ai-pm-frontend`**） | `infra/sdk` 为 `@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0`、`packages/http` 为 `@idevance/http@1.9.0`、`packages/contracts` 为 `@idevance/contracts@1.9.0`；前端依赖无 scope `iam-services`、`audit-services`、`notification-services`、`file-services`、`config-services`、`prue-services@1.10.1`；Owner 决定 infra npm 包迁入 `ai-pm-frontend`、infra 不再发布 TS npm 包 | 迁移后目标 `infra-sdk` 需保留既有行为；1.10.1 与 1.9.0 行为差异未验证，直接合并可能造成前端回归；旧包名兼容策略未定 | Phase 4 迁移前 diff/契约测试；Infra owner 配合提供源与行为基线；Owner/发布 owner 确认旧包兼容/转发与 registry 策略 |
 | `config-services`/`prue-services` 无源 | `infra/sdk` 无对应目录；仅前端依赖与 `packages/contracts/src/sdk/config` 类型 | 不能纳入 infra-sdk V1；迁移需保留现有适配；若其源属于 infra npm 包则需追加迁移范围 | Infra owner / 前端确认源与归属 |
-| `@idevance/cli@0.0.0`（infra，private） | infra `packages/cli/package.json` 标记 `private: true` | 非公开发布 npm 包，不纳入本次 infra npm 迁移 | 不阻塞 SDK 规划 |
+| `@idevance/cli@0.0.0`（infra，private） | infra `packages/cli/package.json` 标记 `private: true` | Owner 2026-12-27 决定 infra 所有 npm package 全部迁入 `ai-pm-frontend`（保持 private，不发布）；其他 private workspace 包同属迁移范围 | 不进入公开 SDK 五包；落点实施阶段确定 |
 | 错误信封不一致 | `pm-api` 返回 `{"message": ...}`；infra `{code,message,data,request_id}` | SDK 错误模型需双兼容；统一错误码需后端改造或契约层映射 | AI-PM 后端 + 契约设计 |
 | Goal Chat 物理模型演进 | V0.4 领域语义 Owner-accepted candidate（2026-12-27；`docs/dev-task-173-minor-remediation` 分支，未合入 main）；Vue 3 UI V2.1 已 Owner-accepted 并合并入 main；`DEV-TASK-176` 已激活、`DEV-TASK-177` 仍 `Proposed/Not Authorized`；但 HTTP 契约修订轮 6 accepted baseline blob `ba3af590…` 已获 Owner 接受（文档仍标 DRAFT）、中央 IVP 增量仍 PROPOSAL/DRAFT 未接受/未登记；当前 `ai-pm` master 仍 MainConversation/Subject | Goal Chat SDK 若现在固化会返工；可能需双模型过渡或等中央增量登记与 V0.4 后端实现落地 | 项目控制会话（中央 IVP 增量整合）+ AI-PM 后端（DEV-TASK-176） |
 | 产品约束"使用记录触发冻结"未实现 | 见 §3.2；Candidate Intake 协议仍 Draft 未启用 | SDK 无法向消费者承诺"产生使用记录后不可写" | 产品负责人裁决 + AI-PM 后端任务 |
@@ -151,4 +151,4 @@
 - 未验证前端现用无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的行为差异。
 - 未检查 `Idevance/congition` 或其他仓库；协议目录说明 KB/PC/ProjC 独立服务端点尚未实现（遗留实现已于 2026-12-17 退役）。
 
-**状态：Proposed；本映射作为架构规划证据底稿，不替代 Provider 正式契约或独立审计。**
+**状态：Accepted（Owner 2026-12-27 接受目标架构与 5 包边界）；本映射作为架构规划证据底稿，不替代 Provider 正式契约或独立审计。**

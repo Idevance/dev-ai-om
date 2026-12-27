@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — 目标架构
 
-- 文档状态：**Proposed（提案；部分方向已获 Owner 确认，见 §1 第 3 条）**
+- 文档状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权）**
 - 阶段：架构规划（不构成 Phase 1 实施授权）
 - 日期：2026-12-27
 - 范围：`Idevance/ai-pm-frontend`、`Idevance/ai-pm`、`Idevance/infra` 的跨仓库架构规划
@@ -66,7 +66,7 @@
 - services：`api-gateway`、`audit-service`、`file-service`、`iam-outbox-publisher`、`iam-service`、`notification-service`、`token-service`。**没有独立 storage / organization / membership 服务**：组织单元、角色、权限在 `iam-service`；`membership-bootstrap` 是 IAM 内部投影；Team/Product/Project membership 属于 AI-PM。
 - 目标（Owner 已确认，2026-12-27）：Infra 的 TypeScript npm 包从 infra 迁入 `ai-pm-frontend`；infra 仓库继续保留 `contracts/`（`error-codes.yaml`、`permissions.yaml`、`events.yaml`、`tool-codes.yaml`、`http-conventions.md`、`db-conventions.md` + `codegen`）作为 provider 契约真源，但不再作为 npm 发布源。
 - 现状事实（迁移前基线）：`packages/contracts` 为 `@idevance/contracts@1.9.0` 编译快照（**Owner 已决定废弃**）；`sdk/` 有 `@idevance/iam-services@1.9.0`、`@idevance/audit-services@1.9.0`、`@idevance/notification-services@1.9.0`、`@idevance/file-services@1.9.0`（仅 Node 22+ 内部服务端，只接受 `aud=file-service` 的 service-jwt，禁止浏览器直连）；`packages/http` 为 `@idevance/http@1.9.0`；另有 Java/Rust SDK 与 `sdk/openapi/*.json`（非 npm，不纳入本次迁移）。**未找到 `config-services` / `prue-services` 源**。
-- 迁移映射（Owner 已确认）：上述 4 个 `@idevance/*-services` 源码迁入 `packages/infra-sdk`（保留行为，不重写逻辑）；`@idevance/http@1.9.0` 迁入并与前端 `@idevance/http@1.8.1` 合并；`@idevance/contracts@1.9.0` 废弃，infra 域内容重建为 `@idevance/infra-contracts`；`@idevance/cli@0.0.0`（private）不迁移。迁移前需核对前端无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的行为差异。
+- 迁移映射（Owner 已确认 2026-12-27）：**infra 仓库所有 npm package 全部迁入 `ai-pm-frontend`**（含 private workspace 包，保持 private 者不发布）；上述 4 个 `@idevance/*-services` 源码迁入 `packages/infra-sdk`（保留行为，不重写逻辑）；`@idevance/http@1.9.0` 迁入并与前端 `@idevance/http@1.8.1` 合并为内部包；`@idevance/contracts@1.9.0` 废弃，infra 域内容重建为 `@idevance/infra-contracts`；非 npm 资产（Go/Rust 服务、Java/Rust SDK）不迁移。迁移前需核对前端无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的行为差异（以差异审查后确定的 canonical 行为为准）。
 
 ## 4. 目标 Workspace 结构
 
@@ -95,7 +95,7 @@ ai-pm-frontend/
 - 现有 `packages/contracts`、`packages/http`、`packages/sem-ops-client` 为过渡资产：
   - `packages/contracts`（`@idevance/contracts@1.8.1`）为旧快照，Phase 2 由 `infra-contracts` / `ai-pm-contracts` 取代并淘汰；infra 同名 `@idevance/contracts@1.9.0` 已由 Owner 决定废弃。
   - `packages/http` 保留为 `apps/web` 的**可选内部适配器**（用于复用现有单飞刷新/错误文案），不进入公开 SDK 的必需依赖；Phase 1/4 合并 infra `@idevance/http@1.9.0` 与前端 `@idevance/http@1.8.1` 为单一内部包，是否最终公开发布另行确认。
-  - `infra/sdk` 的 4 个 `@idevance/*-services@1.9.0` 按 Owner 决定迁入 `packages/infra-sdk`（命名空间导出），infra 不再发布 TS npm 包；旧包名是否提供 deprecated 兼容转发包待确认。
+  - `infra/sdk` 的 4 个 `@idevance/*-services@1.9.0` 按 Owner 决定迁入 `packages/infra-sdk`（命名空间导出），infra 所有 npm package 迁入 `ai-pm-frontend`；旧包名不发布兼容转发包（Owner 已按推荐确认），仅 deprecated 指向新包。
   - `packages/sem-ops-client` 是协议 `IVP-SEM-OPS-001` 的 vendored 客户端，暂不纳入本次 5 包；是否统一到 `@idevance/` scope 另行治理。
 - `docs/` 新目录在 Phase 1 引入；本规划文档按治理规则落在 `dev-ai-om` 中央架构目录，不复制到前端仓库形成第二权威。
 
@@ -174,6 +174,7 @@ AI Agent ──► ai-pm-sdk ──► ai-pm-contracts        （受后端 princ
 - [x] 给出目标 Workspace 结构、Package 职责与单向依赖
 - [x] 将 Goal Chat / Conversation / Context / Human Gate 约束逐条与后端源码交叉核验并记录差异
 - [x] 交付 6 份规划文档及索引（见 `README.md`）
-- [ ] 产品负责人接受架构与关键决策（待 Owner；接受前不进入 Phase 1）
+- [x] 产品负责人接受架构与关键决策（Owner 2026-12-27，Q1）
+- [ ] 另行授权 Phase 1 实施（尚未授权）
 
-**最终状态：`ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`**
+**最终状态：`ARCHITECTURE ACCEPTED (2026-12-27) / PHASE IMPLEMENTATION NOT YET AUTHORIZED`**

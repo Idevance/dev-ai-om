@@ -1,7 +1,7 @@
 # AI-PM SDK Architecture V1 — 规划文档索引
 
-- 状态：**Proposed（待产品负责人接受；含 Owner 2026-12-27 已确认的命名/废弃/Infra npm 包迁移方向）**
-- 最终状态：`ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`
+- 状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权）**
+- 最终状态：`ARCHITECTURE ACCEPTED (2026-12-27) / PHASE IMPLEMENTATION NOT YET AUTHORIZED`
 - 规划日期：2026-12-27
 - 范围：`Idevance/ai-pm-frontend`、`Idevance/ai-pm`、`Idevance/infra`（仅调查与规划；**不迁移代码、不改 API/后端/前端实现**）
 
@@ -23,7 +23,7 @@
 | [SDK-API-DESIGN.md](SDK-API-DESIGN.md) | `ai-pm-sdk` / `ai-pm-vue` / `infra-sdk` API 设计、初始化、认证集成、错误处理、目标使用体验（按后端现实修正） |
 | [BACKEND-CAPABILITY-MAPPING.md](BACKEND-CAPABILITY-MAPPING.md) | SDK 能力域与 `ai-pm`/`infra` 真实路由、源码与成熟度映射；Goal Chat/Conversation/Context/Human Gate 差异；契约与版本差距 |
 | [MIGRATION-ROADMAP.md](MIGRATION-ROADMAP.md) | Phase 0–7 分阶段条件、范围、不包含项、交付物、测试、验收、回滚与工作量估算 |
-| [ARCHITECTURE-DECISIONS.md](ARCHITECTURE-DECISIONS.md) | 14 条架构决策提案（含备选/理由）与 10 个待产品负责人确认的问题 |
+| [ARCHITECTURE-DECISIONS.md](ARCHITECTURE-DECISIONS.md) | 架构决策（含备选/理由）与 Owner Q1–Q10 决策记录 |
 
 ## 核心结论速览
 
@@ -32,13 +32,14 @@
 - **Goal Chat 产品约束差异**：已关闭只读只有部分实现（多数写入口 `active` 守卫，409 `goal_chat_not_active`；`retain_output` 仅拒 `cancelled`）；"未产生 KB/PC/ProjC 或 Work Package/Task 使用记录才可写"**未实现/未接线**。
 - **Conversation 关系**：Goal Chat 不复用旧项目 Conversation（迁移 0076 注释），`GoalChatView` 无 `conversationId`；SDK 分设 `goalChats` 与 `projectConversations`，不按原示例提供 `conversations.get(goalChat.conversationId)`。
 - **Human Gate**：审批决定、交互回复、Goal Chat 入口均有后端 human 校验（静态源码证据）；SDK 只表达操作/状态/错误，不做安全边界。
-- **Owner 已确认（2026-12-27）**：契约包按领域前缀命名 `@idevance/ai-pm-contracts` / `@idevance/infra-contracts`（复数 `contracts`）；**废弃 `@idevance/contracts@1.9.0`**，不再向其发布新版本；**Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**——`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0` 并入 `packages/infra-sdk`，`@idevance/http`（infra 1.9.0 与前端 1.8.1 合并）成为 workspace 内部包，infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI 契约真源；private `@idevance/cli` 与 Java/Rust SDK 不在此次迁移。
-- **关键阻塞/待决**：AI-PM 契约源缺失；`@idevance/contracts@1.9.0` 废弃方向已定但 registry `npm deprecate` 标记尚未执行（属发布流程）；旧 `@idevance/contracts`/无 scope `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 的行为基准及旧包名兼容转发策略待确认；`config-services`/`prue-services` 源码归属未明；Goal Chat V0.4 HTTP 契约修订轮 6 baseline 已获 Owner 接受但中央 IVP 增量仍未接受/登记、DEV-TASK-176/177 尚未落地；"使用记录触发冻结"未实现；AI Agent 定位与 human-only 入口冲突；CI 仍暂停（需 Owner 决策）。
+- **Owner 已确认（2026-12-27）**：接受目标架构与 5 包边界（Q1）；契约包按领域前缀命名 `@idevance/ai-pm-contracts` / `@idevance/infra-contracts`（复数 `contracts`）；**废弃 `@idevance/contracts@1.9.0`**；**Infra 的所有 npm package 从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**（含 private `@idevance/cli` 与 `docs-site`/`token-server`/`e2e` 等 private workspace 包；保持 private 包不发布）；`@idevance/iam-services`、`audit-services`、`notification-services`、`file-services@1.9.0` 并入 `packages/infra-sdk`，`@idevance/http`（infra 1.9.0 与前端 1.8.1 合并）成为 workspace 内部包；infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI 契约真源；非 npm 资产（Go/Rust 服务、Java/Rust SDK）不迁移。
+- **其余决策（2026-12-27）**：CI 保持暂停、等待重启（Q8）；Q7 按推荐推进——AI-PM 后端产出 provider-owned OpenAPI/等价 schema + 生成脚本、项目控制会话登记协议增量并另立后端任务；Q2/Q3/Q4/Q5/Q9/Q10 均按推荐（详见 `ARCHITECTURE-DECISIONS.md` §2）。Goal Chat SDK 等 V0.4 中央协议增量登记与后端实现落地后再稳定；使用记录冻结另立后端任务；V1 不绕过 human gate；旧服务包不发布兼容转发包；registry deprecated 由发布 owner 执行；先本地打包验证、后续私有 registry、Phase 7 前不发布。
+- **尚待实施/未执行事项（非 Owner 未决决策）**：AI-PM provider 契约源任务待创建与启动；Goal Chat V0.4 中央 `IVP-AI-PM-HTTP-001` 增量仍 PROPOSAL/DRAFT、DEV-TASK-176/177 尚未落地；"使用记录触发冻结"未实现；旧 `*-services@1.10.1` 与 infra `@idevance/*@1.9.0` 行为差异待核对；`config-services`/`prue-services` 源码归属待查明；`@idevance/contracts@1.9.0` registry deprecated 未执行；CI 按 Owner 决定保持暂停；上述实施/发布动作均未授权执行。
 
 ## 边界声明
 
 - 本目录仅为规划，**不构成 Phase 1 实施授权**；未创建任何 `apps/`/`packages/` 代码，未改动 `ai-pm-frontend`、`ai-pm`、`infra` 业务实现，未修改 `protocol/**`。
 - Owner 已确认的命名/废弃/迁移方向仅记录为架构决策，**未执行源码迁移、npm 发布或 registry deprecated 标记**；这些属于后续授权任务/发布流程。
-- 任何对外表述不得声称本架构已获产品负责人批准；待确认问题见 `ARCHITECTURE-DECISIONS.md` §2。
+- 架构已由 Owner 接受（2026-12-27，Q1）；**未授权任何 Phase 1+ 代码实施**，实施前需单独授权。决策记录见 `ARCHITECTURE-DECISIONS.md` §2。
 
-**ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE**
+**ARCHITECTURE ACCEPTED (2026-12-27) / PHASE IMPLEMENTATION NOT YET AUTHORIZED**

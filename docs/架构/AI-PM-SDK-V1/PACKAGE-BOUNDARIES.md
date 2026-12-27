@@ -1,6 +1,6 @@
 # AI-PM SDK V1 — Package 边界
 
-- 文档状态：**Proposed（待产品负责人接受；含 Owner 2026-12-27 已确认的命名/废弃/Infra npm 包迁移方向）**
+- 文档状态：**Accepted（Owner 2026-12-27 接受目标架构与 5 包边界；Phase 1+ 实施另行授权）**
 - 日期：2026-12-27
 - 配套文档：`TARGET-ARCHITECTURE.md`、`SDK-API-DESIGN.md`、`BACKEND-CAPABILITY-MAPPING.md`
 
@@ -15,7 +15,7 @@
 | `@idevance/infra-sdk` | 框架无关 SDK | 同上 | 浏览器（iam/audit/notifications）；`file` 子路径仅 Node ≥ 22 服务端 | `@idevance/infra-contracts`；内部由迁入的 infra npm 包源码合并（不依赖旧 npm 包名） | AI-PM 任何包、Vue、Pinia、`apps/web` |
 | `apps/web` | 官方 Vue 3 应用（private） | 否 | 浏览器 | 上述全部目标包 + 过渡期内部包 `@idevance/http`、`@cognivance-sem/ops-client` | 跨仓库相对路径导入后端源码；从 `ai-pm-sdk` 反向导入 web 内容 |
 
-> 目标包名统一使用 `@idevance/` scope（TB-008）与领域前缀；契约包统一复数 `-contracts`。**Owner 已确认（2026-12-27）**：废弃 `@idevance/contracts@1.9.0`；Infra npm 包从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`，由 `infra-contracts` / `infra-sdk`（及内部 `@idevance/http`）承接；infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI provider 契约真源。现状 `@cognivance-sem/ops-client` 属于 vendored 过渡资产，不纳入本 V1 五包，另行治理。
+> 目标包名统一使用 `@idevance/` scope（TB-008）与领域前缀；契约包统一复数 `-contracts`。**Owner 已确认（2026-12-27）**：废弃 `@idevance/contracts@1.9.0`；**Infra 的所有 npm package 从 `Idevance/infra` 迁入 `Idevance/ai-pm-frontend`**（含 private workspace 包），由 `infra-contracts` / `infra-sdk`（及内部 `@idevance/http`）承接；infra 仓库保留服务实现与 `contracts/*.yaml`/OpenAPI provider 契约真源。现状 `@cognivance-sem/ops-client` 属于 vendored 过渡资产，不纳入本 V1 五包，另行治理。
 
 ## 2. 各 Package 职责边界
 
@@ -137,7 +137,7 @@
 | `packages/contracts` (`@idevance/contracts@1.8.1`) | 旧快照：Phase 2 拆分为 `infra-contracts` / `ai-pm-contracts` 后淘汰；infra 同名 `@idevance/contracts@1.9.0` 按 Owner 决定**废弃**（不再发布/消费，registry deprecated 标记由发布流程执行） | 不得继续手改生成物；不得让前端快照或 infra 旧快照冒充 provider 真源；不再向 `@idevance/contracts` 发布新版本 |
 | `packages/http` (`@idevance/http@1.8.1`) + infra `@idevance/http@1.9.0` | Owner 决定将 infra npm 包迁入 `ai-pm-frontend`：与前端 `packages/http` 合并为单一内部 `@idevance/http`；Phase 3 以 `transport` 适配器形式供 SDK 使用；是否公开见 Q6 | 不得让 `ai-pm-sdk`/`infra-sdk` 硬依赖 axios；不得要求外部消费者安装它；合并前先核对 1.8.1/1.9.0 行为差异 |
 | 前端无 scope `*-services@1.10.1` + infra `@idevance/*-services@1.9.0`（iam/audit/notification/file） | Phase 4：infra 源码迁入 `packages/infra-sdk` 并统一命名空间导出；旧包名停止作为主发布目标；确认行为基线后替换前端无 scope 依赖；是否发布 deprecated 兼容转发包见 Q5-1 | 不得未经核实直接改依赖版本；须保留 `file` 仅 Node 服务端/service-jwt 安全边界；`config/prue` 无源前不假装已迁移 |
-| `@idevance/cli@0.0.0`（infra，private） | 非公开发布 npm 包，不纳入本次迁移，源码留在 infra | 不发布 |
+| `@idevance/cli@0.0.0`（infra，private） | Owner 2026-12-27 决定 infra 所有 npm package 全部迁入 `ai-pm-frontend`：CLI 源码迁入并保持 private，不发布；其他 private workspace 包（`docs-site`、`token-server`、`e2e` 等）同样纳入迁移范围，落点实施阶段确定 | 不发布；不进入公开 SDK 五包 |
 | `packages/sem-ops-client` (`@cognivance-sem/ops-client@0.1.0`) | 不进入 V1 五包；保留 vendored 同步流程与协议 `IVP-SEM-OPS-001` | 不发布；scope/命名统一问题另行治理（TB-008） |
 
 ## 4. 跨包领域边界规则
@@ -187,4 +187,4 @@
 - [ ] contracts 包所有生成物可由 provider 真源重建并通过漂移检查
 - [ ] 外部最小消费者可从打包产物安装并完成类型编译（Phase 7）
 
-**状态：Proposed，待产品负责人接受。**
+**状态：Accepted（Owner 2026-12-27 接受目标架构与 5 包边界）；Phase 1+ 实施另行授权。**
