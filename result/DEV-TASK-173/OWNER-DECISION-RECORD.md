@@ -5,8 +5,10 @@
 - Task: [DEV-TASK-173](../../docs/开发/任务/DEV-TASK-173-HCI-01-V0.4设计修订与独立复审.md) · [Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)
 - Baseline: accepted HCI-01 V0.3, commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`
 - Status: **OQ-07…OQ-11 DECIDED — adopted in V0.4 candidate; ChatGPT direct design review completed (PASS WITH CONDITIONS); pending Owner design acceptance.**
-- V0.4 candidate commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
-- V0.4 document blob: `b51f0b18613e5389b76364e426d21333bb1a98dc`
+- Original V0.4 candidate (historical baseline) commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
+- Original V0.4 document blob: `b51f0b18613e5389b76364e426d21333bb1a98dc`
+- Current revised V0.4 document blob after final editorial cleanup: `c7a42492b93a0b3c5539c52626ba736a57320341`
+- Current candidate commit: the head of PR #65 (`docs/dev-task-173-minor-remediation`); see the PR for the live commit identity.
 
 ## 1. OQ decisions
 
