@@ -4,9 +4,11 @@
 - Authority: Owner decisions in the HCI-01 OQ-07…OQ-11 review conversation; Owner explicitly authorized applying the assistant's recommendation to the remaining OQ items.
 - Task: [DEV-TASK-173](../../docs/开发/任务/DEV-TASK-173-HCI-01-V0.4设计修订与独立复审.md) · [Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)
 - Baseline: accepted HCI-01 V0.3, commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`
-- Status: **OQ-07…OQ-11 DECIDED — adopted in V0.4 candidate; pending independent review and Owner design acceptance.**
-- V0.4 candidate commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
-- V0.4 document blob: `b51f0b18613e5389b76364e426d21333bb1a98dc`
+- Status: **OWNER DESIGN ACCEPTANCE: ACCEPT (2026-12-27) — V0.4 accepted; OQ-07…OQ-11 DECIDED; implementation NOT AUTHORIZED.**
+- Original V0.4 candidate (historical baseline) commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
+- Original V0.4 document blob: `b51f0b18613e5389b76364e426d21333bb1a98dc`
+- Current revised V0.4 document blob after final editorial cleanup: `c7a42492b93a0b3c5539c52626ba736a57320341`
+- Current candidate commit: the head of PR #65 (`docs/dev-task-173-minor-remediation`); see the PR for the live commit identity.
 
 ## 1. OQ decisions
 
@@ -15,7 +17,7 @@
 **ACCEPT — CLOSED**
 
 - A final conclusion must be explicitly selected and persisted by the user. It must never be inferred from recent activity, Execution outcomes, or AI judgment.
-- The user may change the final conclusion to another existing direct child Branch Subject.
+- The user may change the final conclusion to another `active` direct child Branch Subject. An `abolished` Subject remains historical but is not a selectable target.
 - The previous branch remains intact, including its Subject, Discussion, Execution, Output, and history; changing the final conclusion does not abolish or supersede it.
 - An unset final conclusion is valid. The system must not force convergence or let AI select automatically.
 - At most one direct child Branch Subject may be the final conclusion of a given parent Subject at a time.
@@ -67,6 +69,18 @@
 - Neither selection dimension is a Subject or SubjectDiscussion lifecycle state.
 - AI may compare, explain, and recommend, but may not set, change, clear, recover, or abolish a branch on the user's behalf.
 
-## 3. Authority boundary
+## 3. Remediation clarification authorized by Owner
 
-This record captures Owner product decisions only. It does not approve implementation assumptions or authorize code, database, Migration, API, protocol, UI implementation, runtime, or deployment work. V0.4 remains a design candidate until independently reviewed and accepted by the Owner. Implementation remains **NOT AUTHORIZED**.
+During the DEV-TASK-173 MINOR remediation, the Owner authorized applying the proposed clarification for MINOR-2: for both current-direction and final-conclusion pointers, a selectable “still existing” direct child means a Subject whose lifecycle state is `active`. A Subject in `abolished` state remains retained and readable as historical data but is not a valid pointer target; requests to select it must be rejected. This clarification narrows the already-decided “existing direct child” rule and does not create a new lifecycle state or alter the Owner's OQ-07…OQ-10 decisions.
+
+## 4. Owner Design Acceptance
+
+**Decision: ACCEPT**  
+**Date: 2026-12-27**  
+**Accepted candidate:** HCI-01 V0.4, document blob `c7a42492b93a0b3c5539c52626ba736a57320341`, on PR #65 branch `docs/dev-task-173-minor-remediation` (candidate commit is the live PR head).
+
+The Owner accepts the V0.4 design as the authoritative accepted design for DEV-TASK-173. This acceptance applies to the exact candidate identified above; it does not imply acceptance of later, unreviewed changes.
+
+## 5. Authority boundary
+
+This record captures Owner product decisions and the explicit design acceptance above. Design acceptance does not authorize code, database, Migration, API, protocol, UI implementation, runtime, deployment, PR merge, or repository cleanup work. Implementation remains **NOT AUTHORIZED** and requires separate explicit authorization.
