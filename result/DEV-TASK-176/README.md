@@ -19,6 +19,7 @@
 
 - [Source preflight](PREFLIGHT-2026-12-27.md): verified current `ai-pm/master@05cbe10f`, migration inventory through 0083, Goal-chat code/test surfaces, and PR #82 boundary.
 - [Executor handoff prompt](DISPATCH-PROMPT.md): prepared for the authorized implementation branch.
+- [IVP route extraction — Phase 1](IVP-ROUTE-LEVEL-EXTRACTION-PHASE-1.md): verified provider router/module census and mapped current Goal-chat routes against the accepted HCI-01 V0.4 contract. Partial only; full per-route DTO/status/auth/idempotency/domain extraction and central-IVP reconciliation remain pending. No central protocol file was edited.
 
 **Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no code commits yet).
 
