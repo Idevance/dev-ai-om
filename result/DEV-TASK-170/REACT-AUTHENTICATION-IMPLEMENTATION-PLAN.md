@@ -1,11 +1,11 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
-**Version:** V1.2 (Round 3 alignment; Round 4 V2 re-candidate status updates only)
-**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of the Round 4 V2 candidate pending; Owner decisions OD-AUTH-01…05 pending.
+**Version:** V1.3 (Round 4 V4 design remediation: F-01 WP-12/B-07 ordering, F-03 WP-06 additions, status model)
+**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of the Round 4 V4 candidate pending; Owner decisions OD-AUTH-01…05 pending.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
 **Date:** 2026-12-27
-**Companions:** [Design V0.5](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) · [Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.6](REMEDIATION-MAPPING-V0.6.md) · [Review Brief V3.1](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
+**Companions:** [Design V0.6](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.6.md) · [Matrix V1.3](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Register V1.3](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [Remediation Mapping V0.8](REMEDIATION-MAPPING-V0.8.md) · [Review Brief V3.3](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
 
 ---
 
@@ -206,15 +206,19 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - **Tasks:** `BroadcastChannel('idevance-auth')` guarded (absent → no-op) posts `{type:'session-ended', reason, ts}` on logout/terminal expiry/uncertain/change-password success; never tokens/user PII; receiving tabs in authenticated state clear state/caches → anonymous notice; tabs in signing_out ignore idempotently; no shared tokens; document that duplicate tab cannot resume session (memory baseline requires login).
 - **Tests:** mock channel clears other state; no secret field in payload; channel unavailable doesn't throw; cross-tab shared token not implemented by design (test asserts no storage writes).
 
-### WP-12 — Security hardening checks, docs, staging verification (post B-07)
+### WP-12 — Security hardening checks, docs, staging verification (F-01 ordering clarified)
 
 - **Type:** A (frontend checks) + B/deploy dependent (runtime).
+- **F-01 — three-way distinction (mandatory reading before scheduling WP-12):**
+  1. **Prerequisites for EXECUTING WP-12:** environment facts only — operator-provided staging runtime access, a staging deployment satisfying B-02 (HTTPS + security headers), and staging test accounts. **B-07 closure is NOT a prerequisite for executing WP-12**; requiring it would be circular, because WP-12's staging E2E is a primary input to the B-07 disposition.
+  2. **Evidence PRODUCED by WP-12:** the staging E2E bundle — valid-token rotation/replay/logout E2E logs, network traces (redacted), timeout simulations, CSP check, screenshots, known limitations — plus the frontend hardening checks and CSP-compatibility review.
+  3. **Evidence required to CLOSE B-07** (defined in Register V1.3 B-07 and consumed by the reviewer): the WP-12-produced staging E2E bundle PLUS container-level parity evidence (image digests/labels, env, effective IAM config) PLUS config-vs-deploy reconciliation (Matrix §7) — i.e. more than WP-12 alone supplies. B-07 remains **OPEN** until the reviewer disposes that full evidence set.
 - **Tasks:**
   1. Code guards tests: tokens never in `localStorage`/`sessionStorage`/`document.cookie`/URL/console/analytics; context value has no tokens; error messages don't echo bodies.
   2. Content Security Policy compatibility: no inline scripts/eval/dangerouslySetInnerHTML; CSP report verification with Deploy.
-  3. Staging E2E executed only after B-07 operator runtime access & B-02 HTTPS: login success/failure, refresh rotation baseline (single tab), refresh ambiguity (simulate timeout in dev proxy → requires re-login, no retry), logout matrix (valid/expired access, failure simulated), change password, forgot hidden, reset disabled, multi-tab baseline independent sessions.
+  3. Staging E2E executed once the §F-01 execution prerequisites (1) are met: login success/failure, refresh rotation baseline (single tab), refresh ambiguity (simulate timeout in dev proxy → requires re-login, no retry), logout matrix (valid/expired access, failure simulated, combined failure per F-03), change password, forgot hidden, reset disabled, multi-tab baseline independent sessions.
   4. Evidence bundle: test logs, network traces (redacted), screenshots, known limitations.
-- **Deliverables:** staging report + updated risk statuses (only reviewer closes).
+- **Deliverables:** staging report + updated risk statuses (only reviewer closes; tests and their evidence do not close B-01…B-08 by themselves).
 
 ---
 
@@ -242,7 +246,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 - **Unit (WP-01/02/04/05/06/07/08/09/10/11):** response validators; error normalization; state transition exhaustive; refresh protocol single-flight/terminal/uncertain/no-retry; token-store no-storage assertions; LogoutTransaction full case matrix incl. race with refresh; guard rendering; redirect validator; login/change password messages; recovery flags; broadcast payload non-secret.
 - **Component/integration (React Testing Library + mocked `fetch`):** login→protected content→profile; access 401→single refresh→replay safe; refresh 401→login redirect and protected hidden; refresh timeout→reauth_required and no retry; logout immediate hides protected UI before network resolves; logout unconfirmed copy; change password 200→login; forbidden cache leak between users (A logout → B login).
-- **Runtime-dependent (only after B-02/B-07):** staging valid-token rotation/replay/logout E2E and timeout simulation; multi-tab baseline; CSP header check.
+- **Runtime-dependent (after WP-12 execution prerequisites are met: staging runtime access + B-02-satisfying staging deployment — NOT B-07 closure; see WP-12 F-01):** staging valid-token rotation/replay/logout E2E and timeout simulation; multi-tab baseline; CSP header check.
 - **Gates for verification:** tests do not close B-01…B-08; evidence goes to reviewer.
 
 ---
@@ -255,7 +259,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.5 §4.3/§5.3.
 - [ ] Forgot hidden / Reset disabled without flag; no false "recovery available" copy.
 - [ ] UI never claims all-device Access Token invalidation, including after 204; never retries refresh after dispatch.
-- [ ] Staging verification evidence (after B-07) attached.
+- [ ] Staging verification evidence (produced by WP-12; feeds the B-07 disposition — B-07 itself stays OPEN until reviewer closure) attached.
 - [ ] Risks/gates status updated only by independent reviewer/Owner; no self-closure.
 
 ---
@@ -268,18 +272,25 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 
 ## 7. Prohibition checklist (unchanged)
 
-No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **Frozen Round 4 V3 candidate** — POST_FREEZE_HANDOFF_VERIFICATION_PENDING (the Issue #60 handoff for this candidate does not exist at freeze time and is not claimed as verified; final declaration, if all checks pass, only in the post-handoff attestation commit created after the handoff exists); design not accepted; implementation not authorized.
+No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **Frozen Round 4 V4 candidate** — POST_FREEZE_HANDOFF_VERIFICATION_PENDING (the Issue #60 handoff for this candidate does not exist at freeze time and is not claimed as verified; final declaration, if all checks pass, only in the post-handoff attestation commit created after the handoff exists); design not accepted; implementation not authorized.
 
-### WP-06 — R2 regression additions (required)
+### WP-06 — R2 regression additions and V4 F-03 additions (required)
 
-Map executable tests to Design V0.5 §5.3–§5.4:
+Map executable tests to Design V0.6 §5.3–§5.4:
 - IAM logout returns 204: result is `logout_response_204`; refresh-row operation is `completed`; global refresh credential state and Access JWT invalidation remain `unconfirmed`; other devices' Access JWTs may remain valid until expiry.
 - Current-device Redis blacklist failure is not represented as confirmed Access Token invalidation.
 - Another device's pre-existing Access JWT remains explicitly potentially valid until expiry after 204; UI never says “all devices signed out”.
 - Lost 204 response, 500, network error, and timeout: refresh-row revocation is `unconfirmed`.
 - No `perm_epoch`/session-generation invalidation is assumed from current logout handler.
-- Structured result exhaustiveness: no generic `revoked` state exists.
+- Structured result exhaustiveness: no generic `revoked` state exists (JSON mode and, by contract, the future Cookie `CookieLogoutResult` — Design V0.6 §6.2 F-04: cookie-clearing response received / refresh-credential revocation confirmed / global refresh credential state confirmed / current Access JWT invalidation confirmed are independent facts).
 - Malformed JSON/missing `refresh_token`/wrong content type preserves pre-handler 422/415 distinction; service-level IAM errors map to 401.
+
+**F-03 additions (required regression tests — combined logout failure after in-transaction refresh):**
+- Expired access + in-transaction refresh succeeds + Logout returns 500 / network error / timeout / lost response: every server-side result field is `unconfirmed`; the result explicitly surfaces that a **newly issued refresh credential may remain valid server-side** (orphan active credential) even though the client discarded it.
+- The discarded in-transaction refresh credential is never retried, never stored, never logged, and never installed into session state (assert storage/context/logs remain empty after the combined failure).
+- Observable client state after the combined failure: anonymous, protected UI hidden, zero held credentials, session ended locally — with UI copy that does NOT claim successful global revocation.
+- `dispose()` runs on the combined-failure path (temp credentials cleaned in `finally`); repeated clicks coalesce.
+- No client-side recovery is attempted or implied (no G-05 refresh-authenticated logout exists; no G-08 cleanup client-side); the result directs the user to re-login.
 
 B-03 evidence must list G-01/G-02/G-03/G-04/G-05/G-07. G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of tab mode; G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client coordination mechanisms do not replace server-side fencing. No gate is waived or closed.
 

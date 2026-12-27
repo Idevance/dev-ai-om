@@ -1,5 +1,7 @@
 # DEV-TASK-170 — Round 4 V3 Candidate Manifest
 
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This manifest describes the **superseded** Round 4 V3 candidate `d08b4479cb9e7ff66afe29e217bf502977ec81fb`. Its 27 hash entries were verified 27/27 against that frozen snapshot by the independent SHA-256 closure (commit `fddf2e716a8dea303a78e1332696d46ea1b7b3e1` on branch `docs/dev-task-170-auth-session-r4-sha256-verification`); the chain is superseded as a review target by the V4 design remediation. Retained as historical evidence; superseded by [REMEDIATION-MANIFEST-ROUND-4-V4.md](REMEDIATION-MANIFEST-ROUND-4-V4.md).
+
 **Candidate branch:** `docs/dev-task-170-auth-session-r4-v3`
 **Candidate parent commit:** `c447f770f609461b497523755a4de3dae13eca5c` (tip of the preserved V2 evidence chain on `docs/dev-task-170-auth-session-r4-recandidate`)
 **Historical V0.5 content candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559` (predecessor `45f0ff509c692da945561233a5968e575fc99393` is NOT the V0.5 candidate)

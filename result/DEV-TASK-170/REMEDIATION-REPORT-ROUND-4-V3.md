@@ -1,5 +1,7 @@
 # DEV-TASK-170 — Remediation Round 4 V3 Report (R4-01 Provenance, Candidate-Time Validation and Evidence-Ordering Semantics)
 
+> **[SUPERSEDED 2026-12-27 — HISTORICAL RECORD]** This V3 report is superseded by [REMEDIATION-REPORT-ROUND-4-V4.md](REMEDIATION-REPORT-ROUND-4-V4.md). The V3 candidate `d08b4479c44…` (correct SHA `d08b4479cb9e7ff66afe29e217bf502977ec81fb`) was evidence-verified (SHA-256 27/27, commit `fddf2e71…`) and remains fully preserved, but is superseded as a review target by the V4 design remediation of independent-review findings F-01…F-04. Content below preserved exactly as frozen in V3 candidate `d08b4479cb9e7ff66afe29e217bf502977ec81fb`.
+
 **Status:** POST_FREEZE_HANDOFF_VERIFICATION_PENDING — this frozen snapshot does not self-declare `READY_FOR_INDEPENDENT_REVIEW` and does not claim that its Issue #60 handoff comment has been published or verified. The handoff is published only after this snapshot is frozen and verified from Git objects; it is then retrieved and verified; the final declaration (if every check passes) is recorded in `POST-HANDOFF-VALIDATION-ATTESTATION-ROUND-4-V3.md`, a separate post-handoff commit created strictly after the handoff and never part of this snapshot.
 **Review branch:** `docs/dev-task-170-auth-session-r4-v3`
 **Candidate parent commit:** `c447f770f609461b497523755a4de3dae13eca5c` (tip of the preserved V2 evidence chain on `docs/dev-task-170-auth-session-r4-recandidate`; the V2 candidate `d8014644c44c4cf2cb947378c5bf987941a426dc` and all its commits remain immutable historical records)
