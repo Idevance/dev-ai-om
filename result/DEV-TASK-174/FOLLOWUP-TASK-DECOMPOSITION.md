@@ -3,7 +3,7 @@
 - 日期：2026-12-27（修订轮 1：编号冲突修正、R1–R8 验收增项；修订轮 2：B1/B2/B3——两阶段迁移 0084+0085、Owner 分诊 runbook、统一时间线登记表、BT-MIG/BT-TL 套件；修订轮 3：B2 能力角色与可信 ODR 验证服务、完整快照摘要、B3 严格追加写入函数/不可变性/新游标契约与 BT-AUTH/BT-SNAP/BT-TL-12…21 测试套件；**修订轮 4：B2-1 并发串行化、B2-2 Subject 归属二次验证、B3-1 专用函数执行角色 aipm_timeline_fn 与 BT-TXN/BT-TOCTOU/BT-CAP 测试套件**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
 - 状态：**DRAFT — 拆分建议（修订轮 4）；不创建、不激活任何实现 Task；待 DEV-TASK-174 设计验收后由 Owner 决定登记与授权（DEV-PLAN-009：设计验收 ≠ 实现授权）**
 - 前置依赖（验收门）：本目录全部设计候选获 Owner 接受；冲突矩阵处置方案（含既有文档新版本落位）经控制会话整合。
-- **Task 编号（修订轮 1 修正）**：原建议号 **DEV-TASK-175 已被占用**——origin/main `50a449d0` 已登记 [DEV-TASK-175 — React 前端统一 Button / IconButton 公共组件实施]（Owner 2026-12-27「go」，Issue #67，frontend 分支已建）；DEV-TASK-176 未被占用。因此本轮建议号调整为：**DEV-TASK-176（Backend）/ DEV-TASK-177（Vue 3 Frontend）**；正式编号仍以登记册开工时实况顺延为准。原 175（Backend）/176（React）建议号废止，避免与已授权任务撞号。
+- **Task 编号（修订轮 1 修正）**：原建议号 **DEV-TASK-175 已被占用**——origin/main 已登记 [DEV-TASK-175 — React 前端统一 Button / IconButton 公共组件实施]（Issue #67）；该任务 PR #9 已合并，但按 [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) 当前为 Paused / Authorization Suspended。DEV-TASK-176 未被占用。因此本轮建议号调整为：**DEV-TASK-176（Backend）/ DEV-TASK-177（Vue 3 Frontend）**；正式编号仍以登记册开工时实况顺延为准。原 175（Backend）/176（React）建议号废止，避免与已授权任务撞号。
 
 ## 0. 依赖与排序总览
 
@@ -12,11 +12,11 @@ DEV-TASK-174 设计候选 ──Owner 验收──┬─→ [176 Backend 实现]
                                     └─→ Vue 3 `ai-pm-frontend` 基线审计 ─→ [177 Vue 3 Frontend 实现]（消费被接受 API 契约）
 176 被接受的 API 契约 ────────────────────────────────────────────────────→ 177 集成联调
 并行项：PR #82 处置裁决（Owner）；alpha 数据处置知情点（Owner）；
-        DEV-TASK-175（React Button 公共组件，已授权在途）仍按自身 `Idevance/frontend` 仓库/分支/范围执行；不得假定其产物与 Vue 3 `ai-pm-frontend` 兼容或可复用，须经组件/API 兼容性审计
+        DEV-TASK-175（React Button 公共组件，PR #9 已合并）目前按 DEV-决策-031 处于 Paused / Authorization Suspended；不得继续推进，恢复须 Owner 单独明确授权；不得假定其产物与 Vue 3 `ai-pm-frontend` 兼容或可复用
 ```
 
 - **先后依赖**：177 的 API 消费以被接受的 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 为准；176 先行或与 177 的契约无关部分（shell 内交互框架/无 API 部分）并行，集成联调依赖 176 合并。
-- **DEV-TASK-175（Button 组件，修订轮 1 新登记事实）**：Owner 已授权在途（`Idevance/frontend` 分支自 `feat/dev-task-170-auth@7419a4ac` 切出）；该任务仍按其自身 React 仓库与授权范围执行。它与 HCI-01 Vue 3 方向正交；不得假定其组件可被 `ai-pm-frontend` 复用，除非后续完成独立兼容性审查。
+- **DEV-TASK-175（Button 组件，修订轮 1 新登记事实）**：PR #9 已合并；任务与 React 线其余任务一起按 DEV-决策-031 暂停，Authorization Suspended。它与 HCI-01 Vue 3 方向正交；不得假定其组件可被 `ai-pm-frontend` 复用，除非后续完成独立兼容性审查。
 - **既有 React 架构任务处置**：DEV-TASK-165 属既有 React 方向架构工作，不作为 HCI-01 Vue 3 实现的技术前置；177 必须独立审计 `ai-pm-frontend` 的状态归属、API client、路由、Human Gate、消息生命周期和测试体系，并在任务登记时固定接受的架构基线。
 - **DEV-TASK-167 / PR #7 处置**：此前 React PR #7 不构成 Vue 3 实现前置；不得把 React app shell 假定为当前 HCI-01 前端能力。
 
