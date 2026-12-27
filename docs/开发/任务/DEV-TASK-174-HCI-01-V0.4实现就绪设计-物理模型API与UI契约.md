@@ -144,9 +144,9 @@
 - [HCI-01 V0.4](https://github.com/Idevance/dev-ai-om/blob/docs/dev-task-173-minor-remediation/docs/%E8%AE%BE%E8%AE%A1/HCI-01-Goal-chat-Discussion-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E4%B8%8E%E4%BA%A4%E4%BA%92%E5%8D%8F%E8%B0%83%E8%AE%BE%E8%AE%A1-V0.4.md) — accepted semantic candidate blob `c7a42492...`; current live blob `331f7522...` differs only by post-acceptance status/checklist update.
 - [Owner Decision Record](https://github.com/Idevance/dev-ai-om/blob/docs/dev-task-173-minor-remediation/result/DEV-TASK-173/OWNER-DECISION-RECORD.md) — OQ-07…OQ-11 and Owner Design Acceptance.
 - DEV-TASK-173 Issue #63 and PR #65 — exact acceptance record and candidate history.
-- [UI interaction spec V1.0](../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md).
-- [Output ownership/lifecycle supplement V0.1](../设计/HCI-01-Discussion-Output归属与生命周期补遗-V0.1.md).
-- [Goal-chat development delivery / acceptance V1.0](../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md).
+- [UI interaction spec V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md).
+- [Output ownership/lifecycle supplement V0.1](../../设计/HCI-01-Discussion-Output归属与生命周期补遗-V0.1.md).
+- [Goal-chat development delivery / acceptance V1.0](../../设计/HCI-01-Goal-chat-1.0-Alpha-开发交付要求与验收标准-V1.0.md).
 - Other message-visibility, domain-model, Execution and Output sources discovered from the HCI-01 design index.
 
 ### 4.2 Engineering / protocol / cognition
