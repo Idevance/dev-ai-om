@@ -36,7 +36,7 @@
 | [Owner Decision Record](OWNER-DECISION-RECORD.md) | Records OQ-01…OQ-06 decisions and original ODC disposition | **Recorded**; commit `96654dcd5d3e1641b5a0a392e78e9215513e6f0f`; status line refreshed at delivery |
 | [HCI-01 V0.3 candidate](../../docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.3.md) | Revised domain model and interaction coordination design | **DELIVERED**; commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6` |
 | [OQ-to-ODC traceability matrix](OQ-TO-ODC-TRACEABILITY-MATRIX.md) | Maps Owner decisions to V0.3 and original ODC disposition | **DELIVERED**; commit `47423589` |
-| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | Exact-head non-author review contract | **CREATED** — pinned to candidate commit `236a6153…` / blob `fb33b4fd…`; reviewer appointment pending |
+| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | Exact-head non-author review contract | **CREATED** — request blob `0148313725377efce1fdbe4c823278da9b7d155b` (commit `895ef52b`); pins candidate commit `236a6153…` / blob `fb33b4fd…`; reviewer appointment pending |
 | [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | Findings and final review conclusion | Pending reviewer appointment; to be written by the reviewer only — no prefilled PASS |
 | [Owner design acceptance](OWNER-DESIGN-ACCEPTANCE.md) | Separate Owner acceptance | Pending independent review |
 
