@@ -10,9 +10,9 @@
 | Owner decision | Exact decision | V0.4 normative clauses | Interaction / UI | Data contract | Invariants | Acceptance |
 |---|---|---|---|---|---|---|
 | OQ-06 trace correction | Original OQ-06 decision is unchanged; only the overly broad §15 pointer is removed | §5.4.1–§5.4.4, §7.7 | §8.5, §9.4–§9.5 | §11.1–§11.2 | I-18–I-20 | AC-19–AC-22 |
-| OQ-07 Final conclusion | User-explicit, persisted, changeable, may be unset; max one per parent Subject; old branch remains | §5.2, §5.4.3, §5.4.4, §14.2 | §8.5, §9.4 | §11.1 Final conclusion; §11.2 | I-24, I-26, I-27 | AC-08, AC-09, AC-27, AC-30 |
-| OQ-08 Current direction | Independently persisted per Subject; direct child only; user can switch or clear; independent from final conclusion | §5.4.2–§5.4.4, §7.7, §14.2 | §8.5, §9.4 | §11.1 Current direction; §11.2 | I-24, I-26 | AC-19, AC-20, AC-27 |
-| OQ-09 Abolished target | Clear only pointer(s) that reference abolished direct child; no automatic replacement | §5.4.4, §7.7, §14.2 | §9.3–§9.4 | §11.2 | I-27 | AC-25, AC-30 |
+| OQ-07 Final conclusion | User-explicit, persisted, changeable, may be unset; max one per parent Subject; target must be an active direct child; abolished historical records are not selectable | §5.2, §5.4.3–§5.4.4, §14.2 | §8.5, §9.4 | §11.1 Final conclusion; §11.2 active-target validation | I-24, I-26, I-27 | AC-08, AC-09, AC-27, AC-30 |
+| OQ-08 Current direction | Independently persisted per Subject; active direct child only; user can switch or clear; independent from final conclusion | §5.4.2–§5.4.4, §7.7, §14.2 | §8.5, §9.4 | §11.1 Current direction; §11.2 active-target validation | I-24, I-26 | AC-19, AC-20, AC-27 |
+| OQ-09 Abolished target | Clear only pointer(s) that reference the abolished direct child; no automatic replacement | §5.4.4, §7.4, §7.7, §9.3, §14.2 | §5.4.4, §9.3 (abolishment sequence explicitly includes pointer cleanup) | §7.4, §11.2 | I-27 | AC-25, AC-30 |
 | OQ-10 Nested branches | Per-Subject independent pointers, direct-child scope, coexist across levels; no inferred/cascaded state; recovery preserves internal pointers | §5.4.3–§5.4.4, §7.7, §14.2 | §8.5, §9.4–§9.5 | §11.1, §11.2 | I-24–I-27 | AC-28–AC-31 |
 | OQ-11 fork_anchor | Abandon; derivation expresses source Subject only; message context via explicit reference | §5.1, §11.1, §14.2 | §9.6 | §11.1 Subject derivation / anchor | I-28 | AC-32 |
 
@@ -24,7 +24,7 @@
 | NIT-1 | Add setup preconditions to AC-25 | AC-25 explicitly specifies P, S, T, current direction, Output provenance, and absence of queued/running Execution |
 | NIT-2 | Narrow OQ-06 trace references; do not cite broad §15 wording as the branch-selection rule | OQ-06 row is limited to §5.4.1–§5.4.4, §7.7, §9.4–§9.5, §8.5, §11.1–§11.2, I-18–I-20, and AC-19–AC-22 |
 
-## 3. Traceability discipline
+| MINOR-2 | Define “still exists” as a selectable target and reject non-active/abolished Subject targets for both pointers | §5.4.3 active-target definition; §11.2 active-state validation; AC-09 active direct-child criterion |\n| MINOR-3 | Make AC-25 post-abolition pointer expectations unambiguous: final conclusion to S clears; current direction to T remains | AC-25 explicit expected terminal state |\n| MINOR-4 | Include direct-parent pointer cleanup in the abolition domain operation and sequence; correct OQ-09 interaction trace | §7.4 domain operation; §9.3 successful sequence; OQ-09 row updated to §5.4.4/§9.3 |\n\n## 3. Traceability discipline
 
 - The OQ-01…OQ-06 decisions and their historical mapping are unchanged; see the DEV-TASK-172 matrix.
 - No original ODC identifier or meaning is reused or renumbered.
