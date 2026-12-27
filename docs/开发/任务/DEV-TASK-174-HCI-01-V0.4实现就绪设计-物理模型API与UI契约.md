@@ -8,7 +8,7 @@
 - Last Updated: `2026-12-27`
 - Owner: Idevance Project Owner
 - Coordinator: Project Control Session
-- Execution Links: [Governance Issue #66](https://github.com/Idevance/dev-ai-om/issues/66); no external Assignment, branch or implementation PR yet
+- Execution Links: [Governance Issue #66](https://github.com/Idevance/dev-ai-om/issues/66); [Result archive](../../../result/DEV-TASK-174/README.md); [Dispatch handoff](../../../result/DEV-TASK-174/DISPATCH-PROMPT.md); no external Assignment, branch or implementation PR yet
 - Result Directory: `result/DEV-TASK-174/` — create/populate when durable execution artifacts are produced
 - Related Tasks / Decisions / Protocols:
   - [DEV-TASK-173 / Issue #63](https://github.com/Idevance/dev-ai-om/issues/63) — HCI-01 V0.4 design acceptance
