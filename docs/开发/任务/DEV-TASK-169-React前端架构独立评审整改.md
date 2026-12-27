@@ -3,9 +3,9 @@
 - Task ID: DEV-TASK-169
 - Goal: DEV-GOAL-001
 - Type: ANALYSIS + DESIGN + REVIEW PREPARATION + DOCUMENTATION
-- Status: In Review
-- Authorization: Authorized — Owner 2026-12-26 明确授权启动不依赖 OD-01…OD-04 的独立整改 Task；仅限架构设计修订、只读审计、治理文档和结果归档
-- Last Updated: 2026-12-26
+- Status: Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）；原状态 In Review
+- Authorization: Suspended — Owner 暂停令（DEV-决策-031，2026-12-27）；原授权 2026-12-26 启动不依赖 OD-01…OD-04 的独立整改 Task，仅限架构设计修订、只读审计、治理文档和结果归档。恢复须 Owner 明确决定
+- Last Updated: 2026-12-27
 - Owner: Idevance Frontend Owner；协调角色：项目控制会话
 - Execution Links: [Governance Issue #58](https://github.com/Idevance/dev-ai-om/issues/58)；[Parent DEV-TASK-165 / Issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Owner Decision Record](../../../result/DEV-TASK-165/OWNER-DECISION-RECORD-V0.1.md)
 - Result Directory: result/DEV-TASK-169/
@@ -123,3 +123,8 @@ All four Owner decisions are recorded in the authoritative Owner Decision Record
 
 
 - 2026-12-26: Owner completed OD-01…OD-04 decisions (A/A/A/B); synchronized the Owner Decision Record, architecture/runtime candidates, remediation matrix, source reconciliation and independent review handoff. See Result Archive for exact candidate pin.
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1）：Status In Review → **Paused / Blocked**；Authorization → **Suspended**；恢复须 Owner 明确决定。
+- 冻结内容：独立定向复核（R-01/R-03/R-06 + R-07…R-20）与 DEV-TASK-165 Owner 架构验收联动面；OD-01…OD-04 已裁决（A/A/A/B）的记录与已交付整改矩阵候选保留为证据。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。

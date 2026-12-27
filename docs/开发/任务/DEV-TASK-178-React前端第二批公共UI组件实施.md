@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-178`
 - Goal: `DEV-GOAL-001`
 - Type: **IMPLEMENTATION + VALIDATION + DOCUMENTATION**
-- Status: **In Progress**
-- Authorization: **Authorized — Owner 2026-12-27 指示“获取 main 最新代码。然后继续执行公共组件”；范围仅限本 Task §2**
+- Status: **Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）**——Phase A–G 已交付入 [PR #11](https://github.com/Idevance/frontend/pull/11)（OPEN，保持原样：不合并、不关闭，D31-3）；Project Control Session 验收与后续批次未发生即冻结
+- Authorization: **Suspended — Owner 暂停令（DEV-决策-031，2026-12-27）**；原授权 2026-12-27 指示“获取 main 最新代码。然后继续执行公共组件”，范围仅限本 Task §2。恢复须 Owner 明确决定
 - Last Updated: `2026-12-27`
 - Owner: Idevance Frontend Owner；协调/集成/代码验收：Project Control Session
 - Execution Links: [Governance Issue #68](https://github.com/Idevance/dev-ai-om/issues/68)；[Implementation branch](https://github.com/Idevance/frontend/tree/feat/dev-task-178-shared-ui-primitives)
@@ -199,3 +199,9 @@ Only add a component when a real product use case exists. Do not install the ent
 - 2026-12-27 (implementation): Phase A-F (shadcn/Base UI + Tailwind v4 setup, token mapping, 7 generated primitives + thin Idevance wrappers, page migrations, governance update) delivered at `Idevance/frontend` `feat/dev-task-178-shadcn-base-ui` @ `3ea874d`, CI run 52091062060 SUCCESS; report at `result/DEV-TASK-178/IMPLEMENTATION-REPORT.md`; PR #11 created by Owner (UI), body seeded from the prepared material.
 - 2026-12-27 (implementation): Phase G (Application Shell layout architecture — header top-right account, generated-sidebar primary nav with icon rail / drawer modes, three workspace layout modes via `workspaceModes.ts`, independent panel collapse/restore, narrow-viewport sheet overlays) delivered at the same branch @ `f275ae3`; PR-CI run 52094694197 SUCCESS; report at `result/DEV-TASK-178/PHASE-G-IMPLEMENTATION-REPORT.md`. Local gates at final HEAD: lint 0 / typecheck 0 / tests 201/201 / build OK.
 - Awaiting Project Control Session acceptance of PR #11 (Ready state; Owner may convert to Draft). Merge, acceptance records and any dark-theme or later-batch component decisions remain Owner-owned.
+
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1）：Status In Progress → **Paused / Blocked**；Authorization → **Suspended**；恢复须 Owner 明确决定。
+- 冻结内容：PR #11 保持 **OPEN** 原样（不合并、不关闭，D31-3）；Project Control Session 代码验收未完成即冻结；旧 PR #10 已 CLOSED（方案取代）不变；后续批公共组件路线（Panel/Drawer/Dialog/SplitPanel 及暗色主题）随暂停冻结。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。

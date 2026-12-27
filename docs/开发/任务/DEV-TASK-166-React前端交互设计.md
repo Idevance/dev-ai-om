@@ -3,14 +3,14 @@
 - Task ID: `DEV-TASK-166`
 - Goal: `DEV-GOAL-001`
 - Type: **DISCOVERY + UX DESIGN + ANALYSIS + DOCUMENTATION**
-- Status: **In Progress**
-- Authorization: **Authorized — Owner 2026-12-26 明确确认「可以开始交互设计」；仅限产品交互设计、只读核查、设计文档与评审**
-- Last Updated: `2026-12-26`
+- Status: **Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）**
+- Authorization: **Suspended — Owner 暂停令（DEV-决策-031，2026-12-27）**；原授权 2026-12-26 明确确认「可以开始交互设计」仅限产品交互设计、只读核查、设计文档与评审。恢复须 Owner 明确决定
+- Last Updated: `2026-12-27`
 - Owner: Idevance Product Owner；协调角色：项目控制会话
 - Execution Links: [Governance issue](https://github.com/Idevance/dev-ai-om/issues/55)；[React project profile](../项目/frontend-react.md)；[Interaction Design Candidate V0.1](../../设计/React前端交互设计候选-V0.1.md)；[React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)；[Core Screen Wireframes V0.2](../../设计/React前端核心页面线框与交互说明-V0.2.md)；[Interaction State Matrix V0.1](../../../result/DEV-TASK-166/INTERACTION-STATE-MATRIX-V0.1.md)；[Coordinator Preflight Review V0.1](../../../result/DEV-TASK-166/COORDINATOR-PREFLIGHT-REVIEW-V0.1.md)；[Historical Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[API Capability Map V0.1](../../../result/DEV-TASK-166/API-CAPABILITY-MAP-V0.1.md)；[Core Page Wireframes V0.1](../../设计/React前端核心页面线框-V0.1.md)；[DEV-TASK-165 architecture design](DEV-TASK-165-React前端架构与迁移设计.md)
 - Result Directory: `result/DEV-TASK-166/`
 - Target repository: [Idevance/frontend](https://github.com/Idevance/frontend)（React + TypeScript，当前空仓库）
-- Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
+- Existing application: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，**唯一主线开发前端**——Owner 2026-12-27 [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) 主线回归）
 
 ## 1. Objective
 
@@ -161,3 +161,9 @@ Authorization source: Owner 2026-12-26 当前会话明确指示「可以开始�
 
 
 - 2026-12-26: Refined Goal-chat desktop layout to HCI-01's internal two-region model: Conversation main area + Subject Workspace auxiliary area; Subject tree is lightweight/on-demand, not a third fixed rail. This is scoped inside Goal-chat and does not reintroduce an application-wide persistent Chat rail. Coordinator preflight recorded; it is explicitly not an independent UX review.
+
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1）：React 前端线暂停，ai-pm-frontend 回归唯一主线开发前端。Status In Progress → **Paused / Blocked**；Authorization → **Suspended**；恢复须 Owner 明确决定。
+- 冻结内容：独立 UX 评审（尚未开始）、DEV-TASK-165 架构对齐与联合一致性核对，全部随暂停令冻结；已交付候选（原生交互模型 V0.2、核心页面线框 V0.2、状态矩阵 V0.1、API Capability Map）保留为证据；两份 V0.2 设计候选随同批次加暂停注记。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。

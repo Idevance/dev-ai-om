@@ -2,8 +2,8 @@
 
 - Task ID: `DEV-TASK-167`
 - Type: **IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION**
-- Status: **In Progress / Authorized — Phase 1 implementation in Draft PR #7; CI lint/typecheck/tests/build PASS; independent review and Owner acceptance pending**
-- Owner authorization: 2026-12-26，用户明确「授权你可以修改代码，启动实现」
+- Status: **Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）**——Phase 1 交付（App Shell）已合并 frontend main（冻结事实 2026-12-27：PR #7 MERGED）；独立评审与 Owner 验收未完成即冻结
+- Owner authorization: 2026-12-26，用户明确「授权你可以修改代码，启动实现」；**2026-12-27 该授权随 DEV-决策-031 暂停令转为 Suspended**——恢复须 Owner 明确决定
 - Implementation repository: [Idevance/frontend](https://github.com/Idevance/frontend)
 - Governance issue: [#56](https://github.com/Idevance/dev-ai-om/issues/56)
 - Design baseline: [React-native interaction model V0.2](../../设计/React前端原生交互模型与体验方向-V0.2.md)
@@ -83,3 +83,9 @@ Owner's explicit 2026-12-26 instruction authorizes implementation in `Idevance/f
 ## 8. Status log
 
 - 2026-12-26: Activated after explicit Owner implementation authorization. Governance issue #56 created. Initial repository baseline commit `1943af3de255cc8d052484d6cfa2ec4a38880a7e` created on `main` (README only). Current branch `feat/dev-task-167-app-shell-release-candidate` HEAD `4182394dd457aabf7ac0ce89745a38639c5024da`; Draft PR #7: https://github.com/Idevance/frontend/pull/7. The tested dependency graph was locked by CI and committed as `ef027ebb90ea18d0abd16c6e31f4c4654231cfc4` (`package-lock.json`, 83,505 bytes, lockfileVersion 3). Final PR #7 CI runs `51928096855` and `51928100367` both completed success: npm ci, Biome lint, TypeScript strict typecheck, Vitest/Testing Library, production build. Earlier PRs #1–#6 were superseded and closed unmerged after iterative CI remediation. Independent review and Owner acceptance remain pending; no merge/deployment.
+
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1）：React 前端线暂停。Status In Progress → **Paused / Blocked**；Authorization（2026-12-26 实现授权）→ **Suspended**；恢复须 Owner 明确决定。
+- 冻结事实修正（gh 2026-12-27）：PR #7 实际状态为 **MERGED**；§8 中「Draft PR #7 open, not merged」为冻结前过期记录，如实取代。独立代码评审、视觉跨设备走查与 Owner 验收在暂停前未完成，全部冻结；App Shell 交付保留为证据。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。

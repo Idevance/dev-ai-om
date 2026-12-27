@@ -3,9 +3,9 @@
 - Task ID: `DEV-TASK-165`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION**
-- Status: **In Progress**
-- Authorization: **Authorized — Owner 2026-12-26「好的，我授权你执行」；仅限只读审计、架构设计、任务/治理文档与结果归档**
-- Last Updated: `2026-12-26`
+- Status: **Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）**
+- Authorization: **Suspended — Owner 暂停令（DEV-决策-031，2026-12-27）**；原授权 2026-12-26「好的，我授权你执行」仅限只读审计、架构设计、任务/治理文档与结果归档。恢复须 Owner 明确决定，恢复时按 D31-4 先重新评估基线
+- Last Updated: `2026-12-27`
 - Owner: Idevance Frontend Owner；协调角色：项目控制会话
 - Execution Links: [Governance issue #54](https://github.com/Idevance/dev-ai-om/issues/54)；[Result archive](../../../result/DEV-TASK-165/README.md)；[Harness dispatch prompt](../../../result/DEV-TASK-165/DISPATCH-PROMPT.md)；新前端实现另属 DEV-TASK-167；当前 Draft PR #7，不在本 Task 范围
 - Result Directory: `result/DEV-TASK-165/`
@@ -290,3 +290,9 @@
 - Reviewer independence: fresh LLM reviewer context（未参与候选撰写）；两名独立取证员仅编制事实卷宗（E1 后端/协议、E2 产品约束/复用），未读候选；控制会话做完整性抽查（不改 finding）并提出一处安全面，由评审人独立裁定为 R-20（MINOR，八类 Envelope 唯一写回端点未受统一人工决策门保护）。
 - MAJOR 摘要：R-01 Goal-chat 结构化响应契约错配（实际载荷 `metadata.goal_chat_envelope`，候选按旧域八类 `InteractionEnvelope` 设计）；R-02 REST-first 缺显式 Alpha 设计（完成检测/失败不可见/409 一码多义/刷新后在途态）；R-03 路由无 Product 标识与全局层、已批准 DEV-决策-025/026 未反映或标记；R-04 认证/令牌模型自相矛盾（后端 Bearer-only、现有会话 localStorage、候选禁持久化）；R-05 把未验收的 DEV-TASK-166 V0.2 当已接受约束并宣称 Owner 已确认 V1 Shell 基线被取代；R-06 i18n/主题缺失。R-02/R-04/R-05 含需 Owner 裁决事项。
 - 按任务 §9：本轮仅交付修复清单（报告 §16.2），不自行修改候选设计；整改后须由独立评审人复核（R-01/R-02 定向复核 + R-20 随检）。报告 §16.5：暂不提交 Owner 验收，须待 MAJOR 整改与独立复核关闭、且与 DEV-TASK-166 独立 UX 评审完成联合一致性核对后进行。本评审不是 Owner 验收，不构成实现授权。
+
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**：Owner 2026-12-27 明示「frontend 项目暂停，重新以 ai-pm-frontend 为主流开发」（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1/D31-3）。Status In Progress → **Paused / Blocked**；Authorization → **Suspended**；恢复须 Owner 单独明确决定。
+- 冻结内容：R-01…R-06 整改（R-02/R-04/R-05 Owner 裁决项）、独立复核、与 DEV-TASK-166 独立 UX 评审的联合一致性核对、Owner 架构验收，全部随暂停令冻结；已交付五份候选与独立评审报告保留为证据（result/DEV-TASK-165/）。暂停时点冻结见 DEV-决策-031 §2。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。

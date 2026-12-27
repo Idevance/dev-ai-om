@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-175`
 - Goal: `DEV-GOAL-001`
 - Type: **IMPLEMENTATION + VALIDATION + DOCUMENTATION**
-- Status: **Ready**
-- Authorization: **Authorized — Owner 2026-12-27「go」；仅限本 Task 明确列出的 frontend Button 组件实施、迁移、测试与本地执行护栏**
+- Status: **Paused — Blocked（Owner 前端线暂停令，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)，2026-12-27）**——执行交付已发生（result 归档 EXECUTION-DELIVERY / COORDINATOR-VERIFICATION-2026-12-27；冻结事实：PR #9 已 **MERGED** 到 frontend main），Project Control Session 代码验收与 Owner 验收未完成即冻结；任务文件状态在暂停前滞留为 Ready，如实记录
+- Authorization: **Suspended — Owner 暂停令（DEV-决策-031，2026-12-27）**；原授权 2026-12-27「go」仅限本 Task 明确列出的 frontend Button 组件实施、迁移、测试与本地执行护栏。恢复须 Owner 明确决定
 - Last Updated: `2026-12-27`
 - Owner: Idevance Frontend Owner；协调/集成/代码验收：Project Control Session
 - Execution Links: [Governance Issue #67](https://github.com/Idevance/dev-ai-om/issues/67)；[Implementation branch](https://github.com/Idevance/frontend/tree/feat/dev-task-175-button-system)
@@ -137,3 +137,8 @@
 ## 12. Completion / closure
 
 Task remains In Progress only after execution begins. Do not mark Completed until all acceptance criteria are evidence-backed and Project Control Session records code acceptance. Merge remains a separate Owner decision.
+
+## Status log — 2026-12-27（暂停登记）
+
+- **Paused by Owner decision**（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) D31-1）：执行交付与合并事实保留（冻结事实：PR #9 **MERGED**；[result 归档](../../../result/DEV-TASK-175/README.md) 含 EXECUTION-DELIVERY-2026-12-27 与 COORDINATOR-VERIFICATION-2026-12-27）；状态在本登记时由滞留的 Ready 直接转 **Paused / Blocked**，Authorization → **Suspended**；代码验收随暂停令冻结，恢复须 Owner 明确决定。
+- Actor: 项目控制会话（治理登记；本条不产生实现授权）。
