@@ -380,7 +380,9 @@ GRANT SELECT ON
     TO aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
 
 -- 11) 受控写入函数（SECURITY DEFINER，锁 search_path；身份经 core.principal 实核；
---     全部 REVOKE EXECUTE FROM PUBLIC，仅授予对应能力角色）
+--     全部 REVOKE EXECUTE FROM PUBLIC，仅授予对应能力角色；
+--     修订轮 5：全部写入入口第一条语句断言事务隔离级别 = READ COMMITTED（§1.11.0），
+--     REPEATABLE READ / SERIALIZABLE 在任何业务写入前 fail-closed；SECURITY DEFINER 不改变隔离级别）
 CREATE OR REPLACE FUNCTION goal_chat.triage_actor_principal_id()
 RETURNS uuid
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
@@ -398,6 +400,34 @@ BEGIN
     RETURN v_id;
 END $$;
 
+-- 11.0 事务隔离级别断言（修订轮 5 B2-1；所有受控写入入口的第一条执行语句）
+--      要求：所有分诊/授权/撤销/批次/关闭写入入口在当前事务实际隔离级别为 READ COMMITTED 时执行。
+--      PostgreSQL 语义：current_setting('transaction_isolation') 返回当前事务实际隔离级别：
+--        'read committed' | 'repeatable read' | 'serializable'（由事务开始时的隔离级别决定；
+--        SECURITY DEFINER 不会改变调用事务的隔离级别；事务开始执行语句后不能可靠切换隔离级别，
+--        函数内不得尝试 SET TRANSACTION / set_config('transaction_isolation',...) 静默切换）。
+--      为什么必须 READ COMMITTED：B2-1 的「等待行锁后以下一条语句重检撤销/关闭事件」依赖 READ COMMITTED
+--        的每条语句取最新已提交快照；REPEATABLE READ / SERIALIZABLE 使用事务级固定快照，
+--        等待行锁后重检仍看不到并发事务在等待期间提交的撤销/关闭行，会错误放行分诊。
+--      策略：非 READ COMMITTED 一律 fail-closed 拒绝（写入任何业务记录之前），调用方需在事务第一条语句前
+--        执行 SET TRANSACTION ISOLATION LEVEL READ COMMITTED（或使用默认 READ COMMITTED 会话）后重试。
+--      覆盖入口（全部调用本函数作为第一条执行语句）：record_owner_decision_verification、revoke_owner_decision、
+--        open_triage_batch、close_triage_batch、record_subject_legacy_triage。
+--      triage_actor_principal_id() 与快照/摘要辅助函数是只读辅助函数（无 DML、无业务写入），不是受控写入入口，
+--        且仅被上述受控函数在通过本断言后调用；它们本身不授予任何绕过路径。
+CREATE OR REPLACE FUNCTION goal_chat.assert_triage_transaction_isolation(p_entry text)
+RETURNS void
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_iso text;
+BEGIN
+    v_iso := current_setting('transaction_isolation');
+    IF v_iso IS DISTINCT FROM 'read committed' THEN
+        RAISE EXCEPTION 'triage_transaction_isolation_unsupported: entry=%, required=read committed, actual=%',
+            p_entry, v_iso;
+    END IF;
+END $$;
+
 -- 11.1 可信验证服务持久化外部 ODR 验证结果（外部文件真实性由服务验证，DB 只存验证结论）
 CREATE OR REPLACE FUNCTION goal_chat.record_owner_decision_verification(
     p_decision_id              uuid,
@@ -410,9 +440,11 @@ CREATE OR REPLACE FUNCTION goal_chat.record_owner_decision_verification(
 ) RETURNS goal_chat.subject_triage_owner_decision
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_verifier uuid := goal_chat.triage_actor_principal_id();
+    v_verifier uuid;
     v_row      goal_chat.subject_triage_owner_decision%ROWTYPE;
 BEGIN
+    PERFORM goal_chat.assert_triage_transaction_isolation('record_owner_decision_verification');
+    v_verifier := goal_chat.triage_actor_principal_id();
     IF NOT EXISTS (SELECT 1 FROM core.principal p
                     WHERE p.id = p_owner_principal_id AND p.kind = 'human' AND p.is_active) THEN
         RAISE EXCEPTION 'triage_owner_not_active_human:%', p_owner_principal_id;
@@ -441,10 +473,12 @@ CREATE OR REPLACE FUNCTION goal_chat.revoke_owner_decision(
 RETURNS goal_chat.subject_triage_authorization_revocation
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_actor uuid := goal_chat.triage_actor_principal_id();
+    v_actor uuid;
     d       goal_chat.subject_triage_owner_decision%ROWTYPE;
     v_row   goal_chat.subject_triage_authorization_revocation%ROWTYPE;
 BEGIN
+    PERFORM goal_chat.assert_triage_transaction_isolation('revoke_owner_decision');
+    v_actor := goal_chat.triage_actor_principal_id();
     -- 决策行锁（唯一串行化点；不再以无锁 effective 视图 SELECT 作为授权判断）
     SELECT * INTO d FROM goal_chat.subject_triage_owner_decision
      WHERE decision_id = p_decision_id FOR UPDATE;
@@ -477,10 +511,12 @@ CREATE OR REPLACE FUNCTION goal_chat.open_triage_batch(
 RETURNS goal_chat.subject_triage_batch
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_actor uuid := goal_chat.triage_actor_principal_id();
+    v_actor uuid;
     d       goal_chat.subject_triage_owner_decision%ROWTYPE;
     v_row   goal_chat.subject_triage_batch%ROWTYPE;
 BEGIN
+    PERFORM goal_chat.assert_triage_transaction_isolation('open_triage_batch');
+    v_actor := goal_chat.triage_actor_principal_id();
     SELECT * INTO d FROM goal_chat.subject_triage_owner_decision
      WHERE decision_id = p_decision_id FOR SHARE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_decision_not_found_or_revoked:%', p_decision_id; END IF;
@@ -518,10 +554,12 @@ CREATE OR REPLACE FUNCTION goal_chat.close_triage_batch(
 RETURNS goal_chat.subject_triage_batch_closure
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_actor uuid := goal_chat.triage_actor_principal_id();
+    v_actor uuid;
     b       goal_chat.subject_triage_batch%ROWTYPE;
     v_row   goal_chat.subject_triage_batch_closure%ROWTYPE;
 BEGIN
+    PERFORM goal_chat.assert_triage_transaction_isolation('close_triage_batch');
+    v_actor := goal_chat.triage_actor_principal_id();
     SELECT * INTO b FROM goal_chat.subject_triage_batch
      WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'triage_batch_not_found:%', p_batch_id; END IF;
@@ -562,7 +600,7 @@ CREATE OR REPLACE FUNCTION goal_chat.record_subject_legacy_triage(
 ) RETURNS goal_chat.subject_legacy_triage
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    v_actor          uuid := goal_chat.triage_actor_principal_id();
+    v_actor          uuid;
     b                goal_chat.subject_triage_batch%ROWTYPE;
     d                goal_chat.subject_triage_owner_decision%ROWTYPE;
     v_cand_id        uuid;
@@ -575,6 +613,8 @@ DECLARE
     v_next           integer;
     v_row            goal_chat.subject_legacy_triage%ROWTYPE;
 BEGIN
+    PERFORM goal_chat.assert_triage_transaction_isolation('record_subject_legacy_triage');
+    v_actor := goal_chat.triage_actor_principal_id();
     -- 1) 治理锁（batch → decision；revoke/close 各自只取其中一个，不持有域锁 → 无环）
     SELECT * INTO b FROM goal_chat.subject_triage_batch
      WHERE batch_id = p_migration_batch FOR SHARE;
@@ -695,6 +735,7 @@ BEGIN
 END $$;
 
 REVOKE EXECUTE ON FUNCTION
+    goal_chat.assert_triage_transaction_isolation(text),
     goal_chat.triage_actor_principal_id(),
     goal_chat.record_owner_decision_verification(uuid, uuid, text, text, text, uuid, text),
     goal_chat.revoke_owner_decision(uuid, text),
@@ -724,6 +765,8 @@ GRANT EXECUTE ON FUNCTION
 ## 2. 阶段 B：Owner 分诊 runbook（非迁移文件；可信服务 + Owner 授权会话执行）
 
 > **禁止以迁移属主（`aipm_migrator`）或运行时角色（`aipm_app`）直接 `INSERT` 台账或直调受控函数**；必须以 `aipm_triage_verifier` / `aipm_triage_authorizer` 连接，并在**每个事务内**由可信服务在 JWT + `is_active_human` + `ensure_scope_access` 核验通过后执行 `SET LOCAL app.owner_principal_id = '<已认证 core.principal.id>'`。GUC 不是独立安全边界，能力角色授权 + `core.principal` 实核共同构成数据库侧防线。
+>
+> **事务隔离级别（修订轮 5 B2-1）**：每个分诊/授权/撤销/批次/关闭事务必须在**第一条语句之前**显式处于 `READ COMMITTED`（`BEGIN ISOLATION LEVEL READ COMMITTED;` 或会话默认 `default_transaction_isolation=read committed` 下 `BEGIN;`）。所有受控写入函数（`record_owner_decision_verification` / `revoke_owner_decision` / `open_triage_batch` / `close_triage_batch` / `record_subject_legacy_triage`）在第一条执行语句调用 `goal_chat.assert_triage_transaction_isolation`，若实际 `current_setting('transaction_isolation') <> 'read committed'`（如 `REPEATABLE READ` / `SERIALIZABLE`）立即抛 `triage_transaction_isolation_unsupported` 并整体回滚，不产生任何业务记录；函数不会也不能静默切换隔离级别。
 
 ```sql
 -- B-0 可信验证服务核验外部 Owner Decision Record（dev-ai-om 受控仓 commit SHA + 文件 SHA-256）
@@ -1774,11 +1817,21 @@ CREATE TRIGGER trg_subject_discussion_next_sequence_guard
     BEFORE INSERT OR UPDATE ON goal_chat.subject_discussion
     FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic();
 
--- S9-5 函数所有权与权限收敛（B3-1 能力隔离核心）
+-- S9-5 函数所有权与权限收敛（B3-1 能力隔离核心；修订轮 5 补齐 schema USAGE 闭环）
 --      · 表/触发器/辅助函数属主 = aipm_migrator（迁移角色，受信任 DDL 边界）
 --      · append_discussion_timeline_entry 的 owner = aipm_timeline_fn（专用函数执行角色，NOLOGIN）
 --      · aipm_app 仅可 EXECUTE append 函数与 SELECT；无 entry 直写、无 next_sequence 列更新权限
 --      · aipm_timeline_fn 仅有 append 路径所需最小权限；无登录、未被 app/分诊角色持有成员资格
+-- aipm_timeline_fn 运行期实际访问的 schema/对象清单（append SECURITY DEFINER 及以其 current_user 执行的
+-- SECURITY INVOKER 守卫触发器）：
+--   · schema goal_chat（USAGE 必需）：goal_chat、goal_discussion、subject、subject_discussion、
+--     discussion_timeline_entry（SELECT/INSERT/列级 UPDATE 见下）
+--   · schema core（USAGE）：append/守卫函数体不直接引用 core 对象；显式授予仅为固定 search_path 的解析不依赖未授权 schema
+--   · schema pg_temp：PostgreSQL 临时 schema，无需显式授权
+-- 不以 PUBLIC 权限替代；不向 aipm_app/分诊角色授予 aipm_timeline_fn 成员资格（不可 SET ROLE）
+GRANT USAGE ON SCHEMA goal_chat TO aipm_timeline_fn;
+GRANT USAGE ON SCHEMA core TO aipm_timeline_fn;
+
 REVOKE CREATE ON SCHEMA goal_chat FROM PUBLIC, aipm_app;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON goal_chat.discussion_timeline_entry
     FROM PUBLIC, aipm_app, aipm_triage_verifier, aipm_triage_authorizer, aipm_timeline_fn;
@@ -2075,27 +2128,109 @@ BEGIN
         RAISE EXCEPTION 'assert_failed: triage ledger changed during 0085';
     END IF;
 
-    -- A11 B3-1 能力隔离：append 函数 owner = aipm_timeline_fn（NOLOGIN 非特权），search_path 已锁定；
-    --     aipm_app 无 entry 直写 / next_sequence 更新权限，且不是 aipm_timeline_fn 成员
+    -- A11 B3-1 能力隔离与 schema USAGE 闭环（修订轮 5；全部基于实际 pg_catalog / ACL 状态，不比较脚本字符串）
+    -- A11-1 aipm_timeline_fn 存在且不可登录、非特权（专用函数执行角色）
+    IF NOT EXISTS (SELECT 1 FROM pg_roles
+                    WHERE rolname = 'aipm_timeline_fn'
+                      AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreatedb
+                      AND NOT rolcreaterole AND NOT rolbypassrls AND NOT rolreplication) THEN
+        RAISE EXCEPTION 'assert_failed[A11-1]: aipm_timeline_fn missing or not NOLOGIN non-privileged';
+    END IF;
+    -- A11-2 aipm_timeline_fn 对运行期实际访问的 schema 具有 USAGE（goal_chat 必需；core 为固定 search_path 组成）
+    IF NOT has_schema_privilege('aipm_timeline_fn', 'goal_chat', 'USAGE')
+       OR NOT has_schema_privilege('aipm_timeline_fn', 'core', 'USAGE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-2]: aipm_timeline_fn lacks USAGE on goal_chat/core schema';
+    END IF;
+    -- A11-3 aipm_timeline_fn 不是 PUBLIC 或应用/分诊角色持有成员资格的可切换角色
+    IF EXISTS (
+        SELECT 1 FROM pg_auth_members m
+        JOIN pg_roles granted ON granted.oid = m.roleid
+        JOIN pg_roles member ON member.oid = m.member
+        WHERE granted.rolname = 'aipm_timeline_fn'
+          AND (member.rolname IN ('aipm_app', 'aipm_triage_verifier', 'aipm_triage_authorizer')
+               OR m.member = 0)
+    ) THEN
+        RAISE EXCEPTION 'assert_failed[A11-3]: aipm_timeline_fn is granted to app/triage/PUBLIC role';
+    END IF;
+    -- A11-4 aipm_app / 分诊角色不能 SET ROLE 到 aipm_timeline_fn（无直接或间接成员资格）
+    IF pg_has_role('aipm_app', 'aipm_timeline_fn', 'MEMBER')
+       OR pg_has_role('aipm_triage_verifier', 'aipm_timeline_fn', 'MEMBER')
+       OR pg_has_role('aipm_triage_authorizer', 'aipm_timeline_fn', 'MEMBER') THEN
+        RAISE EXCEPTION 'assert_failed[A11-4]: runtime/triage role is member of aipm_timeline_fn';
+    END IF;
+    -- A11-5 aipm_app 对 Timeline Entry 无 INSERT / UPDATE / DELETE / TRUNCATE
+    IF has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'INSERT')
+       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'UPDATE')
+       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'DELETE')
+       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'TRUNCATE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-5]: aipm_app retains direct timeline entry write privilege';
+    END IF;
+    -- A11-6 aipm_app 对 Discussion.next_sequence 无 UPDATE（表级与列级均无）
+    IF has_column_privilege('aipm_app', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
+       OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE')
+       OR has_table_privilege('aipm_app', 'goal_chat.goal_discussion', 'UPDATE')
+       OR has_table_privilege('aipm_app', 'goal_chat.subject_discussion', 'UPDATE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-6]: aipm_app retains next_sequence/table UPDATE privilege';
+    END IF;
+    -- A11-7 aipm_app 可以 EXECUTE 统一追加函数
+    IF NOT has_function_privilege('aipm_app',
+        'goal_chat.append_discussion_timeline_entry(uuid,uuid,text,uuid,text,uuid,uuid,uuid)', 'EXECUTE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-7]: aipm_app cannot EXECUTE append_discussion_timeline_entry';
+    END IF;
+    -- A11-8 函数所有者仍为 aipm_timeline_fn、append 仍为 SECURITY DEFINER、三函数 search_path 固定；
+    --       且函数源码不读取已废弃 GUC（实际 pg_proc 状态）
     SELECT count(*) INTO v
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     JOIN pg_roles r ON r.oid = p.proowner
-    WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
-      AND (r.rolname <> 'aipm_timeline_fn' OR r.rolcanlogin OR r.rolsuper
-           OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'));
+    WHERE n.nspname = 'goal_chat'
+      AND p.proname IN ('append_discussion_timeline_entry',
+                        'enforce_timeline_entry_strict_append',
+                        'enforce_discussion_next_sequence_monotonic')
+      AND EXISTS (SELECT 1 FROM unnest(p.proconfig) c
+                   WHERE c ~ '^search_path=\s*goal_chat\s*,\s*core\s*,\s*pg_temp\s*$');
+    IF v <> 3 THEN
+        RAISE EXCEPTION 'assert_failed[A11-8a]: timeline functions must have fixed search_path (goal_chat, core, pg_temp)';
+    END IF;
+    SELECT count(*) INTO v
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    JOIN pg_roles r ON r.oid = p.proowner
+    WHERE n.nspname = 'goal_chat'
+      AND p.proname = 'append_discussion_timeline_entry'
+      AND p.prosecdef
+      AND r.rolname = 'aipm_timeline_fn'
+      AND NOT r.rolcanlogin AND NOT r.rolsuper;
     IF v <> 1 THEN
-        RAISE EXCEPTION 'assert_failed: timeline append function ownership/search_path capability mismatch';
+        RAISE EXCEPTION 'assert_failed[A11-8b]: append function owner/SECURITY DEFINER mismatch';
     END IF;
-    IF has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'INSERT')
-       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'UPDATE')
-       OR has_table_privilege('aipm_app', 'goal_chat.discussion_timeline_entry', 'DELETE')
-       OR has_column_privilege('aipm_app', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
-       OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE') THEN
-        RAISE EXCEPTION 'assert_failed: aipm_app retains timeline write capability';
+    IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname = 'goal_chat'
+                  AND p.proname IN ('append_discussion_timeline_entry',
+                                    'enforce_timeline_entry_strict_append',
+                                    'enforce_discussion_next_sequence_monotonic')
+                  AND (p.prosrc LIKE '%timeline_allocated%' OR p.prosrc LIKE '%current_setting(%')) THEN
+        RAISE EXCEPTION 'assert_failed[A11-8c]: timeline functions must not depend on caller-settable GUC';
     END IF;
-    IF pg_has_role('aipm_app', 'aipm_timeline_fn', 'MEMBER') THEN
-        RAISE EXCEPTION 'assert_failed: aipm_app is member of aipm_timeline_fn';
+    -- A11-9 aipm_timeline_fn 具备 append/守卫运行所需最小对象权限（缺任一即失败）
+    IF NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'INSERT')
+       OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'SELECT')
+       OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
+       OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE')
+       OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.goal_chat', 'SELECT')
+       OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.subject', 'SELECT')
+       OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.goal_discussion', 'SELECT')
+       OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.subject_discussion', 'SELECT')
+       OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.goal_chat', 'id', 'UPDATE')
+       OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.subject', 'id', 'UPDATE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-9]: aipm_timeline_fn lacks required minimal object privileges';
+    END IF;
+    -- A11-10 aipm_timeline_fn 无 Entry UPDATE/DELETE/TRUNCATE、无 schema CREATE
+    IF has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'UPDATE')
+       OR has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'DELETE')
+       OR has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'TRUNCATE')
+       OR has_schema_privilege('aipm_timeline_fn', 'goal_chat', 'CREATE') THEN
+        RAISE EXCEPTION 'assert_failed[A11-10]: aipm_timeline_fn has excess privilege';
     END IF;
 END $assert$;
 ```
@@ -2202,11 +2337,83 @@ FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
   AND (has_table_privilege('aipm_app', c.oid, 'INSERT')
     OR has_table_privilege('aipm_app', c.oid, 'UPDATE')
-    OR has_table_privilege('aipm_app', c.oid, 'DELETE'))
+    OR has_table_privilege('aipm_app', c.oid, 'DELETE')
+    OR has_table_privilege('aipm_app', c.oid, 'TRUNCATE'))
 UNION ALL
 SELECT 'app_has_next_sequence_update', count(*)
+FROM (SELECT 1) s
 WHERE has_column_privilege('aipm_app', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
-   OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE');
+   OR has_column_privilege('aipm_app', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE')
+   OR has_table_privilege('aipm_app', 'goal_chat.goal_discussion', 'UPDATE')
+   OR has_table_privilege('aipm_app', 'goal_chat.subject_discussion', 'UPDATE')
+UNION ALL
+-- 修订轮 5（B3-1）：schema USAGE 闭环与 catalog/ACL 断言（全部应返回 0）
+SELECT 'timeline_fn_missing_schema_usage', count(*)
+FROM (SELECT 1) s
+WHERE NOT has_schema_privilege('aipm_timeline_fn', 'goal_chat', 'USAGE')
+   OR NOT has_schema_privilege('aipm_timeline_fn', 'core', 'USAGE')
+UNION ALL
+SELECT 'timeline_fn_member_of_runtime_or_public', count(*)
+FROM pg_auth_members m
+JOIN pg_roles granted ON granted.oid = m.roleid
+JOIN pg_roles member ON member.oid = m.member
+WHERE granted.rolname = 'aipm_timeline_fn'
+  AND (member.rolname IN ('aipm_app', 'aipm_triage_verifier', 'aipm_triage_authorizer')
+       OR m.member = 0)
+UNION ALL
+SELECT 'runtime_role_can_set_role_to_timeline_fn', count(*)
+FROM (SELECT 1) s
+WHERE pg_has_role('aipm_app', 'aipm_timeline_fn', 'MEMBER')
+   OR pg_has_role('aipm_triage_verifier', 'aipm_timeline_fn', 'MEMBER')
+   OR pg_has_role('aipm_triage_authorizer', 'aipm_timeline_fn', 'MEMBER')
+UNION ALL
+SELECT 'app_missing_append_execute', count(*)
+FROM (SELECT 1) s
+WHERE NOT has_function_privilege('aipm_app',
+    'goal_chat.append_discussion_timeline_entry(uuid,uuid,text,uuid,text,uuid,uuid,uuid)', 'EXECUTE')
+UNION ALL
+SELECT 'append_function_not_security_definer_or_owner_mismatch', count(*)
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace JOIN pg_roles r ON r.oid = p.proowner
+WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
+  AND (NOT p.prosecdef OR r.rolname <> 'aipm_timeline_fn'
+       OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%' AND c !~ '^search_path=\s*goal_chat\s*,\s*core\s*,\s*pg_temp\s*$')
+       OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c ~ '^search_path=\s*goal_chat\s*,\s*core\s*,\s*pg_temp\s*$'))
+UNION ALL
+SELECT 'timeline_function_missing_fixed_search_path', count(*)
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'goal_chat'
+  AND p.proname IN ('append_discussion_timeline_entry',
+                    'enforce_timeline_entry_strict_append',
+                    'enforce_discussion_next_sequence_monotonic')
+  AND NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c ~ '^search_path=\s*goal_chat\s*,\s*core\s*,\s*pg_temp\s*$')
+UNION ALL
+SELECT 'timeline_function_depends_on_forbidden_guc', count(*)
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'goal_chat'
+  AND p.proname IN ('append_discussion_timeline_entry',
+                    'enforce_timeline_entry_strict_append',
+                    'enforce_discussion_next_sequence_monotonic')
+  AND (p.prosrc LIKE '%timeline_allocated%' OR p.prosrc LIKE '%current_setting(%')
+UNION ALL
+SELECT 'timeline_fn_missing_minimal_object_privileges', count(*)
+FROM (SELECT 1) s
+WHERE NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'INSERT')
+   OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'SELECT')
+   OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.goal_discussion', 'next_sequence', 'UPDATE')
+   OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.subject_discussion', 'next_sequence', 'UPDATE')
+   OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.goal_chat', 'SELECT')
+   OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.subject', 'SELECT')
+   OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.goal_discussion', 'SELECT')
+   OR NOT has_table_privilege('aipm_timeline_fn', 'goal_chat.subject_discussion', 'SELECT')
+   OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.goal_chat', 'id', 'UPDATE')
+   OR NOT has_column_privilege('aipm_timeline_fn', 'goal_chat.subject', 'id', 'UPDATE')
+UNION ALL
+SELECT 'timeline_fn_has_excess_privileges', count(*)
+FROM (SELECT 1) s
+WHERE has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'UPDATE')
+   OR has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'DELETE')
+   OR has_table_privilege('aipm_timeline_fn', 'goal_chat.discussion_timeline_entry', 'TRUNCATE')
+   OR has_schema_privilege('aipm_timeline_fn', 'goal_chat', 'CREATE');
 ```
 
 ---

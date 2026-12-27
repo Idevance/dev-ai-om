@@ -74,3 +74,10 @@ DEV-TASK-167 PR #7 验收合并 ────────┴─→ [177 React Fro
 - T-B1（两阶段迁移）新增：0084 分诊函数 B2-1 行锁串行化（batch/decision SHARE vs FOR UPDATE）与 B2-2 归属二次验证（锁定后比较三元组、复核 tenant/purpose/target、状态、快照取自锁定行、失败要求回滚重开事务）；0085 S9 函数 owner=`aipm_timeline_fn`、移除 GUC 凭据、触发器 `current_user` 能力校验、`next_sequence` INSERT 初值 0/UPDATE 仅 +1、权限收敛与 A11。
 - T-B2/T-B5（测试）新增 BT-TXN-01…05（真实双事务并发 + 回滚重试）、BT-TOCTOU-01…06（归属/状态/父级/快照发生但 updated_at 不变/锁定期间改写）、BT-CAP-01…06（能力隔离目录与权限断言）；既有 BT-TL-01…21 按 §7.6 重标注普通角色 vs 属主/管理员边界。
 - 本增量仅更新 `result/DEV-TASK-174/**` 候选；不创建/激活 176/177。
+
+## 5. 修订轮 5 拆分增量（B2-1 事务隔离 / B3-1 schema USAGE 权限闭环；不改变建议编号 176/177）
+
+- **T-B0（部署能力角色前置）**：`aipm_timeline_fn` 必须由部署 bootstrap 确保对 `goal_chat` 与 `core` schema 具有 USAGE（由 0085 S9-5 显式 GRANT，不以 PUBLIC 授权替代）；部署后必须实际运行 0085 S12 A11 / §4 D-7 的 catalog/ACL 断言，任何 schema USAGE / 最小对象权限缺失或多余权限都必须 fail-closed。
+- **T-B1（迁移与分诊服务实现）**：所有受控写入事务（`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage`）必须在 `BEGIN` 后第一条语句前以 `READ COMMITTED` 开启并在函数内首句断言隔离级别；可信服务连接池不得把默认隔离级别改为 REPEATABLE READ/SERIALIZABLE；撤销/关闭/批次/分诊入口对 `triage_transaction_isolation_unsupported` 一律 ROLLBACK 并以 READ COMMITTED 新事务重试（禁止原事务继续）。既有 B2-1 行锁重检、B2-2 归属二次验证与 B3-1 `aipm_timeline_fn` 能力隔离设计不变。
+- **T-B2/T-B5（测试执行）**：在隔离测试 PostgreSQL 上执行新增可执行脚本 `TEST-ROUND-5-ISOLATION-AND-CAPABILITY.sh` / `.sql`，覆盖 BT-ISO-01…08（READ COMMITTED 双向并发与批次关闭、REPEATABLE READ/SERIALIZABLE 拒绝、多分诊并发、回滚重试、撤销/关闭提交后 G-2 行为）与 BT-CAP-07…12（统一函数成功路径、app 直写/旧 GUC/SET ROLE 拒绝、缺 schema USAGE 断言检出、移除/恢复 `aipm_timeline_fn` 权限的负向与恢复测试）；同时重跑既有 BT-TXN/BT-CAP/BT-TL 回归。需要管理员/bootstrap 权限构造负向条件的用例必须标注管理员信任边界，不冒充普通角色隔离证据；当前状态全部「已定义、尚未执行」。
+- 本增量仅更新 `result/DEV-TASK-174/**` 候选；不创建/激活 176/177。
