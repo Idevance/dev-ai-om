@@ -1,7 +1,8 @@
 # DEV-TASK-174 — Goal-chat V0.4 HTTP API 契约候选（provider-owned）
 
-- 日期：2026-12-27
-- 状态：**DRAFT — DEV-TASK-174 交付候选；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审 R5/R7 修订，修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 修订轮 1 要点：R5 = Discussion 读面统一为「时间线」单一呈现模型（自有消息 + 显式引用共用统一序号与游标，§3.1 重写）；R7-2 = 命名确认不再信任客户端布尔标记（§3.7 重写）；R7-5 = Subject 创建补幂等键、全表锁序/幂等列对齐物理模型 PM-14。
 - 协议挂接：`IVP-AI-PM-HTTP-001`（现状态：Existing implementation inventory / full route-level extraction pending；本候选为其 §9 增量提案的正文依据，见 [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md)）
 - Provider：AI-PM backend（Idevance/ai-pm）；Consumers：Idevance/frontend（React）、ai-pm-frontend（遗留，过渡）、`/mcp` 外其他授权集成
 - 语义权威：HCI-01 V0.4 + ODR；物理约束见[物理模型候选](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md)
@@ -28,16 +29,20 @@
 
 ## 3. 新增/变更路由（V0.4 增量面）
 
-### 3.1 Discussion 读面
+### 3.1 Discussion 读面（R5 修订：统一时间线呈现模型）
+
+**唯一消息呈现模型（与修订候选 §B §4/§5、UI 规范 §5、物理模型 PM-5 同一套语义）**：Discussion 可见集 = 自有消息 ∪ 显式引用条目，两类条目共用同一 Discussion 序号空间（消息 sequence 与引用 target_sequence 由同一 `next_sequence` 取号，Discussion 内跨类唯一且严格递增）；排序键 `(sequence ASC, id ASC)`；分页游标 = 该统一序号的 keyset（`sequence > cursor`），并发新增只出现在游标之后、已返回页永不重排。
 
 | 路由 | 语义 |
 |---|---|
-| `GET /v1/pm/goal-chats/{gcid}/discussions` | 该 GoalChat 的全部 Discussion：`{goal_discussion: {id, created_at}, subject_discussions: [{id, subject_id, subject_title, status: active\|archived, archived_at}]}`；I-01/I-02 直接投影 |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}` | 单 Discussion 元数据（kind 由响应形状表达：含 subject 绑定 = SubjectDiscussion）；archived 只读标识 `writable:false` |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/messages?limit=&cursor=` | 自有消息分页；`cursor` 为 `(sequence, id)` 不透明游标；响应 `{entries: [MessageView], next_cursor}`；MessageView = `{id, sequence, speaker: user\|team\|system, message_kind, content, metadata, attachments, actor_principal_id, created_at, execution_id?}`（team_reply 携带 execution_id）； abolished/archived Discussion 读取照常放行（只读历史，NIT-4） |
-| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/context-references` | 显式引用列表：`{references: [{id, source_message_id, source_discussion: {id, kind, subject_title?}, source_message: {id, sequence, speaker, content_excerpt(≤240ch), created_at}, created_by, created_at}]}`；I-23 来源标识 |
+| `GET /v1/pm/goal-chats/{gcid}/discussions` | 该 GoalChat 的全部 Discussion：`{goal_discussion: {id, created_at}, subject_discussions: [{id, subject_id, subject_title, status: active\|archived, abolished_subject_status: active\|abolished\|legacy_inactive, archived_at}]}`；I-01/I-02 直接投影 |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}` | 单 Discussion 元数据（kind 由响应形状表达：含 subject 绑定 = SubjectDiscussion）；archived/终态只读标识 `writable:false` |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/timeline?limit=&cursor=&kind=` | **统一时间线分页**（自有消息 + 引用条目单一序列）；`cursor` = 统一序号的不透明游标；`kind` 可选过滤 `message\|context_reference`（缺省=全部，两种条目同序列返回）；响应 `{entries: [TimelineEntryView], next_cursor}`。TimelineEntryView = `{entry_kind: 'message'\|'context_reference', sequence, message?: MessageView, reference?: ReferenceView}`。MessageView = `{id, sequence, speaker: user\|team\|system, message_kind, content, metadata, attachments, actor_principal_id, created_at, execution_id?}`（team_reply 携带 execution_id）。**abolished/archived Discussion 读取照常放行**（只读历史，NIT-4） |
+| `GET /v1/pm/goal-chats/{gcid}/discussions/{did}/context-references` | 显式引用**投影列表**（统一时间线的只读派生视图，非独立可见性面）：`{references: [{id, target_sequence, source_message_id, source_discussion: {id, kind, subject_title?, status: active\|archived\|abolished\|legacy_inactive}, source_message: {id, sequence, speaker, content_excerpt(≤240ch), created_at}, created_by, created_at}]}`；I-23 来源标识 |
 
-读授权：OwnerScope；引用列表同样按目标 Discussion 鉴权（无单独来源 Discussion 授权语义——同 GoalChat 内引用，来源内容已通过创建时校验）。
+ReferenceView（timeline 内引用条目）= `{id, target_sequence, created_by, created_at, source_discussion: {id, kind, subject_title?, status}, source_message: MessageView}`——**来源正文实时读取全量返回**（消息不可变且无删除路径，实时读取永远稳定；V0.4 §4.3「不复制正文」禁止内容快照/复制列）。呈现规则：来源 abolished/archived 时正文照常返回 + 附 `source_discussion.status` 供 UI 打「来源分支已废除/已归档」标识（UI 规范 §5.2）；引用永不断链（来源消息无删除路径，FK 保证存在）。
+
+读授权：OwnerScope；timeline 与引用投影同按目标 Discussion 鉴权（无单独来源 Discussion 授权语义——同 GoalChat 内引用，来源内容已通过创建时校验）。
 
 ### 3.2 消息追加
 
@@ -55,17 +60,19 @@
 
 - Body：`{source_message_id: uuid}`；用户专属（active human）。
 - 校验：来源消息存在且属于**同 GoalChat**；来源 Discussion ≠ 目标 Discussion（同 Discussion 自引用 400）；不复制正文、不改归属（I-23/OQ-02）。
-- 成功：`201 {reference: ReferenceView}`（形状同 §3.1 引用列表项）；重复同对幂等返回既有引用（`201`/`200 existing:true`）。
-- 错误：404 `message_not_found`；400 `invalid_context_reference`（自引用/跨 GoalChat 由 404 口径 fail-closed）；403。
-- U-6：无移除/撤销端点（未定义语义，不设）。
+- 行为（R5）：目标 Discussion 行锁下从统一 `next_sequence` 取号写入 `target_sequence`——引用条目进入目标 Discussion 统一时间线（§3.1）；**不触发同 Discussion Execution 串行守卫**（引用不发起执行；在途 Execution 的可见集快照边界不含其后创建的引用，属预期语义）；写前置 = GoalChat active + 目标 Discussion 可写（archived/终态 409 同消息追加口径）。
+- 成功：`201 {reference: ReferenceView}`（形状同 §3.1）；重复同对幂等返回既有引用（`201`/`200 existing:true`，不取新序号）。
+- 错误：404 `message_not_found`；400 `invalid_context_reference`（自引用/跨 GoalChat 由 404 口径 fail-closed）；409 `discussion_archived`/`goal_chat_not_active`；403。
+- U-6：无移除/撤销端点（未定义语义，不设；引用创建后持久存在）。
 
 ### 3.4 Subject 创建（取代 fork 路由；OQ-11）
 
 `POST /v1/pm/goal-chats/{gcid}/subjects`
 
-- Body：`{derived_from_subject_id?: uuid, title?: string, description?: string}`；用户专属。
-- 行为：原子创建 subject + 一对一 subject_discussion；**零历史继承、零自动引用**（I-07/AC-07）；derived_from 仅来源关系；无消息锚点字段（OQ-11）。
-- 成功：`201 {subject: SubjectView, subject_discussion_id}`；SubjectView = `{id, derived_from_subject_id: null\|uuid, title, description, status: active\|abolished, abolished_at?, current_direction_child_subject_id?, final_conclusion_child_subject_id?, subject_discussion_id, created_at, updated_at}`。
+- Body：`{derived_from_subject_id?: uuid, title?: string, description?: string, client_request_id?: uuid}`；用户专属。
+- 行为：原子创建 subject + 一对一 subject_discussion（PM-13 互指配方）；**零历史继承、零自动引用**（I-07/AC-07）；derived_from 仅来源关系；无消息锚点字段（OQ-11）。
+- 幂等（R7-5 补齐）：`client_request_id` 同租户同 GoalChat 作用域唯一（`uq_subject_client_request`）；命中即重放返回原 Subject（`replay: true`）；缺省行为不变（无幂等键的重复提交会产生两个独立 Subject，与 V1 口径一致，由客户端自行决定是否携带）。
+- 成功：`201 {subject: SubjectView, subject_discussion_id, replay: bool}`；SubjectView = `{id, derived_from_subject_id: null\|uuid, legacy_root_subject_id?, title, description, status: active\|abolished\|legacy_inactive, abolished_at?, official_name_confirmed_at?, current_direction_child_subject_id?, final_conclusion_child_subject_id?, subject_discussion_id, created_at, updated_at}`（`legacy_inactive` 仅迁移存量可见，只读；`official_name_confirmed_*` 由命名路由/创建动作服务端写入，见 §3.7）。
 - 命名：title/description 由用户直接提供即为用户确认（OQ-03 直接输入路径）；留空则 AI 可后经 §3.7 建议流程由用户确认补名。
 - 错误：404 `derived_subject_not_found`（fail-closed）；400 `invalid_subject`。
 
@@ -91,11 +98,12 @@
 
 | 路由 | 语义 |
 |---|---|
-| `PUT /v1/pm/goal-chats/{gcid}/subjects/{sid}/name` | Body `{title: string, name_confirmed_by_user: true}` |
+| `PUT /v1/pm/goal-chats/{gcid}/subjects/{sid}/name` | Body `{title: string}` |
 | Goal 正式名称 | 沿用既有 Goal upsert/confirm 路由（确认动作即用户确认事实；本候选不新增 Goal 路由） |
 
-- 用户专属；`name_confirmed_by_user ≠ true` → 400 `name_not_confirmed`；AI/Worker → 403（I-21：AI 建议永不直接生效；用户采纳 = 用户自己发本请求）。
-- 成功：`200 SubjectView`（title 更新 + updated_at）。命名操作审计：V0.4 §3.4 明示属既有审计任务范围、本候选不定义审计 schema；现行 goal-chat 命名/创建类写路径未接 `governance.audit_log`（审计缺口 OD-04=B 已接受并另立任务）——本端点审计跟随该任务落位，不构成阻塞。
+- **R7-2（确认事实不信任客户端标记）**：请求体不再携带 `name_confirmed_by_user`。确认事实由**服务端身份上下文**生成：本专用命名路由的调用本身即「明确的用户命名操作」，前置 `is_active_human` 实核（AI/Worker/服务主体 → 403，I-21：AI 建议永不直接生效；用户采纳 = 用户自己发本请求）；服务端在 subject 行写入 `official_name_confirmed_by`（= 已认证调用者 principal）与 `official_name_confirmed_at`（= now()）作为持久确认证据。任何客户端宣称的布尔确认标记不参与判定（即使携带也被忽略）。
+- 成功：`200 SubjectView`（title 更新 + `official_name_confirmed_by/at` 写入 + updated_at）。
+- 命名操作审计：V0.4 §3.4 明示属既有审计任务范围、本候选不定义审计 schema；现行 goal-chat 命名/创建类写路径未接 `governance.audit_log`（审计缺口 OD-04=B 已接受并另立任务）——本端点审计跟随该任务落位，不构成阻塞；`official_name_confirmed_*` 行内证据不替代审计事件。
 - AI 建议的线下载体：AI 建议仅存在于 team_reply 消息内容/结构化 envelope（现行 TeamEnvelope 机制），**无建议落库端点**——建议不是资源，不产生持久名称。
 
 ### 3.8 Subject 废除（D-07…D-11/OQ-09）
@@ -133,7 +141,7 @@
 | `discussion_archived` | 409 | archived SubjectDiscussion 写入 | I-10/NIT-4 |
 | `discussion_execution_conflict` | 409 | 同 Discussion 在途执行（串行简化，U-2） | 交互执行 §7.4 |
 | `idempotency_conflict` | 409 | 同幂等键异指纹 | 2.4 |
-| `invalid_message` / `invalid_subject` / `invalid_context_reference` / `pointer_target_not_direct_child` / `name_not_confirmed` / `abolish_not_confirmed` | 400 | 校验失败（各自语义） | §3 各节 |
+| `invalid_message` / `invalid_subject` / `invalid_context_reference` / `pointer_target_not_direct_child` / `abolish_not_confirmed` | 400 | 校验失败（各自语义；R7-2 后命名路由无 `name_not_confirmed`——确认事实由服务端身份上下文生成） | §3 各节 |
 | `subject_not_found` / `message_not_found` / `derived_subject_not_found` | 404 | fail-closed | — |
 | `subject_not_active` | 409 | 目标/操作对象非 active（含重复废除） | I-13 |
 | `pointer_target_not_active` | 409 | 指针目标 abolished（ODR §3） | I-24 |
@@ -143,15 +151,19 @@
 
 ## 5. 幂等、并发与状态前置总表
 
-| 写操作 | 幂等机制 | 并发策略 | 状态前置 |
+| 写操作 | 幂等机制 | 并发策略（物理模型 PM-14 锁序） | 状态前置 |
 |---|---|---|---|
-| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放 | goal_chat 行锁串行 | GoalChat active；Discussion 可写；同 Discussion 无在途执行 |
-| 创建 Subject/引用 | 唯一约束幂等（引用同对返回既有） | 行锁 | GoalChat active；derived 存在 active |
-| 指针 PUT | 天然幂等 | subject 行锁 + FK/触发器 | 父 active；目标 active 直接子分支 |
-| 废除 | 状态前置幂等拒绝（重复=409） | goal_chat→subject→discussion 行锁链 | active + 无在途 + confirm |
-| 命名 PUT | 天然幂等 | 行锁 | `name_confirmed_by_user=true`；active human |
-| Execution 取消/collab PATCH | 既有 | 既有 fenced | 既有 |
+| 创建 GoalChat | 现行行为（无幂等键；不新增） | 新聚合，无竞争 | — |
+| 创建 Subject/派生 | `client_request_id`（同租户同 GoalChat 作用域唯一；命中重放） | goal_chat 行锁串行（PM-14） | GoalChat active；derived 存在 active |
+| 追加消息 | client_submission_id（Discussion 作用域）+ 指纹重放 | goal_chat 行锁 → discussion 行锁取号（PM-14） | GoalChat active；Discussion 可写；同 Discussion 无在途执行 |
+| 创建引用 | 同对唯一表达式索引幂等（返回既有，不取新序号） | goal_chat 行锁 → 目标 discussion 行锁取号（PM-14） | GoalChat active；目标 Discussion 可写；来源同 GoalChat |
+| 指针 PUT | 天然幂等（同值重复=成功） | goal_chat 行锁 → subject 行锁 + FK/触发器（PM-14） | 父 active；目标 active 直接子分支 |
+| 废除 | 状态前置幂等拒绝（重复=409） | goal_chat → 父 subject → 目标 subject → SD 行锁链（PM-11/PM-14） | active + 无在途 + confirm |
+| 命名 PUT | 天然幂等（同值重复=成功并刷新确认时间） | goal_chat 行锁 → subject 行锁 | active human（确认事实服务端生成，R7-2）；GoalChat active |
+| Execution 取消/collab PATCH | 既有 | 既有 fenced | 既有 + GoalChat active（终态矩阵） |
 | GoalChat 完成/取消 | 既有 | goal_chat 行锁 + write_epoch++ | 无 queued/running |
+
+终态统一前置（R7-3，物理模型 PM-12）：GoalChat ∈ {completed, cancelled} 时上表全部用户写返回 `409 goal_chat_not_active`；读取类全放行；Worker 权威写由 write_epoch 栅栏拒绝。
 
 过期客户端（stale view）行为：所有 409/404 携带 code，客户端重取最新视图后由用户重试；服务端不猜测意图（V0.4 §4.2 精神）。
 
@@ -160,12 +172,12 @@
 - Output 创建：owner=路径 GoalChat（不可传 owner）；provenance 由服务端从创建时上下文推导（当前 Discussion/Subject），不可由调用方改写为其他 GoalChat 资源；响应回显 provenance（§3.9）。废除/选择/恢复/清空不产生任何 Output 写路径（I-09；无端点）。
 - Execution 读取安全子集不变（lease/token/owner 永不出 API）；执行级取消规则不变；回复路由由服务端按源 Discussion 锚执行（无任何“重定向回复”端点，I-08）。
 - Context Manifest：纯内部 + 审计读面（既有）；引用条目（跨 Discussion 材料）随 manifest jsonb 记录来源身份；无外部写端点。
-- 消息可见性统一执行（RC-§B §5）：REST 读取、模型上下文组装、Execution 回复追加共用同一 Discussion 解析器；本候选不新增任何绕过 Discussion 边界的读端点。
+- 消息可见性统一执行（RC-§B §5，R5 统一时间线语义）：REST timeline 读取、模型上下文组装、Execution 回复追加共用同一 Discussion 解析器与统一序号空间；本候选不新增任何绕过 Discussion 边界的读端点；`context-references` 列表是 timeline 的只读投影，不构成第二可见性面。
 
 ## 7. 兼容与消费方迁移点（供 IVP 增量提案与实现 Task 引用）
 
 1. `current_subject_id` 移除 → frontend/ai-pm-frontend 消费方改用 §3.1 discussions 读面（GoalDiscussion 默认态）。
-2. fork Subject 路由退役 → 新 `POST subjects`（derived_from 可选）。
-3. 旧消息按 subject 查询 → 按 discussion 查询（discussion id 由 §3.1 列表/详情获得）。
+2. fork Subject 路由退役 → 新 `POST subjects`（derived_from 可选、`client_request_id` 幂等可选）。
+3. 旧消息按 subject 查询 → 统一时间线读面 `GET .../discussions/{did}/timeline`（R5：含自有消息与引用条目；discussion id 由 §3.1 列表/详情获得；写入路由 `POST .../discussions/{did}/messages` 路径不变）。
 4. `goal_chat_conflict`（在途执行）→ `discussion_execution_conflict`（保留旧码一版本兼容期）。
-5. 新增路由全部 additive；无破坏性 header/语义变更。
+5. 新增路由全部 additive；无破坏性 header/语义变更；timeline 响应形状为新增面（无旧消费方）。
