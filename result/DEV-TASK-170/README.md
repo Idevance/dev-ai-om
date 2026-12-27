@@ -1,8 +1,8 @@
 # DEV-TASK-170 — Result Archive
 
-**Status:** **READY_FOR_INDEPENDENT_REVIEW** — Round 3 V0.5 is the sole current review candidate; design not accepted; no gate closed, no implementation authorized, no Owner decision made
+**Status:** Round 4 documentation remediation in progress; V0.5 design not accepted; no gate closed, no implementation authorized, no Owner decision made
 **Task:** [DEV-TASK-170](../../docs/开发/任务/) · [Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
-**Working branch:** `docs/dev-task-170-auth-session-remediation` (revision) · Previous branch: `docs/dev-task-170-auth-session-design` · **Round 3 base candidate:** `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`
+**Working branch:** `docs/dev-task-170-auth-session-remediation` (revision) · Previous branch: `docs/dev-task-170-auth-session-design` · **Round 4 base candidate (historical V0.5 content snapshot):** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Previous rejected candidate / review target:** `9da30898ec9946d84fc336c4f40c6615e099edaf` on `docs/dev-task-170-auth-session-design` (review outcome: REJECTED — REWORK AND RESUBMIT)
 **Date:** 2026-12-27
 
@@ -94,6 +94,6 @@ Reviewer must verify the exact current blob SHAs at the candidate commit and reo
 
 [End of file.]
 
-## Round 3 remediation report
+## Historical Round 3 evidence and Round 4
 
-See [REMEDIATION-REPORT-ROUND-3.md](REMEDIATION-REPORT-ROUND-3.md) for the R3-01…R3-04 file/section mapping and validation record.
+[REMEDIATION-REPORT-ROUND-3.md](REMEDIATION-REPORT-ROUND-3.md) is retained as historical evidence and is not overwritten. Its provenance/hash inconsistencies are corrected by the versioned [Round 3 provenance correction](REMEDIATION-REPORT-ROUND-3-CORRECTION.md) and [Round 4 remediation report](REMEDIATION-REPORT-ROUND-4.md). The sole Round 4 review target will be pinned in the Brief, Mapping, this README and repository root README by the post-candidate handoff commit.
