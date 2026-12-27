@@ -90,7 +90,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
   - `POST /gw/v1/iam/auth/logout` Bearer access only, no body → `204` confirms active refresh-token row revocation only; current-JTI blacklist is best-effort and other devices' existing Access JWTs may remain valid until expiry. Access Token invalidation is always `unconfirmed` under the current handler.
   - `GET /gw/v1/iam/users/me` Bearer.
   - `POST /gw/v1/iam/auth/password` (or `PUT`; use `POST`, verify in staging against gateway router) Bearer `{old_password,new_password}` → 200; 400/401/500 mapping.
-- **Tests:** mock fetch assertions on exact paths/headers/bodies; refresh rejects missing/different/identical token cases; logout maps 204 to `refresh_credentials_revoked` with `accessTokenInvalidation: unconfirmed`; non-204/network/lost response maps to `unconfirmed` for refresh-row revocation.
+- **Tests:** mock fetch assertions on exact paths/headers/bodies; refresh rejects missing/different/identical token cases; logout maps 204 to `kind: logout_response_204`, `iamLogoutResponse: http_204_received`, `refreshRowRevocationOperation: completed`, `globalRefreshCredentialState: unconfirmed`, `currentAccessJwtInvalidation: unconfirmed`, and `otherDeviceAccessJwtValidity: may_remain_valid_until_expiry`; non-204/network/lost response maps to `logout_response_unconfirmed` with row/global state unconfirmed.
 - **Deliverable:** `src/auth/api/jsonIamStrategy.ts` + tests. No SDK runtime import.
 
 ### WP-03 — Cookie Refresh contract stub (future, disabled)
@@ -133,16 +133,16 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - **Tasks:**
   1. `beginLogout()` synchronous: epoch++, state `signing_out`, snapshot credentials into private `LogoutTransaction`, clear public user/profile, `queryClient.clear()`/domain caches, clear refresh token from store; protected boundary renders no protected UI.
   2. Gate: block new refresh; abort/wait in-flight refresh (bounded grace) and quarantine; single logout promise for repeated clicks.
-  3. `LogoutTransaction.revokeAllOnce` implements V0.5 §5.2–§5.5 structured result: received 204 → `refresh_credentials_revoked` plus `accessTokenInvalidation: unconfirmed`; non-204/network/lost response → `unconfirmed`; never retry a dispatched refresh.
-  4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with structured notice `{kind:'logout', refreshCredentials:'revoked'|'unconfirmed', accessTokenInvalidation:'unconfirmed'}`.
+  3. `LogoutTransaction.revokeAllOnce` implements V0.5 §5.2–§5.5 structured result: received 204 → `logout_response_204` with the complete V0.5 structured fields; non-204/network/lost response → `logout_response_unconfirmed`; never retry a dispatched refresh.
+  4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with the complete `LogoutTransactionResult` notice (no global-revocation boolean or `refreshCredentials` field).
   5. UI notice components use V0.5 §5.4 wording: 204 means refresh credentials revoked, not Access Token invalidation; other devices' existing Access JWTs may remain valid until expiry.
 - **Tests (V0.5 §5.3 matrix fully enumerated):**
-  - valid access + refresh → single logout call 204 → `refresh_credentials_revoked` + `accessTokenInvalidation: unconfirmed`, no refresh call.
+  - valid access + refresh → single logout call 204 → `logout_response_204` + `refreshRowRevocationOperation: completed` + `globalRefreshCredentialState: unconfirmed` + `currentAccessJwtInvalidation: unconfirmed`, no refresh call.
   - access expired, refresh present, refresh 200, logout 204 → calls order refresh→logout; state never `authenticated`; tokens never in public state; result still says Access Token invalidation `unconfirmed`.
   - access expired, refresh 401 → no logout call; `unconfirmed`; no retry; tokens disposed.
   - access expired, refresh network error/5xx → no logout call; `unconfirmed`; no retry.
   - access valid, logout 500/network → `unconfirmed`; no auto retry.
-  - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → refresh_credentials_revoked / Access Token invalidation unconfirmed; if any fail → unconfirmed).
+  - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → logout_response_204 / global refresh state and Access JWT invalidation unconfirmed; if any fail → unconfirmed).
   - no tokens → `unconfirmed`.
   - logout 204 response lost (network reject after request) → `unconfirmed` for refresh-row revocation.
   - logout during in-flight refresh: refresh resolves 200 after logout start → not installed; not persisted; used only if transaction needs it; disposed; state remains signed out.
@@ -265,7 +265,7 @@ No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Id
 ### WP-06 — R2 regression additions (required)
 
 Map executable tests to Design V0.5 §5.3–§5.4:
-- IAM logout returns 204: result is `refresh_credentials_revoked`, while `accessTokenInvalidation` remains `unconfirmed`.
+- IAM logout returns 204: result is `logout_response_204`; refresh-row operation is `completed`; global refresh credential state and Access JWT invalidation remain `unconfirmed`; other devices' Access JWTs may remain valid until expiry.
 - Current-device Redis blacklist failure is not represented as confirmed Access Token invalidation.
 - Another device's pre-existing Access JWT remains explicitly potentially valid until expiry after 204; UI never says “all devices signed out”.
 - Lost 204 response, 500, network error, and timeout: refresh-row revocation is `unconfirmed`.

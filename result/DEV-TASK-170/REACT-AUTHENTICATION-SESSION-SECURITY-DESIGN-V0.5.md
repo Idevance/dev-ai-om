@@ -217,8 +217,8 @@ Algorithm:
 
 | Case | Server fact / client action | Transaction result |
 |---|---|---|
-| Valid access; logout returns 204 | Active refresh rows for this user revoked; current JTI blacklist attempted only | `logout_response_204`; access invalidation `unconfirmed` |
-| Access expired; one refresh succeeds; logout returns 204 | New access used only inside transaction; active refresh rows revoked; current JTI blacklist attempted | `logout_response_204`; access invalidation `unconfirmed` |
+| Valid access; logout returns 204 | HTTP 204 received; refresh-row revocation operation completed; concurrent Refresh may create a successor; current Access JWT invalidation unconfirmed | `logout_response_204`; global refresh credential state `unconfirmed`; current and other-device Access JWT status as declared in §5.2 |
+| Access expired; one refresh succeeds; logout returns 204 | New access used only inside transaction; HTTP 204 received; refresh-row operation completed; concurrent Refresh may create successor | `logout_response_204`; global refresh credential state and Access JWT invalidation remain `unconfirmed` |
 | Current-device Redis blacklist write fails but IAM returns 204 | Handler swallows Redis failure; current access JWT may remain usable until expiry | `logout_response_204`; access invalidation `unconfirmed` |
 | Another device has an existing access JWT | Handler does not blacklist that device's JTI; token may remain usable until natural expiry | `logout_response_204`; access invalidation `unconfirmed` |
 | Access rejected; refresh absent or refresh fails | No successful logout response | `unconfirmed` |
@@ -254,7 +254,7 @@ interface JsonRefreshStrategy {
   readonly mode: "json-body-v1";
   login(input: { username: string; password: string }): Promise<LoginResponse>;
   refresh(input: { refreshToken: string }): Promise<LoginResponse>; // explicit token in JSON body
-  logout(input: { accessToken: string }): Promise<204>;                  // 204 confirms refresh-row revocation only
+  logout(input: { accessToken: string }): Promise<204>;                  // 204 response; row-revocation operation completed; global state unconfirmed
   me(accessToken: string): Promise<UserResponse>;
   changePassword(accessToken: string, input: { old_password: string; new_password: string }): Promise<void>;
 }
