@@ -22,10 +22,10 @@ Authorized actions performed in the revision task: read-only inspection of pinne
 | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md) | Round 2 candidate | Historical, unchanged |
 | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) | Round 3 candidate addressing R3-01…R3-04 | **Current sole review candidate** |
 | [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) | Verified API/session/security behavior, V-02/V-09/V-11 re-checks, runtime black-box §6, config vs runtime §7, refresh mechanics §8, forgot/reset scope §9, UNKNOWN list §10 | **Delivered — V1.2** |
-| [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | Risks with owner/closure condition/verification evidence, gates B-01…B-08 (all OPEN), candidate decisions, Owner decisions OD-AUTH-01…05 (all PENDING) | **Delivered — V1.1** |
+| [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) | Risks with owner/closure condition/verification evidence, gates B-01…B-08 (all OPEN), candidate decisions, Owner decisions OD-AUTH-01…05 (all PENDING) | **Delivered — V1.2** |
 | [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) | Post-acceptance React plan split current-capable vs backend-dependent; work packages WP-00…WP-12 | **Delivered — V1.1 (not authorized)** |
 | [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) | Re-review instructions for V0.3, mandatory REV/V checks, finding format, verdict options | **Delivered — V3.0; current review brief** |
-| [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.3.md) | Item-by-item mapping of REV-170-01…04, V-02/V-09/V-11 evidence, cross-document consistency matrix, gate/Owner attestations | **Historical — V0.3** |
+| [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.5.md) | Item-by-item mapping of REV-170-01…04, V-02/V-09/V-11 evidence, cross-document consistency matrix, gate/Owner attestations | **Historical — V0.3** |
 | README.md (this file) | Index, provenance and review target pin | Handoff index commit |
 
 ## Evidence inputs (source baseline, all re-verifiable)
@@ -62,10 +62,10 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 - Repository: `Idevance/dev-ai-om`
 - Revision branch: `docs/dev-task-170-auth-session-remediation`
 - Base commit: `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`
-- **Round 3 candidate documents commit (immutable content target, sole review target): `TO_BE_PINNED_AFTER_CANDIDATE_COMMIT`**
+- **Round 3 candidate documents commit (immutable content target, sole review target): `b4f13c630e89d7716d9c06f66830955a15549c7e`**
 - Handoff/index commit: child commit pinning the candidate SHA in the Brief, Mapping and READMEs; docs-only metadata update
 
-Exact blob SHAs at candidate commit `90c4fec96478fa9bb07cfe1118ad8889ff54379c`:
+Exact blob SHAs at the Round 3 candidate commit are pinned in the final handoff index commit; historical blob manifest below is retained only as the prior V0.3 candidate record:
 
 | Artifact | Blob SHA |
 |---|---|

@@ -8,7 +8,7 @@
 
 ---
 
-## 0. Revision note (V1.0 → V1.1)
+## 0. Revision note (V1.1 → V1.2)
 
 1. **Correction to V1.0 SEC-Q22:** `iam_users.username` is **unique per tenant**, not globally unique. PostgreSQL migration V003 drops the V001 global `UNIQUE(username)` constraint (`iam_users_username_key`) and creates `uk_tenant_username (tenant_id, username)`; login queries `WHERE tenant_id = ? AND username = ?`. (Source: S1 `migrations/postgres/V003__tenants.sql:54-60`, `service/auth_svc.rs:31-59`.)
 2. **New independent re-checks requested by review:** §3 (V-02 Cookie/CORS/Origin/CSRF), §4 (V-09 published `iam-services@1.10.1` tarball/content/integrity), §5 (V-11 IAM/ai-pm tenant model and boundaries).
@@ -30,7 +30,7 @@ Accessed 2026-12-27. Remote HEAD re-checked 2026-12-27: all pins still current.
 | S4 | `Idevance/deploy` | `751a5bfc9d2b7274fd7ddc1b4d21248dd7cc518f` (main) | CONFIG (documented deployment) | `scenarios/single-node-all-in-one` compose, env examples, README, deploy record |
 | S5 | `Idevance/frontend` | `1943af3de255cc8d052484d6cfa2ec4a38880a7e` (main) | SOURCE | README-only bootstrap (no React app source) |
 | S6 | Published package `iam-services@1.10.1` on private Verdaccio `http://10.1.1.12:14873/iam-services` | Tarball `iam-services-1.10.1.tgz`, 17,592 bytes, SHA-1 `25378378547c38ae7c61c560f00e4e72e8dc98bd`, SHA-512 integrity `sha512-V/mbUuoMpmfbDG60IWH8fP2TNhBLVs7Neb1opsguoOqtLtx0vVXvyzvCOJ6eXA9+SeH6JrRMSEvRxESUYgtivg==`; registry `gitHead` claim `c8299d17b5446c0dda675f5a5e909c4e868589ff` | ARTIFACT | Actual bytes consumed by S2 dependency |
-| S7 | `Idevance/dev-ai-om` | Base `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`; rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`; remediation branch `docs/dev-task-170-auth-session-remediation` | GOVERNANCE | V0.1/V0.2/V0.3 and companions |
+| S7 | `Idevance/dev-ai-om` | Historical design branch base `8ef4fd71e690bb6157f9d3315bb9d76a6260f7b6`; Round 1 rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`; Round 2 base candidate `aaf7a5f8a4718de45305ccdbd56ff2ec5ec39808`; Round 3 candidate `b4f13c630e89d7716d9c06f66830955a15549c7e`; remediation branch `docs/dev-task-170-auth-session-remediation` | GOVERNANCE | V0.1/V0.2/V0.3 and companions |
 | S8 | **Runtime black-box observation** on `10.1.1.20` (HTTP ports 8092 and 3000) | Observed 2026-12-27 08:31–08:32 CST (00:31–00:32 UTC) | RUNTIME | Exposed headers/status/behavior only; no container or SSH access |
 
 **Runtime access limitation:** direct SSH to `10.1.1.20` failed (`luqiz@10.1.1.20: Permission denied (publickey,password)`) with batch mode on 2026-12-27. No Docker API or host shell was available. Therefore image labels/digests, container environment, mounted config, internal ports, SMTP, Redis and exact deployed commits remain `UNKNOWN` (§10).

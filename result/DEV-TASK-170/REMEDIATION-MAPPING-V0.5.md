@@ -13,19 +13,19 @@
 
 | Document | Change | Location |
 |---|---|---|
-| Authentication & Session Security Design | **New V0.5** (V0.1/V0.2 preserved unchanged as historical) | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md) |
+| Authentication & Session Security Design | **New V0.5** (V0.1/V0.2 preserved unchanged as historical) | [REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md](REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) |
 | IAM API Contract Evidence Matrix | Updated V1.1 → **V1.2** (correction + V-02/V-09/V-11 + runtime §6 + config parity §7 + refresh mechanics §8 + forgot/reset scope §9) | [IAM-API-CONTRACT-EVIDENCE-MATRIX.md](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) |
-| Security Risks and Decisions Register | Updated V1.0 → **V1.1** (owner/closure condition/verification evidence per risk; gates OPEN; Owner decisions pending) | [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) |
-| React Authentication Implementation Plan | Updated V1.0 → **V1.1** (work packages split current-capable vs backend-dependent; REV-01/02 protocol tests; recovery gating) | [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) |
+| Security Risks and Decisions Register | Updated V1.1 → **V1.2** (owner/closure condition/verification evidence per risk; gates OPEN; Owner decisions pending) | [SECURITY-RISKS-AND-DECISIONS-REGISTER.md](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) |
+| React Authentication Implementation Plan | Updated V1.1 → **V1.2** (work packages split current-capable vs backend-dependent; REV-01/02 protocol tests; recovery gating) | [REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) |
 | Independent Targeted Review Brief | Updated V1.0 → **V2.1 → **V3.0** (new target pin, REV/V/N checks, verdict options, gate/Owner constraints) | [INDEPENDENT-TARGETED-REVIEW-BRIEF.md](INDEPENDENT-TARGETED-REVIEW-BRIEF.md) |
-| Remediation Mapping | New V0.5 successor (V0.4 preserved unchanged) | [REMEDIATION-MAPPING-V0.4.md](REMEDIATION-MAPPING-V0.4.md) |
+| Remediation Mapping | New V0.5 successor (V0.4 preserved unchanged) | [REMEDIATION-MAPPING-V0.5.md](REMEDIATION-MAPPING-V0.5.md) |
 | Index | Updated pin/links | [README.md](README.md) |
 
 ---
 
 ## 2. REV-170-01 — Refresh concurrency & failure recovery protocol
 
-| Required item | V0.2 state | V0.4 remediation | Evidence location | Status |
+| Required item | V0.2 state | V0.5 remediation | Evidence location | Status |
 |---|---|---|---|---|
 | Re-design based on real backend | S4–S8 not analyzed; relied on single-flight + Web Locks + rotation persistence | Full non-transactional S1–S9 sequence documented; all consequences derived | Matrix §8; V0.5 §4.1 | **ADDRESSED** |
 | Two tabs refresh simultaneously | Mentioned single-flight only within tab | Scenario S-A: both consume race → loser revoke-all; winner token survival nondeterministic; other devices logged out; never retry; require re-login; not supportable without backend | V0.5 §4.2 S-A; Register R-02 | **ADDRESSED — backend gap G-01/G-02/G-03** |
@@ -105,7 +105,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 
 ## 7. Cross-document consistency verification
 
-| Fact / rule | V0.4 | Matrix V1.1 | Register V1.1 | Plan V1.1 | Brief V2.0 | Consistent? |
+| Fact / rule | V0.5 | Matrix V1.2 | Register V1.2 | Plan V1.2 | Brief V3.0 | Consistent? |
 |---|---|---|---|---|---|---|
 | Backend pin `2f5057a6304d24be6f190429f03da6c644a07299`; S2/S3/S4/S5 pins | §2 | §1 | §6 | preamble | target/pins | YES |
 | JSON-only refresh; cookie/CORS/Origin/CSRF absent; runtime confirms | §2, §6 | §2, §3, §6 | R-01/R-14/R-29 | §0 item 2 | required checks | YES |
@@ -148,7 +148,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 - No production code, schema, database migration, deployment config, IAM, `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` repos modified.
 - No implementation branch/PR created; no Connected Authentication started; no merge/release/deploy.
 - No gate closed; no acceptance declared; no Owner decision made.
-- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use candidate `90c4fec96478fa9bb07cfe1118ad8889ff54379c` as the sole review target.
+- This remediation is delivered on independent branch `docs/dev-task-170-auth-session-remediation`; next independent reviewer must use candidate `b4f13c630e89d7716d9c06f66830955a15549c7e` as the sole review target.
 
 **Final status:** **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**.
 

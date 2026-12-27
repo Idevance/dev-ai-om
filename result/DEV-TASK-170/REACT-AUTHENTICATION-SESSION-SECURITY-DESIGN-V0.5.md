@@ -1,13 +1,13 @@
 # DEV-TASK-170 — React Authentication & Session Security Design
 
 **Version:** V0.5 (Remediation Round 3; supersedes V0.4 for current review; V0.1–V0.4 retained unchanged)
-**Status:** Design candidate — remediation delivered, **awaiting independent re-review**. Not accepted; no gate closed; Connected Authentication remains **BLOCKED**.
+**Status:** Design candidate — Round 3 remediation complete, **ready for independent review**. Not accepted; no gate closed; Connected Authentication remains **BLOCKED**.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Design target:** `Idevance/frontend` (React; `1943af3de255cc8d052484d6cfa2ec4a38880a7e` — README-only bootstrap)
 **Reference (evidence only):** `Idevance/ai-pm-frontend` @ `0d314bfbf97491f30b6f740fa915785c638d4109`
 **Authoritative backend source:** `Idevance/infra` @ `2f5057a6304d24be6f190429f03da6c644a07299`
 **Date:** 2026-12-27
-**Companions:** [IAM API Contract Evidence Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Security Risks and Decisions Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [React Authentication Implementation Plan V1.2](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) · [Remediation Mapping V0.3](REMEDIATION-MAPPING-V0.3.md) · [Independent Targeted Review Brief V2.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
+**Companions:** [IAM API Contract Evidence Matrix V1.2](IAM-API-CONTRACT-EVIDENCE-MATRIX.md) · [Security Risks and Decisions Register V1.2](SECURITY-RISKS-AND-DECISIONS-REGISTER.md) · [React Authentication Implementation Plan V1.2](REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md) · [Remediation Mapping V0.5](REMEDIATION-MAPPING-V0.5.md) · [Independent Targeted Review Brief V3.0](INDEPENDENT-TARGETED-REVIEW-BRIEF.md)
 
 ---
 
@@ -399,4 +399,4 @@ Owner decisions remain **PENDING** (not decided by executor): `OD-AUTH-01` refre
 
 - REV-170-01…04 addressed with redesigned sections §4–§7 and explicit backend capability gaps; no frontend-only fake guarantees.
 - V-02/V-09/V-11 re-checked with fresh source/artifact/runtime evidence; one V1.0 factual error corrected (per-tenant username uniqueness); runtime evidence separated from deployment config; container-level runtime remains UNKNOWN.
-- Six companion documents and this V0.4 design are aligned; gates B-01…B-08 remain OPEN; Owner decisions pending; no implementation authorized.
+- Seven companion documents and this V0.5 design are aligned; gates B-01…B-08 remain OPEN; Owner decisions pending; no implementation authorized.
