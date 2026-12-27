@@ -1,7 +1,7 @@
 # DEV-TASK-170 — Round 4 Candidate Manifest
 
 **Snapshot:** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
-**Parent:** `ROUND4_PARENT_SHA_PENDING_HANDOFF`
+**Parent:** `612e4f106433671dd51fded9e40f6f7dec8b5dd1`
 **Base V0.5 candidate:** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Manifest scope:** all changed documentation paths in the Round 4 candidate diff against the historical V0.5 base, excluding this manifest file itself (a manifest cannot contain its own Blob SHA without a self-reference). Every value below was fetched from the exact pre-manifest tree; this manifest update is the final candidate commit and does not change the listed files.
 
@@ -18,7 +18,7 @@ Git Blob SHA-1 is the Git object identifier. File-content SHA-256 is computed ov
 | `result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md` | `be977e2eb3c2a7031c4f0ed23600b6bfee15ec16` | `2105870b8116e8fdc069c3cf149558b8af027211c33a7df7a8ac593604d9b58d` |
 | `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md` | `cb81e597147cac7f709388f8203d4f1d1e9d0f51` | `93670ae43fc09b0c4eae2143513966c166aaea9c0f9952cb02be62627ea10d1a` |
 | `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md` | `e0ac67b92626d4528354fb2b7afd48b1074fe435` | `7887e9bd29314e37170e2e2cbff54640157e4a0c75c65a19a9b69f6e3571a04e` |
-| `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md` | `ca832c912d104033851e8064bd03cf7b88ca0302` | `71c3a56c36fbb93e7ff88a847a41a564064f084c1e8c49f9f37c5ba080b68f96` |
+| `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md` | `af4b1f43c9396c571a0621dcdc57cc2ec8ea67b6` | `f01e4c8f6df500c7eebe38769bf223b966caf877179fa9b86edc5f0052260c93` |
 | `result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md` | `be514dbadb92273634f6cc97f5595c159a7ab3eb` | `4069e71f919b7aadf2ea0d3a3009d9475010ceaef6b831524f295d49438c87cf` |
 
 The Round 3 report file appears in the diff because the branch includes the pre-existing handoff/index child `99086...` after the V0.5 candidate. Round 4 did not edit that report; its provenance/hash inconsistency is addressed additively by `REMEDIATION-REPORT-ROUND-3-CORRECTION.md`.
