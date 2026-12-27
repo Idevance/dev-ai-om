@@ -58,6 +58,7 @@ Verify:
 2. Server-revocation temp credentials isolated in private one-shot transaction, not destroyed before use, restricted to logout, never in public state/storage/logs, cleaned in all paths.
 3. Explicit refresh↔logout mutual exclusion; in-flight refresh result quarantined, never re-installs session; cross-tab behavior defined.
 4. Structured result: 204 confirms active refresh-token row revocation only; Access Token invalidation remains `unconfirmed` even after 204 because only the current JTI blacklist is attempted best-effort and other devices' existing Access JWTs may remain valid until expiry. No generic `revoked` state and no all-device immediate sign-out claim.
+5. Regression cases: (a) 204 → `refresh_credentials_revoked` + Access invalidation `unconfirmed`; (b) Redis blacklist write failure swallowed while 204 still returned; (c) other device's existing JWT may pass until natural expiry; (d) lost 204 response → refresh revocation `unconfirmed`; (e) no `perm_epoch` stamp or generation invalidation assumed.
 5. Covers access expired, refresh present, refresh failure, logout request failure (401/500/network/timeout), lost response, missing tokens.
 6. Discloses G-04 race, lack of logout `perm_epoch` stamp, and backend requirements for immediate all-device Access Token invalidation: reliable user-wide invalidation, generation semantics, Redis-failure behavior, and tests rejecting other devices' existing JWTs.
 
@@ -133,3 +134,6 @@ Verify B-03 remains OPEN and lists all six capabilities: G-01 transactional refr
 Verify service-level IAM refresh errors map to 401, while extraction/malformed JSON/missing fields may be rejected before handler (including 422; wrong content type may be 415). Confirm API Matrix API-02 and React adapter requirements preserve this distinction.
 
 ## 9. Handoff / status
+
+
+**Current status attestation:** B-01…B-08 **OPEN**; OD-AUTH-01…05 **PENDING**; Connected Authentication **BLOCKED**. Reviewer must not close gates or substitute an Owner decision.
