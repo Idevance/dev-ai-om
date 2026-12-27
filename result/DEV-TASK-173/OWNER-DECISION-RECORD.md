@@ -5,6 +5,8 @@
 - Task: [DEV-TASK-173](../../docs/开发/任务/DEV-TASK-173-HCI-01-V0.4设计修订与独立复审.md) · [Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)
 - Baseline: accepted HCI-01 V0.3, commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`
 - Status: **OQ-07…OQ-11 DECIDED — adopted in V0.4 candidate; pending independent review and Owner design acceptance.**
+- V0.4 candidate commit: `c52125f283293fdff5954f4bbe5d0b9b2889fe72`
+- V0.4 document blob: `b5223bf84855aa582b6784a0e19eb0985093e03e`
 
 ## 1. OQ decisions
 
