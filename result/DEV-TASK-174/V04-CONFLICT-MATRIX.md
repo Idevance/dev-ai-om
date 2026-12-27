@@ -69,7 +69,7 @@
 | OQ-01 一等 Discussion / 三组 1:1 / Message 恰属一个 Discussion | C-01/C-02/C-05/C-07/C-08 | 物理模型 §表设计；可见性契约 V0.2 |
 | OQ-02 不自动继承 + 显式引用保留所有权 | C-02/C-06/C-09/C-10/C-11 | 可见性契约 V0.2 §引用；API 引用端点（字段 `sequence`）；UI 引用呈现；物理模型 PM-5/PM-15 |
 | OQ-03 命名用户控制 | C-05/C-09 | UI V2.0 §命名确认；API 确认事实参数 |
-| OQ-04 React 唯一方向 | C-05/C-13 | UI V2.0；后续 React 实现 Task |
+| OQ-04 前端方向 | 旧裁决 React 唯一方向已被 2026-12-27 Owner 补遗 supersede；Vue 3 为主且为唯一规划方向 | UI V2.1；`Idevance/ai-pm-frontend` |
 | OQ-05 GoalDiscussion 无 member_team | C-01/C-02（K-03 边界澄清） | 物理模型（goal_discussion 无 member 列）；API 读面 |
 | OQ-06 分支选择/恢复与生命周期正交 | C-02/C-05/C-10 | 物理模型（双指针列）；API 指针端点；UI 分支导航 |
 | OQ-07 最终结论独立持久化 | 同上 | 同上 |
@@ -88,8 +88,8 @@
 | U-2 | 同一 Discussion 串行（至多一个未完成 Execution）是否沿用 V1 简化 | 技术默认（沿用既有已实现行为）；并发放宽属产品行为 | V0.1 §7.4 刻意简化；V0.4 未重定义；DEV-TASK-168 已按聚合级串行实现 | DB：per-Discussion 部分唯一索引（PM-6）；API：409 `discussion_execution_conflict`；UI：在途禁用发送（AC-UI-218） | **沿用串行、重锚定到 Discussion**；放宽需 Owner 决策后改索引/守卫 | 验收确认默认；放宽才需决策 |
 | U-3 | 用户专属操作 REST 身份口径 | 技术默认（复用先例，无新语义） | DEV-TASK-168 取消端点先例 = OwnerScope + active human（is_active_human DB 实核） | API：授权列逐端点列明；写类全 active-human-only；DB：无新身份机制；UI：AI 无提交通道 | **沿用先例** | 验收确认；无需单独决策 |
 | U-4 | abolished Subject 归档历史读取入口形态 | 技术默认 | V0.4 NIT-4 只定义只读性 | API：同一 timeline/元数据读端点按 archived 放行只读；DB：archived 无写路径；UI：灰显历史条目 + 只读时间线 | **同一端点放行只读**（无独立 archive 端点） | 无需；验收确认 |
-| U-5 | alpha/本地库旧 goal-chat 数据处置（含旧 `inactive` 行分诊） | 数据处置 Owner 知情点 + **逐行 Owner 授权**（B2 修订轮 3：可信身份+完整快照） | 旧 `chk_subject_status CHECK (status IN ('active','inactive'))`：回滚后旧 schema 不允许写 `legacy_inactive`/`abolished`；旧 inactive 无代码写入点（物理模型 §4.1）；`pm-api` 现以单一迁移角色运行（`0066` 已明示），无现成分诊授权服务/角色 | **两阶段迁移**：阶段 A `0084_goal_chat_inactive_triage_prep.sql`（只追加 Owner 决策验证/撤销/受托/批次/关闭/分诊台账表 + 规范化快照摘要函数 + 角色权限收敛 + 受控 SECURITY DEFINER 函数，不改旧表/旧 CHECK）；阶段 B 可信验证服务核验外部 ODR（git commit SHA + 文件 SHA-256）落库 → `open_triage_batch` → Owner 逐行调用 `record_subject_legacy_triage`（无 `p_decided_by` 参数，身份由 DB 从 `core.principal` 派生并实核；完整快照由 DB 从锁定行生成）→ 关闭批次；阶段 C `0085`（S0 锁行 + 完整快照逐字段/摘要/授权 G-2 + S3-7 二次验证；`abolished_at=decided_at` 不伪造；`legacy_inactive` 独立保留态、SD archived 只读） | **映射保留方案**（备选 B=清空重建仍可选）；**Owner 必须逐行分诊并授权批次**；外部 ODR 真实性由可信服务验证并落库，DB 不读外部文件；未决/快照冲突/授权撤销 fail-closed 阻止 0085 | **是**：数据方案二选一 + 分诊逐行决定 + ODR 载体与可信验证服务落地（系统不推断授权） |
-| U-6 | 显式引用的移除/撤销语义 | **产品决策（未决）**；Alpha 技术默认=不提供 | V0.4 仅定义显式发起+保留来源身份；未定义移除；AC-UI-206 原「移除」措辞已废止（R5）；引用序号由统一登记表 `discussion_timeline_entry` 承载（PM-15） | DB：`context_reference` 无 removed_at 列（PM-5，增量可补）；API：无移除端点；UI：无移除入口、无可移除暗示 | **Alpha 不提供移除**；引用持久存在；Owner 日后若定义移除，可无破坏增量补充（列+端点+过滤规则） | **是**（移除语义属新增产品行为；Alpha 默认仅需知情确认） |
+| U-5 | Alpha/本地旧 GoalChat 数据处置 | **OWNER DECIDED — ACCEPT Option A（映射保留）** | 保留现有数据；迁移前盘点与可恢复备份；旧 `inactive` Subject 必须逐行 Owner 授权；未决/快照冲突/授权撤销 fail-closed 阻止正式迁移；批次关闭不撤销已提交决定，撤销授权则使相关决定失效 | API/DB 沿用 0084/0085 两阶段与可信分诊台账；UI 仅只读呈现 `legacy_inactive` | 已决；逐行分诊仍需 Owner 在迁移前逐项授权 |
+| U-6 | 显式引用移除/撤销语义 | **OWNER DECIDED — ACCEPT：Alpha 不提供移除** | 引用创建后持续存在；无移除/撤销 API，无 UI 移除入口或可移除暗示 | DB 无 `removed_at`；API 无移除端点；UI 引用持续呈现 | 已决；未来新增移除能力须另行产品决策 |
 
 ## 4. 矩阵完备性声明（修订轮 1 更新）
 
@@ -161,3 +161,14 @@
 - **B2-1（事务隔离级别强制）**：属数据库事务实现层修正，不改 U-5 产品分类、不改台账/撤销/关闭字段与 append-only 语义。五个受控写入入口（`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage`）在事务内第一条执行语句调用 `goal_chat.assert_triage_transaction_isolation`，实际 `current_setting('transaction_isolation') <> 'read committed'` 时于任何业务写入前抛 `triage_transaction_isolation_unsupported` 并整体回滚；仅支持 READ COMMITTED，REPEATABLE READ / SERIALIZABLE 一律 fail-closed，不在函数内切换隔离级别、不假定 SECURITY DEFINER 改变隔离级别。既有行锁序与先取锁方决定先后的规则不变，无新死锁环。B2-2 归属二次验证（冻结项）未改动。
 - **B3-1（schema USAGE 权限闭环）**：`aipm_timeline_fn` 显式获得 `goal_chat` 与 `core` schema USAGE（不扩大 PUBLIC、不授予应用/分诊角色成员资格、不可 SET ROLE）；0085 S12 A11 与 §4 D-7 扩展为基于真实 `pg_catalog`/ACL 的权限断言（角色属性、schema USAGE、成员资格、app 写权限/next_sequence/EXECUTE append、函数属主/SECURITY DEFINER/固定 search_path/无废弃 GUC 依赖、fn 最小权限与无多余权限）。Timeline 跨类型唯一性、严格追加总体架构、`{v,g,d,s,k}` 游标、Entry 不可变性与禁止物理删除、next_sequence 取号/回滚语义均未变。
 - **未改产品语义/未决项**：HCI-01 V0.4 已接受语义、HTTP API 契约语义（本轮无需修改 HTTP-API-CONTRACT-CANDIDATE.md）、UI 交互语义、ODR、U-5/U-6 Owner 决策状态均未修改；关闭批次的已接受语义（仅阻止后续新增分诊，既有已提交决定继续有效，除非授权被撤销）保持不变，若控制会话/Owner 要改变该语义需另行裁决。**U-5、U-6 仍为待 Owner 决策事项**。
+
+
+## 10. Owner Decision Addendum — 2026-12-27
+
+本节为后续 Owner 裁决，优先于本矩阵 §3 中修订轮 1–5 对 U-5/U-6 的“待 Owner 决策”历史状态，以及 OQ-04 的旧 React 方向记录。历史修订附记保持不变，仅作为当时状态的证据。
+
+- **U-5 — ACCEPT Option A（映射保留）**：保留 Alpha/本地旧 GoalChat 数据；迁移前必须完成数据盘点与可恢复备份；旧 `inactive` Subject 必须由 Owner 逐行决定，不得由系统推断。未分诊、快照不一致、授权无效或授权已撤销均阻止正式迁移。批次关闭只阻止新增分诊，不使已提交决定失效；撤销授权会使相关决定失效。
+- **U-6 — ACCEPT（Alpha 不提供引用移除）**：引用创建后持续存在；Alpha 不提供移除/撤销 API 或 UI。
+- **前端方向 — Vue 3 为主**：取代旧 OQ-04/ODC-11 的 React 唯一方向。HCI-01 UI 候选与后续前端实现提案统一以 `Idevance/ai-pm-frontend` 为主仓库和 Vue 3 技术方向；不形成双前端策略。该方向与 DEV-决策-031 D31-1/D31-2 一致。React 相关文档、仓库、分支和任务按 DEV-决策-031 保持暂停/历史状态；不因此自动删除、关闭 PR、清理分支或修改代码。
+- 依据：[OWNER-DECISION-ADDENDUM-2026-12-27.md](OWNER-DECISION-ADDENDUM-2026-12-27.md)；[HCI-01 前端方向与实现就绪决策补遗 V0.1](../../docs/设计/HCI-01-Goal-chat-前端方向与实现就绪决策补遗-V0.1.md)。
+- 本节记录设计/数据策略决定，不授权执行迁移、逐行分诊、代码修改、合并或部署。
