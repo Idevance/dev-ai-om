@@ -10,6 +10,7 @@
 - [Runner 通信协议概览](Runner-通信-协议-概览.md) — Runner 视角的协议清单与生命周期、Windows/Linux 两平台实现对照、客户端义务红线；说明性文档，契约正文在 `protocol/`。
 - [认知检索架构基线 V1](认知-检索-架构-基线-V1.md) — 在 PC、KB 和 S02 Requirement endpoints 之间提供统一的只读检索；保留领域所有权、确定性策略校验、受控遍历、证据来源追踪和评估门禁。迁移尚未完成；实现事实仍以来源仓库证据为准。
 - [AI-PM 产品与系统架构基线 V1](Idevance-AI-PM-产品-与-系统-架构-基线-V1.md) — 从旧文档迁移整理而成，概述 Product/Project 边界、五阶段生命周期、PA-06 人类/Agent 权限边界、PA-07 任务编排，以及当前 SEM/Runner/Harness/MCP 职责边界。详细的历史来源文档仍处于迁移审查中。
+- [AI-PM SDK 架构 V1（规划，Proposed）](AI-PM-SDK-V1/README.md) — 将 `ai-pm-frontend` 演进为 pnpm workspace 下的 AI-PM Official SDK & Web Client 的目标架构、包边界、SDK API 设计、后端能力映射、迁移路线与待 Owner 决策；状态 `ARCHITECTURE PLANNING COMPLETE / PENDING PRODUCT OWNER ACCEPTANCE`，不构成实施授权。
 
 ## 相关权威记录
 
