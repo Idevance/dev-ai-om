@@ -71,11 +71,11 @@
 
 ## DEV-TASK-170 — Authentication design handoff (Round 4 remediation)
 
-- Current candidate: [Authentication & Session Security Design V0.5](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) — sole immutable review target `387637bd7a3523fc6aabfd1d707fa16d53efc559`
+- Current candidate: [Authentication & Session Security Design V0.5](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) — Round 4 sole immutable review target `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
 - Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md), [Independent Review Brief V3.0](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
 - Status: **ROUND4_REMEDIATION_IN_PROGRESS**. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
 - R3-03: HTTP 204 confirms only that the Logout handler returned; the refresh-row revocation operation completed, but a concurrent Refresh may create a successor. Global refresh credential state and Access JWT invalidation remain unconfirmed; other devices' Access JWTs may remain valid until natural expiry.
-- R3-04: G-04/G-05/G-07 remain mandatory backend conditions for production Pilot; client sequencing does not solve server-side races. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
+- R4 B-03 boundary: local development/testing, controlled internal evaluation and Production Pilot are distinct. G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of tab mode; client coordination does not replace server-side fencing. G-01/G-02/G-03 remain OPEN and block persistent/multi-tab modes.
 
 - Round 3 report (historical): [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md).
-- Round 3 provenance correction and Round 4 report will be linked after candidate finalization.
+- Round 3 provenance correction: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md). Round 4 report: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md). Round 4 manifest: [manifest](result/DEV-TASK-170/REMEDIATION-MANIFEST-ROUND-4.md).
