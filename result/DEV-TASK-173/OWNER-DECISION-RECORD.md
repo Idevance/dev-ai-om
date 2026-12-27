@@ -67,6 +67,6 @@
 - Neither selection dimension is a Subject or SubjectDiscussion lifecycle state.
 - AI may compare, explain, and recommend, but may not set, change, clear, recover, or abolish a branch on the user's behalf.
 
-## 3. Authority boundary
+## 3. Remediation clarification authorized by Owner\n\nDuring the DEV-TASK-173 MINOR remediation, the Owner authorized applying the proposed clarification for MINOR-2: for both current-direction and final-conclusion pointers, a selectable “still existing” direct child means a Subject whose lifecycle state is `active`. A Subject in `abolished` state remains retained and readable as historical data but is not a valid pointer target; requests to select it must be rejected. This clarification narrows the already-decided “existing direct child” rule and does not create a new lifecycle state or alter the Owner's OQ-07…OQ-10 decisions.\n\n## 4. Authority boundary
 
 This record captures Owner product decisions only. It does not approve implementation assumptions or authorize code, database, Migration, API, protocol, UI implementation, runtime, or deployment work. V0.4 remains a design candidate until independently reviewed and accepted by the Owner. Implementation remains **NOT AUTHORIZED**.
