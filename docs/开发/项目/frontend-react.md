@@ -1,11 +1,17 @@
 # Idevance Frontend — React 应用
 
 - Repository: [Idevance/frontend](https://github.com/Idevance/frontend)
-- Role: AI-PM 下一代独立 Web 前端
+- Role: AI-PM 下一代独立 Web 前端（**项目线已暂停，2026-12-27**）
 - Stack direction: **React + TypeScript**（Owner 已确定）
-- Status: **React App Shell implementation separately authorized under DEV-TASK-167; Draft PR #7 open, not merged; DEV-TASK-165 architecture candidate delivered, independent review pending**
-- Current frontend: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，继续运行）
-- Governance: [DEV-TASK-165 — React 架构与迁移设计](../任务/DEV-TASK-165-React前端架构与迁移设计.md)；[DEV-TASK-166 — React 产品交互设计](../任务/DEV-TASK-166-React前端交互设计.md)
+- Status: **PAUSED（Owner 2026-12-27，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)）**——React 线任务（165/166/167/169/170/175/178）Authorization=Suspended、Status=Paused；交付资产按冻结时点保留
+- Current frontend: [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)（Vue 3，**唯一主线开发前端**——DEV-决策-031 主线回归）
+- Pause governance: [DEV-决策-031 — React 前端线暂停与 ai-pm-frontend 回归唯一主线开发前端（2026-12-27）](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)；历史治理：[DEV-TASK-165 — React 架构与迁移设计](../任务/DEV-TASK-165-React前端架构与迁移设计.md)；[DEV-TASK-166 — React 产品交互设计](../任务/DEV-TASK-166-React前端交互设计.md)
+
+## 暂停状态（2026-12-27）
+
+- Owner 2026-12-27 决策（DEV-决策-031）：经多次测试，React 版前端未表现出显著优于 Vue 3 ai-pm-frontend 的优势，**frontend（React）项目线暂停，ai-pm-frontend 重新成为唯一主线开发前端**。恢复须 Owner 单独明确决定（D31-4）。
+- 本文档其余章节**保留为暂停前事实记录**，不再作为活跃治理状态读取；其中与下方冻结事实不符的表述（如 PR #7 未合并）以下条为准。
+- 暂停时点核验修正（gh，2026-12-27）：PR #7（App Shell，DEV-TASK-167）、PR #8（IAM 认证，DEV-TASK-170）、PR #9（Button/IconButton，DEV-TASK-175）为 **MERGED**；PR #11（DEV-TASK-178 shadcn/Base UI/Tailwind v4）**OPEN**（按 D31-3 不合并不关闭）；PR #1–#6、#10 CLOSED。frontend main @ `2c371ad94a7f8a89be726ef42d6ea7c765fc587d`。完整冻结表见 [DEV-决策-031 §2](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)。
 
 ## Purpose
 
@@ -49,3 +55,4 @@ Product Overview 是默认入口；Project 是筛选、分组和下钻维度。�
 - Current review target: [Idevance/frontend PR #7](https://github.com/Idevance/frontend/pull/7), Draft, HEAD 4182394dd457aabf7ac0ce89745a38639c5024da. CI runs 51928096855 and 51928100367 passed; independent code review, visual cross-device review and Owner acceptance remain pending.
 - frontend main remains README-only at 1943af3de255cc8d052484d6cfa2ec4a38880a7e. PR #7 has not been merged.
 - DEV-TASK-165 remains design-only. Its architecture candidate is not accepted and does not authorize changing PR #7 or adding backend integrations.
+> **2026-12-27 暂停令**：本项目线已暂停（[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)）；上文均为暂停前事实记录，PR/分支实际状态以上方冻结事实为准。
