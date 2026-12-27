@@ -12,9 +12,26 @@
 1. Historical V0.5 candidate is `387637bd7a3523fc6aabfd1d707fa16d53efc559`, not `45f0ff509c692da945561233a5968e575fc99393`.
 2. `45f0ff...` is the ancestor two commits before `387637...`; `99086fede7eb60c95936ef097754864d9cfd683f` is the one-commit handoff/index child after `387637...`.
 3. The Round 3 report is retained as historical evidence. The versioned [Round 3 provenance correction](REMEDIATION-REPORT-ROUND-3-CORRECTION.md) records the exact V0.5 snapshot's Blob SHA-1 and file-content SHA-256 values and explains the mixed-snapshot error. No historical commit was rewritten.
-4. A separate [Round 4 manifest](REMEDIATION-MANIFEST-ROUND-4.md) records the actual paths and Git Blob SHA-1 values in the Round 4 candidate tree. This report records the corresponding file-content SHA-256 values, computed from the exact candidate snapshot.
-5. Git Blob SHA-1 identifies a Git blob object; SHA-256 here is computed over the exact raw UTF-8 file contents. These are not interchangeable.
-6. The candidate commit is the snapshot used for every Round 4 hash below. The later handoff/index child is not substituted as the candidate snapshot.
+4. A separate [Round 4 manifest](REMEDIATION-MANIFEST-ROUND-4.md) records actual changed paths and Git Blob SHA-1 values in the Round 4 candidate tree. The SHA-256 values below are computed over the exact candidate snapshot's UTF-8 file contents.
+5. Git Blob SHA-1 identifies a Git blob object; file-content SHA-256 is the digest of raw file bytes. They are different algorithms and must not be interchanged.
+6. The candidate commit is the snapshot used for every Round 4 hash below. Later handoff/index commits are not substituted as the candidate snapshot.
+
+### Round 4 candidate file-content SHA-256
+
+The manifest carries the corresponding Git Blob SHA-1 values. The Round 4 report itself is listed in the manifest; this table avoids a self-referential digest.
+
+| Exact repository path | File-content SHA-256 |
+|---|---|
+| `README.md` | `7e0ffe0d4ff41fe8585f8ce7eff5325e596d7ad2d8b61bcdfd07e464016602ac` |
+| `result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md` | `904cba24dc191f43675d364967ccfec927e109014977353368195236756f53ed` |
+| `result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md` | `6d8f2f9a2461d9a9dc34ba3f25a6e8b17986c94c737ff4e37bd567e169f1cdd8` |
+| `result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md` | `f92d9b7c4ee6113b7c0dde52873aee330ebd03dd0abc8c9f9e2b03db16cad4b8` |
+| `result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md` | `1a08c652ccdd22bcbf7fbf8bfc005cf2fe343d6214f68a23f2bf4c04d7e9eed8` |
+| `result/DEV-TASK-170/README.md` | `08bd25f4c9dccd1b7570649e7d9b0be291803e8b603d5263c7d6081eae53a289` |
+| `result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md` | `2105870b8116e8fdc069c3cf149558b8af027211c33a7df7a8ac593604d9b58d` |
+| `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md` | `93670ae43fc09b0c4eae2143513966c166aaea9c0f9952cb02be62627ea10d1a` |
+| `result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md` | `7887e9bd29314e37170e2e2cbff54640157e4a0c75c65a19a9b69f6e3571a04e` |
+| `result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md` | `e7eb19145c61a970b9065a1feec1c113fe73853988b58086ad3a25dd1d44bfe2` |
 
 ## R4-02 — B-03 terminology and Pilot boundary
 
@@ -34,12 +51,12 @@ Design V0.5 §0 now distinguishes V0.1 original design, V0.2 prior consolidated/
 
 | Check | Result |
 |---|---|
-| Historical V0.5 commit lineage and predecessor/handoff relationship | Pending final independent verification |
-| Historical V0.5 Git Blob SHA-1 + file-content SHA-256 | Recorded in Round 3 correction addendum |
-| Round 4 candidate exact parent and immutable SHA | Pending final snapshot |
-| Round 4 candidate path/Blob SHA-1 manifest | Pending final snapshot |
-| Round 4 exact-content SHA-256 values | Pending final snapshot |
-| Cross-document links | Pending |
+| Historical V0.5 commit lineage and predecessor/handoff relationship | Verified by exact commit comparisons |
+| Historical V0.5 Git Blob SHA-1 + file-content SHA-256 | Recomputed at exact `387637...` snapshot; see Round 3 correction |
+| Round 4 candidate exact parent and immutable SHA | Pending final manifest commit |
+| Round 4 candidate path/Blob SHA-1 manifest | Pending final manifest commit |
+| Round 4 exact-content SHA-256 values | Recomputed from exact pre-manifest candidate tree; final snapshot verification pending |
+| Cross-document links | Pending final handoff snapshot |
 | Search for legacy `single-tab pilot` wording | Pending |
 | G-04/G-05/G-07 mandatory Production Pilot conditions | Documentation revised; validation pending |
 | G-01/G-02/G-03 persistent/multi-tab blockers | Documentation revised; validation pending |
