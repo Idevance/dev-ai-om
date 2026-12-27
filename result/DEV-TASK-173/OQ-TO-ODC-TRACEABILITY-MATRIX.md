@@ -9,6 +9,7 @@
 
 | Owner decision | Exact decision | V0.4 normative clauses | Interaction / UI | Data contract | Invariants | Acceptance |
 |---|---|---|---|---|---|---|
+| OQ-06 trace correction | Original OQ-06 decision is unchanged; only the overly broad §15 pointer is removed | §5.4.1–§5.4.4, §7.7 | §8.5, §9.4–§9.5 | §11.1–§11.2 | I-18–I-20 | AC-19–AC-22 |
 | OQ-07 Final conclusion | User-explicit, persisted, changeable, may be unset; max one per parent Subject; old branch remains | §5.2, §5.4.3, §5.4.4, §14.2 | §8.5, §9.4 | §11.1 Final conclusion; §11.2 | I-24, I-26, I-27 | AC-08, AC-09, AC-27, AC-30 |
 | OQ-08 Current direction | Independently persisted per Subject; direct child only; user can switch or clear; independent from final conclusion | §5.4.2–§5.4.4, §7.7, §14.2 | §8.5, §9.4 | §11.1 Current direction; §11.2 | I-24, I-26 | AC-19, AC-20, AC-27 |
 | OQ-09 Abolished target | Clear only pointer(s) that reference abolished direct child; no automatic replacement | §5.4.4, §7.7, §14.2 | §9.3–§9.4 | §11.2 | I-27 | AC-25, AC-30 |
