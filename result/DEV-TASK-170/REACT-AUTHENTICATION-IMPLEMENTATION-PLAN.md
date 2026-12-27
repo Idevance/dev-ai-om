@@ -1,6 +1,6 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
-**Version:** V1.1 (remediation update; supersedes V1.0 at rejected candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
+**Version:** V1.2 (Remediation Round 2; aligned to Design V0.4)
 **Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.3 pending; Owner decisions OD-AUTH-01…05 pending.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
@@ -77,10 +77,10 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - **Endpoints:**
   - `POST /gw/v1/iam/auth/login` `{username,password}` — no `tenant_slug` in V1 (OD-AUTH-03 default).
   - `POST /gw/v1/iam/auth/refresh` `{refresh_token}` → strict `LoginResponse` (new refresh required and `!== presented`; identical token → protocol violation).
-  - `POST /gw/v1/iam/auth/logout` Bearer access only, no body → expect `204` (204 only = revoked; any other status/network = failure).
+  - `POST /gw/v1/iam/auth/logout` Bearer access only, no body → `204` confirms active refresh-token row revocation only; current-JTI blacklist is best-effort and other devices' existing Access JWTs may remain valid until expiry. Access Token invalidation is always `unconfirmed` under the current handler.
   - `GET /gw/v1/iam/users/me` Bearer.
   - `POST /gw/v1/iam/auth/password` (or `PUT`; use `POST`, verify in staging against gateway router) Bearer `{old_password,new_password}` → 200; 400/401/500 mapping.
-- **Tests:** mock fetch assertions on exact paths/headers/bodies; refresh rejects missing/different/identical token cases; logout treats 200-only? no—only 204 as revoked; non-204 failure.
+- **Tests:** mock fetch assertions on exact paths/headers/bodies; refresh rejects missing/different/identical token cases; logout maps 204 to `refresh_credentials_revoked` with `accessTokenInvalidation: unconfirmed`; non-204/network/lost response maps to `unconfirmed` for refresh-row revocation.
 - **Deliverable:** `src/auth/api/jsonIamStrategy.ts` + tests. No SDK runtime import.
 
 ### WP-03 — Cookie Refresh contract stub (future, disabled)
@@ -123,18 +123,18 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - **Tasks:**
   1. `beginLogout()` synchronous: epoch++, state `signing_out`, snapshot credentials into private `LogoutTransaction`, clear public user/profile, `queryClient.clear()`/domain caches, clear refresh token from store; protected boundary renders no protected UI.
   2. Gate: block new refresh; abort/wait in-flight refresh (bounded grace) and quarantine; single logout promise for repeated clicks.
-  3. `LogoutTransaction.revokeAllOnce` implements exact V0.3 §5.3 algorithm: valid access → one logout; `401` with refresh → one refresh (no state install) then one logout; `204` → `revoked`; else `unconfirmed`; never retry; timeout bounded.
-  4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with notice `{kind:'logout', revocation:'revoked'|'unconfirmed'}`.
-  5. UI notice components with exact wording (`revoked` all-device vs `unconfirmed` local-only + guidance); no claim all devices unless 204.
+  3. `LogoutTransaction.revokeAllOnce` implements V0.4 §5.2–§5.5 structured result: received 204 → `refresh_credentials_revoked` plus `accessTokenInvalidation: unconfirmed`; non-204/network/lost response → `unconfirmed`; never retry a dispatched refresh.
+  4. `finally`: `dispose()` credentials; ensure store empty; broadcast `session-ended`; state `anonymous` with structured notice `{kind:'logout', refreshCredentials:'revoked'|'unconfirmed', accessTokenInvalidation:'unconfirmed'}`.
+  5. UI notice components use V0.4 §5.4 wording: 204 means refresh credentials revoked, not Access Token invalidation; other devices' existing Access JWTs may remain valid until expiry.
 - **Tests (V0.3 §5.3 matrix fully enumerated):**
-  - valid access + refresh → single logout call 204 → `revoked`, no refresh call.
-  - access expired, refresh present, refresh 200, logout 204 → calls order refresh→logout; state never `authenticated`; tokens never in public state; both disposed.
+  - valid access + refresh → single logout call 204 → `refresh_credentials_revoked` + `accessTokenInvalidation: unconfirmed`, no refresh call.
+  - access expired, refresh present, refresh 200, logout 204 → calls order refresh→logout; state never `authenticated`; tokens never in public state; result still says Access Token invalidation `unconfirmed`.
   - access expired, refresh 401 → no logout call; `unconfirmed`; no retry; tokens disposed.
   - access expired, refresh network error/5xx → no logout call; `unconfirmed`; no retry.
   - access valid, logout 500/network → `unconfirmed`; no auto retry.
   - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → revoked; if any fail → unconfirmed).
   - no tokens → `unconfirmed`.
-  - logout 204 response lost (network reject after request) → `unconfirmed`.
+  - logout 204 response lost (network reject after request) → `unconfirmed` for refresh-row revocation.
   - logout during in-flight refresh: refresh resolves 200 after logout start → not installed; not persisted; used only if transaction needs it; disposed; state remains signed out.
   - double click sign-out coalesces one transaction.
 
@@ -234,9 +234,9 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 - [ ] WP-00 prerequisites recorded (review verdict, Owner authorization, decisions).
 - [ ] WP-01…WP-11 code + unit/component tests pass; lint/typecheck pass.
 - [ ] No token in storage/URL/context/logs; no SDK `iam-services` runtime dependency; no Vue/Pinia; no AI Chat scope touched.
-- [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.3 §4.3/§5.3.
+- [ ] Logout case matrix and refresh uncertain/terminal cases have executable tests mapped 1:1 to V0.4 §4.3/§5.3.
 - [ ] Forgot hidden / Reset disabled without flag; no false "recovery available" copy.
-- [ ] UI never claims all-device logout without 204; never retries refresh after dispatch.
+- [ ] UI never claims all-device Access Token invalidation, including after 204; never retries refresh after dispatch.
 - [ ] Staging verification evidence (after B-07) attached.
 - [ ] Risks/gates status updated only by independent reviewer/Owner; no self-closure.
 
@@ -251,3 +251,16 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 ## 7. Prohibition checklist (unchanged)
 
 No implementation branch/PR in this task; no changes to `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy`; no database migration; no deployment; no gate closure; no Owner decision substitution. Status: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**; implementation not authorized.
+
+### WP-06 — R2 regression additions (required)
+
+Map executable tests to Design V0.4 §5.3–§5.4:
+- IAM logout returns 204: result is `refresh_credentials_revoked`, while `accessTokenInvalidation` remains `unconfirmed`.
+- Current-device Redis blacklist failure is not represented as confirmed Access Token invalidation.
+- Another device's pre-existing Access JWT remains explicitly potentially valid until expiry after 204; UI never says “all devices signed out”.
+- Lost 204 response, 500, network error, and timeout: refresh-row revocation is `unconfirmed`.
+- No `perm_epoch`/session-generation invalidation is assumed from current logout handler.
+- Structured result exhaustiveness: no generic `revoked` state exists.
+- Malformed JSON/missing `refresh_token`/wrong content type preserves pre-handler 422/415 distinction; service-level IAM errors map to 401.
+
+B-03 evidence must list G-01/G-02/G-03/G-04/G-05/G-07. G-04/G-05/G-07 are mandatory for single-tab memory-only pilot; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab. No gate is waived or closed.
