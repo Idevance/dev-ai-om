@@ -1,0 +1,128 @@
+# DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现
+
+- **Task ID:** DEV-TASK-176
+- **Goal:** DEV-GOAL-001 / HCI-01 Goal-chat V0.4
+- **Type:** IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
+- **Status:** **In Progress**
+- **Authorization:** **Authorized — Owner 2026-12-27 “go”**; scope-bound to this Task
+- **Last Updated:** 2026-12-27
+- **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
+- **Accepted design baseline:** [DEV-TASK-174 Backend Owner acceptance](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
+- **Result archive:** [result/DEV-TASK-176/](../../../result/DEV-TASK-176/README.md)
+
+## 1. Goal
+
+Implement the HCI-01 V0.4 Goal-chat Backend in `Idevance/ai-pm` against the exact accepted DEV-TASK-174 Backend physical model, migration strategy, provider-owned HTTP API contract and OQ/I/AC traceability. Deliver executable migrations, secure trusted triage, unified Discussion timeline, application/API/worker integration, and real PostgreSQL evidence.
+
+## 2. Authority and accepted inputs
+
+Owner explicitly instructed “go” on 2026-12-27, accepting the DEV-TASK-174 Backend baseline and activating this implementation Task.
+
+Authoritative inputs:
+- DEV-TASK-174 Backend physical model and migration candidate.
+- `MIGRATION-0084-0085-EXECUTABLE-SQL.md` (0084 preparation; Owner-controlled triage phase; atomic 0085 migration; post-migration assertions).
+- `HTTP-API-CONTRACT-CANDIDATE.md` (provider-owned HTTP contract).
+- `TRACEABILITY-MATRIX-OQ-I-AC.md` (all Backend BT and API CT assertions, including revision rounds 1–5).
+- HCI-01 V0.4 accepted semantic baseline and ODR; do not redefine them.
+
+Historical source audit baseline: `Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`. This is historical evidence only. At execution start, re-fetch current master, inspect migration directory and current worktree/PR state, and record exact base SHA before creating a branch. Do not assume the historical SHA is still current.
+
+## 3. Frozen Owner decisions
+
+- **U-5 / existing data — Option A:** preserve/map existing Alpha/local GoalChat data. Produce a complete inventory and backup/recovery evidence. Every legacy inactive Subject is handled only by explicit per-row Owner authorization/outcome. Never infer `abolished` vs `legacy_inactive`, never fabricate `decided_by`, `decided_at`, rationale, ODR commit/file hash, or verification.
+- **U-6 / context references:** Alpha provides no explicit removal. A context reference persists once created. No remove endpoint, delete/soft-delete path, or UI/backend semantics suggesting removal.
+- GoalChat, Subject and Discussion use the accepted independent HCI-01 V0.4 model; do not silently reuse legacy Conversation storage or import legacy implementation semantics.
+- Vue 3 `Idevance/ai-pm-frontend` is the sole active frontend direction. Backend work must not modify either frontend repository.
+
+## 4. Scope and work packages
+
+### T-B0 — Capability roles and trusted Owner Decision Record verification
+- Establish `aipm_migrator`, `aipm_app`, `aipm_triage_verifier`, `aipm_triage_authorizer`, and `aipm_timeline_fn` with exact NOLOGIN/NOINHERIT/non-privileged/member boundaries from the accepted model.
+- Split runtime connection capabilities; no app or triage role can SET ROLE to `aipm_timeline_fn`.
+- Implement trusted ODR verification binding external Owner Decision Record repository/path, exact git commit SHA, file SHA-256, verifying principal and time; persist only after cryptographic/content provenance checks. Not exposed as ordinary REST.
+- Ensure `SET LOCAL app.owner_principal_id` is derived only after existing JWT/OwnerScope principal verification.
+
+### T-B1 — Two-stage migration and per-row Owner triage
+- Revalidate old schema and exact migration history; build seeded legacy fixtures based on actual 0076–0083 schema.
+- Implement additive `0084_goal_chat_inactive_triage_prep.sql`: authorization/revocation/batch/triage ledger, snapshot digest, role permissions, SECURITY DEFINER functions, B2-1 concurrency serialization, B2-2 locked-row TOCTOU revalidation.
+- Provide an Owner-operated, auditable per-row triage runbook. The implementation team must not choose row outcomes.
+- Implement atomic `0085_goal_chat_v04_discussion_model.sql` (S0–S12): lock and full snapshot checks, root archival, legacy mapping, timeline model, function ownership and permissions, strict invariants, and A1–A11 catalog/ACL assertions.
+- Enforce READ COMMITTED at the first statement of every controlled write transaction; reject REPEATABLE READ/SERIALIZABLE fail-closed and retry only in a fresh READ COMMITTED transaction.
+- Execute Stage A → explicit Owner triage fixtures → Stage C → post-checks; prove rollback and deterministic retry.
+
+### T-B2 — Discussion timeline, message and context reference
+- Implement one `discussion_timeline_entry` sequence across message/reference types; DB-level unique sequence and 1:1 anchoring.
+- All app/worker writes use `append_discussion_timeline_entry`; no direct insert or legacy GUC credential.
+- Implement strict append-only / immutable rules and `aipm_timeline_fn` capability checks; `next_sequence` can advance only through the function.
+- Implement keyset paging sorted only by `sequence ASC`, opaque `{v,g,d,s,k}` cursor, kind filtering, cursor validation and stable pagination.
+- Implement idempotent message append and explicit context reference creation; no reference removal.
+
+### T-B3 — Subject, pointers, abolish, naming and API guards
+- Implement Subject ownership/visibility/derivation, client request idempotency, pointer invariants, active-child guards, reverse abolish guards and ordered locking.
+- Implement abolish transaction and clear pointers without violating active Execution constraints.
+- Naming is user-confirmed fact; reject AI/Worker attempts to assert confirmation.
+- Implement provider-owned REST DTO/routes/errors/auth matrix exactly as accepted; preserve fail-closed scope authorization and no existence leakage.
+
+### T-B4 — Worker / Execution / Output anchoring
+- Re-anchor existing Execution, orchestration and member references to the accepted Discussion model without broad worker changes.
+- Preserve write_epoch fencing and ensure worker final replies allocate timeline sequence via the same append function.
+- Preserve Output owner/provenance and source bindings.
+
+### T-B5 — Test migration, concurrency, regression and evidence
+- Re-anchor the existing Goal-chat tests; preserve DEV-TASK-168 member_team / execution / domain_context behavior.
+- Implement and run all registered BT/CT assertions, not only a selected subset:
+  - BT-MIG-01…11; BT-AUTH-01…08; BT-SNAP-01…08;
+  - BT-TL-01…21; BT-CONC-01…10; BT-TXN-01…05; BT-TOCTOU-01…06;
+  - BT-CAP-01…12; BT-ISO-01…08; CT-TL-01 and all other Backend CT entries in the accepted traceability matrix.
+- Concurrency tests must use real independent PostgreSQL sessions, not mocks or serialized unit tests.
+- Run migration/rollback/restore tests on isolated PostgreSQL, catalog/ACL checks under actual app/function/triage roles, full cargo nextest and required tiered CI/PA-08 shards.
+- Record exact command, environment, database version, role, fixture, exit status, counts and exact tested SHA. A defined test is not a passed test.
+
+## 5. Acceptance criteria
+
+- **AC-176-01 — Exact baseline:** implementation references the accepted DEV-TASK-174 backend artifact blobs and HCI-01 V0.4/ODR; any deviation is a separately accepted change.
+- **AC-176-02 — Roles and ODR:** five capability roles have exact attributes/membership/ACL; trusted ODR verification is provenance-bound and unavailable to ordinary REST; app cannot impersonate verifier/authorizer/function roles.
+- **AC-176-03 — Migration 0084:** additive, idempotent where specified, does not alter legacy CHECK/old read behavior, records auditable triage authorization and full snapshots.
+- **AC-176-04 — Owner triage gate:** every inactive row is inventoried; each outcome is backed by explicit Owner authorization; no automatic inference; 0085 refuses missing/revoked/closed/mismatched/stale authorization and rolls back completely.
+- **AC-176-05 — Migration 0085:** deterministic atomic migration, root archive completeness/no orphans, correct legacy mapping and owner/provenance preservation, all S12 A1–A11 and D-7 catalog/ACL checks pass.
+- **AC-176-06 — Concurrency/security:** BT-CONC/TXN/TOCTOU/ISO/CAP pass on real PostgreSQL sessions; deadlock-free lock order; READ COMMITTED enforced; app direct writes, legacy GUC and SET ROLE bypasses fail.
+- **AC-176-07 — Timeline:** cross-type sequence uniqueness, strict append-only and immutable behavior, rollback has no sequence hole, cursor binding and stable keyset pagination pass.
+- **AC-176-08 — API/domain:** all accepted V0.4 domain and HTTP contract behaviors implemented; authorization fail-closed; idempotency/error envelopes match contract.
+- **AC-176-09 — Regression:** DEV-TASK-168 member_team/execution/domain_context and existing unrelated Goal-chat behavior have zero regressions; all required BT/CT and tiered CI/PA-08 pass on exact final SHA.
+- **AC-176-10 — Independent review:** independent exact-head review has no open BLOCKER/MAJOR; all required remediation is re-reviewed at the resulting exact SHA.
+- **AC-176-11 — Evidence and boundaries:** complete result archive; no production DB/deployment/release/merge; no changes outside authorized Goal-chat backend scope; no claims unsupported by execution evidence.
+
+## 6. Explicit non-goals / prohibited actions
+
+- No production database connection, migration, write, data triage, Alpha deployment, release or rollout.
+- No production or Alpha data mutation; test DB only.
+- No Owner decisions on legacy inactive rows by implementers; no invented ODR proof, decision principal or timestamp.
+- No PR #82 / `feat/goal-chat-alpha-subject-adjustments` actions.
+- No central protocol file edits; protocol alignment proposal is reported to Project Control for separate governance.
+- No frontend repository modifications; no React direction or React implementation.
+- No non-Goal-chat domain, `pm-domain`, or `pm-infrastructure` changes.
+- No bypass/alternate timeline append path, no direct timeline writes, no legacy GUC credential.
+- No merge, deployment or release authorization.
+
+## 7. Dependencies and coordination
+
+- DEV-TASK-174 Backend design baseline accepted 2026-12-27.
+- HCI-01 V0.4 semantic baseline and ODR remain authoritative.
+- DEV-TASK-177 Vue 3 frontend is separately registered Proposed / Not Authorized; this Task provides the backend provider contract, but does not authorize frontend work.
+- Alpha rollout and any production migration require a separate deployment Task and explicit authorization.
+- Current `Idevance/ai-pm` master and migrations must be re-inspected at execution start; no branch may be based on stale historical audit SHA.
+
+## 8. Execution links
+
+- Governance: [dev-ai-om Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
+- Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
+- Branch: Not yet created — create only after exact base revalidation.
+- PR: None.
+- Exact implementation HEAD: None.
+- Result archive: [result/DEV-TASK-176/README.md](../../../result/DEV-TASK-176/README.md)
+
+## 9. Status log
+
+| Date | Actor | From → To | Reason / evidence |
+|---|---|---|---|
+| 2026-12-27 | Owner / Project Control | Proposed → In Progress; Not Authorized → Authorized | Owner “go” explicitly accepted DEV-TASK-174 Backend design baseline and authorized this bounded Backend implementation; Issue #72 created. No merge/deploy/production authority. |
