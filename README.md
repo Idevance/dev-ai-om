@@ -69,12 +69,13 @@
 5. 正式架构决策、权限或安全边界变更、破坏性或不可逆操作、发布及最终验收，仍必须经过人工批准。
 
 
-## DEV-TASK-170 — Authentication design handoff
+## DEV-TASK-170 — Authentication design handoff (Round 4 remediation)
 
 - Current candidate: [Authentication & Session Security Design V0.5](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.5.md) — sole immutable review target `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 - Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.5.md), [Independent Review Brief V3.0](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
-- Status: **READY_FOR_INDEPENDENT_REVIEW**. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
+- Status: **ROUND4_REMEDIATION_IN_PROGRESS**. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
 - R3-03: HTTP 204 confirms only that the Logout handler returned; the refresh-row revocation operation completed, but a concurrent Refresh may create a successor. Global refresh credential state and Access JWT invalidation remain unconfirmed; other devices' Access JWTs may remain valid until natural expiry.
 - R3-04: G-04/G-05/G-07 remain mandatory backend conditions for production Pilot; client sequencing does not solve server-side races. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
 
-- Round 3 report: [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md).
+- Round 3 report (historical): [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md).
+- Round 3 provenance correction and Round 4 report will be linked after candidate finalization.
