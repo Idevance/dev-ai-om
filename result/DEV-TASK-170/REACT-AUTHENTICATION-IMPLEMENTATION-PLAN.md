@@ -14,7 +14,7 @@
 1. **No code in this task.** This plan becomes executable only after: (a) independent review of V0.5 passes; (b) Idevance Owner explicitly authorizes an implementation task; (c) decisions/conditions required for the chosen scope are recorded.
 2. **Current backend capability boundary:** JSON Refresh only; no Cookie/CORS/CSRF; refresh non-transactional with all-user replay revocation and no grace/idempotency; logout requires valid access token; Forgot password enumeration under mail failure; documented deployment SMTP unset.
 3. **Therefore plan work is split into:**
-   - **A. Implementable now with current backend (if approved):** single-tab memory-only auth, JSON adapter, state machine, LogoutTransaction, React provider/guards/pages, change password, profile read, honest unconfirmed state, hidden/disabled Forgot/Reset. Technically implementable for local development/testing only; this is not a production-Pilot safety determination. Controlled internal evaluation requires isolated non-production infrastructure, synthetic/non-sensitive accounts, written risk acceptance, manual monitoring and no production user data. Production Pilot is prohibited until G-04/G-05/G-07 are implemented and independently verified, B-02 and all other applicable gates are satisfied, and explicit Owner authorization is recorded. Subject to B-05, B-02, B-03 and OD-AUTH-01/02/03/04/05.
+   - **A. Implementable now with current backend (if approved):** single-tab memory-only auth, JSON adapter, state machine, LogoutTransaction, React provider/guards/pages, change password, profile read, honest unconfirmed state, hidden/disabled Forgot/Reset. Technically implementable for local development/testing only; this is not a production-safety determination. See §0.1 for the three environment categories and the mandatory Production Pilot prerequisites. Subject to B-05, B-02, B-03 and OD-AUTH-01/02/03/04/05.
    - **B. Backend-dependent (blocked; requires backend design/implementation task):** Cookie Refresh, CSRF/Origin/CORS, transactional/idempotent refresh, grace, family revocation, logout/refresh fencing, refresh-authenticated logout, distinct error codes, Forgot/Reset hardening, TTL/cleanup.
 4. **Prohibited in implementation follow-up unless separately authorized:** modifying `Idevance/frontend`, `Idevance/ai-pm-frontend`, `Idevance/infra`, `Idevance/deploy` during *this* task; Vue/Pinia migration; AI Chat/Streaming/Tool Calling/Human Gate.
 5. **Dependency policy:** do not take a runtime dependency on published `iam-services@1.10.1` (conflicting non-rotation docs, HTTP private registry, missing lockfile integrity, UNKNOWN provenance — R-22/B-06). Implement a vendored typed `src/auth/api` adapter matching Matrix contracts; revisit SDK only after correction.
@@ -25,9 +25,17 @@
 
 The single-tab memory-only client state machine, JSON adapter and local LogoutTransaction are technically implementable. This is a statement about client implementation/testability, not a finding that the current backend makes the flow safe for production.
 
-- **Local development/testing:** mocks or isolated non-production IAM; synthetic accounts/data only. Test concurrent Refresh/Logout interleavings and prove the client does not resurrect local state.
-- **Controlled internal evaluation:** isolated non-production environment only; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and stop procedure; no production tenants/data or external users. This is not a production Pilot.
-- **Production Pilot:** prohibited until G-04 server-side fencing prevents a successor refresh credential being committed after Logout/password-change revocation; G-05 provides refresh-authenticated or equivalent expired-access-safe Logout; G-07 exposes distinct refresh error codes; all three are independently verified. B-02 and other applicable gates plus explicit Owner authorization are also required.
+### Environment categories and Pilot authorization
+
+These categories are distinct and must not be conflated:
+
+1. **Local development/testing** — mocks or isolated non-production IAM only; synthetic accounts/data only; client state-machine implementation and testing. Passing client tests makes no claim of production safety.
+2. **Controlled internal evaluation** — isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data and no external users. This is **NOT a production Pilot**.
+3. **Production Pilot** — prohibited until **all** of the following are satisfied: G-04 server-side fencing is implemented and independently verified; G-05 refresh-authenticated or equivalent expired-access-safe Logout is implemented and independently verified; G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
+
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of whether the frontend uses one tab or multiple tabs. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel can coordinate client state only; they cannot replace server-side fencing or stop already-dispatched backend work. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. No gate is waived or closed.
+
+Local client tests must exercise concurrent Refresh/Logout interleavings and prove only that the client does not resurrect local state; they do not establish server-side safety.
 
 Client-side sequencing does not resolve the backend race: mutex/epoch/abort/BroadcastChannel can control local state and request initiation, but cannot cancel or atomically order backend operations already in flight. The backend must enforce ordering/fencing.
 
@@ -273,7 +281,7 @@ Map executable tests to Design V0.5 §5.3–§5.4:
 - Structured result exhaustiveness: no generic `revoked` state exists.
 - Malformed JSON/missing `refresh_token`/wrong content type preserves pre-handler 422/415 distinction; service-level IAM errors map to 401.
 
-B-03 evidence must list G-01/G-02/G-03/G-04/G-05/G-07. G-04/G-05/G-07 are mandatory for single-tab memory-only pilot; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab. No gate is waived or closed.
+B-03 evidence must list G-01/G-02/G-03/G-04/G-05/G-07. G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of tab mode; G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client coordination mechanisms do not replace server-side fencing. No gate is waived or closed.
 
 
 **Current status attestation:** B-01…B-08 **OPEN**; OD-AUTH-01…05 **PENDING**; Connected Authentication **BLOCKED**. This is a planning document only and does not authorize implementation.
