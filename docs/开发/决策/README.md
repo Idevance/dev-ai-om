@@ -32,4 +32,7 @@
 
 - [DEV-DECISION-019 — HCI-01 前端/集成线裁决与 ProjC V1 设计任务立项](DEV-决策-019-HCI-01前端线与立项裁决.md) — **Owner 裁决**（2026-12-23「按照你的推荐执行」）：OD-01 维持已确认三页签口径（D19-1）；GAP-API-01 后端补路由 R3 前立项（D19-2）；PR #13 先合并、#12 随 116 闭环（D19-3）；IA-06/08/10 顺延（D19-4）；083 分支留观（D19-5）；docs 分支无需合并（内容已在 main，D19-6）；**ProjC V1 服务领域与持久化设计立项 = DEV-TASK-131**（D19-7，Ready）。不授权实现。
 
+- [DEV-决策-031 — React 前端线暂停与 ai-pm-frontend 回归唯一主线](DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) — Owner 于 2026-12-27 确认：暂停 `Idevance/frontend` React 项目线及其在途任务；`Idevance/ai-pm-frontend`（Vue 3）恢复为唯一主线开发前端；暂停不等于否决或清理，恢复须 Owner 单独决定。
+- [DEV-决策-032 — HCI-01 Alpha 数据保留、显式引用持久性与 Vue 3 前端方向](DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) — Owner 于 2026-12-27 裁决：U-5 旧 Alpha 数据映射保留并逐行授权 inactive 分诊；U-6 Alpha 不提供 Context Reference 移除/撤销；HCI-01 设计与实现规划以 Vue 3 为唯一主方向。仅确认决策，不授权迁移、实现或任务激活。
+
 这些记录的状态与权限以各自正文为准；文档登记不自动授权实现或破坏性操作。
