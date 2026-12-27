@@ -189,7 +189,7 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 | R4-02 B-03 terminology and Pilot boundary | Define Local development/testing, Controlled internal evaluation and Production Pilot identically. G-04/G-05/G-07 are mandatory Production Pilot prerequisites irrespective of tab mode; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab modes. | Design §10.1; Register §2/Round 3; Plan §§0/0.1; Matrix §12; Brief §12; READMEs | Search all current docs for legacy single-tab pilot wording and verify all category definitions and gate conditions. | Addressed — canonical definitions and gate conditions verified across current documents |
 | R4-03 Design version history | Replace stale V0.2-only summary with V0.1–V0.5 lineage and revision-specific changes; preserve all historical design files and review outcomes. | Design §0; task README | Verify historical artifacts unchanged and version lineage is consistent. | Documentation revised; validation pending |
 
-The sole Round 4 review target is `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`. The historical Round 3 report is not overwritten. Round 4 does not change architecture, close gates, approve Owner decisions, authorize implementation or accept the design.
+The sole Round 4 review target is `a6f63c56648c867dfab0094a0d792157c32f6d9f`. The historical Round 3 report is not overwritten. Round 4 does not change architecture, close gates, approve Owner decisions, authorize implementation or accept the design.
 
 
 ### R4-02 canonical environment definitions
