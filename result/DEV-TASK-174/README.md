@@ -3,25 +3,31 @@
 - Task: [DEV-TASK-174](../../docs/开发/任务/DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md)
 - Governance issue: [#66](https://github.com/Idevance/dev-ai-om/issues/66)
 - Created: 2026-12-27
-- Status: **Handoff prepared → dispatched and executed same day；executor delivery complete, pending Project Control Session review and Owner design acceptance**
-- Authority: Owner instruction 2026-12-27; scope restricted to read-only source audit and technical/documentation design.
+- Status: **Executor delivery complete → 项目控制会话评审提出 R1–R8 → 修订轮 1 已交付（同日）→ 状态 `REVISION_DELIVERED — PENDING PROJECT CONTROL REVIEW`；待控制会话复审与 Owner 设计验收**
+- Authority: Owner instruction 2026-12-27; scope restricted to read-only source audit and technical/documentation design（修订轮 1 授权边界同原任务：仅 `result/DEV-TASK-174/**`）.
 - Source baseline at handoff preparation: dev-ai-om main `bb81434ad5b7c61b2844c1ce0031cb055464f837`; ai-pm master `05cbe10f7d5f5ba563361345653bb682d8cdc5db`; frontend main `1943af3de255cc8d052484d6cfa2ec4a38880a7e`; React PR #7 `68ee9f13d7ab2f05ce59e9adb5e60d446f71f140`; pc-platform main `5c623372496fa97e7eebe88aea4297ef202d4ab3`.
 - Verification: handoff prompt checked against DEV-PLAN-009 active manual handoff template and the DEV-TASK-174 contract. Executor ran 2026-12-27 from dev-ai-om main `27e8b142` — **all pinned baselines re-verified zero drift**（见执行报告 §2）；no source repository modified.
+- 修订轮 1 基线（2026-12-27）：dev-ai-om `origin/main=50a449d0`（自 `f44ef2b4` 前进 5 提交：DEV-TASK-175 登记 5 提交 + DEV-TASK-170 R1.1 记录；**result/DEV-TASK-174/** 内容零变化，无基线漂移）；ai-pm 代码证据基线 `05cbe10f`（另以本地 HEAD `a226774d` 全量复核 inactive 写入点，两版结论一致）。
+
+## 修订轮 1（2026-12-27，R1–R8）
+
+按项目控制会话直接评审的六项阻塞问题（R1 恰好一个 / R2 Root Subject 迁移 / R3 锁序 / R4 指针约束覆盖转换 / R5 引用可见性-排序-分页-UI 一致 / R6 inactive 证据化）与两项一般修订（R7 SQL/API 细节 / R8 旧文档全文审计）完成修订；逐项处理结果、证据与遗留风险见 **[REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)**。全部关联交付物已同步修订（物理模型 PM-13/PM-14/PM-10-B/§4 重写；HTTP 契约统一时间线+命名信任修正；UI 规范 §5/AC-UI-206；修订候选 §A/§B；冲突矩阵 U 矩阵分类化+§5 审计附录；追溯矩阵 §6；任务拆分编号修正 176/177）。本轮不创建/激活任何 Task，不改中央协议、V0.4/ODR/历史候选，不进实现仓库。
 
 ## Artifacts
 
 | Artifact | Purpose | Provenance / status |
 |---|---|---|
 | [DISPATCH-PROMPT.md](DISPATCH-PROMPT.md) | Complete manual execution handoff for an Owner-selected external executor | Project Control Session authored 2026-12-27; dispatched to executor session 2026-12-27 |
-| [EXECUTION-REPORT-2026-12-27.md](EXECUTION-REPORT-2026-12-27.md) | Full executor execution report（基线核验/认知加载/共享能力/审计发现/交付清单/未决项） | Executor 2026-12-27；DISPATCH-PROMPT §10 结构 |
-| [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md) | ai-pm/frontend/PR/CI 源码与验证基线审计（零漂移矩阵、27 路由面、能力分级、PR#82 内容包含证明、T4-b 残余登记） | Executor 2026-12-27；只读审计 |
-| [V04-CONFLICT-MATRIX.md](V04-CONFLICT-MATRIX.md) | V0.4 × 既有权威文档冲突矩阵（13 冲突处置 + 9 兼容 + 未决 U-1…U-6） | Executor 2026-12-27 |
-| [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) | 消息可见性/执行模型/执行持久化/Output/交付要求/集成验收/设计基线 修订候选（§A–§H） | Executor 2026-12-27 |
-| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | React UI 交互规范 V2.0 候选（对齐 V0.4；AC-UI-201…220） | Executor 2026-12-27 |
-| [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) | 物理数据模型 + Migration 重建策略候选（PM-1…PM-12；直接子级 FK 编码、active 目标触发器、废除事务、WriteEpoch） | Executor 2026-12-27 |
-| [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) | HTTP API 契约候选（路由/DTO/错误码/授权/幂等/事务；既有面保留/退役清单） | Executor 2026-12-27 |
-| [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md) | `IVP-AI-PM-HTTP-001` §9 精确增量提案（PROPOSAL/Draft；含 §8 勘误建议） | Executor 2026-12-27；中央文件由控制会话整合 |
-| [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 BT/CT/FT 测试断言落点） | Executor 2026-12-27 |
-| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（175/176 建议号；依赖排序与 Owner 决策点） | Executor 2026-12-27；未创建/激活任何 Task |
+| [EXECUTION-REPORT-2026-12-27.md](EXECUTION-REPORT-2026-12-27.md) | Full executor execution report（基线核验/认知加载/共享能力/审计发现/交付清单/未决项；§11 为修订轮 1 附记） | Executor 2026-12-27；修订轮 1 同日增补 |
+| [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) | **修订轮 1 报告（R1–R8 逐项处理结果、证据、修改文件、遗留风险、未决事项）** | Executor 2026-12-27；本轮新增 |
+| [SOURCE-AUDIT-BASELINES-2026-12-27.md](SOURCE-AUDIT-BASELINES-2026-12-27.md) | ai-pm/frontend/PR/CI 源码与验证基线审计（零漂移矩阵、27 路由面、能力分级、PR#82 内容包含证明、T4-b 残余登记） | Executor 2026-12-27；只读审计（未因修订轮变更；inactive 代码证据增补见物理模型 §4.1 与修订轮报告） |
+| [V04-CONFLICT-MATRIX.md](V04-CONFLICT-MATRIX.md) | V0.4 × 既有权威文档冲突矩阵（13 冲突处置 + 9 兼容 + 未决 U-1…U-6 分类化；§5 七类旧概念 699 文件全文审计附录） | Executor 2026-12-27；修订轮 1 更新 |
+| [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) | 消息可见性/执行模型/执行持久化/Output/交付要求/集成验收/设计基线 修订候选（§A–§H；§A6/§B4/§B5/§B7 为 R5 统一序列语义） | Executor 2026-12-27；修订轮 1 更新 |
+| [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) | React UI 交互规范 V2.0 候选（对齐 V0.4；AC-UI-201…220；§5 统一时间线、AC-UI-206 修订） | Executor 2026-12-27；修订轮 1 更新 |
+| [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) | 物理数据模型 + Migration 策略候选（PM-1…PM-14：恰一互指 FK、废除侧触发器、全局锁序与交错矩阵、root 迁 legacy archive、inactive fail-closed、统一序列引用表） | Executor 2026-12-27；修订轮 1 重大更新 |
+| [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) | HTTP API 契约候选（统一 timeline 读面/DTO/错误码/授权/幂等/终态矩阵/命名信任修正） | Executor 2026-12-27；修订轮 1 更新 |
+| [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md) | `IVP-AI-PM-HTTP-001` §9 精确增量提案（PROPOSAL/Draft；含 §8 勘误建议） | Executor 2026-12-27；修订轮 1 更新；中央文件由控制会话整合 |
+| [TRACEABILITY-MATRIX-OQ-I-AC.md](TRACEABILITY-MATRIX-OQ-I-AC.md) | OQ-01…11 / I-01…28 / AC-01…32 全覆盖追溯矩阵（含 BT/CT/FT 断言落点 + §6 修订轮新增断言登记） | Executor 2026-12-27；修订轮 1 更新 |
+| [FOLLOWUP-TASK-DECOMPOSITION.md](FOLLOWUP-TASK-DECOMPOSITION.md) | Backend / React Frontend 后续实现 Task 拆分提案（**建议号修订为 176/177——175 已被 Button 组件任务占用**；依赖排序与 Owner 决策点） | Executor 2026-12-27；修订轮 1 更新；未创建/激活任何 Task |
 
-Executor commits（rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。
+Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe9a1`（冲突矩阵）→ `2d8bd4bb`（UI V2.0）→ `96420349`（修订候选）→ `18c2e2e8`（物理模型）→ `4e1214cc`（追溯矩阵）→ `b167fa12`（HTTP 契约）→ `e980f9f6`（IVP 增量）→ `eed98b5d`（契约修正+任务拆分）→ `f93c390c`（审计报告）→ `b91e34e6`（README+执行报告）。执行中曾因他会话推进主线 rebase 一次（原链 85961aa4…2b72be06，零冲突）。修订轮 1 提交链见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md) §9（基线 `50a449d0`）。
