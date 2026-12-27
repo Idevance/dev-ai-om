@@ -15,10 +15,10 @@
 
 | Artifact | Purpose | Provenance / status |
 |---|---|---|
-| [HCI-01 V0.2 design candidate](../../docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.2.md) | 统一修订领域、Discussion、消息、派生、生命周期、状态机、时序、Workspace、API/数据契约和验收 | V0.2 candidate; exact commit/blob recorded after write |
-| [D-to-ODC traceability matrix](D-TO-ODC-TRACEABILITY-MATRIX.md) | D-01…D-12 映射至设计章节及原始 ODC-01…ODC-12 处置 | Based on exact source blobs above |
-| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | 定义非作者独立性、复审范围、严重度和通过标准 | Prepared; reviewer not yet appointed |
-| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | 独立审查结论与发现闭环 | Pending; must be authored by non-author reviewer |
+| [HCI-01 V0.2 design candidate](../../docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.2.md) | 统一修订领域、Discussion、消息、派生、生命周期、状态机、时序、Workspace、API/数据契约和验收 | V0.2 candidate; commit b194de163562ae139f2c080affe9c9a2b95fa2ec; blob 89d982c169cf58de893a82864d95787ec4dd2252 |
+| [D-to-ODC traceability matrix](D-TO-ODC-TRACEABILITY-MATRIX.md) | D-01…D-12 映射至设计章节及原始 ODC-01…ODC-12 处置 | blob 165af58d00102bac9920388683a2a7dcfd2496d8 |
+| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | 定义非作者独立性、复审范围、严重度和通过标准 | commit a8a76c3e10bf8cbf36722d1b58698e60d0575103; blob eeab95b18de622d3465688d03c7954860283d571; reviewer not yet appointed |
+| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | 独立审查结论与发现闭环 | status placeholder only; commit a52bef2b965eff0d8e7299511a887c351f0a93a2; blob 493d106b550e72fa4932568ea38836b4146f1a5d; final report must be authored by non-author reviewer |
 | This index | Artifact map, provenance, status and acceptance boundary | Updated as commits/review are produced |
 
 ## Exact versions
@@ -31,17 +31,17 @@
 | V0.2 candidate commit | b194de163562ae139f2c080affe9c9a2b95fa2ec |
 | V0.2 candidate blob | 89d982c169cf58de893a82864d95787ec4dd2252 |
 | Review target commit | b194de163562ae139f2c080affe9c9a2b95fa2ec (review pending) |
-| Review report commit/blob | Pending |
+| Review report status artifact commit/blob | a52bef2b965eff0d8e7299511a887c351f0a93a2 / 493d106b550e72fa4932568ea38836b4146f1a5d (pending placeholder, not review) |
 
 ## Acceptance status
 
 - [x] Input commit/blob hashes re-read and matched.
-- [ ] V0.1 immutability re-verified after delivery.
-- [ ] V0.2 exact commit/blob recorded.
+- [x] V0.1 immutability re-verified after delivery; blob unchanged.
+- [x] V0.2 exact commit/blob recorded.
 - [x] D/ODC identifiers separated; ODC-05/10/11/12 remain open in the matrix.
 - [ ] Non-author independent review completed.
 - [ ] No unresolved BLOCKER/MAJOR.
-- [ ] README and governance indexes updated.
+- [x] Root README and docs/设计/README updated.
 - [x] No implementation repository changes performed by this task.
 - [ ] Owner design acceptance recorded.
 
