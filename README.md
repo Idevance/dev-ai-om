@@ -72,6 +72,6 @@
 ## DEV-TASK-170 — Authentication design handoff
 
 - Current candidate: [Authentication & Session Security Design V0.4](result/DEV-TASK-170/REACT-AUTHENTICATION-SESSION-SECURITY-DESIGN-V0.4.md)
-- Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.3.md), [Independent Review Brief](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
+- Supporting documents: [Security Risks & Decisions Register](result/DEV-TASK-170/SECURITY-RISKS-AND-DECISIONS-REGISTER.md), [Implementation Plan](result/DEV-TASK-170/REACT-AUTHENTICATION-IMPLEMENTATION-PLAN.md), [Remediation Mapping](result/DEV-TASK-170/REMEDIATION-MAPPING-V0.4.md), [Independent Review Brief](result/DEV-TASK-170/INDEPENDENT-TARGETED-REVIEW-BRIEF.md), [IAM API Contract Evidence Matrix](result/DEV-TASK-170/IAM-API-CONTRACT-EVIDENCE-MATRIX.md).
 - Status: **REMEDIATION DELIVERED — PENDING INDEPENDENT REVIEW**. B-01…B-08 OPEN; OD-AUTH-01…05 PENDING; Connected Authentication BLOCKED.
 - R2-01: HTTP 204 confirms refresh-token row revocation only; Access Token invalidation remains unconfirmed. Current JTI blacklist is best-effort; other devices' existing Access JWTs may remain valid until expiry. Backend source pin: `Idevance/infra` `2f5057a6304d24be6f190429f03da6c644a07299`.
