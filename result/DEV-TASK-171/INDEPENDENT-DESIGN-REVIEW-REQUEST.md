@@ -7,7 +7,7 @@
 - 源 V0.1 Blob：940db5e00603741988ac1a478728a66342f6c3c6
 - Owner Decision Supplement Blob：cc798c1fd8e61c13995a6e8895ca3171a90da07f
 - 作者：ChatGPT（GPT-6），设计执行负责人
-- 独立审查者：待 Owner 指定非作者审查者
+- 独立审查者：Owner（已确认担任；非作者）
 - 复审状态：REQUEST PREPARED — NOT YET PERFORMED
 
 ## 1. 独立性要求
