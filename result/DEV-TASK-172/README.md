@@ -3,7 +3,7 @@
 - Task: DEV-TASK-172 — HCI-01 OQ 裁决收敛与 V0.3 设计修订
 - GitHub Issue: [#62](https://github.com/Idevance/dev-ai-om/issues/62)
 - Date: 2026-12-27
-- Status: **V0.3 CANDIDATE DELIVERED — PENDING NON-AUTHOR INDEPENDENT REVIEW; Owner acceptance pending**
+- Status: **INDEPENDENT REVIEW PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）— Owner design acceptance pending; implementation NOT authorized**
 - Authorization: Owner "go" on 2026-12-27; implementation is NOT authorized.
 - Task contract: [DEV-TASK-172](../../docs/开发/任务/DEV-TASK-172-HCI-01-OQ裁决收敛与V0.3设计修订.md)
 
@@ -36,8 +36,8 @@
 | [Owner Decision Record](OWNER-DECISION-RECORD.md) | Records OQ-01…OQ-06 decisions and original ODC disposition | **Recorded**; commit `96654dcd5d3e1641b5a0a392e78e9215513e6f0f`; status line refreshed at delivery |
 | [HCI-01 V0.3 candidate](../../docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.3.md) | Revised domain model and interaction coordination design | **DELIVERED**; commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6` |
 | [OQ-to-ODC traceability matrix](OQ-TO-ODC-TRACEABILITY-MATRIX.md) | Maps Owner decisions to V0.3 and original ODC disposition | **DELIVERED**; commit `47423589` |
-| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | Exact-head non-author review contract | **CREATED** — request blob `0148313725377efce1fdbe4c823278da9b7d155b` (commit `895ef52b`); pins candidate commit `236a6153…` / blob `fb33b4fd…`; reviewer appointment pending |
-| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | Findings and final review conclusion | Pending reviewer appointment; to be written by the reviewer only — no prefilled PASS |
+| [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | Exact-head non-author review contract | **PERFORMED — PASS** — request blob `0148313725377efce1fdbe4c823278da9b7d155b` (commit `895ef52b`); status line refreshed by reviewer close-out (commit with report) |
+| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | Findings and final review conclusion | **COMPLETED — PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）**; commit `ed0b2c73`, blob `879c57b937989071b2e1c322f74f91553d9688d6`; non-author review session under Owner dispatch (appointed reviewer: Owner luqizheng); Owner design acceptance separately pending |
 | [Owner design acceptance](OWNER-DESIGN-ACCEPTANCE.md) | Separate Owner acceptance | Pending independent review |
 
 ## Delivery provenance (design-execution session)
