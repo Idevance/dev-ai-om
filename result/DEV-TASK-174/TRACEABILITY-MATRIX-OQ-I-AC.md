@@ -1,10 +1,11 @@
 # DEV-TASK-174 — OQ / I / AC 完整追溯矩阵
 
-- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审同步——PM 元素登记扩充 PM-13/PM-14/PM-10-B、API-1 改为统一时间线读面、新增 §6 修订轮新增断言登记；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）**
+- 日期：2026-12-27（修订轮 1：PM-13/14/10-B、API-1 统一时间线、§6 断言登记；**修订轮 2：B1/B2/B3——新增 PM-15 统一时间线登记表、迁移阶段 A/B/C（0084/0085）、§6 R5/R6 更新、新增 §7 修订轮 2 测试断言登记（BT-MIG / BT-TL / BT-CONC-09）**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）**
+- 基线：本轮实际基线 `origin/main=2bdf78726055d0568fd07983f67e54baabd70cd4`（修订轮 1 交付 `faf20d4388a34e9b60237fcf3d7b7098b852e667` 已包含在当前主线历史中）。本矩阵所有 BT/CT/FT 断言均为**已定义、尚未执行**（需实现任务阶段在真实环境执行）。
 - 语义来源：HCI-01 V0.4 accepted candidate（I-01…I-28、AC-01…AC-32、§14 OQ 归档）+ [ODR](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（OQ-07…OQ-11 + 跨域要求 + MINOR-2 澄清）
 - 设计元素代号：
-  - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列；PM-4 message XOR 归属；PM-5 context_reference（统一序列空间，R5）；PM-6 execution 源绑定；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 migration 重建（R2/R6 修订：root 迁出 + inactive fail-closed）；**PM-13 1:1 恰好一个互指 FK（R1）**；**PM-14 全局锁序与并发交错矩阵（R3）**）
+  - **PM-x** = [BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) 章节元素（PM-1 goal_discussion；PM-2 subject_discussion；PM-3 subject+双指针+legacy 留痕列（B2 修正状态/形状 CHECK + client_request_id）；PM-4 message 恰属一个 Discussion + timeline_entry 锚定（B3）；PM-5 context_reference（统一序列 `sequence`、1:1 绑定登记表，B3）；PM-6 execution 源绑定（归一化源 Discussion）；PM-7 manifest 引用条目；PM-8 output provenance；PM-9 goal_chat 行（WriteEpoch、无 current_subject_id、goal_discussion_id 反向列）；PM-10 直接子级 FK+active 目标触发器；**PM-10-B 废除侧反向触发器（R4）**；PM-11 废除事务（R3 显式锁序）；PM-12 其他写路径事务（含统一时间线取号配方，B3）；**PM-13 1:1 恰好一个互指 FK（R1，B1 修正 FK 列）**；**PM-14 全局锁序与并发交错矩阵（R3）**；**PM-15 discussion_timeline_entry 统一登记表（B3）**）
   - **API-x** = [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 路由族（API-1 Discussion 读面：**统一时间线 timeline（R5）**+引用投影；API-2 消息追加；API-3 显式引用创建；API-4 Subject 创建/派生（client_request_id 幂等，R7-5）；API-5 当前方向/最终结论指针；API-6 废除；API-7 正式命名（服务端确认事实，R7-2）；API-8 Execution 族（既有兼容）；API-9 Output 族；API-10 Goal 族；API-11 错误信封与幂等）
   - **UI-§x** = [UI-INTERACTION-SPEC-V2.0-CANDIDATE.md](UI-INTERACTION-SPEC-V2.0-CANDIDATE.md) 章节（§5 为统一时间线呈现，R5）
   - **RC-§x** = [V04-REVISION-CANDIDATES.md](V04-REVISION-CANDIDATES.md) 节（§B §4/§5/§7 为 R5 统一序列语义）
@@ -32,7 +33,7 @@
 |---|---|---|---|---|
 | I-01 | GoalChat 恰一个 GoalDiscussion | PM-1（UNIQUE(goal_chat_id)） | API-1 | BT 断言唯一性；CT 404 口径 |
 | I-02 | Subject 恰一个独立 SubjectDiscussion | PM-2（UNIQUE(subject_id)） | API-4 | BT 唯一性 |
-| I-03 | Message 恰属一个 Discussion；归属不可变 | PM-4（XOR CHECK；无归属更新端点） | API-2 | BT：CHECK 违例拒绝；无任何归属写路径 |
+| I-03 | Message 恰属一个 Discussion；归属不可变 | PM-4（XOR CHECK + `timeline_entry` 复合延迟 FK 锚定 Discussion/序号；无归属更新端点） | API-2 | BT：CHECK 违例/跨 Discussion 锚错配拒绝（BT-TL-09）；无任何归属写路径 |
 | I-04 | 派生不决定 Discussion 身份/归属/合并 | PM-3（derived_from 仅来源） | API-4 | BT：派生后两 Discussion 消息互不串扰 |
 | I-05 | 不同 SubjectDiscussion 历史独立 | PM-2/PM-4 | API-1 | BT：并行写入两 Discussion 序列独立 |
 | I-06 | 引用不得伪装自有消息 | PM-5（source 身份保留） | API-1（读取返回引用条目带来源）；UI-§5.2 | CT：读响应引用条目字段；FT 来源标识 |
@@ -111,13 +112,59 @@
 
 | 修订项 | 新增断言（落点） | 承接 |
 |---|---|---|
-| R1 恰好一个 | BT-GC-02 聚合互指成立+拆对提交失败；BT-GC-03 并发 8 事务聚合创建全成功且互指完整；BT-SJ-03 同 Subject 重复 SD 被拒；BT-MIG-04 迁移后 NOT NULL/FK 生效 | PM-13 |
-| R2 Root 迁出 | BT-MIG-01 迁移确定性；BT-MIG-05 root 归档完整性（计数+字段抽样+legacy 行=预检数）；迁移后 schema 断言：subject 无双 NULL 行、无 `uq_subject_single_root`、无 fork/current_subject 列（并入 AC-18 的 BT-DB-01） | PM-12 §4 |
+| R1 恰好一个 | BT-GC-02 聚合互指成立+拆对提交失败；BT-GC-03 并发 8 事务聚合创建全成功且互指完整；BT-SJ-03 同 Subject 重复 SD 被拒；BT-MIG-07 迁移后 NOT NULL/DEFERRABLE FK 生效 | PM-13 |
+| R2 Root 迁出 | BT-MIG-01 迁移确定性 + 每条 message 对应 1 条 timeline entry；BT-MIG-08 root 归档完整性（计数+字段抽样+legacy 行=预检数）；迁移后 schema 断言：subject 无双 NULL 行、无 `uq_subject_single_root`、无 fork/current_subject 列（并入 AC-18 的 BT-DB-01） | PM-12 §4 |
 | R3 锁序 | BT-CONC-01…10 交错矩阵全绿（≥50 次重复/例，真实并发连接）；死锁=设计缺陷返工 | PM-14 |
 | R4 指针约束覆盖转换 | BT-ABS-08 翻状态不清指针→数据库异常回滚；BT-ABS-09 同事务先清后翻→通过；BT-PTR-08 并发指针 vs 废除无失效指针（=BT-CONC-01） | PM-10-B/PM-11 |
-| R5 统一时间线 | CT：timeline 双类条目同序列返回、统一游标 keyset、并发追加稳定（BT-CONC-09 序号互斥）；引用 target_sequence 唯一索引生效；FT：统一时间线呈现、引用条目带来源标识与状态徽标（AC-UI-205/206 修订版） | PM-5/API-1/UI §5 |
-| R6 inactive fail-closed | BT-MIG-02 inactive 种子→G-2 中止且全库回滚；BT-MIG-03 非终态 execution 种子→G-1 中止；分诊路径为 Owner 显式操作（无自动测试路径——设计断言：迁移永不伪造 abolished） | PM-12 §4.1/§4.5 |
+| R5 统一时间线（B3 更新） | CT：timeline 双类条目同序列返回、统一游标 keyset + `kind` 绑定、并发追加稳定（BT-CONC-09 序号互斥）；DB 级 `uq_timeline_entry_discussion_sequence` 拒绝跨类型重复；引用字段 `sequence`；BT-TL-01…11 全绿；FT：统一时间线呈现、引用条目带来源标识与状态徽标、分页/过滤/刷新稳定（AC-UI-205/206/221 修订版） | PM-15/PM-4/PM-5/API-1/UI §5 |
+| R6 inactive fail-closed（B2 更新） | 移入 §7 BT-MIG：BT-MIG-02（无 inactive / 全部已分诊）、BT-MIG-03（部分未分诊→G-2 中止全回滚）、BT-MIG-04（分诊中断重试/幂等/改判）、BT-MIG-05（正式迁移中断重试）；分诊路径为 Owner 显式授权操作（测试 fixtures 仅模拟 Owner 调用函数，迁移永不伪造 abolished/abolished_at） | PM-12 §4.1/§4.5、MIGRATION-0084-0085-EXECUTABLE-SQL |
 | R7 命名信任 | CT：命名请求携带 `name_confirmed_by_user` 字段被忽略（不参与判定）；active-human 才可命名；服务端写入 `official_name_confirmed_by/at`；BT-NAME-01 原断言保留（AI 403、无服务端确认不生效） | API-7/PM-12 |
 | R8 文档审计 | 非测试项；落点=冲突矩阵 §5 附录 + 后续文档修订任务清单（5.2） | V04-CONFLICT-MATRIX §5 |
 
-- U-1…U-6 逐项性质分类见 [V04-CONFLICT-MATRIX.md §3](V04-CONFLICT-MATRIX.md)（修订轮 1 更新版）；分类不改变本表断言落点。
+- U-1…U-6 逐项性质分类见 [V04-CONFLICT-MATRIX.md §3](V04-CONFLICT-MATRIX.md)（修订轮 2 更新版）；分类不改变本表断言落点。
+
+## 7. 修订轮 2 测试断言登记（B1/B2/B3；全部为「已定义、尚未执行」——需实现任务阶段在真实 PostgreSQL 落地）
+
+> 本任务未连接任何数据库、未执行迁移；以下仅设计断言。执行责任：Backend 实现 Task（迁移/仓储/并发）与 React 实现 Task（UI 语义）；BT 类由实现 Task 在真实 PostgreSQL 上执行并回填结果。
+
+### 7.1 B1/B2 迁移与分诊（BT-MIG，fixtures 在 0076–0083 旧 schema 上按顺序实际执行 0084→分诊→0085 文件）
+
+| ID / 场景 | 断言（通过条件） | 对应验收要求 |
+|---|---|---|
+| BT-MIG-01 无 inactive（正常路径 + 实际 DDL/DML 顺序） | 0084+0085 单事务全绿；从旧 schema 直接执行文件无「先使用后创建」错误（丰富 fixture：root、root 直接子行、多层派生、多 subject 消息、execution、output、activation/refresh、member_assignment）；同 dump 两次迁移结果逐表一致（确定性）；每条历史 message 恰有 1 条 entry 且 1:1 互指 | B1 可执行顺序；无 inactive 场景 |
+| BT-MIG-02 全部 inactive 已分诊（部分 abolished / 部分 legacy_inactive） | 0085 成功；每行 status 与台账 outcome 一致；`abolished_at = decided_at`（≠ updated_at、≠ 迁移 now()）；`legacy_inactive` 的 `abolished_at IS NULL`；两类 SD 均 `archived` 且 `archived_at=decided_at`；legacy_inactive 行被指针 FK/触发器/写入路径拒绝；新状态 CHECK 仅允许 active/abolished/legacy_inactive | B2 全部已分诊；Owner 两类映射 |
+| BT-MIG-03 部分 inactive 未分诊 | 0085 在 S0 G-2 RAISE `migration_0085_inactive_untriaged`；事务全回滚：旧 schema 完整（main_conversation 在、无 goal_discussion、无 timeline entry、无新 CHECK）；0084 台账保留；pending 视图列出未决行 | B2 部分未分诊 fail-closed |
+| BT-MIG-04 分诊中断后重试 | 分诊中途 Ctrl-C/断连后：已提交调用保留、未提交不产生记录；pending 视图准确列出剩余行；0085 仍被 G-2 阻止；重试同一决定：幂等（无新 revision、返回既有）；改判：追加 revision 且 effective/pending 按最新 revision 生效；Batch 需 Owner 授权且 target_migration 匹配、decided_at ∈ [authorized_at, now()]；直接 UPDATE/DELETE/TRUNCATE 台账/批次行被触发器拒绝 | B2 中断重试；审计留痕；Owner 授权不伪造 |
+| BT-MIG-05 正式迁移中断后重试 | 在 S5 后注入错误：0085 事务整体回滚（DDL 全部撤销、回旧 schema + 0084 台账）；无半迁移对象；修正后重跑 0085 成功 | B1/B2 正式迁移中断重试 |
+| BT-MIG-06 非静止前置 | 非终态 execution / cognition_refresh / member_assignment 种子 → G-1 RAISE `migration_0085_not_quiescent`；版本不符 → G-0 拒绝；全部回滚 | 迁移前置守卫 |
+| BT-MIG-07 迁移后约束生效 | PM-13 双向 NOT NULL + DEFERRABLE FK（拆对提交失败）；PM-10/PM-10-B 触发器；直接子级 FK；新 `uq_timeline_entry_*`；延迟 FK 在提交边界拒绝孤儿 entry/错配子行 | 约束建立时点与生效 |
+| BT-MIG-08 Root 归档与无孤儿 | `subject_legacy_root` 计数=旧 root 计数、字段抽样一致；legacy activation/refresh 计数一致且 live 中已删除；live root=0；`uq_subject_single_root` 不存在；root 直接子行 `derived_from_subject_id IS NULL` 且 `legacy_root_subject_id=旧 root id`；全库派生边无悬空引用（原历史关联无孤儿） | B1 Root 整行迁出、保留历史关联 |
+| BT-MIG-09 历史序列确定性 | 按目标 Discussion 以 `(旧 sequence ASC, 旧 id ASC)` 重编号后每 Discussion 统一序列 1..n 连续、无重复无遗漏、保序；`next_sequence=max(sequence)`；无空 Discussion 时 next_sequence=0；旧 `uq_message_sequence`/conversation/subject 归属列已不存在 | B3 迁移历史确定性排序；无重复无遗漏 |
+| BT-MIG-10 Output owner 不变 | 迁移前后 `output` 计数与 `(id, goal_chat_id, ...)` 行签名 md5 一致；`provenance_goal/subject_discussion_id` XOR 恰一且映射正确；`source_subject_id` 已删除；废除/归档操作不触碰 output | 迁移前后 Output owner 不发生变化；V0.4 I-09 |
+| BT-MIG-11 后核验 SQL 可执行 | 阶段 D 全部核验查询可执行且返回预期零异常：abolished/legacy_inactive 计数=台账分诊计数；无旧 status='inactive' 残留；非 active SD 必 archived；双指针全 NULL；结构残留为零；历史引用读取不变 | 迁移完成后数据一致性核验 |
+
+### 7.2 B3 统一时间线（BT-TL；真实并发连接、≥50 次重复/例；同时落 API 契约 §3.1 与 UI AC-UI-221）
+
+| ID / 场景 | 断言（通过条件） |
+|---|---|
+| BT-TL-01 同一 Discussion 并发新增 Message | N 个并发事务追加 user 消息（无在途 execution 场景用 system/team 或分 Discussion 批量直写仓库层）：每个提交均成功、序号互不重复、最终 `SELECT sequence ... ORDER BY sequence` 为 1..n 连续无空洞、`next_sequence=max`；`message` ↔ `timeline_entry` 1:1 无失配 |
+| BT-TL-02 同一 Discussion 并发新增 Reference | M 个并发事务创建引用：序号互不重复、与消息共享同一序列、无空洞；每条 reference 恰 1 条 `entry_kind='context_reference'` entry 并 1:1 互指；无重复对（`uq_context_reference_unique_pair` 幂等） |
+| BT-TL-03 Message 与 Reference 并发新增 | 同一 Discussion 内 N 写 Message 与 M 写 Reference 同时并发：全部成功；合并序列 1..(N+M) 无重复无遗漏（数据库唯一约束 `uq_timeline_entry_discussion_sequence` 无冲突错误）；两类数量=各自子表计数 |
+| BT-TL-04 并发请求发生事务回滚 | 并发事务在取号后、提交前注入失败回滚：其取得的序号被释放并可由后续事务重新使用；已提交序列最终 1..n 连续无空洞；不存在孤儿 entry（延迟 FK + 回滚）；`next_sequence=max` |
+| BT-TL-05 分页期间持续新增条目 | 读页 1（limit=k）恰在游标处；并发追加 ≥N 条后继续用原 `next_cursor` 分页：已返回前缀完全不变不重复，新条目仅以更大序号出现在后续页；遍历全部页得到最终完整序列无漏项；相同游标重复请求（无新增）返回相同页，有新增时前缀相同仅后续追加 |
+| BT-TL-06 按 kind 过滤后继续分页 | 交替消息/引用序列中用 `kind=message` / `context_reference` 分页：每页仅含目标 kind、序保持递增、`next_cursor` 携带真实 sequence 与 `k`；继续分页续上后续匹配项无跳号漏项；携带 `cursor.k` 与请求 `kind` 不一致 → 400 `invalid_cursor`；切换过滤从头加载结果正确 |
+| BT-TL-07 相同游标重复请求 | 同一有效 cursor 重复调用返回字节等价页（无并发变化时）；malformed/坏版本/跨 Discussion/非正整数 sequence/非法 kind cursor → 400 `invalid_cursor`；`limit` 越界 → 400 `invalid_limit` |
+| BT-TL-08 迁移历史记录无重复无遗漏 | 迁移后每 Discussion 的 entry 数=旧消息数，sequence 1..n 连续，无重复无遗漏；`next_sequence=max`；重复执行迁移（失败重试）不产生重复 entry 或重复序号（迁移前回滚保证） |
+| BT-TL-09 exactly-one 数据库拒绝 | 直接 SQL 尝试：①仅插 entry(message kind) 不插 message → 提交被延迟 FK 拒绝；②仅插 message 不插 entry → NOT NULL/FK 拒绝；③entry 同时带 message_id 与 context_reference_id 或都不带 → CHECK 拒绝；④两个 message 指向同一 entry（或 message 指向别的 message 的 entry）→ UNIQUE/复合 FK 拒绝；⑤entry.sequence 与 message.sequence 不一致或 Discussion 不一致 → `fk_message_timeline_entry_anchor` 拒绝；⑥kind 与子表不匹配 → 复合 FK 拒绝；⑦直接插入 entry 且 sequence > discussion.next_sequence → 守卫触发器拒绝 |
+| BT-TL-10 删除/归档行为 | 归档/废除（status 翻转）不删除任何 entry/message/reference，读取完整（NIT-4）；Alpha 无 DELETE 路径回归；若事务内单删 child 或 entry 未清对侧 → 提交被延迟/立即 FK 拒绝 |
+| BT-TL-11 并发与全局锁序组合 | BT-CONC-09：Message 追加 vs Reference 创建并发（含同源消息/同目标/不同目标）无死锁、序号唯一连续；BT-CONC-10 全矩阵回归，断言无 entry 与子行失配、无跨类型重号；Worker finalize 取号与用户追加/引用并发同序 |
+
+### 7.3 路径 B3 API/UI/IVP 一致性断言
+
+| ID | 断言 |
+|---|---|
+| CT-TL-01 | `GET .../timeline` 响应 `entries` 按 `sequence` 严格升序、`next_cursor` 为 base64url 不透明串；`kind`/`cursor` 交互与 §3.1 编码解码一致；ReferenceView 字段为 `sequence`（无 `target_sequence`）；来源消息实时读取（不复制列）。 |
+| FT-TL-01（AC-UI-221） | 加载更多原样使用 `next_cursor`；同游标重复请求幂等合并（按 `entry_kind+sequence`）；kind 过滤切换从头加载、不跨过滤复用游标；`invalid_cursor` 回退首屏；并发新增仅在后续页/刷新后出现；不本地排序/自造序号（React 实现 Task 阶段执行）。 |
+| FT-LI-01（AC-UI-222） | `legacy_inactive` Subject/Discussion 只读浏览、无写入/指针/废除入口、不显示 abolished 语义；历史引用实时渲染带「历史保留（legacy_inactive）」标识（React 实现 Task 阶段执行）。 |
+
+**执行分级**：上述 BT-MIG / BT-TL / CT-TL / FT 全部为**已定义但尚未执行**；BT 类归实现任务阶段（真实 PostgreSQL + 并发连接）；FT 类归 React 实现任务阶段。本轮仅完成静态设计与 SQL 顺序审查（见 [REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)），不得表述为测试已通过。

@@ -1,7 +1,7 @@
 # DEV-TASK-174 — V0.4 与既有权威文档冲突矩阵
 
-- 日期：2026-12-27（修订轮 1：同日按项目控制会话评审更新——§3 未决矩阵逐项分类化、新增 §5 七类旧概念定向全文审计附录（R8）、§4 完备性声明更新；修订记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 1）；待项目控制会话复审与 Owner 设计验收**
+- 日期：2026-12-27（修订轮 1：R8 全文审计附录；**修订轮 2：B1/B2/B3 修复——U-5 分诊方案与迁移编号更新、统一时间线物理承载更新**；记录见 [REVISION-ROUND-1-REPORT.md](REVISION-ROUND-1-REPORT.md)、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 2）；待项目控制会话复审与 Owner 设计验收**
 - 产品语义权威：HCI-01 V0.4 accepted candidate（blob `c7a42492b93a0b3c5539c52626ba736a57320341` @ commit `a9b115f94452170d81f761425f79fe93c5af2228`；现 live blob `331f752224e0f5ac849b6ea21ef606473287f8d4` @ `35cc5316517ffb7e487131a94d96d94a15c88118` 仅为验收后状态/清单更新）+ [Owner Decision Record](../../result/DEV-TASK-173/OWNER-DECISION-RECORD.md)（blob `cce8a78c94b18f0c20174a2ff8044e0a46aa8b20` @ `e3f1b8f4727a02f97f5ffd33482a841a7beef812`）
 - 处置动词定义：
   - **Keep**：与 V0.4 一致或正交，无需修订；
@@ -67,7 +67,7 @@
 | V0.4/OQ 裁决 | 冲突处置编号 | 落点 |
 |---|---|---|
 | OQ-01 一等 Discussion / 三组 1:1 / Message 恰属一个 Discussion | C-01/C-02/C-05/C-07/C-08 | 物理模型 §表设计；可见性契约 V0.2 |
-| OQ-02 不自动继承 + 显式引用保留所有权 | C-02/C-06/C-09/C-10/C-11 | 可见性契约 V0.2 §引用；API 引用端点；UI 引用呈现 |
+| OQ-02 不自动继承 + 显式引用保留所有权 | C-02/C-06/C-09/C-10/C-11 | 可见性契约 V0.2 §引用；API 引用端点（字段 `sequence`）；UI 引用呈现；物理模型 PM-5/PM-15 |
 | OQ-03 命名用户控制 | C-05/C-09 | UI V2.0 §命名确认；API 确认事实参数 |
 | OQ-04 React 唯一方向 | C-05/C-13 | UI V2.0；后续 React 实现 Task |
 | OQ-05 GoalDiscussion 无 member_team | C-01/C-02（K-03 边界澄清） | 物理模型（goal_discussion 无 member 列）；API 读面 |
@@ -88,8 +88,8 @@
 | U-2 | 同一 Discussion 串行（至多一个未完成 Execution）是否沿用 V1 简化 | 技术默认（沿用既有已实现行为）；并发放宽属产品行为 | V0.1 §7.4 刻意简化；V0.4 未重定义；DEV-TASK-168 已按聚合级串行实现 | DB：per-Discussion 部分唯一索引（PM-6）；API：409 `discussion_execution_conflict`；UI：在途禁用发送（AC-UI-218） | **沿用串行、重锚定到 Discussion**；放宽需 Owner 决策后改索引/守卫 | 验收确认默认；放宽才需决策 |
 | U-3 | 用户专属操作 REST 身份口径 | 技术默认（复用先例，无新语义） | DEV-TASK-168 取消端点先例 = OwnerScope + active human（is_active_human DB 实核） | API：授权列逐端点列明；写类全 active-human-only；DB：无新身份机制；UI：AI 无提交通道 | **沿用先例** | 验收确认；无需单独决策 |
 | U-4 | abolished Subject 归档历史读取入口形态 | 技术默认 | V0.4 NIT-4 只定义只读性 | API：同一 timeline/元数据读端点按 archived 放行只读；DB：archived 无写路径；UI：灰显历史条目 + 只读时间线 | **同一端点放行只读**（无独立 archive 端点） | 无需；验收确认 |
-| U-5 | alpha/本地库旧 goal-chat 数据处置 | 数据处置 Owner 知情点（R6 修订后规则收紧） | 修订轮 1 证据：旧 inactive 无代码写入点（物理模型 §4.1）；root 行整行迁出（§4.2）；迁移 fail-closed 守卫（§4.4 G-1/G-2） | DB：映射矩阵 §4.3 + 分诊 §4.5.3；备份/回滚 §4.6；API/UI：无影响 | **映射保留方案**（备选 B=清空重建仍可选）；inactive 若存在→迁移中止→Owner 分诊 | **是**：数据方案二选一 + （若触发）分诊改判授权 |
-| U-6 | 显式引用的移除/撤销语义 | **产品决策（未决）**；Alpha 技术默认=不提供 | V0.4 仅定义显式发起+保留来源身份；未定义移除；AC-UI-206 原「移除」措辞已废止（R5） | DB：无 removed_at 列（PM-5，增量可补）；API：无移除端点；UI：无移除入口、无可移除暗示 | **Alpha 不提供移除**；引用持久存在；Owner 日后若定义移除，可无破坏增量补充（列+端点+过滤规则） | **是**（移除语义属新增产品行为；Alpha 默认仅需知情确认） |
+| U-5 | alpha/本地库旧 goal-chat 数据处置（含旧 `inactive` 行分诊） | 数据处置 Owner 知情点 + **逐行 Owner 授权**（B2） | 旧 `chk_subject_status CHECK (status IN ('active','inactive'))`：回滚后旧 schema 不允许写 `legacy_inactive`/`abolished`；旧 inactive 无代码写入点（物理模型 §4.1） | **两阶段迁移**：阶段 A `0084_goal_chat_inactive_triage_prep.sql`（只追加分诊台账表/视图/受控函数，不改旧表/旧 CHECK，旧应用读写不变）；阶段 B Owner 逐行调用 `record_subject_legacy_triage`（outcome ∈ `abolished`\|`legacy_inactive`、decided_by、decided_at、rationale、批次）；阶段 C `0085_goal_chat_v04_discussion_model.sql`（G-2 只拒未分诊/快照过期行；已分诊按决定映射；`abolished_at = decided_at` 不伪造；`legacy_inactive` 独立保留态、SD archived 只读） | **映射保留方案**（备选 B=清空重建仍可选）；**Owner 必须逐行分诊并授权批次**，台账保留决策依据；未决记录 fail-closed 阻止 0085 | **是**：数据方案二选一 + 分诊逐行决定（系统不推断授权） |
+| U-6 | 显式引用的移除/撤销语义 | **产品决策（未决）**；Alpha 技术默认=不提供 | V0.4 仅定义显式发起+保留来源身份；未定义移除；AC-UI-206 原「移除」措辞已废止（R5）；引用序号由统一登记表 `discussion_timeline_entry` 承载（PM-15） | DB：`context_reference` 无 removed_at 列（PM-5，增量可补）；API：无移除端点；UI：无移除入口、无可移除暗示 | **Alpha 不提供移除**；引用持久存在；Owner 日后若定义移除，可无破坏增量补充（列+端点+过滤规则） | **是**（移除语义属新增产品行为；Alpha 默认仅需知情确认） |
 
 ## 4. 矩阵完备性声明（修订轮 1 更新）
 
@@ -135,3 +135,10 @@
 
 - **Historical（命中属历史叙述，不修订）**：Discussion 设计候选 V0.1/V0.2/V0.3（retirement 语言本身）、全部评审报告（跨文档一致性×2、技术设计基线总审查、文档基线最终审查）、Figma Review/Frame-Node-IDs、React 前端交互设计候选 V0.1（自带 SUPERSEDED FOR LAYOUT）、DEV-TASK-093/108/109/110/111/115/116/117/168/171/172 记录、DEV-REVIEW-079/080 系列、DEV-TASK-123 源契约核验。
 - **Compatible（同名异义噪声，无动作）**：全部「fork/分叉」命中中非 Goal-chat 语义（git 分叉、进程 fork、CI fork、vendor fork）；全部「inactive」命中中 principal/账号、任务状态、context-item lifecycle（0019 域）、subject_domain_object_activation.state（领域对象绑定，与 subject.status 无关）；Domain-Context/Domain-Object/Explorer 系列（其「当前 Subject」= 工作认知/激活上下文，随 C-05 候选容器平移）；`docs/架构/上下文能力映射` V0.1；`protocol/IVP-AI-PM-HTTP-001.md` L126 的 MainConversation 命中为既有实现 inventory 的**事实描述**（其 §9 增量提案已按 K-09 处置）。
+
+## 6. 修订轮 2 附记（B1/B2/B3；不重新打开 R1–R8 / U-1…U-6 分类）
+
+- **B1（迁移顺序）**：正式迁移按「先建列/改名 → 后建 FK/约束/索引/函数/触发器、先回填后约束、先拆旧引用再删 root」重排为 S0–S12 单事务，完整 SQL 见 [MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md)；迁移编号为 0084（阶段 A 准备）+ 0085（阶段 C 正式，即任务书所称正式 Migration 0084）。修订轮 1 物理模型 §4.4 的 S4/S9 错序已废止。
+- **B2（inactive 分诊）**：见 §3 U-5 行更新。不再要求在执行迁移回滚后改写旧 schema 不允许的新状态值；分诊在旧 schema 之上通过阶段 A 追加台账完成，阶段 C `G-2` 只拒绝未分诊（或快照不一致）的 inactive 行；`abolished_at` 只取 Owner `decided_at`；`legacy_inactive` 为独立只读保留态，不伪装 abolished。本附记不构成 Owner 已授权任何分诊决定。
+- **B3（统一时间线）**：新增 `discussion_timeline_entry` 统一登记表（物理模型 PM-15），`(tenant_id, discussion_kind, discussion_id, sequence)` 单条唯一约束跨 `message`/`context_reference` 生效，解决独立唯一索引不能互斥的根因；两类条目以延迟复合 FK + UNIQUE + CHECK 形成 1:1 恰好一个；`context_reference.target_sequence` 统一改名为 `sequence`；HTTP 契约 §3.1 补齐 `cursor` 编码/解码/`kind` 绑定/`invalid_cursor`，UI V2.0 §5/§13/AC-UI-221/222 同步。
+- 冻结项核对：R1（1:1 恰一关系）、R3（GoalChat 首锁与全局锁序）、R4（指针/废除完整性）、R7（命名确认/终态矩阵/幂等）未改变语义；R8 的全量审计结论未受影响。U-5 与 U-6 仍为 Owner 决策，未擅自决定。
