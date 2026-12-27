@@ -1,3 +1,7 @@
+> **Owner direction supersession notice — 2026-12-27:** This decomposition was authored before DEV-决策-031/032. Its historical references to a React Frontend implementation, `Idevance/frontend`, DEV-TASK-167/PR #7 as a frontend prerequisite, and React-shell technical assumptions are superseded for HCI-01. The sole planned frontend direction is Vue 3 `Idevance/ai-pm-frontend`. DEV-TASK-177 is now formally registered for the Vue 3 implementation as **Proposed / Not Authorized** ([Task](../../docs/开发/任务/DEV-TASK-177-HCI-01-V0.4-Goal-chat-Vue3前端实现.md), [Issue #71](https://github.com/Idevance/dev-ai-om/issues/71)). DEV-TASK-176 Backend remains a historical proposal only and is not registered or activated by this notice. This notice does not accept the HCI-01 design, the UI V2.1 candidate, or the HTTP API candidate, and does not authorize implementation. Historical text below is retained as provenance, not current direction.
+
+---
+
 # DEV-TASK-174 — 后续实现 Task 拆分提案（Backend / React Frontend）
 
 - 日期：2026-12-27（修订轮 1：编号冲突修正、R1–R8 验收增项；修订轮 2：B1/B2/B3——两阶段迁移 0084+0085、Owner 分诊 runbook、统一时间线登记表、BT-MIG/BT-TL 套件；修订轮 3：B2 能力角色与可信 ODR 验证服务、完整快照摘要、B3 严格追加写入函数/不可变性/新游标契约与 BT-AUTH/BT-SNAP/BT-TL-12…21 测试套件；**修订轮 4：B2-1 并发串行化、B2-2 Subject 归属二次验证、B3-1 专用函数执行角色 aipm_timeline_fn 与 BT-TXN/BT-TOCTOU/BT-CAP 测试套件**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
