@@ -195,3 +195,321 @@ Owner 于 2026-12-27 确认的「Goal-level Discussion 与每个 Subject Discuss
 - C-24 成员协作（168，DEV-决策-030）：协作模式逐 Goal-chat 显式开启；一条 Execution 至多一条 team_reply；成员结果永不进 MainConversation；Assignment fencing 继承父 Execution；全部写语句以父 execution fencing 谓词为前置。【Owner 已确认·已实现】
 
 > 以上 24 条为不可让步约束。本文其余全部内容（§5–§16）是在其约束下的协调设计，其中【本次新设计】与【待 Owner 决定】条目不因本文撰写而生效。
+
+## 5. 领域模型：Goal / Root Subject / Subject / Discussion
+
+### 5.1 目标领域关系图（【本次新设计】）
+
+```text
+                    ┌──────────────────────────────────────────────────────┐
+                    │ GoalChat（聚合根，不变）                              │
+                    │ OwnerScope(Product|Project) · lifecycle              │
+                    │ Active/Completed/Cancelled · revision                │
+                    └──────┬───────────────┬───────────────┬───────────────┘
+                           │1              │1              │0..*
+            ┌──────────────▼────┐   ┌──────▼──────────┐   ┌─▼──────────────┐
+            │ GoalDiscussion    │   │ CurrentScope    │   │ Goal           │
+            │ （新实体，goal 级）│   │ （goal|subject, │   │ 五字段          │
+            │ 独立持久身份       │   │  替代 Current-  │   │ pending/       │
+            │ ── Message* ──────│   │   SubjectId）   │   │ confirmed      │
+            └───────────────────┘   └──────┬──────────┘   └────────────────┘
+                                           │0..1 指向当前 Subject
+    ┌──────────────────────────────────────┼──────────────────────────────┐
+    │ 0..* Subject（演化）                  │                              │
+    │ Name / Purpose / Context             │  name_controlled_by_user     │
+    │ status: active|abolished             │  （Name 用户所有权保护）      │
+    │ parent_subject_id? fork_anchor?      │                              │
+    │   （派生关系，见 §6.4，待 Owner）     │                              │
+    └──────┬───────────────────────────────┴──────────┬───────────────────┘
+           │1:1                                        │0..*（Goal 未确认期）
+    ┌──────▼───────────────┐                   ┌───────▼───────────────┐
+    │ SubjectDiscussion    │                   │ SubjectProposal       │
+    │ （新实体，subject 级）│                   │ pending/accepted/     │
+    │ 独立持久身份          │                   │ rejected（拒绝记录保留）│
+    │ ── Message* ─────────│                   └───────────────────────┘
+    │ 继承边界引用（可选）   │
+    └──────┬───────────────┘
+           │ 每个 Message 恰属一个 Discussion（discussion_id NOT NULL）
+           │ Execution → source_discussion_id + source_message（不变式保持）
+           │ Output → owner=GoalChat，source_subject/source_discussion = provenance
+           └── ContextManifest*（不可变调用审计，不变）
+```
+
+要点：**Discussion 成为持久领域实体**；消息物理归属从「单一 MainConversation + subject_id 判别」改为「每个 Discussion 独立持有自己的消息」；Subject 与 Discussion 一对一；Goal 级讨论不再寄宿于任何 Subject。聚合根、Goal、Execution fencing、Output 归属、Context Manifest、CUT 交接等既有不变式全部保留。
+
+### 5.2 实体职责说明（【本次新设计】，语义沿用【AI 批准设计基线】处标注）
+
+| 实体 | 职责 | 主要字段/约束变化 | 状态依据 |
+|---|---|---|---|
+| GoalChat | 讨论空间聚合根；OwnerScope 与生命周期权威 | 不变；`current_subject_id` 语义泛化为 CurrentScope（goal 或 subject）【本次新设计】 | 聚合/生命周期沿用基线 §2.1【AI 批准设计基线】 |
+| **GoalDiscussion**（新） | Goal 级讨论的唯一持久容器：Goal 的形成、澄清、修改提议、Subject 创建相关讨论、废除影响分析讨论均在此进行；Goal 未确认时它就是「正在明确目标」的 Discussion | `id, goal_chat_id (UNIQUE), status(active|archived), created_at`；每 GoalChat 恰一个【本次新设计】 | 对应收敛补充 §3.1【Owner 已确认】 |
+| **SubjectDiscussion**（新） | 单个 Subject 的独立讨论容器；创建时可选携带继承边界引用（§6.4） | `id, goal_chat_id, subject_id (UNIQUE), inherited_from (nullable), status(active|archived), created_at`【本次新设计】 | 对应收敛补充 §5【Owner 已确认】 |
+| Subject | 讨论主题/探索上下文边界（语义不变：不是任务、不是方案确认）；新增 Name 所有权与废除 | `title→name`、`description→purpose`、新增 `context`、`name_controlled_by_user bool`、`status active|abolished`（`inactive` 冻结不再使用，ODC-08）【本次新设计】；字段演化对应收敛补充 §3.3 最小信息【Owner 已确认】 | 语义沿用基线 §2.3；字段演化【本次新设计】 |
+| SubjectProposal（新） | Goal 确认前的待确认提议记录：提议内容、提议来源（消息/讨论）、接受/拒绝记录与时间；拒绝记录保留，不自动重提 | `id, goal_chat_id, name/purpose/context 草稿, status pending|accepted|rejected, source_message_ref, decided_at`【本次新设计】 | 收敛补充 §3.2/§4.1 要求保留提议来源与接受/拒绝记录【Owner 已确认】；持久化形态【本次新设计】 |
+| Goal | Goal-chat 内部目标（非正式 Product/Project Goal）；五字段、pending/confirmed、用户确认门禁 | 不变 | 基线 §2.2【AI 批准设计基线】+ GCH-11~14【Owner 已确认（登记册）】 |
+| Message | 讨论消息；**归属恰好一个 Discussion**；Discussion 内 sequence 严格递增 | `conversation_id` → `discussion_id`；`subject_id` 改为可空（仅 SubjectDiscussion 消息填写）；GoalDiscussion 消息 subject_id 为 NULL【本次新设计】 | 单份存储/追加式/序号因果沿用基线 §2.4【AI 批准设计基线】 |
+| Execution | 一条用户消息触发的一轮团队处理 | 新增 `source_discussion_id`；subject 级执行保持 `source_subject_id`；goal 级执行 `source_subject_id` 为 NULL【本次新设计】 | 绑定/唯一回复/重试/终态栅栏沿用执行模型 §2/§6/§7【AI 批准设计基线】+ 168【Owner 已确认·已实现】 |
+| Output | 讨论成果；owner=GoalChat；source Subject/Discussion 为 provenance | 新增 `source_discussion_id`；subject 级 Output 保持 source_subject_id；goal 级 Output 的 source_subject_id 为 NULL【本次新设计】 | 归属/生命周期沿用 Output 补遗【AI 批准设计基线】 |
+| ContextManifest | 每次实际模型调用的不可变输入清单 | 不变；清单内的消息引用改为 (discussion_id, message_id, sequence) | 技术契约 §6【AI 批准设计基线】 |
+| MainConversation | —— | **目标模型中不再作为领域实体存在**（§6.2 兼容映射） | 旧实体【已实现】，退役方式【待 Owner 决定】 |
+| Root Subject | —— | **目标模型不再自动创建**；历史行处置见 §5.4/ODC-02 | 旧概念【已实现】→ 兼容处置【待 Owner 决定】 |
+
+### 5.3 审计域 A：七个必答问题
+
+**A1. 现有 Root Subject 是否仍然必要？**
+不再必要。旧模型中 Root Subject 的唯一结构性职责是：承载 Goal 未形成前的讨论（「Goal 主讨论」），并充当 MainConversation 中第一个 subject_id 归属（【已实现】B-1/B-3；UI 规范 V1.0 §4.2「返回 Root Subject 对应的 Goal 主讨论上下文」）。新模型中该职责由 GoalDiscussion 承担（C-01/C-10），Root Subject 失去存在理由。
+
+**A2. Root Subject 是领域实体、兼容实体，还是历史实现概念？**
+三者都是，分阶段看：当前【已实现】是领域实体（唯一性索引、创建事务、current_subject_id 初始指向）；在新模型中降级为**兼容实体**（仅为已存量 Goal-chat 保留的迁移标记，A7/ODC-02）；对新建 Goal-chat 而言是**历史实现概念**（不再创建）。
+
+**A3. Goal-level Discussion 是否需要独立于 Root Subject 的身份？**
+需要。收敛补充 C-10/C-12 要求独立对话上下文且服务端保证边界；若 Goal 级讨论继续借用 Root Subject 身份，则「Subjects 列表」「Subject 生命周期」「废除」语义都会被污染（废除一个伪 Subject = 废除 Goal 级讨论，违反 C-15 的历史保留意图）。因此 GoalDiscussion 必须有自己的持久身份（【本次新设计】§5.1）。
+
+**A4. Goal 和 Root Subject 是否存在一对一关系？**
+旧模型：事实上是一对一——Root Subject 兼任 Goal 级讨论宿主（【已实现】B-1；UI 规范 V1.0 §4）。新模型：**不存在**该关系；Goal 级讨论挂在 GoalChat 上（GoalDiscussion 1:1 GoalChat），与任何 Subject 无关；Goal 实体（0..*）与 Discussion 没有归属 FK——多个 Goal 行共用同一个 Goal 级 Discussion（沿用 GCH-08「多 Goal 独立维度」）。
+
+**A5. 新建 Goal-chat 后，是否需要立即创建 Root Subject？**
+新模型：**不需要，且不应创建**。C-01/C-05 表明初始状态只有 GoalDiscussion 和（后来的）提议记录；首个 Subject 只能经提议接受（Goal 确认前）或 LLM 直接创建（Goal 确认后）进入存在。这与【已实现】B-1 的「创建即自动建 Root」相反，属于必须的规范修订点（§13 差异矩阵 R-3 行；旧 UI 规范 §5.2、基线 §2.3「初始 Root Subject 由系统自动建立」、AC-01 均需修订）。
+
+**A6. Goal 确认后创建的第一个普通 Subject 与 Root Subject 有何区别？**
+旧模型：第一个可见 Subject 就是 Root Subject（UI 规范 §5.2），用户确认的只是它的可见标题/描述——不存在「第一个普通 Subject」概念。新模型：第一个 Subject 是**真实工作主题**，经 C-03 两条路径之一创建；它与 Root Subject 无继承关系（不存在 Root），其 SubjectDiscussion 是全新容器（是否携带 Goal 级历史继承见 §6.4/ODC-05）。
+
+**A6-附. 提议路径与直接创建路径的门禁差异**（收敛补充 §10「更新用户可见状态、审计与创建记录语义；不改变正式决策门禁」）：确认前创建必须走 SubjectProposal 的用户接受动作（显式门禁）；确认后 LLM 创建不再有逐个接受门禁，但创建动作必须落审计记录（操作者=LLM、依据=已确认 Goal 授权、来源消息引用）——审计能力即 OD-04=B 的前置项（C-23）。
+
+**A7. 旧 Root Subject 数据如何兼容？**
+分三层（迁移方案细节在 §11.3，决策在 ODC-02）：
+
+1. **消息**：旧 `message.subject_id = RootSubjectId` 的全部消息（无论 sequence 前后）在语义上都是「Goal 级讨论」的消息——旧 UI 中 Root Subject 上下文就是 Goal 主讨论（UI 规范 V1.0 §4.2）。迁移映射：`subject_id = RootSubjectId 的消息 → GoalDiscussion`；`subject_id = 其他 Subject 的消息 → 该 Subject 的 SubjectDiscussion`。一一对应，零正文复制、零丢失。
+2. **Root Subject 行**：保留不删（禁止事项：「不得因新交互模型而直接删除旧历史或 Root Subject」）。推荐处置 = 标记 `origin='legacy_root'` + 从 Subjects 有效列表排除 + 其历史消息已迁至 GoalDiscussion；对外语义为「该 Goal-chat 的历史 Goal 级讨论锚点（已退役）」。备选处置见 ODC-02 备选 B（复用为锚点实体）。
+3. **派生链**：非 Root Subject 的 `fork_message_id` 指向的消息若位于 Root/祖先归属的消息集内，迁移后按 §6.4 的继承边界引用改写（边界 = (父 Discussion, sequence)），语义等价。
+
+### 5.4 领域不变量（目标模型；标注沿用者）
+
+1. 每个 GoalChat 恰有一个 GoalDiscussion；每个 Subject 至多一个 SubjectDiscussion（1:1）。【本次新设计】
+2. 每条 Message 恰归属于一个 Discussion；一经追加，其 MessageId、DiscussionId、（Discussion 内）Sequence、归属不得因切换 CurrentScope 而改变（沿用领域模型 §5.2 不可变归属原则，容器更换）。【本次新设计 + 沿用】
+3. Discussion 内 Sequence 严格递增、唯一、不可重用；时间戳不承担因果排序（沿用基线 §2.4，作用域从 MainConversation 改为 Discussion）。【沿用】
+4. GoalDiscussion 与 SubjectDiscussion 相互独立：任一方向的读取、上下文组装、执行恢复都不得未加边界地跨容器（服务端保证，§6.5）。【本次新设计】
+5. SubjectDiscussion 对祖先 Discussion 的可见性只能经继承边界引用获得，边界不可变（§6.4；沿用可见性契约 §4 的边界思想）。【本次新设计 + 沿用，待 ODC-04/05】
+6. Execution 绑定其源 Discussion；最终团队回复追加到源 Discussion，与用户当前所在 Discussion 无关（沿用执行模型 §6.1「回复归属 SourceSubjectId 而非当前 Subject」）。【沿用】
+7. GoalChat 终态（Completed/Cancelled）后任何 Discussion 不得再追加讨论消息；终态写入栅栏不变（沿用执行模型 §7.5 + 技术契约 §5.2 fencing）。【沿用】
+8. Output owner 恒为 GoalChat；Subject/Discussion 只是 provenance；废除 Subject 不改变 Output 存续（沿用 Output 补遗 §1-§3）。【沿用】
+9. Subject 废除后其 SubjectDiscussion 转 archived（只读），消息、执行记录、Output、审计全部保留。【本次新设计（实现 C-15）】
+10. LLM 不得自行废除 Subject、不得自动改名用户控制的 Name、不得自动恢复已废除 Subject（实现 C-07/C-16；恢复是否提供见 ODC-09）。【本次新设计（实现 Owner 约束）】
+
+## 6. Discussion 身份、消息归属和历史继承契约
+
+### 6.1 审计域 B 必答清单（逐项）
+
+**B1. 每个 Discussion 是否有独立持久化身份？**
+是——`goal_chat.discussion` 表（GoalDiscussion + SubjectDiscussion 两 kind），独立 `id`、独立状态、独立创建时间。【本次新设计；实现 C-10/C-12】
+
+**B2. 每个用户消息和 AI 消息归属于哪个 Discussion？**
+写入时绑定：提交请求解析为当前 Discussion（goal 或 subject scope），消息以 `discussion_id` 持久化；team_reply 追加到其 Execution 的源 Discussion（非用户当前视图）。归属一经写入不可变（§5.4 不变量 2）。【本次新设计 + 沿用】
+
+**B3. 新 Subject 创建时是否继承 Goal Discussion 的历史？**
+物理上永不复制/归属转移。语义上有两个候选（ODC-05）：
+- 方案 A（推荐）：**创建时继承边界引用**——SubjectDiscussion 记录 `inherited_from = (goal_discussion_id, boundary_sequence_at_creation)`；LLM 上下文组装可读「Goal 级讨论截至创建点的历史」；UI 在 Subject Discussion 顶部以明确标识展示「继承自 Goal Discussion（截至创建时）」；边界后 Goal 级新消息对 Subject 不可见。理由：保持 LLM 跨级连贯性（旧模型第一个 Subject 即 Root、天然全量可见；完全不继承会使 Subject 首轮对话丢失目标语境），且不复制正文。
+- 方案 B：完全不继承；LLM 仅依 Goal/Subject 结构化字段 + 显式引用。更彻底独立，但 Subject 首轮上下文断裂风险高。
+无论哪种方案，Subject Discussion 主时间线都是该 Subject 自己的消息；继承内容（方案 A）以折叠的「继承上下文」区块呈现，不与本 Discussion 消息混淆。
+
+**B4. 是否允许 Subject 从另一个 Subject 派生？**
+旧模型允许（ParentSubject/ChildSubject 方案探索语义，基线 §2.3（2026-12-22 修订）+ UI 规范 §16，均未被收敛补充废止）。本文建议**保留派生**（ODC-04），机制适配：派生创建新 Subject + 新 SubjectDiscussion + 继承边界引用指向父 SubjectDiscussion 的某条消息（`fork_anchor = (parent_discussion_id, parent_message_sequence)`）；方案探索隔离语义（子互不可见、不回写父）由继承边界天然保证。
+
+**B5. 派生后是否保留 ForkMessageId 语义？**
+保留但重新解释：从「共享消息流内的可见性切点」变为「父 Discussion 内的不可变继承边界引用」。旧数据迁移时原 `fork_message_id`（指向 MainConversation 全局 sequence 空间的消息）改写为 `(父 Discussion, 该消息在父 Discussion 内的 sequence)`；对 Root→X 的旧派生，父容器为 GoalDiscussion（§5.3 A7）。【本次新设计；待 ODC-04 确认派生保留】
+
+**B6. 如何避免两个 Discussion 之间的消息相互泄漏？**
+四层服务端保证（§6.5）：物理归属（discussion_id NOT NULL + FK）；读取面一律按 Discussion 键（所有列表/分页/详情端点以 discussion 为 scope，服务端校验该 discussion 属于当前 GoalChat 且调用者有权）；LLM/Worker 上下文组装共用同一 resolver，只装载 Visible(D)；跨容器内容仅能经继承边界引用或 Output 发现/显式引用/采纳通道进入（沿用基线 §2.5/§2.14）。前端不做任何过滤兜底（可见性契约 §5「禁止仅在前端隐藏」沿用）。
+
+**B7. 历史消息是否复制？如果不复制，如何引用和追溯？**
+永不复制正文。引用 = `(goal_chat_id, discussion_id, message_id, sequence)` 四元引用；Output provenance（`output_source` 表）扩展记录 source_discussion_id；Context Manifest 记录实际装载的消息引用清单；继承边界引用也是引用而非复制。追溯链：Output → 来源 Subject/Discussion → 来源 Message → 其 Discussion。【沿用 Output 补遗 §2/§5】
+
+**B8. 用户切换 Discussion 后，后端如何保证消息历史边界？**
+(a) 切换是纯读/导航操作：只改 GoalChat 的 CurrentScope 引用，不改任何消息/状态（沿用「切换不改 Active/Inactive」正交原则）；(b) 提交原子绑定：消息写入以服务端认定的当前 scope 为归属，过期 scope 提交被拒（沿用 AC-06 幂等与 stale 拒绝语义）；(c) 单飞约束按 Discussion 生效（§7.2）；(d) 读端点按 discussion 分页（sequence 游标），不提供「全 Goal-chat 消息流」读取面；(e) Worker 与 REST 共用 resolver（B-6 共用原则的 Discussion 版）。
+
+### 6.2 可见性规则重述（Discussion 版）
+
+旧公式（可见性契约 §4.1）：`V(S) = Own(S)`（根）；`V(S) = Own(S) ∪ {M ∈ V(P(S)) | Seq(M) ≤ Seq(F(S))}`（派生），递归应用于完整 lineage。
+
+目标公式（【本次新设计】，语义等价改造）：
+
+```text
+Messages(D)            = discussion_id = D 的全部消息（物理归属）
+InheritView(D_subject) = ∅                                                （无继承边界时）
+                       | InheritView(parent_disc, ≤fork_anchor_seq)       （有边界时，递归）
+Visible(D_subject)     = Messages(D_subject) ∪ InheritView(D_subject)
+Visible(D_goal)        = Messages(D_goal)
+```
+
+- 与旧模型的映射：`Own(S)` = `Messages(D_S)`；祖先边 = 继承边界引用；`fork_message_id` 边界 = `fork_anchor_seq`。递归、单份存储、派生后隔离、不自动传播等性质全部保持。
+- 变化：旧模型祖先可见集按「全局 sequence ≤ fork 序号」计算；新模型按「父 Discussion 内序号 ≤ anchor」计算。两序列空间不同，但边界语义（继承到指定消息为止）一致；迁移时一一换算。
+
+### 6.3 服务端 resolver 设计（【本次新设计】）
+
+- 新 resolver：`messages_visible_in_discussion(goal_chat_id, discussion_id)`——物理归属查询 + 递归 CTE 沿继承边界引用上溯（替换现 `visible_history_rows` 的 parent_subject_id 链为 inherited_from 链）。
+- 单一实现，全部调用方共用（REST 消息列表、fork/继承校验、Output lineage 校验、Worker 上下文组装、恢复）——沿用 B-6 共用原则与可见性契约 §5「所有读取路径共享同一规则」。
+- 调用契约：禁止「LLM Worker 绕过 Discussion 边界直接读全 GoalChat 消息」（沿用可见性契约 §5 对 Worker 的禁止，容器替换）。
+
+### 6.4 派生与继承边界的约束（待 ODC-04 确认派生保留后生效）
+
+1. 继承边界引用只能指向父 Discussion 当时已存在的消息（线性化点校验，沿用可见性契约 §4.4 Fork 校验七条的 Discussion 版）。
+2. 边界一经创建不可变、不可移动。
+3. 目标态新建 Goal-chat 中，从 GoalDiscussion 创建 Subject 不设 fork 锚点、只设创建点继承引用（ODC-05 方案 A）；Subject→Subject 派生设 fork 锚点。
+4. 兄弟隔离：两兄弟 Subject 的继承集都源自父 Discussion 的边界前缀，互不包含对方边界后的消息——与旧 AC-04 等价。
+
+### 6.5 防泄漏检查清单（实现与验收共用）
+
+| 检查项 | 服务端机制 | 证据/验收锚点 |
+|---|---|---|
+| 消息物理归属 | `message.discussion_id NOT NULL` + 复合 FK `(tenant, goal_chat, discussion)` | §11.1 schema |
+| 读面 scope 强制 | 全部消息读取端点以 discussion 为参数；越 scope 404/403 | §11.2 API 影响表 |
+| Worker 上下文 | 共用 resolver；Manifest 记录实际装载引用 | 技术契约 §6.3 沿用 |
+| 提交绑定 | 写入时解析当前 scope；stale 拒绝 | 沿用 AC-06 |
+| 单飞 | 每 Discussion 至多一个 queued/running Execution | §7.2 |
+| 继承边界 | 不可变、线性化校验、递归有界 | §6.4 |
+| 跨容器内容 | 仅继承边界 / Public Output 发现 / 显式引用 / 采纳 | 基线 §2.5/§2.14 沿用 |
+| 前端 | 零过滤兜底；渲染即服务端返回集 | Vue 现状即如此（§3.3） |
+
+### 6.6 三个消息历史示例（【本次新设计】下的行为刻画）
+
+**示例 1：Goal 创建 Subject（Goal 确认后 LLM 直接创建，C-03/C-04）**
+
+```text
+GoalDiscussion D_G：g1(用户) → g2(team：Goal 草案+聚焦问题) → g3(用户确认 Goal)
+  → g4(team：Goal 已确认。基于当前讨论，我直接创建 Subject「数据权限模型」)
+  → [创建事件：Subject S1，D_S1.inherited_from=(D_G, seq(g4))]   （ODC-05 方案 A）
+  → g5(用户) → g6(team)          ← 用户留在 D_G（C-04），g5/g6 属于 D_G
+D_S1：空（继承引用指向 D_G 截至 g4）
+  → s1(用户，进入 S1 后第一条) → s2(team)   ← 属于 D_S1；此后 D_G 新消息（g7…）对 S1 不可见
+```
+归属判定：g1–g6 ∈ D_G；s1–s2 ∈ D_S1；创建不跳转（用户当前 Discussion 不变）；S1 首轮 LLM 上下文 = 继承边界内的 D_G 历史 + 结构化 Goal/Subject 字段。
+
+**示例 2：Subject 派生 Subject（ODC-04 保留派生的前提下，语义沿用旧 AC-04）**
+
+```text
+D_S1：s1 → s2 → s3 → s4
+派生事件：从 s2 创建 S2；D_S2.fork_anchor=(D_S1, seq(s2))
+D_S1 追加：s5 → s6                ← S2 不可见
+D_S2：t1 → t2                    ← S1 不可见
+可见集：Visible(D_S2) = {t1,t2} ∪ {s1,s2}（继承前缀）；s3/s4/s5/s6 对 S2 不可见；
+        t1/t2 对 S1 不可见；兄弟 S3（若存在）互不可见对方任何消息。
+```
+物理存储：s1–s6 ∈ D_S1，t1–t2 ∈ D_S2；零复制；追溯 = (goal_chat, discussion, message, sequence)。
+
+**示例 3：两个 Subject 并行讨论 + 执行归属**
+
+```text
+D_S1：s1(用户) → [Execution E1 绑定 (D_S1, s1)] → s2(team，E1 的唯一回复)
+D_S3：u1(用户) → [Execution E3 绑定 (D_S3, u1)] → u2(team)
+用户在 S1 等待 E1 期间切换到 S3 发起 E3：两 Execution 并行（不同 Discussion，单飞不冲突）；
+E1 完成时用户正在 D_S3：s2 仍追加到 D_S1（绑定不变式 §5.4-6）；
+切回 S1 时看到 s1、s2，看不到 u1/u2；D_S3 中亦无 s2 的影子。
+```
+单飞约束：`uq_execution_one_active_per_subject` 在 S1、S3 各自成立；goal 级讨论同样适用（§7.2）。
+
+### 6.7 旧模型四要素的处置小结
+
+| 旧概念 | 处置 | 依据 |
+|---|---|---|
+| MainConversation | 目标模型退役；迁移期保留表与数据，消息经映射取得 Discussion 归属；「一 GoalChat 恰一条」约束废止（经 Owner 批准的规范修订） | §5.3 A7、§11.3；冲突源 UI 规范 §5.1/基线 §1 |
+| Subject lineage（parent_subject_id 链） | 派生保留（待 ODC-04）；lineage 链改由 Discussion 继承边界链承载 | §6.4 |
+| ParentSubjectId | 保留为 Subject↔Subject 派生关系字段（表达方案探索语义，UI 展示用），可见性不再由它计算 | §6.4；基线 §2.3 |
+| ForkMessageId | 保留为不可变继承边界引用（父 Discussion + 序号）；旧值迁移换算 | §6.4、B5 |
+| 服务端消息可见性 resolver | 重写为 Discussion 版（§6.3）；共用原则、服务端保证、禁前端过滤全部沿用 | B-6、可见性契约 §5 |
+
+## 7. Execution / Output 归属契约
+
+### 7.1 审计域 C 必答清单
+
+**C1. Execution 是否绑定发起它的 Discussion？**
+是（目标模型）：Execution 新增 `source_discussion_id`，与 `source_message_id` 同事务绑定（沿用【已实现】B-8 复合 FK 模式，容器扩展）。goal 级执行的源 Discussion = GoalDiscussion。
+
+**C2. Execution 是否绑定 Subject？**
+Subject 级执行保持绑定 `source_subject_id`（不变式沿用）；goal 级执行不绑定 Subject（`source_subject_id` 为 NULL，CHECK：`source_subject_id IS NULL ⇔ source_discussion.kind='goal_level'`）。旧模型「每条消息必有 subject_id」随之放宽（§11.1）。
+
+**C3. 用户切换 Discussion 时，正在执行的任务如何展示？**
+切换不改变执行（沿用执行模型；OD-01=A）。展示规则【本次新设计】：执行与其唯一回复归属源 Discussion；当前 Discussion 的消息面只在回复落回本 Discussion 时变化；**跨 Discussion 的在途执行在右侧 Context Panel「待用户处理事项」区显示摘要状态**（如「Subject A 正在生成回复」），点击跳转到源 Discussion——这是 C-17「待处理事项始终可见」的自然应用；面板所用事实 = 客户端已持有的提交回执与既有消息读端点，如实标注「状态未知/等待回复」，不伪造进度（OD-01=A：不假设执行状态 API）。
+
+**C4. 执行完成后，结果归属于哪个对象？**
+唯一 team_reply 追加到源 Discussion（同事务 finalize，沿用【已实现】B-10）；执行记录、Context Manifest 留在源 Discussion/GoalChat 审计边界内。
+
+**C5. Output 的权威归属是什么？**
+不变：Output 归属且仅归属一个 GoalChat（Output 补遗 §1-§2）；`source_subject_id`/`source_discussion_id` 是 provenance，不是 owner，不决定生命周期。goal 级讨论保留的 Output：`source_subject_id = NULL`、`source_discussion_id = GoalDiscussion`。
+
+**C6. Subject 废除后，历史 Execution 和 Output 如何保留？**
+全部保留：Execution 行、Manifest、消息、Output 均不受废除影响（Output 补遗 §3「Subject 变为 Inactive 不删除、不隐藏、不转移其 Outputs」扩展到 abolished【本次新设计】）；SubjectDiscussion 转 archived 只读；跨 Goal-chat 发现仍可发现该 Subject 来源的 retained Output，来源展示为「（已废除）Subject 名称」（来源身份保留）。在途执行守卫见 §8.4。
+
+**C7. 不同 Subject 之间如何引用和采用 Output？**
+完全沿用：跨 Subject 默认经 Public Output 发现/引用；Explicit Adoption 需用户确认；引用不复制、不转移 owner；新综合成果由用户明确要求保留才创建新 Output 并记录来源引用（基线 §2.5/§2.12/§2.14、Output 补遗 §4）。目标模型唯一变化：引用元数据带 source_discussion_id，goal 级 Output 亦可被 Subject 引用/采纳（同一规则）。
+
+**C8. 是否需要调整现有 API 或数据库约束？**
+需要，见 §11。核心：message/execution/output 的 subject 可空化 + discussion 关联、单飞索引改造、新增 proposal/abolish/rename 端点。既有 fencing/取消/重试/审计不变式全部保持（§7.2）。
+
+### 7.2 保持不变的 Execution 不变式（逐条核对【已实现】B-8…B-12）
+
+| 不变式 | 目标模型下的形态 | 影响 |
+|---|---|---|
+| 一条用户消息 ↔ 一个 Execution；原子接受 | 不变；「消息」现在绑定 Discussion | 无 |
+| 至多一条最终 team_reply；finalize 与回复同事务；先锁 GoalChat 确认 Active | 不变；回复落源 Discussion | 无 |
+| fencing：claim_generation + lease 三元 + SKIP LOCKED + DB 时钟复验 + heartbeat | 不变（168 Assignment 继承父 fencing 亦不变） | 无 |
+| 重试：retryable 回 queued + 退避；确定性失败终态；Manifest 只增不覆盖 | 不变 | 无 |
+| 终态写入栅栏：GoalChat Completed/Cancelled 后禁止追加 | 不变（对全部 Discussion 生效） | 无 |
+| 同 Subject 单飞 | **泛化为同 Discussion 单飞**：subject 级沿用现有部分唯一索引；goal 级新增对 GoalDiscussion 的等价部分唯一索引【本次新设计】 | 索引改造（§11.1） |
+| 执行级取消（168 T4）/ Goal-chat 级终态批量取消 | 不变；执行级取消按 execution id 操作，与 discussion 无关 | 无 |
+| OD-01=A：无执行状态 API 依赖、条件轮询、在途禁发送 | 「同 Subject 在途禁发送」→「同 Discussion 在途禁发送」【本次新设计（同一约束的容器表述）】 | 前端适配 |
+| 审计：Manifest 不可变调用事实 | 不变；另按 OD-04=B 增加操作审计（前置项） | 新增后端任务 |
+
+## 8. Subject 生命周期和权限状态机
+
+### 8.1 状态图（【本次新设计】，实现 C-01…C-16）
+
+```text
+                     Goal 未确认（C-01/C-03）
+ ┌──────────────┐  LLM 提议   ┌───────────────┐  用户接受   ┌──────────────┐
+ │ （无 Subject）│ ──────────▶ │ Proposal      │ ──────────▶ │ Subject      │
+ │              │             │ pending       │  创建        │ active       │
+ └──────────────┘             └──────┬────────┘             └──────┬───────┘
+       ▲                             │ 用户拒绝                     │
+       │ 不得自动重提（拒绝记录保留）  ▼                             │ 用户废除
+ Goal 确认后（C-03）：LLM 直接创建 ─────────────────────────────▶  │（唯一触发者）
+ （用户创建路径同样可用）                                           ▼
+  另一入口 ──────────────────────────────────────────────▶ ┌──────────────┐
+                                                           │ abolished    │
+  active ──（可选：手动改名）─▶ name_controlled_by_user=true│ 终态·历史保留 │
+                                                           └──────────────┘
+  注：不存在 Confirmed/Approved/Published 生命周期（沿用基线 §2.3）；
+      旧 inactive 冻结不再使用（ODC-08）；无自动删除/自动恢复（禁止事项）。
+```
+
+### 8.2 触发者、权限与审计矩阵
+
+| 动作 | 触发者 | 门禁 | 审计要求（OD-04=B 前置） |
+|---|---|---|---|
+| 提议 Subject（Proposal 创建） | LLM（仅 Goal 未确认期间） | 提议≠创建；拒绝后同提议不得自动重提 | 记录提议内容与来源消息引用 |
+| 接受提议 → 创建 Subject | 用户 | 显式接受动作；保留接受记录 | 记录 accepted + 操作者 + 时间 |
+| 拒绝提议 | 用户 | 记录拒绝；不创建 | 记录 rejected |
+| 直接创建 Subject（Goal 确认后） | LLM（授权依据=已确认 Goal）或用户 | 无逐个接受门禁；创建即 active；创建后不跳转（C-04） | 记录 creator=LLM|user + 依据 Goal revision |
+| 修改 Name（LLM） | LLM | `name_controlled_by_user=false` 时可自动维护；true 时仅用户主动要求后可改（该次修改须审计引用用户指令）【本次新设计（实现 C-07 边界）】 | 记录旧值/新值/触发来源 |
+| 修改 Name（用户手动） | 用户 | 无门禁；写入即置 `name_controlled_by_user=true` | 记录所有权转移 |
+| 维护 Purpose / Context | LLM（按 Discussion）；用户以自然语言纠正 | 非正式业务定义变更，不触发确认门禁（C-06/C-08 边界） | 变更摘要记录 |
+| 正式业务定义变更（Domain Objects / Rules / Output） | 需用户明确确认 | 既有确认门禁不变（C-08；Output retain/adopt 既有路由） | 既有 + OD-04=B |
+| 废除 Subject | **仅用户** | §8.4 守卫与影响分析提示 | 记录 abolished_by/at + 影响分析已呈现 |
+| 恢复已废除 Subject | —— | Alpha 不提供（ODC-09） | —— |
+| 切换 CurrentScope | 用户/系统导航 | 只读切换，不改 Subject 状态（沿用正交原则） | 不需业务审计（UI 导航事实） |
+
+### 8.3 Name 所有权规则的边界澄清（【本次新设计】，实现 C-07；细节待 ODC-10）
+
+1. 初始：LLM 创建的 Subject `name_controlled_by_user=false`；用户接受提议创建的是否直接置 true **待 Owner 裁决**（推荐：视为用户确认，置 true）。
+2. 用户手动改名（UI 直接编辑或对话中明确指令由系统写入）：置 true，此后 LLM 不得自动改名。
+3. `true` 状态下用户再次主动要求 LLM 改名：允许该次修改，**保持 true**（「用户控制」不因一次委托而消失）；每次此类修改独立审计。
+4. Goal 名称是否同样适用 Name 所有权规则：收敛补充 §3.3 只写了 Subject；Goal 的 Name 规则**待 Owner 裁决**（推荐同规则适用）。
+
+### 8.4 废除守卫与影响分析（【本次新设计】，实现 C-15/C-16）
+
+前置守卫（推荐，待 ODC-07）：目标 Subject 存在 queued/running Execution 时，废除请求被拒并提示「先取消在途执行」（执行级取消端点已存在，【已实现】B-14）；**系统不自动取消**。
+影响分析（废除确认前）：LLM 在 GoalDiscussion 中输出对其他 Subjects 的潜在影响说明（引用、依赖、共享 Output 等）；**仅提示**——不修改其他 Subject、不删除引用关系、不判定依赖失效（C-16）；用户确认废除后，影响分析文本作为 GoalDiscussion 消息与废除审计一并留痕。
+废除生效：`status='abolished'`、`abolished_at/by` 落库；CurrentScope 若指向该 Subject 则回退 GoalDiscussion（用户仍在 Goal-chat 内，不触发离开检查，C-11）；SubjectDiscussion → archived（只读）；Subjects 列表移除；历史与决策依据可经「历史」入口追溯（C-15）。
+
+### 8.5 Goal 修改的连锁处理（实现 C-09）
+
+Goal 编辑 → 回 pending（沿用【已实现】B-16）；重新确认后：LLM 在 GoalDiscussion 中逐项输出受影响 Subjects 说明；用户对每个受影响 Subject 决定「废除 / 澄清（保持原状）」；**无任何自动修改/废除**。该流程复用 §8.4 的影响分析机制。
