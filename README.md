@@ -79,3 +79,12 @@
 
 - Round 3 report (historical): [REMEDIATION-REPORT-ROUND-3.md](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3.md).
 - Round 3 provenance correction: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-3-CORRECTION.md). Round 4 report: [report](result/DEV-TASK-170/REMEDIATION-REPORT-ROUND-4.md). Round 4 manifest: [manifest](result/DEV-TASK-170/REMEDIATION-MANIFEST-ROUND-4.md).
+
+
+### DEV-TASK-170 B-03 environment boundary
+
+- **Local development/testing:** mocks or isolated non-production IAM; synthetic accounts/data only; client state-machine implementation and testing; no claim of production safety.
+- **Controlled internal evaluation:** isolated non-production infrastructure; synthetic/non-sensitive accounts; explicit written risk acceptance; named operators, manual monitoring and a documented stop procedure; no production tenant/data and no external users. This is **NOT a production Pilot**.
+- **Production Pilot:** prohibited until G-04 server-side fencing, G-05 refresh-authenticated or equivalent expired-access-safe Logout, and G-07 distinct refresh error codes are implemented and independently verified; B-02 and all other applicable security gates are satisfied; and explicit Owner authorization is recorded.
+
+G-04/G-05/G-07 are mandatory Production Pilot prerequisites regardless of one-tab or multi-tab frontend mode. G-01/G-02/G-03 remain OPEN and block persistent or multi-tab session modes. Client mutexes, request ordering, auth epochs, aborts and BroadcastChannel do not replace server-side fencing.
