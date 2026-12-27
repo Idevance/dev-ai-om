@@ -702,3 +702,119 @@ Vue Goal-chat 工作台当前实现旧模型（§3.3）。本文不给 Vue 实�
 - **DEV-TASK-167**：Phase 1 App Shell（Draft PR #7）不受影响（Goal-chat 页为初始占位）；后续 Goal-chat 实现切片须按本文协调结果 + V1.1 规范重新设计。
 - **HCI-01 集成验收补遗（OWNER-DIRECTED）**：其 §2.1「每次切换统一更新…不得仅前端路由切换」在目标模型下原样适用（容器 = Discussion）；其 §2.2「所有消息仍属于同一个 MainConversation」表述须随修订更新——该补遗自述「与现有基线无语义冲突」，本文的协调修订使其两处条文需要同步版本化。
 - **统一 Domain-Object 集合成员契约（DRAFT）**：其不变量「Subject 切换不改变已解析对象集合」在 Discussion 模型下仍成立（切换 Discussion = 切换 Subject 或回到 Goal 级；activation 关系仍按 Subject 记录）；M-01…M-09 未决事项不受本文影响。
+
+## 13. 新旧设计差异矩阵
+
+「旧权威」= 2026-12-22 前后成立的既有规范；「新确认」= 收敛补充 V0.1（Owner 2026-12-27）及相关裁决。影响面缩写：BE=ai-pm 后端、Vue=ai-pm-frontend、React=Idevance/frontend/166/167/169、Spec=dev-ai-om 规范文档。
+
+| # | 主题 | 旧权威（出处） | 新确认（出处） | 差异性质 | 影响面 |
+|---|---|---|---|---|---|
+| R-1 | Discussion 模型 | 多 Subject 共用唯一 MainConversation；可见性按 subject lineage + ForkMessageId（UI V1.0 §5.1/§6.2；基线 §1；领域模型 §4.1；已实现 B-2…B-6） | Goal 级与每个 Subject 级 Discussion 独立上下文与历史（收敛补充 §5，C-10） | **结构性**：消息容器与可见性根基重造 | BE（schema/resolver）、Spec（四份契约修订）、React/Vue |
+| R-2 | Goal 级讨论宿主 | Root Subject 兼任 Goal 主讨论；Goal Header 返回 Root（UI V1.0 §4） | Goal 级独立 Discussion，与 Subject 无关（C-01/C-10） | **结构性** | BE、Spec、React、Vue |
+| R-3 | Root Subject 自动创建 | 讨论开始时系统自动建立（UI V1.0 §5.2；基线 §2.3；已实现 B-1） | 新建 Goal-chat 不再创建任何 Subject；首个 Subject 经提议/直接创建（C-01/C-03/C-05） | **行为反转** | BE（create_goal_chat）、Spec（AC-01 等）、React |
+| R-4 | Subject 创建门禁 | 每个新 Subject 必须 LLM 提议 + 用户确认；LLM 不得自动创建（UI V1.0 §5.3/§11-11；GCH-16/19） | Goal 确认后 LLM 可直接创建；确认前提议门禁保留；审计语义更新（C-03） | **门禁收敛（分段）** | BE（proposal/create/audit）、Spec、React、Vue |
+| R-5 | 创建后是否询问切换 | 创建成功必须询问是否切换（UI V1.0 §5.4，AC-UI-06；169 契约 V0.2 §5 沿用） | 创建后用户留在当前 Discussion，不跳转（C-04） | **条文废止**（询问框移除；切换仅经 Panel） | Spec（V1.1 修订）、React、Vue |
+| R-6 | 桌面布局 | Conversation + Subject Workspace 双区域（UI V1.0 §2；基线 §2.6；DDD-05） | Goal-chat 内 Chat + Context Panel 双栏，Panel 固定三区（收敛补充 §6，C-17） | **布局重构**（Workspace 能力保留方式待 ODC-06） | Spec、React、Vue |
+| R-7 | Workspace 三 Tab 去向 | Overview/Domain Context/Outputs 为固定 Tab（UI V1.0 §7） | 收敛补充未规定承载位置；能力不得丢失（本任务约束） | **未定义→待裁决**（ODC-06） | Spec、React、Vue |
+| R-8 | 标题栏 | Goal Header + 返回 Root 语义（UI V1.0 §4） | Goal 级/Subject 级层级标题，仅识别不导航（C-14） | **重定义** | Spec、React、Vue |
+| R-9 | Subject 字段 | Title/Description/Status(active|inactive)（基线 §2.3；已实现 0076） | Name/Purpose/Context + Name 用户所有权 + 废除（C-05/C-07/C-15） | **字段与语义扩展** | BE、Spec、React、Vue |
+| R-10 | 废除 | 无此概念（inactive 无用户路径，已实现 B-15） | 用户废除 + 历史保留 + 影响分析仅提示（C-15/C-16） | **新增能力** | BE、Spec、React、Vue |
+| R-11 | 提议记录 | subject_suggestions 仅存在于 team_reply metadata，不落独立对象（已实现 B-15） | 提议来源、接受/拒绝记录保留（收敛补充 §4.1） | **持久化新增**（形态待 ODC 佐证） | BE、Spec |
+| R-12 | 单飞约束 | 同 Subject 唯一在途执行（已实现 B-9） | 同 Discussion 唯一在途执行（含 goal 级）【本次新设计】 | **约束泛化** | BE、React/Vue（发送禁用判定） |
+| R-13 | 消息归属不变式 | Message 绑定 MainConversationId + SubjectId 不可变（领域模型 §5.2） | Message 绑定 DiscussionId 不可变；subject 可空【本次新设计】 | **等价替换（容器更换）** | BE、Spec |
+| R-14 | Fork 派生 | ParentSubjectId+ForkMessageId lineage 继承（基线 §2.3/可见性契约 §4） | 保留派生（待 ODC-04）；继承边界引用化【本次新设计】 | **机制适配**（语义保持） | BE、Spec、React、Vue |
+| R-15 | Execution 绑定 | 绑定 MainConversation+SourceSubject+源消息（已实现 B-8；执行模型 §2.2） | 增绑 SourceDiscussion；subject 绑定按级别可空【本次新设计】 | **扩展** | BE、Spec |
+| R-16 | 移动端 | 全局基线含响应式意图（V1 基线 §2） | 本轮不考虑移动端（C-19） | **范围排除**（不动全局基线） | Spec、React |
+| R-17 | AI Chat/全局 Panel | V1 四区 Shell（含持久 AI Chat）曾与 166 V0.2 冲突 | OD-03=A + D166-RD-09 已裁决：保留 V1 四区；AI Chat ≠ Goal-chat Discussion | **已裁决（无遗留冲突）** | React |
+| R-18 | 在途执行展示 | 无跨 Subject 展示规定；执行只在其源 Subject 消息面出现 | 在途执行摘要进 Panel 待处理区、可跳转【本次新设计】 | **新增展示**（受 OD-01=A 约束不伪造状态） | React、Vue、Spec |
+
+## 14. 未解决问题和需要 Owner 决策的事项
+
+每项含背景/影响/备选/推荐；**推荐不自动生效**。批准载体建议：逐项裁决记录（可沿用 Owner Decision Record 形态）+ 随后的规范修订包（§15 Phase 0）。
+
+| # | 决策项 | 背景 | 影响 | 备选 | 推荐 |
+|---|---|---|---|---|---|
+| ODC-01 | **Schema 策略：一等 Discussion 实体 vs 复用 Root Subject 作 Goal 级锚点** | 本文 §5/§6 按一等实体设计；备选是把 Root Subject 行改造为 Goal 级锚点（迁移小、改动小，但 Subject 语义被伪实体污染，废除/列表/生命周期都要特判） | BE 全部 schema/API/resolver；React/Vue | A 一等 Discussion 实体；B Root 复用锚点 | **A**（语义干净、符合 C-10/C-12；B 仅在 Owner 要求最小改动时考虑） |
+| ODC-02 | **存量 Root Subject 处置** | 【已实现】存量 Goal-chat 均有 Root（B-1/B-3）；禁止删除 | 迁移脚本、Subjects 列表、历史入口 | A 标记 `legacy_root` 并从有效列表排除（消息迁 GoalDiscussion）；B 保留为可见「历史主题」条目 | **A**（历史仍可经 GoalDiscussion 与历史入口追溯，语义最贴近新模型） |
+| ODC-03 | **迁移策略** | §11.3 M1–M3 | 存量数据可用性、实施风险 | M1 一次性映射；M2 双轨；M3 只对新 GoalChat 生效 | **M1**（单一 resolver、避免长期双轨；配逐聚合校验脚本） |
+| ODC-04 | **是否保留 Subject→Subject 派生** | 派生是基线 §2.3/UI §16 的方案探索语义，收敛补充未废止也未提及 | 派生 UI、fork_anchor 机制、兄弟隔离验收 | A 保留（机制适配）；B 本轮冻结派生（新模型只做 Goal→Subject 创建，派生后续专项） | **A**（保留语义与既有验收资产；若 Owner 想缩小 Alpha 面可选 B 并登记后续任务） |
+| ODC-05 | **新 Subject 是否继承 Goal 级历史** | §6.1 B3：LLM 首轮上下文连贯性 vs 彻底独立 | LLM 上下文组装、UI 继承区块、验收 | A 创建点继承边界引用（推荐）；B 不继承（仅结构化字段+显式引用） | **A**（不复制正文、边界不可变，兼得连贯与隔离） |
+| ODC-06 | **Workspace 三 Tab 承载位置** | §9.3：收敛补充固定了 Panel 三区但未规定 Overview/Domain Context/Outputs 去向；能力不得丢失 | 内部 Panel 信息架构、React/Vue 实现、UI V1.1 | A Subjects 条目展开抽屉/子面板（推荐）；B Chat 结构化视图 + 覆盖层 | **A**（保住 C-17 固定三区 + 全部既有能力） |
+| ODC-07 | **废除与在途执行的守卫** | §8.4：废除时若有 queued/running 执行 | 数据一致性（finalize 需要落回 archived discussion？——守卫可避免该场景）、用户体验 | A 阻断并提示先取消（推荐）；B 允许废除并自动取消在途执行（需用户新确认自动取消规则，涉及禁止事项边界） | **A**（无自动副作用，符合禁止事项） |
+| ODC-08 | **Subject 状态值：新增 abolished vs 复用 inactive** | 已实现 status CHECK 含 inactive（无代码路径）；废除语义需要终态标记 | Schema、迁移、历史兼容 | A 新增 `'abolished'` 终态，inactive 冻结（推荐）；B 复用 inactive + abolished 标志列 | **A**（终态语义显式，历史行不受影响） |
+| ODC-09 | **是否提供废除恢复** | 任务要求覆盖「恢复是否允许」；收敛补充未提；禁止自动恢复 | 状态机、审计、UI | A Alpha 不提供恢复（推荐，需恢复时由用户创建新 Subject 并引用旧成果）；B 提供用户手动恢复 | **A**（保持终态简单；引用机制足以复用历史） |
+| ODC-10 | **Name 所有权细节** | §8.3：提议接受创建是否置用户控制；Goal 名称是否同规则 | 生命周期矩阵、审计、UI 提示 | ① 提议接受创建→置 true？② Goal Name 同规则？ | ① 置 true（用户已显式认可该名）；② Goal 同规则适用 |
+| ODC-11 | **Vue 生产端协调策略** | Vue 工作台为旧模型；React 是迁移目标（OD-03=A） | 双端一致性与工作量 | A Vue 冻结 Goal-chat 新功能、只修关键缺陷（推荐）；B Vue 同步实现新交互 | **A**（避免双线重复实现同一重构；迁移门禁不变） |
+| ODC-12 | **member_team 是否允许 Goal 级 Discussion 开启** | 168 实现假定 Subject 语境；goal 级执行是新事物（§12.1） | collaboration_mode 域校验、编排上下文 | A 允许（沿用同一编排，源 Discussion=Goal 级，推荐）；B 限 Subject 级 | **A**（Goal 级讨论同样可能需要多专业协作；实现改动小） |
+
+**另两项非 ODC 的必须后续动作**（Owner 批准方向后仍须独立授权）：
+1. OD-04=B 的审计后端任务立项（Goal-chat 操作审计模型、归属、保留与查询面）——本协调新增的 proposal/abolish/rename/create 审计要求并入该任务范围。
+2. UI 交互规范 V1.0 → V1.1 及基线/四契约修订包的编制与独立评审（§15 Phase 0）。
+
+## 15. 分阶段实施建议（全部需 Owner 逐阶段授权；本文不授权实现）
+
+```text
+Phase 0  规范修订包（设计/治理，无代码）
+  ├─ Owner 裁决 ODC-01…12
+  ├─ UI 交互规范 V1.0 → V1.1（Discussion 模型、双栏布局、创建门禁、废除、标题栏、
+  │   Workspace 承载、移动端排除表述）；收敛补充保留为决定记录
+  ├─ 设计基线/独立领域模型/可见性契约/执行模型 → 对应 V0.2 修订（容器替换、不变量更新）
+  ├─ 差异矩阵 R-1…R-18 逐行核对修订后无残留冲突
+  └─ OD-04=B 审计后端任务立项（范围含本协调新增审计点）
+Phase 1  后端目标模型（ai-pm；独立实现授权）
+  ├─ Migration：discussion 表 + message/execution/output 关联 + subject 演化
+  │   + proposal 表 + 单飞索引（§11.1；策略=ODC-03）
+  ├─ resolver 重写（Discussion 版，单一实现共用）+ fork→anchor 校验
+  ├─ 新 API：plain create / proposals / rename / abolish / discussions / pending-items
+  │   （§11.2；全部先过审计前置与协议登记复核）
+  ├─ 存量迁移脚本 + 逐聚合校验（§11.3）+ fencing/终态栅栏回归
+  └─ 集成测试：§6.5 防泄漏清单 + 三个消息历史示例行为 + 既有 82+ 套件回归
+Phase 2  React 前端（Idevance/frontend；独立实现授权，接续 167 线）
+  ├─ Goal-chat 双栏工作区（§9.2）+ Discussion 切换/深链接（§9.4）
+  ├─ 提议/废除/改名/待处理事项交互（F3/F6/F7/F8）+ 在途执行 Panel 摘要（OD-01=A 约束）
+  └─ 169 候选按协调结果修订后完成独立复核；协议消费注册
+Phase 3  Vue 线处置（按 ODC-11）
+Phase 4  Alpha 门禁
+  ├─ 审计能力可查询证据（OD-04=B）核验
+  ├─ worker 启用核验（OD-01=A 上线前置）
+  └─ §16 验收标准全量通过 + 独立评审
+```
+
+## 16. 验收标准
+
+### 16.1 设计完整性（本文自身）
+
+- [x] Goal / Root Subject / Subject / Discussion 的身份与关系无歧义（§5，A1–A7 逐题作答）。
+- [x] 消息归属、历史继承、可见性边界明确且服务端保证（§6.2–§6.5，三个历史示例 §6.6）。
+- [x] Execution / Output 归属明确，fencing/取消/重试/审计不变式逐条保持（§7）。
+- [x] Subject 创建、命名保护、废除规则完整，附触发者/权限/审计矩阵（§8）。
+- [x] React 全局 Shell 与 Goal-chat 内部布局边界明确，无第五全局区、无两套 Panel/Chat 混淆（§9）。
+- [x] 168/169 兼容性逐项核对（§12）；新旧差异矩阵（§13）；Owner 决策清单（§14）。
+
+### 16.2 兼容性验收（后续实现阶段）
+
+- [ ] 旧 MainConversation / ForkMessageId 语义按 §6.7/ODC-02/03 的方案完成迁移并经逐聚合校验；存量历史、Output、执行记录零丢失（迁移前后计数与抽查比对）。
+- [ ] 168 成员协作全量回归绿（fencing/预算/取消/参与视图不受 Discussion 改造影响）；ODC-12 结论落地。
+- [ ] 169 Shell 契约（OD-03=A、D166-RD-09）零破坏；Goal-chat 契约 V0.3 修订完成独立复核。
+- [ ] 迁移风险项（§11.3）全部有检查脚本与回滚/中止预案。
+
+### 16.3 行为验收（映射收敛补充 §11 十五场景 + 本文新增）
+
+- [ ] 收敛补充 §11 场景 1–15 逐条通过（新建即 Goal 级 Discussion、未确认态展示、提议接受/拒绝、直接创建不跳转、Panel 切换同步、历史保留、Name 用户控制、Goal 修改影响说明、废除与追溯、影响分析不自动修改、分隔线/收起行为、按需结构化、标题栏层级、滚动暂停、移动端不验收）。
+- [ ] §6.5 防泄漏清单全部通过（跨 Discussion 无泄漏，含 Worker 上下文面）。
+- [ ] §6.6 三个示例的端到端行为与数据归属验证（API + 数据库证据，沿用集成验收补遗 §2.5 证据纪律：不接受仅 UI 跳转证明）。
+- [ ] 执行归属：切换后回复落源 Discussion、单飞按 Discussion、终态栅栏保留（§7.2 表逐行）。
+- [ ] 前端不伪造：审计徽章仅在有服务端证据时显示（OD-04=B）；在途执行不显示进度/成功（OD-01=A）。
+
+### 16.4 Owner 决策边界复核
+
+- [ ] ODC-01…ODC-12 全部获得 Owner 明确裁决并记录；推荐方案未在裁决前实施。
+- [ ] 规范修订（V1.1/V0.2 族）在裁决后按 Phase 0 编制并独立评审，未被静默覆盖。
+- [ ] 本文及其后续修订均不构成实现授权；实现派发、合并、部署另行授权。
+
+## 17. 完成状态自评
+
+- 六个审计域（A–F）全部基于代码与文档证据完成；证据锚点见 §2–§3 与正文行号引用。
+- 已核实的未决状态差异已如实报告（§3.5：168 已合入 master 而 dev-ai-om 登记滞后；169 任务文件内部状态记载不一致；168 设计文档文头滞后）。
+- 证据缺口（不阻断设计协调，已显式列出的）：origin/master 上 168 合并后的 `orchestration.rs`/`execution.rs` 未做逐行重审（其行为经 168 修复轮 3 闭环复核 PASS 报告 @ `7f55136f` 覆盖，该报告逐文件实读并亲跑 15+6 测试）；ai-pm-frontend origin 领先 2 提交的 3 个 goalchat 视图文件改动仅做结构抽查（Button/表单控件迁移，工作台布局未变）。
+- 结论：**满足提交 Owner 评审的条件**；实现与否、以及 ODC-01…12 的裁决，均待 Owner。
