@@ -1,7 +1,7 @@
 # DEV-TASK-170 — React Authentication Implementation Plan
 
 **Version:** V1.2 (Remediation Round 2; aligned to Design V0.4)
-**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.3 pending; Owner decisions OD-AUTH-01…05 pending.
+**Status:** Execution plan — **NOT AUTHORIZED TO START**. Connected Authentication remains **BLOCKED** by B-01…B-08; independent re-review of V0.4 pending; Owner decisions OD-AUTH-01…05 pending.
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Target repo:** `Idevance/frontend` (currently README-only @ `1943af3de255cc8d052484d6cfa2ec4a38880a7e`). **No implementation branch/PR is authorized by this document.**
 **Date:** 2026-12-27
@@ -132,7 +132,7 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
   - access expired, refresh 401 → no logout call; `unconfirmed`; no retry; tokens disposed.
   - access expired, refresh network error/5xx → no logout call; `unconfirmed`; no retry.
   - access valid, logout 500/network → `unconfirmed`; no auto retry.
-  - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → revoked; if any fail → unconfirmed).
+  - access valid, logout 401 with refresh → one refresh + logout path per §5.3 (if refresh succeeds & logout 204 → refresh_credentials_revoked / Access Token invalidation unconfirmed; if any fail → unconfirmed).
   - no tokens → `unconfirmed`.
   - logout 204 response lost (network reject after request) → `unconfirmed` for refresh-row revocation.
   - logout during in-flight refresh: refresh resolves 200 after logout start → not installed; not persisted; used only if transaction needs it; disposed; state remains signed out.
@@ -206,8 +206,8 @@ Scripts: `pnpm test` (Vitest + Testing Library), `pnpm typecheck`, `pnpm lint` a
 |---|---|---|
 | JSON adapter (login/refresh/logout/me/change-password) | Yes — current backend | B-05/B-06 (no broken SDK); B-03 protocol accepted |
 | Single-tab memory-only session | Yes | OD-AUTH-01 approval of interim; B-03 acceptance |
-| Login / Logout / Expiry / Change Password / Profile | Yes | B-05 Shell route contract; logout notice semantics OD-AUTH-02 |
-| LogoutTransaction + honest unconfirmed + cleanup | Yes (client behavior) | Backend fencing G-04 cannot be closed by frontend (R-06/R-30 remain OPEN) |
+| Login / Logout / Expiry / Change Password / Profile | Yes | B-05 Shell route contract; logout notice semantics OD-AUTH-02 (refresh credentials vs Access Token invalidation) |
+| LogoutTransaction + split refresh/access revocation result + honest unconfirmed + cleanup | Yes (client behavior) | Backend fencing G-04 cannot be closed by frontend (R-06/R-30 remain OPEN) |
 | Reload survival / persistent session | **No** | B-01/B-03 + OD-AUTH-01 option C risk; backend G-01/G-02/G-03 |
 | Cross-tab shared session / auto-refresh | **No** | Cookie mode + HTTPS + Web Locks OR backend grace/family + shared storage; G-01/G-02/G-03/G-06 |
 | Automatic recovery from timeout/lost response | **No** | Backend G-01/G-02/G-03/G-07 |
