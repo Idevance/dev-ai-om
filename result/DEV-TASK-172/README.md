@@ -3,7 +3,7 @@
 - Task: DEV-TASK-172 — HCI-01 OQ 裁决收敛与 V0.3 设计修订
 - GitHub Issue: [#62](https://github.com/Idevance/dev-ai-om/issues/62)
 - Date: 2026-12-27
-- Status: **INDEPENDENT REVIEW PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）— Owner design acceptance pending; implementation NOT authorized**
+- Status: **OWNER ACCEPTED WITH CONDITIONS（2026-12-27）— independent review PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）；implementation NOT authorized**
 - Authorization: Owner "go" on 2026-12-27; implementation is NOT authorized.
 - Task contract: [DEV-TASK-172](../../docs/开发/任务/DEV-TASK-172-HCI-01-OQ裁决收敛与V0.3设计修订.md)
 
@@ -37,8 +37,8 @@
 | [HCI-01 V0.3 candidate](../../docs/设计/HCI-01-Goal-chat-Discussion-领域模型与交互协调设计-V0.3.md) | Revised domain model and interaction coordination design | **DELIVERED**; commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6` |
 | [OQ-to-ODC traceability matrix](OQ-TO-ODC-TRACEABILITY-MATRIX.md) | Maps Owner decisions to V0.3 and original ODC disposition | **DELIVERED**; commit `47423589` |
 | [Independent review request](INDEPENDENT-DESIGN-REVIEW-REQUEST.md) | Exact-head non-author review contract | **PERFORMED — PASS** — request blob `0148313725377efce1fdbe4c823278da9b7d155b` (commit `895ef52b`); status line refreshed by reviewer close-out (commit with report) |
-| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | Findings and final review conclusion | **COMPLETED — PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）**; commit `ed0b2c73`, blob `879c57b937989071b2e1c322f74f91553d9688d6`; non-author review session under Owner dispatch (appointed reviewer: Owner luqizheng); Owner design acceptance separately pending |
-| [Owner design acceptance](OWNER-DESIGN-ACCEPTANCE.md) | Separate Owner acceptance | Pending independent review |
+| [Independent review report](INDEPENDENT-DESIGN-REVIEW-REPORT.md) | Findings and final review conclusion | **COMPLETED — PASS（0 BLOCKER / 0 MAJOR / 1 MINOR / 2 NIT）**; commit `ed0b2c73`, blob `879c57b937989071b2e1c322f74f91553d9688d6`; non-author review session under Owner dispatch (appointed reviewer: Owner luqizheng) |
+| [Owner design acceptance](OWNER-DESIGN-ACCEPTANCE.md) | Separate Owner acceptance | **ACCEPTED WITH CONDITIONS**; commit `17291bb6651d0e47bea65a86f7168f7753f69aff` |
 
 ## Delivery provenance (design-execution session)
 
@@ -57,4 +57,4 @@
 - Owner design acceptance is separately recorded.
 - No implementation repository or runtime changes are authorized or performed by this task.
 
-The artifact index will be updated as review evidence is produced. Task completion is not claimed until Owner design acceptance.
+## Owner design acceptance\n\n- Decision: **ACCEPT WITH CONDITIONS** (2026-12-27), recorded in [OWNER-DESIGN-ACCEPTANCE.md](OWNER-DESIGN-ACCEPTANCE.md), commit `17291bb6651d0e47bea65a86f7168f7753f69aff`.\n- Accepted baseline: V0.3 commit `236a6153203aab8647ac760277f4fdefaad18d23` / blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`.\n- Retained findings: MINOR-1 mandatory correction in the next candidate after OQ-07…OQ-11; NIT-1 and NIT-2 remain follow-up clarifications.\n- OQ-07…OQ-11 remain OPEN.\n- Design acceptance only; implementation NOT authorized.
