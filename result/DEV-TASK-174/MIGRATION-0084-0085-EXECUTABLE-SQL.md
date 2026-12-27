@@ -1,24 +1,26 @@
 # DEV-TASK-174 — Migration 0084（阶段 A 准备）/ 0085（正式 V0.4 迁移）可执行 SQL 候选
 
-- 日期：2026-12-27（修订轮 2 新增）
+- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**）
 - 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**
-- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-2-REPORT.md](REVISION-ROUND-2-REPORT.md)
+- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)
 - 编号说明：原任务书所称「正式 Migration 0084」在本文为 **`0085_goal_chat_v04_discussion_model.sql`**。原因：inactive 分诊需要一张在正式迁移回滚后仍然存在的分诊台账，阶段 A 必须是独立、先提交的迁移（`0084_goal_chat_inactive_triage_prep.sql`）；sqlx 迁移编号为纯数字，无法插入 `0084a`。实现任务开工时以 `ls migrations/` 复核取号；若控制会话/Owner 要求保留 0084 名称，等价做法是把阶段 A 作为 0084、正式迁移为 0085（本文即采用此做法）。
 
-## 0. 阶段总览与事务边界
+## 0. 阶段总览、事务边界与角色前置
 
 ```text
 旧 schema（0076–0083）
   │
   ├─[迁移 0084] 阶段 A：inactive 分诊准备（additive DDL，独立事务提交；旧应用读写完全兼容）
-  │                新增 batch / triage 台账表 + 只追加触发器 + 受控记录函数 + 视图
+  │                新增 Owner 决策验证结果 / 撤销 / 批次 / 分诊台账表 + 只追加触发器
+  │                + 规范化快照摘要函数 + 权限收敛 + 受控 SECURITY DEFINER 函数 + 视图
   │                不修改 goal_chat.subject 的任何列/约束/CHECK
   │
-  ├─[runbook]   阶段 B：Owner 逐行分诊（离线；仅 INSERT batch + 调 record_subject_legacy_triage）
-  │                未决记录 → goal_chat.subject_legacy_triage_pending 可见 → 0085 G-2 fail-closed
+  ├─[runbook]   阶段 B：可信服务核验外部 Owner Decision Record → 建立授权批次 → Owner 逐行分诊
+  │                未决/快照不一致/授权撤销记录 → subject_legacy_triage_pending → 0085 G-2 fail-closed
   │
   ├─[迁移 0085] 阶段 C：正式 V0.4 迁移（单一事务 DDL+DML；任一 RAISE/错误整体回滚）
-  │                守卫 → 建表 → 回填 → 改列/删列 → 删根行 → 约束/触发器 → 事务尾断言 → COMMIT
+  │                S0 锁行+完整快照 G-2 → 建表 → 回填 → 改列/删列 → 删根行
+  │                → S3-7 事务内二次快照验证 → 约束/统一取号函数/不可变触发器 → 事务尾断言 → COMMIT
   │                回滚后回到「旧 schema + 0084 台账」，分诊结果不丢，可修正后重跑
   │
   └─[runbook]   阶段 D：只读后核验 SQL
@@ -26,8 +28,15 @@
 
 - 事务边界：0084 与 0085 各由 sqlx `sqlx::migrate!` 默认包在单一事务中执行（不得使用 `-- no-transaction`）；手工演练用 `psql -v ON_ERROR_STOP=1 --single-transaction -f <file>`。0085 内部使用 `CREATE TEMP TABLE ... ON COMMIT DROP`，因此必须处于单一事务。
 - 前置运行条件（0085）：应用新版本尚未上线、Worker 停止、无 queued/running execution/refresh/assignment（G-1 自检）；数据库处于 0076–0084 已应用状态。
+- **角色前置（B2/B3 硬前置，目标部署态）**：现行 `apps/pm-api/src/main.rs` 以同一 `DATABASE_URL` 运行 `sqlx::migrate!` 与业务查询，即迁移属主与运行时角色相同（`0066_fixture_team_lockdown.sql` 已明示该部署事实）。在该单角色形态下，数据库**无法**区分「普通应用调用者」与「授权分诊/取号路径」，因此**必须先完成角色分离**才允许启用分诊与正式迁移：
+  1. `aipm_migrator`：DDL 属主（执行 0084/0085 及函数属主），不用于应用运行时连接；
+  2. `aipm_app`：应用运行时角色，只有业务表常规 DML 与 `append_discussion_timeline_entry` 等受控函数 EXECUTE，**无**分诊台账写入、无 `discussion_timeline_entry` 直接 INSERT/UPDATE/DELETE、无 `next_sequence` 列 UPDATE；
+  3. `aipm_triage_verifier`：仅可信 Owner 决策验证服务可持；拥有写入 `subject_triage_owner_decision` / `subject_triage_authorization_revocation` 的受控函数 EXECUTE；
+  4. `aipm_triage_authorizer`：仅 Owner 授权分诊会话/服务可持；拥有 `open_triage_batch` / `close_triage_batch` / `record_subject_legacy_triage` 的受控函数 EXECUTE。
+  - 角色是**能力边界**而非第二套用户身份：人类身份始终是 `core.principal(id)`（由 lmms RS256 JWT → `core.principal_identity` 映射 → `is_active_human` DB 核验），授权批次内的 `authorized_by`/`decided_by`/`verified_by` 全部 FK 到 `core.principal(id)`。`SET LOCAL app.owner_principal_id` 仅由可信服务在 JWT 鉴权与 OwnerScope 核验通过后于事务内设置，函数内再次查 `core.principal`（`kind='human' AND is_active`）；GUC 本身不是安全边界，真正的数据库边界是 `REVOKE ... FROM PUBLIC, aipm_app` + 仅授予能力角色 EXECUTE。
+  - 以下 DDL 中的 `CREATE ROLE` / `GRANT` / `REVOKE` 为**目标态规格**；因现有部署未建这些角色，实现任务需按 `infrastructure/` 的部署角色创建流程先建角色再启用 0084（本任务不执行也不假设其已存在）。
 - 失败回滚范围：0085 内全部 DDL/DML（含新表、回填、DROP 列、DROP main_conversation）随事务回滚，无任何半迁移态；0084 台账与 Owner 分诊记录（已提交）保留。恢复方式=修正阻断原因（如补分诊）后重跑 0085；不需要 journal/前滚。0084 自身失败则整体回滚，重跑即可（脚本为幂等形态）。
-- **本任务未执行以下任何 SQL**；验证分级见报告 §7。
+- **本任务未执行以下任何 SQL**；验证分级见 [REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)。
 
 ---
 
@@ -35,11 +44,12 @@
 
 ### 1.1 旧 CHECK 的处理决定（安全方式）
 
-**不调整旧 `goal_chat.subject.chk_subject_status`（保持 `status IN ('active','inactive')`）**，也不向 `goal_chat.subject` 添加任何列。理由：
+**不调整旧 `goal_chat.subject.chk_subject_status`（保持 `status IN ('active','inactive')`）**，也不向 `goal_chat.subject` 添加任何列或触发器。理由：
 
 1. 阶段 A 提交后、正式迁移前，旧应用仍在读取 `subject.status`（旧代码只理解 `active`/`inactive`，见 `crates/pm-application/src/goal_chat/mod.rs` 的 `subject_inactive` 守卫）。若把 `abolished`/`legacy_inactive` 提前写进 `subject.status`，必须放宽旧 CHECK，旧应用读到未知值即语义破损——这是不安全调整。
-2. 分诊结果属于「迁移治理数据」而不是 V0.4 领域状态；把它放进独立 append-only 台账表（schema 扩展），旧表/旧约束/旧应用读取路径零变化，满足「旧 schema 能够合法保存分诊状态」且「不破坏旧应用准备阶段正常读取」。
+2. 分诊结果与授权证据属于「迁移治理数据」而不是 V0.4 领域状态；把它放进独立 append-only 台账表（schema 扩展），旧表/旧约束/旧应用读取路径零变化。
 3. 正式迁移 0085 在**同一事务**内：先删旧 CHECK → 按台账把 `inactive` 映射为新状态（`abolished`+`abolished_at=台账 decided_at`，或 `legacy_inactive`+`abolished_at IS NULL`）→ 再建立新 CHECK(`active`,`abolished`,`legacy_inactive`)。因此旧 CHECK 只在新值写入前被删除、新值写入后由新 CHECK 接管，不存在窗口期。
+4. 分诊期间**不**在旧表上新增「冻结写入」触发器（会破坏准备期旧应用/Worker 正常写入）；改为在 0085 的 S0 以 `FOR UPDATE` 锁定全部待迁移 `subject` 行并做完整快照二次验证 + G-1 静止前置 + 迁移窗口应用写冻结（部署前置）。分诊后若旧行发生任何快照字段变化，G-2 直接 fail-closed 并要求重新分诊。
 
 ### 1.2 DDL（完整可执行；幂等形态）
 
@@ -47,131 +57,469 @@
 -- 0084_goal_chat_inactive_triage_prep.sql — Stage A (additive only; old app compatible)
 -- 不改 goal_chat.subject / goal_chat.message / ... 任何既有表。
 
--- 1) 分诊批次授权台账（证明每一个分诊决定属于 Owner 明确授权的批次；无默认行）
-CREATE TABLE IF NOT EXISTS goal_chat.subject_legacy_triage_batch (
-    batch_id           text PRIMARY KEY,
-    purpose            text NOT NULL,
-    target_migration   text NOT NULL,
-    authorized_by      text NOT NULL,
-    authorized_at      timestamptz NOT NULL,
-    authorization_ref  text NOT NULL,
-    created_at         timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT chk_subject_legacy_triage_batch_purpose
-        CHECK (purpose = 'v04_inactive_triage'),
-    CONSTRAINT chk_subject_legacy_triage_batch_target
-        CHECK (target_migration = '0085_goal_chat_v04_discussion_model'),
-    CONSTRAINT chk_subject_legacy_triage_batch_nonempty
-        CHECK (length(btrim(batch_id)) > 0
-           AND length(btrim(authorized_by)) > 0
-           AND length(btrim(authorization_ref)) > 0)
+-- 0) 角色前置校验（能力角色而非第二套用户身份；缺失即 fail-closed）
+DO $roles$
+BEGIN
+    IF NOT (SELECT bool_and(rolname IS NOT NULL)
+              FROM (VALUES ('aipm_migrator'), ('aipm_app'),
+                           ('aipm_triage_verifier'), ('aipm_triage_authorizer')) AS r(rolname)
+              LEFT JOIN pg_roles ON pg_roles.rolname = r.rolname) THEN
+        RAISE EXCEPTION 'migration_0084_role_precondition_failed: required DB capability roles missing';
+    END IF;
+END $roles$;
+
+-- 1) 外部 Owner Decision Record 的可信验证结果（append-only；数据库不读外部文件，
+--    由可信验证服务核验 dev-ai-om 受控仓的 commit SHA + 文件 SHA-256 后持久化结果）
+CREATE TABLE IF NOT EXISTS goal_chat.subject_triage_owner_decision (
+    decision_id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id                uuid NOT NULL REFERENCES core.tenant(id),
+    purpose                  text NOT NULL,
+    target_migration         text NOT NULL,
+    external_artifact_uri    text NOT NULL,
+    external_git_commit_sha  text NOT NULL,
+    external_artifact_sha256 text NOT NULL,
+    owner_principal_id       uuid NOT NULL REFERENCES core.principal(id),
+    verified_by              uuid NOT NULL REFERENCES core.principal(id),
+    verified_at              timestamptz NOT NULL DEFAULT now(),
+    decision_summary         text NOT NULL,
+    CONSTRAINT chk_triage_decision_purpose CHECK (purpose = 'v04_inactive_triage'),
+    CONSTRAINT chk_triage_decision_target CHECK (target_migration = '0085_goal_chat_v04_discussion_model'),
+    CONSTRAINT chk_triage_decision_git_sha CHECK (external_git_commit_sha ~ '^[0-9a-f]{40}$'),
+    CONSTRAINT chk_triage_decision_file_sha CHECK (external_artifact_sha256 ~ '^[0-9a-f]{64}$'),
+    CONSTRAINT chk_triage_decision_nonempty CHECK (
+        length(btrim(external_artifact_uri)) > 0 AND length(btrim(decision_summary)) > 0),
+    CONSTRAINT uq_triage_decision_artifact
+        UNIQUE (tenant_id, external_git_commit_sha, external_artifact_sha256, purpose)
 );
 
--- 2) 分诊台账（append-only；每次改判追加新 decision_revision；原始快照随行固化）
+-- 2) 授权撤销（append-only；撤销后既有批次与分诊行不可继续写入且 G-2 fail-closed）
+CREATE TABLE IF NOT EXISTS goal_chat.subject_triage_authorization_revocation (
+    decision_id    uuid PRIMARY KEY REFERENCES goal_chat.subject_triage_owner_decision (decision_id),
+    tenant_id      uuid NOT NULL REFERENCES core.tenant(id),
+    revoked_by     uuid NOT NULL REFERENCES core.principal(id),
+    revoked_at     timestamptz NOT NULL DEFAULT now(),
+    reason         text NOT NULL,
+    CONSTRAINT chk_triage_revocation_reason CHECK (length(btrim(reason)) > 0)
+);
+
+-- 3) 决策中显式登记的可分诊受托 principal（append-only；不改变核心身份体系）
+CREATE TABLE IF NOT EXISTS goal_chat.subject_triage_decision_delegate (
+    decision_id  uuid NOT NULL REFERENCES goal_chat.subject_triage_owner_decision (decision_id),
+    principal_id uuid NOT NULL REFERENCES core.principal(id),
+    added_by     uuid NOT NULL REFERENCES core.principal(id),
+    added_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (decision_id, principal_id)
+);
+
+-- 4) 分诊批次授权台账（append-only；authorized_by/authorization_ref 均不可由调用者自由传值）
+CREATE TABLE IF NOT EXISTS goal_chat.subject_triage_batch (
+    batch_id          text PRIMARY KEY,
+    tenant_id         uuid NOT NULL REFERENCES core.tenant(id),
+    purpose           text NOT NULL,
+    target_migration  text NOT NULL,
+    authorized_by     uuid NOT NULL REFERENCES core.principal(id),
+    authorized_at     timestamptz NOT NULL,
+    authorization_ref uuid NOT NULL
+        REFERENCES goal_chat.subject_triage_owner_decision (decision_id),
+    created_by        uuid NOT NULL REFERENCES core.principal(id),
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT chk_triage_batch_purpose CHECK (purpose = 'v04_inactive_triage'),
+    CONSTRAINT chk_triage_batch_target CHECK (target_migration = '0085_goal_chat_v04_discussion_model'),
+    CONSTRAINT chk_triage_batch_nonempty CHECK (length(btrim(batch_id)) > 0)
+);
+
+-- 5) 批次关闭事件（append-only；关闭只阻止新增分诊，不删除既有决定）
+CREATE TABLE IF NOT EXISTS goal_chat.subject_triage_batch_closure (
+    batch_id    text PRIMARY KEY REFERENCES goal_chat.subject_triage_batch (batch_id),
+    tenant_id   uuid NOT NULL REFERENCES core.tenant(id),
+    closed_by   uuid NOT NULL REFERENCES core.principal(id),
+    closed_at   timestamptz NOT NULL DEFAULT now(),
+    reason      text NOT NULL,
+    CONSTRAINT chk_triage_batch_closure_reason CHECK (length(btrim(reason)) > 0)
+);
+
+-- 6) 分诊台账（append-only；每次改判追加新 decision_revision；
+--    完整固化旧 subject 行快照与规范化内容摘要；decided_by 绑定真实 core.principal）
 CREATE TABLE IF NOT EXISTS goal_chat.subject_legacy_triage (
-    id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    subject_id             uuid NOT NULL,
-    decision_revision      integer NOT NULL,
-    tenant_id              uuid NOT NULL,
-    goal_chat_id           uuid NOT NULL,
-    is_root                boolean NOT NULL,
-    original_status        text NOT NULL,
-    original_updated_at    timestamptz NOT NULL,
-    original_title         text,
-    outcome                text NOT NULL,
-    decided_by             text NOT NULL,
-    decided_at             timestamptz NOT NULL,
-    rationale              text NOT NULL,
-    migration_batch        text NOT NULL
-        REFERENCES goal_chat.subject_legacy_triage_batch (batch_id),
-    recorded_at            timestamptz NOT NULL DEFAULT now(),
+    id                                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    subject_id                        uuid NOT NULL,
+    decision_revision                 integer NOT NULL,
+    tenant_id                         uuid NOT NULL,
+    goal_chat_id                      uuid NOT NULL,
+    is_root                           boolean NOT NULL,
+    original_status                   text NOT NULL,
+    original_created_at               timestamptz NOT NULL,
+    original_updated_at               timestamptz NOT NULL,
+    original_title                    text,
+    original_description              text,
+    original_parent_subject_id        uuid,
+    original_fork_message_id          uuid,
+    original_cognition_digest         jsonb,
+    original_cognition_digest_version bigint NOT NULL,
+    snapshot_digest                   text NOT NULL,
+    outcome                           text NOT NULL,
+    decided_by                        uuid NOT NULL REFERENCES core.principal(id),
+    decided_at                        timestamptz NOT NULL,
+    rationale                         text NOT NULL,
+    migration_batch                   text NOT NULL
+        REFERENCES goal_chat.subject_triage_batch (batch_id),
+    recorded_by                       uuid NOT NULL REFERENCES core.principal(id),
+    recorded_at                       timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT uq_subject_legacy_triage_revision UNIQUE (subject_id, decision_revision),
     CONSTRAINT chk_subject_legacy_triage_revision CHECK (decision_revision >= 1),
     CONSTRAINT chk_subject_legacy_triage_original_status CHECK (original_status = 'inactive'),
-    CONSTRAINT chk_subject_legacy_triage_outcome
-        CHECK (outcome IN ('abolished', 'legacy_inactive')),
-    CONSTRAINT chk_subject_legacy_triage_decided_by CHECK (length(btrim(decided_by)) > 0),
-    CONSTRAINT chk_subject_legacy_triage_rationale CHECK (length(btrim(rationale)) > 0)
+    CONSTRAINT chk_subject_legacy_triage_outcome CHECK (outcome IN ('abolished', 'legacy_inactive')),
+    CONSTRAINT chk_subject_legacy_triage_rationale CHECK (length(btrim(rationale)) > 0),
+    CONSTRAINT chk_subject_legacy_triage_digest CHECK (snapshot_digest ~ '^[0-9a-f]{64}$'),
+    CONSTRAINT chk_subject_legacy_triage_digest_version CHECK (original_cognition_digest_version >= 0),
+    CONSTRAINT chk_subject_legacy_triage_root_shape CHECK (
+        is_root = (original_parent_subject_id IS NULL AND original_fork_message_id IS NULL))
 );
 CREATE INDEX IF NOT EXISTS idx_subject_legacy_triage_subject
     ON goal_chat.subject_legacy_triage (subject_id, decision_revision DESC);
 
--- 3) 只追加保护（不允许 UPDATE / DELETE / TRUNCATE 篡改分诊历史）
+-- 7) 只追加保护（所有授权/分诊/撤销/关闭表禁止 UPDATE / DELETE / TRUNCATE）
 CREATE OR REPLACE FUNCTION goal_chat.block_legacy_triage_mutation() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'subject_legacy_triage_append_only';
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp;
 
-DROP TRIGGER IF EXISTS trg_subject_legacy_triage_no_update_delete ON goal_chat.subject_legacy_triage;
-CREATE TRIGGER trg_subject_legacy_triage_no_update_delete
-    BEFORE UPDATE OR DELETE ON goal_chat.subject_legacy_triage
-    FOR EACH ROW EXECUTE FUNCTION goal_chat.block_legacy_triage_mutation();
+DO $trigs$
+DECLARE tbl text;
+BEGIN
+    FOREACH tbl IN ARRAY ARRAY[
+        'subject_triage_owner_decision', 'subject_triage_authorization_revocation',
+        'subject_triage_decision_delegate', 'subject_triage_batch',
+        'subject_triage_batch_closure', 'subject_legacy_triage']
+    LOOP
+        EXECUTE format('DROP TRIGGER IF EXISTS trg_%I_no_update_delete ON goal_chat.%I', tbl, tbl);
+        EXECUTE format($t$CREATE TRIGGER trg_%I_no_update_delete
+            BEFORE UPDATE OR DELETE ON goal_chat.%I
+            FOR EACH ROW EXECUTE FUNCTION goal_chat.block_legacy_triage_mutation()$t$, tbl, tbl);
+        EXECUTE format('DROP TRIGGER IF EXISTS trg_%I_no_truncate ON goal_chat.%I', tbl, tbl);
+        EXECUTE format($t$CREATE TRIGGER trg_%I_no_truncate
+            BEFORE TRUNCATE ON goal_chat.%I
+            FOR EACH STATEMENT EXECUTE FUNCTION goal_chat.block_legacy_triage_mutation()$t$, tbl, tbl);
+    END LOOP;
+END $trigs$;
 
-DROP TRIGGER IF EXISTS trg_subject_legacy_triage_no_truncate ON goal_chat.subject_legacy_triage;
-CREATE TRIGGER trg_subject_legacy_triage_no_truncate
-    BEFORE TRUNCATE ON goal_chat.subject_legacy_triage
-    FOR EACH STATEMENT EXECUTE FUNCTION goal_chat.block_legacy_triage_mutation();
+-- 8) 规范化快照与摘要（纯读旧 subject 行，不依赖 updated_at；sha256 为 PostgreSQL 内置函数）
+CREATE OR REPLACE FUNCTION goal_chat.subject_triage_snapshot(s goal_chat.subject)
+RETURNS jsonb
+LANGUAGE sql IMMUTABLE SET search_path = goal_chat, core, pg_temp AS $$
+    SELECT jsonb_build_object(
+        'id', s.id,
+        'tenant_id', s.tenant_id,
+        'goal_chat_id', s.goal_chat_id,
+        'is_root', (s.parent_subject_id IS NULL AND s.fork_message_id IS NULL),
+        'status', s.status,
+        'parent_subject_id', s.parent_subject_id,
+        'fork_message_id', s.fork_message_id,
+        'title', s.title,
+        'description', s.description,
+        'created_at', to_char(s.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+        'updated_at', to_char(s.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+        'cognition_digest', s.cognition_digest,
+        'cognition_digest_version', s.cognition_digest_version);
+$$;
 
-DROP TRIGGER IF EXISTS trg_subject_legacy_triage_batch_no_update_delete ON goal_chat.subject_legacy_triage_batch;
-CREATE TRIGGER trg_subject_legacy_triage_batch_no_update_delete
-    BEFORE UPDATE OR DELETE ON goal_chat.subject_legacy_triage_batch
-    FOR EACH ROW EXECUTE FUNCTION goal_chat.block_legacy_triage_mutation();
+CREATE OR REPLACE FUNCTION goal_chat.subject_triage_snapshot_digest(s goal_chat.subject)
+RETURNS text
+LANGUAGE sql IMMUTABLE SET search_path = goal_chat, core, pg_temp AS $$
+    SELECT encode(sha256(convert_to(goal_chat.subject_triage_snapshot(s)::text, 'UTF8')), 'hex');
+$$;
 
--- 4) 有效决策视图（每个 subject 取最新 revision）
+-- 逐字段精确比较 + 摘要复核（杜绝仅比较 updated_at 的漏检）
+CREATE OR REPLACE FUNCTION goal_chat.subject_triage_snapshot_matches(
+    s goal_chat.subject, t goal_chat.subject_legacy_triage)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = goal_chat, core, pg_temp AS $$
+    SELECT s.id = t.subject_id
+       AND s.tenant_id = t.tenant_id
+       AND s.goal_chat_id = t.goal_chat_id
+       AND s.status = t.original_status
+       AND (s.parent_subject_id IS NULL AND s.fork_message_id IS NULL) = t.is_root
+       AND s.parent_subject_id IS NOT DISTINCT FROM t.original_parent_subject_id
+       AND s.fork_message_id IS NOT DISTINCT FROM t.original_fork_message_id
+       AND s.title IS NOT DISTINCT FROM t.original_title
+       AND s.description IS NOT DISTINCT FROM t.original_description
+       AND s.created_at = t.original_created_at
+       AND s.updated_at = t.original_updated_at
+       AND s.cognition_digest IS NOT DISTINCT FROM t.original_cognition_digest
+       AND s.cognition_digest_version = t.original_cognition_digest_version
+       AND goal_chat.subject_triage_snapshot_digest(s) = t.snapshot_digest;
+$$;
+
+-- 迁移后复核用：status 已由 inactive 改判，按原 status='inactive' 还原快照摘要并逐字段复核
+CREATE OR REPLACE FUNCTION goal_chat.subject_triage_snapshot_matches_poststatus(
+    s goal_chat.subject, t goal_chat.subject_legacy_triage)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = goal_chat, core, pg_temp AS $$
+    SELECT s.id = t.subject_id
+       AND s.tenant_id = t.tenant_id
+       AND s.goal_chat_id = t.goal_chat_id
+       AND (s.parent_subject_id IS NULL AND s.fork_message_id IS NULL) = t.is_root
+       AND s.parent_subject_id IS NOT DISTINCT FROM t.original_parent_subject_id
+       AND s.fork_message_id IS NOT DISTINCT FROM t.original_fork_message_id
+       AND s.title IS NOT DISTINCT FROM t.original_title
+       AND s.description IS NOT DISTINCT FROM t.original_description
+       AND s.created_at = t.original_created_at
+       AND s.updated_at = t.original_updated_at
+       AND s.cognition_digest IS NOT DISTINCT FROM t.original_cognition_digest
+       AND s.cognition_digest_version = t.original_cognition_digest_version
+       AND encode(sha256(convert_to(
+               jsonb_set(goal_chat.subject_triage_snapshot(s), '{status}', '"inactive"'::jsonb)::text,
+               'UTF8')), 'hex') = t.snapshot_digest;
+$$;
+
+-- 9) 有效决策 / 有效授权 / 待分诊清单视图
+CREATE OR REPLACE VIEW goal_chat.subject_triage_owner_decision_effective AS
+SELECT d.*
+FROM goal_chat.subject_triage_owner_decision d
+WHERE NOT EXISTS (
+    SELECT 1 FROM goal_chat.subject_triage_authorization_revocation r
+     WHERE r.decision_id = d.decision_id);
+
 CREATE OR REPLACE VIEW goal_chat.subject_legacy_triage_effective AS
 SELECT DISTINCT ON (t.subject_id) t.*
 FROM goal_chat.subject_legacy_triage t
 ORDER BY t.subject_id, t.decision_revision DESC;
 
--- 5) 待分诊清单：状态 inactive 但无有效决策 / 快照已过期（updated_at 变化）
 CREATE OR REPLACE VIEW goal_chat.subject_legacy_triage_pending AS
 SELECT s.id AS subject_id, s.tenant_id, s.goal_chat_id, s.status, s.updated_at,
        CASE
          WHEN t.subject_id IS NULL THEN 'missing_decision'
-         ELSE 'snapshot_changed_retriage_required'
-       END AS pending_reason
+         WHEN EXISTS (
+             SELECT 1 FROM goal_chat.subject_triage_batch b
+              JOIN goal_chat.subject_triage_authorization_revocation r
+                ON r.decision_id = b.authorization_ref
+              WHERE b.batch_id = t.migration_batch AND b.tenant_id = s.tenant_id)
+           THEN 'authorization_revoked'
+         WHEN NOT goal_chat.subject_triage_snapshot_matches(s, t)
+           THEN 'snapshot_changed_retriage_required'
+         ELSE 'ready'
+       END AS pending_reason,
+       ARRAY[
+         CASE WHEN s.tenant_id IS DISTINCT FROM t.tenant_id THEN 'tenant_id' END,
+         CASE WHEN s.goal_chat_id IS DISTINCT FROM t.goal_chat_id THEN 'goal_chat_id' END,
+         CASE WHEN s.status IS DISTINCT FROM t.original_status THEN 'status' END,
+         CASE WHEN (s.parent_subject_id IS NULL AND s.fork_message_id IS NULL)
+                   IS DISTINCT FROM t.is_root THEN 'is_root' END,
+         CASE WHEN s.parent_subject_id IS NOT DISTINCT FROM t.original_parent_subject_id
+                THEN NULL ELSE 'parent_subject_id' END,
+         CASE WHEN s.fork_message_id IS NOT DISTINCT FROM t.original_fork_message_id
+                THEN NULL ELSE 'fork_message_id' END,
+         CASE WHEN s.title IS NOT DISTINCT FROM t.original_title THEN NULL ELSE 'title' END,
+         CASE WHEN s.description IS NOT DISTINCT FROM t.original_description
+                THEN NULL ELSE 'description' END,
+         CASE WHEN s.created_at IS DISTINCT FROM t.original_created_at THEN 'created_at' END,
+         CASE WHEN s.updated_at IS DISTINCT FROM t.original_updated_at THEN 'updated_at' END,
+         CASE WHEN s.cognition_digest IS NOT DISTINCT FROM t.original_cognition_digest
+                THEN NULL ELSE 'cognition_digest' END,
+         CASE WHEN s.cognition_digest_version IS DISTINCT FROM t.original_cognition_digest_version
+                THEN 'cognition_digest_version' END,
+         CASE WHEN goal_chat.subject_triage_snapshot_digest(s) = t.snapshot_digest
+                THEN NULL ELSE 'snapshot_digest' END
+       ] AS changed_fields
 FROM goal_chat.subject s
 LEFT JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
-WHERE s.status = 'inactive'
-  AND (t.subject_id IS NULL
-    OR t.original_status IS DISTINCT FROM s.status
-    OR t.original_updated_at IS DISTINCT FROM s.updated_at
-    OR t.tenant_id IS DISTINCT FROM s.tenant_id
-    OR t.goal_chat_id IS DISTINCT FROM s.goal_chat_id);
+WHERE s.status = 'inactive';
 
--- 6) 受控记录函数：检查批次已授权、subject 确为 inactive、必填字段非空、decided_at 合理；
---    同一决定重复调用幂等返回既有 revision，不产生重复行。
+-- 10) 权限收敛：普通应用角色不可直写台账/授权表或直调受控函数
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON
+    goal_chat.subject_triage_owner_decision,
+    goal_chat.subject_triage_authorization_revocation,
+    goal_chat.subject_triage_decision_delegate,
+    goal_chat.subject_triage_batch,
+    goal_chat.subject_triage_batch_closure,
+    goal_chat.subject_legacy_triage
+    FROM PUBLIC, aipm_app;
+GRANT SELECT ON
+    goal_chat.subject_triage_owner_decision,
+    goal_chat.subject_triage_authorization_revocation,
+    goal_chat.subject_triage_decision_delegate,
+    goal_chat.subject_triage_batch,
+    goal_chat.subject_triage_batch_closure,
+    goal_chat.subject_legacy_triage
+    TO aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
+
+-- 11) 受控写入函数（SECURITY DEFINER，锁 search_path；身份经 core.principal 实核；
+--     全部 REVOKE EXECUTE FROM PUBLIC，仅授予对应能力角色）
+CREATE OR REPLACE FUNCTION goal_chat.triage_actor_principal_id()
+RETURNS uuid
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_id uuid;
+BEGIN
+    v_id := nullif(current_setting('app.owner_principal_id', true), '')::uuid;
+    IF v_id IS NULL THEN
+        RAISE EXCEPTION 'triage_authenticated_principal_required';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM core.principal p
+                    WHERE p.id = v_id AND p.kind = 'human' AND p.is_active) THEN
+        RAISE EXCEPTION 'triage_actor_not_active_human:%', v_id;
+    END IF;
+    RETURN v_id;
+END $$;
+
+-- 11.1 可信验证服务持久化外部 ODR 验证结果（外部文件真实性由服务验证，DB 只存验证结论）
+CREATE OR REPLACE FUNCTION goal_chat.record_owner_decision_verification(
+    p_decision_id              uuid,
+    p_tenant_id                uuid,
+    p_external_artifact_uri    text,
+    p_external_git_commit_sha  text,
+    p_external_artifact_sha256 text,
+    p_owner_principal_id       uuid,
+    p_decision_summary         text
+) RETURNS goal_chat.subject_triage_owner_decision
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_verifier uuid := goal_chat.triage_actor_principal_id();
+    v_row      goal_chat.subject_triage_owner_decision%ROWTYPE;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM core.principal p
+                    WHERE p.id = p_owner_principal_id AND p.kind = 'human' AND p.is_active) THEN
+        RAISE EXCEPTION 'triage_owner_not_active_human:%', p_owner_principal_id;
+    END IF;
+    INSERT INTO goal_chat.subject_triage_owner_decision
+        (decision_id, tenant_id, purpose, target_migration, external_artifact_uri,
+         external_git_commit_sha, external_artifact_sha256, owner_principal_id,
+         verified_by, decision_summary)
+    VALUES
+        (p_decision_id, p_tenant_id, 'v04_inactive_triage',
+         '0085_goal_chat_v04_discussion_model', p_external_artifact_uri,
+         p_external_git_commit_sha, p_external_artifact_sha256, p_owner_principal_id,
+         v_verifier, p_decision_summary)
+    RETURNING * INTO v_row;
+    RETURN v_row;
+END $$;
+
+-- 11.2 授权撤销（append-only；撤销后不可恢复，需重新出具 Owner 决策）
+CREATE OR REPLACE FUNCTION goal_chat.revoke_owner_decision(
+    p_decision_id uuid, p_reason text)
+RETURNS goal_chat.subject_triage_authorization_revocation
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_actor uuid := goal_chat.triage_actor_principal_id();
+    d       goal_chat.subject_triage_owner_decision%ROWTYPE;
+    v_row   goal_chat.subject_triage_authorization_revocation%ROWTYPE;
+BEGIN
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
+     WHERE decision_id = p_decision_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_decision_not_found_or_revoked:%', p_decision_id; END IF;
+    IF v_actor <> d.owner_principal_id
+       AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                        WHERE dd.decision_id = p_decision_id AND dd.principal_id = v_actor) THEN
+        RAISE EXCEPTION 'triage_revoke_forbidden';
+    END IF;
+    IF p_reason IS NULL OR length(btrim(p_reason)) = 0 THEN
+        RAISE EXCEPTION 'triage_revoke_reason_required';
+    END IF;
+    INSERT INTO goal_chat.subject_triage_authorization_revocation
+        (decision_id, tenant_id, revoked_by, reason)
+    VALUES (p_decision_id, d.tenant_id, v_actor, p_reason)
+    RETURNING * INTO v_row;
+    RETURN v_row;
+END $$;
+
+-- 11.3 建立批次：tenant/purpose/target/authorized_by/authorization_ref 全部从有效 Owner 决策派生
+CREATE OR REPLACE FUNCTION goal_chat.open_triage_batch(
+    p_batch_id text, p_decision_id uuid)
+RETURNS goal_chat.subject_triage_batch
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_actor uuid := goal_chat.triage_actor_principal_id();
+    d       goal_chat.subject_triage_owner_decision%ROWTYPE;
+    v_row   goal_chat.subject_triage_batch%ROWTYPE;
+BEGIN
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
+     WHERE decision_id = p_decision_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_decision_not_found_or_revoked:%', p_decision_id; END IF;
+    IF v_actor <> d.owner_principal_id
+       AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                        WHERE dd.decision_id = p_decision_id AND dd.principal_id = v_actor) THEN
+        RAISE EXCEPTION 'triage_batch_open_forbidden';
+    END IF;
+    INSERT INTO goal_chat.subject_triage_batch
+        (batch_id, tenant_id, purpose, target_migration, authorized_by,
+         authorized_at, authorization_ref, created_by)
+    VALUES
+        (p_batch_id, d.tenant_id, d.purpose, d.target_migration, d.owner_principal_id,
+         now(), d.decision_id, v_actor)
+    RETURNING * INTO v_row;
+    RETURN v_row;
+END $$;
+
+-- 11.4 关闭批次：只阻止后续新增分诊，既有决定继续有效（除非其授权被撤销）
+CREATE OR REPLACE FUNCTION goal_chat.close_triage_batch(
+    p_batch_id text, p_reason text)
+RETURNS goal_chat.subject_triage_batch_closure
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_actor uuid := goal_chat.triage_actor_principal_id();
+    b       goal_chat.subject_triage_batch%ROWTYPE;
+    v_row   goal_chat.subject_triage_batch_closure%ROWTYPE;
+BEGIN
+    SELECT * INTO b FROM goal_chat.subject_triage_batch WHERE batch_id = p_batch_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_batch_not_found:%', p_batch_id; END IF;
+    IF v_actor <> b.authorized_by
+       AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                        WHERE dd.decision_id = b.authorization_ref AND dd.principal_id = v_actor) THEN
+        RAISE EXCEPTION 'triage_batch_close_forbidden';
+    END IF;
+    IF p_reason IS NULL OR length(btrim(p_reason)) = 0 THEN
+        RAISE EXCEPTION 'triage_batch_close_reason_required';
+    END IF;
+    INSERT INTO goal_chat.subject_triage_batch_closure (batch_id, tenant_id, closed_by, reason)
+    VALUES (p_batch_id, b.tenant_id, v_actor, p_reason)
+    RETURNING * INTO v_row;
+    RETURN v_row;
+END $$;
+
+-- 11.5 逐行分诊：不接受 p_decided_by 参数；decided_by 从可信会话身份派生并实核；
+--      完整快照由 DB 从锁定的 subject 行生成；同一决定幂等，改判追加 revision。
 CREATE OR REPLACE FUNCTION goal_chat.record_subject_legacy_triage(
     p_subject_id      uuid,
     p_outcome         text,
-    p_decided_by      text,
     p_decided_at      timestamptz,
     p_rationale       text,
     p_migration_batch text
 ) RETURNS goal_chat.subject_legacy_triage
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
 DECLARE
-    s      goal_chat.subject%ROWTYPE;
-    b      goal_chat.subject_legacy_triage_batch%ROWTYPE;
-    v_last goal_chat.subject_legacy_triage%ROWTYPE;
-    v_next integer;
-    v_row  goal_chat.subject_legacy_triage%ROWTYPE;
+    v_actor uuid := goal_chat.triage_actor_principal_id();
+    gc      goal_chat.goal_chat%ROWTYPE;
+    s       goal_chat.subject%ROWTYPE;
+    b       goal_chat.subject_triage_batch%ROWTYPE;
+    d       goal_chat.subject_triage_owner_decision%ROWTYPE;
+    v_last  goal_chat.subject_legacy_triage%ROWTYPE;
+    v_digest text;
+    v_next  integer;
+    v_row   goal_chat.subject_legacy_triage%ROWTYPE;
 BEGIN
+    SELECT * INTO b FROM goal_chat.subject_triage_batch WHERE batch_id = p_migration_batch;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_batch_not_authorized:%', p_migration_batch; END IF;
+    IF EXISTS (SELECT 1 FROM goal_chat.subject_triage_batch_closure WHERE batch_id = b.batch_id) THEN
+        RAISE EXCEPTION 'triage_batch_closed:%', p_migration_batch;
+    END IF;
+    SELECT * INTO d FROM goal_chat.subject_triage_owner_decision_effective
+     WHERE decision_id = b.authorization_ref AND tenant_id = b.tenant_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_authorization_revoked:%', b.authorization_ref; END IF;
+    IF v_actor <> d.owner_principal_id
+       AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                        WHERE dd.decision_id = d.decision_id AND dd.principal_id = v_actor) THEN
+        RAISE EXCEPTION 'triage_decided_by_not_authorized:%', v_actor;
+    END IF;
+
+    -- 锁序与 PM-14 一致：goal_chat 首锁 → subject 行锁
+    SELECT * INTO s FROM goal_chat.subject WHERE id = p_subject_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'triage_subject_not_found:%', p_subject_id; END IF;
+    IF s.tenant_id <> b.tenant_id THEN RAISE EXCEPTION 'triage_tenant_mismatch'; END IF;
+    SELECT * INTO gc FROM goal_chat.goal_chat WHERE tenant_id = s.tenant_id AND id = s.goal_chat_id FOR UPDATE;
     SELECT * INTO s FROM goal_chat.subject WHERE id = p_subject_id FOR UPDATE;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'triage_subject_not_found:%', p_subject_id;
-    END IF;
-    IF s.status <> 'inactive' THEN
-        RAISE EXCEPTION 'triage_subject_not_inactive:%', p_subject_id;
-    END IF;
-    SELECT * INTO b FROM goal_chat.subject_legacy_triage_batch WHERE batch_id = p_migration_batch;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'triage_batch_not_authorized:%', p_migration_batch;
-    END IF;
+    IF s.status <> 'inactive' THEN RAISE EXCEPTION 'triage_subject_not_inactive:%', p_subject_id; END IF;
     IF p_outcome IS NULL OR p_outcome NOT IN ('abolished', 'legacy_inactive') THEN
         RAISE EXCEPTION 'triage_outcome_invalid';
-    END IF;
-    IF p_decided_by IS NULL OR length(btrim(p_decided_by)) = 0 THEN
-        RAISE EXCEPTION 'triage_decided_by_required';
     END IF;
     IF p_rationale IS NULL OR length(btrim(p_rationale)) = 0 THEN
         RAISE EXCEPTION 'triage_rationale_required';
@@ -179,18 +527,16 @@ BEGIN
     IF p_decided_at IS NULL OR p_decided_at < b.authorized_at OR p_decided_at > now() THEN
         RAISE EXCEPTION 'triage_decided_at_invalid';
     END IF;
+    v_digest := goal_chat.subject_triage_snapshot_digest(s);
 
     SELECT * INTO v_last FROM goal_chat.subject_legacy_triage
-     WHERE subject_id = p_subject_id
-     ORDER BY decision_revision DESC LIMIT 1;
-
-    IF FOUND
-       AND v_last.outcome = p_outcome
-       AND v_last.decided_by = p_decided_by
+     WHERE subject_id = p_subject_id ORDER BY decision_revision DESC LIMIT 1;
+    IF FOUND AND v_last.outcome = p_outcome
+       AND v_last.decided_by = v_actor
        AND v_last.decided_at = p_decided_at
        AND v_last.rationale = p_rationale
        AND v_last.migration_batch = p_migration_batch
-       AND v_last.original_updated_at = s.updated_at THEN
+       AND v_last.snapshot_digest = v_digest THEN
         RETURN v_last;   -- 幂等重试：不追加新 revision
     END IF;
 
@@ -199,62 +545,114 @@ BEGIN
 
     INSERT INTO goal_chat.subject_legacy_triage
         (subject_id, decision_revision, tenant_id, goal_chat_id, is_root,
-         original_status, original_updated_at, original_title,
-         outcome, decided_by, decided_at, rationale, migration_batch)
+         original_status, original_created_at, original_updated_at,
+         original_title, original_description, original_parent_subject_id,
+         original_fork_message_id, original_cognition_digest,
+         original_cognition_digest_version, snapshot_digest,
+         outcome, decided_by, decided_at, rationale, migration_batch, recorded_by)
     VALUES
         (p_subject_id, v_next, s.tenant_id, s.goal_chat_id,
          (s.parent_subject_id IS NULL AND s.fork_message_id IS NULL),
-         s.status, s.updated_at, s.title,
-         p_outcome, p_decided_by, p_decided_at, p_rationale, p_migration_batch)
+         s.status, s.created_at, s.updated_at, s.title, s.description,
+         s.parent_subject_id, s.fork_message_id, s.cognition_digest,
+         s.cognition_digest_version, v_digest,
+         p_outcome, v_actor, p_decided_at, p_rationale, p_migration_batch, v_actor)
     RETURNING * INTO v_row;
     RETURN v_row;
 END $$;
+
+REVOKE EXECUTE ON FUNCTION
+    goal_chat.triage_actor_principal_id(),
+    goal_chat.record_owner_decision_verification(uuid, uuid, text, text, text, uuid, text),
+    goal_chat.revoke_owner_decision(uuid, text),
+    goal_chat.open_triage_batch(text, uuid),
+    goal_chat.close_triage_batch(text, text),
+    goal_chat.record_subject_legacy_triage(uuid, text, timestamptz, text, text)
+    FROM PUBLIC, aipm_app;
+GRANT EXECUTE ON FUNCTION
+    goal_chat.record_owner_decision_verification(uuid, uuid, text, text, text, uuid, text),
+    goal_chat.revoke_owner_decision(uuid, text)
+    TO aipm_triage_verifier;
+GRANT EXECUTE ON FUNCTION
+    goal_chat.open_triage_batch(text, uuid),
+    goal_chat.close_triage_batch(text, text),
+    goal_chat.record_subject_legacy_triage(uuid, text, timestamptz, text, text)
+    TO aipm_triage_authorizer;
+GRANT EXECUTE ON FUNCTION
+    goal_chat.subject_triage_snapshot(goal_chat.subject),
+    goal_chat.subject_triage_snapshot_digest(goal_chat.subject),
+    goal_chat.subject_triage_snapshot_matches(goal_chat.subject, goal_chat.subject_legacy_triage),
+    goal_chat.subject_triage_snapshot_matches_poststatus(goal_chat.subject, goal_chat.subject_legacy_triage)
+    TO aipm_app, aipm_triage_verifier, aipm_triage_authorizer;
 ```
 
 ---
 
-## 2. 阶段 B：Owner 分诊 runbook（非迁移文件；人工/授权会话执行）
+## 2. 阶段 B：Owner 分诊 runbook（非迁移文件；可信服务 + Owner 授权会话执行）
+
+> **禁止以迁移属主（`aipm_migrator`）或运行时角色（`aipm_app`）直接 `INSERT` 台账或直调受控函数**；必须以 `aipm_triage_verifier` / `aipm_triage_authorizer` 连接，并在**每个事务内**由可信服务在 JWT + `is_active_human` + `ensure_scope_access` 核验通过后执行 `SET LOCAL app.owner_principal_id = '<已认证 core.principal.id>'`。GUC 不是独立安全边界，能力角色授权 + `core.principal` 实核共同构成数据库侧防线。
 
 ```sql
--- B-1 建立 Owner 授权批次（Owner 明确授权后录入；无默认批次）
-INSERT INTO goal_chat.subject_legacy_triage_batch
-    (batch_id, purpose, target_migration, authorized_by, authorized_at, authorization_ref)
-VALUES
-    ('v04-0085-batch-01', 'v04_inactive_triage', '0085_goal_chat_v04_discussion_model',
-     '<Owner 身份记录>', '<Owner 授权时间 timestamptz>', '<Owner 授权记录/链接/决定编号>');
+-- B-0 可信验证服务核验外部 Owner Decision Record（dev-ai-om 受控仓 commit SHA + 文件 SHA-256）
+--     连接角色：aipm_triage_verifier；p_owner_principal_id = ODR 签署 Owner 的 core.principal.id
+--     外部文件真实性由服务侧完成验证，数据库仅持久化验证结论与其哈希锚点
+SET LOCAL app.owner_principal_id = '<验证服务操作人 core.principal.id>';
+SELECT goal_chat.record_owner_decision_verification(
+    p_decision_id              => '<decision uuid>',
+    p_tenant_id                => '<tenant uuid>',
+    p_external_artifact_uri    => 'Idevance/dev-ai-om:result/DEV-TASK-174/... ODR',
+    p_external_git_commit_sha  => '<40 hex git commit sha>',
+    p_external_artifact_sha256 => '<64 hex sha256 of ODR content>',
+    p_owner_principal_id       => '<Owner core.principal.id>',
+    p_decision_summary         => 'Owner 明确授权 0085 inactive 逐行分诊');
 
--- B-2 逐行盘点待分诊记录（只读）
-SELECT p.subject_id, p.tenant_id, p.goal_chat_id, p.status, p.updated_at, p.pending_reason,
-       s.title, s.parent_subject_id, s.fork_message_id
+-- B-1 建立 Owner 授权批次（角色 aipm_triage_authorizer；tenant/authorization_ref/authorized_by 全部从 B-0 决策派生）
+SET LOCAL app.owner_principal_id = '<B-0 中 owner_principal_id 或其受托 principal>';
+SELECT goal_chat.open_triage_batch(
+    p_batch_id    => 'v04-0085-batch-01',
+    p_decision_id => '<B-0 decision uuid>');
+
+-- B-2 逐行盘点待分诊记录（只读；pending_reason 精确区分缺决策/授权撤销/快照变更）
+SELECT p.subject_id, p.tenant_id, p.goal_chat_id, p.status, p.updated_at,
+       p.pending_reason, p.changed_fields,
+       s.title, s.parent_subject_id, s.fork_message_id,
+       goal_chat.subject_triage_snapshot_digest(s) AS current_digest
 FROM goal_chat.subject_legacy_triage_pending p
 JOIN goal_chat.subject s ON s.id = p.subject_id
+WHERE p.pending_reason <> 'ready'
 ORDER BY p.goal_chat_id, p.subject_id;
 
--- B-3 逐行记录 Owner 决定（每行一次；outcome 只能由 Owner 明确指定）
---     outcome='abolished'       → Owner 明确确认该行等价于 V0.4 废除
---     outcome='legacy_inactive' → 语义不可判定，只读保留为 legacy_inactive
+-- B-3 逐行记录 Owner 决定（角色 aipm_triage_authorizer；每行一次；不接受 decided_by 参数）
+--     decided_by 由 DB 从已认证会话身份派生并校验属于 B-0 决策 Owner/受托人；
+--     完整快照与 snapshot_digest 由 DB 从 FOR UPDATE 锁定的 subject 行生成
 SELECT goal_chat.record_subject_legacy_triage(
     p_subject_id      => '<subject uuid>',
-    p_outcome         => 'legacy_inactive',   -- 或 'abolished'
-    p_decided_by      => '<Owner 身份记录>',
-    p_decided_at      => '<决定时间 timestamptz>',
+    p_outcome         => 'legacy_inactive',   -- 或 'abolished'，仅 Owner 明确指定
+    p_decided_at      => '<决定时间 timestamptz ∈ [batch.authorized_at, now()]>',
     p_rationale       => '<Owner 决策依据/备注（必填）>',
     p_migration_batch => 'v04-0085-batch-01');
 
--- B-4 进入 0085 前的门禁检查（必须 0 行待分诊）
-SELECT count(*) AS pending_before_0085 FROM goal_chat.subject_legacy_triage_pending;
+-- B-4 进入 0085 前的门禁检查（必须 0 行待分诊，且全部决策授权未撤销）
+SELECT count(*) AS pending_before_0085
+FROM goal_chat.subject_legacy_triage_pending WHERE pending_reason <> 'ready';
+
+-- B-5 分诊完成后关闭批次（append-only 关闭事件；阻止后续新增分诊，既有决定继续有效）
+SELECT goal_chat.close_triage_batch('v04-0085-batch-01', 'Owner 分诊完成，移交 0085');
+
+-- B-6（仅授权撤销场景）撤销整份 Owner 决策：使相关批次的所有分诊失效，须重新出具 Owner 决策
+-- SELECT goal_chat.revoke_owner_decision('<decision uuid>', 'Owner 撤回授权');
 ```
 
-- 重试：同一决定重复执行 B-3 幂等（函数返回既有 revision，不追加）；改判追加新 revision（append-only 保留历史）。
-- fail-closed：只要 `pending_before_0085 > 0`，0085 的 G-2 抛 `migration_0085_inactive_untriaged` 并整体回滚。
-- 不得由迁移、脚本或实现任务自动生成 `decided_by`/`rationale`/`outcome`；无 Owner 授权批次的行无法写入（函数检查 batch）。
+- 重试：同一决定（同 outcome/decided_by/decided_at/rationale/batch/snapshot_digest）重复执行 B-3 幂等（函数返回既有 revision，不追加）；改判或快照变化后追加新 revision（append-only 保留历史）。
+- fail-closed：只要 `pending_before_0085 > 0`，0085 的 G-2 抛 `migration_0085_inactive_untriaged` / `migration_0085_triage_snapshot_conflict` / `migration_0085_triage_authorization_revoked` 并整体回滚。
+- 不得由迁移、脚本或实现任务代填 `decided_by`/`rationale`/`outcome` 或伪造外部 ODR 验证结论；批次字段与身份均由 DB 受控函数派生，直写台账/决策表因权限收敛与 append-only 触发器被拒。
 
 ---
 
 ## 3. 阶段 C：`migrations/0085_goal_chat_v04_discussion_model.sql`（正式迁移，单一事务）
 
 > 执行方式：`psql -v ON_ERROR_STOP=1 --single-transaction -f migrations/0085_goal_chat_v04_discussion_model.sql`，或 sqlx 默认事务迁移。**文件内不写 BEGIN/COMMIT**。每个步骤前的 `--- 前置 / 结果` 为设计说明；SQL 按顺序直接执行。
-> 关键顺序约束（修复 B1）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 **S4-1** 完成，之后才被使用；legacy 归档表在 S2 已创建、根行在 S4-3 写入归档、子行在 S4-9 才写 `legacy_root_subject_id`；所有新列在首次引用前创建；`uq_message_sequence` 在重编号前删除（避免旧唯一约束与新序号冲突）；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建（避免迁移自身的状态改判被废除触发器拦截）。
+> 关键顺序约束（B1 + 修订轮 3 B2/B3）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 S3/S1 完成，之后才被使用；`uq_message_sequence` 在重编号前删除；S0 G-2 先按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行并做**完整快照逐字段 + SHA-256 摘要 + 授权有效性**验证；S3-7 改判前做事务内二次验证；统一写入函数 `append_discussion_timeline_entry` 与严格追加/不可变触发器在 S4 历史回填完成后于 S9 建立；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建。注：修订轮 2 报告 §1 中的步骤编号（S4-1/S4-3/S4-9）为笔误，以本文件 S1–S12 实际编号为准。
 
 ```sql
 -- =====================================================================
@@ -263,13 +661,17 @@ SELECT count(*) AS pending_before_0085 FROM goal_chat.subject_legacy_triage_pend
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- S0  G-0/G-1/G-2 守卫：schema 版本、静止、inactive 分诊完备
---     前置：旧 schema + 0084 台账
---     结果：不满足任一条件即 RAISE，整个迁移回滚（旧 schema 原样保留）
+-- S0  G-0/G-1/G-2 守卫：schema 版本、静止、可信授权 + 完整快照分诊完备
+--     前置：旧 schema + 0084 台账；锁序遵守 PM-14（goal_chat 首锁 → subject）
+--     结果：锁住全部 inactive subject 行至 COMMIT；不满足任一条件即 RAISE 全回滚
 -- ---------------------------------------------------------------------
 DO $guard$
 DECLARE
-    v_untriaged integer;
+    v_untriaged   integer;
+    v_revoked     integer;
+    v_conflict    integer;
+    v_stale       integer;
+    v_gc          record;
 BEGIN
     IF to_regclass('goal_chat.main_conversation') IS NULL THEN
         RAISE EXCEPTION 'migration_0085_precondition_failed: main_conversation missing';
@@ -278,7 +680,8 @@ BEGIN
         RAISE EXCEPTION 'migration_0085_precondition_failed: goal_discussion already exists';
     END IF;
     IF to_regclass('goal_chat.subject_legacy_triage') IS NULL
-       OR to_regclass('goal_chat.subject_legacy_triage_batch') IS NULL THEN
+       OR to_regclass('goal_chat.subject_triage_batch') IS NULL
+       OR to_regclass('goal_chat.subject_triage_owner_decision') IS NULL THEN
         RAISE EXCEPTION 'migration_0085_precondition_failed: stage A migration 0084 not applied';
     END IF;
 
@@ -292,26 +695,59 @@ BEGIN
         RAISE EXCEPTION 'migration_0085_not_quiescent: member_assignment pending/running';
     END IF;
 
+    -- G-2-a 首锁：按 id 升序锁定所有含 inactive subject 的 GoalChat 行（R3 全局锁序）
+    FOR v_gc IN
+        SELECT DISTINCT s.tenant_id, s.goal_chat_id
+          FROM goal_chat.subject s WHERE s.status = 'inactive'
+         ORDER BY s.tenant_id, s.goal_chat_id
+    LOOP
+        PERFORM 1 FROM goal_chat.goal_chat gc
+         WHERE gc.tenant_id = v_gc.tenant_id AND gc.id = v_gc.goal_chat_id
+           FOR UPDATE;
+    END LOOP;
+
+    -- G-2-b 锁定全部 inactive subject 行至 COMMIT，阻断「比较后、迁移前」变更
+    PERFORM 1 FROM goal_chat.subject WHERE status = 'inactive' ORDER BY id FOR UPDATE;
+
+    -- G-2-c 缺决策 / 授权撤销 / 完整快照逐字段比较（非仅 updated_at）
     SELECT count(*) INTO v_untriaged
     FROM goal_chat.subject s
     LEFT JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
-    WHERE s.status = 'inactive'
-      AND (t.subject_id IS NULL
-        OR t.original_status <> 'inactive'
-        OR t.original_updated_at IS DISTINCT FROM s.updated_at
-        OR t.tenant_id <> s.tenant_id
-        OR t.goal_chat_id <> s.goal_chat_id);
+    WHERE s.status = 'inactive' AND t.subject_id IS NULL;
     IF v_untriaged > 0 THEN
         RAISE EXCEPTION 'migration_0085_inactive_untriaged: % row(s)', v_untriaged;
     END IF;
 
-    IF EXISTS (
-        SELECT 1
-        FROM goal_chat.subject_legacy_triage_effective t
-        JOIN goal_chat.subject s ON s.id = t.subject_id
-        WHERE s.status <> 'inactive'
-    ) THEN
-        RAISE EXCEPTION 'migration_0085_stale_triage_decision';
+    SELECT count(*) INTO v_revoked
+    FROM goal_chat.subject s
+    JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
+    JOIN goal_chat.subject_triage_batch b ON b.batch_id = t.migration_batch AND b.tenant_id = s.tenant_id
+    LEFT JOIN goal_chat.subject_triage_owner_decision_effective d ON d.decision_id = b.authorization_ref
+    LEFT JOIN goal_chat.subject_triage_authorization_revocation r ON r.decision_id = b.authorization_ref
+    WHERE s.status = 'inactive'
+      AND (d.decision_id IS NULL OR r.decision_id IS NOT NULL
+           OR d.tenant_id <> s.tenant_id
+           OR d.purpose <> 'v04_inactive_triage'
+           OR d.target_migration <> '0085_goal_chat_v04_discussion_model');
+    IF v_revoked > 0 THEN
+        RAISE EXCEPTION 'migration_0085_triage_authorization_revoked: % row(s)', v_revoked;
+    END IF;
+
+    SELECT count(*) INTO v_conflict
+    FROM goal_chat.subject s
+    JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
+    WHERE s.status = 'inactive'
+      AND NOT goal_chat.subject_triage_snapshot_matches(s, t);
+    IF v_conflict > 0 THEN
+        RAISE EXCEPTION 'migration_0085_triage_snapshot_conflict: % row(s)', v_conflict;
+    END IF;
+
+    SELECT count(*) INTO v_stale
+    FROM goal_chat.subject_legacy_triage_effective t
+    JOIN goal_chat.subject s ON s.id = t.subject_id
+    WHERE s.status <> 'inactive';
+    IF v_stale > 0 THEN
+        RAISE EXCEPTION 'migration_0085_stale_triage_decision: % row(s)', v_stale;
     END IF;
 END $guard$;
 
@@ -341,7 +777,12 @@ SELECT
       WHERE s.parent_subject_id IS NULL)                               AS root_activations_old,
     (SELECT count(*) FROM goal_chat.cognition_refresh r
        JOIN goal_chat.subject s ON s.id = r.subject_id
-      WHERE s.parent_subject_id IS NULL)                               AS root_refreshes_old;
+      WHERE s.parent_subject_id IS NULL)                               AS root_refreshes_old,
+    (SELECT count(*) FROM goal_chat.subject_triage_owner_decision_effective) AS active_owner_decisions_old,
+    (SELECT md5(COALESCE(string_agg(
+        t.subject_id::text||':'||t.decision_revision::text||':'||t.outcome||':'||
+        t.decided_by::text||':'||t.decided_at::text||':'||t.snapshot_digest, ',' ORDER BY t.id), ''))
+       FROM goal_chat.subject_legacy_triage t)                         AS triage_ledger_sig_old;
 
 -- ---------------------------------------------------------------------
 -- S1  新建 Discussion / 归档 / 统一时间线登记表 / 引用表
@@ -629,9 +1070,27 @@ DELETE FROM goal_chat.cognition_refresh r
 USING goal_chat.subject s
 WHERE r.subject_id = s.id AND s.derived_from_subject_id IS NULL;
 
--- S3-7 按 Owner 分诊台账改判 inactive（G-2 已保证全部已分诊且快照一致）
+-- S3-7 按 Owner 分诊台账改判 inactive（事务内二次验证；G-2 已锁定相关行）
 --      abolished      → status='abolished', abolished_at = Owner 决定时间 decided_at（不伪造 now()/updated_at）
 --      legacy_inactive→ status='legacy_inactive', abolished_at = NULL
+DO $reverify$
+DECLARE v_conflict integer;
+BEGIN
+    SELECT count(*) INTO v_conflict
+    FROM goal_chat.subject s
+    JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
+    JOIN goal_chat.subject_triage_batch b ON b.batch_id = t.migration_batch AND b.tenant_id = s.tenant_id
+    JOIN goal_chat.subject_triage_owner_decision_effective d ON d.decision_id = b.authorization_ref
+    WHERE s.status = 'inactive'
+      AND (NOT goal_chat.subject_triage_snapshot_matches(s, t)
+           OR d.tenant_id <> s.tenant_id
+           OR EXISTS (SELECT 1 FROM goal_chat.subject_triage_authorization_revocation r
+                       WHERE r.decision_id = d.decision_id));
+    IF v_conflict > 0 THEN
+        RAISE EXCEPTION 'migration_0085_triage_secondary_verification_failed: % row(s)', v_conflict;
+    END IF;
+END $reverify$;
+
 UPDATE goal_chat.subject s
 SET status = t.outcome,
     abolished_at = CASE WHEN t.outcome = 'abolished' THEN t.decided_at END
@@ -959,35 +1418,219 @@ CREATE INDEX idx_subject_pointer_final
     WHERE final_conclusion_child_subject_id IS NOT NULL;
 
 -- ---------------------------------------------------------------------
--- S9  统一时间线序号守卫触发器（必须在历史回填完成后创建）
---     前置：全部历史 timeline entry 已插入、next_sequence 已回填
---     结果：任何新 entry 的 sequence 不得超过所属 Discussion 的 next_sequence
+-- S9  B3 严格追加写入函数 + 不可变性触发器 + 权限收敛（必须在历史回填完成后创建）
+--     前置：全部历史 timeline entry 已插入、next_sequence = max(sequence)
+--     结果：应用角色无法直接 INSERT entry / UPDATE next_sequence / 修改或删除已登记条目；
+--           唯一合法取号入口为 append_discussion_timeline_entry，只取得 next_sequence + 1
 -- ---------------------------------------------------------------------
-CREATE FUNCTION goal_chat.enforce_timeline_entry_sequence_guard() RETURNS trigger AS $$
+
+-- S9-1 统一写入函数：锁序遵守 PM-14（goal_chat 首锁 → 目标 subject → 目标 SD/GD），
+--      同一事务内取号 + 更新 next_sequence + 创建登记行；回滚同时撤销三者
+CREATE OR REPLACE FUNCTION goal_chat.append_discussion_timeline_entry(
+    p_tenant_id            uuid,
+    p_goal_chat_id         uuid,
+    p_discussion_kind      text,
+    p_discussion_id        uuid,
+    p_entry_kind           text,
+    p_entry_id             uuid,
+    p_message_id           uuid,
+    p_context_reference_id uuid
+) RETURNS goal_chat.discussion_timeline_entry
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = goal_chat, core, pg_temp AS $$
+DECLARE
+    v_gc        goal_chat.goal_chat%ROWTYPE;
+    v_gd        goal_chat.goal_discussion%ROWTYPE;
+    v_sd        goal_chat.subject_discussion%ROWTYPE;
+    v_sub       goal_chat.subject%ROWTYPE;
+    v_next      bigint;
+    v_max       bigint;
+    v_kind      text;
+    v_row       goal_chat.discussion_timeline_entry%ROWTYPE;
+BEGIN
+    IF p_discussion_kind NOT IN ('goal','subject') THEN
+        RAISE EXCEPTION 'timeline_invalid_discussion_kind';
+    END IF;
+    IF (p_entry_kind = 'message' AND p_message_id IS NOT NULL AND p_context_reference_id IS NULL)
+       OR (p_entry_kind = 'context_reference' AND p_context_reference_id IS NOT NULL AND p_message_id IS NULL) THEN
+        NULL;
+    ELSE
+        RAISE EXCEPTION 'timeline_invalid_entry_child_shape';
+    END IF;
+
+    -- 首锁：GoalChat 行（R3/PM-14）
+    SELECT * INTO v_gc FROM goal_chat.goal_chat
+     WHERE tenant_id = p_tenant_id AND id = p_goal_chat_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'goal_chat_not_found'; END IF;
+    IF v_gc.status <> 'active' THEN RAISE EXCEPTION 'goal_chat_not_active'; END IF;
+
+    IF p_discussion_kind = 'goal' THEN
+        SELECT * INTO v_gd FROM goal_chat.goal_discussion
+         WHERE tenant_id = p_tenant_id AND goal_chat_id = p_goal_chat_id
+           AND id = p_discussion_id FOR UPDATE;
+        IF NOT FOUND THEN RAISE EXCEPTION 'discussion_not_found'; END IF;
+        v_kind := 'goal';
+    ELSE
+        -- 锁序：目标 subject → 目标 subject_discussion
+        SELECT * INTO v_sub FROM goal_chat.subject
+         WHERE tenant_id = p_tenant_id AND goal_chat_id = p_goal_chat_id
+           AND id = (SELECT sd.subject_id FROM goal_chat.subject_discussion sd
+                      WHERE sd.tenant_id = p_tenant_id AND sd.goal_chat_id = p_goal_chat_id
+                        AND sd.id = p_discussion_id)
+           FOR UPDATE;
+        IF NOT FOUND OR v_sub.status <> 'active' THEN
+            RAISE EXCEPTION 'discussion_archived';
+        END IF;
+        SELECT * INTO v_sd FROM goal_chat.subject_discussion
+         WHERE tenant_id = p_tenant_id AND goal_chat_id = p_goal_chat_id
+           AND id = p_discussion_id FOR UPDATE;
+        IF NOT FOUND OR v_sd.status <> 'active' THEN
+            RAISE EXCEPTION 'discussion_archived';
+        END IF;
+        v_kind := 'subject';
+    END IF;
+
+    -- 原子取号（行锁下唯一线性化点；回滚一并撤销）
+    IF v_kind = 'goal' THEN
+        UPDATE goal_chat.goal_discussion SET next_sequence = next_sequence + 1
+         WHERE tenant_id = p_tenant_id AND goal_chat_id = p_goal_chat_id AND id = p_discussion_id
+        RETURNING next_sequence INTO v_next;
+    ELSE
+        UPDATE goal_chat.subject_discussion SET next_sequence = next_sequence + 1
+         WHERE tenant_id = p_tenant_id AND goal_chat_id = p_goal_chat_id AND id = p_discussion_id
+        RETURNING next_sequence INTO v_next;
+    END IF;
+
+    SELECT COALESCE(max(e.sequence), 0) INTO v_max
+      FROM goal_chat.discussion_timeline_entry e
+     WHERE e.tenant_id = p_tenant_id AND e.discussion_kind = v_kind AND e.discussion_id = p_discussion_id;
+    IF v_next <> v_max + 1 THEN
+        RAISE EXCEPTION 'timeline_sequence_drift: next=% max=%', v_next, v_max;
+    END IF;
+
+    -- 事务内分配凭据：供 BEFORE INSERT 守卫做纵深防御（非独立安全边界）
+    PERFORM set_config('goal_chat.timeline_allocated', '1', true);
+
+    INSERT INTO goal_chat.discussion_timeline_entry
+        (id, tenant_id, goal_chat_id, discussion_kind, discussion_id,
+         goal_discussion_id, subject_discussion_id, sequence, entry_kind,
+         message_id, context_reference_id)
+    VALUES
+        (p_entry_id, p_tenant_id, p_goal_chat_id, v_kind, p_discussion_id,
+         CASE WHEN v_kind = 'goal' THEN p_discussion_id END,
+         CASE WHEN v_kind = 'subject' THEN p_discussion_id END,
+         v_next, p_entry_kind, p_message_id, p_context_reference_id)
+    RETURNING * INTO v_row;
+    RETURN v_row;
+END $$;
+
+-- S9-2 严格追加 + 不可变守卫（BEFORE INSERT 要求 sequence == 当前 next_sequence 且有分配凭据；
+--      UPDATE / DELETE 无条件拒绝，含数据库属主在内均不可改写已登记历史）
+CREATE OR REPLACE FUNCTION goal_chat.enforce_timeline_entry_strict_append() RETURNS trigger AS $$
 DECLARE
     v_next bigint;
 BEGIN
+    IF TG_OP = 'UPDATE' OR TG_OP = 'DELETE' THEN
+        RAISE EXCEPTION 'timeline_entry_immutable';
+    END IF;
+    IF current_setting('goal_chat.timeline_allocated', true) <> '1' THEN
+        RAISE EXCEPTION 'timeline_entry_direct_insert_forbidden';
+    END IF;
     IF NEW.discussion_kind = 'goal' THEN
         SELECT next_sequence INTO v_next FROM goal_chat.goal_discussion
          WHERE tenant_id = NEW.tenant_id AND goal_chat_id = NEW.goal_chat_id AND id = NEW.discussion_id;
-    ELSIF NEW.discussion_kind = 'subject' THEN
+    ELSE
         SELECT next_sequence INTO v_next FROM goal_chat.subject_discussion
          WHERE tenant_id = NEW.tenant_id AND goal_chat_id = NEW.goal_chat_id AND id = NEW.discussion_id;
-    ELSE
-        RAISE EXCEPTION 'timeline_entry_invalid_discussion_kind';
     END IF;
     IF v_next IS NULL THEN
         RAISE EXCEPTION 'timeline_entry_discussion_not_found';
     END IF;
-    IF NEW.sequence > v_next THEN
-        RAISE EXCEPTION 'timeline_entry_sequence_exceeds_next_sequence';
+    -- 严格相等：既拒绝旧序号（< next_sequence）也拒绝跳号（> next_sequence）
+    IF NEW.sequence <> v_next THEN
+        RAISE EXCEPTION 'timeline_entry_sequence_must_equal_next_sequence: got=% expected=%', NEW.sequence, v_next;
     END IF;
     RETURN NEW;
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp;
 
-CREATE TRIGGER trg_timeline_entry_sequence_guard
-    BEFORE INSERT ON goal_chat.discussion_timeline_entry
-    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_timeline_entry_sequence_guard();
+CREATE TRIGGER trg_timeline_entry_strict_append
+    BEFORE INSERT OR UPDATE OR DELETE ON goal_chat.discussion_timeline_entry
+    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_timeline_entry_strict_append();
+
+-- S9-3 已登记 Message / ContextReference 身份锚不可变、禁止删除
+CREATE OR REPLACE FUNCTION goal_chat.enforce_timeline_child_immutable() RETURNS trigger AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        RAISE EXCEPTION 'timeline_child_immutable';
+    END IF;
+    IF TG_TABLE_NAME = 'message' THEN
+        IF OLD.id IS DISTINCT FROM NEW.id
+           OR OLD.tenant_id IS DISTINCT FROM NEW.tenant_id
+           OR OLD.goal_chat_id IS DISTINCT FROM NEW.goal_chat_id
+           OR OLD.goal_discussion_id IS DISTINCT FROM NEW.goal_discussion_id
+           OR OLD.subject_discussion_id IS DISTINCT FROM NEW.subject_discussion_id
+           OR OLD.timeline_discussion_kind IS DISTINCT FROM NEW.timeline_discussion_kind
+           OR OLD.timeline_discussion_id IS DISTINCT FROM NEW.timeline_discussion_id
+           OR OLD.timeline_entry_id IS DISTINCT FROM NEW.timeline_entry_id
+           OR OLD.sequence IS DISTINCT FROM NEW.sequence THEN
+            RAISE EXCEPTION 'timeline_child_identity_immutable';
+        END IF;
+    ELSE
+        IF OLD.id IS DISTINCT FROM NEW.id
+           OR OLD.tenant_id IS DISTINCT FROM NEW.tenant_id
+           OR OLD.goal_chat_id IS DISTINCT FROM NEW.goal_chat_id
+           OR OLD.timeline_entry_id IS DISTINCT FROM NEW.timeline_entry_id
+           OR OLD.target_discussion_kind IS DISTINCT FROM NEW.target_discussion_kind
+           OR OLD.target_discussion_id IS DISTINCT FROM NEW.target_discussion_id
+           OR OLD.target_goal_discussion_id IS DISTINCT FROM NEW.target_goal_discussion_id
+           OR OLD.target_subject_discussion_id IS DISTINCT FROM NEW.target_subject_discussion_id
+           OR OLD.sequence IS DISTINCT FROM NEW.sequence
+           OR OLD.source_message_id IS DISTINCT FROM NEW.source_message_id
+           OR OLD.created_by IS DISTINCT FROM NEW.created_by
+           OR OLD.created_at IS DISTINCT FROM NEW.created_at THEN
+            RAISE EXCEPTION 'timeline_child_identity_immutable';
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp;
+
+CREATE TRIGGER trg_message_timeline_immutable
+    BEFORE UPDATE OR DELETE ON goal_chat.message
+    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_timeline_child_immutable();
+CREATE TRIGGER trg_context_reference_timeline_immutable
+    BEFORE UPDATE OR DELETE ON goal_chat.context_reference
+    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_timeline_child_immutable();
+
+-- S9-4 Discussion.next_sequence 只能由统一写入函数递增，禁止回退或人工修改
+CREATE OR REPLACE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic() RETURNS trigger AS $$
+BEGIN
+    IF NEW.next_sequence <> OLD.next_sequence
+       AND (NEW.next_sequence <> OLD.next_sequence + 1
+            OR current_setting('goal_chat.timeline_allocated', true) <> '1') THEN
+        RAISE EXCEPTION 'timeline_next_sequence_write_forbidden';
+    END IF;
+    RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = goal_chat, core, pg_temp;
+
+CREATE TRIGGER trg_goal_discussion_next_sequence_guard
+    BEFORE UPDATE ON goal_chat.goal_discussion
+    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic();
+CREATE TRIGGER trg_subject_discussion_next_sequence_guard
+    BEFORE UPDATE ON goal_chat.subject_discussion
+    FOR EACH ROW EXECUTE FUNCTION goal_chat.enforce_discussion_next_sequence_monotonic();
+
+-- S9-5 权限收敛：应用角色失去直写 entry / next_sequence / 删除子行的能力
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON goal_chat.discussion_timeline_entry FROM PUBLIC, aipm_app;
+GRANT SELECT ON goal_chat.discussion_timeline_entry TO aipm_app;
+REVOKE UPDATE ON goal_chat.goal_discussion FROM PUBLIC, aipm_app;
+REVOKE UPDATE ON goal_chat.subject_discussion FROM PUBLIC, aipm_app;
+GRANT UPDATE (status, archived_at) ON goal_chat.subject_discussion TO aipm_app;
+REVOKE DELETE ON goal_chat.message, goal_chat.context_reference FROM PUBLIC, aipm_app;
+REVOKE EXECUTE ON FUNCTION goal_chat.append_discussion_timeline_entry(
+    uuid, uuid, text, uuid, text, uuid, uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION goal_chat.append_discussion_timeline_entry(
+    uuid, uuid, text, uuid, text, uuid, uuid, uuid) TO aipm_app;
+-- 调用路径：消息追加 / 显式引用创建 / Worker 最终回复均须先调用本函数取号，
+-- 再在同一事务插入对应子行（message / context_reference）；参见物理模型 PM-12 与 HTTP 契约 §3.2/§3.3。
 
 -- ---------------------------------------------------------------------
 -- S10 指针触发器（PM-10 active 目标 / PM-10-B 废除侧无指针）
@@ -1041,7 +1684,7 @@ CREATE TRIGGER trg_subject_abolish_no_pointer
 -- ---------------------------------------------------------------------
 -- S11 退役阶段 A 记录函数（台账表/视图/只追加触发器保留作审计），并删除旧主会话表
 -- ---------------------------------------------------------------------
-DROP FUNCTION goal_chat.record_subject_legacy_triage(uuid, text, text, timestamptz, text, text);
+DROP FUNCTION goal_chat.record_subject_legacy_triage(uuid, text, timestamptz, text, text);
 DROP TABLE goal_chat.main_conversation;
 
 -- ---------------------------------------------------------------------
@@ -1198,6 +1841,19 @@ BEGIN
     WHERE (s.status = 'abolished' AND (t.outcome <> 'abolished' OR s.abolished_at IS DISTINCT FROM t.decided_at))
        OR (s.status = 'legacy_inactive' AND (t.outcome <> 'legacy_inactive' OR s.abolished_at IS NOT NULL));
     IF v <> 0 THEN RAISE EXCEPTION 'assert_failed: triage mapping/abolished_at mismatch (%)', v; END IF;
+    -- 每个映射后的非 active 行必须逐字段通过完整快照验证（非仅 updated_at）
+    SELECT count(*) INTO v
+    FROM goal_chat.subject s
+    JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
+    JOIN goal_chat.subject_triage_batch b ON b.batch_id = t.migration_batch AND b.tenant_id = s.tenant_id
+    JOIN goal_chat.subject_triage_owner_decision_effective d ON d.decision_id = b.authorization_ref
+    WHERE s.status IN ('abolished','legacy_inactive')
+      AND (NOT goal_chat.subject_triage_snapshot_matches_poststatus(s, t)
+           OR d.tenant_id <> s.tenant_id
+           OR (t.decided_by <> d.owner_principal_id
+               AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                                WHERE dd.decision_id = d.decision_id AND dd.principal_id = t.decided_by)));
+    IF v <> 0 THEN RAISE EXCEPTION 'assert_failed: triage snapshot/authorization provenance mismatch (%)', v; END IF;
     SELECT count(*) INTO v
     FROM goal_chat.subject s
     WHERE s.status = 'abolished'
@@ -1223,6 +1879,21 @@ BEGIN
     v_expected := snap.nonroot_subjects_old;
     SELECT count(*) INTO v FROM goal_chat.subject;
     IF v <> v_expected THEN RAISE EXCEPTION 'assert_failed: final subject count'; END IF;
+
+    -- A10 B2 授权与快照台账完整性：授权未撤销、决策可追溯至外部 ODR 哈希、
+    --    审计台账在迁移期间未被篡改
+    SELECT count(*) INTO v FROM goal_chat.subject_triage_authorization_revocation;
+    IF v > 0 THEN RAISE EXCEPTION 'assert_failed: revoked authorization present at migration commit'; END IF;
+    SELECT count(*) INTO v FROM goal_chat.subject_triage_owner_decision_effective;
+    IF v <> snap.active_owner_decisions_old THEN
+        RAISE EXCEPTION 'assert_failed: owner decision count drift';
+    END IF;
+    IF (SELECT md5(COALESCE(string_agg(
+        t.subject_id::text||':'||t.decision_revision::text||':'||t.outcome||':'||
+        t.decided_by::text||':'||t.decided_at::text||':'||t.snapshot_digest, ',' ORDER BY t.id), ''))
+       FROM goal_chat.subject_legacy_triage t) IS DISTINCT FROM snap.triage_ledger_sig_old THEN
+        RAISE EXCEPTION 'assert_failed: triage ledger changed during 0085';
+    END IF;
 END $assert$;
 ```
 
@@ -1265,17 +1936,43 @@ FROM goal_chat.discussion_timeline_entry
 GROUP BY tenant_id, discussion_kind, discussion_id, sequence
 HAVING count(*) > 1;
 
--- D-5 inactive / 分诊结果分布 & abolished_at 来源核对（应返回 0 行异常）
-SELECT s.id, s.status, s.abolished_at, t.outcome, t.decided_at
+-- D-5 inactive / 分诊结果分布、完整快照与授权来源核对（应返回 0 行异常）
+SELECT s.id, s.status, s.abolished_at, t.outcome, t.decided_at, t.decided_by, t.migration_batch
 FROM goal_chat.subject s
 LEFT JOIN goal_chat.subject_legacy_triage_effective t ON t.subject_id = s.id
+LEFT JOIN goal_chat.subject_triage_batch b ON b.batch_id = t.migration_batch AND b.tenant_id = s.tenant_id
+LEFT JOIN goal_chat.subject_triage_owner_decision_effective d ON d.decision_id = b.authorization_ref
 WHERE s.status = 'inactive'
    OR (s.status = 'abolished' AND (t.outcome IS DISTINCT FROM 'abolished' OR s.abolished_at IS DISTINCT FROM t.decided_at))
-   OR (s.status = 'legacy_inactive' AND (t.outcome IS DISTINCT FROM 'legacy_inactive' OR s.abolished_at IS NOT NULL));
+   OR (s.status = 'legacy_inactive' AND (t.outcome IS DISTINCT FROM 'legacy_inactive' OR s.abolished_at IS NOT NULL))
+   OR (s.status IN ('abolished','legacy_inactive')
+       AND (NOT goal_chat.subject_triage_snapshot_matches_poststatus(s, t)
+            OR d.decision_id IS NULL
+            OR d.tenant_id <> s.tenant_id
+            OR (t.decided_by <> d.owner_principal_id
+                AND NOT EXISTS (SELECT 1 FROM goal_chat.subject_triage_decision_delegate dd
+                                 WHERE dd.decision_id = d.decision_id AND dd.principal_id = t.decided_by))));
 
 -- D-6 Output owner 与迁移前快照对比（迁移前在同一库执行并把结果留档）
 SELECT md5(COALESCE(string_agg(tenant_id::text||':'||goal_chat_id::text||':'||id::text, ',' ORDER BY id), '')) AS output_owner_sig_after
 FROM goal_chat.output;
+
+-- D-7 B3 严格追加 / 不可变性对象在位检查（应返回 0 行）
+SELECT 'missing_strict_append_function' AS check_item, count(*) AS violations
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'goal_chat' AND p.proname = 'append_discussion_timeline_entry'
+UNION ALL
+SELECT 'missing_strict_append_trigger', count(*)
+FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
+  AND t.tgname = 'trg_timeline_entry_strict_append'
+UNION ALL
+SELECT 'app_has_direct_entry_write', count(*)
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'goal_chat' AND c.relname = 'discussion_timeline_entry'
+  AND (has_table_privilege('aipm_app', c.oid, 'INSERT')
+    OR has_table_privilege('aipm_app', c.oid, 'UPDATE')
+    OR has_table_privilege('aipm_app', c.oid, 'DELETE'));
 ```
 
 ---
@@ -1284,7 +1981,9 @@ FROM goal_chat.output;
 
 | 对象 | 创建位置 | 首次使用位置 | 核对 |
 |---|---|---|---|
-| `goal_chat.subject_legacy_triage_batch/triage` + 视图 + 函数 | 迁移 0084 S-A | 0085 S0 G-2 / S2 / S3-5 / S3-7 | 先建后用 ✅ |
+| 能力角色 `aipm_migrator/app/triage_verifier/triage_authorizer` | 部署前置（0084 前） | 0084 §1.0 校验 + §1.10 GRANT/REVOKE | 先建后用 ✅ |
+| `subject_triage_owner_decision` / `_revocation` / `_delegate` / `_batch` / `_batch_closure` / `subject_legacy_triage` + 视图 + 受控函数 | 迁移 0084 §1 | 0084 §2 runbook；0085 S0 G-2 / S2 / S3-5 / S3-7 / S12 A7/A10 | 先建后用 ✅ |
+| `subject_triage_snapshot*` 摘要/逐字段比较函数 | 迁移 0084 §1.8 | 0084 §1.9 视图、§1.11.5；0085 S0 G-2 / S3-7 / S12 A7；§4 D-5 | 先建后用 ✅ |
 | `goal_chat.goal_discussion` | 0085 S1-1 | S2 回填 / S4 entry FK / S5 execution FK / S6 output FK / S7 goal_chat FK | ✅ |
 | `goal_chat.subject_discussion` | 0085 S1-2 | S2 回填 / S3-9 subject 回填 / S4 message FK / S5 execution FK / S6 output FK | ✅ |
 | `goal_chat.subject_legacy_root` | 0085 S1-3 | S3-3 `fk_subject_legacy_root`（列全 NULL 通过）→ S3-5 写入（先于 S3-10 引用） | ✅ |
@@ -1306,7 +2005,7 @@ FROM goal_chat.output;
 | `goal_chat.goal_discussion_id` 列 | 0085 S1-8 | S7 回填 + S7 NOT NULL/UNIQUE/FK | ✅ |
 | `goal_chat.current_subject_id` 删除 | 0085 S7（S8 删除 root 之前） | — | ✅ |
 | root 行删除 | 0085 S8（message/execution/output/current_subject/activation/refresh/子行引用全部解除之后） | — | ✅ |
-| timeline sequence guard 触发器 | 0085 S9（历史 entry 插入 S4-3 之后） | 运行期新写入 | ✅ |
+| `append_discussion_timeline_entry` + 严格追加/不可变触发器 + 权限收敛 | 0085 S9（历史 entry 插入 S4-3 与 next_sequence 回填 S4-5 之后） | 运行期新写入（PM-12/§3.2/§3.3） | ✅ |
 | PM-10 / PM-10-B 触发器 | 0085 S10（状态改判 S3-7 之后） | 运行期写入 | ✅ |
-| `main_conversation` DROP | 0085 S11（message/execution 旧 FK 拆除之后） | — | ✅ |
-| 事务尾断言 | 0085 S12（全部 DDL/DML 之后） | COMMIT 前 | ✅ |
+| `main_conversation` DROP 与阶段 A 记录函数 DROP | 0085 S11（message/execution 旧 FK 拆除之后） | — | ✅ |
+| 事务尾断言（含 A7/A10 授权与快照复核） | 0085 S12（全部 DDL/DML 之后） | COMMIT 前 | ✅ |
