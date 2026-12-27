@@ -1,0 +1,145 @@
+# DEV-TASK-177 — HCI-01 V0.4 Goal-chat Vue 3 前端实现
+
+- Task ID: `DEV-TASK-177`
+- Goal: `DEV-GOAL-001`
+- Type: **IMPLEMENTATION + VALIDATION + DOCUMENTATION**
+- Status: **Proposed**
+- Authorization: **Not Authorized**
+- Last Updated: `2026-12-27`
+- Owner: Idevance Project Owner
+- Project Control / design-contract coordination: Project Control Session
+- Target repository: [`Idevance/ai-pm-frontend`](https://github.com/Idevance/ai-pm-frontend) — Vue 3 唯一主线前端
+- Governance Issue: [#71](https://github.com/Idevance/dev-ai-om/issues/71)
+- Result Directory: `result/DEV-TASK-177/`（执行激活后创建索引）
+- Owner direction: [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) / [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)
+
+> **登记状态说明（2026-12-27）：** Owner 明确要求正式登记。本次仅登记 Task，未收到“激活/开始实现”的明确授权；因此保持 `Proposed / Not Authorized`。Task 注册、Issue 创建和任务文件提交均不构成代码实现授权。
+
+## 1. Objective
+
+在 `Idevance/ai-pm-frontend` 的 Vue 3 应用中实现 HCI-01 Goal-chat V0.4 前端工作区，遵循已确认的 GoalChat / Discussion / Subject / Message / Context Reference / Output 领域语义及最终获接受的 Vue 3 UI 交互规范。
+
+实现应建立在当前 Vue 3 应用架构上，避免将历史 React 架构、组件、PR 或测试作为依赖或能力证据；同时保留现有 Alpha Goal-chat 实现的历史可追溯性，不在未获批准的迁移/替换方案下直接删除旧实现。
+
+## 2. Dispatch gates — all required before activation
+
+本 Task 当前为 Proposed。以下条件全部满足并经项目控制会话核验后，才可提交 Owner 激活决定：
+
+1. **HCI-01 V0.4 设计接受门：** DEV-TASK-174 的静态设计复审已 PASS，但完整 V0.4 设计尚未记录 Owner 最终接受。须先完成该接受门；静态复审 PASS 不等于 Owner 接受。
+2. **Vue 3 UI 规范接受门：** 必须有一份位于 `Idevance/dev-ai-om/main` 的规范 Vue 3 UI 交互规范，明确与 DEV-决策-031/032 对齐，并由 Owner 接受。历史 PR #70 分支中的 UI V2.1 候选不是 main 上的规范输入；不得把其 Draft 状态或分支内容当作已接受规范。旧 React PR #7 不得作为 Vue 3 Shell、路由分离或测试能力的证据。
+3. **HTTP 契约接受门：** provider-owned HTTP API contract 候选及其适用的 `IVP-AI-PM-HTTP-001` 增量必须完成接受/登记。API 消费不得依赖 Draft 契约；后端尚未提供的端点或行为不得由前端自行发明。
+4. **激活时源码重审门：** 对 `ai-pm-frontend/main` 重新进行架构与源码审计，并固定当时的精确 HEAD、`AGENTS.md`、锁文件、脚本、CI 状态、路由、stores、HTTP client/contracts、公共组件、设计 Token、i18n 和测试基线。登记时已观察到的基线只作历史快照，不替代激活时重审。
+
+## 3. Scope — after explicit activation only
+
+1. **独立 V0.4 模块边界：** 基于激活时的 Vue 3 源码审计确定具体目录和文件；建立可独立测试的 V0.4 Goal-chat feature/module。不得预先假定 React 项目结构或将 React 代码复制/移植进 Vue。
+2. **Goal / Discussion 导航：** GoalDiscussion 默认入口；Subject 树与 SubjectDiscussion 导航；切换 Discussion 时原子更新当前标题、时间线、写入目标和 Context Panel 高亮；URL 可恢复当前 GoalChat/Discussion/Subject 视图。
+3. **统一时间线：** 消费服务端自有消息与显式引用组成的统一时间线；严格使用服务端 `sequence ASC`；消费不透明 `next_cursor`；支持加载更多、刷新、kind 过滤、并发新增时稳定分页、重复游标幂等合并和 `invalid_cursor` 首屏恢复。前端不得本地排序、构造/解析游标或自造序号。
+4. **显式 Context Reference：** 展示来源 Discussion、来源消息定位及来源分支状态；引用与自有消息视觉/语义区分；实时读取来源内容；Alpha 不提供引用移除/撤销/删除入口，不做等价隐式清理。
+5. **Subject 创建与命名：** AI 建议仅作为候选；正式名称及创建须由用户确认；新 Subject 创建后不继承历史；创建成功后询问是否切换，不自动切换。
+6. **分支与指针：** 支持当前方向与最终结论两个独立指针；仅指向直接 active 子分支；允许切换/清空；不隐式切换 Discussion；未选分支保留可见并可恢复，恢复不改变指针。
+7. **废除与历史：** 仅用户发起、二次确认；在途 queued/running Execution 时诚实呈现服务端拒绝；不自动取消；废除后历史只读；`legacy_inactive` 仅只读历史展示，不呈现为 abolished，不提供写入/指针/废除入口。
+8. **Context Panel / Subject details / Outputs：** 实现最终接受规范所定义的 Overview、Domain Context、Outputs 和来源/成熟度/所有权展示；保留、引用、采纳、交接是独立动作，不隐式互相触发。
+9. **Execution 与等待：** 按接受的 API 契约进行状态轮询；同一 Discussion 有 queued/running Execution 时禁用发送并说明处理中；不引入未定义的 SSE/流式端点；异步回复只显示在源 Discussion。
+10. **工程集成：** 使用现有 Vue Router、Pinia、HTTP client、公共组件、design tokens 和 i18n 机制；只在实际审计确认后复用，不复制 React 实现。
+
+## 4. Non-goals and prohibitions
+
+- 不修改 `Idevance/ai-pm` 后端、数据库 Schema、迁移或服务端 API；若契约缺口阻断前端，提交证据并另行协调 Backend Task。
+- 不修改 `protocol/**`；协议变更由项目控制会话按协议治理流程整合。
+- 不执行 Alpha/生产数据库盘点、备份、inactive 逐行分诊、数据迁移或生产数据操作。
+- 不删除、覆盖或静默改写现有 Alpha Goal-chat 实现；旧实现替换/迁移须先有明确方案与授权。
+- 不依赖 `Idevance/frontend` React 仓库、DEV-TASK-165/167/175/178 的代码或 PR 作为 Vue 3 前置；不恢复 React 线。
+- 不引入本地授权判断；后端服务端响应是授权和可写性的权威。
+- 不发明 API、DTO、错误码、SSE/流式端点、cursor 格式或领域状态。
+- 不合并、发布、部署或执行生产操作；这些均需独立授权。
+
+## 5. Authoritative inputs and registration-time evidence
+
+### Project decisions
+
+- [DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)：React 项目线暂停；Vue `ai-pm-frontend` 恢复为唯一主线开发前端。
+- [DEV-决策-032](../决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)：HCI-01 唯一规划前端方向为 Vue 3；U-5 Option A 映射保留；U-6 Alpha 不提供引用移除；决策本身不自动激活实现 Task。
+- DEV-TASK-174：HCI-01 V0.4 实现就绪设计及其物理模型/API/UI 候选、修订轮 5 报告。修订轮 5 项目控制静态设计复审结论为 `PASS — STATIC DESIGN REVIEW`；真实 PostgreSQL 迁移/SQL 测试未执行，完整 Owner 设计接受仍是激活前置。
+- UI V2.1：当前尚无可作为规范输入的、位于 dev-ai-om main 且 Owner 已接受的 Vue 3 UI 交互规范；历史 PR #70 分支候选不得直接作为本 Task 的权威输入。
+- HTTP API contract candidate：`result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md`，当前状态 DRAFT；必须以之后被接受并登记的版本为准。
+
+### Source snapshots checked at registration
+
+- `Idevance/dev-ai-om` main: `c95c0aa875cc37246069a14aa492ef7dfd26a1ce` (2026-12-27).
+- `Idevance/ai-pm-frontend` main: `86cc0a67a0a9bc4170e46beb1d8f2c7894f4b42b` (2026-12-27).
+- Frontend stack observed at this snapshot: Vue 3.5, Vite 8, Vue Router 5, Pinia 3, VueUse, Reka UI, Vitest, Vue Test Utils and happy-dom. Exact package/lock/script/CI facts must be refreshed and pinned at activation.
+- Existing Vue Goal-chat files observed: `src/views/goalchat/GoalChatListView.vue`, `src/views/goalchat/GoalChatWorkbenchView.vue`, `src/components/goalchat/`, `src/api/goalchat.ts`. Their current Subject-centric model is legacy compatibility evidence, not the V0.4 domain contract.
+
+## 6. Deliverables
+
+1. Activation-time architecture/source audit and pinned frontend baseline report.
+2. V0.4 feature module with Vue components, route integration, typed state and API adapters, using existing app conventions.
+3. UI states and interactions mapped to every accepted UI acceptance criterion.
+4. Mock/fixture-backed component and workflow tests, clearly distinguished from backend integration evidence.
+5. Timeline pagination/filter/refresh/concurrency/idempotency tests, including opaque cursor handling and legacy_inactive read-only fixtures.
+6. Accessibility and i18n coverage for the implemented views and controls.
+7. Integration report mapping frontend calls to the accepted provider-owned HTTP contract; unsupported backend capabilities listed explicitly.
+8. Delivery report with exact branch/base/final SHA, changed files, test commands/results, CI run IDs, screenshots for key states, known gaps and rollback notes.
+9. Result archive index at `result/DEV-TASK-177/README.md` after execution begins.
+
+## 7. Acceptance criteria
+
+- [ ] AC-177-01: No React repository/PR/test is treated as Vue 3 capability evidence or implementation dependency.
+- [ ] AC-177-02: Implementation is based on an activation-time pinned `ai-pm-frontend/main` audit and follows its AGENTS.md, routes, stores, API client, shared UI and test conventions.
+- [ ] AC-177-03: All accepted HCI-01 UI criteria AC-UI-201…AC-UI-222 are mapped to named Vue tests; no criterion is silently omitted.
+- [ ] AC-177-04: GoalDiscussion / SubjectDiscussion navigation and URL restoration preserve Discussion identity and message ownership.
+- [ ] AC-177-05: Unified timeline consumes server order and opaque cursors correctly; no client sorting, cursor construction/parsing or synthetic sequence.
+- [ ] AC-177-06: Explicit references remain persistent and no removal/revocation UI or hidden equivalent exists.
+- [ ] AC-177-07: Subject creation, naming confirmation, no-history-inheritance and post-create switch prompt follow accepted semantics.
+- [ ] AC-177-08: Current-direction and final-conclusion pointers remain independent; recovery does not mutate either pointer.
+- [ ] AC-177-09: Abolishment guard, archived read-only history and legacy_inactive read-only semantics are correct.
+- [ ] AC-177-10: Context Panel, Subject details, Outputs and their ownership/provenance semantics match accepted design.
+- [ ] AC-177-11: Execution polling/waiting semantics are correct; no invented streaming endpoint; asynchronous reply remains in source Discussion.
+- [ ] AC-177-12: i18n and accessibility checks pass for all new UI states.
+- [ ] AC-177-13: `pnpm install --frozen-lockfile`, typecheck, lint, unit tests, UI/i18n/token checks and production build pass using activation-time repository scripts; any existing baseline failure is independently isolated and documented.
+- [ ] AC-177-14: Backend integration is tested only against the accepted API contract and a pinned provider revision; mocks are not presented as integration evidence.
+- [ ] AC-177-15: No backend/schema/protocol/database/production changes, React-line actions, merge, release or deployment occurred outside separately authorized scope.
+- [ ] AC-177-16: Exact final commit, changed-file scope, CI evidence, test results and result archive are recorded; Project Control Session review and Owner acceptance are separate completion gates.
+
+## 8. Dependencies and coordination
+
+| Dependency | Relationship |
+|---|---|
+| DEV-TASK-174 final Owner design acceptance | Hard activation prerequisite |
+| Canonical Vue 3 UI interaction specification, Owner accepted | Hard activation prerequisite |
+| Accepted provider-owned HTTP API contract + IVP-AI-PM-HTTP-001 alignment | Hard prerequisite for API-dependent implementation and integration |
+| DEV-TASK-176 Backend (proposed, not registered/activated by this Task) | Separate provider workstream; no assumption of implementation or merge |
+| DEV-TASK-175 / DEV-TASK-178 React UI work | Paused by DEV-决策-031; not a dependency |
+| Current `ai-pm-frontend` source audit | Must be refreshed at activation |
+
+Frontend work that does not depend on backend endpoints may be scheduled after the design gates and explicit activation. API-dependent work and integration must wait for the accepted provider contract and available backend implementation. This Task does not create or activate DEV-TASK-176.
+
+## 9. Risk and rollback
+
+- **Design drift:** UI V2.1 is not yet canonical/accepted; mitigate by hard activation gate.
+- **Legacy replacement risk:** existing Goal-chat is Subject-centric; isolate V0.4 feature and preserve old routes/data until explicit cutover plan.
+- **Contract drift:** HTTP candidate is DRAFT; pin accepted provider contract and test actual API compatibility before integration.
+- **Timeline correctness:** pagination and cross-type sequence semantics are server-owned; client must be a strict consumer.
+- **Data migration risk:** no migration or legacy data transformation is included; all data operations remain separate and Owner-controlled.
+- **Rollback:** feature route/entry integration must be reversible; preserve old route/module until a separately accepted cutover.
+
+## 10. Authorization boundary
+
+**Current authorization: Not Authorized.**
+
+This registration permits only the governance/documentation operations required to register the Task. It does not permit:
+- implementation or source changes in `Idevance/ai-pm-frontend`;
+- changes to backend, schema, API, migrations or protocols;
+- runtime/database/production data access or migration;
+- creating an implementation branch or PR in the frontend repository;
+- merge, release or deployment.
+
+Activation requires an explicit Owner instruction after the dispatch gates are satisfied. Any later authorization must state its exact scope and permitted operations.
+
+## 11. Status log
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-27 | Project Control Session | Registered DEV-TASK-177 as Proposed / Not Authorized per Owner instruction; created governance Issue #71; no implementation authorization inferred | [Issue #71](https://github.com/Idevance/dev-ai-om/issues/71); dev-ai-om main registration commit |
+

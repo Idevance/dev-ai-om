@@ -1,12 +1,17 @@
 # DEV-TASK-174 — Goal-chat V0.4 HTTP API 契约候选（provider-owned）
 
-- 日期：2026-12-27（修订轮 1：R5/R7；修订轮 2：B3 统一时间线游标编码/解码、kind 过滤、引用字段统一 `sequence`；修订轮 3：B3 严格追加/不可变性下的 keyset 分页完整契约、B2 授权语义同步；**修订轮 4：B3-1 统一追加函数所有权/能力隔离同步（owner=aipm_timeline_fn，无 GUC 凭据；HTTP 语义不变），B2-1/B2-2 为 DB 内部并发/归属约束，REST 面无新增端点**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)）
-- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 4）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 日期：2026-12-27（修订轮 1：R5/R7；修订轮 2：B3 统一时间线游标编码/解码、kind 过滤、引用字段统一 `sequence`；修订轮 3：B3 严格追加/不可变性下的 keyset 分页完整契约、B2 授权语义同步；**修订轮 4：B3-1 统一追加函数所有权/能力隔离同步（owner=aipm_timeline_fn，无 GUC 凭据；HTTP 语义不变），B2-1/B2-2 为 DB 内部并发/归属约束，REST 面无新增端点**；**修订轮 6：同步 DEV-决策-032——U-6 Alpha 不提供引用移除；Consumer 以 Vue 3 `Idevance/ai-pm-frontend` 为主，React 线为历史/暂停背景；不改变任何 HTTP 路由/DTO/错误码/幂等语义**；记录见 [REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)、[REVISION-ROUND-6-REPORT.md](REVISION-ROUND-6-REPORT.md)）
+- 状态：**DRAFT — DEV-TASK-174 交付候选（修订轮 6）；Draft 提案，未批准、不构成实施授权；中央协议修订由项目控制会话按 dev-ai-om 规则维护**
+- 状态分层（修订轮 6，必须区分，不得混写）：
+  1. **Provider-owned HTTP 契约候选（本文件）**：`DRAFT`（修订轮 6），由 AI-PM backend 拥有并作为 provider-owned HTTP 契约候选；未因本轮文本对齐而成为 Approved。
+  2. **Owner 已接受的 Backend baseline**：`OWNER-DESIGN-ACCEPTANCE-2026-12-27.md` 记录 Owner 于 `131bfa03` 接受 Backend baseline 时，本文件 blob 为 `fae469d80883e2918d9956544ff19435bed97deb`。修订轮 6 修改了 Consumer 描述与 U-6 表述，产生新 blob；**未修改 OWNER-DESIGN-ACCEPTANCE，也不声称该新 blob 已被 Owner 接受**；项目控制会话/Owner 应按变更请求条件核对并重新固定。HTTP 线路语义未变。
+  3. **中央 IVP 协议当前状态**：`protocol/IVP-AI-PM-HTTP-001.md`（blob `8dd622142e3f7e0997e1e6ad0d60cc53708c2c8c`）保持 Existing implementation inventory / full route-level extraction pending；本轮**未修改**中央 `protocol/` 文件。
+  4. **协议增量提案状态**：`IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md` 为 `PROPOSAL / DRAFT`（修订轮 6），未获 Owner 批准、未合并入中央协议、不构成实施授权。
 - 修订轮 1 要点：R5 = Discussion 读面统一为「时间线」单一呈现模型；R7-2 = 命名确认不信任客户端布尔标记；R7-5 = Subject 创建幂等键与锁序列对齐。
 - 修订轮 2 要点：B3 = 统一时间线序号由数据库级 `discussion_timeline_entry` 唯一约束保证（物理模型 PM-15）；`ReferenceView` 字段 `target_sequence` 统一更名为 `sequence`（与 `message` 条目同义）；新增 400 `invalid_cursor`；`legacy_inactive` 仅迁移存量只读可见。
 - 修订轮 3 要点：B3 = 序号只能由数据库统一写入函数 `append_discussion_timeline_entry` 分配（`next_sequence+1`），已登记条目不可修改/删除；排序键**仅 `sequence ASC`**（`(sequence,id)` 不再保留），不透明游标显式绑定 `g`(goal_chat_id)、`d`(discussion_id)、`k`(生效 kind 过滤) 与 `s`(最后返回条目的真实 sequence)；B2 = 分诊授权通过可信服务与能力角色在数据库侧收敛，Alpha REST 面**不暴露** Owner 分诊写端点。
-- 协议挂接：`IVP-AI-PM-HTTP-001`（现状态：Existing implementation inventory / full route-level extraction pending；本候选为其 §9 增量提案的正文依据，见 [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md)）
-- Provider：AI-PM backend（Idevance/ai-pm）；Consumers：Idevance/frontend（React）、ai-pm-frontend（遗留，过渡）、`/mcp` 外其他授权集成
+- 协议挂接：`IVP-AI-PM-HTTP-001`（现状态：Existing implementation inventory / full route-level extraction pending；中央文件本轮未修改；本候选为其 §9 增量提案的正文依据，见 [IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md](IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md)（PROPOSAL / DRAFT，未批准））
+- Provider：AI-PM backend（Idevance/ai-pm）；Consumers（DEV-决策-032 D32-3）：**Vue 3 `Idevance/ai-pm-frontend`（HCI-01 唯一规划前端消费方）**、`/mcp` 外其他授权集成。`Idevance/frontend` React 仓库、PR #7、DEV-TASK-165/167 仅保留为历史/暂停背景，不得列为 Vue 3 实现依赖或能力证据。
 - 语义权威：HCI-01 V0.4 + ODR；物理约束见[物理模型候选](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md)
 - 通用约定：路由前缀 `/v1/pm`；JSON；认证 = 既有平台 Bearer 会话（TB-002 不涉——Goal-chat 为 ai-pm 进程内 REST 面，无新服务间调用）；授权 = 既有 `ensure_scope_access`（OwnerScope Project/Product XOR 闸）链，全端点 fail-closed 404（无存在性泄露）；时间戳 RFC3339 UTC；ID 为 uuid。
 
@@ -99,7 +104,7 @@ ReferenceView（timeline 内引用条目）= `{id, sequence, created_by, created
 - 行为（R5 + 修订轮 3 B3）：同对重复命中先重放（不取号）；未命中则同事务先调 `append_discussion_timeline_entry(entry_kind='context_reference')`（仅分配 `next_sequence+1`），再写 `context_reference(timeline_entry_id, sequence)`（同一序号、复合延迟 FK 钉死）——引用条目进入目标 Discussion 统一时间线（§3.1）；**不触发同 Discussion Execution 串行守卫**（引用不发起执行；在途 Execution 的可见集快照边界不含其后创建的引用，属预期语义）；写前置 = GoalChat active + 目标 Discussion 可写（`sd.status='active' AND subject.status='active'`；archived/legacy_inactive/终态 409 同消息追加口径）。
 - 成功：`201 {reference: ReferenceView}`（形状同 §3.1，字段为 `sequence`）；重复同对幂等返回既有引用（`200 {reference: ReferenceView, existing: true}`，不取新序号、不新增 timeline entry）。
 - 错误：404 `message_not_found`；400 `invalid_context_reference`（自引用/跨 GoalChat 由 404 口径 fail-closed）；409 `discussion_archived`/`goal_chat_not_active`；403。
-- U-6：无移除/撤销端点（未定义语义，不设；引用创建后持久存在）。
+- U-6（DEV-决策-032 D32-2 已决）：Alpha **不提供** Context Reference 移除/撤销/删除能力；不提供相应 API 端点、不定义 `removed_at`/删除状态、不提供等价隐式清理；引用创建后持续保留；引用不改变来源对象或消息的所有权。将来如需改变语义，须由 Owner 另行提出并接受新的产品决策。
 
 ### 3.4 Subject 创建（取代 fork 路由；OQ-11）
 
@@ -217,8 +222,15 @@ ReferenceView（timeline 内引用条目）= `{id, sequence, created_by, created
 
 ## 7. 兼容与消费方迁移点（供 IVP 增量提案与实现 Task 引用）
 
-1. `current_subject_id` 移除 → frontend/ai-pm-frontend 消费方改用 §3.1 discussions 读面（GoalDiscussion 默认态）。
+1. `current_subject_id` 移除 → Vue 3 `Idevance/ai-pm-frontend` 消费方改用 §3.1 discussions 读面（GoalDiscussion 默认态）。React 前端线（`Idevance/frontend`、PR #7、DEV-TASK-165/167）按 DEV-决策-031 暂停，仅为历史背景，不是 Vue 3 实现的依赖或能力证据。
 2. fork Subject 路由退役 → 新 `POST subjects`（derived_from 可选、`client_request_id` 幂等可选）。
 3. 旧消息按 subject 查询 → 统一时间线读面 `GET .../discussions/{did}/timeline`（R5/B3：含自有消息与引用条目；排序键仅 `sequence ASC`，统一 `sequence` 与 `cursor={v,g,d,s,k}` 编解码见 §3.1；`kind` 过滤绑定在游标 `k` 中；goal_chat_id/discussion id 由 §3.1 列表/详情获得；写入路由 `POST .../discussions/{did}/messages` 路径不变）。
 4. `goal_chat_conflict`（在途执行）→ `discussion_execution_conflict`（保留旧码一版本兼容期）。
 5. 新增路由全部 additive；无破坏性 header/语义变更；timeline 响应形状为新增面（无旧消费方）。
+
+## 8. 修订轮 6 附记（2026-12-27；仅决策/消费方描述同步，无 HTTP 语义变更）
+
+- **U-5（DEV-032 D32-1）**：Alpha 旧数据采用映射保留，迁移前盘点并形成可恢复备份及恢复验证证据，旧 `inactive` 逐行取得 Owner 授权分诊；`legacy_inactive` 只读保留、不伪造 `abolished_at`。REST 面仍不暴露任何分诊/授权写端点（§1 授权表既有规则不变）。
+- **U-6（DEV-032 D32-2）**：Alpha 不提供引用移除/撤销/删除能力；无对应 API、无 `removed_at`/删除状态、无等价隐式清理；引用创建后持续保留，不改变来源对象或消息所有权。
+- **前端消费方（DEV-032 D32-3）**：`Idevance/ai-pm-frontend`（Vue 3）为 HCI-01 唯一规划前端仓库；React 仓库、PR #7、DEV-TASK-165/167 仅为历史背景，不作为 Vue 3 实现依赖或能力证据。
+- **状态边界**：本文件仍为 provider-owned `DRAFT` 候选；`OWNER-DESIGN-ACCEPTANCE` 固定的 `fae469d8` 为既有已接受 Backend baseline blob，修订轮 6 新 blob 待项目控制会话/Owner 核对；中央 `protocol/IVP-AI-PM-HTTP-001.md` 未修改，增量提案仍为 `PROPOSAL / DRAFT`。本轮未执行任何数据库/API 测试。

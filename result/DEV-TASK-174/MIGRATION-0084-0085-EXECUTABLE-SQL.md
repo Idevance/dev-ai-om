@@ -1,8 +1,8 @@
 # DEV-TASK-174 — Migration 0084（阶段 A 准备）/ 0085（正式 V0.4 迁移）可执行 SQL 候选
 
-- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**；**修订轮 4：B2-1 分诊/撤销/批次关闭并发串行化、B2-2 Subject 归属二次验证、B3-1 Timeline 函数能力隔离（专用函数执行角色）**）
-- 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**
-- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)（修订轮 4）、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)（修订轮 3）
+- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**；**修订轮 4：B2-1 分诊/撤销/批次关闭并发串行化、B2-2 Subject 归属二次验证、B3-1 Timeline 函数能力隔离（专用函数执行角色）**；**修订轮 6：同步 DEV-决策-032 D32-1 迁移前置——迁移前盘点并形成可恢复备份及恢复验证证据；不采用清空重建；未修改任何可执行 SQL 语句**）
+- 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**（说明：Backend baseline 曾于 `131bfa03` 被 Owner 接受，接受时本文件 blob 为 `92ec3044…`；修订轮 6 仅增加前置说明，产生的新 blob 需由项目控制会话/Owner 核对后重新固定；可执行 SQL 内容未变）
+- 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)（修订轮 4）、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)（修订轮 3）、[DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)（D32-1：U-5 Option A 映射保留）
 - 编号说明：原任务书所称「正式 Migration 0084」在本文为 **`0085_goal_chat_v04_discussion_model.sql`**。原因：inactive 分诊需要一张在正式迁移回滚后仍然存在的分诊台账，阶段 A 必须是独立、先提交的迁移（`0084_goal_chat_inactive_triage_prep.sql`）；sqlx 迁移编号为纯数字，无法插入 `0084a`。实现任务开工时以 `ls migrations/` 复核取号；若控制会话/Owner 要求保留 0084 名称，等价做法是把阶段 A 作为 0084、正式迁移为 0085（本文即采用此做法）。
 
 ## 0. 阶段总览、事务边界与角色前置
@@ -28,6 +28,7 @@
 
 - 事务边界：0084 与 0085 各由 sqlx `sqlx::migrate!` 默认包在单一事务中执行（不得使用 `-- no-transaction`）；手工演练用 `psql -v ON_ERROR_STOP=1 --single-transaction -f <file>`。0085 内部使用 `CREATE TEMP TABLE ... ON COMMIT DROP`，因此必须处于单一事务。
 - 前置运行条件（0085）：应用新版本尚未上线、Worker 停止、无 queued/running execution/refresh/assignment（G-1 自检）；数据库处于 0076–0084 已应用状态。
+- **迁移前数据盘点与可恢复备份前置（修订轮 6；DEV-决策-032 D32-1 强制）**：正式迁移前必须对旧 GoalChat/Subject/Discussion/Message/Execution/Output 等相关数据范围完成**盘点并留档**，形成**可恢复备份及恢复验证证据**（备份范围、备份标识/校验和、在隔离环境的恢复演练或恢复验证结果、执行责任人与时间）；未完成盘点、无可恢复备份或恢复验证未通过时不得执行 0085。不得采用「清空重建」替代映射保留。旧 `inactive` Subject 必须逐行取得 Owner 授权分诊：批次关闭不使既有有效分诊失效，授权撤销使相关分诊失效；`legacy_inactive` 保持只读历史保留态，不伪造 `abolished_at`。
 - **角色前置（B2/B3 硬前置，目标部署态）**：现行 `apps/pm-api/src/main.rs` 以同一 `DATABASE_URL` 运行 `sqlx::migrate!` 与业务查询，即迁移属主与运行时角色相同（`0066_fixture_team_lockdown.sql` 已明示该部署事实）。在该单角色形态下，数据库**无法**区分「普通应用调用者」与「授权分诊/取号路径」，因此**必须先完成角色分离**才允许启用分诊与正式迁移：
   1. `aipm_migrator`：DDL 属主（执行 0084/0085 及函数属主），不用于应用运行时连接；
   2. `aipm_app`：应用运行时角色，只有业务表常规 DML 与 `append_discussion_timeline_entry` 等受控函数 EXECUTE，**无**分诊台账写入、无 `discussion_timeline_entry` 直接 INSERT/UPDATE/DELETE、无 `next_sequence` 列 UPDATE；

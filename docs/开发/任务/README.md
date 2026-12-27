@@ -386,7 +386,21 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-174 — HCI-01 V0.4 实现就绪设计：物理模型、API 与 UI 契约收敛](DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md) | SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（只读源码审计、技术设计与文档候选）** — Owner 2026-12-27 指示按 dev-ai-om 规范派发；[Issue #66](https://github.com/Idevance/dev-ai-om/issues/66) | Owner 选择执行会话后按 DEV-PLAN-009 手工交接；Project Control Session 直接评审；Owner 接受技术契约后，再分别登记 Backend / React Frontend 实现 Tasks；本 Task 不授权代码实现。**登记注记（2026-12-27，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)）：暂停令期间不得登记或激活新 React Frontend 实现 Task** |
+| [DEV-TASK-174 — HCI-01 V0.4 实现就绪设计：物理模型、API 与 UI 契约收敛](DEV-TASK-174-HCI-01-V0.4实现就绪设计-物理模型API与UI契约.md) | SOURCE AUDIT + ANALYSIS + DESIGN + DOCUMENTATION | **Ready · Authorized（只读源码审计、技术设计与文档候选）** — Owner 2026-12-27 指示按 dev-ai-om 规范派发；[Issue #66](https://github.com/Idevance/dev-ai-om/issues/66) | Owner 选择执行会话后按 DEV-PLAN-009 手工交接；Project Control Session 直接评审；Owner 接受技术契约后，Backend 与 Vue 3 Frontend 实现分别按独立 Task 管理（Vue 3 前端 Task DEV-TASK-177 已于 2026-12-27 登记为 Proposed / Not Authorized）；本 Task 不授权代码实现。**登记注记（2026-12-27，[DEV-决策-031](../决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)）：暂停令期间不得登记或激活新 React Frontend 实现 Task** |
+
+
+## HCI-01 V0.4 Goal-chat Backend implementation — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md) | IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION | **In Progress · Owner Authorized（2026-12-27 “go”）** — accepted DEV-TASK-174 Backend baseline; implementation `Idevance/ai-pm`; [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72); [acceptance record](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md) | Revalidate current `ai-pm/master` + migration inventory; implement 0084 → Owner triage gate → 0085; real PostgreSQL BT/CT + concurrency + tiered CI; independent exact-head review. No production DB/deploy/merge authority |
+
+
+## HCI-01 V0.4 Goal-chat Vue 3 frontend implementation — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-177 — HCI-01 V0.4 Goal-chat Vue 3 前端实现](DEV-TASK-177-HCI-01-V0.4-Goal-chat-Vue3前端实现.md) | IMPLEMENTATION + VALIDATION + DOCUMENTATION | **Proposed · Not Authorized** — Owner 2026-12-27 明确要求正式登记；[Issue #71](https://github.com/Idevance/dev-ai-om/issues/71) | DEV-TASK-174 完整设计 Owner 接受；规范 Vue 3 UI 交互规范进入 dev-ai-om main 并获 Owner 接受；provider-owned HTTP 契约接受并完成 IVP-AI-PM-HTTP-001 对齐；激活时重审并固定 ai-pm-frontend 精确基线。注册不等于激活或代码实施授权。 |
 
 
 ## React shared UI primitives — 2026-12-27

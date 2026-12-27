@@ -2,6 +2,14 @@
 
 本目录包含已批准或提议中的详细设计基线。每份文档都必须明确说明自身状态，且不得暗示相关实现已经完成。
 
+## HCI-01 当前设计方向（2026-12-27）
+
+- **前端方向：Vue 3 为唯一规划主线**，目标仓库为 [`Idevance/ai-pm-frontend`](https://github.com/Idevance/ai-pm-frontend)；React 线暂停及恢复边界见 [DEV-决策-031](../开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)。
+- **Alpha 数据与引用语义**：旧数据映射保留、inactive Subject 逐行 Owner 授权分诊；Context Reference 创建后持续保留，Alpha 不提供移除/撤销入口；详见 [DEV-决策-032](../开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)。
+- DEV-TASK-174 的 V0.4 设计候选及 UI V2.1 Vue 3 候选仍以 `result/DEV-TASK-174/` 为交付/评审记录；本次 Owner 决策不等于 V0.4 全部设计已最终验收，也不授权实现、迁移或激活后续任务。
+- 历史 React 交互候选保留为历史证据，不作为 HCI-01 当前 UI 设计或实现前置；不得用 React PR/测试结果证明 Vue 3 能力。
+
+
 ## 当前设计
 
 - [HCI-01 Goal-chat 多 LLM 成员协作架构与交互设计 V0.1](HCI-01-Goal-chat-多LLM成员协作架构与交互设计-V0.1.md) — **DESIGN CANDIDATE（修订轮 2，blob `4956e640`）— 独立评审 + 定向复核闭环（无未解决 BLOCKER/MAJOR），待 Owner 验收；实现未授权**（DEV-TASK-168，[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；成员=职责契约+模型策略键（不接 Agent Registry）、collaboration_mode 默认关、plan→members→synthesis 三段编排（时序图 §7.4）、assignment DAG fenced 于父 Execution（重领恢复步）、生命周期调用预算 12（synthesis 豁免）、七项 P0 缺陷修复归属、T0–T6 实施拆分与 OD-1…6 决策清单；评审报告与证据包见 result/DEV-TASK-168/；**Owner 范围裁定（修订轮 3）：168 实现仅后台 ai-pm（T0–T4+T6），前端由 DEV-TASK-169 React 迁移线按 §11 契约 + §12.4 承接规格消费。**

@@ -1,0 +1,36 @@
+# DEV-TASK-176 — Result Archive
+
+**Task:** [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](../../docs/开发/任务/DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)  
+**Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
+**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only)  
+**Implementation repository:** [Idevance/ai-pm](https://github.com/Idevance/ai-pm)  
+**Design baseline:** [DEV-TASK-174 Backend Owner acceptance](../DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
+
+## Owner authorization
+
+2026-12-27: Owner said “go” in response to the explicit request to accept the DEV-TASK-174 Backend design baseline and activate DEV-TASK-176 Backend. This authorizes only the scope in the canonical Task record. No production DB, deployment, merge, release, or Alpha rollout authorization.
+
+## Frozen decisions
+
+- U-5: preserve/map existing Alpha/local GoalChat data (Option A), inventory and backup; explicit per-row Owner decision for each legacy inactive Subject.
+- U-6: Alpha has no explicit context-reference removal; references persist once created.
+
+## Execution artifacts
+
+- [Source preflight](PREFLIGHT-2026-12-27.md): verified current `ai-pm/master@05cbe10f`, migration inventory through 0083, Goal-chat code/test surfaces, and PR #82 boundary.
+- [Executor handoff prompt](DISPATCH-PROMPT.md): prepared for the authorized implementation branch.
+
+**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no code commits yet).
+
+| Artifact | Status |
+|---|---|
+| Source baseline audit / branch and migration inventory | Pending |
+| Capability roles + trusted ODR verification | Pending |
+| Migration 0084 / Owner triage runbook / migration 0085 | Pending |
+| Backend domain/application/API/worker implementation | Pending |
+| BT/CT + real PostgreSQL concurrency/migration suites | Pending |
+| Tiered CI / PA-08 exact-head evidence | Pending |
+| Independent exact-head review | Pending |
+| Final acceptance package | Pending |
+
+Do not interpret pending items as passed. Every test result must identify the exact implementation SHA and actual PostgreSQL environment.

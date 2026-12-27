@@ -32,7 +32,7 @@
 - [架构基线](docs/架构/README.md) — 平台与各系统的架构基线、跨系统关系。
 - [SEM 通信协议概览](docs/架构/SEM-通信-协议-概览.md) — SEM 相关协议的关系与完整执行通信链。
 - [开发管理索引](docs/开发/README.md) · [运行模型](docs/开发/运行-模型.md) · [当前目标](docs/开发/目标/DEV-目标-001-AI-PM-自身-开发.md)
-- [受管理项目](docs/开发/项目/README.md) · [React 前端项目说明](docs/开发/项目/frontend-react.md) · [任务索引](docs/开发/任务/README.md)
+- [受管理项目](docs/开发/项目/README.md) · [前端主线决策 DEV-031](docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md) · [HCI-01 Owner 决策 DEV-032](docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) · [任务索引](docs/开发/任务/README.md)
 - [DEV-TASK-171 设计修订与复审归档](result/DEV-TASK-171/README.md) — HCI-01 V0.2 已获 Owner ACCEPT WITH CONDITIONS；作为不可变历史版本保留。
 - [DEV-TASK-172 OQ 裁决与 V0.3 修订归档](result/DEV-TASK-172/README.md) — V0.3 已获 Owner ACCEPT WITH CONDITIONS（commit `236a6153…` / blob `fb33b4fd…`）；独立复审 PASS；MINOR-1 下一版强制修复，OQ-07…OQ-11 保持开放；实现未授权。
 - [迁移记录](迁移-2026-12-07.md)
