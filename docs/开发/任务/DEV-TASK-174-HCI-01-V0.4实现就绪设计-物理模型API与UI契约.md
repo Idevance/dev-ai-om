@@ -256,7 +256,8 @@
 Append-only.
 
 - 2026-12-27: Created as **Ready / Authorized**. Owner requested execution through the dev-ai-om dispatch process. Scope is restricted to implementation-readiness design; implementation cannot start until the physical model/API and related authoritative specifications are designed and accepted under V0.4 §11.3/§15.
+- 2026-12-27: Backend design slice **accepted** by Owner (“go”) and pinned in [OWNER-DESIGN-ACCEPTANCE-2026-12-27.md](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md). DEV-TASK-176 activated under separate authorization. This combined Task remains **In Review**, because this acceptance does not accept the UI interaction candidate and does not close all DEV-TASK-174 documentation reconciliation items.
 
 ## 12. Completion / closure
 
-Do not mark Completed until all §7 criteria are satisfied, Project Control Session direct review is complete, and the Owner's acceptance of the resulting technical/documentation design is recorded. Completion of DEV-TASK-174 does not itself merge or deploy anything; follow-up implementation Tasks must be registered with their own exact scope, verification baseline and authorization record.
+Do not mark Completed until all §7 criteria are satisfied, Project Control Session direct review is complete, and the Owner's acceptance of the resulting technical/documentation design is recorded. The Backend slice is accepted; UI candidate acceptance and any remaining documentation reconciliation must be closed before this combined Task is Completed. Completion of DEV-TASK-174 does not itself merge or deploy anything; follow-up implementation Tasks must be registered with their own exact scope, verification baseline and authorization record.
