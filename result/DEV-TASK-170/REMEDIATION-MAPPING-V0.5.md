@@ -3,8 +3,8 @@
 **Task:** [DEV-TASK-170 / Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Review outcome being remediated:** REJECTED — REWORK AND RESUBMIT (independent targeted review of candidate `9da30898ec9946d84fc336c4f40c6615e099edaf`)
 **Revision branch:** `docs/dev-task-170-auth-session-remediation` (baseline `eb61a72d871a412434fffe181346572c380b6ce6`; prior design branch stays intact)
-**Current candidate commit (sole Round 4 target):** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
-**Status:** **ROUND4_FINAL_VALIDATION_PENDING** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
+**Current candidate commit (sole Round 4 target):** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
+**Status:** **READY_FOR_INDEPENDENT_REVIEW** (documentation remediation complete; design not accepted; gates remain open; executor does not decide Owner items)
 **Date:** 2026-12-27
 
 ---
@@ -185,8 +185,8 @@ Runtime probe timing/scope: 2026-12-27 00:31–00:32 UTC (08:31–08:32 CST) fro
 
 | Finding | Correction | Evidence location | Validation required | Status |
 |---|---|---|---|---|
-| R4-01 Candidate provenance and evidence integrity | Identify `387637bd7a3523fc6aabfd1d707fa16d53efc559` as historical V0.5 candidate; distinguish ancestor `45f0ff509c692da945561233a5968e575fc99393` and handoff child `99086fede7eb60c95936ef097754864d9cfd683f`; preserve Round 3 report and add versioned correction; separate historical and Round 4 manifests. | Round 3 correction addendum; Round 4 report; Round 4 manifest; task README | Recompute blob SHA-1 and content SHA-256 for exact snapshots; one immutable R4 target pinned consistently. | Pending final snapshot verification |
-| R4-02 B-03 terminology and Pilot boundary | Define Local development/testing, Controlled internal evaluation and Production Pilot identically. G-04/G-05/G-07 are mandatory Production Pilot prerequisites irrespective of tab mode; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab modes. | Design §10.1; Register §2/Round 3; Plan §§0/0.1; Matrix §12; Brief §12; READMEs | Search all current docs for legacy single-tab pilot wording and verify all category definitions and gate conditions. | Documentation revised; validation pending |
+| R4-01 Candidate provenance and evidence integrity | Identify `387637bd7a3523fc6aabfd1d707fa16d53efc559` as historical V0.5 candidate; distinguish ancestor `45f0ff509c692da945561233a5968e575fc99393` and handoff child `99086fede7eb60c95936ef097754864d9cfd683f`; preserve Round 3 report and add versioned correction; separate historical and Round 4 manifests. | Round 3 correction addendum; Round 4 report; Round 4 manifest; task README | Recompute blob SHA-1 and content SHA-256 for exact snapshots; one immutable R4 target pinned consistently. | Addressed — provenance and both snapshot-specific manifests verified |
+| R4-02 B-03 terminology and Pilot boundary | Define Local development/testing, Controlled internal evaluation and Production Pilot identically. G-04/G-05/G-07 are mandatory Production Pilot prerequisites irrespective of tab mode; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab modes. | Design §10.1; Register §2/Round 3; Plan §§0/0.1; Matrix §12; Brief §12; READMEs | Search all current docs for legacy single-tab pilot wording and verify all category definitions and gate conditions. | Addressed — canonical definitions and gate conditions verified across current documents |
 | R4-03 Design version history | Replace stale V0.2-only summary with V0.1–V0.5 lineage and revision-specific changes; preserve all historical design files and review outcomes. | Design §0; task README | Verify historical artifacts unchanged and version lineage is consistent. | Documentation revised; validation pending |
 
 The sole Round 4 review target is `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`. The historical Round 3 report is not overwritten. Round 4 does not change architecture, close gates, approve Owner decisions, authorize implementation or accept the design.
