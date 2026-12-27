@@ -1,17 +1,17 @@
-# HCI-01 Goal-chat 1.0 Alpha — Vue 3 UI 交互规范 V2.1 候选（对齐 V0.4 + Owner 补遗）
+# HCI-01 Goal-chat 1.0 Alpha — Vue 3 UI 交互规范 V2.1 候选（对齐 V0.4 + DEV-决策-032）
 
-- 日期：2026-12-27（继承 V2.0 修订轮 1–3；本版依据 Owner Decision Addendum 更新 U-5/U-6 状态与 Vue 3 前端方向）
-- 状态：**DRAFT — Vue 3 对齐候选 V2.1；待项目控制会话直接复审；不构成实现授权**
-- 取代目标：本候选获 Owner 接受后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
-- 产品语义权威：HCI-01 V0.4 accepted candidate + [前端方向与实现就绪决策补遗 V0.1](../../docs/设计/HCI-01-Goal-chat-前端方向与实现就绪决策补遗-V0.1.md) + [DEV-TASK-174 Owner Decision Addendum](OWNER-DECISION-ADDENDUM-2026-12-27.md)。
-- 前端方向：**Vue 3 为主且为唯一规划方向**；主仓库为 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)。不规划双前端。
+- 日期：2026-12-27（继承 V2.0 修订轮 1–3；本版按项目级权威 DEV-决策-032 更新 U-5/U-6 状态与 Vue 3 前端方向，并保留 V0.4 领域语义权威）
+- 状态：**DRAFT — Vue 3 对齐候选 V2.1（PR #70 分支候选，未合并、未进入 main、未获 Owner 接受）；待项目控制会话复审；不构成实现授权**
+- 取代目标：本候选获 Owner 接受并进入 main 后成为 UI 交互规范新版本；[UI 交互规范 V1.0](../../docs/设计/HCI-01-Goal-chat-1.0-Alpha-UI-交互规范-V1.0.md)（Owner-confirmed，2026-12-22）保持字节不变，作为历史版本。
+- 领域语义权威：**HCI-01 V0.4 accepted candidate（保持领域语义权威；Owner ACCEPT 2026-12-27，blob `c7a42492…`，保存在 `docs/dev-task-173-minor-remediation` 分支，截至本候选修订时尚未合并入 main）+ ODR（`result/DEV-TASK-173/OWNER-DECISION-RECORD.md`，blob `cce8a78c…`，同分支）**；本文不得引入 V0.4 之外的产品语义。U-5/U-6 与前端方向的项目级权威为 [DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)（D32-1 U-5 Option A 映射保留；D32-2 U-6 Alpha 不提供引用移除；D32-3 Vue 3 唯一规划前端）与 [DEV-决策-031](../../docs/开发/决策/DEV-决策-031-React前端线暂停与ai-pm-frontend回归主线-2026-12-27.md)（React 线暂停、历史背景）。非 canonical 的 `OWNER-DECISION-ADDENDUM-2026-12-27.md` / 前端方向补遗 V0.1 仅作历史参考，不得替代 DEV-032 作为权威依据。
+- 前端方向：**Vue 3 为主且为唯一规划方向**（DEV-决策-032 D32-3）；主仓库为 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend)。不规划双前端；旧 React 前端方向（OQ-04/ODC-11、`Idevance/frontend`、PR #7、DEV-TASK-165/167）已被 DEV-决策-031/032 supersede，仅为历史背景，不得列为 Vue 3 实现依赖或能力证据。
 - 上位文档：开发交付要求与验收标准 V1.0（按冲突矩阵 C-09 的 V1.1 候选要点修订后继续有效）。
 
 ## 1. 文档目的与范围
 
 定义 HCI-01 Goal-chat 1.0 Alpha Vue 3 前端的用户界面结构、交互方式、状态切换与 UI 验收标准，使实现与已接受的 V0.4 领域语义（一等 Discussion、独立历史、显式引用、分支选择/恢复、废除守卫、命名确认）逐条对应。
 
-本文不定义数据库、API 线路格式或代码实现；API 消费以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 被接受版本为准。
+本文不定义数据库、API 线路格式或代码实现；API 消费以被 Owner 接受并登记的 provider-owned [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md) 版本为准（该候选当前仍为 `DRAFT`，不得把 Draft 当作已接受契约；已登记的 Owner 接受 Backend baseline 固定其 blob `fae469d8…`，修订轮 6 对齐 Consumer/U-6 后的新 blob `ba3af590…` 尚待项目控制会话/Owner 核对并重新固定）。
 
 ## 2. 整体 UI 结构（V0.4 §8 固定三区）
 
@@ -38,11 +38,11 @@ Goal-chat 工作区由两个顶层区域组成（V0.4 §8.4 示意）：
 - 详情属于抽屉，不是第四个 Context Panel 区，不进入 Chat 消息流，不作为伪造 Chat 消息插入时间线。
 - **打开详情抽屉不改变当前 Discussion、不隐式切换消息流**（V0.4 §8.3）；点击 Subject 导航项（进入讨论）才切换。
 
-### 2.4 与应用 Shell 的关系（DEV-TASK-165/167 依赖）
+### 2.4 与应用 Shell 的关系（Vue 3 基线；不依赖 React 任务）
 
-- 运行于 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) 现有 Vue 3 app shell。已检查的 main 基线使用 Vue 3、Vite、Vue Router、Pinia、VueUse、Reka UI 与 Vitest；具体版本、路由、状态归属、HTTP client、公共组件与设计 Token 以实现任务开工时重新核验的 main 基线为准。
-- Goal-chat 是 shell 四区中独立的 `/goal-chat` 路由区，与全局 AI Chat 区严格分离（PR #7 已有分离测试基线）；Goal-chat 内部保持「当前 Discussion + Context Panel」双区域模型，不设全局持久 Chat rail。
-- Goal-chat 区域外的认证、令牌、审计 SSE 等按 DEV-决策 OD-01…OD-04（REST-first 条件轮询、Bearer 会话延续、shell 基线 A、审计缺口 B）执行，不在本文重定义。
+- 运行于 [Idevance/ai-pm-frontend](https://github.com/Idevance/ai-pm-frontend) 现有 Vue 3 app shell。已检查的 main 基线（2026-12-27 核验）声明 Vue `^3.5.35`、Vite `^8.0.10`、Vue Router `^5.1.0`、Pinia `^3.0.4`、VueUse、Reka UI，测试使用 Vitest 与 `@vue/test-utils`；架构、路由、状态管理（Pinia stores）、组件体系、HTTP client/contracts packages、公共组件、设计 Token 与测试基线一律以 Vue 3 实现任务开工时重新核验并固定的 `ai-pm-frontend` main 为准。
+- Goal-chat 应由 Vue 3 实现任务在激活时重新审计的 `ai-pm-frontend` 路由与 Shell 结构中承载为独立路由区，与全局 AI Chat 区严格分离；不得假定 React PR #7 的 React Shell 分区（如「四区」）或测试基线可直接沿用；Goal-chat 内部保持「当前 Discussion + Context Panel」双区域模型，不设全局持久 Chat rail。
+- Goal-chat 区域外的认证、令牌、审计、轮询等沿用被接受的 V0.4 领域语义、provider-owned HTTP 契约及 `ai-pm-frontend` 开工时源码审计确定的现有机制，不在本文重定义。历史 React 线的 OD-01…OD-04（DEV-TASK-165/169 Owner Decision Record）仅属历史背景，不作为 Vue 3 实现依赖或能力证据。
 
 ## 3. Goal-chat 初始状态
 
@@ -102,7 +102,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 - 引用不可复制正文归属、不转移所有权。
 - **引用的生命周期**：Owner 已决定 Alpha 不提供显式引用移除；引用创建后持续存在。UI 不提供任何移除入口、不渲染可移除暗示。未来若需新增移除能力，必须作为新的产品决策提交 Owner。
 
-### 5.3 Execution 状态呈现（OD-01=A REST-first）
+### 5.3 Execution 状态呈现（REST-first 条件轮询；以被接受 HTTP 契约/V0.4 为准）
 
 - 无流式/进度/工具活动展示；同一 Discussion 存在 queued/running Execution 期间禁用发送，明确显示「处理中」。
 - 采用既有消息读端点条件轮询（初始 2500ms、页面隐藏暂停、失败退避）；服务端消息集中出现 team_reply 即完成事实。
@@ -187,7 +187,7 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 
 ## 14. 依赖与边界声明
 
-1. **后端依赖**：本规范全部数据与行为以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md)（被接受后）为准；后端未提供的能力按依赖/未实现标注，不伪造（V1.0 §13 原则保留）。
+1. **后端依赖**：本规范全部数据与行为以 [HTTP-API-CONTRACT-CANDIDATE.md](HTTP-API-CONTRACT-CANDIDATE.md)（被 Owner 接受并登记的版本；该候选当前仍为 `DRAFT`，不得当作已接受契约）为准；后端未提供的能力按依赖/未实现标注，不伪造（V1.0 §13 原则保留）。
 2. **DEV-TASK-165 / DEV-TASK-167**：此前面向 React 的架构与 app-shell 工作已按 DEV-决策-031 暂停，保留为历史证据，不作为 HCI-01 Vue 3 实现的前置依赖。未来实现任务须对 `Idevance/ai-pm-frontend` 当前 main 做独立架构与源码审计，确认状态归属、API client、路由、Human Gate、消息生命周期、幂等/重连与测试护栏。
 3. **Vue 3 基线**：`ai-pm-frontend` README 与 package manifest 已确认 Vue 3 主栈；此处不把单次读取当作未来实现基线，开工时必须重新固定精确 commit、锁文件、脚本、CI 状态和可复用组件。
 4. **Figma**（Frame 落地 Owner 裁定暂缓，规格直供）：V1.0 规格中的 fork 可见性/Root Subject Frame（如「15 - Context switch · Fork visibility boundary」）与 V0.4 冲突，需按本文重新对齐后再另行授权落地；本候选不修改 Figma 文件。
@@ -223,9 +223,9 @@ Goal 讨论（GoalDiscussion 入口，置顶）
 | AC-UI-222 | legacy_inactive 只读展示（B2） | 迁移存量 `legacy_inactive` 的 Subject/Discussion 可只读浏览与历史引用实时渲染，标注历史保留；无写入、无指针选择、无废除入口；不呈现为 abolished（无 abolished_at 语义）；不出现于新写路径 |
 
 
-## 16. Owner Decision Addendum 对齐（V2.1）
+## 16. DEV-决策-032 对齐（V2.1；项目级权威）
 
-- **U-5 已决：映射保留。** UI 仅将迁移后 `legacy_inactive` 作为历史只读内容呈现；不得提供写入、指针选择或废除入口。所有旧 `inactive` 行在迁移前由 Owner 逐行决定；UI/AI 不代替分诊。
-- **U-6 已决：Alpha 不提供引用移除。** 引用创建后持续存在；不得提供移除/撤销控件或暗示。
-- **前端方向已更新：Vue 3 为主。** 本规范目标实现仓库为 `Idevance/ai-pm-frontend`；不依赖 React app shell，不形成双端策略。
-- 本版仅更新 UI 设计候选，不授权任何实现、迁移、数据分诊、合并、发布或部署。
+- **U-5 已决（DEV-032 D32-1）：旧 Alpha 数据映射保留（Option A），不存在「清空重建」候选。** UI 仅将迁移后 `legacy_inactive` 作为历史只读内容呈现；不得提供写入、指针选择或废除入口，不呈现为 abolished、不伪造 `abolished_at`。所有旧 `inactive` 行在迁移前由 Owner 逐行授权分诊；UI/AI 不代替分诊。迁移前盘点、可恢复备份及恢复验证证据属迁移前置，不在本 UI 规范中执行。
+- **U-6 已决（DEV-032 D32-2）：Alpha 不提供引用移除、撤销或删除能力。** 引用创建后持续保留；不改变来源对象或消息所有权；不得提供移除/撤销/删除控件、API、删除状态或等价隐式清理、可移除暗示；将来如需改变语义，须由 Owner 另行提出并接受新的产品决策。
+- **前端方向已决（DEV-032 D32-3）：Vue 3 为唯一规划方向。** 本规范目标实现仓库为 `Idevance/ai-pm-frontend`；旧 React 前端方向（`Idevance/frontend`、PR #7、DEV-TASK-165/167 依赖、OD-01…OD-04）已被 DEV-031/032 supersede，仅作历史背景，不依赖 React app shell，不形成双端策略。
+- **语义与状态边界**：HCI-01 V0.4 保持领域语义权威；本文为 PR #70 分支 `DRAFT` 候选，**未进入 main、未获 Owner 接受**；本版仅更新 UI 设计候选，不授权任何实现、迁移、数据分诊、合并、发布或部署。
