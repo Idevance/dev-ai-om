@@ -264,3 +264,6 @@ Map executable tests to Design V0.4 §5.3–§5.4:
 - Malformed JSON/missing `refresh_token`/wrong content type preserves pre-handler 422/415 distinction; service-level IAM errors map to 401.
 
 B-03 evidence must list G-01/G-02/G-03/G-04/G-05/G-07. G-04/G-05/G-07 are mandatory for single-tab memory-only pilot; G-01/G-02/G-03 remain OPEN blockers for persistent/multi-tab. No gate is waived or closed.
+
+
+**Current status attestation:** B-01…B-08 **OPEN**; OD-AUTH-01…05 **PENDING**; Connected Authentication **BLOCKED**. This is a planning document only and does not authorize implementation.
