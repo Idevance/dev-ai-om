@@ -24,7 +24,11 @@
 | NIT-1 | Add setup preconditions to AC-25 | AC-25 explicitly specifies P, S, T, current direction, Output provenance, and absence of queued/running Execution |
 | NIT-2 | Narrow OQ-06 trace references; do not cite broad §15 wording as the branch-selection rule | OQ-06 row is limited to §5.4.1–§5.4.4, §7.7, §9.4–§9.5, §8.5, §11.1–§11.2, I-18–I-20, and AC-19–AC-22 |
 
-| MINOR-2 | Define “still exists” as a selectable target and reject non-active/abolished Subject targets for both pointers | §5.4.3 active-target definition; §11.2 active-state validation; AC-09 active direct-child criterion |\n| MINOR-3 | Make AC-25 post-abolition pointer expectations unambiguous: final conclusion to S clears; current direction to T remains | AC-25 explicit expected terminal state |\n| MINOR-4 | Include direct-parent pointer cleanup in the abolition domain operation and sequence; correct OQ-09 interaction trace | §7.4 domain operation; §9.3 successful sequence; OQ-09 row updated to §5.4.4/§9.3 |\n\n## 3. Traceability discipline
+| MINOR-2 | Define “still exists” as a selectable target and reject non-active/abolished Subject targets for both pointers | §5.4.3 active-target definition; §11.2 active-state validation; AC-09 active direct-child criterion |
+| MINOR-3 | Make AC-25 post-abolition pointer expectations unambiguous: final conclusion to S clears; current direction to T remains | AC-25 explicit expected terminal state |
+| MINOR-4 | Include direct-parent pointer cleanup in the abolition domain operation and sequence; correct OQ-09 interaction trace | §7.4 domain operation; §9.3 successful sequence; OQ-09 row updated to §5.4.4/§9.3 |
+
+## 3. Traceability discipline
 
 - The OQ-01…OQ-06 decisions and their historical mapping are unchanged; see the DEV-TASK-172 matrix.
 - No original ODC identifier or meaning is reused or renumbered.
