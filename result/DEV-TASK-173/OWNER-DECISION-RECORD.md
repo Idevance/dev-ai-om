@@ -4,7 +4,7 @@
 - Authority: Owner decisions in the HCI-01 OQ-07…OQ-11 review conversation; Owner explicitly authorized applying the assistant's recommendation to the remaining OQ items.
 - Task: [DEV-TASK-173](../../docs/开发/任务/DEV-TASK-173-HCI-01-V0.4设计修订与独立复审.md) · [Issue #63](https://github.com/Idevance/dev-ai-om/issues/63)
 - Baseline: accepted HCI-01 V0.3, commit `236a6153203aab8647ac760277f4fdefaad18d23`, blob `fb33b4fd729957eafc29bbabbfd96ce918e5dca6`
-- Status: **OQ-07…OQ-11 DECIDED — adopted in V0.4 candidate; pending independent review and Owner design acceptance.**
+- Status: **OQ-07…OQ-11 DECIDED — adopted in V0.4 candidate; ChatGPT direct design review completed (PASS WITH CONDITIONS); pending Owner design acceptance.**
 - V0.4 candidate commit: `50bd4cf96f6ff3ab35adefaaf0117c19e45cb75d`
 - V0.4 document blob: `b51f0b18613e5389b76364e426d21333bb1a98dc`
 
@@ -67,6 +67,10 @@
 - Neither selection dimension is a Subject or SubjectDiscussion lifecycle state.
 - AI may compare, explain, and recommend, but may not set, change, clear, recover, or abolish a branch on the user's behalf.
 
-## 3. Remediation clarification authorized by Owner\n\nDuring the DEV-TASK-173 MINOR remediation, the Owner authorized applying the proposed clarification for MINOR-2: for both current-direction and final-conclusion pointers, a selectable “still existing” direct child means a Subject whose lifecycle state is `active`. A Subject in `abolished` state remains retained and readable as historical data but is not a valid pointer target; requests to select it must be rejected. This clarification narrows the already-decided “existing direct child” rule and does not create a new lifecycle state or alter the Owner's OQ-07…OQ-10 decisions.\n\n## 4. Authority boundary
+## 3. Remediation clarification authorized by Owner
 
-This record captures Owner product decisions only. It does not approve implementation assumptions or authorize code, database, Migration, API, protocol, UI implementation, runtime, or deployment work. V0.4 remains a design candidate until independently reviewed and accepted by the Owner. Implementation remains **NOT AUTHORIZED**.
+During the DEV-TASK-173 MINOR remediation, the Owner authorized applying the proposed clarification for MINOR-2: for both current-direction and final-conclusion pointers, a selectable “still existing” direct child means a Subject whose lifecycle state is `active`. A Subject in `abolished` state remains retained and readable as historical data but is not a valid pointer target; requests to select it must be rejected. This clarification narrows the already-decided “existing direct child” rule and does not create a new lifecycle state or alter the Owner's OQ-07…OQ-10 decisions.
+
+## 4. Authority boundary
+
+This record captures Owner product decisions only. It does not approve implementation assumptions or authorize code, database, Migration, API, protocol, UI implementation, runtime, or deployment work. V0.4 remains a design candidate pending Owner Design Acceptance; ChatGPT's direct review is recorded in the V0.4 document and does not replace Owner acceptance. Implementation remains **NOT AUTHORIZED**.
