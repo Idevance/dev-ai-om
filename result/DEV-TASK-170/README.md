@@ -1,6 +1,6 @@
 # DEV-TASK-170 — Result Archive
 
-**Status:** Round 4 documentation remediation in progress; V0.5 design not accepted; no gate closed, no implementation authorized, no Owner decision made
+**Status:** **READY_FOR_INDEPENDENT_REVIEW** — Round 4 remediation verified; V0.5 design not accepted; no gate closed, no implementation authorized, no Owner decision made
 **Task:** [DEV-TASK-170](../../docs/开发/任务/) · [Issue #60](https://github.com/Idevance/dev-ai-om/issues/60)
 **Working branch:** `docs/dev-task-170-auth-session-remediation` (revision) · Previous branch: `docs/dev-task-170-auth-session-design` · **Round 4 base candidate (historical V0.5 content snapshot):** `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 **Previous rejected candidate / review target:** `9da30898ec9946d84fc336c4f40c6615e099edaf` on `docs/dev-task-170-auth-session-design` (review outcome: REJECTED — REWORK AND RESUBMIT)
@@ -64,7 +64,7 @@ Owner decisions `OD-AUTH-01…05` remain **PENDING**; none is decided by the exe
 - Round 4 base candidate (historical V0.5 content snapshot): `387637bd7a3523fc6aabfd1d707fa16d53efc559`
 - Predecessor `45f0ff509c692da945561233a5968e575fc99393` is an ancestor two commits before the V0.5 candidate; it is not the V0.5 candidate.
 - Handoff/index child `99086fede7eb60c95936ef097754864d9cfd683f` is one commit after the V0.5 candidate and only pins/repairs handoff metadata; it is not the historical V0.5 content candidate.
-- **Round 4 sole immutable review target:** `ROUND4_CANDIDATE_SHA_PENDING_HANDOFF`
+- **Round 4 sole immutable review target:** `a6f63c56648c867dfab0094a0d792157c32f6d9f`
 - The Round 3 report is preserved as historical evidence. Its provenance correction is a separate addendum; the Round 4 report and Round 4 candidate manifest are separate files.
 - Historical V0.5 snapshot-specific Git Blob SHA-1 and file-content SHA-256 values are recorded in [Round 3 provenance correction](REMEDIATION-REPORT-ROUND-3-CORRECTION.md).
 - Round 4 candidate file paths and Blob SHA-1 values are recorded in [Round 4 manifest](REMEDIATION-MANIFEST-ROUND-4.md); file-content SHA-256 values and snapshot identity are recorded in [Round 4 report](REMEDIATION-REPORT-ROUND-4.md).
