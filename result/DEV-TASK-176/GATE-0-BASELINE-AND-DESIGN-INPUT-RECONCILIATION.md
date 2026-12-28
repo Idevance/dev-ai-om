@@ -598,3 +598,68 @@ Counts are source markers, not counts of unique SQL statements or public transac
 The global graph is not yet proven. Before 0084/0085 authoring, enumerate every public transaction entry point in the 11 modules and record (a) all explicit `FOR UPDATE/SHARE` locks, (b) row locks implicitly acquired by UPDATE/INSERT/FK checks, (c) lock order across GoalChat, Subject, Conversation, Message, Execution, cognition_refresh, activation, context_manifest, Output and member_assignment, (d) external/model calls inside versus outside transactions, (e) retry and error behavior, and (f) isolation assumptions. Then check for cycles and define the allowed order for new Discussion/Timeline/Subject rows.
 
 No deadlock-freedom claim is made by this first-pass map. Gate 0 remains PARTIAL; no 0084/0085 SQL was authored or executed.
+
+
+## 18. Provider HTTP route-to-contract delta — source-pinned first pass
+
+### 18.1 Exact source pins
+
+| Source | Ref / blob |
+|---|---|
+| Current provider router | Idevance/ai-pm/apps/pm-api/src/pm_goal_chat.rs @ master 601d820522e7efffe94eda345f06b07d75a44882; blob 7c58d8caa647868274a1624c0dc352f38dbc77f5 |
+| Original Owner-accepted HTTP baseline | fae469d80883e2918d9956544ff19435bed97deb |
+| Current R6 provider-owned HTTP candidate | Idevance/dev-ai-om/result/DEV-TASK-174/HTTP-API-CONTRACT-CANDIDATE.md; blob ba3af590b0fd0c6b932596a990e39b6d38d1c0bf |
+| Owner acceptance record | 1e94e0988a1d606cb2c82e170e48c19d070a1b5e |
+
+The current R6 HTTP blob is the only R6 replacement explicitly accepted by the Owner acceptance record. It is used here as the HTTP semantic baseline; this does not mean the central IVP was amended. Central protocol/IVP-AI-PM-HTTP-001.md remains unchanged.
+
+### 18.2 Current route registration vs V0.4
+
+| Current route | Current handler / behavior | V0.4 disposition |
+|---|---|---|
+| POST /goal-chats; GET /goal-chats; GET /goal-chats/{gcid} | create/list/detail; create returns 201; list uses exact OwnerScope | Retain; detail drops current_subject_id and adds Discussion summary / GoalDiscussion ID |
+| GET /goal-chats/{gcid}/subjects | list_subjects | Retain; response must align to full Subject tree and V0.4 states |
+| POST /goal-chats/{gcid}/subjects | fork_subject; ForkSubjectRequest; 201 | Keep path, replace semantics: create Subject + 1:1 SubjectDiscussion; no fork-message anchor/history inheritance; optional client_request_id replay |
+| POST /goal-chats/{gcid}/subjects/{sid}/select | select_subject | Retire; current-subject selection removed |
+| GET /goal-chats/{gcid}/subjects/{sid}/messages | list_subject_messages; sequence cursor | Retire; replace with Discussion timeline |
+| POST /goal-chats/{gcid}/messages | append_message; GoalChat-level request | Retire; replace with Discussion-scoped append |
+| GET/POST /goal-chats/{gcid}/goals; PUT /goals/{goal_id}; POST /goals/{goal_id}/confirm | Goal list/create/update/confirm | Retain; no new Goal endpoint |
+| POST /outputs; GET/PUT /outputs/{output_id}; POST /outputs/{output_id}/retain | Output create/read/update/retain | Retain; add Discussion provenance; caller cannot reassign owner/provenance |
+| GET /subjects/{sid}/workspace | get_workspace | Retain as compatible projection only; reconcile Discussion visibility/state |
+| GET /subjects/{sid}/domain-objects and detail; POST activate/deactivate; GET activations | Domain Object and activation surface | Retain; do not confuse Domain Object deactivation with Context Reference removal |
+| GET /subjects/{sid}/cognition; POST/GET cognition/refresh; GET refresh/{rid} | cognition and refresh | Retain; preserve read-only history and terminal guards |
+| GET /executions/{eid}; GET assignments; POST execution cancel | DEV-TASK-168 Execution/member-team | Retain; preserve security-safe projection and fencing |
+| PATCH /collaboration-mode | patch_collaboration_mode | Retain unchanged |
+| POST /complete; POST /cancel | GoalChat lifecycle | Retain; preserve terminalization/write-epoch fencing |
+| POST/GET /handoffs; POST mark-submitted; GET /goal-chat-outputs/discover | sender-side handoff and retained Output discovery | Retain |
+
+### 18.3 V0.4 routes absent from current provider router
+
+| Required method/path | Contract behavior | Current status |
+|---|---|---|
+| GET /goal-chats/{gcid}/discussions | GoalDiscussion + SubjectDiscussion list | ABSENT |
+| GET /goal-chats/{gcid}/discussions/{did} | Discussion metadata / writable state | ABSENT |
+| GET /goal-chats/{gcid}/discussions/{did}/timeline | Unified message + Context Reference keyset timeline; opaque cursor {v,g,d,s,k} | ABSENT |
+| GET /goal-chats/{gcid}/discussions/{did}/context-references | Timeline-derived reference projection | ABSENT |
+| POST /goal-chats/{gcid}/discussions/{did}/messages | Discussion-scoped append + idempotent replay | ABSENT |
+| POST /goal-chats/{gcid}/discussions/{did}/context-references | Persistent reference creation; no removal endpoint | ABSENT |
+| PUT /goal-chats/{gcid}/subjects/{sid}/current-direction | Direct active-child pointer | ABSENT |
+| PUT /goal-chats/{gcid}/subjects/{sid}/final-conclusion | Independent final-conclusion pointer | ABSENT |
+| PUT /goal-chats/{gcid}/subjects/{sid}/name | Active-human naming and server-generated confirmation provenance | ABSENT |
+| GET /goal-chats/{gcid}/subjects/{sid}/abolish-preview | Read-only pointer/in-flight execution preview | ABSENT |
+| POST /goal-chats/{gcid}/subjects/{sid}/abolish | Guarded abolition, archive and pointer clearing | ABSENT |
+
+### 18.4 Cross-cutting contract gaps
+
+1. Discussion identity and timeline: current provider is MainConversation/Subject oriented; GoalDiscussion/SubjectDiscussion, unified timeline, cursor contract and Context Reference projection are absent.
+2. Subject creation: current path is compatible but fork semantics are not. V0.4 requires zero history inheritance and zero automatic reference, with optional idempotency key.
+3. Message append/read: current GoalChat-level append and Subject-scoped list must be replaced by Discussion-scoped paths. Target idempotency is Discussion-scoped and cursor binds GoalChat + Discussion + kind.
+4. Lifecycle/pointers/name: current select route is not equivalent to two independent direct-child pointers. Pointer updates, naming confirmation and abolition guards are absent.
+5. Authorization: handlers derive ActingPrincipal from server-side AuthedPrincipal. This alone does not prove each application service enforces active-human-only writes and OwnerScope fail-closed 404; service-level evidence remains to be traced.
+6. Errors/status/idempotency: wrappers show 201 create, 202 cognition refresh and 200 message replay. V0.4 route-specific errors (invalid_cursor, discussion_archived, goal_chat_not_active, discussion_execution_conflict) and all replay/409 shapes are not implemented or contract-tested.
+7. Execution/Output: preserve DEV-TASK-168 fencing; re-anchor internal Execution and Output provenance to Discussion without exposing lease secrets or allowing caller-controlled provenance.
+8. Context Reference permanence: no delete/remove/revoke endpoint is allowed. Domain Object deactivate is a separate feature and must not be repurposed.
+
+### 18.5 Conclusion and closure criteria
+
+The pinned provider router is a legacy Alpha/S1+later-slice surface, not a V0.4-compliant route surface. The Discussion and Subject lifecycle routes above are absent; existing paths require explicit retain/change/retire dispositions. This is a registration + contract semantic first pass, not a full handler/service proof. Gate 0 closure still requires exact DTO fields, status codes, ApiError mapping, service authorization predicates, transaction boundaries, idempotency replay shapes and regression tests for every retained/changed/retired route. No central IVP file was modified. No 0084/0085 SQL was authored or executed. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
