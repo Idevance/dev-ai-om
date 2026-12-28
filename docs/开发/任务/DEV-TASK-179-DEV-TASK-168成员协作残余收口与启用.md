@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-179`
 - Goal: `DEV-GOAL-001`
 - Type: **IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK**
-- Status: **In Progress — Owner 2026-12-27「按推荐」激活（OD-1…OD-5）；WP-A 已推 [PR #88](https://github.com/Idevance/ai-pm/pull/88)（OPEN，待合并）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B/WP-C/WP-F 未开始**
+- Status: **In Progress — Owner 2026-12-27「按推荐」激活（OD-1…OD-5）；WP-A 已推 [PR #88](https://github.com/Idevance/ai-pm/pull/88)（OPEN，CI tier 2 全绿 @ `67c6438f`，待合并）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B/WP-C/WP-F 未开始**
 - Authorization: **Authorized（Owner 2026-12-27「按推荐」：OD-1 B 仅先修 G-01 / OD-2 A 最小真实 provider E2E（隔离项目+最便宜模型，待选定）/ OD-3 A 前端角色词表 / OD-4 A 新增成员设计另立任务 / OD-5 A 代写 168 验收回写）** — 仅限本任务 WP-A…WP-E 边界；不授权合并未授权 PR、部署、生产启用或真实计费调用
 - Last Updated: `2026-12-28`
 - Owner: Idevance Project Owner
@@ -117,5 +117,6 @@
 - 2026-12-27：按 Owner 指示登记为 **Proposed / Not Authorized**（把 DEV-TASK-168 现状与残余项写入 dev-ai-om）。仅登记任务契约与设计输入，不构成实现、合并、部署或计费授权。
 - 2026-12-27：Owner 决策「按推荐」→ **激活（In Progress）**：OD-1 B（先修 G-01）、OD-2 A（隔离测试项目 + 最便宜模型 + 1 次 execution 的真实 provider E2E）、OD-3 A（前端 AI 设置角色词表 7→11 键 + i18n）、OD-4 A（design/task 新增成员 + 目录驱动 plan 提示词另立设计任务，待 G-01 修完并跑通真实协作后再做）、OD-5 A（助手代写 168 的 Owner 验收/状态回写）。
 - 2026-12-28：**WP-A 已交付待合并**——分支 `feat/dev-task-179-role-keys`（基线 `master@05cbe10f`），提交 `89718962`（`ROLE_KEYS` 8→11 追加三个 `goal_chat_member_*`；API 测试断言 8→11；新增 `member_role_keys_configurable_and_resolvable` 覆盖 11 roles GET、成员键 PUT/读回、真实 `resolve_model_for_role` 与 tenant-scoped、项目覆盖（`expected_revision: 1`）、未知键 400 拒绝）+ `67c6438f`（rustfmt 修正 CI `public-registry-build` 失败）；[PR #88](https://github.com/Idevance/ai-pm/pull/88) OPEN。首轮 CI tier 2：11/12 通过（含四个 Linux tests shard、doctests、windows-mirror-lock），仅 `public-registry-build` 因 rustfmt 失败；修复推送后新一轮 CI 运行中。**未合并。**
+- 2026-12-28：**WP-A CI tier 2 全绿 @ `67c6438f`**（run `52201955794`：windows-mirror-lock / public-registry-build / Linux workspace doctests / linux-test-archive / Linux full tests shard 1–4 全部 success；Change impact triage success；tier 1 三个 job 按 triage 跳过）。首轮 `89718962` 唯一失败项 `public-registry-build` 为 rustfmt 格式检查（测试文件两处不合规），格式化后复验 `rustfmt --check` 通过并推送 `67c6438f`。**PR #88 仍 OPEN，未合并**（合并需 Owner 授权）。
 - 2026-12-28：**WP-D（前端 AI 设置角色词表）已完成并推 ai-pm-frontend `main`**：`9e581c1` — `apps/web/src/api/llm.ts` `LLM_ROLE_KEYS` 7→11（补 `goal_chat_team_lead` + `goal_chat_member_pm/architect/qa`，与后端 `ROLE_KEYS` 同序）；`apps/web/locales/{zh-CN,en}/settings.yaml` 各补 4 条 i18n 标签；`SettingsTeamAiView.test.ts` 同步 mock 与断言 11 Role；验证：目标 vitest 15/15 绿、vue-tsc 通过、eslint --max-warnings 0 通过、prettier 通过、`check:i18n` 通过（56 命名空间 / 6858 keys 对齐）。Goal-chat UI 成员参与视图（G-05）未在本轮范围。
 - 2026-12-28：**WP-E 部分完成（168 收尾回写）**：dev-ai-om `main@09e2ce0c` — DEV-TASK-168 任务头/验收记录、任务登记册、状态看板、设计索引与设计文档头、协议 `IVP-AI-PM-HTTP-001.md` §8（分支态→合并事实 `05cbe10f`）、`result/DEV-TASK-168/README.md` 状态全部回写为 Completed（后台范围）+ Owner 验收 + PR #87 合并；残差移交本任务。WP-E 的其余部分随 G-08/G-10 关闭确认。WP-B（T4-b）、WP-C（真实 provider E2E）、WP-F（编译告警）未开始。

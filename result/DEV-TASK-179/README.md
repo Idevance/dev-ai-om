@@ -10,7 +10,7 @@
 
 | WP | 状态 | 交付物 / 证据 | 验证状态 |
 |---|---|---|---|
-| WP-A（G-01，P0）成员 role_key 进 Rust `ROLE_KEYS` | **已交付，PR OPEN 待合并** | `Idevance/ai-pm` 分支 `feat/dev-task-179-role-keys`（基线 `master@05cbe10f`）：`89718962`（`ROLE_KEYS` 8→11 + 测试）+ `67c6438f`（rustfmt 修正）；[PR #88](https://github.com/Idevance/ai-pm/pull/88) | 首轮 CI tier 2：11/12 通过（四个 Linux tests shard、doctests、windows-mirror-lock、linux-test-archive 等），仅 `public-registry-build` 因 rustfmt 失败；修复后新一轮 CI 运行中（run 52201955794） |
+| WP-A（G-01，P0）成员 role_key 进 Rust `ROLE_KEYS` | **已交付，PR OPEN 待合并** | `Idevance/ai-pm` 分支 `feat/dev-task-179-role-keys`（基线 `master@05cbe10f`）：`89718962`（`ROLE_KEYS` 8→11 + 测试）+ `67c6438f`（rustfmt 修正）；[PR #88](https://github.com/Idevance/ai-pm/pull/88) | **CI tier 2 全绿 @ `67c6438f`**（run `52201955794`：`Full CI (tier 2)` 的 windows-mirror-lock / public-registry-build / Linux workspace doctests / linux-test-archive / Linux full tests shard 1–4 全部 success；Change impact triage success；tier 1 三个 job 按 triage 跳过）；首轮 `89718962` 唯一失败项 `public-registry-build`（rustfmt）已修复。未合并 |
 | WP-D（G-06 前端词表）AI 设置角色词表 | **已完成** | `Idevance/ai-pm-frontend` `main@9e581c1`：`apps/web/src/api/llm.ts` `LLM_ROLE_KEYS` 7→11 键；`apps/web/locales/{zh-CN,en}/settings.yaml` 各补 4 条 i18n 标签；`SettingsTeamAiView.test.ts` 同步 mock 与断言 | vitest 目标用例 15/15 绿；`vue-tsc --noEmit` 通过；eslint `--max-warnings 0` 通过；prettier 通过；`check:i18n` 通过（56 命名空间 / 6858 keys 对齐） |
 | WP-E（G-08 / G-10）文档回写 | **部分完成（168 收尾已回写）** | `Idevance/dev-ai-om` `main@09e2ce0c`：DEV-TASK-168 任务头/验收记录、任务登记册、状态看板、设计索引与设计文档头、协议 `IVP-AI-PM-HTTP-001.md` §8（分支态→合并事实 `05cbe10f`）、`result/DEV-TASK-168/README.md` | 文档提交已推送 main；WP-E 其余关闭确认随 G-08/G-10 复核 |
 | WP-B（G-03）T4-b 测试残差 | 未开始 | — | — |
