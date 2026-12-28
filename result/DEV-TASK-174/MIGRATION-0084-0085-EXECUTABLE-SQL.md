@@ -833,7 +833,7 @@ SELECT goal_chat.close_triage_batch('v04-0088-batch-01', 'Owner 分诊完成，�
 ## 3. 阶段 C：`migrations/0088_goal_chat_v04_discussion_model.sql`（正式迁移，单一事务）
 
 > 执行方式：`psql -v ON_ERROR_STOP=1 --single-transaction -f migrations/0088_goal_chat_v04_discussion_model.sql`，或 sqlx 默认事务迁移。**文件内不写 BEGIN/COMMIT**。每个步骤前的 `--- 前置 / 结果` 为设计说明；SQL 按顺序直接执行。
-> 关键顺序约束（B1 + 修订轮 3/4 B2/B3）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 S3/S1 完成，之后才被使用；`uq_message_sequence` 在重编号前删除；S0 G-2 先按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行并做**完整快照逐字段 + SHA-256 摘要 + 授权有效性**验证；S3-7 改判前做事务内二次验证；统一写入函数 `append_discussion_timeline_entry`（属主为专用函数执行角色 `aipm_timeline_fn`）与严格追加/不可变/能力守卫触发器在 S4 历史回填完成后于 S9 建立；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建。注：修订轮 2 报告 §1 中的步骤编号（S4-1/S4-3/S4-9）为笔误，以本文件 S1–S12 实际编号为准。
+> 关键顺序约束（B1 + 修订轮 3/4 B2/B3 + 修订轮 7 G0）：`parent_subject_id → derived_from_subject_id` 改名与 `legacy_root_subject_id` 列创建在 S3/S1 完成，之后才被使用；`uq_message_sequence` 在重编号前删除；S0 先取得治理锁（batch → decision），再按 PM-14 域锁序锁定全部 GoalChat → inactive Subject，并冻结 Execution/refresh/assignment 写入，之后才执行 G-1/G-2 的静止、授权与**完整快照逐字段 + SHA-256 摘要**验证；S3-7 改判前做事务内二次验证；统一写入函数 `append_discussion_timeline_entry`（属主为专用函数执行角色 `aipm_timeline_fn`）与严格追加/不可变/能力守卫触发器在 S4 历史回填完成后于 S9 建立；`PM-10/PM-10-B` 触发器在全部迁移 DML 之后创建。注：修订轮 2 报告 §1 中的步骤编号（S4-1/S4-3/S4-9）为笔误，以本文件 S1–S12 实际编号为准。
 
 ```sql
 -- =====================================================================
@@ -843,8 +843,8 @@ SELECT goal_chat.close_triage_batch('v04-0088-batch-01', 'Owner 分诊完成，�
 
 -- ---------------------------------------------------------------------
 -- S0  G-0/G-1/G-2 守卫：schema 版本、静止、可信授权 + 完整快照分诊完备
---     前置：旧 schema + 0087 台账；锁序遵守 PM-14（goal_chat 首锁 → subject）
---     结果：锁住全部 inactive subject 行至 COMMIT；不满足任一条件即 RAISE 全回滚
+--     前置：旧 schema + 0087 台账；治理锁 batch → decision，然后域锁 GoalChat → Subject（PM-14）
+--     结果：完整锁集与 inactive Subject 行保持至 COMMIT；不满足任一条件即 RAISE 全回滚
 -- ---------------------------------------------------------------------
 DO $guard$
 DECLARE
