@@ -663,3 +663,50 @@ The current R6 HTTP blob is the only R6 replacement explicitly accepted by the O
 ### 18.5 Conclusion and closure criteria
 
 The pinned provider router is a legacy Alpha/S1+later-slice surface, not a V0.4-compliant route surface. The Discussion and Subject lifecycle routes above are absent; existing paths require explicit retain/change/retire dispositions. This is a registration + contract semantic first pass, not a full handler/service proof. Gate 0 closure still requires exact DTO fields, status codes, ApiError mapping, service authorization predicates, transaction boundaries, idempotency replay shapes and regression tests for every retained/changed/retired route. No central IVP file was modified. No 0084/0085 SQL was authored or executed. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
+
+
+## 19. 0076–0083 DDL constraint/index semantics — second-pass source census
+
+All eight migration files were re-fetched at master 601d820522e7efffe94eda345f06b07d75a44882. Blob pins remain those recorded in §2/§16. This section expands the first-pass manifest by checking actual declaration sites; it is still a source census, not a live PostgreSQL catalog dump.
+
+### 19.1 GoalChat core (0076–0078)
+
+| Table | Important enforced constraints | Index / deletion semantics |
+|---|---|---|
+| goal_chat.goal_chat | PK id; tenant/id unique; owner Project XOR Product; revision >=1; active vs completed/cancelled + finished_at shape; composite tenant OwnerScope FKs | owner-scope binding unique anchors; no explicit ON DELETE action on GoalChat FKs (PostgreSQL default NO ACTION) |
+| main_conversation | PK; one per GoalChat; tenant/id and scope anchors; next_sequence >=0 | unique tenant+GoalChat and scope anchor; FK default NO ACTION |
+| subject | PK; scope anchor; status active/inactive; parent/fork pair nullness; same-GoalChat parent FK; same-GoalChat fork-message FK | partial unique one root per GoalChat; parent lookup partial index; current_subject FK is DEFERRABLE INITIALLY DEFERRED; FKs default NO ACTION |
+| goal | PK; scope anchor; revision >=1; pending/confirmed status | GoalChat FK default NO ACTION |
+| message | PK; scope anchor; source-binding composite unique; conversation sequence unique; user/user vs assistant/team_reply field matrix; metadata object; attachments array; conversation/subject FKs | partial unique user client_submission_id; partial unique one team_reply per Execution; subject/sequence lookup; FKs default NO ACTION |
+| execution | PK; scope/reply anchors; one per source message; status/lease/finalization matrix; generation/attempt nonnegative; source kind=user; composite conversation/subject/source-message bindings | partial unique one queued/running per Subject; claimable and expired-lease indexes; FKs default NO ACTION |
+| context_manifest | PK; call_no>=1; fingerprint 32 bytes; manifest object; scope anchor; unique execution+call_no | Execution FK default NO ACTION |
+| output | PK; scope anchor; revision>=1; maturity draft/confirmed; source Subject FK | retained-output index; FK default NO ACTION |
+| output_source | composite PK output+ordinal; ordinal>=0; unique output+source message; scoped FKs to Output and Message | FK default NO ACTION |
+| handoff | PK; scope and tenant identity anchors; 32-byte fingerprint; OwnerScope XOR; state and snapshot-object checks; GoalChat + owner-binding composite FKs | created-time lookup; FKs default NO ACTION |
+
+0077 adds subject.cognition_digest JSON-object shape and 0078 adds nonnegative cognition_digest_version. 0078 adds activation rows with unique (tenant, GoalChat, Subject, authority, object_type, object_id), constrained identifier shapes and active/inactive state; its Subject/GoalChat FKs default NO ACTION. cognition_refresh has explicit queued/running/completed/failed lease/state shape, nonnegative generation/attempt counters, one active refresh per Subject partial unique index, and claimable/expired/history indexes. Activation and refresh are distinct records and neither is a Context Reference table.
+
+### 19.2 DEV-TASK-168 extension (0083)
+
+- team_member: global catalogue with unique member_key; role_contract must be JSON object; participation optional/required; revision >=1; three idempotently seeded members.
+- goal_chat.collaboration_mode is NOT NULL default single_lead and constrained to single_lead/member_team; execution.deadline_at is nullable.
+- member_assignment: Execution-scoped composite FK; unique sequence per Execution; unique scoped anchor; seq_no>=1; instruction trimmed length 1..2000; context_spec/status vocabularies; nonnegative attempt/usage/latency; terminal-shape, completed-shape and failed-shape checks; Execution lookup index.
+- member_assignment.member_key is not a FK to team_member; dependency array acyclicity is not a database constraint. Catalog membership, dependency graph validity and runtime transition rules therefore require application validation and tests.
+- context_manifest gains nullable member_key/status/usage/latency fields with status and nonnegative numeric checks; no FK from member_key to team_member is declared.
+- 0083 does not declare RLS policies, triggers or stored functions in this migration. This is a file-level statement only, not a claim about live catalog state or objects created elsewhere.
+
+### 19.3 Adjacent migrations 0079–0082 are part of the same baseline
+
+0079 changes Task owner scope (Project XOR Product), task code uniqueness/indexing and tenant/task revision anchors; 0080 re-anchors WorkPackage and its children/references from Project to Product with numerous explicit ON DELETE RESTRICT constraints and drops legacy project_id columns; 0081 adds revision-bound acceptance, Evidence source and Product-document projection constraints; 0082 creates core.team_application with status check, principal/team FKs, explicit ON DELETE CASCADE only for team deletion, and a partial unique pending-application index. These are not GoalChat tables, but they are in the migration chain and must not be omitted from migration numbering, role/privilege or regression analysis.
+
+### 19.4 Delete-action and database-enforcement findings
+
+1. The 0076–0078 and 0083 GoalChat foreign keys generally omit ON DELETE, so PostgreSQL default NO ACTION applies; the migrations do not provide a general hard-delete cascade for GoalChat history.
+2. Explicit ON DELETE RESTRICT is common in 0079–0081 adjacent delivery/Product anchors; 0082 explicitly uses CASCADE only on team_application.team_id → core.team.
+3. Key semantic invariants remain application/transaction obligations: at least one Root (DDL enforces at most one), fork lineage visibility, completed Execution requiring a team_reply, member_key catalogue membership, assignment DAG acyclicity, and complete worker/assignment state-machine rules.
+4. No source declaration in 0076–0083 establishes the V0.4 strict Discussion timeline append function, append-only trigger set, trusted ODR capability roles or two-stage inactive triage system. Those are target 0084/0085 candidate mechanisms, not existing implementation.
+5. The source-level scan is not a proof of the live database catalog. No database connection, catalog query, migration execution or fixture rehearsal occurred.
+
+### 19.5 Remaining Gate 0 schema closure
+
+Before SQL authoring, still required: full column/type/null/default manifest for all GoalChat tables; exact unique-index predicates and query consumers; source-to-target mapping against the current R6 physical-model candidate and original Owner-accepted blob; exact 0083 member_team preservation tests; and isolated catalog/ACL/role/backup-restore rehearsal design. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
