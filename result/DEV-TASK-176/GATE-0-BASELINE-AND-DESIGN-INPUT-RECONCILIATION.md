@@ -181,3 +181,116 @@ After the Gate 0 report was first recorded, current `master@601d820522e7efffe94e
 **Validation boundary:** no workflow run or combined status was returned for the synchronized HEAD at the time of this check. Prior run `52229984362` and Phase 2U review are tied to former HEAD `1388778a...`; they are not new-head CI or full-merge independent review. No CI PASS is claimed for `fc1ec7dd...`.
 
 This completes the branch synchronization item G0-BRANCH-01. The remaining Gate 0 holds (full schema and SQL call-site inventory, route-by-route contract delta, and final design-delta reconciliation) remain open. No migration SQL was authored or executed.
+
+## 9. GoalChat schema inventory (master@601d8205)
+
+### 9.1 Existing GoalChat tables
+
+The current 0076–0083 chain creates/extends the following live GoalChat tables (the list below excludes unrelated delivery/core/ai tables modified by 0079–0082):
+
+| Migration | Live table | Current purpose / important anchors |
+|---|---|---|
+| 0076 | `goal_chat.goal_chat` | Aggregate root; tenant + Project XOR Product OwnerScope; current_subject_id; active/completed/cancelled lifecycle |
+| 0076 | `goal_chat.main_conversation` | One conversation per GoalChat; next_sequence counter |
+| 0076 | `goal_chat.subject` | Legacy Root + derived Subject tree; parent_subject_id / fork_message_id; active/inactive |
+| 0076 | `goal_chat.goal` | Goal records and pending/confirmed state |
+| 0076 | `goal_chat.message` | User/team_reply messages; MainConversation sequence; client submission idempotency; execution linkage |
+| 0076 | `goal_chat.execution` | queued/running/completed/failed/cancelled; lease/fencing; source message/subject |
+| 0076 | `goal_chat.context_manifest` | Immutable model-call manifest/fingerprint per execution/call_no |
+| 0076 | `goal_chat.output` | GoalChat-owned retained output; source Subject; maturity/revision |
+| 0076 | `goal_chat.output_source` | Output → source Message provenance with ordinal |
+| 0076 | `goal_chat.handoff` | Sender-side immutable package snapshot and prepared/submitted state |
+| 0078 | `goal_chat.subject_domain_object_activation` | Subject Domain Object activation state; one row per Subject/ref, active/inactive |
+| 0078 | `goal_chat.cognition_refresh` | Subject cognition refresh state machine and lease/fencing |
+| 0083 | `goal_chat.team_member` | Seeded member catalog, enabled/role contract/participation |
+| 0083 | `goal_chat.member_assignment` | Per-Execution member assignment, dependency/context, status, findings, usage and provider/model |
+
+0077 adds a cognition JSON shape constraint to `subject`. 0083 also alters existing AI model-policy role-key constraints and adds GoalChat collaboration fields to existing tables (including `goal_chat` / `execution`) and manifest fields; the table above is not a complete cross-schema inventory.
+
+### 9.2 Key structural invariants in the existing schema
+
+- GoalChat OwnerScope is exactly Project XOR Product; composite tenant FKs bind the aggregate.
+- Legacy Root Subject is identified by both `parent_subject_id` and `fork_message_id` being NULL; derived Subject has both non-NULL. One Root per GoalChat is enforced by a partial unique index.
+- Message sequence is unique per MainConversation; message kind/speaker shape separates user and team_reply. User submission fingerprint is 32 bytes.
+- Execution source binds tenant/GoalChat/conversation/subject/message/kind through composite FK; one Execution per source message; only one active Execution per Subject.
+- Execution lease/fencing shape is enforced by CHECK constraints; context_manifest has unique (tenant, execution, call_no) and 32-byte fingerprint.
+- Domain Object activation is unique per Subject/ref and keeps inactive rows rather than deleting them.
+- Cognition refresh is a separate lease/fenced state machine with explicit queued/running/completed/failed shape.
+- Output provenance currently points to source Subject and source Messages. 0085 candidate re-anchors this provenance to Discussion objects.
+- 0083 member_assignment is Execution-scoped; it is not a Discussion timeline model.
+
+### 9.3 Candidate 0084/0085 shape (design input only; not implemented)
+
+Current R6 Migration SQL candidate blob `acdee27acf9e4d1ea0ab88f0754f557ec331dec0` contains:
+- 0084 additive prep: six append-only triage/authorization tables (`subject_triage_owner_decision`, `subject_triage_authorization_revocation`, `subject_triage_decision_delegate`, `subject_triage_batch`, `subject_triage_batch_closure`, `subject_legacy_triage`); snapshot/digest verification helpers; five controlled write entry points; effective/pending views; immutable ledger triggers and capability grants.
+- 0085 single-transaction migration: seven new tables (`goal_discussion`, `subject_discussion`, `subject_legacy_root`, two legacy-root archive tables, `discussion_timeline_entry`, `context_reference`); re-anchor/backfill of message/execution/output/GoalChat/Subject; deterministic timeline sequence mapping; strict append function; immutability and pointer guards; privilege changes.
+- Role preconditions are explicitly external bootstrap prerequisites in the candidate. 0084 does not itself create the deployment roles; the deployment/runtime configuration must create and securely wire them before migration.
+- Candidate 0084 requires `READ COMMITTED` at all five controlled write entry points. Current `main.rs` still runs SQLx migrations through the same `DATABASE_URL` pool used by the application. This is an implementation architecture gap, not solved by adding role names in SQL comments.
+- No 0084/0085 file exists in current master; this section is design inventory only, not evidence of implementation.
+
+## 10. Current application SQL call-site inventory
+
+Source-pinned table-name scan of current GoalChat application modules (master):
+
+| Module | Directly referenced GoalChat objects |
+|---|---|
+| `activation.rs` | `subject_domain_object_activation` |
+| `domain_object.rs` | `goal_chat`, `subject`, `subject_domain_object_activation` |
+| `lifecycle.rs` | `goal`, `goal_chat`, `handoff`, `output`, `output_source` |
+| `ops.rs` | `execution`, `goal_chat`, `member_assignment`, `team_member` |
+| `workspace.rs` | `goal`, `goal_chat`, `message`, `output`, `output_source`, `subject` |
+| `execution.rs` | `context_manifest`, `execution`, `goal_chat`, `main_conversation`, `member_assignment`, `message` |
+| `orchestration.rs` | `execution`, `goal_chat`, `member_assignment`, `message` |
+| `refresh.rs` | `cognition_refresh`, `goal_chat`, `subject`, `subject_domain_object_activation` |
+| `cognition.rs` | `subject` |
+| `member.rs` | `context_manifest`, `execution`, `goal_chat`, `member_assignment`, `team_member` |
+| `discovery.rs` | `goal_chat`, `output`, `subject` |
+
+The source modules above were fetched from current master. This is a bounded table-name scan, not a complete query-by-query SQL inventory: dynamically composed SQL, unqualified references, cross-schema joins, shared service helpers and migration/test-only SQL require a deeper pass. Before implementing 0085, each query must be mapped to changed columns, changed FKs, Discussion identity and transaction/lock order; in particular message append, execution claim/finalization, Output source reads/writes, cognition refresh and member-team orchestration.
+
+## 11. Current route vs accepted V0.4 provider contract
+
+Current provider router is `apps/pm-api/src/pm_goal_chat.rs` (master blob `7c58d8caa647868274a1624c0dc352f38dbc77f5`). Current registrations include:
+- GoalChat create/list/detail.
+- Subject list + `POST /subjects` currently mapped to legacy `fork_subject`; Subject select route.
+- Goal list/create/update/confirm.
+- Output create/get/update/retain and cross-GoalChat Output discovery.
+- Subject Workspace, Domain Object list/detail/activate/deactivate, activation list.
+- Cognition read/refresh/list/detail.
+- Execution detail/assignments/cancel and collaboration-mode PATCH (DEV-TASK-168).
+- GoalChat complete/cancel, handoff create/list/mark-submitted.
+- Legacy message reads at `GET /goal-chats/{gcid}/subjects/{sid}/messages`; message append at `POST /goal-chats/{gcid}/messages`.
+
+Accepted provider-owned V0.4 HTTP contract (R6 blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf`) states existing GoalChat/Goal/Output/Workspace/Domain Context/cognition/refresh/handoff/lifecycle/Execution/member-team surfaces remain, while the following are V0.4 deltas:
+
+| V0.4 contract surface | Current provider router | Required delta |
+|---|---|---|
+| `GET /goal-chats/{gcid}/discussions` | absent | Add GoalDiscussion + SubjectDiscussion listing |
+| `GET /goal-chats/{gcid}/discussions/{did}` | absent | Add Discussion metadata and writable/read-only projection |
+| `GET /goal-chats/{gcid}/discussions/{did}/timeline` | absent | Add unified message + context-reference keyset pagination |
+| `GET /goal-chats/{gcid}/discussions/{did}/context-references` | absent | Add read-only reference projection |
+| `POST /goal-chats/{gcid}/discussions/{did}/messages` | legacy GoalChat-level append | Re-anchor append to a writable Discussion; strict timeline append + idempotency |
+| `POST /goal-chats/{gcid}/discussions/{did}/context-references` | absent | Create persistent timeline reference; no remove/delete API |
+| `POST /goal-chats/{gcid}/subjects` | currently legacy fork_subject | Change request semantics to create derived Subject with idempotency key; do not treat legacy fork route as already conformant |
+| `PUT /subjects/{sid}/current-direction` and `/final-conclusion` | absent | Add two pointer write endpoints + active-target/clear/abolish guards |
+| `PUT /subjects/{sid}/name` | absent | Add formal naming confirmation |
+| `GET /subjects/{sid}/abolish-preview`, `POST /subjects/{sid}/abolish` | absent | Add preview + confirmed abolish; clear direct-parent pointers and preserve history |
+| Subject list | existing `GET /subjects` | Expand to full tree with archived/abolished history and new status projection |
+| GoalChat/Subject message paths | legacy Conversation/Subject paths | Keep legacy paths only per explicit compatibility/disposition; new canonical message API is Discussion-scoped |
+
+Existing DEV-TASK-168 four member-team routes are present and must be preserved; they are not V0.4 Discussion/timeline implementation. No central IVP contract file is edited by this Gate 0 work.
+
+## 12. Gate 0 status after branch sync and inventory pass
+
+- [x] Current master baseline pinned; PR branch synchronized at `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- [x] Current 0076–0083 GoalChat live-table inventory recorded.
+- [x] Existing application module → table-name surface recorded.
+- [x] Current provider route surface compared with accepted V0.4 route deltas.
+- [x] Candidate 0084/0085 object and capability shape recorded as design-only.
+- [ ] Full query-by-query SQL / lock-order map remains open.
+- [ ] Full route handler/DTO/auth/error/idempotency matrix remains open.
+- [ ] Complete original accepted blob vs R6 candidate semantic diff remains open.
+- [ ] Fresh exact-HEAD CI on synchronized PR head remains required before relying on PR branch tests.
+- [ ] Confirm runtime/migration-role deployment wiring plan and safe isolated fixture before implementing T-B0/T-B1.
+
+**Gate 0 decision remains PARTIAL.** Branch drift is resolved, and the main object/route delta is now explicit. However, the remaining query-level, role-wiring and acceptance-artifact reconciliation work is material to the safety of 0084/0085. Do not author or execute those migrations yet.
