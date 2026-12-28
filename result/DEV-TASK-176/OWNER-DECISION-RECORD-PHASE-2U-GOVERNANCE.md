@@ -87,3 +87,23 @@ PR #89 must remain OPEN / Draft / Unmerged unless the Owner separately grants me
 - **Approving authority:** Owner, via explicit instruction “按照你的建议” in the current conversation, 2026-12-28 (GMT+8).
 - **Recorded by:** Project Control assistant, as a faithful record of the Owner's explicit decision; not an independent reviewer.
 - **Merge authorization:** NOT GRANTED.
+
+## 6. Addendum — synchronized PR HEAD (2026-12-28)
+
+The Owner subsequently instructed continuation (“go”) after the Project Control response explicitly stated that current `master` would be merged into the DEV-TASK-176 work branch. The branch synchronization was executed without merging PR #89.
+
+- Current PR HEAD: `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- Merge commit: `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- First parent/current base: `601d820522e7efffe94eda345f06b07d75a44882`.
+- Second parent/former PR HEAD: `1388778ae50e1bfb07814a708e17380c863cf15a`.
+- Current PR remains OPEN / Draft / Unmerged.
+
+**Governance interpretation after synchronization:**
+
+1. D1 three-layer governance distinction remains in force.
+2. D2's substitute-evidence exception remains task-scoped, but the Phase 2U technical verdict is still pinned to former HEAD `1388778a...` and its two-file activation/test patch. It is not represented as review of the synchronized merge commit or newly included master-side DEV-TASK-179 changes.
+3. D3 remains NOT COMMISSIONED.
+4. D4's accepted disclosures remain true only for the former CI run `52229984362`; the synchronized HEAD has no new CI result recorded at this addendum.
+5. D5 remains DEFERRED. This addendum grants no Owner Acceptance of the synchronized PR tree.
+
+The branch synchronization was a baseline-maintenance action only. It does not authorize a merge, deployment, production/Alpha DB access, or DEV-TASK-177. Before any subsequent acceptance decision, the synchronized exact HEAD must receive fresh CI evidence and review of the merge result / newly included master-side changes. This addendum does not fabricate a GitHub Review or independent review of the new HEAD.
