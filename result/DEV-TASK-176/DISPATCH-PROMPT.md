@@ -2,8 +2,8 @@
 
 **Governance:** DEV-TASK-176 / [dev-ai-om Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
 **Implementation repository:** `Idevance/ai-pm`  
-**Branch:** `feat/dev-task-176-hci01-v04-backend`  
-**Base:** `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`  
+**Active branch:** `feat/dev-task-176-v04-greenfield-20261229`  
+**Base:** `master@99134509afce69afc7e01bebadf0f25c8b4d8500`  
 **Authorization:** Owner 2026-12-27 “go”; implementation and isolated-test work only. No merge/deploy/production authority.
 
 ## Assignment
@@ -17,24 +17,24 @@ Authoritative design artifacts in `Idevance/dev-ai-om`:
 - `result/DEV-TASK-174/TRACEABILITY-MATRIX-OQ-I-AC.md`
 - `result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md`
 
-Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the local testing instructions first. The Task contains the narrow Owner-approved U-5 exception to the Greenfield default. Do not generalize it. Do not access production or Alpha databases. No Alpha/local data inventory or migration is permitted until the exact Owner-approved environment and dataset boundary are identified and explicitly available.
+Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the local testing instructions first. Owner clarification 2026-12-29: AI-PM is pre-production, has no users and has no historical data. Greenfield policy applies without a legacy-data exception. Build the target V0.4 schema directly from an empty database. Do not access production or Alpha databases.
 
 ## Required execution order
 
 1. **Preflight:** re-fetch master and branch; verify the branch base remains the pinned SHA; inspect migrations, PRs and worktree. If master moved, do not rebase/force-push blindly; report and reconcile.
-2. **T-B0:** implement capability roles, separated connections and trusted ODR verification. Prove ordinary REST/app callers cannot impersonate verifier, authorizer or timeline function roles.
-3. **T-B1:** implement migration 0084 additive preparation and Owner-operated per-row triage runbook; then implement atomic 0085. Build isolated, seeded PostgreSQL fixtures from the real 0076–0083 schema. Do not make up Owner outcomes.
+2. **T-B0:** implement only runtime capabilities needed by V0.4 timeline append and normal tenant/OwnerScope authorization; no triage verifier/authorizer or ODR subsystem.
+3. **T-B1:** implement one migration `0087_goal_chat_v04_discussion_model.sql` for a fresh empty database. No legacy triage, snapshot ledger, backup/restore, root archive/mapping, or migration-wide lock protocol. Preserve DEV-TASK-181 migration 0086 unchanged.
 4. **T-B2/T-B3:** implement unified timeline, append-only sequence allocation, opaque `{v,g,d,s,k}` cursor, message/reference APIs, Subject/pointer/abolish/naming behavior.
 5. **T-B4:** integrate worker final replies and existing Execution/Output/member anchors without widening non-Goal-chat scope.
-6. **T-B5:** implement and run every BT/CT obligation in the accepted traceability matrix. Use real independent PostgreSQL sessions for concurrency. Execute migrations, rollback/retry, catalog/ACL and restore/rehearsal tests. Preserve DEV-TASK-168 regression coverage.
+6. **T-B5:** implement and run the greenfield BT/CT set: empty-database initialization, schema/catalog/ACL, timeline, rollback, pagination, runtime concurrency and DEV-TASK-168 regression coverage.
 7. Run local focused tests, required full workspace commands (respect Q10 exclusion/special-run instructions in AGENTS), tiered CI and PA-08. Record exact tested SHA and actual test evidence.
 8. Produce implementation report and evidence archive, request independent exact-head review. Do not merge the PR.
 
 ## Frozen semantics / hard stops
 
-- U-5 Option A: preserve/map only the explicitly identified Alpha/local GoalChat data, with inventory and backup. Each legacy inactive row requires explicit per-row Owner authorization and outcome. Never infer abolished/legacy_inactive or fabricate principal/time/rationale/ODR provenance.
+- Greenfield: no users or historical data; no data migration or legacy compatibility.
 - U-6: references persist once created; there is no context-reference removal endpoint or semantic.
-- GoalChat/Subject/Discussion use the accepted independent HCI-01 model; do not opportunistically reuse legacy Conversation persistence.
+- GoalChat/Subject/Discussion use the accepted independent HCI-01 model; do not reuse legacy MainConversation/Root Subject/fork persistence.
 - Vue 3 `Idevance/ai-pm-frontend` is the only active frontend direction; do not edit frontend repos.
 - No direct timeline writes; all writes go through `append_discussion_timeline_entry`. No legacy GUC credential.
 - No production DB, Alpha deployment, production data, release, merge, or protocol-file changes.
@@ -44,7 +44,12 @@ Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the l
 
 ## Delivery
 
-- Keep all implementation changes on the assigned branch.
+- Keep all implementation changes on `feat/dev-task-176-v04-greenfield-20261229`.
 - Provide exact commits, changed-file inventory, migration rehearsal logs, actual PostgreSQL version/roles/fixtures, all test commands/results, CI run IDs, and known limitations.
 - Distinguish PASS / FAIL / NOT RUN / BLOCKED. A script existing is not evidence that it ran.
 - Open a PR to `master` only after the exact-head evidence package is complete and independent review is requested. PR merge remains separately unauthorized.
+
+
+## Owner correction — greenfield scope (2026-12-29)
+
+The Owner explicitly clarified that the system has no users and no historical data. This supersedes the U-5 Alpha data preservation/triage path for DEV-TASK-176. Use one 0087 greenfield schema migration; 0086 remains owned by DEV-TASK-181. Remove historical triage, ODR verification, backup/restore, root archival/mapping and migration-wide locks from implementation. Preserve runtime invariants and test from an empty database. Active branch: `feat/dev-task-176-v04-greenfield-20261229` from `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
