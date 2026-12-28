@@ -1036,3 +1036,56 @@ To address G0-TOCTOU-01 and G0-TOCTOU-02 with one serialization mechanism, a dat
 Required tests include: writer-first waits/commits before migration obtains exclusive gate; migration-first blocks all writer classes; concurrent revoke/close/batch-open/triage are serialized; new GoalChat creation is blocked; maintenance mode persists after migration commit and rejects old app writes; rollback restores the prior gate state; runtime roles cannot update/delete/truncate the gate or disable/drop guard triggers; and a deliberate uncovered writer test proves the inventory is complete.
 
 This is a proposed remediation shape for the Gate 0 report only. It is not yet an accepted design decision, does not amend the R6 physical model or migration candidate, and does not authorize implementation. The project should review the gate design before any candidate SQL changes.
+## 28. Provider route inventory against V0.4 HTTP candidate（2026-12-28）
+
+Source pin: `apps/pm-api/src/pm_goal_chat.rs` blob `7c58d8caa647868274a1624c0dc352f38dbc77f5` at `ai-pm/master@601d820522e7efffe94eda345f06b07d75a44882`. Provider HTTP candidate pin: `HTTP-API-CONTRACT-CANDIDATE.md` blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` (R6 DRAFT; its current blob is not independently Owner-accepted).
+
+### 28.1 Current provider route surface
+
+| Current route family | Handler / service | Current behavior evidence | V0.4 disposition |
+|---|---|---|---|
+| `POST/GET /v1/pm/goal-chats` | create/list | create returns 201; list parses exact OwnerScope query | Retain create/list; create must create GoalDiscussion 1:1 and no Root Subject; list/detail response contract changes as specified |
+| `GET /goal-chats/{gcid}` | get detail | loads current GoalChat view | Retain; remove `current_subject_id`, add Discussion summaries |
+| `GET/POST /goal-chats/{gcid}/subjects` | list/fork | POST accepts `ForkSubjectRequest` | GET retained with SubjectView changes; POST changes to V0.4 derived-only Subject create with no fork message anchor/history inheritance |
+| `POST /goal-chats/{gcid}/subjects/{sid}/select` | select_subject | updates aggregate current Subject | Retire; V0.4 has no GoalChat current-subject pointer |
+| `GET /goal-chats/{gcid}/subjects/{sid}/messages` | list_subject_messages | legacy visible-lineage sequence pagination | Retire; replace with Discussion timeline keyset cursor |
+| `POST /goal-chats/{gcid}/messages` | append_message | body includes Subject ID; GoalChat/MainConversation sequence; 201 new / 200 replay | Replace with Discussion-scoped path `/discussions/{did}/messages`; body only content + client_submission_id; unified timeline sequence and Discussion-scoped idempotency |
+| `GET /goal-chats/{gcid}/subjects/{sid}/workspace` | get_workspace | Output/Cognition/Goal bundle | Retain with Subject/Discussion anchoring and provenance response alignment |
+| Goal / Output routes | workspace handlers | existing create/update/confirm/read/retain | Retain with V0.4 provenance alignment; review `update_output` lock gap from §23 |
+| Domain Object / activation routes | domain_object + activation | current Subject activation/deactivation and reads | Retain but re-anchor to V0.4 Subject; activation master-vs-PR #89 distinction remains |
+| Cognition / refresh routes | cognition + refresh | current digest read and async refresh | Retain with new Subject/Discussion model and writer gate integration |
+| Execution / assignments / collaboration-mode | ops + execution | current worker execution surface | Retain; re-anchor Execution to Discussion; preserve lease/member fencing |
+| GoalChat complete/cancel; handoffs; output discovery | lifecycle/discovery | current lifecycle and retained Output discovery | Retain subject to new Discussion provenance and migration maintenance gate |
+
+### 28.2 V0.4 routes absent from current provider router
+
+The following routes are not registered in current `pm_goal_chat::router()` and require new handler/service/DTO/error mapping work:
+
+- `GET /goal-chats/{gcid}/discussions`
+- `GET /goal-chats/{gcid}/discussions/{did}`
+- `GET /goal-chats/{gcid}/discussions/{did}/timeline`
+- `GET /goal-chats/{gcid}/discussions/{did}/context-references`
+- `POST /goal-chats/{gcid}/discussions/{did}/messages`
+- `POST /goal-chats/{gcid}/discussions/{did}/context-references`
+- `PUT /goal-chats/{gcid}/subjects/{sid}/current-direction`
+- `PUT /goal-chats/{gcid}/subjects/{sid}/final-conclusion`
+- `PUT /goal-chats/{gcid}/subjects/{sid}/name`
+- `GET /goal-chats/{gcid}/subjects/{sid}/abolish-preview`
+- `POST /goal-chats/{gcid}/subjects/{sid}/abolish`
+
+Owner triage REST routes are intentionally absent from the V0.4 Alpha HTTP candidate; triage is a trusted capability-role workflow and must not be exposed as ordinary app endpoints.
+
+### 28.3 DTO/status/error/idempotency obligations extracted from HTTP candidate
+
+- Discussion list/detail/timeline/context-reference projections are new DTOs. Timeline requires `limit` 1..100 (default 50), opaque cursor bound to GoalChat/Discussion/kind, `sequence ASC` only, and `400 invalid_cursor` / `400 invalid_limit` / `404 discussion_not_found` semantics.
+- Discussion message append body is `{content, client_submission_id}`; new append returns 201, exact idempotent replay 200 with replay marker and no new sequence, same key/different fingerprint 409 `idempotency_conflict`; not writable/terminal discussion errors include 409 `discussion_archived` / `goal_chat_not_active` and same-Discussion queued/running conflict 409 `discussion_execution_conflict`.
+- Context-reference create body is `{source_message_id}`; new create 201, duplicate same pair 200 with existing marker; invalid/self-reference 400 `invalid_context_reference`, missing/cross-GoalChat source 404 `message_not_found`; no removal/revoke/delete endpoint or hidden cleanup is allowed (D32-2).
+- Subject create body permits `derived_from_subject_id`, optional title/description and `client_request_id`; it creates Subject + 1:1 SubjectDiscussion, zero inherited messages/references; 201 new / replay contract as specified by candidate.
+- Current-direction/final-conclusion are separate PUTs with `{child_subject_id: uuid|null}`; direct-child/active checks and precise 400/404/409/403 errors are required. Name PUT body `{title}` and server derives confirmation actor/time from active-human auth; no client boolean trust.
+- Abolish preview and abolish command are new routes. Abolish requires explicit confirmation, active human and no queued/running Execution; 409 `subject_execution_in_flight` must not cancel or mutate the Execution; success archives SubjectDiscussion, clears only direct-parent pointers, and preserves history.
+
+### 28.4 Route-level evidence still missing
+
+The route inventory now establishes current paths, handlers and broad V0.4 deltas, but it does not yet close the full contract matrix. Still required: exact request/response Rust DTO definitions, `ApiError` mapping for every domain error, service-level owner/active-human predicates for every retained and new route, idempotency replay data shapes, transaction boundaries and maintenance-gate participation for every write handler. The current provider HTTP candidate remains DRAFT; do not treat its statuses as an accepted implementation contract without reconciling its acceptance record and central IVP state.
+
+**Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No `ai-pm` source, candidate SQL or PR was changed; no database access, migration or tests were performed.
