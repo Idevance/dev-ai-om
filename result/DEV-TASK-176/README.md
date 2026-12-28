@@ -148,3 +148,13 @@ Gate 0 report §24 now pins and expands the shared digest/audit helpers:
 - Project/Product audit append helpers INSERT into `governance.audit_log`; they do not acquire domain aggregate locks. Audit/index/FK lock details still need catalog-level verification.
 
 This is source-level helper expansion only. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD** pending all caller/route/schema reconciliation and independent-session PostgreSQL tests. No 0084/0085 SQL authored or executed; no database access or ai-pm source mutation; PR #89 remains OPEN / Draft / Unmerged.
+
+## Gate 0 — 0085 authorization TOCTOU blocker (2026-12-28)
+
+Gate 0 report §25 expands the remaining GoalChat module inventory and compares the R6 candidate lock order with current master. It identifies **G0-TOCTOU-01 (BLOCKER)**: 0085 S0 G-2 locks GoalChat and inactive Subject rows, then reads effective triage authorization/revocation state, but does not lock the corresponding Batch/Owner Decision governance rows or enforce a database-level freeze of governance writes. Since `revoke_owner_decision` and `close_triage_batch` do not acquire GoalChat locks, a revocation/closure can commit after G-2 passes and before 0085 commits. The domain locks do not serialize those governance events.
+
+Required before implementation: a database-enforced governance write freeze or deterministic governance-row serialization acquired before GoalChat/Subject locks; coverage must include batch open, per-row triage, decision revocation, batch close and stage-A verifier/authorizer writes. Add independent PostgreSQL session tests for both serialization orders. Do not patch candidate SQL until the protocol and lock order are designed and reviewed.
+
+PR #89 metadata was refreshed: OPEN / Draft / Unmerged, head `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; fetched metadata currently says `mergeable=false`. The PR body records exact-head CI 9 SUCCESS / 3 SKIPPED / 0 failed; skipped checks remain skipped. No formal review or overall Owner Acceptance is inferred.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No candidate SQL or ai-pm source was modified; no database access or migration/test execution; no merge/deployment.
