@@ -610,7 +610,7 @@ ALTER TABLE goal_chat.subject
 
 | 步骤 | 内容 | 前置 | 结果/断言 |
 |---|---|---|---|
-| S0 | G-0 schema 版本 / G-1 静止 / G-2 锁 `goal_chat`+全部 inactive `subject` 行、授权未撤销 + **完整快照逐字段与 SHA-256 摘要比较** / 快照临时表 | 0087 已提交 + 能力角色已分离 | 不满足即 RAISE 全部回滚；行锁保持至 COMMIT |
+| S0 | G-0 schema 版本 / G-1 在完整锁集下静止 / G-2 授权未撤销 + **完整快照逐字段与 SHA-256 摘要比较** / 快照临时表 | 0087 已提交 + 能力角色已分离 | 不满足即 RAISE 全部回滚；治理/聚合/运行态锁保持至 COMMIT |
 | S1 | 建 goal_discussion、subject_discussion、subject_legacy_root、两张 legacy 表、discussion_timeline_entry、context_reference（含双向 FK/唯一索引）、旧表 ADD COLUMN（可空） | S0 | 新表全部就位，旧表数据未动 |
 | S2 | 回填 goal_discussion、subject_discussion | S1 | GD 数=旧 conversation 数；每个非 root Subject 恰一 SD |
 | S3 | Subject 结构改造：改名 `derived_from_subject_id` → 删 fork/旧索引/旧 CHECK → 建 `legacy_root_subject_id` FK → root 归档复制 → root activation/refresh 迁 legacy 并删除 → **S3-7 事务内二次快照/授权验证后**按台账改判 inactive → 新状态 CHECK/形状 → 回填 subject_discussion_id → root 直接子行脱离并写 legacy_root | S1/S2；S0 行锁持稳 | 旧 CHECK 先删后写新值；新 CHECK 后加；active 派生行不被 legacy 形状误伤 |
@@ -628,7 +628,7 @@ ALTER TABLE goal_chat.subject
 
 ### 4.5 守卫、验证 SQL 与分诊程序
 
-- G-0/G-1/G-2 SQL 见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) §3 S0；G-2 在无 inactive 行时直接通过（台账空合法）；存在 inactive 时逐行要求：① 有效 Owner 授权决策（未撤销、purpose/target_migration 匹配、tenant 一致）；② **完整快照逐字段精确比较 + 规范化 SHA-256 摘要一致**（`subject_triage_snapshot_matches`，覆盖 Subject ID、tenant_id、goal_chat_id、原始 status、is_root、parent_subject_id、fork_message_id、title、description、created_at、updated_at、cognition_digest、cognition_digest_version，共 13 项）；③ S0 按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行至 COMMIT，S3-7 事务内二次验证；冲突 RAISE `migration_0088_triage_snapshot_conflict`，授权撤销 RAISE `migration_0088_triage_authorization_revoked`，缺决策 RAISE `migration_0088_inactive_untriaged`，指向非 inactive 行的过期决策 RAISE `migration_0088_stale_triage_decision`。
+- G-0/G-1/G-2 SQL 见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) §3 S0；G-2 在无 inactive 行时直接通过（台账空合法）；存在 inactive 时逐行要求：① 有效 Owner 授权决策（未撤销、purpose/target_migration 匹配、tenant 一致）；② **完整快照逐字段精确比较 + 规范化 SHA-256 摘要一致**（`subject_triage_snapshot_matches`，覆盖 Subject ID、tenant_id、goal_chat_id、原始 status、is_root、parent_subject_id、fork_message_id、title、description、created_at、updated_at、cognition_digest、cognition_digest_version，共 13 项）；③ S0 在检查前取得完整事务级串行化锁集并保持至 COMMIT：Owner decision 表 SHARE（阻止新授权插入）→ 全部 batch 行 FOR UPDATE → 全部 decision 行 FOR UPDATE（与 revoke/open/triage 互斥）→ `goal_chat` 表 SHARE ROW EXCLUSIVE + 全部 GoalChat 行 FOR UPDATE（包含无 inactive Subject 的聚合）→ execution/cognition_refresh/member_assignment 表 SHARE（冻结状态写入）→ 全部 inactive Subject 行 FOR UPDATE；G-1 只在锁集完整取得后检查；S3-7 事务内二次验证；冲突 RAISE `migration_0088_triage_snapshot_conflict`，授权撤销 RAISE `migration_0088_triage_authorization_revoked`，缺决策 RAISE `migration_0088_inactive_untriaged`，指向非 inactive 行的过期决策 RAISE `migration_0088_stale_triage_decision`。
 - 迁移前盘点 SQL（只读、迁移前留档）：在 SQL 候选 §4 D-1/D-2/D-5/D-6 的迁移前对应查询（旧列名版本）。
 - 事务尾断言 A1–A9（SQL 候选 §3 S12）：①旧表旧列旧索引不存在；②1:1 恰一（GoalChat↔GD、Subject↔SD 数量与互指）；③Root 清零/归档计数=快照/无孤儿/无 inactive root 无分诊；④Message↔entry 1:1 完整、计数=快照；⑤统一序号每 Discussion 1..n 连续无重复、next_sequence=max；⑥Execution 计数与源锚一致、Output 计数与 owner 签名不变；⑦无 inactive；abolished/legacy_inactive 数量=分诊计数；abolished_at=decided_at（不伪造）；非 active 的 SD 必 archived；⑧双指针全 NULL；⑨最终 Subject 数=旧非 root 数。
 - **inactive 分诊程序**（B2 修订轮 3；**并发与归属二次验证修订轮 4**）：见 SQL 候选 §2 阶段 B；分诊记录字段满足任务书要求（原始 Subject ID、tenant/goal_chat、原始 status、完整快照字段与 `snapshot_digest`、分诊结果、`decided_by` FK `core.principal`、`decided_at`、rationale、批次/版本、授权决策 FK），且以 append-only 台账保留历史改判。`record_subject_legacy_triage` 不接受 `p_decided_by`，由 DB 从可信服务设置的已认证 `core.principal` 派生并实核，防止普通调用者伪造决策人。
@@ -645,6 +645,8 @@ ALTER TABLE goal_chat.subject
 - 阶段 A 失败：0087 事务回滚，无残留；重跑幂等脚本即可。
 - 阶段 B 中断：台账 append-only + 函数幂等；重试同一决定不追加 revision；改判追加 revision；pending 视图持续暴露未决行。
 - 阶段 C 失败/中断：0088 单事务整体回滚（DDL 在 PostgreSQL 事务内可回滚），回到「旧 schema + 0087 台账」；已提交分诊记录不丢；修正后重跑 0088。无 journal、无需前滚；`pg_restore` 备份为最终兜底。
+- **BT-G0 并发证明（实现任务必须交付；当前仅定义，尚未执行）**：① triage-first：真实会话 A 持 batch/decision/GoalChat 锁并写入台账，迁移会话 B 等待后必须看到已提交状态；② migration-first：迁移持有 batch/decision/GoalChat/运行态锁时，会话 B 的 revoke、close、append message、refresh request/worker claim、member assignment 写入均不得穿透；③ active execution/refresh/assignment 已存在时，锁集取得后 G-1 必须 fail-closed；④ 锁超时/任一锁失败时整笔事务中止，不执行后续 DDL；⑤ 新 Owner decision 插入在迁移持有 decision 表锁期间等待；⑥ 并发测试必须使用独立 PostgreSQL 会话，不以 mock 或单连接顺序调用替代。**以上未在真实 PostgreSQL 通过前，G0-TOCTOU-01/02 状态仍为 OPEN。**
+
 - **BT-MIG 套件（实现任务交付；本任务仅定义，未执行）**：在 0076–0083 旧 schema 种子 fixtures 上实际执行 0087→（分诊）→0088 文件（顺序覆盖实际 DDL/DML 顺序）：
   - BT-MIG-01 正常路径（无 inactive）：0087+0088 全绿；确定性（同 dump 两次迁移结果逐表一致）；每条 message 对应 1 条 entry 且 1:1。
   - BT-MIG-02 存在 inactive 且**全部已分诊**（部分 abolished / 部分 legacy_inactive）：0088 成功；status/abolished_at/SD archived 与台账一致；abolished_at=decided_at（非 updated_at/now()）；legacy_inactive 不可指针引用/不可废除/不可追加。
