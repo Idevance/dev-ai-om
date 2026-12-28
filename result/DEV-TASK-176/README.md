@@ -55,7 +55,7 @@
 |---|---|
 | Source baseline audit / branch and migration inventory | Pending |
 | Capability roles + trusted ODR verification | Pending |
-| Migration 0084 / Owner triage runbook / migration 0085 | Pending |
+| Migration 0087 / Owner triage runbook / migration 0088 | Pending |
 | Backend domain/application/API/worker implementation | Pending |
 | BT/CT + real PostgreSQL concurrency/migration suites | Pending |
 | Tiered CI / PA-08 exact-head evidence | Pending |
@@ -205,3 +205,14 @@ No migration/API/frontend/RabbitMQ or production changes. T-B0/T-B1 remain not s
 - PR #94 remains OPEN / Draft / Unmerged. No merge or deployment.
 - New master migration inventory shows DEV-TASK-181 PR #91 already occupies `0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Therefore the earlier Owner-approved DEV-TASK-176 sequence 0086/0087 is now blocked by a real collision.
 - Owner confirmed on 2026-12-29: use 0087 (triage preparation) / 0088 (formal V0.4 migration). Candidate artifacts and planning references have been aligned; no migration file has been created in `ai-pm/migrations`.
+
+
+## 2026-12-29 — G0 concurrency candidate refresh
+
+The DEV-TASK-174 executable SQL candidate now includes a proposed G0 serialization lock order (revision 7): Owner decision table SHARE → all existing triage batch rows FOR UPDATE → all Owner decision rows FOR UPDATE → GoalChat table SHARE ROW EXCLUSIVE + all GoalChat rows FOR UPDATE → execution/cognition_refresh/member_assignment tables SHARE → all inactive Subject rows FOR UPDATE. G-1/G-2 checks run only after the complete lock set is held.
+
+Source inspection at `ai-pm/master@99134509afce69afc7e01bebadf0f25c8b4d8500` confirmed that `append_user_message` locks GoalChat before creating Execution, refresh claim/finalize use GoalChat-first locking, but `request_cognition_refresh` inserts without first locking GoalChat. This is why the runtime-state table locks are included. MemberAssignment writes are also covered by its table lock.
+
+This is **not yet a proven fix**. G0-TOCTOU-01/02 remain OPEN until independent PostgreSQL sessions verify writer-first, migration-first, existing-active-state detection, and lock-timeout fail-closed behavior. T-B0/T-B1 implementation remains NOT STARTED; no migration file was created in `ai-pm/migrations`, no DB was accessed, and no production/Alpha operation occurred.
+
+PR #94's body was refreshed to reflect the Owner-approved 0087/0088 numbering and the unproven lock candidate. PR #94 remains OPEN / Draft / Unmerged at `07cfa5b244222bbc27ab29cd882e281bf7b847ef`.
