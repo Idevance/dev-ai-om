@@ -99,7 +99,7 @@
 
 ## 9. Authorization boundary
 
-- **Authorized actions（2026-12-28 起，仅 WP-A 设计前置）**：在 dev-ai-om 产出 WP-A 设计候选（`docs/设计/CUT-客户端SDK-设计说明-V0.1.md`、`protocol/IVP-AI-PM-KB-CUT-001.md` Draft 0.1.0 及协议目录登记）、提交独立评审请求；只读核验 congition / ai-pm 源码基线；治理文档登记提交（dev-ai-om main）。
+- **Authorized actions（2026-12-28 起，仅 WP-A 设计前置）**：在 dev-ai-om 产出 WP-A 设计候选（`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`、`protocol/IVP-AI-PM-KB-CUT-001.md` Draft 0.1.1 及协议目录/索引登记）、提交独立评审请求**并按评审结论修订 WP-A 文档（修订轮）**；只读核验 congition / ai-pm 源码基线；治理文档登记提交（dev-ai-om main）。
 - **Prohibited actions（WP-A 经独立评审 + Owner 批准前 / 另行授权前）**：在 congition 或其他仓库写实现代码、创建分支/PR、合并；部署；创建远端仓库（ProjC 锚仓库、KB 仓库属 Owner GitHub 动作）；修改 `IVP-AI-PM-PC-CUT-001 0.1.1`、`IVP-AI-PM-PROJC-CUT-001 0.1.0` 或 CUT 基线的已批准语义；批准协议（转正属 Owner 决定）。
 - **Authorization source**：Owner 2026-12-28「授权」（会话记录）——激活并授权 WP-A 设计前置；此前 2026-12-27 同意两线立项。
 - **Stop conditions**：发现与 CUT 基线或已批准协议语义冲突而无法在任务内消化；需要变更 Owner 已批准决定；发现涉及其他仓库写权限边界。
@@ -112,12 +112,15 @@
 | 2026-12-28 | 控制会话 | Owner「授权」→ 激活并进入 WP-A 设计前置（In Progress）；Governance Issue 建单 | Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)；激活登记提交 |
 | 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 客户端 SDK 设计说明 V0.1（Draft）；KB CUT 线路契约草案 `protocol/IVP-AI-PM-KB-CUT-001.md` 0.1.0（Draft）；协议目录登记与设计索引登记 | `docs/设计/CUT-客户端SDK-设计说明-V0.1.md`；`protocol/IVP-AI-PM-KB-CUT-001.md`；`protocol/catalog/README.md`；`docs/设计/README.md`；提交 `bb1c4b88` |
 | 2026-12-28 | 控制会话（WP-A 自检修订 + 评审请求） | 自检修订：ai-pm 基线刷新为 `origin/master@a47db0d5`（PR #88 已合入，迁移 `0082`/`0083` 进主线，种子仍 5 个 role_key）；ProjC 无 CUT 消费注释按已批准事实补注；相对链接修正；登记独立评审请求 `DEV-REVIEW-149`（目标 blob `6da5a317` / `5b90a1d5` / `af04a5d4` @ 自检修订 `8321a948`）并建结果归档索引 | 提交：自检修订 `8321a948` + 评审请求登记提交；`docs/开发/评审/DEV-REVIEW-149-CUT-SDK与KB-CUT及ai-pm-CUT设计候选-独立评审-请求-2026-12-28.md`；`result/DEV-TASK-180/README.md`；待独立评审方执行 |
+| 2026-12-28 | 控制会话（评审归档） | 独立评审报告归档：DEV-REVIEW-149 裁决 KB-CUT / SDK 为 **APPROVE WITH CHANGES**（KB 1 MAJOR + 4 MINOR；SDK 5 MINOR），ai-pm 设计候选为 CHANGES REQUIRED；作者抽验报告关键源码事实（sem rev `7f1e5c0d`、role_key CHECK、`delivery.task.project_id NOT NULL`、`0083` 归 `f4b990cc`、`pm-mcp` 0 命中）成立 | `result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`；提交 `bccfa8d6` |
+| 2026-12-28 | 控制会话（WP-A 修订轮 1） | 按评审处方出修订轮 1：KB-CUT 0.1.0→**0.1.1**（KB-MAJOR-1 `changed_paths` 改诊断字段+净化不拒 accepted；回调 400 归停止重发；补 C-29…C-33；`kb_document` canonical id；Q-2/Q-11 收敛）；SDK 设计 **V0.2**（SDK-MINOR-1…5 全部处理：依赖规则精确化、未决恢复键按操作区分、`CallbackOutcome` 类型级互斥、sem rev 更正、Q-5 关闭）；同步 protocol/catalog 与 protocol/README 陈旧事实（KB-MINOR-4）、设计索引、result 索引 | 修订提交见 dev-ai-om main；`protocol/IVP-AI-PM-KB-CUT-001.md`（0.1.1）；`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`；待独立评审方**定向复核** + Owner 批准 |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/C/D/E）未授权。Actor：控制会话 / Owner。
 - 2026-12-28: WP-A 设计候选已产出（SDK 设计说明 V0.1 + KB-CUT Draft 0.1.0），完成作者自检修订并登记**独立评审请求 DEV-REVIEW-149**（目标 blob `6da5a317` / `5b90a1d5` / `af04a5d4`，钉定于自检修订提交 `8321a948`）；待独立评审报告 → 按结论修订 → 报 Owner 批准。Actor：控制会话。
+- 2026-12-28: 独立评审报告归档（KB-CUT 与 SDK 裁决 APPROVE WITH CHANGES）；作者完成**修订轮 1**（KB-CUT Draft 0.1.1；SDK 设计 V0.2），**待独立评审方定向复核 + Owner 批准**；实现仍未授权。Actor：控制会话。
 
 ## 12. Completion / closure
 

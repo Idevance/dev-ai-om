@@ -1,7 +1,7 @@
 # 协议目录
 
 - 状态：**初始清单；协议细节尚未正式批准**
-- 最后更新：2026-12-28（新增 **IVP-AI-PM-KB-CUT-001 Draft 0.1.0**——KB 边界 CUT 线路契约草案，DEV-TASK-180 WP-A 产出，未评审未批准）
+- 最后更新：2026-12-28（**IVP-AI-PM-KB-CUT-001** 经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES）出修订轮 1 **Draft 0.1.1**；同步更正 §3 congition 事实为 main `f8b748b`、4 crate；未批准）
 
 本目录用于发现跨仓库的通信关系。某项关系被列入目录，并不能证明对应 API/事件已经存在，也不代表其契约已获批准。
 
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | IVP-AI-PM-PC-CUT-001 | AI-PM ↔ PC 服务（CUT 线路：预留/提交/终态回调/PC 发起 Task 请求） | [AI-PM ↔ PC 服务 CUT 线路集成契约](../IVP-AI-PM-PC-CUT-001.md) | **已批准 0.1.1**（2026-12-23，DEV-TASK-128 交付 + DEV-REVIEW-128 评审/修复/定向复核闭环 + Owner「go」批准转正）；CUT 基线 §14 线路 TBD 的 PC 边界定案（HTTP/REST + TB-002 鉴权 + JCS 单一摘要 + 幂等/回调/长期 pending 规范块）；CUT payload 内容模型上报修订提案 AMP-1；**Active 待实现+双边验证（§13 ②–④）**；KB/ProjC 边界不在本记录内 |
 | IVP-AI-PM-PROJC-CUT-001 | AI-PM ↔ ProjC 服务（CUT 线路：预留/提交/终态回调/ProjC 发起 Task 请求） | [AI-PM ↔ ProjC 服务 CUT 线路集成契约](../IVP-AI-PM-PROJC-CUT-001.md) | **已批准 0.1.0**（2026-12-25 Owner「143 批准」；DEV-REVIEW-143 独立评审 M-1…M-6 修复轮已落即修订轮 1 blob `6ae99aa1`，续轮定向复核随回填登记）；复用 PC 0.1.1 形状 + 设计候选 §8.1 绑定条件七项（单一摘要复用 / 长期非终态 / `/projc` 路由 + `service:"projc"` / 回调定位 `git_commit_sha`+`project_id`+`changed_paths` 无 anchor 维度 / `ref_kind` 扩展 `cut`/`proposal`/`projc_object`/`projc_relationship` / AMP-1 挂接 + Owner 排序 / `source="projc"` 命名空间隔离）；C-1…C-27；**批准≠实现授权：CUT 消费实现须另立任务；§13 守卫——ProjC 权威仓库建立前不得对任何 CUT 报告 `accepted`** |
-| IVP-AI-PM-KB-CUT-001 | AI-PM ↔ KB 服务（CUT 线路：预留/提交/终态回调/KB 发起 Task 请求） | [AI-PM ↔ KB 服务 CUT 线路集成契约](../IVP-AI-PM-KB-CUT-001.md) | **Draft 0.1.0**（2026-12-28，DEV-TASK-180 WP-A 设计候选；未独立评审、未批准、不构成实现授权）；复用 PC 0.1.1 / ProjC 0.1.0 形状 + KB 边界差异定案：`/kb` 路由 + `service:"kb"`、回调 accepted 证据 = `git_commit_sha`+`changed_paths`+`paths_truncated`（**无 anchor / project 维度**，KB 单仓库）、Task `ref_kind` = `cut`/`kb_document`、CUT 基线 §8.1 不加第二人工确认、**KB 权威仓库建立前不得报告 `accepted`** 守卫；C-1…C-28；`kb-service` 不存在（WP-D 是否承接由 Owner 决定） |
+| IVP-AI-PM-KB-CUT-001 | AI-PM ↔ KB 服务（CUT 线路：预留/提交/终态回调/KB 发起 Task 请求） | [AI-PM ↔ KB 服务 CUT 线路集成契约](../IVP-AI-PM-KB-CUT-001.md) | **Draft 0.1.1**（2026-12-28，DEV-TASK-180 WP-A：0.1.0 经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES，1 MAJOR + 4 MINOR）修订轮 1，待定向复核 + Owner 批准；不构成实现授权）；复用 PC 0.1.1 / ProjC 0.1.0 形状 + KB 边界差异定案：`/kb` 路由 + `service:"kb"`、回调 accepted 证据 = `git_commit_sha`（权威）+ `changed_paths`/`paths_truncated`（**诊断字段**，AI-PM 对不合路径约定条目净化/丢弃并告警、不据此拒绝 accepted；**无 anchor / project 维度**，KB 单仓库）、`kb_document.ref_value` canonical = Document id、Task `ref_kind` = `cut`/`kb_document`、CUT 基线 §8.1 不加第二人工确认、**KB 权威仓库建立前不得报告 `accepted`** 守卫、回调 400 归入停止自动重发（`rejected_diagnostic`）；C-1…C-33；Q-2 增 V1 最小租户口径建议（部署级 allowlist + 未配置 fail-closed，WP-D 硬前置）；`kb-service` 不存在（WP-D 是否承接由 Owner 决定） |
 | IVP-RUNNER-DIST-001 | smark-window-runner / smark-linux-runner ↔ ai-pm-frontend 镜像（构建期制品收纳）↔ 浏览器下载 ↔ Runner 自动更新消费（0.2.0 起） | [Runner 分发制品交接](../IVP-RUNNER-DIST-001.md) | **已批准 v0.2.0**（0.1.0 2026-12-23 Owner 指示落地；0.2.0 2026-12-24 Owner 批准合并 DEV-TASK-132 修订提案——manifest `buildNumber` 版本序权威 + 版本化制品路径 + Runner 消费方可观察行为 + JSON Schema §5.6 兼答 TBD-1；additive 零破坏；TBD-2…5/U1…4 开放） |
 | IVP-AI-PM-HTTP-001 | AI-PM 后端 ↔ 前端/MCP 消费者 | [AI-PM HTTP API 清单](../IVP-AI-PM-HTTP-001.md) | 现有 API；待提取到路由级别 |
 | IVP-AI-PM-CANDIDATE-INTAKE-001 | Goal-chat → AI-PM 候选材料交接 | [Candidate Intake Protocol](../IVP-AI-PM-CANDIDATE-INTAKE-001.md) | Draft 0.2.2（DEV-TASK-097/098/099）；Owner-accepted semantic baseline with conditions；D-01/D-02/D-03/D-04/D-06/C-01/SEL-01 已裁决；身份证据、Product authorization、TTL/revocation linearization、physical schema/transport 仍未完成；未启用、未 implementation-ready |
@@ -58,13 +58,13 @@
 
 ## 3. 未来领域服务协议位置
 
-以下是**未来服务拆分的位置预留**，并不代表当前已存在独立服务端点。KB/PC/ProjC 的遗留 AI-PM 内实现已于 2026-12-17 退役（ai-pm PR #65，squash `194f2b49`）；独立重写归宿为 [`Idevance/congition`](https://github.com/Idevance/congition)，当前（main `4cfb019d`，2026-12-23）仅落地了 `cognition-fs` 文件操作组件库与 `pc-catalog` 内容模型库，**三个认知服务本体与任何服务端点均尚未实现**。未来的独立服务必须获得新的、由提供方负责的 API/事件契约。Requirement 是正在重新设计的业务领域，目前并非已确认的独立服务/API。
+以下是**未来服务拆分的位置预留**，并不代表当前已存在独立服务端点。KB/PC/ProjC 的遗留 AI-PM 内实现已于 2026-12-17 退役（ai-pm PR #65，squash `194f2b49`）；独立重写归宿为 [`Idevance/congition`](https://github.com/Idevance/congition)，当前（main `f8b748b`，2026-12-28 核对）已落地 4 个 crate：`cognition-fs` 文件操作组件库、`pc-catalog` 内容模型库、`pc-service`（CUT 消费 HTTP 面已实现，域决策为 `CutDomainHandler` seam）、`projc-service`（服务本体已实现，**无 CUT 消费**）；**尚无 `kb-service`，CUT 客户端 SDK 亦未实现**。未来的独立服务必须获得新的、由提供方负责的 API/事件契约。Requirement 是正在重新设计的业务领域，目前并非已确认的独立服务/API。
 
 | 未来协议 ID | 目标边界 | 当前事实 | 状态 |
 |---|---|---|---|
-| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 KB 服务 | 遗留实现已退役；重写仓库 congition 仅有 cognition-fs，无 KB 服务端点 | 仅预留未来位置 |
-| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 PC 服务 | 遗留实现已退役；congition 仅有 cognition-fs 与 pc-catalog 内容模型库，无 PC 服务端点（PC V1 服务设计候选仍 DRAFT，独立评审进行中） | 仅预留未来位置 |
-| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 ProjC 服务 | 遗留实现已退役；congition 无 ProjC 服务端点（ProjC V1 服务设计尚未立项；读取契约候选评审中） | 仅预留未来位置 |
+| IVP-KB-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 KB 服务 | 遗留实现已退役；congition 尚无 `kb-service`，无 KB 服务端点 | 仅预留未来位置 |
+| IVP-PC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 PC 服务 | 遗留实现已退役；congition 的 `pc-service` 已实现 CUT 消费 HTTP 面（域决策为 seam，V1 默认停留 `submitted`）；PC V1 服务设计候选仍 DRAFT | 仅预留未来位置 |
+| IVP-PROJC-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 ProjC 服务 | 遗留实现已退役；congition 的 `projc-service` 已实现服务本体但无 CUT 消费（CUT 消费属 DEV-TASK-180 WP-C） | 仅预留未来位置 |
 | IVP-REQUIREMENT-SERVICE-001 | AI-PM 消费方 ↔ 未来独立 Requirement 服务 | Requirement V1 业务设计尚未形成独立服务契约 | 仅预留未来位置 |
 
 在服务边界、仓库所有权及 API/事件契约分别获得批准之前，不得实施这些未来位置预留的内容。

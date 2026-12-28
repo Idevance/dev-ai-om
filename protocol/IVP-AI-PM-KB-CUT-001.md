@@ -1,7 +1,7 @@
 # IVP-AI-PM-KB-CUT-001 — AI-PM ↔ KB 服务 CUT 线路集成契约（KB 边界传输绑定）
 
-- 状态：**草稿（Draft）**——未经独立评审、未经 Owner 批准，不构成实现授权；不得据本记录的 TBD 或示例臆造未定义的线路行为
-- 版本：`0.1.0`
+- 状态：**草稿（Draft）**——未经 Owner 批准，不构成实现授权；不得据本记录的 TBD 或示例臆造未定义的线路行为；已按独立评审 DEV-REVIEW-149（2026-12-28，裁决 APPROVE WITH CHANGES）完成修订轮 1（0.1.1），待定向复核与 Owner 批准
+- 版本：`0.1.1`
 - 创建/更新日期：`2026-12-28`
 - 提供方负责人：KB 服务 = `Idevance/congition`（`kb-service` 尚未建立；预留/提交两侧）; AI-PM = `Idevance/ai-pm`（回调接收/Task 请求接收两侧）；具体责任人 TBD
 - 消费方负责人：AI-PM（作为 KB 预留/提交的调用方）；KB 服务（作为回调与 Task 请求的调用方）
@@ -9,7 +9,7 @@
 - 传输方式/绑定：HTTP/1.1（及以上），JSON（UTF-8）；无消息总线、无流式通道
 - 参与程序：`Idevance/congition` 中的 KB 服务（未来，`kb-service` 不存在）；`Idevance/ai-pm`（CUT 分发与回调接收面）；二者部署边界分离
 - 规范机器可读模式：TBD（本版本只冻结行为与字段语义；JSON Schema 制品随实现任务建立）
-- 相关决策/需求/任务：[CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，行为父协议）；[IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1——**形状判例**，本记录复用其形状、不改其状态与内容）；[IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md)（Approved 0.1.0——同族形状判例）；[KB V1 服务设计基线](../docs/认知/KB-V1-设计-基线.md)（Owner 已确认设计方向；实现契约待确定）；[KB / PC / ProjC 独立重构架构基线 V1](../docs/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)；[DEV-TASK-180](../docs/开发/任务/DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）；TB-002（服务间认证）、TB-004（平台 Bootstrap）、[DEV-决策-015](../docs/开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-4 禁环境绝对 URL）
+- 相关决策/需求/任务：[CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，行为父协议）；[IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1——**形状判例**，本记录复用其形状、不改其状态与内容）；[IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md)（Approved 0.1.0——同族形状判例）；[KB V1 服务设计基线](../docs/认知/KB-V1-设计-基线.md)（Owner 已确认设计方向；实现契约待确定）；[KB / PC / ProjC 独立重构架构基线 V1](../docs/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)；[DEV-TASK-180](../docs/开发/任务/DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）；[DEV-REVIEW-149 独立评审报告](../result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md)（本版修订依据）；TB-002（服务间认证）、TB-004（平台 Bootstrap）、[DEV-决策-015](../docs/开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-4 禁环境绝对 URL）
 - 来源基线（起草时实读，`Idevance/dev-ai-om` main `e48f5358`）：CUT 基线 blob 实读于 `e48f5358`；PC CUT 0.1.1 与 ProjC CUT 0.1.0 实读于 `e48f5358`；`Idevance/congition/main@f8b748b2f7d07122db90796da9021b016a9e2cf8`（只读参照：4 crate，无 `kb-service`，无 CUT SDK）；`Idevance/ai-pm/master@a47db0d5`（只读参照：无 CUT 代码；与 `05cbe10f` 间仅 PR #88 的 `team_llm_catalog` 两个文件变化）
 - 起草者：DEV-TASK-180 WP-A 执行会话（设计候选稿）
 
@@ -155,11 +155,11 @@ AI-PM 把一条经用户确认的 CUT 分发给 KB（知识库）时，双方需
 | `outcome` | string | 是 | 否 | `accepted` / `discarded` / `failed`（CUT 基线 §8 语义；线路不新增状态） |
 | `decided_at` | string | 是 | 否 | KB 持久化终态的时刻，RFC 3339 UTC |
 | `git_commit_sha` | string | `accepted` 必填，否则禁止 | 是 | 算法标记的完整 commit OID（`sha1:` 或 `sha256:` 前缀 + 十六进制）；指向 KB 权威仓库中包含该 CUT 更新的提交（KB V1 §6.2/§11：每个 CUT 至多一个知识 commit，commit message 含完整 CUT ID——属 KB 域内约束，线路只承载 sha） |
-| `changed_paths` | array[string] | `accepted` 必填 | 是 | **KB 仓库相对路径**清单（1–200 项；`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL/大小写碰撞）；超 200 项时填字典序前 200 项并置 `paths_truncated=true`——「足以定位更新」（CUT 基线 §8.1）的定位证据以 `git_commit_sha` 为权威，本清单为诊断性定位 |
+| `changed_paths` | array[string] | `accepted` 必填 | 是 | **诊断性定位清单（KB 仓库相对路径）**；`git_commit_sha` 为权威定位证据。KB 输出约定：`/` 分隔、相对、无 `.`/`..`/反斜杠/NUL；建议 1–200 项，超 200 项时填字典序前 200 项并置 `paths_truncated=true`。**AI-PM 接收规则（DEV-REVIEW-149 KB-MAJOR-1 修订）**：清单条目仅作诊断——对不符合路径语法、非常规字符、大小写近似或超长的条目，AI-PM 做净化/截断/丢弃并记录告警，**不得以路径语法拒绝整个 `accepted` 回调**；清单为空亦不构成拒绝（缺失 `changed_paths` 字段仍按 C-26 拒绝） |
 | `paths_truncated` | boolean | `accepted` 必填 | 是 | `true` = `changed_paths` 因上限截断、非完整清单；完整变更集恒以 `git_commit_sha` 指向的提交为准；非 `accepted` 回调缺省 |
 | `reason` | string | `discarded`/`failed` 必填 | 是 | 简明结论（≤ 500 字符；`failed` 的 reason 必须是终局性判定的可诊断描述；临时性失败永不产生本回调） |
 
-**KB 边界无锚点/Project 维度（与 PC / ProjC 的差异，显式定案）：** KB V1 使用**单一独立 KB Git 仓库**（KB V1 §3），没有按 Product 或 Project 划分的锚点拓扑；因此本回调**不定义** `anchor_kind`/`anchor_id`（PC 边界字段）或 `project_id`（ProjC 边界字段）。`accepted` 的定位证据仅为 `git_commit_sha` + `changed_paths`；任何其他字段（包括误带的 `anchor_*`/`project_id`）因信封未知字段规则被 400 `VALIDATION_FAILED` 拒绝（与 §5 前言一致）。
+**KB 边界无锚点/Project 维度（与 PC / ProjC 的差异，显式定案）：** KB V1 使用**单一独立 KB Git 仓库**（KB V1 §3），没有按 Product 或 Project 划分的锚点拓扑；因此本回调**不定义** `anchor_kind`/`anchor_id`（PC 边界字段）或 `project_id`（ProjC 边界字段）。`accepted` 的定位证据仅为 `git_commit_sha`（权威）+ `changed_paths`（诊断性）；任何其他字段（包括误带的 `anchor_*`/`project_id`）因信封未知字段规则被 400 `VALIDATION_FAILED` 拒绝（与 §5 前言一致）。KB 语料没有 PC 候选 §14.2 / ProjC 候选 §5.2 等价的线路路径语法权威（KB V1 只规定语料布局与 INDEX），因此本边界不把复制来的路径纪律作为 `accepted` 的拒绝条件（上表 `changed_paths` 行）。
 
 响应（200 = AI-PM 已幂等记录）：
 
@@ -186,7 +186,7 @@ AI-PM 把一条经用户确认的 CUT 分发给 KB（知识库）时，双方需
 | `purpose` | string | 是 | 否 | 请求目的（≤ 200 字符） |
 | `title` | string | 是 | 否 | Task 标题（≤ 200 字符） |
 | `description` | string | 是 | 否 | Task 描述（≤ 4000 字符） |
-| `related_refs` | array | 否 | 是 | 关联引用（0–20 项，每项 `{ref_kind, ref_value}`；**V1 KB 边界 `ref_kind` 枚举 = `cut` / `kb_document`**（`kb_document` 的 `ref_value` 为 KB Document 的 `id` 或仓库相对路径，不透明 string）；不沿用 PC 的 `proposal`/`pc_object` 或 ProjC 的 `projc_object`/`projc_relationship`） |
+| `related_refs` | array | 否 | 是 | 关联引用（0–20 项，每项 `{ref_kind, ref_value}`；**V1 KB 边界 `ref_kind` 枚举 = `cut` / `kb_document`**；`kb_document` 的 `ref_value` **canonical 形态 = KB Document id（稳定身份，KB V1 §5）**，仓库相对路径仅可作诊断展示、不得作为唯一关联键（DEV-REVIEW-149 KB-MINOR-2）；不沿用 PC 的 `proposal`/`pc_object` 或 ProjC 的 `projc_object`/`projc_relationship`） |
 
 - KB 边界不定义 `product_id`/`project_id` 字段（无锚点/Project 维度，同 §5.3 说明）；KB Task 请求的适用范围由 `tenant_id` 承载（其 KB 域内解读见 §14 Q-2）。
 
@@ -305,6 +305,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 - 全部请求携带 `tenant_id`；KB 侧以「预留时记录的租户」为该请求的终身租户锚：提交租户不一致 → 拒绝；回调无租户字段（靠 UUID 归属原请求）；Task 请求显式携带 `tenant_id`（§5.4）。
 - 跨租户访问、未知租户、身份无法解析：一律 fail-closed 拒绝（401/403/404 按错误表）。
 - **KB 域内租户模型（知识库是否按租户分区、许可租户配置）尚待 KB 服务设计核定（§14 Q-2）。** 本记录不私自引入 Product/Project 级 ACL 语义。
+- **V1 最小口径建议（DEV-REVIEW-149 KB-MINOR-3；不阻塞协议文字批准，但为 WP-D 硬前置）**：单 KB 权威仓库配合部署级「许可租户 allowlist」配置（配置来源随部署/KB 服务设计任务）；在该配置存在前，KB 接收侧对任何 `tenant_id` 一律 fail-closed（403 `AUTHORIZATION_DENIED`），不得「未配置即放行」。
 
 ### 6.4 凭证管理面（TB-004 / D15-4）
 
@@ -320,7 +321,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 |---|---|---|---:|---:|---|
 | `AUTHENTICATION_FAILED` | 401 | JWT 缺失/验签失败/aud 不符/过期 | 换新凭据后可 | 否 | 重新获取 Service JWT（SJA-03 一次性恢复） |
 | `AUTHORIZATION_DENIED` | 403 | 调用方不在允许清单 / 租户不在许可范围 | 否 | 否 | 修正配置或停止调用 |
-| `VALIDATION_FAILED` | 400 | 信封字段缺失/类型错/未知字段（含误带的 anchor/project 字段）/租户与预留不一致 | 修正后可 | 否 | 修正请求 |
+| `VALIDATION_FAILED` | 400 | 信封字段缺失/类型错/未知字段（含误带的 anchor/project 字段）/租户与预留不一致 | 修正后可 | 否 | 修正请求；**回调收到 400 属确定性拒绝、重发不能修复：KB 停止自动重发转诊断告警（§8.3），修正后由运维显式重投**（KB-MAJOR-1/N-1） |
 | `PAYLOAD_TOO_LARGE` | 413 | 请求体或规范化 payload 超 §4 限制 | 否（缩减后新请求） | 否 | 拆分/缩减；如内容确需超大，属 CUT 内容策略问题，回报 AI-PM 侧处理 |
 | `PAYLOAD_DIGEST_MISMATCH` | 400 | 重算摘要 ≠ `payload_digest` | 否 | 否 | 内容已变；停止重交同 payload，按 AI-PM 内部流程处理（不得换摘要重交同 UUID） |
 | `RESERVATION_NOT_FOUND` | 404 | UUID 无预留记录（含已被清理的未使用预留） | 否 | 否 | 重新预留（新 `reservation_key`）取得新 UUID |
@@ -354,7 +355,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 ### 8.3 回调投递与重试（CUT 基线 §9 规则 1–6）
 
 - 顺序：持久化终态（含证据）→ 投递回调 → 收到 200 `recorded` 才停。
-- 重试：首次投递失败或 ACK 丢失 → 同 UUID 同终态同证据重发；退避 = 初始 60 s ± 20% 抖动，×2 递增，封顶 30 min，**无尝试次数上限**（CUT 基线 §9 规则 5：仅 ACK 能停止重试）；`CALLBACK_CONFLICT`/`CALLBACK_UNKNOWN_REQUEST` 除外——二者停止重发转诊断告警（§7）。
+- 重试：首次投递失败或 ACK 丢失 → 同 UUID 同终态同证据重发；退避 = 初始 60 s ± 20% 抖动，×2 递增，封顶 30 min，**无尝试次数上限**（CUT 基线 §9 规则 5：仅 ACK 能停止重试）；`CALLBACK_CONFLICT`（409）/`CALLBACK_UNKNOWN_REQUEST`（404）/回调 400 `VALIDATION_FAILED`（确定性拒绝，含 C-26/C-27 与 `reason` 缺失等；重发无法修复）三者除外——KB 停止自动重发转诊断告警（§7、§9.2），修正后由运维显式重投。路径语法问题不再构成拒绝（`changed_paths` 为诊断字段，§5.3 KB-MAJOR-1 修订），因此不存在「路径问题导致无限重投」的路径。
 - 重启恢复：KB 必须从持久投递记录（outbox 语义）恢复未 ACK 的回调投递（CUT 基线 §9 规则 6）；投递记录 ACK 后保留 ≥ 30 天。
 - 告警：单条回调未 ACK 持续 > 24 h 或尝试 > 20 次时产生运维告警。
 - 投递保证声明：**至少一次投递 + AI-PM 幂等接收 ⇒ 效果上一次记录**；不声明恰好一次。
@@ -390,7 +391,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 
 ### 9.2 回调投递子状态（KB 拥有，独立于工作项状态）
 
-`pending` →（收到 200 `recorded`）`delivered`；`pending` →（409/404 诊断拒绝）`rejected_diagnostic`（停止重发 + 告警）；`pending` 在进程重启后恢复投递。
+`pending` →（收到 200 `recorded`）`delivered`；`pending` →（409/404/400 `VALIDATION_FAILED` 确定性拒绝）`rejected_diagnostic`（停止重发 + 告警；其中 400 重发不能修复，修正后由运维显式重投）；`pending` 在进程重启后恢复投递。
 
 ### 9.3 AI-PM 跟踪状态机（AI-PM 拥有；对齐 CUT 基线 §7）
 
@@ -421,7 +422,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 
 ## 12. 一致性与测试
 
-以下为**待执行的一致性验收清单**（本记录 Draft 状态不含任何已通过证据）；实现任务必须以其为验收基线建立提供方/消费方契约测试（CUT 基线 §14 项 11）。C-1…C-25 与 PC 0.1.1 §12 同编号同语义；C-26…C-28 为 KB 边界增量。
+以下为**待执行的一致性验收清单**（本记录 Draft 状态不含任何已通过证据）；实现任务必须以其为验收基线建立提供方/消费方契约测试（CUT 基线 §14 项 11）。C-1…C-25 与 PC 0.1.1 §12 同编号同语义；C-26…C-33 为 KB 边界增量（C-29…C-33 为 DEV-REVIEW-149 修订轮 1 补入）。
 
 | 编号 | 场景 | 预期 |
 |---|---|---|
@@ -453,11 +454,16 @@ Authorization: Bearer <KB_SERVICE_JWT>
 | C-26 | KB `accepted` 回调缺失 `git_commit_sha` 或 `changed_paths` | AI-PM 400 `VALIDATION_FAILED`；不记录终态 |
 | C-27 | KB 回调误带 `anchor_kind`/`anchor_id`/`project_id`（PC/ProjC 边界字段） | AI-PM 400 `VALIDATION_FAILED`（信封未知字段拒绝） |
 | C-28 | KB 权威仓库尚未建立时的服务行为 | KB 服务内守卫：不得产生 `accepted` 终态（不属线路层可测；归实现任务测试） |
+| C-29 | KB `accepted` 回调缺失 `paths_truncated` | AI-PM 400 `VALIDATION_FAILED`；不记录终态 |
+| C-30 | KB `discarded`/`failed` 回调误带 `git_commit_sha` | AI-PM 400 `VALIDATION_FAILED`；不记录终态 |
+| C-31 | `related_refs[].ref_kind = kb_document` 正例（`ref_value` 为 canonical Document id）/ 非法 `ref_kind`（如 `pc_object`、`projc_object`）负例 | 正例接受并持久化；负例 400 `VALIDATION_FAILED` |
+| C-32 | `paths_truncated=true` 语义 + 路径纪律净化：`accepted` 回调 `changed_paths` 含空项/超长/非常规字符/大小写近似条目 | AI-PM 不拒绝：净化/截断/丢弃问题条目并记录告警；200 `recorded`；`git_commit_sha` 仍为权威证据；`paths_truncated` 原值保留 |
+| C-33 | 回调终态确定性拒绝的重发行为：AI-PM 对 `accepted` 返回 400 `VALIDATION_FAILED`（如 C-29） | KB 进入 `rejected_diagnostic`：停止自动重发 + 告警；不无限重投；修正后运维显式重投 |
 
 ## 13. 发布与迁移
 
-- **当前事实：** `kb-service` 不存在、KB 权威仓库未建立、AI-PM 侧 `/kb` 接收端点未实现；`congition` 仅有 4 crate（`cognition-fs` / `pc-catalog` / `pc-service` / `projc-service`），无 `kb-service`、无 CUT SDK。本记录为 **Draft**，未经独立评审与 Owner 批准，不构成实现授权。
-- **实现顺序：** ① 本记录经独立评审 → 修复 → 定向复核 → Owner 批准（Draft → Approved）→ ② KB 服务设计与实现任务（DEV-TASK-180 WP-D 是否承接实现由 Owner 决定）+ AI-PM 侧 `/kb` 接收端点各自实现并跑 C-1…C-28 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一任务（DEV-TASK-181），须单独授权。
+- **当前事实：** `kb-service` 不存在、KB 权威仓库未建立、AI-PM 侧 `/kb` 接收端点未实现；`congition` 仅有 4 crate（`cognition-fs` / `pc-catalog` / `pc-service` / `projc-service`），无 `kb-service`、无 CUT SDK。本记录为 **Draft 0.1.1**（已按 DEV-REVIEW-149 独立评审出修订轮 1，待定向复核与 Owner 批准），不构成实现授权。
+- **实现顺序：** ① 本记录经独立评审 → 修复 → 定向复核 → Owner 批准（Draft → Approved）→ ② KB 服务设计与实现任务（DEV-TASK-180 WP-D 是否承接实现由 Owner 决定）+ AI-PM 侧 `/kb` 接收端点各自实现并跑 C-1…C-33 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一任务（DEV-TASK-181），须单独授权。
 - **前置条件：** KB 权威仓库已建（Owner GitHub 动作）——**KB 权威仓库建立前，不得对任何 CUT 报告 `accepted`**（对齐 PC 0.1.1 §13 前置条件与 ProjC 0.1.0 §13 守卫）；golden vectors 已产出并跨语言验证（§5.6）；**CUT payload 内容模型（AMP-1）**在域内处理前须冻结（§14 Q-3）。
 - **回滚：** 功能开关/回滚方案随实现任务设计；协议层无独立回滚面。
 - **迁移：** 无数据迁移（KB 无遗留 CUT 存量；旧 `kb` schema 已由 ai-pm 迁移 0067 退役，不得复活）。
@@ -467,7 +473,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 | ID | 问题 | 负责人 | 是否阻塞 | 解决方案/证据 |
 |---|---|---|---:|---|
 | Q-1 | 服务 owner 与受众的字面量命名（`<KB 服务 owner>`/`<KB 服务受众>` 等） | 部署方 + 平台 | 实现前是 | 随 KB 服务实现/部署任务核定（TB-004 Bootstrap 记录） |
-| Q-2 | **KB 域内租户模型**：KB V1 设计基线未定义租户语义（单库还是按租户分区、许可租户配置） | KB 服务设计 + Owner | KB 实现前是 | 本记录只承载 AI-PM 权威的不透明 `tenant_id`；KB 域内解读随 KB 服务设计（DEV-TASK-180 WP-D 设计）定案 |
+| Q-2 | **KB 域内租户模型**：KB V1 设计基线未定义租户语义（单库还是按租户分区、许可租户配置） | KB 服务设计 + Owner | KB 实现前是（不阻塞协议文字批准；建议列为 WP-D 硬前置） | 本记录只承载 AI-PM 权威的不透明 `tenant_id`；**V1 最小口径建议**：部署级许可租户 allowlist + 未配置即 fail-closed（§6.3）；KB 域内解读随 KB 服务设计（DEV-TASK-180 WP-D）定案 |
 | Q-3 | **CUT payload 内容模型（跨边界）**：payload 必备字段（至少 `cut_id`、租户上下文约定、正文结构、来源溯源字段）未在任何权威文档定义 | CUT 基线负责人 + Owner | KB 域内处理前是（线路面不阻塞） | 修订提案 AMP-1（DEV-TASK-181 WP-A 设计候选随附候选文本）；按协议流程走 CUT 基线修订 |
 | Q-4 | KB 侧运行记录/回执落点（KB V1 不要求 PostgreSQL） | KB 实现任务 + Owner | 实现前是 | 本记录只规定必须持久化什么/顺序，选型随实现任务 |
 | Q-5 | AI-PM 侧认知服务调用方允许清单的配置模型与细粒度 RBAC | AI-PM 侧实现任务 | AI-PM 侧实现前是 | 随 DEV-TASK-181 设计定案 |
@@ -476,10 +482,11 @@ Authorization: Bearer <KB_SERVICE_JWT>
 | Q-8 | 弃用窗口与首个消费实现接入后的版本策略 | 两侧负责人 | 否 | 首次接入后补 |
 | Q-9 | KB 读取侧协议（`IVP-KB-SERVICE-001`）独立建立 | 另立任务 | 否 | 与本记录无关（目录 §3 位置预留） |
 | Q-10 | KB 边界与 PC/ProjC 是否统一为共享回调端点 | 后续跨边界修订提案 | 否 | 本记录沿用按服务分侧路由（`/kb`）；统一属跨边界议题，不由本记录私定 |
-| Q-11 | KB `changed_paths` 是否强制包含 `INDEX.md`（KB V1 §6.2 提及更新索引） | KB 服务设计 + 评审 | 否（评审可裁） | 本记录只约束路径纪律与 1–200 项上限；是否必须含索引更新属 KB 域内不变量 |
+| Q-11 | KB `changed_paths` 是否强制包含 `INDEX.md`（KB V1 §6.2 提及更新索引） | KB 服务设计 + 评审 | 否（评审可裁） | **DEV-REVIEW-149 建议（修订轮 1 采纳方向）**：线路层不把 `INDEX.md` 设为必填路径、不以路径集合做拒绝校验（`changed_paths` 仅诊断，§5.3）；「accepted 提交须更新 INDEX」保留为 KB 域内不变量（KB V1 §6.2），随 KB 服务设计定案 |
 
 ## 15. 变更历史
 
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
-| 0.1.0 | 2026-12-28 | 初始草稿（DEV-TASK-180 WP-A 设计候选）：按 PC 0.1.1 形状复用立 KB 边界四操作线路；KB 差异定案——`service:"kb"`、`/kb` 路由、无 anchor/project 维度（accepted 证据 = `git_commit_sha`+`changed_paths`+`paths_truncated`）、Task `ref_kind` = `cut`/`kb_document`、CUT 基线 §8.1 无第二人工确认关口、KB 权威仓库未建前不得 `accepted` 守卫；C-1…C-28 | 未启用；Draft，不构成实现授权 | DEV-TASK-180 WP-A 执行会话候选稿；待独立评审 + Owner 批准 |
+| 0.1.0 | 2026-12-28 | 初始草稿（DEV-TASK-180 WP-A 设计候选）：按 PC 0.1.1 形状复用立 KB 边界四操作线路；KB 差异定案——`service:"kb"`、`/kb` 路由、无 anchor/project 维度（accepted 证据 = `git_commit_sha`+`changed_paths`+`paths_truncated`）、Task `ref_kind` = `cut`/`kb_document`、CUT 基线 §8.1 无第二人工确认关口、KB 权威仓库未建前不得 `accepted` 守卫；C-1…C-28 | 未启用；Draft，不构成实现授权 | DEV-TASK-180 WP-A 执行会话候选稿；经独立评审 DEV-REVIEW-149（2026-12-28，APPROVE WITH CHANGES，1 MAJOR + 4 MINOR） |
+| 0.1.1 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① KB-MAJOR-1——`changed_paths` 明确为诊断字段，AI-PM 对不合路径约定条目净化/截断/丢弃并告警、不得据此拒绝 `accepted`（`git_commit_sha` 仍权威），补 §5.3 规则与 §8.3 说明；② 补 KB-MINOR-1：新增 C-29（`paths_truncated` 必填）、C-30（非 accepted 不得带 `git_commit_sha`）、C-31（`kb_document` 正/负例）、C-32（`paths_truncated` 语义 + 路径净化）、C-33（回调 400 确定性拒绝→KB `rejected_diagnostic` 停止自动重发）；③ KB-MINOR-2——`kb_document.ref_value` canonical 为 Document id，路径仅诊断；④ KB-MINOR-3——Q-2 增 V1 最小口径建议（部署级 allowlist + 未配置 fail-closed）并列为 WP-D 硬前置；⑤ Q-11 采纳「INDEX 非线路必填路径」建议；⑥ 回调 400 `VALIDATION_FAILED` 归入停止重发集合（§7/§8.3/§9.2）；⑦ 状态与关联引用更新（引 DEV-REVIEW-149 报告） | 未启用；仍为 Draft；无已批准行为变更（前版未批准） | DEV-TASK-180 WP-A 执行会话修订轮 1；待定向复核 + Owner 批准 |

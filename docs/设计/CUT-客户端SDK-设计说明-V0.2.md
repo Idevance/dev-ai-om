@@ -1,11 +1,11 @@
-# CUT 客户端 SDK 设计说明 V0.1（DEV-TASK-180 WP-A 设计候选）
+# CUT 客户端 SDK 设计说明 V0.2（DEV-TASK-180 WP-A 设计候选 · 修订轮 1）
 
-- 状态：**Draft 设计候选**——待独立评审 + Owner 批准；不构成实现授权（WP-B 未授权）
+- 状态：**Draft 设计候选**——已按独立评审 DEV-REVIEW-149（2026-12-28，裁决 APPROVE WITH CHANGES）完成修订轮 1，待定向复核 + Owner 批准；不构成实现授权（WP-B 未授权）
 - 任务：DEV-TASK-180 WP-A（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）
 - 日期：`2026-12-28`
 - 目标仓库：`Idevance/congition`
-- 配套协议记录：`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.0，本任务 WP-A 产出）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）
-- 实读基线：`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/ai-pm` `origin/master@a47db0d5`（与 `05cbe10f` 间仅 PR #88 两个 `team_llm_catalog` 文件变化）；`Idevance/dev-ai-om` `main@e48f5358`（本设计起草时）
+- 配套协议记录：`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.1，本任务 WP-A 产出，已按评审修订）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）
+- 实读基线：`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/ai-pm` `origin/master@a47db0d5`（与 `05cbe10f` 间仅 PR #88 两个 `team_llm_catalog` 文件变化）；`Idevance/dev-ai-om` `main@e48f5358`（初稿起草时）；修订依据：`result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`
 
 > 本文只覆盖 WP-A 的第 1 项（CUT 客户端 SDK 形态设计）。KB CUT 线路契约草案单独成文（`protocol/IVP-AI-PM-KB-CUT-001.md`）。本文不修改 PC 0.1.1 / ProjC 0.1.0 / CUT 基线语义。
 
@@ -42,7 +42,7 @@
 | PC CUT 消费线已实现：`crates/pc-service/src/cut/{envelope,service,worker,outbox,taskreq,ratelimit}.rs`，HTTP 路由 `POST /v1/cut/reservations`、`POST /v1/cut/submissions` | `crates/pc-service/src/server.rs`；`src/lib.rs` 概述 §3 |
 | PC 域决策为 seam（`CutDomainHandler`），V1 默认请求停留 `submitted` | `crates/pc-service/src/lib.rs` 边界声明；`src/cut/service.rs` |
 | ProjC **无 CUT 消费**（`crates/projc-service/src/lib.rs` §4 仍保留「批准前不得写 CUT 消费代码」硬门注释——`IVP-AI-PM-PROJC-CUT-001` 批准于 2026-12-25，消费实现属 WP-C，注释更新随 WP-C 处理） | `crates/projc-service/src/lib.rs` §4 |
-| ai-pm 侧：有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；已有通过 git 依赖钉 rev 消费外部协议 crate 的判例（`idevance-sem-protocol = { git = "https://github.com/Idevance/sem", rev = "2708cf7b…" }`） | `ai-pm@a47db0d5` `Cargo.toml` |
+| ai-pm 侧：有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；已有通过 git 依赖钉 rev 消费外部协议 crate 的判例（`idevance-sem-protocol = { git = "https://github.com/Idevance/sem", rev = "7f1e5c0d89426f1b503b2c2506ebd2e1c22da69c" }`，`ai-pm/Cargo.toml:115`；注：同文件 `:95` 的 `2708cf7b` 是历史注释、不是当前钉定——DEV-REVIEW-149 SDK-MINOR-4 修正） | `ai-pm@a47db0d5` `Cargo.toml:112-115` |
 | ai-pm 侧无任何 CUT 代码 / 无 cognition SDK client | DEV-TASK-181 登记核查（2026-12-27） |
 
 由此得到的硬约束：
@@ -72,8 +72,8 @@
 
 - 选项 A（全依赖）：`serde` + `serde_json` + `reqwest`。与 congition 工作区「零新外部 crate」纪律冲突；且 reqwest/TLS 对 congition 服务侧并不需要（服务侧已经有自己的 http.rs）。
 - 选项 B（混合，**推荐**）：
-  - `cut-sdk` = **协议核心**（零外部依赖，`no_std` 不必强求，但不得引入新 crate）：类型、wire 校验、JCS 规范化 + SHA-256 摘要（sha2 已在工作区图内，可作为依赖）、错误模型、退避计算、`Transport`/`TokenProvider` trait；
-  - **不内置 HTTP/TLS 实现**（或仅提供可选的、基于 tokio `net` 的最小明文 HTTP/1.1 transport，供内网无 TLS 部署；TLS 终止属部署/调用方职责）——是否内置作为 Q-3 交评审；
+  - `cut-sdk` = **协议核心**：类型、wire 校验、JCS 规范化 + SHA-256 摘要、错误模型、退避计算、`Transport`/`TokenProvider` trait；**依赖规则（DEV-REVIEW-149 SDK-MINOR-1 精确化）**：不引入 `Cargo.lock`/工作区版本钉之外的**新依赖节点**；直接声明已在工作区依赖图内且有版本钉的 crate（`sha2`/`getrandom`，以及 feature 仅在既有 `tokio` 上开启 `net` 等、不新增版本节点）沿用 `pc-service` 的既有先例（`pc-service/Cargo.toml` 注释「no new external crates beyond the workspace graph」+ `sha2`/`getrandom`/`tokio` feature 声明），在 WP-B 变更说明中列明；`Cargo.lock` 不新增外部 crate、既有版本不变；
+  - **不内置 HTTP/TLS 实现**（可选 feature-gated 的、基于既有 `tokio` `net` 的最小明文 HTTP/1.1 transport，供内网无 TLS 联调，非唯一形态；TLS 终止属部署/调用方职责）——**Q-3 收敛结论**：不新增锁节点故可保留为联调可选项，不内置 TLS；
   - 调用方注入 `Transport`：ai-pm 用 reqwest 实现；congition 服务侧复用既有手写 HTTP 客户端（pc-service `http.rs`）或后续统一。
 - 选项 C（零依赖 + 内置手写 HTTP）：与 `pc-service` 现状最像，但 SDK 若内置完整 HTTP 客户端（连接池/超时/TLS 占位），对 ai-pm 侧是重复造轮子。不推荐作为唯一形态。
 - **推荐 B**。理由：既守工作区纪律，又让 ai-pm 用自己成熟的 HTTP 栈；SDK 的契约面（字段、JCS、错误、重试规则）成为唯一共享真相。
@@ -123,7 +123,8 @@ pub trait TokenProvider {
   - `reserve(kind, ReserveRequest{reservation_key, tenant_id})`：同 key 重放安全 → 网络错误/超时/5xx（`SERVICE_UNAVAILABLE`、`INTERNAL_ERROR`）/`RATE_LIMITED` 可自动重试；
   - `submit(kind, SubmitRequest{request_uuid, tenant_id, payload_digest, payload})`：同 UUID 同 payload 重交安全 → 同上可自动重试；
   - **非幂等语义不自动重试**：见 §7 错误映射表。
-- **ACK 未决期约束（PC 0.1.1 §8.2 / F-7）**：`submit` 重试耗尽仍未知成败时，SDK 返回 `CutError::Uncertain`（`may_have_effect = true`），并**要求调用方保持同一 UUID 继续重交**；SDK 文档与类型注释明示：此时不得为同一 CUT 发起新预留（调用方责任，SDK 不持状态故不强制）。
+- **ACK 未决期约束（PC 0.1.1 §8.2 / F-7）**：`submit` 重试耗尽仍未知成败时，SDK 返回 `CutError::Uncertain`（`may_have_effect = true`），并**要求调用方保持同一 `request_uuid` + 同 payload 继续重交**；SDK 文档与类型注释明示：此时不得为同一 CUT 发起新预留（调用方责任，SDK 不持状态故不强制）。
+- **未决恢复键按操作区分（DEV-REVIEW-149 SDK-MINOR-2）**：`reserve` 未决（响应/ACK 丢失、调用方尚未持有 `request_uuid`）→ **同一 `reservation_key` 重放**（KB §8.1/PC §8.1），拿到同一 `request_uuid` 或 `RESERVATION_KEY_CONFLICT`（异租户同 key）；`submit` 未决 → 同一 `request_uuid` + 同 payload 重交。SDK 的 `Uncertain` 附带 `operation: Reserve | Submit` 供调用方选择正确恢复键。
 - `RetryPolicy`（调用方配置，SDK 给默认值起草）：初始 500 ms、×2、封顶 30 s、±20% 抖动；默认最大尝试次数：`reserve` 3 次、`submit` 3 次；`RATE_LIMITED` 优先按 `Retry-After`；整体请求超时按协议 §8.5（连接 5 s；预留 15 s；提交 60 s；回调 30 s；Task 30 s）。
 - **回调重投**（服务→AI-PM）：退避参数已在协议 §8.3 冻结（60 s ±20% ×2 封顶 30 min、无上限、仅 ACK 停）；SDK 提供 `callback_backoff(attempt) -> Duration` 纯函数与单次 `send_callback`，持久化 outbox 仍由服务自己拥有（pc-service `cut/outbox.rs` 已实现；SDK 不重复实现 outbox）。
 
@@ -225,19 +226,25 @@ pub enum CallbackEvidence {               // 按 ServiceKind 变化的证据体
     Projc  { git_commit_sha: String, project_id: String,
              changed_paths: Vec<String>, paths_truncated: bool },
 }
-pub struct CallbackPayload { pub service: ServiceKind, pub request_uuid: String, pub outcome: Outcome,
-                             pub decided_at: String, pub evidence: Option<CallbackEvidence>, pub reason: Option<String> }
+// outcome 与证据/原因在类型级互斥（DEV-REVIEW-149 SDK-MINOR-3）：
+pub enum CallbackOutcome {
+    Accepted { evidence: CallbackEvidence },   // 缺 evidence 不可构造/序列化
+    Discarded { reason: String },
+    Failed { reason: String },
+}
+pub struct CallbackPayload { pub service: ServiceKind, pub request_uuid: String,
+                             pub outcome: CallbackOutcome, pub decided_at: String }
 pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id: String, pub tenant_id: String,
                                 pub source_cut_id: Option<String>, pub purpose: String, pub title: String,
                                 pub description: String, pub related_refs: Vec<Ref> }
 ```
 
-- `CallbackEvidence` 的变体把 §6 的差异做成类型级约束（错带 `anchor_kind` 在序列化层就不可能发生）。
+- `CallbackEvidence` 的变体把 §6 的差异做成类型级约束（错带 `anchor_kind` 在序列化层就不可能发生）；`CallbackOutcome` 把「`accepted` 必带且只带证据、`discarded`/`failed` 必带 `reason` 且不得带证据」固化到类型与构造函数，WP-B 不得退化为可自由组合的平铺结构。
 - `related_refs[].ref_kind` 按服务校验（KB: `cut`/`kb_document`；PC: `cut`/`proposal`/`pc_object`；ProjC: `cut`/`proposal`/`projc_object`/`projc_relationship`）。
 
 ## 6. 三服务边界差异矩阵（SDK 需表达的全部差异）
 
-| 维度 | KB（草案 0.1.0） | PC（Approved 0.1.1） | ProjC（Approved 0.1.0） |
+| 维度 | KB（草案 0.1.1） | PC（Approved 0.1.1） | ProjC（Approved 0.1.0） |
 |---|---|---|---|
 | `service` 字面量 | `kb` | `pc` | `projc` |
 | 回调路由 | `/v1/cut/callbacks/kb` | `/v1/cut/callbacks/pc` | `/v1/cut/callbacks/projc` |
@@ -245,7 +252,7 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 | `accepted` 证据字段 | `git_commit_sha`、`changed_paths`、`paths_truncated` | 同左 + `anchor_kind`、`anchor_id` | 同左 + `project_id` |
 | Task `ref_kind` 枚举 | `cut`、`kb_document` | `cut`、`proposal`、`pc_object` | `cut`、`proposal`、`projc_object`、`projc_relationship` |
 | Task 可选范围字段 | 无 | `product_id`（可选） | `project_id`（可选） |
-| 协议状态 | Draft 0.1.0（本任务 WP-A） | Approved 0.1.1（Active 待 §13 ②–④） | Approved 0.1.0（Active 待实现） |
+| 协议状态 | Draft 0.1.1（本任务 WP-A，已按 DEV-REVIEW-149 修订） | Approved 0.1.1（Active 待 §13 ②–④） | Approved 0.1.0（Active 待实现） |
 | 预留/提交路由 | `/v1/cut/reservations`、`/v1/cut/submissions`（三服务同形） | 同左 | 同左 |
 
 ## 7. 错误码 → SDK 行为映射（错误码集与 PC 0.1.1 §7 一致，共 16 个规范码）
@@ -254,7 +261,7 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 |---|---|---:|---:|---|---|
 | `AUTHENTICATION_FAILED` | 401 | 换凭据后可 | 否 | 否（可选 `reauth_retry` 一次性） | 重取 Service JWT |
 | `AUTHORIZATION_DENIED` | 403 | 否 | 否 | 否 | 修正配置 |
-| `VALIDATION_FAILED` | 400 | 修正后可 | 否 | 否 | 修正请求（含未知字段/类型错） |
+| `VALIDATION_FAILED` | 400 | 修正后可 | 否 | 否 | 修正请求（含未知字段/类型错）；回调收到 400 属确定性拒绝 → 停止自动重发并告警（KB 0.1.1 §8.3） |
 | `PAYLOAD_TOO_LARGE` | 413 | 否 | 否 | 否 | 缩减内容 |
 | `PAYLOAD_DIGEST_MISMATCH` | 400 | 否 | 否 | 否 | 停止重交；回报 AI-PM |
 | `RESERVATION_NOT_FOUND` | 404 | 否 | 否 | 否 | 重新预留（新 key） |
@@ -268,16 +275,17 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 | `CALLBACK_UNKNOWN_REQUEST` | 404 | 否 | 否 | 否（停止重发 → 告警） | 诊断 |
 | `INTERNAL_ERROR` | 500 | 谨慎 | 未定义 | 仅幂等操作（reserve/submit 重交） | 幂等重试，否则上报 |
 | `SERVICE_UNAVAILABLE` | 503 | 是 | 否 | 是（退避） | 退避重试 |
-| 传输错误（connect/timeout/Io） | — | 是 | 未知 | 仅幂等操作重试；耗尽返回 `Uncertain` | 保持同 UUID 重交 |
+| 传输错误（connect/timeout/Io） | — | 是 | 未知 | 仅幂等操作重试；耗尽返回 `Uncertain` | `reserve`：同 `reservation_key` 重放；`submit`：同 `request_uuid` + 同 payload 重交 |
 | 未知错误码 / `MalformedResponse` | 任意 | 按不可重试处理 | 未知 | 否 | 原样记录、上报 |
 
 ## 8. 一致性与测试范围（WP-B 验收基线）
 
 1. **JCS + 摘要 golden vectors**：与 PC 0.1.1 §5.6 同一向量集（空对象、键排序、Unicode（BMP 外与控制字符）、数值边界（-0、大指数）、重复键拒绝、非有限数拒绝、1 MiB 边界、digest 比对正反例），跨语言逐字节一致；`cut-sdk` 测试内携带 vectors，`pc-service` 与 SDK 共用同一组期望值。
-2. **协议一致性场景**：`cut-sdk::conformance` 提供可复用的场景清单（对应 PC 0.1.1 §12 C-1…C-25、ProjC C-1…C-27、KB C-1…C-28），通过 `Transport` 测试替身（内存 mock）驱动 `CutClient` 断言请求形状/重试次数/错误映射。
-3. **多服务差异测试**：同一 `CutClient` 对 `ServiceKind::{Kb,Pc,Projc}` 分别断言：路由、`service` 字面量、`CallbackEvidence` 序列化变体、`ref_kind` 校验。
-4. **重试行为测试**（可注入时钟/无真实等待）：`RATE_LIMITED` 遵守 `Retry-After`；`SERVICE_UNAVAILABLE` 退避序列；非幂等错误不重试；幂等耗尽后返回 `Uncertain`。
-5. **契约面消费测试（可选）**：与 `pc-service` 现有 CUT 服务端测试对接（若不在同一测试进程，则由 WP-B 提供 conformance harness 说明）。
+2. **协议一致性场景**：`cut-sdk::conformance` 提供可复用的场景清单（对应 PC 0.1.1 §12 C-1…C-25、ProjC C-1…C-27、KB 0.1.1 C-1…C-33），通过 `Transport` 测试替身（内存 mock）驱动 `CutClient` 断言请求形状/重试次数/错误映射。
+3. **多服务差异测试**：同一 `CutClient` 对 `ServiceKind::{Kb,Pc,Projc}` 分别断言：路由、`service` 字面量、`CallbackEvidence`/`CallbackOutcome` 序列化变体与互斥（非 accepted 带证据、accepted 缺证据均不可构造）、`ref_kind` 校验。
+4. **未决恢复键测试**：`reserve` 超时耗尽 → `Uncertain{operation:Reserve}` 且同 `reservation_key` 重放；`submit` 超时耗尽 → `Uncertain{operation:Submit}` 且同 `request_uuid`+同 payload 重交；ACK 未决不发起新预留（文档约束测试）。
+5. **重试行为测试**（可注入时钟/无真实等待）：`RATE_LIMITED` 遵守 `Retry-After`；`SERVICE_UNAVAILABLE` 退避序列；非幂等错误不重试；幂等耗尽后返回 `Uncertain`。
+6. **契约面消费测试（可选）**：与 `pc-service` 现有 CUT 服务端测试对接（若不在同一测试进程，则由 WP-B 提供 conformance harness 说明）。
 
 ## 9. 与任务 WP-B 验收的映射
 
@@ -295,12 +303,12 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 | ID | 问题 | 建议 / 推荐 | 阻塞 |
 |---|---|---|---:|
 | Q-1 | crate 命名 `cut-sdk` vs `congition-cut-sdk` | 推荐 `cut-sdk` | 否 |
-| Q-2 | 依赖纪律：SDK 是否允许 `serde`/`serde_json` 例外（可减少手写解析器重复） | 推荐维持零新外部依赖（与 congition 纪律一致；解析器复用既有模式） | WP-B 前 |
-| Q-3 | 是否内置最小 HTTP/1.1 transport（基于 tokio `net`，无 TLS） | 推荐不内置为唯一形态；最多提供 feature-gated 明文 transport 供内部联调 | WP-B 前 |
-| Q-4 | ai-pm 消费 SDK 的方式（git 依赖固定 `rev` / path / registry） | 推荐 git 依赖固定 `rev`（`idevance-sem-protocol` 判例） | WP-B 前 |
-| Q-5 | MSRV 兼容：`cut-sdk` 跟随 1.94 是否满足 ai-pm 工具链 | WP-B 前核验 ai-pm `rust-toolchain` / CI 版本 | WP-B 前 |
-| Q-6 | `reserve`/`submit` 自动重试默认参数（±抖动、上限） | 建议 500 ms 起、×2、封顶 30 s、3 次（评审可调） | 否 |
-| Q-7 | KB 边界线路最终形态（按分侧 `/kb` 路由假设；若 KB-CUT 协议批准时改为统一端点） | 影响 `ServiceKind` 路径常量，不影响其余 API | KB-CUT 批准后 |
+| Q-2 | 依赖纪律：SDK 是否允许 `serde`/`serde_json` 例外（可减少手写解析器重复） | **评审后收敛（DEV-REVIEW-149）**：维持「不引入 `Cargo.lock`/工作区版本钉之外的新依赖节点」（D-2 精确化表述）；不引入 `serde`/`serde_json` 新节点；解析器复用既有自持模式；跨 crate JSON/JCS 提取仍归 O-12（Q-9） | 已收敛（WP-B 变更说明列明图内已有依赖） |
+| Q-3 | 是否内置最小 HTTP/1.1 transport（基于 tokio `net`，无 TLS） | **评审后收敛**：不内置为唯一形态；feature-gated 明文 tokio `net` transport 不新增锁节点（`pc-service` 已有先例），可保留为联调可选项；不内置 TLS | 已收敛 |
+| Q-4 | ai-pm 消费 SDK 的方式（git 依赖固定 `rev` / path / registry） | 推荐 git 依赖固定 `rev`（`idevance-sem-protocol` 判例；当前 rev `7f1e5c0d…`）；WP-B 合入后把 rev 钉到含 SDK 的 congition 合并 SHA，并在 ai-pm `Cargo.toml` 注释同步正确 SHA | WP-B 前 |
+| Q-5 | MSRV 兼容：`cut-sdk` 跟随 1.94 是否满足 ai-pm 工具链 | **评审后基本关闭**：ai-pm 无 `rust-toolchain(.toml)`/`rust-version` 钉（实测），CI 用 `dtolnay/rust-toolchain@stable`；edition 2024 需 Rust ≥1.85，无已知阻塞；WP-B 记录当时 stable 版本即可 | 已收敛（WP-B 记录版本） |
+| Q-6 | `reserve`/`submit` 自动重试默认参数（±抖动、上限） | 建议 500 ms 起、×2、封顶 30 s、3 次；**注意**：3 次是 SDK 内部预算，不豁免协议「同 UUID 重交直至 ACK」的调用方责任；未决恢复键按操作区分（D-6） | 否 |
+| Q-7 | KB 边界线路最终形态（按分侧 `/kb` 路由假设；若 KB-CUT 协议批准时改为统一端点） | 随 KB-CUT 0.1.1 Owner 批准（维持分侧 `/kb`，与 PC/ProjC 一致）；若未来统一再改路径常量 | KB-CUT 批准时 |
 | Q-8 | 是否在 `cut-sdk` 内建 outbox 辅助（服务侧回调重投） | 推荐不建（pc-service 已有 outbox；SDK 只给退避纯函数） | 否 |
 | Q-9 | 跨 crate 重复手写 JSON/JCS 是否提取共享 crate | O-12 已明示属另一任务；本 SDK 不扩张 | 否 |
 
@@ -308,4 +316,5 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 
 | 版本 | 日期 | 变更 | 状态 |
 |---|---|---|---|
-| V0.1 | 2026-12-28 | 初始设计候选（DEV-TASK-180 WP-A）：SDK 形态、依赖策略（选项 B）、服务/传输/凭证抽象、错误映射、幂等重试、测试范围、未决问题 | Draft；待独立评审 + Owner 批准 |
+| V0.1 | 2026-12-28 | 初始设计候选（DEV-TASK-180 WP-A）：SDK 形态、依赖策略（选项 B）、服务/传输/凭证抽象、错误映射、幂等重试、测试范围、未决问题 | Draft；经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES，0 MAJOR / 5 MINOR；原文件 `CUT-客户端SDK-设计说明-V0.1.md` 已被本版取代） |
+| V0.2 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① SDK-MINOR-1——D-2 依赖规则改为「不引入 `Cargo.lock`/版本钉之外的新依赖节点；图内已有版本钉 crate（sha2/getrandom/tokio feature）沿用先例」，Q-2/Q-3 收敛；② SDK-MINOR-2——D-6/§7 明确未决恢复键按操作区分（reserve 同 `reservation_key`、submit 同 `request_uuid`+同 payload），`Uncertain` 附 `operation`；③ SDK-MINOR-3——`CallbackOutcome` 枚举在类型级固化 outcome 与证据/原因互斥；④ SDK-MINOR-4——sem 依赖 rev 更正为 `7f1e5c0d…`（`ai-pm/Cargo.toml:115`），删去误引的历史注释 SHA；⑤ SDK-MINOR-5——Q-5 关闭（ai-pm CI stable、无工具链钉）；⑥ 更新 KB-CUT 配套版本 0.1.1 与 C 清单引用 C-1…C-33；⑦ §8 增未决恢复键与 CallbackOutcome 互斥测试 | Draft；修订轮 1 完成，待独立评审方定向复核 + Owner 批准 |
