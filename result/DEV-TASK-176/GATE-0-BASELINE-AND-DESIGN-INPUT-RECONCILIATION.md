@@ -1,0 +1,166 @@
+# DEV-TASK-176 — Gate 0 基线冻结与设计输入核验
+
+- 日期：2026-12-28
+- 状态：**GATE 0 PARTIAL — BASELINE IDENTIFIED; IMPLEMENTATION HOLD**
+- 任务：DEV-TASK-176 / T-B0…T-B5
+- 执行范围：只读 GitHub 源码、迁移、PR 与设计文档核验；本轮没有修改 `Idevance/ai-pm`，没有连接任何数据库，也没有执行 SQL、迁移或测试。
+
+## 1. 当前仓库与 PR 基线
+
+### 1.1 ai-pm 当前默认分支
+
+从 GitHub repository metadata 重新读取：
+
+| 项目 | 核验值 |
+|---|---|
+| Repository | `Idevance/ai-pm` |
+| Default branch | `master`（不是 `main`） |
+| Current master HEAD | `601d820522e7efffe94eda345f06b07d75a44882` |
+| Historical preflight baseline | `05cbe10f7d5f5ba563361345653bb682d8cdc5db`（仅历史审计基线） |
+| PR #89 | OPEN / Draft / Unmerged |
+| PR #89 head | `1388778ae50e1bfb07814a708e17380c863cf15a` |
+| PR #89 base | `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9` |
+
+PR #89 head 与 Phase 2U exact-HEAD 证据绑定；本轮没有改变 PR 状态或 head。
+
+### 1.2 发现的分支漂移
+
+比较 `master@601d8205` 与 PR #89 head：
+
+- merge-base = PR base `a47db0d5`
+- master 相对 PR base：ahead 3 commits
+- PR branch 相对 master：ahead 8 commits、behind 3 commits
+- 两边已经 diverged；PR branch 尚未包含当前 master 的 3 个提交。
+
+master 的 3 个新增提交涉及：
+- `apps/pm-api/tests/pm_goal_chat_member_team_ops.rs`（新增）
+- `crates/pm-application/src/goal_chat/member.rs`（修改）
+- `crates/pm-application/src/goal_chat/orchestration.rs`（修改）
+- `crates/pm-application/tests/goal_chat_member_team.rs`（修改）
+
+**Gate 0 阻断项 G0-BRANCH-01：** 在向 PR #89 继续叠加 T-B0/T-B1 实现之前，必须先把当前 master 的 3 个提交纳入工作基线，并重新验证 PR #89 的 activation guard 与 DEV-TASK-168 member collaboration 之间没有冲突/回归。不要在旧 base 上直接开始新增 migration。PR #89 继续保持 OPEN / Draft / Unmerged；本轮没有执行 rebase/merge/push。
+
+## 2. 当前 Migration inventory
+
+重新读取 `master` 的 `migrations/` 目录：
+
+- 共 **83 个 SQL migration 文件**。
+- 最新编号为 **0083**，文件：`0083_goal_chat_member_collaboration.sql`。
+- 0083 blob SHA：`ad9e6a6c9d60345464e2398b25b48d6d1fc349c0`。
+- 0084、0085 当前均未被占用；可以作为两阶段迁移编号，但写入前仍须在更新后的工作分支再次检查。
+
+当前 Goal-chat 相关迁移（master）：
+
+| Migration | Blob SHA | 作用/关系 |
+|---|---|---|
+| 0076_goal_chat.sql | `bca43e19620469df75e162d127a29d7249237d35` | Alpha GoalChat / Subject / Message / Execution 等初始模型 |
+| 0077_goal_chat_cognition_digest.sql | `ae413d38fc55adbbab484b81fa7df001e3b3fcea` | Subject cognition digest |
+| 0078_goal_chat_domain_context.sql | `d5c3439ed732447c33674a42688c1a8d1f3cec9c` | Domain Context、引用/激活相关结构 |
+| 0079_task_owner_execution_context.sql | `8f8a9432f4c09d15457cad005026cb10477a8f83` | Task owner/execution context；非 GoalChat 核心迁移，但属于当前迁移链 |
+| 0080_work_package_product_anchors.sql | `a3bcee98546595f65b9fbebfb7fd013abfd9d38d` | WorkPackage Product anchors |
+| 0081_acceptance_revision_evidence_projection.sql | `b8502e2e0fd589839b0fef5a0379bdbe39e801ba` | Acceptance/revision evidence projection |
+| 0082_team_application.sql | `b4ed9d3d02a45214dd260bbb349e6e649055b2d7` | Team application |
+| 0083_goal_chat_member_collaboration.sql | `ad9e6a6c9d60345464e2398b25b48d6d1fc349c0` | DEV-TASK-168 GoalChat member collaboration |
+
+0076–0083 的完整 SQL 已重新读取；当前链已包含 0079–0082 等非 GoalChat 迁移，不能把 0083 当作旧审计基线的自然延续而跳过编号检查。0083 还承载 DEV-TASK-168 成员协作结构，后续迁移必须保留其既有行为。
+
+## 3. Accepted design artifacts 与 SHA reconciliation
+
+Owner acceptance record：`result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md`，当前 main blob `1e94e0988a1d606cb2c82e170e48c19d070a1b5e`。
+
+### 3.1 记录中的原始接受 blob
+
+| Artifact | 原始 Owner-accepted blob |
+|---|---|
+| BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md | `3266f171d1db3362c100d635b4e5f3c3180bc4a8` |
+| MIGRATION-0084-0085-EXECUTABLE-SQL.md | `92ec3044db09263bb532a92cb43a4d62df786c64` |
+| HTTP-API-CONTRACT-CANDIDATE.md | `fae469d80883e2918d9956544ff19435bed97deb` |
+| TRACEABILITY-MATRIX-OQ-I-AC.md | `5a384678ea9285a2158aeb7d54075954d40a55f1` |
+
+### 3.2 当前 main 上修订轮 6 blob
+
+| Artifact | Current blob | Reconciliation |
+|---|---|---|
+| Physical model | `e6c04b17049d5bd620979c04b14909a22a5c80db` | R6 文本同步 DEV-032 的 U-5/U-6；内容涉及 legacy_inactive、引用不可移除、清空重建选项废止、迁移前盘点/备份/恢复验证前置。不是原始 accepted blob。 |
+| Migration SQL candidate | `acdee27acf9e4d1ea0ab88f0754f557ec331dec0` | R6 增加迁移前置说明；报告称未改可执行 SQL 语句，但新文件 blob 与原始接受 blob 不同。不得仅凭相同意图声称 blob 相同。 |
+| HTTP API contract | `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` | 已由 Owner acceptance record 的 R6 update 明确接受，替换原 blob；HTTP route/DTO/error/auth/idempotency 语义未变。 |
+| Traceability matrix | `e7324000d314de8f21e97a4bd737b48e64b5d97c` | R6 同步 DEV-032 / Vue 3 唯一规划方向、DEV-TASK-176/177 状态；仍明确 BT/CT/FT 需在实现任务执行。不是原始 accepted blob。 |
+
+### 3.3 设计权威判定
+
+1. 原始 Owner-accepted Backend baseline 仍可由 Owner acceptance record 精确追溯。
+2. DEV-决策-032 D32-1/D32-2 是后续项目级 Owner 决策：U-5 Option A 数据映射保留、迁移前盘点与可恢复备份/恢复验证、inactive Subject 逐行 Owner 分诊；U-6 引用创建后持久保留，不提供移除/撤销/删除。
+3. R6 physical model / migration candidate / traceability matrix 是当前一致性修订文件，但其新 blob 并未在 Owner acceptance record 中被逐一替换为 accepted blob。HTTP contract R6 blob 则已明确接受。
+4. Gate 1 实现不得把“文档最新 blob”与“原始接受 blob”混为一谈。实施时应以原始接受设计语义 + DEV-032 后续明确决策为组合权威；对 R6 中任何超出上述决策的差异，先形成逐项差异表并请求 Owner/项目控制确认，不自行扩张语义。
+5. R6 报告称 Migration SQL 的可执行语句未修改；本轮确认新旧文件 blob 不同且头部/迁移前置说明有变更。尚未对全部 SQL 语句做完整 token-level 等价证明，因此本报告不声称已证明整份 SQL 完全相同。
+
+## 4. Runtime role / migration execution baseline
+
+当前 `apps/pm-api/src/main.rs`（master blob `f5177f84ae7d831549f083800be89000f2db5268`）显示：
+
+- 进程通过单一 `DATABASE_URL` 建立 PgPool。
+- 同一 pool 执行 `sqlx::migrate!("../../migrations").run(&pool)`，随后供业务服务使用。
+- `migrations/0066_fixture_team_lockdown.sql`（blob `9448c4a67d23e86d3a0e6f52c9bb2e409549f6d1`）明确记载当前部署形态下 pm-api 以迁移角色运行；迁移角色与应用运行时角色相同，迁移角色亦为函数属主。
+
+这与 DEV-TASK-174 accepted physical model / migration candidate 的角色隔离前置不一致。T-B0 必须解决迁移主体与运行时应用主体分离、专用 triage verifier/authorizer/timeline function 能力边界及 NOLOGIN/NOINHERIT/non-member 约束；不能只创建角色而继续由单一 DATABASE_URL 执行所有操作。
+
+当前 `AGENTS.md` blob `8085ce4f31f6327bca87f2b9625ef4a7b1b744e3` 与 `docs/architecture/engineering-lifecycle-policy.md` blob `557d772f46c7457d25d8bf05a0d392e9caa02e9b` 默认 Greenfield / 不做从未发布行为的数据迁移。DEV-TASK-176 §3.1 已记录 Owner 对本任务 U-5 的窄范围例外：仅映射经盘点确认的 Alpha/local GoalChat 数据；不得推广至其他数据或任务。该例外不授权生产/Alpha DB 操作。
+
+## 5. Current code / route / test surface census
+
+### 5.1 GoalChat application modules (master)
+
+`crates/pm-application/src/goal_chat/` 当前包含：
+
+`activation.rs`, `cognition.rs`, `discovery.rs`, `domain_object.rs`, `execution.rs`, `fingerprint.rs`, `lifecycle.rs`, `member.rs`, `mod.rs`, `ops.rs`, `orchestration.rs`, `refresh.rs`, `workspace.rs`.
+
+这证明已有较完整的 Alpha/legacy application surface，但不等于 V0.4 的独立 GoalDiscussion/SubjectDiscussion、统一 timeline、context-reference 追加写入能力已实现。
+
+### 5.2 Provider route surface
+
+`apps/pm-api/src/pm_goal_chat.rs` 是当前 GoalChat provider route module（master blob `7c58d8caa647868274a1624c0dc352f38dbc77f5`）。中央 IVP 仍为 existing implementation inventory / full route-level extraction pending；DEV-TASK-174 的 HTTP candidate 是 provider-owned contract 候选，不能擅自把 IVP delta proposal 当成已批准中央协议。
+
+### 5.3 Existing tests
+
+master 上已有：
+- `crates/pm-application/tests/goal_chat_domain_context.rs`
+- `crates/pm-application/tests/goal_chat_execution.rs`
+- `crates/pm-application/tests/goal_chat_cognition_refresh.rs`
+- `crates/pm-application/tests/goal_chat_member_team.rs`
+
+PR #89 的 `activation.rs` / `goal_chat_domain_context.rs` 变更只证明 Domain Object activation 与 GoalChat terminalization 的并发 guard。它不构成 migration、trusted ODR、Discussion timeline、V0.4 REST API 或 Worker/Output re-anchor 的实现证据。
+
+## 6. Object → route → test delta map (Gate 0 working map)
+
+| V0.4 target | Current source anchor | Gate 0 finding / implementation delta |
+|---|---|---|
+| GoalChat + GoalDiscussion 1:1 | 0076; application `ops.rs` / `lifecycle.rs`; `pm_goal_chat.rs` | Existing Alpha GoalChat/Conversation-shaped semantics require re-anchor to accepted GoalDiscussion model; inspect exact table/handler references during Gate 1. |
+| Subject + SubjectDiscussion 1:1, parent/abolish/pointers | 0076 / 0078; `workspace.rs`, `domain_object.rs`, `activation.rs` | Existing Subject operations exist; accepted composite ownership, direct-child, pointer-clearing and abolished invariants require explicit reconciliation. |
+| Unified Discussion timeline / sequence | 0076 / 0078; current message handlers and `goal_chat_domain_context.rs` | No 0084/0085 migration exists; no current accepted V0.4 timeline table/function implementation established by this inventory. |
+| Persistent Context Reference | 0078; `domain_object.rs` / context APIs | Existing domain-context references are not proof of V0.4 timeline anchoring, append-only database enforcement, or opaque cursor contract. No removal semantics may be introduced. |
+| Trusted ODR + capability roles | 0066 + `main.rs` | Current single-role migration/runtime shape conflicts with target capability separation; T-B0 foundational work. |
+| Two-stage inactive triage | 0076 / 0078; no 0084/0085 | No migration 0084/0085 found. Requires snapshot digest, trusted authorization, per-row Owner triage ledger and fail-closed 0085. |
+| Execution / Output anchoring | 0076 / 0083; `execution.rs`, `orchestration.rs` | Legacy Worker/execution behavior exists. V0.4 source Discussion anchoring and accepted Output provenance still require explicit mapping and zero-regression proof. |
+| Tests | four existing GoalChat integration test files above | Existing tests are legacy baseline evidence, not completion of accepted BT/CT matrix. All new migration, catalog/ACL, role, concurrency and route contract tests remain obligations. |
+
+This is a source-surface map, not a complete table/column/constraint/handler matrix. Before SQL authoring, Gate 1 must produce a full inventory of 0076–0083 GoalChat objects, exact current Rust SQL call sites, route handlers/DTO/auth/error/idempotency and test fixtures.
+
+## 7. Gate 0 result and mandatory next steps
+
+### Completed
+- [x] Confirmed current default branch and exact master HEAD.
+- [x] Re-read complete migration directory; latest is 0083.
+- [x] Re-read 0076–0083 migration files and pinned their blob SHAs.
+- [x] Re-fetched current Owner acceptance record and four DEV-TASK-174 design artifacts.
+- [x] Identified original accepted blobs vs R6 current blobs and recorded the distinction.
+- [x] Re-read current Greenfield policy, migration/runtime role evidence and GoalChat source/test directory census.
+- [x] Compared PR #89 with current master and identified three-commit drift.
+
+### Not yet complete / hold points
+- [ ] G0-BRANCH-01: bring current master commits into the DEV-TASK-176 implementation work branch, then revalidate PR #89 tests and DEV-TASK-168 member collaboration behavior. No branch update was performed in this Gate 0 pass.
+- [ ] Complete line-level reconciliation of current R6 physical model / migration candidate / traceability against original accepted blobs and DEV-032; record any remaining nontrivial semantic delta.
+- [ ] Produce the full 0076–0083 table/column/constraint/index/FK inventory and current GoalChat application SQL-call-site map.
+- [ ] Produce route-by-route V0.4 HTTP delta map: current method/path/handler/DTO/auth/error/idempotency vs accepted contract.
+- [ ] Freeze updated baseline manifest against the synchronized work branch before authoring 0084.
+
+**Gate decision:** Do not start writing 0084/0085 SQL yet. T-B0/T-B1 design-to-executable work may begin only after branch synchronization and completion of the exact schema/route delta inventory. No production/Alpha database access, no migration execution, no merge/deployment, and no DEV-TASK-177 activation are authorized.
