@@ -15,7 +15,7 @@
 - [CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM 将不可变且经用户确认的认知更新工作项分派给 KB、PC 和 ProjC，涵盖服务生成的请求 UUID、持久化 ACK、幂等回调和由服务发起的任务。KB 不增加第二个人工通用确认门禁；PC/ProjC 保留各自受保护的领域决策。行为基线已由负责人确认；传输绑定仍为 TBD。
 - [IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md) — AI-PM ↔ PC 服务的 CUT 线路集成契约（预留/提交/终态回调/PC 发起 Task 请求）；**Approved 0.1.1**（2026-12-23），Active 待实现与双边验证。
 - [IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md) — AI-PM ↔ ProjC 服务的 CUT 线路集成契约；**Approved 0.1.0**（2026-12-25），批准≠实现授权。
-- [IVP-AI-PM-KB-CUT-001](IVP-AI-PM-KB-CUT-001.md) — AI-PM ↔ KB 服务的 CUT 线路集成契约（`/kb` 路由、无 anchor/project 维度、`ref_kind=cut|kb_document`）；**Draft 0.1.1**（2026-12-28，已按 DEV-REVIEW-149 修订轮 1，待定向复核 + Owner 批准；不构成实现授权）。
+- [IVP-AI-PM-KB-CUT-001](IVP-AI-PM-KB-CUT-001.md) — AI-PM ↔ KB 服务的 CUT 线路集成契约（`/kb` 路由、无 anchor/project 维度、`ref_kind=cut|kb_document`）；**Draft 0.1.1**（2026-12-28，已按 DEV-REVIEW-149 修订轮 1；**DEV-REVIEW-150 定向复核建议 APPROVE，首轮发现全部 CLOSED**；仍为 Draft，待 Owner 批准；不构成实现授权）。
 - [IVP-AI-PM-CANDIDATE-INTAKE-001](IVP-AI-PM-CANDIDATE-INTAKE-001.md) — Goal-chat → AI-PM 认知变更候选材料交接；Draft 0.2.4（DEV-TASK-097/098/099/100/101）；Goal-chat 1.0 Alpha 为 AI-PM 内部独立领域模块，不是独立微服务；用户委托与 OwnerScope 授权保留；未启用、未 implementation-ready。
 
 - [IVP-AI-PM-HTTP-001](IVP-AI-PM-HTTP-001.md) — AI-PM 后端 HTTP API 与前端消费者清单。
