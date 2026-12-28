@@ -48,3 +48,12 @@ The Backend portion of DEV-TASK-174 is now the accepted implementation baseline.
 - **Review basis:** exact line-level comparison of the old and new blobs. Changes are limited to (1) explicit status separation between the provider-owned DRAFT candidate, previously accepted Backend baseline, central IVP inventory, and unapproved IVP delta proposal; (2) alignment of U-6 wording with DEV-032 D32-2 (no reference removal/revocation/deletion or implicit cleanup); (3) alignment of Consumer wording with DEV-032 D32-3 (Vue 3 `Idevance/ai-pm-frontend` as the sole planned HCI-01 frontend; React is historical/paused); and (4) a revision-round 6 decision/status note. No HTTP route, DTO, error-code, authorization, or idempotency behavior was changed.
 - **Acceptance effect:** the new blob replaces the prior HTTP contract blob in the accepted Backend design baseline. The candidate document itself remains labeled provider-owned `DRAFT`; this record fixes the accepted design artifact and does not turn the candidate into an approved central protocol.
 - **Unchanged boundaries:** the central `protocol/IVP-AI-PM-HTTP-001.md` remains Existing implementation inventory / full route-level extraction pending; `IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md` remains `PROPOSAL / DRAFT`; no implementation, migration, database operation, test execution, deployment, release, or DEV-TASK-177 activation is authorized by this update.
+
+
+
+## Owner authorization — DEV-TASK-176 migration numbering (2026-12-28)
+
+- **Decision:** APPROVED. The DEV-TASK-174 HCI-01 V0.4 migration candidate sequence is renumbered to **0086** (inactive Subject triage preparation) and **0087** (formal V0.4 migration).
+- **Reason:** `Idevance/ai-pm/master@586e039db2fed653898d7d491255f636a40ec1d2` already contains DEV-TASK-181 migrations `0084_project_cognition_role.sql` and `0085_cognition_cut.sql`. These files are unrelated and must remain untouched.
+- **Scope:** numbering and corresponding migration identifiers/references only. Domain semantics, physical schema design, data retention/mapping, authorization, migration transaction behavior and acceptance conditions are unchanged.
+- **Implementation boundary:** this authorization permits updating the DEV-TASK-174 candidate artifacts and DEV-TASK-176 planning references, and preparing the corresponding 0086/0087 implementation. It does not authorize running migrations against Alpha/production, deploying, merging PR #89, or starting DEV-TASK-177.
