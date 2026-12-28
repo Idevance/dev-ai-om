@@ -1,3 +1,4 @@
+> **SUPERSEDED — Owner greenfield correction 2026-12-29:** This two-stage inactive-Subject triage / historical-data migration candidate is no longer an implementation input. The system has no users or historical data. Do not execute or implement the 0087 triage-preparation or 0088 two-stage flow below. The inactive-Subject preparation migration is cancelled; the formal V0.4 greenfield schema migration is reassigned to 0087. This document is retained only as historical design evidence pending replacement by a minimal empty-database migration candidate. G0-TOCTOU-01/02 and the broad migration lock set are withdrawn as current blockers. Ordinary application transaction and concurrency guarantees remain required.
 # DEV-TASK-174 — Migration 0087（阶段 A 准备）/ 0088（正式 V0.4 迁移）可执行 SQL 候选
 
 - 日期：2026-12-27；2026-12-29 更新 **修订轮 7：G0-TOCTOU-01/02 候选串行化锁集**。既有修订轮 3/4/6 内容保持；修订轮 7 只调整 0088 S0 G0/G1 锁顺序与静止检查时点，尚未通过真实 PostgreSQL 双会话验证。
