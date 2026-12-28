@@ -841,6 +841,9 @@ SELECT goal_chat.close_triage_batch('v04-0088-batch-01', 'Owner 分诊完成，�
 -- 前置：0076–0083 旧 schema + 0087 阶段 A 已应用；单事务执行
 -- =====================================================================
 
+-- Bounded lock acquisition: any blocked serialization lock aborts the whole migration transaction.
+SET LOCAL lock_timeout = '30s';
+
 -- ---------------------------------------------------------------------
 -- S0  G-0/G-1/G-2 守卫：schema 版本、静止、可信授权 + 完整快照分诊完备
 --     前置：旧 schema + 0087 台账；治理锁 batch → decision，然后域锁 GoalChat → Subject（PM-14）
