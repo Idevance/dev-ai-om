@@ -781,3 +781,34 @@ Observed explicit graph: `GoalChat → Execution → Conversation → Output/Mes
 3. 0085 must quiesce queued/running Execution, cognition_refresh and member_assignment before structural re-anchor; the candidate G-1 check is not a substitute for application-level worker shutdown and real session tests.
 4. Explicitly test concurrent GoalChat terminalization vs execution claim/finalize, refresh claim/finalize, member assignment writes, Output update/retain, Subject pointer/abolish operations, and Discussion timeline append. Include independent PostgreSQL sessions and deadlock/serialization retry evidence.
 5. No deadlock-freedom claim is made. This section is a source-level partial graph only; Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
+
+
+## 22. PR #89 synchronized HEAD — current status and unchanged-patch verification
+
+Re-fetched live GitHub PR metadata and checks on 2026-12-28.
+
+| Item | Verified result |
+|---|---|
+| PR | #89, OPEN / Draft / Unmerged; mergeable=true; mergeable_state=clean |
+| Base | master@601d820522e7efffe94eda345f06b07d75a44882 |
+| Head | fc1ec7dd1b2970739e7f140dce8102bd31d875b9 |
+| Compare | ahead 9 / behind 0; merge base = current master |
+| Changed files relative to current master | activation.rs and goal_chat_domain_context.rs only |
+| CI checks at exact HEAD | 12 total: 9 success, 3 skipped, 0 failed |
+| Skipped checks | Rust tests (affected closure), Rust quick checks (affected closure), Windows checks (affected closure) |
+| GitHub formal Reviews API | empty array; no formal APPROVE / CHANGES_REQUESTED review |
+
+### 22.1 Exact patch blob verification
+
+The two PR patch files were fetched at former Phase 2U reviewed HEAD `1388778ae50e1bfb07814a708e17380c863cf15a` and current synchronized HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`:
+
+| File | Former HEAD blob | Current HEAD blob | Result |
+|---|---|---|---|
+| crates/pm-application/src/goal_chat/activation.rs | 700f0ca4759f9c2333909efac7038e7cd4500c5c | 700f0ca4759f9c2333909efac7038e7cd4500c5c | byte-identical |
+| crates/pm-application/tests/goal_chat_domain_context.rs | 70e8c8b72d39bea22c38aca54b34375745ac5022 | 70e8c8b72d39bea22c38aca54b34375745ac5022 | byte-identical |
+
+This confirms the previously reviewed Phase 2U patch files did not change during base synchronization. It does not constitute a fresh independent review of the synchronized merge tree or of all master-side changes. The 3 skipped checks are not PASS; the exact-head CI result is not a full Tier 1 validation. The previous Phase 2U technical review remains scoped to its bounded activation/test patch.
+
+### 22.2 Control boundary
+
+PR #89 remains OPEN / Draft / Unmerged. Overall Owner Acceptance remains deferred. No merge, deployment, production/Alpha DB operation or DEV-TASK-177 activation is authorized. The PR patch is not expanded by this Gate 0 work.
