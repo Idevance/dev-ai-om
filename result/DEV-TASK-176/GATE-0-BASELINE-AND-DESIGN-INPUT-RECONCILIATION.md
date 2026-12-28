@@ -980,3 +980,43 @@ A fresh GitHub fetch reports PR #89 still OPEN / Draft / Unmerged at head `fc1ec
 The candidate's core domain lock order is understandable, but the G-2 governance TOCTOU is a blocking design gap. Do not begin 0084/0085 implementation or migration execution until this is resolved in the candidate artifacts and proven by deterministic PostgreSQL concurrency tests.
 
 **Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No implementation or candidate SQL was changed; no database was accessed; no migration/test was executed; PR #89 was not modified, merged or deployed.
+## 26. 0085 G-1 quiescence TOCTOU and runtime writer entry points（2026-12-28）
+
+继续对照当前 `ai-pm/master` 的公开写入口与 0085 S0 顺序，发现第二个独立的迁移静止性问题。
+
+Source pin: `crates/pm-application/src/goal_chat/mod.rs`（current master blob `9e5a...`；本次读取内容来自 master `601d820522e7efffe94eda345f06b07d75a44882`）。
+
+### 26.1 Existing writer serialization
+
+`append_user_message` 在预检后开启事务，锁定 GoalChat `FOR UPDATE`，再锁 MainConversation `FOR UPDATE`，然后在同一事务内进行幂等检查、分配 sequence、插入 user Message 和 queued Execution。该路径的 aggregate write order 是 GoalChat → MainConversation → Message/Execution。
+
+`execution::try_claim_one` 以 GoalChat `FOR UPDATE` 为首锁，再锁 Execution `FOR UPDATE SKIP LOCKED` 并更新 queued/running 状态。`finalize_completed` 同样先锁 GoalChat，再锁 Execution，随后写 Conversation/Output/Subject digest/Message 并完成 Execution。
+
+`create_goal_chat` 则通过 INSERT 新建 GoalChat 根行及其 MainConversation/Subject，没有可先锁定的既有 GoalChat 行；因此仅锁住当前已存在的 GoalChat 行不能阻止并发创建新聚合。
+
+### 26.2 Blocking finding — G-1 quiescence check is before aggregate locks
+
+**Finding G0-TOCTOU-02 — BLOCKER / quiescence is checked before the migration's serialization point.**
+
+0085 S0 当前顺序是先用普通 EXISTS 查询检查 queued/running Execution、cognition_refresh、pending/running MemberAssignment，再逐个锁定含 inactive Subject 的 GoalChat 行，最后锁 inactive Subject 行。G-1 的状态检查发生在获取 GoalChat 行锁之前，而且锁后没有重新执行 quiescence 检查。
+
+可构造的静态交错：
+- S0 G-1 查询到当前没有 queued/running Execution。
+- 在 S0 锁定目标 GoalChat 之前，用户请求进入 `append_user_message` 并先取得 GoalChat 行锁，插入 Message + queued Execution 后提交；或者 Worker 领取 queued Execution 并提交 running 状态。
+- 迁移随后取得 GoalChat 行锁，但不重新检查 Execution 状态，继续 S1–S12。于是迁移可能在有 queued/running Execution 时继续。
+
+反向交错也需要覆盖：若迁移先锁住现有 GoalChat，既有消息追加/Worker claim 会等待；但新建 GoalChat 不受这些既有行锁保护。还需考虑 cognition_refresh、MemberAssignment 和其他写入口是否通过同一 GoalChat 首锁或独立锁进入。
+
+**Required disposition before implementation:**
+- 将 G-1 静止性检查移到确定的全局写入静止点之后；锁定/排除所有相关 writer 后再检查，并在迁移提交前保持该排除机制有效。
+- 仅把 `SELECT ... FOR UPDATE` 用于现存 GoalChat 行不足以阻止新 GoalChat INSERT。需要数据库级维护 gate / 全局 advisory lock / 表级锁等明确机制，并证明所有会创建/改变相关 GoalChat、Execution、cognition_refresh、MemberAssignment、Message、Output、Discussion/Triage 数据的应用入口都参与同一 gate 或被数据库锁覆盖。
+- 重新核验 G-1 所有检查项与其 writer 的入口锁序，尤其 Worker claim/finalize、用户消息提交、refresh claim/finalize、成员 Assignment 更新、GoalChat 创建和 triage governance 写入。
+- 在独立 PostgreSQL sessions 中测试 writer-first / migration-first 两种交错；断言迁移只能在全部 writer 完成且重新确认 quiescent 后继续，或在 writer 存在时 fail-closed。不能仅靠迁移开始前一次快照证明静止。
+
+本 finding 与 G0-TOCTOU-01 相互独立：前者是 Owner authorization/batch governance event 的串行化；本 finding 是运行时业务 writer 与迁移 G-1 quiescence 的串行化。一个全局数据库级 maintenance gate 可以成为两者的共同机制，但必须覆盖不同角色和写入口，且明确其获取顺序。
+
+### 26.3 Gate 0 disposition
+
+当前 0085 G-1/G-2 不能证明 migration transaction 在其整个执行期间保持 runtime quiescent，也不能证明授权在整个执行期间保持有效。两个 TOCTOU 均为 implementation blockers。不要修改 SQL 来做局部补丁；先设计统一、数据库强制的 migration maintenance gate，并完成 writer inventory / lock-order proof / PostgreSQL two-session tests。
+
+**Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No candidate SQL, ai-pm source, PR #89 or database was modified. No migration/test was executed.
