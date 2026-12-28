@@ -57,3 +57,11 @@ The Backend portion of DEV-TASK-174 is now the accepted implementation baseline.
 - **Reason:** `Idevance/ai-pm/master@586e039db2fed653898d7d491255f636a40ec1d2` already contains DEV-TASK-181 migrations `0084_project_cognition_role.sql` and `0085_cognition_cut.sql`. These files are unrelated and must remain untouched.
 - **Scope:** numbering and corresponding migration identifiers/references only. Domain semantics, physical schema design, data retention/mapping, authorization, migration transaction behavior and acceptance conditions are unchanged.
 - **Implementation boundary:** this authorization permits updating the DEV-TASK-174 candidate artifacts and DEV-TASK-176 planning references, and preparing the corresponding 0086/0087 implementation. It does not authorize running migrations against Alpha/production, deploying, merging PR #89, or starting DEV-TASK-177.
+
+
+## Owner authorization — DEV-TASK-176 migration collision resolution (2026-12-29)
+
+- **Decision:** APPROVED. Superseding the 2026-12-28 numbering allocation, DEV-TASK-176 now uses **0087** for inactive Subject triage preparation and **0088** for the formal HCI-01 V0.4 migration.
+- **Reason:** `Idevance/ai-pm/master` contains DEV-TASK-181 migration `0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Migration 0086 must remain untouched.
+- **Scope:** numbering and corresponding candidate identifiers/references only. The approved domain semantics, physical schema design, data-retention/mapping decisions, authorization rules and migration behavior are unchanged.
+- **Implementation boundary:** update DEV-TASK-174 candidate artifacts and DEV-TASK-176 planning references for 0087/0088. This does not authorize production/Alpha migration, deployment, merge, or DEV-TASK-177.
