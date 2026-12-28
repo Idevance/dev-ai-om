@@ -12,7 +12,7 @@
 
 ## 1. Goal
 
-Implement the HCI-01 V0.4 Goal-chat Backend in `Idevance/ai-pm` against the exact accepted DEV-TASK-174 Backend physical model, migration strategy, provider-owned HTTP API contract and OQ/I/AC traceability. Deliver executable migrations, secure trusted triage, unified Discussion timeline, application/API/worker integration, and real PostgreSQL evidence.
+Implement the HCI-01 V0.4 Goal-chat Backend in `Idevance/ai-pm` against the exact accepted DEV-TASK-174 Backend physical model, migration strategy, provider-owned HTTP API contract and OQ/I/AC traceability. Deliver one greenfield V0.4 migration, unified Discussion timeline, application/API/worker integration, and real PostgreSQL evidence.
 
 ## 2. Authority and accepted inputs
 
@@ -149,3 +149,10 @@ Consequences:
 - Build and test from an empty database. Inspect existing references before replacing structures; do not preserve never-released behavior merely for compatibility.
 
 No database has been accessed or migrated. No production/Alpha operation, deployment, merge or release is authorized by this correction.
+
+
+## 11. Execution correction — active implementation branch (2026-12-29)
+
+- Active implementation branch: `feat/dev-task-176-v04-greenfield-20261229`, created from verified `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
+- The first scope correction removed the two-stage migration, historical triage and migration-wide lock requirements from this Task. The formal V0.4 schema is a single migration 0087; 0086 remains untouched.
+- The task is not implementation-complete. No migration or application code has yet been committed on the new branch; no database has been accessed. Work continues with target schema construction and code-path replacement.
