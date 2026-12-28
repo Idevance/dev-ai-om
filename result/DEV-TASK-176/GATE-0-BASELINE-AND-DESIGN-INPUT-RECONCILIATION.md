@@ -294,3 +294,15 @@ Existing DEV-TASK-168 four member-team routes are present and must be preserved;
 - [ ] Confirm runtime/migration-role deployment wiring plan and safe isolated fixture before implementing T-B0/T-B1.
 
 **Gate 0 decision remains PARTIAL.** Branch drift is resolved, and the main object/route delta is now explicit. However, the remaining query-level, role-wiring and acceptance-artifact reconciliation work is material to the safety of 0084/0085. Do not author or execute those migrations yet.
+
+### 12.1 Exact-HEAD CI triggered after synchronization
+
+GitHub Actions automatically triggered Tiered CI Run `52247176011` for synchronized PR HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9` (event: `pull_request`; workflow `CI Tiered`). At the latest observation:
+- Change impact triage: SUCCESS.
+- Tier 2 jobs: Linux test archive, public registry build/Clippy, Windows mirror-lock and Linux doctests were IN_PROGRESS.
+- Three Tier 1 affected-closure jobs: SKIPPED by selector; not PASS.
+- No final run conclusion was available yet.
+
+Run URL: https://github.com/Idevance/ai-pm/actions/runs/52247176011
+
+This run is correctly bound to the synchronized exact HEAD. Until completion, no new-head CI PASS is claimed.
