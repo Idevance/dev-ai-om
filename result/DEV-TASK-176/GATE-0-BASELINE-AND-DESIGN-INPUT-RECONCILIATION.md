@@ -306,3 +306,14 @@ GitHub Actions automatically triggered Tiered CI Run `52247176011` for synchroni
 Run URL: https://github.com/Idevance/ai-pm/actions/runs/52247176011
 
 This run is correctly bound to the synchronized exact HEAD. Until completion, no new-head CI PASS is claimed.
+
+### 12.2 Exact source-blob identity after synchronization
+
+The two files changed by PR #89 relative to current master were fetched at both former reviewed HEAD `1388778ae50e1bfb07814a708e17380c863cf15a` and synchronized HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`. Their Git blob SHAs are identical:
+
+| File | Blob SHA at former HEAD | Blob SHA at synchronized HEAD |
+|---|---|---|
+| `crates/pm-application/src/goal_chat/activation.rs` | `700f0ca4759f9c2333909efac7038e7cd4500c5c` | same |
+| `crates/pm-application/tests/goal_chat_domain_context.rs` | `70e8c8b72d39bea22c38aca54b34375745ac5022` | same |
+
+GitHub compare `master...feat/dev-task-176-hci01-v04-backend` reports exactly these two files as the branch delta; the three master-side DEV-TASK-179 changes are now in the common base. This establishes source-blob identity for the previously reviewed activation/test patch, but it is **not** a new independent review of the merge commit and does not replace exact-HEAD CI. Run `52247176011` remains in progress.
