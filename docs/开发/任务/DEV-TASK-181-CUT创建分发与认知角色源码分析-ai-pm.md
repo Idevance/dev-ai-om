@@ -112,13 +112,14 @@
 |---|---|---|---|
 | 2026-12-27 | 控制会话 | 任务立项登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
 | 2026-12-28 | 控制会话 | Owner「授权」→ 激活并进入 WP-A 设计前置（In Progress）；Governance Issue 建单 | Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)；激活登记提交 |
-| 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 创建/分发与认知角色源码分析设计候选 V0.1（含 AMP-1 payload 内容模型候选文本）；设计索引登记 | `docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.1.md`；`docs/设计/README.md`；提交见 dev-ai-om main |
+| 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 创建/分发与认知角色源码分析设计候选 V0.1（含 AMP-1 payload 内容模型候选文本）；设计索引登记 | `docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.1.md`；`docs/设计/README.md`；提交 `bb1c4b88` |
+| 2026-12-28 | 控制会话（WP-A 自检修订 + 评审请求） | 自检修订：ai-pm 基线刷新为 `origin/master@a47db0d5`（PR #88 已合入；迁移 `0082`/`0083` 进主线，`role_key` 无枚举 CHECK / `category` 8 枚举 CHECK，种子仍 5 个）；`cut_dispatch` 状态表述改「基线 §7 五态 + 本地前置态」；角色目录证据改为完整文件名与行号；登记独立评审请求 `DEV-REVIEW-149`（目标 blob `af04a5d4` @ `aabfffa6`）并建结果归档索引 | 提交 `aabfffa6`；`docs/开发/评审/DEV-REVIEW-149-CUT-SDK与KB-CUT及ai-pm-CUT设计候选-独立评审-请求-2026-12-28.md`；`result/DEV-TASK-181/README.md`；待独立评审方执行 |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/WP-C）未授权。Actor：控制会话 / Owner。
-- 2026-12-28: WP-A 设计候选已产出，待**独立评审**；评审后按结论修订并报 Owner 批准。Actor：控制会话。
+- 2026-12-28: WP-A 设计候选已产出，完成作者自检修订并登记**独立评审请求 DEV-REVIEW-149**（目标 blob `af04a5d4`，`aabfffa6`）；待独立评审报告 → 按结论修订 → 报 Owner 批准。Actor：控制会话。
 
 ## 12. Completion / closure
 
