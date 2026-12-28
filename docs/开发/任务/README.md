@@ -332,7 +332,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW | **In Review · Authorized（design only）** — 设计候选 V0.1（修订轮 2，blob `4956e640`）已交付；独立评审 NEEDS REVISION（0/4/6/7）→ 修订轮 1（blob `496994c3`）→ 定向复核（无 BLOCKER/未关闭 MAJOR）→ 修订轮 2；两份评审报告 + 三份取证包归档 [result/DEV-TASK-168](../../../result/DEV-TASK-168/README.md)；AC-168-01…09 全勾 | **实现已授权（[DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)）**——设计验收通过 + OD 按推荐；**T0+T1 已实现推分支** `feat/dev-task-168-t0-t1`（`26878dbc`+`f4b990cc`，基线 `a226774d`；glm-5.3-flash 会话直执，Owner 改派）；自测 37/37 绿；T0+T1 独立评审 **PASS**（0/0/0/5 NOTE，[报告](../../result/DEV-TASK-168/DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md)）；T2 应用层续做中（同分支）；仅后台，不合并/不部署 |
+| [DEV-TASK-168 — Goal-chat 多 LLM 成员协作架构与交互设计](DEV-TASK-168-Goal-chat-多LLM成员协作架构与交互设计.md) | SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW + IMPLEMENTATION (backend T0–T4+T6) | **Completed（后台范围）· Owner 实现验收 + PR #87 合并（2026-12-27，ai-pm `master@05cbe10f`）** — 设计验收 DEV-决策-030；T2–T4 全链评审闭环 PASS；T4-b 残差与合并后静态核实 G-01…G-11 转入 [DEV-TASK-179](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md)；未部署、未启用 worker | 残余收口与启用见 DEV-TASK-179（Proposed）；部署/真实 provider E2E 另需 Owner 授权 |
 
 
 ## HCI-01 Goal-chat Product authorization consistency — 2026-12-23

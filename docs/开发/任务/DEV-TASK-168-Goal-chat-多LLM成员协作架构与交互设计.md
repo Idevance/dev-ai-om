@@ -3,16 +3,17 @@
 - Task ID: `DEV-TASK-168`
 - Goal: `DEV-GOAL-001`
 - Type: **SOURCE AUDIT + ANALYSIS + ARCHITECTURE DESIGN + INTERACTION DESIGN + DOCUMENTATION + INDEPENDENT REVIEW**
-- Status: **实现已授权（T0+T1 已派发提示词交 Owner，低价模型执行）—— 设计候选 V0.1（修订轮 3）Owner 验收通过（DEV-决策-030）；实现分支待实现会话交回，独立验证后逐包推进**
-- Authorization: **Authorized — Owner 2026-12-26 立项（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；设计验收 + OD-1…OD-6 按推荐 + 后台实现派发授权见 [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)**。范围：仅后台 `Idevance/ai-pm`（T0–T4+T6）；不触碰任何前端仓库；不合并、不部署。
-- Last Updated: `2026-12-26`
+- Status: **Completed — 后台 T0–T4+T6 已合并（ai-pm PR #87 → master `05cbe10f`，2026-12-27）+ Owner 实现验收（Issue #57）；T4-b 等实现残差转入 [DEV-TASK-179](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md)（设计候选 V0.1 修订轮 3 Owner 验收通过 DEV-决策-030；未部署、未启用 worker）**
+- Authorization: **Authorized — Owner 2026-12-26 立项（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；设计验收 + OD-1…OD-6 按推荐 + 后台实现派发授权见 [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)**。范围：仅后台 `Idevance/ai-pm`（T0–T4+T6）；不触碰任何前端仓库。**实现验收 + 合并授权**：Owner 于 Issue #57 验收实现交付并单独授权合并，PR #87 于 2026-12-27 合并入 `master`；不部署、不启用 provider/worker。
+- Last Updated: `2026-12-28`
 - Owner: Product Owner；执行：本会话（设计 LLM）；Owner 2026-12-26 指示：**实现阶段将由更低价模型执行**——本设计必须做到「实现者零设计决策」：DDL、DTO、状态迁移表、错误码、提示词、测试矩阵全部写死，实现者照规格落地。
-- Execution Links: [Issue #57（任务契约）](https://github.com/Idevance/dev-ai-om/issues/57)；[Issue #53（DEV-TASK-164 现状审计）](https://github.com/Idevance/dev-ai-om/issues/53)；[Result archive](../../../result/DEV-TASK-168/README.md)
+- Execution Links: [Issue #57（任务契约）](https://github.com/Idevance/dev-ai-om/issues/57)；[PR #87（实现合并，master `05cbe10f`）](https://github.com/Idevance/ai-pm/pull/87)；[Issue #53（DEV-TASK-164 现状审计）](https://github.com/Idevance/dev-ai-om/issues/53)；[Result archive](../../../result/DEV-TASK-168/README.md)
 - Result Directory: `result/DEV-TASK-168/`
 - Related: HCI-01 Goal-chat 1.0 Alpha（DEV-TASK-093/111/114/115/116/119-DC/119-Output）；DEV-TASK-164 审计；DEV-决策-019 D19-2（Execution 读端点）；IV-ACCESS-001；DEV-TASK-165/166/167（React 前端线）；HCI-D24、CM-09/CM-10（决策登记册 V0.3）
 - Source baseline:
   - `Idevance/dev-ai-om/main@eeaa45a0437136f9780fbbae22205421732ccf36`（2026-12-26；设计基线引用 blob SHA 见证据包 C）
   - `Idevance/ai-pm/master@a226774d64a5c0af5de09beeec98c89343aa85c7`（2026-12-26；DEV-TASK-164 审计基线 `0c4157df` 之后仅 DEV-TASK-163 两个提交，Goal-chat 相关路径零变更——证据包 A/B 逐文件核验）
+  - `Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`（2026-12-27；**PR #87 合并节点**，parents = `a226774d` + `7f55136f`；168 后台实现 T0–T4+T6 的最终合并事实）
   - `Idevance/ai-pm-frontend/main@0d314bfbf97491f30b6f740fa915785c638d4109`（2026-12-26）
   - `Idevance/frontend/main@1943af3de255cc8d052484d6cfa2ec4a38880a7e`（README-only；React 线在 DEV-TASK-167 Draft PR #7，不在本任务范围）
   - 共享能力目录 `pc-platform` main@`5c62337`（TB-016 检查已做，见 §4.6）
@@ -144,6 +145,8 @@
 | 2026-12-26 | 设计会话 | 修订轮 1（R-01…R-10 修复 + R-11…R-17 处置 + §7.4 时序图 + §19 修订记录；修订版 blob `496994c3`） | 提交 `07baeb59` 链 |
 | 2026-12-26 | 原独立评审子代理 | 定向复核 = 无 BLOCKER / 无未关闭 MAJOR（4 MAJOR 全 CLOSED）；新发现 R2-01/R2-02 MINOR + R2-03/R2-04 NOTE（文本级处方） | result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md |
 | 2026-12-26 | 设计会话 | 修订轮 2（R2-01…R2-04 按处方文本级修正；修订版 blob `4956e6404fa989d4e5662f9f4a4ff290a202ecd8`）+ 任务收尾登记同步（本提交） | 提交 `7fcc5875` + 本提交；**无未解决 BLOCKER/MAJOR，满足 AC-168-08；待 Owner 验收** |
+| 2026-12-27 | 实现会话 / Owner | **T2–T4 修复轮 3 复核 PASS + Owner 实现验收**（Issue #57）；[PR #87](https://github.com/Idevance/ai-pm/pull/87) 合并入 ai-pm `master`：`05cbe10f7d5f5ba563361345653bb682d8cdc5db`（parents `a226774d` + `7f55136f`，17 文件 +4437/−81，11 commits）；T4-b 残差显式延期不阻塞验收 | PR #87；合并提交 `05cbe10f`；[残余收口设计 V0.1](../../设计/HCI-01-Goal-chat-多LLM成员协作-实现现状与残余收口设计-V0.1.md) |
+| 2026-12-28 | 收尾回写（Owner「按推荐」OD-5 代写） | 任务头 / 任务登记册 / 状态看板 / 设计索引与设计文档头 / 协议 §8 分支态→合并事实 / result README 状态同步；实现残余（G-01…G-11）登记于 [DEV-TASK-179](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | 本次收尾提交 |
 
 ## 11. Status log
 
@@ -162,7 +165,11 @@
 - 2026-12-26: **Owner 回复「派发」**（对本任务会话验收触发语的直接回应）→ [DEV-决策-030](../决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)：设计验收通过（修订轮 3 blob `b85067b4`）、OD-1…OD-6 全部按推荐采纳、后台包实现派发授权（低价模型执行；不合并/不部署）。**首批 T0+T1 派发提示词已产出**（[result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md](../../../result/DEV-TASK-168/DISPATCH-T0-T1-PROMPT.md)，基线 ai-pm master `a226774d`）并交 Owner 执行；T2/T3/T4/T6 提示词待首批独立验证后续发。
 - 2026-12-26: **Owner 改派**：「就用 glm-5.3-flash 执行开发」→ 本会话（glm-5.3-flash）直接按零决策规格实现。**T0+T1 已完成并推分支**：`feat/dev-task-168-t0-t1`（基线 `a226774d`，T0 = `26878dbc`，T1 = `f4b990cc`）；worktree `D:/projects/ai-pm-168`（共享 master 检出未动）。自测 **37/37 全绿**（goal_chat_execution 11 + team_llm_role_keys_t1 3 + pm-api 四套件 23），触碰文件 rustfmt 干净。实现发现并精化 P0-2 规格（原「两种模式统一生效」会破坏 REST 游标分页→resolver `latest_window` 参数分流；设计 §2.3/T0 行与派发提示词已同步留痕）。**独立评审已另派**（全新子代理：diff 范围纪律/五项规格逐条/DDL 对照/亲跑测试/对抗探查），报告将归档 result/DEV-TASK-168/。不合并/不部署（待 Owner + 评审）。
 - 2026-12-26: **T0+T1 独立评审 = PASS（0 BLOCKER / 0 MAJOR / 0 MINOR / 5 NOTE）**（全新评审子代理：diff 恰为 7 许可文件、五项规格逐条相符、0083 与设计 §8 逐字一致、亲跑 37/37 绿、fmt 干净）。报告归档 [DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md](../../../result/DEV-TASK-168/DEV-REVIEW-168-T0T1-独立评审-2026-12-26.md)。R-01 NOTE（worker 排队期 claim>permit 租约空窗）带入 T2 评估。按 D30 授权与 Owner 直执指示，**续做 T2（应用层）**于同一分支。
+- 2026-12-27: **Owner 实现验收通过（Issue #57）+ PR #87 合并入 ai-pm master `05cbe10f`**（parents `a226774d` + `7f55136f`；17 文件 +4437/−81；11 commits）。T4-b 残差（HTTP 层四路由契约测试、Product-scope 审计断言、R-07/R-08/R-09、N-05 断言批）显式延期，不阻塞验收、如实转入 [DEV-TASK-179](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md)。不部署/不启用。
+- 2026-12-28: Status → **Completed（后台 T0–T4+T6 范围）**。收尾回写：设计文档头与设计索引、任务登记册、状态看板、协议 §8 由分支态改为合并事实，result README 状态同步；合并后静态核实发现的残余（G-01 成员 `role_key` 未进 Rust `ROLE_KEYS` 等）登记于 [残余收口设计 V0.1](../../设计/HCI-01-Goal-chat-多LLM成员协作-实现现状与残余收口设计-V0.1.md) 与 [DEV-TASK-179](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md)。部署、worker 启用、真实 provider E2E 不在本次验收范围。
 
 ## 12. Completion / closure
 
 完成 §7 全部验收标准、独立评审无未解决 BLOCKER/MAJOR、并经 Owner 对设计方案明确验收后，方可标记 Completed。设计验收不构成任何实现授权；每个实现包须 Owner 单独授权后派发。
+
+**闭环记录（2026-12-27/28）**：设计验收见 DEV-决策-030；后台实现 T0–T4+T6 经 Owner 实现验收（Issue #57）并由 Owner 单独授权合并 PR #87（`master@05cbe10f`）；T4-b 残差与合并后静态核实的 G-01…G-11 转入 DEV-TASK-179（Proposed），不视为已完成。**Completed 仅覆盖 168 后台实现范围；不包含部署、启用或真实 provider E2E。**

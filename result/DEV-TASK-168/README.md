@@ -1,6 +1,6 @@
 # DEV-TASK-168 — Result Archive（Goal-chat 多 LLM 成员协作架构与交互设计）
 
-- Status: **In Progress — 实现阶段（D30 授权，分支态）**（[Issue #57](https://github.com/Idevance/dev-ai-om/issues/57)）；设计已 Owner 验收（DEV-决策-030），实现分支 `Idevance/ai-pm@feat/dev-task-168-t0-t1`（HEAD `7f55136f`，未合并 master、未部署）；评审链 T0T1/T2/T3T4 见 §3b
+- Status: **Completed（后台 T0–T4+T6）— Owner 实现验收（Issue #57）+ PR #87 合并（Idevance/ai-pm `master@05cbe10f`，2026-12-27）**；设计已 Owner 验收（DEV-决策-030）；实现残余（T4-b + G-01…G-11）转入 DEV-TASK-179；未部署、未启用 worker
 - Owner: Product Owner；执行：设计会话（2026-12-26，glm-5.3-flash 直执开发）
 - Created: 2026-12-26
 
@@ -26,7 +26,7 @@
 | [EVIDENCE-B-ADJACENT-DOMAINS.md](EVIDENCE-B-ADJACENT-DOMAINS.md) | 邻接域证据（1039 行）：Team LLM Catalog 全表+解析链、Role 版本内容、Agent Registry 四层、Task Run fencing 对照（10 机制）、IV-ACCESS-001 谓词、CUT 不存在、记账/无配额 | 2026-12-26 | 同上 |
 | [EVIDENCE-C-GOVERNANCE-DIGEST.md](EVIDENCE-C-GOVERNANCE-DIGEST.md) | 治理与设计摘要（981 行）：HCI-01 设计族 39 份状态、决策登记册 V0.3 全量、Owner 决定 B1…B8、协议缺口、TB 适用性、任务编号陷阱、Z1…Z7 冲突清单 | 2026-12-26 | 文档实读 + blob SHA |
 
-## 3b. Implementation-phase artifacts（D30 授权后，分支态 `feat/dev-task-168-t0-t1`）
+## 3b. Implementation-phase artifacts（D30 授权后；已合并 ai-pm `master@05cbe10f`）
 
 | Artifact | 用途 | 创建日期 | 来源 / 验证状态 |
 |---|---|---|---|
@@ -53,11 +53,12 @@
 
 ## 5. Review and acceptance state
 
-- [ ] 设计候选 V0.1（docs/设计/）撰写
-- [ ] 独立评审（评审简报 + 评审报告，BLOCKER/MAJOR 闭环）
-- [ ] Owner 设计验收（未获得；验收≠实现授权）
-- [ ] 实现任务派发（须 Owner 逐包授权；执行方 = Owner 指定的低价模型）
+- [x] 设计候选 V0.1（docs/设计/）撰写
+- [x] 独立评审（评审简报 + 评审报告，BLOCKER/MAJOR 闭环）
+- [x] Owner 设计验收（DEV-决策-030，2026-12-26；验收≠实现授权）
+- [x] 实现任务派发（Owner 逐包授权；T0–T4+T6 后台范围；T5 前端包撤销）
+- [x] Owner 实现验收 + [PR #87](https://github.com/Idevance/ai-pm/pull/87) 合并（2026-12-27；ai-pm `master@05cbe10f`；T4-b 残差与实现残余转入 DEV-TASK-179）
 
 ## 6. Next step
 
-设计候选 V0.1 → 独立评审 → Owner 验收 →（另行授权后）实现任务 T0–T6 逐包派发。
+后台实现 T0–T4+T6 已验收合并；残余收口与启用见 DEV-TASK-179（Proposed：G-01 成员 role_key 进 Rust `ROLE_KEYS`、真实 provider 最小 E2E、T4-b 契约测试、前端参与视图与角色词表、目录驱动 plan 提示词等）。部署、worker 启用（`AI_PM_GOAL_CHAT_EXECUTION`）与真实 provider 调用另需 Owner 授权。

@@ -1,6 +1,6 @@
 # HCI-01 — Goal-chat 多 LLM 成员协作架构与交互设计 V0.1
 
-- 状态：**DESIGN CANDIDATE — 待独立评审与 Owner 验收；不构成任何实现授权**
+- 状态：**ACCEPTED — Owner 验收通过（[DEV-决策-030](../开发/决策/DEV-决策-030-DEV-TASK-168设计验收OD裁决与后台实现派发-2026-12-26.md)，修订轮 3 blob `b85067b4`）；后台实现 T0–T4+T6 已合并 ai-pm `master@05cbe10f`（PR #87，2026-12-27）；实现残余见 [DEV-TASK-179](../开发/任务/DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md)；部署/启用未授权**
 - 修订：**修订轮 1（2026-12-26）**——独立评审 DEV-REVIEW-168 结论 NEEDS REVISION（0 BLOCKER / 4 MAJOR / 6 MINOR / 7 NOTE）；R-01…R-10 全部修复、R-11…R-17 NOTE 全部处置（见文末 §19 修订记录）。初版候选 blob `6b48fe2c1f12caa8df632a9dd2a1e51d37de55a0`。
 - 修订：**修订轮 2（2026-12-26）**——定向复核（[DEV-REVIEW-168-定向复核](../../result/DEV-TASK-168/DEV-REVIEW-168-定向复核-2026-12-26.md)）判定「仍需修订（限轻微）」：4 项 MAJOR 全部 CLOSED；R2-01/R2-02（MINOR）与 R2-03/R2-04（NOTE）按复核处方文本级修正（§7.2 算术句与测试描述、§10.1 复验 1 扩 queued、§13.2/§7.2 措辞）；R-17 后半（导航行）随任务收尾提交同步。**无未解决 BLOCKER/MAJOR，可提交 Owner 验收。**
 - 修订：**修订轮 3（2026-12-26，Owner 范围裁定）**——Owner 指示「暂时只改后台；前端正在迁移到 React（DEV-TASK-169）」：**168 实现范围 = 仅后台（ai-pm，T0–T4 + T6）；T5 前端包撤销**，前端消费由 DEV-TASK-169 React 迁移线按 §11 契约 + §12.4 承接规格实现；§1/§12/§13.1/§14 已同步。

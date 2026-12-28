@@ -104,7 +104,7 @@ DEV-TASK-140 Alpha（Product-owned WorkPackage，V0.15 blob `d4489ad0…` Owner 
 
 消费方行动：ai-pm-frontend 需迁移 WP 创建入口与 product tasks 读取；本节为 Existing-implementation inventory 增量，仍受 §5 路由级提取待办约束。
 
-## 8. DEV-TASK-168 Goal-chat 成员协作 delta（2026-12-26，分支 feat/dev-task-168-t0-t1 @ d94c356b，base master @ a226774d）
+## 8. DEV-TASK-168 Goal-chat 成员协作 delta（2026-12-26；已合并 master `05cbe10f`（PR #87，2026-12-27），原分支 feat/dev-task-168-t0-t1 @ 7f55136f，base master @ a226774d）
 
 Goal-chat 多 LLM 成员协作（设计 V0.1 修订轮 3 blob `b85067b4…`，DEV-决策-030 OD-1…6）对外可观察 REST 增量：
 
@@ -123,4 +123,4 @@ Goal-chat 多 LLM 成员协作（设计 V0.1 修订轮 3 blob `b85067b4…`，DE
 - member_team 模式（Goal-chat 内部编排：plan→members→synthesis 三段）对 REST 契约的唯一可观察变化 = 上述读/取消/切换端点 + append 响应不变（ExecutionView 5 字段维持现状；详情走 GET 端点——实现精化偏差已登记）。
 - member_team 全程零 `goal_chat` schema 外写；成员结果为非权威中间产物；单条 team_reply 不变式保留。
 
-**不变式（消费方不得绕过）**：成员输出永不进 MainConversation（除 synthesis 的 participation 元数据注入，服务端计算）；execution 读取/取消授权与既有 Goal-chat OwnerScope 谓词完全一致（IV-ACCESS-001）；取消不等于 Goal-chat 生命周期取消。本节为 Existing-implementation inventory 增量（分支未合并前为分支态登记），仍受 §5 路由级提取待办约束。
+**不变式（消费方不得绕过）**：成员输出永不进 MainConversation（除 synthesis 的 participation 元数据注入，服务端计算）；execution 读取/取消授权与既有 Goal-chat OwnerScope 谓词完全一致（IV-ACCESS-001）；取消不等于 Goal-chat 生命周期取消。本节为 Existing-implementation inventory 增量（PR #87 已合并入 master `05cbe10f`，2026-12-27；分支态登记转为合并事实），仍受 §5 路由级提取待办约束。
