@@ -550,3 +550,51 @@ Before 0084/0085 authoring, continue with:
 4. Reconcile 0083 DEV-TASK-168 member-team semantics with V0.4 re-anchoring without weakening assignment, lease, role-key or execution invariants.
 
 This §16 is a first-pass semantic manifest. It does not close Gate 0 and does not authorize migration implementation.
+
+
+## 17. GoalChat SQL callsite and transaction-lock graph — first pass
+
+The 11 GoalChat application modules were re-fetched from `Idevance/ai-pm/master@601d820522e7efffe94eda345f06b07d75a44882`. Blob pins:
+
+| Module | Blob SHA | SQL / transaction callsite markers (lexical count) |
+|---|---|---:|
+| activation.rs | `c6991552fcc2a2890a05c74248412956849126de` | 2 |
+| domain_object.rs | `b1bc73c1235ad80c4f4d12ecb9690b0b7bfd9e3e` | 7 |
+| lifecycle.rs | `90e3b6941925f845929673e1e0f50f630d369e16` | 16 |
+| ops.rs | `fe40a540efca4544bab71e6df904c426122c5ac5` | 11 |
+| workspace.rs | `4074e95bd4992f1eedb49cf0c24c99db35031ce8` | 31 |
+| execution.rs | `cfcc105f7461bf75596c2ea35f977e5c4b6b8426` | 41 |
+| orchestration.rs | `b6b4a73d337c72e940ad9c20e28b00b602d8ad96` | 12 |
+| member.rs | `e02c2690509b8c64941d4cee45da8b8d8539db9c` | 26 |
+| refresh.rs | `f4dcc0792bb9ab28aa075f1977beaab25b05b230` | 22 |
+| cognition.rs | `d71601eacadafaaadad3de40b71776d00d258276` | 4 |
+| discovery.rs | `8b3b49ef10631af59d7cf1b157efb7dea147b108` | 1 |
+
+Counts are source markers, not counts of unique SQL statements or public transactions.
+
+### 17.1 Established lock sequences
+
+| Public/transaction path | Observed lock sequence | Implication |
+|---|---|---|
+| GoalChat complete/cancel lifecycle (`lifecycle.rs`) | GoalChat `FOR UPDATE` first; subsequent lifecycle/handoff reads and writes are in that transaction | GoalChat is the serialization root for terminalization |
+| Execution claim (`execution.rs::try_claim_one`) | GoalChat `FOR UPDATE` → Execution `FOR UPDATE SKIP LOCKED` → state/deadline revalidation → Execution update | Explicit GoalChat-first worker claim order |
+| Execution finalize (`execution.rs::finalize_completed`) | GoalChat `FOR UPDATE` → Execution `FOR UPDATE` with generation/token/lease fence → Conversation sequence update → Output create/retain → reply/finalization writes | Finalize is serialized against GoalChat terminalization and Execution claim |
+| Context manifest gated append (`execution.rs::append_context_manifest_gated`) | Execution `FOR UPDATE` with fencing → context_manifest insert | Execution is the serialization row for same-execution call_no allocation; no GoalChat lock in this path |
+| Cognition refresh claim (`refresh.rs::try_claim_refresh_one`) | GoalChat `FOR UPDATE` → cognition_refresh `FOR UPDATE SKIP LOCKED` → Subject digest version read → refresh update | GoalChat-first order aligns with Execution claim |
+| Workspace Subject/Goal mutations (`workspace.rs`) | Four observed transaction entry points lock GoalChat first; mutation follows | GoalChat-first is established for those four paths |
+| Execution cancellation (`ops.rs`) | GoalChat `FOR UPDATE` → Execution state mutation/cancellation effects | Aligns with lifecycle/worker lock root |
+| Member assignment fenced writes (`member.rs`) | Most operations are guarded by parent Execution fencing predicates; `resume_assignments_tx` explicitly updates Execution before assignment rows | Execution → assignment ordering is visible, but not all orchestration call chains have been enumerated |
+
+### 17.2 Important uncovered transaction shapes
+
+- `execution.rs` contains paths that lock Execution without first locking GoalChat (e.g. gated context-manifest append). These are not automatically unsafe, but they must be included in the global lock graph, especially where later code in the same transaction may touch GoalChat/Conversation/Subject.
+- `orchestration.rs` contains multiple transaction starts and calls into member assignment helpers. A transaction-start/SQL-marker scan is insufficient to prove which row is first locked. Each public orchestration path must be traced through helper calls and actual SQL lock behavior.
+- `member.rs` often relies on `EXISTS` fencing predicates against Execution rather than explicit `FOR UPDATE`; PostgreSQL UPDATE row-lock acquisition and concurrent parent-Execution updates still need to be considered. The helper-level SQL does not by itself prove a consistent order for every concurrent path.
+- `workspace.rs` has transaction helpers that accept an existing connection/transaction. The four GoalChat-first entry points do not prove every caller follows that order; all callers must be traced.
+- `domain_object.rs`, `activation.rs`, `cognition.rs` and `discovery.rs` include read/write callsites whose transaction boundaries and lock behavior require function-level expansion. In particular, the Phase 2U activation fix must be checked against the current synchronized PR tree, not assumed from master source alone.
+
+### 17.3 Gate 0 lock-graph closure criteria
+
+The global graph is not yet proven. Before 0084/0085 authoring, enumerate every public transaction entry point in the 11 modules and record (a) all explicit `FOR UPDATE/SHARE` locks, (b) row locks implicitly acquired by UPDATE/INSERT/FK checks, (c) lock order across GoalChat, Subject, Conversation, Message, Execution, cognition_refresh, activation, context_manifest, Output and member_assignment, (d) external/model calls inside versus outside transactions, (e) retry and error behavior, and (f) isolation assumptions. Then check for cycles and define the allowed order for new Discussion/Timeline/Subject rows.
+
+No deadlock-freedom claim is made by this first-pass map. Gate 0 remains PARTIAL; no 0084/0085 SQL was authored or executed.
