@@ -113,3 +113,19 @@ To avoid carrying unrelated branch history, the two-file patch was replayed onto
 - At the time of this update, PR #94 had no check runs yet. No test result is claimed for its exact HEAD.
 
 This refresh changes no migration, HTTP, frontend, RabbitMQ, production database, or deployment behavior. The next step is to wait for and inspect exact-HEAD CI for PR #94. T-B0/T-B1 coding has not started.
+
+
+## 10. Migration sequence collision recheck (2026-12-29)
+
+A fresh migration-directory inventory on `ai-pm` PR #94's exact base/head found that the previously Owner-authorized DEV-TASK-176 sequence `0086/0087` is no longer available:
+
+- DEV-TASK-181 PR #91 merged into master at `99134509afce69afc7e01bebadf0f25c8b4d8500`.
+- Its migration `migrations/0086_remove_legacy_llm_roles.sql` is present at blob `b869cde5bb622d3f51d743400f3870a02fd075aa`.
+- This is a real occupied migration version, not a branch-local artifact. It must remain untouched.
+- The current migration directory ends at 0086; 0087 and 0088 were not present in the checked master tree.
+
+**Required Owner confirmation:** the previously approved 0086/0087 sequence must not be silently reused or shifted. Proposed collision-free replacement is **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This is a numbering-only change, preserving the approved SQL/semantics, but requires Owner authorization before candidate files or migration code are renumbered.
+
+PR #94 itself is unaffected: exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` completed Tiered CI Run `52330776059` with overall success. Linux full-test shards 1–4, workspace doctests, public-registry build/Clippy/migration-version uniqueness/format checks, and Windows mirror-lock checks succeeded. Three affected-closure quick checks were skipped; they are not counted as passed. PR #94 remains OPEN / Draft / Unmerged.
+
+Until the numbering is confirmed, do not create DEV-TASK-176 migration files in `ai-pm/migrations`. No production/Alpha database operation, deployment, or merge was performed.
