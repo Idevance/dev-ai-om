@@ -5,7 +5,7 @@
 **Implementation PR:** [Idevance/ai-pm #89](https://github.com/Idevance/ai-pm/pull/89)  
 **Branch:** `feat/dev-task-176-hci01-v04-backend`  
 **Base before remediation:** `64c12bddd1ae406a72ead3274dae0ce43232939d`  
-**Current HEAD:** `9a0c9002fa0c0ea9a62634f238e0beec00a1681e`  
+**Current HEAD:** `83cf3c50a7d3d9fb39028e668dcd68757ca8c4b3`  
 **Base branch SHA:** `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`
 
 ## 1. Input and decision
@@ -53,16 +53,18 @@ Lifecycle and activation backend PIDs are separately identified from the specifi
 |---|---|
 | `fbaa3f63a1107e4ec4dc79ad02809a597458f56d` | Replace simulated SQL race with public lifecycle service interleaving for completed and cancelled |
 | `9a0c9002fa0c0ea9a62634f238e0beec00a1681e` | Add activation-first / lifecycle-waits reverse interleaving |
+| `83cf3c50a7d3d9fb39028e668dcd68757ca8c4b3` | Apply rustfmt correction identified by exact-HEAD Tier 2 CI |
 
 Only `crates/pm-application/tests/goal_chat_domain_context.rs` changed in this remediation. The production implementation in `activation.rs` was not modified.
 
 ## 4. CI status
 
-- Tier 2 run: [#52225655879](https://github.com/Idevance/ai-pm/actions/runs/52225655879)
-- Exact HEAD: `9a0c9002fa0c0ea9a62634f238e0beec00a1681e`
-- At report creation: Change impact triage = success; Tier 2 build/doctest/test-archive/Windows jobs were queued or running.
+- Initial Tier 2 run: [#52225655879](https://github.com/Idevance/ai-pm/actions/runs/52225655879), on `9a0c9002fa0c0ea9a62634f238e0beec00a1681e`.
+- Initial run found one rustfmt-only formatting difference in the newly added reverse-interleaving test; the Linux doctests, full test archive, and Windows mirror-lock jobs succeeded. The public-registry-build job failed only at the changed-file rustfmt check.
+- Corrected the formatting in commit `83cf3c50a7d3d9fb39028e668dcd68757ca8c4b3`; PR #89 now points to this exact HEAD.
+- A new CI run for `83cf3c50a7d3d9fb39028e668dcd68757ca8c4b3` has not yet appeared in the GitHub run listing at the time of this update.
 - Affected-closure Tier 1 jobs were skipped by the selector; skipped is not passed.
-- **No claim that the remediation tests passed is made until the exact-HEAD run completes successfully.**
+- **No claim that the remediation tests passed is made until the exact-current-HEAD run completes successfully.**
 
 ## 5. Scope and governance
 
