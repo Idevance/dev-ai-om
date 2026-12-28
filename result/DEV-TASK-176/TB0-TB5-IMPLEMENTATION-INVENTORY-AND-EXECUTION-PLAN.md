@@ -1,10 +1,10 @@
 # DEV-TASK-176 — T-B0…T-B5 Implementation Inventory and Execution Plan
 
-- **Date:** 2026-12-28 (GMT+8)
+- **Date:** 2026-12-29 (GMT+8; latest status addendum below)
 - **Repository:** `Idevance/ai-pm`
-- **Implementation branch:** `feat/dev-task-176-hci01-v04-backend`
-- **PR:** [#89](https://github.com/Idevance/ai-pm/pull/89)
-- **Exact PR HEAD inspected:** `1388778ae50e1bfb07814a708e17380c863cf15a`
+- **Implementation branch:** `feat/dev-task-176-hci01-v04-backend-sync-20261228`
+- **PR:** [#94](https://github.com/Idevance/ai-pm/pull/94) (replaces superseded PR #89)
+- **Exact PR HEAD inspected:** `07cfa5b244222bbc27ab29cd882e281bf7b847ef`
 - **Base:** `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`
 - **Assessment type:** source/PR inventory and sequencing plan; not an independent review, runtime test, or Owner Acceptance.
 
@@ -126,3 +126,13 @@ The next coding increment should be **T-B0/T-B1 design-to-executable migration f
 
 ---
 **Disposition:** `T-B0/T-B1 NOT STARTED; T-B2 NOT STARTED; T-B3 PARTIAL; T-B4 LEGACY ONLY; T-B5 PARTIAL`.
+
+
+## 7. Latest execution update (2026-12-29)
+
+- PR #94 is the active bounded activation candidate; PR #89 is closed as superseded.
+- PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Run `52330776059`. Four Linux full-test shards, doctests, public-registry build/Clippy/migration uniqueness/formatting and Windows mirror-lock checks succeeded. Three affected-closure checks were skipped, not passed.
+- PR #94 remains OPEN / Draft / Unmerged. The code change remains limited to activation guard + PostgreSQL interleaving tests.
+- New master inventory shows DEV-TASK-181 PR #91 occupies migration 0086. The former DEV-TASK-176 0086/0087 allocation is blocked. Proposed 0087/0088 needs Owner confirmation before any renumbering or SQL file creation.
+- T-B0/T-B1 remain NOT STARTED. The known 0085 governance-revocation and runtime-writer quiescence TOCTOU findings remain unresolved in the migration candidate; the bounded maintenance-window idea alone is not treated as a proven fix. Do not start migration implementation until a minimal database-enforced serialization boundary and focused PostgreSQL proof are agreed.
+- No migration, production/Alpha DB, deployment, merge, or RabbitMQ change was made.
