@@ -1,6 +1,6 @@
 # IVP-AI-PM-KB-CUT-001 — AI-PM ↔ KB 服务 CUT 线路集成契约（KB 边界传输绑定）
 
-- 状态：**草稿（Draft）**——未经 Owner 批准，不构成实现授权；不得据本记录的 TBD 或示例臆造未定义的线路行为；已按独立评审 DEV-REVIEW-149（2026-12-28，裁决 APPROVE WITH CHANGES）完成修订轮 1（0.1.1），待定向复核与 Owner 批准
+- 状态：**已批准（Approved，2026-12-28 Owner 批准；[DEV-决策-033](../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-1）**——经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES）+ 修订轮 1（0.1.1）+ DEV-REVIEW-150 定向复核（APPROVE，首轮发现全部 CLOSED）后升入本状态；**Active 仍待 §13 ②–④**（KB 服务实现、双边符合性验证、Owner 验收）；**不构成实现授权**（实现须另授权任务）；不得据本记录的 TBD 或示例臆造未定义的线路行为
 - 版本：`0.1.1`
 - 创建/更新日期：`2026-12-28`
 - 提供方负责人：KB 服务 = `Idevance/congition`（`kb-service` 尚未建立；预留/提交两侧）; AI-PM = `Idevance/ai-pm`（回调接收/Task 请求接收两侧）；具体责任人 TBD
@@ -9,7 +9,7 @@
 - 传输方式/绑定：HTTP/1.1（及以上），JSON（UTF-8）；无消息总线、无流式通道
 - 参与程序：`Idevance/congition` 中的 KB 服务（未来，`kb-service` 不存在）；`Idevance/ai-pm`（CUT 分发与回调接收面）；二者部署边界分离
 - 规范机器可读模式：TBD（本版本只冻结行为与字段语义；JSON Schema 制品随实现任务建立）
-- 相关决策/需求/任务：[CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，行为父协议）；[IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1——**形状判例**，本记录复用其形状、不改其状态与内容）；[IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md)（Approved 0.1.0——同族形状判例）；[KB V1 服务设计基线](../docs/认知/KB-V1-设计-基线.md)（Owner 已确认设计方向；实现契约待确定）；[KB / PC / ProjC 独立重构架构基线 V1](../docs/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)；[DEV-TASK-180](../docs/开发/任务/DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）；[DEV-REVIEW-149 独立评审报告](../result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md)（本版修订依据）；TB-002（服务间认证）、TB-004（平台 Bootstrap）、[DEV-决策-015](../docs/开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-4 禁环境绝对 URL）
+- 相关决策/需求/任务：[CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，行为父协议）；[IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md)（Approved 0.1.1——**形状判例**，本记录复用其形状、不改其状态与内容）；[IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md)（Approved 0.1.0——同族形状判例）；[KB V1 服务设计基线](../docs/认知/KB-V1-设计-基线.md)（Owner 已确认设计方向；实现契约待确定）；[KB / PC / ProjC 独立重构架构基线 V1](../docs/认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md)；[DEV-TASK-180](../docs/开发/任务/DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）；[DEV-REVIEW-149 独立评审报告](../result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md)（修订轮 1 依据）；[DEV-REVIEW-150 独立评审复核报告](../result/DEV-TASK-180/DEV-REVIEW-150-独立评审复核报告-2026-12-28.md)（定向复核 APPROVE 依据）；[DEV-决策-033](../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md)（D33-1 Owner 批准）；TB-002（服务间认证）、TB-004（平台 Bootstrap）、[DEV-决策-015](../docs/开发/决策/DEV-决策-015-DomainObject-权威与-PC-ProjC-跨域引用裁决.md)（D15-4 禁环境绝对 URL）
 - 来源基线（起草时实读，`Idevance/dev-ai-om` main `e48f5358`）：CUT 基线 blob 实读于 `e48f5358`；PC CUT 0.1.1 与 ProjC CUT 0.1.0 实读于 `e48f5358`；`Idevance/congition/main@f8b748b2f7d07122db90796da9021b016a9e2cf8`（只读参照：4 crate，无 `kb-service`，无 CUT SDK）；`Idevance/ai-pm/master@a47db0d5`（只读参照：无 CUT 代码；与 `05cbe10f` 间仅 PR #88 的 `team_llm_catalog` 两个文件变化）
 - 起草者：DEV-TASK-180 WP-A 执行会话（设计候选稿）
 
@@ -422,7 +422,7 @@ Authorization: Bearer <KB_SERVICE_JWT>
 
 ## 12. 一致性与测试
 
-以下为**待执行的一致性验收清单**（本记录 Draft 状态不含任何已通过证据）；实现任务必须以其为验收基线建立提供方/消费方契约测试（CUT 基线 §14 项 11）。C-1…C-25 与 PC 0.1.1 §12 同编号同语义；C-26…C-33 为 KB 边界增量（C-29…C-33 为 DEV-REVIEW-149 修订轮 1 补入）。
+以下为**待执行的一致性验收清单**（本记录 Approved 状态不代表已通过任何一致性测试；测试证据待 §13 ②–④ 实现与双边符合性验证产生）；实现任务必须以其为验收基线建立提供方/消费方契约测试（CUT 基线 §14 项 11）。C-1…C-25 与 PC 0.1.1 §12 同编号同语义；C-26…C-33 为 KB 边界增量（C-29…C-33 为 DEV-REVIEW-149 修订轮 1 补入）。
 
 | 编号 | 场景 | 预期 |
 |---|---|---|
@@ -462,8 +462,8 @@ Authorization: Bearer <KB_SERVICE_JWT>
 
 ## 13. 发布与迁移
 
-- **当前事实：** `kb-service` 不存在、KB 权威仓库未建立、AI-PM 侧 `/kb` 接收端点未实现；`congition` 仅有 4 crate（`cognition-fs` / `pc-catalog` / `pc-service` / `projc-service`），无 `kb-service`、无 CUT SDK。本记录为 **Draft 0.1.1**（已按 DEV-REVIEW-149 独立评审出修订轮 1，待定向复核与 Owner 批准），不构成实现授权。
-- **实现顺序：** ① 本记录经独立评审 → 修复 → 定向复核 → Owner 批准（Draft → Approved）→ ② KB 服务设计与实现任务（DEV-TASK-180 WP-D 是否承接实现由 Owner 决定）+ AI-PM 侧 `/kb` 接收端点各自实现并跑 C-1…C-33 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一任务（DEV-TASK-181），须单独授权。
+- **当前事实：** `kb-service` 不存在、KB 权威仓库未建立、AI-PM 侧 `/kb` 接收端点未实现；`congition` 仅有 4 crate（`cognition-fs` / `pc-catalog` / `pc-service` / `projc-service`），无 `kb-service`、无 CUT SDK。本记录为 **Approved 0.1.1**（2026-12-28 Owner 批准，DEV-决策-033 D33-1；Active 待 §13 ②–④；批准不构成实现授权）。
+- **实现顺序：** ① ~~独立评审 → 修复 → 定向复核 → Owner 批准（Draft → Approved）~~ **已完成 2026-12-28**（DEV-REVIEW-149 修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE + Owner 批准）→ ② KB 服务设计与实现任务（DEV-TASK-180 WP-D 是否承接实现由 Owner 决定）+ AI-PM 侧 `/kb` 接收端点各自实现并跑 C-1…C-33 → ③ 双边符合性验证 → ④ Owner 验收后升 Active。AI-PM 侧消费实现属另一任务（DEV-TASK-181），须单独授权。
 - **前置条件：** KB 权威仓库已建（Owner GitHub 动作）——**KB 权威仓库建立前，不得对任何 CUT 报告 `accepted`**（对齐 PC 0.1.1 §13 前置条件与 ProjC 0.1.0 §13 守卫）；golden vectors 已产出并跨语言验证（§5.6）；**CUT payload 内容模型（AMP-1）**在域内处理前须冻结（§14 Q-3）。
 - **回滚：** 功能开关/回滚方案随实现任务设计；协议层无独立回滚面。
 - **迁移：** 无数据迁移（KB 无遗留 CUT 存量；旧 `kb` schema 已由 ai-pm 迁移 0067 退役，不得复活）。
@@ -489,4 +489,5 @@ Authorization: Bearer <KB_SERVICE_JWT>
 | 版本 | 日期 | 变更 | 兼容性 | 批准人/证据 |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-28 | 初始草稿（DEV-TASK-180 WP-A 设计候选）：按 PC 0.1.1 形状复用立 KB 边界四操作线路；KB 差异定案——`service:"kb"`、`/kb` 路由、无 anchor/project 维度（accepted 证据 = `git_commit_sha`+`changed_paths`+`paths_truncated`）、Task `ref_kind` = `cut`/`kb_document`、CUT 基线 §8.1 无第二人工确认关口、KB 权威仓库未建前不得 `accepted` 守卫；C-1…C-28 | 未启用；Draft，不构成实现授权 | DEV-TASK-180 WP-A 执行会话候选稿；经独立评审 DEV-REVIEW-149（2026-12-28，APPROVE WITH CHANGES，1 MAJOR + 4 MINOR） |
-| 0.1.1 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① KB-MAJOR-1——`changed_paths` 明确为诊断字段，AI-PM 对不合路径约定条目净化/截断/丢弃并告警、不得据此拒绝 `accepted`（`git_commit_sha` 仍权威），补 §5.3 规则与 §8.3 说明；② 补 KB-MINOR-1：新增 C-29（`paths_truncated` 必填）、C-30（非 accepted 不得带 `git_commit_sha`）、C-31（`kb_document` 正/负例）、C-32（`paths_truncated` 语义 + 路径净化）、C-33（回调 400 确定性拒绝→KB `rejected_diagnostic` 停止自动重发）；③ KB-MINOR-2——`kb_document.ref_value` canonical 为 Document id，路径仅诊断；④ KB-MINOR-3——Q-2 增 V1 最小口径建议（部署级 allowlist + 未配置 fail-closed）并列为 WP-D 硬前置；⑤ Q-11 采纳「INDEX 非线路必填路径」建议；⑥ 回调 400 `VALIDATION_FAILED` 归入停止重发集合（§7/§8.3/§9.2）；⑦ 状态与关联引用更新（引 DEV-REVIEW-149 报告） | 未启用；仍为 Draft；无已批准行为变更（前版未批准） | DEV-TASK-180 WP-A 执行会话修订轮 1；待定向复核 + Owner 批准 |
+| 0.1.1 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① KB-MAJOR-1——`changed_paths` 明确为诊断字段，AI-PM 对不合路径约定条目净化/截断/丢弃并告警、不得据此拒绝 `accepted`（`git_commit_sha` 仍权威），补 §5.3 规则与 §8.3 说明；② 补 KB-MINOR-1：新增 C-29（`paths_truncated` 必填）、C-30（非 accepted 不得带 `git_commit_sha`）、C-31（`kb_document` 正/负例）、C-32（`paths_truncated` 语义 + 路径净化）、C-33（回调 400 确定性拒绝→KB `rejected_diagnostic` 停止自动重发）；③ KB-MINOR-2——`kb_document.ref_value` canonical 为 Document id，路径仅诊断；④ KB-MINOR-3——Q-2 增 V1 最小口径建议（部署级 allowlist + 未配置 fail-closed）并列为 WP-D 硬前置；⑤ Q-11 采纳「INDEX 非线路必填路径」建议；⑥ 回调 400 `VALIDATION_FAILED` 归入停止重发集合（§7/§8.3/§9.2）；⑦ 状态与关联引用更新（引 DEV-REVIEW-149 报告） | 未启用；仍为 Draft；无已批准行为变更（前版未批准） | DEV-TASK-180 WP-A 执行会话修订轮 1；经 DEV-REVIEW-150 定向复核 APPROVE（2026-12-28，首轮发现全部 CLOSED） |
+| — | 2026-12-28 | **Owner 批准状态转正：Draft → Approved**（DEV-REVIEW-149 修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE；Active 待 §13 ②–④） | 版本不变（0.1.1）；状态升级非线路变更 | Owner 2026-12-28「1. 是的」（会话记录）；[DEV-决策-033](../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-1 |

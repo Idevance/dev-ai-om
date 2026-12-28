@@ -1,11 +1,11 @@
 # CUT 创建/分发与认知角色源码分析 — 设计候选 V0.2（DEV-TASK-181 WP-A · 修订轮 1）
 
-- 状态：**Draft 设计候选**——已按独立评审 DEV-REVIEW-149（2026-12-28，裁决 CHANGES REQUIRED：4 MAJOR / 6 MINOR）完成修订轮 1，待独立评审方定向复核 + Owner 批准；不构成实现授权（WP-B / WP-C 未授权）
+- 状态：**Draft 设计候选（修订轮 2）**——已按 DEV-REVIEW-149（CHANGES REQUIRED）修订轮 1，并按 DEV-REVIEW-150 定向复核（CHANGES REQUIRED：AI-MAJOR-3 严格版本守卫、`unverifiable` 拼写、0082/0083 归因）完成定向修订轮 2（`81e553cf` + `03b6cef8`）；已记录 Owner 对 Q-3 / Q-11 的裁决（[DEV-决策-033](../../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-3 / D33-4）；**待独立评审方短轮复核 + Owner 批准**；不构成实现授权（WP-B / WP-C 未授权）
 - 任务：DEV-TASK-181 WP-A（Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)）
 - 日期：`2026-12-28`
 - 目标仓库：`Idevance/ai-pm`
 - 实读基线：`Idevance/ai-pm` `origin/master@a47db0d5`（`05cbe10f..a47db0d5` 仅 PR #88 两文件 `team_llm_catalog` 变化，不涉 CUT/迁移/角色种子）；`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/dev-ai-om` `main@e48f5358`（初稿起草时）；修订依据：`result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`
-- 配套：`protocol/CUT-PROTOCOL-BASELINE-V1.md`（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.1，DEV-TASK-180 WP-A，已修订）；`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`（DEV-TASK-180 WP-A，已修订）
+- 配套：`protocol/CUT-PROTOCOL-BASELINE-V1.md`（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；`protocol/IVP-AI-PM-KB-CUT-001.md`（**Approved 0.1.1**，2026-12-28 Owner 批准，DEV-TASK-180 WP-A）；`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`（DEV-TASK-180 WP-A，**Owner 已接受为设计基线**，DEV-决策-033 D33-2）
 - 姊妹任务：DEV-TASK-180（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）
 
 > 本文覆盖 DEV-TASK-181 WP-A 的三项：CUT 领域对象与生命周期设计；「AI 团队认知角色 + 源码分析 → CUT 草案」设计；边界设计。文中标 **提案 / TBD** 的内容均为设计候选，需定向复核与 Owner 批准。本文不修改 CUT 基线或已批准协议语义；涉及 payload 内容模型的部分按跨边界修订提案（AMP-1）提交候选文本（§4），不经本记录自行生效。
@@ -105,7 +105,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 - **`ai.cognition_*` / `ai.project_knowledge` 等 `ai` schema 遗留认知表**：不复用、不扩展、不加外键（仅名称近似）；本任务只新增 `cognition` schema。
 - **产品/项目访问授权**：CUT 的租户/项目可见性沿用既有授权模型（含 IV-ACCESS-001 的 Product membership + Product–Project 关联口径）；确认权始终归人类用户。
 
-### 2.5 服务发起 Task 的落库模型（AI-MAJOR-1 修订，WP-B 前需 Owner/架构确认）
+### 2.5 服务发起 Task 的落库模型（AI-MAJOR-1 修订；**Owner 2026-12-28 确认采用选项 a**，DEV-决策-033 D33-4）
 
 **问题**：基线 §11.1 要求服务发起的 Task 请求「首次创建 Task 返回 Task ID；同键同内容返原 ID；异内容拒绝」，但未指定承载表；既有 `delivery.task` 的 `project_id NOT NULL` 与 KB（无 project/product 范围字段）、PC/ProjC（范围字段可选）之间存在缺口；旧 `integration.intake_task` 已删。V0.1 仅给 `task_ref uuid` 无法落库。
 
@@ -118,7 +118,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
    - ③ `(tenant_id, service)` 默认承接 Project 配置（KB 无范围字段时走此层；与认知服务 allowlist/RBAC **同一配置面**，Q-8/Q-11）；
    - 均无匹配或配置缺失 → **403 `AUTHORIZATION_DENIED`（fail-closed）**：不创建 Task、不写映射、不返回 `task_ref`。
 3. **Task 初始态与承接**：新建 `delivery.task.status = 'draft'`；**不自动 assign、不自动派执行器**；assignee/角色/推进由承接 Project 的既有 Task 流程决定。幂等重放只回原 `task_ref`，**不把 Task 状态复制/回写给调用方**（KB V1 §6.1 不复制 Task 状态；状态查询另议）。
-4. **待裁**：承接 Project 默认配置的存储/管理面（配置表 vs 既有 allowlist 配置扩展）与是否需要管理员 UI，列入 Q-11；在 Owner/架构确认前 WP-B 不得自行选定。
+4. **承接 Project 默认配置**（**Owner 2026-12-28 裁决，DEV-决策-033 D33-4**）：并入 Q-8「服务 × 租户」配置模型（同认知服务 allowlist/RBAC 配置面）；管理面 / 管理员 UI 的有无与形态随 WP-B 设计评审确认，评审前不得默认为已有。
 
 ## 3. 「AI 团队认知角色 + 源码分析 → CUT 草案」设计
 
@@ -150,10 +150,9 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 | C. 独立定时扫描作业 | 周期性扫仓库变更自动产草案 | 需要新的调度/授权面；V1 不做（易产生无主草案） |
 
 - **推荐 A**：分析以 Task 为载体，**人力触发**（用户发起）；`project_cognition` 角色对仓库**只读**、不回写源码。
-- **执行侧能力缺口与二选一（AI-MINOR-3，须在 WP-C 设计前闭环）**：实测 `git_access.rs`（只读 git 子进程：ls-remote/clone/log/show/ls-tree）/`repo_facts.rs` 位于 `pm-application`，被 project_import/delivery/review 等**后端模块**使用；`crates/pm-mcp` 内**未暴露** `repo_facts`/`git_access`/文件读取工具（0 命中）。按 AGENTS §2 执行边界，外部 Harness 经 `idevance-mcp` 凭 `taskId` 取上下文、Runner 不转发业务任务。因此 WP-C 必须在以下两条中选定并补设计：
-  - **(a) ai-pm worker 侧分析（推荐倾向）**：由 `ai-pm-worker`/`pm-worker` 用 `git_access`/`repo_facts` + 每成员独立 LLM 调用（与 DEV-TASK-168 每成员独立 LLM 调用链一致）完成源码分析并产出草案；不依赖外部 Harness 的仓库访问；
-  - **(b) MCP 暴露受控只读仓库工具**：把受控只读仓库工具与克隆凭据经 `idevance-mcp` 暴露，并定义授权、审计与凭据边界；
-  - Harness 侧能力与仓库克隆凭据不在本仓，**本次未核验**；WP-C 设计不得默认「沿用既有代码读取工具」可用。
+- **执行载体裁决（Owner 2026-12-28，DEV-决策-033 D33-3）：采用选项 (a)**——由 `ai-pm-worker` 侧使用 ai-pm 既有后端只读仓库能力（`git_access`/`repo_facts`）+ 每成员独立 LLM 调用（与 DEV-TASK-168 每成员独立 LLM 调用链一致）完成源码分析并产出草案；**不采用** (b) 经 `idevance-mcp` 暴露仓库工具；外部 Harness 不承担源码分析。
+  - **已核验的能力事实**：实测 `git_access.rs`（只读 git 子进程：ls-remote/clone/log/show/ls-tree，临时密钥用完即删）/`repo_facts.rs` 位于 `pm-application`，被 project_import/delivery/review 等**后端模块**使用；`crates/pm-mcp` 内**未暴露** `repo_facts`/`git_access`/文件读取工具（0 命中）；Harness 侧能力与仓库克隆凭据不在本仓、未核验，按 AGENTS §2 执行边界 Runner 不转发业务任务。
+  - **WP-C 设计闭环要求（授权后）**：在 worker 侧执行路径上补只读边界、凭据临时化/用完即删、审计与失败处理设计及测试；不得把「沿用既有代码读取工具」当作已证实能力。
 - **输入契约（草案）**：`{repo_id, project_id, scope:{kind:"ref_range"|"head"|"paths", …}, focus?: "architecture"|"conventions"|"decisions"|"all"}`；由发起人填写/选择，缺省 = 仓库默认分支当前 HEAD。
 - **输出契约（草案）**：执行结束时提交「CUT 草案候选 JSON」（每项含 §4 payload 字段 + `evidence[]`）；AI-PM 在接收时按 §3.3 校验后写入 `cognition.cut`（`status = draft`，`source_kind = source_analysis`，`source_ref = {task_id, execution_id}`）。
 - **不自动确认**：草案仅进入待确认队列，必须由用户逐条确认（§2.2）。
@@ -227,7 +226,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 |---|---|---|---:|
 | Q-1 | CUT 草案的可见/确认权限模型（谁能确认：项目成员？Owner？） | 沿用既有项目/租户授权（含 IV-ACCESS-001 口径）；确认仅人类主体；WP-B 须把「谁能确认」映射到具体项目角色/权限点，并落实 LLM 复核守卫 | WP-B 前 |
 | Q-2 | `project_cognition` 的 `ai_role_template.category` 归属及 `default_definition` 内容；下游 role_key CHECK/策略表/项目引导如何扩展 | 评审建议：`project_cognition = knowledge`（`product_cognition = product`、`knowledge_manager = knowledge`）；WP-C 迁移审计并扩展 `ai.team_llm_model_policy_role_key_check` / `ai.project_ai_model_override_role_key_check`，处理 `ensure_project_ai_roles` 既有项目回填，`default_definition` 对齐 DEV-TASK-168 成员组装链 | WP-C 前 |
-| Q-3 | 角色执行载体选择（§3.2 选 A：项目 AI 团队 Task 执行，但仓库读取工具暴露存在缺口） | 推荐 A；但 WP-C 前必须在「(a) ai-pm worker 侧用 git_access/repo_facts + LLM 分析（推荐倾向）」与「(b) 经 idevance-mcp 暴露受控只读仓库工具 + 凭据/审计」之间选定并补设计；Harness 侧未核验，不得默认可用 | WP-C 前 |
+| Q-3 | 角色执行载体选择（§3.2 选 A：项目 AI 团队 Task 执行，但仓库读取工具暴露存在缺口） | **已决（Owner 2026-12-28，DEV-决策-033 D33-3）**：采用 (a) ai-pm worker 侧用 `git_access`/`repo_facts` + 每成员独立 LLM 完成分析；不采用 (b) pm-mcp 暴露；外部 Harness 不承担。WP-C（授权后）补只读边界/凭据临时化/审计/测试设计闭环 | 已解除（WP-C 设计补全） |
 | Q-4 | 证据校验失败的分类与处置：确定性 mismatch 阻断 vs 告警 | 评审后收敛：`mismatch`（确定性内容/quote 不符）默认阻断确认；`unverifiable`/`error`（不可核验/基础设施）不阻断但可重试并可显式提示；`unverified` 不得确认；人类显式 override 须写审计；quote 规范化按 §3.3（blob 原始字节、\n 切行、不归一 CRLF） | WP-C 前 |
 | Q-5 | AMP-1 内容模型（§4）能否按候选冻结；`evidence`/`relations` 字段命名与 AMP-MINOR 4 项（主体字段、tenant 双来源、source 映射、命名/frozen_at/quote 规范化） | 走 CUT 基线修订提案评审；补 §4 的 AMP-MINOR 1–4 后冻结 | 三服务域内处理前 |
 | Q-6 | 迁移编号（master 最新 `0083`；`0082_team_application.sql` 由 DEV-TASK-156 的 `3bf5ffe183531c852fc29d4c226aebec1b787a6f` 引入、`0083_goal_chat_member_collaboration.sql` 由 DEV-TASK-168 D30 的 `f4b990cc668b1918fd3d4ef799e715e163dd7591` 引入，均已在 `05cbe10f`；PR #88 仅改 `team_llm_catalog` 两文件） | 开工时按 main 实际最大编号续取（建议 ≥ `0084`） | WP-B 前 |
@@ -235,7 +234,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 | Q-8 | AI-PM 侧认知服务调用方允许清单/RBAC（同 KB Q-5） | 与 KB Q-5 合并为同一「服务 × 租户」配置模型（含承接 Project 默认配置面，见 Q-11）；WP-B 前定 | WP-B 前 |
 | Q-9 | `cognition` schema 命名与是否复用 `ai` schema | 推荐新 `cognition` schema（不复活旧 schema）；显式声明与 `ai.cognition_run`/`ai.cognition_item`/`ai.project_knowledge` 无复用/无外键 | WP-B 前 |
 | Q-10 | 残留 SQL 引用（`capability_projection.rs`、`visualization/resolver.rs` 查已删表）是否另立任务清理 | 另立小任务并登记任务号；先确认是否仍在编译模块树或有运行时调用（死代码则删除更直接）；不纳入 DEV-TASK-181 | 否 |
-| Q-11 | **服务发起 Task 的承接 Project 解析**（AI-MAJOR-1）：`delivery.task.project_id NOT NULL` 与 KB 无范围字段/PC/ProjC 可选范围字段的缺口 | 推荐 §2.5 选项 a：Task 主体复用 `delivery.task`（不放宽约束）；显式 `project_id` > `product_id` 映射 > `(tenant, service)` 默认承接 Project 配置；无匹配 fail-closed 403；初始态 `draft` 不自动派发；配置存储/管理面（并入 Q-8 配置面）由 Owner/架构确认 | WP-B 前 |
+| Q-11 | **服务发起 Task 的承接 Project 解析**（AI-MAJOR-1）：`delivery.task.project_id NOT NULL` 与 KB 无范围字段/PC/ProjC 可选范围字段的缺口 | **已决（Owner 2026-12-28，DEV-决策-033 D33-4）**：采用 §2.5 选项 a——Task 主体复用 `delivery.task`（不放宽约束）；显式 `project_id` > `product_id` 映射 > `(tenant, service)` 默认承接 Project 配置；无匹配 fail-closed 403；初始态 `draft` 不自动派发；默认配置并入 Q-8「服务 × 租户」配置模型，管理面/管理员 UI 形态随 WP-B 设计评审确认 | 已解除（管理面细节随 WP-B 设计评审） |
 
 ## 7. 交付与评审提示
 
@@ -247,4 +246,5 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 | 版本 | 日期 | 变更 | 状态 |
 |---|---|---|---|
 | V0.1 | 2026-12-28 | 初始设计候选（DEV-TASK-181 WP-A）：CUT 领域对象与生命周期、分发/回调/Task 请求、认知角色选型与源码分析出草案、AMP-1 payload 候选、未决问题 | Draft；经独立评审 DEV-REVIEW-149（CHANGES REQUIRED，4 MAJOR / 6 MINOR；原文件 `CUT-创建分发与认知角色源码分析-设计候选-V0.1.md` 已被本版取代） |
-| V0.2 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① AI-MAJOR-1——新增 §2.5 服务发起 Task 落库模型（复用 `delivery.task`、承接 Project 三级解析、fail-closed 403、初始 `draft`、同事务 FK），`cut_task_request` 增 `tenant_id`/`task_id`/`resolved_project_id` 与 Q-11；② AI-MAJOR-2——拆分为 `cut_dispatch` 条件 UPDATE 首终态（+终态 CHECK）与追加式 `cognition.cut_callback_delivery`（含 duplicate/conflict/unknown、无 FK）并改写回调接收流程；③ AI-MAJOR-3——`cut` 增 `draft_revision`/`user_edited_revision`/`llm_reviewed_revision`/`llm_reviewed_at` 与 confirm 条件守卫 + 测试；④ AI-MAJOR-4——§1/§3.1 补下游 role_key CHECK、`ensure_project_ai_roles` 回填、`default_definition` 载体与 WP-C 4 项清单；⑤ AI-MINOR-1——各表显式 `tenant_id`；⑥ AI-MINOR-2——证据五态（`mismatch`/`unverifiable`/`error`）+ `verify_reason` + quote 规范化与 override 审计；⑦ AI-MINOR-3——执行载体能力缺口与二选一；⑧ AI-MINOR-4——事实归因纠正（s45:381、f4b990cc、0001:3542-3546、fencing 三元）；⑨ AI-MINOR-5——`cut_relation` 禁自关联/方向、`cut_requirement` 承接表与同租户、`cut_evidence.kind` CHECK；⑩ AI-MINOR-6——回调/Task 请求分侧字面路由 + 枚举白名单；⑪ AMP-MINOR 1–4 写入 §4；⑫ Q-1…Q-11 按评审建议收敛 | Draft；修订轮 1 完成，待独立评审方定向复核 + Owner 批准；DEV-REVIEW-150 定向修订：确认守卫严格绑定 `llm_reviewed_revision = draft_revision`，所有草案内容变更递增 `draft_revision`；`unable` 更正为 `unverifiable`；分别归因 0082（DEV-TASK-156 / `3bf5ffe183531c852fc29d4c226aebec1b787a6f`）与 0083（DEV-TASK-168 / `f4b990cc668b1918fd3d4ef799e715e163dd7591`）；补：`llm_reviewed_revision <= draft_revision` 一致性 CHECK、WP-B 守卫测试用例（旧复核不得确认新版本/刷新递增即失效）、Q-6 迁移归因同步 |
+| V0.2 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① AI-MAJOR-1——新增 §2.5 服务发起 Task 落库模型（复用 `delivery.task`、承接 Project 三级解析、fail-closed 403、初始 `draft`、同事务 FK），`cut_task_request` 增 `tenant_id`/`task_id`/`resolved_project_id` 与 Q-11；② AI-MAJOR-2——拆分为 `cut_dispatch` 条件 UPDATE 首终态（+终态 CHECK）与追加式 `cognition.cut_callback_delivery`（含 duplicate/conflict/unknown、无 FK）并改写回调接收流程；③ AI-MAJOR-3——`cut` 增 `draft_revision`/`user_edited_revision`/`llm_reviewed_revision`/`llm_reviewed_at` 与 confirm 条件守卫 + 测试；④ AI-MAJOR-4——§1/§3.1 补下游 role_key CHECK、`ensure_project_ai_roles` 回填、`default_definition` 载体与 WP-C 4 项清单；⑤ AI-MINOR-1——各表显式 `tenant_id`；⑥ AI-MINOR-2——证据五态（`mismatch`/`unverifiable`/`error`）+ `verify_reason` + quote 规范化与 override 审计；⑦ AI-MINOR-3——执行载体能力缺口与二选一；⑧ AI-MINOR-4——事实归因纠正（s45:381、f4b990cc、0001:3542-3546、fencing 三元）；⑨ AI-MINOR-5——`cut_relation` 禁自关联/方向、`cut_requirement` 承接表与同租户、`cut_evidence.kind` CHECK；⑩ AI-MINOR-6——回调/Task 请求分侧字面路由 + 枚举白名单；⑪ AMP-MINOR 1–4 写入 §4；⑫ Q-1…Q-11 按评审建议收敛 | Draft；修订轮 1 完成，待独立评审方定向复核 + Owner 批准；DEV-REVIEW-150 定向修订：确认守卫严格绑定 `llm_reviewed_revision = draft_revision`，所有草案内容变更递增 `draft_revision`；`unable` 更正为 `unverifiable`；分别归因 0082（DEV-TASK-156 / `3bf5ffe183531c852fc29d4c226aebec1b787a6f`）与 0083（DEV-TASK-168 / `f4b990cc668b1918fd3d4ef799e715e163dd7591`）；补：`llm_reviewed_revision <= draft_revision` 一致性 CHECK、WP-B 守卫测试用例（旧复核不得确认新版本/刷新递增即失效）、Q-6 迁移归因同步 | Draft；DEV-REVIEW-150 复核后定向修订轮 2 完成 |
+| — | 2026-12-28 | **定向修订轮 2**（DEV-REVIEW-150 判后）：① confirm 条件守卫与 `confirmed` 行 CHECK 严格改为 `llm_reviewed_revision = draft_revision`；任何草案内容变更（人类编辑/角色与系统刷新/导入）递增 `draft_revision` 并使旧复核失效；加 `llm_reviewed_revision <= draft_revision` 一致性 CHECK；§5 WP-B 测试补「旧复核不得确认新版本」；② §3.3 `unable` → `unverifiable`；③ 迁移归因分开：0082 = DEV-TASK-156 `3bf5ffe1`、0083 = DEV-TASK-168 `f4b990cc`（§1 与 §6 Q-6）；④ **Owner 裁决记录（[DEV-决策-033](../../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md)）**：Q-3 执行载体采用 (a) ai-pm worker 侧 `git_access`/`repo_facts` + 每成员独立 LLM（§3.2）；Q-11 承接 Project 采用 §2.5 选项 a、默认配置并入 Q-8「服务 × 租户」配置模型、管理面随 WP-B 设计评审（§2.5/§6） | Draft；待独立评审方**短轮复核**（AI-MAJOR-3 严格版本守卫 + `unverifiable` + 0082/0083 归因 + Q-3/Q-11 记录）+ Owner 批准；不构成实现授权 |

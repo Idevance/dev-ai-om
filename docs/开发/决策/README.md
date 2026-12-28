@@ -36,3 +36,5 @@
 - [DEV-决策-032 — HCI-01 Alpha 数据保留、显式引用持久性与 Vue 3 前端方向](DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md) — Owner 于 2026-12-27 裁决：U-5 旧 Alpha 数据映射保留并逐行授权 inactive 分诊；U-6 Alpha 不提供 Context Reference 移除/撤销；HCI-01 设计与实现规划以 Vue 3 为唯一主方向。仅确认决策，不授权迁移、实现或任务激活。
 
 这些记录的状态与权限以各自正文为准；文档登记不自动授权实现或破坏性操作。
+
+- [DEV-决策-033 — IVP-AI-PM-KB-CUT-001 批准、CUT 客户端 SDK 设计基线接受与认知角色执行载体/承接 Project 裁决](DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) — Owner 于 2026-12-28 裁决：D33-1 KB-CUT 0.1.1 由 Draft 批准为 Approved（Active 待 §13 ②–④；批准 ≠ 实现授权）；D33-2 接受 SDK 设计 V0.2 为设计基线；D33-3 ai-pm Q-3 执行载体采用 worker 侧 `git_access`/`repo_facts` + LLM 分析（不采用 MCP 暴露）；D33-4 ai-pm Q-11 采用 §2.5 选项 a（承接 Project 三级解析、fail-closed 403、默认配置并入 Q-8 配置模型）。AMP-1 未冻结，WP-B/C/D/E 实现未授权。

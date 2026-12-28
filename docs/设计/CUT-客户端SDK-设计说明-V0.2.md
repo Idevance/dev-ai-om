@@ -1,10 +1,10 @@
 # CUT 客户端 SDK 设计说明 V0.2（DEV-TASK-180 WP-A 设计候选 · 修订轮 1）
 
-- 状态：**Draft 设计候选**——已按独立评审 DEV-REVIEW-149（2026-12-28，裁决 APPROVE WITH CHANGES）完成修订轮 1，待定向复核 + Owner 批准；不构成实现授权（WP-B 未授权）
+- 状态：**设计基线已接受（DESIGN BASELINE ACCEPTED，2026-12-28 Owner 接受；[DEV-决策-033](../../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-2）**——经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES）修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE（评审钉 blob `100ee243`；接受记录仅更新本状态头与变更历史，设计正文未变）；**不构成实现授权（WP-B 未授权）**
 - 任务：DEV-TASK-180 WP-A（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）
 - 日期：`2026-12-28`
 - 目标仓库：`Idevance/congition`
-- 配套协议记录：`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.1，本任务 WP-A 产出，已按评审修订）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）
+- 配套协议记录：`protocol/IVP-AI-PM-KB-CUT-001.md`（**Approved 0.1.1**，2026-12-28 Owner 批准，本任务 WP-A 产出）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）
 - 实读基线：`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/ai-pm` `origin/master@a47db0d5`（与 `05cbe10f` 间仅 PR #88 两个 `team_llm_catalog` 文件变化）；`Idevance/dev-ai-om` `main@e48f5358`（初稿起草时）；修订依据：`result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`
 
 > 本文只覆盖 WP-A 的第 1 项（CUT 客户端 SDK 形态设计）。KB CUT 线路契约草案单独成文（`protocol/IVP-AI-PM-KB-CUT-001.md`）。本文不修改 PC 0.1.1 / ProjC 0.1.0 / CUT 基线语义。
@@ -317,4 +317,5 @@ pub struct TaskRequestPayload { pub service: ServiceKind, pub source_request_id:
 | 版本 | 日期 | 变更 | 状态 |
 |---|---|---|---|
 | V0.1 | 2026-12-28 | 初始设计候选（DEV-TASK-180 WP-A）：SDK 形态、依赖策略（选项 B）、服务/传输/凭证抽象、错误映射、幂等重试、测试范围、未决问题 | Draft；经独立评审 DEV-REVIEW-149（APPROVE WITH CHANGES，0 MAJOR / 5 MINOR；原文件 `CUT-客户端SDK-设计说明-V0.1.md` 已被本版取代） |
-| V0.2 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① SDK-MINOR-1——D-2 依赖规则改为「不引入 `Cargo.lock`/版本钉之外的新依赖节点；图内已有版本钉 crate（sha2/getrandom/tokio feature）沿用先例」，Q-2/Q-3 收敛；② SDK-MINOR-2——D-6/§7 明确未决恢复键按操作区分（reserve 同 `reservation_key`、submit 同 `request_uuid`+同 payload），`Uncertain` 附 `operation`；③ SDK-MINOR-3——`CallbackOutcome` 枚举在类型级固化 outcome 与证据/原因互斥；④ SDK-MINOR-4——sem 依赖 rev 更正为 `7f1e5c0d…`（`ai-pm/Cargo.toml:115`），删去误引的历史注释 SHA；⑤ SDK-MINOR-5——Q-5 关闭（ai-pm CI stable、无工具链钉）；⑥ 更新 KB-CUT 配套版本 0.1.1 与 C 清单引用 C-1…C-33；⑦ §8 增未决恢复键与 CallbackOutcome 互斥测试 | Draft；修订轮 1 完成，待独立评审方定向复核 + Owner 批准 |
+| V0.2 | 2026-12-28 | 按 DEV-REVIEW-149 修订轮 1：① SDK-MINOR-1——D-2 依赖规则改为「不引入 `Cargo.lock`/版本钉之外的新依赖节点；图内已有版本钉 crate（sha2/getrandom/tokio feature）沿用先例」，Q-2/Q-3 收敛；② SDK-MINOR-2——D-6/§7 明确未决恢复键按操作区分（reserve 同 `reservation_key`、submit 同 `request_uuid`+同 payload），`Uncertain` 附 `operation`；③ SDK-MINOR-3——`CallbackOutcome` 枚举在类型级固化 outcome 与证据/原因互斥；④ SDK-MINOR-4——sem 依赖 rev 更正为 `7f1e5c0d…`（`ai-pm/Cargo.toml:115`），删去误引的历史注释 SHA；⑤ SDK-MINOR-5——Q-5 关闭（ai-pm CI stable、无工具链钉）；⑥ 更新 KB-CUT 配套版本 0.1.1 与 C 清单引用 C-1…C-33；⑦ §8 增未决恢复键与 CallbackOutcome 互斥测试 | Draft；修订轮 1 完成，经 DEV-REVIEW-150 定向复核 APPROVE（2026-12-28，首轮 5 项 MINOR 全部 CLOSED） |
+| — | 2026-12-28 | **Owner 接受为设计基线：DESIGN BASELINE ACCEPTED**（DEV-REVIEW-149 修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE；本行仅记录状态转正，设计正文未变） | 设计基线已接受（DEV-决策-033 D33-2）；**不构成实现授权**（WP-B 未授权） |
