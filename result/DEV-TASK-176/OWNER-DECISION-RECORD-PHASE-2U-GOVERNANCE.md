@@ -111,3 +111,11 @@ The branch synchronization was a baseline-maintenance action only. It does not a
 ### 6.1 CI update after the addendum
 
 After the branch synchronization, GitHub Actions automatically started Tiered CI Run `52247176011` on current PR HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`. At the time of this update, change-impact triage had succeeded, four Tier 2 jobs were in progress, and three Tier 1 affected-closure jobs were skipped (not PASS). Final conclusion remains pending. This does not alter D5 (DEFERRED) or imply acceptance.
+
+### 6.2 Source-blob identity check
+
+The two files changed by PR #89 relative to current master have the same Git blob SHAs at former Phase 2U HEAD and synchronized HEAD:
+- `activation.rs`: `700f0ca4759f9c2333909efac7038e7cd4500c5c`.
+- `goal_chat_domain_context.rs`: `70e8c8b72d39bea22c38aca54b34375745ac5022`.
+
+The current branch-to-master comparison contains exactly those two files. This confirms that the source code previously reviewed for F-01/F-02 is unchanged. It does not constitute a new independent review of the merge commit or replace exact-HEAD CI. Run `52247176011` targets the synchronized HEAD and remains pending at this point.
