@@ -120,3 +120,8 @@ The R6 physical-model and migration file blobs have not themselves been separate
 Gate 0 report §21 expands the explicit lock-order map for lifecycle, Execution claim/finalize, context-manifest append, cognition refresh, Goal/Output writes, member orchestration and assignment paths. It distinguishes explicit row locks from UPDATE target-row locks and `EXISTS` fencing predicates. It also flags Output update's read/write race and the need to inspect helper call chains and PostgreSQL implicit FK locks.
 
 No deadlock-freedom claim is made. The graph remains partial pending helper expansion, all public entry-point call chains, exact synchronized PR-head review and independent-session concurrency tests. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
+
+
+## PR #89 synchronized HEAD recheck (2026-12-28)
+
+Live GitHub metadata confirms PR #89 remains OPEN / Draft / Unmerged at `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`, based on current master, ahead 9 / behind 0. The two PR patch files are byte-identical to the previously reviewed Phase 2U blobs. Exact-HEAD CI has 9 successful checks and 3 skipped affected-closure checks; skipped is not PASS. GitHub formal Reviews API remains empty. This verifies patch continuity and current CI metadata, not a fresh independent review of the whole synchronized tree. Owner Acceptance remains deferred.
