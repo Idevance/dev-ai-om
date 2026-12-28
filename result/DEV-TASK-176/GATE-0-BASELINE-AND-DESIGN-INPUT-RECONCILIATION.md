@@ -984,7 +984,7 @@ The candidate's core domain lock order is understandable, but the G-2 governance
 
 继续对照当前 `ai-pm/master` 的公开写入口与 0085 S0 顺序，发现第二个独立的迁移静止性问题。
 
-Source pin: `crates/pm-application/src/goal_chat/mod.rs`（current master blob `9e5a...`；本次读取内容来自 master `601d820522e7efffe94eda345f06b07d75a44882`）。
+Source pin: `crates/pm-application/src/goal_chat/mod.rs`（current master blob `6ae242b71e0ddd7b4b956d977de44cf728f15e28`；本次读取内容来自 master `601d820522e7efffe94eda345f06b07d75a44882`）。
 
 ### 26.1 Existing writer serialization
 
