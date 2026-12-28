@@ -127,3 +127,8 @@ PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Ru
 Owner explicitly approved the collision-free replacement sequence: **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This supersedes the 2026-12-28 0086/0087 allocation only as to numbering. The DEV-TASK-181 0086 migration is untouched. DEV-TASK-174 executable SQL and physical-model references have been aligned; no migration file has been created in `ai-pm/migrations`, no database was accessed, and no deployment or merge was performed.
 
 T-B0/T-B1 remain NOT STARTED. The previously recorded TOCTOU findings remain unresolved and must be addressed with a minimal database-enforced serialization boundary and focused PostgreSQL proof before migration implementation proceeds.
+
+
+## Owner correction — greenfield boundary (2026-12-29)
+
+AI-PM is pre-production, has no users and has no historical data. This supersedes the earlier legacy-data preservation and inactive-Subject triage assumption for DEV-TASK-176. The 0087 triage-preparation migration is cancelled; there is no 0088 second stage. The formal V0.4 greenfield schema migration is 0087 (0086 remains DEV-TASK-181-owned and untouched). No historical inventory, backup/restore, per-row Owner triage, ODR triage verification, root archival/mapping, triage ledger, migration-wide lock protocol, or G0-TOCTOU-01/02 blocker is required. Keep normal runtime transaction integrity, execution fencing, tenant authorization and only business-required row locks. Implement and validate from an empty database.
