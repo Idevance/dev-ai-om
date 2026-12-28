@@ -6,8 +6,8 @@
 - 实现基线（审计）：`Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`（PR #87 已合并）；goal-chat 代码面 = `crates/pm-application/src/goal_chat/*` + `apps/pm-api/src/pm_goal_chat.rs`；旧迁移 = `0076/0077/0078/0083`（本轮逐表复核实际列名/约束名/索引名）。
 - 设计原则：**数据库级保证 V0.4 全部结构性不变量（1:1 恰好一个、恰属一个、直接子级、active 目标、废除不留指针、统一时间线跨类型序号唯一）；行为不变量（守卫、清指针、owner 不变）由事务 + 约束共同保证；保持 DEV-TASK-168 已合并成员协作行为零回归。**
 - 修订轮 2 要点（修订轮 3 在其上收敛，不重新设计已冻结内容）：
-  - **B1**：Migration 顺序重排为「先改列名/建列 → 再使用新名」；阶段 A 迁移 0084、正式迁移 0085（原任务书所称正式 Migration 0084，编号顺延原因见 §4.0）的完整可执行 SQL 在 [MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md)。
-  - **B2**：inactive 分诊改为「阶段 A 准备迁移 0084（独立提交，只追加台账，不改旧 CHECK/旧表）→ 阶段 B Owner 逐行分诊 → 阶段 C 正式迁移 0085（G-2 fail-closed）→ 阶段 D 后核验」；`abolished_at` 只取自 Owner 决定的 `decided_at`；`legacy_inactive` 为独立只读历史保留态。
+  - **B1**：Migration 顺序重排为「先改列名/建列 → 再使用新名」；阶段 A 迁移 0086、正式迁移 0087（原任务书所称正式 Migration 0086，编号顺延原因见 §4.0）的完整可执行 SQL 在 [MIGRATION-0086-0087-EXECUTABLE-SQL.md](MIGRATION-0086-0087-EXECUTABLE-SQL.md)。
+  - **B2**：inactive 分诊改为「阶段 A 准备迁移 0086（独立提交，只追加台账，不改旧 CHECK/旧表）→ 阶段 B Owner 逐行分诊 → 阶段 C 正式迁移 0087（G-2 fail-closed）→ 阶段 D 后核验」；`abolished_at` 只取自 Owner 决定的 `decided_at`；`legacy_inactive` 为独立只读历史保留态。
   - **B3**：新增 **PM-15 `goal_chat.discussion_timeline_entry`** 作为 Discussion 统一时间线的数据库级登记表：`(tenant_id, discussion_kind, discussion_id, sequence)` 唯一约束跨 `message`/`context_reference` 生效；两类子表通过「延迟复合 FK + UNIQUE + 形状 CHECK」与登记表形成 1:1 恰好一个。
 - **修订轮 3 要点（B2/B3 阻塞收敛）**：
   - **B2 授权可信性**：复用 `core.principal`（human + is_active）+ 既有 JWT/OwnerScope 身份链；新增能力角色 `aipm_triage_verifier` / `aipm_triage_authorizer`（非第二套用户身份），`authorized_by`/`decided_by`/`verified_by` 全部 `uuid NOT NULL REFERENCES core.principal(id)`；`authorization_ref` 改为持久化 `subject_triage_owner_decision(decision_id)` FK，承载外部 Owner Decision Record 的 git commit SHA + 文件 SHA-256 + 验证人/时间；外部文件真实性由可信验证服务核验后落库，PostgreSQL 不读外部文件；`record_subject_legacy_triage` 取消 `p_decided_by` 参数，身份由 DB 从已认证会话派生并实核。授权撤销与批次关闭均为 append-only 事件。
@@ -15,12 +15,12 @@
   - **B3 严格追加与不可变性**：新增 `append_discussion_timeline_entry(...)`（SECURITY DEFINER，锁目标 Discussion 行，仅分配 `next_sequence + 1`，同事务写登记行），撤销应用角色对登记表的 INSERT/UPDATE/DELETE 与 `next_sequence` 列 UPDATE；BEFORE 触发器强制 `NEW.sequence = next_sequence` 且禁止 UPDATE/DELETE；登记条目、子行身份锚与 `next_sequence` 均不可变；删除策略=不允许物理删除（撤销/隐藏语义不做；DEV-决策-032 D32-2 已裁决 Alpha 不提供引用移除/撤销/删除，不得定义删除状态、端点或等价隐式清理）。
   - **B3 分页契约**：排序键仅 `sequence ASC`（不再保留 `(sequence,id)` 双排序语义），不透明游标含 `{v,g,d,s,k}`，绑定 GoalChat + Discussion + 生效 kind；详见 HTTP 契约 §3.1。
 - **修订轮 4 要点（B2-1 / B2-2 / B3-1 阻塞收敛；不重新打开已冻结内容）**：
-  - **B2-1 授权撤销/批次关闭与分诊并发串行化**：`record_subject_legacy_triage` 对 `subject_triage_batch`、`subject_triage_owner_decision` 分别取 `FOR SHARE`；`close_triage_batch` 对批次行取 `FOR UPDATE`；`revoke_owner_decision` 对决策行取 `FOR UPDATE`；`open_triage_batch` 对决策行取 `FOR SHARE`。取得行锁后以新语句快照重检关闭/撤销事件（不再依赖加锁前普通 SELECT）。先取得锁的一方决定事务先后；已提交分诊行不删除，撤销后由 0085 G-2/S3-7/A10 拒绝。治理锁序 `batch → decision → goal_chat → subject → discussion` 与 PM-14 兼容、无环。
+  - **B2-1 授权撤销/批次关闭与分诊并发串行化**：`record_subject_legacy_triage` 对 `subject_triage_batch`、`subject_triage_owner_decision` 分别取 `FOR SHARE`；`close_triage_batch` 对批次行取 `FOR UPDATE`；`revoke_owner_decision` 对决策行取 `FOR UPDATE`；`open_triage_batch` 对决策行取 `FOR SHARE`。取得行锁后以新语句快照重检关闭/撤销事件（不再依赖加锁前普通 SELECT）。先取得锁的一方决定事务先后；已提交分诊行不删除，撤销后由 0087 G-2/S3-7/A10 拒绝。治理锁序 `batch → decision → goal_chat → subject → discussion` 与 PM-14 兼容、无环。
   - **B2-2 Subject 归属二次验证**：初次读取 Subject 仅确定候选 GoalChat 锁对象；按 PM-14 锁 GoalChat 与 Subject 后，重新比较 `id`/`tenant_id`/`goal_chat_id`，并再次验证 Subject tenant = 批次 tenant、决策 tenant/purpose/target_migration；不一致 fail-closed `triage_subject_ownership_changed`，调用方必须 ROLLBACK 并在新事务重新开始；禁止在锁定旧 GoalChat 后静默接受已移动 Subject。
   - **B3-1 Timeline 函数能力隔离**：废弃可伪造 GUC `goal_chat.timeline_allocated`；新增专用函数执行角色 `aipm_timeline_fn`（NOLOGIN/非特权/非 app 成员），`append_discussion_timeline_entry` 改为由其持有（SECURITY DEFINER + 锁定 search_path）；触发器以 `current_user = 'aipm_timeline_fn'` 验证可信执行能力；`next_sequence` 守卫拒绝应用直写/回退/跳变并只允许函数精确 +1；应用角色无 entry 直写与 `next_sequence` 更新权限且不可 `SET ROLE`；表属主/迁移角色与 DBA/超级用户属受信边界，明确不声称防御超级用户。
 - **修订轮 5 要点（B2-1 事务隔离保证 / B3-1 schema USAGE 权限闭环；不重新打开已冻结内容）**：
   - **B2-1 事务隔离级别强制**：所有分诊/授权验证/撤销/批次/关闭受控写入入口（`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage`）在 `BEGIN` 后第一条执行语句调用 `goal_chat.assert_triage_transaction_isolation(<入口名>)`，读取实际 `current_setting('transaction_isolation')`；非 `read committed`（`REPEATABLE READ` / `SERIALIZABLE` 等）立即抛 `triage_transaction_isolation_unsupported`，在任何业务记录写入前 fail-closed 并整体回滚。不依赖文档约定、不在函数内静默切换隔离级别、不假定 SECURITY DEFINER 改变隔离级别；`READ COMMITTED` 的每条语句新快照是 B2-1 锁后重检看到并发撤销/关闭提交记录的必要条件。只读辅助函数（`triage_actor_principal_id`、快照/摘要函数）非写入入口，无绕过通道。
-  - **B3-1 schema USAGE 闭环**：0085 S9-5 显式 `GRANT USAGE ON SCHEMA goal_chat TO aipm_timeline_fn` 与 `GRANT USAGE ON SCHEMA core TO aipm_timeline_fn`（不扩大 PUBLIC、不授予 app/分诊角色成员资格）；明确 `aipm_timeline_fn` 运行期访问清单（业务对象仅 `goal_chat`；`core` 为固定 search_path 组成且函数体不直接引用 core 对象）。S12 A11 与 §4 D-7 扩展为基于真实 `pg_catalog`/ACL 的权限断言（角色 NOLOGIN 非特权、schema USAGE、不可被 PUBLIC/app/分诊角色切换、app 无 entry INSERT/UPDATE/DELETE/TRUNCATE 与 `next_sequence` 列/表 UPDATE、app 可 EXECUTE append、owner/SECURITY DEFINER/search_path 固定且不读废弃 GUC、fn 最小对象权限在位且无多余权限）。
+  - **B3-1 schema USAGE 闭环**：0087 S9-5 显式 `GRANT USAGE ON SCHEMA goal_chat TO aipm_timeline_fn` 与 `GRANT USAGE ON SCHEMA core TO aipm_timeline_fn`（不扩大 PUBLIC、不授予 app/分诊角色成员资格）；明确 `aipm_timeline_fn` 运行期访问清单（业务对象仅 `goal_chat`；`core` 为固定 search_path 组成且函数体不直接引用 core 对象）。S12 A11 与 §4 D-7 扩展为基于真实 `pg_catalog`/ACL 的权限断言（角色 NOLOGIN 非特权、schema USAGE、不可被 PUBLIC/app/分诊角色切换、app 无 entry INSERT/UPDATE/DELETE/TRUNCATE 与 `next_sequence` 列/表 UPDATE、app 可 EXECUTE append、owner/SECURITY DEFINER/search_path 固定且不读废弃 GUC、fn 最小对象权限在位且无多余权限）。
 
 ## 1. 现状（被替换对象）摘要
 
@@ -91,7 +91,7 @@ CREATE TABLE goal_chat.subject_discussion (
 
 ### PM-3 `goal_chat.subject`（原地改造）
 
-变更（ALTER，执行顺序见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) S3/S8）：
+变更（ALTER，执行顺序见 [SQL 候选](MIGRATION-0086-0087-EXECUTABLE-SQL.md) S3/S8）：
 
 1. `RENAME parent_subject_id → derived_from_subject_id`（仅来源关系，OQ-11）；约束 `fk_subject_parent_same_goal_chat` 更名为 `fk_subject_derived_from_same_goal_chat`；索引 `idx_subject_parent` 更名 `idx_subject_derived_from`。
 2. `DROP CONSTRAINT fk_subject_fork_message_same_goal_chat / chk_subject_parent_fork_pair` + `DROP COLUMN fork_message_id`。
@@ -332,11 +332,11 @@ RETURNS goal_chat.discussion_timeline_entry
 |---|---|---|---|---|
 | `aipm_app` | LOGIN 运行期应用角色（非超级用户、非 BYPASSRLS） | 无表/函数所有权；`SELECT` 时间线与讨论表、`UPDATE(subject_discussion.status, archived_at)`、`EXECUTE append_discussion_timeline_entry` 等 | 经统一函数取号并同事务写 message/context_reference；正常业务读写 | 不能直接 INSERT/UPDATE/DELETE `discussion_timeline_entry`；不能 UPDATE `next_sequence`；**不是** `aipm_timeline_fn` 成员（不能 `SET ROLE`）；设置旧 GUC 无效 |
 | `aipm_timeline_fn` | **NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE** 专用函数执行角色 | `append_discussion_timeline_entry` 属主（SECURITY DEFINER）；**schema USAGE：`goal_chat`、`core`（修订轮 5；显式 GRANT，不依赖 PUBLIC）**；表权限仅：`discussion_timeline_entry` INSERT/SELECT；`goal_discussion`/`subject_discussion` SELECT + `UPDATE(next_sequence)`；`goal_chat`/`subject` SELECT + 行锁最小列 UPDATE(id) | 仅在执行所拥有的 append 函数时以 `current_user='aipm_timeline_fn'` 通过触发器能力校验，取号 + 插入 entry | 无登录会话；未被任何 app/分诊角色持有成员资格；不能被 `SET ROLE` 冒用；无 entry UPDATE/DELETE/TRUNCATE、无 schema CREATE；无表/函数所有权之外的多余权限 |
-| `aipm_migrator` | 迁移/DDL 属主（LOGIN 仅迁移期，受信任） | schema/表/触发器/守卫函数属主；可在部署 bootstrap 持有 `aipm_timeline_fn` 成员资格用于 `ALTER FUNCTION ... OWNER TO`；不用于运行期连接 | 执行 0084/0085 DDL 与 S4 历史回填（S9 触发器建立之前） | 运行期直接 INSERT entry 也会被触发器 `current_user <> 'aipm_timeline_fn'` 拒绝；但其属主 DDL 能力（DISABLE TRIGGER/ALTER OWNER/DROP）属受信边界 |
+| `aipm_migrator` | 迁移/DDL 属主（LOGIN 仅迁移期，受信任） | schema/表/触发器/守卫函数属主；可在部署 bootstrap 持有 `aipm_timeline_fn` 成员资格用于 `ALTER FUNCTION ... OWNER TO`；不用于运行期连接 | 执行 0086/0087 DDL 与 S4 历史回填（S9 触发器建立之前） | 运行期直接 INSERT entry 也会被触发器 `current_user <> 'aipm_timeline_fn'` 拒绝；但其属主 DDL 能力（DISABLE TRIGGER/ALTER OWNER/DROP）属受信边界 |
 | 数据库管理员 / 超级用户 | DBA | 可为任意角色、改写/禁用触发器、改函数属主 | — | **明确不防御**：拥有超级用户权限的管理员可绕过所有数据库约束；测试若需用属主/DBA 构造负向条件，必须标注为管理员信任边界测试 |
 
-- **可信能力来源**：`current_user` 校验（`SECURITY DEFINER` 函数体内恒为函数属主 `aipm_timeline_fn`），不是可伪造 GUC。应用/普通角色无法 `SET ROLE aipm_timeline_fn`（无成员资格，0084 §1.0 与 0085 S12 A11 / D-7 校验并拒绝迁移）；直接 SQL 的 `current_user` 是会话角色（如 `aipm_app`），在入口先被权限拒绝，纵深触发器亦拒绝。
-- **权限收敛**：**schema USAGE（修订轮 5）**：`GRANT USAGE ON SCHEMA goal_chat TO aipm_timeline_fn; GRANT USAGE ON SCHEMA core TO aipm_timeline_fn;`（不授予 PUBLIC；表权限不能替代 schema USAGE；`aipm_timeline_fn` 实际访问对象仅在 `goal_chat`，`core` 为固定 search_path 组成成员）。`REVOKE CREATE ON SCHEMA goal_chat FROM PUBLIC, aipm_app`；`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON discussion_timeline_entry FROM PUBLIC, aipm_app, 分诊角色, aipm_timeline_fn`，再仅向 `aipm_timeline_fn` 授予 `INSERT, SELECT`；`REVOKE UPDATE ON goal_discussion/subject_discussion FROM PUBLIC, aipm_app, 分诊角色`，仅向 `aipm_app` 授予 `subject_discussion(status, archived_at)`、向 `aipm_timeline_fn` 授予 `UPDATE(next_sequence)`；`REVOKE DELETE ON message/context_reference FROM PUBLIC, aipm_app, 分诊角色`；`REVOKE ALL ON FUNCTION append... FROM PUBLIC,...` 后仅向 `aipm_app` 授予 EXECUTE，最后 `ALTER FUNCTION ... OWNER TO aipm_timeline_fn`。`aipm_timeline_fn` 对 `goal_chat`/`subject` 的列级 `UPDATE(id)` 仅用于满足 PostgreSQL `SELECT ... FOR UPDATE` 所需的「至少一列 UPDATE」权限，函数本身不修改这些列。**迁移事务尾部 A11 断言（修订轮 5）**以真实 catalog/ACL 函数（`pg_roles`/`pg_auth_members`/`has_schema_privilege`/`has_function_privilege`/`has_table_privilege`/`has_column_privilege`/`pg_proc.prosecdef`/`proconfig`）校验上述全部状态，缺 schema USAGE 或任一权限漂移即 `assert_failed[A11-n]` 使 0085 整体回滚；D-7 提供迁移后同口径只读核验（应返回 0 行）。
+- **可信能力来源**：`current_user` 校验（`SECURITY DEFINER` 函数体内恒为函数属主 `aipm_timeline_fn`），不是可伪造 GUC。应用/普通角色无法 `SET ROLE aipm_timeline_fn`（无成员资格，0086 §1.0 与 0087 S12 A11 / D-7 校验并拒绝迁移）；直接 SQL 的 `current_user` 是会话角色（如 `aipm_app`），在入口先被权限拒绝，纵深触发器亦拒绝。
+- **权限收敛**：**schema USAGE（修订轮 5）**：`GRANT USAGE ON SCHEMA goal_chat TO aipm_timeline_fn; GRANT USAGE ON SCHEMA core TO aipm_timeline_fn;`（不授予 PUBLIC；表权限不能替代 schema USAGE；`aipm_timeline_fn` 实际访问对象仅在 `goal_chat`，`core` 为固定 search_path 组成成员）。`REVOKE CREATE ON SCHEMA goal_chat FROM PUBLIC, aipm_app`；`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON discussion_timeline_entry FROM PUBLIC, aipm_app, 分诊角色, aipm_timeline_fn`，再仅向 `aipm_timeline_fn` 授予 `INSERT, SELECT`；`REVOKE UPDATE ON goal_discussion/subject_discussion FROM PUBLIC, aipm_app, 分诊角色`，仅向 `aipm_app` 授予 `subject_discussion(status, archived_at)`、向 `aipm_timeline_fn` 授予 `UPDATE(next_sequence)`；`REVOKE DELETE ON message/context_reference FROM PUBLIC, aipm_app, 分诊角色`；`REVOKE ALL ON FUNCTION append... FROM PUBLIC,...` 后仅向 `aipm_app` 授予 EXECUTE，最后 `ALTER FUNCTION ... OWNER TO aipm_timeline_fn`。`aipm_timeline_fn` 对 `goal_chat`/`subject` 的列级 `UPDATE(id)` 仅用于满足 PostgreSQL `SELECT ... FOR UPDATE` 所需的「至少一列 UPDATE」权限，函数本身不修改这些列。**迁移事务尾部 A11 断言（修订轮 5）**以真实 catalog/ACL 函数（`pg_roles`/`pg_auth_members`/`has_schema_privilege`/`has_function_privilege`/`has_table_privilege`/`has_column_privilege`/`pg_proc.prosecdef`/`proconfig`）校验上述全部状态，缺 schema USAGE 或任一权限漂移即 `assert_failed[A11-n]` 使 0087 整体回滚；D-7 提供迁移后同口径只读核验（应返回 0 行）。
 - **严格相等守卫**：`trg_timeline_entry_strict_append`（BEFORE INSERT OR UPDATE OR DELETE）在 INSERT 时要求 `current_user = 'aipm_timeline_fn'`（否则 `timeline_entry_direct_insert_forbidden`）且 `NEW.sequence = 目标 Discussion.next_sequence`（严格相等，既拒旧序号 7，也拒 >next_sequence）；在 UPDATE/DELETE 时无条件 RAISE `timeline_entry_immutable`。`trg_*_next_sequence_guard`（BEFORE INSERT OR UPDATE）要求 INSERT 初值只能为 0、UPDATE 的 `next_sequence` 只能由 `current_user='aipm_timeline_fn'` 精确 +1，禁止回退、跳变或人工改写。
 - **回滚语义**：取号、更新 `next_sequence`、登记行与子行同一事务；回滚撤销全部三者，不留下空洞或孤儿；已提交序列恒为 1..n 连续、单调递增、不可复用。
 - **`uq_timeline_entry_discussion_sequence` 保留**为跨类型唯一最终兜底（B3 修订轮 2 成果不回退）。
@@ -348,7 +348,7 @@ RETURNS goal_chat.discussion_timeline_entry
 | `POST .../discussions/{did}/messages`（`crates/pm-application/src/goal_chat/mod.rs` append_message） | 幂等键 `client_submission_id` 命中先直接重放（**不取号**）；未命中则同事务先调 `append_discussion_timeline_entry(entry_kind='message')` 得 `entry_id`/`v_seq`，再 INSERT `goal_chat.message`（含 `timeline_entry_id` 与 `sequence=v_seq`），再 INSERT execution（queued）；COMMIT 校验 DEFERRABLE FK |
 | `POST .../discussions/{did}/context-references` | 同对唯一索引命中先重放既有引用（**不取号**）；未命中则同事务先调 `append_discussion_timeline_entry(entry_kind='context_reference')`，再 INSERT `context_reference` |
 | Worker 最终回复（`apps/ai-pm-worker/src/main.rs`） | 持 claim/fencing 与 `write_epoch` 栅栏后，调用**同一** `append_discussion_timeline_entry`，再 INSERT `message(team_reply)` + UPDATE execution completed；不另建取号路径 |
-| 0085 历史回填（S4） | 在 S9 建立严格追加函数/触发器之前以 `aipm_migrator` 身份批量写入登记行并回填 `next_sequence=max(sequence)`；S9 之后运行期只能走统一函数 |
+| 0087 历史回填（S4） | 在 S9 建立严格追加函数/触发器之前以 `aipm_migrator` 身份批量写入登记行并回填 `next_sequence=max(sequence)`；S9 之后运行期只能走统一函数 |
 
 **删除、归档与撤销策略**：
 
@@ -358,7 +358,7 @@ RETURNS goal_chat.discussion_timeline_entry
 - **历史物理删除与撤销/隐藏**：不允许物理删除，序号不回收不复用；DEV-决策-032 D32-2 已裁决 Alpha 不提供 Context Reference 移除/撤销/删除能力，不新增删除状态或删除端点；将来如需改变语义，须由 Owner 另行作出新的产品决策，本候选不预定义。
 - 无「引用失效」状态：来源消息不可删，引用 entry 永久可解析。
 
-**迁移现存 Message 的顺序生成规则**（B1/B3 衔接，SQL 见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) S4）：
+**迁移现存 Message 的顺序生成规则**（B1/B3 衔接，SQL 见 [SQL 候选](MIGRATION-0086-0087-EXECUTABLE-SQL.md) S4）：
 
 1. 目标 Discussion：旧 root 的消息 → 该 GoalChat 的 GoalDiscussion（沿用原 main_conversation id）；其余 subject 的消息 → 该 subject 的 SubjectDiscussion。
 2. 在每个目标 Discussion 内按 `(旧 conversation sequence ASC, 旧 message.id ASC)` 确定性排序，`row_number() = 1..n` 作为**新统一序号**（重编号；旧全局序号不保留——Owner 知情点①）。
@@ -554,12 +554,12 @@ ALTER TABLE goal_chat.subject
 ### 4.0 迁移身份、编号与边界
 
 - **两个迁移文件**（原因：inactive 分诊台账必须在正式迁移回滚后仍存在，必须是独立已提交迁移；sqlx 迁移版本号必须纯数字）：
-  1. `migrations/0084_goal_chat_inactive_triage_prep.sql` —— 阶段 A：inactive 分诊准备（additive DDL，独立事务提交；旧表/旧 CHECK/旧应用读写零变化）。
-  2. `migrations/0085_goal_chat_v04_discussion_model.sql` —— 阶段 C：正式 V0.4 迁移（即任务书所称「正式 Migration 0084」正文；编号顺延 1；实现 Task 开工时以 `ls migrations/` 复核取号）。
-- 完整可执行 SQL、逐步前置/结果/断言、依赖顺序核对表：[MIGRATION-0084-0085-EXECUTABLE-SQL.md](MIGRATION-0084-0085-EXECUTABLE-SQL.md)。
-- **非 goal_chat 表零触碰**（除 `core.principal(id)` / `core.tenant(id)` 原有 FK 引用与 0085 中 `goal_chat` schema 内对象外，0079–0083 及其他域不动）。
-- **B2/B3 能力角色前置（修订轮 3，修订轮 4 增补 `aipm_timeline_fn`）**：0084 校验 `aipm_migrator`、`aipm_app`、`aipm_triage_verifier`、`aipm_triage_authorizer`、`aipm_timeline_fn` 五个数据库能力角色已存在并收敛 GRANT/REVOKE；`aipm_timeline_fn` 必须 `NOLOGIN`、非特权、且不是 `aipm_app`/分诊角色的成员（不可 SET ROLE），仅 `aipm_migrator` 可为转移函数属主持有其成员资格；运行时/分诊角色不得为超级用户/BYPASSRLS。沿用 `core.principal.id` 唯一人类身份体系，不创建第二套用户身份；当前单角色部署事实（`apps/pm-api/src/main.rs` 同一 `DATABASE_URL` 同时跑迁移与业务）下分诊与严格追加不可获得数据库级隔离，角色分离为硬前置（见 SQL 候选 §0）。**管理员信任边界**：`aipm_migrator`（属主 DDL 能力）与 DBA/超级用户为受信边界，不声称防御超级用户。
-- 0085 单一事务 DDL+DML（sqlx 默认事务；手工 `psql --single-transaction`）：任一步失败整体回滚，不产生半迁移态。
+  1. `migrations/0086_goal_chat_inactive_triage_prep.sql` —— 阶段 A：inactive 分诊准备（additive DDL，独立事务提交；旧表/旧 CHECK/旧应用读写零变化）。
+  2. `migrations/0087_goal_chat_v04_discussion_model.sql` —— 阶段 C：正式 V0.4 迁移（即任务书所称「正式 Migration 0086」正文；编号顺延 1；实现 Task 开工时以 `ls migrations/` 复核取号）。
+- 完整可执行 SQL、逐步前置/结果/断言、依赖顺序核对表：[MIGRATION-0086-0087-EXECUTABLE-SQL.md](MIGRATION-0086-0087-EXECUTABLE-SQL.md)。
+- **非 goal_chat 表零触碰**（除 `core.principal(id)` / `core.tenant(id)` 原有 FK 引用与 0087 中 `goal_chat` schema 内对象外，0079–0083 及其他域不动）。
+- **B2/B3 能力角色前置（修订轮 3，修订轮 4 增补 `aipm_timeline_fn`）**：0086 校验 `aipm_migrator`、`aipm_app`、`aipm_triage_verifier`、`aipm_triage_authorizer`、`aipm_timeline_fn` 五个数据库能力角色已存在并收敛 GRANT/REVOKE；`aipm_timeline_fn` 必须 `NOLOGIN`、非特权、且不是 `aipm_app`/分诊角色的成员（不可 SET ROLE），仅 `aipm_migrator` 可为转移函数属主持有其成员资格；运行时/分诊角色不得为超级用户/BYPASSRLS。沿用 `core.principal.id` 唯一人类身份体系，不创建第二套用户身份；当前单角色部署事实（`apps/pm-api/src/main.rs` 同一 `DATABASE_URL` 同时跑迁移与业务）下分诊与严格追加不可获得数据库级隔离，角色分离为硬前置（见 SQL 候选 §0）。**管理员信任边界**：`aipm_migrator`（属主 DDL 能力）与 DBA/超级用户为受信边界，不声称防御超级用户。
+- 0087 单一事务 DDL+DML（sqlx 默认事务；手工 `psql --single-transaction`）：任一步失败整体回滚，不产生半迁移态。
 - 不做任何数据库写入/迁移执行（本任务仅设计）。
 
 ### 4.1 R6 前置证据：旧 `inactive` 的语义核验结论（不变）
@@ -573,7 +573,7 @@ ALTER TABLE goal_chat.subject
 | 设计语义定位 | 旧设计基线 §6.2 开放问题 5 将 Inactive 语义列为未决 | 旧 inactive ≠ V0.4 abolished（后者=二次确认+不可逆+清指针+守卫），无等价性证明 |
 | 数据分布 | 无 alpha 数据库访问权限 | **数据库实际行分布未核验**（如实声明） |
 
-**规则**：旧 inactive 不自动解释为 abolished；Owner 逐行分诊后才决定映射；未分诊 → 0085 G-2 fail-closed 中止。
+**规则**：旧 inactive 不自动解释为 abolished；Owner 逐行分诊后才决定映射；未分诊 → 0087 G-2 fail-closed 中止。
 
 ### 4.2 R2 设计：旧 Root Subject 整行迁出 Subject 表（不变，顺序在 SQL 中修正）
 
@@ -591,7 +591,7 @@ ALTER TABLE goal_chat.subject
 | subject 行（derived，active） | 保留；`derived_from_subject_id`=旧 parent（父为 root → 置 NULL + `legacy_root_subject_id` 留痕）；status active；建 1:1 `subject_discussion`（active） |
 | subject 行（derived，inactive，Owner 分诊 outcome='abolished'） | 保留；`status='abolished'`，`abolished_at = 台账 decided_at`；`subject_discussion` 建为 `archived`（`archived_at=decided_at`）；`derived_from` 处理同上；消息/execution/output 正常重锚定 |
 | subject 行（derived，inactive，Owner 分诊 outcome='legacy_inactive'） | 保留；`status='legacy_inactive'`，`abolished_at NULL`；`subject_discussion` 建为 `archived`（只读历史保留）；其余同 active 的重锚定（历史不丢） |
-| subject 行（inactive 未分诊） | **不进入 0085**：G-2 RAISE 整体回滚；阶段 A 台账无该行 → pending 可见 → 待 Owner 分诊 |
+| subject 行（inactive 未分诊） | **不进入 0087**：G-2 RAISE 整体回滚；阶段 A 台账无该行 → pending 可见 → 待 Owner 分诊 |
 | message 行 | 目标 Discussion：root 消息→goal_discussion（原 conversation id）；其余→该 subject 的 subject_discussion。`sequence` 按 `(旧 sequence ASC, 旧 id ASC)` 在目标 Discussion 内 `row_number()` 重编号 1..n；每行生成 1 条 `discussion_timeline_entry(entry_kind='message')` 并以 NOT NULL 复合 FK 互指；client_submission/fingerprint/execution 绑定列保持；旧列（conversation_id/subject_id）最终 DROP |
 | execution 行 | 源锚 = 源消息的新 Discussion 键（`source_discussion_kind/id` + 两可空锚列）；回填时断言旧锚与源消息一致，否则 RAISE；claim/lease/attempt/failure/deadline 原样；id 不变 |
 | output 行 | provenance：源 subject 为 root → `provenance_goal_discussion_id`；否则该 subject 的 `provenance_subject_discussion_id`；`source_subject_id` 列删除；**owner（goal_chat_id）与全部业务列不变**（事务尾用迁移前快照 md5 比对） |
@@ -602,15 +602,15 @@ ALTER TABLE goal_chat.subject
 
 ### 4.4 迁移阶段与执行顺序摘要（完整 SQL 见独立文件）
 
-**阶段 A（迁移 0084，修订轮 3）**：建 `subject_triage_owner_decision`（外部 ODR 验证结论）、`subject_triage_authorization_revocation`、`subject_triage_decision_delegate`、`subject_triage_batch`、`subject_triage_batch_closure`、`subject_legacy_triage`（全量快照 + `snapshot_digest` + `decided_by uuid FK core.principal`），全部 append-only；建规范化快照/逐字段比较函数、有效决策/待分诊视图；角色权限收敛 + 仅向能力角色授予 `record_owner_decision_verification`/`revoke_owner_decision`/`open_triage_batch`/`close_triage_batch`/`record_subject_legacy_triage` 的 SECURITY DEFINER EXECUTE。不改旧表/旧 CHECK。
+**阶段 A（迁移 0086，修订轮 3）**：建 `subject_triage_owner_decision`（外部 ODR 验证结论）、`subject_triage_authorization_revocation`、`subject_triage_decision_delegate`、`subject_triage_batch`、`subject_triage_batch_closure`、`subject_legacy_triage`（全量快照 + `snapshot_digest` + `decided_by uuid FK core.principal`），全部 append-only；建规范化快照/逐字段比较函数、有效决策/待分诊视图；角色权限收敛 + 仅向能力角色授予 `record_owner_decision_verification`/`revoke_owner_decision`/`open_triage_batch`/`close_triage_batch`/`record_subject_legacy_triage` 的 SECURITY DEFINER EXECUTE。不改旧表/旧 CHECK。
 
-**阶段 B（Owner 分诊 runbook，修订轮 3）**：可信验证服务核验外部 ODR（git commit SHA + 文件 SHA-256）并落 `subject_triage_owner_decision` → `open_triage_batch`（tenant/purpose/target/authorized_by/authorization_ref 由 DB 从决策派生）→ 逐行调用 `record_subject_legacy_triage(p_subject_id, p_outcome, p_decided_at, p_rationale, p_migration_batch)`（**无 `p_decided_by` 参数**；身份由 DB 从认证会话派生并实核；快照由 DB 从 `FOR UPDATE` 锁定行生成）→ 校验 `subject_legacy_triage_pending` 中 `pending_reason<>'ready'` 为 0 → 关闭批次 → 才可进入 0085。重复决定幂等；改判/快照变化追加 revision；授权撤销、批次关闭与直写均被拒绝。
+**阶段 B（Owner 分诊 runbook，修订轮 3）**：可信验证服务核验外部 ODR（git commit SHA + 文件 SHA-256）并落 `subject_triage_owner_decision` → `open_triage_batch`（tenant/purpose/target/authorized_by/authorization_ref 由 DB 从决策派生）→ 逐行调用 `record_subject_legacy_triage(p_subject_id, p_outcome, p_decided_at, p_rationale, p_migration_batch)`（**无 `p_decided_by` 参数**；身份由 DB 从认证会话派生并实核；快照由 DB 从 `FOR UPDATE` 锁定行生成）→ 校验 `subject_legacy_triage_pending` 中 `pending_reason<>'ready'` 为 0 → 关闭批次 → 才可进入 0087。重复决定幂等；改判/快照变化追加 revision；授权撤销、批次关闭与直写均被拒绝。
 
-**阶段 C（迁移 0085，单事务）步骤与前置/结果**：
+**阶段 C（迁移 0087，单事务）步骤与前置/结果**：
 
 | 步骤 | 内容 | 前置 | 结果/断言 |
 |---|---|---|---|
-| S0 | G-0 schema 版本 / G-1 静止 / G-2 锁 `goal_chat`+全部 inactive `subject` 行、授权未撤销 + **完整快照逐字段与 SHA-256 摘要比较** / 快照临时表 | 0084 已提交 + 能力角色已分离 | 不满足即 RAISE 全部回滚；行锁保持至 COMMIT |
+| S0 | G-0 schema 版本 / G-1 静止 / G-2 锁 `goal_chat`+全部 inactive `subject` 行、授权未撤销 + **完整快照逐字段与 SHA-256 摘要比较** / 快照临时表 | 0086 已提交 + 能力角色已分离 | 不满足即 RAISE 全部回滚；行锁保持至 COMMIT |
 | S1 | 建 goal_discussion、subject_discussion、subject_legacy_root、两张 legacy 表、discussion_timeline_entry、context_reference（含双向 FK/唯一索引）、旧表 ADD COLUMN（可空） | S0 | 新表全部就位，旧表数据未动 |
 | S2 | 回填 goal_discussion、subject_discussion | S1 | GD 数=旧 conversation 数；每个非 root Subject 恰一 SD |
 | S3 | Subject 结构改造：改名 `derived_from_subject_id` → 删 fork/旧索引/旧 CHECK → 建 `legacy_root_subject_id` FK → root 归档复制 → root activation/refresh 迁 legacy 并删除 → **S3-7 事务内二次快照/授权验证后**按台账改判 inactive → 新状态 CHECK/形状 → 回填 subject_discussion_id → root 直接子行脱离并写 legacy_root | S1/S2；S0 行锁持稳 | 旧 CHECK 先删后写新值；新 CHECK 后加；active 派生行不被 legacy 形状误伤 |
@@ -628,30 +628,30 @@ ALTER TABLE goal_chat.subject
 
 ### 4.5 守卫、验证 SQL 与分诊程序
 
-- G-0/G-1/G-2 SQL 见 [SQL 候选](MIGRATION-0084-0085-EXECUTABLE-SQL.md) §3 S0；G-2 在无 inactive 行时直接通过（台账空合法）；存在 inactive 时逐行要求：① 有效 Owner 授权决策（未撤销、purpose/target_migration 匹配、tenant 一致）；② **完整快照逐字段精确比较 + 规范化 SHA-256 摘要一致**（`subject_triage_snapshot_matches`，覆盖 Subject ID、tenant_id、goal_chat_id、原始 status、is_root、parent_subject_id、fork_message_id、title、description、created_at、updated_at、cognition_digest、cognition_digest_version，共 13 项）；③ S0 按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行至 COMMIT，S3-7 事务内二次验证；冲突 RAISE `migration_0085_triage_snapshot_conflict`，授权撤销 RAISE `migration_0085_triage_authorization_revoked`，缺决策 RAISE `migration_0085_inactive_untriaged`，指向非 inactive 行的过期决策 RAISE `migration_0085_stale_triage_decision`。
+- G-0/G-1/G-2 SQL 见 [SQL 候选](MIGRATION-0086-0087-EXECUTABLE-SQL.md) §3 S0；G-2 在无 inactive 行时直接通过（台账空合法）；存在 inactive 时逐行要求：① 有效 Owner 授权决策（未撤销、purpose/target_migration 匹配、tenant 一致）；② **完整快照逐字段精确比较 + 规范化 SHA-256 摘要一致**（`subject_triage_snapshot_matches`，覆盖 Subject ID、tenant_id、goal_chat_id、原始 status、is_root、parent_subject_id、fork_message_id、title、description、created_at、updated_at、cognition_digest、cognition_digest_version，共 13 项）；③ S0 按 PM-14 锁序锁定 `goal_chat` 与全部 inactive `subject` 行至 COMMIT，S3-7 事务内二次验证；冲突 RAISE `migration_0087_triage_snapshot_conflict`，授权撤销 RAISE `migration_0087_triage_authorization_revoked`，缺决策 RAISE `migration_0087_inactive_untriaged`，指向非 inactive 行的过期决策 RAISE `migration_0087_stale_triage_decision`。
 - 迁移前盘点 SQL（只读、迁移前留档）：在 SQL 候选 §4 D-1/D-2/D-5/D-6 的迁移前对应查询（旧列名版本）。
 - 事务尾断言 A1–A9（SQL 候选 §3 S12）：①旧表旧列旧索引不存在；②1:1 恰一（GoalChat↔GD、Subject↔SD 数量与互指）；③Root 清零/归档计数=快照/无孤儿/无 inactive root 无分诊；④Message↔entry 1:1 完整、计数=快照；⑤统一序号每 Discussion 1..n 连续无重复、next_sequence=max；⑥Execution 计数与源锚一致、Output 计数与 owner 签名不变；⑦无 inactive；abolished/legacy_inactive 数量=分诊计数；abolished_at=decided_at（不伪造）；非 active 的 SD 必 archived；⑧双指针全 NULL；⑨最终 Subject 数=旧非 root 数。
 - **inactive 分诊程序**（B2 修订轮 3；**并发与归属二次验证修订轮 4**）：见 SQL 候选 §2 阶段 B；分诊记录字段满足任务书要求（原始 Subject ID、tenant/goal_chat、原始 status、完整快照字段与 `snapshot_digest`、分诊结果、`decided_by` FK `core.principal`、`decided_at`、rationale、批次/版本、授权决策 FK），且以 append-only 台账保留历史改判。`record_subject_legacy_triage` 不接受 `p_decided_by`，由 DB 从可信服务设置的已认证 `core.principal` 派生并实核，防止普通调用者伪造决策人。
-- **B2-1 并发串行化规则（修订轮 4；事务隔离强制修订轮 5）**：`record_subject_legacy_triage` 先 `SELECT ... FROM subject_triage_batch WHERE batch_id=? FOR SHARE`，再 `SELECT ... FROM subject_triage_owner_decision WHERE decision_id=b.authorization_ref FOR SHARE`，取得两个锁后以新语句快照执行 `EXISTS(closure)` 与 `EXISTS(revocation)` 重检（READ COMMITTED 下等待锁后的下一条语句可见对端已提交事件）；`revoke_owner_decision` 对决策行 `FOR UPDATE` 后再检查已有撤销并 INSERT；`close_triage_batch` 对批次行 `FOR UPDATE` 后再检查已有关闭并 INSERT；`open_triage_batch` 对决策行 `FOR SHARE` 后重检撤销再 INSERT 批次。**先后关系**：同一行锁上先取得锁的事务决定顺序——分诊先持 SHARE 提交则撤销/关闭等待后生效（既有分诊行保留；关闭仅阻止新增）；撤销/关闭先持 UPDATE 提交则分诊等待后读到事件并 fail-closed。**G-2 后续拒绝**：已提交分诊行永不删除；撤销后 `subject_triage_owner_decision_effective` 不再返回该决策，G-2 `v_revoked` 命中并 RAISE `migration_0085_triage_authorization_revoked`，S3-7 二次验证同样拒绝，S12 A10 断言迁移提交时 `subject_triage_authorization_revocation` 为 0。**关闭批次后的已接受语义（未改变）**：关闭只阻止后续新增分诊（`triage_batch_closed`，零台账行）；关闭前已提交的分诊记录不因关闭而失效，G-2 按既有决定校验（除非授权随后被撤销）。**事务重启规则**：任何失败（含 `triage_subject_ownership_changed`、`triage_subject_not_inactive`、`triage_authorization_revoked`、`triage_batch_closed`、`triage_transaction_isolation_unsupported` 及锁等待后的归属/状态变化）都必须 ROLLBACK 后在新事务重新读取/加锁/验证；禁止同事务捕获异常后继续。**隔离级别（修订轮 5）**：`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage` 首句均调用 `goal_chat.assert_triage_transaction_isolation`；实际 `current_setting('transaction_isolation') <> 'read committed'` 时在任何业务写入前抛 `triage_transaction_isolation_unsupported` 并整体回滚（`READ COMMITTED` 为唯一支持级别；`REPEATABLE READ`/`SERIALIZABLE` 一律拒绝，不提供替代并发机制）。
-- **B2-2 Subject 归属二次验证（修订轮 4）**：初次普通 SELECT 只取 `(id, tenant_id, goal_chat_id)` 作为候选锁定对象；随后 `goal_chat ... WHERE tenant_id=候选.tenant_id AND id=候选.goal_chat_id FOR UPDATE` → `subject WHERE id=? FOR UPDATE`；锁定后比较 `s.id/s.tenant_id/s.goal_chat_id` 与候选三元组，任一不同 RAISE `triage_subject_ownership_changed`（fail-closed，且不得在锁定旧 GoalChat 后改用新归属静默重试）；再验证 `s.tenant_id = b.tenant_id = d.tenant_id`、`d.purpose='v04_inactive_triage'`、`d.target_migration='0085_goal_chat_v04_discussion_model'`、`s.status='inactive'`；快照与摘要只从已锁定行计算（父级关系/标题等变化无需依赖 `updated_at`，锁定行即权威；若已有旧 revision，摘要不同则追加新 revision 而非静默复用）。任一验证失败不插入 `subject_legacy_triage`。
-- **B3-1 能力隔离（修订轮 4；schema USAGE 闭环修订轮 5）**：详见 PM-15 角色/所有权矩阵；`append_discussion_timeline_entry` 属主 `aipm_timeline_fn`（NOLOGIN 专用函数执行角色）；触发器验证 `current_user='aipm_timeline_fn'` 而非 GUC；应用角色直写 entry/next_sequence 权限已 REVOKE 且非 `aipm_timeline_fn` 成员；`next_sequence` INSERT 初值仅 0、UPDATE 仅函数 +1；`aipm_timeline_fn` 显式持有 `goal_chat` 与 `core` schema USAGE（0085 S9-5），并由 S12 A11 / D-7 基于真实 `pg_catalog`/ACL 断言（角色属性、schema USAGE、成员资格不可被 PUBLIC/app/分诊角色切换、app entry 四类写权限与 `next_sequence` 更新为空、app EXECUTE append 为真、函数 owner/SECURITY DEFINER/search_path 固定且无废弃 GUC 依赖、fn 最小对象权限在位且无 entry UPDATE/DELETE/TRUNCATE 与 schema CREATE）；`aipm_migrator`（属主）与 DBA/超级用户为受信边界（属主可 DISABLE TRIGGER，超级用户可绕过一切），不声称防御超级用户。
+- **B2-1 并发串行化规则（修订轮 4；事务隔离强制修订轮 5）**：`record_subject_legacy_triage` 先 `SELECT ... FROM subject_triage_batch WHERE batch_id=? FOR SHARE`，再 `SELECT ... FROM subject_triage_owner_decision WHERE decision_id=b.authorization_ref FOR SHARE`，取得两个锁后以新语句快照执行 `EXISTS(closure)` 与 `EXISTS(revocation)` 重检（READ COMMITTED 下等待锁后的下一条语句可见对端已提交事件）；`revoke_owner_decision` 对决策行 `FOR UPDATE` 后再检查已有撤销并 INSERT；`close_triage_batch` 对批次行 `FOR UPDATE` 后再检查已有关闭并 INSERT；`open_triage_batch` 对决策行 `FOR SHARE` 后重检撤销再 INSERT 批次。**先后关系**：同一行锁上先取得锁的事务决定顺序——分诊先持 SHARE 提交则撤销/关闭等待后生效（既有分诊行保留；关闭仅阻止新增）；撤销/关闭先持 UPDATE 提交则分诊等待后读到事件并 fail-closed。**G-2 后续拒绝**：已提交分诊行永不删除；撤销后 `subject_triage_owner_decision_effective` 不再返回该决策，G-2 `v_revoked` 命中并 RAISE `migration_0087_triage_authorization_revoked`，S3-7 二次验证同样拒绝，S12 A10 断言迁移提交时 `subject_triage_authorization_revocation` 为 0。**关闭批次后的已接受语义（未改变）**：关闭只阻止后续新增分诊（`triage_batch_closed`，零台账行）；关闭前已提交的分诊记录不因关闭而失效，G-2 按既有决定校验（除非授权随后被撤销）。**事务重启规则**：任何失败（含 `triage_subject_ownership_changed`、`triage_subject_not_inactive`、`triage_authorization_revoked`、`triage_batch_closed`、`triage_transaction_isolation_unsupported` 及锁等待后的归属/状态变化）都必须 ROLLBACK 后在新事务重新读取/加锁/验证；禁止同事务捕获异常后继续。**隔离级别（修订轮 5）**：`record_owner_decision_verification`、`revoke_owner_decision`、`open_triage_batch`、`close_triage_batch`、`record_subject_legacy_triage` 首句均调用 `goal_chat.assert_triage_transaction_isolation`；实际 `current_setting('transaction_isolation') <> 'read committed'` 时在任何业务写入前抛 `triage_transaction_isolation_unsupported` 并整体回滚（`READ COMMITTED` 为唯一支持级别；`REPEATABLE READ`/`SERIALIZABLE` 一律拒绝，不提供替代并发机制）。
+- **B2-2 Subject 归属二次验证（修订轮 4）**：初次普通 SELECT 只取 `(id, tenant_id, goal_chat_id)` 作为候选锁定对象；随后 `goal_chat ... WHERE tenant_id=候选.tenant_id AND id=候选.goal_chat_id FOR UPDATE` → `subject WHERE id=? FOR UPDATE`；锁定后比较 `s.id/s.tenant_id/s.goal_chat_id` 与候选三元组，任一不同 RAISE `triage_subject_ownership_changed`（fail-closed，且不得在锁定旧 GoalChat 后改用新归属静默重试）；再验证 `s.tenant_id = b.tenant_id = d.tenant_id`、`d.purpose='v04_inactive_triage'`、`d.target_migration='0087_goal_chat_v04_discussion_model'`、`s.status='inactive'`；快照与摘要只从已锁定行计算（父级关系/标题等变化无需依赖 `updated_at`，锁定行即权威；若已有旧 revision，摘要不同则追加新 revision 而非静默复用）。任一验证失败不插入 `subject_legacy_triage`。
+- **B3-1 能力隔离（修订轮 4；schema USAGE 闭环修订轮 5）**：详见 PM-15 角色/所有权矩阵；`append_discussion_timeline_entry` 属主 `aipm_timeline_fn`（NOLOGIN 专用函数执行角色）；触发器验证 `current_user='aipm_timeline_fn'` 而非 GUC；应用角色直写 entry/next_sequence 权限已 REVOKE 且非 `aipm_timeline_fn` 成员；`next_sequence` INSERT 初值仅 0、UPDATE 仅函数 +1；`aipm_timeline_fn` 显式持有 `goal_chat` 与 `core` schema USAGE（0087 S9-5），并由 S12 A11 / D-7 基于真实 `pg_catalog`/ACL 断言（角色属性、schema USAGE、成员资格不可被 PUBLIC/app/分诊角色切换、app entry 四类写权限与 `next_sequence` 更新为空、app EXECUTE append 为真、函数 owner/SECURITY DEFINER/search_path 固定且无废弃 GUC 依赖、fn 最小对象权限在位且无 entry UPDATE/DELETE/TRUNCATE 与 schema CREATE）；`aipm_migrator`（属主）与 DBA/超级用户为受信边界（属主可 DISABLE TRIGGER，超级用户可绕过一切），不声称防御超级用户。
 - ** abolished_at 赋值规则**：仅 `outcome='abolished'` 且 Owner 在 `decided_at` 明确决定的行，`abolished_at = decided_at`；不取旧 `updated_at`、不取迁移 `now()`；`legacy_inactive` 恒 NULL；正常废除事务仍写 `now()`。
-- **新 state CHECK 建立时点**：0085 S3-7 写入新状态值之前先 S3-4 删旧 CHECK，写入完成后再 S3-8 加新 CHECK（同一事务，对外不可见中间态）。
+- **新 state CHECK 建立时点**：0087 S3-7 写入新状态值之前先 S3-4 删旧 CHECK，写入完成后再 S3-8 加新 CHECK（同一事务，对外不可见中间态）。
 
 ### 4.6 失败恢复、回滚与 fixtures 测试要求（B1/B2 更新）
 
 - **迁移前强制前置（DEV-决策-032 D32-1）**：正式迁移前必须完成旧 GoalChat/Subject/Discussion 等相关数据范围**盘点并留档**，形成**可恢复备份及恢复验证证据**（记录备份对象/范围、备份标识/校验和、恢复演练或恢复验证结果与责任人）；未完成盘点、无可恢复备份或恢复验证未通过时不得执行迁移。备份与恢复验证证据随迁移演练/执行记录归档（TEST 环境操作规程由部署 Task 承载，本任务不执行）。
 - 前置备份与恢复：迁移前 `pg_dump` goal_chat schema 及相关 `core`/依赖范围（具体范围由盘点结果确定），并以 `pg_restore` 到隔离环境验证可恢复；恢复验证证据（命令、对象范围、行数/校验、结果）必须留档。仅存在备份文件但未验证可恢复，不视为满足 D32-1。
-- 阶段 A 失败：0084 事务回滚，无残留；重跑幂等脚本即可。
+- 阶段 A 失败：0086 事务回滚，无残留；重跑幂等脚本即可。
 - 阶段 B 中断：台账 append-only + 函数幂等；重试同一决定不追加 revision；改判追加 revision；pending 视图持续暴露未决行。
-- 阶段 C 失败/中断：0085 单事务整体回滚（DDL 在 PostgreSQL 事务内可回滚），回到「旧 schema + 0084 台账」；已提交分诊记录不丢；修正后重跑 0085。无 journal、无需前滚；`pg_restore` 备份为最终兜底。
-- **BT-MIG 套件（实现任务交付；本任务仅定义，未执行）**：在 0076–0083 旧 schema 种子 fixtures 上实际执行 0084→（分诊）→0085 文件（顺序覆盖实际 DDL/DML 顺序）：
-  - BT-MIG-01 正常路径（无 inactive）：0084+0085 全绿；确定性（同 dump 两次迁移结果逐表一致）；每条 message 对应 1 条 entry 且 1:1。
-  - BT-MIG-02 存在 inactive 且**全部已分诊**（部分 abolished / 部分 legacy_inactive）：0085 成功；status/abolished_at/SD archived 与台账一致；abolished_at=decided_at（非 updated_at/now()）；legacy_inactive 不可指针引用/不可废除/不可追加。
-  - BT-MIG-03 存在 inactive 且**部分未分诊**：0085 G-2 RAISE `migration_0085_inactive_untriaged`，全库回滚（旧 schema 完整、main_conversation 仍在、无 goal_discussion）。
-  - BT-MIG-04 分诊中断、授权与重试（含 BT-AUTH-01…12）：分诊中途停止 → pending 视图列出未决行 → 0085 仍 G-2 中止；重试同一决定幂等；改判追加 revision 且 latest 生效；无授权角色建批次/分诊被权限拒绝；伪造 `decided_by` 无参数入口且直写台账被拒；授权撤销后继续分诊被拒且 G-2 fail-closed；批次关闭后新增分诊被拒；授权来源可追溯至外部 ODR git commit SHA + 文件 SHA-256；快照逐字段（title/parent/fork/status/tenant/goal_chat/description/cognition）变化均拒绝。
-  - BT-MIG-05 正式迁移中断与重试：在 S5 后注入错误（如临时触发器/测试钩子）→ 事务回滚无半迁移态、台账保留 → 重跑 0085 成功。
-  - BT-MIG-06 非终态 execution/refresh/member_assignment → G-1 中止 `migration_0085_not_quiescent`。
+- 阶段 C 失败/中断：0087 单事务整体回滚（DDL 在 PostgreSQL 事务内可回滚），回到「旧 schema + 0086 台账」；已提交分诊记录不丢；修正后重跑 0087。无 journal、无需前滚；`pg_restore` 备份为最终兜底。
+- **BT-MIG 套件（实现任务交付；本任务仅定义，未执行）**：在 0076–0083 旧 schema 种子 fixtures 上实际执行 0086→（分诊）→0087 文件（顺序覆盖实际 DDL/DML 顺序）：
+  - BT-MIG-01 正常路径（无 inactive）：0086+0087 全绿；确定性（同 dump 两次迁移结果逐表一致）；每条 message 对应 1 条 entry 且 1:1。
+  - BT-MIG-02 存在 inactive 且**全部已分诊**（部分 abolished / 部分 legacy_inactive）：0087 成功；status/abolished_at/SD archived 与台账一致；abolished_at=decided_at（非 updated_at/now()）；legacy_inactive 不可指针引用/不可废除/不可追加。
+  - BT-MIG-03 存在 inactive 且**部分未分诊**：0087 G-2 RAISE `migration_0087_inactive_untriaged`，全库回滚（旧 schema 完整、main_conversation 仍在、无 goal_discussion）。
+  - BT-MIG-04 分诊中断、授权与重试（含 BT-AUTH-01…12）：分诊中途停止 → pending 视图列出未决行 → 0087 仍 G-2 中止；重试同一决定幂等；改判追加 revision 且 latest 生效；无授权角色建批次/分诊被权限拒绝；伪造 `decided_by` 无参数入口且直写台账被拒；授权撤销后继续分诊被拒且 G-2 fail-closed；批次关闭后新增分诊被拒；授权来源可追溯至外部 ODR git commit SHA + 文件 SHA-256；快照逐字段（title/parent/fork/status/tenant/goal_chat/description/cognition）变化均拒绝。
+  - BT-MIG-05 正式迁移中断与重试：在 S5 后注入错误（如临时触发器/测试钩子）→ 事务回滚无半迁移态、台账保留 → 重跑 0087 成功。
+  - BT-MIG-06 非终态 execution/refresh/member_assignment → G-1 中止 `migration_0087_not_quiescent`。
   - BT-MIG-07 迁移后约束全部生效：PM-13 双向 NOT NULL/DEFERRABLE FK（拆对提交失败）、PM-10/PM-10-B 触发器、直接子级 FK、`legacy_inactive` 写入路径拒绝、B3 严格追加函数/不可变触发器/权限收敛在位（§4 D-7）。
   - BT-MIG-08 Root 归档完整性：legacy root 计数=旧 root 计数、字段抽样、activation/refresh legacy 计数一致、live root=0、`uq_subject_single_root` 不存在；root 直接子行 `derived_from NULL + legacy_root_subject_id` 正确。
   - BT-MIG-09 序号确定性：旧消息按 `(旧 sequence, id)` 重编号后每 Discussion 1..n、新旧单调保序、`next_sequence=max`；迁移后无重复无空洞。
@@ -664,11 +664,11 @@ ALTER TABLE goal_chat.subject
   - **B3-1 能力隔离（BT-CAP-01…06 + BT-TL 既有项重标注）**：aipm_app 直插 entry / 直改 next_sequence 被拒；普通角色设旧 GUC 后直插被拒；普通角色不能 `SET ROLE aipm_timeline_fn`；仅统一函数可走正常写入；函数属主/search_path/权限目录断言；旧/超前序号、Entry UPDATE/DELETE、并发连续、回滚无空洞、归档后拒绝、游标稳定。
   - **管理员信任边界声明**：需要表属主/超级用户构造的负向断言（如属主直插被触发器拒绝、属主 DISABLE TRIGGER）必须标注为「属主/管理员边界测试」，不得当作普通 SQL 角色隔离证据；超级用户可绕过一切约束，不纳入防御声明。
 - **修订轮 5 新增测试要求（定义见追溯矩阵 §7.7；全部「已定义但尚未执行」→ 需 Backend 实现在真实 PostgreSQL 上执行；可执行脚本见 `result/DEV-TASK-174/TEST-ROUND-5-ISOLATION-AND-CAPABILITY.sql` 与 `.sh`）**：
-  - **B2-1 事务隔离级别（BT-ISO-01…08）**：READ COMMITTED 下分诊先锁→撤销随后；撤销先锁→分诊随后；批次关闭与分诊并发（双向）；REPEATABLE READ 下分诊/撤销/关闭批次/开批次入口均明确被 `triage_transaction_isolation_unsupported` 拒绝且零业务行变化；SERIALIZABLE 下全部受控入口同样按策略拒绝；多分诊并发；回滚后重新提交；撤销/关闭已提交后 G-2 行为（撤销→`migration_0085_triage_authorization_revoked`；关闭→后续分诊被拒且零台账行，既有已提交行按已接受语义有效）。所有测试验证数据库实际行/异常结果，不只校验错误消息。
+  - **B2-1 事务隔离级别（BT-ISO-01…08）**：READ COMMITTED 下分诊先锁→撤销随后；撤销先锁→分诊随后；批次关闭与分诊并发（双向）；REPEATABLE READ 下分诊/撤销/关闭批次/开批次入口均明确被 `triage_transaction_isolation_unsupported` 拒绝且零业务行变化；SERIALIZABLE 下全部受控入口同样按策略拒绝；多分诊并发；回滚后重新提交；撤销/关闭已提交后 G-2 行为（撤销→`migration_0087_triage_authorization_revoked`；关闭→后续分诊被拒且零台账行，既有已提交行按已接受语义有效）。所有测试验证数据库实际行/异常结果，不只校验错误消息。
   - **B3-1 schema USAGE 与权限闭环（BT-CAP-07…12）**：aipm_app 调 append 成功且函数以 `aipm_timeline_fn` 身份访问 `goal_chat`/`core` 成功；aipm_app 直插 entry / 直改 next_sequence / 非授权角色设旧 GUC 后直插 / `SET ROLE aipm_timeline_fn` 均失败；权限断言在缺 schema USAGE 时能发现并失败；移除 fn 必要权限（如 `REVOKE USAGE ON SCHEMA goal_chat` 或 `REVOKE INSERT ON discussion_timeline_entry`）后测试明确失败，恢复后完整调用成功。管理员/超级用户属受信边界。
 - fixtures 测试分级：**全部为「已定义但尚未执行」→ 需实现任务阶段（Backend 实现 Task）在真实 PostgreSQL 上执行**（本任务无数据库访问与迁移授权）。
 
-**Owner 知情点（更新）**：① 测试数据映射保留但旧序列重编号为统一序号（不再保留旧全局 sequence）；② root 整行迁出至 `subject_legacy_root`；③ 备选 B（清空重建）已废止（DEV-决策-032 D32-1 = Option A 映射保留）；④ fork 可见性历史不转换；⑤ 存量命名确认人置 NULL；⑥ inactive 存在时：先跑阶段 A（0084），由 Owner 逐行分诊（Outcome 由 Owner 指定，不自动推断），再由阶段 C（0085）迁移；未分诊 fail-closed；⑦ `legacy_inactive` 为只读历史保留态，非 V0.4 生命周期状态，不进入新写路径；不伪造 `abolished_at`；其逐行结果以 Owner 授权分诊为准（DEV-决策-032 D32-1：映射保留；不作为自动 abolished 处理）。
+**Owner 知情点（更新）**：① 测试数据映射保留但旧序列重编号为统一序号（不再保留旧全局 sequence）；② root 整行迁出至 `subject_legacy_root`；③ 备选 B（清空重建）已废止（DEV-决策-032 D32-1 = Option A 映射保留）；④ fork 可见性历史不转换；⑤ 存量命名确认人置 NULL；⑥ inactive 存在时：先跑阶段 A（0086），由 Owner 逐行分诊（Outcome 由 Owner 指定，不自动推断），再由阶段 C（0087）迁移；未分诊 fail-closed；⑦ `legacy_inactive` 为只读历史保留态，非 V0.4 生命周期状态，不进入新写路径；不伪造 `abolished_at`；其逐行结果以 Owner 授权分诊为准（DEV-决策-032 D32-1：映射保留；不作为自动 abolished 处理）。
 
 ## 5. 索引与查询面清单（B3 更新）
 
@@ -697,3 +697,7 @@ ALTER TABLE goal_chat.subject
 - 不为存量数据伪造事实：不自动把 inactive 判为 abolished、不伪造 abolished_at、不伪造命名确认人、不伪造双指针初值。
 - 不把 `legacy_inactive` 作为 V0.4 生命周期状态引入新写路径；DEV-决策-032 D32-1 已裁决旧 Alpha 数据映射保留，`legacy_inactive` 保持只读历史保留态（不伪造 `abolished_at`）；不得由旧状态或间接信号推断 abolished，将来语义变更须另行提出 Owner 决策。
 - 不执行任何迁移/部署（本任务仅设计）。
+
+## Migration numbering update — Owner authorization (2026-12-28)
+
+The migration sequence is **0086** (inactive Subject triage preparation) followed by **0087** (formal V0.4 migration). This is a numbering-only adjustment because 0084/0085 were subsequently occupied by DEV-TASK-181 migrations on `ai-pm/master`. No physical-model semantics or migration behavior is changed.
