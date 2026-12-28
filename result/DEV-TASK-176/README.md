@@ -113,3 +113,10 @@ This remains a source-level declaration audit, not a live catalog verification o
 Gate 0 report §20 records exact comparison against the original Owner-accepted DEV-TASK-174 artifacts. The physical-model substantive body is unchanged; the R6 migration candidate's four fenced SQL blocks are byte-identical to the accepted version, with only an added D32-1 inventory/backup/restore precondition in prose. The R6 traceability changes align Vue 3 and DEV-032 status; all BT/CT/FT tests remain defined, not executed.
 
 The R6 physical-model and migration file blobs have not themselves been separately accepted as replacement blobs in the Owner record. The differences are currently classified as DEV-032 alignment and version-pinning/governance gap, not a discovered SQL semantic delta. Gate 0 still remains **PARTIAL — IMPLEMENTATION HOLD** pending transaction-lock graph, complete route/service proof and exact PR-head validation. No SQL was authored or executed.
+
+
+## Gate 0 transaction/lock graph progress (2026-12-28)
+
+Gate 0 report §21 expands the explicit lock-order map for lifecycle, Execution claim/finalize, context-manifest append, cognition refresh, Goal/Output writes, member orchestration and assignment paths. It distinguishes explicit row locks from UPDATE target-row locks and `EXISTS` fencing predicates. It also flags Output update's read/write race and the need to inspect helper call chains and PostgreSQL implicit FK locks.
+
+No deadlock-freedom claim is made. The graph remains partial pending helper expansion, all public entry-point call chains, exact synchronized PR-head review and independent-session concurrency tests. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
