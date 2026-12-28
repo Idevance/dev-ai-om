@@ -2,7 +2,7 @@
 
 **Task:** [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](../../docs/开发/任务/DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)  
 **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
-**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); Gate 0 branch synchronization completed at PR #89 HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; exact-HEAD Tiered CI Run `52247176011` in progress (three Tier 1 jobs skipped), prior reviewed source blobs unchanged, merge-result review and remaining query/route inventory pending; overall technical Owner Acceptance deferred  
+**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); PR #94 is the current Draft activation candidate at `07cfa5b244222bbc27ab29cd882e281bf7b847ef` with Tiered CI success; T-B0/T-B1 remain not started; migration numbering 0086/0087 is blocked because 0086 is now occupied by DEV-TASK-181; proposed 0087/0088 awaits Owner confirmation; overall technical Owner Acceptance deferred  
 **Implementation repository:** [Idevance/ai-pm](https://github.com/Idevance/ai-pm)  
 **Design baseline:** [DEV-TASK-174 Backend Owner acceptance](../DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 
@@ -49,7 +49,7 @@
 - [Identity, Project and Task route extraction — Phase 2M](IVP-IDENTITY-PROJECT-TASK-ROUTE-EXTRACTION-PHASE-2M.md): source-pinned route/auth/error extraction for principal self/admin, Team membership, Project membership/lifecycle, Task ownership-aware reads/schedule/manual completion, Task-Repository binding, dependencies and Task-Product/acceptance. Partial only; Product/Project info, service-level transaction depth and remaining modules are open.
 - [Product, Project Info, Execution and WorkPackage route extraction — Phase 2N](IVP-PRODUCT-PROJECT-EXECUTION-WORKPACKAGE-ROUTES-PHASE-2N.md): source-pinned extraction of Product ownership/membership/lifecycle/links, Project Info, Execution read projections and Product-rooted WorkPackage routes. Partial only; service-level transaction, concurrency/idempotency and DTO details remain open.
 
-**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `fc1ec7dd1b2970739e7f140dce8102bd31d875b9` (PR #89 HEAD; OPEN / Draft / Unmerged; synchronized with current master).
+**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend-sync-20261228`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend-sync-20261228) @ `07cfa5b244222bbc27ab29cd882e281bf7b847ef` (PR #94 HEAD; OPEN / Draft / Unmerged; based on `master@99134509`). PR #89 is closed as superseded.
 
 | Artifact | Status |
 |---|---|
