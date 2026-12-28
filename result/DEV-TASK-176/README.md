@@ -172,3 +172,10 @@ Gate 0 report §27 records a candidate remediation shape (not yet accepted): a p
 This mechanism is only a design proposal. It still requires exhaustive writer/role/trigger coverage, lock-order proof, rollback/deploy sequencing and independent-session PostgreSQL tests. It has not been added to or accepted in the DEV-TASK-174 candidate artifacts.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no implementation or migration SQL was changed.
+## Gate 0 — provider route-to-contract inventory
+
+Gate 0 report §28 pins current provider router `pm_goal_chat.rs` and the R6 HTTP contract candidate. It maps current GoalChat/Subject/Message/Output/Domain Context/Cognition/Execution/Lifecycle/Handoff routes to retain/change/retire dispositions, and lists the missing V0.4 Discussion timeline/reference, Subject pointer/name and abolish routes. Legacy Subject message read, Subject select and GoalChat-level message append must retire or be replaced by Discussion-scoped paths.
+
+The HTTP candidate requires opaque Discussion-bound keyset cursors, unified sequence ordering, Discussion-scoped message idempotency, context-reference creation without removal, direct-child active pointer checks, user-confirmed naming and explicit abolish preview/confirmation semantics. The provider candidate remains DRAFT. Exact Rust DTOs, per-error HTTP mapping, route-specific auth predicates and writer-gate integration remain open.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
