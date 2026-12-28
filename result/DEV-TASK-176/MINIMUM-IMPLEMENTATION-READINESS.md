@@ -117,15 +117,12 @@ This refresh changes no migration, HTTP, frontend, RabbitMQ, production database
 
 ## 10. Migration sequence collision recheck (2026-12-29)
 
-A fresh migration-directory inventory on `ai-pm` PR #94's exact base/head found that the previously Owner-authorized DEV-TASK-176 sequence `0086/0087` is no longer available:
+A fresh migration-directory inventory on `ai-pm/master` confirms that DEV-TASK-181 occupies `migrations/0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Migration 0086 remains untouched; 0087 and 0088 were free in the checked tree.
 
-- DEV-TASK-181 PR #91 merged into master at `99134509afce69afc7e01bebadf0f25c8b4d8500`.
-- Its migration `migrations/0086_remove_legacy_llm_roles.sql` is present at blob `b869cde5bb622d3f51d743400f3870a02fd075aa`.
-- This is a real occupied migration version, not a branch-local artifact. It must remain untouched.
-- The current migration directory ends at 0086; 0087 and 0088 were not present in the checked master tree.
+PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Run `52330776059`; PR #94 remains OPEN / Draft / Unmerged. Three affected-closure quick checks were skipped, not passed.
 
-**Required Owner confirmation:** the previously approved 0086/0087 sequence must not be silently reused or shifted. Proposed collision-free replacement is **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This is a numbering-only change, preserving the approved SQL/semantics, but requires Owner authorization before candidate files or migration code are renumbered.
+## 11. Owner-approved migration renumbering (2026-12-29)
 
-PR #94 itself is unaffected: exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` completed Tiered CI Run `52330776059` with overall success. Linux full-test shards 1–4, workspace doctests, public-registry build/Clippy/migration-version uniqueness/format checks, and Windows mirror-lock checks succeeded. Three affected-closure quick checks were skipped; they are not counted as passed. PR #94 remains OPEN / Draft / Unmerged.
+Owner explicitly approved the collision-free replacement sequence: **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This supersedes the 2026-12-28 0086/0087 allocation only as to numbering. The DEV-TASK-181 0086 migration is untouched. DEV-TASK-174 executable SQL and physical-model references are being aligned; no migration file has been created in `ai-pm/migrations`, no database was accessed, and no deployment or merge was performed.
 
-Until the numbering is confirmed, do not create DEV-TASK-176 migration files in `ai-pm/migrations`. No production/Alpha database operation, deployment, or merge was performed.
+T-B0/T-B1 remain NOT STARTED. The previously recorded TOCTOU findings remain unresolved and must be addressed with a minimal database-enforced serialization boundary and focused PostgreSQL proof before migration implementation proceeds.
