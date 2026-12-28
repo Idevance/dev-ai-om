@@ -165,3 +165,10 @@ Gate 0 report §26 identifies **G0-TOCTOU-02 (BLOCKER)**. Current 0085 S0 checks
 This is independent of G0-TOCTOU-01 (concurrent Owner Decision revocation / batch closure). Both require a database-enforced migration maintenance gate or equivalent complete writer exclusion, acquired before the G-1/G-2 checks and held through commit. It must cover GoalChat creation, message submission, worker/refresh/assignment writes and all triage governance functions. Independent-session tests must prove both writer-first and migration-first interleavings.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. Do not patch 0084/0085 SQL yet; first design the shared gate, enumerate every writer, prove lock order and define deterministic PostgreSQL concurrency tests. No source/SQL/database changes or migration/test execution.
+## Gate 0 — shared maintenance-gate remediation proposal
+
+Gate 0 report §27 records a candidate remediation shape (not yet accepted): a protected singleton schema-write gate row with shared-lock BEFORE DML triggers across all runtime writer tables and all stage-A triage governance tables. 0085 would take the gate row exclusively before G-1/G-2, wait for in-flight writers, perform the checks against a serialized state, and set a durable maintenance mode so old app/triage writes remain rejected after migration commit until compatible backend deployment and an explicit gate release. The migration role bypass must be protected by database-authenticated identity, not caller-set GUC.
+
+This mechanism is only a design proposal. It still requires exhaustive writer/role/trigger coverage, lock-order proof, rollback/deploy sequencing and independent-session PostgreSQL tests. It has not been added to or accepted in the DEV-TASK-174 candidate artifacts.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no implementation or migration SQL was changed.
