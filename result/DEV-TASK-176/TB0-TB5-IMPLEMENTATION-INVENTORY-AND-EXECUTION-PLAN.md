@@ -3,7 +3,7 @@
 - **Date:** 2026-12-29 (GMT+8; latest status addendum below)
 - **Repository:** `Idevance/ai-pm`
 - **Implementation branch:** `feat/dev-task-176-hci01-v04-backend-sync-20261228`
-- **PR:** [#94](https://github.com/Idevance/ai-pm/pull/94) (replaces superseded PR #94)
+- **PR:** [#94](https://github.com/Idevance/ai-pm/pull/94) (replaces superseded PR #89)
 - **Exact PR HEAD inspected:** `07cfa5b244222bbc27ab29cd882e281bf7b847ef`
 - **Base:** `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`
 - **Assessment type:** source/PR inventory and sequencing plan; not an independent review, runtime test, or Owner Acceptance.
@@ -34,7 +34,7 @@ This is a bounded negative search, not proof that no equivalent or differently n
 | Work package | Current status | Evidence and remaining gap |
 |---|---|---|
 | **T-B0 — capability roles and trusted ODR verification** | **NOT IMPLEMENTED / NOT EVIDENCED** | No migration, role setup, trusted ODR verification service, provenance binding or app-principal derivation change in PR #94. Preflight records no 0084/0085 migration. Requires exact role attributes, memberships, ACLs and adversarial bypass tests. |
-| **T-B1 — two-stage migration and per-row Owner triage** | **NOT IMPLEMENTED / NOT EVIDENCED** | No 0084/0085 SQL, triage ledger, snapshot digest, Owner runbook, legacy row inventory, backup/recovery package or isolated migration rehearsal in PR #89. Preflight explicitly says Alpha/local dataset identity, location, owner, row inventory and backup are not verified. No data access is authorized. |
+| **T-B1 — two-stage migration and per-row Owner triage** | **NOT IMPLEMENTED / NOT EVIDENCED** | No 0084/0085 SQL, triage ledger, snapshot digest, Owner runbook, legacy row inventory, backup/recovery package or isolated migration rehearsal in PR #94. Preflight explicitly says Alpha/local dataset identity, location, owner, row inventory and backup are not verified. No data access is authorized. |
 | **T-B2 — Discussion timeline, message and context reference** | **NOT IMPLEMENTED / NOT EVIDENCED** | No Discussion timeline schema/function, cross-type sequence, append-only enforcement, opaque cursor, context-reference creation or V0.4 timeline route in PR #89. Phase 2K records that the inspected legacy router had no Discussion routes, no context-reference timeline entries and only an integer Subject-message cursor. |
 | **T-B3 — Subject, pointers, abolish, naming and API guards** | **PARTIAL — activation guard only** | PR #89 fixes activate/deactivate serialization and rejects writes after GoalChat terminalization. It does not implement the full Subject ownership/visibility/derivation, pointer invariants, abolish guards, naming confirmation, idempotency or accepted V0.4 REST contract. Phase 2K/2L describe the legacy route inventory, not V0.4 conformance. |
 | **T-B4 — Worker / Execution / Output anchoring** | **LEGACY IMPLEMENTATION EXISTS; V0.4 RE-ANCHOR NOT EVIDENCED** | Preflight confirms existing Goal-chat Worker integration and DEV-TASK-168 behavior. Phase 2O/2P/2Q are source-extraction reports of legacy execution, fencing, orchestration and assignment semantics. PR #89 does not change worker, Execution, Output or timeline anchoring code. |
