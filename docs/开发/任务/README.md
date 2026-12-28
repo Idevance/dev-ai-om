@@ -420,7 +420,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **In Progress · Authorized（Owner 2026-12-27「按推荐」激活 OD-1…OD-5）** — WP-A 已推 [PR #88](https://github.com/Idevance/ai-pm/pull/88)（OPEN，**CI tier 2 全绿 @ `67c6438f`**，待合并）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B/WP-C/WP-F 未开始 | 等 Owner 合并授权（PR #88）；OD-2 真实 provider E2E 需选定隔离项目/非生产 Provider/最便宜模型；OD-4 设计任务待 G-01 合并并跑通真实协作后立项 |
+| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **In Progress · Authorized（Owner 2026-12-27「按推荐」激活 OD-1…OD-5）** — WP-A 已合并 ai-pm **`master@a47db0d5`**（[PR #88](https://github.com/Idevance/ai-pm/pull/88)，CI tier 2 全绿 @ `67c6438f`；G-01 关闭）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`（G-06 关闭）；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B/WP-C/WP-F 未开始 | OD-2 真实 provider E2E 需选定隔离项目/非生产 Provider/最便宜模型；WP-B/WP-F；OD-4 设计任务待跑通真实协作后立项 |
 
 ## CUT 通信与源码分析驱动认知更新 — 2026-12-27
 
