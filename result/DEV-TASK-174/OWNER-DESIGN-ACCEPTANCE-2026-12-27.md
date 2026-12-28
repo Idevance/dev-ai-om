@@ -65,3 +65,8 @@ The Backend portion of DEV-TASK-174 is now the accepted implementation baseline.
 - **Reason:** `Idevance/ai-pm/master` contains DEV-TASK-181 migration `0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Migration 0086 must remain untouched.
 - **Scope:** numbering and corresponding candidate identifiers/references only. The approved domain semantics, physical schema design, data-retention/mapping decisions, authorization rules and migration behavior are unchanged.
 - **Implementation boundary:** update DEV-TASK-174 candidate artifacts and DEV-TASK-176 planning references for 0087/0088. This does not authorize production/Alpha migration, deployment, merge, or DEV-TASK-177.
+
+
+## Owner superseding decision — Greenfield baseline correction (2026-12-29)
+
+**APPROVED / SUPERSEDES U-5 migration assumptions for DEV-TASK-176.** Owner clarified that AI-PM remains under development, has no users and has no historical data. The prior U-5 Option A preservation/mapping workflow was based on a legacy-data premise that does not exist in the current project. Do not inventory, back up, restore, map or per-row triage hypothetical legacy rows. Do not create the inactive-Subject preparation migration or its ODR/triage ledger and lock infrastructure. The formal HCI-01 V0.4 greenfield schema migration is 0087 (0086 is occupied by DEV-TASK-181). This changes the implementation/migration path, not the accepted user-facing V0.4 domain semantics. Ordinary runtime authorization, transaction integrity, concurrency and audit requirements remain. No database execution, deployment, merge or release is authorized.
