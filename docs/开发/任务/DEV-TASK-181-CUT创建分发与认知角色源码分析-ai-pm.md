@@ -1,0 +1,119 @@
+# DEV-TASK-181 — CUT 创建/分发与 AI 团队认知角色源码分析（Idevance/ai-pm）
+
+- Task ID: `DEV-TASK-181`
+- Goal: `DEV-GOAL-001`
+- Type: **ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW**（分阶段；设计须经独立评审与 Owner 批准后才进入实现）
+- Status: **Proposed**
+- Authorization: **Not Authorized** — Owner 2026-12-27 同意按 congition / ai-pm 两线立项；本次仅登记任务契约，未授权设计派发、代码实现、合并或部署
+- Last Updated: `2026-12-27`
+- Owner: Idevance Project Owner
+- Target repository: [`Idevance/ai-pm`](https://github.com/Idevance/ai-pm)
+- Governance Issue: 未创建（激活时由 Owner / 控制会话建单并回填）
+- Execution Links: None — not yet dispatched
+- Result Directory: `result/DEV-TASK-181/`（激活后创建 README 索引）
+- Related: [CUT 协议基线 V1](../../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（**已批准 0.1.1**）· [IVP-AI-PM-PROJC-CUT-001](../../../protocol/IVP-AI-PM-PROJC-CUT-001.md)（**已批准 0.1.0**）· [IVP-AI-PM-CANDIDATE-INTAKE-001](../../../protocol/IVP-AI-PM-CANDIDATE-INTAKE-001.md)（Draft 0.2.7，未启用）· 姊妹任务 [DEV-TASK-180](DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（congition 侧 CUT 客户端 SDK 与 KB/ProjC CUT 消费）
+- Source baseline（2026-12-27 实读）：
+  - `Idevance/ai-pm` `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`
+  - `Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`
+  - `Idevance/dev-ai-om` `main@067b4ffda41f65919aa76af1e809471461cfef7d`（登记时 HEAD）
+
+> **Owner 方向（2026-12-27 会话记录）：**「路径应该是 ai 团队的某个角色，分析源码，生成 CUT 然后调用 congition 项目的 sdk 通知 kb/pc/projC 的服务」；「CUT 是 congition 的通信模式，就是 client 发起 cut（Cognition Update Task），用于通知 PC/KB/ProjC 需要更改了」。Owner 对「一条 congition（CUT SDK + ProjC CUT 消费 + KB 服务）+ 一条 ai-pm（CUT 创建/分发 + 认知角色源码分析出 CUT）」两线立项方案答复「同意」。
+
+> **登记状态说明（2026-12-27）：** 本次仅登记任务契约，未收到设计派发或实现授权；保持 `Proposed / Not Authorized`。登记、Issue 创建与文档提交均不构成代码实施授权。
+
+> **权威边界提醒：** `CUT-PROTOCOL-BASELINE-V1` 规定 CUT 身份/内容生命周期、用户确认记录、冻结、分发跟踪归 AI-PM；KB / PC / ProjC 各自独立决策与消费；AI-PM 不预选目标服务。若 Owner 的方向意在调整该权威划分，应先以决策记录变更，不在本任务中私改基线。CUT 的客户端 SDK 与三服务消费端由 congition 提供（见 DEV-TASK-180）；本任务是 AI-PM 侧的 CUT 权威方与发起方。
+
+## 1. Objective
+
+在 `Idevance/ai-pm` 补齐「AI 团队认知角色分析源码 → 产出 CUT 草案 → 用户逐条确认/冻结 → AI-PM 向 KB / PC / ProjC 全量分发（调用 congition CUT 客户端 SDK）→ 终态回调与跟踪」整条链路：落地 CUT 领域对象与生命周期，并让 13 角色目录中的认知角色（`project_cognition` / `product_cognition` / `knowledge_manager` 之一，设计阶段定）具备源码分析并产出带证据 CUT 草案的执行能力。
+
+## 2. Current state（2026-12-27 实读核查）
+
+- `ai-pm/master@05cbe10` **没有任何 CUT 代码**：migrations 无 CUT 表；无 CUT 领域对象、创建/确认/冻结/分发/回调接收/Task 请求接收实现；无 cognition SDK/client 调用代码。
+- Goal-chat handoff：`cut_id` 恒为 null（`crates/pm-application/src/goal_chat/lifecycle.rs:11`；`apps/pm-api/tests/pm_goal_chat_s45.rs:380`）；Candidate Intake receiver 不在 Alpha（`migrations/0076_goal_chat.sql:24,390`；协议 Draft 0.2.7 未启用）。
+- AI 团队角色：13 角色目录含 `product_cognition` / `project_cognition` / `knowledge_manager`（`docs/project-ai-team-v2/ai-pm-project-ai-team-v1-review-draft-01-boundary-positioning-organization.md:197-203`），但种子只有 5 个 `role_key`：`project_manager` / `requirement_analyst` / `architect` / `developer` / `tester`（`crates/pm-domain/src/ai_role.rs:59-65`）；认知角色无模板、无启用行、无执行体。
+- 旧「读仓库快照 → 生成 KB digest / PC / ProjC 提案」实现（`crates/pm-ai/src/snapshot_model.rs`、`crates/pm-application/src/analysis_report.rs` 等）已于 2026-12-17 退役提交 `194f2b4` 与迁移 `0067_retire_kb_pc_projc.sql` 删除（`kb` / `pc` / `projc` / `platform` schema 物理删除）；不得复活旧 schema。
+- congition 侧现状：无 CUT 客户端 SDK；仅 `pc-service` 有 CUT 消费 HTTP 面（且域处理为接缝）；`projc-service` 无 CUT 消费；无 `kb-service`（详见 DEV-TASK-180 §2）。
+
+## 3. Scope
+
+### WP-A（设计前置，先行）
+
+1. **CUT 领域对象与生命周期设计**：CUT 身份与不可变内容、草案 → 用户逐条确认 → 冻结 + SHA-256 payload digest（与已批准 PC / ProjC 线路契约同一摘要口径）→ 向三服务逐服务 reserve / submit 的分发编排 → 终态回调接收（幂等）→ 服务发起 Task 请求接收；审计、可观测性与状态边界（AI-PM 不管理服务内部 processing 进度）。
+2. **「AI 团队认知角色 + 源码分析 → CUT 草案」设计**：
+   - 角色取用：13 角色目录中的 `project_cognition` / `product_cognition` / `knowledge_manager`（选型与是否需要扩展 Role Catalog / seed 角色）；
+   - 执行载体：在何种运行单元中做源码分析并产出 CUT 草案（例如项目 AI 团队 Task 执行 / Goal-chat 讨论 / Harness-via-MCP），与现有 Role Catalog / V2 启用机制的接入；
+   - 证据约束：草案须带证据引用（仓库/提交/文件/行），证据必须可核验，不得虚构；
+   - 用户确认门：LLM / 角色产出仅为草案，必须用户逐条确认；LLM 不得代为确认。
+3. **边界设计**：与 Goal-chat 候选材料交接 / Candidate Intake 的关系（是否纳入本任务、何时启用）；与 `ai.cognition_*` / `discovery` 等遗留认知机制的关系（不得写已删 schema）；与 DEV-TASK-180 SDK 的调用接口。
+4. 产出：设计候选 → 独立评审 → Owner 批准。**批准前不进入实现。**
+
+### WP-B（设计批准后另授权）CUT 领域与分发实现
+
+- `ai-pm` 内 CUT 持久化（迁移）、领域服务、应用接口；用户确认门；冻结 payload 与 digest；全量分发三服务（不预选、不过滤；`discarded` 是正常结果）；分发状态跟踪；终态回调接收幂等；Task 请求接收（协议双方已定部分）；审计与 worker 运行（沿用 worker 既有模式）。
+- 分发客户端接线：调用 congition 的 CUT 客户端 SDK（DEV-TASK-180 交付后接线；此前使用测试替身，不得手写协议偏离已批准契约）。
+
+### WP-C（设计批准后另授权）AI 团队认知角色与源码分析出 CUT 草案
+
+- 角色接入：`role_key` 进入种子 / Rust 白名单 / 能力目录（`ai.ai_executor_capability` ∩ `ai.project_agent_member` 解析口径不变）。
+- 源码分析执行：分析仓库源码 / 仓库事实，产出带证据的 CUT 草案（候选，不自动确认）；证据过滤与事实边界（对齐旧 snapshot 分析的 evidence 过滤教训）。
+
+## 4. Non-goals
+
+- 不修改 `congition` 仓库代码（CUT SDK、KB/ProjC 消费端归 [DEV-TASK-180](DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)）；
+- 不写 KB / PC / ProjC 权威 Markdown/Git 事实，不做领域决策、去重、冲突解决；
+- 不预选 / 过滤目标认知服务；不自动确认 CUT；不跳过用户确认门；
+- 不修改已批准协议语义（如需修订走协议修订提案）；
+- 不复活旧 `kb` / `pc` / `projc` schema 或旧快照分析链；
+- 不合并未授权 PR、不部署、不操作生产数据。
+
+## 5. Deliverables
+
+1. WP-A：CUT 领域/生命周期设计候选；AI 团队认知角色 + 源码分析出 CUT 草案的设计候选；独立评审与 Owner 批准记录。
+2. WP-B / WP-C 实现分支（迁移 + 领域 + 应用 + API + worker + 角色接入）+ 对话/任务链路测试与证据。
+3. `result/DEV-TASK-181/` 证据归档（README 索引、精确 commit、测试/CI 结果）。
+4. 独立评审报告与 Owner 验收记录。
+
+## 6. Verification baseline
+
+- **Source baseline**：`Idevance/ai-pm` `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`（登记时实读）；激活时须重新核验并钉住当时精确 HEAD。
+- **Behavior / contract baseline**：`CUT-PROTOCOL-BASELINE-V1`（Proposed 行为基线）、`IVP-AI-PM-PC-CUT-001 0.1.1`、`IVP-AI-PM-PROJC-CUT-001 0.1.0`；不变量：CUT 身份/内容生命周期与用户确认归 AI-PM；每条 CUT 由用户逐条确认；确认后冻结并计算摘要；向三服务全量分发；三服务各自独立决策；无跨服务事务/全局回滚。
+- **Test baseline**：ai-pm workspace 现有相关测试与迁移测试（激活时核实命令与基线）；新增 CUT / 角色 / 源码分析链路的单元、集成、契约与迁移测试。
+- **Coverage matrix**：正常路径 / 未确认不可分发 / 摘要不一致 / 幂等回调 / 重试 / 权限与租户隔离 / 并发 / 迁移兼容 / 角色解析与启用；逐项在激活时标记 Applicable 或 N/A 并给理由。
+- **Exit criteria**：设计经独立评审 + Owner 批准；实现经独立评审闭环 + 测试绿 + Owner 验收。
+- **Baseline provenance**：2026-12-27 实读 `ai-pm/master@05cbe10`、`congition/main@f8b748b`、`dev-ai-om/main@067b4ffd`；未执行运行态验证，均为源码/文档证据。
+
+## 7. Acceptance criteria
+
+- [ ] WP-A 设计候选经独立评审并获 Owner 批准（含角色选型、执行载体、证据约束、与 Goal-chat/Candidate Intake 的边界）。
+- [ ] CUT 领域对象与生命周期完整：用户逐条确认门、冻结与 digest、三服务全量分发（不预选）、回调幂等接收、Task 请求接收，测试证据齐全。
+- [ ] 至少一个 AI 团队认知角色具备源码分析能力并可产出带证据的 CUT 草案（不自动确认），有端到端测试/演示证据。
+- [ ] 分发客户端按 congition SDK 契约接线（SDK 交付前不得自造协议偏离）。
+- [ ] 独立评审完成且 BLOCKER/MAJOR 闭环；测试证据、结果归档、任务状态同步。
+- [ ] 残留未知、限制与后续工作显式记录。
+
+## 8. Dependencies and risks
+
+- **Dependencies**：[DEV-TASK-180](DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（congition CUT 客户端 SDK + KB/ProjC 消费端）；Owner 对 WP-A 设计的批准；`IVP-AI-PM-PC-CUT-001` / `IVP-AI-PM-PROJC-CUT-001` 已批准；KB 边界协议若未就绪，KB 分发可用契约替身验证但不得伪称已联调。
+- **Risks / blockers**：KB CUT 契约与 KB 服务尚不存在（KB 边只能后置）；AI 角色执行载体与现有 Role Catalog / Goal-chat / Task 执行的边界未定；`ai-pm` 正处 Goal-chat V0.4 迁移窗口（DEV-TASK-176），并行改动冲突需协调；不得复活已退役 `kb`/`pc`/`projc` schema。
+
+## 9. Authorization boundary
+
+- **Authorized actions**：本次仅登记任务契约（dev-ai-om 文档）。
+- **Prohibited actions**（激活前）：在 ai-pm 或任何仓库写代码/创建分支/PR/合并；部署；修改协议已批准语义。
+- **Authorization source**：Owner 2026-12-27 同意两线立项（仅立项登记）；后续激活/设计派发/实现授权须 Owner 明确决定并记录于本任务文件。
+- **Stop conditions**：发现与 CUT 基线或已批准协议语义冲突无法在任务内消化；需要变更 Owner 已批准决定；发现涉及其他仓库写权限边界。
+
+## 10. Execution and evidence
+
+| Date | Actor | Activity / transition | Evidence |
+|---|---|---|---|
+| 2026-12-27 | 控制会话 | 任务立项登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
+
+## 11. Status log
+
+- 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
+
+## 12. Completion / closure
+
+实现经独立评审闭环 + 测试/CI 证据 + Owner 验收后标记 Completed；任何代码实现须在 Owner 明确授权及 WP-A 设计批准后开始。
