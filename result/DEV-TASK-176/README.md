@@ -158,3 +158,10 @@ Required before implementation: a database-enforced governance write freeze or d
 PR #89 metadata was refreshed: OPEN / Draft / Unmerged, head `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; fetched metadata currently says `mergeable=false`. The PR body records exact-head CI 9 SUCCESS / 3 SKIPPED / 0 failed; skipped checks remain skipped. No formal review or overall Owner Acceptance is inferred.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No candidate SQL or ai-pm source was modified; no database access or migration/test execution; no merge/deployment.
+## Gate 0 — second 0085 quiescence TOCTOU blocker (2026-12-28)
+
+Gate 0 report §26 identifies **G0-TOCTOU-02 (BLOCKER)**. Current 0085 S0 checks for queued/running Execution, cognition_refresh and pending/running MemberAssignment before acquiring GoalChat locks, then does not recheck after acquiring them. Existing `append_user_message` takes GoalChat FOR UPDATE and inserts Message + queued Execution in one transaction; Worker claim also takes GoalChat first. A writer can therefore commit after G-1's check but before S0 obtains the GoalChat lock, leaving the migration to proceed without a fresh quiescence check. `create_goal_chat` can INSERT a new aggregate and is not excluded merely by locking existing GoalChat rows.
+
+This is independent of G0-TOCTOU-01 (concurrent Owner Decision revocation / batch closure). Both require a database-enforced migration maintenance gate or equivalent complete writer exclusion, acquired before the G-1/G-2 checks and held through commit. It must cover GoalChat creation, message submission, worker/refresh/assignment writes and all triage governance functions. Independent-session tests must prove both writer-first and migration-first interleavings.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. Do not patch 0084/0085 SQL yet; first design the shared gate, enumerate every writer, prove lock order and define deterministic PostgreSQL concurrency tests. No source/SQL/database changes or migration/test execution.
