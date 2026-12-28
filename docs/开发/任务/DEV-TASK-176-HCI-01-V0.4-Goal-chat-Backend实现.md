@@ -5,7 +5,7 @@
 - **Type:** IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
 - **Status:** **In Progress**
 - **Authorization:** **Authorized — Owner 2026-12-27 “go”**; scope-bound to this Task
-- **Last Updated:** 2026-12-28
+- **Last Updated:** 2026-12-29
 - **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
 - **Accepted design baseline:** [DEV-TASK-174 Backend Owner acceptance](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 - **Result archive:** [result/DEV-TASK-176/](../../../result/DEV-TASK-176/README.md)
@@ -29,7 +29,7 @@ Historical source audit baseline: `Idevance/ai-pm/master@05cbe10f7d5f5ba56336134
 
 ## 3. Frozen Owner decisions
 
-- **U-5 / existing data — Option A:** preserve/map existing Alpha/local GoalChat data. Produce a complete inventory and backup/recovery evidence. Every legacy inactive Subject is handled only by explicit per-row Owner authorization/outcome. Never infer `abolished` vs `legacy_inactive`, never fabricate `decided_by`, `decided_at`, rationale, ODR commit/file hash, or verification.
+- **Greenfield correction (Owner 2026-12-29):** this system is pre-production, has no users and no historical production data. The earlier U-5 legacy-data preservation/triage assumption is superseded for DEV-TASK-176. Do not inventory, back up, map, triage or preserve hypothetical legacy GoalChat/Subject rows. Build the accepted V0.4 model directly from an empty database.
 - **U-6 / context references:** Alpha provides no explicit removal. A context reference persists once created. No remove endpoint, delete/soft-delete path, or UI/backend semantics suggesting removal.
 - GoalChat, Subject and Discussion use the accepted independent HCI-01 V0.4 model; do not silently reuse legacy Conversation storage or import legacy implementation semantics.
 - Vue 3 `Idevance/ai-pm-frontend` is the sole active frontend direction. Backend work must not modify either frontend repository.
@@ -40,11 +40,10 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 
 ## 4. Scope and work packages
 
-### T-B0 — Capability roles and trusted Owner Decision Record verification
-- Establish `aipm_migrator`, `aipm_app`, `aipm_triage_verifier`, `aipm_triage_authorizer`, and `aipm_timeline_fn` with exact NOLOGIN/NOINHERIT/non-privileged/member boundaries from the accepted model.
-- Split runtime connection capabilities; no app or triage role can SET ROLE to `aipm_timeline_fn`.
-- Implement trusted ODR verification binding external Owner Decision Record repository/path, exact git commit SHA, file SHA-256, verifying principal and time; persist only after cryptographic/content provenance checks. Not exposed as ordinary REST.
-- Ensure `SET LOCAL app.owner_principal_id` is derived only after existing JWT/OwnerScope principal verification.
+### T-B0 — Minimum runtime database capabilities
+- Keep only database roles and function ownership/ACL boundaries required by the final V0.4 runtime model.
+- Do not create triage authorizer/verifier roles or an ODR verification subsystem for nonexistent legacy rows.
+- Preserve normal tenant/OwnerScope authorization and timeline append-function privilege boundaries.
 
 ### T-B1 — Two-stage migration and per-row Owner triage
 - Revalidate old schema and exact migration history; build seeded legacy fixtures based on actual 0076–0083 schema.
@@ -85,11 +84,11 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 ## 5. Acceptance criteria
 
 - **AC-176-01 — Exact baseline:** implementation references the accepted DEV-TASK-174 backend artifact blobs and HCI-01 V0.4/ODR; any deviation is a separately accepted change.
-- **AC-176-02 — Roles and ODR:** five capability roles have exact attributes/membership/ACL; trusted ODR verification is provenance-bound and unavailable to ordinary REST; app cannot impersonate verifier/authorizer/function roles.
-- **AC-176-03 — Migration 0084:** additive, idempotent where specified, does not alter legacy CHECK/old read behavior, records auditable triage authorization and full snapshots.
-- **AC-176-04 — Owner triage gate:** every inactive row is inventoried; each outcome is backed by explicit Owner authorization; no automatic inference; 0085 refuses missing/revoked/closed/mismatched/stale authorization and rolls back completely.
-- **AC-176-05 — Migration 0085:** deterministic atomic migration, root archive completeness/no orphans, correct legacy mapping and owner/provenance preservation, all S12 A1–A11 and D-7 catalog/ACL checks pass.
-- **AC-176-06 — Concurrency/security:** BT-CONC/TXN/TOCTOU/ISO/CAP pass on real PostgreSQL sessions; deadlock-free lock order; READ COMMITTED enforced; app direct writes, legacy GUC and SET ROLE bypasses fail.
+- **AC-176-02 — Runtime capabilities:** only required V0.4 roles, ownership and ACL boundaries exist; app cannot bypass privileged append functions or tenant/OwnerScope authorization.
+- **AC-176-03 — Migration 0087:** one greenfield V0.4 schema migration initializes correctly from an empty database; no historical-data preparation/triage migration exists.
+- **AC-176-04 — Domain schema:** accepted V0.4 tables, constraints, indexes, timeline model, ownership/provenance and invariants are present; no legacy root archival or row mapping is performed.
+- **AC-176-05 — Database validation:** catalog/ACL checks, empty-database initialization, migration failure/rollback and deterministic test setup pass.
+- **AC-176-06 — Concurrency/security:** real application concurrency requirements are tested with independent PostgreSQL sessions where relevant; retain normal transaction integrity, unique execution ownership and required row-level serialization. No migration-wide TOCTOU lock protocol is required.
 - **AC-176-07 — Timeline:** cross-type sequence uniqueness, strict append-only and immutable behavior, rollback has no sequence hole, cursor binding and stable keyset pagination pass.
 - **AC-176-08 — API/domain:** all accepted V0.4 domain and HTTP contract behaviors implemented; authorization fail-closed; idempotency/error envelopes match contract.
 - **AC-176-09 — Regression:** DEV-TASK-168 member_team/execution/domain_context and existing unrelated Goal-chat behavior have zero regressions; all required BT/CT and tiered CI/PA-08 pass on exact final SHA.
@@ -138,3 +137,18 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 | 2026-12-28 | Project Control | PR branch baseline synchronized; Gate 0 partial | Merged current `master@601d8205` into PR #89 at `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; PR remains OPEN / Draft / Unmerged. Fresh exact-HEAD CI and merge-result review remain pending. Gate 0 inventory records current 0076–0083 tables, GoalChat application SQL table-name surfaces, V0.4 provider route deltas and 0084/0085 design-only shape. Full query/lock-order and route DTO/auth/error/idempotency matrices remain open. No migration authored or executed. |
 
 | 2026-12-28 | GitHub Actions / Project Control | Exact-HEAD CI started on synchronized branch | Tiered CI Run `52247176011` targets `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; change-impact triage succeeded, four Tier 2 jobs were running and three Tier 1 jobs were skipped at latest check. Final CI conclusion pending. |
+
+
+## 10. Owner correction — greenfield implementation boundary (2026-12-29)
+
+Owner clarified that AI-PM is still under development, has no users and has no historical data. This instruction supersedes the earlier U-5/Alpha-local preservation assumption for DEV-TASK-176 and all derived migration/triage planning. The repository `AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.md` already state the same greenfield rule.
+
+Consequences:
+- Cancel the inactive-Subject preparation migration (previously allocated 0087). It is not to be created.
+- Migration 0088 is not needed as a second stage. Reassign the formal V0.4 schema migration to **0087**, the next free migration after DEV-TASK-181's 0086.
+- Remove historical-row inventory, backup/restore, per-row Owner decisions, ODR provenance verification for legacy triage, root archival/mapping and associated triage ledgers/functions/roles.
+- Remove G0-TOCTOU-01/02 and migration-wide lock sets as implementation blockers. They only protected the abandoned historical-data workflow.
+- Preserve ordinary runtime transaction integrity, tenant authorization, execution ownership/fencing, and only the row locks needed by real concurrent business operations.
+- Build and test from an empty database. Inspect existing references before replacing structures; do not preserve never-released behavior merely for compatibility.
+
+No database has been accessed or migrated. No production/Alpha operation, deployment, merge or release is authorized by this correction.
