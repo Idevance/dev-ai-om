@@ -317,3 +317,44 @@ The two files changed by PR #89 relative to current master were fetched at both 
 | `crates/pm-application/tests/goal_chat_domain_context.rs` | `70e8c8b72d39bea22c38aca54b34375745ac5022` | same |
 
 GitHub compare `master...feat/dev-task-176-hci01-v04-backend` reports exactly these two files as the branch delta; the three master-side DEV-TASK-179 changes are now in the common base. This establishes source-blob identity for the previously reviewed activation/test patch, but it is **not** a new independent review of the merge commit and does not replace exact-HEAD CI. Run `52247176011` remains in progress.
+
+
+## 13. DDL declaration census and exact-HEAD CI refresh (2026-12-28)
+
+### 13.1 Migration DDL census
+
+The current master files 0076–0083 were fetched individually and scanned for explicit CREATE TABLE, ALTER TABLE, named CONSTRAINT, and CREATE INDEX declarations. This is a declaration census, not a substitute for a full catalog snapshot or a parsed column-by-column schema manifest.
+
+| Migration | CREATE TABLE | ALTER TABLE targets | Named constraints (distinct) | Index declarations |
+|---|---:|---:|---:|---:|
+| 0076 | 10 | 3 | 60 | 12 |
+| 0077 | 0 | 1 | 1 | 0 |
+| 0078 | 2 | 1 | 16 | 5 |
+| 0079 | 0 | 4 | 6 | 1 |
+| 0080 | 0 | 17 | 61 | 8 |
+| 0081 | 0 | 5 | 10 | 0 |
+| 0082 | 1 | 0 | 4 | 3 |
+| 0083 | 2 | 5 | 8 | 1 |
+
+Exact source blobs remain those recorded in §2. 0079–0081 materially alter non-GoalChat schemas and must remain in the complete migration-chain baseline, even though 0084/0085 are GoalChat-focused. 0083 alters ai.team_llm_model_policy, ai.project_ai_model_override, goal_chat.goal_chat, goal_chat.execution, and goal_chat.context_manifest, and creates goal_chat.team_member and goal_chat.member_assignment. The later implementation must explicitly preserve these DEV-TASK-168 fields, role keys, assignment constraints, and runtime behavior.
+
+### 13.2 Exact synchronized-head CI refresh
+
+A fresh read of GitHub Actions Run [52247176011](https://github.com/Idevance/ai-pm/actions/runs/52247176011) and its 12 jobs confirms it is bound to exact HEAD fc1ec7dd1b2970739e7f140dce8102bd31d875b9.
+
+At this observation:
+- SUCCESS (5): change impact triage; Linux test archive; public-registry build/Clippy; Windows mirror-lock; Linux workspace doctests.
+- SKIPPED (3): Windows affected-closure checks; Rust quick checks; Rust affected-closure tests. Skipped is not PASS.
+- IN_PROGRESS (4): Linux full-workspace test shards 1/4, 2/4, 3/4 and 4/4. Each had entered the complete-workspace test partition step; none had a final conclusion at this observation.
+- No final workflow conclusion was available. Do not record exact-HEAD CI as PASS until all four shards finish and the run conclusion is terminal.
+
+### 13.3 Gate 0 remaining work
+
+This DDL census improves the migration-chain map but does not close the remaining Gate 0 obligations:
+1. Full column-by-column and constraint/FK/index semantics manifest for the 0076–0083 GoalChat tables, including cross-migration alterations.
+2. Query-by-query SQL call-site and transaction/lock-order map across activation, lifecycle, workspace, execution, orchestration, member, refresh, cognition and discovery.
+3. Route-by-route current-vs-contract DTO, status, authorization, error and idempotency extraction, including explicit legacy-route disposition and preservation of DEV-TASK-168 member routes.
+4. A line-level semantic reconciliation of the original Owner-accepted physical/migration/traceability blobs with their R6 current blobs and DEV-032. HTTP R6 blob ba3af590b0fd0c6b932596a990e39b6d38d1c0bf is separately accepted by the appended Owner acceptance update; do not generalize that acceptance to the other three artifacts.
+5. Runtime/migration principal separation and deployment wiring design, plus an isolated PostgreSQL fixture/rehearsal plan. No live/Alpha/production database is to be accessed.
+
+**Decision remains GATE 0 PARTIAL — IMPLEMENTATION HOLD.** The synchronized branch and current migration numbering are verified. Do not start authoring 0084/0085 until the above query/schema/route and acceptance-input reconciliations are complete.
