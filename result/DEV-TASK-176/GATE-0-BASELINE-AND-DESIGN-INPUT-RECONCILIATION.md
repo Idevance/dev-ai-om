@@ -883,3 +883,38 @@ Open source-level work remains:
 4. Reconcile these legacy lock families with the candidate 0084/0085 Discussion/Subject/triage lock protocol and prove races in PostgreSQL using independent sessions.
 
 **Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No 0084/0085 SQL was authored or executed in this pass. No PR #89 mutation, merge, deployment, or database access was performed.
+
+
+## 24. Cognition digest and shared audit helper expansion（2026-12-28）
+
+继续检查 `Idevance/ai-pm@master` 的共享 helper：
+
+| Module | Blob SHA | 关注点 |
+|---|---|---|
+| `goal_chat/cognition.rs` | `d71601eacadafaaadad3de40b71776d00d258276` | `write_digest_bump_tx` / `write_digest_cas_tx` |
+| `pm_write/audit.rs` | `1a8814d8794120979e4cc55899f8bb2081ab6242` | Project/Product audit append variants |
+
+### 24.1 Subject cognition digest
+
+- `write_digest_bump_tx` 是单条 `UPDATE goal_chat.subject`：按 tenant/GoalChat/Subject 主键谓词写 envelope 并递增 cognition_digest_version。它不先 SELECT/FOR UPDATE；UPDATE 本身取得 Subject 目标行写锁。
+- `write_digest_cas_tx` 同样以单条 Subject UPDATE 实现 CAS：附加 `cognition_digest_version = expected_version` 条件，成功递增版本，零行映射 `digest_superseded`。它也不先 SELECT/FOR UPDATE。
+- Refresh successful finalize 的调用顺序是持有 GoalChat 行锁后执行 Subject CAS UPDATE，再更新 cognition_refresh；因此显式/目标写锁顺序为 GoalChat → Subject → cognition_refresh。
+- Worker `finalize_completed` 在已持有 GoalChat → Execution 锁后调用 bump helper，形成 GoalChat → Execution → Subject → Message/Execution-finalize 的事务内写序（Output retain/create 若有则在 Subject bump 之前）。
+- 这两个 helper 的注释把 GoalChat 锁责任交给调用方；不能把 helper 自身当作已封装完整聚合锁策略。其他直接调用方必须逐一核验是否持有正确父锁。
+
+### 24.2 Shared audit append variants
+
+- Project audit append 通过 INSERT 写 `governance.audit_log`，tenant_id 从 `core.project` 子查询取得；Product audit append 显式写 tenant_id 且 project_id=NULL。
+- `*_with_after` 变体只是额外写入 after_data，未发现它们先 SELECT/FOR UPDATE GoalChat、Execution、MemberAssignment 或 owner rows。
+- 因此审计 helper 本身不是业务聚合锁；它会取得 audit_log 的 INSERT/index/FK 所需锁，并在 Project 变体中读取 Project tenant_id。确切 FK/index 锁细节仍取决于迁移定义和 PostgreSQL 执行计划，静态 helper 源码不足以断言其完整锁集合。
+- GoalChat member orchestration 与 execution cancellation 将审计追加放在业务状态 UPDATE 之后、同一事务 commit 之前。后续 0084/0085 若添加 Discussion/triage audit linkage，不应假定 audit append 能替代任何 domain row lock，也不应反转已确立的业务锁序。
+
+### 24.3 Revised lock graph additions
+
+| Path | Refined write-lock order |
+|---|---|
+| Worker finalize with digest | GoalChat FOR UPDATE → Execution FOR UPDATE → Conversation UPDATE → optional Output/OutputSource writes → Subject digest UPDATE → Message INSERT → Execution UPDATE |
+| Refresh successful finalize | GoalChat FOR UPDATE → Subject digest CAS UPDATE → cognition_refresh UPDATE |
+| Project/Product audit append | Existing caller-held domain locks → audit_log INSERT; helper adds no explicit domain row lock |
+
+**Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** 本节仅完成 helper SQL 源码展开；尚未完成所有 helper caller 盘点、审计表 FK/index catalog 全量核验或 PostgreSQL 独立会话锁测试。没有修改 ai-pm 源码，没有写入/执行 0084/0085，没有访问任何数据库。
