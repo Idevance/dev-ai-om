@@ -110,11 +110,13 @@
 |---|---|---|---|
 | 2026-12-27 | 控制会话 | 任务立项登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
 | 2026-12-28 | 控制会话 | Owner「授权」→ 激活并进入 WP-A 设计前置（In Progress）；Governance Issue 建单 | Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)；激活登记提交 |
+| 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 客户端 SDK 设计说明 V0.1（Draft）；KB CUT 线路契约草案 `protocol/IVP-AI-PM-KB-CUT-001.md` 0.1.0（Draft）；协议目录登记与设计索引登记 | `docs/设计/CUT-客户端SDK-设计说明-V0.1.md`；`protocol/IVP-AI-PM-KB-CUT-001.md`；`protocol/catalog/README.md`；`docs/设计/README.md`；提交见 dev-ai-om main |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/C/D/E）未授权。Actor：控制会话 / Owner。
+- 2026-12-28: WP-A 设计候选已产出（SDK 设计说明 V0.1 + KB-CUT Draft 0.1.0），待**独立评审**；评审后按结论修订并报 Owner 批准。Actor：控制会话。
 
 ## 12. Completion / closure
 

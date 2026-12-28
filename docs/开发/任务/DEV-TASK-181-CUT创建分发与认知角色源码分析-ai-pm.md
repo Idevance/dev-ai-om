@@ -112,11 +112,13 @@
 |---|---|---|---|
 | 2026-12-27 | 控制会话 | 任务立项登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
 | 2026-12-28 | 控制会话 | Owner「授权」→ 激活并进入 WP-A 设计前置（In Progress）；Governance Issue 建单 | Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)；激活登记提交 |
+| 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 创建/分发与认知角色源码分析设计候选 V0.1（含 AMP-1 payload 内容模型候选文本）；设计索引登记 | `docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.1.md`；`docs/设计/README.md`；提交见 dev-ai-om main |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/WP-C）未授权。Actor：控制会话 / Owner。
+- 2026-12-28: WP-A 设计候选已产出，待**独立评审**；评审后按结论修订并报 Owner 批准。Actor：控制会话。
 
 ## 12. Completion / closure
 
