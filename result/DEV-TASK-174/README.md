@@ -108,6 +108,6 @@ Executor commits（原轮，rebase 到主线 `907b124a` 后最终链）：`e2ffe
 
 
 
-## Migration numbering update — 2026-12-28
+## Migration numbering update — 2026-12-29
 
-Owner authorized DEV-TASK-176 to use **0086** for inactive Subject triage preparation and **0087** for the formal V0.4 migration. The former 0084/0085 slots are occupied by DEV-TASK-181 and remain untouched. This changes migration identifiers only; it does not change the accepted V0.4 domain model or authorize production migration/deployment. See the Owner authorization appended to `OWNER-DESIGN-ACCEPTANCE-2026-12-27.md`.
+Owner superseded the earlier 0086/0087 allocation and approved **0087** for inactive Subject triage preparation and **0088** for the formal V0.4 migration, because DEV-TASK-181 occupies migration 0086. Existing DEV-TASK-181 migrations 0084/0085/0086 remain untouched. This changes identifiers only; it does not change the accepted V0.4 domain model or authorize production migration/deployment. See the latest Owner authorization appended to `OWNER-DESIGN-ACCEPTANCE-2026-12-27.md`.
