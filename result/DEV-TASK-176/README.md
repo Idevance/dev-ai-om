@@ -216,3 +216,8 @@ Source inspection at `ai-pm/master@99134509afce69afc7e01bebadf0f25c8b4d8500` con
 This is **not yet a proven fix**. G0-TOCTOU-01/02 remain OPEN until independent PostgreSQL sessions verify writer-first, migration-first, existing-active-state detection, and lock-timeout fail-closed behavior. T-B0/T-B1 implementation remains NOT STARTED; no migration file was created in `ai-pm/migrations`, no DB was accessed, and no production/Alpha operation occurred.
 
 PR #94's body was refreshed to reflect the Owner-approved 0087/0088 numbering and the unproven lock candidate. PR #94 remains OPEN / Draft / Unmerged at `07cfa5b244222bbc27ab29cd882e281bf7b847ef`.
+
+
+## Owner correction — greenfield boundary (2026-12-29)
+
+AI-PM is pre-production, has no users and has no historical data. This supersedes the earlier legacy-data preservation and inactive-Subject triage assumption for DEV-TASK-176. The 0087 triage-preparation migration is cancelled; there is no 0088 second stage. The formal V0.4 greenfield schema migration is 0087 (0086 remains DEV-TASK-181-owned and untouched). No historical inventory, backup/restore, per-row Owner triage, ODR triage verification, root archival/mapping, triage ledger, migration-wide lock protocol, or G0-TOCTOU-01/02 blocker is required. Keep normal runtime transaction integrity, execution fencing, tenant authorization and only business-required row locks. Implement and validate from an empty database.
