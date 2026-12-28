@@ -12,7 +12,7 @@
 
 ## Frozen decisions
 
-- U-5: preserve/map existing Alpha/local GoalChat data (Option A), inventory and backup; explicit per-row Owner decision for each legacy inactive Subject.
+- U-5 legacy-data preservation/triage: superseded for DEV-TASK-176 by Owner greenfield correction 2026-12-29; no users or historical data, initialize V0.4 from empty database.
 - U-6: Alpha has no explicit context-reference removal; references persist once created.
 
 ## Execution artifacts
