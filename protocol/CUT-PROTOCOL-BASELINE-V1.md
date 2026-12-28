@@ -1,7 +1,7 @@
 # CUT Protocol Baseline V1
 
 - Protocol ID: `IVP-AI-PM-COGNITION-CUT-001`
-- Status: **Proposed — Owner-confirmed design baseline; wire-level details remain TBD**
+- Status: **Proposed — Owner-confirmed design baseline; wire-level details remain TBD; AMP-1 CUT payload content model frozen V1.0（2026-12-28，DEV-决策-034 D34-4，见 §16）**
 - Contract version: `1.0` (design baseline; not implementation-ready)
 - Effective date: 2026-12-16
 - Provider / authority owners: AI-PM (CUT creation and dispatch); KB, Product Cognition (PC), Project Cognition (ProjC) (independent consumption and domain decisions)
@@ -311,6 +311,65 @@ The behavioral decisions above are Owner-confirmed. The following protocol bindi
 
 No implementation may guess these details from this baseline.
 
-## 15. Change history
+## 15. AMP-1 — CUT payload 内容模型 V1（冻结，2026-12-28，DEV-决策-034 D34-4）
+
+> **状态：FROZEN V1.0（Owner 2026-12-28 依据 DEV-决策-034 D34-4 按设计候选 V0.2 §4 候选文本 + AMP-MINOR 1–4 补齐冻结）。** 本节只定义跨边界 CUT payload 的内容模型；线路字段、端点、鉴权、幂等与回调以三份边界协议（PC 0.1.1 / ProjC 0.1.0 / KB 0.1.1）为准，本节不改其既有语义。KB / PC / ProjC 收到 CUT 后的域内处理彼此独立（CUT 基线 §2、DEV-决策-034 D34-1）。
+
+### 15.1 编码、摘要与上限
+
+1. `payload` 为 JSON 对象；规范化字节序列 = RFC 8785 JCS；`payload_digest` = `sha256:` + SHA-256(JCS 字节) 的 64 位小写十六进制（与 PC 0.1.1 §5.6 同一 profile，三服务共用同一摘要）。
+2. 上限：JCS 字节 ≤ 1 MiB；`title` ≤ 200 字符；`summary` ≤ 1000 字符；`statement`/`rationale` 为 Markdown 文本。
+3. 标识符与时间戳一律为字符串（UUID 为小写连字符形式；时间为 RFC 3339 UTC，毫秒精度）；数值仅用于 `line_start`/`line_end`。
+4. 未列入本节的顶层字段在 V1 中为保留扩展位，消费者不得依赖其语义；对未定义字段的拒绝/忽略策略由各服务按自身边界协议与 schema 校验执行，但不得把未知合法扩展字段当作领域决策依据。
+5. `payload` 在 AI-PM 确认冻结时确定并不再变更；`frozen_at` 由 AI-PM 在 confirm 冻结时写入，与 `frozen_payload` 一致。
+
+### 15.2 字段集（必填/可选）
+
+| 字段 | 必填 | 类型 / 取值 | 说明 |
+|---|---|---|---|
+| `cut_id` | 必填 | UUID 字符串 | 与 `cognition.cut.id` 同一值；跨边界 CUT 身份 |
+| `tenant_id` | 必填 | 不透明字符串 | 线路信封的 `tenant_id` 为**传输权威**；payload 内 `tenant_id` 仅作内容留痕，AI-PM 提交前与冻结前校验二者相等，不等则不提交/不冻结 |
+| `title` | 必填 | 字符串（≤ 200 字符） | CUT 标题 |
+| `summary` | 必填 | 字符串（≤ 1000 字符） | 摘要 |
+| `statement` | 必填 | Markdown 字符串（非空） | 待吸收/评估的认知陈述正文 |
+| `rationale` | 可选 | Markdown 字符串 | 为什么值得更新 |
+| `source` | 必填 | 对象 `{kind, ref}` | `kind ∈ {source_analysis, conversation, task, human, discovery, engineering}`；`ref` 为来源引用对象（如 `{task_id, execution_id}`、`{conversation_id}` 等，随 kind 语义由产生方与消费方约定） |
+| `evidence` | 必填 | 数组（可为空数组） | 证据条目；字段见 §15.3。无证据的主张必须标注为「推断/待确认」，不得冒充证据 |
+| `relations` | 可选 | 对象 `{requirements?, tasks?, cuts?}` | `requirements`：requirement id 字符串数组；`tasks`：task id 字符串数组；`cuts`：`[{relation, cut_id}]`，`relation ∈ {related_to, depends_on, supersedes, derived_from}`，禁止 `cut_id` 等于自身 `cut_id` |
+| `created_at` | 必填 | RFC 3339 字符串 | 草案创建时间 |
+| `frozen_at` | 必填（冻结 payload） | RFC 3339 字符串 | AI-PM 确认冻结时间 |
+
+**不进入跨边界 payload 的字段（AMP-MINOR 1）**：`created_by` / `confirmed_by` / 确认记录归 AI-PM 本地（`cognition.cut`），不跨服务暴露；CUT 确认不迁移人类权限，不得借 payload 冒充人类决策主体。
+
+### 15.3 `evidence[]` 条目
+
+1. `kind` 必填，枚举：`repo_file` / `repo_commit` / `requirement` / `task` / `conversation` / `doc`（与 `cognition.cut_evidence.kind` CHECK 一致）。
+2. `repo_file` 必填：`repo`（repo 标识）、`commit`（完整 OID，`sha1:`/`sha256:` 前缀）、`path`、`line_start`、`line_end`（1-based 闭区间，`line_start ≤ line_end`）；`quote_sha256` 可选，格式 `sha256:<64 位小写十六进制>`。
+3. `repo_commit` 必填：`repo`、`commit`；可带 `path`/行范围。
+4. `requirement` / `task` / `conversation` / `doc`：必填 `kind` 与对应引用标识（`ref` 或 kind 对应 id 字段）；不得虚构引用。
+5. **命名映射（AMP-MINOR 4）**：payload `evidence.repo` / `evidence.commit` 分别对应库表 `repo_id` / `commit_sha`；`frozen_at` 由 AI-PM 写入；`quote_sha256` 规范化口径如下。
+6. **`quote_sha256` 规范化（消除 CRLF 假 mismatch）**：以 `git show <commit>:<path>` 的 **blob 原始字节**为准，按 `\n`（0x0A）切行，**行尾换行符不计入行文本**（`\r` 保留在 blob 原始字节中，不做 CRLF→LF 归一，不 trim 首尾空白）；`quote_sha256` = 将 `line_start..=line_end` 各行按 `\n` 连接（**不含末尾换行**）所得字节的 SHA-256 十六进制小写。规范化口径随 golden vectors 固化（`DEV-TASK-181` WP-C）。
+
+### 15.4 `source.kind` 与基线来源映射（AMP-MINOR 3）
+
+| `source.kind` | 基线 §3.1 来源对应 |
+|---|---|
+| `source_analysis` | 「Task 执行完成验收」来源的认知分析子类型 |
+| `discovery` | 「engineering discoveries」（工程发现） |
+| `conversation` | 「对话」 |
+| `task` | 「Task」 |
+| `human` | 「人工」 |
+| `engineering` | 「重要技术环境变化」 |
+
+本映射在 AMP-1 显式声明；扩展或重命名须走 CUT 基线修订，不得当作基线已冻结枚举之外的私有取值。
+
+### 15.5 与三服务边界的关系
+
+- KB / PC / ProjC 对 payload 的域内处理彼此独立（KB 知识吸收与文档、PC 产品认知与锚点、ProjC 项目认知与 `project_id`）；三服务的 `accepted` 证据字段分别以 KB-CUT 0.1.1 / PC-CUT 0.1.1 / ProjC-CUT 0.1.0 为准。
+- 三服务在实现域内处理时**必须**按本节校验 payload schema 与证据五态（`unverified`/`verified`/`mismatch`/`unverifiable`/`error`；`mismatch` 阻断、`unverified` 不得直接确认或引用为已核验事实，具体确认门规则以 AI-PM 设计基线为准）。
+- KB 权威仓库 / ProjC 权威仓库建立前不得报告 `accepted`（各自协议守卫）。
+
+## 16. Change history
 
 - 2026-12-16 — V1 design baseline created from Owner-confirmed CUT lifecycle, three-domain independent consumption, UUID/ACK/callback idempotency, terminal outcomes, Git evidence and service-initiated Task/`todo.md` decisions.
+- 2026-12-28 — **AMP-1 CUT payload 内容模型 V1.0 冻结**（DEV-决策-034 D34-2/D34-4）：新增 §15（编码/摘要/上限、字段集、`evidence[]`、`source.kind` 映射、与三服务边界关系）；依据设计候选 V0.2 §4 候选文本 + AMP-MINOR 1–4 补齐；不改三份边界协议既有线路语义；D34-1 确认三服务共用同一套 CUT 通信机制、差异仅在域内处理。Actor：Owner / 控制会话。

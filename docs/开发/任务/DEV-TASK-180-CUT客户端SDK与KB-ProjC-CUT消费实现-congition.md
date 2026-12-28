@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-180`
 - Goal: `DEV-GOAL-001`
 - Type: **ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW**（分阶段；设计须经独立评审与 Owner 批准后才进入实现）
-- Status: **In Progress**（WP-A 设计前置）
-- Authorization: **Owner Authorized — 仅 WP-A 设计前置**（Owner 2026-12-28「授权」激活）：授权产出 WP-A 设计候选（CUT 客户端 SDK 设计说明、KB CUT 线路契约草案、独立评审请求）；WP-B/C/D/E 实现、协议批准与合并仍须 WP-A 产出经独立评审 + Owner 批准后另行授权
+- Status: **In Progress**（WP-A 已完成；D34-3 授权 WP-B / WP-C / WP-E 实现与 WP-D 先做 KB 服务设计）
+- Authorization: **Owner Authorized — WP-A 已完成；WP-B/WP-C/WP-E 实现授权 + WP-D 设计授权（[DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md) D34-3）**；全程仅实现分支 + Draft PR，不合并、不部署（D34-5）；AMP-1 已按 D34-4 冻结；WP-D 实现与 ProjC 锚仓库创建仍未授权
 - Last Updated: `2026-12-28`
 - Owner: Idevance Project Owner
 - Target repository: [`Idevance/congition`](https://github.com/Idevance/congition)
@@ -22,6 +22,8 @@
 > **登记状态说明（2026-12-27）：** 本次仅登记任务契约，未收到设计派发或实现授权；保持 `Proposed / Not Authorized`。登记、Issue 创建与文档提交均不构成代码实施授权。
 
 > **激活记录（2026-12-28）：** Owner 会话回复「授权」：任务激活，派发 WP-A 设计前置（设计候选 + 协议草案 + 独立评审请求），Governance Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)。实现（WP-B/C/D/E）不在本次授权内。
+
+> **实施授权记录（2026-12-28，DEV-决策-034 D34-3）：** Owner 确认「一起实施」：授权 **WP-B（CUT 客户端 SDK 实现）**、**WP-C（ProjC CUT 消费实现）**、**WP-E（PC CUT 域处理接线）**实现；**WP-D（KB 服务与 KB CUT 消费）本轮只授权先做 KB 服务设计**（实现另行授权）。AMP-1 已按 D34-4 冻结（CUT 基线 §15）。**合入门禁（D34-5）：仅实现分支 + Draft PR，不合并、不部署**；WP-C 遵守 ProjC 权威仓库建立前不得报告 `accepted`；ProjC 锚仓库创建属 Owner GitHub 动作。
 
 ## 1. Objective
 
@@ -99,9 +101,12 @@
 
 ## 9. Authorization boundary
 
-- **Authorized actions（2026-12-28 起，仅 WP-A 设计前置）**：在 dev-ai-om 产出 WP-A 设计候选（`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`、`protocol/IVP-AI-PM-KB-CUT-001.md` Draft 0.1.1 及协议目录/索引登记）、提交独立评审请求**并按评审结论修订 WP-A 文档（修订轮）**；只读核验 congition / ai-pm 源码基线；治理文档登记提交（dev-ai-om main）。
-- **Prohibited actions（WP-A 经独立评审 + Owner 批准前 / 另行授权前）**：在 congition 或其他仓库写实现代码、创建分支/PR、合并；部署；创建远端仓库（ProjC 锚仓库、KB 仓库属 Owner GitHub 动作）；修改 `IVP-AI-PM-PC-CUT-001 0.1.1`、`IVP-AI-PM-PROJC-CUT-001 0.1.0` 或 CUT 基线的已批准语义；批准协议（转正属 Owner 决定）。
-- **Authorization source**：Owner 2026-12-28「授权」（会话记录）——激活并授权 WP-A 设计前置；此前 2026-12-27 同意两线立项。
+- **Authorized actions（2026-12-28 起，DEV-决策-034 D34-3）**：
+  - dev-ai-om：WP-A 文档与治理/协议登记提交（main 直推）。
+  - `Idevance/congition`：**WP-B** 实现 CUT 客户端 SDK（crate + 契约测试/golden vectors，覆盖 PC/ProjC/KB 三服务调用形状）；**WP-C** 实现 `projc-service` CUT 消费（reserve/submit/幂等/终态回调 outbox/Task 请求客户端/域决策 handler，按 ProjC-CUT 0.1.0 与 AMP-1）；**WP-E** 将 `pc-service` `CutDomainHandler` 接上 PC 域决策与 Markdown/Git 落盘（按 PC-CUT 0.1.1 与 AMP-1）；**WP-D** 仅做 KB 服务设计候选（设计/接口契约，不写实现）。
+  - 实现仅通过实现分支 + Draft PR 交付，保留测试/CI 证据；不合并、不部署（D34-5）。
+- **Prohibited actions**：合并任何 PR；部署/发布；操作生产数据；创建远端仓库（ProjC 锚仓库、KB 仓库属 Owner GitHub 动作）；在 ProjC/KB 权威仓库建立前报告 `accepted`；修改 `IVP-AI-PM-PC-CUT-001 0.1.1`、`IVP-AI-PM-PROJC-CUT-001 0.1.0`、`IVP-AI-PM-KB-CUT-001 0.1.1` 或 CUT 基线已批准语义（如需变更走协议修订提案）；实施 WP-D 代码。
+- **Authorization source**：Owner 2026-12-28「授权」（WP-A 设计前置）；Owner 2026-12-28 实施授权选项确认（DEV-决策-034 D34-3：全量 WP-B+WP-C+WP-E，WP-D 先做 KB 服务设计；D34-4 AMP-1 冻结；D34-5 仅分支+Draft PR）。
 - **Stop conditions**：发现与 CUT 基线或已批准协议语义冲突而无法在任务内消化；需要变更 Owner 已批准决定；发现涉及其他仓库写权限边界。
 
 ## 10. Execution and evidence
@@ -118,6 +123,7 @@
 | 2026-12-28 | Owner + 控制会话（批准/接受） | **Owner 裁决（DEV-决策-033，Owner 会话回复「1. 是的」）**：D33-1 **IVP-AI-PM-KB-CUT-001 0.1.1 由 Draft 批准为 Approved**（Active 待 §13 ②–④）；D33-2 **接受 SDK 设计说明 V0.2 为设计基线**。落地：KB-CUT 状态头/§13/§15 转正（线路文字不变，新 blob `70246a3e`）；SDK V0.2 状态头/变更历史记注接受（设计正文不变，新 blob `6c19dc76`）；同步 catalog/protocol/设计索引 | [DEV-决策-033](../决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md)（blob `f3cc9732`）；提交 `102c1890`；**批准/接受 ≠ 实现授权**（WP-B/C/D/E 未授权且 WP-D/KB 服务与 `/kb` 接收仍需另行授权） |
 | 2026-12-28 | 控制会话（短轮复核归档） | 独立评审方交付 **DEV-REVIEW-151** 短轮复核报告并归档（范围仅 ai-pm V0.2 判后修订、Owner 裁决登记与授权边界，不重新评审 KB-CUT 0.1.1 / SDK V0.2）：核验 KB-CUT blob `70246a3e` 与 SDK blob `6c19dc76` 未变、同批定向修订全部 CLOSED、无越界、未改变已批准 CUT 语义与 SDK 设计正文；本任务 KB-CUT 0.1.1（Approved，Active 待 §13 ②–④）与 SDK V0.2（设计基线已接受）状态不变；实现（WP-B/C/D/E）仍未授权 | `result/DEV-TASK-180/DEV-REVIEW-151-独立评审复核报告-2026-12-28.md`（blob `219542b2`）；评审钉 `e3743d3b`；归档与修正提交 `013192c7`；复核建议非 Owner 批准、非实现授权 |
 | 2026-12-28 | 控制会话（DEV-REVIEW-152 归档） | 独立评审方交付 **DEV-REVIEW-152 最终 blob 确认报告**并归档（ai-pm CUT 设计候选 V0.2）：**APPROVE — ALL CHECKS PASS**；目标 blob `d3490b00` 一致、AI-MINOR-151-1 闭环、无授权边界回归；本任务 KB-CUT 0.1.1（Approved，Active 待 §13 ②–④）与 SDK V0.2（设计基线已接受）文件未变；实现（WP-B/C/D/E）仍未授权 | `result/DEV-TASK-180/DEV-REVIEW-152-最终blob确认-2026-12-28.md`（blob `721fa13e`）；归档提交 `dbd67edd`；非 Owner 批准、非实现授权；ai-pm V0.2 待 Owner 正式批准 |
+| 2026-12-28 | Owner + 控制会话（设计批准 + 实施授权） | **DEV-决策-034**：D34-1 确认三服务共用同一套 CUT 通信机制、差异仅在域内处理；D34-2 批准 ai-pm CUT 设计候选 V0.2 为设计基线（与 SDK V0.2、KB-CUT 0.1.1 同批）；D34-3 授权一起实施：本任务 **WP-B SDK + WP-C ProjC + WP-E PC** 实现，**WP-D 先做 KB 服务设计**（实现另授权）；D34-4 AMP-1 按 V0.2 §4 冻结（CUT 基线 §15）；D34-5 仅实现分支 + Draft PR，不合并、不部署 | [DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md)；`protocol/CUT-PROTOCOL-BASELINE-V1.md` §15（AMP-1 V1.0）；本任务授权边界已更新；**不合并、不部署** |
 
 ## 11. Status log
 
@@ -127,6 +133,7 @@
 - 2026-12-28: DEV-REVIEW-150 定向复核报告归档：**KB-CUT Draft 0.1.1 与 SDK 设计 V0.2 获独立复核建议 APPROVE**（首轮发现全部 CLOSED，无回归）；随后 **Owner 批准（DEV-决策-033 D33-1/D33-2）**：**KB-CUT 0.1.1 → Approved（Active 待 §13 ②–④）、SDK 设计 V0.2 → DESIGN BASELINE ACCEPTED**（提交 `102c1890`）；**实现（WP-B/C/D/E）仍未授权**。Actor：控制会话 / Owner。
 - 2026-12-28: **DEV-REVIEW-151 短轮复核报告归档**：范围仅 ai-pm V0.2 判后修订、Owner 裁决登记与授权边界；确认 KB-CUT 0.1.1（blob `70246a3e`）与 SDK V0.2（blob `6c19dc76`）未变、无越界、未改写已批准语义；KB-CUT 仍 **Approved 0.1.1（Active 待 §13 ②–④）**、SDK 仍 **DESIGN BASELINE ACCEPTED**；**实现仍未授权**。Actor：控制会话。
 - 2026-12-28: **DEV-REVIEW-152 最终 blob 确认报告归档：APPROVE**（ai-pm CUT 设计候选 V0.2 最终 blob `d3490b00` 确认通过，无边界回归）；本任务 KB-CUT 0.1.1 与 SDK V0.2 文件未变、状态不变（Approved 0.1.1 / DESIGN BASELINE ACCEPTED）；**所有实现（WP-B/C/D/E）仍未授权**。Actor：控制会话。
+- 2026-12-28: **Owner 裁决 DEV-决策-034**：D34-1 确认三服务共用同一套 CUT 通信机制、差异仅在域内处理；D34-3 授权一起实施——本任务 **WP-B（SDK）+ WP-C（ProjC 消费）+ WP-E（PC 接线）实现授权**、**WP-D 仅授权先做 KB 服务设计**（实现另授权）；D34-4 AMP-1 按 V0.2 §4 冻结（CUT 基线 §15）；D34-5 仅分支 + Draft PR，不合并、不部署。Actor：Owner / 控制会话。
 
 ## 12. Completion / closure
 

@@ -12,7 +12,7 @@
 
 ## 详细协议记录
 
-- [CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM 将不可变且经用户确认的认知更新工作项分派给 KB、PC 和 ProjC，涵盖服务生成的请求 UUID、持久化 ACK、幂等回调和由服务发起的任务。KB 不增加第二个人工通用确认门禁；PC/ProjC 保留各自受保护的领域决策。行为基线已由负责人确认；传输绑定仍为 TBD。
+- [CUT 协议基线 V1](CUT-PROTOCOL-BASELINE-V1.md) — AI-PM 将不可变且经用户确认的认知更新工作项分派给 KB、PC 和 ProjC，涵盖服务生成的请求 UUID、持久化 ACK、幂等回调和由服务发起的任务。KB 不增加第二个人工通用确认门禁；PC/ProjC 保留各自受保护的领域决策。行为基线已由负责人确认；传输绑定仍为 TBD；**AMP-1 CUT payload 内容模型 V1.0 已冻结（2026-12-28，DEV-决策-034 D34-4，§15）**；三服务共用同一套 CUT 通信机制、差异仅在域内处理（D34-1）。
 - [IVP-AI-PM-PC-CUT-001](IVP-AI-PM-PC-CUT-001.md) — AI-PM ↔ PC 服务的 CUT 线路集成契约（预留/提交/终态回调/PC 发起 Task 请求）；**Approved 0.1.1**（2026-12-23），Active 待实现与双边验证。
 - [IVP-AI-PM-PROJC-CUT-001](IVP-AI-PM-PROJC-CUT-001.md) — AI-PM ↔ ProjC 服务的 CUT 线路集成契约；**Approved 0.1.0**（2026-12-25），批准≠实现授权。
 - [IVP-AI-PM-KB-CUT-001](IVP-AI-PM-KB-CUT-001.md) — AI-PM ↔ KB 服务的 CUT 线路集成契约（`/kb` 路由、无 anchor/project 维度、`ref_kind=cut|kb_document`）；**已批准 0.1.1**（2026-12-28 Owner 批准，[DEV-决策-033](../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) D33-1；DEV-REVIEW-149 修订轮 1 + DEV-REVIEW-150 定向复核 APPROVE，首轮发现全部 CLOSED；Active 待 §13 ②–④；批准 ≠ 实现授权）。

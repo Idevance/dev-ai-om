@@ -1,7 +1,7 @@
 # 协议目录
 
 - 状态：**初始清单；协议细节尚未正式批准**
-- 最后更新：2026-12-28（**IVP-AI-PM-KB-CUT-001** 经 DEV-REVIEW-149 修订轮 1 + **DEV-REVIEW-150 定向复核 APPROVE** 后由 Owner 批准 **Approved 0.1.1**（DEV-决策-033 D33-1；Active 待 §13 ②–④；批准 ≠ 实现授权）；§3 congition 事实为 main `f8b748b`、4 crate）
+- 最后更新：2026-12-28（**IVP-AI-PM-KB-CUT-001** 经 DEV-REVIEW-149 修订轮 1 + **DEV-REVIEW-150 定向复核 APPROVE** 后由 Owner 批准 **Approved 0.1.1**（DEV-决策-033 D33-1；Active 待 §13 ②–④；批准 ≠ 实现授权）；**CUT 基线 §15 AMP-1 CUT payload 内容模型 V1.0 冻结**（DEV-决策-034 D34-4）；D34-3 授权一起实施；§3 congition 事实为 main `f8b748b`、4 crate）
 
 本目录用于发现跨仓库的通信关系。某项关系被列入目录，并不能证明对应 API/事件已经存在，也不代表其契约已获批准。
 

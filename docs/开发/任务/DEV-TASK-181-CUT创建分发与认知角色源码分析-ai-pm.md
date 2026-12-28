@@ -3,8 +3,8 @@
 - Task ID: `DEV-TASK-181`
 - Goal: `DEV-GOAL-001`
 - Type: **ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW**（分阶段；设计须经独立评审与 Owner 批准后才进入实现）
-- Status: **In Progress**（WP-A 设计候选已获 Owner 正式批准为设计基线；WP-B/WP-C 实现授权待登记）
-- Authorization: **Owner Authorized — WP-A 设计前置与设计基线批准已完成；WP-B/WP-C 实现授权待登记**：Owner 2026-12-28 正式批准设计候选 V0.2 为设计基线（[DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md) D34-2）；D34-3 原则同意「一起实施」，精确实施授权范围/AMP-1 处置待 Owner 确认并另记；实施授权生效前不得在 `ai-pm` 写代码/迁移/建分支/PR
+- Status: **In Progress**（WP-A 设计基线已获 Owner 批准；D34-3 授权 WP-B / WP-C 实现）
+- Authorization: **Owner Authorized — WP-A 已完成；WP-B/WP-C 实现授权（[DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md) D34-2 / D34-3）**；全程仅实现分支 + Draft PR，不合并、不部署（D34-5）；AMP-1 已按 D34-4 冻结（CUT 基线 §15）
 - Last Updated: `2026-12-28`
 - Owner: Idevance Project Owner
 - Target repository: [`Idevance/ai-pm`](https://github.com/Idevance/ai-pm)
@@ -23,7 +23,7 @@
 
 > **激活记录（2026-12-28）：** Owner 会话回复「授权」：任务激活，派发 WP-A 设计前置（设计候选 + 独立评审请求），Governance Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)。实现（WP-B/WP-C）不在本次授权内。
 
-> **批准记录（2026-12-28）：** Owner 正式批准设计候选 V0.2 为设计基线（[DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md) D34-2，批准对象为 DEV-REVIEW-152 确认的最终候选 blob `d3490b00`）；同时确认三服务共用同一套 CUT 通信机制、差异仅在域内处理（D34-1）。批准不等于实现授权；D34-3 原则同意「一起实施」，精确实施授权范围与 AMP-1 处置待 Owner 确认后另记，实施授权生效前不得启动 `ai-pm` 代码/迁移/分支/PR 改动。
+> **批准记录（2026-12-28）：** Owner 正式批准设计候选 V0.2 为设计基线（[DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md) D34-2，批准对象为 DEV-REVIEW-152 确认的最终候选 blob `d3490b00`）；同时确认三服务共用同一套 CUT 通信机制、差异仅在域内处理（D34-1）。批准不等于实现授权；D34-3 已由 Owner 确认「一起实施」：授权 **WP-B（CUT 领域与分发实现）** + **WP-C（AI 团队 `project_cognition` 角色与源码分析出 CUT 草案）**；AMP-1 按 D34-4 冻结；合入门禁仅实现分支 + Draft PR，不合并、不部署（D34-5）。
 
 > **权威边界提醒：** `CUT-PROTOCOL-BASELINE-V1` 规定 CUT 身份/内容生命周期、用户确认记录、冻结、分发跟踪归 AI-PM；KB / PC / ProjC 各自独立决策与消费；AI-PM 不预选目标服务。若 Owner 的方向意在调整该权威划分，应先以决策记录变更，不在本任务中私改基线。CUT 的客户端 SDK 与三服务消费端由 congition 提供（见 DEV-TASK-180）；本任务是 AI-PM 侧的 CUT 权威方与发起方。
 
@@ -103,9 +103,12 @@
 
 ## 9. Authorization boundary
 
-- **Authorized actions（2026-12-28 起，仅 WP-A 设计前置）**：在 dev-ai-om 产出 WP-A 设计候选（`docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md`；如涉及 CUT payload 内容模型则作为 AMP-1 候选文本随设计提交）、提交独立评审请求**并按评审结论修订 WP-A 文档（修订轮）**；只读核验 ai-pm / congition 源码基线；治理文档登记提交（dev-ai-om main）。
-- **Prohibited actions（WP-A 经独立评审 + Owner 批准前 / 另行授权前）**：在 ai-pm 或其他仓库写实现代码、创建分支/PR、合并；部署；修改已批准协议语义；复活旧 `kb` / `pc` / `projc` schema；写 KB / PC / ProjC 权威事实。
-- **Authorization source**：Owner 2026-12-28「授权」（会话记录）——激活并授权 WP-A 设计前置；此前 2026-12-27 同意两线立项。
+- **Authorized actions（2026-12-28 起，DEV-决策-034 D34-3）**：
+  - dev-ai-om：治理/协议/设计登记提交（main 直推）。
+  - `Idevance/ai-pm`：**WP-B** 实现 CUT 持久化（迁移 ≥ 开工时最大编号）、领域服务、应用接口、用户确认门（LLM 严格版本守卫）、冻结 payload 与 digest、三服务全量分发、worker、回调接收幂等、Task 请求接收与承接 Project 解析、审计（按 V0.2 与 AMP-1；SDK 交付前用测试替身 Transport，不手写偏离已批准协议的线路）；**WP-C** 实现 `project_cognition` 角色接入（模板行 + `AI_ROLE_TEMPLATE_SEED_KEYS` + 下游 role_key CHECK + `ensure_project_ai_roles` 回填 + `default_definition`）与 worker 侧 `git_access`/`repo_facts` + 每成员独立 LLM 的只读源码分析出 CUT 草案（证据五态校验、quote 规范化 golden vectors、不自动确认）。
+  - 仅实现分支 + Draft PR，保留测试/CI 证据；不合并、不部署（D34-5）。
+- **Prohibited actions**：合并任何 PR；部署/发布；操作生产数据；修改已批准协议语义（PC 0.1.1 / ProjC 0.1.0 / KB 0.1.1 与 CUT 基线已批准语义）；复活旧 `kb` / `pc` / `projc` schema 或旧快照分析链；写 KB / PC / ProjC 权威事实；实现 DEV-TASK-180 的 WP-D（KB 服务）——本轮仅设计；不自动确认 CUT、不跳过人类确认门。
+- **Authorization source**：Owner 2026-12-28「授权」（WP-A 设计前置）；Owner 2026-12-28 批准 V0.2（D34-2）并确认实施授权选项（DEV-决策-034 D34-3：ai-pm WP-B+WP-C；D34-4 AMP-1 冻结；D34-5 仅分支+Draft PR）。
 - **Stop conditions**：发现与 CUT 基线或已批准协议语义冲突无法在任务内消化；需要变更 Owner 已批准决定；发现涉及其他仓库写权限边界。
 
 ## 10. Execution and evidence
@@ -124,6 +127,7 @@
 | 2026-12-28 | 控制会话（短轮复核归档 + AI-MINOR-151-1 修正） | 独立评审方交付 **DEV-REVIEW-151** 短轮复核报告并归档：AI-MAJOR-3 / AI-MINOR-NEW-1 / AI-MINOR-NEW-2 均 **CLOSED**；D33-3/Q-3、D33-4/Q-11 与 DEV-决策-033 一致；AMP-1/WP-B/WP-C 边界符合；总体 **CHANGES REQUIRED** 仅因新发现 **AI-MINOR-151-1**（MINOR，非阻断：标题仍「修订轮 1」、§7 仍写 KB-CUT Draft 0.1.1）。控制会话按处方修正 V0.2：标题修订轮 1→2；§7 配套协议状态更新为 KB-CUT = **Approved 0.1.1**（D33-1）、SDK V0.2 = Owner 已接受设计基线（D33-2）；状态头与 §8 变更历史补记；不改设计语义与协议正文 | `result/DEV-TASK-180/DEV-REVIEW-151-独立评审复核报告-2026-12-28.md`（blob `219542b2`）；评审钉 `e3743d3b`（V0.2 blob `c1c2a4c5`）；归档与修正提交 `013192c7`；V0.2 新 blob `d3490b001b8cc8a04d87899b21025d26c2e0e568`（短 `d3490b00`）；**待独立评审方确认最终 blob 后报 Owner 批准**；WP-B/WP-C 实现仍未授权；AMP-1 仍未冻结 |
 | 2026-12-28 | 控制会话（DEV-REVIEW-152 归档） | 独立评审方交付 **DEV-REVIEW-152 最终 blob 确认报告**并归档：**APPROVE — ALL CHECKS PASS**；目标 blob `d3490b001b8cc8a04d87899b21025d26c2e0e568` 与期望一致；`013192c7` 相对 `e3743d3b` 仅改目标设计文件（5+/4−：标题、状态记录、§7 配套协议状态、变更历史）并新增 151 归档报告，设计正文与守卫语义未变；AI-MINOR-151-1 两处闭环；AMP-1 未冻结、WP-B/WP-C 未授权、未复活旧 `integration.intake_task`、Q-3/Q-11 裁决一致。报告状态：`APPROVE — FINAL BLOB CONFIRMED — PENDING OWNER APPROVAL` | `result/DEV-TASK-180/DEV-REVIEW-152-最终blob确认-2026-12-28.md`（blob `721fa13e`）；归档提交 `dbd67edd`；**ai-pm 候选 V0.2 仍为 Draft，待 Owner 正式批准**；评审确认不构成 Owner 批准或实现授权；AMP-1 未冻结、WP-B/WP-C 未授权 |
 | 2026-12-28 | Owner + 控制会话（设计基线批准） | **Owner 正式批准 ai-pm CUT 设计候选 V0.2 为设计基线（DEV-决策-034 D34-2）**：批准对象为 DEV-REVIEW-152 确认的最终候选 blob `d3490b00`；同时确认三服务共用同一套 CUT 通信机制、差异仅在收到 CUT 后的域内处理（D34-1）；原则同意「一起实施」（D34-3，精确实施授权范围/AMP-1 处置待 Owner 确认后另记）。V0.2 状态头、§7、§8 与索引更新为 DESIGN BASELINE APPROVED，设计正文与守卫语义未改 | [DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md)（blob `49c55250`）；`docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md`（批准后 blob `caeecebb`）；提交 `e049ac3e`（已推 main）；**批准 ≠ 实现授权**（WP-B/WP-C 实施授权待登记）；AMP-1 未冻结 |
+| 2026-12-28 | Owner + 控制会话（实施授权确认） | Owner 通过选项确认：**授权 ai-pm WP-B + WP-C 实现**；AMP-1 按 V0.2 §4 冻结；合入门禁仅实现分支 + Draft PR，不合并、不部署。登记为 **DEV-决策-034 D34-3/D34-4/D34-5**；同步更新本任务授权边界与 `protocol/CUT-PROTOCOL-BASELINE-V1.md` §15（AMP-1 V1.0） | [DEV-决策-034](../决策/DEV-决策-034-ai-pm-CUT设计候选V0.2批准与三服务共用CUT机制确认-2026-12-28.md)；`protocol/CUT-PROTOCOL-BASELINE-V1.md` §15；本任务授权边界已更新；**不合并、不部署** |
 
 ## 11. Status log
 
@@ -135,6 +139,7 @@
 - 2026-12-28: **DEV-REVIEW-151 短轮复核**：三项定向修订全部 CLOSED、Owner 裁决 Q-3/Q-11 记录一致、无越界；仅新发现 AI-MINOR-151-1（MINOR：标题「修订轮 1」、§7 KB-CUT 仍写 Draft 0.1.1）→ 总体 CHANGES REQUIRED。控制会话已按处方修正（提交 `013192c7`，最终候选 blob `d3490b00`）并归档报告（`219542b2`）；**待独立评审方确认最终 blob 后由 Owner 决定是否批准**；WP-B/WP-C 实现仍未授权；AMP-1 仍未冻结。Actor：独立评审方 / 控制会话。
 - 2026-12-28: **DEV-REVIEW-152 最终 blob 确认报告归档：APPROVE — ALL CHECKS PASS**（目标 blob `d3490b00` 一致；AI-MINOR-151-1 闭环；语义与授权边界无回归）；报告状态 `APPROVE — FINAL BLOB CONFIRMED — PENDING OWNER APPROVAL`；ai-pm 候选 V0.2 仍为 **Draft**，**待 Owner 正式批准**；WP-B/WP-C 实现未授权；AMP-1 未冻结。Actor：独立评审方 / 控制会话。
 - 2026-12-28: **Owner 正式批准 ai-pm CUT 设计候选 V0.2 为设计基线（DEV-决策-034 D34-2）**；D34-1 确认三服务共用同一套 CUT 通信机制、差异仅在域内处理；D34-3 原则同意「一起实施」，精确实施授权范围/AMP-1 处置待 Owner 确认后另记。批准记录仅更新状态头/§7/§8/索引，设计正文未改；**批准 ≠ 实现授权**，WP-B/WP-C 实施授权生效前不得启动实现；AMP-1 仍未冻结。Actor：Owner / 控制会话。
+- 2026-12-28: **Owner 确认实施授权（DEV-决策-034 D34-3/D34-4/D34-5）**：授权 ai-pm **WP-B（CUT 领域与分发）+ WP-C（project_cognition 角色与源码分析）** 实现；AMP-1 按 V0.2 §4 冻结（CUT 基线 §15）；仅实现分支 + Draft PR，不合并、不部署。Actor：Owner / 控制会话。
 
 ## 12. Completion / closure
 
