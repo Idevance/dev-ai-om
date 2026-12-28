@@ -133,6 +133,6 @@ The next coding increment should be **T-B0/T-B1 design-to-executable migration f
 - PR #94 is the active bounded activation candidate; PR #89 is closed as superseded.
 - PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Run `52330776059`. Four Linux full-test shards, doctests, public-registry build/Clippy/migration uniqueness/formatting and Windows mirror-lock checks succeeded. Three affected-closure checks were skipped, not passed.
 - PR #94 remains OPEN / Draft / Unmerged. The code change remains limited to activation guard + PostgreSQL interleaving tests.
-- New master inventory shows DEV-TASK-181 PR #91 occupies migration 0086. The former DEV-TASK-176 0086/0087 allocation is blocked. Proposed 0087/0088 needs Owner confirmation before any renumbering or SQL file creation.
+- New master inventory shows DEV-TASK-181 PR #91 occupies migration 0086. Owner approved the replacement allocation on 2026-12-29: 0087 = inactive Subject triage preparation; 0088 = formal V0.4 migration. Migration 0086 remains DEV-TASK-181-owned and untouched.
 - T-B0/T-B1 remain NOT STARTED. The known 0085 governance-revocation and runtime-writer quiescence TOCTOU findings remain unresolved in the migration candidate; the bounded maintenance-window idea alone is not treated as a proven fix. Do not start migration implementation until a minimal database-enforced serialization boundary and focused PostgreSQL proof are agreed.
-- No migration, production/Alpha DB, deployment, merge, or RabbitMQ change was made.
+- No migration file has been created in `ai-pm/migrations`; no production/Alpha DB, deployment, merge, or RabbitMQ change was made.
