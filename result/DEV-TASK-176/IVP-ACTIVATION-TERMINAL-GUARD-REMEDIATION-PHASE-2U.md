@@ -1,6 +1,6 @@
 # DEV-TASK-176 — Phase 2T 独立复审条件补强（Phase 2U）
 
-**Status:** IMPLEMENTATION COMMITTED — TEST FIX PUSHED — EXACT-HEAD CI PENDING — PENDING TARGETED INDEPENDENT RE-REVIEW  
+**Status:** TIER 2 CI PASS ON EXACT HEAD — PENDING TARGETED INDEPENDENT RE-REVIEW  
 **Date:** 2026-12-28 (GMT+8)  
 **Implementation PR:** [Idevance/ai-pm #89](https://github.com/Idevance/ai-pm/pull/89)  
 **Branch:** `feat/dev-task-176-hci01-v04-backend`  
@@ -66,9 +66,10 @@ Only `crates/pm-application/tests/goal_chat_domain_context.rs` changed in this r
 - The exact-HEAD run [#52226364428](https://github.com/Idevance/ai-pm/actions/runs/52226364428) passed change-impact triage, public-registry build (including rustfmt), Linux workspace doctests, Linux full test archive, Windows mirror-lock, and Linux full-test shards 1/4, 3/4, and 4/4.
 - Linux full-test shard 2/4 failed in the two newly added lock-interleaving tests. Both failures were PostgreSQL syntax errors caused by doubled backslashes in Rust SQL string line continuations; they occurred at the lock-observation queries (test source lines 927 and 1055), not in production code.
 - Corrected the 15 affected line continuations in test-only commit `1388778ae50e1bfb07814a708e17380c863cf15a`. No production file was changed.
-- A new run for `1388778ae50e1bfb07814a708e17380c863cf15a` has not yet appeared in the GitHub run listing at the time of this update.
-- Affected-closure Tier 1 jobs were skipped by the selector; skipped is not passed.
-- **The two new concurrency tests remain unvalidated until the exact-current-HEAD CI run completes successfully.**
+- Exact-current-HEAD Tier 2 run [#52229984362](https://github.com/Idevance/ai-pm/actions/runs/52229984362) completed successfully on `1388778ae50e1bfb07814a708e17380c863cf15a`: change-impact triage, public-registry build (including formatting and Clippy), Linux workspace doctests, Linux full test archive, Windows mirror-lock, and all four Linux full-test shards (1/4 through 4/4) are SUCCESS.
+- The previously failing shard 2/4 now passes, validating both new lock-interleaving tests on the exact current HEAD.
+- Affected-closure Tier 1 jobs were skipped by the selector; skipped is not passed and are not represented as successes.
+- **Tier 2 CI is PASS for this exact HEAD. Targeted independent re-review and Owner acceptance remain outstanding.**
 
 ## 5. Scope and governance
 
@@ -80,8 +81,7 @@ Only `crates/pm-application/tests/goal_chat_domain_context.rs` changed in this r
 
 ## 6. Required next gate
 
-1. Confirm a new Tier 2 CI run completes successfully on exact HEAD `1388778ae50e1bfb07814a708e17380c863cf15a`; inspect every job and do not count skipped jobs as passed.
-2. Obtain a targeted independent re-review of F-01/F-02 remediation at the then-current exact HEAD.
-3. Owner performs final acceptance and separately authorizes any merge.
+1. Obtain a targeted independent re-review of F-01/F-02 remediation at exact HEAD `1388778ae50e1bfb07814a708e17380c863cf15a`.
+2. Owner performs final acceptance and separately authorizes any merge.
 
 Until these gates are complete, PR #89 must remain OPEN / Draft.
