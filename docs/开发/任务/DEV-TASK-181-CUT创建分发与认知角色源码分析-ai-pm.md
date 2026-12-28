@@ -115,14 +115,14 @@
 | 2026-12-28 | 控制会话（WP-A 设计候选稿） | WP-A 产出：CUT 创建/分发与认知角色源码分析设计候选 V0.1（含 AMP-1 payload 内容模型候选文本）；设计索引登记 | `docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.1.md`；`docs/设计/README.md`；提交 `bb1c4b88` |
 | 2026-12-28 | 控制会话（WP-A 自检修订 + 评审请求） | 自检修订：ai-pm 基线刷新为 `origin/master@a47db0d5`（PR #88 已合入；迁移 `0082`/`0083` 进主线，`role_key` 无枚举 CHECK / `category` 8 枚举 CHECK，种子仍 5 个）；`cut_dispatch` 状态表述改「基线 §7 五态 + 本地前置态」；角色目录证据改为完整文件名与行号；登记独立评审请求 `DEV-REVIEW-149`（目标 blob `af04a5d4` @ 自检修订 `8321a948`）并建结果归档索引 | 提交：自检修订 `8321a948` + 评审请求登记提交；`docs/开发/评审/DEV-REVIEW-149-CUT-SDK与KB-CUT及ai-pm-CUT设计候选-独立评审-请求-2026-12-28.md`；`result/DEV-TASK-181/README.md`；待独立评审方执行 |
 | 2026-12-28 | 控制会话（评审归档） | 独立评审报告归档：本任务设计候选裁决 **CHANGES REQUIRED**（AI-MAJOR-1 Task 落库/承接 Project 缺口、AI-MAJOR-2 回执唯一首终态与追加日志矛盾、AI-MAJOR-3 LLM 复核无强制守卫、AI-MAJOR-4 角色接入遗漏下游 role_key CHECK/项目引导/定义载体；6 MINOR + AMP 4 项）；作者抽验关键事实成立 | `result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`；提交 `bccfa8d6` |
-| 2026-12-28 | 控制会话（WP-A 修订轮 1） | 按评审处方出修订轮 1（**V0.2**）：§2.5 新增服务发起 Task 承接 Project 落库模型（复用 `delivery.task`、三级解析、fail-closed 403、Q-11）；`cut_dispatch` 条件 UPDATE 首终态 + 追加式 `cut_callback_delivery`；`draft_revision`/`user_edited_revision`/`llm_reviewed_revision` LLM 复核守卫；角色接入 4 项清单（下游 role_key CHECK、`ensure_project_ai_roles` 回填、`default_definition`）；各表 `tenant_id`；证据五态+quote 规范化+override 审计；执行载体能力缺口二选一；事实归因纠正（s45:381、`f4b990cc`、`0001:3542-3546`、fencing 三元）；AMP-MINOR 1–4 | 修订提交见 dev-ai-om main；`docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md`；`result/DEV-TASK-181/README.md`；待独立评审方**定向复核** + Owner 批准 |
+| 2026-12-28 | 控制会话（WP-A 修订轮 1） | 按评审处方出修订轮 1（**V0.2**）：§2.5 新增服务发起 Task 承接 Project 落库模型（复用 `delivery.task`、三级解析、fail-closed 403、Q-11）；`cut_dispatch` 条件 UPDATE 首终态 + 追加式 `cut_callback_delivery`；`draft_revision`/`user_edited_revision`/`llm_reviewed_revision` LLM 复核守卫；角色接入 4 项清单（下游 role_key CHECK、`ensure_project_ai_roles` 回填、`default_definition`）；各表 `tenant_id`；证据五态+quote 规范化+override 审计；执行载体能力缺口二选一；事实归因纠正（s45:381、`f4b990cc`、`0001:3542-3546`、fencing 三元）；AMP-MINOR 1–4 | 修订提交 `2e1c2a12`（索引 `a71bb75d`）；`docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md`；`result/DEV-TASK-181/README.md`；登记**定向复核请求 `DEV-REVIEW-150`**（目标 blob `d7f8b56f` @ `2e1c2a12`）；待独立评审方**定向复核** + Owner 批准 |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/WP-C）未授权。Actor：控制会话 / Owner。
 - 2026-12-28: WP-A 设计候选已产出，完成作者自检修订并登记**独立评审请求 DEV-REVIEW-149**（目标 blob `af04a5d4`，钉定于自检修订提交 `8321a948`）；待独立评审报告 → 按结论修订 → 报 Owner 批准。Actor：控制会话。
-- 2026-12-28: 独立评审报告归档（本任务设计候选裁决 CHANGES REQUIRED）；作者完成**修订轮 1（V0.2）**按 4 MAJOR / 6 MINOR / AMP 处方全部修订，**待独立评审方定向复核 + Owner 批准**；实现仍未授权。Actor：控制会话。
+- 2026-12-28: 独立评审报告归档（本任务设计候选裁决 CHANGES REQUIRED）；作者完成**修订轮 1（V0.2，提交 `2e1c2a12`）**按 4 MAJOR / 6 MINOR / AMP 处方全部修订，登记**定向复核请求 DEV-REVIEW-150**（目标 blob `e6f51cf8` / `100ee243` / `d7f8b56f`），**待独立评审方定向复核 + Owner 批准**；实现仍未授权。Actor：控制会话。
 
 ## 12. Completion / closure
 

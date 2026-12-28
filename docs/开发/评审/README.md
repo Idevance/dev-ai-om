@@ -85,3 +85,5 @@
 
 - [V0.15 Alpha 设计基线 Owner Acceptance](../../治理/DEV-DECISION-140-V0.15-Alpha设计基线Owner-Acceptance-2026-12-25.md) — Product Owner 接受精确候选 blob `d4489ad061da89bac3bccd18d1827322f0705107` 为 Alpha 设计基线（WITH CONDITIONS）；授权进入聚焦实现规划，不授权实现。
 - [DEV-REVIEW-149 — CUT 客户端 SDK / KB-CUT 协议草案 / ai-pm CUT 与认知角色设计候选（WP-A）独立评审请求（2026-12-28）](DEV-REVIEW-149-CUT-SDK与KB-CUT及ai-pm-CUT设计候选-独立评审-请求-2026-12-28.md) — DEV-TASK-180 / DEV-TASK-181 同批三份 WP-A 产出的独立评审请求：目标 blob `6da5a317`（KB-CUT Draft 0.1.0）、`5b90a1d5`（CUT 客户端 SDK 设计 V0.1）、`af04a5d4`（ai-pm CUT 创建/分发与认知角色设计候选 V0.1），钉定于自检修订提交 `8321a948`（dev-ai-om main）；等待独立评审方执行，不构成 Owner 批准或实现授权。
+
+- [DEV-REVIEW-150 — WP-A 修订轮 1 定向复核请求（2026-12-28）](DEV-REVIEW-150-WP-A修订轮1定向复核请求-2026-12-28.md) — DEV-TASK-180 / DEV-TASK-181 按 DEV-REVIEW-149 处方完成修订轮 1 后的定向复核请求：目标 blob `e6f51cf8`（KB-CUT Draft 0.1.1）、`100ee243`（CUT 客户端 SDK 设计 V0.2）、`d7f8b56f`（ai-pm CUT 设计候选 V0.2），钉定于修订提交 `2e1c2a12`；等待独立评审方执行，不构成 Owner 批准或实现授权。
