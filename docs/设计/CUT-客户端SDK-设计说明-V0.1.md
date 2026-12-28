@@ -5,7 +5,7 @@
 - 日期：`2026-12-28`
 - 目标仓库：`Idevance/congition`
 - 配套协议记录：`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.0，本任务 WP-A 产出）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；[CUT 协议基线 V1](../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）
-- 实读基线：`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/ai-pm` `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`；`Idevance/dev-ai-om` `main@e48f5358`（本设计起草时）
+- 实读基线：`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/ai-pm` `origin/master@a47db0d5`（与 `05cbe10f` 间仅 PR #88 两个 `team_llm_catalog` 文件变化）；`Idevance/dev-ai-om` `main@e48f5358`（本设计起草时）
 
 > 本文只覆盖 WP-A 的第 1 项（CUT 客户端 SDK 形态设计）。KB CUT 线路契约草案单独成文（`protocol/IVP-AI-PM-KB-CUT-001.md`）。本文不修改 PC 0.1.1 / ProjC 0.1.0 / CUT 基线语义。
 
@@ -41,8 +41,8 @@
 | 工作区口径：edition 2024、`rust-version = 1.94`、`unsafe_code = "deny"` | `Cargo.toml` `[workspace.package]` / `[workspace.lints.rust]` |
 | PC CUT 消费线已实现：`crates/pc-service/src/cut/{envelope,service,worker,outbox,taskreq,ratelimit}.rs`，HTTP 路由 `POST /v1/cut/reservations`、`POST /v1/cut/submissions` | `crates/pc-service/src/server.rs`；`src/lib.rs` 概述 §3 |
 | PC 域决策为 seam（`CutDomainHandler`），V1 默认请求停留 `submitted` | `crates/pc-service/src/lib.rs` 边界声明；`src/cut/service.rs` |
-| ProjC **无 CUT 消费**（硬门：批准前不得写 CUT 消费代码） | `crates/projc-service/src/lib.rs` §4 |
-| ai-pm 侧：有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；已有通过 git 依赖钉 rev 消费外部协议 crate 的判例（`idevance-sem-protocol = { git = "https://github.com/Idevance/sem", rev = "2708cf7b…" }`） | `ai-pm@05cbe10f` `Cargo.toml` |
+| ProjC **无 CUT 消费**（`crates/projc-service/src/lib.rs` §4 仍保留「批准前不得写 CUT 消费代码」硬门注释——`IVP-AI-PM-PROJC-CUT-001` 批准于 2026-12-25，消费实现属 WP-C，注释更新随 WP-C 处理） | `crates/projc-service/src/lib.rs` §4 |
+| ai-pm 侧：有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；已有通过 git 依赖钉 rev 消费外部协议 crate 的判例（`idevance-sem-protocol = { git = "https://github.com/Idevance/sem", rev = "2708cf7b…" }`） | `ai-pm@a47db0d5` `Cargo.toml` |
 | ai-pm 侧无任何 CUT 代码 / 无 cognition SDK client | DEV-TASK-181 登记核查（2026-12-27） |
 
 由此得到的硬约束：

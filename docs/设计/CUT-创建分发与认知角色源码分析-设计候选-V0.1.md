@@ -4,7 +4,7 @@
 - 任务：DEV-TASK-181 WP-A（Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)）
 - 日期：`2026-12-28`
 - 目标仓库：`Idevance/ai-pm`
-- 实读基线：`Idevance/ai-pm` `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`；`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/dev-ai-om` `main@e48f5358`（起草时）
+- 实读基线：`Idevance/ai-pm` `origin/master@a47db0d5`（`05cbe10f..a47db0d5` 仅 PR #88 两文件 `team_llm_catalog` 变化，不涉 CUT/迁移/角色种子）；`Idevance/congition` `main@f8b748b2f7d07122db90796da9021b016a9e2cf8`；`Idevance/dev-ai-om` `main@e48f5358`（起草时）
 - 配套：`protocol/CUT-PROTOCOL-BASELINE-V1.md`（`IVP-AI-PM-COGNITION-CUT-001`，Proposed）；`protocol/IVP-AI-PM-PC-CUT-001.md`（Approved 0.1.1）；`protocol/IVP-AI-PM-PROJC-CUT-001.md`（Approved 0.1.0）；`protocol/IVP-AI-PM-KB-CUT-001.md`（Draft 0.1.0，DEV-TASK-180 WP-A）；`docs/设计/CUT-客户端SDK-设计说明-V0.1.md`（DEV-TASK-180 WP-A）
 - 姊妹任务：DEV-TASK-180（Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）
 
@@ -14,21 +14,21 @@
 
 | 事实 | 位置 / 证据 |
 |---|---|
-| ai-pm 无任何 CUT 代码：migrations 无 CUT 表；无 CUT 领域对象/创建/确认/冻结/分发/回调接收/Task 请求接收实现；无 cognition SDK client | DEV-TASK-181 登记核查；`ai-pm@05cbe10f` migrations 至 `0081` |
+| ai-pm 无任何 CUT 代码：migrations 无 CUT 表；无 CUT 领域对象/创建/确认/冻结/分发/回调接收/Task 请求接收实现；无 cognition SDK client | DEV-TASK-181 登记核查；`ai-pm@a47db0d5` migrations 至 `0083`（无 CUT 相关迁移） |
 | Goal-chat handoff 的 `cut_id` 恒 null；Candidate Intake receiver 不在 Alpha | `crates/pm-application/src/goal_chat/lifecycle.rs:11`；`apps/pm-api/tests/pm_goal_chat_s45.rs:380`；`migrations/0076_goal_chat.sql:24,390` |
-| AI 团队 13 角色目录（含 `product_cognition` / `project_cognition` / `knowledge_manager`）已记录；种子只有 5 个 role_key | `crates/pm-domain/src/ai_role.rs:59-65`（`project_manager` / `requirement_analyst` / `architect` / `developer` / `tester`）；角色目录 `docs/project-ai-team-v2/…-boundary-positioning-organization.md:197-203` |
+| AI 团队 13 角色目录（含 `product_cognition` / `project_cognition` / `knowledge_manager`）已记录；种子只有 5 个 role_key | `crates/pm-domain/src/ai_role.rs:59-65`（`project_manager` / `requirement_analyst` / `architect` / `developer` / `tester`）；角色目录 `docs/project-ai-team-v2/ai-pm-project-ai-team-v1-review-draft-01-boundary-positioning-organization.md:187-205`（§3.2 表） |
 | `ai.ai_role_template` 表结构：`role_key`（unique）、`name`、`category`（8 枚举：management/product/knowledge/architecture/design/engineering/quality/governance）、`is_system`、`default_definition jsonb` | `migrations/0001_baseline.sql:644-655` |
 | 旧「读仓库快照 → 生成 KB digest / PC / ProjC 提案」链已退役：提交 `194f2b4` + 迁移 `0067_retire_kb_pc_projc.sql` 删除 `kb`/`pc`/`projc`/`platform` schema | 任务登记时核查；`migrations/0067_retire_kb_pc_projc.sql` |
 | 现存与 git/仓库相关的代码面：`git_access.rs` / `repo_facts.rs` / `project_import` / `external_commit` / `knowledge_proposal` / `pm_cognition`（S01-04）等；无 CUT 通路 | 2026-12-27 代码调查 |
-| ai-pm 有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；web/worker/API 分进程（`apps/pm-api`、`apps/pm-worker`、`apps/ai-pm-worker`） | `ai-pm@05cbe10f` `Cargo.toml`、`apps/` |
+| ai-pm 有 `reqwest 0.12`（native-tls）、`serde_json_canonicalizer 0.4.1`；web/worker/API 分进程（`apps/pm-api`、`apps/pm-worker`、`apps/ai-pm-worker`） | `ai-pm@a47db0d5` `Cargo.toml`、`apps/` |
 | congition 侧：无 CUT 客户端 SDK；仅 `pc-service` 有 CUT 消费 HTTP 面（域处理为 seam）；`projc-service` 无 CUT 消费；无 `kb-service` | DEV-TASK-180 §2 |
-| 并行工作：分支 `feat/dev-task-179-role-keys`（未合入 master）已占迁移 `0082`/`0083`，并在改 `goal_chat` 的 member role keys（`goal_chat_member_*`） | `ai-pm` 本地分支 `67c6438f`（`git log master..HEAD`） |
+| 并行工作：DEV-TASK-179（PR #88）已合入 master `a47db0d5`——迁移 `0082_team_application.sql` / `0083_goal_chat_member_collaboration.sql` 已在主线（新增 `goal_chat_member_pm` / `goal_chat_member_architect` / `goal_chat_member_qa` 种子）；`AI_ROLE_TEMPLATE_SEED_KEYS` 仍为 5 个 role_key | `ai-pm` `origin/master@a47db0d5` migrations、`crates/pm-domain/src/ai_role.rs`、`migrations/0083_goal_chat_member_collaboration.sql` |
 
 由此得到的约束：
 
 1. 不得复活 `kb` / `pc` / `projc` 旧 schema，也不得写任何「快照投影」；CUT 是 AI-PM 自己的新领域。
-2. 迁移编号需避让并行分支：master 最新 `0081`，`feat/dev-task-179-role-keys` 已含 `0082`/`0083` → WP-B 开工时按当时 main 的实际最大编号续取（建议 ≥ `0084`，以开工时为准）。
-3. 角色接入需与 DEV-TASK-179 的 role-key 工作协调（其已改 `ROLE_KEYS` 一类白名单）。
+2. 迁移编号：master 最新已是 `0083`（`0082_team_application` / `0083_goal_chat_member_collaboration` 随 DEV-TASK-179 PR #88 合入）→ WP-B 开工时按当时 main 的实际最大编号续取（建议 ≥ `0084`，以开工时为准）。
+3. 角色接入需与 DEV-TASK-179 已合入的 `goal_chat_member_*` role_key 种子共存：不修改既有 role_key / category；`project_cognition` 属新增 `ai.ai_role_template` 行 + 种子清单扩展（`role_key` 仅有 UNIQUE 约束、无枚举 CHECK；`category` 有 8 枚举 CHECK）。
 4. CUT 的 wire 语义必须完全落在已有协议（PC 0.1.1 / ProjC 0.1.0 / KB 草案）之内；payload 内容模型（AMP-1）未冻结前只能作为候选文本提交。
 
 ## 2. CUT 领域对象与生命周期设计
@@ -43,7 +43,7 @@
 | 证据引用 `cognition.cut_evidence` | 可核验的证据定位（草案期），冻结后按 payload 嵌入 | `cut_id`、`seq`、`kind`（`repo_file` / `repo_commit` / `requirement` / `task` / `conversation` / `doc` …）、`repo_id uuid`、`commit_sha text`、`path text`、`line_start int`、`line_end int`、`quote_sha256 bytea`、`verified_status text`（`unverified`/`verified`/`mismatch`）、`verified_at` | 唯一 `(cut_id, seq)`；证据条目必须可回查（§3.4） |
 | 关联 `cognition.cut_relation` | CUT↔CUT 关系（基线 §3.3 关系词表） | `from_cut_id`、`to_cut_id`、`relation`（`related_to`/`depends_on`/`supersedes`/`derived_from`） | 唯一 `(from_cut_id, to_cut_id, relation)`；同租户；指向已存在 CUT |
 | 需求关联 `cognition.cut_requirement` | CUT↔Requirement 可选多对多（基线 §3.3：仅表达相关性） | `cut_id`、`requirement_id` | 唯一对；不表达父子/归属 |
-| 分发跟踪 `cognition.cut_dispatch` | 每 (CUT, 服务) 一条，**AI-PM 自己的跟踪状态**（基线 §7 五态） | `cut_id`、`service`（`kb`/`pc`/`projc`）、`state`（`pending_reservation`/`reserved`/`submitted`/`accepted`/`discarded`/`failed`）、`reservation_key uuid`、`request_uuid uuid`、`reservation_expires_at timestamptz`、`payload_digest text`、`submitted_at`、`received_at`、`terminal_outcome text`、`terminal_decided_at`、`terminal_evidence jsonb`、`attempt_count int`、`next_attempt_at timestamptz`、`lease_*`（fencing 三元组，同 `goal_chat.execution` 模式）、`updated_at` | `UNIQUE(cut_id, service)`；`UNIQUE(service, request_uuid)`（幂等仲裁）；`reservation_key` 每 (cut, service) 持久化于首次尝试前；状态 CHECK 矩阵；仅 `confirmed` 的 CUT 可建行 |
+| 分发跟踪 `cognition.cut_dispatch` | 每 (CUT, 服务) 一条，**AI-PM 自己的跟踪状态**（基线 §7 五态 + 本地前置态 `pending_reservation`） | `cut_id`、`service`（`kb`/`pc`/`projc`）、`state`（`pending_reservation`/`reserved`/`submitted`/`accepted`/`discarded`/`failed`）、`reservation_key uuid`、`request_uuid uuid`、`reservation_expires_at timestamptz`、`payload_digest text`、`submitted_at`、`received_at`、`terminal_outcome text`、`terminal_decided_at`、`terminal_evidence jsonb`、`attempt_count int`、`next_attempt_at timestamptz`、`lease_*`（fencing 三元组，同 `goal_chat.execution` 模式）、`updated_at` | `UNIQUE(cut_id, service)`；`UNIQUE(service, request_uuid)`（幂等仲裁）；`reservation_key` 每 (cut, service) 持久化于首次尝试前；状态 CHECK 矩阵；仅 `confirmed` 的 CUT 可建行 |
 | 回调收件 `cognition.cut_callback_receipt` | 回调接收的幂等/冲突仲裁与审计 | `service`、`request_uuid`、`outcome`、`evidence jsonb`、`decided_at`、`received_at`、`result`（`recorded`/`duplicate`/`conflict`/`unknown`） | 唯一 `(service, request_uuid)` 的「首个终态记录」语义，外加 receipt 追加日志 |
 | 服务发起 Task 请求 `cognition.cut_task_request` | 对 `(source, source_request_id)` 幂等去重并映射到 AI-PM Task | `source`（`kb`/`pc`/`projc`）、`source_request_id uuid`、`content_fingerprint bytea`（JCS + SHA-256）、`task_ref uuid`、`source_cut_id uuid?`、`created_at` | `UNIQUE(source, source_request_id)`；同键异指纹 → 409 `TASK_REQUEST_CONFLICT` 不覆盖 |
 | 变更审计 `cognition.cut_event`（可选） | 草案创建/编辑/确认/冻结/分发尝试/回调的追加式审计 | `cut_id`、`event_kind`、`actor`、`detail jsonb`、`at` | 只追加 |
@@ -66,7 +66,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 ```
 
 - **确认与分发耦合点**：`confirm(cut_id)` 事务内 = 冻结 payload（JCS 字节 + digest）+ 状态 `confirmed` + 插入三条 `cut_dispatch` 行（`pending_reservation`，三服务全量、**不预选、不过滤**，基线 §4）。事务提交后由 worker 推进。
-- **确认门**：每个 CUT 逐个确认（基线 §3.2 步骤 3）；LLM/角色/服务不得代为确认；确认 API 只接受人类主体（带用户身份会话），拒绝服务身份/机器 token（对齐 `ai-pm` 既有「AI/service 不得使用人类确认」纪律）。
+- **确认门**：每个 CUT 逐个确认（基线 §3.2 步骤 3）；LLM/角色/服务不得代为确认；确认 API 只接受人类主体（带用户身份会话），拒绝服务身份/机器 token（对齐 ai-pm 既有确认门口径，如 goal_chat `confirm_goal` 仅显式用户动作可置 `confirmed`）。
 - **分发推进（worker）**：对 `pending_reservation`：生成并持久化 `reservation_key`（同 `(cut, service)` 唯一、首次尝试前落库）→ 调 CUT SDK `reserve` → 持久化 `request_uuid`/`expires_at` → 状态 `reserved` → 调 SDK `submit`（同一冻结字节 + digest）→ ACK → `submitted`。
   - **预留过期**：`reserved` 且 `expires_at < now` → 生成**新** `reservation_key` 重新预留（旧 UUID 作废；对齐 PC 0.1.1 §8.1）。
   - **提交 ACK 未决**：保持 `reserved` 的 `request_uuid` 不变，同 UUID 同 payload 重交；**不得为同一 CUT 发起新预留**（PC 0.1.1 §8.2 F-7）。
@@ -108,7 +108,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 | `knowledge_manager`（Knowledge Manager，P0） | 知识整理与维护协调 | 不承担源码分析执行；可作为草案整理/去重的协调角色（后续） |
 
 - **推荐 MVP 只启用 `project_cognition` 一个角色**（先让一条链路跑通并有端到端证据）；`product_cognition` 同管线可后续开启。
-- **角色接入（WP-C）**：`role_key = "project_cognition"` 加入 `AI_ROLE_TEMPLATE_SEED_KEYS`（`crates/pm-domain/src/ai_role.rs` 白名单）+ 迁移新增 `ai.ai_role_template` 行（`category` 取 8 枚举中的 `knowledge` 或 `product` 之一，需与角色目录映射核定——§6 Q-2；`is_system=true`、`default_definition jsonb` 含身份/职责/输出契约）；**不得与 DEV-TASK-179 的 `goal_chat_member_*` role-key 改动冲突**（并行协调）。
+- **角色接入（WP-C）**：`role_key = "project_cognition"` 加入 `AI_ROLE_TEMPLATE_SEED_KEYS`（`crates/pm-domain/src/ai_role.rs` 种子清单）+ 迁移新增 `ai.ai_role_template` 行（`category` 取 8 枚举中的 `knowledge` 或 `product` 之一，需与角色目录映射核定——§6 Q-2；`is_system=true`、`default_definition jsonb` 含身份/职责/输出契约）；**不改既有 5 个种子与已合入的 `goal_chat_member_*` 行**（PR #88 已合入 master；`role_key` 无枚举 CHECK，新增只需满足 `UNIQUE(role_key)` 与 `category` 枚举 CHECK）。
 
 ### 3.2 执行载体（提案）
 
@@ -187,7 +187,7 @@ confirmed ─┬─▶ cut_dispatch(kb)    : pending_reservation → reserved �
 | Q-3 | 角色执行载体选择（§3.2 选 A：项目 AI 团队 Task 执行） | 推荐 A（人力触发；只读分析；不自动确认） | WP-C 前 |
 | Q-4 | 证据 mismatch 的处理：阻断确认 vs 仅告警 | 推荐阻断确认（证据必须可核验） | WP-C 前 |
 | Q-5 | AMP-1 内容模型（§4）能否按上述候选冻结；`evidence`/`relations` 字段命名 | 走 CUT 基线修订提案评审 | 三服务域内处理前 |
-| Q-6 | 迁移编号与 DEV-TASK-179 并行协调（0082/0083 已占） | 开工时按 main 实际续取（建议 ≥0084） | WP-B 前 |
+| Q-6 | 迁移编号（master 最新 `0083`；`0082`/`0083` 已随 DEV-TASK-179 PR #88 合入） | 开工时按 main 实际最大编号续取（建议 ≥ `0084`） | WP-B 前 |
 | Q-7 | Goal-chat / Candidate Intake 何时接入 CUT 草案通道 | 本任务不接；另立任务 | 否 |
 | Q-8 | AI-PM 侧认知服务调用方允许清单/RBAC（同 KB 草案 Q-5） | 随 WP-B 设计（服务 × 租户配置） | WP-B 前 |
 | Q-9 | `cognition.cut` schema 命名与是否复用 `ai` schema | 推荐新 `cognition` schema（不复活旧 schema） | WP-B 前 |
