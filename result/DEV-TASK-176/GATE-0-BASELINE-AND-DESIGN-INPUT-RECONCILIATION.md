@@ -434,3 +434,56 @@ The following accepted V0.4 routes are absent from the current router: GET discu
 ### 14.4 Gate 0 status
 
 The source and route inventories now identify concrete modules and route gaps, but they do not yet close Gate 0. Outstanding: parse complete DDL column and FK semantics; enumerate every SQL query and transaction lock graph (not only relation tokens and transaction starts); compare every route DTO/status/auth/error/idempotency field against the accepted HTTP contract; and finish semantic line-by-line reconciliation of physical model, executable migration candidate and traceability matrix against the originally accepted blobs plus DEV-032. No 0084/0085 SQL has been authored or executed.
+
+
+## 15. Accepted-design blob reconciliation and terminal CI refresh (2026-12-28)
+
+### 15.1 Owner-accepted design inputs — exact blob comparison
+
+Re-fetched the Owner acceptance record and all four design artifacts from current `main`, then fetched the three originally accepted artifacts at the recorded acceptance commit `131bfa038cc04aa8ceaa8ffb50666e9dd434a2c1`.
+
+| Artifact | Original Owner-accepted blob | Current main blob | Gate 0 disposition |
+|---|---|---|---|
+| Backend physical model | `3266f171d1db3362c100d635b4e5f3c3180bc4a8` | `e6c04b17049d5bd620979c04b14909a22a5c80db` | Changed in R6; current blob explicitly says pending control/Owner recheck. Not treated as accepted. |
+| Executable migration 0084/0085 candidate | `92ec3044db09263bb532a92cb43a4d62df786c64` | `acdee27acf9e4d1ea0ab88f0754f557ec331dec0` | R6 says only precondition wording changed and executable SQL statements unchanged; nevertheless new blob is not the exact accepted blob and has not been separately re-accepted. Treat as pending reconciliation, not silently accepted. |
+| Provider-owned HTTP contract | `fae469d80883e2918d9956544ff19435bed97deb` | `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` | **ACCEPTED replacement** by the appended Owner acceptance update in `OWNER-DESIGN-ACCEPTANCE-2026-12-27.md`. HTTP route/DTO/error/auth/idempotency semantics unchanged; document remains provider-owned DRAFT and does not amend central IVP. |
+| OQ/I/AC traceability matrix | `5a384678ea9285a2158aeb7d54075954d40a55f1` | `e7324000d314de8f21e97a4bd737b48e64b5d97c` | Changed in R6; current blob says pending control/Owner recheck. Not treated as accepted. |
+
+The current Owner acceptance record blob is `1e94e0988a1d606cb2c82e170e48c19d070a1b5e`. It expressly accepts the R6 HTTP replacement blob only. It does not extend acceptance to the R6 physical model, migration candidate or traceability matrix. The original accepted baseline remains the authority for those three artifacts unless and until a separate exact-blob Owner decision is recorded.
+
+### 15.2 Migration location and current route source
+
+- Confirmed migration 0083 is at repository-root `migrations/0083_goal_chat_member_collaboration.sql`, blob `ad9e6a6c9d60345464e2398b25b48d6d1fc349c0`. The previously guessed `crates/pm-db/migrations` and `crates/pm-infrastructure/migrations` paths are not the repository location.
+- Re-fetched current provider router `apps/pm-api/src/pm_goal_chat.rs` from `master`. Handler code consistently extracts `AuthedPrincipal`, derives `ActingPrincipal` server-side, and delegates authorization to application services. Examples observed: create/list/detail, Subject list/fork/select, message list/append, Goal/Output operations, Domain Object activation, cognition/refresh, lifecycle and execution/member-team handlers.
+- The handler-level review confirms status patterns already inventoried (201 create, 200 idempotent message replay, 202 cognition refresh). It does not yet establish a complete route-by-route DTO/auth/error/idempotency comparison against the accepted HTTP contract. That remains open; no route code was changed.
+
+### 15.3 Exact synchronized-head CI — terminal result
+
+GitHub Actions Run [52247176011](https://github.com/Idevance/ai-pm/actions/runs/52247176011) is now `completed / success`, bound to PR #89 synchronized HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+
+| Job group | Final result |
+|---|---:|
+| Change impact triage | SUCCESS |
+| Linux test archive | SUCCESS |
+| Public-registry build / Clippy / migration-version uniqueness / formatting | SUCCESS |
+| Windows mirror-lock checks | SUCCESS |
+| Linux workspace doctests | SUCCESS |
+| Linux full-workspace test shards 1/4, 2/4, 3/4, 4/4 | 4 × SUCCESS |
+| Windows affected-closure checks | SKIPPED |
+| Rust quick checks | SKIPPED |
+| Rust affected-closure tests | SKIPPED |
+
+Total: **9 successful jobs, 3 skipped jobs, 0 failed jobs**. The workflow conclusion is success. The three skipped jobs remain skipped, not PASS; the four Linux shards executed the complete-workspace test partitions. This CI result is exact-head evidence for the synchronized PR branch, not evidence that unimplemented V0.4 acceptance criteria or 0084/0085 migration tests have passed.
+
+### 15.4 Gate 0 decision
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. The original accepted artifacts are now pinned against current blobs, and the one accepted R6 replacement (HTTP contract) is distinguished from the three unaccepted R6 revisions. CI is terminal and successful with the three explicit skips above.
+
+Still required before authoring 0084/0085:
+1. Complete semantic reconciliation of current R6 physical model, migration candidate and traceability matrix against their original accepted blobs; obtain/record Owner disposition for each changed artifact before treating it as implementation authority.
+2. Complete column/constraint/FK/index and relevant policy/trigger/function semantics for 0076–0083; the existing declaration census is not a complete schema manifest.
+3. Complete query-by-query transaction and lock-order graph across all affected application modules.
+4. Complete route-by-route DTO, status, authorization, error and idempotency matrix against the accepted HTTP blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf`, including explicit legacy route disposition and DEV-TASK-168 route preservation.
+5. Specify migration/runtime principal separation, isolated PostgreSQL fixture and backup/restore rehearsal evidence plan.
+
+No 0084/0085 SQL has been authored or executed. No Alpha/production database was accessed. PR #89 remains OPEN / Draft / Unmerged. No merge, deployment, release or DEV-TASK-177 activation is authorized.
