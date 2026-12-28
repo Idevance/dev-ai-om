@@ -184,3 +184,16 @@ Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
 ## Owner-authorized migration numbering update (2026-12-28)
 
 The V0.4 migration sequence is now 0086 (inactive Subject triage preparation) and 0087 (formal migration). DEV-TASK-181's existing 0084/0085 migrations are untouched. This is a numbering-only update; production migration/deployment remains unauthorized.
+
+
+## PR #94 — refreshed activation lifecycle candidate
+
+PR #89 was closed as superseded because its branch fell 20 commits behind current master. The same two-file activation lifecycle guard and PostgreSQL concurrency tests were replayed on a fresh branch from current master `99134509afce69afc7e01bebadf0f25c8b4d8500`.
+
+- New PR: [#94](https://github.com/Idevance/ai-pm/pull/94) — OPEN / Draft / Unmerged.
+- Branch: `feat/dev-task-176-hci01-v04-backend-sync-20261228`.
+- Exact head: `07cfa5b244222bbc27ab29cd882e281bf7b847ef`.
+- Diff: only `activation.rs` and `goal_chat_domain_context.rs`.
+- CI: no exact-head check run was visible immediately after PR creation; validation pending.
+
+No migration/API/frontend/RabbitMQ or production changes. T-B0/T-B1 remain not started; this PR is only the bounded activation lifecycle fix.
