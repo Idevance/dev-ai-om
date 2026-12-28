@@ -17,6 +17,7 @@
 | [DEV-REVIEW-150 定向复核请求](../../docs/开发/评审/DEV-REVIEW-150-WP-A修订轮1定向复核请求-2026-12-28.md) | WP-A 修订轮 1 定向复核请求（与 DEV-TASK-181 同批；目标 blob `e6f51cf8` / `100ee243` / `d7f8b56f` @ `2e1c2a12`） | 2026-12-28 | `dev-ai-om` main `docs/开发/评审/` | 请求已登记；独立评审方已执行（见下行） |
 | [DEV-REVIEW-150 独立评审复核报告](DEV-REVIEW-150-独立评审复核报告-2026-12-28.md) | WP-A 修订轮 1 定向复核：KB-CUT 0.1.1 与 SDK V0.2 判定 **APPROVE**；ai-pm 候选 V0.2 判定 **CHANGES REQUIRED**（AI-MAJOR-3 复核版本未严格等于草案版本；`unable` 拼写；0082 归因）；三目标 blob 核验一致 | 2026-12-28 | 评审钉 `2e1c2a12`（目标 blob `e6f51cf8` / `100ee243` / `d7f8b56f`）；报告 blob `2b138602`；归档/修订提交 `03b6cef8` | 评审建议（非 Owner 批准、非实现授权）；ai-pm 定向修订见 `81e553cf` + `03b6cef8`（blob `8611b7ef`）；后续由 DEV-REVIEW-151 短轮复核 |
 | [DEV-REVIEW-151 独立评审短轮复核报告](DEV-REVIEW-151-独立评审复核报告-2026-12-28.md) | WP-A 短轮复核（范围仅 DEV-REVIEW-150 判后定向修订、Owner 裁决登记与授权边界；不重新评审 KB-CUT 0.1.1 / SDK V0.2）：AI-MAJOR-3 / AI-MINOR-NEW-1 / AI-MINOR-NEW-2 均 **CLOSED**；D33-3/Q-3 与 D33-4/Q-11 一致；AMP-1 / WP-B / WP-C 边界符合；新发现 AI-MINOR-151-1（标题仍「修订轮 1」、§7 误写 KB-CUT Draft 0.1.1） | 2026-12-28 | 评审钉 `e3743d3b`（ai-pm V0.2 blob `c1c2a4c5`、KB-CUT `70246a3e`、SDK `6c19dc76`）；报告 blob `219542b2`；归档与修正提交 `013192c7` | 评审建议（非 Owner 批准、非实现授权）；总体 CHANGES REQUIRED 仅由 AI-MINOR-151-1 导致，控制会话已按处方修正并归档；KB-CUT 0.1.1 与 SDK V0.2 本轮未重新评分、状态不变 |
+| [DEV-REVIEW-152 最终 blob 确认报告](DEV-REVIEW-152-最终blob确认-2026-12-28.md) | ai-pm 候选 V0.2 AI-MINOR-151-1 修正后最终 blob 短轮确认：**APPROVE — ALL CHECKS PASS**；目标 blob `d3490b00` 与期望一致；语义与授权边界无回归；报告状态 `APPROVE — FINAL BLOB CONFIRMED — PENDING OWNER APPROVAL` | 2026-12-28 | 核验修正提交 `013192c7`、索引提交 `b13160d6`；报告 blob `721fa13e`；归档提交 `dbd67edd` | 评审建议（非 Owner 批准、非实现授权）；ai-pm V0.2 仍为 Draft，待 Owner 正式批准；AMP-1 未冻结、WP-B/WP-C 未授权 |
 | [DEV-决策-033 — KB-CUT-001 批准、SDK 设计接受与认知角色源码分析裁决](../../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) | Owner 裁决：D33-1 KB-CUT 0.1.1 → **Approved**；D33-2 接受 SDK 设计 V0.2 为设计基线；D33-3 Q-3 执行载体选 worker 侧方案；D33-4 Q-11 采用 §2.5 选项 a | 2026-12-28 | `dev-ai-om` main；blob `f3cc9732`；落地提交 `102c1890` | **OWNER CONFIRMED**；批准/接受 ≠ 实现授权（WP-B/C/D/E 未授权） |
 
 ## 只读核查基线（2026-12-28 复核）
@@ -27,5 +28,5 @@
 
 ## 说明
 
-- 本目录当前归档 WP-A 设计前置与独立评审材料（DEV-REVIEW-149/150/151）；WP-B/C/D/E 实现、测试/CI 证据待授权后补充。
+- 本目录当前归档 WP-A 设计前置与独立评审材料（DEV-REVIEW-149/150/151/152）；WP-B/C/D/E 实现、测试/CI 证据待授权后补充。
 - 不构成 Owner 验收或实现授权。
