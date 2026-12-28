@@ -34,9 +34,9 @@ Historical source audit baseline: `Idevance/ai-pm/master@05cbe10f7d5f5ba56336134
 - GoalChat, Subject and Discussion use the accepted independent HCI-01 V0.4 model; do not silently reuse legacy Conversation storage or import legacy implementation semantics.
 - Vue 3 `Idevance/ai-pm-frontend` is the sole active frontend direction. Backend work must not modify either frontend repository.
 
-## 3.1 Explicit resolution of the repository Greenfield rule
+## 3.1 Greenfield implementation rule
 
-The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.md` state the default Greenfield rule: do not preserve/migrate never-released historical data or behavior. The Owner's explicit U-5 decision for this Task creates a **narrow, task-specific exception**: preserve/map only the existing Alpha/local GoalChat dataset identified by the pre-migration inventory, with a verified backup and per-row Owner decisions for legacy inactive Subjects. This is not a general reversal of the Greenfield policy and does not authorize production data operations, broad compatibility layers, dual writes, or preservation of unrelated legacy behavior. If the actual source dataset or environment cannot be identified as the Owner-approved Alpha/local data, stop and request clarification rather than extending the exception.
+The repository `AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.md` govern this work: AI-PM is pre-production, has no historical production data or customers, and is initialized from an empty database. Do not add migration, backup, compatibility, dual-write or transitional machinery for never-released behavior. Inspect current references before replacing existing structures; retain runtime transaction integrity, concurrency safety, credential security, auditability and empty-database initialization.
 
 ## 4. Scope and work packages
 
@@ -74,7 +74,7 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 ### T-B5 — Test migration, concurrency, regression and evidence
 - Re-anchor the existing Goal-chat tests; preserve DEV-TASK-168 member_team / execution / domain_context behavior.
 - Implement and run all registered BT/CT assertions, not only a selected subset:
-  - BT-MIG-01…11; BT-AUTH-01…08; BT-SNAP-01…08;
+  - BT-DB-01…; BT-TL-01…21; BT-CONC-01…10 (runtime-only); BT-TXN-01…05; BT-CAP-01…12;
   - BT-TL-01…21; BT-CONC-01…10; BT-TXN-01…05; BT-TOCTOU-01…06;
   - BT-CAP-01…12; BT-ISO-01…08; CT-TL-01 and all other Backend CT entries in the accepted traceability matrix.
 - Concurrency tests must use real independent PostgreSQL sessions, not mocks or serialized unit tests.
