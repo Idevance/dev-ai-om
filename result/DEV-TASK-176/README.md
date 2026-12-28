@@ -179,3 +179,8 @@ Gate 0 report §28 pins current provider router `pm_goal_chat.rs` and the R6 HTT
 The HTTP candidate requires opaque Discussion-bound keyset cursors, unified sequence ordering, Discussion-scoped message idempotency, context-reference creation without removal, direct-child active pointer checks, user-confirmed naming and explicit abolish preview/confirmation semantics. The provider candidate remains DRAFT. Exact Rust DTOs, per-error HTTP mapping, route-specific auth predicates and writer-gate integration remain open.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
+
+
+## Owner-authorized migration numbering update (2026-12-28)
+
+The V0.4 migration sequence is now 0086 (inactive Subject triage preparation) and 0087 (formal migration). DEV-TASK-181's existing 0084/0085 migrations are untouched. This is a numbering-only update; production migration/deployment remains unauthorized.
