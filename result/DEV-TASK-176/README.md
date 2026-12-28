@@ -106,3 +106,10 @@ Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No 0084/0085 SQL authored or
 Gate 0 report §19 expands the 0076–0083 source census: core GoalChat composite tenant anchors, lifecycle/JSON/lease checks, partial unique indexes, default NO ACTION deletion behavior, DEV-TASK-168 assignment constraints, and adjacent 0079–0082 migration effects are now recorded. It also identifies invariants that remain application-level (including assignment DAG acyclicity and member catalogue membership).
 
 This remains a source-level declaration audit, not a live catalog verification or proof of migration safety. Full column/default inventory, exact query/index use, accepted-model semantic reconciliation and isolated PostgreSQL rehearsal remain open. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no 0084/0085 SQL has been authored or executed.
+
+
+## Gate 0 R6 design-blob reconciliation (2026-12-28)
+
+Gate 0 report §20 records exact comparison against the original Owner-accepted DEV-TASK-174 artifacts. The physical-model substantive body is unchanged; the R6 migration candidate's four fenced SQL blocks are byte-identical to the accepted version, with only an added D32-1 inventory/backup/restore precondition in prose. The R6 traceability changes align Vue 3 and DEV-032 status; all BT/CT/FT tests remain defined, not executed.
+
+The R6 physical-model and migration file blobs have not themselves been separately accepted as replacement blobs in the Owner record. The differences are currently classified as DEV-032 alignment and version-pinning/governance gap, not a discovered SQL semantic delta. Gate 0 still remains **PARTIAL — IMPLEMENTATION HOLD** pending transaction-lock graph, complete route/service proof and exact PR-head validation. No SQL was authored or executed.
