@@ -420,7 +420,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **Proposed · Not Authorized** — 仅任务契约登记（设计输入 [残余收口设计 V0.1](../../设计/HCI-01-Goal-chat-多LLM成员协作-实现现状与残余收口设计-V0.1.md)，登记 G-01…G-11）；未授权任何代码 / 部署 / 真实 LLM 调用 | Owner 激活决定（OD-1…OD-5）+ 建 Governance Issue + 重新核验 ai-pm / ai-pm-frontend 基线 |
+| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **In Progress · Authorized（Owner 2026-12-27「按推荐」激活 OD-1…OD-5）** — WP-A 已推 [PR #88](https://github.com/Idevance/ai-pm/pull/88)（OPEN，待合并）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B/WP-C/WP-F 未开始 | 等 PR #88 CI 通过 + Owner 合并授权；OD-2 真实 provider E2E 需选定隔离项目/非生产 Provider/最便宜模型；OD-4 设计任务待 G-01 合并并跑通真实协作后立项 |
 
 ## CUT 通信与源码分析驱动认知更新 — 2026-12-27
 
