@@ -1,9 +1,9 @@
 # DEV-TASK-174 — Migration 0087（阶段 A 准备）/ 0088（正式 V0.4 迁移）可执行 SQL 候选
 
-- 日期：2026-12-27（修订轮 2 新增；**修订轮 3：B2 授权可信性与完整快照、B3 严格追加与不可变性**；**修订轮 4：B2-1 分诊/撤销/批次关闭并发串行化、B2-2 Subject 归属二次验证、B3-1 Timeline 函数能力隔离（专用函数执行角色）**；**修订轮 6：同步 DEV-决策-032 D32-1 迁移前置——迁移前盘点并形成可恢复备份及恢复验证证据；不采用清空重建；未修改任何可执行 SQL 语句**）
-- 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**（说明：Backend baseline 曾于 `131bfa03` 被 Owner 接受，接受时本文件 blob 为 `92ec3044…`；修订轮 6 仅增加前置说明，产生的新 blob 需由项目控制会话/Owner 核对后重新固定；可执行 SQL 内容未变）
+- 日期：2026-12-27；2026-12-29 更新 **修订轮 7：G0-TOCTOU-01/02 候选串行化锁集**。既有修订轮 3/4/6 内容保持；修订轮 7 只调整 0088 S0 G0/G1 锁顺序与静止检查时点，尚未通过真实 PostgreSQL 双会话验证。
+- 状态：**DRAFT — 候选；不构成迁移执行授权；本任务未连接任何数据库、未执行任何迁移**。修订轮 7 的锁集是待 PostgreSQL 并发测试证明的候选方案，不代表 G0-TOCTOU 已关闭。
 - 权威语义：[BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md](BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md) §4、[REVISION-ROUND-4-REPORT.md](REVISION-ROUND-4-REPORT.md)（修订轮 4）、[REVISION-ROUND-3-REPORT.md](REVISION-ROUND-3-REPORT.md)（修订轮 3）、[DEV-决策-032](../../docs/开发/决策/DEV-决策-032-HCI-01-Alpha数据保留与Vue3前端方向-2026-12-27.md)（D32-1：U-5 Option A 映射保留）
-- 编号说明：原任务书所称「正式 Migration 0087」在本文为 **`0088_goal_chat_v04_discussion_model.sql`**。原因：inactive 分诊需要一张在正式迁移回滚后仍然存在的分诊台账，阶段 A 必须是独立、先提交的迁移（`0087_goal_chat_inactive_triage_prep.sql`）；sqlx 迁移编号为纯数字，无法插入 `0087a`。实现任务开工时以 `ls migrations/` 复核取号；若控制会话/Owner 要求保留 0087 名称，等价做法是把阶段 A 作为 0087、正式迁移为 0088（本文即采用此做法）。
+- 编号说明：Owner 于 2026-12-29 确认 **`0087_goal_chat_inactive_triage_prep.sql`** 为阶段 A、**`0088_goal_chat_v04_discussion_model.sql`** 为正式 V0.4 迁移。`ai-pm/master` 的 0086 已由 DEV-TASK-181 占用，保持不变。
 
 ## 0. 阶段总览、事务边界与角色前置
 
@@ -19,7 +19,7 @@
   │                未决/快照不一致/授权撤销记录 → subject_legacy_triage_pending → 0088 G-2 fail-closed
   │
   ├─[迁移 0088] 阶段 C：正式 V0.4 迁移（单一事务 DDL+DML；任一 RAISE/错误整体回滚）
-  │                S0 锁行+完整快照 G-2 → 建表 → 回填 → 改列/删列 → 删根行
+  │                S0 取得完整治理/聚合/运行态锁集并完成 G-1/G-2 → 建表 → 回填 → 改列/删列 → 删根行
   │                → S3-7 事务内二次快照验证 → 约束/统一取号函数/不可变触发器 → 事务尾断言 → COMMIT
   │                回滚后回到「旧 schema + 0087 台账」，分诊结果不丢，可修正后重跑
   │
