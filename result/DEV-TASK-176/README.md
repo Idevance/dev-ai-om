@@ -78,3 +78,12 @@ See [Gate 0 baseline and design-input reconciliation](GATE-0-BASELINE-AND-DESIGN
 - Owner-accepted physical model, migration candidate and traceability matrix remain pinned to their original accepted blobs. Their current R6 blobs differ and are not automatically accepted. The R6 HTTP contract blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` is the only R6 replacement explicitly accepted by the Owner acceptance record.
 - Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. Full DDL semantics, query-level lock graph, route DTO/auth/error/idempotency matrix and migration role/fixture plan remain open.
 - No 0084/0085 SQL authored or executed; no Alpha/production DB access; PR #89 remains OPEN / Draft / Unmerged; no merge/deploy/release or DEV-TASK-177 activation.
+
+
+## Gate 0 schema and lock-graph progress (2026-12-28)
+
+The Gate 0 report now includes:
+- §16 first-pass GoalChat DDL manifest for migrations 0076–0083, with exact source blob pins and 14 GoalChat tables identified across 0076/0078/0083.
+- §17 first-pass transaction/lock sequences across 11 GoalChat application modules. GoalChat-first paths are identified, as are Execution-first fenced append paths and orchestration/helper paths that still require complete call-chain tracing.
+
+These are source-level inventories, not a live database catalog snapshot or proof of deadlock freedom. Full FK/index/delete-action semantics, implicit row-lock ordering, every public transaction call chain and route-contract comparison remain open. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no 0084/0085 SQL has been authored or executed.
