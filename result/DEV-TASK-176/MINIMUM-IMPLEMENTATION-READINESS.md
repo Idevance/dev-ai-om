@@ -123,6 +123,6 @@ PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Ru
 
 ## 11. Owner-approved migration renumbering (2026-12-29)
 
-Owner explicitly approved the collision-free replacement sequence: **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This supersedes the 2026-12-28 0086/0087 allocation only as to numbering. The DEV-TASK-181 0086 migration is untouched. DEV-TASK-174 executable SQL and physical-model references are being aligned; no migration file has been created in `ai-pm/migrations`, no database was accessed, and no deployment or merge was performed.
+Owner explicitly approved the collision-free replacement sequence: **0087 = inactive Subject triage preparation; 0088 = formal HCI-01 V0.4 migration**. This supersedes the 2026-12-28 0086/0087 allocation only as to numbering. The DEV-TASK-181 0086 migration is untouched. DEV-TASK-174 executable SQL and physical-model references have been aligned; no migration file has been created in `ai-pm/migrations`, no database was accessed, and no deployment or merge was performed.
 
 T-B0/T-B1 remain NOT STARTED. The previously recorded TOCTOU findings remain unresolved and must be addressed with a minimal database-enforced serialization boundary and focused PostgreSQL proof before migration implementation proceeds.
