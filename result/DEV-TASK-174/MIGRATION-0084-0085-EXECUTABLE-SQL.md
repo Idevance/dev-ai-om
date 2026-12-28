@@ -866,6 +866,40 @@ BEGIN
         RAISE EXCEPTION 'migration_0088_precondition_failed: stage A migration 0087 not applied';
     END IF;
 
+    -- G-0/G-1 serialization barrier (all locks remain until the migration transaction commits).
+    -- Lock order is intentional:
+    --   owner-decision table (blocks new decision inserts)
+    --   -> batch rows (same first governance lock as record_subject_legacy_triage)
+    --   -> decision rows (serializes revoke/open/triage against the same decision)
+    --   -> all GoalChat rows (PM-14 aggregate lock; not only aggregates with inactive Subjects)
+    --   -> quiescence tables (freeze execution/refresh/assignment state before checking it)
+    --
+    -- The decision table SHARE lock prevents a new Owner authorization from appearing
+    -- after the decision-row scan. Existing in-flight verification inserts finish first.
+    LOCK TABLE goal_chat.subject_triage_owner_decision IN SHARE MODE;
+
+    -- record_subject_legacy_triage locks batch FOR SHARE before decision FOR SHARE.
+    -- Taking all existing batch rows FOR UPDATE first drains/blocks triage and batch close.
+    PERFORM 1 FROM goal_chat.subject_triage_batch ORDER BY batch_id FOR UPDATE;
+
+    -- revoke_owner_decision uses decision FOR UPDATE; open_triage_batch and triage use
+    -- decision FOR SHARE. This lock serializes revocation and prevents new batches from
+    -- becoming usable during the migration. A batch opened just before this lock is
+    -- harmless: it cannot pass the decision lock to record a triage row until migration ends.
+    PERFORM 1 FROM goal_chat.subject_triage_owner_decision ORDER BY decision_id FOR UPDATE;
+
+    -- Prevent new GoalChat aggregates, then lock every existing aggregate in stable order.
+    -- append_user_message, lifecycle, execution claim/finalize and refresh claim/finalize
+    -- all serialize through the GoalChat row; locking only inactive-Subject parents is insufficient.
+    LOCK TABLE goal_chat.goal_chat IN SHARE ROW EXCLUSIVE MODE;
+    PERFORM 1 FROM goal_chat.goal_chat ORDER BY tenant_id, id FOR UPDATE;
+
+    -- Refresh request creation does not take the GoalChat row lock. These table locks
+    -- drain in-flight writes and prevent new execution/refresh/assignment state changes
+    -- until the migration commits. Check quiescence only after acquiring them.
+    LOCK TABLE goal_chat.execution, goal_chat.cognition_refresh, goal_chat.member_assignment
+        IN SHARE MODE;
+
     IF EXISTS (SELECT 1 FROM goal_chat.execution WHERE status IN ('queued','running')) THEN
         RAISE EXCEPTION 'migration_0088_not_quiescent: execution queued/running';
     END IF;
@@ -876,19 +910,9 @@ BEGIN
         RAISE EXCEPTION 'migration_0088_not_quiescent: member_assignment pending/running';
     END IF;
 
-    -- G-2-a 首锁：按 id 升序锁定所有含 inactive subject 的 GoalChat 行（R3 全局锁序）
-    FOR v_gc IN
-        SELECT DISTINCT s.tenant_id, s.goal_chat_id
-          FROM goal_chat.subject s WHERE s.status = 'inactive'
-         ORDER BY s.tenant_id, s.goal_chat_id
-    LOOP
-        PERFORM 1 FROM goal_chat.goal_chat gc
-         WHERE gc.tenant_id = v_gc.tenant_id AND gc.id = v_gc.goal_chat_id
-           FOR UPDATE;
-    END LOOP;
-
-    -- G-2-b 锁定全部 inactive subject 行至 COMMIT，阻断「比较后、迁移前」变更
-    PERFORM 1 FROM goal_chat.subject WHERE status = 'inactive' ORDER BY id FOR UPDATE;
+    -- Lock all inactive Subject rows after aggregate/governance locks; retain the PM-14
+    -- GoalChat -> Subject order and prevent snapshot changes through COMMIT.
+    PERFORM 1 FROM goal_chat.subject WHERE status = 'inactive' ORDER BY tenant_id, goal_chat_id, id FOR UPDATE;
 
     -- G-2-c 缺决策 / 授权撤销 / 完整快照逐字段比较（非仅 updated_at）
     SELECT count(*) INTO v_untriaged
