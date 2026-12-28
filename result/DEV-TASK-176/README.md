@@ -2,7 +2,7 @@
 
 **Task:** [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](../../docs/开发/任务/DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)  
 **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
-**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); Phase 2U review governance resolved by ODR-176-GOV-2U; overall technical Owner Acceptance deferred  
+**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); Gate 0 branch synchronization completed at PR #89 HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`; fresh exact-HEAD CI/review and remaining query/route inventory pending; overall technical Owner Acceptance deferred  
 **Implementation repository:** [Idevance/ai-pm](https://github.com/Idevance/ai-pm)  
 **Design baseline:** [DEV-TASK-174 Backend Owner acceptance](../DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 
