@@ -487,3 +487,66 @@ Still required before authoring 0084/0085:
 5. Specify migration/runtime principal separation, isolated PostgreSQL fixture and backup/restore rehearsal evidence plan.
 
 No 0084/0085 SQL has been authored or executed. No Alpha/production database was accessed. PR #89 remains OPEN / Draft / Unmerged. No merge, deployment, release or DEV-TASK-177 activation is authorized.
+
+
+## 16. Migration 0076–0083 GoalChat schema semantic manifest — first pass
+
+All eight migration files were re-fetched from `Idevance/ai-pm/master` at `601d820522e7efffe94eda345f06b07d75a44882`. The following is a source-derived manifest of the GoalChat-specific declarations and adjacent cross-domain changes. It is a first-pass DDL extraction, not a live PostgreSQL catalog dump.
+
+### 16.1 Exact migration blobs
+
+| Migration | File | Blob SHA | Direct GoalChat impact |
+|---|---|---|---|
+| 0076 | `migrations/0076_goal_chat.sql` | `bca43e19620469df75e162d127a29d7249237d35` | Creates core GoalChat schema and 10 tables |
+| 0077 | `migrations/0077_goal_chat_cognition_digest.sql` | `ae413d38fc55adbbab484b81fa7df001e3b3fcea` | Adds Subject cognition digest + version |
+| 0078 | `migrations/0078_goal_chat_domain_context.sql` | `d5c3439ed732447c33674a42688c1a8d1f3cec9c` | Creates activation and cognition-refresh tables |
+| 0079 | `migrations/0079_task_owner_execution_context.sql` | `8f8a9432f4c09d15457cad005026cb10477a8f83` | No direct GoalChat DDL; changes Task owner/execution-context model |
+| 0080 | `migrations/0080_work_package_product_anchors.sql` | `a3bcee98546595f65b9fbebfb7fd013abfd9d38d` | No direct GoalChat DDL; extensive WorkPackage anchor/FK/index exchange |
+| 0081 | `migrations/0081_acceptance_revision_evidence_projection.sql` | `b8502e2e0fd589839b0fef5a0379bdbe39e801ba` | No direct GoalChat DDL; changes Task acceptance, evidence, AI projection |
+| 0082 | `migrations/0082_team_application.sql` | `b4ed9d3d02a45214dd260bbb349e6e649055b2d7` | No direct GoalChat DDL; creates core.team_application |
+| 0083 | `migrations/0083_goal_chat_member_collaboration.sql` | `ad9e6a6c9d60345464e2398b25b48d6d1fc349c0` | Adds collaboration mode, member directory, assignment DAG and usage fields |
+
+### 16.2 GoalChat table inventory
+
+| Table | Origin | Key columns / role | Database invariants observed |
+|---|---|---|---|
+| `goal_chat.goal_chat` | 0076 + 0083 | tenant, Project/Product owner XOR, current Subject, lifecycle status/revision, collaboration_mode | tenant/id anchor; owner-binding unique anchors; status/finished_at shape; XOR; same-tenant owner FKs; deferred current-Subject composite FK; collaboration_mode ∈ single_lead/member_team |
+| `goal_chat.main_conversation` | 0076 | one conversation per GoalChat; next_sequence | unique tenant+GoalChat; sequence nonnegative; same-tenant GoalChat FK |
+| `goal_chat.subject` | 0076 + 0077 | parent/fork pair, title/description/status, cognition_digest/version | same-GoalChat parent FK; parent/fork null-pair; one root partial unique index; status active/inactive; cognition JSON object and nonnegative version |
+| `goal_chat.goal` | 0076 | lightweight Goal fields/status/revision | revision >= 1; status pending/confirmed; same-tenant GoalChat FK |
+| `goal_chat.message` | 0076 | conversation/subject/sequence, speaker/kind/content, metadata/attachments, actor, submission ID/fingerprint, execution | unique conversation sequence; strict user/user vs assistant/team_reply shape; JSON object/array checks; partial unique user submission; one team reply per execution; same-tenant conversation/subject/execution composite FKs |
+| `goal_chat.execution` | 0076 + 0083 | source message/subject, status, lease fencing triple, retry counters, deadline_at | state/lease/finished_at matrix; generation/attempt nonnegative; source kind=user; unique source message; one queued/running per Subject partial unique; source message composite FK; deadline_at nullable |
+| `goal_chat.context_manifest` | 0076 + 0083 | immutable call manifest/fingerprint/provider/model; optional member/status/usage/latency | call_no >= 1; fingerprint 32 bytes; manifest object; unique execution+call_no; member/status/usage fields added nullable |
+| `goal_chat.output` | 0076 | source Subject, title/content, maturity/retained_at/revision | maturity draft/confirmed; revision >= 1; same-tenant Subject FK |
+| `goal_chat.output_source` | 0076 | Output ↔ source Message with ordinal | composite PK; ordinal >= 0; unique source message per Output; composite FKs to Output/Message |
+| `goal_chat.handoff` | 0076 | immutable snapshot, fingerprint, sender principal, OwnerScope and state | 32-byte fingerprint; JSON object snapshot; OwnerScope XOR; state check; tenant/GoalChat and Project/Product owner-binding composite FKs |
+| `goal_chat.subject_domain_object_activation` | 0078 | Subject + external object reference + authority/type/id + active/inactive | unique object ref per Subject scope; shape regex checks; state check; same-tenant GoalChat and Subject FKs |
+| `goal_chat.cognition_refresh` | 0078 | Subject refresh lifecycle, lease fencing, attempts, digest versions, compared/result JSON | lifecycle/lease state check; generation/attempt nonnegative; one queued/running per Subject partial unique; same-tenant GoalChat/Subject FKs |
+| `goal_chat.team_member` | 0083 | global member_key, display names, role contract, participation/enabled/revision | unique member_key; role_contract object; participation enum; revision >= 1; seeded 3 members with ON CONFLICT DO NOTHING |
+| `goal_chat.member_assignment` | 0083 | Execution/member/seq, instruction, dependency array, context, lifecycle/result/usage | seq >= 1; instruction trimmed length 1–2000; context/status enum; nonnegative counters; result payload object; composite Execution FK; unique seq and scoped ID; terminal/completed/failed shape checks |
+
+This inventory contains **14 GoalChat tables** across 0076, 0078 and 0083. 0077 and 0083 extend existing tables. It does not infer runtime authorization from FKs: role membership, Subject lineage visibility, append-only guarantees, message idempotency fingerprint computation, Output provenance completeness and worker fencing remain partly or wholly application/service/test responsibilities.
+
+### 16.3 Important cross-migration semantics
+
+- 0076 establishes tenant-scoped composite anchors and FKs; GoalChat history is designed for retention, with no explicit cascade deletion path in the GoalChat tables.
+- 0076 creates the deferred `goal_chat.goal_chat.current_subject_id` FK to permit aggregate/root-Subject insertion order within one transaction.
+- 0076's Message and Execution constraints encode a strict user submission / team reply model. The partial indexes enforce one active Execution per Subject and one team reply per Execution, while the full completion invariant (completed Execution must have reply) is not established by a simple CHECK.
+- 0078 adds Domain Object activation and cognition refresh as distinct records; refresh is a leased worker lifecycle, not the authoritative Domain Object itself.
+- 0083 adds global team-member catalogue (no tenant_id), three seeded roles, per-GoalChat collaboration mode defaulting to `single_lead`, member assignments tied to parent Execution, and nullable usage fields on context_manifest. The member_assignment schema does not itself establish a FK from member_key to team_member.member_key or enforce DAG acyclicity; these require application validation/tests.
+- 0079–0081 alter non-GoalChat Task/WorkPackage/Evidence/AI projection models. They are not GoalChat tables, but remain part of the complete database baseline and cannot be omitted from whole-chain migration rehearsal or schema checksum.
+- 0082 adds `core.team_application` with status check and partial unique pending-application index; it is not part of GoalChat but is present in the same migration chain.
+
+### 16.4 DDL surface not found in 0076–0083 source scan
+
+The source-level declaration scan found no GoalChat-specific RLS policy, trigger or stored procedure/function declaration in these eight migration files. This is a statement about these migration sources only, not proof that the live database has no policies/triggers/functions from earlier migrations or out-of-band provisioning. No live catalog was queried.
+
+### 16.5 Remaining schema proof obligations
+
+Before 0084/0085 authoring, continue with:
+1. Expand every GoalChat CHECK/FK/unique/index into a complete definition including referenced key, partial predicate, deferrability and delete action; validate no relevant earlier migration or baseline role grants are missing.
+2. Inspect the actual runtime query set against this schema, especially all writes touching GoalChat, Subject, Message, Execution, cognition_refresh, activation, context_manifest and member_assignment.
+3. Establish whether append-only / immutable / capability isolation requirements are absent from current DDL and must be introduced by 0084/0085, rather than assumed from service conventions.
+4. Reconcile 0083 DEV-TASK-168 member-team semantics with V0.4 re-anchoring without weakening assignment, lease, role-key or execution invariants.
+
+This §16 is a first-pass semantic manifest. It does not close Gate 0 and does not authorize migration implementation.
