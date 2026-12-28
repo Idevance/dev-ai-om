@@ -49,7 +49,7 @@
 - [Identity, Project and Task route extraction — Phase 2M](IVP-IDENTITY-PROJECT-TASK-ROUTE-EXTRACTION-PHASE-2M.md): source-pinned route/auth/error extraction for principal self/admin, Team membership, Project membership/lifecycle, Task ownership-aware reads/schedule/manual completion, Task-Repository binding, dependencies and Task-Product/acceptance. Partial only; Product/Project info, service-level transaction depth and remaining modules are open.
 - [Product, Project Info, Execution and WorkPackage route extraction — Phase 2N](IVP-PRODUCT-PROJECT-EXECUTION-WORKPACKAGE-ROUTES-PHASE-2N.md): source-pinned extraction of Product ownership/membership/lifecycle/links, Project Info, Execution read projections and Product-rooted WorkPackage routes. Partial only; service-level transaction, concurrency/idempotency and DTO details remain open.
 
-**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `1388778ae50e1bfb07814a708e17380c863cf15a` (current PR #89 HEAD; OPEN / Draft).
+**Implementation branch:** [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend) @ `fc1ec7dd1b2970739e7f140dce8102bd31d875b9` (PR #89 HEAD; OPEN / Draft / Unmerged; synchronized with current master).
 
 | Artifact | Status |
 |---|---|
@@ -67,3 +67,14 @@ Do not interpret pending items as passed. Every test result must identify the ex
 ## Phase 2U governance decision
 
 Owner approved [ODR-176-GOV-2U](OWNER-DECISION-RECORD-PHASE-2U-GOVERNANCE.md) on 2026-12-28. The decision distinguishes Independent Technical Review, Formal GitHub Review and Owner Acceptance; permits the Phase 2U report as substitute technical-review evidence for DEV-TASK-176 / PR #89 only; does not commission another different-model review; and explicitly acknowledges the skipped CI jobs, unavailable per-job logs and absence of local PostgreSQL runtime execution. Overall Owner Acceptance of PR #89 is deferred. Formal GitHub Review was not submitted and no GitHub APPROVE exists. PR #89 remains OPEN / Draft / Unmerged.
+
+
+## Gate 0 refresh — accepted design blobs and exact-head CI (2026-12-28)
+
+See [Gate 0 baseline and design-input reconciliation](GATE-0-BASELINE-AND-DESIGN-INPUT-RECONCILIATION.md) §15.
+
+- PR #89 synchronized HEAD: `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- Exact-head CI Run [52247176011](https://github.com/Idevance/ai-pm/actions/runs/52247176011): **completed / success**, 9 jobs SUCCESS, 3 Tier-1 affected-closure jobs SKIPPED, 0 failed. Skipped jobs are not PASS.
+- Owner-accepted physical model, migration candidate and traceability matrix remain pinned to their original accepted blobs. Their current R6 blobs differ and are not automatically accepted. The R6 HTTP contract blob `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf` is the only R6 replacement explicitly accepted by the Owner acceptance record.
+- Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. Full DDL semantics, query-level lock graph, route DTO/auth/error/idempotency matrix and migration role/fixture plan remain open.
+- No 0084/0085 SQL authored or executed; no Alpha/production DB access; PR #89 remains OPEN / Draft / Unmerged; no merge/deploy/release or DEV-TASK-177 activation.
