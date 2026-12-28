@@ -421,3 +421,10 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
 | [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **Proposed · Not Authorized** — 仅任务契约登记（设计输入 [残余收口设计 V0.1](../../设计/HCI-01-Goal-chat-多LLM成员协作-实现现状与残余收口设计-V0.1.md)，登记 G-01…G-11）；未授权任何代码 / 部署 / 真实 LLM 调用 | Owner 激活决定（OD-1…OD-5）+ 建 Governance Issue + 重新核验 ai-pm / ai-pm-frontend 基线 |
+
+## CUT 通信与源码分析驱动认知更新 — 2026-12-27
+
+| Task | Type | Status / Authorization | Next gate |
+|---|---|---|---|
+| [DEV-TASK-180 — CUT 客户端 SDK 与 KB / ProjC CUT 消费实现（Idevance/congition）](DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **Proposed · Not Authorized** — Owner 2026-12-27 同意两线立项，仅任务契约登记；覆盖 CUT 客户端 SDK、ProjC CUT 消费实现（`IVP-AI-PM-PROJC-CUT-001` 0.1.0 已批准）、KB CUT 线路契约与 KB 服务、PC CUT 域处理接线 | Owner 激活决定 + 建 Governance Issue + 核验 congition 基线；WP-A 设计/协议批准后方可授权实现 |
+| [DEV-TASK-181 — CUT 创建/分发与 AI 团队认知角色源码分析（Idevance/ai-pm）](DEV-TASK-181-CUT创建分发与认知角色源码分析-ai-pm.md) | ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW | **Proposed · Not Authorized** — Owner 2026-12-27 同意两线立项，仅任务契约登记；覆盖 CUT 领域/确认/冻结/全量分发/回调接收，及 AI 团队认知角色分析源码产出 CUT 草案（不自动确认） | Owner 激活决定 + 建 Governance Issue + 核验 ai-pm 基线；依赖 DEV-TASK-180 的 CUT SDK；WP-A 设计批准后方可授权实现 |
