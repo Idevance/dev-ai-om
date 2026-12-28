@@ -125,3 +125,16 @@ No deadlock-freedom claim is made. The graph remains partial pending helper expa
 ## PR #89 synchronized HEAD recheck (2026-12-28)
 
 Live GitHub metadata confirms PR #89 remains OPEN / Draft / Unmerged at `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`, based on current master, ahead 9 / behind 0. The two PR patch files are byte-identical to the previously reviewed Phase 2U blobs. Exact-HEAD CI has 9 successful checks and 3 skipped affected-closure checks; skipped is not PASS. GitHub formal Reviews API remains empty. This verifies patch continuity and current CI metadata, not a fresh independent review of the whole synchronized tree. Owner Acceptance remains deferred.
+
+
+## Gate 0 helper call-chain expansion (2026-12-28)
+
+Gate 0 report §23 now expands helper-level lock behavior using source-pinned current `ai-pm/master` modules:
+- Output create/retain helpers rely on caller-held GoalChat locks; `update_output` is confirmed to update Output after an earlier active-state read without taking the GoalChat lock, leaving a terminalization race.
+- Member assignment fencing EXISTS predicates do not themselves lock the parent Execution row. Resume is Execution-first; individual assignment state updates lock MemberAssignment as their target row, creating a different write-lock order from GoalChat terminalization.
+- Refresh successful finalize is GoalChat → Subject digest CAS UPDATE → cognition_refresh UPDATE; claim is GoalChat → cognition_refresh. Heartbeat/finish are single-row fenced writes.
+- Member audit append runs in the caller transaction after domain updates; shared `pm_write::append_audit*` lock effects remain to be expanded.
+
+These findings refine the static lock graph but do not prove deadlock or runtime behavior. Remaining Gate 0 work includes exact digest helper SQL/callers, shared audit helper internals, the remaining public entry points, and reconciliation against candidate 0084/0085 lock protocol plus independent-session PostgreSQL tests.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No 0084/0085 SQL authored or executed; no database access; PR #89 remains OPEN / Draft / Unmerged; no merge/deployment.
