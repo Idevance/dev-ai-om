@@ -5,7 +5,7 @@
 - **Type:** IMPLEMENTATION + VALIDATION + REVIEW + DOCUMENTATION
 - **Status:** **In Progress**
 - **Authorization:** **Authorized — Owner 2026-12-27 “go”**; scope-bound to this Task
-- **Last Updated:** 2026-12-27
+- **Last Updated:** 2026-12-28
 - **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
 - **Accepted design baseline:** [DEV-TASK-174 Backend Owner acceptance](../../../result/DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 - **Result archive:** [result/DEV-TASK-176/](../../../result/DEV-TASK-176/README.md)
@@ -93,7 +93,7 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 - **AC-176-07 — Timeline:** cross-type sequence uniqueness, strict append-only and immutable behavior, rollback has no sequence hole, cursor binding and stable keyset pagination pass.
 - **AC-176-08 — API/domain:** all accepted V0.4 domain and HTTP contract behaviors implemented; authorization fail-closed; idempotency/error envelopes match contract.
 - **AC-176-09 — Regression:** DEV-TASK-168 member_team/execution/domain_context and existing unrelated Goal-chat behavior have zero regressions; all required BT/CT and tiered CI/PA-08 pass on exact final SHA.
-- **AC-176-10 — Independent review:** independent exact-head review has no open BLOCKER/MAJOR; all required remediation is re-reviewed at the resulting exact SHA.
+- **AC-176-10 — Independent review:** independent exact-head review has no open BLOCKER/MAJOR; all required remediation is re-reviewed at the resulting exact SHA. For this Task, the Owner-approved ODR-176-GOV-2U clarifies that this means Independent Technical Review plus a separate Owner Acceptance decision; a Formal GitHub Review is not required where the approved task-scoped single-member evidence substitution applies. The Phase 2U review condition is technically satisfied at its pinned HEAD; overall Owner Acceptance remains deferred.
 - **AC-176-11 — Evidence and boundaries:** complete result archive; no production DB/deployment/release/merge; no changes outside authorized Goal-chat backend scope; no claims unsupported by execution evidence.
 
 ## 6. Explicit non-goals / prohibited actions
@@ -121,8 +121,8 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 - Governance: [dev-ai-om Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)
 - Implementation repository: [Idevance/ai-pm](https://github.com/Idevance/ai-pm)
 - Branch: [`feat/dev-task-176-hci01-v04-backend`](https://github.com/Idevance/ai-pm/tree/feat/dev-task-176-hci01-v04-backend), created from verified `master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`.
-- PR: None (not yet opened; implementation not started).
-- Exact implementation HEAD: `05cbe10f7d5f5ba563361345653bb682d8cdc5db` (branch base only; no implementation commits).
+- PR: [#89](https://github.com/Idevance/ai-pm/pull/89) — OPEN / Draft / Unmerged; no formal GitHub Review submitted.
+- Exact implementation HEAD at Phase 2U governance decision: `1388778ae50e1bfb07814a708e17380c863cf15a` (base `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`). Any later HEAD must be re-pinned and the changed scope independently re-reviewed.
 - Result archive: [result/DEV-TASK-176/README.md](../../../result/DEV-TASK-176/README.md)
 
 ## 9. Status log
@@ -131,3 +131,4 @@ The current `ai-pm/AGENTS.md` and `docs/architecture/engineering-lifecycle-polic
 |---|---|---|---|
 | 2026-12-27 | Owner / Project Control | Proposed → In Progress; Not Authorized → Authorized | Owner “go” explicitly accepted DEV-TASK-174 Backend design baseline and authorized this bounded Backend implementation; Issue #72 created. No merge/deploy/production authority. |
 | 2026-12-27 | Project Control | Preflight completed; implementation branch created | `Idevance/ai-pm/master@05cbe10f7d5f5ba563361345653bb682d8cdc5db`; migrations verified through 0083 (0084/0085 absent); branch `feat/dev-task-176-hci01-v04-backend` at exact base; PR #82 read-only and untouched; [preflight report](../../../result/DEV-TASK-176/PREFLIGHT-2026-12-27.md), [executor handoff](../../../result/DEV-TASK-176/DISPATCH-PROMPT.md). No PostgreSQL connection or tests run. |
+| 2026-12-28 | Owner / Project Control | Phase 2U review governance resolved; overall technical Owner Acceptance deferred | Owner approved [ODR-176-GOV-2U](../../../result/DEV-TASK-176/OWNER-DECISION-RECORD-PHASE-2U-GOVERNANCE.md): D1 approved; D2 task-scoped substitute-evidence exception approved for DEV-TASK-176 only; D3 additional review not commissioned; D4 evidence limitations acknowledged/accepted with disclosure for this governance path; D5 overall PR #89 technical Owner Acceptance deferred. Phase 2U independent technical review is accepted as review evidence at PR HEAD `1388778ae50e1bfb07814a708e17380c863cf15a`; this is not a GitHub APPROVE. PR #89 remains OPEN / Draft / Unmerged; no merge/deploy/DEV-TASK-177 authorization. |
