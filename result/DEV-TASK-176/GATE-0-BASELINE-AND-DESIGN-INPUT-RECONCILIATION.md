@@ -737,3 +737,47 @@ R6 traceability text aligns the frontend direction to Vue 3 and supersedes histo
 ### 20.5 Gate 0 conclusion after reconciliation
 
 The design artifact discrepancy is now narrowed: physical-model substantive body unchanged; executable SQL blocks unchanged; R6 additions are frontmatter/prose synchronization to later Owner decisions. However, the physical-model and migration candidate new blobs remain unaccepted as replacement artifacts in the Owner acceptance record. This is a governance/version-pinning gap rather than a discovered DDL/DML semantic delta. The existing Owner acceptance record already makes DEV-032 decisions authoritative; implementation must follow those decisions and the accepted original backend semantics, and must not claim R6 blob replacement acceptance without an explicit Owner record. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD because the complete transaction/lock graph, full route/service authorization and DTO/error/idempotency proof, and exact current PR HEAD validation remain outstanding. No 0084/0085 SQL authored or executed.
+
+
+## 21. GoalChat application transaction / lock graph — expanded static pass
+
+### 21.1 Source pins and method
+
+All eleven modules below were re-fetched from Idevance/ai-pm master@601d820522e7efffe94eda345f06b07d75a44882. Blob pins are listed in §14. This pass enumerates explicit transaction starts, SELECT row locks, SKIP LOCKED, and SQL UPDATE/INSERT paths; it does not infer a complete PostgreSQL lock graph from lexical counts. Ordinary SELECTs in EXISTS/FK checks are distinguished from explicit row locks. Implicit UPDATE target-row locks and FK key-share locks still require runtime/engine-level confirmation where they interact.
+
+### 21.2 Explicit transaction lock sequences established
+
+| Public/internal path | Explicit order / writes | Assessment |
+|---|---|---|
+| lifecycle complete/cancel (`lifecycle.rs`) | GoalChat `FOR UPDATE` → `terminalize_for_goal_chat`: UPDATE queued/running Execution rows → UPDATE pending/running member_assignment rows → GoalChat terminal UPDATE | GoalChat-first aggregate serialization; assignment bulk update follows Execution. |
+| execution claim (`execution.rs::try_claim_one`) | GoalChat `FOR UPDATE` → Execution `FOR UPDATE SKIP LOCKED` → fenced Execution UPDATE | Explicit order documented in code; non-active GoalChat abandons claim. |
+| execution finalize (`execution.rs::finalize_completed`) | GoalChat `FOR UPDATE` → Execution `FOR UPDATE` + lease fence → UPDATE main_conversation.next_sequence → optional Output INSERT/retain + output_source INSERT → Message INSERT → Execution completion UPDATE | GoalChat-first; Conversation counter before Output/Message; full helper SQL still needs inspection for implicit locks. |
+| context manifest budget append (`execution.rs::append_context_manifest_gated`) | Execution `FOR UPDATE` + lease fence → context_manifest INSERT | Execution-only lock; no GoalChat row lock in this path. |
+| refresh claim (`refresh.rs::try_claim_refresh_one`) | GoalChat `FOR UPDATE` → cognition_refresh `FOR UPDATE SKIP LOCKED` → refresh UPDATE; Subject cognition version is read by subquery, not explicitly row-locked | GoalChat-first. |
+| refresh finalize (`refresh.rs` digest completion path) | GoalChat `FOR UPDATE` → `write_digest_cas_tx` Subject digest CAS UPDATE → cognition_refresh fenced completion UPDATE | GoalChat-first; Subject-before-refresh target update order. Need inspect helper for any additional lock or audit write. |
+| Goal update/confirm (`workspace.rs`) | GoalChat `FOR UPDATE` → Goal UPDATE | GoalChat-first. |
+| Output create/retain (`workspace.rs`) | GoalChat `FOR UPDATE` → Output INSERT/retained_at UPDATE; Output source rows inserted by helper | GoalChat-first. |
+| GoalChat execution cancel (`ops.rs`) | begin tx → owner context read via pool (separate connection) → GoalChat `FOR UPDATE` → Execution UPDATE → member_assignment UPDATE → audit append | GoalChat-first for row writes; separate-pool read is outside transaction and should be considered in service consistency review. |
+| Member plan insert (`orchestration.rs` → `member.rs::insert_plan_assignments_tx`) | transaction → member_assignment INSERTs with `EXISTS` Execution fence; no explicit `FOR UPDATE` on Execution | INSERT/FK and predicate locking effects are not equivalent to explicit Execution row lock; needs catalog/runtime test. |
+| Member resume (`member.rs::resume_assignments_tx`) | Execution fenced UPDATE → member_assignment UPDATE running→pending → member_assignment UPDATE pending→failed | Execution-first within this helper. |
+| Member start/complete/fail/skip (`member.rs`) | UPDATE member_assignment with `EXISTS` Execution fence; most use pool autocommit or caller transaction; no explicit `FOR UPDATE` on Execution | Assignment target row is updated; Execution is read by EXISTS predicate. Do not label as Execution row lock without PostgreSQL proof. |
+
+### 21.3 Non-transactional and mixed paths requiring explicit treatment
+
+- `workspace.rs::update_output` issues a direct Output UPDATE after an earlier GoalChat status read, without a transaction/GoalChat row lock. The read-to-write race against GoalChat terminalization needs a V0.4 disposition and regression test; do not assume all writes are serialized by the GoalChat aggregate lock.
+- `member.rs` direct pool UPDATE paths (start, bump, complete, heartbeat/failure-related writes) rely on lease-generation/token/deadline predicates and Execution EXISTS checks; these are fencing predicates, not uniform explicit parent row locks. Concurrent GoalChat terminalization updates Execution then assignments, so exact target-row and FK lock behavior needs real PostgreSQL concurrency tests.
+- `activation.rs` current master uses conflict-safe upsert; PR #89 contains the lifecycle guard change. The synchronized PR HEAD must be inspected independently; do not project PR behavior back onto master or rely on the Phase 2U old-HEAD review.
+- `domain_object.rs`, `cognition.rs`, `discovery.rs` contain reads and/or single-statement writes but no explicit transaction start / `FOR UPDATE` marker in the pinned module scan. Their SQL helpers and constraints can still acquire implicit locks; classify individually before adding new locks.
+- `orchestration.rs` has several transaction scopes whose explicit locks are delegated to `member.rs` helpers; most use fenced UPDATE predicates. External model/provider calls occur between separate short DB transactions, not while the shown plan/resume/failure transactions remain open. This reduces, but does not prove absence of, cross-path lock cycles.
+
+### 21.4 Preliminary lock-order graph and unresolved edges
+
+Observed explicit graph: `GoalChat → Execution → Conversation → Output/Message` for finalize; `GoalChat → Execution → MemberAssignment` for terminalization; `GoalChat → CognitionRefresh` for claim; `GoalChat → Subject → CognitionRefresh` for refresh finalize; `Execution → ContextManifest` for manifest append; `Execution → MemberAssignment` for resume. No explicit inverse pair is established from the inspected snippets, but the graph is not proven acyclic because (a) member_assignment UPDATEs with Execution EXISTS predicates have implicit row/FK effects; (b) `write_digest_cas_tx`, `create_output_tx`, `retain_output_tx`, `audit_member_tx`, `append_audit*` and other helpers need full expansion; (c) orchestration paths are not all reduced to public entry-point → helper chains; and (d) DDL FK lock interactions are not catalog/runtime verified.
+
+### 21.5 Implications for V0.4 migration and implementation
+
+1. Preserve GoalChat-first ordering for lifecycle and worker claim/finalize/refresh paths unless a fully reviewed global graph proves a safe alternative.
+2. New Discussion timeline append locks a GoalDiscussion or SubjectDiscussion row and then inserts a timeline entry. Every new route/worker path must avoid acquiring a Discussion lock and later attempting to acquire GoalChat/Subject/Execution in an inverse order. The current candidate's discussion-level append order must be reconciled against all service call chains.
+3. 0085 must quiesce queued/running Execution, cognition_refresh and member_assignment before structural re-anchor; the candidate G-1 check is not a substitute for application-level worker shutdown and real session tests.
+4. Explicitly test concurrent GoalChat terminalization vs execution claim/finalize, refresh claim/finalize, member assignment writes, Output update/retain, Subject pointer/abolish operations, and Discussion timeline append. Include independent PostgreSQL sessions and deadlock/serialization retry evidence.
+5. No deadlock-freedom claim is made. This section is a source-level partial graph only; Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
