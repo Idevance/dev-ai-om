@@ -138,3 +138,13 @@ Gate 0 report §23 now expands helper-level lock behavior using source-pinned cu
 These findings refine the static lock graph but do not prove deadlock or runtime behavior. Remaining Gate 0 work includes exact digest helper SQL/callers, shared audit helper internals, the remaining public entry points, and reconciliation against candidate 0084/0085 lock protocol plus independent-session PostgreSQL tests.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No 0084/0085 SQL authored or executed; no database access; PR #89 remains OPEN / Draft / Unmerged; no merge/deployment.
+
+
+## Gate 0 digest and audit helper expansion (2026-12-28)
+
+Gate 0 report §24 now pins and expands the shared digest/audit helpers:
+- Cognition digest bump and CAS are Subject-row UPDATEs (target-row write locks), not pre-lock SELECTs; their callers must supply the intended parent lock order.
+- Refresh finalize is GoalChat → Subject digest CAS → cognition_refresh; Worker finalize with digest holds GoalChat → Execution before Subject digest update.
+- Project/Product audit append helpers INSERT into `governance.audit_log`; they do not acquire domain aggregate locks. Audit/index/FK lock details still need catalog-level verification.
+
+This is source-level helper expansion only. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD** pending all caller/route/schema reconciliation and independent-session PostgreSQL tests. No 0084/0085 SQL authored or executed; no database access or ai-pm source mutation; PR #89 remains OPEN / Draft / Unmerged.
