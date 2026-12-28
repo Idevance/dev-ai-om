@@ -20,7 +20,7 @@ Owner explicitly instructed “go” on 2026-12-27, accepting the DEV-TASK-174 B
 
 Authoritative inputs:
 - DEV-TASK-174 Backend physical model and migration candidate.
-- `MIGRATION-0084-0085-EXECUTABLE-SQL.md` (0084 preparation; Owner-controlled triage phase; atomic 0085 migration; post-migration assertions).
+- `MIGRATION-0084-0085-EXECUTABLE-SQL.md` is retained as historical evidence only and explicitly superseded by the Owner greenfield correction; the new implementation target is one 0087 V0.4 schema migration from an empty database.
 - `HTTP-API-CONTRACT-CANDIDATE.md` (provider-owned HTTP contract).
 - `TRACEABILITY-MATRIX-OQ-I-AC.md` (all Backend BT and API CT assertions, including revision rounds 1–5).
 - HCI-01 V0.4 accepted semantic baseline and ODR; do not redefine them.
