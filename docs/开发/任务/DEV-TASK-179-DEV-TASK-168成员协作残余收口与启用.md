@@ -3,7 +3,7 @@
 - Task ID: `DEV-TASK-179`
 - Goal: `DEV-GOAL-001`
 - Type: **IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK**
-- Status: **In Progress — Owner 2026-12-27「按推荐」激活（OD-1…OD-5）；WP-A 已合并 ai-pm `master@a47db0d5`（[PR #88](https://github.com/Idevance/ai-pm/pull/88)，CI tier 2 全绿 @ `67c6438f`，2026-12-28）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B / WP-F 已合并 ai-pm `master@601d8205`（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，CI tier 2 全绿 @ `6b272e8f`，2026-12-28；G-03/G-09 关闭）；WP-C 未开始**
+- Status: **In Progress — Owner 2026-12-27「按推荐」激活（OD-1…OD-5）；WP-A 已合并 ai-pm `master@a47db0d5`（[PR #88](https://github.com/Idevance/ai-pm/pull/88)，CI tier 2 全绿 @ `67c6438f`，2026-12-28）；WP-D 前端词表与 Goal-chat 成员参与 UI（G-05）已合入 ai-pm-frontend `main@4ff76d9`；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B / WP-F 已合并 ai-pm `master@601d8205`（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，CI tier 2 全绿 @ `6b272e8f`，2026-12-28；G-03/G-09 关闭）；WP-C 未开始**
 - Authorization: **Authorized（Owner 2026-12-27「按推荐」：OD-1 B 仅先修 G-01 / OD-2 A 最小真实 provider E2E（隔离项目+最便宜模型，待选定）/ OD-3 A 前端角色词表 / OD-4 A 新增成员设计另立任务 / OD-5 A 代写 168 验收回写）** — 仅限本任务 WP-A…WP-E 边界；不授权合并未授权 PR、部署、生产启用或真实计费调用
 - Last Updated: `2026-12-28`
 - Owner: Idevance Project Owner
@@ -15,6 +15,7 @@
   - `Idevance/ai-pm` WP-A 分支 `feat/dev-task-179-role-keys`：`89718962`（ROLE_KEYS 11 + 测试）+ `67c6438f`（rustfmt 修正）；**合并节点 `master@a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`（PR #88 merge，2026-12-28）**
   - `Idevance/dev-ai-om` `main@09e2ce0c`（168 收尾回写）
   - `Idevance/ai-pm-frontend` `main@9e581c1`（WP-D 词表 7→11 键 + i18n；基线 `49826bb`）
+    - `Idevance/ai-pm-frontend` `main@4ff76d9`（WP-D G-05：协作模式开关、成员参与 chips + 抽屉、执行进度/取消本轮/失败诚实态；基线 `9e581c1`，rebase 后 `origin/main` 已含 SDK 两个提交 `7495599`/`e74fc36`）
   - `Idevance/ai-pm` WP-B/WP-F 分支 `feat/dev-task-179-wp-b-f`：`8ce26b94`（WP-F 4 条告警清理）+ `6b272e8f`（WP-B T4-b 测试残差）；**PR #90 已合并（merge commit `master@601d820522e7efffe94eda345f06b07d75a44882`，2026-12-28；CI tier 2 全绿 @ `6b272e8f`，run `52207351137`）**
 
 ## 1. Objective
@@ -94,7 +95,7 @@
 
 ## 6. Authorization boundary
 
-- **已激活（Owner 2026-12-27「按推荐」）**：WP-A（G-01 后端修复 + 测试）、WP-D 的 AI 设置角色词表、WP-E 的 168 收尾回写已按边界执行；WP-B / WP-F 已合并 `ai-pm master@601d8205`（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，G-03/G-09 关闭）；WP-C 真实 provider E2E 已获原则授权（OD-2 A），但须先确定隔离测试项目、非生产 Provider 与最便宜模型后再执行。
+- **已激活（Owner 2026-12-27「按推荐」）**：WP-A（G-01 后端修复 + 测试）、WP-D（AI 设置角色词表 + Goal-chat 成员参与视图 G-05，均已合入 `ai-pm-frontend main`）、WP-E 的 168 收尾回写已按边界执行；WP-B / WP-F 已合并 `ai-pm master@601d8205`（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，G-03/G-09 关闭）；WP-C 真实 provider E2E 已获原则授权（OD-2 A），但须先确定隔离测试项目、非生产 Provider 与最便宜模型后再执行。
 - 允许：各 WP 列明的 `ai-pm` / `ai-pm-frontend` / `dev-ai-om` 变更；禁止：合并未授权 PR、部署共享 / 生产环境、真实计费调用（OD-2 确认具体项目/Provider/模型前）、修改已验收设计语义。
 - 授权来源：Owner 2026-12-27「按推荐」（OD-1…OD-5）；合并 PR #88 与 WP-C 具体环境另需 Owner 确认。
 
@@ -124,3 +125,4 @@
 - 2026-12-28：**WP-E 部分完成（168 收尾回写）**：dev-ai-om `main@09e2ce0c` — DEV-TASK-168 任务头/验收记录、任务登记册、状态看板、设计索引与设计文档头、协议 `IVP-AI-PM-HTTP-001.md` §8（分支态→合并事实 `05cbe10f`）、`result/DEV-TASK-168/README.md` 状态全部回写为 Completed（后台范围）+ Owner 验收 + PR #87 合并；残差移交本任务。WP-E 的其余部分随 G-08/G-10 关闭确认。WP-B（T4-b）、WP-C（真实 provider E2E）、WP-F（编译告警）未开始。
 - 2026-12-28：**WP-B / WP-F 已交付 PR #90（Draft OPEN，待合并）**：`Idevance/ai-pm` 分支 `feat/dev-task-179-wp-b-f`（基线 `master@a47db0d5`）——`8ce26b94` WP-F 清理 4 条既有编译告警（`PlanWire.reason` 显式 `#[allow(dead_code)]` 契约线字段；移除未读 `MemberCatalogRow.display_name_en` 与 `OwnerContext.product_id` 并同步收窄 SELECT；`MEMBER_LIFETIME_CALL_BUDGET` 以编译期不变式断言引用）；`6b272e8f` WP-B T4-b 残差：R-07 矩阵 9 usage/latency/provider/model 落账断言（plan/member/synthesis + assignment）、R-09 Product-scope 取消/成员计划审计（project_id NULL + tenant_id 落租户）、N-05 菱形 1→{2,3}→4 并行与 3 就绪成员并发峰值=2/汇合前序断言、任务体内重试调用前预算预检就地 skip(call_budget_exhausted)，以及新增 `apps/pm-api/tests/pm_goal_chat_member_team_ops.rs` 经真实 bearer 鉴权链覆盖四路由 200/400/404/409 + 403 非 active human + 跨租户四路由统一 404 `goal_chat_not_found`。[PR #90](https://github.com/Idevance/ai-pm/pull/90) Draft OPEN；rustfmt 1.12.0-stable 通过；**CI tier 2 全绿 @ `6b272e8f`（run `52207351137`：public-registry-build、windows-mirror-lock、Linux workspace doctests、linux-test-archive、Linux full tests shard 1–4 全部 success；Change impact triage success；tier 1 三个 job 按 triage 跳过）**。未合并；G-03/G-09 待合并后关闭。（随后于同日合并，见下条）
 - 2026-12-28：**PR #90 已合并入 `ai-pm master@601d8205`**（merge commit `601d820522e7efffe94eda345f06b07d75a44882`，parents `a47db0d5` + `6b272e8f`；GitHub 显示 merged=true，merged_at 2026-12-28T02:28:32Z，merged_by `luqizheng`）。**G-03 / G-09 关闭**；WP-B 测试残差（R-07/R-08/R-09/N-05）与 WP-F 4 条告警清理进入 `ai-pm master`。DEV-TASK-179 剩余：WP-C 真实 provider 最小 E2E + runbook（需选定隔离项目/非生产 Provider/最便宜模型）、WP-D 的 Goal-chat UI 成员参与视图（G-05，未在本轮范围）、OD-4 新增 design/task 成员设计任务（另立）。
+- 2026-12-28：**WP-D（G-05 Goal-chat 成员参与视图）已完成并推 `ai-pm-frontend main@4ff76d9`**（Owner「go」后承接；基线 `9e581c1`，rebase 至含 SDK 文档提交的 `origin/main` 后直推）：`apps/web/src/api/goalchat.ts` 新增 `patchCollaborationMode` / `getExecution` / `listAssignments` / `cancelExecution` 与 `CollaborationMode`/`ExecutionDetailView`/`AssignmentView`/`ParticipationEntry` 类型（DTO 按 §11.2）；`apps/web/src/lib/goalchat-collaboration.ts` 统一 11 枚 failure_code 与 terminal 状态判定；新组件 `apps/web/src/components/goalchat/MemberParticipationDrawer.vue`（回复卡下方 chips，默认折叠，点击打开右侧 Sheet 抽屉展示成员状态/摘要/失败原因人话映射）；`GoalChatWorkbenchView.vue` 增加 active 态协作模式 Switch（PATCH 更新）、member_team 执行中 2.5s 轮询 GET execution + assignments（进度「成员 done/total」）、执行态取消本轮按钮（确认后 POST cancel）与失败/取消/错误诚实态；`GoalChatListPanel.vue` 创建讨论支持团队协作模式开关（开启时创建携带 `collaboration_mode=member_team`，默认省略= single_lead）；`goalchat.yaml` zh-CN/en 成对新增 `mode`/`members`（含 11 枚 failure 文案）/`execution` 键。验证：目标 vitest 56/56 绿（`src/api/goalchat.test.ts` + `src/views/goalchat` 5 文件）；`pnpm typecheck` 通过；eslint `--max-warnings 0` 通过；prettier 通过；`check:i18n`（56 命名空间 / 6888 keys 对齐，无新增硬编码中文）；`check:ui-states` / `check:ui-buttons` / `check:ui-inputs` / `check:ui-tables` 全通过。**G-05 关闭**；DEV-TASK-179 剩余 WP-C 真实 provider 最小 E2E + runbook、OD-4 另立设计任务。

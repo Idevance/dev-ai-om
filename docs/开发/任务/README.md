@@ -420,7 +420,7 @@ DEV-TASK-122 is the service-contract design prerequisite for DEV-TASK-121. It do
 
 | Task | Type | Status / Authorization | Next gate |
 |---|---|---|---|
-| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **In Progress · Authorized（Owner 2026-12-27「按推荐」激活 OD-1…OD-5）** — WP-A 已合并 ai-pm **`master@a47db0d5`**（[PR #88](https://github.com/Idevance/ai-pm/pull/88)，CI tier 2 全绿 @ `67c6438f`；G-01 关闭）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`（G-06 关闭）；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B / WP-F 已合并 ai-pm **`master@601d8205`**（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，CI tier 2 全绿 @ `6b272e8f` run `52207351137`；G-03/G-09 关闭）；WP-C 未开始 | OD-2 真实 provider E2E 需选定隔离项目/非生产 Provider/最便宜模型；之后 OD-4 设计任务待跑通真实协作后立项 |
+| [DEV-TASK-179 — DEV-TASK-168 多 LLM 成员协作残余收口与启用准备](DEV-TASK-179-DEV-TASK-168成员协作残余收口与启用.md) | IMPLEMENTATION (bounded) + VALIDATION + DOCUMENTATION + OPERATIONS RUNBOOK | **In Progress · Authorized（Owner 2026-12-27「按推荐」激活 OD-1…OD-5）** — WP-A 已合并 ai-pm **`master@a47db0d5`**（[PR #88](https://github.com/Idevance/ai-pm/pull/88)，CI tier 2 全绿 @ `67c6438f`；G-01 关闭）；WP-D 前端词表已合入 ai-pm-frontend `main@9e581c1`（G-06 关闭），G-05 成员参与 UI 已合入 `main@4ff76d9`（G-05 关闭）；WP-E 的 168 收尾回写已合入 dev-ai-om `main@09e2ce0c`；WP-B / WP-F 已合并 ai-pm **`master@601d8205`**（[PR #90](https://github.com/Idevance/ai-pm/pull/90)，CI tier 2 全绿 @ `6b272e8f` run `52207351137`；G-03/G-09 关闭）；WP-C 未开始 | OD-2 真实 provider E2E 需选定隔离项目/非生产 Provider/最便宜模型；之后 OD-4 设计任务待跑通真实协作后立项 |
 
 ## CUT 通信与源码分析驱动认知更新 — 2026-12-27
 
