@@ -33,10 +33,10 @@ The earlier singleton gate + triggers proposal in Gate 0 §27 is withdrawn as th
 
 For the one-time 0085 migration, use this simpler approach:
 
-1. Stop the application instances and all GoalChat/refresh workers that can write the affected data. Prevent new traffic from reaching those instances.
-2. Allow in-flight requests and worker transactions to finish; verify the relevant services are stopped before migration.
-3. In the migration transaction, acquire write-blocking PostgreSQL table locks on the exact tables whose state is checked or changed by 0085, including the relevant GoalChat/Subject/Execution/refresh/member-assignment and triage authorization/batch/ledger tables. Acquire them in one documented deterministic order, before G-1/G-2 checks, and hold them through commit.
-4. Run G-1 and G-2 only after those locks have been acquired. The checks must read the state protected by those locks. If a required lock cannot be acquired within the bounded maintenance window, abort and retry; do not proceed with a partial lock set.
+1. Stop pm-api instances, GoalChat/refresh workers, and the trusted triage verifier/authorizer process that can write the affected data. Prevent new traffic from reaching them.
+2. Allow in-flight requests and transactions to finish; verify those processes are stopped before migration.
+3. At the start of the 0085 transaction, acquire write-blocking locks on the G-1/G-2 state tables before running either check: `goal_chat.goal_chat`, `goal_chat.subject`, `goal_chat.execution`, `goal_chat.cognition_refresh`, `goal_chat.member_assignment`, `goal_chat.subject_triage_owner_decision`, `goal_chat.subject_triage_authorization_revocation`, `goal_chat.subject_triage_decision_delegate`, `goal_chat.subject_triage_batch`, `goal_chat.subject_triage_batch_closure`, and `goal_chat.subject_legacy_triage`. Use one deterministic order and hold the complete lock set through commit.
+4. Run G-1 and G-2 only after the complete lock set has been acquired. If any lock cannot be acquired within the bounded maintenance window, abort and retry; never proceed with a partial lock set.
 5. Commit, deploy/start the compatible backend, then restore traffic.
 
 This is a one-time operational maintenance window, not a permanent runtime gate. PostgreSQL table locks provide the final database-level exclusion during the migration; RabbitMQ is not the lock mechanism.
