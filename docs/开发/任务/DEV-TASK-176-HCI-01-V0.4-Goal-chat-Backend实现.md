@@ -163,15 +163,18 @@ Branch: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`.
 
 Committed work:
 - `migrations/0087_goal_chat_v04_discussion_model.sql`: Greenfield schema conversion. It fails closed if GoalChat business rows already exist; removes Root Subject/MainConversation persistence; introduces GoalDiscussion, SubjectDiscussion, unified timeline, ContextReference, Output provenance and Discussion-bound Execution anchors. Migration 0086 is untouched.
-- The migration defines `goal_chat.append_discussion_timeline_entry` as the shared sequence allocator and append-only triggers for Message, timeline entries and ContextReference.
+- The migration defines `goal_chat.append_discussion_timeline_entry` as the shared sequence allocator, append-only triggers for Message/timeline/ContextReference, and non-null `execution.context_sequence` for the submission-time context boundary.
 - `crates/pm-application/src/goal_chat/discussion.rs`: GoalChat/Subject creation, Discussion projections, Subject name/pointers/abolishment, Discussion message append, unified timeline reads/cursor, persistent ContextReference creation and Worker context resolution including referenced source messages.
-- `crates/pm-application/src/goal_chat/execution.rs` and `orchestration.rs`: claim and finalization bind to the source Discussion; Worker context reads the unified timeline. GoalDiscussion uses the existing PostgreSQL Worker path, not RabbitMQ.
-- `workspace.rs`, `discovery.rs`, and `lifecycle.rs`: Subject Output provenance now anchors to SubjectDiscussion and handoff snapshots expose Discussion provenance.
+- `crates/pm-application/src/goal_chat/execution.rs` and `orchestration.rs`: claim/finalization bind to the source Discussion; Worker context and manifests are bounded by the immutable `context_sequence`, so references created after submission do not enter an in-flight Execution. GoalDiscussion uses the existing PostgreSQL Worker path, not RabbitMQ.
+- `workspace.rs`, `discovery.rs`, and `lifecycle.rs`: Subject Output provenance anchors to SubjectDiscussion; API Output projection includes nested Discussion provenance; handoff snapshots retain it.
 - `mod.rs`: removes the old MainConversation/Root Subject application API surface.
 - `apps/pm-api/src/pm_goal_chat.rs`: routes GoalChat, Subject, Discussion, timeline, message, ContextReference, pointer, naming and abolishment operations through V0.4 services.
-- Application and API test fixtures have begun moving from implicit current-subject/fork behavior to explicit SubjectDiscussion routes. `goal_chat_v04_migration.rs` checks the empty-database schema and append-only database objects; tests are authored but **not run**.
+- Application/API test fixtures have been converted to explicit SubjectDiscussion routes and Subject derivation without message-history inheritance. New tests cover empty-database migration structure, append-only objects, V0.4 API flows and Execution context snapshot boundaries. Tests are authored but **not run**.
+
+Implementation branch: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`
+Latest code HEAD: `80138ba8354a38d156da20d06d5ea80b9e243e26`
 
 Explicit boundaries:
 - GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. No second queue, outbox or dual-dispatch path was introduced.
-- This is still an implementation candidate, not a complete accepted backend. GoalDiscussion Output creation is not yet supported; the current Output creation path is SubjectDiscussion-scoped. Database append-function execution is wired, but the runtime-role ACL/capability boundary against direct table DML still needs verification. Remaining legacy SQL/test references and full regression coverage require a final pass.
+- This is still an implementation candidate, not a complete accepted backend. GoalDiscussion Output creation is not yet supported; the current Output creation path is SubjectDiscussion-scoped. The runtime-role ACL/capability boundary against direct table DML still needs verification. Full compile/test and regression evidence remains outstanding.
 - No build, test, migration rehearsal, PR, merge, deployment or release has been claimed or performed.
