@@ -172,7 +172,7 @@ Committed work:
 - Application/API test fixtures have been converted to explicit SubjectDiscussion routes and Subject derivation without message-history inheritance. New tests cover empty-database migration structure, append-only objects, V0.4 API flows and Execution context snapshot boundaries. Tests are authored but **not run**.
 
 Implementation branch: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`
-Latest code HEAD: `80138ba8354a38d156da20d06d5ea80b9e243e26`
+Latest code HEAD: `69d8c97836f9848adc4c4fccb25cc5341e48a3bb`
 
 Explicit boundaries:
 - GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. No second queue, outbox or dual-dispatch path was introduced.
