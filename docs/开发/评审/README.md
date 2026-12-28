@@ -89,3 +89,5 @@
 - [DEV-REVIEW-150 — WP-A 修订轮 1 定向复核请求（2026-12-28）](DEV-REVIEW-150-WP-A修订轮1定向复核请求-2026-12-28.md) — DEV-TASK-180 / DEV-TASK-181 按 DEV-REVIEW-149 处方完成修订轮 1 后的定向复核请求：目标 blob `e6f51cf8`（KB-CUT Draft 0.1.1）、`100ee243`（CUT 客户端 SDK 设计 V0.2）、`d7f8b56f`（ai-pm CUT 设计候选 V0.2），钉定于修订提交 `2e1c2a12`；等待独立评审方执行，不构成 Owner 批准或实现授权。
 
 - [DEV-REVIEW-150 — WP-A 修订轮 1 定向复核报告（归档，2026-12-28）](../../../result/DEV-TASK-180/DEV-REVIEW-150-独立评审复核报告-2026-12-28.md) — 评审钉 `2e1c2a12`（KB-CUT `e6f51cf8` / SDK `100ee243` / ai-pm V0.2 `d7f8b56f`）；裁决 KB-CUT 0.1.1 **APPROVE**、SDK V0.2 **APPROVE**、ai-pm 候选 V0.2 **CHANGES REQUIRED**（AI-MAJOR-3 守卫未严格等于 `draft_revision`、`unable` 拼写、0082 归因）；不构成 Owner 批准或实现授权。
+
+- [DEV-REVIEW-151 — WP-A 短轮复核报告（归档，2026-12-28）](../../../result/DEV-TASK-180/DEV-REVIEW-151-独立评审复核报告-2026-12-28.md) — 评审钉 `e3743d3b`（ai-pm V0.2 blob `c1c2a4c5`）；范围仅 DEV-REVIEW-150 判后定向修订、Owner 裁决登记与授权边界：AI-MAJOR-3 / AI-MINOR-NEW-1 / AI-MINOR-NEW-2 均 **CLOSED**，D33-3/Q-3 与 D33-4/Q-11 一致，AMP-1 / WP-B / WP-C 边界符合；新发现 AI-MINOR-151-1（MINOR：标题仍「修订轮 1」、§7 误写 KB-CUT Draft 0.1.1）致 **CHANGES REQUIRED**；控制会话已按处方修正并归档（提交 `013192c7`，新 blob `d3490b00`）；不构成 Owner 批准或实现授权。

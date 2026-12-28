@@ -116,6 +116,7 @@
 | 2026-12-28 | 控制会话（WP-A 修订轮 1） | 按评审处方出修订轮 1：KB-CUT 0.1.0→**0.1.1**（KB-MAJOR-1 `changed_paths` 改诊断字段+净化不拒 accepted；回调 400 归停止重发；补 C-29…C-33；`kb_document` canonical id；Q-2/Q-11 收敛）；SDK 设计 **V0.2**（SDK-MINOR-1…5 全部处理：依赖规则精确化、未决恢复键按操作区分、`CallbackOutcome` 类型级互斥、sem rev 更正、Q-5 关闭）；同步 protocol/catalog 与 protocol/README 陈旧事实（KB-MINOR-4）、设计索引、result 索引 | 修订提交 `2e1c2a12`（索引 `a71bb75d`）；`protocol/IVP-AI-PM-KB-CUT-001.md`（0.1.1）；`docs/设计/CUT-客户端SDK-设计说明-V0.2.md`；登记**定向复核请求 `DEV-REVIEW-150`**（目标 blob `e6f51cf8` / `100ee243` / `d7f8b56f` @ `2e1c2a12`）；待独立评审方**定向复核** + Owner 批准 |
 | 2026-12-28 | 控制会话（复核归档） | 独立评审方交付 DEV-REVIEW-150 定向复核报告并归档：**KB-CUT 0.1.1 APPROVE**（KB-MAJOR-1 与 KB-MINOR-1…4 全部 CLOSED，无回归，8 项 Q 保留，建议呈 Owner 批准）；**SDK 设计 V0.2 APPROVE**（SDK-MINOR-1…5 全部 CLOSED）；ai-pm 候选 V0.2 为 CHANGES REQUIRED（不涉及本任务 KB/SDK 线路）。三目标 blob 核验一致 | `result/DEV-TASK-180/DEV-REVIEW-150-独立评审复核报告-2026-12-28.md`（blob `2b138602`）；归档提交 `03b6cef8`；复核建议非 Owner 批准、非实现授权；KB-CUT 仍为 Draft 0.1.1，待 Owner 决定是否转 Approved |
 | 2026-12-28 | Owner + 控制会话（批准/接受） | **Owner 裁决（DEV-决策-033，Owner 会话回复「1. 是的」）**：D33-1 **IVP-AI-PM-KB-CUT-001 0.1.1 由 Draft 批准为 Approved**（Active 待 §13 ②–④）；D33-2 **接受 SDK 设计说明 V0.2 为设计基线**。落地：KB-CUT 状态头/§13/§15 转正（线路文字不变，新 blob `70246a3e`）；SDK V0.2 状态头/变更历史记注接受（设计正文不变，新 blob `6c19dc76`）；同步 catalog/protocol/设计索引 | [DEV-决策-033](../决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md)（blob `f3cc9732`）；提交 `102c1890`；**批准/接受 ≠ 实现授权**（WP-B/C/D/E 未授权且 WP-D/KB 服务与 `/kb` 接收仍需另行授权） |
+| 2026-12-28 | 控制会话（短轮复核归档） | 独立评审方交付 **DEV-REVIEW-151** 短轮复核报告并归档（范围仅 ai-pm V0.2 判后修订、Owner 裁决登记与授权边界，不重新评审 KB-CUT 0.1.1 / SDK V0.2）：核验 KB-CUT blob `70246a3e` 与 SDK blob `6c19dc76` 未变、同批定向修订全部 CLOSED、无越界、未改变已批准 CUT 语义与 SDK 设计正文；本任务 KB-CUT 0.1.1（Approved，Active 待 §13 ②–④）与 SDK V0.2（设计基线已接受）状态不变；实现（WP-B/C/D/E）仍未授权 | `result/DEV-TASK-180/DEV-REVIEW-151-独立评审复核报告-2026-12-28.md`（blob `219542b2`）；评审钉 `e3743d3b`；归档与修正提交 `013192c7`；复核建议非 Owner 批准、非实现授权 |
 
 ## 11. Status log
 
@@ -123,6 +124,7 @@
 - 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/C/D/E）未授权。Actor：控制会话 / Owner。
 - 2026-12-28: WP-A 设计候选已产出（SDK 设计说明 V0.1 + KB-CUT Draft 0.1.0），完成作者自检修订并登记**独立评审请求 DEV-REVIEW-149**（目标 blob `6da5a317` / `5b90a1d5` / `af04a5d4`，钉定于自检修订提交 `8321a948`）；待独立评审报告 → 按结论修订 → 报 Owner 批准。Actor：控制会话。
 - 2026-12-28: DEV-REVIEW-150 定向复核报告归档：**KB-CUT Draft 0.1.1 与 SDK 设计 V0.2 获独立复核建议 APPROVE**（首轮发现全部 CLOSED，无回归）；随后 **Owner 批准（DEV-决策-033 D33-1/D33-2）**：**KB-CUT 0.1.1 → Approved（Active 待 §13 ②–④）、SDK 设计 V0.2 → DESIGN BASELINE ACCEPTED**（提交 `102c1890`）；**实现（WP-B/C/D/E）仍未授权**。Actor：控制会话 / Owner。
+- 2026-12-28: **DEV-REVIEW-151 短轮复核报告归档**：范围仅 ai-pm V0.2 判后修订、Owner 裁决登记与授权边界；确认 KB-CUT 0.1.1（blob `70246a3e`）与 SDK V0.2（blob `6c19dc76`）未变、无越界、未改写已批准语义；KB-CUT 仍 **Approved 0.1.1（Active 待 §13 ②–④）**、SDK 仍 **DESIGN BASELINE ACCEPTED**；**实现仍未授权**。Actor：控制会话。
 
 ## 12. Completion / closure
 
