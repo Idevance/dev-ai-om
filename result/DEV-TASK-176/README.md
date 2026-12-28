@@ -99,3 +99,10 @@ Gate 0 report §18 now pins the current provider router (ai-pm/master@601d8205, 
 - Service-level auth, exact DTO/status/error/idempotency and transaction proof remain open; this is not completed implementation or full route review.
 
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No 0084/0085 SQL authored or executed; no database access; PR #89 remains OPEN / Draft / Unmerged.
+
+
+## Gate 0 schema constraint progress (2026-12-28)
+
+Gate 0 report §19 expands the 0076–0083 source census: core GoalChat composite tenant anchors, lifecycle/JSON/lease checks, partial unique indexes, default NO ACTION deletion behavior, DEV-TASK-168 assignment constraints, and adjacent 0079–0082 migration effects are now recorded. It also identifies invariants that remain application-level (including assignment DAG acyclicity and member catalogue membership).
+
+This remains a source-level declaration audit, not a live catalog verification or proof of migration safety. Full column/default inventory, exact query/index use, accepted-model semantic reconciliation and isolated PostgreSQL rehearsal remain open. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no 0084/0085 SQL has been authored or executed.
