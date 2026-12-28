@@ -6,7 +6,7 @@
 - Parent Tasks：
   - [DEV-TASK-180 — CUT 客户端 SDK 与 KB / ProjC CUT 消费实现（congition）](../任务/DEV-TASK-180-CUT客户端SDK与KB-ProjC-CUT消费实现-congition.md)（WP-A；Governance Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)）
   - [DEV-TASK-181 — CUT 创建/分发与认知角色源码分析（ai-pm）](../任务/DEV-TASK-181-CUT创建分发与认知角色源码分析-ai-pm.md)（WP-A；Governance Issue [#74](https://github.com/Idevance/dev-ai-om/issues/74)）
-- 评审目标（精确钉定，`Idevance/dev-ai-om` main `aabfffa6`）：
+- 评审目标（精确钉定，`Idevance/dev-ai-om` main，自检修订提交 `8321a948`）：
   1. [IVP-AI-PM-KB-CUT-001](../../../protocol/IVP-AI-PM-KB-CUT-001.md) **Draft 0.1.0** — blob **`6da5a317`**（KB 边界 CUT 线路契约草案；DEV-TASK-180）
   2. [CUT 客户端 SDK 设计说明 V0.1](../../设计/CUT-客户端SDK-设计说明-V0.1.md) — blob **`5b90a1d5`**（DEV-TASK-180 WP-A 设计候选）
   3. [CUT 创建/分发与认知角色源码分析 — 设计候选 V0.1](../../设计/CUT-创建分发与认知角色源码分析-设计候选-V0.1.md) — blob **`af04a5d4`**（DEV-TASK-181 WP-A 设计候选，含 AMP-1 payload 内容模型候选文本）
@@ -88,4 +88,4 @@
 
 ## 6. 状态日志
 
-- 2026-12-28: 评审请求由 WP-A 执行会话登记（`docs/开发/评审/DEV-REVIEW-149-…`），目标 blob 钉定于 `aabfffa6` 提交（自检修订后）：KB-CUT `6da5a317`、SDK 设计 `5b90a1d5`、ai-pm CUT 设计 `af04a5d4`；等待独立评审方执行。Actor：WP-A 执行会话。
+- 2026-12-28: 评审请求由 WP-A 执行会话登记（`docs/开发/评审/DEV-REVIEW-149-…`），目标 blob 钉定于自检修订提交 `8321a948`（落在 dev-ai-om main 历史）：KB-CUT `6da5a317`、SDK 设计 `5b90a1d5`、ai-pm CUT 设计 `af04a5d4`；等待独立评审方执行。Actor：WP-A 执行会话。
