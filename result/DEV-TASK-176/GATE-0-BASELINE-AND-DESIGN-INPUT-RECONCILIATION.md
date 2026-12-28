@@ -164,3 +164,20 @@ This is a source-surface map, not a complete table/column/constraint/handler mat
 - [ ] Freeze updated baseline manifest against the synchronized work branch before authoring 0084.
 
 **Gate decision:** Do not start writing 0084/0085 SQL yet. T-B0/T-B1 design-to-executable work may begin only after branch synchronization and completion of the exact schema/route delta inventory. No production/Alpha database access, no migration execution, no merge/deployment, and no DEV-TASK-177 activation are authorized.
+
+## 8. PR #89 branch synchronization completed (2026-12-28)
+
+After the Gate 0 report was first recorded, current `master@601d820522e7efffe94eda345f06b07d75a44882` was merged into `feat/dev-task-176-hci01-v04-backend`.
+
+- Merge commit: `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- Merge commit parents: current master `601d8205...` and former PR head `1388778a...`.
+- Merge tree SHA: `ed63d0a0b28ca4fbf048c59393fb43481349bc35`.
+- Current PR #89 HEAD: `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`.
+- Compare current master → PR head: ahead 9, behind 0; merge base is current master.
+- PR #89 remains OPEN / Draft / Unmerged / mergeable.
+- Original PR activation and test files were retained exactly as branch blobs when constructing the merge tree; current-master DEV-TASK-179 files were retained from the master tree.
+- PR description updated to disclose the new HEAD and stale CI/review boundary.
+
+**Validation boundary:** no workflow run or combined status was returned for the synchronized HEAD at the time of this check. Prior run `52229984362` and Phase 2U review are tied to former HEAD `1388778a...`; they are not new-head CI or full-merge independent review. No CI PASS is claimed for `fc1ec7dd...`.
+
+This completes the branch synchronization item G0-BRANCH-01. The remaining Gate 0 holds (full schema and SQL call-site inventory, route-by-route contract delta, and final design-delta reconciliation) remain open. No migration SQL was authored or executed.
