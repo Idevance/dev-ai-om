@@ -30,6 +30,13 @@ Read `AGENTS.md`, `docs/architecture/engineering-lifecycle-policy.md`, and the l
 7. Run local focused tests, required full workspace commands (respect Q10 exclusion/special-run instructions in AGENTS), tiered CI and PA-08. Record exact tested SHA and actual test evidence.
 8. Produce implementation report and evidence archive, request independent exact-head review. Do not merge the PR.
 
+## Runtime queue decision — Owner clarification (2026-12-29)
+
+- Do **not** use RabbitMQ for GoalChat at this stage.
+- Keep GoalChat Execution on the existing PostgreSQL-backed queue/claim/lease/fencing/Worker path.
+- Do not add a second queue, outbox, event bus or dual-dispatch path for GoalChat.
+- Revisit RabbitMQ only if a concrete measured requirement cannot be met by the current PostgreSQL worker path and the Owner accepts that change.
+
 ## Frozen semantics / hard stops
 
 - Greenfield: no users or historical data; no data migration or legacy compatibility.
