@@ -358,3 +358,79 @@ This DDL census improves the migration-chain map but does not close the remainin
 5. Runtime/migration principal separation and deployment wiring design, plus an isolated PostgreSQL fixture/rehearsal plan. No live/Alpha/production database is to be accessed.
 
 **Decision remains GATE 0 PARTIAL — IMPLEMENTATION HOLD.** The synchronized branch and current migration numbering are verified. Do not start authoring 0084/0085 until the above query/schema/route and acceptance-input reconciliations are complete.
+
+
+## 14. Route, SQL-call-site and transaction-lock inventory (2026-12-28)
+
+### 14.1 Source-pinned application modules
+
+Current master source blobs fetched for this inventory:
+
+| Module | Blob SHA | SQL/query markers | Referenced relations observed by source scan |
+|---|---|---:|---|
+| activation.rs | c6991552fcc2a2890a05c74248412956849126de | 2 | goal_chat.subject_domain_object_activation |
+| domain_object.rs | b1bc73c1235ad80c4f4d12ecb9690b0b7bfd9e3e | 7 | goal_chat.goal_chat, delivery.requirement, core.product_project_link, delivery.work_package, goal_chat.subject, goal_chat.subject_domain_object_activation |
+| lifecycle.rs | 90e3b6941925f845929673e1e0f50f630d369e16 | 11 | goal_chat.goal_chat, goal_chat.output, goal_chat.output_source, goal_chat.goal, goal_chat.handoff |
+| ops.rs | fe40a540efca4544bab71e6df904c426122c5ac5 | 6 | goal_chat.execution, goal_chat.goal_chat, goal_chat.member_assignment, goal_chat.team_member |
+| workspace.rs | 4074e95bd4992f1eedb49cf0c24c99db35031ce8 | 22 | goal_chat.goal, goal_chat.goal_chat, goal_chat.subject, goal_chat.message, goal_chat.output, goal_chat.output_source |
+| execution.rs | cfcc105f7461bf75596c2ea35f977e5c4b6b8426 | 22 | goal_chat.execution, goal_chat.goal_chat, goal_chat.context_manifest, goal_chat.main_conversation, goal_chat.message, goal_chat.member_assignment |
+| orchestration.rs | b6b4a73d337c72e940ad9c20e28b00b602d8ad96 | 2 | goal_chat.message, goal_chat.member_assignment, goal_chat.execution |
+| member.rs | e02c2690509b8c64941d4cee45da8b8d8539db9c | 16 | goal_chat.member_assignment, goal_chat.execution, goal_chat.team_member, goal_chat.goal_chat, goal_chat.context_manifest |
+| refresh.rs | f4dcc0792bb9ab28aa075f1977beaab25b05b230 | 16 | goal_chat.cognition_refresh, goal_chat.goal_chat, goal_chat.subject, goal_chat.subject_domain_object_activation |
+| cognition.rs | d71601eacadafaaadad3de40b71776d00d258276 | 3 | goal_chat.subject |
+| discovery.rs | 8b3b49ef10631af59d7cf1b157efb7dea147b108 | 1 | goal_chat.output, goal_chat.subject, goal_chat.goal_chat, core.product, core.product_member, core.principal |
+
+Counts are lexical source markers, not an assertion that each marker is a unique SQL statement or that dynamic SQL is fully captured. The relation scan is likewise bounded to explicit SQL relation tokens.
+
+### 14.2 Transaction and lock-order observations
+
+- lifecycle.rs: terminalization flows begin transactions and lock the GoalChat aggregate row first (observed at source lines 51–53 and 156–157 in the fetched master blob); handoff state write uses conflict-safe insert semantics.
+- ops.rs: Execution cancellation begins a transaction and locks GoalChat before continuing (around source lines 150–154).
+- workspace.rs: four transaction paths observed locking GoalChat first (around source lines 108–109, 147–148, 375–376 and 399–400).
+- execution.rs: documented and implemented claim order is GoalChat row first, then Execution row with FOR UPDATE SKIP LOCKED, followed by state/lease revalidation. Other execution write paths lock Execution and/or GoalChat and need a complete cross-function order graph before migration changes.
+- refresh.rs: documented claim order is GoalChat first, then cognition_refresh with FOR UPDATE SKIP LOCKED; refresh writes also lock GoalChat in observed transaction paths.
+- orchestration.rs: multiple transactions exist for assignment and execution/member orchestration writes; this pass located transaction starts but did not establish every lock acquisition or cross-module ordering.
+- activation.rs: activation upsert is conflict-safe; its PR #89 lifecycle guard serializes through GoalChat-first locking. It must be rechecked against the complete execution/refresh/orchestration lock graph after schema re-anchoring.
+
+This is an initial lock-order map, not a complete deadlock proof. Before implementing 0085, enumerate each transaction by public function, all row locks in acquisition order, transaction isolation assumptions, external calls inside/outside transaction, and retry/error behavior. Preserve existing GoalChat-first ordering where applicable and prove no inversion is introduced by Discussion/Subject locks.
+
+### 14.3 Current provider route inventory
+
+Source: apps/pm-api/src/pm_goal_chat.rs, master blob 7c58d8caa647868274a1624c0dc352f38dbc77f5. The current provider registers:
+
+| Current method/path suffix | Handler | V0.4 status |
+|---|---|---|
+| POST/GET /goal-chats | create_goal_chat / list_goal_chats | Existing surface retained |
+| GET /goal-chats/{goal_chat_id} | get_goal_chat | Existing surface retained |
+| GET/POST /goal-chats/{goal_chat_id}/subjects | list_subjects / fork_subject | POST semantics must change to accepted Subject creation; legacy fork behavior cannot be presumed conformant |
+| POST /goal-chats/{goal_chat_id}/subjects/{subject_id}/select | select_subject | Existing surface; reconcile current pointer behavior with V0.4 pointer model |
+| GET/POST /goal-chats/{goal_chat_id}/goals | list_goals / create_goal | Existing surface retained |
+| PUT /goal-chats/{goal_chat_id}/goals/{goal_id} | update_goal | Existing surface retained |
+| POST /goal-chats/{goal_chat_id}/goals/{goal_id}/confirm | confirm_goal | Existing surface retained |
+| POST /goal-chats/{goal_chat_id}/outputs | create_output | Existing surface retained; provenance re-anchor required |
+| GET/PUT /goal-chats/{goal_chat_id}/outputs/{output_id} | get_output / update_output | Existing surface retained; provenance re-anchor required |
+| POST /goal-chats/{goal_chat_id}/outputs/{output_id}/retain | retain_output | Existing surface retained |
+| GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/workspace | get_workspace | Existing surface retained; Discussion references may alter projection |
+| GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/domain-objects | list_domain_objects | Existing surface retained |
+| GET /goal-chats/{goal_chat_id}/subjects/{subject_id}/domain-objects/{authority}/{object_type}/{object_id} | get_domain_object | Existing surface retained |
+| POST .../domain-objects/activate, POST .../domain-objects/deactivate | activation handlers | Existing surface retained; lifecycle guard must survive |
+| GET .../subjects/{subject_id}/activations | list_activations | Existing surface retained |
+| GET .../subjects/{subject_id}/cognition | get_subject_cognition | Existing surface retained |
+| POST/GET .../subjects/{subject_id}/cognition/refresh | request_cognition_refresh / list_cognition_refreshes | Existing surface retained |
+| GET .../subjects/{subject_id}/cognition/refresh/{refresh_id} | get_cognition_refresh | Existing surface retained |
+| GET .../executions/{execution_id} | get_execution | DEV-TASK-168 surface; preserve |
+| GET .../executions/{execution_id}/assignments | list_assignments | DEV-TASK-168 surface; preserve |
+| POST .../executions/{execution_id}/cancel | cancel_execution | DEV-TASK-168 surface; preserve |
+| PATCH .../collaboration-mode | patch_collaboration_mode | DEV-TASK-168 surface; preserve |
+| POST .../complete, POST .../cancel | lifecycle handlers | Existing surface retained |
+| POST/GET .../handoffs | create_handoff / list_handoffs | Existing surface retained |
+| POST .../handoffs/{handoff_id}/mark-submitted | mark_handoff_submitted | Existing surface retained |
+| GET /goal-chat-outputs/discover | discover_outputs | Existing surface retained |
+| GET .../subjects/{subject_id}/messages | list_subject_messages | Legacy path; explicit compatibility disposition required |
+| POST .../messages | append_message | Legacy GoalChat-level append; V0.4 canonical append is Discussion-scoped |
+
+The following accepted V0.4 routes are absent from the current router: GET discussions; GET discussion detail; GET discussion timeline; GET discussion context-references; POST discussion messages; POST discussion context-references; PUT Subject current-direction; PUT Subject final-conclusion; PUT Subject name; GET abolish-preview; POST abolish. Subject creation route remains path-compatible but its body/idempotency/semantics require rework. Full DTO/auth/error/idempotency comparison is not yet complete; no central IVP change is made by this inventory.
+
+### 14.4 Gate 0 status
+
+The source and route inventories now identify concrete modules and route gaps, but they do not yet close Gate 0. Outstanding: parse complete DDL column and FK semantics; enumerate every SQL query and transaction lock graph (not only relation tokens and transaction starts); compare every route DTO/status/auth/error/idempotency field against the accepted HTTP contract; and finish semantic line-by-line reconciliation of physical model, executable migration candidate and traceability matrix against the originally accepted blobs plus DEV-032. No 0084/0085 SQL has been authored or executed.
