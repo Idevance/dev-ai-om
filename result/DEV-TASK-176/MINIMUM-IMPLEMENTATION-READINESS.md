@@ -35,8 +35,8 @@ For the one-time V0.4 migration, use this simpler approach:
 
 1. Stop pm-api instances, GoalChat/refresh workers, and the trusted triage verifier/authorizer process that can write the affected data. Prevent new traffic from reaching them.
 2. Allow in-flight requests and transactions to finish; verify those processes are stopped before migration.
-3. At the start of the formal migration transaction, acquire write-blocking locks on the G-1/G-2 state tables before running either check. The exact table list must be derived from the accepted migration SQL and its actual writer paths; do not copy an unverified list from an earlier draft. Use one deterministic order and hold the complete lock set through commit.
-4. Run G-1 and G-2 only after the complete lock set has been acquired. If any lock cannot be acquired within the bounded maintenance window, abort and retry; never proceed with a partial lock set.
+3. The current executable SQL candidate now contains a concrete proposed lock order: (a) `subject_triage_owner_decision` table SHARE; (b) all `subject_triage_batch` rows FOR UPDATE; (c) all `subject_triage_owner_decision` rows FOR UPDATE; (d) `goal_chat.goal_chat` table SHARE ROW EXCLUSIVE plus every GoalChat row FOR UPDATE in `(tenant_id,id)` order; (e) `goal_chat.execution`, `goal_chat.cognition_refresh`, and `goal_chat.member_assignment` tables SHARE; (f) all inactive Subject rows FOR UPDATE in `(tenant_id,goal_chat_id,id)` order. This order follows the triage writer's batch → decision → GoalChat → Subject order and covers the refresh-request path, which inserts without first locking GoalChat.
+4. Run G-1/G-2 only after the complete lock set is acquired. Keep all locks through COMMIT. Set a bounded PostgreSQL `lock_timeout` for the migration session; any timeout or missing table must abort the transaction before schema DDL. This is a candidate protocol, not yet proven: actual two-session PostgreSQL tests are required before closing either TOCTOU finding.
 5. Commit, deploy/start the compatible backend, then restore traffic.
 
 This is a one-time operational maintenance window, not a permanent runtime gate. PostgreSQL table locks provide the final database-level exclusion during the migration; RabbitMQ is not the lock mechanism.
@@ -47,8 +47,9 @@ Before adopting this procedure, verify the exact table set against the actual fo
 
 Only the following focused tests are required for this migration protocol:
 
-- **Writer first:** a test session holds a write transaction on a protected table; migration lock acquisition waits; after writer commit, migration acquires the lock and G-1/G-2 observe the committed state.
+- **Writer first:** separately exercise triage/revoke/close, append-message execution creation, refresh request, refresh claim, and member-assignment writes; migration must wait for each in-flight transaction, then observe its committed state.
 - **Migration first:** migration session acquires the complete lock set; a second session attempts a relevant write and is blocked until migration commits.
+- **Migration first:** hold the complete lock set, then verify each competing writer blocks until migration commit and cannot create an in-flight state inside the migration window.
 - **Fail-closed:** migration cannot continue to G-1/G-2 if any required lock is missing or times out.
 
 These tests validate the actual PostgreSQL lock behavior. Do not build a large synthetic matrix for every application method if the table-lock boundary covers those methods.
