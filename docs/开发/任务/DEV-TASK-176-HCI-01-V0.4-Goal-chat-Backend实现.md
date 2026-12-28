@@ -162,14 +162,16 @@ No database has been accessed or migrated. No production/Alpha operation, deploy
 Branch: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`.
 
 Committed work:
-- `migrations/0087_goal_chat_v04_discussion_model.sql`: initial Greenfield schema conversion. It fails closed if existing GoalChat business rows are present; it removes Root Subject/MainConversation persistence and introduces GoalDiscussion, SubjectDiscussion, unified timeline entries and persistent ContextReference. Migration 0086 is untouched.
-- `crates/pm-application/src/goal_chat/discussion.rs`: initial GoalChat creation, GoalDiscussion/SubjectDiscussion listing, Subject creation, user-message append with PostgreSQL Execution, unified timeline read/cursor, and persistent ContextReference creation.
-- `crates/pm-application/src/goal_chat/mod.rs`: exports the V0.4 Discussion module and adjusts GoalChat loading to use the GoalDiscussion identity.
-- `apps/pm-api/src/pm_goal_chat.rs`: routes GoalChat create/list/detail, Subject create/list, Discussion list, timeline read, message append, and ContextReference read/create through the new service slice.
-- `crates/pm-application/tests/goal_chat_v04_migration.rs`: initial empty-database migration contract test. The test has been authored but **not run**.
+- `migrations/0087_goal_chat_v04_discussion_model.sql`: Greenfield schema conversion. It fails closed if GoalChat business rows already exist; removes Root Subject/MainConversation persistence; introduces GoalDiscussion, SubjectDiscussion, unified timeline, ContextReference, Output provenance and Discussion-bound Execution anchors. Migration 0086 is untouched.
+- The migration defines `goal_chat.append_discussion_timeline_entry` as the shared sequence allocator and append-only triggers for Message, timeline entries and ContextReference.
+- `crates/pm-application/src/goal_chat/discussion.rs`: GoalChat/Subject creation, Discussion projections, Subject name/pointers/abolishment, Discussion message append, unified timeline reads/cursor, persistent ContextReference creation and Worker context resolution including referenced source messages.
+- `crates/pm-application/src/goal_chat/execution.rs` and `orchestration.rs`: claim and finalization bind to the source Discussion; Worker context reads the unified timeline. GoalDiscussion uses the existing PostgreSQL Worker path, not RabbitMQ.
+- `workspace.rs`, `discovery.rs`, and `lifecycle.rs`: Subject Output provenance now anchors to SubjectDiscussion and handoff snapshots expose Discussion provenance.
+- `mod.rs`: removes the old MainConversation/Root Subject application API surface.
+- `apps/pm-api/src/pm_goal_chat.rs`: routes GoalChat, Subject, Discussion, timeline, message, ContextReference, pointer, naming and abolishment operations through V0.4 services.
+- Application and API test fixtures have begun moving from implicit current-subject/fork behavior to explicit SubjectDiscussion routes. `goal_chat_v04_migration.rs` checks the empty-database schema and append-only database objects; tests are authored but **not run**.
 
 Explicit boundaries:
-- GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. RabbitMQ is not introduced unless a concrete future requirement justifies it.
-- This is a first slice, not a complete V0.4 backend. Worker finalization, GoalDiscussion/SubjectDiscussion context assembly, Output provenance, lifecycle/pointer/name/abolish endpoints, remaining old application SQL references, and regression-test replacement are still pending.
-- Timeline writes are currently implemented in the application transaction path; consolidation behind the accepted database append function/guard and its ACL contract remains a required follow-up before acceptance.
+- GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. No second queue, outbox or dual-dispatch path was introduced.
+- This is still an implementation candidate, not a complete accepted backend. GoalDiscussion Output creation is not yet supported; the current Output creation path is SubjectDiscussion-scoped. Database append-function execution is wired, but the runtime-role ACL/capability boundary against direct table DML still needs verification. Remaining legacy SQL/test references and full regression coverage require a final pass.
 - No build, test, migration rehearsal, PR, merge, deployment or release has been claimed or performed.
