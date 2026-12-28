@@ -87,3 +87,15 @@ The Gate 0 report now includes:
 - §17 first-pass transaction/lock sequences across 11 GoalChat application modules. GoalChat-first paths are identified, as are Execution-first fenced append paths and orchestration/helper paths that still require complete call-chain tracing.
 
 These are source-level inventories, not a live database catalog snapshot or proof of deadlock freedom. Full FK/index/delete-action semantics, implicit row-lock ordering, every public transaction call chain and route-contract comparison remain open. Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**; no 0084/0085 SQL has been authored or executed.
+
+
+## Gate 0 provider route contract progress (2026-12-28)
+
+Gate 0 report §18 now pins the current provider router (ai-pm/master@601d8205, blob 7c58d8c...) against the current R6 HTTP contract candidate (blob ba3af590..., the R6 HTTP replacement explicitly accepted in the Owner acceptance record).
+
+- Confirmed V0.4 Discussion list/detail/timeline/context-reference routes, Discussion-scoped message/reference writes, Subject direction/conclusion pointers, naming and abolition routes are absent from the current provider router.
+- Confirmed legacy fork/select/Subject-message/GoalChat-message paths require replacement or retirement; Subject creation keeps its path but changes semantics and idempotency.
+- Recorded retained Goal/Output/Workspace/Domain Context/cognition/refresh/Execution/member-team/lifecycle/handoff/discovery surfaces and the requirement to preserve DEV-TASK-168 fencing.
+- Service-level auth, exact DTO/status/error/idempotency and transaction proof remain open; this is not completed implementation or full route review.
+
+Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**. No 0084/0085 SQL authored or executed; no database access; PR #89 remains OPEN / Draft / Unmerged.
