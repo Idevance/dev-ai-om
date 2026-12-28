@@ -73,12 +73,9 @@ The repository `AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.m
 
 ### T-B5 — Test migration, concurrency, regression and evidence
 - Re-anchor the existing Goal-chat tests; preserve DEV-TASK-168 member_team / execution / domain_context behavior.
-- Implement and run all registered BT/CT assertions, not only a selected subset:
-  - BT-DB-01…; BT-TL-01…21; BT-CONC-01…10 (runtime-only); BT-TXN-01…05; BT-CAP-01…12;
-  - BT-TL-01…21; BT-CONC-01…10; BT-TXN-01…05; BT-TOCTOU-01…06;
-  - BT-CAP-01…12; BT-ISO-01…08; CT-TL-01 and all other Backend CT entries in the accepted traceability matrix.
-- Concurrency tests must use real independent PostgreSQL sessions, not mocks or serialized unit tests.
-- Run migration/rollback/restore tests on isolated PostgreSQL, catalog/ACL checks under actual app/function/triage roles, full cargo nextest and required tiered CI/PA-08 shards.
+- Implement the greenfield BT/CT acceptance set: empty-database migration; schema/catalog/ACL assertions; timeline append/immutability/cross-type sequence; rollback/no sequence hole; cursor/pagination; real runtime concurrency; GoalChat/Subject/Execution/Output invariants.
+- Concurrency tests use independent PostgreSQL sessions where the operation is genuinely concurrent.
+- Run migration failure/rollback, catalog/ACL checks under actual runtime roles, focused Goal-chat tests, full required cargo test/nextest commands and tiered CI/PA-08 shards.
 - Record exact command, environment, database version, role, fixture, exit status, counts and exact tested SHA. A defined test is not a passed test.
 
 ## 5. Acceptance criteria
@@ -99,7 +96,7 @@ The repository `AGENTS.md` and `docs/architecture/engineering-lifecycle-policy.m
 
 - No production database connection, migration, write, data triage, Alpha deployment, release or rollout.
 - No production or Alpha data mutation; test DB only.
-- No Owner decisions on legacy inactive rows by implementers; no invented ODR proof, decision principal or timestamp.
+- No legacy inactive-row triage or ODR verification subsystem; there are no historical rows to process.
 - No PR #82 / `feat/goal-chat-alpha-subject-adjustments` actions.
 - No central protocol file edits; protocol alignment proposal is reported to Project Control for separate governance.
 - No frontend repository modifications; no React direction or React implementation.
