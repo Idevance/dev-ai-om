@@ -92,3 +92,24 @@ A fresh GitHub read found that the earlier baseline in the Gate 0 report is stal
 Owner approved the DEV-TASK-176 migration sequence: **0086 = inactive Subject triage preparation; 0087 = formal V0.4 migration**. The accepted DEV-TASK-174 candidate's SQL migration identifiers and references are aligned to this numbering-only change. The original repository documentation filename is retained for link stability. No SQL has been copied into `ai-pm/migrations`, no database migration has been run, and no application code or PR #89 has been changed by this numbering decision. Existing DEV-TASK-181 migrations 0084/0085 are untouched.
 
 The next practical step is to reconcile PR #89 against current master and proceed with the minimum backend implementation in a fresh/synchronized branch. Do not expand Gate 0 into another architecture exercise.
+
+
+## 9. PR #89 replacement on latest master (2026-12-28)
+
+A further refresh found that `ai-pm/master` advanced again after the prior baseline check:
+
+- Current master HEAD: `99134509afce69afc7e01bebadf0f25c8b4d8500` (merge PR #91).
+- PR #89 old head `fc1ec7dd1b2970739e7f140dce8102bd31d875b9` is 9 commits ahead / 20 behind current master, with merge base `601d8205`.
+- The activation implementation and regression test files had not changed on master since the merge base. Their exact reviewed candidate blobs were `700f0ca4759f9c2333909efac7038e7cd4500c5c` and `70e8c8b72d39bea22c38aca54b34375745ac5022`.
+
+To avoid carrying unrelated branch history, the two-file patch was replayed onto a fresh branch created directly from current master:
+
+- Branch: `feat/dev-task-176-hci01-v04-backend-sync-20261228`
+- Head: `07cfa5b244222bbc27ab29cd882e281bf7b847ef`
+- Base: `99134509afce69afc7e01bebadf0f25c8b4d8500`
+- Compare: 2 commits ahead / 0 behind; exactly the two intended files differ.
+- New Draft PR: [#94](https://github.com/Idevance/ai-pm/pull/94), OPEN / Draft / Unmerged.
+- Old PR #89 was closed as superseded, not merged.
+- At the time of this update, PR #94 had no check runs yet. No test result is claimed for its exact HEAD.
+
+This refresh changes no migration, HTTP, frontend, RabbitMQ, production database, or deployment behavior. The next step is to wait for and inspect exact-HEAD CI for PR #94. T-B0/T-B1 coding has not started.
