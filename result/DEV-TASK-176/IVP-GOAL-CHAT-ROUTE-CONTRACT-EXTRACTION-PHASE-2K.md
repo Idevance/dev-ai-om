@@ -10,7 +10,7 @@
 - Shared API error/auth support blob: `c37434648639940d4521f07d698525a155bbd835`
 - Auth middleware blob: `e5fa593f75307236aa72e7f314e931fa5f9bbb62`
 - Accepted HCI-01 Backend HTTP design baseline blob: `ba3af590b0fd0c6b932596a990e39b6d38d1c0bf`
-- Central IVP baseline blob: `8dd622142e3f7e0997e1e6ad0d60cc53708c2c8c`
+- Central IVP at Phase 2J baseline: blob `8dd622142e3f7e0997e1e6ad0d60cc53708c2c8c`; at Phase 2K delivery/current `main`: blob `2314743e6f9dc2ba8d65414b8c93f9f0bd4c864f`.
 - Related proposal: `result/DEV-TASK-174/IVP-AI-PM-HTTP-001-DELTA-PROPOSAL.md`, status **PROPOSAL / DRAFT**, not approved.
 
 ## 1. Scope and evidence rules
@@ -177,7 +177,7 @@ The accepted provider-owned HTTP design baseline is blob `ba3af590...`; it recor
 - No central `protocol/IVP-AI-PM-HTTP-001.md` change.
 - No frontend change.
 - No tests, DB, runtime route probes, CI or deployment executed.
-- Central IVP remains at baseline blob `8dd622142e3f7e0997e1e6ad0d60cc53708c2c8c`.
+- Central IVP was not edited in Phase 2K. Its blob advanced from the Phase 2J baseline `8dd622142e3f7e0997e1e6ad0d60cc53708c2c8c` to `2314743e6f9dc2ba8d65414b8c93f9f0bd4c864f` in the intervening DEV-TASK-168 close-out commit `09e2ce0c82360320a84dde5aa6d967dc269d625c` (protocol §8 merge-fact/status synchronization). The protocol still labels itself Existing implementation inventory / full route-level extraction pending. Phase 2K does not characterize this unrelated §8 edit as approval of the Goal-chat V0.4 delta.
 - Provider HEAD remains the pinned source baseline `05cbe10f7d5f5ba563361345653bb682d8cdc5db`.
 
 **Conclusion:** Phase 2K establishes a source-pinned contract extraction for the legacy S1 Goal-chat routes and identifies concrete implementation/design differences. It is partial, not a conformance approval and not a completion of DEV-TASK-176.
