@@ -197,3 +197,11 @@ PR #89 was closed as superseded because its branch fell 20 commits behind curren
 - CI: no exact-head check run was visible immediately after PR creation; validation pending.
 
 No migration/API/frontend/RabbitMQ or production changes. T-B0/T-B1 remain not started; this PR is only the bounded activation lifecycle fix.
+
+
+## 2026-12-29 — PR #94 CI and migration-number collision
+
+- PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef`: Tiered CI Run [52330776059](https://github.com/Idevance/ai-pm/actions/runs/52330776059) completed / success. Four Linux full-test shards, doctests, public-registry build + Clippy + migration uniqueness + formatting, and Windows mirror-lock checks succeeded; three affected-closure quick checks were skipped (not PASS).
+- PR #94 remains OPEN / Draft / Unmerged. No merge or deployment.
+- New master migration inventory shows DEV-TASK-181 PR #91 already occupies `0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Therefore the earlier Owner-approved DEV-TASK-176 sequence 0086/0087 is now blocked by a real collision.
+- Proposed next free sequence is 0087 (triage preparation) / 0088 (formal V0.4 migration). This renumbering requires Owner confirmation; no candidate or migration file has been changed to these numbers.
