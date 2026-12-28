@@ -308,3 +308,8 @@
 - **前端方向（DEV-032 D32-3）**：Vue 3 `Idevance/ai-pm-frontend` 为 HCI-01 唯一规划前端仓库；FT 执行责任归 Vue 3 实现 Task（DEV-TASK-177，当前 Proposed / Not Authorized）。React 仓库、PR #7、DEV-TASK-165/167 仅保留为历史背景，不作为 Vue 3 实现依赖或能力证据；本文件历史行中的 React 表述已显式标注 supersede。
 - **契约与协议状态**：HTTP 契约候选仍为 `DRAFT`（其既有 Owner 接受 Backend baseline 为 blob `fae469d8`；修订轮 6 新 blob 待核对）；中央 `protocol/IVP-AI-PM-HTTP-001.md` 未修改；增量提案仍为 `PROPOSAL / DRAFT`。
 - **验证声明**：本轮未连接任何数据库、未执行任何迁移/SQL/API/前端测试；不得将本静态追溯矩阵表述为测试通过或 Owner 对修订轮 6 文本的最终接受。
+
+
+## Owner greenfield correction — migration test scope (2026-12-29)
+
+AI-PM is pre-production, has no users and has no historical data. The historical-data migration and per-row inactive-Subject triage workflow is cancelled for DEV-TASK-176. Therefore BT-MIG-01…11, BT-AUTH-01…12, BT-SNAP-01…08, BT-TOCTOU-01…06 and BT-ISO-01…08 insofar as they test migration-wide triage authorization, snapshot revalidation, historical mapping, backup/restore or migration-wide locking are withdrawn from the implementation acceptance set. Do not execute or report these as missing blockers. Replace the migration acceptance evidence with: (1) successful initialization of the V0.4 schema from an empty database; (2) schema/catalog/ACL assertions for the final target model; (3) migration transaction failure/rollback; and (4) ordinary runtime concurrency tests for actual application operations. The accepted V0.4 domain invariants, Discussion timeline, context-reference persistence, Subject pointers/abolish semantics, authorization, Execution fencing, and Output provenance remain in scope. This is an Owner-authorized scope correction, not a claim that any test has passed.
