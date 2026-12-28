@@ -710,3 +710,30 @@ All eight migration files were re-fetched at master 601d820522e7efffe94eda345f06
 ### 19.5 Remaining Gate 0 schema closure
 
 Before SQL authoring, still required: full column/type/null/default manifest for all GoalChat tables; exact unique-index predicates and query consumers; source-to-target mapping against the current R6 physical-model candidate and original Owner-accepted blob; exact 0083 member_team preservation tests; and isolated catalog/ACL/role/backup-restore rehearsal design. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD.
+
+
+## 20. R6 physical-model / migration-candidate exact-blob reconciliation
+
+### 20.1 Exact accepted and current blob comparison
+
+| Artifact | Original Owner-accepted blob | Current R6 blob | Static comparison result |
+|---|---|---|---|
+| BACKEND-PHYSICAL-MODEL-AND-MIGRATION-CANDIDATE.md | 3266f171d1db3362c100d635b4e5f3c3180bc4a8 | e6c04b17049d5bd620979c04b14909a22a5c80db | Body from first substantive section onward is byte-identical; only frontmatter/revision and decision wording changed (one additional header line). |
+| MIGRATION-0084-0085-EXECUTABLE-SQL.md | 92ec3044db09263bb532a92cb43a4d62df786c64 | acdee27acf9e4d1ea0ab88f0754f557ec331dec0 | All four fenced SQL blocks are byte-identical. Non-SQL prose has one substantive addition in §0 before the role preconditions; no SQL block changed. |
+| TRACEABILITY-MATRIX-OQ-I-AC.md | 5a384678ea9285a2158aeb7d54075954d40a55f1 | e7324000d314de8f21e97a4bd737b48e64b5d97c | Textual R6 changes synchronize DEV-032/Vue 3 status and task status; all BT/CT/FT assertions remain defined but unexecuted. No evidence of a changed executable test assertion was found in the reviewed diff. |
+
+### 20.2 Physical-model delta classification
+
+The physical-model R6 changes are limited to revision/status/authority wording and the following DEV-032 alignments: (a) U-5 Option A mapping/retention is the sole migration direction and clear/rebuild is retired; (b) migration requires inventory plus recoverable backup and restore verification; (c) legacy_inactive remains read-only and cannot be inferred as abolished or assigned a fabricated abolished_at; (d) U-6 means Context References persist with no removal/revocation/deletion endpoint, state or implicit cleanup. The substantive model sections are unchanged from the accepted blob. These changes are consistent with the later project-level DEV-032 decisions, but the new physical-model blob itself has not been separately recorded as an Owner-accepted replacement. Do not relabel its current DRAFT status as a new formal acceptance.
+
+### 20.3 Executable migration delta classification
+
+The original accepted migration candidate and R6 candidate contain four fenced SQL blocks; each block compares byte-identically. R6 adds a prose precondition before role prerequisites: inventory the old GoalChat/Subject/Discussion/Message/Execution/Output scope, produce a recoverable backup, verify restore in an isolated environment, and do not execute 0085 until evidence is archived; clear/rebuild is prohibited. This is consistent with DEV-032 D32-1. The candidate file blob changed, so the full artifact is not byte-identical, but the SQL payload blocks are unchanged. The comparison is static text comparison only: no PostgreSQL parser, database catalog, fixture execution, transaction rehearsal or migration test was run.
+
+### 20.4 Traceability status
+
+R6 traceability text aligns the frontend direction to Vue 3 and supersedes historical React statements; records U-5/U-6 as decided by DEV-032; and corrects task activation status. Its test assertions remain obligations, not results. It is not a replacement for test evidence, nor does it authorize DEV-TASK-177.
+
+### 20.5 Gate 0 conclusion after reconciliation
+
+The design artifact discrepancy is now narrowed: physical-model substantive body unchanged; executable SQL blocks unchanged; R6 additions are frontmatter/prose synchronization to later Owner decisions. However, the physical-model and migration candidate new blobs remain unaccepted as replacement artifacts in the Owner acceptance record. This is a governance/version-pinning gap rather than a discovered DDL/DML semantic delta. The existing Owner acceptance record already makes DEV-032 decisions authoritative; implementation must follow those decisions and the accepted original backend semantics, and must not claim R6 blob replacement acceptance without an explicit Owner record. Gate 0 remains PARTIAL / IMPLEMENTATION HOLD because the complete transaction/lock graph, full route/service authorization and DTO/error/idempotency proof, and exact current PR HEAD validation remain outstanding. No 0084/0085 SQL authored or executed.
