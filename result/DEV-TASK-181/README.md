@@ -10,12 +10,13 @@
 
 | 材料 | 用途 | 日期 | 来源 / 位置 | 状态 / 验证 |
 |---|---|---|---|---|
-| [CUT 创建/分发与认知角色源码分析 — 设计候选 V0.2](../../docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md) | WP-A 设计候选（`cognition` schema CUT 领域对象/生命周期、认知角色源码分析出草案、AMP-1 payload 候选文本；修订轮 1） | 2026-12-28 | `dev-ai-om` main；V0.1 评审 blob `af04a5d4`（`8321a948`，旧文件已重命名为 V0.2）；V0.2 见修订提交 `2e1c2a12` | Draft 设计候选；已按 DEV-REVIEW-149（CHANGES REQUIRED）修订；**DEV-REVIEW-150 复核 CHANGES REQUIRED**（AI-MAJOR-3 守卫未严格等于草案版本、`unable` 拼写、0082 归因）；已按复核处方完成定向修订（`81e553cf` + `03b6cef8`，新 blob `8611b7ef`），待短轮复核 + Owner 批准；非实现授权 |
+| [CUT 创建/分发与认知角色源码分析 — 设计候选 V0.2](../../docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md) | WP-A 设计候选（`cognition` schema CUT 领域对象/生命周期、认知角色源码分析出草案、AMP-1 payload 候选文本；修订轮 1） | 2026-12-28 | `dev-ai-om` main；V0.1 评审 blob `af04a5d4`（`8321a948`，旧文件已重命名为 V0.2）；V0.2 修订轮 1 提交 `2e1c2a12`；定向修订轮 2 提交 `81e553cf` + `03b6cef8`（blob `8611b7ef`）；Owner 裁决 + Q-3/Q-11 记录提交 `102c1890`（blob `c1c2a4c5`） | Draft 设计候选；DEV-REVIEW-150 复核 CHANGES REQUIRED 后定向修订轮 2 已完成；Owner 已裁决 Q-3（worker 侧）与 Q-11（§2.5 选项 a、配置并入 Q-8）；**待短轮复核 + Owner 批准**；不构成实现授权 |
 | [DEV-REVIEW-149 评审请求](../../docs/开发/评审/DEV-REVIEW-149-CUT-SDK与KB-CUT及ai-pm-CUT设计候选-独立评审-请求-2026-12-28.md) | 独立评审请求（与 DEV-TASK-180 同批三份产出一次评审） | 2026-12-28 | `dev-ai-om` main `docs/开发/评审/` | 请求已登记；评审报告已产出（见下行） |
 | [DEV-REVIEW-149 独立评审报告（归档于 DEV-TASK-180）](../DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md) | 同批 WP-A 评审：本任务设计候选裁决 CHANGES REQUIRED（4 MAJOR：Task 落库衔接、回调回执约束、LLM 复核强制守卫、角色接入迁移面） | 2026-12-28 | `result/DEV-TASK-180/DEV-REVIEW-149-独立评审报告-2026-12-28.md`（评审钉 `8321a948`；归档提交 `bccfa8d6`） | 评审建议；非 Owner 批准、非 WP-B/WP-C 授权；**WP-A 修订轮 1 已按处方产出（本任务 V0.2）** |
 | [DEV-REVIEW-150 定向复核请求](../../docs/开发/评审/DEV-REVIEW-150-WP-A修订轮1定向复核请求-2026-12-28.md) | WP-A 修订轮 1 定向复核请求（与 DEV-TASK-180 同批；目标 blob `e6f51cf8` / `100ee243` / `d7f8b56f` @ `2e1c2a12`） | 2026-12-28 | `dev-ai-om` main `docs/开发/评审/` | 请求已登记；独立评审方已执行（见下行） |
 | [DEV-REVIEW-150 独立评审复核报告（归档于 DEV-TASK-180）](../DEV-TASK-180/DEV-REVIEW-150-独立评审复核报告-2026-12-28.md) | 同批 WP-A 定向复核：本任务设计候选 V0.2 裁决 CHANGES REQUIRED（AI-MAJOR-3 复核版本须严格等于 `draft_revision`；`unable`→`unverifiable`；0082/0083 归因分开） | 2026-12-28 | 评审钉 `2e1c2a12`（V0.2 blob `d7f8b56f`）；归档/修订提交 `03b6cef8` | 评审建议（非 Owner 批准、非实现授权）；定向修订已交付 |
 | [DEV-REVIEW-150 判后定向修订补全](../../docs/设计/CUT-创建分发与认知角色源码分析-设计候选-V0.2.md) | 评审方要求的三处定向修订补齐：外部提交 `81e553cf` 已改守卫严格相等、`unverifiable`、§1 归因；控制会话核验发现并补全 §6 Q-6 归因、§5 守卫测试用例、`llm_reviewed_revision <= draft_revision` 一致性 CHECK | 2026-12-28 | `dev-ai-om` main `03b6cef8`；目标文件 blob `8611b7ef` | 定向修订轮 2 已交付，待短轮复核；不构成设计验收或实现授权 |
+| [DEV-决策-033 — KB-CUT-001 批准、SDK 设计接受与认知角色源码分析裁决](../../docs/开发/决策/DEV-决策-033-KB-CUT-001批准-SDK设计接受与认知角色源码分析裁决-2026-12-28.md) | Owner 裁决：D33-3 Q-3 执行载体采用 (a) ai-pm worker 侧 `git_access`/`repo_facts` + LLM 分析；D33-4 Q-11 采用 §2.5 选项 a、默认承接 Project 配置并入 Q-8「服务 × 租户」配置模型、管理面随 WP-B 设计评审 | 2026-12-28 | `dev-ai-om` main；blob `f3cc9732`；落地提交 `102c1890` | **OWNER CONFIRMED**；WP-B/WP-C 实现仍未授权；AMP-1 仍未冻结 |
 
 ## 只读核查基线（2026-12-28 复核）
 
