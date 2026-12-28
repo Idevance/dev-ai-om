@@ -155,4 +155,21 @@ No database has been accessed or migrated. No production/Alpha operation, deploy
 
 - Active implementation branch: `feat/dev-task-176-v04-greenfield-20261229`, created from verified `master@99134509afce69afc7e01bebadf0f25c8b4d8500`.
 - The first scope correction removed the two-stage migration, historical triage and migration-wide lock requirements from this Task. The formal V0.4 schema is a single migration 0087; 0086 remains untouched.
-- The task is not implementation-complete. No migration or application code has yet been committed on the new branch; no database has been accessed. Work continues with target schema construction and code-path replacement.
+- The task is not implementation-complete. No database has been accessed or migrated. The branch contains initial migration/application work, but no local PostgreSQL rehearsal or CI result has been obtained.
+
+## 12. Implementation progress — first V0.4 slice (2026-12-29)
+
+Branch: `Idevance/ai-pm:feat/dev-task-176-v04-greenfield-20261229`.
+
+Committed work:
+- `migrations/0087_goal_chat_v04_discussion_model.sql`: initial Greenfield schema conversion. It fails closed if existing GoalChat business rows are present; it removes Root Subject/MainConversation persistence and introduces GoalDiscussion, SubjectDiscussion, unified timeline entries and persistent ContextReference. Migration 0086 is untouched.
+- `crates/pm-application/src/goal_chat/discussion.rs`: initial GoalChat creation, GoalDiscussion/SubjectDiscussion listing, Subject creation, user-message append with PostgreSQL Execution, unified timeline read/cursor, and persistent ContextReference creation.
+- `crates/pm-application/src/goal_chat/mod.rs`: exports the V0.4 Discussion module and adjusts GoalChat loading to use the GoalDiscussion identity.
+- `apps/pm-api/src/pm_goal_chat.rs`: routes GoalChat create/list/detail, Subject create/list, Discussion list, timeline read, message append, and ContextReference read/create through the new service slice.
+- `crates/pm-application/tests/goal_chat_v04_migration.rs`: initial empty-database migration contract test. The test has been authored but **not run**.
+
+Explicit boundaries:
+- GoalChat does not use RabbitMQ. Execution remains PostgreSQL-backed using the existing claim/lease/fencing model. RabbitMQ is not introduced unless a concrete future requirement justifies it.
+- This is a first slice, not a complete V0.4 backend. Worker finalization, GoalDiscussion/SubjectDiscussion context assembly, Output provenance, lifecycle/pointer/name/abolish endpoints, remaining old application SQL references, and regression-test replacement are still pending.
+- Timeline writes are currently implemented in the application transaction path; consolidation behind the accepted database append function/guard and its ACL contract remains a required follow-up before acceptance.
+- No build, test, migration rehearsal, PR, merge, deployment or release has been claimed or performed.
