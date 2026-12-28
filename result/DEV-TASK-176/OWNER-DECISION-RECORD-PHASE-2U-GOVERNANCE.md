@@ -107,3 +107,7 @@ The Owner subsequently instructed continuation (“go”) after the Project Cont
 5. D5 remains DEFERRED. This addendum grants no Owner Acceptance of the synchronized PR tree.
 
 The branch synchronization was a baseline-maintenance action only. It does not authorize a merge, deployment, production/Alpha DB access, or DEV-TASK-177. Before any subsequent acceptance decision, the synchronized exact HEAD must receive fresh CI evidence and review of the merge result / newly included master-side changes. This addendum does not fabricate a GitHub Review or independent review of the new HEAD.
+
+### 6.1 CI update after the addendum
+
+After the branch synchronization, GitHub Actions automatically started Tiered CI Run `52247176011` on current PR HEAD `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`. At the time of this update, change-impact triage had succeeded, four Tier 2 jobs were in progress, and three Tier 1 affected-closure jobs were skipped (not PASS). Final conclusion remains pending. This does not alter D5 (DEFERRED) or imply acceptance.
