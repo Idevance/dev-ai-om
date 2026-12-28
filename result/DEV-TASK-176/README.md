@@ -2,7 +2,7 @@
 
 **Task:** [DEV-TASK-176 — HCI-01 V0.4 Goal-chat Backend 实现](../../docs/开发/任务/DEV-TASK-176-HCI-01-V0.4-Goal-chat-Backend实现.md)  
 **Governance:** [Issue #72](https://github.com/Idevance/dev-ai-om/issues/72)  
-**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); PR #94 is the current Draft activation candidate at `07cfa5b244222bbc27ab29cd882e281bf7b847ef` with Tiered CI success; T-B0/T-B1 remain not started; migration numbering 0086/0087 is blocked because 0086 is now occupied by DEV-TASK-181; proposed 0087/0088 awaits Owner confirmation; overall technical Owner Acceptance deferred  
+**Status:** In Progress — Owner Authorized (bounded Backend implementation / test / evidence only); PR #94 is the current Draft activation candidate at `07cfa5b244222bbc27ab29cd882e281bf7b847ef` with Tiered CI success; T-B0/T-B1 remain not started; migration numbering is Owner-approved as 0087/0088 after 0086 was occupied by DEV-TASK-181; overall technical Owner Acceptance deferred  
 **Implementation repository:** [Idevance/ai-pm](https://github.com/Idevance/ai-pm)  
 **Design baseline:** [DEV-TASK-174 Backend Owner acceptance](../DEV-TASK-174/OWNER-DESIGN-ACCEPTANCE-2026-12-27.md)
 
@@ -181,9 +181,9 @@ The HTTP candidate requires opaque Discussion-bound keyset cursors, unified sequ
 Gate 0 remains **PARTIAL — IMPLEMENTATION HOLD**.
 
 
-## Owner-authorized migration numbering update (2026-12-28)
+## Owner-authorized migration numbering update (2026-12-29)
 
-The V0.4 migration sequence is now 0086 (inactive Subject triage preparation) and 0087 (formal migration). DEV-TASK-181's existing 0084/0085 migrations are untouched. This is a numbering-only update; production migration/deployment remains unauthorized.
+The current V0.4 migration sequence is **0087** (inactive Subject triage preparation) and **0088** (formal migration). This supersedes the earlier 0086/0087 allocation because DEV-TASK-181 occupies migration 0086. The existing DEV-TASK-181 migrations 0084/0085/0086 remain untouched. This is a numbering-only update; production migration/deployment remains unauthorized.
 
 
 ## PR #94 — refreshed activation lifecycle candidate
@@ -204,4 +204,4 @@ No migration/API/frontend/RabbitMQ or production changes. T-B0/T-B1 remain not s
 - PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef`: Tiered CI Run [52330776059](https://github.com/Idevance/ai-pm/actions/runs/52330776059) completed / success. Four Linux full-test shards, doctests, public-registry build + Clippy + migration uniqueness + formatting, and Windows mirror-lock checks succeeded; three affected-closure quick checks were skipped (not PASS).
 - PR #94 remains OPEN / Draft / Unmerged. No merge or deployment.
 - New master migration inventory shows DEV-TASK-181 PR #91 already occupies `0086_remove_legacy_llm_roles.sql` (blob `b869cde5bb622d3f51d743400f3870a02fd075aa`). Therefore the earlier Owner-approved DEV-TASK-176 sequence 0086/0087 is now blocked by a real collision.
-- Proposed next free sequence is 0087 (triage preparation) / 0088 (formal V0.4 migration). This renumbering requires Owner confirmation; no candidate or migration file has been changed to these numbers.
+- Owner confirmed on 2026-12-29: use 0087 (triage preparation) / 0088 (formal V0.4 migration). Candidate artifacts and planning references are being aligned; no migration file has been created in `ai-pm/migrations`.
