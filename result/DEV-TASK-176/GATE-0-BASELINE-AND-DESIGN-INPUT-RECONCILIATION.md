@@ -918,3 +918,65 @@ Open source-level work remains:
 | Project/Product audit append | Existing caller-held domain locks → audit_log INSERT; helper adds no explicit domain row lock |
 
 **Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** 本节仅完成 helper SQL 源码展开；尚未完成所有 helper caller 盘点、审计表 FK/index catalog 全量核验或 PostgreSQL 独立会话锁测试。没有修改 ai-pm 源码，没有写入/执行 0084/0085，没有访问任何数据库。
+
+## 25. Remaining module inventory and 0085 governance TOCTOU finding（2026-12-28）
+
+本节对照当前 `Idevance/ai-pm@master` 的剩余模块与 DEV-TASK-174 当前 R6 迁移候选。候选文件 blob：`acdee27acf9e4d1ea0ab88f0754f557ec331dec0`；物理模型 blob：`e6c04b17049d5bd620979c04b14909a22a5c80db`。两者均为 R6 修订后的候选 blob，不应误称为对这些新 blob 的独立 Owner 接受。
+
+### 25.1 Remaining module write/read surface
+
+| Module | Current master blob | Static finding |
+|---|---|---|
+| `activation.rs` | `c6991552fcc2a2890a05c74248412956849126de` | Current master implementation validates GoalChat/Subject using separate reads, then performs activation upsert on pool. PR #89 patch changes this path to a transaction and GoalChat-first serialization; do not project PR behavior back onto master. |
+| `domain_object.rs` | `b1bc73c1235ad80c4f4d12ecb9690b0b7bfd9e3e` | Primarily owner-scope / resolver / domain-object read paths; no new GoalChat lifecycle lock family identified in inspected public functions. |
+| `cognition.rs` | `d71601eacadafaaadad3de40b71776d00d258276` | Read paths plus the Subject digest UPDATE helpers expanded in §24. |
+| `discovery.rs` | `8b3b49ef10631af59d7cf1b157efb7dea147b108` | `discover_outputs` is read-only query path; it checks active human and project/product visibility, but does not establish a write lock. |
+| `execution.rs` | `cfcc105f7461bf75596c2ea35f977e5c4b6b8426` | Claim is GoalChat FOR UPDATE → Execution FOR UPDATE SKIP LOCKED → fenced UPDATE. Finalize is GoalChat FOR UPDATE → Execution FOR UPDATE → Conversation sequence UPDATE → optional Output writes → Subject digest UPDATE → Message INSERT → Execution UPDATE. Context manifest gated append locks Execution before insert. Terminalization updates queued/running Execution and member assignments after aggregate lock in the lifecycle caller. |
+
+This pass is an entry-point inventory, not a complete line-by-line API contract review. Exact service auth predicates, DTOs, error mappings and idempotency replay shapes remain open.
+
+### 25.2 Candidate triage lock order and timeline lock order
+
+The R6 SQL candidate defines two related but distinct lock families:
+
+- Owner triage write functions: `subject_triage_batch FOR SHARE → subject_triage_owner_decision FOR SHARE → GoalChat FOR UPDATE → Subject FOR UPDATE`. Revocation takes Decision FOR UPDATE only; batch close takes Batch FOR UPDATE only; opening a batch takes Decision FOR SHARE. These are documented as governance serialization locks followed by PM-14 domain locks.
+- `append_discussion_timeline_entry`: GoalChat FOR UPDATE → target Subject FOR UPDATE (Subject Discussion only) → target SubjectDiscussion FOR UPDATE; Goal Discussion path locks GoalDiscussion after GoalChat. It increments `next_sequence` and inserts the timeline registry row in the same transaction. Application then inserts the corresponding Message/ContextReference child in that same transaction under deferred FK constraints.
+
+The timeline function's GoalChat-first order is compatible with the existing GoalChat-first lifecycle/finalize paths at the domain aggregate boundary. However, this does not establish compatibility with every existing legacy write path; Output update and MemberAssignment lock-order exceptions remain open from §23.
+
+### 25.3 Blocking finding — 0085 G-2 authorization TOCTOU
+
+**Finding G0-TOCTOU-01 — BLOCKER / candidate design not ready for implementation.**
+
+At SQL candidate lines 845–934 (S0 G-0/G-1/G-2), the migration:
+1. checks no queued/running Execution, cognition_refresh or pending/running MemberAssignment;
+2. locks all GoalChat rows containing inactive Subjects in `(tenant_id, goal_chat_id)` order;
+3. locks all inactive Subject rows by id;
+4. reads `subject_legacy_triage_effective`, `subject_triage_owner_decision_effective` and `subject_triage_authorization_revocation` to validate decision presence, revocation absence, scope and full snapshot.
+
+The G-2 block does **not** lock the relevant `subject_triage_batch` or `subject_triage_owner_decision` rows, and no migration-wide exclusion of triage governance writes is established in the inspected SQL. In contrast, `revoke_owner_decision` locks the decision row and appends a revocation event without acquiring GoalChat; `close_triage_batch` locks the batch row and appends a closure event without acquiring GoalChat.
+
+This creates a real static TOCTOU interleaving:
+- Migration G-2 reads an effective, non-revoked authorization and passes.
+- A concurrent revoke transaction acquires/updates the decision governance state and commits after the G-2 check.
+- Migration continues through S1–S12 and may commit using an authorization that was revoked before migration commit.
+
+The GoalChat/Subject row locks do not serialize against revocation or batch closure because those governance functions do not take those domain locks. The existing triage function's `batch → decision → GoalChat → Subject` lock order also means a naive fix that adds governance locks after S0 has already locked GoalChat/Subject could introduce an inversion.
+
+**Required disposition before implementation:**
+- Define a migration-wide governance write freeze / maintenance gate that is enforced by the database (not merely a runbook statement), or acquire all relevant batch/decision governance locks in a deterministic order **before** GoalChat and Subject locks, consistent with the triage function's governance-before-domain order.
+- The mechanism must serialize with `open_triage_batch`, `record_subject_legacy_triage`, `revoke_owner_decision`, and `close_triage_batch`, and must prevent new authorization/triage writes from entering while 0085 validates and commits.
+- Specify how concurrent stage-A verifier/authorizer operations are excluded as well.
+- Add independent-session PostgreSQL tests for revoke-first, migration-first, close-first, and batch-open/triage races. Assert that migration either sees the committed governance event and fails closed, or obtains the serialization point first and prevents governance mutation until migration commit. No stale-authority success is acceptable.
+
+This is a source/design review finding, not a claim that the race has been reproduced in a live database. No SQL was changed to address it in this pass.
+
+### 25.4 PR #89 current metadata refresh
+
+A fresh GitHub fetch reports PR #89 still OPEN / Draft / Unmerged at head `fc1ec7dd1b2970739e7f140dce8102bd31d875b9`, base branch `master`, with 12 commits and 6 changed files in the synchronized PR view. The returned metadata currently reports `mergeable=false`; the PR body records exact-head CI run `52247176011` as 9 SUCCESS / 3 SKIPPED / 0 failed. The earlier Phase 2U independent technical review was tied to former HEAD `1388778ae...` and is not a fresh review of the synchronized merge tree. No formal GitHub review or overall Owner Acceptance is inferred from the body text. The current base SHA in the PR metadata is `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`; it must be reconciled with current master `601d8205...` before any later PR acceptance/merge decision.
+
+### 25.5 Gate 0 decision
+
+The candidate's core domain lock order is understandable, but the G-2 governance TOCTOU is a blocking design gap. Do not begin 0084/0085 implementation or migration execution until this is resolved in the candidate artifacts and proven by deterministic PostgreSQL concurrency tests.
+
+**Gate 0 remains PARTIAL — IMPLEMENTATION HOLD.** No implementation or candidate SQL was changed; no database was accessed; no migration/test was executed; PR #89 was not modified, merged or deployed.
