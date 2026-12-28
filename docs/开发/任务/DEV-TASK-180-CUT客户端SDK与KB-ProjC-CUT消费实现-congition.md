@@ -3,12 +3,12 @@
 - Task ID: `DEV-TASK-180`
 - Goal: `DEV-GOAL-001`
 - Type: **ANALYSIS + DESIGN + IMPLEMENTATION + VALIDATION + REVIEW**（分阶段；设计须经独立评审与 Owner 批准后才进入实现）
-- Status: **Proposed**
-- Authorization: **Not Authorized** — Owner 2026-12-27 同意按 congition / ai-pm 两线立项；本次仅登记任务契约，未授权设计派发、代码实现、合并或部署
-- Last Updated: `2026-12-27`
+- Status: **In Progress**（WP-A 设计前置）
+- Authorization: **Owner Authorized — 仅 WP-A 设计前置**（Owner 2026-12-28「授权」激活）：授权产出 WP-A 设计候选（CUT 客户端 SDK 设计说明、KB CUT 线路契约草案、独立评审请求）；WP-B/C/D/E 实现、协议批准与合并仍须 WP-A 产出经独立评审 + Owner 批准后另行授权
+- Last Updated: `2026-12-28`
 - Owner: Idevance Project Owner
 - Target repository: [`Idevance/congition`](https://github.com/Idevance/congition)
-- Governance Issue: 未创建（激活时由 Owner / 控制会话建单并回填）
+- Governance Issue: [#73](https://github.com/Idevance/dev-ai-om/issues/73)
 - Execution Links: None — not yet dispatched
 - Result Directory: `result/DEV-TASK-180/`（激活后创建 README 索引）
 - Related: [CUT 协议基线 V1](../../../protocol/CUT-PROTOCOL-BASELINE-V1.md)（`IVP-AI-PM-COGNITION-CUT-001`）· [IVP-AI-PM-PC-CUT-001](../../../protocol/IVP-AI-PM-PC-CUT-001.md)（**已批准 0.1.1**）· [IVP-AI-PM-PROJC-CUT-001](../../../protocol/IVP-AI-PM-PROJC-CUT-001.md)（**已批准 0.1.0**）· [KB / PC / ProjC 独立重构架构基线 V1](../../认知/KB-PC-PROJC-独立-重构-架构-基线-V1.md) · [KB V1 服务设计基线](../../认知/KB-V1-设计-基线.md) · [DEV-TASK-136](DEV-TASK-136-PC-V1-服务实现-congition.md)（PC V1 服务实现）· [DEV-TASK-137](DEV-TASK-137-ProjC-V1-服务实现-congition.md)（ProjC V1 服务实现）· [DEV-TASK-128](DEV-TASK-128-PC-CUT-线路集成契约设计.md)（PC CUT 线路契约）· 姊妹任务 [DEV-TASK-181](DEV-TASK-181-CUT创建分发与认知角色源码分析-ai-pm.md)（ai-pm 侧 CUT 创建/分发与认知角色源码分析）
@@ -20,6 +20,8 @@
 > **Owner 方向（2026-12-27 会话记录）：**「路径应该是 ai 团队的某个角色，分析源码，生成 CUT 然后调用 congition 项目的 sdk 通知 kb/pc/projC 的服务」；「CUT 是 congition 的通信模式，就是 client 发起 cut（Cognition Update Task），用于通知 PC/KB/ProjC 需要更改了」。Owner 对「一条 congition（CUT SDK + ProjC CUT 消费 + KB 服务）+ 一条 ai-pm（CUT 创建/分发 + 认知角色源码分析出 CUT）」两线立项方案答复「同意」。
 
 > **登记状态说明（2026-12-27）：** 本次仅登记任务契约，未收到设计派发或实现授权；保持 `Proposed / Not Authorized`。登记、Issue 创建与文档提交均不构成代码实施授权。
+
+> **激活记录（2026-12-28）：** Owner 会话回复「授权」：任务激活，派发 WP-A 设计前置（设计候选 + 协议草案 + 独立评审请求），Governance Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)。实现（WP-B/C/D/E）不在本次授权内。
 
 ## 1. Objective
 
@@ -97,9 +99,9 @@
 
 ## 9. Authorization boundary
 
-- **Authorized actions**：本次仅登记任务契约（dev-ai-om 文档）。
-- **Prohibited actions**（激活前）：在 congition 或任何仓库写代码/创建分支/PR/合并；部署；创建远端仓库；修改协议已批准语义。
-- **Authorization source**：Owner 2026-12-27 同意两线立项（仅立项登记）；后续激活/设计派发/实现授权须 Owner 明确决定并记录于本任务文件。
+- **Authorized actions（2026-12-28 起，仅 WP-A 设计前置）**：在 dev-ai-om 产出 WP-A 设计候选（`docs/设计/CUT-客户端SDK-设计说明-V0.1.md`、`protocol/IVP-AI-PM-KB-CUT-001.md` Draft 0.1.0 及协议目录登记）、提交独立评审请求；只读核验 congition / ai-pm 源码基线；治理文档登记提交（dev-ai-om main）。
+- **Prohibited actions（WP-A 经独立评审 + Owner 批准前 / 另行授权前）**：在 congition 或其他仓库写实现代码、创建分支/PR、合并；部署；创建远端仓库（ProjC 锚仓库、KB 仓库属 Owner GitHub 动作）；修改 `IVP-AI-PM-PC-CUT-001 0.1.1`、`IVP-AI-PM-PROJC-CUT-001 0.1.0` 或 CUT 基线的已批准语义；批准协议（转正属 Owner 决定）。
+- **Authorization source**：Owner 2026-12-28「授权」（会话记录）——激活并授权 WP-A 设计前置；此前 2026-12-27 同意两线立项。
 - **Stop conditions**：发现与 CUT 基线或已批准协议语义冲突而无法在任务内消化；需要变更 Owner 已批准决定；发现涉及其他仓库写权限边界。
 
 ## 10. Execution and evidence
@@ -107,10 +109,12 @@
 | Date | Actor | Activity / transition | Evidence |
 |---|---|---|---|
 | 2026-12-27 | 控制会话 | 任务立项登记（Proposed / Not Authorized） | 本文件；dev-ai-om main 提交 |
+| 2026-12-28 | 控制会话 | Owner「授权」→ 激活并进入 WP-A 设计前置（In Progress）；Governance Issue 建单 | Issue [#73](https://github.com/Idevance/dev-ai-om/issues/73)；激活登记提交 |
 
 ## 11. Status log
 
 - 2026-12-27: Created as **Proposed / Not Authorized**。Owner 同意两线立项（congition / ai-pm），仅登记任务契约，未授权执行。Actor：控制会话。
+- 2026-12-28: **In Progress（WP-A 设计前置）**。Owner「授权」激活任务并授权 WP-A 设计候选产出；实现（WP-B/C/D/E）未授权。Actor：控制会话 / Owner。
 
 ## 12. Completion / closure
 
