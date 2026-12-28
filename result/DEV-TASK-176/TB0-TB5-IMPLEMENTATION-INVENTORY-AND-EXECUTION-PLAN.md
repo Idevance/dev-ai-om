@@ -3,16 +3,16 @@
 - **Date:** 2026-12-29 (GMT+8; latest status addendum below)
 - **Repository:** `Idevance/ai-pm`
 - **Implementation branch:** `feat/dev-task-176-hci01-v04-backend-sync-20261228`
-- **PR:** [#94](https://github.com/Idevance/ai-pm/pull/94) (replaces superseded PR #89)
+- **PR:** [#94](https://github.com/Idevance/ai-pm/pull/94) (replaces superseded PR #94)
 - **Exact PR HEAD inspected:** `07cfa5b244222bbc27ab29cd882e281bf7b847ef`
 - **Base:** `a47db0d5848e8496d53ce8cb7801d36e50b0e5c9`
 - **Assessment type:** source/PR inventory and sequencing plan; not an independent review, runtime test, or Owner Acceptance.
 
 ## 1. Executive result
 
-**T-B0 through T-B5 are not complete. PR #89 currently implements only a narrow part of T-B3's Domain Object activation guard and part of T-B5's PostgreSQL regression coverage.**
+**T-B0 through T-B5 are not complete. PR #94 implements only a narrow part of T-B3's Domain Object activation guard and part of T-B5's PostgreSQL regression coverage.**
 
-The inspected PR diff contains exactly two files:
+The inspected PR #94 diff contains exactly two files:
 - `crates/pm-application/src/goal_chat/activation.rs`
 - `crates/pm-application/tests/goal_chat_domain_context.rs`
 
@@ -33,7 +33,7 @@ This is a bounded negative search, not proof that no equivalent or differently n
 
 | Work package | Current status | Evidence and remaining gap |
 |---|---|---|
-| **T-B0 — capability roles and trusted ODR verification** | **NOT IMPLEMENTED / NOT EVIDENCED** | No migration, role setup, trusted ODR verification service, provenance binding or app-principal derivation change in PR #89. Preflight records no 0084/0085 migration. Requires exact role attributes, memberships, ACLs and adversarial bypass tests. |
+| **T-B0 — capability roles and trusted ODR verification** | **NOT IMPLEMENTED / NOT EVIDENCED** | No migration, role setup, trusted ODR verification service, provenance binding or app-principal derivation change in PR #94. Preflight records no 0084/0085 migration. Requires exact role attributes, memberships, ACLs and adversarial bypass tests. |
 | **T-B1 — two-stage migration and per-row Owner triage** | **NOT IMPLEMENTED / NOT EVIDENCED** | No 0084/0085 SQL, triage ledger, snapshot digest, Owner runbook, legacy row inventory, backup/recovery package or isolated migration rehearsal in PR #89. Preflight explicitly says Alpha/local dataset identity, location, owner, row inventory and backup are not verified. No data access is authorized. |
 | **T-B2 — Discussion timeline, message and context reference** | **NOT IMPLEMENTED / NOT EVIDENCED** | No Discussion timeline schema/function, cross-type sequence, append-only enforcement, opaque cursor, context-reference creation or V0.4 timeline route in PR #89. Phase 2K records that the inspected legacy router had no Discussion routes, no context-reference timeline entries and only an integer Subject-message cursor. |
 | **T-B3 — Subject, pointers, abolish, naming and API guards** | **PARTIAL — activation guard only** | PR #89 fixes activate/deactivate serialization and rejects writes after GoalChat terminalization. It does not implement the full Subject ownership/visibility/derivation, pointer invariants, abolish guards, naming confirmation, idempotency or accepted V0.4 REST contract. Phase 2K/2L describe the legacy route inventory, not V0.4 conformance. |
@@ -113,13 +113,13 @@ The extraction phases 2K, 2L, 2O, 2P and 2Q are valuable source maps. They are n
 
 ## 5. Immediate next action
 
-The next coding increment should be **T-B0/T-B1 design-to-executable migration foundation**, not additional activation-guard changes. Before writing SQL, complete Gate 0 and verify the accepted migration artifact against the live repository's current migration history and role conventions. The preflight's statement that the old chain ends at 0083 is historical to base `05cbe10f…`; the branch was later rebased to master `a47db0d…`, so the migration inventory must be re-read at the current base before assigning 0084/0085.
+The next coding increment remains **T-B0/T-B1 design-to-executable migration foundation**, not additional activation-guard changes. Current source inspection at `ai-pm/master@99134509afce69afc7e01bebadf0f25c8b4d8500` confirms: `append_user_message` locks GoalChat before inserting queued Execution; refresh claim/finalize also locks GoalChat, but `request_cognition_refresh` inserts a refresh row without first locking GoalChat; member-assignment and Worker paths write their own state tables. Therefore G-1 must freeze the execution, refresh and assignment tables in addition to locking all GoalChat rows. Migration numbering is Owner-approved as 0087/0088; no migration file has yet been created. Before implementation, the proposed lock order must be proved with independent PostgreSQL sessions.
 
 ## 6. Safety and governance boundary
 
 - DEV-TASK-176 remains In Progress.
 - D5 overall technical Owner Acceptance remains DEFERRED.
-- PR #89 remains OPEN / Draft / Unmerged.
+- PR #94 remains OPEN / Draft / Unmerged.
 - No production/Alpha DB connection or mutation, no production data triage, no deployment/release/merge, no frontend work and no DEV-TASK-177 start.
 - PR HEAD changes require exact SHA re-pinning and changed-scope review.
 - No legacy inactive Subject outcome, ODR provenance or Owner decision fact may be inferred or fabricated.
@@ -132,7 +132,7 @@ The next coding increment should be **T-B0/T-B1 design-to-executable migration f
 
 - PR #94 is the active bounded activation candidate; PR #89 is closed as superseded.
 - PR #94 exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef` passed Tiered CI Run `52330776059`. Four Linux full-test shards, doctests, public-registry build/Clippy/migration uniqueness/formatting and Windows mirror-lock checks succeeded. Three affected-closure checks were skipped, not passed.
-- PR #94 remains OPEN / Draft / Unmerged. The code change remains limited to activation guard + PostgreSQL interleaving tests.
+- PR #94 remains OPEN / Draft / Unmerged at exact HEAD `07cfa5b244222bbc27ab29cd882e281bf7b847ef`. Its body was refreshed to record Owner-approved 0087/0088 numbering and the unproven G0 lock candidate. The code change remains limited to activation guard + PostgreSQL interleaving tests.
 - New master inventory shows DEV-TASK-181 PR #91 occupies migration 0086. Owner approved the replacement allocation on 2026-12-29: 0087 = inactive Subject triage preparation; 0088 = formal V0.4 migration. Migration 0086 remains DEV-TASK-181-owned and untouched.
 - T-B0/T-B1 remain NOT STARTED. The executable SQL candidate now has a concrete proposed G0 lock order: Owner decision table SHARE → all triage batch rows FOR UPDATE → all Owner decision rows FOR UPDATE → GoalChat table SHARE ROW EXCLUSIVE + all GoalChat rows FOR UPDATE → execution/cognition_refresh/member_assignment tables SHARE → all inactive Subject rows FOR UPDATE. This follows the triage writer's batch→decision→GoalChat→Subject order and covers refresh request creation, which does not lock GoalChat. It is a design candidate only: G0-TOCTOU-01/02 remain OPEN until independent PostgreSQL sessions prove writer-first, migration-first, quiescence detection, and lock-timeout fail-closed behavior. Do not treat documentation or static lock reasoning as proof.
 - No migration file has been created in `ai-pm/migrations`; no production/Alpha DB, deployment, merge, or RabbitMQ change was made.
